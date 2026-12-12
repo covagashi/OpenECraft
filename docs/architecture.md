@@ -231,7 +231,8 @@ Layers, bottom up (a module may use its own layer and the layers below):
    entries), `exporters` (the built-in exports as `Exporter` entries), `importers` (the
    built-in importers of project files of other programs as `Importer` entries), `ext`
    (the registry kinds), `cross_select` (what a selection on a page is in the panel layout
-   and back: cross-select mode, Show in schematic).
+   and back: cross-select mode, Show in schematic; `cross_select::placements`: the
+   representation types and the placements of a device, roadmap 2.19).
 7. Output and exchange formats: `render`, `svg`, `dxf`, `dxf_import`,
    `ref_drawing` (reference drawings: a DXF of another trade under a page or a level,
    its embedded copy, its decoded geometry cached per copy, its placement; drawn by

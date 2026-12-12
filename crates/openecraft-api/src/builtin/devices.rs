@@ -35,6 +35,12 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         run: |c, a| list_devices(c.project(), a),
     },
     CtxSpec {
+        name: "list_placements",
+        help: tr_const!("Lists where a device appears: its symbols on pages and its items in the panel layout, each with its representation type (multi_line, single_line, overview, panel_2d …)"),
+        params: &[param("tag", Kind::Str, tr_const!("Device tag"))],
+        run: |c, a| list_placements(c.project(), a),
+    },
+    CtxSpec {
         name: "list_accessories",
         help: tr_const!("Lists the accessories that fit a part or the parts of a device, and the parts an accessory fits (project parts, built-in and bundled catalogs)"),
         params: &[
@@ -224,6 +230,27 @@ fn renumber_devices(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     }
     Ok(v)
     })
+}
+
+fn list_placements(prj: &Project, a: &Args) -> Result<Value, String> {
+    use openecraft_core::cross_select::placements::{placements, Container};
+    let tag = a.req("tag");
+    let found = placements(prj, tag);
+    if found.is_empty() && !prj.all_tags().iter().any(|t| t == tag) {
+        return Err(tr_fmt!("No device {}", tag));
+    }
+    Ok(Value::Array(
+        found
+            .iter()
+            .map(|p| {
+                let (page, enclosure) = match p.container {
+                    Container::Page(i) => (Some(prj.pages[i].name.as_str()), None),
+                    Container::Enclosure(e) => (None, Some(prj.layout.enclosures[e].name.as_str())),
+                };
+                json!({ "type": p.ty.key, "page": page, "enclosure": enclosure, "id": p.id, "x": p.x, "y": p.y, "main_allowed": p.ty.main_allowed, "analysed": p.ty.analysed })
+            })
+            .collect(),
+    ))
 }
 
 fn list_devices(prj: &Project, _: &Args) -> Result<Value, String> {

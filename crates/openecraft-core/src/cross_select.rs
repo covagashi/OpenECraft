@@ -12,6 +12,7 @@ use crate::panel::{self, ItemKind, PanelItem};
 use crate::symbols::Func;
 use std::collections::BTreeSet;
 
+pub mod placements;
 pub mod probe;
 
 /// A selection of the panel layout and its 3D view.

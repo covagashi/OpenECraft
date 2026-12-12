@@ -247,3 +247,17 @@ fn renaming_a_cable_moves_its_id_with_one_rename_op() {
     assert_eq!(assert_renames_by_id(&p, &prj, "rename_cable", json!({ "cable": "-W77", "tag": "-W78" })), 1);
     assert_eq!(assert_renames_by_id(&p, &prj, "rename_symbol_device", json!({ "id": symbol, "new_tag": "-W79" })), 1);
 }
+
+#[test]
+fn list_placements_names_the_representation_type_of_every_place_of_a_device() {
+    let mut s = demo_session();
+    let out = run(&mut s, "list_placements", json!({ "tag": "-M1" })).unwrap();
+    let rows = out.as_array().unwrap();
+    assert!(!rows.is_empty());
+    for r in rows {
+        assert_eq!(r["type"], "multi_line");
+        assert!(r["page"].is_string() && r["enclosure"].is_null());
+        assert_eq!(r["main_allowed"], true);
+    }
+    assert!(run(&mut s, "list_placements", json!({ "tag": "-NOPE" })).is_err());
+}
