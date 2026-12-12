@@ -659,3 +659,40 @@ fn a_command_of_an_external_plugin_is_one_step_with_exact_undo_also_where_page_i
 fn hosts_advertise_cross_section_wire_labels() {
     assert!(PROJECT_FEATURES.contains(&"wire_cross_section_labels"));
 }
+
+/// A check that declares `pages` is asked about the pages of a scoped run one at a time (and keeps
+/// only what lies on the page asked about); one without it (an older plugin) runs whole and its
+/// issues are kept in the scope (roadmap F15.3).
+#[test]
+fn a_scoped_run_asks_a_per_page_check_of_a_plugin_about_its_pages_only() {
+    let log = Arc::new(Mutex::new(Vec::new()));
+    let info = Info { id: "paged".into(), name: Text::Owned("Paged".into()), version: "1".into(), description: Text::Owned(String::new()) };
+    let seen = log.clone();
+    let plugin = External::new(
+        info,
+        Arc::new(move |req: &Value| {
+            Ok(match req["method"].as_str().unwrap() {
+                "describe" => json!({ "checks": [{ "name": "per_page", "pages": true }, { "name": "older" }] }),
+                _ => {
+                    seen.lock().unwrap().push((req["name"].clone(), req["page"].clone()));
+                    // Also a message of page 0, which the host leaves out of an answer about another page.
+                    let pages = req["project"]["pages"].as_array().unwrap().len();
+                    json!({ "issues": (0..pages).map(|p| json!({ "message": format!("p{p}"), "page": p })).collect::<Vec<_>>() })
+                }
+            })
+        }),
+    );
+    let mut p = Plugins::default();
+    p.add(&plugin, Origin::External("paged".into())).unwrap();
+    assert_eq!(p.checks().find(|c| c.name == "per_page").unwrap().scope, crate::Scope::Local);
+    assert!(p.checks().find(|c| c.name == "older").unwrap().pages.is_none());
+    let prj = demo_project();
+    let run = crate::CheckRun { scope: crate::RunScope::Pages(vec![1]), ..Default::default() };
+    let found = p.check_run(&prj, &Analysis::default(), &run, &[]);
+    let mut asked = log.lock().unwrap().clone();
+    asked.sort_by_key(|(name, _)| name.to_string());
+    assert_eq!(asked, [(json!("older"), Value::Null), (json!("per_page"), json!(1))]);
+    let got: Vec<(String, String)> = found.iter().map(|i| (i.check.clone(), i.message())).collect();
+    assert_eq!(got.len(), 2);
+    assert!(got.contains(&("per_page".into(), "p1".into())) && got.contains(&("older".into(), "p1".into())), "{got:?}");
+}

@@ -472,6 +472,7 @@ No wire with id {}	Brak przewodu o identyfikatorze {}
 Nominal size	Średnica nominalna
 None	Brak
 Not OK	Nie OK
+Not a check scheme: {}	To nie jest schemat kontroli: {}
 Not a language code: {}	To nie jest kod języka: {}
 Not a macro file: {}	To nie jest plik makr: {}
 Not a settings file: {}	To nie jest plik ustawień: {}

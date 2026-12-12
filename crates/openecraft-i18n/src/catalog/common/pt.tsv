@@ -468,6 +468,7 @@ No wire with id {}	Nenhum fio com o ID {}
 Nominal size	Diâmetro nominal
 None	Nenhum
 Not OK	Não OK
+Not a check scheme: {}	Não é um esquema de verificação: {}
 Not a language code: {}	Não é um código de idioma: {}
 Not a macro file: {}	Não é um arquivo de macro: {}
 Not a settings file: {}	Não é um arquivo de configurações: {}

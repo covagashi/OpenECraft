@@ -468,6 +468,7 @@ No wire with id {}	Niciun conductor cu ID-ul {}
 Nominal size	Diametru nominal
 None	Niciuna
 Not OK	Nu este OK
+Not a check scheme: {}	Nu este o schemă de verificare: {}
 Not a language code: {}	Nu este un cod de limbă: {}
 Not a macro file: {}	Nu este un fișier de macro-uri: {}
 Not a settings file: {}	Nu este un fișier de setări: {}

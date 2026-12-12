@@ -1509,6 +1509,18 @@ impl Session {
         }
     }
 
+    /// A check run of a scope on the analysis shown (roadmap F15.3, `Plugins::check_run`): the
+    /// messages of the scope are found again, the others stay. Only while the messages shown
+    /// are those of the analysis shown ([`Session::issues_current`]); false when it did not run.
+    /// The next check of the whole project (after an edit) replaces them all.
+    pub fn check_scoped(&mut self, plugins: &Plugins, run: &openecraft_api::CheckRun) -> bool {
+        if !self.issues_current() || self.analysis_rev != self.history.rev {
+            return false;
+        }
+        self.analysis.issues = plugins.check_run(&self.prj, &self.analysis, run, &self.analysis.issues);
+        true
+    }
+
     /// Runs the checks of the analysis shown here.
     fn check_here(&mut self, plugins: &Plugins) {
         let mut issues = plugins.check_in(self.cache.checks_mut(), &self.prj, &self.analysis);

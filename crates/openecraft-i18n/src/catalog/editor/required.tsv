@@ -180,6 +180,7 @@ Above the project name	Über dem Projektnamen	Au-dessus du nom du projet	Encima 
 Accept as checked	Als geprüft akzeptieren	Accepter comme vérifié	Aceptar como revisado
 Accepted ({})	Akzeptiert ({})	Acceptés ({})	Aceptados ({})
 Accepted messages ({})	Akzeptierte Meldungen ({})	Messages acceptés ({})	Mensajes aceptados ({})
+Accepted messages that are no longer found disappear; the other messages stay as they are	Akzeptierte Meldungen, die nicht mehr gefunden werden, verschwinden; die anderen Meldungen bleiben, wie sie sind	Les messages acceptés qui ne sont plus trouvés disparaissent ; les autres messages restent tels quels	Los mensajes aceptados que ya no se encuentran desaparecen; los demás mensajes quedan como están
 Acquiring locks for the cable rename…	Sperren zum Umbenennen des Kabels werden angefordert…	Acquisition des verrous pour renommer le câble…	Solicitando bloqueos para renombrar el cable…
 Active	Aktiv	Active	Activa
 Actuators on the door	Bedienteile in der Tür	Organes de commande sur la porte	Actuadores en la puerta
@@ -530,11 +531,16 @@ Check in project as new version of {}	Projekt als neue Version von {} einchecken
 Check in to Vault	In Vault einchecken	Archiver dans Vault	Registrar en Vault
 Check in {} to Vault	{} in Vault einchecken	Archiver {} dans Vault	Proteger {} en Vault
 Check none	Keine auswählen	Tout décocher	Desmarcar todo
+Check only the accepted messages	Nur die akzeptierten Meldungen prüfen	Vérifier seulement les messages acceptés	Comprobar solo los mensajes aceptados
+Check part of the project	Teil des Projekts prüfen	Vérifier une partie du projet	Comprobar parte del proyecto
 Check scheme (JSON)	Prüfschema (JSON)	Schéma de vérification (JSON)	Esquema de comprobación (JSON)
 Check scheme taken over	Prüfschema übernommen	Schéma de vérification repris	Esquema de comprobación aplicado
 Check settings: checks, message levels, accepted messages	Prüfeinstellungen: Prüfungen, Meldungsstufen, akzeptierte Meldungen	Réglages de vérification : vérifications, niveaux des messages, messages acceptés	Ajustes de comprobación: comprobaciones, niveles de mensajes, mensajes aceptados
 Check settings…	Prüfeinstellungen…	Réglages de vérification…	Ajustes de comprobación…
+Check the entire project	Das gesamte Projekt prüfen	Vérifier tout le projet	Comprobar todo el proyecto
 Check the project as it is now	Das Projekt im jetzigen Stand prüfen	Vérifier le projet dans son état actuel	Comprobar el proyecto en su estado actual
+Check the selection	Die Auswahl prüfen	Vérifier la sélection	Comprobar la selección
+Check this page	Diese Seite prüfen	Vérifier cette page	Comprobar esta página
 Checked against the supply, the incoming and outgoing circuits and the short-circuit currents at the incoming terminals (check Assembly ratings)	Geprüft gegen die Einspeisung, die Einspeise- und Abgangsstromkreise und die Kurzschlussströme an den Einspeiseklemmen (Prüfung Bemessungswerte der Schaltgerätekombination)	Vérifiées par rapport à l'alimentation, aux circuits d'arrivée et de départ et aux courants de court-circuit aux bornes d'arrivée (vérification Caractéristiques assignées de l'ensemble)	Comprobados frente a la alimentación, los circuitos de entrada y de salida y las corrientes de cortocircuito en los bornes de entrada (comprobación Valores asignados del conjunto)
 Checked against: {}	Geprüft gegen: {}	Vérifié selon : {}	Comprobado según: {}
 Checked in {} as version {}	{} als Version {} eingecheckt	{} archivé en version {}	{} protegido como versión {}
@@ -3048,6 +3054,7 @@ Select assembly	Baugruppe auswählen	Sélectionner l'ensemble	Seleccionar conjun
 Select device	Betriebsmittel wählen	Sélectionner l'appareil	Seleccionar dispositivo
 Select it in the floor plan	Im Grundriss auswählen	La sélectionner dans le plan	Seleccionarla en el plano
 Select none	Nichts auswählen	Ne rien sélectionner	No seleccionar nada
+Select objects on the page first	Wählen Sie zuerst Objekte auf der Seite aus	Sélectionnez d'abord des objets sur la page	Seleccione primero objetos en la página
 Select on this page	Auf dieser Seite auswählen	Sélectionner sur cette page	Seleccionar en esta página
 Select wire	Verbindung auswählen	Sélectionner le fil	Seleccionar el cable
 Select wires on this page	Verbindungsstücke auf dieser Seite auswählen	Sélectionner les fils sur cette page	Seleccionar los cables de esta página
@@ -3513,6 +3520,7 @@ The macro library has no page macros (Macros › Save page as macro…).	Die Mak
 The macro {} is not a page macro	Das Makro {} ist kein Seitenmakro	La macro {} n'est pas une macro de page	La macro {} no es una macro de página
 The macro {} uses {} property definitions the project does not have:	Das Makro {} verwendet {} Eigenschaftsdefinitionen, die das Projekt nicht hat:	La macro {} utilise {} définitions de propriétés que le projet n'a pas :	La macro {} usa {} definiciones de propiedades que el proyecto no tiene:
 The main project is closed: nothing can be copied into it.	Das Hauptprojekt ist geschlossen: Es kann nichts hineinkopiert werden.	Le projet principal est fermé : rien ne peut y être copié.	El proyecto principal está cerrado: no se puede copiar nada en él.
+The messages are not yet those of the current state of the project	Die Meldungen entsprechen noch nicht dem aktuellen Stand des Projekts	Les messages ne correspondent pas encore à l'état actuel du projet	Los mensajes aún no corresponden al estado actual del proyecto
 The messages are those of an earlier state: check the project again before exporting them	Die Meldungen sind die eines früheren Stands: Prüfen Sie das Projekt erneut, bevor Sie sie exportieren	Les messages sont ceux d'un état antérieur : vérifiez à nouveau le projet avant de les exporter	Los mensajes son los de un estado anterior: compruebe de nuevo el proyecto antes de exportarlos
 The messages of the project check go along with the request	Die Meldungen der Projektprüfung gehen mit der Anfrage mit	Les messages du contrôle du projet accompagnent la requête	Los mensajes de la comprobación del proyecto acompañan a la solicitud
 The middle of the view on the page in mm from the top left corner of the drawing area; otherwise beside the other views	Die Mitte der Ansicht auf der Seite in mm von der linken oberen Ecke des Zeichnungsbereichs; sonst neben den anderen Ansichten	Le milieu de la vue sur la page en mm depuis le coin supérieur gauche de la zone de dessin ; sinon à côté des autres vues	El centro de la vista en la página en mm desde la esquina superior izquierda del área de dibujo; si no, junto a las demás vistas

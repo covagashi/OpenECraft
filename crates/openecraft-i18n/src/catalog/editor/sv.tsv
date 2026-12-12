@@ -127,6 +127,7 @@ Above the floor	Över golvet
 Above the project name	Ovanför projektnamnet
 Accept as checked	Godkänn som kontrollerat
 Accepted messages ({})	Godkända meddelanden ({})
+Accepted messages that are no longer found disappear; the other messages stay as they are	Godkända meddelanden som inte längre hittas försvinner; de andra meddelandena förblir som de är
 Active	Aktiv
 Actuators on the door	Manöverdon i dörren
 Add a command	Lägg till ett kommando
@@ -419,11 +420,16 @@ Check in project as new version of {}	Checka in projektet som ny version av {}
 Check in to Vault	Checka in i Vault
 Check in {} to Vault	Checka in {} i Vault
 Check none	Avmarkera alla
+Check only the accepted messages	Kontrollera endast de godkända meddelandena
+Check part of the project	Kontrollera en del av projektet
 Check scheme (JSON)	Kontrollschema (JSON)
 Check scheme taken over	Kontrollschemat överfört
 Check settings: checks, message levels, accepted messages	Kontrollinställningar: kontroller, meddelandenivåer, godkända meddelanden
 Check settings…	Kontrollinställningar…
+Check the entire project	Kontrollera hela projektet
 Check the project as it is now	Kontrollera projektet som det är nu
+Check the selection	Kontrollera markeringen
+Check this page	Kontrollera denna sida
 Checked in {} as version {}	{} incheckad som version {}
 Checked out	Utcheckad
 Checklist	Checklista
@@ -2503,6 +2509,7 @@ Select and drag nodes and outlines, the corners of a selected outline and its ro
 Select assembly	Välj byggrupp
 Select device	Välj apparat
 Select none	Markera ingen
+Select objects on the page first	Markera först objekt på sidan
 Select on this page	Markera på den här sidan
 Select wire	Välj ledare
 Select wires on this page	Markera ledningar på den här sidan
@@ -2884,6 +2891,7 @@ The logos of the manufacturers' catalogs on the parts server, beside the details
 The macro library has no page macros (Macros › Save page as macro…).	Makrobiblioteket har inga sidmakron (Makron › Spara sida som makro…).
 The macro {} is not a page macro	Makro {} är inte ett sidmakro
 The main project is closed: nothing can be copied into it.	Huvudprojektet är stängt: inget kan kopieras dit.
+The messages are not yet those of the current state of the project	Meddelandena hör ännu inte till projektets aktuella tillstånd
 The messages are those of an earlier state: check the project again before exporting them	Meddelandena gäller ett tidigare tillstånd: kontrollera projektet igen innan du exporterar dem
 The messages of the project check go along with the request	Projektkontrollens meddelanden följer med förfrågan
 The middle of the view on the page in mm from the top left corner of the drawing area; otherwise beside the other views	Vyns mitt på sidan i mm från ritytans övre vänstra hörn; annars bredvid de andra vyerna

@@ -127,6 +127,7 @@ Above the floor	Nad podlahou
 Above the project name	Nad názvem projektu
 Accept as checked	Přijmout jako zkontrolované
 Accepted messages ({})	Přijatá hlášení ({})
+Accepted messages that are no longer found disappear; the other messages stay as they are	Přijatá hlášení, která již nejsou nalezena, zmizí; ostatní hlášení zůstanou beze změny
 Active	Aktivní
 Actuators on the door	Ovládací prvky na dveřích
 Add a command	Přidat příkaz
@@ -419,11 +420,16 @@ Check in project as new version of {}	Vrátit projekt se změnami jako novou ver
 Check in to Vault	Vrátit do Vaultu
 Check in {} to Vault	Vrátit {} se změnami do Vault
 Check none	Zrušit zaškrtnutí všech
+Check only the accepted messages	Zkontrolovat jen přijatá hlášení
+Check part of the project	Zkontrolovat část projektu
 Check scheme (JSON)	Schéma kontroly (JSON)
 Check scheme taken over	Schéma kontroly převzato
 Check settings: checks, message levels, accepted messages	Nastavení kontroly: kontroly, úrovně hlášení, přijatá hlášení
 Check settings…	Nastavení kontroly…
+Check the entire project	Zkontrolovat celý projekt
 Check the project as it is now	Zkontrolovat projekt v aktuálním stavu
+Check the selection	Zkontrolovat výběr
+Check this page	Zkontrolovat tuto stránku
 Checked in {} as version {}	{} vráceno se změnami jako verze {}
 Checked out	Rezervováno
 Checklist	Kontrolní seznam
@@ -2503,6 +2509,7 @@ Select and drag nodes and outlines, the corners of a selected outline and its ro
 Select assembly	Vybrat sestavu
 Select device	Vybrat přístroj
 Select none	Nevybrat nic
+Select objects on the page first	Nejprve vyberte objekty na stránce
 Select on this page	Vybrat na této stránce
 Select wire	Vybrat vodič
 Select wires on this page	Vybrat vodiče na této stránce
@@ -2884,6 +2891,7 @@ The logos of the manufacturers' catalogs on the parts server, beside the details
 The macro library has no page macros (Macros › Save page as macro…).	Knihovna maker neobsahuje žádná makra stránek (Makra › Uložit stránku jako makro…).
 The macro {} is not a page macro	Makro {} není makro stránky
 The main project is closed: nothing can be copied into it.	Hlavní projekt je zavřený: nelze do něj nic kopírovat.
+The messages are not yet those of the current state of the project	Hlášení ještě neodpovídají aktuálnímu stavu projektu
 The messages are those of an earlier state: check the project again before exporting them	Zprávy odpovídají dřívějšímu stavu: před exportem projekt znovu zkontrolujte
 The messages of the project check go along with the request	Zprávy kontroly projektu se odešlou s požadavkem
 The middle of the view on the page in mm from the top left corner of the drawing area; otherwise beside the other views	Střed pohledu na stránce v mm od levého horního rohu kreslicí plochy; jinak vedle ostatních pohledů

@@ -205,6 +205,18 @@ were added or deleted, messages that point at a place are hidden until the proje
 checked again. On every platform, while a check runs or after it was cancelled, the
 check settings do not tell whether an accepted message is still reported.
 
+**Scoped check runs**: *Check part of the project* in the Messages pane checks this page,
+the selection, only the accepted messages or the entire project again; the messages of
+the scope are found again and the others stay. The tool `check` takes the same scope:
+`pages`, `structure` (the pages of a structure node such as `=A1+L1`), `device` (the
+objects of a device tag) or `ids` (objects), `entire_project` (the whole project whatever
+the scope), `completed_only` (only the accepted messages: those still found stay, the
+others are listed as `resolved`) and `scheme` (a check scheme file or its JSON for this
+run only). A local check that has an entry per page (`readability`) is computed only for
+the pages of the scope; every other check runs whole and keeps its messages on the pages
+or objects of the scope, so a message without a page is only part of a run of the whole
+project.
+
 **Standards** (check `standards`): a project can look its plot frames, 3D macros, page
 templates and plot style table up in an ordered list of standards in front of General
 (`set_standards`). The check warns when a plot frame the pages use comes from a standard

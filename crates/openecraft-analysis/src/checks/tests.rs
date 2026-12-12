@@ -730,3 +730,26 @@ fn readability_warns_once_per_item_and_message_on_each_page() {
     assert_eq!(targets, [Some((0, ids[1])), Some((0, ids[2])), Some((1, ids[1])), Some((1, ids[2]))], "{issues:?}");
     assert!(issues.iter().all(|i| i.message() == "A text of \"Note\" overlaps a text of \"Note\""), "{issues:?}");
 }
+
+/// A check with an entry per page finds on each page what its whole run finds there (roadmap
+/// F15.3): two texts on each other on a page of the demo.
+#[test]
+fn the_entries_per_page_find_what_the_whole_checks_find_on_each_page() {
+    let mut prj = demo_project();
+    let page = prj.pages.iter().position(|pg| pg.kind == PageKind::Schematic).unwrap();
+    for (dx, text) in [(0.0, "First note"), (4.0, "Second note")] {
+        let id = prj.new_id();
+        prj.pages[page].texts.push(TextItem { id, pos: openecraft_core::geom::P { x: 150.0 + dx, y: 240.0 }, text: text.into(), ..Default::default() });
+    }
+    let an = openecraft_core::analysis::Analysis::build(&prj);
+    let paged: Vec<Check> = builtin().into_iter().filter(|c| c.pages.is_some()).collect();
+    assert!(paged.iter().any(|c| c.name == "readability"));
+    for c in paged {
+        assert_eq!(c.scope, openecraft_core::ext::Scope::Local, "{}", c.name);
+        let whole: Vec<Issue> = (c.run)(&prj, &an).unwrap().into_iter().filter(|i| i.target.is_some()).collect();
+        let one = c.pages.as_ref().unwrap();
+        let by_page: Vec<Issue> = (0..prj.pages.len()).flat_map(|p| one(&prj, &an, p).unwrap()).collect();
+        assert_eq!(by_page, whole, "{}", c.name);
+        assert!(!whole.is_empty() || c.name != "readability");
+    }
+}

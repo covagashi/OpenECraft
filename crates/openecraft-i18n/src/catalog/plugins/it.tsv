@@ -45,8 +45,8 @@ Adds an air-termination rod on the roofs of a building, joined to its air-termin
 Adds an earth electrode to a building: a foundation earth electrode in the foundation slab of its lowest level along the outer walls in meshes, a ring earth electrode in the soil round its walls, or an earth rod; its material goes into the bill of materials	Aggiunge un dispersore a un edificio: un dispersore di fondazione nella platea del suo livello più basso lungo i muri esterni a maglie, un dispersore ad anello nel terreno attorno ai muri o un picchetto; il suo materiale va nella distinta base
 Adds an enclosure: of a system in one of its sizes (or a custom size), or from an enclosure part	Aggiunge un armadio: di un sistema in una delle sue dimensioni (o in una dimensione personalizzata) oppure da un articolo armadio
 Adds an equipotential bonding conductor between two bonding points (main earthing terminal, enclosures, conductive outlines, metal carriers)	Aggiunge un conduttore equipotenziale tra due punti di collegamento equipotenziale (collettore principale di terra, armadi, contorni conduttivi, supporti portacavi metallici)
-Adds an image (e.g. the company logo) to a title block of the project; without a file it shows the project logo	Aggiunge un'immagine (ad es. il logo dell'azienda) a un cartiglio del progetto; senza file mostra il logo del progetto
 Adds an escape route to the level of a room for the emergency lighting: its centre line from its start to the exit, through rooms and doors; calculate_emergency_lighting gives its light in emergency operation	Aggiunge una via di fuga al livello di un locale per l'illuminazione di emergenza: il suo asse dalla partenza all'uscita, attraverso locali e porte; calculate_emergency_lighting fornisce la sua luce in funzionamento di emergenza
+Adds an image (e.g. the company logo) to a title block of the project; without a file it shows the project logo	Aggiunge un'immagine (ad es. il logo dell'azienda) a un cartiglio del progetto; senza file mostra il logo del progetto
 Adds an installation plan page for every level with rooms that has none yet; the pages are drawn from the rooms, and what is dragged on them moves in the layout	Aggiunge una pagina del piano di installazione per ogni livello con locali che non ne ha ancora; le pagine sono disegnate dai locali, e ciò che vi si trascina si sposta nello spazio di montaggio
 Adds or changes a labeling scheme of the project, removes it, or selects the scheme used for the marking export	Aggiunge o modifica uno schema di marcatura del progetto, lo rimuove o seleziona lo schema usato per l'esportazione della marcatura
 Adds or changes a machine of the project (a built-in machine of the same id is replaced) or removes it	Aggiunge o modifica una macchina del progetto (una macchina predefinita con lo stesso ID viene sostituita) o la rimuove
@@ -148,8 +148,11 @@ Changes the name and description of the open project as a template (save_project
 Changes the name, place, size, kind or parts of a mounting plane; what is mounted on it moves with it	Modifica il nome, la posizione, le dimensioni, il tipo o gli articoli di un piano di montaggio; ciò che vi è montato si sposta con esso
 Changes the properties of a wire	Modifica le proprietà di un conduttore
 Changes the system, size and components of an enclosure (plinth, bayed sides, gland plate); anchored items follow	Modifica sistema, dimensioni e componenti di un armadio (zoccolo, lati affiancati, piastra passacavi); gli elementi ancorati lo seguono
+Check only the messages accepted as checked: those still found stay, the others are listed as resolved	Verificare solo i messaggi accettati come verificati: quelli ancora trovati restano, gli altri sono elencati come risolti
+Check scheme for this run only: a check scheme file, or its JSON	Schema di verifica solo per questa esecuzione: un file di schema di verifica o il suo JSON
+Check the entire project whatever the scope says	Verificare l'intero progetto qualunque sia l'ambito
 Checks the panel layout: collisions, clearances (mounting, ventilation, EMC), service space, heights above the floor, collision classes, temperatures and manufacturability	Verifica il layout del quadro: collisioni, distanze (montaggio, ventilazione, EMC), spazio di servizio, altezze dal pavimento, classi di collisione, temperature e producibilità
-Checks the project (errors, warnings, hints)	Verifica il progetto (errori, avvisi, suggerimenti)
+Checks the project (errors, warnings, hints), or a part of it: pages, a structure node, a device or objects	Verifica il progetto (errori, avvisi, suggerimenti) o una sua parte: pagine, un nodo di struttura, un dispositivo o oggetti
 Checks the project and explains its errors and warnings	Verifica il progetto e ne spiega errori e avvisi
 Chooses how wire ends are terminated: bare, with a ferrule or a crimped terminal; at a connection point, at all connection points of a device or for one wire only	Sceglie come sono terminate le estremità dei fili: spelate, con puntalino o capocorda crimpato; a un punto di connessione, a tutti i punti di connessione di un dispositivo o solo per un filo
 Chosen value	Valore scelto
@@ -358,6 +361,7 @@ Face: plate, door, left, right, rear, roof or bottom; door_left and door_right f
 Field plan: nodes, segments, outlines, routes, bonds and accessories	Piano di campo: nodi, tratti, contorni, percorsi, collegamenti equipotenziali e accessori
 Figure	Indicatore
 File to write (xlsx)	File da scrivere (xlsx)
+Files cannot be read here: give the content instead	Qui non si possono leggere file: indicare il contenuto
 Files cannot be written here: leave out the path to get the content	Qui non si possono scrivere file: ometti il percorso per ottenere il contenuto
 Finds and replaces text in a column of all (filtered) rows; without find the column is filled with the replacement	Trova e sostituisce il testo in una colonna di tutte le righe (filtrate); senza testo da trovare la colonna viene compilata con il testo sostitutivo
 Finds text in the whole project: pages, device tags, function texts, free texts, wire numbers, terminals, cables, parts, descriptions and the values of defined properties	Cerca testo in tutto il progetto: pagine, sigle dispositivo, testi di funzione, testi liberi, numeri conduttore, morsetti, cavi, articoli, descrizioni e i valori delle proprietà definite
@@ -413,6 +417,7 @@ Generates the multi-line schematic (power symbols, conductors, contactor coils) 
 Generates the program of the busbar machine: cuts, punched holes and bends	Genera il programma della macchina per la lavorazione delle barre: tagli, fori punzonati e piegature
 Give a device tag or a part number	Indicare una sigla del dispositivo o un codice articolo
 Give either a page or a building and a level	Indica una pagina oppure un edificio e un piano
+Give only one of {}	Indicare solo uno tra {}
 Give the latitude and the longitude together	Indicare insieme latitudine e longitudine
 Give the latitude and the longitude: the reference point of the plot has none	Indicare latitudine e longitudine: il punto di riferimento del lotto non ne ha
 Give the month and the day together	Indicare insieme mese e giorno
@@ -767,6 +772,8 @@ No identifier {} in the project	Nessun identificatore {} nel progetto
 No kind of blind is \"{}\": fabric or slats	Nessun tipo di schermatura solare è \"{}\": fabric o slats
 No luminaire is item {}	L'elemento {} non è un apparecchio di illuminazione
 No motion named {}	Nessun movimento denominato {}
+No page belongs to the structure node {}	Nessuna pagina appartiene al nodo di struttura {}
+No page item with id {}	Nessun elemento di pagina con ID {}
 No page template named {}	Nessun modello di pagina denominato {}
 No panel item with id {}	Nessun elemento del layout con ID {}
 No plot frame named {}	Nessuna cornice di stampa denominata {}
@@ -838,11 +845,14 @@ Only shows the package, no job is recorded	Mostra solo il pacchetto, nessuna com
 Only shows what would change	Mostra solo cosa cambierebbe
 Only the items of this kind, e.g. part, symbol or title_block	Solo gli elementi di questo tipo, ad es. part, symbol o title_block
 Only the items whose number starts with these segments, e.g. 1.10	Solo gli elementi il cui numero inizia con questi segmenti, ad es. 1.10
+Only the objects of this device (its tag)	Solo gli oggetti di questo dispositivo (la sua sigla)
+Only the pages of this structure node, e.g. =A1, +L1 or =A1+L1	Solo le pagine di questo nodo di struttura, ad es. =A1, +L1 o =A1+L1
 Only the pages of this work area (list_structure)	Solo le pagine di questa area di lavoro (list_structure)
 Only the settings that come from this level: default, company, workstation, user or project	Solo le impostazioni che provengono da questo livello: default, company, workstation, user o project
 Only these identifying letters (separated by commas, e.g. K,Q)	Solo queste lettere identificative (separate da virgole, ad es. K,Q)
 Only these kinds, separated by commas: page, device, function_text, text, wire_number, terminal, cable, part, description, property	Solo questi tipi, separati da virgole: page, device, function_text, text, wire_number, terminal, cable, part, description, property
 Only these kinds, separated by commas: page, function_text, text, description	Solo questi tipi, separati da virgole: page, function_text, text, description
+Only these objects (ids of page items)	Solo questi oggetti (ID degli elementi di pagina)
 Only these pages (names separated by commas)	Solo queste pagine (nomi separati da virgole)
 Only this part number	Solo questo codice articolo
 Only those of this page	Solo quelli di questa pagina
@@ -996,9 +1006,9 @@ Puts a device of the schematic into an enclosure (on the mounting plate, on a ra
 Puts a drawing of another trade, given as DXF text, under a page or a level as a reference drawing (the tool add_reference_drawing reads it from a DXF or DWG file)	Posiziona un disegno di un altro settore, fornito come testo DXF, sotto una pagina o un piano come disegno di riferimento (lo strumento add_reference_drawing lo legge da un file DXF o DWG)
 Puts a piece of furniture into a room for the lighting calculation: a box that shades the light and reflects it (desk, shelf, partition, machine), with the size of its kind unless another is given; list_lighting shows the furniture of a room	Colloca un arredo in un locale per il calcolo dell'illuminazione: un parallelepipedo che scherma la luce e la riflette (desk, shelf, partition, machine), con le dimensioni del suo tipo se non ne vengono indicate altre; list_lighting mostra gli arredi di un locale
 Puts a socket outlet, switch, light, heating element, junction box or device connection box for a protective device into a room at a point of the plant (a ceiling light on the ceiling there, anything else on the nearest wall at its mounting height; outside the room on the outside of its nearest wall) and into the schematic: a new device on the installation page of the circuit with a cable from the device before it or from the device given; without a protective device only into the room (data and antenna outlets, smoke alarms)	Mette una presa, un interruttore, una lampada, un elemento riscaldante, una scatola di derivazione o una scatola di collegamento apparecchio per un dispositivo di protezione in un locale in un punto dell'impianto (una plafoniera lì sul soffitto, tutto il resto sulla parete più vicina alla sua altezza di montaggio; fuori dal locale sul lato esterno della sua parete più vicina) e nello schema: un nuovo apparecchio sulla pagina d'installazione del circuito con un cavo dall'apparecchio precedente o dall'apparecchio indicato; senza dispositivo di protezione solo nel locale (prese dati e d'antenna, rilevatori di fumo)
-Quantity (default 1)	Quantità (predefinito 1)
 Puts an observer into a room: someone whose glare from the luminaires is rated (UGR), at a place, with the height of the eyes and a direction of view; a room without observers is rated at assumed seats on a grid that look along both axes of the room	Colloca un osservatore in un locale: una persona il cui abbagliamento dagli apparecchi di illuminazione viene valutato (UGR), in un punto, con l'altezza degli occhi e una direzione dello sguardo; un locale senza osservatori viene valutato in posti a sedere ipotizzati su una griglia, rivolti lungo entrambi gli assi del locale
 Puts the smallest regular field of luminaires of a part that reaches the illuminance asked for (see estimate_luminaires) on the ceiling of a room, in place of the luminaires that hang there; gives the field and the items placed	Colloca sul soffitto di un locale il più piccolo campo regolare di apparecchi di illuminazione di un articolo che raggiunge l'illuminamento richiesto (vedere estimate_luminaires), al posto degli apparecchi di illuminazione che vi sono installati; fornisce il campo e gli elementi collocati
+Quantity (default 1)	Quantità (predefinito 1)
 Quantity per end (default 1)	Quantità per estremità (predefinito 1)
 R/X ratio of the supply impedance	Rapporto R/X dell'impedenza di rete
 Rack number	Numero rack

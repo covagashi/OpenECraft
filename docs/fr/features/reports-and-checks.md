@@ -231,6 +231,18 @@ pages, d'appareils ou de fils, les messages qui désignent un emplacement sont m
 prochaine vérification. Sur toutes les plateformes, tant qu'une vérification s'exécute ou après son
 annulation, les réglages de vérification n'indiquent pas si un message accepté est encore signalé.
 
+**Vérifications sur une portée** : *Vérifier une partie du projet* dans le volet des messages
+vérifie à nouveau cette page, la sélection, seulement les messages acceptés ou tout le projet ;
+les messages de la portée sont recherchés à nouveau, les autres restent. L'outil `check` prend
+la même portée : `pages`, `structure` (les pages d'un nœud de structure comme `=A1+L1`),
+`device` (les objets d'un repère d'appareil) ou `ids` (des objets), `entire_project` (tout le
+projet quelle que soit la portée), `completed_only` (seulement les messages acceptés : ceux
+encore trouvés restent, les autres sont listés sous `resolved`) et `scheme` (un fichier de
+schéma de vérification ou son JSON pour cette exécution seulement). Un contrôle local doté
+d'une entrée par page (`readability`) n'est calculé que pour les pages de la portée ; tout autre
+contrôle s'exécute en entier et garde ses messages sur les pages ou objets de la portée, un
+message sans page ne fait donc partie que d'une vérification de tout le projet.
+
 **Normes** (vérification `standards`) : un projet peut chercher ses cadres, macros 3D,
 modèles de page et sa table de styles de tracé dans une liste ordonnée de normes placées
 avant General (`set_standards`). La vérification avertit quand un cadre utilisé par les pages

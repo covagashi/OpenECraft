@@ -127,6 +127,7 @@ Above the floor	Над полом
 Above the project name	Над названием проекта
 Accept as checked	Принять как проверенное
 Accepted messages ({})	Принятые сообщения ({})
+Accepted messages that are no longer found disappear; the other messages stay as they are	Принятые сообщения, которые больше не найдены, исчезают; остальные сообщения остаются как есть
 Active	Активна
 Actuators on the door	Органы управления на двери
 Add a command	Добавить команду
@@ -419,11 +420,16 @@ Check in project as new version of {}	Вернуть проект как нов�
 Check in to Vault	Поместить в Vault
 Check in {} to Vault	Вернуть {} в Vault
 Check none	Снять все отметки
+Check only the accepted messages	Проверить только принятые сообщения
+Check part of the project	Проверить часть проекта
 Check scheme (JSON)	Схема проверки (JSON)
 Check scheme taken over	Схема проверки принята
 Check settings: checks, message levels, accepted messages	Настройки проверки: проверки, уровни сообщений, принятые сообщения
 Check settings…	Настройки проверки…
+Check the entire project	Проверить весь проект
 Check the project as it is now	Проверить проект в текущем состоянии
+Check the selection	Проверить выделение
+Check this page	Проверить этот лист
 Checked in {} as version {}	{} возвращён как версия {}
 Checked out	Извлечён
 Checklist	Контрольный список
@@ -2502,6 +2508,7 @@ Select and drag nodes and outlines, the corners of a selected outline and its ro
 Select assembly	Выбрать сборку
 Select device	Выбрать устройство
 Select none	Снять выделение
+Select objects on the page first	Сначала выделите объекты на листе
 Select on this page	Выделить на этом листе
 Select wire	Выбрать провод
 Select wires on this page	Выделить провода на этом листе
@@ -2883,6 +2890,7 @@ The logos of the manufacturers' catalogs on the parts server, beside the details
 The macro library has no page macros (Macros › Save page as macro…).	В библиотеке макросов нет макросов листов (Макросы › Сохранить лист как макрос…).
 The macro {} is not a page macro	Макрос {} — не макрос листа
 The main project is closed: nothing can be copied into it.	Основной проект закрыт: в него ничего нельзя скопировать.
+The messages are not yet those of the current state of the project	Сообщения ещё не соответствуют текущему состоянию проекта
 The messages are those of an earlier state: check the project again before exporting them	Сообщения относятся к более раннему состоянию: перед экспортом проверьте проект снова
 The messages of the project check go along with the request	Сообщения проверки проекта прилагаются к запросу
 The middle of the view on the page in mm from the top left corner of the drawing area; otherwise beside the other views	Середина вида на странице в мм от левого верхнего угла области чертежа; иначе рядом с другими видами

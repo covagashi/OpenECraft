@@ -127,6 +127,7 @@ Above the floor	Nad podłogą
 Above the project name	Nad nazwą projektu
 Accept as checked	Zaakceptuj jako sprawdzone
 Accepted messages ({})	Zaakceptowane komunikaty ({})
+Accepted messages that are no longer found disappear; the other messages stay as they are	Zaakceptowane komunikaty, których już nie znaleziono, znikają; pozostałe komunikaty zostają bez zmian
 Active	Aktywna
 Actuators on the door	Elementy sterownicze na drzwiach
 Add a command	Dodaj polecenie
@@ -419,11 +420,16 @@ Check in project as new version of {}	Zaewidencjonuj projekt jako nową wersję 
 Check in to Vault	Zaewidencjonuj w Vault
 Check in {} to Vault	Zaewidencjonuj {} w Vault
 Check none	Odznacz wszystkie
+Check only the accepted messages	Sprawdź tylko zaakceptowane komunikaty
+Check part of the project	Sprawdź część projektu
 Check scheme (JSON)	Schemat kontroli (JSON)
 Check scheme taken over	Przejęto schemat kontroli
 Check settings: checks, message levels, accepted messages	Ustawienia kontroli: kontrole, poziomy komunikatów, zaakceptowane komunikaty
 Check settings…	Ustawienia kontroli…
+Check the entire project	Sprawdź cały projekt
 Check the project as it is now	Sprawdź projekt w obecnym stanie
+Check the selection	Sprawdź zaznaczenie
+Check this page	Sprawdź tę stronę
 Checked in {} as version {}	Zaewidencjonowano {} jako wersję {}
 Checked out	Wyewidencjonowany
 Checklist	Lista kontrolna
@@ -2504,6 +2510,7 @@ Select and drag nodes and outlines, the corners of a selected outline and its ro
 Select assembly	Zaznacz zespół
 Select device	Wybierz urządzenie
 Select none	Nie zaznaczaj niczego
+Select objects on the page first	Najpierw zaznacz obiekty na stronie
 Select on this page	Zaznacz na tej stronie
 Select wire	Wybierz przewód
 Select wires on this page	Zaznacz przewody na tej stronie
@@ -2885,6 +2892,7 @@ The logos of the manufacturers' catalogs on the parts server, beside the details
 The macro library has no page macros (Macros › Save page as macro…).	Biblioteka makr nie zawiera makr stron (Makra › Zapisz stronę jako makro…).
 The macro {} is not a page macro	Makro {} nie jest makrem strony
 The main project is closed: nothing can be copied into it.	Projekt główny jest zamknięty: nie można do niego nic skopiować.
+The messages are not yet those of the current state of the project	Komunikaty nie odpowiadają jeszcze bieżącemu stanowi projektu
 The messages are those of an earlier state: check the project again before exporting them	Komunikaty dotyczą wcześniejszego stanu: przed eksportem sprawdź projekt ponownie
 The messages of the project check go along with the request	Komunikaty kontroli projektu są dołączane do żądania
 The middle of the view on the page in mm from the top left corner of the drawing area; otherwise beside the other views	Środek widoku na stronie w mm od lewego górnego rogu obszaru rysunku; w przeciwnym razie obok innych widoków

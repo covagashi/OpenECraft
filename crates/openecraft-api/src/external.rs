@@ -151,6 +151,10 @@ struct CheckDesc {
     /// `local` or `global` (default): see `openecraft_core::ext::Scope`.
     #[serde(default)]
     scope: openecraft_core::ext::Scope,
+    /// The plugin answers a `check` request with a `page` (its index) with the issues on that
+    /// page only: a run on some pages asks it about those (the check is local then).
+    #[serde(default)]
+    pages: bool,
     /// The parts of the project the check reads, as those of a report ([`ReportDesc::reads`]).
     #[serde(default)]
     reads: Vec<String>,
@@ -433,6 +437,14 @@ impl Plugin for External {
             let (t, name) = (self.transport.clone(), c.name.clone());
             reg.check(c.name.clone(), text(c.title, &c.name), move |prj, _| check_issues(ask(&t, json!({ "method": "check", "name": name, "project": project_value(prj) }))?, prj.pages.len()))
                 .scope(c.scope);
+            if c.pages {
+                let (t, name) = (self.transport.clone(), c.name.clone());
+                reg.check_pages(move |prj, _, page| {
+                    let found = check_issues(ask(&t, json!({ "method": "check", "name": name, "project": project_value(prj), "page": page }))?, prj.pages.len())?;
+                    // Only what lies on the page asked about.
+                    Ok(found.into_iter().filter(|i| i.target.is_some_and(|t| t.0 == page)).collect())
+                });
+            }
             // Declared reads: the plugin gets the project with only those areas, and the issues are kept while they stay.
             if let Some(areas) = project_areas(&c.reads) {
                 let (t, name, declared) = (self.transport.clone(), c.name.clone(), areas.clone());

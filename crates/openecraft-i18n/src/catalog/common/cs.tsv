@@ -468,6 +468,7 @@ No wire with id {}	Žádný vodič s ID {}
 Nominal size	Jmenovitá světlost
 None	Žádné
 Not OK	Nevyhovuje
+Not a check scheme: {}	Není schéma kontroly: {}
 Not a language code: {}	Nejde o kód jazyka: {}
 Not a macro file: {}	Nejde o soubor maker: {}
 Not a settings file: {}	Není soubor nastavení: {}

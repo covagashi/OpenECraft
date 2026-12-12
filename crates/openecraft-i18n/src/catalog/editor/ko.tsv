@@ -126,6 +126,7 @@ Above the floor	바닥 위 높이
 Above the project name	프로젝트 이름 위
 Accept as checked	확인됨으로 승인
 Accepted messages ({})	승인된 메시지({})
+Accepted messages that are no longer found disappear; the other messages stay as they are	더 이상 발견되지 않는 승인된 메시지는 사라지고 다른 메시지는 그대로 남습니다
 Active	활성
 Actuators on the door	도어의 조작부
 Add a command	명령 추가
@@ -413,11 +414,16 @@ Check in project as new version of {}	프로젝트를 {}의 새 버전으로 체
 Check in to Vault	Vault에 체크인
 Check in {} to Vault	{}을(를) Vault에 체크 인
 Check none	모두 선택 해제
+Check only the accepted messages	승인된 메시지만 검사
+Check part of the project	프로젝트 일부 검사
 Check scheme (JSON)	검사 스키마(JSON)
 Check scheme taken over	검사 스키마를 적용했습니다
 Check settings: checks, message levels, accepted messages	검사 설정: 검사, 메시지 수준, 승인된 메시지
 Check settings…	검사 설정…
+Check the entire project	전체 프로젝트 검사
 Check the project as it is now	현재 상태의 프로젝트 검사
+Check the selection	선택 항목 검사
+Check this page	이 페이지 검사
 Checked in {} as version {}	{}을(를) 버전 {}(으)로 체크 인했습니다
 Checked out	체크 아웃됨
 Checklist	체크리스트
@@ -2462,6 +2468,7 @@ Select and drag elements; the grips of the selected one change its size, its rou
 Select assembly	어셈블리 선택
 Select device	장치 선택
 Select none	선택 안 함
+Select objects on the page first	먼저 페이지에서 개체를 선택하십시오
 Select on this page	이 페이지에서 선택
 Select wire	전선 선택
 Select wires on this page	이 페이지에서 전선 선택
@@ -2838,6 +2845,7 @@ The logos of the manufacturers' catalogs on the parts server, beside the details
 The macro library has no page macros (Macros › Save page as macro…).	매크로 라이브러리에 페이지 매크로가 없습니다(매크로 › 페이지를 매크로로 저장…).
 The macro {} is not a page macro	매크로 {}은(는) 페이지 매크로가 아닙니다
 The main project is closed: nothing can be copied into it.	기본 프로젝트가 닫힘 상태입니다. 아무것도 복사할 수 없습니다.
+The messages are not yet those of the current state of the project	메시지가 아직 프로젝트의 현재 상태와 맞지 않습니다
 The messages are those of an earlier state: check the project again before exporting them	메시지는 이전 상태의 것입니다. 내보내기 전에 프로젝트를 다시 검사하십시오
 The messages of the project check go along with the request	프로젝트 검사 메시지를 요청과 함께 보냅니다
 The middle of the view on the page in mm from the top left corner of the drawing area; otherwise beside the other views	도면 영역 왼쪽 위 모서리로부터 페이지 위 뷰의 중심(mm). 그렇지 않으면 다른 뷰 옆

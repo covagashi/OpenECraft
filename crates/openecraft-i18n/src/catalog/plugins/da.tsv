@@ -45,8 +45,8 @@ Adds an air-termination rod on the roofs of a building, joined to its air-termin
 Adds an earth electrode to a building: a foundation earth electrode in the foundation slab of its lowest level along the outer walls in meshes, a ring earth electrode in the soil round its walls, or an earth rod; its material goes into the bill of materials	Tilføjer en jordelektrode til en bygning: en fundamentjord i bundpladen på det laveste niveau langs ydervæggene i masker, en ringjord i jorden rundt om væggene eller et jordspyd; materialet kommer i styklisten
 Adds an enclosure: of a system in one of its sizes (or a custom size), or from an enclosure part	Tilføjer en kapsling: fra et system i en af dets størrelser (eller en brugerdefineret størrelse) eller fra en kapslingsartikel
 Adds an equipotential bonding conductor between two bonding points (main earthing terminal, enclosures, conductive outlines, metal carriers)	Tilføjer en udligningsleder mellem to udligningspunkter (hovedjordskinne, kapslinger, ledende omrids, metalliske kabelbærere)
-Adds an image (e.g. the company logo) to a title block of the project; without a file it shows the project logo	Føjer et billede (f.eks. firmalogoet) til et tegningshoved i projektet; uden fil vises projektets logo
 Adds an escape route to the level of a room for the emergency lighting: its centre line from its start to the exit, through rooms and doors; calculate_emergency_lighting gives its light in emergency operation	Tilføjer en flugtvej til et rums niveau for nødbelysningen: dens midterlinje fra start til udgang, gennem rum og døre; calculate_emergency_lighting giver dens lys i nøddrift
+Adds an image (e.g. the company logo) to a title block of the project; without a file it shows the project logo	Føjer et billede (f.eks. firmalogoet) til et tegningshoved i projektet; uden fil vises projektets logo
 Adds an installation plan page for every level with rooms that has none yet; the pages are drawn from the rooms, and what is dragged on them moves in the layout	Tilføjer en installationsplanside for hver etage med rum, der endnu ikke har en; siderne tegnes ud fra rummene, og det, der trækkes på dem, flyttes i monteringsrummet
 Adds or changes a labeling scheme of the project, removes it, or selects the scheme used for the marking export	Tilføjer eller ændrer et mærkningsskema i projektet, fjerner det eller vælger det skema, der bruges til mærkningseksporten
 Adds or changes a machine of the project (a built-in machine of the same id is replaced) or removes it	Tilføjer eller ændrer en maskine i projektet (en indbygget maskine med samme id erstattes) eller fjerner den
@@ -148,8 +148,11 @@ Changes the name and description of the open project as a template (save_project
 Changes the name, place, size, kind or parts of a mounting plane; what is mounted on it moves with it	Ændrer navn, plads, størrelse, type eller varer for et monteringsplan; det, der er monteret på det, følger med
 Changes the properties of a wire	Ændrer egenskaberne for en ledning
 Changes the system, size and components of an enclosure (plinth, bayed sides, gland plate); anchored items follow	Ændrer system, størrelse og komponenter for en kapsling (sokkel, sammenbyggede sider, flangeplade); forankrede elementer følger med
+Check only the messages accepted as checked: those still found stay, the others are listed as resolved	Kontrollér kun de meddelelser, der er accepteret som kontrolleret: de, der stadig findes, bliver, de andre vises som løst
+Check scheme for this run only: a check scheme file, or its JSON	Kontrolskema kun for denne kørsel: en kontrolskemafil eller dens JSON
+Check the entire project whatever the scope says	Kontrollér hele projektet uanset omfanget
 Checks the panel layout: collisions, clearances (mounting, ventilation, EMC), service space, heights above the floor, collision classes, temperatures and manufacturability	Kontrollerer tavlelayoutet: kollisioner, afstande (montering, ventilation, EMC), serviceområde, højder over gulvet, kollisionsklasser, temperaturer og producerbarhed
-Checks the project (errors, warnings, hints)	Kontrollerer projektet (fejl, advarsler, tip)
+Checks the project (errors, warnings, hints), or a part of it: pages, a structure node, a device or objects	Kontrollerer projektet (fejl, advarsler, tip) eller en del af det: sider, en strukturknude, en enhed eller objekter
 Checks the project and explains its errors and warnings	Kontrollerer projektet og forklarer dets fejl og advarsler
 Chooses how wire ends are terminated: bare, with a ferrule or a crimped terminal; at a connection point, at all connection points of a device or for one wire only	Vælger hvordan lederender afsluttes: afisoleret, med terminalrør eller krympet kabelsko; ved et tilslutningspunkt, ved alle tilslutningspunkter på en enhed eller kun for én leder
 Chosen value	Valgt værdi
@@ -358,6 +361,7 @@ Face: plate, door, left, right, rear, roof or bottom; door_left and door_right f
 Field plan: nodes, segments, outlines, routes, bonds and accessories	Feltplan: knuder, afsnit, omrids, føringer, udligning og tilbehør
 Figure	Nøgletal
 File to write (xlsx)	Fil, der skal skrives (xlsx)
+Files cannot be read here: give the content instead	Filer kan ikke læses her: angiv indholdet
 Files cannot be written here: leave out the path to get the content	Filer kan ikke skrives her: udelad stien for at få indholdet
 Finds and replaces text in a column of all (filtered) rows; without find the column is filled with the replacement	Søger og erstatter tekst i en kolonne i alle (filtrerede) rækker; uden søgetekst udfyldes kolonnen med erstatningen
 Finds text in the whole project: pages, device tags, function texts, free texts, wire numbers, terminals, cables, parts, descriptions and the values of defined properties	Finder tekst i hele projektet: sider, enhedsmærkninger, funktionstekster, frie tekster, ledningsnumre, klemmer, kabler, artikler, beskrivelser og værdierne af definerede egenskaber
@@ -413,6 +417,7 @@ Generates the multi-line schematic (power symbols, conductors, contactor coils) 
 Generates the program of the busbar machine: cuts, punched holes and bends	Genererer programmet til skinnebearbejdningsmaskinen: snit, stansede huller og bukninger
 Give a device tag or a part number	Angiv en enhedsbetegnelse eller et artikelnummer
 Give either a page or a building and a level	Angiv enten en side eller en bygning og en etage
+Give only one of {}	Angiv kun én af {}
 Give the latitude and the longitude together	Angiv breddegrad og længdegrad sammen
 Give the latitude and the longitude: the reference point of the plot has none	Angiv breddegrad og længdegrad: grundens referencepunkt har ingen
 Give the month and the day together	Angiv måned og dag sammen
@@ -767,6 +772,8 @@ No identifier {} in the project	Ingen betegnelse {} i projektet
 No kind of blind is \"{}\": fabric or slats	Ingen type solafskærmning er \"{}\": fabric eller slats
 No luminaire is item {}	Element {} er ikke en armatur
 No motion named {}	Ingen bevægelse med navnet {}
+No page belongs to the structure node {}	Ingen side hører til strukturknuden {}
+No page item with id {}	Intet sideelement med id {}
 No page template named {}	Ingen sideskabelon med navnet {}
 No panel item with id {}	Intet layoutelement med id {}
 No plot frame named {}	Ingen plotramme med navnet {}
@@ -838,11 +845,14 @@ Only shows the package, no job is recorded	Viser kun pakken, der registreres ing
 Only shows what would change	Viser kun, hvad der ville blive ændret
 Only the items of this kind, e.g. part, symbol or title_block	Kun elementerne af denne type, f.eks. part, symbol eller title_block
 Only the items whose number starts with these segments, e.g. 1.10	Kun elementerne, hvis nummer begynder med disse segmenter, f.eks. 1.10
+Only the objects of this device (its tag)	Kun objekterne i denne enhed (dens betegnelse)
+Only the pages of this structure node, e.g. =A1, +L1 or =A1+L1	Kun siderne i denne strukturknude, f.eks. =A1, +L1 eller =A1+L1
 Only the pages of this work area (list_structure)	Kun siderne i dette arbejdsområde (list_structure)
 Only the settings that come from this level: default, company, workstation, user or project	Kun indstillingerne, der kommer fra dette niveau: default, company, workstation, user eller project
 Only these identifying letters (separated by commas, e.g. K,Q)	Kun disse kendebogstaver (adskilt af kommaer, f.eks. K,Q)
 Only these kinds, separated by commas: page, device, function_text, text, wire_number, terminal, cable, part, description, property	Kun disse typer, adskilt af kommaer: page, device, function_text, text, wire_number, terminal, cable, part, description, property
 Only these kinds, separated by commas: page, function_text, text, description	Kun disse typer, adskilt af kommaer: page, function_text, text, description
+Only these objects (ids of page items)	Kun disse objekter (id'er for sideelementer)
 Only these pages (names separated by commas)	Kun disse sider (navne adskilt af kommaer)
 Only this part number	Kun dette artikelnummer
 Only those of this page	Kun dem på denne side
@@ -996,9 +1006,9 @@ Puts a device of the schematic into an enclosure (on the mounting plate, on a ra
 Puts a drawing of another trade, given as DXF text, under a page or a level as a reference drawing (the tool add_reference_drawing reads it from a DXF or DWG file)	Lægger en tegning fra et andet fag, angivet som DXF-tekst, under en side eller en etage som referencetegning (værktøjet add_reference_drawing læser den fra en DXF- eller DWG-fil)
 Puts a piece of furniture into a room for the lighting calculation: a box that shades the light and reflects it (desk, shelf, partition, machine), with the size of its kind unless another is given; list_lighting shows the furniture of a room	Placerer et møbel i et rum til belysningsberegningen: en kasse, der skygger for lyset og reflekterer det (desk, shelf, partition, machine), med størrelsen for dets type, medmindre en anden angives; list_lighting viser et rums møbler
 Puts a socket outlet, switch, light, heating element, junction box or device connection box for a protective device into a room at a point of the plant (a ceiling light on the ceiling there, anything else on the nearest wall at its mounting height; outside the room on the outside of its nearest wall) and into the schematic: a new device on the installation page of the circuit with a cable from the device before it or from the device given; without a protective device only into the room (data and antenna outlets, smoke alarms)	Sætter en stikkontakt, en afbryder, en lampe, et varmelegeme, en samledåse eller en apparattilslutningsdåse til en beskyttelsesenhed i et rum ved et punkt i anlægget (en loftslampe i loftet der, alt andet på den nærmeste væg i dens monteringshøjde; uden for rummet på ydersiden af dens nærmeste væg) og i diagrammet: en ny enhed på gruppens installationsside med et kabel fra enheden før eller fra den angivne enhed; uden beskyttelsesenhed kun i rummet (data- og antennestik, røgalarmer)
-Quantity (default 1)	Antal (standard 1)
 Puts an observer into a room: someone whose glare from the luminaires is rated (UGR), at a place, with the height of the eyes and a direction of view; a room without observers is rated at assumed seats on a grid that look along both axes of the room	Placerer en observatør i et rum: en person, hvis blænding fra armaturerne vurderes (UGR), på et sted, med øjenhøjde og synsretning; et rum uden observatører vurderes på antagne siddepladser i et gitter, der ser langs rummets to akser
 Puts the smallest regular field of luminaires of a part that reaches the illuminance asked for (see estimate_luminaires) on the ceiling of a room, in place of the luminaires that hang there; gives the field and the items placed	Placerer det mindste regelmæssige felt af armaturer af en artikel, der når den krævede belysningsstyrke (se estimate_luminaires), på et rums loft i stedet for de armaturer, der hænger der; giver feltet og de placerede elementer
+Quantity (default 1)	Antal (standard 1)
 Quantity per end (default 1)	Antal pr. ende (standard 1)
 R/X ratio of the supply impedance	R/X-forhold for netimpedansen
 Rack number	Racknummer

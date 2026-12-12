@@ -127,6 +127,7 @@ Above the floor	Lattian yläpuolella
 Above the project name	Projektin nimen yläpuolella
 Accept as checked	Hyväksy tarkistetuksi
 Accepted messages ({})	Hyväksytyt ilmoitukset ({})
+Accepted messages that are no longer found disappear; the other messages stay as they are	Hyväksytyt ilmoitukset, joita ei enää löydy, katoavat; muut ilmoitukset pysyvät ennallaan
 Active	Aktiivinen
 Actuators on the door	Oven käyttöelimet
 Add a command	Lisää komento
@@ -421,11 +422,16 @@ Check in project as new version of {}	Kirjaa projekti sisään tiedoston {} uute
 Check in to Vault	Kirjaa sisään Vaultiin
 Check in {} to Vault	Kirjaa {} sisään Vaultiin
 Check none	Poista kaikki valinnat
+Check only the accepted messages	Tarkista vain hyväksytyt ilmoitukset
+Check part of the project	Tarkista osa projektista
 Check scheme (JSON)	Tarkistusskeema (JSON)
 Check scheme taken over	Tarkistusskeema otettiin käyttöön
 Check settings: checks, message levels, accepted messages	Tarkistusasetukset: tarkistukset, ilmoitustasot, hyväksytyt ilmoitukset
 Check settings…	Tarkistusasetukset…
+Check the entire project	Tarkista koko projekti
 Check the project as it is now	Tarkista projekti nykyisessä tilassaan
+Check the selection	Tarkista valinta
+Check this page	Tarkista tämä sivu
 Checked in {} as version {}	{} kirjattiin sisään versiona {}
 Checked out	Uloskirjattu
 Checking the saved sign-in…	Tarkistetaan tallennettua kirjautumista…
@@ -2527,6 +2533,7 @@ Select and drag nodes and outlines, the corners of a selected outline and its ro
 Select assembly	Valitse kokoonpano
 Select device	Valitse laite
 Select none	Poista valinnat
+Select objects on the page first	Valitse ensin kohteita sivulta
 Select on this page	Valitse tällä sivulla
 Select wire	Valitse johdin
 Select wires on this page	Valitse johdot tällä sivulla
@@ -2914,6 +2921,7 @@ The logos of the manufacturers' catalogs on the parts server, beside the details
 The macro library has no page macros (Macros › Save page as macro…).	Makrokirjastossa ei ole sivumakroja (Makrot › Tallenna sivu makrona…).
 The macro {} is not a page macro	Makro {} ei ole sivumakro
 The main project is closed: nothing can be copied into it.	Pääprojekti on suljettu: siihen ei voi kopioida mitään.
+The messages are not yet those of the current state of the project	Ilmoitukset eivät vielä vastaa projektin nykyistä tilaa
 The messages are those of an earlier state: check the project again before exporting them	Viestit ovat aiemmasta tilasta: tarkista projekti uudelleen ennen niiden vientiä
 The messages of the project check go along with the request	Projektin tarkistuksen viestit lähetetään pyynnön mukana
 The middle of the view on the page in mm from the top left corner of the drawing area; otherwise beside the other views	Näkymän keskikohta sivulla millimetreinä piirustusalueen vasemmasta yläkulmasta; muuten muiden näkymien vieressä

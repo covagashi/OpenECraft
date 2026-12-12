@@ -249,6 +249,18 @@ von Seiten, Geräten oder Leitungen sind Meldungen, die auf eine Stelle zeigen, 
 Prüfung ausgeblendet. Auf jeder Plattform zeigen die Prüfeinstellungen, solange eine Prüfung läuft
 oder nachdem sie abgebrochen wurde, nicht an, ob eine akzeptierte Meldung noch gemeldet wird.
 
+**Prüfläufe mit Umfang**: *Teil des Projekts prüfen* im Meldungsbereich prüft diese Seite,
+die Auswahl, nur die akzeptierten Meldungen oder das gesamte Projekt erneut; die Meldungen
+des Umfangs werden neu ermittelt, die anderen bleiben. Das Werkzeug `check` nimmt denselben
+Umfang: `pages`, `structure` (die Seiten eines Strukturknotens wie `=A1+L1`), `device` (die
+Objekte eines BMK) oder `ids` (Objekte), `entire_project` (das ganze Projekt unabhängig vom
+Umfang), `completed_only` (nur die akzeptierten Meldungen: die noch gefundenen bleiben, die
+anderen stehen unter `resolved`) und `scheme` (eine Prüfschemadatei oder ihr JSON nur für
+diesen Lauf). Eine lokale Prüfung mit einem Einstieg pro Seite (`readability`) wird nur für
+die Seiten des Umfangs berechnet; jede andere Prüfung läuft ganz und behält ihre Meldungen auf
+den Seiten oder Objekten des Umfangs, eine Meldung ohne Seite gehört also nur zu einem Lauf
+über das ganze Projekt.
+
 **Normen** (Prüfung `standards`): Ein Projekt kann seine Plotrahmen, 3D-Makros,
 Seitenvorlagen und die Plotstiltabelle in einer geordneten Liste von Normen vor General
 suchen (`set_standards`). Die Prüfung warnt, wenn ein Plotrahmen, den die Seiten verwenden,

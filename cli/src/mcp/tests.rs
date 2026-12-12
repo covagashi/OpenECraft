@@ -351,3 +351,20 @@ fn the_git_revision_of_a_clash_is_no_path() {
     assert_eq!(args["theirs"], json!(root.join("theirs.json").display().to_string()));
     let _ = std::fs::remove_dir_all(&root);
 }
+
+/// The MCP tool `check` takes the scope and the scheme of a run (roadmap F15.3).
+#[test]
+fn the_check_tool_runs_on_a_scope_with_a_scheme() {
+    let mut s = session();
+    assert_eq!(call_tool(&mut s, "new_project", json!({ "demo": true }))["isError"], false);
+    let tools = handle(&mut s, &request(1, "tools/list", json!({}))).unwrap();
+    let check = tools["result"]["tools"].as_array().unwrap().iter().find(|t| t["name"] == "check").unwrap().clone();
+    for p in ["pages", "structure", "device", "ids", "entire_project", "completed_only", "scheme"] {
+        assert!(check["inputSchema"]["properties"].get(p).is_some(), "{p}");
+    }
+    let page = s.project().unwrap().pages[0].name.clone();
+    let r = call_tool(&mut s, "check", json!({ "pages": page, "completed_only": true, "scheme": "{\"disabled\": []}" }));
+    assert_eq!(r["isError"], false, "{r}");
+    let r = call_tool(&mut s, "check", json!({ "pages": "no such page" }));
+    assert_eq!(r["isError"], true);
+}

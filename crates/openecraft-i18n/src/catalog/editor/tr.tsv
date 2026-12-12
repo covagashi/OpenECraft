@@ -127,6 +127,7 @@ Above the floor	Zeminin üstünde
 Above the project name	Proje adının üstünde
 Accept as checked	Kontrol edildi olarak kabul et
 Accepted messages ({})	Kabul edilen mesajlar ({})
+Accepted messages that are no longer found disappear; the other messages stay as they are	Artık bulunmayan kabul edilmiş mesajlar kaybolur; diğer mesajlar olduğu gibi kalır
 Active	Etkin
 Actuators on the door	Kapıdaki kumanda elemanları
 Add a command	Komut ekle
@@ -419,11 +420,16 @@ Check in project as new version of {}	Projeyi {} öğesinin yeni sürümü olara
 Check in to Vault	Vault'a teslim et
 Check in {} to Vault	{} öğesini Vault'a iade et
 Check none	Hiçbirini işaretleme
+Check only the accepted messages	Yalnızca kabul edilen mesajları kontrol et
+Check part of the project	Projenin bir bölümünü kontrol et
 Check scheme (JSON)	Kontrol şeması (JSON)
 Check scheme taken over	Kontrol şeması devralındı
 Check settings: checks, message levels, accepted messages	Kontrol ayarları: kontroller, mesaj seviyeleri, kabul edilen mesajlar
 Check settings…	Kontrol ayarları…
+Check the entire project	Tüm projeyi kontrol et
 Check the project as it is now	Projeyi şu anki haliyle kontrol et
+Check the selection	Seçimi kontrol et
+Check this page	Bu sayfayı kontrol et
 Checked in {} as version {}	{} sürüm {} olarak iade edildi
 Checked out	Kullanıma alındı
 Checklist	Kontrol listesi
@@ -2503,6 +2509,7 @@ Select and drag nodes and outlines, the corners of a selected outline and its ro
 Select assembly	Montaj grubunu seç
 Select device	Cihaz seç
 Select none	Hiçbirini seçme
+Select objects on the page first	Önce sayfada nesneleri seçin
 Select on this page	Bu sayfada seç
 Select wire	Teli seç
 Select wires on this page	Bu sayfadaki telleri seç
@@ -2884,6 +2891,7 @@ The logos of the manufacturers' catalogs on the parts server, beside the details
 The macro library has no page macros (Macros › Save page as macro…).	Makro kütüphanesinde sayfa makrosu yok (Makrolar › Sayfayı makro olarak kaydet…).
 The macro {} is not a page macro	{} makrosu bir sayfa makrosu değildir
 The main project is closed: nothing can be copied into it.	Ana proje kapalı: içine hiçbir şey kopyalanamaz.
+The messages are not yet those of the current state of the project	Mesajlar henüz projenin mevcut durumuna ait değil
 The messages are those of an earlier state: check the project again before exporting them	İletiler önceki bir duruma ait: dışa aktarmadan önce projeyi yeniden kontrol edin
 The messages of the project check go along with the request	Proje kontrolünün mesajları istekle birlikte gönderilir
 The middle of the view on the page in mm from the top left corner of the drawing area; otherwise beside the other views	Görünüşün sayfadaki ortası, çizim alanının sol üst köşesinden mm cinsinden; aksi halde diğer görünüşlerin yanında

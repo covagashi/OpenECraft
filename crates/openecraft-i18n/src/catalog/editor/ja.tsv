@@ -126,6 +126,7 @@ Above the floor	床からの高さ
 Above the project name	プロジェクト名の上
 Accept as checked	確認済みとして承認
 Accepted messages ({})	承認済みメッセージ ({})
+Accepted messages that are no longer found disappear; the other messages stay as they are	見つからなくなった承認済みメッセージは消え、その他のメッセージはそのまま残ります
 Active	有効
 Actuators on the door	扉の操作部
 Add a command	コマンドを追加
@@ -414,11 +415,16 @@ Check in project as new version of {}	プロジェクトを {} の新しいバ�
 Check in to Vault	Vault にチェックイン
 Check in {} to Vault	{} を Vault にチェックイン
 Check none	選択をすべて解除
+Check only the accepted messages	承認したメッセージのみをチェック
+Check part of the project	プロジェクトの一部をチェック
 Check scheme (JSON)	チェックスキーム (JSON)
 Check scheme taken over	チェックスキームを取り込みました
 Check settings: checks, message levels, accepted messages	チェックの設定: チェック、メッセージレベル、承認済みメッセージ
 Check settings…	チェックの設定…
+Check the entire project	プロジェクト全体をチェック
 Check the project as it is now	現在の状態でプロジェクトをチェック
+Check the selection	選択をチェック
+Check this page	このページをチェック
 Checked in {} as version {}	{} をバージョン {} としてチェックインしました
 Checked out	チェックアウト済み
 Checklist	チェックリスト
@@ -2465,6 +2471,7 @@ Select and drag elements; the grips of the selected one change its size, its rou
 Select assembly	アセンブリを選択
 Select device	デバイスを選択
 Select none	選択を解除
+Select objects on the page first	先にページ上のオブジェクトを選択してください
 Select on this page	このページで選択
 Select wire	電線を選択
 Select wires on this page	このページの電線を選択
@@ -2841,6 +2848,7 @@ The logos of the manufacturers' catalogs on the parts server, beside the details
 The macro library has no page macros (Macros › Save page as macro…).	マクロライブラリにページマクロがありません (マクロ › ページをマクロとして保存…)。
 The macro {} is not a page macro	マクロ {} はページマクロではありません
 The main project is closed: nothing can be copied into it.	メインプロジェクトは閉じています。ここには何もコピーできません。
+The messages are not yet those of the current state of the project	メッセージはまだプロジェクトの現在の状態のものではありません
 The messages are those of an earlier state: check the project again before exporting them	メッセージは以前の状態のものです。エクスポートする前にプロジェクトを再チェックしてください
 The messages of the project check go along with the request	プロジェクトチェックのメッセージがリクエストに添付されます
 The middle of the view on the page in mm from the top left corner of the drawing area; otherwise beside the other views	図面領域の左上隅からのページ上のビュー中心（mm）。指定しない場合は他のビューの横

@@ -127,6 +127,7 @@ Above the floor	Boven de vloer
 Above the project name	Boven de projectnaam
 Accept as checked	Accepteren als gecontroleerd
 Accepted messages ({})	Geaccepteerde meldingen ({})
+Accepted messages that are no longer found disappear; the other messages stay as they are	Geaccepteerde meldingen die niet meer gevonden worden verdwijnen; de andere meldingen blijven zoals ze zijn
 Active	Actief
 Actuators on the door	Bedieningselementen in de deur
 Add a command	Een opdracht toevoegen
@@ -419,11 +420,16 @@ Check in project as new version of {}	Project inchecken als nieuwe versie van {}
 Check in to Vault	Inchecken in Vault
 Check in {} to Vault	{} inchecken in Vault
 Check none	Niets aanvinken
+Check only the accepted messages	Alleen de geaccepteerde meldingen controleren
+Check part of the project	Deel van het project controleren
 Check scheme (JSON)	Controleschema (JSON)
 Check scheme taken over	Controleschema overgenomen
 Check settings: checks, message levels, accepted messages	Controle-instellingen: controles, meldingsniveaus, geaccepteerde meldingen
 Check settings…	Controle-instellingen…
+Check the entire project	Het hele project controleren
 Check the project as it is now	Het project in de huidige toestand controleren
+Check the selection	De selectie controleren
+Check this page	Deze pagina controleren
 Checked in {} as version {}	{} ingecheckt als versie {}
 Checked out	Uitgecheckt
 Checklist	Checklist
@@ -2503,6 +2509,7 @@ Select and drag nodes and outlines, the corners of a selected outline and its ro
 Select assembly	Samenstel selecteren
 Select device	Apparaat selecteren
 Select none	Niets selecteren
+Select objects on the page first	Selecteer eerst objecten op de pagina
 Select on this page	Selecteren op deze pagina
 Select wire	Draad selecteren
 Select wires on this page	Draden op deze pagina selecteren
@@ -2884,6 +2891,7 @@ The logos of the manufacturers' catalogs on the parts server, beside the details
 The macro library has no page macros (Macros › Save page as macro…).	De macrobibliotheek heeft geen paginamacro's (Macro's › Pagina opslaan als macro…).
 The macro {} is not a page macro	Macro {} is geen paginamacro
 The main project is closed: nothing can be copied into it.	Het hoofdproject is gesloten: er kan niets naartoe worden gekopieerd.
+The messages are not yet those of the current state of the project	De meldingen horen nog niet bij de huidige staat van het project
 The messages are those of an earlier state: check the project again before exporting them	De meldingen zijn die van een eerdere toestand: controleer het project opnieuw voordat u ze exporteert
 The messages of the project check go along with the request	De meldingen van de projectcontrole gaan mee met de aanvraag
 The middle of the view on the page in mm from the top left corner of the drawing area; otherwise beside the other views	Het midden van het aanzicht op de pagina in mm vanaf de linkerbovenhoek van het tekengebied; anders naast de andere aanzichten

@@ -127,6 +127,7 @@ Above the floor	A padló felett
 Above the project name	A projekt neve fölött
 Accept as checked	Elfogadás ellenőrzöttként
 Accepted messages ({})	Elfogadott üzenetek ({})
+Accepted messages that are no longer found disappear; the other messages stay as they are	A már nem található elfogadott üzenetek eltűnnek; a többi üzenet változatlan marad
 Active	Aktív
 Actuators on the door	Kezelőelemek az ajtón
 Add a command	Parancs hozzáadása
@@ -419,11 +420,16 @@ Check in project as new version of {}	Projekt beadása {} új verziójaként
 Check in to Vault	Bejelentkeztetés a Vaultba
 Check in {} to Vault	{} beadása a Vaultba
 Check none	Jelölések törlése
+Check only the accepted messages	Csak az elfogadott üzenetek ellenőrzése
+Check part of the project	A projekt egy részének ellenőrzése
 Check scheme (JSON)	Ellenőrzési séma (JSON)
 Check scheme taken over	Ellenőrzési séma átvéve
 Check settings: checks, message levels, accepted messages	Ellenőrzési beállítások: ellenőrzések, üzenetszintek, elfogadott üzenetek
 Check settings…	Ellenőrzési beállítások…
+Check the entire project	A teljes projekt ellenőrzése
 Check the project as it is now	A projekt ellenőrzése a jelenlegi állapotában
+Check the selection	A kijelölés ellenőrzése
+Check this page	Ennek az oldalnak az ellenőrzése
 Checked in {} as version {}	{} beadva {} verzióként
 Checked out	Kivéve
 Checklist	Ellenőrzőlista
@@ -2503,6 +2509,7 @@ Select and drag nodes and outlines, the corners of a selected outline and its ro
 Select assembly	Szerelvény kijelölése
 Select device	Készülék kiválasztása
 Select none	Kijelölés megszüntetése
+Select objects on the page first	Először jelöljön ki objektumokat az oldalon
 Select on this page	Kijelölés ezen az oldalon
 Select wire	Vezeték kiválasztása
 Select wires on this page	Vezetékek kijelölése ezen az oldalon
@@ -2884,6 +2891,7 @@ The logos of the manufacturers' catalogs on the parts server, beside the details
 The macro library has no page macros (Macros › Save page as macro…).	A makrókönyvtárban nincsenek oldalmakrók (Makrók › Oldal mentése makróként…).
 The macro {} is not a page macro	A(z) {} makró nem oldalmakró
 The main project is closed: nothing can be copied into it.	A fő projekt be van zárva: semmi sem másolható bele.
+The messages are not yet those of the current state of the project	Az üzenetek még nem a projekt jelenlegi állapotához tartoznak
 The messages are those of an earlier state: check the project again before exporting them	Az üzenetek egy korábbi állapotra vonatkoznak: exportálás előtt ellenőrizze újra a projektet
 The messages of the project check go along with the request	A projektellenőrzés üzenetei a kéréssel együtt mennek
 The middle of the view on the page in mm from the top left corner of the drawing area; otherwise beside the other views	A nézet közepe az oldalon mm-ben a rajzterület bal felső sarkától; különben a többi nézet mellett

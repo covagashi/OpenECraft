@@ -814,3 +814,128 @@ fn a_command_whose_ops_do_not_fit_the_committed_project_is_taken_back() {
     assert!(e.contains("undo step"), "{e}");
     assert!(prj == pending && h.undo_steps() == 0, "the command is taken back, no step");
 }
+
+/// A local check with an entry per page that writes down the pages it is asked about, and a global
+/// check: one message per page with a description, and one without a target.
+struct Scoped(std::sync::Arc<std::sync::Mutex<Vec<usize>>>, std::sync::Arc<std::sync::atomic::AtomicUsize>);
+
+impl Plugin for Scoped {
+    fn info(&self) -> Info {
+        Info { id: "scoped".into(), name: Text::Borrowed("Scoped"), version: "1".into(), description: Text::Borrowed("") }
+    }
+
+    fn register(&self, reg: &mut Registry) -> Result<(), String> {
+        let on_page = |prj: &openecraft_core::model::Project, page: usize| {
+            let pg = &prj.pages[page];
+            if pg.description.is_empty() { Vec::new() } else { vec![Issue::plain(Severity::Warning, pg.description.clone(), Some((page, pg.id)))] }
+        };
+        let asked = self.0.clone();
+        reg.check("local_one", "Local", move |prj, _| Ok((0..prj.pages.len()).flat_map(|p| on_page(prj, p)).collect())).check_pages(move |prj, _, page| {
+            asked.lock().unwrap().push(page);
+            Ok(on_page(prj, page))
+        });
+        let ran = self.1.clone();
+        reg.check("global_one", "Global", move |prj, _| {
+            ran.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+            let mut v: Vec<Issue> = prj.pages.iter().enumerate().map(|(i, pg)| Issue::plain(Severity::Info, format!("page {}", pg.name), Some((i, pg.id)))).collect();
+            v.push(Issue::plain(Severity::Info, "project", None));
+            Ok(v)
+        });
+        Ok(())
+    }
+}
+
+fn scoped() -> (Plugins, std::sync::Arc<std::sync::Mutex<Vec<usize>>>, std::sync::Arc<std::sync::atomic::AtomicUsize>) {
+    let (asked, ran): (std::sync::Arc<std::sync::Mutex<Vec<usize>>>, std::sync::Arc<std::sync::atomic::AtomicUsize>) = Default::default();
+    let mut p = Plugins::default();
+    p.add(&Scoped(asked.clone(), ran.clone()), Origin::BuiltIn).unwrap();
+    (p, asked, ran)
+}
+
+fn three_pages() -> openecraft_core::model::Project {
+    let mut prj = openecraft_core::model::Project::default();
+    prj.pages.clear();
+    for (i, d) in ["a", "b", "c"].iter().enumerate() {
+        let id = prj.new_id();
+        prj.pages.push(openecraft_core::model::Page { id, name: (i + 1).to_string(), description: (*d).into(), ..Default::default() });
+    }
+    prj
+}
+
+/// Roadmap F15.3: a run on one page asks the local check about that page only, and keeps of the
+/// global check what lies on the page; "apply to the entire project" checks every page.
+#[test]
+fn a_run_on_one_page_evaluates_no_local_check_of_other_pages() {
+    let (p, asked, _) = scoped();
+    let prj = three_pages();
+    let an = Analysis::build(&prj);
+    let run = CheckRun { scope: crate::RunScope::Pages(vec![1]), ..Default::default() };
+    let found = p.check_run(&prj, &an, &run, &[]);
+    assert_eq!(*asked.lock().unwrap(), vec![1], "the local check was asked about page 2 only");
+    let mut messages: Vec<String> = found.iter().map(Issue::message).collect();
+    messages.sort();
+    assert_eq!(messages, ["b", "page 2"], "the global check's messages of other pages and without a target are left out");
+
+    asked.lock().unwrap().clear();
+    let whole = p.check_run(&prj, &an, &CheckRun { entire_project: true, ..run.clone() }, &[]);
+    assert_eq!(whole.len(), 3 + 4);
+    assert!(asked.lock().unwrap().is_empty(), "a run of the whole project runs the check whole");
+
+    // What lies outside the scope stays as the run before found it; inside it is found again.
+    let mut changed = prj.clone();
+    changed.pages[0].description = "a2".into();
+    changed.pages[1].description = "b2".into();
+    let after = p.check_run(&changed, &Analysis::build(&changed), &run, &whole);
+    let mut messages: Vec<String> = after.iter().filter(|i| i.check == "local_one").map(Issue::message).collect();
+    messages.sort();
+    assert_eq!(messages, ["a", "b2", "c"]);
+    assert_eq!(after.len(), whole.len());
+}
+
+/// Roadmap F15.3: a completed-only run checks again the accepted messages and nothing else. Of
+/// accepted a (still there), accepted b (fixed), c not accepted (fixed) and d (new), it keeps a,
+/// drops b, leaves c as it was and does not add d; a check without accepted messages does not run.
+#[test]
+fn a_completed_only_run_rechecks_exactly_the_completed_findings() {
+    let (p, _, ran) = scoped();
+    let mut prj = three_pages();
+    let an = Analysis::build(&prj);
+    let before = p.check_run(&prj, &an, &CheckRun::default(), &[]);
+    for d in ["a", "b"] {
+        let issue = before.iter().find(|i| i.message() == d).unwrap().clone();
+        openecraft_core::checks::accept(&mut prj, &issue, true, "", "", "");
+    }
+    let previous = p.check_run(&prj, &an, &CheckRun::default(), &[]);
+    assert_eq!(previous.iter().filter(|i| i.accepted).count(), 2);
+    prj.pages[1].description.clear();
+    prj.pages[2].description.clear();
+    let id = prj.new_id();
+    prj.pages.push(openecraft_core::model::Page { id, name: "4".into(), description: "d".into(), ..Default::default() });
+    let runs = ran.load(std::sync::atomic::Ordering::Relaxed);
+    let after = p.check_run(&prj, &Analysis::build(&prj), &CheckRun { completed_only: true, ..Default::default() }, &previous);
+    assert_eq!(ran.load(std::sync::atomic::Ordering::Relaxed), runs, "the check without accepted messages did not run");
+    let mut local: Vec<(String, bool)> = after.iter().filter(|i| i.check == "local_one").map(|i| (i.message(), i.accepted)).collect();
+    local.sort();
+    assert_eq!(local, [("a".to_string(), true), ("c".to_string(), false)]);
+    let untouched: Vec<&Issue> = previous.iter().filter(|i| !i.accepted).collect();
+    assert_eq!(after.iter().filter(|i| !i.accepted).collect::<Vec<_>>(), untouched, "the other messages stay exactly as they were");
+}
+
+/// The check of an accepted message is read from its stored id.
+#[test]
+fn the_check_of_an_accepted_message_is_named_by_its_id() {
+    assert_eq!(accepted_check("wires.3f9a1c:0000abcd:12"), "wires");
+    assert_eq!(accepted_check("plain_one:0000abcd:0"), "plain_one");
+}
+
+/// A check that fails is reported by a run on one page too (its error points at no page).
+#[test]
+fn a_scoped_run_reports_a_failed_check() {
+    let p = plugins();
+    let prj = demo_project();
+    let run = CheckRun { scope: crate::RunScope::Pages(vec![0]), ..Default::default() };
+    let first = p.check_run(&prj, &Analysis::build(&prj), &run, &[]);
+    let failed = |issues: &[Issue]| issues.iter().filter(|i| i.check == "rename_broken" && i.severity == Severity::Error).count();
+    assert_eq!(failed(&first), 1);
+    assert_eq!(failed(&p.check_run(&prj, &Analysis::build(&prj), &run, &first)), 1, "in place of the failure before");
+}

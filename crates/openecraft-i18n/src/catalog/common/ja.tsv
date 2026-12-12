@@ -463,6 +463,7 @@ No wire with id {}	ID {} の電線はありません
 Nominal size	呼び径
 None	なし
 Not OK	NG
+Not a check scheme: {}	チェックスキームではありません: {}
 Not a language code: {}	言語コードではありません: {}
 Not a macro file: {}	マクロファイルではありません: {}
 Not a settings file: {}	設定ファイルではありません: {}

@@ -127,6 +127,7 @@ Above the floor	Над підлогою
 Above the project name	Над назвою проєкту
 Accept as checked	Прийняти як перевірене
 Accepted messages ({})	Прийняті повідомлення ({})
+Accepted messages that are no longer found disappear; the other messages stay as they are	Прийняті повідомлення, які більше не знайдено, зникають; решта повідомлень лишається як є
 Active	Активна
 Actuators on the door	Органи керування на дверцятах
 Add a command	Додати команду
@@ -419,11 +420,16 @@ Check in project as new version of {}	Повернути проєкт як но�
 Check in to Vault	Помістити у Vault
 Check in {} to Vault	Повернути {} у Vault
 Check none	Зняти всі позначки
+Check only the accepted messages	Перевірити лише прийняті повідомлення
+Check part of the project	Перевірити частину проєкту
 Check scheme (JSON)	Схема перевірки (JSON)
 Check scheme taken over	Схему перевірки перенесено
 Check settings: checks, message levels, accepted messages	Параметри перевірки: перевірки, рівні повідомлень, прийняті повідомлення
 Check settings…	Параметри перевірки…
+Check the entire project	Перевірити весь проєкт
 Check the project as it is now	Перевірити проєкт у поточному стані
+Check the selection	Перевірити виділення
+Check this page	Перевірити цю сторінку
 Checked in {} as version {}	{} повернуто як версію {}
 Checked out	Отримано для редагування
 Checklist	Контрольний список
@@ -2502,6 +2508,7 @@ Select and drag nodes and outlines, the corners of a selected outline and its ro
 Select assembly	Вибрати збірку
 Select device	Вибрати пристрій
 Select none	Зняти виділення
+Select objects on the page first	Спершу виділіть об'єкти на сторінці
 Select on this page	Вибрати на цій сторінці
 Select wire	Вибрати провід
 Select wires on this page	Вибрати проводи на цій сторінці
@@ -2883,6 +2890,7 @@ The logos of the manufacturers' catalogs on the parts server, beside the details
 The macro library has no page macros (Macros › Save page as macro…).	Бібліотека макросів не містить макросів сторінок (Макроси › Зберегти сторінку як макрос…).
 The macro {} is not a page macro	Макрос {} — не макрос сторінки
 The main project is closed: nothing can be copied into it.	Основний проєкт закрито: до нього нічого не можна скопіювати.
+The messages are not yet those of the current state of the project	Повідомлення ще не відповідають поточному стану проєкту
 The messages are those of an earlier state: check the project again before exporting them	Повідомлення стосуються попереднього стану: перед експортом перевірте проєкт знову
 The messages of the project check go along with the request	Повідомлення перевірки проєкту додаються до запиту
 The middle of the view on the page in mm from the top left corner of the drawing area; otherwise beside the other views	Середина вигляду на сторінці в мм від лівого верхнього кута області креслення; інакше поруч з іншими виглядами

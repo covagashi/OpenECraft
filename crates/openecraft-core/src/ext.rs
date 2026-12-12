@@ -23,6 +23,8 @@ pub type CommandFn = dyn Fn(&mut Project, &Args) -> Result<Value, String> + Send
 /// The body of a command that works through a [`Ctx`] and so makes typed ops only.
 pub type CtxFn = dyn Fn(&mut Ctx, &Args) -> Result<Value, String> + Send + Sync;
 pub type CheckFn = dyn Fn(&Project, &Analysis) -> Result<Vec<Issue>, String> + Send + Sync;
+/// The issues of a local check on one page (its index): the entry of a scoped run ([`Check::pages`]).
+pub type PageCheckFn = dyn Fn(&Project, &Analysis, usize) -> Result<Vec<Issue>, String> + Send + Sync;
 pub type ReportFn = dyn Fn(&Project, &Analysis) -> Result<Table, String> + Send + Sync;
 /// A report that declares what it reads ([`Report::reads`]).
 pub type ReadsFn = dyn Fn(&Reader) -> Result<Table, String> + Send + Sync;
@@ -160,6 +162,61 @@ pub struct Check {
     pub run: Arc<CheckFn>,
     pub scope: Scope,
     pub reads: Reads,
+    /// The issues on one page, for a local check: a run on some pages calls it for those
+    /// pages only. Without it a scoped run runs the check whole and keeps the issues in
+    /// the scope ([`CheckRun`]).
+    pub pages: Option<Arc<PageCheckFn>>,
+}
+
+/// What a check run covers (roadmap F15.3): the whole project, pages, or objects on
+/// pages (a selection, the objects of a function); the front ends turn a structure node
+/// or a device tag into pages or objects.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub enum RunScope {
+    #[default]
+    Project,
+    /// Page indices.
+    Pages(Vec<usize>),
+    /// Objects as (page index, item id).
+    Items(Vec<(usize, u64)>),
+}
+
+/// A check run: its scope, "apply to the entire project" (the scope is ignored, the
+/// whole project is checked) and "check only completed findings" (only the findings
+/// accepted as checked are checked again, see `openecraft_api::Plugins::check_run`).
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct CheckRun {
+    pub scope: RunScope,
+    pub entire_project: bool,
+    pub completed_only: bool,
+}
+
+impl CheckRun {
+    /// The scope that applies: the whole project with [`CheckRun::entire_project`].
+    pub fn scope(&self) -> &RunScope {
+        if self.entire_project { &RunScope::Project } else { &self.scope }
+    }
+
+    /// The pages a local check is asked about; `None` for all.
+    pub fn pages(&self) -> Option<std::collections::BTreeSet<usize>> {
+        match self.scope() {
+            RunScope::Project => None,
+            RunScope::Pages(p) => Some(p.iter().copied().collect()),
+            RunScope::Items(items) => Some(items.iter().map(|i| i.0).collect()),
+        }
+    }
+
+    /// The issue lies in the scope: every issue for the whole project, otherwise one
+    /// whose target is on a page or is an object of the scope (an issue without a target
+    /// belongs to no scope).
+    pub fn covers(&self, issue: &Issue) -> bool {
+        match (self.scope(), issue.target) {
+            (RunScope::Project, _) => true,
+            (_, None) => false,
+            (RunScope::Pages(p), Some((page, _))) => p.contains(&page),
+            (RunScope::Items(items), Some(t)) => items.contains(&t),
+        }
+    }
 }
 
 /// Whether the findings of a check depend only on the objects it is asked about and their
@@ -228,6 +285,7 @@ impl Check {
             title: title.into(),
             run: Arc::new(move |prj, _| Ok(whole_run(&whole_read(prj)))),
             scope: Scope::Global,
+            pages: None,
             reads: Reads::Declared(Declared { areas: Vec::new(), slice: Some(Arc::new(move |prj| Slice::new(read(prj)))), run: Arc::new(move |rd| Ok(run(rd.slice::<V>()))) }),
         }
     }
@@ -241,6 +299,7 @@ impl Check {
             title: title.into(),
             run: Arc::new(move |prj, an| whole(&Reader::plain(prj, an))),
             scope: Scope::Global,
+            pages: None,
             reads: Reads::Declared(Declared { areas: areas.to_vec(), slice: None, run }),
         }
     }
@@ -248,6 +307,13 @@ impl Check {
     /// Marks the check as local.
     pub fn local(mut self) -> Check {
         self.scope = Scope::Local;
+        self
+    }
+
+    /// Marks the check as local with `run` as its entry for one page ([`Check::pages`]).
+    pub fn per_page(mut self, run: impl Fn(&Project, &Analysis, usize) -> Result<Vec<Issue>, String> + Send + Sync + 'static) -> Check {
+        self.scope = Scope::Local;
+        self.pages = Some(Arc::new(run));
         self
     }
 }
@@ -435,7 +501,7 @@ impl Registry {
     }
 
     pub fn check(&mut self, name: impl Into<String>, title: impl Into<Text>, run: impl Fn(&Project, &Analysis) -> Result<Vec<Issue>, String> + Send + Sync + 'static) -> &mut Self {
-        self.checks.push(Check { name: name.into(), title: title.into(), run: Arc::new(run), scope: Scope::Global, reads: Reads::Everything });
+        self.checks.push(Check { name: name.into(), title: title.into(), run: Arc::new(run), scope: Scope::Global, reads: Reads::Everything, pages: None });
         self
     }
 
@@ -453,6 +519,16 @@ impl Registry {
     pub fn scope(&mut self, scope: Scope) -> &mut Self {
         if let Some(c) = self.checks.last_mut() {
             c.scope = scope;
+        }
+        self
+    }
+
+    /// Makes the check added last local with `run` as its entry for one page: a run on some
+    /// pages asks it about those pages only ([`Check::pages`]).
+    pub fn check_pages(&mut self, run: impl Fn(&Project, &Analysis, usize) -> Result<Vec<Issue>, String> + Send + Sync + 'static) -> &mut Self {
+        if let Some(c) = self.checks.last_mut() {
+            c.scope = Scope::Local;
+            c.pages = Some(Arc::new(run));
         }
         self
     }

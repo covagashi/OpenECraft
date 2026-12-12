@@ -126,6 +126,7 @@ Above the floor	离地高度
 Above the project name	项目名称上方
 Accept as checked	接受为已检查
 Accepted messages ({})	已接受的消息 ({})
+Accepted messages that are no longer found disappear; the other messages stay as they are	不再找到的已接受消息会消失；其他消息保持不变
 Active	激活
 Actuators on the door	柜门上的操作元件
 Add a command	添加命令
@@ -414,11 +415,16 @@ Check in project as new version of {}	将项目签入为 {} 的新版本
 Check in to Vault	签入到 Vault
 Check in {} to Vault	将 {} 签入 Vault
 Check none	全部取消勾选
+Check only the accepted messages	仅检查已接受的消息
+Check part of the project	检查项目的一部分
 Check scheme (JSON)	检查方案 (JSON)
 Check scheme taken over	已采用检查方案
 Check settings: checks, message levels, accepted messages	检查设置：检查、消息级别、已接受的消息
 Check settings…	检查设置…
+Check the entire project	检查整个项目
 Check the project as it is now	按当前状态检查项目
+Check the selection	检查选择
+Check this page	检查此页
 Checked in {} as version {}	已将 {} 签入为版本 {}
 Checked out	已签出
 Checklist	检查清单
@@ -2465,6 +2471,7 @@ Select and drag elements; the grips of the selected one change its size, its rou
 Select assembly	选择组件
 Select device	选择设备
 Select none	全部不选
+Select objects on the page first	请先在页上选择对象
 Select on this page	在此页上选择
 Select wire	选择导线
 Select wires on this page	选择此页上的导线
@@ -2841,6 +2848,7 @@ The logos of the manufacturers' catalogs on the parts server, beside the details
 The macro library has no page macros (Macros › Save page as macro…).	宏库没有页宏（宏 › 将页另存为宏…）。
 The macro {} is not a page macro	宏 {} 不是页宏
 The main project is closed: nothing can be copied into it.	主项目已关闭：无法向其中复制任何内容。
+The messages are not yet those of the current state of the project	这些消息尚未对应项目的当前状态
 The messages are those of an earlier state: check the project again before exporting them	这些消息属于较早的状态：导出前请重新检查项目
 The messages of the project check go along with the request	项目检查的消息随请求一起发送
 The middle of the view on the page in mm from the top left corner of the drawing area; otherwise beside the other views	视图中心在页面上的位置（mm，从绘图区左上角起算）；否则在其他视图旁边

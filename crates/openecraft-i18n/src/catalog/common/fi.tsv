@@ -468,6 +468,7 @@ No wire with id {}	Ei johtoa tunnisteella {}
 Nominal size	Nimelliskoko
 None	Ei mitään
 Not OK	Ei OK
+Not a check scheme: {}	Ei tarkistusskeema: {}
 Not a language code: {}	Ei kielikoodi: {}
 Not a macro file: {}	Ei makrotiedosto: {}
 Not a settings file: {}	Ei asetustiedosto: {}

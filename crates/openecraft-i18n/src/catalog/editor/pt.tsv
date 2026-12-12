@@ -127,6 +127,7 @@ Above the floor	Acima do piso
 Above the project name	Acima do nome do projeto
 Accept as checked	Aceitar como verificada
 Accepted messages ({})	Mensagens aceitas ({})
+Accepted messages that are no longer found disappear; the other messages stay as they are	As mensagens aceitas que não são mais encontradas desaparecem; as outras mensagens ficam como estão
 Active	Ativa
 Actuators on the door	Atuadores na porta
 Add a command	Adicionar um comando
@@ -419,11 +420,16 @@ Check in project as new version of {}	Fazer check-in do projeto como nova versã
 Check in to Vault	Fazer check-in no Vault
 Check in {} to Vault	Fazer check-in de {} no Vault
 Check none	Desmarcar todos
+Check only the accepted messages	Verificar somente as mensagens aceitas
+Check part of the project	Verificar parte do projeto
 Check scheme (JSON)	Esquema de verificação (JSON)
 Check scheme taken over	Esquema de verificação adotado
 Check settings: checks, message levels, accepted messages	Configurações de verificação: verificações, níveis de mensagem, mensagens aceitas
 Check settings…	Configurações de verificação…
+Check the entire project	Verificar o projeto inteiro
 Check the project as it is now	Verificar o projeto no estado atual
+Check the selection	Verificar a seleção
+Check this page	Verificar esta página
 Checked in {} as version {}	Check-in de {} feito como versão {}
 Checked out	Com check-out
 Checklist	Lista de verificação
@@ -2503,6 +2509,7 @@ Select and drag nodes and outlines, the corners of a selected outline and its ro
 Select assembly	Selecionar conjunto
 Select device	Selecionar dispositivo
 Select none	Não selecionar nada
+Select objects on the page first	Selecione primeiro objetos na página
 Select on this page	Selecionar nesta página
 Select wire	Selecionar fio
 Select wires on this page	Selecionar fios nesta página
@@ -2884,6 +2891,7 @@ The logos of the manufacturers' catalogs on the parts server, beside the details
 The macro library has no page macros (Macros › Save page as macro…).	A biblioteca de macros não tem macros de página (Macros › Salvar página como macro…).
 The macro {} is not a page macro	A macro {} não é uma macro de página
 The main project is closed: nothing can be copied into it.	O projeto principal está fechado: nada pode ser copiado para ele.
+The messages are not yet those of the current state of the project	As mensagens ainda não correspondem ao estado atual do projeto
 The messages are those of an earlier state: check the project again before exporting them	As mensagens são de um estado anterior: verifique o projeto novamente antes de exportá-las
 The messages of the project check go along with the request	As mensagens da verificação do projeto acompanham a solicitação
 The middle of the view on the page in mm from the top left corner of the drawing area; otherwise beside the other views	O centro da vista na página em mm a partir do canto superior esquerdo da área de desenho; caso contrário, ao lado das outras vistas

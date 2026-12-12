@@ -1,7 +1,7 @@
 //! The loaded plugins of a front end and the access to their extensions.
 
 use crate::params::{self, Args};
-use crate::{Check, Command, DeviceModel, Exporter, Importer, LetterScheme, Merger, Prompt, Registry, Report};
+use crate::{Check, CheckRun, Command, DeviceModel, Exporter, Importer, LetterScheme, Merger, Prompt, Registry, Report};
 use crate::{external, is_snake_case, Info, Plugin};
 use openecraft_core::engine::{Ctx, Origin as EngineOrigin};
 use openecraft_core::history::History;
@@ -457,6 +457,11 @@ impl Plugins {
         run_checks(self.checks(), prj, an)
     }
 
+    /// A check run of a scope ([`run_check`]): the issues after it, from those of the run before (`previous`).
+    pub fn check_run(&self, prj: &Project, an: &Analysis, run: &CheckRun, previous: &[Issue]) -> Vec<Issue> {
+        run_check(self.checks(), prj, an, run, previous)
+    }
+
     /// Like [`Plugins::check`], keeping the results of the checks that declare what they read in `queries`.
     pub fn check_in(&self, queries: &mut CheckQueries, prj: &Project, an: &Analysis) -> Vec<Issue> {
         run_checks_in(queries, self.checks(), prj, an)
@@ -514,6 +519,52 @@ fn checks_until<'a>(queries: Option<&mut CheckQueries>, checks: impl IntoIterato
         })
     });
     Some(openecraft_core::checks::apply_settings(prj, labelled.collect()))
+}
+
+/// The message of a check that failed.
+const FAILED: &str = "Check {} failed: {}";
+
+/// The name of the check that found an accepted issue, from its stored id (`code:hash:item`, the
+/// code `check.template` or `check`).
+pub fn accepted_check(id: &str) -> &str {
+    id.split(':').next().unwrap_or_default().split('.').next().unwrap_or_default()
+}
+
+/// A check run of a scope (roadmap F15.3) with the project's settings applied: the issues
+/// after it, from those of the run before (`previous`; empty on the command line).
+///
+/// - A local check with an entry per page ([`Check::pages`]) is asked about the pages of the
+///   scope only; every other check runs whole and keeps the issues in the scope
+///   ([`CheckRun::covers`]: an issue without a target lies in no scope but the project).
+/// - The issues of `previous` outside the scope stay as they are; those inside are replaced.
+/// - Completed only: only the checks with an accepted issue run, and only the accepted
+///   issues of the scope are replaced: those still found stay, the others are gone, and
+///   every other issue of `previous` stays as it was. New issues are not added.
+///
+/// No query is kept: a scoped result is no result of the whole project.
+pub fn run_check<'a>(checks: impl IntoIterator<Item = &'a Check>, prj: &Project, an: &Analysis, run: &CheckRun, previous: &[Issue]) -> Vec<Issue> {
+    let completed: std::collections::BTreeSet<&str> = prj.check_settings.accepted.iter().map(|a| accepted_check(&a.id)).collect();
+    let checks: Vec<&Check> = checks.into_iter().filter(|c| openecraft_core::checks::is_enabled(prj, &c.name)).filter(|c| !run.completed_only || completed.contains(c.name.as_str())).collect();
+    let pages = run.pages().map(|p| p.into_iter().filter(|p| *p < prj.pages.len()).collect::<Vec<usize>>());
+    let failed = |c: &Check, e: String| vec![openecraft_core::issue!(Severity::Error, None, "Check {} failed: {}", c.name, e)];
+    let found = openecraft_core::analysis::par_map(&checks, |c| match (&c.pages, &pages) {
+        (Some(one), Some(pages)) => pages.iter().flat_map(|&p| one(prj, an, p).unwrap_or_else(|e| failed(c, e))).collect(),
+        _ => (c.run)(prj, an).unwrap_or_else(|e| failed(c, e)),
+    });
+    let labelled = checks.iter().zip(found).flat_map(|(c, issues)| {
+        issues.into_iter().map(|mut i| {
+            i.check = c.name.clone();
+            i
+        })
+    });
+    // A check that failed is reported whatever the scope, in place of its failure before.
+    let ran: std::collections::BTreeSet<&str> = checks.iter().map(|c| c.name.as_str()).collect();
+    let failure = |i: &Issue| i.key() == Some(FAILED);
+    let replaced = |i: &Issue| (failure(i) && ran.contains(i.check.as_str())) || (run.covers(i) && (!run.completed_only || i.accepted));
+    let fresh = openecraft_core::checks::apply_settings(prj, labelled.collect()).into_iter().filter(|i| failure(i) || replaced(i));
+    let mut issues: Vec<Issue> = previous.iter().filter(|i| !replaced(i)).cloned().chain(fresh).collect();
+    issues.sort_by_key(|i| i.severity);
+    issues
 }
 
 /// Changes the project of `ctx` by `f` on a copy and records what it did as typed ops (`engine::diff`), where old files

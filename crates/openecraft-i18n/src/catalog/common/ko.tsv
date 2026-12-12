@@ -463,6 +463,7 @@ No wire with id {}	ID가 {}인 전선 없음
 Nominal size	호칭경
 None	없음
 Not OK	OK 아님
+Not a check scheme: {}	검사 스키마가 아닙니다: {}
 Not a language code: {}	언어 코드가 아님: {}
 Not a macro file: {}	매크로 파일이 아님: {}
 Not a settings file: {}	설정 파일이 아님: {}
