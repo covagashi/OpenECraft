@@ -215,6 +215,12 @@ pub fn all(prj: &Project) -> Vec<(Owner, &RefDrawing)> {
     pages.chain(levels).collect()
 }
 
+/// Whether the project has a reference drawing, without loading the drawings of the pages on
+/// disk (`Page::drawn_counts`): what a command asks every frame.
+pub fn any(prj: &Project) -> bool {
+    prj.pages.iter().any(|pg| pg.drawn_counts()[3] > 0) || prj.layout.buildings.iter().flat_map(|b| b.levels.iter()).any(|l| !l.ref_drawings.is_empty())
+}
+
 /// The reference drawings of a page or a level.
 pub fn of(prj: &Project, owner: Owner) -> &[RefDrawing] {
     match owner {

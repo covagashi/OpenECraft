@@ -434,3 +434,49 @@ fn a_drawing_that_could_not_be_read_at_the_open_is_not_taken_as_none() {
     assert!(!pg.is_empty() && pg.has_graphics());
     assert_eq!(source.loads(), 0);
 }
+
+#[test]
+fn a_whole_project_reader_marks_a_damaged_file_failed() {
+    let source = Arc::new(Counted { damaged: true, ..Default::default() });
+    let pg = on_disk(&source);
+    assert!(pg.with_graphics(|g| g.is_empty()));
+    assert_eq!(pg.graphics_failed(), Some("damaged"), "the failure is kept, not taken as no drawing");
+    assert!(pg.drawn_unread() && pg.has_graphics());
+    let other = on_disk(&source);
+    assert!(other.try_with_graphics(|_| ()).is_err());
+    assert!(other.graphics_failed().is_some());
+}
+
+#[test]
+fn a_reader_of_a_drawing_that_cannot_be_read_fails_naming_the_page() {
+    let source = Arc::new(Counted { damaged: true, ..Default::default() });
+    let pg = Page { name: "=A+B&EFS/7".into(), ..on_disk(&source) };
+    let read = drawings_read(|| pg.graphics().shapes().len());
+    assert!(read.is_err_and(|e| e.contains("=A+B&EFS/7") && e.contains("damaged")));
+    let failed = drawings_read(|| pg.graphics().is_empty());
+    assert!(failed.is_err(), "also once the load failed before");
+    let unloaded = Page { name: "2".into(), ..on_disk(&source) };
+    assert!(drawings_read(|| unloaded.with_graphics(|g| g.is_empty())).is_err());
+    let readable = on_disk(&Arc::new(Counted::default()));
+    assert_eq!(drawings_read(|| readable.graphics().shapes().len()), Ok(1));
+    assert!(drawings_read(|| (pg.drawn_counts(), pg.drawn_ids(), pg.has_graphics())).is_ok(), "what is not read does not fail");
+    pg.graphics();
+    assert!(drawings_read(|| ()).is_ok(), "nothing is noted outside a call");
+}
+
+#[test]
+fn the_ids_of_a_page_on_disk_are_renumbered_without_loading_it_for_nothing() {
+    let source = Arc::new(Counted::default());
+    let mut pg = on_disk(&source);
+    crate::options::item_ids_mut(&mut pg, |_| {});
+    assert_eq!(source.loads(), 0, "no drawn id changes: the page stays on disk");
+    assert!(pg.graphics_on_disk().is_some());
+    crate::options::item_ids_mut(&mut pg, |id| {
+        if *id == 5 {
+            *id = 50;
+        }
+    });
+    assert_eq!(source.loads(), 1);
+    assert!(pg.graphics_on_disk().is_none(), "taken for the edit");
+    assert_eq!(pg.drawn_ids(), [1, 50, 2, 3]);
+}

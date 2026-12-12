@@ -242,6 +242,12 @@ fn drawn_diff(og: PageGraphics<'_>, ng: PageGraphics<'_>) -> DrawnDiff {
     d
 }
 
+/// The changes of the drawn lists of two pages; none when either drawing cannot be read
+/// (`Page::try_with_graphics`): its items are not taken as deleted.
+fn readable_diff(o: &Page, n: &Page) -> Option<DrawnDiff> {
+    o.try_with_graphics(|og| n.try_with_graphics(|ng| drawn_diff(og, ng))).ok()?.ok()
+}
+
 /// [`compare`] keeping what `drawn` holds: where either page of a pair has its drawing on disk,
 /// the drawings are compared by hash and loaded only when they differ and their changes are not
 /// in `drawn` yet (plan 3.27, section 6: the revision marks load no drawing that is the
@@ -257,18 +263,22 @@ pub fn compare_drawn(old: &[Page], new: &[Page], drawn: &mut Drawn) -> Vec<PageC
                 let by = n.graphics_on_disk().or(o.graphics_on_disk()).filter(|_| on_disk(o) || on_disk(n));
                 let hashes = by.and_then(|by| Some((drawn.old.entry(o.id).or_insert_with(|| drawn_hash(o, by)).clone()?, drawn_hash(n, by)?)));
                 // The drawn lists through `with_graphics` (a comparison of the whole project), of
-                // drawings that differ and were not compared before.
+                // drawings that differ and were not compared before. A drawing that cannot be read
+                // marks nothing (what changed is not known) and is not kept.
                 let dd = match hashes {
                     Some((h, g)) if h == g => Arc::new(DrawnDiff::default()),
                     Some((h, g)) => match drawn.diffs.get(&n.id) {
                         Some((oh, nh, dd)) if *oh == h && *nh == g => dd.clone(),
-                        _ => {
-                            let dd = Arc::new(o.with_graphics(|og| n.with_graphics(|ng| drawn_diff(og, ng))));
-                            drawn.diffs.insert(n.id, (h, g, dd.clone()));
-                            dd
-                        }
+                        _ => match readable_diff(o, n) {
+                            Some(dd) => {
+                                let dd = Arc::new(dd);
+                                drawn.diffs.insert(n.id, (h, g, dd.clone()));
+                                dd
+                            }
+                            None => Arc::new(DrawnDiff::default()),
+                        },
                     },
-                    None => Arc::new(o.with_graphics(|og| n.with_graphics(|ng| drawn_diff(og, ng)))),
+                    None => Arc::new(readable_diff(o, n).unwrap_or_default()),
                 };
                 let mut details = changed(&[
                     (tr_const!("Page name"), o.name.clone(), n.name.clone()),

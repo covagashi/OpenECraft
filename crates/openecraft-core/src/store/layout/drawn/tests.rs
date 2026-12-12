@@ -267,3 +267,14 @@ fn a_damaged_graphics_file_of_a_deleted_page_stays_while_the_page_is_held() {
     ProjectFolder::open_in(&fs, &manifest).unwrap().save(&deleted).unwrap();
     assert_eq!(fs.read(&path).unwrap(), b"{\"shapes\": [{\"id\": ", "a whole save keeps it too");
 }
+
+#[test]
+fn a_source_nothing_holds_goes_with_its_file_system() {
+    let prj = drawn_project();
+    let (fs, _, store, loaded) = opened(&prj);
+    let source = Arc::downgrade(&graphics_of(&store));
+    assert!(source.upgrade().is_some(), "held by the pages on disk");
+    drop((loaded, store));
+    assert!(source.upgrade().is_none(), "the process keeps no folder it no longer reads");
+    assert_eq!(Arc::strong_count(&fs), 1, "nor its file system");
+}

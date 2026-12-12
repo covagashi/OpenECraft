@@ -105,7 +105,7 @@ impl App {
             Cmd::DownloadUpdate => matches!(self.updater.state(), crate::updater::State::Offered { .. } | crate::updater::State::Downloaded { .. }),
             Cmd::SkipUpdate => self.updater.skippable().is_some(),
             Cmd::InsertRefDrawing => pages > 0,
-            Cmd::ReloadRefDrawings => !openecraft_core::ref_drawing::all(&self.session.prj).is_empty(),
+            Cmd::ReloadRefDrawings => openecraft_core::ref_drawing::any(&self.session.prj),
             Cmd::PostponeUpdate => self.updater.postponable(),
             Cmd::SaveAs | Cmd::SaveAsSplit => FileIo::can_save_in_place(),
             Cmd::NewProjectId => self.session.saves_per_operation(),

@@ -105,10 +105,26 @@ pub fn item_ids_mut(pg: &mut Page, mut f: impl FnMut(&mut u64)) {
     pg.symbols.iter_mut().for_each(|x| f(&mut x.id));
     pg.wires.iter_mut().for_each(|x| f(&mut x.id));
     pg.texts.iter_mut().for_each(|x| f(&mut x.id));
-    pg.graphics_mut().shapes_mut().iter_mut().for_each(|x| f(&mut x.id));
-    pg.graphics_mut().dimensions_mut().iter_mut().for_each(|x| f(&mut x.id));
-    pg.graphics_mut().images_mut().iter_mut().for_each(|x| f(&mut x.id));
-    pg.graphics_mut().ref_drawings_mut().iter_mut().for_each(|x| f(&mut x.id));
+    // The drawn ids are read first (`Page::drawn_ids`, in this order): the drawing is taken for
+    // the edit only when one of them changes, so that a page on disk is not loaded for nothing.
+    let drawn = pg.drawn_ids();
+    let mut changed = drawn.clone();
+    changed.iter_mut().for_each(&mut f);
+    if changed != drawn {
+        pg.graphics_mut();
+        // A file another program changed since the open holds other ids than its summary:
+        // they are given to `f` as they are.
+        let same = pg.drawn_ids() == drawn;
+        let mut ids = changed.into_iter().filter(|_| same);
+        let mut next = |id: &mut u64| match ids.next() {
+            Some(new) => *id = new,
+            None => f(id),
+        };
+        pg.graphics_mut().shapes_mut().iter_mut().for_each(|x| next(&mut x.id));
+        pg.graphics_mut().dimensions_mut().iter_mut().for_each(|x| next(&mut x.id));
+        pg.graphics_mut().images_mut().iter_mut().for_each(|x| next(&mut x.id));
+        pg.graphics_mut().ref_drawings_mut().iter_mut().for_each(|x| next(&mut x.id));
+    }
     pg.conn_defs.iter_mut().for_each(|x| f(&mut x.id));
     pg.cable_defs.iter_mut().for_each(|x| f(&mut x.id));
     pg.junctions.iter_mut().for_each(|x| f(&mut x.id));

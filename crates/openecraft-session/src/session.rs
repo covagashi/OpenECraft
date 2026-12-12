@@ -122,6 +122,8 @@ pub struct Session {
     pub page: usize,
     /// The pages shown last, whose drawings stay loaded ([`Session::refresh`]).
     shown_pages: openecraft_core::model::RecentPages,
+    /// The pages shown beside the page worked in ([`Session::show_also`]).
+    shown_also: Vec<u64>,
     pub history: History,
     /// Typed ops applied to the project since the last commit: one transaction, whatever
     /// number of frames a drag took ([`Session::apply_ops`]).
@@ -368,6 +370,7 @@ impl Session {
         let page = first_schematic(&prj);
         Session {
             shown_pages: Default::default(),
+            shown_also: Vec::new(),
             prj: Prj { project: prj, writes: 0, legacy_writes: 0, generation: next_generation() },
             page,
             history,
@@ -1050,21 +1053,36 @@ impl Session {
     }
 
     /// Keeps the drawings of the pages shown last loaded and drops those of the others that
-    /// are on disk and unchanged (plan 3.27, section 6: the 32 most recent).
+    /// are on disk and unchanged (plan 3.27, section 6: the 32 most recent), in the project, its
+    /// history and the copy of the folder (`stored`, which shares the pages' cells).
     fn keep_shown_drawings(&mut self) {
         let Some(id) = self.prj.pages.get(self.page).map(|pg| pg.id) else { return };
         let Some(drawings) = self.drawings.clone() else { return };
-        if self.shown_pages.show(id) {
+        let mut dropped = false;
+        for page in self.shown_also.iter().copied().chain([id]) {
+            dropped |= self.shown_pages.show(page);
+        }
+        if dropped {
             // Only drawings of the folder saved to go: one of another folder (the project was
             // saved as, or the page copied) is not read there again.
             let (shown, of): (_, Arc<dyn GraphicsSource>) = (&self.shown_pages, drawings.clone());
             self.prj.unload_graphics(&of, |page| shown.holds(page));
             self.history.unload_graphics(&of, |page| shown.holds(page));
+            if let Some(stored) = &mut self.stored {
+                stored.unload_graphics(&of, |page| shown.holds(page));
+            }
         }
         let changed = drawings.take_changed().len();
         if changed > 0 {
             self.drawings_changed.push(openecraft_i18n::tr_fmt!("Another program changed the drawings of {} pages since the project was opened: they are shown as their files are now", changed));
         }
+    }
+
+    /// The pages the front end shows beside the page worked in (second pages, a frozen page,
+    /// a page in a window of its own): their drawings stay loaded like those of the pages shown
+    /// last ([`Session::refresh`]).
+    pub fn show_also(&mut self, pages: Vec<u64>) {
+        self.shown_also = pages;
     }
 
     /// Rebuilds the analysis like [`Session::refresh`], but not the device index: a

@@ -361,6 +361,20 @@ changed. The load-time changes reach the user as a session note (`Session::take_
 graphics file of a deleted page stays while an undo step holds the page. Equality of two cells of one file is
 symmetric when either load failed.
 
+As built (PR 8, second review): a whole-project reader that meets a damaged graphics file marks the drawing failed
+(`with_graphics`, `try_with_graphics`), as `graphics()` does; every exporter of `Plugins` runs inside
+`page_graphics::drawings_read`, so an export that read such a drawing (PDF, SVG, DXF, …) fails naming the page instead
+of writing it empty, while one that reads no drawing runs; the revision marks mark no drawn change of an unreadable
+drawing and keep nothing of it. The command state of Reload reference drawings asks `ref_drawing::any`
+(`drawn_counts`) instead of reading every drawing each frame; `options::item_ids_mut` (the repair of duplicate IDs,
+renumbering copies) reads the drawn IDs first and takes a drawing only when one of its IDs changes. The LRU also lets
+go of the drawings in the session's copy of the folder (`stored`, which shares the cells), and the pages of second
+views count as shown (`Session::show_also`). The folder sources are held weakly by the process. Left as known: a page
+on disk answers its drawn IDs from the summary of the open, so a graphics file another program changed after the open
+can bring an ID that `new_id` gave meanwhile; the check of duplicate IDs finds it once the page is loaded and the repair
+renumbers it (the counter of 3.28 removes the case). Save as, `.oec`, `.oecp` and archives still load every drawing
+into the shared cells (PR 9); the next page that leaves the 32 shown last drops them again.
+
 **PR 9 (M). Whole-project readers and Save as.** Exports, archives, the project comparison and the data check
 through `with_graphics` on jobs; Save as rebinding. Tests: exporting 5,000 pages keeps at most N graphics loaded, an
 archive of a folder with pages on disk equals the archive of the loaded project, Save as into a new folder then

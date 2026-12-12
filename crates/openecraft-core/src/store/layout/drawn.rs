@@ -35,15 +35,22 @@ pub struct FolderGraphics {
     changed: Mutex<Vec<String>>,
 }
 
-/// The source of every folder opened in the process.
-static SOURCES: Mutex<BTreeMap<Key, Arc<FolderGraphics>>> = Mutex::new(BTreeMap::new());
+/// The source of every folder opened in the process while a page on disk or a session holds
+/// it: one that nothing holds goes with its file system at the next open.
+static SOURCES: Mutex<BTreeMap<Key, Weak<FolderGraphics>>> = Mutex::new(BTreeMap::new());
 
 impl ProjectFolder {
     /// The source of the graphics of the pages this folder keeps on disk.
     pub fn graphics(&self) -> Arc<FolderGraphics> {
         let key = self.key();
         let mut all = SOURCES.lock().unwrap_or_else(|e| e.into_inner());
-        all.entry(key.clone()).or_insert_with(|| Arc::new(FolderGraphics { fs: self.fs.clone(), dir: self.dir().to_path_buf(), key, loads: AtomicUsize::new(0), cells: Mutex::default(), changed: Mutex::default() })).clone()
+        all.retain(|_, source| source.strong_count() > 0);
+        if let Some(source) = all.get(&key).and_then(Weak::upgrade) {
+            return source;
+        }
+        let source = Arc::new(FolderGraphics { fs: self.fs.clone(), dir: self.dir().to_path_buf(), key: key.clone(), loads: AtomicUsize::new(0), cells: Mutex::default(), changed: Mutex::default() });
+        all.insert(key, Arc::downgrade(&source));
+        source
     }
 
     /// Puts the pages of `prj` whose graphics file is in `drawn` (by page: the hash of the file

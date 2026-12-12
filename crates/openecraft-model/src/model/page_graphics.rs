@@ -15,7 +15,7 @@
 use super::document::Document;
 use super::{Dimension, ImageItem, Page, RefDrawing, Shape};
 use serde::{Deserialize, Serialize};
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
 use std::sync::{Arc, OnceLock};
 
 /// The drawn fields of a page, for reading.
@@ -271,6 +271,39 @@ fn address(source: &Arc<dyn GraphicsSource>) -> usize {
 thread_local! {
     /// The source whose pages on disk keep their graphics files ([`graphics_left_on`]).
     static LEFT_ON: Cell<usize> = const { Cell::new(0) };
+    /// While [`drawings_read`] runs: the first page whose drawing was read and could not be.
+    static UNREADABLE: RefCell<Option<Option<String>>> = const { RefCell::new(None) };
+}
+
+/// Runs `work` (an export) and fails, naming the page, when it read a drawing whose graphics
+/// file cannot be read: it would have written the page without its drawing.
+pub fn drawings_read<R>(work: impl FnOnce() -> R) -> Result<R, String> {
+    struct Restore(Option<Option<String>>);
+    impl Drop for Restore {
+        fn drop(&mut self) {
+            let before = self.0.take();
+            UNREADABLE.with(|u| *u.borrow_mut() = before);
+        }
+    }
+    let restore = Restore(UNREADABLE.with(|u| u.replace(Some(None))));
+    let r = work();
+    let found = UNREADABLE.with(|u| u.borrow_mut().take()).flatten();
+    drop(restore);
+    match found {
+        Some(e) => {
+            note_unreadable(|| e.clone());
+            Err(e)
+        }
+        None => Ok(r),
+    }
+}
+
+fn note_unreadable(e: impl FnOnce() -> String) {
+    UNREADABLE.with(|u| {
+        if let Some(slot @ None) = &mut *u.borrow_mut() {
+            *slot = Some(e());
+        }
+    });
 }
 
 /// Runs `work` (the save of the split files of a folder) with the graphics of the pages on disk
@@ -362,16 +395,30 @@ impl Page {
         (self.document, self.shapes, self.dimensions, self.images, self.ref_drawings) = (document, shapes, dimensions, images, ref_drawings);
     }
 
+    /// The drawn fields of a page not on disk or loaded (its fields after a failed load), for the
+    /// accessors that never load: nothing is noted for [`drawings_read`].
+    fn held(&self) -> PageGraphics<'_> {
+        match self.disk.as_deref().and_then(|cell| cell.state.get()) {
+            Some(Ok((drawing, _))) => drawing.graphics(),
+            _ => self.fields(),
+        }
+    }
+
     /// The cell of a page on disk whose drawing is not loaded.
     fn unloaded(&self) -> Option<&DiskCell> {
         self.disk.as_deref().filter(|cell| !cell.is_loaded())
     }
 
     /// The drawn fields; for jobs, commands and exports: a page on disk loads them (once, for
-    /// every clone of the page).
+    /// every clone of the page). One whose file cannot be read gives its fields (the edits)
+    /// and fails a [`drawings_read`] around the call.
     pub fn graphics(&self) -> PageGraphics<'_> {
-        match self.disk.as_deref().and_then(DiskCell::drawing) {
-            Some(drawing) => drawing.graphics(),
+        match self.disk.as_deref().map(DiskCell::loaded) {
+            Some(Ok((drawing, _))) => drawing.graphics(),
+            Some(Err(e)) => {
+                note_unreadable(|| self.unreadable(e));
+                self.fields()
+            }
             None => self.fields(),
         }
     }
@@ -437,17 +484,22 @@ impl Page {
         }
         match self.unloaded() {
             Some(cell) => !cell.summary.is_empty(),
-            None => !self.graphics().is_empty(),
+            None => !self.held().is_empty(),
         }
     }
 
     /// Runs `f` with the drawn fields; what was not loaded before is not kept loaded after
-    /// (whole-project readers: exports, archives, comparisons).
+    /// (whole-project readers: exports, archives, comparisons). A file that cannot be read marks
+    /// the drawing failed, as [`Page::graphics`] does.
     pub fn with_graphics<R>(&self, f: impl FnOnce(PageGraphics<'_>) -> R) -> R {
         match self.unloaded() {
             Some(cell) => match cell.source.load(cell.page, &cell.hash) {
                 Ok((drawing, _)) => f(drawing.graphics()),
-                Err(_) => f(self.fields()),
+                Err(e) => {
+                    note_unreadable(|| self.unreadable(&e));
+                    let _ = cell.state.set(Err(e));
+                    f(self.fields())
+                }
             },
             None => f(self.graphics()),
         }
@@ -462,7 +514,11 @@ impl Page {
         match self.unloaded() {
             Some(cell) => match cell.source.load(cell.page, &cell.hash) {
                 Ok((drawing, _)) => Ok(f(drawing.graphics())),
-                Err(e) => Err(self.unreadable(&e)),
+                Err(e) => {
+                    let unreadable = self.unreadable(&e);
+                    let _ = cell.state.set(Err(e));
+                    Err(unreadable)
+                }
             },
             None => Ok(f(self.graphics())),
         }
@@ -473,7 +529,7 @@ impl Page {
     pub fn drawn_layers(&self) -> [Vec<(String, usize)>; 3] {
         match self.unloaded() {
             Some(cell) => cell.summary.layers.clone(),
-            None => self.graphics().layers(),
+            None => self.held().layers(),
         }
     }
 
@@ -481,7 +537,7 @@ impl Page {
     pub fn drawn_ids(&self) -> Vec<u64> {
         match self.unloaded() {
             Some(cell) => cell.summary.ids.clone(),
-            None => self.graphics().summary().ids,
+            None => self.held().summary().ids,
         }
     }
 
@@ -490,7 +546,7 @@ impl Page {
         match self.unloaded() {
             Some(cell) => cell.summary.counts,
             None => {
-                let g = self.graphics();
+                let g = self.held();
                 [g.shapes().len(), g.dimensions().len(), g.images().len(), g.ref_drawings().len()]
             }
         }

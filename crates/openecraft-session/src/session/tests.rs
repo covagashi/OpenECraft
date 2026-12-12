@@ -3024,3 +3024,22 @@ fn a_drawing_another_program_changed_is_noted_once_its_page_is_shown() {
     show(&mut s, [2, 1]);
     assert!(s.take_notes().is_empty(), "noted once");
 }
+
+#[test]
+fn the_copy_of_the_folder_lets_go_of_the_drawings_too() {
+    let (_dir, _manifest, mut s) = drawn_folder("drawn-stored");
+    show(&mut s, 0..=openecraft_core::model::RecentPages::DESKTOP);
+    let stored = s.stored.as_ref().expect("a folder");
+    assert!(stored.pages[0].graphics_if_loaded().is_none(), "the cell it shared with the project is not kept loaded");
+    assert!(stored.pages[1].graphics_if_loaded().is_some(), "a page shown last stays");
+    assert!(stored == &*s.prj, "still the project as the folder holds it");
+}
+
+#[test]
+fn a_page_shown_beside_the_one_worked_in_keeps_its_drawing() {
+    let (_dir, _manifest, mut s) = drawn_folder("drawn-beside");
+    s.show_also(vec![s.prj.pages[0].id]);
+    show(&mut s, 0..=openecraft_core::model::RecentPages::DESKTOP + 3);
+    assert!(s.prj.pages[0].graphics_if_loaded().is_some(), "a second page stays loaded");
+    assert!(s.prj.pages[1].graphics_if_loaded().is_none());
+}

@@ -382,3 +382,28 @@ fn regions_added_moved_and_removed_are_listed_one_by_one() {
     assert!(changes.iter().any(|c| c.0 == 101 && c.1 == ChangeKind::Removed));
     assert!(changes.contains(&(102, ChangeKind::Added, "Yard".into())));
 }
+
+/// A folder whose graphics files cannot be read.
+struct Damaged;
+
+impl crate::model::page_graphics::GraphicsSource for Damaged {
+    fn load(&self, _page: u64, _hash: &str) -> Result<(crate::model::page_graphics::Drawing, String), String> {
+        Err("damaged".into())
+    }
+}
+
+#[test]
+fn a_drawing_that_cannot_be_read_is_not_marked_as_deleted() {
+    let mut released = demo_project().pages.remove(0);
+    released.graphics_mut().shapes_mut().push(Shape { id: 900_001, ..Default::default() });
+    let mut now = released.clone();
+    let summary = now.graphics().summary();
+    now.put_on_disk(Arc::new(Damaged), "h".into(), summary);
+    let changes = compare(std::slice::from_ref(&released), std::slice::from_ref(&now));
+    assert!(changes.iter().flat_map(|c| &c.changes).all(|c| c.what != "Graphic"), "{:?}", changes.iter().flat_map(|c| &c.changes).map(|c| (c.what, c.kind)).collect::<Vec<_>>());
+    let mut drawn = Drawn::default();
+    for _ in 0..2 {
+        compare_drawn(std::slice::from_ref(&released), std::slice::from_ref(&now), &mut drawn);
+    }
+    assert!(drawn.diffs.is_empty(), "nothing is kept of a drawing not read");
+}

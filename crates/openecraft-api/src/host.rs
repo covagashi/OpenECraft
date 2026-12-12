@@ -103,6 +103,12 @@ impl Plugins {
                 return Err(tr_fmt!("Plugin {}: the name '{}' is invalid or already taken", info.id, p.name));
             }
         }
+        // An export that read a drawing whose graphics file cannot be read fails, naming the
+        // page, instead of writing the page without it (plan 3.27, section 6).
+        for e in &mut registry.exporters {
+            let run = e.run.clone();
+            e.run = std::sync::Arc::new(move |prj: &Project, an: &Analysis, args: &Args| openecraft_core::model::page_graphics::drawings_read(|| run(prj, an, args))?);
+        }
         self.loaded.push(Loaded { info, origin, enabled: true, registry });
         self.share_models();
         Ok(())

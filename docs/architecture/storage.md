@@ -353,11 +353,15 @@ save (`Page::graphics_checked`): no copy is written without the drawing.
 - **Foreign changes:** a load whose file differs from the stamp, or finds no file (a branch without the drawing),
   takes the file (no file: an empty drawing, editable), notes it once (`FolderGraphics::take_changed`, shown by the
   session as a note) and records the file as seen, so the next save writes over it without counting it foreign. A file that cannot be parsed marks the
-  drawing failed (`Page::graphics_failed`, shown on the page by the editor); its graphics file is never written.
+  drawing failed (`Page::graphics_failed`, shown on the page by the editor), also when a whole-project reader met
+  it (`with_graphics`); its graphics file is never written. An export that reads such a drawing fails naming the page
+  (`page_graphics::drawings_read` around every exporter of `Plugins`), and the revision marks mark no drawn change of
+  it (what changed is not known).
 - **Unloading:** the session keeps the drawings of the 32 pages shown last (`model::RecentPages`) and drops the
   others' that are on disk in the folder it saves to, unchanged and still those of their files as the folder last read
-  or wrote them (`GraphicsSource::holds`), in the project and the history's committed copy
-  (`Project::unload_graphics`). A drawing of another folder (after Save as, or a page copied from another project)
+  or wrote them (`GraphicsSource::holds`), in the project, the history's committed copy and the copy of the folder
+  the session writes against (`Project::unload_graphics`); the pages a front end shows beside the one worked in
+  (second pages, `Session::show_also`) count as shown. A drawing of another folder (after Save as, or a page copied from another project)
   stays loaded: it is not read again from a folder that may change or go.
 - **Revision marks:** `revision::compare_drawn` compares a pair where either page is on disk by the hash of the
   graphics file (`GraphicsSource::file_hash` of the folder: `storage::graphics_file`, as the split writes it;
