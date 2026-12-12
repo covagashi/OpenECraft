@@ -2,7 +2,6 @@
 20 languages, switched while working: menus, generated reports and check messages follow at once.	20 kieltä, vaihdettavissa kesken työn: valikot, luodut raportit ja tarkistusten ilmoitukset vaihtuvat heti.
 2009, one letter	2009, yksi kirjain
 2009, two letters	2009, kaksi kirjainta
-3D	3D
 3D models	3D-mallit
 A click in a room puts them on the nearest wall at their mounting height or on the ceiling, drawn with the symbols of installation plans after IEC 60617-11.	Napsautus tilassa sijoittaa ne lähimmälle seinälle asennuskorkeuteensa tai kattoon, piirrettyinä IEC 60617-11:n mukaisilla asennuskaavioiden symboleilla.
 A code has up to three letters: the main class, a subclass and a class below it, as in B, BG and BGB for a position switch. A tag may use the level that is precise enough.	Kirjaintunnuksessa on enintään kolme kirjainta: pääluokka, alaluokka ja sen alla oleva luokka, kuten B, BG ja BGB asentokytkimelle. Tunnus voi käyttää tasoa, joka on riittävän tarkka.
@@ -41,7 +40,6 @@ Building installation	Rakennusten sähköasennus
 Built for scripts and AI agents	Tehty skripteille ja tekoälyagenteille
 Cable diagrams	Kaapelikaaviot
 Cable length and voltage drop	Kaapelipituus ja jännitteenalenema
-Calculate	Laske
 Calculate the voltage drop	Laske jännitteenalenema
 Can OpenECraft open EPLAN projects?	Voiko OpenECraft avata EPLAN-projekteja?
 Can scripts and AI agents work with OpenECraft?	Voivatko skriptit ja tekoälyagentit työskennellä OpenECraftin kanssa?

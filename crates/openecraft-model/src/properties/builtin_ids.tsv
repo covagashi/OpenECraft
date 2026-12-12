@@ -479,4 +479,5 @@
 479	project.warn_moved
 480	project.reopen_last_project
 481	project.reopen_last_page
-482	project.reopen_dialogs
+482	function.interruption_direction
+483	project.reopen_dialogs

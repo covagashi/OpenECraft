@@ -1,6 +1,7 @@
 # English<TAB>Русский – the editor (openecraft/) and its shell, session and views (openecraft-shell, -session, -canvas) (texts without a line are shown in English). Sorted by the English text: cargo run -p openecraft-i18n --example tidy
    |  Potential {}	   |  Потенциал {}
   (built-in)	  (встроенный)
+(as the room)	(как у помещения)
 (choose a part)	(выберите изделие)
 (choose)	(выберите)
 (custom size)	(пользовательский размер)
@@ -35,7 +36,11 @@
 0 = not limited	0 = без ограничения
 0 = rated diversity factor of IEC 61439-1, table 101	0 = номинальный коэффициент разновремённости по IEC 61439-1, таблица 101
 0 = typical value of the rated power	0 = типовое значение для номинальной мощности
+0: by the size of the room	0: по размеру помещения
 0: no wrapping	0: без переноса
+0: that of the use	0: как у назначения
+0: that of the use or of the room	0: как у назначения или помещения
+0: the slats lie flat; 90: closed, the outer edge down; below 0: the outer edge up	0: ламели лежат плоско; 90: закрыты, наружным краем вниз; меньше 0: наружным краем вверх
 1 cable duct	1 кабельный канал
 1 connection drawn automatically	Автоматически нарисовано соединений: 1
 1 device	1 устройство
@@ -61,6 +66,7 @@ A DXF or DWG of another trade under the drawing: linked to its file, kept as an 
 A baseline needs a name	Базовой версии нужно имя
 A baseline stores the whole project (pages, devices, parts, settings). Releasing a revision stores one.	Базовая версия хранит весь проект (листы, устройства, изделия, настройки). При выпуске ревизии она создаётся автоматически.
 A board designed in KiCad as a device box with a connection point for every pin of its connectors, from its netlist	Плата, разработанная в KiCad, как блок устройства с точкой подключения для каждого контакта её разъёмов, по её списку цепей
+A box that shades the light and reflects it	Короб, который затеняет свет и отражает его
 A bug report takes along what the import knows about the file; the file itself is not sent.	Сообщение об ошибке содержит то, что импорт знает о файле; сам файл не отправляется.
 A cable gland for every cable that leaves an enclosure and finds no free gland that takes it	Кабельный ввод для каждого кабеля, который выходит из шкафа и не находит свободного подходящего ввода
 A cable of the bus type for every connection without cable	Кабель шинного типа для каждого соединения без кабеля
@@ -96,6 +102,7 @@ A profile needs a name that no other profile has	Профилю нужно им�
 A project definition based on this one, with its own defaults and scheme	Определение проекта на основе этого, с собственными значениями по умолчанию и схемой
 A project file opened from the file manager opens instead. Unsaved changes of the last session are never dropped without asking.	Вместо этого открывается файл проекта, открытый из файлового менеджера. Несохранённые изменения последнего сеанса никогда не отбрасываются без вопроса.
 A project folder is a folder of files: the browser cannot open it. Convert it to a project file (.oec) first.	Папка проекта — это папка с файлами: браузер не может её открыть. Сначала преобразуйте её в файл проекта (.oec).
+A rectangle where the light is calculated on its own and has to reach values of its own	Прямоугольник, в котором свет рассчитывается отдельно и который должен достигать собственных значений
 A reference point at the origin of the plant	Опорная точка в начале координат установки
 A report block generates the pages of a report, e.g. one terminal diagram per strip, and updates them.	Блок отчёта создаёт листы отчёта, например одну схему клемм на колодку, и обновляет их.
 A scenario operates devices, lets time pass and says what is expected; the project check plays every scenario.	Сценарий приводит устройства в действие, выжидает время и задаёт, что ожидается; проверка проекта воспроизводит каждый сценарий.
@@ -115,6 +122,7 @@ AI assistant	ИИ-помощник
 API key of the service	API-ключ службы
 APPROVED	УТВЕРЖДЕНО
 About OpenECraft	О программе OpenECraft
+About the vertical, clockwise on the plan	Относительно вертикали, по часовой стрелке на плане
 Above the floor	Над полом
 Above the project name	Над названием проекта
 Accept as checked	Принять как проверенное
@@ -129,14 +137,18 @@ Add an AI service	Добавить ИИ-службу
 Add control point	Добавить опорную точку
 Add filter	Добавить фильтр
 Add folder…	Добавить папку…
+Add furniture	Добавить мебель
 Add group	Добавить группу
 Add missing parts of the example catalog	Добавить недостающие изделия из примера каталога
+Add observer	Добавить наблюдателя
 Add pane	Добавить панель
 Add part…	Добавить изделие…
+Add point	Добавить точку
 Add profile for this connector	Добавить профиль для этого коннектора
 Add property	Добавить свойство
 Add rule	Добавить правило
 Add sort key	Добавить ключ сортировки
+Add task area	Добавить рабочую зону
 Add the facing cutout in {}	Добавить ответный вырез в {}
 Add the missing ones	Добавить недостающие
 Add to device	Добавить к устройству
@@ -150,11 +162,16 @@ Additional power loss	Дополнительные потери мощности
 Address scheme	Схема адресации
 Addresses and sign-in of the servers are set in their panes:	Адреса и вход на серверы задаются в их панелях:
 Adds / replaces all parts of the local database on the server	Добавляет / заменяет все изделия локальной базы данных на сервере
+Adds a point one metre beyond the exit: the new exit	Добавляет точку на метр за выходом: новый выход
+Adds a task area on its top, as large as it; it moves with it	Добавляет рабочую зону на её верхнюю поверхность, такого же размера; она перемещается вместе с ней
+Adds a task area to the room picked in the lighting view, on top of the piece of furniture picked: a rectangle where the light is calculated on its own and has to reach the values of its use	Добавляет рабочую зону в помещение, выбранное на виде освещения, на выбранный предмет мебели: прямоугольник, в котором свет рассчитывается отдельно и который должен достигать значений её назначения
 Adds all lines of the project texts to the dictionary	Добавляет все строки текстов проекта в словарь
+Adds an escape route to the level of the room picked in the lighting view, from the middle of the room to its door: its points are dragged from there, a double click on it adds one. Its light in emergency operation is calculated on its centre line	Добавляет эвакуационный путь на уровень помещения, выбранного на виде освещения, от середины помещения до его двери: его точки перетаскиваются оттуда, двойной щелчок по пути добавляет точку. Его свет в аварийном режиме рассчитывается на его осевой линии
 Adds new parts and updates existing ones in the local parts database	Добавляет новые изделия и обновляет существующие в локальной базе данных изделий
 Adds parts that only exist in the project to the database	Добавляет в базу данных изделия, которые есть только в проекте
 Adds the identifiers used on pages and in device tags	Добавляет идентификаторы, используемые на листах и в обозначениях устройств
 Adds the project files and archives of a folder and its subfolders	Добавляет файлы проектов и архивы папки и её вложенных папок
+Adds up the prices per currency in the total row below the last row of the report	Суммирует цены по валютам в итоговой строке под последней строкой отчёта
 Adds user defined properties, function definitions and schemes of a property library file	Добавляет пользовательские свойства, определения функций и схемы из файла библиотеки свойств
 Affected pages ({})	Затронутые листы ({})
 Agent	Агент
@@ -185,6 +202,7 @@ All other points of the name	Все остальные точки с этим и
 All pages	Все листы
 All pages in the simulated state (PDF)	Все листы с состоянием симуляции (PDF)
 All report pages	Все листы отчётов
+All the way down	Полностью вниз
 All user symbols as library file	Все пользовательские символы как файл библиотеки
 All wires of this potential are highlighted.	Все провода этого потенциала выделены.
 Allow	Разрешить
@@ -226,13 +244,14 @@ Approvals needed	Требуется утверждений
 Approved	Утверждено
 Approving needs an approver; you are \"{}\".	Утверждать может только утверждающий; вы – \"{}\".
 Arc	Дуга
-Archive	Архив
 Archive and version	Архив и версия
 Archive project…	Архивировать проект…
 Arms	Плечи
+Arrange	Расставить
 Array	Поле
 As a click on the page: a switch changes over, a push button is pressed for a moment	Как щелчок на листе: выключатель переключается, кнопка нажимается на мгновение
 As defined by the check	Как задано проверкой
+As set all year	Как задано, весь год
 As set for the project	Как задано для проекта
 As the rules say ({})	По правилам ({})
 Ask	Спросить
@@ -253,6 +272,7 @@ Assign to existing device	Назначить существующему устр
 Assign to harness	Назначить жгуту
 Assign wires: select them in the schematic › Assign to cable.	Назначение проводов: выберите их на схеме › Назначить кабелю.
 Asynchronous motors on the mains add to the highest short-circuit current (IEC 60909-0)	Асинхронные двигатели в сети увеличивают максимальный ток короткого замыкания (IEC 60909-0)
+At a moment	В момент времени
 At least, mm (0: any)	Не менее, мм (0: любое)
 At most, mm (0: any)	Не более, мм (0: любое)
 At the bottom of the page	Внизу страницы
@@ -272,11 +292,13 @@ Automatic accessories	Автоматические принадлежности
 Automatic configuration	Автоматическая конфигурация
 Automatic placement	Автоматическое размещение
 Automatic: {}	Автоматически: {}
+Average	Среднее
 Avoid:	Избегать:
 Back	Назад
 Back to its automatic place	Вернуть на автоматическое место
 Back to main window	Вернуть в главное окно
 Back to the project (Esc)	Назад к проекту (Esc)
+Back to what the part of the window says, or to the usual values	Вернуть то, что указано у изделия окна, или обычные значения
 Back-up up to (kA)	Резервная защита до (kA)
 Background	Фон
 Ballast	Балласт
@@ -292,13 +314,20 @@ Bayed	В ряду
 Bayed to the neighbouring enclosure: no side panel, a baying kit instead	Пристыкован к соседнему корпусу: без боковой стенки, вместо неё соединительный комплект
 Bayed to the right of	Пристыкован справа к
 Becomes section {}	Становится разделом {}
+Below the ceiling	Под потолком
 Below the symbol	Под символом
 Bend radius	Радиус изгиба
 Bend radius cables	Радиус изгиба кабелей
 Bend radius in drag chains	Радиус изгиба в кабельных цепях
 Bend radius tubes	Радиус изгиба трубок
 Bend radius wires	Радиус изгиба проводов
+Bends without an emergency luminaire within {} m: {}	Изгибы без аварийного светильника в пределах {} m: {}
+Beside those of IEC 60757, e.g. LBU light blue and DBU dark blue; accepted wherever a wire colour is.	Помимо кодов IEC 60757, например LBU голубой и DBU тёмно-синий; принимаются везде, где указывается цвет провода.
 Between section and page number	Между разделом и номером листа
+Blinds	Жалюзи
+Blinds as set	Жалюзи как заданы
+Blinds lowered	Жалюзи опущены
+Blinds over the year	Жалюзи в течение года
 Block {}	Блок {}
 Blocked	Заблокирован
 Bonding conductor	Проводник уравнивания потенциалов
@@ -346,6 +375,10 @@ Cable {}: {} cores assigned	Кабель {}: назначено жил – {}
 Cables and pipes are routed again in the background; until then the 3D view shows their earlier routes.	Кабели и трубы прокладываются заново в фоновом режиме; до этого 3D-вид показывает их прежние трассы.
 Cables and tubes	Кабели и трубки
 Cables…	Кабели…
+Calculate in the Lighting tab starts the calculation again	Расчёт на вкладке «Освещение» запускает расчёт заново
+Calculating the daylight of a year	Расчёт дневного света за год
+Calculating the lighting	Расчёт освещения
+Calculation	Расчёт
 Calculations	Расчёты
 Calling {}…	Вызов {}…
 Cancel / select tool / clear selection	Отмена / выбрать инструмент / снять выделение
@@ -476,6 +509,7 @@ Click while moving	Щелчок при перемещении
 Click, or drag it into the page	Щёлкните или перетащите на лист
 Clicked at x {} mm, z {} mm in the floor plan of the building: a new roof window or PV array goes there.	Щелчок в точке x {} мм, z {} мм на плане здания: туда помещается новое мансардное окно или новое фотоэлектрическое поле.
 Clipboard	Буфер обмена
+Clockwise on the plan: 0 looks along x	По часовой стрелке на плане: 0 смотрит вдоль x
 Close door	Закрыть дверь
 Close page tab	Закрыть вкладку листа
 Close project	Закрыть проект
@@ -491,8 +525,10 @@ Collaboration	Совместная работа
 Collect texts from the project	Собрать тексты из проекта
 Collision classes	Классы коллизий
 Colour / cross-section	Цвет / сечение
+Colour codes of the project	Коды цветов проекта
 Colour of the items without their own	Цвет объектов без собственного цвета
 Colour the cable ducts by their fill level	Окрашивать кабельные каналы по степени заполнения
+Colours	Цвета
 Column	Столбец
 Column / row strips	Полосы столбцов / строк
 Column labels	Подписи столбцов
@@ -625,6 +661,7 @@ Cutout {} × {} mm	Вырез {} × {} мм
 Cutting allowance per end	Припуск на резку на каждый конец
 Cycle time	Время цикла
 DC leads	Кабели DC
+DGP {}, {}	DGP {}, {}
 DRAFT	ЧЕРНОВИК
 DRAFT, FOR APPROVAL and APPROVED in the current language; nothing once released	ЧЕРНОВИК, НА УТВЕРЖДЕНИЕ и УТВЕРЖДЕНО на текущем языке; после выпуска ничего
 DWG import failed: {}	Сбой импорта DWG: {}
@@ -635,6 +672,12 @@ DXF imported as page {}: {} drawing elements, {} texts	DXF импортиров�
 DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	DXF импортирован как лист {}: элементов чертежа – {}, текстов – {} (не импортировано: {})
 Dash-dot	Штрихпунктирная
 Dashed	Штриховая
+Day	День
+Daylight	Дневной свет
+Daylight at the moment	Дневной свет в момент времени
+Daylight autonomy	Автономность дневного освещения
+Daylight of the plot	Дневной свет участка
+Daylight over the year	Дневной свет за год
 Dead	Без напряжения
 Decimals	Знаков после запятой
 Default	По умолчанию
@@ -735,8 +778,11 @@ Digits	Разряды
 Dimension	Размер
 Directed T-junction: where three wires meet, names the device the two wires of the connection start from and the order of their targets	Направленный Т-образный узел: где сходятся три провода, задаёт устройство, от которого идут два провода соединения, и порядок их целей
 Directed crossing: connects the two wires crossing there; each end of its line is wired straight on first and across second	Направленное пересечение: соединяет два пересекающихся там провода; каждый конец его линии соединяется сначала прямо, затем поперёк
+Direction in a chain	Направление в цепочке
 Direction of grid north, counter-clockwise seen from above from the rear of the plant (-z)	Направление севера сетки, против часовой стрелки при виде сверху от задней стороны установки (-z)
+Direction of view	Направление взгляда
 Direction the modules face, counter-clockwise seen from above (0: towards the front)	Направление, в которое обращены модули, против часовой стрелки при виде сверху (0: вперёд)
+Dirt on the glass	Загрязнение стекла
 Discard draft	Отменить черновик
 Disconnection of distribution circuits	Отключение распределительных цепей
 Disconnection of final circuits	Отключение конечных цепей
@@ -744,6 +790,7 @@ Distance	Расстояние
 Distance from devices, rails and busbars	Расстояние от устройств, реек и шин
 Distance of signals and fluids from power	Расстояние сигнальных линий и гидропневматики от силовых
 Distance of the opening from the left end of the wall, seen from inside the room	Расстояние проёма от левого конца стены, если смотреть изнутри помещения
+Distance of the points	Расстояние между точками
 Distance of the sheet from the face it is parallel to: the length of the stand-offs of a plate	Расстояние от листа до поверхности, которой он параллелен: длина стоек панели
 Distance to cable ducts	Расстояние до кабельных каналов
 Distance to the plate edge	Расстояние до края панели
@@ -774,6 +821,7 @@ Door open	Дверь открыта
 Door opening angle	Угол открывания двери
 Door: {} devices, {} cutouts	Дверь: устройств – {}, вырезов – {}
 Doors closed	Двери закрыты
+Doors without an emergency luminaire within {} m: {}	Двери без аварийного светильника в пределах {} m: {}
 Dot	Точка
 Double door	Двустворчатая
 Double-click	Двойной щелчок
@@ -876,6 +924,9 @@ Ellipse	Эллипс
 Embed as document page	Внедрить как лист документа
 Embeds a file (PDF, Word, Excel, image …) as a page	Встраивает файл (PDF, Word, Excel, изображение …) как лист
 Embeds the file in the project (replaces the current one)	Встраивает файл в проект (заменяет текущий)
+Emergency	Аварийное
+Emergency lighting	Аварийное освещение
+Emergency unit	Аварийный блок
 Enclosure system	Система корпусов
 Enclosure {} added	Корпус {} добавлен
 Enclosure {} added in room {}	Корпус {} добавлен в помещение {}
@@ -890,6 +941,8 @@ Enter coordinates…	Ввести координаты…
 Entry	Запись
 Esc	Esc
 Estimated air temperature in front of the mounting plate (power loss of the devices, climate)	Расчётная температура воздуха перед монтажной панелью (потери мощности устройств, климат)
+Estimated from the luminous flux of its part	Оценено по световому потоку его изделия
+Evenness	Равномерность
 Every change of the assistant is an undo step of its own	Каждое изменение помощника – отдельный шаг отмены
 Every command of the editor and of the plugins by name	Любая команда редактора и плагинов по имени
 Every connection gets one number for all its wires; the two sides of a terminal are separate connections.	Каждое соединение получает один номер для всех своих проводов; две стороны клеммы – это отдельные соединения.
@@ -946,6 +999,7 @@ Field	Поле
 Field (name, description, company, creator, date, revision) or project property	Поле (name, description, company, creator, date, revision) или свойство проекта
 Field cables	Полевые кабели
 Field length	Длина поля
+Field of luminaires	Поле светильников
 Field widths and rows of meter and distribution cabinets	Ширина полей и ряды счётчиковых и распределительных шкафов
 Field; tech:<name> for tech data of parts, prop:<name> for project properties	Поле; tech:<name> для технических данных изделий, prop:<name> для свойств проекта
 Fields	Поля
@@ -974,6 +1028,7 @@ Finish or cancel the drawing, then back to selecting	Завершить или �
 Finished changes of a project opened from the project server are saved to it by themselves; input under way is saved once it is finished. Locks are kept. Save (Ctrl+S) still saves at once.	Завершённые изменения проекта, открытого с сервера проектов, сохраняются на нём сами; незавершённый ввод сохраняется после его завершения. Блокировки остаются. Сохранить (Ctrl+S) по-прежнему сохраняет сразу.
 First row	Первая строка
 Fit all plastic covers	Установить все пластиковые крышки
+Fit level	Вписать по уровню
 Fit page	По размеру листа
 Fits {}	Подходит к {}
 Fitted	Установлена
@@ -992,6 +1047,7 @@ For	Для
 For pages that choose none; before the plot frame's title block and the project default.	Для листов, которые не выбирают свою; раньше надписи рамки чертежа и надписи проекта по умолчанию.
 For parts without Stock length; longer profiles have to be joined	Для изделий без Stock length; более длинные профили требуют стыковки
 For parts without temperature data (Max temperature, Operating temperature); 0: not checked	Для изделий без температурных данных (Max temperature, Operating temperature); 0: не проверяется
+For the daylight at a moment; the daylight factor is calculated without them	Для дневного света в момент времени; коэффициент естественной освещённости рассчитывается без них
 For the import into EPLAN parts management (P_ARTICLE_* attributes, texts in en_US)	Для импорта в управление изделиями EPLAN (атрибуты P_ARTICLE_*, тексты на en_US)
 For the pages of all sections: . gives C.1, nothing C1	Для листов всех разделов: . даёт C.1, ничего даёт C1
 Form	Форма
@@ -1022,10 +1078,13 @@ From a region that contains it	Из содержащей его области
 From a template file…	Из файла шаблона…
 From row to row; 0: free of shade in winter	От ряда к ряду; 0: без затенения зимой
 From the 3D routing	Из 3D-трассировки
+From the arrow	По стрелке
 From the function definition	Из определения функции
 From the left end	От левого конца
+From the light the surfaces of the room reflect to the eyes	От света, который поверхности помещения отражают в глаза
 From the part data	Из данных изделия
 From the standard {}: copy it to change it	Из стандарта {}: скопируйте, чтобы изменить
+From the start to the exit, in the floor plan of the building; in the lighting view they are dragged, a double click on the route adds one	От начала до выхода, в плане здания; на виде освещения они перетаскиваются, двойной щелчок по пути добавляет точку
 From the top left corner of the drawing area	От левого верхнего угла области чертежа
 From – to	От – до
 From: {}	Из: {}
@@ -1037,6 +1096,9 @@ Function text of the functions in this column that have none of their own (devic
 Function texts	Тексты функций
 Functions of the parts	Функции изделий
 Functions of the project data not placed yet	Ещё не размещённые функции данных проекта
+Furniture	Мебель
+Furniture and task areas	Мебель и рабочие зоны
+Furniture, task areas and observers	Мебель, рабочие зоны и наблюдатели
 Further devices	Другие устройства
 Further project settings	Другие настройки проекта
 Gap	Зазор
@@ -1061,6 +1123,10 @@ Getting started	Начало работы
 Give new ID	Присвоить новый ID
 Gives the devices whose letters do not fit the code of their class (all their functions); a tag that is taken gets the next number	Присваивает устройствам, буквы которых не соответствуют, код их класса (всем их функциям); занятое обозначение получает следующий номер
 Gives the project folder a new project ID, e.g. a folder copied by hand that is to be a project of its own	Присваивает папке проекта новый ID проекта, например папке, скопированной вручную, которая должна стать отдельным проектом
+Gives the windows of the room picked a common blind, lowers or raises their blinds or takes them away; the daylight at a moment is calculated with them	Задаёт окнам выбранного помещения типовые жалюзи, опускает или поднимает их жалюзи или убирает их; дневной свет в момент времени рассчитывается с ними
+Glare	Блескость
+Glare from the windows	Блескость от окон
+Glass	Стекло
 Global variable list with direct addresses for CODESYS, TwinCAT and others	Список глобальных переменных с прямыми адресами для CODESYS, TwinCAT и других
 Go back to before this request: the project and the chat	Вернуться к состоянию до этого запроса: проект и чат
 Go on working locally; Save saves to a local file	Продолжить работу локально; «Сохранить» сохраняет в локальный файл
@@ -1086,6 +1152,7 @@ Group in the symbol list, e.g. your company	Группа в списке сим�
 Group the devices by their type (%, the type number of their part)	Группировать устройства по типу (%, номер типа их изделия)
 Groups shown	Показанные группы
 HEATER=yes	НАГРЕВАТЕЛЬ=да
+Half down	Наполовину вниз
 Hardware configuration and PLC tags for TIA Portal and other PLC tools	Аппаратная конфигурация и теги ПЛК для TIA Portal и других средств ПЛК
 Harness {} cannot be told from another one by its tag: rename it	Жгут {} нельзя отличить от другого по обозначению: переименуйте его
 Harness {} has blanks around its tag: remove them	Вокруг обозначения жгута {} есть пробелы: удалите их
@@ -1099,10 +1166,13 @@ Height above sea level	Высота над уровнем моря
 Height above the floor	Высота над полом
 Height above the mounting plate	Высота над монтажной панелью
 Height above the plate	Высота над панелью
+Height of its lower edge above the floor: a shelf on a wall, a cabinet that hangs	Высота его нижнего края над полом: полка на стене, подвесной шкаф
+Height of the eyes	Высота глаз
 Height of the lower edge of the modules above the ground	Высота нижнего края модулей над землёй
 Height of the plinth, 0 without plinth	Высота цоколя, 0 – без цоколя
 Height of the rod above the covering	Высота стержня над кровлей
 Height of the test joints above the ground	Высота контрольных соединений над землёй
+Height of the working plane above the floor	Высота рабочей плоскости над полом
 Heights above floor (IEC 60204-1)	Высоты над полом (IEC 60204-1)
 Held while clicking, moving or scrolling. Ctrl is Cmd on macOS.	Удерживается при щелчке, перемещении или прокрутке. Ctrl в macOS — Cmd.
 Help	Справка
@@ -1136,12 +1206,18 @@ Hose defaults and PCT loops of the pre-planning	Параметры шланго�
 Hose number	Номер шланга
 Hoses and pipes	Шланги и трубы
 Hoses rated below it are errors; 0 = not checked	Шланги, рассчитанные на меньшее давление, – ошибки; 0 = не проверяется
+Hours of sun	Часы солнца
+Hours of use	Часы использования
+Hours with glare from the windows	Часы с бликами от окон
 How far inside the outer walls	Насколько внутри наружных стен
+How far it hangs below the ceiling	Насколько он свисает ниже потолка
 How far outside the outer walls	Насколько снаружи наружных стен
+How far the blind is lowered from the upper edge of the window	Насколько жалюзи опущены от верхнего края окна
 How far the enclosure door opens in the 3D view of the panel layout	Насколько открывается дверь шкафа в 3D-виде компоновки шкафа
 How fast the time of the simulation runs: slower to watch relays and timers	Скорость хода времени симуляции: медленнее, чтобы наблюдать за реле и реле времени
 How the leaf opens: hinged at its left or right edge (seen from inside the room), into or out of the room, or sliding along the wall	Как открывается створка: петли у левого или правого края (вид изнутри помещения), внутрь или наружу помещения, или сдвигается вдоль стены
 How the wire is terminated at this end; by default as chosen for the connection point or its device, otherwise as the layout sets ferrules	Как провод оконцован на этом конце; по умолчанию как выбрано для точки подключения или её устройства, иначе по настройке наконечников компоновки
+How thick the outer walls of the room are: the openings of its windows are as deep and hide part of the sky	Какой толщины наружные стены помещения: проёмы его окон так же глубоки и скрывают часть неба
 How wires jump over the wires they cross, how T-connections are marked and whether moved items route their connections anew	Как провода перескакивают через пересекаемые провода, как обозначаются T-соединения и прокладываются ли соединения перемещённых элементов заново
 IP / bus address	IP-адрес / адрес на шине
 ISO 639-1 language code	Код языка по ISO 639-1
@@ -1149,6 +1225,7 @@ Identifiers	Идентификаторы
 Identifiers in use that are not defined are reported by the check.	Используемые идентификаторы без определения выявляются проверкой.
 Identifiers of the structure management	Идентификаторы управления структурой
 Identifying letters	Буквенные коды
+Illuminance outside	Освещённость снаружи
 Image drawn when the part has no picture	Изображение, рисуемое, если у изделия нет изображения
 Images (PNG, JPEG)	Изображения (PNG, JPEG)
 Image…	Изображение…
@@ -1187,8 +1264,11 @@ Imported {} title blocks and {} report schemes	Импортировано осн
 Imported {}. Not imported: {}	Импортировано: {}. Не импортировано: {}
 Importing {} from the parts server…	Импорт {} с сервера изделий…
 Import…	Импортировать…
+In a chain an incoming point refers to the previous page, an outgoing one to the next. From the arrow: to the right or down is outgoing.	В цепочке входящая точка ссылается на предыдущую страницу, исходящая на следующую. По стрелке: вправо или вниз значит исходящая.
 In development: not released yet	В разработке: ещё не выпущена
+In emergency operation	В аварийном режиме
 In every section counting starts again after the section number (2.3.1).	В каждом разделе счёт начинается заново после номера раздела (2.3.1).
+In half of the hours	В половине часов
 In review	На проверке
 In strip order; PE and other non-numeric terminals keep their designation	В порядке колодки; PE и другие нечисловые клеммы сохраняют своё обозначение
 In the browser only services that allow requests from web pages work (Anthropic does; for Ollama set OLLAMA_ORIGINS).	В браузере работают только службы, которые разрешают запросы с веб-страниц (Anthropic разрешает; для Ollama задайте OLLAMA_ORIGINS).
@@ -1198,6 +1278,7 @@ In the middle of the front or right slope, on a flat roof tilted towards the fro
 In the project	В проекте
 In the structure of the current page	В структуре текущего листа
 Include manually set numbers	Включить номера, заданные вручную
+Incoming point	Входящая точка
 Increment	Шаг перемещения
 Index	Индекс
 Indices	Индексы
@@ -1238,6 +1319,8 @@ Invert horizontally	Инвертировать по горизонтали
 Invert the direction of panning by scrolling	Обратить направление сдвига прокруткой
 Invert vertically	Инвертировать по вертикали
 Inverter or charge controller (devices with PV input data)	Инвертор или контроллер заряда (устройства с данными входа ФЭ)
+Isolines	Изолинии
+It stands through the working plane: the points in it are no part of the plane	Он стоит сквозь рабочую плоскость: точки в нём не входят в плоскость
 It takes the place of the bundled template of this name.	Он заменяет поставляемый шаблон с этим именем.
 Items copied: {}	Скопировано элементов: {}
 Items copied: {} (devices left out: {}, a device is placed once)	Скопировано элементов: {} (пропущено устройств: {}, устройство размещается только один раз)
@@ -1247,6 +1330,8 @@ Items on the layer	Объекты на слое
 Items pasted: {}	Вставлено элементов: {}
 Items with an anchor keep it; the others are inserted relative to the click.	Элементы с привязкой сохраняют её; остальные вставляются относительно точки щелчка.
 Items, devices, placements, connections, wires and documents in one JSON file for systems without a connector	Позиции, устройства, размещения, соединения, провода и документы в одном файле JSON для систем без коннектора
+Its middle band is half as wide; a wider route is an open area or several routes	Его средняя полоса вдвое уже; более широкий путь — это открытая зона или несколько путей
+Its middle in the floor plan of the room	Его середина в плане помещения
 Its pages and subsections go to the section above	Его листы и подразделы переходят в родительский раздел
 Its pages replace the pages taken out	Его листы заменяют вынесенные
 Join collinear wires	Объединить коллинеарные провода
@@ -1262,6 +1347,7 @@ Keep on this page	Оставить на этом листе
 Keep sub-pages (3.a, 3.1) with the page before	Оставлять подлисты (3.a, 3.1) при предыдущем листе
 Keep the degree of protection	Сохранять степень защиты
 Keep the key in the credential store of the system; otherwise it lasts until the editor closes	Хранить ключ в хранилище учётных данных системы; иначе он действует до закрытия редактора
+Keep the luminaires on the ceiling	Оставить светильники на потолке
 Keep this route when recalculating, as long as it is still possible	Сохранять эту трассу при пересчёте, пока это возможно
 Keeps the page where it is: cross references and jumps from the navigators open their target in a second page	Оставляет лист на месте: перекрёстные ссылки и переходы из навигаторов открывают цель на втором листе
 Kept changes	Сохранённые изменения
@@ -1283,6 +1369,7 @@ Labeling scheme	Схема маркировки
 Landscape	Альбомная
 Large dot	Крупная точка
 Larger texts and buttons for a touch screen at the workbench	Более крупные тексты и кнопки для сенсорного экрана на рабочем месте
+Largest	Наибольшее
 Largest mesh	Наибольшая ячейка
 Last save confirmed by the project server: {}	Последнее сохранение, подтверждённое сервером проектов: {}
 Last {} s	Последние {} s
@@ -1328,6 +1415,10 @@ Level {} added to building {}; new rooms go onto it	Этаж {} добавлен
 Level {} of building {}	Этаж {} здания {}
 Levels	Уровни
 Library	Библиотека
+Lighting calculation: the rooms of a level with their luminaires and the calculated illuminance as a map	Расчёт освещения: помещения уровня с их светильниками и рассчитанная освещённость в виде карты
+Lighting data	Данные освещения
+Lighting results	Результаты освещения
+Lighting view	Вид освещения
 Lightning protection	Молниезащита
 Lightning protection of building {}	Молниезащита здания {}
 Like two fingers	Как два пальца
@@ -1374,8 +1465,15 @@ Looking for updates…	Поиск обновлений…
 Looks for a new release of OpenECraft on GitHub; Settings › Updates decides whether it is installed in the background	Ищет новую версию OpenECraft на GitHub; Настройки › Обновления определяют, устанавливается ли она в фоне
 Loop	Контур
 Lower edge	Нижний край
+Lowered	Опущены
 Lowest fault current	Наименьший ток замыкания
 Lowest: the highest open-circuit voltage	Наименьшая: наибольшее напряжение холостого хода
+Luminaires that shine in emergency operation: {}	Светильники, горящие в аварийном режиме: {}
+Luminaires that shine, and those that stay dark for lack of data	Светильники, которые светят, и те, что остаются тёмными из-за отсутствия данных
+Luminaires: {} ({} × {}), {} lx on average, but the uniformity is only {}	Светильники: {} ({} × {}), {} lx в среднем, но равномерность только {}
+Luminaires: {} ({} × {}), {} lx on average, uniformity {}	Светильники: {} ({} × {}), {} lx в среднем, равномерность {}
+Luminance of the background	Яркость фона
+Luminous flux this luminaire gives in emergency operation with an emergency unit of its own, whatever its part says; 0: as its part says	Световой поток, который этот светильник даёт в аварийном режиме с собственным аварийным блоком, независимо от его изделия; 0: как у его изделия
 Macro boxes	Рамки макросов
 Macro boxes ({})	Рамки макросов ({})
 Macro saved to the library	Макрос сохранён в библиотеке
@@ -1388,6 +1486,7 @@ Main part of the device	Основное изделие устройства
 Main working window	Главное рабочее окно
 Make the selected elements of this project equal to the compared ones	Сделать выбранные элементы этого проекта такими же, как сравниваемые
 Maker	Производитель
+Makes a year up for the place of the plot of clear, partly cloudy and overcast days: enough to compare rooms, not the weather of the place	Составляет для места участка год из ясных, переменно облачных и пасмурных дней: достаточно для сравнения помещений, но не погода места
 Makes the current page content of the option	Делает текущий лист содержимым опции
 Makes the text of the user interface lighter in the dark theme and darker in the light theme	Делает текст интерфейса светлее в тёмной теме и темнее в светлой
 Manage plugins	Управление плагинами
@@ -1417,6 +1516,7 @@ Measure	Измерить
 Measure in the site plan: click two points for the distance, how far east and north and the direction from north	Измерение на генплане: щёлкните две точки, чтобы узнать расстояние, смещение на восток и север и направление от севера
 Measured	Измерено
 Measures against common cause failure (at least 65 points)	Меры против отказов по общей причине (не менее 65 баллов)
+Median illuminance outside	Медианная освещённость снаружи
 Merge a symbol library file	Объединить с файлом библиотеки символов
 Merged with the parts already known: {}	Объединено с уже известными изделиями: {}
 Message	Сообщение
@@ -1424,6 +1524,7 @@ Messages	Сообщения
 Messages ({})	Сообщения ({})
 Messages of this session	Сообщения этого сеанса
 Middle	Посередине
+Middle band	Средняя полоса
 Middle button	Средняя кнопка
 Middle of the PV array in the floor plan of the building	Середина фотоэлектрического поля на плане здания
 Middle of the PV array in the plant	Середина фотоэлектрического поля в установке
@@ -1441,6 +1542,8 @@ Modifier keys	Клавиши-модификаторы
 Module area	Площадь модулей
 Module part; its size comes from the part	Изделие модуля; его размер берётся из изделия
 Modules on top of each other on a table	Модули друг над другом на столе
+Moment	Момент
+Month	Месяц
 Motions	Движения
 Motor protection switches, circuit breakers and other main functions list their auxiliary contacts	Автоматы защиты двигателя, автоматические выключатели и другие основные функции перечисляют свои вспомогательные контакты
 Motors feed the short circuit	Двигатели подпитывают короткое замыкание
@@ -1512,6 +1615,7 @@ New building	Новое здание
 New cable	Новый кабель
 New change request	Новый запрос на изменение
 New chat	Новый чат
+New colour code	Новый код цвета
 New cover sheet	Новый титульный лист
 New devices get the letters of the scheme; the check compares the tags with it	Новые устройства получают буквы системы; проверка сравнивает с ней обозначения
 New document page…	Новый лист документа…
@@ -1576,6 +1680,8 @@ Next wire	Следующий провод
 No PLC cards in the project.	В проекте нет плат ПЛК.
 No PLC inputs / outputs placed.	Входы / выходы ПЛК не размещены.
 No accessories: glands, connectors, shield clamps … go into the bill of materials and are checked against the cable.	Нет принадлежностей: кабельные вводы, разъёмы, зажимы экрана … включаются в спецификацию и проверяются на соответствие кабелю.
+No blind	Без жалюзи
+No blinds	Без жалюзи
 No bus systems.	Шинных систем нет.
 No busbar	Без шины
 No cable passage to {}: wires to it are not routed	Нет кабельного прохода к {}: провода туда не прокладываются
@@ -1590,6 +1696,7 @@ No differences to {}.	Нет различий с {}.
 No document embedded	Документ не встроен
 No dot: plain T	Без точки: простое T
 No earth electrode yet: a foundation earth electrode in the foundation slab, a ring earth electrode round the walls or earth rods.	Заземлителей ещё нет: фундаментный заземлитель в плите, кольцевой заземлитель вокруг стен или вертикальные заземлители.
+No emergency luminaire within {} m of the exit	В пределах {} m от выхода нет аварийного светильника
 No enclosure yet – create one with New enclosure, or a room for cabinets with New room.	Корпусов пока нет – создайте корпус командой Новый корпус или помещение для шкафов командой Новое помещение.
 No fault	Нет неисправности
 No field cables: place the enclosures and field devices at nodes of the route network.	Нет полевых кабелей: разместите корпуса и полевые устройства в узлах сети трасс.
@@ -1603,6 +1710,7 @@ No inverter	Без инвертора
 No jump: plain crossing, connections have dots	Без перескока: простое пересечение, соединения обозначены точками
 No local recovery copy of these changes has been written yet	Локальная копия восстановления этих изменений ещё не записана
 No longer reported	Больше не выдаётся
+No luminaire for the ceiling with a light distribution or a luminous flux is known	Не известен ни один светильник для потолка со светораспределением или световым потоком
 No macros yet. Select items in a schematic and save them as a macro.	Макросов пока нет. Выберите элементы на схеме и сохраните их как макрос.
 No modules: plug in PLC cards of the schematic.	Модулей нет: установите платы ПЛК со схемы.
 No numbers for	Без номеров для
@@ -1621,6 +1729,7 @@ No project is open: open or create one	Нет открытого проекта:
 No projects. Add a folder with project files.	Нет проектов. Добавьте папку с файлами проектов.
 No report pages to output	Нет листов отчётов для вывода
 No revision yet. Changes are tracked from the first revision on.	Ревизий пока нет. Изменения отслеживаются начиная с первой ревизии.
+No rooms: draw the rooms in the layout space and place luminaires on their ceilings	Нет помещений: нарисуйте помещения в пространстве компоновки и разместите светильники на их потолках
 No routed wires: place the devices in the panel layout.	Нет проложенных проводов: разместите устройства в компоновке шкафа.
 No saved workspaces yet.	Сохранённых рабочих пространств пока нет.
 No segments yet: add one, or import a CSV / Excel file.	Сегментов пока нет: добавьте сегмент или импортируйте файл CSV / Excel.
@@ -1636,6 +1745,9 @@ No voltage: no source reaches this wire	Нет напряжения: ни оди
 Node	Узел
 None – draw it with the redline / greenline tools of the toolbar.	Нет – рисуйте их инструментами красной / зелёной правки на панели инструментов.
 None – editing a page or the project data locks it.	Нет – изменение листа или данных проекта блокирует их.
+None: it stays dark	Нет: остаётся тёмным
+None: no daylight comes into the room	Нет: дневной свет в помещение не попадает
+None: the room is calculated empty	Нет: помещение рассчитывается пустым
 Not a page template file: {}	Не файл шаблонов листов: {}
 Not a point: type x y, @dx dy, @length<angle or !x y	Не точка: введите x y, @dx dy, @длина<угол или !x y
 Not a symbol library: {}	Не библиотека символов: {}
@@ -1673,15 +1785,21 @@ Numbering	Нумерация
 Numbers removed from {} wires	Номера удалены у проводов: {}
 Numeric	Числовой
 Object	Объект
+Observer	Наблюдатель
 Of the outer diameter, as laid fixed	От наружного диаметра, при стационарной прокладке
 Of the outer diameter; pipes are bent with elbows of one and a half diameters	От наружного диаметра; трубы гнутся отводами в полтора диаметра
+Off: over a year of weather the blinds are as set in the hours in which the sun shines on the working plane, and raised in the others. On: they stay as set all year	Выкл.: за год погоды жалюзи остаются заданными в часы, когда солнце светит на рабочую плоскость, и подняты в остальные. Вкл.: они остаются заданными весь год
+Off: the clocks run in the time zone the longitude of the plot lies in. On: what they are ahead of UTC is typed, summer time counted in	Выкл.: часы идут по часовому поясу, в котором лежит долгота участка. Вкл.: вводится их опережение UTC, с учётом летнего времени
 Offer it again	Предлагать снова
 Offset from one row to the next: downwards for lists, sideways for rows side by side	Смещение от одной строки к следующей: вниз для списков, вбок для строк, расположенных рядом
 Older version: {}	Более старая версия: {}
 Ollama (on this computer)	Ollama (на этом компьютере)
 On a touch screen and a trackpad. Pan only: pinching does not zoom; zoom only: scrolling with two fingers on a trackpad zooms too, where the system tells trackpads apart. One finger works like the left mouse button.	На сенсорном экране и тачпаде. Только сдвиг: щипок не масштабирует; только масштабирование: прокрутка двумя пальцами на тачпаде тоже масштабирует, если система различает тачпады. Один палец работает как левая кнопка мыши.
 On a touch screen; trackpads leave three-finger gestures to the system.	На сенсорном экране; тачпады оставляют жесты тремя пальцами системе.
+On a wall: it is moved in the layout space	На стене: он перемещается в пространстве компоновки
+On half of the working plane	На половине рабочей плоскости
 On startup	При запуске
+On the centre line, straight from the luminaires that shine in emergency operation	На осевой линии, прямо от светильников, горящих в аварийном режиме
 On the roof, joined to the air-termination conductors; move it to its place	На крыше, соединён с молниеприёмными проводниками; переместите его на место
 One leaf	Одна створка
 One level down	На уровень ниже
@@ -1753,6 +1871,7 @@ Opening	Проём
 Opening angle of the door in the 3D view	Угол открывания двери в 3D-виде
 Opening in the mounting plate / door: click two corners (round: in the properties)	Проём в монтажной панели / двери: щёлкните два угла (круглый – в свойствах)
 Opening {}…	Открытие {}…
+Openings	Отверстия
 Opens	Открывание
 Opens its properties (in the 3D view: turns the view to it)	Открывает его свойства (в 3D-виде: поворачивает вид к нему)
 Opens the downloaded disk image: drag OpenECraft into Applications	Открывает загруженный образ диска: перетащите OpenECraft в «Программы»
@@ -1777,6 +1896,8 @@ Other values ({})	Другие значения ({})
 Otherwise from the plant layout, or next to the other line-ups	Иначе по плану установки или рядом с другими рядами корпусов
 Out since {} (pages locked)	Вынесен с {} (листы заблокированы)
 Outer diameter (e.g. 8 mm) or DN	Наружный диаметр (например, 8 мм) или DN
+Outer walls	Наружные стены
+Outgoing point	Исходящая точка
 Outlets	Розетки
 Outlets, switches, heating	Розетки, выключатели, отопление
 Outline	Контур
@@ -1872,13 +1993,18 @@ Parts store	База изделий
 Parts with functions: the device gets the part, its first function is placed.	Изделия с функциями: устройство получает изделие, его первая функция размещается.
 Parts: {}	Изделия: {}
 Paste	Вставить из буфера
+Patches of sunlight	Пятна солнечного света
 Path for cables, tubes or wires over the plate: click the corners, double-click or Enter to finish	Путь для кабелей, трубок или проводов над панелью: щёлкайте углы, двойной щелчок или Enter – завершить
 Path function text	Текст функции пути
 Pattern	Массив
 Pattern…	Массив…
 Pause	Пауза
 Peak power	Пиковая мощность
+People cross the room without a marked route: its floor less a border of 500 mm has to keep 0.5 lx in emergency operation	Люди пересекают помещение без размеченного пути: его пол за вычетом каймы 500 mm должен сохранять 0.5 lx в аварийном режиме
 Pick a part in the list.	Выберите изделие в списке.
+Pick a room in the lighting view first	Сначала выберите помещение на виде освещения
+Pick a room or a luminaire in the lighting view	Выберите помещение или светильник на виде освещения
+Picks it in the lighting view	Выбирает его на виде освещения
 Picture of	Изображение из
 Pie of a circle: centre, start point and end point	Сектор круга: центр, начальная точка и конечная точка
 Pin to the top of the list	Закрепить вверху списка
@@ -1941,6 +2067,7 @@ Plugin commands	Команды плагинов
 Plugins add commands, checks, reports and exports. External plugins are loaded from the folders in the environment variable {} (one subfolder with a plugin.json per plugin).	Плагины добавляют команды, проверки, отчёты и экспорты. Внешние плагины загружаются из папок, указанных в переменной среды {} (по одной вложенной папке с plugin.json на плагин).
 Plus and minus leads from the modules to the inverter	Плюсовой и минусовой кабели от модулей к инвертору
 Points	Точки
+Points of the centre line	Точки осевой линии
 Polygon	Многоугольник
 Polyline	Полилиния
 Polyline / rectangle	Полилиния / прямоугольник
@@ -1960,6 +2087,7 @@ Position: {} %	Положение: {} %
 Positions are relative to the lower right corner of the symbol.	Положения отсчитываются от правого нижнего угла символа.
 Post distance	Шаг стоек
 Posts	Стойки
+Potential continues through the poles	Потенциал проходит через полюсы
 Potential {}	Потенциал {}
 Potential: {}	Потенциал: {}
 Power and current of the loads of the mains (motors, drives, heaters, power supplies, transformers), the load of each protective device, the demand with the diversity factor and the load budget of the power supplies.	Мощность и ток нагрузок сети (двигатели, приводы, нагреватели, блоки питания, трансформаторы), нагрузка каждого защитного устройства, расчётная нагрузка с коэффициентом одновременности и баланс нагрузки блоков питания.
@@ -2025,17 +2153,22 @@ Put into the schematic	Добавить на схему
 Put into the vault	Поместить в хранилище
 Put the pane back into the main window	Вернуть панель в главное окно
 Put the pane back into the workspace	Вернуть панель в рабочее пространство
+Puts a desk, a shelf, a partition or a machine into the room picked in the lighting view: a box that shades the light and reflects it	Ставит в помещение, выбранное на виде освещения, стол, полку, перегородку или станок: короб, который затеняет свет и отражает его
 Puts a pane hidden to an edge back into the workspace	Возвращает скрытую к краю панель в рабочее пространство
+Puts a regular field of the luminaire chosen in the pane Lighting data on the ceiling of the room picked: the smallest one that reaches the required illuminance	Ставит на потолок выбранного помещения правильное поле светильника, выбранного на панели «Данные освещения»: наименьшее, достигающее требуемой освещённости
+Puts an observer into the room picked in the lighting view: someone at a place who looks one way, where the glare of the luminaires is rated (UGR); a room without observers is rated at assumed seats	Ставит в помещение, выбранное на виде освещения, наблюдателя: того, кто в некотором месте смотрит в одну сторону и для кого оценивается блескость светильников (UGR); помещение без наблюдателей оценивается на предполагаемых местах
 Puts every device of the simulation back to rest and its time to zero	Возвращает все устройства симуляции в состояние покоя и обнуляет её время
 Puts the DXF / DWG drawing of another trade under the page, linked to its file and placed by its origin at the page's scale; its elements cannot be edited	Помещает чертёж DXF / DWG другой специальности под страницу, связанным со своим файлом и размещённым по своему началу координат в масштабе страницы; его элементы нельзя редактировать
 Puts the page back into the main window	Возвращает лист в главное окно
 Puts the project into the folder it was opened from	Помещает проект в папку, из которой он был открыт
+Puts the smallest regular field of this luminaire that reaches the required illuminance on the ceiling of the room	Ставит на потолок помещения наименьшее правильное поле этого светильника, достигающее требуемой освещённости
 Quick guide	Краткое руководство
 Quit	Выход
 R/X of the supply	R/X питающей сети
 Radius	Радиус
 Rail raised on standoffs above the plate (devices on it move up)	Рейка, поднятая на стойках над панелью (устройства на ней поднимаются вместе с ней)
 Rails, ducts and busbars shorter than this are hard to cut	Рейки, каналы и сборные шины короче этого значения трудно отрезать
+Raised	Подняты
 Rated current of the supply	Номинальный ток питания
 Read a file of the other system (CSV or JSON) and review the changes	Прочитать файл другой системы (CSV или JSON) и проверить изменения
 Readdress card	Переадресовать плату
@@ -2047,6 +2180,7 @@ Reading {}	Чтение {}
 Reads a new revision from another file and links that file	Читает новую ревизию из другого файла и связывает этот файл
 Reads the linked file again: placement and the layers switched stay	Заново читает связанный файл: размещение и переключённые слои сохраняются
 Reads the linked files of the reference drawings again; placement and the layers switched stay	Заново читает связанные файлы опорных чертежей; размещение и переключённые слои сохраняются
+Reads the year of weather of a place from a weather file (EPW): the sun and the sky of each of its 8760 hours	Читает год погоды места из файла погоды (EPW): солнце и небо каждого из его 8760 часов
 Real length per millimetre on the page, e.g. 10 for a 1:10 drawing	Реальная длина на миллиметр листа, например 10 для чертежа 1:10
 Real length per millimetre on the page: the sizes of shapes are shown in it, new dimensions measure in it	Реальная длина на миллиметр листа: в ней показываются размеры фигур и измеряют новые размерные линии
 Real time	Реальное время
@@ -2066,6 +2200,7 @@ Reference drawing {} read again: {} drawing elements (not shown: {})	Опорн�
 Reference drawing…	Опорный чертёж…
 Reference point	Опорная точка
 Reference point placed at x {} m, z {} m; enter its coordinates in the Buildings pane	Опорная точка размещена в x {} м, z {} м; введите её координаты на панели Здания
+Reflectance	Коэффициент отражения
 Refresh example catalog parts (GEN.*)	Обновить изделия примера каталога (GEN.*)
 Rejected and closed ones too	Также отклонённые и закрытые
 Relative column width	Относительная ширина столбца
@@ -2157,6 +2292,7 @@ Report name (page heading)	Имя отчёта (заголовок листа)
 Report with all harness wires	Отчёт со всеми проводами жгута
 Representation	Изображение
 Requester	Инициатор
+Required in the surroundings	Требуется в окружении
 Reservation	Резервирование
 Reservations	Резервирования
 Reserve per cable end	Запас на конец кабеля
@@ -2202,17 +2338,18 @@ Risers	Подъёмы
 Rod holder	Держатель стержня
 Roof pitch	Уклон крыши
 Roof window	Мансардное окно
+Roof window, {}	Мансардное окно, {}
 Roof windows	Мансардные окна
 Roof {} of building {}	Крыша {} здания {}
 Roof {} of building {}: the layout properties add a PV array or a roof window where it was clicked	Крыша {} здания {}: свойства компоновки добавляют фотоэлектрическое поле или мансардное окно там, где щёлкнули
 Roofs	Крыши
-Room	Помещение
 Room added on level {}: drag its walls or draw new ones in the floor plan, put cabinets into it in their properties	Помещение добавлено на уровне {}: перетащите его стены или нарисуйте новые на плане, поставьте в него шкафы в их свойствах
 Room added: drag its walls or draw new ones in the floor plan, put cabinets into it in their properties	Помещение добавлено: перетащите его стены или нарисуйте новые на плане, поставьте в него шкафы в их свойствах
 Room {} now stands on level {}	Помещение {} теперь находится на уровне {}
 Room {} taken out of the building; it stays where it stands	Помещение {} выведено из здания; оно остаётся на своём месте
 Rooms found smaller than this are left out (a WC or a closet may be smaller than 1 m²)	Найденные помещения меньше этого пропускаются (туалет или кладовая могут быть меньше 1 m²)
 Rooms under sloped ceilings (lowest – highest ceiling)	Помещения под скошенными потолками (самый низкий – самый высокий потолок)
+Rooms whose use asks for daylight need a daylight factor of {} %: {} lx at this illuminance outside	Помещениям, назначение которых требует дневного света, нужен коэффициент естественной освещённости {} %: {} lx при этой освещённости снаружи
 Rotate	Повернуть
 Rotate (selection or symbol being placed)	Повернуть (выделенное или размещаемый символ)
 Rotate what is being moved	Повернуть перемещаемое
@@ -2326,12 +2463,14 @@ Search number, description, maker	Поиск номера, описания, п�
 Search the enclosures of the parts database and the catalogs for a new one	Найти новый корпус в базе изделий и каталогах
 Search the parts server by catalog, product group and technical data, add parts and check the database for updates	Поиск на сервере изделий по каталогу, группе продуктов и техническим данным, добавление изделий и проверка базы данных на наличие обновлений
 Search…	Поиск…
+Seated	Сидя
 Second channel	Второй канал
 Second page	Второй лист
 Second page below	Второй лист снизу
 Second page in new window	Второй лист в новом окне
 Second page on the right	Второй лист справа
 Seconds from a change to its automatic save (10 to 600)	Секунды от изменения до его автоматического сохранения (от 10 до 600)
+Section of its first page	Раздел первой страницы
 Section properties	Свойства раздела
 Section properties…	Свойства раздела…
 Section {} is now section {}	Раздел {} теперь раздел {}
@@ -2393,6 +2532,7 @@ Several windows lie under the pointer: click the one to drop the page into and d
 Shade every second row	Затенять каждую вторую строку
 Shafts	Шахты
 Share of the capacity kept free for later additions	Доля ёмкости, оставляемая свободной для последующих дополнений
+Share of the working plane that has it	Доля рабочей плоскости, которая его имеет
 Shared project {} – revision {}, user {}	Общий проект {} – ревизия {}, пользователь {}
 Shield	Экран
 Shield pigtail	Косичка экрана
@@ -2446,14 +2586,31 @@ Shows	Показывает
 Shows a second page of the project below the page, with its own zoom; the page clicked last is the one the ribbon works on	Показывает второй лист проекта под листом, со своим масштабом; лента работает с листом, на котором щёлкнули последним
 Shows a second page of the project in a window of its own, to move to another monitor	Показывает второй лист проекта в отдельном окне, которое можно перенести на другой монитор
 Shows a second page of the project on the right of the page, with its own zoom; the page clicked last is the one the ribbon works on	Показывает второй лист проекта справа от листа, со своим масштабом; лента работает с листом, на котором щёлкнули последним
+Shows all rooms of the level in the lighting view	Показывает все помещения уровня на виде освещения
 Shows it in the other view: the panel layout or the schematic	Показывает его в другом виде: в компоновке шкафа или на схеме
 Shows the 3D view of the panel layout in a window of its own, to move to another monitor and maximize	Показывает 3D-вид компоновки шкафа в отдельном окне, которое можно перенести на другой монитор и развернуть
 Shows the differences of your version to the open project; selected ones can be taken over	Показывает отличия вашей версии от открытого проекта; выбранные можно перенять
+Shows the escape route in the lighting view	Показывает эвакуационный путь на виде освещения
+Shows the glare rating (UGR) at the assumed seats of the rooms without observers, each looking the way the luminaires glare most	Показывает оценку блескости (UGR) на предполагаемых местах помещений без наблюдателей, каждое из которых смотрит в сторону, где светильники слепят сильнее всего
+Shows the illuminance at the points of the calculation, lx	Показывает освещённость в точках расчёта, lx
+Shows the illuminance on the working plane as bands of colour	Показывает освещённость на рабочей плоскости полосами цвета
+Shows the levels beside each other, in 3D as they stand	Показывает уровни рядом, в 3D как они стоят
+Shows the lines of equal illuminance between the bands	Показывает линии равной освещённости между полосами
 Shows the next tab of the tabs the pane in use is one of	Показывает следующую вкладку из вкладок, к которым относится используемая панель
+Shows the observer in the lighting view	Показывает наблюдателя на виде освещения
 Shows the page and the 3D view side by side in this workspace	Показывает страницу и 3D-вид рядом в этой рабочей области
 Shows the page as a second page in a window of its own, to move to another monitor	Показывает лист как второй лист в отдельном окне, которое можно перенести на другой монитор
 Shows the page in a window of its own with the ribbon, to move to another monitor; edits stay in step with the main window	Показывает лист в отдельном окне с лентой, которое можно перенести на другой монитор; изменения остаются согласованными с главным окном
 Shows the properties saved on the project server; you change them here if you may and nobody has locked the project data	Показывает свойства, сохранённые на сервере проектов; вы изменяете их здесь, если имеете право и никто не заблокировал данные проекта
+Shows the room in the lighting view	Показывает помещение на виде освещения
+Shows the rooms by day at the moment of the plot, the luminaires off: the illuminance on their working planes under the sun where it stands then and the sky of that hour, with the patches of sunlight on floors and walls	Показывает помещения днём в момент времени участка, светильники выключены: освещённость на их рабочих плоскостях при солнце там, где оно стоит в этот момент, и небе этого часа, с пятнами солнечного света на полах и стенах
+Shows the rooms by day, the luminaires off: the daylight factor on their working planes, the share in percent of the light under an overcast sky that comes in through the windows	Показывает помещения днём, светильники выключены: коэффициент естественной освещённости на их рабочих плоскостях, долю в процентах света при пасмурном небе, которая проходит через окна
+Shows the rooms in 3D with the illuminance of their ceilings, walls and floors as colours	Показывает помещения в 3D с освещённостью их потолков, стен и полов в виде цветов
+Shows the rooms in emergency operation: the light on their floors straight from the luminaires that shine then, on a scale of its own	Показывает помещения в аварийном режиме: свет на их полах прямо от светильников, горящих тогда, по собственной шкале
+Shows the rooms over the year of weather of the plot: at each point of their working planes the hours of the year in which the sun shines on it, the blinds raised	Показывает помещения за год погоды участка: в каждой точке их рабочих плоскостей часы года, в которые на неё светит солнце, жалюзи подняты
+Shows the rooms over the year of weather of the plot: at each point of their working planes the share in percent of the hours of use in which the daylight alone reaches the required illuminance	Показывает помещения за год погоды участка: в каждой точке их рабочих плоскостей долю в процентах часов использования, в которые один дневной свет достигает требуемой освещённости
+Shows the rooms with their luminaires and the daylight together: the illuminance on their working planes at the illuminance outside of the plot under an overcast sky	Показывает помещения вместе со светильниками и дневным светом: освещённость на их рабочих плоскостях при освещённости снаружи участка под пасмурным небом
+Shows the task area in the lighting view	Показывает рабочую зону на виде освещения
 Shows the window in use full screen; F11 again ends it	Показывает используемое окно во весь экран; повторное F11 выключает режим
 Side walls, rear wall, roof and bottom seen from the outside: fans, cable glands, cutouts	Боковые стенки, задняя стенка, крыша и дно снаружи: вентиляторы, кабельные вводы, вырезы
 Sign in in the Project server pane; the project opens afterwards	Войдите в панели «Сервер проектов»; затем проект откроется
@@ -2475,9 +2632,13 @@ Size {} × {} mm	Размер {} × {} мм
 Sizes at the scale of the page, {}	Размеры в масштабе листа, {}
 Skip	Пропустить
 Skip this version	Пропустить эту версию
+Sky	Небо
+Slat distance	Расстояние между ламелями
+Slat width	Ширина ламелей
 Slot	Паз
 Slot depth	Глубина штробы
 Slots	Слоты
+Smallest	Наименьшее
 Smallest cross-section of control circuits	Наименьшее сечение цепей управления
 Smallest cross-section of power circuits	Наименьшее сечение силовых цепей
 Smallest room	Наименьшее помещение
@@ -2485,6 +2646,7 @@ Socket outlets, data and antenna outlets	Розетки, информацион�
 Solid	Сплошная
 Some of your changes were not taken by the project server. Your version stays in the Project server pane, also after discarding.	Сервер проектов принял не все ваши изменения. Ваша версия остаётся на панели «Сервер проектов», даже после отказа.
 Some wires have no length: place their devices in the panel layout or set the field length.	У некоторых проводов нет длины: разместите их устройства в компоновке шкафа или задайте длину поля.
+Someone at a place who looks one way: the glare of the luminaires is rated there, and no longer at assumed seats	Кто-то в некотором месте смотрит в одну сторону: блескость светильников оценивается там, а не на предполагаемых местах
 Sort by designation	Сортировать по обозначению
 Sort order	Порядок сортировки
 Sort pages by designation	Сортировать листы по обозначению
@@ -2501,12 +2663,12 @@ Speed: {} %	Частота вращения: {} %
 Split down	Разделить вниз
 Split project	Разделённый проект
 Split right	Разделить вправо
-Stairs	Лестницы
 Stamp	Штамп
 Standard form of the report	Стандартная форма отчёта
 Standard size	Стандартный размер
 Standard symbols	Стандартные символы
 Standard workspaces	Стандартные рабочие пространства
+Standing	Стоя
 Standoff height	Высота стоек
 Star a command in Plugin commands to pin it here	Отметьте команду звёздочкой в окне «Команды плагинов», чтобы закрепить её здесь
 Star: the first point refers to all, the others to it	Звезда: первая точка ссылается на все, остальные – на неё
@@ -2526,10 +2688,13 @@ Stock length	Складская длина
 Stop placing for this device	Завершить размещение для этого устройства
 Stop request	Остановить запрос
 Stop the check at once; the results shown stay those of an earlier state until the next change	Немедленно остановить проверку; до следующего изменения показываются результаты для более раннего состояния
+Stopped	Остановлено
 Stopped after {} requests to the model. Send a message to go on.	Остановлено после запросов к модели: {}. Отправьте сообщение, чтобы продолжить.
+Stops the calculation of the lighting; Calculate in the Lighting tab starts it again	Останавливает расчёт освещения; «Рассчитать» на вкладке «Освещение» запускает его снова
 Stratification (factor c)	Стратификация (коэффициент c)
 Strings	Цепочки
 Strings of this kind in parallel	Цепочки этого вида параллельно
+Strip along the walls that is no part of the working plane	Полоса вдоль стен, не входящая в рабочую плоскость
 Strip on the rail	Колодка на монтажной рейке
 Strip {} mm	Зачистка {} мм
 Strips / plugs	Колодки / штекеры
@@ -2552,9 +2717,16 @@ Subproject {} inserted: {} pages replaced by {}	Подпроект {0} вста�
 Subprojects	Подпроекты
 Subsystem {}	Подсистема {}
 Suggested texts	Предлагаемые тексты
+Sum of the prices	Сумма цен
 Sums the column in a row below the last row of the report	Суммирует столбец в строке под последней строкой отчёта
+Sun	Солнце
+Sun in the room on this day	Солнце в помещении в этот день
+Sun on the working plane	Солнце на рабочей плоскости
+Sun {}° above the horizon, {}° from north	Солнце {}° над горизонтом, {}° от севера
+Sunrise {}, sunset {}	Восход {}, закат {}
 Supply and conditions	Питание и условия
 Surge protection	Защита от перенапряжений
+Surroundings	Окружение
 Swing frames out	Поворотные рамы выдвинуты
 Swing the enclosure door open or shut (door devices and their wires move with it)	Открыть или закрыть дверь корпуса (устройства на двери и их провода поворачиваются вместе с ней)
 Swing the enclosure door open or shut (door devices and their wires move with it); the angle is in the menu of a right click	Открыть или закрыть дверь шкафа (устройства на двери и их провода движутся вместе с ней); угол — в меню правого щелчка
@@ -2601,9 +2773,12 @@ Taken into the drawing: drawn faded	Перенесено в чертёж: ото
 Takes over the layers of a settings scheme, e.g. exported from another project	Принимает слои из схемы настроек, например экспортированной из другого проекта
 Takes the comments as function texts (matched by address)	Принимает комментарии как тексты функций (сопоставление по адресу)
 Takes the connection point designations of all functions of this device from the function templates of its parts	Принимает обозначения точек подключения всех функций этого устройства из шаблонов функций его изделий
+Takes the point out of the route	Убирает точку из пути
 Takes the rights of the role away, whatever other grants give	Отнимает права роли независимо от того, что дают другие назначения
 Takes the way with the least weight: its length in grid steps, 1.2 per bend and 1.5 per wire crossed. Off: the wires stretch and keep their corners.	Выбирает путь с наименьшим весом: его длина в шагах сетки, 1,2 за изгиб и 1,5 за пересечённый провод. Выкл.: провода растягиваются и сохраняют свои углы.
+Takes the year of weather out of the project	Убирает год погоды из проекта
 Target languages	Целевые языки
+Task area on it	Рабочая зона на нём
 Tell me of new releases, install them when I say so	Сообщать о новых версиях, устанавливать по моему решению
 Temperature rise at the roof against the middle (IEC/TR 60890)	Повышение температуры у крыши относительно середины (IEC/TR 60890)
 Template	Шаблон
@@ -2636,6 +2811,7 @@ The assistant reads the project and answers; it changes nothing	Помощник
 The assistant sends your requests, what goes along with them (page, selection, messages of the check) and the results of its tools to the AI service you chose. Its terms decide what happens with them.	Помощник отправляет ваши запросы, то, что к ним прилагается (лист, выделение, сообщения проверки), и результаты своих инструментов выбранной ИИ-службе. Что с ними происходит, определяют её условия.
 The assistant uses the AI service you connect, with your own key. Keys are kept in the credential store of the system (Windows) or for this session only; never in the settings or the project.	Помощник использует подключённую вами ИИ-службу с вашим собственным ключом. Ключи хранятся в хранилище учётных данных системы (Windows) или только в течение этого сеанса; никогда в настройках или в проекте.
 The assistant wants to change the project: {}	Помощник хочет изменить проект: {}
+The band of 500 mm around the task area, as far as it lies in the room	Полоса 500 mm вокруг рабочей зоны, насколько она лежит в помещении
 The baselines changed meanwhile	Базовые версии тем временем изменились
 The change request is gone	Запроса на изменение больше нет
 The changes are written in English.	Изменения описаны на английском языке.
@@ -2647,6 +2823,14 @@ The coordinates start from the page origin again	Координаты снова
 The copy is created from the state saved on the project server. Changes other users have not saved yet are not part of it. Sessions, locks and access rights are not copied; the original stays as it is.	Копия создаётся из состояния, сохранённого на сервере проектов. Изменения, которые другие пользователи ещё не сохранили, в неё не входят. Сеансы, блокировки и права доступа не копируются; оригинал остаётся как есть.
 The crossed wires get free cores of the cable in order	Пересекаемые провода по порядку получают свободные жилы кабеля
 The current page belongs to option {}.	Текущий лист относится к опции {}.
+The darkest point on the edges of the band half as wide as the route: half of what the centre line asks for	Самая тёмная точка на краях полосы вдвое уже пути: половина того, что требует осевая линия
+The day, the time and the sky the daylight at a moment is shown at, and where the sun stands then	День, время и небо, для которых показан дневной свет в момент времени, и где тогда стоит солнце
+The daylight factor half of the working plane has to reach under an overcast sky; 0: that of the use	Коэффициент естественной освещённости, которого должна достигать половина рабочей плоскости при пасмурном небе; 0: как у назначения
+The daylight glare probability (DGP) at the seat where the windows glare most, and how it is felt	Вероятность блескости от дневного света (DGP) на месте, где окна слепят сильнее всего, и как она ощущается
+The daylight glare probability (DGP) of the windows the observer sees, and how it is felt	Вероятность блескости от дневного света (DGP) окон, которые видит наблюдатель, и как она ощущается
+The daylight of the rooms over the year of weather of the plot is calculated sky patch by sky patch; the lighting view and the pane of the year show it when it is done.	Дневной свет помещений за год погоды участка рассчитывается по сегментам неба; вид освещения и панель года показывают его, когда он готов.
+The daylight of the rooms over the year of weather of the plot: the share of the hours of use in which it alone reaches the required illuminance, the hours too dark and too bright, the hours of sun, and every hour of the year of the room picked	Дневной свет помещений за год погоды участка: доля часов использования, в которые он один достигает требуемой освещённости, слишком тёмные и слишком яркие часы, часы солнца и каждый час года выбранного помещения
+The days from left to right, the hours of each from the bottom up, in the colours of the illuminance on average over the working plane; the lines mark the hours of use	Дни слева направо, часы каждого снизу вверх, в цветах освещённости в среднем по рабочей плоскости; линии отмечают часы использования
 The device or junction box of the circuit the cable of the next device comes from: a circuit branches there	Устройство или распределительная коробка цепи, от которой идёт кабель следующего устройства: там цепь разветвляется
 The devices do not fit onto the rail	Устройства не помещаются на рейку
 The devices of the simulation with their state, voltage and current, and the scenarios of the project	Устройства симуляции с их состоянием, напряжением и током, а также сценарии проекта
@@ -2666,7 +2850,13 @@ The file could not be imported as parts.	Не удалось импортиро�
 The file is none of the formats parts are read from: CSV, JSON, BMEcat, EPLAN XML, EDZ or the ZIP package of an enclosure configurator.	Файл не относится ни к одному из форматов, из которых читаются изделия: CSV, JSON, BMEcat, EPLAN XML, EDZ или ZIP-пакет конфигуратора корпусов.
 The format changed while this dialog was open. Reopen it to edit the format.	Формат изменился, пока это окно было открыто. Откройте его снова, чтобы изменить формат.
 The format is empty: add its first part.	Формат пуст: добавьте его первую часть.
+The glare rating of the luminaires at the seat where they glare most	Оценка блескости светильников на месте, где они слепят сильнее всего
 The horizontal wire	Горизонтальный провод
+The hours of a year the room is in use, by its use	Часы года, в которые помещение используется, по его назначению
+The hours of a year the sun shines on the working plane through the bare windows: on average over its points, and at the point with the most	Часы года, в которые солнце светит на рабочую плоскость через голые окна: в среднем по её точкам и в точке с наибольшим значением
+The hours of use with the blinds as they are set	Часы использования с жалюзи, как они заданы
+The illuminance outside that half of the daylight hours of a year reach at the place; 0: not known, the rooms ask for the daylight factor of their use	Освещённость снаружи, которой достигает половина светлых часов года в этом месте; 0: неизвестна, помещения требуют коэффициент естественной освещённости своего назначения
+The illuminance under the open, overcast sky at which the rooms are shown with their luminaires and the daylight together	Освещённость под открытым пасмурным небом, при которой помещения показаны со светильниками и дневным светом вместе
 The input reads its connection again, the output follows the program	Вход снова считывает своё подключение, выход управляется программой
 The installation file {} could not be read and switches nothing	Файл установки {} не удалось прочитать, он ничего не переключает
 The installation file {} has a value of update_check OpenECraft does not know: {}	Файл установки {} содержит значение update_check, которого OpenECraft не знает: {}
@@ -2675,7 +2865,11 @@ The items are selected and moved together	Элементы выделяются 
 The items selected on the page go along with the request	Выделенные на листе элементы прилагаются к запросу
 The key {} cannot be written in a format.	Ключ {} нельзя записать в формате.
 The last save failed: {}. Your changes are not saved on the project server; the automatic save tries again.	Последнее сохранение не удалось: {}. Ваши изменения не сохранены на сервере проектов; автоматическое сохранение повторит попытку.
+The level whose rooms the lighting view shows, or all levels beside each other	Уровень, помещения которого показывает вид освещения, или все уровни рядом
 The levels of the pages grouped by structure: navigator, PDF bookmarks, table of contents and sorting. Without levels the pages are grouped by their whole designation.	Уровни листов, сгруппированных по структуре: навигатор, закладки PDF, содержание и сортировка. Без уровней листы группируются по полному обозначению.
+The light distribution of its part	Светораспределение его изделия
+The light of the rooms is calculated in the background; until then the lighting view shows their earlier results.	Свет помещений рассчитывается в фоне; до тех пор вид освещения показывает их прежние результаты.
+The light of the rooms is calculated whenever they change; while it is calculated this stops it, and starts it again for the rooms left out	Свет помещений рассчитывается при каждом их изменении; пока он рассчитывается, это останавливает расчёт и снова запускает его для пропущенных помещений
 The linked file changed since it was read	Связанный файл изменился с момента чтения
 The linked file is not found; the embedded copy is drawn	Связанный файл не найден; рисуется встроенная копия
 The list changed since it was shown	Список изменился с момента показа
@@ -2719,9 +2913,11 @@ The pages, page templates, plot frames and page types that chose it get the defa
 The part of the placed symbol could not be assigned.	Не удалось назначить изделие размещённого символа.
 The part picture is no longer in the symbol	Изображения изделия больше нет в символе
 The parts database is shared by all projects. Parts are copied into a project when they are assigned to a device.	База данных изделий общая для всех проектов. Изделия копируются в проект, когда их назначают устройству.
+The plane C0 of its light distribution turns with it	Плоскость C0 его светораспределения поворачивается вместе с ним
 The plastic cover of the panel; without it the frame, the rails and the wiring behind it are seen	Пластиковая крышка панели; без неё видны рама, рейки и проводка за ней
 The plastic covers of all panels of the field grid of this enclosure	Пластиковые крышки всех полей сетки полей этого шкафа
 The plastic covers of all panels of the field grids of every enclosure	Пластиковые крышки всех полей сеток полей каждого шкафа
+The plot has no year of weather: read a weather file of its place, or have a year made up for it	У участка нет года погоды: прочитайте файл погоды его места или составьте для него год
 The plugin Buildings is switched off	Плагин «Здания» отключён
 The plugin Check settings is switched off	Плагин «Настройки проверки» отключён
 The plugin Devices is switched off	Плагин «Устройства» отключён
@@ -2748,6 +2944,7 @@ The project data of {} is locked by {}: nothing can be copied into it.	Данн�
 The project database needs the desktop version: the browser cannot search folders.	Для базы данных проектов требуется настольная версия: браузер не может просматривать папки.
 The project folder has a new project ID	У папки проекта новый ID проекта
 The project has no reference drawings	В проекте нет опорных чертежей
+The project has no rooms	В проекте нет помещений
 The project is analysed and checked in the background; the results shown are those of an earlier state until that ends. After pages, devices or wires were added or deleted, the views that need the analysis stay empty until it is done.	Проект анализируется и проверяется в фоновом режиме; до завершения показаны результаты для более раннего состояния. После добавления или удаления страниц, устройств или проводов виды, которым нужен анализ, остаются пустыми до его завершения.
 The project is checked in a worker beside the page; the results shown are those of an earlier state until it ends. After pages, devices or wires were added or deleted, messages that point at a place are hidden until the project is checked again.	Проект проверяется в воркере рядом со страницей; до завершения показаны результаты для более раннего состояния. После добавления или удаления страниц, устройств или проводов сообщения, указывающие на место, скрыты до повторной проверки проекта.
 The project server does not answer: changes are not saved on it until the connection is back	Сервер проектов не отвечает: изменения не сохраняются на нём, пока соединение не восстановится
@@ -2766,7 +2963,11 @@ The report Duct and rail totals (stock bars) lists the bars of the busbar system
 The report as tables and report pages	Протокол в виде таблиц и страниц отчётов
 The report block has changed	Блок отчёта изменился
 The ribbon with the File tab replaces the menus; Ctrl+Shift+P finds any command.	Лента с вкладкой Файл заменяет меню; Ctrl+Shift+P находит любую команду.
+The room has no window to the sky	У помещения нет окна на небо
+The room or luminaire picked in the lighting view: use, required illuminance, working plane and reflectances of a room; place, suspension, turn and light of a luminaire	Помещение или светильник, выбранные на виде освещения: назначение, требуемая освещённость, рабочая плоскость и коэффициенты отражения помещения; место, подвес, поворот и свет светильника
+The rooms of a level with their luminaires and the calculated illuminance as a map; luminaires on the ceiling are moved here	Помещения уровня с их светильниками и рассчитанной освещённостью в виде карты; светильники на потолке перемещаются здесь
 The rooms of the level side by side; click the level again for all of the plant	Помещения этажа рядом друг с другом; щёлкните этаж ещё раз, чтобы увидеть всю установку
+The rooms with the illuminance and uniformity asked for and reached; a click shows the room	Помещения с требуемой и достигнутой освещённостью и равномерностью; щелчок показывает помещение
 The second fault is checked at the line-to-earth voltage	Двойное замыкание проверяется при напряжении между фазой и землёй
 The selected device is highlighted on every page: a coil with all its contacts, the other functions of the device	Выбранное устройство выделяется на всех страницах: катушка со всеми её контактами, остальные функции устройства
 The selected devices side by side on the selected rail, from its left end	Выбранные устройства рядом друг с другом на выбранной рейке, начиная с её левого конца
@@ -2775,31 +2976,53 @@ The service answered with an error: {}	Служба ответила ошибк�
 The service cannot be reached: {}	Служба недоступна: {}
 The service is busy or the limit of the account is reached ({}): {}	Служба занята или достигнут лимит учётной записи ({}): {}
 The service refused the key ({}): {}	Служба отклонила ключ ({}): {}
+The share of the daylight that dirt leaves on the glass of the windows: 0.9 for windows that are cleaned, 1 for clean glass	Доля дневного света, которую загрязнение оставляет на стекле окон: 0.9 для окон, которые моют, 1 для чистого стекла
+The share of the fabric that is openings: there the light goes straight on, and the sun with it	Доля ткани, занятая отверстиями: там свет идёт прямо, а с ним и солнце
+The share of the hours of use in which the daylight alone reaches the required illuminance, on average over the working plane	Доля часов использования, в которые один дневной свет достигает требуемой освещённости, в среднем по рабочей плоскости
+The share of the hours of use with disturbing glare from the windows – a daylight glare probability above 0.40 – at the seat with the most	Доля часов использования с мешающей блескостью от окон — вероятность блескости от дневного света выше 0.40 — на месте с наибольшим значением
+The share of the hours of use with less than 100 lx of daylight, over all points of the working plane	Доля часов использования с дневным светом менее 100 lx по всем точкам рабочей плоскости
+The share of the hours of use with more than 3000 lx of daylight, over all points of the working plane	Доля часов использования с дневным светом более 3000 lx по всем точкам рабочей плоскости
+The share of the light that is left with aged lamps and dirty surfaces	Доля света, которая остаётся при состарившихся лампах и загрязнённых поверхностях
+The share of the light the fabric lets through in all	Доля света, которую ткань пропускает в целом
+The share of the light the glass lets through (light transmittance)	Доля света, которую пропускает стекло (коэффициент пропускания света)
+The share of the light the slats reflect	Доля света, которую отражают ламели
+The share of the opening its frame and bars take	Доля проёма, которую занимают рама и переплёты
+The share of the working plane where the daylight alone is enough in at least half of the hours of use	Доля рабочей плоскости, где одного дневного света достаточно не менее чем в половине часов использования
 The side of {} is open	Сторона {} открыта
 The standard {} has a template of this name: choose another name	В стандарте {} есть шаблон с этим именем: выберите другое имя
 The state of the save shows in the status bar and in the Project server pane: saved, not saved yet, saving, waiting for the server, failed or partly saved. The local recovery copy is kept besides; it is no save on the project server.	Состояние сохранения показано в строке состояния и на панели «Сервер проектов»: сохранено, ещё не сохранено, сохранение, ожидание сервера, сбой или сохранено частично. Локальная копия восстановления ведётся дополнительно; она не является сохранением на сервере проектов.
 The states of the devices and the values at the probes over the time of the simulation	Состояния устройств и значения в точках измерения по времени симуляции
 The status bar counts the coordinates in steps of the grid instead of mm	Строка состояния считает координаты в шагах сетки вместо мм
 The step of the arrow keys that move the selection: the grid size or a step of its own	Шаг клавиш со стрелками, перемещающих выделение: шаг сетки или собственный шаг
+The sun does not rise or set on this day	Солнце в этот день не восходит и не заходит
+The sun is below the horizon	Солнце ниже горизонта
+The sun is seen from a seat	Солнце видно с места
 The symbol is no longer in the library	Символа больше нет в библиотеке
 The symbol is placed in the project	Символ используется в проекте
 The system does not tell where the windows are: copy the page with its right-click menu › Copy to project.	Система не сообщает, где находятся окна: скопируйте лист через его контекстное меню › Копировать в проект.
 The target languages changed meanwhile	Целевые языки тем временем изменились
 The terminal parts name no end brackets or end plates (tech data End bracket, End plate).	В изделиях клемм не указаны концевые держатели или концевые крышки (технические данные End bracket, End plate).
 The text has an error: correct it on the Text tab to edit its elements.	В тексте ошибка: исправьте её на вкладке «Текст», чтобы изменить его элементы.
+The time on the clocks of the place: drag it through the day	Время по часам места: перетащите его по дню
 The timing diagram follows this value now	Временная диаграмма теперь отслеживает это значение
+The unified glare rating (UGR) of the luminaires at the seat where they glare most	Унифицированная оценка блескости (UGR) светильников на месте, где они слепят сильнее всего
+The unified glare rating (UGR) of the luminaires the observer sees, as new	Унифицированная оценка блескости (UGR) светильников, которые видит наблюдатель, как новая
 The update failed	Не удалось выполнить обновление
 The vertical wire	Вертикальный провод
 The web version is updated on its server.	Веб-версия обновляется на своём сервере.
 The wire tool routes around symbols and other wires	Инструмент «Провод» обходит символы и другие провода
+The wires after its poles (1 to 2, 3 to 4, N to N') take the potential before them, with its colour and cross-section: the wire after a circuit breaker is still L1	Провода после его полюсов (1 к 2, 3 к 4, N к N') получают потенциал перед ними, с его цветом и сечением: провод после автоматического выключателя остаётся L1
 The wires get the free cores of the cable in order (left to right)	Провода по порядку (слева направо) получают свободные жилы кабеля
 The wires of the connection take these values again	Провода соединения снова получают эти значения
+The year of the room is calculated sky patch by sky patch	Год помещения рассчитывается по сегментам неба
+The year of weather of the plot: read from a weather file (EPW), made up of typical days for its place, or taken away again	Год погоды участка: прочитан из файла погоды (EPW), составлен из типовых дней его места или снова убран
 Their places, sizes and busbars are set in the Buildings pane.	Их места, размеры и шины задаются на панели «Здания».
 Theme	Тема
 There are several planned devices {} in the segment: change the tag of one of them	В сегменте несколько запланированных устройств {}: измените обозначение одного из них
 There are several segments {}: rename one of them	Есть несколько сегментов {}: переименуйте один из них
 These options came along without their configurator condition, which the target does not have or does not meet: {}	Эти опции скопированы без условия конфигуратора, которого в цели нет или которое там не выполняется: {}
 These settings are edited in their panes:	Эти настройки изменяются в их панелях:
+They stay and shine with the field; otherwise the field takes their place	Они остаются и светят вместе с полем; иначе поле занимает их место
 Thickness	Толщина
 Thinner air needs more air flow	Разреженный воздух требует большего расхода воздуха
 This format is saved when the property is saved in the property database.	Этот формат сохраняется, когда свойство сохраняется в базе данных свойств.
@@ -2819,6 +3042,7 @@ Three-phase short-circuit current at the supply point	Ток трёхфазно�
 Tilt	Наклон
 Time for the way	Время прохождения пути
 Time span	Интервал времени
+Time zone	Часовой пояс
 Time: {} s	Время: {} s
 Timing diagram	Временная диаграмма
 Timing diagram (SVG)	Временная диаграмма (SVG)
@@ -2832,6 +3056,8 @@ Title or standard, e.g. VDE 0100-600	Название или стандарт, �
 To do	Осталось
 Toggle corner direction while drawing wires	Переключать направление угла при рисовании проводов
 Toggle routing around symbols (wire tool)	Обход символов вкл. / выкл. (инструмент «Соединение»)
+Too bright	Слишком ярко
+Too dark	Слишком темно
 Top edges	По верхнему краю
 Top left	Слева сверху
 Top right	Справа сверху
@@ -2839,6 +3065,7 @@ Total selectivity	Полная селективность
 Touch screen	Сенсорный экран
 Transfer project parts to database	Передать изделия проекта в базу данных
 Translate the project texts; documentation per language	Перевод текстов проекта; документация на каждом языке
+Transmittance	Коэффициент пропускания
 Try again	Повторить
 Turn about the vertical, counter-clockwise seen from above (90 °: the fronts face to the right)	Поворот вокруг вертикальной оси, против часовой стрелки при виде сверху (90 °: лицевые стороны обращены вправо)
 Turn along a vertical conductor	Повернуть вдоль вертикального проводника
@@ -2852,8 +3079,13 @@ Two leaves, each hinged at its outer edge; devices on the door go with the leaf 
 Two wires must meet here at a right angle. With Auto-connect on, connection points facing its arms are wired to it.	Здесь должны сходиться два провода под прямым углом. При включённом автосоединении точки подключения напротив его плеч соединяются с ним.
 Type a command of the editor or of a plugin by its name or a short alias (l line, rec rectangle, sa save) in the status bar and press Enter	Введите в строке состояния команду редактора или плагина по имени или по короткому псевдониму (l линия, rec прямоугольник, sa сохранить) и нажмите Enter
 Type a point and press Enter: x y in mm from the base point, @dx dy relative to the last point, @length<angle (degrees) or !x y on the page; it acts like a click of the current tool	Введите точку и нажмите Enter: x y в мм от базовой точки, @dx dy относительно последней точки, @длина<угол (градусы) или !x y на странице; действует как щелчок текущего инструмента
+Typed	Введено
+Typical days	Типовые дни
 U {} / {} / {} V, I {} A, {} kWp	U {} / {} / {} В, I {} А, {} кВт пик
+UGR at most {}	UGR не более {}
+UGR {}, at most {}	UGR {}, не более {}
 UI scale	Масштаб интерфейса
+UTC {} h	UTC {} h
 Understood	Понятно
 Undo brings it back.	Отмена вернёт его.
 Undo list	Список отмены
@@ -2939,11 +3171,15 @@ Voltage: {} V DC	Напряжение: {} V DC
 WGS 84, written into the site of IFC exports	WGS 84, записывается в участок при экспорте IFC
 Waiting for the model…	Ожидание модели…
 Waiting for the server	Ожидание сервера
+Wall {}, {}	Стена {}, {}
 Wall {}, {} m: drag to move it, a double-click shows it to equip it	Стена {}, {} м: перетащите, чтобы переместить, двойной щелчок покажет её для оснащения
 Wall {}, {} m: the wall shown in the wall view (highlighted); drag to move it	Стена {}, {} м: стена, показанная в виде стены (выделена); перетащите, чтобы переместить
+Wall {}, {}, to another room	Стена {}, {}, к другому помещению
 Wall-mounted part	Настенное изделие
 Walls	Стенки
 Walls and ceiling	Стены и потолок
+Weather	Погода
+Weather file …	Файл погоды …
 Web at cutouts	Перемычка у вырезов
 Web between holes	Перемычка между отверстиями
 Welcome to OpenECraft	Добро пожаловать в OpenECraft
@@ -2963,6 +3199,7 @@ Where	Положение
 Where it is on its way; drag to put it there by hand	Положение на пути; перетащите, чтобы задать его вручную
 Where neither wire has a termination chosen for it	Если ни для одного из проводов не выбрано оконцевание
 Where the drawing's origin lies	Где находится начало координат чертежа
+Where the observer is in the floor plan of the room	Где находится наблюдатель в плане помещения
 Where the point is in the plant; y: its height above the ground level of the plant	Где точка находится в установке; y: её высота над уровнем земли установки
 Where the roof was clicked in the 3D view	Где в 3D-виде щёлкнули по крыше
 Where the structure of the device comes from: aspects equal to the structure around the symbol are inherited and follow when it moves into or out of a structure box; other aspects are the device's own and stay.	Откуда берётся структура устройства: аспекты, равные структуре вокруг символа, наследуются и меняются при перемещении в рамку структуры или из неё; остальные аспекты принадлежат устройству и сохраняются.
@@ -2986,6 +3223,7 @@ Window macros inserted from now on are recorded as macro boxes.	Оконные �
 Window macros placed on the pages (not printed)	Оконные макросы, размещённые на листах (не печатаются)
 Window {}	Окно {}
 Windows	Окна
+Windows of the room	Окна помещения
 Wire colour	Цвет провода
 Wire crossings	Пересечения проводов
 Wire crossings…	Пересечения проводов…
@@ -3011,6 +3249,7 @@ Wires, open cable ducts, walls in front and the other settings of Layout space �
 Wiring assistant: checklist of the wires with 3D view and progress (tablet: open the web app with #wiring)	Помощник монтажа проводов: контрольный список проводов с 3D-видом и ходом выполнения (планшет: откройте веб-приложение с #wiring)
 Wiring space between devices and ducts	Пространство для монтажа проводов между устройствами и каналами
 With a user account of the server; replaces the access token	С учётной записью пользователя сервера; заменяет маркер доступа
+With daylight	С дневным светом
 With everything below it	Со всем, что находится под ним
 With its middle where the roof was clicked in the 3D view	Серединой там, где в 3D-виде щёлкнули по крыше
 With the current pages; the approvals so far become void	С текущими листами; полученные утверждения аннулируются
@@ -3026,6 +3265,7 @@ Work area {}	Рабочая область {}
 Work areas	Рабочие области
 Workbench	Рабочее место
 Working	Работает
+Working plane with it in half of the hours	Рабочая плоскость с ним в половине часов
 Workspaces	Рабочие пространства
 Workspaces for the schematic, the panel layout, the wiring and mounting assistants, the review and the pre-planning.	Рабочие пространства для схемы, компоновки шкафа, помощников монтажа проводов и сборки, рецензирования и предварительного планирования.
 Wrap width (mm)	Ширина переноса (мм)
@@ -3034,6 +3274,8 @@ Writes the program into the project; a running simulation starts at rest with it
 Writing…	Пишет…
 X {}  Y {} mm · {}	X {}  Y {} mm · {}
 YYYY-MM-DD	ГГГГ-ММ-ДД
+Year	Год
+Year of weather of {} read	Год погоды {} прочитан
 You may only view this project.	Вы можете только просматривать этот проект.
 You may only view {}: nothing can be copied into it.	Вы можете только просматривать {}: в него ничего нельзя скопировать.
 You may review this project: comments, markup and approvals, no other changes.	Вы можете рецензировать этот проект: комментарии, пометки и согласования, без других изменений.
@@ -3071,6 +3313,7 @@ e.g. CAB1, FIELD	например, CAB1, FIELD
 e.g. EFS	например EFS
 e.g. HALL1, PLANT2	например, HALL1, PLANT2
 e.g. IEC 61355-1 (DCC)	например IEC 61355-1 (DCC)
+e.g. LBU	например LBU
 e.g. Motors / Star-delta	например, Двигатели / Звезда-треугольник
 e.g. NAME=Pump; POWER={POWER}	например, NAME=Насос; POWER={POWER}
 e.g. PRD, UTIL	например PRD, UTIL
@@ -3082,6 +3325,7 @@ e.g. corp:Engineering	например, corp:Проектирование
 e.g. customer, ERP, PLM	например, заказчик, ERP, PLM
 e.g. cutout too small, part missing	например, вырез слишком мал, нет изделия
 e.g. de, fr, it	например, de, fr, it
+e.g. light blue	например голубой
 e.g. round(POWER_KW * 2, 1)	например round(POWER_KW * 2, 1)
 e.g. wire too short, terminal missing	например, провод слишком короткий, нет клеммы
 empty	пусто
@@ -3140,6 +3384,7 @@ the project data (page list, devices, settings)	данные проекта (с�
 then	то
 unknown	неизвестна
 unsaved	не сохранён
+used {} times	используется {} раз
 value set…	набор значений…
 vertical	вертикально
 with bus cables	с шинными кабелями
@@ -3156,6 +3401,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {}  x {} mm, z {} mm, turned {} °	{}  x {} мм, z {} мм, поворот {} °
 {}  ›  page {}	{}  ›  лист {}
 {} % (limit {} %)	{} % (предел {} %)
+{} % of the hours of use	{} % часов использования
 {} (and {} more)	{} (и ещё {})
 {} (archive)	{} (архив)
 {} (built-in)	{} (встроенный)
@@ -3189,6 +3435,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} already exists on the project server.	{} уже существует на сервере проектов.
 {} are not project files: drop a project file (.oec, .oecz) to open one, a folder opens with File › Open	{} не являются файлами проекта: перетащите файл проекта (.oec, .oecz), чтобы открыть его; папка открывается через Файл › Открыть
 {} are not projects: drop a project file or folder to open one	{} не являются проектами: перетащите файл или папку проекта, чтобы открыть его
+{} at {}, {}	{} в {}, {}
 {} attached to {}	{} пристроен к {}
 {} bundles, {} branch points	Пучков: {}, точек ответвления: {}
 {} bundles, {} branch points, {} cable ties	Пучков: {}, точек ответвления: {}, кабельных стяжек: {}
@@ -3247,15 +3494,20 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} fits on another face of this enclosure: {}	{} подходит к другой стороне этого корпуса: {}
 {} follows the PLC again	{} снова управляется ПЛК
 {} found	Найдено: {}
+{} from {} to {} o'clock: {} lx	{} с {} до {} ч: {} lx
 {} function texts copied	Скопировано текстов функций: {}
 {} generated pages in the project (changes on them are replaced)	Созданных листов в проекте: {} (изменения на них будут заменены)
 {} grants on the project	Назначений для проекта: {}
+{} h	{} h
+{} h of sunshine, {} kWh/m² a year on the ground	{} h солнечного сияния, {} kWh/m² в год на земле
+{} h, at most {} h	{} h, не более {} h
 {} has no function with a symbol; assign it to a device in its properties	У {} нет функции с символом; назначьте его устройству в свойствах устройства
 {} has no page to copy the objects onto.	В {} нет листа, на который можно скопировать объекты.
 {} has tripped at {} A	{}: срабатывание при {} A
 {} has unsaved changes. Discard them?	В {} есть несохранённые изменения. Отменить их?
 {} imported into the parts database and added as enclosure {}	{} импортировано в базу изделий и добавлено как корпус {}
 {} imported into the parts database and placed as {}	{} импортировано в базу данных изделий и размещено как {}
+{} in emergency operation	{} в аварийном режиме
 {} in {}	{} в {}
 {} installation plan pages added	Добавлено листов плана инсталляции: {}
 {} is in the schematic	{} есть на схеме
@@ -3276,6 +3528,9 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} items selected	Выбрано элементов: {}
 {} items, {} %	Элементов: {}, {} %
 {} links created, {} function texts copied	Создано связей: {}, скопировано текстов функций: {}
+{} lm	{} lm
+{} lm, an emergency luminaire: dark while the mains are there	{} lm, аварийный светильник: тёмный, пока есть сеть
+{} m of the route lie outside the rooms of its level or in furniture and are not calculated	{} m пути лежат вне помещений его уровня или в мебели и не рассчитываются
 {} m of {} m wired	Смонтировано {} м из {} м
 {} m: {} m east, {} m north, {}° from north	{} м: {} м на восток, {} м на север, {}° от севера
 {} macro boxes updated	Обновлено рамок макросов: {}
@@ -3356,6 +3611,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} symbols and {} wires generated on page {}	На листе {2} создано символов: {0}, проводов: {1}
 {} takes a number: set it in the PLC program pane	{} принимает число: задайте его на панели «Программа ПЛК»
 {} texts changed	Изменено текстов: {}
+{} to {} o'clock, {} h a year	с {} до {} ч, {} h в год
 {} translations imported	Импортировано переводов: {}
 {} undo steps	Шагов отмены: {}
 {} unused entries removed	Удалено неиспользуемых записей: {}
@@ -3386,6 +3642,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} – {} of {} placed	{} – размещено {} из {}
 {}, freestanding	{}, наземное
 {}, {} (copy of {}, revision {})	{}, {} (копия {}, ревизия {})
+{}: a year made up of typical days	{}: год из типовых дней
 {}: click to show its floor plan	{}: щёлкните, чтобы показать план
 {}: copied to {}	{}: скопировано в {}
 {}: crimp together with the wire to {}	{}: обжать вместе с проводом к {}
@@ -3395,6 +3652,8 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {}: nothing to change	{}: нечего изменять
 {}: pin {}	{}: контакт {}
 {}: strip {} mm, {}	{}: зачистить {} мм, {}
+{}: the daylight of every hour of the year	{}: дневной свет каждого часа года
+{}: the year of {}	{}: год {}
 {}: {} addresses changed	{}: изменено адресов: {}
 {}: {} changes in the open project (not saved yet)	{}: изменений в открытом проекте: {} (ещё не сохранены)
 {}: {} changes saved	{}: сохранено изменений: {}

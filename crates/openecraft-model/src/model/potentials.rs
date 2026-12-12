@@ -5,12 +5,27 @@ use serde::{Deserialize, Serialize};
 use super::Project;
 use openecraft_i18n::tr;
 
-/// Colour and cross-section of wires whose net has no defined potential.
+/// Colour and cross-section of wires whose net has no defined potential, and the wire
+/// colour codes the project adds to those of IEC 60757.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, Default)]
 #[serde(default)]
 pub struct WireDefaults {
     pub color: String,
     pub cross_section: String,
+    /// Colour codes of the project (`LBU` light blue, `DBU` dark blue), accepted wherever a
+    /// wire colour is.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub colors: Vec<ColorCode>,
+}
+
+/// A wire colour code the project defines: its code (upper case letters), its name and the
+/// colour it is drawn in.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(default)]
+pub struct ColorCode {
+    pub code: String,
+    pub name: String,
+    pub rgb: [u8; 3],
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, Default)]
@@ -21,7 +36,7 @@ pub struct PotentialDef {
     pub kind: PotentialKind,
     /// e.g. "400 V AC".
     pub voltage: String,
-    /// Wire colour (IEC 60757 code, e.g. "BK").
+    /// Wire colour (IEC 60757 code, e.g. "BK", or one of [`WireDefaults::colors`]).
     pub color: String,
     /// e.g. "2.5 mm²".
     pub cross_section: String,
@@ -115,7 +130,7 @@ impl Preset {
 
     /// Default for wires without a defined potential (DC control circuits).
     pub fn wire_defaults(self) -> WireDefaults {
-        WireDefaults { color: "BU".into(), cross_section: "0.75 mm²".into() }
+        WireDefaults { color: "BU".into(), cross_section: "0.75 mm²".into(), colors: Vec::new() }
     }
 }
 
@@ -132,7 +147,8 @@ impl Project {
                 None => self.potentials.push(d),
             }
         }
-        self.wire_defaults = preset.wire_defaults();
+        let colors = std::mem::take(&mut self.wire_defaults.colors);
+        self.wire_defaults = WireDefaults { colors, ..preset.wire_defaults() };
     }
 
     /// A new, empty project with the default potential definitions.

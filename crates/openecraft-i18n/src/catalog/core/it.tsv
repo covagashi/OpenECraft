@@ -9,6 +9,7 @@
 15 · Plant with buildings, levels and a shaft	15 · Impianto con edifici, piani e un cavedio
 16 · Office building with roof, stair and installation	16 · Edificio per uffici con tetto, scala e impianto
 18 · Cabinet with a plate on stand-offs	18 · Armadio con una piastra su distanziali
+19 · Office lighting	19 · Illuminazione di uffici
 19-inch parts are mounted from the front or the rear of a rack, not on the {}	I pezzi da 19 pollici si montano dal davanti o dal retro di un rack, non su: {}
 2 · Relay with self-holding contact	2 · Relè con autoritenuta
 3 · Star-delta motor starter	3 · Avviamento stella-triangolo
@@ -21,18 +22,26 @@
 7 · Revisions, review and change requests	7 · Revisioni, verifica e richieste di modifica
 8 · Control cabinets in a line-up	8 · Quadri elettrici affiancati
 9 · Electrical room	9 · Locale elettrico
+< 10	< 10
+A blind is lowered by 0 to 1 of its window	Una schermatura solare è abbassata da 0 a 1 della sua finestra
 A corner of the region is no finite number	Un vertice della regione non è un numero finito
 A corner of the region lies more than {} mm from the origin	Un vertice della regione si trova a più di {} mm dall'origine
+A daylight factor lies between 0 and 100 %; 0 takes that of the use	Un fattore di luce diurna è compreso tra 0 e 100 %; 0 prende quello dell'uso
 A device tag must not be empty	La sigla del dispositivo non deve essere vuota
+A fabric lets 0 to 1 of the light through, and its openings are at most that	Un tessuto lascia passare da 0 a 1 della luce e le sue aperture sono al massimo pari a tale valore
 A harness or a cable accessory shows a tag other than the name of its device	Un cablaggio o un accessorio di cavo mostra una sigla diversa dal nome del suo dispositivo
 A let line is a variable, not an element	Una riga let è una variabile, non un elemento
 A letter code has the letters A to Z only: {}	Un codice letterale contiene solo le lettere dalla A alla Z: {}
+A limit of the glare rating lies between 10 and 40; 0 takes that of the use	Un limite dell'indice di abbagliamento è compreso tra 10 e 40; 0 prende quello dell'uso
+A luminaire turns in steps of 90°	Un apparecchio di illuminazione ruota a passi di 90°
 A name expected at the end of the program	È atteso un nome alla fine del programma
 A name expected instead of {}	È atteso un nome al posto di {}
 A pair the current passes through joins connection point {} to itself	Una coppia attraversata dalla corrente collega il punto di connessione {} a se stesso
 A pipe run turns at right angles	Un percorso tubazioni gira ad angolo retto
+A planning aid, not a verification according to a standard: the maintained illuminance of the room from the light distributions of its luminaires and the light its surfaces and its furniture reflect, without daylight	Un ausilio alla progettazione, non una verifica secondo una norma: l'illuminamento mantenuto del locale in base alle distribuzioni luminose dei suoi apparecchi di illuminazione e alla luce riflessa dalle sue superfici e dai suoi arredi, senza luce diurna
 A plot boundary has at least three corners	Un confine del lotto ha almeno tre vertici
 A port cannot be connected to itself	Una porta non può essere collegata a se stessa
+A reflectance lies between 0 and 1	Un fattore di riflessione è compreso tra 0 e 1
 A region cannot belong to a model option	Una regione non può appartenere a un'opzione di modello
 A region has at most {} corners	Una regione ha al massimo {} vertici
 A region needs at least 3 corners	Una regione richiede almeno 3 vertici
@@ -41,6 +50,8 @@ A room needs at least four walls	Un locale richiede almeno quattro pareti
 A save of this project was stopped before it was finished. Open the project once in the desktop program, which finishes the save, then open it here again.	Un salvataggio di questo progetto è stato interrotto prima di essere completato. Apri il progetto una volta nel programma desktop, che completa il salvataggio, poi riaprilo qui.
 A section number consists of letters and digits and does not start with 0	Un numero di sezione è composto da lettere e cifre e non inizia con 0
 A section number must not be empty or contain a dot	Un numero di sezione non può essere vuoto né contenere un punto
+A task area is at least 100 mm wide and deep	Un'area del compito visivo è larga e profonda almeno 100 mm
+A task area lies between the floor and the ceiling at {} mm	Un'area del compito visivo si trova tra il pavimento e il soffitto a {} mm
 A three-phase motor in both directions with interlocked contactors: power and control circuit sized from the motor power, optional report pages	Un motore trifase nei due sensi di rotazione con contattori interbloccati: circuito di potenza e di comando dimensionati in base alla potenza del motore, pagine di report opzionali
 A three-phase motor started in star and run in delta: power and control circuit sized from the motor power, optional report pages	Un motore trifase avviato a stella e in marcia a triangolo: circuito di potenza e di comando dimensionati in base alla potenza del motore, pagine di report opzionali
 A three-phase motor switched on directly: power and control circuit sized from the motor power, optional terminal diagram, connection list, device list and bill of materials	Un motore trifase ad avviamento diretto: circuito di potenza e di comando dimensionati in base alla potenza del motore, schema morsetti, lista collegamenti, lista dispositivi e distinta base opzionali
@@ -92,6 +103,9 @@ Ampere-hour meter	Contatore di amperora
 An ID of client {}, which has no file {} ({} IDs of this client in the files)	Un ID del client {}, che non ha un file {} ({} ID di questo client nei file)
 An address expected instead of {}	È atteso un indirizzo al posto di {}
 An enclosure or panel item shows a tag other than the name of its device	Un armadio o elemento del layout mostra una sigla diversa dal nome del suo dispositivo
+An escape route has at least two points	Una via di fuga ha almeno due punti
+An escape route is {} to {} mm wide; a wider one is an open area or several routes	Una via di fuga è larga da {} a {} mm; una più larga è un'area antipanico o più vie
+An observer has to stand in the floor plan of {}	Un osservatore deve trovarsi nella pianta di {}
 An option cannot hide all pages	Un'opzione non può nascondere tutte le pagine
 Analog input module	Modulo di ingressi analogici
 Analog output module	Modulo di uscite analogiche
@@ -105,6 +119,7 @@ Applied directives	Direttive applicate
 Approval date	Data di approvazione
 Approvals	Omologazioni
 Approved by	Approvato da
+Areas filled with a colour of their own are filled in the colour of their line.	Le aree riempite con un colore proprio vengono riempite con il colore della loro linea.
 Arms {} and {}	Bracci {} e {}
 Asset number	Numero cespite
 Assumed	Ipotizzato
@@ -123,6 +138,7 @@ Auxiliary function: NO contact, on-delay	Funzione ausiliaria: contatto NA, ritar
 Auxiliary function: changeover	Funzione ausiliaria: contatto di scambio
 Auxiliary function: main contact	Funzione ausiliaria: contatto principale
 Auxiliary relay coil R (JIS)	Bobina relè ausiliario R (JIS)
+Average (lx)	Media (lx)
 B10d	B10d
 Ball valve	Valvola a sfera
 Bar	Bar
@@ -130,12 +146,15 @@ Bare conductor	Conduttore spelato
 Barrier {}	Barriera {}
 Bars needed	Barre necessarie
 Basis	Base
+Basis of the calculation	Basi del calcolo
+Bathroom	Bagno
 Battery	Batteria
 Battery capacity	Capacità della batteria
 Battery storage	Accumulo a batteria
 Baud rate	Baud rate
 Baying kit	Kit di affiancamento
 Beacon, rotating	Lampeggiante rotante
+Bedroom	Camera da letto
 Belongs to	Appartiene a
 Bends	Curve
 Between section and page number: nothing or one character that is no letter, digit, blank or /	Tra sezione e numero di pagina: niente o un carattere che non sia lettera, cifra, spazio o /
@@ -146,6 +165,8 @@ Black box 2 + 2 connections	Black box 2 + 2 connessioni
 Black box 4 + 4 connections	Black box 4 + 4 connessioni
 Black boxes	Black box
 Black boxes / PLC boxes	Black box / box PLC
+Blackout blind	Tenda oscurante
+Blinds are lowered at {} of the {} windows to the sky	Le schermature solari sono abbassate a {} delle {} finestre verso il cielo
 Bonding conductor {} refers to the unknown bonding point {}	Il conduttore equipotenziale {} fa riferimento al punto di collegamento equipotenziale sconosciuto {}
 Bonding conductor {} – {} has no cross-section	Il conduttore equipotenziale {} – {} non ha sezione
 Bonding conductor {} – {} has {} mm², at least {} mm² are required	Il conduttore equipotenziale {} – {} ha {} mm², sono richiesti almeno {} mm²
@@ -226,6 +247,7 @@ Cannot delete {}: {}	Impossibile eliminare {}: {}
 Cannot read the DWG file: {}	Impossibile leggere il file DWG: {}
 Cannot read the position switch: {}	Impossibile leggere l'interruttore di posizione: {}
 Cannot read the simulation step: {}	Impossibile leggere il passo di simulazione: {}
+Canteen, break room	Mensa, sala relax
 Capacitive sensor, 2-wire	Sensore capacitivo, 2 fili
 Capacitive sensor, 3-wire	Sensore capacitivo, 3 fili
 Capacitor	Condensatore
@@ -276,6 +298,8 @@ Circuit diagrams	Schemi elettrici
 Circuits, protective devices, switches and terminals labelled	Circuiti, dispositivi di protezione, interruttori e morsetti identificati
 Circular milling	Fresatura circolare
 Classes of the edition of 2019 after the inherent function: -KF1 relay, -QA1 contactor, -SJ1 push button	Classi dell'edizione 2019 secondo la funzione intrinseca: -KF1 relè, -QA1 contattore, -SJ1 pulsante
+Classroom	Aula
+Clear sky	Cielo sereno
 Client number {} is registered to the computer {} on this side and to the computer {} on the other: a copy of one of those two branches has to run resolve_client_clash before the merge	Il numero client {} è registrato al computer {} su questo lato e al computer {} sull'altro: una copia di uno di questi due rami deve eseguire resolve_client_clash prima del merge
 Client number {} of this working copy was given up when a clash was resolved: open the project again	Il numero client {} di questa copia di lavoro è stato abbandonato risolvendo una collisione: riaprire il progetto
 Clip / snap-on	Clip / a scatto
@@ -291,6 +315,7 @@ Coils, valves, lamps, heaters and motors	Bobine, valvole, lampade, riscaldatori 
 Collision	Collisione
 Column Segment is missing	Manca la colonna Segment
 Column {} cannot be changed	La colonna {} non può essere modificata
+Commercial kitchen	Cucina professionale
 Commissioning date	Data di messa in servizio
 Communication	Comunicazione
 Communication and data	Comunicazione e dati
@@ -371,6 +396,7 @@ Core {} occurs more than once on cable {}	L'anima {} compare più di una volta s
 Cores used	Anime utilizzate
 Cores × cross-section	Anime × sezione
 Corner on page {} does not fit its wires: it needs one wire in each of its two directions and no connection point there	L'angolo a pagina {} non corrisponde ai suoi conduttori: serve un conduttore in ciascuna delle sue due direzioni e nessun punto di collegamento lì
+Corridor	Corridoio
 Counter contact NC	Contatto NC del contatore
 Counter contact NC, cam operated	Contatto NC del contatore, azionato a camma
 Counter contact NO	Contatto NA del contatore
@@ -416,6 +442,7 @@ DC -	DC -
 DC control circuits should be blue (IEC 60204-1, 13.2.4)	I circuiti di comando in DC dovrebbero essere blu (IEC 60204-1, 13.2.4)
 DC control circuits should be blue (NFPA 79, 13.2.4)	I circuiti di comando in DC dovrebbero essere blu (NFPA 79, 13.2.4)
 DC/DC converter	Convertitore DC/DC
+DGP {}	DGP {}
 DIN 40719-2 / IEC 61346-2 (older schematics)	DIN 40719-2 / IEC 61346-2 (schemi più vecchi)
 DWG export failed: {}	Esportazione DWG non riuscita: {}
 Data or antenna outlet	Presa dati o d'antenna
@@ -423,6 +450,14 @@ Data outlet	Presa dati
 Data sheet	Scheda tecnica
 Date of the approval of the last revision	Data dell'approvazione dell'ultima revisione
 Date of the last revision	Data dell'ultima revisione
+Daylight autonomy {} %, {} % on half of the working plane	Autonomia di luce diurna {} %, {} % su metà del piano di lavoro
+Daylight factor under the overcast sky: {} % on average, {} % on half of the working plane, {} % of it reach what is asked for ({}): {}	Fattore di luce diurna con cielo coperto: {} % in media, {} % su metà del piano di lavoro, {} % di esso raggiunge quanto richiesto ({}): {}
+Daylight factor {} %, {} % on half of the working plane	Fattore di luce diurna {} %, {} % su metà del piano di lavoro
+Daylight on {} at {}, {}: {} lx on average and {} lx at the darkest point of the working plane; on that day the sun shines into the room for {} h	Luce diurna il {} alle {}, {}: {} lx in media e {} lx nel punto più buio del piano di lavoro; in quel giorno il sole entra nel locale per {} h
+Daylight {} lx with sun, {} lx at the darkest point	Luce diurna {} lx con sole, {} lx nel punto più buio
+Daylight {} lx, {} lx at the darkest point	Luce diurna {} lx, {} lx nel punto più buio
+Daylight: no window to the sky	Luce diurna: nessuna finestra verso il cielo
+Daylight: the room has no window to the sky, asked for {}	Luce diurna: il locale non ha finestre verso il cielo, richiesto {}
 Default {} ({})	Predefinito {} ({})
 Definition	Definizione
 Degree	Grado
@@ -441,6 +476,7 @@ Description of the page's document kind (structure management)	Descrizione del t
 Description of the page's function (structure management)	Descrizione della funzione della pagina (gestione strutture)
 Description of the page's location (structure management)	Descrizione del luogo della pagina (gestione strutture)
 Designer	Progettista
+Desk	Scrivania
 Device connection box	Scatola di collegamento apparecchio
 Device connection diagram	Schema di collegamento dispositivi
 Device data of {} without symbol or panel item	Dati del dispositivo di {} senza simbolo o elemento di montaggio
@@ -548,6 +584,9 @@ Electronic (LSI)	Elettronico (LSI)
 Elektroplanung project (.epr)	Progetto Elektroplanung (.epr)
 Element	Elemento
 Embedded document: attached to this page in the PDF export	Documento incorporato: allegato a questa pagina nell'esportazione PDF
+Emergency lighting, {} ({}): {} lx at the darkest point, asked for {}: {}	Illuminazione di emergenza, {} ({}): {} lx nel punto più buio, richiesto {}: {}
+Emergency operation: no light	Funzionamento di emergenza: nessuna luce
+Emergency operation: {} lx at the darkest point, {}	Funzionamento di emergenza: {} lx nel punto più buio, {}
 Emergency stop NC	Arresto di emergenza NC
 Emergency stop NC, key reset	Arresto di emergenza NC, sblocco a chiave
 Emergency stop NC, pull to reset	Arresto di emergenza NC, sblocco a trazione
@@ -592,6 +631,15 @@ Environment	Ambiente
 Equipment accessible for operation, inspection and maintenance	Apparecchiature accessibili per esercizio, verifica e manutenzione
 Equipment and protective measures suit the external influences	Apparecchiature e misure di protezione adatte alle influenze esterne
 Equipment grounding conductors must be green (NFPA 79, 13.2.2)	I conduttori di terra delle apparecchiature devono essere verdi (NFPA 79, 13.2.2)
+Escape route {}	Via di fuga {}
+Escape route {}: its brightest point has {} times the light of its darkest in emergency operation, at most {} times is allowed	Via di fuga {}: il suo punto più luminoso ha {} volte la luce del suo punto più buio in funzionamento di emergenza, è ammesso al massimo {} volte
+Escape route {}: no emergency luminaire within {} m of a bend ({} of its bends)	Via di fuga {}: nessun apparecchio di emergenza entro {} m da una curva ({} delle sue curve)
+Escape route {}: no emergency luminaire within {} m of a door it passes ({} of its doors)	Via di fuga {}: nessun apparecchio di emergenza entro {} m da una porta che attraversa ({} delle sue porte)
+Escape route {}: no emergency luminaire within {} m of its exit	Via di fuga {}: nessun apparecchio di emergenza entro {} m dalla sua uscita
+Escape route {}: {} lx at the darkest point of its centre line in emergency operation, {} lx are asked for	Via di fuga {}: {} lx nel punto più buio del suo asse in funzionamento di emergenza, sono richiesti {} lx
+Escape route {}: {} lx at the darkest point of its middle band in emergency operation, {} lx are asked for	Via di fuga {}: {} lx nel punto più buio della sua fascia centrale in funzionamento di emergenza, sono richiesti {} lx
+Escape route {}: {} m of it lie outside the rooms of its level or in furniture and are not calculated	Via di fuga {}: {} m di essa si trovano fuori dai locali del suo livello o negli arredi e non vengono calcolati
+Estimated	Stimata
 Every page and all data of the project	Tutte le pagine e tutti i dati del progetto
 Every page but the report pages; the report blocks stay to generate them again	Tutte le pagine tranne le pagine di report; i blocchi di report restano per generarle di nuovo
 Excel workbook	Cartella di lavoro Excel
@@ -608,6 +656,7 @@ Exports the project and page metadata with the revisions; imports document numbe
 Exports the wires with cut length, stripping and ferrules for wire processing machines; imports the processing feedback as wiring marks	Esporta i conduttori con lunghezza di taglio, spelatura e puntalini per le macchine di lavorazione dei conduttori; importa il riscontro della lavorazione come contrassegni di cablatura
 External	Esterno
 External target	Destinazione esterna
+Fabric	Tessuto
 Fail-safe	Fail-safe
 Fan 1-phase	Ventilatore monofase
 Fan 3-phase	Ventilatore trifase
@@ -646,6 +695,7 @@ Flat roof	Tetto piano
 Float switch NC	Interruttore a galleggiante NC
 Float switch NO	Interruttore a galleggiante NA
 Float switch NO (NFPA)	Interruttore a galleggiante NA (NFPA)
+Floor area	Superficie
 Floor-standing baying system	Sistema di armadi affiancabili (a pavimento)
 Flow	Portata
 Flow control valve, adjustable	Valvola di regolazione del flusso, regolabile
@@ -691,6 +741,8 @@ Function, installation site and location	Funzione, sito di installazione e luogo
 Functional assignment	Assegnazione funzionale
 Functional assignment (==)	Assegnazione funzionale (==)
 Functional bonding	Collegamento equipotenziale funzionale
+Furniture is at least 10 mm wide, deep and high	Un arredo è largo, profondo e alto almeno 10 mm
+Furniture stands between the floor and the ceiling at {} mm	Un arredo si trova tra il pavimento e il soffitto a {} mm
 Further reference designations	Altre designazioni di riferimento
 Fuse (NFPA)	Fusibile (NFPA)
 Fuse (single-line)	Fusibile (unifilare)
@@ -742,6 +794,13 @@ Generic digital output module 16 channels	Modulo di uscite digitali generico 16 
 Generic digital output module 8 channels	Modulo di uscite digitali generico 8 canali
 Generic function	Funzione generica
 Geometry	Geometria
+Glare is not rated: a luminaire has a luminous area above 1.5 m², larger than the rating is made for	L'abbagliamento non viene valutato: un apparecchio di illuminazione ha una superficie luminosa superiore a 1,5 m², più grande di quelle per cui è previsto l'indice
+Glare is not rated: a luminaire has a luminous area below 0.005 m², smaller than the rating is made for	L'abbagliamento non viene valutato: un apparecchio di illuminazione ha una superficie luminosa inferiore a 0,005 m², più piccola di quelle per cui è previsto l'indice
+Glare is not rated: a luminaire lights the room by way of the ceiling	L'abbagliamento non viene valutato: un apparecchio di illuminazione illumina il locale tramite il soffitto
+Glare is not rated: no light is reflected to the eyes	L'abbagliamento non viene valutato: nessuna luce è riflessa verso gli occhi
+Glare is not rated: no luminaire shines in the room	L'abbagliamento non viene valutato: nessun apparecchio di illuminazione è acceso nel locale
+Glare is not rated: the light distribution or the luminous area of a luminaire is not known	L'abbagliamento non viene valutato: la distribuzione luminosa o la superficie luminosa di un apparecchio di illuminazione non è nota
+Glare is not rated: there is no place for a seat in the room	L'abbagliamento non viene valutato: nel locale non c'è posto per un posto a sedere
 Gram	Grammo
 Graphics A4 portrait	Grafica A4 verticale
 Greenline	Greenline
@@ -752,6 +811,7 @@ HMI	HMI
 HTML document for printing	Documento HTML per la stampa
 Half landing (two flights)	Con pianerottolo intermedio (due rampe)
 Hall 1	Capannone 1
+Hallway	Ingresso
 Halogen free	Privo di alogeni
 Hand	Manuale
 Hardware version	Versione hardware
@@ -768,7 +828,9 @@ Heating (W)	Riscaldamento (W)
 Heating element	Elemento riscaldante
 Heating element three-phase	Elemento riscaldante trifase
 Heating, ventilation and air conditioning	Riscaldamento, ventilazione e condizionamento
+Height of the room	Altezza del locale
 Hertz	Hertz
+High-risk task area	Area di lavoro a rischio elevato
 Higher-level product (-)	Prodotto di livello superiore (-)
 Higher-level product of the page	Prodotto di livello superiore della pagina
 Highest (°C)	Massima (°C)
@@ -826,6 +888,7 @@ Imported A3 landscape, {} columns	Importato A3 orizzontale, {} colonne
 Imported A3 portrait, {} columns	Importato A3 verticale, {} colonne
 Imported A4 landscape, {} columns	Importato A4 orizzontale, {} colonne
 Imported A4 portrait, {} columns	Importato A4 verticale, {} colonne
+In emergency operation luminaire {} gives 0 to {} lm, the luminous flux of its light	In funzionamento di emergenza l'apparecchio di illuminazione {} fornisce da 0 a {} lm, il flusso luminoso della sua luce
 In engineering	In progettazione
 In production	In produzione
 In the ceiling, along the walls	Nel soffitto, lungo le pareti
@@ -876,6 +939,7 @@ Intermediate switch, manually operated	Invertitore, azionato manualmente
 Internal	Interno
 Internal target	Destinazione interna
 International foot	Piede internazionale
+Interruption direction	Direzione dell'interruzione
 Interruption point '{}' has no counterpart	Il punto di interruzione '{}' non ha una controparte
 Invalid bend {}	Piegatura non valida {}
 Invalid configuration: {}	Configurazione non valida: {}
@@ -917,6 +981,7 @@ Kilovolt	Kilovolt
 Kilovolt-ampere	Kilovoltampere
 Kilowatt	Kilowatt
 Kilowatt-hour	Kilowattora
+Kitchen	Cucina
 LED	LED
 Labeling scheme (default: the scheme selected in the project)	Schema di marcatura (predefinito: lo schema selezionato nel progetto)
 Lamp voltage	Tensione della lampada
@@ -945,27 +1010,34 @@ Level sensor	Sensore di livello
 Level switch	Interruttore di livello
 Lifecycle state	Stato del ciclo di vita
 Light source	Sorgente luminosa
-Lighting	Illuminazione
+Lighting of the rooms (illuminance)	Illuminazione dei locali (illuminamento)
+Lighting of {}	Illuminazione di {}
 Lighting outlet	Punto luce
+Lighting report: a page per room with the map of its illuminance (PDF)	Report di illuminazione: una pagina per locale con la mappa del suo illuminamento (PDF)
+Lighting report: a sheet per room with the map of its illuminance (SVG)	Report di illuminazione: un foglio per locale con la mappa del suo illuminamento (SVG)
 Limit switch NC (NFPA)	Finecorsa NC (NFPA)
 Limit switch NO (NFPA)	Finecorsa NA (NFPA)
 Line reactor	Reattanza di rete
 Linear motor 3-phase	Motore lineare trifase
+Lines of the type {} are drawn dashed.	Le linee del tipo {} vengono disegnate tratteggiate.
 Literal braces	Parentesi graffe letterali
 Litre per minute	Litro al minuto
 Litre per second	Litro al secondo
+Living room	Soggiorno
 Load calculation	Calcolo dei carichi
 Loads and power supplies	Utenze e alimentatori
 Loads behind it: {}	Utenze a valle: {}
 Location of the page	Luogo della pagina
 Longest RCD trip time at 5 × IΔn (ms)	Tempo di intervento massimo del differenziale a 5 × IΔn (ms)
 Longest RCD trip time at IΔn (ms)	Tempo di intervento massimo del differenziale a IΔn (ms)
+Louvre blind, 80 mm slats	Frangisole orientabile, lamelle da 80 mm
 Low voltage main distribution	Quadro generale di bassa tensione
 Low-voltage switchgear assemblies: rated diversity, temperature rise, documentation	Quadri di bassa tensione: fattore di contemporaneità nominale, sovratemperatura, documentazione
 Lowest insulation resistance of the mains (MΩ)	Resistenza di isolamento minima della rete (MΩ)
 Lubricant	Lubrificante
 Luminaire	Apparecchio di illuminazione
 Luminaire, fluorescent	Lampada fluorescente
+Luminous flux (lm)	Flusso luminoso (lm)
 MAC address	Indirizzo MAC
 MCAD	MCAD
 MCAD device placement (CSV)	Posizionamento dei dispositivi MCAD (CSV)
@@ -1037,6 +1109,7 @@ Mechanics and panel layout	Meccanica e layout del quadro
 Medium temperature range	Campo di temperatura del fluido
 Medium voltage	Media tensione
 Medium voltage switchgear	Quadro di media tensione
+Meeting room	Sala riunioni
 Megahertz	Megahertz
 Megaohm	Megaohm
 Megavolt-ampere	Megavoltampere
@@ -1152,20 +1225,28 @@ Neutral and protective conductors identified	Conduttori di neutro e di protezion
 Neutral conductors must be light blue (IEC 60204-1, 13.2.3)	I conduttori di neutro devono essere blu chiaro (IEC 60204-1, 13.2.3)
 New own item of the visual inspection	Nuova voce propria dell'esame a vista
 Nibbling	Roditura
+No blind is \"{}\": {}	Nessuna schermatura solare è \"{}\": {}
 No client number is left for this working copy	Non resta alcun numero client per questa copia di lavoro
 No connection {}	Nessun collegamento {}
 No core {} on cable {}	Nessuna anima {} sul cavo {}
 No devices to add to the single-line diagram	Nessun dispositivo da aggiungere allo schema unifilare
 No document embedded - choose a file in the page properties	Nessun documento incorporato - scegli un file nelle proprietà della pagina
 No free place for a cable gland on the faces the cable can leave through: make room or add a cable entry flange	Nessun posto libero per un pressacavo sulle facce da cui il cavo può uscire: fare spazio o aggiungere una flangia di ingresso cavi
+No furniture and no task area {}	Nessun arredo e nessuna area del compito visivo {}
 No identifying letter for the device tag.	Nessuna lettera identificativa per la sigla dispositivo.
 No known column in the header row	Nessuna colonna nota nella riga di intestazione
 No layer {}	Nessun livello {}
+No level {}	Nessun livello {}
+No light	Nessuna luce
+No luminaire of the room shines	Nessun apparecchio di illuminazione del locale è acceso
+No luminaire {}	Nessun apparecchio di illuminazione {}
+No luminaires	Nessun apparecchio di illuminazione
 No option {}	Nessuna opzione {}
 No page or page item with id {}	Nessuna pagina o elemento di pagina con ID {}
 No pin {} on plug {}	Nessun pin {} sul connettore {}
 No plugs	Nessun connettore
 No reference drawing {} on the page	Nessun disegno di riferimento {} nella pagina
+No room has luminaires or asks for light	Nessun locale ha apparecchi di illuminazione o richiede luce
 No routed wire, cable or tube {}	Nessun conduttore, cavo o tubo posato {}
 No segment template named {}	Nessun modello di segmento denominato {}
 No subproject {}	Nessun sottoprogetto {}
@@ -1174,6 +1255,7 @@ No such reference drawing on the page	Nessun disegno di riferimento di questo ti
 No surge protective device at the supply (IEC 60364-4-44)	Nessun limitatore di sovratensione sull'alimentazione (IEC 60364-4-44)
 No template of the user is named {}	Nessun modello dell'utente si chiama {}
 No terminal {}	Nessun morsetto {}
+No window {}	Nessuna finestra {}
 No wires at the pins of {}	Nessun filo ai pin di {}
 Nominal discharge current	Corrente nominale di scarica
 Non-return valve	Valvola di non ritorno
@@ -1200,11 +1282,14 @@ Not a valid JSON file: {}	Non è un file JSON valido: {}
 Not a valid KiCad file (line {})	Non è un file KiCad valido (riga {})
 Not a valid project file: {}	Non è un file di progetto valido: {}
 Not a valid property library: {}	Non è una libreria di proprietà valida: {}
+Not a wire colour code: {} (one to six letters, e.g. LBU)	Non è un codice colore del conduttore: {} (da una a sei lettere, ad es. LBU)
 Not actuated	Non azionato
 Not an Excel workbook (.xlsx)	Non è una cartella di lavoro Excel (.xlsx)
 Not connected	Non collegato
 Not in the single-line diagram	Non nello schema unifilare
 Not of the form the reader takes: {}	Non ha la forma che il lettore accetta: {}
+Not reached	Non raggiunto
+Nothing required	Nulla di richiesto
 Number of NC contacts	Numero di contatti NC
 Number of NO contacts	Numero di contatti NA
 Number of changeover contacts	Numero di contatti di scambio
@@ -1222,6 +1307,8 @@ Number of symbols	Numero di simboli
 Numbers (1, 2, 3)	Numeri (1, 2, 3)
 OK, Not OK or Not applicable	OK, Non conforme o Non applicabile
 Objects are copied onto a schematic, overview or graphics page only; page {} is none of them	Gli oggetti vengono copiati solo su una pagina di schema, panoramica o grafica; la pagina {} non è nessuna di queste
+Observer {}	Osservatore {}
+Office	Ufficio
 Ohm	Ohm
 Ohmmeter	Ohmmetro
 Oil resistant	Resistente all'olio
@@ -1230,11 +1317,14 @@ One number per wire (between two connection points)	Un numero per conduttore (tr
 One schematic page with +24V / 0V potentials, push buttons, a selector switch, lamps and a fuse; parts and the bill of materials.	Una pagina di schema con i potenziali +24V / 0V, pulsanti, un selettore, spie e un fusibile; articoli e distinta materiali.
 One schematic page, the potentials of IEC 60204-1	Una pagina di schema, i potenziali secondo IEC 60204-1
 One-way flow control valve	Regolatore di flusso unidirezionale
+Only a luminaire on the ceiling hangs below it	Solo un apparecchio di illuminazione a soffitto può essere sospeso sotto di esso
+Only a luminaire on the ceiling is moved on the floor plan	Solo un apparecchio di illuminazione a soffitto viene spostato sulla pianta
 Only another enclosure can be bayed there	Lì si può affiancare solo un altro involucro
 Only revisions that are not released can be submitted	Possono essere inviate solo le revisioni non rilasciate
 Only symbols of the symbol library can be scaled	Solo i simboli della libreria dei simboli possono essere scalati
 Only {}	Solo {}
 Open	Aperto
+Open area	Area antipanico
 Open connection point {} ({})	Punto di connessione aperto {} ({})
 OpenDocument file	File OpenDocument
 Operating hours	Ore di esercizio
@@ -1265,6 +1355,7 @@ Outputs to	Uscite verso
 Outside	All'esterno
 Outside of wall {}	Lato esterno della parete {}
 Outside wall	Parete esterna
+Overcast sky	Cielo coperto
 Overload aux contact NC	Contatto ausiliario NC relè termico
 Overload auxiliary contact	Contatto ausiliario del relè di sovraccarico
 Overload capacity	Capacità di sovraccarico
@@ -1355,6 +1446,7 @@ Panel layout settings	Impostazioni layout quadro
 Panel legend	Legenda quadro
 Paper size	Formato carta
 Parallel to the roof on roof hooks	Parallelo al tetto su ganci da tetto
+Parking garage	Parcheggio coperto
 Part accessories	Accessori degli articoli
 Part description	Descrizione articolo
 Part differs	Articolo diverso
@@ -1364,6 +1456,7 @@ Part numbers that differ only in case	Codici articolo che differiscono solo per 
 Part {} is {} in the PLM system (used by {})	L'articolo {} è {} nel sistema PLM (utilizzato da {})
 Partial	Parziale
 Partition {}	Divisorio {}
+Partly cloudy sky	Cielo parzialmente nuvoloso
 Parts need power-loss data for the temperature-rise verification (IEC 61439-1, 10.10)	Gli articoli richiedono dati di potenza dissipata per la verifica della sovratemperatura (IEC 61439-1, 10.10)
 Pascal	Pascal
 Passing NO contact, both directions	Contatto NA a impulso, in entrambe le direzioni
@@ -1396,6 +1489,7 @@ Piston rod diameter	Diametro dello stelo
 Planned	Pianificato
 Plant	Impianto
 Plant number	Numero impianto
+Plant room, switchgear room	Locale tecnico, locale quadri elettrici
 Plant structure after IEC 81346 (functions and locations), page sections, single-line diagram, a pump direct on line and one with frequency converter, PLC cards with digital and analog channels, a sensor plug and the PLC assignment.	Struttura dell'impianto secondo IEC 81346 (funzioni e ubicazioni), sezioni di pagine, schema unifilare, una pompa ad avviamento diretto e una con inverter, schede PLC con canali digitali e analogici, un connettore del sensore e l'assegnazione del PLC.
 Plastic	Plastica
 Plastic enclosure	Custodia in plastica
@@ -1412,6 +1506,7 @@ Plug-in jumper	Ponticello a innesto
 Plug: female socket	Connettore: pin femmina
 Plug: male pin	Connettore: pin maschio
 Plug: pin and socket	Connettore: maschio e femmina
+Points of the calculation	Punti del calcolo
 Pollution degree	Grado di inquinamento
 Port size	Dimensione dell'attacco
 Port {} has more than {} cables	La porta {} ha più di {} cavi
@@ -1444,6 +1539,7 @@ Potentials, interruption points	Potenziali, punti di interruzione
 Potentiometer	Potenziometro
 Pound	Libbra
 Pound per square inch	Libbra per pollice quadrato
+Power (W)	Potenza (W)
 Power (kWp)	Potenza (kWp)
 Power and control circuit on several pages: main switch, motor protection, three contactors with interlocks, on-delay timer, interruption points, potentials with wire colours, motor cable and cable reports.	Circuito di potenza e di comando su più pagine: interruttore generale, salvamotore, tre contattori con interblocchi, temporizzatore ritardato all'eccitazione, punti di interruzione, potenziali con colori dei fili, cavo motore e report dei cavi.
 Power circuit {}	Circuito di potenza {}
@@ -1452,6 +1548,7 @@ Power factor cos phi	Fattore di potenza cos phi
 Power factor meter	Cosfimetro
 Power loss (W)	Potenza dissipata (W)
 Power module	Modulo di alimentazione
+Power per area (W/m²)	Potenza per superficie (W/m²)
 Power supplies, transformers	Alimentatori, trasformatori
 Power supplies, transformers and batteries	Alimentatori, trasformatori e batterie
 Power supply	Alimentazione
@@ -1568,6 +1665,8 @@ Rated short-circuit breaking capacity	Potere di interruzione nominale in cortoci
 Rated short-time withstand current	Corrente nominale ammissibile di breve durata
 Rated speed	Velocità nominale
 Rated torque	Coppia nominale
+Reached	Raggiunto
+Reception	Reception
 Rectangular punch	Punzone rettangolare
 Rectifier	Raddrizzatore
 Rectifier / inverter AC/DC, bidirectional	Raddrizzatore / inverter AC/DC, bidirezionale
@@ -1575,6 +1674,7 @@ Redline	Redline
 Redundancy	Ridondanza
 Reference drawing (name or id): the page that has it in its coordinates, for the other trade to take in as an external reference	Disegno di riferimento (nome o id): la pagina che lo contiene, nelle sue coordinate, perché l'altro settore lo acquisisca come riferimento esterno
 Reference to another page	Rimando a un'altra pagina
+Reflected light in the average	Luce riflessa nella media
 Region	Regione
 Region {} and structure box {} on page {} overlap without one lying inside the other	La regione {} e il riquadro di struttura {} nella pagina {} si sovrappongono senza che uno sia dentro l'altro
 Region {} on page {} encloses no area	La regione {} nella pagina {} non racchiude alcuna area
@@ -1618,6 +1718,7 @@ Residual current device 4-pole	Interruttore differenziale 4 poli
 Residual current type	Tipo di corrente differenziale
 Resistance	Resistenza
 Response time	Tempo di risposta
+Results	Risultati
 Return / exhaust line	Linea di ritorno / scarico
 Revision overview (changes)	Panoramica revisioni (modifiche)
 Revision table: author of the last revision (2: the one before …)	Tabella delle revisioni: autore dell'ultima revisione (2: quella precedente …)
@@ -1635,11 +1736,33 @@ Rockwell (Local:1:I.Data.0)	Rockwell (Local:1:I.Data.0)
 Roller switch NC	Interruttore a rotella NC
 Roller switch NO	Interruttore a rotella NA
 Roof top	Copertura
+Room (location, e.g. +ROOM1; default: all rooms with luminaires or a required illuminance)	Locale (ubicazione, ad es. +ROOM1; predefinito: tutti i locali con apparecchi di illuminazione o un illuminamento richiesto)
 Room 001	Locale 001
 Room 002	Locale 002
 Room 101	Locale 101
 Room floor	Pavimento del locale
+Room {} asks for a daylight factor of {} % and has no window to the sky	Il locale {} richiede un fattore di luce diurna di {} % e non ha finestre verso il cielo
+Room {} asks for a daylight factor of {} %: half of its working plane reaches {} %	Il locale {} richiede un fattore di luce diurna di {} %: metà del suo piano di lavoro raggiunge {} %
+Room {} has a use for the lighting calculation but no luminaires	Il locale {} ha un uso per il calcolo dell'illuminazione ma nessun apparecchio di illuminazione
+Room {} has luminaires but no use or required illuminance for the lighting calculation	Il locale {} ha apparecchi di illuminazione ma nessun uso né illuminamento richiesto per il calcolo dell'illuminazione
+Room {} has no use and no required illuminance: give the illuminance the field is to reach	Il locale {} non ha né uso né illuminamento richiesto: indicare l'illuminamento che il campo deve raggiungere
 Room {} stands outside the plot boundary	Il locale {} si trova fuori dal confine del lotto
+Room {} would need more than {} luminaires {} for {} lx	Il locale {} richiederebbe più di {} apparecchi di illuminazione {} per {} lx
+Room {}: luminaire {} lies outside the floor plan of the room	Locale {}: l'apparecchio di illuminazione {} si trova fuori dalla pianta del locale
+Room {}: the brightest point of the open area has {} times the light of its darkest in emergency operation, at most {} times is allowed	Locale {}: il punto più luminoso dell'area antipanico ha {} volte la luce del suo punto più buio in funzionamento di emergenza, è ammesso al massimo {} volte
+Room {}: the furniture {} lies outside the floor plan of the room	Locale {}: l'arredo {} si trova fuori dalla pianta del locale
+Room {}: the high-risk task area {} has a uniformity of {} in emergency operation, {} is asked for	Locale {}: l'area di lavoro a rischio elevato {} ha un'uniformità di {} in funzionamento di emergenza, è richiesto {}
+Room {}: the high-risk task area {} keeps {} lx in emergency operation, {} lx are asked for	Locale {}: l'area di lavoro a rischio elevato {} mantiene {} lx in funzionamento di emergenza, sono richiesti {} lx
+Room {}: the observer {} stands outside the floor plan of the room	Locale {}: l'osservatore {} si trova fuori dalla pianta del locale
+Room {}: the task area {} lies outside the floor plan of the room	Locale {}: l'area del compito visivo {} si trova fuori dalla pianta del locale
+Room {}: the use {} is not in the table of the lighting requirements	Locale {}: l'uso {} non è presente nella tabella dei requisiti di illuminazione
+Room {}: the working plane at {} mm is not below the ceiling	Locale {}: il piano di lavoro a {} mm non si trova sotto il soffitto
+Room {}: {} has neither a light distribution nor a luminous flux and stays dark in the lighting calculation	Locale {}: {} non ha né distribuzione luminosa né flusso luminoso e resta spento nel calcolo dell'illuminazione
+Room {}: {} has no light distribution and is calculated from its luminous flux, shining evenly downwards	Locale {}: {} non ha distribuzione luminosa e viene calcolato in base al suo flusso luminoso, con emissione uniforme verso il basso
+Room {}: {} lx at the darkest point of the open area in emergency operation, {} lx are asked for	Locale {}: {} lx nel punto più buio dell'area antipanico in funzionamento di emergenza, sono richiesti {} lx
+Rooms and luminaires for DIALux and Relux (IFC)	Locali e apparecchi di illuminazione per DIALux e Relux (IFC)
+Rooms and luminaires for DIALux and Relux (STF)	Locali e apparecchi di illuminazione per DIALux e Relux (STF)
+Rooms without a level	Locali senza livello
 Round punch	Punzone tondo
 Route {} has no control point {}	Il percorso {} non ha il punto di passaggio {}
 Routing list (3D)	Lista di instradamento (3D)
@@ -1669,6 +1792,7 @@ Safety relay	Relè di sicurezza
 Safety relays need their performance level (ISO 13849-1, 6.3)	I relè di sicurezza richiedono il loro Performance Level (ISO 13849-1, 6.3)
 Safety relevant	Rilevante per la sicurezza
 Safety-related parts of control systems: reliability data of the safety devices	Parti dei sistemi di comando legate alla sicurezza: dati di affidabilità dei dispositivi di sicurezza
+Sales area	Area di vendita
 Salinity meter	Salinometro
 Save reviews	Salva riesami
 Scale 1:{}	Scala 1:{}
@@ -1680,6 +1804,7 @@ Scenario	Scenario
 Scenario step	Passo dello scenario
 Schematic (multi-line)	Schema (multifilare)
 Schematic A4 portrait	Schema A4 verticale
+Screen fabric, 5 % open	Tessuto screen, apertura 5 %
 Second	Secondo
 Second end only	Solo seconda estremità
 Secondary voltage	Tensione secondaria
@@ -1732,6 +1857,7 @@ Shed roof	Tetto a una falda
 Sheet number	Numero foglio
 Sheet steel	Lamiera d'acciaio
 Sheets of a kind that is not known: {}	Fogli di un tipo sconosciuto: {}
+Shelf	Mensola
 Shield clamp	Morsetto di schermatura
 Shield of bus cable {} is not connected at both ends	Lo schermo del cavo bus {} non è collegato su entrambe le estremità
 Shield of motor cable {} must be connected at both ends	Lo schermo del cavo motore {} deve essere collegato su entrambe le estremità
@@ -1741,6 +1867,8 @@ Shielded cable {} runs together with power conductors over {} mm	Il cavo scherma
 Shock resistance	Resistenza agli urti meccanici
 Short circuit and disconnection	Cortocircuito e interruzione
 Short circuit between potentials {}	Cortocircuito tra i potenziali {}
+Short circuit between {} and {}	Cortocircuito tra {} e {}
+Short circuit between {} and {} through {}	Cortocircuito tra {} e {} tramite {}
 Shut-off valve	Valvola di intercettazione
 Siemens (I0.0 / Q0.0)	Siemens (I0.0 / Q0.0)
 Signal	Segnale
@@ -1776,8 +1904,13 @@ Siren	Sirena
 Site address	Indirizzo del sito
 Size (mm)	Dimensione (mm)
 Skipped	Ignorato
+Slats	Lamelle
+Slats are above 0 and at most 500 mm wide and apart	Le lamelle sono più larghe di 0 e al massimo 500 mm, e così anche la loro distanza
+Slats are tilted by -90 to 90 degrees	Le lamelle sono inclinate da -90 a 90 gradi
+Slats reflect 0 to less than 1 of the light	Le lamelle riflettono da 0 a meno di 1 della luce
 Sliding to the left	Scorrevole verso sinistra
 Sliding to the right	Scorrevole verso destra
+Smallest (lx)	Minimo (lx)
 Smoke alarm	Rilevatore di fumo
 Smoke detector	Rilevatore di fumo
 Socket outlet	Presa
@@ -1830,6 +1963,7 @@ Stock	Giacenza
 Stock length (mm)	Lunghezza di magazzino (mm)
 Stop category	Categoria di arresto
 Storage temperature range	Campo di temperatura di immagazzinamento
+Storeroom	Magazzino
 Straight	Dritta
 Straight through from {} to {}, across from {} to {} and from {} to {}	Dritto da {} a {}, trasversalmente da {} a {} e da {} a {}
 Strain relief	Fermacavo
@@ -1860,6 +1994,7 @@ Subsystem {} has no devices	Il sottosistema {} non ha dispositivi
 Suction line	Linea di aspirazione
 Suitable for drag chains	Adatto per catene portacavi
 Sum	Somma
+Sun {} h a year, {} h where it shines longest	Sole {} h all'anno, {} h dove splende più a lungo
 Supplementary bonding	Collegamento equipotenziale supplementare
 Supplementary field	Campo aggiuntivo
 Supplementary fields	Campi aggiuntivi
@@ -1875,6 +2010,7 @@ Surge protection type	Tipo di protezione da sovratensioni
 Surge protection where required	Protezione contro le sovratensioni dove richiesta
 Surge protective device	Limitatore di sovratensione
 Surge suppressor	Limitatore di sovratensione
+Surroundings (lx)	Area circostante (lx)
 Swing frame {}	Telaio girevole {}
 Switch, 1-pole (installation)	Interruttore unipolare (installazione)
 Switch-disconnector (single-line)	Interruttore di manovra-sezionatore (unifilare)
@@ -1899,6 +2035,9 @@ Tap	Maschio
 Tapped hole	Foro filettato
 Tapping	Filettatura
 Target	Destinazione
+Task area {}	Area del compito visivo {}
+Task areas	Aree del compito visivo
+Task areas that do not reach their values: {}	Aree del compito visivo che non raggiungono i propri valori: {}
 Technical characteristics	Caratteristiche tecniche
 Temperature	Temperatura
 Temperature controller	Termoregolatore
@@ -1956,20 +2095,26 @@ The conveyor after its first release: a released and locked revision, changes ma
 The coordinates of the reference point must be numbers	Le coordinate del punto di riferimento devono essere numeri
 The coordinates of the reference point {} are not valid	Le coordinate del punto di riferimento {} non sono valide
 The corners of the plot boundary must be numbers	I vertici del confine del lotto devono essere numeri
+The daylight of the plot is set to a moment, and its reference point has no latitude and longitude: the sun cannot be placed	La luce diurna del lotto è impostata su un momento e il suo punto di riferimento non ha latitudine e longitudine: il sole non può essere collocato
 The demo project: PLC inputs and outputs, panel layout of the enclosure with rails, ducts and door devices, door harness and motor cable.	Il progetto dimostrativo: ingressi e uscite del PLC, layout del quadro con guide, canaline e apparecchi sulla porta, cablaggio della porta e cavo motore.
 The drawing of {} sheets is larger than the drawing area of the page: the option to fit scales it down	Il disegno di {} fogli è più grande dell'area di disegno della pagina: l'opzione di adattamento lo riduce
 The embedded copy of the reference drawing is damaged	La copia incorporata del disegno di riferimento è danneggiata
 The embedded document {} is damaged	Il documento incorporato {} è danneggiato
+The eyes of an observer are at least 300 mm above the floor and below the ceiling at {} mm	Gli occhi di un osservatore si trovano ad almeno 300 mm dal pavimento e sotto il soffitto a {} mm
 The file is damaged or not a project of Elektroplanung	Il file è danneggiato o non è un progetto di Elektroplanung
 The file is empty	Il file è vuoto
 The file is named after client {}, which has no file {}	Il file prende il nome dal client {}, che non ha un file {}
+The file is no weather file (EPW): its first line does not start with LOCATION	Il file non è un file meteo (EPW): la sua prima riga non inizia con LOCATION
 The first column must be Key	La prima colonna deve essere Key
 The first value of a variable has to be a constant	Il valore iniziale di una variabile deve essere una costante
 The folder {} already holds the project {}: a split project needs a folder of its own	La cartella {} contiene già il progetto {}: un progetto suddiviso richiede una cartella propria
 The folder {} holds files that belong to no project ({}): a split project needs a folder of its own	La cartella {} contiene file che non appartengono a nessun progetto ({}): un progetto suddiviso richiede una cartella propria
 The format ended with an error	Il formato è terminato con un errore
 The formula ends too early	La formula termina troppo presto
+The frame takes 0 to less than 1 of a window	Il telaio occupa da 0 a meno di 1 di una finestra
 The function definition needs a key and a name	La definizione di funzione richiede una chiave e un nome
+The glare from the windows at the seat with the most: DGP {}, {}	L'abbagliamento dalle finestre nel posto con il valore più alto: DGP {}, {}
+The illuminance outside is above 0	L'illuminamento esterno è superiore a 0
 The index of the project names no file layout: it was not written by OpenECraft	L'indice del progetto non indica alcuna struttura dei file: non è stato scritto da OpenECraft
 The item is no frame in an opening of a side wall	L'elemento non è un telaio in un'apertura di una parete laterale
 The key {} is no ID of the form client.counter	La chiave {} non è un ID della forma client.counter
@@ -1979,14 +2124,22 @@ The last page cannot be deleted	L'ultima pagina non può essere eliminata
 The letter code scheme needs a name	Lo schema di codici letterali richiede un nome
 The levels of multi-level terminals: terminals with the same number were put on levels in their order	I livelli dei morsetti a più livelli: i morsetti con lo stesso numero sono stati messi su livelli nel loro ordine
 The library holds {} macros; name one	La libreria contiene {} macro; indicarne una
+The light transmittance of a glass is above 0 and at most 1	La trasmittanza luminosa di un vetro è superiore a 0 e al massimo 1
+The lighting of an office floor: an open-plan office, a corridor and a meeting room with their uses, LED panels with a light distribution of their own and downlights as the fields the Lighting area arranges for the illuminance each use asks for; the lux map of the level, the report of the rooms with what they ask for and reach, the luminaires on the installation plan.	L'illuminazione di un piano di uffici: un ufficio open space, un corridoio e una sala riunioni con i loro usi, pannelli LED con una distribuzione luminosa propria e downlight come i campi che l'area Illuminazione dispone per l'illuminamento richiesto da ciascun uso; la mappa dei lux del livello, il report dei locali con ciò che richiedono e raggiungono, gli apparecchi di illuminazione sul piano di installazione.
 The loop does not end within a cycle	Il loop non termina entro un ciclo
+The luminaire can hang 0 to {} mm below the ceiling	L'apparecchio di illuminazione può essere sospeso da 0 a {} mm sotto il soffitto
 The macro box has no items left	Il riquadro macro non ha più elementi
+The maintenance factor is above 0 and at most 1	Il fattore di manutenzione è superiore a 0 e al massimo 1
+The median illuminance outside is 0 or above	La mediana dell'illuminamento esterno è 0 o superiore
+The middle of the furniture has to lie in the floor plan of {}	Il centro dell'arredo deve trovarsi nella pianta di {}
+The middle of the task area has to lie in the floor plan of {}	Il centro dell'area del compito visivo deve trovarsi nella pianta di {}
 The netlist has no component {} with connected pins	La netlist non ha alcun componente {} con pin collegati
 The netlist has no connectors (references J, P, X, CN, TB): name the components whose pins are the connections of the board	La netlist non ha connettori (riferimenti J, P, X, CN, TB): indicare i componenti i cui pin sono le connessioni della scheda
 The next free id is already in use	Il prossimo ID libero è già in uso
 The operation journal cannot be written ({}): {}	Impossibile scrivere il giornale delle operazioni ({}): {}
 The operation journal stopped: its lines are not written	Il giornale delle operazioni si è fermato: le sue righe non vengono scritte
 The option needs a name	L'opzione richiede un nome
+The outer walls of a room are 0 to 2000 mm thick	Le pareti esterne di un locale hanno uno spessore da 0 a 2000 mm
 The outline of region {} on page {} crosses itself	Il contorno della regione {} nella pagina {} si interseca
 The outline of the region crosses itself	Il contorno della regione interseca se stesso
 The outline of the region encloses no area	Il contorno della regione non racchiude alcuna area
@@ -2024,6 +2177,7 @@ The record of the key {} has the ID {}	Il record della chiave {} ha l'ID {}
 The record {} belongs in {}	Il record {} va in {}
 The reference drawing has no scale	Il disegno di riferimento non ha una scala
 The relay circuit of level 2 built into a cabinet on two mounting levels: circuit breaker and terminal strip on the mounting plate, the relay on a plate on stand-offs in front of it with its own mounting rail and cable duct, push buttons and lamps in the door; the wires between the two levels are routed in 3D round the plate and give their lengths, the plate has its own drilling pattern and its stand-offs are drilled into the mounting plate.	Il circuito a relè del livello 2 montato in un armadio su due livelli di montaggio: interruttore automatico e morsettiera sulla piastra di montaggio, il relè su una piastra su distanziali davanti ad essa con la propria guida di montaggio e la propria canalina, pulsanti e lampade nella porta; i fili tra i due livelli sono instradati in 3D attorno alla piastra e forniscono le loro lunghezze, la piastra ha il proprio schema di foratura e i suoi distanziali sono forati nella piastra di montaggio.
+The required illuminance cannot be negative, the uniformity lies between 0 and 1	L'illuminamento richiesto non può essere negativo, l'uniformità è compresa tra 0 e 1
 The result of a format needs at least one part	Il risultato di un formato richiede almeno una parte
 The revision is already released	La revisione è già rilasciata
 The revision is not approved	La revisione non è approvata
@@ -2035,7 +2189,14 @@ The slanted walls of {} rooms: they got corners at right angles	Le pareti obliqu
 The subproject needs a name	Il sottoprogetto richiede un nome
 The symbol has no connection points.	Il simbolo non ha punti di connessione.
 The symbol has no name.	Il simbolo non ha un nome.
+The time of day is 0 to 24 hours	L'ora del giorno va da 0 a 24 ore
+The time zone is -12 to 14 hours from UTC	Il fuso orario va da -12 a 14 ore rispetto a UTC
+The wall zone and the distance of the points cannot be negative	La zona perimetrale e la distanza dei punti non possono essere negative
+The weather file has {} of the 8760 hours of a year	Il file meteo contiene {} delle 8760 ore di un anno
+The weather file states no latitude and longitude	Il file meteo non indica latitudine e longitudine
 The workbook has no sheet	La cartella di lavoro non ha fogli
+The working plane has to lie between the floor and the ceiling at {} mm	Il piano di lavoro deve trovarsi tra il pavimento e il soffitto a {} mm
+The year of weather does not hold the 8760 hours of a year	L'anno meteorologico non contiene le 8760 ore di un anno
 There is no element at place {}	Non c'è alcun elemento alla posizione {}
 Thermal overload relay	Relè termico di sovraccarico
 Thermal overload relay 1-pole	Relè termico di sovraccarico unipolare
@@ -2114,6 +2275,7 @@ Transistor	Transistor
 Transistor NPN	Transistor NPN
 Transistor PNP	Transistor PNP
 Translation dictionary (CSV)	Dizionario di traduzione (CSV)
+Translucent roller blind	Tenda a rullo traslucida
 Triac	Triac
 Trip class	Classe di intervento
 Tripping characteristic	Caratteristica di intervento
@@ -2134,6 +2296,7 @@ Twin ferrules	Puntalini doppi
 Two connection points are named {}.	Due punti di connessione si chiamano {}.
 Two connection symbols on page {} lie on the same point	Due simboli di collegamento a pagina {} si trovano nello stesso punto
 Two pages would get the same name	Due pagine avrebbero lo stesso nome
+Two points of an escape route lie on each other	Due punti di una via di fuga sono sovrapposti
 Two-way switch (installation)	Deviatore (installazione)
 Type designation (%)	Designazione del tipo (%)
 Type numbers	Numeri di tipo
@@ -2141,6 +2304,7 @@ Type of the part (%)	Tipo dell'articolo (%)
 U max (V)	U max (V)
 U mean (V)	U media (V)
 U min (V)	U min (V)
+UGR {} at assumed seats	UGR {} in posti a sedere ipotizzati
 UL listed	Certificato UL
 UV resistant	Resistente ai raggi UV
 Unbalance {} %	Squilibrio {} %
@@ -2153,6 +2317,7 @@ Unknown copy scope {}: give full, without_reports, header or interactive	Ambito 
 Unknown function {}	Funzione sconosciuta {}
 Unknown function {} in the formula	Funzione {} sconosciuta nella formula
 Unknown job {}	Commessa sconosciuta {}
+Unknown kind of furniture: {}	Tipo di arredo sconosciuto: {}
 Unknown letter-code class: {}	Classe del codice letterale sconosciuta: {}
 Unknown macro	Macro sconosciuta
 Unknown name {} in the formula	Nome {} sconosciuto nella formula
@@ -2162,6 +2327,7 @@ Unknown settings level: {}	Livello di impostazioni sconosciuto: {}
 Unknown symbol '{}'	Simbolo sconosciuto '{}'
 Unknown tool {}	Utensile sconosciuto {}
 Unknown type {}	Tipo sconosciuto {}
+Unknown use of a room: {}	Uso di un locale sconosciuto: {}
 Unknown variable {}	Variabile sconosciuta {}
 Unused connection points	Punti di connessione non utilizzati
 Upper limit of the setting range	Limite superiore del campo di regolazione
@@ -2179,6 +2345,7 @@ Variant {} is the macro itself; delete the macro instead	La variante {} è la ma
 Varistor	Varistore
 Varmeter	Varmetro
 Vector group	Gruppo vettoriale
+Venetian blind, 25 mm slats	Veneziana, lamelle da 25 mm
 Ventilation clearance	Distanza di ventilazione
 Vertical, beside the corners	Verticale, accanto agli angoli
 Vertical, beside the doors	Verticale, accanto alle porte
@@ -2202,6 +2369,7 @@ Wall {} is shorter than {} mm	La parete {} è più corta di {} mm
 Walls {} and {} cross	Le pareti {} e {} si incrociano
 Warn about lines left by a move	Avvisa delle linee lasciate da uno spostamento
 Warranty until	Garanzia fino al
+Washroom, toilet	Locale lavabo, servizi igienici
 Water	Acqua
 Watt	Watt
 Watt-hour	Wattora
@@ -2224,6 +2392,7 @@ Wavemeter	Ondametro
 Wearing part	Parte soggetta a usura
 Weld stud	Perno a saldare
 Wetted material	Materiale a contatto con il fluido
+What dirt leaves of the daylight on the glass is above 0 and at most 1	Ciò che la sporcizia lascia passare della luce diurna sul vetro è superiore a 0 e al massimo 1
 What the floor plan sheets draw beside their rooms, such as legends and notes	Ciò che i fogli delle piante disegnano accanto ai loro locali, come legende e note
 Where {} wires that end on a reference continue: no reference of the other sheet points back	Dove continuano {} conduttori che terminano su un rimando: nessun rimando dell'altro foglio punta indietro
 Which reference continues a wire on the other sheet: {} pairs of references were joined in their order	Quale rimando continua un conduttore sull'altro foglio: {} coppie di rimandi sono state unite nel loro ordine
@@ -2254,6 +2423,9 @@ Within a suite, wall mounted	All'interno di una fila, montaggio a parete
 Within a suite, wall mounted, roof covered	All'interno di una fila, montaggio a parete, tetto coperto
 Word document	Documento Word
 Working line	Linea di lavoro
+Workshop, fine work	Officina, lavori di precisione
+Workshop, medium work	Officina, lavori di media precisione
+Workshop, rough work	Officina, lavori grossolani
 Workstation	Postazione di lavoro
 Write each pair of connection points the current passes through as 1:2, the pairs separated by blanks	Scrivere ogni coppia di punti di connessione attraversati dalla corrente come 1:2, le coppie separate da spazi
 Wrong number of values for {}	Numero di valori errato per {}
@@ -2264,6 +2436,8 @@ Zener diode	Diodo Zener
 above	sopra
 accepted	accettato
 added	aggiunto
+and {} more parts	e altri {} articoli
+and {} more task areas	e altre {} aree del compito visivo
 auto: {} (cable {})	auto: {} (cavo {})
 auto: {} (potential {})	auto: {} (potenziale {})
 auto: {} (project default)	auto: {} (predefinito del progetto)
@@ -2281,6 +2455,7 @@ contains	contiene
 cooling unit {} W	condizionatore {} W
 cut from {} to {} poles	accorciato da {} a {} poli
 direct (no ducts)	diretto (senza canaline)
+disturbing	fastidioso
 does not contain	non contiene
 does not equal	è diverso da
 draft	bozza
@@ -2297,6 +2472,7 @@ green-yellow	giallo-verde
 grey	grigio
 heat exchanger {} W/K	scambiatore di calore {} W/K
 high	alta
+imperceptible	impercettibile
 implemented	implementato
 in progress	in corso
 in review	in riesame
@@ -2307,6 +2483,7 @@ in {}	in {}
 in-line	passante
 incl.	incl.
 instead of {}	invece di {}
+intolerable	intollerabile
 ip (kA)	ip (kA)
 is	è
 is at least	è almeno
@@ -2337,6 +2514,7 @@ orange	arancione
 over the door hinge, direct	attraverso la cerniera della porta, diretto
 over the door hinge, via cable ducts	attraverso la cerniera della porta, tramite canaline
 page properties	proprietà pagina
+perceptible	percettibile
 pigtail {} mm	pigtail {} mm
 pilot	pilotaggio
 pink	rosa
@@ -2356,12 +2534,15 @@ supply	alimentazione
 terminals {} – {}	morsetti {} – {}
 through cable passages into the neighbouring enclosure	attraverso passaggi cavi nell'armadio vicino
 turquoise	turchese
+unlimited	illimitato
 used: colour of the wire or core	usato: colore del filo o conduttore
 via cable ducts	tramite canaline
 violet	viola
 white	bianco
 working	lavoro
 yellow	giallo
+{} % on half of the working plane	{} % su metà del piano di lavoro
+{} % on half of the working plane: {} lx at {} lx outside	{} % su metà del piano di lavoro: {} lx con {} lx all'esterno
 {} (multi-line)	{} (multifilare)
 {} (rear)	{} (retro)
 {} (routed)	{} (instradato)
@@ -2388,6 +2569,7 @@ yellow	giallo
 {} from the left	{} visto da sinistra
 {} from the right	{} visto da destra
 {} frozen routes changed their length	{} percorsi congelati hanno cambiato lunghezza
+{} has neither a light distribution nor a luminous flux	{} non ha né distribuzione luminosa né flusso luminoso
 {} has no MTTFd, B10d, PL or PFHd	{} non ha né MTTFd, né B10d, né PL, né PFHd
 {} has no door or window {}	{} non ha porta né finestra {}
 {} has no input or output {}	{} non ha alcun ingresso o uscita {}
@@ -2401,6 +2583,7 @@ yellow	giallo
 {} is a built-in property	{} è una proprietà predefinita
 {} is a built-in scheme	{} è uno schema predefinito
 {} is a busbar machine and makes no sheets	{} è una macchina per la lavorazione delle barre e non produce lamiere
+{} is a colour code of IEC 60757	{} è un codice colore della IEC 60757
 {} is a name the file system keeps for a device	{} è un nome che il file system riserva a un dispositivo
 {} is a setting of this computer: set it in Settings › On startup or with set_setting_level	{} è un'impostazione di questo computer: impostala in Impostazioni › All'avvio o con set_setting_level
 {} is above the last step	{} è oltre l'ultimo gradino
@@ -2412,6 +2595,7 @@ yellow	giallo
 {} is neither the protective device nor a device of the circuit of {}	{} non è né il dispositivo di protezione né un apparecchio del circuito di {}
 {} is no ID: an ID is a whole number of a client and a counter	{} non è un ID: un ID è un numero intero formato da un client e un contatore
 {} is no cabinet: only cabinets have mounting planes	{} non è un armadio: solo gli armadi hanno piani di montaggio
+{} is no luminaire for the ceiling	{} non è un apparecchio di illuminazione per soffitto
 {} is no valid name: letters, digits and _, not starting with a digit	{} non è un nome valido: lettere, cifre e _, senza iniziare con una cifra
 {} is not a busbar machine	{} non è una macchina per la lavorazione delle barre
 {} is not a column of the report	{} non è una colonna del report
@@ -2429,13 +2613,21 @@ yellow	giallo
 {} is placed at the missing node {}	{} è posizionato sul nodo mancante {}
 {} is planned twice ({} and {})	{} è pianificato due volte ({} e {})
 {} is selective to {} only up to {} A (short-circuit current {} A)	{} è selettivo rispetto a {} solo fino a {} A (corrente di cortocircuito {} A)
+{} is short-circuited	{} è in cortocircuito
+{} is short-circuited through {}	{} è in cortocircuito tramite {}
 {} is used already	{} è già in uso
 {} is used before it is defined	{} è usato prima di essere definito
 {} keeps its structure: its main functions lie in different structure boxes or regions ({})	{} mantiene la sua struttura: le sue funzioni principali si trovano in riquadri di struttura o regioni diversi ({})
 {} keeps its structure: {} exists already	{} mantiene la sua struttura: {} esiste già
 {} lies on the common edge of the regions {} and {}, which give it different values	{} si trova sul bordo comune delle regioni {} e {}, che gli danno valori diversi
 {} lies outside page {}	{} si trova fuori dalla pagina {}
+{} lx with daylight, uniformity {}	{} lx con luce diurna, uniformità {}
+{} lx, UGR at most {}	{} lx, UGR al massimo {}
+{} lx, at most {} : 1	{} lx, al massimo {} : 1
+{} lx, uniformity {}, UGR at most {}	{} lx, uniformità {}, UGR al massimo {}
+{} lx, uniformity {}, UGR {}	{} lx, uniformità {}, UGR {}
 {} min {} s	{} min {} s
+{} mm above the floor	{} mm dal pavimento
 {} mounting marks belong to items that no longer exist	{} contrassegni di montaggio appartengono a elementi che non esistono più
 {} objects of a kind that is not known	{} oggetti di un tipo sconosciuto
 {} of {} passed	{} di {} superati
@@ -2474,6 +2666,7 @@ yellow	giallo
 {}, MPP tracker {}: its strings differ in voltage ({} V and {} V)	{}, inseguitore MPP {}: le sue stringhe differiscono in tensione ({} V e {} V)
 {}, MPP tracker {}: the strings deliver {} A, more than the {} A it uses (the power is limited)	{}, inseguitore MPP {}: le stringhe forniscono {} A, più dei {} A che usa (la potenza è limitata)
 {}, MPP tracker {}: the strings reach a short-circuit current of {} A, more than the {} A it takes	{}, inseguitore MPP {}: le stringhe raggiungono una corrente di cortocircuito di {} A, più dei {} A che sopporta
+{}, {} m apart	{}, a {} m di distanza
 {}: MTTFd {} years is below 3 years	{}: MTTFd di {} anni inferiore a 3 anni
 {}: PV array {} covers a roof window	{}: il campo fotovoltaico {} copre una finestra da tetto
 {}: PV array {} has {} modules, its device {} has {}	{}: il campo fotovoltaico {} ha {} moduli, il suo dispositivo {} ne ha {}
@@ -2543,6 +2736,7 @@ yellow	giallo
 {}: mounting problem {}: {}	{}: problema di montaggio {}: {}
 {}: no consumption data for {}	{}: nessun dato di consumo per {}
 {}: no jumper part for jumper {} (tech data Jumper of the terminal part)	{}: nessun articolo ponticello per il ponticello {} (dati tecnici Jumper dell'articolo morsetto)
+{}: no light	{}: nessuna luce
 {}: no part assigned	{}: nessun articolo assegnato
 {}: no service space of {} mm in front of {} (the door is too close)	{}: nessuno spazio di servizio di {} mm davanti a {} (la porta è troppo vicina)
 {}: none for this cross-section	{}: nessuno per questa sezione
@@ -2612,7 +2806,6 @@ yellow	giallo
 {}: voltage drop {} V ({} %) above {} %	{}: caduta di tensione {} V ({} %) superiore al {} %
 {}: wire colour {} differs from the potential definition ({})	{}: il colore del conduttore {} differisce dalla definizione del potenziale ({})
 {}: wire without core designation	{}: conduttore senza designazione dell'anima
-{}: {}	{}: {}
 {}: {} ({})	{}: {} ({})
 {}: {} ({}) and {} ({}) are {} mm apart, at least {} mm required	{}: {} ({}) e {} ({}) distano {} mm, sono richiesti almeno {} mm
 {}: {} W power loss heat the enclosure to {} °C (highest {} °C): {} needed	{}: {} W di potenza dissipata riscaldano l'armadio a {} °C (massimo {} °C): necessario {}
@@ -2640,6 +2833,7 @@ yellow	giallo
 {}: {} kg on the {} exceed its load of {} kg	{}: {} kg su {} superano il suo carico di {} kg
 {}: {} lets through {} A²s at {} kA, the busbar system {} withstands {} A²s	{}: {} lascia passare {} A²s a {} kA, il sistema di sbarre {} sopporta {} A²s
 {}: {} lies in a restricted placing area of the {}	{}: {} si trova in un'area interdetta al posizionamento su {}
+{}: {} lx, {}	{}: {} lx, {}
 {}: {} modules of PV array {} are not connected to a string	{}: {} moduli del campo fotovoltaico {} non sono collegati ad alcuna stringa
 {}: {} modules, the head has {} slots	{}: {} moduli, la testa ha {} slot
 {}: {} of {} mm is longer than the stock length of {} mm and has to be joined	{}: {} di {} mm è più lungo della lunghezza di magazzino di {} mm e deve essere giuntato

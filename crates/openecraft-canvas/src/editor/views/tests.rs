@@ -10,7 +10,7 @@ fn draw(ed: &mut Editor, ctx: &egui::Context, prj: &mut Project, page: usize, si
     let an = Analysis::build(prj);
     let input = RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, size)), time: Some(time), ..Default::default() };
     ctx.run_ui(input, |ui| {
-        ed.ui(ui, prj, page, &idx, &an);
+        ed.ui(ui, &mut openecraft_core::engine::CopyOnWrite::direct(prj), page, &idx, &an);
     })
     .textures_delta
     .clear();

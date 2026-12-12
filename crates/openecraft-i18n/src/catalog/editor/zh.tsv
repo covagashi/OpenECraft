@@ -1,6 +1,7 @@
 # English<TAB>简体中文 – the editor (openecraft/) and its shell, session and views (openecraft-shell, -session, -canvas) (texts without a line are shown in English). Sorted by the English text: cargo run -p openecraft-i18n --example tidy
    |  Potential {}	   |  电位 {}
   (built-in)	  （内置）
+(as the room)	（与房间相同）
 (choose a part)	（选择部件）
 (choose)	（选择）
 (custom size)	（自定义尺寸）
@@ -35,7 +36,11 @@
 0 = not limited	0 = 不限
 0 = rated diversity factor of IEC 61439-1, table 101	0 = IEC 61439-1 表 101 中的额定分散系数
 0 = typical value of the rated power	0 = 额定功率的典型值
+0: by the size of the room	0：按房间大小
 0: no wrapping	0：不换行
+0: that of the use	0：采用用途的值
+0: that of the use or of the room	0：采用用途或房间的值
+0: the slats lie flat; 90: closed, the outer edge down; below 0: the outer edge up	0：叶片平放；90：关闭，外缘向下；小于 0：外缘向上
 1 cable duct	1 条线槽
 1 connection drawn automatically	已自动绘制 1 个连接
 1 device	1 个设备
@@ -60,6 +65,7 @@
 A DXF or DWG of another trade under the drawing: linked to its file, kept as an embedded copy, placed by its origin	放在图纸下方的其他专业的 DXF 或 DWG：与其文件关联，保存为嵌入副本，按其原点放置
 A baseline needs a name	基线需要名称
 A baseline stores the whole project (pages, devices, parts, settings). Releasing a revision stores one.	基线存储整个项目（页、设备、部件、设置）。发布修订时会存储一个基线。
+A box that shades the light and reflects it	一个遮挡并反射光线的长方体
 A bug report takes along what the import knows about the file; the file itself is not sent.	错误报告会附上导入时获知的文件信息；文件本身不会发送。
 A cable gland for every cable that leaves an enclosure and finds no free gland that takes it	为每根离开机柜且找不到可容纳它的空闲密封接头的电缆添加一个电缆密封接头
 A cable of the bus type for every connection without cable	为每个没有电缆的连接创建一根总线类型的电缆
@@ -95,6 +101,7 @@ A profile needs a name that no other profile has	配置文件需要一个其他�
 A project definition based on this one, with its own defaults and scheme	基于此定义的项目定义，具有自己的默认值和方案
 A project file opened from the file manager opens instead. Unsaved changes of the last session are never dropped without asking.	改为打开从文件管理器打开的项目文件。上次会话中未保存的更改绝不会在未询问的情况下被丢弃。
 A project folder is a folder of files: the browser cannot open it. Convert it to a project file (.oec) first.	项目文件夹是一个包含多个文件的文件夹：浏览器无法打开。请先将其转换为项目文件（.oec）。
+A rectangle where the light is calculated on its own and has to reach values of its own	一个单独计算光线并须达到自身数值的矩形
 A reference point at the origin of the plant	位于设施原点的参考点
 A report block generates the pages of a report, e.g. one terminal diagram per strip, and updates them.	报表块生成报表的页（例如每个端子排一个端子图）并更新这些页。
 A scenario operates devices, lets time pass and says what is expected; the project check plays every scenario.	场景会操作设备、等待时间经过并说明预期结果；项目检查会运行每个场景。
@@ -114,6 +121,7 @@ AI assistant	AI 助手
 API key of the service	服务的 API 密钥
 APPROVED	已批准
 About OpenECraft	关于 OpenECraft
+About the vertical, clockwise on the plan	相对于垂直方向，在平面图上顺时针
 Above the floor	离地高度
 Above the project name	项目名称上方
 Accept as checked	接受为已检查
@@ -128,14 +136,18 @@ Add an AI service	添加 AI 服务
 Add control point	添加控制点
 Add filter	添加筛选
 Add folder…	添加文件夹…
+Add furniture	添加家具
 Add group	添加组
 Add missing parts of the example catalog	添加示例目录中缺少的部件
+Add observer	添加观察者
 Add pane	添加窗格
 Add part…	添加部件…
+Add point	添加点
 Add profile for this connector	为此接口添加配置文件
 Add property	添加属性
 Add rule	添加规则
 Add sort key	添加排序键
+Add task area	添加任务区
 Add the facing cutout in {}	在 {} 中添加相对的开孔
 Add the missing ones	添加缺少的
 Add to device	添加到设备
@@ -149,11 +161,16 @@ Additional power loss	附加功率损耗
 Address scheme	地址方案
 Addresses and sign-in of the servers are set in their panes:	服务器的地址和登录在各自的窗格中设置：
 Adds / replaces all parts of the local database on the server	在服务器上添加 / 替换本地数据库中的所有部件
+Adds a point one metre beyond the exit: the new exit	在出口外一米处添加一个点：新的出口
+Adds a task area on its top, as large as it; it moves with it	在其顶部添加与其等大的任务区；它随之移动
+Adds a task area to the room picked in the lighting view, on top of the piece of furniture picked: a rectangle where the light is calculated on its own and has to reach the values of its use	在照明视图中选取的房间内、选取的家具顶部添加任务区：一个单独计算光线并须达到其用途数值的矩形
 Adds all lines of the project texts to the dictionary	将项目文本的所有行添加到词典
+Adds an escape route to the level of the room picked in the lighting view, from the middle of the room to its door: its points are dragged from there, a double click on it adds one. Its light in emergency operation is calculated on its centre line	在照明视图中选取的房间所在楼层添加疏散路线，从房间中央到其门：其点由此拖动，双击可添加一个点。其应急运行时的光线沿中心线计算
 Adds new parts and updates existing ones in the local parts database	在本地部件数据库中添加新部件并更新现有部件
 Adds parts that only exist in the project to the database	将仅存在于项目中的部件添加到数据库
 Adds the identifiers used on pages and in device tags	添加页和设备标识符中使用的标识符
 Adds the project files and archives of a folder and its subfolders	添加文件夹及其子文件夹中的项目文件和归档
+Adds up the prices per currency in the total row below the last row of the report	在报表最后一行下方的合计行中按币种汇总价格
 Adds user defined properties, function definitions and schemes of a property library file	添加属性库文件中的用户定义属性、功能定义和方案
 Affected pages ({})	受影响的页（{}）
 Agent	智能体
@@ -183,6 +200,7 @@ All other points of the name	同名的所有其他点
 All pages	所有页
 All pages in the simulated state (PDF)	仿真状态下的所有页 (PDF)
 All report pages	所有报表页
+All the way down	一直降到底
 All user symbols as library file	所有用户符号作为库文件
 All wires of this potential are highlighted.	此电位的所有导线均已突出显示。
 Allow	允许
@@ -224,13 +242,14 @@ Approvals needed	所需审批数
 Approved	已批准
 Approving needs an approver; you are \"{}\".	只有审批人才能批准；你是 \"{}\"。
 Arc	圆弧
-Archive	归档
 Archive and version	归档和版本
 Archive project…	归档项目…
 Arms	分支
+Arrange	排列
 Array	阵列
 As a click on the page: a switch changes over, a push button is pressed for a moment	如同在页上单击：开关切换，按钮被短时按下
 As defined by the check	按检查的定义
+As set all year	全年按设定
 As set for the project	按项目设置
 As the rules say ({})	按规则（{}）
 Ask	提问
@@ -251,6 +270,7 @@ Assign to existing device	分配给现有设备
 Assign to harness	分配给线束
 Assign wires: select them in the schematic › Assign to cable.	分配导线：在原理图中选择导线 › 分配给电缆。
 Asynchronous motors on the mains add to the highest short-circuit current (IEC 60909-0)	电网上的异步电机会增大最大短路电流 (IEC 60909-0)
+At a moment	某一时刻
 At least, mm (0: any)	最小值，mm（0：任意）
 At most, mm (0: any)	最大值，mm（0：任意）
 At the bottom of the page	页面底部
@@ -270,11 +290,13 @@ Automatic accessories	自动附件
 Automatic configuration	自动组态
 Automatic placement	自动放置
 Automatic: {}	自动：{}
+Average	平均
 Avoid:	避开：
 Back	返回
 Back to its automatic place	恢复到自动位置
 Back to main window	返回主窗口
 Back to the project (Esc)	返回项目 (Esc)
+Back to what the part of the window says, or to the usual values	恢复窗部件所规定的值，或常用值
 Back-up up to (kA)	后备保护至 (kA)
 Background	背景
 Ballast	压载
@@ -289,13 +311,20 @@ Bayed	并柜
 Bayed to the neighbouring enclosure: no side panel, a baying kit instead	与相邻机柜并柜：无侧板，改用并柜连接件
 Bayed to the right of	并柜于其右侧
 Becomes section {}	成为分节 {}
+Below the ceiling	天花板下方
 Below the symbol	符号下方
 Bend radius	弯曲半径
 Bend radius cables	电缆弯曲半径
 Bend radius in drag chains	拖链中的弯曲半径
 Bend radius tubes	管子弯曲半径
 Bend radius wires	导线弯曲半径
+Bends without an emergency luminaire within {} m: {}	{} m 内没有应急灯具的转弯处：{}
+Beside those of IEC 60757, e.g. LBU light blue and DBU dark blue; accepted wherever a wire colour is.	IEC 60757 代码之外的代码，例如 LBU 浅蓝色和 DBU 深蓝色；凡可填写导线颜色之处均可使用。
 Between section and page number	分节与页码之间
+Blinds	遮阳帘
+Blinds as set	遮阳帘按设定
+Blinds lowered	遮阳帘已降下
+Blinds over the year	全年遮阳帘
 Block {}	块 {}
 Blocked	卡住
 Bonding conductor	等电位联结导体
@@ -342,6 +371,10 @@ Cable passage to {}	到 {} 的电缆过孔
 Cable {}: {} cores assigned	电缆 {}：已分配 {} 根芯线
 Cables and tubes	电缆和管子
 Cables…	电缆…
+Calculate in the Lighting tab starts the calculation again	在“照明”选项卡中点击“计算”可重新开始计算
+Calculating the daylight of a year	计算全年日光
+Calculating the lighting	计算照明
+Calculation	计算
 Calculations	计算
 Calling {}…	正在调用 {}…
 Cancel / select tool / clear selection	取消 / 选择工具 / 清除所选内容
@@ -471,6 +504,7 @@ Click while moving	移动时单击
 Click, or drag it into the page	单击，或将其拖到页中
 Clicked at x {} mm, z {} mm in the floor plan of the building: a new roof window or PV array goes there.	在建筑物平面图中单击于 x {} mm，z {} mm：新的屋顶窗或光伏阵列将放在该处。
 Clipboard	剪贴板
+Clockwise on the plan: 0 looks along x	在平面图上顺时针：0 沿 x 方向看
 Close door	关闭柜门
 Close page tab	关闭页选项卡
 Close project	关闭项目
@@ -485,8 +519,10 @@ Collaboration	协作
 Collect texts from the project	从项目中收集文本
 Collision classes	碰撞类别
 Colour / cross-section	颜色 / 截面积
+Colour codes of the project	项目的颜色代码
 Colour of the items without their own	没有自身颜色的元素的颜色
 Colour the cable ducts by their fill level	按填充率为线槽着色
+Colours	颜色
 Column	列
 Column / row strips	列 / 行条
 Column labels	列标签
@@ -619,6 +655,7 @@ Cutout {} × {} mm	开孔 {} × {} mm
 Cutting allowance per end	每端下料余量
 Cycle time	周期时间
 DC leads	直流电缆
+DGP {}, {}	DGP {}，{}
 DRAFT	草稿
 DRAFT, FOR APPROVAL and APPROVED in the current language; nothing once released	当前语言的“草稿”“待批准”“已批准”；发布后不显示
 DWG import failed: {}	DWG 导入失败：{}
@@ -629,6 +666,12 @@ DXF imported as page {}: {} drawing elements, {} texts	已将 DXF 导入为页 {
 DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	已将 DXF 导入为页 {}：{} 个图形元素，{} 个文本（未导入：{}）
 Dash-dot	点划线
 Dashed	虚线
+Day	日
+Daylight	日光
+Daylight at the moment	当前时刻的日光
+Daylight autonomy	采光自主度
+Daylight of the plot	场地的日光
+Daylight over the year	全年日光
 Dead	不带电
 Decimals	小数位数
 Default	默认
@@ -725,8 +768,11 @@ Digits	位数
 Dimension	尺寸标注
 Directed T-junction: where three wires meet, names the device the two wires of the connection start from and the order of their targets	有向T型节点：在三条连接线相交处指定连接的两条导线从哪个设备出发以及目标的顺序
 Directed crossing: connects the two wires crossing there; each end of its line is wired straight on first and across second	有向交叉：连接在此交叉的两条连接线；其直线的每一端先直通再横向接线
+Direction in a chain	链中方向
 Direction of grid north, counter-clockwise seen from above from the rear of the plant (-z)	坐标北的方向，从上方看自设施后方 (-z) 逆时针
+Direction of view	视线方向
 Direction the modules face, counter-clockwise seen from above (0: towards the front)	组件朝向的方向，从上方看逆时针（0：朝前）
+Dirt on the glass	玻璃上的污垢
 Discard draft	放弃草稿
 Disconnection of distribution circuits	配电电路的切断
 Disconnection of final circuits	终端电路的切断
@@ -734,6 +780,7 @@ Distance	距离
 Distance from devices, rails and busbars	与设备、导轨和母线的距离
 Distance of signals and fluids from power	信号和流体与动力线路的距离
 Distance of the opening from the left end of the wall, seen from inside the room	从房间内看，开口距墙左端的距离
+Distance of the points	点距
 Distance of the sheet from the face it is parallel to: the length of the stand-offs of a plate	板与其所平行的面的距离：板的支座长度
 Distance to cable ducts	与线槽的距离
 Distance to the plate edge	与安装板边缘的距离
@@ -764,6 +811,7 @@ Door open	门打开
 Door opening angle	门的打开角度
 Door: {} devices, {} cutouts	柜门：{} 个设备，{} 个开孔
 Doors closed	门关闭
+Doors without an emergency luminaire within {} m: {}	{} m 内没有应急灯具的门：{}
 Dot	点
 Double door	双开门
 Double-click	双击
@@ -866,6 +914,9 @@ Ellipse	椭圆
 Embed as document page	嵌入为文档页
 Embeds a file (PDF, Word, Excel, image …) as a page	将文件（PDF、Word、Excel、图像 …）作为页嵌入
 Embeds the file in the project (replaces the current one)	将文件嵌入项目中（替换当前文件）
+Emergency	应急
+Emergency lighting	应急照明
+Emergency unit	应急装置
 Enclosure system	机柜系统
 Enclosure {} added	已添加机柜 {}
 Enclosure {} added in room {}	已在房间 {1} 中添加机柜 {0}
@@ -880,6 +931,8 @@ Enter coordinates…	输入坐标…
 Entry	条目
 Esc	Esc
 Estimated air temperature in front of the mounting plate (power loss of the devices, climate)	安装板前方的估算空气温度（设备功率损耗、温控）
+Estimated from the luminous flux of its part	根据其部件的光通量估算
+Evenness	均匀度
 Every change of the assistant is an undo step of its own	助手的每次更改都是一个单独的撤销步骤
 Every command of the editor and of the plugins by name	按名称查找编辑器和插件的所有命令
 Every connection gets one number for all its wires; the two sides of a terminal are separate connections.	每个连接的所有导线使用同一个编号；端子的两侧是独立的连接。
@@ -935,6 +988,7 @@ Field	字段
 Field (name, description, company, creator, date, revision) or project property	字段（name、description、company、creator、date、revision）或项目属性
 Field cables	现场电缆
 Field length	字段长度
+Field of luminaires	灯具阵列
 Field widths and rows of meter and distribution cabinets	电表箱和配电柜的列宽和排数
 Field; tech:<name> for tech data of parts, prop:<name> for project properties	字段；tech:<名称> 表示部件的技术数据，prop:<名称> 表示项目属性
 Fields	列
@@ -963,6 +1017,7 @@ Finish or cancel the drawing, then back to selecting	完成或取消绘制，然
 Finished changes of a project opened from the project server are saved to it by themselves; input under way is saved once it is finished. Locks are kept. Save (Ctrl+S) still saves at once.	从项目服务器打开的项目，其已完成的更改会自动保存到服务器；正在进行的输入在完成后保存。锁定保持不变。保存 (Ctrl+S) 仍会立即保存。
 First row	第一行
 Fit all plastic covers	安装所有塑料盖板
+Fit level	适应楼层
 Fit page	适合页面
 Fits {}	适配 {}
 Fitted	已安装
@@ -980,6 +1035,7 @@ For	用于
 For pages that choose none; before the plot frame's title block and the project default.	用于未选择标题栏的页；优先于图框的标题栏和项目默认值。
 For parts without Stock length; longer profiles have to be joined	适用于无 Stock length 的部件；更长的型材必须拼接
 For parts without temperature data (Max temperature, Operating temperature); 0: not checked	适用于无温度数据的部件 (Max temperature, Operating temperature)；0：不检查
+For the daylight at a moment; the daylight factor is calculated without them	用于某一时刻的日光；计算采光系数时不含这些
 For the import into EPLAN parts management (P_ARTICLE_* attributes, texts in en_US)	用于导入 EPLAN 部件管理（P_ARTICLE_* 属性，文本为 en_US）
 For the pages of all sections: . gives C.1, nothing C1	对所有分节的页：. 得到 C.1，无得到 C1
 Form	形式
@@ -1009,10 +1065,13 @@ From / to	从 / 到
 From a region that contains it	来自包含它的区域
 From a template file…	来自模板文件…
 From row to row; 0: free of shade in winter	行与行之间；0：冬季无遮挡
+From the arrow	由符号方向决定
 From the function definition	来自功能定义
 From the left end	距左端
+From the light the surfaces of the room reflect to the eyes	来自房间表面反射到眼睛的光线
 From the part data	来自部件数据
 From the standard {}: copy it to change it	来自标准 {}：复制后再更改
+From the start to the exit, in the floor plan of the building; in the lighting view they are dragged, a double click on the route adds one	从起点到出口，在建筑平面图中；在照明视图中可拖动，双击路线可添加一个点
 From the top left corner of the drawing area	从绘图区域左上角起
 From – to	从 – 到
 From: {}	来自：{}
@@ -1024,6 +1083,9 @@ Function text of the functions in this column that have none of their own (devic
 Function texts	功能文本
 Functions of the parts	部件的功能
 Functions of the project data not placed yet	项目数据中尚未放置的功能
+Furniture	家具
+Furniture and task areas	家具和任务区
+Furniture, task areas and observers	家具、任务区和观察者
 Further devices	其他设备
 Further project settings	其他项目设置
 Gap	间隙
@@ -1048,6 +1110,10 @@ Getting started	入门
 Give new ID	分配新 ID
 Gives the devices whose letters do not fit the code of their class (all their functions); a tag that is taken gets the next number	为字母不符合的设备设置其类别的代码（其所有功能）；已被占用的标识符取下一个编号
 Gives the project folder a new project ID, e.g. a folder copied by hand that is to be a project of its own	为项目文件夹分配新的项目 ID，例如手动复制、要作为独立项目的文件夹
+Gives the windows of the room picked a common blind, lowers or raises their blinds or takes them away; the daylight at a moment is calculated with them	为所选房间的窗添加常见遮阳帘、降下或升起其遮阳帘，或将其移除；某一时刻的日光计算含这些遮阳帘
+Glare	眩光
+Glare from the windows	窗户眩光
+Glass	玻璃
 Global variable list with direct addresses for CODESYS, TwinCAT and others	带直接地址的全局变量列表，用于 CODESYS、TwinCAT 等
 Go back to before this request: the project and the chat	回到此请求之前的状态：项目和对话
 Go on working locally; Save saves to a local file	继续在本地工作；“保存”会保存到本地文件
@@ -1073,6 +1139,7 @@ Group in the symbol list, e.g. your company	符号列表中的组，例如你的
 Group the devices by their type (%, the type number of their part)	按类型对设备分组（%，其部件的型号）
 Groups shown	显示的组
 HEATER=yes	HEATER=yes
+Half down	降一半
 Hardware configuration and PLC tags for TIA Portal and other PLC tools	用于 TIA Portal 和其他 PLC 工具的硬件组态和 PLC 变量
 Harness {} cannot be told from another one by its tag: rename it	线束 {} 无法通过标记与另一个线束区分：请重命名
 Harness {} has blanks around its tag: remove them	线束 {} 的标记前后有空格：请删除
@@ -1086,10 +1153,13 @@ Height above sea level	海拔高度
 Height above the floor	离地高度
 Height above the mounting plate	安装板以上高度
 Height above the plate	板以上高度
+Height of its lower edge above the floor: a shelf on a wall, a cabinet that hangs	其下缘距地面的高度：墙上的搁板、悬挂的柜子
+Height of the eyes	眼睛高度
 Height of the lower edge of the modules above the ground	组件下边缘距地面的高度
 Height of the plinth, 0 without plinth	底座高度，0 表示无底座
 Height of the rod above the covering	接闪杆高出屋面的高度
 Height of the test joints above the ground	测试接头距地面的高度
+Height of the working plane above the floor	工作面距地面的高度
 Heights above floor (IEC 60204-1)	离地高度 (IEC 60204-1)
 Held while clicking, moving or scrolling. Ctrl is Cmd on macOS.	在单击、移动或滚动时按住。在 macOS 上 Ctrl 为 Cmd。
 Help	帮助
@@ -1123,12 +1193,18 @@ Hose defaults and PCT loops of the pre-planning	软管默认值和预规划的 P
 Hose number	软管编号
 Hoses and pipes	软管和管道
 Hoses rated below it are errors; 0 = not checked	额定压力低于此值的软管视为错误；0 = 不检查
+Hours of sun	日照小时数
+Hours of use	使用小时数
+Hours with glare from the windows	窗户有眩光的小时数
 How far inside the outer walls	在外墙以内的距离
+How far it hangs below the ceiling	其在天花板下悬挂的距离
 How far outside the outer walls	在外墙以外的距离
+How far the blind is lowered from the upper edge of the window	遮阳帘从窗上缘降下的距离
 How far the enclosure door opens in the 3D view of the panel layout	柜体门在面板布局 3D 视图中打开的程度
 How fast the time of the simulation runs: slower to watch relays and timers	仿真时间经过的速度：放慢可观察继电器和时间继电器
 How the leaf opens: hinged at its left or right edge (seen from inside the room), into or out of the room, or sliding along the wall	门扇的开启方式：铰链在左侧或右侧边缘（从房间内看），向房间内或向外开，或沿墙推拉
 How the wire is terminated at this end; by default as chosen for the connection point or its device, otherwise as the layout sets ferrules	导线在此端的端接方式；默认按连接点或其设备的选择，否则按布局的管型端子设置
+How thick the outer walls of the room are: the openings of its windows are as deep and hide part of the sky	房间外墙的厚度：其窗的洞口同样深，并遮挡一部分天空
 How wires jump over the wires they cross, how T-connections are marked and whether moved items route their connections anew	导线如何跳过所交叉的导线、T 形连接如何标记，以及移动的项目是否重新布线其连接
 IP / bus address	IP / 总线地址
 ISO 639-1 language code	ISO 639-1 语言代码
@@ -1136,6 +1212,7 @@ Identifiers	标识符
 Identifiers in use that are not defined are reported by the check.	检查会报告已使用但未定义的标识符。
 Identifiers of the structure management	结构标识符管理的标识符
 Identifying letters	标识字母
+Illuminance outside	室外照度
 Image drawn when the part has no picture	部件没有图片时绘制的图像
 Images (PNG, JPEG)	图像（PNG、JPEG）
 Image…	图像…
@@ -1173,8 +1250,11 @@ Imported {} title blocks and {} report schemes	已导入 {} 个标题栏和 {} �
 Imported {}. Not imported: {}	已导入 {}。未导入：{}
 Importing {} from the parts server…	正在从部件服务器导入 {}…
 Import…	导入…
+In a chain an incoming point refers to the previous page, an outgoing one to the next. From the arrow: to the right or down is outgoing.	在链中，进入点引用上一页，引出点引用下一页。由符号方向决定：向右或向下为引出。
 In development: not released yet	开发中：尚未发布
+In emergency operation	应急运行时
 In every section counting starts again after the section number (2.3.1).	在每个分节中，编号在分节号之后重新开始 (2.3.1)。
+In half of the hours	在一半的小时内
 In review	审阅中
 In strip order; PE and other non-numeric terminals keep their designation	按端子排顺序；PE 和其他非数字端子保留其标识
 In the browser only services that allow requests from web pages work (Anthropic does; for Ollama set OLLAMA_ORIGINS).	在浏览器中，只有允许网页请求的服务才可用（Anthropic 允许；Ollama 需设置 OLLAMA_ORIGINS）。
@@ -1184,6 +1264,7 @@ In the middle of the front or right slope, on a flat roof tilted towards the fro
 In the project	项目中
 In the structure of the current page	在当前页的结构中
 Include manually set numbers	包括手动设置的编号
+Incoming point	进入点
 Increment	步长
 Index	索引
 Indices	索引
@@ -1223,6 +1304,8 @@ Invert horizontally	水平反转
 Invert the direction of panning by scrolling	反转滚动平移的方向
 Invert vertically	垂直反转
 Inverter or charge controller (devices with PV input data)	逆变器或充电控制器（带光伏输入数据的设备）
+Isolines	等值线
+It stands through the working plane: the points in it are no part of the plane	它穿过工作面：其中的点不属于该平面
 It takes the place of the bundled template of this name.	它将取代同名的内置模板。
 Items copied: {}	已复制的元素：{}
 Items copied: {} (devices left out: {}, a device is placed once)	已复制的元素：{}（省略的设备：{}，设备只放置一次）
@@ -1232,6 +1315,8 @@ Items on the layer	图层上的元素
 Items pasted: {}	已粘贴的元素：{}
 Items with an anchor keep it; the others are inserted relative to the click.	带锚定的元素保留其锚定；其他元素相对于单击位置插入。
 Items, devices, placements, connections, wires and documents in one JSON file for systems without a connector	将物料、设备、放置、连接、导线和文档放在一个 JSON 文件中，供没有接口的系统使用
+Its middle band is half as wide; a wider route is an open area or several routes	其中间带宽度为一半；更宽的路线是开放区域或多条路线
+Its middle in the floor plan of the room	其在房间平面图中的中心
 Its pages and subsections go to the section above	其页和子分节移到上级分节
 Its pages replace the pages taken out	其页替换已移出的页
 Join collinear wires	合并共线导线
@@ -1246,6 +1331,7 @@ Keep on this page	保留在此页
 Keep sub-pages (3.a, 3.1) with the page before	子页 (3.a, 3.1) 保持在前一页之下
 Keep the degree of protection	保持防护等级
 Keep the key in the credential store of the system; otherwise it lasts until the editor closes	将密钥保存在系统的安全存储中；否则在编辑器关闭前有效
+Keep the luminaires on the ceiling	将灯具保留在天花板上
 Keep this route when recalculating, as long as it is still possible	重新计算时保留此布线（只要仍然可行）
 Keeps the page where it is: cross references and jumps from the navigators open their target in a second page	保持页不变：交叉引用和导航器中的跳转在第二页中打开其目标
 Kept changes	保留的更改
@@ -1264,6 +1350,7 @@ Labeling scheme	标记方案
 Landscape	横向
 Large dot	大圆点
 Larger texts and buttons for a touch screen at the workbench	为工作台触摸屏提供更大的文字和按钮
+Largest	最大值
 Largest mesh	最大网格
 Last save confirmed by the project server: {}	项目服务器确认的上次保存：{}
 Last {} s	最近 {} s
@@ -1307,6 +1394,10 @@ Level of this kind of message	此类消息的级别
 Level {} added to building {}; new rooms go onto it	已向建筑物 {1} 添加楼层 {0}；新房间将放在该层
 Level {} of building {}	建筑 {1} 的楼层 {0}
 Library	库
+Lighting calculation: the rooms of a level with their luminaires and the calculated illuminance as a map	照明计算：楼层的房间及其灯具，以及作为分布图的计算照度
+Lighting data	照明数据
+Lighting results	照明结果
+Lighting view	照明视图
 Lightning protection	防雷
 Lightning protection of building {}	建筑物 {} 的防雷
 Like two fingers	与双指相同
@@ -1352,8 +1443,15 @@ Looking for updates…	正在检查更新…
 Looks for a new release of OpenECraft on GitHub; Settings › Updates decides whether it is installed in the background	在 GitHub 上查找 OpenECraft 的新版本；设置 › 更新 决定是否在后台安装
 Loop	回路
 Lower edge	下边缘
+Lowered	已降下
 Lowest fault current	最小故障电流
 Lowest: the highest open-circuit voltage	最低：最高开路电压
+Luminaires that shine in emergency operation: {}	应急运行时发光的灯具：{}
+Luminaires that shine, and those that stay dark for lack of data	发光的灯具，以及因缺少数据而保持不亮的灯具
+Luminaires: {} ({} × {}), {} lx on average, but the uniformity is only {}	灯具：{} ({} × {})，平均 {} lx，但均匀度仅为 {}
+Luminaires: {} ({} × {}), {} lx on average, uniformity {}	灯具：{} ({} × {})，平均 {} lx，均匀度 {}
+Luminance of the background	背景亮度
+Luminous flux this luminaire gives in emergency operation with an emergency unit of its own, whatever its part says; 0: as its part says	此灯具在应急运行时使用自带应急装置给出的光通量，不论其部件如何规定；0：按其部件的规定
 Macro boxes	宏边框
 Macro boxes ({})	宏边框 ({})
 Macro saved to the library	宏已保存到库
@@ -1366,6 +1464,7 @@ Main part of the device	设备的主部件
 Main working window	主工作窗口
 Make the selected elements of this project equal to the compared ones	使此项目中的所选元素与比较对象一致
 Maker	制造商
+Makes a year up for the place of the plot of clear, partly cloudy and overcast days: enough to compare rooms, not the weather of the place	为场地所在地合成一年，由晴天、多云和阴天组成：足以比较房间，但不代表当地的气象
 Makes the current page content of the option	将当前页设为该选项的内容
 Makes the text of the user interface lighter in the dark theme and darker in the light theme	在深色主题中使界面文字更浅，在浅色主题中使其更深
 Manage plugins	管理插件
@@ -1395,6 +1494,7 @@ Measure	测量
 Measure in the site plan: click two points for the distance, how far east and north and the direction from north	在总平面图中测量：单击两点以获得距离、东向和北向偏移以及自北的方向
 Measured	测量值
 Measures against common cause failure (at least 65 points)	防止共因失效的措施（至少 65 分）
+Median illuminance outside	室外照度中位数
 Merge a symbol library file	合并符号库文件
 Merged with the parts already known: {}	已与已知部件合并：{}
 Message	消息
@@ -1402,6 +1502,7 @@ Messages	消息
 Messages ({})	消息 ({})
 Messages of this session	本次会话的消息
 Middle	中间
+Middle band	中间带
 Middle button	中键
 Middle of the PV array in the floor plan of the building	光伏阵列在建筑平面图中的中心
 Middle of the PV array in the plant	光伏阵列在设施中的中心
@@ -1419,6 +1520,8 @@ Modifier keys	组合键
 Module area	组件面积
 Module part; its size comes from the part	组件部件；尺寸来自部件
 Modules on top of each other on a table	一个支架上上下叠放的组件
+Moment	时刻
+Month	月
 Motions	运动
 Motor protection switches, circuit breakers and other main functions list their auxiliary contacts	电动机保护开关、断路器和其他主功能列出其辅助触点
 Motors feed the short circuit	电机馈入短路
@@ -1488,6 +1591,7 @@ New block	新建块
 New cable	新建电缆
 New change request	新建变更请求
 New chat	新对话
+New colour code	新建颜色代码
 New cover sheet	新建封面
 New devices get the letters of the scheme; the check compares the tags with it	新设备采用方案的字母；检查将标识符与方案比较
 New document page…	新建文档页…
@@ -1551,6 +1655,8 @@ Next wire	下一条导线
 No PLC cards in the project.	项目中没有 PLC 卡件。
 No PLC inputs / outputs placed.	未放置 PLC 输入 / 输出。
 No accessories: glands, connectors, shield clamps … go into the bill of materials and are checked against the cable.	无附件：密封接头、连接器、屏蔽夹 … 会计入物料清单，并根据电缆进行检查。
+No blind	无遮阳帘
+No blinds	无遮阳帘
 No bus systems.	没有总线系统。
 No busbar	无母线
 No cable passage to {}: wires to it are not routed	没有到 {} 的电缆过孔：到该机柜的导线不布线
@@ -1565,6 +1671,7 @@ No differences to {}.	与 {} 无差异。
 No document embedded	未嵌入文档
 No dot: plain T	无圆点：普通 T 形
 No earth electrode yet: a foundation earth electrode in the foundation slab, a ring earth electrode round the walls or earth rods.	尚无接地极：基础底板内的基础接地极、墙体周围的环形接地极或垂直接地极。
+No emergency luminaire within {} m of the exit	出口 {} m 内没有应急灯具
 No enclosure yet – create one with New enclosure, or a room for cabinets with New room.	还没有机柜 – 使用“新建机柜”创建，或使用“新建房间”创建放置机柜的房间。
 No fault	无故障
 No field cables: place the enclosures and field devices at nodes of the route network.	没有现场电缆：请将机柜和现场设备放置在布线网络的节点上。
@@ -1578,6 +1685,7 @@ No inverter	无逆变器
 No jump: plain crossing, connections have dots	无跳线：普通交叉，连接处有圆点
 No local recovery copy of these changes has been written yet	尚未写入这些更改的本地恢复副本
 No longer reported	不再报告
+No luminaire for the ceiling with a light distribution or a luminous flux is known	不知道有配光或光通量的天花板灯具
 No macros yet. Select items in a schematic and save them as a macro.	尚无宏。在原理图中选择元素并将其另存为宏。
 No modules: plug in PLC cards of the schematic.	没有模块：请插入原理图中的 PLC 卡件。
 No numbers for	不编号
@@ -1596,6 +1704,7 @@ No project is open: open or create one	没有打开的项目：打开或新建�
 No projects. Add a folder with project files.	没有项目。请添加包含项目文件的文件夹。
 No report pages to output	没有要输出的报表页
 No revision yet. Changes are tracked from the first revision on.	尚无修订。从第一个修订开始跟踪更改。
+No rooms: draw the rooms in the layout space and place luminaires on their ceilings	没有房间：请在布局空间中绘制房间，并在其天花板上放置灯具
 No routed wires: place the devices in the panel layout.	没有已布线的导线：请在安装板布局中放置设备。
 No saved workspaces yet.	尚无保存的工作区。
 No segments yet: add one, or import a CSV / Excel file.	尚无规划段：请添加一个，或导入 CSV / Excel 文件。
@@ -1611,6 +1720,9 @@ No voltage: no source reaches this wire	无电压：没有电源到达此导线
 Node	节点
 None – draw it with the redline / greenline tools of the toolbar.	无 – 使用工具栏中的红线 / 绿线工具绘制。
 None – editing a page or the project data locks it.	无 – 编辑页或项目数据时会将其锁定。
+None: it stays dark	无：保持不亮
+None: no daylight comes into the room	无：房间没有日光进入
+None: the room is calculated empty	无：房间按空房间计算
 Not a page template file: {}	不是页模板文件：{}
 Not a point: type x y, @dx dy, @length<angle or !x y	不是点：请输入 x y、@dx dy、@长度<角度 或 !x y
 Not a symbol library: {}	不是符号库：{}
@@ -1646,15 +1758,21 @@ Numbering	编号
 Numbers removed from {} wires	已移除 {} 条导线的编号
 Numeric	数值
 Object	对象
+Observer	观察者
 Of the outer diameter, as laid fixed	外径的倍数，固定敷设
 Of the outer diameter; pipes are bent with elbows of one and a half diameters	外径的倍数；管道用一倍半直径的弯头弯曲
+Off: over a year of weather the blinds are as set in the hours in which the sun shines on the working plane, and raised in the others. On: they stay as set all year	关：全年气象下，遮阳帘在阳光照到工作面的小时内按设定，其余时间升起。开：全年保持设定
+Off: the clocks run in the time zone the longitude of the plot lies in. On: what they are ahead of UTC is typed, summer time counted in	关：时钟按场地经度所在的时区运行。开：输入其相对 UTC 提前的小时数，含夏令时
 Offer it again	重新提供
 Offset from one row to the next: downwards for lists, sideways for rows side by side	从一行到下一行的偏移：列表向下，并排的行向侧面
 Older version: {}	较旧版本：{}
 Ollama (on this computer)	Ollama（在此计算机上）
 On a touch screen and a trackpad. Pan only: pinching does not zoom; zoom only: scrolling with two fingers on a trackpad zooms too, where the system tells trackpads apart. One finger works like the left mouse button.	适用于触摸屏和触控板。仅平移：捏合不缩放；仅缩放：在系统能区分触控板时，双指在触控板上滚动也会缩放。单指的作用与鼠标左键相同。
 On a touch screen; trackpads leave three-finger gestures to the system.	适用于触摸屏；触控板的三指操作由系统处理。
+On a wall: it is moved in the layout space	在墙上：在布局空间中移动
+On half of the working plane	工作面一半
 On startup	启动时
+On the centre line, straight from the luminaires that shine in emergency operation	在中心线上，直接来自应急运行时发光的灯具
 On the roof, joined to the air-termination conductors; move it to its place	在屋顶上，连接到接闪导体；将其移到所需位置
 One leaf	单扇
 One level down	下移一级
@@ -1726,6 +1844,7 @@ Opening	开口
 Opening angle of the door in the 3D view	3D 视图中门的打开角度
 Opening in the mounting plate / door: click two corners (round: in the properties)	安装板 / 柜门中的开口：单击两个角点（圆形：在属性中设置）
 Opening {}…	正在打开 {}…
+Openings	开孔
 Opens	开启方式
 Opens its properties (in the 3D view: turns the view to it)	打开其属性（在三维视图中：将视图转向它）
 Opens the downloaded disk image: drag OpenECraft into Applications	打开已下载的磁盘映像：将 OpenECraft 拖到“应用程序”中
@@ -1750,6 +1869,8 @@ Other values ({})	其他值 ({})
 Otherwise from the plant layout, or next to the other line-ups	否则根据工厂布局放置，或放在其他柜排旁边
 Out since {} (pages locked)	自 {} 起已移出（页已锁定）
 Outer diameter (e.g. 8 mm) or DN	外径（例如 8 mm）或 DN
+Outer walls	外墙
+Outgoing point	引出点
 Outlets	插座
 Outlets, switches, heating	插座、开关、供暖
 Outline	轮廓
@@ -1844,13 +1965,18 @@ Parts store	部件库
 Parts with functions: the device gets the part, its first function is placed.	带功能的部件：设备获得该部件，并放置其第一个功能。
 Parts: {}	部件：{}
 Paste	粘贴
+Patches of sunlight	阳光斑
 Path for cables, tubes or wires over the plate: click the corners, double-click or Enter to finish	安装板上方电缆、管子或导线的路径：单击各拐点，双击或按 Enter 完成
 Path function text	路径功能文本
 Pattern	阵列
 Pattern…	阵列…
 Pause	挂起
 Peak power	峰值功率
+People cross the room without a marked route: its floor less a border of 500 mm has to keep 0.5 lx in emergency operation	人们无标记路线穿过房间：应急运行时其地面减去 500 mm 的边缘须保持 0.5 lx
 Pick a part in the list.	请在列表中选择部件。
+Pick a room in the lighting view first	请先在照明视图中选取房间
+Pick a room or a luminaire in the lighting view	请在照明视图中选取房间或灯具
+Picks it in the lighting view	在照明视图中选取它
 Picture of	图片来源
 Pie of a circle: centre, start point and end point	扇形：圆心、起点和终点
 Pin to the top of the list	固定到列表顶部
@@ -1912,6 +2038,7 @@ Plugin commands	插件命令
 Plugins add commands, checks, reports and exports. External plugins are loaded from the folders in the environment variable {} (one subfolder with a plugin.json per plugin).	插件可添加命令、检查、报表和导出。外部插件从环境变量 {} 中的文件夹加载（每个插件一个包含 plugin.json 的子文件夹）。
 Plus and minus leads from the modules to the inverter	从组件到逆变器的正极和负极电缆
 Points	点
+Points of the centre line	中心线的点
 Polygon	多边形
 Polyline	多段线
 Polyline / rectangle	多段线 / 矩形
@@ -1931,6 +2058,7 @@ Position: {} %	位置：{} %
 Positions are relative to the lower right corner of the symbol.	位置相对于符号的右下角。
 Post distance	立柱间距
 Posts	立柱
+Potential continues through the poles	电位穿过极
 Potential {}	电位 {}
 Potential: {}	电位：{}
 Power and current of the loads of the mains (motors, drives, heaters, power supplies, transformers), the load of each protective device, the demand with the diversity factor and the load budget of the power supplies.	电网负载（电机、驱动器、加热器、电源装置、变压器）的功率和电流、每个保护设备的负载、按同时系数计算的需求以及电源装置的负载预算。
@@ -1994,17 +2122,22 @@ Put into the schematic	加入原理图
 Put into the vault	放入 Vault
 Put the pane back into the main window	将窗格放回主窗口
 Put the pane back into the workspace	将窗格放回工作区
+Puts a desk, a shelf, a partition or a machine into the room picked in the lighting view: a box that shades the light and reflects it	在照明视图所选房间中放置办公桌、搁板、隔断或机器：一个遮挡并反射光线的长方体
 Puts a pane hidden to an edge back into the workspace	将隐藏到边缘的窗格放回工作区
+Puts a regular field of the luminaire chosen in the pane Lighting data on the ceiling of the room picked: the smallest one that reaches the required illuminance	在所选房间的天花板上放置在“照明数据”窗格中所选灯具的规则阵列：达到所要求照度的最小阵列
+Puts an observer into the room picked in the lighting view: someone at a place who looks one way, where the glare of the luminaires is rated (UGR); a room without observers is rated at assumed seats	在照明视图所选房间中放置观察者：在某处朝一个方向看的人，其灯具眩光被评级 (UGR)；没有观察者的房间按假定座位评级
 Puts every device of the simulation back to rest and its time to zero	将仿真的所有设备恢复到初始状态，并将仿真时间重置为零
 Puts the DXF / DWG drawing of another trade under the page, linked to its file and placed by its origin at the page's scale; its elements cannot be edited	将其他专业的 DXF / DWG 图纸放在页下方，与其文件关联，按其原点以页的比例放置；其元素无法编辑
 Puts the page back into the main window	将页面放回主窗口
 Puts the project into the folder it was opened from	将项目放入打开时所在的文件夹
+Puts the smallest regular field of this luminaire that reaches the required illuminance on the ceiling of the room	在房间天花板上放置此灯具达到所要求照度的最小规则阵列
 Quick guide	快速指南
 Quit	退出
 R/X of the supply	电源 R/X
 Radius	半径
 Rail raised on standoffs above the plate (devices on it move up)	安装导轨通过支撑件抬高于安装板之上（其上的设备随之上移）
 Rails, ducts and busbars shorter than this are hard to cut	短于此长度的导轨、线槽和母线难以切割
+Raised	已升起
 Rated current of the supply	电源进线的额定电流
 Read a file of the other system (CSV or JSON) and review the changes	读取其他系统的文件（CSV 或 JSON）并审阅更改
 Readdress card	重新为卡件分配地址
@@ -2014,6 +2147,7 @@ Reading the reference drawings	正在读取参考图纸
 Reads a new revision from another file and links that file	从另一个文件读取新版本并关联该文件
 Reads the linked file again: placement and the layers switched stay	重新读取关联文件：放置和已切换的图层保持不变
 Reads the linked files of the reference drawings again; placement and the layers switched stay	重新读取参考图纸的关联文件；放置和已切换的图层保持不变
+Reads the year of weather of a place from a weather file (EPW): the sun and the sky of each of its 8760 hours	从气象文件 (EPW) 读取某地一年的气象：其 8760 小时中每小时的太阳和天空
 Real length per millimetre on the page, e.g. 10 for a 1:10 drawing	页上每毫米对应的实际长度，例如 1:10 图纸为 10
 Real length per millimetre on the page: the sizes of shapes are shown in it, new dimensions measure in it	页上每毫米对应的实际长度：形状尺寸按此显示，新尺寸标注按此测量
 Real time	实时
@@ -2033,6 +2167,7 @@ Reference drawing {} read again: {} drawing elements (not shown: {})	参考图�
 Reference drawing…	参考图纸…
 Reference point	参考点
 Reference point placed at x {} m, z {} m; enter its coordinates in the Buildings pane	参考点已放置在 x {} m、z {} m；请在建筑窗格中输入其坐标
+Reflectance	反射率
 Refresh example catalog parts (GEN.*)	刷新示例目录部件 (GEN.*)
 Rejected and closed ones too	包括已拒绝和已关闭的
 Relative column width	相对列宽
@@ -2124,6 +2259,7 @@ Report name (page heading)	报表名称（页标题）
 Report with all harness wires	包含所有线束导线的报表
 Representation	表示方式
 Requester	请求人
+Required in the surroundings	周边要求
 Reservation	预留
 Reservations	预留
 Reserve per cable end	每个电缆端的余量
@@ -2169,17 +2305,18 @@ Risers	踏步数
 Rod holder	接闪杆支架
 Roof pitch	屋顶坡度
 Roof window	屋顶窗
+Roof window, {}	屋顶窗，{}
 Roof windows	屋顶窗
 Roof {} of building {}	建筑物 {1} 的屋顶 {0}
 Roof {} of building {}: the layout properties add a PV array or a roof window where it was clicked	建筑物 {1} 的屋顶 {0}：布局属性会在单击处添加光伏阵列或屋顶窗
 Roofs	屋顶
-Room	房间
 Room added on level {}: drag its walls or draw new ones in the floor plan, put cabinets into it in their properties	已在楼层 {} 添加房间：在平面图中拖动其墙壁或绘制新墙，在机柜属性中将机柜放入其中
 Room added: drag its walls or draw new ones in the floor plan, put cabinets into it in their properties	已添加房间：在平面图中拖动其墙壁或绘制新墙，在机柜属性中将机柜放入其中
 Room {} now stands on level {}	房间 {} 现在位于楼层 {}
 Room {} taken out of the building; it stays where it stands	房间 {} 已移出建筑物，位置不变
 Rooms found smaller than this are left out (a WC or a closet may be smaller than 1 m²)	小于此值的房间将不会保留（WC 或储藏室可能小于 1 m²）
 Rooms under sloped ceilings (lowest – highest ceiling)	斜顶下的房间（最低 – 最高顶棚）
+Rooms whose use asks for daylight need a daylight factor of {} %: {} lx at this illuminance outside	用途要求日光的房间需要 {} % 的采光系数：此室外照度下为 {} lx
 Rotate	旋转
 Rotate (selection or symbol being placed)	旋转（所选内容或正在放置的符号）
 Rotate what is being moved	旋转正在移动的对象
@@ -2290,12 +2427,14 @@ Search number, description, maker	搜索编号、描述、制造商
 Search the enclosures of the parts database and the catalogs for a new one	在部件数据库和目录中搜索新机柜
 Search the parts server by catalog, product group and technical data, add parts and check the database for updates	按目录、产品组和技术数据搜索部件服务器，添加部件并检查数据库更新
 Search…	搜索…
+Seated	坐姿
 Second channel	第二通道
 Second page	第二页
 Second page below	第二页在下方
 Second page in new window	第二页在新窗口中
 Second page on the right	第二页在右侧
 Seconds from a change to its automatic save (10 to 600)	从更改到自动保存的秒数（10 到 600）
+Section of its first page	第一页所在的分节
 Section properties	分节属性
 Section properties…	分节属性…
 Section {} is now section {}	分节 {} 现在是分节 {}
@@ -2355,6 +2494,7 @@ Settings…	设置…
 Several windows lie under the pointer: click the one to drop the page into and drag the page again.	指针下有多个窗口：请单击要放入该页的窗口，然后再次拖动该页。
 Shade every second row	隔行加底色
 Share of the capacity kept free for later additions	为日后扩展保留的容量比例
+Share of the working plane that has it	具备该值的工作面占比
 Shared project {} – revision {}, user {}	共享项目 {} – 修订 {}，用户 {}
 Shield	屏蔽
 Shield pigtail	屏蔽辫线
@@ -2408,14 +2548,31 @@ Shows	显示
 Shows a second page of the project below the page, with its own zoom; the page clicked last is the one the ribbon works on	在页的下方显示项目的第二页，具有自己的缩放；功能区作用于最后单击的页
 Shows a second page of the project in a window of its own, to move to another monitor	在单独的窗口中显示项目的第二页，可移到另一台显示器
 Shows a second page of the project on the right of the page, with its own zoom; the page clicked last is the one the ribbon works on	在页的右侧显示项目的第二页，具有自己的缩放；功能区作用于最后单击的页
+Shows all rooms of the level in the lighting view	在照明视图中显示该楼层的所有房间
 Shows it in the other view: the panel layout or the schematic	在另一个视图中显示：安装板布局或原理图
 Shows the 3D view of the panel layout in a window of its own, to move to another monitor and maximize	在单独的窗口中显示机柜布置的 3D 视图，可移到另一台显示器并最大化
 Shows the differences of your version to the open project; selected ones can be taken over	显示你的版本与打开的项目之间的差异；可以接受所选的差异
+Shows the escape route in the lighting view	在照明视图中显示该疏散路线
+Shows the glare rating (UGR) at the assumed seats of the rooms without observers, each looking the way the luminaires glare most	显示没有观察者的房间在假定座位处的眩光评级 (UGR)，每个座位朝灯具眩光最强的方向看
+Shows the illuminance at the points of the calculation, lx	显示计算点处的照度，单位 lx
+Shows the illuminance on the working plane as bands of colour	以色带显示工作面上的照度
+Shows the levels beside each other, in 3D as they stand	并排显示各楼层，三维按其实际位置
+Shows the lines of equal illuminance between the bands	显示色带之间的等照度线
 Shows the next tab of the tabs the pane in use is one of	显示正在使用的窗格所在选项卡组中的下一个选项卡
+Shows the observer in the lighting view	在照明视图中显示该观察者
 Shows the page and the 3D view side by side in this workspace	在此工作区中并排显示页面和 3D 视图
 Shows the page as a second page in a window of its own, to move to another monitor	将该页作为第二页显示在单独的窗口中，可移到另一台显示器
 Shows the page in a window of its own with the ribbon, to move to another monitor; edits stay in step with the main window	在单独的窗口中显示页面及功能区，可移到另一台显示器；编辑与主窗口保持同步
 Shows the properties saved on the project server; you change them here if you may and nobody has locked the project data	显示项目服务器上保存的属性；如果您有权限且没有人锁定项目数据，可在此处更改
+Shows the room in the lighting view	在照明视图中显示该房间
+Shows the rooms by day at the moment of the plot, the luminaires off: the illuminance on their working planes under the sun where it stands then and the sky of that hour, with the patches of sunlight on floors and walls	显示场地所定时刻白天的房间，灯具关闭：工作面上的照度，取决于太阳此时所在位置和该小时的天空，含地面和墙上的阳光斑
+Shows the rooms by day, the luminaires off: the daylight factor on their working planes, the share in percent of the light under an overcast sky that comes in through the windows	显示白天的房间，灯具关闭：工作面上的采光系数，即阴天天空下通过窗进入的光线的百分比
+Shows the rooms in 3D with the illuminance of their ceilings, walls and floors as colours	以三维显示房间，其天花板、墙和地面的照度以颜色表示
+Shows the rooms in emergency operation: the light on their floors straight from the luminaires that shine then, on a scale of its own	显示应急运行时的房间：此时发光的灯具直接照在地面上的光线，采用独立的刻度
+Shows the rooms over the year of weather of the plot: at each point of their working planes the hours of the year in which the sun shines on it, the blinds raised	显示场地全年气象下的房间：工作面上每个点一年中阳光照到它的小时数，遮阳帘升起
+Shows the rooms over the year of weather of the plot: at each point of their working planes the share in percent of the hours of use in which the daylight alone reaches the required illuminance	显示场地全年气象下的房间：工作面上每个点仅靠日光即达到要求照度的使用小时百分比
+Shows the rooms with their luminaires and the daylight together: the illuminance on their working planes at the illuminance outside of the plot under an overcast sky	显示房间的灯具和日光合在一起的结果：场地在阴天天空下的室外照度时工作面上的照度
+Shows the task area in the lighting view	在照明视图中显示该任务区
 Shows the window in use full screen; F11 again ends it	以全屏显示正在使用的窗口；再按 F11 退出
 Side walls, rear wall, roof and bottom seen from the outside: fans, cable glands, cutouts	从外部看到的侧板、后板、顶板和底板：风扇、电缆密封接头、开孔
 Sign in in the Project server pane; the project opens afterwards	在“项目服务器”窗格中登录；之后项目将打开
@@ -2434,9 +2591,13 @@ Size {} × {} mm	尺寸 {} × {} mm
 Sizes at the scale of the page, {}	按页面比例的尺寸，{}
 Skip	跳过
 Skip this version	跳过此版本
+Sky	天空
+Slat distance	叶片间距
+Slat width	叶片宽度
 Slot	槽
 Slot depth	开槽深度
 Slots	插槽
+Smallest	最小值
 Smallest cross-section of control circuits	控制电路的最小截面积
 Smallest cross-section of power circuits	主电路的最小截面积
 Smallest room	最小房间
@@ -2444,6 +2605,7 @@ Socket outlets, data and antenna outlets	电源插座、数据和天线插座
 Solid	实线
 Some of your changes were not taken by the project server. Your version stays in the Project server pane, also after discarding.	项目服务器未接受你的部分更改。即使丢弃后，你的版本仍保留在项目服务器窗格中。
 Some wires have no length: place their devices in the panel layout or set the field length.	部分导线没有长度：请在安装板布局中放置其设备或设置字段长度。
+Someone at a place who looks one way: the glare of the luminaires is rated there, and no longer at assumed seats	在某处朝一个方向看的人：在此评定灯具眩光，不再在假定座位处评定
 Sort by designation	按标识排序
 Sort order	排序顺序
 Sort pages by designation	按标识对页排序
@@ -2460,12 +2622,12 @@ Speed: {} %	转速：{} %
 Split down	向下拆分
 Split project	拆分项目
 Split right	向右拆分
-Stairs	楼梯
 Stamp	水印
 Standard form of the report	报表的标准表单
 Standard size	标准尺寸
 Standard symbols	标准符号
 Standard workspaces	标准工作区
+Standing	站姿
 Standoff height	支撑高度
 Star a command in Plugin commands to pin it here	在插件命令中点击星标即可将命令固定到此处
 Star: the first point refers to all, the others to it	星形：第一个点引用所有点，其他点引用第一个点
@@ -2485,10 +2647,13 @@ Stock length	库存长度
 Stop placing for this device	停止为此设备放置
 Stop request	停止请求
 Stop the check at once; the results shown stay those of an earlier state until the next change	立即停止检查；在下次更改之前，显示的结果仍属于较早的状态
+Stopped	已停止
 Stopped after {} requests to the model. Send a message to go on.	向模型发出 {} 个请求后已停止。发送消息以继续。
+Stops the calculation of the lighting; Calculate in the Lighting tab starts it again	停止照明计算；在“照明”选项卡中点击“计算”可重新开始
 Stratification (factor c)	温度分层（系数 c）
 Strings	组串
 Strings of this kind in parallel	此类组串并联数
+Strip along the walls that is no part of the working plane	沿墙的、不属于工作面的带
 Strip on the rail	安装导轨上的端子排
 Strip {} mm	剥线 {} mm
 Strips / plugs	端子排 / 插头
@@ -2511,9 +2676,16 @@ Subproject {} inserted: {} pages replaced by {}	已插入子项目 {}：{} 页�
 Subprojects	子项目
 Subsystem {}	子系统 {}
 Suggested texts	建议文字
+Sum of the prices	价格合计
 Sums the column in a row below the last row of the report	在报表最后一行下方的一行中对该列求和
+Sun	太阳
+Sun in the room on this day	当天房间内的阳光
+Sun on the working plane	工作面上的阳光
+Sun {}° above the horizon, {}° from north	太阳高度角 {}°，方位角（自北起）{}°
+Sunrise {}, sunset {}	日出 {}，日落 {}
 Supply and conditions	电源进线和条件
 Surge protection	浪涌保护
+Surroundings	周边
 Swing frames out	转出旋转框架
 Swing the enclosure door open or shut (door devices and their wires move with it)	打开或关闭机柜柜门（柜门设备及其导线随之摆动）
 Swing the enclosure door open or shut (door devices and their wires move with it); the angle is in the menu of a right click	打开或关闭机柜门（门上设备及其导线随之移动）；角度在右键菜单中
@@ -2559,9 +2731,12 @@ Taken into the drawing: drawn faded	已采用到图纸中：淡化显示
 Takes over the layers of a settings scheme, e.g. exported from another project	采用设置方案中的图层，例如从其他项目导出的方案
 Takes the comments as function texts (matched by address)	将注释作为功能文本采用（按地址匹配）
 Takes the connection point designations of all functions of this device from the function templates of its parts	从部件的功能模板中采用此设备所有功能的连接点标识
+Takes the point out of the route	将点从路线中移除
 Takes the rights of the role away, whatever other grants give	收回该角色的权限，不论其他授权如何
 Takes the way with the least weight: its length in grid steps, 1.2 per bend and 1.5 per wire crossed. Off: the wires stretch and keep their corners.	采用权重最小的路径：以栅格步数计的长度，每个弯折 1.2，每跨过一根导线 1.5。关闭：导线拉伸并保留其拐角。
+Takes the year of weather out of the project	将气象年从项目中移除
 Target languages	目标语言
+Task area on it	其上的任务区
 Tell me of new releases, install them when I say so	提示新版本，由我决定何时安装
 Temperature rise at the roof against the middle (IEC/TR 60890)	柜顶相对于中部的温升 (IEC/TR 60890)
 Template	模板
@@ -2594,6 +2769,7 @@ The assistant reads the project and answers; it changes nothing	助手读取项�
 The assistant sends your requests, what goes along with them (page, selection, messages of the check) and the results of its tools to the AI service you chose. Its terms decide what happens with them.	助手会将您的请求、随附内容（页、选择、检查消息）及其工具的结果发送给您选择的 AI 服务。该服务的条款决定如何处理这些内容。
 The assistant uses the AI service you connect, with your own key. Keys are kept in the credential store of the system (Windows) or for this session only; never in the settings or the project.	助手使用您连接的 AI 服务和您自己的密钥。密钥保存在系统的安全存储中（Windows）或仅在本次会话中保留；绝不会保存在设置或项目中。
 The assistant wants to change the project: {}	助手请求更改项目：{}
+The band of 500 mm around the task area, as far as it lies in the room	任务区周围 500 mm 的带，只计其位于房间内的部分
 The baselines changed meanwhile	基线在此期间已更改
 The change request is gone	变更请求已不存在
 The changes are written in English.	更改内容用英文编写。
@@ -2605,6 +2781,14 @@ The coordinates start from the page origin again	坐标重新从页面原点开�
 The copy is created from the state saved on the project server. Changes other users have not saved yet are not part of it. Sessions, locks and access rights are not copied; the original stays as it is.	副本根据项目服务器上保存的状态创建。其他用户尚未保存的更改不包含在内。会话、锁定和访问权限不会被复制；原项目保持不变。
 The crossed wires get free cores of the cable in order	穿过的导线按顺序获得电缆的空闲芯线
 The current page belongs to option {}.	当前页属于选项 {}。
+The darkest point on the edges of the band half as wide as the route: half of what the centre line asks for	宽度为路线一半的带，其边缘上的最暗点：中心线要求值的一半
+The day, the time and the sky the daylight at a moment is shown at, and where the sun stands then	显示某一时刻日光所用的日期、时间和天空，以及此时太阳所在的位置
+The daylight factor half of the working plane has to reach under an overcast sky; 0: that of the use	阴天天空下工作面一半须达到的采光系数；0：采用用途的值
+The daylight glare probability (DGP) at the seat where the windows glare most, and how it is felt	窗户眩光最强的座位处的日光眩光概率 (DGP)，及其感受
+The daylight glare probability (DGP) of the windows the observer sees, and how it is felt	观察者所见窗户的日光眩光概率 (DGP)，及其感受
+The daylight of the rooms over the year of weather of the plot is calculated sky patch by sky patch; the lighting view and the pane of the year show it when it is done.	房间在场地全年气象下的日光按天空分块逐块计算；完成后照明视图和年窗格会显示它。
+The daylight of the rooms over the year of weather of the plot: the share of the hours of use in which it alone reaches the required illuminance, the hours too dark and too bright, the hours of sun, and every hour of the year of the room picked	房间在场地全年气象下的日光：仅靠日光即达到要求照度的使用小时占比、过暗和过亮的小时数、日照小时数，以及所选房间一年中的每个小时
+The days from left to right, the hours of each from the bottom up, in the colours of the illuminance on average over the working plane; the lines mark the hours of use	各天从左到右，每天的各小时从下到上，以工作面平均照度的颜色表示；线条标出使用小时
 The device or junction box of the circuit the cable of the next device comes from: a circuit branches there	下一个设备的电缆所来自的回路设备或接线盒：回路在此分支
 The devices do not fit onto the rail	设备无法放入导轨
 The devices of the simulation with their state, voltage and current, and the scenarios of the project	仿真的设备及其状态、电压和电流，以及项目的场景
@@ -2624,7 +2808,13 @@ The file could not be imported as parts.	无法将该文件作为部件导入。
 The file is none of the formats parts are read from: CSV, JSON, BMEcat, EPLAN XML, EDZ or the ZIP package of an enclosure configurator.	该文件不属于读取部件所支持的任何格式：CSV、JSON、BMEcat、EPLAN XML、EDZ 或机柜配置器的 ZIP 包。
 The format changed while this dialog was open. Reopen it to edit the format.	此对话框打开期间格式已更改。请重新打开以编辑格式。
 The format is empty: add its first part.	格式为空：请添加第一部分。
+The glare rating of the luminaires at the seat where they glare most	灯具在眩光最强的座位处的眩光评级
 The horizontal wire	水平导线
+The hours of a year the room is in use, by its use	房间一年中的使用小时数，按其用途
+The hours of a year the sun shines on the working plane through the bare windows: on average over its points, and at the point with the most	一年中阳光通过无遮阳的窗照到工作面的小时数：其各点的平均值，以及最多处的点
+The hours of use with the blinds as they are set	遮阳帘按设定时的使用小时数
+The illuminance outside that half of the daylight hours of a year reach at the place; 0: not known, the rooms ask for the daylight factor of their use	当地一年中日光小时的一半所达到的室外照度；0：未知，房间按其用途要求采光系数
+The illuminance under the open, overcast sky at which the rooms are shown with their luminaires and the daylight together	开阔阴天天空下的照度，房间据此连同灯具和日光一起显示
 The input reads its connection again, the output follows the program	输入重新读取其连接，输出跟随程序
 The installation file {} could not be read and switches nothing	无法读取安装文件 {}，它不会更改任何设置
 The installation file {} has a value of update_check OpenECraft does not know: {}	安装文件 {} 的 update_check 值 OpenECraft 不认识：{}
@@ -2633,7 +2823,11 @@ The items are selected and moved together	这些元素将一起被选择和移�
 The items selected on the page go along with the request	页上所选对象随请求一起发送
 The key {} cannot be written in a format.	键 {} 无法写入格式。
 The last save failed: {}. Your changes are not saved on the project server; the automatic save tries again.	上次保存失败：{}。您的更改未保存到项目服务器；自动保存将重试。
+The level whose rooms the lighting view shows, or all levels beside each other	照明视图显示其房间的楼层，或并排显示所有楼层
 The levels of the pages grouped by structure: navigator, PDF bookmarks, table of contents and sorting. Without levels the pages are grouped by their whole designation.	按结构分组的页的层级：导航器、PDF 书签、目录和排序。没有层级时，页按其完整标识分组。
+The light distribution of its part	其部件的配光
+The light of the rooms is calculated in the background; until then the lighting view shows their earlier results.	房间的光线在后台计算；在此之前照明视图显示其较早的结果。
+The light of the rooms is calculated whenever they change; while it is calculated this stops it, and starts it again for the rooms left out	房间的光线在其更改时计算；计算期间此项会停止计算，并为被遗漏的房间重新开始
 The linked file changed since it was read	关联文件自读取后已更改
 The linked file is not found; the embedded copy is drawn	找不到关联文件；绘制嵌入副本
 The list changed since it was shown	列表在显示后已更改
@@ -2677,9 +2871,11 @@ The pages, page templates, plot frames and page types that chose it get the defa
 The part of the placed symbol could not be assigned.	无法分配已放置符号的部件。
 The part picture is no longer in the symbol	部件图片已不在符号中
 The parts database is shared by all projects. Parts are copied into a project when they are assigned to a device.	部件数据库由所有项目共享。将部件分配给设备时，部件会被复制到项目中。
+The plane C0 of its light distribution turns with it	其配光的 C0 平面随之转动
 The plastic cover of the panel; without it the frame, the rails and the wiring behind it are seen	面板的塑料盖板；去掉后可看到框架、导轨及其后面的接线
 The plastic covers of all panels of the field grid of this enclosure	此机柜区域网格中所有面板的塑料盖板
 The plastic covers of all panels of the field grids of every enclosure	每个机柜区域网格中所有面板的塑料盖板
+The plot has no year of weather: read a weather file of its place, or have a year made up for it	场地没有气象年：请读取其所在地的气象文件，或为其合成一年
 The plugin Buildings is switched off	插件建筑已关闭
 The plugin Devices is switched off	插件“设备”已关闭
 The plugin Field wiring is switched off	现场接线插件已关闭
@@ -2705,6 +2901,7 @@ The project data of {} is locked by {}: nothing can be copied into it.	{} 的项
 The project database needs the desktop version: the browser cannot search folders.	项目数据库需要桌面版：浏览器无法搜索文件夹。
 The project folder has a new project ID	项目文件夹已有新的项目 ID
 The project has no reference drawings	项目没有参考图纸
+The project has no rooms	项目没有房间
 The project is analysed and checked in the background; the results shown are those of an earlier state until that ends. After pages, devices or wires were added or deleted, the views that need the analysis stay empty until it is done.	项目在后台进行分析和检查；在完成之前，显示的结果属于较早的状态。添加或删除页面、设备或导线后，需要分析的视图在分析完成之前保持为空。
 The project is checked in a worker beside the page; the results shown are those of an earlier state until it ends. After pages, devices or wires were added or deleted, messages that point at a place are hidden until the project is checked again.	项目在页面旁的 worker 中检查；在完成之前，显示的结果属于较早的状态。添加或删除页面、设备或导线后，指向某个位置的消息在项目再次检查之前会被隐藏。
 The project server does not answer: changes are not saved on it until the connection is back	项目服务器无响应：在连接恢复之前，更改不会保存到服务器上
@@ -2723,7 +2920,11 @@ The report Duct and rail totals (stock bars) lists the bars of the busbar system
 The report as tables and report pages	以表格和报表页显示报告
 The report block has changed	报表块已更改
 The ribbon with the File tab replaces the menus; Ctrl+Shift+P finds any command.	带“文件”选项卡的功能区取代了菜单；Ctrl+Shift+P 可查找任意命令。
+The room has no window to the sky	房间没有通向天空的窗
+The room or luminaire picked in the lighting view: use, required illuminance, working plane and reflectances of a room; place, suspension, turn and light of a luminaire	在照明视图中选取的房间或灯具：房间的用途、要求照度、工作面和反射率；灯具的位置、悬吊、旋转和光线
+The rooms of a level with their luminaires and the calculated illuminance as a map; luminaires on the ceiling are moved here	楼层的房间及其灯具，以及作为分布图的计算照度；天花板上的灯具在此移动
 The rooms of the level side by side; click the level again for all of the plant	楼层的房间并排显示；再次单击楼层可显示整个设施
+The rooms with the illuminance and uniformity asked for and reached; a click shows the room	达到和未达到所要求照度和均匀度的房间；点击会显示该房间
 The second fault is checked at the line-to-earth voltage	二次故障按相对地电压进行检查
 The selected device is highlighted on every page: a coil with all its contacts, the other functions of the device	所选设备在所有页面上突出显示：线圈及其所有触点，以及设备的其他功能
 The selected devices side by side on the selected rail, from its left end	将所选设备从所选导轨的左端开始并排放置
@@ -2732,31 +2933,53 @@ The service answered with an error: {}	服务返回错误：{}
 The service cannot be reached: {}	无法访问服务：{}
 The service is busy or the limit of the account is reached ({}): {}	服务负载过高或已达到帐户限制（{}）：{}
 The service refused the key ({}): {}	服务拒绝了密钥（{}）：{}
+The share of the daylight that dirt leaves on the glass of the windows: 0.9 for windows that are cleaned, 1 for clean glass	窗玻璃上污垢留下的日光占比：定期清洁的窗为 0.9，洁净玻璃为 1
+The share of the fabric that is openings: there the light goes straight on, and the sun with it	织物中开孔的占比：光线和阳光从那里直接通过
+The share of the hours of use in which the daylight alone reaches the required illuminance, on average over the working plane	仅靠日光即达到要求照度的使用小时占比，为工作面上的平均值
+The share of the hours of use with disturbing glare from the windows – a daylight glare probability above 0.40 – at the seat with the most	窗户产生干扰眩光（日光眩光概率高于 0.40）的使用小时占比，在最多处的座位
+The share of the hours of use with less than 100 lx of daylight, over all points of the working plane	日光低于 100 lx 的使用小时占比，在工作面所有点上
+The share of the hours of use with more than 3000 lx of daylight, over all points of the working plane	日光高于 3000 lx 的使用小时占比，在工作面所有点上
+The share of the light that is left with aged lamps and dirty surfaces	灯具老化和表面脏污后剩余的光线占比
+The share of the light the fabric lets through in all	织物总共透过的光线占比
+The share of the light the glass lets through (light transmittance)	玻璃透过的光线占比（透光率）
+The share of the light the slats reflect	叶片反射的光线占比
+The share of the opening its frame and bars take	框架和格栅占开口的比例
+The share of the working plane where the daylight alone is enough in at least half of the hours of use	工作面上仅靠日光在至少一半使用小时内就足够的占比
 The side of {} is open	{} 的侧面是开放的
 The standard {} has a template of this name: choose another name	标准 {} 已有同名模板：请换一个名称
 The state of the save shows in the status bar and in the Project server pane: saved, not saved yet, saving, waiting for the server, failed or partly saved. The local recovery copy is kept besides; it is no save on the project server.	保存状态显示在状态栏和“项目服务器”窗格中：已保存、尚未保存、正在保存、等待服务器、失败或部分保存。本地恢复副本另行保留；它不是保存到项目服务器。
 The states of the devices and the values at the probes over the time of the simulation	仿真时间内设备的状态和测量点处的值
 The status bar counts the coordinates in steps of the grid instead of mm	状态栏以栅格步数而非毫米计算坐标
 The step of the arrow keys that move the selection: the grid size or a step of its own	移动所选内容的方向键步长：栅格大小或单独的步长
+The sun does not rise or set on this day	当天太阳不升不落
+The sun is below the horizon	太阳在地平线以下
+The sun is seen from a seat	座位上看得到太阳
 The symbol is no longer in the library	符号已不在库中
 The symbol is placed in the project	该符号已在项目中使用
 The system does not tell where the windows are: copy the page with its right-click menu › Copy to project.	系统未提供窗口的位置：请通过页的右键菜单 › 复制到项目 复制该页。
 The target languages changed meanwhile	目标语言在此期间已更改
 The terminal parts name no end brackets or end plates (tech data End bracket, End plate).	端子部件未指定终端固定件或终端盖板（技术数据 End bracket、End plate）。
 The text has an error: correct it on the Text tab to edit its elements.	文本有错误：请在“文本”选项卡中更正后再编辑其元素。
+The time on the clocks of the place: drag it through the day	当地时钟的时间：拖动它即可贯穿一天
 The timing diagram follows this value now	时序图现在跟踪此值
+The unified glare rating (UGR) of the luminaires at the seat where they glare most	灯具在眩光最强的座位处的统一眩光评级 (UGR)
+The unified glare rating (UGR) of the luminaires the observer sees, as new	观察者所见灯具的统一眩光评级 (UGR)，新灯具时
 The update failed	更新失败
 The vertical wire	垂直导线
 The web version is updated on its server.	网页版在其服务器上更新。
 The wire tool routes around symbols and other wires	导线工具绕开符号和其他导线布线
+The wires after its poles (1 to 2, 3 to 4, N to N') take the potential before them, with its colour and cross-section: the wire after a circuit breaker is still L1	其极之后的导线（1 到 2、3 到 4、N 到 N'）采用之前的电位及其颜色和截面积：断路器之后的导线仍为 L1
 The wires get the free cores of the cable in order (left to right)	导线按顺序（从左到右）获得电缆的空闲芯线
 The wires of the connection take these values again	连接的导线重新采用这些值
+The year of the room is calculated sky patch by sky patch	房间的一年按天空分块逐块计算
+The year of weather of the plot: read from a weather file (EPW), made up of typical days for its place, or taken away again	场地的气象年：从气象文件 (EPW) 读取、由其所在地的典型日合成，或再次移除
 Their places, sizes and busbars are set in the Buildings pane.	其位置、尺寸和母线在“建筑物”窗格中设置。
 Theme	主题
 There are several planned devices {} in the segment: change the tag of one of them	规划段中有多个已规划设备 {}：请更改其中一个的位号
 There are several segments {}: rename one of them	有多个规划段 {}：请重命名其中一个
 These options came along without their configurator condition, which the target does not have or does not meet: {}	这些选项已复制，但不带配置器条件，因为目标没有该条件或不满足该条件：{}
 These settings are edited in their panes:	这些设置在各自的窗格中编辑：
+They stay and shine with the field; otherwise the field takes their place	它们保留并与阵列一起发光；否则阵列取代它们
 Thickness	厚度
 Thinner air needs more air flow	空气越稀薄，所需风量越大
 This format is saved when the property is saved in the property database.	在属性数据库中保存该属性时，此格式才会保存。
@@ -2776,6 +2999,7 @@ Three-phase short-circuit current at the supply point	电源进线点的三相�
 Tilt	倾角
 Time for the way	行程时间
 Time span	时间范围
+Time zone	时区
 Time: {} s	时间：{} s
 Timing diagram	时序图
 Timing diagram (SVG)	时序图 (SVG)
@@ -2789,6 +3013,8 @@ Title or standard, e.g. VDE 0100-600	标题或标准，例如 VDE 0100-600
 To do	待完成
 Toggle corner direction while drawing wires	绘制导线时切换拐角方向
 Toggle routing around symbols (wire tool)	切换绕开符号布线（导线工具）
+Too bright	过亮
+Too dark	过暗
 Top edges	上边缘
 Top left	左上
 Top right	右上
@@ -2796,6 +3022,7 @@ Total selectivity	完全选择性
 Touch screen	触摸屏
 Transfer project parts to database	将项目部件传输到数据库
 Translate the project texts; documentation per language	翻译项目文本；按语言生成文档
+Transmittance	透射率
 Try again	重试
 Turn about the vertical, counter-clockwise seen from above (90 °: the fronts face to the right)	绕垂直轴旋转，从上方看为逆时针（90 °：正面朝右）
 Turn along a vertical conductor	沿垂直导线旋转
@@ -2809,8 +3036,13 @@ Two leaves, each hinged at its outer edge; devices on the door go with the leaf 
 Two wires must meet here at a right angle. With Auto-connect on, connection points facing its arms are wired to it.	此处必须有两条连接线直角相交。开启自动连接时，正对其分支的连接点会接到它上。
 Type a command of the editor or of a plugin by its name or a short alias (l line, rec rectangle, sa save) in the status bar and press Enter	在状态栏中按名称或短别名（l 直线，rec 矩形，sa 保存）输入编辑器或插件的命令，然后按 Enter
 Type a point and press Enter: x y in mm from the base point, @dx dy relative to the last point, @length<angle (degrees) or !x y on the page; it acts like a click of the current tool	输入一个点并按 Enter：相对基点的 x y（mm）、相对上一点的 @dx dy、@长度<角度（度）或页面上的 !x y；效果同当前工具的单击
+Typed	已输入
+Typical days	典型日
 U {} / {} / {} V, I {} A, {} kWp	U {} / {} / {} V，I {} A，{} kWp
+UGR at most {}	UGR 至多 {}
+UGR {}, at most {}	UGR {}，至多 {}
 UI scale	界面缩放
+UTC {} h	UTC {} h
 Understood	知道了
 Undo brings it back.	撤销可将其恢复。
 Undo list	撤销列表
@@ -2894,10 +3126,14 @@ Voltage: {} V DC	电压：{} V DC
 WGS 84, written into the site of IFC exports	WGS 84，写入 IFC 导出的场地
 Waiting for the model…	正在等待模型…
 Waiting for the server	等待服务器
+Wall {}, {}	墙 {}，{}
 Wall {}, {} m: drag to move it, a double-click shows it to equip it	墙 {}，{} m：拖动以移动，双击显示以进行布置
 Wall {}, {} m: the wall shown in the wall view (highlighted); drag to move it	墙 {}，{} m：墙视图中显示的墙（突出显示）；拖动以移动
+Wall {}, {}, to another room	墙 {}，{}，通向另一房间
 Wall-mounted part	墙面安装部件
 Walls	壁板
+Weather	气象
+Weather file …	气象文件…
 Web at cutouts	开孔处筋宽
 Web between holes	孔间筋宽
 Welcome to OpenECraft	欢迎使用 OpenECraft
@@ -2917,6 +3153,7 @@ Where	位置
 Where it is on its way; drag to put it there by hand	它在行程中的位置；拖动可手动将其移到该处
 Where neither wire has a termination chosen for it	两根导线都未选择端接方式时
 Where the drawing's origin lies	图纸原点所在的位置
+Where the observer is in the floor plan of the room	观察者在房间平面图中的位置
 Where the point is in the plant; y: its height above the ground level of the plant	该点在设施中的位置；y：其高于设施地面的高度
 Where the roof was clicked in the 3D view	在 3D 视图中单击屋顶的位置
 Where the structure of the device comes from: aspects equal to the structure around the symbol are inherited and follow when it moves into or out of a structure box; other aspects are the device's own and stay.	设备结构的来源：与符号周围结构相同的结构部分为继承，符号移入或移出结构框时随之改变；其他结构部分属于设备本身，保持不变。
@@ -2940,6 +3177,7 @@ Window macros inserted from now on are recorded as macro boxes.	此后插入的�
 Window macros placed on the pages (not printed)	页上放置的窗口宏（不打印）
 Window {}	窗口 {}
 Windows	窗口
+Windows of the room	房间的窗
 Wire colour	导线颜色
 Wire crossings	导线交叉
 Wire crossings…	导线交叉…
@@ -2965,6 +3203,7 @@ Wires, open cable ducts, walls in front and the other settings of Layout space �
 Wiring assistant: checklist of the wires with 3D view and progress (tablet: open the web app with #wiring)	接线助手：带 3D 视图和进度的导线检查清单（平板电脑：使用 #wiring 打开 Web 应用）
 Wiring space between devices and ducts	设备与线槽之间的接线空间
 With a user account of the server; replaces the access token	使用服务器的用户帐户；替代访问令牌
+With daylight	含日光
 With everything below it	包括其下的所有内容
 With its middle where the roof was clicked in the 3D view	中心位于在 3D 视图中单击屋顶的位置
 With the current pages; the approvals so far become void	使用当前页；之前的审批将失效
@@ -2980,6 +3219,7 @@ Work area {}	工作区 {}
 Work areas	工作区
 Workbench	工作台
 Working	工作中
+Working plane with it in half of the hours	工作面，其在一半的小时内具备
 Workspaces	工作区
 Workspaces for the schematic, the panel layout, the wiring and mounting assistants, the review and the pre-planning.	用于原理图、安装板布局、接线和安装助手、审阅以及预规划的工作区。
 Wrap width (mm)	换行宽度 (mm)
@@ -2988,6 +3228,8 @@ Writes the program into the project; a running simulation starts at rest with it
 Writing…	正在编写…
 X {}  Y {} mm · {}	X {}  Y {} mm · {}
 YYYY-MM-DD	YYYY-MM-DD
+Year	年
+Year of weather of {} read	已读取 {} 的气象年
 You may only view this project.	您只能查看此项目。
 You may only view {}: nothing can be copied into it.	您只能查看 {}：无法向其中复制任何内容。
 You may review this project: comments, markup and approvals, no other changes.	您可以审阅此项目：批注、标记和审批，不可进行其他更改。
@@ -3025,6 +3267,7 @@ e.g. CAB1, FIELD	例如 CAB1、FIELD
 e.g. EFS	例如 EFS
 e.g. HALL1, PLANT2	例如 HALL1、PLANT2
 e.g. IEC 61355-1 (DCC)	例如 IEC 61355-1 (DCC)
+e.g. LBU	例如 LBU
 e.g. Motors / Star-delta	例如 电机 / 星三角
 e.g. NAME=Pump; POWER={POWER}	例如 NAME=Pump; POWER={POWER}
 e.g. PRD, UTIL	例如 PRD、UTIL
@@ -3036,6 +3279,7 @@ e.g. corp:Engineering	例如 corp:Engineering
 e.g. customer, ERP, PLM	例如客户、ERP、PLM
 e.g. cutout too small, part missing	例如开孔太小、缺少部件
 e.g. de, fr, it	例如 de、fr、it
+e.g. light blue	例如 浅蓝色
 e.g. round(POWER_KW * 2, 1)	例如 round(POWER_KW * 2, 1)
 e.g. wire too short, terminal missing	例如导线太短、缺少端子
 empty	空
@@ -3091,6 +3335,7 @@ the device before it	前一个设备
 the project data (page list, devices, settings)	项目数据（页列表、设备、设置）
 then	则
 unsaved	未保存
+used {} times	使用 {} 次
 value set…	值集…
 vertical	垂直
 with bus cables	带总线电缆
@@ -3105,6 +3350,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {}  x {} mm, z {} mm, turned {} °	{}  x {} mm，z {} mm，旋转 {} °
 {}  ›  page {}	{}  ›  页 {}
 {} % (limit {} %)	{} %（限值 {} %）
+{} % of the hours of use	使用小时的 {} %
 {} (and {} more)	{}（及其他 {} 个）
 {} (archive)	{}（归档）
 {} (built-in)	{}（内置）
@@ -3138,6 +3384,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} already exists on the project server.	{} 已存在于项目服务器上。
 {} are not project files: drop a project file (.oec, .oecz) to open one, a folder opens with File › Open	{} 都不是项目文件：拖放项目文件 (.oec, .oecz) 即可打开，文件夹请通过文件 › 打开来打开
 {} are not projects: drop a project file or folder to open one	{} 都不是项目：拖放项目文件或文件夹即可打开
+{} at {}, {}	{} 于 {}，{}
 {} attached to {}	已将 {} 并接到 {}
 {} bundles, {} branch points	{} 个线缆束，{} 个分支点
 {} bundles, {} branch points, {} cable ties	{} 个线缆束，{} 个分支点，{} 条扎带
@@ -3196,15 +3443,20 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} fits on another face of this enclosure: {}	{0} 适合此机柜的另一面：{1}
 {} follows the PLC again	{} 重新跟随 PLC
 {} found	找到 {} 个
+{} from {} to {} o'clock: {} lx	{}，{} 点到 {} 点：{} lx
 {} function texts copied	已复制 {} 个功能文本
 {} generated pages in the project (changes on them are replaced)	项目中有 {} 个生成的页（对其所做的更改将被替换）
 {} grants on the project	项目上的 {} 项授权
+{} h	{} h
+{} h of sunshine, {} kWh/m² a year on the ground	日照 {} h，地面全年 {} kWh/m²
+{} h, at most {} h	{} h，至多 {} h
 {} has no function with a symbol; assign it to a device in its properties	{} 没有带符号的功能；请在设备属性中将其分配给设备
 {} has no page to copy the objects onto.	{} 中没有可供复制对象的页。
 {} has tripped at {} A	{} 已在 {} A 时脱扣
 {} has unsaved changes. Discard them?	{} 有未保存的更改。是否放弃？
 {} imported into the parts database and added as enclosure {}	{0} 已导入部件数据库并添加为机柜 {1}
 {} imported into the parts database and placed as {}	{} 已导入部件数据库并放置为 {}
+{} in emergency operation	应急运行时的 {}
 {} in {}	{1} 中的 {0}
 {} installation plan pages added	已添加 {} 个安装平面图页
 {} is in the schematic: cable {} from {}	{} 已在原理图中：电缆 {} 来自 {}
@@ -3224,6 +3476,9 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} items selected	已选择 {} 个元素
 {} items, {} %	{} 个元素，{} %
 {} links created, {} function texts copied	已创建 {} 个关联，已复制 {} 个功能文本
+{} lm	{} lm
+{} lm, an emergency luminaire: dark while the mains are there	{} lm，应急灯具：市电正常时不亮
+{} m of the route lie outside the rooms of its level or in furniture and are not calculated	路线中有 {} m 位于所在楼层的房间之外或家具内，未计算
 {} m of {} m wired	已接线 {} m / {} m
 {} m: {} m east, {} m north, {}° from north	{} m：向东 {} m，向北 {} m，自北 {}°
 {} macro boxes updated	已更新 {} 个宏边框
@@ -3302,6 +3557,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} symbols and {} wires generated on page {}	已在页 {2} 上生成 {0} 个符号和 {1} 条导线
 {} takes a number: set it in the PLC program pane	{} 需要一个数值：请在“PLC 程序”窗格中设置
 {} texts changed	已更改 {} 个文本
+{} to {} o'clock, {} h a year	{} 点到 {} 点，全年 {} h
 {} translations imported	已导入 {} 条翻译
 {} undo steps	{} 个撤销步骤
 {} unused entries removed	已移除 {} 个未使用的条目
@@ -3332,6 +3588,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} – {} of {} placed	{} – 已放置 {}/{}
 {}, freestanding	{}，地面安装
 {}, {} (copy of {}, revision {})	{}，{}（{} 的副本，修订 {}）
+{}: a year made up of typical days	{}：由典型日合成的一年
 {}: click to show its floor plan	{}：单击以显示其平面图
 {}: copied to {}	{}：已复制到 {}
 {}: crimp together with the wire to {}	{}：与通往 {} 的导线一起压接
@@ -3341,6 +3598,8 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {}: nothing to change	{}：无需更改
 {}: pin {}	{}：引脚 {}
 {}: strip {} mm, {}	{}：剥线 {} mm，{}
+{}: the daylight of every hour of the year	{}：全年每小时的日光
+{}: the year of {}	{}：{} 的一年
 {}: {} addresses changed	{}：已更改 {} 个地址
 {}: {} changes in the open project (not saved yet)	{}：已打开的项目中有 {} 处更改（尚未保存）
 {}: {} changes saved	{}：已保存 {} 处更改

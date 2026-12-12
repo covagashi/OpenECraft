@@ -1,6 +1,7 @@
 # English<TAB>Polski – the editor (openecraft/) and its shell, session and views (openecraft-shell, -session, -canvas) (texts without a line are shown in English). Sorted by the English text: cargo run -p openecraft-i18n --example tidy
    |  Potential {}	   |  Potencjał {}
   (built-in)	  (wbudowany)
+(as the room)	(jak pomieszczenie)
 (choose a part)	(wybierz artykuł)
 (choose)	(wybierz)
 (custom size)	(rozmiar niestandardowy)
@@ -35,7 +36,11 @@
 0 = not limited	0 = bez ograniczenia
 0 = rated diversity factor of IEC 61439-1, table 101	0 = znamionowy współczynnik obciążenia wg IEC 61439-1, tabela 101
 0 = typical value of the rated power	0 = wartość typowa dla mocy znamionowej
+0: by the size of the room	0: według rozmiaru pomieszczenia
 0: no wrapping	0: bez zawijania
+0: that of the use	0: wartość dla przeznaczenia
+0: that of the use or of the room	0: wartość dla przeznaczenia lub pomieszczenia
+0: the slats lie flat; 90: closed, the outer edge down; below 0: the outer edge up	0: lamele leżą płasko; 90: zamknięte, zewnętrzna krawędź na dole; poniżej 0: zewnętrzna krawędź u góry
 1 cable duct	1 korytko kablowe
 1 connection drawn automatically	Automatycznie narysowano 1 połączenie
 1 device	1 urządzenie
@@ -61,6 +66,7 @@ A DXF or DWG of another trade under the drawing: linked to its file, kept as an 
 A baseline needs a name	Wersja bazowa wymaga nazwy
 A baseline stores the whole project (pages, devices, parts, settings). Releasing a revision stores one.	Wersja bazowa zapisuje cały projekt (strony, urządzenia, artykuły, ustawienia). Wydanie rewizji zapisuje wersję bazową.
 A board designed in KiCad as a device box with a connection point for every pin of its connectors, from its netlist	Płytka zaprojektowana w KiCad jako skrzynka urządzenia z punktem przyłączeniowym dla każdego pinu jej złączy, na podstawie jej listy połączeń
+A box that shades the light and reflects it	Prostopadłościan, który rzuca cień i odbija światło
 A bug report takes along what the import knows about the file; the file itself is not sent.	Zgłoszenie błędu zawiera to, co import wie o pliku; sam plik nie jest wysyłany.
 A cable gland for every cable that leaves an enclosure and finds no free gland that takes it	Dławnica dla każdego kabla, który wychodzi z obudowy i nie znajduje wolnej dławnicy, która go przyjmie
 A cable of the bus type for every connection without cable	Kabel typu magistrali dla każdego połączenia bez kabla
@@ -96,6 +102,7 @@ A profile needs a name that no other profile has	Profil potrzebuje nazwy, które
 A project definition based on this one, with its own defaults and scheme	Definicja projektu oparta na tej, z własnymi wartościami domyślnymi i schematem
 A project file opened from the file manager opens instead. Unsaved changes of the last session are never dropped without asking.	Zamiast tego otwiera się plik projektu otwarty z menedżera plików. Niezapisane zmiany z ostatniej sesji nigdy nie są odrzucane bez pytania.
 A project folder is a folder of files: the browser cannot open it. Convert it to a project file (.oec) first.	Folder projektu to folder plików: przeglądarka nie może go otworzyć. Najpierw przekonwertuj go na plik projektu (.oec).
+A rectangle where the light is calculated on its own and has to reach values of its own	Prostokąt, na którym światło jest obliczane osobno i który musi osiągnąć własne wartości
 A reference point at the origin of the plant	Punkt odniesienia w początku układu instalacji
 A report block generates the pages of a report, e.g. one terminal diagram per strip, and updates them.	Blok raportu generuje strony raportu, np. jeden schemat zacisków na listwę, i aktualizuje je.
 A scenario operates devices, lets time pass and says what is expected; the project check plays every scenario.	Scenariusz przełącza urządzenia, pozwala upływać czasowi i określa, czego się oczekuje; kontrola projektu odtwarza każdy scenariusz.
@@ -115,6 +122,7 @@ AI assistant	Asystent AI
 API key of the service	Klucz API usługi
 APPROVED	ZATWIERDZONO
 About OpenECraft	O programie OpenECraft
+About the vertical, clockwise on the plan	Wokół pionu, na planie zgodnie z ruchem wskazówek zegara
 Above the floor	Nad podłogą
 Above the project name	Nad nazwą projektu
 Accept as checked	Zaakceptuj jako sprawdzone
@@ -129,14 +137,18 @@ Add an AI service	Dodaj usługę AI
 Add control point	Dodaj punkt pośredni
 Add filter	Dodaj filtr
 Add folder…	Dodaj folder…
+Add furniture	Dodaj meble
 Add group	Dodaj grupę
 Add missing parts of the example catalog	Dodaj brakujące artykuły katalogu przykładowego
+Add observer	Dodaj obserwatora
 Add pane	Dodaj panel
 Add part…	Dodaj artykuł…
+Add point	Dodaj punkt
 Add profile for this connector	Dodaj profil dla tego konektora
 Add property	Dodaj właściwość
 Add rule	Dodaj regułę
 Add sort key	Dodaj klucz sortowania
+Add task area	Dodaj obszar zadania wzrokowego
 Add the facing cutout in {}	Dodaj przeciwległe wycięcie w {}
 Add the missing ones	Dodaj brakujące
 Add to device	Dodaj do urządzenia
@@ -150,11 +162,16 @@ Additional power loss	Dodatkowe straty mocy
 Address scheme	Schemat adresowania
 Addresses and sign-in of the servers are set in their panes:	Adresy i logowanie serwerów ustawia się w ich panelach:
 Adds / replaces all parts of the local database on the server	Dodaje / zastępuje wszystkie artykuły lokalnej bazy danych na serwerze
+Adds a point one metre beyond the exit: the new exit	Dodaje punkt metr za wyjściem: nowe wyjście
+Adds a task area on its top, as large as it; it moves with it	Dodaje obszar zadania wzrokowego na jego górnej powierzchni, tak duży jak on; przesuwa się razem z nim
+Adds a task area to the room picked in the lighting view, on top of the piece of furniture picked: a rectangle where the light is calculated on its own and has to reach the values of its use	Dodaje do pomieszczenia wybranego w widoku oświetlenia, na wybranym meblu, obszar zadania wzrokowego: prostokąt, na którym światło jest obliczane osobno i który musi osiągnąć wartości dla swojego przeznaczenia
 Adds all lines of the project texts to the dictionary	Dodaje wszystkie wiersze tekstów projektu do słownika
+Adds an escape route to the level of the room picked in the lighting view, from the middle of the room to its door: its points are dragged from there, a double click on it adds one. Its light in emergency operation is calculated on its centre line	Dodaje do poziomu pomieszczenia wybranego w widoku oświetlenia drogę ewakuacyjną, od środka pomieszczenia do jego drzwi: jej punkty przeciąga się stamtąd, dwukrotne kliknięcie na niej dodaje nowy. Jej światło podczas pracy awaryjnej jest obliczane na jej osi
 Adds new parts and updates existing ones in the local parts database	Dodaje nowe artykuły i aktualizuje istniejące w lokalnej bazie danych artykułów
 Adds parts that only exist in the project to the database	Dodaje do bazy danych artykuły, które istnieją tylko w projekcie
 Adds the identifiers used on pages and in device tags	Dodaje identyfikatory używane na stronach i w oznaczeniach urządzeń
 Adds the project files and archives of a folder and its subfolders	Dodaje pliki projektów i archiwa z folderu i jego podfolderów
+Adds up the prices per currency in the total row below the last row of the report	Sumuje ceny według waluty w wierszu sumy pod ostatnim wierszem raportu
 Adds user defined properties, function definitions and schemes of a property library file	Dodaje właściwości zdefiniowane przez użytkownika, definicje funkcji i schematy z pliku biblioteki właściwości
 Affected pages ({})	Strony, których dotyczy ({})
 Agent	Agent
@@ -185,6 +202,7 @@ All other points of the name	Wszystkich innych punktów o tej nazwie
 All pages	Wszystkie strony
 All pages in the simulated state (PDF)	Wszystkie strony w stanie symulowanym (PDF)
 All report pages	Wszystkie strony raportów
+All the way down	Całkowicie opuszczona
 All user symbols as library file	Wszystkie symbole użytkownika jako plik biblioteki
 All wires of this potential are highlighted.	Wszystkie przewody tego potencjału są wyróżnione.
 Allow	Zezwól
@@ -226,13 +244,14 @@ Approvals needed	Wymagane zatwierdzenia
 Approved	Zatwierdzono
 Approving needs an approver; you are \"{}\".	Zatwierdzać może tylko zatwierdzający; jesteś \"{}\".
 Arc	Łuk
-Archive	Archiwum
 Archive and version	Archiwum i wersja
 Archive project…	Archiwizuj projekt…
 Arms	Ramiona
+Arrange	Rozmieść
 Array	Pole
 As a click on the page: a switch changes over, a push button is pressed for a moment	Jak kliknięcie na stronie: łącznik przełącza się, przycisk jest na chwilę wciskany
 As defined by the check	Zgodnie z definicją kontroli
+As set all year	Jak ustawiono przez cały rok
 As set for the project	Jak ustawiono dla projektu
 As the rules say ({})	Według reguł ({})
 Ask	Pytaj
@@ -253,6 +272,7 @@ Assign to existing device	Przypisz do istniejącego urządzenia
 Assign to harness	Przypisz do wiązki
 Assign wires: select them in the schematic › Assign to cable.	Przypisz przewody: zaznacz je na schemacie › Przypisz do kabla.
 Asynchronous motors on the mains add to the highest short-circuit current (IEC 60909-0)	Silniki asynchroniczne w sieci zwiększają największy prąd zwarciowy (IEC 60909-0)
+At a moment	W danym momencie
 At least, mm (0: any)	Co najmniej, mm (0: dowolnie)
 At most, mm (0: any)	Co najwyżej, mm (0: dowolnie)
 At the bottom of the page	Na dole strony
@@ -272,11 +292,13 @@ Automatic accessories	Akcesoria automatyczne
 Automatic configuration	Konfiguracja automatyczna
 Automatic placement	Automatyczne rozmieszczenie
 Automatic: {}	Automatycznie: {}
+Average	Średnia
 Avoid:	Omijaj:
 Back	Wstecz
 Back to its automatic place	Powrót do automatycznego miejsca
 Back to main window	Wróć do okna głównego
 Back to the project (Esc)	Powrót do projektu (Esc)
+Back to what the part of the window says, or to the usual values	Z powrotem do tego, co podaje artykuł okna, lub do wartości zwykle przyjmowanych
 Back-up up to (kA)	Ochrona wsteczna do (kA)
 Background	Tło
 Ballast	Balast
@@ -292,13 +314,20 @@ Bayed	Szeregowana
 Bayed to the neighbouring enclosure: no side panel, a baying kit instead	Szeregowana z sąsiednią obudową: bez ściany bocznej, zamiast niej łącznik szeregowania
 Bayed to the right of	Szeregowana z prawej strony
 Becomes section {}	Staje się sekcją {}
+Below the ceiling	Pod sufitem
 Below the symbol	Pod symbolem
 Bend radius	Promień gięcia
 Bend radius cables	Promień gięcia kabli
 Bend radius in drag chains	Promień gięcia w prowadnikach kablowych
 Bend radius tubes	Promień gięcia węży
 Bend radius wires	Promień gięcia przewodów
+Bends without an emergency luminaire within {} m: {}	Załamania bez oprawy awaryjnej w promieniu {} m: {}
+Beside those of IEC 60757, e.g. LBU light blue and DBU dark blue; accepted wherever a wire colour is.	Obok kodów IEC 60757, np. LBU jasnoniebieski i DBU ciemnoniebieski; akceptowane wszędzie tam, gdzie kolor przewodu.
 Between section and page number	Między sekcją a numerem strony
+Blinds	Osłony przeciwsłoneczne
+Blinds as set	Osłony jak ustawiono
+Blinds lowered	Osłony opuszczone
+Blinds over the year	Osłony w ciągu roku
 Block {}	Blok {}
 Blocked	Zablokowany
 Bonding conductor	Przewód wyrównawczy
@@ -346,6 +375,10 @@ Cable {}: {} cores assigned	Kabel {}: przypisane żyły: {}
 Cables and pipes are routed again in the background; until then the 3D view shows their earlier routes.	Kable i rury są prowadzone ponownie w tle; do tego czasu widok 3D pokazuje ich wcześniejsze trasy.
 Cables and tubes	Kable i węże
 Cables…	Kable…
+Calculate in the Lighting tab starts the calculation again	Oblicz na karcie Oświetlenie uruchamia obliczenia ponownie
+Calculating the daylight of a year	Obliczanie światła dziennego dla roku
+Calculating the lighting	Obliczanie oświetlenia
+Calculation	Obliczenia
 Calculations	Obliczenia
 Calling {}…	Wywoływanie {}…
 Cancel / select tool / clear selection	Anuluj / wybierz narzędzie / wyczyść zaznaczenie
@@ -476,6 +509,7 @@ Click while moving	Kliknięcie podczas przesuwania
 Click, or drag it into the page	Kliknij lub przeciągnij na stronę
 Clicked at x {} mm, z {} mm in the floor plan of the building: a new roof window or PV array goes there.	Kliknięto w x {} mm, z {} mm w rzucie budynku: tam trafi nowe okno dachowe lub nowe pole PV.
 Clipboard	Schowek
+Clockwise on the plan: 0 looks along x	Na planie zgodnie z ruchem wskazówek zegara: 0 patrzy wzdłuż x
 Close door	Zamknij drzwi
 Close page tab	Zamknij kartę strony
 Close project	Zamknij projekt
@@ -491,8 +525,10 @@ Collaboration	Współpraca
 Collect texts from the project	Zbierz teksty z projektu
 Collision classes	Klasy kolizji
 Colour / cross-section	Kolor / przekrój
+Colour codes of the project	Kody kolorów projektu
 Colour of the items without their own	Kolor elementów bez własnego koloru
 Colour the cable ducts by their fill level	Koloruj kanały kablowe według stopnia wypełnienia
+Colours	Kolory
 Column	Kolumna
 Column / row strips	Paski kolumn / wierszy
 Column labels	Etykiety kolumn
@@ -626,6 +662,7 @@ Cutout {} × {} mm	Wycięcie {} × {} mm
 Cutting allowance per end	Naddatek cięcia na koniec
 Cycle time	Czas cyklu
 DC leads	Przewody DC
+DGP {}, {}	DGP {}, {}
 DRAFT	PROJEKT
 DRAFT, FOR APPROVAL and APPROVED in the current language; nothing once released	PROJEKT, DO ZATWIERDZENIA i ZATWIERDZONO w bieżącym języku; nic po wydaniu
 DWG import failed: {}	Import DWG nie powiódł się: {}
@@ -636,6 +673,12 @@ DXF imported as page {}: {} drawing elements, {} texts	Zaimportowano DXF jako st
 DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	Zaimportowano DXF jako stronę {}: elementy rysunku: {}, teksty: {} (nie zaimportowano: {})
 Dash-dot	Kreska-kropka
 Dashed	Kreskowana
+Day	Dzień
+Daylight	Światło dzienne
+Daylight at the moment	Światło dzienne w danym momencie
+Daylight autonomy	Autonomia światła dziennego
+Daylight of the plot	Światło dzienne działki
+Daylight over the year	Światło dzienne w ciągu roku
 Dead	Bez napięcia
 Decimals	Miejsca dziesiętne
 Default	Domyślne
@@ -736,8 +779,11 @@ Digits	Cyfry
 Dimension	Wymiar
 Directed T-junction: where three wires meet, names the device the two wires of the connection start from and the order of their targets	Trójnik kierunkowy: tam, gdzie spotykają się trzy przewody, wskazuje urządzenie, od którego wychodzą dwa przewody połączenia, i kolejność ich celów
 Directed crossing: connects the two wires crossing there; each end of its line is wired straight on first and across second	Skrzyżowanie kierunkowe: łączy dwa krzyżujące się tam przewody; każdy koniec jego linii jest łączony najpierw na wprost, a potem poprzecznie
+Direction in a chain	Kierunek w łańcuchu
 Direction of grid north, counter-clockwise seen from above from the rear of the plant (-z)	Kierunek północy siatki, przeciwnie do ruchu wskazówek zegara patrząc z góry od tyłu instalacji (-z)
+Direction of view	Kierunek patrzenia
 Direction the modules face, counter-clockwise seen from above (0: towards the front)	Kierunek, w którym zwrócone są moduły, przeciwnie do ruchu wskazówek zegara patrząc z góry (0: do przodu)
+Dirt on the glass	Zabrudzenie szyby
 Discard draft	Odrzuć wersję roboczą
 Disconnection of distribution circuits	Wyłączenie obwodów rozdzielczych
 Disconnection of final circuits	Wyłączenie obwodów odbiorczych
@@ -745,6 +791,7 @@ Distance	Odległość
 Distance from devices, rails and busbars	Odległość od urządzeń, szyn i szyn zbiorczych
 Distance of signals and fluids from power	Odległość sygnałów i płynów od obwodów mocy
 Distance of the opening from the left end of the wall, seen from inside the room	Odległość otworu od lewego końca ściany, patrząc z wnętrza pomieszczenia
+Distance of the points	Odstęp między punktami
 Distance of the sheet from the face it is parallel to: the length of the stand-offs of a plate	Odległość blachy od powierzchni, do której jest równoległa: długość kołków dystansowych płyty
 Distance to cable ducts	Odstęp od kanałów kablowych
 Distance to the plate edge	Odstęp od krawędzi płyty
@@ -775,6 +822,7 @@ Door open	Drzwi otwarte
 Door opening angle	Kąt otwarcia drzwi
 Door: {} devices, {} cutouts	Drzwi: urządzenia: {}, wycięcia: {}
 Doors closed	Drzwi zamknięte
+Doors without an emergency luminaire within {} m: {}	Drzwi bez oprawy awaryjnej w promieniu {} m: {}
 Dot	Punkt
 Double door	Drzwi dwuskrzydłowe
 Double-click	Dwukrotne kliknięcie
@@ -877,6 +925,9 @@ Ellipse	Elipsa
 Embed as document page	Osadź jako stronę dokumentu
 Embeds a file (PDF, Word, Excel, image …) as a page	Osadza plik (PDF, Word, Excel, obraz …) jako stronę
 Embeds the file in the project (replaces the current one)	Osadza plik w projekcie (zastępuje bieżący)
+Emergency	Praca awaryjna
+Emergency lighting	Oświetlenie awaryjne
+Emergency unit	Moduł awaryjny
 Enclosure system	System obudów
 Enclosure {} added	Dodano obudowę {}
 Enclosure {} added in room {}	Dodano obudowę {} w pomieszczeniu {}
@@ -891,6 +942,8 @@ Enter coordinates…	Wprowadź współrzędne…
 Entry	Wpis
 Esc	Esc
 Estimated air temperature in front of the mounting plate (power loss of the devices, climate)	Szacowana temperatura powietrza przed płytą montażową (straty mocy urządzeń, klimat)
+Estimated from the luminous flux of its part	Oszacowany na podstawie strumienia świetlnego jej artykułu
+Evenness	Stosunek największej do najmniejszej
 Every change of the assistant is an undo step of its own	Każda zmiana asystenta to osobny krok cofania
 Every command of the editor and of the plugins by name	Każde polecenie edytora i wtyczek według nazwy
 Every connection gets one number for all its wires; the two sides of a terminal are separate connections.	Każde połączenie otrzymuje jeden numer dla wszystkich swoich przewodów; dwie strony zacisku są oddzielnymi połączeniami.
@@ -947,6 +1000,7 @@ Field	Pole
 Field (name, description, company, creator, date, revision) or project property	Pole (name, description, company, creator, date, revision) lub właściwość projektu
 Field cables	Kable obiektowe
 Field length	Długość pola
+Field of luminaires	Pole opraw
 Field widths and rows of meter and distribution cabinets	Szerokości pól i rzędy szaf licznikowych i rozdzielczych
 Field; tech:<name> for tech data of parts, prop:<name> for project properties	Pole; tech:<nazwa> dla danych technicznych artykułów, prop:<nazwa> dla właściwości projektu
 Fields	Pola
@@ -975,6 +1029,7 @@ Finish or cancel the drawing, then back to selecting	Zakończenie lub anulowanie
 Finished changes of a project opened from the project server are saved to it by themselves; input under way is saved once it is finished. Locks are kept. Save (Ctrl+S) still saves at once.	Zakończone zmiany projektu otwartego z serwera projektów są na nim zapisywane samoczynnie; trwające wprowadzanie jest zapisywane po jego zakończeniu. Blokady pozostają. Zapisz (Ctrl+S) nadal zapisuje od razu.
 First row	Pierwszy wiersz
 Fit all plastic covers	Załóż wszystkie osłony z tworzywa
+Fit level	Dopasuj poziom
 Fit page	Dopasuj stronę
 Fits {}	Pasuje do {}
 Fitted	Założona
@@ -993,6 +1048,7 @@ For	Dla
 For pages that choose none; before the plot frame's title block and the project default.	Dla stron, które żadnej nie wybierają; przed tabliczką ramki rysunku i domyślną projektu.
 For parts without Stock length; longer profiles have to be joined	Dla artykułów bez Stock length; dłuższe profile muszą być łączone
 For parts without temperature data (Max temperature, Operating temperature); 0: not checked	Dla artykułów bez danych temperaturowych (Max temperature, Operating temperature); 0: nie sprawdzane
+For the daylight at a moment; the daylight factor is calculated without them	Dla światła dziennego w danym momencie; współczynnik światła dziennego jest obliczany bez nich
 For the import into EPLAN parts management (P_ARTICLE_* attributes, texts in en_US)	Do importu do zarządzania artykułami EPLAN (atrybuty P_ARTICLE_*, teksty w en_US)
 For the pages of all sections: . gives C.1, nothing C1	Dla stron wszystkich sekcji: . daje C.1, nic daje C1
 Form	Forma
@@ -1023,10 +1079,13 @@ From a region that contains it	Z obszaru, który go zawiera
 From a template file…	Z pliku szablonu…
 From row to row; 0: free of shade in winter	Od rzędu do rzędu; 0: bez zacienienia zimą
 From the 3D routing	Z trasowania 3D
+From the arrow	Według strzałki
 From the function definition	Z definicji funkcji
 From the left end	Od lewego końca
+From the light the surfaces of the room reflect to the eyes	Ze światła, które powierzchnie pomieszczenia odbijają do oczu
 From the part data	Z danych artykułu
 From the standard {}: copy it to change it	Z normy {}: skopiuj, aby zmienić
+From the start to the exit, in the floor plan of the building; in the lighting view they are dragged, a double click on the route adds one	Od początku do wyjścia, na rzucie budynku; w widoku oświetlenia przeciąga się je, dwukrotne kliknięcie na drodze dodaje nowy
 From the top left corner of the drawing area	Od lewego górnego rogu obszaru rysunku
 From – to	Od – do
 From: {}	Z: {}
@@ -1038,6 +1097,9 @@ Function text of the functions in this column that have none of their own (devic
 Function texts	Teksty funkcji
 Functions of the parts	Funkcje artykułów
 Functions of the project data not placed yet	Funkcje danych projektu jeszcze nieumieszczone
+Furniture	Meble
+Furniture and task areas	Meble i obszary zadania wzrokowego
+Furniture, task areas and observers	Meble, obszary zadania wzrokowego i obserwatorzy
 Further devices	Dalsze urządzenia
 Further project settings	Dalsze ustawienia projektu
 Gap	Odstęp
@@ -1062,6 +1124,10 @@ Getting started	Pierwsze kroki
 Give new ID	Nadaj nowy identyfikator
 Gives the devices whose letters do not fit the code of their class (all their functions); a tag that is taken gets the next number	Nadaje urządzeniom, których litery nie pasują, kod ich klasy (wszystkim ich funkcjom); zajęte oznaczenie otrzymuje kolejny numer
 Gives the project folder a new project ID, e.g. a folder copied by hand that is to be a project of its own	Nadaje folderowi projektu nowy identyfikator projektu, np. folderowi skopiowanemu ręcznie, który ma być osobnym projektem
+Gives the windows of the room picked a common blind, lowers or raises their blinds or takes them away; the daylight at a moment is calculated with them	Nadaje oknom wybranego pomieszczenia typową osłonę, opuszcza lub podnosi ich osłony albo je usuwa; światło dzienne w danym momencie jest obliczane z nimi
+Glare	Olśnienie
+Glare from the windows	Olśnienie od okien
+Glass	Szyba
 Global variable list with direct addresses for CODESYS, TwinCAT and others	Lista zmiennych globalnych z adresami bezpośrednimi dla CODESYS, TwinCAT i innych
 Go back to before this request: the project and the chat	Wróć do stanu sprzed tego żądania: projekt i czat
 Go on working locally; Save saves to a local file	Pracuj dalej lokalnie; Zapisz zapisuje do pliku lokalnego
@@ -1087,6 +1153,7 @@ Group in the symbol list, e.g. your company	Grupa na liście symboli, np. Twoja 
 Group the devices by their type (%, the type number of their part)	Grupuj urządzenia według typu (%, numer typu ich artykułu)
 Groups shown	Wyświetlane grupy
 HEATER=yes	GRZALKA=tak
+Half down	Do połowy opuszczona
 Hardware configuration and PLC tags for TIA Portal and other PLC tools	Konfiguracja sprzętowa i zmienne PLC dla TIA Portal i innych narzędzi PLC
 Harness {} cannot be told from another one by its tag: rename it	Wiązki {} nie można odróżnić od innej po oznaczeniu: zmień jej nazwę
 Harness {} has blanks around its tag: remove them	Wiązka {} ma spacje wokół oznaczenia: usuń je
@@ -1100,10 +1167,13 @@ Height above sea level	Wysokość nad poziomem morza
 Height above the floor	Wysokość nad podłogą
 Height above the mounting plate	Wysokość nad płytą montażową
 Height above the plate	Wysokość nad płytą
+Height of its lower edge above the floor: a shelf on a wall, a cabinet that hangs	Wysokość jego dolnej krawędzi nad podłogą: półka na ścianie, szafka wisząca
+Height of the eyes	Wysokość oczu
 Height of the lower edge of the modules above the ground	Wysokość dolnej krawędzi modułów nad gruntem
 Height of the plinth, 0 without plinth	Wysokość cokołu, 0 bez cokołu
 Height of the rod above the covering	Wysokość iglicy nad pokryciem
 Height of the test joints above the ground	Wysokość złączy kontrolnych nad terenem
+Height of the working plane above the floor	Wysokość płaszczyzny roboczej nad podłogą
 Height reserved for the title block on a 400 mm wide border; 0: the standard 32 mm	Wysokość zarezerwowana na tabliczkę przy ramce szerokiej na 400 mm; 0: standardowe 32 mm
 Heights above floor (IEC 60204-1)	Wysokości nad podłogą (IEC 60204-1)
 Held while clicking, moving or scrolling. Ctrl is Cmd on macOS.	Przytrzymywany podczas klikania, przesuwania lub przewijania. Ctrl to Cmd w macOS.
@@ -1138,12 +1208,18 @@ Hose defaults and PCT loops of the pre-planning	Domyślne wartości węży i pę
 Hose number	Numer węża
 Hoses and pipes	Węże i rury
 Hoses rated below it are errors; 0 = not checked	Węże o niższej klasie ciśnienia są błędami; 0 = bez sprawdzania
+Hours of sun	Godziny słońca
+Hours of use	Godziny użytkowania
+Hours with glare from the windows	Godziny z olśnieniem od okien
 How far inside the outer walls	Jak daleko wewnątrz ścian zewnętrznych
+How far it hangs below the ceiling	Jak nisko wisi pod sufitem
 How far outside the outer walls	Jak daleko na zewnątrz ścian zewnętrznych
+How far the blind is lowered from the upper edge of the window	Jak nisko osłona jest opuszczona od górnej krawędzi okna
 How far the enclosure door opens in the 3D view of the panel layout	Jak szeroko otwierają się drzwi obudowy w widoku 3D układu szafy
 How fast the time of the simulation runs: slower to watch relays and timers	Jak szybko płynie czas symulacji: wolniej, aby obserwować przekaźniki i przekaźniki czasowe
 How the leaf opens: hinged at its left or right edge (seen from inside the room), into or out of the room, or sliding along the wall	Jak otwiera się skrzydło: zawiasy przy lewej lub prawej krawędzi (patrząc z wnętrza pomieszczenia), do wewnątrz lub na zewnątrz pomieszczenia, albo przesuwnie wzdłuż ściany
 How the wire is terminated at this end; by default as chosen for the connection point or its device, otherwise as the layout sets ferrules	Jak przewód jest zakończony na tym końcu; domyślnie jak wybrano dla punktu przyłączenia lub jego urządzenia, w przeciwnym razie według ustawienia tulejek w układzie
+How thick the outer walls of the room are: the openings of its windows are as deep and hide part of the sky	Jak grube są ściany zewnętrzne pomieszczenia: tak głębokie są otwory jego okien i zasłaniają część nieba
 How wires jump over the wires they cross, how T-connections are marked and whether moved items route their connections anew	Jak przewody przeskakują nad krzyżowanymi przewodami, jak oznaczane są połączenia T i czy przesunięte elementy prowadzą swoje połączenia na nowo
 IP / bus address	Adres IP / magistrali
 ISO 639-1 language code	Kod języka wg ISO 639-1
@@ -1151,6 +1227,7 @@ Identifiers	Identyfikatory
 Identifiers in use that are not defined are reported by the check.	Używane identyfikatory bez definicji są zgłaszane przez kontrolę.
 Identifiers of the structure management	Identyfikatory zarządzania strukturą
 Identifying letters	Litery kodu
+Illuminance outside	Natężenie oświetlenia na zewnątrz
 Image drawn when the part has no picture	Obraz rysowany, gdy artykuł nie ma obrazu
 Images (PNG, JPEG)	Obrazy (PNG, JPEG)
 Image…	Obraz…
@@ -1189,8 +1266,11 @@ Imported {} title blocks and {} report schemes	Zaimportowano tabliczki rysunkowe
 Imported {}. Not imported: {}	Zaimportowano {}. Nie zaimportowano: {}
 Importing {} from the parts server…	Importowanie {} z serwera artykułów…
 Import…	Importuj…
+In a chain an incoming point refers to the previous page, an outgoing one to the next. From the arrow: to the right or down is outgoing.	W łańcuchu punkt wchodzący odwołuje się do poprzedniej strony, a wychodzący do następnej. Według strzałki: w prawo lub w dół oznacza wychodzący.
 In development: not released yet	W przygotowaniu: jeszcze nie wydana
+In emergency operation	Podczas pracy awaryjnej
 In every section counting starts again after the section number (2.3.1).	W każdej sekcji liczenie zaczyna się od nowa po numerze sekcji (2.3.1).
+In half of the hours	W połowie godzin
 In review	W przeglądzie
 In strip order; PE and other non-numeric terminals keep their designation	W kolejności listwy; PE i inne nienumeryczne zaciski zachowują swoje oznaczenie
 In the browser only services that allow requests from web pages work (Anthropic does; for Ollama set OLLAMA_ORIGINS).	W przeglądarce działają tylko usługi, które zezwalają na żądania ze stron internetowych (Anthropic tak; dla Ollama ustaw OLLAMA_ORIGINS).
@@ -1200,6 +1280,7 @@ In the middle of the front or right slope, on a flat roof tilted towards the fro
 In the project	W projekcie
 In the structure of the current page	W strukturze bieżącej strony
 Include manually set numbers	Uwzględnij numery ustawione ręcznie
+Incoming point	Punkt wchodzący
 Increment	Przyrost
 Index	Indeks
 Indices	Indeksy
@@ -1240,6 +1321,8 @@ Invert horizontally	Odwróć w poziomie
 Invert the direction of panning by scrolling	Odwróć kierunek przesuwania przewijaniem
 Invert vertically	Odwróć w pionie
 Inverter or charge controller (devices with PV input data)	Falownik lub regulator ładowania (urządzenia z danymi wejścia PV)
+Isolines	Izolinie
+It stands through the working plane: the points in it are no part of the plane	Przechodzi przez płaszczyznę roboczą: punkty w nim nie należą do płaszczyzny
 It takes the place of the bundled template of this name.	Zastępuje on dołączony szablon o tej nazwie.
 Items copied: {}	Skopiowane elementy: {}
 Items copied: {} (devices left out: {}, a device is placed once)	Skopiowane elementy: {} (pominięte urządzenia: {}, urządzenie umieszcza się tylko raz)
@@ -1249,6 +1332,8 @@ Items on the layer	Elementy na warstwie
 Items pasted: {}	Wklejone elementy: {}
 Items with an anchor keep it; the others are inserted relative to the click.	Elementy z zakotwiczeniem zachowują je; pozostałe są wstawiane względem miejsca kliknięcia.
 Items, devices, placements, connections, wires and documents in one JSON file for systems without a connector	Artykuły, urządzenia, umieszczenia, połączenia, przewody i dokumenty w jednym pliku JSON dla systemów bez konektora
+Its middle band is half as wide; a wider route is an open area or several routes	Jej pas środkowy jest o połowę węższy; szersza droga to strefa antypaniczna lub kilka dróg
+Its middle in the floor plan of the room	Jej środek na rzucie pomieszczenia
 Its pages and subsections go to the section above	Jej strony i podsekcje przechodzą do sekcji nadrzędnej
 Its pages replace the pages taken out	Jego strony zastępują wydzielone strony
 Join collinear wires	Scal współliniowe przewody
@@ -1264,6 +1349,7 @@ Keep on this page	Zachowaj na tej stronie
 Keep sub-pages (3.a, 3.1) with the page before	Zachowaj podstrony (3.a, 3.1) przy poprzedniej stronie
 Keep the degree of protection	Zachowaj stopień ochrony
 Keep the key in the credential store of the system; otherwise it lasts until the editor closes	Przechowuj klucz w magazynie poświadczeń systemu; w przeciwnym razie obowiązuje do zamknięcia edytora
+Keep the luminaires on the ceiling	Zachowaj oprawy na suficie
 Keep this route when recalculating, as long as it is still possible	Zachowaj tę trasę przy ponownym obliczaniu, dopóki jest to możliwe
 Keeps the page where it is: cross references and jumps from the navigators open their target in a second page	Pozostawia stronę na miejscu: odsyłacze i skoki z nawigatorów otwierają cel na drugiej stronie
 Kept changes	Zachowane zmiany
@@ -1285,6 +1371,7 @@ Labeling scheme	Schemat oznaczania
 Landscape	Poziomo
 Large dot	Duża kropka
 Larger texts and buttons for a touch screen at the workbench	Większe teksty i przyciski dla ekranu dotykowego przy stole roboczym
+Largest	Największa
 Largest mesh	Największe oczko
 Last save confirmed by the project server: {}	Ostatni zapis potwierdzony przez serwer projektów: {}
 Last {} s	Ostatnie {} s
@@ -1330,6 +1417,10 @@ Level {} added to building {}; new rooms go onto it	Dodano kondygnację {} do bu
 Level {} of building {}	Kondygnacja {} budynku {}
 Levels	Kondygnacje
 Library	Biblioteka
+Lighting calculation: the rooms of a level with their luminaires and the calculated illuminance as a map	Obliczenia oświetlenia: pomieszczenia poziomu z ich oprawami i obliczonym natężeniem oświetlenia w postaci mapy
+Lighting data	Dane oświetlenia
+Lighting results	Wyniki oświetlenia
+Lighting view	Widok oświetlenia
 Lightning protection	Ochrona odgromowa
 Lightning protection of building {}	Ochrona odgromowa budynku {}
 Like two fingers	Jak dwa palce
@@ -1376,8 +1467,15 @@ Looking for updates…	Szukanie aktualizacji…
 Looks for a new release of OpenECraft on GitHub; Settings › Updates decides whether it is installed in the background	Szuka nowej wersji OpenECraft w serwisie GitHub; Ustawienia › Aktualizacje decydują, czy jest instalowana w tle
 Loop	Pętla
 Lower edge	Dolna krawędź
+Lowered	Opuszczona
 Lowest fault current	Najmniejszy prąd zwarcia
 Lowest: the highest open-circuit voltage	Najniższa: najwyższe napięcie jałowe
+Luminaires that shine in emergency operation: {}	Oprawy świecące podczas pracy awaryjnej: {}
+Luminaires that shine, and those that stay dark for lack of data	Oprawy, które świecą, i te, które pozostają ciemne z braku danych
+Luminaires: {} ({} × {}), {} lx on average, but the uniformity is only {}	Oprawy: {} ({} × {}), {} lx średnio, ale równomierność wynosi tylko {}
+Luminaires: {} ({} × {}), {} lx on average, uniformity {}	Oprawy: {} ({} × {}), {} lx średnio, równomierność {}
+Luminance of the background	Luminancja tła
+Luminous flux this luminaire gives in emergency operation with an emergency unit of its own, whatever its part says; 0: as its part says	Strumień świetlny, który ta oprawa daje podczas pracy awaryjnej z własnym modułem awaryjnym, niezależnie od tego, co podaje jej artykuł; 0: jak podaje jej artykuł
 Macro boxes	Ramki makr
 Macro boxes ({})	Ramki makr ({})
 Macro saved to the library	Zapisano makro w bibliotece
@@ -1390,6 +1488,7 @@ Main part of the device	Główny artykuł urządzenia
 Main working window	Główne okno robocze
 Make the selected elements of this project equal to the compared ones	Ujednolić zaznaczone elementy tego projektu z porównywanymi
 Maker	Producent
+Makes a year up for the place of the plot of clear, partly cloudy and overcast days: enough to compare rooms, not the weather of the place	Tworzy dla miejsca działki rok z dni pogodnych, częściowo zachmurzonych i pochmurnych: wystarczający do porównania pomieszczeń, nie jest to pogoda tego miejsca
 Makes the current page content of the option	Dodaje bieżącą stronę do zawartości opcji
 Makes the text of the user interface lighter in the dark theme and darker in the light theme	Rozjaśnia tekst interfejsu w ciemnym motywie i przyciemnia go w jasnym motywie
 Manage plugins	Zarządzaj wtyczkami
@@ -1419,6 +1518,7 @@ Measure	Zmierz
 Measure in the site plan: click two points for the distance, how far east and north and the direction from north	Pomiar na planie sytuacyjnym: kliknij dwa punkty, aby uzyskać odległość, przesunięcie na wschód i północ oraz kierunek od północy
 Measured	Zmierzony
 Measures against common cause failure (at least 65 points)	Środki przeciwko uszkodzeniom spowodowanym wspólną przyczyną (co najmniej 65 punktów)
+Median illuminance outside	Mediana natężenia oświetlenia na zewnątrz
 Merge a symbol library file	Scal plik biblioteki symboli
 Merged with the parts already known: {}	Scalono z już znanymi artykułami: {}
 Message	Komunikat
@@ -1426,6 +1526,7 @@ Messages	Komunikaty
 Messages ({})	Komunikaty ({})
 Messages of this session	Komunikaty tej sesji
 Middle	Środek
+Middle band	Pas środkowy
 Middle button	Środkowy przycisk
 Middle of the PV array in the floor plan of the building	Środek instalacji PV w rzucie budynku
 Middle of the PV array in the plant	Środek pola PV w instalacji
@@ -1443,6 +1544,8 @@ Modifier keys	Klawisze modyfikujące
 Module area	Powierzchnia modułów
 Module part; its size comes from the part	Część modułu; jej rozmiar pochodzi z części
 Modules on top of each other on a table	Moduły jeden nad drugim na stole
+Moment	Moment
+Month	Miesiąc
 Motions	Ruchy
 Motor protection switches, circuit breakers and other main functions list their auxiliary contacts	Wyłączniki silnikowe, wyłączniki i inne funkcje główne wymieniają swoje styki pomocnicze
 Motors feed the short circuit	Silniki zasilają zwarcie
@@ -1514,6 +1617,7 @@ New building	Nowy budynek
 New cable	Nowy kabel
 New change request	Nowy wniosek o zmianę
 New chat	Nowy czat
+New colour code	Nowy kod koloru
 New cover sheet	Nowa strona tytułowa
 New devices get the letters of the scheme; the check compares the tags with it	Nowe urządzenia otrzymują litery systemu; kontrola porównuje z nim oznaczenia
 New document page…	Nowa strona dokumentu…
@@ -1578,6 +1682,8 @@ Next wire	Następny przewód
 No PLC cards in the project.	Brak kart PLC w projekcie.
 No PLC inputs / outputs placed.	Nie umieszczono wejść / wyjść PLC.
 No accessories: glands, connectors, shield clamps … go into the bill of materials and are checked against the cable.	Brak akcesoriów: dławiki, złącza, zaciski ekranu … trafiają do zestawienia materiałów i są sprawdzane względem kabla.
+No blind	Bez osłony
+No blinds	Brak osłon
 No bus systems.	Brak systemów magistral.
 No busbar	Brak szyny
 No cable passage to {}: wires to it are not routed	Brak przepustu kablowego do {}: przewody do niej nie są prowadzone
@@ -1592,6 +1698,7 @@ No differences to {}.	Brak różnic w stosunku do {}.
 No document embedded	Brak osadzonego dokumentu
 No dot: plain T	Bez kropki: zwykłe T
 No earth electrode yet: a foundation earth electrode in the foundation slab, a ring earth electrode round the walls or earth rods.	Brak uziomu: uziom fundamentowy w płycie, uziom otokowy wokół ścian lub uziomy pionowe.
+No emergency luminaire within {} m of the exit	Brak oprawy awaryjnej w promieniu {} m od wyjścia
 No enclosure yet – create one with New enclosure, or a room for cabinets with New room.	Brak obudowy – utwórz ją poleceniem Nowa obudowa lub pomieszczenie na szafy poleceniem Nowe pomieszczenie.
 No fault	Brak usterki
 No field cables: place the enclosures and field devices at nodes of the route network.	Brak kabli obiektowych: umieść obudowy i urządzenia obiektowe w węzłach sieci tras.
@@ -1605,6 +1712,7 @@ No inverter	Brak falownika
 No jump: plain crossing, connections have dots	Bez przeskoku: zwykłe skrzyżowanie, połączenia mają kropki
 No local recovery copy of these changes has been written yet	Nie zapisano jeszcze lokalnej kopii odzyskiwania tych zmian
 No longer reported	Już niezgłaszany
+No luminaire for the ceiling with a light distribution or a luminous flux is known	Nie jest znana żadna oprawa sufitowa z rozsyłem światła lub strumieniem świetlnym
 No macros yet. Select items in a schematic and save them as a macro.	Brak makr. Zaznacz elementy na schemacie i zapisz je jako makro.
 No modules: plug in PLC cards of the schematic.	Brak modułów: wstaw karty PLC ze schematu.
 No numbers for	Bez numerów dla
@@ -1623,6 +1731,7 @@ No project is open: open or create one	Żaden projekt nie jest otwarty: otwórz 
 No projects. Add a folder with project files.	Brak projektów. Dodaj folder z plikami projektów.
 No report pages to output	Brak stron raportów do wyprowadzenia
 No revision yet. Changes are tracked from the first revision on.	Brak rewizji. Zmiany są śledzone od pierwszej rewizji.
+No rooms: draw the rooms in the layout space and place luminaires on their ceilings	Brak pomieszczeń: narysuj pomieszczenia w obszarze zabudowy i umieść oprawy na ich sufitach
 No routed wires: place the devices in the panel layout.	Brak poprowadzonych przewodów: umieść urządzenia w zabudowie szafy.
 No saved workspaces yet.	Brak zapisanych obszarów roboczych.
 No segments yet: add one, or import a CSV / Excel file.	Brak segmentów: dodaj segment lub zaimportuj plik CSV / Excel.
@@ -1638,6 +1747,9 @@ No voltage: no source reaches this wire	Brak napięcia: żadne źródło nie doc
 Node	Węzeł
 None – draw it with the redline / greenline tools of the toolbar.	Brak – narysuj je narzędziami redline / greenline z paska narzędzi.
 None – editing a page or the project data locks it.	Brak – edycja strony lub danych projektu blokuje je.
+None: it stays dark	Brak: pozostaje ciemna
+None: no daylight comes into the room	Brak: do pomieszczenia nie dociera światło dzienne
+None: the room is calculated empty	Brak: pomieszczenie jest obliczane jako puste
 Not a page template file: {}	To nie jest plik szablonów stron: {}
 Not a point: type x y, @dx dy, @length<angle or !x y	To nie jest punkt: wpisz x y, @dx dy, @długość<kąt lub !x y
 Not a symbol library: {}	To nie jest biblioteka symboli: {}
@@ -1675,15 +1787,21 @@ Numbering	Numeracja
 Numbers removed from {} wires	Usunięto numery z przewodów: {}
 Numeric	Liczbowy
 Object	Obiekt
+Observer	Obserwator
 Of the outer diameter, as laid fixed	Średnicy zewnętrznej, ułożone na stałe
 Of the outer diameter; pipes are bent with elbows of one and a half diameters	Średnicy zewnętrznej; rury są gięte kolanami o promieniu półtorej średnicy
+Off: over a year of weather the blinds are as set in the hours in which the sun shines on the working plane, and raised in the others. On: they stay as set all year	Wył.: w ciągu roku pogodowego osłony są tak, jak ustawiono, w godzinach, w których słońce świeci na płaszczyznę roboczą, a w pozostałych podniesione. Wł.: pozostają tak, jak ustawiono, przez cały rok
+Off: the clocks run in the time zone the longitude of the plot lies in. On: what they are ahead of UTC is typed, summer time counted in	Wył.: zegary chodzą w strefie czasowej, w której leży długość geograficzna działki. Wł.: wpisuje się, o ile wyprzedzają UTC, wliczając czas letni
 Offer it again	Proponuj ponownie
 Offset from one row to the next: downwards for lists, sideways for rows side by side	Przesunięcie od jednego wiersza do następnego: w dół dla list, w bok dla wierszy obok siebie
 Older version: {}	Starsza wersja: {}
 Ollama (on this computer)	Ollama (na tym komputerze)
 On a touch screen and a trackpad. Pan only: pinching does not zoom; zoom only: scrolling with two fingers on a trackpad zooms too, where the system tells trackpads apart. One finger works like the left mouse button.	Na ekranie dotykowym i gładziku. Tylko przesuwanie: szczypanie nie powiększa; tylko powiększanie: przewijanie dwoma palcami na gładziku też powiększa, jeśli system rozróżnia gładziki. Jeden palec działa jak lewy przycisk myszy.
 On a touch screen; trackpads leave three-finger gestures to the system.	Na ekranie dotykowym; gładziki zostawiają gesty trzema palcami systemowi.
+On a wall: it is moved in the layout space	Na ścianie: jest przesuwana w obszarze zabudowy
+On half of the working plane	Na połowie płaszczyzny roboczej
 On startup	Przy uruchomieniu
+On the centre line, straight from the luminaires that shine in emergency operation	Na osi, bezpośrednio od opraw świecących podczas pracy awaryjnej
 On the roof, joined to the air-termination conductors; move it to its place	Na dachu, połączona ze zwodami; przesuń ją na jej miejsce
 One leaf	Jedno skrzydło
 One level down	Poziom niżej
@@ -1755,6 +1873,7 @@ Opening	Otwór
 Opening angle of the door in the 3D view	Kąt otwarcia drzwi w widoku 3D
 Opening in the mounting plate / door: click two corners (round: in the properties)	Otwór w płycie montażowej / drzwiach: kliknij dwa narożniki (okrągły: we właściwościach)
 Opening {}…	Otwieranie {}…
+Openings	Otwory
 Opens	Otwieranie
 Opens its properties (in the 3D view: turns the view to it)	Otwiera jego właściwości (w widoku 3D: obraca widok w jego stronę)
 Opens the downloaded disk image: drag OpenECraft into Applications	Otwiera pobrany obraz dysku: przeciągnij OpenECraft do folderu Aplikacje
@@ -1779,6 +1898,8 @@ Other values ({})	Inne wartości ({})
 Otherwise from the plant layout, or next to the other line-ups	W przeciwnym razie z planu instalacji lub obok innych szeregów szaf
 Out since {} (pages locked)	Wydzielony od {} (strony zablokowane)
 Outer diameter (e.g. 8 mm) or DN	Średnica zewnętrzna (np. 8 mm) lub DN
+Outer walls	Ściany zewnętrzne
+Outgoing point	Punkt wychodzący
 Outlets	Gniazda
 Outlets, switches, heating	Gniazda, łączniki, ogrzewanie
 Outline	Obrys
@@ -1874,13 +1995,18 @@ Parts store	Baza artykułów
 Parts with functions: the device gets the part, its first function is placed.	Artykuły z funkcjami: urządzenie otrzymuje artykuł, a jego pierwsza funkcja zostaje umieszczona.
 Parts: {}	Artykuły: {}
 Paste	Wklej
+Patches of sunlight	Plamy słońca
 Path for cables, tubes or wires over the plate: click the corners, double-click or Enter to finish	Ścieżka dla kabli, węży lub przewodów nad płytą: kliknij narożniki, dwukrotne kliknięcie lub Enter kończy
 Path function text	Tekst funkcji ścieżki
 Pattern	Wzór
 Pattern…	Wzór…
 Pause	Pauza
 Peak power	Moc szczytowa
+People cross the room without a marked route: its floor less a border of 500 mm has to keep 0.5 lx in emergency operation	Ludzie przechodzą przez pomieszczenie bez oznaczonej drogi: jego podłoga bez pasa 500 mm przy krawędzi musi zachować 0.5 lx podczas pracy awaryjnej
 Pick a part in the list.	Wybierz część z listy.
+Pick a room in the lighting view first	Najpierw wybierz pomieszczenie w widoku oświetlenia
+Pick a room or a luminaire in the lighting view	Wybierz pomieszczenie lub oprawę w widoku oświetlenia
+Picks it in the lighting view	Wybiera go w widoku oświetlenia
 Picture of	Obraz z
 Pie of a circle: centre, start point and end point	Wycinek koła: środek, punkt początkowy i punkt końcowy
 Pin to the top of the list	Przypnij na górze listy
@@ -1943,6 +2069,7 @@ Plugin commands	Polecenia wtyczek
 Plugins add commands, checks, reports and exports. External plugins are loaded from the folders in the environment variable {} (one subfolder with a plugin.json per plugin).	Wtyczki dodają polecenia, kontrole, raporty i eksporty. Wtyczki zewnętrzne są ładowane z folderów podanych w zmiennej środowiskowej {} (jeden podfolder z plikiem plugin.json na wtyczkę).
 Plus and minus leads from the modules to the inverter	Przewody plus i minus od modułów do falownika
 Points	Punkty
+Points of the centre line	Punkty osi
 Polygon	Wielokąt
 Polyline	Polilinia
 Polyline / rectangle	Polilinia / prostokąt
@@ -1962,6 +2089,7 @@ Position: {} %	Położenie: {} %
 Positions are relative to the lower right corner of the symbol.	Pozycje odnoszą się do prawego dolnego rogu symbolu.
 Post distance	Odstęp słupów
 Posts	Słupy
+Potential continues through the poles	Potencjał przechodzi przez bieguny
 Potential {}	Potencjał {}
 Potential: {}	Potencjał: {}
 Power and current of the loads of the mains (motors, drives, heaters, power supplies, transformers), the load of each protective device, the demand with the diversity factor and the load budget of the power supplies.	Moc i prąd odbiorników sieci (silniki, napędy, grzejniki, zasilacze, transformatory), obciążenie każdego urządzenia zabezpieczającego, zapotrzebowanie ze współczynnikiem jednoczesności i bilans obciążenia zasilaczy.
@@ -2027,17 +2155,22 @@ Put into the schematic	Dodaj do schematu
 Put into the vault	Umieść w magazynie Vault
 Put the pane back into the main window	Umieść panel z powrotem w oknie głównym
 Put the pane back into the workspace	Przywróć panel do obszaru roboczego
+Puts a desk, a shelf, a partition or a machine into the room picked in the lighting view: a box that shades the light and reflects it	Wstawia biurko, półkę, ściankę działową lub maszynę do pomieszczenia wybranego w widoku oświetlenia: prostopadłościan, który rzuca cień i odbija światło
 Puts a pane hidden to an edge back into the workspace	Przywraca do obszaru roboczego panel ukryty przy krawędzi
+Puts a regular field of the luminaire chosen in the pane Lighting data on the ceiling of the room picked: the smallest one that reaches the required illuminance	Umieszcza na suficie wybranego pomieszczenia regularne pole opraw wybranych w panelu Dane oświetlenia: najmniejsze, które osiąga wymagane natężenie oświetlenia
+Puts an observer into the room picked in the lighting view: someone at a place who looks one way, where the glare of the luminaires is rated (UGR); a room without observers is rated at assumed seats	Wstawia obserwatora do pomieszczenia wybranego w widoku oświetlenia: osobę w danym miejscu, która patrzy w jedną stronę, dla której oceniane jest olśnienie od opraw (UGR); pomieszczenie bez obserwatorów jest oceniane na przyjętych miejscach siedzących
 Puts every device of the simulation back to rest and its time to zero	Przywraca każde urządzenie symulacji do stanu spoczynku, a jej czas do zera
 Puts the DXF / DWG drawing of another trade under the page, linked to its file and placed by its origin at the page's scale; its elements cannot be edited	Umieszcza rysunek DXF / DWG innej branży pod stroną, powiązany ze swoim plikiem i umieszczony według swojego początku w skali strony; jego elementów nie można edytować
 Puts the page back into the main window	Umieszcza stronę z powrotem w oknie głównym
 Puts the project into the folder it was opened from	Umieszcza projekt w folderze, z którego został otwarty
+Puts the smallest regular field of this luminaire that reaches the required illuminance on the ceiling of the room	Umieszcza na suficie pomieszczenia najmniejsze regularne pole tej oprawy, które osiąga wymagane natężenie oświetlenia
 Quick guide	Krótki przewodnik
 Quit	Zakończ
 R/X of the supply	R/X zasilania
 Radius	Promień
 Rail raised on standoffs above the plate (devices on it move up)	Szyna podniesiona na dystansach nad płytą (urządzenia na niej przesuwają się w górę)
 Rails, ducts and busbars shorter than this are hard to cut	Szyny, kanały i szyny zbiorcze krótsze niż ta wartość trudno przyciąć
+Raised	Podniesiona
 Rated current of the supply	Prąd znamionowy zasilania
 Read a file of the other system (CSV or JSON) and review the changes	Odczytaj plik innego systemu (CSV lub JSON) i przejrzyj zmiany
 Readdress card	Zmień adresację karty
@@ -2049,6 +2182,7 @@ Reading {}	Odczyt {}
 Reads a new revision from another file and links that file	Wczytuje nową wersję z innego pliku i łączy ten plik
 Reads the linked file again: placement and the layers switched stay	Wczytuje powiązany plik ponownie: położenie i przełączone warstwy pozostają
 Reads the linked files of the reference drawings again; placement and the layers switched stay	Wczytuje ponownie powiązane pliki rysunków referencyjnych; położenie i przełączone warstwy pozostają
+Reads the year of weather of a place from a weather file (EPW): the sun and the sky of each of its 8760 hours	Odczytuje rok pogodowy miejsca z pliku pogodowego (EPW): słońce i niebo każdej z jego 8760 godzin
 Real length per millimetre on the page, e.g. 10 for a 1:10 drawing	Rzeczywista długość na milimetr strony, np. 10 dla rysunku 1:10
 Real length per millimetre on the page: the sizes of shapes are shown in it, new dimensions measure in it	Rzeczywista długość na milimetr strony: w niej są pokazywane rozmiary kształtów i mierzą nowe wymiary
 Real time	Czas rzeczywisty
@@ -2068,6 +2202,7 @@ Reference drawing {} read again: {} drawing elements (not shown: {})	Rysunek ref
 Reference drawing…	Rysunek referencyjny…
 Reference point	Punkt odniesienia
 Reference point placed at x {} m, z {} m; enter its coordinates in the Buildings pane	Punkt odniesienia umieszczony w x {} m, z {} m; wprowadź jego współrzędne w panelu Budynki
+Reflectance	Współczynnik odbicia
 Refresh example catalog parts (GEN.*)	Odśwież artykuły katalogu przykładowego (GEN.*)
 Rejected and closed ones too	Także odrzucone i zamknięte
 Relative column width	Względna szerokość kolumny
@@ -2159,6 +2294,7 @@ Report name (page heading)	Nazwa raportu (nagłówek strony)
 Report with all harness wires	Raport ze wszystkimi przewodami wiązki
 Representation	Przedstawienie
 Requester	Wnioskodawca
+Required in the surroundings	Wymagane w otoczeniu
 Reservation	Rezerwacja
 Reservations	Rezerwacje
 Reserve per cable end	Naddatek na koniec kabla
@@ -2204,17 +2340,18 @@ Risers	Podstopnie
 Rod holder	Uchwyt iglicy
 Roof pitch	Nachylenie dachu
 Roof window	Okno dachowe
+Roof window, {}	Okno dachowe, {}
 Roof windows	Okna dachowe
 Roof {} of building {}	Dach {} budynku {}
 Roof {} of building {}: the layout properties add a PV array or a roof window where it was clicked	Dach {} budynku {}: właściwości zabudowy dodają pole PV lub okno dachowe w miejscu kliknięcia
 Roofs	Dachy
-Room	Pomieszczenie
 Room added on level {}: drag its walls or draw new ones in the floor plan, put cabinets into it in their properties	Dodano pomieszczenie na kondygnacji {}: przeciągnij jego ściany lub narysuj nowe na rzucie, wstaw do niego szafy w ich właściwościach
 Room added: drag its walls or draw new ones in the floor plan, put cabinets into it in their properties	Dodano pomieszczenie: przeciągnij jego ściany lub narysuj nowe na rzucie, wstaw do niego szafy w ich właściwościach
 Room {} now stands on level {}	Pomieszczenie {} stoi teraz na kondygnacji {}
 Room {} taken out of the building; it stays where it stands	Pomieszczenie {} wyjęte z budynku; zostaje tam, gdzie stoi
 Rooms found smaller than this are left out (a WC or a closet may be smaller than 1 m²)	Znalezione pomieszczenia mniejsze od tego są pomijane (WC lub schowek może mieć mniej niż 1 m²)
 Rooms under sloped ceilings (lowest – highest ceiling)	Pomieszczenia pod skosami (najniższy – najwyższy sufit)
+Rooms whose use asks for daylight need a daylight factor of {} %: {} lx at this illuminance outside	Pomieszczenia, których przeznaczenie wymaga światła dziennego, potrzebują współczynnika światła dziennego {} %: {} lx przy tym natężeniu oświetlenia na zewnątrz
 Rotate	Obróć
 Rotate (selection or symbol being placed)	Obróć (zaznaczenie lub umieszczany symbol)
 Rotate what is being moved	Obracanie przesuwanych elementów
@@ -2328,12 +2465,14 @@ Search number, description, maker	Szukaj numeru, opisu, producenta
 Search the enclosures of the parts database and the catalogs for a new one	Wyszukaj nową obudowę w bazie części i katalogach
 Search the parts server by catalog, product group and technical data, add parts and check the database for updates	Przeszukaj serwer artykułów według katalogu, grupy produktów i danych technicznych, dodaj artykuły i sprawdź bazę danych pod kątem aktualizacji
 Search…	Szukaj…
+Seated	Na siedząco
 Second channel	Drugi kanał
 Second page	Druga strona
 Second page below	Druga strona poniżej
 Second page in new window	Druga strona w nowym oknie
 Second page on the right	Druga strona po prawej
 Seconds from a change to its automatic save (10 to 600)	Sekundy od zmiany do jej automatycznego zapisu (od 10 do 600)
+Section of its first page	Sekcja pierwszej strony
 Section properties	Właściwości sekcji
 Section properties…	Właściwości sekcji…
 Section {} is now section {}	Sekcja {} jest teraz sekcją {}
@@ -2395,6 +2534,7 @@ Several windows lie under the pointer: click the one to drop the page into and d
 Shade every second row	Cieniuj co drugi wiersz
 Shafts	Szyby
 Share of the capacity kept free for later additions	Część pojemności pozostawiona wolna na późniejsze rozbudowy
+Share of the working plane that has it	Udział płaszczyzny roboczej, który je ma
 Shared project {} – revision {}, user {}	Projekt współdzielony {} – rewizja {}, użytkownik {}
 Shield	Ekran
 Shield pigtail	Pigtail ekranu
@@ -2448,14 +2588,31 @@ Shows	Pokazuje
 Shows a second page of the project below the page, with its own zoom; the page clicked last is the one the ribbon works on	Pokazuje drugą stronę projektu pod stroną, z własnym powiększeniem; wstążka działa na ostatnio klikniętej stronie
 Shows a second page of the project in a window of its own, to move to another monitor	Pokazuje drugą stronę projektu we własnym oknie, które można przenieść na inny monitor
 Shows a second page of the project on the right of the page, with its own zoom; the page clicked last is the one the ribbon works on	Pokazuje drugą stronę projektu na prawo od strony, z własnym powiększeniem; wstążka działa na ostatnio klikniętej stronie
+Shows all rooms of the level in the lighting view	Pokazuje wszystkie pomieszczenia poziomu w widoku oświetlenia
 Shows it in the other view: the panel layout or the schematic	Pokazuje je w drugim widoku: w zabudowie szafy lub na schemacie
 Shows the 3D view of the panel layout in a window of its own, to move to another monitor and maximize	Pokazuje widok 3D zabudowy szafy we własnym oknie, które można przenieść na inny monitor i zmaksymalizować
 Shows the differences of your version to the open project; selected ones can be taken over	Pokazuje różnice Twojej wersji względem otwartego projektu; wybrane można przejąć
+Shows the escape route in the lighting view	Pokazuje drogę ewakuacyjną w widoku oświetlenia
+Shows the glare rating (UGR) at the assumed seats of the rooms without observers, each looking the way the luminaires glare most	Pokazuje wskaźnik olśnienia (UGR) na przyjętych miejscach siedzących pomieszczeń bez obserwatorów, każde patrzy w kierunku, w którym oprawy olśniewają najbardziej
+Shows the illuminance at the points of the calculation, lx	Pokazuje natężenie oświetlenia w punktach obliczeń, lx
+Shows the illuminance on the working plane as bands of colour	Pokazuje natężenie oświetlenia na płaszczyźnie roboczej jako pasy kolorów
+Shows the levels beside each other, in 3D as they stand	Pokazuje poziomy obok siebie, w 3D tak, jak stoją
+Shows the lines of equal illuminance between the bands	Pokazuje linie jednakowego natężenia oświetlenia między pasami
 Shows the next tab of the tabs the pane in use is one of	Pokazuje następną kartę spośród kart, do których należy używany panel
+Shows the observer in the lighting view	Pokazuje obserwatora w widoku oświetlenia
 Shows the page and the 3D view side by side in this workspace	Pokazuje stronę i widok 3D obok siebie w tym obszarze roboczym
 Shows the page as a second page in a window of its own, to move to another monitor	Pokazuje stronę jako drugą stronę we własnym oknie, które można przenieść na inny monitor
 Shows the page in a window of its own with the ribbon, to move to another monitor; edits stay in step with the main window	Pokazuje stronę we własnym oknie ze wstążką, do przeniesienia na inny monitor; zmiany pozostają zgodne z oknem głównym
 Shows the properties saved on the project server; you change them here if you may and nobody has locked the project data	Pokazuje właściwości zapisane na serwerze projektów; zmieniasz je tutaj, jeśli masz do tego prawo i nikt nie zablokował danych projektu
+Shows the room in the lighting view	Pokazuje pomieszczenie w widoku oświetlenia
+Shows the rooms by day at the moment of the plot, the luminaires off: the illuminance on their working planes under the sun where it stands then and the sky of that hour, with the patches of sunlight on floors and walls	Pokazuje pomieszczenia w dzień w momencie ustawionym dla działki, przy wyłączonych oprawach: natężenie oświetlenia na ich płaszczyznach roboczych pod słońcem tam, gdzie wtedy stoi, i niebem tej godziny, z plamami słońca na podłogach i ścianach
+Shows the rooms by day, the luminaires off: the daylight factor on their working planes, the share in percent of the light under an overcast sky that comes in through the windows	Pokazuje pomieszczenia w dzień, przy wyłączonych oprawach: współczynnik światła dziennego na ich płaszczyznach roboczych, udział w procentach światła pod pochmurnym niebem, który wpada przez okna
+Shows the rooms in 3D with the illuminance of their ceilings, walls and floors as colours	Pokazuje pomieszczenia w 3D z natężeniem oświetlenia ich sufitów, ścian i podłóg jako kolorami
+Shows the rooms in emergency operation: the light on their floors straight from the luminaires that shine then, on a scale of its own	Pokazuje pomieszczenia podczas pracy awaryjnej: światło na ich podłogach bezpośrednio od opraw, które wtedy świecą, na własnej skali
+Shows the rooms over the year of weather of the plot: at each point of their working planes the hours of the year in which the sun shines on it, the blinds raised	Pokazuje pomieszczenia w ciągu roku pogodowego działki: w każdym punkcie ich płaszczyzn roboczych godziny roku, w których świeci na niego słońce, przy podniesionych osłonach
+Shows the rooms over the year of weather of the plot: at each point of their working planes the share in percent of the hours of use in which the daylight alone reaches the required illuminance	Pokazuje pomieszczenia w ciągu roku pogodowego działki: w każdym punkcie ich płaszczyzn roboczych udział w procentach godzin użytkowania, w których samo światło dzienne osiąga wymagane natężenie oświetlenia
+Shows the rooms with their luminaires and the daylight together: the illuminance on their working planes at the illuminance outside of the plot under an overcast sky	Pokazuje pomieszczenia z ich oprawami i światłem dziennym razem: natężenie oświetlenia na ich płaszczyznach roboczych przy natężeniu oświetlenia na zewnątrz dla działki pod pochmurnym niebem
+Shows the task area in the lighting view	Pokazuje obszar zadania wzrokowego w widoku oświetlenia
 Shows the window in use full screen; F11 again ends it	Pokazuje używane okno na pełnym ekranie; ponowne F11 to kończy
 Side walls, rear wall, roof and bottom seen from the outside: fans, cable glands, cutouts	Ściany boczne, ściana tylna, dach i dno widziane z zewnątrz: wentylatory, dławiki kablowe, wycięcia
 Sign in in the Project server pane; the project opens afterwards	Zaloguj się w panelu Serwer projektów; potem projekt się otworzy
@@ -2477,9 +2634,13 @@ Size {} × {} mm	Rozmiar {} × {} mm
 Sizes at the scale of the page, {}	Rozmiary w skali strony, {}
 Skip	Pomiń
 Skip this version	Pomiń tę wersję
+Sky	Niebo
+Slat distance	Odstęp lamel
+Slat width	Szerokość lamel
 Slot	Szczelina
 Slot depth	Głębokość bruzdy
 Slots	Gniazda
+Smallest	Najmniejsza
 Smallest cross-section of control circuits	Najmniejszy przekrój obwodów sterowania
 Smallest cross-section of power circuits	Najmniejszy przekrój obwodów mocy
 Smallest room	Najmniejsze pomieszczenie
@@ -2487,6 +2648,7 @@ Socket outlets, data and antenna outlets	Gniazda wtyczkowe, gniazda danych i ant
 Solid	Ciągła
 Some of your changes were not taken by the project server. Your version stays in the Project server pane, also after discarding.	Serwer projektów nie przyjął części Twoich zmian. Twoja wersja pozostaje w panelu Serwer projektów, także po odrzuceniu.
 Some wires have no length: place their devices in the panel layout or set the field length.	Niektóre przewody nie mają długości: umieść ich urządzenia w zabudowie szafy lub ustaw długość pola.
+Someone at a place who looks one way: the glare of the luminaires is rated there, and no longer at assumed seats	Osoba w danym miejscu, która patrzy w jedną stronę: olśnienie od opraw jest oceniane tam, a nie już na przyjętych miejscach siedzących
 Sort by designation	Sortuj według oznaczenia
 Sort order	Kolejność sortowania
 Sort pages by designation	Sortuj strony według oznaczenia
@@ -2503,12 +2665,12 @@ Speed: {} %	Prędkość obrotowa: {} %
 Split down	Podziel w dół
 Split project	Projekt podzielony
 Split right	Podziel w prawo
-Stairs	Schody
 Stamp	Stempel
 Standard form of the report	Formularz standardowy raportu
 Standard size	Rozmiar standardowy
 Standard symbols	Symbole standardowe
 Standard workspaces	Standardowe obszary robocze
+Standing	Na stojąco
 Standoff height	Wysokość dystansu
 Star a command in Plugin commands to pin it here	Oznacz polecenie gwiazdką w Polecenia wtyczek, aby przypiąć je tutaj
 Star: the first point refers to all, the others to it	Gwiazda: pierwszy punkt odsyła do wszystkich, pozostałe do niego
@@ -2528,10 +2690,13 @@ Stock length	Długość handlowa
 Stop placing for this device	Zakończ umieszczanie dla tego urządzenia
 Stop request	Zatrzymaj żądanie
 Stop the check at once; the results shown stay those of an earlier state until the next change	Natychmiast zatrzymaj sprawdzanie; pokazane wyniki dotyczą wcześniejszego stanu aż do następnej zmiany
+Stopped	Zatrzymano
 Stopped after {} requests to the model. Send a message to go on.	Zatrzymano po żądaniach do modelu: {}. Wyślij wiadomość, aby kontynuować.
+Stops the calculation of the lighting; Calculate in the Lighting tab starts it again	Zatrzymuje obliczanie oświetlenia; Oblicz na karcie Oświetlenie uruchamia je ponownie
 Stratification (factor c)	Rozwarstwienie (współczynnik c)
 Strings	Łańcuchy
 Strings of this kind in parallel	Łańcuchy tego rodzaju równolegle
+Strip along the walls that is no part of the working plane	Pas wzdłuż ścian, który nie należy do płaszczyzny roboczej
 Strip on the rail	Listwa na szynie montażowej
 Strip {} mm	Odizolowanie {} mm
 Strips / plugs	Listwy / wtyki
@@ -2554,9 +2719,16 @@ Subproject {} inserted: {} pages replaced by {}	Wstawiono podprojekt {}: {} stro
 Subprojects	Podprojekty
 Subsystem {}	Podsystem {}
 Suggested texts	Proponowane teksty
+Sum of the prices	Suma cen
 Sums the column in a row below the last row of the report	Sumuje kolumnę w wierszu pod ostatnim wierszem raportu
+Sun	Słońce
+Sun in the room on this day	Słońce w pomieszczeniu tego dnia
+Sun on the working plane	Słońce na płaszczyźnie roboczej
+Sun {}° above the horizon, {}° from north	Słońce {}° nad horyzontem, {}° od północy
+Sunrise {}, sunset {}	Wschód słońca {}, zachód słońca {}
 Supply and conditions	Zasilanie i warunki
 Surge protection	Ochrona przeciwprzepięciowa
+Surroundings	Otoczenie
 Swing frames out	Ramy uchylne wychylone
 Swing the enclosure door open or shut (door devices and their wires move with it)	Otwórz lub zamknij drzwi obudowy (urządzenia na drzwiach i ich przewody obracają się razem z nimi)
 Swing the enclosure door open or shut (door devices and their wires move with it); the angle is in the menu of a right click	Otwórz lub zamknij drzwi szafy (urządzenia na drzwiach i ich przewody poruszają się razem z nimi); kąt jest w menu prawego kliknięcia
@@ -2603,9 +2775,12 @@ Taken into the drawing: drawn faded	Przejęte do rysunku: rysowane jaśniej
 Takes over the layers of a settings scheme, e.g. exported from another project	Przejmuje warstwy ze schematu ustawień, np. wyeksportowanego z innego projektu
 Takes the comments as function texts (matched by address)	Przejmuje komentarze jako teksty funkcji (przyporządkowane według adresu)
 Takes the connection point designations of all functions of this device from the function templates of its parts	Przejmuje oznaczenia punktów połączeń wszystkich funkcji tego urządzenia z szablonów funkcji jego artykułów
+Takes the point out of the route	Usuwa punkt z drogi
 Takes the rights of the role away, whatever other grants give	Odbiera uprawnienia roli niezależnie od tego, co dają inne przydziały
 Takes the way with the least weight: its length in grid steps, 1.2 per bend and 1.5 per wire crossed. Off: the wires stretch and keep their corners.	Wybiera drogę o najmniejszej wadze: jej długość w krokach siatki, 1,2 za załamanie i 1,5 za skrzyżowany przewód. Wyłączone: przewody się rozciągają i zachowują narożniki.
+Takes the year of weather out of the project	Usuwa rok pogodowy z projektu
 Target languages	Języki docelowe
+Task area on it	Obszar zadania wzrokowego na nim
 Tell me of new releases, install them when I say so	Informuj o nowych wersjach, instaluj je, gdy zdecyduję
 Temperature rise at the roof against the middle (IEC/TR 60890)	Przyrost temperatury pod dachem względem środka (IEC/TR 60890)
 Template	Szablon
@@ -2638,6 +2813,7 @@ The assistant reads the project and answers; it changes nothing	Asystent czyta p
 The assistant sends your requests, what goes along with them (page, selection, messages of the check) and the results of its tools to the AI service you chose. Its terms decide what happens with them.	Asystent wysyła Twoje żądania, to, co im towarzyszy (strona, zaznaczenie, komunikaty kontroli), i wyniki swoich narzędzi do wybranej usługi AI. Jej warunki decydują, co się z nimi dzieje.
 The assistant uses the AI service you connect, with your own key. Keys are kept in the credential store of the system (Windows) or for this session only; never in the settings or the project.	Asystent korzysta z połączonej przez Ciebie usługi AI z Twoim własnym kluczem. Klucze są przechowywane w magazynie poświadczeń systemu (Windows) lub tylko na czas tej sesji; nigdy w ustawieniach ani w projekcie.
 The assistant wants to change the project: {}	Asystent chce zmienić projekt: {}
+The band of 500 mm around the task area, as far as it lies in the room	Pas 500 mm wokół obszaru zadania wzrokowego, o ile leży w pomieszczeniu
 The baselines changed meanwhile	Wersje bazowe zmieniły się w międzyczasie
 The change request is gone	Wniosek o zmianę już nie istnieje
 The changes are written in English.	Zmiany są opisane po angielsku.
@@ -2649,6 +2825,14 @@ The coordinates start from the page origin again	Współrzędne znów zaczynają
 The copy is created from the state saved on the project server. Changes other users have not saved yet are not part of it. Sessions, locks and access rights are not copied; the original stays as it is.	Kopia powstaje ze stanu zapisanego na serwerze projektów. Zmiany, których inni użytkownicy jeszcze nie zapisali, nie są jej częścią. Sesje, blokady i prawa dostępu nie są kopiowane; oryginał pozostaje bez zmian.
 The crossed wires get free cores of the cable in order	Przecięte przewody otrzymują kolejno wolne żyły kabla
 The current page belongs to option {}.	Bieżąca strona należy do opcji {}.
+The darkest point on the edges of the band half as wide as the route: half of what the centre line asks for	Najciemniejszy punkt na krawędziach pasa o połowę węższego niż droga: połowa tego, czego wymaga oś
+The day, the time and the sky the daylight at a moment is shown at, and where the sun stands then	Dzień, godzina i niebo, dla których pokazywane jest światło dzienne w danym momencie, oraz to, gdzie wtedy stoi słońce
+The daylight factor half of the working plane has to reach under an overcast sky; 0: that of the use	Współczynnik światła dziennego, który musi osiągnąć połowa płaszczyzny roboczej pod pochmurnym niebem; 0: wartość dla przeznaczenia
+The daylight glare probability (DGP) at the seat where the windows glare most, and how it is felt	Prawdopodobieństwo olśnienia światłem dziennym (DGP) na miejscu, na którym okna olśniewają najbardziej, i jak jest odczuwane
+The daylight glare probability (DGP) of the windows the observer sees, and how it is felt	Prawdopodobieństwo olśnienia światłem dziennym (DGP) od okien, które widzi obserwator, i jak jest odczuwane
+The daylight of the rooms over the year of weather of the plot is calculated sky patch by sky patch; the lighting view and the pane of the year show it when it is done.	Światło dzienne pomieszczeń w ciągu roku pogodowego działki jest obliczane pole nieba po polu nieba; widok oświetlenia i panel roku pokazują je, gdy jest gotowe.
+The daylight of the rooms over the year of weather of the plot: the share of the hours of use in which it alone reaches the required illuminance, the hours too dark and too bright, the hours of sun, and every hour of the year of the room picked	Światło dzienne pomieszczeń w ciągu roku pogodowego działki: udział godzin użytkowania, w których samo osiąga wymagane natężenie oświetlenia, godziny zbyt ciemne i zbyt jasne, godziny słońca oraz każda godzina roku wybranego pomieszczenia
+The days from left to right, the hours of each from the bottom up, in the colours of the illuminance on average over the working plane; the lines mark the hours of use	Dni od lewej do prawej, godziny każdego od dołu do góry, w kolorach natężenia oświetlenia średnio na płaszczyźnie roboczej; linie oznaczają godziny użytkowania
 The device or junction box of the circuit the cable of the next device comes from: a circuit branches there	Urządzenie lub puszka rozgałęźna obwodu, z której wychodzi kabel następnego urządzenia: tam obwód się rozgałęzia
 The devices do not fit onto the rail	Urządzenia nie mieszczą się na szynie
 The devices of the simulation with their state, voltage and current, and the scenarios of the project	Urządzenia symulacji z ich stanem, napięciem i prądem oraz scenariusze projektu
@@ -2668,7 +2852,13 @@ The file could not be imported as parts.	Pliku nie udało się zaimportować jak
 The file is none of the formats parts are read from: CSV, JSON, BMEcat, EPLAN XML, EDZ or the ZIP package of an enclosure configurator.	Plik nie ma żadnego z formatów, z których odczytywane są artykuły: CSV, JSON, BMEcat, EPLAN XML, EDZ ani pakietu ZIP konfiguratora obudów.
 The format changed while this dialog was open. Reopen it to edit the format.	Format zmienił się, gdy to okno było otwarte. Otwórz je ponownie, aby edytować format.
 The format is empty: add its first part.	Format jest pusty: dodaj jego pierwszą część.
+The glare rating of the luminaires at the seat where they glare most	Wskaźnik olśnienia opraw na miejscu, na którym olśniewają najbardziej
 The horizontal wire	Przewód poziomy
+The hours of a year the room is in use, by its use	Godziny roku, w których pomieszczenie jest użytkowane, według jego przeznaczenia
+The hours of a year the sun shines on the working plane through the bare windows: on average over its points, and at the point with the most	Godziny roku, w których słońce świeci na płaszczyznę roboczą przez odsłonięte okna: średnio po jej punktach i w punkcie z największą liczbą
+The hours of use with the blinds as they are set	Godziny użytkowania z osłonami tak, jak ustawiono
+The illuminance outside that half of the daylight hours of a year reach at the place; 0: not known, the rooms ask for the daylight factor of their use	Natężenie oświetlenia na zewnątrz, które w tym miejscu osiąga połowa godzin dziennych w roku; 0: nieznane, pomieszczenia wymagają współczynnika światła dziennego dla swojego przeznaczenia
+The illuminance under the open, overcast sky at which the rooms are shown with their luminaires and the daylight together	Natężenie oświetlenia pod otwartym, pochmurnym niebem, przy którym pomieszczenia są pokazywane z ich oprawami i światłem dziennym razem
 The input reads its connection again, the output follows the program	Wejście ponownie odczytuje swoje przyłącze, wyjście podąża za programem
 The installation file {} could not be read and switches nothing	Nie można odczytać pliku instalacji {}; niczego nie przełącza
 The installation file {} has a value of update_check OpenECraft does not know: {}	Plik instalacji {} ma wartość update_check, której OpenECraft nie zna: {}
@@ -2677,7 +2867,11 @@ The items are selected and moved together	Elementy są zaznaczane i przesuwane r
 The items selected on the page go along with the request	Elementy zaznaczone na stronie są dołączane do żądania
 The key {} cannot be written in a format.	Klucza {} nie można zapisać w formacie.
 The last save failed: {}. Your changes are not saved on the project server; the automatic save tries again.	Ostatni zapis nie powiódł się: {}. Twoje zmiany nie są zapisane na serwerze projektów; automatyczny zapis ponowi próbę.
+The level whose rooms the lighting view shows, or all levels beside each other	Poziom, którego pomieszczenia pokazuje widok oświetlenia, lub wszystkie poziomy obok siebie
 The levels of the pages grouped by structure: navigator, PDF bookmarks, table of contents and sorting. Without levels the pages are grouped by their whole designation.	Poziomy stron pogrupowanych według struktury: nawigator, zakładki PDF, spis treści i sortowanie. Bez poziomów strony są grupowane według całego oznaczenia.
+The light distribution of its part	Rozsył światła jej artykułu
+The light of the rooms is calculated in the background; until then the lighting view shows their earlier results.	Światło pomieszczeń jest obliczane w tle; do tego czasu widok oświetlenia pokazuje ich wcześniejsze wyniki.
+The light of the rooms is calculated whenever they change; while it is calculated this stops it, and starts it again for the rooms left out	Światło pomieszczeń jest obliczane, gdy tylko się zmienią; podczas obliczania to zatrzymuje obliczanie, a potem uruchamia je ponownie dla pominiętych pomieszczeń
 The linked file changed since it was read	Powiązany plik zmienił się od wczytania
 The linked file is not found; the embedded copy is drawn	Nie znaleziono powiązanego pliku; rysowana jest osadzona kopia
 The list changed since it was shown	Lista zmieniła się od czasu jej wyświetlenia
@@ -2721,9 +2915,11 @@ The pages, page templates, plot frames and page types that chose it get the defa
 The part of the placed symbol could not be assigned.	Nie można przypisać artykułu umieszczonego symbolu.
 The part picture is no longer in the symbol	Obrazu artykułu nie ma już w symbolu
 The parts database is shared by all projects. Parts are copied into a project when they are assigned to a device.	Baza danych artykułów jest wspólna dla wszystkich projektów. Artykuły są kopiowane do projektu, gdy zostaną przypisane do urządzenia.
+The plane C0 of its light distribution turns with it	Płaszczyzna C0 jej rozsyłu światła obraca się razem z nią
 The plastic cover of the panel; without it the frame, the rails and the wiring behind it are seen	Osłona pola z tworzywa; bez niej widać ramę, szyny i okablowanie za nią
 The plastic covers of all panels of the field grid of this enclosure	Osłony z tworzywa wszystkich pól siatki pól tej obudowy
 The plastic covers of all panels of the field grids of every enclosure	Osłony z tworzywa wszystkich pól siatek pól każdej obudowy
+The plot has no year of weather: read a weather file of its place, or have a year made up for it	Działka nie ma roku pogodowego: odczytaj plik pogodowy jej miejsca lub każ złożyć dla niej rok
 The plugin Buildings is switched off	Wtyczka Budynki jest wyłączona
 The plugin Check settings is switched off	Wtyczka Ustawienia kontroli jest wyłączona
 The plugin Devices is switched off	Wtyczka Urządzenia jest wyłączona
@@ -2750,6 +2946,7 @@ The project data of {} is locked by {}: nothing can be copied into it.	Dane proj
 The project database needs the desktop version: the browser cannot search folders.	Baza danych projektów wymaga wersji desktopowej: przeglądarka nie może przeszukiwać folderów.
 The project folder has a new project ID	Folder projektu ma nowy identyfikator projektu
 The project has no reference drawings	Projekt nie ma rysunków referencyjnych
+The project has no rooms	Projekt nie ma pomieszczeń
 The project is analysed and checked in the background; the results shown are those of an earlier state until that ends. After pages, devices or wires were added or deleted, the views that need the analysis stay empty until it is done.	Projekt jest analizowany i sprawdzany w tle; do tego czasu pokazane wyniki dotyczą wcześniejszego stanu. Po dodaniu lub usunięciu stron, urządzeń lub przewodów widoki, które potrzebują analizy, pozostają puste do jej zakończenia.
 The project is checked in a worker beside the page; the results shown are those of an earlier state until it ends. After pages, devices or wires were added or deleted, messages that point at a place are hidden until the project is checked again.	Projekt jest sprawdzany w workerze obok strony; do zakończenia pokazane wyniki dotyczą wcześniejszego stanu. Po dodaniu lub usunięciu stron, urządzeń lub przewodów komunikaty wskazujące miejsce są ukryte do ponownego sprawdzenia projektu.
 The project server does not answer: changes are not saved on it until the connection is back	Serwer projektów nie odpowiada: zmiany nie są na nim zapisywane, dopóki połączenie nie wróci
@@ -2768,7 +2965,11 @@ The report Duct and rail totals (stock bars) lists the bars of the busbar system
 The report as tables and report pages	Protokół jako tabele i strony raportów
 The report block has changed	Blok raportu uległ zmianie
 The ribbon with the File tab replaces the menus; Ctrl+Shift+P finds any command.	Wstążka z kartą Plik zastępuje menu; Ctrl+Shift+P znajduje dowolne polecenie.
+The room has no window to the sky	Pomieszczenie nie ma okna skierowanego na niebo
+The room or luminaire picked in the lighting view: use, required illuminance, working plane and reflectances of a room; place, suspension, turn and light of a luminaire	Pomieszczenie lub oprawa wybrane w widoku oświetlenia: przeznaczenie, wymagane natężenie oświetlenia, płaszczyzna robocza i współczynniki odbicia pomieszczenia; miejsce, zawieszenie, obrót i światło oprawy
+The rooms of a level with their luminaires and the calculated illuminance as a map; luminaires on the ceiling are moved here	Pomieszczenia poziomu z ich oprawami i obliczonym natężeniem oświetlenia w postaci mapy; oprawy na suficie są tu przesuwane
 The rooms of the level side by side; click the level again for all of the plant	Pomieszczenia kondygnacji obok siebie; kliknij kondygnację ponownie, aby zobaczyć całą instalację
+The rooms with the illuminance and uniformity asked for and reached; a click shows the room	Pomieszczenia z wymaganym i osiągniętym natężeniem oświetlenia i równomiernością; kliknięcie pokazuje pomieszczenie
 The second fault is checked at the line-to-earth voltage	Podwójne zwarcie jest sprawdzane przy napięciu przewód–ziemia
 The selected device is highlighted on every page: a coil with all its contacts, the other functions of the device	Wybrane urządzenie jest wyróżnione na wszystkich stronach: cewka ze wszystkimi stykami, pozostałe funkcje urządzenia
 The selected devices side by side on the selected rail, from its left end	Zaznaczone urządzenia obok siebie na zaznaczonej szynie, od jej lewego końca
@@ -2777,31 +2978,53 @@ The service answered with an error: {}	Usługa odpowiedziała błędem: {}
 The service cannot be reached: {}	Usługa jest nieosiągalna: {}
 The service is busy or the limit of the account is reached ({}): {}	Usługa jest zajęta lub osiągnięto limit konta ({}): {}
 The service refused the key ({}): {}	Usługa odrzuciła klucz ({}): {}
+The share of the daylight that dirt leaves on the glass of the windows: 0.9 for windows that are cleaned, 1 for clean glass	Udział światła dziennego, który zabrudzenie pozostawia na szybie okien: 0,9 dla okien, które są myte, 1 dla czystej szyby
+The share of the fabric that is openings: there the light goes straight on, and the sun with it	Udział tkaniny stanowiący otwory: tam światło przechodzi prosto, a wraz z nim słońce
+The share of the hours of use in which the daylight alone reaches the required illuminance, on average over the working plane	Udział godzin użytkowania, w których samo światło dzienne osiąga wymagane natężenie oświetlenia, średnio na płaszczyźnie roboczej
+The share of the hours of use with disturbing glare from the windows – a daylight glare probability above 0.40 – at the seat with the most	Udział godzin użytkowania z przeszkadzającym olśnieniem od okien – prawdopodobieństwem olśnienia światłem dziennym powyżej 0,40 – na miejscu z największym
+The share of the hours of use with less than 100 lx of daylight, over all points of the working plane	Udział godzin użytkowania z mniej niż 100 lx światła dziennego, po wszystkich punktach płaszczyzny roboczej
+The share of the hours of use with more than 3000 lx of daylight, over all points of the working plane	Udział godzin użytkowania z więcej niż 3000 lx światła dziennego, po wszystkich punktach płaszczyzny roboczej
+The share of the light that is left with aged lamps and dirty surfaces	Udział światła, który pozostaje przy zestarzałych lampach i zabrudzonych powierzchniach
+The share of the light the fabric lets through in all	Udział światła, który tkanina przepuszcza w całości
+The share of the light the glass lets through (light transmittance)	Udział światła, który przepuszcza szyba (współczynnik przepuszczania światła)
+The share of the light the slats reflect	Udział światła, który odbijają lamele
+The share of the opening its frame and bars take	Udział otworu, który zajmują jego rama i szprosy
+The share of the working plane where the daylight alone is enough in at least half of the hours of use	Udział płaszczyzny roboczej, na którym samo światło dzienne wystarcza w co najmniej połowie godzin użytkowania
 The side of {} is open	Strona {} jest otwarta
 The standard {} has a template of this name: choose another name	Norma {} ma szablon o tej nazwie: wybierz inną nazwę
 The state of the save shows in the status bar and in the Project server pane: saved, not saved yet, saving, waiting for the server, failed or partly saved. The local recovery copy is kept besides; it is no save on the project server.	Stan zapisu jest widoczny na pasku stanu i w panelu Serwer projektów: zapisano, jeszcze nie zapisano, zapisywanie, oczekiwanie na serwer, niepowodzenie lub zapisano częściowo. Lokalna kopia odzyskiwania jest prowadzona dodatkowo; nie jest zapisem na serwerze projektów.
 The states of the devices and the values at the probes over the time of the simulation	Stany urządzeń i wartości w punktach pomiarowych w czasie symulacji
 The status bar counts the coordinates in steps of the grid instead of mm	Pasek stanu liczy współrzędne w krokach siatki zamiast w mm
 The step of the arrow keys that move the selection: the grid size or a step of its own	Krok klawiszy strzałek przesuwających zaznaczenie: rozmiar siatki lub własny krok
+The sun does not rise or set on this day	Słońce tego dnia nie wschodzi ani nie zachodzi
+The sun is below the horizon	Słońce jest pod horyzontem
+The sun is seen from a seat	Słońce jest widoczne z miejsca siedzącego
 The symbol is no longer in the library	Symbolu nie ma już w bibliotece
 The symbol is placed in the project	Symbol jest używany w projekcie
 The system does not tell where the windows are: copy the page with its right-click menu › Copy to project.	System nie podaje, gdzie są okna: skopiuj stronę przez jej menu kontekstowe › Kopiuj do projektu.
 The target languages changed meanwhile	Języki docelowe zmieniły się w międzyczasie
 The terminal parts name no end brackets or end plates (tech data End bracket, End plate).	Artykuły zacisków nie wskazują uchwytów końcowych ani pokryw końcowych (dane techniczne End bracket, End plate).
 The text has an error: correct it on the Text tab to edit its elements.	Tekst zawiera błąd: popraw go na karcie Tekst, aby edytować jego elementy.
+The time on the clocks of the place: drag it through the day	Godzina na zegarach miejsca: przeciągnij ją przez dzień
 The timing diagram follows this value now	Wykres czasowy śledzi teraz tę wartość
+The unified glare rating (UGR) of the luminaires at the seat where they glare most	Ujednolicony wskaźnik olśnienia (UGR) opraw na miejscu, na którym olśniewają najbardziej
+The unified glare rating (UGR) of the luminaires the observer sees, as new	Ujednolicony wskaźnik olśnienia (UGR) opraw, które widzi obserwator, w stanie nowym
 The update failed	Aktualizacja nie powiodła się
 The vertical wire	Przewód pionowy
 The web version is updated on its server.	Wersja internetowa jest aktualizowana na jej serwerze.
 The wire tool routes around symbols and other wires	Narzędzie przewodu prowadzi wokół symboli i innych przewodów
+The wires after its poles (1 to 2, 3 to 4, N to N') take the potential before them, with its colour and cross-section: the wire after a circuit breaker is still L1	Przewody za jego biegunami (1 do 2, 3 do 4, N do N') przejmują potencjał sprzed nich, z jego kolorem i przekrojem: przewód za wyłącznikiem nadprądowym nadal jest L1
 The wires get the free cores of the cable in order (left to right)	Przewody otrzymują kolejno (od lewej do prawej) wolne żyły kabla
 The wires of the connection take these values again	Przewody połączenia ponownie przejmują te wartości
+The year of the room is calculated sky patch by sky patch	Rok pomieszczenia jest obliczany pole nieba po polu nieba
+The year of weather of the plot: read from a weather file (EPW), made up of typical days for its place, or taken away again	Rok pogodowy działki: odczytany z pliku pogodowego (EPW), złożony z typowych dni dla jej miejsca lub ponownie usunięty
 Their places, sizes and busbars are set in the Buildings pane.	Ich miejsca, wymiary i szyny ustawia się w panelu Budynki.
 Theme	Motyw
 There are several planned devices {} in the segment: change the tag of one of them	W segmencie jest kilka zaplanowanych urządzeń {}: zmień oznaczenie jednego z nich
 There are several segments {}: rename one of them	Istnieje kilka segmentów {}: zmień nazwę jednego z nich
 These options came along without their configurator condition, which the target does not have or does not meet: {}	Te opcje zostały skopiowane bez warunku konfiguratora, którego cel nie ma lub nie spełnia: {}
 These settings are edited in their panes:	Te ustawienia edytuje się w ich panelach:
+They stay and shine with the field; otherwise the field takes their place	Pozostają i świecą razem z polem; w przeciwnym razie pole zajmuje ich miejsce
 Thickness	Grubość
 Thinner air needs more air flow	Rozrzedzone powietrze wymaga większego przepływu powietrza
 This format is saved when the property is saved in the property database.	Ten format jest zapisywany, gdy właściwość zostanie zapisana w bazie danych właściwości.
@@ -2821,6 +3044,7 @@ Three-phase short-circuit current at the supply point	Trójfazowy prąd zwarciow
 Tilt	Nachylenie
 Time for the way	Czas przebycia drogi
 Time span	Przedział czasu
+Time zone	Strefa czasowa
 Time: {} s	Czas: {} s
 Timing diagram	Wykres czasowy
 Timing diagram (SVG)	Wykres czasowy (SVG)
@@ -2835,6 +3059,8 @@ Title or standard, e.g. VDE 0100-600	Tytuł lub norma, np. VDE 0100-600
 To do	Do zrobienia
 Toggle corner direction while drawing wires	Przełącz kierunek narożnika podczas rysowania przewodów
 Toggle routing around symbols (wire tool)	Włącz / wyłącz prowadzenie wokół symboli (narzędzie przewodu)
+Too bright	Za jasno
+Too dark	Za ciemno
 Top edges	Górne krawędzie
 Top left	Lewy górny
 Top right	Prawy górny
@@ -2842,6 +3068,7 @@ Total selectivity	Selektywność pełna
 Touch screen	Ekran dotykowy
 Transfer project parts to database	Przenieś artykuły projektu do bazy danych
 Translate the project texts; documentation per language	Tłumacz teksty projektu; dokumentacja w każdym języku
+Transmittance	Współczynnik przepuszczania
 Try again	Spróbuj ponownie
 Turn about the vertical, counter-clockwise seen from above (90 °: the fronts face to the right)	Obrót wokół osi pionowej, przeciwnie do ruchu wskazówek zegara patrząc z góry (90 °: fronty skierowane w prawo)
 Turn along a vertical conductor	Obróć wzdłuż pionowego przewodu
@@ -2855,8 +3082,13 @@ Two leaves, each hinged at its outer edge; devices on the door go with the leaf 
 Two wires must meet here at a right angle. With Auto-connect on, connection points facing its arms are wired to it.	Tutaj muszą spotkać się dwa przewody pod kątem prostym. Przy włączonym automatycznym łączeniu punkty przyłączenia naprzeciw jego ramion są z nim łączone.
 Type a command of the editor or of a plugin by its name or a short alias (l line, rec rectangle, sa save) in the status bar and press Enter	Wpisz na pasku stanu polecenie edytora lub wtyczki, podając jego nazwę lub krótki alias (l linia, rec prostokąt, sa zapisz), i naciśnij Enter
 Type a point and press Enter: x y in mm from the base point, @dx dy relative to the last point, @length<angle (degrees) or !x y on the page; it acts like a click of the current tool	Wpisz punkt i naciśnij Enter: x y w mm od punktu bazowego, @dx dy względem ostatniego punktu, @długość<kąt (stopnie) lub !x y na stronie; działa jak kliknięcie bieżącego narzędzia
+Typed	Wpisano
+Typical days	Typowe dni
 U {} / {} / {} V, I {} A, {} kWp	U {} / {} / {} V, I {} A, {} kWp
+UGR at most {}	UGR co najwyżej {}
+UGR {}, at most {}	UGR {}, co najwyżej {}
 UI scale	Skala interfejsu
+UTC {} h	UTC {} h
 Understood	Rozumiem
 Undo brings it back.	Cofnij przywróci go.
 Undo list	Lista cofania
@@ -2942,11 +3174,15 @@ Voltage: {} V DC	Napięcie: {} V DC
 WGS 84, written into the site of IFC exports	WGS 84, zapisywana w terenie eksportów IFC
 Waiting for the model…	Oczekiwanie na model…
 Waiting for the server	Oczekiwanie na serwer
+Wall {}, {}	Ściana {}, {}
 Wall {}, {} m: drag to move it, a double-click shows it to equip it	Ściana {}, {} m: przeciągnij, aby przesunąć, dwuklik pokazuje ją do wyposażenia
 Wall {}, {} m: the wall shown in the wall view (highlighted); drag to move it	Ściana {}, {} m: ściana pokazana w widoku ściany (wyróżniona); przeciągnij, aby przesunąć
+Wall {}, {}, to another room	Ściana {}, {}, do innego pomieszczenia
 Wall-mounted part	Artykuł naścienny
 Walls	Ściany
 Walls and ceiling	Ściany i sufit
+Weather	Pogoda
+Weather file …	Plik pogodowy …
 Web at cutouts	Mostek przy wycięciach
 Web between holes	Mostek między otworami
 Welcome to OpenECraft	Witamy w OpenECraft
@@ -2966,6 +3202,7 @@ Where	Położenie
 Where it is on its way; drag to put it there by hand	Gdzie znajduje się na swojej drodze; przeciągnij, aby ustawić go tam ręcznie
 Where neither wire has a termination chosen for it	Tam, gdzie dla żadnego z przewodów nie wybrano zakończenia
 Where the drawing's origin lies	Gdzie leży początek rysunku
+Where the observer is in the floor plan of the room	Gdzie jest obserwator na rzucie pomieszczenia
 Where the point is in the plant; y: its height above the ground level of the plant	Położenie punktu w instalacji; y: jego wysokość nad poziomem terenu instalacji
 Where the roof was clicked in the 3D view	Miejsce kliknięcia dachu w widoku 3D
 Where the structure of the device comes from: aspects equal to the structure around the symbol are inherited and follow when it moves into or out of a structure box; other aspects are the device's own and stay.	Skąd pochodzi struktura urządzenia: aspekty równe strukturze wokół symbolu są dziedziczone i zmieniają się, gdy przesuwa się on do ramki struktury lub z niej; pozostałe aspekty należą do urządzenia i pozostają.
@@ -2989,6 +3226,7 @@ Window macros inserted from now on are recorded as macro boxes.	Makra okien wsta
 Window macros placed on the pages (not printed)	Makra okien umieszczone na stronach (niedrukowane)
 Window {}	Okno {}
 Windows	Okna
+Windows of the room	Okna pomieszczenia
 Wire colour	Kolor przewodu
 Wire crossings	Skrzyżowania przewodów
 Wire crossings…	Skrzyżowania przewodów…
@@ -3014,6 +3252,7 @@ Wires, open cable ducts, walls in front and the other settings of Layout space �
 Wiring assistant: checklist of the wires with 3D view and progress (tablet: open the web app with #wiring)	Asystent okablowania: lista kontrolna przewodów z widokiem 3D i postępem (tablet: otwórz aplikację internetową z #wiring)
 Wiring space between devices and ducts	Przestrzeń na okablowanie między urządzeniami a kanałami
 With a user account of the server; replaces the access token	Z kontem użytkownika serwera; zastępuje token dostępu
+With daylight	Ze światłem dziennym
 With everything below it	Wraz z całą zawartością poniżej
 With its middle where the roof was clicked in the 3D view	Ze środkiem w miejscu kliknięcia dachu w widoku 3D
 With the current pages; the approvals so far become void	Z bieżącymi stronami; dotychczasowe zatwierdzenia tracą ważność
@@ -3029,6 +3268,7 @@ Work area {}	Obszar roboczy {}
 Work areas	Obszary robocze
 Workbench	Stół roboczy
 Working	Pracuje
+Working plane with it in half of the hours	Płaszczyzna robocza, która je ma w połowie godzin
 Workspaces	Obszary robocze
 Workspaces for the schematic, the panel layout, the wiring and mounting assistants, the review and the pre-planning.	Obszary robocze dla schematu, zabudowy szafy, asystentów okablowania i montażu, komentarzy i planowania wstępnego.
 Wrap width (mm)	Szerokość zawijania (mm)
@@ -3037,6 +3277,8 @@ Writes the program into the project; a running simulation starts at rest with it
 Writing…	Pisanie…
 X {}  Y {} mm · {}	X {}  Y {} mm · {}
 YYYY-MM-DD	RRRR-MM-DD
+Year	Rok
+Year of weather of {} read	Odczytano rok pogodowy dla {}
 You may only view this project.	Możesz tylko wyświetlać ten projekt.
 You may only view {}: nothing can be copied into it.	Możesz tylko wyświetlać {}: nie można do niego nic skopiować.
 You may review this project: comments, markup and approvals, no other changes.	Możesz recenzować ten projekt: komentarze, adnotacje i zatwierdzenia, bez innych zmian.
@@ -3074,6 +3316,7 @@ e.g. CAB1, FIELD	np. CAB1, FIELD
 e.g. EFS	np. EFS
 e.g. HALL1, PLANT2	np. HALL1, PLANT2
 e.g. IEC 61355-1 (DCC)	np. IEC 61355-1 (DCC)
+e.g. LBU	np. LBU
 e.g. Motors / Star-delta	np. Silniki / Gwiazda-trójkąt
 e.g. NAME=Pump; POWER={POWER}	np. NAME=Pompa; POWER={POWER}
 e.g. PRD, UTIL	np. PRD, UTIL
@@ -3085,6 +3328,7 @@ e.g. corp:Engineering	np. corp:Engineering
 e.g. customer, ERP, PLM	np. klient, ERP, PLM
 e.g. cutout too small, part missing	np. wycięcie za małe, brak artykułu
 e.g. de, fr, it	np. de, fr, it
+e.g. light blue	np. jasnoniebieski
 e.g. round(POWER_KW * 2, 1)	np. round(POWER_KW * 2, 1)
 e.g. wire too short, terminal missing	np. przewód za krótki, brak zacisku
 empty	pusta
@@ -3143,6 +3387,7 @@ the project data (page list, devices, settings)	dane projektu (lista stron, urz�
 then	to
 unknown	nieznana
 unsaved	niezapisany
+used {} times	użyty {} razy
 value set…	zestaw wartości…
 vertical	pionowo
 with bus cables	z kablami magistrali
@@ -3159,6 +3404,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {}  x {} mm, z {} mm, turned {} °	{}  x {} mm, z {} mm, obrót {} °
 {}  ›  page {}	{}  ›  strona {}
 {} % (limit {} %)	{} % (wartość graniczna {} %)
+{} % of the hours of use	{} % godzin użytkowania
 {} (and {} more)	{} (i {} więcej)
 {} (archive)	{} (archiwum)
 {} (built-in)	{} (wbudowany)
@@ -3195,6 +3441,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} already exists on the project server.	{} już istnieje na serwerze projektów.
 {} are not project files: drop a project file (.oec, .oecz) to open one, a folder opens with File › Open	{} nie są plikami projektu: upuść plik projektu (.oec, .oecz), aby go otworzyć; folder otwiera się przez Plik › Otwórz
 {} are not projects: drop a project file or folder to open one	{} nie są projektami: upuść plik lub folder projektu, aby go otworzyć
+{} at {}, {}	{} o {}, {}
 {} attached to {}	Dołączono {} do {}
 {} bundles, {} branch points	Wiązki: {}, punkty rozgałęzień: {}
 {} bundles, {} branch points, {} cable ties	Wiązki: {}, punkty rozgałęzień: {}, opaski kablowe: {}
@@ -3253,15 +3500,20 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} fits on another face of this enclosure: {}	{} pasuje na inną ścianę tej obudowy: {}
 {} follows the PLC again	{} znów podąża za PLC
 {} found	Znaleziono: {}
+{} from {} to {} o'clock: {} lx	{} od {} do {}: {} lx
 {} function texts copied	Skopiowano teksty funkcji: {}
 {} generated pages in the project (changes on them are replaced)	Wygenerowane strony w projekcie: {} (zmiany na nich zostaną zastąpione)
 {} grants on the project	Przydziały dla projektu: {}
+{} h	{} h
+{} h of sunshine, {} kWh/m² a year on the ground	{} h nasłonecznienia, {} kWh/m² w roku na gruncie
+{} h, at most {} h	{} h, co najwyżej {} h
 {} has no function with a symbol; assign it to a device in its properties	{} nie ma funkcji z symbolem; przypisz go do urządzenia w jego właściwościach
 {} has no page to copy the objects onto.	{} nie ma strony, na którą można skopiować obiekty.
 {} has tripped at {} A	{}: zadziałanie przy {} A
 {} has unsaved changes. Discard them?	{} ma niezapisane zmiany. Odrzucić je?
 {} imported into the parts database and added as enclosure {}	{} zaimportowano do bazy części i dodano jako obudowę {}
 {} imported into the parts database and placed as {}	{} zaimportowano do bazy danych artykułów i umieszczono jako {}
+{} in emergency operation	{} podczas pracy awaryjnej
 {} in {}	{} w {}
 {} installation plan pages added	Dodane strony planu instalacji: {}
 {} is in the schematic	{} jest na schemacie
@@ -3282,6 +3534,9 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} items selected	Zaznaczone elementy: {}
 {} items, {} %	Elementy: {}, {} %
 {} links created, {} function texts copied	Utworzone powiązania: {}, skopiowane teksty funkcji: {}
+{} lm	{} lm
+{} lm, an emergency luminaire: dark while the mains are there	{} lm, oprawa awaryjna: ciemna, dopóki jest sieć
+{} m of the route lie outside the rooms of its level or in furniture and are not calculated	{} m drogi leży poza pomieszczeniami jej poziomu lub w meblach i nie jest obliczane
 {} m of {} m wired	Podłączono {} m z {} m
 {} m: {} m east, {} m north, {}° from north	{} m: {} m na wschód, {} m na północ, {}° od północy
 {} macro boxes updated	Zaktualizowane ramki makr: {}
@@ -3362,6 +3617,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} symbols and {} wires generated on page {}	Wygenerowano {} symboli i {} przewodów na stronie {}
 {} takes a number: set it in the PLC program pane	{} przyjmuje liczbę: ustaw ją w panelu Program PLC
 {} texts changed	Zmienione teksty: {}
+{} to {} o'clock, {} h a year	Od {} do {}, {} h w roku
 {} translations imported	Zaimportowano tłumaczenia: {}
 {} undo steps	Kroki cofania: {}
 {} unused entries removed	Usunięto nieużywane wpisy: {}
@@ -3392,6 +3648,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} – {} of {} placed	{} – umieszczono {} z {}
 {}, freestanding	{}, naziemne
 {}, {} (copy of {}, revision {})	{}, {} (kopia {}, rewizja {})
+{}: a year made up of typical days	{}: rok złożony z typowych dni
 {}: click to show its floor plan	{}: kliknij, aby pokazać jego rzut
 {}: copied to {}	{}: skopiowano do {}
 {}: crimp together with the wire to {}	{}: zaciskać razem z przewodem do {}
@@ -3401,6 +3658,8 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {}: nothing to change	{}: nic do zmiany
 {}: pin {}	{}: pin {}
 {}: strip {} mm, {}	{}: odizolować {} mm, {}
+{}: the daylight of every hour of the year	{}: światło dzienne każdej godziny roku
+{}: the year of {}	{}: rok z {}
 {}: {} addresses changed	{}: zmienione adresy: {}
 {}: {} changes in the open project (not saved yet)	{}: {} zmian w otwartym projekcie (jeszcze niezapisanych)
 {}: {} changes saved	{}: zapisano zmiany: {}

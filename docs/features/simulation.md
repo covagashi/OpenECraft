@@ -48,7 +48,7 @@ While it runs the page shows the circuit in colours:
 | Grey | Dead: no source reaches the wire |
 | Orange | Working: a lamp that is lit, a motor that runs, a coil that is on |
 | Green | Actuated: a contact with the path it closes, a valve that has switched, a cylinder that left its start |
-| Magenta | A device with a fault |
+| Magenta | A device with a fault, or on the path of a short circuit |
 
 - A click on a push button presses it for a moment, **Shift+click** keeps it pressed.
   A click on a switch, a protective device or a sensor changes it over.
@@ -150,6 +150,13 @@ A fault is put into a device with the right mouse button in the pane *Simulation
 control*, or by a step of a scenario: a **short circuit**, an **interruption** or an
 **earth fault**; a motor can also be **blocked**. The page shows the device in
 magenta, and the editor tells which protective device tripped at which current.
+
+A path without resistance between two potentials of different voltage, or across a
+power supply or a transformer, is a short circuit: a push button between two phases,
+a contact that bridges +24V and 0V, a device with a fault. The editor tells it with
+the potentials it joins and the devices that make it, and the page shows these
+devices in magenta while it lasts. A protective device on the path trips; without
+one the short circuit lasts until the path opens.
 
 ## Cables, motors and contacts
 

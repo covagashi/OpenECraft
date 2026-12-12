@@ -1,6 +1,7 @@
 # English<TAB>Türkçe – the editor (openecraft/) and its shell, session and views (openecraft-shell, -session, -canvas) (texts without a line are shown in English). Sorted by the English text: cargo run -p openecraft-i18n --example tidy
    |  Potential {}	   |  Potansiyel {}
   (built-in)	  (yerleşik)
+(as the room)	(oda gibi)
 (choose a part)	(bir parça seçin)
 (choose)	(seçin)
 (custom size)	(özel boyut)
@@ -35,7 +36,11 @@
 0 = not limited	0 = sınırsız
 0 = rated diversity factor of IEC 61439-1, table 101	0 = IEC 61439-1, tablo 101'e göre anma çeşitlilik faktörü
 0 = typical value of the rated power	0 = anma gücünün tipik değeri
+0: by the size of the room	0: odanın boyutuna göre
 0: no wrapping	0: kaydırma yok
+0: that of the use	0: kullanımın değeri
+0: that of the use or of the room	0: kullanımın veya odanın değeri
+0: the slats lie flat; 90: closed, the outer edge down; below 0: the outer edge up	0: lameller düz durur; 90: kapalı, dış kenar aşağıda; 0'ın altı: dış kenar yukarıda
 1 cable duct	1 kablo kanalı
 1 connection drawn automatically	1 bağlantı otomatik olarak çizildi
 1 device	1 cihaz
@@ -61,6 +66,7 @@ A DXF or DWG of another trade under the drawing: linked to its file, kept as an 
 A baseline needs a name	Referans sürümün adı olmalı
 A baseline stores the whole project (pages, devices, parts, settings). Releasing a revision stores one.	Referans sürüm tüm projeyi (sayfalar, cihazlar, parçalar, ayarlar) saklar. Bir revizyonun yayımlanması bir referans sürüm saklar.
 A board designed in KiCad as a device box with a connection point for every pin of its connectors, from its netlist	KiCad'de tasarlanmış bir kart, net listesine göre, konnektörlerinin her pini için bir bağlantı noktası olan cihaz kutusu olarak
+A box that shades the light and reflects it	Işığı gölgeleyen ve yansıtan bir kutu
 A bug report takes along what the import knows about the file; the file itself is not sent.	Hata bildirimi, içe aktarmanın dosya hakkında bildiklerini içerir; dosyanın kendisi gönderilmez.
 A cable gland for every cable that leaves an enclosure and finds no free gland that takes it	Bir panodan çıkan ve onu alacak boş rakor bulamayan her kablo için bir kablo rakoru
 A cable of the bus type for every connection without cable	Kablosu olmayan her bağlantı için bus tipinde bir kablo
@@ -96,6 +102,7 @@ A profile needs a name that no other profile has	Bir profilin, başka hiçbir pr
 A project definition based on this one, with its own defaults and scheme	Kendi varsayılanları ve şemasıyla bu tanıma dayanan bir proje tanımı
 A project file opened from the file manager opens instead. Unsaved changes of the last session are never dropped without asking.	Bunun yerine dosya yöneticisinden açılan proje dosyası açılır. Son oturumun kaydedilmemiş değişiklikleri sormadan asla atılmaz.
 A project folder is a folder of files: the browser cannot open it. Convert it to a project file (.oec) first.	Proje klasörü bir dosya klasörüdür: tarayıcı onu açamaz. Önce bir proje dosyasına (.oec) dönüştürün.
+A rectangle where the light is calculated on its own and has to reach values of its own	Işığın ayrıca hesaplandığı ve kendi değerlerine ulaşması gereken bir dikdörtgen
 A reference point at the origin of the plant	Tesisin orijininde bir referans noktası
 A report block generates the pages of a report, e.g. one terminal diagram per strip, and updates them.	Rapor bloğu, bir raporun sayfalarını oluşturur (ör. şerit başına bir klemens şeması) ve bunları günceller.
 A scenario operates devices, lets time pass and says what is expected; the project check plays every scenario.	Senaryo cihazlara kumanda eder, zamanın geçmesini sağlar ve ne beklendiğini belirtir; proje kontrolü her senaryoyu oynatır.
@@ -115,6 +122,7 @@ AI assistant	Yapay zeka asistanı
 API key of the service	Hizmetin API anahtarı
 APPROVED	ONAYLANDI
 About OpenECraft	OpenECraft hakkında
+About the vertical, clockwise on the plan	Düşey eksen etrafında, planda saat yönünde
 Above the floor	Zeminin üstünde
 Above the project name	Proje adının üstünde
 Accept as checked	Kontrol edildi olarak kabul et
@@ -129,14 +137,18 @@ Add an AI service	Yapay zeka hizmeti ekle
 Add control point	Ara nokta ekle
 Add filter	Filtre ekle
 Add folder…	Klasör ekle…
+Add furniture	Mobilya ekle
 Add group	Grup ekle
 Add missing parts of the example catalog	Örnek kataloğun eksik parçalarını ekle
+Add observer	Gözlemci ekle
 Add pane	Panel ekle
 Add part…	Parça ekle…
+Add point	Nokta ekle
 Add profile for this connector	Bu bağlayıcı için profil ekle
 Add property	Özellik ekle
 Add rule	Kural ekle
 Add sort key	Sıralama ölçütü ekle
+Add task area	Görev alanı ekle
 Add the facing cutout in {}	{} içine karşılıklı kesimi ekle
 Add the missing ones	Eksikleri ekle
 Add to device	Cihaza ekle
@@ -150,11 +162,16 @@ Additional power loss	Ek güç kaybı
 Address scheme	Adres şeması
 Addresses and sign-in of the servers are set in their panes:	Sunucuların adresleri ve oturum açma bilgileri kendi panellerinde ayarlanır:
 Adds / replaces all parts of the local database on the server	Yerel veritabanındaki tüm parçaları sunucuya ekler / sunucudakilerle değiştirir
+Adds a point one metre beyond the exit: the new exit	Çıkışın bir metre ötesine bir nokta ekler: yeni çıkış
+Adds a task area on its top, as large as it; it moves with it	Üst yüzüne kendisi kadar büyük bir görev alanı ekler; onunla birlikte hareket eder
+Adds a task area to the room picked in the lighting view, on top of the piece of furniture picked: a rectangle where the light is calculated on its own and has to reach the values of its use	Aydınlatma görünümünde seçilen odaya, seçilen mobilya parçasının üstüne bir görev alanı ekler: ışığın ayrıca hesaplandığı ve kullanımının değerlerine ulaşması gereken bir dikdörtgen
 Adds all lines of the project texts to the dictionary	Proje metinlerinin tüm satırlarını sözlüğe ekler
+Adds an escape route to the level of the room picked in the lighting view, from the middle of the room to its door: its points are dragged from there, a double click on it adds one. Its light in emergency operation is calculated on its centre line	Aydınlatma görünümünde seçilen odanın seviyesine, odanın ortasından kapısına doğru bir kaçış yolu ekler: noktaları oradan sürüklenir, üzerine çift tıklamak bir nokta ekler. Acil durum işletimindeki ışığı orta çizgisi üzerinde hesaplanır
 Adds new parts and updates existing ones in the local parts database	Yerel parça veritabanına yeni parçalar ekler ve mevcut olanları günceller
 Adds parts that only exist in the project to the database	Yalnızca projede bulunan parçaları veritabanına ekler
 Adds the identifiers used on pages and in device tags	Sayfalarda ve cihaz etiketlerinde kullanılan tanımlayıcıları ekler
 Adds the project files and archives of a folder and its subfolders	Bir klasörün ve alt klasörlerinin proje dosyalarını ve arşivlerini ekler
+Adds up the prices per currency in the total row below the last row of the report	Fiyatları para birimine göre raporun son satırının altındaki toplam satırında toplar
 Adds user defined properties, function definitions and schemes of a property library file	Bir özellik kütüphanesi dosyasının kullanıcı tanımlı özelliklerini, fonksiyon tanımlarını ve şemalarını ekler
 Affected pages ({})	Etkilenen sayfalar ({})
 Agent	Ajan
@@ -185,6 +202,7 @@ All other points of the name	Adın diğer tüm noktaları
 All pages	Tüm sayfalar
 All pages in the simulated state (PDF)	Simüle edilen durumdaki tüm sayfalar (PDF)
 All report pages	Tüm rapor sayfaları
+All the way down	Tamamen aşağıda
 All user symbols as library file	Kütüphane dosyası olarak tüm kullanıcı sembolleri
 All wires of this potential are highlighted.	Bu potansiyelin tüm telleri vurgulanır.
 Allow	İzin ver
@@ -226,13 +244,14 @@ Approvals needed	Gereken onay sayısı
 Approved	Onaylandı
 Approving needs an approver; you are \"{}\".	Onaylamak için onaylayıcı olmanız gerekir; siz \"{}\" kullanıcısısınız.
 Arc	Yay
-Archive	Arşiv
 Archive and version	Arşiv ve sürüm
 Archive project…	Projeyi arşivle…
 Arms	Kollar
+Arrange	Düzenle
 Array	Dizi
 As a click on the page: a switch changes over, a push button is pressed for a moment	Sayfadaki bir tıklama gibi: şalter konum değiştirir, butona kısa süre basılır
 As defined by the check	Kontrolün tanımladığı gibi
+As set all year	Yıl boyunca ayarlandığı gibi
 As set for the project	Projede ayarlandığı gibi
 As the rules say ({})	Kurallara göre ({})
 Ask	Sor
@@ -253,6 +272,7 @@ Assign to existing device	Mevcut cihaza ata
 Assign to harness	Kablo demetine ata
 Assign wires: select them in the schematic › Assign to cable.	Telleri ata: bunları şemada seçin › Kabloya ata.
 Asynchronous motors on the mains add to the highest short-circuit current (IEC 60909-0)	Şebekedeki asenkron motorlar en yüksek kısa devre akımını artırır (IEC 60909-0)
+At a moment	Bir anda
 At least, mm (0: any)	En az, mm (0: herhangi)
 At most, mm (0: any)	En çok, mm (0: herhangi)
 At the bottom of the page	Sayfanın altında
@@ -272,11 +292,13 @@ Automatic accessories	Otomatik aksesuarlar
 Automatic configuration	Otomatik yapılandırma
 Automatic placement	Otomatik yerleştirme
 Automatic: {}	Otomatik: {}
+Average	Ortalama
 Avoid:	Kaçın:
 Back	Geri
 Back to its automatic place	Otomatik yerine geri al
 Back to main window	Ana pencereye geri al
 Back to the project (Esc)	Projeye dön (Esc)
+Back to what the part of the window says, or to the usual values	Pencerenin parçasının belirttiğine veya olağan değerlere dön
 Back-up up to (kA)	Yedek koruma sınırı (kA)
 Background	Arka plan
 Ballast	Balast
@@ -292,13 +314,20 @@ Bayed	Yan yana bağlı
 Bayed to the neighbouring enclosure: no side panel, a baying kit instead	Komşu panoya yan yana bağlı: yan panel yok, bunun yerine bir yan yana bağlama kiti
 Bayed to the right of	Şunun sağına yan yana bağlı
 Becomes section {}	{} bölümü olur
+Below the ceiling	Tavanın altında
 Below the symbol	Sembolün altında
 Bend radius	Bükülme yarıçapı
 Bend radius cables	Bükme yarıçapı kablolar
 Bend radius in drag chains	Enerji zincirlerinde bükülme yarıçapı
 Bend radius tubes	Bükme yarıçapı tüpler
 Bend radius wires	Bükme yarıçapı teller
+Bends without an emergency luminaire within {} m: {}	{} m içinde acil armatürü olmayan dönemeçler: {}
+Beside those of IEC 60757, e.g. LBU light blue and DBU dark blue; accepted wherever a wire colour is.	IEC 60757 kodlarının yanında, ör. LBU açık mavi ve DBU koyu mavi; tel renginin girildiği her yerde kabul edilir.
 Between section and page number	Bölüm ile sayfa numarası arasında
+Blinds	Güneşlikler
+Blinds as set	Güneşlikler ayarlandığı gibi
+Blinds lowered	Güneşlikler indirilmiş
+Blinds over the year	Yıl boyunca güneşlikler
 Block {}	Blok {}
 Blocked	Bloke
 Bonding conductor	Kuşaklama iletkeni
@@ -346,6 +375,10 @@ Cable {}: {} cores assigned	Kablo {}: {} damar atandı
 Cables and pipes are routed again in the background; until then the 3D view shows their earlier routes.	Kablolar ve borular arka planda yeniden yönlendiriliyor; o zamana kadar 3D görünüm önceki güzergâhlarını gösterir.
 Cables and tubes	Kablolar ve tüpler
 Cables…	Kablolar…
+Calculate in the Lighting tab starts the calculation again	Aydınlatma sekmesinde Hesapla, hesaplamayı yeniden başlatır
+Calculating the daylight of a year	Bir yılın gün ışığı hesaplanıyor
+Calculating the lighting	Aydınlatma hesaplanıyor
+Calculation	Hesaplama
 Calculations	Hesaplamalar
 Calling {}…	{} çağrılıyor…
 Cancel / select tool / clear selection	İptal / araç seç / seçimi temizle
@@ -476,6 +509,7 @@ Click while moving	Taşırken tıklama
 Click, or drag it into the page	Tıklayın veya sayfaya sürükleyin
 Clicked at x {} mm, z {} mm in the floor plan of the building: a new roof window or PV array goes there.	Bina planında x {} mm, z {} mm konumuna tıklandı: yeni bir çatı penceresi veya PV dizisi oraya gelir.
 Clipboard	Pano
+Clockwise on the plan: 0 looks along x	Planda saat yönünde: 0, x boyunca bakar
 Close door	Kapıyı kapat
 Close page tab	Sayfa sekmesini kapat
 Close project	Projeyi kapat
@@ -491,8 +525,10 @@ Collaboration	İş birliği
 Collect texts from the project	Projeden metinleri topla
 Collision classes	Çakışma sınıfları
 Colour / cross-section	Renk / kesit
+Colour codes of the project	Projenin renk kodları
 Colour of the items without their own	Kendi rengi olmayan öğelerin rengi
 Colour the cable ducts by their fill level	Kablo kanallarını doluluk oranına göre renklendir
+Colours	Renkler
 Column	Sütun
 Column / row strips	Sütun / satır şeritleri
 Column labels	Sütun yazıları
@@ -626,6 +662,7 @@ Cutout {} × {} mm	Kesim {} × {} mm
 Cutting allowance per end	Uç başına kesme payı
 Cycle time	Çevrim süresi
 DC leads	DC kabloları
+DGP {}, {}	DGP {}, {}
 DRAFT	TASLAK
 DRAFT, FOR APPROVAL and APPROVED in the current language; nothing once released	Geçerli dilde TASLAK, ONAY İÇİN ve ONAYLANDI; yayımlandıktan sonra hiçbir şey
 DWG import failed: {}	DWG içe aktarımı başarısız oldu: {}
@@ -636,6 +673,12 @@ DXF imported as page {}: {} drawing elements, {} texts	DXF, {} sayfası olarak i
 DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	DXF, {} sayfası olarak içe aktarıldı: {} çizim öğesi, {} metin (içe aktarılmayan: {})
 Dash-dot	Çizgi-nokta
 Dashed	Kesik çizgili
+Day	Gün
+Daylight	Gün ışığı
+Daylight at the moment	Ankinin gün ışığı
+Daylight autonomy	Gün ışığı özerkliği
+Daylight of the plot	Arsanın gün ışığı
+Daylight over the year	Yıl boyunca gün ışığı
 Dead	Gerilimsiz
 Decimals	Ondalık basamak
 Default	Varsayılan
@@ -736,8 +779,11 @@ Digits	Basamak
 Dimension	Ölçü
 Directed T-junction: where three wires meet, names the device the two wires of the connection start from and the order of their targets	Yönlü T parçası: üç telin birleştiği yerde bağlantının iki telinin çıktığı cihazı ve hedeflerinin sırasını belirler
 Directed crossing: connects the two wires crossing there; each end of its line is wired straight on first and across second	Yönlü kesişme: orada kesişen iki teli bağlar; çizgisinin her ucu önce düz, sonra enine bağlanır
+Direction in a chain	Zincirdeki yön
 Direction of grid north, counter-clockwise seen from above from the rear of the plant (-z)	Grid kuzeyinin yönü, üstten bakıldığında tesisin arkasından (-z) saat yönünün tersine
+Direction of view	Bakış yönü
 Direction the modules face, counter-clockwise seen from above (0: towards the front)	Modüllerin baktığı yön, yukarıdan bakıldığında saat yönünün tersine (0: öne doğru)
+Dirt on the glass	Camdaki kir
 Discard draft	Taslağı at
 Disconnection of distribution circuits	Dağıtım devrelerinin açması
 Disconnection of final circuits	Son devrelerin açması
@@ -745,6 +791,7 @@ Distance	Mesafe
 Distance from devices, rails and busbars	Cihazlara, raylara ve baralara olan mesafe
 Distance of signals and fluids from power	Sinyallerin ve akışkanların güç hatlarına olan mesafesi
 Distance of the opening from the left end of the wall, seen from inside the room	Açıklığın, odanın içinden bakıldığında duvarın sol ucuna uzaklığı
+Distance of the points	Noktaların aralığı
 Distance of the sheet from the face it is parallel to: the length of the stand-offs of a plate	Sacın paralel olduğu yüzeye uzaklığı: bir plakanın mesafe parçalarının uzunluğu
 Distance to cable ducts	Kablo kanallarına mesafe
 Distance to the plate edge	Plaka kenarına mesafe
@@ -775,6 +822,7 @@ Door open	Kapı açık
 Door opening angle	Kapı açılma açısı
 Door: {} devices, {} cutouts	Kapı: {} cihaz, {} kesim
 Doors closed	Kapılar kapalı
+Doors without an emergency luminaire within {} m: {}	{} m içinde acil armatürü olmayan kapılar: {}
 Dot	Nokta
 Double door	Çift kanatlı
 Double-click	Çift tıklama
@@ -877,6 +925,9 @@ Ellipse	Elips
 Embed as document page	Belge sayfası olarak göm
 Embeds a file (PDF, Word, Excel, image …) as a page	Bir dosyayı (PDF, Word, Excel, görüntü …) sayfa olarak gömer
 Embeds the file in the project (replaces the current one)	Dosyayı projeye gömer (mevcut olanı değiştirir)
+Emergency	Acil durum
+Emergency lighting	Acil aydınlatma
+Emergency unit	Acil durum ünitesi
 Enclosure system	Pano sistemi
 Enclosure {} added	Pano {} eklendi
 Enclosure {} added in room {}	Pano {} {} odasına eklendi
@@ -891,6 +942,8 @@ Enter coordinates…	Koordinat gir…
 Entry	Giriş
 Esc	Esc
 Estimated air temperature in front of the mounting plate (power loss of the devices, climate)	Montaj plakasının önündeki tahmini hava sıcaklığı (cihazların güç kaybı, iklim)
+Estimated from the luminous flux of its part	Parçasının ışık akısından tahmin edilmiştir
+Evenness	En büyüğün en küçüğe oranı
 Every change of the assistant is an undo step of its own	Asistanın her değişikliği ayrı bir geri alma adımıdır
 Every command of the editor and of the plugins by name	Düzenleyicinin ve eklentilerin her komutu adıyla
 Every connection gets one number for all its wires; the two sides of a terminal are separate connections.	Her bağlantı tüm telleri için tek bir numara alır; bir klemensin iki tarafı ayrı bağlantılardır.
@@ -947,6 +1000,7 @@ Field	Alan
 Field (name, description, company, creator, date, revision) or project property	Alan (name, description, company, creator, date, revision) veya proje özelliği
 Field cables	Saha kabloları
 Field length	Alan uzunluğu
+Field of luminaires	Armatür alanı
 Field widths and rows of meter and distribution cabinets	Sayaç ve dağıtım panolarının alan genişlikleri ve sıraları
 Field; tech:<name> for tech data of parts, prop:<name> for project properties	Alan; parçaların teknik verileri için tech:<ad>, proje özellikleri için prop:<ad>
 Fields	Alanlar
@@ -975,6 +1029,7 @@ Finish or cancel the drawing, then back to selecting	Çizimi bitir veya iptal et
 Finished changes of a project opened from the project server are saved to it by themselves; input under way is saved once it is finished. Locks are kept. Save (Ctrl+S) still saves at once.	Proje sunucusundan açılan bir projenin tamamlanan değişiklikleri kendiliğinden sunucuya kaydedilir; süren giriş tamamlanınca kaydedilir. Kilitler korunur. Kaydet (Ctrl+S) yine hemen kaydeder.
 First row	İlk satır
 Fit all plastic covers	Tüm plastik kapakları tak
+Fit level	Seviyeye sığdır
 Fit page	Sayfaya sığdır
 Fits {}	{} ile uyumlu
 Fitted	Takılı
@@ -993,6 +1048,7 @@ For	Kullanım
 For pages that choose none; before the plot frame's title block and the project default.	Kendi antedini seçmeyen sayfalar için; çizim çerçevesinin antedinden ve projenin varsayılanından önce.
 For parts without Stock length; longer profiles have to be joined	Stock length değeri olmayan parçalar için; daha uzun profillerin eklenmesi gerekir
 For parts without temperature data (Max temperature, Operating temperature); 0: not checked	Sıcaklık verisi olmayan parçalar için (Max temperature, Operating temperature); 0: kontrol edilmez
+For the daylight at a moment; the daylight factor is calculated without them	Bir andaki gün ışığı için; gün ışığı faktörü onlarsız hesaplanır
 For the import into EPLAN parts management (P_ARTICLE_* attributes, texts in en_US)	EPLAN parça yönetimine içe aktarma için (P_ARTICLE_* öznitelikleri, en_US metinler)
 For the pages of all sections: . gives C.1, nothing C1	Tüm bölümlerin sayfaları için: . C.1 verir, hiçbir şey C1 verir
 Form	Biçim
@@ -1023,10 +1079,13 @@ From a region that contains it	Onu içeren bir bölgeden
 From a template file…	Bir şablon dosyasından…
 From row to row; 0: free of shade in winter	Sıradan sıraya; 0: kışın gölgesiz
 From the 3D routing	3D güzergâhtan
+From the arrow	Oka göre
 From the function definition	Fonksiyon tanımından
 From the left end	Sol uçtan
+From the light the surfaces of the room reflect to the eyes	Odanın yüzeylerinin gözlere yansıttığı ışıktan
 From the part data	Parça verilerinden
 From the standard {}: copy it to change it	{} standardından: değiştirmek için kopyalayın
+From the start to the exit, in the floor plan of the building; in the lighting view they are dragged, a double click on the route adds one	Başlangıçtan çıkışa, binanın kat planında; aydınlatma görünümünde sürüklenirler, yola çift tıklamak bir nokta ekler
 From the top left corner of the drawing area	Çizim alanının sol üst köşesinden
 From – to	Başlangıç – bitiş
 From: {}	Kaynak: {}
@@ -1038,6 +1097,9 @@ Function text of the functions in this column that have none of their own (devic
 Function texts	Fonksiyon metinleri
 Functions of the parts	Parçaların fonksiyonları
 Functions of the project data not placed yet	Proje verilerinin henüz yerleştirilmemiş fonksiyonları
+Furniture	Mobilya
+Furniture and task areas	Mobilya ve görev alanları
+Furniture, task areas and observers	Mobilya, görev alanları ve gözlemciler
 Further devices	Diğer cihazlar
 Further project settings	Diğer proje ayarları
 Gap	Boşluk
@@ -1062,6 +1124,10 @@ Getting started	Başlarken
 Give new ID	Yeni kimlik ver
 Gives the devices whose letters do not fit the code of their class (all their functions); a tag that is taken gets the next number	Harfleri uymayan cihazlara sınıflarının kodunu verir (tüm fonksiyonlarına); kullanılmış bir etiket bir sonraki numarayı alır
 Gives the project folder a new project ID, e.g. a folder copied by hand that is to be a project of its own	Proje klasörüne yeni bir proje kimliği verir, ör. ayrı bir proje olacak, elle kopyalanmış bir klasöre
+Gives the windows of the room picked a common blind, lowers or raises their blinds or takes them away; the daylight at a moment is calculated with them	Seçilen odanın pencerelerine yaygın bir güneşlik verir, güneşliklerini indirir veya kaldırır ya da çıkarır; bir andaki gün ışığı bunlarla hesaplanır
+Glare	Kamaşma
+Glare from the windows	Pencerelerden kamaşma
+Glass	Cam
 Global variable list with direct addresses for CODESYS, TwinCAT and others	CODESYS, TwinCAT ve diğerleri için doğrudan adresli genel değişken listesi
 Go back to before this request: the project and the chat	Bu istekten önceki duruma dön: proje ve sohbet
 Go on working locally; Save saves to a local file	Yerel olarak çalışmaya devam et; Kaydet yerel bir dosyaya kaydeder
@@ -1087,6 +1153,7 @@ Group in the symbol list, e.g. your company	Sembol listesindeki grup, ör. şirk
 Group the devices by their type (%, the type number of their part)	Cihazları tiplerine göre grupla (%, parçalarının tip numarası)
 Groups shown	Gösterilen gruplar
 HEATER=yes	ISITICI=evet
+Half down	Yarı aşağıda
 Hardware configuration and PLC tags for TIA Portal and other PLC tools	TIA Portal ve diğer PLC araçları için donanım yapılandırması ve PLC değişkenleri
 Harness {} cannot be told from another one by its tag: rename it	Kablo demeti {} etiketiyle başka bir demetten ayırt edilemiyor: yeniden adlandırın
 Harness {} has blanks around its tag: remove them	Kablo demeti {} etiketinin çevresinde boşluk var: bunları kaldırın
@@ -1100,10 +1167,13 @@ Height above sea level	Deniz seviyesinden yükseklik
 Height above the floor	Zeminden yükseklik
 Height above the mounting plate	Montaj plakası üzerindeki yükseklik
 Height above the plate	Plaka üzerindeki yükseklik
+Height of its lower edge above the floor: a shelf on a wall, a cabinet that hangs	Alt kenarının tabandan yüksekliği: duvardaki bir raf, asılı bir dolap
+Height of the eyes	Göz yüksekliği
 Height of the lower edge of the modules above the ground	Modüllerin alt kenarının zeminden yüksekliği
 Height of the plinth, 0 without plinth	Kaidenin yüksekliği, kaide yoksa 0
 Height of the rod above the covering	Çubuğun çatı kaplamasının üstündeki yüksekliği
 Height of the test joints above the ground	Ölçü klemenslerinin zeminden yüksekliği
+Height of the working plane above the floor	Çalışma düzleminin tabandan yüksekliği
 Heights above floor (IEC 60204-1)	Zeminden yükseklikler (IEC 60204-1)
 Held while clicking, moving or scrolling. Ctrl is Cmd on macOS.	Tıklarken, taşırken veya kaydırırken basılı tutulur. macOS'ta Ctrl, Cmd'dir.
 Help	Yardım
@@ -1137,12 +1207,18 @@ Hose defaults and PCT loops of the pre-planning	Ön planlamanın hortum varsayı
 Hose number	Hortum numarası
 Hoses and pipes	Hortumlar ve borular
 Hoses rated below it are errors; 0 = not checked	Bunun altında derecelendirilmiş hortumlar hatadır; 0 = kontrol edilmez
+Hours of sun	Güneş saatleri
+Hours of use	Kullanım saatleri
+Hours with glare from the windows	Pencerelerden kamaşma olan saatler
 How far inside the outer walls	Dış duvarların ne kadar içinde
+How far it hangs below the ceiling	Tavanın ne kadar altında asılı olduğu
 How far outside the outer walls	Dış duvarların ne kadar dışında
+How far the blind is lowered from the upper edge of the window	Güneşliğin pencerenin üst kenarından ne kadar indirildiği
 How far the enclosure door opens in the 3D view of the panel layout	Pano yerleşiminin 3B görünümünde muhafaza kapısının ne kadar açıldığı
 How fast the time of the simulation runs: slower to watch relays and timers	Simülasyon zamanının ne kadar hızlı aktığı: röleleri ve zaman rölelerini izlemek için daha yavaş
 How the leaf opens: hinged at its left or right edge (seen from inside the room), into or out of the room, or sliding along the wall	Kanadın açılışı: sol veya sağ kenarında menteşeli (odanın içinden bakıldığında), odaya doğru veya dışarı, ya da duvar boyunca sürgülü
 How the wire is terminated at this end; by default as chosen for the connection point or its device, otherwise as the layout sets ferrules	Telin bu uçta nasıl sonlandırıldığı; varsayılan olarak bağlantı noktası veya cihazı için seçildiği gibi, aksi halde yerleşimin yüksük ayarına göre
+How thick the outer walls of the room are: the openings of its windows are as deep and hide part of the sky	Odanın dış duvarlarının kalınlığı: pencerelerinin açıklıkları o kadar derindir ve gökyüzünün bir kısmını gizler
 How wires jump over the wires they cross, how T-connections are marked and whether moved items route their connections anew	Tellerin kesiştikleri tellerin üzerinden nasıl atladığı, T bağlantılarının nasıl işaretlendiği ve taşınan öğelerin bağlantılarının yeniden yönlendirilip yönlendirilmediği
 IP / bus address	IP / bus adresi
 ISO 639-1 language code	ISO 639-1 dil kodu
@@ -1150,6 +1226,7 @@ Identifiers	Tanımlayıcılar
 Identifiers in use that are not defined are reported by the check.	Kullanılan ancak tanımlanmamış tanımlayıcılar kontrol tarafından bildirilir.
 Identifiers of the structure management	Yapı yönetiminin tanımlayıcıları
 Identifying letters	Tanıtıcı harfler
+Illuminance outside	Dış aydınlık şiddeti
 Image drawn when the part has no picture	Parçanın resmi yoksa çizilen görüntü
 Images (PNG, JPEG)	Görüntüler (PNG, JPEG)
 Image…	Görüntü…
@@ -1188,8 +1265,11 @@ Imported {} title blocks and {} report schemes	{} antet ve {} rapor düzeni içe
 Imported {}. Not imported: {}	{} içe aktarıldı. İçe aktarılmayan: {}
 Importing {} from the parts server…	{} parça sunucusundan içe aktarılıyor…
 Import…	İçe aktar…
+In a chain an incoming point refers to the previous page, an outgoing one to the next. From the arrow: to the right or down is outgoing.	Bir zincirde gelen nokta önceki sayfaya, çıkan nokta sonraki sayfaya başvurur. Oka göre: sağa veya aşağı çıkan demektir.
 In development: not released yet	Geliştiriliyor: henüz yayınlanmadı
+In emergency operation	Acil durum işletiminde
 In every section counting starts again after the section number (2.3.1).	Her bölümde sayım, bölüm numarasından sonra yeniden başlar (2.3.1).
+In half of the hours	Saatlerin yarısında
 In review	İncelemede
 In strip order; PE and other non-numeric terminals keep their designation	Şerit sırasına göre; PE ve sayısal olmayan diğer klemensler tanımlarını korur
 In the browser only services that allow requests from web pages work (Anthropic does; for Ollama set OLLAMA_ORIGINS).	Tarayıcıda yalnızca web sayfalarından gelen isteklere izin veren hizmetler çalışır (Anthropic izin verir; Ollama için OLLAMA_ORIGINS ayarlayın).
@@ -1199,6 +1279,7 @@ In the middle of the front or right slope, on a flat roof tilted towards the fro
 In the project	Projede
 In the structure of the current page	Geçerli sayfanın yapısında
 Include manually set numbers	Manuel olarak ayarlanan numaraları dahil et
+Incoming point	Gelen nokta
 Increment	Artış
 Index	Dizin
 Indices	İndeksler
@@ -1239,6 +1320,8 @@ Invert horizontally	Yatay olarak ters çevir
 Invert the direction of panning by scrolling	Kaydırmayla görünüm kaydırma yönünü ters çevir
 Invert vertically	Dikey olarak ters çevir
 Inverter or charge controller (devices with PV input data)	İnvertör veya şarj kontrol cihazı (PV giriş verisi olan cihazlar)
+Isolines	İzoçizgiler
+It stands through the working plane: the points in it are no part of the plane	Çalışma düzleminden geçer: içindeki noktalar düzlemin parçası değildir
 It takes the place of the bundled template of this name.	Bu adlı birlikte gelen şablonun yerini alır.
 Items copied: {}	Kopyalanan öğeler: {}
 Items copied: {} (devices left out: {}, a device is placed once)	Kopyalanan öğeler: {} (atlanan cihazlar: {}, bir cihaz yalnızca bir kez yerleştirilir)
@@ -1248,6 +1331,8 @@ Items on the layer	Katmandaki öğeler
 Items pasted: {}	Yapıştırılan öğeler: {}
 Items with an anchor keep it; the others are inserted relative to the click.	Ankrajı olan öğeler ankrajlarını korur; diğerleri tıklanan noktaya göre eklenir.
 Items, devices, placements, connections, wires and documents in one JSON file for systems without a connector	Bağlayıcısı olmayan sistemler için tek bir JSON dosyasında öğeler, cihazlar, yerleşimler, bağlantılar, teller ve belgeler
+Its middle band is half as wide; a wider route is an open area or several routes	Orta şeridi yarı genişliktedir; daha geniş bir yol bir panik önleme alanı veya birkaç yoldur
+Its middle in the floor plan of the room	Odanın kat planındaki ortası
 Its pages and subsections go to the section above	Sayfaları ve alt bölümleri üst bölüme geçer
 Its pages replace the pages taken out	Sayfaları dışarı alınan sayfaların yerini alır
 Join collinear wires	Doğrusal telleri birleştir
@@ -1263,6 +1348,7 @@ Keep on this page	Bu sayfada tut
 Keep sub-pages (3.a, 3.1) with the page before	Alt sayfaları (3.a, 3.1) önceki sayfayla birlikte tut
 Keep the degree of protection	Koruma derecesini koru
 Keep the key in the credential store of the system; otherwise it lasts until the editor closes	Anahtarı sistemin kimlik bilgisi deposunda sakla; aksi halde düzenleyici kapanana kadar geçerlidir
+Keep the luminaires on the ceiling	Armatürleri tavanda tut
 Keep this route when recalculating, as long as it is still possible	Yeniden hesaplarken, mümkün olduğu sürece bu güzergâhı koru
 Keeps the page where it is: cross references and jumps from the navigators open their target in a second page	Sayfayı yerinde tutar: çapraz referanslar ve gezginlerden atlamalar hedeflerini ikinci bir sayfada açar
 Kept changes	Saklanan değişiklikler
@@ -1284,6 +1370,7 @@ Labeling scheme	Etiketleme şeması
 Landscape	Yatay
 Large dot	Büyük nokta
 Larger texts and buttons for a touch screen at the workbench	Tezgâhtaki dokunmatik ekran için daha büyük metinler ve düğmeler
+Largest	En büyük
 Largest mesh	En büyük göz
 Last save confirmed by the project server: {}	Proje sunucusunun onayladığı son kayıt: {}
 Last {} s	Son {} s
@@ -1329,6 +1416,10 @@ Level {} added to building {}; new rooms go onto it	{1} binasına {0} katı ekle
 Level {} of building {}	{1} binasının {0} katı
 Levels	Katlar
 Library	Kütüphane
+Lighting calculation: the rooms of a level with their luminaires and the calculated illuminance as a map	Aydınlatma hesaplaması: bir seviyenin odaları, armatürleri ve hesaplanan aydınlık şiddeti harita olarak
+Lighting data	Aydınlatma verileri
+Lighting results	Aydınlatma sonuçları
+Lighting view	Aydınlatma görünümü
 Lightning protection	Yıldırımdan korunma
 Lightning protection of building {}	{} binasının yıldırımdan korunması
 Like two fingers	İki parmak gibi
@@ -1375,8 +1466,15 @@ Looking for updates…	Güncellemeler aranıyor…
 Looks for a new release of OpenECraft on GitHub; Settings › Updates decides whether it is installed in the background	GitHub'da OpenECraft'ın yeni bir sürümünü arar; Ayarlar › Güncellemeler arka planda yüklenip yüklenmeyeceğini belirler
 Loop	Döngü
 Lower edge	Alt kenar
+Lowered	İndirilmiş
 Lowest fault current	En düşük arıza akımı
 Lowest: the highest open-circuit voltage	En düşük: en yüksek açık devre gerilimi
+Luminaires that shine in emergency operation: {}	Acil durum işletiminde yanan armatürler: {}
+Luminaires that shine, and those that stay dark for lack of data	Yanan armatürler ve veri eksikliğinden karanlık kalanlar
+Luminaires: {} ({} × {}), {} lx on average, but the uniformity is only {}	Armatürler: {} ({} × {}), ortalama {} lx, ancak düzgünlük yalnızca {}
+Luminaires: {} ({} × {}), {} lx on average, uniformity {}	Armatürler: {} ({} × {}), ortalama {} lx, düzgünlük {}
+Luminance of the background	Arka planın parlaklığı
+Luminous flux this luminaire gives in emergency operation with an emergency unit of its own, whatever its part says; 0: as its part says	Bu armatürün kendi acil durum ünitesiyle acil durum işletiminde verdiği ışık akısı, parçası ne diyorsa desin; 0: parçasının dediği gibi
 Macro boxes	Makro kutuları
 Macro boxes ({})	Makro kutuları ({})
 Macro saved to the library	Makro kütüphaneye kaydedildi
@@ -1389,6 +1487,7 @@ Main part of the device	Cihazın ana parçası
 Main working window	Ana çalışma penceresi
 Make the selected elements of this project equal to the compared ones	Bu projenin seçili öğelerini karşılaştırılanlarla aynı yap
 Maker	Üretici
+Makes a year up for the place of the plot of clear, partly cloudy and overcast days: enough to compare rooms, not the weather of the place	Arsanın yeri için açık, parçalı bulutlu ve kapalı günlerden bir yıl oluşturur: odaları karşılaştırmaya yeter, yerin hava durumu değildir
 Makes the current page content of the option	Geçerli sayfayı seçeneğin içeriği yapar
 Makes the text of the user interface lighter in the dark theme and darker in the light theme	Arayüz metnini koyu temada daha açık, açık temada daha koyu yapar
 Manage plugins	Eklentileri yönet
@@ -1418,6 +1517,7 @@ Measure	Ölç
 Measure in the site plan: click two points for the distance, how far east and north and the direction from north	Vaziyet planında ölçün: mesafe, doğu ve kuzeye uzaklık ve kuzeyden yön için iki noktaya tıklayın
 Measured	Ölçülen
 Measures against common cause failure (at least 65 points)	Ortak nedenli arızalara karşı önlemler (en az 65 puan)
+Median illuminance outside	Dış aydınlık şiddetinin medyanı
 Merge a symbol library file	Bir sembol kütüphanesi dosyasını birleştir
 Merged with the parts already known: {}	Zaten bilinen parçalarla birleştirildi: {}
 Message	Mesaj
@@ -1425,6 +1525,7 @@ Messages	Mesajlar
 Messages ({})	Mesajlar ({})
 Messages of this session	Bu oturumun mesajları
 Middle	Orta
+Middle band	Orta şerit
 Middle button	Orta düğme
 Middle of the PV array in the floor plan of the building	PV dizisinin bina planındaki ortası
 Middle of the PV array in the plant	PV dizisinin tesisteki ortası
@@ -1442,6 +1543,8 @@ Modifier keys	Değiştirici tuşlar
 Module area	Modül alanı
 Module part; its size comes from the part	Modül parçası; boyutu parçadan gelir
 Modules on top of each other on a table	Bir masada üst üste modüller
+Moment	An
+Month	Ay
 Motions	Hareketler
 Motor protection switches, circuit breakers and other main functions list their auxiliary contacts	Motor koruma şalterleri, devre kesiciler ve diğer ana işlevler yardımcı kontaklarını listeler
 Motors feed the short circuit	Motorlar kısa devreyi besler
@@ -1513,6 +1616,7 @@ New building	Yeni bina
 New cable	Yeni kablo
 New change request	Yeni değişiklik talebi
 New chat	Yeni sohbet
+New colour code	Yeni renk kodu
 New cover sheet	Yeni kapak sayfası
 New devices get the letters of the scheme; the check compares the tags with it	Yeni cihazlar düzenin harflerini alır; kontrol etiketleri onunla karşılaştırır
 New document page…	Yeni belge sayfası…
@@ -1577,6 +1681,8 @@ Next wire	Sonraki tel
 No PLC cards in the project.	Projede PLC kartı yok.
 No PLC inputs / outputs placed.	Yerleştirilmiş PLC girişi / çıkışı yok.
 No accessories: glands, connectors, shield clamps … go into the bill of materials and are checked against the cable.	Aksesuar yok: rakorlar, konnektörler, ekran kelepçeleri … malzeme listesine girer ve kabloya göre kontrol edilir.
+No blind	Güneşlik yok
+No blinds	Güneşlik yok
 No bus systems.	Bus sistemi yok.
 No busbar	Bara yok
 No cable passage to {}: wires to it are not routed	{} ile kablo geçişi yok: oraya giden teller yönlendirilmez
@@ -1591,6 +1697,7 @@ No differences to {}.	{} ile fark yok.
 No document embedded	Gömülü belge yok
 No dot: plain T	Nokta yok: düz T
 No earth electrode yet: a foundation earth electrode in the foundation slab, a ring earth electrode round the walls or earth rods.	Henüz topraklama elektrodu yok: temel plağında bir temel topraklaması, duvarların çevresinde bir halka topraklama veya topraklama kazıkları.
+No emergency luminaire within {} m of the exit	Çıkışın {} m içinde acil armatür yok
 No enclosure yet – create one with New enclosure, or a room for cabinets with New room.	Henüz pano yok – Yeni pano ile bir pano veya Yeni oda ile panolar için bir oda oluşturun.
 No fault	Arıza yok
 No field cables: place the enclosures and field devices at nodes of the route network.	Saha kablosu yok: panoları ve saha cihazlarını güzergâh ağının düğümlerine yerleştirin.
@@ -1604,6 +1711,7 @@ No inverter	İnvertör yok
 No jump: plain crossing, connections have dots	Atlama yok: düz kesişim, bağlantılarda nokta var
 No local recovery copy of these changes has been written yet	Bu değişikliklerin yerel kurtarma kopyası henüz yazılmadı
 No longer reported	Artık bildirilmiyor
+No luminaire for the ceiling with a light distribution or a luminous flux is known	Işık dağılımı veya ışık akısı bilinen bir tavan armatürü yok
 No macros yet. Select items in a schematic and save them as a macro.	Henüz makro yok. Bir şemada öğeleri seçin ve makro olarak kaydedin.
 No modules: plug in PLC cards of the schematic.	Modül yok: şemadaki PLC kartlarını takın.
 No numbers for	Numara verilmeyecekler
@@ -1622,6 +1730,7 @@ No project is open: open or create one	Açık proje yok: bir proje açın veya o
 No projects. Add a folder with project files.	Proje yok. Proje dosyalarını içeren bir klasör ekleyin.
 No report pages to output	Çıktısı alınacak rapor sayfası yok
 No revision yet. Changes are tracked from the first revision on.	Henüz revizyon yok. Değişiklikler ilk revizyondan itibaren izlenir.
+No rooms: draw the rooms in the layout space and place luminaires on their ceilings	Oda yok: odaları yerleşim alanına çizin ve tavanlarına armatür yerleştirin
 No routed wires: place the devices in the panel layout.	Yönlendirilmiş tel yok: cihazları pano yerleşimine yerleştirin.
 No saved workspaces yet.	Henüz kaydedilmiş çalışma alanı yok.
 No segments yet: add one, or import a CSV / Excel file.	Henüz segment yok: bir segment ekleyin veya bir CSV / Excel dosyası içe aktarın.
@@ -1637,6 +1746,9 @@ No voltage: no source reaches this wire	Gerilim yok: bu tele hiçbir kaynak ula�
 Node	Düğüm
 None – draw it with the redline / greenline tools of the toolbar.	Yok – araç çubuğunun redline / greenline araçlarıyla çizin.
 None – editing a page or the project data locks it.	Yok – bir sayfayı veya proje verilerini düzenlemek onu kilitler.
+None: it stays dark	Yok: karanlık kalır
+None: no daylight comes into the room	Yok: odaya gün ışığı girmez
+None: the room is calculated empty	Yok: oda boş olarak hesaplanır
 Not a page template file: {}	Sayfa şablonu dosyası değil: {}
 Not a point: type x y, @dx dy, @length<angle or !x y	Nokta değil: x y, @dx dy, @uzunluk<açı veya !x y yazın
 Not a symbol library: {}	Sembol kütüphanesi değil: {}
@@ -1674,15 +1786,21 @@ Numbering	Numaralandırma
 Numbers removed from {} wires	{} telden numaralar kaldırıldı
 Numeric	Sayısal
 Object	Nesne
+Observer	Gözlemci
 Of the outer diameter, as laid fixed	Dış çapın katı, sabit döşemede
 Of the outer diameter; pipes are bent with elbows of one and a half diameters	Dış çapın katı; borular bir buçuk çaplık dirseklerle bükülür
+Off: over a year of weather the blinds are as set in the hours in which the sun shines on the working plane, and raised in the others. On: they stay as set all year	Kapalı: bir hava durumu yılı boyunca güneşlikler, güneşin çalışma düzlemine vurduğu saatlerde ayarlandığı gibi, diğerlerinde kaldırılmış olur. Açık: tüm yıl ayarlandığı gibi kalırlar
+Off: the clocks run in the time zone the longitude of the plot lies in. On: what they are ahead of UTC is typed, summer time counted in	Kapalı: saatler arsanın boylamının içinde bulunduğu saat diliminde işler. Açık: UTC'den ne kadar ileride oldukları yazılır, yaz saati dahil
 Offer it again	Yeniden öner
 Offset from one row to the next: downwards for lists, sideways for rows side by side	Bir satırdan sonrakine kaydırma: listeler için aşağı doğru, yan yana satırlar için yana doğru
 Older version: {}	Daha eski sürüm: {}
 Ollama (on this computer)	Ollama (bu bilgisayarda)
 On a touch screen and a trackpad. Pan only: pinching does not zoom; zoom only: scrolling with two fingers on a trackpad zooms too, where the system tells trackpads apart. One finger works like the left mouse button.	Dokunmatik ekranda ve dokunmatik yüzeyde. Yalnızca kaydır: kıstırma yakınlaştırmaz; yalnızca yakınlaştır: sistemin dokunmatik yüzeyleri ayırt ettiği yerde iki parmakla kaydırma da yakınlaştırır. Tek parmak sol fare düğmesi gibi çalışır.
 On a touch screen; trackpads leave three-finger gestures to the system.	Dokunmatik ekranda; dokunmatik yüzeyler üç parmak hareketlerini sisteme bırakır.
+On a wall: it is moved in the layout space	Bir duvarda: yerleşim alanında taşınır
+On half of the working plane	Çalışma düzleminin yarısında
 On startup	Başlangıçta
+On the centre line, straight from the luminaires that shine in emergency operation	Orta çizgide, doğrudan acil durum işletiminde yanan armatürlerden
 On the roof, joined to the air-termination conductors; move it to its place	Çatıda, yakalama iletkenlerine bağlı; yerine taşıyın
 One leaf	Tek kanat
 One level down	Bir seviye aşağı
@@ -1754,6 +1872,7 @@ Opening	Açıklık
 Opening angle of the door in the 3D view	3B görünümde kapının açılma açısı
 Opening in the mounting plate / door: click two corners (round: in the properties)	Montaj plakasında / kapıda açıklık: iki köşeye tıklayın (yuvarlak: özelliklerde)
 Opening {}…	{} açılıyor…
+Openings	Açıklıklar
 Opens	Açılış
 Opens its properties (in the 3D view: turns the view to it)	Özelliklerini açar (3B görünümde: görünümü ona çevirir)
 Opens the downloaded disk image: drag OpenECraft into Applications	İndirilen disk görüntüsünü açar: OpenECraft'ı Uygulamalar'a sürükleyin
@@ -1778,6 +1897,8 @@ Other values ({})	Diğer değerler ({})
 Otherwise from the plant layout, or next to the other line-ups	Aksi halde tesis yerleşiminden veya diğer pano dizilerinin yanına
 Out since {} (pages locked)	{} tarihinden beri dışarıda (sayfalar kilitli)
 Outer diameter (e.g. 8 mm) or DN	Dış çap (ör. 8 mm) veya DN
+Outer walls	Dış duvarlar
+Outgoing point	Çıkan nokta
 Outlets	Prizler
 Outlets, switches, heating	Prizler, anahtarlar, ısıtma
 Outline	Dış hat
@@ -1873,13 +1994,18 @@ Parts store	Parça deposu
 Parts with functions: the device gets the part, its first function is placed.	Fonksiyonlu parçalar: cihaz parçayı alır, ilk fonksiyonu yerleştirilir.
 Parts: {}	Parçalar: {}
 Paste	Yapıştır
+Patches of sunlight	Güneş lekeleri
 Path for cables, tubes or wires over the plate: click the corners, double-click or Enter to finish	Plaka üzerinde kablolar, tüpler veya teller için yol: köşelere tıklayın, bitirmek için çift tıklayın veya Enter'a basın
 Path function text	Yol fonksiyon metni
 Pattern	Desen
 Pattern…	Desen…
 Pause	Duraklat
 Peak power	Tepe gücü
+People cross the room without a marked route: its floor less a border of 500 mm has to keep 0.5 lx in emergency operation	İnsanlar odayı işaretli bir yol olmadan geçer: 500 mm'lik bir kenar payı hariç tabanı acil durum işletiminde 0.5 lx korumalıdır
 Pick a part in the list.	Listeden bir parça seçin.
+Pick a room in the lighting view first	Önce aydınlatma görünümünde bir oda seçin
+Pick a room or a luminaire in the lighting view	Aydınlatma görünümünde bir oda veya armatür seçin
+Picks it in the lighting view	Onu aydınlatma görünümünde seçer
 Picture of	Resmin kaynağı
 Pie of a circle: centre, start point and end point	Daire dilimi: merkez, başlangıç noktası ve bitiş noktası
 Pin to the top of the list	Listenin en üstüne sabitle
@@ -1942,6 +2068,7 @@ Plugin commands	Eklenti komutları
 Plugins add commands, checks, reports and exports. External plugins are loaded from the folders in the environment variable {} (one subfolder with a plugin.json per plugin).	Eklentiler komut, kontrol, rapor ve dışa aktarım ekler. Harici eklentiler {} ortam değişkenindeki klasörlerden yüklenir (eklenti başına plugin.json içeren bir alt klasör).
 Plus and minus leads from the modules to the inverter	Modüllerden invertere artı ve eksi kablolar
 Points	Noktalar
+Points of the centre line	Orta çizginin noktaları
 Polygon	Çokgen
 Polyline	Çoklu çizgi
 Polyline / rectangle	Çoklu çizgi / dikdörtgen
@@ -1961,6 +2088,7 @@ Position: {} %	Konum: %{}
 Positions are relative to the lower right corner of the symbol.	Konumlar sembolün sağ alt köşesine göredir.
 Post distance	Direk aralığı
 Posts	Direkler
+Potential continues through the poles	Potansiyel kutuplardan geçer
 Potential {}	Potansiyel {}
 Potential: {}	Potansiyel: {}
 Power and current of the loads of the mains (motors, drives, heaters, power supplies, transformers), the load of each protective device, the demand with the diversity factor and the load budget of the power supplies.	Şebeke yüklerinin (motorlar, sürücüler, ısıtıcılar, güç kaynakları, transformatörler) gücü ve akımı, her koruma cihazının yükü, eş zamanlılık faktörüyle talep ve güç kaynaklarının yük bilançosu.
@@ -2026,17 +2154,22 @@ Put into the schematic	Şemaya ekle
 Put into the vault	Kasaya koy
 Put the pane back into the main window	Paneli ana pencereye geri koy
 Put the pane back into the workspace	Paneli çalışma alanına geri koy
+Puts a desk, a shelf, a partition or a machine into the room picked in the lighting view: a box that shades the light and reflects it	Aydınlatma görünümünde seçilen odaya bir masa, raf, bölme veya makine yerleştirir: ışığı gölgeleyen ve yansıtan bir kutu
 Puts a pane hidden to an edge back into the workspace	Kenara gizlenmiş bir paneli çalışma alanına geri koyar
+Puts a regular field of the luminaire chosen in the pane Lighting data on the ceiling of the room picked: the smallest one that reaches the required illuminance	Aydınlatma verileri bölmesinde seçilen armatürün düzenli bir alanını seçilen odanın tavanına yerleştirir: gerekli aydınlık şiddetine ulaşan en küçüğü
+Puts an observer into the room picked in the lighting view: someone at a place who looks one way, where the glare of the luminaires is rated (UGR); a room without observers is rated at assumed seats	Aydınlatma görünümünde seçilen odaya bir gözlemci yerleştirir: bir yerde duran ve tek yöne bakan, armatürlerin kamaşmasının değerlendirildiği (UGR) biri; gözlemcisi olmayan bir oda varsayılan oturma yerlerinde değerlendirilir
 Puts every device of the simulation back to rest and its time to zero	Simülasyonun tüm cihazlarını durağan duruma, zamanını da sıfıra döndürür
 Puts the DXF / DWG drawing of another trade under the page, linked to its file and placed by its origin at the page's scale; its elements cannot be edited	Başka bir disiplinin DXF / DWG çizimini sayfanın altına koyar, dosyasına bağlı ve kökenine göre sayfanın ölçeğinde yerleştirilmiş; öğeleri düzenlenemez
 Puts the page back into the main window	Sayfayı ana pencereye geri koyar
 Puts the project into the folder it was opened from	Projeyi açıldığı klasöre koyar
+Puts the smallest regular field of this luminaire that reaches the required illuminance on the ceiling of the room	Bu armatürün gerekli aydınlık şiddetine ulaşan en küçük düzenli alanını odanın tavanına yerleştirir
 Quick guide	Hızlı kılavuz
 Quit	Çıkış
 R/X of the supply	Beslemenin R/X oranı
 Radius	Yarıçap
 Rail raised on standoffs above the plate (devices on it move up)	Plakanın üzerinde mesafe tutuculara yükseltilmiş ray (üzerindeki cihazlar da yükselir)
 Rails, ducts and busbars shorter than this are hard to cut	Bundan kısa raylar, kanallar ve baralar zor kesilir
+Raised	Kaldırılmış
 Rated current of the supply	Beslemenin anma akımı
 Read a file of the other system (CSV or JSON) and review the changes	Diğer sistemin bir dosyasını (CSV veya JSON) oku ve değişiklikleri incele
 Readdress card	Kartı yeniden adresle
@@ -2048,6 +2181,7 @@ Reading {}	{} okunuyor
 Reads a new revision from another file and links that file	Başka bir dosyadan yeni bir revizyon okur ve bu dosyayı ilişkilendirir
 Reads the linked file again: placement and the layers switched stay	İlişkilendirilmiş dosyayı yeniden okur: yerleşim ve değiştirilen katmanlar kalır
 Reads the linked files of the reference drawings again; placement and the layers switched stay	Referans çizimlerinin ilişkilendirilmiş dosyalarını yeniden okur; yerleşim ve değiştirilen katmanlar kalır
+Reads the year of weather of a place from a weather file (EPW): the sun and the sky of each of its 8760 hours	Bir yerin hava durumu yılını bir hava durumu dosyasından (EPW) okur: 8760 saatinin her birinin güneşi ve gökyüzü
 Real length per millimetre on the page, e.g. 10 for a 1:10 drawing	Sayfadaki milimetre başına gerçek uzunluk, ör. 1:10 çizim için 10
 Real length per millimetre on the page: the sizes of shapes are shown in it, new dimensions measure in it	Sayfadaki milimetre başına gerçek uzunluk: şekillerin boyutları buna göre gösterilir, yeni ölçülendirmeler buna göre ölçer
 Real time	Gerçek zaman
@@ -2067,6 +2201,7 @@ Reference drawing {} read again: {} drawing elements (not shown: {})	{} referans
 Reference drawing…	Referans çizimi…
 Reference point	Referans noktası
 Reference point placed at x {} m, z {} m; enter its coordinates in the Buildings pane	Referans noktası x {} m, z {} m konumuna yerleştirildi; koordinatlarını Binalar panelinde girin
+Reflectance	Yansıtma oranı
 Refresh example catalog parts (GEN.*)	Örnek katalog parçalarını yenile (GEN.*)
 Rejected and closed ones too	Reddedilenler ve kapatılanlar da
 Relative column width	Göreli sütun genişliği
@@ -2158,6 +2293,7 @@ Report name (page heading)	Rapor adı (sayfa başlığı)
 Report with all harness wires	Tüm kablo demeti tellerini içeren rapor
 Representation	Gösterim
 Requester	Talep eden
+Required in the surroundings	Çevrede gerekli
 Reservation	Ayrılmış alan
 Reservations	Ayrılmış alanlar
 Reserve per cable end	Kablo ucu başına pay
@@ -2203,17 +2339,18 @@ Risers	Rıhtlar
 Rod holder	Çubuk tutucu
 Roof pitch	Çatı eğimi
 Roof window	Çatı penceresi
+Roof window, {}	Çatı penceresi, {}
 Roof windows	Çatı pencereleri
 Roof {} of building {}	{1} binasının {0} çatısı
 Roof {} of building {}: the layout properties add a PV array or a roof window where it was clicked	{1} binasının {0} çatısı: yerleşim özellikleri tıklanan yere bir PV dizisi veya çatı penceresi ekler
 Roofs	Çatılar
-Room	Oda
 Room added on level {}: drag its walls or draw new ones in the floor plan, put cabinets into it in their properties	Oda {} katına eklendi: duvarlarını sürükleyin veya kat planında yenilerini çizin, panoları özelliklerinden içine yerleştirin
 Room added: drag its walls or draw new ones in the floor plan, put cabinets into it in their properties	Oda eklendi: duvarlarını sürükleyin veya kat planında yenilerini çizin, panoları özelliklerinden içine yerleştirin
 Room {} now stands on level {}	{} odası artık {} katında
 Room {} taken out of the building; it stays where it stands	{} odası binadan çıkarıldı; olduğu yerde kalır
 Rooms found smaller than this are left out (a WC or a closet may be smaller than 1 m²)	Bundan küçük bulunan odalar atlanır (bir WC veya bir dolap 1 m² altında olabilir)
 Rooms under sloped ceilings (lowest – highest ceiling)	Eğimli tavan altındaki odalar (en alçak – en yüksek tavan)
+Rooms whose use asks for daylight need a daylight factor of {} %: {} lx at this illuminance outside	Kullanımı gün ışığı isteyen odalar % {} gün ışığı faktörüne ihtiyaç duyar: bu dış aydınlık şiddetinde {} lx
 Rotate	Döndür
 Rotate (selection or symbol being placed)	Döndür (seçim veya yerleştirilen sembol)
 Rotate what is being moved	Taşınanı döndür
@@ -2327,12 +2464,14 @@ Search number, description, maker	Numara, açıklama, üretici ara
 Search the enclosures of the parts database and the catalogs for a new one	Parça veritabanında ve kataloglarda yeni bir pano arayın
 Search the parts server by catalog, product group and technical data, add parts and check the database for updates	Parça sunucusunda katalog, ürün grubu ve teknik verilere göre arayın, parça ekleyin ve veritabanında güncellemeleri kontrol edin
 Search…	Ara…
+Seated	Oturarak
 Second channel	İkinci kanal
 Second page	İkinci sayfa
 Second page below	Altta ikinci sayfa
 Second page in new window	Yeni pencerede ikinci sayfa
 Second page on the right	Sağda ikinci sayfa
 Seconds from a change to its automatic save (10 to 600)	Bir değişiklikten otomatik kaydına kadar geçen saniye (10 ile 600 arası)
+Section of its first page	İlk sayfanın bölümü
 Section properties	Bölüm özellikleri
 Section properties…	Bölüm özellikleri…
 Section {} is now section {}	{} bölümü artık {} bölümü
@@ -2394,6 +2533,7 @@ Several windows lie under the pointer: click the one to drop the page into and d
 Shade every second row	Her ikinci satırı gölgelendir
 Shafts	Şaftlar
 Share of the capacity kept free for later additions	Sonraki eklemeler için boş bırakılan kapasite oranı
+Share of the working plane that has it	Bunu sağlayan çalışma düzlemi payı
 Shared project {} – revision {}, user {}	Paylaşılan proje {} – revizyon {}, kullanıcı {}
 Shield	Ekran
 Shield pigtail	Ekran pigtail
@@ -2447,14 +2587,31 @@ Shows	Gösterir
 Shows a second page of the project below the page, with its own zoom; the page clicked last is the one the ribbon works on	Projenin ikinci bir sayfasını sayfanın altında kendi yakınlaştırmasıyla gösterir; şerit en son tıklanan sayfada çalışır
 Shows a second page of the project in a window of its own, to move to another monitor	Projenin ikinci bir sayfasını başka bir monitöre taşınabilen ayrı bir pencerede gösterir
 Shows a second page of the project on the right of the page, with its own zoom; the page clicked last is the one the ribbon works on	Projenin ikinci bir sayfasını sayfanın sağında kendi yakınlaştırmasıyla gösterir; şerit en son tıklanan sayfada çalışır
+Shows all rooms of the level in the lighting view	Seviyenin tüm odalarını aydınlatma görünümünde gösterir
 Shows it in the other view: the panel layout or the schematic	Onu diğer görünümde gösterir: pano yerleşimi veya şema
 Shows the 3D view of the panel layout in a window of its own, to move to another monitor and maximize	Pano yerleşiminin 3B görünümünü başka bir monitöre taşınıp büyütülebilen ayrı bir pencerede gösterir
 Shows the differences of your version to the open project; selected ones can be taken over	Sürümünüzün açık projeden farklarını gösterir; seçilenler alınabilir
+Shows the escape route in the lighting view	Kaçış yolunu aydınlatma görünümünde gösterir
+Shows the glare rating (UGR) at the assumed seats of the rooms without observers, each looking the way the luminaires glare most	Gözlemcisi olmayan odaların varsayılan oturma yerlerinde kamaşma değerlendirmesini (UGR) gösterir; her biri armatürlerin en çok kamaştırdığı yöne bakar
+Shows the illuminance at the points of the calculation, lx	Hesaplama noktalarındaki aydınlık şiddetini gösterir, lx
+Shows the illuminance on the working plane as bands of colour	Çalışma düzlemindeki aydınlık şiddetini renk bantları olarak gösterir
+Shows the levels beside each other, in 3D as they stand	Seviyeleri yan yana, 3B olarak durdukları gibi gösterir
+Shows the lines of equal illuminance between the bands	Bantlar arasında eşit aydınlık şiddeti çizgilerini gösterir
 Shows the next tab of the tabs the pane in use is one of	Kullanılan panelin ait olduğu sekmelerin bir sonrakini gösterir
+Shows the observer in the lighting view	Gözlemciyi aydınlatma görünümünde gösterir
 Shows the page and the 3D view side by side in this workspace	Bu çalışma alanında sayfayı ve 3B görünümü yan yana gösterir
 Shows the page as a second page in a window of its own, to move to another monitor	Sayfayı başka bir monitöre taşınabilen ayrı bir pencerede ikinci sayfa olarak gösterir
 Shows the page in a window of its own with the ribbon, to move to another monitor; edits stay in step with the main window	Sayfayı şeritle birlikte ayrı bir pencerede gösterir, başka bir monitöre taşınabilir; düzenlemeler ana pencereyle uyumlu kalır
 Shows the properties saved on the project server; you change them here if you may and nobody has locked the project data	Proje sunucusunda kayıtlı özellikleri gösterir; yetkiniz varsa ve kimse proje verilerini kilitlememişse bunları burada değiştirirsiniz
+Shows the room in the lighting view	Odayı aydınlatma görünümünde gösterir
+Shows the rooms by day at the moment of the plot, the luminaires off: the illuminance on their working planes under the sun where it stands then and the sky of that hour, with the patches of sunlight on floors and walls	Odaları arsanın anında gündüz gösterir, armatürler kapalı: güneşin o anda bulunduğu yerdeki ve o saatin gökyüzü altında çalışma düzlemlerindeki aydınlık şiddeti, tabanlardaki ve duvarlardaki güneş lekeleriyle
+Shows the rooms by day, the luminaires off: the daylight factor on their working planes, the share in percent of the light under an overcast sky that comes in through the windows	Odaları gündüz gösterir, armatürler kapalı: çalışma düzlemlerindeki gün ışığı faktörü, kapalı gökyüzü altındaki ışığın pencerelerden giren yüzde payı
+Shows the rooms in 3D with the illuminance of their ceilings, walls and floors as colours	Odaları 3B olarak, tavanlarının, duvarlarının ve tabanlarının aydınlık şiddetini renkler olarak göstererek gösterir
+Shows the rooms in emergency operation: the light on their floors straight from the luminaires that shine then, on a scale of its own	Odaları acil durum işletiminde gösterir: o zaman yanan armatürlerden doğrudan tabanlarına düşen ışık, kendi ölçeğinde
+Shows the rooms over the year of weather of the plot: at each point of their working planes the hours of the year in which the sun shines on it, the blinds raised	Odaları arsanın hava durumu yılı boyunca gösterir: çalışma düzlemlerinin her noktasında güneşin ona vurduğu yıl saatleri, güneşlikler kaldırılmış
+Shows the rooms over the year of weather of the plot: at each point of their working planes the share in percent of the hours of use in which the daylight alone reaches the required illuminance	Odaları arsanın hava durumu yılı boyunca gösterir: çalışma düzlemlerinin her noktasında yalnızca gün ışığının gerekli aydınlık şiddetine ulaştığı kullanım saatlerinin yüzde payı
+Shows the rooms with their luminaires and the daylight together: the illuminance on their working planes at the illuminance outside of the plot under an overcast sky	Odaları armatürleri ve gün ışığıyla birlikte gösterir: kapalı gökyüzü altında arsanın dış aydınlık şiddetinde çalışma düzlemlerindeki aydınlık şiddeti
+Shows the task area in the lighting view	Görev alanını aydınlatma görünümünde gösterir
 Shows the window in use full screen; F11 again ends it	Kullanılan pencereyi tam ekran gösterir; tekrar F11 bunu sonlandırır
 Side walls, rear wall, roof and bottom seen from the outside: fans, cable glands, cutouts	Dışarıdan görülen yan duvarlar, arka duvar, üst ve taban: fanlar, kablo rakorları, kesimler
 Sign in in the Project server pane; the project opens afterwards	Proje sunucusu bölmesinde oturum açın; proje ardından açılır
@@ -2476,9 +2633,13 @@ Size {} × {} mm	Boyut {} × {} mm
 Sizes at the scale of the page, {}	Sayfanın ölçeğinde boyutlar, {}
 Skip	Atla
 Skip this version	Bu sürümü atla
+Sky	Gökyüzü
+Slat distance	Lamel aralığı
+Slat width	Lamel genişliği
 Slot	Yuva
 Slot depth	Kanal derinliği
 Slots	Slotlar
+Smallest	En küçük
 Smallest cross-section of control circuits	Kumanda devrelerinin en küçük kesiti
 Smallest cross-section of power circuits	Güç devrelerinin en küçük kesiti
 Smallest room	En küçük oda
@@ -2486,6 +2647,7 @@ Socket outlets, data and antenna outlets	Prizler, veri ve anten prizleri
 Solid	Düz
 Some of your changes were not taken by the project server. Your version stays in the Project server pane, also after discarding.	Değişikliklerinizin bir kısmı proje sunucusu tarafından alınmadı. Sürümünüz, attıktan sonra da Proje sunucusu bölmesinde kalır.
 Some wires have no length: place their devices in the panel layout or set the field length.	Bazı tellerin uzunluğu yok: cihazlarını pano yerleşimine yerleştirin veya alan uzunluğunu ayarlayın.
+Someone at a place who looks one way: the glare of the luminaires is rated there, and no longer at assumed seats	Bir yerde duran ve tek yöne bakan biri: armatürlerin kamaşması artık varsayılan oturma yerlerinde değil, orada değerlendirilir
 Sort by designation	Tanıma göre sırala
 Sort order	Sıralama
 Sort pages by designation	Sayfaları tanıma göre sırala
@@ -2502,12 +2664,12 @@ Speed: {} %	Hız: {} %
 Split down	Aşağı böl
 Split project	Bölünmüş proje
 Split right	Sağa böl
-Stairs	Merdivenler
 Stamp	Damga
 Standard form of the report	Raporun standart formu
 Standard size	Standart boyut
 Standard symbols	Standart semboller
 Standard workspaces	Standart çalışma alanları
+Standing	Ayakta
 Standoff height	Mesafe tutucu yüksekliği
 Star a command in Plugin commands to pin it here	Buraya sabitlemek için Eklenti komutları içinde bir komutu yıldızla işaretleyin
 Star: the first point refers to all, the others to it	Yıldız: ilk nokta tümüne, diğerleri ona referans verir
@@ -2527,10 +2689,13 @@ Stock length	Stok uzunluğu
 Stop placing for this device	Bu cihaz için yerleştirmeyi bitir
 Stop request	İsteği durdur
 Stop the check at once; the results shown stay those of an earlier state until the next change	Kontrolü hemen durdur; gösterilen sonuçlar bir sonraki değişikliğe kadar önceki bir duruma ait kalır
+Stopped	Durduruldu
 Stopped after {} requests to the model. Send a message to go on.	Modele yapılan {} istekten sonra durduruldu. Devam etmek için bir mesaj gönderin.
+Stops the calculation of the lighting; Calculate in the Lighting tab starts it again	Aydınlatma hesaplamasını durdurur; Aydınlatma sekmesinde Hesapla onu yeniden başlatır
 Stratification (factor c)	Tabakalaşma (c faktörü)
 Strings	Diziler
 Strings of this kind in parallel	Bu türdeki paralel diziler
+Strip along the walls that is no part of the working plane	Duvarlar boyunca çalışma düzleminin parçası olmayan şerit
 Strip on the rail	Ray üzerindeki şerit
 Strip {} mm	Soyma {} mm
 Strips / plugs	Şeritler / fişler
@@ -2553,9 +2718,16 @@ Subproject {} inserted: {} pages replaced by {}	{} alt projesi eklendi: {} sayfa
 Subprojects	Alt projeler
 Subsystem {}	Alt sistem {}
 Suggested texts	Önerilen metinler
+Sum of the prices	Fiyatların toplamı
 Sums the column in a row below the last row of the report	Sütunu raporun son satırının altındaki bir satırda toplar
+Sun	Güneş
+Sun in the room on this day	Bu gün odada güneş
+Sun on the working plane	Çalışma düzleminde güneş
+Sun {}° above the horizon, {}° from north	Güneş ufkun {}° üzerinde, kuzeyden {}°
+Sunrise {}, sunset {}	Gün doğumu {}, gün batımı {}
 Supply and conditions	Besleme ve koşullar
 Surge protection	Aşırı gerilim koruması
+Surroundings	Çevre
 Swing frames out	Döner çerçeveler dışarıda
 Swing the enclosure door open or shut (door devices and their wires move with it)	Pano kapısını aç veya kapat (kapı cihazları ve telleri onunla birlikte döner)
 Swing the enclosure door open or shut (door devices and their wires move with it); the angle is in the menu of a right click	Pano kapısını açar veya kapatır (kapı cihazları ve kabloları onunla birlikte hareket eder); açı sağ tıklama menüsündedir
@@ -2602,9 +2774,12 @@ Taken into the drawing: drawn faded	Çizime aktarıldı: soluk çizilir
 Takes over the layers of a settings scheme, e.g. exported from another project	Bir ayar şemasının katmanlarını alır, ör. başka bir projeden dışa aktarılmış
 Takes the comments as function texts (matched by address)	Açıklamaları fonksiyon metni olarak alır (adrese göre eşleştirilir)
 Takes the connection point designations of all functions of this device from the function templates of its parts	Bu cihazın tüm fonksiyonlarının bağlantı noktası tanımlarını parçalarının fonksiyon şablonlarından alır
+Takes the point out of the route	Noktayı yoldan çıkarır
 Takes the rights of the role away, whatever other grants give	Diğer atamalar ne verirse versin rolün haklarını geri alır
 Takes the way with the least weight: its length in grid steps, 1.2 per bend and 1.5 per wire crossed. Off: the wires stretch and keep their corners.	En düşük ağırlıklı yolu seçer: ızgara adımı cinsinden uzunluğu, büküm başına 1,2 ve kesişilen tel başına 1,5. Kapalı: teller uzar ve köşelerini korur.
+Takes the year of weather out of the project	Hava durumu yılını projeden çıkarır
 Target languages	Hedef diller
+Task area on it	Üzerinde görev alanı
 Tell me of new releases, install them when I say so	Yeni sürümleri bildir, ben söyleyince yükle
 Temperature rise at the roof against the middle (IEC/TR 60890)	Tavandaki sıcaklık artışı, ortaya göre (IEC/TR 60890)
 Template	Şablon
@@ -2637,6 +2812,7 @@ The assistant reads the project and answers; it changes nothing	Asistan projeyi 
 The assistant sends your requests, what goes along with them (page, selection, messages of the check) and the results of its tools to the AI service you chose. Its terms decide what happens with them.	Asistan isteklerinizi, onlarla birlikte gidenleri (sayfa, seçim, kontrol mesajları) ve araçlarının sonuçlarını seçtiğiniz yapay zeka hizmetine gönderir. Bunlara ne olacağını hizmetin koşulları belirler.
 The assistant uses the AI service you connect, with your own key. Keys are kept in the credential store of the system (Windows) or for this session only; never in the settings or the project.	Asistan, bağladığınız yapay zeka hizmetini kendi anahtarınızla kullanır. Anahtarlar sistemin kimlik bilgisi deposunda (Windows) veya yalnızca bu oturum için tutulur; asla ayarlarda veya projede tutulmaz.
 The assistant wants to change the project: {}	Asistan projeyi değiştirmek istiyor: {}
+The band of 500 mm around the task area, as far as it lies in the room	Görev alanının etrafındaki 500 mm'lik şerit, odanın içinde kaldığı kadarıyla
 The baselines changed meanwhile	Referans sürümler bu arada değişti
 The change request is gone	Değişiklik talebi artık yok
 The changes are written in English.	Değişiklikler İngilizce yazılmıştır.
@@ -2648,6 +2824,14 @@ The coordinates start from the page origin again	Koordinatlar yeniden sayfanın 
 The copy is created from the state saved on the project server. Changes other users have not saved yet are not part of it. Sessions, locks and access rights are not copied; the original stays as it is.	Kopya, proje sunucusunda kayıtlı durumdan oluşturulur. Diğer kullanıcıların henüz kaydetmediği değişiklikler kopyaya dahil değildir. Oturumlar, kilitler ve erişim hakları kopyalanmaz; aslı olduğu gibi kalır.
 The crossed wires get free cores of the cable in order	Kesişen teller kablonun boş damarlarını sırayla alır
 The current page belongs to option {}.	Geçerli sayfa {} seçeneğine ait.
+The darkest point on the edges of the band half as wide as the route: half of what the centre line asks for	Yolun yarısı genişliğindeki şeridin kenarlarındaki en karanlık nokta: orta çizginin istediğinin yarısı
+The day, the time and the sky the daylight at a moment is shown at, and where the sun stands then	Bir andaki gün ışığının gösterildiği gün, saat ve gökyüzü ve güneşin o zaman nerede durduğu
+The daylight factor half of the working plane has to reach under an overcast sky; 0: that of the use	Çalışma düzleminin yarısının kapalı gökyüzü altında ulaşması gereken gün ışığı faktörü; 0: kullanımınki
+The daylight glare probability (DGP) at the seat where the windows glare most, and how it is felt	Pencerelerin en çok kamaştırdığı oturma yerindeki gün ışığı kamaşma olasılığı (DGP) ve nasıl hissedildiği
+The daylight glare probability (DGP) of the windows the observer sees, and how it is felt	Gözlemcinin gördüğü pencerelerin gün ışığı kamaşma olasılığı (DGP) ve nasıl hissedildiği
+The daylight of the rooms over the year of weather of the plot is calculated sky patch by sky patch; the lighting view and the pane of the year show it when it is done.	Odaların arsanın hava durumu yılı boyunca gün ışığı gökyüzü parçası parçası hesaplanır; aydınlatma görünümü ve yıl bölmesi bittiğinde onu gösterir.
+The daylight of the rooms over the year of weather of the plot: the share of the hours of use in which it alone reaches the required illuminance, the hours too dark and too bright, the hours of sun, and every hour of the year of the room picked	Odaların arsanın hava durumu yılı boyunca gün ışığı: yalnızca onun gerekli aydınlık şiddetine ulaştığı kullanım saatlerinin payı, çok karanlık ve çok parlak saatler, güneş saatleri ve seçilen odanın yılının her saati
+The days from left to right, the hours of each from the bottom up, in the colours of the illuminance on average over the working plane; the lines mark the hours of use	Günler soldan sağa, her birinin saatleri aşağıdan yukarıya, çalışma düzlemi üzerindeki ortalama aydınlık şiddetinin renkleriyle; çizgiler kullanım saatlerini işaretler
 The device or junction box of the circuit the cable of the next device comes from: a circuit branches there	Bir sonraki cihazın kablosunun geldiği devrenin cihazı veya buatı: devre orada dallanır
 The devices do not fit onto the rail	Cihazlar raya sığmıyor
 The devices of the simulation with their state, voltage and current, and the scenarios of the project	Simülasyonun cihazları durum, gerilim ve akımlarıyla birlikte ve projenin senaryoları
@@ -2667,7 +2851,13 @@ The file could not be imported as parts.	Dosya parça olarak içe aktarılamadı
 The file is none of the formats parts are read from: CSV, JSON, BMEcat, EPLAN XML, EDZ or the ZIP package of an enclosure configurator.	Dosya, parçaların okunduğu biçimlerden hiçbiri değil: CSV, JSON, BMEcat, EPLAN XML, EDZ veya bir pano yapılandırıcısının ZIP paketi.
 The format changed while this dialog was open. Reopen it to edit the format.	Bu pencere açıkken biçim değişti. Biçimi düzenlemek için pencereyi yeniden açın.
 The format is empty: add its first part.	Biçim boş: ilk parçasını ekleyin.
+The glare rating of the luminaires at the seat where they glare most	Armatürlerin en çok kamaştırdığı oturma yerindeki kamaşma değerlendirmesi
 The horizontal wire	Yatay tel
+The hours of a year the room is in use, by its use	Odanın kullanıma açık olduğu yıl saatleri, kullanımına göre
+The hours of a year the sun shines on the working plane through the bare windows: on average over its points, and at the point with the most	Güneşin çıplak pencerelerden çalışma düzlemine vurduğu yıl saatleri: noktaları üzerinde ortalama olarak ve en çok olan noktada
+The hours of use with the blinds as they are set	Güneşliklerin ayarlandığı gibi olduğu kullanım saatleri
+The illuminance outside that half of the daylight hours of a year reach at the place; 0: not known, the rooms ask for the daylight factor of their use	Bir yılın gün ışığı saatlerinin yarısının yerinde ulaştığı dış aydınlık şiddeti; 0: bilinmiyor, odalar kullanımlarının gün ışığı faktörünü ister
+The illuminance under the open, overcast sky at which the rooms are shown with their luminaires and the daylight together	Odaların armatürleri ve gün ışığıyla birlikte gösterildiği açık, kapalı gökyüzü altındaki aydınlık şiddeti
 The input reads its connection again, the output follows the program	Giriş yeniden bağlantısını okur, çıkış programı izler
 The installation file {} could not be read and switches nothing	Kurulum dosyası {} okunamadı ve hiçbir şeyi değiştirmiyor
 The installation file {} has a value of update_check OpenECraft does not know: {}	Kurulum dosyası {} OpenECraft'ın tanımadığı bir update_check değeri içeriyor: {}
@@ -2676,7 +2866,11 @@ The items are selected and moved together	Öğeler birlikte seçilir ve taşın�
 The items selected on the page go along with the request	Sayfada seçili öğeler istekle birlikte gönderilir
 The key {} cannot be written in a format.	{} anahtarı bir biçimde yazılamaz.
 The last save failed: {}. Your changes are not saved on the project server; the automatic save tries again.	Son kayıt başarısız oldu: {}. Değişiklikleriniz proje sunucusuna kaydedilmedi; otomatik kayıt yeniden dener.
+The level whose rooms the lighting view shows, or all levels beside each other	Aydınlatma görünümünün odalarını gösterdiği seviye veya tüm seviyeler yan yana
 The levels of the pages grouped by structure: navigator, PDF bookmarks, table of contents and sorting. Without levels the pages are grouped by their whole designation.	Yapıya göre gruplanmış sayfaların seviyeleri: gezgin, PDF yer işaretleri, içindekiler ve sıralama. Seviye yoksa sayfalar tam tanımlarına göre gruplanır.
+The light distribution of its part	Parçasının ışık dağılımı
+The light of the rooms is calculated in the background; until then the lighting view shows their earlier results.	Odaların ışığı arka planda hesaplanır; o zamana kadar aydınlatma görünümü önceki sonuçlarını gösterir.
+The light of the rooms is calculated whenever they change; while it is calculated this stops it, and starts it again for the rooms left out	Odaların ışığı değiştikçe hesaplanır; hesaplanırken bu onu durdurur ve dışarıda bırakılan odalar için yeniden başlatır
 The linked file changed since it was read	İlişkilendirilmiş dosya okunduktan sonra değişti
 The linked file is not found; the embedded copy is drawn	İlişkilendirilmiş dosya bulunamadı; gömülü kopya çizilir
 The list changed since it was shown	Liste gösterildiğinden beri değişti
@@ -2720,9 +2914,11 @@ The pages, page templates, plot frames and page types that chose it get the defa
 The part of the placed symbol could not be assigned.	Yerleştirilen sembolün parçası atanamadı.
 The part picture is no longer in the symbol	Parça resmi artık sembolde değil
 The parts database is shared by all projects. Parts are copied into a project when they are assigned to a device.	Parça veritabanı tüm projeler tarafından paylaşılır. Parçalar bir cihaza atandığında projeye kopyalanır.
+The plane C0 of its light distribution turns with it	Işık dağılımının C0 düzlemi onunla birlikte döner
 The plastic cover of the panel; without it the frame, the rails and the wiring behind it are seen	Panelin plastik kapağı; kapak olmadan çerçeve, raylar ve arkasındaki kablolama görünür
 The plastic covers of all panels of the field grid of this enclosure	Bu panonun alan ızgarasındaki tüm panellerin plastik kapakları
 The plastic covers of all panels of the field grids of every enclosure	Her panonun alan ızgaralarındaki tüm panellerin plastik kapakları
+The plot has no year of weather: read a weather file of its place, or have a year made up for it	Arsanın hava durumu yılı yok: yerinin bir hava durumu dosyasını okuyun veya onun için bir yıl oluşturtun
 The plugin Buildings is switched off	Binalar eklentisi kapalı
 The plugin Check settings is switched off	Kontrol ayarları eklentisi kapalı
 The plugin Devices is switched off	Cihazlar eklentisi kapalı
@@ -2749,6 +2945,7 @@ The project data of {} is locked by {}: nothing can be copied into it.	{} projes
 The project database needs the desktop version: the browser cannot search folders.	Proje veritabanı için masaüstü sürümü gerekir: tarayıcı klasörlerde arama yapamaz.
 The project folder has a new project ID	Proje klasörünün yeni bir proje kimliği var
 The project has no reference drawings	Projede referans çizimi yok
+The project has no rooms	Projede oda yok
 The project is analysed and checked in the background; the results shown are those of an earlier state until that ends. After pages, devices or wires were added or deleted, the views that need the analysis stay empty until it is done.	Proje arka planda analiz edilip kontrol ediliyor; bu bitene kadar gösterilen sonuçlar önceki bir duruma ait. Sayfalar, cihazlar veya teller eklendikten ya da silindikten sonra analize ihtiyaç duyan görünümler bu bitene kadar boş kalır.
 The project is checked in a worker beside the page; the results shown are those of an earlier state until it ends. After pages, devices or wires were added or deleted, messages that point at a place are hidden until the project is checked again.	Proje sayfanın yanındaki bir worker içinde kontrol ediliyor; bu bitene kadar gösterilen sonuçlar önceki bir duruma ait. Sayfalar, cihazlar veya teller eklendikten ya da silindikten sonra bir yeri gösteren iletiler proje yeniden kontrol edilene kadar gizlenir.
 The project server does not answer: changes are not saved on it until the connection is back	Proje sunucusu yanıt vermiyor: bağlantı geri gelene kadar değişiklikler orada kaydedilmez
@@ -2767,7 +2964,11 @@ The report Duct and rail totals (stock bars) lists the bars of the busbar system
 The report as tables and report pages	Rapor tablolar ve rapor sayfaları olarak
 The report block has changed	Rapor bloğu değişti
 The ribbon with the File tab replaces the menus; Ctrl+Shift+P finds any command.	Dosya sekmeli şerit menülerin yerini alır; Ctrl+Shift+P her komutu bulur.
+The room has no window to the sky	Odanın gökyüzüne bakan penceresi yok
+The room or luminaire picked in the lighting view: use, required illuminance, working plane and reflectances of a room; place, suspension, turn and light of a luminaire	Aydınlatma görünümünde seçilen oda veya armatür: bir odanın kullanımı, gerekli aydınlık şiddeti, çalışma düzlemi ve yansıtma oranları; bir armatürün yeri, asılması, dönüşü ve ışığı
+The rooms of a level with their luminaires and the calculated illuminance as a map; luminaires on the ceiling are moved here	Bir seviyenin odaları, armatürleri ve hesaplanan aydınlık şiddeti harita olarak; tavandaki armatürler burada taşınır
 The rooms of the level side by side; click the level again for all of the plant	Katın odaları yan yana; tüm tesis için kata yeniden tıklayın
+The rooms with the illuminance and uniformity asked for and reached; a click shows the room	İstenen ve ulaşılan aydınlık şiddeti ve düzgünlükle odalar; bir tıklama odayı gösterir
 The second fault is checked at the line-to-earth voltage	İkinci arıza faz-toprak geriliminde kontrol edilir
 The selected device is highlighted on every page: a coil with all its contacts, the other functions of the device	Seçili cihaz tüm sayfalarda vurgulanır: tüm kontaklarıyla bir bobin, cihazın diğer işlevleri
 The selected devices side by side on the selected rail, from its left end	Seçili cihazlar seçili ray üzerinde, sol ucundan başlayarak yan yana
@@ -2776,31 +2977,53 @@ The service answered with an error: {}	Hizmet bir hatayla yanıt verdi: {}
 The service cannot be reached: {}	Hizmete ulaşılamıyor: {}
 The service is busy or the limit of the account is reached ({}): {}	Hizmet meşgul veya hesabın sınırına ulaşıldı ({}): {}
 The service refused the key ({}): {}	Hizmet anahtarı reddetti ({}): {}
+The share of the daylight that dirt leaves on the glass of the windows: 0.9 for windows that are cleaned, 1 for clean glass	Pencerelerin camındaki kirin bıraktığı gün ışığı payı: temizlenen pencereler için 0,9, temiz cam için 1
+The share of the fabric that is openings: there the light goes straight on, and the sun with it	Kumaşın açıklık olan payı: orada ışık düz devam eder, güneş de onunla birlikte
+The share of the hours of use in which the daylight alone reaches the required illuminance, on average over the working plane	Yalnızca gün ışığının gerekli aydınlık şiddetine ulaştığı kullanım saatlerinin payı, çalışma düzlemi üzerinde ortalama olarak
+The share of the hours of use with disturbing glare from the windows – a daylight glare probability above 0.40 – at the seat with the most	Pencerelerden rahatsız edici kamaşmanın – 0,40 üzerinde bir gün ışığı kamaşma olasılığı – en yüksek olduğu oturma yerinde görüldüğü kullanım saatlerinin payı
+The share of the hours of use with less than 100 lx of daylight, over all points of the working plane	Çalışma düzleminin tüm noktalarında 100 lx'ten az gün ışığı olan kullanım saatlerinin payı
+The share of the hours of use with more than 3000 lx of daylight, over all points of the working plane	Çalışma düzleminin tüm noktalarında 3000 lx'ten fazla gün ışığı olan kullanım saatlerinin payı
+The share of the light that is left with aged lamps and dirty surfaces	Yaşlanmış lambalar ve kirli yüzeylerle geriye kalan ışık payı
+The share of the light the fabric lets through in all	Kumaşın toplamda geçirdiği ışık payı
+The share of the light the glass lets through (light transmittance)	Camın geçirdiği ışık payı (ışık geçirgenliği)
+The share of the light the slats reflect	Lamellerin yansıttığı ışık payı
+The share of the opening its frame and bars take	Çerçevesinin ve kayıtlarının açıklıktan aldığı pay
+The share of the working plane where the daylight alone is enough in at least half of the hours of use	Yalnızca gün ışığının kullanım saatlerinin en az yarısında yettiği çalışma düzlemi payı
 The side of {} is open	{} tarafı açık
 The standard {} has a template of this name: choose another name	{} standardında bu adda bir şablon var: başka bir ad seçin
 The state of the save shows in the status bar and in the Project server pane: saved, not saved yet, saving, waiting for the server, failed or partly saved. The local recovery copy is kept besides; it is no save on the project server.	Kaydın durumu durum çubuğunda ve Proje sunucusu bölmesinde gösterilir: kaydedildi, henüz kaydedilmedi, kaydediliyor, sunucu bekleniyor, başarısız veya kısmen kaydedildi. Yerel kurtarma kopyası ayrıca tutulur; proje sunucusuna yapılmış bir kayıt değildir.
 The states of the devices and the values at the probes over the time of the simulation	Simülasyon zamanı boyunca cihazların durumları ve ölçüm noktalarındaki değerler
 The status bar counts the coordinates in steps of the grid instead of mm	Durum çubuğu koordinatları mm yerine ızgara adımlarıyla sayar
 The step of the arrow keys that move the selection: the grid size or a step of its own	Seçimi taşıyan ok tuşlarının adımı: ızgara boyutu veya kendine ait bir adım
+The sun does not rise or set on this day	Güneş bu gün doğmaz veya batmaz
+The sun is below the horizon	Güneş ufkun altında
+The sun is seen from a seat	Güneş bir oturma yerinden görülür
 The symbol is no longer in the library	Sembol artık kütüphanede değil
 The symbol is placed in the project	Sembol projede kullanılıyor
 The system does not tell where the windows are: copy the page with its right-click menu › Copy to project.	Sistem pencerelerin nerede olduğunu bildirmiyor: sayfayı sağ tık menüsünden › Projeye kopyala ile kopyalayın.
 The target languages changed meanwhile	Hedef diller bu arada değişti
 The terminal parts name no end brackets or end plates (tech data End bracket, End plate).	Klemens parçaları klemens stoperi veya uç kapağı belirtmiyor (End bracket, End plate teknik verileri).
 The text has an error: correct it on the Text tab to edit its elements.	Metinde bir hata var: öğelerini düzenlemek için Metin sekmesinde düzeltin.
+The time on the clocks of the place: drag it through the day	Yerin saatlerindeki zaman: gün boyunca sürükleyin
 The timing diagram follows this value now	Zaman diyagramı artık bu değeri izliyor
+The unified glare rating (UGR) of the luminaires at the seat where they glare most	Armatürlerin en çok kamaştırdığı oturma yerindeki birleşik kamaşma değerlendirmesi (UGR)
+The unified glare rating (UGR) of the luminaires the observer sees, as new	Gözlemcinin gördüğü armatürlerin birleşik kamaşma değerlendirmesi (UGR), yeni durumda
 The update failed	Güncelleme başarısız oldu
 The vertical wire	Dikey tel
 The web version is updated on its server.	Web sürümü kendi sunucusunda güncellenir.
 The wire tool routes around symbols and other wires	Tel aracı sembollerin ve diğer tellerin etrafından yönlendirir
+The wires after its poles (1 to 2, 3 to 4, N to N') take the potential before them, with its colour and cross-section: the wire after a circuit breaker is still L1	Kutuplarından sonraki teller (1 ile 2, 3 ile 4, N ile N') önlerindeki potansiyeli rengi ve kesitiyle alır: devre kesiciden sonraki tel yine L1 olur
 The wires get the free cores of the cable in order (left to right)	Teller kablonun boş damarlarını sırayla (soldan sağa) alır
 The wires of the connection take these values again	Bağlantının telleri bu değerleri yeniden alır
+The year of the room is calculated sky patch by sky patch	Odanın yılı gökyüzü parçası parçası hesaplanır
+The year of weather of the plot: read from a weather file (EPW), made up of typical days for its place, or taken away again	Arsanın hava durumu yılı: bir hava durumu dosyasından (EPW) okunur, yeri için tipik günlerden oluşturulur veya yeniden kaldırılır
 Their places, sizes and busbars are set in the Buildings pane.	Yerleri, ölçüleri ve baraları Binalar bölmesinde ayarlanır.
 Theme	Tema
 There are several planned devices {} in the segment: change the tag of one of them	Segmentte birden fazla {} planlanmış cihaz var: birinin etiketini değiştirin
 There are several segments {}: rename one of them	Birden fazla {} segmenti var: birini yeniden adlandırın
 These options came along without their configurator condition, which the target does not have or does not meet: {}	Bu seçenekler, hedefte bulunmayan veya karşılanmayan yapılandırıcı koşulları olmadan kopyalandı: {}
 These settings are edited in their panes:	Bu ayarlar kendi panellerinde düzenlenir:
+They stay and shine with the field; otherwise the field takes their place	Kalırlar ve alanla birlikte yanarlar; aksi halde alan onların yerini alır
 Thickness	Kalınlık
 Thinner air needs more air flow	Daha seyrek hava daha fazla hava debisi gerektirir
 This format is saved when the property is saved in the property database.	Bu biçim, özellik özellik veritabanında kaydedildiğinde kaydedilir.
@@ -2820,6 +3043,7 @@ Three-phase short-circuit current at the supply point	Besleme noktasındaki üç
 Tilt	Eğim
 Time for the way	Yol için süre
 Time span	Zaman aralığı
+Time zone	Saat dilimi
 Time: {} s	Zaman: {} s
 Timing diagram	Zaman diyagramı
 Timing diagram (SVG)	Zaman diyagramı (SVG)
@@ -2833,6 +3057,8 @@ Title or standard, e.g. VDE 0100-600	Başlık veya standart, ör. VDE 0100-600
 To do	Yapılacak
 Toggle corner direction while drawing wires	Tel çizerken köşe yönünü değiştir
 Toggle routing around symbols (wire tool)	Sembollerin etrafından yönlendirmeyi aç / kapat (tel aracı)
+Too bright	Çok parlak
+Too dark	Çok karanlık
 Top edges	Üst kenarlar
 Top left	Sol üst
 Top right	Sağ üst
@@ -2840,6 +3066,7 @@ Total selectivity	Tam seçicilik
 Touch screen	Dokunmatik ekran
 Transfer project parts to database	Proje parçalarını veritabanına aktar
 Translate the project texts; documentation per language	Proje metinlerini çevir; dil başına dokümantasyon
+Transmittance	Geçirgenlik
 Try again	Yeniden dene
 Turn about the vertical, counter-clockwise seen from above (90 °: the fronts face to the right)	Dikey eksen etrafında dönüş, yukarıdan bakıldığında saat yönünün tersine (90 °: ön yüzler sağa bakar)
 Turn along a vertical conductor	Dikey iletken boyunca döndür
@@ -2853,8 +3080,13 @@ Two leaves, each hinged at its outer edge; devices on the door go with the leaf 
 Two wires must meet here at a right angle. With Auto-connect on, connection points facing its arms are wired to it.	Burada iki tel dik açıyla birleşmeli. Otomatik bağlama açıkken kollarına bakan bağlantı noktaları ona bağlanır.
 Type a command of the editor or of a plugin by its name or a short alias (l line, rec rectangle, sa save) in the status bar and press Enter	Durum çubuğuna düzenleyicinin veya bir eklentinin komutunu adıyla ya da kısa bir takma adla (l çizgi, rec dikdörtgen, sa kaydet) yazın ve Enter'a basın
 Type a point and press Enter: x y in mm from the base point, @dx dy relative to the last point, @length<angle (degrees) or !x y on the page; it acts like a click of the current tool	Bir nokta yazıp Enter'a basın: temel noktadan mm cinsinden x y, son noktaya göre @dx dy, @uzunluk<açı (derece) veya sayfada !x y; geçerli aracın tıklaması gibi davranır
+Typed	Yazılan
+Typical days	Tipik günler
 U {} / {} / {} V, I {} A, {} kWp	U {} / {} / {} V, I {} A, {} kWp
+UGR at most {}	UGR en fazla {}
+UGR {}, at most {}	UGR {}, en fazla {}
 UI scale	Arayüz ölçeği
+UTC {} h	UTC {} sa
 Understood	Anlaşıldı
 Undo brings it back.	Geri al ile geri gelir.
 Undo list	Geri alma listesi
@@ -2940,11 +3172,15 @@ Voltage: {} V DC	Gerilim: {} V DC
 WGS 84, written into the site of IFC exports	WGS 84, IFC dışa aktarımlarının arsasına yazılır
 Waiting for the model…	Model bekleniyor…
 Waiting for the server	Sunucu bekleniyor
+Wall {}, {}	Duvar {}, {}
 Wall {}, {} m: drag to move it, a double-click shows it to equip it	Duvar {}, {} m: taşımak için sürükleyin, donatmak için çift tıklayarak gösterin
 Wall {}, {} m: the wall shown in the wall view (highlighted); drag to move it	Duvar {}, {} m: duvar görünümünde gösterilen duvar (vurgulu); taşımak için sürükleyin
+Wall {}, {}, to another room	Duvar {}, {}, başka bir odaya
 Wall-mounted part	Duvara monte parça
 Walls	Duvarlar
 Walls and ceiling	Duvarlar ve tavan
+Weather	Hava durumu
+Weather file …	Hava durumu dosyası …
 Web at cutouts	Kesimlerdeki ara
 Web between holes	Delikler arası ara
 Welcome to OpenECraft	OpenECraft'a hoş geldiniz
@@ -2964,6 +3200,7 @@ Where	Konum
 Where it is on its way; drag to put it there by hand	Yolu üzerinde bulunduğu yer; elle oraya getirmek için sürükleyin
 Where neither wire has a termination chosen for it	Hiçbir tel için sonlandırma seçilmemişse
 Where the drawing's origin lies	Çizimin kökeninin bulunduğu yer
+Where the observer is in the floor plan of the room	Gözlemcinin odanın kat planındaki yeri
 Where the point is in the plant; y: its height above the ground level of the plant	Noktanın tesisteki yeri; y: tesisin zemin seviyesinin üzerindeki yüksekliği
 Where the roof was clicked in the 3D view	3B görünümde çatıya tıklanan yer
 Where the structure of the device comes from: aspects equal to the structure around the symbol are inherited and follow when it moves into or out of a structure box; other aspects are the device's own and stay.	Cihazın yapısının kaynağı: sembolün çevresindeki yapıya eşit olan yönler devralınır ve sembol bir yapı kutusuna girdiğinde veya çıktığında değişir; diğer yönler cihazın kendisine aittir ve korunur.
@@ -2987,6 +3224,7 @@ Window macros inserted from now on are recorded as macro boxes.	Bundan sonra ekl
 Window macros placed on the pages (not printed)	Sayfalara yerleştirilen pencere makroları (yazdırılmaz)
 Window {}	Pencere {}
 Windows	Pencereler
+Windows of the room	Odanın pencereleri
 Wire colour	Tel rengi
 Wire crossings	Tel kesişimleri
 Wire crossings…	Tel kesişimleri…
@@ -3012,6 +3250,7 @@ Wires, open cable ducts, walls in front and the other settings of Layout space �
 Wiring assistant: checklist of the wires with 3D view and progress (tablet: open the web app with #wiring)	Kablolama yardımcısı: 3D görünüm ve ilerleme ile tellerin kontrol listesi (tablet: web uygulamasını #wiring ile açın)
 Wiring space between devices and ducts	Cihazlar ve kanallar arasındaki kablolama alanı
 With a user account of the server; replaces the access token	Sunucunun bir kullanıcı hesabıyla; erişim belirtecinin yerini alır
+With daylight	Gün ışığıyla
 With everything below it	Altındaki her şeyle birlikte
 With its middle where the roof was clicked in the 3D view	Ortası 3B görünümde çatıya tıklanan yerde
 With the current pages; the approvals so far become void	Geçerli sayfalarla; şimdiye kadarki onaylar geçersiz olur
@@ -3027,6 +3266,7 @@ Work area {}	Çalışma alanı {}
 Work areas	Çalışma alanları
 Workbench	Tezgâh
 Working	Çalışıyor
+Working plane with it in half of the hours	Saatlerin yarısında buna sahip çalışma düzlemi
 Workspaces	Çalışma alanları
 Workspaces for the schematic, the panel layout, the wiring and mounting assistants, the review and the pre-planning.	Şema, pano yerleşimi, kablolama ve montaj asistanları, inceleme ve ön planlama için çalışma alanları.
 Wrap width (mm)	Kaydırma genişliği (mm)
@@ -3035,6 +3275,8 @@ Writes the program into the project; a running simulation starts at rest with it
 Writing…	Yazıyor…
 X {}  Y {} mm · {}	X {}  Y {} mm · {}
 YYYY-MM-DD	YYYY-AA-GG
+Year	Yıl
+Year of weather of {} read	{} hava durumu yılı okundu
 You may only view this project.	Bu projeyi yalnızca görüntüleyebilirsiniz.
 You may only view {}: nothing can be copied into it.	{} projesini yalnızca görüntüleyebilirsiniz: içine hiçbir şey kopyalanamaz.
 You may review this project: comments, markup and approvals, no other changes.	Bu projeyi inceleyebilirsiniz: yorumlar, işaretlemeler ve onaylar, başka değişiklik yok.
@@ -3072,6 +3314,7 @@ e.g. CAB1, FIELD	ör. CAB1, FIELD
 e.g. EFS	ör. EFS
 e.g. HALL1, PLANT2	ör. HALL1, PLANT2
 e.g. IEC 61355-1 (DCC)	ör. IEC 61355-1 (DCC)
+e.g. LBU	ör. LBU
 e.g. Motors / Star-delta	ör. Motorlar / Yıldız-üçgen
 e.g. NAME=Pump; POWER={POWER}	ör. NAME=Pompa; POWER={POWER}
 e.g. PRD, UTIL	ör. PRD, UTIL
@@ -3083,6 +3326,7 @@ e.g. corp:Engineering	ör. corp:Mühendislik
 e.g. customer, ERP, PLM	ör. müşteri, ERP, PLM
 e.g. cutout too small, part missing	ör. kesim çok küçük, parça eksik
 e.g. de, fr, it	ör. de, fr, it
+e.g. light blue	ör. açık mavi
 e.g. round(POWER_KW * 2, 1)	ör. round(POWER_KW * 2, 1)
 e.g. wire too short, terminal missing	ör. tel çok kısa, klemens eksik
 empty	boş
@@ -3141,6 +3385,7 @@ the project data (page list, devices, settings)	proje verileri (sayfa listesi, c
 then	ise
 unknown	bilinmiyor
 unsaved	kaydedilmedi
+used {} times	{} kez kullanıldı
 value set…	değer kümesi…
 vertical	dikey
 with bus cables	bus kablolarıyla
@@ -3157,6 +3402,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {}  x {} mm, z {} mm, turned {} °	{}  x {} mm, z {} mm, {} ° döndürülmüş
 {}  ›  page {}	{}  ›  sayfa {}
 {} % (limit {} %)	%{} (sınır %{})
+{} % of the hours of use	Kullanım saatlerinin {} %'i
 {} (and {} more)	{} (ve {} tane daha)
 {} (archive)	{} (arşiv)
 {} (built-in)	{} (yerleşik)
@@ -3190,6 +3436,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} already exists on the project server.	{} proje sunucusunda zaten var.
 {} are not project files: drop a project file (.oec, .oecz) to open one, a folder opens with File › Open	{} proje dosyası değil: açmak için bir proje dosyası (.oec, .oecz) bırakın; bir klasör Dosya › Aç ile açılır
 {} are not projects: drop a project file or folder to open one	{} proje değil: açmak için bir proje dosyası veya klasörü bırakın
+{} at {}, {}	{} saat {}, {}
 {} attached to {}	{}, {} panosuna eklendi
 {} bundles, {} branch points	{} demet, {} dallanma noktası
 {} bundles, {} branch points, {} cable ties	{} demet, {} dallanma noktası, {} kablo bağı
@@ -3248,15 +3495,20 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} fits on another face of this enclosure: {}	{} bu panonun başka bir yüzüne uyar: {}
 {} follows the PLC again	{} yeniden PLC'yi izliyor
 {} found	{} bulundu
+{} from {} to {} o'clock: {} lx	{} {} ile {} arası: {} lx
 {} function texts copied	{} fonksiyon metni kopyalandı
 {} generated pages in the project (changes on them are replaced)	Projede {} oluşturulmuş sayfa (bunlardaki değişikliklerin üzerine yazılır)
 {} grants on the project	Projede {} yetki ataması
+{} h	{} sa
+{} h of sunshine, {} kWh/m² a year on the ground	{} sa güneşlenme, zeminde yılda {} kWh/m²
+{} h, at most {} h	{} sa, en fazla {} sa
 {} has no function with a symbol; assign it to a device in its properties	{} parçasının sembollü işlevi yok; bir cihaza, cihazın özelliklerinde atayın
 {} has no page to copy the objects onto.	{} projesinde nesnelerin kopyalanacağı bir sayfa yok.
 {} has tripped at {} A	{}, {} A'de açtı
 {} has unsaved changes. Discard them?	{} kaydedilmemiş değişiklikler içeriyor. Atılsın mı?
 {} imported into the parts database and added as enclosure {}	{} parça veritabanına aktarıldı ve {} panosu olarak eklendi
 {} imported into the parts database and placed as {}	{} parça veritabanına aktarıldı ve {} olarak yerleştirildi
+{} in emergency operation	Acil durum işletiminde {}
 {} in {}	{} ({})
 {} installation plan pages added	{} tesisat planı sayfası eklendi
 {} is in the schematic	{} şemada
@@ -3277,6 +3529,9 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} items selected	{} öğe seçildi
 {} items, {} %	{} öğe, %{}
 {} links created, {} function texts copied	{} ilişki oluşturuldu, {} fonksiyon metni kopyalandı
+{} lm	{} lm
+{} lm, an emergency luminaire: dark while the mains are there	{} lm, bir acil armatür: şebeke varken karanlık
+{} m of the route lie outside the rooms of its level or in furniture and are not calculated	Yolun {} m'si seviyesinin odalarının dışında veya mobilya içinde kalır ve hesaplanmaz
 {} m of {} m wired	{} m / {} m kablolandı
 {} m: {} m east, {} m north, {}° from north	{} m: {} m doğuya, {} m kuzeye, kuzeyden {}°
 {} macro boxes updated	{} makro kutusu güncellendi
@@ -3357,6 +3612,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} symbols and {} wires generated on page {}	{2} sayfasında {0} sembol ve {1} tel oluşturuldu
 {} takes a number: set it in the PLC program pane	{} bir sayı alır: PLC programı panelinde ayarlayın
 {} texts changed	{} metin değiştirildi
+{} to {} o'clock, {} h a year	{} ile {} arası, yılda {} sa
 {} translations imported	{} çeviri içe aktarıldı
 {} undo steps	{} geri alma adımı
 {} unused entries removed	{} kullanılmayan girdi kaldırıldı
@@ -3387,6 +3643,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} – {} of {} placed	{} – {}/{} yerleştirildi
 {}, freestanding	{}, arazi tipi
 {}, {} (copy of {}, revision {})	{}, {} ({} kopyası, revizyon {})
+{}: a year made up of typical days	{}: tipik günlerden oluşan bir yıl
 {}: click to show its floor plan	{}: kat planını göstermek için tıklayın
 {}: copied to {}	{}: {} konumuna kopyalandı
 {}: crimp together with the wire to {}	{}: {} yönündeki telle birlikte sıkıştırın
@@ -3396,6 +3653,8 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {}: nothing to change	{}: değiştirilecek bir şey yok
 {}: pin {}	{}: pin {}
 {}: strip {} mm, {}	{}: soyma {} mm, {}
+{}: the daylight of every hour of the year	{}: yılın her saatinin gün ışığı
+{}: the year of {}	{}: {} yılı
 {}: {} addresses changed	{}: {} adres değiştirildi
 {}: {} changes in the open project (not saved yet)	{}: açık projede {} değişiklik (henüz kaydedilmedi)
 {}: {} changes saved	{}: {} değişiklik kaydedildi

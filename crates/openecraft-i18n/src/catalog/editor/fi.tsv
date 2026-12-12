@@ -1,6 +1,7 @@
 # English<TAB>Suomi – the editor (openecraft/) and its shell, session and views (openecraft-shell, -session, -canvas) (texts without a line are shown in English). Sorted by the English text: cargo run -p openecraft-i18n --example tidy
    |  Potential {}	   |  Potentiaali {}
   (built-in)	  (sisäinen)
+(as the room)	(kuten tila)
 (choose a part)	(valitse osa)
 (choose)	(valitse)
 (custom size)	(mukautettu koko)
@@ -35,7 +36,11 @@
 0 = not limited	0 = ei rajoitettu
 0 = rated diversity factor of IEC 61439-1, table 101	0 = IEC 61439-1:n taulukon 101 mitoituskuormituskerroin
 0 = typical value of the rated power	0 = mitoitustehon tyypillinen arvo
+0: by the size of the room	0: tilan koon mukaan
 0: no wrapping	0: ei rivitystä
+0: that of the use	0: käyttötarkoituksen arvo
+0: that of the use or of the room	0: käyttötarkoituksen tai tilan arvo
+0: the slats lie flat; 90: closed, the outer edge down; below 0: the outer edge up	0: lamellit ovat vaakasuorassa; 90: suljettu, ulkoreuna alas; alle 0: ulkoreuna ylös
 1 cable duct	1 johtokouru
 1 connection drawn automatically	1 yhteys piirretty automaattisesti
 1 device	1 laite
@@ -61,6 +66,7 @@ A DXF or DWG of another trade under the drawing: linked to its file, kept as an 
 A baseline needs a name	Lähtötasolla on oltava nimi
 A baseline stores the whole project (pages, devices, parts, settings). Releasing a revision stores one.	Lähtötaso tallentaa koko projektin (sivut, laitteet, osat, asetukset). Revision vapauttaminen tallentaa lähtötason.
 A board designed in KiCad as a device box with a connection point for every pin of its connectors, from its netlist	KiCadissa suunniteltu piirilevy laitelaatikkona, jossa on liitäntäpiste jokaiselle sen liittimien nastalle, sen netlistan perusteella
+A box that shades the light and reflects it	Laatikko, joka varjostaa valoa ja heijastaa sitä
 A bug report takes along what the import knows about the file; the file itself is not sent.	Virheilmoitus ottaa mukaan sen, mitä tuonti tietää tiedostosta; itse tiedostoa ei lähetetä.
 A cable gland for every cable that leaves an enclosure and finds no free gland that takes it	Kaapeliläpivienti jokaiselle kaapelille, joka lähtee kotelosta eikä löydä sopivaa vapaata läpivientiä
 A cable of the bus type for every connection without cable	Väylätyypin kaapeli jokaiselle yhteydelle, jolla ei ole kaapelia
@@ -96,6 +102,7 @@ A profile needs a name that no other profile has	Profiililla on oltava nimi, jot
 A project definition based on this one, with its own defaults and scheme	Tähän perustuva projektimäärittely omine oletusarvoineen ja skeemoineen
 A project file opened from the file manager opens instead. Unsaved changes of the last session are never dropped without asking.	Tiedostonhallinnasta avattu projektitiedosto avautuu sen sijaan. Viime istunnon tallentamattomia muutoksia ei koskaan hylätä kysymättä.
 A project folder is a folder of files: the browser cannot open it. Convert it to a project file (.oec) first.	Projektikansio on tiedostokansio: selain ei voi avata sitä. Muunna se ensin projektitiedostoksi (.oec).
+A rectangle where the light is calculated on its own and has to reach values of its own	Suorakulmio, jossa valo lasketaan erikseen ja jonka on saavutettava omat arvonsa
 A reference point at the origin of the plant	Vertailupiste laitoksen origossa
 A report block generates the pages of a report, e.g. one terminal diagram per strip, and updates them.	Raporttilohko luo raportin sivut, esim. yhden riviliitinkaavion rimaa kohden, ja päivittää ne.
 A scenario operates devices, lets time pass and says what is expected; the project check plays every scenario.	Skenaario käyttää laitteita, antaa ajan kulua ja kertoo, mitä odotetaan; projektin tarkistus toistaa jokaisen skenaarion.
@@ -115,6 +122,7 @@ AI assistant	Tekoälyavustaja
 API key of the service	Palvelun API-avain
 APPROVED	HYVÄKSYTTY
 About OpenECraft	Tietoja OpenECraftista
+About the vertical, clockwise on the plan	Pystyakselin ympäri, myötäpäivään pohjapiirroksessa
 Above the floor	Lattian yläpuolella
 Above the project name	Projektin nimen yläpuolella
 Accept as checked	Hyväksy tarkistetuksi
@@ -129,14 +137,18 @@ Add an AI service	Lisää tekoälypalvelu
 Add control point	Lisää ohjauspiste
 Add filter	Lisää suodatin
 Add folder…	Lisää kansio…
+Add furniture	Lisää kaluste
 Add group	Lisää ryhmä
 Add missing parts of the example catalog	Lisää esimerkkiluettelosta puuttuvat osat
+Add observer	Lisää tarkkailija
 Add pane	Lisää ruutu
 Add part…	Lisää osa…
+Add point	Lisää piste
 Add profile for this connector	Lisää profiili tälle konnektorille
 Add property	Lisää ominaisuus
 Add rule	Lisää sääntö
 Add sort key	Lisää lajitteluavain
+Add task area	Lisää tehtäväalue
 Add the facing cutout in {}	Lisää vastakkainen aukko kohteeseen {}
 Add the missing ones	Lisää puuttuvat
 Add to device	Lisää laitteeseen
@@ -150,11 +162,16 @@ Additional power loss	Lisähäviöteho
 Address scheme	Osoitemalli
 Addresses and sign-in of the servers are set in their panes:	Palvelinten osoitteet ja kirjautuminen asetetaan omissa ruuduissaan:
 Adds / replaces all parts of the local database on the server	Lisää / korvaa kaikki paikallisen tietokannan osat palvelimella
+Adds a point one metre beyond the exit: the new exit	Lisää pisteen metrin uloskäynnin taakse: uusi uloskäynti
+Adds a task area on its top, as large as it; it moves with it	Lisää tehtäväalueen kalusteen päälle, sen kokoisena; se liikkuu kalusteen mukana
+Adds a task area to the room picked in the lighting view, on top of the piece of furniture picked: a rectangle where the light is calculated on its own and has to reach the values of its use	Lisää valaistusnäkymässä valitun tilan valitun kalusteen päälle tehtäväalueen: suorakulmion, jossa valo lasketaan erikseen ja jonka on saavutettava käyttötarkoituksen arvot
 Adds all lines of the project texts to the dictionary	Lisää kaikki projektin tekstien rivit sanakirjaan
+Adds an escape route to the level of the room picked in the lighting view, from the middle of the room to its door: its points are dragged from there, a double click on it adds one. Its light in emergency operation is calculated on its centre line	Lisää valaistusnäkymässä valitun tilan kerrokseen poistumisreitin tilan keskeltä sen ovelle: sen pisteitä vedetään sieltä, kaksoisnapsautus reitillä lisää pisteen. Sen valo hätäkäytössä lasketaan keskilinjalla
 Adds new parts and updates existing ones in the local parts database	Lisää uudet osat ja päivittää olemassa olevat paikallisessa osatietokannassa
 Adds parts that only exist in the project to the database	Lisää vain projektissa olevat osat tietokantaan
 Adds the identifiers used on pages and in device tags	Lisää sivuilla ja laitetunnuksissa käytetyt tunnukset
 Adds the project files and archives of a folder and its subfolders	Lisää kansion ja sen alikansioiden projektitiedostot ja arkistot
+Adds up the prices per currency in the total row below the last row of the report	Laskee hinnat yhteen valuutoittain summariville raportin viimeisen rivin alle
 Adds user defined properties, function definitions and schemes of a property library file	Lisää ominaisuuskirjastotiedoston käyttäjän määrittämät ominaisuudet, toimintomäärittelyt ja skeemat
 Affected pages ({})	Kohdesivut ({})
 Agent	Agentti
@@ -185,6 +202,7 @@ All other points of the name	Kaikkiin muihin samannimisiin kohtiin
 All pages	Kaikki sivut
 All pages in the simulated state (PDF)	Kaikki sivut simuloidussa tilassa (PDF)
 All report pages	Kaikki raporttisivut
+All the way down	Aivan alas
 All user symbols as library file	Kaikki käyttäjän symbolit kirjastotiedostona
 All wires of this potential are highlighted.	Kaikki tämän potentiaalin johdot on korostettu.
 Allow	Salli
@@ -226,13 +244,14 @@ Approvals needed	Tarvittavat hyväksynnät
 Approved	Hyväksytty
 Approving needs an approver; you are \"{}\".	Hyväksyminen edellyttää hyväksyjää; olet \"{}\".
 Arc	Kaari
-Archive	Arkisto
 Archive and version	Arkisto ja versio
 Archive project…	Arkistoi projekti…
 Arms	Haarat
+Arrange	Järjestä
 Array	Kenttä
 As a click on the page: a switch changes over, a push button is pressed for a moment	Kuten napsautus sivulla: kytkin vaihtaa tilaa, painiketta painetaan hetken
 As defined by the check	Tarkistuksen määrittämä
+As set all year	Kuten asetettu koko vuoden
 As set for the project	Projektin asetuksen mukaan
 As the rules say ({})	Sääntöjen mukaan ({})
 Ask	Kysy
@@ -253,6 +272,7 @@ Assign to existing device	Määritä olemassa olevaan laitteeseen
 Assign to harness	Määritä johtosarjaan
 Assign wires: select them in the schematic › Assign to cable.	Määritä johdot: valitse ne piirikaaviosta › Määritä kaapeliin.
 Asynchronous motors on the mains add to the highest short-circuit current (IEC 60909-0)	Verkkoon liitetyt epätahtimoottorit lisäävät suurinta oikosulkuvirtaa (IEC 60909-0)
+At a moment	Hetkellä
 At least, mm (0: any)	Vähintään, mm (0: mikä tahansa)
 At most, mm (0: any)	Enintään, mm (0: mikä tahansa)
 At the bottom of the page	Sivun alareunassa
@@ -272,11 +292,13 @@ Automatic accessories	Automaattiset tarvikkeet
 Automatic configuration	Automaattinen kokoonpano
 Automatic placement	Automaattinen sijoittelu
 Automatic: {}	Automaattinen: {}
+Average	Keskiarvo
 Avoid:	Vältä:
 Back	Takaisin
 Back to its automatic place	Takaisin automaattiseen paikkaan
 Back to main window	Takaisin pääikkunaan
 Back to the project (Esc)	Takaisin projektiin (Esc)
+Back to what the part of the window says, or to the usual values	Takaisin ikkunan osan mukaiseksi tai tavallisiin arvoihin
 Back-up up to (kA)	Varasuojaus asti (kA)
 Background	Tausta
 Ballast	Painolasti
@@ -292,13 +314,20 @@ Bayed	Rivitetty
 Bayed to the neighbouring enclosure: no side panel, a baying kit instead	Rivitetty viereiseen koteloon: ei sivuseinää, vaan rivitysliitin
 Bayed to the right of	Rivitetty oikealle kohteesta
 Becomes section {}	Muuttuu osioksi {}
+Below the ceiling	Katon alla
 Below the symbol	Symbolin alla
 Bend radius	Taivutussäde
 Bend radius cables	Taivutussäde kaapelit
 Bend radius in drag chains	Taivutussäde kaapelinvetoketjuissa
 Bend radius tubes	Taivutussäde putket
 Bend radius wires	Taivutussäde johdot
+Bends without an emergency luminaire within {} m: {}	Mutkat ilman turvavalaisinta {} m:n sisällä: {}
+Beside those of IEC 60757, e.g. LBU light blue and DBU dark blue; accepted wherever a wire colour is.	IEC 60757:n koodien lisäksi, esim. LBU vaaleansininen ja DBU tummansininen; hyväksytään kaikkialla, missä johtoväri annetaan.
 Between section and page number	Osion ja sivunumeron välissä
+Blinds	Kaihtimet
+Blinds as set	Kaihtimet asetetulla tavalla
+Blinds lowered	Kaihtimet laskettuina
+Blinds over the year	Kaihtimet vuoden aikana
 Block {}	Lohko {}
 Blocked	Jumissa
 Bonding conductor	Potentiaalintasausjohdin
@@ -346,6 +375,10 @@ Cable {}: {} cores assigned	Kaapeli {}: {} johdinta määritetty
 Cables and pipes are routed again in the background; until then the 3D view shows their earlier routes.	Kaapelit ja putket reititetään uudelleen taustalla; siihen asti 3D-näkymä näyttää niiden aiemmat reitit.
 Cables and tubes	Kaapelit ja putket
 Cables…	Kaapelit…
+Calculate in the Lighting tab starts the calculation again	Laske-painike Valaistus-välilehdellä käynnistää laskennan uudelleen
+Calculating the daylight of a year	Lasketaan vuoden päivänvaloa
+Calculating the lighting	Lasketaan valaistusta
+Calculation	Laskenta
 Calculations	Laskelmat
 Calling {}…	Kutsutaan: {}…
 Cancel / select tool / clear selection	Peruuta / valitse työkalu / tyhjennä valinta
@@ -480,6 +513,7 @@ Click while moving	Napsautus siirrettäessä
 Click, or drag it into the page	Napsauta tai vedä sivulle
 Clicked at x {} mm, z {} mm in the floor plan of the building: a new roof window or PV array goes there.	Napsautettu kohdassa x {} mm, z {} mm rakennuksen pohjapiirroksessa: uusi kattoikkuna tai aurinkopaneelikenttä tulee siihen.
 Clipboard	Leikepöytä
+Clockwise on the plan: 0 looks along x	Myötäpäivään pohjapiirroksessa: 0 katsoo x:n suuntaan
 Close door	Sulje ovi
 Close page tab	Sulje sivuvälilehti
 Close project	Sulje projekti
@@ -495,8 +529,10 @@ Collaboration	Yhteistyö
 Collect texts from the project	Kerää tekstit projektista
 Collision classes	Törmäysluokat
 Colour / cross-section	Väri / poikkipinta-ala
+Colour codes of the project	Projektin värikoodit
 Colour of the items without their own	Niiden kohteiden väri, joilla ei ole omaa väriä
 Colour the cable ducts by their fill level	Väritä johtokourut täyttöasteen mukaan
+Colours	Värit
 Column	Sarake
 Column / row strips	Sarake- / rivinauhat
 Column labels	Sarakkeiden merkinnät
@@ -635,6 +671,7 @@ Cutout {} × {} mm	Aukko {} × {} mm
 Cutting allowance per end	Katkaisuvara päätä kohden
 Cycle time	Kiertoaika
 DC leads	DC-johtimet
+DGP {}, {}	DGP {}, {}
 DRAFT	LUONNOS
 DRAFT, FOR APPROVAL and APPROVED in the current language; nothing once released	LUONNOS, HYVÄKSYTTÄVÄNÄ ja HYVÄKSYTTY nykyisellä kielellä; ei mitään julkaisun jälkeen
 DWG import failed: {}	DWG-tuonti epäonnistui: {}
@@ -645,6 +682,12 @@ DXF imported as page {}: {} drawing elements, {} texts	DXF tuotu sivuksi {}: {} 
 DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	DXF tuotu sivuksi {}: {} piirustuselementtiä, {} tekstiä (ei tuotu: {})
 Dash-dot	Pistekatkoviiva
 Dashed	Katkoviiva
+Day	Päivä
+Daylight	Päivänvalo
+Daylight at the moment	Päivänvalo hetkellä
+Daylight autonomy	Päivänvaloautonomia
+Daylight of the plot	Tontin päivänvalo
+Daylight over the year	Päivänvalo vuoden aikana
 Dead	Jännitteetön
 Decimals	Desimaalit
 Default	Oletus
@@ -745,8 +788,11 @@ Digits	Numeroita
 Dimension	Mitoitus
 Directed T-junction: where three wires meet, names the device the two wires of the connection start from and the order of their targets	Suunnattu T-haara: kohdassa, jossa kolme johdinta kohtaa, se määrää laitteen, josta liitoksen kaksi johdinta lähtevät, ja kohteiden järjestyksen
 Directed crossing: connects the two wires crossing there; each end of its line is wired straight on first and across second	Suunnattu risteys: yhdistää siinä risteävät kaksi johdinta; linjan kumpikin pää johdotetaan ensin suoraan ja sitten poikittain
+Direction in a chain	Suunta ketjussa
 Direction of grid north, counter-clockwise seen from above from the rear of the plant (-z)	Karttapohjoisen suunta vastapäivään ylhäältä katsottuna laitoksen takaosasta (-z)
+Direction of view	Katselusuunta
 Direction the modules face, counter-clockwise seen from above (0: towards the front)	Suunta, johon moduulit osoittavat, vastapäivään ylhäältä katsottuna (0: eteenpäin)
+Dirt on the glass	Lika lasilla
 Discard draft	Hylkää luonnos
 Disconnection of distribution circuits	Jakelupiirien poiskytkentä
 Disconnection of final circuits	Ryhmäjohtojen poiskytkentä
@@ -754,6 +800,7 @@ Distance	Etäisyys
 Distance from devices, rails and busbars	Etäisyys laitteista, kiskoista ja kokoojakiskoista
 Distance of signals and fluids from power	Signaalien ja fluidien etäisyys teholinjoista
 Distance of the opening from the left end of the wall, seen from inside the room	Aukon etäisyys seinän vasemmasta päästä tilan sisältä katsottuna
+Distance of the points	Pisteiden väli
 Distance of the sheet from the face it is parallel to: the length of the stand-offs of a plate	Levyn etäisyys pinnasta, jonka kanssa se on yhdensuuntainen: levyn välitappien pituus
 Distance to cable ducts	Etäisyys johtokouruihin
 Distance to the plate edge	Etäisyys levyn reunaan
@@ -784,6 +831,7 @@ Door open	Ovi auki
 Door opening angle	Oven avautumiskulma
 Door: {} devices, {} cutouts	Ovi: {} laitetta, {} aukkoa
 Doors closed	Ovet suljettuina
+Doors without an emergency luminaire within {} m: {}	Ovet ilman turvavalaisinta {} m:n sisällä: {}
 Dot	Piste
 Double door	Pariovi
 Double-click	Kaksoisnapsautus
@@ -886,6 +934,9 @@ Ellipse	Ellipsi
 Embed as document page	Upota asiakirjasivuksi
 Embeds a file (PDF, Word, Excel, image …) as a page	Upottaa tiedoston (PDF, Word, Excel, kuva …) sivuksi
 Embeds the file in the project (replaces the current one)	Upottaa tiedoston projektiin (korvaa nykyisen)
+Emergency	Hätä
+Emergency lighting	Turvavalaistus
+Emergency unit	Turvayksikkö
 Enclosure system	Kotelojärjestelmä
 Enclosure {} added	Kotelo {} lisätty
 Enclosure {} added in room {}	Kotelo {} lisätty tilaan {}
@@ -902,6 +953,8 @@ Enter coordinates…	Syötä koordinaatit…
 Entry	Merkintä
 Esc	Esc
 Estimated air temperature in front of the mounting plate (power loss of the devices, climate)	Arvioitu ilman lämpötila asennuslevyn edessä (laitteiden tehohäviö, ilmasto)
+Estimated from the luminous flux of its part	Arvioitu sen osan valovirrasta
+Evenness	Tasaisuus
 Every change of the assistant is an undo step of its own	Jokainen avustajan muutos on oma kumoamisvaiheensa
 Every command of the editor and of the plugins by name	Editorin ja laajennusten kaikki komennot nimen mukaan
 Every connection gets one number for all its wires; the two sides of a terminal are separate connections.	Jokainen yhteys saa yhden numeron kaikille johdoilleen; riviliittimen kaksi puolta ovat erillisiä yhteyksiä.
@@ -958,6 +1011,7 @@ Field	Kenttä
 Field (name, description, company, creator, date, revision) or project property	Kenttä (name, description, company, creator, date, revision) tai projektiominaisuus
 Field cables	Kenttäkaapelit
 Field length	Kentän pituus
+Field of luminaires	Valaisinkenttä
 Field widths and rows of meter and distribution cabinets	Mittari- ja jakokeskusten kenttäleveydet ja rivit
 Field; tech:<name> for tech data of parts, prop:<name> for project properties	Kenttä; tech:<name> osien teknisille tiedoille, prop:<name> projektin ominaisuuksille
 Fields	Kentät
@@ -986,6 +1040,7 @@ Finish or cancel the drawing, then back to selecting	Lopeta tai peruuta piirtäm
 Finished changes of a project opened from the project server are saved to it by themselves; input under way is saved once it is finished. Locks are kept. Save (Ctrl+S) still saves at once.	Projektipalvelimelta avatun projektin valmiit muutokset tallentuvat sinne itsestään; kesken oleva syöttö tallennetaan, kun se on valmis. Lukitukset säilyvät. Tallenna (Ctrl+S) tallentaa edelleen heti.
 First row	Ensimmäinen rivi
 Fit all plastic covers	Asenna kaikki muovisuojukset
+Fit level	Sovita kerrokseen
 Fit page	Sovita sivu
 Fits {}	Sopii osaan {}
 Fitted	Asennettu
@@ -1004,6 +1059,7 @@ For	Kohteelle
 For pages that choose none; before the plot frame's title block and the project default.	Sivuille, jotka eivät valitse omaa; ennen piirustuskehyksen nimiötä ja projektin oletusta.
 For parts without Stock length; longer profiles have to be joined	Osille, joilla ei ole arvoa Stock length; pidemmät profiilit on jatkettava
 For parts without temperature data (Max temperature, Operating temperature); 0: not checked	Osille, joilla ei ole lämpötilatietoja (Max temperature, Operating temperature); 0: ei tarkisteta
+For the daylight at a moment; the daylight factor is calculated without them	Päivänvaloon hetkellä; päivänvalokerroin lasketaan ilman niitä
 For the import into EPLAN parts management (P_ARTICLE_* attributes, texts in en_US)	Tuontiin EPLANin osien hallintaan (P_ARTICLE_*-attribuutit, tekstit kielellä en_US)
 For the pages of all sections: . gives C.1, nothing C1	Kaikkien osioiden sivuille: . antaa C.1, tyhjä antaa C1
 Form	Muoto
@@ -1034,10 +1090,13 @@ From a region that contains it	Sen sisältävältä alueelta
 From a template file…	Mallitiedostosta…
 From row to row; 0: free of shade in winter	Rivistä riviin; 0: varjoton talvella
 From the 3D routing	3D-reitityksestä
+From the arrow	Nuolen mukaan
 From the function definition	Toimintomäärittelystä
 From the left end	Vasemmasta päästä
+From the light the surfaces of the room reflect to the eyes	Valosta, jonka tilan pinnat heijastavat silmiin
 From the part data	Osan tiedoista
 From the standard {}: copy it to change it	Standardista {}: kopioi muuttaaksesi
+From the start to the exit, in the floor plan of the building; in the lighting view they are dragged, a double click on the route adds one	Alusta uloskäynnille rakennuksen pohjapiirroksessa; valaistusnäkymässä niitä vedetään, kaksoisnapsautus reitillä lisää pisteen
 From the top left corner of the drawing area	Piirustusalueen vasemmasta yläkulmasta
 From – to	Mistä – mihin
 From: {}	Lähde: {}
@@ -1049,6 +1108,9 @@ Function text of the functions in this column that have none of their own (devic
 Function texts	Toimintotekstit
 Functions of the parts	Osien toiminnot
 Functions of the project data not placed yet	Projektitietojen toiminnot, joita ei ole vielä sijoitettu
+Furniture	Kalusteet
+Furniture and task areas	Kalusteet ja tehtäväalueet
+Furniture, task areas and observers	Kalusteet, tehtäväalueet ja tarkkailijat
 Further devices	Muut laitteet
 Further project settings	Muut projektin asetukset
 Gap	Väli
@@ -1073,6 +1135,10 @@ Getting started	Aloitus
 Give new ID	Anna uusi tunnus
 Gives the devices whose letters do not fit the code of their class (all their functions); a tag that is taken gets the next number	Antaa laitteille, joiden kirjaimet eivät sovi, niiden luokan tunnuksen (kaikki niiden toiminnot); varattu tunnus saa seuraavan numeron
 Gives the project folder a new project ID, e.g. a folder copied by hand that is to be a project of its own	Antaa projektikansiolle uuden projektitunnuksen, esim. käsin kopioidulle kansiolle, josta on tarkoitus tulla oma projektinsa
+Gives the windows of the room picked a common blind, lowers or raises their blinds or takes them away; the daylight at a moment is calculated with them	Antaa valitun tilan ikkunoille tavallisen kaihtimen, laskee tai nostaa niiden kaihtimet tai poistaa ne; päivänvalo hetkellä lasketaan niiden kanssa
+Glare	Häikäisy
+Glare from the windows	Ikkunoiden häikäisy
+Glass	Lasi
 Global variable list with direct addresses for CODESYS, TwinCAT and others	Globaalien muuttujien luettelo suorilla osoitteilla CODESYSille, TwinCATille ja muille
 Go back to before this request: the project and the chat	Palaa tätä pyyntöä edeltävään tilaan: projekti ja keskustelu
 Go on working locally; Save saves to a local file	Jatka työtä paikallisesti; Tallenna tallentaa paikalliseen tiedostoon
@@ -1098,6 +1164,7 @@ Group in the symbol list, e.g. your company	Ryhmä symboliluettelossa, esim. yri
 Group the devices by their type (%, the type number of their part)	Ryhmittele laitteet tyypin mukaan (%, niiden osan tyyppinumero)
 Groups shown	Näytettävät ryhmät
 HEATER=yes	LÄMMITIN=kyllä
+Half down	Puoliksi alas
 Hardware configuration and PLC tags for TIA Portal and other PLC tools	Laitteistokokoonpano ja PLC-muuttujat TIA Portalia ja muita PLC-työkaluja varten
 Harness {} cannot be told from another one by its tag: rename it	Johtosarjaa {} ei voi erottaa toisesta tunnuksen perusteella: nimeä se uudelleen
 Harness {} has blanks around its tag: remove them	Johtosarjan {} tunnuksen ympärillä on välilyöntejä: poista ne
@@ -1111,10 +1178,13 @@ Height above sea level	Korkeus merenpinnasta
 Height above the floor	Korkeus lattiasta
 Height above the mounting plate	Korkeus asennuslevyn yläpuolella
 Height above the plate	Korkeus levyn yläpuolella
+Height of its lower edge above the floor: a shelf on a wall, a cabinet that hangs	Sen alareunan korkeus lattiasta: hylly seinällä, roikkuva kaappi
+Height of the eyes	Silmien korkeus
 Height of the lower edge of the modules above the ground	Moduulien alareunan korkeus maasta
 Height of the plinth, 0 without plinth	Sokkelin korkeus, 0 ilman sokkelia
 Height of the rod above the covering	Tangon korkeus katteen yläpuolella
 Height of the test joints above the ground	Mittausliitosten korkeus maanpinnasta
+Height of the working plane above the floor	Työtason korkeus lattiasta
 Heights above floor (IEC 60204-1)	Korkeudet lattiasta (IEC 60204-1)
 Held while clicking, moving or scrolling. Ctrl is Cmd on macOS.	Pidetään painettuna napsautettaessa, siirrettäessä tai vieritettäessä. Ctrl on macOS:ssä Cmd.
 Help	Ohje
@@ -1148,12 +1218,18 @@ Hose defaults and PCT loops of the pre-planning	Letkujen oletusarvot ja esisuunn
 Hose number	Letkun numero
 Hoses and pipes	Letkut ja putket
 Hoses rated below it are errors; 0 = not checked	Sitä pienemmälle paineelle mitoitetut letkut ovat virheitä; 0 = ei tarkisteta
+Hours of sun	Aurinkotunnit
+Hours of use	Käyttötunnit
+Hours with glare from the windows	Tunnit, jolloin ikkunoista tulee häikäisyä
 How far inside the outer walls	Kuinka paljon ulkoseinien sisäpuolella
+How far it hangs below the ceiling	Kuinka alas se riippuu katosta
 How far outside the outer walls	Kuinka paljon ulkoseinien ulkopuolella
+How far the blind is lowered from the upper edge of the window	Kuinka alas kaihdin on laskettu ikkunan yläreunasta
 How far the enclosure door opens in the 3D view of the panel layout	Kuinka pitkälle kotelon ovi aukeaa keskuksen asettelun 3D-näkymässä
 How fast the time of the simulation runs: slower to watch relays and timers	Kuinka nopeasti simulaation aika kuluu: hitaammin releiden ja aikareleiden seuraamiseksi
 How the leaf opens: hinged at its left or right edge (seen from inside the room), into or out of the room, or sliding along the wall	Miten lehti avautuu: saranat vasemmassa tai oikeassa reunassa (huoneen sisältä katsottuna), huoneeseen päin tai siitä ulos, tai liukuen seinää pitkin
 How the wire is terminated at this end; by default as chosen for the connection point or its device, otherwise as the layout sets ferrules	Miten johdin päätetään tässä päässä; oletuksena liitäntäpisteelle tai sen laitteelle valitulla tavalla, muuten asettelun pääteholkkiasetuksen mukaan
+How thick the outer walls of the room are: the openings of its windows are as deep and hide part of the sky	Kuinka paksut tilan ulkoseinät ovat: sen ikkunoiden aukot ovat yhtä syvät ja peittävät osan taivaasta
 How wires jump over the wires they cross, how T-connections are marked and whether moved items route their connections anew	Miten johtimet hyppäävät risteämiensä johtimien yli, miten T-liitokset merkitään ja reititetäänkö siirrettyjen kohteiden yhteydet uudelleen
 IP / bus address	IP- / väyläosoite
 ISO 639-1 language code	ISO 639-1 -kielikoodi
@@ -1161,6 +1237,7 @@ Identifiers	Tunnukset
 Identifiers in use that are not defined are reported by the check.	Tarkistus ilmoittaa käytössä olevista tunnuksista, joita ei ole määritetty.
 Identifiers of the structure management	Rakennetunnusten hallinnan tunnukset
 Identifying letters	Tunnuskirjaimet
+Illuminance outside	Ulkoinen valaistusvoimakkuus
 Image drawn when the part has no picture	Kuva, joka piirretään, kun osalla ei ole kuvaa
 Images (PNG, JPEG)	Kuvat (PNG, JPEG)
 Image…	Kuva…
@@ -1199,8 +1276,11 @@ Imported {} title blocks and {} report schemes	Tuotu {} nimiötä ja {} raportti
 Imported {}. Not imported: {}	{} tuotu. Ei tuotu: {}
 Importing {} from the parts server…	Tuodaan {} osapalvelimelta…
 Import…	Tuo…
+In a chain an incoming point refers to the previous page, an outgoing one to the next. From the arrow: to the right or down is outgoing.	Ketjussa tuleva piste viittaa edelliseen sivuun, lähtevä seuraavaan. Nuolen mukaan: oikealle tai alas on lähtevä.
 In development: not released yet	Kehitteillä: ei vielä julkaistu
+In emergency operation	Hätäkäytössä
 In every section counting starts again after the section number (2.3.1).	Jokaisessa osiossa laskenta alkaa alusta osion numeron jälkeen (2.3.1).
+In half of the hours	Puolella tunneista
 In review	Tarkastettavana
 In strip order; PE and other non-numeric terminals keep their designation	Rimajärjestyksessä; PE ja muut ei-numeeriset riviliittimet säilyttävät nimityksensä
 In the browser only services that allow requests from web pages work (Anthropic does; for Ollama set OLLAMA_ORIGINS).	Selaimessa toimivat vain palvelut, jotka sallivat pyynnöt verkkosivuilta (Anthropic sallii; Ollamalle aseta OLLAMA_ORIGINS).
@@ -1210,6 +1290,7 @@ In the middle of the front or right slope, on a flat roof tilted towards the fro
 In the project	Projektissa
 In the structure of the current page	Nykyisen sivun rakenteessa
 Include manually set numbers	Sisällytä manuaalisesti asetetut numerot
+Incoming point	Tuleva piste
 Increment	Askel
 Index	Indeksi
 Indices	Indeksit
@@ -1250,6 +1331,8 @@ Invert horizontally	Käännä vaakasuunnassa
 Invert the direction of panning by scrolling	Käännä vierityksellä panoroinnin suunta
 Invert vertically	Käännä pystysuunnassa
 Inverter or charge controller (devices with PV input data)	Vaihtosuuntaaja tai lataussäädin (laitteet, joilla on aurinkosähkötulon tiedot)
+Isolines	Isoviivat
+It stands through the working plane: the points in it are no part of the plane	Se seisoo työtason läpi: sen pisteet eivät kuulu tasoon
 It takes the place of the bundled template of this name.	Se korvaa tämännimisen mukana tulevan mallin.
 Items copied: {}	Kopioidut kohteet: {}
 Items copied: {} (devices left out: {}, a device is placed once)	Kopioidut kohteet: {} (pois jätetyt laitteet: {}, laite sijoitetaan vain kerran)
@@ -1259,6 +1342,8 @@ Items on the layer	Tason kohteet
 Items pasted: {}	Liitetyt kohteet: {}
 Items with an anchor keep it; the others are inserted relative to the click.	Ankkuroidut kohteet säilyttävät ankkurinsa; muut lisätään suhteessa napsautukseen.
 Items, devices, placements, connections, wires and documents in one JSON file for systems without a connector	Nimikkeet, laitteet, sijoittelut, yhteydet, johdot ja asiakirjat yhdessä JSON-tiedostossa järjestelmille, joilla ei ole konnektoria
+Its middle band is half as wide; a wider route is an open area or several routes	Sen keskikaista on puolet kapeampi; leveämpi reitti on avoin alue tai useita reittejä
+Its middle in the floor plan of the room	Sen keskikohta tilan pohjapiirroksessa
 Its pages and subsections go to the section above	Sen sivut ja alaosiot siirtyvät yläosioon
 Its pages replace the pages taken out	Sen sivut korvaavat irrotetut sivut
 Join collinear wires	Yhdistä samalla suoralla olevat johdot
@@ -1275,6 +1360,7 @@ Keep on this page	Säilytä tällä sivulla
 Keep sub-pages (3.a, 3.1) with the page before	Pidä alasivut (3.a, 3.1) edellisen sivun yhteydessä
 Keep the degree of protection	Säilytä kotelointiluokka
 Keep the key in the credential store of the system; otherwise it lasts until the editor closes	Säilytä avain järjestelmän tunnistetietojen säilössä; muuten se on voimassa, kunnes editori suljetaan
+Keep the luminaires on the ceiling	Pidä valaisimet katossa
 Keep this route when recalculating, as long as it is still possible	Säilytä tämä reitti uudelleenlaskennassa niin kauan kuin se on mahdollista
 Keep working on a local copy	Jatka työtä paikallisella kopiolla
 Keeps the page where it is: cross references and jumps from the navigators open their target in a second page	Pitää sivun paikallaan: ristiviittaukset ja hypyt navigaattoreista avaavat kohteensa toisella sivulla
@@ -1297,6 +1383,7 @@ Labeling scheme	Merkintäskeema
 Landscape	Vaakasuunta
 Large dot	Suuri piste
 Larger texts and buttons for a touch screen at the workbench	Suuremmat tekstit ja painikkeet työpenkin kosketusnäytölle
+Largest	Suurin
 Largest mesh	Suurin silmä
 Last save confirmed by the project server: {}	Viimeisin projektipalvelimen vahvistama tallennus: {}
 Last {} s	Viimeiset {} s
@@ -1342,6 +1429,10 @@ Level {} added to building {}; new rooms go onto it	Kerros {0} lisätty rakennuk
 Level {} of building {}	Rakennuksen {1} kerros {0}
 Levels	Kerrokset
 Library	Kirjasto
+Lighting calculation: the rooms of a level with their luminaires and the calculated illuminance as a map	Valaistuslaskenta: kerroksen tilat valaisimineen ja lasketun valaistusvoimakkuuden karttana
+Lighting data	Valaistustiedot
+Lighting results	Valaistuksen tulokset
+Lighting view	Valaistusnäkymä
 Lightning protection	Ukkossuojaus
 Lightning protection of building {}	Rakennuksen {} ukkossuojaus
 Like two fingers	Kuten kaksi sormea
@@ -1388,8 +1479,15 @@ Looking for updates…	Etsitään päivityksiä…
 Looks for a new release of OpenECraft on GitHub; Settings › Updates decides whether it is installed in the background	Etsii OpenECraftin uutta versiota GitHubista; Asetukset › Päivitykset määrää, asennetaanko se taustalla
 Loop	Piiri
 Lower edge	Alareuna
+Lowered	Laskettu
 Lowest fault current	Pienin vikavirta
 Lowest: the highest open-circuit voltage	Alin: suurin tyhjäkäyntijännite
+Luminaires that shine in emergency operation: {}	Valaisimet, jotka palavat hätäkäytössä: {}
+Luminaires that shine, and those that stay dark for lack of data	Valaisimet, jotka palavat, ja ne, jotka pysyvät pimeinä tietojen puutteen vuoksi
+Luminaires: {} ({} × {}), {} lx on average, but the uniformity is only {}	Valaisimet: {} ({} × {}), {} lx keskimäärin, mutta tasaisuus on vain {}
+Luminaires: {} ({} × {}), {} lx on average, uniformity {}	Valaisimet: {} ({} × {}), {} lx keskimäärin, tasaisuus {}
+Luminance of the background	Taustan luminanssi
+Luminous flux this luminaire gives in emergency operation with an emergency unit of its own, whatever its part says; 0: as its part says	Valovirta, jonka tämä valaisin antaa hätäkäytössä omalla turvayksikköllään riippumatta sen osan arvosta; 0: kuten sen osa
 Macro boxes	Makrolaatikot
 Macro boxes ({})	Makrolaatikot ({})
 Macro saved to the library	Makro tallennettiin kirjastoon
@@ -1402,6 +1500,7 @@ Main part of the device	Laitteen pääosa
 Main working window	Päätyöikkuna
 Make the selected elements of this project equal to the compared ones	Tee tämän projektin valituista elementeistä samanlaiset kuin vertailtavat
 Maker	Valmistaja
+Makes a year up for the place of the plot of clear, partly cloudy and overcast days: enough to compare rooms, not the weather of the place	Kokoaa tontin paikalle vuoden kirkkaista, puolipilvisistä ja pilvisistä päivistä: riittää tilojen vertailuun, ei paikan säähän
 Makes the current page content of the option	Tekee nykyisestä sivusta vaihtoehdon sisältöä
 Makes the text of the user interface lighter in the dark theme and darker in the light theme	Vaalentaa käyttöliittymän tekstiä tummassa teemassa ja tummentaa sitä vaaleassa teemassa
 Manage plugins	Hallitse laajennuksia
@@ -1431,6 +1530,7 @@ Measure	Mittaa
 Measure in the site plan: click two points for the distance, how far east and north and the direction from north	Mittaa asemapiirroksessa: napsauta kahta pistettä saadaksesi etäisyyden, siirtymän itään ja pohjoiseen ja suunnan pohjoisesta
 Measured	Mitattu
 Measures against common cause failure (at least 65 points)	Toimenpiteet yhteisvikoja vastaan (vähintään 65 pistettä)
+Median illuminance outside	Ulkoinen mediaanivalaistusvoimakkuus
 Merge a symbol library file	Yhdistä symbolikirjastotiedosto
 Merged with the parts already known: {}	Yhdistetty jo tunnettuihin osiin: {}
 Message	Viesti
@@ -1438,6 +1538,7 @@ Messages	Viestit
 Messages ({})	Viestit ({})
 Messages of this session	Tämän istunnon viestit
 Middle	Keskellä
+Middle band	Keskikaista
 Middle button	Keskipainike
 Middle of the PV array in the floor plan of the building	Aurinkopaneelikentän keskikohta rakennuksen pohjapiirroksessa
 Middle of the PV array in the plant	Aurinkopaneelikentän keskikohta laitoksessa
@@ -1455,6 +1556,8 @@ Modifier keys	Muokkausnäppäimet
 Module area	Moduulien pinta-ala
 Module part; its size comes from the part	Moduulin osa; sen koko tulee osasta
 Modules on top of each other on a table	Moduulit päällekkäin pöydällä
+Moment	Hetki
+Month	Kuukausi
 Motions	Liikkeet
 Motor protection switches, circuit breakers and other main functions list their auxiliary contacts	Moottorinsuojakytkimet, katkaisijat ja muut päätoiminnot luettelevat apukoskettimensa
 Motors feed the short circuit	Moottorit syöttävät oikosulkua
@@ -1526,6 +1629,7 @@ New building	Uusi rakennus
 New cable	Uusi kaapeli
 New change request	Uusi muutospyyntö
 New chat	Uusi keskustelu
+New colour code	Uusi värikoodi
 New cover sheet	Uusi kansilehti
 New devices get the letters of the scheme; the check compares the tags with it	Uudet laitteet saavat skeeman kirjaimet; tarkistus vertaa tunnuksia siihen
 New document page…	Uusi dokumenttisivu…
@@ -1590,6 +1694,8 @@ Next wire	Seuraava johto
 No PLC cards in the project.	Projektissa ei ole PLC-kortteja.
 No PLC inputs / outputs placed.	PLC-tuloja / -lähtöjä ei ole sijoitettu.
 No accessories: glands, connectors, shield clamps … go into the bill of materials and are checked against the cable.	Ei tarvikkeita: läpiviennit, liittimet, suojavaippapuristimet … menevät osaluetteloon ja tarkistetaan kaapelia vasten.
+No blind	Ei kaihdinta
+No blinds	Ei kaihtimia
 No bus systems.	Ei väyläjärjestelmiä.
 No busbar	Ei kiskoa
 No cable passage to {}: wires to it are not routed	Ei kaapelin läpivientiaukkoa kohteeseen {}: sinne meneviä johtoja ei reititetä
@@ -1604,6 +1710,7 @@ No differences to {}.	Ei eroja kohteeseen {}.
 No document embedded	Dokumenttia ei ole upotettu
 No dot: plain T	Ei pistettä: tavallinen T
 No earth electrode yet: a foundation earth electrode in the foundation slab, a ring earth electrode round the walls or earth rods.	Ei vielä maadoituselektrodia: perustusmaadoitus pohjalaattaan, rengasmaadoitus seinien ympärille tai maadoitussauvoja.
+No emergency luminaire within {} m of the exit	Ei turvavalaisinta {} m:n sisällä uloskäynnistä
 No enclosure yet – create one with New enclosure, or a room for cabinets with New room.	Ei vielä koteloa – luo sellainen komennolla Uusi kotelo tai tila kaapeille komennolla Uusi tila.
 No fault	Ei vikaa
 No field cables: place the enclosures and field devices at nodes of the route network.	Ei kenttäkaapeleita: sijoita kotelot ja kenttälaitteet reittiverkon solmuihin.
@@ -1617,6 +1724,7 @@ No inverter	Ei vaihtosuuntaajaa
 No jump: plain crossing, connections have dots	Ei hyppyä: tavallinen risteys, liitoksissa on pisteet
 No local recovery copy of these changes has been written yet	Näistä muutoksista ei ole vielä kirjoitettu paikallista palautuskopiota
 No longer reported	Ei enää ilmoiteta
+No luminaire for the ceiling with a light distribution or a luminous flux is known	Tiedossa ei ole yhtään katon valaisinta, jolla on valonjako tai valovirta
 No macros yet. Select items in a schematic and save them as a macro.	Ei vielä makroja. Valitse kohteita piirikaaviossa ja tallenna ne makrona.
 No modules: plug in PLC cards of the schematic.	Ei moduuleja: asenna piirikaavion PLC-kortteja.
 No numbers for	Ei numeroita kohteille
@@ -1635,6 +1743,7 @@ No project is open: open or create one	Yhtään projektia ei ole auki: avaa tai 
 No projects. Add a folder with project files.	Ei projekteja. Lisää projektitiedostoja sisältävä kansio.
 No report pages to output	Ei tulostettavia raporttisivuja
 No revision yet. Changes are tracked from the first revision on.	Ei vielä revisiota. Muutoksia seurataan ensimmäisestä revisiosta alkaen.
+No rooms: draw the rooms in the layout space and place luminaires on their ceilings	Ei tiloja: piirrä tilat asettelutilassa ja aseta valaisimet niiden katoille
 No routed wires: place the devices in the panel layout.	Ei reititettyjä johtoja: sijoita laitteet kaappiasennukseen.
 No saved sign-in is available. Sign in with your password.	Tallennettua kirjautumista ei ole. Kirjaudu salasanalla.
 No saved workspaces yet.	Ei vielä tallennettuja työtiloja.
@@ -1651,6 +1760,9 @@ No voltage: no source reaches this wire	Ei jännitettä: mikään lähde ei ulot
 Node	Solmu
 None – draw it with the redline / greenline tools of the toolbar.	Ei mitään – piirrä ne työkalurivin redline- / greenline-työkaluilla.
 None – editing a page or the project data locks it.	Ei mitään – sivun tai projektin tietojen muokkaaminen lukitsee ne.
+None: it stays dark	Ei mitään: se pysyy pimeänä
+None: no daylight comes into the room	Ei mitään: tilaan ei tule päivänvaloa
+None: the room is calculated empty	Ei mitään: tila lasketaan tyhjänä
 Not a page template file: {}	Ei sivumallitiedosto: {}
 Not a point: type x y, @dx dy, @length<angle or !x y	Ei piste: kirjoita x y, @dx dy, @pituus<kulma tai !x y
 Not a symbol library: {}	Ei symbolikirjasto: {}
@@ -1691,15 +1803,21 @@ Numbering	Numerointi
 Numbers removed from {} wires	Numerot poistettu {} johdosta
 Numeric	Luku
 Object	Objekti
+Observer	Tarkkailija
 Of the outer diameter, as laid fixed	Ulkohalkaisijasta, kiinteästi asennettuna
 Of the outer diameter; pipes are bent with elbows of one and a half diameters	Ulkohalkaisijasta; putket taivutetaan puolentoista halkaisijan käyrillä
+Off: over a year of weather the blinds are as set in the hours in which the sun shines on the working plane, and raised in the others. On: they stay as set all year	Pois: säävuoden aikana kaihtimet ovat asetetulla tavalla tunteina, jolloin aurinko paistaa työtasolle, ja nostettuina muina aikoina. Päällä: ne pysyvät asetettuina koko vuoden
+Off: the clocks run in the time zone the longitude of the plot lies in. On: what they are ahead of UTC is typed, summer time counted in	Pois: kellot käyvät aikavyöhykkeellä, jolla tontin pituusaste sijaitsee. Päällä: kirjoitetaan, kuinka paljon ne ovat UTC:n edellä, kesäaika mukaan lukien
 Offer it again	Tarjoa uudelleen
 Offset from one row to the next: downwards for lists, sideways for rows side by side	Siirtymä rivistä seuraavaan: alaspäin luetteloille, sivuttain vierekkäisille riveille
 Older version: {}	Vanhempi versio: {}
 Ollama (on this computer)	Ollama (tällä tietokoneella)
 On a touch screen and a trackpad. Pan only: pinching does not zoom; zoom only: scrolling with two fingers on a trackpad zooms too, where the system tells trackpads apart. One finger works like the left mouse button.	Kosketusnäytöllä ja kosketuslevyllä. Vain panorointi: nipistys ei zoomaa; vain zoomaus: vieritys kahdella sormella kosketuslevyllä zoomaa myös, jos järjestelmä tunnistaa kosketuslevyt. Yksi sormi toimii kuin hiiren vasen painike.
 On a touch screen; trackpads leave three-finger gestures to the system.	Kosketusnäytöllä; kosketuslevyt jättävät kolmen sormen eleet järjestelmälle.
+On a wall: it is moved in the layout space	Seinällä: se siirretään asettelutilassa
+On half of the working plane	Työtason puolella
 On startup	Käynnistettäessä
+On the centre line, straight from the luminaires that shine in emergency operation	Keskilinjalla, suoraan hätäkäytössä palavista valaisimista
 On the roof, joined to the air-termination conductors; move it to its place	Katolla, yhdistetty sieppausjohtimiin; siirrä se paikalleen
 One leaf	Yksi lehti
 One level down	Taso alemmas
@@ -1772,6 +1890,7 @@ Opening	Aukko
 Opening angle of the door in the 3D view	Oven avautumiskulma 3D-näkymässä
 Opening in the mounting plate / door: click two corners (round: in the properties)	Aukko asennuslevyyn / oveen: napsauta kahta kulmaa (pyöreä: ominaisuuksissa)
 Opening {}…	Avataan {}…
+Openings	Aukot
 Opens	Avautuu
 Opens its properties (in the 3D view: turns the view to it)	Avaa sen ominaisuudet (3D-näkymässä: kääntää näkymän siihen)
 Opens the downloaded disk image: drag OpenECraft into Applications	Avaa ladatun levykuvan: vedä OpenECraft Apit-kansioon
@@ -1797,6 +1916,8 @@ Other values ({})	Muut arvot ({})
 Otherwise from the plant layout, or next to the other line-ups	Muuten laitoksen sijoituskuvasta tai muiden kaappirivien viereen
 Out since {} (pages locked)	Irrotettu {} alkaen (sivut lukittu)
 Outer diameter (e.g. 8 mm) or DN	Ulkohalkaisija (esim. 8 mm) tai DN
+Outer walls	Ulkoseinät
+Outgoing point	Lähtevä piste
 Outlets	Pistorasiat
 Outlets, switches, heating	Rasiat, kytkimet, lämmitys
 Outline	Ääriviiva
@@ -1893,14 +2014,19 @@ Parts store	Osarekisteri
 Parts with functions: the device gets the part, its first function is placed.	Osat toimintoineen: laite saa osan, sen ensimmäinen toiminto sijoitetaan.
 Parts: {}	Osat: {}
 Paste	Liitä
+Patches of sunlight	Auringonvalolaikut
 Path for cables, tubes or wires over the plate: click the corners, double-click or Enter to finish	Polku kaapeleille, putkille tai johdoille levyn yllä: napsauta kulmia, lopeta kaksoisnapsautuksella tai Enterillä
 Path function text	Polun toimintoteksti
 Pattern	Kuvio
 Pattern…	Kuvio…
 Pause	Tauko
 Peak power	Huipputeho
+People cross the room without a marked route: its floor less a border of 500 mm has to keep 0.5 lx in emergency operation	Ihmiset kulkevat tilan läpi ilman merkittyä reittiä: sen lattian, vähennettynä 500 mm:n reunalla, on pidettävä 0,5 lx hätäkäytössä
 Persistent sign-in is available on Windows. Browser and other desktop sessions stay signed in only while the app is open.	Pysyvä kirjautuminen on käytettävissä Windowsissa. Selaimessa ja muissa työpöytäympäristöissä kirjautuminen säilyy vain sovelluksen ollessa auki.
 Pick a part in the list.	Valitse osa luettelosta.
+Pick a room in the lighting view first	Valitse ensin tila valaistusnäkymässä
+Pick a room or a luminaire in the lighting view	Valitse tila tai valaisin valaistusnäkymässä
+Picks it in the lighting view	Valitsee sen valaistusnäkymässä
 Picture of	Kuva kohteesta
 Pie of a circle: centre, start point and end point	Ympyrän sektori: keskipiste, alkupiste ja loppupiste
 Pin to the top of the list	Kiinnitä luettelon alkuun
@@ -1963,6 +2089,7 @@ Plugin commands	Laajennusten komennot
 Plugins add commands, checks, reports and exports. External plugins are loaded from the folders in the environment variable {} (one subfolder with a plugin.json per plugin).	Laajennukset lisäävät komentoja, tarkistuksia, raportteja ja vientejä. Ulkoiset laajennukset ladataan ympäristömuuttujan {} kansioista (yksi alikansio, jossa plugin.json, kutakin laajennusta kohden).
 Plus and minus leads from the modules to the inverter	Plus- ja miinusjohtimet moduuleilta vaihtosuuntaajalle
 Points	Pisteet
+Points of the centre line	Keskilinjan pisteet
 Polygon	Monikulmio
 Polyline	Murtoviiva
 Polyline / rectangle	Murtoviiva / suorakulmio
@@ -1982,6 +2109,7 @@ Position: {} %	Asema: {} %
 Positions are relative to the lower right corner of the symbol.	Sijainnit ovat suhteessa symbolin oikeaan alakulmaan.
 Post distance	Paaluväli
 Posts	Paalut
+Potential continues through the poles	Potentiaali jatkuu napojen läpi
 Potential {}	Potentiaali {}
 Potential: {}	Potentiaali: {}
 Power and current of the loads of the mains (motors, drives, heaters, power supplies, transformers), the load of each protective device, the demand with the diversity factor and the load budget of the power supplies.	Verkon kuormien (moottorit, käytöt, lämmittimet, virtalähteet, muuntajat) teho ja virta, kunkin suojalaitteen kuorma, tarve samanaikaisuuskertoimella ja virtalähteiden kuormitustase.
@@ -2047,17 +2175,22 @@ Put into the schematic	Lisää kaavioon
 Put into the vault	Tallenna Vaultiin
 Put the pane back into the main window	Palauta ruutu pääikkunaan
 Put the pane back into the workspace	Palauta ruutu työtilaan
+Puts a desk, a shelf, a partition or a machine into the room picked in the lighting view: a box that shades the light and reflects it	Sijoittaa valaistusnäkymässä valittuun tilaan työpöydän, hyllyn, väliseinän tai koneen: laatikon, joka varjostaa valoa ja heijastaa sitä
 Puts a pane hidden to an edge back into the workspace	Palauttaa reunaan piilotetun ruudun työtilaan
+Puts a regular field of the luminaire chosen in the pane Lighting data on the ceiling of the room picked: the smallest one that reaches the required illuminance	Sijoittaa valitun tilan katolle Valaistustiedot-ruudussa valitun valaisimen säännöllisen kentän: pienimmän, joka saavuttaa vaaditun valaistusvoimakkuuden
+Puts an observer into the room picked in the lighting view: someone at a place who looks one way, where the glare of the luminaires is rated (UGR); a room without observers is rated at assumed seats	Sijoittaa valaistusnäkymässä valittuun tilaan tarkkailijan: jonkun paikalle, joka katsoo yhteen suuntaan ja jonka valaisimien häikäisy arvioidaan (UGR); tilan, jossa ei ole tarkkailijoita, häikäisy arvioidaan oletetuilla istumapaikoilla
 Puts every device of the simulation back to rest and its time to zero	Palauttaa simulaation jokaisen laitteen lepotilaan ja sen ajan nollaan
 Puts the DXF / DWG drawing of another trade under the page, linked to its file and placed by its origin at the page's scale; its elements cannot be edited	Sijoittaa toisen alan DXF- / DWG-piirustuksen sivun alle, linkitettynä tiedostoonsa ja sijoitettuna origonsa mukaan sivun mittakaavassa; sen elementtejä ei voi muokata
 Puts the page back into the main window	Palauttaa sivun pääikkunaan
 Puts the project into the folder it was opened from	Tallentaa projektin kansioon, josta se avattiin
+Puts the smallest regular field of this luminaire that reaches the required illuminance on the ceiling of the room	Sijoittaa tilan katolle tämän valaisimen pienimmän säännöllisen kentän, joka saavuttaa vaaditun valaistusvoimakkuuden
 Quick guide	Pikaopas
 Quit	Lopeta
 R/X of the supply	Syötön R/X
 Radius	Säde
 Rail raised on standoffs above the plate (devices on it move up)	Asennuskisko korotettu välikkeillä levyn yläpuolelle (sen päällä olevat laitteet nousevat mukana)
 Rails, ducts and busbars shorter than this are hard to cut	Tätä lyhyempiä kiskoja, kouruja ja kokoojakiskoja on vaikea katkaista
+Raised	Nostettu
 Rated current of the supply	Syötön mitoitusvirta
 Read a file of the other system (CSV or JSON) and review the changes	Lue toisen järjestelmän tiedosto (CSV tai JSON) ja tarkista muutokset
 Readdress card	Osoita kortti uudelleen
@@ -2069,6 +2202,7 @@ Reading {}	Luetaan {}
 Reads a new revision from another file and links that file	Lukee uuden version toisesta tiedostosta ja linkittää sen tiedoston
 Reads the linked file again: placement and the layers switched stay	Lukee linkitetyn tiedoston uudelleen: sijoitus ja vaihdetut tasot säilyvät
 Reads the linked files of the reference drawings again; placement and the layers switched stay	Lukee viitepiirustusten linkitetyt tiedostot uudelleen; sijoitus ja vaihdetut tasot säilyvät
+Reads the year of weather of a place from a weather file (EPW): the sun and the sky of each of its 8760 hours	Lukee paikan säävuoden säätiedostosta (EPW): auringon ja taivaan jokaisena 8760 tunnistaan
 Real length per millimetre on the page, e.g. 10 for a 1:10 drawing	Todellinen pituus sivun millimetriä kohden, esim. 10 piirustukselle 1:10
 Real length per millimetre on the page: the sizes of shapes are shown in it, new dimensions measure in it	Todellinen pituus sivun millimetriä kohden: muotojen koot näytetään siinä, uudet mitoitukset mittaavat siinä
 Real time	Reaaliaika
@@ -2088,6 +2222,7 @@ Reference drawing {} read again: {} drawing elements (not shown: {})	Viitepiirus
 Reference drawing…	Viitepiirustus…
 Reference point	Vertailupiste
 Reference point placed at x {} m, z {} m; enter its coordinates in the Buildings pane	Vertailupiste sijoitettu kohtaan x {} m, z {} m; anna sen koordinaatit Rakennukset-paneelissa
+Reflectance	Heijastuskerroin
 Refresh example catalog parts (GEN.*)	Päivitä esimerkkiluettelon osat (GEN.*)
 Rejected and closed ones too	Myös hylätyt ja suljetut
 Relative column width	Suhteellinen sarakeleveys
@@ -2181,6 +2316,7 @@ Report name (page heading)	Raportin nimi (sivun otsikko)
 Report with all harness wires	Raportti kaikista johtosarjan johdoista
 Representation	Esitystapa
 Requester	Pyytäjä
+Required in the surroundings	Vaadittu ympäristössä
 Reservation	Varaus
 Reservations	Varaukset
 Reserve per cable end	Varapituus kaapelin päätä kohden
@@ -2226,17 +2362,18 @@ Risers	Nousut
 Rod holder	Tangon pidike
 Roof pitch	Katon kaltevuus
 Roof window	Kattoikkuna
+Roof window, {}	Kattoikkuna, {}
 Roof windows	Kattoikkunat
 Roof {} of building {}	Katto {}, rakennus {}
 Roof {} of building {}: the layout properties add a PV array or a roof window where it was clicked	Katto {}, rakennus {}: asennuskuvan ominaisuudet lisäävät aurinkopaneelikentän tai kattoikkunan napsautettuun kohtaan
 Roofs	Katot
-Room	Tila
 Room added on level {}: drag its walls or draw new ones in the floor plan, put cabinets into it in their properties	Tila lisätty kerrokseen {}: vedä sen seiniä tai piirrä uusia pohjapiirrokseen, sijoita kaapit siihen niiden ominaisuuksissa
 Room added: drag its walls or draw new ones in the floor plan, put cabinets into it in their properties	Tila lisätty: vedä sen seiniä tai piirrä uusia pohjapiirrokseen, sijoita kaapit siihen niiden ominaisuuksissa
 Room {} now stands on level {}	Tila {} on nyt kerroksessa {}
 Room {} taken out of the building; it stays where it stands	Tila {} poistettu rakennuksesta; se jää paikalleen
 Rooms found smaller than this are left out (a WC or a closet may be smaller than 1 m²)	Tätä pienemmät löydetyt tilat jätetään pois (WC tai komero voi olla alle 1 m²)
 Rooms under sloped ceilings (lowest – highest ceiling)	Tilat vinon katon alla (matalin – korkein katto)
+Rooms whose use asks for daylight need a daylight factor of {} %: {} lx at this illuminance outside	Tilat, joiden käyttötarkoitus vaatii päivänvaloa, tarvitsevat päivänvalokertoimen {} %: {} lx tällä ulkoisella valaistusvoimakkuudella
 Rotate	Kierrä
 Rotate (selection or symbol being placed)	Kierrä (valinta tai sijoitettava symboli)
 Rotate what is being moved	Kierrä siirrettävää
@@ -2351,12 +2488,14 @@ Search number, description, maker	Hae numeroa, kuvausta, valmistajaa
 Search the enclosures of the parts database and the catalogs for a new one	Etsi uusi kotelo osatietokannasta ja luetteloista
 Search the parts server by catalog, product group and technical data, add parts and check the database for updates	Hae osapalvelimelta luettelon, tuoteryhmän ja teknisten tietojen mukaan, lisää osia ja tarkista tietokannan päivitykset
 Search…	Hae…
+Seated	Istuen
 Second channel	Toinen kanava
 Second page	Toinen sivu
 Second page below	Toinen sivu alle
 Second page in new window	Toinen sivu uuteen ikkunaan
 Second page on the right	Toinen sivu oikealle
 Seconds from a change to its automatic save (10 to 600)	Sekunnit muutoksesta sen automaattiseen tallennukseen (10–600)
+Section of its first page	Ensimmäisen sivun osio
 Section properties	Osion ominaisuudet
 Section properties…	Osion ominaisuudet…
 Section {} is now section {}	Osio {} on nyt osio {}
@@ -2418,6 +2557,7 @@ Several windows lie under the pointer: click the one to drop the page into and d
 Shade every second row	Varjosta joka toinen rivi
 Shafts	Kuilut
 Share of the capacity kept free for later additions	Kapasiteetin osuus, joka jätetään vapaaksi myöhempiä lisäyksiä varten
+Share of the working plane that has it	Sen työtason osuus, jolla se on
 Shared project {} – revision {}, user {}	Jaettu projekti {} – revisio {}, käyttäjä {}
 Shield	Suojavaippa
 Shield pigtail	Suojavaipan punos
@@ -2471,14 +2611,31 @@ Shows	Näyttää
 Shows a second page of the project below the page, with its own zoom; the page clicked last is the one the ribbon works on	Näyttää projektin toisen sivun sivun alla omalla zoomauksellaan; valintanauha toimii viimeksi napsautetulla sivulla
 Shows a second page of the project in a window of its own, to move to another monitor	Näyttää projektin toisen sivun omassa ikkunassaan, jonka voi siirtää toiselle näytölle
 Shows a second page of the project on the right of the page, with its own zoom; the page clicked last is the one the ribbon works on	Näyttää projektin toisen sivun sivun oikealla puolella omalla zoomauksellaan; valintanauha toimii viimeksi napsautetulla sivulla
+Shows all rooms of the level in the lighting view	Näyttää kerroksen kaikki tilat valaistusnäkymässä
 Shows it in the other view: the panel layout or the schematic	Näyttää sen toisessa näkymässä: kaappiasennuksessa tai kaaviossa
 Shows the 3D view of the panel layout in a window of its own, to move to another monitor and maximize	Näyttää keskuksen asettelun 3D-näkymän omassa ikkunassaan, jonka voi siirtää toiselle näytölle ja suurentaa
 Shows the differences of your version to the open project; selected ones can be taken over	Näyttää versiosi erot avoimeen projektiin; valitut voidaan ottaa käyttöön
+Shows the escape route in the lighting view	Näyttää poistumisreitin valaistusnäkymässä
+Shows the glare rating (UGR) at the assumed seats of the rooms without observers, each looking the way the luminaires glare most	Näyttää häikäisyluvun (UGR) tilojen oletetuilla istumapaikoilla, joissa ei ole tarkkailijoita, kunkin katsoessa siihen suuntaan, johon valaisimet häikäisevät eniten
+Shows the illuminance at the points of the calculation, lx	Näyttää valaistusvoimakkuuden laskennan pisteissä, lx
+Shows the illuminance on the working plane as bands of colour	Näyttää valaistusvoimakkuuden työtasolla väribandeina
+Shows the levels beside each other, in 3D as they stand	Näyttää kerrokset vierekkäin, 3D:ssä sellaisina kuin ne ovat
+Shows the lines of equal illuminance between the bands	Näyttää kaistojen välillä yhtä suuren valaistusvoimakkuuden viivat
 Shows the next tab of the tabs the pane in use is one of	Näyttää seuraavan välilehden niistä välilehdistä, joihin käytössä oleva ruutu kuuluu
+Shows the observer in the lighting view	Näyttää tarkkailijan valaistusnäkymässä
 Shows the page and the 3D view side by side in this workspace	Näyttää sivun ja 3D-näkymän rinnakkain tässä työtilassa
 Shows the page as a second page in a window of its own, to move to another monitor	Näyttää sivun toisena sivuna omassa ikkunassaan, jonka voi siirtää toiselle näytölle
 Shows the page in a window of its own with the ribbon, to move to another monitor; edits stay in step with the main window	Näyttää sivun omassa ikkunassaan valintanauhan kanssa, siirrettäväksi toiselle näytölle; muokkaukset pysyvät pääikkunan tahdissa
 Shows the properties saved on the project server; you change them here if you may and nobody has locked the project data	Näyttää projektipalvelimelle tallennetut ominaisuudet; muutat niitä tässä, jos sinulla on oikeus eikä kukaan ole lukinnut projektin tietoja
+Shows the room in the lighting view	Näyttää tilan valaistusnäkymässä
+Shows the rooms by day at the moment of the plot, the luminaires off: the illuminance on their working planes under the sun where it stands then and the sky of that hour, with the patches of sunlight on floors and walls	Näyttää tilat päivällä tontin hetkellä, valaisimet pois päältä: valaistusvoimakkuuden niiden työtasoilla auringon alla sen silloisessa asemassa ja sen tunnin taivaalla, lattioiden ja seinien auringonvalolaikkuineen
+Shows the rooms by day, the luminaires off: the daylight factor on their working planes, the share in percent of the light under an overcast sky that comes in through the windows	Näyttää tilat päivällä, valaisimet pois päältä: päivänvalokertoimen niiden työtasoilla, ikkunoiden kautta tulevan valon osuuden prosentteina pilvisen taivaan alla olevasta valosta
+Shows the rooms in 3D with the illuminance of their ceilings, walls and floors as colours	Näyttää tilat 3D:nä, niiden kattojen, seinien ja lattioiden valaistusvoimakkuus väreinä
+Shows the rooms in emergency operation: the light on their floors straight from the luminaires that shine then, on a scale of its own	Näyttää tilat hätäkäytössä: valon niiden lattioilla suoraan silloin palavista valaisimista, omalla asteikollaan
+Shows the rooms over the year of weather of the plot: at each point of their working planes the hours of the year in which the sun shines on it, the blinds raised	Näyttää tilat tontin säävuoden aikana: niiden työtasojen jokaisessa pisteessä vuoden tunnit, jolloin aurinko paistaa siihen, kaihtimet nostettuina
+Shows the rooms over the year of weather of the plot: at each point of their working planes the share in percent of the hours of use in which the daylight alone reaches the required illuminance	Näyttää tilat tontin säävuoden aikana: niiden työtasojen jokaisessa pisteessä prosentteina käyttötuntien osuus, jolloin pelkkä päivänvalo saavuttaa vaaditun valaistusvoimakkuuden
+Shows the rooms with their luminaires and the daylight together: the illuminance on their working planes at the illuminance outside of the plot under an overcast sky	Näyttää tilat valaisimineen ja päivänvaloineen yhdessä: valaistusvoimakkuuden niiden työtasoilla tontin ulkoisella valaistusvoimakkuudella pilvisen taivaan alla
+Shows the task area in the lighting view	Näyttää tehtäväalueen valaistusnäkymässä
 Shows the window in use full screen; F11 again ends it	Näyttää käytössä olevan ikkunan koko näytöllä; F11 uudelleen lopettaa sen
 Side walls, rear wall, roof and bottom seen from the outside: fans, cable glands, cutouts	Sivuseinät, takaseinä, katto ja pohja ulkoa katsottuna: tuulettimet, kaapeliläpiviennit, aukot
 Sign in in the Project server pane; the project opens afterwards	Kirjaudu sisään Projektipalvelin-ruudussa; projekti avautuu sen jälkeen
@@ -2505,9 +2662,13 @@ Size {} × {} mm	Koko {} × {} mm
 Sizes at the scale of the page, {}	Koot sivun mittakaavassa, {}
 Skip	Ohita
 Skip this version	Ohita tämä versio
+Sky	Taivas
+Slat distance	Lamellien väli
+Slat width	Lamellien leveys
 Slot	Ura
 Slot depth	Uran syvyys
 Slots	Korttipaikat
+Smallest	Pienin
 Smallest cross-section of control circuits	Ohjauspiirien pienin poikkipinta-ala
 Smallest cross-section of power circuits	Tehopiirien pienin poikkipinta-ala
 Smallest room	Pienin tila
@@ -2515,6 +2676,7 @@ Socket outlets, data and antenna outlets	Pistorasiat, data- ja antennirasiat
 Solid	Yhtenäinen
 Some of your changes were not taken by the project server. Your version stays in the Project server pane, also after discarding.	Projektipalvelin ei ottanut kaikkia muutoksiasi. Versiosi säilyy Projektipalvelin-ruudussa myös hylkäämisen jälkeen.
 Some wires have no length: place their devices in the panel layout or set the field length.	Joillakin johdoilla ei ole pituutta: sijoita niiden laitteet kaappiasennukseen tai aseta kentän pituus.
+Someone at a place who looks one way: the glare of the luminaires is rated there, and no longer at assumed seats	Joku paikalla, joka katsoo yhteen suuntaan: valaisimien häikäisy arvioidaan siellä, ei enää oletetuilla istumapaikoilla
 Sort by designation	Lajittele nimityksen mukaan
 Sort order	Lajittelujärjestys
 Sort pages by designation	Lajittele sivut tunnuksen mukaan
@@ -2531,12 +2693,12 @@ Speed: {} %	Pyörimisnopeus: {} %
 Split down	Jaa alas
 Split project	Jaettu projekti
 Split right	Jaa oikealle
-Stairs	Portaat
 Stamp	Leima
 Standard form of the report	Raportin vakiolomake
 Standard size	Vakiokoko
 Standard symbols	Vakiosymbolit
 Standard workspaces	Vakiotyötilat
+Standing	Seisten
 Standoff height	Välikekorkeus
 Star a command in Plugin commands to pin it here	Kiinnitä komento tähän tähdellä kohdassa Laajennusten komennot
 Star: the first point refers to all, the others to it	Tähti: ensimmäinen kohta viittaa kaikkiin, muut siihen
@@ -2556,10 +2718,13 @@ Stock length	Varastopituus
 Stop placing for this device	Lopeta tämän laitteen sijoittaminen
 Stop request	Pysäytä pyyntö
 Stop the check at once; the results shown stay those of an earlier state until the next change	Pysäytä tarkistus heti; näytetyt tulokset ovat aiemmasta tilasta seuraavaan muutokseen asti
+Stopped	Pysäytetty
 Stopped after {} requests to the model. Send a message to go on.	Pysäytetty {} mallille tehdyn pyynnön jälkeen. Jatka lähettämällä viesti.
+Stops the calculation of the lighting; Calculate in the Lighting tab starts it again	Pysäyttää valaistuksen laskennan; Laske-painike Valaistus-välilehdellä käynnistää sen uudelleen
 Stratification (factor c)	Kerrostuminen (kerroin c)
 Strings	Merkkijonot
 Strings of this kind in parallel	Tämän tyypin merkkijonot rinnan
+Strip along the walls that is no part of the working plane	Seinien varrella oleva kaista, joka ei kuulu työtasoon
 Strip on the rail	Rima asennuskiskolla
 Strip {} mm	Kuori {} mm
 Strips / plugs	Rimat / pistoliittimet
@@ -2582,9 +2747,16 @@ Subproject {} inserted: {} pages replaced by {}	Aliprojekti {} liitettiin: {} si
 Subprojects	Aliprojektit
 Subsystem {}	Osajärjestelmä {}
 Suggested texts	Ehdotetut tekstit
+Sum of the prices	Hintojen summa
 Sums the column in a row below the last row of the report	Laskee sarakkeen summan raportin viimeisen rivin alle
+Sun	Aurinko
+Sun in the room on this day	Aurinko tilassa tänä päivänä
+Sun on the working plane	Aurinko työtasolla
+Sun {}° above the horizon, {}° from north	Aurinko {}° horisontin yläpuolella, {}° pohjoisesta
+Sunrise {}, sunset {}	Auringonnousu {}, auringonlasku {}
 Supply and conditions	Syöttö ja olosuhteet
 Surge protection	Ylijännitesuojaus
+Surroundings	Ympäristö
 Swing frames out	Kääntökehykset käännetty ulos
 Swing the enclosure door open or shut (door devices and their wires move with it)	Avaa tai sulje kotelon ovi (ovilaitteet ja niiden johdot liikkuvat mukana)
 Swing the enclosure door open or shut (door devices and their wires move with it); the angle is in the menu of a right click	Käännä kotelon ovi auki tai kiinni (oven laitteet ja niiden johtimet liikkuvat mukana); kulma on hiiren oikean painikkeen valikossa
@@ -2631,9 +2803,12 @@ Taken into the drawing: drawn faded	Viety piirustukseen: piirretään haaleana
 Takes over the layers of a settings scheme, e.g. exported from another project	Ottaa käyttöön asetusskeeman tasot, esim. toisesta projektista viedyn
 Takes the comments as function texts (matched by address)	Ottaa kommentit toimintoteksteiksi (kohdistetaan osoitteen mukaan)
 Takes the connection point designations of all functions of this device from the function templates of its parts	Ottaa tämän laitteen kaikkien toimintojen liitäntäpisteiden merkinnät sen osien toimintomalleista
+Takes the point out of the route	Poistaa pisteen reitiltä
 Takes the rights of the role away, whatever other grants give	Poistaa roolin oikeudet riippumatta siitä, mitä muut myönnöt antavat
 Takes the way with the least weight: its length in grid steps, 1.2 per bend and 1.5 per wire crossed. Off: the wires stretch and keep their corners.	Valitsee reitin, jonka paino on pienin: sen pituus ruudukon askelina, 1,2 mutkaa kohden ja 1,5 risteävää johdinta kohden. Pois: johtimet venyvät ja säilyttävät kulmansa.
+Takes the year of weather out of the project	Poistaa säävuoden projektista
 Target languages	Kohdekielet
+Task area on it	Tehtäväalue sen päällä
 Tell me of new releases, install them when I say so	Kerro uusista versioista, asenna ne, kun sanon
 Temperature rise at the roof against the middle (IEC/TR 60890)	Lämpötilan nousu katossa keskikohtaan verrattuna (IEC/TR 60890)
 Template	Malli
@@ -2667,6 +2842,7 @@ The assistant reads the project and answers; it changes nothing	Avustaja lukee p
 The assistant sends your requests, what goes along with them (page, selection, messages of the check) and the results of its tools to the AI service you chose. Its terms decide what happens with them.	Avustaja lähettää pyyntösi, niiden mukana menevät tiedot (sivu, valinta, tarkistuksen viestit) ja työkalujensa tulokset valitsemallesi tekoälypalvelulle. Palvelun ehdot määräävät, mitä niille tapahtuu.
 The assistant uses the AI service you connect, with your own key. Keys are kept in the credential store of the system (Windows) or for this session only; never in the settings or the project.	Avustaja käyttää yhdistämääsi tekoälypalvelua omalla avaimellasi. Avaimet säilytetään järjestelmän tunnistetietojen säilössä (Windows) tai vain tämän istunnon ajan; ei koskaan asetuksissa tai projektissa.
 The assistant wants to change the project: {}	Avustaja haluaa muuttaa projektia: {}
+The band of 500 mm around the task area, as far as it lies in the room	500 mm:n kaista tehtäväalueen ympärillä, siltä osin kuin se on tilassa
 The baselines changed meanwhile	Lähtötasot ovat muuttuneet sillä välin
 The change request is gone	Muutospyyntöä ei enää ole
 The changes are written in English.	Muutokset on kirjoitettu englanniksi.
@@ -2678,6 +2854,14 @@ The coordinates start from the page origin again	Koordinaatit alkavat taas sivun
 The copy is created from the state saved on the project server. Changes other users have not saved yet are not part of it. Sessions, locks and access rights are not copied; the original stays as it is.	Kopio luodaan projektipalvelimelle tallennetusta tilasta. Muutokset, joita muut käyttäjät eivät ole vielä tallentaneet, eivät kuulu siihen. Istuntoja, lukituksia ja käyttöoikeuksia ei kopioida; alkuperäinen säilyy ennallaan.
 The crossed wires get free cores of the cable in order	Ristityt johdot saavat kaapelin vapaat johtimet järjestyksessä
 The current page belongs to option {}.	Nykyinen sivu kuuluu vaihtoehtoon {}.
+The darkest point on the edges of the band half as wide as the route: half of what the centre line asks for	Tummin piste reitin puolta kapeamman kaistan reunoilla: puolet siitä, mitä keskilinja vaatii
+The day, the time and the sky the daylight at a moment is shown at, and where the sun stands then	Päivä, kellonaika ja taivas, joilla päivänvalo hetkellä näytetään, ja missä aurinko silloin on
+The daylight factor half of the working plane has to reach under an overcast sky; 0: that of the use	Päivänvalokerroin, jonka puolen työtasosta on saavutettava pilvisellä taivaalla; 0: käyttötarkoituksen arvo
+The daylight glare probability (DGP) at the seat where the windows glare most, and how it is felt	Päivänvalon häikäisytodennäköisyys (DGP) paikalla, jossa ikkunat häikäisevät eniten, ja miltä se tuntuu
+The daylight glare probability (DGP) of the windows the observer sees, and how it is felt	Päivänvalon häikäisytodennäköisyys (DGP) ikkunoista, jotka tarkkailija näkee, ja miltä se tuntuu
+The daylight of the rooms over the year of weather of the plot is calculated sky patch by sky patch; the lighting view and the pane of the year show it when it is done.	Tilojen päivänvalo tontin säävuoden aikana lasketaan taivaanlaikku kerrallaan; valaistusnäkymä ja vuoden ruutu näyttävät sen, kun se on valmis.
+The daylight of the rooms over the year of weather of the plot: the share of the hours of use in which it alone reaches the required illuminance, the hours too dark and too bright, the hours of sun, and every hour of the year of the room picked	Tilojen päivänvalo tontin säävuoden aikana: käyttötuntien osuus, jolloin se yksin saavuttaa vaaditun valaistusvoimakkuuden, liian tummat ja liian kirkkaat tunnit, aurinkotunnit ja valitun tilan jokainen vuoden tunti
+The days from left to right, the hours of each from the bottom up, in the colours of the illuminance on average over the working plane; the lines mark the hours of use	Päivät vasemmalta oikealle, kunkin päivän tunnit alhaalta ylös, työtason keskimääräisen valaistusvoimakkuuden väreissä; viivat merkitsevät käyttötunnit
 The device or junction box of the circuit the cable of the next device comes from: a circuit branches there	Ryhmän laite tai jakorasia, josta seuraavan laitteen kaapeli tulee: ryhmä haarautuu siinä
 The devices do not fit onto the rail	Laitteet eivät mahdu kiskolle
 The devices of the simulation with their state, voltage and current, and the scenarios of the project	Simulaation laitteet tiloineen, jännitteineen ja virtoineen sekä projektin skenaariot
@@ -2697,7 +2881,13 @@ The file could not be imported as parts.	Tiedostoa ei voitu tuoda osina.
 The file is none of the formats parts are read from: CSV, JSON, BMEcat, EPLAN XML, EDZ or the ZIP package of an enclosure configurator.	Tiedosto ei ole missään muodoista, joista osia luetaan: CSV, JSON, BMEcat, EPLAN XML, EDZ tai kotelokonfiguraattorin ZIP-paketti.
 The format changed while this dialog was open. Reopen it to edit the format.	Muoto muuttui, kun tämä ikkuna oli auki. Avaa se uudelleen muokataksesi muotoa.
 The format is empty: add its first part.	Muoto on tyhjä: lisää sen ensimmäinen osa.
+The glare rating of the luminaires at the seat where they glare most	Valaisimien häikäisyluku paikalla, jossa ne häikäisevät eniten
 The horizontal wire	Vaakasuora johdin
+The hours of a year the room is in use, by its use	Vuoden tunnit, joina tila on käytössä, käyttötarkoituksen mukaan
+The hours of a year the sun shines on the working plane through the bare windows: on average over its points, and at the point with the most	Vuoden tunnit, joina aurinko paistaa työtasolle paljaiden ikkunoiden kautta: keskimäärin sen pisteissä ja pisteessä, jossa niitä on eniten
+The hours of use with the blinds as they are set	Käyttötunnit kaihtimet asetetulla tavalla
+The illuminance outside that half of the daylight hours of a year reach at the place; 0: not known, the rooms ask for the daylight factor of their use	Ulkoinen valaistusvoimakkuus, jonka vuoden päivänvalotuntien puolikas saavuttaa paikalla; 0: ei tiedossa, tilat vaativat käyttötarkoituksensa päivänvalokertoimen
+The illuminance under the open, overcast sky at which the rooms are shown with their luminaires and the daylight together	Avoimen, pilvisen taivaan alla oleva valaistusvoimakkuus, jolla tilat näytetään valaisimineen ja päivänvaloineen yhdessä
 The input reads its connection again, the output follows the program	Tulo lukee jälleen liitäntäänsä, lähtö seuraa ohjelmaa
 The installation file {} could not be read and switches nothing	Asennustiedostoa {} ei voitu lukea, eikä se muuta mitään
 The installation file {} has a value of update_check OpenECraft does not know: {}	Asennustiedostossa {} on update_check-arvo, jota OpenECraft ei tunne: {}
@@ -2706,7 +2896,11 @@ The items are selected and moved together	Kohteet valitaan ja siirretään yhdes
 The items selected on the page go along with the request	Sivulla valitut kohteet lähetetään pyynnön mukana
 The key {} cannot be written in a format.	Avainta {} ei voi kirjoittaa muotoon.
 The last save failed: {}. Your changes are not saved on the project server; the automatic save tries again.	Viimeisin tallennus epäonnistui: {}. Muutoksiasi ei ole tallennettu projektipalvelimelle; automaattinen tallennus yrittää uudelleen.
+The level whose rooms the lighting view shows, or all levels beside each other	Kerros, jonka tilat valaistusnäkymä näyttää, tai kaikki kerrokset vierekkäin
 The levels of the pages grouped by structure: navigator, PDF bookmarks, table of contents and sorting. Without levels the pages are grouped by their whole designation.	Rakenteen mukaan ryhmiteltyjen sivujen tasot: navigaattori, PDF-kirjanmerkit, sisällysluettelo ja lajittelu. Ilman tasoja sivut ryhmitellään koko tunnuksensa mukaan.
+The light distribution of its part	Sen osan valonjako
+The light of the rooms is calculated in the background; until then the lighting view shows their earlier results.	Tilojen valo lasketaan taustalla; siihen asti valaistusnäkymä näyttää niiden aiemmat tulokset.
+The light of the rooms is calculated whenever they change; while it is calculated this stops it, and starts it again for the rooms left out	Tilojen valo lasketaan aina, kun ne muuttuvat; laskennan aikana tämä pysäyttää sen ja käynnistää sen uudelleen pois jätetyille tiloille
 The linked file changed since it was read	Linkitetty tiedosto on muuttunut lukemisen jälkeen
 The linked file is not found; the embedded copy is drawn	Linkitettyä tiedostoa ei löydy; upotettu kopio piirretään
 The list changed since it was shown	Luettelo on muuttunut sen näyttämisen jälkeen
@@ -2750,9 +2944,11 @@ The pages, page templates, plot frames and page types that chose it get the defa
 The part of the placed symbol could not be assigned.	Sijoitetun symbolin osaa ei voitu määrittää.
 The part picture is no longer in the symbol	Osan kuva ei ole enää symbolissa
 The parts database is shared by all projects. Parts are copied into a project when they are assigned to a device.	Osatietokanta on kaikkien projektien yhteinen. Osat kopioidaan projektiin, kun ne määritetään laitteelle.
+The plane C0 of its light distribution turns with it	Sen valonjaon taso C0 kääntyy mukana
 The plastic cover of the panel; without it the frame, the rails and the wiring behind it are seen	Kentän muovisuojus; ilman sitä näkyvät runko, kiskot ja niiden takana oleva johdotus
 The plastic covers of all panels of the field grid of this enclosure	Tämän kotelon kenttäruudukon kaikkien kenttien muovisuojukset
 The plastic covers of all panels of the field grids of every enclosure	Jokaisen kotelon kenttäruudukoiden kaikkien kenttien muovisuojukset
+The plot has no year of weather: read a weather file of its place, or have a year made up for it	Tontilla ei ole säävuotta: lue sen paikan säätiedosto tai anna koota sille vuosi
 The plugin Buildings is switched off	Liitännäinen Rakennukset on poistettu käytöstä
 The plugin Devices is switched off	Laajennus Laitteet on pois päältä
 The plugin Field wiring is switched off	Kenttäjohdotus-laajennus on poistettu käytöstä
@@ -2778,6 +2974,7 @@ The project data of {} is locked by {}: nothing can be copied into it.	Projektin
 The project database needs the desktop version: the browser cannot search folders.	Projektitietokanta vaatii työpöytäversion: selain ei voi hakea kansioista.
 The project folder has a new project ID	Projektikansiolla on uusi projektitunnus
 The project has no reference drawings	Projektissa ei ole viitepiirustuksia
+The project has no rooms	Projektissa ei ole tiloja
 The project is analysed and checked in the background; the results shown are those of an earlier state until that ends. After pages, devices or wires were added or deleted, the views that need the analysis stay empty until it is done.	Projektia analysoidaan ja tarkistetaan taustalla; näytetyt tulokset ovat aiemmasta tilasta, kunnes se on valmis. Kun sivuja, laitteita tai johtimia on lisätty tai poistettu, analyysia tarvitsevat näkymät pysyvät tyhjinä, kunnes se on valmis.
 The project is being saved.	Projektia tallennetaan.
 The project is checked in a worker beside the page; the results shown are those of an earlier state until it ends. After pages, devices or wires were added or deleted, messages that point at a place are hidden until the project is checked again.	Projektia tarkistetaan workerissa sivun vieressä; näytetyt tulokset ovat aiemmasta tilasta, kunnes se on valmis. Kun sivuja, laitteita tai johtimia on lisätty tai poistettu, paikkaan osoittavat viestit ovat piilossa, kunnes projekti tarkistetaan uudelleen.
@@ -2802,7 +2999,11 @@ The report Duct and rail totals (stock bars) lists the bars of the busbar system
 The report as tables and report pages	Raportti taulukkoina ja raporttisivuina
 The report block has changed	Raporttilohko on muuttunut
 The ribbon with the File tab replaces the menus; Ctrl+Shift+P finds any command.	Valintanauha Tiedosto-välilehtineen korvaa valikot; Ctrl+Shift+P löytää minkä tahansa komennon.
+The room has no window to the sky	Tilassa ei ole ikkunaa taivaalle
+The room or luminaire picked in the lighting view: use, required illuminance, working plane and reflectances of a room; place, suspension, turn and light of a luminaire	Valaistusnäkymässä valittu tila tai valaisin: tilan käyttötarkoitus, vaadittu valaistusvoimakkuus, työtaso ja heijastuskertoimet; valaisimen paikka, ripustus, kierto ja valo
+The rooms of a level with their luminaires and the calculated illuminance as a map; luminaires on the ceiling are moved here	Kerroksen tilat valaisimineen ja laskettu valaistusvoimakkuus karttana; katon valaisimia siirretään täällä
 The rooms of the level side by side; click the level again for all of the plant	Kerroksen tilat vierekkäin; napsauta kerrosta uudelleen koko laitokselle
+The rooms with the illuminance and uniformity asked for and reached; a click shows the room	Tilat vaadittuine ja saavutettuine valaistusvoimakkuuksineen ja tasaisuuksineen; napsautus näyttää tilan
 The saved sign-in belongs to a different account. Sign in again.	Tallennettu kirjautuminen kuuluu toiselle tilille. Kirjaudu uudelleen.
 The saved sign-in could not be checked. Check the connection or sign in with your password.	Tallennettua kirjautumista ei voitu tarkistaa. Tarkista yhteys tai kirjaudu salasanalla.
 The saved sign-in has expired or was revoked. Sign in again.	Tallennettu kirjautuminen on vanhentunut tai peruttu. Kirjaudu uudelleen.
@@ -2815,31 +3016,53 @@ The service answered with an error: {}	Palvelu vastasi virheellä: {}
 The service cannot be reached: {}	Palveluun ei saada yhteyttä: {}
 The service is busy or the limit of the account is reached ({}): {}	Palvelu on varattu tai tilin raja on saavutettu ({}): {}
 The service refused the key ({}): {}	Palvelu hylkäsi avaimen ({}): {}
+The share of the daylight that dirt leaves on the glass of the windows: 0.9 for windows that are cleaned, 1 for clean glass	Osuus päivänvalosta, jonka lika jättää ikkunoiden lasille: 0,9 puhdistetuille ikkunoille, 1 puhtaalle lasille
+The share of the fabric that is openings: there the light goes straight on, and the sun with it	Kankaan aukkojen osuus: siellä valo menee suoraan läpi, ja aurinko sen mukana
+The share of the hours of use in which the daylight alone reaches the required illuminance, on average over the working plane	Käyttötuntien osuus, jolloin pelkkä päivänvalo saavuttaa vaaditun valaistusvoimakkuuden, keskimäärin työtasolla
+The share of the hours of use with disturbing glare from the windows – a daylight glare probability above 0.40 – at the seat with the most	Käyttötuntien osuus, jolloin ikkunoista tulee häiritsevää häikäisyä – päivänvalon häikäisytodennäköisyys yli 0,40 – paikalla, jossa sitä on eniten
+The share of the hours of use with less than 100 lx of daylight, over all points of the working plane	Käyttötuntien osuus, jolloin päivänvaloa on alle 100 lx, työtason kaikissa pisteissä
+The share of the hours of use with more than 3000 lx of daylight, over all points of the working plane	Käyttötuntien osuus, jolloin päivänvaloa on yli 3000 lx, työtason kaikissa pisteissä
+The share of the light that is left with aged lamps and dirty surfaces	Valon osuus, joka jää ikääntyneillä lampuilla ja likaisilla pinnoilla
+The share of the light the fabric lets through in all	Kankaan läpäisemän valon osuus kaikkiaan
+The share of the light the glass lets through (light transmittance)	Lasin läpäisemän valon osuus (valonläpäisykerroin)
+The share of the light the slats reflect	Lamellien heijastaman valon osuus
+The share of the opening its frame and bars take	Karmin ja ristikkojen viemän aukon osuus
+The share of the working plane where the daylight alone is enough in at least half of the hours of use	Työtason osuus, jolla pelkkä päivänvalo riittää vähintään puolella käyttötunneista
 The side of {} is open	Kohteen {} puoli on avoin
 The standard {} has a template of this name: choose another name	Standardissa {} on tämänniminen malli: valitse toinen nimi
 The state of the save shows in the status bar and in the Project server pane: saved, not saved yet, saving, waiting for the server, failed or partly saved. The local recovery copy is kept besides; it is no save on the project server.	Tallennuksen tila näkyy tilarivillä ja Projektipalvelin-ruudussa: tallennettu, ei vielä tallennettu, tallennetaan, odotetaan palvelinta, epäonnistui tai tallennettu osittain. Paikallista palautuskopiota pidetään lisäksi; se ei ole tallennus projektipalvelimelle.
 The states of the devices and the values at the probes over the time of the simulation	Laitteiden tilat ja mittauspisteiden arvot simulaation ajan kuluessa
 The status bar counts the coordinates in steps of the grid instead of mm	Tilarivi laskee koordinaatit ruudukon askelina millimetrien sijaan
 The step of the arrow keys that move the selection: the grid size or a step of its own	Valintaa siirtävien nuolinäppäinten askel: ruudukon koko tai oma askel
+The sun does not rise or set on this day	Aurinko ei nouse eikä laske tänä päivänä
+The sun is below the horizon	Aurinko on horisontin alapuolella
+The sun is seen from a seat	Aurinko näkyy istuimelta
 The symbol is no longer in the library	Symboli ei ole enää kirjastossa
 The symbol is placed in the project	Symbolia käytetään projektissa
 The system does not tell where the windows are: copy the page with its right-click menu › Copy to project.	Järjestelmä ei kerro, missä ikkunat ovat: kopioi sivu sen pikavalikosta › Kopioi projektiin.
 The target languages changed meanwhile	Kohdekielet ovat muuttuneet sillä välin
 The terminal parts name no end brackets or end plates (tech data End bracket, End plate).	Riviliitinosissa ei ole mainittu päätypidikkeitä tai päätylevyjä (tekniset tiedot End bracket, End plate).
 The text has an error: correct it on the Text tab to edit its elements.	Tekstissä on virhe: korjaa se Teksti-välilehdellä muokataksesi sen elementtejä.
+The time on the clocks of the place: drag it through the day	Aika paikan kellossa: vedä sitä päivän läpi
 The timing diagram follows this value now	Ajoituskaavio seuraa nyt tätä arvoa
+The unified glare rating (UGR) of the luminaires at the seat where they glare most	Valaisimien yhtenäinen häikäisyluku (UGR) paikalla, jossa ne häikäisevät eniten
+The unified glare rating (UGR) of the luminaires the observer sees, as new	Valaisimien yhtenäinen häikäisyluku (UGR), jotka tarkkailija näkee, uutena
 The update failed	Päivitys epäonnistui
 The vertical wire	Pystysuora johdin
 The web version is updated on its server.	Verkkoversio päivitetään sen palvelimella.
 The wire tool routes around symbols and other wires	Johtotyökalu reitittää symbolien ja muiden johtojen ympäri
+The wires after its poles (1 to 2, 3 to 4, N to N') take the potential before them, with its colour and cross-section: the wire after a circuit breaker is still L1	Napojen jälkeiset johdot (1 ja 2, 3 ja 4, N ja N') saavat niitä edeltävän potentiaalin värineen ja poikkipinta-aloineen: johdonsuojakatkaisijan jälkeinen johto on edelleen L1
 The wires get the free cores of the cable in order (left to right)	Johdot saavat kaapelin vapaat johtimet järjestyksessä (vasemmalta oikealle)
 The wires of the connection take these values again	Yhteyden johdot saavat nämä arvot uudelleen
+The year of the room is calculated sky patch by sky patch	Tilan vuosi lasketaan taivaanlaikku kerrallaan
+The year of weather of the plot: read from a weather file (EPW), made up of typical days for its place, or taken away again	Tontin säävuosi: luettu säätiedostosta (EPW), koottu paikan tyypillisistä päivistä tai poistettu taas
 Their places, sizes and busbars are set in the Buildings pane.	Niiden paikat, mitat ja kiskot asetetaan Rakennukset-paneelissa.
 Theme	Teema
 There are several planned devices {} in the segment: change the tag of one of them	Segmentissä on useita suunniteltuja laitteita {}: muuta yhden niistä tunnusta
 There are several segments {}: rename one of them	Segmenttejä {} on useita: nimeä yksi niistä uudelleen
 These options came along without their configurator condition, which the target does not have or does not meet: {}	Nämä vaihtoehdot kopioitiin ilman konfiguraattorin ehtoa, jota kohteessa ei ole tai joka ei siellä täyty: {}
 These settings are edited in their panes:	Näitä asetuksia muokataan omissa ruuduissaan:
+They stay and shine with the field; otherwise the field takes their place	Ne pysyvät ja palavat kentän kanssa; muuten kenttä ottaa niiden paikan
 Thickness	Paksuus
 Thinner air needs more air flow	Ohuempi ilma vaatii suuremman ilmavirran
 This format is saved when the property is saved in the property database.	Tämä muoto tallennetaan, kun ominaisuus tallennetaan ominaisuustietokantaan.
@@ -2860,6 +3083,7 @@ Three-phase short-circuit current at the supply point	Kolmivaiheinen oikosulkuvi
 Tilt	Kallistus
 Time for the way	Matkaan kuluva aika
 Time span	Aikaväli
+Time zone	Aikavyöhyke
 Time: {} s	Aika: {} s
 Timing diagram	Ajoituskaavio
 Timing diagram (SVG)	Ajoituskaavio (SVG)
@@ -2873,6 +3097,8 @@ Title or standard, e.g. VDE 0100-600	Otsikko tai standardi, esim. VDE 0100-600
 To do	Tekemättä
 Toggle corner direction while drawing wires	Vaihda kulman suuntaa johtoja piirrettäessä
 Toggle routing around symbols (wire tool)	Symbolien kiertävä reititys päälle / pois (johtotyökalu)
+Too bright	Liian kirkas
+Too dark	Liian tumma
 Top edges	Yläreunat
 Top left	Vasen yläkulma
 Top right	Oikea yläkulma
@@ -2880,6 +3106,7 @@ Total selectivity	Täydellinen selektiivisyys
 Touch screen	Kosketusnäyttö
 Transfer project parts to database	Siirrä projektin osat tietokantaan
 Translate the project texts; documentation per language	Käännä projektin tekstit; dokumentaatio kielittäin
+Transmittance	Läpäisykerroin
 Try again	Yritä uudelleen
 Try again now	Yritä nyt uudelleen
 Turn about the vertical, counter-clockwise seen from above (90 °: the fronts face to the right)	Kierto pystyakselin ympäri, ylhäältä katsottuna vastapäivään (90 °: etupuolet osoittavat oikealle)
@@ -2894,8 +3121,13 @@ Two leaves, each hinged at its outer edge; devices on the door go with the leaf 
 Two wires must meet here at a right angle. With Auto-connect on, connection points facing its arms are wired to it.	Tässä on kohdattava kaksi johdinta suorassa kulmassa. Automaattisen kytkennän ollessa päällä sen haaroja vastapäätä olevat liitäntäpisteet johdotetaan siihen.
 Type a command of the editor or of a plugin by its name or a short alias (l line, rec rectangle, sa save) in the status bar and press Enter	Kirjoita editorin tai lisäosan komento tilariville sen nimellä tai lyhyellä aliaksella (l viiva, rec suorakulmio, sa tallenna) ja paina Enter
 Type a point and press Enter: x y in mm from the base point, @dx dy relative to the last point, @length<angle (degrees) or !x y on the page; it acts like a click of the current tool	Kirjoita piste ja paina Enter: x y millimetreinä peruspisteestä, @dx dy suhteessa viimeiseen pisteeseen, @pituus<kulma (astetta) tai !x y sivulla; toimii kuin nykyisen työkalun napsautus
+Typed	Kirjoitettu
+Typical days	Tyypilliset päivät
 U {} / {} / {} V, I {} A, {} kWp	U {} / {} / {} V, I {} A, {} kWp
+UGR at most {}	UGR enintään {}
+UGR {}, at most {}	UGR {}, enintään {}
 UI scale	Käyttöliittymän koko
+UTC {} h	UTC {} h
 Understood	Selvä
 Undo brings it back.	Kumoa palauttaa sen.
 Undo list	Kumoamisluettelo
@@ -2982,11 +3214,15 @@ Voltage: {} V DC	Jännite: {} V DC
 WGS 84, written into the site of IFC exports	WGS 84, kirjoitetaan IFC-vientien tonttiin
 Waiting for the model…	Odotetaan mallia…
 Waiting for the server	Odotetaan palvelinta
+Wall {}, {}	Seinä {}, {}
 Wall {}, {} m: drag to move it, a double-click shows it to equip it	Seinä {}, {} m: siirrä vetämällä, kaksoisnapsautus näyttää sen varustettavaksi
 Wall {}, {} m: the wall shown in the wall view (highlighted); drag to move it	Seinä {}, {} m: seinänäkymässä näkyvä seinä (korostettu); siirrä vetämällä
+Wall {}, {}, to another room	Seinä {}, {}, toiseen tilaan
 Wall-mounted part	Seinäasennettava osa
 Walls	Seinät
 Walls and ceiling	Seinät ja katto
+Weather	Sää
+Weather file …	Säätiedosto …
 Web at cutouts	Kannas aukkojen kohdalla
 Web between holes	Kannas reikien välissä
 Welcome to OpenECraft	Tervetuloa OpenECraftiin
@@ -3006,6 +3242,7 @@ Where	Sijainti
 Where it is on its way; drag to put it there by hand	Missä kohdassa matkaa se on; aseta se käsin vetämällä
 Where neither wire has a termination chosen for it	Kun kummallekaan johtimelle ei ole valittu päätettä
 Where the drawing's origin lies	Missä piirustuksen origo sijaitsee
+Where the observer is in the floor plan of the room	Missä tarkkailija on tilan pohjapiirroksessa
 Where the point is in the plant; y: its height above the ground level of the plant	Missä piste on laitoksessa; y: sen korkeus laitoksen maanpinnan yläpuolella
 Where the roof was clicked in the 3D view	Kohta, jossa kattoa napsautettiin 3D-näkymässä
 Where the structure of the device comes from: aspects equal to the structure around the symbol are inherited and follow when it moves into or out of a structure box; other aspects are the device's own and stay.	Mistä laitteen rakenne tulee: symbolia ympäröivää rakennetta vastaavat aspektit peritään ja ne muuttuvat, kun symboli siirretään rakennelaatikkoon tai siitä pois; muut aspektit ovat laitteen omia ja säilyvät.
@@ -3029,6 +3266,7 @@ Window macros inserted from now on are recorded as macro boxes.	Tästä lähtien
 Window macros placed on the pages (not printed)	Sivuille sijoitetut ikkunamakrot (ei tulosteta)
 Window {}	Ikkuna {}
 Windows	Ikkunat
+Windows of the room	Tilan ikkunat
 Wire colour	Johtimen väri
 Wire crossings	Johdinten risteykset
 Wire crossings…	Johdinten risteykset…
@@ -3054,6 +3292,7 @@ Wires, open cable ducts, walls in front and the other settings of Layout space �
 Wiring assistant: checklist of the wires with 3D view and progress (tablet: open the web app with #wiring)	Johdotusavustaja: johtojen tarkistuslista 3D-näkymällä ja edistymisellä (tabletti: avaa verkkosovellus osoitteella #wiring)
 Wiring space between devices and ducts	Johdotustila laitteiden ja kourujen välissä
 With a user account of the server; replaces the access token	Palvelimen käyttäjätilillä; korvaa käyttöoikeustokenin
+With daylight	Päivänvalon kanssa
 With everything below it	Kaikkine alla olevineen
 With its middle where the roof was clicked in the 3D view	Keskikohta siinä, missä kattoa napsautettiin 3D-näkymässä
 With the current pages; the approvals so far become void	Nykyisillä sivuilla; tähänastiset hyväksynnät mitätöityvät
@@ -3069,6 +3308,7 @@ Work area {}	Työalue {}
 Work areas	Työalueet
 Workbench	Työpenkki
 Working	Toiminnassa
+Working plane with it in half of the hours	Työtaso sen kanssa puolella tunneista
 Workspaces	Työtilat
 Workspaces for the schematic, the panel layout, the wiring and mounting assistants, the review and the pre-planning.	Työtilat kaaviolle, kaappiasennukselle, johdotus- ja asennusavustajille, kommentoinnille ja esisuunnittelulle.
 Wrap width (mm)	Rivitysleveys (mm)
@@ -3077,6 +3317,8 @@ Writes the program into the project; a running simulation starts at rest with it
 Writing…	Kirjoittaa…
 X {}  Y {} mm · {}	X {}  Y {} mm · {}
 YYYY-MM-DD	VVVV-KK-PP
+Year	Vuosi
+Year of weather of {} read	Säävuosi {} luettu
 You may only view this project.	Voit vain katsella tätä projektia.
 You may only view {}: nothing can be copied into it.	Voit vain katsella kohdetta {}: siihen ei voi kopioida mitään.
 You may review this project: comments, markup and approvals, no other changes.	Voit tarkastaa tämän projektin: kommentit, merkinnät ja hyväksynnät, ei muita muutoksia.
@@ -3115,6 +3357,7 @@ e.g. CAB1, FIELD	esim. CAB1, FIELD
 e.g. EFS	esim. EFS
 e.g. HALL1, PLANT2	esim. HALL1, PLANT2
 e.g. IEC 61355-1 (DCC)	esim. IEC 61355-1 (DCC)
+e.g. LBU	esim. LBU
 e.g. Motors / Star-delta	esim. Moottorit / Tähti-kolmio
 e.g. NAME=Pump; POWER={POWER}	esim. NAME=Pumppu; POWER={POWER}
 e.g. PRD, UTIL	esim. PRD, UTIL
@@ -3126,6 +3369,7 @@ e.g. corp:Engineering	esim. corp:Engineering
 e.g. customer, ERP, PLM	esim. asiakas, ERP, PLM
 e.g. cutout too small, part missing	esim. aukko liian pieni, osa puuttuu
 e.g. de, fr, it	esim. de, fr, it
+e.g. light blue	esim. vaaleansininen
 e.g. round(POWER_KW * 2, 1)	esim. round(POWER_KW * 2, 1)
 e.g. wire too short, terminal missing	esim. johto liian lyhyt, riviliitin puuttuu
 empty	tyhjä
@@ -3184,6 +3428,7 @@ the project data (page list, devices, settings)	projektin tiedot (sivuluettelo, 
 then	niin
 unknown	tuntematon
 unsaved	tallentamaton
+used {} times	käytetty {} kertaa
 value set…	arvojoukko…
 vertical	pystysuora
 with bus cables	väyläkaapeleineen
@@ -3200,6 +3445,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {}  x {} mm, z {} mm, turned {} °	{}  x {} mm, z {} mm, käännetty {} °
 {}  ›  page {}	{}  ›  sivu {}
 {} % (limit {} %)	{} % (raja {} %)
+{} % of the hours of use	{} % käyttötunneista
 {} (and {} more)	{} (ja {} muuta)
 {} (archive)	{} (arkisto)
 {} (built-in)	{} (sisäinen)
@@ -3233,6 +3479,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} already exists on the project server.	{} on jo projektipalvelimella.
 {} are not project files: drop a project file (.oec, .oecz) to open one, a folder opens with File › Open	{} eivät ole projektitiedostoja: avaa projektitiedosto (.oec, .oecz) pudottamalla se; kansio avataan kohdasta Tiedosto › Avaa
 {} are not projects: drop a project file or folder to open one	{} eivät ole projekteja: avaa projekti pudottamalla projektitiedosto tai -kansio
+{} at {}, {}	{} klo {}, {}
 {} attached to {}	{} liitetty koteloon {}
 {} belongs to a split project, a folder of files. Choose that folder to open the project; the browser asks to read its files.	{} kuuluu jaettuun projektiin, joka on tiedostojen kansio. Valitse se kansio avataksesi projektin; selain kysyy luvan lukea sen tiedostot.
 {} bundles, {} branch points	{} nippua, {} haarautumispistettä
@@ -3292,15 +3539,20 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} fits on another face of this enclosure: {}	{} sopii tämän kotelon toiselle sivulle: {}
 {} follows the PLC again	{} seuraa jälleen PLC:tä
 {} found	{} löytyi
+{} from {} to {} o'clock: {} lx	{} klo {}–{}: {} lx
 {} function texts copied	{} toimintotekstiä kopioitiin
 {} generated pages in the project (changes on them are replaced)	{} luotua sivua projektissa (niihin tehdyt muutokset korvataan)
 {} grants on the project	{} myöntöä projektiin
+{} h	{} h
+{} h of sunshine, {} kWh/m² a year on the ground	{} h auringonpaistetta, {} kWh/m² vuodessa maassa
+{} h, at most {} h	{} h, enintään {} h
 {} has no function with a symbol; assign it to a device in its properties	Osalla {} ei ole symbolillista toimintoa; liitä se laitteeseen laitteen ominaisuuksissa
 {} has no page to copy the objects onto.	Kohteessa {} ei ole sivua, jolle objektit voisi kopioida.
 {} has tripped at {} A	{} laukesi virralla {} A
 {} has unsaved changes. Discard them?	Kohteessa {} on tallentamattomia muutoksia. Hylätäänkö ne?
 {} imported into the parts database and added as enclosure {}	{} tuotu osatietokantaan ja lisätty koteloksi {}
 {} imported into the parts database and placed as {}	{} tuotiin osatietokantaan ja sijoitettiin nimellä {}
+{} in emergency operation	{} hätäkäytössä
 {} in {}	{} ({})
 {} installation plan pages added	Lisättyjä asennussuunnitelmasivuja: {}
 {} is in the schematic	{} on kaaviossa
@@ -3321,6 +3573,9 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} items selected	{} kohdetta valittu
 {} items, {} %	{} kohdetta, {} %
 {} links created, {} function texts copied	{} linkkiä luotu, {} toimintotekstiä kopioitu
+{} lm	{} lm
+{} lm, an emergency luminaire: dark while the mains are there	{} lm, turvavalaisin: pimeä verkkovirran ollessa käytössä
+{} m of the route lie outside the rooms of its level or in furniture and are not calculated	{} m reitistä on kerroksensa tilojen ulkopuolella tai kalusteissa, eikä sitä lasketa
 {} m of {} m wired	{} m / {} m johdotettu
 {} m: {} m east, {} m north, {}° from north	{} m: {} m itään, {} m pohjoiseen, {}° pohjoisesta
 {} macro boxes updated	{} makrolaatikkoa päivitettiin
@@ -3401,6 +3656,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} symbols and {} wires generated on page {}	Sivulle {2} luotiin {0} symbolia ja {1} johtoa
 {} takes a number: set it in the PLC program pane	{} ottaa luvun: aseta se PLC-ohjelma-ruudussa
 {} texts changed	{} tekstiä muutettiin
+{} to {} o'clock, {} h a year	{}–{} klo, {} h vuodessa
 {} translations imported	{} käännöstä tuotu
 {} undo steps	Kumoamisvaiheita: {}
 {} unused entries removed	{} käyttämätöntä merkintää poistettu
@@ -3431,6 +3687,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} – {} of {} placed	{} – {}/{} sijoitettu
 {}, freestanding	{}, maa-asennus
 {}, {} (copy of {}, revision {})	{}, {} (kopio projektista {}, revisio {})
+{}: a year made up of typical days	{}: tyypillisistä päivistä koottu vuosi
 {}: click to show its floor plan	{}: napsauta näyttääksesi pohjapiirroksen
 {}: copied to {}	{}: kopioitiin kohteeseen {}
 {}: crimp together with the wire to {}	{}: puristetaan yhdessä johtimen {} kanssa
@@ -3440,6 +3697,8 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {}: nothing to change	{}: ei muutettavaa
 {}: pin {}	{}: nasta {}
 {}: strip {} mm, {}	{}: kuori {} mm, {}
+{}: the daylight of every hour of the year	{}: päivänvalo vuoden jokaiselta tunnilta
+{}: the year of {}	{}: vuosi {}
 {}: {} addresses changed	{}: {} osoitetta muutettu
 {}: {} changes in the open project (not saved yet)	{}: {} muutosta avoimessa projektissa (ei vielä tallennettu)
 {}: {} changes saved	{}: {} muutosta tallennettu

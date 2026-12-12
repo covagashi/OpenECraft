@@ -546,6 +546,9 @@ pub fn function_details(ui: &mut egui::Ui, prj: &Project, st: &mut PropertiesUi,
                 through_label(ui, &d);
                 ui.end_row();
             }
+            ui.label(tr("Potential continues through the poles"));
+            ui.label(if d.passes_potential() { tr("Yes") } else { tr("No") }).on_hover_text(tr("The wires after its poles (1 to 2, 3 to 4, N to N') take the potential before them, with its colour and cross-section: the wire after a circuit breaker is still L1"));
+            ui.end_row();
         });
         ui.label(RichText::new(tr("Property groups")).strong());
         ui.label(d.category.groups().iter().map(|g| g.title()).collect::<Vec<_>>().join(", "));
@@ -599,6 +602,12 @@ pub fn function_details(ui: &mut egui::Ui, prj: &Project, st: &mut PropertiesUi,
             ui.horizontal(|ui| through_field(ui, &mut def, &points));
             ui.end_row();
         }
+        ui.label(tr("Potential continues through the poles"));
+        let mut passes = def.passes_potential();
+        if ui.checkbox(&mut passes, "").on_hover_text(tr("The wires after its poles (1 to 2, 3 to 4, N to N') take the potential before them, with its colour and cross-section: the wire after a circuit breaker is still L1")).changed() {
+            def.pass_potential = Some(passes);
+        }
+        ui.end_row();
         ui.label(tr("Placement scheme"));
         let shown = schemes.iter().find(|s| s.0 == def.scheme).map(|s| s.1.clone()).unwrap_or_else(|| tr("(none)").into());
         egui::ComboBox::from_id_salt("fn_scheme").selected_text(shown).show_ui(ui, |ui| {

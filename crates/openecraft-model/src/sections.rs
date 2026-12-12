@@ -315,6 +315,23 @@ pub fn move_section_to(prj: &mut Project, id: u64, parent: u64, before: Option<u
     Ok(())
 }
 
+/// Moves a section into `parent` (0: top level) before its subsection `before`
+/// (`None`: after them) and keeps its number, unless that is taken there
+/// ([`set_parent`]); the numbers of the other sections stay too. The pages follow.
+pub fn place_section(prj: &mut Project, id: u64, parent: u64, before: Option<u64>) -> Result<(), &'static str> {
+    set_parent(prj, id, parent)?;
+    if before == Some(id) {
+        return Ok(());
+    }
+    let Some(at) = prj.sections.iter().position(|s| s.id == id) else { return Ok(()) };
+    let s = prj.sections.remove(at);
+    let before = before.filter(|b| children(prj, parent).contains(b));
+    let at = before.and_then(|b| prj.sections.iter().position(|s| s.id == b)).unwrap_or(prj.sections.len());
+    prj.sections.insert(at, s);
+    sort_pages(prj);
+    Ok(())
+}
+
 /// The full number a section gets from [`move_section_to`].
 pub fn number_after_move(prj: &Project, id: u64, parent: u64, before: Option<u64>) -> Result<String, &'static str> {
     let mut sim = Project { sections: prj.sections.clone(), pages: Vec::new(), ..Project::default() };

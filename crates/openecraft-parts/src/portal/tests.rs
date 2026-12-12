@@ -404,3 +404,17 @@ fn a_long_facet_keeps_its_most_frequent_values() {
     assert!(counted.iter().any(|v| v.value == "Z-frequent" && v.count == 5), "kept although last in the alphabet");
     assert!(counted.windows(2).all(|w| natural_cmp(&w[0].value, &w[1].value).is_le()));
 }
+
+#[test]
+fn light_distributions_are_files_of_their_own_kind_and_left_out_of_brief_parts() {
+    assert_eq!(AttachmentKind::guess("Downlight 7W.LDT"), AttachmentKind::Photometry);
+    assert_eq!(AttachmentKind::guess("panel.ies"), AttachmentKind::Photometry);
+    assert!(AttachmentKind::ALL.contains(&AttachmentKind::Photometry));
+    assert_eq!(serde_json::from_str::<AttachmentKind>("\"photometry\"").unwrap(), AttachmentKind::Photometry);
+    let part = Part { number: "L1".into(), photometry: Some(crate::Photometry::diffuse(1000.0).into()), ..Default::default() };
+    assert!(brief(&part).photometry.is_none());
+    // Stored with the part; a part without one writes no key.
+    let json = serde_json::to_string(&part).unwrap();
+    assert_eq!(serde_json::from_str::<Part>(&json).unwrap(), part);
+    assert!(!serde_json::to_string(&Part::default()).unwrap().contains("photometry"));
+}

@@ -39,6 +39,30 @@ fn templates_drop_what_belongs_to_one_project() {
     assert_eq!(filled.info.id.len(), 36);
 }
 
+#[test]
+fn templates_keep_the_revision_and_the_date() {
+    // Drawing sets that count revisions 0, 1, 2 (#832).
+    let mut prj = Project::new_default();
+    (prj.info.revision, prj.info.date) = ("0".into(), "2026-12-11".into());
+    let t = save_as(&prj, "Rev test", "");
+    assert_eq!((t.info.revision.as_str(), t.info.date.as_str()), ("0", "2026-12-11"));
+    let t = Project::from_json(&t.to_json()).unwrap();
+    let new = instantiate(&t, "Line 1", "2026-12-20", &BTreeMap::new()).unwrap();
+    assert_eq!((new.info.revision.as_str(), new.info.date.as_str()), ("0", "2026-12-20"));
+    assert_eq!(crate::revision::next_name(&new), "0", "the first release");
+    let edited = from_template(&t, "", "");
+    assert_eq!((edited.info.revision.as_str(), edited.info.date.as_str()), ("0", "2026-12-11"), "the template opened to be changed");
+
+    // A project with released revisions passes on the one it started at.
+    crate::revision::create(&mut prj, "0", "2026-12-11", "", "", false);
+    crate::revision::create(&mut prj, "1", "2026-12-12", "", "", false);
+    assert_eq!(prj.info.revision, "1");
+    let t = as_template(&prj);
+    assert!(t.revisions.is_empty());
+    assert_eq!(t.info.revision, "0");
+    assert_eq!(from_template(&builtin("Machine").unwrap(), "", "").info.revision, "A", "the bundled ones start at A");
+}
+
 fn given(pairs: &[(&str, &str)]) -> BTreeMap<String, String> {
     pairs.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect()
 }

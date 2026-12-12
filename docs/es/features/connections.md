@@ -7,16 +7,31 @@ Cómo reciben las conexiones su cable, su color, su sección y su número, y có
 **Definiciones de potencial** (*Conexiones › Potenciales…*): tipo (L, N, PE, CC +/−,
 señal), tensión, color de hilo (códigos IEC 60757) y sección por potencial; los ajustes
 predefinidos IEC 60204-1 (maquinaria, proyectos nuevos) e IEC 60445 (colores de fase).
-Los hilos sin color / sección propios los toman del potencial de su conexión (también
+Los hilos sin color / sección propios los toman de un hilo dibujado unido a ellos (o
+continuado por un punto de interrupción), y si no del potencial de su conexión (también
 detrás de bornes), y si no del valor predeterminado del proyecto para conexiones sin
-potencial definido; los conductores de cable conservan los valores del cable. Las
-propiedades del hilo muestran el valor automático y de dónde viene; lo usan las listas
+potencial definido; los conductores de cable conservan los valores del cable.
+Una conexión sin potencial propio toma el anterior a los polos de un aparato (nunca un conductor de protección) cuya
+definición de función lo transmite (*El potencial continúa a través de los polos*: por
+defecto interruptores automáticos, fusibles, interruptores diferenciales, guardamotores,
+relés de sobrecarga, interruptores principales y contactos principales, un contador por
+los pares que atraviesa la corriente), de modo que el hilo después de un interruptor
+automático sigue siendo L1; los valores puestos a mano allí son los de la derivación y
+no se notifican como diferencias.
+Las propiedades del hilo muestran el valor automático y de dónde viene; lo usan las listas
 de hilos, el cableado del armario, el llenado de canaletas, las punteras, los mazos y
 el marcado. La comprobación notifica GNYE fuera de los conductores de protección y PE
 en otros colores, valores manuales que difieren de la definición y potenciales sin
 definición. *Ver › Colores de los hilos* (se guarda con el proyecto) dibuja los hilos en
 su color en el esquema y en la exportación PDF / SVG; los hilos bicolores como GNYE se
 dibujan discontinuos en su segundo color.
+Los *códigos de color del proyecto* (en la misma ventana, o `set_wire_color_code`)
+completan los de IEC 60757, cada uno con su nombre y el color con el que se dibuja, por
+ejemplo `LBU` azul claro para el neutro y `DBU` azul oscuro para los circuitos de mando
+DC; se aceptan allí donde se indica un color de hilo (hilos, potenciales, valor por
+defecto, dos colores como `WH/LBU`) y las listas de hilos, las etiquetas de hilos y el
+marcado los muestran tal como están escritos. Un código que usan hilos o potenciales no
+se puede eliminar.
 
 ## Cables
 

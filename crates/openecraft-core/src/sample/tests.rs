@@ -360,3 +360,285 @@ fn mounting_planes_example_shows_its_wires_and_sheets() {
     assert_eq!(crate::production::holes_on(e, &prj.parts, Face::Plate).iter().filter(|h| h.item == pl.id).count(), 4);
     assert!(crate::panel::validate(&prj, e).is_empty(), "{:#?}", crate::panel::validate(&prj, e));
 }
+
+#[test]
+fn office_lighting_example_reaches_what_its_rooms_ask_for() {
+    use crate::lighting::{self, arrange};
+    let (prj, _) = checked("office_lighting");
+    assert_eq!(prj.pages.iter().map(|p| p.kind).collect::<Vec<_>>().len(), 3);
+    assert!(matches!(prj.pages[1].kind, PageKind::InstallationPlan(_)) && prj.pages[2].kind == PageKind::Report(ReportKind::Lighting.into()));
+    assert!(lighting::problems(&prj).is_empty());
+    for office_lighting::Room { name, usage, luminaire: part, field: (columns, rows), .. } in office_lighting::ROOMS {
+        let ri = prj.layout.enclosures.iter().position(|e| e.name == name).unwrap();
+        let e = &prj.layout.enclosures[ri];
+        let target = lighting::target(&e.lighting).unwrap();
+        assert_eq!(target.lux, lighting::use_of(usage).unwrap().lux);
+        let c = lighting::calculate(&prj, ri).unwrap();
+        assert!(c.meets(&target), "{name}: {:.0} lx, uniformity {:.2}", c.average, c.uniformity);
+        assert_eq!((c.lights, c.dark, c.estimated), (columns * rows, 0, false), "{name}");
+
+        // The field is the one Arrange finds for the room: no smaller one is enough.
+        let field = arrange::field(&prj, ri, part, None, false).unwrap();
+        assert_eq!((field.columns, field.rows, field.reached), (columns, rows, true), "{name}");
+        let hung: Vec<[f32; 2]> = lighting::luminaires(&prj, ri).iter().map(|l| l.at).collect();
+        assert_eq!(hung.len(), field.places.len());
+        assert!(hung.iter().zip(&field.places).all(|(a, b)| (a[0] - b[0]).abs() < 1.0 && (a[1] - b[1]).abs() < 1.0), "{name}: {hung:?}");
+        assert!((field.average - c.average).abs() < 0.5, "{name}: the field promised {} lx", field.average);
+
+        // Reference: no light is lost or made. What the surfaces of the room take up is
+        // the luminous flux of the luminaires that is left with the maintenance factor.
+        let l = &e.lighting;
+        let mut glass = false;
+        let taken: f64 = c
+            .patches
+            .iter()
+            .map(|patch| {
+                let [a, b, _, d] = patch.corners;
+                let (u, v) = ([b[0] - a[0], b[1] - a[1], b[2] - a[2]], [d[0] - a[0], d[1] - a[1], d[2] - a[2]]);
+                let cross = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+                let area = f64::from((cross[0] * cross[0] + cross[1] * cross[1] + cross[2] * cross[2]).sqrt());
+                // A little behind a side of a piece of furniture lies the furniture.
+                let [x, z, up] = [0, 1, 2].map(|k| (patch.corners.iter().map(|q| q[k]).sum::<f32>() / 4.0 - patch.normal[k] * 0.002) * 1000.0);
+                let own = lighting::furniture::holding(e, [x, up, z]).and_then(|id| e.obstructions.iter().find(|o| o.id == id));
+                let reflectance = own.map_or(if patch.normal[2] > 0.5 { l.floor } else if patch.normal[2] < -0.5 { l.ceiling } else { l.walls }, |o| o.reflectance);
+                // Glass sends less back than the wall it lies in, and nothing sends more.
+                assert!(patch.reflectance <= reflectance + 1e-6 && (patch.reflectance == reflectance || patch.normal[2].abs() < 0.5), "{name}: {} of {reflectance}", patch.reflectance);
+                glass |= patch.reflectance < reflectance - 0.1;
+                area * f64::from(patch.lux) * f64::from(1.0 - patch.reflectance)
+            })
+            .sum();
+        assert_eq!(glass, name != "+CO1", "{name}: the windows are dark panes in the walls");
+        let left = c.flux * f64::from(l.maintenance);
+        assert!((taken / left - 1.0).abs() < 0.03, "{name}: {taken:.0} lm taken up of {left:.0} lm");
+
+        // Every desk and the table is a task area that reaches what its room asks for,
+        // with the band around it.
+        assert_eq!(c.tasks.len(), e.task_areas.len());
+        for t in &c.tasks {
+            let around = t.around.unwrap();
+            assert_eq!(t.target, Some(lighting::Target { ugr: 0.0, ..target }), "{name} {}", t.name);
+            assert_eq!(t.meets(), Some(true), "{name} {}: {:.0} lx, uniformity {:.2}; around it {:.0} lx, {:.2}", t.name, t.average, t.uniformity, around[0], around[1]);
+            assert!(t.points >= 12 && t.height == 0.75, "{name} {}", t.name);
+        }
+
+        // The luminaires do not glare more than the use allows: at the observers of the
+        // office, at assumed seats in the rooms without.
+        let g = c.glare.as_ref().unwrap();
+        assert_eq!((g.unrated, g.meets(), c.meets_glare()), (None, Some(true), Some(true)), "{name}: UGR {:?}", g.ugr());
+        assert_eq!((g.limit, g.assumed), (f64::from(target.ugr), e.observers.is_empty()), "{name}");
+        assert!(g.ugr().unwrap() < g.limit - 2.0 && g.ugr().unwrap() > 10.0, "{name}: UGR {:?}", g.ugr());
+        if !g.assumed {
+            assert_eq!(g.seats.iter().map(|s| s.id).collect::<Vec<_>>(), e.observers.iter().map(|o| o.id).collect::<Vec<_>>());
+        }
+    }
+    // An observer at every desk of the office, looking across it.
+    let office = prj.layout.enclosures.iter().find(|e| e.name == "+OF1").unwrap();
+    assert_eq!(office.observers.len(), office_lighting::DESKS.len());
+    for (o, desk) in office.observers.iter().zip(office_lighting::DESKS) {
+        let ahead = if o.angle == 90.0 { 1.0 } else { -1.0 };
+        assert!(o.x == desk[0] && (o.z + ahead * office_lighting::SEAT - desk[1]).abs() < 0.5 && [90.0, 270.0].contains(&o.angle), "{o:?}");
+    }
+    let furnished = |name: &str| prj.layout.enclosures.iter().find(|e| e.name == name).map(|e| (e.obstructions.len(), e.task_areas.len()));
+    assert_eq!((furnished("+OF1"), furnished("+CO1"), furnished("+MR1")), (Some((office_lighting::DESKS.len() + 1, office_lighting::DESKS.len())), Some((0, 0)), Some((1, 1))));
+
+    // Reference: with black surfaces the illuminance at every point of the open-plan
+    // office is the sum over its panels by the inverse square law, each with a beam of
+    // its own (intensity flux (n + 1) / 2 pi straight down, falling with the cosine to
+    // the power n).
+    let mut black = prj.clone();
+    let ri = black.layout.enclosures.iter().position(|e| e.name == "+OF1").unwrap();
+    // Without the furniture: it reflects too, and the shelf takes points of the plane.
+    black.layout.enclosures[ri].obstructions.clear();
+    black.layout.enclosures[ri].task_areas.clear();
+    let l = &mut black.layout.enclosures[ri].lighting;
+    (l.ceiling, l.walls, l.floor) = (0.0, 0.0, 0.0);
+    let (plane, maintenance) = (f64::from(l.plane) / 1000.0, f64::from(l.maintenance));
+    let c = lighting::calculate(&black, ri).unwrap();
+    let panels = lighting::luminaires(&black, ri);
+    let law = |q: [f64; 2]| -> f64 {
+        panels
+            .iter()
+            .map(|p| {
+                let h = f64::from(p.height) / 1000.0 - plane;
+                let d2 = h * h + (f64::from(p.at[0]) / 1000.0 - q[0]).powi(2) + (f64::from(p.at[1]) / 1000.0 - q[1]).powi(2);
+                let n = f64::from(office_lighting::PANEL_BEAM);
+                maintenance * f64::from(office_lighting::PANEL_FLUX) * (n + 1.0) / (2.0 * std::f64::consts::PI) * (h / d2.sqrt()).powf(n + 1.0) / d2
+            })
+            .sum()
+    };
+    let points = c.grid.points();
+    assert!(points.len() > 50);
+    let mut worst: f64 = 0.0;
+    for &i in &points {
+        let (got, want) = (f64::from(c.values[i]), law(c.grid.point(i)));
+        worst = worst.max((got / want - 1.0).abs());
+    }
+    assert!(worst < 0.03, "a point is {:.1} % off the inverse square law", worst * 100.0);
+    let mean = points.iter().map(|&i| law(c.grid.point(i))).sum::<f64>() / points.len() as f64;
+    assert!((c.average / mean - 1.0).abs() < 0.01, "{:.1} lx on average, {mean:.1} lx by the law", c.average);
+    assert!(c.reflected.abs() < 1e-6);
+
+    // The report lists the three rooms and below each its task areas, each reaching
+    // what it asks for.
+    let table = openecraft_i18n::with_lang(openecraft_i18n::Lang::En, || lighting::report::table(&prj));
+    let rows: Vec<(&str, &str, &str, &str)> = table.rows.iter().map(|r| (r[0].as_str(), r[1].as_str(), r[6].as_str(), r[11].as_str())).collect();
+    let want = [
+        ("+OF1", "Office", "16.3", "Reached"),
+        ("+OF1: Desk 1", "", "", "Reached"),
+        ("+OF1: Desk 2", "", "", "Reached"),
+        ("+OF1: Desk 3", "", "", "Reached"),
+        ("+OF1: Desk 4", "", "", "Reached"),
+        ("+CO1", "Corridor", "23.0", "Reached"),
+        ("+MR1", "Meeting room", "16.0", "Reached"),
+        ("+MR1: Table", "", "", "Reached"),
+        ("Escape route 1", "Escape route", "", "Reached"),
+        ("+OF1", "Open area", "", "Reached"),
+        ("+OF1", "Daylight factor", "", "Reached"),
+        ("+MR1", "Daylight factor", "", "Reached"),
+    ];
+    assert_eq!(rows, want);
+    assert!(table.rows.iter().all(|r| r.len() == 12));
+}
+
+#[test]
+fn office_lighting_example_keeps_its_escape_route_lit() {
+    use crate::lighting::emergency;
+    let (prj, _) = checked("office_lighting");
+    assert!(emergency::problems(&prj).is_empty(), "{:?}", emergency::problems(&prj).iter().map(|i| i.message()).collect::<Vec<_>>());
+    // One route, through the office and the corridor, with a luminaire at its door, its
+    // bend and its exit.
+    let routes = emergency::routes(&prj);
+    let [route] = &routes[..] else { panic!("{} routes", routes.len()) };
+    let room = |name: &str| prj.layout.enclosures.iter().position(|e| e.name == name).unwrap();
+    assert_eq!(route.rooms, vec![room("+OF1"), room("+CO1")]);
+    assert!(route.meets() && route.minimum >= emergency::ROUTE.lux && route.band >= emergency::ROUTE.lux * emergency::BAND_SHARE, "{} {}", route.minimum, route.band);
+    assert!(route.ratio().is_some_and(|r| r <= emergency::ROUTE.ratio), "{:?}", route.ratio());
+    let kinds: Vec<_> = route.places.iter().map(|p| (p.kind, p.lit)).collect();
+    assert_eq!(kinds.iter().filter(|(_, lit)| !lit).count(), 0, "{kinds:?}");
+    assert!(kinds.iter().any(|(k, _)| *k == emergency::PlaceKind::Door) && kinds.iter().any(|(k, _)| *k == emergency::PlaceKind::Exit), "{kinds:?}");
+    assert!((route.length - 6.7).abs() < 0.5, "{}", route.length);
+    // It leaves the office through its door: where the door is in the wall to the corridor.
+    let (office, door) = (&prj.layout.enclosures[room("+OF1")], emergency::first_line(&prj.layout.enclosures[room("+OF1")])[1]);
+    let opening = office.items.iter().find(|i| i.opening == crate::model::panel::Opening::Door).unwrap();
+    assert!((door[1] - office.depth).abs() < 1.0 && (door[0] - 7500.0).abs() < opening.w, "{door:?}");
+    assert_eq!(kinds.iter().filter(|(k, _)| *k == emergency::PlaceKind::Bend).count(), 2, "{kinds:?}");
+
+    // The office is the open area: every second panel shines, the others are dark.
+    assert_eq!(emergency::rooms(&prj), vec![room("+OF1")]);
+    let c = emergency::calculate(&prj, room("+OF1")).expect("office");
+    assert!(c.emergency() && c.lights == 6 && emergency::open_meets(&c), "{} lights, {} to {} lx", c.lights, c.minimum, c.maximum);
+    assert!(c.minimum >= emergency::OPEN.lux && c.flux == f64::from(6.0 * office_lighting::PANEL_UNIT), "{} lx, {} lm", c.minimum, c.flux);
+    // The usual lighting does not know of it: the same field, the same light.
+    let usual = crate::lighting::calculate(&prj, room("+OF1")).expect("office");
+    assert!(!usual.emergency() && usual.lights == 12);
+    // The report lists the route and the open area below the rooms.
+    let table = crate::lighting::report::table(&prj);
+    let names: Vec<&str> = table.rows.iter().map(|r| r[0].as_str()).collect();
+    assert!(names.contains(&"Escape route 1") && table.rows.iter().any(|r| r[1] == "Open area"), "{names:?}");
+}
+
+#[test]
+fn office_lighting_example_has_daylight() {
+    use crate::lighting::daylight;
+    let (prj, _) = checked("office_lighting");
+    let room = |name: &str| prj.layout.enclosures.iter().position(|e| e.name == name).unwrap();
+    // The office and the meeting room ask for what gives 300 lx in half of the daylight
+    // hours of the place, 2.2 %; the corridor asks for none.
+    assert_eq!(daylight::of_place(&prj.layout.daylight).map(|d| daylight::written(f64::from(d))), Some("2.2".to_string()));
+    assert_eq!(daylight::rooms(&prj), vec![room("+OF1"), room("+MR1")]);
+    assert!(daylight::problems(&prj).is_empty());
+    for (name, windows) in [("+OF1", 4), ("+MR1", 1)] {
+        let (ri, e) = (room(name), &prj.layout.enclosures[room(name)]);
+        let panes = daylight::panes(&prj, ri);
+        assert!(panes.len() == windows && panes.iter().all(|p| p.open && p.wall > 0), "{name}: {panes:?}");
+        let c = daylight::calculate(&prj, ri).expect(name);
+        // Lit from one side: bright at the windows, half of the plane above what is asked for.
+        assert!(c.kind == crate::lighting::SceneKind::Daylight && daylight::meets(&c, daylight::target(&prj.layout.daylight, &e.lighting)), "{name}: {} % on half of the plane", c.median);
+        assert!(c.median > 2.4 && c.median < c.average && c.average < 6.0 && c.minimum > 0.5 && c.maximum > 8.0 && c.maximum < 20.0, "{name}: {} to {} %, {} on average", c.minimum, c.maximum, c.average);
+    }
+    // The corridor lies between the rooms: no window of its own.
+    assert!(daylight::panes(&prj, room("+CO1")).is_empty());
+    let rows = openecraft_i18n::with_lang(openecraft_i18n::Lang::En, || crate::lighting::report::daylight_rows(&prj));
+    assert_eq!(rows.iter().map(|r| (r.name.as_str(), r.kind.as_str(), r.required.as_str(), r.verdict)).collect::<Vec<_>>(), [("+OF1", "Daylight factor", "2.2 % on half of the working plane: 300 lx at 13900 lx outside", crate::lighting::report::Verdict::Reached), ("+MR1", "Daylight factor", "2.2 % on half of the working plane: 300 lx at 13900 lx outside", crate::lighting::report::Verdict::Reached)]);
+    // With the luminaires on under an overcast sky of 10 000 lx the office has both lights.
+    let (night, day) = (crate::lighting::calculate(&prj, room("+OF1")).unwrap(), daylight::calculate(&prj, room("+OF1")).unwrap());
+    let both = crate::lighting::result::with_daylight(&night, &day, f64::from(prj.layout.daylight.outside)).unwrap();
+    assert!(prj.layout.daylight.outside == 10_000.0 && both.average > night.average + 300.0 && both.minimum > night.minimum + 80.0, "{} lx after {} lx", both.average, night.average);
+}
+
+#[test]
+fn office_lighting_example_has_daylight_over_a_year() {
+    use crate::lighting::{weather, year, SceneKind};
+    let (prj, _) = checked("office_lighting");
+    let room = |name: &str| prj.layout.enclosures.iter().position(|e| e.name == name).unwrap();
+    // A year made up of typical days where the building stands; the median of the place
+    // is the one stated, not that of this year.
+    let w = prj.layout.weather.as_ref().unwrap();
+    let sum = weather::summary(w).unwrap();
+    assert!(w.hours.name.is_empty() && w.place == "Berlin" && w.latitude == office_lighting::LATITUDE as f32 && w.zone == 1.0);
+    assert!(sum.sunshine > 1200 && sum.sunshine < 2600 && sum.global > 800.0 && sum.global < 1400.0, "{sum:?}");
+    assert_eq!(prj.layout.daylight.median, office_lighting::MEDIAN_OUTSIDE);
+    // The meeting room on the north side, in use from 8 to 18 o'clock on five days: its
+    // window gives it the 500 lx it asks for in part of those hours, near the window
+    // in most; the sun reaches it only early and late in summer.
+    let y = year::calculate(&prj, room("+MR1")).unwrap();
+    assert_eq!((y.target, y.times.hours(), y.used, y.lowered), (500.0, 2610, 2610, None));
+    assert!(y.autonomy > 10.0 && y.autonomy < 60.0 && y.half > 0.0 && y.half < 0.6, "{} %, {} of the plane", y.autonomy, y.half);
+    assert!((y.bands.iter().sum::<f64>() - 1.0).abs() < 1e-6 && y.bands[1] > 0.5 && y.bands[2] < 0.05, "{:?}", y.bands);
+    assert!(y.sun[0] < 150.0 && y.sun[1] < 400.0, "{:?} h of sun", y.sun);
+    let [autonomy, sun] = &y.maps;
+    assert!(autonomy.kind == SceneKind::Autonomy && sun.kind == SceneKind::SunHours && autonomy.maximum > 2.0 * autonomy.minimum && autonomy.maximum <= 100.0);
+    assert!((autonomy.average - y.autonomy).abs() < 1e-3);
+    // Its window glares at the assumed seats nearest to it, in some of the hours of use.
+    let worst = y.glare.worst().unwrap();
+    assert!(y.glare.assumed && y.glare.seats.len() > 4 && worst.share > 0.02 && worst.share < 0.4 && y.glare.seats.iter().any(|s| s.share < worst.share), "{:?}", y.glare);
+    // Noon in June is brighter than noon in December, and the nights are dark.
+    assert!(y.at(172, 12) > 2.0 * y.at(355, 12) && y.at(355, 12) > 0.0 && y.at(172, 1) == 0.0);
+    // The office to the south has blinds: its year knows the hours they are lowered in.
+    assert!(year::Run::new(&prj, room("+OF1")).is_some_and(|run| run.steps() == 2 * crate::lighting::dome::PATCHES + 2));
+    // The corridor has no window: its year is dark.
+    let dark = year::calculate(&prj, room("+CO1")).unwrap();
+    assert_eq!((dark.autonomy, dark.sun, dark.most()), (0.0, [0.0; 2], 0.0));
+}
+
+#[test]
+fn office_lighting_example_has_the_sun_of_a_morning_in_march() {
+    use crate::lighting::{daylight, sun, SceneKind};
+    let (prj, _) = checked("office_lighting");
+    let room = |name: &str| prj.layout.enclosures.iter().position(|e| e.name == name).unwrap();
+    // Berlin on 21 March at ten: the sun stands in the south-east, a third of the way up.
+    let place = sun::place(&prj).unwrap();
+    assert_eq!((place.latitude, place.longitude, place.zone), (office_lighting::LATITUDE, office_lighting::LONGITUDE, 1.0));
+    let at = sun::of_moment(&prj).unwrap();
+    assert!(at.altitude > 28.0 && at.altitude < 34.0 && at.azimuth > 135.0 && at.azimuth < 150.0, "{at:?}");
+    assert!(sun::problems(&prj).is_empty());
+    // It shines into the office through the windows to the south, not into the meeting
+    // room on the north side; the corridor has no window.
+    let (office, meeting) = (daylight::calculate_at_moment(&prj, room("+OF1")).unwrap(), daylight::calculate_at_moment(&prj, room("+MR1")).unwrap());
+    assert!(office.kind == SceneKind::Moment && !office.sunlit.is_empty() && meeting.sunlit.is_empty());
+    assert!(office.maximum > 10_000.0 && office.average > 2.0 * meeting.average && meeting.maximum < 5000.0 && meeting.minimum > 50.0, "{} and {} lx", office.average, meeting.average);
+    assert_eq!(daylight::calculate_at_moment(&prj, room("+CO1")).unwrap().maximum, 0.0);
+    let hours = |name: &str| sun::hours(&prj, room(name), 3, 21).unwrap();
+    assert!(hours("+OF1") > 6.0 && hours("+MR1") == 0.0 && hours("+CO1") == 0.0, "{} h and {} h", hours("+OF1"), hours("+MR1"));
+    // The windows to the south have venetian blinds half lowered: the patches end where
+    // the blinds begin, and without them more comes in.
+    let blinds = &prj.layout.enclosures[room("+OF1")].blinds;
+    assert!(blinds.len() == 3 && blinds.iter().all(|b| b.kind == crate::model::lighting::BlindKind::Slats && b.lowered == office_lighting::BLINDS));
+    assert_eq!((office.blinds.len(), meeting.blinds.len()), (3, 0));
+    let mut bare = prj.clone();
+    bare.layout.enclosures[room("+OF1")].blinds.clear();
+    let open = daylight::calculate_at_moment(&bare, room("+OF1")).unwrap();
+    assert!(open.average > 1.2 * office.average && open.blinds.is_empty() && !open.sunlit.is_empty(), "{} lx without, {} lx with", open.average, office.average);
+    // The glare from the windows at the desks: the blinds keep it below what is noticed.
+    let (with, without) = (office.window_glare.as_ref().unwrap(), open.window_glare.as_ref().unwrap());
+    let desks = prj.layout.enclosures[room("+OF1")].observers.len();
+    assert!(!with.assumed && with.seats.len() == desks && desks > 0 && meeting.window_glare.as_ref().is_some_and(|g| g.assumed && !g.seats.is_empty()));
+    let (worst, bare_worst) = (with.worst().unwrap(), without.worst().unwrap());
+    assert!(worst.class() == crate::lighting::window_glare::Class::Imperceptible && bare_worst.dgp > worst.dgp, "{worst:?} {bare_worst:?}");
+    // The sheet of the office says so.
+    let notes = openecraft_i18n::with_lang(openecraft_i18n::Lang::En, || crate::lighting::report::moment_notes(&prj, room("+OF1")));
+    assert!(notes.len() == 3 && notes[0].starts_with("Daylight on 03-21 at 10:00, Clear sky: ") && notes[0].contains(" h"), "{notes:?}");
+    assert_eq!(notes[1], "Blinds are lowered at 3 of the 4 windows to the sky");
+    assert!(notes[2].starts_with("The glare from the windows at the seat with the most: DGP 0.") && notes[2].ends_with(", imperceptible"), "{notes:?}");
+    assert_eq!(crate::lighting::report::moment_notes(&prj, room("+MR1")).len(), 2);
+}

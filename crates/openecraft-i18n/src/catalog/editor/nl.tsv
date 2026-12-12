@@ -1,6 +1,7 @@
 # English<TAB>Nederlands – the editor (openecraft/) and its shell, session and views (openecraft-shell, -session, -canvas) (texts without a line are shown in English). Sorted by the English text: cargo run -p openecraft-i18n --example tidy
    |  Potential {}	   |  Potentiaal {}
   (built-in)	  (ingebouwd)
+(as the room)	(als de ruimte)
 (choose a part)	(kies een artikel)
 (choose)	(kiezen)
 (custom size)	(aangepast formaat)
@@ -35,7 +36,11 @@
 0 = not limited	0 = onbeperkt
 0 = rated diversity factor of IEC 61439-1, table 101	0 = nominale gelijktijdigheidsfactor volgens IEC 61439-1, tabel 101
 0 = typical value of the rated power	0 = typische waarde voor het nominale vermogen
+0: by the size of the room	0: naar de grootte van de ruimte
 0: no wrapping	0: geen tekstterugloop
+0: that of the use	0: dat van het gebruik
+0: that of the use or of the room	0: dat van het gebruik of van de ruimte
+0: the slats lie flat; 90: closed, the outer edge down; below 0: the outer edge up	0: de lamellen liggen vlak; 90: gesloten, de buitenrand omlaag; onder 0: de buitenrand omhoog
 1 cable duct	1 kabelgoot
 1 connection drawn automatically	1 verbinding automatisch getekend
 1 device	1 apparaat
@@ -61,6 +66,7 @@ A DXF or DWG of another trade under the drawing: linked to its file, kept as an 
 A baseline needs a name	Een baseline heeft een naam nodig
 A baseline stores the whole project (pages, devices, parts, settings). Releasing a revision stores one.	Een baseline slaat het hele project op (pagina's, apparaten, artikelen, instellingen). Bij het vrijgeven van een revisie wordt er een opgeslagen.
 A board designed in KiCad as a device box with a connection point for every pin of its connectors, from its netlist	Een in KiCad ontworpen printplaat als apparaatbox met een aansluitpunt voor elke pen van de connectoren, op basis van de netlijst
+A box that shades the light and reflects it	Een kast die het licht afschermt en weerkaatst
 A bug report takes along what the import knows about the file; the file itself is not sent.	Een foutmelding neemt mee wat de import over het bestand weet; het bestand zelf wordt niet verzonden.
 A cable gland for every cable that leaves an enclosure and finds no free gland that takes it	Een kabelwartel voor elke kabel die een kast verlaat en geen vrije wartel vindt die hem opneemt
 A cable of the bus type for every connection without cable	Een kabel van het bustype voor elke verbinding zonder kabel
@@ -96,6 +102,7 @@ A profile needs a name that no other profile has	Een profiel heeft een naam nodi
 A project definition based on this one, with its own defaults and scheme	Een projectdefinitie op basis van deze, met eigen standaardwaarden en schema
 A project file opened from the file manager opens instead. Unsaved changes of the last session are never dropped without asking.	Een projectbestand dat vanuit bestandsbeheer wordt geopend, opent in plaats daarvan. Niet-opgeslagen wijzigingen van de laatste sessie worden nooit zonder te vragen verworpen.
 A project folder is a folder of files: the browser cannot open it. Convert it to a project file (.oec) first.	Een projectmap is een map met bestanden: de browser kan deze niet openen. Converteer deze eerst naar een projectbestand (.oec).
+A rectangle where the light is calculated on its own and has to reach values of its own	Een rechthoek waar het licht apart wordt berekend en eigen waarden moet halen
 A reference point at the origin of the plant	Een referentiepunt in de oorsprong van de installatie
 A report block generates the pages of a report, e.g. one terminal diagram per strip, and updates them.	Een rapportblok genereert de pagina's van een rapport, bijv. één klemmenplan per klemmenstrook, en werkt ze bij.
 A scenario operates devices, lets time pass and says what is expected; the project check plays every scenario.	Een scenario bedient apparaten, laat tijd verstrijken en zegt wat er wordt verwacht; de projectcontrole speelt elk scenario af.
@@ -115,6 +122,7 @@ AI assistant	AI-assistent
 API key of the service	API-sleutel van de dienst
 APPROVED	GOEDGEKEURD
 About OpenECraft	Over OpenECraft
+About the vertical, clockwise on the plan	Om de verticaal, rechtsom op de plattegrond
 Above the floor	Boven de vloer
 Above the project name	Boven de projectnaam
 Accept as checked	Accepteren als gecontroleerd
@@ -129,14 +137,18 @@ Add an AI service	AI-dienst toevoegen
 Add control point	Steunpunt toevoegen
 Add filter	Filter toevoegen
 Add folder…	Map toevoegen…
+Add furniture	Meubilair toevoegen
 Add group	Groep toevoegen
 Add missing parts of the example catalog	Ontbrekende artikelen van de voorbeeldcatalogus toevoegen
+Add observer	Waarnemer toevoegen
 Add pane	Paneel toevoegen
 Add part…	Artikel toevoegen…
+Add point	Punt toevoegen
 Add profile for this connector	Profiel voor deze connector toevoegen
 Add property	Eigenschap toevoegen
 Add rule	Regel toevoegen
 Add sort key	Sorteersleutel toevoegen
+Add task area	Taakgebied toevoegen
 Add the facing cutout in {}	De tegenoverliggende uitsparing in {} toevoegen
 Add the missing ones	Ontbrekende toevoegen
 Add to device	Aan apparaat toevoegen
@@ -150,11 +162,16 @@ Additional power loss	Extra vermogensverlies
 Address scheme	Adresschema
 Addresses and sign-in of the servers are set in their panes:	Adressen en aanmelding van de servers worden in hun panelen ingesteld:
 Adds / replaces all parts of the local database on the server	Voegt alle artikelen van de lokale database toe aan de server / vervangt ze
+Adds a point one metre beyond the exit: the new exit	Voegt een punt een meter voorbij de uitgang toe: de nieuwe uitgang
+Adds a task area on its top, as large as it; it moves with it	Voegt een taakgebied op de bovenkant toe, even groot; het beweegt mee
+Adds a task area to the room picked in the lighting view, on top of the piece of furniture picked: a rectangle where the light is calculated on its own and has to reach the values of its use	Voegt een taakgebied toe aan de ruimte die in de verlichtingsweergave is gekozen, op het gekozen meubel: een rechthoek waar het licht apart wordt berekend en de waarden van zijn gebruik moet halen
 Adds all lines of the project texts to the dictionary	Voegt alle regels van de projectteksten toe aan het woordenboek
+Adds an escape route to the level of the room picked in the lighting view, from the middle of the room to its door: its points are dragged from there, a double click on it adds one. Its light in emergency operation is calculated on its centre line	Voegt een vluchtroute toe aan het niveau van de ruimte die in de verlichtingsweergave is gekozen, van het midden van de ruimte tot zijn deur: de punten worden vandaar versleept, een dubbelklik erop voegt er een toe. Het licht in noodbedrijf wordt op de hartlijn berekend
 Adds new parts and updates existing ones in the local parts database	Voegt nieuwe artikelen toe en werkt bestaande bij in de lokale artikeldatabase
 Adds parts that only exist in the project to the database	Voegt artikelen die alleen in het project bestaan toe aan de database
 Adds the identifiers used on pages and in device tags	Voegt de aanduidingen toe die op pagina's en in apparaataanduidingen worden gebruikt
 Adds the project files and archives of a folder and its subfolders	Voegt de projectbestanden en archieven van een map en de submappen ervan toe
+Adds up the prices per currency in the total row below the last row of the report	Telt de prijzen per valuta op in de totaalregel onder de laatste regel van het rapport
 Adds user defined properties, function definitions and schemes of a property library file	Voegt door de gebruiker gedefinieerde eigenschappen, functiedefinities en schema's van een eigenschappenbibliotheekbestand toe
 Affected pages ({})	Betrokken pagina's ({})
 Agent	Agent
@@ -185,6 +202,7 @@ All other points of the name	Alle andere punten met de naam
 All pages	Alle pagina's
 All pages in the simulated state (PDF)	Alle pagina's in de gesimuleerde toestand (PDF)
 All report pages	Alle rapportpagina's
+All the way down	Helemaal omlaag
 All user symbols as library file	Alle gebruikerssymbolen als bibliotheekbestand
 All wires of this potential are highlighted.	Alle draden van deze potentiaal zijn gemarkeerd.
 Allow	Toestaan
@@ -226,13 +244,14 @@ Approvals needed	Benodigde goedkeuringen
 Approved	Goedgekeurd
 Approving needs an approver; you are \"{}\".	Alleen een goedkeurder kan goedkeuren; jij bent \"{}\".
 Arc	Boog
-Archive	Archief
 Archive and version	Archief en versie
 Archive project…	Project archiveren…
 Arms	Armen
+Arrange	Rangschikken
 Array	Veld
 As a click on the page: a switch changes over, a push button is pressed for a moment	Zoals een klik op de pagina: een schakelaar schakelt om, een drukknop wordt kort ingedrukt
 As defined by the check	Zoals gedefinieerd door de controle
+As set all year	Zoals het hele jaar ingesteld
 As set for the project	Zoals ingesteld voor het project
 As the rules say ({})	Volgens de regels ({})
 Ask	Vragen
@@ -253,6 +272,7 @@ Assign to existing device	Aan bestaand apparaat toewijzen
 Assign to harness	Aan kabelboom toewijzen
 Assign wires: select them in the schematic › Assign to cable.	Draden toewijzen: selecteer ze in het schema › Aan kabel toewijzen.
 Asynchronous motors on the mains add to the highest short-circuit current (IEC 60909-0)	Asynchrone motoren aan het net verhogen de hoogste kortsluitstroom (IEC 60909-0)
+At a moment	Op een moment
 At least, mm (0: any)	Minstens, mm (0: willekeurig)
 At most, mm (0: any)	Hoogstens, mm (0: willekeurig)
 At the bottom of the page	Onder aan de pagina
@@ -272,11 +292,13 @@ Automatic accessories	Automatische toebehoren
 Automatic configuration	Automatische configuratie
 Automatic placement	Automatische plaatsing
 Automatic: {}	Automatisch: {}
+Average	Gemiddeld
 Avoid:	Vermijden:
 Back	Terug
 Back to its automatic place	Terug naar de automatische plaats
 Back to main window	Terug naar het hoofdvenster
 Back to the project (Esc)	Terug naar het project (Esc)
+Back to what the part of the window says, or to the usual values	Terug naar wat het artikel van het raam zegt, of naar de gebruikelijke waarden
 Back-up up to (kA)	Back-up tot (kA)
 Background	Achtergrond
 Ballast	Ballast
@@ -292,13 +314,20 @@ Bayed	Gekoppeld
 Bayed to the neighbouring enclosure: no side panel, a baying kit instead	Gekoppeld aan de naastgelegen behuizing: geen zijwand, in plaats daarvan een koppelset
 Bayed to the right of	Rechts gekoppeld aan
 Becomes section {}	Wordt sectie {}
+Below the ceiling	Onder het plafond
 Below the symbol	Onder het symbool
 Bend radius	Buigradius
 Bend radius cables	Buigradius kabels
 Bend radius in drag chains	Buigradius in sleepkettingen
 Bend radius tubes	Buigradius slangen
 Bend radius wires	Buigradius draden
+Bends without an emergency luminaire within {} m: {}	Bochten zonder noodarmatuur binnen {} m: {}
+Beside those of IEC 60757, e.g. LBU light blue and DBU dark blue; accepted wherever a wire colour is.	Naast die van IEC 60757, bijv. LBU lichtblauw en DBU donkerblauw; geldig overal waar een draadkleur wordt opgegeven.
 Between section and page number	Tussen sectie en paginanummer
+Blinds	Zonwering
+Blinds as set	Zonwering zoals ingesteld
+Blinds lowered	Zonwering neergelaten
+Blinds over the year	Zonwering over het jaar
 Block {}	Blok {}
 Blocked	Geblokkeerd
 Bonding conductor	Vereffeningsleider
@@ -346,6 +375,10 @@ Cable {}: {} cores assigned	Kabel {}: {} aders toegewezen
 Cables and pipes are routed again in the background; until then the 3D view shows their earlier routes.	Kabels en leidingen worden op de achtergrond opnieuw gerouteerd; tot dan toont de 3D-weergave hun eerdere routes.
 Cables and tubes	Kabels en slangen
 Cables…	Kabels…
+Calculate in the Lighting tab starts the calculation again	Berekenen op het tabblad Verlichting start de berekening opnieuw
+Calculating the daylight of a year	Daglicht van een jaar berekenen
+Calculating the lighting	Verlichting berekenen
+Calculation	Berekening
 Calculations	Berekeningen
 Calling {}…	{} wordt aangeroepen…
 Cancel / select tool / clear selection	Annuleren / gereedschap kiezen / selectie opheffen
@@ -476,6 +509,7 @@ Click while moving	Klik tijdens het verplaatsen
 Click, or drag it into the page	Klik erop of sleep het naar de pagina
 Clicked at x {} mm, z {} mm in the floor plan of the building: a new roof window or PV array goes there.	Geklikt bij x {} mm, z {} mm in de plattegrond van het gebouw: daar komt een nieuw dakraam of PV-veld.
 Clipboard	Klembord
+Clockwise on the plan: 0 looks along x	Rechtsom op de plattegrond: 0 kijkt langs x
 Close door	Deur sluiten
 Close page tab	Paginatabblad sluiten
 Close project	Project sluiten
@@ -491,8 +525,10 @@ Collaboration	Samenwerking
 Collect texts from the project	Teksten uit het project verzamelen
 Collision classes	Botsingsklassen
 Colour / cross-section	Kleur / doorsnede
+Colour codes of the project	Kleurcodes van het project
 Colour of the items without their own	Kleur van de elementen zonder eigen kleur
 Colour the cable ducts by their fill level	Kabelgoten kleuren volgens hun vullingsgraad
+Colours	Kleuren
 Column	Kolom
 Column / row strips	Kolom- / rijstroken
 Column labels	Kolomlabels
@@ -626,6 +662,7 @@ Cutout {} × {} mm	Uitsparing {} × {} mm
 Cutting allowance per end	Snijtoeslag per uiteinde
 Cycle time	Cyclustijd
 DC leads	DC-kabels
+DGP {}, {}	DGP {}, {}
 DRAFT	CONCEPT
 DRAFT, FOR APPROVAL and APPROVED in the current language; nothing once released	CONCEPT, TER GOEDKEURING en GOEDGEKEURD in de huidige taal; niets na vrijgave
 DWG import failed: {}	DWG-import mislukt: {}
@@ -636,6 +673,12 @@ DXF imported as page {}: {} drawing elements, {} texts	DXF geïmporteerd als pag
 DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	DXF geïmporteerd als pagina {}: {} tekenelementen, {} teksten (niet geïmporteerd: {})
 Dash-dot	Streep-punt
 Dashed	Gestreept
+Day	Dag
+Daylight	Daglicht
+Daylight at the moment	Daglicht op het moment
+Daylight autonomy	Daglichtautonomie
+Daylight of the plot	Daglicht van het perceel
+Daylight over the year	Daglicht over het jaar
 Dead	Spanningsloos
 Decimals	Decimalen
 Default	Standaard
@@ -736,8 +779,11 @@ Digits	Cijfers
 Dimension	Maatvoering
 Directed T-junction: where three wires meet, names the device the two wires of the connection start from and the order of their targets	Gericht T-stuk: waar drie draden samenkomen, benoemt het het apparaat waar de twee draden van de verbinding beginnen en de volgorde van hun doelen
 Directed crossing: connects the two wires crossing there; each end of its line is wired straight on first and across second	Gerichte kruising: verbindt de twee draden die er kruisen; elk uiteinde van zijn lijn wordt eerst rechtdoor en dan dwars bedraad
+Direction in a chain	Richting in de keten
 Direction of grid north, counter-clockwise seen from above from the rear of the plant (-z)	Richting van het roosternoorden, van boven gezien tegen de klok in vanaf de achterkant van de installatie (-z)
+Direction of view	Kijkrichting
 Direction the modules face, counter-clockwise seen from above (0: towards the front)	Richting waarin de modules wijzen, tegen de klok in van boven gezien (0: naar voren)
+Dirt on the glass	Vuil op het glas
 Discard draft	Concept negeren
 Disconnection of distribution circuits	Uitschakeling van verdeelstroomkringen
 Disconnection of final circuits	Uitschakeling van eindgroepen
@@ -745,6 +791,7 @@ Distance	Afstand
 Distance from devices, rails and busbars	Afstand tot apparaten, rails en stroomrails
 Distance of signals and fluids from power	Afstand van signalen en fluïda tot vermogen
 Distance of the opening from the left end of the wall, seen from inside the room	Afstand van de opening tot het linkeruiteinde van de wand, gezien vanuit de ruimte
+Distance of the points	Afstand van de punten
 Distance of the sheet from the face it is parallel to: the length of the stand-offs of a plate	Afstand van de plaat tot het vlak waaraan ze evenwijdig is: de lengte van de afstandsbouten van een plaat
 Distance to cable ducts	Afstand tot kabelgoten
 Distance to the plate edge	Afstand tot de plaatrand
@@ -775,6 +822,7 @@ Door open	Deur open
 Door opening angle	Openingshoek van de deur
 Door: {} devices, {} cutouts	Deur: {} apparaten, {} uitsparingen
 Doors closed	Deuren gesloten
+Doors without an emergency luminaire within {} m: {}	Deuren zonder noodarmatuur binnen {} m: {}
 Dot	Punt
 Double door	Dubbele deur
 Double-click	Dubbelklik
@@ -877,6 +925,9 @@ Ellipse	Ellips
 Embed as document page	Insluiten als documentpagina
 Embeds a file (PDF, Word, Excel, image …) as a page	Sluit een bestand (PDF, Word, Excel, afbeelding …) in als pagina
 Embeds the file in the project (replaces the current one)	Sluit het bestand in het project in (vervangt het huidige)
+Emergency	Nood
+Emergency lighting	Noodverlichting
+Emergency unit	Noodunit
 Enclosure system	Behuizingssysteem
 Enclosure {} added	Behuizing {} toegevoegd
 Enclosure {} added in room {}	Behuizing {} toegevoegd in ruimte {}
@@ -891,6 +942,8 @@ Enter coordinates…	Coördinaten invoeren…
 Entry	Item
 Esc	Esc
 Estimated air temperature in front of the mounting plate (power loss of the devices, climate)	Geschatte luchttemperatuur voor de montageplaat (verliesvermogen van de apparaten, klimaat)
+Estimated from the luminous flux of its part	Geschat uit de lichtstroom van zijn artikel
+Evenness	Gelijkmatigheid
 Every change of the assistant is an undo step of its own	Elke wijziging van de assistent is een eigen stap ongedaan maken
 Every command of the editor and of the plugins by name	Elke opdracht van de editor en van de plugins op naam
 Every connection gets one number for all its wires; the two sides of a terminal are separate connections.	Elke verbinding krijgt één nummer voor al haar draden; de twee zijden van een klem zijn afzonderlijke verbindingen.
@@ -947,6 +1000,7 @@ Field	Veld
 Field (name, description, company, creator, date, revision) or project property	Veld (name, description, company, creator, date, revision) of projecteigenschap
 Field cables	Veldkabels
 Field length	Veldlengte
+Field of luminaires	Armaturenveld
 Field widths and rows of meter and distribution cabinets	Veldbreedtes en rijen van meter- en verdeelkasten
 Field; tech:<name> for tech data of parts, prop:<name> for project properties	Veld; tech:<name> voor technische gegevens van artikelen, prop:<name> voor projecteigenschappen
 Fields	Velden
@@ -975,6 +1029,7 @@ Finish or cancel the drawing, then back to selecting	Tekenen afronden of annuler
 Finished changes of a project opened from the project server are saved to it by themselves; input under way is saved once it is finished. Locks are kept. Save (Ctrl+S) still saves at once.	Voltooide wijzigingen van een project dat van de projectserver is geopend, worden daar vanzelf opgeslagen; lopende invoer wordt opgeslagen zodra die is voltooid. Vergrendelingen blijven behouden. Opslaan (Ctrl+S) slaat nog steeds direct op.
 First row	Eerste rij
 Fit all plastic covers	Alle kunststof afdekkingen aanbrengen
+Fit level	Niveau passend maken
 Fit page	Pagina passend maken
 Fits {}	Past op {}
 Fitted	Aangebracht
@@ -993,6 +1048,7 @@ For	Voor
 For pages that choose none; before the plot frame's title block and the project default.	Voor pagina's die er geen kiezen; vóór het titelblok van het plotkader en de projectstandaard.
 For parts without Stock length; longer profiles have to be joined	Voor artikelen zonder Stock length; langere profielen moeten worden samengevoegd
 For parts without temperature data (Max temperature, Operating temperature); 0: not checked	Voor artikelen zonder temperatuurgegevens (Max temperature, Operating temperature); 0: niet gecontroleerd
+For the daylight at a moment; the daylight factor is calculated without them	Voor het daglicht op een moment; de daglichtfactor wordt zonder deze berekend
 For the import into EPLAN parts management (P_ARTICLE_* attributes, texts in en_US)	Voor de import in het EPLAN-artikelbeheer (P_ARTICLE_*-attributen, teksten in en_US)
 For the pages of all sections: . gives C.1, nothing C1	Voor de pagina's van alle secties: . geeft C.1, niets geeft C1
 Form	Vorm
@@ -1023,10 +1079,13 @@ From a region that contains it	Van een gebied dat het bevat
 From a template file…	Uit een sjabloonbestand…
 From row to row; 0: free of shade in winter	Van rij tot rij; 0: schaduwvrij in de winter
 From the 3D routing	Uit de 3D-routering
+From the arrow	Volgens de pijl
 From the function definition	Uit de functiedefinitie
 From the left end	Vanaf het linkeruiteinde
+From the light the surfaces of the room reflect to the eyes	Uit het licht dat de oppervlakken van de ruimte naar de ogen weerkaatsen
 From the part data	Uit de artikelgegevens
 From the standard {}: copy it to change it	Uit norm {}: kopieer het om het te wijzigen
+From the start to the exit, in the floor plan of the building; in the lighting view they are dragged, a double click on the route adds one	Van het begin tot de uitgang, in de plattegrond van het gebouw; in de verlichtingsweergave worden ze versleept, een dubbelklik op de route voegt er een toe
 From the top left corner of the drawing area	Vanaf de linkerbovenhoek van het tekengebied
 From – to	Van – tot
 From: {}	Van: {}
@@ -1038,6 +1097,9 @@ Function text of the functions in this column that have none of their own (devic
 Function texts	Functieteksten
 Functions of the parts	Functies van de artikelen
 Functions of the project data not placed yet	Functies van de projectgegevens die nog niet geplaatst zijn
+Furniture	Meubilair
+Furniture and task areas	Meubilair en taakgebieden
+Furniture, task areas and observers	Meubilair, taakgebieden en waarnemers
 Further devices	Verdere apparaten
 Further project settings	Overige projectinstellingen
 Gap	Tussenruimte
@@ -1062,6 +1124,10 @@ Getting started	Aan de slag
 Give new ID	Nieuwe ID geven
 Gives the devices whose letters do not fit the code of their class (all their functions); a tag that is taken gets the next number	Geeft de apparaten waarvan de letters niet passen de code van hun klasse (al hun functies); een aanduiding die al bezet is, krijgt het volgende nummer
 Gives the project folder a new project ID, e.g. a folder copied by hand that is to be a project of its own	Geeft de projectmap een nieuwe project-ID, bijv. een met de hand gekopieerde map die een eigen project moet worden
+Gives the windows of the room picked a common blind, lowers or raises their blinds or takes them away; the daylight at a moment is calculated with them	Geeft de ramen van de gekozen ruimte een gangbare zonwering, laat hun zonwering neer of op, of neemt die weg; het daglicht op een moment wordt ermee berekend
+Glare	Verblinding
+Glare from the windows	Verblinding door de ramen
+Glass	Glas
 Global variable list with direct addresses for CODESYS, TwinCAT and others	Globale variabelenlijst met directe adressen voor CODESYS, TwinCAT en andere
 Go back to before this request: the project and the chat	Terug naar de toestand vóór deze aanvraag: het project en de chat
 Go on working locally; Save saves to a local file	Lokaal verder werken; Opslaan slaat op in een lokaal bestand
@@ -1087,6 +1153,7 @@ Group in the symbol list, e.g. your company	Groep in de symboollijst, bijvoorbee
 Group the devices by their type (%, the type number of their part)	De apparaten groeperen op type (%, het typenummer van hun artikel)
 Groups shown	Getoonde groepen
 HEATER=yes	VERWARMING=ja
+Half down	Half omlaag
 Hardware configuration and PLC tags for TIA Portal and other PLC tools	Hardwareconfiguratie en PLC-variabelen voor TIA Portal en andere PLC-tools
 Harness {} cannot be told from another one by its tag: rename it	Kabelboom {} is aan zijn tag niet van een andere te onderscheiden: hernoem hem
 Harness {} has blanks around its tag: remove them	Kabelboom {} heeft spaties rond zijn tag: verwijder ze
@@ -1100,10 +1167,13 @@ Height above sea level	Hoogte boven zeeniveau
 Height above the floor	Hoogte boven de vloer
 Height above the mounting plate	Hoogte boven de montageplaat
 Height above the plate	Hoogte boven de plaat
+Height of its lower edge above the floor: a shelf on a wall, a cabinet that hangs	Hoogte van zijn onderkant boven de vloer: een plank aan een wand, een hangende kast
+Height of the eyes	Hoogte van de ogen
 Height of the lower edge of the modules above the ground	Hoogte van de onderrand van de modules boven de grond
 Height of the plinth, 0 without plinth	Hoogte van de sokkel, 0 zonder sokkel
 Height of the rod above the covering	Hoogte van de staaf boven de dakbedekking
 Height of the test joints above the ground	Hoogte van de meetverbindingen boven maaiveld
+Height of the working plane above the floor	Hoogte van het werkvlak boven de vloer
 Heights above floor (IEC 60204-1)	Hoogten boven vloer (IEC 60204-1)
 Held while clicking, moving or scrolling. Ctrl is Cmd on macOS.	Ingedrukt bij klikken, verplaatsen of scrollen. Ctrl is Cmd op macOS.
 Help	Help
@@ -1137,12 +1207,18 @@ Hose defaults and PCT loops of the pre-planning	Standaardwaarden voor slangen en
 Hose number	Slangnummer
 Hoses and pipes	Slangen en buizen
 Hoses rated below it are errors; 0 = not checked	Slangen met een lagere drukklasse zijn fouten; 0 = niet gecontroleerd
+Hours of sun	Zonuren
+Hours of use	Gebruiksuren
+Hours with glare from the windows	Uren met verblinding door de ramen
 How far inside the outer walls	Hoe ver binnen de buitenmuren
+How far it hangs below the ceiling	Hoe ver het onder het plafond hangt
 How far outside the outer walls	Hoe ver buiten de buitenmuren
+How far the blind is lowered from the upper edge of the window	Hoe ver de zonwering is neergelaten vanaf de bovenkant van het raam
 How far the enclosure door opens in the 3D view of the panel layout	Hoe ver de kastdeur opengaat in de 3D-weergave van de kastindeling
 How fast the time of the simulation runs: slower to watch relays and timers	Hoe snel de tijd van de simulatie loopt: langzamer om relais en tijdrelais te volgen
 How the leaf opens: hinged at its left or right edge (seen from inside the room), into or out of the room, or sliding along the wall	Hoe het blad opent: scharnieren aan de linker- of rechterrand (gezien vanuit de ruimte), de ruimte in of uit, of schuivend langs de wand
 How the wire is terminated at this end; by default as chosen for the connection point or its device, otherwise as the layout sets ferrules	Hoe de draad aan dit uiteinde wordt afgewerkt; standaard zoals gekozen voor het aansluitpunt of zijn apparaat, anders zoals de layout adereindhulzen instelt
+How thick the outer walls of the room are: the openings of its windows are as deep and hide part of the sky	Hoe dik de buitenwanden van de ruimte zijn: de openingen van de ramen zijn even diep en verbergen een deel van de hemel
 How wires jump over the wires they cross, how T-connections are marked and whether moved items route their connections anew	Hoe draden over de gekruiste draden springen, hoe T-verbindingen gemarkeerd worden en of verplaatste elementen hun verbindingen opnieuw leggen
 IP / bus address	IP- / busadres
 ISO 639-1 language code	Taalcode volgens ISO 639-1
@@ -1150,6 +1226,7 @@ Identifiers	Aanduidingen
 Identifiers in use that are not defined are reported by the check.	Gebruikte aanduidingen die niet zijn gedefinieerd, worden door de controle gemeld.
 Identifiers of the structure management	Aanduidingen van het structuurbeheer
 Identifying letters	Kenletters
+Illuminance outside	Verlichtingssterkte buiten
 Image drawn when the part has no picture	Afbeelding die getekend wordt als het artikel geen afbeelding heeft
 Images (PNG, JPEG)	Afbeeldingen (PNG, JPEG)
 Image…	Afbeelding…
@@ -1188,8 +1265,11 @@ Imported {} title blocks and {} report schemes	{} titelblokken en {} rapportsche
 Imported {}. Not imported: {}	{} geïmporteerd. Niet geïmporteerd: {}
 Importing {} from the parts server…	{} wordt van de artikelserver geïmporteerd…
 Import…	Importeren…
+In a chain an incoming point refers to the previous page, an outgoing one to the next. From the arrow: to the right or down is outgoing.	In een keten verwijst een inkomend punt naar de vorige pagina, een uitgaand punt naar de volgende. Volgens de pijl: naar rechts of naar beneden is uitgaand.
 In development: not released yet	In ontwikkeling: nog niet uitgebracht
+In emergency operation	In noodbedrijf
 In every section counting starts again after the section number (2.3.1).	In elke sectie begint de telling opnieuw na het sectienummer (2.3.1).
+In half of the hours	In de helft van de uren
 In review	In beoordeling
 In strip order; PE and other non-numeric terminals keep their designation	In volgorde van de klemmenstrook; PE en andere niet-numerieke klemmen behouden hun benaming
 In the browser only services that allow requests from web pages work (Anthropic does; for Ollama set OLLAMA_ORIGINS).	In de browser werken alleen diensten die aanvragen van webpagina's toestaan (Anthropic doet dat; stel voor Ollama OLLAMA_ORIGINS in).
@@ -1199,6 +1279,7 @@ In the middle of the front or right slope, on a flat roof tilted towards the fro
 In the project	In het project
 In the structure of the current page	In de structuur van de huidige pagina
 Include manually set numbers	Handmatig ingestelde nummers meenemen
+Incoming point	Inkomend punt
 Increment	Stapgrootte
 Index	Index
 Indices	Indices
@@ -1239,6 +1320,8 @@ Invert horizontally	Horizontaal omkeren
 Invert the direction of panning by scrolling	Richting van verschuiven door scrollen omkeren
 Invert vertically	Verticaal omkeren
 Inverter or charge controller (devices with PV input data)	Omvormer of laadregelaar (apparaten met PV-ingangsgegevens)
+Isolines	Isolijnen
+It stands through the working plane: the points in it are no part of the plane	Het staat dwars door het werkvlak: de punten erin maken geen deel uit van het vlak
 It takes the place of the bundled template of this name.	Deze vervangt de meegeleverde sjabloon met deze naam.
 Items copied: {}	Gekopieerde elementen: {}
 Items copied: {} (devices left out: {}, a device is placed once)	Gekopieerde elementen: {} (weggelaten apparaten: {}, een apparaat wordt maar één keer geplaatst)
@@ -1248,6 +1331,8 @@ Items on the layer	Elementen op de laag
 Items pasted: {}	Geplakte elementen: {}
 Items with an anchor keep it; the others are inserted relative to the click.	Elementen met een verankering behouden die; de andere worden ten opzichte van de klik ingevoegd.
 Items, devices, placements, connections, wires and documents in one JSON file for systems without a connector	Artikelen, apparaten, plaatsingen, verbindingen, draden en documenten in één JSON-bestand voor systemen zonder connector
+Its middle band is half as wide; a wider route is an open area or several routes	Zijn middenband is half zo breed; een bredere route is een open ruimte of meerdere routes
+Its middle in the floor plan of the room	Zijn midden in de plattegrond van de ruimte
 Its pages and subsections go to the section above	De pagina's en subsecties gaan naar de bovenliggende sectie
 Its pages replace the pages taken out	De pagina's ervan vervangen de afgesplitste pagina's
 Join collinear wires	Draden op één lijn samenvoegen
@@ -1263,6 +1348,7 @@ Keep on this page	Op deze pagina bewaren
 Keep sub-pages (3.a, 3.1) with the page before	Subpagina's (3.a, 3.1) bij de vorige pagina houden
 Keep the degree of protection	Beschermingsgraad behouden
 Keep the key in the credential store of the system; otherwise it lasts until the editor closes	Sleutel bewaren in de referentieopslag van het systeem; anders geldt hij tot de editor sluit
+Keep the luminaires on the ceiling	De armaturen op het plafond houden
 Keep this route when recalculating, as long as it is still possible	Deze route behouden bij het herberekenen, zolang dat nog mogelijk is
 Keeps the page where it is: cross references and jumps from the navigators open their target in a second page	Houdt de pagina waar ze is: kruisverwijzingen en sprongen vanuit de navigators openen hun doel in een tweede pagina
 Kept changes	Bewaarde wijzigingen
@@ -1284,6 +1370,7 @@ Labeling scheme	Markeringsschema
 Landscape	Liggend
 Large dot	Grote punt
 Larger texts and buttons for a touch screen at the workbench	Grotere teksten en knoppen voor een aanraakscherm aan de werkbank
+Largest	Grootste
 Largest mesh	Grootste maas
 Last save confirmed by the project server: {}	Laatste door de projectserver bevestigde opslag: {}
 Last {} s	Laatste {} s
@@ -1329,6 +1416,10 @@ Level {} added to building {}; new rooms go onto it	Verdieping {} toegevoegd aan
 Level {} of building {}	Verdieping {} van gebouw {}
 Levels	Verdiepingen
 Library	Bibliotheek
+Lighting calculation: the rooms of a level with their luminaires and the calculated illuminance as a map	Verlichtingsberekening: de ruimtes van een niveau met hun armaturen en de berekende verlichtingssterkte als kaart
+Lighting data	Verlichtingsgegevens
+Lighting results	Verlichtingsresultaten
+Lighting view	Verlichtingsweergave
 Lightning protection	Bliksembeveiliging
 Lightning protection of building {}	Bliksembeveiliging van gebouw {}
 Like two fingers	Zoals twee vingers
@@ -1375,8 +1466,15 @@ Looking for updates…	Zoeken naar updates…
 Looks for a new release of OpenECraft on GitHub; Settings › Updates decides whether it is installed in the background	Zoekt op GitHub naar een nieuwe versie van OpenECraft; Instellingen › Updates bepaalt of die op de achtergrond wordt geïnstalleerd
 Loop	Lus
 Lower edge	Onderrand
+Lowered	Neergelaten
 Lowest fault current	Laagste foutstroom
 Lowest: the highest open-circuit voltage	Laagste: de hoogste nullastspanning
+Luminaires that shine in emergency operation: {}	Armaturen die in noodbedrijf branden: {}
+Luminaires that shine, and those that stay dark for lack of data	Armaturen die branden, en die die donker blijven door een gebrek aan gegevens
+Luminaires: {} ({} × {}), {} lx on average, but the uniformity is only {}	Armaturen: {} ({} × {}), {} lx gemiddeld, maar de gelijkmatigheid is slechts {}
+Luminaires: {} ({} × {}), {} lx on average, uniformity {}	Armaturen: {} ({} × {}), {} lx gemiddeld, gelijkmatigheid {}
+Luminance of the background	Luminantie van de achtergrond
+Luminous flux this luminaire gives in emergency operation with an emergency unit of its own, whatever its part says; 0: as its part says	Lichtstroom die dit armatuur in noodbedrijf geeft met een eigen noodunit, wat zijn artikel ook zegt; 0: zoals zijn artikel zegt
 Macro boxes	Macrokaders
 Macro boxes ({})	Macrokaders ({})
 Macro saved to the library	Macro opgeslagen in de bibliotheek
@@ -1389,6 +1487,7 @@ Main part of the device	Hoofdartikel van het apparaat
 Main working window	Hoofdwerkvenster
 Make the selected elements of this project equal to the compared ones	De geselecteerde elementen van dit project gelijkmaken aan de vergeleken elementen
 Maker	Fabrikant
+Makes a year up for the place of the plot of clear, partly cloudy and overcast days: enough to compare rooms, not the weather of the place	Stelt een jaar samen voor de plaats van het perceel uit heldere, half bewolkte en bewolkte dagen: genoeg om ruimtes te vergelijken, niet het weer van de plaats
 Makes the current page content of the option	Maakt de huidige pagina tot inhoud van de optie
 Makes the text of the user interface lighter in the dark theme and darker in the light theme	Maakt de tekst van de gebruikersinterface lichter in het donkere thema en donkerder in het lichte thema
 Manage plugins	Plugins beheren
@@ -1418,6 +1517,7 @@ Measure	Meten
 Measure in the site plan: click two points for the distance, how far east and north and the direction from north	Meten in de situatietekening: klik op twee punten voor de afstand, hoe ver naar het oosten en noorden en de richting vanaf het noorden
 Measured	Gemeten
 Measures against common cause failure (at least 65 points)	Maatregelen tegen uitval door een gemeenschappelijke oorzaak (minstens 65 punten)
+Median illuminance outside	Mediaan van de verlichtingssterkte buiten
 Merge a symbol library file	Een symboolbibliotheekbestand samenvoegen
 Merged with the parts already known: {}	Samengevoegd met al bekende artikelen: {}
 Message	Bericht
@@ -1425,6 +1525,7 @@ Messages	Meldingen
 Messages ({})	Meldingen ({})
 Messages of this session	Meldingen van deze sessie
 Middle	Midden
+Middle band	Middenband
 Middle button	Middelste knop
 Middle of the PV array in the floor plan of the building	Midden van het PV-veld in de plattegrond van het gebouw
 Middle of the PV array in the plant	Midden van het PV-veld in de installatie
@@ -1442,6 +1543,8 @@ Modifier keys	Combinatietoetsen
 Module area	Moduleoppervlak
 Module part; its size comes from the part	Moduleartikel; de grootte komt van het artikel
 Modules on top of each other on a table	Modules boven elkaar op een tafel
+Moment	Moment
+Month	Maand
 Motions	Bewegingen
 Motor protection switches, circuit breakers and other main functions list their auxiliary contacts	Motorbeveiligingsschakelaars, vermogensschakelaars en andere hoofdfuncties tonen hun hulpcontacten
 Motors feed the short circuit	Motoren voeden de kortsluiting
@@ -1513,6 +1616,7 @@ New building	Nieuw gebouw
 New cable	Nieuwe kabel
 New change request	Nieuw wijzigingsverzoek
 New chat	Nieuwe chat
+New colour code	Nieuwe kleurcode
 New cover sheet	Nieuw voorblad
 New devices get the letters of the scheme; the check compares the tags with it	Nieuwe apparaten krijgen de letters van het schema; de controle vergelijkt de aanduidingen ermee
 New document page…	Nieuwe documentpagina…
@@ -1577,6 +1681,8 @@ Next wire	Volgende draad
 No PLC cards in the project.	Geen PLC-kaarten in het project.
 No PLC inputs / outputs placed.	Geen PLC-in- / uitgangen geplaatst.
 No accessories: glands, connectors, shield clamps … go into the bill of materials and are checked against the cable.	Geen toebehoren: wartels, connectors, afschermklemmen … komen in de stuklijst en worden gecontroleerd op de kabel.
+No blind	Geen zonwering
+No blinds	Geen zonwering
 No bus systems.	Geen bussystemen.
 No busbar	Geen rail
 No cable passage to {}: wires to it are not routed	Geen kabeldoorvoer naar {}: draden daarheen worden niet gerouteerd
@@ -1591,6 +1697,7 @@ No differences to {}.	Geen verschillen met {}.
 No document embedded	Geen document ingesloten
 No dot: plain T	Geen punt: gewone T
 No earth electrode yet: a foundation earth electrode in the foundation slab, a ring earth electrode round the walls or earth rods.	Nog geen aardelektrode: een funderingsaarde in de vloerplaat, een ringaarde rond de muren of aardpennen.
+No emergency luminaire within {} m of the exit	Geen noodarmatuur binnen {} m van de uitgang
 No enclosure yet – create one with New enclosure, or a room for cabinets with New room.	Nog geen behuizing – maak er een met Nieuwe behuizing, of een ruimte voor kasten met Nieuwe ruimte.
 No fault	Geen fout
 No field cables: place the enclosures and field devices at nodes of the route network.	Geen veldkabels: plaats de behuizingen en veldapparaten bij knooppunten van het tracénetwerk.
@@ -1604,6 +1711,7 @@ No inverter	Geen omvormer
 No jump: plain crossing, connections have dots	Geen sprong: gewone kruising, verbindingen hebben punten
 No local recovery copy of these changes has been written yet	Er is nog geen lokale herstelkopie van deze wijzigingen geschreven
 No longer reported	Wordt niet meer gemeld
+No luminaire for the ceiling with a light distribution or a luminous flux is known	Er is geen armatuur voor het plafond met een lichtverdeling of een lichtstroom bekend
 No macros yet. Select items in a schematic and save them as a macro.	Nog geen macro's. Selecteer elementen in een schema en sla ze op als macro.
 No modules: plug in PLC cards of the schematic.	Geen modules: plaats PLC-kaarten uit het schema.
 No numbers for	Geen nummers voor
@@ -1622,6 +1730,7 @@ No project is open: open or create one	Er is geen project geopend: open of maak 
 No projects. Add a folder with project files.	Geen projecten. Voeg een map met projectbestanden toe.
 No report pages to output	Geen rapportpagina's om uit te voeren
 No revision yet. Changes are tracked from the first revision on.	Nog geen revisie. Wijzigingen worden vanaf de eerste revisie bijgehouden.
+No rooms: draw the rooms in the layout space and place luminaires on their ceilings	Geen ruimtes: teken de ruimtes in de lay-outruimte en plaats armaturen op hun plafonds
 No routed wires: place the devices in the panel layout.	Geen gerouteerde draden: plaats de apparaten in de kastlay-out.
 No saved workspaces yet.	Nog geen opgeslagen werkruimten.
 No segments yet: add one, or import a CSV / Excel file.	Nog geen segmenten: voeg er een toe of importeer een CSV- / Excel-bestand.
@@ -1637,6 +1746,9 @@ No voltage: no source reaches this wire	Geen spanning: geen bron bereikt deze dr
 Node	Knooppunt
 None – draw it with the redline / greenline tools of the toolbar.	Geen – teken ze met de redline- / greenline-gereedschappen van de werkbalk.
 None – editing a page or the project data locks it.	Geen – als je een pagina of de projectgegevens bewerkt, worden die vergrendeld.
+None: it stays dark	Geen: het blijft donker
+None: no daylight comes into the room	Geen: er komt geen daglicht in de ruimte
+None: the room is calculated empty	Geen: de ruimte wordt leeg berekend
 Not a page template file: {}	Geen paginasjabloonbestand: {}
 Not a point: type x y, @dx dy, @length<angle or !x y	Geen punt: typ x y, @dx dy, @lengte<hoek of !x y
 Not a symbol library: {}	Geen symboolbibliotheek: {}
@@ -1674,15 +1786,21 @@ Numbering	Nummering
 Numbers removed from {} wires	Nummers van {} draden verwijderd
 Numeric	Numeriek
 Object	Object
+Observer	Waarnemer
 Of the outer diameter, as laid fixed	Van de buitendiameter, vast gelegd
 Of the outer diameter; pipes are bent with elbows of one and a half diameters	Van de buitendiameter; buizen worden gebogen met bochten van anderhalve diameter
+Off: over a year of weather the blinds are as set in the hours in which the sun shines on the working plane, and raised in the others. On: they stay as set all year	Uit: over een weerjaar is de zonwering zoals ingesteld in de uren waarin de zon op het werkvlak schijnt, en omhoog in de andere. Aan: ze blijft het hele jaar zoals ingesteld
+Off: the clocks run in the time zone the longitude of the plot lies in. On: what they are ahead of UTC is typed, summer time counted in	Uit: de klokken lopen in de tijdzone waarin de lengtegraad van het perceel ligt. Aan: hoeveel ze voorlopen op UTC wordt ingetypt, zomertijd meegerekend
 Offer it again	Opnieuw aanbieden
 Offset from one row to the next: downwards for lists, sideways for rows side by side	Verschuiving van de ene rij naar de volgende: omlaag voor lijsten, zijwaarts voor rijen naast elkaar
 Older version: {}	Oudere versie: {}
 Ollama (on this computer)	Ollama (op deze computer)
 On a touch screen and a trackpad. Pan only: pinching does not zoom; zoom only: scrolling with two fingers on a trackpad zooms too, where the system tells trackpads apart. One finger works like the left mouse button.	Op een touchscreen en een trackpad. Alleen verschuiven: knijpen zoomt niet; alleen zoomen: scrollen met twee vingers op een trackpad zoomt ook, waar het systeem trackpads herkent. Eén vinger werkt als de linkermuisknop.
 On a touch screen; trackpads leave three-finger gestures to the system.	Op een touchscreen; trackpads laten gebaren met drie vingers aan het systeem.
+On a wall: it is moved in the layout space	Op een wand: het wordt in de lay-outruimte verplaatst
+On half of the working plane	Op de helft van het werkvlak
 On startup	Bij het starten
+On the centre line, straight from the luminaires that shine in emergency operation	Op de hartlijn, rechtstreeks van de armaturen die in noodbedrijf branden
 On the roof, joined to the air-termination conductors; move it to its place	Op het dak, verbonden met de opvanggeleiders; verplaats hem naar zijn plaats
 One leaf	Eén vleugel
 One level down	Eén niveau omlaag
@@ -1754,6 +1872,7 @@ Opening	Opening
 Opening angle of the door in the 3D view	Openingshoek van de deur in de 3D-weergave
 Opening in the mounting plate / door: click two corners (round: in the properties)	Opening in montageplaat / deur: klik op twee hoeken (rond: in de eigenschappen)
 Opening {}…	{} openen…
+Openings	Openingen
 Opens	Opent
 Opens its properties (in the 3D view: turns the view to it)	Opent de eigenschappen (in de 3D-weergave: draait de weergave ernaartoe)
 Opens the downloaded disk image: drag OpenECraft into Applications	Opent de gedownloade schijfkopie: sleep OpenECraft naar Apps
@@ -1778,6 +1897,8 @@ Other values ({})	Overige waarden ({})
 Otherwise from the plant layout, or next to the other line-ups	Anders uit de installatielay-out, of naast de andere kastrijen
 Out since {} (pages locked)	Afgesplitst sinds {} (pagina's vergrendeld)
 Outer diameter (e.g. 8 mm) or DN	Buitendiameter (bijv. 8 mm) of DN
+Outer walls	Buitenwanden
+Outgoing point	Uitgaand punt
 Outlets	Contactdozen
 Outlets, switches, heating	Dozen, schakelaars, verwarming
 Outline	Contour
@@ -1873,13 +1994,18 @@ Parts store	Artikelbestand
 Parts with functions: the device gets the part, its first function is placed.	Artikelen met functies: het apparaat krijgt het artikel, de eerste functie wordt geplaatst.
 Parts: {}	Artikelen: {}
 Paste	Plakken
+Patches of sunlight	Zonvlekken
 Path for cables, tubes or wires over the plate: click the corners, double-click or Enter to finish	Pad voor kabels, slangen of draden boven de plaat: klik op de hoeken, dubbelklik of druk op Enter om te voltooien
 Path function text	Padfunctietekst
 Pattern	Patroon
 Pattern…	Patroon…
 Pause	Pauze
 Peak power	Piekvermogen
+People cross the room without a marked route: its floor less a border of 500 mm has to keep 0.5 lx in emergency operation	Mensen steken de ruimte over zonder gemarkeerde route: de vloer min een rand van 500 mm moet in noodbedrijf 0,5 lx behouden
 Pick a part in the list.	Kies een artikel in de lijst.
+Pick a room in the lighting view first	Kies eerst een ruimte in de verlichtingsweergave
+Pick a room or a luminaire in the lighting view	Kies een ruimte of een armatuur in de verlichtingsweergave
+Picks it in the lighting view	Kiest het in de verlichtingsweergave
 Picture of	Afbeelding van
 Pie of a circle: centre, start point and end point	Cirkelsector: middelpunt, beginpunt en eindpunt
 Pin to the top of the list	Bovenaan de lijst vastmaken
@@ -1942,6 +2068,7 @@ Plugin commands	Pluginopdrachten
 Plugins add commands, checks, reports and exports. External plugins are loaded from the folders in the environment variable {} (one subfolder with a plugin.json per plugin).	Plugins voegen opdrachten, controles, rapporten en exports toe. Externe plugins worden geladen uit de mappen in de omgevingsvariabele {} (één submap met een plugin.json per plugin).
 Plus and minus leads from the modules to the inverter	Plus- en minkabel van de modules naar de omvormer
 Points	Punten
+Points of the centre line	Punten van de hartlijn
 Polygon	Veelhoek
 Polyline	Polylijn
 Polyline / rectangle	Polylijn / rechthoek
@@ -1961,6 +2088,7 @@ Position: {} %	Positie: {} %
 Positions are relative to the lower right corner of the symbol.	Posities zijn relatief ten opzichte van de rechteronderhoek van het symbool.
 Post distance	Paalafstand
 Posts	Palen
+Potential continues through the poles	Potentiaal loopt door de polen
 Potential {}	Potentiaal {}
 Potential: {}	Potentiaal: {}
 Power and current of the loads of the mains (motors, drives, heaters, power supplies, transformers), the load of each protective device, the demand with the diversity factor and the load budget of the power supplies.	Vermogen en stroom van de belastingen van het net (motoren, aandrijvingen, verwarmingen, voedingen, transformatoren), de belasting van elk beveiligingsapparaat, de vraag met de gelijktijdigheidsfactor en het belastingsbudget van de voedingen.
@@ -2026,17 +2154,22 @@ Put into the schematic	In het schema zetten
 Put into the vault	In de vault plaatsen
 Put the pane back into the main window	Het deelvenster terugzetten in het hoofdvenster
 Put the pane back into the workspace	Het paneel terugzetten in de werkruimte
+Puts a desk, a shelf, a partition or a machine into the room picked in the lighting view: a box that shades the light and reflects it	Zet een bureau, een plank, een scheidingswand of een machine in de ruimte die in de verlichtingsweergave is gekozen: een kast die het licht afschermt en weerkaatst
 Puts a pane hidden to an edge back into the workspace	Zet een naar een rand verborgen paneel terug in de werkruimte
+Puts a regular field of the luminaire chosen in the pane Lighting data on the ceiling of the room picked: the smallest one that reaches the required illuminance	Zet een regelmatig veld van het armatuur dat in het paneel Verlichtingsgegevens is gekozen op het plafond van de gekozen ruimte: het kleinste dat de vereiste verlichtingssterkte haalt
+Puts an observer into the room picked in the lighting view: someone at a place who looks one way, where the glare of the luminaires is rated (UGR); a room without observers is rated at assumed seats	Zet een waarnemer in de ruimte die in de verlichtingsweergave is gekozen: iemand op een plaats die één kant op kijkt, waar de verblinding door de armaturen wordt beoordeeld (UGR); een ruimte zonder waarnemers wordt beoordeeld op aangenomen zitplaatsen
 Puts every device of the simulation back to rest and its time to zero	Zet elk apparaat van de simulatie terug in rust en de tijd ervan op nul
 Puts the DXF / DWG drawing of another trade under the page, linked to its file and placed by its origin at the page's scale; its elements cannot be edited	Plaatst de DXF- / DWG-tekening van een ander vakgebied onder de pagina, gekoppeld aan het bestand en geplaatst op de oorsprong op de schaal van de pagina; de elementen ervan kunnen niet worden bewerkt
 Puts the page back into the main window	Zet de pagina terug in het hoofdvenster
 Puts the project into the folder it was opened from	Plaatst het project in de map waaruit het is geopend
+Puts the smallest regular field of this luminaire that reaches the required illuminance on the ceiling of the room	Zet het kleinste regelmatige veld van dit armatuur dat de vereiste verlichtingssterkte haalt op het plafond van de ruimte
 Quick guide	Snelgids
 Quit	Afsluiten
 R/X of the supply	R/X van de voeding
 Radius	Straal
 Rail raised on standoffs above the plate (devices on it move up)	Rail op afstandshouders boven de plaat verhoogd (apparaten erop gaan mee omhoog)
 Rails, ducts and busbars shorter than this are hard to cut	Rails, goten en stroomrails die korter zijn, zijn moeilijk op lengte te zagen
+Raised	Omhoog
 Rated current of the supply	Nominale stroom van de voeding
 Read a file of the other system (CSV or JSON) and review the changes	Een bestand van het andere systeem (CSV of JSON) lezen en de wijzigingen beoordelen
 Readdress card	Kaart opnieuw adresseren
@@ -2048,6 +2181,7 @@ Reading {}	{} lezen
 Reads a new revision from another file and links that file	Leest een nieuwe revisie uit een ander bestand en koppelt dat bestand
 Reads the linked file again: placement and the layers switched stay	Leest het gekoppelde bestand opnieuw in: plaatsing en geschakelde lagen blijven behouden
 Reads the linked files of the reference drawings again; placement and the layers switched stay	Leest de gekoppelde bestanden van de referentietekeningen opnieuw in; plaatsing en geschakelde lagen blijven behouden
+Reads the year of weather of a place from a weather file (EPW): the sun and the sky of each of its 8760 hours	Leest het weerjaar van een plaats uit een weerbestand (EPW): de zon en de hemel van elk van zijn 8760 uren
 Real length per millimetre on the page, e.g. 10 for a 1:10 drawing	Werkelijke lengte per millimeter op de pagina, bijv. 10 voor een tekening op 1:10
 Real length per millimetre on the page: the sizes of shapes are shown in it, new dimensions measure in it	Werkelijke lengte per millimeter op de pagina: de afmetingen van vormen worden erin getoond, nieuwe maatvoeringen meten erin
 Real time	Realtime
@@ -2067,6 +2201,7 @@ Reference drawing {} read again: {} drawing elements (not shown: {})	Referentiet
 Reference drawing…	Referentietekening…
 Reference point	Referentiepunt
 Reference point placed at x {} m, z {} m; enter its coordinates in the Buildings pane	Referentiepunt geplaatst op x {} m, z {} m; voer de coördinaten in het venster Gebouwen in
+Reflectance	Reflectiefactor
 Refresh example catalog parts (GEN.*)	Artikelen van de voorbeeldcatalogus (GEN.*) vernieuwen
 Rejected and closed ones too	Ook afgewezen en gesloten
 Relative column width	Relatieve kolombreedte
@@ -2158,6 +2293,7 @@ Report name (page heading)	Rapportnaam (paginakop)
 Report with all harness wires	Rapport met alle draden van de kabelboom
 Representation	Weergave
 Requester	Aanvrager
+Required in the surroundings	Vereist in de omgeving
 Reservation	Reservering
 Reservations	Reserveringen
 Reserve per cable end	Toeslag per kabeleinde
@@ -2203,17 +2339,18 @@ Risers	Optreden
 Rod holder	Staafhouder
 Roof pitch	Dakhelling
 Roof window	Dakraam
+Roof window, {}	Dakraam, {}
 Roof windows	Dakramen
 Roof {} of building {}	Dak {} van gebouw {}
 Roof {} of building {}: the layout properties add a PV array or a roof window where it was clicked	Dak {} van gebouw {}: de lay-outeigenschappen voegen een PV-veld of dakraam toe waar is geklikt
 Roofs	Daken
-Room	Ruimte
 Room added on level {}: drag its walls or draw new ones in the floor plan, put cabinets into it in their properties	Ruimte toegevoegd op verdieping {}: sleep de wanden of teken nieuwe in de plattegrond, plaats kasten erin via hun eigenschappen
 Room added: drag its walls or draw new ones in the floor plan, put cabinets into it in their properties	Ruimte toegevoegd: sleep de wanden of teken nieuwe in de plattegrond, plaats kasten erin via hun eigenschappen
 Room {} now stands on level {}	Ruimte {} staat nu op verdieping {}
 Room {} taken out of the building; it stays where it stands	Ruimte {} uit het gebouw gehaald; ze blijft staan waar ze staat
 Rooms found smaller than this are left out (a WC or a closet may be smaller than 1 m²)	Gevonden ruimten die kleiner zijn worden weggelaten (een wc of een kast kan kleiner zijn dan 1 m²)
 Rooms under sloped ceilings (lowest – highest ceiling)	Ruimtes onder schuine plafonds (laagste – hoogste plafond)
+Rooms whose use asks for daylight need a daylight factor of {} %: {} lx at this illuminance outside	Ruimtes waarvan het gebruik daglicht vraagt hebben een daglichtfactor van {} % nodig: {} lx bij deze verlichtingssterkte buiten
 Rotate	Draaien
 Rotate (selection or symbol being placed)	Draaien (selectie of symbool dat wordt geplaatst)
 Rotate what is being moved	Draaien wat verplaatst wordt
@@ -2327,12 +2464,14 @@ Search number, description, maker	Nummer, beschrijving, fabrikant zoeken
 Search the enclosures of the parts database and the catalogs for a new one	Zoek een nieuwe behuizing in de artikeldatabase en de catalogi
 Search the parts server by catalog, product group and technical data, add parts and check the database for updates	De artikelserver doorzoeken op catalogus, productgroep en technische gegevens, artikelen toevoegen en de database controleren op updates
 Search…	Zoeken…
+Seated	Zittend
 Second channel	Tweede kanaal
 Second page	Tweede pagina
 Second page below	Tweede pagina onder
 Second page in new window	Tweede pagina in nieuw venster
 Second page on the right	Tweede pagina rechts
 Seconds from a change to its automatic save (10 to 600)	Seconden van een wijziging tot de automatische opslag ervan (10 tot 600)
+Section of its first page	Sectie van de eerste pagina
 Section properties	Sectie-eigenschappen
 Section properties…	Sectie-eigenschappen…
 Section {} is now section {}	Sectie {} is nu sectie {}
@@ -2394,6 +2533,7 @@ Several windows lie under the pointer: click the one to drop the page into and d
 Shade every second row	Elke tweede rij arceren
 Shafts	Schachten
 Share of the capacity kept free for later additions	Deel van de capaciteit dat vrij blijft voor latere uitbreidingen
+Share of the working plane that has it	Aandeel van het werkvlak dat het haalt
 Shared project {} – revision {}, user {}	Gedeeld project {} – revisie {}, gebruiker {}
 Shield	Afscherming
 Shield pigtail	Afschermingspigtail
@@ -2447,14 +2587,31 @@ Shows	Toont
 Shows a second page of the project below the page, with its own zoom; the page clicked last is the one the ribbon works on	Toont een tweede pagina van het project onder de pagina, met een eigen zoom; het lint werkt op de laatst aangeklikte pagina
 Shows a second page of the project in a window of its own, to move to another monitor	Toont een tweede pagina van het project in een eigen venster, om naar een andere monitor te verplaatsen
 Shows a second page of the project on the right of the page, with its own zoom; the page clicked last is the one the ribbon works on	Toont een tweede pagina van het project rechts van de pagina, met een eigen zoom; het lint werkt op de laatst aangeklikte pagina
+Shows all rooms of the level in the lighting view	Toont alle ruimtes van het niveau in de verlichtingsweergave
 Shows it in the other view: the panel layout or the schematic	Toont het in de andere weergave: de kastlay-out of het schema
 Shows the 3D view of the panel layout in a window of its own, to move to another monitor and maximize	Toont de 3D-weergave van de kastopbouw in een eigen venster, om naar een andere monitor te verplaatsen en te maximaliseren
 Shows the differences of your version to the open project; selected ones can be taken over	Toont de verschillen van je versie met het geopende project; geselecteerde kunnen worden overgenomen
+Shows the escape route in the lighting view	Toont de vluchtroute in de verlichtingsweergave
+Shows the glare rating (UGR) at the assumed seats of the rooms without observers, each looking the way the luminaires glare most	Toont de verblindingswaarde (UGR) op de aangenomen zitplaatsen van de ruimtes zonder waarnemers, elk kijkend in de richting waarin de armaturen het meest verblinden
+Shows the illuminance at the points of the calculation, lx	Toont de verlichtingssterkte in de punten van de berekening, lx
+Shows the illuminance on the working plane as bands of colour	Toont de verlichtingssterkte op het werkvlak als kleurbanden
+Shows the levels beside each other, in 3D as they stand	Toont de niveaus naast elkaar, in 3D zoals ze staan
+Shows the lines of equal illuminance between the bands	Toont de lijnen van gelijke verlichtingssterkte tussen de banden
 Shows the next tab of the tabs the pane in use is one of	Toont het volgende tabblad van de tabbladen waartoe het gebruikte paneel behoort
+Shows the observer in the lighting view	Toont de waarnemer in de verlichtingsweergave
 Shows the page and the 3D view side by side in this workspace	Toont de pagina en de 3D-weergave naast elkaar in deze werkruimte
 Shows the page as a second page in a window of its own, to move to another monitor	Toont de pagina als tweede pagina in een eigen venster, om naar een andere monitor te verplaatsen
 Shows the page in a window of its own with the ribbon, to move to another monitor; edits stay in step with the main window	Toont de pagina in een eigen venster met het lint, om naar een andere monitor te verplaatsen; bewerkingen blijven gelijk met het hoofdvenster
 Shows the properties saved on the project server; you change them here if you may and nobody has locked the project data	Toont de eigenschappen die op de projectserver zijn opgeslagen; je wijzigt ze hier als je dat mag en niemand de projectgegevens heeft vergrendeld
+Shows the room in the lighting view	Toont de ruimte in de verlichtingsweergave
+Shows the rooms by day at the moment of the plot, the luminaires off: the illuminance on their working planes under the sun where it stands then and the sky of that hour, with the patches of sunlight on floors and walls	Toont de ruimtes overdag op het moment van het perceel, met de armaturen uit: de verlichtingssterkte op hun werkvlakken onder de zon zoals die dan staat en de hemel van dat uur, met de zonvlekken op vloeren en wanden
+Shows the rooms by day, the luminaires off: the daylight factor on their working planes, the share in percent of the light under an overcast sky that comes in through the windows	Toont de ruimtes overdag, met de armaturen uit: de daglichtfactor op hun werkvlakken, het aandeel in procenten van het licht onder een bewolkte hemel dat door de ramen binnenkomt
+Shows the rooms in 3D with the illuminance of their ceilings, walls and floors as colours	Toont de ruimtes in 3D met de verlichtingssterkte van hun plafonds, wanden en vloeren als kleuren
+Shows the rooms in emergency operation: the light on their floors straight from the luminaires that shine then, on a scale of its own	Toont de ruimtes in noodbedrijf: het licht op hun vloeren rechtstreeks van de armaturen die dan branden, op een eigen schaal
+Shows the rooms over the year of weather of the plot: at each point of their working planes the hours of the year in which the sun shines on it, the blinds raised	Toont de ruimtes over het weerjaar van het perceel: in elk punt van hun werkvlakken de uren van het jaar waarin de zon erop schijnt, met opgetrokken zonwering
+Shows the rooms over the year of weather of the plot: at each point of their working planes the share in percent of the hours of use in which the daylight alone reaches the required illuminance	Toont de ruimtes over het weerjaar van het perceel: in elk punt van hun werkvlakken het aandeel in procenten van de gebruiksuren waarin het daglicht alleen de vereiste verlichtingssterkte haalt
+Shows the rooms with their luminaires and the daylight together: the illuminance on their working planes at the illuminance outside of the plot under an overcast sky	Toont de ruimtes met hun armaturen en het daglicht samen: de verlichtingssterkte op hun werkvlakken bij de verlichtingssterkte buiten van het perceel onder een bewolkte hemel
+Shows the task area in the lighting view	Toont het taakgebied in de verlichtingsweergave
 Shows the window in use full screen; F11 again ends it	Toont het gebruikte venster op het volledige scherm; F11 opnieuw beëindigt het
 Side walls, rear wall, roof and bottom seen from the outside: fans, cable glands, cutouts	Zijwanden, achterwand, dak en bodem gezien van buiten: ventilatoren, kabelwartels, uitsparingen
 Sign in in the Project server pane; the project opens afterwards	Meld u aan in het deelvenster Projectserver; daarna opent het project
@@ -2476,9 +2633,13 @@ Size {} × {} mm	Afmeting {} × {} mm
 Sizes at the scale of the page, {}	Afmetingen op de schaal van de pagina, {}
 Skip	Overslaan
 Skip this version	Deze versie overslaan
+Sky	Hemel
+Slat distance	Lamelafstand
+Slat width	Lamelbreedte
 Slot	Sleuf
 Slot depth	Sleufdiepte
 Slots	Slots
+Smallest	Kleinste
 Smallest cross-section of control circuits	Kleinste doorsnede van stuurstroomkringen
 Smallest cross-section of power circuits	Kleinste doorsnede van hoofdstroomkringen
 Smallest room	Kleinste ruimte
@@ -2486,6 +2647,7 @@ Socket outlets, data and antenna outlets	Wandcontactdozen, data- en antennedozen
 Solid	Doorgetrokken
 Some of your changes were not taken by the project server. Your version stays in the Project server pane, also after discarding.	Sommige van je wijzigingen zijn niet door de projectserver overgenomen. Je versie blijft in het deelvenster Projectserver, ook na verwerpen.
 Some wires have no length: place their devices in the panel layout or set the field length.	Sommige draden hebben geen lengte: plaats hun apparaten in de kastlay-out of stel de veldlengte in.
+Someone at a place who looks one way: the glare of the luminaires is rated there, and no longer at assumed seats	Iemand op een plaats die één kant op kijkt: de verblinding door de armaturen wordt daar beoordeeld, en niet meer op aangenomen zitplaatsen
 Sort by designation	Sorteren op benaming
 Sort order	Sorteervolgorde
 Sort pages by designation	Pagina's sorteren op aanduiding
@@ -2502,12 +2664,12 @@ Speed: {} %	Toerental: {} %
 Split down	Onder splitsen
 Split project	Gesplitst project
 Split right	Rechts splitsen
-Stairs	Trappen
 Stamp	Stempel
 Standard form of the report	Standaardformulier van het rapport
 Standard size	Standaardformaat
 Standard symbols	Standaardsymbolen
 Standard workspaces	Standaardwerkruimten
+Standing	Staand
 Standoff height	Afstandshoogte
 Star a command in Plugin commands to pin it here	Markeer een opdracht met de ster in Pluginopdrachten om hem hier vast te zetten
 Star: the first point refers to all, the others to it	Ster: het eerste punt verwijst naar alle, de andere naar dit punt
@@ -2527,10 +2689,13 @@ Stock length	Voorraadlengte
 Stop placing for this device	Plaatsen voor dit apparaat beëindigen
 Stop request	Aanvraag stoppen
 Stop the check at once; the results shown stay those of an earlier state until the next change	De controle direct stoppen; de getoonde resultaten blijven die van een eerdere toestand tot de volgende wijziging
+Stopped	Gestopt
 Stopped after {} requests to the model. Send a message to go on.	Gestopt na {} aanvragen aan het model. Stuur een bericht om verder te gaan.
+Stops the calculation of the lighting; Calculate in the Lighting tab starts it again	Stopt de verlichtingsberekening; Berekenen op het tabblad Verlichting start die opnieuw
 Stratification (factor c)	Stratificatie (factor c)
 Strings	Strings
 Strings of this kind in parallel	Strings van deze soort parallel
+Strip along the walls that is no part of the working plane	Strook langs de wanden die geen deel van het werkvlak is
 Strip on the rail	Strook op de rail
 Strip {} mm	Strippen {} mm
 Strips / plugs	Stroken / stekkers
@@ -2553,9 +2718,16 @@ Subproject {} inserted: {} pages replaced by {}	Deelproject {} ingevoegd: {} pag
 Subprojects	Deelprojecten
 Subsystem {}	Subsysteem {}
 Suggested texts	Voorgestelde teksten
+Sum of the prices	Som van de prijzen
 Sums the column in a row below the last row of the report	Telt de kolom op in een rij onder de laatste rij van het rapport
+Sun	Zon
+Sun in the room on this day	Zon in de ruimte op deze dag
+Sun on the working plane	Zon op het werkvlak
+Sun {}° above the horizon, {}° from north	Zon {}° boven de horizon, {}° vanaf het noorden
+Sunrise {}, sunset {}	Zonsopgang {}, zonsondergang {}
 Supply and conditions	Voeding en omstandigheden
 Surge protection	Overspanningsbeveiliging
+Surroundings	Omgeving
 Swing frames out	Zwenkframes uitgezwenkt
 Swing the enclosure door open or shut (door devices and their wires move with it)	De kastdeur open- of dichtzwaaien (deurapparaten en hun draden zwaaien mee)
 Swing the enclosure door open or shut (door devices and their wires move with it); the angle is in the menu of a right click	De kastdeur open- of dichtzwaaien (deurapparaten en hun draden bewegen mee); de hoek staat in het menu van een rechtsklik
@@ -2602,9 +2774,12 @@ Taken into the drawing: drawn faded	Overgenomen in de tekening: vervaagd weergeg
 Takes over the layers of a settings scheme, e.g. exported from another project	Neemt de lagen van een instellingenschema over, bijv. geëxporteerd uit een ander project
 Takes the comments as function texts (matched by address)	Neemt de commentaren over als functieteksten (gekoppeld via het adres)
 Takes the connection point designations of all functions of this device from the function templates of its parts	Neemt de aansluitbenamingen van alle functies van dit apparaat over uit de functiesjablonen van de artikelen ervan
+Takes the point out of the route	Haalt het punt uit de route
 Takes the rights of the role away, whatever other grants give	Ontneemt de rechten van de rol, ongeacht wat andere toekenningen geven
 Takes the way with the least weight: its length in grid steps, 1.2 per bend and 1.5 per wire crossed. Off: the wires stretch and keep their corners.	Neemt de weg met het laagste gewicht: de lengte in rasterstappen, 1,2 per bocht en 1,5 per gekruiste draad. Uit: de draden rekken op en houden hun hoeken.
+Takes the year of weather out of the project	Haalt het weerjaar uit het project
 Target languages	Doeltalen
+Task area on it	Taakgebied erop
 Tell me of new releases, install them when I say so	Nieuwe versies melden, installeren wanneer ik dat zeg
 Temperature rise at the roof against the middle (IEC/TR 60890)	Temperatuurstijging bij het dak ten opzichte van het midden (IEC/TR 60890)
 Template	Sjabloon
@@ -2637,6 +2812,7 @@ The assistant reads the project and answers; it changes nothing	De assistent lee
 The assistant sends your requests, what goes along with them (page, selection, messages of the check) and the results of its tools to the AI service you chose. Its terms decide what happens with them.	De assistent stuurt uw aanvragen, wat ermee meegaat (pagina, selectie, meldingen van de controle) en de resultaten van zijn tools naar de gekozen AI-dienst. De voorwaarden van die dienst bepalen wat ermee gebeurt.
 The assistant uses the AI service you connect, with your own key. Keys are kept in the credential store of the system (Windows) or for this session only; never in the settings or the project.	De assistent gebruikt de AI-dienst die u verbindt, met uw eigen sleutel. Sleutels worden bewaard in de referentieopslag van het systeem (Windows) of alleen voor deze sessie; nooit in de instellingen of het project.
 The assistant wants to change the project: {}	De assistent wil het project wijzigen: {}
+The band of 500 mm around the task area, as far as it lies in the room	De band van 500 mm rond het taakgebied, voor zover die in de ruimte ligt
 The baselines changed meanwhile	De baselines zijn intussen gewijzigd
 The change request is gone	Het wijzigingsverzoek bestaat niet meer
 The changes are written in English.	De wijzigingen zijn in het Engels geschreven.
@@ -2648,6 +2824,14 @@ The coordinates start from the page origin again	De coördinaten beginnen weer b
 The copy is created from the state saved on the project server. Changes other users have not saved yet are not part of it. Sessions, locks and access rights are not copied; the original stays as it is.	De kopie wordt gemaakt van de toestand die op de projectserver is opgeslagen. Wijzigingen die andere gebruikers nog niet hebben opgeslagen, horen er niet bij. Sessies, vergrendelingen en toegangsrechten worden niet gekopieerd; het origineel blijft zoals het is.
 The crossed wires get free cores of the cable in order	De gekruiste draden krijgen op volgorde vrije aders van de kabel
 The current page belongs to option {}.	De huidige pagina hoort bij optie {}.
+The darkest point on the edges of the band half as wide as the route: half of what the centre line asks for	Het donkerste punt op de randen van de band half zo breed als de route: de helft van wat de hartlijn vraagt
+The day, the time and the sky the daylight at a moment is shown at, and where the sun stands then	De dag, de tijd en de hemel waarop het daglicht op een moment wordt getoond, en waar de zon dan staat
+The daylight factor half of the working plane has to reach under an overcast sky; 0: that of the use	De daglichtfactor die de helft van het werkvlak onder een bewolkte hemel moet halen; 0: die van het gebruik
+The daylight glare probability (DGP) at the seat where the windows glare most, and how it is felt	De daglichtverblindingskans (DGP) op de zitplaats waar de ramen het meest verblinden, en hoe die wordt ervaren
+The daylight glare probability (DGP) of the windows the observer sees, and how it is felt	De daglichtverblindingskans (DGP) van de ramen die de waarnemer ziet, en hoe die wordt ervaren
+The daylight of the rooms over the year of weather of the plot is calculated sky patch by sky patch; the lighting view and the pane of the year show it when it is done.	Het daglicht van de ruimtes over het weerjaar van het perceel wordt hemelvlak voor hemelvlak berekend; de verlichtingsweergave en het paneel van het jaar tonen het als het klaar is.
+The daylight of the rooms over the year of weather of the plot: the share of the hours of use in which it alone reaches the required illuminance, the hours too dark and too bright, the hours of sun, and every hour of the year of the room picked	Het daglicht van de ruimtes over het weerjaar van het perceel: het aandeel van de gebruiksuren waarin het alleen de vereiste verlichtingssterkte haalt, de te donkere en te heldere uren, de zonuren, en elk uur van het jaar van de gekozen ruimte
+The days from left to right, the hours of each from the bottom up, in the colours of the illuminance on average over the working plane; the lines mark the hours of use	De dagen van links naar rechts, de uren van elk van onder naar boven, in de kleuren van de verlichtingssterkte gemiddeld over het werkvlak; de lijnen markeren de gebruiksuren
 The device or junction box of the circuit the cable of the next device comes from: a circuit branches there	Het apparaat of de aftakdoos van de groep waar de kabel van het volgende apparaat vandaan komt: daar vertakt de groep
 The devices do not fit onto the rail	De apparaten passen niet op de rail
 The devices of the simulation with their state, voltage and current, and the scenarios of the project	De apparaten van de simulatie met hun toestand, spanning en stroom, en de scenario's van het project
@@ -2667,7 +2851,13 @@ The file could not be imported as parts.	Het bestand kon niet als artikelen word
 The file is none of the formats parts are read from: CSV, JSON, BMEcat, EPLAN XML, EDZ or the ZIP package of an enclosure configurator.	Het bestand heeft geen van de formaten waaruit artikelen worden gelezen: CSV, JSON, BMEcat, EPLAN-XML, EDZ of het ZIP-pakket van een behuizingsconfigurator.
 The format changed while this dialog was open. Reopen it to edit the format.	De indeling is gewijzigd terwijl dit venster open was. Open het opnieuw om de indeling te bewerken.
 The format is empty: add its first part.	De indeling is leeg: voeg het eerste deel toe.
+The glare rating of the luminaires at the seat where they glare most	De verblindingswaarde van de armaturen op de zitplaats waar ze het meest verblinden
 The horizontal wire	De horizontale draad
+The hours of a year the room is in use, by its use	De uren van een jaar dat de ruimte in gebruik is, naar zijn gebruik
+The hours of a year the sun shines on the working plane through the bare windows: on average over its points, and at the point with the most	De uren van een jaar dat de zon door de kale ramen op het werkvlak schijnt: gemiddeld over zijn punten, en in het punt met de meeste
+The hours of use with the blinds as they are set	De gebruiksuren met de zonwering zoals ingesteld
+The illuminance outside that half of the daylight hours of a year reach at the place; 0: not known, the rooms ask for the daylight factor of their use	De verlichtingssterkte buiten die de helft van de daglichturen van een jaar op de plaats haalt; 0: niet bekend, de ruimtes vragen de daglichtfactor van hun gebruik
+The illuminance under the open, overcast sky at which the rooms are shown with their luminaires and the daylight together	De verlichtingssterkte onder de open, bewolkte hemel waarbij de ruimtes met hun armaturen en het daglicht samen worden getoond
 The input reads its connection again, the output follows the program	De ingang leest weer zijn aansluiting, de uitgang volgt het programma
 The installation file {} could not be read and switches nothing	Het installatiebestand {} kon niet worden gelezen en schakelt niets
 The installation file {} has a value of update_check OpenECraft does not know: {}	Het installatiebestand {} heeft een waarde van update_check die OpenECraft niet kent: {}
@@ -2676,7 +2866,11 @@ The items are selected and moved together	De elementen worden samen geselecteerd
 The items selected on the page go along with the request	De op de pagina geselecteerde elementen gaan mee met de aanvraag
 The key {} cannot be written in a format.	De sleutel {} kan niet in een indeling worden geschreven.
 The last save failed: {}. Your changes are not saved on the project server; the automatic save tries again.	De laatste opslag is mislukt: {}. Uw wijzigingen zijn niet op de projectserver opgeslagen; de automatische opslag probeert het opnieuw.
+The level whose rooms the lighting view shows, or all levels beside each other	Het niveau waarvan de ruimtes de verlichtingsweergave toont, of alle niveaus naast elkaar
 The levels of the pages grouped by structure: navigator, PDF bookmarks, table of contents and sorting. Without levels the pages are grouped by their whole designation.	De niveaus van de pagina's gegroepeerd per structuur: navigator, PDF-bladwijzers, inhoudsopgave en sortering. Zonder niveaus worden de pagina's gegroepeerd op hun volledige aanduiding.
+The light distribution of its part	De lichtverdeling van zijn artikel
+The light of the rooms is calculated in the background; until then the lighting view shows their earlier results.	Het licht van de ruimtes wordt op de achtergrond berekend; tot dan toont de verlichtingsweergave hun eerdere resultaten.
+The light of the rooms is calculated whenever they change; while it is calculated this stops it, and starts it again for the rooms left out	Het licht van de ruimtes wordt berekend zodra ze veranderen; terwijl het wordt berekend stopt dit het, en start het opnieuw voor de ruimtes die zijn overgeslagen
 The linked file changed since it was read	Het gekoppelde bestand is gewijzigd sinds het is ingelezen
 The linked file is not found; the embedded copy is drawn	Het gekoppelde bestand is niet gevonden; de ingesloten kopie wordt getekend
 The list changed since it was shown	De lijst is gewijzigd sinds hij werd getoond
@@ -2720,9 +2914,11 @@ The pages, page templates, plot frames and page types that chose it get the defa
 The part of the placed symbol could not be assigned.	Het artikel van het geplaatste symbool kon niet worden toegewezen.
 The part picture is no longer in the symbol	De artikelafbeelding staat niet meer in het symbool
 The parts database is shared by all projects. Parts are copied into a project when they are assigned to a device.	De artikeldatabase wordt door alle projecten gedeeld. Artikelen worden naar een project gekopieerd wanneer ze aan een apparaat worden toegewezen.
+The plane C0 of its light distribution turns with it	Het vlak C0 van zijn lichtverdeling draait mee
 The plastic cover of the panel; without it the frame, the rails and the wiring behind it are seen	De kunststof afdekking van het veld; zonder ziet men het frame, de rails en de bedrading erachter
 The plastic covers of all panels of the field grid of this enclosure	De kunststof afdekkingen van alle velden van het veldraster van deze behuizing
 The plastic covers of all panels of the field grids of every enclosure	De kunststof afdekkingen van alle velden van de veldrasters van elke behuizing
+The plot has no year of weather: read a weather file of its place, or have a year made up for it	Het perceel heeft geen weerjaar: lees een weerbestand van zijn plaats, of laat er een samenstellen
 The plugin Buildings is switched off	De plugin Gebouwen is uitgeschakeld
 The plugin Check settings is switched off	De plugin Controle-instellingen is uitgeschakeld
 The plugin Devices is switched off	De plugin Apparaten is uitgeschakeld
@@ -2749,6 +2945,7 @@ The project data of {} is locked by {}: nothing can be copied into it.	De projec
 The project database needs the desktop version: the browser cannot search folders.	De projectdatabase vereist de desktopversie: de browser kan geen mappen doorzoeken.
 The project folder has a new project ID	De projectmap heeft een nieuwe project-ID
 The project has no reference drawings	Het project heeft geen referentietekeningen
+The project has no rooms	Het project heeft geen ruimtes
 The project is analysed and checked in the background; the results shown are those of an earlier state until that ends. After pages, devices or wires were added or deleted, the views that need the analysis stay empty until it is done.	Het project wordt op de achtergrond geanalyseerd en gecontroleerd; de getoonde resultaten zijn die van een eerdere toestand tot dat klaar is. Nadat pagina's, apparaten of draden zijn toegevoegd of verwijderd, blijven de weergaven die de analyse nodig hebben leeg tot die klaar is.
 The project is checked in a worker beside the page; the results shown are those of an earlier state until it ends. After pages, devices or wires were added or deleted, messages that point at a place are hidden until the project is checked again.	Het project wordt gecontroleerd in een worker naast de pagina; de getoonde resultaten zijn die van een eerdere toestand tot dat klaar is. Nadat pagina's, apparaten of draden zijn toegevoegd of verwijderd, zijn meldingen die naar een plaats wijzen verborgen tot het project opnieuw is gecontroleerd.
 The project server does not answer: changes are not saved on it until the connection is back	De projectserver antwoordt niet: wijzigingen worden daar pas opgeslagen als de verbinding terug is
@@ -2767,7 +2964,11 @@ The report Duct and rail totals (stock bars) lists the bars of the busbar system
 The report as tables and report pages	Het rapport als tabellen en rapportpagina's
 The report block has changed	Het rapportblok is gewijzigd
 The ribbon with the File tab replaces the menus; Ctrl+Shift+P finds any command.	Het lint met het tabblad Bestand vervangt de menu's; Ctrl+Shift+P vindt elke opdracht.
+The room has no window to the sky	De ruimte heeft geen raam naar de hemel
+The room or luminaire picked in the lighting view: use, required illuminance, working plane and reflectances of a room; place, suspension, turn and light of a luminaire	De ruimte of het armatuur die in de verlichtingsweergave is gekozen: gebruik, vereiste verlichtingssterkte, werkvlak en reflectiefactoren van een ruimte; plaats, ophanging, draaiing en licht van een armatuur
+The rooms of a level with their luminaires and the calculated illuminance as a map; luminaires on the ceiling are moved here	De ruimtes van een niveau met hun armaturen en de berekende verlichtingssterkte als kaart; armaturen op het plafond worden hier verplaatst
 The rooms of the level side by side; click the level again for all of the plant	De ruimtes van de verdieping naast elkaar; klik opnieuw op de verdieping voor de hele installatie
+The rooms with the illuminance and uniformity asked for and reached; a click shows the room	De ruimtes met de gevraagde en gehaalde verlichtingssterkte en gelijkmatigheid; een klik toont de ruimte
 The second fault is checked at the line-to-earth voltage	De dubbele fout wordt gecontroleerd met de spanning fase–aarde
 The selected device is highlighted on every page: a coil with all its contacts, the other functions of the device	Het geselecteerde apparaat wordt op alle pagina's gemarkeerd: een spoel met al zijn contacten, de andere functies van het apparaat
 The selected devices side by side on the selected rail, from its left end	De geselecteerde apparaten naast elkaar op de geselecteerde rail, vanaf het linkeruiteinde
@@ -2776,31 +2977,53 @@ The service answered with an error: {}	De dienst antwoordde met een fout: {}
 The service cannot be reached: {}	De dienst is niet bereikbaar: {}
 The service is busy or the limit of the account is reached ({}): {}	De dienst is bezet of de limiet van het account is bereikt ({}): {}
 The service refused the key ({}): {}	De dienst heeft de sleutel geweigerd ({}): {}
+The share of the daylight that dirt leaves on the glass of the windows: 0.9 for windows that are cleaned, 1 for clean glass	Het aandeel van het daglicht dat vuil op het glas van de ramen overlaat: 0,9 voor ramen die worden schoongemaakt, 1 voor schoon glas
+The share of the fabric that is openings: there the light goes straight on, and the sun with it	Het aandeel van het doek dat openingen zijn: daar gaat het licht rechtdoor, en de zon ermee
+The share of the hours of use in which the daylight alone reaches the required illuminance, on average over the working plane	Het aandeel van de gebruiksuren waarin het daglicht alleen de vereiste verlichtingssterkte haalt, gemiddeld over het werkvlak
+The share of the hours of use with disturbing glare from the windows – a daylight glare probability above 0.40 – at the seat with the most	Het aandeel van de gebruiksuren met storende verblinding door de ramen – een daglichtverblindingskans boven 0,40 – op de zitplaats met de meeste
+The share of the hours of use with less than 100 lx of daylight, over all points of the working plane	Het aandeel van de gebruiksuren met minder dan 100 lx daglicht, over alle punten van het werkvlak
+The share of the hours of use with more than 3000 lx of daylight, over all points of the working plane	Het aandeel van de gebruiksuren met meer dan 3000 lx daglicht, over alle punten van het werkvlak
+The share of the light that is left with aged lamps and dirty surfaces	Het aandeel van het licht dat overblijft bij verouderde lampen en vuile oppervlakken
+The share of the light the fabric lets through in all	Het aandeel van het licht dat het doek in totaal doorlaat
+The share of the light the glass lets through (light transmittance)	Het aandeel van het licht dat het glas doorlaat (lichttransmissie)
+The share of the light the slats reflect	Het aandeel van het licht dat de lamellen weerkaatsen
+The share of the opening its frame and bars take	Het aandeel van de opening dat kozijn en roedes innemen
+The share of the working plane where the daylight alone is enough in at least half of the hours of use	Het aandeel van het werkvlak waar het daglicht alleen voldoende is in minstens de helft van de gebruiksuren
 The side of {} is open	De zijde van {} is open
 The standard {} has a template of this name: choose another name	Norm {} heeft een sjabloon met deze naam: kies een andere naam
 The state of the save shows in the status bar and in the Project server pane: saved, not saved yet, saving, waiting for the server, failed or partly saved. The local recovery copy is kept besides; it is no save on the project server.	De status van de opslag staat in de statusbalk en in het deelvenster Projectserver: opgeslagen, nog niet opgeslagen, bezig met opslaan, wachten op de server, mislukt of gedeeltelijk opgeslagen. De lokale herstelkopie wordt daarnaast bijgehouden; die is geen opslag op de projectserver.
 The states of the devices and the values at the probes over the time of the simulation	De toestanden van de apparaten en de waarden op de meetpunten over de tijd van de simulatie
 The status bar counts the coordinates in steps of the grid instead of mm	De statusbalk telt de coördinaten in rasterstappen in plaats van mm
 The step of the arrow keys that move the selection: the grid size or a step of its own	De stap van de pijltoetsen die de selectie verplaatsen: de rastergrootte of een eigen stap
+The sun does not rise or set on this day	De zon komt op deze dag niet op of gaat niet onder
+The sun is below the horizon	De zon staat onder de horizon
+The sun is seen from a seat	De zon wordt gezien vanaf een zitplaats
 The symbol is no longer in the library	Het symbool staat niet meer in de bibliotheek
 The symbol is placed in the project	Het symbool wordt in het project gebruikt
 The system does not tell where the windows are: copy the page with its right-click menu › Copy to project.	Het systeem geeft niet door waar de vensters zijn: kopieer de pagina via haar contextmenu › Naar project kopiëren.
 The target languages changed meanwhile	De doeltalen zijn intussen gewijzigd
 The terminal parts name no end brackets or end plates (tech data End bracket, End plate).	De klemartikelen noemen geen eindsteunen of afdekplaten (technische gegevens End bracket, End plate).
 The text has an error: correct it on the Text tab to edit its elements.	De tekst bevat een fout: corrigeer die op het tabblad Tekst om de elementen te bewerken.
+The time on the clocks of the place: drag it through the day	De tijd op de klokken van de plaats: sleep hem door de dag
 The timing diagram follows this value now	Het tijddiagram volgt nu deze waarde
+The unified glare rating (UGR) of the luminaires at the seat where they glare most	De verenigde verblindingswaarde (UGR) van de armaturen op de zitplaats waar ze het meest verblinden
+The unified glare rating (UGR) of the luminaires the observer sees, as new	De verenigde verblindingswaarde (UGR) van de armaturen die de waarnemer ziet, zoals nieuw
 The update failed	De update is mislukt
 The vertical wire	De verticale draad
 The web version is updated on its server.	De webversie wordt op haar server bijgewerkt.
 The wire tool routes around symbols and other wires	Het draadgereedschap routeert om symbolen en andere draden heen
+The wires after its poles (1 to 2, 3 to 4, N to N') take the potential before them, with its colour and cross-section: the wire after a circuit breaker is still L1	De draden na zijn polen (1 naar 2, 3 naar 4, N naar N') krijgen het potentiaal ervoor, met zijn kleur en doorsnede: de draad na een installatieautomaat blijft L1
 The wires get the free cores of the cable in order (left to right)	De draden krijgen op volgorde (van links naar rechts) de vrije aders van de kabel
 The wires of the connection take these values again	De draden van de verbinding nemen deze waarden opnieuw over
+The year of the room is calculated sky patch by sky patch	Het jaar van de ruimte wordt hemelvlak voor hemelvlak berekend
+The year of weather of the plot: read from a weather file (EPW), made up of typical days for its place, or taken away again	Het weerjaar van het perceel: gelezen uit een weerbestand (EPW), samengesteld uit typische dagen voor zijn plaats, of weer weggehaald
 Their places, sizes and busbars are set in the Buildings pane.	Hun plaatsen, maten en rails worden in het deelvenster Gebouwen ingesteld.
 Theme	Thema
 There are several planned devices {} in the segment: change the tag of one of them	Er zijn meerdere geplande apparaten {} in het segment: wijzig de aanduiding van een ervan
 There are several segments {}: rename one of them	Er zijn meerdere segmenten {}: hernoem er een
 These options came along without their configurator condition, which the target does not have or does not meet: {}	Deze opties zijn meegekomen zonder hun configuratorvoorwaarde, die het doel niet heeft of waaraan het niet voldoet: {}
 These settings are edited in their panes:	Deze instellingen worden in hun panelen bewerkt:
+They stay and shine with the field; otherwise the field takes their place	Ze blijven en branden met het veld; anders neemt het veld hun plaats in
 Thickness	Dikte
 Thinner air needs more air flow	IJlere lucht vereist een grotere luchtstroom
 This format is saved when the property is saved in the property database.	Deze indeling wordt opgeslagen wanneer de eigenschap in de eigenschappendatabase wordt opgeslagen.
@@ -2820,6 +3043,7 @@ Three-phase short-circuit current at the supply point	Driefasige kortsluitstroom
 Tilt	Hellingshoek
 Time for the way	Tijd voor de weg
 Time span	Tijdspanne
+Time zone	Tijdzone
 Time: {} s	Tijd: {} s
 Timing diagram	Tijddiagram
 Timing diagram (SVG)	Tijddiagram (SVG)
@@ -2833,6 +3057,8 @@ Title or standard, e.g. VDE 0100-600	Titel of norm, bijv. VDE 0100-600
 To do	Te doen
 Toggle corner direction while drawing wires	Hoekrichting wisselen bij het tekenen van draden
 Toggle routing around symbols (wire tool)	Routering om symbolen aan / uit (draadgereedschap)
+Too bright	Te helder
+Too dark	Te donker
 Top edges	Bovenranden
 Top left	Linksboven
 Top right	Rechtsboven
@@ -2840,6 +3066,7 @@ Total selectivity	Volledige selectiviteit
 Touch screen	Touchscreen
 Transfer project parts to database	Projectartikelen overnemen in de database
 Translate the project texts; documentation per language	De projectteksten vertalen; documentatie per taal
+Transmittance	Transmissie
 Try again	Opnieuw proberen
 Turn about the vertical, counter-clockwise seen from above (90 °: the fronts face to the right)	Draaiing om de verticale as, van boven gezien linksom (90 °: de fronten wijzen naar rechts)
 Turn along a vertical conductor	Draaien langs een verticale geleider
@@ -2853,8 +3080,13 @@ Two leaves, each hinged at its outer edge; devices on the door go with the leaf 
 Two wires must meet here at a right angle. With Auto-connect on, connection points facing its arms are wired to it.	Hier moeten twee draden in een rechte hoek samenkomen. Met Auto-connect aan worden aansluitpunten tegenover zijn armen ermee verbonden.
 Type a command of the editor or of a plugin by its name or a short alias (l line, rec rectangle, sa save) in the status bar and press Enter	Typ in de statusbalk een opdracht van de editor of van een plug-in met de naam of een korte alias (l lijn, rec rechthoek, sa opslaan) en druk op Enter
 Type a point and press Enter: x y in mm from the base point, @dx dy relative to the last point, @length<angle (degrees) or !x y on the page; it acts like a click of the current tool	Typ een punt en druk op Enter: x y in mm vanaf het basispunt, @dx dy ten opzichte van het laatste punt, @lengte<hoek (graden) of !x y op de pagina; werkt als een klik van het huidige gereedschap
+Typed	Ingetypt
+Typical days	Typische dagen
 U {} / {} / {} V, I {} A, {} kWp	U {} / {} / {} V, I {} A, {} kWp
+UGR at most {}	UGR hoogstens {}
+UGR {}, at most {}	UGR {}, hoogstens {}
 UI scale	Schaal van de interface
+UTC {} h	UTC {} uur
 Understood	Begrepen
 Undo brings it back.	Ongedaan maken haalt het terug.
 Undo list	Ongedaan-maken-lijst
@@ -2940,11 +3172,15 @@ Voltage: {} V DC	Spanning: {} V DC
 WGS 84, written into the site of IFC exports	WGS 84, wordt in het terrein van IFC-exports geschreven
 Waiting for the model…	Wachten op het model…
 Waiting for the server	Wachten op de server
+Wall {}, {}	Wand {}, {}
 Wall {}, {} m: drag to move it, a double-click shows it to equip it	Wand {}, {} m: slepen om te verplaatsen, dubbelklik toont hem om uit te rusten
 Wall {}, {} m: the wall shown in the wall view (highlighted); drag to move it	Wand {}, {} m: de wand die in het wandaanzicht wordt getoond (gemarkeerd); slepen om te verplaatsen
+Wall {}, {}, to another room	Wand {}, {}, naar een andere ruimte
 Wall-mounted part	Wandmontage-artikel
 Walls	Wanden
 Walls and ceiling	Wanden en plafond
+Weather	Weer
+Weather file …	Weerbestand …
 Web at cutouts	Brug bij uitsparingen
 Web between holes	Brug tussen boringen
 Welcome to OpenECraft	Welkom bij OpenECraft
@@ -2964,6 +3200,7 @@ Where	Plaats
 Where it is on its way; drag to put it there by hand	De plaats op de weg; sleep om deze handmatig in te stellen
 Where neither wire has a termination chosen for it	Waar voor geen van beide draden een afwerking is gekozen
 Where the drawing's origin lies	Waar de oorsprong van de tekening ligt
+Where the observer is in the floor plan of the room	Waar de waarnemer in de plattegrond van de ruimte is
 Where the point is in the plant; y: its height above the ground level of the plant	Waar het punt in de installatie ligt; y: de hoogte boven het maaiveld van de installatie
 Where the roof was clicked in the 3D view	Waar in de 3D-weergave op het dak is geklikt
 Where the structure of the device comes from: aspects equal to the structure around the symbol are inherited and follow when it moves into or out of a structure box; other aspects are the device's own and stay.	Waar de structuur van het apparaat vandaan komt: aspecten die gelijk zijn aan de structuur rond het symbool zijn geërfd en volgen wanneer het in of uit een structuurkader wordt verplaatst; andere aspecten zijn van het apparaat zelf en blijven.
@@ -2987,6 +3224,7 @@ Window macros inserted from now on are recorded as macro boxes.	Venstermacro's d
 Window macros placed on the pages (not printed)	Op de pagina's geplaatste venstermacro's (niet afgedrukt)
 Window {}	Venster {}
 Windows	Vensters
+Windows of the room	Ramen van de ruimte
 Wire colour	Draadkleur
 Wire crossings	Draadkruisingen
 Wire crossings…	Draadkruisingen…
@@ -3012,6 +3250,7 @@ Wires, open cable ducts, walls in front and the other settings of Layout space �
 Wiring assistant: checklist of the wires with 3D view and progress (tablet: open the web app with #wiring)	Bedradingsassistent: checklist van de draden met 3D-weergave en voortgang (tablet: open de web-app met #wiring)
 Wiring space between devices and ducts	Bedradingsruimte tussen apparaten en goten
 With a user account of the server; replaces the access token	Met een gebruikersaccount van de server; vervangt het toegangstoken
+With daylight	Met daglicht
 With everything below it	Met alles eronder
 With its middle where the roof was clicked in the 3D view	Met het midden waar in de 3D-weergave op het dak is geklikt
 With the current pages; the approvals so far become void	Met de huidige pagina's; de goedkeuringen tot nu toe vervallen
@@ -3027,6 +3266,7 @@ Work area {}	Werkgebied {}
 Work areas	Werkgebieden
 Workbench	Werkbank
 Working	In bedrijf
+Working plane with it in half of the hours	Werkvlak ermee in de helft van de uren
 Workspaces	Werkruimten
 Workspaces for the schematic, the panel layout, the wiring and mounting assistants, the review and the pre-planning.	Werkruimten voor het schema, de kastlay-out, de bedradings- en montageassistenten, de review en de voorplanning.
 Wrap width (mm)	Afbreekbreedte (mm)
@@ -3035,6 +3275,8 @@ Writes the program into the project; a running simulation starts at rest with it
 Writing…	Schrijven…
 X {}  Y {} mm · {}	X {}  Y {} mm · {}
 YYYY-MM-DD	JJJJ-MM-DD
+Year	Jaar
+Year of weather of {} read	Weerjaar van {} gelezen
 You may only view this project.	Je mag dit project alleen bekijken.
 You may only view {}: nothing can be copied into it.	Je mag {} alleen bekijken: er kan niets naartoe worden gekopieerd.
 You may review this project: comments, markup and approvals, no other changes.	Je mag dit project reviewen: opmerkingen, markeringen en goedkeuringen, geen andere wijzigingen.
@@ -3072,6 +3314,7 @@ e.g. CAB1, FIELD	bijv. CAB1, FIELD
 e.g. EFS	bijv. EFS
 e.g. HALL1, PLANT2	bijv. HALL1, PLANT2
 e.g. IEC 61355-1 (DCC)	bijv. IEC 61355-1 (DCC)
+e.g. LBU	bijv. LBU
 e.g. Motors / Star-delta	bijv. Motoren / Ster-driehoek
 e.g. NAME=Pump; POWER={POWER}	bijv. NAME=Pomp; POWER={POWER}
 e.g. PRD, UTIL	bijv. PRD, UTIL
@@ -3083,6 +3326,7 @@ e.g. corp:Engineering	bijv. corp:Engineering
 e.g. customer, ERP, PLM	bijv. klant, ERP, PLM
 e.g. cutout too small, part missing	bijv. uitsparing te klein, artikel ontbreekt
 e.g. de, fr, it	bijv. de, fr, it
+e.g. light blue	bijv. lichtblauw
 e.g. round(POWER_KW * 2, 1)	bijv. round(POWER_KW * 2, 1)
 e.g. wire too short, terminal missing	bijv. draad te kort, klem ontbreekt
 empty	leeg
@@ -3141,6 +3385,7 @@ the project data (page list, devices, settings)	de projectgegevens (paginalijst,
 then	dan
 unknown	onbekend
 unsaved	niet opgeslagen
+used {} times	{} keer gebruikt
 value set…	waardenset…
 vertical	verticaal
 with bus cables	met buskabels
@@ -3157,6 +3402,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {}  x {} mm, z {} mm, turned {} °	{}  x {} mm, z {} mm, gedraaid {} °
 {}  ›  page {}	{}  ›  pagina {}
 {} % (limit {} %)	{} % (grenswaarde {} %)
+{} % of the hours of use	{} % van de gebruiksuren
 {} (and {} more)	{} (en nog {})
 {} (archive)	{} (archief)
 {} (built-in)	{} (ingebouwd)
@@ -3190,6 +3436,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} already exists on the project server.	{} bestaat al op de projectserver.
 {} are not project files: drop a project file (.oec, .oecz) to open one, a folder opens with File › Open	{} zijn geen projectbestanden: zet een projectbestand (.oec, .oecz) neer om het te openen; een map opent met Bestand › Openen
 {} are not projects: drop a project file or folder to open one	{} zijn geen projecten: zet een projectbestand of -map neer om het te openen
+{} at {}, {}	{} om {}, {}
 {} attached to {}	{} aangebouwd aan {}
 {} bundles, {} branch points	{} bundels, {} aftakpunten
 {} bundles, {} branch points, {} cable ties	{} bundels, {} aftakpunten, {} kabelbinders
@@ -3248,15 +3495,20 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} fits on another face of this enclosure: {}	{} past op een andere zijde van deze behuizing: {}
 {} follows the PLC again	{} volgt weer de PLC
 {} found	{} gevonden
+{} from {} to {} o'clock: {} lx	{} van {} tot {} uur: {} lx
 {} function texts copied	{} functieteksten gekopieerd
 {} generated pages in the project (changes on them are replaced)	{} gegenereerde pagina's in het project (wijzigingen daarop worden vervangen)
 {} grants on the project	{} toekenningen voor het project
+{} h	{} uur
+{} h of sunshine, {} kWh/m² a year on the ground	{} uur zonneschijn, {} kWh/m² per jaar op de grond
+{} h, at most {} h	{} uur, hoogstens {} uur
 {} has no function with a symbol; assign it to a device in its properties	{} heeft geen functie met symbool; wijs het toe aan een apparaat in de eigenschappen daarvan
 {} has no page to copy the objects onto.	{} heeft geen pagina om de objecten op te kopiëren.
 {} has tripped at {} A	{} is aangesproken bij {} A
 {} has unsaved changes. Discard them?	{} heeft niet-opgeslagen wijzigingen. Verwerpen?
 {} imported into the parts database and added as enclosure {}	{} geïmporteerd in de artikeldatabase en toegevoegd als behuizing {}
 {} imported into the parts database and placed as {}	{} in de artikeldatabase geïmporteerd en geplaatst als {}
+{} in emergency operation	{} in noodbedrijf
 {} in {}	{} in {}
 {} installation plan pages added	{} installatieplanpagina's toegevoegd
 {} is in the schematic	{} staat in het schema
@@ -3277,6 +3529,9 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} items selected	{} elementen geselecteerd
 {} items, {} %	{} elementen, {} %
 {} links created, {} function texts copied	{} koppelingen gemaakt, {} functieteksten gekopieerd
+{} lm	{} lm
+{} lm, an emergency luminaire: dark while the mains are there	{} lm, een noodarmatuur: donker zolang het net er is
+{} m of the route lie outside the rooms of its level or in furniture and are not calculated	{} m van de route ligt buiten de ruimtes van zijn niveau of in meubilair en wordt niet berekend
 {} m of {} m wired	{} m van {} m bedraad
 {} m: {} m east, {} m north, {}° from north	{} m: {} m naar het oosten, {} m naar het noorden, {}° vanaf het noorden
 {} macro boxes updated	{} macrokaders bijgewerkt
@@ -3357,6 +3612,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} symbols and {} wires generated on page {}	{} symbolen en {} draden gegenereerd op pagina {}
 {} takes a number: set it in the PLC program pane	{} verwacht een getal: stel het in het deelvenster PLC-programma in
 {} texts changed	{} teksten gewijzigd
+{} to {} o'clock, {} h a year	{} tot {} uur, {} uur per jaar
 {} translations imported	{} vertalingen geïmporteerd
 {} undo steps	{} stappen voor ongedaan maken
 {} unused entries removed	{} ongebruikte items verwijderd
@@ -3387,6 +3643,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} – {} of {} placed	{} – {} van {} geplaatst
 {}, freestanding	{}, vrijstaand
 {}, {} (copy of {}, revision {})	{}, {} (kopie van {}, revisie {})
+{}: a year made up of typical days	{}: een jaar samengesteld uit typische dagen
 {}: click to show its floor plan	{}: klik om de plattegrond te tonen
 {}: copied to {}	{}: gekopieerd naar {}
 {}: crimp together with the wire to {}	{}: samen met de draad naar {} krimpen
@@ -3396,6 +3653,8 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {}: nothing to change	{}: niets te wijzigen
 {}: pin {}	{}: pin {}
 {}: strip {} mm, {}	{}: strippen {} mm, {}
+{}: the daylight of every hour of the year	{}: het daglicht van elk uur van het jaar
+{}: the year of {}	{}: het jaar van {}
 {}: {} addresses changed	{}: {} adressen gewijzigd
 {}: {} changes in the open project (not saved yet)	{}: {} wijzigingen in het geopende project (nog niet opgeslagen)
 {}: {} changes saved	{}: {} wijzigingen opgeslagen

@@ -1,6 +1,7 @@
 # English<TAB>Українська – the editor (openecraft/) and its shell, session and views (openecraft-shell, -session, -canvas) (texts without a line are shown in English). Sorted by the English text: cargo run -p openecraft-i18n --example tidy
    |  Potential {}	   |  Потенціал {}
   (built-in)	  (вбудований)
+(as the room)	(як приміщення)
 (choose a part)	(виберіть виріб)
 (choose)	(виберіть)
 (custom size)	(власний розмір)
@@ -35,7 +36,11 @@
 0 = not limited	0 = без обмеження
 0 = rated diversity factor of IEC 61439-1, table 101	0 = номінальний коефіцієнт одночасності за IEC 61439-1, таблиця 101
 0 = typical value of the rated power	0 = типове значення для номінальної потужності
+0: by the size of the room	0: за розміром приміщення
 0: no wrapping	0: без перенесення
+0: that of the use	0: значення призначення
+0: that of the use or of the room	0: значення призначення або приміщення
+0: the slats lie flat; 90: closed, the outer edge down; below 0: the outer edge up	0: ламелі лежать горизонтально; 90: закриті, зовнішній край донизу; нижче 0: зовнішній край догори
 1 cable duct	1 кабельний канал
 1 connection drawn automatically	Автоматично намальовано з’єднань: 1
 1 device	1 пристрій
@@ -61,6 +66,7 @@ A DXF or DWG of another trade under the drawing: linked to its file, kept as an 
 A baseline needs a name	Базовій версії потрібна назва
 A baseline stores the whole project (pages, devices, parts, settings). Releasing a revision stores one.	Базова версія зберігає весь проєкт (сторінки, пристрої, вироби, параметри). Затвердження ревізії зберігає базову версію.
 A board designed in KiCad as a device box with a connection point for every pin of its connectors, from its netlist	Плата, розроблена в KiCad, як блок пристрою з точкою підключення для кожного контакту її роз’ємів, за її списком з’єднань
+A box that shades the light and reflects it	Паралелепіпед, який затінює світло та відбиває його
 A bug report takes along what the import knows about the file; the file itself is not sent.	Повідомлення про помилку містить те, що імпорт знає про файл; сам файл не надсилається.
 A cable gland for every cable that leaves an enclosure and finds no free gland that takes it	Кабельний ввід для кожного кабелю, що виходить із шафи й не знаходить вільного відповідного вводу
 A cable of the bus type for every connection without cable	Кабель шинного типу для кожного з’єднання без кабелю
@@ -96,6 +102,7 @@ A profile needs a name that no other profile has	Профілю потрібна
 A project definition based on this one, with its own defaults and scheme	Визначення проєкту на основі цього, з власними стандартними значеннями та схемою
 A project file opened from the file manager opens instead. Unsaved changes of the last session are never dropped without asking.	Натомість відкривається файл проєкту, відкритий із файлового менеджера. Незбережені зміни останнього сеансу ніколи не відкидаються без запиту.
 A project folder is a folder of files: the browser cannot open it. Convert it to a project file (.oec) first.	Папка проєкту — це папка з файлами: браузер не може її відкрити. Спочатку перетворіть її на файл проєкту (.oec).
+A rectangle where the light is calculated on its own and has to reach values of its own	Прямокутник, на якому світло розраховується окремо і який має досягати власних значень
 A reference point at the origin of the plant	Опорна точка в початку координат установки
 A report block generates the pages of a report, e.g. one terminal diagram per strip, and updates them.	Блок звітів генерує сторінки звіту, напр. одну схему клем на колодку, і оновлює їх.
 A scenario operates devices, lets time pass and says what is expected; the project check plays every scenario.	Сценарій приводить пристрої в дію, вичікує час і задає, що очікується; перевірка проєкту відтворює кожен сценарій.
@@ -115,6 +122,7 @@ AI assistant	ШІ-помічник
 API key of the service	API-ключ служби
 APPROVED	ЗАТВЕРДЖЕНО
 About OpenECraft	Про OpenECraft
+About the vertical, clockwise on the plan	Навколо вертикалі, за годинниковою стрілкою на плані
 Above the floor	Над підлогою
 Above the project name	Над назвою проєкту
 Accept as checked	Прийняти як перевірене
@@ -129,14 +137,18 @@ Add an AI service	Додати ШІ-службу
 Add control point	Додати опорну точку
 Add filter	Додати фільтр
 Add folder…	Додати папку…
+Add furniture	Додати меблі
 Add group	Додати групу
 Add missing parts of the example catalog	Додати відсутні вироби з прикладу каталогу
+Add observer	Додати спостерігача
 Add pane	Додати панель
 Add part…	Додати виріб…
+Add point	Додати точку
 Add profile for this connector	Додати профіль для цього конектора
 Add property	Додати властивість
 Add rule	Додати правило
 Add sort key	Додати ключ сортування
+Add task area	Додати зону зорової задачі
 Add the facing cutout in {}	Додати протилежний виріз у {}
 Add the missing ones	Додати відсутні
 Add to device	Додати до пристрою
@@ -150,11 +162,16 @@ Additional power loss	Додаткові втрати потужності
 Address scheme	Схема адресації
 Addresses and sign-in of the servers are set in their panes:	Адреси та вхід на сервери задаються в їхніх панелях:
 Adds / replaces all parts of the local database on the server	Додає / замінює всі вироби локальної бази даних на сервері
+Adds a point one metre beyond the exit: the new exit	Додає точку на метр за виходом: новий вихід
+Adds a task area on its top, as large as it; it moves with it	Додає зону зорової задачі на його верхній поверхні, такого ж розміру; вона переміщується разом із ним
+Adds a task area to the room picked in the lighting view, on top of the piece of furniture picked: a rectangle where the light is calculated on its own and has to reach the values of its use	Додає до приміщення, вибраного у вигляді освітлення, зону зорової задачі на вибраних меблях: прямокутник, на якому світло розраховується окремо і який має досягати значень свого призначення
 Adds all lines of the project texts to the dictionary	Додає всі рядки текстів проєкту до словника
+Adds an escape route to the level of the room picked in the lighting view, from the middle of the room to its door: its points are dragged from there, a double click on it adds one. Its light in emergency operation is calculated on its centre line	Додає евакуаційний шлях на рівень приміщення, вибраного у вигляді освітлення, від середини приміщення до його дверей: його точки перетягуються звідти, подвійний клік по ньому додає одну. Його світло в аварійному режимі розраховується на його осьовій лінії
 Adds new parts and updates existing ones in the local parts database	Додає нові вироби та оновлює наявні в локальній базі даних виробів
 Adds parts that only exist in the project to the database	Додає до бази даних вироби, які є лише в проєкті
 Adds the identifiers used on pages and in device tags	Додає позначення, використані на сторінках і в позначеннях пристроїв
 Adds the project files and archives of a folder and its subfolders	Додає файли й архіви проєктів із папки та її вкладених папок
+Adds up the prices per currency in the total row below the last row of the report	Підсумовує ціни за валютами в рядку підсумку під останнім рядком звіту
 Adds user defined properties, function definitions and schemes of a property library file	Додає користувацькі властивості, визначення функцій і схеми з файлу бібліотеки властивостей
 Affected pages ({})	Сторінки, яких це стосується ({})
 Agent	Агент
@@ -185,6 +202,7 @@ All other points of the name	Усі інші точки з цією назвою
 All pages	Усі сторінки
 All pages in the simulated state (PDF)	Усі сторінки зі станом симуляції (PDF)
 All report pages	Усі сторінки звітів
+All the way down	Повністю опущено
 All user symbols as library file	Усі символи користувача як файл бібліотеки
 All wires of this potential are highlighted.	Усі проводи цього потенціалу виділено.
 Allow	Дозволити
@@ -226,13 +244,14 @@ Approvals needed	Потрібно погоджень
 Approved	Затверджено
 Approving needs an approver; you are \"{}\".	Погоджувати може лише погоджувач; ви – «{}».
 Arc	Дуга
-Archive	Архів
 Archive and version	Архів і версія
 Archive project…	Архівувати проєкт…
 Arms	Плечі
+Arrange	Розташувати
 Array	Поле
 As a click on the page: a switch changes over, a push button is pressed for a moment	Як клацання на сторінці: вимикач перемикається, кнопка натискається на мить
 As defined by the check	Як визначено перевіркою
+As set all year	Як задано протягом усього року
 As set for the project	Як задано для проєкту
 As the rules say ({})	За правилами ({})
 Ask	Запитати
@@ -253,6 +272,7 @@ Assign to existing device	Призначити наявному пристрою
 Assign to harness	Призначити джгуту
 Assign wires: select them in the schematic › Assign to cable.	Призначення проводів: виберіть їх на схемі › Призначити кабелю.
 Asynchronous motors on the mains add to the highest short-circuit current (IEC 60909-0)	Асинхронні двигуни в мережі збільшують максимальний струм короткого замикання (IEC 60909-0)
+At a moment	У момент часу
 At least, mm (0: any)	Не менше, мм (0: будь-яке)
 At most, mm (0: any)	Не більше, мм (0: будь-яке)
 At the bottom of the page	Унизу сторінки
@@ -272,11 +292,13 @@ Automatic accessories	Автоматичні аксесуари
 Automatic configuration	Автоматична конфігурація
 Automatic placement	Автоматичне розміщення
 Automatic: {}	Автоматично: {}
+Average	Середнє
 Avoid:	Уникати:
 Back	Назад
 Back to its automatic place	Повернути на автоматичне місце
 Back to main window	Повернути в головне вікно
 Back to the project (Esc)	Назад до проєкту (Esc)
+Back to what the part of the window says, or to the usual values	Повернути до того, що вказує виріб вікна, або до звичайних значень
 Back-up up to (kA)	Резервний захист до (kA)
 Background	Фон
 Ballast	Баласт
@@ -292,13 +314,20 @@ Bayed	Приєднано в ряд
 Bayed to the neighbouring enclosure: no side panel, a baying kit instead	Приєднано до сусіднього корпусу: без бічної стінки, натомість комплект для з’єднання шаф
 Bayed to the right of	Приєднано праворуч до
 Becomes section {}	Стає розділом {}
+Below the ceiling	Під стелею
 Below the symbol	Під символом
 Bend radius	Радіус згину
 Bend radius cables	Радіус згину кабелів
 Bend radius in drag chains	Радіус згину в кабельних ланцюгах
 Bend radius tubes	Радіус згину шлангів
 Bend radius wires	Радіус згину проводів
+Bends without an emergency luminaire within {} m: {}	Вигини без аварійного світильника в межах {} m: {}
+Beside those of IEC 60757, e.g. LBU light blue and DBU dark blue; accepted wherever a wire colour is.	Окрім кодів IEC 60757, напр. LBU блакитний і DBU темно-синій; приймаються скрізь, де вказується колір проводу.
 Between section and page number	Між розділом і номером сторінки
+Blinds	Сонцезахист
+Blinds as set	Сонцезахист як задано
+Blinds lowered	Сонцезахист опущено
+Blinds over the year	Сонцезахист протягом року
 Block {}	Блок {}
 Blocked	Заблоковано
 Bonding conductor	Провідник вирівнювання потенціалів
@@ -346,6 +375,10 @@ Cable {}: {} cores assigned	Кабель {}: призначено жил: {}
 Cables and pipes are routed again in the background; until then the 3D view shows their earlier routes.	Кабелі та труби прокладаються заново у фоновому режимі; доти 3D-вигляд показує їхні попередні траси.
 Cables and tubes	Кабелі та шланги
 Cables…	Кабелі…
+Calculate in the Lighting tab starts the calculation again	Обчислити у вкладці Освітлення — запускає розрахунок знову
+Calculating the daylight of a year	Розраховується денне світло за рік
+Calculating the lighting	Розраховується освітлення
+Calculation	Розрахунок
 Calculations	Розрахунки
 Calling {}…	Виклик {}…
 Cancel / select tool / clear selection	Скасувати / вибрати інструмент / зняти виділення
@@ -476,6 +509,7 @@ Click while moving	Клацання під час переміщення
 Click, or drag it into the page	Клацніть або перетягніть на сторінку
 Clicked at x {} mm, z {} mm in the floor plan of the building: a new roof window or PV array goes there.	Клацання в точці x {} мм, z {} мм на плані будівлі: туди потрапляє нове мансардне вікно або нове фотоелектричне поле.
 Clipboard	Буфер обміну
+Clockwise on the plan: 0 looks along x	За годинниковою стрілкою на плані: 0 дивиться уздовж x
 Close door	Закрити двері
 Close page tab	Закрити вкладку сторінки
 Close project	Закрити проєкт
@@ -491,8 +525,10 @@ Collaboration	Співпраця
 Collect texts from the project	Зібрати тексти з проєкту
 Collision classes	Класи колізій
 Colour / cross-section	Колір / переріз
+Colour codes of the project	Коди кольорів проєкту
 Colour of the items without their own	Колір об’єктів без власного кольору
 Colour the cable ducts by their fill level	Розфарбовувати кабельні канали за ступенем заповнення
+Colours	Кольори
 Column	Стовпець
 Column / row strips	Смуги стовпців / рядків
 Column labels	Позначення стовпців
@@ -625,6 +661,7 @@ Cutout {} × {} mm	Виріз {} × {} мм
 Cutting allowance per end	Припуск на відрізання на кінець
 Cycle time	Час циклу
 DC leads	Кабелі DC
+DGP {}, {}	DGP {}, {}
 DRAFT	ЧЕРНЕТКА
 DRAFT, FOR APPROVAL and APPROVED in the current language; nothing once released	ЧЕРНЕТКА, НА ЗАТВЕРДЖЕННЯ і ЗАТВЕРДЖЕНО поточною мовою; після випуску нічого
 DWG import failed: {}	Помилка імпорту DWG: {}
@@ -635,6 +672,12 @@ DXF imported as page {}: {} drawing elements, {} texts	DXF імпортован�
 DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	DXF імпортовано як сторінку {}: елементів креслення – {}, текстів – {} (не імпортовано: {})
 Dash-dot	Штрихпунктирна
 Dashed	Штрихова
+Day	День
+Daylight	Денне світло
+Daylight at the moment	Денне світло в момент часу
+Daylight autonomy	Автономність за денним світлом
+Daylight of the plot	Денне світло ділянки
+Daylight over the year	Денне світло протягом року
 Dead	Без напруги
 Decimals	Десяткові знаки
 Default	За замовчуванням
@@ -735,8 +778,11 @@ Digits	Цифри
 Dimension	Розмір
 Directed T-junction: where three wires meet, names the device the two wires of the connection start from and the order of their targets	Спрямований Т-подібний вузол: де сходяться три проводи, задає пристрій, від якого йдуть два проводи з'єднання, і порядок їхніх цілей
 Directed crossing: connects the two wires crossing there; each end of its line is wired straight on first and across second	Спрямоване перехрестя: з'єднує два проводи, що там перехрещуються; кожен кінець його лінії з'єднується спочатку прямо, потім упоперек
+Direction in a chain	Напрямок у ланцюжку
 Direction of grid north, counter-clockwise seen from above from the rear of the plant (-z)	Напрямок півночі сітки, проти годинникової стрілки при погляді згори від задньої сторони установки (-z)
+Direction of view	Напрямок погляду
 Direction the modules face, counter-clockwise seen from above (0: towards the front)	Напрямок, у який спрямовані модулі, проти годинникової стрілки при погляді згори (0: вперед)
+Dirt on the glass	Забруднення скла
 Discard draft	Відхилити чернетку
 Disconnection of distribution circuits	Вимкнення розподільних кіл
 Disconnection of final circuits	Вимкнення кінцевих кіл
@@ -744,6 +790,7 @@ Distance	Відстань
 Distance from devices, rails and busbars	Відстань від пристроїв, рейок і збірних шин
 Distance of signals and fluids from power	Відстань сигнальних ліній і гідропневматики від силових
 Distance of the opening from the left end of the wall, seen from inside the room	Відстань прорізу від лівого кінця стіни, якщо дивитися зсередини приміщення
+Distance of the points	Відстань між точками
 Distance of the sheet from the face it is parallel to: the length of the stand-offs of a plate	Відстань від листа до поверхні, до якої він паралельний: довжина стійок панелі
 Distance to cable ducts	Відстань до кабельних каналів
 Distance to the plate edge	Відстань до краю панелі
@@ -774,6 +821,7 @@ Door open	Двері відчинені
 Door opening angle	Кут відчинення дверей
 Door: {} devices, {} cutouts	Двері: пристроїв – {}, вирізів – {}
 Doors closed	Двері зачинені
+Doors without an emergency luminaire within {} m: {}	Двері без аварійного світильника в межах {} m: {}
 Dot	Точка
 Double door	Двостулкові
 Double-click	Подвійне клацання
@@ -876,6 +924,9 @@ Ellipse	Еліпс
 Embed as document page	Вбудувати як сторінку документа
 Embeds a file (PDF, Word, Excel, image …) as a page	Вбудовує файл (PDF, Word, Excel, зображення …) як сторінку
 Embeds the file in the project (replaces the current one)	Вбудовує файл у проєкт (замінює поточний)
+Emergency	Аварійний режим
+Emergency lighting	Аварійне освітлення
+Emergency unit	Аварійний модуль
 Enclosure system	Система корпусів
 Enclosure {} added	Корпус {} додано
 Enclosure {} added in room {}	Корпус {} додано до приміщення {}
@@ -890,6 +941,8 @@ Enter coordinates…	Ввести координати…
 Entry	Запис
 Esc	Esc
 Estimated air temperature in front of the mounting plate (power loss of the devices, climate)	Розрахункова температура повітря перед монтажною панеллю (втрати потужності пристроїв, клімат)
+Estimated from the luminous flux of its part	Оцінено за світловим потоком його виробу
+Evenness	Найбільше до найменшого
 Every change of the assistant is an undo step of its own	Кожна зміна помічника – окремий крок скасування
 Every command of the editor and of the plugins by name	Будь-яка команда редактора та плагінів за назвою
 Every connection gets one number for all its wires; the two sides of a terminal are separate connections.	Кожне з’єднання отримує один номер для всіх своїх проводів; дві сторони клеми – окремі з’єднання.
@@ -946,6 +999,7 @@ Field	Поле
 Field (name, description, company, creator, date, revision) or project property	Поле (name, description, company, creator, date, revision) або властивість проєкту
 Field cables	Польові кабелі
 Field length	Довжина поля
+Field of luminaires	Поле світильників
 Field widths and rows of meter and distribution cabinets	Ширина полів і ряди лічильникових і розподільних шаф
 Field; tech:<name> for tech data of parts, prop:<name> for project properties	Поле; tech:<name> для технічних даних виробів, prop:<name> для властивостей проєкту
 Fields	Поля
@@ -974,6 +1028,7 @@ Finish or cancel the drawing, then back to selecting	Завершити або �
 Finished changes of a project opened from the project server are saved to it by themselves; input under way is saved once it is finished. Locks are kept. Save (Ctrl+S) still saves at once.	Завершені зміни проєкту, відкритого із сервера проєктів, зберігаються на ньому самі; незавершене введення зберігається після його завершення. Блокування залишаються. Зберегти (Ctrl+S) і далі зберігає одразу.
 First row	Перший рядок
 Fit all plastic covers	Встановити всі пластикові кришки
+Fit level	Підігнати рівень
 Fit page	Умістити сторінку
 Fits {}	Підходить до {}
 Fitted	Встановлена
@@ -992,6 +1047,7 @@ For	Для
 For pages that choose none; before the plot frame's title block and the project default.	Для сторінок, які не вибирають власний; раніше напису рамки креслення й типового напису проєкту.
 For parts without Stock length; longer profiles have to be joined	Для виробів без Stock length; довші профілі потрібно стикувати
 For parts without temperature data (Max temperature, Operating temperature); 0: not checked	Для виробів без даних про температуру (Max temperature, Operating temperature); 0: не перевіряється
+For the daylight at a moment; the daylight factor is calculated without them	Для денного світла в момент часу; коефіцієнт денного світла розраховується без нього
 For the import into EPLAN parts management (P_ARTICLE_* attributes, texts in en_US)	Для імпорту в керування виробами EPLAN (атрибути P_ARTICLE_*, тексти в en_US)
 For the pages of all sections: . gives C.1, nothing C1	Для сторінок усіх розділів: . дає C.1, нічого дає C1
 Form	Форма
@@ -1022,10 +1078,13 @@ From a region that contains it	З області, що його містить
 From a template file…	Із файлу шаблону…
 From row to row; 0: free of shade in winter	Від ряду до ряду; 0: без затінення взимку
 From the 3D routing	З 3D-трасування
+From the arrow	За стрілкою
 From the function definition	З визначення функції
 From the left end	Від лівого кінця
+From the light the surfaces of the room reflect to the eyes	За світлом, яке поверхні приміщення відбивають до очей
 From the part data	З даних виробу
 From the standard {}: copy it to change it	Зі стандарту {}: скопіюйте, щоб змінити
+From the start to the exit, in the floor plan of the building; in the lighting view they are dragged, a double click on the route adds one	Від початку до виходу, на плані будівлі; у вигляді освітлення їх перетягують, подвійний клік по шляху додає одну
 From the top left corner of the drawing area	Від лівого верхнього кута області креслення
 From – to	Від – до
 From: {}	З: {}
@@ -1037,6 +1096,9 @@ Function text of the functions in this column that have none of their own (devic
 Function texts	Тексти функцій
 Functions of the parts	Функції виробів
 Functions of the project data not placed yet	Ще не розміщені функції даних проєкту
+Furniture	Меблі
+Furniture and task areas	Меблі та зони зорової задачі
+Furniture, task areas and observers	Меблі, зони зорової задачі та спостерігачі
 Further devices	Інші пристрої
 Further project settings	Інші параметри проєкту
 Gap	Проміжок
@@ -1061,6 +1123,10 @@ Getting started	Початок роботи
 Give new ID	Призначити новий ID
 Gives the devices whose letters do not fit the code of their class (all their functions); a tag that is taken gets the next number	Присвоює пристроям, літери яких не відповідають, код їхнього класу (усім їхнім функціям); зайняте позначення отримує наступний номер
 Gives the project folder a new project ID, e.g. a folder copied by hand that is to be a project of its own	Призначає папці проєкту новий ID проєкту, наприклад папці, скопійованій вручну, яка має стати окремим проєктом
+Gives the windows of the room picked a common blind, lowers or raises their blinds or takes them away; the daylight at a moment is calculated with them	Задає вікнам вибраного приміщення типовий сонцезахист, опускає або піднімає їхні сонцезахисти або вилучає їх; денне світло в момент часу розраховується з ними
+Glare	Засліплення
+Glare from the windows	Засліплення від вікон
+Glass	Скло
 Global variable list with direct addresses for CODESYS, TwinCAT and others	Список глобальних змінних із прямими адресами для CODESYS, TwinCAT та інших
 Go back to before this request: the project and the chat	Повернутися до стану перед цим запитом: проєкт і чат
 Go on working locally; Save saves to a local file	Працювати далі локально; «Зберегти» зберігає в локальний файл
@@ -1086,6 +1152,7 @@ Group in the symbol list, e.g. your company	Група в списку симв�
 Group the devices by their type (%, the type number of their part)	Групувати пристрої за типом (%, номер типу їхнього виробу)
 Groups shown	Показані групи
 HEATER=yes	НАГРІВАЧ=так
+Half down	Наполовину опущено
 Hardware configuration and PLC tags for TIA Portal and other PLC tools	Апаратна конфігурація та змінні ПЛК для TIA Portal та інших засобів ПЛК
 Harness {} cannot be told from another one by its tag: rename it	Джгут {} не можна відрізнити від іншого за позначенням: перейменуйте його
 Harness {} has blanks around its tag: remove them	Навколо позначення джгута {} є пробіли: видаліть їх
@@ -1099,10 +1166,13 @@ Height above sea level	Висота над рівнем моря
 Height above the floor	Висота над підлогою
 Height above the mounting plate	Висота над монтажною панеллю
 Height above the plate	Висота над панеллю
+Height of its lower edge above the floor: a shelf on a wall, a cabinet that hangs	Висота його нижнього краю над підлогою: полиця на стіні, підвісна шафа
+Height of the eyes	Висота очей
 Height of the lower edge of the modules above the ground	Висота нижнього краю модулів над землею
 Height of the plinth, 0 without plinth	Висота цоколя, 0 – без цоколя
 Height of the rod above the covering	Висота стрижня над покрівлею
 Height of the test joints above the ground	Висота контрольних з'єднань над землею
+Height of the working plane above the floor	Висота робочої площини над підлогою
 Heights above floor (IEC 60204-1)	Висоти над підлогою (IEC 60204-1)
 Held while clicking, moving or scrolling. Ctrl is Cmd on macOS.	Утримується під час клацання, переміщення чи прокручування. Ctrl у macOS — Cmd.
 Help	Довідка
@@ -1136,12 +1206,18 @@ Hose defaults and PCT loops of the pre-planning	Параметри шлангі�
 Hose number	Номер шланга
 Hoses and pipes	Шланги й трубопроводи
 Hoses rated below it are errors; 0 = not checked	Шланги з меншим номінальним тиском – помилки; 0 = не перевіряється
+Hours of sun	Години сонця
+Hours of use	Години використання
+Hours with glare from the windows	Години із засліпленням від вікон
 How far inside the outer walls	Наскільки всередині зовнішніх стін
+How far it hangs below the ceiling	Наскільки вона звисає під стелею
 How far outside the outer walls	Наскільки зовні зовнішніх стін
+How far the blind is lowered from the upper edge of the window	Наскільки сонцезахист опущений від верхнього краю вікна
 How far the enclosure door opens in the 3D view of the panel layout	Наскільки відчиняються двері шафи у 3D-вигляді компонування шафи
 How fast the time of the simulation runs: slower to watch relays and timers	Швидкість плину часу симуляції: повільніше, щоб спостерігати за реле та реле часу
 How the leaf opens: hinged at its left or right edge (seen from inside the room), into or out of the room, or sliding along the wall	Як відчиняється стулка: петлі біля лівого чи правого краю (вигляд зсередини приміщення), всередину чи назовні приміщення, або зсувається вздовж стіни
 How the wire is terminated at this end; by default as chosen for the connection point or its device, otherwise as the layout sets ferrules	Як провід оконцьовано на цьому кінці; за замовчуванням як вибрано для точки підключення або її пристрою, інакше за налаштуванням наконечників компонування
+How thick the outer walls of the room are: the openings of its windows are as deep and hide part of the sky	Яка товщина зовнішніх стін приміщення: отвори його вікон мають таку глибину та закривають частину неба
 How wires jump over the wires they cross, how T-connections are marked and whether moved items route their connections anew	Як проводи перескакують через проводи, які вони перетинають, як позначаються T-з'єднання та чи прокладаються з'єднання переміщених елементів заново
 IP / bus address	IP-адреса / адреса на шині
 ISO 639-1 language code	Код мови ISO 639-1
@@ -1149,6 +1225,7 @@ Identifiers	Позначення
 Identifiers in use that are not defined are reported by the check.	Про використані, але не визначені позначення повідомляє перевірка.
 Identifiers of the structure management	Позначення керування структурою
 Identifying letters	Літерні коди
+Illuminance outside	Зовнішня освітленість
 Image drawn when the part has no picture	Зображення, що малюється, якщо виріб не має зображення
 Images (PNG, JPEG)	Зображення (PNG, JPEG)
 Image…	Зображення…
@@ -1187,8 +1264,11 @@ Imported {} title blocks and {} report schemes	Імпортовано основ
 Imported {}. Not imported: {}	Імпортовано: {}. Не імпортовано: {}
 Importing {} from the parts server…	Імпорт {} із сервера виробів…
 Import…	Імпортувати…
+In a chain an incoming point refers to the previous page, an outgoing one to the next. From the arrow: to the right or down is outgoing.	У ланцюжку вхідна точка посилається на попередню сторінку, вихідна на наступну. За стрілкою: праворуч або вниз означає вихідна.
 In development: not released yet	У розробці: ще не випущено
+In emergency operation	В аварійному режимі
 In every section counting starts again after the section number (2.3.1).	У кожному розділі лічба починається знову після номера розділу (2.3.1).
+In half of the hours	У половині годин
 In review	На перевірці
 In strip order; PE and other non-numeric terminals keep their designation	У порядку колодки; PE та інші нечислові клеми зберігають своє позначення
 In the browser only services that allow requests from web pages work (Anthropic does; for Ollama set OLLAMA_ORIGINS).	У браузері працюють лише служби, які дозволяють запити з вебсторінок (Anthropic дозволяє; для Ollama задайте OLLAMA_ORIGINS).
@@ -1198,6 +1278,7 @@ In the middle of the front or right slope, on a flat roof tilted towards the fro
 In the project	У проєкті
 In the structure of the current page	У структурі поточної сторінки
 Include manually set numbers	Враховувати вручну задані номери
+Incoming point	Вхідна точка
 Increment	Крок переміщення
 Index	Індекс
 Indices	Індекси
@@ -1238,6 +1319,8 @@ Invert horizontally	Інвертувати по горизонталі
 Invert the direction of panning by scrolling	Обернути напрямок зсуву прокручуванням
 Invert vertically	Інвертувати по вертикалі
 Inverter or charge controller (devices with PV input data)	Інвертор або контролер заряду (пристрої з даними входу ФЕ)
+Isolines	Ізолінії
+It stands through the working plane: the points in it are no part of the plane	Він проходить крізь робочу площину: точки в ньому не належать площині
 It takes the place of the bundled template of this name.	Він замінює вбудований шаблон із цією назвою.
 Items copied: {}	Скопійовано елементів: {}
 Items copied: {} (devices left out: {}, a device is placed once)	Скопійовано елементів: {} (пропущено пристроїв: {}, пристрій розміщується лише один раз)
@@ -1247,6 +1330,8 @@ Items on the layer	Об’єкти на шарі
 Items pasted: {}	Вставлено елементів: {}
 Items with an anchor keep it; the others are inserted relative to the click.	Елементи з прив’язкою зберігають її; інші вставляються відносно місця клацання.
 Items, devices, placements, connections, wires and documents in one JSON file for systems without a connector	Вироби, пристрої, розміщення, з’єднання, проводи й документи в одному файлі JSON для систем без конектора
+Its middle band is half as wide; a wider route is an open area or several routes	Його середня смуга вдвічі вужча; ширший шлях є антипанічною зоною або кількома шляхами
+Its middle in the floor plan of the room	Її центр на плані приміщення
 Its pages and subsections go to the section above	Його сторінки та підрозділи переходять до батьківського розділу
 Its pages replace the pages taken out	Його сторінки замінюють винесені сторінки
 Join collinear wires	Об’єднати колінеарні проводи
@@ -1262,6 +1347,7 @@ Keep on this page	Залишити на цій сторінці
 Keep sub-pages (3.a, 3.1) with the page before	Залишати підсторінки (3.a, 3.1) з попередньою сторінкою
 Keep the degree of protection	Зберігати ступінь захисту
 Keep the key in the credential store of the system; otherwise it lasts until the editor closes	Зберігати ключ у сховищі облікових даних системи; інакше він діє до закриття редактора
+Keep the luminaires on the ceiling	Залишити світильники на стелі
 Keep this route when recalculating, as long as it is still possible	Зберігати цю трасу під час перерахунку, доки це можливо
 Keeps the page where it is: cross references and jumps from the navigators open their target in a second page	Залишає сторінку на місці: перехресні посилання та переходи з навігаторів відкривають ціль на другій сторінці
 Kept changes	Збережені зміни
@@ -1283,6 +1369,7 @@ Labeling scheme	Схема маркування
 Landscape	Альбомна
 Large dot	Велика крапка
 Larger texts and buttons for a touch screen at the workbench	Більші тексти й кнопки для сенсорного екрана на робочому місці
+Largest	Найбільше
 Largest mesh	Найбільша комірка
 Last save confirmed by the project server: {}	Останнє збереження, підтверджене сервером проєктів: {}
 Last {} s	Останні {} s
@@ -1328,6 +1415,10 @@ Level {} added to building {}; new rooms go onto it	Поверх {} додано
 Level {} of building {}	Поверх {} будівлі {}
 Levels	Поверхи
 Library	Бібліотека
+Lighting calculation: the rooms of a level with their luminaires and the calculated illuminance as a map	Розрахунок освітлення: приміщення рівня з їхніми світильниками та розрахована освітленість у вигляді карти
+Lighting data	Дані освітлення
+Lighting results	Результати освітлення
+Lighting view	Вигляд освітлення
 Lightning protection	Блискавкозахист
 Lightning protection of building {}	Блискавкозахист будівлі {}
 Like two fingers	Як два пальці
@@ -1374,8 +1465,15 @@ Looking for updates…	Пошук оновлень…
 Looks for a new release of OpenECraft on GitHub; Settings › Updates decides whether it is installed in the background	Шукає нову версію OpenECraft на GitHub; Параметри › Оновлення визначають, чи встановлюється вона у фоні
 Loop	Контур
 Lower edge	Нижній край
+Lowered	Опущено
 Lowest fault current	Найменший струм замикання
 Lowest: the highest open-circuit voltage	Найнижча: найбільша напруга холостого ходу
+Luminaires that shine in emergency operation: {}	Світильники, які світять в аварійному режимі: {}
+Luminaires that shine, and those that stay dark for lack of data	Світильники, які світять, і ті, що залишаються темними через брак даних
+Luminaires: {} ({} × {}), {} lx on average, but the uniformity is only {}	Світильники: {} ({} × {}), {} lx у середньому, але рівномірність лише {}
+Luminaires: {} ({} × {}), {} lx on average, uniformity {}	Світильники: {} ({} × {}), {} lx у середньому, рівномірність {}
+Luminance of the background	Яскравість фону
+Luminous flux this luminaire gives in emergency operation with an emergency unit of its own, whatever its part says; 0: as its part says	Світловий потік, який цей світильник дає в аварійному режимі з власним аварійним модулем, незалежно від того, що вказує його виріб; 0: як вказує його виріб
 Macro boxes	Рамки макросів
 Macro boxes ({})	Рамки макросів ({})
 Macro saved to the library	Макрос збережено в бібліотеці
@@ -1388,6 +1486,7 @@ Main part of the device	Основний виріб пристрою
 Main working window	Головне робоче вікно
 Make the selected elements of this project equal to the compared ones	Зробити вибрані елементи цього проєкту такими самими, як порівнювані
 Maker	Виробник
+Makes a year up for the place of the plot of clear, partly cloudy and overcast days: enough to compare rooms, not the weather of the place	Складає для місця ділянки рік із ясних, частково хмарних і похмурих днів: достатньо, щоб порівнювати приміщення, але це не погода місця
 Makes the current page content of the option	Робить поточну сторінку вмістом опції
 Makes the text of the user interface lighter in the dark theme and darker in the light theme	Робить текст інтерфейсу світлішим у темній темі й темнішим у світлій
 Manage plugins	Керувати плагінами
@@ -1417,6 +1516,7 @@ Measure	Виміряти
 Measure in the site plan: click two points for the distance, how far east and north and the direction from north	Вимірювання на генплані: клацніть дві точки, щоб дізнатися відстань, зміщення на схід і північ та напрямок від півночі
 Measured	Виміряно
 Measures against common cause failure (at least 65 points)	Заходи проти відмов зі спільної причини (щонайменше 65 балів)
+Median illuminance outside	Медіана зовнішньої освітленості
 Merge a symbol library file	Об’єднати файл бібліотеки символів
 Merged with the parts already known: {}	Об'єднано з уже відомими виробами: {}
 Message	Повідомлення
@@ -1424,6 +1524,7 @@ Messages	Повідомлення
 Messages ({})	Повідомлення ({})
 Messages of this session	Повідомлення цього сеансу
 Middle	Посередині
+Middle band	Середня смуга
 Middle button	Середня кнопка
 Middle of the PV array in the floor plan of the building	Середина фотоелектричного поля на плані будівлі
 Middle of the PV array in the plant	Середина фотоелектричного поля в установці
@@ -1441,6 +1542,8 @@ Modifier keys	Клавіші-модифікатори
 Module area	Площа модулів
 Module part; its size comes from the part	Виріб модуля; його розмір береться з виробу
 Modules on top of each other on a table	Модулі один над одним на столі
+Moment	Момент
+Month	Місяць
 Motions	Рухи
 Motor protection switches, circuit breakers and other main functions list their auxiliary contacts	Автомати захисту двигуна, автоматичні вимикачі та інші основні функції перелічують свої допоміжні контакти
 Motors feed the short circuit	Двигуни підживлюють коротке замикання
@@ -1512,6 +1615,7 @@ New building	Нова будівля
 New cable	Новий кабель
 New change request	Новий запит на зміну
 New chat	Новий чат
+New colour code	Новий код кольору
 New cover sheet	Новий титульний аркуш
 New devices get the letters of the scheme; the check compares the tags with it	Нові пристрої отримують літери системи; перевірка порівнює з нею позначення
 New document page…	Нова сторінка документа…
@@ -1576,6 +1680,8 @@ Next wire	Наступний провід
 No PLC cards in the project.	У проєкті немає плат ПЛК.
 No PLC inputs / outputs placed.	Входи / виходи ПЛК не розміщено.
 No accessories: glands, connectors, shield clamps … go into the bill of materials and are checked against the cable.	Немає аксесуарів: вводи, роз’єми, затискачі екрана … потрапляють до специфікації та перевіряються щодо кабелю.
+No blind	Без сонцезахисту
+No blinds	Без сонцезахисту
 No bus systems.	Немає шинних систем.
 No busbar	Без шини
 No cable passage to {}: wires to it are not routed	Немає кабельного проходу до {}: проводи до нього не прокладаються
@@ -1590,6 +1696,7 @@ No differences to {}.	Немає відмінностей від {}.
 No document embedded	Документ не вбудовано
 No dot: plain T	Без крапки: просте T
 No earth electrode yet: a foundation earth electrode in the foundation slab, a ring earth electrode round the walls or earth rods.	Заземлювачів ще немає: фундаментний заземлювач у плиті, кільцевий заземлювач навколо стін або вертикальні заземлювачі.
+No emergency luminaire within {} m of the exit	Немає аварійного світильника в межах {} m від виходу
 No enclosure yet – create one with New enclosure, or a room for cabinets with New room.	Корпусів ще немає – створіть корпус командою Новий корпус або приміщення для шаф командою Нове приміщення.
 No fault	Немає несправності
 No field cables: place the enclosures and field devices at nodes of the route network.	Немає польових кабелів: розмістіть шафи та польові пристрої у вузлах мережі трас.
@@ -1603,6 +1710,7 @@ No inverter	Без інвертора
 No jump: plain crossing, connections have dots	Без перескоку: просте перетинання, з'єднання позначені крапками
 No local recovery copy of these changes has been written yet	Локальну копію відновлення цих змін ще не записано
 No longer reported	Більше не повідомляється
+No luminaire for the ceiling with a light distribution or a luminous flux is known	Невідомо жодного стельового світильника зі світлорозподілом або світловим потоком
 No macros yet. Select items in a schematic and save them as a macro.	Макросів ще немає. Виберіть елементи на схемі та збережіть їх як макрос.
 No modules: plug in PLC cards of the schematic.	Немає модулів: встановіть плати ПЛК зі схеми.
 No numbers for	Без номерів для
@@ -1621,6 +1729,7 @@ No project is open: open or create one	Жоден проєкт не відкри
 No projects. Add a folder with project files.	Немає проєктів. Додайте папку з файлами проєктів.
 No report pages to output	Немає сторінок звітів для виведення
 No revision yet. Changes are tracked from the first revision on.	Ревізій ще немає. Зміни відстежуються, починаючи з першої ревізії.
+No rooms: draw the rooms in the layout space and place luminaires on their ceilings	Немає приміщень: накресліть приміщення в просторі компонування та розмістіть світильники на їхніх стелях
 No routed wires: place the devices in the panel layout.	Немає прокладених проводів: розмістіть пристрої в компонуванні шафи.
 No saved workspaces yet.	Збережених робочих просторів ще немає.
 No segments yet: add one, or import a CSV / Excel file.	Сегментів ще немає: додайте сегмент або імпортуйте файл CSV / Excel.
@@ -1636,6 +1745,9 @@ No voltage: no source reaches this wire	Немає напруги: жодне д
 Node	Вузол
 None – draw it with the redline / greenline tools of the toolbar.	Немає – малюйте її інструментами червоної / зеленої розмітки на панелі інструментів.
 None – editing a page or the project data locks it.	Немає – редагування сторінки або даних проєкту блокує їх.
+None: it stays dark	Немає: залишається темним
+None: no daylight comes into the room	Немає: денне світло не потрапляє в приміщення
+None: the room is calculated empty	Немає: приміщення розраховується порожнім
 Not a page template file: {}	Не файл шаблонів сторінок: {}
 Not a point: type x y, @dx dy, @length<angle or !x y	Не точка: введіть x y, @dx dy, @довжина<кут або !x y
 Not a symbol library: {}	Не бібліотека символів: {}
@@ -1673,15 +1785,21 @@ Numbering	Нумерація
 Numbers removed from {} wires	Номери вилучено з проводів: {}
 Numeric	Числовий
 Object	Об’єкт
+Observer	Спостерігач
 Of the outer diameter, as laid fixed	Від зовнішнього діаметра, при стаціонарному прокладанні
 Of the outer diameter; pipes are bent with elbows of one and a half diameters	Від зовнішнього діаметра; труби згинаються відводами у півтора діаметра
+Off: over a year of weather the blinds are as set in the hours in which the sun shines on the working plane, and raised in the others. On: they stay as set all year	Вимк.: протягом року погоди сонцезахист у години, коли сонце світить на робочу площину, залишається як задано, а в інші години піднятий. Увімк.: він залишається як задано протягом усього року
+Off: the clocks run in the time zone the longitude of the plot lies in. On: what they are ahead of UTC is typed, summer time counted in	Вимк.: годинники йдуть за часовим поясом, у якому лежить довгота ділянки. Увімк.: вводиться, на скільки вони випереджають UTC, з урахуванням літнього часу
 Offer it again	Пропонувати знову
 Offset from one row to the next: downwards for lists, sideways for rows side by side	Зміщення від одного рядка до наступного: донизу для списків, убік для рядків, розташованих поруч
 Older version: {}	Старіша версія: {}
 Ollama (on this computer)	Ollama (на цьому комп'ютері)
 On a touch screen and a trackpad. Pan only: pinching does not zoom; zoom only: scrolling with two fingers on a trackpad zooms too, where the system tells trackpads apart. One finger works like the left mouse button.	На сенсорному екрані й тачпаді. Лише зсув: щипок не масштабує; лише масштабування: прокручування двома пальцями на тачпаді теж масштабує, якщо система розрізняє тачпади. Один палець працює як ліва кнопка миші.
 On a touch screen; trackpads leave three-finger gestures to the system.	На сенсорному екрані; тачпади залишають жести трьома пальцями системі.
+On a wall: it is moved in the layout space	На стіні: переміщується в просторі компонування
+On half of the working plane	На половині робочої площини
 On startup	Під час запуску
+On the centre line, straight from the luminaires that shine in emergency operation	На осьовій лінії, безпосередньо від світильників, які світять в аварійному режимі
 On the roof, joined to the air-termination conductors; move it to its place	На даху, з'єднаний з блискавкоприймальними провідниками; перемістіть його на місце
 One leaf	Одна стулка
 One level down	На рівень нижче
@@ -1753,6 +1871,7 @@ Opening	Проріз
 Opening angle of the door in the 3D view	Кут відчинення дверей у 3D-вигляді
 Opening in the mounting plate / door: click two corners (round: in the properties)	Отвір у монтажній панелі / дверях: клацніть два кути (круглий: у властивостях)
 Opening {}…	Відкриття {}…
+Openings	Отвори
 Opens	Відчинення
 Opens its properties (in the 3D view: turns the view to it)	Відкриває його властивості (у 3D-виді: повертає вигляд до нього)
 Opens the downloaded disk image: drag OpenECraft into Applications	Відкриває завантажений образ диска: перетягніть OpenECraft у «Програми»
@@ -1777,6 +1896,8 @@ Other values ({})	Інші значення ({})
 Otherwise from the plant layout, or next to the other line-ups	Інакше – за планом установки або поруч з іншими рядами
 Out since {} (pages locked)	Винесено з {} (сторінки заблоковано)
 Outer diameter (e.g. 8 mm) or DN	Зовнішній діаметр (напр. 8 мм) або DN
+Outer walls	Зовнішні стіни
+Outgoing point	Вихідна точка
 Outlets	Розетки
 Outlets, switches, heating	Розетки, вимикачі, опалення
 Outline	Контур
@@ -1872,13 +1993,18 @@ Parts store	Довідник виробів
 Parts with functions: the device gets the part, its first function is placed.	Вироби з функціями: пристрій отримує виріб, його перша функція розміщується.
 Parts: {}	Вироби: {}
 Paste	Вставити з буфера
+Patches of sunlight	Плями сонячного світла
 Path for cables, tubes or wires over the plate: click the corners, double-click or Enter to finish	Траса для кабелів, шлангів або проводів над панеллю: клацніть кути, подвійне клацання або Enter – завершити
 Path function text	Текст функції шляху
 Pattern	Масив
 Pattern…	Масив…
 Pause	Пауза
 Peak power	Пікова потужність
+People cross the room without a marked route: its floor less a border of 500 mm has to keep 0.5 lx in emergency operation	Люди перетинають приміщення без позначеного шляху: його підлога без краю 500 mm має зберігати 0.5 lx в аварійному режимі
 Pick a part in the list.	Виберіть виріб у списку.
+Pick a room in the lighting view first	Спершу виберіть приміщення у вигляді освітлення
+Pick a room or a luminaire in the lighting view	Виберіть приміщення або світильник у вигляді освітлення
+Picks it in the lighting view	Вибирає його у вигляді освітлення
 Picture of	Зображення з
 Pie of a circle: centre, start point and end point	Сектор кола: центр, початкова точка і кінцева точка
 Pin to the top of the list	Закріпити вгорі списку
@@ -1941,6 +2067,7 @@ Plugin commands	Команди плагінів
 Plugins add commands, checks, reports and exports. External plugins are loaded from the folders in the environment variable {} (one subfolder with a plugin.json per plugin).	Плагіни додають команди, перевірки, звіти та експорти. Зовнішні плагіни завантажуються з папок у змінній середовища {} (одна вкладена папка з plugin.json для кожного плагіна).
 Plus and minus leads from the modules to the inverter	Плюсовий і мінусовий кабелі від модулів до інвертора
 Points	Точки
+Points of the centre line	Точки осьової лінії
 Polygon	Багатокутник
 Polyline	Ламана
 Polyline / rectangle	Ламана / прямокутник
@@ -1960,6 +2087,7 @@ Position: {} %	Положення: {} %
 Positions are relative to the lower right corner of the symbol.	Позиції відраховуються від правого нижнього кута символу.
 Post distance	Крок стійок
 Posts	Стійки
+Potential continues through the poles	Потенціал проходить через полюси
 Potential {}	Потенціал {}
 Potential: {}	Потенціал: {}
 Power and current of the loads of the mains (motors, drives, heaters, power supplies, transformers), the load of each protective device, the demand with the diversity factor and the load budget of the power supplies.	Потужність і струм навантажень мережі (двигуни, приводи, нагрівачі, блоки живлення, трансформатори), навантаження кожного захисного пристрою, потреба з коефіцієнтом одночасності та баланс навантаження блоків живлення.
@@ -2025,17 +2153,22 @@ Put into the schematic	Додати на схему
 Put into the vault	Помістити у сховище
 Put the pane back into the main window	Повернути панель у головне вікно
 Put the pane back into the workspace	Повернути панель у робочий простір
+Puts a desk, a shelf, a partition or a machine into the room picked in the lighting view: a box that shades the light and reflects it	Ставить письмовий стіл, полицю, перегородку або машину в приміщення, вибране у вигляді освітлення: паралелепіпед, який затінює світло та відбиває його
 Puts a pane hidden to an edge back into the workspace	Повертає сховану до краю панель у робочий простір
+Puts a regular field of the luminaire chosen in the pane Lighting data on the ceiling of the room picked: the smallest one that reaches the required illuminance	Ставить на стелю вибраного приміщення регулярне поле світильника, вибраного в панелі Дані освітлення: найменше, яке досягає потрібної освітленості
+Puts an observer into the room picked in the lighting view: someone at a place who looks one way, where the glare of the luminaires is rated (UGR); a room without observers is rated at assumed seats	Ставить спостерігача в приміщення, вибране у вигляді освітлення: того, хто на місці дивиться в один бік і для кого оцінюється засліплення від світильників (UGR); приміщення без спостерігачів оцінюється на припущених місцях
 Puts every device of the simulation back to rest and its time to zero	Повертає всі пристрої симуляції у стан спокою та обнулює її час
 Puts the DXF / DWG drawing of another trade under the page, linked to its file and placed by its origin at the page's scale; its elements cannot be edited	Розміщує креслення DXF / DWG іншого фаху під сторінкою, пов’язане зі своїм файлом і розміщене за своєю початковою точкою в масштабі сторінки; його елементи не можна редагувати
 Puts the page back into the main window	Повертає сторінку в головне вікно
 Puts the project into the folder it was opened from	Поміщає проєкт у папку, з якої його відкрито
+Puts the smallest regular field of this luminaire that reaches the required illuminance on the ceiling of the room	Ставить на стелю приміщення найменше регулярне поле цього світильника, яке досягає потрібної освітленості
 Quick guide	Короткий посібник
 Quit	Вийти
 R/X of the supply	R/X живлення
 Radius	Радіус
 Rail raised on standoffs above the plate (devices on it move up)	Рейка, піднята на дистанційних стійках над панеллю (пристрої на ній піднімаються разом із нею)
 Rails, ducts and busbars shorter than this are hard to cut	Рейки, канали та збірні шини, коротші за це значення, важко відрізати
+Raised	Піднято
 Rated current of the supply	Номінальний струм живлення
 Read a file of the other system (CSV or JSON) and review the changes	Прочитати файл іншої системи (CSV або JSON) і переглянути зміни
 Readdress card	Переадресувати плату
@@ -2047,6 +2180,7 @@ Reading {}	Читання {}
 Reads a new revision from another file and links that file	Читає нову ревізію з іншого файлу та зв’язує цей файл
 Reads the linked file again: placement and the layers switched stay	Знову читає пов’язаний файл: розміщення та перемкнені шари зберігаються
 Reads the linked files of the reference drawings again; placement and the layers switched stay	Знову читає пов’язані файли опорних креслень; розміщення та перемкнені шари зберігаються
+Reads the year of weather of a place from a weather file (EPW): the sun and the sky of each of its 8760 hours	Зчитує рік погоди місця з файлу погоди (EPW): сонце та небо кожної з його 8760 годин
 Real length per millimetre on the page, e.g. 10 for a 1:10 drawing	Реальна довжина на міліметр сторінки, напр. 10 для креслення 1:10
 Real length per millimetre on the page: the sizes of shapes are shown in it, new dimensions measure in it	Реальна довжина на міліметр сторінки: у ній показуються розміри фігур і вимірюють нові розміри
 Real time	Реальний час
@@ -2066,6 +2200,7 @@ Reference drawing {} read again: {} drawing elements (not shown: {})	Опорн�
 Reference drawing…	Опорне креслення…
 Reference point	Опорна точка
 Reference point placed at x {} m, z {} m; enter its coordinates in the Buildings pane	Опорну точку розміщено в x {} м, z {} м; введіть її координати на панелі Будівлі
+Reflectance	Коефіцієнт відбиття
 Refresh example catalog parts (GEN.*)	Оновити вироби прикладу каталогу (GEN.*)
 Rejected and closed ones too	Також відхилені та закриті
 Relative column width	Відносна ширина стовпця
@@ -2157,6 +2292,7 @@ Report name (page heading)	Назва звіту (заголовок сторі�
 Report with all harness wires	Звіт з усіма проводами джгута
 Representation	Зображення
 Requester	Ініціатор
+Required in the surroundings	Потрібно в навколишній зоні
 Reservation	Резервування
 Reservations	Резервування
 Reserve per cable end	Запас на кінець кабелю
@@ -2202,17 +2338,18 @@ Risers	Підйоми
 Rod holder	Тримач стрижня
 Roof pitch	Ухил даху
 Roof window	Мансардне вікно
+Roof window, {}	Вікно в даху, {}
 Roof windows	Мансардні вікна
 Roof {} of building {}	Дах {} будівлі {}
 Roof {} of building {}: the layout properties add a PV array or a roof window where it was clicked	Дах {} будівлі {}: властивості компонування додають фотоелектричне поле або мансардне вікно там, де клацнули
 Roofs	Дахи
-Room	Приміщення
 Room added on level {}: drag its walls or draw new ones in the floor plan, put cabinets into it in their properties	Приміщення додано на поверсі {}: перетягніть його стіни або намалюйте нові на плані, поставте в нього шафи в їхніх властивостях
 Room added: drag its walls or draw new ones in the floor plan, put cabinets into it in their properties	Приміщення додано: перетягніть його стіни або намалюйте нові на плані, поставте в нього шафи в їхніх властивостях
 Room {} now stands on level {}	Приміщення {} тепер стоїть на поверсі {}
 Room {} taken out of the building; it stays where it stands	Приміщення {} виведено з будівлі; воно залишається на своєму місці
 Rooms found smaller than this are left out (a WC or a closet may be smaller than 1 m²)	Знайдені приміщення, менші за це, пропускаються (туалет або комора можуть бути меншими за 1 m²)
 Rooms under sloped ceilings (lowest – highest ceiling)	Приміщення під скошеними стелями (найнижча – найвища стеля)
+Rooms whose use asks for daylight need a daylight factor of {} %: {} lx at this illuminance outside	Приміщення, призначення яких вимагає денного світла, потребують коефіцієнта денного світла {} %: {} lx за такої зовнішньої освітленості
 Rotate	Повернути
 Rotate (selection or symbol being placed)	Повернути (вибране або символ, що розміщується)
 Rotate what is being moved	Повернути те, що переміщується
@@ -2326,12 +2463,14 @@ Search number, description, maker	Пошук номера, опису, виро�
 Search the enclosures of the parts database and the catalogs for a new one	Знайти новий корпус у базі виробів і каталогах
 Search the parts server by catalog, product group and technical data, add parts and check the database for updates	Шукати на сервері виробів за каталогом, групою продуктів і технічними даними, додавати вироби та перевіряти базу даних на оновлення
 Search…	Пошук…
+Seated	Сидячи
 Second channel	Другий канал
 Second page	Друга сторінка
 Second page below	Друга сторінка знизу
 Second page in new window	Друга сторінка в новому вікні
 Second page on the right	Друга сторінка праворуч
 Seconds from a change to its automatic save (10 to 600)	Секунди від зміни до її автоматичного збереження (від 10 до 600)
+Section of its first page	Розділ першої сторінки
 Section properties	Властивості розділу
 Section properties…	Властивості розділу…
 Section {} is now section {}	Розділ {} тепер розділ {}
@@ -2393,6 +2532,7 @@ Several windows lie under the pointer: click the one to drop the page into and d
 Shade every second row	Затіняти кожен другий рядок
 Shafts	Шахти
 Share of the capacity kept free for later additions	Частка місткості, що залишається вільною для подальших доповнень
+Share of the working plane that has it	Частка робочої площини, яка його має
 Shared project {} – revision {}, user {}	Спільний проєкт {} – ревізія {}, користувач {}
 Shield	Екран
 Shield pigtail	Косичка екрана
@@ -2446,14 +2586,31 @@ Shows	Показує
 Shows a second page of the project below the page, with its own zoom; the page clicked last is the one the ribbon works on	Показує другу сторінку проєкту під сторінкою, з власним масштабом; стрічка працює зі сторінкою, на якій клацнули останньою
 Shows a second page of the project in a window of its own, to move to another monitor	Показує другу сторінку проєкту в окремому вікні, яке можна перенести на інший монітор
 Shows a second page of the project on the right of the page, with its own zoom; the page clicked last is the one the ribbon works on	Показує другу сторінку проєкту праворуч від сторінки, з власним масштабом; стрічка працює зі сторінкою, на якій клацнули останньою
+Shows all rooms of the level in the lighting view	Показує всі приміщення рівня у вигляді освітлення
 Shows it in the other view: the panel layout or the schematic	Показує його в іншому виді: у компонуванні шафи або на схемі
 Shows the 3D view of the panel layout in a window of its own, to move to another monitor and maximize	Показує 3D-вигляд компонування шафи в окремому вікні, яке можна перенести на інший монітор і розгорнути
 Shows the differences of your version to the open project; selected ones can be taken over	Показує відмінності вашої версії від відкритого проєкту; вибрані можна перейняти
+Shows the escape route in the lighting view	Показує евакуаційний шлях у вигляді освітлення
+Shows the glare rating (UGR) at the assumed seats of the rooms without observers, each looking the way the luminaires glare most	Показує оцінку засліплення (UGR) на припущених місцях приміщень без спостерігачів, кожне з яких дивиться в тому напрямку, де світильники засліплюють найбільше
+Shows the illuminance at the points of the calculation, lx	Показує освітленість у точках розрахунку, lx
+Shows the illuminance on the working plane as bands of colour	Показує освітленість на робочій площині у вигляді кольорових смуг
+Shows the levels beside each other, in 3D as they stand	Показує рівні поряд, у 3D так, як вони стоять
+Shows the lines of equal illuminance between the bands	Показує лінії однакової освітленості між смугами
 Shows the next tab of the tabs the pane in use is one of	Показує наступну вкладку з вкладок, до яких належить панель, що використовується
+Shows the observer in the lighting view	Показує спостерігача у вигляді освітлення
 Shows the page and the 3D view side by side in this workspace	Показує сторінку та 3D-вигляд поруч у цій робочій області
 Shows the page as a second page in a window of its own, to move to another monitor	Показує сторінку як другу сторінку в окремому вікні, яке можна перенести на інший монітор
 Shows the page in a window of its own with the ribbon, to move to another monitor; edits stay in step with the main window	Показує сторінку в окремому вікні зі стрічкою, яке можна перенести на інший монітор; зміни залишаються узгодженими з головним вікном
 Shows the properties saved on the project server; you change them here if you may and nobody has locked the project data	Показує властивості, збережені на сервері проєктів; ви змінюєте їх тут, якщо маєте право і ніхто не заблокував дані проєкту
+Shows the room in the lighting view	Показує приміщення у вигляді освітлення
+Shows the rooms by day at the moment of the plot, the luminaires off: the illuminance on their working planes under the sun where it stands then and the sky of that hour, with the patches of sunlight on floors and walls	Показує приміщення вдень у момент часу ділянки, світильники вимкнені: освітленість на їхніх робочих площинах під сонцем там, де воно тоді стоїть, і небом тієї години, з плямами сонячного світла на підлогах і стінах
+Shows the rooms by day, the luminaires off: the daylight factor on their working planes, the share in percent of the light under an overcast sky that comes in through the windows	Показує приміщення вдень, світильники вимкнені: коефіцієнт денного світла на їхніх робочих площинах, частку у відсотках світла під похмурим небом, що потрапляє через вікна
+Shows the rooms in 3D with the illuminance of their ceilings, walls and floors as colours	Показує приміщення в 3D з освітленістю їхніх стель, стін і підлог у вигляді кольорів
+Shows the rooms in emergency operation: the light on their floors straight from the luminaires that shine then, on a scale of its own	Показує приміщення в аварійному режимі: світло на їхніх підлогах безпосередньо від світильників, які тоді світять, за власною шкалою
+Shows the rooms over the year of weather of the plot: at each point of their working planes the hours of the year in which the sun shines on it, the blinds raised	Показує приміщення протягом року погоди ділянки: у кожній точці їхніх робочих площин години року, у які сонце світить на неї, сонцезахист піднято
+Shows the rooms over the year of weather of the plot: at each point of their working planes the share in percent of the hours of use in which the daylight alone reaches the required illuminance	Показує приміщення протягом року погоди ділянки: у кожній точці їхніх робочих площин частку годин використання у відсотках, у які одне денне світло досягає потрібної освітленості
+Shows the rooms with their luminaires and the daylight together: the illuminance on their working planes at the illuminance outside of the plot under an overcast sky	Показує приміщення зі світильниками та денним світлом разом: освітленість на їхніх робочих площинах за зовнішньої освітленості ділянки під похмурим небом
+Shows the task area in the lighting view	Показує зону зорової задачі у вигляді освітлення
 Shows the window in use full screen; F11 again ends it	Показує вікно, з яким ви працюєте, на весь екран; повторне F11 вимикає режим
 Side walls, rear wall, roof and bottom seen from the outside: fans, cable glands, cutouts	Бічні стінки, задня стінка, дах і дно ззовні: вентилятори, кабельні вводи, вирізи
 Sign in in the Project server pane; the project opens afterwards	Увійдіть на панелі «Сервер проєктів»; потім проєкт відкриється
@@ -2475,9 +2632,13 @@ Size {} × {} mm	Розмір {} × {} мм
 Sizes at the scale of the page, {}	Розміри в масштабі сторінки, {}
 Skip	Пропустити
 Skip this version	Пропустити цю версію
+Sky	Небо
+Slat distance	Відстань між ламелями
+Slat width	Ширина ламелей
 Slot	Паз
 Slot depth	Глибина штроби
 Slots	Слоти
+Smallest	Найменше
 Smallest cross-section of control circuits	Найменший переріз кіл керування
 Smallest cross-section of power circuits	Найменший переріз силових кіл
 Smallest room	Найменше приміщення
@@ -2485,6 +2646,7 @@ Socket outlets, data and antenna outlets	Розетки, інформаційн�
 Solid	Суцільна
 Some of your changes were not taken by the project server. Your version stays in the Project server pane, also after discarding.	Сервер проєктів прийняв не всі ваші зміни. Ваша версія залишається на панелі «Сервер проєктів», навіть після відкидання.
 Some wires have no length: place their devices in the panel layout or set the field length.	Деякі проводи не мають довжини: розмістіть їхні пристрої в компонуванні шафи або задайте довжину поля.
+Someone at a place who looks one way: the glare of the luminaires is rated there, and no longer at assumed seats	Той, хто на місці дивиться в один бік: засліплення від світильників оцінюється там, а не на припущених місцях
 Sort by designation	Сортувати за позначенням
 Sort order	Порядок сортування
 Sort pages by designation	Сортувати сторінки за позначенням
@@ -2501,12 +2663,12 @@ Speed: {} %	Швидкість обертання: {} %
 Split down	Розділити донизу
 Split project	Розділений проєкт
 Split right	Розділити праворуч
-Stairs	Сходи
 Stamp	Штамп
 Standard form of the report	Стандартна форма звіту
 Standard size	Стандартний розмір
 Standard symbols	Стандартні символи
 Standard workspaces	Стандартні робочі простори
+Standing	Стоячи
 Standoff height	Висота дистанційних стійок
 Star a command in Plugin commands to pin it here	Позначте команду зірочкою у вікні «Команди плагінів», щоб закріпити її тут
 Star: the first point refers to all, the others to it	Зірка: перша точка посилається на всі, інші – на неї
@@ -2526,10 +2688,13 @@ Stock length	Складська довжина
 Stop placing for this device	Припинити розміщення для цього пристрою
 Stop request	Зупинити запит
 Stop the check at once; the results shown stay those of an earlier state until the next change	Негайно зупинити перевірку; до наступної зміни показуються результати для попереднього стану
+Stopped	Зупинено
 Stopped after {} requests to the model. Send a message to go on.	Зупинено після запитів до моделі: {}. Надішліть повідомлення, щоб продовжити.
+Stops the calculation of the lighting; Calculate in the Lighting tab starts it again	Зупиняє розрахунок освітлення; Обчислити у вкладці Освітлення запускає його знову
 Stratification (factor c)	Розшарування (коефіцієнт c)
 Strings	Ланцюжки
 Strings of this kind in parallel	Ланцюжки цього виду паралельно
+Strip along the walls that is no part of the working plane	Смуга вздовж стін, яка не є частиною робочої площини
 Strip on the rail	Колодка на рейці
 Strip {} mm	Зачистити {} мм
 Strips / plugs	Колодки / штекери
@@ -2552,9 +2717,16 @@ Subproject {} inserted: {} pages replaced by {}	Підпроєкт {} встав
 Subprojects	Підпроєкти
 Subsystem {}	Підсистема {}
 Suggested texts	Запропоновані тексти
+Sum of the prices	Сума цін
 Sums the column in a row below the last row of the report	Підсумовує стовпець у рядку під останнім рядком звіту
+Sun	Сонце
+Sun in the room on this day	Сонце в приміщенні цього дня
+Sun on the working plane	Сонце на робочій площині
+Sun {}° above the horizon, {}° from north	Сонце на {}° над горизонтом, {}° від півночі
+Sunrise {}, sunset {}	Схід сонця {}, захід сонця {}
 Supply and conditions	Живлення та умови
 Surge protection	Захист від перенапруг
+Surroundings	Навколишня зона
 Swing frames out	Поворотні рами висунуто
 Swing the enclosure door open or shut (door devices and their wires move with it)	Відчинити або зачинити двері корпусу (пристрої на дверях і їхні проводи рухаються разом із ними)
 Swing the enclosure door open or shut (door devices and their wires move with it); the angle is in the menu of a right click	Відчинити або зачинити двері шафи (пристрої на дверях і їхні дроти рухаються разом із ними); кут — у меню правого клацання
@@ -2601,9 +2773,12 @@ Taken into the drawing: drawn faded	Перенесено в креслення: 
 Takes over the layers of a settings scheme, e.g. exported from another project	Переймає шари зі схеми параметрів, напр. експортованої з іншого проєкту
 Takes the comments as function texts (matched by address)	Бере коментарі як тексти функцій (зіставлення за адресою)
 Takes the connection point designations of all functions of this device from the function templates of its parts	Бере позначення точок підключення всіх функцій цього пристрою із шаблонів функцій його виробів
+Takes the point out of the route	Вилучає точку зі шляху
 Takes the rights of the role away, whatever other grants give	Позбавляє прав ролі незалежно від того, що надають інші призначення
 Takes the way with the least weight: its length in grid steps, 1.2 per bend and 1.5 per wire crossed. Off: the wires stretch and keep their corners.	Обирає шлях із найменшою вагою: його довжина в кроках сітки, 1,2 за згин і 1,5 за перетнутий провід. Вимк.: проводи розтягуються та зберігають свої кути.
+Takes the year of weather out of the project	Вилучає рік погоди з проєкту
 Target languages	Цільові мови
+Task area on it	Зона зорової задачі на ньому
 Tell me of new releases, install them when I say so	Повідомляти про нові версії, встановлювати за моїм рішенням
 Temperature rise at the roof against the middle (IEC/TR 60890)	Підвищення температури під дахом відносно середини (IEC/TR 60890)
 Template	Шаблон
@@ -2636,6 +2811,7 @@ The assistant reads the project and answers; it changes nothing	Помічник
 The assistant sends your requests, what goes along with them (page, selection, messages of the check) and the results of its tools to the AI service you chose. Its terms decide what happens with them.	Помічник надсилає ваші запити, те, що до них додається (сторінку, виділення, повідомлення перевірки), і результати своїх інструментів обраній ШІ-службі. Що з ними відбувається, визначають її умови.
 The assistant uses the AI service you connect, with your own key. Keys are kept in the credential store of the system (Windows) or for this session only; never in the settings or the project.	Помічник використовує підключену вами ШІ-службу з вашим власним ключем. Ключі зберігаються у сховищі облікових даних системи (Windows) або лише протягом цього сеансу; ніколи в параметрах чи в проєкті.
 The assistant wants to change the project: {}	Помічник хоче змінити проєкт: {}
+The band of 500 mm around the task area, as far as it lies in the room	Смуга 500 mm навколо зони зорової задачі, наскільки вона лежить у приміщенні
 The baselines changed meanwhile	Базові версії тим часом змінилися
 The change request is gone	Запиту на зміни більше немає
 The changes are written in English.	Зміни описано англійською мовою.
@@ -2647,6 +2823,14 @@ The coordinates start from the page origin again	Координати знову
 The copy is created from the state saved on the project server. Changes other users have not saved yet are not part of it. Sessions, locks and access rights are not copied; the original stays as it is.	Копія створюється зі стану, збереженого на сервері проєктів. Зміни, які інші користувачі ще не зберегли, до неї не входять. Сеанси, блокування та права доступу не копіюються; оригінал лишається як є.
 The crossed wires get free cores of the cable in order	Перетнуті проводи по черзі отримують вільні жили кабелю
 The current page belongs to option {}.	Поточна сторінка належить до опції {}.
+The darkest point on the edges of the band half as wide as the route: half of what the centre line asks for	Найтемніша точка на краях смуги, вдвічі вужчої за шлях: половина того, чого вимагає осьова лінія
+The day, the time and the sky the daylight at a moment is shown at, and where the sun stands then	День, час і небо, для яких показується денне світло в момент часу, і де тоді стоїть сонце
+The daylight factor half of the working plane has to reach under an overcast sky; 0: that of the use	Коефіцієнт денного світла, який має досягати половина робочої площини під похмурим небом; 0: значення призначення
+The daylight glare probability (DGP) at the seat where the windows glare most, and how it is felt	Імовірність засліплення денним світлом (DGP) на місці, де вікна засліплюють найбільше, і як вона сприймається
+The daylight glare probability (DGP) of the windows the observer sees, and how it is felt	Імовірність засліплення денним світлом (DGP) від вікон, які бачить спостерігач, і як вона сприймається
+The daylight of the rooms over the year of weather of the plot is calculated sky patch by sky patch; the lighting view and the pane of the year show it when it is done.	Денне світло приміщень протягом року погоди ділянки розраховується ділянка за ділянкою неба; вигляд освітлення та панель року показують його, коли воно готове.
+The daylight of the rooms over the year of weather of the plot: the share of the hours of use in which it alone reaches the required illuminance, the hours too dark and too bright, the hours of sun, and every hour of the year of the room picked	Денне світло приміщень протягом року погоди ділянки: частка годин використання, у які воно одне досягає потрібної освітленості, занадто темні та занадто яскраві години, години сонця та кожна година року вибраного приміщення
+The days from left to right, the hours of each from the bottom up, in the colours of the illuminance on average over the working plane; the lines mark the hours of use	Дні зліва направо, години кожного знизу догори, у кольорах середньої освітленості на робочій площині; лінії позначають години використання
 The device or junction box of the circuit the cable of the next device comes from: a circuit branches there	Пристрій або відгалужувальна коробка кола, від якої йде кабель наступного пристрою: там коло розгалужується
 The devices do not fit onto the rail	Пристрої не вміщуються на рейці
 The devices of the simulation with their state, voltage and current, and the scenarios of the project	Пристрої симуляції з їхнім станом, напругою та струмом, а також сценарії проєкту
@@ -2666,7 +2850,13 @@ The file could not be imported as parts.	Не вдалося імпортува�
 The file is none of the formats parts are read from: CSV, JSON, BMEcat, EPLAN XML, EDZ or the ZIP package of an enclosure configurator.	Файл не належить до жодного з форматів, з яких читаються вироби: CSV, JSON, BMEcat, EPLAN XML, EDZ або ZIP-пакет конфігуратора корпусів.
 The format changed while this dialog was open. Reopen it to edit the format.	Формат змінився, поки це вікно було відкрите. Відкрийте його знову, щоб змінити формат.
 The format is empty: add its first part.	Формат порожній: додайте його першу частину.
+The glare rating of the luminaires at the seat where they glare most	Оцінка засліплення від світильників на місці, де вони засліплюють найбільше
 The horizontal wire	Горизонтальний провід
+The hours of a year the room is in use, by its use	Години року, у які приміщення використовується, за його призначенням
+The hours of a year the sun shines on the working plane through the bare windows: on average over its points, and at the point with the most	Години року, у які сонце світить на робочу площину через відкриті вікна: у середньому по її точках і в точці з найбільшим значенням
+The hours of use with the blinds as they are set	Години використання із сонцезахистом, як задано
+The illuminance outside that half of the daylight hours of a year reach at the place; 0: not known, the rooms ask for the daylight factor of their use	Зовнішня освітленість, яку досягає половина світлових годин року в цьому місці; 0: невідомо, приміщення вимагають коефіцієнта денного світла свого призначення
+The illuminance under the open, overcast sky at which the rooms are shown with their luminaires and the daylight together	Освітленість під відкритим похмурим небом, за якої приміщення показуються зі своїми світильниками та денним світлом разом
 The input reads its connection again, the output follows the program	Вхід знову зчитує своє підключення, вихід керується програмою
 The installation file {} could not be read and switches nothing	Не вдалося прочитати файл інсталяції {}, він нічого не перемикає
 The installation file {} has a value of update_check OpenECraft does not know: {}	Файл інсталяції {} містить значення update_check, якого OpenECraft не знає: {}
@@ -2675,7 +2865,11 @@ The items are selected and moved together	Елементи вибираютьс�
 The items selected on the page go along with the request	Виділені на сторінці елементи додаються до запиту
 The key {} cannot be written in a format.	Ключ {} не можна записати у форматі.
 The last save failed: {}. Your changes are not saved on the project server; the automatic save tries again.	Останнє збереження не вдалося: {}. Ваші зміни не збережено на сервері проєктів; автоматичне збереження повторить спробу.
+The level whose rooms the lighting view shows, or all levels beside each other	Рівень, приміщення якого показує вигляд освітлення, або всі рівні поряд
 The levels of the pages grouped by structure: navigator, PDF bookmarks, table of contents and sorting. Without levels the pages are grouped by their whole designation.	Рівні сторінок, згрупованих за структурою: навігатор, закладки PDF, зміст і сортування. Без рівнів сторінки групуються за повним позначенням.
+The light distribution of its part	Світлорозподіл його виробу
+The light of the rooms is calculated in the background; until then the lighting view shows their earlier results.	Світло приміщень розраховується у фоновому режимі; до цього часу вигляд освітлення показує їхні попередні результати.
+The light of the rooms is calculated whenever they change; while it is calculated this stops it, and starts it again for the rooms left out	Світло приміщень розраховується щоразу, коли вони змінюються; поки воно розраховується, це зупиняє його та знову запускає для пропущених приміщень
 The linked file changed since it was read	Пов’язаний файл змінився від часу читання
 The linked file is not found; the embedded copy is drawn	Пов’язаний файл не знайдено; малюється вбудована копія
 The list changed since it was shown	Список змінився відтоді, як його було показано
@@ -2719,9 +2913,11 @@ The pages, page templates, plot frames and page types that chose it get the defa
 The part of the placed symbol could not be assigned.	Не вдалося призначити виріб розміщеного символу.
 The part picture is no longer in the symbol	Зображення виробу більше немає в символі
 The parts database is shared by all projects. Parts are copied into a project when they are assigned to a device.	База даних виробів спільна для всіх проєктів. Вироби копіюються в проєкт, коли їх призначають пристрою.
+The plane C0 of its light distribution turns with it	Площина C0 його світлорозподілу повертається разом із ним
 The plastic cover of the panel; without it the frame, the rails and the wiring behind it are seen	Пластикова кришка панелі; без неї видно раму, рейки та проводку за нею
 The plastic covers of all panels of the field grid of this enclosure	Пластикові кришки всіх полів сітки полів цієї шафи
 The plastic covers of all panels of the field grids of every enclosure	Пластикові кришки всіх полів сіток полів кожної шафи
+The plot has no year of weather: read a weather file of its place, or have a year made up for it	Ділянка не має року погоди: зчитайте файл погоди її місця або складіть для неї рік
 The plugin Buildings is switched off	Плагін «Будівлі» вимкнено
 The plugin Check settings is switched off	Плагін «Налаштування перевірки» вимкнено
 The plugin Devices is switched off	Плагін «Пристрої» вимкнено
@@ -2748,6 +2944,7 @@ The project data of {} is locked by {}: nothing can be copied into it.	Дані 
 The project database needs the desktop version: the browser cannot search folders.	Для бази даних проєктів потрібна настільна версія: браузер не може шукати в папках.
 The project folder has a new project ID	Папка проєкту має новий ID проєкту
 The project has no reference drawings	У проєкті немає опорних креслень
+The project has no rooms	Проєкт не має приміщень
 The project is analysed and checked in the background; the results shown are those of an earlier state until that ends. After pages, devices or wires were added or deleted, the views that need the analysis stay empty until it is done.	Проєкт аналізується й перевіряється у фоновому режимі; до завершення показано результати для попереднього стану. Після додавання або видалення сторінок, пристроїв чи проводів види, яким потрібен аналіз, залишаються порожніми до його завершення.
 The project is checked in a worker beside the page; the results shown are those of an earlier state until it ends. After pages, devices or wires were added or deleted, messages that point at a place are hidden until the project is checked again.	Проєкт перевіряється у воркері поруч зі сторінкою; до завершення показано результати для попереднього стану. Після додавання або видалення сторінок, пристроїв чи проводів повідомлення, що вказують на місце, приховані до повторної перевірки проєкту.
 The project server does not answer: changes are not saved on it until the connection is back	Сервер проєктів не відповідає: зміни не зберігаються на ньому, доки з'єднання не відновиться
@@ -2766,7 +2963,11 @@ The report Duct and rail totals (stock bars) lists the bars of the busbar system
 The report as tables and report pages	Протокол у вигляді таблиць і сторінок звітів
 The report block has changed	Блок звітів змінився
 The ribbon with the File tab replaces the menus; Ctrl+Shift+P finds any command.	Стрічка з вкладкою Файл замінює меню; Ctrl+Shift+P знаходить будь-яку команду.
+The room has no window to the sky	Приміщення не має вікна, що виходить на небо
+The room or luminaire picked in the lighting view: use, required illuminance, working plane and reflectances of a room; place, suspension, turn and light of a luminaire	Приміщення або світильник, вибрані у вигляді освітлення: призначення, потрібна освітленість, робоча площина та коефіцієнти відбиття приміщення; місце, підвіс, поворот і світло світильника
+The rooms of a level with their luminaires and the calculated illuminance as a map; luminaires on the ceiling are moved here	Приміщення рівня з їхніми світильниками та розрахована освітленість у вигляді карти; світильники на стелі переміщуються тут
 The rooms of the level side by side; click the level again for all of the plant	Приміщення поверху поруч; клацніть поверх ще раз, щоб побачити всю установку
+The rooms with the illuminance and uniformity asked for and reached; a click shows the room	Приміщення з потрібними та досягнутими освітленістю та рівномірністю; клік показує приміщення
 The second fault is checked at the line-to-earth voltage	Подвійне замикання перевіряється при напрузі між фазою та землею
 The selected device is highlighted on every page: a coil with all its contacts, the other functions of the device	Вибраний пристрій виділяється на всіх сторінках: котушка з усіма її контактами, інші функції пристрою
 The selected devices side by side on the selected rail, from its left end	Вибрані пристрої поруч один з одним на вибраній рейці, від її лівого кінця
@@ -2775,31 +2976,53 @@ The service answered with an error: {}	Служба відповіла поми�
 The service cannot be reached: {}	Служба недоступна: {}
 The service is busy or the limit of the account is reached ({}): {}	Служба зайнята або досягнуто ліміту облікового запису ({}): {}
 The service refused the key ({}): {}	Служба відхилила ключ ({}): {}
+The share of the daylight that dirt leaves on the glass of the windows: 0.9 for windows that are cleaned, 1 for clean glass	Частка денного світла, яку забруднення залишає на склі вікон: 0,9 для вікон, які миють, 1 для чистого скла
+The share of the fabric that is openings: there the light goes straight on, and the sun with it	Частка тканини, що є отворами: там світло йде прямо, а разом із ним і сонце
+The share of the hours of use in which the daylight alone reaches the required illuminance, on average over the working plane	Частка годин використання, у які одне денне світло досягає потрібної освітленості, у середньому по робочій площині
+The share of the hours of use with disturbing glare from the windows – a daylight glare probability above 0.40 – at the seat with the most	Частка годин використання із заважаючим засліпленням від вікон – імовірність засліплення денним світлом понад 0,40 – на місці з найбільшим значенням
+The share of the hours of use with less than 100 lx of daylight, over all points of the working plane	Частка годин використання з денним світлом менше 100 lx по всіх точках робочої площини
+The share of the hours of use with more than 3000 lx of daylight, over all points of the working plane	Частка годин використання з денним світлом понад 3000 lx по всіх точках робочої площини
+The share of the light that is left with aged lamps and dirty surfaces	Частка світла, що залишається зі старішими лампами та забрудненими поверхнями
+The share of the light the fabric lets through in all	Частка світла, яку тканина пропускає загалом
+The share of the light the glass lets through (light transmittance)	Частка світла, яку пропускає скло (коефіцієнт світлопропускання)
+The share of the light the slats reflect	Частка світла, яку відбивають ламелі
+The share of the opening its frame and bars take	Частка отвору, яку займають його рама та перехрестя
+The share of the working plane where the daylight alone is enough in at least half of the hours of use	Частка робочої площини, на якій одного денного світла вистачає щонайменше в половині годин використання
 The side of {} is open	Сторона {} відкрита
 The standard {} has a template of this name: choose another name	У стандарті {} є шаблон із цією назвою: виберіть іншу назву
 The state of the save shows in the status bar and in the Project server pane: saved, not saved yet, saving, waiting for the server, failed or partly saved. The local recovery copy is kept besides; it is no save on the project server.	Стан збереження показано в рядку стану та на панелі «Сервер проєктів»: збережено, ще не збережено, збереження, очікування сервера, помилка або збережено частково. Локальна копія відновлення ведеться додатково; вона не є збереженням на сервері проєктів.
 The states of the devices and the values at the probes over the time of the simulation	Стани пристроїв і значення в точках вимірювання за часом симуляції
 The status bar counts the coordinates in steps of the grid instead of mm	Рядок стану рахує координати в кроках сітки замість мм
 The step of the arrow keys that move the selection: the grid size or a step of its own	Крок клавіш зі стрілками, що переміщують виділення: крок сітки або власний крок
+The sun does not rise or set on this day	Цього дня сонце не сходить і не заходить
+The sun is below the horizon	Сонце під горизонтом
+The sun is seen from a seat	Сонце видно з місця
 The symbol is no longer in the library	Символу більше немає в бібліотеці
 The symbol is placed in the project	Символ використовується в проєкті
 The system does not tell where the windows are: copy the page with its right-click menu › Copy to project.	Система не повідомляє, де розташовані вікна: скопіюйте сторінку через її контекстне меню › Копіювати до проєкту.
 The target languages changed meanwhile	Цільові мови тим часом змінилися
 The terminal parts name no end brackets or end plates (tech data End bracket, End plate).	Вироби клем не вказують кінцевих фіксаторів або кінцевих кришок (технічні дані End bracket, End plate).
 The text has an error: correct it on the Text tab to edit its elements.	У тексті помилка: виправте її на вкладці «Текст», щоб змінити його елементи.
+The time on the clocks of the place: drag it through the day	Час за годинниками місця: перетягуйте його протягом дня
 The timing diagram follows this value now	Часова діаграма тепер відстежує це значення
+The unified glare rating (UGR) of the luminaires at the seat where they glare most	Уніфікована оцінка засліплення (UGR) від світильників на місці, де вони засліплюють найбільше
+The unified glare rating (UGR) of the luminaires the observer sees, as new	Уніфікована оцінка засліплення (UGR) від світильників, які бачить спостерігач, у новому стані
 The update failed	Не вдалося виконати оновлення
 The vertical wire	Вертикальний провід
 The web version is updated on its server.	Вебверсія оновлюється на своєму сервері.
 The wire tool routes around symbols and other wires	Інструмент «Провід» прокладає проводи в обхід символів та інших проводів
+The wires after its poles (1 to 2, 3 to 4, N to N') take the potential before them, with its colour and cross-section: the wire after a circuit breaker is still L1	Проводи після його полюсів (1 до 2, 3 до 4, N до N') отримують потенціал перед ними, з його кольором і перерізом: провід після автоматичного вимикача залишається L1
 The wires get the free cores of the cable in order (left to right)	Проводи по черзі (зліва направо) отримують вільні жили кабелю
 The wires of the connection take these values again	Проводи з’єднання знову беруть ці значення
+The year of the room is calculated sky patch by sky patch	Рік приміщення розраховується ділянка за ділянкою неба
+The year of weather of the plot: read from a weather file (EPW), made up of typical days for its place, or taken away again	Рік погоди ділянки: зчитаний із файлу погоди (EPW), складений із типових днів для її місця або знову вилучений
 Their places, sizes and busbars are set in the Buildings pane.	Їхні місця, розміри й шини задаються на панелі «Будівлі».
 Theme	Тема
 There are several planned devices {} in the segment: change the tag of one of them	У сегменті кілька запланованих пристроїв {}: змініть позначення одного з них
 There are several segments {}: rename one of them	Є кілька сегментів {}: перейменуйте один із них
 These options came along without their configurator condition, which the target does not have or does not meet: {}	Ці опції скопійовано без умови конфігуратора, якої в цілі немає або яка там не виконується: {}
 These settings are edited in their panes:	Ці параметри змінюються в їхніх панелях:
+They stay and shine with the field; otherwise the field takes their place	Вони залишаються та світять разом із полем; інакше поле займає їхнє місце
 Thickness	Товщина
 Thinner air needs more air flow	Розріджене повітря потребує більшої витрати повітря
 This format is saved when the property is saved in the property database.	Цей формат зберігається, коли властивість зберігається в базі даних властивостей.
@@ -2819,6 +3042,7 @@ Three-phase short-circuit current at the supply point	Трифазний стр�
 Tilt	Нахил
 Time for the way	Час проходження шляху
 Time span	Проміжок часу
+Time zone	Часовий пояс
 Time: {} s	Час: {} s
 Timing diagram	Часова діаграма
 Timing diagram (SVG)	Часова діаграма (SVG)
@@ -2832,6 +3056,8 @@ Title or standard, e.g. VDE 0100-600	Назва або стандарт, нап�
 To do	До виконання
 Toggle corner direction while drawing wires	Перемикати напрямок кута під час малювання проводів
 Toggle routing around symbols (wire tool)	Увімкнути / вимкнути обхід символів (інструмент «Провід»)
+Too bright	Занадто яскраво
+Too dark	Занадто темно
 Top edges	Верхні краї
 Top left	Ліворуч угорі
 Top right	Праворуч угорі
@@ -2839,6 +3065,7 @@ Total selectivity	Повна селективність
 Touch screen	Сенсорний екран
 Transfer project parts to database	Передати вироби проєкту до бази даних
 Translate the project texts; documentation per language	Переклад текстів проєкту; документація для кожної мови
+Transmittance	Коефіцієнт пропускання
 Try again	Повторити
 Turn about the vertical, counter-clockwise seen from above (90 °: the fronts face to the right)	Поворот навколо вертикалі проти годинникової стрілки, якщо дивитися згори (90 °: фронти повернуті праворуч)
 Turn along a vertical conductor	Повернути вздовж вертикального провідника
@@ -2852,8 +3079,13 @@ Two leaves, each hinged at its outer edge; devices on the door go with the leaf 
 Two wires must meet here at a right angle. With Auto-connect on, connection points facing its arms are wired to it.	Тут мають сходитися два проводи під прямим кутом. За ввімкненого автоз'єднання точки підключення навпроти його плечей з'єднуються з ним.
 Type a command of the editor or of a plugin by its name or a short alias (l line, rec rectangle, sa save) in the status bar and press Enter	Введіть у рядку стану команду редактора або плагіна за назвою чи коротким псевдонімом (l лінія, rec прямокутник, sa зберегти) і натисніть Enter
 Type a point and press Enter: x y in mm from the base point, @dx dy relative to the last point, @length<angle (degrees) or !x y on the page; it acts like a click of the current tool	Введіть точку й натисніть Enter: x y в мм від базової точки, @dx dy відносно останньої точки, @довжина<кут (градуси) або !x y на сторінці; діє як клацання поточного інструмента
+Typed	Введено
+Typical days	Типові дні
 U {} / {} / {} V, I {} A, {} kWp	U {} / {} / {} В, I {} А, {} кВт пік
+UGR at most {}	UGR не більше {}
+UGR {}, at most {}	UGR {}, не більше {}
 UI scale	Масштаб інтерфейсу
+UTC {} h	UTC {} h
 Understood	Зрозуміло
 Undo brings it back.	Скасування поверне його.
 Undo list	Список скасування
@@ -2939,11 +3171,15 @@ Voltage: {} V DC	Напруга: {} V DC
 WGS 84, written into the site of IFC exports	WGS 84, записується в ділянку під час експорту IFC
 Waiting for the model…	Очікування моделі…
 Waiting for the server	Очікування сервера
+Wall {}, {}	Стіна {}, {}
 Wall {}, {} m: drag to move it, a double-click shows it to equip it	Стіна {}, {} м: перетягніть, щоб перемістити, подвійне клацання покаже її для оснащення
 Wall {}, {} m: the wall shown in the wall view (highlighted); drag to move it	Стіна {}, {} м: стіна, показана у вигляді стіни (виділена); перетягніть, щоб перемістити
+Wall {}, {}, to another room	Стіна {}, {}, до іншого приміщення
 Wall-mounted part	Настінний виріб
 Walls	Стінки
 Walls and ceiling	Стіни та стеля
+Weather	Погода
+Weather file …	Файл погоди …
 Web at cutouts	Перемичка біля вирізів
 Web between holes	Перемичка між отворами
 Welcome to OpenECraft	Ласкаво просимо до OpenECraft
@@ -2963,6 +3199,7 @@ Where	Положення
 Where it is on its way; drag to put it there by hand	Положення на шляху; перетягніть, щоб задати його вручну
 Where neither wire has a termination chosen for it	Якщо для жодного з проводів не вибрано оконцювання
 Where the drawing's origin lies	Де розташована початкова точка креслення
+Where the observer is in the floor plan of the room	Де спостерігач на плані приміщення
 Where the point is in the plant; y: its height above the ground level of the plant	Де точка розташована в установці; y: її висота над рівнем землі установки
 Where the roof was clicked in the 3D view	Де у 3D-вигляді клацнули по даху
 Where the structure of the device comes from: aspects equal to the structure around the symbol are inherited and follow when it moves into or out of a structure box; other aspects are the device's own and stay.	Звідки береться структура пристрою: аспекти, що збігаються зі структурою навколо символу, успадковуються і змінюються, коли він переміщується в рамку структури або з неї; інші аспекти належать пристрою і зберігаються.
@@ -2986,6 +3223,7 @@ Window macros inserted from now on are recorded as macro boxes.	Віконні �
 Window macros placed on the pages (not printed)	Віконні макроси, розміщені на сторінках (не друкуються)
 Window {}	Вікно {}
 Windows	Вікна
+Windows of the room	Вікна приміщення
 Wire colour	Колір проводу
 Wire crossings	Перетини проводів
 Wire crossings…	Перетини проводів…
@@ -3011,6 +3249,7 @@ Wires, open cable ducts, walls in front and the other settings of Layout space �
 Wiring assistant: checklist of the wires with 3D view and progress (tablet: open the web app with #wiring)	Помічник монтажу проводів: контрольний список проводів із 3D-виглядом і ходом виконання (планшет: відкрийте вебзастосунок із #wiring)
 Wiring space between devices and ducts	Простір для монтажу між пристроями та каналами
 With a user account of the server; replaces the access token	З обліковим записом користувача сервера; замінює маркер доступу
+With daylight	З денним світлом
 With everything below it	З усім, що під ним
 With its middle where the roof was clicked in the 3D view	Серединою там, де у 3D-вигляді клацнули по даху
 With the current pages; the approvals so far become void	З поточними сторінками; наявні погодження втрачають чинність
@@ -3026,6 +3265,7 @@ Work area {}	Робоча область {}
 Work areas	Робочі області
 Workbench	Робоче місце
 Working	Працює
+Working plane with it in half of the hours	Робоча площина, яка має його в половині годин
 Workspaces	Робочі простори
 Workspaces for the schematic, the panel layout, the wiring and mounting assistants, the review and the pre-planning.	Робочі простори для схеми, компонування шафи, помічників монтажу проводів і складання, коментарів та попереднього планування.
 Wrap width (mm)	Ширина перенесення (мм)
@@ -3034,6 +3274,8 @@ Writes the program into the project; a running simulation starts at rest with it
 Writing…	Пише…
 X {}  Y {} mm · {}	X {}  Y {} mm · {}
 YYYY-MM-DD	РРРР-ММ-ДД
+Year	Рік
+Year of weather of {} read	Рік погоди {} зчитано
 You may only view this project.	Ви можете лише переглядати цей проєкт.
 You may only view {}: nothing can be copied into it.	Ви можете лише переглядати {}: до нього нічого не можна скопіювати.
 You may review this project: comments, markup and approvals, no other changes.	Ви можете рецензувати цей проєкт: коментарі, позначки та затвердження, без інших змін.
@@ -3071,6 +3313,7 @@ e.g. CAB1, FIELD	напр. CAB1, FIELD
 e.g. EFS	напр. EFS
 e.g. HALL1, PLANT2	напр. HALL1, PLANT2
 e.g. IEC 61355-1 (DCC)	напр. IEC 61355-1 (DCC)
+e.g. LBU	напр. LBU
 e.g. Motors / Star-delta	напр. Двигуни / Зірка-трикутник
 e.g. NAME=Pump; POWER={POWER}	напр. NAME=Насос; POWER={POWER}
 e.g. PRD, UTIL	напр. PRD, UTIL
@@ -3082,6 +3325,7 @@ e.g. corp:Engineering	напр. corp:Engineering
 e.g. customer, ERP, PLM	напр. замовник, ERP, PLM
 e.g. cutout too small, part missing	напр. виріз замалий, бракує виробу
 e.g. de, fr, it	напр. de, fr, it
+e.g. light blue	напр. блакитний
 e.g. round(POWER_KW * 2, 1)	наприклад round(POWER_KW * 2, 1)
 e.g. wire too short, terminal missing	напр. провід закороткий, бракує клеми
 empty	порожньо
@@ -3140,6 +3384,7 @@ the project data (page list, devices, settings)	дані проєкту (спи�
 then	то
 unknown	невідома
 unsaved	не збережено
+used {} times	використано {} разів
 value set…	набір значень…
 vertical	вертикально
 with bus cables	із шинними кабелями
@@ -3156,6 +3401,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {}  x {} mm, z {} mm, turned {} °	{}  x {} мм, z {} мм, поворот {} °
 {}  ›  page {}	{}  ›  сторінка {}
 {} % (limit {} %)	{} % (межа {} %)
+{} % of the hours of use	{} % годин використання
 {} (and {} more)	{} (і ще {})
 {} (archive)	{} (архів)
 {} (built-in)	{} (вбудований)
@@ -3189,6 +3435,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} already exists on the project server.	{} уже існує на сервері проєктів.
 {} are not project files: drop a project file (.oec, .oecz) to open one, a folder opens with File › Open	{} не є файлами проєкту: перетягніть файл проєкту (.oec, .oecz), щоб відкрити його; папка відкривається через Файл › Відкрити
 {} are not projects: drop a project file or folder to open one	{} не є проєктами: перетягніть файл або папку проєкту, щоб відкрити його
+{} at {}, {}	{} о {}, {}
 {} attached to {}	{} прибудовано до {}
 {} bundles, {} branch points	Пучків: {}, точок відгалуження: {}
 {} bundles, {} branch points, {} cable ties	Пучків: {}, точок відгалуження: {}, кабельних стяжок: {}
@@ -3247,15 +3494,20 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} fits on another face of this enclosure: {}	{} підходить до іншої сторони цього корпусу: {}
 {} follows the PLC again	{} знову керується ПЛК
 {} found	Знайдено: {}
+{} from {} to {} o'clock: {} lx	{} з {} до {} год: {} lx
 {} function texts copied	Скопійовано текстів функцій: {}
 {} generated pages in the project (changes on them are replaced)	Згенерованих сторінок у проєкті: {} (зміни в них буде замінено)
 {} grants on the project	Призначень для проєкту: {}
+{} h	{} h
+{} h of sunshine, {} kWh/m² a year on the ground	{} h сонячного сяйва, {} kWh/m² на рік на землі
+{} h, at most {} h	{} h, не більше {} h
 {} has no function with a symbol; assign it to a device in its properties	{} не має функції із символом; призначте його пристрою в його властивостях
 {} has no page to copy the objects onto.	У {} немає сторінки, на яку можна скопіювати об’єкти.
 {} has tripped at {} A	{}: спрацювання за {} A
 {} has unsaved changes. Discard them?	У {} є незбережені зміни. Скасувати їх?
 {} imported into the parts database and added as enclosure {}	{} імпортовано до бази виробів і додано як корпус {}
 {} imported into the parts database and placed as {}	{} імпортовано до бази даних виробів і розміщено як {}
+{} in emergency operation	{} в аварійному режимі
 {} in {}	{} у {}
 {} installation plan pages added	Додано сторінок плану інсталяції: {}
 {} is in the schematic	{} є на схемі
@@ -3276,6 +3528,9 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} items selected	Вибрано елементів: {}
 {} items, {} %	Елементів: {}, {} %
 {} links created, {} function texts copied	Створено зв’язків: {}, скопійовано текстів функцій: {}
+{} lm	{} lm
+{} lm, an emergency luminaire: dark while the mains are there	{} lm, аварійний світильник: темний, поки є мережа
+{} m of the route lie outside the rooms of its level or in furniture and are not calculated	{} m шляху лежать поза приміщеннями його рівня або в меблях і не розраховуються
 {} m of {} m wired	Змонтовано {} м з {} м
 {} m: {} m east, {} m north, {}° from north	{} м: {} м на схід, {} м на північ, {}° від півночі
 {} macro boxes updated	Оновлено рамок макросів: {}
@@ -3356,6 +3611,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} symbols and {} wires generated on page {}	{} символів і {} проводів згенеровано на сторінці {}
 {} takes a number: set it in the PLC program pane	{} приймає число: задайте його на панелі «Програма ПЛК»
 {} texts changed	Змінено текстів: {}
+{} to {} o'clock, {} h a year	З {} до {} год, {} h на рік
 {} translations imported	Імпортовано перекладів: {}
 {} undo steps	Кроків скасування: {}
 {} unused entries removed	Вилучено невикористаних записів: {}
@@ -3386,6 +3642,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} – {} of {} placed	{} – розміщено {} з {}
 {}, freestanding	{}, наземне
 {}, {} (copy of {}, revision {})	{}, {} (копія {}, ревізія {})
+{}: a year made up of typical days	{}: рік, складений із типових днів
 {}: click to show its floor plan	{}: клацніть, щоб показати план
 {}: copied to {}	{}: скопійовано до {}
 {}: crimp together with the wire to {}	{}: обтиснути разом із проводом до {}
@@ -3395,6 +3652,8 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {}: nothing to change	{}: нічого змінювати
 {}: pin {}	{}: контакт {}
 {}: strip {} mm, {}	{}: зачистити {} мм, {}
+{}: the daylight of every hour of the year	{}: денне світло кожної години року
+{}: the year of {}	{}: рік із {}
 {}: {} addresses changed	{}: змінено адрес: {}
 {}: {} changes in the open project (not saved yet)	{}: змін у відкритому проєкті (ще не збережено): {}
 {}: {} changes saved	{}: збережено змін: {}

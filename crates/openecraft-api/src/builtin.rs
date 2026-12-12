@@ -26,6 +26,7 @@ pub mod harnesses;
 pub mod integration;
 pub mod languages;
 pub mod library;
+pub mod lighting;
 pub mod management;
 pub mod numbering;
 pub mod pages;
@@ -96,7 +97,7 @@ pub fn current_names(command: &str, args: &serde_json::Map<String, serde_json::V
 /// `list_` or `get_`. A command that shows something and changes it when given values
 /// (`panel_rules`) is not one of them.
 const READ: &[&str] = &[
-    "project_statistics", "share_link", "check_panel", "panel_thermal", "cnc_machines", "machining_plan", "copper_bars", "production_status",
+    "project_statistics", "share_link", "check_panel", "panel_thermal", "cnc_machines", "machining_plan", "copper_bars", "production_status", "calculate_lighting", "estimate_luminaires",
     "plot", "locate", "measure", "check_settings", "preview_core_labels", "preview_cable_definition",
     "short_circuit", "load_calculation", "emc_check", "electrical_sizing", "verify_project", "harness_data", "harness_topology",
     "integration_status", "preplanning", "find", "wiring_list", "harness_nailboard", "marking_schemes", "mounting_list", "terminations",
@@ -127,7 +128,7 @@ pub fn plugins() -> Vec<Box<dyn Plugin>> {
 /// The built-in plugins of a host: the simulation reads the device models of all
 /// its plugins from `models`.
 pub fn plugins_with(models: simulation::Models) -> Vec<Box<dyn Plugin>> {
-    vec![Box::new(ProjectChecks), Box::new(ProjectReports), Box::new(ProjectExports), Box::new(ProjectImports), Box::new(Statistics), Box::new(PanelChecks), Box::new(PanelManufacturing), Box::new(PartLifecycle), Box::new(buildings::Buildings), Box::new(check_settings::CheckSettings), Box::new(config::Configurator), Box::new(device_boxes::DeviceBoxes), Box::new(devices::Devices), Box::new(drawing::Drawing), Box::new(electrical::Electrical), Box::new(engineering::Engineering), Box::new(field::FieldWiring), Box::new(grid::GridOperator), Box::new(harnesses::Harnesses), Box::new(installation::Installation), Box::new(integration::Integration), Box::new(languages::Languages), Box::new(library::Library), Box::new(management::Management), Box::new(numbering::Numbering), Box::new(pages::Pages), Box::new(panel::Panel), Box::new(plc::Plc), Box::new(plugs::Plugs), Box::new(potentials::Potentials), Box::new(preplanning::Preplanning), Box::new(process::Process), Box::new(properties::Properties), Box::new(prompts::Prompts), Box::new(racks::Racks), Box::new(regions::Regions), Box::new(reports::ReportBlocks), Box::new(rooms::Rooms), Box::new(routing::Routing), Box::new(settings::Settings), Box::new(sheets::Sheets), Box::new(simulation::Simulation::new(models)), Box::new(singleline::SingleLine), Box::new(standards::StandardsPlugin), Box::new(structure::Structure), Box::new(tables::Tables), Box::new(templates::Templates), Box::new(terminals::Terminals), Box::new(wiring::Wiring)]
+    vec![Box::new(ProjectChecks), Box::new(ProjectReports), Box::new(ProjectExports), Box::new(ProjectImports), Box::new(Statistics), Box::new(PanelChecks), Box::new(PanelManufacturing), Box::new(PartLifecycle), Box::new(buildings::Buildings), Box::new(check_settings::CheckSettings), Box::new(config::Configurator), Box::new(device_boxes::DeviceBoxes), Box::new(devices::Devices), Box::new(drawing::Drawing), Box::new(electrical::Electrical), Box::new(engineering::Engineering), Box::new(field::FieldWiring), Box::new(grid::GridOperator), Box::new(harnesses::Harnesses), Box::new(installation::Installation), Box::new(integration::Integration), Box::new(languages::Languages), Box::new(library::Library), Box::new(lighting::Lighting), Box::new(management::Management), Box::new(numbering::Numbering), Box::new(pages::Pages), Box::new(panel::Panel), Box::new(plc::Plc), Box::new(plugs::Plugs), Box::new(potentials::Potentials), Box::new(preplanning::Preplanning), Box::new(process::Process), Box::new(properties::Properties), Box::new(prompts::Prompts), Box::new(racks::Racks), Box::new(regions::Regions), Box::new(reports::ReportBlocks), Box::new(rooms::Rooms), Box::new(routing::Routing), Box::new(settings::Settings), Box::new(sheets::Sheets), Box::new(simulation::Simulation::new(models)), Box::new(singleline::SingleLine), Box::new(standards::StandardsPlugin), Box::new(structure::Structure), Box::new(tables::Tables), Box::new(templates::Templates), Box::new(terminals::Terminals), Box::new(wiring::Wiring)]
 }
 
 /// The built-in reports of `openecraft_analysis::reports` as a plugin, so that the Reports
@@ -256,23 +257,6 @@ fn figures(prj: &Project, an: &Analysis) -> Vec<(&'static str, &'static str, usi
     ]
 }
 
-/// A built-in command: the data of one `Registry::command` call, so that an area lists
-/// its commands in a table (`COMMANDS`) like the tools of the command line.
-pub struct Spec {
-    pub name: &'static str,
-    pub help: &'static str,
-    pub params: &'static [Param],
-    pub run: fn(&mut Project, &Args) -> Result<Value, String>,
-}
-
-/// Registers the commands of a table.
-pub fn add_commands(reg: &mut Registry, specs: &[Spec]) -> Result<(), String> {
-    for s in specs {
-        reg.command(s.name, s.help, s.params.to_vec(), s.run);
-    }
-    Ok(())
-}
-
 /// A built-in command whose body works through a [`Ctx`] and so makes typed ops only
 /// (listed in [`TYPED`]): the data of one `Registry::command_ctx` call.
 pub struct CtxSpec {
@@ -293,14 +277,14 @@ pub fn add_ctx_commands(reg: &mut Registry, specs: &[CtxSpec]) -> Result<(), Str
 /// The built-in commands converted to typed operations, one line per area: each is a
 /// [`CtxSpec`] of its area, and a step it makes in a history never sets the pages, device rows
 /// or parts whole (debug and test builds panic; `Plugins::add` refuses a listed command without
-/// a context body). An area moves its commands from its `Spec` table to a `CtxSpec` table,
-/// changes the project through the `Ctx` and adds their names here (docs/architecture.md).
+/// a context body). A new command is a `CtxSpec` entry of its area: it changes the project
+/// through the `Ctx`, and its name is added here (docs/architecture.md).
 /// Commands that only read ([`effect`] `Read`) are listed too: they run through a context and
 /// make no step.
 pub const TYPED: &[&str] = &[
     // pages
     "list_pages", "get_page", "list_cross_references", "list_sections",
-    "delete_page", "sort_pages", "renumber_pages", "add_section", "set_section", "delete_section", "set_section_separator", "set_cross_references",
+    "delete_page", "duplicate_pages", "sort_pages", "renumber_pages", "add_section", "set_section", "delete_section", "set_section_separator", "set_cross_references",
     // devices
     "add_device_part", "set_device_part_quantity", "add_accessory",
     // structure
@@ -310,13 +294,13 @@ pub const TYPED: &[&str] = &[
     // drawing
     "merge_symbol_definitions", "set_pin_connection_directions", "import_ema", "set_symbol_junction_paths", "wire_settings",
     "insert_macro", "create_symbol_from_image", "import_eplan_symbol_definitions", "make_macro", "list_symbols", "place_symbol", "place_part", "update_symbol", "place_pin_label", "place_contact_image", "add_wire", "connect", "update_wire",
-    "add_text", "update_text", "move_layer", "rename_layer", "remove_layer", "move_items", "move_wire_end", "align_items", "distribute_items", "place_interruption_texts", "copy_items", "delete_items",
+    "add_text", "update_text", "add_shape", "update_shape", "move_layer", "rename_layer", "remove_layer", "move_items", "move_wire_end", "align_items", "distribute_items", "place_interruption_texts", "copy_items", "delete_items",
     "route", "autoconnect", "preview_core_labels", "align_core_labels", "preview_cable_definition", "apply_cable_definition", "add_cable_definition",
     "add_connection_definition", "add_t_junction", "add_corner", "add_crossing", "add_bridge", "update_connection_symbol", "list_connection_symbols",
     // plugs, potentials, single line, languages, templates, check settings, integration, racks, pre-planning, engineering, reports, lifecycle
     "check_settings", "electrical_sizing", "temperature_rise", "integration_status", "list_project_languages", "list_dictionary", "list_plugs", "get_plug", "get_pinout", "list_potentials", "list_racks", "list_report_blocks", "list_report_schemes", "list_single_line", "get_template",
     "connect_flat_cable", "move_plug_pin", "sort_plug_pins",
-    "set_potential", "delete_potential", "set_wire_defaults", "set_wire_colors", "load_potential_preset",
+    "set_potential", "delete_potential", "set_wire_defaults", "set_wire_colors", "set_wire_color_code", "delete_wire_color_code", "load_potential_preset",
     "single_line_to_schematic", "schematic_to_single_line", "sync_single_line",
     "set_project_languages", "set_translation", "collect_texts",
     "set_template", "set_template_parameter", "set_template_formula", "remove_template_parameter",
@@ -377,6 +361,11 @@ pub const TYPED: &[&str] = &[
     "check_panel", "panel_thermal", "panel_rules", "set_collision_rule", "set_item_class", "set_enclosure_elevation", "set_enclosure_site",
     // library
     "list_library_items",
+    // lighting
+    "list_lighting", "list_lighting_uses", "set_room_lighting", "set_luminaire", "set_part_photometry", "calculate_lighting", "estimate_luminaires", "arrange_luminaires",
+    "add_furniture", "set_furniture", "delete_furniture", "add_task_area", "set_task_area", "delete_task_area", "add_observer", "set_observer", "delete_observer",
+    "add_escape_route", "set_escape_route", "delete_escape_route", "calculate_emergency_lighting", "set_glazing", "set_blind", "calculate_daylight", "set_daylight", "calculate_with_daylight",
+    "sun_position", "calculate_daylight_at_moment", "set_weather", "calculate_daylight_year",
     // simulation
     "simulate", "list_simulation_devices", "list_simulation_scenarios", "get_plc_program", "list_simulation_motions",
     "set_simulation_scenario", "delete_simulation_scenario", "set_plc_program", "set_simulation_options", "set_simulation_motion", "delete_simulation_motion",
@@ -386,7 +375,7 @@ pub const TYPED: &[&str] = &[
     "rename_cable", "define_property", "define_replacement_table", "remove_replacement_table", "rename_property", "remove_property_definition",
     "set_properties", "reset_property", "freeze_property", "set_protection", "set_project_defaults", "define_function", "remove_function_definition",
     "assign_function_definition", "save_property_scheme", "apply_property_scheme", "edit_property_schemes", "arrange_symbol_text",
-    "set_default_property_scheme", "place_property",
+    "set_default_property_scheme", "place_property", "remove_placed_property",
     // structure, tables, wiring
     "list_structure", "list_structure_boxes", "list_type_designations", "list_letter_classes", "list_letter_codes", "trace_wire_routes", "list_connections", "list_nets", "find", "wiring_list", "harness_nailboard", "marking_schemes", "mounting_list", "terminations",
     "rename_structure", "set_letter_code", "add_structure_box", "update_structure_box", "replace_text", "table_set", "table_replace", "set_termination", "set_ferrules",

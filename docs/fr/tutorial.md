@@ -126,7 +126,9 @@ ci-dessous peuvent y être essayées.
   les potentiels définis qui ne sont encore sur aucune page.
 - Les points d'interruption (*Insertion › Point d'interruption*) prolongent un réseau
   d'une page à l'autre ; leurs renvois se règlent dans *Liaisons › Renvois…* (étoile ou
-  chaîne).
+  chaîne). Dans une chaîne, un point dont la flèche pointe vers la droite ou vers le bas
+  continue sur la page suivante ; *Sens dans la chaîne* dans ses propriétés le rend
+  entrant ou sortant quelle que soit sa flèche.
 - *Liaisons › Numérotation des fils…* numérote les liaisons (par potentiel, par page,
   formats tels que `{page}.{n}`) ; un numéro saisi dans les propriétés d'un fil est
   conservé. *Un numéro par fil* donne plutôt à chaque fil entre deux points de
@@ -236,6 +238,11 @@ ci-dessous peuvent y être essayées.
   repérage pour les logiciels de marquage), le KBL et les plans de clouage des faisceaux,
   les tables API, AutomationML et les formats 3D. Les exports avec options les demandent
   d'abord.
+- Chaque repère d'appareil de la Nomenclature et de la Liste des appareils mène à la
+  Fonction principale de son appareil : dans le PDF à sa place sur la page, dans
+  l'éditeur par Ctrl + clic ou un double-clic sur le repère à sa page. Une ligne de la
+  Liste des appareils dont l'appareil n'a pas de Fonction principale mène, comme avant,
+  à sa page dans son ensemble.
 - *Fichier › Imprimer* ouvre toutes les pages ou la page courante dans le navigateur avec
   sa boîte de dialogue d'impression.
 - *Données de projet › Exporter en PDF dans la langue* écrit le PDF dans l'une des

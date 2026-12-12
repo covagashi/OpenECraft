@@ -9,6 +9,7 @@
 15 · Plant with buildings, levels and a shaft	15 · Установка з будівлями, поверхами та шахтою
 16 · Office building with roof, stair and installation	16 · Офісна будівля з дахом, сходами та інсталяцією
 18 · Cabinet with a plate on stand-offs	18 · Шафа з панеллю на стійках
+19 · Office lighting	19 · Освітлення офісів
 19-inch parts are mounted from the front or the rear of a rack, not on the {}	19-дюймові деталі монтуються спереду або ззаду стійки, а не на: {}
 2 · Relay with self-holding contact	2 · Реле із самоутриманням
 3 · Star-delta motor starter	3 · Пуск зірка-трикутник
@@ -21,18 +22,26 @@
 7 · Revisions, review and change requests	7 · Ревізії, перевірка та запити на зміну
 8 · Control cabinets in a line-up	8 · Шафи керування в ряд
 9 · Electrical room	9 · Електрощитова
+< 10	< 10
+A blind is lowered by 0 to 1 of its window	Сонцезахист опущено на 0–1 висоти його вікна
 A corner of the region is no finite number	Кут області не є скінченним числом
 A corner of the region lies more than {} mm from the origin	Кут області лежить далі ніж {} мм від початку координат
+A daylight factor lies between 0 and 100 %; 0 takes that of the use	Коефіцієнт денного світла лежить між 0 і 100 %; 0 бере значення призначення
 A device tag must not be empty	Позначення пристрою не може бути порожнім
+A fabric lets 0 to 1 of the light through, and its openings are at most that	Тканина пропускає від 0 до 1 світла, а її отвори становлять не більше цього
 A harness or a cable accessory shows a tag other than the name of its device	Джгут або аксесуар кабелю показує позначення, відмінне від імені свого пристрою
 A let line is a variable, not an element	Рядок let — це змінна, а не елемент
 A letter code has the letters A to Z only: {}	Літерний код містить лише літери від A до Z: {}
+A limit of the glare rating lies between 10 and 40; 0 takes that of the use	Межа оцінки засліплення лежить між 10 і 40; 0 бере значення призначення
+A luminaire turns in steps of 90°	Світильник повертається кроками по 90°
 A name expected at the end of the program	У кінці програми очікується ім’я
 A name expected instead of {}	Замість {} очікується ім’я
 A pair the current passes through joins connection point {} to itself	Пара, через яку проходить струм, з'єднує точку підключення {} саму з собою
 A pipe run turns at right angles	Траса трубопроводу повертає під прямим кутом
+A planning aid, not a verification according to a standard: the maintained illuminance of the room from the light distributions of its luminaires and the light its surfaces and its furniture reflect, without daylight	Допоміжний засіб проєктування, а не підтвердження за нормою: підтримувана освітленість приміщення за світлорозподілами його світильників і світлом, яке відбивають його поверхні та меблі, без денного світла
 A plot boundary has at least three corners	Межа ділянки має щонайменше три кути
 A port cannot be connected to itself	Порт не можна з’єднати із самим собою
+A reflectance lies between 0 and 1	Коефіцієнт відбиття лежить між 0 і 1
 A region cannot belong to a model option	Область не може належати до опції моделі
 A region has at most {} corners	Область має щонайбільше {} кутів
 A region needs at least 3 corners	Області потрібно щонайменше 3 кути
@@ -41,6 +50,8 @@ A room needs at least four walls	Приміщенню потрібні щона�
 A save of this project was stopped before it was finished. Open the project once in the desktop program, which finishes the save, then open it here again.	Збереження цього проєкту було перервано до завершення. Відкрийте проєкт один раз у настільній програмі, яка завершить збереження, а потім знову відкрийте його тут.
 A section number consists of letters and digits and does not start with 0	Номер розділу складається з літер і цифр і не починається з 0
 A section number must not be empty or contain a dot	Номер розділу не може бути порожнім або містити крапку
+A task area is at least 100 mm wide and deep	Зона зорової задачі має ширину та глибину щонайменше 100 mm
+A task area lies between the floor and the ceiling at {} mm	Зона зорової задачі лежить між підлогою та стелею на висоті {} mm
 A three-phase motor in both directions with interlocked contactors: power and control circuit sized from the motor power, optional report pages	Трифазний двигун з обертанням в обидва боки та взаємно заблокованими контакторами: силове коло та коло керування, розраховані за потужністю двигуна, за вибором сторінки звітів
 A three-phase motor started in star and run in delta: power and control circuit sized from the motor power, optional report pages	Трифазний двигун із пуском у зірці та роботою в трикутнику: силове коло та коло керування, розраховані за потужністю двигуна, за вибором сторінки звітів
 A three-phase motor switched on directly: power and control circuit sized from the motor power, optional terminal diagram, connection list, device list and bill of materials	Трифазний двигун із прямим увімкненням: силове коло та коло керування, розраховані за потужністю двигуна, за вибором схема клем, перелік з’єднань, перелік пристроїв і специфікація
@@ -92,6 +103,9 @@ Ampere-hour meter	Лічильник ампер-годин
 An ID of client {}, which has no file {} ({} IDs of this client in the files)	ID клієнта {}, у якого немає файлу {} (кількість ID цього клієнта у файлах: {})
 An address expected instead of {}	Замість {} очікується адреса
 An enclosure or panel item shows a tag other than the name of its device	Корпус або елемент компонування показує позначення, відмінне від імені свого пристрою
+An escape route has at least two points	Евакуаційний шлях має щонайменше дві точки
+An escape route is {} to {} mm wide; a wider one is an open area or several routes	Евакуаційний шлях має ширину від {} до {} mm; ширший є антипанічною зоною або кількома шляхами
+An observer has to stand in the floor plan of {}	Спостерігач має стояти на плані {}
 An option cannot hide all pages	Опція не може приховати всі сторінки
 Analog input module	Модуль аналогових входів
 Analog output module	Модуль аналогових виходів
@@ -105,6 +119,7 @@ Applied directives	Застосовані директиви
 Approval date	Дата затвердження
 Approvals	Допуски
 Approved by	Затвердив
+Areas filled with a colour of their own are filled in the colour of their line.	Області, залиті власним кольором, заливаються кольором своєї лінії.
 Arms {} and {}	Плечі {} і {}
 Asset number	Інвентарний номер
 Assumed	Прийнято
@@ -123,6 +138,7 @@ Auxiliary function: NO contact, on-delay	Допоміжна функція: за
 Auxiliary function: changeover	Допоміжна функція: перемикальний контакт
 Auxiliary function: main contact	Допоміжна функція: головний контакт
 Auxiliary relay coil R (JIS)	Котушка допоміжного реле R (JIS)
+Average (lx)	Середнє (lx)
 B10d	B10d
 Ball valve	Кульовий кран
 Bar	Бар
@@ -130,12 +146,15 @@ Bare conductor	Зачищена жила
 Barrier {}	Огородження {}
 Bars needed	Потрібно хлистів
 Basis	Основа
+Basis of the calculation	Основи розрахунку
+Bathroom	Ванна кімната
 Battery	Батарея
 Battery capacity	Ємність батареї
 Battery storage	Акумуляторний накопичувач
 Baud rate	Швидкість передачі
 Baying kit	Комплект для з’єднання шаф
 Beacon, rotating	Проблисковий маяк
+Bedroom	Спальня
 Belongs to	Належить до
 Bends	Згини
 Between section and page number: nothing or one character that is no letter, digit, blank or /	Між розділом і номером сторінки: нічого або один символ, що не є літерою, цифрою, пробілом чи /
@@ -146,6 +165,8 @@ Black box 2 + 2 connections	Чорний ящик 2 + 2 підключення
 Black box 4 + 4 connections	Чорний ящик 4 + 4 підключення
 Black boxes	Чорні ящики
 Black boxes / PLC boxes	Чорні ящики / блоки ПЛК
+Blackout blind	Світлонепроникний сонцезахист
+Blinds are lowered at {} of the {} windows to the sky	Сонцезахист опущено на {} із {} вікон, що виходять на небо
 Bonding conductor {} refers to the unknown bonding point {}	Провідник вирівнювання потенціалів {} посилається на невідому точку підключення {}
 Bonding conductor {} – {} has no cross-section	Провідник вирівнювання потенціалів {} – {} не має перерізу
 Bonding conductor {} – {} has {} mm², at least {} mm² are required	Провідник вирівнювання потенціалів {} – {} має {} мм², потрібно щонайменше {} мм²
@@ -226,6 +247,7 @@ Cannot delete {}: {}	Не вдалося видалити {}: {}
 Cannot read the DWG file: {}	Не вдається прочитати файл DWG: {}
 Cannot read the position switch: {}	Не вдається прочитати кінцевий вимикач: {}
 Cannot read the simulation step: {}	Не вдається прочитати крок симуляції: {}
+Canteen, break room	Їдальня, кімната відпочинку
 Capacitive sensor, 2-wire	Ємнісний датчик, 2-провідний
 Capacitive sensor, 3-wire	Ємнісний датчик, 3-провідний
 Capacitor	Конденсатор
@@ -276,6 +298,8 @@ Circuit diagrams	Принципові схеми
 Circuits, protective devices, switches and terminals labelled	Кола, захисні пристрої, вимикачі та клеми марковані
 Circular milling	Кругове фрезерування
 Classes of the edition of 2019 after the inherent function: -KF1 relay, -QA1 contactor, -SJ1 push button	Класи редакції 2019 року за властивою функцією: -KF1 реле, -QA1 контактор, -SJ1 кнопка
+Classroom	Класна кімната
+Clear sky	Ясне небо
 Client number {} is registered to the computer {} on this side and to the computer {} on the other: a copy of one of those two branches has to run resolve_client_clash before the merge	Номер клієнта {} закріплено за комп'ютером {} на цій стороні та за комп'ютером {} на іншій: копія однієї з цих двох гілок має виконати resolve_client_clash перед злиттям
 Client number {} of this working copy was given up when a clash was resolved: open the project again	Номер клієнта {} цієї робочої копії було віддано під час розв'язання конфлікту: відкрийте проєкт знову
 Clip / snap-on	Затискач / защіпка
@@ -291,6 +315,7 @@ Coils, valves, lamps, heaters and motors	Котушки, клапани, лам�
 Collision	Колізія
 Column Segment is missing	Відсутній стовпець Segment
 Column {} cannot be changed	Стовпець {} не можна змінити
+Commercial kitchen	Професійна кухня
 Commissioning date	Дата введення в експлуатацію
 Communication	Зв’язок
 Communication and data	Зв’язок і дані
@@ -371,6 +396,7 @@ Core {} occurs more than once on cable {}	Жила {} трапляється в 
 Cores used	Зайняті жили
 Cores × cross-section	Жили × переріз
 Corner on page {} does not fit its wires: it needs one wire in each of its two directions and no connection point there	Кут на сторінці {} не відповідає своїм проводам: потрібен один провід у кожному з його двох напрямків і жодної точки підключення там
+Corridor	Коридор
 Counter contact NC	Контакт лічильника, розмикальний
 Counter contact NC, cam operated	Контакт лічильника, розмикальний, з кулачковим приводом
 Counter contact NO	Контакт лічильника, замикальний
@@ -416,6 +442,7 @@ DC -	DC -
 DC control circuits should be blue (IEC 60204-1, 13.2.4)	Кола керування постійного струму мають бути синіми (IEC 60204-1, 13.2.4)
 DC control circuits should be blue (NFPA 79, 13.2.4)	Кола керування постійного струму мають бути синіми (NFPA 79, 13.2.4)
 DC/DC converter	Перетворювач DC/DC
+DGP {}	DGP {}
 DIN 40719-2 / IEC 61346-2 (older schematics)	DIN 40719-2 / IEC 61346-2 (старіші схеми)
 DWG export failed: {}	Помилка експорту DWG: {}
 Data or antenna outlet	Розетка передачі даних або антенна розетка
@@ -423,6 +450,14 @@ Data outlet	Розетка передачі даних
 Data sheet	Технічний паспорт
 Date of the approval of the last revision	Дата затвердження останньої зміни
 Date of the last revision	Дата останньої ревізії
+Daylight autonomy {} %, {} % on half of the working plane	Автономність за денним світлом {} %, {} % на половині робочої площини
+Daylight factor under the overcast sky: {} % on average, {} % on half of the working plane, {} % of it reach what is asked for ({}): {}	Коефіцієнт денного світла під похмурим небом: {} % у середньому, {} % на половині робочої площини, {} % її досягають потрібного ({}): {}
+Daylight factor {} %, {} % on half of the working plane	Коефіцієнт денного світла {} %, {} % на половині робочої площини
+Daylight on {} at {}, {}: {} lx on average and {} lx at the darkest point of the working plane; on that day the sun shines into the room for {} h	Денне світло {} о {}, {}: {} lx у середньому та {} lx у найтемнішій точці робочої площини; цього дня сонце світить у приміщення {} h
+Daylight {} lx with sun, {} lx at the darkest point	Денне світло {} lx із сонцем, {} lx у найтемнішій точці
+Daylight {} lx, {} lx at the darkest point	Денне світло {} lx, {} lx у найтемнішій точці
+Daylight: no window to the sky	Денне світло: немає вікна, що виходить на небо
+Daylight: the room has no window to the sky, asked for {}	Денне світло: приміщення не має вікна, що виходить на небо, потрібно {}
 Default {} ({})	Типово {} ({})
 Definition	Визначення
 Degree	Градус
@@ -441,6 +476,7 @@ Description of the page's document kind (structure management)	Опис виду
 Description of the page's function (structure management)	Опис функції сторінки (керування структурою)
 Description of the page's location (structure management)	Опис розташування сторінки (керування структурою)
 Designer	Конструктор
+Desk	Письмовий стіл
 Device connection box	Приєднувальна коробка приладу
 Device connection diagram	Схема підключення пристроїв
 Device data of {} without symbol or panel item	Дані пристрою {} без символу чи елемента компонування
@@ -548,6 +584,9 @@ Electronic (LSI)	Електронний (LSI)
 Elektroplanung project (.epr)	Проєкт Elektroplanung (.epr)
 Element	Елемент
 Embedded document: attached to this page in the PDF export	Вбудований документ: під час експорту PDF долучається до цієї сторінки
+Emergency lighting, {} ({}): {} lx at the darkest point, asked for {}: {}	Аварійне освітлення, {} ({}): {} lx у найтемнішій точці, потрібно {}: {}
+Emergency operation: no light	Аварійний режим: немає світла
+Emergency operation: {} lx at the darkest point, {}	Аварійний режим: {} lx у найтемнішій точці, {}
 Emergency stop NC	Аварійна зупинка, розмикальний контакт
 Emergency stop NC, key reset	Аварійна зупинка, розмикальний контакт, розблокування ключем
 Emergency stop NC, pull to reset	Аварійна зупинка, розмикальний контакт, розблокування витягуванням
@@ -592,6 +631,15 @@ Environment	Навколишнє середовище
 Equipment accessible for operation, inspection and maintenance	Обладнання доступне для керування, перевірки та обслуговування
 Equipment and protective measures suit the external influences	Обладнання та заходи захисту відповідають зовнішнім впливам
 Equipment grounding conductors must be green (NFPA 79, 13.2.2)	Провідники заземлення обладнання мають бути зеленими (NFPA 79, 13.2.2)
+Escape route {}	Евакуаційний шлях {}
+Escape route {}: its brightest point has {} times the light of its darkest in emergency operation, at most {} times is allowed	Евакуаційний шлях {}: його найяскравіша точка має в аварійному режимі у {} разів більше світла, ніж найтемніша, допускається не більше ніж у {} разів
+Escape route {}: no emergency luminaire within {} m of a bend ({} of its bends)	Евакуаційний шлях {}: немає аварійного світильника в межах {} m від вигину ({} його вигинів)
+Escape route {}: no emergency luminaire within {} m of a door it passes ({} of its doors)	Евакуаційний шлях {}: немає аварійного світильника в межах {} m від дверей, через які він проходить ({} його дверей)
+Escape route {}: no emergency luminaire within {} m of its exit	Евакуаційний шлях {}: немає аварійного світильника в межах {} m від його виходу
+Escape route {}: {} lx at the darkest point of its centre line in emergency operation, {} lx are asked for	Евакуаційний шлях {}: {} lx у найтемнішій точці його осьової лінії в аварійному режимі, потрібно {} lx
+Escape route {}: {} lx at the darkest point of its middle band in emergency operation, {} lx are asked for	Евакуаційний шлях {}: {} lx у найтемнішій точці його середньої смуги в аварійному режимі, потрібно {} lx
+Escape route {}: {} m of it lie outside the rooms of its level or in furniture and are not calculated	Евакуаційний шлях {}: {} m його лежать поза приміщеннями його рівня або в меблях і не розраховуються
+Estimated	Оцінено
 Every page and all data of the project	Усі сторінки та всі дані проєкту
 Every page but the report pages; the report blocks stay to generate them again	Усі сторінки, крім сторінок звітів; блоки звітів залишаються, щоб згенерувати їх знову
 Excel workbook	Книга Excel
@@ -608,6 +656,7 @@ Exports the project and page metadata with the revisions; imports document numbe
 Exports the wires with cut length, stripping and ferrules for wire processing machines; imports the processing feedback as wiring marks	Експортує проводи з довжиною відрізання, зачищенням і наконечниками для автоматів обробки проводів; імпортує зворотний зв’язок обробки як позначки монтажу проводів
 External	Зовнішній
 External target	Зовнішня ціль
+Fabric	Тканина
 Fail-safe	Відмовобезпечний
 Fan 1-phase	Вентилятор однофазний
 Fan 3-phase	Вентилятор трифазний
@@ -646,6 +695,7 @@ Flat roof	Плаский дах
 Float switch NC	Поплавковий вимикач, розмикальний
 Float switch NO	Поплавковий вимикач, замикальний
 Float switch NO (NFPA)	Поплавковий вимикач, замикальний (NFPA)
+Floor area	Площа підлоги
 Floor-standing baying system	Підлогова система шаф, що з’єднуються в ряд
 Flow	Витрата
 Flow control valve, adjustable	Дросель, регульований
@@ -691,6 +741,8 @@ Function, installation site and location	Функція, місце встано
 Functional assignment	Функціональна належність
 Functional assignment (==)	Функціональна належність (==)
 Functional bonding	Функціональне вирівнювання потенціалів
+Furniture is at least 10 mm wide, deep and high	Меблі мають ширину, глибину та висоту щонайменше 10 mm
+Furniture stands between the floor and the ceiling at {} mm	Меблі стоять між підлогою та стелею на висоті {} mm
 Further reference designations	Інші референсні позначення
 Fuse (NFPA)	Запобіжник (NFPA)
 Fuse (single-line)	Запобіжник (однолінійне зображення)
@@ -742,6 +794,13 @@ Generic digital output module 16 channels	Універсальний модул�
 Generic digital output module 8 channels	Універсальний модуль дискретних виходів, 8 каналів
 Generic function	Загальна функція
 Geometry	Геометрія
+Glare is not rated: a luminaire has a luminous area above 1.5 m², larger than the rating is made for	Засліплення не оцінюється: світильник має світну поверхню понад 1,5 m², більшу, ніж та, для якої призначена оцінка
+Glare is not rated: a luminaire has a luminous area below 0.005 m², smaller than the rating is made for	Засліплення не оцінюється: світильник має світну поверхню менше 0,005 m², меншу, ніж та, для якої призначена оцінка
+Glare is not rated: a luminaire lights the room by way of the ceiling	Засліплення не оцінюється: світильник освітлює приміщення через стелю
+Glare is not rated: no light is reflected to the eyes	Засліплення не оцінюється: до очей не відбивається світло
+Glare is not rated: no luminaire shines in the room	Засліплення не оцінюється: у приміщенні не світить жоден світильник
+Glare is not rated: the light distribution or the luminous area of a luminaire is not known	Засліплення не оцінюється: світлорозподіл або світна поверхня світильника невідомі
+Glare is not rated: there is no place for a seat in the room	Засліплення не оцінюється: у приміщенні немає місця для сидіння
 Gram	Грам
 Graphics A4 portrait	Графіка A4 книжкова
 Greenline	Зелена розмітка
@@ -752,6 +811,7 @@ HMI	HMI
 HTML document for printing	Документ HTML для друку
 Half landing (two flights)	З проміжним майданчиком (два марші)
 Hall 1	Цех 1
+Hallway	Передпокій
 Halogen free	Безгалогенний
 Hand	Ручне
 Hardware version	Версія апаратного забезпечення
@@ -768,7 +828,9 @@ Heating (W)	Обігрів (W)
 Heating element	Нагрівальний елемент
 Heating element three-phase	Нагрівальний елемент трифазний
 Heating, ventilation and air conditioning	Опалення, вентиляція та кондиціонування
+Height of the room	Висота приміщення
 Hertz	Герц
+High-risk task area	Зона зорової задачі підвищеної небезпеки
 Higher-level product (-)	Виріб вищого рівня (-)
 Higher-level product of the page	Виріб вищого рівня сторінки
 Highest (°C)	Максимум (°C)
@@ -826,6 +888,7 @@ Imported A3 landscape, {} columns	Імпортовано A3 альбомна, с
 Imported A3 portrait, {} columns	Імпортовано A3 книжкова, стовпців: {}
 Imported A4 landscape, {} columns	Імпортовано A4 альбомна, стовпців: {}
 Imported A4 portrait, {} columns	Імпортовано A4 книжкова, стовпців: {}
+In emergency operation luminaire {} gives 0 to {} lm, the luminous flux of its light	В аварійному режимі світильник {} дає від 0 до {} lm, світловий потік свого світла
 In engineering	У проєктуванні
 In production	У виробництві
 In the ceiling, along the walls	У стелі, вздовж стін
@@ -876,6 +939,7 @@ Intermediate switch, manually operated	Перехресний перемикач
 Internal	Внутрішній
 Internal target	Внутрішня ціль
 International foot	Міжнародний фут
+Interruption direction	Напрямок розриву
 Interruption point '{}' has no counterpart	Точка розриву '{}' не має відповідника
 Invalid bend {}	Недійсний згин {}
 Invalid configuration: {}	Недійсна конфігурація: {}
@@ -917,6 +981,7 @@ Kilovolt	Кіловольт
 Kilovolt-ampere	Кіловольт-ампер
 Kilowatt	Кіловат
 Kilowatt-hour	Кіловат-година
+Kitchen	Кухня
 LED	Світлодіод
 Labeling scheme (default: the scheme selected in the project)	Схема маркування (за замовчуванням: схема, вибрана в проєкті)
 Lamp voltage	Напруга лампи
@@ -945,27 +1010,34 @@ Level sensor	Датчик рівня
 Level switch	Сигналізатор рівня
 Lifecycle state	Стан життєвого циклу
 Light source	Джерело світла
-Lighting	Освітлення
+Lighting of the rooms (illuminance)	Освітлення приміщень (освітленість)
+Lighting of {}	Освітлення {}
 Lighting outlet	Вивід для світильника
+Lighting report: a page per room with the map of its illuminance (PDF)	Звіт про освітлення: сторінка на приміщення з картою його освітленості (PDF)
+Lighting report: a sheet per room with the map of its illuminance (SVG)	Звіт про освітлення: аркуш на приміщення з картою його освітленості (SVG)
 Limit switch NC (NFPA)	Кінцевий вимикач, розмикальний (NFPA)
 Limit switch NO (NFPA)	Кінцевий вимикач, замикальний (NFPA)
 Line reactor	Мережевий дросель
 Linear motor 3-phase	Лінійний двигун трифазний
+Lines of the type {} are drawn dashed.	Лінії типу {} малюються штриховими.
 Literal braces	Фігурні дужки (буквально)
 Litre per minute	Літр за хвилину
 Litre per second	Літр за секунду
+Living room	Вітальня
 Load calculation	Розрахунок навантаження
 Loads and power supplies	Споживачі та джерела живлення
 Loads behind it: {}	Навантаження за ним: {}
 Location of the page	Розташування сторінки
 Longest RCD trip time at 5 × IΔn (ms)	Найбільший час спрацювання ПЗВ при 5 × IΔn (мс)
 Longest RCD trip time at IΔn (ms)	Найбільший час спрацювання ПЗВ при IΔn (мс)
+Louvre blind, 80 mm slats	Жалюзі-рафсторі, ламелі 80 mm
 Low voltage main distribution	Головний розподільний щит НН
 Low-voltage switchgear assemblies: rated diversity, temperature rise, documentation	Низьковольтні комплектні пристрої розподілу та керування: номінальний коефіцієнт одночасності, перевищення температури, документація
 Lowest insulation resistance of the mains (MΩ)	Найменший опір ізоляції мережі (МОм)
 Lubricant	Мастило
 Luminaire	Світильник
 Luminaire, fluorescent	Люмінесцентний світильник
+Luminous flux (lm)	Світловий потік (lm)
 MAC address	MAC-адреса
 MCAD	MCAD
 MCAD device placement (CSV)	Розміщення пристроїв MCAD (CSV)
@@ -1037,6 +1109,7 @@ Mechanics and panel layout	Механіка та компонування шаф
 Medium temperature range	Діапазон температури робочого середовища
 Medium voltage	Середня напруга
 Medium voltage switchgear	Розподільний пристрій середньої напруги
+Meeting room	Переговорна
 Megahertz	Мегагерц
 Megaohm	Мегаом
 Megavolt-ampere	Мегавольт-ампер
@@ -1152,20 +1225,28 @@ Neutral and protective conductors identified	Нульові та захисні 
 Neutral conductors must be light blue (IEC 60204-1, 13.2.3)	Нейтральні провідники мають бути блакитними (IEC 60204-1, 13.2.3)
 New own item of the visual inspection	Новий власний пункт огляду
 Nibbling	Висічка
+No blind is \"{}\": {}	Немає сонцезахисту \"{}\": {}
 No client number is left for this working copy	Для цієї робочої копії не залишилося вільного номера клієнта
 No connection {}	Немає з’єднання {}
 No core {} on cable {}	Немає жили {} у кабелі {}
 No devices to add to the single-line diagram	Немає пристроїв для додавання до однолінійної схеми
 No document embedded - choose a file in the page properties	Документ не вбудовано – виберіть файл у властивостях сторінки
 No free place for a cable gland on the faces the cable can leave through: make room or add a cable entry flange	Немає вільного місця для кабельного вводу на сторонах, через які може вийти кабель: звільніть місце або додайте фланець кабельного вводу
+No furniture and no task area {}	Немає ні меблів, ні зони зорової задачі {}
 No identifying letter for the device tag.	Немає літерного коду для позначення пристрою.
 No known column in the header row	У рядку заголовка немає відомих стовпців
 No layer {}	Немає шару {}
+No level {}	Немає рівня {}
+No light	Немає світла
+No luminaire of the room shines	Жоден світильник приміщення не світить
+No luminaire {}	Немає світильника {}
+No luminaires	Немає світильників
 No option {}	Немає опції {}
 No page or page item with id {}	Немає сторінки чи елемента сторінки з ідентифікатором {}
 No pin {} on plug {}	Немає контакту {} на штекері {}
 No plugs	Немає роз'ємів
 No reference drawing {} on the page	Немає опорного креслення {} на сторінці
+No room has luminaires or asks for light	Жодне приміщення не має світильників і не вимагає світла
 No routed wire, cable or tube {}	Немає прокладеного проводу, кабелю чи трубки {}
 No segment template named {}	Немає шаблону сегмента з назвою {}
 No subproject {}	Немає підпроєкту {}
@@ -1174,6 +1255,7 @@ No such reference drawing on the page	Немає такого опорного �
 No surge protective device at the supply (IEC 60364-4-44)	На вводі живлення немає пристрою захисту від перенапруг (IEC 60364-4-44)
 No template of the user is named {}	Немає шаблону користувача з назвою {}
 No terminal {}	Немає клеми {}
+No window {}	Немає вікна {}
 No wires at the pins of {}	Немає проводів на контактах {}
 Nominal discharge current	Номінальний розрядний струм
 Non-return valve	Зворотний клапан
@@ -1200,11 +1282,14 @@ Not a valid JSON file: {}	Недійсний файл JSON: {}
 Not a valid KiCad file (line {})	Недійсний файл KiCad (рядок {})
 Not a valid project file: {}	Недійсний файл проєкту: {}
 Not a valid property library: {}	Недійсна бібліотека властивостей: {}
+Not a wire colour code: {} (one to six letters, e.g. LBU)	Не код кольору проводу: {} (від однієї до шести літер, напр. LBU)
 Not actuated	Не задіяно
 Not an Excel workbook (.xlsx)	Не є книгою Excel (.xlsx)
 Not connected	Не підключено
 Not in the single-line diagram	Немає в однолінійній схемі
 Not of the form the reader takes: {}	Не тієї форми, яку приймає читання: {}
+Not reached	Не досягнуто
+Nothing required	Нічого не потрібно
 Number of NC contacts	Кількість розмикальних контактів
 Number of NO contacts	Кількість замикальних контактів
 Number of changeover contacts	Кількість перемикальних контактів
@@ -1222,6 +1307,8 @@ Number of symbols	Кількість символів
 Numbers (1, 2, 3)	Цифри (1, 2, 3)
 OK, Not OK or Not applicable	OK, Не OK або Не застосовується
 Objects are copied onto a schematic, overview or graphics page only; page {} is none of them	Об’єкти копіюються лише на сторінку схеми, огляду або графіки; сторінка {} не є жодною з них
+Observer {}	Спостерігач {}
+Office	Офіс
 Ohm	Ом
 Ohmmeter	Омметр
 Oil resistant	Оливостійкий
@@ -1230,11 +1317,14 @@ One number per wire (between two connection points)	Один номер на п�
 One schematic page with +24V / 0V potentials, push buttons, a selector switch, lamps and a fuse; parts and the bill of materials.	Одна сторінка схеми з потенціалами +24V / 0V, кнопками, перемикачем, лампами та запобіжником; вироби та специфікація.
 One schematic page, the potentials of IEC 60204-1	Одна сторінка схеми, потенціали за IEC 60204-1
 One-way flow control valve	Дросель зі зворотним клапаном
+Only a luminaire on the ceiling hangs below it	Лише світильник на стелі можна підвісити під нею
+Only a luminaire on the ceiling is moved on the floor plan	Лише світильник на стелі переміщується на плані
 Only another enclosure can be bayed there	Туди можна прибудувати лише іншу шафу
 Only revisions that are not released can be submitted	Подавати можна лише незатверджені ревізії
 Only symbols of the symbol library can be scaled	Масштабувати можна лише символи з бібліотеки символів
 Only {}	Лише {}
 Open	Відкрито
+Open area	Антипанічна зона
 Open connection point {} ({})	Незайнята точка підключення {} ({})
 OpenDocument file	Файл OpenDocument
 Operating hours	Години роботи
@@ -1265,6 +1355,7 @@ Outputs to	Виходи до
 Outside	Поза межами
 Outside of wall {}	Зовнішній бік стіни {}
 Outside wall	Зовнішня стіна
+Overcast sky	Похмуре небо
 Overload aux contact NC	Допоміжний контакт перевантаження, розмикальний
 Overload auxiliary contact	Допоміжний контакт реле перевантаження
 Overload capacity	Перевантажувальна здатність
@@ -1355,6 +1446,7 @@ Panel layout settings	Параметри компонування шафи
 Panel legend	Легенда шафи
 Paper size	Формат паперу
 Parallel to the roof on roof hooks	Паралельно даху на покрівельних гаках
+Parking garage	Паркінг, підземний гараж
 Part accessories	Приладдя виробів
 Part description	Опис виробу
 Part differs	Виріб відрізняється
@@ -1364,6 +1456,7 @@ Part numbers that differ only in case	Номери виробів, що відр
 Part {} is {} in the PLM system (used by {})	Виріб {} у системі PLM має стан {} (використовується в {})
 Partial	Часткова
 Partition {}	Перегородка {}
+Partly cloudy sky	Частково хмарне небо
 Parts need power-loss data for the temperature-rise verification (IEC 61439-1, 10.10)	Вироби потребують даних про втрати потужності для перевірки перевищення температури (IEC 61439-1, 10.10)
 Pascal	Паскаль
 Passing NO contact, both directions	Імпульсний замикальний контакт, в обох напрямках
@@ -1396,6 +1489,7 @@ Piston rod diameter	Діаметр штока
 Planned	Заплановано
 Plant	Установка
 Plant number	Номер установки
+Plant room, switchgear room	Технічне приміщення, розподільна
 Plant structure after IEC 81346 (functions and locations), page sections, single-line diagram, a pump direct on line and one with frequency converter, PLC cards with digital and analog channels, a sensor plug and the PLC assignment.	Структура установки за IEC 81346 (функції та місця встановлення), розділи сторінок, однолінійна схема, насос із прямим пуском і насос із перетворювачем частоти, модулі ПЛК з дискретними та аналоговими каналами, роз'єм датчика та розподіл ПЛК.
 Plastic	Пластик
 Plastic enclosure	Пластиковий корпус
@@ -1412,6 +1506,7 @@ Plug-in jumper	Вставна перемичка
 Plug: female socket	Штекер: гніздо
 Plug: male pin	Штекер: штир
 Plug: pin and socket	Штекер: штир і гніздо
+Points of the calculation	Точки розрахунку
 Pollution degree	Ступінь забруднення
 Port size	Розмір приєднання
 Port {} has more than {} cables	Порт {} має понад {} кабелів
@@ -1444,6 +1539,7 @@ Potentials, interruption points	Потенціали, точки розриву
 Potentiometer	Потенціометр
 Pound	Фунт
 Pound per square inch	Фунт на квадратний дюйм
+Power (W)	Потужність (W)
 Power (kWp)	Потужність (кВт пік)
 Power and control circuit on several pages: main switch, motor protection, three contactors with interlocks, on-delay timer, interruption points, potentials with wire colours, motor cable and cable reports.	Силове коло та коло керування на кількох сторінках: головний вимикач, захист двигуна, три контактори з блокуваннями, реле часу із затримкою ввімкнення, точки розриву, потенціали з кольорами проводів, кабель двигуна та звіти щодо кабелів.
 Power circuit {}	Силове коло {}
@@ -1452,6 +1548,7 @@ Power factor cos phi	Коефіцієнт потужності cos phi
 Power factor meter	Вимірювач коефіцієнта потужності
 Power loss (W)	Втрати потужності (W)
 Power module	Модуль живлення
+Power per area (W/m²)	Потужність на площу (W/m²)
 Power supplies, transformers	Блоки живлення, трансформатори
 Power supplies, transformers and batteries	Блоки живлення, трансформатори та батареї
 Power supply	Живлення
@@ -1568,6 +1665,8 @@ Rated short-circuit breaking capacity	Номінальна комутаційн�
 Rated short-time withstand current	Номінальний короткочасно витримуваний струм
 Rated speed	Номінальна частота обертання
 Rated torque	Номінальний момент
+Reached	Досягнуто
+Reception	Рецепція
 Rectangular punch	Прямокутний пуансон
 Rectifier	Випрямляч
 Rectifier / inverter AC/DC, bidirectional	Випрямляч / інвертор AC/DC, двонаправлений
@@ -1575,6 +1674,7 @@ Redline	Червона розмітка
 Redundancy	Резервування
 Reference drawing (name or id): the page that has it in its coordinates, for the other trade to take in as an external reference	Опорне креслення (назва або id): сторінка, що містить його у своїх координатах, щоб інший фах прийняв його як зовнішнє посилання
 Reference to another page	Посилання на іншу сторінку
+Reflected light in the average	Відбите світло в середньому
 Region	Область
 Region {} and structure box {} on page {} overlap without one lying inside the other	Область {} і рамка структури {} на сторінці {} перекриваються, але жодна не лежить усередині іншої
 Region {} on page {} encloses no area	Область {} на сторінці {} не охоплює жодної площі
@@ -1618,6 +1718,7 @@ Residual current device 4-pole	Пристрій захисного вимкне�
 Residual current type	Тип диференційного струму
 Resistance	Опір
 Response time	Час реагування
+Results	Результати
 Return / exhaust line	Лінія зливу / випуску
 Revision overview (changes)	Огляд ревізій (зміни)
 Revision table: author of the last revision (2: the one before …)	Таблиця змін: автор останньої зміни (2: попередньої …)
@@ -1635,11 +1736,33 @@ Rockwell (Local:1:I.Data.0)	Rockwell (Local:1:I.Data.0)
 Roller switch NC	Роликовий вимикач, розмикальний
 Roller switch NO	Роликовий вимикач, замикальний
 Roof top	Покрівля
+Room (location, e.g. +ROOM1; default: all rooms with luminaires or a required illuminance)	Приміщення (місце, напр. +ROOM1; типово: усі приміщення зі світильниками або потрібною освітленістю)
 Room 001	Приміщення 001
 Room 002	Приміщення 002
 Room 101	Приміщення 101
 Room floor	Підлога приміщення
+Room {} asks for a daylight factor of {} % and has no window to the sky	Приміщення {} вимагає коефіцієнта денного світла {} % і не має вікна, що виходить на небо
+Room {} asks for a daylight factor of {} %: half of its working plane reaches {} %	Приміщення {} вимагає коефіцієнта денного світла {} %: половина його робочої площини досягає {} %
+Room {} has a use for the lighting calculation but no luminaires	Приміщення {} має призначення для розрахунку освітлення, але не має світильників
+Room {} has luminaires but no use or required illuminance for the lighting calculation	Приміщення {} має світильники, але не має ні призначення, ні потрібної освітленості для розрахунку освітлення
+Room {} has no use and no required illuminance: give the illuminance the field is to reach	Приміщення {} не має ні призначення, ні потрібної освітленості: вкажіть освітленість, яку має досягати поле
 Room {} stands outside the plot boundary	Приміщення {} розташоване за межею ділянки
+Room {} would need more than {} luminaires {} for {} lx	Приміщенню {} знадобилося б понад {} світильників {} для {} lx
+Room {}: luminaire {} lies outside the floor plan of the room	Приміщення {}: світильник {} лежить поза планом приміщення
+Room {}: the brightest point of the open area has {} times the light of its darkest in emergency operation, at most {} times is allowed	Приміщення {}: найяскравіша точка антипанічної зони має в аварійному режимі у {} разів більше світла, ніж найтемніша, допускається не більше ніж у {} разів
+Room {}: the furniture {} lies outside the floor plan of the room	Приміщення {}: меблі {} лежать поза планом приміщення
+Room {}: the high-risk task area {} has a uniformity of {} in emergency operation, {} is asked for	Приміщення {}: зона зорової задачі підвищеної небезпеки {} має в аварійному режимі рівномірність {}, потрібно {}
+Room {}: the high-risk task area {} keeps {} lx in emergency operation, {} lx are asked for	Приміщення {}: зона зорової задачі підвищеної небезпеки {} зберігає в аварійному режимі {} lx, потрібно {} lx
+Room {}: the observer {} stands outside the floor plan of the room	Приміщення {}: спостерігач {} стоїть поза планом приміщення
+Room {}: the task area {} lies outside the floor plan of the room	Приміщення {}: зона зорової задачі {} лежить поза планом приміщення
+Room {}: the use {} is not in the table of the lighting requirements	Приміщення {}: призначення {} немає в таблиці вимог до освітлення
+Room {}: the working plane at {} mm is not below the ceiling	Приміщення {}: робоча площина на {} mm не нижче стелі
+Room {}: {} has neither a light distribution nor a luminous flux and stays dark in the lighting calculation	Приміщення {}: {} не має ні світлорозподілу, ні світлового потоку та залишається темним у розрахунку освітлення
+Room {}: {} has no light distribution and is calculated from its luminous flux, shining evenly downwards	Приміщення {}: {} не має світлорозподілу та розраховується за своїм світловим потоком, світячи рівномірно вниз
+Room {}: {} lx at the darkest point of the open area in emergency operation, {} lx are asked for	Приміщення {}: {} lx у найтемнішій точці антипанічної зони в аварійному режимі, потрібно {} lx
+Rooms and luminaires for DIALux and Relux (IFC)	Приміщення та світильники для DIALux і Relux (IFC)
+Rooms and luminaires for DIALux and Relux (STF)	Приміщення та світильники для DIALux і Relux (STF)
+Rooms without a level	Приміщення без рівня
 Round punch	Круглий пуансон
 Route {} has no control point {}	Траса {} не має опорної точки {}
 Routing list (3D)	Перелік прокладання (3D)
@@ -1669,6 +1792,7 @@ Safety relay	Реле безпеки
 Safety relays need their performance level (ISO 13849-1, 6.3)	Реле безпеки потребують свого рівня ефективності PL (ISO 13849-1, 6.3)
 Safety relevant	Важливо для безпеки
 Safety-related parts of control systems: reliability data of the safety devices	Пов’язані з безпекою частини систем керування: дані надійності пристроїв безпеки
+Sales area	Торговий зал
 Salinity meter	Солемір
 Save reviews	Зберігати рецензії
 Scale 1:{}	Масштаб 1:{}
@@ -1680,6 +1804,7 @@ Scenario	Сценарій
 Scenario step	Крок сценарію
 Schematic (multi-line)	Схема (багатолінійна)
 Schematic A4 portrait	Схема A4 книжкова
+Screen fabric, 5 % open	Тканина screen, 5 % відкрито
 Second	Секунда
 Second end only	Лише другий кінець
 Secondary voltage	Вторинна напруга
@@ -1732,6 +1857,7 @@ Shed roof	Односхилий дах
 Sheet number	Номер аркуша
 Sheet steel	Листова сталь
 Sheets of a kind that is not known: {}	Аркуші невідомого виду: {}
+Shelf	Полиця
 Shield clamp	Затискач екрана
 Shield of bus cable {} is not connected at both ends	Екран шинного кабелю {} не підключено з обох кінців
 Shield of motor cable {} must be connected at both ends	Екран кабелю двигуна {} має бути підключено з обох кінців
@@ -1741,6 +1867,8 @@ Shielded cable {} runs together with power conductors over {} mm	Екранов�
 Shock resistance	Ударостійкість
 Short circuit and disconnection	Коротке замикання та вимкнення
 Short circuit between potentials {}	Коротке замикання між потенціалами {}
+Short circuit between {} and {}	Коротке замикання між {} і {}
+Short circuit between {} and {} through {}	Коротке замикання між {} і {} через {}
 Shut-off valve	Запірний клапан
 Siemens (I0.0 / Q0.0)	Siemens (I0.0 / Q0.0)
 Signal	Сигнал
@@ -1776,8 +1904,13 @@ Siren	Сирена
 Site address	Адреса місця встановлення
 Size (mm)	Розмір (мм)
 Skipped	Пропущено
+Slats	Ламелі
+Slats are above 0 and at most 500 mm wide and apart	Ламелі мають ширину та відстань понад 0 і не більше 500 mm
+Slats are tilted by -90 to 90 degrees	Ламелі нахилені від -90 до 90 градусів
+Slats reflect 0 to less than 1 of the light	Ламелі відбивають від 0 до менше 1 світла
 Sliding to the left	Розсувна вліво
 Sliding to the right	Розсувна вправо
+Smallest (lx)	Найменше (lx)
 Smoke alarm	Димовий сповіщувач
 Smoke detector	Димовий сповіщувач
 Socket outlet	Штепсельна розетка
@@ -1830,6 +1963,7 @@ Stock	Запас
 Stock length (mm)	Складська довжина (мм)
 Stop category	Категорія зупинки
 Storage temperature range	Діапазон температури зберігання
+Storeroom	Склад
 Straight	Прямі
 Straight through from {} to {}, across from {} to {} and from {} to {}	Прямо від {} до {}, упоперек від {} до {} і від {} до {}
 Strain relief	Розвантаження від натягу
@@ -1860,6 +1994,7 @@ Subsystem {} has no devices	Підсистема {} не має пристрої
 Suction line	Всмоктувальна лінія
 Suitable for drag chains	Придатний для кабельних ланцюгів
 Sum	Сума
+Sun {} h a year, {} h where it shines longest	Сонце {} h на рік, {} h там, де воно світить найдовше
 Supplementary bonding	Додаткове вирівнювання потенціалів
 Supplementary field	Додаткове поле
 Supplementary fields	Додаткові поля
@@ -1875,6 +2010,7 @@ Surge protection type	Тип захисту від перенапруги
 Surge protection where required	Захист від перенапруг, де потрібно
 Surge protective device	Пристрій захисту від перенапруг
 Surge suppressor	Обмежувач перенапруги
+Surroundings (lx)	Навколишня зона (lx)
 Swing frame {}	Поворотна рама {}
 Switch, 1-pole (installation)	Вимикач, однополюсний (електроустановка)
 Switch-disconnector (single-line)	Вимикач-роз’єднувач (однолінійне зображення)
@@ -1899,6 +2035,9 @@ Tap	Мітчик
 Tapped hole	Різьбовий отвір
 Tapping	Нарізання різьби
 Target	Ціль
+Task area {}	Зона зорової задачі {}
+Task areas	Зони зорової задачі
+Task areas that do not reach their values: {}	Зони зорової задачі, які не досягають своїх значень: {}
 Technical characteristics	Технічні характеристики
 Temperature	Температура
 Temperature controller	Регулятор температури
@@ -1956,20 +2095,26 @@ The conveyor after its first release: a released and locked revision, changes ma
 The coordinates of the reference point must be numbers	Координати опорної точки мають бути числами
 The coordinates of the reference point {} are not valid	Координати опорної точки {} недійсні
 The corners of the plot boundary must be numbers	Кути межі ділянки мають бути числами
+The daylight of the plot is set to a moment, and its reference point has no latitude and longitude: the sun cannot be placed	Денне світло ділянки задано на момент часу, а її опорна точка не має широти та довготи: сонце неможливо розмістити
 The demo project: PLC inputs and outputs, panel layout of the enclosure with rails, ducts and door devices, door harness and motor cable.	Демонстраційний проєкт: входи та виходи ПЛК, компонування шафи з рейками, кабель-каналами та пристроями на дверях, джгут дверей і кабель двигуна.
 The drawing of {} sheets is larger than the drawing area of the page: the option to fit scales it down	Креслення більше за область креслення сторінки (аркушів: {}): параметр припасування зменшує його
 The embedded copy of the reference drawing is damaged	Вбудована копія опорного креслення пошкоджена
 The embedded document {} is damaged	Вбудований документ {} пошкоджено
+The eyes of an observer are at least 300 mm above the floor and below the ceiling at {} mm	Очі спостерігача розташовані щонайменше на 300 mm над підлогою та під стелею на {} mm
 The file is damaged or not a project of Elektroplanung	Файл пошкоджено або це не проєкт Elektroplanung
 The file is empty	Файл порожній
 The file is named after client {}, which has no file {}	Файл названо за клієнтом {}, у якого немає файлу {}
+The file is no weather file (EPW): its first line does not start with LOCATION	Файл не є файлом погоди (EPW): його перший рядок не починається з LOCATION
 The first column must be Key	Перший стовпець має бути Key
 The first value of a variable has to be a constant	Початкове значення змінної має бути константою
 The folder {} already holds the project {}: a split project needs a folder of its own	Папка {} уже містить проєкт {}: розділеному проєкту потрібна власна папка
 The folder {} holds files that belong to no project ({}): a split project needs a folder of its own	Папка {} містить файли, що не належать до жодного проєкту ({}): розділеному проєкту потрібна власна папка
 The format ended with an error	Формат завершився з помилкою
 The formula ends too early	Формула закінчується занадто рано
+The frame takes 0 to less than 1 of a window	Рама займає від 0 до менше 1 вікна
 The function definition needs a key and a name	Визначенню функції потрібні ключ і назва
+The glare from the windows at the seat with the most: DGP {}, {}	Засліплення від вікон на місці з найбільшим значенням: DGP {}, {}
+The illuminance outside is above 0	Зовнішня освітленість більша за 0
 The index of the project names no file layout: it was not written by OpenECraft	Індекс проєкту не вказує структуру файлів: його записано не OpenECraft
 The item is no frame in an opening of a side wall	Елемент не є рамкою в отворі бічної стінки
 The key {} is no ID of the form client.counter	Ключ {} не є ID вигляду client.counter
@@ -1979,14 +2124,22 @@ The last page cannot be deleted	Останню сторінку не можна 
 The letter code scheme needs a name	Системі літерних кодів потрібна назва
 The levels of multi-level terminals: terminals with the same number were put on levels in their order	Рівні багаторівневих клем: клеми з однаковим номером розміщено на рівнях у їхньому порядку
 The library holds {} macros; name one	Макросів у бібліотеці: {}; вкажіть один із них
+The light transmittance of a glass is above 0 and at most 1	Коефіцієнт світлопропускання скла більший за 0 і не більший за 1
+The lighting of an office floor: an open-plan office, a corridor and a meeting room with their uses, LED panels with a light distribution of their own and downlights as the fields the Lighting area arranges for the illuminance each use asks for; the lux map of the level, the report of the rooms with what they ask for and reach, the luminaires on the installation plan.	Освітлення офісного поверху: відкритий офіс, коридор і переговорна з їхніми призначеннями, світлодіодні панелі з власним світлорозподілом і даунлайти як поля, які область Освітлення розташовує для освітленості, яку вимагає кожне призначення; карта люксів рівня, звіт про приміщення з тим, що вони вимагають і досягають, світильники на плані встановлення.
 The loop does not end within a cycle	Оператор циклу не завершується за один цикл ПЛК
+The luminaire can hang 0 to {} mm below the ceiling	Світильник може висіти на 0–{} mm під стелею
 The macro box has no items left	У рамці макросу не залишилося елементів
+The maintenance factor is above 0 and at most 1	Коефіцієнт обслуговування більший за 0 і не більший за 1
+The median illuminance outside is 0 or above	Медіана зовнішньої освітленості дорівнює 0 або більша
+The middle of the furniture has to lie in the floor plan of {}	Середина меблів має лежати на плані {}
+The middle of the task area has to lie in the floor plan of {}	Середина зони зорової задачі має лежати на плані {}
 The netlist has no component {} with connected pins	Список з’єднань не містить компонента {} з підключеними контактами
 The netlist has no connectors (references J, P, X, CN, TB): name the components whose pins are the connections of the board	Список з’єднань не містить роз’ємів (позначення J, P, X, CN, TB): укажіть компоненти, контакти яких є підключеннями плати
 The next free id is already in use	Наступний вільний ідентифікатор уже зайнято
 The operation journal cannot be written ({}): {}	Не вдається записати журнал операцій ({}): {}
 The operation journal stopped: its lines are not written	Журнал операцій зупинено: його рядки не записуються
 The option needs a name	Опції потрібна назва
+The outer walls of a room are 0 to 2000 mm thick	Зовнішні стіни приміщення мають товщину від 0 до 2000 mm
 The outline of region {} on page {} crosses itself	Контур області {} на сторінці {} перетинає сам себе
 The outline of the region crosses itself	Контур області перетинає сам себе
 The outline of the region encloses no area	Контур області не охоплює площі
@@ -2024,6 +2177,7 @@ The record of the key {} has the ID {}	Запис ключа {} має ID {}
 The record {} belongs in {}	Запис {} має бути в {}
 The reference drawing has no scale	В опорного креслення немає масштабу
 The relay circuit of level 2 built into a cabinet on two mounting levels: circuit breaker and terminal strip on the mounting plate, the relay on a plate on stand-offs in front of it with its own mounting rail and cable duct, push buttons and lamps in the door; the wires between the two levels are routed in 3D round the plate and give their lengths, the plate has its own drilling pattern and its stand-offs are drilled into the mounting plate.	Релейна схема рівня 2, вбудована в шафу на двох монтажних рівнях: автоматичний вимикач і клемна колодка на монтажній панелі, реле на панелі на стійках перед нею з власною монтажною рейкою та кабельним каналом, кнопки й лампи у дверях; проводи між двома рівнями прокладаються в 3D навколо панелі й дають свої довжини, панель має власне креслення свердління, а її стійки свердляться в монтажній панелі.
+The required illuminance cannot be negative, the uniformity lies between 0 and 1	Потрібна освітленість не може бути від’ємною, рівномірність лежить між 0 і 1
 The result of a format needs at least one part	Результату формату потрібна принаймні одна частина
 The revision is already released	Ревізію вже затверджено
 The revision is not approved	Ревізію не погоджено
@@ -2035,7 +2189,14 @@ The slanted walls of {} rooms: they got corners at right angles	Похилі с�
 The subproject needs a name	Підпроєкту потрібна назва
 The symbol has no connection points.	Символ не має точок підключення.
 The symbol has no name.	Символ не має назви.
+The time of day is 0 to 24 hours	Час доби становить від 0 до 24 годин
+The time zone is -12 to 14 hours from UTC	Часовий пояс становить від -12 до 14 годин відносно UTC
+The wall zone and the distance of the points cannot be negative	Пристінна зона та відстань між точками не можуть бути від’ємними
+The weather file has {} of the 8760 hours of a year	Файл погоди має {} із 8760 годин року
+The weather file states no latitude and longitude	Файл погоди не вказує широти та довготи
 The workbook has no sheet	Книга не містить аркушів
+The working plane has to lie between the floor and the ceiling at {} mm	Робоча площина має лежати між підлогою та стелею на {} mm
+The year of weather does not hold the 8760 hours of a year	Рік погоди не містить 8760 годин року
 There is no element at place {}	На позиції {} немає елемента
 Thermal overload relay	Теплове реле перевантаження
 Thermal overload relay 1-pole	Теплове реле перевантаження, 1-полюсне
@@ -2114,6 +2275,7 @@ Transistor	Транзистор
 Transistor NPN	Транзистор NPN
 Transistor PNP	Транзистор PNP
 Translation dictionary (CSV)	Словник перекладів (CSV)
+Translucent roller blind	Світлопропускний рулонний сонцезахист
 Triac	Симістор
 Trip class	Клас розчеплення
 Tripping characteristic	Характеристика розчеплення
@@ -2134,6 +2296,7 @@ Twin ferrules	Подвійні наконечники-гільзи
 Two connection points are named {}.	Дві точки підключення називаються {}.
 Two connection symbols on page {} lie on the same point	Два символи з'єднань на сторінці {} лежать в одній точці
 Two pages would get the same name	Дві сторінки отримали б однакове ім'я
+Two points of an escape route lie on each other	Дві точки евакуаційного шляху збігаються
 Two-way switch (installation)	Прохідний вимикач (електроустановка)
 Type designation (%)	Позначення типу (%)
 Type numbers	Номери типів
@@ -2141,6 +2304,7 @@ Type of the part (%)	Тип виробу (%)
 U max (V)	U макс. (В)
 U mean (V)	U середн. (В)
 U min (V)	U мін. (В)
+UGR {} at assumed seats	UGR {} на припущених місцях
 UL listed	Внесено до списку UL
 UV resistant	Стійкий до УФ
 Unbalance {} %	Несиметрія {} %
@@ -2153,6 +2317,7 @@ Unknown copy scope {}: give full, without_reports, header or interactive	Нев�
 Unknown function {}	Невідома функція {}
 Unknown function {} in the formula	Невідома функція {} у формулі
 Unknown job {}	Невідоме завдання {}
+Unknown kind of furniture: {}	Невідомий вид меблів: {}
 Unknown letter-code class: {}	Невідомий клас літерного коду: {}
 Unknown macro	Невідомий макрос
 Unknown name {} in the formula	Невідома назва {} у формулі
@@ -2162,6 +2327,7 @@ Unknown settings level: {}	Невідомий рівень налаштуван�
 Unknown symbol '{}'	Невідомий символ '{}'
 Unknown tool {}	Невідомий інструмент {}
 Unknown type {}	Невідомий тип {}
+Unknown use of a room: {}	Невідоме призначення приміщення: {}
 Unknown variable {}	Невідома змінна {}
 Unused connection points	Невикористані точки підключення
 Upper limit of the setting range	Верхня межа діапазону налаштування
@@ -2179,6 +2345,7 @@ Variant {} is the macro itself; delete the macro instead	Варіант {} — �
 Varistor	Варистор
 Varmeter	Варметр
 Vector group	Група з’єднань обмоток
+Venetian blind, 25 mm slats	Жалюзі, ламелі 25 mm
 Ventilation clearance	Відстань для вентиляції
 Vertical, beside the corners	Вертикальна, біля кутів
 Vertical, beside the doors	Вертикальна, біля дверей
@@ -2202,6 +2369,7 @@ Wall {} is shorter than {} mm	Стіна {} коротша за {} мм
 Walls {} and {} cross	Стіни {} і {} перетинаються
 Warn about lines left by a move	Попереджати про лінії, залишені переміщенням
 Warranty until	Гарантія до
+Washroom, toilet	Умивальня, туалет
 Water	Вода
 Watt	Ват
 Watt-hour	Ват-година
@@ -2224,6 +2392,7 @@ Wavemeter	Хвилемір
 Wearing part	Швидкозношувана деталь
 Weld stud	Приварна шпилька
 Wetted material	Матеріал, що контактує із середовищем
+What dirt leaves of the daylight on the glass is above 0 and at most 1	Те, що забруднення залишає від денного світла на склі, більше за 0 і не більше за 1
 What the floor plan sheets draw beside their rooms, such as legends and notes	Те, що аркуші планів приміщень малюють поруч зі своїми приміщеннями, наприклад легенди та примітки
 Where {} wires that end on a reference continue: no reference of the other sheet points back	Де продовжуються проводи, що закінчуються на посиланні ({}): жодне посилання іншого аркуша не вказує назад
 Which reference continues a wire on the other sheet: {} pairs of references were joined in their order	Яке посилання продовжує провід на іншому аркуші: пар посилань, з'єднаних за порядком: {}
@@ -2254,6 +2423,9 @@ Within a suite, wall mounted	Усередині ряду, настінна
 Within a suite, wall mounted, roof covered	Усередині ряду, настінна, дах закрито
 Word document	Документ Word
 Working line	Робоча лінія
+Workshop, fine work	Майстерня, тонкі роботи
+Workshop, medium work	Майстерня, середні роботи
+Workshop, rough work	Майстерня, грубі роботи
 Workstation	Робоча станція
 Write each pair of connection points the current passes through as 1:2, the pairs separated by blanks	Записуйте кожну пару точок підключення, через які проходить струм, як 1:2, пари через пробіл
 Wrong number of values for {}	Неправильна кількість значень для {}
@@ -2264,6 +2436,8 @@ Zener diode	Стабілітрон
 above	зверху
 accepted	прийнято
 added	додано
+and {} more parts	і ще {} виробів
+and {} more task areas	і ще {} зон зорової задачі
 auto: {} (cable {})	авто: {} (кабель {})
 auto: {} (potential {})	авто: {} (потенціал {})
 auto: {} (project default)	авто: {} (стандарт проєкту)
@@ -2281,6 +2455,7 @@ contains	містить
 cooling unit {} W	холодильний агрегат {} W
 cut from {} to {} poles	вкорочено з {} до {} полюсів
 direct (no ducts)	напряму (без каналів)
+disturbing	заважаюче
 does not contain	не містить
 does not equal	не дорівнює
 draft	чернетка
@@ -2297,6 +2472,7 @@ green-yellow	зелено-жовтий
 grey	сірий
 heat exchanger {} W/K	теплообмінник {} W/K
 high	високий
+imperceptible	непомітне
 implemented	реалізовано
 in progress	виконується
 in review	на рецензуванні
@@ -2307,6 +2483,7 @@ in {}	у {}
 in-line	прохідний
 incl.	вкл.
 instead of {}	замість {}
+intolerable	нестерпне
 ip (kA)	ip (kA)
 is	дорівнює
 is at least	не менше
@@ -2337,6 +2514,7 @@ orange	помаранчевий
 over the door hinge, direct	через петлю дверей, напряму
 over the door hinge, via cable ducts	через петлю дверей, кабельними каналами
 page properties	властивості сторінки
+perceptible	помітне
 pigtail {} mm	косичка {} мм
 pilot	керування
 pink	рожевий
@@ -2356,12 +2534,15 @@ supply	живлення
 terminals {} – {}	клеми {} – {}
 through cable passages into the neighbouring enclosure	через кабельні проходи в сусідній корпус
 turquoise	бірюзовий
+unlimited	необмежено
 used: colour of the wire or core	зайнятий: колір проводу або жили
 via cable ducts	через кабельні канали
 violet	фіолетовий
 white	білий
 working	робоча
 yellow	жовтий
+{} % on half of the working plane	{} % на половині робочої площини
+{} % on half of the working plane: {} lx at {} lx outside	{} % на половині робочої площини: {} lx за {} lx зовні
 {} (multi-line)	{} (багатолінійна)
 {} (rear)	{} (ззаду)
 {} (routed)	{} (прокладено)
@@ -2388,6 +2569,7 @@ yellow	жовтий
 {} from the left	{} – вигляд зліва
 {} from the right	{} – вигляд справа
 {} frozen routes changed their length	Зафіксованих трас, довжина яких змінилася: {}
+{} has neither a light distribution nor a luminous flux	{} не має ні світлорозподілу, ні світлового потоку
 {} has no MTTFd, B10d, PL or PFHd	{} не має MTTFd, B10d, PL або PFHd
 {} has no door or window {}	{} не має дверей чи вікна {}
 {} has no input or output {}	{} не має входу або виходу {}
@@ -2401,6 +2583,7 @@ yellow	жовтий
 {} is a built-in property	{} – вбудована властивість
 {} is a built-in scheme	{} – вбудована схема
 {} is a busbar machine and makes no sheets	{} – верстат для обробки шин і не виготовляє листові деталі
+{} is a colour code of IEC 60757	{} — код кольору за IEC 60757
 {} is a name the file system keeps for a device	{} — це назва, яку файлова система резервує для пристрою
 {} is a setting of this computer: set it in Settings › On startup or with set_setting_level	{} — налаштування цього комп'ютера: задайте його в Параметри › Під час запуску або за допомогою set_setting_level
 {} is above the last step	{} вище останнього ступеня
@@ -2412,6 +2595,7 @@ yellow	жовтий
 {} is neither the protective device nor a device of the circuit of {}	{} не є ні захисним пристроєм, ні пристроєм кола {}
 {} is no ID: an ID is a whole number of a client and a counter	{} не є ID: ID — ціле число з клієнта та лічильника
 {} is no cabinet: only cabinets have mounting planes	{} не є шафою: монтажні площини мають лише шафи
+{} is no luminaire for the ceiling	{} не є стельовим світильником
 {} is no valid name: letters, digits and _, not starting with a digit	{} – недопустима назва: літери, цифри та _, не може починатися з цифри
 {} is not a busbar machine	{} не є верстатом для обробки шин
 {} is not a column of the report	{} не є стовпцем звіту
@@ -2429,13 +2613,21 @@ yellow	жовтий
 {} is placed at the missing node {}	{} розміщено у відсутньому вузлі {}
 {} is planned twice ({} and {})	{} заплановано двічі ({} і {})
 {} is selective to {} only up to {} A (short-circuit current {} A)	{} селективний щодо {} лише до {} A (струм короткого замикання {} A)
+{} is short-circuited	{}: коротке замикання
+{} is short-circuited through {}	{}: коротке замикання через {}
 {} is used already	{} уже використовується
 {} is used before it is defined	{} використовується до визначення
 {} keeps its structure: its main functions lie in different structure boxes or regions ({})	{} зберігає свою структуру: його головні функції знаходяться в різних рамках структури або областях ({})
 {} keeps its structure: {} exists already	{} зберігає свою структуру: {} вже існує
 {} lies on the common edge of the regions {} and {}, which give it different values	{} лежить на спільній межі областей {} і {}, які задають йому різні значення
 {} lies outside page {}	{} знаходиться поза сторінкою {}
+{} lx with daylight, uniformity {}	{} lx із денним світлом, рівномірність {}
+{} lx, UGR at most {}	{} lx, UGR не більше {}
+{} lx, at most {} : 1	{} lx, не більше {} : 1
+{} lx, uniformity {}, UGR at most {}	{} lx, рівномірність {}, UGR не більше {}
+{} lx, uniformity {}, UGR {}	{} lx, рівномірність {}, UGR {}
 {} min {} s	{} хв {} с
+{} mm above the floor	{} mm над підлогою
 {} mounting marks belong to items that no longer exist	Позначок встановлення, що належать елементам, яких більше не існує: {}
 {} objects of a kind that is not known	Об'єкти невідомого виду: {}
 {} of {} passed	Пройдено {} з {}
@@ -2474,6 +2666,7 @@ yellow	жовтий
 {}, MPP tracker {}: its strings differ in voltage ({} V and {} V)	{}, MPP-трекер {}: його ланцюжки відрізняються напругою ({} В і {} В)
 {}, MPP tracker {}: the strings deliver {} A, more than the {} A it uses (the power is limited)	{}, MPP-трекер {}: ланцюжки дають {} А, більше за {} А, які він використовує (потужність обмежується)
 {}, MPP tracker {}: the strings reach a short-circuit current of {} A, more than the {} A it takes	{}, MPP-трекер {}: ланцюжки досягають струму короткого замикання {} А, більше за допустимі {} А
+{}, {} m apart	{}, відстань {} m
 {}: MTTFd {} years is below 3 years	{}: MTTFd {} років менше 3 років
 {}: PV array {} covers a roof window	{}: фотоелектричне поле {} закриває мансардне вікно
 {}: PV array {} has {} modules, its device {} has {}	{}: фотоелектричне поле {} має {} модулів, його пристрій {} — {}
@@ -2543,6 +2736,7 @@ yellow	жовтий
 {}: mounting problem {}: {}	{}: проблема монтажу {}: {}
 {}: no consumption data for {}	{}: немає даних про споживання для {}
 {}: no jumper part for jumper {} (tech data Jumper of the terminal part)	{}: немає виробу перемички для перемички {} (технічні дані Jumper виробу клеми)
+{}: no light	{}: немає світла
 {}: no part assigned	{}: виріб не призначено
 {}: no service space of {} mm in front of {} (the door is too close)	{}: немає простору для обслуговування {} мм перед {} (дверцята надто близько)
 {}: none for this cross-section	{}: немає для цього перерізу
@@ -2612,7 +2806,6 @@ yellow	жовтий
 {}: voltage drop {} V ({} %) above {} %	{}: спад напруги {} V ({} %) понад {} %
 {}: wire colour {} differs from the potential definition ({})	{}: колір проводу {} відрізняється від визначення потенціалу ({})
 {}: wire without core designation	{}: провід без позначення жили
-{}: {}	{}: {}
 {}: {} ({})	{}: {} ({})
 {}: {} ({}) and {} ({}) are {} mm apart, at least {} mm required	{}: {} ({}) і {} ({}) розташовано на відстані {} мм, потрібно щонайменше {} мм
 {}: {} W power loss heat the enclosure to {} °C (highest {} °C): {} needed	{}: втрати потужності {} W нагрівають корпус до {} °C (максимум {} °C): потрібно {}
@@ -2640,6 +2833,7 @@ yellow	жовтий
 {}: {} kg on the {} exceed its load of {} kg	{}: {} кг на {} перевищують його допустиме навантаження {} кг
 {}: {} lets through {} A²s at {} kA, the busbar system {} withstands {} A²s	{}: {} пропускає {} A²s при {} kA, система збірних шин {} витримує {} A²s
 {}: {} lies in a restricted placing area of the {}	{}: {} розташовано в зоні, забороненій для розміщення, на {}
+{}: {} lx, {}	{}: {} lx, {}
 {}: {} modules of PV array {} are not connected to a string	{}: {} модулів фотоелектричного поля {} не підключено до ланцюжка
 {}: {} modules, the head has {} slots	{}: модулів – {}, головний модуль має {} слотів
 {}: {} of {} mm is longer than the stock length of {} mm and has to be joined	{}: {} довжиною {} мм довше за складську довжину {} мм, його потрібно стикувати

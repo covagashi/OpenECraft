@@ -28,6 +28,10 @@ impl App {
             self.simulation.phase = ctx.input(|i| i.time).fract() as f32;
             ctx.request_repaint_after(std::time::Duration::from_millis(33));
         }
+        // A short circuit comes before the trip it causes.
+        for message in self.simulation.sim.shorted() {
+            self.notify_warning(ctx, message);
+        }
         for (tag, _, current) in self.simulation.sim.tripped() {
             self.notify_warning(ctx, tr_fmt!("{} has tripped at {} A", tag, scenario::rounded(current)));
         }

@@ -1,6 +1,7 @@
 # English<TAB>日本語 – the editor (openecraft/) and its shell, session and views (openecraft-shell, -session, -canvas) (texts without a line are shown in English). Sorted by the English text: cargo run -p openecraft-i18n --example tidy
    |  Potential {}	   |  電位 {}
   (built-in)	  (組み込み)
+(as the room)	(部屋と同じ)
 (choose a part)	(部品を選択)
 (choose)	(選択)
 (custom size)	(カスタムサイズ)
@@ -35,7 +36,11 @@
 0 = not limited	0 = 制限なし
 0 = rated diversity factor of IEC 61439-1, table 101	0 = IEC 61439-1、表 101 の定格分散率
 0 = typical value of the rated power	0 = 定格容量の標準値
+0: by the size of the room	0: 部屋の大きさによる
 0: no wrapping	0: 折り返しなし
+0: that of the use	0: 用途の値
+0: that of the use or of the room	0: 用途または部屋の値
+0: the slats lie flat; 90: closed, the outer edge down; below 0: the outer edge up	0: スラットは水平、90: 閉じて外縁が下、0未満: 外縁が上
 1 cable duct	配線ダクト 1
 1 connection drawn automatically	1 件の接続を自動的に描画しました
 1 device	デバイス 1
@@ -60,6 +65,7 @@
 A DXF or DWG of another trade under the drawing: linked to its file, kept as an embedded copy, placed by its origin	図面の下に置く他の工種の DXF または DWG：ファイルにリンクし、埋め込みコピーとして保存し、原点で配置
 A baseline needs a name	ベースラインには名前が必要です
 A baseline stores the whole project (pages, devices, parts, settings). Releasing a revision stores one.	ベースラインはプロジェクト全体 (ページ、デバイス、部品、設定) を保存します。リビジョンをリリースするとベースラインが 1 つ保存されます。
+A box that shades the light and reflects it	光を遮り反射する箱
 A bug report takes along what the import knows about the file; the file itself is not sent.	不具合の報告には、インポートで分かったファイルの情報が含まれます。ファイル自体は送信されません。
 A cable gland for every cable that leaves an enclosure and finds no free gland that takes it	盤から出て、収まる空きグランドが見つからないケーブルごとにケーブルグランドを追加
 A cable of the bus type for every connection without cable	ケーブルのない接続ごとにバスタイプのケーブルを作成
@@ -95,6 +101,7 @@ A profile needs a name that no other profile has	プロファイルには、他�
 A project definition based on this one, with its own defaults and scheme	これを基にした、独自の既定値とスキームを持つプロジェクト定義
 A project file opened from the file manager opens instead. Unsaved changes of the last session are never dropped without asking.	代わりにファイルマネージャーから開いたプロジェクトファイルが開きます。前回のセッションの未保存の変更は、確認なしに破棄されることはありません。
 A project folder is a folder of files: the browser cannot open it. Convert it to a project file (.oec) first.	プロジェクトフォルダーはファイルのフォルダーです。ブラウザーでは開けません。先にプロジェクトファイル（.oec）に変換してください。
+A rectangle where the light is calculated on its own and has to reach values of its own	光を単独で計算し、独自の値に達する必要がある矩形
 A reference point at the origin of the plant	設備の原点にある基準点
 A report block generates the pages of a report, e.g. one terminal diagram per strip, and updates them.	レポートブロックはレポートのページ (例: 端子台ごとに 1 つの端子図) を生成し、更新します。
 A scenario operates devices, lets time pass and says what is expected; the project check plays every scenario.	シナリオはデバイスを操作し、時間を進め、期待する結果を指定します。プロジェクトチェックはすべてのシナリオを実行します。
@@ -114,6 +121,7 @@ AI assistant	AI アシスタント
 API key of the service	サービスの API キー
 APPROVED	承認済み
 About OpenECraft	OpenECraft について
+About the vertical, clockwise on the plan	鉛直軸まわり、平面図で時計回り
 Above the floor	床からの高さ
 Above the project name	プロジェクト名の上
 Accept as checked	確認済みとして承認
@@ -128,14 +136,18 @@ Add an AI service	AI サービスを追加
 Add control point	経由点を追加
 Add filter	フィルターを追加
 Add folder…	フォルダーを追加…
+Add furniture	家具を追加
 Add group	グループを追加
 Add missing parts of the example catalog	サンプルカタログの不足している部品を追加
+Add observer	観測者を追加
 Add pane	ペインを追加
 Add part…	部品を追加…
+Add point	点を追加
 Add profile for this connector	このコネクターのプロファイルを追加
 Add property	プロパティを追加
 Add rule	ルールを追加
 Add sort key	並べ替えキーを追加
+Add task area	作業領域を追加
 Add the facing cutout in {}	{} に向かい合う切り欠きを追加
 Add the missing ones	不足分を追加
 Add to device	デバイスに追加
@@ -149,11 +161,16 @@ Additional power loss	追加の損失電力
 Address scheme	アドレス方式
 Addresses and sign-in of the servers are set in their panes:	サーバーのアドレスとサインインは各ペインで設定します:
 Adds / replaces all parts of the local database on the server	ローカルデータベースのすべての部品をサーバーに追加 / 置換します
+Adds a point one metre beyond the exit: the new exit	出口の1 m先に点を追加します: 新しい出口
+Adds a task area on its top, as large as it; it moves with it	その上面に同じ大きさの作業領域を追加します。家具と一緒に動きます
+Adds a task area to the room picked in the lighting view, on top of the piece of furniture picked: a rectangle where the light is calculated on its own and has to reach the values of its use	照明ビューで選んだ部屋の、選んだ家具の上に作業領域を追加します: 光を単独で計算し、用途の値に達する必要がある矩形
 Adds all lines of the project texts to the dictionary	プロジェクトテキストのすべての行を辞書に追加します
+Adds an escape route to the level of the room picked in the lighting view, from the middle of the room to its door: its points are dragged from there, a double click on it adds one. Its light in emergency operation is calculated on its centre line	照明ビューで選んだ部屋のレベルに、部屋の中央からその扉までの避難経路を追加します。点はそこからドラッグして動かし、ダブルクリックで点を追加します。非常時の光は中心線上で計算されます
 Adds new parts and updates existing ones in the local parts database	新しい部品を追加し、ローカル部品データベースの既存の部品を更新します
 Adds parts that only exist in the project to the database	プロジェクトにのみ存在する部品をデータベースに追加します
 Adds the identifiers used on pages and in device tags	ページとデバイスタグで使用されている識別子を追加します
 Adds the project files and archives of a folder and its subfolders	フォルダーとそのサブフォルダーのプロジェクトファイルとアーカイブを追加します
+Adds up the prices per currency in the total row below the last row of the report	レポートの最終行の下の合計行に通貨ごとの価格の合計を表示します
 Adds user defined properties, function definitions and schemes of a property library file	プロパティライブラリファイルのユーザー定義プロパティ、機能定義、スキームを追加します
 Affected pages ({})	影響を受けるページ ({})
 Agent	エージェント
@@ -183,6 +200,7 @@ All other points of the name	同じ名前の他のすべてのポイント
 All pages	すべてのページ
 All pages in the simulated state (PDF)	シミュレーション状態のすべてのページ (PDF)
 All report pages	すべてのレポートページ
+All the way down	いっぱいまで下げる
 All user symbols as library file	すべてのユーザーシンボル (ライブラリファイル)
 All wires of this potential are highlighted.	この電位のすべての電線が強調表示されています。
 Allow	許可
@@ -224,13 +242,14 @@ Approvals needed	必要な承認数
 Approved	承認済み
 Approving needs an approver; you are \"{}\".	承認できるのは承認者のみです。あなたは \"{}\" です。
 Arc	円弧
-Archive	アーカイブ
 Archive and version	アーカイブとバージョン
 Archive project…	プロジェクトをアーカイブ…
 Arms	側
+Arrange	配置
 Array	アレイ
 As a click on the page: a switch changes over, a push button is pressed for a moment	ページ上でのクリックと同じ: スイッチは切り替わり、押しボタンは一瞬押されます
 As defined by the check	チェックの定義どおり
+As set all year	年間を通して設定どおり
 As set for the project	プロジェクトの設定どおり
 As the rules say ({})	規則に従う ({})
 Ask	質問
@@ -251,6 +270,7 @@ Assign to existing device	既存のデバイスに割り当て
 Assign to harness	ハーネスに割り当て
 Assign wires: select them in the schematic › Assign to cable.	電線の割り当て: 回路図で電線を選択 › ケーブルに割り当て。
 Asynchronous motors on the mains add to the highest short-circuit current (IEC 60909-0)	系統に接続された誘導電動機が最大短絡電流を増加させます (IEC 60909-0)
+At a moment	ある時刻
 At least, mm (0: any)	最小、mm（0：任意）
 At most, mm (0: any)	最大、mm（0：任意）
 At the bottom of the page	ページの下部
@@ -270,11 +290,13 @@ Automatic accessories	自動付属品
 Automatic configuration	自動構成
 Automatic placement	自動配置
 Automatic: {}	自動: {}
+Average	平均
 Avoid:	回避:
 Back	戻る
 Back to its automatic place	自動の位置に戻す
 Back to main window	メインウィンドウに戻す
 Back to the project (Esc)	プロジェクトに戻る (Esc)
+Back to what the part of the window says, or to the usual values	窓の部品の値、または通常の値に戻す
 Back-up up to (kA)	バックアップの上限 (kA)
 Background	背景
 Ballast	バラスト
@@ -289,13 +311,20 @@ Bayed	連結
 Bayed to the neighbouring enclosure: no side panel, a baying kit instead	隣のエンクロージャーと連結: 側板なし、代わりに連結キット
 Bayed to the right of	右側に連結する相手
 Becomes section {}	セクション {} になります
+Below the ceiling	天井の下
 Below the symbol	シンボルの下
 Bend radius	曲げ半径
 Bend radius cables	ケーブルの曲げ半径
 Bend radius in drag chains	ケーブルキャリア内の曲げ半径
 Bend radius tubes	チューブの曲げ半径
 Bend radius wires	電線の曲げ半径
+Bends without an emergency luminaire within {} m: {}	{} m 以内に非常用照明器具のない曲がり角: {}
+Beside those of IEC 60757, e.g. LBU light blue and DBU dark blue; accepted wherever a wire colour is.	IEC 60757 のコードに加えて、例: LBU 水色、DBU ダークブルー。電線色を指定できる箇所すべてで使えます。
 Between section and page number	セクションとページ番号の間
+Blinds	ブラインド
+Blinds as set	設定どおりのブラインド
+Blinds lowered	ブラインドを下ろした状態
+Blinds over the year	年間のブラインド
 Block {}	ブロック {}
 Blocked	ロック
 Bonding conductor	ボンディング導体
@@ -342,6 +371,10 @@ Cable passage to {}	{} へのケーブル貫通口
 Cable {}: {} cores assigned	ケーブル {}: {} 本の心線を割り当てました
 Cables and tubes	ケーブルとチューブ
 Cables…	ケーブル…
+Calculate in the Lighting tab starts the calculation again	照明タブの「計算」で計算をやり直します
+Calculating the daylight of a year	年間の昼光を計算中
+Calculating the lighting	照明を計算中
+Calculation	計算
 Calculations	計算
 Calling {}…	{} を呼び出し中…
 Cancel / select tool / clear selection	キャンセル / ツールの選択 / 選択の解除
@@ -471,6 +504,7 @@ Click while moving	移動中にクリック
 Click, or drag it into the page	クリックするか、ページにドラッグします
 Clicked at x {} mm, z {} mm in the floor plan of the building: a new roof window or PV array goes there.	建物の平面図の x {} mm、z {} mm をクリックしました。新しい天窓またはPVアレイがそこに置かれます。
 Clipboard	クリップボード
+Clockwise on the plan: 0 looks along x	平面図で時計回り: 0はx方向を向く
 Close door	扉を閉じる
 Close page tab	ページタブを閉じる
 Close project	プロジェクトを閉じる
@@ -485,8 +519,10 @@ Collaboration	共同作業
 Collect texts from the project	プロジェクトからテキストを収集
 Collision classes	干渉クラス
 Colour / cross-section	色 / 断面積
+Colour codes of the project	プロジェクトの色コード
 Colour of the items without their own	独自の色を持たないアイテムの色
 Colour the cable ducts by their fill level	配線ダクトを充填率で色分け
+Colours	色
 Column	列
 Column / row strips	列 / 行の区域帯
 Column labels	列ラベル
@@ -619,6 +655,7 @@ Cutout {} × {} mm	切り欠き {} × {} mm
 Cutting allowance per end	端部ごとの切断余長
 Cycle time	サイクルタイム
 DC leads	直流ケーブル
+DGP {}, {}	DGP {}、{}
 DRAFT	ドラフト
 DRAFT, FOR APPROVAL and APPROVED in the current language; nothing once released	現在の言語の「ドラフト」「承認前」「承認済み」。リリース後は表示しません
 DWG import failed: {}	DWG のインポートに失敗しました: {}
@@ -628,6 +665,12 @@ DXF import failed: {}	DXF のインポートに失敗しました: {}
 DXF imported as page {}: {} drawing elements, {} texts	DXF をページ {} としてインポートしました: 図形要素 {} 個、テキスト {} 個
 DXF imported as page {}: {} drawing elements, {} texts (not imported: {})	DXF をページ {} としてインポートしました: 図形要素 {} 個、テキスト {} 個 (インポートされなかったもの: {})
 Dashed	破線
+Day	日
+Daylight	昼光
+Daylight at the moment	その時刻の昼光
+Daylight autonomy	昼光自律度
+Daylight of the plot	敷地の昼光
+Daylight over the year	年間の昼光
 Dead	無電圧
 Decimals	小数点以下の桁数
 Default	既定
@@ -724,8 +767,11 @@ Digits	桁数
 Dimension	寸法
 Directed T-junction: where three wires meet, names the device the two wires of the connection start from and the order of their targets	方向付きT分岐：3本の接続線が交わる点で、接続の2本の線がどの機器から出るか、および目標の順序を指定します
 Directed crossing: connects the two wires crossing there; each end of its line is wired straight on first and across second	方向付き交差：そこで交わる2本の接続線を接続します。線の各端はまず直進、次に横方向に配線されます
+Direction in a chain	チェーン内の方向
 Direction of grid north, counter-clockwise seen from above from the rear of the plant (-z)	座標北の方向。上から見て設備の後方 (-z) から反時計回り
+Direction of view	視線の向き
 Direction the modules face, counter-clockwise seen from above (0: towards the front)	モジュールが向く方向、上から見て反時計回り（0：前方）
+Dirt on the glass	ガラスの汚れ
 Discard draft	ドラフトを破棄
 Disconnection of distribution circuits	分岐回路の遮断
 Disconnection of final circuits	最終回路の遮断
@@ -733,6 +779,7 @@ Distance	距離
 Distance from devices, rails and busbars	デバイス、レール、ブスバーからの距離
 Distance of signals and fluids from power	信号と流体の動力からの距離
 Distance of the opening from the left end of the wall, seen from inside the room	部屋の内側から見た、壁の左端から開口部までの距離
+Distance of the points	点の間隔
 Distance of the sheet from the face it is parallel to: the length of the stand-offs of a plate	板と、それが平行になる面との距離: 板のスペーサーの長さ
 Distance to cable ducts	配線ダクトまでの距離
 Distance to the plate edge	取付板の端までの距離
@@ -763,6 +810,7 @@ Door open	扉を開く
 Door opening angle	ドアの開き角度
 Door: {} devices, {} cutouts	扉: デバイス {} 個、切り欠き {} 個
 Doors closed	扉を閉じる
+Doors without an emergency luminaire within {} m: {}	{} m 以内に非常用照明器具のない扉: {}
 Dot	点
 Double door	両開き
 Double-click	ダブルクリック
@@ -865,6 +913,9 @@ Ellipse	楕円
 Embed as document page	ドキュメントページとして埋め込む
 Embeds a file (PDF, Word, Excel, image …) as a page	ファイル (PDF、Word、Excel、画像 …) をページとして埋め込みます
 Embeds the file in the project (replaces the current one)	ファイルをプロジェクトに埋め込みます (現在のファイルを置き換えます)
+Emergency	非常用
+Emergency lighting	非常用照明
+Emergency unit	非常用ユニット
 Enclosure system	エンクロージャーシステム
 Enclosure {} added	エンクロージャー {} を追加しました
 Enclosure {} added in room {}	部屋 {1} にエンクロージャー {0} を追加しました
@@ -879,6 +930,8 @@ Enter coordinates…	座標を入力…
 Entry	エントリ
 Esc	Esc
 Estimated air temperature in front of the mounting plate (power loss of the devices, climate)	取付板前面の推定空気温度 (デバイスの損失電力、気候)
+Estimated from the luminous flux of its part	その部品の光束から推定
+Evenness	均斉度
 Every change of the assistant is an undo step of its own	アシスタントの各変更はそれぞれ 1 つの元に戻すステップです
 Every command of the editor and of the plugins by name	エディターとプラグインのすべてのコマンドを名前で
 Every connection gets one number for all its wires; the two sides of a terminal are separate connections.	各接続には、そのすべての電線に対して 1 つの番号が付きます。端子の両側は別々の接続です。
@@ -934,6 +987,7 @@ Field	フィールド
 Field (name, description, company, creator, date, revision) or project property	フィールド (name、description、company、creator、date、revision) またはプロジェクトプロパティ
 Field cables	フィールドケーブル
 Field length	フィールド長
+Field of luminaires	照明器具のフィールド
 Field widths and rows of meter and distribution cabinets	メーター盤と分電盤の列幅と段数
 Field; tech:<name> for tech data of parts, prop:<name> for project properties	フィールド。部品の技術データは tech:<name>、プロジェクトプロパティは prop:<name>
 Fields	列
@@ -962,6 +1016,7 @@ Finish or cancel the drawing, then back to selecting	描画を終了またはキ
 Finished changes of a project opened from the project server are saved to it by themselves; input under way is saved once it is finished. Locks are kept. Save (Ctrl+S) still saves at once.	プロジェクトサーバーから開いたプロジェクトの完了した変更は、自動的にサーバーに保存されます。入力中の内容は完了後に保存されます。ロックは保持されます。保存 (Ctrl+S) は引き続きただちに保存します。
 First row	最初の行
 Fit all plastic covers	すべての樹脂カバーを取り付ける
+Fit level	レベルに合わせる
 Fit page	ページに合わせる
 Fits {}	{} に適合
 Fitted	取付済み
@@ -979,6 +1034,7 @@ For	対象
 For pages that choose none; before the plot frame's title block and the project default.	表題欄を選んでいないページ用。図枠の表題欄とプロジェクトの既定より優先します。
 For parts without Stock length; longer profiles have to be joined	Stock length のない部品用。これより長いプロファイルは継ぎ足す必要があります
 For parts without temperature data (Max temperature, Operating temperature); 0: not checked	温度データ (Max temperature, Operating temperature) のない部品用。0: チェックしない
+For the daylight at a moment; the daylight factor is calculated without them	ある時刻の昼光用。昼光率はこれらなしで計算されます
 For the import into EPLAN parts management (P_ARTICLE_* attributes, texts in en_US)	EPLAN 部品管理へのインポート用 (P_ARTICLE_* 属性、テキストは en_US)
 For the pages of all sections: . gives C.1, nothing C1	すべてのセクションのページに適用：. で C.1、なしで C1
 Form	形式
@@ -1008,10 +1064,13 @@ From / to	接続元 / 接続先
 From a region that contains it	それを含む領域から
 From a template file…	テンプレートファイルから…
 From row to row; 0: free of shade in winter	列から列まで。0：冬に影ができない
+From the arrow	矢印に従う
 From the function definition	機能定義から
 From the left end	左端から
+From the light the surfaces of the room reflect to the eyes	部屋の表面から目に反射される光から
 From the part data	部品データから
 From the standard {}: copy it to change it	規格 {} から: 変更するにはコピーしてください
+From the start to the exit, in the floor plan of the building; in the lighting view they are dragged, a double click on the route adds one	始点から出口まで、建物の平面図で。照明ビューではドラッグして動かし、経路上でダブルクリックして点を追加します
 From the top left corner of the drawing area	図面領域の左上隅から
 From – to	から – まで
 From: {}	取得元: {}
@@ -1023,6 +1082,9 @@ Function text of the functions in this column that have none of their own (devic
 Function texts	機能テキスト
 Functions of the parts	部品の機能
 Functions of the project data not placed yet	まだ配置されていないプロジェクトデータの機能
+Furniture	家具
+Furniture and task areas	家具と作業領域
+Furniture, task areas and observers	家具、作業領域、観測者
 Further devices	その他のデバイス
 Further project settings	その他のプロジェクト設定
 Gap	間隔
@@ -1047,6 +1109,10 @@ Getting started	はじめに使う
 Give new ID	新しい ID を付ける
 Gives the devices whose letters do not fit the code of their class (all their functions); a tag that is taken gets the next number	英字が適合しないデバイスにそのクラスのコードを付けます (すべての機能)。使用済みのタグには次の番号を付けます
 Gives the project folder a new project ID, e.g. a folder copied by hand that is to be a project of its own	プロジェクトフォルダーに新しいプロジェクト ID を付けます。例: 手作業でコピーし、独立したプロジェクトにするフォルダー
+Gives the windows of the room picked a common blind, lowers or raises their blinds or takes them away; the daylight at a moment is calculated with them	選んだ部屋の窓に一般的なブラインドを付け、ブラインドを下げ上げし、または取り除きます。ある時刻の昼光はそれらを含めて計算されます
+Glare	グレア
+Glare from the windows	窓からのグレア
+Glass	ガラス
 Global variable list with direct addresses for CODESYS, TwinCAT and others	CODESYS、TwinCAT などのための直接アドレス付きグローバル変数リスト
 Go back to before this request: the project and the chat	このリクエストの前に戻す: プロジェクトとチャット
 Go on working locally; Save saves to a local file	ローカルで作業を続ける。「保存」はローカルファイルに保存します
@@ -1072,6 +1138,7 @@ Group in the symbol list, e.g. your company	シンボルリストのグループ
 Group the devices by their type (%, the type number of their part)	デバイスをタイプでグループ化 (%、部品の型番)
 Groups shown	表示するグループ
 HEATER=yes	HEATER=yes
+Half down	半分まで下げる
 Hardware configuration and PLC tags for TIA Portal and other PLC tools	TIA Portal やその他の PLC ツール用のハードウェア構成と PLC タグ
 Harness {} cannot be told from another one by its tag: rename it	ハーネス {} はタグでほかのハーネスと区別できません。名前を変更してください
 Harness {} has blanks around its tag: remove them	ハーネス {} のタグの前後に空白があります。削除してください
@@ -1085,10 +1152,13 @@ Height above sea level	標高
 Height above the floor	床面からの高さ
 Height above the mounting plate	取付板からの高さ
 Height above the plate	板からの高さ
+Height of its lower edge above the floor: a shelf on a wall, a cabinet that hangs	下端の床からの高さ: 壁の棚、吊り戸棚
+Height of the eyes	目の高さ
 Height of the lower edge of the modules above the ground	地面からのモジュール下端の高さ
 Height of the plinth, 0 without plinth	台座の高さ (0 は台座なし)
 Height of the rod above the covering	屋根葺き材からの突針の高さ
 Height of the test joints above the ground	試験用接続端子の地表からの高さ
+Height of the working plane above the floor	作業面の床からの高さ
 Heights above floor (IEC 60204-1)	床面からの高さ (IEC 60204-1)
 Held while clicking, moving or scrolling. Ctrl is Cmd on macOS.	クリック、移動、スクロールの間押したままにします。macOS では Ctrl は Cmd です。
 Help	ヘルプ
@@ -1122,12 +1192,18 @@ Hose defaults and PCT loops of the pre-planning	ホースの既定値と事前�
 Hose number	ホース番号
 Hoses and pipes	ホースと配管
 Hoses rated below it are errors; 0 = not checked	これより定格の低いホースはエラーになります。0 = チェックしない
+Hours of sun	日照時間
+Hours of use	使用時間
+Hours with glare from the windows	窓からのグレアがある時間
 How far inside the outer walls	外壁の内側への距離
+How far it hangs below the ceiling	天井からどれだけ下がるか
 How far outside the outer walls	外壁の外側への距離
+How far the blind is lowered from the upper edge of the window	窓の上端からブラインドをどこまで下ろすか
 How far the enclosure door opens in the 3D view of the panel layout	パネルレイアウトの 3D ビューで筐体のドアが開く角度
 How fast the time of the simulation runs: slower to watch relays and timers	シミュレーションの時間が進む速さ: 遅くするとリレーやタイマーの動作を確認できます
 How the leaf opens: hinged at its left or right edge (seen from inside the room), into or out of the room, or sliding along the wall	扉の開き方：左または右の端に吊り元（室内から見て）、室内側または室外側へ開く、または壁に沿って引く
 How the wire is terminated at this end; by default as chosen for the connection point or its device, otherwise as the layout sets ferrules	この端での電線の端末処理。既定では接続点またはその機器に選んだもの、なければレイアウトのフェルール設定に従います
+How thick the outer walls of the room are: the openings of its windows are as deep and hide part of the sky	部屋の外壁の厚さ: その窓の開口部も同じ深さで、空の一部を隠します
 How wires jump over the wires they cross, how T-connections are marked and whether moved items route their connections anew	配線が交差する配線をどのように越えるか、T 接続をどのように示すか、移動した項目の接続を再配線するか
 IP / bus address	IP / バスアドレス
 ISO 639-1 language code	ISO 639-1 言語コード
@@ -1135,6 +1211,7 @@ Identifiers	識別子
 Identifiers in use that are not defined are reported by the check.	定義されていない使用中の識別子はチェックで報告されます。
 Identifiers of the structure management	構造管理の識別子
 Identifying letters	識別文字
+Illuminance outside	屋外照度
 Image drawn when the part has no picture	部品に画像がないときに描く画像
 Images (PNG, JPEG)	画像 (PNG、JPEG)
 Image…	画像…
@@ -1172,8 +1249,11 @@ Imported {} title blocks and {} report schemes	{} 個の表題欄と {} 個の�
 Imported {}. Not imported: {}	{} をインポートしました。インポートされなかったもの: {}
 Importing {} from the parts server…	部品サーバーから {} をインポートしています…
 Import…	インポート…
+In a chain an incoming point refers to the previous page, an outgoing one to the next. From the arrow: to the right or down is outgoing.	チェーンでは、入力点は前のページを、出力点は次のページを参照します。矢印に従う：右向きまたは下向きは出力です。
 In development: not released yet	開発中：未リリース
+In emergency operation	非常時
 In every section counting starts again after the section number (2.3.1).	各セクションでは、セクション番号の後から番号付けが再開されます (2.3.1)。
+In half of the hours	時間の半分で
 In review	レビュー中
 In strip order; PE and other non-numeric terminals keep their designation	端子台の順序で番号付けします。PE などの数字以外の端子は名称を保持します
 In the browser only services that allow requests from web pages work (Anthropic does; for Ollama set OLLAMA_ORIGINS).	ブラウザーでは、Web ページからのリクエストを許可するサービスだけが動作します (Anthropic は許可、Ollama には OLLAMA_ORIGINS を設定)。
@@ -1183,6 +1263,7 @@ In the middle of the front or right slope, on a flat roof tilted towards the fro
 In the project	プロジェクト内
 In the structure of the current page	現在のページの構造内
 Include manually set numbers	手動で設定した番号を含める
+Incoming point	入力点
 Increment	増分
 Index	インデックス
 Indices	インデックス
@@ -1222,6 +1303,8 @@ Invert horizontally	水平方向を反転
 Invert the direction of panning by scrolling	スクロールによるパンの方向を反転する
 Invert vertically	垂直方向を反転
 Inverter or charge controller (devices with PV input data)	インバーターまたは充電コントローラー（PV入力データのある機器）
+Isolines	等値線
+It stands through the working plane: the points in it are no part of the plane	作業面を貫いて立っています: その中の点は作業面の一部ではありません
 It takes the place of the bundled template of this name.	この名前の組み込みテンプレートの代わりになります。
 Items copied: {}	コピーした要素: {}
 Items copied: {} (devices left out: {}, a device is placed once)	コピーした要素: {} (除外したデバイス: {}、デバイスは一度だけ配置されます)
@@ -1231,6 +1314,8 @@ Items on the layer	レイヤー上のアイテム
 Items pasted: {}	貼り付けた要素: {}
 Items with an anchor keep it; the others are inserted relative to the click.	アンカーを持つアイテムはそれを保持し、その他はクリック位置を基準に挿入されます。
 Items, devices, placements, connections, wires and documents in one JSON file for systems without a connector	コネクターのないシステム向けに、アイテム、デバイス、配置、接続、電線、ドキュメントを 1 つの JSON ファイルにまとめます
+Its middle band is half as wide; a wider route is an open area or several routes	その中央帯は半分の幅です。これより広い経路は開放領域または複数の経路です
+Its middle in the floor plan of the room	部屋の平面図でのその中心
 Its pages and subsections go to the section above	そのページとサブセクションは上位のセクションに移ります
 Its pages replace the pages taken out	そのページで切り出されたページが置き換えられます
 Join collinear wires	一直線上の電線を結合
@@ -1245,6 +1330,7 @@ Keep on this page	このページに保持
 Keep sub-pages (3.a, 3.1) with the page before	サブページ (3.a、3.1) を前のページと一緒に維持
 Keep the degree of protection	保護等級を維持
 Keep the key in the credential store of the system; otherwise it lasts until the editor closes	キーをシステムの資格情報ストアに保存 (保存しない場合はエディターを閉じるまで有効)
+Keep the luminaires on the ceiling	照明器具を天井に残す
 Keep this route when recalculating, as long as it is still possible	再計算時も、可能な限りこのルートを維持します
 Keeps the page where it is: cross references and jumps from the navigators open their target in a second page	ページをその場に保ちます：相互参照とナビゲーターからのジャンプは対象を2番目のページで開きます
 Kept changes	保管された変更
@@ -1263,6 +1349,7 @@ Labeling scheme	ラベリングスキーム
 Landscape	横
 Large dot	大きい点
 Larger texts and buttons for a touch screen at the workbench	作業台のタッチスクリーン用に文字とボタンを大きく
+Largest	最大
 Largest mesh	最大の網目
 Last save confirmed by the project server: {}	プロジェクトサーバーが確認した最後の保存: {}
 Last {} s	直近 {} s
@@ -1306,6 +1393,10 @@ Level of this kind of message	この種類のメッセージのレベル
 Level {} added to building {}; new rooms go onto it	建物 {1} に階 {0} を追加しました。新しい部屋はこの階に置かれます
 Level {} of building {}	建物 {1} の階 {0}
 Library	ライブラリ
+Lighting calculation: the rooms of a level with their luminaires and the calculated illuminance as a map	照明計算: レベルの部屋とその照明器具、および計算された照度のマップ
+Lighting data	照明データ
+Lighting results	照明の結果
+Lighting view	照明ビュー
 Lightning protection	雷保護
 Lightning protection of building {}	建物 {} の雷保護
 Like two fingers	2 本指と同じ
@@ -1351,8 +1442,15 @@ Looking for updates…	更新を確認しています…
 Looks for a new release of OpenECraft on GitHub; Settings › Updates decides whether it is installed in the background	GitHub で OpenECraft の新しいリリースを探します。バックグラウンドでインストールするかどうかは 設定 › 更新 で決まります
 Loop	ループ
 Lower edge	下端
+Lowered	下げた
 Lowest fault current	最小故障電流
 Lowest: the highest open-circuit voltage	最低：最高開放電圧
+Luminaires that shine in emergency operation: {}	非常時に点灯する照明器具: {}
+Luminaires that shine, and those that stay dark for lack of data	点灯する照明器具と、データ不足で消灯のままの照明器具
+Luminaires: {} ({} × {}), {} lx on average, but the uniformity is only {}	照明器具: {} ({} × {})、平均 {} lx、ただし均斉度は {} しかありません
+Luminaires: {} ({} × {}), {} lx on average, uniformity {}	照明器具: {} ({} × {})、平均 {} lx、均斉度 {}
+Luminance of the background	背景の輝度
+Luminous flux this luminaire gives in emergency operation with an emergency unit of its own, whatever its part says; 0: as its part says	この照明器具が独自の非常用ユニットで非常時に与える光束(部品の値に関わらず)。0: 部品の値による
 Macro boxes	マクロボックス
 Macro boxes ({})	マクロボックス ({})
 Macro saved to the library	マクロをライブラリに保存しました
@@ -1365,6 +1463,7 @@ Main part of the device	機器の主部品
 Main working window	メイン作業ウィンドウ
 Make the selected elements of this project equal to the compared ones	このプロジェクトの選択した要素を比較対象と同じにします
 Maker	メーカー
+Makes a year up for the place of the plot of clear, partly cloudy and overcast days: enough to compare rooms, not the weather of the place	敷地の場所について、晴れ、薄曇り、曇りの日で年を作ります: 部屋の比較には十分ですが、その場所の気象ではありません
 Makes the current page content of the option	現在のページをオプションの内容にします
 Makes the text of the user interface lighter in the dark theme and darker in the light theme	ダークテーマでは画面の文字を明るく、ライトテーマでは暗くします
 Manage plugins	プラグインの管理
@@ -1394,6 +1493,7 @@ Measure	測定
 Measure in the site plan: click two points for the distance, how far east and north and the direction from north	配置図で測定：2点をクリックすると距離、東西・南北の差、北からの方向が分かります
 Measured	測定値
 Measures against common cause failure (at least 65 points)	共通原因故障に対する対策 (65 ポイント以上)
+Median illuminance outside	屋外の中央値照度
 Merge a symbol library file	シンボルライブラリファイルをマージ
 Merged with the parts already known: {}	既知の部品と統合: {}
 Message	メッセージ
@@ -1401,6 +1501,7 @@ Messages	メッセージ
 Messages ({})	メッセージ ({})
 Messages of this session	このセッションのメッセージ
 Middle	中央
+Middle band	中央帯
 Middle button	中ボタン
 Middle of the PV array in the floor plan of the building	建物の平面図におけるPVアレイの中心
 Middle of the PV array in the plant	施設内のPVアレイの中心
@@ -1418,6 +1519,8 @@ Modifier keys	モディファイアキー
 Module area	モジュール面積
 Module part; its size comes from the part	モジュール部品。サイズは部品から取得
 Modules on top of each other on a table	1 つの架台に上下に並ぶモジュール
+Moment	時刻
+Month	月
 Motions	モーション
 Motor protection switches, circuit breakers and other main functions list their auxiliary contacts	モータ保護スイッチ、遮断器などの主機能が補助接点を一覧表示します
 Motors feed the short circuit	モーターが短絡電流を供給
@@ -1487,6 +1590,7 @@ New block	新しいブロック
 New cable	新しいケーブル
 New change request	新しい変更依頼
 New chat	新しいチャット
+New colour code	新しい色コード
 New cover sheet	新しい表紙
 New devices get the letters of the scheme; the check compares the tags with it	新しいデバイスはスキームの英字を取得し、チェックはタグをスキームと比較します
 New document page…	新しいドキュメントページ…
@@ -1550,6 +1654,8 @@ Next wire	次の電線
 No PLC cards in the project.	プロジェクトに PLC カードがありません。
 No PLC inputs / outputs placed.	PLC 入力 / 出力が配置されていません。
 No accessories: glands, connectors, shield clamps … go into the bill of materials and are checked against the cable.	付属品がありません。グランド、コネクター、シールドクランプなどは部品表に含まれ、ケーブルと照合してチェックされます。
+No blind	ブラインドなし
+No blinds	ブラインドなし
 No bus systems.	バスシステムがありません。
 No busbar	ブスバーなし
 No cable passage to {}: wires to it are not routed	{} へのケーブル貫通口がありません: そこへの電線は配線ルートが設定されません
@@ -1564,6 +1670,7 @@ No differences to {}.	{} との相違点はありません。
 No document embedded	ドキュメントが埋め込まれていません
 No dot: plain T	点なし: 単純な T
 No earth electrode yet: a foundation earth electrode in the foundation slab, a ring earth electrode round the walls or earth rods.	接地極はまだありません。基礎スラブ内の基礎接地極、壁の周囲の環状接地極、または接地棒です。
+No emergency luminaire within {} m of the exit	出口の {} m 以内に非常用照明器具がありません
 No enclosure yet – create one with New enclosure, or a room for cabinets with New room.	エンクロージャーがまだありません – 「新しいエンクロージャー」で作成するか、「新しい部屋」でキャビネット用の部屋を作成します。
 No fault	故障なし
 No field cables: place the enclosures and field devices at nodes of the route network.	フィールドケーブルがありません。エンクロージャーとフィールドデバイスをルートネットワークのノードに配置してください。
@@ -1577,6 +1684,7 @@ No inverter	インバーターなし
 No jump: plain crossing, connections have dots	ジャンプなし: 単純な交差、接続には点
 No local recovery copy of these changes has been written yet	これらの変更のローカル復元コピーはまだ書き込まれていません
 No longer reported	報告されなくなりました
+No luminaire for the ceiling with a light distribution or a luminous flux is known	配光または光束が分かる天井用の照明器具がありません
 No macros yet. Select items in a schematic and save them as a macro.	マクロはまだありません。回路図で要素を選択し、マクロとして保存してください。
 No modules: plug in PLC cards of the schematic.	モジュールがありません: 回路図の PLC カードを装着してください。
 No numbers for	番号を付けない対象
@@ -1595,6 +1703,7 @@ No project is open: open or create one	開いているプロジェクトはあ�
 No projects. Add a folder with project files.	プロジェクトがありません。プロジェクトファイルのあるフォルダーを追加してください。
 No report pages to output	出力するレポートページがありません
 No revision yet. Changes are tracked from the first revision on.	リビジョンはまだありません。変更は最初のリビジョンから追跡されます。
+No rooms: draw the rooms in the layout space and place luminaires on their ceilings	部屋がありません: レイアウト空間に部屋を描き、その天井に照明器具を置いてください
 No routed wires: place the devices in the panel layout.	配線ルートが設定された電線がありません: 盤レイアウトにデバイスを配置してください。
 No saved workspaces yet.	保存されたワークスペースはまだありません。
 No segments yet: add one, or import a CSV / Excel file.	セグメントはまだありません。追加するか、CSV / Excel ファイルをインポートしてください。
@@ -1610,6 +1719,9 @@ No voltage: no source reaches this wire	電圧なし: どの電源もこの電�
 Node	ノード
 None – draw it with the redline / greenline tools of the toolbar.	なし – ツールバーのレッドライン / グリーンラインツールで描画してください。
 None – editing a page or the project data locks it.	なし – ページまたはプロジェクトデータを編集するとロックされます。
+None: it stays dark	なし: 消灯のまま
+None: no daylight comes into the room	なし: 部屋に昼光が入りません
+None: the room is calculated empty	なし: 部屋は空のまま計算されます
 Not a page template file: {}	ページテンプレートファイルではありません: {}
 Not a point: type x y, @dx dy, @length<angle or !x y	点ではありません：x y、@dx dy、@長さ<角度 または !x y を入力
 Not a symbol library: {}	シンボルライブラリではありません: {}
@@ -1645,15 +1757,21 @@ Numbering	番号付け
 Numbers removed from {} wires	{} 本の電線から番号を削除しました
 Numeric	数値
 Object	オブジェクト
+Observer	観測者
 Of the outer diameter, as laid fixed	外径の倍数、固定敷設時
 Of the outer diameter; pipes are bent with elbows of one and a half diameters	外径の倍数。配管は直径の1.5倍のエルボで曲げられます
+Off: over a year of weather the blinds are as set in the hours in which the sun shines on the working plane, and raised in the others. On: they stay as set all year	オフ: 年間気象では、太陽が作業面に当たる時間はブラインドは設定どおりで、それ以外は上げられます。オン: 年間を通して設定どおり
+Off: the clocks run in the time zone the longitude of the plot lies in. On: what they are ahead of UTC is typed, summer time counted in	オフ: 時計は敷地の経度が属するタイムゾーンで動きます。オン: UTC との差を入力します(夏時間を含む)
 Offer it again	再び提示する
 Offset from one row to the next: downwards for lists, sideways for rows side by side	行から次の行へのオフセット: リストの場合は下方向、横に並ぶ行の場合は横方向
 Older version: {}	古いバージョン：{}
 Ollama (on this computer)	Ollama (このコンピューター上)
 On a touch screen and a trackpad. Pan only: pinching does not zoom; zoom only: scrolling with two fingers on a trackpad zooms too, where the system tells trackpads apart. One finger works like the left mouse button.	タッチスクリーンとトラックパッドで有効です。パンのみ：ピンチでズームしません。ズームのみ：システムがトラックパッドを区別できる場合、トラックパッドでの 2 本指スクロールもズームします。1 本指はマウスの左ボタンと同じです。
 On a touch screen; trackpads leave three-finger gestures to the system.	タッチスクリーンで有効です。トラックパッドの 3 本指の操作はシステムが使います。
+On a wall: it is moved in the layout space	壁上: レイアウト空間で移動します
+On half of the working plane	作業面の半分で
 On startup	起動時
+On the centre line, straight from the luminaires that shine in emergency operation	中心線上、非常時に点灯する照明器具から直接
 On the roof, joined to the air-termination conductors; move it to its place	屋根の上で受雷導体に接続されます。位置まで移動してください
 One leaf	片開き
 One level down	1 レベル下へ
@@ -1725,6 +1843,7 @@ Opening	開口部
 Opening angle of the door in the 3D view	3D ビューでのドアの開き角度
 Opening in the mounting plate / door: click two corners (round: in the properties)	取付板 / 扉の開口部: 2 つのコーナーをクリック (円形: プロパティで設定)
 Opening {}…	{} を開いています…
+Openings	開口部
 Opens	開き方
 Opens its properties (in the 3D view: turns the view to it)	プロパティを開く（3Dビューでは：ビューをそこへ向ける）
 Opens the downloaded disk image: drag OpenECraft into Applications	ダウンロードしたディスクイメージを開きます：OpenECraft を「アプリケーション」にドラッグしてください
@@ -1749,6 +1868,8 @@ Other values ({})	その他の値 ({})
 Otherwise from the plant layout, or next to the other line-ups	それ以外の場合はプラントレイアウトから、または他の列盤の隣に配置
 Out since {} (pages locked)	{} から切り出し中 (ページはロック中)
 Outer diameter (e.g. 8 mm) or DN	外径 (例: 8 mm) または DN
+Outer walls	外壁
+Outgoing point	出力点
 Outlets	コンセント
 Outlets, switches, heating	コンセント、スイッチ、暖房
 Outline	輪郭
@@ -1843,13 +1964,18 @@ Parts store	部品ストア
 Parts with functions: the device gets the part, its first function is placed.	機能付きの部品: デバイスに部品が割り当てられ、最初の機能が配置されます。
 Parts: {}	部品: {}
 Paste	貼り付け
+Patches of sunlight	日だまり
 Path for cables, tubes or wires over the plate: click the corners, double-click or Enter to finish	板上のケーブル、チューブ、電線の経路: コーナーをクリックし、ダブルクリックまたは Enter で終了
 Path function text	パス機能テキスト
 Pattern	パターン
 Pattern…	パターン…
 Pause	一時停止
 Peak power	ピーク出力
+People cross the room without a marked route: its floor less a border of 500 mm has to keep 0.5 lx in emergency operation	人は目印のない経路で部屋を横切ります: 非常時にその床から 500 mm の縁を除いた部分は 0.5 lx を保つ必要があります
 Pick a part in the list.	リストから部品を選択してください。
+Pick a room in the lighting view first	まず照明ビューで部屋を選んでください
+Pick a room or a luminaire in the lighting view	照明ビューで部屋または照明器具を選んでください
+Picks it in the lighting view	照明ビューで選択します
 Picture of	画像の元
 Pie of a circle: centre, start point and end point	おうぎ形：中心、始点、終点
 Pin to the top of the list	リストの先頭に固定
@@ -1911,6 +2037,7 @@ Plugin commands	プラグインコマンド
 Plugins add commands, checks, reports and exports. External plugins are loaded from the folders in the environment variable {} (one subfolder with a plugin.json per plugin).	プラグインはコマンド、チェック、レポート、エクスポートを追加します。外部プラグインは環境変数 {} のフォルダーから読み込まれます (プラグインごとに plugin.json を含むサブフォルダー 1 つ)。
 Plus and minus leads from the modules to the inverter	モジュールからインバーターへのプラスとマイナスのケーブル
 Points	点
+Points of the centre line	中心線の点
 Polygon	多角形
 Polyline	ポリライン
 Polyline / rectangle	ポリライン / 四角形
@@ -1930,6 +2057,7 @@ Position: {} %	位置: {} %
 Positions are relative to the lower right corner of the symbol.	位置はシンボルの右下隅を基準とします。
 Post distance	杭の間隔
 Posts	杭
+Potential continues through the poles	電位は極を通過する
 Potential {}	電位 {}
 Potential: {}	電位: {}
 Power and current of the loads of the mains (motors, drives, heaters, power supplies, transformers), the load of each protective device, the demand with the diversity factor and the load budget of the power supplies.	電源系統の負荷 (モーター、ドライブ、ヒーター、電源装置、変圧器) の電力と電流、各保護機器の負荷、分散率を考慮した需要、電源装置の負荷バジェット。
@@ -1993,17 +2121,22 @@ Put into the schematic	回路図に入れる
 Put into the vault	Vault に格納
 Put the pane back into the main window	ペインをメインウィンドウに戻します
 Put the pane back into the workspace	ペインをワークスペースに戻す
+Puts a desk, a shelf, a partition or a machine into the room picked in the lighting view: a box that shades the light and reflects it	照明ビューで選んだ部屋に、机、棚、間仕切り、機械を置きます: 光を遮り反射する箱
 Puts a pane hidden to an edge back into the workspace	端に隠したペインをワークスペースに戻します
+Puts a regular field of the luminaire chosen in the pane Lighting data on the ceiling of the room picked: the smallest one that reaches the required illuminance	照明データペインで選んだ照明器具の規則的なフィールドを、選んだ部屋の天井に置きます: 必要照度に達する最小のもの
+Puts an observer into the room picked in the lighting view: someone at a place who looks one way, where the glare of the luminaires is rated (UGR); a room without observers is rated at assumed seats	照明ビューで選んだ部屋に観測者を置きます: ある場所で一方向を見る人で、照明器具のグレア(UGR)が評価されます。観測者のいない部屋は想定した席で評価されます
 Puts every device of the simulation back to rest and its time to zero	シミュレーションのすべてのデバイスを初期状態に戻し、時間をゼロに戻します
 Puts the DXF / DWG drawing of another trade under the page, linked to its file and placed by its origin at the page's scale; its elements cannot be edited	他の工種の DXF / DWG 図面をページの下に置き、そのファイルにリンクして、原点でページの尺度で配置します。その要素は編集できません
 Puts the page back into the main window	ページをメインウィンドウに戻します
 Puts the project into the folder it was opened from	プロジェクトを開いたフォルダーにプロジェクトを格納します
+Puts the smallest regular field of this luminaire that reaches the required illuminance on the ceiling of the room	必要照度に達するこの照明器具の最小の規則的なフィールドを、部屋の天井に置きます
 Quick guide	クイックガイド
 Quit	終了
 R/X of the supply	電源の R/X
 Radius	半径
 Rail raised on standoffs above the plate (devices on it move up)	スタンドオフで板から浮かせたレール (レール上のデバイスも上に移動します)
 Rails, ducts and busbars shorter than this are hard to cut	これより短いレール、ダクト、ブスバーは切断が困難です
+Raised	上げた
 Rated current of the supply	電源供給の定格電流
 Read a file of the other system (CSV or JSON) and review the changes	相手システムのファイル (CSV または JSON) を読み込んで変更を確認します
 Readdress card	カードのアドレスを再設定
@@ -2013,6 +2146,7 @@ Reading the reference drawings	参照図面を読み込んでいます
 Reads a new revision from another file and links that file	別のファイルから新しい版を読み込み、そのファイルにリンクします
 Reads the linked file again: placement and the layers switched stay	リンクされたファイルを再読み込みします：配置と切り替えたレイヤーは維持されます
 Reads the linked files of the reference drawings again; placement and the layers switched stay	参照図面のリンクされたファイルを再読み込みします。配置と切り替えたレイヤーは維持されます
+Reads the year of weather of a place from a weather file (EPW): the sun and the sky of each of its 8760 hours	気象ファイル(EPW)から場所の年間気象を読み込みます: 8760時間それぞれの太陽と空
 Real length per millimetre on the page, e.g. 10 for a 1:10 drawing	ページ上の 1 mm あたりの実長 (例: 1:10 の図面では 10)
 Real length per millimetre on the page: the sizes of shapes are shown in it, new dimensions measure in it	ページ上の 1 mm あたりの実長: 図形のサイズはこれで表示され、新しい寸法はこれで測ります
 Real time	リアルタイム
@@ -2032,6 +2166,7 @@ Reference drawing {} read again: {} drawing elements (not shown: {})	参照図�
 Reference drawing…	参照図面…
 Reference point	基準点
 Reference point placed at x {} m, z {} m; enter its coordinates in the Buildings pane	基準点を x {} m、z {} m に配置しました。建物ペインで座標を入力してください
+Reflectance	反射率
 Refresh example catalog parts (GEN.*)	サンプルカタログの部品 (GEN.*) を更新
 Rejected and closed ones too	却下済みとクローズ済みも表示
 Relative column width	相対列幅
@@ -2123,6 +2258,7 @@ Report name (page heading)	レポート名 (ページ見出し)
 Report with all harness wires	すべてのハーネス電線を含むレポート
 Representation	表示
 Requester	依頼者
+Required in the surroundings	周囲に必要
 Reservation	予約領域
 Reservations	予約
 Reserve per cable end	ケーブル端ごとの余長
@@ -2168,17 +2304,18 @@ Risers	蹴上げ数
 Rod holder	突針支持金具
 Roof pitch	屋根勾配
 Roof window	天窓
+Roof window, {}	天窓、{}
 Roof windows	天窓
 Roof {} of building {}	建物 {1} の屋根 {0}
 Roof {} of building {}: the layout properties add a PV array or a roof window where it was clicked	建物 {1} の屋根 {0}：レイアウトのプロパティで、クリックした位置にPVアレイまたは天窓を追加します
 Roofs	屋根
-Room	部屋
 Room added on level {}: drag its walls or draw new ones in the floor plan, put cabinets into it in their properties	フロア {} に部屋を追加しました: 平面図で壁をドラッグするか新しい壁を描き、キャビネットはそのプロパティで部屋に入れます
 Room added: drag its walls or draw new ones in the floor plan, put cabinets into it in their properties	部屋を追加しました: 平面図で壁をドラッグするか新しい壁を描き、キャビネットはそのプロパティで部屋に入れます
 Room {} now stands on level {}	部屋 {} はフロア {} にあります
 Room {} taken out of the building; it stays where it stands	部屋 {} を建物から外しました。位置はそのままです
 Rooms found smaller than this are left out (a WC or a closet may be smaller than 1 m²)	これより小さい部屋は除外されます（トイレや物置は 1 m² 未満の場合があります）
 Rooms under sloped ceilings (lowest – highest ceiling)	傾斜天井の下の部屋 (最低 – 最高の天井)
+Rooms whose use asks for daylight need a daylight factor of {} %: {} lx at this illuminance outside	用途が昼光を求める部屋は昼光率 {} % が必要です: この屋外照度で {} lx
 Rotate	回転
 Rotate (selection or symbol being placed)	回転 (選択内容または配置中のシンボル)
 Rotate what is being moved	移動中のものを回転
@@ -2290,12 +2427,14 @@ Search number, description, maker	番号、説明、メーカーを検索
 Search the enclosures of the parts database and the catalogs for a new one	部品データベースとカタログから新しいエンクロージャーを検索
 Search the parts server by catalog, product group and technical data, add parts and check the database for updates	カタログ、製品グループ、技術データで部品サーバーを検索し、部品を追加して、データベースの更新を確認します
 Search…	検索…
+Seated	座位
 Second channel	第 2 チャンネル
 Second page	2番目のページ
 Second page below	2番目のページを下に
 Second page in new window	2番目のページを新しいウィンドウで
 Second page on the right	2番目のページを右に
 Seconds from a change to its automatic save (10 to 600)	変更から自動保存までの秒数 (10 ～ 600)
+Section of its first page	最初のページのセクション
 Section properties	セクションのプロパティ
 Section properties…	セクションのプロパティ…
 Section {} is now section {}	セクション {} はセクション {} になりました
@@ -2355,6 +2494,7 @@ Settings…	設定…
 Several windows lie under the pointer: click the one to drop the page into and drag the page again.	ポインターの下に複数のウィンドウがあります。ページをドロップするウィンドウをクリックしてから、もう一度ページをドラッグしてください。
 Shade every second row	1 行おきに色を付ける
 Share of the capacity kept free for later additions	将来の追加用に空けておく容量の割合
+Share of the working plane that has it	それを満たす作業面の割合
 Shared project {} – revision {}, user {}	共有プロジェクト {} – リビジョン {}、ユーザー {}
 Shield	シールド
 Shield pigtail	シールドピグテール
@@ -2408,14 +2548,31 @@ Shows	表示
 Shows a second page of the project below the page, with its own zoom; the page clicked last is the one the ribbon works on	プロジェクトの2番目のページをページの下に独自のズームで表示します。リボンは最後にクリックしたページで動作します
 Shows a second page of the project in a window of its own, to move to another monitor	プロジェクトの2番目のページを独立したウィンドウで表示し、別のモニターに移せます
 Shows a second page of the project on the right of the page, with its own zoom; the page clicked last is the one the ribbon works on	プロジェクトの2番目のページをページの右に独自のズームで表示します。リボンは最後にクリックしたページで動作します
+Shows all rooms of the level in the lighting view	照明ビューにレベルのすべての部屋を表示します
 Shows it in the other view: the panel layout or the schematic	もう一方のビューで表示：盤レイアウトまたは回路図
 Shows the 3D view of the panel layout in a window of its own, to move to another monitor and maximize	盤レイアウトの 3D ビューを独立したウィンドウで表示し、別のモニターに移して最大化できます
 Shows the differences of your version to the open project; selected ones can be taken over	あなたの版と開いているプロジェクトの差分を表示します。選択したものを取り込めます
+Shows the escape route in the lighting view	照明ビューに避難経路を表示します
+Shows the glare rating (UGR) at the assumed seats of the rooms without observers, each looking the way the luminaires glare most	観測者のいない部屋の想定した席でのグレア評価(UGR)を表示します。各席は照明器具のグレアが最も強い方向を向きます
+Shows the illuminance at the points of the calculation, lx	計算の点での照度を表示します、lx
+Shows the illuminance on the working plane as bands of colour	作業面の照度を色の帯で表示します
+Shows the levels beside each other, in 3D as they stand	レベルを並べて、3Dでは実際の配置で表示します
+Shows the lines of equal illuminance between the bands	帯の間に等照度線を表示します
 Shows the next tab of the tabs the pane in use is one of	使用中のペインが属するタブの次のタブを表示します
+Shows the observer in the lighting view	照明ビューに観測者を表示します
 Shows the page and the 3D view side by side in this workspace	このワークスペースでページと 3D ビューを並べて表示します
 Shows the page as a second page in a window of its own, to move to another monitor	ページを2番目のページとして独立したウィンドウで表示し、別のモニターに移せます
 Shows the page in a window of its own with the ribbon, to move to another monitor; edits stay in step with the main window	ページをリボン付きの独立したウィンドウで表示し、別のモニターに移せます。編集はメインウィンドウと同期します
 Shows the properties saved on the project server; you change them here if you may and nobody has locked the project data	プロジェクトサーバーに保存されているプロパティを表示します。権限があり、誰もプロジェクトデータをロックしていなければ、ここで変更できます
+Shows the room in the lighting view	照明ビューに部屋を表示します
+Shows the rooms by day at the moment of the plot, the luminaires off: the illuminance on their working planes under the sun where it stands then and the sky of that hour, with the patches of sunlight on floors and walls	照明器具を消灯し、敷地の時刻の昼間の部屋を表示します: そのときの太陽の位置とその時刻の空の下での作業面の照度を、床と壁の日だまりとともに表示します
+Shows the rooms by day, the luminaires off: the daylight factor on their working planes, the share in percent of the light under an overcast sky that comes in through the windows	照明器具を消灯した昼間の部屋を表示します: 作業面の昼光率、つまり窓から入る曇天下の光の割合(%)
+Shows the rooms in 3D with the illuminance of their ceilings, walls and floors as colours	天井、壁、床の照度を色で示して部屋を3Dで表示します
+Shows the rooms in emergency operation: the light on their floors straight from the luminaires that shine then, on a scale of its own	非常時の部屋を表示します: そのとき点灯する照明器具から床に直接届く光を、専用のスケールで表示
+Shows the rooms over the year of weather of the plot: at each point of their working planes the hours of the year in which the sun shines on it, the blinds raised	敷地の年間気象に基づく部屋を表示します: 作業面の各点について、ブラインドを上げた状態で太陽が当たる年間の時間数
+Shows the rooms over the year of weather of the plot: at each point of their working planes the share in percent of the hours of use in which the daylight alone reaches the required illuminance	敷地の年間気象に基づく部屋を表示します: 作業面の各点について、昼光だけで必要照度に達する使用時間の割合(%)
+Shows the rooms with their luminaires and the daylight together: the illuminance on their working planes at the illuminance outside of the plot under an overcast sky	照明器具と昼光を合わせた部屋を表示します: 曇天下の敷地の屋外照度での作業面の照度
+Shows the task area in the lighting view	照明ビューに作業領域を表示します
 Shows the window in use full screen; F11 again ends it	使用中のウィンドウを全画面表示します。もう一度 F11 で終了します
 Side walls, rear wall, roof and bottom seen from the outside: fans, cable glands, cutouts	外側から見た側板、背板、天板、底板: ファン、ケーブルグランド、切り欠き
 Sign in in the Project server pane; the project opens afterwards	「プロジェクトサーバー」ペインでサインインしてください。その後プロジェクトが開きます
@@ -2434,9 +2591,13 @@ Size {} × {} mm	サイズ {} × {} mm
 Sizes at the scale of the page, {}	ページの尺度でのサイズ、{}
 Skip	スキップ
 Skip this version	このバージョンをスキップ
+Sky	空
+Slat distance	スラット間隔
+Slat width	スラット幅
 Slot	長穴
 Slot depth	溝の深さ
 Slots	スロット
+Smallest	最小
 Smallest cross-section of control circuits	制御回路の最小断面積
 Smallest cross-section of power circuits	動力回路の最小断面積
 Smallest room	最小の部屋
@@ -2444,6 +2605,7 @@ Socket outlets, data and antenna outlets	コンセント、データおよびア
 Solid	実線
 Some of your changes were not taken by the project server. Your version stays in the Project server pane, also after discarding.	一部の変更はプロジェクトサーバーに取り込まれませんでした。破棄した後も、あなたの版はプロジェクトサーバーのペインに残ります。
 Some wires have no length: place their devices in the panel layout or set the field length.	一部の電線に長さがありません: 盤レイアウトでそのデバイスを配置するか、フィールド長を設定してください。
+Someone at a place who looks one way: the glare of the luminaires is rated there, and no longer at assumed seats	ある場所で一方向を見る人: 照明器具のグレアは、想定した席ではなくそこで評価されます
 Sort by designation	名称で並べ替え
 Sort order	並べ替え順
 Sort pages by designation	ページを識別子順に並べ替え
@@ -2460,12 +2622,12 @@ Speed: {} %	速度: {} %
 Split down	下に分割
 Split project	分割プロジェクト
 Split right	右に分割
-Stairs	階段
 Stamp	印
 Standard form of the report	レポートの標準フォーム
 Standard size	標準サイズ
 Standard symbols	標準シンボル
 Standard workspaces	標準のワークスペース
+Standing	立位
 Standoff height	スタンドオフの高さ
 Star a command in Plugin commands to pin it here	プラグインコマンドで星を付けるとここに固定されます
 Star: the first point refers to all, the others to it	スター: 最初のポイントがすべてを参照し、他のポイントは最初のポイントを参照
@@ -2485,10 +2647,13 @@ Stock length	定尺長
 Stop placing for this device	このデバイスの配置を終了
 Stop request	リクエストを停止
 Stop the check at once; the results shown stay those of an earlier state until the next change	チェックをすぐに停止します。次の変更まで、表示中の結果は以前の状態のものです
+Stopped	停止
 Stopped after {} requests to the model. Send a message to go on.	モデルへの {} 回のリクエスト後に停止しました。続けるにはメッセージを送信してください。
+Stops the calculation of the lighting; Calculate in the Lighting tab starts it again	照明の計算を停止します。照明タブの「計算」で再開します
 Stratification (factor c)	温度成層 (係数 c)
 Strings	ストリング
 Strings of this kind in parallel	この種類のストリングの並列数
+Strip along the walls that is no part of the working plane	壁沿いの、作業面に含まれない帯
 Strip on the rail	レール上の端子台
 Strip {} mm	被覆剥き {} mm
 Strips / plugs	端子台 / プラグ
@@ -2511,9 +2676,16 @@ Subproject {} inserted: {} pages replaced by {}	サブプロジェクト {} を�
 Subprojects	サブプロジェクト
 Subsystem {}	サブシステム {}
 Suggested texts	推奨テキスト
+Sum of the prices	価格の合計
 Sums the column in a row below the last row of the report	レポートの最終行の下の行で列を合計します
+Sun	太陽
+Sun in the room on this day	この日の部屋の日照
+Sun on the working plane	作業面への日照
+Sun {}° above the horizon, {}° from north	太陽 地平線上 {}°、北から {}°
+Sunrise {}, sunset {}	日の出 {}、日の入り {}
 Supply and conditions	電源供給と条件
 Surge protection	サージ保護
+Surroundings	周囲
 Swing frames out	スイングフレームを開く
 Swing the enclosure door open or shut (door devices and their wires move with it)	エンクロージャーの扉を開閉します (扉取付機器とその電線も一緒に動きます)
 Swing the enclosure door open or shut (door devices and their wires move with it); the angle is in the menu of a right click	盤の扉を開閉します（扉の機器とその電線も一緒に動きます）。角度は右クリックのメニューにあります
@@ -2559,9 +2731,12 @@ Taken into the drawing: drawn faded	図面に反映済み: 薄く表示
 Takes over the layers of a settings scheme, e.g. exported from another project	設定スキームのレイヤーを取り込みます (例: 別のプロジェクトからエクスポートしたもの)
 Takes the comments as function texts (matched by address)	コメントを機能テキストとして取り込みます (アドレスで照合)
 Takes the connection point designations of all functions of this device from the function templates of its parts	このデバイスのすべての機能の接続ポイント名称を、部品の機能テンプレートから取り込みます
+Takes the point out of the route	経路から点を取り除きます
 Takes the rights of the role away, whatever other grants give	他の付与内容にかかわらず、ロールの権限を取り消します
 Takes the way with the least weight: its length in grid steps, 1.2 per bend and 1.5 per wire crossed. Off: the wires stretch and keep their corners.	重みが最小の経路を選びます: グリッド単位の長さ、曲がりごとに 1.2、交差する配線ごとに 1.5。オフ: 配線は伸びて角を保ちます。
+Takes the year of weather out of the project	プロジェクトから年間気象を取り除きます
 Target languages	ターゲット言語
+Task area on it	その上の作業領域
 Tell me of new releases, install them when I say so	新しいリリースを知らせ、指示したときにインストールする
 Temperature rise at the roof against the middle (IEC/TR 60890)	中央部に対する天井部の温度上昇 (IEC/TR 60890)
 Template	テンプレート
@@ -2594,6 +2769,7 @@ The assistant reads the project and answers; it changes nothing	アシスタン�
 The assistant sends your requests, what goes along with them (page, selection, messages of the check) and the results of its tools to the AI service you chose. Its terms decide what happens with them.	アシスタントは、リクエスト、それと一緒に送る情報 (ページ、選択、チェックのメッセージ)、ツールの結果を選択した AI サービスに送信します。そのデータがどうなるかはサービスの規約によって決まります。
 The assistant uses the AI service you connect, with your own key. Keys are kept in the credential store of the system (Windows) or for this session only; never in the settings or the project.	アシスタントは、接続した AI サービスをご自身のキーで使用します。キーはシステムの資格情報ストア (Windows) に保存されるか、このセッションの間だけ保持されます。設定やプロジェクトには保存されません。
 The assistant wants to change the project: {}	アシスタントがプロジェクトを変更しようとしています: {}
+The band of 500 mm around the task area, as far as it lies in the room	作業領域の周囲500 mmの帯で、部屋の中にある範囲
 The baselines changed meanwhile	その間にベースラインが変更されました
 The change request is gone	変更依頼はもうありません
 The changes are written in English.	変更内容は英語で書かれています。
@@ -2605,6 +2781,14 @@ The coordinates start from the page origin again	座標は再びページの原�
 The copy is created from the state saved on the project server. Changes other users have not saved yet are not part of it. Sessions, locks and access rights are not copied; the original stays as it is.	コピーはプロジェクトサーバーに保存されている状態から作成されます。他のユーザーがまだ保存していない変更は含まれません。セッション、ロック、アクセス権はコピーされません。元のプロジェクトはそのままです。
 The crossed wires get free cores of the cable in order	横切った電線にケーブルの空き心線が順番に割り当てられます
 The current page belongs to option {}.	現在のページはオプション {} に属しています。
+The darkest point on the edges of the band half as wide as the route: half of what the centre line asks for	経路の半分の幅の帯の縁で最も暗い点: 中心線が求める値の半分
+The day, the time and the sky the daylight at a moment is shown at, and where the sun stands then	ある時刻の昼光を表示する日、時刻、空と、そのときの太陽の位置
+The daylight factor half of the working plane has to reach under an overcast sky; 0: that of the use	曇天下で作業面の半分が達する必要のある昼光率。0: 用途の値
+The daylight glare probability (DGP) at the seat where the windows glare most, and how it is felt	窓が最もまぶしい席での昼光グレア確率(DGP)と、その感じ方
+The daylight glare probability (DGP) of the windows the observer sees, and how it is felt	観測者に見える窓の昼光グレア確率(DGP)と、その感じ方
+The daylight of the rooms over the year of weather of the plot is calculated sky patch by sky patch; the lighting view and the pane of the year show it when it is done.	部屋の年間の昼光は、敷地の年間気象に基づき、天空パッチごとに計算されます。完了すると照明ビューと年間ペインに表示されます。
+The daylight of the rooms over the year of weather of the plot: the share of the hours of use in which it alone reaches the required illuminance, the hours too dark and too bright, the hours of sun, and every hour of the year of the room picked	敷地の年間気象に基づく部屋の昼光: 昼光だけで必要照度に達する使用時間の割合、暗すぎる時間と明るすぎる時間、日照時間、そして選んだ部屋の1年の各時間
+The days from left to right, the hours of each from the bottom up, in the colours of the illuminance on average over the working plane; the lines mark the hours of use	左から右へ日、各日の時間を下から上へ、作業面の平均照度の色で表示。線は使用時間を示します
 The device or junction box of the circuit the cable of the next device comes from: a circuit branches there	次の機器のケーブルの接続元となる回路の機器またはジャンクションボックス：回路はそこで分岐します
 The devices do not fit onto the rail	デバイスがレールに収まりません
 The devices of the simulation with their state, voltage and current, and the scenarios of the project	シミュレーションのデバイスとその状態、電圧、電流、およびプロジェクトのシナリオ
@@ -2624,7 +2808,13 @@ The file could not be imported as parts.	ファイルを部品としてインポ
 The file is none of the formats parts are read from: CSV, JSON, BMEcat, EPLAN XML, EDZ or the ZIP package of an enclosure configurator.	このファイルは、部品を読み込める形式（CSV、JSON、BMEcat、EPLAN XML、EDZ、エンクロージャーコンフィギュレーターの ZIP パッケージ）のいずれでもありません。
 The format changed while this dialog was open. Reopen it to edit the format.	このダイアログを開いている間に書式が変更されました。書式を編集するには開き直してください。
 The format is empty: add its first part.	書式は空です。最初の部分を追加してください。
+The glare rating of the luminaires at the seat where they glare most	照明器具が最もまぶしい席でのグレア評価
 The horizontal wire	水平の配線
+The hours of a year the room is in use, by its use	部屋が使われる1年の時間数(用途による)
+The hours of a year the sun shines on the working plane through the bare windows: on average over its points, and at the point with the most	窓がむき出しのとき太陽が作業面に当たる1年の時間数: その点の平均と、最も多い点
+The hours of use with the blinds as they are set	設定どおりのブラインドでの使用時間
+The illuminance outside that half of the daylight hours of a year reach at the place; 0: not known, the rooms ask for the daylight factor of their use	その場所で1年の昼光時間の半分が達する屋外照度。0: 不明、部屋は用途の昼光率を求めます
+The illuminance under the open, overcast sky at which the rooms are shown with their luminaires and the daylight together	部屋を照明器具と昼光を合わせて表示する、開けた曇天下の照度
 The input reads its connection again, the output follows the program	入力は再び接続から値を読み取り、出力はプログラムに従います
 The installation file {} could not be read and switches nothing	インストールファイル {} を読み込めないため、何も切り替わりません
 The installation file {} has a value of update_check OpenECraft does not know: {}	インストールファイル {} の update_check に OpenECraft の知らない値があります: {}
@@ -2633,7 +2823,11 @@ The items are selected and moved together	アイテムはまとめて選択、�
 The items selected on the page go along with the request	ページで選択した項目がリクエストに添付されます
 The key {} cannot be written in a format.	キー {} は書式に書けません。
 The last save failed: {}. Your changes are not saved on the project server; the automatic save tries again.	最後の保存に失敗しました: {}。変更はプロジェクトサーバーに保存されていません。自動保存が再試行します。
+The level whose rooms the lighting view shows, or all levels beside each other	照明ビューが部屋を表示するレベル、または全レベルを並べて
 The levels of the pages grouped by structure: navigator, PDF bookmarks, table of contents and sorting. Without levels the pages are grouped by their whole designation.	構造でグループ化したページのレベル: ナビゲーター、PDF ブックマーク、目次、並べ替え。レベルがない場合、ページは識別子全体でグループ化されます。
+The light distribution of its part	その部品の配光
+The light of the rooms is calculated in the background; until then the lighting view shows their earlier results.	部屋の光はバックグラウンドで計算されます。それまで照明ビューには以前の結果が表示されます。
+The light of the rooms is calculated whenever they change; while it is calculated this stops it, and starts it again for the rooms left out	部屋が変更されるたびに光が計算されます。計算中にこれを押すと停止し、省かれた部屋について再開します
 The linked file changed since it was read	リンクされたファイルは読み込み後に変更されました
 The linked file is not found; the embedded copy is drawn	リンクされたファイルが見つかりません。埋め込みコピーを描画します
 The list changed since it was shown	一覧は表示後に変更されました
@@ -2677,9 +2871,11 @@ The pages, page templates, plot frames and page types that chose it get the defa
 The part of the placed symbol could not be assigned.	配置したシンボルの部品を割り当てられませんでした。
 The part picture is no longer in the symbol	部品画像はもうシンボルにありません
 The parts database is shared by all projects. Parts are copied into a project when they are assigned to a device.	部品データベースはすべてのプロジェクトで共有されます。部品はデバイスに割り当てられたときにプロジェクトにコピーされます。
+The plane C0 of its light distribution turns with it	その配光の C0 面も一緒に回転します
 The plastic cover of the panel; without it the frame, the rails and the wiring behind it are seen	パネルの樹脂カバー。外すとフレーム、レール、その奥の配線が見えます
 The plastic covers of all panels of the field grid of this enclosure	この筐体のフィールドグリッドの全パネルの樹脂カバー
 The plastic covers of all panels of the field grids of every enclosure	すべての筐体のフィールドグリッドの全パネルの樹脂カバー
+The plot has no year of weather: read a weather file of its place, or have a year made up for it	敷地に年間気象がありません: その場所の気象ファイルを読み込むか、年を作ってください
 The plugin Buildings is switched off	プラグイン 建物はオフです
 The plugin Devices is switched off	プラグイン「デバイス」はオフです
 The plugin Field wiring is switched off	フィールド配線のプラグインがオフになっています
@@ -2705,6 +2901,7 @@ The project data of {} is locked by {}: nothing can be copied into it.	{} のプ
 The project database needs the desktop version: the browser cannot search folders.	プロジェクトデータベースにはデスクトップ版が必要です。ブラウザーではフォルダーを検索できません。
 The project folder has a new project ID	プロジェクトフォルダーに新しいプロジェクト ID が付きました
 The project has no reference drawings	プロジェクトに参照図面はありません
+The project has no rooms	プロジェクトに部屋がありません
 The project is analysed and checked in the background; the results shown are those of an earlier state until that ends. After pages, devices or wires were added or deleted, the views that need the analysis stay empty until it is done.	プロジェクトはバックグラウンドで分析およびチェックされます。終了するまで、表示中の結果は以前の状態のものです。ページ、デバイス、またはワイヤを追加または削除した後、分析が必要なビューは完了するまで空のままです。
 The project is checked in a worker beside the page; the results shown are those of an earlier state until it ends. After pages, devices or wires were added or deleted, messages that point at a place are hidden until the project is checked again.	プロジェクトはページの横の worker でチェックされます。終了するまで、表示中の結果は以前の状態のものです。ページ、デバイス、またはワイヤを追加または削除した後は、場所を指すメッセージはプロジェクトが再度チェックされるまで非表示になります。
 The project server does not answer: changes are not saved on it until the connection is back	プロジェクトサーバーが応答しません：接続が戻るまで変更はサーバーに保存されません
@@ -2723,7 +2920,11 @@ The report Duct and rail totals (stock bars) lists the bars of the busbar system
 The report as tables and report pages	表とレポートページとしてのレポート
 The report block has changed	レポートブロックが変更されました
 The ribbon with the File tab replaces the menus; Ctrl+Shift+P finds any command.	ファイルタブ付きのリボンがメニューに代わります。Ctrl+Shift+P で任意のコマンドを検索できます。
+The room has no window to the sky	部屋に空に面する窓がありません
+The room or luminaire picked in the lighting view: use, required illuminance, working plane and reflectances of a room; place, suspension, turn and light of a luminaire	照明ビューで選んだ部屋または照明器具: 部屋の用途、必要照度、作業面、反射率、照明器具の位置、吊り下げ、回転、光
+The rooms of a level with their luminaires and the calculated illuminance as a map; luminaires on the ceiling are moved here	レベルの部屋とその照明器具、および計算された照度のマップ。天井の照明器具はここで移動します
 The rooms of the level side by side; click the level again for all of the plant	階の部屋を並べて表示。もう一度階をクリックすると設備全体
+The rooms with the illuminance and uniformity asked for and reached; a click shows the room	求められた照度と均斉度、および達成した値を持つ部屋。クリックすると部屋が表示されます
 The second fault is checked at the line-to-earth voltage	二重地絡は対地電圧でチェックされます
 The selected device is highlighted on every page: a coil with all its contacts, the other functions of the device	選択したデバイスをすべてのページで強調表示します: コイルとそのすべての接点、デバイスのその他の機能
 The selected devices side by side on the selected rail, from its left end	選択したデバイスを、選択したレール上に左端から並べて配置します
@@ -2732,31 +2933,53 @@ The service answered with an error: {}	サービスがエラーを返しまし�
 The service cannot be reached: {}	サービスに接続できません: {}
 The service is busy or the limit of the account is reached ({}): {}	サービスが混み合っているか、アカウントの上限に達しました ({}): {}
 The service refused the key ({}): {}	サービスがキーを拒否しました ({}): {}
+The share of the daylight that dirt leaves on the glass of the windows: 0.9 for windows that are cleaned, 1 for clean glass	窓のガラスに汚れが残す昼光の割合: 清掃される窓は 0.9、きれいなガラスは 1
+The share of the fabric that is openings: there the light goes straight on, and the sun with it	生地の開口部の割合: そこを光がそのまま通り、太陽もそのまま通ります
+The share of the hours of use in which the daylight alone reaches the required illuminance, on average over the working plane	昼光だけで必要照度に達する使用時間の割合、作業面の平均
+The share of the hours of use with disturbing glare from the windows – a daylight glare probability above 0.40 – at the seat with the most	最も条件の悪い席で、窓からの不快なグレア(昼光グレア確率が0.40超)がある使用時間の割合
+The share of the hours of use with less than 100 lx of daylight, over all points of the working plane	作業面のすべての点で、昼光が100 lx未満である使用時間の割合
+The share of the hours of use with more than 3000 lx of daylight, over all points of the working plane	作業面のすべての点で、昼光が3000 lxを超える使用時間の割合
+The share of the light that is left with aged lamps and dirty surfaces	ランプの劣化と表面の汚れの後に残る光の割合
+The share of the light the fabric lets through in all	生地が全体として通す光の割合
+The share of the light the glass lets through (light transmittance)	ガラスが通す光の割合(光透過率)
+The share of the light the slats reflect	スラットが反射する光の割合
+The share of the opening its frame and bars take	枠と桟が占める開口部の割合
+The share of the working plane where the daylight alone is enough in at least half of the hours of use	使用時間の少なくとも半分で昼光だけで足りる作業面の割合
 The side of {} is open	{} の側面は開放されています
 The standard {} has a template of this name: choose another name	規格 {} にこの名前のテンプレートがあります。別の名前を選んでください
 The state of the save shows in the status bar and in the Project server pane: saved, not saved yet, saving, waiting for the server, failed or partly saved. The local recovery copy is kept besides; it is no save on the project server.	保存の状態はステータスバーとプロジェクトサーバーのペインに表示されます: 保存済み、未保存、保存中、サーバー待ち、失敗、一部保存。ローカル復元コピーは別に保持されますが、プロジェクトサーバーへの保存ではありません。
 The states of the devices and the values at the probes over the time of the simulation	シミュレーション時間に沿ったデバイスの状態と測定点の値
 The status bar counts the coordinates in steps of the grid instead of mm	ステータスバーは座標を mm ではなくグリッドの刻みで数えます
 The step of the arrow keys that move the selection: the grid size or a step of its own	選択範囲を動かす矢印キーの増分：グリッドサイズまたは独自の値
+The sun does not rise or set on this day	この日は太陽が昇りも沈みもしません
+The sun is below the horizon	太陽は地平線の下にあります
+The sun is seen from a seat	席から太陽が見えます
 The symbol is no longer in the library	シンボルはもうライブラリにありません
 The symbol is placed in the project	シンボルはプロジェクト内で使用されています
 The system does not tell where the windows are: copy the page with its right-click menu › Copy to project.	システムがウィンドウの位置を通知しません。ページの右クリック メニュー › プロジェクトへコピー でコピーしてください。
 The target languages changed meanwhile	その間にターゲット言語が変更されました
 The terminal parts name no end brackets or end plates (tech data End bracket, End plate).	端子部品にエンドクランプまたはエンドカバーの指定がありません (技術データ End bracket、End plate)。
 The text has an error: correct it on the Text tab to edit its elements.	テキストにエラーがあります。要素を編集するには「テキスト」タブで修正してください。
+The time on the clocks of the place: drag it through the day	その場所の時計の時刻: 1日の中でドラッグして動かします
 The timing diagram follows this value now	タイムチャートでこの値の追跡を開始しました
+The unified glare rating (UGR) of the luminaires at the seat where they glare most	照明器具が最もまぶしい席での統一グレア評価(UGR)
+The unified glare rating (UGR) of the luminaires the observer sees, as new	観測者に見える照明器具の統一グレア評価(UGR)、新規として
 The update failed	更新に失敗しました
 The vertical wire	垂直の配線
 The web version is updated on its server.	Web 版はそのサーバー上で更新されます。
 The wire tool routes around symbols and other wires	電線ツールはシンボルや他の電線を回避してルートを決めます
+The wires after its poles (1 to 2, 3 to 4, N to N') take the potential before them, with its colour and cross-section: the wire after a circuit breaker is still L1	極の後の電線（1 から 2、3 から 4、N から N'）は、その前の電位を色と断面積とともに引き継ぎます：遮断器の後の電線は L1 のままです
 The wires get the free cores of the cable in order (left to right)	電線にはケーブルの空き心線が順番に (左から右へ) 割り当てられます
 The wires of the connection take these values again	接続の電線がこれらの値を再び引き継ぎます
+The year of the room is calculated sky patch by sky patch	部屋の年は天空パッチごとに計算されます
+The year of weather of the plot: read from a weather file (EPW), made up of typical days for its place, or taken away again	敷地の年間気象: 気象ファイル(EPW)から読み込むか、その場所の典型的な日で作るか、再び取り除きます
 Their places, sizes and busbars are set in the Buildings pane.	位置、寸法、ブスバーは建物ペインで設定します。
 Theme	テーマ
 There are several planned devices {} in the segment: change the tag of one of them	セグメントに計画済みデバイス {} が複数あります。いずれかのタグを変更してください
 There are several segments {}: rename one of them	セグメント {} が複数あります。いずれかの名前を変更してください
 These options came along without their configurator condition, which the target does not have or does not meet: {}	これらのオプションは構成条件なしでコピーされました。コピー先にその条件がないか、条件を満たしていません: {}
 These settings are edited in their panes:	これらの設定は各ペインで編集します:
+They stay and shine with the field; otherwise the field takes their place	それらは残り、フィールドとともに点灯します。省略時: フィールドがそれらの代わりになります
 Thickness	厚さ
 Thinner air needs more air flow	空気が薄いほど多くの風量が必要です
 This format is saved when the property is saved in the property database.	この書式は、プロパティデータベースでプロパティを保存したときに保存されます。
@@ -2776,6 +2999,7 @@ Three-phase short-circuit current at the supply point	電源供給点での三�
 Tilt	傾斜角
 Time for the way	行程の時間
 Time span	時間範囲
+Time zone	タイムゾーン
 Time: {} s	時間: {} s
 Timing diagram	タイムチャート
 Timing diagram (SVG)	タイムチャート (SVG)
@@ -2789,6 +3013,8 @@ Title or standard, e.g. VDE 0100-600	タイトルまたは規格 (例: VDE 0100-
 To do	未完了
 Toggle corner direction while drawing wires	電線描画中にコーナーの向きを切り替え
 Toggle routing around symbols (wire tool)	シンボル回避ルーティングの切り替え (電線ツール)
+Too bright	明るすぎる
+Too dark	暗すぎる
 Top edges	上端
 Top left	左上
 Top right	右上
@@ -2796,6 +3022,7 @@ Total selectivity	完全選択遮断
 Touch screen	タッチスクリーン
 Transfer project parts to database	プロジェクト部品をデータベースに転送
 Translate the project texts; documentation per language	プロジェクトテキストを翻訳します。言語ごとのドキュメント
+Transmittance	透過率
 Try again	再試行
 Turn about the vertical, counter-clockwise seen from above (90 °: the fronts face to the right)	鉛直軸まわりの回転 (上から見て反時計回り、90 °: 正面が右向き)
 Turn along a vertical conductor	垂直な導体に沿って回転
@@ -2809,8 +3036,13 @@ Two leaves, each hinged at its outer edge; devices on the door go with the leaf 
 Two wires must meet here at a right angle. With Auto-connect on, connection points facing its arms are wired to it.	ここで2本の接続線が直角に交わる必要があります。自動接続が有効なとき、その側に向き合う接続点がここへ配線されます。
 Type a command of the editor or of a plugin by its name or a short alias (l line, rec rectangle, sa save) in the status bar and press Enter	ステータスバーにエディターまたはプラグインのコマンドを名前または短いエイリアス (l 線、rec 四角形、sa 保存) で入力して Enter キーを押します
 Type a point and press Enter: x y in mm from the base point, @dx dy relative to the last point, @length<angle (degrees) or !x y on the page; it acts like a click of the current tool	点を入力して Enter：基点からの x y（mm）、前の点からの @dx dy、@長さ<角度（度）またはページ上の !x y；現在のツールのクリックと同じ働き
+Typed	入力
+Typical days	典型的な日
 U {} / {} / {} V, I {} A, {} kWp	U {} / {} / {} V、I {} A、{} kWp
+UGR at most {}	UGR 最大 {}
+UGR {}, at most {}	UGR {}、最大 {}
 UI scale	UI の拡大率
+UTC {} h	UTC {} 時間
 Understood	了解
 Undo brings it back.	元に戻すで復元できます。
 Undo list	元に戻す一覧
@@ -2894,11 +3126,15 @@ Voltage: {} V DC	電圧: {} V DC
 WGS 84, written into the site of IFC exports	WGS 84。IFC エクスポートの敷地に書き込まれます
 Waiting for the model…	モデルを待っています…
 Waiting for the server	サーバー待ち
+Wall {}, {}	壁 {}、{}
 Wall {}, {} m: drag to move it, a double-click shows it to equip it	壁 {}、{} m: ドラッグで移動、ダブルクリックで表示して取り付け
 Wall {}, {} m: the wall shown in the wall view (highlighted); drag to move it	壁 {}、{} m: 壁ビューに表示中の壁 (強調表示)、ドラッグで移動
+Wall {}, {}, to another room	壁 {}、{}、隣の部屋へ
 Wall-mounted part	壁取付部品
 Walls	壁面
 Walls and ceiling	壁と天井
+Weather	気象
+Weather file …	気象ファイル…
 Web at cutouts	切り欠きの残し幅
 Web between holes	穴間の残し幅
 Welcome to OpenECraft	OpenECraft へようこそ
@@ -2918,6 +3154,7 @@ Where	位置
 Where it is on its way; drag to put it there by hand	行程上の現在位置。ドラッグすると手動でその位置に移動できます
 Where neither wire has a termination chosen for it	どちらの電線にも端末処理が選ばれていない場合
 Where the drawing's origin lies	図面の原点の位置
+Where the observer is in the floor plan of the room	観測者が部屋の平面図で立つ位置
 Where the point is in the plant; y: its height above the ground level of the plant	設備内の点の位置。y：設備の地盤面からの高さ
 Where the roof was clicked in the 3D view	3D ビューで屋根をクリックした位置
 Where the structure of the device comes from: aspects equal to the structure around the symbol are inherited and follow when it moves into or out of a structure box; other aspects are the device's own and stay.	デバイスの構造の由来: シンボル周囲の構造と等しいアスペクトは継承され、構造ボックスへの出し入れに追従します。その他のアスペクトはデバイス固有のもので、変わりません。
@@ -2941,6 +3178,7 @@ Window macros inserted from now on are recorded as macro boxes.	今後挿入す�
 Window macros placed on the pages (not printed)	ページに配置されたウィンドウマクロ (印刷されません)
 Window {}	ウィンドウ {}
 Windows	ウィンドウ
+Windows of the room	部屋の窓
 Wire colour	電線の色
 Wire crossings	配線の交差
 Wire crossings…	配線の交差…
@@ -2966,6 +3204,7 @@ Wires, open cable ducts, walls in front and the other settings of Layout space �
 Wiring assistant: checklist of the wires with 3D view and progress (tablet: open the web app with #wiring)	配線アシスタント: 3D ビューと進捗付きの電線チェックリスト (タブレット: #wiring で Web アプリを開く)
 Wiring space between devices and ducts	デバイスとダクトの間の配線スペース
 With a user account of the server; replaces the access token	サーバーのユーザーアカウントを使用 (アクセストークンの代わり)
+With daylight	昼光あり
 With everything below it	下位のすべてを含む
 With its middle where the roof was clicked in the 3D view	中心を 3D ビューで屋根をクリックした位置に置く
 With the current pages; the approvals so far become void	現在のページで再提出します。これまでの承認は無効になります
@@ -2981,6 +3220,7 @@ Work area {}	作業領域 {}
 Work areas	作業領域
 Workbench	作業台
 Working	動作中
+Working plane with it in half of the hours	その時間の半分でそれがある作業面
 Workspaces	ワークスペース
 Workspaces for the schematic, the panel layout, the wiring and mounting assistants, the review and the pre-planning.	回路図、盤レイアウト、配線と取付のアシスタント、レビュー、事前計画のためのワークスペース。
 Wrap width (mm)	折り返し幅 (mm)
@@ -2989,6 +3229,8 @@ Writes the program into the project; a running simulation starts at rest with it
 Writing…	書き込み中…
 X {}  Y {} mm · {}	X {}  Y {} mm · {}
 YYYY-MM-DD	YYYY-MM-DD
+Year	年
+Year of weather of {} read	{} の年間気象を読み込みました
 You may only view this project.	このプロジェクトは閲覧のみ可能です。
 You may only view {}: nothing can be copied into it.	{} は閲覧のみ可能です。ここには何もコピーできません。
 You may review this project: comments, markup and approvals, no other changes.	このプロジェクトはレビューのみ可能です: コメント、マークアップ、承認のみで、その他の変更はできません。
@@ -3026,6 +3268,7 @@ e.g. CAB1, FIELD	例: CAB1、FIELD
 e.g. EFS	例: EFS
 e.g. HALL1, PLANT2	例: HALL1、PLANT2
 e.g. IEC 61355-1 (DCC)	例: IEC 61355-1 (DCC)
+e.g. LBU	例: LBU
 e.g. Motors / Star-delta	例: モーター / スターデルタ
 e.g. NAME=Pump; POWER={POWER}	例: NAME=Pump; POWER={POWER}
 e.g. PRD, UTIL	例: PRD、UTIL
@@ -3037,6 +3280,7 @@ e.g. corp:Engineering	例: corp:Engineering
 e.g. customer, ERP, PLM	例: 顧客、ERP、PLM
 e.g. cutout too small, part missing	例: 切り欠きが小さすぎる、部品が不足している
 e.g. de, fr, it	例: de、fr、it
+e.g. light blue	例: 水色
 e.g. round(POWER_KW * 2, 1)	例: round(POWER_KW * 2, 1)
 e.g. wire too short, terminal missing	例: 電線が短すぎる、端子がない
 empty	空
@@ -3092,6 +3336,7 @@ the device before it	前の機器
 the project data (page list, devices, settings)	プロジェクトデータ (ページリスト、デバイス、設定)
 then	結果
 unsaved	未保存
+used {} times	{} 回使用
 value set…	値セット…
 vertical	垂直
 with bus cables	バスケーブル付き
@@ -3106,6 +3351,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {}  x {} mm, z {} mm, turned {} °	{}  x {} mm、z {} mm、回転 {} °
 {}  ›  page {}	{}  ›  ページ {}
 {} % (limit {} %)	{} % (上限 {} %)
+{} % of the hours of use	使用時間の {} %
 {} (and {} more)	{} (ほか {} 件)
 {} (archive)	{} (アーカイブ)
 {} (built-in)	{} (組み込み)
@@ -3139,6 +3385,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} already exists on the project server.	{} はプロジェクトサーバーに既に存在します。
 {} are not project files: drop a project file (.oec, .oecz) to open one, a folder opens with File › Open	{} はいずれもプロジェクトファイルではありません: プロジェクトファイル (.oec, .oecz) をドロップすると開きます。フォルダーはファイル › 開く で開きます
 {} are not projects: drop a project file or folder to open one	{} はいずれもプロジェクトではありません: プロジェクトファイルまたはフォルダーをドロップすると開きます
+{} at {}, {}	{}、{} 時 {}
 {} attached to {}	{} を {} に連結しました
 {} bundles, {} branch points	束 {} 個、分岐点 {} 個
 {} bundles, {} branch points, {} cable ties	束 {} 個、分岐点 {} 個、結束バンド {} 本
@@ -3197,15 +3444,20 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} fits on another face of this enclosure: {}	{0} はこのエンクロージャーの別の面に適合します: {1}
 {} follows the PLC again	{} は再び PLC に従います
 {} found	{} 件見つかりました
+{} from {} to {} o'clock: {} lx	{} {} ～ {} 時: {} lx
 {} function texts copied	機能テキストを {} 件コピーしました
 {} generated pages in the project (changes on them are replaced)	プロジェクト内の生成されたページ {} 件 (ページ上の変更は置き換えられます)
 {} grants on the project	プロジェクトに対する付与 {} 件
+{} h	{} 時間
+{} h of sunshine, {} kWh/m² a year on the ground	日照 {} 時間、地面で年間 {} kWh/m²
+{} h, at most {} h	{} 時間、最大 {} 時間
 {} has no function with a symbol; assign it to a device in its properties	{} にはシンボル付きの機能がありません。デバイスのプロパティでデバイスに割り当ててください
 {} has no page to copy the objects onto.	{} にはオブジェクトのコピー先となるページがありません。
 {} has tripped at {} A	{} が {} A でトリップしました
 {} has unsaved changes. Discard them?	{} には未保存の変更があります。破棄しますか?
 {} imported into the parts database and added as enclosure {}	{0} を部品データベースにインポートし、エンクロージャー {1} として追加しました
 {} imported into the parts database and placed as {}	{} を部品データベースにインポートし、{} として配置しました
+{} in emergency operation	非常時の {}
 {} in {}	{1} 内の {0}
 {} installation plan pages added	設置図ページを {} 件追加しました
 {} is in the schematic: cable {} from {}	{} は回路図にあります：ケーブル {}、接続元 {}
@@ -3225,6 +3477,9 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} items selected	{} 個の要素を選択
 {} items, {} %	{} 個のアイテム、{} %
 {} links created, {} function texts copied	{} 件のリンクを作成し、{} 件の機能テキストをコピーしました
+{} lm	{} lm
+{} lm, an emergency luminaire: dark while the mains are there	{} lm、非常用照明器具: 商用電源がある間は消灯
+{} m of the route lie outside the rooms of its level or in furniture and are not calculated	経路のうち {} m はレベルの部屋の外か家具の中にあり、計算されません
 {} m of {} m wired	{} m / {} m 配線済み
 {} m: {} m east, {} m north, {}° from north	{} m：東へ {} m、北へ {} m、北から {}°
 {} macro boxes updated	{} 個のマクロボックスを更新しました
@@ -3303,6 +3558,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} symbols and {} wires generated on page {}	ページ {2} にシンボル {0} 個と電線 {1} 本を生成しました
 {} takes a number: set it in the PLC program pane	{} は数値を取ります: PLC プログラムのペインで設定してください
 {} texts changed	{} 件のテキストを変更しました
+{} to {} o'clock, {} h a year	{} ～ {} 時、年間 {} 時間
 {} translations imported	{} 件の翻訳をインポートしました
 {} undo steps	元に戻すステップ {} 個
 {} unused entries removed	{} 件の未使用のエントリを削除しました
@@ -3333,6 +3589,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} – {} of {} placed	{} – {}/{} 配置済み
 {}, freestanding	{}、野立て
 {}, {} (copy of {}, revision {})	{}、{} ({} のコピー、リビジョン {})
+{}: a year made up of typical days	{}: 典型的な日で作った年
 {}: click to show its floor plan	{}：クリックで平面図を表示
 {}: copied to {}	{}: {} にコピーしました
 {}: crimp together with the wire to {}	{}: {} への電線と一緒に圧着
@@ -3342,6 +3599,8 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {}: nothing to change	{}: 変更なし
 {}: pin {}	{}: ピン {}
 {}: strip {} mm, {}	{}：被覆除去 {} mm、{}
+{}: the daylight of every hour of the year	{}: 1年の各時間の昼光
+{}: the year of {}	{}: {} の年
 {}: {} addresses changed	{}: {} 個のアドレスを変更しました
 {}: {} changes in the open project (not saved yet)	{}: 開いているプロジェクトで {} 件の変更 (未保存)
 {}: {} changes saved	{}: {} 件の変更を保存しました

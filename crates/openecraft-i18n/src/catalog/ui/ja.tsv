@@ -65,6 +65,7 @@ Generate from function template	機能テンプレートから生成
 Group by	グループ化
 Hides this form and takes a screenshot of the window as it is now	このフォームを隠し、現在のウィンドウのスクリーンショットを撮ります
 Identifying letter of devices using this part (K, Q, S …)	この部品を使用するデバイスの識別文字 (K、Q、S …)
+Import LDT / IES…	LDT / IES を読み込み…
 Import STL / OBJ / STEP / IGES / IFC / JT…	STL / OBJ / STEP / IGES / IFC / JT をインポート…
 Import SVG…	SVG をインポート…
 Import its model…	モデルをインポート…
@@ -75,6 +76,7 @@ Isometric view, everything shown	等角ビュー、すべて表示
 It connects only to the parts server you name, which receives your requests, your sign-in and the parts you save. Its operator has a privacy notice of their own.	ご自身が指定した部品サーバーにのみ接続し、そのサーバーはリクエスト、サインイン情報、および保存した部品を受け取ります。その運営者には独自のプライバシーに関する通知があります。
 It only works attached to one of the parts it fits; the project check reports it on a device without such a part	適合する部品のいずれかに取り付けた場合にのみ機能します。そのような部品のない機器ではプロジェクトチェックが報告します
 Largest conductor the clamp takes (0: not known)	端子が接続できる最大の導体（0：不明）
+Light distribution (LDT, IES)	配光 (LDT、IES)
 Links of the catalog {}	カタログ {} のリンク
 Loaded the library {}	ライブラリ {} を読み込みました
 Loaded {} parts (revision {})	{} 個の部品を読み込みました (リビジョン {})
@@ -155,6 +157,7 @@ Technical details	技術情報
 The 2D front view is used in the panel front view and on mounting layout pages, the 3D model in the 3D panel view. Both are fitted to the mounting data (width × height × depth).	2D 正面図は盤の正面図と取付図ページで、3D モデルは盤の 3D ビューで使用されます。どちらも取付データ (幅 × 高さ × 奥行き) に合わせられます。
 The address of the server and your settings are kept in your user folder on this computer; the access token and your password are not stored.	サーバーのアドレスと設定は、このコンピューターのユーザーフォルダーに保存されます。アクセストークンとパスワードは保存されません。
 The editor connects only to the servers you set up: parts servers, project servers, the EPLAN Data Portal and Autodesk Vault receive your requests, your sign-in and what you save to them. Their operators have privacy notices of their own.	エディターは、ご自身が設定したサーバーにのみ接続します。部品サーバー、プロジェクトサーバー、EPLAN Data Portal および Autodesk Vault は、リクエスト、サインイン情報、およびそこに保存した内容を受け取ります。これらの運営者には、それぞれ独自のプライバシーに関する通知があります。
+The file of the manufacturer with the light a luminaire sends in every direction; the lighting calculation uses it	照明器具があらゆる方向に出す光を含むメーカーのファイル。照明計算がそれを使います
 The model ({} × {} × {}) differs from the mounting data ({} × {} × {}); it is stretched to the mounting data.	モデル ({} × {} × {}) が取付データ ({} × {} × {}) と異なります。モデルは取付データに合わせて伸縮されます。
 The one exception is the preset parts server: the public parts server of the OpenECraft project, https://parts-server.openecraft.org, receives your requests and the IP address of your device when the program connects to it. Enter the address of another parts server to use that one instead.	例外は、あらかじめ設定された部品サーバーだけです。プログラムが OpenECraft プロジェクトの公開部品サーバー https://parts-server.openecraft.org に接続すると、そのサーバーはリクエストとデバイスの IP アドレスを受け取ります。別の部品サーバーを使うには、そのアドレスを入力してください。
 The parts manager sets no cookies. It keeps the address of the server and your settings in the storage of your browser; clearing the site data of the browser removes them. The access token and your password are not stored.	部品マネージャーは Cookie を設定しません。サーバーのアドレスと設定はブラウザーのストレージに保持され、ブラウザーのサイトデータを消去すると削除されます。アクセストークンとパスワードは保存されません。
@@ -202,6 +205,7 @@ no 2D model	2D モデルなし
 no mounting data	取付データなし
 no size given – the plate keeps 25 mm from the edges	サイズ指定なし – 板は端から 25 mm 離れます
 none – a box of the mounting dimensions is drawn	なし – 取付寸法の直方体が描画されます
+none – a luminaire is calculated from its luminous flux, shining evenly downwards	なし – 照明器具は光束から、下向きに均一に照らすものとして計算されます
 none – a plain rectangle is drawn	なし – 単純な四角形が描画されます
 none – the enclosure has no mounting plate	なし – エンクロージャーに取付板はありません
 only needed for uploads	アップロードにのみ必要
@@ -215,6 +219,7 @@ up to {} mm²	{} mm² まで
 {} changes of part {}	部品 {1} の変更 {0} 件
 {} connection points	{} 個の接続ポイント
 {} favorites	お気に入り {} 件
+{} lm, up to {} cd, {} planes × {} angles	{} lm、最大 {} cd、{} 平面 × {} 角度
 {} mm above	上 {} mm
 {} mm below	下 {} mm
 {} mm in front	前 {} mm
@@ -225,11 +230,11 @@ up to {} mm²	{} mm² まで
 {} wires per connection point	接続ポイントあたり {} 本の電線
 {} × {} mm, {} elements	{} × {} mm、{} 個の要素
 {} × {} mm, {} elements, from the EPLAN macro of the part	{} × {} mm、{} 個の要素、部品の EPLAN マクロから
-{} × {} × {} mm	{} × {} × {} mm
 {} × {} × {} mm, {} triangles	{} × {} × {} mm、{} 個の三角形
 {}, {} wires per connection point	{}、接続ポイントあたり {} 本の電線
 {}: 2D front view with {} elements assigned to {}	{0}: {1} 個の要素を持つ 2D 正面図を {2} に割り当てました
 {}: 3D model with {} triangles ({} × {} × {} mm) assigned to {}	{0}: {1} 個の三角形 ({2} × {3} × {4} mm) を持つ 3D モデルを {5} に割り当てました
+{}: light distribution with {} lm assigned to {}	{}: {} lm の配光が {} に割り当てられています
 {}: mounting plate of {} × {} mm for {}	{0}: {3} の取付板 {1} × {2} mm
 {}: the model ({} × {} × {} mm) does not fit into {} as its mounting plate	{0}: モデル ({1} × {2} × {3} mm) は取付板として {4} に収まりません
 ★ Favorites	★ お気に入り

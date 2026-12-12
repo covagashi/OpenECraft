@@ -6,6 +6,7 @@
 12 · Connectors, pin-outs and ribbon cables	12 · 连接器、引脚分配和排线
 16 · Office building with roof, stair and installation	16 · 带屋顶、楼梯和安装的办公楼
 18 · Cabinet with a plate on stand-offs	18 · 带支座上的板的机柜
+19 · Office lighting	19 · 办公室照明
 19-inch parts are mounted from the front or the rear of a rack, not on the {}	19 英寸部件从机架的正面或背面安装，不能安装在：{}
 2 · Relay with self-holding contact	2 · 带自锁触点的继电器
 3 · Star-delta motor starter	3 · 星三角启动器
@@ -18,24 +19,34 @@
 7 · Revisions, review and change requests	7 · 修订、审查和变更请求
 8 · Control cabinets in a line-up	8 · 并柜排列的控制柜
 9 · Electrical room	9 · 电气室
+< 10	< 10
+A blind is lowered by 0 to 1 of its window	遮阳帘降下其窗户的 0 到 1
 A corner of the region is no finite number	区域的一个角点不是有限数
 A corner of the region lies more than {} mm from the origin	区域的一个角点距原点超过 {} mm
+A daylight factor lies between 0 and 100 %; 0 takes that of the use	采光系数介于 0 和 100 % 之间；0 采用用途的值
 A device tag must not be empty	设备标识不能为空
+A fabric lets 0 to 1 of the light through, and its openings are at most that	织物透过 0 到 1 的光，其开孔至多为该值
 A harness or a cable accessory shows a tag other than the name of its device	线束或电缆附件显示的标识符与其设备名称不同
 A let line is a variable, not an element	let 行是变量，不是元素
 A letter code has the letters A to Z only: {}	字母代码只能包含字母 A 到 Z：{}
+A limit of the glare rating lies between 10 and 40; 0 takes that of the use	眩光评级的限值介于 10 和 40 之间；0 采用用途的值
+A luminaire turns in steps of 90°	灯具以 90° 为步长旋转
 A name expected at the end of the program	程序末尾应有一个名称
 A name expected instead of {}	此处应为名称，而不是 {}
 A pair the current passes through joins connection point {} to itself	电流通过的一对连接点把连接点 {} 与自身相连
 A pipe run turns at right angles	管道走线只能直角转弯
+A planning aid, not a verification according to a standard: the maintained illuminance of the room from the light distributions of its luminaires and the light its surfaces and its furniture reflect, without daylight	这是规划辅助，而非依据标准的验证：房间的维持照度，由其灯具的配光以及表面和家具反射的光计算得出，不含日光
 A plot boundary has at least three corners	场地边界至少有三个角点
 A port cannot be connected to itself	端口不能连接到自身
+A reflectance lies between 0 and 1	反射率介于 0 和 1 之间
 A region cannot belong to a model option	区域不能属于模型选项
 A region has at most {} corners	区域最多有 {} 个角点
 A region needs at least 3 corners	区域至少需要 3 个角点
 A room goes before or after another room	房间只能移到另一个房间之前或之后
 A section number consists of letters and digits and does not start with 0	分节号由字母和数字组成，且不以 0 开头
 A section number must not be empty or contain a dot	分节号不能为空，也不能包含点
+A task area is at least 100 mm wide and deep	任务区的宽度和深度至少为 100 mm
+A task area lies between the floor and the ceiling at {} mm	任务区位于地面与天花板之间，高度为 {} mm
 A three-phase motor in both directions with interlocked contactors: power and control circuit sized from the motor power, optional report pages	带互锁接触器、可双向运行的三相电机：主电路和控制电路按电机功率选型，可选报表页
 A three-phase motor started in star and run in delta: power and control circuit sized from the motor power, optional report pages	星形启动、三角形运行的三相电机：主电路和控制电路按电机功率选型，可选报表页
 A three-phase motor switched on directly: power and control circuit sized from the motor power, optional terminal diagram, connection list, device list and bill of materials	直接启动的三相电机：主电路和控制电路按电机功率选型，可选端子图、连接列表、设备列表和物料清单
@@ -86,6 +97,9 @@ Ampere-hour meter	安时计
 An ID of client {}, which has no file {} ({} IDs of this client in the files)	客户端 {} 的 ID，但该客户端没有文件 {}（文件中该客户端的 ID 数：{}）
 An address expected instead of {}	此处应为地址，而不是 {}
 An enclosure or panel item shows a tag other than the name of its device	机柜或布局元件显示的标识符与其设备名称不同
+An escape route has at least two points	疏散路线至少有两个点
+An escape route is {} to {} mm wide; a wider one is an open area or several routes	疏散路线宽 {} 至 {} mm；更宽的是开放区域或多条路线
+An observer has to stand in the floor plan of {}	观察者必须位于 {} 的平面图内
 An option cannot hide all pages	选项不能隐藏所有页
 Analog input module	模拟量输入模块
 Analog output module	模拟量输出模块
@@ -99,6 +113,7 @@ Applied directives	适用的指令
 Approval date	批准日期
 Approvals	认证
 Approved by	批准人
+Areas filled with a colour of their own are filled in the colour of their line.	以自身颜色填充的区域将以其线条颜色填充。
 Arms {} and {}	分支{}和{}
 Asset number	资产编号
 Assumed	假定
@@ -117,17 +132,21 @@ Auxiliary function: NO contact, on-delay	辅助功能：常开触点，通电延
 Auxiliary function: changeover	辅助功能：转换触点
 Auxiliary function: main contact	辅助功能：主触点
 Auxiliary relay coil R (JIS)	辅助继电器线圈 R (JIS)
+Average (lx)	平均值 (lx)
 B10d	B10d
 Ball valve	球阀
 Bare conductor	剥线导线
 Bars needed	所需根数
 Basis	依据
+Basis of the calculation	计算依据
+Bathroom	浴室
 Battery	电池
 Battery capacity	电池容量
 Battery storage	电池储能
 Baud rate	波特率
 Baying kit	并柜连接件
 Beacon, rotating	旋转警示灯
+Bedroom	卧室
 Belongs to	属于
 Bends	弯曲
 Between section and page number: nothing or one character that is no letter, digit, blank or /	分节与页码之间：无，或一个非字母、数字、空格且非 / 的字符
@@ -138,6 +157,8 @@ Black box 2 + 2 connections	黑盒 2 + 2 个连接
 Black box 4 + 4 connections	黑盒 4 + 4 个连接
 Black boxes	黑盒
 Black boxes / PLC boxes	黑盒 / PLC 盒
+Blackout blind	遮光帘
+Blinds are lowered at {} of the {} windows to the sky	{} 个通向天空的窗中有 {} 个降下遮阳帘
 Bonding conductor {} refers to the unknown bonding point {}	等电位联结导体 {} 引用了未知联结点 {}
 Bonding conductor {} – {} has no cross-section	等电位联结导体 {} – {} 没有截面积
 Bonding conductor {} – {} has {} mm², at least {} mm² are required	等电位联结导体 {} – {} 为 {} mm²，至少需要 {} mm²
@@ -214,6 +235,7 @@ Cannot delete {}: {}	无法删除 {}：{}
 Cannot read the DWG file: {}	无法读取 DWG 文件：{}
 Cannot read the position switch: {}	无法读取位置开关：{}
 Cannot read the simulation step: {}	无法读取仿真步骤：{}
+Canteen, break room	食堂、休息室
 Capacitive sensor, 2-wire	电容式传感器，2 线制
 Capacitive sensor, 3-wire	电容式传感器，3 线制
 Capacitor	电容器
@@ -261,6 +283,8 @@ Circuit diagrams	电路图
 Circuits, protective devices, switches and terminals labelled	回路、保护装置、开关和端子已标识
 Circular milling	圆周铣削
 Classes of the edition of 2019 after the inherent function: -KF1 relay, -QA1 contactor, -SJ1 push button	2019 版按固有功能划分的类别：-KF1 继电器、-QA1 接触器、-SJ1 按钮
+Classroom	教室
+Clear sky	晴空
 Clip / snap-on	卡扣 / 卡装
 Clockwise	顺时针
 Cloud	云线
@@ -274,6 +298,7 @@ Coils, valves, lamps, heaters and motors	线圈、阀、指示灯、加热器和
 Collision	碰撞
 Column Segment is missing	缺少 Segment 列
 Column {} cannot be changed	列 {} 无法更改
+Commercial kitchen	商用厨房
 Commissioning date	调试日期
 Communication	通信
 Communication and data	通信与数据
@@ -354,6 +379,7 @@ Core {} occurs more than once on cable {}	电缆 {1} 上的芯线 {0} 出现不�
 Cores used	已用芯线
 Cores × cross-section	芯线 × 截面积
 Corner on page {} does not fit its wires: it needs one wire in each of its two directions and no connection point there	第 {} 页上的拐角与其连接线不匹配：需要两个方向各一条连接线，且该处不能有连接点
+Corridor	走廊
 Counter contact NC	计数器触点，常闭
 Counter contact NC, cam operated	计数器触点，常闭，凸轮操作
 Counter contact NO	计数器触点，常开
@@ -399,6 +425,7 @@ DC -	DC -
 DC control circuits should be blue (IEC 60204-1, 13.2.4)	直流控制电路应为蓝色 (IEC 60204-1, 13.2.4)
 DC control circuits should be blue (NFPA 79, 13.2.4)	直流控制电路应为蓝色 (NFPA 79, 13.2.4)
 DC/DC converter	DC/DC 变换器
+DGP {}	DGP {}
 DIN 40719-2 / IEC 61346-2 (older schematics)	DIN 40719-2 / IEC 61346-2（以前的原理图）
 DWG export failed: {}	DWG 导出失败：{}
 Data or antenna outlet	数据或天线插座
@@ -406,6 +433,14 @@ Data outlet	数据插座
 Data sheet	数据表
 Date of the approval of the last revision	最新修订的批准日期
 Date of the last revision	最新修订的日期
+Daylight autonomy {} %, {} % on half of the working plane	采光自主度 {} %，工作面一半为 {} %
+Daylight factor under the overcast sky: {} % on average, {} % on half of the working plane, {} % of it reach what is asked for ({}): {}	阴天天空下的采光系数：平均 {} %，工作面一半为 {} %，其中 {} % 达到要求 ({})：{}
+Daylight factor {} %, {} % on half of the working plane	采光系数 {} %，工作面一半为 {} %
+Daylight on {} at {}, {}: {} lx on average and {} lx at the darkest point of the working plane; on that day the sun shines into the room for {} h	{} {} 时刻，{}：{} lx 平均，工作面最暗点 {} lx；当天阳光照入房间 {} h
+Daylight {} lx with sun, {} lx at the darkest point	日光 {} lx（有阳光），最暗点 {} lx
+Daylight {} lx, {} lx at the darkest point	日光 {} lx，最暗点 {} lx
+Daylight: no window to the sky	日光：没有通向天空的窗
+Daylight: the room has no window to the sky, asked for {}	日光：房间没有通向天空的窗，要求 {}
 Default {} ({})	默认 {} ({})
 Definition	定义
 Degree	度
@@ -422,6 +457,7 @@ Description of the page's document kind (structure management)	页的文档类�
 Description of the page's function (structure management)	页的功能描述（结构标识符管理）
 Description of the page's location (structure management)	页的位置描述（结构标识符管理）
 Designer	设计者
+Desk	办公桌
 Device connection box	设备接线盒
 Device connection diagram	设备连接图
 Device data of {} without symbol or panel item	{} 的设备数据没有符号或布局元件
@@ -529,6 +565,9 @@ Electronic (LSI)	电子式 (LSI)
 Elektroplanung project (.epr)	Elektroplanung 项目 (.epr)
 Element	元素
 Embedded document: attached to this page in the PDF export	嵌入的文档：在 PDF 导出中附加到此页
+Emergency lighting, {} ({}): {} lx at the darkest point, asked for {}: {}	应急照明，{} ({})：最暗点 {} lx，要求 {}：{}
+Emergency operation: no light	应急运行：无光
+Emergency operation: {} lx at the darkest point, {}	应急运行：最暗点 {} lx，{}
 Emergency stop NC	急停 常闭触点
 Emergency stop NC, key reset	急停，常闭，钥匙复位
 Emergency stop NC, pull to reset	急停，常闭，拉出复位
@@ -573,6 +612,15 @@ Environment	环境
 Equipment accessible for operation, inspection and maintenance	设备便于操作、检查和维护
 Equipment and protective measures suit the external influences	设备和保护措施适合外部影响
 Equipment grounding conductors must be green (NFPA 79, 13.2.2)	设备接地导体必须为绿色 (NFPA 79, 13.2.2)
+Escape route {}	疏散路线 {}
+Escape route {}: its brightest point has {} times the light of its darkest in emergency operation, at most {} times is allowed	疏散路线 {}：应急运行时其最亮点的光线是最暗点的 {} 倍，最多允许 {} 倍
+Escape route {}: no emergency luminaire within {} m of a bend ({} of its bends)	疏散路线 {}：转弯处 {} m 内没有应急灯具（其 {} 个转弯）
+Escape route {}: no emergency luminaire within {} m of a door it passes ({} of its doors)	疏散路线 {}：所经过的门 {} m 内没有应急灯具（其 {} 个门）
+Escape route {}: no emergency luminaire within {} m of its exit	疏散路线 {}：其出口 {} m 内没有应急灯具
+Escape route {}: {} lx at the darkest point of its centre line in emergency operation, {} lx are asked for	疏散路线 {}：应急运行时其中心线最暗点为 {} lx，要求 {} lx
+Escape route {}: {} lx at the darkest point of its middle band in emergency operation, {} lx are asked for	疏散路线 {}：应急运行时其中间带最暗点为 {} lx，要求 {} lx
+Escape route {}: {} m of it lie outside the rooms of its level or in furniture and are not calculated	疏散路线 {}：其中 {} m 位于所在楼层的房间之外或家具内，未计算
+Estimated	估算
 Every page and all data of the project	项目的所有页和所有数据
 Every page but the report pages; the report blocks stay to generate them again	除报表页之外的所有页；保留报表块以便重新生成报表页
 Excel workbook	Excel 工作簿
@@ -587,6 +635,7 @@ Exports the project and page metadata with the revisions; imports document numbe
 Exports the wires with cut length, stripping and ferrules for wire processing machines; imports the processing feedback as wiring marks	导出导线及其下料长度、剥线和冷压端子数据，供导线加工机使用；将加工反馈作为接线标记导入
 External	外部
 External target	外部目标
+Fabric	织物
 Fail-safe	故障安全
 Fan 1-phase	单相风扇
 Fan 3-phase	三相风扇
@@ -624,6 +673,7 @@ Flat roof	平屋顶
 Float switch NC	浮球开关，常闭
 Float switch NO	浮子开关 常开触点
 Float switch NO (NFPA)	浮球开关，常开 (NFPA)
+Floor area	地面面积
 Floor-standing baying system	落地式并柜系统
 Flow	流量
 Flow control valve, adjustable	节流阀，可调
@@ -667,6 +717,8 @@ Function, installation site and location	功能、安装地点和位置
 Functional assignment	功能分配
 Functional assignment (==)	功能分配 (==)
 Functional bonding	功能等电位联结
+Furniture is at least 10 mm wide, deep and high	家具的宽度、深度和高度至少为 10 mm
+Furniture stands between the floor and the ceiling at {} mm	家具位于地面与天花板之间，高度为 {} mm
 Further reference designations	其他参照代号
 Fuse (NFPA)	熔断器 (NFPA)
 Fuse (single-line)	熔断器（单线）
@@ -718,6 +770,13 @@ Generic digital output module 16 channels	通用数字量输出模块 16 通道
 Generic digital output module 8 channels	通用数字量输出模块 8 通道
 Generic function	通用功能
 Geometry	几何
+Glare is not rated: a luminaire has a luminous area above 1.5 m², larger than the rating is made for	不评定眩光：灯具的发光面积大于 1.5 m²，超出评级适用范围
+Glare is not rated: a luminaire has a luminous area below 0.005 m², smaller than the rating is made for	不评定眩光：灯具的发光面积小于 0.005 m²，小于评级适用范围
+Glare is not rated: a luminaire lights the room by way of the ceiling	不评定眩光：灯具通过天花板照亮房间
+Glare is not rated: no light is reflected to the eyes	不评定眩光：没有光线反射到眼睛
+Glare is not rated: no luminaire shines in the room	不评定眩光：房间内没有发光的灯具
+Glare is not rated: the light distribution or the luminous area of a luminaire is not known	不评定眩光：灯具的配光或发光面积未知
+Glare is not rated: there is no place for a seat in the room	不评定眩光：房间内没有座位的位置
 Gram	克
 Graphics A4 portrait	图形 A4 纵向
 Greenline	绿线
@@ -727,6 +786,7 @@ HMI	HMI
 HTML document for printing	用于打印的 HTML 文档
 Half landing (two flights)	双跑（中间平台）
 Hall 1	1 号厂房
+Hallway	走道
 Halogen free	无卤
 Hand	手动
 Hardware version	硬件版本
@@ -742,6 +802,8 @@ Heating (W)	加热 (W)
 Heating element	加热元件
 Heating element three-phase	三相加热元件
 Heating, ventilation and air conditioning	供暖、通风与空调
+Height of the room	房间高度
+High-risk task area	高风险任务区
 Higher-level product (-)	上级产品 (-)
 Higher-level product of the page	页的上级产品
 Highest (°C)	最高 (°C)
@@ -799,6 +861,7 @@ Imported A3 landscape, {} columns	导入的 A3 横向，{} 列
 Imported A3 portrait, {} columns	导入的 A3 纵向，{} 列
 Imported A4 landscape, {} columns	导入的 A4 横向，{} 列
 Imported A4 portrait, {} columns	导入的 A4 纵向，{} 列
+In emergency operation luminaire {} gives 0 to {} lm, the luminous flux of its light	应急运行时灯具 {} 给出 0 到 {} lm，即其光线的光通量
 In engineering	设计中
 In production	生产中
 In the ceiling, along the walls	顶棚内，沿墙
@@ -848,6 +911,7 @@ Intermediate switch, manually operated	交叉开关，手动操作
 Internal	内部
 Internal target	内部目标
 International foot	国际英尺
+Interruption direction	中断方向
 Interruption point '{}' has no counterpart	中断点“{}”没有对应项
 Invalid bend {}	无效折弯 {}
 Invalid configuration: {}	无效配置：{}
@@ -874,6 +938,7 @@ Key switch NC, latching	钥匙开关，常闭，自锁
 Key switch NO	钥匙开关 常开触点
 Key switch NO, latching	钥匙开关，常开，自锁
 Keywords	关键字
+Kitchen	厨房
 LED	LED
 Labeling scheme (default: the scheme selected in the project)	标记方案（默认：项目中所选的方案）
 Lamp voltage	灯电压
@@ -902,27 +967,34 @@ Level sensor	液位传感器
 Level switch	液位开关
 Lifecycle state	生命周期状态
 Light source	光源
-Lighting	照明
+Lighting of the rooms (illuminance)	房间照明（照度）
+Lighting of {}	{} 的照明
 Lighting outlet	灯具出线口
+Lighting report: a page per room with the map of its illuminance (PDF)	照明报告：每个房间一页，含其照度分布图 (PDF)
+Lighting report: a sheet per room with the map of its illuminance (SVG)	照明报告：每个房间一张，含其照度分布图 (SVG)
 Limit switch NC (NFPA)	限位开关 常闭触点 (NFPA)
 Limit switch NO (NFPA)	限位开关 常开触点 (NFPA)
 Line reactor	进线电抗器
 Linear motor 3-phase	三相直线电机
+Lines of the type {} are drawn dashed.	类型为 {} 的线条绘制为虚线。
 Literal braces	大括号（原义）
 Litre per minute	升每分
 Litre per second	升每秒
+Living room	客厅
 Load calculation	负载计算
 Loads and power supplies	负载和电源
 Loads behind it: {}	下游负载：{}
 Location of the page	页的位置
 Longest RCD trip time at 5 × IΔn (ms)	5 × IΔn 时 RCD 最长动作时间 (ms)
 Longest RCD trip time at IΔn (ms)	IΔn 时 RCD 最长动作时间 (ms)
+Louvre blind, 80 mm slats	百叶帘，80 mm 叶片
 Low voltage main distribution	低压总配电
 Low-voltage switchgear assemblies: rated diversity, temperature rise, documentation	低压成套开关设备：额定分散系数、温升、文档
 Lowest insulation resistance of the mains (MΩ)	电网最小绝缘电阻 (MΩ)
 Lubricant	润滑剂
 Luminaire	灯具
 Luminaire, fluorescent	荧光灯具
+Luminous flux (lm)	光通量 (lm)
 MAC address	MAC 地址
 MCAD	MCAD
 MCAD device placement (CSV)	MCAD 设备放置 (CSV)
@@ -993,6 +1065,7 @@ Mechanics and panel layout	机械和柜体布局
 Medium temperature range	介质温度范围
 Medium voltage	中压
 Medium voltage switchgear	中压开关设备
+Meeting room	会议室
 Message levels	消息级别
 Metal cable carrier	金属电缆桥架
 Meter	电表
@@ -1101,19 +1174,27 @@ Neutral and protective conductors identified	中性线和保护导体已标识
 Neutral conductors must be light blue (IEC 60204-1, 13.2.3)	中性导体必须为浅蓝色 (IEC 60204-1, 13.2.3)
 New own item of the visual inspection	目视检查的新自定义项目
 Nibbling	步冲
+No blind is \"{}\": {}	没有名为 \"{}\" 的遮阳帘：{}
 No connection {}	没有连接 {}
 No core {} on cable {}	电缆 {1} 上不存在芯线 {0}
 No devices to add to the single-line diagram	没有要添加到单线图的设备
 No document embedded - choose a file in the page properties	未嵌入文档 - 请在页属性中选择文件
 No free place for a cable gland on the faces the cable can leave through: make room or add a cable entry flange	电缆可穿出的面上没有空位安装电缆密封接头：请留出空间或添加电缆入口法兰
+No furniture and no task area {}	没有家具和任务区 {}
 No identifying letter for the device tag.	设备标识符没有标识字母。
 No known column in the header row	标题行中没有已知列
 No layer {}	没有图层 {}
+No level {}	没有楼层 {}
+No light	无光
+No luminaire of the room shines	房间的灯具均不发光
+No luminaire {}	没有灯具 {}
+No luminaires	无灯具
 No option {}	选项 {} 不存在
 No page or page item with id {}	不存在 ID 为 {} 的页或页元素
 No pin {} on plug {}	插头 {1} 上不存在引脚 {0}
 No plugs	没有插头
 No reference drawing {} on the page	页上没有参考图纸 {}
+No room has luminaires or asks for light	没有房间含有灯具或要求光线
 No routed wire, cable or tube {}	没有已布线的导线、电缆或管子 {}
 No segment template named {}	没有名为 {} 的规划段模板
 No subproject {}	子项目 {} 不存在
@@ -1122,6 +1203,7 @@ No such reference drawing on the page	页上没有这样的参考图纸
 No surge protective device at the supply (IEC 60364-4-44)	电源进线处没有浪涌保护器 (IEC 60364-4-44)
 No template of the user is named {}	没有名为 {} 的用户模板
 No terminal {}	没有端子 {}
+No window {}	没有窗 {}
 No wires at the pins of {}	{} 的引脚上没有导线
 Nominal discharge current	标称放电电流
 Non-return valve	单向阀
@@ -1142,11 +1224,14 @@ Not a terminal key: {} (the level after @ is 2 to 9)	不是端子键：{}（@ �
 Not a valid JSON file: {}	不是有效的 JSON 文件：{}
 Not a valid project file: {}	不是有效的项目文件：{}
 Not a valid property library: {}	不是有效的属性库：{}
+Not a wire colour code: {} (one to six letters, e.g. LBU)	不是导线颜色代码：{}（1 到 6 个字母，例如 LBU）
 Not actuated	未动作
 Not an Excel workbook (.xlsx)	不是 Excel 工作簿 (.xlsx)
 Not connected	未连接
 Not in the single-line diagram	不在单线图中
 Not of the form the reader takes: {}	不是读取器接受的形式：{}
+Not reached	未达到
+Nothing required	无要求
 Number of NC contacts	常闭触点数
 Number of NO contacts	常开触点数
 Number of changeover contacts	转换触点数
@@ -1164,6 +1249,8 @@ Number of symbols	符号数
 Numbers (1, 2, 3)	数字（1、2、3）
 OK, Not OK or Not applicable	OK、不合格或不适用
 Objects are copied onto a schematic, overview or graphics page only; page {} is none of them	对象只能复制到原理图页、概览页或图形页；页 {} 不属于其中任何一种
+Observer {}	观察者 {}
+Office	办公室
 Ohm	欧姆
 Ohmmeter	欧姆表
 Oil resistant	耐油
@@ -1172,11 +1259,14 @@ One number per wire (between two connection points)	每根导线一个编号（�
 One schematic page with +24V / 0V potentials, push buttons, a selector switch, lamps and a fuse; parts and the bill of materials.	一页原理图，包含 +24V / 0V 电位、按钮、选择开关、指示灯和熔断器；部件和物料清单。
 One schematic page, the potentials of IEC 60204-1	一个原理图页，IEC 60204-1 的电位
 One-way flow control valve	单向节流阀
+Only a luminaire on the ceiling hangs below it	只有天花板上的灯具才能悬吊在其下方
+Only a luminaire on the ceiling is moved on the floor plan	只有天花板上的灯具才能在平面图上移动
 Only another enclosure can be bayed there	那里只能并接另一个机柜
 Only revisions that are not released can be submitted	只能提交尚未发布的修订
 Only symbols of the symbol library can be scaled	只能缩放符号库中的符号
 Only {}	仅 {}
 Open	待完成
+Open area	开放区域
 Open connection point {} ({})	开放的连接点 {}（{}）
 OpenDocument file	OpenDocument 文件
 Operating hours	运行小时数
@@ -1205,6 +1295,7 @@ Output signal	输出信号
 Output voltage	输出电压
 Outputs to	输出至
 Outside	超出范围
+Overcast sky	阴天天空
 Overload aux contact NC	过载辅助触点 常闭触点
 Overload auxiliary contact	过载继电器辅助触点
 Overload capacity	过载能力
@@ -1294,6 +1385,7 @@ Panel layout settings	安装板布局设置
 Panel legend	机柜图例
 Paper size	纸张尺寸
 Parallel to the roof on roof hooks	平行于屋面，安装在屋面挂钩上
+Parking garage	停车库
 Part accessories	部件附件
 Part description	部件描述
 Part differs	部件不同
@@ -1303,6 +1395,7 @@ Part numbers that differ only in case	仅大小写不同的部件编号
 Part {} is {} in the PLM system (used by {})	部件 {} 在 PLM 系统中为 {}（被 {} 使用）
 Partial	部分
 Partition {}	隔板 {}
+Partly cloudy sky	多云天空
 Parts need power-loss data for the temperature-rise verification (IEC 61439-1, 10.10)	部件需要功率损耗数据以进行温升验证 (IEC 61439-1, 10.10)
 Passing NO contact, both directions	瞬时常开触点，双向
 Passing NO contact, on actuation	瞬时常开触点，动作时
@@ -1334,6 +1427,7 @@ Piston rod diameter	活塞杆直径
 Planned	已计划
 Plant	工厂
 Plant number	工厂编号
+Plant room, switchgear room	机房、配电室
 Plant structure after IEC 81346 (functions and locations), page sections, single-line diagram, a pump direct on line and one with frequency converter, PLC cards with digital and analog channels, a sensor plug and the PLC assignment.	按 IEC 81346 的工厂结构（功能和位置）、页面分节、单线图、一台直接启动的泵和一台带变频器的泵、带数字和模拟通道的 PLC 卡、一个传感器插头以及 PLC 分配。
 Plastic	塑料
 Plastic enclosure	塑料机柜
@@ -1350,6 +1444,7 @@ Plug-in jumper	插入式跳线
 Plug: female socket	插头：插孔
 Plug: male pin	插头：插针
 Plug: pin and socket	插头：插针和插孔
+Points of the calculation	计算点
 Pollution degree	污染等级
 Port size	接口尺寸
 Port {} has more than {} cables	端口 {} 有超过 {} 根电缆
@@ -1380,6 +1475,7 @@ Potential {} defined {} times	电位 {} 被定义了 {} 次
 Potentials / Connectors	电位 / 连接器
 Potentials, interruption points	电位、中断点
 Potentiometer	电位器
+Power (W)	功率 (W)
 Power (kWp)	功率 (kWp)
 Power and control circuit on several pages: main switch, motor protection, three contactors with interlocks, on-delay timer, interruption points, potentials with wire colours, motor cable and cable reports.	分布在多页上的主电路和控制电路：主开关、电机保护、三个带互锁的接触器、通电延时继电器、中断点、带导线颜色的电位、电机电缆和电缆报表。
 Power circuit {}	主电路 {}
@@ -1388,6 +1484,7 @@ Power factor cos phi	功率因数 cos phi
 Power factor meter	功率因数表
 Power loss (W)	功率损耗 (W)
 Power module	电源模块
+Power per area (W/m²)	单位面积功率 (W/m²)
 Power supplies, transformers	电源、变压器
 Power supplies, transformers and batteries	电源、变压器和电池
 Power supply	供电
@@ -1503,6 +1600,8 @@ Rated short-circuit breaking capacity	额定短路分断能力
 Rated short-time withstand current	额定短时耐受电流
 Rated speed	额定转速
 Rated torque	额定转矩
+Reached	已达到
+Reception	接待处
 Rectangular punch	矩形冲头
 Rectifier	整流器
 Rectifier / inverter AC/DC, bidirectional	整流器 / 逆变器 AC/DC，双向
@@ -1510,6 +1609,7 @@ Redline	红线
 Redundancy	冗余
 Reference drawing (name or id): the page that has it in its coordinates, for the other trade to take in as an external reference	参考图纸（名称或 ID）：包含它的页，使用该页的坐标，供其他专业作为外部参照引入
 Reference to another page	到其他页的引用
+Reflected light in the average	平均值中的反射光
 Region	区域
 Region {} and structure box {} on page {} overlap without one lying inside the other	区域 {} 和结构框 {}（页 {}）重叠，但二者互不包含
 Region {} on page {} encloses no area	区域 {}（页 {}）不包围任何面积
@@ -1553,6 +1653,7 @@ Residual current device 4-pole	剩余电流保护装置 4 极
 Residual current type	剩余电流类型
 Resistance	电阻
 Response time	响应时间
+Results	结果
 Return / exhaust line	回流 / 排气管路
 Revision overview (changes)	修订概览（更改）
 Revision table: author of the last revision (2: the one before …)	修订表：最近一次修订的作者（2：再前一次 …）
@@ -1569,11 +1670,33 @@ RoHS compliant	符合 RoHS
 Rockwell (Local:1:I.Data.0)	Rockwell (Local:1:I.Data.0)
 Roller switch NC	滚轮开关，常闭
 Roller switch NO	滚轮开关，常开
+Room (location, e.g. +ROOM1; default: all rooms with luminaires or a required illuminance)	房间（位置，如 +ROOM1；默认：所有有灯具或要求照度的房间）
 Room 001	房间 001
 Room 002	房间 002
 Room 101	房间 101
 Room floor	房间地面
+Room {} asks for a daylight factor of {} % and has no window to the sky	房间 {} 要求采光系数 {} %，但没有通向天空的窗
+Room {} asks for a daylight factor of {} %: half of its working plane reaches {} %	房间 {} 要求采光系数 {} %：其工作面一半达到 {} %
+Room {} has a use for the lighting calculation but no luminaires	房间 {} 有照明计算用途但没有灯具
+Room {} has luminaires but no use or required illuminance for the lighting calculation	房间 {} 有灯具但没有照明计算用途或要求照度
+Room {} has no use and no required illuminance: give the illuminance the field is to reach	房间 {} 没有用途也没有要求照度：请给出阵列须达到的照度
 Room {} stands outside the plot boundary	房间 {} 位于场地边界之外
+Room {} would need more than {} luminaires {} for {} lx	房间 {} 要达到 {} lx 需要多于 {} 个灯具 {}
+Room {}: luminaire {} lies outside the floor plan of the room	房间 {}：灯具 {} 位于房间平面图之外
+Room {}: the brightest point of the open area has {} times the light of its darkest in emergency operation, at most {} times is allowed	房间 {}：应急运行时开放区域最亮点的光线是最暗点的 {} 倍，最多允许 {} 倍
+Room {}: the furniture {} lies outside the floor plan of the room	房间 {}：家具 {} 位于房间平面图之外
+Room {}: the high-risk task area {} has a uniformity of {} in emergency operation, {} is asked for	房间 {}：高风险任务区 {} 在应急运行时均匀度为 {}，要求 {}
+Room {}: the high-risk task area {} keeps {} lx in emergency operation, {} lx are asked for	房间 {}：高风险任务区 {} 在应急运行时保持 {} lx，要求 {} lx
+Room {}: the observer {} stands outside the floor plan of the room	房间 {}：观察者 {} 位于房间平面图之外
+Room {}: the task area {} lies outside the floor plan of the room	房间 {}：任务区 {} 位于房间平面图之外
+Room {}: the use {} is not in the table of the lighting requirements	房间 {}：用途 {} 不在照明要求表中
+Room {}: the working plane at {} mm is not below the ceiling	房间 {}：{} mm 处的工作面不在天花板下方
+Room {}: {} has neither a light distribution nor a luminous flux and stays dark in the lighting calculation	房间 {}：{} 既没有配光也没有光通量，在照明计算中保持不亮
+Room {}: {} has no light distribution and is calculated from its luminous flux, shining evenly downwards	房间 {}：{} 没有配光，按其光通量计算，均匀向下发光
+Room {}: {} lx at the darkest point of the open area in emergency operation, {} lx are asked for	房间 {}：应急运行时开放区域最暗点为 {} lx，要求 {} lx
+Rooms and luminaires for DIALux and Relux (IFC)	用于 DIALux 和 Relux 的房间和灯具 (IFC)
+Rooms and luminaires for DIALux and Relux (STF)	用于 DIALux 和 Relux 的房间和灯具 (STF)
+Rooms without a level	没有楼层的房间
 Round punch	圆形冲头
 Route {} has no control point {}	布线 {} 没有控制点 {}
 Routing list (3D)	布线列表 (3D)
@@ -1603,6 +1726,7 @@ Safety relay	安全继电器
 Safety relays need their performance level (ISO 13849-1, 6.3)	安全继电器需要其性能等级 (ISO 13849-1, 6.3)
 Safety relevant	安全相关
 Safety-related parts of control systems: reliability data of the safety devices	控制系统的安全相关部件：安全设备的可靠性数据
+Sales area	销售区
 Salinity meter	盐度计
 Save reviews	保存审阅
 Scale 1:{}	比例 1:{}
@@ -1614,6 +1738,7 @@ Scenario	场景
 Scenario step	场景步骤
 Schematic (multi-line)	原理图（多线）
 Schematic A4 portrait	原理图 A4 纵向
+Screen fabric, 5 % open	织物遮阳帘，5 % 开孔
 Second	秒
 Second end only	仅第二端
 Secondary voltage	二次电压
@@ -1666,6 +1791,7 @@ Shed roof	单坡屋顶
 Sheet number	图纸编号
 Sheet steel	钢板
 Sheets of a kind that is not known: {}	未知类型的页：{}
+Shelf	搁板
 Shield clamp	屏蔽夹
 Shield of bus cable {} is not connected at both ends	总线电缆 {} 的屏蔽层未在两端连接
 Shield of motor cable {} must be connected at both ends	电机电缆 {} 的屏蔽层必须两端连接
@@ -1675,6 +1801,8 @@ Shielded cable {} runs together with power conductors over {} mm	屏蔽电缆 {}
 Shock resistance	抗冲击性
 Short circuit and disconnection	短路和切断
 Short circuit between potentials {}	电位 {} 之间短路
+Short circuit between {} and {}	{} 与 {} 之间短路
+Short circuit between {} and {} through {}	{} 与 {} 之间经 {} 短路
 Shut-off valve	截止阀
 Siemens (I0.0 / Q0.0)	Siemens (I0.0 / Q0.0)
 Signal	信号
@@ -1710,8 +1838,13 @@ Siren	警报器
 Site address	安装场所地址
 Size (mm)	大小 (mm)
 Skipped	已跳过
+Slats	叶片
+Slats are above 0 and at most 500 mm wide and apart	叶片大于 0，宽度和间距至多 500 mm
+Slats are tilted by -90 to 90 degrees	叶片倾斜 -90 到 90 度
+Slats reflect 0 to less than 1 of the light	叶片反射 0 到小于 1 的光线
 Sliding to the left	向左推拉
 Sliding to the right	向右推拉
+Smallest (lx)	最小值 (lx)
 Smoke alarm	烟雾报警器
 Smoke detector	烟雾探测器
 Socket outlet	插座
@@ -1763,6 +1896,7 @@ Stock	库存
 Stock length (mm)	库存长度 (mm)
 Stop category	停止类别
 Storage temperature range	存储温度范围
+Storeroom	储藏室
 Straight	直跑
 Straight through from {} to {}, across from {} to {} and from {} to {}	直通：从{}到{}；横向：从{}到{}以及从{}到{}
 Strain relief	拉力释放
@@ -1792,6 +1926,7 @@ Subsystem {} has no devices	子系统 {} 没有设备
 Suction line	吸入管路
 Suitable for drag chains	适用于拖链
 Sum	总和
+Sun {} h a year, {} h where it shines longest	全年日照 {} h，最长处 {} h
 Supplementary bonding	辅助等电位联结
 Supplementary field	附加字段
 Supplementary fields	附加字段
@@ -1807,6 +1942,7 @@ Surge protection type	浪涌保护类型
 Surge protection where required	必要时的电涌保护
 Surge protective device	浪涌保护器
 Surge suppressor	浪涌抑制器
+Surroundings (lx)	周边 (lx)
 Swing frame {}	旋转框架 {}
 Switch, 1-pole (installation)	单极开关（建筑安装）
 Switch-disconnector (single-line)	负荷隔离开关（单线）
@@ -1831,6 +1967,9 @@ Tap	丝锥
 Tapped hole	螺纹孔
 Tapping	攻丝
 Target	目标
+Task area {}	任务区 {}
+Task areas	任务区
+Task areas that do not reach their values: {}	未达到其值的任务区：{}
 Technical characteristics	技术特性
 Temperature	温度
 Temperature controller	温度控制器
@@ -1881,19 +2020,25 @@ The conveyor after its first release: a released and locked revision, changes ma
 The coordinates of the reference point must be numbers	参考点的坐标必须是数字
 The coordinates of the reference point {} are not valid	参考点 {} 的坐标无效
 The corners of the plot boundary must be numbers	场地边界的角点必须是数字
+The daylight of the plot is set to a moment, and its reference point has no latitude and longitude: the sun cannot be placed	场地的日光设定为某一时刻，但其参考点没有纬度和经度：无法确定太阳的位置
 The demo project: PLC inputs and outputs, panel layout of the enclosure with rails, ducts and door devices, door harness and motor cable.	演示项目：PLC 输入和输出、带导轨、线槽和柜门设备的机柜布置、柜门线束和电机电缆。
 The drawing of {} sheets is larger than the drawing area of the page: the option to fit scales it down	{} 页的图大于页的绘图区域：适合选项可将其缩小
 The embedded copy of the reference drawing is damaged	参考图纸的嵌入副本已损坏
 The embedded document {} is damaged	嵌入的文档 {} 已损坏
+The eyes of an observer are at least 300 mm above the floor and below the ceiling at {} mm	观察者的眼睛至少距地面 300 mm，且位于天花板下方 {} mm 处
 The file is damaged or not a project of Elektroplanung	文件已损坏或不是 Elektroplanung 项目
 The file is empty	文件为空
 The file is named after client {}, which has no file {}	文件以客户端 {} 命名，但该客户端没有文件 {}
+The file is no weather file (EPW): its first line does not start with LOCATION	该文件不是气象文件 (EPW)：其第一行不以 LOCATION 开头
 The first column must be Key	第一列必须是 Key
 The first value of a variable has to be a constant	变量的初始值必须是常量
 The folder {} already holds the project {}: a split project needs a folder of its own	文件夹 {} 已包含项目 {}：拆分项目需要单独的文件夹
 The format ended with an error	格式以错误结束
 The formula ends too early	公式提前结束
+The frame takes 0 to less than 1 of a window	框架占窗的 0 到小于 1
 The function definition needs a key and a name	功能定义需要键和名称
+The glare from the windows at the seat with the most: DGP {}, {}	座位最多处的窗户眩光：DGP {}，{}
+The illuminance outside is above 0	室外照度大于 0
 The item is no frame in an opening of a side wall	该项目不是侧壁开口中的框架
 The key {} is no ID of the form client.counter	键 {} 不是 client.counter 形式的 ID
 The key {} is written more than once	键 {} 被写了多次
@@ -1902,12 +2047,20 @@ The last page cannot be deleted	无法删除最后一页
 The letter code scheme needs a name	字母代码方案需要名称
 The levels of multi-level terminals: terminals with the same number were put on levels in their order	多层端子的层：编号相同的端子已按顺序放到各层
 The library holds {} macros; name one	库中有 {} 个宏；请指定一个
+The light transmittance of a glass is above 0 and at most 1	玻璃的透光率大于 0 且至多为 1
+The lighting of an office floor: an open-plan office, a corridor and a meeting room with their uses, LED panels with a light distribution of their own and downlights as the fields the Lighting area arranges for the illuminance each use asks for; the lux map of the level, the report of the rooms with what they ask for and reach, the luminaires on the installation plan.	办公楼层的照明：含其用途的开放式办公室、走廊和会议室，带有自身配光的 LED 面板，以及按各用途所要求照度由“照明”区域排布的筒灯阵列；楼层的勒克斯分布图、含房间要求值和达到值的房间报告，以及安装平面图上的灯具。
 The loop does not end within a cycle	循环未在一个周期内结束
+The luminaire can hang 0 to {} mm below the ceiling	灯具可悬吊在天花板下方 0 到 {} mm
 The macro box has no items left	宏边框中已没有元素
+The maintenance factor is above 0 and at most 1	维护系数大于 0 且至多为 1
+The median illuminance outside is 0 or above	室外照度中位数为 0 或更大
+The middle of the furniture has to lie in the floor plan of {}	家具的中心必须位于 {} 的平面图内
+The middle of the task area has to lie in the floor plan of {}	任务区的中心必须位于 {} 的平面图内
 The next free id is already in use	下一个空闲 ID 已被占用
 The operation journal cannot be written ({}): {}	无法写入操作日志（{}）：{}
 The operation journal stopped: its lines are not written	操作日志已停止：其中的行未写入
 The option needs a name	选项需要名称
+The outer walls of a room are 0 to 2000 mm thick	房间的外墙厚 0 到 2000 mm
 The outline of region {} on page {} crosses itself	区域 {}（页 {}）的轮廓自相交
 The outline of the region crosses itself	区域的轮廓自相交
 The outline of the region encloses no area	区域的轮廓没有围成面积
@@ -1942,6 +2095,7 @@ The record of the key {} has the ID {}	键 {} 的记录的 ID 为 {}
 The record {} belongs in {}	记录 {} 应位于 {}
 The reference drawing has no scale	参考图纸没有比例
 The relay circuit of level 2 built into a cabinet on two mounting levels: circuit breaker and terminal strip on the mounting plate, the relay on a plate on stand-offs in front of it with its own mounting rail and cable duct, push buttons and lamps in the door; the wires between the two levels are routed in 3D round the plate and give their lengths, the plate has its own drilling pattern and its stand-offs are drilled into the mounting plate.	第 2 级的继电器电路装入有两个安装层的机柜：断路器和端子排在安装板上，继电器在其前方支座上的板上，带有自己的安装导轨和线槽，按钮和指示灯在柜门上；两层之间的导线以 3D 方式绕板敷设并给出长度，该板有自己的钻孔图，其支座钻在安装板上。
+The required illuminance cannot be negative, the uniformity lies between 0 and 1	要求照度不能为负，均匀度介于 0 和 1 之间
 The result of a format needs at least one part	格式的结果至少需要一个部分
 The revision is already released	该修订已发布
 The revision is not approved	该修订未获批准
@@ -1953,7 +2107,14 @@ The slanted walls of {} rooms: they got corners at right angles	{} 个房间的�
 The subproject needs a name	子项目需要名称
 The symbol has no connection points.	该符号没有连接点。
 The symbol has no name.	该符号没有名称。
+The time of day is 0 to 24 hours	一天中的时间为 0 到 24 小时
+The time zone is -12 to 14 hours from UTC	时区为相对 UTC -12 到 14 小时
+The wall zone and the distance of the points cannot be negative	墙区和点距不能为负
+The weather file has {} of the 8760 hours of a year	气象文件有一年 8760 小时中的 {} 小时
+The weather file states no latitude and longitude	气象文件没有给出纬度和经度
 The workbook has no sheet	工作簿中没有工作表
+The working plane has to lie between the floor and the ceiling at {} mm	工作面必须位于地面与天花板之间，高度为 {} mm
+The year of weather does not hold the 8760 hours of a year	气象年不含一年的 8760 小时
 There is no element at place {}	位置 {} 没有元素
 Thermal overload relay	热过载继电器
 Thermal overload relay 1-pole	热过载继电器，1 极
@@ -2029,6 +2190,7 @@ Transistor	晶体管
 Transistor NPN	NPN 晶体管
 Transistor PNP	PNP 晶体管
 Translation dictionary (CSV)	翻译词典 (CSV)
+Translucent roller blind	半透明卷帘
 Triac	双向晶闸管
 Trip class	脱扣等级
 Tripping characteristic	脱扣特性
@@ -2049,6 +2211,7 @@ Twin ferrules	双线管型端子
 Two connection points are named {}.	有两个连接点名为 {}。
 Two connection symbols on page {} lie on the same point	第 {} 页上有两个连接符号位于同一点
 Two pages would get the same name	两页将得到相同的名称
+Two points of an escape route lie on each other	疏散路线的两个点重合
 Two-way switch (installation)	双控开关（建筑安装）
 Type designation (%)	类型代号 (%)
 Type numbers	型号
@@ -2056,6 +2219,7 @@ Type of the part (%)	部件的类型 (%)
 U max (V)	U 最大 (V)
 U mean (V)	U 平均 (V)
 U min (V)	U 最小 (V)
+UGR {} at assumed seats	假定座位处 UGR {}
 UL listed	UL 认证
 UV resistant	耐紫外线
 Unbalance {} %	不平衡度 {} %
@@ -2068,6 +2232,7 @@ Unknown copy scope {}: give full, without_reports, header or interactive	未知�
 Unknown function {}	未知功能 {}
 Unknown function {} in the formula	公式中有未知运算 {}
 Unknown job {}	未知作业 {}
+Unknown kind of furniture: {}	未知的家具类型：{}
 Unknown letter-code class: {}	未知的字母代码类别：{}
 Unknown macro	未知宏
 Unknown name {} in the formula	公式中有未知名称 {}
@@ -2077,6 +2242,7 @@ Unknown settings level: {}	未知的设置级别：{}
 Unknown symbol '{}'	未知符号“{}”
 Unknown tool {}	未知刀具 {}
 Unknown type {}	未知类型 {}
+Unknown use of a room: {}	未知的房间用途：{}
 Unknown variable {}	未知变量 {}
 Unused connection points	未使用的连接点
 Upper limit of the setting range	设定范围上限
@@ -2094,6 +2260,7 @@ Variant {} is the macro itself; delete the macro instead	变体 {} 就是宏本�
 Varistor	压敏电阻
 Varmeter	无功功率表
 Vector group	联结组别
+Venetian blind, 25 mm slats	威尼斯百叶帘，25 mm 叶片
 Ventilation clearance	通风间距
 Vertical, beside the corners	垂直，墙角旁
 Vertical, beside the doors	垂直，门旁
@@ -2117,6 +2284,7 @@ Wall {} is shorter than {} mm	墙 {} 短于 {} mm
 Walls {} and {} cross	墙 {} 和 {} 交叉
 Warn about lines left by a move	对移动后留下的线条发出警告
 Warranty until	保修截止日期
+Washroom, toilet	盥洗室、厕所
 Water	水
 Watt-hour meter	有功电能表
 Watt-hour meter with maximum demand indicator	带最大需量指示器的有功电能表
@@ -2137,6 +2305,7 @@ Wavemeter	波长计
 Wearing part	易损件
 Weld stud	焊接螺柱
 Wetted material	接液材料
+What dirt leaves of the daylight on the glass is above 0 and at most 1	窗玻璃上污垢留下的日光大于 0 且至多为 1
 What the floor plan sheets draw beside their rooms, such as legends and notes	平面图页在房间旁边绘制的内容，例如图例和说明
 Where {} wires that end on a reference continue: no reference of the other sheet points back	{} 根在引用处结束的导线在哪里继续：另一页没有指回的引用
 Which reference continues a wire on the other sheet: {} pairs of references were joined in their order	另一页上哪个引用接续导线：{} 对引用已按顺序连接
@@ -2167,6 +2336,9 @@ Within a suite, wall mounted	柜列中间，壁挂式
 Within a suite, wall mounted, roof covered	柜列中间，壁挂式，顶部遮盖
 Word document	Word 文档
 Working line	工作管路
+Workshop, fine work	车间，精细工作
+Workshop, medium work	车间，中等工作
+Workshop, rough work	车间，粗糙工作
 Workstation	工作站
 Write each pair of connection points the current passes through as 1:2, the pairs separated by blanks	请将电流通过的每对连接点写成 1:2，各对之间以空格分隔
 Wrong number of values for {}	{} 的值数量错误
@@ -2177,6 +2349,8 @@ Zener diode	齐纳二极管
 above	上方
 accepted	已接受
 added	已添加
+and {} more parts	以及另外 {} 个部件
+and {} more task areas	以及另外 {} 个任务区
 auto: {} (cable {})	自动：{}（电缆 {}）
 auto: {} (potential {})	自动：{}（电位 {}）
 auto: {} (project default)	自动：{}（项目默认值）
@@ -2194,6 +2368,7 @@ contains	包含
 cooling unit {} W	冷却装置 {} W
 cut from {} to {} poles	从 {} 极截短为 {} 极
 direct (no ducts)	直接（无线槽）
+disturbing	干扰
 does not contain	不包含
 does not equal	不等于
 draft	草稿
@@ -2210,6 +2385,7 @@ green-yellow	绿黄色
 grey	灰色
 heat exchanger {} W/K	换热器 {} W/K
 high	高
+imperceptible	不可察觉
 implemented	已实施
 in progress	进行中
 in review	审阅中
@@ -2220,6 +2396,7 @@ in {}	在 {} 中
 in-line	直通
 incl.	含
 instead of {}	而不是 {}
+intolerable	不可忍受
 ip (kA)	ip (kA)
 is	等于
 is at least	至少为
@@ -2249,6 +2426,7 @@ orange	橙色
 over the door hinge, direct	经过门铰链，直接
 over the door hinge, via cable ducts	经过门铰链，经由线槽
 page properties	页属性
+perceptible	可察觉
 pigtail {} mm	屏蔽辫线 {} mm
 pilot	先导
 pink	粉红色
@@ -2268,12 +2446,15 @@ supply	供给
 terminals {} – {}	端子 {} – {}
 through cable passages into the neighbouring enclosure	通过电缆过孔进入相邻机柜
 turquoise	青绿色
+unlimited	不受限
 used: colour of the wire or core	已用：导线或芯线颜色
 via cable ducts	经由线槽
 violet	紫色
 white	白色
 working	工作
 yellow	黄色
+{} % on half of the working plane	工作面一半为 {} %
+{} % on half of the working plane: {} lx at {} lx outside	工作面一半为 {} %：室外 {} lx 时为 {} lx
 {} (multi-line)	{}（多线）
 {} (rear)	{}（后侧）
 {} (routed)	{}（已布线）
@@ -2299,6 +2480,7 @@ yellow	黄色
 {} from the left	{}（从左侧看）
 {} from the right	{}（从右侧看）
 {} frozen routes changed their length	{} 条冻结布线的长度已更改
+{} has neither a light distribution nor a luminous flux	{} 既没有配光也没有光通量
 {} has no MTTFd, B10d, PL or PFHd	{} 没有 MTTFd、B10d、PL 或 PFHd
 {} has no door or window {}	{0} 没有门或窗 {1}
 {} has no input or output {}	{} 没有输入或输出 {}
@@ -2310,6 +2492,7 @@ yellow	黄色
 {} is a built-in property	{} 是内置属性
 {} is a built-in scheme	{} 是内置方案
 {} is a busbar machine and makes no sheets	{} 是母线加工机，不加工板材
+{} is a colour code of IEC 60757	{} 是 IEC 60757 的颜色代码
 {} is a name the file system keeps for a device	{} 是文件系统为设备保留的名称
 {} is a setting of this computer: set it in Settings › On startup or with set_setting_level	{} 是此计算机的设置：请在 设置 › 启动时 中或用 set_setting_level 设置
 {} is above the last step	{} 超出最后一级
@@ -2321,6 +2504,7 @@ yellow	黄色
 {} is neither the protective device nor a device of the circuit of {}	{} 既不是保护设备，也不是 {} 回路中的设备
 {} is no ID: an ID is a whole number of a client and a counter	{} 不是 ID：ID 是由客户端和计数器组成的整数
 {} is no cabinet: only cabinets have mounting planes	{} 不是机柜：只有机柜有安装平面
+{} is no luminaire for the ceiling	{} 不是天花板灯具
 {} is no valid name: letters, digits and _, not starting with a digit	{} 不是有效名称：只能使用字母、数字和 _，且不能以数字开头
 {} is not a busbar machine	{} 不是母线加工机
 {} is not a column of the report	{} 不是报表的列
@@ -2338,13 +2522,21 @@ yellow	黄色
 {} is placed at the missing node {}	{} 放置在不存在的节点 {} 上
 {} is planned twice ({} and {})	{} 被规划了两次（{} 和 {}）
 {} is selective to {} only up to {} A (short-circuit current {} A)	{} 对 {} 的选择性仅达到 {} A（短路电流 {} A）
+{} is short-circuited	{} 短路
+{} is short-circuited through {}	{} 经 {} 短路
 {} is used already	{} 已被使用
 {} is used before it is defined	{} 在定义之前被使用
 {} keeps its structure: its main functions lie in different structure boxes or regions ({})	{} 保留其结构：其主功能位于不同的结构框或区域中 ({})
 {} keeps its structure: {} exists already	{} 保留其结构：{} 已存在
 {} lies on the common edge of the regions {} and {}, which give it different values	{} 位于区域 {} 和 {} 的公共边上，它们给出不同的值
 {} lies outside page {}	{} 位于页面 {} 之外
+{} lx with daylight, uniformity {}	{} lx（含日光），均匀度 {}
+{} lx, UGR at most {}	{} lx，UGR 至多 {}
+{} lx, at most {} : 1	{} lx，至多 {} : 1
+{} lx, uniformity {}, UGR at most {}	{} lx，均匀度 {}，UGR 至多 {}
+{} lx, uniformity {}, UGR {}	{} lx，均匀度 {}，UGR {}
 {} min {} s	{} min {} s
+{} mm above the floor	距地面 {} mm
 {} mounting marks belong to items that no longer exist	{} 个安装标记属于已不存在的元件
 {} objects of a kind that is not known	{} 个未知类型的对象
 {} of {} passed	{} / {} 通过
@@ -2382,6 +2574,7 @@ yellow	黄色
 {}, MPP tracker {}: its strings differ in voltage ({} V and {} V)	{}，MPP 跟踪器 {}：其组串电压不同（{} V 和 {} V）
 {}, MPP tracker {}: the strings deliver {} A, more than the {} A it uses (the power is limited)	{}，MPP 跟踪器 {}：组串输出 {} A，超过其可用的 {} A（功率受限）
 {}, MPP tracker {}: the strings reach a short-circuit current of {} A, more than the {} A it takes	{}，MPP 跟踪器 {}：组串短路电流达 {} A，超过其允许的 {} A
+{}, {} m apart	{}，间距 {} m
 {}: MTTFd {} years is below 3 years	{}：MTTFd {} 年低于 3 年
 {}: PV array {} covers a roof window	{}：光伏阵列 {} 遮挡了一扇屋顶窗
 {}: PV array {} has {} modules, its device {} has {}	{}：光伏阵列 {} 有 {} 块组件，其设备 {} 有 {} 块
@@ -2451,6 +2644,7 @@ yellow	黄色
 {}: mounting problem {}: {}	{}：安装问题 {}：{}
 {}: no consumption data for {}	{}：没有 {} 的消耗数据
 {}: no jumper part for jumper {} (tech data Jumper of the terminal part)	{}：跳线 {} 没有跳线部件（端子部件的技术数据 Jumper）
+{}: no light	{}：无光
 {}: no part assigned	{}：未分配部件
 {}: no service space of {} mm in front of {} (the door is too close)	{0}：{2} 前方没有 {1} mm 的维护空间（柜门太近）
 {}: none for this cross-section	{}：无此截面规格
@@ -2515,7 +2709,6 @@ yellow	黄色
 {}: voltage drop {} V ({} %) above {} %	{}：电压降 {} V（{} %）超过 {} %
 {}: wire colour {} differs from the potential definition ({})	{}：导线颜色 {} 与电位定义不同（{}）
 {}: wire without core designation	{}：导线没有芯线标识
-{}: {}	{}：{}
 {}: {} ({})	{}：{}（{}）
 {}: {} ({}) and {} ({}) are {} mm apart, at least {} mm required	{}：{} ({}) 与 {} ({}) 相距 {} mm，至少需要 {} mm
 {}: {} W power loss heat the enclosure to {} °C (highest {} °C): {} needed	{}：{} W 功率损耗使机柜升温至 {} °C（最高 {} °C）：需要 {}
@@ -2540,6 +2733,7 @@ yellow	黄色
 {}: {} is {} … {} mm above the floor, allowed {} … {} mm	{}：{} 离地 {} … {} mm，允许 {} … {} mm
 {}: {} kg on the {} exceed its load of {} kg	{0}：{2} 上的 {1} kg 超过其承载能力 {3} kg
 {}: {} lies in a restricted placing area of the {}	{0}：{1} 位于 {2} 上的禁止放置区域内
+{}: {} lx, {}	{}：{} lx，{}
 {}: {} modules of PV array {} are not connected to a string	{0}：光伏阵列 {2} 中有 {1} 块组件未接入组串
 {}: {} modules, the head has {} slots	{}：{} 个模块，头模块只有 {} 个插槽
 {}: {} of {} mm is longer than the stock length of {} mm and has to be joined	{}：{} 长 {} mm，超过 {} mm 的库存长度，必须拼接

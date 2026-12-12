@@ -6,6 +6,7 @@
 12 · Connectors, pin-outs and ribbon cables	12 · コネクタ、ピン配置、フラットケーブル
 16 · Office building with roof, stair and installation	16 · 屋根、階段、設備のあるオフィスビル
 18 · Cabinet with a plate on stand-offs	18 · スペーサー上の板があるエンクロージャー
+19 · Office lighting	19 · オフィスの照明
 19-inch parts are mounted from the front or the rear of a rack, not on the {}	19 インチ部品はラックの前または後ろから取り付けます。次の面には取り付けられません: {}
 2 · Relay with self-holding contact	2 · 保持回路付きリレー
 3 · Star-delta motor starter	3 · スターデルタ始動器
@@ -18,18 +19,26 @@
 7 · Revisions, review and change requests	7 · リビジョン、レビュー、変更要求
 8 · Control cabinets in a line-up	8 · 列盤の制御盤
 9 · Electrical room	9 · 電気室
+< 10	< 10
+A blind is lowered by 0 to 1 of its window	ブラインドは窓の0～1だけ下ろされます
 A corner of the region is no finite number	領域の角が有限の数ではありません
 A corner of the region lies more than {} mm from the origin	領域の角が原点から {} mm より離れています
+A daylight factor lies between 0 and 100 %; 0 takes that of the use	昼光率は0～100 %です。0は用途の値になります
 A device tag must not be empty	機器タグは空にできません
+A fabric lets 0 to 1 of the light through, and its openings are at most that	生地は光の0～1を通し、開口部はそれ以下です
 A harness or a cable accessory shows a tag other than the name of its device	ハーネスまたはケーブルの付属品に、そのデバイスの名前と異なるタグが表示されています
 A let line is a variable, not an element	let 行は変数であり、要素ではありません
 A letter code has the letters A to Z only: {}	英字コードに使えるのは A から Z の文字だけです: {}
+A limit of the glare rating lies between 10 and 40; 0 takes that of the use	グレア評価の上限は10～40です。0は用途の値になります
+A luminaire turns in steps of 90°	照明器具は90°単位で回転します
 A name expected at the end of the program	プログラムの末尾に名前が必要です
 A name expected instead of {}	{} ではなく名前が必要です
 A pair the current passes through joins connection point {} to itself	電流が通過するペアが接続ポイント {} を同じ接続ポイントにつないでいます
 A pipe run turns at right angles	配管ルートは直角に曲がります
+A planning aid, not a verification according to a standard: the maintained illuminance of the room from the light distributions of its luminaires and the light its surfaces and its furniture reflect, without daylight	規格に基づく検証ではなく計画の補助です。昼光なしで、照明器具の配光と、その表面や家具が反射する光から求めた部屋の維持照度
 A plot boundary has at least three corners	敷地境界には少なくとも3つの頂点が必要です
 A port cannot be connected to itself	ポートを自分自身に接続することはできません
+A reflectance lies between 0 and 1	反射率は0～1です
 A region cannot belong to a model option	領域はモデル オプションに属することができません
 A region has at most {} corners	領域の角は最大 {} 個です
 A region needs at least 3 corners	領域には少なくとも 3 つの角が必要です
@@ -37,6 +46,8 @@ A room goes before or after another room	部屋は別の部屋の前か後ろに
 A room needs at least four walls	部屋には少なくとも4つの壁が必要です
 A section number consists of letters and digits and does not start with 0	セクション番号は英字と数字からなり、0 で始まりません
 A section number must not be empty or contain a dot	セクション番号は空にできず、ドットを含めることもできません
+A task area is at least 100 mm wide and deep	作業領域は幅と奥行きが100 mm以上です
+A task area lies between the floor and the ceiling at {} mm	作業領域は床と天井の間、{} mm の高さにあります
 A three-phase motor in both directions with interlocked contactors: power and control circuit sized from the motor power, optional report pages	インターロックした電磁接触器による正逆転の三相モーター: 動力回路と制御回路はモーター出力から選定、レポートページは任意
 A three-phase motor started in star and run in delta: power and control circuit sized from the motor power, optional report pages	スターで始動しデルタで運転する三相モーター: 動力回路と制御回路はモーター出力から選定、レポートページは任意
 A three-phase motor switched on directly: power and control circuit sized from the motor power, optional terminal diagram, connection list, device list and bill of materials	直入れ始動の三相モーター: 動力回路と制御回路はモーター出力から選定、端子図、接続リスト、デバイスリスト、部品表は任意
@@ -87,6 +98,9 @@ Ampere-hour meter	アンペア時計
 An ID of client {}, which has no file {} ({} IDs of this client in the files)	クライアント {} の ID ですが、ファイル {} がありません (ファイル内のこのクライアントの ID の数: {})
 An address expected instead of {}	{} ではなくアドレスが必要です
 An enclosure or panel item shows a tag other than the name of its device	エンクロージャーまたは盤アイテムに、そのデバイスの名前と異なるタグが表示されています
+An escape route has at least two points	避難経路には2点以上が必要です
+An escape route is {} to {} mm wide; a wider one is an open area or several routes	避難経路の幅は {} ～ {} mm です。これより広いものは開放領域または複数の経路です
+An observer has to stand in the floor plan of {}	観測者は {} の平面図内に立つ必要があります
 An option cannot hide all pages	オプションですべてのページを非表示にすることはできません
 Analog input module	アナログ入力モジュール
 Analog output module	アナログ出力モジュール
@@ -100,6 +114,7 @@ Applied directives	適用指令
 Approval date	承認日
 Approvals	認証
 Approved by	承認者
+Areas filled with a colour of their own are filled in the colour of their line.	独自の色で塗りつぶされた領域は、線の色で塗りつぶされます。
 Arms {} and {}	側{}と{}
 Asset number	資産番号
 Assumed	推定
@@ -118,18 +133,22 @@ Auxiliary function: NO contact, on-delay	補助機能: a接点、オンディレ
 Auxiliary function: changeover	補助機能: c接点
 Auxiliary function: main contact	補助機能: 主接点
 Auxiliary relay coil R (JIS)	補助リレーコイル R (JIS)
+Average (lx)	平均 (lx)
 B10d	B10d
 Ball valve	ボールバルブ
 Bar	バール
 Bare conductor	被覆除去した導体
 Bars needed	必要本数
 Basis	根拠
+Basis of the calculation	計算の基礎
+Bathroom	浴室
 Battery	バッテリー
 Battery capacity	バッテリー容量
 Battery storage	バッテリーストレージ
 Baud rate	ボーレート
 Baying kit	連結キット
 Beacon, rotating	回転灯
+Bedroom	寝室
 Belongs to	所属先
 Bends	曲げ
 Between section and page number: nothing or one character that is no letter, digit, blank or /	セクションとページ番号の間：なし、または英字、数字、空白、/ 以外の 1 文字
@@ -140,6 +159,8 @@ Black box 2 + 2 connections	ブラックボックス 2 + 2 接続
 Black box 4 + 4 connections	ブラックボックス 4 + 4 接続
 Black boxes	ブラックボックス
 Black boxes / PLC boxes	ブラックボックス / PLC ボックス
+Blackout blind	遮光ブラインド
+Blinds are lowered at {} of the {} windows to the sky	空に面する {1} 枚の窓のうち {0} 枚でブラインドが下ろされます
 Bonding conductor {} refers to the unknown bonding point {}	ボンディング導体 {} が不明なボンディング点 {} を参照しています
 Bonding conductor {} – {} has no cross-section	ボンディング導体 {} – {} に断面積がありません
 Bonding conductor {} – {} has {} mm², at least {} mm² are required	ボンディング導体 {} – {} は {} mm² ですが、{} mm² 以上が必要です
@@ -215,6 +236,7 @@ Cannot delete {}: {}	{} を削除できません: {}
 Cannot read the DWG file: {}	DWG ファイルを読み取れません: {}
 Cannot read the position switch: {}	位置スイッチを読み取れません: {}
 Cannot read the simulation step: {}	シミュレーションのステップを読み取れません: {}
+Canteen, break room	食堂、休憩室
 Capacitive sensor, 2-wire	静電容量形センサー (2 線式)
 Capacitive sensor, 3-wire	静電容量形センサー (3 線式)
 Capacitor	コンデンサー
@@ -264,6 +286,8 @@ Circuit diagrams	回路図
 Circuits, protective devices, switches and terminals labelled	回路、保護装置、スイッチ、端子に表示あり
 Circular milling	円弧フライス加工
 Classes of the edition of 2019 after the inherent function: -KF1 relay, -QA1 contactor, -SJ1 push button	固有機能による 2019 年版のクラス: -KF1 リレー、-QA1 電磁接触器、-SJ1 押しボタン
+Classroom	教室
+Clear sky	晴天
 Clip / snap-on	クリップ / スナップオン
 Clockwise	時計回り
 Cloud	雲マーク
@@ -277,6 +301,7 @@ Coils, valves, lamps, heaters and motors	コイル、バルブ、ランプ、ヒ
 Collision	干渉
 Column Segment is missing	列 Segment がありません
 Column {} cannot be changed	列 {} は変更できません
+Commercial kitchen	業務用厨房
 Commissioning date	試運転日
 Communication	通信
 Communication and data	通信とデータ
@@ -357,6 +382,7 @@ Core {} occurs more than once on cable {}	ケーブル {1} に心線 {0} が複�
 Cores used	使用心線
 Cores × cross-section	心線 × 断面積
 Corner on page {} does not fit its wires: it needs one wire in each of its two directions and no connection point there	ページ {} のコーナーがその接続線と合いません：2つの方向にそれぞれ1本の接続線が必要で、その位置に接続点があってはなりません
+Corridor	廊下
 Counter contact NC	カウンター接点 b接点
 Counter contact NC, cam operated	カウンター接点 b接点 (カム操作)
 Counter contact NO	カウンター接点 a接点
@@ -402,6 +428,7 @@ DC -	DC -
 DC control circuits should be blue (IEC 60204-1, 13.2.4)	DC 制御回路は青にしてください (IEC 60204-1、13.2.4)
 DC control circuits should be blue (NFPA 79, 13.2.4)	DC 制御回路は青にしてください (NFPA 79、13.2.4)
 DC/DC converter	DC/DC コンバーター
+DGP {}	DGP {}
 DIN 40719-2 / IEC 61346-2 (older schematics)	DIN 40719-2 / IEC 61346-2 (旧来の回路図)
 DWG export failed: {}	DWG のエクスポートに失敗しました: {}
 Data or antenna outlet	データまたはアンテナコンセント
@@ -409,6 +436,14 @@ Data outlet	情報コンセント
 Data sheet	データシート
 Date of the approval of the last revision	最終リビジョンの承認日
 Date of the last revision	最終リビジョンの日付
+Daylight autonomy {} %, {} % on half of the working plane	昼光自律度 {} %、作業面の半分で {} %
+Daylight factor under the overcast sky: {} % on average, {} % on half of the working plane, {} % of it reach what is asked for ({}): {}	曇天下の昼光率: 平均 {} %、作業面の半分で {} %、そのうち {} % が求められた値({})に達する: {}
+Daylight factor {} %, {} % on half of the working plane	昼光率 {} %、作業面の半分で {} %
+Daylight on {} at {}, {}: {} lx on average and {} lx at the darkest point of the working plane; on that day the sun shines into the room for {} h	{} の {} 時 {} での昼光: 作業面の平均 {} lx、最も暗い点 {} lx。その日、太陽は {} 時間部屋に差し込む
+Daylight {} lx with sun, {} lx at the darkest point	昼光 {} lx(太陽あり)、最も暗い点 {} lx
+Daylight {} lx, {} lx at the darkest point	昼光 {} lx、最も暗い点 {} lx
+Daylight: no window to the sky	昼光: 空に面する窓なし
+Daylight: the room has no window to the sky, asked for {}	昼光: 部屋に空に面する窓がありません。求められた値 {}
 Default {} ({})	既定値 {} ({})
 Definition	定義
 Degree	度
@@ -427,6 +462,7 @@ Description of the page's document kind (structure management)	ページの文�
 Description of the page's function (structure management)	ページの機能の説明 (構造管理)
 Description of the page's location (structure management)	ページの取付場所の説明 (構造管理)
 Designer	設計者
+Desk	机
 Device connection box	機器接続ボックス
 Device connection diagram	デバイス接続図
 Device data of {} without symbol or panel item	シンボルまたは盤アイテムのない {} のデバイスデータ
@@ -534,6 +570,9 @@ Electronic (LSI)	電子式 (LSI)
 Elektroplanung project (.epr)	Elektroplanung プロジェクト (.epr)
 Element	要素
 Embedded document: attached to this page in the PDF export	埋め込みドキュメント: PDF エクスポートでこのページに添付されます
+Emergency lighting, {} ({}): {} lx at the darkest point, asked for {}: {}	非常用照明、{}({}): 最も暗い点で {} lx、求められた値 {}: {}
+Emergency operation: no light	非常時運転: 光なし
+Emergency operation: {} lx at the darkest point, {}	非常時運転: 最も暗い点で {} lx、{}
 Emergency stop NC	非常停止 b接点
 Emergency stop NC, key reset	非常停止 b接点 (キーリセット)
 Emergency stop NC, pull to reset	非常停止 b接点 (引きリセット)
@@ -578,6 +617,15 @@ Environment	環境
 Equipment accessible for operation, inspection and maintenance	操作、点検、保守のために機器に近づける
 Equipment and protective measures suit the external influences	機器と保護方式は外部の影響に適合
 Equipment grounding conductors must be green (NFPA 79, 13.2.2)	機器接地導体は緑である必要があります (NFPA 79、13.2.2)
+Escape route {}	避難経路 {}
+Escape route {}: its brightest point has {} times the light of its darkest in emergency operation, at most {} times is allowed	避難経路 {}: 非常時、最も明るい点は最も暗い点の {} 倍の光があり、許容されるのは最大 {} 倍です
+Escape route {}: no emergency luminaire within {} m of a bend ({} of its bends)	避難経路 {}: 曲がり角の {} m 以内に非常用照明器具がありません(曲がり角 {} 箇所)
+Escape route {}: no emergency luminaire within {} m of a door it passes ({} of its doors)	避難経路 {}: 通過する扉の {} m 以内に非常用照明器具がありません(扉 {} 箇所)
+Escape route {}: no emergency luminaire within {} m of its exit	避難経路 {}: 出口の {} m 以内に非常用照明器具がありません
+Escape route {}: {} lx at the darkest point of its centre line in emergency operation, {} lx are asked for	避難経路 {}: 非常時、中心線の最も暗い点で {} lx、求められる値は {} lx です
+Escape route {}: {} lx at the darkest point of its middle band in emergency operation, {} lx are asked for	避難経路 {}: 非常時、中央帯の最も暗い点で {} lx、求められる値は {} lx です
+Escape route {}: {} m of it lie outside the rooms of its level or in furniture and are not calculated	避難経路 {}: そのうち {} m はレベルの部屋の外か家具の中にあり、計算されません
+Estimated	推定
 Every page and all data of the project	プロジェクトのすべてのページとすべてのデータ
 Every page but the report pages; the report blocks stay to generate them again	レポートページ以外のすべてのページ。レポートブロックは再生成できるように残ります
 Excel workbook	Excel ブック
@@ -592,6 +640,7 @@ Exports the project and page metadata with the revisions; imports document numbe
 Exports the wires with cut length, stripping and ferrules for wire processing machines; imports the processing feedback as wiring marks	電線加工機用に切断長、被覆剥き、フェルールを含む電線をエクスポートし、加工結果のフィードバックを配線マークとしてインポートします
 External	外部
 External target	外部ターゲット
+Fabric	生地
 Fail-safe	フェールセーフ
 Fan 1-phase	単相ファン
 Fan 3-phase	三相ファン
@@ -629,6 +678,7 @@ Flat roof	陸屋根
 Float switch NC	フロートスイッチ b接点
 Float switch NO	フロートスイッチ a接点
 Float switch NO (NFPA)	フロートスイッチ a接点 (NFPA)
+Floor area	床面積
 Floor-standing baying system	自立型連結盤システム
 Flow	流量
 Flow control valve, adjustable	流量制御弁 (可変)
@@ -672,6 +722,8 @@ Function, installation site and location	機能、設置場所、取付場所
 Functional assignment	機能割り当て
 Functional assignment (==)	機能割り当て (==)
 Functional bonding	機能等電位ボンディング
+Furniture is at least 10 mm wide, deep and high	家具は幅、奥行き、高さが10 mm以上です
+Furniture stands between the floor and the ceiling at {} mm	家具は床と天井の間、{} mm の高さに置かれます
 Further reference designations	その他の参照指定
 Fuse (NFPA)	ヒューズ (NFPA)
 Fuse (single-line)	ヒューズ (単線)
@@ -723,6 +775,13 @@ Generic digital output module 16 channels	汎用デジタル出力モジュー�
 Generic digital output module 8 channels	汎用デジタル出力モジュール 8 チャンネル
 Generic function	汎用機能
 Geometry	ジオメトリ
+Glare is not rated: a luminaire has a luminous area above 1.5 m², larger than the rating is made for	グレアは評価されません: 照明器具の発光面が1.5 m²を超えており、評価の対象より大きいです
+Glare is not rated: a luminaire has a luminous area below 0.005 m², smaller than the rating is made for	グレアは評価されません: 照明器具の発光面が0.005 m²未満で、評価の対象より小さいです
+Glare is not rated: a luminaire lights the room by way of the ceiling	グレアは評価されません: 照明器具が天井を介して部屋を照らしています
+Glare is not rated: no light is reflected to the eyes	グレアは評価されません: 目に反射される光がありません
+Glare is not rated: no luminaire shines in the room	グレアは評価されません: 部屋に点灯する照明器具がありません
+Glare is not rated: the light distribution or the luminous area of a luminaire is not known	グレアは評価されません: 照明器具の配光または発光面が不明です
+Glare is not rated: there is no place for a seat in the room	グレアは評価されません: 部屋に席を置く場所がありません
 Gram	グラム
 Graphics A4 portrait	図形 A4 縦
 Greenline	グリーンライン
@@ -732,6 +791,7 @@ HMI	HMI
 HTML document for printing	印刷用 HTML ドキュメント
 Half landing (two flights)	折り返し (2 つの階段)
 Hall 1	ホール 1
+Hallway	廊下
 Halogen free	ハロゲンフリー
 Hand	手動
 Hardware version	ハードウェアバージョン
@@ -747,7 +807,9 @@ Heating (W)	ヒーター (W)
 Heating element	ヒーター素子
 Heating element three-phase	三相ヒーター素子
 Heating, ventilation and air conditioning	暖房、換気、空調
+Height of the room	部屋の高さ
 Hertz	ヘルツ
+High-risk task area	高リスク作業領域
 Higher-level product (-)	上位製品 (-)
 Higher-level product of the page	ページの上位製品
 Highest (°C)	最高 (°C)
@@ -804,6 +866,7 @@ Imported A3 landscape, {} columns	インポートした A3 横、{} 列
 Imported A3 portrait, {} columns	インポートした A3 縦、{} 列
 Imported A4 landscape, {} columns	インポートした A4 横、{} 列
 Imported A4 portrait, {} columns	インポートした A4 縦、{} 列
+In emergency operation luminaire {} gives 0 to {} lm, the luminous flux of its light	非常時、照明器具 {} は光束の 0 ～ {} lm を与えます
 In engineering	設計中
 In production	製造中
 In the ceiling, along the walls	天井内、壁沿い
@@ -853,6 +916,7 @@ Intermediate switch, manually operated	中間スイッチ (手動操作)
 Internal	内部
 Internal target	内部ターゲット
 International foot	フィート
+Interruption direction	中断方向
 Interruption point '{}' has no counterpart	中断ポイント '{}' に対応する相手がありません
 Invalid bend {}	無効な曲げ {}
 Invalid configuration: {}	無効な構成: {}
@@ -891,6 +955,7 @@ Kilovolt	キロボルト
 Kilovolt-ampere	キロボルトアンペア
 Kilowatt	キロワット
 Kilowatt-hour	キロワット時
+Kitchen	キッチン
 LED	LED
 Labeling scheme (default: the scheme selected in the project)	ラベリングスキーム (既定: プロジェクトで選択されているスキーム)
 Lamp voltage	ランプ電圧
@@ -919,27 +984,34 @@ Level sensor	レベルセンサー
 Level switch	レベルスイッチ
 Lifecycle state	ライフサイクル状態
 Light source	光源
-Lighting	照明
+Lighting of the rooms (illuminance)	部屋の照明(照度)
+Lighting of {}	{} の照明
 Lighting outlet	照明用アウトレット
+Lighting report: a page per room with the map of its illuminance (PDF)	照明レポート: 部屋ごとに1ページ、その照度のマップ付き(PDF)
+Lighting report: a sheet per room with the map of its illuminance (SVG)	照明レポート: 部屋ごとに1シート、その照度のマップ付き(SVG)
 Limit switch NC (NFPA)	リミットスイッチ b接点 (NFPA)
 Limit switch NO (NFPA)	リミットスイッチ a接点 (NFPA)
 Line reactor	入力リアクトル
 Linear motor 3-phase	三相リニアモーター
+Lines of the type {} are drawn dashed.	種類 {} の線は破線で描かれます。
 Literal braces	波かっこ (リテラル)
 Litre per minute	リットル/分
 Litre per second	リットル/秒
+Living room	リビング
 Load calculation	負荷計算
 Loads and power supplies	負荷と電源
 Loads behind it: {}	下位の負荷: {}
 Location of the page	ページの取付場所
 Longest RCD trip time at 5 × IΔn (ms)	5 × IΔn での RCD 最長動作時間 (ms)
 Longest RCD trip time at IΔn (ms)	IΔn での RCD 最長動作時間 (ms)
+Louvre blind, 80 mm slats	ルーバーブラインド、スラット80 mm
 Low voltage main distribution	低圧主配電
 Low-voltage switchgear assemblies: rated diversity, temperature rise, documentation	低電圧開閉装置アセンブリ: 定格分散率、温度上昇、ドキュメント
 Lowest insulation resistance of the mains (MΩ)	電源系統の最小絶縁抵抗 (MΩ)
 Lubricant	潤滑剤
 Luminaire	照明器具
 Luminaire, fluorescent	蛍光灯器具
+Luminous flux (lm)	光束 (lm)
 MAC address	MAC アドレス
 MCAD	MCAD
 MCAD device placement (CSV)	MCAD デバイス配置 (CSV)
@@ -1010,6 +1082,7 @@ Mechanics and panel layout	機械と盤レイアウト
 Medium temperature range	媒体温度範囲
 Medium voltage	高圧
 Medium voltage switchgear	高圧開閉装置
+Meeting room	会議室
 Megahertz	メガヘルツ
 Megaohm	メガオーム
 Megavolt-ampere	メガボルトアンペア
@@ -1123,19 +1196,27 @@ Neutral and protective conductors identified	中性線と保護導体に表示�
 Neutral conductors must be light blue (IEC 60204-1, 13.2.3)	中性線は水色である必要があります (IEC 60204-1、13.2.3)
 New own item of the visual inspection	目視点検の新しい独自項目
 Nibbling	ニブリング
+No blind is \"{}\": {}	ブラインド \"{}\" はありません: {}
 No connection {}	接続 {} はありません
 No core {} on cable {}	ケーブル {1} に心線 {0} がありません
 No devices to add to the single-line diagram	単線結線図に追加するデバイスはありません
 No document embedded - choose a file in the page properties	ドキュメントが埋め込まれていません - ページプロパティでファイルを選択してください
 No free place for a cable gland on the faces the cable can leave through: make room or add a cable entry flange	ケーブルが出られる面にケーブルグランドの空きがありません：場所を空けるか、ケーブル引込みフランジを追加してください
+No furniture and no task area {}	家具も作業領域 {} もありません
 No identifying letter for the device tag.	デバイスタグの識別文字がありません。
 No known column in the header row	ヘッダー行に既知の列がありません
 No layer {}	レイヤー {} はありません
+No level {}	レベル {} はありません
+No light	光なし
+No luminaire of the room shines	部屋の照明器具は点灯していません
+No luminaire {}	照明器具 {} はありません
+No luminaires	照明器具なし
 No option {}	オプション {} がありません
 No page or page item with id {}	ID {} のページまたはページアイテムがありません
 No pin {} on plug {}	プラグ {1} にピン {0} がありません
 No plugs	プラグがありません
 No reference drawing {} on the page	ページに参照図面 {} はありません
+No room has luminaires or asks for light	照明器具または求められる光のある部屋がありません
 No routed wire, cable or tube {}	配線済みの電線、ケーブル、チューブ {} はありません
 No segment template named {}	{} という名前のセグメントテンプレートはありません
 No subproject {}	サブプロジェクト {} がありません
@@ -1144,6 +1225,7 @@ No such reference drawing on the page	ページにそのような参照図面は
 No surge protective device at the supply (IEC 60364-4-44)	電源供給部にサージ防護デバイスがありません (IEC 60364-4-44)
 No template of the user is named {}	{} という名前のユーザーテンプレートはありません
 No terminal {}	端子 {} はありません
+No window {}	窓 {} はありません
 No wires at the pins of {}	{} のピンに電線がありません
 Nominal discharge current	公称放電電流
 Non-return valve	逆止弁
@@ -1164,11 +1246,14 @@ Not a terminal key: {} (the level after @ is 2 to 9)	端子のキーではあり
 Not a valid JSON file: {}	有効な JSON ファイルではありません: {}
 Not a valid project file: {}	有効なプロジェクトファイルではありません: {}
 Not a valid property library: {}	有効なプロパティライブラリではありません: {}
+Not a wire colour code: {} (one to six letters, e.g. LBU)	電線色コードではありません: {} (1～6 文字の英字、例: LBU)
 Not actuated	非操作
 Not an Excel workbook (.xlsx)	Excel ブック (.xlsx) ではありません
 Not connected	未接続
 Not in the single-line diagram	単線結線図にありません
 Not of the form the reader takes: {}	読み取りが受け付ける形式ではありません: {}
+Not reached	未達
+Nothing required	必要値なし
 Number of NC contacts	b接点の数
 Number of NO contacts	a接点の数
 Number of changeover contacts	c接点の数
@@ -1186,6 +1271,8 @@ Number of symbols	シンボル数
 Numbers (1, 2, 3)	数字 (1、2、3)
 OK, Not OK or Not applicable	OK、不合格、該当なし
 Objects are copied onto a schematic, overview or graphics page only; page {} is none of them	オブジェクトは回路図、概要、図形のいずれかのページにのみコピーされます。ページ {} はそのいずれでもありません
+Observer {}	観測者 {}
+Office	オフィス
 Ohm	オーム
 Ohmmeter	抵抗計
 Oil resistant	耐油性
@@ -1194,11 +1281,14 @@ One number per wire (between two connection points)	電線ごとに 1 つの番�
 One schematic page with +24V / 0V potentials, push buttons, a selector switch, lamps and a fuse; parts and the bill of materials.	+24V / 0V の電位、押しボタン、セレクタスイッチ、表示灯、ヒューズを含む1枚の回路図ページ。部品と部品表。
 One schematic page, the potentials of IEC 60204-1	回路図ページ 1 枚、IEC 60204-1 の電位
 One-way flow control valve	ワンウェイ流量制御弁
+Only a luminaire on the ceiling hangs below it	天井の照明器具だけが吊り下げられます
+Only a luminaire on the ceiling is moved on the floor plan	天井の照明器具だけが平面図上で移動します
 Only another enclosure can be bayed there	そこに連結できるのは別の筐体だけです
 Only revisions that are not released can be submitted	提出できるのはリリースされていないリビジョンのみです
 Only symbols of the symbol library can be scaled	シンボルライブラリのシンボルだけを拡大縮小できます
 Only {}	{} のみ
 Open	未完了
+Open area	開放領域
 Open connection point {} ({})	未接続の接続ポイント {} ({})
 OpenDocument file	OpenDocument ファイル
 Operating hours	運転時間
@@ -1227,6 +1317,7 @@ Output signal	出力信号
 Output voltage	出力電圧
 Outputs to	出力先
 Outside	外側
+Overcast sky	曇天
 Overload aux contact NC	過負荷補助接点 b接点
 Overload auxiliary contact	過負荷継電器の補助接点
 Overload capacity	過負荷耐量
@@ -1316,6 +1407,7 @@ Panel layout settings	盤レイアウトの設定
 Panel legend	盤凡例
 Paper size	用紙サイズ
 Parallel to the roof on roof hooks	屋根フックで屋根と平行
+Parking garage	駐車場
 Part accessories	部品アクセサリ
 Part description	部品の説明
 Part differs	部品が異なります
@@ -1325,6 +1417,7 @@ Part numbers that differ only in case	大文字と小文字だけが異なる部
 Part {} is {} in the PLM system (used by {})	部品 {} は PLM システムで {} です ({} で使用)
 Partial	部分的
 Partition {}	仕切り板 {}
+Partly cloudy sky	薄曇り
 Parts need power-loss data for the temperature-rise verification (IEC 61439-1, 10.10)	温度上昇の検証には部品の損失電力データが必要です (IEC 61439-1、10.10)
 Pascal	パスカル
 Passing NO contact, both directions	パッシング a接点 (両方向)
@@ -1357,6 +1450,7 @@ Piston rod diameter	ピストンロッド径
 Planned	計画済み
 Plant	プラント
 Plant number	プラント番号
+Plant room, switchgear room	機械室、配電室
 Plant structure after IEC 81346 (functions and locations), page sections, single-line diagram, a pump direct on line and one with frequency converter, PLC cards with digital and analog channels, a sensor plug and the PLC assignment.	IEC 81346 に基づくプラント構造（機能と場所）、ページセクション、単線結線図、直入れ始動のポンプとインバータ付きのポンプ、デジタルおよびアナログチャンネルを持つ PLC カード、センサプラグ、PLC 割り付け。
 Plastic	樹脂
 Plastic enclosure	樹脂製エンクロージャー
@@ -1373,6 +1467,7 @@ Plug-in jumper	プラグインジャンパー
 Plug: female socket	プラグ: メスソケット
 Plug: male pin	プラグ: オスピン
 Plug: pin and socket	プラグ: ピンとソケット
+Points of the calculation	計算の点
 Pollution degree	汚損度
 Port size	ポートサイズ
 Port {} has more than {} cables	ポート {} に {} 本を超えるケーブルがあります
@@ -1405,6 +1500,7 @@ Potentials, interruption points	電位、中断ポイント
 Potentiometer	ポテンショメーター
 Pound	ポンド
 Pound per square inch	ポンド/平方インチ
+Power (W)	電力 (W)
 Power (kWp)	出力 (kWp)
 Power and control circuit on several pages: main switch, motor protection, three contactors with interlocks, on-delay timer, interruption points, potentials with wire colours, motor cable and cable reports.	複数ページにわたる主回路と制御回路：主開閉器、モータ保護、インターロック付きの3つの電磁接触器、オンディレイタイマ、中断点、線色付きの電位、モータケーブル、ケーブルレポート。
 Power circuit {}	動力回路 {}
@@ -1413,6 +1509,7 @@ Power factor cos phi	力率 cos phi
 Power factor meter	力率計
 Power loss (W)	損失電力 (W)
 Power module	電源モジュール
+Power per area (W/m²)	面積あたりの電力 (W/m²)
 Power supplies, transformers	電源装置、変圧器
 Power supplies, transformers and batteries	電源装置、変圧器、バッテリー
 Power supply	電源供給
@@ -1528,6 +1625,8 @@ Rated short-circuit breaking capacity	定格短絡遮断容量
 Rated short-time withstand current	定格短時間耐電流
 Rated speed	定格回転速度
 Rated torque	定格トルク
+Reached	達成
+Reception	受付
 Rectangular punch	角パンチ
 Rectifier	整流器
 Rectifier / inverter AC/DC, bidirectional	整流器 / インバーター AC/DC (双方向)
@@ -1535,6 +1634,7 @@ Redline	レッドライン
 Redundancy	冗長性
 Reference drawing (name or id): the page that has it in its coordinates, for the other trade to take in as an external reference	参照図面（名前または ID）：それを持つページを、そのページの座標で、他の工種が外部参照として取り込めるように
 Reference to another page	他のページへの参照
+Reflected light in the average	平均に含まれる反射光
 Region	領域
 Region {} and structure box {} on page {} overlap without one lying inside the other	領域 {} と構造ボックス {} (ページ {}) が、一方が他方に含まれることなく重なっています
 Region {} on page {} encloses no area	ページ {1} の領域 {0} は面積を囲んでいません
@@ -1578,6 +1678,7 @@ Residual current device 4-pole	漏電遮断器 4 極
 Residual current type	漏電電流タイプ
 Resistance	抵抗
 Response time	応答時間
+Results	結果
 Return / exhaust line	戻り / 排気ライン
 Revision overview (changes)	リビジョン概要 (変更)
 Revision table: author of the last revision (2: the one before …)	リビジョン表: 最終リビジョンの作成者（2: その前 …）
@@ -1594,11 +1695,33 @@ RoHS compliant	RoHS 準拠
 Rockwell (Local:1:I.Data.0)	Rockwell (Local:1:I.Data.0)
 Roller switch NC	ローラースイッチ b接点
 Roller switch NO	ローラースイッチ a接点
+Room (location, e.g. +ROOM1; default: all rooms with luminaires or a required illuminance)	部屋(ロケーション、例: +ROOM1。初期値: 照明器具または必要照度のあるすべての部屋)
 Room 001	部屋 001
 Room 002	部屋 002
 Room 101	部屋 101
 Room floor	部屋の床
+Room {} asks for a daylight factor of {} % and has no window to the sky	部屋 {} は昼光率 {} % を求めていますが、空に面する窓がありません
+Room {} asks for a daylight factor of {} %: half of its working plane reaches {} %	部屋 {} は昼光率 {} % を求めています: 作業面の半分が {} % に達します
+Room {} has a use for the lighting calculation but no luminaires	部屋 {} には照明計算の用途がありますが、照明器具がありません
+Room {} has luminaires but no use or required illuminance for the lighting calculation	部屋 {} には照明器具がありますが、照明計算の用途も必要照度もありません
+Room {} has no use and no required illuminance: give the illuminance the field is to reach	部屋 {} には用途も必要照度もありません: フィールドが達するべき照度を指定してください
 Room {} stands outside the plot boundary	部屋 {} が敷地境界の外にあります
+Room {} would need more than {} luminaires {} for {} lx	部屋 {} は {} lx のために {} 台を超える照明器具 {} が必要になります
+Room {}: luminaire {} lies outside the floor plan of the room	部屋 {}: 照明器具 {} が部屋の平面図の外にあります
+Room {}: the brightest point of the open area has {} times the light of its darkest in emergency operation, at most {} times is allowed	部屋 {}: 非常時、開放領域の最も明るい点は最も暗い点の {} 倍の光があり、許容されるのは最大 {} 倍です
+Room {}: the furniture {} lies outside the floor plan of the room	部屋 {}: 家具 {} が部屋の平面図の外にあります
+Room {}: the high-risk task area {} has a uniformity of {} in emergency operation, {} is asked for	部屋 {}: 高リスク作業領域 {} の非常時の均斉度は {} で、求められる値は {} です
+Room {}: the high-risk task area {} keeps {} lx in emergency operation, {} lx are asked for	部屋 {}: 高リスク作業領域 {} は非常時に {} lx を保ち、求められる値は {} lx です
+Room {}: the observer {} stands outside the floor plan of the room	部屋 {}: 観測者 {} が部屋の平面図の外に立っています
+Room {}: the task area {} lies outside the floor plan of the room	部屋 {}: 作業領域 {} が部屋の平面図の外にあります
+Room {}: the use {} is not in the table of the lighting requirements	部屋 {}: 用途 {} は照明要求の表にありません
+Room {}: the working plane at {} mm is not below the ceiling	部屋 {}: {} mm の作業面が天井より下にありません
+Room {}: {} has neither a light distribution nor a luminous flux and stays dark in the lighting calculation	部屋 {}: {} には配光も光束もなく、照明計算では消灯のままです
+Room {}: {} has no light distribution and is calculated from its luminous flux, shining evenly downwards	部屋 {}: {} には配光がなく、光束から、下向きに均一に照らすものとして計算されます
+Room {}: {} lx at the darkest point of the open area in emergency operation, {} lx are asked for	部屋 {}: 非常時、開放領域の最も暗い点で {} lx、求められる値は {} lx です
+Rooms and luminaires for DIALux and Relux (IFC)	DIALux と Relux 用の部屋と照明器具 (IFC)
+Rooms and luminaires for DIALux and Relux (STF)	DIALux と Relux 用の部屋と照明器具 (STF)
+Rooms without a level	レベルのない部屋
 Round punch	丸パンチ
 Route {} has no control point {}	ルート {} に経由点 {} はありません
 Routing list (3D)	配線リスト (3D)
@@ -1628,6 +1751,7 @@ Safety relay	安全リレー
 Safety relays need their performance level (ISO 13849-1, 6.3)	安全リレーにはパフォーマンスレベルが必要です (ISO 13849-1、6.3)
 Safety relevant	安全関連
 Safety-related parts of control systems: reliability data of the safety devices	制御システムの安全関連部: 安全機器の信頼性データ
+Sales area	売り場
 Salinity meter	塩分計
 Save reviews	レビューの保存
 Scale 1:{}	縮尺 1:{}
@@ -1639,6 +1763,7 @@ Scenario	シナリオ
 Scenario step	シナリオのステップ
 Schematic (multi-line)	回路図 (複線)
 Schematic A4 portrait	回路図 A4 縦
+Screen fabric, 5 % open	スクリーン生地、開口率 5 %
 Second	秒
 Second end only	第 2 端のみ
 Secondary voltage	二次電圧
@@ -1691,6 +1816,7 @@ Shed roof	片流れ屋根
 Sheet number	シート番号
 Sheet steel	鋼板
 Sheets of a kind that is not known: {}	不明な種類のシート: {}
+Shelf	棚
 Shield clamp	シールドクランプ
 Shield of bus cable {} is not connected at both ends	バスケーブル {} のシールドが両端で接続されていません
 Shield of motor cable {} must be connected at both ends	モーターケーブル {} のシールドは両端で接続する必要があります
@@ -1700,6 +1826,8 @@ Shielded cable {} runs together with power conductors over {} mm	シールドケ
 Shock resistance	耐衝撃性
 Short circuit and disconnection	短絡と遮断
 Short circuit between potentials {}	電位 {} の間で短絡しています
+Short circuit between {} and {}	{} と {} の間が短絡しています
+Short circuit between {} and {} through {}	{} と {} の間が {} を経て短絡しています
 Shut-off valve	遮断弁
 Siemens (I0.0 / Q0.0)	Siemens (I0.0 / Q0.0)
 Signal	信号
@@ -1735,8 +1863,13 @@ Siren	サイレン
 Site address	設置場所の住所
 Size (mm)	サイズ (mm)
 Skipped	スキップ
+Slats	スラット
+Slats are above 0 and at most 500 mm wide and apart	スラットの幅と間隔は0より大きく500 mm以下です
+Slats are tilted by -90 to 90 degrees	スラットの傾きは -90～90度です
+Slats reflect 0 to less than 1 of the light	スラットの光の反射は0以上1未満です
 Sliding to the left	左引き（引き戸）
 Sliding to the right	右引き（引き戸）
+Smallest (lx)	最小 (lx)
 Smoke alarm	煙感知器
 Smoke detector	煙感知器
 Socket outlet	コンセント
@@ -1789,6 +1922,7 @@ Stock	在庫
 Stock length (mm)	定尺長 (mm)
 Stop category	停止カテゴリ
 Storage temperature range	保管温度範囲
+Storeroom	倉庫
 Straight	直進
 Straight through from {} to {}, across from {} to {} and from {} to {}	直進：{}から{}へ。横方向：{}から{}へ、{}から{}へ
 Strain relief	ストレインリリーフ
@@ -1818,6 +1952,7 @@ Subsystem {} has no devices	サブシステム {} にデバイスがありませ
 Suction line	吸込ライン
 Suitable for drag chains	ケーブルキャリア対応
 Sum	合計
+Sun {} h a year, {} h where it shines longest	日照 年間 {} 時間、最長で {} 時間
 Supplementary bonding	補助等電位ボンディング
 Supplementary field	補足フィールド
 Supplementary fields	補足フィールド
@@ -1833,6 +1968,7 @@ Surge protection type	サージ保護タイプ
 Surge protection where required	必要な箇所のサージ保護
 Surge protective device	サージ防護デバイス
 Surge suppressor	サージサプレッサー
+Surroundings (lx)	周囲 (lx)
 Swing frame {}	スイングフレーム {}
 Switch, 1-pole (installation)	片切スイッチ (屋内配線)
 Switch-disconnector (single-line)	負荷開閉器 (単線)
@@ -1857,6 +1993,9 @@ Tap	タップ
 Tapped hole	タップ穴
 Tapping	タップ加工
 Target	接続先
+Task area {}	作業領域 {}
+Task areas	作業領域
+Task areas that do not reach their values: {}	値に達していない作業領域: {}
 Technical characteristics	技術特性
 Temperature	温度
 Temperature controller	温度調節器
@@ -1907,19 +2046,25 @@ The conveyor after its first release: a released and locked revision, changes ma
 The coordinates of the reference point must be numbers	基準点の座標は数値でなければなりません
 The coordinates of the reference point {} are not valid	基準点 {} の座標が無効です
 The corners of the plot boundary must be numbers	敷地境界の頂点は数値でなければなりません
+The daylight of the plot is set to a moment, and its reference point has no latitude and longitude: the sun cannot be placed	敷地の昼光がある時刻に設定されていますが、その基準点には緯度と経度がありません: 太陽の位置を決められません
 The demo project: PLC inputs and outputs, panel layout of the enclosure with rails, ducts and door devices, door harness and motor cable.	デモプロジェクト：PLC の入出力、レール、配線ダクト、扉機器を含む盤の配置図、扉ハーネス、モータケーブル。
 The drawing of {} sheets is larger than the drawing area of the page: the option to fit scales it down	{} 枚のシートの図面がページの作図領域より大きい: フィットのオプションで縮小されます
 The embedded copy of the reference drawing is damaged	参照図面の埋め込みコピーが破損しています
 The embedded document {} is damaged	埋め込みドキュメント {} が破損しています
+The eyes of an observer are at least 300 mm above the floor and below the ceiling at {} mm	観測者の目は床から300 mm以上、天井より下の {} mm にあります
 The file is damaged or not a project of Elektroplanung	ファイルが破損しているか、Elektroplanung のプロジェクトではありません
 The file is empty	ファイルが空です
 The file is named after client {}, which has no file {}	ファイルはクライアント {} にちなんで命名されていますが、ファイル {} がありません
+The file is no weather file (EPW): its first line does not start with LOCATION	このファイルは気象ファイル(EPW)ではありません: 最初の行が LOCATION で始まっていません
 The first column must be Key	最初の列は Key である必要があります
 The first value of a variable has to be a constant	変数の初期値は定数である必要があります
 The folder {} already holds the project {}: a split project needs a folder of its own	フォルダー {} には既にプロジェクト {} があります。分割プロジェクトには専用のフォルダーが必要です
 The format ended with an error	書式がエラーで終了しました
 The formula ends too early	数式が不完全です
+The frame takes 0 to less than 1 of a window	枠は窓の0以上1未満を占めます
 The function definition needs a key and a name	機能定義にはキーと名前が必要です
+The glare from the windows at the seat with the most: DGP {}, {}	最も条件の悪い席での窓からのグレア: DGP {}、{}
+The illuminance outside is above 0	屋外照度は0より大きい値です
 The item is no frame in an opening of a side wall	この要素は側壁の開口部にあるフレームではありません
 The key {} is no ID of the form client.counter	キー {} は client.counter 形式の ID ではありません
 The key {} is written more than once	キー {} が複数回書かれています
@@ -1928,12 +2073,20 @@ The last page cannot be deleted	最後のページは削除できません
 The letter code scheme needs a name	英字コードのスキームには名前が必要です
 The levels of multi-level terminals: terminals with the same number were put on levels in their order	多段端子の段: 同じ番号の端子は順番に段に配置されました
 The library holds {} macros; name one	ライブラリには {} 個のマクロがあります。1 つを指定してください
+The light transmittance of a glass is above 0 and at most 1	ガラスの光透過率は0より大きく1以下です
+The lighting of an office floor: an open-plan office, a corridor and a meeting room with their uses, LED panels with a light distribution of their own and downlights as the fields the Lighting area arranges for the illuminance each use asks for; the lux map of the level, the report of the rooms with what they ask for and reach, the luminaires on the installation plan.	オフィスフロアの照明: 用途付きのオープンプランのオフィス、廊下、会議室、独自の配光を持つ LED パネル、各用途が求める照度のために照明エリアが配置するフィールドとしてのダウンライト。レベルの照度マップ、部屋が求める値と達成した値のレポート、設備図の照明器具。
 The loop does not end within a cycle	ループが 1 サイクル内に終了しません
+The luminaire can hang 0 to {} mm below the ceiling	照明器具は天井から 0 ～ {} mm 下に吊り下げられます
 The macro box has no items left	マクロボックスにアイテムが残っていません
+The maintenance factor is above 0 and at most 1	保守率は0より大きく1以下です
+The median illuminance outside is 0 or above	屋外の中央値照度は0以上です
+The middle of the furniture has to lie in the floor plan of {}	家具の中心は {} の平面図内にある必要があります
+The middle of the task area has to lie in the floor plan of {}	作業領域の中心は {} の平面図内にある必要があります
 The next free id is already in use	次の空き ID はすでに使用されています
 The operation journal cannot be written ({}): {}	操作ジャーナルを書き込めません（{}）：{}
 The operation journal stopped: its lines are not written	操作ジャーナルが停止しました：その行は書き込まれていません
 The option needs a name	オプションには名前が必要です
+The outer walls of a room are 0 to 2000 mm thick	部屋の外壁は0～2000 mmの厚さです
 The outline of region {} on page {} crosses itself	ページ {1} の領域 {0} の輪郭が自己交差しています
 The outline of the region crosses itself	領域の輪郭が自己交差しています
 The outline of the region encloses no area	領域の輪郭が面積を囲んでいません
@@ -1968,6 +2121,7 @@ The record of the key {} has the ID {}	キー {} のレコードの ID は {} �
 The record {} belongs in {}	レコード {} は {} に属します
 The reference drawing has no scale	参照図面に尺度がありません
 The relay circuit of level 2 built into a cabinet on two mounting levels: circuit breaker and terminal strip on the mounting plate, the relay on a plate on stand-offs in front of it with its own mounting rail and cable duct, push buttons and lamps in the door; the wires between the two levels are routed in 3D round the plate and give their lengths, the plate has its own drilling pattern and its stand-offs are drilled into the mounting plate.	レベル 2 のリレー回路を、取付レベルが 2 つあるエンクロージャーに組み込んだ例: 取付板に遮断器と端子台、その前のスペーサー上の板にリレーと専用の取付レールおよび配線ダクト、扉に押しボタンとランプ。2 つのレベルの間の電線は板を回って 3D で配線され長さが得られ、板には専用の穴あけ図があり、スペーサーは取付板に穴あけされます。
+The required illuminance cannot be negative, the uniformity lies between 0 and 1	必要照度は負にできません。均斉度は0～1です
 The result of a format needs at least one part	書式の結果には少なくとも 1 つの部分が必要です
 The revision is already released	このリビジョンは既にリリースされています
 The revision is not approved	このリビジョンは承認されていません
@@ -1979,7 +2133,14 @@ The slanted walls of {} rooms: they got corners at right angles	{} 部屋の斜�
 The subproject needs a name	サブプロジェクトには名前が必要です
 The symbol has no connection points.	シンボルに接続ポイントがありません。
 The symbol has no name.	シンボルに名前がありません。
+The time of day is 0 to 24 hours	時刻は0～24時間です
+The time zone is -12 to 14 hours from UTC	タイムゾーンは UTC から -12～14 時間です
+The wall zone and the distance of the points cannot be negative	壁際帯と点の間隔は負にできません
+The weather file has {} of the 8760 hours of a year	気象ファイルには1年の8760時間のうち {} 時間があります
+The weather file states no latitude and longitude	気象ファイルに緯度と経度がありません
 The workbook has no sheet	ブックにシートがありません
+The working plane has to lie between the floor and the ceiling at {} mm	作業面は床と天井の間、{} mm の高さにある必要があります
+The year of weather does not hold the 8760 hours of a year	年間気象に1年の8760時間がありません
 There is no element at place {}	位置 {} に要素はありません
 Thermal overload relay	サーマルリレー
 Thermal overload relay 1-pole	熱動形過負荷継電器 1 極
@@ -2056,6 +2217,7 @@ Transistor	トランジスター
 Transistor NPN	NPN トランジスター
 Transistor PNP	PNP トランジスター
 Translation dictionary (CSV)	翻訳辞書 (CSV)
+Translucent roller blind	半透明ロールブラインド
 Triac	トライアック
 Trip class	トリップクラス
 Tripping characteristic	引き外し特性
@@ -2076,6 +2238,7 @@ Twin ferrules	ツインフェルール
 Two connection points are named {}.	2 つの接続ポイントの名前が {} です。
 Two connection symbols on page {} lie on the same point	ページ {} の2つの接続シンボルが同じ点にあります
 Two pages would get the same name	2 つのページが同じ名前になります
+Two points of an escape route lie on each other	避難経路の2点が重なっています
 Two-way switch (installation)	3 路スイッチ (屋内配線)
 Type designation (%)	タイプ指定 (%)
 Type numbers	型番
@@ -2083,6 +2246,7 @@ Type of the part (%)	部品のタイプ (%)
 U max (V)	U 最大 (V)
 U mean (V)	U 平均 (V)
 U min (V)	U 最小 (V)
+UGR {} at assumed seats	想定した席で UGR {}
 UL listed	UL 認定
 UV resistant	耐紫外線
 Unbalance {} %	不平衡 {} %
@@ -2095,6 +2259,7 @@ Unknown copy scope {}: give full, without_reports, header or interactive	不明�
 Unknown function {}	不明な関数 {}
 Unknown function {} in the formula	数式に不明な関数 {} があります
 Unknown job {}	不明なジョブ {}
+Unknown kind of furniture: {}	不明な家具の種類: {}
 Unknown letter-code class: {}	不明な英字コードのクラス: {}
 Unknown macro	不明なマクロ
 Unknown name {} in the formula	数式に不明な名前 {} があります
@@ -2104,6 +2269,7 @@ Unknown settings level: {}	不明な設定レベル: {}
 Unknown symbol '{}'	不明なシンボル '{}'
 Unknown tool {}	不明な工具 {}
 Unknown type {}	不明な型 {}
+Unknown use of a room: {}	不明な部屋の用途: {}
 Unknown variable {}	不明な変数 {}
 Unused connection points	未使用の接続ポイント
 Upper limit of the setting range	設定範囲の上限
@@ -2121,6 +2287,7 @@ Variant {} is the macro itself; delete the macro instead	バリアント {} は�
 Varistor	バリスター
 Varmeter	無効電力計
 Vector group	結線記号
+Venetian blind, 25 mm slats	ベネシャンブラインド、スラット25 mm
 Ventilation clearance	換気クリアランス
 Vertical, beside the corners	垂直、角の横
 Vertical, beside the doors	垂直、ドアの横
@@ -2144,6 +2311,7 @@ Wall {} is shorter than {} mm	壁 {} は {} mm より短いです
 Walls {} and {} cross	壁 {} と {} が交差しています
 Warn about lines left by a move	移動で残った線を警告
 Warranty until	保証期限
+Washroom, toilet	洗面所、トイレ
 Water	水
 Watt	ワット
 Watt-hour	ワット時
@@ -2166,6 +2334,7 @@ Wavemeter	波長計
 Wearing part	消耗部品
 Weld stud	溶接スタッド
 Wetted material	接液部材質
+What dirt leaves of the daylight on the glass is above 0 and at most 1	ガラスの汚れが残す昼光は0より大きく1以下です
 What the floor plan sheets draw beside their rooms, such as legends and notes	平面図シートが部屋の横に描いているもの (凡例や注記など)
 Where {} wires that end on a reference continue: no reference of the other sheet points back	参照で終わる {} 本の電線の続き: 他のシートに戻る参照がありません
 Which reference continues a wire on the other sheet: {} pairs of references were joined in their order	他のシートでどの参照が電線を続けるか: {} 組の参照を順番に接続しました
@@ -2196,6 +2365,9 @@ Within a suite, wall mounted	列盤の中間、壁掛け型
 Within a suite, wall mounted, roof covered	列盤の中間、壁掛け型、天井覆い付き
 Word document	Word 文書
 Working line	作動ライン
+Workshop, fine work	作業場、精密作業
+Workshop, medium work	作業場、中程度の作業
+Workshop, rough work	作業場、粗い作業
 Workstation	ワークステーション
 Write each pair of connection points the current passes through as 1:2, the pairs separated by blanks	電流が通過する接続ポイントの各ペアは 1:2 の形式で、ペアはスペースで区切って入力してください
 Wrong number of values for {}	{} の値の数が正しくありません
@@ -2206,6 +2378,8 @@ Zener diode	ツェナーダイオード
 above	上
 accepted	受理
 added	追加
+and {} more parts	ほか {} 個の部品
+and {} more task areas	ほか {} 個の作業領域
 auto: {} (cable {})	自動: {} (ケーブル {})
 auto: {} (potential {})	自動: {} (電位 {})
 auto: {} (project default)	自動: {} (プロジェクトの既定値)
@@ -2223,6 +2397,7 @@ contains	を含む
 cooling unit {} W	クーラー {} W
 cut from {} to {} poles	{} 極から {} 極にカット
 direct (no ducts)	直接 (ダクトなし)
+disturbing	気になる
 does not contain	を含まない
 does not equal	と等しくない
 draft	ドラフト
@@ -2239,6 +2414,7 @@ green-yellow	緑/黄
 grey	灰
 heat exchanger {} W/K	熱交換器 {} W/K
 high	高
+imperceptible	気にならない
 implemented	実装済み
 in progress	進行中
 in review	レビュー中
@@ -2249,6 +2425,7 @@ in {}	{} 内
 in-line	インライン
 incl.	含む
 instead of {}	{} ではなく
+intolerable	耐えられない
 ip (kA)	ip (kA)
 is	と等しい
 is at least	以上
@@ -2278,6 +2455,7 @@ orange	橙
 over the door hinge, direct	扉ヒンジ経由、直接
 over the door hinge, via cable ducts	扉ヒンジ経由、配線ダクト経由
 page properties	ページプロパティ
+perceptible	感じる
 pigtail {} mm	ピグテール {} mm
 pilot	パイロット
 pink	ピンク
@@ -2297,12 +2475,15 @@ supply	供給
 terminals {} – {}	端子 {} – {}
 through cable passages into the neighbouring enclosure	ケーブル貫通口を通って隣のエンクロージャーへ
 turquoise	ターコイズ
+unlimited	制限なし
 used: colour of the wire or core	使用中: 電線または心線の色
 via cable ducts	配線ダクト経由
 violet	紫
 white	白
 working	作動
 yellow	黄
+{} % on half of the working plane	作業面の半分で {} %
+{} % on half of the working plane: {} lx at {} lx outside	作業面の半分で {} %: 屋外 {} lx で {} lx
 {} (multi-line)	{} (複線)
 {} (rear)	{} (後ろ)
 {} (routed)	{} (配線ルート)
@@ -2328,6 +2509,7 @@ yellow	黄
 {} from the left	{} (左から)
 {} from the right	{} (右から)
 {} frozen routes changed their length	{} 件の固定されたルートの長さが変わりました
+{} has neither a light distribution nor a luminous flux	{} には配光も光束もありません
 {} has no MTTFd, B10d, PL or PFHd	{} には MTTFd、B10d、PL、PFHd のいずれもありません
 {} has no door or window {}	{0} にドアまたは窓 {1} はありません
 {} has no input or output {}	{} に入力または出力 {} がありません
@@ -2339,6 +2521,7 @@ yellow	黄
 {} is a built-in property	{} は組み込みのプロパティです
 {} is a built-in scheme	{} は組み込みのスキームです
 {} is a busbar machine and makes no sheets	{} はブスバー加工機のため、板金は加工できません
+{} is a colour code of IEC 60757	{} は IEC 60757 の色コードです
 {} is a name the file system keeps for a device	{} はファイルシステムがデバイス用に予約している名前です
 {} is a setting of this computer: set it in Settings › On startup or with set_setting_level	{} はこのコンピューターの設定です。設定 › 起動時 または set_setting_level で設定してください
 {} is above the last step	{} が最後の段階を超えています
@@ -2350,6 +2533,7 @@ yellow	黄
 {} is neither the protective device nor a device of the circuit of {}	{} は保護機器でも {} の回路の機器でもありません
 {} is no ID: an ID is a whole number of a client and a counter	{} は ID ではありません: ID はクライアントとカウンターから成る整数です
 {} is no cabinet: only cabinets have mounting planes	{} はエンクロージャーではありません: 取付面があるのはエンクロージャーだけです
+{} is no luminaire for the ceiling	{} は天井用の照明器具ではありません
 {} is no valid name: letters, digits and _, not starting with a digit	{} は有効な名前ではありません: 英字、数字、_ のみ使用でき、数字で始めることはできません
 {} is not a busbar machine	{} はブスバー加工機ではありません
 {} is not a column of the report	{} はレポートの列ではありません
@@ -2367,13 +2551,21 @@ yellow	黄
 {} is placed at the missing node {}	{} は存在しないノード {} に配置されています
 {} is planned twice ({} and {})	{} が二重に計画されています ({} と {})
 {} is selective to {} only up to {} A (short-circuit current {} A)	{} は {} に対して {} A までしか選択遮断されません (短絡電流 {} A)
+{} is short-circuited	{} が短絡しています
+{} is short-circuited through {}	{} が {} を経て短絡しています
 {} is used already	{} は既に使用されています
 {} is used before it is defined	{} は定義される前に使用されています
 {} keeps its structure: its main functions lie in different structure boxes or regions ({})	{} は構造を保持します: 主機能が異なる構造ボックスまたは領域にあります ({})
 {} keeps its structure: {} exists already	{} は構造を保持します: {} は既に存在します
 {} lies on the common edge of the regions {} and {}, which give it different values	{} は領域 {} と {} の共通の辺上にあり、それらは異なる値を与えます
 {} lies outside page {}	{} はページ {} の外にあります
+{} lx with daylight, uniformity {}	昼光あり {} lx、均斉度 {}
+{} lx, UGR at most {}	{} lx、UGR 最大 {}
+{} lx, at most {} : 1	{} lx、最大 {} : 1
+{} lx, uniformity {}, UGR at most {}	{} lx、均斉度 {}、UGR 最大 {}
+{} lx, uniformity {}, UGR {}	{} lx、均斉度 {}、UGR {}
 {} min {} s	{} 分 {} 秒
+{} mm above the floor	床から {} mm
 {} mounting marks belong to items that no longer exist	取付マーク {} 件は存在しなくなったアイテムのものです
 {} objects of a kind that is not known	不明な種類のオブジェクト {} 個
 {} of {} passed	{} / {} 合格
@@ -2411,6 +2603,7 @@ yellow	黄
 {}, MPP tracker {}: its strings differ in voltage ({} V and {} V)	{}、MPPトラッカー {}：ストリングの電圧が異なります（{} V と {} V）
 {}, MPP tracker {}: the strings deliver {} A, more than the {} A it uses (the power is limited)	{}、MPPトラッカー {}：ストリングは {} A を供給し、使用できる {} A を超えています（出力が制限されます）
 {}, MPP tracker {}: the strings reach a short-circuit current of {} A, more than the {} A it takes	{}、MPPトラッカー {}：ストリングの短絡電流は {} A に達し、許容値 {} A を超えています
+{}, {} m apart	{}、{} m 間隔
 {}: MTTFd {} years is below 3 years	{}: MTTFd {} 年が 3 年を下回っています
 {}: PV array {} covers a roof window	{}：PVアレイ {} が天窓を覆っています
 {}: PV array {} has {} modules, its device {} has {}	{}：PVアレイ {} のモジュールは {} 枚、その機器 {} では {} 枚
@@ -2480,6 +2673,7 @@ yellow	黄
 {}: mounting problem {}: {}	{}: 取付の問題 {}: {}
 {}: no consumption data for {}	{}: {} の消費データがありません
 {}: no jumper part for jumper {} (tech data Jumper of the terminal part)	{}: ジャンパー {} のジャンパー部品がありません (端子部品の技術データ Jumper)
+{}: no light	{}: 光なし
 {}: no part assigned	{}: 部品が割り当てられていません
 {}: no service space of {} mm in front of {} (the door is too close)	{0}: {2} の前面に {1} mm のサービススペースがありません (扉が近すぎます)
 {}: none for this cross-section	{}：この断面積用はありません
@@ -2544,7 +2738,6 @@ yellow	黄
 {}: voltage drop {} V ({} %) above {} %	{}: 電圧降下 {} V ({} %) が {} % を超えています
 {}: wire colour {} differs from the potential definition ({})	{}: 電線色 {} が電位定義 ({}) と異なります
 {}: wire without core designation	{}: 心線名称のない電線
-{}: {}	{}: {}
 {}: {} ({})	{}: {} ({})
 {}: {} ({}) and {} ({}) are {} mm apart, at least {} mm required	{}: {} ({}) と {} ({}) の間隔は {} mm です。{} mm 以上必要です
 {}: {} W power loss heat the enclosure to {} °C (highest {} °C): {} needed	{}: 損失電力 {} W によりエンクロージャーが {} °C に加熱されます (最高 {} °C): {} が必要です
@@ -2570,6 +2763,7 @@ yellow	黄
 {}: {} is {} … {} mm above the floor, allowed {} … {} mm	{}: {} は床面から {} … {} mm です (許容 {} … {} mm)
 {}: {} kg on the {} exceed its load of {} kg	{0}: {2} 上の {1} kg は耐荷重 {3} kg を超えています
 {}: {} lies in a restricted placing area of the {}	{0}: {1} は {2} 上の配置禁止領域にあります
+{}: {} lx, {}	{}: {} lx、{}
 {}: {} modules of PV array {} are not connected to a string	{0}：PVアレイ {2} の {1} 枚のモジュールはストリングに接続されていません
 {}: {} modules, the head has {} slots	{}: モジュールが {} 個ありますが、ヘッドのスロットは {} 個です
 {}: {} of {} mm is longer than the stock length of {} mm and has to be joined	{}: {} ({} mm) は定尺長 {} mm より長いため、継ぎ足す必要があります

@@ -128,7 +128,9 @@ sich daran ausprobieren.
   definierte Potenziale, die noch auf keiner Seite stehen.
 - Unterbrechungspunkte (*Einfügen › Unterbrechungspunkt*) führen ein Netz über Seiten
   hinweg; ihre Querverweise werden in *Verbindungen › Querverweise…* eingestellt (Stern
-  oder Kette).
+  oder Kette). In einer Kette geht ein Punkt, dessen Pfeil nach rechts oder unten zeigt,
+  auf die nächste Seite weiter; *Richtung in der Kette* in seinen Eigenschaften macht ihn
+  unabhängig vom Pfeil ankommend oder abgehend.
 - *Verbindungen › Leitungsnummerierung…* nummeriert die Verbindungen (je Potenzial, je
   Seite, Formate wie `{page}.{n}`); eine Nummer, die in die Eigenschaften einer Leitung
   eingetragen wurde, bleibt erhalten. *Eine Nummer je Leitung* gibt stattdessen jeder
@@ -235,6 +237,11 @@ sich daran ausprobieren.
   DWG, SVG, die Fertigungs-Leitungsliste, Beschriftung (mit Beschriftungsschemata für
   Beschriftungsprogramme), Kabelbaum-KBL und Nagelbrett-Zeichnungen, SPS-Tabellen,
   AutomationML und 3D-Formate. Exporte mit Optionen fragen diese zuerst ab.
+- Jedes Betriebsmittelkennzeichen der Stückliste und der Betriebsmittelliste führt zur
+  Hauptfunktion seines Betriebsmittels: im PDF an ihre Stelle auf der Seite, im Editor
+  mit Strg + Klick oder einem Doppelklick auf das Kennzeichen zu ihrer Seite. Eine Zeile
+  der Betriebsmittelliste, deren Betriebsmittel keine Hauptfunktion hat, führt wie
+  bisher als Ganzes zu seiner Seite.
 - *Datei › Drucken* öffnet alle Seiten oder die aktuelle Seite im Browser mit dessen
   Druckdialog.
 - *Projektdaten › Als PDF in Sprache exportieren* schreibt das PDF in einer der

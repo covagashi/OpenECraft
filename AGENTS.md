@@ -115,8 +115,8 @@ cargo clippy -p openecraft -p openecraft-parts-manager -p openecraft-website --t
 | `openecraft-ui` | `crates/openecraft-ui` | Shared egui library: part tree / editor / previews, parts server client, file dialogs, language menu |
 | `openecraft-shell` | `crates/openecraft-shell` | The shell of the editor as tables without UI code: commands, ribbon, panes (`dock`), workspaces, keys, mouse gestures, state colours; read by the editor and by the views of `openecraft-canvas` |
 | `openecraft-assistant` | `crates/openecraft-assistant` | The AI assistant without UI: model providers (Anthropic, OpenAI and compatible services) and their streamed answers, the agent loop with approvals, the tools a host offers AI agents (`Host`; the editor's open project, the command line's file) and the MCP protocol of both; the editor's MCP endpoint for agents on this computer (`endpoint`); the agent programs of subscriptions (Claude Code, Codex, Gemini CLI) that run a request with the editor's tools (`program`) |
-| `openecraft-session` | `crates/openecraft-session` | The open project of an application (`Session`): undo history, analysis with the checks and reports of the plugins, device index, saved state, the checks of the web editor in a worker of the page (`worker`, sent by `openecraft_ui::io::JobWorker`); no UI |
-| `openecraft-canvas` | `crates/openecraft-canvas` | The drawing views of the editor: page editor (`editor`), panel layout in 2D and 3D (`panel_ui`), background jobs; shared by the editor and the website; the frame benchmark (`benches/frame.rs`) and the picture tests' rasteriser (`raster`, test-only) |
+| `openecraft-session` | `crates/openecraft-session` | The open project of an application (`Session`): undo history, analysis with the checks and reports of the plugins, device index, saved state, the checks of the web editor in a worker of the page (`worker`, sent by `openecraft_ui::io::JobWorker`); the lighting results of its rooms (`lighting`); no UI |
+| `openecraft-canvas` | `crates/openecraft-canvas` | The drawing views of the editor: page editor (`editor`), panel layout in 2D and 3D (`panel_ui`), lighting view (`lighting_ui`), background jobs; shared by the editor and the website; the frame benchmark (`benches/frame.rs`) and the picture tests' rasteriser (`raster`, test-only) |
 | `openecraft-remote` | `crates/openecraft-remote` | The editor's link to a project server: the shared project, its sign-in and saves (`remote`, `server_save`), the projects to open at the start (`startup`); no window |
 | `openecraft-panes` | `crates/openecraft-panes` | The panes, dialogs and tools of the editor outside its `App`: their state, drawing and helpers (`app::<pane>`, the counterpart of the editor's `app/<pane>.rs`, which keeps the `impl App` items), file io (`io`), the parts, mounting and wiring windows, insert center, vault, assistant, updater, autosave |
 | `openecraft-site` | `crates/openecraft-site` | The pages of the website its build writes: symbol library with a page for every symbol, example projects with their sheets, documentation (Markdown of `docs/` and its translations), release notes with their feed, the content files of `website/content` (questions, guides, tools, reference tables, videos, comparisons), each in the frame of the site and in its languages, the pictures of links to the pages of the symbols and the examples, the page for a missing address, `llms.txt` and the days the pages last changed (`pages.tsv`); no UI (`docs/website.md`) |
@@ -299,21 +299,23 @@ violations. Do not weaken or delete that test to make a change pass.
   every change (no Save step; Save as makes a new folder); code that edits a project
   must not assume a Save follows, and must not write the folder files by hand
   (`store::layout`).
-- **Undo:** edits are captured by snapshot comparison (`history.rs`); just mutate the
-  `Project`, no explicit undo bookkeeping is needed. New writes to the project of a session
-  go through typed ops (`Session::edit_ops`) or a command with a context body (`CtxSpec`,
-  `Ctx::edit`); the conventions test `legacy_writes.txt` lists the real bypasses per file
-  (`legacy_mut()`, `Session::edit`, `edit_in_next_revision`, `plugins_and_project()`,
-  commands without a context body, comparisons by `track` / `track_as` / `amend`; not
-  `&mut Project` parameters or `Ctx::edit`) and fails for a new one (and for a count that
-  fell: lower it).
+- **Undo:** every feature defines its operations and their inverses: a change of the
+  project is a step of typed ops (`engine`, `TypedOp::inverse`), made through a command
+  with a context body (`CtxSpec`, `Ctx`), `Session::edit_ops` / `edit_typed` /
+  `apply_typed`, or a core function that takes a `&mut Project` run inside `Ctx::edit`
+  (on a copy, its change recorded as ops). Nothing finds a change by comparing the open
+  project afterwards: the conventions test fails a write that bypasses an operation
+  (`legacy_mut()`, `track` / `track_as` / `amend`, a command without a context body).
+  Derived state written beside an edit (device ids, structure boxes, cable glands, report
+  block pages) joins the step of that edit (`History::track_ops`), so undo takes it back with it.
+  Tests set up a project before the session is made, or write through ops or
+  `Prj::test_edit()` (feature `test-support`).
 - **Platform code:** keep `#[cfg(target_arch = "wasm32")]` branches confined to
   `crates/openecraft-ui/src/io.rs` and the `main.rs` files.
 - **Command line / MCP:** every operation on the project is a command of a built-in
   plugin in `crates/openecraft-api/src/builtin/<area>.rs` (a new one is a `CtxSpec`
   entry: name, help text, parameters and a body that reads through `ctx.project()` and
-  writes through `ctx.set` / `create` / `delete` / `ctx.edit`; the older `Spec` entries of
-  the `COMMANDS` tables, `fn(&mut Project, &Args)`, are counted bypasses); the command
+  writes through `ctx.set` / `create` / `delete` / `ctx.edit`); the command
   line, the MCP server and the editor's Plugins tab take it from there, so add new
   functions there once. Only tools that need the session or the machine (project files,
   undo, exports to files, the parts server, plugins) are `Tool`s in

@@ -83,7 +83,7 @@ pub fn insert(prj: &mut Project, t: &PageTemplate, at: usize) -> usize {
     at
 }
 
-/// A template of a page: its settings and its whole content.
+/// A template of a page: its settings and its whole content, with the data of its devices.
 pub fn from_page(prj: &Project, page_i: usize, name: &str) -> PageTemplate {
     let page = &prj.pages[page_i];
     let all: BTreeSet<u64> = ops::all_ids(page).into_iter().collect();
@@ -97,7 +97,7 @@ pub fn from_page(prj: &Project, page_i: usize, name: &str) -> PageTemplate {
         grid: page.own_grid().unwrap_or(0.0),
         structure: Dt::of_page(page),
         values: page.values.clone(),
-        content: ops::copy(page, &all),
+        content: ops::copy_with_data(prj, page_i, &all),
     }
 }
 

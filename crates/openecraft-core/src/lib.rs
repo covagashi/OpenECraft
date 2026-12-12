@@ -7,7 +7,7 @@
 pub use openecraft_base::{
     charset, format_lang, formula, fsys, geom, issue, item_number, keywords, parallel, params, qr, raster, sexpr, sort_key, table, ttf, units, uuid, wallscan, xlsx, xml, zip,
 };
-pub use openecraft_design::{cabledef, climate, conndef, device_boxes, dxf_header, electrical, electrofluid, fluid, harness, index, installation, interchange, letter_codes, loads, macro_boxes, macros, manufacturing, netlist, ops, panel, plc, plc_hw, plugs, potentials, production, protection, references, routing, routing3d, rules, shortcircuit, sizing, strips, structure_boxes, wirenum};
+pub use openecraft_design::{cabledef, climate, conndef, device_boxes, dxf_header, electrical, electrofluid, fluid, harness, index, installation, interchange, letter_codes, lighting, loads, macro_boxes, macros, manufacturing, netlist, ops, panel, plc, plc_hw, plugs, potentials, production, protection, references, routing, routing3d, rules, shortcircuit, sizing, strips, structure_boxes, wirenum};
 pub use openecraft_model::{block_format, changes, checks, devdesc, document, draw, engine, frame, functions, graphics, history, identity, item_schemes, maintenance, model, mounting, names, objectid, options, parts, properties, props, schema, sections, settings, settings_scheme, snap_lines, solidcraft, structure, symbols, symlib, text, translation, working_copy};
 
 pub mod archive;

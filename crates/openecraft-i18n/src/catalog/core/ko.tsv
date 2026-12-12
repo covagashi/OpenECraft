@@ -6,6 +6,7 @@
 12 · Connectors, pin-outs and ribbon cables	12 · 커넥터, 핀 배치와 리본 케이블
 16 · Office building with roof, stair and installation	16 · 지붕, 계단, 설비가 있는 사무실 건물
 18 · Cabinet with a plate on stand-offs	18 · 스페이서 위의 판이 있는 외함
+19 · Office lighting	19 · 사무실 조명
 19-inch parts are mounted from the front or the rear of a rack, not on the {}	19인치 부품은 랙의 앞 또는 뒤에서 장착합니다. 다음 면에는 장착할 수 없습니다: {}
 2 · Relay with self-holding contact	2 · 자기 유지 접점 릴레이
 3 · Star-delta motor starter	3 · 스타-델타 기동기
@@ -18,18 +19,26 @@
 7 · Revisions, review and change requests	7 · 개정, 검토 및 변경 요청
 8 · Control cabinets in a line-up	8 · 나란히 배치된 제어반
 9 · Electrical room	9 · 전기실
+< 10	< 10
+A blind is lowered by 0 to 1 of its window	블라인드는 창문의 0~1만큼 내려집니다
 A corner of the region is no finite number	영역의 꼭짓점이 유한한 수가 아닙니다
 A corner of the region lies more than {} mm from the origin	영역의 꼭짓점이 원점에서 {} mm를 넘게 떨어져 있습니다
+A daylight factor lies between 0 and 100 %; 0 takes that of the use	주광률은 0~100 % 사이입니다. 0은 용도의 값을 따릅니다
 A device tag must not be empty	장치 태그는 비워 둘 수 없습니다
+A fabric lets 0 to 1 of the light through, and its openings are at most that	직물은 빛의 0~1을 통과시키며, 개구부는 그 이하입니다
 A harness or a cable accessory shows a tag other than the name of its device	하네스 또는 케이블 부속품이 장치 이름과 다른 태그를 표시합니다
 A let line is a variable, not an element	let 줄은 요소가 아니라 변수입니다
 A letter code has the letters A to Z only: {}	문자 코드에는 A부터 Z까지의 문자만 쓸 수 있습니다: {}
+A limit of the glare rating lies between 10 and 40; 0 takes that of the use	눈부심 등급 한계는 10~40 사이입니다. 0은 용도의 값을 따릅니다
+A luminaire turns in steps of 90°	조명기구는 90° 단위로 회전합니다
 A name expected at the end of the program	프로그램 끝에 이름이 필요합니다
 A name expected instead of {}	{} 대신 이름이 필요합니다
 A pair the current passes through joins connection point {} to itself	전류가 통과하는 쌍이 연결 지점 {}을(를) 자기 자신과 연결합니다
 A pipe run turns at right angles	배관 경로는 직각으로 꺾입니다
+A planning aid, not a verification according to a standard: the maintained illuminance of the room from the light distributions of its luminaires and the light its surfaces and its furniture reflect, without daylight	계획 보조 도구이며 규격에 따른 검증이 아닙니다: 주광 없이, 조명기구의 배광과 표면 및 가구가 반사하는 빛으로 구한 방의 유지 조도
 A plot boundary has at least three corners	부지 경계에는 꼭짓점이 3개 이상 있어야 합니다
 A port cannot be connected to itself	포트는 자신에게 연결할 수 없습니다
+A reflectance lies between 0 and 1	반사율은 0~1 사이입니다
 A region cannot belong to a model option	영역은 모델 옵션에 속할 수 없습니다
 A region has at most {} corners	영역의 꼭짓점은 최대 {}개입니다
 A region needs at least 3 corners	영역에는 최소 3개의 꼭짓점이 필요합니다
@@ -37,6 +46,8 @@ A room goes before or after another room	방은 다른 방의 앞이나 뒤로�
 A room needs at least four walls	방에는 벽이 4개 이상 필요합니다
 A section number consists of letters and digits and does not start with 0	구역 번호는 문자와 숫자로 이루어지며 0으로 시작하지 않습니다
 A section number must not be empty or contain a dot	구역 번호는 비어 있거나 점을 포함할 수 없습니다
+A task area is at least 100 mm wide and deep	작업 영역의 너비와 깊이는 최소 100 mm입니다
+A task area lies between the floor and the ceiling at {} mm	작업 영역은 바닥과 천장 사이 {} mm에 있습니다
 A three-phase motor in both directions with interlocked contactors: power and control circuit sized from the motor power, optional report pages	인터록된 접촉기로 양방향 운전하는 3상 모터: 모터 전력에 따라 선정한 전력 회로와 제어 회로, 선택적 보고서 페이지
 A three-phase motor started in star and run in delta: power and control circuit sized from the motor power, optional report pages	스타로 기동하고 델타로 운전하는 3상 모터: 모터 전력에 따라 선정한 전력 회로와 제어 회로, 선택적 보고서 페이지
 A three-phase motor switched on directly: power and control circuit sized from the motor power, optional terminal diagram, connection list, device list and bill of materials	직입 기동하는 3상 모터: 모터 전력에 따라 선정한 전력 회로와 제어 회로, 선택적 단자 다이어그램, 연결 목록, 장치 목록 및 자재 명세서
@@ -87,6 +98,9 @@ Ampere-hour meter	암페어시 계량기
 An ID of client {}, which has no file {} ({} IDs of this client in the files)	클라이언트 {}의 ID이지만 파일 {}이(가) 없습니다 (파일에 있는 이 클라이언트의 ID 수: {})
 An address expected instead of {}	{} 대신 주소가 필요합니다
 An enclosure or panel item shows a tag other than the name of its device	외함 또는 패널 항목이 장치 이름과 다른 태그를 표시합니다
+An escape route has at least two points	피난 경로에는 점이 두 개 이상 있어야 합니다
+An escape route is {} to {} mm wide; a wider one is an open area or several routes	피난 경로의 너비는 {}~{} mm입니다. 더 넓으면 개방 영역이거나 여러 경로입니다
+An observer has to stand in the floor plan of {}	관찰자는 {}의 평면도 안에 서 있어야 합니다
 An option cannot hide all pages	옵션으로 모든 페이지를 숨길 수는 없습니다
 Analog input module	아날로그 입력 모듈
 Analog output module	아날로그 출력 모듈
@@ -100,6 +114,7 @@ Applied directives	적용된 지침
 Approval date	승인 날짜
 Approvals	인증
 Approved by	승인자
+Areas filled with a colour of their own are filled in the colour of their line.	자체 색으로 채워진 영역은 선의 색으로 채워집니다.
 Arms {} and {}	가지 {}과(와) {}
 Asset number	자산 번호
 Assumed	가정됨
@@ -118,18 +133,22 @@ Auxiliary function: NO contact, on-delay	보조 기능: a접점, 온 딜레이
 Auxiliary function: changeover	보조 기능: c접점
 Auxiliary function: main contact	보조 기능: 주접점
 Auxiliary relay coil R (JIS)	보조 릴레이 코일 R(JIS)
+Average (lx)	평균 (lx)
 B10d	B10d
 Ball valve	볼 밸브
 Bar	바
 Bare conductor	피복 벗긴 도체
 Bars needed	필요 수량
 Basis	근거
+Basis of the calculation	계산의 기준
+Bathroom	욕실
 Battery	배터리
 Battery capacity	배터리 용량
 Battery storage	배터리 저장
 Baud rate	전송 속도
 Baying kit	결합 키트
 Beacon, rotating	회전 경광등
+Bedroom	침실
 Belongs to	소속
 Bends	굽힘
 Between section and page number: nothing or one character that is no letter, digit, blank or /	구역과 페이지 번호 사이: 없음 또는 문자, 숫자, 공백, /가 아닌 한 글자
@@ -140,6 +159,8 @@ Black box 2 + 2 connections	블랙박스 2 + 2 연결
 Black box 4 + 4 connections	블랙박스 4 + 4 연결
 Black boxes	블랙박스
 Black boxes / PLC boxes	블랙박스 / PLC 박스
+Blackout blind	암막 블라인드
+Blinds are lowered at {} of the {} windows to the sky	하늘로 난 창문 {1}개 중 {0}개에서 블라인드가 내려갑니다
 Bonding conductor {} refers to the unknown bonding point {}	본딩 도체 {}이(가) 알 수 없는 본딩 지점 {}을(를) 참조합니다
 Bonding conductor {} – {} has no cross-section	본딩 도체 {} – {}에 단면적이 없습니다
 Bonding conductor {} – {} has {} mm², at least {} mm² are required	본딩 도체 {} – {}의 단면적은 {} mm²이며, 최소 {} mm²가 필요합니다
@@ -216,6 +237,7 @@ Cannot delete {}: {}	{}을(를) 삭제할 수 없음: {}
 Cannot read the DWG file: {}	DWG 파일을 읽을 수 없습니다: {}
 Cannot read the position switch: {}	위치 스위치를 읽을 수 없습니다: {}
 Cannot read the simulation step: {}	시뮬레이션 단계를 읽을 수 없습니다: {}
+Canteen, break room	구내식당, 휴게실
 Capacitive sensor, 2-wire	정전용량형 센서, 2선식
 Capacitive sensor, 3-wire	정전용량형 센서, 3선식
 Capacitor	커패시터
@@ -264,6 +286,8 @@ Circuit diagrams	회로도
 Circuits, protective devices, switches and terminals labelled	회로, 보호 장치, 스위치 및 단자 표시됨
 Circular milling	원형 밀링
 Classes of the edition of 2019 after the inherent function: -KF1 relay, -QA1 contactor, -SJ1 push button	고유 기능에 따른 2019년판 클래스: -KF1 릴레이, -QA1 접촉기, -SJ1 푸시 버튼
+Classroom	교실
+Clear sky	맑은 하늘
 Clip / snap-on	클립 / 스냅 장착
 Clockwise	시계 방향
 Cloud	구름
@@ -277,6 +301,7 @@ Coils, valves, lamps, heaters and motors	코일, 밸브, 램프, 히터 및 모�
 Collision	충돌
 Column Segment is missing	Segment 열이 없습니다
 Column {} cannot be changed	열 {}은(는) 변경할 수 없습니다
+Commercial kitchen	업소용 주방
 Commissioning date	시운전 날짜
 Communication	통신
 Communication and data	통신 및 데이터
@@ -357,6 +382,7 @@ Core {} occurs more than once on cable {}	케이블 {1}에 심선 {0}이(가) �
 Cores used	사용된 심선
 Cores × cross-section	심선 × 단면적
 Corner on page {} does not fit its wires: it needs one wire in each of its two directions and no connection point there	페이지 {}의 모서리가 연결선과 맞지 않습니다: 두 방향에 각각 하나의 연결선이 필요하며 그 지점에 접속점이 없어야 합니다
+Corridor	복도
 Counter contact NC	카운터 접점 b접점
 Counter contact NC, cam operated	카운터 접점 b접점, 캠 작동
 Counter contact NO	카운터 접점 a접점
@@ -400,6 +426,7 @@ DC -	DC -
 DC control circuits should be blue (IEC 60204-1, 13.2.4)	DC 제어 회로는 파란색이어야 합니다(IEC 60204-1, 13.2.4)
 DC control circuits should be blue (NFPA 79, 13.2.4)	DC 제어 회로는 파란색이어야 합니다(NFPA 79, 13.2.4)
 DC/DC converter	DC/DC 컨버터
+DGP {}	DGP {}
 DIN 40719-2 / IEC 61346-2 (older schematics)	DIN 40719-2 / IEC 61346-2(이전 회로도)
 DWG export failed: {}	DWG 내보내기 실패: {}
 Data or antenna outlet	데이터 또는 안테나 콘센트
@@ -407,6 +434,14 @@ Data outlet	데이터 콘센트
 Data sheet	데이터시트
 Date of the approval of the last revision	마지막 개정의 승인 날짜
 Date of the last revision	마지막 개정 날짜
+Daylight autonomy {} %, {} % on half of the working plane	주광 자립도 {} %, 작업면의 절반에서 {} %
+Daylight factor under the overcast sky: {} % on average, {} % on half of the working plane, {} % of it reach what is asked for ({}): {}	흐린 하늘의 주광률: 평균 {} %, 작업면의 절반에서 {} %, 그중 {} %가 요구값({})에 도달: {}
+Daylight factor {} %, {} % on half of the working plane	주광률 {} %, 작업면의 절반에서 {} %
+Daylight on {} at {}, {}: {} lx on average and {} lx at the darkest point of the working plane; on that day the sun shines into the room for {} h	{} {}, {}의 주광: 평균 {} lx, 작업면의 가장 어두운 점 {} lx; 그날 햇빛이 방에 {} h 들어옵니다
+Daylight {} lx with sun, {} lx at the darkest point	주광 {} lx(태양 포함), 가장 어두운 점 {} lx
+Daylight {} lx, {} lx at the darkest point	주광 {} lx, 가장 어두운 점 {} lx
+Daylight: no window to the sky	주광: 하늘로 난 창문 없음
+Daylight: the room has no window to the sky, asked for {}	주광: 방에 하늘로 난 창문이 없으며 {}이(가) 요구됩니다
 Default {} ({})	기본값 {} ({})
 Definition	정의
 Degree	도
@@ -423,6 +458,7 @@ Description of the page's document kind (structure management)	페이지 문서 
 Description of the page's function (structure management)	페이지 기능의 설명(구조 관리)
 Description of the page's location (structure management)	페이지 위치의 설명(구조 관리)
 Designer	설계자
+Desk	책상
 Device connection box	기기 연결 박스
 Device connection diagram	장치 연결 다이어그램
 Device data of {} without symbol or panel item	심볼 또는 패널 항목이 없는 {}의 장치 데이터
@@ -530,6 +566,9 @@ Electronic (LSI)	전자식(LSI)
 Elektroplanung project (.epr)	Elektroplanung 프로젝트 (.epr)
 Element	요소
 Embedded document: attached to this page in the PDF export	포함된 문서: PDF 내보내기 시 이 페이지에 첨부됨
+Emergency lighting, {} ({}): {} lx at the darkest point, asked for {}: {}	비상 조명, {} ({}): 가장 어두운 점 {} lx, 요구 {}: {}
+Emergency operation: no light	비상 운전: 빛 없음
+Emergency operation: {} lx at the darkest point, {}	비상 운전: 가장 어두운 점 {} lx, {}
 Emergency stop NC	비상 정지 b접점
 Emergency stop NC, key reset	비상 정지 b접점, 키 해제
 Emergency stop NC, pull to reset	비상 정지 b접점, 당김 해제
@@ -574,6 +613,15 @@ Environment	환경
 Equipment accessible for operation, inspection and maintenance	조작, 점검 및 유지보수를 위해 기기에 접근 가능
 Equipment and protective measures suit the external influences	기기와 보호 조치가 외부 영향에 적합
 Equipment grounding conductors must be green (NFPA 79, 13.2.2)	장비 접지 도체는 녹색이어야 합니다(NFPA 79, 13.2.2)
+Escape route {}	피난 경로 {}
+Escape route {}: its brightest point has {} times the light of its darkest in emergency operation, at most {} times is allowed	피난 경로 {}: 비상 운전 시 가장 밝은 점의 빛이 가장 어두운 점의 {}배이며, 최대 {}배까지 허용됩니다
+Escape route {}: no emergency luminaire within {} m of a bend ({} of its bends)	피난 경로 {}: 굽이에서 {} m 이내에 비상 조명기구가 없습니다 (굽이 {}개)
+Escape route {}: no emergency luminaire within {} m of a door it passes ({} of its doors)	피난 경로 {}: 지나는 도어에서 {} m 이내에 비상 조명기구가 없습니다 (도어 {}개)
+Escape route {}: no emergency luminaire within {} m of its exit	피난 경로 {}: 출구에서 {} m 이내에 비상 조명기구가 없습니다
+Escape route {}: {} lx at the darkest point of its centre line in emergency operation, {} lx are asked for	피난 경로 {}: 비상 운전 시 중심선의 가장 어두운 점 {} lx, {} lx 요구
+Escape route {}: {} lx at the darkest point of its middle band in emergency operation, {} lx are asked for	피난 경로 {}: 비상 운전 시 중간 띠의 가장 어두운 점 {} lx, {} lx 요구
+Escape route {}: {} m of it lie outside the rooms of its level or in furniture and are not calculated	피난 경로 {}: {} m가 레벨의 방 밖이나 가구 안에 있어 계산되지 않습니다
+Estimated	추정
 Every page and all data of the project	프로젝트의 모든 페이지와 모든 데이터
 Every page but the report pages; the report blocks stay to generate them again	보고서 페이지를 제외한 모든 페이지. 보고서 블록은 다시 생성할 수 있도록 유지됩니다
 Excel workbook	Excel 통합 문서
@@ -588,6 +636,7 @@ Exports the project and page metadata with the revisions; imports document numbe
 Exports the wires with cut length, stripping and ferrules for wire processing machines; imports the processing feedback as wiring marks	전선 가공기용으로 절단 길이, 피복 제거 및 페룰 정보와 함께 전선을 내보내고, 가공 피드백을 배선 표시로 가져옵니다
 External	외부
 External target	외부 대상
+Fabric	직물
 Fail-safe	페일 세이프
 Fan 1-phase	단상 팬
 Fan 3-phase	3상 팬
@@ -626,6 +675,7 @@ Flat roof	평지붕
 Float switch NC	플로트 스위치 b접점
 Float switch NO	플로트 스위치 a접점
 Float switch NO (NFPA)	플로트 스위치 a접점(NFPA)
+Floor area	바닥 면적
 Floor-standing baying system	바닥 설치형 결합 외함 시스템
 Flow	유량
 Flow control valve, adjustable	유량 제어 밸브, 조정 가능
@@ -669,6 +719,8 @@ Function, installation site and location	기능, 설치 장소 및 위치
 Functional assignment	기능 할당
 Functional assignment (==)	기능 할당(==)
 Functional bonding	기능 등전위 본딩
+Furniture is at least 10 mm wide, deep and high	가구의 너비, 깊이, 높이는 최소 10 mm입니다
+Furniture stands between the floor and the ceiling at {} mm	가구는 바닥과 천장 사이 {} mm에 놓입니다
 Further reference designations	추가 참조 지정
 Fuse (NFPA)	퓨즈(NFPA)
 Fuse (single-line)	퓨즈(단선)
@@ -720,6 +772,13 @@ Generic digital output module 16 channels	일반 디지털 출력 모듈 16채�
 Generic digital output module 8 channels	일반 디지털 출력 모듈 8채널
 Generic function	일반 기능
 Geometry	형상
+Glare is not rated: a luminaire has a luminous area above 1.5 m², larger than the rating is made for	눈부심을 평가하지 않음: 조명기구의 발광면이 1.5 m²를 넘어 평가 대상 크기보다 큽니다
+Glare is not rated: a luminaire has a luminous area below 0.005 m², smaller than the rating is made for	눈부심을 평가하지 않음: 조명기구의 발광면이 0.005 m² 미만으로 평가 대상 크기보다 작습니다
+Glare is not rated: a luminaire lights the room by way of the ceiling	눈부심을 평가하지 않음: 조명기구가 천장을 거쳐 방을 비춥니다
+Glare is not rated: no light is reflected to the eyes	눈부심을 평가하지 않음: 눈으로 반사되는 빛이 없습니다
+Glare is not rated: no luminaire shines in the room	눈부심을 평가하지 않음: 방에 빛을 내는 조명기구가 없습니다
+Glare is not rated: the light distribution or the luminous area of a luminaire is not known	눈부심을 평가하지 않음: 조명기구의 배광 또는 발광면을 알 수 없습니다
+Glare is not rated: there is no place for a seat in the room	눈부심을 평가하지 않음: 방에 좌석을 놓을 자리가 없습니다
 Gram	그램
 Graphics A4 portrait	그래픽 A4 세로
 Greenline	그린라인
@@ -729,6 +788,7 @@ HMI	HMI
 HTML document for printing	인쇄용 HTML 문서
 Half landing (two flights)	중간 참 (두 계단)
 Hall 1	홀 1
+Hallway	복도
 Halogen free	무할로겐
 Hand	수동
 Hardware version	하드웨어 버전
@@ -744,6 +804,8 @@ Heating (W)	히터(W)
 Heating element	발열체
 Heating element three-phase	3상 발열체
 Heating, ventilation and air conditioning	난방, 환기 및 공조
+Height of the room	방의 높이
+High-risk task area	고위험 작업 영역
 Higher-level product (-)	상위 제품 (-)
 Higher-level product of the page	페이지의 상위 제품
 Highest (°C)	최고(°C)
@@ -801,6 +863,7 @@ Imported A3 landscape, {} columns	가져온 A3 가로, {}열
 Imported A3 portrait, {} columns	가져온 A3 세로, {}열
 Imported A4 landscape, {} columns	가져온 A4 가로, {}열
 Imported A4 portrait, {} columns	가져온 A4 세로, {}열
+In emergency operation luminaire {} gives 0 to {} lm, the luminous flux of its light	비상 운전 시 조명기구 {}는 0~{} lm를 냅니다. 이는 그 빛의 광속입니다
 In engineering	설계 중
 In production	생산 중
 In the ceiling, along the walls	천장 안, 벽을 따라
@@ -850,6 +913,7 @@ Intermediate switch, manually operated	중간 스위치, 수동 작동
 Internal	내부
 Internal target	내부 대상
 International foot	피트
+Interruption direction	중단 방향
 Interruption point '{}' has no counterpart	중단점 '{}'에 대응 항목이 없습니다
 Invalid bend {}	잘못된 굽힘 {}
 Invalid configuration: {}	잘못된 구성: {}
@@ -876,6 +940,7 @@ Key switch NC, latching	키 스위치 b접점, 래칭
 Key switch NO	키 스위치 a접점
 Key switch NO, latching	키 스위치 a접점, 래칭
 Keywords	키워드
+Kitchen	주방
 LED	LED
 Labeling scheme (default: the scheme selected in the project)	라벨링 스키마(기본값: 프로젝트에서 선택한 스키마)
 Lamp voltage	램프 전압
@@ -904,27 +969,34 @@ Level sensor	레벨 센서
 Level switch	레벨 스위치
 Lifecycle state	수명 주기 상태
 Light source	광원
-Lighting	조명
+Lighting of the rooms (illuminance)	방의 조명 (조도)
+Lighting of {}	{}의 조명
 Lighting outlet	조명 인출구
+Lighting report: a page per room with the map of its illuminance (PDF)	조명 보고서: 방마다 조도 지도가 있는 페이지 (PDF)
+Lighting report: a sheet per room with the map of its illuminance (SVG)	조명 보고서: 방마다 조도 지도가 있는 시트 (SVG)
 Limit switch NC (NFPA)	리밋 스위치 b접점(NFPA)
 Limit switch NO (NFPA)	리밋 스위치 a접점(NFPA)
 Line reactor	라인 리액터
 Linear motor 3-phase	3상 리니어 모터
+Lines of the type {} are drawn dashed.	{} 유형의 선은 파선으로 그려집니다.
 Literal braces	중괄호(리터럴)
 Litre per minute	분당 리터
 Litre per second	초당 리터
+Living room	거실
 Load calculation	부하 계산
 Loads and power supplies	부하 및 전원 공급 장치
 Loads behind it: {}	하위 부하: {}
 Location of the page	페이지 위치
 Longest RCD trip time at 5 × IΔn (ms)	5 × IΔn에서 RCD 최장 동작 시간 (ms)
 Longest RCD trip time at IΔn (ms)	IΔn에서 RCD 최장 동작 시간 (ms)
+Louvre blind, 80 mm slats	루버 블라인드, 80 mm 슬랫
 Low voltage main distribution	저압 주 배전
 Low-voltage switchgear assemblies: rated diversity, temperature rise, documentation	저압 개폐 장치 조립품: 정격 부등률, 온도 상승, 문서
 Lowest insulation resistance of the mains (MΩ)	전원 계통의 최소 절연 저항 (MΩ)
 Lubricant	윤활유
 Luminaire	조명기구
 Luminaire, fluorescent	형광등 기구
+Luminous flux (lm)	광속 (lm)
 MAC address	MAC 주소
 MCAD	MCAD
 MCAD device placement (CSV)	MCAD 장치 배치(CSV)
@@ -995,6 +1067,7 @@ Mechanics and panel layout	기계 및 패널 배치
 Medium temperature range	매체 온도 범위
 Medium voltage	중전압
 Medium voltage switchgear	중전압 개폐 장치
+Meeting room	회의실
 Megaohm	메가옴
 Megavolt-ampere	메가볼트암페어
 Megawatt	메가와트
@@ -1108,19 +1181,27 @@ Neutral and protective conductors identified	중성선과 보호 도체 표시�
 Neutral conductors must be light blue (IEC 60204-1, 13.2.3)	중성선은 하늘색이어야 합니다(IEC 60204-1, 13.2.3)
 New own item of the visual inspection	외관 검사의 새 자체 항목
 Nibbling	니블링
+No blind is \"{}\": {}	\"{}\"은(는) 블라인드가 아닙니다: {}
 No connection {}	연결 {} 없음
 No core {} on cable {}	케이블 {1}에 심선 {0}이(가) 없습니다
 No devices to add to the single-line diagram	단선도에 추가할 장치가 없습니다
 No document embedded - choose a file in the page properties	포함된 문서 없음 - 페이지 속성에서 파일을 선택하세요
 No free place for a cable gland on the faces the cable can leave through: make room or add a cable entry flange	케이블이 나갈 수 있는 면에 케이블 글랜드를 놓을 빈 자리가 없습니다: 자리를 만들거나 케이블 인입 플랜지를 추가하십시오
+No furniture and no task area {}	가구와 작업 영역 {} 없음
 No identifying letter for the device tag.	장치 태그의 식별 문자가 없습니다.
 No known column in the header row	머리글 행에 알려진 열이 없습니다
 No layer {}	레이어 {} 없음
+No level {}	레벨 {} 없음
+No light	빛 없음
+No luminaire of the room shines	방의 조명기구가 빛을 내지 않습니다
+No luminaire {}	조명기구 {} 없음
+No luminaires	조명기구 없음
 No option {}	옵션 {}이(가) 없습니다
 No page or page item with id {}	ID가 {}인 페이지 또는 페이지 항목이 없습니다
 No pin {} on plug {}	플러그 {1}에 핀 {0}이(가) 없습니다
 No plugs	플러그 없음
 No reference drawing {} on the page	페이지에 참조 도면 {}이(가) 없습니다
+No room has luminaires or asks for light	조명기구가 있거나 빛이 요구되는 방이 없습니다
 No routed wire, cable or tube {}	배선된 전선, 케이블 또는 튜브 {} 없음
 No segment template named {}	이름이 {}인 세그먼트 템플릿이 없습니다
 No subproject {}	하위 프로젝트 {}이(가) 없습니다
@@ -1129,6 +1210,7 @@ No such reference drawing on the page	페이지에 해당 참조 도면이 없�
 No surge protective device at the supply (IEC 60364-4-44)	전원 공급부에 서지 보호 장치가 없습니다(IEC 60364-4-44)
 No template of the user is named {}	이름이 {}인 사용자 템플릿이 없습니다
 No terminal {}	단자 {} 없음
+No window {}	창문 {} 없음
 No wires at the pins of {}	{}의 핀에 전선이 없습니다
 Nominal discharge current	공칭 방전 전류
 Non-return valve	논리턴 밸브
@@ -1149,11 +1231,14 @@ Not a terminal key: {} (the level after @ is 2 to 9)	단자 키가 아닙니다:
 Not a valid JSON file: {}	유효한 JSON 파일이 아닙니다: {}
 Not a valid project file: {}	유효한 프로젝트 파일이 아님: {}
 Not a valid property library: {}	유효한 속성 라이브러리가 아닙니다: {}
+Not a wire colour code: {} (one to six letters, e.g. LBU)	전선 색상 코드가 아닙니다: {} (1~6개 문자, 예: LBU)
 Not actuated	작동 안 됨
 Not an Excel workbook (.xlsx)	Excel 통합 문서(.xlsx)가 아닙니다
 Not connected	연결되지 않음
 Not in the single-line diagram	단선도에 없음
 Not of the form the reader takes: {}	읽기가 받아들이는 형식이 아닙니다: {}
+Not reached	도달하지 못함
+Nothing required	요구 없음
 Number of NC contacts	b접점 수
 Number of NO contacts	a접점 수
 Number of changeover contacts	c접점 수
@@ -1171,6 +1256,8 @@ Number of symbols	심볼 수
 Numbers (1, 2, 3)	숫자(1, 2, 3)
 OK, Not OK or Not applicable	OK, 불합격 또는 해당 없음
 Objects are copied onto a schematic, overview or graphics page only; page {} is none of them	개체는 회로도, 개요 또는 그래픽 페이지에만 복사됩니다. 페이지 {}은(는) 그중 어느 것도 아닙니다
+Observer {}	관찰자 {}
+Office	사무실
 Ohm	옴
 Ohmmeter	저항계
 Oil resistant	내유성
@@ -1179,11 +1266,14 @@ One number per wire (between two connection points)	전선당 번호 하나(두 
 One schematic page with +24V / 0V potentials, push buttons, a selector switch, lamps and a fuse; parts and the bill of materials.	+24V / 0V 전위, 푸시 버튼, 선택 스위치, 표시등, 퓨즈가 있는 회로도 한 페이지; 부품과 자재 명세서.
 One schematic page, the potentials of IEC 60204-1	회로도 페이지 한 개, IEC 60204-1의 전위
 One-way flow control valve	일방향 유량 제어 밸브
+Only a luminaire on the ceiling hangs below it	천장의 조명기구만 아래로 매달 수 있습니다
+Only a luminaire on the ceiling is moved on the floor plan	천장의 조명기구만 평면도에서 이동할 수 있습니다
 Only another enclosure can be bayed there	그곳에는 다른 외함만 연결할 수 있습니다
 Only revisions that are not released can be submitted	릴리스되지 않은 개정만 제출할 수 있습니다
 Only symbols of the symbol library can be scaled	기호 라이브러리의 기호만 배율을 바꿀 수 있습니다
 Only {}	{}만
 Open	미완료
+Open area	개방 영역
 Open connection point {} ({})	열린 연결 지점 {}({})
 OpenDocument file	OpenDocument 파일
 Operating hours	운전 시간
@@ -1212,6 +1302,7 @@ Output signal	출력 신호
 Output voltage	출력 전압
 Outputs to	출력 대상
 Outside	외부
+Overcast sky	흐린 하늘
 Overload aux contact NC	과부하 보조 접점 b접점
 Overload auxiliary contact	과부하 보조 접점
 Overload capacity	과부하 내량
@@ -1301,6 +1392,7 @@ Panel layout settings	패널 레이아웃 설정
 Panel legend	패널 범례
 Paper size	용지 크기
 Parallel to the roof on roof hooks	지붕 후크 위에 지붕과 평행
+Parking garage	주차장
 Part accessories	부품 액세서리
 Part description	부품 설명
 Part differs	부품이 다름
@@ -1310,6 +1402,7 @@ Part numbers that differ only in case	대소문자만 다른 부품 번호
 Part {} is {} in the PLM system (used by {})	부품 {}은(는) PLM 시스템에서 {} 상태입니다({}에서 사용)
 Partial	부분
 Partition {}	격벽 {}
+Partly cloudy sky	부분적으로 흐린 하늘
 Parts need power-loss data for the temperature-rise verification (IEC 61439-1, 10.10)	온도 상승 검증을 위해 부품에 전력 손실 데이터가 필요합니다(IEC 61439-1, 10.10)
 Passing NO contact, both directions	순간 a접점, 양방향
 Passing NO contact, on actuation	순간 a접점, 작동 시
@@ -1341,6 +1434,7 @@ Piston rod diameter	피스톤 로드 직경
 Planned	계획됨
 Plant	플랜트
 Plant number	플랜트 번호
+Plant room, switchgear room	기계실, 배전실
 Plant structure after IEC 81346 (functions and locations), page sections, single-line diagram, a pump direct on line and one with frequency converter, PLC cards with digital and analog channels, a sensor plug and the PLC assignment.	IEC 81346에 따른 플랜트 구조(기능 및 위치), 페이지 구역, 단선도, 직입 기동 펌프와 주파수 변환기 펌프, 디지털 및 아날로그 채널이 있는 PLC 카드, 센서 플러그 및 PLC 할당.
 Plastic	플라스틱
 Plastic enclosure	플라스틱 외함
@@ -1357,6 +1451,7 @@ Plug-in jumper	플러그인 점퍼
 Plug: female socket	플러그: 암 소켓
 Plug: male pin	플러그: 수 핀
 Plug: pin and socket	플러그: 핀 및 소켓
+Points of the calculation	계산 점
 Pollution degree	오염 등급
 Port size	포트 크기
 Port {} has more than {} cables	포트 {0}에 케이블이 {1}개를 초과합니다
@@ -1388,6 +1483,7 @@ Potentials / Connectors	전위 / 커넥터
 Potentials, interruption points	전위, 중단점
 Potentiometer	전위차계
 Pound	파운드
+Power (W)	전력 (W)
 Power (kWp)	출력 (kWp)
 Power and control circuit on several pages: main switch, motor protection, three contactors with interlocks, on-delay timer, interruption points, potentials with wire colours, motor cable and cable reports.	여러 페이지의 주회로와 제어 회로: 메인 스위치, 모터 보호, 인터록이 있는 접촉기 3개, 온 딜레이 타이머, 중단점, 전선 색상이 있는 전위, 모터 케이블 및 케이블 보고서.
 Power circuit {}	전력 회로 {}
@@ -1396,6 +1492,7 @@ Power factor cos phi	역률 cos phi
 Power factor meter	역률계
 Power loss (W)	전력 손실(W)
 Power module	전원 모듈
+Power per area (W/m²)	면적당 전력 (W/m²)
 Power supplies, transformers	전원 공급 장치, 변압기
 Power supplies, transformers and batteries	전원 공급 장치, 변압기 및 배터리
 Power supply	전원 공급
@@ -1511,6 +1608,8 @@ Rated short-circuit breaking capacity	정격 단락 차단 용량
 Rated short-time withstand current	정격 단시간 내전류
 Rated speed	정격 속도
 Rated torque	정격 토크
+Reached	도달함
+Reception	리셉션
 Rectangular punch	사각 펀치
 Rectifier	정류기
 Rectifier / inverter AC/DC, bidirectional	정류기 / 인버터 AC/DC, 양방향
@@ -1518,6 +1617,7 @@ Redline	레드라인
 Redundancy	이중화
 Reference drawing (name or id): the page that has it in its coordinates, for the other trade to take in as an external reference	참조 도면(이름 또는 ID): 그것을 가진 페이지를 해당 페이지의 좌표로, 다른 공종이 외부 참조로 가져갈 수 있도록
 Reference to another page	다른 페이지에 대한 참조
+Reflected light in the average	평균에 포함된 반사광
 Region	영역
 Region {} and structure box {} on page {} overlap without one lying inside the other	영역 {}과(와) 구조 박스 {}(페이지 {})이(가) 서로 포함하지 않고 겹칩니다
 Region {} on page {} encloses no area	페이지 {1}의 영역 {0}이(가) 면적을 둘러싸지 않습니다
@@ -1561,6 +1661,7 @@ Residual current device 4-pole	누전 차단기 4극
 Residual current type	누전 유형
 Resistance	저항
 Response time	응답 시간
+Results	결과
 Return / exhaust line	리턴 / 배기 라인
 Revision overview (changes)	개정 개요(변경 내용)
 Revision table: author of the last revision (2: the one before …)	개정 표: 마지막 개정의 작성자(2: 그 이전 …)
@@ -1577,11 +1678,33 @@ RoHS compliant	RoHS 준수
 Rockwell (Local:1:I.Data.0)	Rockwell (Local:1:I.Data.0)
 Roller switch NC	롤러 스위치 b접점
 Roller switch NO	롤러 스위치 a접점
+Room (location, e.g. +ROOM1; default: all rooms with luminaires or a required illuminance)	방 (위치, 예: +ROOM1; 기본값: 조명기구가 있거나 필요 조도가 있는 모든 방)
 Room 001	방 001
 Room 002	방 002
 Room 101	방 101
 Room floor	방 바닥
+Room {} asks for a daylight factor of {} % and has no window to the sky	방 {}에는 주광률 {} %가 요구되지만 하늘로 난 창문이 없습니다
+Room {} asks for a daylight factor of {} %: half of its working plane reaches {} %	방 {}에는 주광률 {} %가 요구됩니다: 작업면의 절반이 {} %에 도달합니다
+Room {} has a use for the lighting calculation but no luminaires	방 {}에 조명 계산용 용도는 있지만 조명기구가 없습니다
+Room {} has luminaires but no use or required illuminance for the lighting calculation	방 {}에 조명기구는 있지만 조명 계산용 용도나 필요 조도가 없습니다
+Room {} has no use and no required illuminance: give the illuminance the field is to reach	방 {}에 용도도 필요 조도도 없습니다: 배열이 도달해야 할 조도를 지정하세요
 Room {} stands outside the plot boundary	실 {}이(가) 부지 경계 밖에 있습니다
+Room {} would need more than {} luminaires {} for {} lx	방 {}에는 {} lx를 위해 조명기구가 {}개보다 많이 필요합니다 {}
+Room {}: luminaire {} lies outside the floor plan of the room	방 {}: 조명기구 {}이(가) 방의 평면도 밖에 있습니다
+Room {}: the brightest point of the open area has {} times the light of its darkest in emergency operation, at most {} times is allowed	방 {}: 비상 운전 시 개방 영역의 가장 밝은 점의 빛이 가장 어두운 점의 {}배이며, 최대 {}배까지 허용됩니다
+Room {}: the furniture {} lies outside the floor plan of the room	방 {}: 가구 {}이(가) 방의 평면도 밖에 있습니다
+Room {}: the high-risk task area {} has a uniformity of {} in emergency operation, {} is asked for	방 {}: 고위험 작업 영역 {}의 비상 운전 시 균제도는 {}이며 {}이(가) 요구됩니다
+Room {}: the high-risk task area {} keeps {} lx in emergency operation, {} lx are asked for	방 {}: 고위험 작업 영역 {}은(는) 비상 운전 시 {} lx를 유지하며 {} lx가 요구됩니다
+Room {}: the observer {} stands outside the floor plan of the room	방 {}: 관찰자 {}이(가) 방의 평면도 밖에 서 있습니다
+Room {}: the task area {} lies outside the floor plan of the room	방 {}: 작업 영역 {}이(가) 방의 평면도 밖에 있습니다
+Room {}: the use {} is not in the table of the lighting requirements	방 {}: 용도 {}이(가) 조명 요구 사항 표에 없습니다
+Room {}: the working plane at {} mm is not below the ceiling	방 {}: {} mm의 작업면이 천장 아래에 있지 않습니다
+Room {}: {} has neither a light distribution nor a luminous flux and stays dark in the lighting calculation	방 {}: {}에 배광도 광속도 없어 조명 계산에서 꺼져 있습니다
+Room {}: {} has no light distribution and is calculated from its luminous flux, shining evenly downwards	방 {}: {}에 배광이 없어 광속으로 계산되며 아래쪽으로 고르게 비춥니다
+Room {}: {} lx at the darkest point of the open area in emergency operation, {} lx are asked for	방 {}: 비상 운전 시 개방 영역의 가장 어두운 점은 {} lx이며 {} lx가 요구됩니다
+Rooms and luminaires for DIALux and Relux (IFC)	DIALux 및 Relux용 방과 조명기구 (IFC)
+Rooms and luminaires for DIALux and Relux (STF)	DIALux 및 Relux용 방과 조명기구 (STF)
+Rooms without a level	레벨 없는 방
 Round punch	원형 펀치
 Route {} has no control point {}	경로 {}에 경유점 {}이(가) 없음
 Routing list (3D)	배선 경로 목록(3D)
@@ -1611,6 +1734,7 @@ Safety relay	안전 릴레이
 Safety relays need their performance level (ISO 13849-1, 6.3)	안전 릴레이에는 성능 수준이 필요합니다(ISO 13849-1, 6.3)
 Safety relevant	안전 관련
 Safety-related parts of control systems: reliability data of the safety devices	제어 시스템의 안전 관련 부품: 안전 장치의 신뢰성 데이터
+Sales area	판매 공간
 Salinity meter	염도계
 Save reviews	검토 저장
 Scale 1:{}	축척 1:{}
@@ -1622,6 +1746,7 @@ Scenario	시나리오
 Scenario step	시나리오 단계
 Schematic (multi-line)	회로도(복선)
 Schematic A4 portrait	회로도 A4 세로
+Screen fabric, 5 % open	스크린 직물, 5 % 개방
 Second	초
 Second end only	두 번째 끝만
 Secondary voltage	2차 전압
@@ -1674,6 +1799,7 @@ Shed roof	외쪽지붕
 Sheet number	시트 번호
 Sheet steel	강판
 Sheets of a kind that is not known: {}	알 수 없는 종류의 시트: {}
+Shelf	선반
 Shield clamp	차폐 클램프
 Shield of bus cable {} is not connected at both ends	버스 케이블 {}의 차폐가 양쪽 끝에 연결되어 있지 않습니다
 Shield of motor cable {} must be connected at both ends	모터 케이블 {}의 차폐는 양쪽 끝에 연결되어야 합니다
@@ -1683,6 +1809,8 @@ Shielded cable {} runs together with power conductors over {} mm	차폐 케이�
 Shock resistance	내충격성
 Short circuit and disconnection	단락 및 차단
 Short circuit between potentials {}	전위 간 단락: {}
+Short circuit between {} and {}	{}와(과) {} 사이가 단락되었습니다
+Short circuit between {} and {} through {}	{}와(과) {} 사이가 {}을(를) 통해 단락되었습니다
 Shut-off valve	차단 밸브
 Siemens (I0.0 / Q0.0)	Siemens (I0.0 / Q0.0)
 Signal	신호
@@ -1718,8 +1846,13 @@ Siren	사이렌
 Site address	설치 장소 주소
 Size (mm)	크기(mm)
 Skipped	건너뜀
+Slats	슬랫
+Slats are above 0 and at most 500 mm wide and apart	슬랫의 너비와 간격은 0 초과 500 mm 이하입니다
+Slats are tilted by -90 to 90 degrees	슬랫의 기울기는 -90~90도입니다
+Slats reflect 0 to less than 1 of the light	슬랫은 빛의 0 이상 1 미만을 반사합니다
 Sliding to the left	왼쪽으로 미닫이
 Sliding to the right	오른쪽으로 미닫이
+Smallest (lx)	최소 (lx)
 Smoke alarm	연기 감지기
 Smoke detector	연기 감지기
 Socket outlet	콘센트
@@ -1769,6 +1902,7 @@ Stock	재고
 Stock length (mm)	재고 길이(mm)
 Stop category	정지 범주
 Storage temperature range	보관 온도 범위
+Storeroom	창고
 Straight	직선
 Straight through from {} to {}, across from {} to {} and from {} to {}	직진: {}에서 {}로. 가로: {}에서 {}로, {}에서 {}로
 Strain relief	장력 완화
@@ -1798,6 +1932,7 @@ Subsystem {} has no devices	하위 시스템 {}에 장치가 없습니다
 Suction line	흡입 라인
 Suitable for drag chains	케이블 체인 적합
 Sum	합계
+Sun {} h a year, {} h where it shines longest	연간 햇빛 {} h, 가장 오래 비치는 곳 {} h
 Supplementary bonding	보조 등전위 본딩
 Supplementary field	추가 필드
 Supplementary fields	추가 필드
@@ -1813,6 +1948,7 @@ Surge protection type	서지 보호 유형
 Surge protection where required	필요한 곳의 서지 보호
 Surge protective device	서지 보호 장치
 Surge suppressor	서지 억제기
+Surroundings (lx)	주변 (lx)
 Swing frame {}	회전 프레임 {}
 Switch, 1-pole (installation)	스위치, 단극(옥내 배선)
 Switch-disconnector (single-line)	부하 개폐기(단선)
@@ -1837,6 +1973,9 @@ Tap	탭
 Tapped hole	탭 구멍
 Tapping	탭핑
 Target	대상
+Task area {}	작업 영역 {}
+Task areas	작업 영역
+Task areas that do not reach their values: {}	값에 도달하지 못한 작업 영역: {}
 Technical characteristics	기술 특성
 Temperature	온도
 Temperature controller	온도 컨트롤러
@@ -1887,19 +2026,25 @@ The conveyor after its first release: a released and locked revision, changes ma
 The coordinates of the reference point must be numbers	기준점의 좌표는 숫자여야 합니다
 The coordinates of the reference point {} are not valid	기준점 {}의 좌표가 유효하지 않습니다
 The corners of the plot boundary must be numbers	부지 경계의 꼭짓점은 숫자여야 합니다
+The daylight of the plot is set to a moment, and its reference point has no latitude and longitude: the sun cannot be placed	부지의 주광이 한 시점으로 설정되었지만 기준점에 위도와 경도가 없어 태양의 위치를 정할 수 없습니다
 The demo project: PLC inputs and outputs, panel layout of the enclosure with rails, ducts and door devices, door harness and motor cable.	데모 프로젝트: PLC 입력 및 출력, 레일, 덕트, 도어 장치가 있는 외함 배치도, 도어 하네스 및 모터 케이블.
 The drawing of {} sheets is larger than the drawing area of the page: the option to fit scales it down	시트 {}개의 도면이 페이지의 도면 영역보다 큽니다: 맞춤 옵션이 도면을 축소합니다
 The embedded copy of the reference drawing is damaged	참조 도면의 포함된 사본이 손상되었습니다
 The embedded document {} is damaged	포함된 문서 {}이(가) 손상되었습니다
+The eyes of an observer are at least 300 mm above the floor and below the ceiling at {} mm	관찰자의 눈은 바닥에서 300 mm 이상, 천장 아래 {} mm에 있어야 합니다
 The file is damaged or not a project of Elektroplanung	파일이 손상되었거나 Elektroplanung 프로젝트가 아닙니다
 The file is empty	파일이 비어 있습니다
 The file is named after client {}, which has no file {}	파일 이름은 클라이언트 {}을(를) 따르지만 파일 {}이(가) 없습니다
+The file is no weather file (EPW): its first line does not start with LOCATION	파일이 기상 파일(EPW)이 아닙니다: 첫 줄이 LOCATION으로 시작하지 않습니다
 The first column must be Key	첫 번째 열은 Key여야 합니다
 The first value of a variable has to be a constant	변수의 초기값은 상수여야 합니다
 The folder {} already holds the project {}: a split project needs a folder of its own	폴더 {}에 이미 프로젝트 {}이(가) 있습니다. 분할 프로젝트에는 전용 폴더가 필요합니다
 The format ended with an error	형식이 오류로 종료되었습니다
 The formula ends too early	수식이 너무 일찍 끝납니다
+The frame takes 0 to less than 1 of a window	프레임은 창문의 0 이상 1 미만을 차지합니다
 The function definition needs a key and a name	기능 정의에는 키와 이름이 필요합니다
+The glare from the windows at the seat with the most: DGP {}, {}	눈부심이 가장 심한 좌석의 창문 눈부심: DGP {}, {}
+The illuminance outside is above 0	바깥 조도는 0보다 큽니다
 The item is no frame in an opening of a side wall	이 항목은 측벽 개구부에 있는 프레임이 아닙니다
 The key {} is no ID of the form client.counter	키 {}은(는) client.counter 형식의 ID가 아닙니다
 The key {} is written more than once	키 {}이(가) 두 번 이상 있습니다
@@ -1908,12 +2053,20 @@ The last page cannot be deleted	마지막 페이지는 삭제할 수 없습니�
 The letter code scheme needs a name	문자 코드 스키마에 이름이 필요합니다
 The levels of multi-level terminals: terminals with the same number were put on levels in their order	다단 단자의 단: 번호가 같은 단자를 순서대로 단에 배치했습니다
 The library holds {} macros; name one	라이브러리에 매크로가 {}개 있습니다. 하나를 지정하세요
+The light transmittance of a glass is above 0 and at most 1	유리의 빛 투과율은 0 초과 1 이하입니다
+The lighting of an office floor: an open-plan office, a corridor and a meeting room with their uses, LED panels with a light distribution of their own and downlights as the fields the Lighting area arranges for the illuminance each use asks for; the lux map of the level, the report of the rooms with what they ask for and reach, the luminaires on the installation plan.	사무실 층의 조명: 오픈 플랜 사무실, 복도, 회의실과 각각의 용도, 자체 배광을 가진 LED 패널, 각 용도가 요구하는 조도에 맞춰 조명 영역이 배치하는 배열로서의 다운라이트. 레벨의 룩스 지도, 방이 요구하는 값과 도달한 값의 보고서, 설치 도면의 조명기구.
 The loop does not end within a cycle	루프가 한 사이클 안에 끝나지 않습니다
+The luminaire can hang 0 to {} mm below the ceiling	조명기구는 천장 아래 0~{} mm에 매달 수 있습니다
 The macro box has no items left	매크로 박스에 남은 항목이 없습니다
+The maintenance factor is above 0 and at most 1	보수율은 0 초과 1 이하입니다
+The median illuminance outside is 0 or above	바깥 조도의 중앙값은 0 이상입니다
+The middle of the furniture has to lie in the floor plan of {}	가구의 중심은 {}의 평면도 안에 있어야 합니다
+The middle of the task area has to lie in the floor plan of {}	작업 영역의 중심은 {}의 평면도 안에 있어야 합니다
 The next free id is already in use	다음 사용 가능한 ID가 이미 사용 중입니다
 The operation journal cannot be written ({}): {}	작업 저널을 쓸 수 없습니다({}): {}
 The operation journal stopped: its lines are not written	작업 저널이 중지되었습니다: 해당 줄이 기록되지 않았습니다
 The option needs a name	옵션에는 이름이 필요합니다
+The outer walls of a room are 0 to 2000 mm thick	방의 외벽 두께는 0~2000 mm입니다
 The outline of region {} on page {} crosses itself	페이지 {1}의 영역 {0}의 윤곽이 자기 자신과 교차합니다
 The outline of the region crosses itself	영역의 윤곽이 자기 자신과 교차합니다
 The outline of the region encloses no area	영역의 윤곽이 면적을 둘러싸지 않습니다
@@ -1948,6 +2101,7 @@ The record of the key {} has the ID {}	키 {}의 레코드 ID는 {}입니다
 The record {} belongs in {}	레코드 {}은(는) {}에 있어야 합니다
 The reference drawing has no scale	참조 도면에 배율이 없습니다
 The relay circuit of level 2 built into a cabinet on two mounting levels: circuit breaker and terminal strip on the mounting plate, the relay on a plate on stand-offs in front of it with its own mounting rail and cable duct, push buttons and lamps in the door; the wires between the two levels are routed in 3D round the plate and give their lengths, the plate has its own drilling pattern and its stand-offs are drilled into the mounting plate.	레벨 2의 릴레이 회로를 장착 레벨이 두 개인 외함에 넣은 예: 장착 플레이트에 차단기와 단자대, 그 앞 스페이서 위의 판에 릴레이와 전용 장착 레일 및 케이블 덕트, 도어에 누름 버튼과 램프. 두 레벨 사이의 전선은 판을 돌아 3D로 배선되어 길이를 제공하고, 판에는 전용 드릴링 패턴이 있으며 스페이서는 장착 플레이트에 드릴링됩니다.
+The required illuminance cannot be negative, the uniformity lies between 0 and 1	필요 조도는 음수일 수 없으며 균제도는 0~1 사이입니다
 The result of a format needs at least one part	형식의 결과에는 부분이 하나 이상 필요합니다
 The revision is already released	개정이 이미 릴리스되었습니다
 The revision is not approved	개정이 승인되지 않았습니다
@@ -1959,7 +2113,14 @@ The slanted walls of {} rooms: they got corners at right angles	방 {}개의 경
 The subproject needs a name	하위 프로젝트에는 이름이 필요합니다
 The symbol has no connection points.	심볼에 연결 지점이 없습니다.
 The symbol has no name.	심볼에 이름이 없습니다.
+The time of day is 0 to 24 hours	시각은 0~24시간입니다
+The time zone is -12 to 14 hours from UTC	시간대는 UTC 기준 -12~14시간입니다
+The wall zone and the distance of the points cannot be negative	벽 구역과 점 간격은 음수일 수 없습니다
+The weather file has {} of the 8760 hours of a year	기상 파일에는 한 해 8760시간 중 {}시간이 있습니다
+The weather file states no latitude and longitude	기상 파일에 위도와 경도가 없습니다
 The workbook has no sheet	통합 문서에 시트가 없습니다
+The working plane has to lie between the floor and the ceiling at {} mm	작업면은 바닥과 천장 사이 {} mm에 있어야 합니다
+The year of weather does not hold the 8760 hours of a year	연간 기상에 한 해 8760시간이 모두 있지 않습니다
 There is no element at place {}	위치 {}에 요소가 없습니다
 Thermal overload relay	열동형 과부하 계전기
 Thermal overload relay 1-pole	열동형 과부하 릴레이 1극
@@ -2036,6 +2197,7 @@ Transistor	트랜지스터
 Transistor NPN	트랜지스터 NPN
 Transistor PNP	트랜지스터 PNP
 Translation dictionary (CSV)	번역 사전(CSV)
+Translucent roller blind	반투명 롤 블라인드
 Triac	트라이액
 Trip class	트립 클래스
 Tripping characteristic	트립 특성
@@ -2056,6 +2218,7 @@ Twin ferrules	이중 페룰
 Two connection points are named {}.	두 연결 지점의 이름이 {}입니다.
 Two connection symbols on page {} lie on the same point	페이지 {}의 두 연결 기호가 같은 지점에 있습니다
 Two pages would get the same name	두 페이지가 같은 이름을 갖게 됩니다
+Two points of an escape route lie on each other	피난 경로의 두 점이 겹칩니다
 Two-way switch (installation)	3로 스위치(옥내 배선)
 Type designation (%)	유형 지정(%)
 Type numbers	유형 번호
@@ -2063,6 +2226,7 @@ Type of the part (%)	부품의 유형(%)
 U max (V)	U 최대 (V)
 U mean (V)	U 평균 (V)
 U min (V)	U 최소 (V)
+UGR {} at assumed seats	가정한 좌석에서 UGR {}
 UL listed	UL 등록
 UV resistant	내자외선성
 Unbalance {} %	불평형 {} %
@@ -2075,6 +2239,7 @@ Unknown copy scope {}: give full, without_reports, header or interactive	알 수
 Unknown function {}	알 수 없는 함수 {}
 Unknown function {} in the formula	수식에 알 수 없는 함수 {}이(가) 있습니다
 Unknown job {}	알 수 없는 작업 {}
+Unknown kind of furniture: {}	알 수 없는 가구 종류: {}
 Unknown letter-code class: {}	알 수 없는 문자 코드 클래스: {}
 Unknown macro	알 수 없는 매크로
 Unknown name {} in the formula	수식에 알 수 없는 이름 {}이(가) 있습니다
@@ -2084,6 +2249,7 @@ Unknown settings level: {}	알 수 없는 설정 수준: {}
 Unknown symbol '{}'	알 수 없는 심볼 '{}'
 Unknown tool {}	알 수 없는 공구 {}
 Unknown type {}	알 수 없는 유형 {}
+Unknown use of a room: {}	알 수 없는 방의 용도: {}
 Unknown variable {}	알 수 없는 변수 {}
 Unused connection points	사용하지 않는 연결 지점
 Upper limit of the setting range	설정 범위의 상한
@@ -2101,6 +2267,7 @@ Variant {} is the macro itself; delete the macro instead	변형 {}은(는) 매�
 Varistor	배리스터
 Varmeter	무효 전력계
 Vector group	벡터 그룹
+Venetian blind, 25 mm slats	베네시안 블라인드, 25 mm 슬랫
 Ventilation clearance	환기 이격 거리
 Vertical, beside the corners	수직, 모서리 옆
 Vertical, beside the doors	수직, 문 옆
@@ -2124,6 +2291,7 @@ Wall {} is shorter than {} mm	벽 {}이(가) {} mm보다 짧습니다
 Walls {} and {} cross	벽 {}과(와) {}이(가) 교차합니다
 Warn about lines left by a move	이동 후 남은 선 경고
 Warranty until	보증 기한
+Washroom, toilet	세면실, 화장실
 Water	물
 Watt	와트
 Watt-hour	와트시
@@ -2146,6 +2314,7 @@ Wavemeter	파장계
 Wearing part	소모품
 Weld stud	용접 스터드
 Wetted material	접액부 재질
+What dirt leaves of the daylight on the glass is above 0 and at most 1	유리의 오염이 남기는 주광은 0 초과 1 이하입니다
 What the floor plan sheets draw beside their rooms, such as legends and notes	평면도 시트가 방 옆에 그린 것, 예: 범례와 메모
 Where {} wires that end on a reference continue: no reference of the other sheet points back	참조에서 끝나는 전선 {}개가 이어지는 곳: 다른 시트에 되돌아오는 참조가 없습니다
 Which reference continues a wire on the other sheet: {} pairs of references were joined in their order	다른 시트에서 어느 참조가 전선을 계속하는지: 참조 {}쌍을 순서대로 연결했습니다
@@ -2176,6 +2345,9 @@ Within a suite, wall mounted	열 중간, 벽면 장착
 Within a suite, wall mounted, roof covered	열 중간, 벽면 장착, 지붕 덮음
 Word document	Word 문서
 Working line	작동 라인
+Workshop, fine work	작업장, 정밀 작업
+Workshop, medium work	작업장, 중간 작업
+Workshop, rough work	작업장, 거친 작업
 Workstation	워크스테이션
 Write each pair of connection points the current passes through as 1:2, the pairs separated by blanks	전류가 통과하는 연결 지점 쌍은 각각 1:2 형식으로, 쌍은 공백으로 구분해 입력하십시오
 Wrong number of values for {}	{}의 값 개수가 잘못되었습니다
@@ -2186,6 +2358,8 @@ Zener diode	제너 다이오드
 above	위쪽
 accepted	수락됨
 added	추가됨
+and {} more parts	외 부품 {}개
+and {} more task areas	외 작업 영역 {}개
 auto: {} (cable {})	자동: {}(케이블 {})
 auto: {} (potential {})	자동: {}(전위 {})
 auto: {} (project default)	자동: {}(프로젝트 기본값)
@@ -2203,6 +2377,7 @@ contains	포함
 cooling unit {} W	냉각 장치 {} W
 cut from {} to {} poles	{}극에서 {}극으로 절단
 direct (no ducts)	직접(덕트 없음)
+disturbing	방해됨
 does not contain	포함하지 않음
 does not equal	같지 않음
 draft	초안
@@ -2219,6 +2394,7 @@ green-yellow	녹황색
 grey	회색
 heat exchanger {} W/K	열교환기 {} W/K
 high	높음
+imperceptible	느껴지지 않음
 implemented	구현됨
 in progress	진행 중
 in review	검토 중
@@ -2229,6 +2405,7 @@ in {}	{} 내
 in-line	인라인
 incl.	포함
 instead of {}	{} 대신
+intolerable	견딜 수 없음
 ip (kA)	ip(kA)
 is	같음
 is at least	이상
@@ -2258,6 +2435,7 @@ orange	주황
 over the door hinge, direct	도어 힌지 경유, 직접
 over the door hinge, via cable ducts	도어 힌지 경유, 케이블 덕트 경유
 page properties	페이지 속성
+perceptible	느껴짐
 pigtail {} mm	피그테일 {} mm
 pilot	파일럿
 pink	분홍
@@ -2277,12 +2455,15 @@ supply	공급
 terminals {} – {}	단자 {} – {}
 through cable passages into the neighbouring enclosure	케이블 통로를 통해 인접 외함으로
 turquoise	청록
+unlimited	무제한
 used: colour of the wire or core	사용: 전선 또는 심선 색상
 via cable ducts	케이블 덕트 경유
 violet	보라
 white	흰색
 working	작동
 yellow	노랑
+{} % on half of the working plane	작업면의 절반에서 {} %
+{} % on half of the working plane: {} lx at {} lx outside	작업면의 절반에서 {} %: 바깥 {} lx에서 {} lx
 {} (multi-line)	{}(복선)
 {} (rear)	{}(후면)
 {} (routed)	{}(배선 경로)
@@ -2308,6 +2489,7 @@ yellow	노랑
 {} from the left	{}(왼쪽에서)
 {} from the right	{}(오른쪽에서)
 {} frozen routes changed their length	고정된 경로 {}개의 길이가 변경됨
+{} has neither a light distribution nor a luminous flux	{}에 배광도 광속도 없습니다
 {} has no MTTFd, B10d, PL or PFHd	{}에 MTTFd, B10d, PL 또는 PFHd가 없습니다
 {} has no door or window {}	{0}에 문 또는 창 {1}이(가) 없습니다
 {} has no input or output {}	{}에 입력 또는 출력 {}이(가) 없습니다
@@ -2319,6 +2501,7 @@ yellow	노랑
 {} is a built-in property	{}은(는) 기본 제공 속성입니다
 {} is a built-in scheme	{}은(는) 기본 제공 스키마입니다
 {} is a busbar machine and makes no sheets	{}은(는) 부스바 가공기이므로 판금을 가공하지 않습니다
+{} is a colour code of IEC 60757	{}은(는) IEC 60757의 색상 코드입니다
 {} is a name the file system keeps for a device	{}은(는) 파일 시스템이 장치용으로 예약한 이름입니다
 {} is a setting of this computer: set it in Settings › On startup or with set_setting_level	{}은(는) 이 컴퓨터의 설정입니다. 설정 › 시작할 때 또는 set_setting_level로 설정하십시오
 {} is above the last step	{}이(가) 마지막 단계보다 큽니다
@@ -2330,6 +2513,7 @@ yellow	노랑
 {} is neither the protective device nor a device of the circuit of {}	{}은(는) 보호 장치도 아니고 {} 회로의 장치도 아닙니다
 {} is no ID: an ID is a whole number of a client and a counter	{}은(는) ID가 아닙니다: ID는 클라이언트와 카운터로 이루어진 정수입니다
 {} is no cabinet: only cabinets have mounting planes	{}은(는) 외함이 아님: 외함에만 장착면이 있음
+{} is no luminaire for the ceiling	{}은(는) 천장용 조명기구가 아닙니다
 {} is no valid name: letters, digits and _, not starting with a digit	{}은(는) 올바른 이름이 아닙니다: 문자, 숫자 및 _만 사용할 수 있으며 숫자로 시작할 수 없습니다
 {} is not a busbar machine	{}은(는) 부스바 가공기가 아닙니다
 {} is not a column of the report	{}은(는) 보고서의 열이 아닙니다
@@ -2347,13 +2531,21 @@ yellow	노랑
 {} is placed at the missing node {}	{}이(가) 누락된 노드 {}에 배치되어 있습니다
 {} is planned twice ({} and {})	{}이(가) 두 번 계획되었습니다({} 및 {})
 {} is selective to {} only up to {} A (short-circuit current {} A)	{0}은(는) {1}에 대해 {2} A까지만 선택 차단됩니다(단락 전류 {3} A)
+{} is short-circuited	{}이(가) 단락되었습니다
+{} is short-circuited through {}	{}이(가) {}을(를) 통해 단락되었습니다
 {} is used already	{}은(는) 이미 사용 중입니다
 {} is used before it is defined	{}이(가) 정의되기 전에 사용됩니다
 {} keeps its structure: its main functions lie in different structure boxes or regions ({})	{}의 구조가 유지됩니다: 주 기능이 서로 다른 구조 박스 또는 영역에 있습니다({})
 {} keeps its structure: {} exists already	{}의 구조가 유지됩니다: {}이(가) 이미 있습니다
 {} lies on the common edge of the regions {} and {}, which give it different values	{}이(가) 영역 {}과(와) {}의 공통 가장자리에 있으며, 두 영역이 서로 다른 값을 줍니다
 {} lies outside page {}	{}이(가) 페이지 {} 밖에 있습니다
+{} lx with daylight, uniformity {}	주광 포함 {} lx, 균제도 {}
+{} lx, UGR at most {}	{} lx, UGR 최대 {}
+{} lx, at most {} : 1	{} lx, 최대 {} : 1
+{} lx, uniformity {}, UGR at most {}	{} lx, 균제도 {}, UGR 최대 {}
+{} lx, uniformity {}, UGR {}	{} lx, 균제도 {}, UGR {}
 {} min {} s	{}분 {}초
+{} mm above the floor	바닥에서 {} mm
 {} mounting marks belong to items that no longer exist	장착 표시 {}개가 더 이상 존재하지 않는 항목에 속합니다
 {} objects of a kind that is not known	알 수 없는 종류의 개체 {}개
 {} of {} passed	{} / {} 합격
@@ -2391,6 +2583,7 @@ yellow	노랑
 {}, MPP tracker {}: its strings differ in voltage ({} V and {} V)	{}, MPP 트래커 {}: 스트링 전압이 다릅니다 ({} V 및 {} V)
 {}, MPP tracker {}: the strings deliver {} A, more than the {} A it uses (the power is limited)	{}, MPP 트래커 {}: 스트링이 {} A를 공급하여 사용 가능한 {} A를 초과합니다 (출력 제한)
 {}, MPP tracker {}: the strings reach a short-circuit current of {} A, more than the {} A it takes	{}, MPP 트래커 {}: 스트링 단락 전류가 {} A로 허용치 {} A를 초과합니다
+{}, {} m apart	{}, {} m 간격
 {}: MTTFd {} years is below 3 years	{0}: MTTFd {1}년이 3년 미만입니다
 {}: PV array {} covers a roof window	{}: 태양광 어레이 {}이(가) 지붕창을 덮습니다
 {}: PV array {} has {} modules, its device {} has {}	{}: 태양광 어레이 {}의 모듈은 {}개, 그 장치 {}의 모듈은 {}개
@@ -2460,6 +2653,7 @@ yellow	노랑
 {}: mounting problem {}: {}	{}: 장착 문제 {}: {}
 {}: no consumption data for {}	{0}: {1}의 소비 데이터 없음
 {}: no jumper part for jumper {} (tech data Jumper of the terminal part)	{0}: 점퍼 {1}에 대한 점퍼 부품 없음(단자 부품의 기술 데이터 Jumper)
+{}: no light	{}: 빛 없음
 {}: no part assigned	{}: 지정된 부품 없음
 {}: no service space of {} mm in front of {} (the door is too close)	{}: {} mm의 서비스 공간이 {} 앞에 없습니다(도어가 너무 가까움)
 {}: none for this cross-section	{}: 이 단면적용 없음
@@ -2524,7 +2718,6 @@ yellow	노랑
 {}: voltage drop {} V ({} %) above {} %	{0}: 전압 강하 {1} V({2} %)가 {3} %를 초과함
 {}: wire colour {} differs from the potential definition ({})	{0}: 전선 색상 {1}이(가) 전위 정의({2})와 다릅니다
 {}: wire without core designation	{}: 심선 명칭 없는 전선
-{}: {}	{}: {}
 {}: {} ({})	{}: {}({})
 {}: {} ({}) and {} ({}) are {} mm apart, at least {} mm required	{}: {}({})과(와) {}({})의 간격은 {} mm이며, 최소 {} mm가 필요합니다
 {}: {} W power loss heat the enclosure to {} °C (highest {} °C): {} needed	{0}: 전력 손실 {1} W로 외함이 {2} °C까지 가열됨(최고 {3} °C): {4} 필요
@@ -2549,6 +2742,7 @@ yellow	노랑
 {}: {} is {} … {} mm above the floor, allowed {} … {} mm	{}: {}이(가) 바닥에서 {} … {} mm 높이에 있습니다. 허용 {} … {} mm
 {}: {} kg on the {} exceed its load of {} kg	{}: {} kg이(가) {}의 허용 하중 {} kg을 초과합니다
 {}: {} lies in a restricted placing area of the {}	{0}: {1}이(가) {2}의 배치 금지 영역에 있습니다
+{}: {} lx, {}	{}: {} lx, {}
 {}: {} modules of PV array {} are not connected to a string	{0}: 태양광 어레이 {2}의 모듈 {1}개가 스트링에 연결되어 있지 않습니다
 {}: {} modules, the head has {} slots	{0}: 모듈 {1}개, 헤드의 슬롯은 {2}개
 {}: {} of {} mm is longer than the stock length of {} mm and has to be joined	{}: {}({} mm)이(가) 재고 길이 {} mm보다 길어 이어 붙여야 합니다

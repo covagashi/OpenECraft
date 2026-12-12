@@ -372,14 +372,16 @@ impl Pg<'_> {
         self
     }
 
-    /// Interruption point (page connector) at a wire end.
+    /// Interruption point (page connector) at a wire end ([`super::metering::link`]).
     fn link(&mut self, x: f32, y: f32, name: &str) -> &mut Self {
-        self.sym("intr", x, y, 0, "", name, "")
+        super::metering::link(self, x, y, name);
+        self
     }
 
     /// Rails +24V at the top and 0V at the bottom of a control page.
     fn dc_rails(&mut self) -> &mut Self {
-        self.sym("intr", 20.0, 24.0, 1, "", "+24V", "").w(20.0, 24.0, 400.0, 24.0);
+        // The texts of +24V above it: the circuits drop from the rail.
+        self.sym("intr", 20.0, 24.0, 1, "", "+24V", "").side(TextSide::Above).w(20.0, 24.0, 400.0, 24.0);
         self.sym("intr", 20.0, 236.0, 1, "", "0V", "").w(20.0, 236.0, 400.0, 236.0)
     }
 

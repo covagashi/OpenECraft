@@ -15,15 +15,15 @@ fn project(session: &Session) -> Project {
 /// Calls the tool `name` of the editor's assistant on `session`; whether it changed the project as the host tells.
 fn call(session: &mut Session, plugins: &Plugins, name: &str, a: Value) -> (Result<Value, String>, bool) {
     let page = session.page;
-    let mut work = Tools(session);
+    let mut work = Tools(session, false);
     let mut host = EditorHost::new(plugins, &mut work, page, Vec::new());
     let result = host.call(name, &args(a));
     (result, host.project.changed)
 }
 
 /// The writes, the revision and the undo steps of `session`.
-fn marks(session: &Session) -> (u64, u64, u64, usize) {
-    (session.prj.writes(), session.prj.legacy_writes(), session.history.rev, session.history.undo_steps())
+fn marks(session: &Session) -> (u64, u64, usize) {
+    (session.prj.writes(), session.history.rev, session.history.undo_steps())
 }
 
 #[test]
@@ -87,6 +87,192 @@ fn a_tool_that_fails_changes_nothing() {
     }
     assert_eq!(marks(&session), marked);
     assert_eq!(project(&session), before);
+}
+
+/// A message of an agent through the editor's MCP server; the result of the tool and whether the host changed the
+/// project and moved in its history.
+fn mcp_call(session: &mut Session, plugins: &Plugins, name: &str, a: Value) -> (Value, bool, bool) {
+    let page = session.page;
+    let mut work = Tools(session, false);
+    let mut host = EditorHost::new(plugins, &mut work, page, Vec::new());
+    let msg = json!({ "jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": { "name": name, "arguments": a } });
+    let reply = mcp::handle(&mut host, &editor_offer(), &msg).unwrap();
+    (reply["result"].clone(), host.project.changed, host.project.undone)
+}
+
+fn text(result: &Value) -> &str {
+    result["content"][0]["text"].as_str().unwrap()
+}
+
+#[test]
+fn the_tools_of_the_headless_server_work_on_the_open_project() {
+    let plugins = Plugins::new(Vec::<String>::new());
+    let mut session = Session::new(demo_project(), None);
+    for name in ["undo", "redo", "assign_part", "set_project_info", "add_title_block_image"] {
+        assert_eq!(editor_effect(&plugins, name, &Map::new()), Some(Effect::Change), "{name} waits for the user");
+    }
+    assert_eq!(editor_effect(&plugins, "project_info", &Map::new()), Some(Effect::Read));
+    assert_eq!(editor_effect(&plugins, "table_get", &args(json!({ "table": "devices" }))), Some(Effect::Read));
+    let listed = mcp::handle(&mut EditorHost::new(&plugins, &mut Tools(&mut session, false), 0, Vec::new()), &editor_offer(), &json!({ "jsonrpc": "2.0", "id": 1, "method": "tools/list" })).unwrap();
+    let names: Vec<&str> = listed["result"]["tools"].as_array().unwrap().iter().filter_map(|t| t["name"].as_str()).collect();
+    for name in ["undo", "redo", "assign_part", "table_get", "project_info", "set_project_info"] {
+        assert!(names.contains(&name), "{name} is offered");
+    }
+
+    let tag = session.prj.all_tags().into_iter().find(|t| t.starts_with("-K")).unwrap();
+    let number = openecraft_core::parts::catalog()[0].number.clone();
+    one_named_step(&mut session, &plugins, "assign_part", json!({ "tag": tag, "number": number, "count": 3, "replace": true }));
+    assert!(session.prj.devices[&tag].parts.iter().any(|r| r.number == number));
+    let (result, changed) = call(&mut session, &plugins, "assign_part", json!({ "tag": tag, "number": "zzz" }));
+    assert!(result.unwrap_err().contains("Unknown part") && !changed);
+
+    one_named_step(&mut session, &plugins, "set_project_info", json!({ "company": "ACME", "properties": { "plant": "Hall A" } }));
+    assert_eq!((session.prj.info.company.as_str(), session.prj.info.properties.get("plant").map(String::as_str)), ("ACME", Some("Hall A")));
+    let (result, changed) = call(&mut session, &plugins, "set_project_info", json!({ "logo": "C:/logo.png" }));
+    assert!(result.unwrap_err().contains("no files here") && !changed, "the editor reads no files for agents");
+    // Only an empty logo is none: a blank one is a file name, refused as such.
+    let (result, changed) = call(&mut session, &plugins, "set_project_info", json!({ "logo": " " }));
+    assert!(result.unwrap_err().contains("no files here") && !changed);
+    assert_eq!(editor_effect(&plugins, "set_project_info", &args(json!({ "logo": "a.png" }))), Some(Effect::Read), "refused at once, nothing to allow");
+    let (result, changed) = call(&mut session, &plugins, "assign_part", json!({ "tag": tag, "number": number, "count": 1_u64 << 40 }));
+    assert!(result.unwrap_err().contains("too large") && !changed, "a quantity beyond u32 does not wrap");
+
+    let block = session.prj.forms.title_blocks.first().map(|f| f.name.clone());
+    let block = match block {
+        Some(b) => b,
+        None => {
+            call(&mut session, &plugins, "set_title_block", json!({ "name": "Company", "based_on": "Standard" })).0.unwrap();
+            "Company".to_string()
+        }
+    };
+    one_named_step(&mut session, &plugins, "add_title_block_image", json!({ "title_block": block, "x": 2.0, "y": 2.0, "width": 70.0, "height": 12.0 }));
+    let (result, _) = call(&mut session, &plugins, "add_title_block_image", json!({ "title_block": block, "path": "a.png", "x": 2.0, "y": 2.0, "width": 70.0, "height": 12.0 }));
+    assert!(result.unwrap_err().contains("no files here"));
+
+    let (before, marked) = (project(&session), marks(&session));
+    let (info, changed) = call(&mut session, &plugins, "project_info", json!({}));
+    let info = info.unwrap();
+    assert!(!changed);
+    assert_eq!((info["company"].as_str(), info["pages"].as_u64(), info["can_undo"].as_bool()), (Some("ACME"), Some(session.prj.pages.len() as u64), Some(true)));
+    assert!(info["errors"].is_u64() && info["unsaved"].is_boolean());
+    let (rows, changed) = call(&mut session, &plugins, "table_get", json!({ "table": "devices" }));
+    let rows = rows.unwrap();
+    assert!(!changed && rows["rows"].as_array().unwrap().iter().any(|r| r["key"] == json!(tag)), "{rows}");
+    let (result, changed) = call(&mut session, &plugins, "table_get", json!({ "table": "devices", "path": "devices.csv" }));
+    assert!(result.unwrap_err().contains("no files here") && !changed, "the editor writes no files");
+    assert_eq!(editor_effect(&plugins, "table_get", &args(json!({ "table": "devices", "path": "devices.csv" }))), Some(Effect::Read), "refused before the user is asked");
+    assert_eq!((project(&session), marks(&session)), (before, marked));
+}
+
+#[test]
+fn undo_and_redo_of_an_agent_move_in_the_history_of_the_editor() {
+    let plugins = Plugins::new(Vec::<String>::new());
+    let mut session = Session::new(demo_project(), None);
+    let before = project(&session);
+    let (result, changed, _) = mcp_call(&mut session, &plugins, "set_page", json!({ "page": "1", "description": "Changed by an agent" }));
+    assert!(changed && result["isError"] == false, "{result}");
+    session.commit(true);
+    let after = project(&session);
+    let steps = session.history.undo_steps();
+
+    let (result, changed, undone) = mcp_call(&mut session, &plugins, "undo", json!({}));
+    assert!(changed && undone && result["isError"] == false, "{result}");
+    let answer: Value = serde_json::from_str(text(&result)).unwrap();
+    assert_eq!((answer["undone"].as_bool(), answer["can_redo"].as_bool()), (Some(true), Some(true)));
+    assert!(!session.commit(true), "an undo is no step of its own");
+    assert_eq!((project(&session), session.history.undo_steps()), (before.clone(), steps - 1));
+
+    let (result, _, undone) = mcp_call(&mut session, &plugins, "redo", json!({}));
+    assert!(undone && result["isError"] == false, "{result}");
+    assert!(!session.commit(true));
+    assert_eq!((project(&session), session.history.undo_steps()), (after, steps));
+
+    // The editor's own undo takes back the step of the agent too.
+    session.undo();
+    assert_eq!(project(&session), before);
+}
+
+#[test]
+fn an_agent_never_undoes_over_an_open_edit_or_a_step_of_the_user() {
+    let plugins = Plugins::new(Vec::<String>::new());
+    let mut session = Session::new(demo_project(), None);
+    let (result, ..) = mcp_call(&mut session, &plugins, "set_page", json!({ "page": "1", "description": "Changed by an agent" }));
+    assert!(result["isError"] == false, "{result}");
+    session.commit(true);
+
+    // An edit of the user still open (a drag, a field typed in) survives the agent's undo.
+    super::super::open_copy(&mut session, |prj| {
+        prj.info.company = "Typed by the user".into();
+        Ok(())
+    })
+    .unwrap();
+    let steps = session.history.undo_steps();
+    let (result, changed, undone) = mcp_call(&mut session, &plugins, "undo", json!({}));
+    assert!(result["isError"] == true && text(&result).contains("editing") && !changed && !undone, "{result}");
+    assert!(session.has_open_ops() && session.prj.info.company == "Typed by the user");
+    assert_eq!(session.history.undo_steps(), steps);
+    // So is one the editor reports busy (the gesture has not reached the session yet).
+    let page = session.page;
+    let mut work = Tools(&mut session, true);
+    let refused = EditorHost::new(&plugins, &mut work, page, Vec::new()).call("redo", &Map::new());
+    assert!(refused.unwrap_err().contains("editing"));
+
+    // Once committed the edit is a step of the user, on top of the agent's: the agent leaves it.
+    session.commit(true);
+    let steps = session.history.undo_steps();
+    let (result, changed, _) = mcp_call(&mut session, &plugins, "undo", json!({}));
+    assert!(result["isError"] == true && text(&result).contains("made by the user") && !changed, "{result}");
+    assert_eq!((session.history.undo_steps(), session.prj.info.company.as_str()), (steps, "Typed by the user"));
+    // The user takes it back: the agent's step is next, and the agent may take that back.
+    session.undo();
+    let (result, _, undone) = mcp_call(&mut session, &plugins, "undo", json!({}));
+    assert!(result["isError"] == false && undone, "{result}");
+    // Redo brings the agent's step again, not the user's above it.
+    let (result, ..) = mcp_call(&mut session, &plugins, "redo", json!({}));
+    assert!(result["isError"] == false, "{result}");
+    let (result, ..) = mcp_call(&mut session, &plugins, "redo", json!({}));
+    assert!(result["isError"] == true && text(&result).contains("made by the user"), "{result}");
+}
+
+#[test]
+fn a_tool_of_the_headless_server_only_says_why_it_is_not_here() {
+    let plugins = Plugins::new(Vec::<String>::new());
+    let mut session = Session::new(demo_project(), None);
+    let (before, marked) = (project(&session), marks(&session));
+    for name in ["save_project", "open_project", "parts_search", "vault_open"] {
+        let (described, _, _) = mcp_call(&mut session, &plugins, "describe_tool", json!({ "name": name }));
+        assert!(described["isError"] == true && text(&described).contains("headless MCP server"), "{name}: {described}");
+        let (called, changed, _) = mcp_call(&mut session, &plugins, name, json!({}));
+        assert!(called["isError"] == true && text(&called).contains("headless MCP server") && !changed, "{name}: {called}");
+    }
+    let (found, _, _) = mcp_call(&mut session, &plugins, "find_tools", json!({ "query": "save project" }));
+    let found: Value = serde_json::from_str(text(&found)).unwrap();
+    assert!(found["headless_only"].as_array().unwrap().iter().any(|t| t["name"] == "save_project" && t["why"].as_str().unwrap().contains("File menu")), "{found}");
+    let (unknown, _, _) = mcp_call(&mut session, &plugins, "describe_tool", json!({ "name": "fly" }));
+    assert_eq!(text(&unknown), "unknown tool: fly");
+    assert_eq!((project(&session), marks(&session)), (before, marked));
+}
+
+#[test]
+fn typing_to_the_assistant_does_not_keep_its_undo_waiting() {
+    let plugins = Plugins::new(Vec::<String>::new());
+    let mut app = App::new(&eframe::CreationContext::_new_kittest(egui::Context::default()));
+    app.session = Session::new(demo_project(), None);
+    let ctx = egui::Context::default();
+    // Enter sent the request: the chat field keeps the focus while the assistant works.
+    ctx.memory_mut(|m| m.request_focus(chat_input()));
+    let busy = app.input_busy(&ctx);
+    assert!(!busy, "typing to the assistant is no edit of the project");
+    let (result, ..) = mcp_call(&mut app.session, &plugins, "set_page", json!({ "page": "1", "description": "Changed by the assistant" }));
+    assert!(result["isError"] == false, "{result}");
+    app.session.commit(true);
+    let page = app.session.page;
+    let mut work = Tools(&mut app.session, busy);
+    let undone = EditorHost::new(&plugins, &mut work, page, Vec::new()).call("undo", &Map::new()).unwrap();
+    assert_eq!(undone["undone"], json!(true));
+    // A field of the project typed in is an edit.
+    ctx.memory_mut(|m| m.request_focus(egui::Id::unique("a property field")));
+    assert!(app.input_busy(&ctx));
 }
 
 /// The editor on the demo project with a symbol at a coordinate that is no number.

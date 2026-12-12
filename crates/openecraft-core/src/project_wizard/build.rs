@@ -139,7 +139,8 @@ const RAILS: [(&str, f32); 5] = [("L1", 24.0), ("L2", 32.0), ("L3", 40.0), ("N",
 /// Conductors from the interruption points `{from}-L1` … on the left to x `end`.
 fn rails(g: &mut Pg, from: &str, end: f32) {
     for (name, y) in RAILS {
-        g.sym("intr", 20.0, y, 0, "", &format!("{from}-{name}"), "");
+        // Pointing out of the page: its texts along the rail, not into the next one.
+        g.sym("intr", 20.0, y, 1, "", &format!("{from}-{name}"), "");
         g.w(20.0, y, end, y);
     }
 }
@@ -203,20 +204,19 @@ fn supply_pages(prj: &mut Project, section: u64, w: &Wizard, plan: &Plan) {
     }
 }
 
-/// Height of the interruption point of conductor `k` (L1 … PE) below a meter: one
-/// below the other, so that their names and cross references do not overlap.
-fn out_y(k: usize) -> f32 {
-    160.0 + 9.0 * k as f32
-}
+/// Height of the interruption points (L1 … PE) below a meter: in one row, low enough
+/// that their texts along the conductors end below the meter and the wire numbers.
+const OUT_Y: f32 = 200.0;
 
 /// One meter: selective main circuit breaker (or current transformers), meter, main
 /// switch, the interruption points to its distribution.
 fn meter_column(g: &mut Pg, x: f32, m: &MeterPlan) {
     let f = &m.function;
     let out = |g: &mut Pg, xs: [f32; 3], from: f32| {
-        for (k, (xi, (name, _))) in xs.iter().zip(RAILS).enumerate() {
-            g.w(*xi, from, *xi, out_y(k));
-            g.sym("intr", *xi, out_y(k), 0, "", &format!("{f}-{name}"), "");
+        for (xi, (name, _)) in xs.iter().zip(RAILS) {
+            g.w(*xi, from, *xi, OUT_Y);
+            // Its texts along the conductor, clear of the conductors beside it.
+            g.sym("intr", *xi, OUT_Y, 0, "", &format!("{f}-{name}"), "").along();
         }
     };
     if m.transformer {
@@ -227,8 +227,8 @@ fn meter_column(g: &mut Pg, x: f32, m: &MeterPlan) {
             g.sym("ct", *xi, 90.0, 0, &tag(f, "T1"), "", "").pins(&[&format!("{n}P1"), &format!("{n}P2"), &format!("{n}S1"), &format!("{n}S2")]);
         }
         out(g, xs, 98.0);
-        g.w(x + 36.0, 48.0, x + 36.0, out_y(3));
-        g.sym("intr", x + 36.0, out_y(3), 0, "", &format!("{f}-N"), "");
+        g.w(x + 36.0, 48.0, x + 36.0, OUT_Y);
+        g.sym("intr", x + 36.0, OUT_Y, 0, "", &format!("{f}-N"), "").along();
         g.sym("kwh3_ct", x, 230.0, 0, &tag(f, "P1"), "", tr("Transformer-rated metering"));
     } else {
         let xs = [x, x + 8.0, x + 16.0];
@@ -237,8 +237,8 @@ fn meter_column(g: &mut Pg, x: f32, m: &MeterPlan) {
             g.w(*xi, y, *xi, 76.0).w(*xi, 84.0, *xi, 104.0);
         }
         g.sym("kwh3", x, 108.0, 0, &tag(f, "P1"), "", "");
-        g.w(x + 24.0, 48.0, x + 24.0, 104.0).w(x + 24.0, 124.0, x + 24.0, out_y(3));
-        g.sym("intr", x + 24.0, out_y(3), 0, "", &format!("{f}-N"), "");
+        g.w(x + 24.0, 48.0, x + 24.0, 104.0).w(x + 24.0, 124.0, x + 24.0, OUT_Y);
+        g.sym("intr", x + 24.0, OUT_Y, 0, "", &format!("{f}-N"), "").along();
         if m.main_switch.is_empty() {
             out(g, xs, 124.0);
         } else {
@@ -250,10 +250,14 @@ fn meter_column(g: &mut Pg, x: f32, m: &MeterPlan) {
         }
     }
     let pe = x + if m.transformer { 44.0 } else { 32.0 };
-    g.w(pe, 56.0, pe, out_y(4));
-    g.sym("intr", pe, out_y(4), 0, "", &format!("{f}-PE"), "");
-    g.text(x - 4.0, out_y(4) + 16.0, &m.title, 2.5);
+    g.w(pe, 56.0, pe, OUT_Y);
+    g.sym("intr", pe, OUT_Y, 0, "", &format!("{f}-PE"), "").along();
+    g.text(x - 4.0, OUT_Y + 16.0, &m.title, 2.5);
 }
+
+/// The residual current devices of a distribution: right of the cross references of
+/// the interruption points of the rails.
+const RCD_X: f32 = 72.0;
 
 /// The distribution of a meter: a page per residual current device with its circuits,
 /// one for the circuits without. The number of the next page.
@@ -270,18 +274,24 @@ fn distribution(prj: &mut Project, section: u64, mut n: usize, m: &MeterPlan) ->
         let mut g = Pg { prj, page: i };
         rails(&mut g, &m.function, 400.0);
         // The buses of the circuits: behind the residual current device or the rails.
-        let (bus, mut cx) = match group {
+        // Their conductors start right of the cross references of the rails.
+        let (bus, mut free) = match group {
             Some(r) => {
                 let rcd = &m.rcds[r];
-                g.sym("rcd4", 40.0, 80.0, 0, &format!("-F{}", r + 1), "", &tr_fmt!("{} A, 30 mA, type {}", rcd.current, rcd.kind));
+                g.sym("rcd4", RCD_X, 80.0, 0, &format!("-F{}", r + 1), "", &tr_fmt!("{} A, 30 mA, type {}", rcd.current, rcd.kind));
                 for (k, (_, y)) in RAILS[..4].iter().enumerate() {
-                    let x = 40.0 + 8.0 * k as f32;
+                    let x = RCD_X + 8.0 * k as f32;
                     let by = 100.0 + 8.0 * k as f32;
                     g.w(x, *y, x, 76.0).path(&[(x, 84.0), (x, by), (400.0, by)]);
                 }
-                ([100.0, 108.0, 116.0, 124.0], 90.0)
+                ([100.0, 108.0, 116.0, 124.0], RCD_X + 26.0)
             }
-            None => ([24.0, 32.0, 40.0, 48.0], 40.0),
+            None => ([24.0, 32.0, 40.0, 48.0], RCD_X),
+        };
+        // The wire numbers in the middle of the buses, which no circuit may cross.
+        let numbers: Vec<f32> = match group {
+            Some(_) => (0..4).map(|k| (RCD_X + 8.0 * k as f32 + 400.0) / 2.0).collect(),
+            None => vec![(20.0 + 400.0) / 2.0],
         };
         let mut phase = 0;
         for (ci, c) in m.circuits.iter().enumerate().filter(|(_, c)| c.rcd == group) {
@@ -289,6 +299,12 @@ fn distribution(prj: &mut Project, section: u64, mut n: usize, m: &MeterPlan) ->
             // The consumer in the building behind the terminals.
             let consumer = format!("={}+H-E{load}", m.function);
             load += 1;
+            // Its tag and title left of the breaker, clear of the circuit before.
+            let mut cx = free + 10.0 + 1.4 * t.chars().count().max(c.title.chars().count()) as f32;
+            let width = if c.poles == 1 { 16.0 } else { 32.0 };
+            while let Some(n) = numbers.iter().find(|n| (cx - 3.0..cx + width + 3.0).contains(*n)) {
+                cx = n + 4.0;
+            }
             if c.poles == 1 {
                 g.sym("cb1", cx, 150.0, 0, &t, "", &c.title).w(cx, bus[phase % 3], cx, 146.0).w(cx, 154.0, cx, 176.0);
                 g.sym("term", cx, 180.0, 0, "-X1", &terminal.to_string(), "").w(cx, 184.0, cx, 210.0);
@@ -298,7 +314,7 @@ fn distribution(prj: &mut Project, section: u64, mut n: usize, m: &MeterPlan) ->
                 g.sym("socket", cx, 214.0, 0, &consumer, "", "");
                 terminal += 1;
                 phase += 1;
-                cx += 26.0;
+                free = cx + width + 2.0;
             } else {
                 g.sym("cb3", cx, 150.0, 0, &t, "", &c.title);
                 for (k, by) in bus[..3].iter().enumerate() {
@@ -311,7 +327,7 @@ fn distribution(prj: &mut Project, section: u64, mut n: usize, m: &MeterPlan) ->
                 g.sym("term_n", cx + 24.0, 180.0, 0, "-X1", &format!("N{terminal}"), "").w(cx + 24.0, 184.0, cx + 24.0, 210.0);
                 g.w(cx + 32.0, 56.0, cx + 32.0, 210.0);
                 g.sym("socket3", cx, 214.0, 0, &consumer, "", "");
-                cx += 44.0;
+                free = cx + width + 2.0;
             }
         }
     }

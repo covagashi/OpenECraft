@@ -7,16 +7,31 @@ Wie Verbindungen zu Kabel, Farbe, Querschnitt und Nummer kommen und wie Betriebs
 **Potentialdefinitionen** (*Verbindungen › Potenziale…*): Art (L, N, PE, DC +/−, Signal),
 Spannung, Aderfarbe (Codes nach IEC 60757) und Querschnitt je Potenzial; Voreinstellungen
 IEC 60204-1 (Maschinen, neue Projekte) und IEC 60445 (Phasenfarben). Leitungen ohne
-eigene Farbe / eigenen Querschnitt übernehmen sie vom Potenzial ihrer Verbindung
-(auch hinter Klemmen), sonst aus der Projektvorgabe für Verbindungen ohne
-definiertes Potenzial; Kabeladern behalten die Werte des Kabels. Die
-Leitungseigenschaften zeigen den automatischen Wert und woher er kommt; die
+eigene Farbe / eigenen Querschnitt übernehmen sie von einer mit ihnen verbundenen
+Leitung (oder über eine Unterbrechungsstelle fortgesetzten), sonst vom Potenzial ihrer
+Verbindung (auch hinter Klemmen), sonst aus der Projektvorgabe für Verbindungen ohne
+definiertes Potenzial; Kabeladern behalten die Werte des Kabels.
+Eine Verbindung ohne eigenes Potenzial übernimmt das vor den Polen eines Geräts (nie einen Schutzleiter), dessen
+Funktionsdefinition es weiterführt (*Potenzial wird durch die Pole weitergeführt*:
+standardmäßig Leitungsschutzschalter, Sicherungen, Fehlerstromschutzschalter,
+Motorschutzschalter, Überlastrelais, Hauptschalter und Hauptkontakte, ein Zähler über die
+Anschlusspaare, durch die der Strom fließt), sodass die Leitung hinter einem
+Leitungsschutzschalter weiterhin L1 ist; dort von Hand gesetzte Werte gehören dem Abzweig
+und werden nicht als Abweichung gemeldet.
+Die Leitungseigenschaften zeigen den automatischen Wert und woher er kommt; die
 Leitungslisten, die Schaltschrankverdrahtung, die Kanalfüllung, die Aderendhülsen, die
 Kabelbäume und die Beschriftung verwenden ihn. Die Prüfung meldet GNYE außerhalb von
 Schutzleitern und PE in anderen Farben, manuelle Werte, die von der Definition abweichen,
 und Potenziale ohne Definition. *Ansicht › Aderfarben* (mit dem Projekt gespeichert)
 zeichnet die Leitungen im Schaltplan und im PDF- / SVG-Export in ihrer Farbe;
 zweifarbige Leitungen wie GNYE werden gestrichelt in ihrer zweiten Farbe gezeichnet.
+*Farbcodes des Projekts* (im selben Fenster oder `set_wire_color_code`) ergänzen die Codes
+der IEC 60757, jeder mit seinem Namen und der Farbe, in der er gezeichnet wird, etwa
+`LBU` hellblau für den Neutralleiter und `DBU` dunkelblau für DC-Steuerstromkreise; sie
+gelten überall, wo eine Aderfarbe angegeben wird (Verbindungen, Potenziale, Vorgabe, zwei
+Farben wie `WH/LBU`), und Verbindungslisten, Verbindungsbeschriftungen und Markierung
+zeigen sie so, wie sie geschrieben sind. Ein Code, den Verbindungen oder Potenziale
+verwenden, kann nicht gelöscht werden.
 
 ## Kabel
 

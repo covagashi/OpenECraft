@@ -9,6 +9,7 @@
 15 · Plant with buildings, levels and a shaft	15 · Binalar, katlar ve şaftlı tesis
 16 · Office building with roof, stair and installation	16 · Çatılı, merdivenli ve tesisatlı ofis binası
 18 · Cabinet with a plate on stand-offs	18 · Mesafe parçalı plakası olan pano
+19 · Office lighting	19 · Ofis aydınlatması
 19-inch parts are mounted from the front or the rear of a rack, not on the {}	19 inç parçalar bir rack'e önden veya arkadan monte edilir, şuraya değil: {}
 2 · Relay with self-holding contact	2 · Mühürleme kontaklı röle
 3 · Star-delta motor starter	3 · Yıldız-üçgen yol verici
@@ -21,18 +22,26 @@
 7 · Revisions, review and change requests	7 · Revizyonlar, inceleme ve değişiklik talepleri
 8 · Control cabinets in a line-up	8 · Yan yana kumanda panoları
 9 · Electrical room	9 · Elektrik odası
+< 10	< 10
+A blind is lowered by 0 to 1 of its window	Bir güneşlik penceresinin 0 ila 1'i kadar indirilir
 A corner of the region is no finite number	Bölgenin bir köşesi sonlu bir sayı değil
 A corner of the region lies more than {} mm from the origin	Bölgenin bir köşesi orijinden {} mm'den daha uzakta
+A daylight factor lies between 0 and 100 %; 0 takes that of the use	Gün ışığı faktörü 0 ile 100 % arasındadır; 0 kullanımınkini alır
 A device tag must not be empty	Cihaz etiketi boş olamaz
+A fabric lets 0 to 1 of the light through, and its openings are at most that	Bir kumaş ışığın 0 ila 1'ini geçirir ve açıklıkları en fazla o kadardır
 A harness or a cable accessory shows a tag other than the name of its device	Bir kablo demeti veya kablo aksesuarı cihazının adından farklı bir etiket gösteriyor
 A let line is a variable, not an element	Bir let satırı bir değişkendir, öğe değildir
 A letter code has the letters A to Z only: {}	Bir harf kodu yalnızca A ile Z arasındaki harflerden oluşur: {}
+A limit of the glare rating lies between 10 and 40; 0 takes that of the use	Kamaşma değerlendirmesinin sınır değeri 10 ile 40 arasındadır; 0 kullanımınkini alır
+A luminaire turns in steps of 90°	Bir armatür 90° adımlarla döner
 A name expected at the end of the program	Programın sonunda bir ad bekleniyor
 A name expected instead of {}	{} yerine bir ad bekleniyor
 A pair the current passes through joins connection point {} to itself	Akımın geçtiği bir çift, {} bağlantı noktasını kendisine bağlıyor
 A pipe run turns at right angles	Bir boru güzergâhı dik açıyla döner
+A planning aid, not a verification according to a standard: the maintained illuminance of the room from the light distributions of its luminaires and the light its surfaces and its furniture reflect, without daylight	Bir planlama yardımcısıdır, bir standarda göre doğrulama değildir: odanın bakım değeri aydınlık şiddeti, armatürlerinin ışık dağılımlarından ve yüzeylerinin ile mobilyalarının yansıttığı ışıktan hesaplanır, gün ışığı olmadan
 A plot boundary has at least three corners	Bir arsa sınırının en az üç köşesi vardır
 A port cannot be connected to itself	Bir port kendisine bağlanamaz
+A reflectance lies between 0 and 1	Yansıtma oranı 0 ile 1 arasındadır
 A region cannot belong to a model option	Bir bölge bir model seçeneğine ait olamaz
 A region has at most {} corners	Bir bölgenin en fazla {} köşesi olabilir
 A region needs at least 3 corners	Bir bölge en az 3 köşe gerektirir
@@ -41,6 +50,8 @@ A room needs at least four walls	Bir oda en az dört duvar gerektirir
 A save of this project was stopped before it was finished. Open the project once in the desktop program, which finishes the save, then open it here again.	Bu projenin kaydı tamamlanmadan durduruldu. Projeyi bir kez kaydı tamamlayan masaüstü programında açın, ardından burada yeniden açın.
 A section number consists of letters and digits and does not start with 0	Bölüm numarası harf ve rakamlardan oluşur ve 0 ile başlamaz
 A section number must not be empty or contain a dot	Bölüm numarası boş olamaz ve nokta içeremez
+A task area is at least 100 mm wide and deep	Bir görev alanı en az 100 mm genişlik ve derinliktedir
+A task area lies between the floor and the ceiling at {} mm	Bir görev alanı tabanla tavan arasında {} mm yükseklikte bulunur
 A three-phase motor in both directions with interlocked contactors: power and control circuit sized from the motor power, optional report pages	Kilitlemeli kontaktörlerle iki yönde çalışan üç fazlı motor: motor gücüne göre boyutlandırılmış güç ve kumanda devresi, isteğe bağlı rapor sayfaları
 A three-phase motor started in star and run in delta: power and control circuit sized from the motor power, optional report pages	Yıldızda kalkış yapan ve üçgende çalışan üç fazlı motor: motor gücüne göre boyutlandırılmış güç ve kumanda devresi, isteğe bağlı rapor sayfaları
 A three-phase motor switched on directly: power and control circuit sized from the motor power, optional terminal diagram, connection list, device list and bill of materials	Doğrudan devreye alınan üç fazlı motor: motor gücüne göre boyutlandırılmış güç ve kumanda devresi, isteğe bağlı klemens şeması, bağlantı listesi, cihaz listesi ve malzeme listesi
@@ -92,6 +103,9 @@ Ampere-hour meter	Amper-saat sayacı
 An ID of client {}, which has no file {} ({} IDs of this client in the files)	{1} dosyası olmayan {0} istemcisinin bir kimliği (dosyalarda bu istemcinin {2} kimliği var)
 An address expected instead of {}	{} yerine bir adres bekleniyor
 An enclosure or panel item shows a tag other than the name of its device	Bir pano veya pano öğesi cihazının adından farklı bir etiket gösteriyor
+An escape route has at least two points	Bir kaçış yolunun en az iki noktası vardır
+An escape route is {} to {} mm wide; a wider one is an open area or several routes	Bir kaçış yolu {} ila {} mm genişliğindedir; daha geniş olan bir panik önleme alanı veya birkaç yoldur
+An observer has to stand in the floor plan of {}	Bir gözlemci {} kat planı içinde durmalıdır
 An option cannot hide all pages	Bir seçenek tüm sayfaları gizleyemez
 Analog input module	Analog giriş modülü
 Analog output module	Analog çıkış modülü
@@ -105,6 +119,7 @@ Applied directives	Uygulanan direktifler
 Approval date	Onay tarihi
 Approvals	Tip onayları
 Approved by	Onaylayan
+Areas filled with a colour of their own are filled in the colour of their line.	Kendi rengiyle doldurulmuş alanlar çizgilerinin rengiyle doldurulur.
 Arms {} and {}	Kollar {} ve {}
 Asset number	Demirbaş numarası
 Assumed	Varsayım
@@ -123,6 +138,7 @@ Auxiliary function: NO contact, on-delay	Yardımcı fonksiyon: NA kontak, çekme
 Auxiliary function: changeover	Yardımcı fonksiyon: değiştirici kontak
 Auxiliary function: main contact	Yardımcı fonksiyon: ana kontak
 Auxiliary relay coil R (JIS)	Yardımcı röle bobini R (JIS)
+Average (lx)	Ortalama (lx)
 B10d	B10d
 Ball valve	Küresel vana
 Bar	Bar
@@ -130,12 +146,15 @@ Bare conductor	Çıplak iletken
 Barrier {}	Bariyer {}
 Bars needed	Gereken çubuk
 Basis	Dayanak
+Basis of the calculation	Hesaplamanın temelleri
+Bathroom	Banyo
 Battery	Batarya
 Battery capacity	Batarya kapasitesi
 Battery storage	Batarya depolama
 Baud rate	Baud hızı
 Baying kit	Yan yana bağlama kiti
 Beacon, rotating	Döner ikaz lambası
+Bedroom	Yatak odası
 Belongs to	Ait olduğu öğe
 Bends	Bükümler
 Between section and page number: nothing or one character that is no letter, digit, blank or /	Bölüm ile sayfa numarası arasında: hiçbir şey veya harf, rakam, boşluk ya da / olmayan tek bir karakter
@@ -146,6 +165,8 @@ Black box 2 + 2 connections	Kara kutu 2 + 2 bağlantı
 Black box 4 + 4 connections	Kara kutu 4 + 4 bağlantı
 Black boxes	Kara kutular
 Black boxes / PLC boxes	Kara kutular / PLC kutuları
+Blackout blind	Karartma storu
+Blinds are lowered at {} of the {} windows to the sky	Güneşlikler gökyüzüne bakan {} pencerenin {} tanesinde indirilmiştir
 Bonding conductor {} refers to the unknown bonding point {}	Kuşaklama iletkeni {}, bilinmeyen {} kuşaklama noktasına başvuruyor
 Bonding conductor {} – {} has no cross-section	Kuşaklama iletkeni {} – {} için kesit yok
 Bonding conductor {} – {} has {} mm², at least {} mm² are required	Kuşaklama iletkeni {} – {}: {} mm², en az {} mm² gerekli
@@ -226,6 +247,7 @@ Cannot delete {}: {}	{} silinemiyor: {}
 Cannot read the DWG file: {}	DWG dosyası okunamıyor: {}
 Cannot read the position switch: {}	Konum şalteri okunamıyor: {}
 Cannot read the simulation step: {}	Simülasyon adımı okunamıyor: {}
+Canteen, break room	Kantin, dinlenme odası
 Capacitive sensor, 2-wire	Kapasitif sensör, 2 telli
 Capacitive sensor, 3-wire	Kapasitif sensör, 3 telli
 Capacitor	Kondansatör
@@ -276,6 +298,8 @@ Circuit diagrams	Devre şemaları
 Circuits, protective devices, switches and terminals labelled	Devreler, koruma cihazları, anahtarlar ve klemensler etiketli
 Circular milling	Dairesel frezeleme
 Classes of the edition of 2019 after the inherent function: -KF1 relay, -QA1 contactor, -SJ1 push button	2019 baskısının doğal fonksiyona göre sınıfları: -KF1 röle, -QA1 kontaktör, -SJ1 buton
+Classroom	Sınıf
+Clear sky	Açık gökyüzü
 Client number {} is registered to the computer {} on this side and to the computer {} on the other: a copy of one of those two branches has to run resolve_client_clash before the merge	İstemci numarası {} bu tarafta {} bilgisayarına, diğer tarafta {} bilgisayarına kayıtlı: bu iki daldan birinin kopyası birleştirmeden önce resolve_client_clash çalıştırmalı
 Client number {} of this working copy was given up when a clash was resolved: open the project again	Bu çalışma kopyasının istemci numarası {} bir çakışma çözülürken bırakıldı: projeyi yeniden açın
 Clip / snap-on	Klips / geçmeli
@@ -291,6 +315,7 @@ Coils, valves, lamps, heaters and motors	Bobinler, valfler, lambalar, ısıtıc�
 Collision	Çakışma
 Column Segment is missing	Segment sütunu eksik
 Column {} cannot be changed	{} sütunu değiştirilemez
+Commercial kitchen	Ticari mutfak
 Commissioning date	Devreye alma tarihi
 Communication	İletişim
 Communication and data	İletişim ve veri
@@ -371,6 +396,7 @@ Core {} occurs more than once on cable {}	{1} kablosunda {0} damarı birden fazl
 Cores used	Kullanılan damarlar
 Cores × cross-section	Damar × kesit
 Corner on page {} does not fit its wires: it needs one wire in each of its two directions and no connection point there	Sayfa {} üzerindeki köşe tellerine uymuyor: iki yönünün her birinde bir tel gerekir ve orada bağlantı noktası olmamalı
+Corridor	Koridor
 Counter contact NC	Sayaç kontağı NK
 Counter contact NC, cam operated	Sayaç kontağı NK, kam tahrikli
 Counter contact NO	Sayaç kontağı NA
@@ -416,6 +442,7 @@ DC -	DC -
 DC control circuits should be blue (IEC 60204-1, 13.2.4)	DC kumanda devreleri mavi olmalıdır (IEC 60204-1, 13.2.4)
 DC control circuits should be blue (NFPA 79, 13.2.4)	DC kumanda devreleri mavi olmalıdır (NFPA 79, 13.2.4)
 DC/DC converter	DC/DC dönüştürücü
+DGP {}	DGP {}
 DIN 40719-2 / IEC 61346-2 (older schematics)	DIN 40719-2 / IEC 61346-2 (eski şemalar)
 DWG export failed: {}	DWG dışa aktarımı başarısız oldu: {}
 Data or antenna outlet	Veri veya anten prizi
@@ -423,6 +450,14 @@ Data outlet	Veri prizi
 Data sheet	Veri sayfası
 Date of the approval of the last revision	Son revizyonun onay tarihi
 Date of the last revision	Son revizyonun tarihi
+Daylight autonomy {} %, {} % on half of the working plane	Gün ışığı özerkliği {} %, çalışma düzleminin yarısında {} %
+Daylight factor under the overcast sky: {} % on average, {} % on half of the working plane, {} % of it reach what is asked for ({}): {}	Kapalı gökyüzü altında gün ışığı faktörü: ortalama {} %, çalışma düzleminin yarısında {} %, bunun {} %'i istenene ulaşır ({}): {}
+Daylight factor {} %, {} % on half of the working plane	Gün ışığı faktörü {} %, çalışma düzleminin yarısında {} %
+Daylight on {} at {}, {}: {} lx on average and {} lx at the darkest point of the working plane; on that day the sun shines into the room for {} h	{} günü saat {}, {} için gün ışığı: ortalama {} lx ve çalışma düzleminin en karanlık noktasında {} lx; o gün güneş odaya {} sa girer
+Daylight {} lx with sun, {} lx at the darkest point	Gün ışığı güneşli {} lx, en karanlık noktada {} lx
+Daylight {} lx, {} lx at the darkest point	Gün ışığı {} lx, en karanlık noktada {} lx
+Daylight: no window to the sky	Gün ışığı: gökyüzüne bakan pencere yok
+Daylight: the room has no window to the sky, asked for {}	Gün ışığı: odanın gökyüzüne bakan penceresi yok, istenen {}
 Default {} ({})	Varsayılan {} ({})
 Definition	Tanım
 Degree	Derece
@@ -441,6 +476,7 @@ Description of the page's document kind (structure management)	Sayfanın belge t
 Description of the page's function (structure management)	Sayfanın fonksiyonunun açıklaması (yapı yönetimi)
 Description of the page's location (structure management)	Sayfanın konumunun açıklaması (yapı yönetimi)
 Designer	Tasarımcı
+Desk	Masa
 Device connection box	Cihaz bağlantı kutusu
 Device connection diagram	Cihaz bağlantı şeması
 Device data of {} without symbol or panel item	Sembolü veya pano öğesi olmayan {} cihaz verileri
@@ -548,6 +584,9 @@ Electronic (LSI)	Elektronik (LSI)
 Elektroplanung project (.epr)	Elektroplanung projesi (.epr)
 Element	Öğe
 Embedded document: attached to this page in the PDF export	Gömülü belge: PDF dışa aktarımında bu sayfaya eklenir
+Emergency lighting, {} ({}): {} lx at the darkest point, asked for {}: {}	Acil aydınlatma, {} ({}): en karanlık noktada {} lx, istenen {}: {}
+Emergency operation: no light	Acil durum işletimi: ışık yok
+Emergency operation: {} lx at the darkest point, {}	Acil durum işletimi: en karanlık noktada {} lx, {}
 Emergency stop NC	Acil durdurma NK
 Emergency stop NC, key reset	Acil durdurma NK, anahtarla açma
 Emergency stop NC, pull to reset	Acil durdurma NK, çekerek açma
@@ -592,6 +631,15 @@ Environment	Ortam
 Equipment accessible for operation, inspection and maintenance	Ekipman işletme, muayene ve bakım için erişilebilir
 Equipment and protective measures suit the external influences	Ekipman ve koruma önlemleri dış etkilere uygun
 Equipment grounding conductors must be green (NFPA 79, 13.2.2)	Ekipman topraklama iletkenleri yeşil olmalıdır (NFPA 79, 13.2.2)
+Escape route {}	Kaçış yolu {}
+Escape route {}: its brightest point has {} times the light of its darkest in emergency operation, at most {} times is allowed	Kaçış yolu {}: en aydınlık noktası acil durum işletiminde en karanlık noktasının {} katı ışığa sahip, en çok {} katına izin verilir
+Escape route {}: no emergency luminaire within {} m of a bend ({} of its bends)	Kaçış yolu {}: bir dönemecin {} m içinde acil armatür yok (dönemeçlerinin {} tanesi)
+Escape route {}: no emergency luminaire within {} m of a door it passes ({} of its doors)	Kaçış yolu {}: geçtiği bir kapının {} m içinde acil armatür yok (kapılarının {} tanesi)
+Escape route {}: no emergency luminaire within {} m of its exit	Kaçış yolu {}: çıkışının {} m içinde acil armatür yok
+Escape route {}: {} lx at the darkest point of its centre line in emergency operation, {} lx are asked for	Kaçış yolu {}: acil durum işletiminde orta çizgisinin en karanlık noktasında {} lx, istenen {} lx
+Escape route {}: {} lx at the darkest point of its middle band in emergency operation, {} lx are asked for	Kaçış yolu {}: acil durum işletiminde orta şeridinin en karanlık noktasında {} lx, istenen {} lx
+Escape route {}: {} m of it lie outside the rooms of its level or in furniture and are not calculated	Kaçış yolu {}: {} m'si seviyesinin odalarının dışında veya mobilya içinde kalır ve hesaplanmaz
+Estimated	Tahmini
 Every page and all data of the project	Projenin tüm sayfaları ve tüm verileri
 Every page but the report pages; the report blocks stay to generate them again	Rapor sayfaları dışındaki tüm sayfalar; rapor blokları onları yeniden oluşturmak için kalır
 Excel workbook	Excel çalışma kitabı
@@ -608,6 +656,7 @@ Exports the project and page metadata with the revisions; imports document numbe
 Exports the wires with cut length, stripping and ferrules for wire processing machines; imports the processing feedback as wiring marks	Kablo işleme makineleri için telleri kesim uzunluğu, soyma ve yüksüklerle birlikte dışa aktarır; işleme geri bildirimini kablolama işaretleri olarak içe aktarır
 External	Harici
 External target	Harici hedef
+Fabric	Kumaş
 Fail-safe	Arıza emniyetli
 Fan 1-phase	Fan 1 fazlı
 Fan 3-phase	Fan 3 fazlı
@@ -646,6 +695,7 @@ Flat roof	Düz çatı
 Float switch NC	Şamandıra şalteri NK
 Float switch NO	Şamandıra şalteri NA
 Float switch NO (NFPA)	Şamandıra şalteri NA (NFPA)
+Floor area	Taban alanı
 Floor-standing baying system	Yere monte yan yana dizilebilir sistem
 Flow	Debi
 Flow control valve, adjustable	Akış kontrol valfi, ayarlanabilir
@@ -691,6 +741,8 @@ Function, installation site and location	Fonksiyon, kurulum yeri ve konum
 Functional assignment	Fonksiyonel atama
 Functional assignment (==)	Fonksiyonel atama (==)
 Functional bonding	Fonksiyonel eş potansiyel kuşaklama
+Furniture is at least 10 mm wide, deep and high	Mobilya en az 10 mm genişlik, derinlik ve yüksekliktedir
+Furniture stands between the floor and the ceiling at {} mm	Mobilya tabanla tavan arasında {} mm yükseklikte durur
 Further reference designations	Diğer referans tanımları
 Fuse (NFPA)	Sigorta (NFPA)
 Fuse (single-line)	Sigorta (tek hat)
@@ -742,6 +794,13 @@ Generic digital output module 16 channels	Genel dijital çıkış modülü 16 ka
 Generic digital output module 8 channels	Genel dijital çıkış modülü 8 kanal
 Generic function	Genel fonksiyon
 Geometry	Geometri
+Glare is not rated: a luminaire has a luminous area above 1.5 m², larger than the rating is made for	Kamaşma değerlendirilmez: bir armatürün ışıklı yüzeyi 1,5 m²'nin üzerindedir, değerlendirmenin öngördüğünden büyüktür
+Glare is not rated: a luminaire has a luminous area below 0.005 m², smaller than the rating is made for	Kamaşma değerlendirilmez: bir armatürün ışıklı yüzeyi 0,005 m²'nin altındadır, değerlendirmenin öngördüğünden küçüktür
+Glare is not rated: a luminaire lights the room by way of the ceiling	Kamaşma değerlendirilmez: bir armatür odayı tavan üzerinden aydınlatır
+Glare is not rated: no light is reflected to the eyes	Kamaşma değerlendirilmez: gözlere ışık yansımaz
+Glare is not rated: no luminaire shines in the room	Kamaşma değerlendirilmez: odada yanan armatür yok
+Glare is not rated: the light distribution or the luminous area of a luminaire is not known	Kamaşma değerlendirilmez: bir armatürün ışık dağılımı veya ışıklı yüzeyi bilinmiyor
+Glare is not rated: there is no place for a seat in the room	Kamaşma değerlendirilmez: odada oturma yeri için yer yok
 Gram	Gram
 Graphics A4 portrait	Grafik A4 dikey
 Greenline	Greenline
@@ -752,6 +811,7 @@ HMI	HMI
 HTML document for printing	Yazdırma için HTML belgesi
 Half landing (two flights)	Ara sahanlıklı (iki kol)
 Hall 1	Salon 1
+Hallway	Antre
 Halogen free	Halojensiz
 Hand	Manuel
 Hardware version	Donanım sürümü
@@ -768,7 +828,9 @@ Heating (W)	Isıtma (W)
 Heating element	Isıtıcı eleman
 Heating element three-phase	Üç fazlı ısıtıcı eleman
 Heating, ventilation and air conditioning	Isıtma, havalandırma ve iklimlendirme
+Height of the room	Odanın yüksekliği
 Hertz	Hertz
+High-risk task area	Yüksek riskli görev alanı
 Higher-level product (-)	Üst düzey ürün (-)
 Higher-level product of the page	Sayfanın üst düzey ürünü
 Highest (°C)	En yüksek (°C)
@@ -826,6 +888,7 @@ Imported A3 landscape, {} columns	İçe aktarılan A3 yatay, {} sütun
 Imported A3 portrait, {} columns	İçe aktarılan A3 dikey, {} sütun
 Imported A4 landscape, {} columns	İçe aktarılan A4 yatay, {} sütun
 Imported A4 portrait, {} columns	İçe aktarılan A4 dikey, {} sütun
+In emergency operation luminaire {} gives 0 to {} lm, the luminous flux of its light	Acil durum işletiminde {} armatürü 0 ila {} lm verir; bu, ışığının ışık akısıdır
 In engineering	Projelendiriliyor
 In production	Üretimde
 In the ceiling, along the walls	Tavanda, duvarlar boyunca
@@ -876,6 +939,7 @@ Intermediate switch, manually operated	Ara anahtar, el ile kumandalı
 Internal	Dahili
 Internal target	Dahili hedef
 International foot	Uluslararası fit
+Interruption direction	Kesinti yönü
 Interruption point '{}' has no counterpart	Kesinti noktası '{}' için karşılık yok
 Invalid bend {}	Geçersiz büküm {}
 Invalid configuration: {}	Geçersiz yapılandırma: {}
@@ -917,6 +981,7 @@ Kilovolt	Kilovolt
 Kilovolt-ampere	Kilovolt-amper
 Kilowatt	Kilovat
 Kilowatt-hour	Kilovatsaat
+Kitchen	Mutfak
 LED	LED
 Labeling scheme (default: the scheme selected in the project)	Etiketleme şeması (varsayılan: projede seçili şema)
 Lamp voltage	Lamba gerilimi
@@ -945,27 +1010,34 @@ Level sensor	Seviye sensörü
 Level switch	Seviye şalteri
 Lifecycle state	Yaşam döngüsü durumu
 Light source	Işık kaynağı
-Lighting	Aydınlatma
+Lighting of the rooms (illuminance)	Odaların aydınlatması (aydınlık şiddeti)
+Lighting of {}	{} aydınlatması
 Lighting outlet	Aydınlatma çıkışı
+Lighting report: a page per room with the map of its illuminance (PDF)	Aydınlatma raporu: oda başına aydınlık şiddeti haritasıyla bir sayfa (PDF)
+Lighting report: a sheet per room with the map of its illuminance (SVG)	Aydınlatma raporu: oda başına aydınlık şiddeti haritasıyla bir sayfa (SVG)
 Limit switch NC (NFPA)	Limit şalteri NK (NFPA)
 Limit switch NO (NFPA)	Limit şalteri NA (NFPA)
 Line reactor	Şebeke reaktörü
 Linear motor 3-phase	Lineer motor 3 fazlı
+Lines of the type {} are drawn dashed.	{} türündeki çizgiler kesikli çizilir.
 Literal braces	Süslü parantezler (değişmez)
 Litre per minute	Dakikada litre
 Litre per second	Saniyede litre
+Living room	Oturma odası
 Load calculation	Yük hesabı
 Loads and power supplies	Yükler ve güç kaynakları
 Loads behind it: {}	Arkasındaki yükler: {}
 Location of the page	Sayfanın konumu
 Longest RCD trip time at 5 × IΔn (ms)	5 × IΔn'de en uzun kaçak akım rölesi açma süresi (ms)
 Longest RCD trip time at IΔn (ms)	IΔn'de en uzun kaçak akım rölesi açma süresi (ms)
+Louvre blind, 80 mm slats	Panjur, 80 mm lamel
 Low voltage main distribution	Alçak gerilim ana dağıtım
 Low-voltage switchgear assemblies: rated diversity, temperature rise, documentation	Alçak gerilim anahtarlama düzenleri: anma çeşitlilik faktörü, sıcaklık artışı, dokümantasyon
 Lowest insulation resistance of the mains (MΩ)	Şebekenin en düşük yalıtım direnci (MΩ)
 Lubricant	Yağlayıcı
 Luminaire	Armatür
 Luminaire, fluorescent	Floresan armatür
+Luminous flux (lm)	Işık akısı (lm)
 MAC address	MAC adresi
 MCAD	MCAD
 MCAD device placement (CSV)	MCAD cihaz yerleşimi (CSV)
@@ -1037,6 +1109,7 @@ Mechanics and panel layout	Mekanik ve pano yerleşimi
 Medium temperature range	Akışkan sıcaklığı aralığı
 Medium voltage	Orta gerilim
 Medium voltage switchgear	Orta gerilim şalt tesisi
+Meeting room	Toplantı odası
 Megahertz	Megahertz
 Megaohm	Megaohm
 Megavolt-ampere	Megavolt-amper
@@ -1152,20 +1225,28 @@ Neutral and protective conductors identified	Nötr ve koruma iletkenleri işaret
 Neutral conductors must be light blue (IEC 60204-1, 13.2.3)	Nötr iletkenler açık mavi olmalıdır (IEC 60204-1, 13.2.3)
 New own item of the visual inspection	Gözle muayenenin yeni kendi maddesi
 Nibbling	Nibbling
+No blind is \"{}\": {}	Hiçbir güneşlik \"{}\" değildir: {}
 No client number is left for this working copy	Bu çalışma kopyası için istemci numarası kalmadı
 No connection {}	{} bağlantısı yok
 No core {} on cable {}	{1} kablosunda {0} damarı yok
 No devices to add to the single-line diagram	Tek hat şemasına eklenecek cihaz yok
 No document embedded - choose a file in the page properties	Gömülü belge yok - sayfa özelliklerinde bir dosya seçin
 No free place for a cable gland on the faces the cable can leave through: make room or add a cable entry flange	Kablonun çıkabileceği yüzeylerde rakor için boş yer yok: yer açın veya bir kablo giriş flanşı ekleyin
+No furniture and no task area {}	Mobilya ve görev alanı {} yok
 No identifying letter for the device tag.	Cihaz etiketi için tanıtıcı harf yok.
 No known column in the header row	Başlık satırında bilinen sütun yok
 No layer {}	{} katmanı yok
+No level {}	Seviye {} yok
+No light	Işık yok
+No luminaire of the room shines	Odanın hiçbir armatürü yanmıyor
+No luminaire {}	Armatür {} yok
+No luminaires	Armatür yok
 No option {}	{} seçeneği yok
 No page or page item with id {}	{} kimlikli sayfa veya sayfa öğesi yok
 No pin {} on plug {}	{1} fişinde {0} pini yok
 No plugs	Konnektör yok
 No reference drawing {} on the page	Sayfada {} referans çizimi yok
+No room has luminaires or asks for light	Hiçbir odada armatür yok veya ışık istenmiyor
 No routed wire, cable or tube {}	Döşenmiş tel, kablo veya tüp yok: {}
 No segment template named {}	{} adlı segment şablonu yok
 No subproject {}	{} alt projesi yok
@@ -1174,6 +1255,7 @@ No such reference drawing on the page	Sayfada böyle bir referans çizimi yok
 No surge protective device at the supply (IEC 60364-4-44)	Beslemede aşırı gerilim koruma cihazı yok (IEC 60364-4-44)
 No template of the user is named {}	{} adında bir kullanıcı şablonu yok
 No terminal {}	{} klemensi yok
+No window {}	Pencere {} yok
 No wires at the pins of {}	{} pinlerinde tel yok
 Nominal discharge current	Nominal deşarj akımı
 Non-return valve	Çek valf
@@ -1200,11 +1282,14 @@ Not a valid JSON file: {}	Geçerli bir JSON dosyası değil: {}
 Not a valid KiCad file (line {})	Geçerli bir KiCad dosyası değil (satır {})
 Not a valid project file: {}	Geçerli bir proje dosyası değil: {}
 Not a valid property library: {}	Geçerli bir özellik kütüphanesi değil: {}
+Not a wire colour code: {} (one to six letters, e.g. LBU)	Tel renk kodu değil: {} (bir ila altı harf, ör. LBU)
 Not actuated	Tahrik edilmemiş
 Not an Excel workbook (.xlsx)	Excel çalışma kitabı (.xlsx) değil
 Not connected	Bağlı değil
 Not in the single-line diagram	Tek hat şemasında yok
 Not of the form the reader takes: {}	Okuyucunun kabul ettiği biçimde değil: {}
+Not reached	Ulaşılmadı
+Nothing required	Gerekli bir şey yok
 Number of NC contacts	NK kontak sayısı
 Number of NO contacts	NA kontak sayısı
 Number of changeover contacts	Değiştirici kontak sayısı
@@ -1222,6 +1307,8 @@ Number of symbols	Sembol sayısı
 Numbers (1, 2, 3)	Sayılar (1, 2, 3)
 OK, Not OK or Not applicable	OK, Not OK veya Uygulanamaz
 Objects are copied onto a schematic, overview or graphics page only; page {} is none of them	Nesneler yalnızca şema, genel bakış veya grafik sayfasına kopyalanır; {} sayfası bunlardan hiçbiri değil
+Observer {}	Gözlemci {}
+Office	Ofis
 Ohm	Ohm
 Ohmmeter	Ohmmetre
 Oil resistant	Yağa dayanıklı
@@ -1230,11 +1317,14 @@ One number per wire (between two connection points)	Tel başına bir numara (iki
 One schematic page with +24V / 0V potentials, push buttons, a selector switch, lamps and a fuse; parts and the bill of materials.	+24V / 0V potansiyelleri, butonlar, bir seçici anahtar, lambalar ve bir sigorta içeren tek şema sayfası; parçalar ve malzeme listesi.
 One schematic page, the potentials of IEC 60204-1	Tek şema sayfası, IEC 60204-1 potansiyelleri
 One-way flow control valve	Tek yönlü akış kontrol valfi
+Only a luminaire on the ceiling hangs below it	Yalnızca tavandaki bir armatür tavanın altına asılabilir
+Only a luminaire on the ceiling is moved on the floor plan	Yalnızca tavandaki bir armatür kat planında taşınır
 Only another enclosure can be bayed there	Oraya yalnızca başka bir pano eklenebilir
 Only revisions that are not released can be submitted	Yalnızca yayımlanmamış revizyonlar gönderilebilir
 Only symbols of the symbol library can be scaled	Yalnızca sembol kitaplığındaki semboller ölçeklenebilir
 Only {}	Yalnızca {}
 Open	Açık
+Open area	Panik önleme alanı
 Open connection point {} ({})	Açık bağlantı noktası {} ({})
 OpenDocument file	OpenDocument dosyası
 Operating hours	Çalışma saatleri
@@ -1265,6 +1355,7 @@ Outputs to	Çıkışlar şuraya
 Outside	Dışarıda
 Outside of wall {}	Duvar {} dış yüzü
 Outside wall	Dış duvar
+Overcast sky	Kapalı gökyüzü
 Overload aux contact NC	Aşırı yük yardımcı kontağı NK
 Overload auxiliary contact	Aşırı yük rölesi yardımcı kontağı
 Overload capacity	Aşırı yük kapasitesi
@@ -1355,6 +1446,7 @@ Panel layout settings	Pano yerleşimi ayarları
 Panel legend	Pano lejantı
 Paper size	Kağıt boyutu
 Parallel to the roof on roof hooks	Çatı kancaları üzerinde çatıya paralel
+Parking garage	Otopark
 Part accessories	Parça aksesuarları
 Part description	Parça açıklaması
 Part differs	Parça farklı
@@ -1364,6 +1456,7 @@ Part numbers that differ only in case	Yalnızca büyük/küçük harfte farklı 
 Part {} is {} in the PLM system (used by {})	{0} parçası PLM sisteminde {1} durumunda ({2} tarafından kullanılıyor)
 Partial	Kısmi
 Partition {}	Bölme {}
+Partly cloudy sky	Parçalı bulutlu gökyüzü
 Parts need power-loss data for the temperature-rise verification (IEC 61439-1, 10.10)	Parçalar sıcaklık artışı doğrulaması için güç kaybı verisine ihtiyaç duyar (IEC 61439-1, 10.10)
 Pascal	Paskal
 Passing NO contact, both directions	Darbeli NA kontak, her iki yönde
@@ -1396,6 +1489,7 @@ Piston rod diameter	Piston kolu çapı
 Planned	Planlandı
 Plant	Tesis
 Plant number	Tesis numarası
+Plant room, switchgear room	Teknik oda, şalt odası
 Plant structure after IEC 81346 (functions and locations), page sections, single-line diagram, a pump direct on line and one with frequency converter, PLC cards with digital and analog channels, a sensor plug and the PLC assignment.	IEC 81346'ya göre tesis yapısı (fonksiyonlar ve konumlar), sayfa bölümleri, tek hat şeması, direkt yol verilen bir pompa ve frekans çeviricili bir pompa, dijital ve analog kanallı PLC kartları, bir sensör konnektörü ve PLC ataması.
 Plastic	Plastik
 Plastic enclosure	Plastik pano
@@ -1412,6 +1506,7 @@ Plug-in jumper	Geçme köprü
 Plug: female socket	Fiş: dişi soket
 Plug: male pin	Fiş: erkek pin
 Plug: pin and socket	Fiş: pin ve soket
+Points of the calculation	Hesaplama noktaları
 Pollution degree	Kirlilik derecesi
 Port size	Bağlantı boyutu
 Port {} has more than {} cables	Port {} üzerinde {} kablodan fazlası var
@@ -1444,6 +1539,7 @@ Potentials, interruption points	Potansiyeller, kesme noktaları
 Potentiometer	Potansiyometre
 Pound	Libre
 Pound per square inch	İnç kare başına libre
+Power (W)	Güç (W)
 Power (kWp)	Güç (kWp)
 Power and control circuit on several pages: main switch, motor protection, three contactors with interlocks, on-delay timer, interruption points, potentials with wire colours, motor cable and cable reports.	Birkaç sayfada güç ve kumanda devresi: ana şalter, motor koruma, kilitlemeli üç kontaktör, çekmede gecikmeli zaman rölesi, kesinti noktaları, kablo renkli potansiyeller, motor kablosu ve kablo raporları.
 Power circuit {}	Güç devresi {}
@@ -1452,6 +1548,7 @@ Power factor cos phi	Güç faktörü cos phi
 Power factor meter	Güç faktörü ölçer
 Power loss (W)	Güç kaybı (W)
 Power module	Güç modülü
+Power per area (W/m²)	Alan başına güç (W/m²)
 Power supplies, transformers	Güç kaynakları, transformatörler
 Power supplies, transformers and batteries	Güç kaynakları, transformatörler ve bataryalar
 Power supply	Enerji beslemesi
@@ -1568,6 +1665,8 @@ Rated short-circuit breaking capacity	Anma kısa devre kesme kapasitesi
 Rated short-time withstand current	Anma kısa süreli dayanım akımı
 Rated speed	Anma devri
 Rated torque	Anma momenti
+Reached	Ulaşıldı
+Reception	Resepsiyon
 Rectangular punch	Dikdörtgen zımba
 Rectifier	Doğrultucu
 Rectifier / inverter AC/DC, bidirectional	Doğrultucu / invertör AC/DC, çift yönlü
@@ -1575,6 +1674,7 @@ Redline	Redline
 Redundancy	Yedeklilik
 Reference drawing (name or id): the page that has it in its coordinates, for the other trade to take in as an external reference	Referans çizimi (ad veya kimlik): onu koordinatlarında taşıyan sayfa, diğer disiplinin harici başvuru olarak alması için
 Reference to another page	Başka bir sayfaya referans
+Reflected light in the average	Ortalamadaki yansıyan ışık
 Region	Bölge
 Region {} and structure box {} on page {} overlap without one lying inside the other	{} bölgesi ve {} yapı kutusu (sayfa {}) biri diğerinin içinde olmadan örtüşüyor
 Region {} on page {} encloses no area	{} bölgesi (sayfa {}) hiçbir alan çevrelemiyor
@@ -1618,6 +1718,7 @@ Residual current device 4-pole	Kaçak akım koruma cihazı 4 kutuplu
 Residual current type	Kaçak akım tipi
 Resistance	Direnç
 Response time	Tepki süresi
+Results	Sonuçlar
 Return / exhaust line	Dönüş / egzoz hattı
 Revision overview (changes)	Revizyon genel bakışı (değişiklikler)
 Revision table: author of the last revision (2: the one before …)	Revizyon tablosu: son revizyonun yazarı (2: bir öncekinin …)
@@ -1635,11 +1736,33 @@ Rockwell (Local:1:I.Data.0)	Rockwell (Local:1:I.Data.0)
 Roller switch NC	Makaralı şalter NK
 Roller switch NO	Makaralı şalter NA
 Roof top	Çatı
+Room (location, e.g. +ROOM1; default: all rooms with luminaires or a required illuminance)	Oda (konum, örn. +ROOM1; varsayılan: armatürü veya gerekli aydınlık şiddeti olan tüm odalar)
 Room 001	Oda 001
 Room 002	Oda 002
 Room 101	Oda 101
 Room floor	Oda zemini
+Room {} asks for a daylight factor of {} % and has no window to the sky	{} odası % {} gün ışığı faktörü istiyor ve gökyüzüne bakan penceresi yok
+Room {} asks for a daylight factor of {} %: half of its working plane reaches {} %	{} odası % {} gün ışığı faktörü istiyor: çalışma düzleminin yarısı % {} değerine ulaşıyor
+Room {} has a use for the lighting calculation but no luminaires	{} odasının aydınlatma hesaplaması için bir kullanımı var ama armatürü yok
+Room {} has luminaires but no use or required illuminance for the lighting calculation	{} odasının armatürleri var ama aydınlatma hesaplaması için kullanımı veya gerekli aydınlık şiddeti yok
+Room {} has no use and no required illuminance: give the illuminance the field is to reach	{} odasının kullanımı ve gerekli aydınlık şiddeti yok: alanın ulaşması gereken aydınlık şiddetini verin
 Room {} stands outside the plot boundary	{} odası arsa sınırının dışında
+Room {} would need more than {} luminaires {} for {} lx	{} odası {} lx için {} armatürden fazlasına ihtiyaç duyardı {}
+Room {}: luminaire {} lies outside the floor plan of the room	{} odası: {} armatürü odanın kat planının dışında
+Room {}: the brightest point of the open area has {} times the light of its darkest in emergency operation, at most {} times is allowed	{} odası: panik önleme alanının en aydınlık noktası acil durum işletiminde en karanlık noktasının {} katı ışığa sahip, en çok {} katına izin verilir
+Room {}: the furniture {} lies outside the floor plan of the room	{} odası: {} mobilyası odanın kat planının dışında
+Room {}: the high-risk task area {} has a uniformity of {} in emergency operation, {} is asked for	{} odası: yüksek riskli görev alanı {} acil durum işletiminde {} düzgünlüğe sahip, istenen {}
+Room {}: the high-risk task area {} keeps {} lx in emergency operation, {} lx are asked for	{} odası: yüksek riskli görev alanı {} acil durum işletiminde {} lx koruyor, istenen {} lx
+Room {}: the observer {} stands outside the floor plan of the room	{} odası: {} gözlemcisi odanın kat planının dışında duruyor
+Room {}: the task area {} lies outside the floor plan of the room	{} odası: {} görev alanı odanın kat planının dışında
+Room {}: the use {} is not in the table of the lighting requirements	{} odası: {} kullanımı aydınlatma gereksinimleri tablosunda yok
+Room {}: the working plane at {} mm is not below the ceiling	{} odası: {} mm'deki çalışma düzlemi tavanın altında değil
+Room {}: {} has neither a light distribution nor a luminous flux and stays dark in the lighting calculation	{} odası: {} öğesinin ne ışık dağılımı ne de ışık akısı var ve aydınlatma hesaplamasında karanlık kalır
+Room {}: {} has no light distribution and is calculated from its luminous flux, shining evenly downwards	{} odası: {} öğesinin ışık dağılımı yok ve ışık akısından hesaplanır, aşağıya doğru eşit yayılır
+Room {}: {} lx at the darkest point of the open area in emergency operation, {} lx are asked for	{} odası: acil durum işletiminde panik önleme alanının en karanlık noktasında {} lx, istenen {} lx
+Rooms and luminaires for DIALux and Relux (IFC)	DIALux ve Relux için odalar ve armatürler (IFC)
+Rooms and luminaires for DIALux and Relux (STF)	DIALux ve Relux için odalar ve armatürler (STF)
+Rooms without a level	Seviyesi olmayan odalar
 Round punch	Yuvarlak zımba
 Route {} has no control point {}	{} güzergâhında {} numaralı ara nokta yok
 Routing list (3D)	Yönlendirme listesi (3D)
@@ -1669,6 +1792,7 @@ Safety relay	Güvenlik rölesi
 Safety relays need their performance level (ISO 13849-1, 6.3)	Güvenlik rölelerinin performans seviyesi belirtilmelidir (ISO 13849-1, 6.3)
 Safety relevant	Güvenlikle ilgili
 Safety-related parts of control systems: reliability data of the safety devices	Kumanda sistemlerinin güvenlikle ilgili parçaları: güvenlik cihazlarının güvenilirlik verileri
+Sales area	Satış alanı
 Salinity meter	Tuzluluk ölçer
 Save reviews	İncelemeleri kaydet
 Scale 1:{}	Ölçek 1:{}
@@ -1680,6 +1804,7 @@ Scenario	Senaryo
 Scenario step	Senaryo adımı
 Schematic (multi-line)	Şema (çok hatlı)
 Schematic A4 portrait	Şema A4 dikey
+Screen fabric, 5 % open	Screen kumaş, % 5 açık
 Second	Saniye
 Second end only	Yalnızca ikinci uç
 Secondary voltage	Sekonder gerilim
@@ -1732,6 +1857,7 @@ Shed roof	Tek eğimli çatı
 Sheet number	Pafta numarası
 Sheet steel	Sac
 Sheets of a kind that is not known: {}	Bilinmeyen türde sayfalar: {}
+Shelf	Raf
 Shield clamp	Ekran kelepçesi
 Shield of bus cable {} is not connected at both ends	{} bus kablosunun ekranı her iki uçta bağlı değil
 Shield of motor cable {} must be connected at both ends	{} motor kablosunun ekranı her iki uçta bağlanmalıdır
@@ -1741,6 +1867,8 @@ Shielded cable {} runs together with power conductors over {} mm	Ekranlı kablo 
 Shock resistance	Şok dayanımı
 Short circuit and disconnection	Kısa devre ve açma
 Short circuit between potentials {}	{} potansiyelleri arasında kısa devre
+Short circuit between {} and {}	{} ile {} arasında kısa devre
+Short circuit between {} and {} through {}	{} ile {} arasında {} üzerinden kısa devre
 Shut-off valve	Kesme vanası
 Siemens (I0.0 / Q0.0)	Siemens (I0.0 / Q0.0)
 Signal	Sinyal
@@ -1776,8 +1904,13 @@ Siren	Siren
 Site address	Kurulum yeri adresi
 Size (mm)	Boyut (mm)
 Skipped	Atlandı
+Slats	Lameller
+Slats are above 0 and at most 500 mm wide and apart	Lameller 0'ın üzerinde ve en çok 500 mm genişlikte ve aralıktadır
+Slats are tilted by -90 to 90 degrees	Lameller -90 ila 90 derece eğimlidir
+Slats reflect 0 to less than 1 of the light	Lameller ışığın 0 ila 1'den azını yansıtır
 Sliding to the left	Sola sürgülü
 Sliding to the right	Sağa sürgülü
+Smallest (lx)	En küçük (lx)
 Smoke alarm	Duman dedektörü
 Smoke detector	Duman dedektörü
 Socket outlet	Priz
@@ -1829,6 +1962,7 @@ Stock	Stok
 Stock length (mm)	Stok uzunluğu (mm)
 Stop category	Durdurma kategorisi
 Storage temperature range	Depolama sıcaklığı aralığı
+Storeroom	Depo
 Straight	Düz
 Straight through from {} to {}, across from {} to {} and from {} to {}	Düz {} ile {} arasında, enine {} ile {} ve {} ile {} arasında
 Strain relief	Çekme kuvveti giderici
@@ -1859,6 +1993,7 @@ Subsystem {} has no devices	Alt sistem {} içinde cihaz yok
 Suction line	Emme hattı
 Suitable for drag chains	Enerji zincirine uygun
 Sum	Toplam
+Sun {} h a year, {} h where it shines longest	Güneş yılda {} sa, en uzun parladığı yerde {} sa
 Supplementary bonding	Tamamlayıcı eş potansiyel kuşaklama
 Supplementary field	Ek alan
 Supplementary fields	Ek alanlar
@@ -1874,6 +2009,7 @@ Surge protection type	Aşırı gerilim koruma tipi
 Surge protection where required	Gerekli yerlerde aşırı gerilim koruması
 Surge protective device	Aşırı gerilim koruma cihazı
 Surge suppressor	Aşırı gerilim sınırlayıcı
+Surroundings (lx)	Çevre (lx)
 Swing frame {}	Döner çerçeve {}
 Switch, 1-pole (installation)	Anahtar, tek kutuplu (tesisat)
 Switch-disconnector (single-line)	Yük ayırıcı (tek hatlı)
@@ -1898,6 +2034,9 @@ Tap	Kılavuz
 Tapped hole	Dişli delik
 Tapping	Kılavuz çekme
 Target	Hedef
+Task area {}	Görev alanı {}
+Task areas	Görev alanları
+Task areas that do not reach their values: {}	Değerlerine ulaşmayan görev alanları: {}
 Technical characteristics	Teknik özellikler
 Temperature	Sıcaklık
 Temperature controller	Sıcaklık kontrol cihazı
@@ -1955,20 +2094,26 @@ The conveyor after its first release: a released and locked revision, changes ma
 The coordinates of the reference point must be numbers	Referans noktasının koordinatları sayı olmalıdır
 The coordinates of the reference point {} are not valid	{} referans noktasının koordinatları geçerli değil
 The corners of the plot boundary must be numbers	Arsa sınırının köşeleri sayı olmalıdır
+The daylight of the plot is set to a moment, and its reference point has no latitude and longitude: the sun cannot be placed	Arsanın gün ışığı bir ana ayarlanmış ve referans noktasının enlemi ve boylamı yok: güneş konumlandırılamaz
 The demo project: PLC inputs and outputs, panel layout of the enclosure with rails, ducts and door devices, door harness and motor cable.	Demo projesi: PLC giriş ve çıkışları, raylar, kablo kanalları ve kapı cihazlarıyla pano yerleşimi, kapı kablo demeti ve motor kablosu.
 The drawing of {} sheets is larger than the drawing area of the page: the option to fit scales it down	{} sayfanın çizimi sayfanın çizim alanından büyük: sığdırma seçeneği onu küçültür
 The embedded copy of the reference drawing is damaged	Referans çiziminin gömülü kopyası hasarlı
 The embedded document {} is damaged	Gömülü belge {} hasarlı
+The eyes of an observer are at least 300 mm above the floor and below the ceiling at {} mm	Bir gözlemcinin gözleri tabandan en az 300 mm yukarıda ve tavanın {} mm altındadır
 The file is damaged or not a project of Elektroplanung	Dosya bozuk veya bir Elektroplanung projesi değil
 The file is empty	Dosya boş
 The file is named after client {}, which has no file {}	Dosya, {1} dosyası olmayan {0} istemcisinin adını taşıyor
+The file is no weather file (EPW): its first line does not start with LOCATION	Dosya bir hava durumu dosyası (EPW) değil: ilk satırı LOCATION ile başlamıyor
 The first column must be Key	İlk sütun Key olmalıdır
 The first value of a variable has to be a constant	Bir değişkenin başlangıç değeri sabit olmalıdır
 The folder {} already holds the project {}: a split project needs a folder of its own	{} klasörü zaten {} projesini içeriyor: bölünmüş bir proje kendi klasörüne ihtiyaç duyar
 The folder {} holds files that belong to no project ({}): a split project needs a folder of its own	{} klasörü hiçbir projeye ait olmayan dosyalar içeriyor ({}): bölünmüş bir proje kendi klasörüne ihtiyaç duyar
 The format ended with an error	Biçim bir hatayla sona erdi
 The formula ends too early	Formül çok erken bitiyor
+The frame takes 0 to less than 1 of a window	Çerçeve bir pencerenin 0 ila 1'den azını kaplar
 The function definition needs a key and a name	Fonksiyon tanımı için bir anahtar ve ad gerekli
+The glare from the windows at the seat with the most: DGP {}, {}	En yüksek değerli oturma yerinde pencerelerden kamaşma: DGP {}, {}
+The illuminance outside is above 0	Dış aydınlık şiddeti 0'ın üzerindedir
 The index of the project names no file layout: it was not written by OpenECraft	Projenin dizini bir dosya düzeni belirtmiyor: OpenECraft tarafından yazılmamış
 The item is no frame in an opening of a side wall	Öğe, bir yan duvar açıklığındaki bir çerçeve değil
 The key {} is no ID of the form client.counter	{} anahtarı client.counter biçiminde bir kimlik değil
@@ -1978,14 +2123,22 @@ The last page cannot be deleted	Son sayfa silinemez
 The letter code scheme needs a name	Harf kodu düzeninin bir adı olmalıdır
 The levels of multi-level terminals: terminals with the same number were put on levels in their order	Çok katlı klemenslerin katları: aynı numaralı klemensler sıralarına göre katlara yerleştirildi
 The library holds {} macros; name one	Kütüphanede {} makro var; birinin adını verin
+The light transmittance of a glass is above 0 and at most 1	Bir camın ışık geçirgenliği 0'ın üzerinde ve en çok 1'dir
+The lighting of an office floor: an open-plan office, a corridor and a meeting room with their uses, LED panels with a light distribution of their own and downlights as the fields the Lighting area arranges for the illuminance each use asks for; the lux map of the level, the report of the rooms with what they ask for and reach, the luminaires on the installation plan.	Bir ofis katının aydınlatması: kullanımlarıyla bir açık plan ofis, bir koridor ve bir toplantı odası, kendi ışık dağılımlı LED paneller ve her kullanımın istediği aydınlık şiddeti için Aydınlatma alanının düzenlediği alanlar olarak spot armatürler; seviyenin lüks haritası, odaların istediği ve ulaştığı değerlerle raporu, kurulum planındaki armatürler.
 The loop does not end within a cycle	Döngü bir çevrim içinde sonlanmıyor
+The luminaire can hang 0 to {} mm below the ceiling	Armatür tavanın 0 ila {} mm altında asılabilir
 The macro box has no items left	Makro kutusunda hiç öğe kalmadı
+The maintenance factor is above 0 and at most 1	Bakım faktörü 0'ın üzerinde ve en çok 1'dir
+The median illuminance outside is 0 or above	Dış aydınlık şiddetinin medyanı 0 veya üzerindedir
+The middle of the furniture has to lie in the floor plan of {}	Mobilyanın ortası {} kat planı içinde olmalıdır
+The middle of the task area has to lie in the floor plan of {}	Görev alanının ortası {} kat planı içinde olmalıdır
 The netlist has no component {} with connected pins	Net listesinde pinleri bağlı bir {} bileşeni yok
 The netlist has no connectors (references J, P, X, CN, TB): name the components whose pins are the connections of the board	Net listesinde konnektör yok (referanslar J, P, X, CN, TB): pinleri kartın bağlantıları olan bileşenleri belirtin
 The next free id is already in use	Sonraki boş kimlik zaten kullanımda
 The operation journal cannot be written ({}): {}	İşlem günlüğü yazılamıyor ({}): {}
 The operation journal stopped: its lines are not written	İşlem günlüğü durdu: satırları yazılmıyor
 The option needs a name	Seçenek için bir ad gerekli
+The outer walls of a room are 0 to 2000 mm thick	Bir odanın dış duvarları 0 ila 2000 mm kalınlığındadır
 The outline of region {} on page {} crosses itself	{} bölgesinin (sayfa {}) dış hattı kendini kesiyor
 The outline of the region crosses itself	Bölgenin dış hattı kendini kesiyor
 The outline of the region encloses no area	Bölgenin dış hattı hiçbir alanı çevrelemiyor
@@ -2023,6 +2176,7 @@ The record of the key {} has the ID {}	{} anahtarının kaydının kimliği {}
 The record {} belongs in {}	{} kaydı {} dosyasına aittir
 The reference drawing has no scale	Referans çiziminin ölçeği yok
 The relay circuit of level 2 built into a cabinet on two mounting levels: circuit breaker and terminal strip on the mounting plate, the relay on a plate on stand-offs in front of it with its own mounting rail and cable duct, push buttons and lamps in the door; the wires between the two levels are routed in 3D round the plate and give their lengths, the plate has its own drilling pattern and its stand-offs are drilled into the mounting plate.	2. seviyenin röle devresi, iki montaj seviyeli bir panoya yerleştirilmiş: montaj plakasında sigorta ve klemens dizisi, önündeki mesafe parçalı plakada kendi montaj rayı ve kablo kanalıyla röle, kapıda butonlar ve lambalar; iki seviye arasındaki teller plakanın çevresinden 3B olarak döşenir ve uzunluklarını verir, plakanın kendi delme şeması vardır ve mesafe parçaları montaj plakasına delinir.
+The required illuminance cannot be negative, the uniformity lies between 0 and 1	Gerekli aydınlık şiddeti negatif olamaz, düzgünlük 0 ile 1 arasındadır
 The result of a format needs at least one part	Bir biçimin sonucu en az bir parça gerektirir
 The revision is already released	Revizyon zaten yayımlandı
 The revision is not approved	Revizyon onaylanmadı
@@ -2034,7 +2188,14 @@ The slanted walls of {} rooms: they got corners at right angles	{} odanın eğik
 The subproject needs a name	Alt proje için bir ad gerekli
 The symbol has no connection points.	Sembolün bağlantı noktası yok.
 The symbol has no name.	Sembolün adı yok.
+The time of day is 0 to 24 hours	Günün saati 0 ila 24 saattir
+The time zone is -12 to 14 hours from UTC	Saat dilimi UTC'den -12 ila 14 saat farklıdır
+The wall zone and the distance of the points cannot be negative	Duvar bölgesi ve noktaların aralığı negatif olamaz
+The weather file has {} of the 8760 hours of a year	Hava durumu dosyasında bir yılın 8760 saatinden {} tanesi var
+The weather file states no latitude and longitude	Hava durumu dosyası enlem ve boylam belirtmiyor
 The workbook has no sheet	Çalışma kitabında sayfa yok
+The working plane has to lie between the floor and the ceiling at {} mm	Çalışma düzlemi tabanla tavan arasında {} mm yükseklikte bulunmalıdır
+The year of weather does not hold the 8760 hours of a year	Hava durumu yılı bir yılın 8760 saatini içermiyor
 There is no element at place {}	{} konumunda öğe yok
 Thermal overload relay	Termik aşırı yük rölesi
 Thermal overload relay 1-pole	Termik aşırı yük rölesi 1 kutuplu
@@ -2113,6 +2274,7 @@ Transistor	Transistör
 Transistor NPN	Transistör NPN
 Transistor PNP	Transistör PNP
 Translation dictionary (CSV)	Çeviri sözlüğü (CSV)
+Translucent roller blind	Yarı saydam stor
 Triac	Triyak
 Trip class	Açma sınıfı
 Tripping characteristic	Açma karakteristiği
@@ -2133,6 +2295,7 @@ Twin ferrules	İkiz yüksükler
 Two connection points are named {}.	İki bağlantı noktasının adı {}.
 Two connection symbols on page {} lie on the same point	Sayfa {} üzerinde iki bağlantı sembolü aynı noktada
 Two pages would get the same name	İki sayfa aynı adı alırdı
+Two points of an escape route lie on each other	Bir kaçış yolunun iki noktası üst üste
 Two-way switch (installation)	Vaviyen anahtar (tesisat)
 Type designation (%)	Tip tanımı (%)
 Type numbers	Tip numaraları
@@ -2140,6 +2303,7 @@ Type of the part (%)	Parçanın tipi (%)
 U max (V)	U maks. (V)
 U mean (V)	U ort. (V)
 U min (V)	U min. (V)
+UGR {} at assumed seats	Varsayılan oturma yerlerinde UGR {}
 UL listed	UL listeli
 UV resistant	UV dayanımlı
 Unbalance {} %	Dengesizlik %{}
@@ -2152,6 +2316,7 @@ Unknown copy scope {}: give full, without_reports, header or interactive	Bilinme
 Unknown function {}	Bilinmeyen fonksiyon {}
 Unknown function {} in the formula	Formülde bilinmeyen fonksiyon {}
 Unknown job {}	Bilinmeyen iş emri {}
+Unknown kind of furniture: {}	Bilinmeyen mobilya türü: {}
 Unknown letter-code class: {}	Bilinmeyen harf kodu sınıfı: {}
 Unknown macro	Bilinmeyen makro
 Unknown name {} in the formula	Formülde bilinmeyen ad {}
@@ -2161,6 +2326,7 @@ Unknown settings level: {}	Bilinmeyen ayar düzeyi: {}
 Unknown symbol '{}'	Bilinmeyen sembol '{}'
 Unknown tool {}	Bilinmeyen takım {}
 Unknown type {}	Bilinmeyen tip {}
+Unknown use of a room: {}	Bir odanın bilinmeyen kullanımı: {}
 Unknown variable {}	Bilinmeyen değişken {}
 Unused connection points	Kullanılmayan bağlantı noktaları
 Upper limit of the setting range	Ayar aralığının üst sınırı
@@ -2178,6 +2344,7 @@ Variant {} is the macro itself; delete the macro instead	{} varyantı makronun k
 Varistor	Varistör
 Varmeter	Varmetre
 Vector group	Bağlantı grubu
+Venetian blind, 25 mm slats	Jaluzi, 25 mm lamel
 Ventilation clearance	Havalandırma mesafesi
 Vertical, beside the corners	Dikey, köşelerin yanında
 Vertical, beside the doors	Dikey, kapıların yanında
@@ -2201,6 +2368,7 @@ Wall {} is shorter than {} mm	Duvar {}, {} mm'den kısa
 Walls {} and {} cross	{} ve {} duvarları kesişiyor
 Warn about lines left by a move	Taşımanın bıraktığı hatlar için uyar
 Warranty until	Garanti bitişi
+Washroom, toilet	Lavabo, tuvalet
 Water	Su
 Watt	Vat
 Watt-hour	Vatsaat
@@ -2223,6 +2391,7 @@ Wavemeter	Dalga ölçer
 Wearing part	Aşınan parça
 Weld stud	Kaynak saplaması
 Wetted material	Akışkanla temas eden malzeme
+What dirt leaves of the daylight on the glass is above 0 and at most 1	Camdaki kirin gün ışığından bıraktığı pay 0'ın üzerinde ve en çok 1'dir
 What the floor plan sheets draw beside their rooms, such as legends and notes	Kat planı sayfalarının odalarının yanına çizdikleri, örneğin lejantlar ve notlar
 Where {} wires that end on a reference continue: no reference of the other sheet points back	Bir referansta biten {} telin nerede devam ettiği: diğer sayfanın hiçbir referansı geri göstermiyor
 Which reference continues a wire on the other sheet: {} pairs of references were joined in their order	Diğer sayfada bir teli hangi referansın sürdürdüğü: {} referans çifti sıralarına göre birleştirildi
@@ -2253,6 +2422,9 @@ Within a suite, wall mounted	Dizi içinde, duvara monte
 Within a suite, wall mounted, roof covered	Dizi içinde, duvara monte, üstü kapalı
 Word document	Word belgesi
 Working line	Çalışma hattı
+Workshop, fine work	Atölye, hassas iş
+Workshop, medium work	Atölye, orta hassasiyette iş
+Workshop, rough work	Atölye, kaba iş
 Workstation	İş istasyonu
 Write each pair of connection points the current passes through as 1:2, the pairs separated by blanks	Akımın geçtiği her bağlantı noktası çiftini 1:2 biçiminde, çiftleri boşlukla ayırarak yazın
 Wrong number of values for {}	{} için yanlış sayıda değer
@@ -2263,6 +2435,8 @@ Zener diode	Zener diyot
 above	üstte
 accepted	kabul edildi
 added	eklendi
+and {} more parts	ve {} parça daha
+and {} more task areas	ve {} görev alanı daha
 auto: {} (cable {})	otomatik: {} (kablo {})
 auto: {} (potential {})	otomatik: {} (potansiyel {})
 auto: {} (project default)	otomatik: {} (proje varsayılanı)
@@ -2280,6 +2454,7 @@ contains	içerir
 cooling unit {} W	soğutma ünitesi {} W
 cut from {} to {} poles	{} kutuptan {} kutba kısaltıldı
 direct (no ducts)	doğrudan (kanal yok)
+disturbing	rahatsız edici
 does not contain	içermez
 does not equal	eşit değildir
 draft	taslak
@@ -2296,6 +2471,7 @@ green-yellow	yeşil-sarı
 grey	gri
 heat exchanger {} W/K	ısı eşanjörü {} W/K
 high	yüksek
+imperceptible	algılanamaz
 implemented	uygulandı
 in progress	devam ediyor
 in review	incelemede
@@ -2306,6 +2482,7 @@ in {}	{} içinde
 in-line	geçiş
 incl.	dahil
 instead of {}	{} yerine
+intolerable	dayanılmaz
 ip (kA)	ip (kA)
 is	eşittir
 is at least	en az
@@ -2336,6 +2513,7 @@ orange	turuncu
 over the door hinge, direct	kapı menteşesi üzerinden, doğrudan
 over the door hinge, via cable ducts	kapı menteşesi üzerinden, kablo kanalları aracılığıyla
 page properties	sayfa özellikleri
+perceptible	algılanabilir
 pigtail {} mm	pigtail {} mm
 pilot	pilot
 pink	pembe
@@ -2355,12 +2533,15 @@ supply	besleme
 terminals {} – {}	klemensler {} – {}
 through cable passages into the neighbouring enclosure	kablo geçişleri üzerinden komşu panoya
 turquoise	turkuaz
+unlimited	sınırsız
 used: colour of the wire or core	kullanılan: telin veya damarın rengi
 via cable ducts	kablo kanalları üzerinden
 violet	mor
 white	beyaz
 working	çalışma
 yellow	sarı
+{} % on half of the working plane	Çalışma düzleminin yarısında {} %
+{} % on half of the working plane: {} lx at {} lx outside	Çalışma düzleminin yarısında {} %: dışarıda {} lx iken {} lx
 {} (multi-line)	{} (çok hatlı)
 {} (rear)	{} (arka)
 {} (routed)	{} (yönlendirilmiş)
@@ -2387,6 +2568,7 @@ yellow	sarı
 {} from the left	{} – soldan
 {} from the right	{} – sağdan
 {} frozen routes changed their length	{} dondurulmuş güzergâhın uzunluğu değişti
+{} has neither a light distribution nor a luminous flux	{} öğesinin ne ışık dağılımı ne de ışık akısı var
 {} has no MTTFd, B10d, PL or PFHd	{} için MTTFd, B10d, PL veya PFHd yok
 {} has no door or window {}	{0} içinde {1} kapısı veya penceresi yok
 {} has no input or output {}	{}: {} girişi veya çıkışı yok
@@ -2400,6 +2582,7 @@ yellow	sarı
 {} is a built-in property	{} yerleşik bir özelliktir
 {} is a built-in scheme	{} yerleşik bir şemadır
 {} is a busbar machine and makes no sheets	{} bir bara işleme makinesidir ve sac üretmez
+{} is a colour code of IEC 60757	{} bir IEC 60757 renk kodudur
 {} is a name the file system keeps for a device	{}, dosya sisteminin bir aygıt için ayırdığı bir addır
 {} is a setting of this computer: set it in Settings › On startup or with set_setting_level	{} bu bilgisayarın bir ayarıdır: Ayarlar › Başlangıçta bölümünde veya set_setting_level ile ayarlayın
 {} is above the last step	{} son kademenin üzerinde
@@ -2411,6 +2594,7 @@ yellow	sarı
 {} is neither the protective device nor a device of the circuit of {}	{} ne koruma cihazı ne de {} devresinin bir cihazıdır
 {} is no ID: an ID is a whole number of a client and a counter	{} bir kimlik değil: kimlik, bir istemci ve bir sayaçtan oluşan tam sayıdır
 {} is no cabinet: only cabinets have mounting planes	{} bir pano değil: yalnızca panoların montaj düzlemleri vardır
+{} is no luminaire for the ceiling	{} bir tavan armatürü değil
 {} is no valid name: letters, digits and _, not starting with a digit	{} geçerli bir ad değil: harfler, rakamlar ve _, rakamla başlamamalı
 {} is not a busbar machine	{} bir bara işleme makinesi değil
 {} is not a column of the report	{} raporun bir sütunu değil
@@ -2428,13 +2612,21 @@ yellow	sarı
 {} is placed at the missing node {}	{}, mevcut olmayan {} düğümüne yerleştirilmiş
 {} is planned twice ({} and {})	{} iki kez planlanmış ({} ve {})
 {} is selective to {} only up to {} A (short-circuit current {} A)	{}, {} ile yalnızca {} A'ya kadar seçici (kısa devre akımı {} A)
+{} is short-circuited	{} kısa devre
+{} is short-circuited through {}	{}, {} üzerinden kısa devre
 {} is used already	{} zaten kullanılıyor
 {} is used before it is defined	{} tanımlanmadan önce kullanılıyor
 {} keeps its structure: its main functions lie in different structure boxes or regions ({})	{} yapısını korur: ana fonksiyonları farklı yapı kutularında veya bölgelerde ({})
 {} keeps its structure: {} exists already	{} yapısını korur: {} zaten var
 {} lies on the common edge of the regions {} and {}, which give it different values	{}, {} ve {} bölgelerinin ortak kenarında duruyor; bu bölgeler ona farklı değerler veriyor
 {} lies outside page {}	{} sayfa {} dışında
+{} lx with daylight, uniformity {}	Gün ışığıyla {} lx, düzgünlük {}
+{} lx, UGR at most {}	{} lx, UGR en fazla {}
+{} lx, at most {} : 1	{} lx, en fazla {} : 1
+{} lx, uniformity {}, UGR at most {}	{} lx, düzgünlük {}, UGR en fazla {}
+{} lx, uniformity {}, UGR {}	{} lx, düzgünlük {}, UGR {}
 {} min {} s	{} dk {} sn
+{} mm above the floor	Tabandan {} mm yukarıda
 {} mounting marks belong to items that no longer exist	{} montaj işareti artık mevcut olmayan öğelere ait
 {} objects of a kind that is not known	Bilinmeyen türde {} nesne
 {} of {} passed	{} / {} geçti
@@ -2473,6 +2665,7 @@ yellow	sarı
 {}, MPP tracker {}: its strings differ in voltage ({} V and {} V)	{}, MPP izleyici {}: dizilerinin gerilimleri farklı ({} V ve {} V)
 {}, MPP tracker {}: the strings deliver {} A, more than the {} A it uses (the power is limited)	{}, MPP izleyici {}: diziler {} A veriyor, kullandığı {} A'dan fazla (güç sınırlanır)
 {}, MPP tracker {}: the strings reach a short-circuit current of {} A, more than the {} A it takes	{}, MPP izleyici {}: diziler {} A kısa devre akımına ulaşıyor, kaldırabildiği {} A'dan fazla
+{}, {} m apart	{}, {} m aralıklı
 {}: MTTFd {} years is below 3 years	{}: MTTFd {} yıl, 3 yılın altında
 {}: PV array {} covers a roof window	{}: PV dizisi {} bir çatı penceresini örtüyor
 {}: PV array {} has {} modules, its device {} has {}	{}: PV dizisi {} {} modüle sahip, cihazı {} ise {}
@@ -2542,6 +2735,7 @@ yellow	sarı
 {}: mounting problem {}: {}	{}: montaj sorunu {}: {}
 {}: no consumption data for {}	{}: {} için tüketim verisi yok
 {}: no jumper part for jumper {} (tech data Jumper of the terminal part)	{}: {} köprüsü için köprü parçası yok (klemens parçasının Jumper teknik verisi)
+{}: no light	{}: ışık yok
 {}: no part assigned	{}: atanmış parça yok
 {}: no service space of {} mm in front of {} (the door is too close)	{0}: {2} önünde {1} mm servis alanı yok (kapı çok yakın)
 {}: none for this cross-section	{}: bu kesit için yok
@@ -2611,7 +2805,6 @@ yellow	sarı
 {}: voltage drop {} V ({} %) above {} %	{}: gerilim düşümü {} V (%{}), %{} sınırının üzerinde
 {}: wire colour {} differs from the potential definition ({})	{}: {} tel rengi potansiyel tanımından farklı ({})
 {}: wire without core designation	{}: damar tanımı olmayan tel
-{}: {}	{}: {}
 {}: {} ({})	{}: {} ({})
 {}: {} ({}) and {} ({}) are {} mm apart, at least {} mm required	{0}: {1} ({2}) ile {3} ({4}) arasında {5} mm var, en az {6} mm gerekli
 {}: {} W power loss heat the enclosure to {} °C (highest {} °C): {} needed	{}: {} W güç kaybı panoyu {} °C'ye ısıtıyor (en yüksek {} °C): {} gerekli
@@ -2639,6 +2832,7 @@ yellow	sarı
 {}: {} kg on the {} exceed its load of {} kg	{0}: {2} üzerindeki {1} kg, {3} kg taşıma yükünü aşıyor
 {}: {} lets through {} A²s at {} kA, the busbar system {} withstands {} A²s	{}: {} cihazı {} A²s enerjiyi {} kA'de geçiriyor, {} bara sistemi {} A²s dayanıyor
 {}: {} lies in a restricted placing area of the {}	{0}: {1}, {2} üzerinde yerleştirme yasak alanında
+{}: {} lx, {}	{}: {} lx, {}
 {}: {} modules of PV array {} are not connected to a string	{0}: PV dizisi {2} içindeki {1} modül bir diziye bağlı değil
 {}: {} modules, the head has {} slots	{}: {} modül, kafa modülünde {} slot var
 {}: {} of {} mm is longer than the stock length of {} mm and has to be joined	{}: {} ({} mm) {} mm stok uzunluğundan uzun ve eklenmesi gerekiyor

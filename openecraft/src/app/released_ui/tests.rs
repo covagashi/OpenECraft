@@ -1,6 +1,7 @@
 // uses of the module
 use super::super::App;
-use openecraft_core::engine::Origin;
+use super::super::test_steps::{one_step, refused};
+use super::{start_revision, Prompt};
 use openecraft_core::model::Project;
 use openecraft_core::{ops, revision, subproject};
 
@@ -58,9 +59,47 @@ fn renaming_a_level_of_released_pages_offers_the_next_revision_and_one_undo_take
     assert_eq!(app.session.prj, before);
     // Yes: the next revision takes the rename, as one undo step.
     let prompt = app.released.take().unwrap();
-    app.session.edit_in_next_revision(Origin::Editor, "rename_structure", &prompt.refusal, "2026-12-03", |prj| openecraft_core::ops::rename_level(prj, aspect, &old, "ZZ9").map(|_| ())).unwrap();
+    one_step(&mut app.session, "rename_structure", |s| start_revision(s, &prompt, "2026-12-03")).unwrap();
     assert_eq!(app.session.prj.revisions.len(), 2);
     assert!(app.session.prj.pages.iter().any(|pg| openecraft_core::structure::Dt::of_page(pg).get(aspect) == "ZZ9" && !pg.locked));
+    app.session.undo();
+    assert_eq!(app.session.prj, before);
+}
+
+#[test]
+fn a_change_that_fails_in_the_next_revision_starts_no_revision() {
+    let (mut app, tag) = released_app();
+    let refusal = ops::rename_released(&app.session.prj, &tag);
+    assert!(!refusal.pages.is_empty() && refusal.can_start_revision());
+    // The revision is started on the copy, then the edit fails there: the step is dropped whole.
+    let prompt = Prompt { command: "rename_device", refusal, retry: Box::new(|_| Err("no".into())), error: None };
+    let error = refused(&mut app.session, |s| start_revision(s, &prompt, "2026-12-03"));
+    assert_eq!(error, "no");
+    assert_eq!(app.session.prj.revisions.len(), 1);
+}
+
+/// A rename of a device never fails by itself: Start revision starts the revision before it renames, in the same step.
+#[test]
+fn start_revision_for_a_device_rename_starts_the_revision_first() {
+    let (mut app, tag) = released_app();
+    let refusal = ops::rename_released(&app.session.prj, &tag);
+    let pages = refusal.pages.clone();
+    let before = app.session.prj.clone();
+    let old = tag.clone();
+    let prompt = Prompt {
+        command: "rename_device",
+        refusal,
+        retry: Box::new(move |prj| {
+            ops::rename_device(prj, &old, "-KNEW");
+            Ok(())
+        }),
+        error: None,
+    };
+    one_step(&mut app.session, "rename_device", |s| start_revision(s, &prompt, "2026-12-03")).unwrap();
+    assert_eq!(app.session.prj.revisions.len(), 2, "revision B started");
+    assert!(app.session.prj.pages.iter().filter(|pg| pages.contains(&pg.id)).all(|pg| !pg.locked), "its pages unlocked");
+    let tags: Vec<&str> = app.session.prj.pages.iter().flat_map(|p| &p.symbols).map(|s| s.tag.as_str()).collect();
+    assert!(tags.contains(&"-KNEW") && !tags.contains(&tag.as_str()), "renamed");
     app.session.undo();
     assert_eq!(app.session.prj, before);
 }

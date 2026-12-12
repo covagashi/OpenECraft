@@ -573,5 +573,6 @@ pub(super) const ROWS: &[Row] = &[
     r("project.warn_moved", tr_const!("Warn about lines left by a move"), Project, General, Bool, "").setting(),
     r("project.reopen_last_project", tr_const!("Reopen the last project at start"), Project, General, Bool, "").setting(),
     r("project.reopen_last_page", tr_const!("Show the page that was open last in the reopened project"), Project, General, Bool, "").setting(),
+    r("function.interruption_direction", tr_const!("Interruption direction"), Function, General, Choice, "").of(&["Incoming", "Outgoing"]),
     r("project.reopen_dialogs", tr_const!("Open the dialogs again that were open at exit in the reopened project"), Project, General, Bool, "").setting(),
 ];

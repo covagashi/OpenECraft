@@ -4,9 +4,11 @@
 (no structure)	(ei rakennetta)
 (optional)	(valinnainen)
 --json needs a JSON object	--json vaatii JSON-objektin
+3D	3D
 3D model	3D-malli
 3D routing	3D-reititys
 3D view	3D-näkymä
+A luminaire is calculated from its luminous flux alone: give its part a light distribution	Valaisin lasketaan pelkästä valovirrastaan: anna sen osalle valonjako
 A motion named {} already exists	Liike nimeltä {} on jo olemassa
 A routing path needs {} points at least	Reitityspolku tarvitsee vähintään {} pistettä
 A scenario named {} already exists	Skenaario nimeltä {} on jo olemassa
@@ -31,6 +33,7 @@ Angle	Kulma
 Apply	Käytä
 Approve	Hyväksy
 Approvers	Hyväksyjät
+Archive	Arkisto
 Area	Alue
 As with every website, the server that delivers this page receives the IP address of your device in order to answer.	Kuten kaikilla verkkosivustoilla, tämän sivun toimittava palvelin saa laitteesi IP-osoitteen voidakseen vastata.
 Aspect	Aspekti
@@ -38,6 +41,7 @@ At rest	Lepotilassa
 Automatic	Automaattinen
 Automation	Automaatio
 Aux	Apu
+Average illuminance	Keskimääräinen valaistusvoimakkuus
 Barrier	Suojus
 Below	Alapuolella
 Bill of materials	Osaluettelo
@@ -62,6 +66,8 @@ Cable overview	Kaapelien yleiskatsaus
 Cable tag	Kaapelitunnus
 Cable tag, e.g. -W20	Kaapelin tunnus, esim. -W20
 Cables	Kaapelit
+Calculate	Laske
+Calculating …	Lasketaan …
 Cancel	Peruuta
 Cannot read {}: {}	Ei voi lukea kohdetta {}: {}
 Cannot start {}: {}	Kohdetta {} ei voi käynnistää: {}
@@ -149,6 +155,7 @@ Data portal	Dataportaali
 Data type	Tietotyyppi
 Datasheet	Tietolehti
 Date	Päivämäärä
+Daylight factor	Päivänvalokerroin
 Default value	Oletusarvo
 Degree of protection	Kotelointiluokka
 Delete	Poista
@@ -206,6 +213,7 @@ Enterprise integration	Yritysintegraatio
 Equipotential bonding	Potentiaalintasaus
 Error	Virhe
 Errors	Virheet
+Escape route	Poistumisreitti
 Export as CSV…	Vie CSV-muodossa…
 Export as JSON…	Vie JSON-muodossa…
 Export failed: {}	Vienti epäonnistui: {}
@@ -250,6 +258,7 @@ General	Yleiset
 Generator junction box (device) the strings run to, from there a DC main cable to each inverter; empty: none	Generaattorin liitäntäkotelo (laite), johon ketjut tulevat, sieltä DC-pääkaapeli kullekin vaihtosuuntaajalle; tyhjä: ei mitään
 Gives up a subproject: its pages are unlocked again	Hylkää aliprojektin: sen sivujen lukitus poistetaan
 Gland plate	Läpivientilevy
+Glare rating	Häikäisyluku
 Graphics	Grafiikka
 Group	Ryhmä
 Group the pages by structure	Ryhmittele sivut rakenteen mukaan
@@ -269,6 +278,8 @@ How faint it is drawn, per cent towards the paper (0: in its own colours)	Kuinka
 IT system	IT-järjestelmä
 Identifier	Tunniste
 Identifying letter	Tunnuskirjain
+Illuminance of the ceiling	Katon valaistusvoimakkuus
+Illuminance of the walls	Seinien valaistusvoimakkuus
 Image	Kuva
 Import	Tuonti
 Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA Portal): stations, modules, addresses, subnets, port connections and tag comments	Tuo PLC-laitteistokokoonpanon AutomationML-muodosta (esim. TIA Portalista viety): asemat, moduulit, osoitteet, aliverkot, porttiyhteydet ja muuttujien kommentit
@@ -306,6 +317,8 @@ Key of the setting, e.g. project.warn_moved or warn_moved	Asetuksen avain, esim.
 Kind	Laji
 Language	Kieli
 Languages	Kielet
+Largest glare rating (UGR) allowed, 10 to 40; 0: that of the use	Suurin sallittu häikäisyluku (UGR), 10–40; 0: käyttötarkoituksen arvo
+Largest illuminance	Suurin valaistusvoimakkuus
 Last change	Viimeisin muutos
 Last changed	Viimeksi muutettu
 Last changed by	Viimeksi muuttanut
@@ -323,7 +336,10 @@ Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of th
 Level	Pinnankorkeus
 Lifecycle	Elinkaari
 Light	Vaalea
+Light distribution	Valonjako
+Lighting	Valaistus
 Limit (%)	Raja (%)
+Limit of the glare rating	Häikäisyluvun raja
 Limits	Raja-arvot
 Line	Viiva
 Linear motor	Lineaarimoottori
@@ -341,6 +357,9 @@ Locked	Lukittu
 Locked by {}	Lukinnut: {}
 Logo	Logo
 Loop impedance Zs (Ω)	Silmukkaimpedanssi Zs (Ω)
+Luminaires	Valaisimet
+Luminaires without a light distribution and without a luminous flux stay dark: {}	Valaisimet ilman valonjakoa ja ilman valovirtaa pysyvät pimeinä: {}
+Luminous flux	Valovirta
 MTTFd (years)	MTTFd (vuotta)
 Machine	Kone
 Macro name	Makron nimi
@@ -349,6 +368,7 @@ Main	Pää
 Main earthing busbar (device) it is connected to; empty: none	Päämaadoituskisko (laite), johon se on liitetty; tyhjä: ei mitään
 Main earthing terminal	Päämaadoituskisko
 Main equipotential bonding (Ω)	Pääpotentiaalintasaus (Ω)
+Maintenance factor	Huoltokerroin
 Manufacturer	Valmistaja
 Manufacturers	Valmistajat
 Manufacturing	Valmistus
@@ -356,6 +376,7 @@ Marking	Merkinnät
 Match case	Sama kirjainkoko
 Material	Materiaali
 Measured at the origin	Mitattu liittymiskohdassa
+Median {} %	Mediaani {} %
 Medium	Väliaine
 Metal carriers meeting at a node are connected	Solmussa kohtaavat metalliset kannattimet on yhdistetty
 Minimum digits of the counter (leading zeros)	Laskurin vähimmäisnumeromäärä (etunollat)
@@ -400,12 +421,16 @@ No circuits found	Virtapiirejä ei löytynyt
 No connection point {}	Ei liitäntäpistettä {}
 No device {}	Ei laitetta {}
 No enclosure {}	Ei koteloa {}
+No escape route {}	Ei poistumisreittiä {}
 No fixing {}	Ei kiinnitystä {}
+No furniture {}	Ei kalustetta {}
 No item with id {}	Ei kohdetta tunnisteella {}
+No item {}	Ei kohdetta {}
 No items to save in {}	Ei tallennettavia kohteita kohteessa {}
 No labeling scheme named {}	Merkintäskeemaa nimeltä {} ei ole
 No machine {}	Konetta {} ei ole
 No macro named {}	Ei makroa nimeltä {}
+No observer {}	Ei tarkkailijaa {}
 No page named {}	Ei sivua nimeltä {}
 No page with id {}	Sivua tunnuksella {} ei ole
 No page {}	Sivua {} ei ole
@@ -419,6 +444,7 @@ No protection {}	Ei suojausta {}
 No protective measure of its own	Ei omaa suojausta
 No report block named {}	Ei raporttilohkoa nimeltä {}
 No report block {}	Ei raporttilohkoa {}
+No room named {}	Ei tilaa nimeltä {}
 No routed wire {} – {}	Ei reititettyä johtoa {} – {}
 No rule {}	Ei sääntöä {}
 No scenario named {}	Ei skenaariota nimeltä {}
@@ -432,6 +458,7 @@ No such page	Sivua ei ole
 No such roof	Ei tällaista kattoa
 No such section	Osiota ei ole
 No symbol with id {}	Ei symbolia tunnisteella {}
+No task area {}	Ei tehtäväaluetta {}
 No terminal strip {}	Riviliitinrimaa {} ei ole
 No terminal {} on strip {}	Riviliitintä {} ei ole rimassa {}
 No title block named {}	Nimiötä {} ei ole
@@ -450,6 +477,7 @@ Not a valid rule set file: {}	Ei kelvollinen sääntökokoelmatiedosto: {}
 Not applicable	Ei sovellu
 Not in the schematic	Ei piirikaaviossa
 Not passed	Hylätty
+Not rated	Ei arvioitu
 Not signed	Ei allekirjoitettu
 Not tested	Ei testattu
 Note	Huomautus
@@ -513,6 +541,7 @@ Part data	Osan tiedot
 Part data is maintained in the parts management	Osien tietoja ylläpidetään osien hallinnassa
 Part number	Osanumero
 Part number already exists	Osanumero on jo olemassa
+Part number of the luminaire	Valaisimen osanumero
 Part picture	Osan kuva
 Part {}	Osa {}
 Partition	Väliseinä
@@ -586,7 +615,6 @@ Protective measure	Suojaus
 Pump	Pumppu
 Push button, switch	Painike, kytkin
 Quantity	Määrä
-Quantity (default 1)	Määrä (oletus 1)
 Quantity unit	Määräyksikkö
 RCD	Vikavirtasuoja
 RCD trip current (mA)	Vikavirtasuojan laukaisuvirta (mA)
@@ -608,6 +636,9 @@ Rectangular	Suorakulmainen
 Redo	Tee uudelleen
 Reference drawings	Viitepiirustukset
 References (J1) or reference prefixes (J) of the components whose pins become connection points, separated by commas (default: the connectors)	Niiden komponenttien viitteet (J1) tai viitteiden etuliitteet (J), joiden nastoista tulee liitäntäpisteitä, pilkuin erotettuina (oletus: liittimet)
+Reflectance of the ceiling	Katon heijastuskerroin
+Reflectance of the floor	Lattian heijastuskerroin
+Reflectance of the walls	Seinien heijastuskerroin
 Refresh	Päivitä
 Register entry	Rekisterimerkintä
 Reject	Hylkää
@@ -633,6 +664,8 @@ Report: {}	Raportti: {}
 Reports	Raportit
 Represented by	Edustaja
 Required	Vaadittu
+Required illuminance	Vaadittu valaistusvoimakkuus
+Required uniformity	Vaadittu tasaisuus
 Reserve	Varaus
 Resistor	Vastus
 Resolution	Erottelukyky
@@ -646,6 +679,8 @@ Right	Oikea
 Right side	Oikea puoli
 Role	Rooli
 Roof	Katto
+Room	Tila
+Room (location, e.g. +ROOM1); without: every room	Tila (sijainti, esim. +ROOM1); ilman: jokainen tila
 Rooms	Tilat
 Rotation	Kierto
 Round	Pyöreä
@@ -708,10 +743,12 @@ Single-line diagram	Yksinapainen kaavio
 Site	Tontti
 Site plan	Asemapiirros
 Size	Koko
+Smallest illuminance	Pienin valaistusvoimakkuus
 Socket side	Holkkipuoli
 Solenoid not linked	Magneettikelaa ei linkitetty
 Sort by	Lajitteluperuste
 Source	Lähde
+Stairs	Portaat
 Stand-offs	Välitapit
 Standard	Standardi
 Standards	Standardit
@@ -741,6 +778,7 @@ T-junction	T-haara
 Table of contents	Sisällysluettelo
 Tables	Taulukot
 Tag	Tunnus
+Task area	Tehtäväalue
 Technical data	Tekniset tiedot
 Temperature-rise verification (IEC 61439-1)	Lämpenemän todentaminen (IEC 61439-1)
 Terminal	Riviliitin
@@ -758,18 +796,26 @@ Text	Teksti
 Text to find	Etsittävä teksti
 Texts	Tekstit
 The PLC plugin is switched off	PLC-laajennus on poistettu käytöstä
+The change could not be made an undo step and was not made	Muutoksesta ei voitu tehdä kumoamisvaihetta, eikä sitä tehty
 The doors shown closed (otherwise they are left out and the inside shows)	Ovet näytetään suljettuina (muuten ne jätetään pois ja sisäpuoli näkyy)
 The freestanding PV array {} stands outside the plot boundary	Maa-asennettu aurinkopaneelikenttä {} on tontin rajan ulkopuolella
+The glare is rated at assumed seats: on a grid, seated, looking along both axes of the room	Häikäisyä arvioidaan oletetuilla istumapaikoilla: ruudukossa, istuen, tilan molempia akseleita pitkin katsoen
+The glare rating UGR {} is above its limit of {}	Häikäisyluku UGR {} ylittää rajansa {}
 The identifier must not be empty	Tunnus ei saa olla tyhjä
 The long side of the modules along the rows	Moduulien pitkä sivu rivien suuntaisesti
 The macro needs a name	Makro tarvitsee nimen
+The month is 1 to 12 and the day one of that month	Kuukausi on 1–12 ja päivä kyseisen kuukauden päivä
 The overall width and height dimensioned (the depth in a top view; not in an isometric view)	Kokonaisleveys ja -korkeus mitoitettuina (syvyys ylhäältä katsottuna; ei isometrisessä näkymässä)
 The plugin Project management is switched off	Liitännäinen Projektinhallinta on poistettu käytöstä
 The plugin Sheets is switched off	Liitännäinen Arkit on poistettu käytöstä
+The plugin of the lighting calculation is switched off	Valaistuslaskennan laajennus on poistettu käytöstä
 The project changed: the simulation starts at rest again	Projekti muuttui: simulaatio alkaa uudelleen lepotilasta
 The project has no circuits fed from the mains	Projektissa ei ole verkosta syötettyjä virtapiirejä
 The project name is empty	Projektin nimi on tyhjä
 The reference drawing {} has no linked file	Viitepiirustuksella {} ei ole linkitettyä tiedostoa
+The reference point of the plot has no latitude and longitude: the sun cannot be placed	Tontin vertailupisteellä ei ole leveys- ja pituusastetta: aurinkoa ei voi sijoittaa
+The required values are not reached	Vaadittuja arvoja ei saavuteta
+The required values are reached	Vaaditut arvot saavutetaan
 The scheme names columns the report does not have: {}	Malli nimeää sarakkeita, joita raportissa ei ole: {}
 The scheme needs a name	Skeema tarvitsee nimen
 The sign-in was cancelled	Kirjautuminen peruttiin
@@ -789,9 +835,12 @@ Transformer	Muuntaja
 Tutorial	Opetusohjelma
 Type	Tyyppi
 Type number	Tyyppinumero
+UGR	UGR
+UGR {}	UGR {}
 Underline	Alleviivaus
 Undo	Kumoa
 Unexpected argument: {}	Odottamaton argumentti: {}
+Uniformity	Tasaisuus
 Unit	Yksikkö
 Unknown	Tuntematon
 Unknown column: {}	Tuntematon sarake: {}
@@ -820,6 +869,7 @@ Unknown symbol {}	Tuntematon symboli {}
 Unknown symbol: {}	Tuntematon symboli: {}
 Update	Päivitä
 Uploading {}…	Ladataan {} palvelimelle…
+Use	Käyttötarkoitus
 User	Käyttäjä
 User name	Käyttäjänimi
 Users	Käyttäjät
@@ -835,20 +885,24 @@ Voltage (V)	Jännite (V)
 Voltage drop	Jännitteenalenema
 Voltage drop (%)	Jännitteenalenema (%)
 Wall	Seinä
+Wall zone	Seinävyöhyke
 Warning	Varoitus
 Warnings	Varoitukset
+Weather file (EPW)	Säätiedosto (EPW)
 Weight	Paino
 Width	Leveys
 Width and height must be greater than 0	Leveyden ja korkeuden on oltava suurempia kuin 0
-Width in mm	Leveys millimetreinä
 Window	Ikkuna
 Wire	Johto
+Wire colour code {} is used {} times (wires, potentials, wire default)	Johtimen värikoodia {} käytetään {} kertaa (johtimet, potentiaalit, oletus)
 Wire colours	Johtovärit
 Wire number	Johtonumero
 Wire numbering	Johtojen numerointi
 Wired	Johdotettu
 Wires	Johdot
 Wiring	Johdotus
+Work that is dangerous in the dark is done there: the area keeps a tenth of its illuminance, at least 15 lx, in emergency operation	Siellä tehdään työtä, joka on vaarallista pimeässä: alue pitää kymmenyksen valaistusvoimakkuudestaan, vähintään 15 lx, hätäkäytössä
+Working plane	Työtaso
 X position in mm (window macros)	X-sijainti millimetreinä (ikkunamakrot)
 Y position in mm, downwards (window macros)	Y-sijainti millimetreinä, alaspäin (ikkunamakrot)
 Yes	Kyllä
@@ -877,6 +931,7 @@ the disk is full	levy on täynnä
 the file exists already	tiedosto on jo olemassa
 this is a folder	tämä on kansio
 yes	kyllä
+{} %	{} %
 {} ({})	{} ({})
 {} already has a mounting plane {}	Kohteessa {} on jo asennustaso {}
 {} cannot be operated by hand	Laitetta {} ei voi käyttää käsin
@@ -887,12 +942,16 @@ yes	kyllä
 {} is missing at this revision	{} puuttuu tästä revisiosta
 {} is not a PNG or JPEG image	{} ei ole PNG- tai JPEG-kuva
 {} is not defined	{} ei ole määritetty
+{} lx	{} lx
+{} lx, uniformity {}	{} lx, tasaisuus {}
 {} mm	{} mm
 {} must not be negative	{} ei saa olla negatiivinen
 {} parts	{} osaa
 {} symbols	Symboleja: {}
 {} users	{} käyttäjää
 {} wires	{} johtoa
+{} × {} × {} mm	{} × {} × {} mm
 {}, together with the wire to {}	{}, yhdessä johtimen {} kanssa
+{}: {}	{}: {}
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {} ei seiso lattialla, valitse lattialle sijoitettava osa
 ➕ Add accessory	➕ Lisää tarvike

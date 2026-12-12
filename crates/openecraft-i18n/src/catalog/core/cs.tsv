@@ -9,6 +9,7 @@
 15 · Plant with buildings, levels and a shaft	15 · Zařízení s budovami, podlažími a šachtou
 16 · Office building with roof, stair and installation	16 · Kancelářská budova se střechou, schodištěm a instalací
 18 · Cabinet with a plate on stand-offs	18 · Rozváděč s deskou na distančních sloupcích
+19 · Office lighting	19 · Osvětlení kanceláří
 19-inch parts are mounted from the front or the rear of a rack, not on the {}	19palcové díly se montují zepředu nebo zezadu racku, ne na: {}
 2 · Relay with self-holding contact	2 · Relé s přídržným kontaktem
 3 · Star-delta motor starter	3 · Spouštění hvězda-trojúhelník
@@ -21,18 +22,26 @@
 7 · Revisions, review and change requests	7 · Revize, kontrola a žádosti o změnu
 8 · Control cabinets in a line-up	8 · Rozvaděče v řadě
 9 · Electrical room	9 · Elektrická místnost
+< 10	< 10
+A blind is lowered by 0 to 1 of its window	Stínění je spuštěno o 0 až 1 svého okna
 A corner of the region is no finite number	Roh oblasti není konečné číslo
 A corner of the region lies more than {} mm from the origin	Roh oblasti leží dál než {} mm od počátku
+A daylight factor lies between 0 and 100 %; 0 takes that of the use	Činitel denní osvětlenosti leží mezi 0 a 100 %; 0 převezme hodnotu využití
 A device tag must not be empty	Označení zařízení nesmí být prázdné
+A fabric lets 0 to 1 of the light through, and its openings are at most that	Tkanina propouští 0 až 1 světla a její otvory jsou nanejvýš tak velké
 A harness or a cable accessory shows a tag other than the name of its device	Kabelový svazek nebo příslušenství kabelu zobrazuje jiné označení než název svého přístroje
 A let line is a variable, not an element	Řádek let je proměnná, ne prvek
 A letter code has the letters A to Z only: {}	Písmenný kód obsahuje jen písmena A až Z: {}
+A limit of the glare rating lies between 10 and 40; 0 takes that of the use	Mezní hodnota hodnocení oslnění leží mezi 10 a 40; 0 převezme hodnotu využití
+A luminaire turns in steps of 90°	Svítidlo se otáčí po krocích 90°
 A name expected at the end of the program	Na konci programu se očekává název
 A name expected instead of {}	Místo {} se očekává název
 A pair the current passes through joins connection point {} to itself	Pár, kterým prochází proud, spojuje přípojný bod {} se sebou samým
 A pipe run turns at right angles	Potrubní trasa se lomí v pravém úhlu
+A planning aid, not a verification according to a standard: the maintained illuminance of the room from the light distributions of its luminaires and the light its surfaces and its furniture reflect, without daylight	Pomůcka pro plánování, nikoli ověření podle normy: udržovaná osvětlenost místnosti z rozložení svítivosti jejích svítidel a ze světla, které odrážejí její plochy a nábytek, bez denního světla
 A plot boundary has at least three corners	Hranice pozemku má alespoň tři rohy
 A port cannot be connected to itself	Port nelze připojit sám k sobě
+A reflectance lies between 0 and 1	Činitel odrazu leží mezi 0 a 1
 A region cannot belong to a model option	Oblast nemůže patřit k možnosti modelu
 A region has at most {} corners	Oblast má nejvýše {} rohů
 A region needs at least 3 corners	Oblast potřebuje alespoň 3 rohy
@@ -41,6 +50,8 @@ A room needs at least four walls	Místnost potřebuje alespoň čtyři stěny
 A save of this project was stopped before it was finished. Open the project once in the desktop program, which finishes the save, then open it here again.	Ukládání tohoto projektu bylo přerušeno před dokončením. Otevřete projekt jednou v desktopovém programu, který ukládání dokončí, a pak jej otevřete znovu zde.
 A section number consists of letters and digits and does not start with 0	Číslo oddílu se skládá z písmen a číslic a nezačíná číslicí 0
 A section number must not be empty or contain a dot	Číslo oddílu nesmí být prázdné ani obsahovat tečku
+A task area is at least 100 mm wide and deep	Oblast zrakového úkolu je široká a hluboká alespoň 100 mm
+A task area lies between the floor and the ceiling at {} mm	Oblast zrakového úkolu leží mezi podlahou a stropem ve výšce {} mm
 A three-phase motor in both directions with interlocked contactors: power and control circuit sized from the motor power, optional report pages	Třífázový motor v obou směrech otáčení se vzájemně blokovanými stykači: silový a řídicí obvod dimenzovaný podle výkonu motoru, volitelně stránky výkazů
 A three-phase motor started in star and run in delta: power and control circuit sized from the motor power, optional report pages	Třífázový motor rozbíhaný do hvězdy a provozovaný v trojúhelníku: silový a řídicí obvod dimenzovaný podle výkonu motoru, volitelně stránky výkazů
 A three-phase motor switched on directly: power and control circuit sized from the motor power, optional terminal diagram, connection list, device list and bill of materials	Třífázový motor spínaný přímo: silový a řídicí obvod dimenzovaný podle výkonu motoru, volitelně schéma svorkovnice, seznam spojení, seznam přístrojů a kusovník
@@ -92,6 +103,9 @@ Ampere-hour meter	Elektroměr ampérhodin
 An ID of client {}, which has no file {} ({} IDs of this client in the files)	ID klienta {}, který nemá soubor {} (počet ID tohoto klienta v souborech: {})
 An address expected instead of {}	Místo {} se očekává adresa
 An enclosure or panel item shows a tag other than the name of its device	Skříň nebo prvek rozváděče zobrazuje jiné označení než název svého přístroje
+An escape route has at least two points	Úniková cesta má alespoň dva body
+An escape route is {} to {} mm wide; a wider one is an open area or several routes	Úniková cesta je široká {} až {} mm; širší je protipanická oblast nebo několik cest
+An observer has to stand in the floor plan of {}	Pozorovatel musí stát v půdorysu místnosti {}
 An option cannot hide all pages	Volba nemůže skrýt všechny stránky
 Analog input module	Modul analogových vstupů
 Analog output module	Modul analogových výstupů
@@ -105,6 +119,7 @@ Applied directives	Použité směrnice
 Approval date	Datum schválení
 Approvals	Certifikace
 Approved by	Schválil
+Areas filled with a colour of their own are filled in the colour of their line.	Plochy vyplněné vlastní barvou se vyplní barvou své čáry.
 Arms {} and {}	Ramena {} a {}
 Asset number	Inventární číslo
 Assumed	Předpokládáno
@@ -123,6 +138,7 @@ Auxiliary function: NO contact, on-delay	Pomocná funkce: spínací kontakt, zpo
 Auxiliary function: changeover	Pomocná funkce: přepínací kontakt
 Auxiliary function: main contact	Pomocná funkce: hlavní kontakt
 Auxiliary relay coil R (JIS)	Cívka pomocného relé R (JIS)
+Average (lx)	Průměr (lx)
 B10d	B10d
 Ball valve	Kulový kohout
 Bar	Bar
@@ -130,12 +146,15 @@ Bare conductor	Odizolovaný vodič
 Barrier {}	Kryt {}
 Bars needed	Potřebné tyče
 Basis	Základ
+Basis of the calculation	Podklady výpočtu
+Bathroom	Koupelna
 Battery	Baterie
 Battery capacity	Kapacita baterie
 Battery storage	Bateriové úložiště
 Baud rate	Přenosová rychlost
 Baying kit	Spojovací sada
 Beacon, rotating	Rotační maják
+Bedroom	Ložnice
 Belongs to	Patří k
 Bends	Ohyby
 Between section and page number: nothing or one character that is no letter, digit, blank or /	Mezi oddílem a číslem stránky: nic nebo jeden znak, který není písmeno, číslice, mezera ani /
@@ -146,6 +165,8 @@ Black box 2 + 2 connections	Black box 2 + 2 přípoje
 Black box 4 + 4 connections	Black box 4 + 4 přípoje
 Black boxes	Black boxy
 Black boxes / PLC boxes	Black boxy / boxy PLC
+Blackout blind	Zatemňovací roleta
+Blinds are lowered at {} of the {} windows to the sky	Stínění je spuštěno u {} z {} oken směřujících k obloze
 Bonding conductor {} refers to the unknown bonding point {}	Vodič pospojování {} odkazuje na neznámý bod pospojování {}
 Bonding conductor {} – {} has no cross-section	Vodič pospojování {} – {} nemá průřez
 Bonding conductor {} – {} has {} mm², at least {} mm² are required	Vodič pospojování {} – {} má {} mm², vyžaduje se alespoň {} mm²
@@ -226,6 +247,7 @@ Cannot delete {}: {}	{} nelze odstranit: {}
 Cannot read the DWG file: {}	Soubor DWG nelze přečíst: {}
 Cannot read the position switch: {}	Polohový spínač nelze přečíst: {}
 Cannot read the simulation step: {}	Krok simulace nelze přečíst: {}
+Canteen, break room	Jídelna, odpočinková místnost
 Capacitive sensor, 2-wire	Kapacitní senzor, 2vodičový
 Capacitive sensor, 3-wire	Kapacitní senzor, 3vodičový
 Capacitor	Kondenzátor
@@ -276,6 +298,8 @@ Circuit diagrams	Schémata zapojení
 Circuits, protective devices, switches and terminals labelled	Obvody, jisticí přístroje, spínače a svorky označeny
 Circular milling	Kruhové frézování
 Classes of the edition of 2019 after the inherent function: -KF1 relay, -QA1 contactor, -SJ1 push button	Třídy vydání z roku 2019 podle vlastní funkce: -KF1 relé, -QA1 stykač, -SJ1 tlačítko
+Classroom	Učebna
+Clear sky	Jasná obloha
 Client number {} is registered to the computer {} on this side and to the computer {} on the other: a copy of one of those two branches has to run resolve_client_clash before the merge	Číslo klienta {} je na této straně přiřazeno počítači {} a na druhé počítači {}: kopie jedné z těchto dvou větví musí před sloučením spustit resolve_client_clash
 Client number {} of this working copy was given up when a clash was resolved: open the project again	Číslo klienta {} této pracovní kopie bylo při řešení kolize opuštěno: otevřete projekt znovu
 Clip / snap-on	Svorka / nacvaknutí
@@ -291,6 +315,7 @@ Coils, valves, lamps, heaters and motors	Cívky, ventily, kontrolky, topná těl
 Collision	Kolize
 Column Segment is missing	Chybí sloupec Segment
 Column {} cannot be changed	Sloupec {} nelze změnit
+Commercial kitchen	Profesionální kuchyně
 Commissioning date	Datum uvedení do provozu
 Communication	Komunikace
 Communication and data	Komunikace a data
@@ -371,6 +396,7 @@ Core {} occurs more than once on cable {}	Žíla {} se na kabelu {} vyskytuje v�
 Cores used	Použité žíly
 Cores × cross-section	Žíly × průřez
 Corner on page {} does not fit its wires: it needs one wire in each of its two directions and no connection point there	Roh na straně {} neodpovídá svým vodičům: potřebuje jeden vodič v každém ze svých dvou směrů a žádný připojovací bod v místě
+Corridor	Chodba
 Counter contact NC	Kontakt čítače, rozpínací
 Counter contact NC, cam operated	Kontakt čítače, rozpínací, ovládaný vačkou
 Counter contact NO	Kontakt čítače, spínací
@@ -416,6 +442,7 @@ DC -	DC -
 DC control circuits should be blue (IEC 60204-1, 13.2.4)	Stejnosměrné řídicí obvody by měly být modré (IEC 60204-1, 13.2.4)
 DC control circuits should be blue (NFPA 79, 13.2.4)	Stejnosměrné řídicí obvody by měly být modré (NFPA 79, 13.2.4)
 DC/DC converter	Měnič DC/DC
+DGP {}	DGP {}
 DIN 40719-2 / IEC 61346-2 (older schematics)	DIN 40719-2 / IEC 61346-2 (starší schémata)
 DWG export failed: {}	Export DWG selhal: {}
 Data or antenna outlet	Datová nebo anténní zásuvka
@@ -423,6 +450,14 @@ Data outlet	Datová zásuvka
 Data sheet	Katalogový list
 Date of the approval of the last revision	Datum schválení poslední revize
 Date of the last revision	Datum poslední revize
+Daylight autonomy {} %, {} % on half of the working plane	Autonomie denního světla {} %, {} % na polovině pracovní roviny
+Daylight factor under the overcast sky: {} % on average, {} % on half of the working plane, {} % of it reach what is asked for ({}): {}	Činitel denní osvětlenosti při zatažené obloze: {} % v průměru, {} % na polovině pracovní roviny, {} % z ní dosahuje požadovaného ({}): {}
+Daylight factor {} %, {} % on half of the working plane	Činitel denní osvětlenosti {} %, {} % na polovině pracovní roviny
+Daylight on {} at {}, {}: {} lx on average and {} lx at the darkest point of the working plane; on that day the sun shines into the room for {} h	Denní světlo dne {} v {}, {}: {} lx v průměru a {} lx v nejtmavším bodě pracovní roviny; ten den svítí slunce do místnosti {} h
+Daylight {} lx with sun, {} lx at the darkest point	Denní světlo {} lx se sluncem, {} lx v nejtmavším bodě
+Daylight {} lx, {} lx at the darkest point	Denní světlo {} lx, {} lx v nejtmavším bodě
+Daylight: no window to the sky	Denní světlo: žádné okno k obloze
+Daylight: the room has no window to the sky, asked for {}	Denní světlo: místnost nemá okno k obloze, požadováno {}
 Default {} ({})	Výchozí {} ({})
 Definition	Definice
 Degree	Stupeň
@@ -441,6 +476,7 @@ Description of the page's document kind (structure management)	Popis druhu dokum
 Description of the page's function (structure management)	Popis funkce stránky (správa struktury)
 Description of the page's location (structure management)	Popis umístění stránky (správa struktury)
 Designer	Konstruktér
+Desk	Psací stůl
 Device connection box	Přípojná krabice spotřebiče
 Device connection diagram	Schéma připojení přístroje
 Device data of {} without symbol or panel item	Data přístroje {} bez symbolu nebo prvku rozváděče
@@ -548,6 +584,9 @@ Electronic (LSI)	Elektronická (LSI)
 Elektroplanung project (.epr)	Projekt Elektroplanung (.epr)
 Element	Prvek
 Embedded document: attached to this page in the PDF export	Vložený dokument: při exportu do PDF se připojí k této stránce
+Emergency lighting, {} ({}): {} lx at the darkest point, asked for {}: {}	Nouzové osvětlení, {} ({}): {} lx v nejtmavším bodě, požadováno {}: {}
+Emergency operation: no light	Nouzový provoz: žádné světlo
+Emergency operation: {} lx at the darkest point, {}	Nouzový provoz: {} lx v nejtmavším bodě, {}
 Emergency stop NC	Nouzové zastavení rozpínací
 Emergency stop NC, key reset	Nouzové zastavení, rozpínací, odblokování klíčem
 Emergency stop NC, pull to reset	Nouzové zastavení, rozpínací, odblokování vytažením
@@ -592,6 +631,15 @@ Environment	Prostředí
 Equipment accessible for operation, inspection and maintenance	Zařízení přístupná pro obsluhu, kontrolu a údržbu
 Equipment and protective measures suit the external influences	Zařízení a ochranná opatření odpovídají vnějším vlivům
 Equipment grounding conductors must be green (NFPA 79, 13.2.2)	Ochranné vodiče zařízení musí být zelené (NFPA 79, 13.2.2)
+Escape route {}	Úniková cesta {}
+Escape route {}: its brightest point has {} times the light of its darkest in emergency operation, at most {} times is allowed	Úniková cesta {}: její nejsvětlejší bod má v nouzovém provozu {}násobek světla svého nejtmavšího, povoleno je nanejvýš {}násobek
+Escape route {}: no emergency luminaire within {} m of a bend ({} of its bends)	Úniková cesta {}: žádné nouzové svítidlo do {} m od zalomení ({} jejích zalomení)
+Escape route {}: no emergency luminaire within {} m of a door it passes ({} of its doors)	Úniková cesta {}: žádné nouzové svítidlo do {} m od dveří, kterými prochází ({} jejích dveří)
+Escape route {}: no emergency luminaire within {} m of its exit	Úniková cesta {}: žádné nouzové svítidlo do {} m od jejího východu
+Escape route {}: {} lx at the darkest point of its centre line in emergency operation, {} lx are asked for	Úniková cesta {}: {} lx v nejtmavším bodě její osy v nouzovém provozu, požadováno je {} lx
+Escape route {}: {} lx at the darkest point of its middle band in emergency operation, {} lx are asked for	Úniková cesta {}: {} lx v nejtmavším bodě jejího středního pásu v nouzovém provozu, požadováno je {} lx
+Escape route {}: {} m of it lie outside the rooms of its level or in furniture and are not calculated	Úniková cesta {}: {} m z ní leží mimo místnosti jejího podlaží nebo v nábytku a nepočítají se
+Estimated	Odhadnuto
 Every page and all data of the project	Všechny stránky a všechna data projektu
 Every page but the report pages; the report blocks stay to generate them again	Všechny stránky kromě stránek výkazů; bloky výkazů zůstanou, aby je bylo možné znovu vygenerovat
 Excel workbook	Sešit Excel
@@ -608,6 +656,7 @@ Exports the project and page metadata with the revisions; imports document numbe
 Exports the wires with cut length, stripping and ferrules for wire processing machines; imports the processing feedback as wiring marks	Exportuje vodiče s délkou řezu, odizolováním a dutinkami pro automaty na zpracování vodičů; importuje zpětné hlášení zpracování jako značky zapojení
 External	Externí
 External target	Externí cíl
+Fabric	Tkanina
 Fail-safe	Bezpečný při poruše
 Fan 1-phase	Ventilátor 1fázový
 Fan 3-phase	Ventilátor 3fázový
@@ -646,6 +695,7 @@ Flat roof	Plochá střecha
 Float switch NC	Plovákový spínač, rozpínací
 Float switch NO	Plovákový spínač spínací
 Float switch NO (NFPA)	Plovákový spínač, spínací (NFPA)
+Floor area	Plocha podlahy
 Floor-standing baying system	Stojanový systém řadových skříní
 Flow	Průtok
 Flow control valve, adjustable	Škrticí ventil, nastavitelný
@@ -691,6 +741,8 @@ Function, installation site and location	Funkce, místo instalace a umístění
 Functional assignment	Funkční přiřazení
 Functional assignment (==)	Funkční přiřazení (==)
 Functional bonding	Funkční pospojování
+Furniture is at least 10 mm wide, deep and high	Nábytek je široký, hluboký a vysoký alespoň 10 mm
+Furniture stands between the floor and the ceiling at {} mm	Nábytek stojí mezi podlahou a stropem ve výšce {} mm
 Further reference designations	Další referenční označení
 Fuse (NFPA)	Pojistka (NFPA)
 Fuse (single-line)	Pojistka (jednopólové zobrazení)
@@ -742,6 +794,13 @@ Generic digital output module 16 channels	Obecný modul digitálních výstupů 
 Generic digital output module 8 channels	Obecný modul digitálních výstupů 8 kanálů
 Generic function	Obecná funkce
 Geometry	Geometrie
+Glare is not rated: a luminaire has a luminous area above 1.5 m², larger than the rating is made for	Oslnění se nehodnotí: svítidlo má svítivou plochu nad 1,5 m², větší, než pro jakou je hodnocení určeno
+Glare is not rated: a luminaire has a luminous area below 0.005 m², smaller than the rating is made for	Oslnění se nehodnotí: svítidlo má svítivou plochu pod 0,005 m², menší, než pro jakou je hodnocení určeno
+Glare is not rated: a luminaire lights the room by way of the ceiling	Oslnění se nehodnotí: svítidlo osvětluje místnost přes strop
+Glare is not rated: no light is reflected to the eyes	Oslnění se nehodnotí: do očí se neodráží žádné světlo
+Glare is not rated: no luminaire shines in the room	Oslnění se nehodnotí: v místnosti nesvítí žádné svítidlo
+Glare is not rated: the light distribution or the luminous area of a luminaire is not known	Oslnění se nehodnotí: rozložení svítivosti nebo svítivá plocha svítidla není známa
+Glare is not rated: there is no place for a seat in the room	Oslnění se nehodnotí: v místnosti není místo pro sedadlo
 Gram	Gram
 Graphics A4 portrait	Grafika A4 na výšku
 Greenline	Greenline
@@ -752,6 +811,7 @@ HMI	HMI
 HTML document for printing	Dokument HTML pro tisk
 Half landing (two flights)	S mezipodestou (dvě ramena)
 Hall 1	Hala 1
+Hallway	Předsíň
 Halogen free	Bezhalogenový
 Hand	Ruční
 Hardware version	Verze hardwaru
@@ -768,7 +828,9 @@ Heating (W)	Topení (W)
 Heating element	Topné těleso
 Heating element three-phase	Topné těleso třífázové
 Heating, ventilation and air conditioning	Vytápění, větrání a klimatizace
+Height of the room	Výška místnosti
 Hertz	Hertz
+High-risk task area	Pracoviště se zvýšeným rizikem
 Higher-level product (-)	Nadřazený produkt (-)
 Higher-level product of the page	Nadřazený produkt stránky
 Highest (°C)	Nejvýše (°C)
@@ -826,6 +888,7 @@ Imported A3 landscape, {} columns	Importováno A3 na šířku, sloupců: {}
 Imported A3 portrait, {} columns	Importováno A3 na výšku, sloupců: {}
 Imported A4 landscape, {} columns	Importováno A4 na šířku, sloupců: {}
 Imported A4 portrait, {} columns	Importováno A4 na výšku, sloupců: {}
+In emergency operation luminaire {} gives 0 to {} lm, the luminous flux of its light	V nouzovém provozu dává svítidlo {} 0 až {} lm, světelný tok svého světla
 In engineering	V projektování
 In production	Ve výrobě
 In the ceiling, along the walls	Ve stropě, podél stěn
@@ -876,6 +939,7 @@ Intermediate switch, manually operated	Křížový přepínač, ovládaný ručn
 Internal	Interní
 Internal target	Interní cíl
 International foot	Mezinárodní stopa
+Interruption direction	Směr přerušení
 Interruption point '{}' has no counterpart	Bod přerušení '{}' nemá protějšek
 Invalid bend {}	Neplatný ohyb {}
 Invalid configuration: {}	Neplatná konfigurace: {}
@@ -917,6 +981,7 @@ Kilovolt	Kilovolt
 Kilovolt-ampere	Kilovoltampér
 Kilowatt	Kilowatt
 Kilowatt-hour	Kilowatthodina
+Kitchen	Kuchyně
 LED	LED
 Labeling scheme (default: the scheme selected in the project)	Schéma popisování (výchozí: schéma vybrané v projektu)
 Lamp voltage	Napětí žárovky
@@ -945,27 +1010,34 @@ Level sensor	Snímač hladiny
 Level switch	Hladinový spínač
 Lifecycle state	Stav životního cyklu
 Light source	Světelný zdroj
-Lighting	Osvětlení
+Lighting of the rooms (illuminance)	Osvětlení místností (osvětlenost)
+Lighting of {}	Osvětlení {}
 Lighting outlet	Světelný vývod
+Lighting report: a page per room with the map of its illuminance (PDF)	Zpráva o osvětlení: jedna stránka na místnost s mapou její osvětlenosti (PDF)
+Lighting report: a sheet per room with the map of its illuminance (SVG)	Zpráva o osvětlení: jeden list na místnost s mapou její osvětlenosti (SVG)
 Limit switch NC (NFPA)	Koncový spínač rozpínací (NFPA)
 Limit switch NO (NFPA)	Koncový spínač spínací (NFPA)
 Line reactor	Síťová tlumivka
 Linear motor 3-phase	Lineární motor 3fázový
+Lines of the type {} are drawn dashed.	Čáry typu {} se kreslí čárkovaně.
 Literal braces	Složené závorky (doslovně)
 Litre per minute	Litr za minutu
 Litre per second	Litr za sekundu
+Living room	Obývací pokoj
 Load calculation	Výpočet zatížení
 Loads and power supplies	Spotřebiče a napájecí zdroje
 Loads behind it: {}	Následné spotřebiče: {}
 Location of the page	Umístění stránky
 Longest RCD trip time at 5 × IΔn (ms)	Nejdelší vybavovací doba chrániče při 5 × IΔn (ms)
 Longest RCD trip time at IΔn (ms)	Nejdelší vybavovací doba chrániče při IΔn (ms)
+Louvre blind, 80 mm slats	Žaluzie s lamelami 80 mm
 Low voltage main distribution	Hlavní rozváděč nízkého napětí
 Low-voltage switchgear assemblies: rated diversity, temperature rise, documentation	Rozváděče nízkého napětí: jmenovitý součinitel soudobosti, oteplení, dokumentace
 Lowest insulation resistance of the mains (MΩ)	Nejmenší izolační odpor sítě (MΩ)
 Lubricant	Mazivo
 Luminaire	Svítidlo
 Luminaire, fluorescent	Svítidlo, zářivkové
+Luminous flux (lm)	Světelný tok (lm)
 MAC address	MAC adresa
 MCAD	MCAD
 MCAD device placement (CSV)	Umístění přístrojů MCAD (CSV)
@@ -1037,6 +1109,7 @@ Mechanics and panel layout	Mechanika a uspořádání rozváděče
 Medium temperature range	Rozsah teploty média
 Medium voltage	Vysoké napětí
 Medium voltage switchgear	Rozváděč vysokého napětí
+Meeting room	Zasedací místnost
 Megahertz	Megahertz
 Megaohm	Megaohm
 Megavolt-ampere	Megavoltampér
@@ -1152,20 +1225,28 @@ Neutral and protective conductors identified	Nulové a ochranné vodiče označe
 Neutral conductors must be light blue (IEC 60204-1, 13.2.3)	Střední vodiče musí být světle modré (IEC 60204-1, 13.2.3)
 New own item of the visual inspection	Nový vlastní bod prohlídky
 Nibbling	Prostřihování
+No blind is \"{}\": {}	Žádné stínění není \"{}\": {}
 No client number is left for this working copy	Pro tuto pracovní kopii nezbývá žádné číslo klienta
 No connection {}	Žádné spojení {}
 No core {} on cable {}	Žádná žíla {} na kabelu {}
 No devices to add to the single-line diagram	Žádné přístroje k přidání do jednopólového schématu
 No document embedded - choose a file in the page properties	Není vložen žádný dokument - vyberte soubor ve vlastnostech stránky
 No free place for a cable gland on the faces the cable can leave through: make room or add a cable entry flange	Na plochách, kterými může kabel vystupovat, není volné místo pro vývodku: uvolněte místo nebo přidejte přírubu kabelových vstupů
+No furniture and no task area {}	Žádný nábytek ani oblast zrakového úkolu {}
 No identifying letter for the device tag.	Žádné kódové písmeno pro označení přístroje.
 No known column in the header row	V záhlaví není žádný známý sloupec
 No layer {}	Žádná vrstva {}
+No level {}	Žádné podlaží {}
+No light	Žádné světlo
+No luminaire of the room shines	Žádné svítidlo místnosti nesvítí
+No luminaire {}	Žádné svítidlo {}
+No luminaires	Žádná svítidla
 No option {}	Žádná volba {}
 No page or page item with id {}	Žádná stránka ani prvek stránky s ID {}
 No pin {} on plug {}	Žádný pin {} na konektoru {}
 No plugs	Žádné konektory
 No reference drawing {} on the page	Žádný referenční výkres {} na stránce
+No room has luminaires or asks for light	Žádná místnost nemá svítidla ani nepožaduje světlo
 No routed wire, cable or tube {}	Žádný vedený vodič, kabel ani trubka {}
 No segment template named {}	Žádná šablona segmentu s názvem {}
 No subproject {}	Žádný podprojekt {}
@@ -1174,6 +1255,7 @@ No such reference drawing on the page	Takový referenční výkres na stránce n
 No surge protective device at the supply (IEC 60364-4-44)	Na přívodu není přepěťová ochrana (IEC 60364-4-44)
 No template of the user is named {}	Žádná šablona uživatele se nejmenuje {}
 No terminal {}	Žádná svorka {}
+No window {}	Žádné okno {}
 No wires at the pins of {}	Žádné vodiče na pinech {}
 Nominal discharge current	Jmenovitý výbojový proud
 Non-return valve	Zpětný ventil
@@ -1200,11 +1282,14 @@ Not a valid JSON file: {}	Není platný soubor JSON: {}
 Not a valid KiCad file (line {})	Není platný soubor KiCad (řádek {})
 Not a valid project file: {}	Neplatný soubor projektu: {}
 Not a valid property library: {}	Není platná knihovna vlastností: {}
+Not a wire colour code: {} (one to six letters, e.g. LBU)	Není kód barvy vodiče: {} (jedno až šest písmen, např. LBU)
 Not actuated	Neaktivováno
 Not an Excel workbook (.xlsx)	Není sešit aplikace Excel (.xlsx)
 Not connected	Nepřipojeno
 Not in the single-line diagram	Není v jednopólovém schématu
 Not of the form the reader takes: {}	Nemá tvar, který čtečka přijímá: {}
+Not reached	Nedosaženo
+Nothing required	Nic nepožadováno
 Number of NC contacts	Počet rozpínacích kontaktů
 Number of NO contacts	Počet spínacích kontaktů
 Number of changeover contacts	Počet přepínacích kontaktů
@@ -1222,6 +1307,8 @@ Number of symbols	Počet symbolů
 Numbers (1, 2, 3)	Čísla (1, 2, 3)
 OK, Not OK or Not applicable	OK, Nevyhovuje nebo Nehodí se
 Objects are copied onto a schematic, overview or graphics page only; page {} is none of them	Objekty se kopírují pouze na stránku schématu, přehledu nebo grafiky; stránka {} není žádnou z nich
+Observer {}	Pozorovatel {}
+Office	Kancelář
 Ohm	Ohm
 Ohmmeter	Ohmmetr
 Oil resistant	Odolný proti oleji
@@ -1230,11 +1317,14 @@ One number per wire (between two connection points)	Jedno číslo na vodič (mez
 One schematic page with +24V / 0V potentials, push buttons, a selector switch, lamps and a fuse; parts and the bill of materials.	Jedna stránka schématu s potenciály +24V / 0V, tlačítky, přepínačem, kontrolkami a pojistkou; díly a kusovník.
 One schematic page, the potentials of IEC 60204-1	Jedna stránka schématu, potenciály podle IEC 60204-1
 One-way flow control valve	Jednosměrný škrticí ventil
+Only a luminaire on the ceiling hangs below it	Pouze svítidlo na stropě může viset pod ním
+Only a luminaire on the ceiling is moved on the floor plan	Pouze svítidlo na stropě se přesouvá v půdorysu
 Only another enclosure can be bayed there	Připojit se tam dá jen jiná skříň
 Only revisions that are not released can be submitted	Předložit lze jen revize, které nejsou uvolněny
 Only symbols of the symbol library can be scaled	Měnit měřítko lze jen u symbolů z knihovny symbolů
 Only {}	Jen {}
 Open	Otevřené
+Open area	Protipanická oblast
 Open connection point {} ({})	Otevřený přípojný bod {} ({})
 OpenDocument file	Soubor OpenDocument
 Operating hours	Provozní hodiny
@@ -1265,6 +1355,7 @@ Outputs to	Výstupy do
 Outside	Mimo
 Outside of wall {}	Vnější strana stěny {}
 Outside wall	Vnější stěna
+Overcast sky	Zatažená obloha
 Overload aux contact NC	Pomocný kontakt přetížení rozpínací
 Overload auxiliary contact	Pomocný kontakt nadproudového relé
 Overload capacity	Přetížitelnost
@@ -1355,6 +1446,7 @@ Panel layout settings	Nastavení rozvržení rozváděče
 Panel legend	Legenda rozváděče
 Paper size	Formát papíru
 Parallel to the roof on roof hooks	Rovnoběžně se střechou na střešních hácích
+Parking garage	Parkovací dům, podzemní garáž
 Part accessories	Příslušenství dílů
 Part description	Popis artiklu
 Part differs	Artikl se liší
@@ -1364,6 +1456,7 @@ Part numbers that differ only in case	Čísla artiklů lišící se jen velikost
 Part {} is {} in the PLM system (used by {})	Artikl {} je v systému PLM ve stavu {} (používá {})
 Partial	Částečně
 Partition {}	Přepážka {}
+Partly cloudy sky	Polojasná obloha
 Parts need power-loss data for the temperature-rise verification (IEC 61439-1, 10.10)	Artikly potřebují údaje o ztrátovém výkonu pro ověření oteplení (IEC 61439-1, 10.10)
 Pascal	Pascal
 Passing NO contact, both directions	Průchozí spínací kontakt, v obou směrech
@@ -1396,6 +1489,7 @@ Piston rod diameter	Průměr pístnice
 Planned	Plánováno
 Plant	Zařízení
 Plant number	Číslo zařízení
+Plant room, switchgear room	Technická místnost, rozvodna
 Plant structure after IEC 81346 (functions and locations), page sections, single-line diagram, a pump direct on line and one with frequency converter, PLC cards with digital and analog channels, a sensor plug and the PLC assignment.	Struktura zařízení podle IEC 81346 (funkce a umístění), oddíly stránek, jednopólové schéma, čerpadlo s přímým spouštěním a čerpadlo s frekvenčním měničem, karty PLC s digitálními a analogovými kanály, konektor snímače a přiřazení PLC.
 Plastic	Plast
 Plastic enclosure	Plastová skříň
@@ -1412,6 +1506,7 @@ Plug-in jumper	Zásuvná propojka
 Plug: female socket	Konektor: zdířka
 Plug: male pin	Konektor: kolík
 Plug: pin and socket	Konektor: kolík a zdířka
+Points of the calculation	Body výpočtu
 Pollution degree	Stupeň znečištění
 Port size	Velikost přípojky
 Port {} has more than {} cables	Port {} má více než {} kabelů
@@ -1444,6 +1539,7 @@ Potentials, interruption points	Potenciály, body přerušení
 Potentiometer	Potenciometr
 Pound	Libra
 Pound per square inch	Libra na čtvereční palec
+Power (W)	Příkon (W)
 Power (kWp)	Výkon (kWp)
 Power and control circuit on several pages: main switch, motor protection, three contactors with interlocks, on-delay timer, interruption points, potentials with wire colours, motor cable and cable reports.	Silový a řídicí obvod na několika stránkách: hlavní vypínač, ochrana motoru, tři stykače s blokováním, časové relé se zpožděným přítahem, body přerušení, potenciály s barvami vodičů, kabel motoru a výkazy kabelů.
 Power circuit {}	Silový obvod {}
@@ -1452,6 +1548,7 @@ Power factor cos phi	Účiník cos phi
 Power factor meter	Měřič účiníku
 Power loss (W)	Ztrátový výkon (W)
 Power module	Napájecí modul
+Power per area (W/m²)	Příkon na plochu (W/m²)
 Power supplies, transformers	Napájecí zdroje, transformátory
 Power supplies, transformers and batteries	Napájecí zdroje, transformátory a baterie
 Power supply	Napájení
@@ -1568,6 +1665,8 @@ Rated short-circuit breaking capacity	Jmenovitá zkratová vypínací schopnost
 Rated short-time withstand current	Jmenovitý krátkodobý výdržný proud
 Rated speed	Jmenovité otáčky
 Rated torque	Jmenovitý moment
+Reached	Dosaženo
+Reception	Recepce
 Rectangular punch	Obdélníkový razník
 Rectifier	Usměrňovač
 Rectifier / inverter AC/DC, bidirectional	Usměrňovač / střídač AC/DC, obousměrný
@@ -1575,6 +1674,7 @@ Redline	Redline
 Redundancy	Redundance
 Reference drawing (name or id): the page that has it in its coordinates, for the other trade to take in as an external reference	Referenční výkres (název nebo id): stránka, která jej obsahuje, v jeho souřadnicích, aby jej jiná profese převzala jako externí referenci
 Reference to another page	Odkaz na jinou stránku
+Reflected light in the average	Odražené světlo v průměru
 Region	Oblast
 Region {} and structure box {} on page {} overlap without one lying inside the other	Oblast {} a rámeček struktury {} na stránce {} se překrývají, aniž by jedno leželo v druhém
 Region {} on page {} encloses no area	Oblast {} na stránce {} neohraničuje žádnou plochu
@@ -1618,6 +1718,7 @@ Residual current device 4-pole	Proudový chránič 4pólový
 Residual current type	Typ reziduálního proudu
 Resistance	Odpor
 Response time	Doba odezvy
+Results	Výsledky
 Return / exhaust line	Zpětné / odfukové vedení
 Revision overview (changes)	Přehled revizí (změny)
 Revision table: author of the last revision (2: the one before …)	Tabulka revizí: autor poslední revize (2: předchozí …)
@@ -1635,11 +1736,33 @@ Rockwell (Local:1:I.Data.0)	Rockwell (Local:1:I.Data.0)
 Roller switch NC	Kladičkový spínač, rozpínací
 Roller switch NO	Kladičkový spínač, spínací
 Roof top	Střecha
+Room (location, e.g. +ROOM1; default: all rooms with luminaires or a required illuminance)	Místnost (umístění, např. +ROOM1; výchozí: všechny místnosti se svítidly nebo požadovanou osvětleností)
 Room 001	Místnost 001
 Room 002	Místnost 002
 Room 101	Místnost 101
 Room floor	Podlaha místnosti
+Room {} asks for a daylight factor of {} % and has no window to the sky	Místnost {} požaduje činitel denní osvětlenosti {} % a nemá okno k obloze
+Room {} asks for a daylight factor of {} %: half of its working plane reaches {} %	Místnost {} požaduje činitel denní osvětlenosti {} %: polovina její pracovní roviny dosahuje {} %
+Room {} has a use for the lighting calculation but no luminaires	Místnost {} má využití pro výpočet osvětlení, ale žádná svítidla
+Room {} has luminaires but no use or required illuminance for the lighting calculation	Místnost {} má svítidla, ale žádné využití ani požadovanou osvětlenost pro výpočet osvětlení
+Room {} has no use and no required illuminance: give the illuminance the field is to reach	Místnost {} nemá žádné využití ani požadovanou osvětlenost: zadejte osvětlenost, kterou má pole dosáhnout
 Room {} stands outside the plot boundary	Místnost {} stojí mimo hranici pozemku
+Room {} would need more than {} luminaires {} for {} lx	Místnost {} by pro {} lx potřebovala více než {} svítidel {}
+Room {}: luminaire {} lies outside the floor plan of the room	Místnost {}: svítidlo {} leží mimo půdorys místnosti
+Room {}: the brightest point of the open area has {} times the light of its darkest in emergency operation, at most {} times is allowed	Místnost {}: nejsvětlejší bod protipanické oblasti má v nouzovém provozu {}násobek světla svého nejtmavšího, povoleno je nanejvýš {}násobek
+Room {}: the furniture {} lies outside the floor plan of the room	Místnost {}: nábytek {} leží mimo půdorys místnosti
+Room {}: the high-risk task area {} has a uniformity of {} in emergency operation, {} is asked for	Místnost {}: pracoviště se zvýšeným rizikem {} má v nouzovém provozu rovnoměrnost {}, požadováno je {}
+Room {}: the high-risk task area {} keeps {} lx in emergency operation, {} lx are asked for	Místnost {}: pracoviště se zvýšeným rizikem {} udrží v nouzovém provozu {} lx, požadováno je {} lx
+Room {}: the observer {} stands outside the floor plan of the room	Místnost {}: pozorovatel {} stojí mimo půdorys místnosti
+Room {}: the task area {} lies outside the floor plan of the room	Místnost {}: oblast zrakového úkolu {} leží mimo půdorys místnosti
+Room {}: the use {} is not in the table of the lighting requirements	Místnost {}: využití {} není v tabulce požadavků na osvětlení
+Room {}: the working plane at {} mm is not below the ceiling	Místnost {}: pracovní rovina ve výšce {} mm není pod stropem
+Room {}: {} has neither a light distribution nor a luminous flux and stays dark in the lighting calculation	Místnost {}: {} nemá rozložení svítivosti ani světelný tok a ve výpočtu osvětlení zůstává tmavé
+Room {}: {} has no light distribution and is calculated from its luminous flux, shining evenly downwards	Místnost {}: {} nemá rozložení svítivosti a počítá se z jeho světelného toku, svítí rovnoměrně dolů
+Room {}: {} lx at the darkest point of the open area in emergency operation, {} lx are asked for	Místnost {}: {} lx v nejtmavším bodě protipanické oblasti v nouzovém provozu, požadováno je {} lx
+Rooms and luminaires for DIALux and Relux (IFC)	Místnosti a svítidla pro DIALux a Relux (IFC)
+Rooms and luminaires for DIALux and Relux (STF)	Místnosti a svítidla pro DIALux a Relux (STF)
+Rooms without a level	Místnosti bez podlaží
 Round punch	Kruhový razník
 Route {} has no control point {}	Trasa {} nemá průchozí bod {}
 Routing list (3D)	Seznam vedení (3D)
@@ -1669,6 +1792,7 @@ Safety relay	Bezpečnostní relé
 Safety relays need their performance level (ISO 13849-1, 6.3)	Bezpečnostní relé potřebují svou úroveň vlastností PL (ISO 13849-1, 6.3)
 Safety relevant	Relevantní pro bezpečnost
 Safety-related parts of control systems: reliability data of the safety devices	Bezpečnostní části řídicích systémů: údaje o spolehlivosti bezpečnostních přístrojů
+Sales area	Prodejní plocha
 Salinity meter	Měřič salinity
 Save reviews	Ukládat komentáře
 Scale 1:{}	Měřítko 1:{}
@@ -1680,6 +1804,7 @@ Scenario	Scénář
 Scenario step	Krok scénáře
 Schematic (multi-line)	Schéma (vícepólové)
 Schematic A4 portrait	Schéma A4 na výšku
+Screen fabric, 5 % open	Screenová tkanina, 5 % otevřená
 Second	Sekunda
 Second end only	Jen druhý konec
 Secondary voltage	Sekundární napětí
@@ -1732,6 +1857,7 @@ Shed roof	Pultová střecha
 Sheet number	Číslo listu
 Sheet steel	Ocelový plech
 Sheets of a kind that is not known: {}	Listy neznámého druhu: {}
+Shelf	Police
 Shield clamp	Stínicí svorka
 Shield of bus cable {} is not connected at both ends	Stínění sběrnicového kabelu {} není připojeno na obou koncích
 Shield of motor cable {} must be connected at both ends	Stínění motorového kabelu {} musí být připojeno na obou koncích
@@ -1741,6 +1867,8 @@ Shielded cable {} runs together with power conductors over {} mm	Stíněný kabe
 Shock resistance	Odolnost proti rázům
 Short circuit and disconnection	Zkrat a odpojení
 Short circuit between potentials {}	Zkrat mezi potenciály {}
+Short circuit between {} and {}	Zkrat mezi {} a {}
+Short circuit between {} and {} through {}	Zkrat mezi {} a {} přes {}
 Shut-off valve	Uzavírací ventil
 Siemens (I0.0 / Q0.0)	Siemens (I0.0 / Q0.0)
 Signal	Signál
@@ -1776,8 +1904,13 @@ Siren	Siréna
 Site address	Adresa místa instalace
 Size (mm)	Velikost (mm)
 Skipped	Přeskočeno
+Slats	Lamely
+Slats are above 0 and at most 500 mm wide and apart	Lamely jsou široké a od sebe vzdálené více než 0 a nanejvýš 500 mm
+Slats are tilted by -90 to 90 degrees	Lamely jsou nakloněny o -90 až 90 stupňů
+Slats reflect 0 to less than 1 of the light	Lamely odrážejí 0 až méně než 1 světla
 Sliding to the left	Posuvné doleva
 Sliding to the right	Posuvné doprava
+Smallest (lx)	Nejmenší (lx)
 Smoke alarm	Hlásič kouře
 Smoke detector	Hlásič kouře
 Socket outlet	Zásuvka
@@ -1830,6 +1963,7 @@ Stock	Zásoba
 Stock length (mm)	Skladová délka (mm)
 Stop category	Kategorie zastavení
 Storage temperature range	Rozsah skladovací teploty
+Storeroom	Sklad
 Straight	Přímé
 Straight through from {} to {}, across from {} to {} and from {} to {}	Rovně z {} do {}, napříč z {} do {} a z {} do {}
 Strain relief	Odlehčení tahu
@@ -1860,6 +1994,7 @@ Subsystem {} has no devices	Subsystém {} nemá žádné přístroje
 Suction line	Sací vedení
 Suitable for drag chains	Vhodný pro energetické řetězy
 Sum	Součet
+Sun {} h a year, {} h where it shines longest	Slunce {} h ročně, {} h tam, kde svítí nejdéle
 Supplementary bonding	Doplňující ochranné pospojování
 Supplementary field	Doplňkové pole
 Supplementary fields	Doplňková pole
@@ -1875,6 +2010,7 @@ Surge protection type	Typ přepěťové ochrany
 Surge protection where required	Přepěťová ochrana, kde je požadována
 Surge protective device	Přepěťová ochrana
 Surge suppressor	Omezovač přepětí
+Surroundings (lx)	Okolí (lx)
 Swing frame {}	Výklopný rám {}
 Switch, 1-pole (installation)	Vypínač, jednopólový (instalace)
 Switch-disconnector (single-line)	Odpínač (jednopólový)
@@ -1899,6 +2035,9 @@ Tap	Závitník
 Tapped hole	Závitový otvor
 Tapping	Řezání závitů
 Target	Cíl
+Task area {}	Oblast zrakového úkolu {}
+Task areas	Oblasti zrakového úkolu
+Task areas that do not reach their values: {}	Oblasti zrakového úkolu, které nedosahují svých hodnot: {}
 Technical characteristics	Technické charakteristiky
 Temperature	Teplota
 Temperature controller	Regulátor teploty
@@ -1956,20 +2095,26 @@ The conveyor after its first release: a released and locked revision, changes ma
 The coordinates of the reference point must be numbers	Souřadnice referenčního bodu musí být čísla
 The coordinates of the reference point {} are not valid	Souřadnice referenčního bodu {} nejsou platné
 The corners of the plot boundary must be numbers	Rohy hranice pozemku musí být čísla
+The daylight of the plot is set to a moment, and its reference point has no latitude and longitude: the sun cannot be placed	Denní světlo pozemku je nastaveno na okamžik a jeho vztažný bod nemá zeměpisnou šířku a délku: slunce nelze umístit
 The demo project: PLC inputs and outputs, panel layout of the enclosure with rails, ducts and door devices, door harness and motor cable.	Ukázkový projekt: vstupy a výstupy PLC, rozmístění skříně s lištami, kabelovými žlaby a přístroji ve dveřích, svazek dveří a kabel motoru.
 The drawing of {} sheets is larger than the drawing area of the page: the option to fit scales it down	Výkres je větší než kreslicí plocha stránky (listů: {}): volba přizpůsobení jej zmenší
 The embedded copy of the reference drawing is damaged	Vložená kopie referenčního výkresu je poškozena
 The embedded document {} is damaged	Vložený dokument {} je poškozen
+The eyes of an observer are at least 300 mm above the floor and below the ceiling at {} mm	Oči pozorovatele jsou alespoň 300 mm nad podlahou a pod stropem ve výšce {} mm
 The file is damaged or not a project of Elektroplanung	Soubor je poškozený nebo to není projekt programu Elektroplanung
 The file is empty	Soubor je prázdný
 The file is named after client {}, which has no file {}	Soubor je pojmenován po klientovi {}, který nemá soubor {}
+The file is no weather file (EPW): its first line does not start with LOCATION	Soubor není soubor počasí (EPW): jeho první řádek nezačíná slovem LOCATION
 The first column must be Key	První sloupec musí být Key
 The first value of a variable has to be a constant	Počáteční hodnota proměnné musí být konstanta
 The folder {} already holds the project {}: a split project needs a folder of its own	Složka {} již obsahuje projekt {}: rozdělený projekt potřebuje vlastní složku
 The folder {} holds files that belong to no project ({}): a split project needs a folder of its own	Složka {} obsahuje soubory, které nepatří k žádnému projektu ({}): rozdělený projekt potřebuje vlastní složku
 The format ended with an error	Formát skončil chybou
 The formula ends too early	Vzorec končí příliš brzy
+The frame takes 0 to less than 1 of a window	Rám zabírá 0 až méně než 1 okna
 The function definition needs a key and a name	Definice funkce potřebuje klíč a název
+The glare from the windows at the seat with the most: DGP {}, {}	Oslnění od oken na místě s nejvyšší hodnotou: DGP {}, {}
+The illuminance outside is above 0	Venkovní osvětlenost je nad 0
 The index of the project names no file layout: it was not written by OpenECraft	Index projektu neuvádí rozložení souborů: nebyl zapsán aplikací OpenECraft
 The item is no frame in an opening of a side wall	Prvek není rámeček v otvoru boční stěny
 The key {} is no ID of the form client.counter	Klíč {} není ID ve tvaru client.counter
@@ -1979,14 +2124,22 @@ The last page cannot be deleted	Poslední stránku nelze odstranit
 The letter code scheme needs a name	Systém písmenných kódů potřebuje název
 The levels of multi-level terminals: terminals with the same number were put on levels in their order	Patra vícepatrových svorek: svorky se stejným číslem byly umístěny do pater v jejich pořadí
 The library holds {} macros; name one	Počet maker v knihovně: {}; zadejte název jednoho z nich
+The light transmittance of a glass is above 0 and at most 1	Světelná propustnost skla je nad 0 a nanejvýš 1
+The lighting of an office floor: an open-plan office, a corridor and a meeting room with their uses, LED panels with a light distribution of their own and downlights as the fields the Lighting area arranges for the illuminance each use asks for; the lux map of the level, the report of the rooms with what they ask for and reach, the luminaires on the installation plan.	Osvětlení kancelářského podlaží: open space, chodba a zasedací místnost s jejich využitím, LED panely s vlastním rozložením svítivosti a stropní svítidla jako pole, která oblast Osvětlení uspořádá pro osvětlenost požadovanou každým využitím; mapa luxů podlaží, zpráva o místnostech s tím, co požadují a dosahují, svítidla na instalačním plánu.
 The loop does not end within a cycle	Smyčka neskončí během jednoho cyklu
+The luminaire can hang 0 to {} mm below the ceiling	Svítidlo může viset 0 až {} mm pod stropem
 The macro box has no items left	V rámečku makra nezůstaly žádné prvky
+The maintenance factor is above 0 and at most 1	Udržovací činitel je nad 0 a nanejvýš 1
+The median illuminance outside is 0 or above	Medián venkovní osvětlenosti je 0 nebo vyšší
+The middle of the furniture has to lie in the floor plan of {}	Střed nábytku musí ležet v půdorysu místnosti {}
+The middle of the task area has to lie in the floor plan of {}	Střed oblasti zrakového úkolu musí ležet v půdorysu místnosti {}
 The netlist has no component {} with connected pins	Seznam sítí neobsahuje součástku {} s připojenými piny
 The netlist has no connectors (references J, P, X, CN, TB): name the components whose pins are the connections of the board	Seznam sítí neobsahuje žádné konektory (reference J, P, X, CN, TB): uveďte součástky, jejichž piny jsou přípojkami desky
 The next free id is already in use	Další volné ID je již použito
 The operation journal cannot be written ({}): {}	Deník operací nelze zapsat ({}): {}
 The operation journal stopped: its lines are not written	Deník operací se zastavil: jeho řádky se nezapisují
 The option needs a name	Volba potřebuje název
+The outer walls of a room are 0 to 2000 mm thick	Vnější stěny místnosti jsou tlusté 0 až 2000 mm
 The outline of region {} on page {} crosses itself	Obrys oblasti {} na stránce {} protíná sám sebe
 The outline of the region crosses itself	Obrys oblasti protíná sám sebe
 The outline of the region encloses no area	Obrys oblasti neuzavírá žádnou plochu
@@ -2024,6 +2177,7 @@ The record of the key {} has the ID {}	Záznam klíče {} má ID {}
 The record {} belongs in {}	Záznam {} patří do {}
 The reference drawing has no scale	Referenční výkres nemá měřítko
 The relay circuit of level 2 built into a cabinet on two mounting levels: circuit breaker and terminal strip on the mounting plate, the relay on a plate on stand-offs in front of it with its own mounting rail and cable duct, push buttons and lamps in the door; the wires between the two levels are routed in 3D round the plate and give their lengths, the plate has its own drilling pattern and its stand-offs are drilled into the mounting plate.	Reléový obvod z úrovně 2 zabudovaný do rozváděče na dvou montážních úrovních: jistič a svorkovnice na montážní desce, relé na desce na distančních sloupcích před ní s vlastní montážní lištou a kabelovým žlabem, tlačítka a signálky ve dveřích; vodiče mezi oběma úrovněmi se vedou ve 3D kolem desky a udávají své délky, deska má vlastní vrtací plán a její distanční sloupky se vrtají do montážní desky.
+The required illuminance cannot be negative, the uniformity lies between 0 and 1	Požadovaná osvětlenost nemůže být záporná, rovnoměrnost leží mezi 0 a 1
 The result of a format needs at least one part	Výsledek formátu potřebuje alespoň jednu část
 The revision is already released	Revize je již uvolněna
 The revision is not approved	Revize není schválena
@@ -2035,7 +2189,14 @@ The slanted walls of {} rooms: they got corners at right angles	Šikmé stěny m
 The subproject needs a name	Podprojekt potřebuje název
 The symbol has no connection points.	Symbol nemá žádné přípojné body.
 The symbol has no name.	Symbol nemá název.
+The time of day is 0 to 24 hours	Denní doba je 0 až 24 hodin
+The time zone is -12 to 14 hours from UTC	Časové pásmo je -12 až 14 hodin od UTC
+The wall zone and the distance of the points cannot be negative	Okrajová zóna a vzdálenost bodů nemohou být záporné
+The weather file has {} of the 8760 hours of a year	Soubor počasí má {} z 8760 hodin roku
+The weather file states no latitude and longitude	Soubor počasí neuvádí zeměpisnou šířku a délku
 The workbook has no sheet	Sešit nemá žádný list
+The working plane has to lie between the floor and the ceiling at {} mm	Pracovní rovina musí ležet mezi podlahou a stropem ve výšce {} mm
+The year of weather does not hold the 8760 hours of a year	Meteorologický rok neobsahuje 8760 hodin roku
 There is no element at place {}	Na pozici {} není žádný prvek
 Thermal overload relay	Tepelné nadproudové relé
 Thermal overload relay 1-pole	Tepelné nadproudové relé 1pólové
@@ -2114,6 +2275,7 @@ Transistor	Tranzistor
 Transistor NPN	Tranzistor NPN
 Transistor PNP	Tranzistor PNP
 Translation dictionary (CSV)	Překladový slovník (CSV)
+Translucent roller blind	Průsvitná roleta
 Triac	Triak
 Trip class	Vypínací třída
 Tripping characteristic	Vypínací charakteristika
@@ -2134,6 +2296,7 @@ Twin ferrules	Dvojité dutinky
 Two connection points are named {}.	Dva přípojné body se jmenují {}.
 Two connection symbols on page {} lie on the same point	Dva symboly spojení na straně {} leží v tomtéž bodě
 Two pages would get the same name	Dvě stránky by dostaly stejný název
+Two points of an escape route lie on each other	Dva body únikové cesty leží na sobě
 Two-way switch (installation)	Střídavý přepínač (instalace)
 Type designation (%)	Typové označení (%)
 Type numbers	Typová čísla
@@ -2141,6 +2304,7 @@ Type of the part (%)	Typ artiklu (%)
 U max (V)	U max (V)
 U mean (V)	U stř. (V)
 U min (V)	U min (V)
+UGR {} at assumed seats	UGR {} na předpokládaných místech k sezení
 UL listed	Certifikace UL
 UV resistant	Odolný proti UV
 Unbalance {} %	Nesymetrie {} %
@@ -2153,6 +2317,7 @@ Unknown copy scope {}: give full, without_reports, header or interactive	Neznám
 Unknown function {}	Neznámá funkce {}
 Unknown function {} in the formula	Neznámá funkce {} ve vzorci
 Unknown job {}	Neznámá zakázka {}
+Unknown kind of furniture: {}	Neznámý druh nábytku: {}
 Unknown letter-code class: {}	Neznámá třída písmenného kódu: {}
 Unknown macro	Neznámé makro
 Unknown name {} in the formula	Neznámý název {} ve vzorci
@@ -2162,6 +2327,7 @@ Unknown settings level: {}	Neznámá úroveň nastavení: {}
 Unknown symbol '{}'	Neznámý symbol '{}'
 Unknown tool {}	Neznámý nástroj {}
 Unknown type {}	Neznámý typ {}
+Unknown use of a room: {}	Neznámé využití místnosti: {}
 Unknown variable {}	Neznámá proměnná {}
 Unused connection points	Nepoužité připojovací body
 Upper limit of the setting range	Horní mez rozsahu nastavení
@@ -2179,6 +2345,7 @@ Variant {} is the macro itself; delete the macro instead	Varianta {} je samotné
 Varistor	Varistor
 Varmeter	Varmetr
 Vector group	Hodinový úhel
+Venetian blind, 25 mm slats	Žaluzie s lamelami 25 mm
 Ventilation clearance	Větrací odstup
 Vertical, beside the corners	Svisle, vedle rohů
 Vertical, beside the doors	Svisle, vedle dveří
@@ -2202,6 +2369,7 @@ Wall {} is shorter than {} mm	Stěna {} je kratší než {} mm
 Walls {} and {} cross	Stěny {} a {} se kříží
 Warn about lines left by a move	Upozornit na čáry ponechané přesunem
 Warranty until	Záruka do
+Washroom, toilet	Umývárna, toaleta
 Water	Voda
 Watt	Watt
 Watt-hour	Watthodina
@@ -2224,6 +2392,7 @@ Wavemeter	Vlnoměr
 Wearing part	Rychle opotřebitelný díl
 Weld stud	Přivařovací svorník
 Wetted material	Materiál ve styku s médiem
+What dirt leaves of the daylight on the glass is above 0 and at most 1	To, co znečištění ponechá z denního světla na skle, je nad 0 a nanejvýš 1
 What the floor plan sheets draw beside their rooms, such as legends and notes	Co listy půdorysů kreslí vedle svých místností, například legendy a poznámky
 Where {} wires that end on a reference continue: no reference of the other sheet points back	Kde pokračují vodiče končící na odkazu ({}): žádný odkaz druhého listu neukazuje zpět
 Which reference continues a wire on the other sheet: {} pairs of references were joined in their order	Který odkaz pokračuje ve vodiči na druhém listu: počet dvojic odkazů spojených podle pořadí: {}
@@ -2254,6 +2423,9 @@ Within a suite, wall mounted	Uvnitř řady, montáž na stěnu
 Within a suite, wall mounted, roof covered	Uvnitř řady, montáž na stěnu, zakrytá střecha
 Word document	Dokument Word
 Working line	Pracovní vedení
+Workshop, fine work	Dílna, jemné práce
+Workshop, medium work	Dílna, středně jemné práce
+Workshop, rough work	Dílna, hrubé práce
 Workstation	Pracovní stanice
 Write each pair of connection points the current passes through as 1:2, the pairs separated by blanks	Každý pár přípojných bodů, kterými prochází proud, zapište jako 1:2, páry oddělte mezerami
 Wrong number of values for {}	Nesprávný počet hodnot pro {}
@@ -2264,6 +2436,8 @@ Zener diode	Zenerova dioda
 above	nahoře
 accepted	přijatý
 added	přidáno
+and {} more parts	a {} dalších artiklů
+and {} more task areas	a {} dalších oblastí zrakového úkolu
 auto: {} (cable {})	auto: {} (kabel {})
 auto: {} (potential {})	auto: {} (potenciál {})
 auto: {} (project default)	auto: {} (výchozí nastavení projektu)
@@ -2281,6 +2455,7 @@ contains	obsahuje
 cooling unit {} W	chladicí jednotka {} W
 cut from {} to {} poles	zkráceno z {} na {} pólů
 direct (no ducts)	přímo (bez kanálů)
+disturbing	rušivé
 does not contain	neobsahuje
 does not equal	nerovná se
 draft	koncept
@@ -2297,6 +2472,7 @@ green-yellow	zelenožlutá
 grey	šedá
 heat exchanger {} W/K	výměník tepla {} W/K
 high	vysoká
+imperceptible	nepostřehnutelné
 implemented	implementováno
 in progress	probíhá
 in review	v kontrole
@@ -2307,6 +2483,7 @@ in {}	v {}
 in-line	průchozí
 incl.	vč.
 instead of {}	místo {}
+intolerable	nesnesitelné
 ip (kA)	ip (kA)
 is	je
 is at least	je alespoň
@@ -2337,6 +2514,7 @@ orange	oranžová
 over the door hinge, direct	přes závěs dveří, přímo
 over the door hinge, via cable ducts	přes závěs dveří, kabelovými kanály
 page properties	vlastnosti stránky
+perceptible	postřehnutelné
 pigtail {} mm	pigtail {} mm
 pilot	řídicí
 pink	růžová
@@ -2356,12 +2534,15 @@ supply	napájení
 terminals {} – {}	svorky {} – {}
 through cable passages into the neighbouring enclosure	kabelovými průchodkami do sousední skříně
 turquoise	tyrkysová
+unlimited	neomezeno
 used: colour of the wire or core	obsazeno: barva vodiče nebo žíly
 via cable ducts	přes kabelové kanály
 violet	fialová
 white	bílá
 working	pracovní
 yellow	žlutá
+{} % on half of the working plane	{} % na polovině pracovní roviny
+{} % on half of the working plane: {} lx at {} lx outside	{} % na polovině pracovní roviny: {} lx při {} lx venku
 {} (multi-line)	{} (vícepólové)
 {} (rear)	{} (vzadu)
 {} (routed)	{} (vedeno)
@@ -2388,6 +2569,7 @@ yellow	žlutá
 {} from the left	{} – pohled zleva
 {} from the right	{} – pohled zprava
 {} frozen routes changed their length	Zmrazené trasy se změněnou délkou: {}
+{} has neither a light distribution nor a luminous flux	{} nemá rozložení svítivosti ani světelný tok
 {} has no MTTFd, B10d, PL or PFHd	{} nemá MTTFd, B10d, PL ani PFHd
 {} has no door or window {}	{} nemá dveře ani okno {}
 {} has no input or output {}	{} nemá vstup ani výstup {}
@@ -2401,6 +2583,7 @@ yellow	žlutá
 {} is a built-in property	{} je vestavěná vlastnost
 {} is a built-in scheme	{} je vestavěné schéma
 {} is a busbar machine and makes no sheets	{} je stroj na zpracování přípojnic a nevyrábí plechy
+{} is a colour code of IEC 60757	{} je barevný kód podle IEC 60757
 {} is a name the file system keeps for a device	{} je název, který si systém souborů vyhrazuje pro zařízení
 {} is a setting of this computer: set it in Settings › On startup or with set_setting_level	{} je nastavení tohoto počítače: nastavte ho v Nastavení › Při spuštění nebo pomocí set_setting_level
 {} is above the last step	{} je nad posledním stupněm
@@ -2412,6 +2595,7 @@ yellow	žlutá
 {} is neither the protective device nor a device of the circuit of {}	{} není ani ochranný přístroj, ani přístroj obvodu {}
 {} is no ID: an ID is a whole number of a client and a counter	{} není ID: ID je celé číslo z klienta a čítače
 {} is no cabinet: only cabinets have mounting planes	{} není rozváděč: montážní roviny mají jen rozváděče
+{} is no luminaire for the ceiling	{} není stropní svítidlo
 {} is no valid name: letters, digits and _, not starting with a digit	{} není platný název: písmena, číslice a _, nesmí začínat číslicí
 {} is not a busbar machine	{} není stroj na zpracování přípojnic
 {} is not a column of the report	{} není sloupec sestavy
@@ -2429,13 +2613,21 @@ yellow	žlutá
 {} is placed at the missing node {}	{} je umístěno v chybějícím uzlu {}
 {} is planned twice ({} and {})	{} je plánováno dvakrát ({} a {})
 {} is selective to {} only up to {} A (short-circuit current {} A)	{} je selektivní vůči {} jen do {} A (zkratový proud {} A)
+{} is short-circuited	{}: zkrat
+{} is short-circuited through {}	{}: zkrat přes {}
 {} is used already	{} je již použito
 {} is used before it is defined	{} se používá dříve, než je definováno
 {} keeps its structure: its main functions lie in different structure boxes or regions ({})	{} si ponechává svou strukturu: jeho hlavní funkce leží v různých rámečcích struktury nebo oblastech ({})
 {} keeps its structure: {} exists already	{} si ponechává svou strukturu: {} již existuje
 {} lies on the common edge of the regions {} and {}, which give it different values	{} leží na společné hraně oblastí {} a {}, které mu dávají různé hodnoty
 {} lies outside page {}	{} leží mimo stránku {}
+{} lx with daylight, uniformity {}	{} lx s denním světlem, rovnoměrnost {}
+{} lx, UGR at most {}	{} lx, UGR nanejvýš {}
+{} lx, at most {} : 1	{} lx, nanejvýš {} : 1
+{} lx, uniformity {}, UGR at most {}	{} lx, rovnoměrnost {}, UGR nanejvýš {}
+{} lx, uniformity {}, UGR {}	{} lx, rovnoměrnost {}, UGR {}
 {} min {} s	{} min {} s
+{} mm above the floor	{} mm nad podlahou
 {} mounting marks belong to items that no longer exist	{} značek montáže patří k prvkům, které již neexistují
 {} objects of a kind that is not known	Objekty neznámého druhu: {}
 {} of {} passed	{} z {} vyhovuje
@@ -2474,6 +2666,7 @@ yellow	žlutá
 {}, MPP tracker {}: its strings differ in voltage ({} V and {} V)	{}, MPP tracker {}: jeho stringy se liší napětím ({} V a {} V)
 {}, MPP tracker {}: the strings deliver {} A, more than the {} A it uses (the power is limited)	{}, MPP tracker {}: stringy dodávají {} A, více než {} A, které využije (výkon je omezen)
 {}, MPP tracker {}: the strings reach a short-circuit current of {} A, more than the {} A it takes	{}, MPP tracker {}: stringy dosahují zkratového proudu {} A, více než {} A, které snese
+{}, {} m apart	{}, vzdálené {} m
 {}: MTTFd {} years is below 3 years	{}: MTTFd {} let je pod 3 roky
 {}: PV array {} covers a roof window	{}: FV pole {} zakrývá střešní okno
 {}: PV array {} has {} modules, its device {} has {}	{}: FV pole {} má {} modulů, jeho zařízení {} má {}
@@ -2543,6 +2736,7 @@ yellow	žlutá
 {}: mounting problem {}: {}	{}: problém s montáží {}: {}
 {}: no consumption data for {}	{}: žádné údaje o spotřebě pro {}
 {}: no jumper part for jumper {} (tech data Jumper of the terminal part)	{}: žádný artikl propojky pro propojku {} (technické údaje Jumper artiklu svorky)
+{}: no light	{}: žádné světlo
 {}: no part assigned	{}: není přiřazen žádný artikl
 {}: no service space of {} mm in front of {} (the door is too close)	{}: před {1} není servisní prostor {0} mm (dveře jsou příliš blízko)
 {}: none for this cross-section	{}: žádný pro tento průřez
@@ -2612,7 +2806,6 @@ yellow	žlutá
 {}: voltage drop {} V ({} %) above {} %	{}: úbytek napětí {} V ({} %) nad {} %
 {}: wire colour {} differs from the potential definition ({})	{}: barva vodiče {} se liší od definice potenciálu ({})
 {}: wire without core designation	{}: vodič bez označení žíly
-{}: {}	{}: {}
 {}: {} ({})	{}: {} ({})
 {}: {} ({}) and {} ({}) are {} mm apart, at least {} mm required	{}: {} ({}) a {} ({}) jsou od sebe {} mm, vyžaduje se alespoň {} mm
 {}: {} W power loss heat the enclosure to {} °C (highest {} °C): {} needed	{}: ztrátový výkon {} W ohřeje skříň na {} °C (nejvýše {} °C): potřeba {}
@@ -2640,6 +2833,7 @@ yellow	žlutá
 {}: {} kg on the {} exceed its load of {} kg	{}: {} kg na {} překračuje nosnost {} kg
 {}: {} lets through {} A²s at {} kA, the busbar system {} withstands {} A²s	{}: {} propouští {} A²s při {} kA, přípojnicový systém {} vydrží {} A²s
 {}: {} lies in a restricted placing area of the {}	{}: {} leží v oblasti zakázané pro umístění na {}
+{}: {} lx, {}	{}: {} lx, {}
 {}: {} modules of PV array {} are not connected to a string	{}: {} modulů FV pole {} není připojeno k žádnému stringu
 {}: {} modules, the head has {} slots	{}: modulů: {}, hlavní modul má {} slotů
 {}: {} of {} mm is longer than the stock length of {} mm and has to be joined	{}: {} s {} mm je delší než skladová délka {} mm a musí se nastavovat

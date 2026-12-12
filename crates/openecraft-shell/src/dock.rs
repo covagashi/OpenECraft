@@ -122,11 +122,17 @@ pub enum ToolPane {
     Timing,
     /// The program of the PLC of the simulation and its variables.
     PlcProgram,
+    /// Lighting: the data of the room or luminaire picked in the lighting view.
+    Lighting,
+    /// Lighting: the rooms with the values asked for and reached.
+    LightingResults,
+    /// Lighting: the daylight of the rooms over the year of weather of the plot.
+    LightingYear,
 }
 
 impl ToolPane {
     #[cfg(test)]
-    pub const ALL: [ToolPane; 44] = [
+    pub const ALL: [ToolPane; 47] = [
         ToolPane::Help,
         ToolPane::Reports,
         ToolPane::Tables,
@@ -171,12 +177,15 @@ impl ToolPane {
         ToolPane::Simulation,
         ToolPane::Timing,
         ToolPane::PlcProgram,
+        ToolPane::Lighting,
+        ToolPane::LightingResults,
+        ToolPane::LightingYear,
     ];
 
     /// Narrow tools open beside the navigators and the properties; the others are wide
     /// and open as tabs beside the page.
     pub fn is_side(self) -> bool {
-        matches!(self, ToolPane::Find | ToolPane::ProjectServer | ToolPane::Vault | ToolPane::Plugins | ToolPane::Assistant | ToolPane::Simulation | ToolPane::PlcProgram | ToolPane::PageProperties)
+        matches!(self, ToolPane::Find | ToolPane::ProjectServer | ToolPane::Vault | ToolPane::Plugins | ToolPane::Assistant | ToolPane::Simulation | ToolPane::PlcProgram | ToolPane::Lighting | ToolPane::PageProperties)
     }
 
     /// Tools open as floating windows, so that it is clear what a button opened; the
@@ -191,7 +200,7 @@ impl ToolPane {
         use ToolPane as T;
         match self {
             T::Reports | T::Tables | T::PlcHardware | T::Harnesses | T::FieldWiring | T::Buildings | T::Compare | T::ImportPreview | T::Preplanning | T::SingleLine | T::Process | T::Electrical | T::Inspection | T::Integration | T::Projects | T::SymbolEditor | T::Forms | T::Parts | T::DataPortal => [960.0, 640.0],
-            T::Help | T::Potentials | T::Plugs | T::ProjectServer | T::Vault | T::Plugins | T::Assistant | T::Simulation | T::PlcProgram => [480.0, 560.0],
+            T::Help | T::Potentials | T::Plugs | T::ProjectServer | T::Vault | T::Plugins | T::Assistant | T::Simulation | T::PlcProgram | T::Lighting => [480.0, 560.0],
             T::PageProperties => [480.0, 640.0],
             _ => [720.0, 500.0],
         }
@@ -218,6 +227,8 @@ pub enum Pane {
     WiringChecklist,
     /// Wiring and mounting assistant: the 3D view with the current step.
     WiringWorkbench,
+    /// Lighting: the rooms of a level with the calculated light as a map.
+    LightingView,
     /// The page of the project `n` (not the first one) in a window of its own; closing the
     /// window closes the project (`crate::projects`).
     Project(u32),
@@ -242,7 +253,7 @@ impl Pane {
         let mut v = vec![Pane::Page];
         v.extend(LeftTab::ALL.map(Pane::Navigator));
         v.extend([Pane::Library, Pane::Properties]);
-        v.extend([Pane::LayoutSpaces, Pane::LayoutView, Pane::LayoutProperties, Pane::WiringChecklist, Pane::WiringWorkbench]);
+        v.extend([Pane::LayoutSpaces, Pane::LayoutView, Pane::LayoutProperties, Pane::WiringChecklist, Pane::WiringWorkbench, Pane::LightingView]);
         v.extend(ToolPane::ALL.map(Pane::Tool));
         v
     }
@@ -595,6 +606,7 @@ pub fn menu_groups() -> Vec<(&'static str, Vec<Pane>)> {
         (tr_const!("Page, Insert center and properties"), vec![Pane::Page, Pane::Library, Pane::Properties, Pane::Tool(T::PageProperties), Pane::Tool(T::Find)]),
         (tr_const!("Panel layout"), vec![Pane::LayoutSpaces, Pane::LayoutView, Pane::LayoutProperties, Pane::Tool(T::Buildings)]),
         (tr_const!("Wiring and mounting"), vec![Pane::WiringChecklist, Pane::WiringWorkbench]),
+        (tr_const!("Lighting"), vec![Pane::LightingView, Pane::Tool(T::Lighting), Pane::Tool(T::LightingResults), Pane::Tool(T::LightingYear)]),
         (tr_const!("Devices"), tools(&[T::TerminalStrips, T::Plugs, T::PlcOverview, T::PlcHardware, T::Structure, T::Preplanning, T::SingleLine])),
         (tr_const!("Connections"), tools(&[T::Cables, T::Potentials, T::Harnesses, T::FieldWiring])),
         (
@@ -745,6 +757,15 @@ pub fn default_tree_for(workspace: Workspace) -> Tree<Pane> {
             let center = linear(&mut tiles, LinearDir::Vertical, &[(page, 3.0), (timing, 1.0)]);
             let control = tabs(&mut tiles, &[Pane::Tool(ToolPane::Simulation), Pane::Tool(ToolPane::PlcProgram)]);
             linear(&mut tiles, LinearDir::Horizontal, &[(nav, 230.0), (center, 910.0), (control, 340.0)])
+        }
+        Workspace::Lighting => {
+            // Luminaires are placed in the layout space, a tab beside the lighting view.
+            let nav = tabs(&mut tiles, &[Pane::LayoutSpaces, Pane::Navigator(LeftTab::Devices)]);
+            let view = tabs(&mut tiles, &[Pane::LightingView, Pane::LayoutView]);
+            let results = tabs(&mut tiles, &[Pane::Tool(ToolPane::LightingResults), Pane::Navigator(LeftTab::Check)]);
+            let center = linear(&mut tiles, LinearDir::Vertical, &[(view, 4.0), (results, 1.0)]);
+            let data = tabs(&mut tiles, &[Pane::Tool(ToolPane::Lighting)]);
+            linear(&mut tiles, LinearDir::Horizontal, &[(nav, 250.0), (center, 900.0), (data, 320.0)])
         }
     };
     Tree::new(egui::Id::unique(("dock", workspace.key())), root, tiles)

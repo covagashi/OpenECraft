@@ -296,3 +296,22 @@ fn the_separator_is_kept_in_the_project_file() {
     assert_eq!(back.page_separator.as_deref(), Some(""));
     assert!(!serde_json::to_string(&Project::default().structures).unwrap().contains("page_separator"));
 }
+
+#[test]
+fn a_placed_section_keeps_its_number_at_the_front_and_at_the_end() {
+    let (mut prj, a, b) = project();
+    let c = add(&mut prj, 0, "Controls");
+    let d = add(&mut prj, 0, "Field");
+    place_section(&mut prj, d, 0, Some(a)).unwrap();
+    assert_eq!(children(&prj, 0), [d, a, c]);
+    assert_eq!([d, a, c].map(|s| full_number(&prj, s)), ["3", "1", "2"]);
+    // To the end of the top level; its subsection and pages keep their names.
+    place_section(&mut prj, a, 0, None).unwrap();
+    assert_eq!(children(&prj, 0), [d, c, a]);
+    assert_eq!(names(&prj), ["1", "1.1", "1.2", "1.1.1"]);
+    // Into another section the number stays when it is free there.
+    place_section(&mut prj, b, c, None).unwrap();
+    assert_eq!(full_number(&prj, b), "2.1");
+    assert_eq!(names(&prj), ["1", "2.1.1", "1.1", "1.2"]);
+    assert!(place_section(&mut prj, c, b, None).is_err());
+}

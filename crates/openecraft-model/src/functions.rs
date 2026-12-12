@@ -120,6 +120,24 @@ impl FunctionDef {
             None => (builtin_through(&self.symbol), true),
         }
     }
+
+    /// The potential continues through the poles of the function ([`FunctionDef::pass_potential`]):
+    /// as set on the definition, else as its kind has it ([`passes_potential_by_default`]).
+    pub fn passes_potential(&self) -> bool {
+        self.pass_potential.unwrap_or_else(|| passes_potential_by_default(self.kind))
+    }
+}
+
+/// Whether the potential continues through the poles of a function of the kind unless its
+/// definition says otherwise: protective devices, main switches and main contacts, the
+/// primary of a current transformer and meters (through the pairs the current passes
+/// through); the wire after a circuit breaker is still L1 for the reader.
+pub fn passes_potential_by_default(kind: FnKind) -> bool {
+    use FnKind as K;
+    matches!(
+        kind,
+        K::Breaker1 | K::Breaker2 | K::Breaker3 | K::Breaker4 | K::ResidualCurrent | K::MotorProtection | K::Overload | K::Fuse | K::Fuse3 | K::Disconnector3 | K::MainContacts3 | K::MainContacts4 | K::MainContact | K::CurrentTransformer | K::Meter
+    )
 }
 
 type Row = (&'static str, &'static str, FnCategory, FnKind, &'static str, &'static [&'static str], &'static str);
@@ -363,6 +381,41 @@ pub fn follow_through(base: &FunctionDef, d: &mut FunctionDef) {
 /// points ([`through_points`]); pairs that do not fit are not used.
 pub fn fitting_pairs(prj: &Project, d: &FunctionDef) -> bool {
     d.through.is_none() || check_through(d.through.as_deref().unwrap_or_default(), &through_points(prj, d)).is_ok()
+}
+
+/// The other end of the primary of a current transformer (P1 ↔ P2): the conductor
+/// passes through it.
+pub fn primary_partner(s: &SymbolInst, pin: usize) -> Option<usize> {
+    (pin < 2 && s.pins.len() >= 2 && crate::parts::kind_of_symbol(&s.sym) == Some(FnKind::CurrentTransformer)).then(|| 1 - pin)
+}
+
+/// The other connection point of a pair the current passes through as the function
+/// definition of the symbol declares them ([`FunctionDef::through`]:
+/// a direct energy meter 1 ↔ 2 … N ↔ N'). A pair of its own names connection points by the
+/// designations of the definition, without them by the labels of the symbol, as the
+/// definition checks them ([`through_points`]); inherited pairs name the labels
+/// of the placed symbol. The placed symbol's own designations do not matter, a pair to a
+/// connection point the placed symbol lacks joins nothing, and pairs of its own that do not
+/// fit the definition ([`fitting_pairs`]) join none.
+pub fn declared_partner(prj: &Project, s: &SymbolInst, pin: usize) -> Option<usize> {
+    let d = of_symbol(prj, s).filter(|d| fitting_pairs(prj, d))?;
+    let mut pairs = d.through_pairs(&s.sym).peekable();
+    pairs.peek()?;
+    let def = prj.symbol(&s.sym)?;
+    let index = |name: &str| {
+        let i = if d.pins.trim().is_empty() || d.through.is_none() { def.pins.iter().position(|p| p.label == name) } else { d.pins.split_whitespace().position(|p| p == name) };
+        i.filter(|&i| i < def.pins.len())
+    };
+    pairs.find_map(|(a, b)| {
+        let (a, b) = (index(a)?, index(b)?);
+        if a == pin {
+            Some(b)
+        } else if b == pin {
+            Some(a)
+        } else {
+            None
+        }
+    })
 }
 
 /// The built-in function definitions.
