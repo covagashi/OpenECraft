@@ -171,7 +171,7 @@ Name of the importer (default: chosen by the extension)	Nome dell'importatore (p
 Name of the knowledge vault (default Vault)	Nome del vault (predefinito Vault)
 Name of the scheme to choose; none = the letters of the symbols, unchecked	Nome dello schema da scegliere; none = le lettere dei simboli, non verificate
 Name of the template (default: its template name, otherwise the project name)	Nome del modello (predefinito: il suo nome di modello, altrimenti il nome del progetto)
-Name of the workspace	Nome dell'area di lavoro
+Name of the workspace	Nome per l'area di lavoro
 Names of the workspaces, separated by commas (default: all)	Nomi delle aree di lavoro, separati da virgole (predefinito: tutte)
 New accounts wait for the approval of an administrator (true) or sign in at once (false)	I nuovi account attendono l'approvazione di un amministratore (true) o accedono subito (false)
 New file name (save as)	Nuovo nome file (salva con nome)

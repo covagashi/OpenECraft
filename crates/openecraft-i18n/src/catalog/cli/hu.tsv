@@ -171,7 +171,7 @@ Name of the importer (default: chosen by the extension)	Az importáló neve (ala
 Name of the knowledge vault (default Vault)	A vault neve (alapértelmezés: Vault)
 Name of the scheme to choose; none = the letters of the symbols, unchecked	A választandó séma neve; none = a szimbólumok betűi, ellenőrzés nélkül
 Name of the template (default: its template name, otherwise the project name)	A sablon neve (alapértelmezett: a sablonneve, különben a projekt neve)
-Name of the workspace	A munkaterület neve
+Name of the workspace	Munkaterület neve
 Names of the workspaces, separated by commas (default: all)	A munkaterületek nevei vesszővel elválasztva (alapértelmezés: mind)
 New accounts wait for the approval of an administrator (true) or sign in at once (false)	Az új fiókok rendszergazdai jóváhagyásra várnak (true), vagy azonnal bejelentkeznek (false)
 New file name (save as)	Új fájlnév (mentés másként)

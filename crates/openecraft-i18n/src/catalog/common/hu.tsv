@@ -468,7 +468,7 @@ No title block named {}	Nincs {} nevű szövegmező
 No title block of the project named {}	A projektben nincs {} nevű szövegmező
 No user defined property {}	Nincs ilyen felhasználói tulajdonság: {}
 No wire with id {}	Nincs {} azonosítójú vezeték
-No workspace named {}	Nincs {} nevű munkaterület
+No workspace named {}	Nincs ilyen nevű munkaterület: {}
 Nominal size	Névleges méret
 None	Nincs
 Not OK	Nem OK

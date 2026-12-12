@@ -171,7 +171,7 @@ Name of the importer (default: chosen by the extension)	Nazwa importera (domyśl
 Name of the knowledge vault (default Vault)	Nazwa magazynu Vault (domyślnie Vault)
 Name of the scheme to choose; none = the letters of the symbols, unchecked	Nazwa wybieranego systemu; none = litery symboli, bez kontroli
 Name of the template (default: its template name, otherwise the project name)	Nazwa szablonu (domyślnie: jego nazwa szablonu, w przeciwnym razie nazwa projektu)
-Name of the workspace	Nazwa obszaru roboczego
+Name of the workspace	Nazwa dla obszaru roboczego
 Names of the workspaces, separated by commas (default: all)	Nazwy obszarów roboczych, oddzielone przecinkami (domyślnie: wszystkie)
 New accounts wait for the approval of an administrator (true) or sign in at once (false)	Nowe konta czekają na zatwierdzenie przez administratora (true) lub logują się od razu (false)
 New file name (save as)	Nowa nazwa pliku (zapisz jako)

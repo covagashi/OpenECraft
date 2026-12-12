@@ -171,7 +171,7 @@ Name of the importer (default: chosen by the extension)	Importørens navn (stand
 Name of the knowledge vault (default Vault)	Navnet på vaulten (standard Vault)
 Name of the scheme to choose; none = the letters of the symbols, unchecked	Navn på skemaet, der vælges; none = symbolernes bogstaver, ukontrolleret
 Name of the template (default: its template name, otherwise the project name)	Skabelonens navn (standard: dens skabelonnavn, ellers projektnavnet)
-Name of the workspace	Arbejdsområdets navn
+Name of the workspace	Navn på arbejdsområdet
 Names of the workspaces, separated by commas (default: all)	Arbejdsområdernes navne, adskilt af kommaer (standard: alle)
 New accounts wait for the approval of an administrator (true) or sign in at once (false)	Nye konti venter på godkendelse af en administrator (true) eller logger på med det samme (false)
 New file name (save as)	Nyt filnavn (gem som)

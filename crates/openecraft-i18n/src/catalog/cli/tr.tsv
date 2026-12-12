@@ -171,7 +171,7 @@ Name of the importer (default: chosen by the extension)	İçe aktarıcının ad�
 Name of the knowledge vault (default Vault)	Bilgi kasasının adı (varsayılan Vault)
 Name of the scheme to choose; none = the letters of the symbols, unchecked	Seçilecek düzenin adı; none = sembollerin harfleri, denetlenmez
 Name of the template (default: its template name, otherwise the project name)	Şablonun adı (varsayılan: şablon adı, yoksa proje adı)
-Name of the workspace	Çalışma alanının adı
+Name of the workspace	Çalışma alanı adı
 Names of the workspaces, separated by commas (default: all)	Virgülle ayrılmış çalışma alanı adları (varsayılan: tümü)
 New accounts wait for the approval of an administrator (true) or sign in at once (false)	Yeni hesaplar bir yöneticinin onayını bekler (true) veya hemen oturum açar (false)
 New file name (save as)	Yeni dosya adı (farklı kaydet)
