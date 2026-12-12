@@ -85,12 +85,14 @@ fn undo_analyses_the_project_before_the_panes_read_it() {
     }
     // A socket outlet put into a room and into the schematic of a circuit.
     let breaker = inst::breakers(&app.session.prj, &app.session.analysis.netlist).into_iter().next().expect("breaker").tag;
-    let prj = app.session.prj.legacy_mut();
-    let ri = prj.layout.enclosures.iter().position(|e| e.is_room()).expect("room");
-    let (lo, _) = openecraft_core::panel::bounds(&openecraft_core::panel::outline(&prj.layout.enclosures[ri]));
-    let q = openecraft_core::panel::site_poses(prj)[ri].apply([lo[0] + 10.0, 0.0, lo[1] + 1000.0]);
-    let id = inst::place_at(prj, ri, "GEN.SOCKET-F-UP", [q[0], q[2]], None).expect("placed");
-    inst::into_schematic(prj, &breaker, id, &inst::Options::default()).expect("in the schematic");
+    {
+        let mut prj = app.session.prj.test_edit();
+        let ri = prj.layout.enclosures.iter().position(|e| e.is_room()).expect("room");
+        let (lo, _) = openecraft_core::panel::bounds(&openecraft_core::panel::outline(&prj.layout.enclosures[ri]));
+        let q = openecraft_core::panel::site_poses(&prj)[ri].apply([lo[0] + 10.0, 0.0, lo[1] + 1000.0]);
+        let id = inst::place_at(&mut prj, ri, "GEN.SOCKET-F-UP", [q[0], q[2]], None).expect("placed");
+        inst::into_schematic(&mut prj, &breaker, id, &inst::Options::default()).expect("in the schematic");
+    }
     app.session.commit(true);
     app.session.refresh(&app.plugins, false);
     app.run(&ctx, Cmd::Undo);
@@ -115,12 +117,14 @@ fn undo_from_the_ribbon_leaves_the_device_index_to_the_next_frame() {
     let devices = |app: &App| app.session.index.devices.keys().cloned().collect::<Vec<String>>();
     let before = devices(&app);
     let breaker = inst::breakers(&app.session.prj, &app.session.analysis.netlist).into_iter().next().expect("breaker").tag;
-    let prj = app.session.prj.legacy_mut();
-    let ri = prj.layout.enclosures.iter().position(|e| e.is_room()).expect("room");
-    let (lo, _) = openecraft_core::panel::bounds(&openecraft_core::panel::outline(&prj.layout.enclosures[ri]));
-    let q = openecraft_core::panel::site_poses(prj)[ri].apply([lo[0] + 10.0, 0.0, lo[1] + 1000.0]);
-    let id = inst::place_at(prj, ri, "GEN.SOCKET-F-UP", [q[0], q[2]], None).expect("placed");
-    inst::into_schematic(prj, &breaker, id, &inst::Options::default()).expect("in the schematic");
+    {
+        let mut prj = app.session.prj.test_edit();
+        let ri = prj.layout.enclosures.iter().position(|e| e.is_room()).expect("room");
+        let (lo, _) = openecraft_core::panel::bounds(&openecraft_core::panel::outline(&prj.layout.enclosures[ri]));
+        let q = openecraft_core::panel::site_poses(&prj)[ri].apply([lo[0] + 10.0, 0.0, lo[1] + 1000.0]);
+        let id = inst::place_at(&mut prj, ri, "GEN.SOCKET-F-UP", [q[0], q[2]], None).expect("placed");
+        inst::into_schematic(&mut prj, &breaker, id, &inst::Options::default()).expect("in the schematic");
+    }
     app.session.commit(true);
     app.session.refresh(&app.plugins, false);
     let placed = devices(&app);
@@ -410,7 +414,7 @@ fn the_page_commands_are_one_named_step_each() {
 fn a_refused_page_command_changes_nothing() {
     let (mut app, ctx) = app_with(openecraft_core::sample::demo_project());
     // A released page.
-    app.session.prj.legacy_mut().pages[1].locked = true;
+    app.session.prj.test_edit().pages[1].locked = true;
     app.session = crate::session::Session::new(snapshot(&app), None);
     changes_nothing(&mut app, "deleting a released page", |app| app.delete_page(&ctx, 1));
     // The last page.
@@ -484,7 +488,7 @@ fn the_drawing_commands_are_one_named_step_each() {
     // The symbols of a page of the demo with its wires taken away: connected again.
     let (mut app, ctx) = app_with(openecraft_core::sample::demo_project());
     let page = app.session.prj.pages.iter().position(|pg| !pg.symbols.is_empty() && !pg.wires.is_empty()).unwrap();
-    app.session.prj.legacy_mut().pages[page].wires.clear();
+    app.session.prj.test_edit().pages[page].wires.clear();
     app.session = crate::session::Session::new(snapshot(&app), None);
     app.session.page = page;
     app.editor.selection = app.session.prj.pages[page].symbols.iter().map(|s| s.id).collect();
@@ -599,4 +603,112 @@ fn every_menu_of_the_layout_space_writes_one_named_step() {
     changes_nothing(&mut app, "a plane of a cabinet that is gone", |app| run(app, MenuWrite::AddPlane { enclosure: 99, kind: PlaneKind::Plate, base: Face::Plate }));
     assert_eq!(panel_state(&app), shown, "a refused menu changed the panel");
     no_step(&mut app, "a menu not clicked", |app| app.layout_menu_write(&ctx, None));
+}
+
+/// Issue #851: the pages marked in the page list are duplicated, or copied with Ctrl+C there and
+/// pasted after the current page with Ctrl+V, as one named step each; also where page ids and
+/// names repeat (old projects).
+#[test]
+fn pages_are_duplicated_copied_and_pasted_by_their_place() {
+    let projects = [
+        ("the demo", demo_with(|_| {})),
+        ("repeated ids", demo_with(|prj| prj.pages.iter_mut().for_each(|pg| pg.id = 0))),
+        ("a name used twice", demo_with(|prj| prj.pages[1].name = prj.pages[0].name.clone())),
+    ];
+    for (what, (prj, page)) in projects {
+        let (mut app, ctx) = app_with(prj);
+        let pages = app.session.prj.pages.len();
+        app.session.page = page;
+        assert_eq!(app.chosen_pages(), vec![page], "{what}");
+        one_named_step(&mut app, "duplicate_pages", |app| app.exec(&ctx, Cmd::DuplicatePage));
+        assert_eq!(app.session.prj.pages.len(), pages + 1, "{what}");
+        assert_eq!(app.session.page, page + 1, "{what}: the copy is shown");
+        assert_eq!(app.session.prj.pages[page + 1].symbols.len(), app.session.prj.pages[page].symbols.len(), "{what}");
+        assert_ne!(app.session.prj.pages[page + 1].name, app.session.prj.pages[page].name, "{what}");
+
+        // Ctrl+C and Ctrl+V while the page list is worked in: two marked pages after the current one.
+        let copied: Vec<usize> = (0..app.session.prj.pages.len()).filter(|&i| openecraft_core::transfer::copies(app.session.prj.pages[i].kind)).take(2).collect();
+        let (a, b) = (copied[0], copied[1]);
+        app.session.page = a;
+        let rows: Vec<usize> = (0..app.session.prj.pages.len()).collect();
+        app.page_marks.click(b, a, app.page_stamp(), &rows, true, false);
+        assert_eq!(app.chosen_pages(), vec![a, b], "{what}");
+        app.show_pane(Pane::Navigator(LeftTab::Pages));
+        app.active_pane = Some(Pane::Navigator(LeftTab::Pages));
+        let key = |app: &mut App, event: egui::Event| {
+            ctx.run_ui(egui::RawInput { events: vec![event], ..Default::default() }, |ui| app.command_keys(ui.ctx())).textures_delta.clear();
+        };
+        no_step(&mut app, "copying pages", |app| key(app, egui::Event::Copy));
+        assert!(app.page_clip.is_some(), "{what}");
+        let count = app.session.prj.pages.len();
+        app.session.page = count - 1;
+        let text = app.page_clip.as_ref().unwrap().text.clone();
+        one_named_step(&mut app, "paste_pages", |app| key(app, egui::Event::Paste(text)));
+        assert_eq!(app.session.prj.pages.len(), count + 2, "{what}");
+        assert_eq!(app.session.prj.pages[count].description, app.session.prj.pages[a].description, "{what}");
+        assert_eq!(app.session.prj.pages[count + 1].description, app.session.prj.pages[b].description, "{what}");
+    }
+}
+
+/// Runs the keys of the commands with `events` in one frame; the events left for the page.
+fn keys_left(app: &mut App, ctx: &egui::Context, events: Vec<egui::Event>) -> Vec<egui::Event> {
+    let mut left = Vec::new();
+    ctx.run_ui(egui::RawInput { events, ..Default::default() }, |ui| {
+        app.command_keys(ui.ctx());
+        left = ui.input(|i| i.events.clone());
+    })
+    .textures_delta
+    .clear();
+    left
+}
+
+/// Ctrl+C and Ctrl+V of objects stay with the page after a click into the page list: a
+/// paste takes pages only while the clipboard holds what Copy pages put there, and a page
+/// list that is not shown takes no key.
+#[test]
+fn objects_copied_after_pages_are_pasted_as_objects_from_the_page_list() {
+    let (prj, page) = demo_with(|_| {});
+    let (mut app, ctx) = app_with(prj);
+    let list = Pane::Navigator(LeftTab::Pages);
+    app.show_pane(list);
+    app.session.page = page;
+    app.active_pane = Some(list);
+    assert!(keys_left(&mut app, &ctx, vec![egui::Event::Copy]).is_empty(), "Ctrl+C in the page list copies pages");
+    assert!(app.page_clip.is_some());
+    // Objects copied since: their text is on the clipboard, and Ctrl+V in the page list pastes them.
+    app.editor.selection = app.session.prj.pages[page].symbols.iter().map(|s| s.id).collect();
+    app.exec(&ctx, Cmd::Copy);
+    let text = app.editor.clip_text.clone();
+    assert!(!app.pastes_pages(&text));
+    let mut left = Vec::new();
+    no_step(&mut app, "a paste of objects in the page list", |app| left = keys_left(app, &ctx, vec![egui::Event::Paste(text.clone())]));
+    assert_eq!(left, vec![egui::Event::Paste(text)], "left for the page editor");
+    // The page list hidden: Ctrl+C stays with the page too.
+    crate::dock::close(&mut app.dock, list);
+    assert_eq!(keys_left(&mut app, &ctx, vec![egui::Event::Copy]), vec![egui::Event::Copy]);
+}
+
+/// Pages pasted after another project was opened in the window: the paths of their reference
+/// drawings follow the folder of the new project (decided by folder, not by window).
+#[test]
+fn pages_pasted_into_a_project_of_another_folder_rebase_their_reference_drawings() {
+    let mut prj = openecraft_core::sample::demo_project();
+    let id = prj.new_id();
+    let page = prj.pages.iter().position(|pg| openecraft_core::transfer::copies(pg.kind)).unwrap();
+    prj.pages[page].graphics_mut().ref_drawings_mut().push(openecraft_core::model::RefDrawing { id, path: "plans/floor.dxf".into(), ..Default::default() });
+    let (mut app, ctx) = app_with(prj.clone());
+    let base = std::env::temp_dir().join("openecraft-page-paste");
+    app.session.file_name = Some(base.join("a").join("one.oec").display().to_string());
+    app.session.page = page;
+    app.copy_pages(&ctx);
+    // The same folder: the path stays.
+    app.paste_pages(&ctx);
+    assert_eq!(app.session.prj.pages[page + 1].graphics().ref_drawings()[0].path, "plans/floor.dxf");
+    // File › Open of a project in another folder, in the same window.
+    app.replace_project(prj, Some(base.join("b").join("two.oec").display().to_string()));
+    app.session.page = page;
+    app.paste_pages(&ctx);
+    let path = &app.session.prj.pages[page + 1].graphics().ref_drawings()[0].path;
+    assert_ne!(path, "plans/floor.dxf");
+    assert!(path.replace('\\', "/").ends_with("a/plans/floor.dxf"), "{path}");
 }

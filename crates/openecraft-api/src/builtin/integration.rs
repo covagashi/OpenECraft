@@ -286,12 +286,20 @@ pub fn import_kicad_board(prj: &mut Project, a: &Args) -> Result<Value, String> 
 }
 
 pub fn import_kicad_symbols(prj: &mut Project, a: &Args) -> Result<Value, String> {
-    let symbols = kicad::sym::import(a.req("symbols"), a.str("library").unwrap_or_default())?;
+    let kicad::sym::Imported { symbols, mut lost, scale } = kicad::sym::read(a.req("symbols"), a.str("library").unwrap_or_default())?;
     let keys: Vec<String> = symbols.iter().map(|u| u.key.clone()).collect();
-    // What the symbol editor would report: a symbol with a problem needs a look there.
-    let problems: Vec<Value> = symbols.iter().map(|u| (u, openecraft_core::symlib::problems(u))).filter(|(_, p)| !p.is_empty()).map(|(u, p)| json!({ "key": u.key, "problems": p })).collect();
+    // What the symbol editor would report: a symbol with a problem needs a look there;
+    // and what the symbol does not keep of the one of KiCad (a dotted line).
+    let problems: Vec<Value> = symbols
+        .iter()
+        .map(|u| (u, [openecraft_core::symlib::problems(u), lost.remove(&u.key).unwrap_or_default()].concat()))
+        .filter(|(_, p)| !p.is_empty())
+        .map(|(u, p)| json!({ "key": u.key, "problems": p }))
+        .collect();
     let (added, replaced) = openecraft_core::symlib::merge(&mut prj.symbols, openecraft_core::symlib::SymbolLibrary { symbols });
-    Ok(json!({ "added": added, "replaced": replaced, "keys": keys, "problems": problems }))
+    // Millimetres here for a millimetre of the library: pins on KiCad's 1.27 mm grid land on the 4 mm grid.
+    let scale = (f64::from(scale) * 1e4).round() / 1e4;
+    Ok(json!({ "added": added, "replaced": replaced, "keys": keys, "problems": problems, "scale": scale }))
 }
 
 #[cfg(test)]

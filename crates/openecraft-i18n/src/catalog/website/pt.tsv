@@ -2,7 +2,6 @@
 20 languages, switched while working: menus, generated reports and check messages follow at once.	20 idiomas, trocados durante o trabalho: menus, relatórios gerados e mensagens de verificação acompanham na hora.
 2009, one letter	2009, uma letra
 2009, two letters	2009, duas letras
-3D	3D
 3D models	Modelos 3D
 A click in a room puts them on the nearest wall at their mounting height or on the ceiling, drawn with the symbols of installation plans after IEC 60617-11.	Um clique em uma sala os coloca na parede mais próxima, na sua altura de montagem, ou no teto, desenhados com os símbolos das plantas de instalação conforme a IEC 60617-11.
 A code has up to three letters: the main class, a subclass and a class below it, as in B, BG and BGB for a position switch. A tag may use the level that is precise enough.	Um código tem até três letras: a classe principal, uma subclasse e uma classe abaixo dela, como em B, BG e BGB para uma chave de posição. Um identificador pode usar o nível que for preciso o suficiente.
@@ -41,7 +40,6 @@ Building installation	Instalações prediais
 Built for scripts and AI agents	Feito para scripts e agentes de IA
 Cable diagrams	Diagramas de cabos
 Cable length and voltage drop	Comprimento de cabo e queda de tensão
-Calculate	Calcular
 Calculate the voltage drop	Calcular a queda de tensão
 Can OpenECraft open EPLAN projects?	O OpenECraft pode abrir projetos do EPLAN?
 Can scripts and AI agents work with OpenECraft?	Scripts e agentes de IA podem trabalhar com o OpenECraft?

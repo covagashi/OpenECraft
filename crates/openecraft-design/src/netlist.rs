@@ -630,7 +630,7 @@ pub fn connections(prj: &Project, nl: &Netlist, open: &Netlist) -> Vec<Connectio
             let scoped = route.filter(|r| !r.is_empty()).map(|wires| Net {wires:wires.clone(),..Default::default()});
             let physical = scoped.as_ref().unwrap_or(net);
             let wires = crate::wirenum::wires_of(prj, physical);
-            let props = crate::potentials::props_of(prj, nl, physical);
+            let props = crate::potentials::props_at(prj, nl, physical, pair);
             let (color,cross_section) = (props.color,props.cross_section);
             let at_pin = |p: PinRef| -> Option<String> {
                 let s = &prj.pages[p.page].symbols[p.sym];

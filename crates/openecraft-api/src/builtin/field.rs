@@ -5,7 +5,7 @@
 use crate::builtin::common::{int_in, num_in, NO_MAX};
 use crate::params::{optional, param, Args, Kind};
 use crate::{Ctx, Info, Plugin, Registry};
-use super::{add_commands, add_ctx_commands, info, CtxSpec, Spec};
+use super::{add_ctx_commands, info, CtxSpec};
 use openecraft_core::analysis::Analysis;
 use openecraft_core::field::{self, Accessory, AccessoryKind, Bond, BondKind, Field, Node, Outline, Place, Segment, SegmentKind};
 use openecraft_core::routing3d::Class;
@@ -20,13 +20,9 @@ impl Plugin for FieldWiring {
     }
 
     fn register(&self, reg: &mut Registry) -> Result<(), String> {
-        add_commands(reg, COMMANDS)?;
         add_ctx_commands(reg, CTX_COMMANDS)
     }
 }
-
-pub static COMMANDS: &[Spec] = &[
-];
 
 /// The commands that change the project, through a [`Ctx`].
 pub static CTX_COMMANDS: &[CtxSpec] = &[

@@ -7,16 +7,30 @@ Comment les liaisons reçoivent leur câble, leur couleur, leur section et leur 
 **Définitions de potentiel** (*Liaisons › Potentiels…*) : type (L, N, PE, DC +/-, signal),
 tension, couleur de fil (codes IEC 60757) et section par potentiel ; préréglages
 IEC 60204-1 (machines, nouveaux projets) et IEC 60445 (couleurs des phases). Les fils
-sans couleur / section propre les prennent du potentiel de leur liaison
+sans couleur / section propre les prennent d'un fil dessiné relié à eux (ou prolongé
+par un point d'interruption), sinon du potentiel de leur liaison
 (aussi derrière des bornes), sinon de la valeur par défaut du projet pour les liaisons
-sans potentiel défini ; les conducteurs de câble gardent les valeurs du câble. Les
-propriétés du fil montrent la valeur automatique et d'où elle vient ; les listes de fils,
+sans potentiel défini ; les conducteurs de câble gardent les valeurs du câble.
+Une liaison sans potentiel propre prend celui d'avant les pôles d'un appareil (jamais un conducteur de protection) dont la
+définition de fonction le transmet (*Le potentiel traverse les pôles* : par défaut
+disjoncteurs, fusibles, interrupteurs différentiels, disjoncteurs-moteurs, relais de
+surcharge, interrupteurs principaux et contacts principaux, un compteur par les paires
+que le courant traverse), de sorte que le fil après un disjoncteur reste L1 ; les valeurs
+saisies à la main y sont celles de la dérivation et ne sont pas signalées comme des écarts.
+Les propriétés du fil montrent la valeur automatique et d'où elle vient ; les listes de fils,
 le câblage de l'armoire, le remplissage des goulottes, les embouts, les faisceaux et le
 marquage l'utilisent. La vérification signale le GNYE hors des conducteurs de protection
 et le PE dans d'autres couleurs, les valeurs manuelles qui diffèrent de la définition et
 les potentiels sans définition. *Affichage › Couleurs des fils* (enregistré avec le
 projet) dessine les fils dans leur couleur sur le schéma et dans l'export PDF / SVG ; les
 fils bicolores tels que GNYE sont dessinés en pointillé dans leur seconde couleur.
+Les *codes de couleur du projet* (dans la même fenêtre, ou `set_wire_color_code`)
+complètent ceux de l'IEC 60757, chacun avec son nom et la couleur dans laquelle il est
+dessiné, par exemple `LBU` bleu clair pour le neutre et `DBU` bleu foncé pour les circuits
+de commande DC ; ils sont acceptés partout où une couleur de fil l'est (fils, potentiels,
+valeur par défaut, deux couleurs telles que `WH/LBU`) et les listes de fils, les
+repères de fils et le marquage les affichent tels qu'ils sont écrits. Un code utilisé
+par des fils ou des potentiels ne peut pas être supprimé.
 
 ## Câbles
 

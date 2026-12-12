@@ -20,6 +20,9 @@ pub struct Table {
     pub targets: Vec<Option<(usize, u64)>>,
     /// Columns holding device tags (report pages may show only some of their aspects).
     pub tag_columns: Vec<usize>,
+    /// Columns listing device tags (separated by blanks or commas) whose every tag links
+    /// to the main function of its device on a report page; the rows then have no link.
+    pub device_link_columns: Vec<usize>,
     /// Column a report page may draw as a tree, with the depth of every row below the
     /// row it depends on (`depth`, one per row; empty: no tree).
     pub tree_column: Option<usize>,
@@ -27,6 +30,13 @@ pub struct Table {
     /// Columns the report has only because a form names them (the part data of the bill of
     /// materials): a form that chooses no columns does not show them.
     pub on_demand: Vec<usize>,
+    /// The last rows that sum the rows above them (the report's own totals, not data):
+    /// a report form leaves them out and adds the total row of its columns instead.
+    pub sum_rows: usize,
+    /// Columns whose values are in the unit that ends the cells of another column
+    /// (value column, unit column): prices in the currency of their unit price. Totals
+    /// add up the values of each unit apart.
+    pub units: Vec<(usize, usize)>,
 }
 
 impl Table {
@@ -58,9 +68,9 @@ impl Table {
         }
     }
 
-    /// The table without rows, with its tag and tree columns (for tables built from it).
+    /// The table without rows, with its tag, device link, tree, on-demand and unit columns (for tables built from it).
     pub fn clone_layout(&self) -> Table {
-        Table { tag_columns: self.tag_columns.clone(), tree_column: self.tree_column, on_demand: self.on_demand.clone(), ..Default::default() }
+        Table { tag_columns: self.tag_columns.clone(), device_link_columns: self.device_link_columns.clone(), tree_column: self.tree_column, on_demand: self.on_demand.clone(), units: self.units.clone(), ..Default::default() }
     }
 
     /// The headers in the current language.

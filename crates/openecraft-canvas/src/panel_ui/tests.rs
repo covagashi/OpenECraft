@@ -225,7 +225,7 @@ fn panel_items_rotate_during_a_move_and_keep_following_the_cursor() {
             events,
             ..Default::default()
         };
-        ctx.run_ui(input, |ui_| ui.front_view(ui_, prj, 0, an, &PartsDb::default())).textures_delta.clear();
+        ctx.run_ui(input, |ui_| ui.front_view(ui_, &mut openecraft_core::engine::CopyOnWrite::direct(prj), 0, an, &PartsDb::default())).textures_delta.clear();
     }
 
     for (shift, expected, (w, h), rotation, (expected_w, expected_h)) in [
@@ -915,7 +915,7 @@ fn room_frame(ui: &mut PanelUi, prj: &mut Project, an: &openecraft_core::analysi
     (ui.enclosure, ui.view) = (room, View::ThreeD);
     let ctx = egui::Context::default();
     let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(1200.0, 800.0))), ..Default::default() };
-    let mut out = ctx.run_ui(input, |ui_| ui.view_3d(ui_, prj, room, an));
+    let mut out = ctx.run_ui(input, |ui_| ui.view_3d(ui_, &mut openecraft_core::engine::CopyOnWrite::direct(prj), room, an));
     out.textures_delta.clear();
     let mut alpha = 255;
     let cube = egui::Rect::from_min_max(egui::pos2(1200.0 - ViewCube::full().size().x - 6.0, 0.0), egui::pos2(1200.0, ViewCube::full().size().y + 6.0));
@@ -945,7 +945,7 @@ fn the_camera_glides_to_a_standard_view_over_the_frames() {
     let ctx = egui::Context::default();
     for _ in 0..200 {
         let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(1200.0, 800.0))), predicted_dt: 1.0 / 60.0, ..Default::default() };
-        ctx.run_ui(input, |ui_| ui.view_3d(ui_, &mut prj, room, &an)).textures_delta.clear();
+        ctx.run_ui(input, |ui_| ui.view_3d(ui_, &mut openecraft_core::engine::CopyOnWrite::direct(&mut prj), room, &an)).textures_delta.clear();
         if ui.cam_goal.is_none() {
             break;
         }
@@ -973,7 +973,7 @@ fn the_view_cube_turns_the_camera_to_the_face_clicked() {
     events.extend((0..200).map(|_| vec![]));
     for ev in events {
         let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(1200.0, 800.0))), predicted_dt: 1.0 / 60.0, events: ev, ..Default::default() };
-        ctx.run_ui(input, |ui_| ui.view_3d(ui_, &mut prj, room, &an)).textures_delta.clear();
+        ctx.run_ui(input, |ui_| ui.view_3d(ui_, &mut openecraft_core::engine::CopyOnWrite::direct(&mut prj), room, &an)).textures_delta.clear();
     }
     assert!(ui.cam_goal.is_none(), "arrived");
     assert_eq!(ui.cam, Some(Orbit { yaw: 0.0, pitch: 0.0, ..start }), "seen from the front, nothing else changed");
@@ -1001,13 +1001,19 @@ fn walls_in_front_and_the_ceiling_can_be_left_out() {
 fn wires_take_their_own_colours() {
     let rgb = |c: [u8; 3]| Color32::from_rgb(c[0], c[1], c[2]);
     let blue = rgb(openecraft_core::potentials::color_rgb("BU").unwrap());
-    assert_eq!(wire_look("BU", false, false, false), (blue, None, 1.5));
+    assert_eq!(wire_look(WireColors::IEC, "BU", false, false, false), (blue, None, 1.5));
     let (green, yellow) = (rgb(openecraft_core::potentials::color_rgb("GN").unwrap()), rgb(openecraft_core::potentials::color_rgb("YE").unwrap()));
-    assert_eq!(wire_look("gn/ye", false, false, false), (green, Some(yellow), 1.5), "two colours: a stripe");
-    assert_eq!(wire_look("", false, false, false).0, WIRE_COLOR, "no colour code");
-    assert_eq!(wire_look("BU", true, false, false).0, WIRE_HIGHLIGHT);
-    assert_eq!(wire_look("BU", false, true, false).0, WIRE_DONE);
-    assert_eq!(wire_look("BU", false, false, true).0, blue.gamma_multiply(0.3), "dimmed while another is selected");
+    assert_eq!(wire_look(WireColors::IEC, "gn/ye", false, false, false), (green, Some(yellow), 1.5), "two colours: a stripe");
+    assert_eq!(wire_look(WireColors::IEC, "", false, false, false).0, WIRE_COLOR, "no colour code");
+    assert_eq!(wire_look(WireColors::IEC, "BU", true, false, false).0, WIRE_HIGHLIGHT);
+    assert_eq!(wire_look(WireColors::IEC, "BU", false, true, false).0, WIRE_DONE);
+    assert_eq!(wire_look(WireColors::IEC, "BU", false, false, true).0, blue.gamma_multiply(0.3), "dimmed while another is selected");
+    // A colour code of the project (issue #889), also as the stripe of two colours.
+    let own = [openecraft_core::potentials::ColorCode { code: "LBU".into(), name: "light blue".into(), rgb: [120, 190, 240] }];
+    let light = rgb([120, 190, 240]);
+    assert_eq!(wire_look(WireColors::new(&own), "LBU", false, false, false), (light, None, 1.5));
+    assert_eq!(wire_look(WireColors::new(&own), "WH/LBU", false, false, false).1, Some(light));
+    assert_eq!(wire_look(WireColors::IEC, "LBU", false, false, false).0, WIRE_COLOR, "unknown without the project");
 }
 
 #[test]
@@ -1021,7 +1027,7 @@ fn wires_in_3d_have_their_colour_and_size() {
     let frame = |ui: &mut PanelUi, prj: &mut Project| {
         let ctx = egui::Context::default();
         let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(1200.0, 800.0))), ..Default::default() };
-        let mut out = ctx.run_ui(input, |ui_| ui.view_3d(ui_, prj, e, &an));
+        let mut out = ctx.run_ui(input, |ui_| ui.view_3d(ui_, &mut openecraft_core::engine::CopyOnWrite::direct(prj), e, &an));
         out.textures_delta.clear();
         let mut seen = std::collections::HashSet::new();
         let mut widest = 0.0f32;
@@ -1052,7 +1058,7 @@ fn room_shapes(ui: &mut PanelUi, prj: &mut Project, an: &openecraft_core::analys
     }
     let ctx = egui::Context::default();
     let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(1200.0, 800.0))), ..Default::default() };
-    let mut out = ctx.run_ui(input, |ui_| ui.view_3d(ui_, prj, room, an));
+    let mut out = ctx.run_ui(input, |ui_| ui.view_3d(ui_, &mut openecraft_core::engine::CopyOnWrite::direct(prj), room, an));
     out.textures_delta.clear();
     out.shapes.into_iter().map(|s| s.shape).collect()
 }
@@ -1141,7 +1147,7 @@ fn clicking_in_the_3d_view_picks_from_the_scene_with_the_graphics_card_too() {
             let mut events = vec![egui::Event::PointerMoved(at)];
             events.extend(pressed.map(|pressed| egui::Event::PointerButton { pos: at, button: egui::PointerButton::Primary, pressed, modifiers: Default::default() }));
             let input = egui::RawInput { screen_rect: Some(rect), time: Some(t), events, ..Default::default() };
-            ctx.run_ui(input, |ui_| ui.view_3d(ui_, &mut prj, room, &an)).textures_delta.clear();
+            ctx.run_ui(input, |ui_| ui.view_3d(ui_, &mut openecraft_core::engine::CopyOnWrite::direct(&mut prj), room, &an)).textures_delta.clear();
         }
         assert!(ui.selection.contains(&id), "gpu {gpu_3d}");
     }
@@ -2094,7 +2100,7 @@ fn buildings_are_dragged_and_turned_in_the_edit_mode_of_the_site_plan() {
         let input = egui::RawInput { screen_rect: Some(rect), time: Some(t), events, ..Default::default() };
         ctx.run_ui(input, |ui_| {
             let (r, resp) = ui_.allocate_exact_size(rect.size(), egui::Sense::click_and_drag());
-            ui.site_tools(ui_, r, &resp, prj);
+            ui.site_tools(ui_, r, &resp, &mut openecraft_core::engine::CopyOnWrite::direct(prj));
         })
         .textures_delta
         .clear();
@@ -2283,7 +2289,7 @@ fn items_are_copied_and_pasted_where_they_are_clicked() {
             events,
             ..Default::default()
         };
-        ctx.run_ui(input, |ui_| ui.front_view(ui_, prj, 0, an, &PartsDb::default())).textures_delta.clear();
+        ctx.run_ui(input, |ui_| ui.front_view(ui_, &mut openecraft_core::engine::CopyOnWrite::direct(prj), 0, an, &PartsDb::default())).textures_delta.clear();
     }
     let button = |pos, button, pressed| egui::Event::PointerButton { pos, button, pressed, modifiers: Default::default() };
     let rail = PanelItem { id: 1, kind: ItemKind::Rail, x: 100.0, y: 100.0, w: 200.0, h: 35.0, ..Default::default() };
@@ -2363,7 +2369,7 @@ fn cut_items_leave_the_layout_and_devices_go_back_to_place() {
     let an = Analysis::build(&prj);
     ui.selection = BTreeSet::from([1]);
     let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(800.0, 600.0))), events: vec![egui::Event::Cut], ..Default::default() };
-    ctx.run_ui(input, |ui_| ui.front_view(ui_, &mut prj, 0, &an, &PartsDb::default())).textures_delta.clear();
+    ctx.run_ui(input, |ui_| ui.front_view(ui_, &mut openecraft_core::engine::CopyOnWrite::direct(&mut prj), 0, &an, &PartsDb::default())).textures_delta.clear();
     assert!(prj.layout.enclosures[0].items.is_empty());
     let clip = ui.clip.as_ref().expect("cut");
     let kinds: Vec<ItemKind> = clip.items.iter().map(|i| i.kind).collect();
@@ -2501,7 +2507,7 @@ fn zooming_in_3d_closes_in_on_the_enclosure_but_never_goes_through_it() {
         let mut ui = PanelUi { enclosure: ei, view: View::ThreeD, ..Default::default() };
         let ctx = egui::Context::default();
         let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(1200.0, 800.0))), ..Default::default() };
-        ctx.run_ui(input, |ui_| ui.view_3d(ui_, &mut prj, ei, &an)).textures_delta.clear();
+        ctx.run_ui(input, |ui_| ui.view_3d(ui_, &mut openecraft_core::engine::CopyOnWrite::direct(&mut prj), ei, &an)).textures_delta.clear();
         let scene = ui.scene.clone().unwrap();
         let f = 1000.0;
         for hide_front_walls in [false, true] {
@@ -2567,7 +2573,7 @@ fn points_move_on_the_face_they_are_seen_on() {
 fn a_control_point_is_added_on_a_cable_and_dragged_in_the_front_view() {
     fn frame(ctx: &egui::Context, ui: &mut PanelUi, prj: &mut Project, an: &Analysis, time: f64, events: Vec<egui::Event>) {
         let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(900.0, 1000.0))), time: Some(time), events, ..Default::default() };
-        ctx.run_ui(input, |ui_| ui.front_view(ui_, prj, 0, an, &PartsDb::default())).textures_delta.clear();
+        ctx.run_ui(input, |ui_| ui.front_view(ui_, &mut openecraft_core::engine::CopyOnWrite::direct(prj), 0, an, &PartsDb::default())).textures_delta.clear();
     }
     let button = |pos, button, pressed| egui::Event::PointerButton { pos, button, pressed, modifiers: Default::default() };
     let mut prj = openecraft_core::sample::demo_project();
@@ -2629,7 +2635,7 @@ fn a_control_point_is_added_on_a_wire_in_the_front_view() {
     let fm = prj.layout.enclosures[0].face_offset(Face::Plate);
     let at = egui::pos2((s[0].x + s[1].x) / 2.0 + fm.x, (s[0].y + s[1].y) / 2.0 + fm.y);
     for (time, events) in [(0.0, vec![egui::Event::PointerMoved(at)]), (0.1, vec![button(at, true)]), (0.2, vec![button(at, false)])] {
-        ctx.run_ui(input(time, events), |ui_| ui.front_view(ui_, &mut prj, 0, &an, &PartsDb::default())).textures_delta.clear();
+        ctx.run_ui(input(time, events), |ui_| ui.front_view(ui_, &mut openecraft_core::engine::CopyOnWrite::direct(&mut prj), 0, &an, &PartsDb::default())).textures_delta.clear();
     }
     // The wire under the pointer is selected and kept for the menu.
     let menu = ui.route_menu.clone().expect("a wire right-clicked");
@@ -2659,7 +2665,7 @@ fn a_control_point_goes_on_the_wire_chosen_in_a_duct_and_its_error_is_told() {
     let mut frame = |ui: &mut PanelUi, prj: &mut Project, an: &Analysis, events: Vec<egui::Event>| {
         time += 0.5;
         let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(900.0, 1000.0))), time: Some(time), events, ..Default::default() };
-        ctx.run_ui(input, |ui_| ui.front_view(ui_, prj, 0, an, &PartsDb::default())).textures_delta.clear();
+        ctx.run_ui(input, |ui_| ui.front_view(ui_, &mut openecraft_core::engine::CopyOnWrite::direct(prj), 0, an, &PartsDb::default())).textures_delta.clear();
     };
     let button = |pos, b, pressed| egui::Event::PointerButton { pos, button: b, pressed, modifiers: Default::default() };
     let click = |b| move |at| vec![vec![egui::Event::PointerMoved(at)], vec![button(at, b, true)], vec![button(at, b, false)]];
@@ -3405,14 +3411,14 @@ fn mounting_planes_are_placed_in_the_3d_view_and_moved_by_their_grips() {
     // Over the left wall the plane is only shown; a click there puts a partition
     // parallel to that wall and selects it.
     let wall = view([2.0, 400.0, 150.0]);
-    assert!(!ui.place_plane_3d(&painter, &mut prj, 0, &cab, Some(wall), false));
+    assert!(!ui.place_plane_3d(&painter, &mut openecraft_core::engine::CopyOnWrite::direct(&mut prj), 0, &cab, Some(wall), false));
     assert!(prj.layout.enclosures[0].planes.is_empty());
-    assert!(ui.place_plane_3d(&painter, &mut prj, 0, &cab, Some(wall), true));
+    assert!(ui.place_plane_3d(&painter, &mut openecraft_core::engine::CopyOnWrite::direct(&mut prj), 0, &cab, Some(wall), true));
     let pl = prj.layout.enclosures[0].planes[0].clone();
     assert_eq!((pl.kind, pl.base, ui.selected_plane, ui.tool.clone()), (PlaneKind::Partition, Face::Left, Some(pl.id), Tool::Select));
     // A click beside the cabinet places nothing.
     ui.set_tool(Tool::Plane(PlaneKind::Plate));
-    assert!(ui.place_plane_3d(&painter, &mut prj, 0, &cab, None, true));
+    assert!(ui.place_plane_3d(&painter, &mut openecraft_core::engine::CopyOnWrite::direct(&mut prj), 0, &cab, None, true));
     assert_eq!(prj.layout.enclosures[0].planes.len(), 1);
     ui.set_tool(Tool::Select);
     // A click on its sheet selects the plane, one beside it none.
@@ -3428,7 +3434,7 @@ fn mounting_planes_are_placed_in_the_3d_view_and_moved_by_their_grips() {
     // the sheet away from the left wall, in steps of the grid.
     let frame = |ui: &mut PanelUi, prj: &mut Project, events: Vec<egui::Event>| {
         let input = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1000.0, 800.0))), events, ..Default::default() };
-        ctx.run_ui(input, |area| ui.plane_3d(area, &area.painter().clone(), prj, 0, &cab)).drop_without_applying_deltas();
+        ctx.run_ui(input, |area| ui.plane_3d(area, &area.painter().clone(), &mut openecraft_core::engine::CopyOnWrite::direct(prj), 0, &cab)).drop_without_applying_deltas();
     };
     frame(&mut ui, &mut prj, Vec::new());
     assert_eq!(ui.plane_grips_3d.len(), 6);
@@ -3462,7 +3468,7 @@ fn the_tool_of_a_mounting_plane_outlines_it_under_the_pointer_and_a_click_places
     // The lines of one frame of the 3D view in the colour of the planes.
     let frame = |ui: &mut PanelUi, prj: &mut Project, events: Vec<egui::Event>| {
         let input = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1200.0, 800.0))), predicted_dt: 1.0 / 60.0, events, ..Default::default() };
-        let mut out = ctx.run_ui(input, |ui_| ui.view_3d(ui_, prj, 0, &an));
+        let mut out = ctx.run_ui(input, |ui_| ui.view_3d(ui_, &mut openecraft_core::engine::CopyOnWrite::direct(prj), 0, &an));
         out.textures_delta.clear();
         out.shapes.iter().filter(|s| matches!(&s.shape, egui::Shape::LineSegment { stroke, .. } if stroke.color == Color32::from_rgb(255, 150, 40))).count()
     };

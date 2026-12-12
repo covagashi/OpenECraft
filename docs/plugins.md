@@ -36,14 +36,18 @@ front end runs a command as a transaction of the project's operation log (with t
 command's name and the front end), a command that fails changes nothing, and the
 fixups that follow it (devices following structure boxes and regions, cable glands) are part of
 the same step. An external plugin's returned project is recorded as the difference to
-the project it was given.
+the project it was given. A change that cannot be made one undo step (it does not fit the
+project as last committed) is refused: the command fails and the project stays as it was.
 
 A Rust plugin can register a command with `reg.command_ctx(name, help, params, body)`
 instead of `reg.command(…)`: the body gets a `Ctx` (`project`, `set`, `create`,
 `delete`, `edit`) instead of a `&mut Project`, and what it changes is recorded as typed
 operations, so undo and redo keep the ids of what the command created, deleted and moved.
-`Command` has a new public field `ctx` (`None` for the other commands) and is
+`Command` has a new public field `ctx` (`None` for commands registered by `reg.command`; the
+commands of external plugins have one) and is
 constructed by the registry; code that builds a `Command { … }` literal must add it.
+The table type `builtin::Spec` and `builtin::add_commands` of `openecraft-api` are removed: a
+built-in command is a `CtxSpec` entry (`add_ctx_commands`).
 `openecraft-cli plugins` lists the loaded plugins, *Tools › Manage plugins* in the
 editor enables and disables them (remembered by the editor).
 
@@ -60,11 +64,16 @@ are compiled into every front end (also the web version): the project checks, re
 and exports of `openecraft-core`, project statistics, panel layout checks, panel
 manufacturing, part lifecycle, and one plugin per area of project commands (pages,
 sheets, drawing, device boxes, devices, plugs, PLC, potentials, process engineering, single-line
-diagrams, tables, engineering, electrical engineering, panel layout, rooms, buildings, 19-inch racks, routing, field
+diagrams, tables, engineering, electrical engineering, panel layout, rooms, buildings, lighting, 19-inch racks, routing, field
 wiring, wiring, harnesses, integration, languages, library items, structure, regions, properties, configurator, report
 blocks, project management). An area lists its commands in a `CTX_COMMANDS` table of
 `CtxSpec`s (`builtin/<area>.rs`), bodies that run through a `Ctx`; the command line and the MCP server offer them as tools
-next to the session tools of `cli/`. The project checks themselves are registry
+next to the session tools of `cli/`. The tools a front end with an open
+project runs itself, since they need its undo history, its file or the machine (`undo`, `redo`,
+`project_info`, `set_project_info`, `assign_part`, `add_title_block_image`), are defined once in
+`openecraft_api::output::HOSTED`, and what they change in the project is shared; the MCP server
+and the AI assistant of the editor run them on the open project, each change one undo step there, and its
+`find_tools` and `describe_tool` name the tools of the headless server it leaves out, with why. The project checks themselves are registry
 entries of `openecraft_core::checks` (one `Check` per area, with a snake_case name),
 and the registry kinds, parameters and tables are defined in
 `openecraft_core::{ext, params, table}`. A plugin implements `Plugin`:
@@ -131,7 +140,7 @@ everything and runs for every analysis; `reg.check(…).check_reads(&[Area::Page
 (or `Check::reading` of a built-in one) finds the issues through the same `Reader`, and
 `Check::declared` compares a slice of the project instead; their issues are kept in the
 `CheckQueries` of the session's `QueryDb` while what they read and the language do not
-change. `Area::Ends` (the wire ends of the analysis), `Area::Forms`, `Area::Template` and `Area::Info` (the project information) serve
+change. `Area::Ends` (the wire ends of the analysis), `Area::Forms`, `Area::Template`, `Area::Info` (the project information) and `Area::Printing` (the layers and revisions a page is printed with) serve
 reports and checks alike. A read of an area a check did not declare is named by
 `CheckQueries::undeclared`. A registry
 entry is the unit of the query; no front end keeps its own cache beside it. A report of an external plugin declares its reads with `reads` in its entry of `describe`: a list of
@@ -713,9 +722,17 @@ including the current linked cable article and non-primary device assignments.
 
 Hosts advertising `placed_wire_labels` retain `Wire.labels` even when
 `hide_labels` suppresses automatic labels. Each layout contains `kind` (`Core`,
-`Cable`, `Number` or `Color`), attachment fraction `along` (0..1 from a to b),
+`Cable`, `Number`, `Color` or `CrossSection`), attachment fraction `along` (0..1 from a to b),
 `offset` in drawing mm, `size`, `anchor`, `angle` and optional RGB `color`.
-Text comes from the current owning wire. `update_wire` accepts
+Text comes from the current owning wire; `Color` and `CrossSection` show the
+resulting value, the `resulting_color` and `resulting_cross_section` of `get_page`:
+the wire's own, else one set on another wire of its run, else a cable core's from its
+cable and core designation, else the potential's, else the wire defaults (PE never
+takes the default colour, and a defined potential without a colour does not fall back
+to the defaults). Hosts advertising `wire_cross_section_labels` know the kind
+`CrossSection` and draw these resulting values; hosts without it cannot load a project
+with that kind. A kind the host does not know otherwise loads as `Unknown` and draws
+nothing. `update_wire` accepts
 `labels: {"items": [...]}` to replace the layouts, or an empty items array to
 remove them. Invalid layouts reject the entire command. Labels follow their
 wire during editing and are redistributed once when routing creates new legs.
@@ -833,8 +850,10 @@ Hosts advertising `form_customization` accept these further fields of
   is a text drawn across every page by the state of the revision workflow; placeholders
   `{rev.status}`, `{rev.approved_by}`, `{rev.approved_date}` and
   `{rev.N.approved_by|approved_date}` give the state and who approved a revision.
-- Report forms take `totals` (columns summed below the last row), `shade_rows` and
-  `align` (`{column: "Left" | "Center" | "Right"}`); frozen report pages keep them in
+- Report forms take `totals` (columns summed below the last row), `hide_sums` (leaves
+  out the sums the report makes itself, the prices of the parts list per currency; a
+  form otherwise adds them to its total row in place of the report's own sum rows),
+  `shade_rows` and `align` (`{column: "Left" | "Center" | "Right"}`); frozen report pages keep them in
   `totals`, `shade_rows` and `align` of their table.
 
 Commands: `set_stamp`, `set_default_title_block` (`page_type`), `set_frame`
@@ -873,6 +892,8 @@ A property path names a property of an object: `device.rated_power` (full name),
 Each result has `object` (as `get_properties` reads it), `title` and `value`. `define_property` also takes `id` (change that property), `kinds` (object classes separated by commas), `unit_group` (e.g. `power`), `bounds` (`min..max`) and `pattern`, and the type `quantity`; `list_property_definitions` shows `id`, `kinds` and `unit_group`; `rename_property` gives a user property a new key and keeps its `id`, values and placements. The additions are backwards compatible; `API_VERSION` is unchanged. A later addition: `define_property` takes `overrides` (the levels at which a value may be set, separated by commas: `project`, `function`, `object`; all by default, `library` for none), `set_properties` and `define_function` refuse a value at a level the definition does not allow, `set_project_defaults` sets values for the whole project (the level between the part and the definition default; `get_properties` shows `origin` `project` and `overridden`), and `reset_property` removes the value of an object so that the inherited one shows again. Block properties: `define_property` takes `format` (the text of a format that computes the value, in the format language; a redefinition without `format` keeps the format, an empty one removes it), `list_property_definitions` shows it, `get_properties` shows `error` where a format fails (the value is then `#ERR`), and the command `eval_format` (`object`, `text`) gives the value as `text`, its `type`, the `steps` taken, the properties it `reads` and the `errors`. The command `check_format` (`text`, `class` of the property, `device` by default) checks the text of a format without evaluating it: `ok`, the `errors` (a syntax error with its place, a name no property has), the properties it `reads` and its `cost`, the steps it is estimated to take (the longest way through the compiled format, a path that goes through a set weighted by the size the set may have in the project); `expensive` says that the cost is above the `limit` of 2000 steps, which the check `expensive_formats` reports for the formats of the property definitions. Every format runs compiled and its program is kept by the bound text. A value set at an override level the definition allows wins over the format; without one (`overrides` `library`) `set_properties` refuses it. Formats that read each other share one budget of 10000 steps and nest at most 16 deep; a cycle gives every property in it an error. Regular expressions and replacement tables: formats have `regex_match`, `regex_find`, `regex_find_all`, `regex_replace`, `regex_split` and `regex_captures` (patterns with backreferences and look-arounds included; a pattern that backtracks beyond the steps left gives the error of a format over its budget) and `replace(value, table)`. The commands `define_replacement_table` (`name`, `entries` as an object of values and the texts that replace them, `level` `project` or `global`, `fallback`) and `remove_replacement_table` (`name`, `level`) keep the tables: the global ones are exported and imported with the property library, the project's own are not. A table a format names cannot be removed while it is the last of its name, and `check_format` reports a format that names a table no level has. The additions are backwards compatible. Format additions: address functions `address_byte`, `address_bit`, `address_add(a, bits[, startbit, bitsize])`, `address_byte_add`, `address_word_add` and `address_next_even_byte` work on PLC addresses written `byte.bit` (`2.3`, also after an operand such as `I0.6` or `%IX1.7`, which the result keeps; a number only when it is whole; the result is an address as text), `error(text)` ends a format with an error value (`#ERR`, the text as the error of the property: its tooltip in the property panel and `error` in `get_properties`; `on_error` catches it), and the command `freeze_property` (`object`, `keys`) writes the value a property's format computes as the object's own value in one undo step, where the definition allows a value of its own at an object and no value of the object or the project wins over the format (`reset_property` lets the format apply again). The additions are backwards compatible. `define_function` takes `through`, the pairs of connection points the current passes through (`1:2 3:4 5:6 N:N'`, separated by blanks, commas or semicolons; a pair that is not two designations joined by one `:` is refused), and the function definitions `list_function_definitions` lists and `define_function` returns show it; an empty value declares none. A pair naming a connection point the definition's designations, else its symbol, lack is refused (a connection point without a designation cannot be named: the definition needs designations of its own then), and so are a pair of one point, a point in two pairs and pairs of a definition whose function template is not a meter or a generic function (pairs it already has stay, unused, until its template passes the current again). Without `through` a definition keeps the pairs of its base, also pairs that no longer fit; a call that sets `symbol` or `pins` drops those (declares none), and refuses pairs given in `through` that do not fit; pairs that are the built-in ones of the base's symbol follow a new symbol with built-in pairs of its own or new connection points. `through_inherited` is `true` for a meter or generic definition without pairs of its own (a built-in one other than the energy meters `fn.energy_meter` and `fn.energy_meter_ct`, which have pairs of their own, a copy of one, or one stored before it declared pairs; it keeps inheriting when its symbol or connection points change): it takes those of the built-in definition of the symbol it is placed on, which name the connection points by the labels of that symbol whatever designations the definition has, and `through` shows those of its own symbol. Pairs of its own name the definition's designations: after the designations are written in another order, the pairs need to be written again. Transformer-operated meters (`kwh3_ct`) have a built-in definition of their own, `fn.energy_meter_ct`. The additions are backwards compatible. Validation: `set_properties` and `set_project_defaults` refuse a value outside the `bounds` of its definition (a quantity compared in SI) and one that does not match all of its `pattern`; `define_property` refuses a `pattern` that is no regular expression and takes `protection` (`none`, `read_only`: only imports, scripts and plugins change the values, the editor shows them as not editable; `locked`: every change of a value is refused; a redefinition without it keeps the protection), which `list_property_definitions` shows. The additions are backwards compatible. Protection: the command `set_protection` (`object`: `page:<name>`, `function:<id>` or `device:<tag>`; `off`; `source` `manual` or `automatic`) protects a page, a function or a device, or removes its protection; a command or an edit that changes or deletes a protected page (with what it holds) or function, changes the parts of a protected device or deletes one of its functions, is refused with the reason and changes nothing; only `set_protection` changes the protections, and an `automatic` one never removes a `manual` protection. The addition is backwards compatible.
 
 Regions (roadmap 2.37): the built-in plugin `regions` has the commands `add_region` (`page`, `points`, `name`, `kind`, the six aspects, `values`), `update_region`, `delete_region`, `list_regions` and `get_regions_at` (`x` and `y` or `symbol`). `define_property` takes `inherit_from_region`: an object without a value of its own takes the value of the innermost region around it that has one. Left out, a redefinition keeps the flag; asking for it is refused for classes other than device, function, terminal and PLC point, for a format and for a definition that allows no value per object, and a redefinition that keeps it where it can no longer apply drops it. `list_property_definitions` shows `inherit_from_region`, `get_properties` shows `origin` `region`, and `get_page` lists the page's `regions`. An empty value in `values` always removes the value; an array or object as a value is refused. `points` may repeat the first corner at the end (it is left out); a corner more than 1000000 mm from the origin is refused. `assign_model_option` leaves regions out (they follow their page) and answers `skipped_regions` with a `note`. The additions are backwards compatible; `API_VERSION` is unchanged.
+
+Placed property texts: the command `remove_placed_property` (`id`, `key`) of the built-in plugin `properties` removes the text of the key, every copy of it, and answers `removed` and `placed`; a key not placed at the symbol and a key another text of the symbol is docked to are refused. `get_page` lists the `placed_properties` of each symbol: `key`, `dx`, `dy`, `size`, `hidden` and `dock_to`. `place_property` and `remove_placed_property` ignore blanks around `key`. The additions are backwards compatible; `API_VERSION` is unchanged.
 
 ### Ordered standards
 

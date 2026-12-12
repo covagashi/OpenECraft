@@ -4,9 +4,11 @@
 (no structure)	(fără structură)
 (optional)	(opțional)
 --json needs a JSON object	--json necesită un obiect JSON
+3D	3D
 3D model	Model 3D
 3D routing	Pozare 3D
 3D view	Vedere 3D
+A luminaire is calculated from its luminous flux alone: give its part a light distribution	Un corp de iluminat este calculat numai după fluxul său luminos: atribuiți articolului său o distribuție luminoasă
 A motion named {} already exists	Există deja o mișcare cu numele {}
 A routing path needs {} points at least	O cale de pozare necesită cel puțin {} puncte
 A scenario named {} already exists	Există deja un scenariu cu numele {}
@@ -31,6 +33,7 @@ Angle	Unghi
 Apply	Aplicare
 Approve	Avizare
 Approvers	Avizatori
+Archive	Arhivă
 Area	Zonă
 As with every website, the server that delivers this page receives the IP address of your device in order to answer.	Ca la orice site web, serverul care livrează această pagină primește adresa IP a dispozitivului dvs. pentru a putea răspunde.
 Aspect	Aspect
@@ -38,6 +41,7 @@ At rest	În repaus
 Automatic	Automat
 Automation	Automatizare
 Aux	Aux
+Average illuminance	Iluminare medie
 Barrier	Barieră
 Below	Dedesubt
 Bill of materials	Listă de materiale
@@ -62,6 +66,8 @@ Cable overview	Prezentare cabluri
 Cable tag	Identificator cablu
 Cable tag, e.g. -W20	Identificatorul cablului, de ex. -W20
 Cables	Cabluri
+Calculate	Calculați
+Calculating …	Se calculează …
 Cancel	Anulare
 Cannot read {}: {}	{} nu poate fi citit: {}
 Cannot start {}: {}	{} nu poate fi pornit: {}
@@ -149,6 +155,7 @@ Data portal	Portal de date
 Data type	Tip de date
 Datasheet	Fișă tehnică
 Date	Dată
+Daylight factor	Factor de lumină naturală
 Default value	Valoare implicită
 Degree of protection	Grad de protecție
 Delete	Ștergere
@@ -206,6 +213,7 @@ Enterprise integration	Integrare în întreprindere
 Equipotential bonding	Legătură echipotențială
 Error	Eroare
 Errors	Erori
+Escape route	Cale de evacuare
 Export as CSV…	Export ca CSV…
 Export as JSON…	Export ca JSON…
 Export failed: {}	Exportul nu a reușit: {}
@@ -250,6 +258,7 @@ General	General
 Generator junction box (device) the strings run to, from there a DC main cable to each inverter; empty: none	Cutie de joncțiune a generatorului (aparat) la care merg șirurile, de acolo un cablu principal CC la fiecare invertor; gol: niciuna
 Gives up a subproject: its pages are unlocked again	Renunță la un subproiect: paginile sale sunt deblocate din nou
 Gland plate	Placă pentru presetupe
+Glare rating	Indice de orbire
 Graphics	Grafică
 Group	Grup
 Group the pages by structure	Gruparea paginilor după structură
@@ -269,6 +278,8 @@ How faint it is drawn, per cent towards the paper (0: in its own colours)	Cât d
 IT system	Schemă IT
 Identifier	Identificator
 Identifying letter	Literă de identificare
+Illuminance of the ceiling	Iluminarea tavanului
+Illuminance of the walls	Iluminarea pereților
 Image	Imagine
 Import	Import
 Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA Portal): stations, modules, addresses, subnets, port connections and tag comments	Importă o configurație hardware PLC din AutomationML (de ex. exportată din TIA Portal): stații, module, adrese, subrețele, conexiuni de porturi și comentarii ale variabilelor
@@ -306,6 +317,8 @@ Key of the setting, e.g. project.warn_moved or warn_moved	Cheia setării, de ex.
 Kind	Tip
 Language	Limbă
 Languages	Limbi
+Largest glare rating (UGR) allowed, 10 to 40; 0: that of the use	Cel mai mare indice de orbire (UGR) admis, de la 10 la 40; 0: cel al utilizării
+Largest illuminance	Cea mai mare iluminare
 Last change	Ultima modificare
 Last changed	Ultima modificare
 Last changed by	Ultima modificare de
@@ -323,7 +336,10 @@ Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of th
 Level	Nivel
 Lifecycle	Ciclu de viață
 Light	Luminos
+Light distribution	Distribuția luminoasă
+Lighting	Iluminat
 Limit (%)	Limită (%)
+Limit of the glare rating	Limita indicelui de orbire
 Limits	Limite
 Line	Linie
 Linear motor	Motor liniar
@@ -341,6 +357,9 @@ Locked	Blocat
 Locked by {}	Blocat de {}
 Logo	Siglă
 Loop impedance Zs (Ω)	Impedanța buclei Zs (Ω)
+Luminaires	Corpuri de iluminat
+Luminaires without a light distribution and without a luminous flux stay dark: {}	Corpurile de iluminat fără distribuție luminoasă și fără flux luminos rămân stinse: {}
+Luminous flux	Flux luminos
 MTTFd (years)	MTTFd (ani)
 Machine	Mașină
 Macro name	Nume macro
@@ -349,6 +368,7 @@ Main	Principal
 Main earthing busbar (device) it is connected to; empty: none	Bara principală de împământare (aparat) la care este conectată; gol: niciuna
 Main earthing terminal	Bornă principală de împământare
 Main equipotential bonding (Ω)	Legătură de echipotențializare principală (Ω)
+Maintenance factor	Factor de mentenanță
 Manufacturer	Producător
 Manufacturers	Producători
 Manufacturing	Fabricație
@@ -356,6 +376,7 @@ Marking	Marcare
 Match case	Potrivire litere mari și mici
 Material	Material
 Measured at the origin	Măsurat la origine
+Median {} %	Mediană {} %
 Medium	Mediu
 Metal carriers meeting at a node are connected	Suporturile metalice de cabluri care se întâlnesc într-un nod sunt conectate
 Minimum digits of the counter (leading zeros)	Numărul minim de cifre al contorului (zerouri la început)
@@ -400,12 +421,16 @@ No circuits found	Nu s-au găsit circuite
 No connection point {}	Niciun punct de conectare {}
 No device {}	Niciun dispozitiv {}
 No enclosure {}	Nicio carcasă {}
+No escape route {}	Nicio cale de evacuare {}
 No fixing {}	Nicio fixare {}
+No furniture {}	Nicio piesă de mobilier {}
 No item with id {}	Niciun element cu ID-ul {}
+No item {}	Niciun element {}
 No items to save in {}	Niciun element de salvat în {}
 No labeling scheme named {}	Nicio schemă de marcare cu numele {}
 No machine {}	Nu există mașina {}
 No macro named {}	Niciun macro cu numele {}
+No observer {}	Niciun observator {}
 No page named {}	Nicio pagină cu numele {}
 No page with id {}	Nu există nicio pagină cu ID-ul {}
 No page {}	Nu există pagina {}
@@ -419,6 +444,7 @@ No protection {}	Nicio protecție {}
 No protective measure of its own	Fără măsură de protecție proprie
 No report block named {}	Niciun bloc de raport cu numele {}
 No report block {}	Niciun bloc de raport {}
+No room named {}	Nicio încăpere cu numele {}
 No routed wire {} – {}	Niciun conductor pozat {} – {}
 No rule {}	Nicio regulă {}
 No scenario named {}	Niciun scenariu cu numele {}
@@ -432,6 +458,7 @@ No such page	Pagina nu există
 No such roof	Nu există un astfel de acoperiș
 No such section	Secțiunea nu există
 No symbol with id {}	Niciun simbol cu ID-ul {}
+No task area {}	Nicio zonă de lucru {}
 No terminal strip {}	Nu există șirul de borne {}
 No terminal {} on strip {}	Nu există borna {} pe șirul {}
 No title block named {}	Niciun cartuș numit {}
@@ -450,6 +477,7 @@ Not a valid rule set file: {}	Nu este un fișier valid de set de reguli: {}
 Not applicable	Nu se aplică
 Not in the schematic	Nu este în schemă
 Not passed	Respins
+Not rated	Neevaluat
 Not signed	Nesemnat
 Not tested	Neverificat
 Note	Notă
@@ -512,6 +540,7 @@ Part data	Date articol
 Part data is maintained in the parts management	Datele articolelor sunt gestionate în administrarea articolelor
 Part number	Număr de articol
 Part number already exists	Numărul de articol există deja
+Part number of the luminaire	Numărul articolului corpului de iluminat
 Part picture	Imaginea articolului
 Part {}	Articolul {}
 Partition	Perete despărțitor
@@ -585,7 +614,6 @@ Protective measure	Măsură de protecție
 Pump	Pompă
 Push button, switch	Buton, comutator
 Quantity	Cantitate
-Quantity (default 1)	Cantitate (implicit 1)
 Quantity unit	Unitate de cantitate
 RCD	DDR
 RCD trip current (mA)	Curent de declanșare DDR (mA)
@@ -607,6 +635,9 @@ Rectangular	Dreptunghiular
 Redo	Refacere
 Reference drawings	Desene de referință
 References (J1) or reference prefixes (J) of the components whose pins become connection points, separated by commas (default: the connectors)	Referințe (J1) sau prefixe de referință (J) ale componentelor ai căror pini devin puncte de conexiune, separate prin virgule (implicit: conectorii)
+Reflectance of the ceiling	Factorul de reflexie al tavanului
+Reflectance of the floor	Factorul de reflexie al podelei
+Reflectance of the walls	Factorul de reflexie al pereților
 Refresh	Reîmprospătare
 Register entry	Înregistrare în registru
 Reject	Respingere
@@ -632,6 +663,8 @@ Report: {}	Raport: {}
 Reports	Rapoarte
 Represented by	Reprezentat de
 Required	Necesar
+Required illuminance	Iluminare necesară
+Required uniformity	Uniformitate necesară
 Reserve	Rezervă
 Resistor	Rezistor
 Resolution	Rezoluție
@@ -645,6 +678,8 @@ Right	Dreapta
 Right side	Partea dreaptă
 Role	Rol
 Roof	Plafon
+Room	Încăpere
+Room (location, e.g. +ROOM1); without: every room	Încăpere (loc, de ex. +ROOM1); fără: fiecare încăpere
 Rooms	Încăperi
 Rotation	Rotire
 Round	Rotund
@@ -707,10 +742,12 @@ Single-line diagram	Schemă monofilară
 Site	Teren
 Site plan	Plan de situație
 Size	Dimensiune
+Smallest illuminance	Cea mai mică iluminare
 Socket side	Partea mufei
 Solenoid not linked	Bobină nelegată
 Sort by	Sortare după
 Source	Sursă
+Stairs	Scări
 Stand-offs	Distanțiere
 Standard	Standard
 Standards	Standarde
@@ -740,6 +777,7 @@ T-junction	Piesă T
 Table of contents	Cuprins
 Tables	Tabele
 Tag	Identificator
+Task area	Zonă de lucru
 Technical data	Date tehnice
 Temperature-rise verification (IEC 61439-1)	Verificarea încălzirii (IEC 61439-1)
 Terminal	Bornă
@@ -757,18 +795,26 @@ Text	Text
 Text to find	Text de căutat
 Texts	Texte
 The PLC plugin is switched off	Pluginul PLC este dezactivat
+The change could not be made an undo step and was not made	Modificarea nu a putut deveni un pas de anulare și nu a fost făcută
 The doors shown closed (otherwise they are left out and the inside shows)	Ușile afișate închise (altfel sunt omise și se vede interiorul)
 The freestanding PV array {} stands outside the plot boundary	Câmpul PV la sol {} se află în afara limitei terenului
+The glare is rated at assumed seats: on a grid, seated, looking along both axes of the room	Orbirea este evaluată la locuri presupuse: pe o grilă, așezat, privind de-a lungul ambelor axe ale încăperii
+The glare rating UGR {} is above its limit of {}	Indicele de orbire UGR {} depășește limita sa de {}
 The identifier must not be empty	Identificatorul nu poate fi gol
 The long side of the modules along the rows	Latura lungă a modulelor de-a lungul rândurilor
 The macro needs a name	Macro-ul are nevoie de un nume
+The month is 1 to 12 and the day one of that month	Luna este de la 1 la 12, iar ziua este o zi din acea lună
 The overall width and height dimensioned (the depth in a top view; not in an isometric view)	Lățimea și înălțimea de gabarit cotate (adâncimea într-o vedere de sus; nu într-o vedere izometrică)
 The plugin Project management is switched off	Pluginul Gestionarea proiectelor este dezactivat
 The plugin Sheets is switched off	Pluginul Foi este dezactivat
+The plugin of the lighting calculation is switched off	Pluginul calculului iluminatului este dezactivat
 The project changed: the simulation starts at rest again	Proiectul s-a modificat: simularea pornește din nou din repaus
 The project has no circuits fed from the mains	Proiectul nu are circuite alimentate din rețea
 The project name is empty	Numele proiectului este gol
 The reference drawing {} has no linked file	Desenul de referință {} nu are fișier legat
+The reference point of the plot has no latitude and longitude: the sun cannot be placed	Punctul de referință al terenului nu are latitudine și longitudine: soarele nu poate fi poziționat
+The required values are not reached	Valorile necesare nu sunt atinse
+The required values are reached	Valorile necesare sunt atinse
 The scheme names columns the report does not have: {}	Schema numește coloane pe care raportul nu le are: {}
 The scheme needs a name	Schema necesită un nume
 The sign-in was cancelled	Autentificarea a fost anulată
@@ -788,9 +834,12 @@ Transformer	Transformator
 Tutorial	Tutorial
 Type	Tip
 Type number	Număr de tip
+UGR	UGR
+UGR {}	UGR {}
 Underline	Subliniat
 Undo	Anulare acțiune
 Unexpected argument: {}	Argument neașteptat: {}
+Uniformity	Uniformitate
 Unit	Unitate
 Unknown column: {}	Coloană necunoscută: {}
 Unknown command: {}	Comandă necunoscută: {}
@@ -818,6 +867,7 @@ Unknown symbol {}	Simbol necunoscut {}
 Unknown symbol: {}	Simbol necunoscut: {}
 Update	Actualizare
 Uploading {}…	Se încarcă {}…
+Use	Utilizare
 User	Utilizator
 User name	Nume de utilizator
 Users	Utilizatori
@@ -833,20 +883,24 @@ Voltage (V)	Tensiune (V)
 Voltage drop	Cădere de tensiune
 Voltage drop (%)	Cădere de tensiune (%)
 Wall	Perete
+Wall zone	Zonă de lângă pereți
 Warning	Avertisment
 Warnings	Avertismente
+Weather file (EPW)	Fișier meteo (EPW)
 Weight	Greutate
 Width	Lățime
 Width and height must be greater than 0	Lățimea și înălțimea trebuie să fie mai mari decât 0
-Width in mm	Lățime în mm
 Window	Fereastră
 Wire	Conductor
+Wire colour code {} is used {} times (wires, potentials, wire default)	Codul de culoare a conductorului {} este folosit de {} ori (conductoare, potențiale, implicit)
 Wire colours	Culori de conductor
 Wire number	Număr de conductor
 Wire numbering	Numerotare conductoare
 Wired	Cablat
 Wires	Conductoare
 Wiring	Cablare
+Work that is dangerous in the dark is done there: the area keeps a tenth of its illuminance, at least 15 lx, in emergency operation	Acolo se desfășoară o muncă periculoasă în întuneric: zona păstrează o zecime din iluminarea ei, cel puțin 15 lx, în funcționare de siguranță
+Working plane	Plan util
 X position in mm (window macros)	Poziția X în mm (macro-uri de fereastră)
 Y position in mm, downwards (window macros)	Poziția Y în mm, în jos (macro-uri de fereastră)
 Yes	Da
@@ -875,6 +929,7 @@ the disk is full	discul este plin
 the file exists already	fișierul există deja
 this is a folder	acesta este un folder
 yes	da
+{} %	{} %
 {} ({})	{} ({})
 {} already has a mounting plane {}	{} are deja un plan de montaj {}
 {} cannot be operated by hand	{} nu poate fi acționat manual
@@ -885,12 +940,16 @@ yes	da
 {} is missing at this revision	{} lipsește din această revizie
 {} is not a PNG or JPEG image	{} nu este o imagine PNG sau JPEG
 {} is not defined	{} nu este definit
+{} lx	{} lx
+{} lx, uniformity {}	{} lx, uniformitate {}
 {} mm	{} mm
 {} must not be negative	{} nu trebuie să fie negativ
 {} parts	{} articole
 {} symbols	Simboluri: {}
 {} users	{} utilizatori
 {} wires	{} conductoare
+{} × {} × {} mm	{} × {} × {} mm
 {}, together with the wire to {}	{}, împreună cu conductorul spre {}
+{}: {}	{}: {}
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {} nu stă pe pardoseală, alegeți un articol care stă pe pardoseală
 ➕ Add accessory	➕ Adăugare accesoriu

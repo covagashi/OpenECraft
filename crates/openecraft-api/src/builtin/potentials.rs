@@ -1,12 +1,12 @@
 //! Potential commands: potential definitions (wire colour and cross-section per
 //! potential), the default of nets without a defined potential and presets.
 
-use crate::builtin::common::{cross_section, wire_color};
+use crate::builtin::common::{cross_section, hex_color, wire_color};
 use crate::params::{optional, param, Args, Kind};
 use crate::{Ctx, Info, Plugin, Registry};
 use super::{add_ctx_commands, info, CtxSpec};
 use openecraft_core::model::Project;
-use openecraft_core::potentials::{PotentialDef, PotentialKind, Preset};
+use openecraft_core::potentials::{normalize_color, ColorCode, PotentialDef, PotentialKind, Preset};
 use openecraft_i18n::{tr_const, tr_fmt};
 use serde_json::{json, Value};
 
@@ -67,6 +67,22 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         run: set_wire_colors,
     },
     CtxSpec {
+        name: "set_wire_color_code",
+        help: tr_const!("Creates or changes a wire colour code of the project beside those of IEC 60757, e.g. LBU light blue; accepted wherever a wire colour is"),
+        params: &[
+            param("code", Kind::Str, tr_const!("Colour code, one to six letters, e.g. LBU")),
+            optional("name", Kind::Str, tr_const!("Name, e.g. light blue")),
+            optional("color", Kind::Str, tr_const!("Colour it is drawn in, #RRGGBB (needed for a new code)")),
+        ],
+        run: set_color_code,
+    },
+    CtxSpec {
+        name: "delete_wire_color_code",
+        help: tr_const!("Deletes a wire colour code of the project that no wire or potential uses"),
+        params: &[param("code", Kind::Str, tr_const!("Colour code"))],
+        run: delete_color_code,
+    },
+    CtxSpec {
         name: "load_potential_preset",
         help: tr_const!("Loads the potential definitions of a standard (replaces those of the same name)"),
         params: &[param("preset", Kind::Str, tr_const!("iec60204 (machinery, phases BK) or iec60445 (phases BN, BK, GY)"))],
@@ -104,7 +120,13 @@ fn list(prj: &Project) -> Result<Value, String> {
         "potentials": prj.potentials.iter().map(def_json).collect::<Vec<_>>(),
         "wire_defaults": { "color": prj.wire_defaults.color, "cross_section": prj.wire_defaults.cross_section },
         "wire_colors": prj.wire_colors,
+        "color_codes": prj.wire_defaults.colors.iter().map(code_json).collect::<Vec<_>>(),
     }))
+}
+
+fn code_json(c: &ColorCode) -> Value {
+    let [r, g, b] = c.rgb;
+    json!({ "code": c.code, "name": c.name, "color": format!("#{r:02X}{g:02X}{b:02X}") })
 }
 
 fn list_potentials(prj: &Project, _: &Args) -> Result<Value, String> {
@@ -126,7 +148,7 @@ fn set_potential(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
                 return Err(tr_fmt!("Potential {} already exists", new));
             }
         }
-        let color = a.str("color").map(wire_color).transpose()?;
+        let color = a.str("color").map(|v| wire_color(prj, v)).transpose()?;
         let cross = a.str("cross_section").map(cross_section).transpose()?;
         let i = match prj.potentials.iter().position(|p| p.name == name) {
             Some(i) => i,
@@ -168,7 +190,7 @@ fn delete_potential(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
 
 fn set_wire_defaults(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
-        let color = a.str("color").map(wire_color).transpose()?;
+        let color = a.str("color").map(|v| wire_color(prj, v)).transpose()?;
         let cross = a.str("cross_section").map(cross_section).transpose()?;
         if let Some(v) = color {
             prj.wire_defaults.color = v;
@@ -183,6 +205,43 @@ fn set_wire_defaults(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
 fn set_wire_colors(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         prj.wire_colors = a.flag("enabled");
+        list(prj)
+    })
+}
+
+fn set_color_code(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    ctx.edit(|prj| {
+        let code = openecraft_core::potentials::own_color_code(a.req("code"))?;
+        let rgb = a.str("color").map(hex_color).transpose()?;
+        let colors = &mut prj.wire_defaults.colors;
+        let c = match colors.iter().position(|c| normalize_color(&c.code) == code) {
+            Some(i) => &mut colors[i],
+            None => {
+                let rgb = rgb.ok_or_else(|| tr_fmt!("Missing parameter: {}", "color"))?;
+                colors.push(ColorCode { code: code.clone(), name: String::new(), rgb });
+                colors.last_mut().expect("pushed")
+            }
+        };
+        c.code = code;
+        if let Some(rgb) = rgb {
+            c.rgb = rgb;
+        }
+        if let Some(name) = a.str("name") {
+            c.name = name.trim().into();
+        }
+        Ok(code_json(c))
+    })
+}
+
+fn delete_color_code(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    ctx.edit(|prj| {
+        let code = normalize_color(a.req("code"));
+        let i = prj.wire_defaults.colors.iter().position(|c| normalize_color(&c.code) == code).ok_or_else(|| tr_fmt!("No wire colour code {} in the project", code))?;
+        let uses = openecraft_core::potentials::color_code_uses(prj, &code);
+        if uses > 0 {
+            return Err(tr_fmt!("Wire colour code {} is used {} times (wires, potentials, wire default)", code, uses));
+        }
+        prj.wire_defaults.colors.remove(i);
         list(prj)
     })
 }

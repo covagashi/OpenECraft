@@ -117,13 +117,13 @@ fn ends(g: &Pg) -> Vec<(f32, f32)> {
 
 /// A device between two plug pins at x = `a` and `b` (pin sides up at y = 96, device
 /// sides down at y = 104): from pin `a` down into the device at y = 140, from the
-/// device back up to pin `b`.
+/// device's last connection point down and back up to pin `b`.
 fn loop_through(g: &mut Pg, key: &str, a: f32, b: f32, tag: &str, ftext: &str) {
     g.sym(key, a, 140.0, 0, tag, "", ftext);
     let e = ends(g);
     let (top, bottom) = (e[0], e[e.len() - 1]);
     g.w(a, 104.0, top.0, top.1);
-    g.path(&[bottom, (a, 152.0), (b, 152.0), (b, 104.0)]);
+    g.path(&[bottom, (bottom.0, 152.0), (b, 152.0), (b, 104.0)]);
 }
 
 /// Plug pins of a cabinet-side plug: pin side (male, the device housing) up.
@@ -195,7 +195,11 @@ fn panel(prj: &mut Project) {
         g.sym("plug_pair", x, 100.0, 2, "-X20", &(i + 1).to_string(), "");
     }
     g.w(60.0, 24.0, 60.0, 96.0).w(80.0, 32.0, 80.0, 96.0);
-    from_rail(&mut g, "coil", 100.0, 32.0, "-K2", &[], "Automatic mode");
+    from_rail(&mut g, "coil", 100.0, 32.0, "-K2", &[], "Automatic");
+    // Its contacts at the bottom of the page: beside it they would run into its contacts.
+    if let Some(s) = g.prj.pages[g.page].symbols.iter_mut().rev().find(|s| s.tag == "-K2") {
+        s.contact_image_place = Some(ContactImagePlace::PageBottom);
+    }
     from_rail(&mut g, "no", 120.0, 24.0, "-K2", &["13", "14"], "");
     from_rail(&mut g, "nc", 140.0, 24.0, "-K2", &["61", "62"], "");
     // The ribbon cable -W20 between the IDC sockets of -X20 and -X21.

@@ -2,6 +2,7 @@
 //! routing reservation or path selected over the mounting plate. Dragging a grip
 //! changes the size of a cutout or reservation, the corner of a path.
 
+use openecraft_core::engine::CopyOnWrite;
 use openecraft_core::routing3d::RoutingPathExt;
 use openecraft_core::panel::EnclosureExt;
 use super::PanelUi;
@@ -73,7 +74,7 @@ impl PanelUi {
 
     /// Takes a drag that starts on a grip and moves the grip while it runs. True where
     /// that took the input.
-    pub(super) fn grips_2d(&mut self, ui: &egui::Ui, resp: &egui::Response, prj: &mut Project, ei: usize, rect: Rect) -> bool {
+    pub(super) fn grips_2d(&mut self, ui: &egui::Ui, resp: &egui::Response, prj: &mut CopyOnWrite<'_>, ei: usize, rect: Rect) -> bool {
         let (to_face, to_screen) = self.face_transforms(prj, ei, rect);
         if resp.drag_started_by(PointerButton::Primary) && self.drag.is_none() {
             let hit = ui.input(|i| i.pointer.press_origin()).and_then(|s| {
@@ -93,10 +94,11 @@ impl PanelUi {
         }
         let Some(drag) = &self.grip_drag else { return false };
         let ptr = ui.input(|i| i.pointer.hover_pos()).or_else(|| resp.interact_pointer_pos());
-        if let Some(s) = ptr {
+        // The grip goes where the pointer is: a frame it did not move in writes nothing.
+        if let Some(s) = ptr.filter(|_| ui.input(|i| i.pointer.delta() != egui::Vec2::ZERO)) {
             let q = to_face(s);
             let q = p(panel::snap(q.x), panel::snap(q.y));
-            let e = &mut prj.layout.enclosures[ei];
+            let e = &mut prj.write().layout.enclosures[ei];
             let margin = e.face_offset(Face::Plate);
             match drag {
                 GripDrag::Item { from, grip } => {
@@ -121,7 +123,7 @@ impl PanelUi {
         }
         if !ui.input(|i| i.pointer.button_down(PointerButton::Primary)) {
             if let Some(GripDrag::Item { from, .. }) = self.grip_drag.take() {
-                panel::capture_anchors(&mut prj.layout.enclosures[ei], &[from.id]);
+                panel::capture_anchors(&mut prj.write().layout.enclosures[ei], &[from.id]);
             }
         }
         true

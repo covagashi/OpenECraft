@@ -1,44 +1,45 @@
 //! Potentials window: potential definitions with wire colour and cross-section, the
-//! default of nets without a defined potential, presets. Fields of the wire
-//! properties that fall back to these automatic values.
+//! default of nets without a defined potential, the wire colour codes of the project,
+//! presets. Fields of the wire properties that fall back to these automatic values.
 
 use openecraft_ui::icons::{self, Icon};
-use openecraft_i18n::tr;
+use openecraft_i18n::{tr, tr_fmt};
 use crate::session::Session;
 use super::{edit_copy, keep_refusal, show_refusal, stale_list};
 use openecraft_core::engine::{FieldValue, Op, TypedOp};
-use openecraft_core::potentials::{self, PotentialDef, PotentialKind, Preset, Source, WireProps};
+use openecraft_core::potentials::{self, ColorCode, Palette, PotentialDef, PotentialKind, Preset, Source, WireProps};
 use egui::{Color32, RichText};
 use std::collections::HashMap;
 
-/// Small colour swatch of a colour code (nothing for unknown codes).
-pub fn swatch(ui: &mut egui::Ui, code: &str) {
+/// Small colour swatch of a colour code, two halves for two colours (nothing for unknown codes).
+pub fn swatch(ui: &mut egui::Ui, palette: Palette, code: &str) {
     let (rect, _) = ui.allocate_exact_size(egui::vec2(12.0, 12.0), egui::Sense::hover());
-    if let Some([r, g, b]) = potentials::color_rgb(code) {
-        ui.painter().rect_filled(rect, 2.0, Color32::from_rgb(r, g, b));
-        if potentials::normalize_color(code) == "GNYE" {
-            let half = egui::Rect::from_min_max(rect.center_top(), rect.right_bottom());
-            ui.painter().rect_filled(half, 0.0, Color32::from_rgb(235, 205, 0));
-        }
-        ui.painter().rect_stroke(rect, 2.0, egui::Stroke::new(1.0, ui.visuals().weak_text_color()), egui::StrokeKind::Inside);
+    let rgb = |[r, g, b]: [u8; 3]| Color32::from_rgb(r, g, b);
+    let parts = palette.parts(code);
+    let Some(&first) = parts.first() else { return };
+    ui.painter().rect_filled(rect, 2.0, rgb(first));
+    if let Some(&second) = parts.get(1) {
+        let half = egui::Rect::from_min_max(rect.center_top(), rect.right_bottom());
+        ui.painter().rect_filled(half, 0.0, rgb(second));
     }
+    ui.painter().rect_stroke(rect, 2.0, egui::Stroke::new(1.0, ui.visuals().weak_text_color()), egui::StrokeKind::Inside);
 }
 
-/// Colour code field with a menu of the IEC 60757 codes; `auto` is the colour used
-/// while the field is empty.
-pub fn color_field(ui: &mut egui::Ui, value: &mut String, auto: &str, hint: &str, width: f32) {
-    swatch(ui, if value.is_empty() { auto } else { value });
+/// Colour code field with a menu of the codes of IEC 60757 and of the project; `auto` is
+/// the colour used while the field is empty.
+pub fn color_field(ui: &mut egui::Ui, palette: Palette, value: &mut String, auto: &str, hint: &str, width: f32) {
+    swatch(ui, palette, if value.is_empty() { auto } else { value });
     let resp = ui.add(egui::TextEdit::singleline(value).hint_text(hint).desired_width(width));
     if value.is_empty() && !hint.is_empty() {
         resp.on_hover_text(hint);
     }
     let r = icons::button(ui, Icon::ChevronDown, tr("Colour codes"));
     egui::Popup::menu(&r).show(|ui| {
-        for (code, name, _) in potentials::COLORS {
+        for (code, name, _) in palette.codes() {
             ui.horizontal(|ui| {
-                swatch(ui, code);
-                if ui.button(format!("{code}  {}", tr(name))).clicked() {
-                    *value = code.to_string();
+                swatch(ui, palette, &code);
+                if ui.button(format!("{code}  {name}")).clicked() {
+                    *value = code.clone();
                     ui.close();
                 }
             });
@@ -48,7 +49,7 @@ pub fn color_field(ui: &mut egui::Ui, value: &mut String, auto: &str, hint: &str
 
 /// Colour and cross-section fields of the wire properties: empty fields show the
 /// automatic value; ⟲ removes a manual value.
-pub fn wire_fields(ui: &mut egui::Ui, color: &mut String, cross_section: &mut String, auto: &WireProps) {
+pub fn wire_fields(ui: &mut egui::Ui, palette: Palette, color: &mut String, cross_section: &mut String, auto: &WireProps) {
     let hint = |value: &str, source: &Source, fallback: &str| {
         let h = WireProps::hint(value, source);
         if h.is_empty() { fallback.to_string() } else { h }
@@ -56,7 +57,7 @@ pub fn wire_fields(ui: &mut egui::Ui, color: &mut String, cross_section: &mut St
     ui.label(tr("Colour"));
     ui.horizontal(|ui| {
         let h = hint(&auto.color, &auto.color_source, tr("e.g. BU, BK, GNYE"));
-        color_field(ui, color, &auto.color, &h, 120.0);
+        color_field(ui, palette, color, &auto.color, &h, 120.0);
         if ui.add_enabled_ui(!color.is_empty(), |ui| icons::button(ui, Icon::Undo, tr("Automatic (from the potential definition)"))).inner.clicked() {
             color.clear();
         }
@@ -97,7 +98,15 @@ pub enum Step {
     Remove(usize, String),
     /// Replaces the definitions by a preset.
     Preset(Preset),
+    /// A new wire colour code of the project.
+    AddCode,
+    /// Removes the colour code of the row and the code; refused when the row holds another code
+    /// now or wires or potentials use it.
+    RemoveCode(usize, String),
 }
+
+/// The colour of a new colour code: light blue.
+pub const NEW_CODE_RGB: [u8; 3] = [90, 170, 230];
 
 /// Draws the pane; true when the potential overview report is asked for. The fields edit a copy that
 /// becomes an edit of the session while it is typed (one undo step when the typing ends); the clicks that
@@ -111,6 +120,9 @@ pub fn potentials_pane(session: &mut Session, ui: &mut egui::Ui) -> bool {
     let mut steps = Vec::new();
     let mut overview = false;
     let mut prj = Draft { potentials: session.prj.potentials.clone(), wire_colors: session.prj.wire_colors, wire_defaults: session.prj.wire_defaults.clone() };
+    let own = prj.wire_defaults.colors.clone();
+    let palette = Palette::new(&own);
+    let uses: Vec<usize> = own.iter().map(|c| potentials::color_code_uses(&session.prj, &c.code)).collect();
     ui.scope(|ui| {
         ui.horizontal_wrapped(|ui| {
             if icons::text_button(ui, Icon::Plus, tr("New potential")).clicked() {
@@ -133,7 +145,7 @@ pub fn potentials_pane(session: &mut Session, ui: &mut egui::Ui) -> bool {
         });
         ui.weak(tr("Wires without their own colour or cross-section take them from the potential of their connection; cable cores keep the values of the cable."));
         ui.separator();
-        egui::ScrollArea::both().auto_shrink([false, true]).max_height(ui.available_height() - 70.0).show(ui, |ui| {
+        egui::ScrollArea::both().auto_shrink([false, true]).max_height(ui.available_height() - 190.0).show(ui, |ui| {
             egui::Grid::new("potentials").striped(true).num_columns(8).spacing([10.0, 4.0]).show(ui, |ui| {
                 for h in [tr("Potential"), tr("Type"), tr("Voltage"), tr("Colour"), tr("Cross-section"), tr("Description"), tr("Wires"), ""] {
                     ui.label(RichText::new(h).strong());
@@ -147,7 +159,7 @@ pub fn potentials_pane(session: &mut Session, ui: &mut egui::Ui) -> bool {
                         }
                     });
                     ui.add(egui::TextEdit::singleline(&mut d.voltage).hint_text(tr("e.g. 400 V AC")).desired_width(110.0));
-                    ui.horizontal(|ui| color_field(ui, &mut d.color, "", "", 60.0));
+                    ui.horizontal(|ui| color_field(ui, palette, &mut d.color, "", "", 60.0));
                     ui.add(egui::TextEdit::singleline(&mut d.cross_section).hint_text(tr("e.g. 1.5 mm²")).desired_width(80.0));
                     ui.add(egui::TextEdit::singleline(&mut d.description).desired_width(180.0));
                     ui.label(wires.get(d.name.as_str()).copied().unwrap_or(0).to_string());
@@ -162,9 +174,36 @@ pub fn potentials_pane(session: &mut Session, ui: &mut egui::Ui) -> bool {
         ui.label(RichText::new(tr("Connections without a defined potential")).strong());
         ui.horizontal(|ui| {
             ui.label(tr("Colour"));
-            color_field(ui, &mut prj.wire_defaults.color, "", "", 60.0);
+            color_field(ui, palette, &mut prj.wire_defaults.color, "", "", 60.0);
             ui.label(tr("Cross-section"));
             ui.add(egui::TextEdit::singleline(&mut prj.wire_defaults.cross_section).hint_text(tr("e.g. 1.5 mm²")).desired_width(80.0));
+        });
+        ui.separator();
+        ui.horizontal(|ui| {
+            ui.label(RichText::new(tr("Colour codes of the project")).strong());
+            if icons::text_button(ui, Icon::Plus, tr("New colour code")).clicked() {
+                steps.push(Step::AddCode);
+            }
+        });
+        ui.weak(tr("Beside those of IEC 60757, e.g. LBU light blue and DBU dark blue; accepted wherever a wire colour is."));
+        egui::ScrollArea::vertical().id_salt("color_codes").auto_shrink([false, true]).max_height(90.0).show(ui, |ui| {
+            egui::Grid::new("color_codes").striped(true).num_columns(5).spacing([10.0, 4.0]).show(ui, |ui| {
+                let height = ui.spacing().interact_size.y;
+                for (i, c) in prj.wire_defaults.colors.iter_mut().enumerate() {
+                    ui.add_sized([60.0, height], egui::TextEdit::singleline(&mut c.code).hint_text(tr("e.g. LBU")));
+                    ui.add_sized([140.0, height], egui::TextEdit::singleline(&mut c.name).hint_text(tr("e.g. light blue")));
+                    ui.color_edit_button_srgb(&mut c.rgb);
+                    match potentials::own_color_code(&c.code) {
+                        _ if c.code.trim().is_empty() => ui.label(""),
+                        Err(e) => ui.colored_label(ui.visuals().error_fg_color, e),
+                        Ok(_) => ui.label(tr_fmt!("used {} times", uses.get(i).copied().unwrap_or(0))),
+                    };
+                    if icons::button(ui, Icon::Delete, tr("Delete")).clicked() {
+                        steps.push(Step::RemoveCode(i, c.code.clone()));
+                    }
+                    ui.end_row();
+                }
+            });
         });
     });
     let writes = session.prj.writes();
@@ -214,6 +253,17 @@ pub fn potentials_step(session: &mut Session, step: Step) -> Result<(), String> 
                 prj.potentials.remove(i);
             }
             Step::Preset(preset) => prj.apply_preset(preset),
+            Step::AddCode => prj.wire_defaults.colors.push(ColorCode { rgb: NEW_CODE_RGB, ..Default::default() }),
+            Step::RemoveCode(i, code) => {
+                if prj.wire_defaults.colors.get(i).is_none_or(|c| c.code != code) {
+                    return Err(stale_list().to_string());
+                }
+                let uses = if code.trim().is_empty() { 0 } else { potentials::color_code_uses(prj, &code) };
+                if uses > 0 {
+                    return Err(tr_fmt!("Wire colour code {} is used {} times (wires, potentials, wire default)", potentials::normalize_color(&code), uses));
+                }
+                prj.wire_defaults.colors.remove(i);
+            }
         }
         Ok(())
     })

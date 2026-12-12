@@ -256,3 +256,15 @@ aus einer Norm weiter unten in der Liste kommt als die erste, die
 Elemente ihrer Art hat, damit kein Rahmen einer tieferen Norm aus Versehen genommen wird; ein
 an eine Norm angeheftetes Element (`pin_library_item`), auch an General, ist gewollt und wird
 nicht gemeldet.
+
+**Lesbarkeit** (Prüfung `readability`, *Lesbarkeit der Seiten*): Die Schaltplan-,
+Übersichts- und Grafikseiten werden gezeichnet, wie sie gedruckt werden, eine nach der
+anderen, und die Prüfung warnt, wo ein Text eines Elements einen Text eines anderen
+überdeckt (zwei Kennzeichenblöcke) oder auf einer Verbindung, einer Linie oder der Grafik
+eines anderen Symbols liegt. Die Texte werden mit den Breiten des PDF-Exports gemessen,
+von der Grundlinie bis zur Höhe der Großbuchstaben. Texte und Linien eines Elements
+zählen nie gegeneinander: Ein Symbol zeichnet seine Anschlussbezeichnungen an seinen
+Anschlüssen und seine Texte in sich mit Absicht. Die Meldung nennt das Element (sein
+Kennzeichen oder seinen Text) und worauf es trifft: einen Text, ein Symbol, eine
+Verbindung mit ihrer Nummer oder eine Linie mit ihrer Lage; ein Klick wählt das Element
+aus.

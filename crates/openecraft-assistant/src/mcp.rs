@@ -96,6 +96,10 @@ fn call(host: &mut dyn Host, offer: &Offer, params: &Value, any: bool) -> Result
         });
     }
     if !(any || offer.offers(name)) || !host.tools().iter().any(|t| t.name == name) {
+        // A tool of another server is a result that says where it is, not a protocol error.
+        if host::elsewhere(host.elsewhere(), name).is_some() {
+            return Ok(text_result(host::missing(&*host, name), true));
+        }
         return Err((-32602, format!("unknown tool: {name}")));
     }
     // Tool errors are results the agent can react to, not protocol errors.

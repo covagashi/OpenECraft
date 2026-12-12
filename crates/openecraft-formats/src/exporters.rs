@@ -2,9 +2,10 @@
 //! and the harnesses in 3D, SolidCraft among them) as registry entries ([`Exporter`]). [`builtin`] is the whole list of
 //! `openecraft_core::exporters::builtin` with them at their places in File › Export.
 
-use openecraft_core::exporters::{output, pages, text, with_harnesses, with_layout, HARNESSES, OUTPUT, PAGES, PAGE_OPT};
+use openecraft_core::exporters::{output, pages, text, with_harnesses, with_layout, HARNESSES, OUTPUT, PAGES, PAGE_OPT, ROOM};
 use openecraft_core::ext::{Export, Exporter, Registry};
 use openecraft_core::params::{optional, Args, Kind, Param};
+use openecraft_core::render::{lighting_report, Draw};
 use openecraft_i18n::tr_const;
 
 const FILE: Param = optional("file", Kind::Str, tr_const!("File name written into the file header"));
@@ -16,6 +17,9 @@ const ALL_SYMBOLS: Param = optional("all", Kind::Bool, tr_const!("All symbols of
 const REFERENCE: Param = optional("reference", Kind::Str, tr_const!("Reference drawing (name or id): the page that has it in its coordinates, for the other trade to take in as an external reference"));
 const WITH_REFERENCE: Param = optional("with_reference", Kind::Bool, tr_const!("With the reference drawings themselves (with reference)"));
 const LAYERS: Param = optional("layers", Kind::Bool, tr_const!("Layers a viewer can switch (one per drawing layer or kind of line)"));
+
+/// What draws a sheet of the lighting report.
+type Sheet<'a> = Box<dyn Fn(&mut dyn Draw) + 'a>;
 
 /// The page and the reference drawing of the option `reference`, if given.
 fn in_reference(prj: &openecraft_core::model::Project, a: &Args) -> Result<Option<(usize, u64)>, String> {
@@ -44,6 +48,8 @@ const PLACES: &[(&str, &str)] = &[
     ("pdf", "html"),
     ("dxf", "pdf"),
     ("dwg", "dxf"),
+    ("lighting_report_pdf", "lighting_report"),
+    ("lighting_ifc", "lighting_stf"),
     ("harness_gltf", "wire_rittal"),
     ("harness_jt", "harness_gltf"),
     ("harness_solidcraft", "harness_jt"),
@@ -106,6 +112,13 @@ fn entries() -> Vec<Exporter> {
         }
         if a.flag("sheets") { crate::dwg::sheets_dwg(prj, an, &pages, blocks) } else { crate::dwg::pages_dwg_with(prj, an, &pages, blocks) }.map(Export::Binary)
     })
+    .exporter_with("lighting_report_pdf", tr_const!("Lighting report: a page per room with the map of its illuminance (PDF)"), "pdf", false, vec![ROOM], text(|prj, _, a| {
+        let sheets = lighting_report::sheets_of(prj, a.str("room"))?;
+        let draws: Vec<Sheet<'_>> = (0..sheets.len().max(1)).map(|k| -> Sheet<'_> { let sheets = &sheets; Box::new(move |d| lighting_report::draw_page(d, prj, sheets, k)) }).collect();
+        let pages: Vec<openecraft_pdf::pdf::Drawing> = lighting_report::page_titles(prj, &sheets).into_iter().zip(&draws).map(|(title, draw)| openecraft_pdf::pdf::Drawing { title, size: lighting_report::SHEET, draw: draw.as_ref() }).collect();
+        Ok(openecraft_pdf::pdf::drawings(&prj.info.name, &pages))
+    }))
+    .exporter_with("lighting_ifc", tr_const!("Rooms and luminaires for DIALux and Relux (IFC)"), "ifc", false, vec![FILE], text(|prj, _, a| Ok(crate::export3d::rooms_ifc(prj, file_name(a, "rooms.ifc")))))
     .exporter_with("harness_gltf", tr_const!("Harnesses in 3D (glTF)"), "gltf", false, vec![HARNESSES], text(|prj, an, a| {
         with_harnesses(prj)?;
         crate::export3d::harness_gltf(prj, an, a.str("harness"))

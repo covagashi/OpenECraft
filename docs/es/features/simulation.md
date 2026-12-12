@@ -49,7 +49,7 @@ simulación. Mientras funciona, la página muestra el circuito en colores:
 | Gris | Sin tensión: ninguna fuente llega al cable |
 | Naranja | En funcionamiento: una lámpara encendida, un motor que gira, una bobina activada |
 | Verde | Accionado: un contacto con el camino que cierra, una válvula que ha conmutado, un cilindro que ha dejado su inicio |
-| Magenta | Un aparato con un defecto |
+| Magenta | Un aparato con un defecto, o en el camino de un cortocircuito |
 
 - Un clic en un pulsador lo pulsa un momento, **Mayús+clic** lo mantiene pulsado. Un
   clic en un interruptor, un aparato de protección o un sensor lo conmuta.
@@ -157,6 +157,13 @@ de la simulación*, o con el paso de un escenario: un **cortocircuito**, una
 **interrupción** o un **defecto a tierra**; un motor puede además estar
 **bloqueado**. La página muestra el aparato en magenta, y el editor indica qué
 aparato de protección disparó con qué corriente.
+
+Un camino sin resistencia entre dos potenciales de distinta tensión, o entre los
+bornes de una fuente de alimentación o de un transformador, es un cortocircuito: un
+pulsador entre dos fases, un contacto que une +24V y 0V, un aparato con un defecto.
+El editor lo indica con los potenciales que une y los aparatos que lo forman, y la
+página muestra esos aparatos en magenta mientras dura. Un aparato de protección en el
+camino dispara; sin él el cortocircuito dura hasta que el camino se abre.
 
 ## Cables, motores y contactos
 

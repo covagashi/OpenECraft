@@ -468,6 +468,16 @@ impl App {
                 ui.label("");
                 edit.changed(ui.checkbox(&mut form.shade_rows, tr("Shade every second row")).changed());
                 ui.end_row();
+                if kind == ReportId::from(ReportKind::BillOfMaterials) || table.sum_rows > 0 {
+                    ui.label("");
+                    let mut sums = !form.hide_sums;
+                    let check = ui.checkbox(&mut sums, tr("Sum of the prices")).on_hover_text(tr("Adds up the prices per currency in the total row below the last row of the report"));
+                    if check.changed() {
+                        form.hide_sums = !sums;
+                        edit.changed(true);
+                    }
+                    ui.end_row();
+                }
                 ui.label("");
                 let mut drawn = form.layout.is_some();
                 if ui.checkbox(&mut drawn, tr("Own drawn form")).on_hover_text(tr("Draw the page yourself: graphics for every page and a row drawing repeated for every row; texts take the columns as placeholders")).changed() {

@@ -4,6 +4,7 @@
 //! hidden id, and sets the other fields of the project; [`diff`] finds the ops between two
 //! states. `Ctx` is what a command works on: its methods make typed ops.
 
+pub mod cow;
 pub mod ctx;
 pub mod journal;
 pub mod log;
@@ -17,6 +18,7 @@ use std::collections::BTreeMap;
 
 use crate::model::Project;
 
+pub use cow::CopyOnWrite;
 pub use ctx::{diff, diff_pages, project_ops, Ctx};
 pub use tables::table_ops;
 pub use object::{copy_objects, find, id_count, page_ops, page_props, ObjectKind, Object, Place, PropRef, TypedOp, Value, PROJECT};
@@ -139,7 +141,7 @@ impl Engine {
     }
 
     /// Joins the newest undo step of `client` into the one before it, so that undo takes
-    /// both back at once (a change that follows from the last one, `History::amend`).
+    /// both back at once (a change that follows from the last one, `History::join_last`).
     pub fn join_last(&mut self, client: ClientId) {
         if let Some(stack) = self.undo.get_mut(&client).filter(|s| s.len() > 1) {
             let last = stack.pop().expect("two steps");
@@ -161,6 +163,16 @@ impl Engine {
 
     pub fn can_redo(&self, client: ClientId) -> bool {
         self.redo.get(&client).is_some_and(|s| !s.is_empty())
+    }
+
+    /// The step [`Engine::undo`] of `client` takes back next.
+    pub fn next_undo(&self, client: ClientId) -> Option<&Txn> {
+        self.undo.get(&client).and_then(|s| s.last())
+    }
+
+    /// The step [`Engine::redo`] of `client` applies next.
+    pub fn next_redo(&self, client: ClientId) -> Option<&Txn> {
+        self.redo.get(&client).and_then(|s| s.last())
     }
 
     /// Takes back the last transaction of `client`; `Ok(None)` when there is none.

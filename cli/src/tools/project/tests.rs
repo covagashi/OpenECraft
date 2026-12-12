@@ -401,7 +401,7 @@ fn set_project_info_writes_a_setting_as_set_setting_does() {
     assert!(run(&mut s, "set_project_info", json!({ "properties": { "project.warn_moved": "maybe" } })).is_err());
     assert!(project_values(s.project().unwrap()).is_empty(), "a value the setting refuses is not stored");
     // A project of an older file: the field goes with the value removed.
-    s.legacy_mut().unwrap().wire_settings.warn_moved = true;
+    s.edit("", |p| p.wire_settings.warn_moved = true).unwrap();
     run(&mut s, "set_project_info", json!({ "properties": { "project.warn_moved": "" } })).unwrap();
     assert!(!project_values(s.project().unwrap()).contains_key(WARN_MOVED));
 }

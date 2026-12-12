@@ -38,6 +38,12 @@ pub struct FunctionDef {
     /// placed on, which name the labels of that symbol.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub through: Option<String>,
+    /// The potential continues through the poles of the function (1 → 2, 3 → 4 …, N → N',
+    /// the pairs the current passes through of a meter): a connection without a potential
+    /// of its own takes the one on the other side of the pole, with its wire colour and
+    /// cross-section. `None`: as the kind has it (`functions::passes_potential_by_default`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pass_potential: Option<bool>,
     #[serde(skip)]
     pub builtin: bool,
 }

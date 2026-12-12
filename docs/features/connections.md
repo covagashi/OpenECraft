@@ -7,15 +7,29 @@ How connections get their cable, colour, cross-section and number, and how devic
 **Potential definitions** (*Connections › Potentials…*): kind (L, N, PE, DC +/−, signal),
 voltage, wire colour (IEC 60757 codes) and cross-section per potential; presets
 IEC 60204-1 (machinery, new projects) and IEC 60445 (phase colours). Wires without
-their own colour / cross-section take them from the potential of their connection
+their own colour / cross-section take them from a wire drawn joined to them (or
+continued through an interruption point), else from the potential of their connection
 (also behind terminals), otherwise from the project default for connections without
-a defined potential; cable cores keep the cable's values. The wire properties show
+a defined potential; cable cores keep the cable's values.
+A connection without a potential of its own takes the one before the poles of a device (never a protective conductor)
+whose function definition passes it on (*Potential continues through the poles*: circuit
+breakers, fuses, residual current devices, motor protection switches, overload relays,
+main switches and main contacts by default, a meter through the pairs the current passes
+through), so the wire after a circuit breaker is still L1; values set by hand there are
+the branch's own and are not reported as differences.
+The wire properties show
 the automatic value and where it comes from; the wire lists, panel wiring, duct fill,
 ferrules, harnesses and marking use it. The check reports GNYE outside protective
 conductors and PE in other colours, manual values that differ from the definition
 and potentials without definition. *View › Wire colours* (saved with the project)
 draws the wires in their colour on the schematic and in PDF / SVG export; two-colour
 wires such as GNYE are drawn dashed in their second colour.
+*Colour codes of the project* (in the same window, or `set_wire_color_code`) add codes
+beside those of IEC 60757, each with its name and the colour it is drawn in, such as
+`LBU` light blue for the neutral and `DBU` dark blue for DC control circuits; they are
+accepted wherever a wire colour is (wires, potentials, the default, two colours such
+as `WH/LBU`) and the wire lists, wire labels and marking show them as written. A code
+that wires or potentials use cannot be deleted.
 
 ## Cables
 

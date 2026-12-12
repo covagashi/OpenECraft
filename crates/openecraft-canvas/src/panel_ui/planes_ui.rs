@@ -2,6 +2,7 @@
 //! the menu that shows their sides and adds them (Layout space › View › Mounting
 //! planes) and their properties among those of the enclosure.
 
+use openecraft_core::engine::CopyOnWrite;
 use openecraft_core::panel::EnclosureExt;
 use super::gpu3d::Camera;
 use super::routing_ui::PICK;
@@ -71,7 +72,7 @@ impl PanelUi {
     /// in front of the face under the pointer (`under`: the point of the view there) is
     /// drawn as its outline; a click places it and selects it, ready to be moved by its
     /// grips. True when the click was taken.
-    pub(super) fn place_plane_3d(&mut self, painter: &egui::Painter, prj: &mut Project, ei: usize, cab: &Cabinet3d, under: Option<[f32; 3]>, clicked: bool) -> bool {
+    pub(super) fn place_plane_3d(&mut self, painter: &egui::Painter, prj: &mut CopyOnWrite<'_>, ei: usize, cab: &Cabinet3d, under: Option<[f32; 3]>, clicked: bool) -> bool {
         let Tool::Plane(kind) = self.tool else { return false };
         let e = &prj.layout.enclosures[ei];
         let Some(base) = under.and_then(|v| panel::base_at(e, cab.enclosure(v))) else {
@@ -87,7 +88,7 @@ impl PanelUi {
         if !clicked {
             return false;
         }
-        match panel::add_plane(prj, ei, pl) {
+        match panel::add_plane(prj.write(), ei, pl) {
             Ok(id) => {
                 self.deselect();
                 self.selected_plane = Some(id);
@@ -127,19 +128,23 @@ impl PanelUi {
     /// (at the depth it was pressed at), then its sheet is outlined and its grips are
     /// drawn (in the middle: move; in front of the middle: distance; on the edges:
     /// size). A swing frame that is swung out shows none.
-    pub(super) fn plane_3d(&mut self, ui: &egui::Ui, painter: &egui::Painter, prj: &mut Project, ei: usize, cab: &Cabinet3d) {
+    pub(super) fn plane_3d(&mut self, ui: &egui::Ui, painter: &egui::Painter, prj: &mut CopyOnWrite<'_>, ei: usize, cab: &Cabinet3d) {
         self.plane_grips_3d.clear();
         if let Some(d) = self.plane_drag.clone() {
             let (down, ptr) = ui.input(|i| (i.pointer.button_down(PointerButton::Primary), i.pointer.hover_pos()));
             match (down, ptr) {
                 (true, Some(ptr)) => {
                     let moved = sub(cab.camera.unproject(ptr - cab.centre, d.view.1), d.view.0);
-                    let e = &mut prj.layout.enclosures[ei];
+                    let e = &prj.layout.enclosures[ei];
                     let pl = panel::drag_plane(e, &d.from, d.grip, cab.step(moved));
                     self.status = format!("{}  X {:.0}  Y {:.0}  {:.0} × {:.0}  Z {:.0} mm", pl.name, pl.x, pl.y, pl.w, pl.h, pl.distance);
-                    if let Some(old) = e.planes.iter_mut().find(|x| x.id == d.id).filter(|old| **old != pl) {
-                        *old = pl;
-                        panel::apply_anchors(e);
+                    // Written only when the plane changes: a pointer held still copies nothing.
+                    if e.planes.iter().any(|x| x.id == d.id && *x != pl) {
+                        let e = &mut prj.write().layout.enclosures[ei];
+                        if let Some(old) = e.planes.iter_mut().find(|x| x.id == d.id) {
+                            *old = pl;
+                            panel::apply_anchors(e);
+                        }
                     }
                     ui.ctx().request_repaint();
                 }

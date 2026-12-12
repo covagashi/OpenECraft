@@ -2,7 +2,8 @@
 //! settings, forms, plot frames, structure, potentials, numbering schemes, symbols,
 //! property definitions and standard pages start new projects. A template is an
 //! ordinary project file; [`as_template`] removes what belongs to one project only
-//! (revisions, baselines, review, wiring marks, accepted check messages, subprojects),
+//! (revisions, baselines, review, wiring marks, accepted check messages, subprojects)
+//! and keeps the revision the project started at as the first revision of new projects,
 //! [`from_template`] starts a project from it. Built-in templates cover the usual
 //! starting points.
 //!
@@ -38,11 +39,16 @@ pub const BUILTIN: [(&str, &str); 6] = [
     (tr_const!("Motor starter reversing"), tr_const!("A three-phase motor in both directions with interlocked contactors: power and control circuit sized from the motor power, optional report pages")),
 ];
 
-/// The project without what belongs to one project only.
+/// The project without what belongs to one project only. The revision and the date
+/// stay: a project made from the template starts at the revision the project started at
+/// (its first revision, otherwise the one it is at: 0, A, 01).
 pub fn as_template(prj: &Project) -> Project {
     let mut t = prj.clone();
     // A project made from the template gets an ID of its own.
     t.info.id.clear();
+    if let Some(first) = t.revisions.first().filter(|r| !r.name.trim().is_empty()) {
+        t.info.revision = first.name.clone();
+    }
     t.revisions.clear();
     t.baselines.clear();
     t.review = Default::default();
@@ -52,22 +58,23 @@ pub fn as_template(prj: &Project) -> Project {
     t.preplanning.segments.clear();
     t.subprojects = Default::default();
     t.check_settings.accepted.clear();
-    t.info.date.clear();
-    t.info.revision = "A".into();
     for pg in &mut t.pages {
         pg.locked = false;
     }
     t
 }
 
-/// A new project from a template: its name and date set, released pages unlocked.
+/// A new project from a template: its name and date set (an empty one keeps those of
+/// the template), released pages unlocked, the revision that of the template.
 /// Placeholders and page conditions stay as they are: [`instantiate`] fills them.
 pub fn from_template(template: &Project, name: &str, date: &str) -> Project {
     let mut prj = as_template(template);
     if !name.trim().is_empty() {
         prj.info.name = name.trim().to_string();
     }
-    prj.info.date = date.to_string();
+    if !date.trim().is_empty() {
+        prj.info.date = date.trim().to_string();
+    }
     prj.info.id = crate::uuid::v7();
     // A new project counts its ids on as client 0, whatever the template was read from
     // (a working copy of a folder takes its own number when it is saved as one).

@@ -1,6 +1,7 @@
 //! Panel layout workspace: enclosure navigator, 2D mounting plate editor, 3D view
 //! and property editor.
 
+use openecraft_core::engine::CopyOnWrite;
 use openecraft_core::panel::fastening::FasteningExt;
 use openecraft_core::panel::placement::AnchorExt;
 use openecraft_core::production::SheetExt;
@@ -22,6 +23,7 @@ use openecraft_core::parts::vec3::Orbit;
 use openecraft_core::render::{self, Draw, Ink};
 use openecraft_core::analysis::Analysis;
 use openecraft_core::routing3d;
+use openecraft_core::potentials::Palette as WireColors;
 use egui::{vec2, Color32, Key, PointerButton, Pos2, Rect, RichText, Sense, Shape, Stroke, Vec2};
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::sync::Arc;
@@ -29,6 +31,7 @@ use view3d::default_cam;
 
 mod accessory_drop;
 mod cross;
+pub(crate) mod faces3d;
 mod gpu3d;
 mod grips_ui;
 mod menu_write;
@@ -1042,13 +1045,13 @@ impl Default for PanelUi {
     }
 }
 
-/// How a wire is drawn in the 3D view: in its own colour (IEC 60757 code, the second
-/// colour of a two-colour code as a stripe), in the colour of the selection or of a
+/// How a wire is drawn in the 3D view: in its own colour (IEC 60757 code or one of the
+/// project's `palette`, the second colour of a two-colour code as a stripe), in the colour of the selection or of a
 /// wired wire, dimmed while another wire is selected; with a least width in pixels
 /// (otherwise its outer diameter in perspective).
-pub(super) fn wire_look(code: &str, selected: bool, done: bool, other_selected: bool) -> (Color32, Option<Color32>, f32) {
+pub(super) fn wire_look(palette: WireColors, code: &str, selected: bool, done: bool, other_selected: bool) -> (Color32, Option<Color32>, f32) {
     let rgb = |c: [u8; 3]| Color32::from_rgb(c[0], c[1], c[2]);
-    let (own, stripe) = match openecraft_core::potentials::color_parts(code).as_slice() {
+    let (own, stripe) = match palette.parts(code).as_slice() {
         [a] => (rgb(*a), None),
         [a, b] => (rgb(*a), Some(rgb(*b))),
         _ => (WIRE_COLOR, None),
@@ -1366,7 +1369,7 @@ impl PanelUi {
     /// Entries of a context menu for the field grid and the joining frames of enclosure
     /// `ei`: an enclosure attached at the joining frame selected, the plastic covers of
     /// all its panels taken off or fitted.
-    fn fittings_menu(&mut self, ui: &mut egui::Ui, prj: &mut Project, ei: usize) {
+    fn fittings_menu(&mut self, ui: &mut egui::Ui, prj: &mut CopyOnWrite<'_>, ei: usize) {
         if ei >= prj.layout.enclosures.len() {
             return;
         }
@@ -1380,7 +1383,7 @@ impl PanelUi {
             ui.menu_button(tr("Attach an enclosure here"), |ui| {
                 let attached = |prj: &Project, at: usize| tr_fmt!("{} attached to {}", prj.layout.enclosures[at].name, prj.layout.enclosures[ei].name);
                 if ui.button(tr("New enclosure like this one")).on_hover_text(tr("A new enclosure of the same part, bayed at this frame")).clicked() {
-                    self.status = match panel::fit::attach_new_at_frame(prj, ei, id) {
+                    self.status = match panel::fit::attach_new_at_frame(prj.write(), ei, id) {
                         Ok(at) => attached(prj, at),
                         Err(e) => e,
                     };
@@ -1395,7 +1398,7 @@ impl PanelUi {
                 }
                 for i in others {
                     if ui.button(prj.layout.enclosures[i].name.as_str()).clicked() {
-                        self.status = match panel::fit::attach_at_frame(prj, ei, id, i) {
+                        self.status = match panel::fit::attach_at_frame(prj.write(), ei, id, i) {
                             Ok(()) => attached(prj, i),
                             Err(e) => e,
                         };
@@ -1406,25 +1409,25 @@ impl PanelUi {
         }
         let tip = tr("The plastic covers of all panels of the field grid of this enclosure");
         if on > 0 && ui.button(tr("Take off all plastic covers")).on_hover_text(tip).clicked() {
-            let n = panel::fit::set_covers(prj, Some(ei), false);
+            let n = panel::fit::set_covers(prj.write(), Some(ei), false);
             self.status = tr_fmt!("{} plastic covers taken off", n);
             ui.close();
         }
         if off > 0 && ui.button(tr("Fit all plastic covers")).on_hover_text(tip).clicked() {
-            let n = panel::fit::set_covers(prj, Some(ei), true);
+            let n = panel::fit::set_covers(prj.write(), Some(ei), true);
             self.status = tr_fmt!("{} plastic covers fitted", n);
             ui.close();
         }
         ui.separator();
     }
 
-    fn item_menu(&mut self, ui: &mut egui::Ui, prj: &mut Project, ei: usize, an: &Analysis) {
+    fn item_menu(&mut self, ui: &mut egui::Ui, prj: &mut CopyOnWrite<'_>, ei: usize, an: &Analysis) {
         self.control_menu(ui, prj, an);
         self.fittings_menu(ui, prj, ei);
         let any = !self.selection.is_empty();
         let cut = ui.add_enabled(any, egui::Button::new(tr("Cut")).shortcut_text("Ctrl+X")).on_hover_text(tr("Devices go back to the devices to place"));
         if cut.clicked() {
-            self.cut_selection(ui.ctx(), prj);
+            self.cut_selection(ui.ctx(), prj.write());
             ui.close();
         }
         if ui.add_enabled(any, egui::Button::new(tr("Copy")).shortcut_text("Ctrl+C")).clicked() {
@@ -1443,7 +1446,7 @@ impl PanelUi {
         }
         let remove = ui.add_enabled(any, egui::Button::new(tr("Remove")).shortcut_text("Del")).on_hover_text(tr("Devices go back to the devices to place"));
         if remove.clicked() {
-            self.remove_selection(prj, ei);
+            self.remove_selection(prj.write(), ei);
             ui.close();
         }
         self.delete_completely_entry(ui);
@@ -3131,6 +3134,11 @@ impl PanelUi {
 
     // ------------------------------------------------------------------ dialogs
 
+    /// Whether one of the dialogs of [`PanelUi::dialogs`] is open: closed, they draw and change nothing.
+    pub fn dialog_open(&self) -> bool {
+        self.pattern.is_some() || self.save_macro.is_some() || self.new_enclosure.is_some()
+    }
+
     pub fn dialogs(&mut self, ctx: &egui::Context, prj: &mut Project, db: &PartsDb) {
         self.pattern_dialog(ctx, prj);
         self.save_macro_dialog(ctx, prj);
@@ -3198,7 +3206,13 @@ impl PanelUi {
 
     // ------------------------------------------------------------------ canvas
 
+    /// [`PanelUi::canvas_on`] writing `prj` in place.
     pub fn canvas(&mut self, ui: &mut egui::Ui, prj: &mut Project, an: &Analysis, db: &PartsDb) {
+        self.canvas_on(ui, &mut CopyOnWrite::direct(prj), an, db);
+    }
+
+    /// The layout view; it writes `prj` only on frames that change it.
+    pub fn canvas_on(&mut self, ui: &mut egui::Ui, prj: &mut CopyOnWrite<'_>, an: &Analysis, db: &PartsDb) {
         self.track_dragged_part(ui.ctx(), prj, db);
         if self.site {
             self.site_canvas(ui, prj, an);
@@ -3667,7 +3681,7 @@ impl PanelUi {
 
     /// The site plan of the plant in the canvas: zoomed with the wheel, moved by
     /// dragging; a click on a room shows it.
-    fn site_canvas(&mut self, ui: &mut egui::Ui, prj: &mut Project, an: &Analysis) {
+    fn site_canvas(&mut self, ui: &mut egui::Ui, prj: &mut CopyOnWrite<'_>, an: &Analysis) {
         if self.view == View::ThreeD {
             if let Some(ei) = self.enclosure_index(prj) {
                 let level = self.level_3d().and_then(|l| panel::buildings::find_level(&prj.layout, l));
@@ -3738,7 +3752,7 @@ impl PanelUi {
         // Fingers navigating put a dragged corner back and do not use the tools.
         let dragging_corner = if gesture.touch {
             if let Some((_, old)) = self.site_drag.take() {
-                prj.layout.plot.outline = old;
+                prj.write().layout.plot.outline = old;
             }
             false
         } else {
@@ -4407,7 +4421,7 @@ impl PanelUi {
     }
 
     #[allow(clippy::too_many_lines)]
-    fn front_view(&mut self, ui: &mut egui::Ui, prj: &mut Project, ei: usize, an: &Analysis, db: &PartsDb) {
+    fn front_view(&mut self, ui: &mut egui::Ui, prj: &mut CopyOnWrite<'_>, ei: usize, an: &Analysis, db: &PartsDb) {
         let pal = Palette::new(ui.visuals().dark_mode);
         let (resp, painter) = ui.allocate_painter(ui.available_size(), Sense::click_and_drag());
         crate::editor::take_keys(ui, &resp);
@@ -4439,7 +4453,7 @@ impl PanelUi {
         if gesture.touch {
             if let Some(drag) = self.drag.take() {
                 let moved: Vec<u64> = drag.originals.iter().map(|o| o.0).collect();
-                panel::capture_anchors(&mut prj.layout.enclosures[ei], &moved);
+                panel::capture_anchors(&mut prj.write().layout.enclosures[ei], &moved);
             }
         }
         let ptr = ui.input(|i| i.pointer.hover_pos()).filter(|q| rect.contains(*q));
@@ -4457,7 +4471,7 @@ impl PanelUi {
             for ev in ui.input(|i| i.events.clone()) {
                 match ev {
                     egui::Event::Copy if !self.selection.is_empty() => self.copy_selection(ui.ctx(), prj),
-                    egui::Event::Cut if !self.selection.is_empty() => self.cut_selection(ui.ctx(), prj),
+                    egui::Event::Cut if !self.selection.is_empty() => self.cut_selection(ui.ctx(), prj.write()),
                     egui::Event::Paste(text) => {
                         if let Some(clip) = panel::PanelClip::from_text(&text).filter(|c| !c.is_empty()) {
                             self.clip = Some(clip);
@@ -4468,9 +4482,8 @@ impl PanelUi {
                 }
             }
             if del && !self.selection.is_empty() {
-                self.remove_selection(prj, ei);
+                self.remove_selection(prj.write(), ei);
             }
-            let e = &mut prj.layout.enclosures[ei];
             // Esc closes an open context menu only.
             if esc && !egui::Popup::is_any_open(ui.ctx()) {
                 if self.start.is_some() || !self.path_points.is_empty() {
@@ -4485,8 +4498,8 @@ impl PanelUi {
             if !self.tool_allowed(&self.tool) {
                 self.set_tool(Tool::Select);
             }
-            if r {
-                rotate(e, &self.selection);
+            if r && !self.selection.is_empty() {
+                rotate(&mut prj.write().layout.enclosures[ei], &self.selection);
             }
             if f {
                 self.fit_pending = true;
@@ -4515,6 +4528,7 @@ impl PanelUi {
                     match self.start.take() {
                         None => self.start = Some(sn),
                         Some(a) if !a.same(sn) => {
+                            let prj = prj.write();
                             let (kind, part) = self.profile_here().unwrap_or((ItemKind::Duct, panel::DUCT_PART.into()));
                             parts::ensure_in_project(prj, db, &part);
                             if kind == ItemKind::Busbar {
@@ -4532,6 +4546,7 @@ impl PanelUi {
                     match self.start.take() {
                         None => self.start = Some(sn),
                         Some(a) if (a.x - sn.x).abs() > 0.1 && (a.y - sn.y).abs() > 0.1 => {
+                            let prj = prj.write();
                             let id = prj.new_id();
                             let (x, y) = (a.x.min(sn.x), a.y.min(sn.y));
                             let (w, h) = ((a.x - sn.x).abs(), (a.y - sn.y).abs());
@@ -4560,7 +4575,7 @@ impl PanelUi {
                     }
                 }
                 if (finish || enter) && self.path_points.len() >= 2 {
-                    let id = self.add_routing_path(prj, ei);
+                    let id = self.add_routing_path(prj.write(), ei);
                     self.selected_object = Some(id);
                 }
             }
@@ -4573,7 +4588,7 @@ impl PanelUi {
                 }
                 if (finish || enter) && self.path_points.len() >= 2 {
                     let points = std::mem::take(&mut self.path_points);
-                    match panel::add_pipe_run(prj, ei, self.face, &points, None, None, None) {
+                    match panel::add_pipe_run(prj.write(), ei, self.face, &points, None, None, None) {
                         Ok(id) => self.selected_object = Some(id),
                         Err(e) => self.status = e,
                     }
@@ -4584,7 +4599,7 @@ impl PanelUi {
                     match self.start.take() {
                         None => self.start = Some(sn),
                         Some(a) if (a.x - sn.x).abs() > 0.1 && (a.y - sn.y).abs() > 0.1 => {
-                            let id = self.add_reservation(prj, ei, a, sn);
+                            let id = self.add_reservation(prj.write(), ei, a, sn);
                             self.selected_object = Some(id);
                         }
                         Some(_) => {}
@@ -4593,6 +4608,7 @@ impl PanelUi {
             }
             Tool::PlaceDevice(tag) => {
                 if let (true, Some(q)) = (resp.clicked_by(PointerButton::Primary), plate) {
+                    let prj = prj.write();
                     let size = panel::device_size(prj, &tag);
                     let on_floor = self.in_room && self.face == Face::Bottom;
                     let (w, h) = size.map(|s| (s.w, if on_floor { s.d } else { s.h })).unwrap_or((panel::DEFAULT_DEVICE.0, panel::DEFAULT_DEVICE.1));
@@ -4615,20 +4631,20 @@ impl PanelUi {
             Tool::Walls | Tool::InnerWalls => {}
             Tool::Paste => {
                 if let (true, Some(q)) = (resp.clicked_by(PointerButton::Primary), plate) {
-                    self.place_clip(prj, db, ei, q);
+                    self.place_clip(prj.write(), db, ei, q);
                 }
             }
             // A click on the face shown: the plane in front of it.
             Tool::Plane(kind) => {
                 if resp.clicked_by(PointerButton::Primary) {
-                    self.add_plane(prj, kind);
+                    self.add_plane(prj.write(), kind);
                     self.set_tool(Tool::Select);
                 }
             }
             Tool::Opening(opening) => {
                 if let (true, Some(q)) = (resp.clicked_by(PointerButton::Primary), plate) {
                     let (w, _) = opening.size();
-                    match panel::add_opening(prj, ei, opening, self.face, Some(q.x - w / 2.0), None, None) {
+                    match panel::add_opening(prj.write(), ei, opening, self.face, Some(q.x - w / 2.0), None, None) {
                         Ok(id) => self.select_item(id),
                         Err(e) => self.status = e,
                     }
@@ -4636,6 +4652,7 @@ impl PanelUi {
             }
             Tool::Accessory(part) => {
                 if let (true, Some(q)) = (resp.clicked_by(PointerButton::Primary), plate) {
+                    let prj = prj.write();
                     if db.get(&part).is_some() {
                         parts::ensure_in_project(prj, db, &part);
                     }
@@ -4651,6 +4668,7 @@ impl PanelUi {
             }
             Tool::Macro(name) => {
                 if let (true, Some(sn)) = (resp.clicked_by(PointerButton::Primary), snapped) {
+                    let prj = prj.write();
                     if let Some(m) = panel::all_macros(prj).into_iter().find(|m| m.name == name) {
                         for it in m.items.iter().filter(|i| !i.part.is_empty()) {
                             if db.get(&it.part).is_some() {
@@ -4917,7 +4935,7 @@ impl PanelUi {
     /// The control points of the selected wire, cable or tube on the face shown: a right
     /// click on one or on a wire, cable or tube keeps it for the context menu, a drag
     /// moves one. True where that took the input.
-    fn control_points_2d(&mut self, ui: &egui::Ui, resp: &egui::Response, prj: &mut Project, ei: usize, rect: Rect, an: &Analysis) -> bool {
+    fn control_points_2d(&mut self, ui: &egui::Ui, resp: &egui::Response, prj: &mut CopyOnWrite<'_>, ei: usize, rect: Rect, an: &Analysis) -> bool {
         let (face, offset, zoom, tol) = (self.face, self.offset, self.zoom, 6.0 / self.zoom);
         let fm = prj.layout.enclosures[ei].face_offset(face);
         let mirror = self.mirror(&prj.layout.enclosures[ei]);
@@ -4963,14 +4981,14 @@ impl PanelUi {
                 self.status = format!("ΔX {:.0}  ΔY {:.0} mm", shift.x, shift.y);
             }
             if !ui.input(|i| i.pointer.button_down(PointerButton::Primary)) {
-                self.drop_control(prj, an);
+                self.drop_control(prj.write(), an);
             }
             return true;
         }
         self.route_menu.is_some() && resp.secondary_clicked()
     }
 
-    fn select_and_move(&mut self, ui: &egui::Ui, resp: &egui::Response, prj: &mut Project, ei: usize, rect: Rect, an: &Analysis) {
+    fn select_and_move(&mut self, ui: &egui::Ui, resp: &egui::Response, prj: &mut CopyOnWrite<'_>, ei: usize, rect: Rect, an: &Analysis) {
         let gestures = crate::gestures::get(ui.ctx());
         let mods = ui.input(|i| i.modifiers);
         let shift = gestures.held(Role::AddToSelection, mods);
@@ -5032,11 +5050,12 @@ impl PanelUi {
                 self.drag = Some(MoveDrag { start: q, originals, resize: None });
             }
         }
-        if ui.input(|i| i.pointer.button_down(PointerButton::Primary)) {
+        // The items are put where the pointer is: a frame it did not move in writes nothing.
+        if ui.input(|i| i.pointer.button_down(PointerButton::Primary) && i.pointer.delta() != Vec2::ZERO) {
             let ptr = ui.input(|i| i.pointer.hover_pos()).or_else(|| resp.interact_pointer_pos());
             if let (Some(drag), Some(ptr)) = (&self.drag, ptr) {
                 let q = to_plate(ptr);
-                let e = &mut prj.layout.enclosures[ei];
+                let e = &mut prj.write().layout.enclosures[ei];
                 if let Some(resize) = &drag.resize {
                     if let Some(item) = e.items.iter_mut().find(|i| i.id == resize.id) {
                         let coordinate = if resize.original.horizontal() { q.x } else { q.y };
@@ -5087,7 +5106,7 @@ impl PanelUi {
                     .as_ref()
                     .map(|r| vec![r.id])
                     .unwrap_or_else(|| drag.originals.iter().map(|o| o.0).collect());
-                panel::capture_anchors(&mut prj.layout.enclosures[ei], &changed);
+                panel::capture_anchors(&mut prj.write().layout.enclosures[ei], &changed);
             }
         }
 
@@ -5130,7 +5149,7 @@ impl PanelUi {
         }
     }
 
-    fn rotate_while_moving(&mut self, ui: &egui::Ui, prj: &mut Project, ei: usize, pointer: Option<P>) {
+    fn rotate_while_moving(&mut self, ui: &egui::Ui, prj: &mut CopyOnWrite<'_>, ei: usize, pointer: Option<P>) {
         if !ui.input(|i| i.pointer.button_down(PointerButton::Primary)) {
             return;
         }
@@ -5145,7 +5164,7 @@ impl PanelUi {
                 .filter(|item| ids.contains(&item.id) && matches!(item.kind, ItemKind::Device | ItemKind::Accessory))
                 .map(|item| (item.id, panel::device_rotation(prj, item)))
                 .collect();
-            let e = &mut prj.layout.enclosures[ei];
+            let e = &mut prj.write().layout.enclosures[ei];
             for item in e.items.iter_mut().filter(|item| ids.contains(&item.id)) {
                 for _ in 0..if counter_clockwise { 3 } else { 1 } {
                     item.rotate();
