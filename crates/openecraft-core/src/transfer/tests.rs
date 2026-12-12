@@ -690,3 +690,82 @@ fn property_definitions_the_target_lacks_come_with_the_values_that_use_them() {
     let new = *r.objects.iter().next().unwrap();
     assert_eq!(text(&to, new, "user.note").as_deref(), Some("row of the symbol"));
 }
+
+#[test]
+fn duplicated_pages_get_free_names_and_new_tags_that_refer_to_each_other() {
+    let (mut prj, _) = across_pages();
+    let part = prj.parts.first().map(|p| p.number.clone()).unwrap_or_else(|| "P-1".into());
+    prj.devices.entry("-K1".into()).or_default().parts.push(PartRef { number: part.clone(), ..Default::default() });
+    let names: Vec<String> = prj.pages.iter().map(|p| p.name.clone()).collect();
+    let r = duplicate_pages(&mut prj, &[0, 1], None).unwrap();
+    assert_eq!(prj.pages.len(), 4);
+    assert_eq!(r.pages, vec![prj.pages[2].id, prj.pages[3].id]);
+    // Free page names, the originals unchanged.
+    assert_eq!(prj.pages[..2].iter().map(|p| p.name.clone()).collect::<Vec<_>>(), names);
+    let all: BTreeSet<String> = prj.pages.iter().map(|p| p.name.clone()).collect();
+    assert_eq!(all.len(), 4, "{all:?}");
+    // The coil and its contact on the copies share a new tag, the cable too.
+    let (coil, contact) = (&prj.pages[2].symbols[0].tag, &prj.pages[3].symbols[0].tag);
+    assert_eq!(coil, contact);
+    assert_ne!(coil, "-K1");
+    assert!(coil.starts_with("-K"), "{coil}");
+    assert_eq!(prj.pages[0].symbols[0].tag, "-K1");
+    let cables: BTreeSet<&String> = prj.pages[2..].iter().flat_map(|p| p.wires.iter().map(|w| &w.cable)).collect();
+    assert_eq!(cables.len(), 1);
+    assert!(!cables.contains(&"-W1".to_string()));
+    assert!(prj.cables.iter().any(|c| cables.contains(&c.tag) && c.cores == "BN BK"));
+    // The device of the copies keeps its part.
+    assert_eq!(prj.devices[coil].parts.iter().map(|p| p.number.clone()).collect::<Vec<_>>(), vec![part]);
+    let ids = prj.object_ids();
+    assert_eq!(ids.len(), ids.iter().collect::<BTreeSet<_>>().len(), "no id twice");
+}
+
+#[test]
+fn pages_of_old_projects_are_duplicated_by_their_place() {
+    let mut prj = Project::new_default();
+    for d in ["second", "third"] {
+        prj.pages.push(Page::new(0, "1", d, PageKind::Schematic));
+    }
+    for pg in &mut prj.pages {
+        pg.id = 0;
+        pg.name = "1".into();
+    }
+    let r = duplicate_pages(&mut prj, &[2], Some(3)).unwrap();
+    assert_eq!(r.pages.len(), 1);
+    assert_eq!(prj.pages[3].description, "third");
+    assert_ne!(prj.pages[3].id, 0);
+    assert!(prj.pages[3].name != "1");
+    assert!(duplicate_pages(&mut prj, &[9], Some(0)).is_err());
+    assert!(duplicate_pages(&mut prj, &[], None).is_err());
+}
+
+#[test]
+fn duplicated_pages_keep_the_links_of_their_reference_drawings() {
+    let mut prj = Project::new_default();
+    let id = prj.new_id();
+    prj.pages[0].graphics_mut().ref_drawings_mut().push(RefDrawing { id, path: "plans/floor.dxf".into(), ..Default::default() });
+    let r = duplicate_pages(&mut prj, &[0], None).unwrap();
+    assert!(r.unlinked.is_empty());
+    assert_eq!(prj.pages[1].graphics().ref_drawings()[0].path, "plans/floor.dxf");
+}
+
+/// Fixed wire numbers the project uses already are not duplicated: they would name two
+/// potentials (as with pasted objects); into a project without them they stay.
+#[test]
+fn duplicated_pages_drop_the_fixed_wire_numbers_the_project_uses() {
+    let (mut prj, _) = across_pages();
+    let w = &mut prj.pages[0].wires[0];
+    (w.number, w.number_fixed) = ("W7".into(), true);
+    let id = prj.new_id();
+    prj.pages[0].conn_defs.push(ConnDef { id, pos: p(60.0, 40.0), number: "W7".into(), ..Default::default() });
+    let source = prj.clone();
+    duplicate_pages(&mut prj, &[0], None).unwrap();
+    let copy = &prj.pages[1];
+    assert_eq!((copy.wires[0].number.as_str(), copy.wires[0].number_fixed), ("", false));
+    assert_eq!(copy.conn_defs[0].number, "");
+    assert_eq!((prj.pages[0].wires[0].number.as_str(), prj.pages[0].conn_defs[0].number.as_str()), ("W7", "W7"));
+    let mut to = Project::new_default();
+    let r = copy_pages(&source, &[source.pages[0].id], &mut to, 1).unwrap();
+    let pg = to.pages.iter().find(|p| p.id == r.pages[0]).unwrap();
+    assert_eq!((pg.wires[0].number.as_str(), pg.wires[0].number_fixed, pg.conn_defs[0].number.as_str()), ("W7", true, "W7"));
+}

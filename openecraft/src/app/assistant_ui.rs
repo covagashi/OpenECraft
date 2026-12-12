@@ -12,13 +12,14 @@ use openecraft_shell::dock::{Pane, ToolPane};
 use openecraft_core::model::Project;
 use openecraft_ui::icons::{self, Icon};
 use crate::session::Session;
-use serde_json::{Map, Value};
+use serde_json::{json, Map, Value};
 pub(crate) use openecraft_panes::app::assistant_ui::*;
 
 /// The open project for the tools of the assistant and of agents: a tool that reads writes
 /// nothing, one that changes the project is one undo step named after it and made by an agent
-/// (`Origin::Mcp`), one that fails changes nothing.
-pub(super) struct Tools<'a>(pub &'a mut Session);
+/// (`Origin::Mcp`), one that fails changes nothing. The flag: the user is in the middle of an edit
+/// (a drag, a field typed in), which `undo` and `redo` of an agent must not throw away.
+pub(super) struct Tools<'a>(pub &'a mut Session, pub bool);
 
 impl Workspace for Tools<'_> {
     fn project(&self) -> &Project {
@@ -41,6 +42,78 @@ impl Workspace for Tools<'_> {
         })?;
         Ok(value)
     }
+
+    fn undo(&mut self) -> Result<Value, String> {
+        self.settle()?;
+        let next = self.0.history.next_undo().map(|t| (t.origin, t.command.clone()));
+        let can = agents_step(next, "take back")?;
+        let refused = self.0.refused.len();
+        if can {
+            self.0.undo();
+        }
+        self.moved("undone", can, refused)
+    }
+
+    fn redo(&mut self) -> Result<Value, String> {
+        self.settle()?;
+        let next = self.0.history.next_redo().map(|t| (t.origin, t.command.clone()));
+        let can = agents_step(next, "bring again")?;
+        let refused = self.0.refused.len();
+        if can {
+            self.0.redo();
+        }
+        self.moved("redone", can, refused)
+    }
+
+    fn about(&self) -> Map<String, Value> {
+        let s = &self.0;
+        [("file", json!(s.file_name)), ("unsaved", json!(s.dirty())), ("can_undo", json!(s.can_undo())), ("can_redo", json!(s.history.can_redo()))].into_iter().map(|(k, v)| (k.to_string(), v)).collect()
+    }
+}
+
+/// Whether there is a step for `undo` or `redo` of an agent: only one an agent made (`Origin::Mcp`); a step of
+/// the user is the user's to take back.
+fn agents_step(next: Option<(openecraft_core::engine::Origin, String)>, verb: &str) -> Result<bool, String> {
+    match next {
+        None => Ok(false),
+        Some((openecraft_core::engine::Origin::Mcp, _)) => Ok(true),
+        Some((_, command)) => {
+            let what = if command.is_empty() { "an edit".to_string() } else { command };
+            Err(format!("The next step to {verb} was made by the user in the editor ({what}): an agent takes back and brings again only its own steps"))
+        }
+    }
+}
+
+impl Tools<'_> {
+    /// Before `undo` or `redo`: no edit of the user still open; a finished one becomes its own step first.
+    fn settle(&mut self) -> Result<(), String> {
+        if self.1 || self.0.has_open_ops() {
+            return Err("The user is editing the project in the editor right now: try undo or redo again once the edit is done".into());
+        }
+        self.0.commit(true);
+        Ok(())
+    }
+
+    /// The answer of `undo` or `redo`: whether there was a step (`done`), or why the history refused it.
+    fn moved(&mut self, done: &str, can: bool, refused: usize) -> Result<Value, String> {
+        if self.0.refused.len() > refused {
+            // The refusal stays in the session too, which shows it as for the editor's own undo.
+            return Err(self.0.refused[refused..].join("\n"));
+        }
+        Ok(json!({ done: can, "can_undo": self.0.can_undo(), "can_redo": self.0.history.can_redo() }))
+    }
+}
+
+/// The chat field of the assistant: typing there is no edit of the project (`viewport_busy`).
+pub(super) fn chat_input() -> egui::Id {
+    egui::Id::unique("assistant_input")
+}
+
+/// What the tools of a host did: changed the project, moved in its undo history.
+#[derive(Clone, Copy)]
+struct Changed {
+    project: bool,
+    undone: bool,
 }
 
 impl App {
@@ -52,9 +125,10 @@ impl App {
         self.assistant.poll();
         self.assistant.follow_endpoint(ctx);
         let selection: Vec<u64> = self.editor.selection.iter().copied().collect();
+        let busy = self.input_busy(ctx);
         let (a, page) = (&mut self.assistant, self.session.page);
         let (changed, show) = {
-            let mut work = Tools(&mut self.session);
+            let mut work = Tools(&mut self.session, busy);
             let mut host = EditorHost::new(&self.plugins, &mut work, page, selection.clone());
             let offer = editor_offer();
             a.agent.advance(&mut host, &offer, &a.settings.approvals);
@@ -82,7 +156,7 @@ impl App {
                     }
                 }
             }
-            (host.project.changed, host.show.take())
+            (Changed { project: host.project.changed, undone: host.project.undone }, host.show.take())
         };
         self.assistant_changed(ctx, changed, show);
         let busy = self.assistant.agent.busy();
@@ -96,8 +170,13 @@ impl App {
     }
 
     /// The tools changed the project or want to show something.
-    fn assistant_changed(&mut self, ctx: &egui::Context, changed: bool, show: Option<(usize, Vec<u64>)>) {
-        if changed {
+    fn assistant_changed(&mut self, ctx: &egui::Context, changed: Changed, show: Option<(usize, Vec<u64>)>) {
+        if changed.undone {
+            // As the undo of the editor: no gesture goes on over steps taken back, no pane reads the analysis before.
+            self.editor.cancel();
+            self.session.refresh_analysis(&self.plugins);
+        }
+        if changed.project {
             self.session.commit(true);
             self.find_ui.clear_results();
             self.unplaced_cache = Default::default();
@@ -157,12 +236,13 @@ impl App {
     }
 
     fn answer_external(&mut self, ctx: &egui::Context, inc: openecraft_assistant::endpoint::Incoming, selection: &[u64]) {
+        let busy = self.input_busy(ctx);
         let (reply, changed, show) = {
             let page = self.session.page;
-            let mut work = Tools(&mut self.session);
+            let mut work = Tools(&mut self.session, busy);
             let mut host = EditorHost::new(&self.plugins, &mut work, page, selection.to_vec());
             let reply = mcp::handle(&mut host, &editor_offer(), &inc.message);
-            (reply, host.project.changed, host.show.take())
+            (reply, Changed { project: host.project.changed, undone: host.project.undone }, host.show.take())
         };
         inc.answer(reply);
         self.assistant_changed(ctx, changed, show);
@@ -316,12 +396,13 @@ impl App {
         }
         if let Some(allow) = decision {
             let selection: Vec<u64> = self.editor.selection.iter().copied().collect();
+            let busy = self.input_busy(ui.ctx());
             let (a, page) = (&mut self.assistant, self.session.page);
             let (changed, show) = {
-                let mut work = Tools(&mut self.session);
+                let mut work = Tools(&mut self.session, busy);
                 let mut host = EditorHost::new(&self.plugins, &mut work, page, selection);
                 a.agent.decide(allow, &mut host, &editor_offer(), &mut a.settings.approvals);
-                (host.project.changed, host.show.take())
+                (Changed { project: host.project.changed, undone: host.project.undone }, host.show.take())
             };
             self.assistant_changed(&ui.ctx().clone(), changed, show);
         }
@@ -544,7 +625,7 @@ impl App {
     fn assistant_input(&mut self, ui: &mut egui::Ui) {
         self.context_chips(ui);
         let busy = self.assistant.agent.busy();
-        let id = egui::Id::unique("assistant_input");
+        let id = chat_input();
         let enter = ui.input(|i| i.key_pressed(egui::Key::Enter) && !i.modifiers.shift);
         let r = ui.add(
             egui::TextEdit::multiline(&mut self.assistant.input)

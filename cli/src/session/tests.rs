@@ -23,7 +23,7 @@ fn new_project_is_unsaved_until_written() {
     assert!(!s.unsaved());
     assert_eq!(s.path.as_deref(), Some(file.as_path()));
 
-    s.legacy_mut().unwrap().info.name = "Changed".into();
+    s.edit("", |p| p.info.name = "Changed".into()).unwrap();
     assert!(s.unsaved());
     s.save(None).unwrap();
 
@@ -50,7 +50,7 @@ fn split_projects_are_saved_in_place() {
     assert_eq!((other.path.as_deref(), other.archive.as_deref()), (Some(index.as_path()), None));
     // The command line writes changes back: only the files that changed.
     let before = std::fs::read(&page).unwrap();
-    other.legacy_mut().unwrap().info.name = "Changed".into();
+    other.edit("", |p| p.info.name = "Changed".into()).unwrap();
     other.write_back().unwrap();
     assert_eq!(std::fs::read(&page).unwrap(), before);
     assert!(std::fs::read_to_string(&index).unwrap().contains("Changed"));
@@ -67,11 +67,11 @@ fn a_save_keeps_the_changes_another_program_made_to_a_split_project() {
     // A colleague's change arrives while the project is open (git pull).
     let mut theirs = session();
     theirs.open(index.to_str().unwrap()).unwrap();
-    theirs.legacy_mut().unwrap().pages[1].description = "Theirs".into();
+    theirs.edit("", |p| p.pages[1].description = "Theirs".into()).unwrap();
     theirs.save(None).unwrap();
 
-    mine.legacy_mut().unwrap().pages[2].description = "Mine".into();
-    mine.commit("").unwrap();
+    mine.edit("", |p| p.pages[2].description = "Mine".into()).unwrap();
+    mine.commit();
     mine.save(None).unwrap();
     // Both changes are in the folder and in the project.
     let pages = &mine.project().unwrap().pages;
@@ -90,9 +90,9 @@ fn a_save_keeps_the_changes_another_program_made_to_a_split_project() {
 
     // The same page changed by both: nothing is overwritten.
     theirs.open(index.to_str().unwrap()).unwrap();
-    theirs.legacy_mut().unwrap().pages[1].description = "Theirs again".into();
+    theirs.edit("", |p| p.pages[1].description = "Theirs again".into()).unwrap();
     theirs.save(None).unwrap();
-    mine.legacy_mut().unwrap().pages[1].description = "Mine too".into();
+    mine.edit("", |p| p.pages[1].description = "Mine too".into()).unwrap();
     let err = mine.save(None).unwrap_err();
     assert!(err.contains("pages/"), "{err}");
     check.open(index.to_str().unwrap()).unwrap();
@@ -117,10 +117,10 @@ fn every_commit_is_one_undo_step() {
     let mut s = session();
     s.replace(Project::default(), None);
     assert!(!s.can_undo());
-    s.legacy_mut().unwrap().info.name = "A".into();
-    s.commit("").unwrap();
-    s.legacy_mut().unwrap().info.name = "B".into();
-    s.commit("").unwrap();
+    s.edit("", |p| p.info.name = "A".into()).unwrap();
+    s.commit();
+    s.edit("", |p| p.info.name = "B".into()).unwrap();
+    s.commit();
     assert!(s.undo().unwrap());
     assert_eq!(s.project().unwrap().info.name, "A");
     assert!(s.undo().unwrap());
@@ -138,7 +138,7 @@ fn project_folders_open_and_save_through_their_manifest() {
     let file = std::fs::read_dir(dir.join("plant")).unwrap().flatten().map(|e| e.path()).find(|p| layout::is_manifest(p)).unwrap();
     s.open(file.to_str().unwrap()).unwrap();
     assert!(!s.unsaved());
-    s.legacy_mut().unwrap().info.name = "Changed".into();
+    s.edit("", |p| p.info.name = "Changed".into()).unwrap();
     s.write_back().unwrap();
     assert!(!s.unsaved());
     let mut other = session();
@@ -184,8 +184,8 @@ fn a_project_folder_takes_every_command_without_a_save() {
         other.open(file.to_str().unwrap()).unwrap();
         other.project().unwrap().info.name.clone()
     };
-    s.legacy_mut().unwrap().info.name = "Changed".into();
-    s.commit("").unwrap();
+    s.edit("", |p| p.info.name = "Changed".into()).unwrap();
+    s.commit();
     assert!(!s.unsaved(), "written by the commit, no save_project");
     assert_eq!(name(&file), "Changed");
     assert!(s.undo().unwrap());
@@ -202,8 +202,8 @@ fn a_file_project_stays_unsaved_after_a_commit() {
     s.replace(Project::default(), None);
     let file = dir.join("a.oec");
     s.save(Some(file.to_str().unwrap())).unwrap();
-    s.legacy_mut().unwrap().info.name = "Changed".into();
-    s.commit("").unwrap();
+    s.edit("", |p| p.info.name = "Changed".into()).unwrap();
+    s.commit();
     assert!(s.unsaved());
 }
 
@@ -219,7 +219,7 @@ fn a_save_over_a_project_file_another_version_rewrote_is_refused() {
     value["format"] = serde_json::json!(openecraft_core::model::NEWEST_FORMAT + 1);
     let text = value.to_string();
     std::fs::write(&file, &text).unwrap();
-    s.legacy_mut().unwrap().info.name = "Changed".into();
+    s.edit("", |p| p.info.name = "Changed".into()).unwrap();
     let err = s.save(None).unwrap_err();
     assert!(err.contains("newer version"), "{err}");
     assert_eq!(std::fs::read_to_string(&file).unwrap(), text);
@@ -302,7 +302,7 @@ fn the_project_option_reads_an_older_format_but_does_not_write_it() {
     assert_eq!(s.project().unwrap().info.name, "Old");
     // A command that only reads writes nothing back.
     s.write_back().unwrap();
-    s.legacy_mut().unwrap().info.company = "ACME".into();
+    s.edit("", |p| p.info.company = "ACME".into()).unwrap();
     let e = s.write_back().unwrap_err();
     assert!(e.contains("convert_project") && !e.contains("with upgrade"), "{e}");
     assert_eq!(std::fs::read_to_string(&file).unwrap(), old);
@@ -317,8 +317,7 @@ fn a_tool_that_changes_a_protected_page_is_refused_and_changes_nothing() {
     prj.protection.objects.insert(id, openecraft_core::model::protection::Source::Manual);
     s.replace(prj, None);
     let before = s.project().unwrap().clone();
-    s.legacy_mut().unwrap().pages.remove(0);
-    assert!(s.commit("insert_subproject").unwrap_err().contains("protected"));
+    assert!(s.edit("insert_subproject", |p| { p.pages.remove(0); }).unwrap_err().contains("protected"));
     assert_eq!(s.project().unwrap(), &before);
     assert!(!s.can_undo());
     assert!(s.edit("rename", |p| p.pages[0].name.push('!')).is_err());
@@ -365,8 +364,9 @@ fn a_save_of_a_project_with_a_value_that_is_no_number_stands() {
     let r = run(&mut s, "save_project", json!({ "path": file.to_str().unwrap() })).unwrap();
     assert_eq!(r, json!({ "path": file.display().to_string() }), "ids as they were: no step, no warning");
     // A device without its id: the step of the ids cannot be recorded, the file is written all the same.
+    // (A project with a value that is no number takes no step: the id is taken away behind the history's back.)
     let tag = s.project().unwrap().device_tags().into_iter().next().unwrap().to_string();
-    s.legacy_mut().unwrap().names.remove(&tag);
+    s.project.as_mut().unwrap().names.remove(&tag);
     assert!(!s.project().unwrap().device_ids_current());
     let before = s.project().unwrap().clone();
     let other = dir.join("other.oec");
@@ -378,4 +378,37 @@ fn a_save_of_a_project_with_a_value_that_is_no_number_stands() {
     let written = s.saved.as_ref().unwrap();
     assert!(written.device_ids_current() && written.names.contains_key(&tag), "kept as saved: the project with the ids, as written");
     assert!(s.project().unwrap().names == before.names, "the project as it was");
+}
+
+#[test]
+fn a_failed_tool_takes_back_the_steps_it_made() {
+    let mut s = session();
+    s.replace(Project::default(), None);
+    let (state, before) = (s.state(), s.project().unwrap().clone());
+    s.edit("a", |p| p.info.name = "A".into()).unwrap();
+    s.edit("b", |p| p.info.name = "B".into()).unwrap();
+    s.take_back(state, before.clone());
+    assert!(*s.project().unwrap() == before && s.state() == state && !s.can_undo());
+    // A tool that replaced the whole project: the one before comes back the same way.
+    s.replace(openecraft_core::sample::demo_project(), None);
+    s.take_back(state, before.clone());
+    assert!(*s.project().unwrap() == before && s.history.as_ref().unwrap().committed() == &before);
+}
+
+#[test]
+fn a_failed_tool_keeps_the_undo_steps_of_a_project_with_a_value_that_is_no_number() {
+    use crate::testing::run;
+    use serde_json::json;
+    let mut s = session();
+    run(&mut s, "new_project", json!({ "demo": true })).unwrap();
+    run(&mut s, "store_harness_topology", json!({ "harness": "-WH1" })).unwrap();
+    run(&mut s, "set_harness_node", json!({ "harness": "-WH1", "id": "NX", "x": 10.0, "y": 20.0, "z": 30.0 })).unwrap();
+    // A point that is no number: the project never equals itself again.
+    run(&mut s, "set_harness_segment", json!({ "harness": "-WH1", "id": "SX", "start": "NX", "end": "NX", "points": "nan,0,0; 10,0,0" })).unwrap();
+    assert!(s.project().unwrap() != s.project().unwrap() && s.can_undo());
+    let steps = s.steps();
+    let missing = temp_dir("session-nan-failed-tool").join("missing.oec");
+    assert!(run(&mut s, "copy_pages_from_project", json!({ "path": missing.to_str().unwrap(), "pages": "1" })).is_err());
+    assert!(s.can_undo(), "the undo steps are kept");
+    assert_eq!(s.steps(), steps, "no step, no replacement");
 }

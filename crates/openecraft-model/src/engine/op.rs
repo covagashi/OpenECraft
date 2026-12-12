@@ -306,7 +306,7 @@ pub fn renamed(ops: &[Op]) -> (HashSet<&str>, Option<HashSet<u64>>) {
 }
 
 /// Whether `op` changes what pages hold, or their properties, and nothing beside them (no page added, removed or moved).
-pub(super) fn on_page(op: &Op) -> bool {
+pub fn on_page(op: &Op) -> bool {
     match op {
         Op::Typed(TypedOp::Create { at, .. } | TypedOp::Delete { at, .. }) => at.parent != PROJECT,
         Op::Typed(TypedOp::SetProp { .. } | TypedOp::Update { .. }) => true,

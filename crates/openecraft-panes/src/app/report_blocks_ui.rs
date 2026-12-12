@@ -10,6 +10,7 @@ use openecraft_core::engine::{FieldValue, Op, TypedOp};
 use openecraft_core::forms;
 use openecraft_core::model::ReportId;
 use openecraft_core::report_blocks::{self, ReportBlock};
+use openecraft_core::sections;
 use egui::RichText;
 
 #[derive(Default)]
@@ -147,6 +148,18 @@ pub fn report_blocks_pane(session: &mut Session, st: &mut ReportBlocksUi, report
                     ui.label(tr("Location"));
                     ui.add(egui::TextEdit::singleline(&mut b.location).desired_width(120.0).prefix("+"));
                     ui.end_row();
+                    if !prj.sections.is_empty() {
+                        ui.label(tr("Section"));
+                        let first = tr("Section of its first page");
+                        let current = if sections::get(prj, b.section).is_some() { sections::title(prj, b.section) } else { first.to_string() };
+                        egui::ComboBox::from_id_salt("rbsection").selected_text(current).width(240.0).show_ui(ui, |ui| {
+                            ui.selectable_value(&mut b.section, 0, first);
+                            for (id, depth) in sections::tree(prj) {
+                                ui.selectable_value(&mut b.section, id, format!("{}{}", "    ".repeat(depth), sections::title(prj, id)));
+                            }
+                        });
+                        ui.end_row();
+                    }
                 });
                 if rename {
                     if ru.name.trim() == blocks[i].name {

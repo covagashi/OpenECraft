@@ -466,6 +466,18 @@ fn fits(session: &Session) -> Result<(), String> {
     }
 }
 
+/// Adds the part `number` chosen in the part selection to the device `tag` as the step `assign_part` of the command
+/// line; a device no longer in the project is refused.
+pub fn assign_part(session: &mut Session, db: &openecraft_core::parts::PartsDb, tag: &str, number: &str) -> Result<(), String> {
+    if !session.prj.all_tags().iter().any(|t| t == tag) {
+        return Err(tr_fmt!("No device {}", tag));
+    }
+    edit_copy(session, "assign_part", |prj| {
+        parts::add_to_device(prj, db, tag, number, 1);
+        Ok(())
+    })
+}
+
 /// The project info (name to revision, the cover logo's place, the values of the free properties) as the controls
 /// leave it `after`, as an edit that stays open while the user types or drags; the editor commits it when its main
 /// window sees no gesture.

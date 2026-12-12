@@ -6,7 +6,7 @@ fn two_projects() -> (App, egui::Context, u32) {
     let ctx = egui::Context::default();
     let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
     app.own_windows = true;
-    *app.session.prj.legacy_mut() = openecraft_core::sample::demo_project();
+    *app.session.prj.test_edit() = openecraft_core::sample::demo_project();
     let mut prj = Project::new_default();
     prj.info.name = "Target".into();
     app.open_project_window(prj, None);
@@ -213,4 +213,42 @@ fn minimized_and_hidden_windows_take_no_page() {
     viewports.insert(egui::ViewportId::from_hash_of("minimized"), info(Some(true), None));
     viewports.insert(egui::ViewportId::from_hash_of("covered"), info(None, Some(true)));
     assert_eq!(drop_rects(&viewports, 1.0).iter().map(|(id, _)| *id).collect::<Vec<_>>(), [egui::ViewportId::ROOT]);
+}
+
+fn target(app: &mut App, n: u32) -> &mut Session {
+    &mut app.parked.iter_mut().find(|p| p.project == n).unwrap().session
+}
+
+#[test]
+fn a_copy_is_one_named_step_of_the_other_project_and_a_refused_one_changes_nothing() {
+    use super::super::test_steps::{last_step, project};
+    let (mut app, ctx, n) = two_projects();
+    let schematic = |prj: &Project| prj.pages.iter().find(|p| p.kind == PageKind::Schematic && !p.symbols.is_empty()).unwrap().clone();
+    let page = schematic(&app.session.prj);
+    let (before, rev) = (project(target(&mut app, n)), target(&mut app, n).history.rev);
+    app.copy_pages_to(&ctx, &[page.id], n);
+    let t = target(&mut app, n);
+    assert_eq!((t.history.rev, last_step(t)), (rev + 1, "copy_pages_from_project".to_string()));
+    let after = project(t);
+    t.undo();
+    assert_eq!(project(t), before);
+    t.redo();
+    assert_eq!(project(t), after);
+
+    let one: BTreeSet<u64> = [page.symbols[0].id].into();
+    let rev = t.history.rev;
+    app.copy_objects_to(&ctx, page.id, &one, n);
+    let t = target(&mut app, n);
+    assert_eq!((t.history.rev, last_step(t)), (rev + 1, "copy_objects_to_project".to_string()));
+    t.undo();
+    assert_eq!(project(t), after);
+    t.redo();
+
+    // Nothing chosen: refused, the other project stays as it is.
+    let (now, rev, writes) = (project(target(&mut app, n)), target(&mut app, n).history.rev, target(&mut app, n).prj.writes());
+    app.copy_pages_to(&ctx, &[], n);
+    app.copy_objects_to(&ctx, page.id, &BTreeSet::new(), n);
+    let t = target(&mut app, n);
+    assert_eq!((project(t), t.history.rev, t.prj.writes()), (now, rev, writes));
+    assert!(last_note(&app).1, "the refusal is told");
 }

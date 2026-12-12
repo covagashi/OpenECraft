@@ -82,6 +82,13 @@ pub struct Layout {
     /// `crate::panel::plot`).
     #[serde(skip_serializing_if = "Plot::is_default")]
     pub plot: Plot,
+    /// The daylight of the plot for the lighting calculation (see
+    /// `crate::lighting::daylight`).
+    #[serde(skip_serializing_if = "super::lighting::Daylight::is_default")]
+    pub daylight: super::lighting::Daylight,
+    /// A year of weather at the place of the plot, for the daylight over a year.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub weather: Option<super::lighting::WeatherYear>,
 }
 
 /// Colour code of the insulating collars of ferrules; the sizes are those of
@@ -667,6 +674,15 @@ pub struct RoofWindow {
     /// Part (a window of the parts database), empty for a generic one.
     #[serde(skip_serializing_if = "String::is_empty")]
     pub part: String,
+    /// Light transmittance of its glass and the share of the opening that is frame, 0 to
+    /// 1, for the daylight calculation; `None`: what its part says, else the usual values.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub transmittance: Option<f32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub frame: Option<f32>,
+    /// Its blind, for the daylight at a moment.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub blind: Option<super::lighting::Blind>,
 }
 
 /// A level (storey) of a building.
@@ -690,6 +706,10 @@ pub struct Level {
     /// building's floor plan.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub ref_drawings: Vec<super::RefDrawing>,
+    /// The escape routes of the level for the emergency lighting (see
+    /// `crate::lighting::emergency`).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub escape_routes: Vec<super::lighting::EscapeRoute>,
 }
 
 /// A floor plan on paper put under a level: the rooms are drawn on it or found in it.
@@ -824,6 +844,28 @@ pub struct Enclosure {
     /// Installation and temperatures for the climate calculation.
     #[serde(skip_serializing_if = "super::climate::Climate::is_default")]
     pub climate: super::climate::Climate,
+    /// Rooms: use, working plane and reflectances for the lighting calculation.
+    #[serde(skip_serializing_if = "super::lighting::RoomLighting::is_default")]
+    pub lighting: super::lighting::RoomLighting,
+    /// Rooms: furniture that shades and reflects light (see `crate::lighting`).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub obstructions: Vec<super::lighting::Obstruction>,
+    /// Rooms: areas where the light has to reach values of their own.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub task_areas: Vec<super::lighting::TaskArea>,
+    /// Rooms: the people whose glare is rated; none: seats are assumed.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub observers: Vec<super::lighting::Observer>,
+    /// Rooms: luminaires fitted with an emergency unit, with their light in emergency
+    /// operation.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub emergency_units: Vec<super::lighting::EmergencyUnit>,
+    /// Rooms: the glass of the windows that is not what their part or the usual values say.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub glazings: Vec<super::lighting::Glazing>,
+    /// Rooms: the blinds of their windows.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub blinds: Vec<super::lighting::Blind>,
     /// Enclosure system and its components (plinth, side panels, gland plate).
     #[serde(skip_serializing_if = "Build::is_default")]
     pub build: Build,
@@ -1604,6 +1646,8 @@ impl Default for Layout {
             buildings: Vec::new(),
             site_links: Vec::new(),
             plot: Default::default(),
+            daylight: Default::default(),
+            weather: None,
             installation_pages: Vec::new(),
         }
     }
@@ -1631,6 +1675,13 @@ impl Default for Enclosure {
             door_leaves: Vec::new(),
             items: Vec::new(),
             climate: Default::default(),
+            lighting: Default::default(),
+            obstructions: Vec::new(),
+            task_areas: Vec::new(),
+            observers: Vec::new(),
+            emergency_units: Vec::new(),
+            glazings: Vec::new(),
+            blinds: Vec::new(),
             build: Default::default(),
             groups: Vec::new(),
             bayed_to: 0,
@@ -2393,6 +2444,7 @@ impl Layout {
         fn files(b: &Building) -> impl Iterator<Item = &super::document::Document> + '_ {
             b.levels.iter().flat_map(|lv| lv.plan.iter().map(|p| &p.image).chain(lv.ref_drawings.iter().map(|r| &r.file)))
         }
+        // The hours of a year of weather compare as a file too.
         fn text(b: &Building) -> String {
             let mut b = b.clone();
             for lv in &mut b.levels {
@@ -2409,7 +2461,7 @@ impl Layout {
         if self == other {
             return true;
         }
-        let Layout { enclosures, wire_reserve, ferrules, twin_ferrules, ferrule_code, terminations, duct_fill_limit, hardware, auto_glands, macros, routing, frozen, controls, laying, pv_design, checks, manufacturing, buildings, site_links, installation_pages, plot } = self;
+        let Layout { enclosures, wire_reserve, ferrules, twin_ferrules, ferrule_code, terminations, duct_fill_limit, hardware, auto_glands, macros, routing, frozen, controls, laying, pv_design, checks, manufacturing, buildings, site_links, installation_pages, plot, daylight, weather } = self;
         list(enclosures, &other.enclosures, one)
             && one(wire_reserve, &other.wire_reserve)
             && *ferrules == other.ferrules
@@ -2431,6 +2483,11 @@ impl Layout {
             && list(site_links, &other.site_links, one)
             && *installation_pages == other.installation_pages
             && one(plot, &other.plot)
+            && one(daylight, &other.daylight)
+            && match (weather, &other.weather) {
+                (Some(a), Some(b)) => a.hours == b.hours && one(&(&a.place, a.latitude, a.longitude, a.zone), &(&b.place, b.latitude, b.longitude, b.zone)),
+                (a, b) => a.is_none() && b.is_none(),
+            }
     }
 
     pub fn placed_tags(&self) -> HashSet<&str> {

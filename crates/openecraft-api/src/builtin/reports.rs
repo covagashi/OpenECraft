@@ -93,6 +93,7 @@ pub fn block_json(prj: &openecraft_core::model::Project, b: &ReportBlock) -> Val
         "groups": b.groups,
         "function": b.function,
         "location": b.location,
+        "section": openecraft_core::sections::get(prj, b.section).map(|s| openecraft_core::sections::full_number(prj, s.id)).unwrap_or_default(),
         "auto": b.auto,
         "pages": pages,
     })
@@ -127,7 +128,7 @@ fn move_report_column(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         } else {
             &mut prj.forms.schemes.iter_mut().find(|s| s.kind == id && s.name == scheme).ok_or_else(|| tr_fmt!("Unknown report scheme: {}", scheme))?.form
         };
-        forms::move_report_column(form, &table.headers, a.req("column").trim(), before)?;
+        forms::move_report_column(form, &table, a.req("column").trim(), before)?;
         let columns = form.columns.clone();
         if scheme.is_empty() && prj.forms.reports.get(&id) == Some(&forms::ReportForm::default()) {
             prj.forms.reports.remove(&id);

@@ -628,3 +628,34 @@ fn external_plugins_import_into_the_open_project() {
     let proposal = openecraft_core::interchange::propose(&demo_project(), &incoming).unwrap();
     assert_eq!(proposal.rows.len(), 1);
 }
+
+#[test]
+fn a_command_of_an_external_plugin_is_one_step_with_exact_undo_also_where_page_ids_repeat() {
+    use openecraft_core::history::History;
+    let (plugin, _) = project_plugin(|p| p["pages"][1]["description"] = json!("Second"));
+    let mut p = Plugins::default();
+    p.add(&plugin, Origin::External("keep".into())).unwrap();
+    assert!(p.command("keep").unwrap().ctx.is_some(), "a context body");
+    // Old files repeat page ids (0 in all of them): what worked there still works.
+    for repeated in [false, true] {
+        let mut prj = demo_project();
+        if repeated {
+            prj.pages.iter_mut().for_each(|pg| pg.id = 0);
+        }
+        let before = prj.clone();
+        let mut h = History::new(&prj);
+        p.run_txn(p.command("keep").unwrap(), &mut h, &mut prj, openecraft_core::engine::Origin::Cli, false, &Map::new()).unwrap();
+        assert_eq!(prj.pages[1].description, "Second");
+        assert!(h.committed() == &prj && h.undo_steps() == 1, "one step, nothing left uncommitted");
+        let after = prj.clone();
+        h.undo(&mut prj);
+        assert!(prj == before, "undo takes it back exactly");
+        h.redo(&mut prj);
+        assert!(prj == after, "redo brings it back");
+    }
+}
+
+#[test]
+fn hosts_advertise_cross_section_wire_labels() {
+    assert!(PROJECT_FEATURES.contains(&"wire_cross_section_labels"));
+}

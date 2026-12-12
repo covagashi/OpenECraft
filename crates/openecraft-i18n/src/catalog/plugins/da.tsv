@@ -1,7 +1,9 @@
 # English<TAB>Dansk – openecraft-api: the built-in plugins and their commands (texts without a line are shown in English). Sorted by the English text: cargo run -p openecraft-i18n --example tidy
+. (default), empty for none or another character such as -	. (standard), tom for intet eller et andet tegn som -
 1: from the left / upper arm straight to the other arm, then to the stem · 2: the same from the right / lower arm · 3: from the stem to the left / upper arm, then to the other · 4: from the stem to the right / lower arm first (default 3)	1: fra venstre / øverste arm lige til den anden arm, derefter til stammen · 2: det samme fra højre / nederste arm · 3: fra stammen til venstre / øverste arm, derefter til den anden · 4: fra stammen først til højre / nederste arm (standard 3)
 1: the upper / left end of the line goes across to the right / lower arm · 2: to the left / upper arm (default 2)	1: linjens øverste / venstre ende går på tværs til højre / nederste arm · 2: til venstre / øverste arm (standard 2)
 A cable definition needs a start and an end point	En kabeldefinition kræver et start- og et slutpunkt
+A common blind: screen, roller_blind, blackout, venetian_25 or louvres_80	En almindelig solafskærmning: screen, roller_blind, blackout, venetian_25 eller louvres_80
 A copper bar needs at least one segment	En kobberskinne skal have mindst ét afsnit
 A mounting plane cannot be parallel to {}	Et monteringsplan kan ikke være parallelt med {}
 A new formula {} needs its formula	En ny formel {} skal have sin formel
@@ -11,6 +13,7 @@ A segment cannot be moved below itself	Et segment kan ikke flyttes ind under sig
 A segment needs two different nodes	Et afsnit skal have to forskellige knuder
 A standard cannot hold {} yet: only {}	En standard kan endnu ikke indeholde {}: kun {}
 A wire needs at least two points	En ledning skal have mindst to punkter
+A year without a file, made up of clear, partly cloudy and overcast days	Et år uden fil, sammensat af klare, delvist skyede og overskyede dage
 A {} has no {}; it takes {}	{} har ingen {}; den tager {}
 A0, A1, A2, A3, A4, Letter, Legal, Tabloid or custom	A0, A1, A2, A3, A4, Letter, Legal, Tabloid eller custom
 Accepts a message as checked, so that it is no longer counted until it changes	Accepterer en meddelelse som kontrolleret, så den ikke længere tælles med, før den ændres
@@ -33,6 +36,7 @@ Adds a project option or changes its description and condition	Tilføjer en proj
 Adds a routing path (cable tray, tube guide) over the mounting plate that routes prefer	Tilføjer en føringsvej (kabelbakke, slangeføring) over monteringspladen, som føringer foretrækker
 Adds a segment below another one (or at the top)	Tilføjer et segment under et andet (eller øverst)
 Adds a segment of the field route network between two nodes: cable tray, ladder, trunking, conduit, drag chain, buried or free run	Tilføjer et afsnit i føringsnettet mellem to knuder: kabelbakke, kabelstige, kabelkanal, installationsrør, slæbekæde, nedgravet eller fri føring
+Adds a task area to a room: a rectangle at a height where the light is calculated on its own and has to reach the values of its use, with a band of 500 mm around it that has to reach the next lower step; on a piece of furniture it lies on its top. calculate_lighting gives its values	Tilføjer et synsopgaveområde til et rum: et rektangel i en højde, hvor lyset beregnes for sig og skal nå værdierne for dets anvendelse, med et bånd på 500 mm omkring, der skal nå det næste lavere trin; på et møbel ligger det på dets overside. calculate_lighting giver dets værdier
 Adds a text to a page	Tilføjer en tekst til en side
 Adds all lines of the project texts to the dictionary, optionally removing entries no longer used	Føjer alle linjer i projektteksterne til ordbogen og fjerner eventuelt poster, der ikke længere bruges
 Adds an accessory to a cable end: gland, EMC gland, connector, strain relief, shield clamp, protective hose, end sleeve, marker	Tilføjer tilbehør til en kabelende: forskruning, EMC-forskruning, stikforbinder, trækaflastning, skærmklemme, beskyttelsesslange, terminalrør, mærkat
@@ -41,6 +45,8 @@ Adds an air-termination rod on the roofs of a building, joined to its air-termin
 Adds an earth electrode to a building: a foundation earth electrode in the foundation slab of its lowest level along the outer walls in meshes, a ring earth electrode in the soil round its walls, or an earth rod; its material goes into the bill of materials	Tilføjer en jordelektrode til en bygning: en fundamentjord i bundpladen på det laveste niveau langs ydervæggene i masker, en ringjord i jorden rundt om væggene eller et jordspyd; materialet kommer i styklisten
 Adds an enclosure: of a system in one of its sizes (or a custom size), or from an enclosure part	Tilføjer en kapsling: fra et system i en af dets størrelser (eller en brugerdefineret størrelse) eller fra en kapslingsartikel
 Adds an equipotential bonding conductor between two bonding points (main earthing terminal, enclosures, conductive outlines, metal carriers)	Tilføjer en udligningsleder mellem to udligningspunkter (hovedjordskinne, kapslinger, ledende omrids, metalliske kabelbærere)
+Adds an escape route to the level of a room for the emergency lighting: its centre line from its start to the exit, through rooms and doors; calculate_emergency_lighting gives its light in emergency operation	Tilføjer en flugtvej til et rums niveau for nødbelysningen: dens midterlinje fra start til udgang, gennem rum og døre; calculate_emergency_lighting giver dens lys i nøddrift
+Adds an image (e.g. the company logo) to a title block of the project; without a file it shows the project logo	Føjer et billede (f.eks. firmalogoet) til et tegningshoved i projektet; uden fil vises projektets logo
 Adds an installation plan page for every level with rooms that has none yet; the pages are drawn from the rooms, and what is dragged on them moves in the layout	Tilføjer en installationsplanside for hver etage med rum, der endnu ikke har en; siderne tegnes ud fra rummene, og det, der trækkes på dem, flyttes i monteringsrummet
 Adds or changes a labeling scheme of the project, removes it, or selects the scheme used for the marking export	Tilføjer eller ændrer et mærkningsskema i projektet, fjerner det eller vælger det skema, der bruges til mærkningseksporten
 Adds or changes a machine of the project (a built-in machine of the same id is replaced) or removes it	Tilføjer eller ændrer en maskine i projektet (en indbygget maskine med samme id erstattes) eller fjerner den
@@ -52,10 +58,13 @@ After it instead of before	Efter i stedet for før
 Air-termination rod: its name	Fangstang: dens navn
 Aligns items, spaces them evenly, lines devices up on a rail or copies items in a pattern	Justerer elementer, fordeler dem jævnt, stiller enheder op på en skinne eller kopierer elementer i et mønster
 Aligns symbols, texts and graphics to a common edge or centre; connected wire ends follow	Justerer symboler, tekster og grafik efter en fælles kant eller midte; tilsluttede ledningsender følger med
+All points of its centre line in the floor plan of the building (x, z in mm), from the start to the exit	Alle punkter på dens midterlinje i bygningens plantegning (x, z i mm), fra start til udgang
 Allow renaming onto an identifier in use: both become one	Tillad omdøbning til en betegnelse i brug: begge bliver én
 Allowed classes, comma separated: power, control, signal, fluid (default all)	Tilladte klasser, kommasepareret: power, control, signal, fluid (standard alle)
 Allowed values separated by commas (empty: any value)	Tilladte værdier adskilt af kommaer (tom: enhver værdi)
 Also create a bus cable for every connection without cable	Opret også et buskabel til hver forbindelse uden kabel
+Also give the daylight autonomy and the hours of sun at every point of the grid	Angiv også dagslysautonomien og soltimerne i hvert punkt i gitteret
+Also give the illuminance at every point of the grid	Angiv også belysningsstyrken i hvert punkt i gitteret
 Also properties without a value	Også egenskaber uden en værdi
 Also remove entries the project no longer uses	Fjern også poster, som projektet ikke længere bruger
 Also renumber terminal strips, plugs and PLC cards	Omnummerér også klemrækker, stik og PLC-kort
@@ -70,12 +79,15 @@ Aspects separated by commas, e.g. function,location	Aspekter adskilt af kommaer,
 Aspects separated by commas, e.g. function,location,document (document: the document kind & of the page designation; leaving it out removes its codes)	Aspekter adskilt af kommaer, f.eks. function,location,document (document: dokumenttypen & i sidebetegnelsen; udelades den, fjernes dens koder)
 Aspects separated by commas, e.g. function,location,document; empty: one level per page designation	Aspekter adskilt af kommaer, f.eks. function,location,document; tom: ét niveau pr. sidebetegnelse
 Assigns a function definition to a placed symbol (designations and scheme are taken over)	Tildeler en funktionsdefinition til et placeret symbol (betegnelser og skema overtages)
+Assigns a part to a device (from the project, the built-in catalog or the parts server)	Tildeler en artikel til en enhed (fra projektet, det indbyggede katalog eller artikelserveren)
 Asynchronous motors add to the short-circuit current	Asynkronmotorer bidrager til kortslutningsstrømmen
 Automatic hardware configuration: stations for CPUs and bus couplers, bus systems, cards to stations, slots, start addresses, point addresses, IP addresses and a line topology	Automatisk hardwarekonfiguration: stationer for CPU'er og buskoblere, bussystemer, kort til stationer, slots, startadresser, punktadresser, IP-adresser og en linjetopologi
 AutomationML content	AutomationML-indhold
 Back to the default rules first	Nulstil først til standardreglerne
 Back to the default strategy first	Nulstil først til standardstrategien
+Back to the defaults first: no use, no required values	Først tilbage til standardværdierne: ingen anvendelse, ingen krævede værdier
 Back to the place above the project name	Tilbage til pladsen over projektnavnet
+Back to what the part of the window says first	Først tilbage til det, vinduets artikel angiver
 Back-up protection up to this short-circuit current in kA (0: not given)	Backupbeskyttelse op til denne kortslutningsstrøm i kA (0: ikke angivet)
 Bar id	Skinne-id
 Bar thickness, mm (default 5)	Skinnetykkelse, mm (standard 5)
@@ -104,6 +116,12 @@ CNC programs for drilling, milling and punching machines, copper bar bending, en
 Cable tag (default: the next free -W)	Kabelbetegnelse (standard: den næste ledige -W)
 Cable tag, e.g. -W1	Kabelmærkning, f.eks. -W1
 Cable type (default: NYM-J for its cores and cross-section)	Kabeltype (standard: NYM-J til dets ledere og tværsnit)
+Calculates the daylight factor of a room or of every room: the light on the working plane under an overcast sky in percent of the light outside under the open sky, through the windows in outer walls and the roof windows and reflected by ceiling, walls, floor and furniture, the luminaires off. For every room the average, the median (what half of the working plane reaches), the smallest and the largest value, the daylight factor asked for with the share of the working plane that has it, and its windows; with points the value of every point	Beregner dagslysfaktoren for et rum eller for alle rum: lyset på arbejdsplanet under overskyet himmel i procent af lyset udenfor under åben himmel, gennem vinduerne i ydervægge og ovenlysvinduerne og reflekteret af loft, vægge, gulv og møbler, med armaturerne slukket. For hvert rum middelværdien, medianen (det, halvdelen af arbejdsplanet når), den mindste og den største værdi, den ønskede dagslysfaktor med den andel af arbejdsplanet, der har den, og dets vinduer; med points værdien i hvert punkt
+Calculates the daylight of a room or of every room at the moment of the plot (set_daylight): the illuminance on the working plane in lx under the sun where it stands then and the sky of that hour, clear, partly cloudy or overcast, through the windows and reflected by the room, the luminaires off. For every room the average, the value half of the working plane reaches, the darkest and the brightest point, how many patches of sunlight lie on its floor and walls and how many hours the sun shines into it on that day, and the glare from the windows at the observers or, without any, at assumed seats: the daylight glare probability (DGP) at the seat with the most and its class, imperceptible, perceptible, disturbing or intolerable. The plot needs the latitude and the longitude of its reference point	Beregner dagslyset i et rum eller i alle rum på grundens tidspunkt (set_daylight): belysningsstyrken på arbejdsplanet i lx under solen, hvor den da står, og himlen den time, klar, delvist skyet eller overskyet, gennem vinduerne og reflekteret af rummet, med armaturerne slukket. For hvert rum middelværdien, den værdi, halvdelen af arbejdsplanet når, det mørkeste og det lyseste punkt, hvor mange solpletter der ligger på dets gulv og vægge, og hvor mange timer solen skinner ind i det den dag, og blændingen fra vinduerne hos observatørerne eller, uden sådanne, på antagne siddepladser: dagslysblændingssandsynligheden (DGP) på pladsen med den kraftigste og dens klasse, umærkelig, mærkbar, generende eller uudholdelig. Grunden skal have breddegrad og længdegrad for sit referencepunkt
+Calculates the daylight of a room or of every room over the year of weather of the plot (set_weather), the luminaires off: the daylight autonomy – the share of the hours of use in which daylight alone gives the illuminance the room asks for – on average over the working plane and the share of the plane where it is at least half, the shares of the hours of use in which the plane is too dark (below 100 lx), lit of use and too bright (above 3000 lx), the hours in which the sun shines on the plane through the bare windows, the hours of use with the blinds lowered, the illuminance on average in the hours of use of each month and the share of the hours of use with disturbing glare from the windows (a daylight glare probability above 0.40) at the observers or at assumed seats. The blinds of a room are lowered as they are set in the hours in which the sun shines on its working plane, or stay so all year (set_room_lighting, blinds_fixed). The hours of use follow the use of the room. A room takes some seconds	Beregner dagslyset i et rum eller i hvert rum over grundens vejrår (set_weather), med armaturerne slukket: dagslysautonomien – andelen af brugstimerne, hvor dagslyset alene giver den belysningsstyrke, rummet kræver – i middel over arbejdsplanet og den andel af planet, hvor den er mindst halvdelen, andelene af brugstimerne, hvor planet er for mørkt (under 100 lx), brugbart belyst og for lyst (over 3000 lx), timerne, hvor solen skinner på planet gennem de frie vinduer, brugstimerne med solafskærmningen sænket, middelbelysningsstyrken i brugstimerne for hver måned og andelen af brugstimerne med generende blænding fra vinduerne (en dagslysblændingssandsynlighed over 0.40) hos observatørerne eller på antagne siddepladser. Et rums solafskærmning er sænket som indstillet i de timer, hvor solen skinner på dets arbejdsplan, eller forbliver sådan hele året (set_room_lighting, blinds_fixed). Brugstimerne følger rummets anvendelse. Et rum tager nogle sekunder
+Calculates the emergency lighting: what the luminaires that shine in emergency operation give straight on the floor. For every escape route its points, the illuminance at the darkest and at the brightest point of its centre line and at the darkest point of its middle band (lx), the largest over the smallest, whether it reaches what is asked for and the places – exit, bends, doors – with whether an emergency luminaire hangs within 2 m; for every open area and every room with a high-risk task area the same on its floor and on these areas; and the values asked for. A planning aid with commonly published values, not a verification according to a standard	Beregner nødbelysningen: det, som de armaturer, der lyser i nøddrift, giver direkte på gulvet. For hver flugtvej dens punkter, belysningsstyrken i det mørkeste og i det lyseste punkt på dens midterlinje og i det mørkeste punkt på dens midterbånd (lx), den største over den mindste, om den når det krævede, og stederne – udgang, knæk, døre – med oplysning om, hvorvidt et nødarmatur hænger inden for 2 m; for hvert antipanikområde og hvert rum med en højrisiko-arbejdsplads det samme på dets gulv og på disse områder; og de krævede værdier. Et planlægningshjælpemiddel med almindeligt offentliggjorte værdier, ikke en dokumentation efter en standard
+Calculates the light of the luminaires in the rooms: the maintained illuminance on the working plane on average, at its darkest and at its brightest point (lx), the uniformity (darkest over average), whether the room reaches what its use asks for, the reflected light in these values on average (lx), the illuminance of ceiling, walls and floor on average (lx), luminous flux (lm) and power (W, W/m²), and the grid of the points (mm). With points: the illuminance at every point, row by row along x, null outside the working plane	Beregner armaturernes lys i rummene: den vedligeholdte belysningsstyrke på arbejdsplanet i middel, i dets mørkeste og i dets lyseste punkt (lx), jævnheden (mørkeste over middel), om rummet når det, dets anvendelse kræver, det reflekterede lys i disse værdier i middel (lx), belysningsstyrken på loft, vægge og gulv i middel (lx), lysstrøm (lm) og effekt (W, W/m²) samt gitteret af punkter (mm). Med points: belysningsstyrken i hvert punkt, række for række langs x, null uden for arbejdsplanet
+Calculates the light of the luminaires of a room or of every room together with the daylight under an overcast sky: the illuminance on the working plane (lx) on average, on half of it, at its darkest and at its brightest point, and what the luminaires and the daylight each give on average. The daylight is the daylight factor of each point at the illuminance outside of the plot (set_daylight) or at the one given	Beregner lyset fra armaturerne i et rum eller i alle rum sammen med dagslyset under overskyet himmel: belysningsstyrken på arbejdsplanet (lx) i middel, på halvdelen af det, i dets mørkeste og i dets lyseste punkt, og hvad armaturerne og dagslyset hver giver i middel. Dagslyset er dagslysfaktoren i hvert punkt ved grundens belysningsstyrke udenfor (set_daylight) eller ved den angivne
 Calibrates the time estimate of the machines from the actual times of the production feedback	Kalibrerer maskinernes tidsestimat ud fra de faktiske tider i tilbagemeldingen fra produktionen
 Cannot read the plugin folder {}	Kan ikke læse plugin-mappen {}
 Card tag, e.g. -A1	Kortets mærkning, f.eks. -A1
@@ -118,10 +136,12 @@ Changes a reference drawing: name, linked file, placement (origin, scale, angle)
 Changes a region (only the given properties); the devices in it follow	Ændrer et område (kun de angivne egenskaber); enhederne i det følger med
 Changes a text (only the given properties)	Ændrer en tekst (kun de angivne egenskaber)
 Changes an earth electrode of a building: its place, length, distance from the walls, depth, mesh, part or busbar; renames or removes it	Ændrer en jordelektrode i en bygning: placering, længde, afstand fra væggene, dybde, maske, del eller skinne; omdøber eller fjerner den
+Changes an escape route: its name, its width, all its points, or one point that is moved, added or taken out	Ændrer en flugtvej: dens navn, dens bredde, alle dens punkter eller ét punkt, der flyttes, tilføjes eller fjernes
 Changes devices with phased out or discontinued parts over to the successor parts (the successors must be project parts)	Skifter enheder med udfasede eller udgåede artikler til efterfølgerartiklerne (efterfølgerne skal være projektartikler)
 Changes name, description or structure of a page	Ændrer navn, beskrivelse eller struktur for en side
 Changes name, description, function, location or parent of a segment	Ændrer et segments navn, beskrivelse, funktion, placering eller overordnede segment
 Changes position, face, fastening or anchors of a panel item	Ændrer position, flade, fastgørelse eller ankre for et layoutelement
+Changes project properties	Ændrer projektegenskaber
 Changes the device, connection and terminal tables	Ændrer tabellerne over enheder, forbindelser og klemmer
 Changes the level of a kind of message (code as shown by check)	Ændrer niveauet for en type meddelelse (kode som vist af check)
 Changes the name and description of the open project as a template (save_project_template saves it)	Ændrer navn og beskrivelse af det åbne projekt som skabelon (save_project_template gemmer den)
@@ -140,6 +160,9 @@ Code of a page aspect: name of the classification, e.g. IEC 61355-1 (DCC)	Kode f
 Code of a page aspect: put it before this code (the order of the codes is the order of the pages); default: at the end	Kode for et sideaspekt: placér den før denne kode (kodernes rækkefølge er sidernes rækkefølge); standard: til sidst
 Collision class: power, drive, control, signal, terminal, rail, duct, busbar, cutout, accessory, an own class or * for any	Kollisionsklasse: power, drive, control, signal, terminal, rail, duct, busbar, cutout, accessory, en egen klasse eller * for alle
 Colour as #RRGGBB	Farve som #RRGGBB
+Colour code	Farvekode
+Colour code, one to six letters, e.g. LBU	Farvekode, et til seks bogstaver, f.eks. LBU
+Colour it is drawn in, #RRGGBB (needed for a new code)	Farve, den tegnes i, #RRGGBB (kræves for en ny kode)
 Column and row strips	Kolonne- og rækkelister
 Column mapping {field code: column name}	Kolonnetilknytning {feltkode: kolonnenavn}
 Column name, e.g. Description	Kolonnenavn, f.eks. Description
@@ -163,7 +186,7 @@ Connects two connection points with wires routed around symbols and other wires	
 Connects two ports of stations with a network cable; connections already on these ports are replaced	Forbinder to porte på stationer med et netværkskabel; eksisterende forbindelser på disse porte erstattes
 Copies a library item into a standard other than General, as the project resolves it now or from another standard	Kopierer et bibliotekselement til en anden standard end General, som projektet finder det nu eller fra en anden standard
 Copies function texts between the single-line diagram and the schematic where one side is empty	Kopierer funktionstekster mellem enstregsdiagrammet og diagrammet, hvor den ene side er tom
-Copies items several times at a fixed distance; devices get new tags, terminals new numbers	Kopierer elementer flere gange med en fast afstand; enheder får nye betegnelser, klemmer nye numre
+Copies items several times at a fixed distance with the data of their devices (parts, cables, terminal strips, PLC cards); devices get new tags, terminals new numbers	Kopierer elementer flere gange med en fast afstand med dataene for deres enheder (artikler, kabler, klemrækker, PLC-kort); enheder får nye betegnelser, klemmer nye numre
 Copies items with the items mounted on them to x / y on a face, also of another enclosure; devices are left out (a device is placed once)	Kopierer elementer med de elementer, der er monteret på dem, til x / y på en flade, også i en anden kapsling; enheder udelades (en enhed placeres kun én gang)
 Copper bar cutting list	Tilskæringsliste for kobberskinner
 Core designation	Lederens betegnelse
@@ -189,7 +212,9 @@ Creates or changes a plot frame of the project (built-in frames are copied under
 Creates or changes a potential definition; its wires take the colour and cross-section unless set on the wire	Opretter eller ændrer en potentialedefinition; dens ledninger overtager farve og tværsnit, medmindre de er angivet på ledningen
 Creates or changes a simulation scenario: steps that operate devices, let time pass and say what is expected; the project check plays the scenarios and reports what they did not expect	Opretter eller ændrer et simuleringsscenarie: trin, der betjener enheder, lader tiden gå og angiver, hvad der forventes; projektkontrollen afspiller scenarierne og melder det, de ikke forventede
 Creates or changes a title block of the project (built-in ones are copied under a new name)	Opretter eller ændrer et tegningshoved i projektet (indbyggede kopieres under et nyt navn)
+Creates or changes a wire colour code of the project beside those of IEC 60757, e.g. LBU light blue; accepted wherever a wire colour is	Opretter eller ændrer en ledningsfarvekode for projektet ud over koderne i IEC 60757, f.eks. LBU lyseblå; accepteres overalt, hvor en ledningsfarve angives
 Creates or changes a work area: only the pages and devices of its structure are shown	Opretter eller ændrer et arbejdsområde: Kun siderne og enhederne i dets struktur vises
+Creator	Opretter
 Cross reference placed by hand: X offset from the insertion point in mm	Krydshenvisning placeret manuelt: X-forskydning fra indsætningspunktet i mm
 Cross reference placed by hand: Y offset from the insertion point in mm	Krydshenvisning placeret manuelt: Y-forskydning fra indsætningspunktet i mm
 Cross reference text of interruption points with placeholders: {ref} (default), {page}, {column}, {device}, {device.short}, {pin}, {label}	Krydsreferencetekst for afbrydelsespunkter med pladsholdere: {ref} (standard), {page}, {column}, {device}, {device.short}, {pin}, {label}
@@ -211,6 +236,10 @@ Cutting allowance per tube end in mm	Skæretillæg pr. rørende i mm
 Cycle time in ms (default: 10)	Cyklustid i ms (standard: 10)
 Date (YYYY-MM-DD)	Dato (ÅÅÅÅ-MM-DD)
 Date of the acceptance	Dato for accepten
+Day of the month	Dag i måneden
+Day of the month of that moment	Dag i måneden for dette tidspunkt
+Daylight factor in percent that half of the working plane has to reach under an overcast sky, 0 to 100; 0: that of the use	Dagslysfaktor i procent, som halvdelen af arbejdsplanet skal nå under overskyet himmel, 0 til 100; 0: den for anvendelsen
+Daylight: rooms that ask for a daylight factor	Dagslys: rum, der kræver en dagslysfaktor
 Default property values	Standardværdier for egenskaber
 Default symbol key	Nøgle for standardsymbol
 Define the identifiers in use (default: true)	Definer de brugte betegnelser (standard: true)
@@ -232,6 +261,7 @@ Deletes a potential definition	Sletter en potentialedefinition
 Deletes a region; the devices in it take the structure of the place around	Sletter et område; enhederne i det får omgivelsernes struktur
 Deletes a simulation scenario	Sletter et simuleringsscenarie
 Deletes a title block of the project; the pages, page templates, plot frames and page types that chose it get the default	Sletter et tegningshoved i projektet; sider, sideskabeloner, plotrammer og sidetyper, der valgte det, får standarden
+Deletes a wire colour code of the project that no wire or potential uses	Sletter en ledningsfarvekode for projektet, som ingen ledning eller potentiale bruger
 Deletes a work area	Sletter et arbejdsområde
 Deletes symbols, wires, texts and shapes	Sletter symboler, ledninger, tekster og figurer
 Depth in mm	Dybde i mm
@@ -248,7 +278,7 @@ Device tag of the end (both ends if missing)	Endens enhedsmærkning (begge ender
 Device tag of the fluid device, e.g. -QM1	Fluidenhedens enhedsmærkning, f.eks. -QM1
 Device tag of the group, e.g. -KH1	Gruppens enhedsmærkning, f.eks. -KH1
 Device tag within the segment, e.g. -M1	Enhedsmærkning inden for segmentet, f.eks. -M1
-Device tag, e.g. -K1	Enhedsmærkning, f.eks. -K1
+Device tag, e.g. -K1; missing structure identifiers come from the page or a structure box at the point (-K1 on a page at +MP is +MP-K1)	Enhedsmærkning, f.eks. -K1; manglende strukturbetegnelser kommer fra siden eller en strukturboks i punktet (-K1 på en side med +MP er +MP-K1)
 Device tag: the accessories that can still be added to its parts	Enhedsbetegnelse: tilbehør, der stadig kan tilføjes dens artikler
 Device tags (text)	Enhedsmærkninger (tekst)
 Device tags of the members in slot order, separated by commas or blanks	Medlemmernes enhedsmærkninger i pladsrækkefølge, adskilt af kommaer eller mellemrum
@@ -259,6 +289,7 @@ Diameter of a hole at both ends (0: none)	Diameter af et hul i begge ender (0: i
 Diameter of the conductors, mm (default 8)	Ledernes diameter, mm (standard 8)
 Diameter of the rod, mm (default 16)	Stangens diameter, mm (standard 16)
 Direction of the stem: left, right, up or down (default: from the wires there)	Stammens retning: left, right, up eller down (standard: efter lederne der)
+Direction of view in degrees, clockwise on the plan: 0 looks along x	Synsretning i grader, med uret på planen: 0 ser langs x
 Distance between power and signal or fluid in mm	Afstand mellem kraft og signal eller fluid i mm
 Distance from devices, rails and busbars in mm	Afstand fra enheder, skinner og samleskinner i mm
 Distance from row to row on a flat roof or freestanding in mm (0: free of shade in winter)	Afstand fra række til række på et fladt tag eller jordmonteret i mm (0: skyggefri om vinteren)
@@ -269,6 +300,7 @@ Distance in Y (mm)	Afstand i Y (mm)
 Distance of devices to cable ducts	Enhedernes afstand til kabelkanaler
 Distance of devices to the plate edge	Enhedernes afstand til pladekanten
 Distance of the border from the paper edge in mm	Rammens afstand fra papirkanten i mm
+Distance of the points of the calculation in mm; 0: by the size of the room	Afstand mellem beregningspunkterne i mm; 0: efter rummets størrelse
 Distribute vertically (default horizontally)	Fordel lodret (standard vandret)
 Distributes symbols, texts and graphics evenly between the first and the last one	Fordeler symboler, tekster og grafik jævnt mellem det første og det sidste
 Diversity factor of the loads (0: IEC 61439-1, table 101)	Belastningernes samtidighedsfaktor (0: IEC 61439-1, tabel 101)
@@ -296,6 +328,7 @@ Edge length of the routing grid in mm	Kantlængde for føringsgitteret i mm
 Edge the door is hinged at, seen from the front: left or right	Kanten, døren er hængslet ved, set forfra: left eller right
 Electrical device tags separated by commas or blanks (empty = remove the links)	Elektriske enhedsmærkninger adskilt af kommaer eller mellemrum (tom = fjern tilknytningerne)
 Elements (Line, Rect, Text, Image) in mm from the top left corner of the title block area in an items array	Elementer (Line, Rect, Text, Image) i mm fra tegningshovedets øverste venstre hjørne i et array items
+Emergency lighting: escape routes, open areas and high-risk task areas	Nødbelysning: flugtveje, antipanikområder og højrisiko-arbejdspladser
 Enclosure (location, e.g. +CAB1)	Kapsling (placering, f.eks. +CAB1)
 Enclosure (location, e.g. +CAB1) whose settings change	Kapsling (placering, f.eks. +CAB1), hvis indstillinger ændres
 Enclosure climate and electrical sizing	Kapslingsklima og elektrisk dimensionering
@@ -313,9 +346,12 @@ Enclosures, panel items, accessories and panel macros	Kapslinger, layoutelemente
 End brackets and end plates from the tech data of the terminal parts	Endestop og endeplader ud fra klemmeartiklernes tekniske data
 End holes from the bar end as a multiple of the width	Endehuller fra skinneenden som et multiplum af bredden
 End: device tag and connection point, e.g. -S1:14	Slut: enhedsmærkning og tilslutningspunkt, f.eks. -S1:14
+Escape route: its id as calculate_emergency_lighting shows it	Flugtvej: dens id, som calculate_emergency_lighting viser den
 Explain a page	Forklar en side
 Explains the circuits and devices of a page	Forklarer kredsene og enhederne på en side
 Exports the project in a format of list_exports; binary formats (dwg, jt) need an output file	Eksporterer projektet i et format fra list_exports; binære formater (dwg, jt) kræver en outputfil
+Fabric: the share of the light it lets through in all, 0 to 1	Stof: den andel af lyset, det i alt lader passere, 0 til 1
+Fabric: the share that is openings, where the light goes straight on, 0 up to the transmittance	Stof: den andel, der er åbninger, hvor lyset går lige igennem, 0 op til transmittansen
 Face the plane is parallel to: plate, left, right, rear, roof or bottom (a swing frame: plate)	Flade, som planet er parallelt med: plate, left, right, rear, roof eller bottom (en svingramme: plate)
 Face: plate, door, left, right, rear, roof or bottom	Flade: plate, door, left, right, rear, roof eller bottom
 Face: plate, door, left, right, rear, roof or bottom; door_left and door_right for the leaves of a double door; plane1, plane2, ... for the sheets of the mounting planes	Flade: plate, door, left, right, rear, roof eller bottom; door_left og door_right for fløjene i en dobbeltdør; plane1, plane2, ... for monteringsplanernes plader
@@ -325,6 +361,7 @@ File to write (xlsx)	Fil, der skal skrives (xlsx)
 Files cannot be written here: leave out the path to get the content	Filer kan ikke skrives her: udelad stien for at få indholdet
 Finds and replaces text in a column of all (filtered) rows; without find the column is filled with the replacement	Søger og erstatter tekst i en kolonne i alle (filtrerede) rækker; uden søgetekst udfyldes kolonnen med erstatningen
 Finds text in the whole project: pages, device tags, function texts, free texts, wire numbers, terminals, cables, parts, descriptions and the values of defined properties	Finder tekst i hele projektet: sider, enhedsmærkninger, funktionstekster, frie tekster, ledningsnumre, klemmer, kabler, artikler, beskrivelser og værdierne af definerede egenskaber
+Finds the smallest regular field of luminaires of a part on the ceiling of a room that reaches the illuminance asked for, by calculating fields of rows and columns: the number of luminaires, the columns, the rows and their spacing (mm), the places in the floor plan of the room (x, z in mm) and what the room gets with them: the maintained illuminance on average and at the darkest point (lx), the uniformity, whether illuminance and uniformity are reached, the share of the luminous flux that is on the working plane and the power (W, W/m²). Luminaires on the walls stay and count. Changes nothing	Finder det mindste regelmæssige felt af armaturer af en artikel på et rums loft, der når den krævede belysningsstyrke, ved at beregne felter af rækker og kolonner: antallet af armaturer, kolonnerne, rækkerne og deres afstand (mm), placeringerne i rummets plantegning (x, z i mm) og det, rummet får med dem: den vedligeholdte belysningsstyrke i middel og i det mørkeste punkt (lx), jævnheden, om belysningsstyrke og jævnhed nås, den andel af lysstrømmen, der rammer arbejdsplanet, og effekten (W, W/m²). Armaturer på væggene bliver og tæller med. Ændrer intet
 Finds the smallest standard size of an enclosure system that holds the layout and applies it	Finder den mindste standardstørrelse i et kapslingssystem, der kan rumme layoutet, og anvender den
 Fingerprint of the message as shown by check	Meddelelsens fingeraftryk som vist af check
 First address of the subnet, e.g. 192.168.0.0	Første adresse i undernettet, f.eks. 192.168.0.0
@@ -362,6 +399,7 @@ Functional assignment (==) the box sets; empty = inherited	Funktionel tilordning
 Functional assignment (==) the region gives; empty = inherited	Funktionel tilordning (==), som området giver; tom = arvet
 Functional assignment aspect (==) of the page; the devices on the page move along	Aspektet funktionel tilordning (==) for siden; enhederne på siden flytter med
 Functional assignment filter (==)	Filter for funktionel tilordning (==)
+Furniture: its id as list_lighting shows it	Møbel: dets id, som list_lighting viser det
 Further device tags of the loop, separated by commas or blanks	Yderligere enhedsmærkninger for sløjfen, adskilt af kommaer eller mellemrum
 Further parameters of the export as name=value, separated by commas (see list_exports), e.g. harness=-WH1	Yderligere parametre for eksporten som navn=værdi, adskilt af kommaer (se list_exports), f.eks. harness=-WH1
 Fuse overview	Sikringsoversigt
@@ -375,8 +413,19 @@ Generates the multi-line schematic (power symbols, conductors, contactor coils) 
 Generates the program of the busbar machine: cuts, punched holes and bends	Genererer programmet til skinnebearbejdningsmaskinen: snit, stansede huller og bukninger
 Give a device tag or a part number	Angiv en enhedsbetegnelse eller et artikelnummer
 Give either a page or a building and a level	Angiv enten en side eller en bygning og en etage
+Give the latitude and the longitude together	Angiv breddegrad og længdegrad sammen
+Give the latitude and the longitude: the reference point of the plot has none	Angiv breddegrad og længdegrad: grundens referencepunkt har ingen
+Give the month and the day together	Angiv måned og dag sammen
+Give the name and the text of the file, or remove	Angiv filens navn og tekst, eller remove
+Give the text of a weather file (epw), synthetic or remove	Angiv teksten i en vejrfil (epw), synthetic eller remove
+Give the window (id) or the room	Angiv vinduet (id) eller rummet
 Give x and y or a symbol	Angiv x og y eller et symbol
+Give x and z together	Angiv x og z sammen
+Give x and z with the number of one point: the point that is moved or the point a new one is added after	Angiv x og z med nummeret på ét punkt: det punkt, der flyttes, eller det punkt, et nyt tilføjes efter
 Gives a building a lightning protection system or changes it: its class, the number of its down conductors and the part of its conductors; air-termination conductors on the ridges and hips (a mesh on flat roofs), down conductors with test joints to the earth electrodes; or removes it	Giver en bygning en lynbeskyttelse eller ændrer den: klasse, antal nedledere og ledernes del; fangledere på rygninger og grater (en maske på flade tage), nedledere med målesamlinger til jordelektroderne; eller fjerner den
+Gives a part of the project the light distribution of its manufacturer from the text of an EULUMDAT (.ldt) or IES (.ies) file, or takes it away; the lighting calculation uses it for every luminaire with this part	Giver en artikel i projektet producentens lysfordeling fra teksten i en EULUMDAT-fil (.ldt) eller IES-fil (.ies), eller fjerner den; belysningsberegningen bruger den for hver armatur med denne artikel
+Gives a window in a wall or a roof window – or every window of a room – a blind for the daylight at a moment, or changes the one it has: a fabric with the share of the light it lets through and the share that is openings, or slats with their width, distance, tilt and reflectance, and how far it is lowered. A new blind is all the way down. The part of a window its blind covers lets the sun and the sky through only as the blind does and scatters the rest of what the blind passes into the room; the daylight factor is calculated without blinds	Giver et vindue i en væg eller et ovenlysvindue – eller hvert vindue i et rum – en solafskærmning til dagslyset på et tidspunkt, eller ændrer den, det har: et stof med den andel af lyset, det lader passere, og den andel, der er åbninger, eller lameller med deres bredde, afstand, hældning og reflektans, og hvor langt den er sænket. En ny solafskærmning er helt nede. Den del af et vindue, som dets solafskærmning dækker, lader kun sol og himmel slippe igennem, som solafskærmningen gør, og spreder resten af det, solafskærmningen lader passere, ind i rummet; dagslysfaktoren beregnes uden solafskærmning
+Gives the plot a year of weather for the daylight of the rooms over a year (calculate_daylight_year): the text of a weather file (EPW) with the radiation of the sun and of the sky in each of the 8760 hours of a year, or, where no file of the place is at hand, a year made up of clear, partly cloudy and overcast days at a latitude and a longitude, which is no weather of any place. The illuminance that half of the daylight hours of the year reach becomes that of the plot (set_daylight). Gives the daylight of the plot with the place of the year, its hours of sunshine and what it sends a plane on the ground	Giver grunden et vejrår til rummenes dagslys over et år (calculate_daylight_year): teksten i en vejrfil (EPW) med solens og himlens stråling i hver af årets 8760 timer, eller, hvor der ikke er en fil for stedet ved hånden, et år sammensat af klare, delvist skyede og overskyede dage ved en breddegrad og en længdegrad, som ikke er noget steds vejr. Den belysningsstyrke, som halvdelen af årets dagslystimer når, bliver grundens (set_daylight). Giver grundens dagslys med årets sted, dets solskinstimer og det, det sender til en flade på jorden
 Greatest distance of the conductor holders, mm (default 1000)	Største afstand mellem lederholderne, mm (standard 1000)
 Greatest distance of the roof hooks along a rail (freestanding: of the posts along a table) in mm	Største afstand mellem tagkrogene langs en skinne (jordmonteret: mellem stolperne langs et bord) i mm
 Grid size of the page in mm, one of the editor's grid sizes (View › Grid size), which the editor snaps to on it (schematic, overview and graphics pages only); 0: none of its own, the user's grid size applies	Sidens gitterstørrelse i mm, en af editorens gitterstørrelser (Vis › Gitterstørrelse), som editoren fastgør til på siden (kun diagram-, oversigts- og grafiksider); 0: ingen egen, brugerens gitterstørrelse gælder
@@ -384,12 +433,17 @@ Groups items into an assembly that is selected and moved together; without a nam
 Hands the programs of an enclosure off to production as a job: manifest and programs of all its faces and copper bars	Overdrager en kapslings programmer til produktionen som en ordre: manifest og programmer for alle dens flader og kobberskinner
 Has a divider between power and signal cables	Har en skillevæg mellem effekt- og signalkabler
 Height above the floor in metres	Højde over gulvet i meter
+Height above the floor in mm	Højde over gulvet i mm
 Height above the mounting plate in mm (default 50)	Højde over monteringspladen i mm (standard 50)
 Height in mm	Højde i mm
 Height in mm without plinth; negative: unknown (wall mounted)	Højde i mm uden sokkel; negativ: ukendt (vægmonteret)
+Height in mm; the image keeps its aspect ratio inside	Højde i mm; billedet bevarer sit billedformat indeni
 Height in mm; the logo keeps its aspect ratio inside	Højde i mm; logoet bevarer sit billedformat indeni
+Height of its lower edge above the floor in mm (0: it stands on the floor)	Højde af dets underkant over gulvet i mm (0: det står på gulvet)
+Height of the eyes above the floor in mm: 1200 seated (the default), 1700 standing	Øjenhøjde over gulvet i mm: 1200 siddende (standard), 1700 stående
 Height of the rod above the covering, mm (default 1500)	Stangens højde over tagdækningen, mm (standard 1500)
 Height of the test joints above the ground, mm (default 1000)	Målesamlingernes højde over terræn, mm (standard 1000)
+Height of the working plane above the floor in mm (default 750)	Arbejdsplanets højde over gulvet i mm (standard 750)
 Higher-level product aspect (-) of the page; the devices on the page move along	Aspektet overordnet produkt (-) for siden; enhederne på siden flytter med
 Highest actuator on the door above the floor (0: not checked)	Højeste betjeningselement på døren over gulvet (0: kontrolleres ikke)
 Highest air temperature at devices without data (0: not checked)	Højeste lufttemperatur ved enheder uden data (0: kontrolleres ikke)
@@ -406,9 +460,12 @@ Hoses / pipes: length in m	Slanger / rør: længde i m
 Hoses / pipes: medium (compressed_air, vacuum, hydraulic_oil, water, coolant, lubricant, gas, steam, product; empty = project default)	Slanger / rør: medie (compressed_air, vacuum, hydraulic_oil, water, coolant, lubricant, gas, steam, product; tom = projektstandard)
 Hoses, fluid nets and groups, electro-fluid links and PCT loops	Slanger, fluidnet og -grupper, el-fluid-links og PCT-sløjfer
 How contact images are drawn: mirror (the contacts with their connection points, default) or cross (the cross references below a normally open and a normally closed contact)	Hvordan kontaktspejle tegnes: mirror (kontakterne med deres tilslutningspunkter, standard) eller cross (krydsreferencerne under en sluttekontakt og en brydekontakt)
+How far it hangs below the ceiling in mm (0: on the ceiling)	Hvor langt den hænger under loftet i mm (0: på loftet)
+How far it is lowered from the upper edge of the window, 0 (up) to 1 (all the way down)	Hvor langt den er sænket fra vinduets overkant, 0 (oppe) til 1 (helt nede)
 Hyperlink (URL)	Hyperlink (URL)
 IP address or bus address	IP-adresse eller busadresse
 IT system with distributed neutral	IT-system med fremført nulleder
+Id of a piece of furniture the task area lies on: it takes its place, its size and its upper edge	Id for et møbel, synsopgaveområdet ligger på: det overtager dets placering, størrelse og overkant
 Id of a symbol on the page: the regions at its insertion point are listed	Id på et symbol på siden: områderne ved dets indsætningspunkt vises
 Id of one terminal symbol (see get_strip): its level is set on that symbol alone, so terminals with the same designation on several levels can differ; a jumper belongs to the key of the terminal (designation@level)	Id for ét klemmesymbol (se get_strip): dets etage sættes kun på dette symbol, så klemmer med samme betegnelse på flere etager kan være forskellige; en lus hører til klemmens nøgle (betegnelse@etage)
 Id of the cable, for cables that share the tag (old files)	Kablets id, for kabler med samme mærkning (gamle filer)
@@ -422,6 +479,11 @@ Identifier, e.g. A1 or CAB1	Betegnelse, f.eks. A1 eller CAB1
 Ids of interruption points	Id'er for afbrydelsespunkter
 Ids of page items	Id'er for sideelementer
 Ids of symbols and connection symbols (default: all symbols of the page)	Id'er for symboler og forbindelsessymboler (standard: alle symboler på siden)
+Illuminance on the working plane the field is to reach, in lx; without: what the room asks for	Belysningsstyrke på arbejdsplanet, som feltet skal nå, i lx; uden: det, rummet kræver
+Illuminance outside that half of the daylight hours of a year reach, in lx; 0: not known	Belysningsstyrke udenfor, som halvdelen af et års dagslystimer når, i lx; 0: ikke kendt
+Illuminance under the open, overcast sky in lx, above 0 (default 10000)	Belysningsstyrke under åben, overskyet himmel i lx, over 0 (standard 10000)
+Illuminance under the open, overcast sky in lx; without: that of the plot	Belysningsstyrke under åben, overskyet himmel i lx; uden: grundens
+Imported EPLAN symbol key	Nøgle til importeret EPLAN-symbol
 In front of the page name (default /)	Foran sidenavnet (standard /)
 Inner height in mm (0 = no limit)	Indvendig højde i mm (0 = ingen grænse)
 Inner radius as a multiple of the thickness	Indvendig radius som et multiplum af tykkelsen
@@ -446,6 +508,7 @@ Item id	Element-id
 Item id of the frame	Element-id for rammen
 Item ids	Element-id'er
 Item numbers	Elementnumre
+Its name	Dets navn
 Jumper number	Bronummer
 Jumper number (terminals with the same number are bridged); 0 removes it	Bronummer (klemmer med samme nummer brokobles); 0 fjerner det
 Keep the connections (default): attached wires stretch, moved wires stay on the connection points and wires they end at; false leaves them	Bevar forbindelserne (standard): tilsluttede ledninger strækkes, flyttede ledninger bliver på de tilslutningspunkter og ledninger, hvor de ender; false kobler dem fra
@@ -460,6 +523,7 @@ Keys of the routes, comma separated (all if missing)	Nøgler for føringerne, ko
 KiCad board: the content of its .kicad_pcb, whose outline gives the size of the part	KiCad-printkort (indholdet af .kicad_pcb-filen): dets omrids giver artiklens størrelse
 KiCad netlist of the board: the content of its .net export	Printkortets KiCad-netliste (indholdet af .net-filen)
 KiCad symbol library: the content of a .kicad_sym	KiCad-symbolbibliotek (indholdet af .kicad_sym-filen)
+Kind of furniture: desk, shelf, partition or machine	Type møbel: desk, shelf, partition eller machine
 Kind of library item a standard can hold: plot_frame, macro, page_template or plot_style_table	Type bibliotekselement, en standard kan indeholde: plot_frame, macro, page_template eller plot_style_table
 Kind of library item as list_numbering_schemes names it, e.g. symbol, function_definition, part, plot_frame (the numbers of the macros of a macro library file: list_macros)	Type bibliotekselement, som list_numbering_schemes navngiver den, f.eks. symbol, function_definition, part, plot_frame (numrene på makroerne i en makrobiblioteksfil: list_macros)
 Kind: machining, punching or busbar	Type: machining, punching eller busbar
@@ -471,6 +535,8 @@ Language of the project texts and reports (a project language, default the sourc
 Language the project texts are written in, e.g. en	Sprog, som projektteksterne er skrevet på, f.eks. en
 Larger round holes are milled, mm	Større runde huller fræses, mm
 Largest difference between hole and tool, mm	Største forskel mellem hul og værktøj, mm
+Latitude in degrees, north positive; give it with the longitude	Breddegrad i grader, nord positiv; angiv den sammen med længdegraden
+Latitude of the year without a file in degrees, north positive; without: that of the plot (with the longitude)	Breddegrad for året uden fil i grader, nord positiv; uden: grundens (med længdegraden)
 Layer name	Lagnavn
 Layer to put it before; without it: at the end	Lag, det skal placeres foran; uden: til sidst
 Layers not to print, separated by commas (* for all)	Lag der ikke skal udskrives, adskilt af kommaer (* for alle)
@@ -480,6 +546,7 @@ Layers to show, separated by commas (* for all)	Lag der skal vises, adskilt af k
 Leaves of a double door: their widths from the left, e.g. 275 + 525 (with left or right after a width for its hinge), or their number for leaves of equal width; empty or 1 for one leaf	Fløje på en dobbeltdør: deres bredder fra venstre, f.eks. 275 + 525 (med left eller right efter en bredde for dens hængsel), eller deres antal for lige brede fløje; tom eller 1 for én fløj
 Left edge from the left end of the wall (seen from inside) in mm	Venstre kant fra væggens venstre ende (set indefra) i mm
 Left edge in mm	Venstre kant i mm
+Left edge in mm from the left of the title block area	Venstre kant i mm fra tegningshovedets venstre side
 Left edge in the coordinates of the face it is parallel to, mm	Venstre kant i koordinaterne for den flade, det er parallelt med, mm
 Left edge on the face in mm	Venstre kant på fladen i mm
 Left edge on the mounting plate in mm	Venstre kant på monteringspladen i mm
@@ -496,6 +563,9 @@ Library id or customer rule set name to no longer verify against	Biblioteks-id e
 Library id or customer rule set name to verify against	Biblioteks-id eller navn på kunderegelsæt, der skal verificeres op imod
 Library items	Bibliotekselementer
 Library the symbols are listed under (default: KiCad)	Bibliotek, som symbolerne vises under (standard: KiCad)
+Light transmittance of the glass, above 0 up to 1	Glassets lystransmittans, over 0 op til 1
+Lighting of rooms: their use and the light it asks for, working plane and reflectances, the luminaires with their light distributions	Belysning af rum: deres anvendelse og det lys, den kræver, arbejdsplan og reflektanser, armaturerne med deres lysfordelinger
+Lighting: rooms and luminaires	Belysning: rum og armaturer
 Line in the source language	Linje på kildesproget
 Line-to-line voltage in V	Spænding mellem faser i V
 Linked file, relative to the project folder or absolute	Tilknyttet fil, relativ til projektmappen eller absolut
@@ -559,8 +629,10 @@ Lists the terminal strips with their number of terminals and length on the rail	
 Lists the terminations chosen for wire ends and the kinds there are	Viser de valgte afslutninger af lederender og de typer, der findes
 Lists the title blocks (built-in and the project's own) with their elements, the project default and the placeholders	Viser tegningshovederne (indbyggede og projektets egne) med deres elementer, projektets standard og pladsholderne
 Lists the translation dictionary of the project texts (source line and translations)	Viser oversættelsesordbogen for projektteksterne (kildelinje og oversættelser)
+Lists the uses a room can have for the lighting calculation, with the illuminance (lx), the uniformity and the limit of the glare rating (UGR) each asks for	Viser de anvendelser, et rum kan have i belysningsberegningen, med den belysningsstyrke (lx), jævnhed og grænse for blændingsvurderingen (UGR), som hver kræver
 Lists the window macros placed on the pages (macro boxes) with macro, variant, placeholder values and number of items	Viser de vinduesmakroer, der er placeret på siderne (makrobokse), med makro, variant, pladsholderværdier og antal elementer
 Lists what the circuit moves in the simulation: the motions of the project and those made for the cylinders of the fluid plan, with the devices that move them and their position switches	Viser, hvad kredsløbet bevæger i simuleringen: projektets bevægelser og dem, der er dannet for fluidskemaets cylindre, med de enheder, der bevæger dem, og deres positionsafbrydere
+Lists what the lighting calculation knows of the rooms: use, required illuminance (lx), uniformity, working plane, reflectances, and the luminaires with their place in the floor plan of the room (x, z in mm), height above the floor, luminous flux (lm), power (W) and where their light distribution comes from (file, flux: only the luminous flux is known, none)	Viser, hvad belysningsberegningen ved om rummene: anvendelse, krævet belysningsstyrke (lx), jævnhed, arbejdsplan, reflektanser og armaturerne med deres placering i rummets plantegning (x, z i mm), højde over gulvet, lysstrøm (lm), effekt (W) og hvor deres lysfordeling kommer fra (file, flux: kun lysstrømmen er kendt, none)
 Lists where an accessory part fits in an enclosure: the free fields of a meter or distribution cabinet (part data Fields and Rows), the free openings of its side walls for a frame that joins enclosures (part data Opening and Side openings), the faces of the enclosure it is an accessory of, the devices whose part it fits	Viser, hvor en tilbehørsartikel passer i en kapsling: de frie felter i et måler- eller fordelingsskab (artikeldata Fields og Rows), de frie åbninger i dets sidevægge til en ramme, der forbinder kapslinger (artikeldata Opening og Side openings), siderne af kapslingen, den er tilbehør til, enhederne, hvis artikel den passer til
 Load losses of the transformer in W (0: typical)	Transformerens belastningstab i W (0: typisk)
 Loads of the mains, load of each protective device, demand with the diversity factor, phase balance and power supply budgets	Forsyningsnettets belastninger, belastningen af hver beskyttelsesenhed, behov med samtidighedsfaktoren, fasebalance og belastningsbudgetter for strømforsyninger
@@ -570,6 +642,8 @@ Location (+) the region gives; empty = inherited	Placering (+), som området giv
 Location aspect (+) of the page; the devices on the page move along	Placeringsaspekt (+) for siden; enhederne på siden flytter med
 Location filter (+)	Filter for placering (+)
 Location or device tag	Placering eller enhedsmærkning
+Longitude in degrees, east positive	Længdegrad i grader, øst positiv
+Longitude of the year without a file in degrees, east positive	Længdegrad for året uden fil i grader, øst positiv
 Loop number	Sløjfenummer
 Loop number, e.g. 101	Sløjfenummer, f.eks. 101
 Lowest actuator on the door above the floor	Laveste betjeningselement på døren over gulvet
@@ -578,6 +652,8 @@ Lowest device above the floor	Laveste enhed over gulvet
 Lowest inside temperature in °C	Laveste indvendige temperatur i °C
 Lowest line-to-earth fault current at the supply in kA (0: from ik_max)	Laveste fejlstrøm mellem fase og jord ved forsyningen i kA (0: fra ik_max)
 Lowest terminal above the floor	Laveste klemme over gulvet
+Luminaire: its item as list_lighting shows it	Armatur: dets element, som list_lighting viser det
+Luminous flux in lm that an emergency unit of this luminaire gives in emergency operation, whatever its part says; 0: as its part says	Lysstrøm i lm, som et nødlysmodul i denne armatur giver i nøddrift, uanset hvad dens artikel siger; 0: som dens artikel siger
 Machine id (default: the busbar machine)	Maskine-id (standard: skinnebearbejdningsmaskinen)
 Machine id (default: the machine of the face)	Maskine-id (standard: fladens maskine)
 Machine id (snake_case)	Maskine-id (snake_case)
@@ -586,6 +662,7 @@ Machine of that face (empty: the sheet machine)	Maskine til denne flade (tom: pl
 Machine of the copper bars	Maskine til kobberskinnerne
 Machine of the sheet metal faces	Maskine til pladefladerne
 Machine {} is in use	Maskine {} er i brug
+Maintenance factor: the share of the light that is left with aged lamps and dirty surfaces, above 0 up to 1 (default 0.8)	Vedligeholdelsesfaktor: den andel af lyset, der er tilbage med ældede lamper og snavsede flader, over 0 op til 1 (standard 0.8)
 Makes pages or page items content of a project option	Gør sider eller sideelementer til indhold i en projektoption
 Makes the wires at the pins of a plug cores of a flat (ribbon) cable: pin n takes core n, as on IDC connectors	Gør lederne ved et stiks ben til ledere i et fladkabel: ben n får leder n, som på IDC-stik
 Manufacturer to prefer	Foretrukken producent
@@ -603,6 +680,8 @@ Middle of the PV array in the floor plan of the building (freestanding: in the p
 Milling feed, mm/min	Fræsetilspænding, mm/min
 Mirror the symbol	Spejl symbolet
 Modification time of the linked file, seconds since 1970	Ændringstidspunkt for den tilknyttede fil, sekunder siden 1970
+Month of the moment the daylight is shown at, 1 to 12; give it with the day	Måned for det tidspunkt, dagslyset vises på, 1 til 12; angiv den sammen med dagen
+Month, 1 to 12; give it with the day	Måned, 1 til 12; angiv den sammen med dagen
 Motions of the simulation	Simuleringens bevægelser
 Mounting height above the floor in mm (default: that of the part)	Monteringshøjde over gulvet i mm (standard: delens)
 Mounting plane: its name or its number in the cabinet (1 is the first)	Monteringsplan: dets navn eller dets nummer i skabet (1 er det første)
@@ -612,6 +691,7 @@ Moves a column of a labeling scheme before another column; the order is the one 
 Moves a control point of the route of a wire, cable or tube; the routing reports an error where the route cannot be led through it	Flytter et støttepunkt i føringen af en ledning, et kabel eller et rør; føringen melder en fejl, hvor den ikke kan føres gennem det
 Moves a core of a cable before another core; wires keep their cores	Flytter en leder i et kabel foran en anden leder; ledningerne beholder deres ledere
 Moves a layer before another layer; the order is the one of the layer list	Flytter et lag foran et andet lag; rækkefølgen er lagslistens
+Moves a luminaire on the ceiling of a room on the floor plan, hangs it below the ceiling or turns it: the plane C0 of its light distribution turns with it	Flytter en armatur på et rums loft i plantegningen, hænger den under loftet eller drejer den: planet C0 i dens lysfordeling drejer med
 Moves a pin of a plug before another pin; nothing is renumbered	Flytter et ben i et stik foran et andet ben; intet omnummereres
 Moves a shown column of a report form before another shown column; hidden columns stay hidden	Flytter en vist kolonne i en rapportformular foran en anden vist kolonne; skjulte kolonner forbliver skjulte
 Moves a structure identifier among the identifiers of its level, or a code of a page aspect among the codes; nothing is renumbered	Flytter en strukturbetegnelse blandt betegnelserne på dens niveau eller en kode for et sideaspekt blandt koderne; intet omnummereres
@@ -619,9 +699,12 @@ Moves a terminal before another terminal of its strip; in a strip with levels on
 Moves an air-termination rod, changes its height, renames or removes it	Flytter en fangstang, ændrer dens højde, omdøber eller fjerner den
 Moves an enclosure or a room in the order of the tree of enclosures and rooms: before or after another one (a bayed enclosure within its line-up, bayed again, or with its line-up; a room among the rooms, onto the level of the other one)	Flytter en kapsling eller et rum i rækkefølgen i træet af kapslinger og rum: før eller efter en anden (en sammenbygget kapsling inden for sin sammenbygning, sammenbygget på ny, eller med sin sammenbygning; et rum blandt rummene, til den andens etage)
 Moves one end of a wire: it leaves what it is connected to and connects to what it meets; the wire stays square	Flytter én ende af en ledning: den forlader det, den er tilsluttet, og forbindes med det, den møder; ledningen forbliver vinkelret
+Moves or turns an observer of a room, or changes its name or the height of its eyes	Flytter eller drejer en observatør i et rum, eller ændrer dens navn eller øjenhøjde
 Moves symbols, wires and texts; connected wire ends follow	Flytter symboler, ledninger og tekster; tilsluttede ledningsender følger med
 Moves the page before this page of its section (or of the section given)	Flytter siden foran denne side i dens afsnit (eller i det angivne afsnit)
-Moves the section before this section of its parent (or of the parent given); the numbers keep counting in order	Flytter afsnittet foran dette afsnit i dets overordnede afsnit (eller i det angivne); numrene tæller fortsat i rækkefølge
+Moves the section before this section of its parent (or of the parent given); it keeps its number unless that number is taken there (renumber with renumber_pages sections)	Flytter afsnittet foran dette afsnit i dets overordnede afsnit (eller i det angivne); det beholder sit nummer, medmindre nummeret er optaget der (omnummerér med renumber_pages sections)
+Moves, turns or resizes a piece of furniture of a room, lifts it off the floor (a shelf on a wall) or changes its name or its reflectance	Flytter, drejer eller ændrer størrelsen på et møbel i et rum, løfter det fra gulvet (en hylde på en væg) eller ændrer dets navn eller reflektans
+Moves, turns or resizes a task area of a room, or changes its name, its height, its use or the values it has to reach	Flytter, drejer eller ændrer størrelsen på et synsopgaveområde i et rum, eller ændrer dets navn, højde, anvendelse eller de værdier, det skal nå
 Nailboard layout of a harness: the branches from the common node to the connectors with length, direction, bundle diameter and pins, and the drawing scale	Sømbrætlayout af et ledningsnet: grenene fra den fælles knude til stikkene med længde, retning, bundtdiameter og ben samt tegningens målestok
 Name (default E1, E2, …)	Navn (standard E1, E2, …)
 Name (default F1, F2, …)	Navn (standard F1, F2, …)
@@ -632,6 +715,7 @@ Name of the assembly	Samlingens navn
 Name of the bar, e.g. L1 -Q1	Skinnens navn, f.eks. L1 -Q1
 Name of the check	Kontrollens navn
 Name of the customer rule set to remove	Navn på det kunderegelsæt, der skal fjernes
+Name of the file with its extension (.ldt or .ies)	Filens navn med dens endelse (.ldt eller .ies)
 Name of the frame	Rammens navn
 Name of the machine	Maskinens navn
 Name of the main earthing terminal	Navn på hovedjordskinnen
@@ -652,6 +736,7 @@ Name of the work area	Arbejdsområdets navn
 Name or id; the tag for places	Navn eller id; betegnelsen for placeringer
 Name placed by hand: X offset from the insertion point in mm	Navn placeret manuelt: X-forskydning fra indsætningspunktet i mm
 Name placed by hand: Y offset from the insertion point in mm	Navn placeret manuelt: Y-forskydning fra indsætningspunktet i mm
+Name, e.g. light blue	Navn, f.eks. lyseblå
 Name, e.g. the location +M1	Navn, f.eks. placeringen +M1
 Name, parameters, formulas and page conditions of a project template	Navn, parametre, formler og sidebetingelser for en projektskabelon
 Name: rotation in degrees counter-clockwise (90 reads from bottom to top); without offsets, 90 or 270 on a vertical point lays it along the conductor, another angle turns it about its anchor	Navn: drejning i grader mod uret (90 læses nedefra og op); uden forskydninger lægger 90 eller 270 på et lodret punkt teksten langs lederen, en anden vinkel drejer den om dens anker
@@ -679,7 +764,8 @@ No entry for {} and {}	Ingen post for {} og {}
 No freestanding PV array {}	Intet jordmonteret solcellefelt {}
 No hose {}	Ingen slange {}
 No identifier {} in the project	Ingen betegnelse {} i projektet
-No item {}	Intet element {}
+No kind of blind is \"{}\": fabric or slats	Ingen type solafskærmning er \"{}\": fabric eller slats
+No luminaire is item {}	Element {} er ikke en armatur
 No motion named {}	Ingen bevægelse med navnet {}
 No page template named {}	Ingen sideskabelon med navnet {}
 No panel item with id {}	Intet layoutelement med id {}
@@ -693,6 +779,7 @@ No routing path or reservation {}	Ingen føringsvej eller reservation {}
 No rule for {} and {}	Ingen regel for {} og {}
 No rule library or rule set {}	Intet regelbibliotek eller regelsæt {}
 No safety function {}	Ingen sikkerhedsfunktion {}
+No sky is \"{}\": clear, partly_cloudy or overcast	Ingen himmel hedder \"{}\": clear, partly_cloudy eller overcast
 No source {}	Ingen kilde {}
 No standard of the project has {} {}	Ingen standard i projektet har {} {}
 No standard size of {} holds the layout of {}	Ingen standardstørrelse af {} kan rumme layoutet af {}
@@ -700,6 +787,7 @@ No text with id {}	Ingen tekst med id {}
 No three wires meet at {} / {} mm: give the direction of the stem	Ingen tre ledere mødes ved {} / {} mm: angiv stammens retning
 No transformer: set {} first	Ingen transformer: angiv først {}
 No wire at {} / {} mm	Ingen ledning ved {} / {} mm
+No wire colour code {} in the project	Ingen ledningsfarvekode {} i projektet
 No work area named {}	Intet arbejdsområde med navnet {}
 No {} {} is pinned	Ingen {} {} er fastgjort
 Node name or id	Knudenavn eller id
@@ -722,12 +810,16 @@ Number of indexed values (0 = a single value)	Antal indekserede værdier (0 = é
 Number of rows	Antal rækker
 Number of the control point along the route, from 1	Støttepunktets nummer langs føringen, fra 1
 Number of the control point along the route, from 1 (all if missing)	Støttepunktets nummer langs føringen, fra 1 (alle, hvis det mangler)
+Number of the point after which a new point at x, z is added	Nummer på det punkt, et nyt punkt ved x, z tilføjes efter
+Number of the point that goes to x, z (1: the start)	Nummer på det punkt, der flyttes til x, z (1: starten)
+Number of the point that is taken out	Nummer på det punkt, der fjernes
 Numbering schemes of the library items and the shipped items in number order	Nummereringsskemaer for bibliotekselementerne og de medleverede elementer i nummerrækkefølge
 Numbers the pages with a start value and step; released pages keep their name	Nummererer siderne med en startværdi og et trin; frigivne sider beholder deres navn
 Numbers the terminals of a strip 1 … n in strip order; non-numeric designations such as PE stay	Nummererer klemmerne i en klemrække 1 … n i rækkefølge; ikke-numeriske betegnelser som PE bevares
 Numbers the wires by the numbering scheme of the project	Nummererer ledningerne efter projektets nummereringsskema
 OPTION=value, OPTION!=value, OPTION=a|b joined by & (empty: always)	OPTION=værdi, OPTION!=værdi, OPTION=a|b forbundet med & (tom: altid)
 Objects of the open project repeat an id: repair them first (Verify project, check_project_data with repair)	Objekter i det åbne projekt gentager et id: reparer dem først (Verificér projekt, check_project_data med repair)
+Observer: its id as list_lighting shows it	Observatør: dens id, som list_lighting viser den
 Offset from the symbol position in mm (default: below the symbol)	Forskydning fra symbolets position i mm (standard: under symbolet)
 Offset of the cable tag shown at the wire from its automatic place, one point [dx, dy] in mm (no point = automatic)	Forskydning af kabelmærkningen ved lederen fra dens automatiske plads, ét punkt [dx, dy] i mm (intet punkt = automatisk)
 Offset of the core designation from its automatic place, one point [dx, dy] in mm (no point = automatic)	Forskydning af lederbetegnelsen fra dens automatiske plads, ét punkt [dx, dy] i mm (intet punkt = automatisk)
@@ -740,6 +832,7 @@ Only for pages of this type: schematic, cover, report, mounting, overview, graph
 Only for this kind of library item (e.g. plot_frame): general alone gives it General alone, an empty order takes it back to the project's list	Kun for denne type bibliotekselement (f.eks. plot_frame): general alene giver den kun General, en tom rækkefølge fører den tilbage til projektets liste
 Only lines without a translation into this language	Kun linjer uden oversættelse til dette sprog
 Only list the new tags, change nothing	Vis kun de nye betegnelser, ændr intet
+Only meters and generic functions declare pairs of connection points the current passes through	Kun målere og generiske funktioner angiver par af tilslutningspunkter, som strømmen løber igennem
 Only schematic, overview and graphics pages keep a grid size	Kun diagram-, oversigts- og grafiksider beholder en gitterstørrelse
 Only shows the package, no job is recorded	Viser kun pakken, der registreres ingen ordre
 Only shows what would change	Viser kun, hvad der ville blive ændret
@@ -773,10 +866,13 @@ Other main functions (motor protection switches, circuit breakers …) draw a co
 Outer diameter in mm, 0 = estimated	Udvendig diameter i mm, 0 = anslået
 Outer lengths of the straight segments, mm, e.g. 200, 150, 300	Udvendige længder af de lige afsnit, mm, f.eks. 200, 150, 300
 Outlines on a page whose objects take their structure identifiers and property values	Omrids på en side, hvis objekter får deres strukturbetegnelser og egenskabsværdier
+Over a year the blinds of the room stay as they are set; without: they are lowered so in the hours in which the sun shines on the working plane, and raised in the others	Over et år forbliver rummets solafskærmning som indstillet; uden: den er sænket sådan i de timer, hvor solen skinner på arbejdsplanet, og hævet i de øvrige
 Overlap of nibbling hits (0 … 0.9)	Overlapning af niblingsslag (0 … 0.9)
 PCT loop {} already exists	PCT-sløjfen {} findes allerede
 PLC hardware: stations, cards, bus systems and port connections	PLC-hardware: stationer, kort, bussystemer og portforbindelser
 PLC program of the simulation	Simuleringens PLC-program
+PNG or JPEG file kept in the title block (default: the project logo)	PNG- eller JPEG-fil, der gemmes i tegningshovedet (standard: projektets logo)
+PNG or JPEG file of the project logo (cover page, title blocks); empty removes it	PNG- eller JPEG-fil med projektets logo (forside, tegningshoveder); tom fjerner det
 PV arrays on roofs are mounted parallel, tilted or east_west	Solcellefelter på tage monteres parallel, tilted eller east_west
 Page (svg: required, dxf, dwg: default all pages)	Side (svg: påkrævet, dxf, dwg: standard alle sider)
 Page macro name	Navn på sidemakro
@@ -794,6 +890,7 @@ Paper height in mm (custom paper)	Papirhøjde i mm (brugerdefineret papir)
 Paper width in mm (custom paper)	Papirbredde i mm (brugerdefineret papir)
 Parameters of the prompt	Promptens parametre
 Part lifecycle	Artiklens livscyklus
+Part number of a luminaire for the ceiling	Artikelnummer på en loftarmatur
 Part number of the accessory	Tilbehørets artikelnummer
 Part number of the base	Artikelnummer for basen
 Part number of the cable	Kablets varenummer
@@ -815,6 +912,7 @@ Part {} has no function with a symbol	Artiklen {} har ingen funktion med symbol
 Parts phased out or discontinued	Artikler, der udfases eller er udgået
 Pass ids or pages	Angiv id'er eller sider
 Path function text: function text of the functions in its column that have none	Strømvejsfunktionstekst: funktionstekst for de funktioner i dens kolonne, der ikke har nogen
+People cross the room without a marked route: its floor has to keep 0.5 lx in emergency operation	Folk krydser rummet uden en afmærket vej: dets gulv skal bevare 0.5 lx i nøddrift
 Pin designation	Benets betegnelse
 Pin designation to put it before; without it: at the end	Betegnelse på benet, det skal placeres foran; uden: til sidst
 Pins a library item to a standard of its kind's list, so that its key resolves from there whatever stands in front of it	Fastgør et bibliotekselement til en standard i dets types liste, så dets nøgle findes derfra, uanset hvad der står foran
@@ -892,10 +990,15 @@ Property key	Egenskabsnøgle
 Property keys and values, e.g. {\"device.rated_power\": \"5.5\"}	Egenskabsnøgler og værdier, f.eks. {\"device.rated_power\": \"5.5\"}
 Property values the objects inside take while they have none of their own (properties defined with inherit_from_region), e.g. {\"user.zone\": \"Z1\"}; an empty value removes one	Egenskabsværdier, som objekterne indeni får, så længe de ikke har egne (egenskaber defineret med inherit_from_region), f.eks. {\"user.zone\": \"Z1\"}; en tom værdi fjerner en
 Property {} is not inherited from regions	Egenskaben {} arves ikke fra områder
+Property {} needs a text or a number	Egenskaben {} kræver en tekst eller et tal
 Put in front of the numbers, e.g. W	Sættes foran numrene, f.eks. W
 Puts a device of the schematic into an enclosure (on the mounting plate, on a rail there, or on the door): its size from its part, snapped onto a rail it fits; placed elsewhere before, it moves	Sætter en enhed fra diagrammet i et skab (på monteringspladen, på en skinne der eller på døren): dens størrelse fra dens del, klikket på en skinne den passer på; placeret et andet sted før, flyttes den
 Puts a drawing of another trade, given as DXF text, under a page or a level as a reference drawing (the tool add_reference_drawing reads it from a DXF or DWG file)	Lægger en tegning fra et andet fag, angivet som DXF-tekst, under en side eller en etage som referencetegning (værktøjet add_reference_drawing læser den fra en DXF- eller DWG-fil)
+Puts a piece of furniture into a room for the lighting calculation: a box that shades the light and reflects it (desk, shelf, partition, machine), with the size of its kind unless another is given; list_lighting shows the furniture of a room	Placerer et møbel i et rum til belysningsberegningen: en kasse, der skygger for lyset og reflekterer det (desk, shelf, partition, machine), med størrelsen for dets type, medmindre en anden angives; list_lighting viser et rums møbler
 Puts a socket outlet, switch, light, heating element, junction box or device connection box for a protective device into a room at a point of the plant (a ceiling light on the ceiling there, anything else on the nearest wall at its mounting height; outside the room on the outside of its nearest wall) and into the schematic: a new device on the installation page of the circuit with a cable from the device before it or from the device given; without a protective device only into the room (data and antenna outlets, smoke alarms)	Sætter en stikkontakt, en afbryder, en lampe, et varmelegeme, en samledåse eller en apparattilslutningsdåse til en beskyttelsesenhed i et rum ved et punkt i anlægget (en loftslampe i loftet der, alt andet på den nærmeste væg i dens monteringshøjde; uden for rummet på ydersiden af dens nærmeste væg) og i diagrammet: en ny enhed på gruppens installationsside med et kabel fra enheden før eller fra den angivne enhed; uden beskyttelsesenhed kun i rummet (data- og antennestik, røgalarmer)
+Puts an observer into a room: someone whose glare from the luminaires is rated (UGR), at a place, with the height of the eyes and a direction of view; a room without observers is rated at assumed seats on a grid that look along both axes of the room	Placerer en observatør i et rum: en person, hvis blænding fra armaturerne vurderes (UGR), på et sted, med øjenhøjde og synsretning; et rum uden observatører vurderes på antagne siddepladser i et gitter, der ser langs rummets to akser
+Puts the smallest regular field of luminaires of a part that reaches the illuminance asked for (see estimate_luminaires) on the ceiling of a room, in place of the luminaires that hang there; gives the field and the items placed	Placerer det mindste regelmæssige felt af armaturer af en artikel, der når den krævede belysningsstyrke (se estimate_luminaires), på et rums loft i stedet for de armaturer, der hænger der; giver feltet og de placerede elementer
+Quantity (default 1)	Antal (standard 1)
 Quantity per end (default 1)	Antal pr. ende (standard 1)
 R/X ratio of the supply impedance	R/X-forhold for netimpedansen
 Rack number	Racknummer
@@ -905,7 +1008,12 @@ Rated current of the supply in A (0: not limited)	Forsyningens mærkestrøm i A 
 Rated power of the transformer feeding the supply in kVA (0: none, the short-circuit currents are given)	Mærkeeffekt for den transformer, der forsyner nettet, i kVA (0: ingen, kortslutningsstrømmene er angivet)
 Rear left corner of the line-up in mm, to the right	Sammenbygningens bageste venstre hjørne i mm, mod højre
 Rear left corner of the line-up in mm, towards the front	Sammenbygningens bageste venstre hjørne i mm, fremad
+Redoes the last undone change	Gentager den sidst fortrudte ændring
 Reference drawing: its id, or its name if no other has it	Referencetegning: dens id, eller dens navn, hvis ingen anden har det
+Reflectance of its surfaces, 0 to 1	Reflektans for dets flader, 0 til 1
+Reflectance of the ceiling, 0 to 1 (default 0.7)	Loftets reflektans, 0 til 1 (standard 0.7)
+Reflectance of the floor, 0 to 1 (default 0.2)	Gulvets reflektans, 0 til 1 (standard 0.2)
+Reflectance of the walls, 0 to 1 (default 0.5)	Væggenes reflektans, 0 til 1 (standard 0.5)
 Region type: structure_box (default), device_box, macro_box, mounting_panel or a key of your own; for now it only groups regions for the overlap check, every type gives structure identifiers like a structure box	Områdetype: structure_box (standard), device_box, macro_box, mounting_panel eller en egen nøgle; indtil videre grupperer den kun områder til overlapskontrollen, hver type giver strukturbetegnelser som en strukturramme
 Regions	Områder
 Relative humidity of the ambient air in % (0: no condensation check)	Omgivelsesluftens relative luftfugtighed i % (0: ingen kontrol af kondensation)
@@ -915,6 +1023,7 @@ Remote I/O: station of the controller	Decentral I/O: controllerens station
 Remove the air-termination rod	Fjern fangstangen
 Remove the earth electrode	Fjern jordelektroden
 Remove the entry of upstream and downstream	Fjern posten for upstream og downstream
+Remove the parts assigned so far	Fjern de hidtil tildelte artikler
 Remove the profile	Fjern profilen
 Remove the scheme from the project	Fjern skemaet fra projektet
 Remove unused definitions (default: false)	Fjern ubrugte definitioner (standard: false)
@@ -954,6 +1063,9 @@ Replaces the drawing of a reference drawing by a new revision given as DXF text:
 Report blocks and report schemes	Rapportblokke og rapportskemaer
 Report name as shown by list_reports	Rapportnavn som vist af list_reports
 Report scheme: its filter, sort order and columns	Rapportskema: dets filter, sorteringsrækkefølge og kolonner
+Required illuminance on the task area in lx; 0: that of its use or of the room	Krævet belysningsstyrke på synsopgaveområdet i lx; 0: den for dets anvendelse eller for rummet
+Required illuminance on the working plane in lx; 0: that of the use	Krævet belysningsstyrke på arbejdsplanet i lx; 0: den for anvendelsen
+Required uniformity (smallest over average illuminance), 0 to 1; 0: that of the use	Krævet jævnhed (mindste over middelbelysningsstyrke), 0 til 1; 0: den for anvendelsen
 Reserves space over the mounting plate: kept free of routes, or for one class only	Reserverer plads over monteringspladen: holdt fri for føringer eller kun til én klasse
 Resolves a clash of client numbers before a merge: when the other side of the merge took the client number of this working copy too, this copy takes a new number and renumbers its objects and custom properties the merge base does not have, with every reference to them; the number given up is recorded on this computer, so that the programs still working as it stop saving (not for split projects); the result lists the ids that changed (resolve_client_clash of the command line reads both sides from git)	Løser en kollision af klientnumre før en fletning: hvis den anden side også tog denne arbejdskopis klientnummer, tager kopien et nyt nummer og omnummererer sine objekter og egne egenskaber, som fletningsbasen ikke har, med alle referencer til dem; det opgivne nummer noteres på denne computer, så programmer, der stadig arbejder med det, holder op med at gemme (ikke for opdelte projekter); resultatet viser de ID'er, der blev ændret (resolve_client_clash på kommandolinjen læser begge sider fra git)
 Rest (mm)	Rest (mm)
@@ -965,7 +1077,10 @@ Right side bayed (no side panel)	Højre side sammenbygget (ingen sideplade)
 Ring: depth below the ground level, rod: depth of its top, mm (default 500)	Ring: dybde under terræn, spyd: dybde for øverste ende, mm (standard 500)
 Rod: its diameter (default 20), foundation and ring: of a round wire, 0 for a flat strip, mm	Jordspyd: dets diameter (standard 20), fundament- og ringjord: en rundtråds, 0 for et bånd, mm
 Roof: its name; without building and roof: a freestanding array on the plot	Tag: dets navn; uden bygning og tag: et jordmonteret felt på grunden
+Room (location, e.g. +ROOM1): every window of it that looks to the sky, in place of one window	Rum (placering, f.eks. +ROOM1): hvert af dets vinduer mod himlen, i stedet for ét vindue
+Room the route begins in (location, e.g. +ROOM1): the route goes on its level	Rum, hvor vejen begynder (placering, f.eks. +ROOM1): vejen ligger på dets niveau
 Room {} exists already	Rummet {} findes allerede
+Room {} stands on no level of a building: an escape route belongs to a level	Rum {} står på intet niveau i en bygning: en flugtvej hører til et niveau
 Rotation in degrees clockwise: 0, 90, 180 or 270	Rotation i grader med uret: 0, 90, 180 eller 270
 Rotation in degrees, counter-clockwise (90 reads from bottom to top)	Rotation i grader, mod uret (90 læses nedefra og op)
 Route the connections of moved items anew: shortest way with the fewest bends and crossings	Træk forbindelserne for flyttede elementer på ny: korteste vej med færrest knæk og krydsninger
@@ -1001,9 +1116,11 @@ Sets property values of an object; an empty value removes it	Angiver egenskabsv�
 Sets the aspects the pages use	Angiver de aspekter, som siderne bruger
 Sets the code new devices of a letter-code class get (e.g. relay KF, contactor QA); the scheme becomes the project's own, starting with the codes of the one chosen before, and a project template passes it on	Angiver den kode, nye komponenter i en bogstavkodeklasse får (f.eks. relæ KF, kontaktor QA); skemaet bliver projektets eget, med udgangspunkt i koderne fra det tidligere valgte, og en projektskabelon giver det videre
 Sets the collision class of a panel item (empty: automatic)	Angiver kollisionsklassen for et layoutelement (tom: automatisk)
+Sets the daylight of the plot for the lighting calculation: the illuminance under the open, overcast sky at which the rooms are calculated with their luminaires and the daylight together, and the illuminance outside that half of the daylight hours of a year reach at the place. With the second, a room whose use asks for daylight asks for the daylight factor that gives 300 lx at it; gives both values and that daylight factor	Fastsætter grundens dagslys til belysningsberegningen: belysningsstyrken under åben, overskyet himmel, hvormed rummene beregnes med deres armaturer og dagslyset sammen, og den belysningsstyrke udenfor, som halvdelen af et års dagslystimer når på stedet. Med den anden kræver et rum, hvis anvendelse kræver dagslys, den dagslysfaktor, der giver 300 lx ved den; giver begge værdier og denne dagslysfaktor
 Sets the defaults of hoses that do not set their own values, and the hose number prefix	Angiver standardværdierne for slanger, der ikke angiver deres egne værdier, og præfikset for slangenumre
 Sets the distance between two collision classes or lets them overlap; replaces the rule of the same classes	Angiver afstanden mellem to kollisionsklasser eller lader dem overlappe; erstatter reglen for de samme klasser
 Sets the field route definition of a cable: nodes it must pass and segments it must not use	Angiver definitionen af et kabels føring: knuder, det skal passere, og afsnit, det ikke må bruge
+Sets the glass of a window in a wall or of a roof window for the daylight calculation: the share of the light it lets through and the share of the opening its frame takes; without them the window has what its part says (technical data \"Light transmittance\", \"Frame share\") or 0.7 and 0.3	Fastsætter glasset i et vindue i en væg eller i et ovenlysvindue til dagslysberegningen: den andel af lyset, det lader passere, og den andel af åbningen, dets ramme optager; uden dem har vinduet det, dets artikel angiver (tekniske data \"Light transmittance\", \"Frame share\") eller 0.7 og 0.3
 Sets the height of the enclosure's bottom above the floor (heights of devices, terminals and actuators are checked)	Angiver højden af kapslingens underkant over gulvet (højder af enheder, klemmer og betjeningselementer kontrolleres)
 Sets the level (multi-level terminals) or jumper number of a terminal	Angiver etagen (etageklemmer) eller bronummeret for en klemme
 Sets the levels of the page tree (navigator, PDF bookmarks, table of contents, sorting) and what page numbers count in	Angiver sidetræets niveauer (navigator, PDF-bogmærker, indholdsfortegnelse, sortering) og inden for hvad sidenumre tælles
@@ -1019,10 +1136,13 @@ Sets the standards of the project in their order; General always comes last and 
 Sets the title block of all pages that do not choose one, or of the pages of one type	Angiver tegningshovedet for alle sider, der ikke vælger et, eller for siderne af én type
 Sets the translation of a line of the project texts (empty removes it)	Angiver oversættelsen af en linje i projektteksterne (tom fjerner den)
 Sets the wire colour and cross-section of nets without a defined potential (empty = none)	Angiver ledningsfarve og tværsnit for net uden defineret potentiale (tom = ingen)
+Sets what stands between the section and the page number in page names (C.1, C1, C-1); the names of the pages follow	Angiver, hvad der står mellem afsnit og sidenummer i sidenavne (C.1, C1, C-1); sidernes navne følger med
+Sets what the lighting calculation knows of a room: its use or a required illuminance, the working plane, the reflectances of ceiling, walls and floor and the maintenance factor	Fastsætter, hvad belysningsberegningen ved om et rum: dets anvendelse eller en krævet belysningsstyrke, arbejdsplanet, reflektanserne for loft, vægge og gulv og vedligeholdelsesfaktoren
 Sets whether a cable that leaves an enclosure and finds no free gland gets one of its size: in the roof for a device in the room, in the bottom for the field or a cabinet hanging on the wall (on by default)	Angiver, om et kabel, der forlader et skab og ikke finder nogen ledig forskruning, får en i sin størrelse: i taget for en enhed i rummet, i bunden for feltet eller et skab, der hænger på væggen (slået til som standard)
 Settings levels	Indstillingsniveauer
 Settings of the project resolved through the program default, company, workstation, user and project levels	Projektets indstillinger, bestemt via niveauerne programmets standard, firma, arbejdsstation, bruger og projekt
 Share of the capacity kept free in percent	Andel af kapaciteten, der holdes fri, i procent
+Share of the opening that frame and bars take, 0 to less than 1	Andel af åbningen, som ramme og sprosser optager, 0 til mindre end 1
 Shield connected at: both, first, second or none	Skærm tilsluttet ved: both, first, second eller none
 Shift downwards in mm	Forskydning nedad i mm
 Shift to the right in mm	Forskydning mod højre i mm
@@ -1037,6 +1157,7 @@ Show as \"Name: value\"	Vis som \"Navn: værdi\"
 Show the content	Vis indholdet
 Shows a property as a text beside a symbol	Viser en egenskab som tekst ved siden af et symbol
 Shows a setting, the level it resolves from and the value at each level	Viser en indstilling, det niveau, den kommer fra, og værdien på hvert niveau
+Shows a table (devices, connections, terminals, cables, plugs, PLC, pages or parts) with its rows; the key of a row is used to change it	Viser en tabel (enheder, forbindelser, klemmer, kabler, stik, PLC, sider eller artikler) med dens rækker; en rækkes nøgle bruges til at ændre den
 Shows a terminal strip: terminals in strip order with level, jumper and targets, the blocks on the rail and the jumpers	Viser en klemrække: klemmer i rækkefølge med etage, bro og mål, blokkene på skinnen og broerne
 Shows how wires cross and connect on the pages and whether moving items routes their connections anew, and changes those given	Viser, hvordan ledninger krydser og forbindes på siderne, og om flyttede elementer får deres forbindelser trukket på ny, og ændrer de angivne værdier
 Shows or changes the machining strategy and which machine makes which face	Viser eller ændrer bearbejdningsstrategien, og hvilken maskine der fremstiller hvilken flade
@@ -1049,6 +1170,7 @@ Shows the mating face of a plug: pin layout of its part, the position of each pi
 Shows the open project as a template: name, parameters, formulas with their values at the defaults, the pages with a condition and the mistakes	Viser det åbne projekt som skabelon: navn, parametre, formler med deres værdier ved standardværdierne, siderne med en betingelse og fejlene
 Shows the options and rules of the configurator	Viser konfiguratorens indstillinger og regler
 Shows the pins of a plug in plug order: what is connected on the socket side and on the pin side, potential, unused pins	Viser benene i et stik i stikrækkefølge: hvad der er tilsluttet på bøsningssiden og på bensiden, potentiale, ubrugte ben
+Shows the project properties, file, number of pages and devices and the check result	Viser projektegenskaber, fil, antal sider og enheder samt kontrolresultatet
 Shows the rules of the 3D routing and changes those given: grid, clearance, free air factor, segregation, bend radii, cut lengths, reserves	Viser reglerne for 3D-føringen og ændrer de angivne: gitter, frigang, faktor for fri luft, adskillelse, bøjningsradier, afkortningslængder, reserver
 Shows the rules of the field cable planning and changes those given	Viser reglerne for planlægningen af feltkabler og ændrer de angivne
 Shows the settings of the project check: checks switched off, changed message levels and accepted messages	Viser indstillingerne for projektkontrollen: kontroller, der er slået fra, ændrede meddelelsesniveauer og accepterede meddelelser
@@ -1072,6 +1194,12 @@ Single-line diagrams	Enstregsdiagrammer
 Single-line pages and their multi-line counterparts	Enstregede sider og deres flerstregede modstykker
 Size of a symbol of the symbol library as a factor (1 = as drawn); its texts keep their size and connected wire ends follow	Størrelse på et symbol i symbolbiblioteket som faktor (1 = som tegnet); dets tekster beholder deres størrelse, og tilsluttede ledningsender følger med
 Size of the linked file in bytes	Den tilknyttede fils størrelse i byte
+Sky of that moment: clear, partly_cloudy or overcast	Himmel på dette tidspunkt: clear, partly_cloudy eller overcast
+Sky: clear, partly_cloudy or overcast	Himmel: clear, partly_cloudy eller overcast
+Slats: the share of the light they reflect, 0 to less than 1	Lameller: den andel af lyset, de reflekterer, 0 til mindre end 1
+Slats: their distance in mm	Lameller: deres afstand i mm
+Slats: their tilt in degrees, 0 flat to 90 closed with the outer edge down (negative: the outer edge up)	Lameller: deres hældning i grader, 0 fladt til 90 lukket med ydrekanten nede (negativ: ydrekanten oppe)
+Slats: their width in mm	Lameller: deres bredde i mm
 Slot number	Slotnummer
 Smallest bend radius in mm	Mindste bøjningsradius i mm
 Smallest distance in mm	Mindste afstand i mm
@@ -1097,6 +1225,7 @@ Stock bar	Lagerstang
 Stock length of rails, ducts and busbars	Lagerlængde for skinner, kanaler og samleskinner
 Stock length of the bars	Skinnernes lagerlængde
 Stores the calibrated factors	Gemmer de kalibrerede faktorer
+Strip along the walls that is no part of the working plane, in mm (default 500)	Strimmel langs væggene, der ikke er en del af arbejdsplanet, i mm (standard 500)
 Structure identifiers, aspects, work areas and letter codes	Strukturbetegnelser, aspekter, arbejdsområder og bogstavkoder
 Structure of the target page: different (default), always or never	Målsidens struktur: different (standard), always eller never
 Subprojects, model options and the project data check	Delprojekter, modeloptioner og kontrollen af projektdataene
@@ -1109,6 +1238,7 @@ Switches the project options with a condition by the configurator options	Skifte
 Symbol id	Symbol-id
 Symbol ids	Symbol-id'er
 Symbol key from list_symbols	Symbolnøgle fra list_symbols
+Symbol to place: an imported EPLAN variant of the part or a symbol of the project with the connection points of a function of the part	Symbol, der skal placeres: en importeret EPLAN-variant af artiklen eller et symbol i projektet med tilslutningspunkterne for en funktion i artiklen
 Symbol {} draws no contact image	Symbol {} tegner intet kontaktspejl
 Symbol {} has no connection point {}	Symbolet {} har intet tilslutningspunkt {}
 Symbols, wires, texts, cable and connection definitions on schematic pages	Symboler, forbindelser, tekster, kabel- og forbindelsesdefinitioner på diagramsider
@@ -1117,12 +1247,21 @@ T-junction: direction of the stem; bridge: side the connection comes from (left,
 Tag of the terminal strip, e.g. -X1	Klemrækkens betegnelse, f.eks. -X1
 Tags of the devices that move it back	Mærkninger for de enheder, der bevæger den tilbage
 Tags of the devices that move it forward while they are on or work, separated by spaces; a motor that turns in reverse moves it back	Mærkninger for de enheder, der bevæger den fremad, mens de er til eller i drift, adskilt af mellemrum; en motor, der drejer baglæns, bevæger den tilbage
+Take the blind away	Fjern solafskærmningen
 Take the cut lengths over as cable lengths	Overtag afkortningslængderne som kabellængder
+Take the light distribution away	Fjern lysfordelingen
+Take the year of weather away	Fjern vejråret
+Takes a piece of furniture out of its room	Fjerner et møbel fra dets rum
+Takes a task area out of its room	Fjerner et synsopgaveområde fra dets rum
+Takes an escape route off its level	Fjerner en flugtvej fra dens niveau
+Takes an observer out of its room	Fjerner en observatør fra dens rum
 Takes over an enclosure configured in the configurator of the enclosure maker (JSON): system, size, components, accessories and cutouts	Overtager en kapsling, der er konfigureret i kapslingsproducentens konfigurator (JSON): system, størrelse, komponenter, tilbehør og udskæringer
 Takes over feedback of the production (CSV or JSON): job, program, operation, item, status, deviations, time, message	Overtager tilbagemelding fra produktionen (CSV eller JSON): ordre, program, operation, element, status, afvigelser, tid, meddelelse
 Takes pages or page items out of their project option (hidden content is shown again)	Tager sider eller sideelementer ud af deres projektoption (skjult indhold vises igen)
 Target language code	Målsprogskode
 Target languages separated by commas or blanks, e.g. de, fr	Målsprog adskilt af kommaer eller mellemrum, f.eks. de, fr
+Task area: its id as list_lighting shows it	Synsopgaveområde: dets id, som list_lighting viser det
+Tells where the sun stands over the plot: its height above the horizon and its direction clockwise from north in degrees, when it rises and sets on that day (hours on the clocks of the place), and the illuminance the sun gives a plane that faces it and the sky a plane under it for the kind of sky (lx). Without a date, a time or a sky it is the moment of the plot (set_daylight); the place is the latitude and the longitude of the reference point of the plot (set_reference_point) unless both are given	Angiver, hvor solen står over grunden: dens højde over horisonten og dens retning med uret fra nord i grader, hvornår den står op og går ned den dag (klokkeslæt på stedets ure), og den belysningsstyrke, solen giver en flade vendt mod den, og himlen giver en flade under den, for himmeltypen (lx). Uden dato, klokkeslæt eller himmel er det grundens tidspunkt (set_daylight); stedet er breddegraden og længdegraden for grundens referencepunkt (set_reference_point), medmindre begge er angivet
 Temperature rise at the roof against the middle (1 … 2)	Temperaturstigning ved taget i forhold til midten (1 … 2)
 Terminal designation to put it before; without it: at the end	Betegnelse på klemmen, den skal placeres foran; uden: til sidst
 Terminal designation, or the key of a terminal on a level set on its symbol (3@2)	Klemmebetegnelse, eller nøglen for en klemme på en etage sat på symbolet (3@2)
@@ -1134,6 +1273,7 @@ Text height in mm (default 3.5)	Teksthøjde i mm (standard 3.5)
 Text in id, name or order number	Tekst i id, navn eller bestillingsnummer
 Text in the key or name	Tekst i nøglen eller navnet
 Text in the line or a translation	Tekst i linjen eller en oversættelse
+Text of the file	Filens tekst
 Text to find; empty: fill	Tekst, der skal søges efter; tom: udfyld
 Text when everything is released, e.g. AS BUILT	Tekst, når alt er frigivet, f.eks. SOM BYGGET
 Text when the revision is approved but not released	Tekst, når revisionen er godkendt, men ikke frigivet
@@ -1147,7 +1287,9 @@ The cable definition line has no length	Kabeldefinitionslinjen har ingen længde
 The cable has an overall shield	Kablet har en samlet skærm
 The circuits simulated: buttons, relays, lamps and motors with their voltages and currents, scenarios with expectations	Kredsløbene simuleret: trykknapper, relæer, lamper og motorer med deres spændinger og strømme, scenarier med forventninger
 The classes may overlap (no collision)	Klasserne må overlappe (ingen kollision)
+The clocks run in the time zone of the longitude of the plot again	Urene går igen i tidszonen for grundens længdegrad
 The configuration (JSON)	Konfigurationen (JSON)
+The connection points of symbol {} ({}) are not those of a function of part {} ({})	Tilslutningspunkterne for symbolet {} ({}) er ikke dem for en funktion i artiklen {} ({})
 The copies would leave the page	Kopierne ville komme uden for siden
 The counters this computer kept for the project, by client number	Tællerne, som denne computer gemte for projektet, efter klientnummer
 The counting step must be at least 1	Tællesteget skal være mindst 1
@@ -1166,8 +1308,10 @@ The length must not be negative	Længden må ikke være negativ
 The library items of the project with their IDs and content hashes	Projektets bibliotekselementer med deres ID'er og indholdshashes
 The line of a crossing is vertical or horizontal, not {}	En krydsnings linje er vertical eller horizontal, ikke {}
 The linked file, relative to the project folder or absolute	Den tilknyttede fil, relativ til projektmappen eller absolut
+The luminaires on the ceiling of the room stay and shine with the field; without: the field takes their place	Armaturerne på rummets loft bliver og lyser sammen med feltet; uden: feltet træder i deres sted
 The message text, kept for the list of accepted messages	Meddelelsesteksten, der gemmes til listen over accepterede meddelelser
 The name must not be empty	Navnet må ikke være tomt
+The name of that file	Navnet på denne fil
 The number of copies must be between 1 and 100	Antallet af kopier skal ligge mellem 1 og 100
 The number of cores must be from 1 to 60	Antallet af ledere skal være fra 1 til 60
 The ordered standards of the project that library items are looked up in, first match down to General	Projektets ordnede standarder, som bibliotekselementer søges i, første match ned til General
@@ -1175,15 +1319,20 @@ The page is released	Siden er frigivet
 The plinth height must not be negative	Sokkelhøjden må ikke være negativ
 The plot frame {} is in use	Plotrammen {} er i brug
 The plot frame {} is used by the pages {}: after this change no standard of the project would have it	Plotrammen {} bruges af siderne {}: efter denne ændring ville ingen standard i projektet have den
+The plot has no year of weather (set_weather)	Grunden har intet vejrår (set_weather)
 The plugin program did not answer within {} s and was stopped	Plugin-programmet svarede ikke inden for {} s og blev stoppet
 The plugin program failed: {}	Plugin-programmet mislykkedes: {}
+The points of its centre line in the floor plan of the room (x, z in mm), from the start to the exit; without: from the middle of the room to its door	Punkterne på dens midterlinje i rummets plantegning (x, z i mm), fra start til udgang; uden: fra rummets midte til dets dør
+The potential continues through the poles (1 to 2, 3 to 4, N to N'): the wires after them take its colour and cross-section; without it as the function template has it	Potentialet fortsætter gennem polerne (1 til 2, 3 til 4, N til N'): ledningerne efter dem får dets farve og tværsnit; uden angivelse som funktionsskabelonen har det
 The program as Structured Text	Programmet som struktureret tekst
 The project has no letter codes: choose a scheme or set the codes of the classes	Projektet har ingen bogstavkoder: vælg et skema, eller angiv klassernes koder
 The project of the merge base, as the JSON of a project file (none: nothing was shared)	Fletningsbasens projekt som JSON for en projektfil (intet: intet blev delt)
 The project of the other side, as the JSON of a project file	Den anden sides projekt som JSON for en projektfil
 The reference drawing {} has no layer {}	Referencetegningen {} har intet lag {}
+The reference point of the plot has no latitude and longitude: give both	Grundens referencepunkt har ingen breddegrad og længdegrad: angiv begge
 The regions that contain a point or a symbol, innermost first, and the structure in effect there	Områderne, der indeholder et punkt eller et symbol, det inderste først, og den struktur, der gælder der
 The rotation must be 0, 90, 180 or 270	Rotationen skal være 0, 90, 180 eller 270
+The share of the daylight that dirt leaves on the glass of the windows, above 0 up to 1 (default 0.9)	Den andel af dagslyset, som snavs efterlader på vinduernes glas, over 0 op til 1 (standard 0.9)
 The standard to copy it from (default: the one it resolves from)	Standarden, der kopieres fra (standard: den, den findes fra)
 The standard to copy it into	Standarden, der kopieres til
 The standard to remove it from	Standarden, det fjernes fra
@@ -1203,22 +1352,30 @@ The wire that jumps: vertical or horizontal	Ledningen, der springer: vertical el
 The wrap width must not be negative	Ombrydningsbredden må ikke være negativ
 Thermal simulation of the mounting plate: air temperatures, hot spot, heat sources and the temperature at every device	Termisk simulering af monteringspladen: lufttemperaturer, varmepunkt, varmekilder og temperaturen ved hver enhed
 Thickest sheet or bar, mm	Tykkeste plade eller skinne, mm
+Thickness of the outer walls in mm, 0 to 2000 (default 300): the openings of the windows are as deep	Ydervæggenes tykkelse i mm, 0 til 2000 (standard 300): vinduernes åbninger er lige så dybe
 This format needs an output file (path)	Dette format kræver en outputfil (path)
 Tilt of the modules on a flat roof or of freestanding tables in degrees	Hældning af modulerne på et fladt tag eller af jordmonterede borde i grader
+Time of that moment on the clocks of the place, hours from midnight (13.5 is 13:30)	Klokkeslæt for dette tidspunkt på stedets ure, timer fra midnat (13.5 er 13:30)
+Time on the clocks of the place, hours from midnight (13.5 is 13:30)	Klokkeslæt på stedets ure, timer fra midnat (13.5 er 13:30)
 Time per drilling, punching or bending operation, s	Tid pr. bore-, stanse- eller bukkeoperation, s
 Time per tool change, s	Tid pr. værktøjsskift, s
 Title block (list_title_blocks); empty = the project default	Tegningshoved (list_title_blocks); tom = projektets standard
 Title block of the pages with this frame that do not choose one; empty: the project default	Tegningshoved for sider med denne ramme, der ikke vælger et; tom: projektets standard
+Title block of the project (list_title_blocks)	Tegningshoved i projektet (list_title_blocks)
 Title block to start from when it is new (default: Standard)	Tegningshoved at tage udgangspunkt i, når det er nyt (standard: Standard)
 Tools, e.g. D4.2 T1; M5 T21; F10 T30; R22.5 T101; Q92x92 T120	Værktøjer, f.eks. D4.2 T1; M5 T21; F10 T30; R22.5 T101; Q92x92 T120
 Top edge in mm	Øverste kant i mm
+Top edge in mm from the top of the title block area	Øverste kant i mm fra tegningshovedets top
 Top edge in the coordinates of the face it is parallel to, mm	Øverste kant i koordinaterne for den flade, det er parallelt med, mm
 Top edge on the face in mm	Øverste kant på fladen i mm
 Top edge on the mounting plate in mm	Øverste kant på monteringspladen i mm
 Translated line	Oversat linje
 Turn about the origin in degrees, counter-clockwise	Drejning om oprindelsen i grader, mod uret
+Turn about the vertical in degrees, clockwise on the plan	Drejning om lodret i grader, med uret på planen
 Turn about the vertical in degrees, counter-clockwise seen from above (90: the fronts face to the right)	Drejning om lodret akse i grader, mod uret set ovenfra (90: fronterne vender mod højre)
+Turn about the vertical in degrees: 0, 90, 180 or 270	Drejning om lodret i grader: 0, 90, 180 eller 270
 Two wires at a connection point share a twin ferrule	To ledere ved et tilslutningspunkt deler et dobbelt terminalrør
+Undoes the last change	Fortryder den seneste ændring
 Unit, e.g. A	Enhed, f.eks. A
 Unit, e.g. kW	Enhed, f.eks. kW
 Unknown T-connection style: {}	Ukendt stil for T-forbindelse: {}
@@ -1269,6 +1426,7 @@ Unknown order: {}	Ukendt rækkefølge: {}
 Unknown page type: {}	Ukendt sidetype: {}
 Unknown page type: {} (schematic, overview, graphic, cover, mounting, drilling, installation_plan or a report of list_reports)	Ukendt sidetype: {} (schematic, overview, graphic, cover, mounting, drilling, installation_plan eller en rapport fra list_reports)
 Unknown paper format: {}	Ukendt papirformat: {}
+Unknown part {} (parts server: {})	Ukendt artikel {} (artikelserver: {})
 Unknown path kind: {}	Ukendt vejtype: {}
 Unknown placeholder {}: possible are {}	Ukendt pladsholder {}: mulige er {}
 Unknown potential kind: {}	Ukendt potentialetype: {}
@@ -1289,9 +1447,12 @@ Unknown value for per: {} (connection or wire)	Ukendt værdi for per: {} (connec
 Unknown vertical anchor: {}	Ukendt lodret anker: {}
 Unknown way of opening: {}	Ukendt måde at åbne på: {}
 Unknown wire colour {} (IEC 60757: {})	Ukendt ledningsfarve {} (IEC 60757: {})
+Unknown wire colour {} (IEC 60757: {}; project: {})	Ukendt ledningsfarve {} (IEC 60757: {}; projekt: {})
 Unknown wire end: {} (from or to)	Ukendt ledningsende: {} (from eller to)
+Use of the room: a key of list_lighting_uses (office, corridor, living, …); empty: none	Rummets anvendelse: en nøgle fra list_lighting_uses (office, corridor, living, …); tom: ingen
 Use this scheme for the marking export	Brug dette skema til mærkningseksporten
 Used (mm)	Brugt (mm)
+User defined properties (name: value; an empty value removes it)	Brugerdefinerede egenskaber (navn: værdi; en tom værdi fjerner den)
 Value while none is set	Værdi, så længe ingen er angivet
 Values of a selection list separated by commas	Værdier for en valgliste adskilt af kommaer
 Variant (empty: the first)	Variant (tom: den første)
@@ -1301,19 +1462,32 @@ Verifies the project against the enabled rule libraries and customer rule sets	V
 Verifies the project data (ids, references, options, subprojects) and runs the checks; optionally repairs what can be repaired	Verificerer projektdataene (id'er, henvisninger, optioner, delprojekter) og kører kontrollerne; reparerer eventuelt det, der kan repareres
 Vertical pitch of the pattern in mm	Mønstrets lodrette afstand i mm
 Voltage, e.g. 400 V AC	Spænding, f.eks. 400 V AC
+What is done there: a key of list_lighting_uses (office, workshop_fine, …); empty: as the room	Hvad der foregår der: en nøgle fra list_lighting_uses (office, workshop_fine, …); tom: som rummet
+What it is made of: fabric or slats	Hvad den er lavet af: fabric eller slats
 What it is: motor, valve, sensor, …	Hvad det er: motor, ventil, sensor, …
 What the circuit is to do, e.g. a motor starter with overload relay	Hvad kredsen skal gøre, f.eks. en motorstarter med overbelastningsrelæ
+What the clocks are ahead of UTC in hours; without: that of the plot, else that of the longitude	Hvor mange timer urene er foran UTC; uden: grundens, ellers længdegradens
+What those clocks are ahead of UTC in hours, summer time counted in (-12 to 14)	Hvor mange timer disse ure er foran UTC, sommertid medregnet (-12 til 14)
 Where contact images are drawn: symbol (below the symbol, default) or bottom (at the bottom of the page)	Hvor kontaktspejle tegnes: symbol (under symbolet, standard) eller bottom (nederst på siden)
+Where its middle goes in the floor plan of the room, mm along x (with z)	Hvor dens midte placeres i rummets plantegning, mm langs x (med z)
+Where its middle goes in the floor plan of the room, mm along z (with x)	Hvor dens midte placeres i rummets plantegning, mm langs z (med x)
 Where the drawing's origin lies: x in mm of the page (of the building under a level)	Hvor tegningens oprindelse ligger: x i mm af siden (af bygningen under en etage)
 Where the drawing's origin lies: y in mm of the page, down (z of the building under a level)	Hvor tegningens oprindelse ligger: y i mm af siden, nedad (z af bygningen under en etage)
+Where the observer is in the floor plan of the room, mm along x (with z)	Hvor observatøren er i rummets plantegning, mm langs x (med z)
+Where the observer is in the floor plan of the room, mm along z (with x)	Hvor observatøren er i rummets plantegning, mm langs z (med x)
+Where the point goes in the floor plan of the building, mm along x (with z)	Hvor punktet placeres i bygningens plantegning, mm langs x (med z)
+Where the point goes in the floor plan of the building, mm along z (with x)	Hvor punktet placeres i bygningens plantegning, mm langs z (med x)
 Which line the position is on: top (first), middle or bottom (last)	Hvilken linje positionen er på: top (første), middle eller bottom (sidste)
 Who accepted it	Hvem der har accepteret den
 Whole words only	Kun hele ord
 Why the message is accepted	Hvorfor meddelelsen er accepteret
+Width in mm	Bredde i mm
 Width of the letters to their usual width, 0.1 … 10 (0.8: narrow lettering; default 1)	Bogstavernes bredde i forhold til deres sædvanlige bredde, 0,1 … 10 (0,8: smal skrift; standard 1)
 Width of the path in mm (default 50)	Vejens bredde i mm (standard 50)
+Width of the route in mm, 500 to 2000 (default 1000)	Vejens bredde i mm, 500 til 2000 (standard 1000)
 Width, depth and height of a room are at least {} mm	Bredde, dybde og højde for et rum er mindst {} mm
 Width, height and depth of an enclosure are at least {} mm	Bredde, højde og dybde for en kapsling er mindst {} mm
+Window: its id as list_lighting shows it	Vindue: dets id, som list_lighting viser det
 Windows: height of the bottom edge above the floor in mm	Vinduer: højde af underkanten over gulvet i mm
 Wire colour (IEC 60757), e.g. BK	Ledningsfarve (IEC 60757), f.eks. BK
 Wire colour, e.g. BU	Ledningsfarve, f.eks. BU
@@ -1323,10 +1497,12 @@ Wire number (kept when renumbering)	Ledningsnummer (bevares ved omnummerering)
 Wire numbering and wiring marks	Ledningsnummerering og ledningsmarkeringer
 Wires crossing without connection: none, arc, bridge or gap	Ledninger, der krydser uden forbindelse: none, arc, bridge eller gap
 Wires too thin for their protective device and the voltage drop of the cables (IEC 60204-1)	Ledninger, der er for tynde til deres beskyttelsesudstyr, og kablernes spændingsfald (IEC 60204-1)
+With the daylight factor of every point of the grid	Med dagslysfaktoren for hvert punkt i gitteret
 Words to find in the titles, names and search terms (standards such as VDE 0100-600) of the reports	Ord at søge efter i rapporternes titler, navne og søgeord (standarder som VDE 0100-600)
 Working area in x, mm	Arbejdsområde i x, mm
 Working area in y, mm	Arbejdsområde i y, mm
 Wrap width in mm (0: no wrapping)	Ombrydningsbredde i mm (0: ingen ombrydning)
+Write the table as CSV to this file	Skriv tabellen som CSV til denne fil
 Writes the text of a prompt of list_prompts for the project	Skriver teksten til en prompt fra list_prompts for projektet
 X of the point in mm from the left of the enclosure	Punktets X i mm fra kapslingens venstre side
 X position in mm	X-position i mm
@@ -1397,12 +1573,14 @@ z of the foot of the rod in the floor plan of the building, mm	z for stangens fo
 {} has no enclosure bayed to its right side	{} har ingen kapsling sammenbygget på sin højre side
 {} has no enclosure system; give one	{} har intet kapslingssystem; angiv et
 {} has no mounting plane {}	{} har intet monteringsplan {}
+{} has no window to the sky	{} har intet vindue mod himlen
 {} is a built-in frame; give the frame a new name	{} er en indbygget ramme; giv rammen et nyt navn
 {} is a built-in title block; give the title block a new name	{} er et indbygget tegningshoved; giv tegningshovedet et nyt navn
 {} is a room already	{} er allerede et rum
 {} is a room: use mount_on_wall	{} er et rum: brug mount_on_wall
 {} is ambiguous: use #id:pin	{} er tvetydig: Brug #id:pin
 {} is an enclosure already	{} er allerede en kapsling
+{} is no EPLAN variant of part {} and no symbol of the project	{} er hverken en EPLAN-variant af artiklen {} eller et symbol i projektet
 {} is not a connection point (TAG:PIN)	{} er ikke et tilslutningspunkt (TAG:PIN)
 {} is not a language of the project	{} er ikke et sprog i projektet
 {} is not a message code as shown by check (e.g. wires.3f9a1c)	{} er ikke en meddelelseskode, som check viser den (f.eks. wires.3f9a1c)

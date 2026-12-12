@@ -45,6 +45,31 @@ fn totals_sum_numbers_with_their_unit() {
 }
 
 #[test]
+fn totals_keep_units_and_unknown_values_apart() {
+    let cells = |rows: &[[&str; 3]]| rows.iter().map(|r| r.map(String::from).to_vec()).collect::<Vec<_>>();
+    let mut table = Table {
+        headers: ["Unit price", "Total", "Length"].map(crate::params::Text::Borrowed).to_vec(),
+        widths: vec![1.0; 3],
+        rows: cells(&[["8.70 EUR", "8.70", "1 m"], ["0.08/100 EUR", "0.16 + ?", "?"], ["", "incl.", "200 mm"], ["10.00 USD", "10.00", "2.5 m"]]),
+        targets: vec![None; 4],
+        units: vec![(1, 0)],
+        ..Default::default()
+    };
+    let summed = ["Total".to_string(), "Length".to_string()];
+    // Prices in their currencies, named only when there are several.
+    assert_eq!(total_row(&table, &[0, 1, 2, 3], &[1, 2], &summed), vec!["8.86 EUR + ?, 10.00 USD", "3.5 m, 200 mm + ?"]);
+    assert_eq!(total_row(&table, &[0, 2], &[0, 1], &summed), vec!["Total", "8.70"]);
+    assert_eq!(total_row(&table, &[1], &[2], &summed), vec!["?"]);
+    // The report's own total rows give way to those of a form.
+    table.rows.push(vec![String::new(), "18.86".into(), String::new()]);
+    table.targets.push(None);
+    table.sum_rows = 1;
+    assert_eq!(scheme_table(&table, None).rows.len(), 5);
+    let t = scheme_table(&table, Some(&ReportForm::default()));
+    assert_eq!((t.rows.len(), t.targets.len(), t.sum_rows, t.units.as_slice()), (4, 4, 0, [(1, 0)].as_slice()));
+}
+
+#[test]
 fn frozen_tables_keep_where_their_rows_lead() {
     let mut prj = demo_project();
     let (cover, last) = (prj.pages[0].id, prj.pages.last().unwrap().id);

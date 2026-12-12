@@ -245,3 +245,16 @@ fn connectors_have_a_pin_layout_for_every_pin() {
         assert_eq!(cable.tech_value("Cores").map(|c| c.split(' ').count()), Some(n));
     }
 }
+
+#[test]
+fn the_generic_luminaires_have_a_light_distribution_with_their_flux() {
+    let parts = default_catalog();
+    for (number, flux, upwards) in [("GEN.LAMP-CEILING-LED", 2000.0, false), ("GEN.LAMP-DOWNLIGHT-LED", 600.0, false), ("GEN.LAMP-WALL-LED", 900.0, true)] {
+        let p = parts.iter().find(|p| p.number == number).unwrap();
+        let light = p.photometry.as_ref().unwrap_or_else(|| panic!("{number} has no light distribution"));
+        assert!((light.flux() - flux).abs() < 0.01 * flux, "{number}: {} lm", light.flux());
+        assert_eq!(p.tech_value("Luminous flux"), Some(format!("{flux:.0} lm").as_str()), "{number}");
+        assert_eq!(light.flux_between(90.0, 180.0) > 0.0, upwards, "{number}");
+        assert!(light.power > 0.0 && !light.name.is_empty() && light.luminous.c0 > 0.0, "{number}");
+    }
+}

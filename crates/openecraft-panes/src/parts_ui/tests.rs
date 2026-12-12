@@ -47,14 +47,18 @@ fn dropped_parts_come_from_the_project_the_database_the_catalog_or_the_server() 
 
 #[test]
 fn part_selection_keeps_its_size() {
-    let (mut prj, db) = (demo_project(), PartsDb { parts: parts::default_catalog() });
+    let (prj, db) = (demo_project(), PartsDb { parts: parts::default_catalog() });
     let mut parts_ui = PartsUi::default();
     parts_ui.select_for("-K1");
     let ctx = egui::Context::default();
     let mut heights = Vec::new();
     for _ in 0..40 {
         let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, vec2(1600., 1200.))), ..Default::default() };
-        ctx.run_ui(input, |ui| parts_ui.selector(&ui.ctx().clone(), &db, &mut prj)).textures_delta.clear();
+        ctx.run_ui(input, |ui| {
+            parts_ui.selector(&ui.ctx().clone(), &db, &prj);
+        })
+        .textures_delta
+        .clear();
         heights.push(ctx.memory(|m| m.area_rect(egui::Id::unique(SELECTOR))).expect("window shown").height());
     }
     // It grew by its rows above and below the list every frame, up to the screen.
@@ -107,7 +111,7 @@ fn part_selection_stays_on_a_small_screen() {
     // that its title bar and close button can be reached (#774).
     let long = "Contactor, 3 main contacts, 1 auxiliary contact, coil 24 V DC, screw terminals, AC-3".repeat(4);
     let part = Part { number: "SIE.3RT2015".into(), description: long.clone(), mounting: long.clone(), accessories: vec![long], ..Default::default() };
-    let (mut prj, db) = (demo_project(), PartsDb { parts: vec![part] });
+    let (prj, db) = (demo_project(), PartsDb { parts: vec![part] });
     let mut parts_ui = PartsUi::default();
     parts_ui.select_for("-K1");
     parts_ui.sel_matching = false;
@@ -117,7 +121,11 @@ fn part_selection_stays_on_a_small_screen() {
     let mut rect = egui::Rect::NOTHING;
     for _ in 0..10 {
         let input = egui::RawInput { screen_rect: Some(screen), ..Default::default() };
-        ctx.run_ui(input, |ui| parts_ui.selector(&ui.ctx().clone(), &db, &mut prj)).textures_delta.clear();
+        ctx.run_ui(input, |ui| {
+            parts_ui.selector(&ui.ctx().clone(), &db, &prj);
+        })
+        .textures_delta
+        .clear();
         rect = ctx.memory(|m| m.area_rect(egui::Id::unique(SELECTOR))).expect("window shown");
     }
     assert!(screen.expand(0.5).contains_rect(rect) && rect.width() <= screen.width() * 0.95 + 1.0, "{rect:?} on {screen:?}");

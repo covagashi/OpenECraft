@@ -15,6 +15,7 @@ use openecraft_core::{parts, plc, strips};
 use crate::insert_center::{CatalogNode, Entry};
 use egui::{vec2, RichText};
 pub(crate) use openecraft_panes::app::engineering::*;
+use openecraft_panes::app::engineering::steps::{self, Open, Step};
 
 impl App {
     /// Opens the save dialog for the selection (window macro) or the page (page macro).
@@ -207,6 +208,7 @@ impl App {
                     .into_iter()
                     .map(|(pi, b)| (pi, b.id, b.name.clone(), macro_boxes::state(&self.macro_lib, b)))
                     .collect();
+                let at = |pi: usize, id: u64| steps::BoxAt { page: pi, page_id: self.session.prj.pages[pi].id, id };
                 let outdated = boxes.iter().filter(|b| b.3 == macro_boxes::State::Outdated).count();
                 ui.menu_button(tr_fmt!("Macro boxes ({})", boxes.len()), |ui| {
                     if ui.add_enabled(outdated > 0, egui::Button::new(tr_fmt!("Update {} changed macros", outdated))).on_hover_text(tr("Replaces the content of the macro boxes whose macro changed in the library")).clicked() {
@@ -232,10 +234,10 @@ impl App {
                                 ui.label(tr_fmt!("Page {}: {}", page, name));
                                 ui.colored_label(color, state);
                                 if icons::button(ui, Icon::Save, tr("Save the box content as the macro in the library")).clicked() {
-                                    action = Some(MacroAction::SaveBox(*pi, *id));
+                                    action = Some(MacroAction::SaveBox(at(*pi, *id)));
                                 }
                                 if icons::button(ui, Icon::Close, tr("Remove the macro box (its items stay)")).clicked() {
-                                    action = Some(MacroAction::RemoveBox(*pi, *id));
+                                    action = Some(MacroAction::RemoveBox(at(*pi, *id)));
                                 }
                             });
                         }
@@ -396,14 +398,7 @@ impl App {
                 self.macro_lib.macros.remove(i);
                 self.eng.macro_sel = None;
             }
-            Some(MacroAction::UpdateBoxes) => {
-                let r = macro_boxes::update(self.session.prj.legacy_mut(), &self.macro_lib);
-                let mut msg = tr_fmt!("{} macro boxes updated", r.updated);
-                if r.locked > 0 {
-                    msg = format!("{msg}\n{}", tr_fmt!("{} on released pages were left as they are", r.locked));
-                }
-                self.notify(ctx, msg);
-            }
+            Some(MacroAction::UpdateBoxes) => self.engineering_step(ctx, Step::UpdateBoxes),
             Some(MacroAction::GotoBox(pi, id)) => {
                 if pi != self.session.page {
                     self.goto_page(pi, 0);
@@ -412,13 +407,8 @@ impl App {
                     self.editor.selection = macro_boxes::live_items(&self.session.prj.pages[pi], b);
                 }
             }
-            Some(MacroAction::SaveBox(pi, id)) => match macro_boxes::save_to_library(self.session.prj.legacy_mut(), pi, id, &mut self.macro_lib) {
-                Ok(()) => self.notify(ctx, tr("Macro saved to the library")),
-                Err(e) => self.notify_error(ctx, e),
-            },
-            Some(MacroAction::RemoveBox(pi, id)) => {
-                macro_boxes::remove(self.session.prj.legacy_mut(), pi, id);
-            }
+            Some(MacroAction::SaveBox(at)) => self.engineering_step(ctx, Step::SaveBox(at)),
+            Some(MacroAction::RemoveBox(at)) => self.engineering_step(ctx, Step::RemoveBox(at)),
             Some(MacroAction::DeleteVariant(i, name)) => {
                 self.macro_lib.macros[i].remove_variant(&name);
                 self.eng.macro_variant.clear();
@@ -442,21 +432,19 @@ impl App {
         let strip = self.eng.strip.clone();
         // A number left typed in a strip shown before goes to its terminal first.
         if let Some((id, text)) = pending_number(ui, egui::Id::unique("strip_number"), |id| strips::terminals(&self.session.prj, &strip).iter().any(|t| t.id == id)) {
-            if let Err(e) = commit_number(self.session.prj.legacy_mut(), id, &text) {
-                self.notify_error(ctx, e);
-            }
+            self.engineering_step(ctx, Step::Number { id, text });
         }
         let rows = strips::rows(&self.session.prj, &strip, &self.session.analysis.netlist, &self.session.analysis.open);
         let layout = strips::strip_layout(&self.session.prj, &strip);
         let jumpers = strips::strip_jumpers(&self.session.prj, &strip);
         let level_problems = strips::level_problems(&self.session.prj, &strip);
-        let mut data = self.session.prj.strips.get(&strip).cloned().unwrap_or_default();
-        let before = data.clone();
-        let (mut renumber, mut sort, mut renumber_jumpers) = (false, false, false);
-        let mut moved = None;
-        let mut relabel: Vec<(usize, usize, u64, String)> = Vec::new();
-        let mut levels: Vec<(strips::Terminal, u8)> = Vec::new();
-        let mut jumpers_set: Vec<(String, u32)> = Vec::new();
+        let data = self.session.prj.strips.get(&strip).cloned().unwrap_or_default();
+        let commands = steps::terminals_on(&self.plugins);
+        let off = steps::terminals_off();
+        let mut spares = data.spares;
+        // Typing and dragging stay open; the clicks are steps.
+        let mut opens: Vec<Open> = Vec::new();
+        let mut clicks: Vec<Step> = Vec::new();
         let mut jump = None;
         let can_add = self.cmd_enabled(Cmd::NewTerminalStrip);
         let mut new_strip = false;
@@ -477,21 +465,36 @@ impl App {
                 });
                 ui.separator();
                 ui.label(tr("Spare terminals"));
-                ui.add(egui::DragValue::new(&mut data.spares).range(0..=strips::MAX_SPARES).clamp_existing_to_range(false));
+                ui.add(egui::DragValue::new(&mut spares).range(0..=strips::MAX_SPARES).clamp_existing_to_range(false));
                 ui.separator();
-                renumber = ui.button(tr("Renumber 1 … n")).on_hover_text(tr("In strip order; PE and other non-numeric terminals keep their designation")).clicked();
-                sort = ui.button(tr("Sort by designation")).clicked();
-                renumber_jumpers = ui.button(tr("Renumber jumpers 1 … n")).on_hover_text(tr("In strip order, so that the first jumper is 1; their kinds go with them")).clicked();
+                if ui.add_enabled(commands, egui::Button::new(tr("Renumber 1 … n"))).on_hover_text(tr("In strip order; PE and other non-numeric terminals keep their designation")).on_disabled_hover_text(&off).clicked() {
+                    clicks.push(Step::Renumber(strip.clone()));
+                }
+                if ui.add_enabled(commands, egui::Button::new(tr("Sort by designation"))).on_disabled_hover_text(&off).clicked() {
+                    clicks.push(Step::Sort(strip.clone()));
+                }
+                if ui.add_enabled(commands, egui::Button::new(tr("Renumber jumpers 1 … n"))).on_hover_text(tr("In strip order, so that the first jumper is 1; their kinds go with them")).on_disabled_hover_text(&off).clicked() {
+                    clicks.push(Step::RenumberJumpers(strip.clone()));
+                }
                 ui.separator();
                 let mut auto = !data.manual_accessories;
                 if ui
-                    .checkbox(&mut auto, tr("Automatic accessories"))
+                    .add_enabled(commands, egui::Checkbox::new(&mut auto, tr("Automatic accessories")))
                     .on_hover_text(tr("End brackets and end plates from the tech data of the terminal parts (End bracket, End plate)"))
+                    .on_disabled_hover_text(&off)
                     .changed()
                 {
-                    data.manual_accessories = !auto;
+                    clicks.push(Step::Accessories { strip: strip.clone(), automatic: auto });
                 }
-                ui.checkbox(&mut data.pe_rail, tr("PE over the mounting rail")).on_hover_text(tr("The PE terminals contact the mounting rail: connected with each other and with those of the other such strips of the board"));
+                let mut rail = data.pe_rail;
+                if ui
+                    .add_enabled(commands, egui::Checkbox::new(&mut rail, tr("PE over the mounting rail")))
+                    .on_hover_text(tr("The PE terminals contact the mounting rail: connected with each other and with those of the other such strips of the board"))
+                    .on_disabled_hover_text(&off)
+                    .changed()
+                {
+                    clicks.push(Step::PeRail { strip: strip.clone(), on: rail });
+                }
             });
             egui::CollapsingHeader::new(tr("Strip on the rail")).id_salt("strip_layout").default_open(true).show(ui, |ui| {
                 ui.horizontal_wrapped(|ui| {
@@ -514,17 +517,19 @@ impl App {
                     ui.horizontal_wrapped(|ui| {
                         ui.label(tr_fmt!("Jumper {}", j.number));
                         let mut kind = j.kind;
-                        egui::ComboBox::from_id_salt(("jkind", j.number)).selected_text(strips::jumper_kind_title(kind)).show_ui(ui, |ui| {
-                            for k in JumperKind::ALL {
-                                ui.selectable_value(&mut kind, k, strips::jumper_kind_title(k));
-                            }
-                        });
+                        let combo = ui
+                            .add_enabled_ui(commands, |ui| {
+                                egui::ComboBox::from_id_salt(("jkind", j.number)).selected_text(strips::jumper_kind_title(kind)).show_ui(ui, |ui| {
+                                    for k in JumperKind::ALL {
+                                        ui.selectable_value(&mut kind, k, strips::jumper_kind_title(k));
+                                    }
+                                })
+                            })
+                            .inner
+                            .response;
+                        combo.on_disabled_hover_text(&off);
                         if kind != j.kind {
-                            if kind == JumperKind::PlugIn {
-                                data.jumper_kinds.remove(&j.number);
-                            } else {
-                                data.jumper_kinds.insert(j.number, kind);
-                            }
+                            clicks.push(Step::JumperKind { strip: strip.clone(), jumper: j.number, kind });
                         }
                         ui.label(RichText::new(if j.part.is_empty() { "–" } else { &j.part }).monospace());
                         ui.label(j.length_text());
@@ -560,26 +565,37 @@ impl App {
                             ui.end_row();
                             continue;
                         };
+                        let mut moved = None;
                         ui.horizontal(|ui| {
-                            if ui.add_enabled_ui(i > 0, |ui| icons::button(ui, Icon::ChevronUp, tr("Move up"))).inner.clicked() {
-                                moved = Some((i, true));
+                            if ui.add_enabled_ui(commands && i > 0, |ui| icons::button(ui, Icon::ChevronUp, tr("Move up"))).inner.on_disabled_hover_text(&off).clicked() {
+                                moved = Some(true);
                             }
-                            if ui.add_enabled_ui(i + 1 < placed, |ui| icons::button(ui, Icon::ChevronDown, tr("Move down"))).inner.clicked() {
-                                moved = Some((i, false));
+                            if ui.add_enabled_ui(commands && i + 1 < placed, |ui| icons::button(ui, Icon::ChevronDown, tr("Move down"))).inner.on_disabled_hover_text(&off).clicked() {
+                                moved = Some(false);
                             }
                         });
+                        // Moving through the command, so the step is typed; the designations as they are.
+                        if let Some((terminal, before)) = moved.and_then(|up| strips::step(&self.session.prj, &strip, i, up)) {
+                            clicks.push(Step::Move { strip: strip.clone(), terminal, before });
+                        }
+                        // A new designation as the window always gave it, at every key; a typed key with a
+                        // level (`3@2`) with Enter, through the checked step.
                         if let Some(label) = number_field(ui, egui::Id::unique("strip_number"), t.id, &r.label, 50.0) {
-                            relabel.push((t.page, t.sym, t.id, label));
+                            if strips::parse_key(&label).1.is_some() {
+                                clicks.push(Step::Key { strip: strip.clone(), id: t.id, key: label });
+                            } else {
+                                opens.push(Open::Relabel { strip: strip.clone(), page: t.page, sym: t.sym, id: t.id, label });
+                            }
                         }
                         let (field, level) = level_field(ui, ui.make_persistent_id(("strip_level", t.id)), r.level);
                         field.on_hover_text(tr("Level of a multi-level terminal: upper levels sit on the block of the terminal before, or on the block of their designation where a terminal of it has its level on the symbol"));
                         if let Some(level) = level {
-                            levels.push((t.clone(), level));
+                            clicks.push(Step::Level { strip: strip.clone(), terminal: t.clone(), level });
                         }
                         // Jumpers know the terminal by its key (`designation@level` on a level of its symbol).
                         let mut j = r.jumper;
                         if ui.add(egui::DragValue::new(&mut j).range(0..=99).clamp_existing_to_range(false)).on_hover_text(tr("0 = no jumper")).changed() {
-                            jumpers_set.push((t.key.clone(), j));
+                            opens.push(Open::Jumper { strip: strip.clone(), key: t.key.clone(), jumper: j });
                         }
                         ui.label(&r.external);
                         ui.label(&r.internal);
@@ -593,71 +609,42 @@ impl App {
                 });
             });
         });
-        // Spare terminals change the length of the blocks: a placed strip takes it; accessories
-        // and jumpers leave it as long as it is.
-        if data != before {
-            let spares = data.spares != before.spares;
-            let prj = self.session.prj.legacy_mut();
-            if spares {
-                openecraft_core::panel::refitting(prj, &strip, |prj| prj.strips.insert(strip.clone(), data));
-            } else {
-                prj.strips.insert(strip.clone(), data);
-            }
+        if spares != data.spares {
+            opens.insert(0, Open::Spares { strip: strip.clone(), spares });
         }
-        for (key, j) in jumpers_set {
-            strips::set_jumper(self.session.prj.legacy_mut(), &strip, &key, j);
+        for open in opens {
+            self.engineering_open(ctx, open);
         }
-        if renumber_jumpers {
-            if let Some(out) = self.named_step(ctx, "renumber_jumpers", serde_json::json!({ "strip": strip })) {
-                let n = out["renumbered"].as_u64().unwrap_or_default();
-                let msg = if n == 1 { tr_fmt!("{}: 1 jumper renumbered", strip) } else { tr_fmt!("{}: {} jumpers renumbered", strip, n) };
-                self.notify(ctx, msg);
-            }
-        }
-        // Moving and sorting through the commands, so the steps are typed.
-        if let Some((terminal, before)) = moved.and_then(|(i, up)| strips::step(&self.session.prj, &strip, i, up)) {
-            // The designations as they are; no `before` for the end.
-            let args = super::plugins_ui::move_args(serde_json::json!({ "strip": strip, "terminal": terminal }), before);
-            self.named_step(ctx, "move_terminal", args);
-        }
-        if sort {
-            self.named_step(ctx, "set_strip", serde_json::json!({ "strip": strip, "order": "" }));
-        }
-        // A new designation as the window always gave it; a typed key with a level (`3@2`)
-        // through the checked step.
-        let (keyed, renamed): (Vec<_>, Vec<_>) = relabel.into_iter().partition(|r| strips::parse_key(&r.3).1.is_some());
-        for (page, sym, _, new) in renamed {
-            if let Err(e) = openecraft_core::panel::relabel_terminal(self.session.prj.legacy_mut(), &strip, page, sym, &new) {
-                self.notify_error(ctx, e);
-            }
-        }
-        let changed = !keyed.is_empty() || !levels.is_empty() || renumber;
-        if changed {
-            // Placed in the panel layout, the strip takes the length of its blocks after
-            // changes of levels and of the order, as `set_terminal`, `set_strip` and
-            // `renumber_strip` do.
-            let renumbered = openecraft_core::panel::refitting(self.session.prj.legacy_mut(), &strip, |prj| {
-                let mut refused = None;
-                for (t, level) in levels {
-                    refused = strips::set_level(prj, &strip, &t, level).err().or(refused);
-                }
-                for (_, _, id, key) in keyed {
-                    refused = strips::set_key(prj, &strip, id, &key).err().or(refused);
-                }
-                (renumber.then(|| strips::renumber(prj, &strip)), refused)
-            });
-            if let Some(n) = renumbered.0 {
-                self.notify(ctx, tr_fmt!("{}: {} terminals renumbered", strip, n));
-            }
-            if let Some(e) = renumbered.1 {
-                self.notify_error(ctx, e);
-            }
+        for step in clicks {
+            self.engineering_step(ctx, step);
         }
         if new_strip {
             self.run(ctx, Cmd::NewTerminalStrip);
         }
         if let Some((pg, id)) = jump {
             self.goto(pg, id);
+        }
+    }
+
+    /// Runs the click `step` of an engineering pane as one undo step and shows its message, or why it was refused.
+    fn engineering_step(&mut self, ctx: &egui::Context, step: Step) {
+        match steps::engineering_step(&mut self.session, &self.plugins, &self.parts_db, &mut self.macro_lib, step) {
+            Ok(Some(msg)) => self.notify(ctx, msg),
+            Ok(None) => {}
+            Err(e) => self.notify_error(ctx, e),
+        }
+    }
+
+    /// Makes what was typed or dragged in an engineering pane an edit that stays open; shows why it was refused.
+    fn engineering_open(&mut self, ctx: &egui::Context, open: Open) {
+        // A PLC point refused (a released page) is a note, as it always was.
+        let note = matches!(open, Open::PlcPoint { .. });
+        if let Err(e) = steps::open_edit(&mut self.session, open) {
+            if note {
+                self.notify(ctx, e);
+            } else {
+                self.notify_error(ctx, e);
+            }
         }
     }
 
@@ -726,31 +713,35 @@ impl App {
         choices.sort_by(|a, b| a.0.cmp(&b.0));
         choices.dedup_by(|a, b| a.0 == b.0);
         let mut export: Option<bool> = None;
-        let mut picked = Vec::new();
-        let mut moved = None;
-        let s = &mut self.session.prj.legacy_mut().marking;
+        let mut clicks: Vec<Step> = Vec::new();
+        let commands = steps::wiring_on(&self.plugins);
+        // Drawn on a copy: what is typed stays open, the clicks are steps.
+        let mut s = self.session.prj.marking.clone();
         ui.scope(|ui| {
             ui.label(RichText::new(tr("Wire markers")).strong());
-            ui.radio_value(&mut s.wire_text, WireText::Number, tr("Wire number on both ends"));
-            ui.radio_value(&mut s.wire_text, WireText::Destination, tr("Destination: each end shows the connection point at the other end"));
+            for (text, title) in [(WireText::Number, tr("Wire number on both ends")), (WireText::Destination, tr("Destination: each end shows the connection point at the other end"))] {
+                if ui.radio(s.wire_text == text, title).clicked() && s.wire_text != text {
+                    clicks.push(Step::WireText(text));
+                }
+            }
             ui.separator();
             ui.label(RichText::new(tr("Marker material")).strong());
             egui::Grid::new("marking").num_columns(4).spacing([8.0, 4.0]).show(ui, |ui| {
                 let fields = [
-                    (tr("Device markers"), &mut s.device_material),
-                    (tr("Legend plates (door devices)"), &mut s.door_material),
-                    (tr("Terminal markers"), &mut s.terminal_material),
-                    (tr("Wire markers"), &mut s.wire_material),
-                    (tr("Cable markers"), &mut s.cable_material),
+                    (tr("Device markers"), steps::Material::Device),
+                    (tr("Legend plates (door devices)"), steps::Material::Door),
+                    (tr("Terminal markers"), steps::Material::Terminal),
+                    (tr("Wire markers"), steps::Material::Wire),
+                    (tr("Cable markers"), steps::Material::Cable),
                 ];
-                for (title, field) in fields {
+                for (title, of) in fields {
+                    let field = of.field(&mut s);
                     ui.label(title);
                     ui.add_sized([160.0, 20.0], egui::TextEdit::singleline(field).font(egui::TextStyle::Monospace));
                     ui.menu_button("…", |ui| {
                         for (number, description) in &choices {
                             if ui.button(format!("{number}  {description}")).clicked() {
-                                *field = number.clone();
-                                picked.push(number.clone());
+                                clicks.push(Step::Material { of, number: number.clone() });
                             }
                         }
                         if choices.is_empty() {
@@ -764,7 +755,7 @@ impl App {
             });
             ui.separator();
             ui.label(RichText::new(tr("Labeling scheme")).strong());
-            moved = scheme_editor(ui, s);
+            clicks.extend(scheme_editor(ui, &mut s, commands).map(Step::Scheme));
             ui.separator();
             ui.horizontal(|ui| {
                 ui.label(tr_fmt!("{} markers", markers.iter().map(|m| m.count).sum::<u32>()));
@@ -776,12 +767,9 @@ impl App {
                 }
             });
         });
-        for number in picked {
-            parts::ensure_in_project(self.session.prj.legacy_mut(), &self.parts_db, &number);
-        }
-        if let Some((column, before)) = moved {
-            let args = super::plugins_ui::move_args(serde_json::json!({ "name": marking::scheme(&self.session.prj.marking, None).unwrap_or_default().name, "column": column }), before);
-            self.named_step(ctx, "move_marking_column", args);
+        self.engineering_open(ctx, Open::Marking(s));
+        for step in clicks {
+            self.engineering_step(ctx, step);
         }
         if let Some(excel) = export {
             let scheme = marking::scheme(&self.session.prj.marking, None).unwrap_or_default();
@@ -843,7 +831,11 @@ impl App {
                     ui.add(egui::TextEdit::singleline(&mut data.slot).desired_width(40.0));
                     ui.label(tr("Description"));
                     ui.add(egui::TextEdit::singleline(&mut data.description).desired_width(180.0));
-                    readdress = ui.button(tr("Readdress card")).on_hover_text(tr("Consecutive addresses from the start byte, in schematic order")).clicked();
+                    readdress = ui
+                        .add_enabled(steps::plc_on(&self.plugins), egui::Button::new(tr("Readdress card")))
+                        .on_hover_text(tr("Consecutive addresses from the start byte, in schematic order"))
+                        .on_disabled_hover_text(steps::plc_off())
+                        .clicked();
                 });
             }
             ui.separator();
@@ -899,14 +891,11 @@ impl App {
                 self.notify_error(ctx, e);
             }
         }
-        for (point,address,symbolic,comment) in edits {
-            if let Err(problem)=plc::edit_point(self.session.prj.legacy_mut(),&point,&address,&symbolic,&comment) {
-                self.notify(ctx,problem);
-            }
+        for (point, address, symbolic, comment) in edits {
+            self.engineering_open(ctx, Open::PlcPoint { point, address, symbolic, comment });
         }
         if readdress {
-            let n = plc::readdress(self.session.prj.legacy_mut(), &card);
-            self.notify(ctx, tr_fmt!("{}: {} addresses changed", card, n));
+            self.engineering_step(ctx, Step::Readdress(card.clone()));
         }
         if export {
             self.session.analysis_now(&self.plugins);
