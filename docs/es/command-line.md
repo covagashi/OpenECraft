@@ -36,6 +36,11 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   identificadores ocultos es un paso para deshacer propio: `undo` justo después de `save_project` solo revierte esos identificadores. Un archivo comprimido
   indicado como `--project` no se modifica: guarde el proyecto como archivo de proyecto
   (`save_project --path <file>.oec`) o convierta el archivo comprimido (`convert_project`).
+- **Lotes:** `batch` ejecuta comandos de los plugins uno tras otro como un solo cambio, dados
+  como `--steps '[{"command": "set_page", "args": {"page": "1", "description": "Power"}}, …]'`: un solo paso de deshacer,
+  y lo que sigue a un cambio (las páginas de informe que siguen al proyecto, los archivos de una
+  carpeta de proyecto, en el editor el análisis y el dibujo) sigue una vez, tras el último comando.
+  Si un comando falla, se revierte todo el lote y el error indica el paso, contado desde 0.
 - **Formatos de archivo anteriores:** un proyecto de un formato de archivo anterior se
   abre y se lee como cualquier otro, convertido en memoria; no se escribe nada. Solo se
   sobrescribe con consentimiento: `open_project --upgrade`, o `save_project --upgrade`,
@@ -445,6 +450,13 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   sus capas. `export --format dxf --options "reference=ground"` escribe la página en las
   coordenadas de ese dibujo
   ([dibujos de referencia](features/data-exchange.md#salida--intercambio-de-datos)).
+- **Bloques de informes por nivel de estructura**: `list_report_tree` muestra los
+  bloques de informes como árbol por función y ubicación con sus páginas, las páginas
+  fijas de otro proyecto marcadas `frozen`; `update_report_level --function A1` genera
+  de nuevo las páginas de los bloques de `=A1` y de los niveles inferiores (`=A1.P2`,
+  no `=A10`), `--location CAB1` acota el nivel, y los demás bloques y las páginas
+  fijas se quedan como están; `delete_report_level` elimina los bloques de un nivel con
+  las páginas que generaron. Cada uno es un paso de deshacer.
 
 El servidor MCP es el `openecraft-cli` de los paquetes: en Windows el componente del
 instalador *Línea de comandos y servidor MCP para agentes de IA* (tipo de instalación
@@ -493,7 +505,7 @@ herramientas del proyecto, aquí y a su *Asistente de IA* integrado, también `u
 propios pasos del agente en el historial del editor (nunca por encima de un paso del usuario o de una
 edición aún abierta), `assign_part` (artículos
 del proyecto y del catálogo integrado), `table_get`, `project_info`, `set_project_info` y
-`add_title_block_image`; no lee ni escribe archivos para el agente. Las herramientas que deja al
+`add_title_block_image` y `batch`, un paso de deshacer del agente que espera hasta que se permitan los comandos que contiene; no lee ni escribe archivos para el agente. Las herramientas que deja al
 servidor sobre un archivo de proyecto (`new_project`, `open_project`, `save_project`, las
 herramientas `parts_…` y `vault_…` y las que leen archivos) las nombran `find_tools` y
 `describe_tool` con el motivo: el proyecto se abre y se guarda en el editor.

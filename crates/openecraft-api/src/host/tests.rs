@@ -960,3 +960,62 @@ fn a_failing_entry_for_some_pages_is_reported_once() {
     let found = p.check_run(&prj, &Analysis::build(&prj), &run, &[]);
     assert_eq!(found.iter().filter(|i| i.check == "failing_pages").count(), 1, "{found:?}");
 }
+
+mod batches {
+    use super::*;
+    use openecraft_core::engine::Origin as EngineOrigin;
+    use openecraft_core::history::History;
+
+    fn schematic(prj: &Project) -> usize {
+        prj.pages.iter().position(|p| p.kind == openecraft_core::model::PageKind::Schematic).expect("a schematic page")
+    }
+
+    fn texts(page: &str, n: usize) -> Vec<Value> {
+        (0..n).map(|i| json!({ "command": "add_text", "args": { "page": page, "x": 20 + (i % 90) * 4, "y": 20 + (i / 90) * 4, "text": format!("T{i}") } })).collect()
+    }
+
+    #[test]
+    fn a_batch_of_a_thousand_commands_is_one_undo_step() {
+        let p = Plugins::new(Vec::<String>::new());
+        let mut prj = demo_project();
+        let at = schematic(&prj);
+        let page = prj.pages[at].name.clone();
+        let mut h = History::new(&prj);
+        let (before, texts_before) = (prj.clone(), prj.pages[at].texts.len());
+        let batch = p.batch(&texts(&page, 1000)).unwrap();
+        let (values, _) = p.run_batch(&batch, &mut h, &mut prj, EngineOrigin::Mcp, false, false).unwrap();
+        assert_eq!(values.len(), 1000);
+        assert_eq!(prj.pages[at].texts.len(), texts_before + 1000);
+        assert_eq!((h.undo_steps(), h.next_undo().map(|t| t.command.as_str())), (1, Some("batch")));
+        let after = prj.clone();
+        h.undo(&mut prj);
+        assert_eq!(prj, before, "one undo takes the whole batch back");
+        assert!(!h.can_undo());
+        h.redo(&mut prj);
+        assert_eq!(prj, after, "one redo brings it again");
+    }
+
+    #[test]
+    fn a_failing_command_takes_the_batch_back_and_is_named() {
+        let p = Plugins::new(Vec::<String>::new());
+        let mut prj = demo_project();
+        let page = prj.pages[schematic(&prj)].name.clone();
+        let mut h = History::new(&prj);
+        p.run_txn(p.command("add_text").unwrap(), &mut h, &mut prj, EngineOrigin::Mcp, false, &args(json!({ "page": page, "x": 10, "y": 10, "text": "redone" }))).unwrap();
+        h.undo(&mut prj);
+        let (before, state) = (prj.clone(), h.state());
+        let mut steps = texts(&page, 10);
+        steps[6] = json!({ "command": "add_text", "args": { "page": "no such page", "x": 0, "y": 0, "text": "x" } });
+        let batch = p.batch(&steps).unwrap();
+        let e = p.run_batch(&batch, &mut h, &mut prj, EngineOrigin::Mcp, false, false).unwrap_err();
+        assert!(e.contains("Step 6 ") && e.contains("add_text"), "{e}");
+        assert_eq!(prj, before, "nothing of the batch is left");
+        assert_eq!((h.state(), h.undo_steps(), h.redo_steps()), (state, 0, 1), "the step undone before can be redone, the batch cannot");
+        h.redo(&mut prj);
+        assert!(prj.pages.iter().any(|p| p.texts.iter().any(|t| t.text == "redone")));
+        // Steps that do not fit are refused before any runs.
+        let e = p.batch(&[json!({ "command": "add_text", "args": { "page": page } })]).err().expect("refused");
+        assert!(e.contains("Step 0 "), "{e}");
+        assert!(p.batch(&[json!({ "command": "no_such_command" })]).err().expect("refused").contains("no_such_command"));
+    }
+}

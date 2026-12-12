@@ -118,6 +118,22 @@ actualiza tras cada cambio, los demás bloques de informes con *Sigue el proyect
 también. Sus páginas se quedan donde se han movido (p. ej. la página de un cuadro en la
 sección de su planta); las páginas nuevas siguen a la página anterior.
 
+**Bloques de informes por nivel de estructura**: la función (`=`) y la ubicación (`+`)
+que un bloque de informes da a sus páginas lo sitúan en la estructura.
+`list_report_tree` lista los bloques como árbol por estos niveles (primero los niveles
+de función, `=A1` encima de `=A1.P2`, luego las ubicaciones, en el orden de la gestión
+de estructura) con sus páginas; las páginas fijas de otro proyecto se marcan `frozen`,
+las de un bloque que este proyecto no tiene se sitúan en el nivel de su propia
+estructura. `update_report_level` genera de nuevo las páginas de los bloques de un
+nivel y de los niveles inferiores (`--function A1`: `=A1` y `=A1.P2`, no `=A10`;
+`--location` lo acota, ninguno de los dos: todo el proyecto); los demás bloques
+conservan sus páginas y las páginas fijas se quedan como están. `delete_report_level`
+elimina los bloques de un nivel con las páginas que generaron (`remove_report_block`
+quita un bloque y conserva sus páginas); una página bloqueada o protegida lo impide.
+Cada uno es un paso de deshacer. El panel *Bloques de informes* muestra el mismo árbol,
+un bloque con el número de sus páginas y de las congeladas, y cada nivel tiene botones
+para generar de nuevo sus bloques y para eliminarlos.
+
 ## Formularios
 
 Los cajetines son listas de líneas, rectángulos, textos con marcadores de posición

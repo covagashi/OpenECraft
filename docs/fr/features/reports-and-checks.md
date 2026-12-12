@@ -117,6 +117,22 @@ laquelle de ses pages (`set_report_page per_group= follow=`). Un tel bloc est mi
 après chaque modification, les autres blocs de rapports avec *Suit le projet* aussi. Ses
 pages restent là où on les a déplacées (p. ex. la page d'un tableau dans la section de son étage) ; les nouvelles pages suivent la page qui les précède.
 
+**Blocs de rapports par niveau de structure** : la fonction (`=`) et l'emplacement (`+`)
+qu'un bloc de rapports donne à ses pages le placent dans la structure. `list_report_tree`
+liste les blocs en arbre par ces niveaux (d'abord les niveaux de fonction, `=A1` au-dessus
+de `=A1.P2`, puis les emplacements, dans l'ordre de la gestion de structure) avec leurs
+pages ; les pages fixes issues d'un autre projet sont marquées `frozen`, celles d'un bloc
+que ce projet n'a pas se placent au niveau de leur propre structure.
+`update_report_level` génère à nouveau les pages des blocs d'un niveau et des niveaux
+inférieurs (`--function A1` : `=A1` et `=A1.P2`, pas `=A10` ; `--location` le
+restreint, aucun des deux : tout le projet) ; les autres blocs gardent leurs pages et
+les pages fixes restent telles quelles. `delete_report_level` supprime les blocs d'un
+niveau avec les pages qu'ils ont générées (`remove_report_block` retire un bloc et garde
+ses pages) ; une page verrouillée ou protégée l'empêche. Chacune est une étape
+d'annulation. Le volet *Blocs de rapports* montre le même arbre, un bloc avec le nombre
+de ses pages et de ses pages figées, et chaque niveau a des boutons pour générer à
+nouveau ses blocs et pour les supprimer.
+
 ## Formulaires
 
 Les cartouches sont des listes de lignes, de rectangles, de textes avec des espaces

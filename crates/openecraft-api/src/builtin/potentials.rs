@@ -1,13 +1,14 @@
 //! Potential commands: potential definitions (wire colour and cross-section per
-//! potential), the default of nets without a defined potential and presets.
+//! potential), the default of nets without a defined potential, presets and connection
+//! classes (wire colour, cross-section and wire type that wires refer to by name).
 
 use crate::builtin::common::{cross_section, hex_color, wire_color};
 use crate::params::{optional, param, Args, Kind};
 use crate::{Ctx, Info, Plugin, Registry};
 use super::{add_ctx_commands, info, CtxSpec};
 use openecraft_core::model::Project;
-use openecraft_core::potentials::{normalize_color, ColorCode, PotentialDef, PotentialKind, Preset};
-use openecraft_i18n::{tr_const, tr_fmt};
+use openecraft_core::potentials::{normalize_color, ColorCode, ConnectionClass, PotentialDef, PotentialKind, Preset};
+use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Value};
 
 pub struct Potentials;
@@ -88,6 +89,31 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         params: &[param("preset", Kind::Str, tr_const!("iec60204 (machinery, phases BK) or iec60445 (phases BN, BK, GY)"))],
         run: load_preset,
     },
+    CtxSpec {
+        name: "list_connection_classes",
+        help: tr_const!("Lists the connection classes with the number of wires that refer to each"),
+        params: &[],
+        run: |c, _| Ok(classes(c.project())),
+    },
+    CtxSpec {
+        name: "set_connection_class",
+        help: tr_const!("Creates or changes a connection class; its wires take the colour, cross-section and wire type unless set on the wire or its connection definition point"),
+        params: &[
+            param("name", Kind::Str, tr_const!("Class name, e.g. Control 24 V")),
+            optional("new_name", Kind::Str, tr_const!("New name (the wires of the class keep it)")),
+            optional("color", Kind::Str, tr_const!("Wire colour (IEC 60757), e.g. BK")),
+            optional("cross_section", Kind::Str, tr_const!("Cross section, e.g. 1.5 mm²")),
+            optional("wire_type", Kind::Str, tr_const!("Wire type, e.g. H07V-K")),
+            optional("description", Kind::Str, tr_const!("Description")),
+        ],
+        run: set_connection_class,
+    },
+    CtxSpec {
+        name: "remove_connection_class",
+        help: tr_const!("Removes a connection class; its wires and connection definition points lose the class and take their values from the potential or the project default again"),
+        params: &[param("name", Kind::Str, tr_const!("Class name"))],
+        run: remove_connection_class,
+    },
 ];
 
 const KINDS: [(&str, PotentialKind); 7] = [
@@ -113,6 +139,22 @@ fn def_json(d: &PotentialDef) -> Value {
         "cross_section": d.cross_section,
         "description": d.description,
     })
+}
+
+fn class_json(prj: &Project, c: &ConnectionClass) -> Value {
+    let wires = prj.pages.iter().flat_map(|pg| &pg.wires).filter(|w| w.class == c.name).count();
+    json!({
+        "name": c.name,
+        "color": c.color,
+        "cross_section": c.cross_section,
+        "wire_type": c.wire_type,
+        "description": c.description,
+        "wires": wires,
+    })
+}
+
+fn classes(prj: &Project) -> Value {
+    json!({ "connection_classes": prj.connection_classes.iter().map(|c| class_json(prj, c)).collect::<Vec<_>>() })
 }
 
 fn list(prj: &Project) -> Result<Value, String> {
@@ -176,6 +218,66 @@ fn set_potential(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
             d.name = new.trim().into();
         }
         Ok(def_json(d))
+    })
+}
+
+fn set_connection_class(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    ctx.edit(|prj| {
+        let name = a.req("name").trim().to_string();
+        if name.is_empty() {
+            return Err(tr_fmt!("Missing parameter: {}", "name"));
+        }
+        let new = a.str("new_name").map(str::trim).filter(|n| *n != name);
+        if let Some(new) = new {
+            if new.is_empty() {
+                return Err(tr("A connection class needs a name").into());
+            }
+            if prj.connection_class(new).is_some() {
+                return Err(tr_fmt!("Connection class {} already exists", new));
+            }
+            let released = prj.class_released(&name);
+            if !released.is_empty() {
+                return Err(released.refuse());
+            }
+        }
+        let color = a.str("color").map(|v| wire_color(prj, v)).transpose()?;
+        let cross = a.str("cross_section").map(cross_section).transpose()?;
+        let i = match prj.connection_classes.iter().position(|c| c.name == name) {
+            Some(i) => i,
+            None => {
+                prj.connection_classes.push(ConnectionClass { name: name.clone(), ..Default::default() });
+                prj.connection_classes.len() - 1
+            }
+        };
+        let c = &mut prj.connection_classes[i];
+        for (field, value) in [("wire_type", &mut c.wire_type), ("description", &mut c.description)] {
+            if let Some(v) = a.str(field) {
+                *value = v.trim().into();
+            }
+        }
+        if let Some(v) = color {
+            c.color = v;
+        }
+        if let Some(v) = cross {
+            c.cross_section = v;
+        }
+        if let Some(new) = new {
+            c.name = new.to_string();
+            prj.rename_class_references(&name, new);
+        }
+        Ok(class_json(prj, &prj.connection_classes[i]))
+    })
+}
+
+fn remove_connection_class(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    ctx.edit(|prj| {
+        let name = a.req("name");
+        let i = prj.connection_classes.iter().position(|c| c.name == name).ok_or_else(|| tr_fmt!("No connection class {}", name))?;
+        let released = prj.move_class_references(name, "")?;
+        prj.connection_classes.remove(i);
+        let mut v = classes(prj);
+        v["wires_released"] = json!(released);
+        Ok(v)
     })
 }
 

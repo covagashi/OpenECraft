@@ -153,6 +153,8 @@ Checks the project (errors, warnings, hints), or a part of it: pages, a structur
 Checks the project and explains its errors and warnings	프로젝트를 검사하고 오류와 경고를 설명합니다
 Chooses how wire ends are terminated: bare, with a ferrule or a crimped terminal; at a connection point, at all connection points of a device or for one wire only	전선 끝단 마감 방식 선택: 피복 제거, 페룰 또는 압착 단자; 연결점, 장치의 모든 연결점 또는 전선 하나에만
 Chosen value	선택한 값
+Class name	클래스 이름
+Class name, e.g. Control 24 V	클래스 이름 (예: 제어 24 V)
 Class of the lightning protection system, 1 … 4 (I … IV; default III)	피뢰 시스템 등급, 1 … 4 (I … IV, 기본값 III)
 Clearances, service space, heights, collision classes, thermal simulation and manufacturability of the panel layout	패널 레이아웃의 이격 거리, 서비스 공간, 높이, 충돌 클래스, 열 시뮬레이션 및 제조 가능성
 Climate of the enclosures (IEC/TR 60890): power loss, inside temperature, fan or cooling unit and heating needed; optionally changes the settings of one	외함의 온도 관리(IEC/TR 60890): 전력 손실, 내부 온도, 필요한 팬 또는 냉각 장치와 히터. 선택적으로 한 외함의 설정을 변경합니다
@@ -176,6 +178,7 @@ Conductive frame that needs equipotential bonding	등전위 본딩이 필요한 
 Configuration of an enclosure for the configurator of the enclosure maker: system, size, components, accessories and machining	외함 제조업체 컨피규레이터용 외함 구성: 시스템, 크기, 구성 요소, 부속품 및 가공
 Configurator condition, e.g. HEATER=yes (empty: switched by hand)	컨피규레이터 조건(예: HEATER=yes, 비워 두면 수동 전환)
 Configures a hose / tube / pipe: line type, part, end fittings, pressure rating, bend radius, medium, size, colour and length	호스 / 튜브 / 배관을 구성합니다: 라인 유형, 부품, 끝단 피팅, 정격 압력, 굽힘 반경, 매체, 크기, 색상 및 길이
+Connection class (empty = none): colour, cross-section and wire type where none is set	연결 클래스 (비어 있음 = 없음): 설정된 값이 없을 때의 색상, 단면적 및 전선 유형
 Connection point TAG:PIN, e.g. -K1:A1	연결 지점 TAG:PIN(예: -K1:A1)
 Connection point designation or number (1, 2, …)	연결 지점 명칭 또는 번호 (1, 2, …)
 Connection point designations separated by commas or blanks	쉼표나 공백으로 구분된 연결 지점 명칭
@@ -204,6 +207,7 @@ Creates or changes a PCT loop of the pre-planning	사전 계획의 PCT 루프를
 Creates or changes a PLC station (controller, remote I/O, drive, HMI). Changing the address scheme converts the addresses of its points	PLC 스테이션(컨트롤러, 원격 I/O, 드라이브, HMI)을 만들거나 변경합니다. 주소 체계를 변경하면 해당 점의 주소가 변환됩니다
 Creates or changes a bus system (PROFINET, EtherCAT, …)	버스 시스템(PROFINET, EtherCAT, …)을 만들거나 변경합니다
 Creates or changes a configurator option	컨피규레이터 옵션을 만들거나 변경합니다
+Creates or changes a connection class; its wires take the colour, cross-section and wire type unless set on the wire or its connection definition point	연결 클래스를 만들거나 변경합니다. 전선이나 연결 정의점에 설정되지 않은 경우 해당 전선은 색상, 단면적 및 전선 유형을 받습니다
 Creates or changes a fluid device group	유체 장치 그룹을 만들거나 변경합니다
 Creates or changes a formula of the template: a value worked out from the parameters and the formulas before it, filling {NAME}	템플릿의 수식을 만들거나 변경합니다: 매개 변수와 앞선 수식에서 계산되어 {NAME}을 채우는 값
 Creates or changes a motion of the simulation: something the circuit moves (a cylinder, a slide, a part on a conveyor, a level), the devices that move it and the position switches actuated on a part of the way; a motion with the tag of a cylinder replaces the one made for it	시뮬레이션의 모션을 만들거나 변경합니다: 회로가 움직이는 대상(실린더, 슬라이드, 컨베이어 위의 공작물, 수위), 이를 움직이는 장치, 이동 경로의 일부 구간에서 작동되는 위치 스위치. 실린더의 태그를 가진 모션은 해당 실린더용으로 만들어진 모션을 대체합니다
@@ -264,6 +268,7 @@ Deletes a title block of the project; the pages, page templates, plot frames and
 Deletes a wire colour code of the project that no wire or potential uses	어떤 전선이나 전위도 사용하지 않는 프로젝트의 전선 색상 코드를 삭제합니다
 Deletes a work area	작업 영역을 삭제합니다
 Deletes symbols, wires, texts and shapes	심볼, 전선, 텍스트 및 도형을 삭제합니다
+Deletes the report blocks at and below a structure level with the pages they generated; fixed pages output from another project stay	구조 수준과 그 하위의 보고서 블록을 생성한 페이지와 함께 삭제합니다. 다른 프로젝트에서 출력된 고정 페이지는 유지됩니다
 Depth in mm	깊이(mm)
 Device boxes	장치 박스
 Device description id (empty: from the parts)	장치 설명 ID(비우면 부품에서)
@@ -392,6 +397,7 @@ Freezes routes for production (kept by the recalculation while possible) or rele
 Frequency in Hz	주파수(Hz)
 Frequent tasks for AI assistants: review the project, fix its errors, explain a page, draw a circuit	AI 어시스턴트가 자주 하는 작업: 프로젝트 검토, 오류 수정, 페이지 설명, 회로 그리기
 Function (= without the sign; empty: the parent's)	기능(= 기호 제외, 비워 두면 상위 세그먼트의 기능)
+Function (=) of the level, e.g. A1; its levels below (A1.P2) belong to it; empty: any	수준의 기능 (=), 예: A1. 하위 수준(A1.P2)도 포함됩니다. 비어 있음: 모두
 Function (=) the region gives; empty = inherited	영역이 주는 기능(=). 비우면 상속
 Function aspect (=) of the page; the devices on the page move along	페이지의 기능 측면(=). 페이지의 장치가 함께 이동합니다
 Function definition key	기능 정의 키
@@ -411,6 +417,7 @@ Generates a report as table	보고서를 표로 생성합니다
 Generates a single-line diagram of the schematic's power devices that have none yet on a new overview page after a page	아직 단선도가 없는 회로도의 전력 장치에 대해 지정한 페이지 다음의 새 개요 페이지에 단선도를 생성합니다
 Generates the CNC program of a face for its machine (ISO G-code, Heidenhain, punching code or CSV)	면의 기계용 CNC 프로그램(ISO G 코드, Heidenhain, 펀칭 코드 또는 CSV)을 생성합니다
 Generates the multi-line schematic (power symbols, conductors, contactor coils) for the single-line symbols of a page on a new page after it	페이지의 단선 심볼에 대해 그 다음의 새 페이지에 복선 회로도(전력 심볼, 도체, 접촉기 코일)를 생성합니다
+Generates the pages of the report blocks at and below a structure level again; the other blocks and fixed pages stay as they are	구조 수준과 그 하위의 보고서 블록 페이지를 다시 생성합니다. 다른 블록과 고정 페이지는 그대로 유지됩니다
 Generates the program of the busbar machine: cuts, punched holes and bends	부스바 가공기 프로그램(절단, 펀칭 구멍 및 굽힘)을 생성합니다
 Give a device tag or a part number	장치 태그 또는 부품 번호를 입력하십시오
 Give either a page or a building and a level	페이지 또는 건물과 층 중 하나를 지정하세요
@@ -578,6 +585,7 @@ Lists the PCT loops of the pre-planning and of the P&ID instruments with their d
 Lists the T-junctions, corners, crossings and bridges with their routing and the wires of their connection	T분기점, 모서리, 교차, 브리지를 경로와 연결의 전선과 함께 나열합니다
 Lists the accessories that fit a part or the parts of a device, and the parts an accessory fits (project parts, built-in and bundled catalogs)	부품 또는 장치의 부품에 맞는 액세서리와 액세서리가 맞는 부품을 나열합니다(프로젝트 부품, 내장 및 번들 카탈로그)
 Lists the checks of the project check (built-in and of plugins) and whether they run	프로젝트 검사의 검사(기본 제공 및 플러그인)와 실행 여부를 나열합니다
+Lists the connection classes with the number of wires that refer to each	연결 클래스와 각 클래스를 참조하는 전선 수를 나열합니다
 Lists the copper bars developed flat: length, bends in their order, holes, problems, and the cutting from stock lengths	펼친 동바를 나열합니다: 길이, 순서대로의 굽힘, 구멍, 문제 및 재고 길이에서의 절단
 Lists the device descriptions of PLC hardware: imported ones, from the project parts and the built-in generic ones	PLC 하드웨어의 장치 설명을 나열합니다: 가져온 설명, 프로젝트 부품의 설명 및 기본 제공 일반 설명
 Lists the devices by their type (%, the type aspect of IEC 81346-1): the type set for them (property device.type_designation), else the type number of their part	장치를 유형별로 나열합니다(%, IEC 81346-1의 유형 관점): 설정된 유형(속성 device.type_designation), 없으면 부품의 형식 번호
@@ -610,6 +618,7 @@ Lists the properties of an object with their values and where they come from	개
 Lists the property definitions (built-in and user defined) with object class, group, type and unit	속성 정의(기본 제공 및 사용자 정의)를 개체 클래스, 그룹, 유형 및 단위와 함께 나열합니다
 Lists the reference drawings (DXF / DWG of other trades) of the pages and the levels with their placement and layers	페이지와 층의 참조 도면(다른 공종의 DXF / DWG)을 배치 및 레이어와 함께 나열합니다
 Lists the regions of a page (or of all pages) with their outline, what they give and the devices that take it	페이지(또는 모든 페이지)의 영역을 윤곽, 주는 내용, 그것을 받는 장치와 함께 나열합니다
+Lists the report blocks as a tree by structure level (function, then location) with their pages; fixed pages output from another project are marked frozen	보고서 블록을 구조 수준(기능, 그다음 위치)별 트리로 페이지와 함께 나열합니다. 다른 프로젝트에서 출력된 고정 페이지는 동결로 표시됩니다
 Lists the report blocks with their report, scheme, groups and generated pages	보고서, 스키마, 그룹 및 생성된 페이지와 함께 보고서 블록을 나열합니다
 Lists the report schemes (named report forms) with their settings	설정과 함께 보고서 스키마(이름이 지정된 보고서 양식)를 나열합니다
 Lists the reports (built-in and of plugins): name for report and title	보고서(기본 제공 및 플러그인)를 나열합니다: report에 사용할 이름과 제목
@@ -635,6 +644,7 @@ Load losses of the transformer in W (0: typical)	변압기의 부하 손실(W, 0
 Loads of the mains, load of each protective device, demand with the diversity factor, phase balance and power supply budgets	전원의 부하, 각 보호 장치의 부하, 부등률을 적용한 수요, 상 평형 및 전원 공급 장치 부하 예산
 Loads the potential definitions of a standard (replaces those of the same name)	표준의 전위 정의를 로드합니다(같은 이름의 정의를 교체)
 Location (+ without the sign; empty: the parent's)	위치(+ 기호 제외, 비워 두면 상위 세그먼트의 위치)
+Location (+) of the level, e.g. CAB1; empty: any	수준의 위치 (+), 예: CAB1. 비어 있음: 모두
 Location (+) the region gives; empty = inherited	영역이 주는 위치(+). 비우면 상속
 Location aspect (+) of the page; the devices on the page move along	페이지의 위치 측면(+). 페이지의 장치가 함께 이동합니다
 Location filter (+)	위치 필터(+)
@@ -742,6 +752,7 @@ Native macro JSON, or a macro library (JSON) with the macro given by name	고유
 New corners of the outline in mm	윤곽의 새 꼭짓점(mm)
 New device tag	새 장치 태그
 New identifier	새 식별자
+New name (the wires of the class keep it)	새 이름 (클래스의 전선은 클래스를 유지합니다)
 New name of the title block	표제란의 새 이름
 New page name	새 페이지 이름
 New parent segment (empty: top level)	새 상위 세그먼트(비워 두면 최상위 수준)
@@ -750,6 +761,7 @@ No PCT loop {}	PCT 루프 {} 없음
 No air-termination rod {} on building {}	건물 {1}에 피뢰침 {0}이(가) 없습니다
 No built-in check is named {}: it applies to a check of a plugin of that name (list_checks)	{}(이)라는 기본 제공 검사가 없습니다: 이 설정은 같은 이름의 플러그인 검사에 적용됩니다(list_checks)
 No bus system {}	버스 시스템 {} 없음
+No connection class {}	연결 클래스 {} 없음
 No connection point {} on this page	이 페이지에 연결 지점 {}이(가) 없습니다
 No connection symbol with id {}	id {}인 연결 기호가 없습니다
 No control point {}	경유점 {} 없음
@@ -923,7 +935,7 @@ Placed by hand: Y offset of its first contact from the insertion point in mm	수
 Placeholder values KEY=value; KEY2=value (may use {OPTION})	자리 표시자 값 KEY=값; KEY2=값({OPTION} 사용 가능)
 Places a PLC card (I/O module) in a station: rack, slot, start addresses and device description; readdresses its points	스테이션에 PLC 카드(I/O 모듈)를 장착합니다: 랙, 슬롯, 시작 주소 및 장치 설명. 해당 점의 주소를 다시 지정합니다
 Places a bridge where four wires meet: the connection comes in at one side and goes to the three others, the opposite side first, then the left / upper, then the right / lower	네 연결선이 만나는 지점에 브리지를 배치합니다. 연결은 한쪽에서 들어와 다른 세 쪽으로, 먼저 반대쪽, 다음 왼쪽 / 위쪽, 다음 오른쪽 / 아래쪽으로 갑니다
-Places a connection definition point on a wire; the connection takes its number, colour and cross-section	전선에 연결 정의점을 배치합니다. 연결이 해당 번호, 색상 및 단면적을 받습니다
+Places a connection definition point on a wire; the connection takes its number, colour, cross-section and connection class	전선에 연결 정의점을 배치합니다. 연결이 해당 번호, 색상, 단면적 및 연결 클래스를 받습니다
 Places a corner: two wires meet there at a right angle, and connection points facing its arms are wired to it	모서리를 배치합니다. 그곳에서 두 연결선이 직각으로 만나고, 그 가지를 마주하는 접속점이 여기에 배선됩니다
 Places a directed T-junction where three wires meet: it names the device the two wires of the connection start from (the source) and the order of their targets, instead of the schematic order	세 연결선이 만나는 지점에 방향 T분기점을 배치합니다. 회로도 순서 대신 연결의 두 전선이 출발하는 장치(원점)와 대상의 순서를 지정합니다
 Places a directed crossing where two wires cross: it connects them, and each end of its line is wired straight on first and to one arm across second	두 연결선이 교차하는 지점에 방향 교차를 배치합니다. 둘을 연결하고, 선의 각 끝은 먼저 직진으로, 다음에 가로 가지 하나로 배선됩니다
@@ -1029,6 +1041,7 @@ Remove the parts assigned so far	지금까지 지정된 부품 제거
 Remove the profile	프로필 제거
 Remove the scheme from the project	프로젝트에서 스키마 제거
 Remove unused definitions (default: false)	사용하지 않는 정의 제거(기본값: false)
+Removes a connection class; its wires and connection definition points lose the class and take their values from the potential or the project default again	연결 클래스를 제거합니다. 해당 전선과 연결 정의점에서 클래스가 없어지고 다시 전위 또는 프로젝트 기본값에서 값을 받습니다
 Removes a control point of the route of a wire, cable or tube, or all of them	전선, 케이블 또는 튜브 경로의 경유점 하나 또는 전부를 제거
 Removes a copper bar	동바를 제거합니다
 Removes a layer; its items move to the default layer	레이어를 제거합니다. 레이어의 항목은 기본 레이어로 이동합니다
@@ -1092,6 +1105,7 @@ Rows of the pattern	패턴의 행
 Rule libraries of standards and customer rule sets with the limits in effect; enables, disables, adds or removes them	적용되는 한계값과 함께 표준의 규칙 라이브러리와 고객 규칙 세트를 표시합니다. 이를 활성화, 비활성화, 추가 또는 제거합니다
 Rule number, from 1	규칙 번호(1부터)
 Run the check	검사 실행
+Runs commands one after another as one change: one undo step, with the checks, reports and drawing brought up to date once at the end. When a command fails, the whole batch is taken back and the error names the step (counted from 0). Only commands of the plugins can be steps, not tools of the session such as undo, save_project or add_page	여러 명령을 하나의 변경으로 차례로 실행합니다. 실행 취소 단계는 하나이며, 검사, 보고서, 도면은 마지막에 한 번만 업데이트됩니다. 명령이 실패하면 배치 전체가 취소되고 오류에 해당 단계(0부터 셈)가 표시됩니다. 단계에는 플러그인의 명령만 쓸 수 있으며 undo, save_project, add_page 같은 세션 도구는 쓸 수 없습니다
 SVG, HTML, PDF, DXF and DWG of the pages, production and PLC lists, harness and PLC exchange files, the panel layout in 3D and the translation dictionary	페이지의 SVG, HTML, PDF, DXF 및 DWG, 생산 및 PLC 목록, 하네스 및 PLC 교환 파일, 3D 패널 레이아웃 및 번역 사전
 Safety function to add or replace (by name): {name, description, required: A…E, subsystems: [{name, devices, channel2, category: B|One|Two|Three|Four, dc, operations, mttfd, ccf}]}	추가하거나 교체할 안전 기능(이름 기준): {name, description, required: A…E, subsystems: [{name, devices, channel2, category: B|One|Two|Three|Four, dc, operations, mttfd, ccf}]}
 Safety functions (ISO 13849-1) with the performance level reached; adds, replaces or removes one	달성된 성능 수준과 함께 안전 기능(ISO 13849-1)을 표시합니다. 안전 기능을 추가, 교체 또는 제거합니다
@@ -1130,6 +1144,7 @@ Sets the options of the simulation: whether the contacts bounce when they close.
 Sets the plot frame of all pages that do not choose one	프레임을 선택하지 않은 모든 페이지의 플롯 프레임을 설정합니다
 Sets the program the PLC runs in the simulation: Structured Text (IEC 61131-3) with the inputs and outputs of the project by name or address, timers, counters and edges; an empty program leaves the outputs to what is forced. Returns what is wrong with it	시뮬레이션에서 PLC가 실행하는 프로그램을 설정합니다: 구조화 텍스트(IEC 61131-3). 프로젝트의 입력과 출력을 이름 또는 주소로 지정할 수 있으며 타이머, 카운터 및 에지를 사용할 수 있습니다. 빈 프로그램에서는 출력이 강제 설정된 값을 유지합니다. 프로그램의 문제점을 반환합니다
 Sets the shield and the outer diameter of a cable	케이블의 차폐와 외경을 설정합니다
+Sets the side the automatic placement tries first for the designation of a user symbol connection point	사용자 심볼 연결 지점의 명칭에 대해 자동 배치가 먼저 시도하는 쪽을 설정합니다
 Sets the source language of the project texts and the target languages (ISO 639-1 codes)	프로젝트 텍스트의 원본 언어와 대상 언어(ISO 639-1 코드)를 설정합니다
 Sets the spare terminals of a strip and whether its accessories are added automatically	단자대의 예비 단자와 부속품의 자동 추가 여부를 설정합니다
 Sets the stamp drawn across all pages by the state of the revision workflow (e.g. DRAFT); without parameters it shows the stamp	개정 흐름 상태에 따라 모든 페이지에 그리는 도장를 설정합니다(예: 초안). 매개변수가 없으면 도장를 표시합니다
@@ -1155,6 +1170,7 @@ Shortest path between the hits of a tool	공구 타격 간 최단 경로
 Shortest rail, duct or busbar	가장 짧은 레일, 덕트 또는 부스바
 Shortest straight length next to a bend	굽힘 옆의 최소 직선 길이
 Show as \"Name: value\"	\"이름: 값\"으로 표시
+Show only the first cross reference to each representation type: the first main function, device box (default false)	표현 유형마다 첫 번째 상호 참조만 표시: 첫 번째 주 기능, 장치 박스(기본값 false)
 Show the content	내용 표시
 Shows a property as a text beside a symbol	속성을 심볼 옆에 텍스트로 표시합니다
 Shows a setting, the level it resolves from and the value at each level	설정, 그 설정이 정해지는 수준, 각 수준의 값을 보여 줍니다
@@ -1221,6 +1237,10 @@ State of the jobs handed off to production: progress, failures, rework, programs
 Station name (empty: unassigned)	스테이션 이름(비우면 지정 안 됨)
 Station name, e.g. PLC1	스테이션 이름(예: PLC1)
 Station {} exists already	스테이션 {}이(가) 이미 있습니다
+Step {} of the batch ({}): {}	배치의 단계 {} ({}): {}
+Step {} of the batch names no command	배치의 단계 {}에 명령이 없습니다
+Step {} of the batch: its args must be a JSON object	배치의 단계 {}: args는 JSON 객체여야 합니다
+Step {} of the batch: unknown command {}	배치의 단계 {}: 알 수 없는 명령 {}
 Steps separated by ; or line breaks: press <tag>, release <tag>, set <tag> on|off, wait <seconds>, expect <tag> on|off|works|idle, expect <tag> voltage|current|power >|< <value>; for a variable of the PLC (name or address) also set <variable> on|off|<number>, free <variable>, expect <variable> on|off, expect <variable> =|>|< <number>; fault <tag> short|open|earth, repair <tag>, expect <tag> forward|reverse; for a motion (its name) set <motion> on|off|<percent>, expect <motion> on|off|forward|reverse, expect <motion> =|>|< <percent>	단계(; 또는 줄 바꿈으로 구분): press <태그>, release <태그>, set <태그> on|off, wait <초>, expect <태그> on|off|works|idle, expect <태그> voltage|current|power >|< <값>; PLC의 변수(이름 또는 주소)에는 추가로 set <변수> on|off|<숫자>, free <변수>, expect <변수> on|off, expect <변수> =|>|< <숫자>; fault <태그> short|open|earth, repair <태그>, expect <태그> forward|reverse; 모션(그 이름)에는 set <모션> on|off|<퍼센트>, expect <모션> on|off|forward|reverse, expect <모션> =|>|< <퍼센트>
 Stock bar	원자재 바
 Stock length of rails, ducts and busbars	레일, 덕트 및 부스바의 재고 길이
@@ -1288,6 +1308,7 @@ The cable has an overall shield	케이블에 전체 차폐가 있음
 The circuits simulated: buttons, relays, lamps and motors with their voltages and currents, scenarios with expectations	회로 시뮬레이션: 푸시 버튼, 릴레이, 램프 및 모터와 그 전압·전류, 예상 결과가 있는 시나리오
 The classes may overlap (no collision)	클래스가 겹칠 수 있음(충돌 아님)
 The clocks run in the time zone of the longitude of the plot again	시계가 다시 부지 경도의 시간대로 갑니다
+The commands in their order: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]	순서대로 나열한 명령: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]
 The configuration (JSON)	구성(JSON)
 The connection points of symbol {} ({}) are not those of a function of part {} ({})	기호 {}의 연결점({})이 부품 {}의 어떤 기능의 연결점과도 일치하지 않습니다({})
 The copies would leave the page	복사본이 페이지 밖으로 나갑니다
@@ -1491,6 +1512,7 @@ Wire colour, e.g. BU (empty = from the potential definition)	전선 색상(예: 
 Wire ends get ferrules	전선 끝에 페룰을 사용합니다
 Wire number (kept when renumbering)	전선 번호(번호 다시 지정 시 유지됨)
 Wire numbering and wiring marks	전선 번호 지정 및 배선 표시
+Wire type, e.g. H07V-K	전선 유형 (예: H07V-K)
 Wires crossing without connection: none, arc, bridge or gap	연결 없이 교차하는 전선: none, arc, bridge 또는 gap
 Wires too thin for their protective device and the voltage drop of the cables (IEC 60204-1)	보호 장치에 비해 너무 가는 전선과 케이블의 전압 강하(IEC 60204-1)
 With the daylight factor of every point of the grid	그리드의 모든 점의 주광률 포함
@@ -1532,6 +1554,7 @@ keepout (default), power, control, signal or fluid	keepout(기본값), power, co
 l, n, pe, dc_plus, dc_minus, signal or other	l, n, pe, dc_plus, dc_minus, signal 또는 other
 left, center, right, top, middle or bottom	left, center, right, top, middle 또는 bottom
 left, center_x, right, top, center_y, bottom, distribute_x, distribute_y, rail or pattern	left, center_x, right, top, center_y, bottom, distribute_x, distribute_y, rail 또는 pattern
+left, right, above or below in the symbol's own orientation, or auto	심볼 자체 방향 기준 left, right, above 또는 below, 또는 auto
 left, right, above or below on the page, or auto (default)	페이지 기준 left, right, above 또는 below, 또는 auto (기본값)
 main (default), supplementary or functional	main(기본값), supplementary 또는 functional
 mounted, problem or open	mounted, problem 또는 open

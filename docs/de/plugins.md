@@ -39,6 +39,9 @@ Strukturrahmen und Regionen, Kabelverschraubungen) gehören zum selben Schritt. 
 externes Plugin zurückgibt, wird als Unterschied zu dem Projekt aufgezeichnet, das es
 bekommen hat. Eine Änderung, die kein Rückgängig-Schritt werden kann (sie passt nicht zum
 zuletzt übernommenen Projekt), wird abgelehnt: Der Befehl schlägt fehl und das Projekt bleibt, wie es war.
+Befehle aller Plugins können als Stapel laufen (das Werkzeug `batch`, `Plugins::run_batch`): ein Schritt
+für alle, die Auswertung, die folgenden Auswertungsseiten und das Schreiben eines Projektordners einmal
+am Ende; schlägt einer fehl, wird der ganze Stapel zurückgenommen und der Fehler nennt seinen Schritt, ab 0 gezählt.
 
 Ein Rust-Plugin kann einen Befehl mit `reg.command_ctx(name, help, params, body)`
 statt `reg.command(…)` registrieren: Der Rumpf bekommt einen `Ctx` (`project`, `set`,
@@ -77,7 +80,7 @@ Ein Bereich listet seine Befehle in einer Tabelle `CTX_COMMANDS` von `CtxSpec`s
 neben den Sitzungswerkzeugen von `cli/` an. Die Werkzeuge, die eine Oberfläche mit
 offenem Projekt selbst ausführt, weil sie ihre Rückgängig-Historie, ihre Datei oder den Computer
 brauchen (`undo`, `redo`, `project_info`, `set_project_info`, `assign_part`,
-`add_title_block_image`), sind einmal in `openecraft_api::output::HOSTED` definiert, und was sie am
+`add_title_block_image`, `batch`), sind einmal in `openecraft_api::output::HOSTED` definiert, und was sie am
 Projekt ändern, ist gemeinsam; der MCP-Server und der KI-Assistent des Editors führen sie am geöffneten Projekt aus,
 jede Änderung dort ein Rückgängig-Schritt, und seine `find_tools` und `describe_tool` nennen die
 Werkzeuge des Servers ohne Oberfläche, die er auslässt, mit dem Grund. Die Projektprüfungen selbst sind
@@ -261,7 +264,8 @@ CLI gibt einem älteren Editor diese Merkmale nicht.
 | `{"method": "prompt", "name", "params": {…}, "project"}` | `{"text": "die Anfrage für das Modell"}` – nur für einen Prompt von `describe` |
 
 Parameterarten: `str`, `int`, `num`, `bool`, `ids` (Liste von Element-IDs), `points`
-(Liste von `[x, y]` in mm), `object` (JSON-Objekt). `required` ist standardmäßig `true`.
+(Liste von `[x, y]` in mm), `object` (JSON-Objekt), `list` (JSON-Array; ein Host davor kennt es
+nicht). `required` ist standardmäßig `true`.
 
 Ein Gerätemodell aus `device_models` besteht aus Daten: den `symbols` (Schlüssel), für
 die es steht, der `kind` der Funktion wie in den Artikeln (`Coil`, `Signal`, `No`, …),
@@ -409,6 +413,12 @@ Richtungen folgen der Drehung und Spiegelung der Instanz. Gespeicherte Leiterend
 verbinden immer. `set_pin_connection_directions` nimmt `symbol`, `pin` und `directions`
 an (`"up,right"`, `"all"` oder `"none"`); der Symboleditor stellt dieselben Richtungen
 bereit. Neue automatische Leiter verwenden diese Richtungen.
+Benutzersymbole können außerdem `pin_label_sides` angeben, eine Map von nullbasierten
+Anschlussindizes auf die Seite (`left`, `right`, `above`, `below`, in der eigenen
+Ausrichtung des Symbols), die die automatische Platzierung für die Bezeichnung dieses
+Anschlusspunkts zuerst versucht; ist sie belegt, folgen die anderen Seiten.
+`set_pin_designation_side` nimmt `symbol`, `pin` und `side` an (eine davon oder `auto`);
+der Symboleditor stellt dieselben Seiten bereit.
 Die Seiteneigenschaft `page.explicit_wire_junctions` macht Kreuzungen von Endpunkt zu
 Leiterinnerem nichtleitend, sofern kein Verbindungsknoten sie verbindet, und Anschlüsse
 von Betriebsmitteln verbinden nur mit gezeichneten Leiterendpunkten. Interne
@@ -502,6 +512,27 @@ Das Projektmerkmal `wire_type` erhält den Leiteraufbau in `Wire.wire_type`.
 Verbindung. Die bearbeitbare Verbindungstabelle hängt Leitertyp nach ihren
 ursprünglichen neun Spalten an; Verbindungsberichte enthalten denselben Wert. Leer
 bedeutet nicht angegeben.
+
+Verbindungsklassen (`Project.connection_classes`: `name`, `color`, `cross_section`,
+`wire_type`, `description`) geben Verbindungen gemeinsame Werte, ohne ihre Netze zu
+verbinden. Eine Verbindung bezieht sich über den Namen auf eine Klasse (`Wire.class`), ein
+Verbindungsdefinitionspunkt gibt seiner Verbindung die Klasse, die er trägt
+(`ConnDef.class`); beide sind leer und fehlen in der Datei, solange keine Klasse verwendet
+wird. Farbe und Querschnitt einer Verbindung kommen aus der Projektvorgabe, dann dem
+Potenzial, dann der Klasse (der eigenen, sonst der einer mit ihr verbundenen
+Verbindung), dann dem, was an der Verbindung, einer mit ihr verbundenen Verbindung oder
+ihrem Definitionspunkt gesetzt ist; das Nächste gewinnt. Das Umbenennen oder Entfernen
+einer Klasse, deren Verbindungen auf freigegebenen Seiten liegen, wird ohne
+`start_revision` abgelehnt. `get_page` (`resulting_color`,
+`resulting_cross_section`), die Verbindungsliste, die Verbindungsfarben auf den Seiten und die Farb- und Querschnittsbeschriftungen der Verbindungen lesen
+sie ebenso, und `list_connections` nimmt den `wire_type` der Klasse, wo die Verbindung
+keinen hat. Kabeladern behalten die Werte ihres Kabels. `list_connection_classes` listet
+die Klassen mit der Zahl ihrer Verbindungen auf, `set_connection_class` legt eine an oder
+ändert sie (`new_name` benennt sie samt ihren Verbindungen um), `remove_connection_class`
+entfernt eine: Ihre Verbindungen und Definitionspunkte verlieren die Klasse und
+übernehmen ihre Werte wieder vom Potenzial oder der Vorgabe (`wires_released`).
+`update_wire` und `add_connection_definition` nehmen `class` an (leer: keine; ein
+unbekannter Name wird abgelehnt).
 
 Das Merkmal `physical_wire_routes` gibt die kontaktbewusste Leiterverfolgung bekannt.
 `list_connections` enthält `route_traced` und `wires` (native Seiten-ID und Leiter-ID).

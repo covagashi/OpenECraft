@@ -387,6 +387,123 @@ fn a_protective_conductor_is_not_passed_on() {
     assert_eq!(p.color, "BU");
 }
 
+fn class(prj: &mut Project, name: &str, color: &str, cross_section: &str) {
+    prj.connection_classes.push(ConnectionClass { name: name.into(), color: color.into(), cross_section: cross_section.into(), wire_type: "H07V-K".into(), ..Default::default() });
+}
+
+#[test]
+fn a_connection_class_comes_after_the_potential_and_before_the_wire() {
+    // Issue #643: project < potential < class < definition point / wire.
+    let mut prj = Project::new_default();
+    sym(&mut prj, "coil", 300.0, 100.0, "-K1", "");
+    let free = wire(&mut prj, 300.0, 104.0, 300.0, 140.0);
+    let (w1, _) = feed(&mut prj, "pot_l1", "L1");
+    class(&mut prj, "Safety", "RD", "1 mm²");
+    assert_eq!(props(&prj, free).color_source, Source::Default);
+    assert_eq!(props(&prj, w1).color_source, Source::Potential("L1".into()));
+    for w in [free, w1] {
+        wire_mut(&mut prj, w).class = "Safety".into();
+        let p = props(&prj, w);
+        assert_eq!((p.color.as_str(), p.cross_section.as_str()), ("RD", "1 mm²"));
+        assert_eq!((p.color_source, p.cross_section_source), (Source::Class("Safety".into()), Source::Class("Safety".into())));
+    }
+    // A value set on the wire (or given by its definition point) wins per field.
+    wire_mut(&mut prj, w1).cross_section = "2.5 mm²".into();
+    let p = props(&prj, w1);
+    assert_eq!((p.color_source, p.cross_section_source), (Source::Class("Safety".into()), Source::Manual));
+    // A field the class leaves empty comes from the potential.
+    prj.connection_classes[0].color.clear();
+    assert_eq!(props(&prj, w1).color_source, Source::Potential("L1".into()));
+    // An unknown class gives nothing.
+    wire_mut(&mut prj, free).class = "Gone".into();
+    assert_eq!(props(&prj, free).color_source, Source::Default);
+    assert_eq!(WireProps::hint("RD", &Source::Class("Safety".into())), "auto: RD (connection class Safety)");
+}
+
+#[test]
+fn a_class_edit_reaches_all_its_wires_and_leaves_their_nets_apart() {
+    let mut prj = Project::new_default();
+    sym(&mut prj, "coil", 100.0, 100.0, "-K1", "");
+    sym(&mut prj, "coil", 200.0, 100.0, "-K2", "");
+    let a = wire(&mut prj, 100.0, 104.0, 100.0, 140.0);
+    let b = wire(&mut prj, 200.0, 104.0, 200.0, 140.0);
+    class(&mut prj, "Control 24 V", "BU", "0.75 mm²");
+    for w in [a, b] {
+        wire_mut(&mut prj, w).class = "Control 24 V".into();
+    }
+    prj.connection_classes[0].cross_section = "1 mm²".into();
+    assert_eq!([a, b].map(|w| props(&prj, w).cross_section), ["1 mm²", "1 mm²"]);
+    let (nl, open) = (Netlist::build(&prj, true), Netlist::build(&prj, false));
+    assert_ne!(nl.wire_net[&a], nl.wire_net[&b]);
+    assert_ne!(open.wire_net[&a], open.wire_net[&b]);
+    let colors = wire_colors(&prj, &nl, &open);
+    assert_eq!([a, b].map(|w| colors[&w].clone()), ["BU", "BU"]);
+}
+
+#[test]
+fn a_class_on_one_branch_stays_on_its_branch() {
+    let mut prj = Project::new_default();
+    sym(&mut prj, "pot_l1", 100.0, 96.0, "", "L1");
+    let w1 = wire(&mut prj, 100.0, 100.0, 100.0, 140.0);
+    let joined = wire(&mut prj, 100.0, 140.0, 120.0, 140.0);
+    sym(&mut prj, "pot_l1", 200.0, 96.0, "", "L1");
+    let other = wire(&mut prj, 200.0, 100.0, 200.0, 140.0);
+    class(&mut prj, "Power", "BN", "4 mm²");
+    wire_mut(&mut prj, w1).class = "Power".into();
+    assert_eq!(props(&prj, joined).color_source, Source::Class("Power".into()), "joined to w1");
+    assert_eq!(props(&prj, other).color_source, Source::Potential("L1".into()));
+    let colors = wire_colors(&prj, &Netlist::build(&prj, true), &Netlist::build(&prj, false));
+    assert_eq!([w1, joined, other].map(|w| colors[&w].clone()), ["BN", "BN", "BK"]);
+    // A value set on a joined wire comes before any class of the run, the same for the
+    // wire (canvas, properties) and for its connection (wire list, checks).
+    wire_mut(&mut prj, joined).color = "RD".into();
+    assert_eq!((props(&prj, w1).color.as_str(), props(&prj, joined).color.as_str()), ("RD", "RD"));
+    assert_eq!(props(&prj, w1).color_source, Source::Manual);
+    assert_eq!(props(&prj, w1).cross_section_source, Source::Class("Power".into()));
+}
+
+#[test]
+fn the_wire_and_its_connection_agree_on_a_run_with_a_class_and_a_set_value() {
+    let mut prj = Project::new_default();
+    sym(&mut prj, "coil", 100.0, 100.0, "-K1", "");
+    sym(&mut prj, "coil", 200.0, 100.0, "-K2", "");
+    let a = wire(&mut prj, 100.0, 104.0, 100.0, 140.0);
+    let b = wire(&mut prj, 100.0, 140.0, 200.0, 140.0);
+    let c = wire(&mut prj, 200.0, 140.0, 200.0, 104.0);
+    class(&mut prj, "Power", "BN", "4 mm²");
+    wire_mut(&mut prj, a).class = "Power".into();
+    wire_mut(&mut prj, b).color = "RD".into();
+    let (nl, open) = (Netlist::build(&prj, true), Netlist::build(&prj, false));
+    let conns = openecraft_core::netlist::connections(&prj, &nl, &open);
+    let conn = conns.iter().find(|x| x.wires.iter().any(|(_, id)| *id == a)).unwrap();
+    let colors = wire_colors(&prj, &nl, &open);
+    for w in [a, b, c] {
+        let p = props(&prj, w);
+        assert_eq!((p.color.as_str(), p.cross_section.as_str()), (conn.color.as_str(), conn.cross_section.as_str()), "wire {w}");
+        assert_eq!(colors[&w], conn.color);
+    }
+    assert_eq!((conn.color.as_str(), conn.cross_section.as_str()), ("RD", "4 mm²"));
+}
+
+#[test]
+fn projects_without_classes_are_written_as_before() {
+    let prj = openecraft_core::sample::demo_project();
+    let text = prj.to_json();
+    let v: serde_json::Value = serde_json::from_str(&text).unwrap();
+    assert!(v.get("connection_classes").is_none());
+    let pages = v["pages"].as_array().unwrap();
+    assert!(pages.iter().flat_map(|p| p["wires"].as_array().into_iter().flatten()).all(|w| w.get("class").is_none()));
+    assert!(pages.iter().flat_map(|p| p["conn_defs"].as_array().into_iter().flatten()).all(|c| c.get("class").is_none()));
+    assert_eq!(Project::from_json(&text).unwrap().to_json(), text, "saved unchanged");
+    // A project with a class keeps it and the references to it.
+    let mut prj = Project::from_json(&text).unwrap();
+    class(&mut prj, "Safety", "RD", "");
+    let pi = prj.pages.iter().position(|p| !p.wires.is_empty()).unwrap();
+    prj.pages[pi].wires[0].class = "Safety".into();
+    let again = Project::from_json(&prj.to_json()).unwrap();
+    assert_eq!((again.connection_classes, again.pages[pi].wires[0].class.as_str()), (prj.connection_classes.clone(), "Safety"));
+}
+
 fn blues() -> Vec<ColorCode> {
     vec![
         ColorCode { code: "LBU".into(), name: "light blue".into(), rgb: [120, 190, 240] },
@@ -429,6 +546,9 @@ fn the_uses_of_a_colour_code_are_counted_and_presets_keep_the_codes() {
     prj.wire_defaults.color = "DBU".into();
     assert_eq!(color_code_uses(&prj, "lbu"), 2);
     assert_eq!(color_code_uses(&prj, "DBU"), 1);
+    class(&mut prj, "Signal", "DBU", "");
+    assert_eq!(color_code_uses(&prj, "DBU"), 2, "a connection class uses its colour too");
+    prj.connection_classes.clear();
     prj.apply_preset(Preset::Iec60445);
     assert_eq!(prj.wire_defaults.colors, blues(), "a preset keeps the codes of the project");
     // Saved with the project.

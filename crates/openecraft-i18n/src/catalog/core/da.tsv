@@ -207,6 +207,7 @@ By cross-section (thickest first)	Efter tværsnit (tykkeste først)
 By device	Efter enhed
 By position (top left first)	Efter position (øverst til venstre først)
 By wire number	Efter ledningsnummer
+CH (Switzerland)	CH (Schweiz)
 CPU	CPU
 Cable bridge	Kabelbro
 Cable connection diagram	Kabeltilslutningsdiagram
@@ -410,6 +411,7 @@ Cover sheet, single-line overview, schematic pages, bill of materials, enclosure
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	Forside, indholdsfortegnelse, diagramsider med funktion og placering, enhedsliste, stykliste, klemme- og kabeldiagrammer
 Create projects	Opret projekter
 Creation date	Oprettelsesdato
+Cross reference display	Visning af krydsreferencer
 Cross-section of the motor circuit	Motorkredsens tværsnit
 Cross-section {} carries {} A, less than the {} A of {}	Tværsnittet {} kan bære {} A, mindre end de {} A for {}
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	Krydsningen på side {} passer ikke til sine ledere: den kræver en leder i alle fire retninger og intet tilslutningspunkt der
@@ -1185,6 +1187,7 @@ Mounting site	Monteringssted
 Mounting type	Fastgørelsesmetode
 Multi-line text	Flerlinjet tekst
 N terminal	N-klemme
+N terminal, square (CH)	N-klemme, kvadratisk (CH)
 NC contact (NFPA)	Brydekontakt (NFPA)
 NC contact K (GOST)	Brydekontakt K (GOST)
 NC contact KA (GB)	Brydekontakt KA (GB)
@@ -1246,6 +1249,7 @@ No page or page item with id {}	Ingen side eller sideelement med id {}
 No pin {} on plug {}	Intet ben {} på stik {}
 No plugs	Ingen stik
 No reference drawing {} on the page	Ingen referencetegning {} på siden
+No report block at or below {}	Ingen rapportblok på eller under {}
 No room has luminaires or asks for light	Intet rum har armaturer eller kræver lys
 No routed wire, cable or tube {}	Ingen ført ledning, kabel eller rør {}
 No segment template named {}	Ingen segmentskabelon med navnet {}
@@ -1382,6 +1386,7 @@ PDM	PDM
 PDM documents and metadata (JSON)	PDM-dokumenter og metadata (JSON)
 PE	PE
 PE terminal	PE-klemme
+PE terminal, square (CH)	PE-klemme, kvadratisk (CH)
 PFHd	PFHd
 PFHd (1/h)	PFHd (1/h)
 PLC analog input	PLC analog indgang
@@ -2060,6 +2065,7 @@ Terminal parts	Artikler til ender
 Terminal strip data of {} without terminals	Klemrækkedata for {} uden klemmer
 Terminal strip overview	Klemrækkeoversigt
 Terminal strips and PLC addresses	Klemrækker og PLC-adresser
+Terminal, square (CH)	Klemme, kvadratisk (CH)
 Termination (from)	Afslutning (fra)
 Termination (to)	Afslutning (til)
 Text file	Tekstfil
@@ -2163,6 +2169,7 @@ The project file {} is missing	Projektfilen {} mangler
 The project folder holds a backup of {}: {}	Projektmappen indeholder en sikkerhedskopi fra {}: {}
 The project folder is too large for the daily backup (more than {} MB)	Projektmappen er for stor til den daglige sikkerhedskopi (mere end {} MB)
 The project has no panel layout	Projektet har intet tavlelayout
+The project has no report blocks	Projektet har ingen rapportblokke
 The project is in file format {}, written by a newer version of OpenECraft; this version ({}) opens file formats up to {}. Update OpenECraft to open it.	Projektet har filformat {}, skrevet af en nyere version af OpenECraft; denne version ({}) åbner filformater op til {}. Opdater OpenECraft for at åbne det.
 The project is in the older file format {}: upgrade it first	Projektet har det ældre filformat {}: opgrader det først
 The project name must not contain these characters: {}	Projektnavnet må ikke indeholde disse tegn: {}
@@ -2407,6 +2414,7 @@ Wire list (panel routing)	Ledningsliste (føring i tavlen)
 Wire marker	Ledningsmærkat
 Wire no.	Ledningsnr.
 Wire number {} is used for {} different potentials	Ledningsnummeret {} bruges til {} forskellige potentialer
+Wire refers to unknown connection class {}	Forbindelsen henviser til den ukendte forbindelsesklasse {}
 Wire {} – {} changed after it was wired	Ledningen {} – {} blev ændret, efter at den blev trukket
 Wires at connection points	Ledninger ved tilslutningspunkter
 Wires, cable symbols, connection definitions and cable definitions bound to the cable of their tag	Ledninger, kabelsymboler, forbindelsesdefinitioner og kabeldefinitioner bundet til kablet for deres betegnelse
@@ -2437,6 +2445,7 @@ added	tilføjet
 and {} more parts	og {} flere artikler
 and {} more task areas	og {} flere synsopgaveområder
 auto: {} (cable {})	auto: {} (kabel {})
+auto: {} (connection class {})	auto: {} (forbindelsesklasse {})
 auto: {} (potential {})	auto: {} (potentiale {})
 auto: {} (project default)	auto: {} (projektstandard)
 back-up {}	backup {}

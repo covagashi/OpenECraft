@@ -8,6 +8,7 @@
 3D model	Model 3D
 3D routing	Pozare 3D
 3D view	Vedere 3D
+A connection class needs a name	O clasă de conexiune are nevoie de un nume
 A luminaire is calculated from its luminous flux alone: give its part a light distribution	Un corp de iluminat este calculat numai după fluxul său luminos: atribuiți articolului său o distribuție luminoasă
 A motion named {} already exists	Există deja o mișcare cu numele {}
 A routing path needs {} points at least	O cale de pozare necesită cel puțin {} puncte
@@ -116,6 +117,8 @@ Configurator	Configurator
 Connect	Conectare
 Connected to	Conectat la
 Connecting…	Se conectează…
+Connection class	Clasă de conexiune
+Connection class {} already exists	Clasa de conexiune {} există deja
 Connection point	Punct de conexiune
 Connection points	Puncte de conexiune
 Connections	Conexiuni
@@ -757,6 +760,7 @@ Start page	Pagina de start
 Started	Început
 State	Stare
 Status	Stare
+Step {} of the batch ({}) failed, the batch was taken back: {}	Pasul {} al lotului ({}) a eșuat, lotul a fost anulat: {}
 Stop	Oprire
 String	Șir
 Strip	Șir de cleme

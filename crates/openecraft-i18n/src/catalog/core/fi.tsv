@@ -207,6 +207,7 @@ By cross-section (thickest first)	Poikkipinta-alan mukaan (paksuin ensin)
 By device	Laitteen mukaan
 By position (top left first)	Paikan mukaan (vasen ylä ensin)
 By wire number	Johtonumeron mukaan
+CH (Switzerland)	CH (Sveitsi)
 CPU	CPU
 Cable bridge	Kaapelisilta
 Cable connection diagram	Kaapelin liitäntäkaavio
@@ -410,6 +411,7 @@ Cover sheet, single-line overview, schematic pages, bill of materials, enclosure
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	Kansilehti, sisällysluettelo, piirikaaviosivut toiminnolla ja sijainnilla, laiteluettelo, osaluettelo, riviliitin- ja kaapelikaaviot
 Create projects	Luo projekteja
 Creation date	Luontipäivä
+Cross reference display	Ristiviittausten näyttö
 Cross-section of the motor circuit	Moottoripiirin poikkipinta-ala
 Cross-section {} carries {} A, less than the {} A of {}	Poikkipinta-ala {0} kestää {1} A, vähemmän kuin kohteen {3} {2} A
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	Sivun {} risteys ei sovi johtimiinsa: se tarvitsee johtimen kaikkiin neljään suuntaan eikä liitäntäpistettä siinä
@@ -1185,6 +1187,7 @@ Mounting site	Kiinnityspaikka
 Mounting type	Kiinnitystapa
 Multi-line text	Monirivinen teksti
 N terminal	N-riviliitin
+N terminal, square (CH)	N-riviliitin, neliö (CH)
 NC contact (NFPA)	Avautuva kosketin (NFPA)
 NC contact K (GOST)	Avautuva kosketin K (GOST)
 NC contact KA (GB)	Avautuva kosketin KA (GB)
@@ -1246,6 +1249,7 @@ No page or page item with id {}	Sivua tai sivun kohdetta tunnuksella {} ei ole
 No pin {} on plug {}	Pistoliittimessä {1} ei ole nastaa {0}
 No plugs	Ei liittimiä
 No reference drawing {} on the page	Sivulla ei ole viitepiirustusta {}
+No report block at or below {}	Ei raporttilohkoa tasolla {} tai sen alapuolella
 No room has luminaires or asks for light	Yhdelläkään tilalla ei ole valaisimia eikä se vaadi valoa
 No routed wire, cable or tube {}	Ei reititettyä johtoa, kaapelia tai putkea {}
 No segment template named {}	Segmenttimallia nimeltä {} ei ole
@@ -1382,6 +1386,7 @@ PDM	PDM
 PDM documents and metadata (JSON)	PDM-asiakirjat ja metatiedot (JSON)
 PE	PE
 PE terminal	PE-riviliitin
+PE terminal, square (CH)	PE-riviliitin, neliö (CH)
 PFHd	PFHd
 PFHd (1/h)	PFHd (1/h)
 PLC analog input	PLC-analogiatulo
@@ -2060,6 +2065,7 @@ Terminal parts	Päätteiden nimikkeet
 Terminal strip data of {} without terminals	Riviliitinriman {} tiedot ilman riviliittimiä
 Terminal strip overview	Riviliitinrimojen yleiskatsaus
 Terminal strips and PLC addresses	Riviliitinrimat ja PLC-osoitteet
+Terminal, square (CH)	Riviliitin, neliö (CH)
 Termination (from)	Pääte (mistä)
 Termination (to)	Pääte (mihin)
 Text file	Tekstitiedosto
@@ -2165,6 +2171,7 @@ The project file {} is missing	Projektitiedosto {} puuttuu
 The project folder holds a backup of {}: {}	Projektikansiossa on varmuuskopio päivältä {}: {}
 The project folder is too large for the daily backup (more than {} MB)	Projektikansio on liian suuri päivittäiseen varmuuskopioon (yli {} Mt)
 The project has no panel layout	Projektissa ei ole kaappiasennusta
+The project has no report blocks	Projektissa ei ole raporttilohkoja
 The project is in file format {}, written by a newer version of OpenECraft; this version ({}) opens file formats up to {}. Update OpenECraft to open it.	Projekti on tiedostomuodossa {}, jonka on kirjoittanut OpenECraftin uudempi versio; tämä versio ({}) avaa tiedostomuodot {} asti. Päivitä OpenECraft avataksesi sen.
 The project is in the older file format {}: upgrade it first	Projekti on vanhemmassa tiedostomuodossa {}: päivitä se ensin
 The project name must not contain these characters: {}	Projektin nimessä ei saa olla näitä merkkejä: {}
@@ -2410,6 +2417,7 @@ Wire list (panel routing)	Johtoluettelo (kaapin reititys)
 Wire marker	Johtomerkki
 Wire no.	Johtonro
 Wire number {} is used for {} different potentials	Johtonumeroa {} käytetään {} eri potentiaalille
+Wire refers to unknown connection class {}	Johdin viittaa tuntemattomaan yhteysluokkaan {}
 Wire {} – {} changed after it was wired	Johtoa {} – {} on muutettu johdotuksen jälkeen
 Wires at connection points	Johdot liitäntäpisteissä
 Wires, cable symbols, connection definitions and cable definitions bound to the cable of their tag	Johdot, kaapelisymbolit, yhteysmäärittelyt ja kaapelimäärittelyt sidottu tunnuksensa kaapeliin
@@ -2440,6 +2448,7 @@ added	lisätty
 and {} more parts	ja {} osaa lisää
 and {} more task areas	ja {} tehtäväaluetta lisää
 auto: {} (cable {})	auto: {} (kaapeli {})
+auto: {} (connection class {})	auto: {} (yhteysluokka {})
 auto: {} (potential {})	auto: {} (potentiaali {})
 auto: {} (project default)	auto: {} (projektin oletus)
 back-up {}	varasuoja {}

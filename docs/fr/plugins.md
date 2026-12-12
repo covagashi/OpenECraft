@@ -39,6 +39,9 @@ une commande qui échoue ne change rien, et les ajustements qui la suivent (appa
 suivent les cadres de structure et les régions, presse-étoupes) font partie de la même étape. Le projet
 renvoyé par un plugin externe est enregistré comme la différence avec le projet
 reçu. Une modification qui ne peut pas devenir une étape d'annulation (elle ne correspond pas au projet tel que validé en dernier) est refusée : la commande échoue et le projet reste tel qu'il était.
+Les commandes de tout plugin peuvent s'exécuter en lot (l'outil `batch`, `Plugins::run_batch`) : une
+seule étape pour toutes, l'analyse, les pages de rapport qui suivent et l'écriture d'un dossier de
+projet une fois à la fin ; si l'une échoue, tout le lot est annulé et l'erreur indique son étape, comptée à partir de 0.
 
 Un plugin Rust peut enregistrer une commande avec `reg.command_ctx(name, help, params, body)`
 au lieu de `reg.command(…)` : le corps reçoit un `Ctx` (`project`, `set`, `create`,
@@ -76,7 +79,7 @@ liste ses commandes dans une table `CTX_COMMANDS` de `CtxSpec` (`builtin/<area>.
 commande et le serveur MCP les proposent comme outils à côté des outils de session de
 `cli/`. Les outils qu'une interface avec un projet ouvert exécute
 elle-même, parce qu'ils ont besoin de son historique d'annulation, de son fichier ou de l'ordinateur
-(`undo`, `redo`, `project_info`, `set_project_info`, `assign_part`, `add_title_block_image`), sont
+(`undo`, `redo`, `project_info`, `set_project_info`, `assign_part`, `add_title_block_image`, `batch`), sont
 définis une seule fois dans `openecraft_api::output::HOSTED`, et ce qu'ils changent dans le projet
 est partagé ; le serveur MCP et l'assistant IA de l'éditeur les exécutent sur le projet ouvert, chaque modification y
 étant une étape d'annulation, et ses `find_tools` et `describe_tool` nomment les outils du serveur
@@ -263,7 +266,8 @@ fonctionnalités à un éditeur plus ancien.
 | `{"method": "prompt", "name", "params": {…}, "project"}` | `{"text": "la requête pour le modèle"}` – demandé seulement pour une invite de `describe` |
 
 Types de paramètres : `str`, `int`, `num`, `bool`, `ids` (liste d'identifiants d'éléments),
-`points` (liste de `[x, y]` en mm), `object` (objet JSON). `required` vaut `true` par défaut.
+`points` (liste de `[x, y]` en mm), `object` (objet JSON), `list` (tableau JSON ; un hôte
+antérieur ne le connaît pas). `required` vaut `true` par défaut.
 
 Un modèle d'appareil de `device_models` est fait de données : les `symbols` (clés) qu'il
 représente, le `kind` de la fonction comme dans les articles (`Coil`, `Signal`, `No`, …),
@@ -413,6 +417,12 @@ l'instance. Les extrémités de fil enregistrées se connectent toujours.
 `set_pin_connection_directions` accepte `symbol`, `pin` et `directions` (`"up,right"`,
 `"all"` ou `"none"`) ; l'éditeur de symboles expose les mêmes directions. Les nouveaux fils
 automatiques utilisent ces directions.
+Les symboles utilisateur peuvent aussi fournir `pin_label_sides`, une table associant des
+indices de broche à partir de zéro au côté (`left`, `right`, `above`, `below`, dans
+l'orientation propre du symbole) que le placement automatique essaie en premier pour la
+désignation de ce point de connexion ; les autres côtés suivent s'il est occupé.
+`set_pin_designation_side` accepte `symbol`, `pin` et `side` (l'un d'eux ou `auto`) ;
+l'éditeur de symboles expose les mêmes côtés.
 La propriété de page `page.explicit_wire_junctions` rend non conducteurs les croisements
 d'une extrémité avec l'intérieur d'un fil, sauf si une jonction les relie, et les ports
 d'appareil ne se connectent qu'aux extrémités de fil dessinées. Les rattachements internes
@@ -507,6 +517,25 @@ La fonctionnalité de projet `wire_type` préserve la constitution du conducteur
 chaque connexion physique. Le tableau modifiable des connexions ajoute Type de conducteur
 après ses neuf colonnes d'origine ; les rapports de connexions comprennent la même valeur.
 Vide signifie non précisé.
+
+Les classes de liaison (`Project.connection_classes` : `name`, `color`, `cross_section`,
+`wire_type`, `description`) donnent aux fils des valeurs communes sans relier leurs
+réseaux. Un fil se rapporte à une classe par son nom (`Wire.class`), un point de
+définition de liaison donne à sa liaison la classe qu'il porte (`ConnDef.class`) ; les deux
+sont vides et absents du fichier tant qu'aucune classe n'est utilisée. La couleur et la
+section d'un fil viennent de la valeur par défaut du projet, puis du potentiel, puis de la
+classe (la sienne, sinon celle d'un fil relié à lui), puis de ce qui est défini sur le
+fil, un fil relié à lui ou son point de définition, la plus proche l'emportant ; renommer
+ou supprimer une classe dont des fils se trouvent sur des pages publiées est refusé sans
+`start_revision` ; `get_page` (`resulting_color`, `resulting_cross_section`), la liste des
+fils, les couleurs des fils sur les pages et les repères de couleur et de section des fils les lisent de la même façon, et `list_connections` prend le
+`wire_type` de la classe là où le fil n'en a pas. Les conducteurs de câble gardent les
+valeurs de leur câble. `list_connection_classes` liste les classes avec leur nombre de
+fils, `set_connection_class` en crée ou en modifie une (`new_name` la renomme avec ses
+fils), `remove_connection_class` en supprime une : ses fils et points de définition
+perdent la classe et reprennent leurs valeurs du potentiel ou de la valeur par défaut
+(`wires_released`). `update_wire` et `add_connection_definition` acceptent `class` (vide :
+aucune ; un nom inconnu est refusé).
 
 La fonctionnalité `physical_wire_routes` annonce un suivi des conducteurs qui tient compte
 des contacts. `list_connections` comprend `route_traced` et `wires` (identifiant de page

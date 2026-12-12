@@ -119,6 +119,22 @@ Block wird nach jeder Änderung nachgeführt, andere Berichtsblöcke mit *Folgt 
 ebenso. Seine Seiten bleiben, wo sie sind, wenn sie verschoben werden (z. B. die Seite
 eines Verteilers in den Abschnitt seiner Etage); neue Seiten kommen nach der Seite davor.
 
+**Berichtsblöcke nach Strukturebene**: Funktion (`=`) und Ort (`+`), die ein
+Berichtsblock seinen Seiten gibt, stellen ihn in die Struktur. `list_report_tree` listet
+die Blöcke als Baum nach diesen Ebenen (zuerst die Funktionsebenen, `=A1` über `=A1.P2`,
+dann die Orte, in der Reihenfolge der Strukturverwaltung) mit ihren Seiten; feste Seiten
+aus einem anderen Projekt sind als `frozen` markiert, die eines Blocks, den dieses
+Projekt nicht hat, stehen auf der Ebene ihrer eigenen Struktur. `update_report_level`
+erzeugt die Seiten der Blöcke auf einer Ebene und darunter neu (`--function A1`: `=A1`
+und `=A1.P2`, nicht `=A10`; `--location` grenzt sie ein, keins von beiden: das ganze
+Projekt); die anderen Blöcke behalten ihre Seiten, und feste Seiten bleiben, wie sie
+sind. `delete_report_level` löscht die Blöcke einer Ebene mit den Seiten, die sie erzeugt
+haben (`remove_report_block` entfernt einen Block und behält seine Seiten); eine
+gesperrte oder geschützte Seite verhindert es. Jeder Befehl ist ein Rückgängig-Schritt.
+Der Bereich *Auswertungsblöcke* zeigt denselben Baum, einen Block mit der Zahl seiner
+Seiten und seiner eingefrorenen, und jede Ebene hat Schaltflächen, um ihre Blöcke neu zu
+erzeugen und um sie zu löschen.
+
 ## Formulare
 
 Schriftfelder sind Listen aus Linien, Rechtecken, Texten mit Platzhaltern

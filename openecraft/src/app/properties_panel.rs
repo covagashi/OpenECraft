@@ -200,15 +200,19 @@ impl App {
                 let first = self.session.prj.pages[pi].wires.iter().find(|w| w.id == wires[0]).cloned().unwrap_or_default();
                 let (mut color, mut cs) = (first.color.clone(), first.cross_section.clone());
                 let mut wire_type = first.wire_type.clone();
+                let mut class = first.class.clone();
                 let auto = potentials::props_of_wire(&self.session.prj, &self.session.analysis.netlist, &self.session.analysis.open, first.id);
                 egui::Grid::new("wprops").num_columns(2).show(ui, |ui| {
                     potentials_ui::wire_fields(ui, potentials::Palette::of(&self.session.prj), &mut color, &mut cs, &auto);
                     ui.label(tr("Wire type"));
                     ui.text_edit_singleline(&mut wire_type);
                     ui.end_row();
+                    potentials_ui::class_field(ui, &mut class, &self.session.prj.connection_classes);
                 });
-                if color != first.color || cs != first.cross_section || wire_type != first.wire_type {
-                    out.opens.push(Open::Wires { page: page_id, wires: wires.clone(), color, cross_section: cs, wire_type });
+                let changed = |now: String, was: &String| (now != *was).then_some(now);
+                let (color, cross_section, wire_type, class) = (changed(color, &first.color), changed(cs, &first.cross_section), changed(wire_type, &first.wire_type), changed(class, &first.class));
+                if color.is_some() || cross_section.is_some() || wire_type.is_some() || class.is_some() {
+                    out.opens.push(Open::Wires { page: page_id, wires: wires.clone(), color, cross_section, wire_type, class });
                 }
                 let cables: Vec<String> = self.session.prj.cables.iter().map(|c| c.tag.clone()).collect();
                 let mut assign = None;
@@ -373,6 +377,7 @@ impl App {
                 ui.label(tr("Wire type"));
                 ui.text_edit_singleline(&mut w.wire_type);
                 ui.end_row();
+                potentials_ui::class_field(ui, &mut w.class, &self.session.prj.connection_classes);
                 ui.label(tr("From"));
                 ui.label(format!("{:.0} / {:.0}", w.a.x, w.a.y));
                 ui.end_row();
@@ -930,6 +935,11 @@ impl App {
             if tab == PropTab::Device {
                 if let Some(value) = super::report_page_ui::board_overview_row(ui, &self.session.prj, &edited.tag) {
                     out.opens.push(Open::Property { object: properties::Object::Device(edited.tag.clone()), key: "device.board_overview".to_string(), value });
+                }
+                let object = properties::Object::Device(edited.tag.clone());
+                let own = properties::stored(&self.session.prj, &object, openecraft_core::references::DEVICE_DISPLAY_PROPERTY).map(|v| v.into_owned()).unwrap_or_default();
+                if let Some(value) = super::xref_ui::display_row(ui, "devxref", &own, tr("Not set")) {
+                    out.opens.push(Open::Property { object, key: openecraft_core::references::DEVICE_DISPLAY_PROPERTY.to_string(), value });
                 }
                 if let Some((ei, _)) = openecraft_core::panel::locate(&self.session.prj, &edited.tag) {
                     let enc = self.session.prj.layout.enclosures[ei].name.clone();

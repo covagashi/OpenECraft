@@ -207,6 +207,7 @@ By cross-section (thickest first)	După secțiune (întâi cele mai groase)
 By device	După dispozitiv
 By position (top left first)	După poziție (întâi stânga sus)
 By wire number	După numărul conductorului
+CH (Switzerland)	CH (Elveția)
 CPU	CPU
 Cable bridge	Pod de cabluri
 Cable connection diagram	Schemă de conectare a cablurilor
@@ -410,6 +411,7 @@ Cover sheet, single-line overview, schematic pages, bill of materials, enclosure
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	Pagină de copertă, cuprins, pagini de schemă cu funcție și loc de montare, listă de dispozitive, listă de materiale, scheme de borne și de cabluri
 Create projects	Creare proiecte
 Creation date	Data creării
+Cross reference display	Afișarea referințelor încrucișate
 Cross-section of the motor circuit	Secțiunea circuitului motorului
 Cross-section {} carries {} A, less than the {} A of {}	Secțiunea {} suportă {} A, mai puțin decât cei {} A ai lui {}
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	Încrucișarea de pe pagina {} nu se potrivește firelor sale: are nevoie de un fir în toate cele patru direcții și niciun punct de conexiune acolo
@@ -1185,6 +1187,7 @@ Mounting site	Locul montării
 Mounting type	Mod de fixare
 Multi-line text	Text pe mai multe rânduri
 N terminal	Bornă N
+N terminal, square (CH)	Bornă N, pătrată (CH)
 NC contact (NFPA)	Contact normal închis (NFPA)
 NC contact K (GOST)	Contact NÎ K (GOST)
 NC contact KA (GB)	Contact NÎ KA (GB)
@@ -1246,6 +1249,7 @@ No page or page item with id {}	Nu există nicio pagină sau element de pagină 
 No pin {} on plug {}	Niciun pin {} pe conectorul {}
 No plugs	Niciun conector
 No reference drawing {} on the page	Niciun desen de referință {} pe pagină
+No report block at or below {}	Niciun bloc de raport pe sau sub {}
 No room has luminaires or asks for light	Nicio încăpere nu are corpuri de iluminat sau nu cere lumină
 No routed wire, cable or tube {}	Niciun conductor, cablu sau tub pozat {}
 No segment template named {}	Niciun șablon de segment cu numele {}
@@ -1382,6 +1386,7 @@ PDM	PDM
 PDM documents and metadata (JSON)	Documente și metadate PDM (JSON)
 PE	PE
 PE terminal	Bornă PE
+PE terminal, square (CH)	Bornă PE, pătrată (CH)
 PFHd	PFHd
 PFHd (1/h)	PFHd (1/h)
 PLC analog input	Intrare analogică PLC
@@ -2060,6 +2065,7 @@ Terminal parts	Articole capete
 Terminal strip data of {} without terminals	Date de șir de borne pentru {} fără borne
 Terminal strip overview	Prezentare șiruri de borne
 Terminal strips and PLC addresses	Șiruri de borne și adrese PLC
+Terminal, square (CH)	Bornă, pătrată (CH)
 Termination (from)	Terminație (de la)
 Termination (to)	Terminație (la)
 Text file	Fișier text
@@ -2163,6 +2169,7 @@ The project file {} is missing	Fișierul de proiect {} lipsește
 The project folder holds a backup of {}: {}	Folderul proiectului conține o copie de rezervă din {}: {}
 The project folder is too large for the daily backup (more than {} MB)	Folderul proiectului este prea mare pentru copia de rezervă zilnică (peste {} MB)
 The project has no panel layout	Proiectul nu are amplasare în tablou
+The project has no report blocks	Proiectul nu are blocuri de raport
 The project is in file format {}, written by a newer version of OpenECraft; this version ({}) opens file formats up to {}. Update OpenECraft to open it.	Proiectul este în formatul de fișier {}, scris de o versiune mai nouă a OpenECraft; această versiune ({}) deschide formate de fișier până la {}. Actualizați OpenECraft pentru a-l deschide.
 The project is in the older file format {}: upgrade it first	Proiectul are formatul de fișier mai vechi {}: convertiți-l mai întâi
 The project name must not contain these characters: {}	Numele proiectului nu trebuie să conțină aceste caractere: {}
@@ -2408,6 +2415,7 @@ Wire list (panel routing)	Listă de conductoare (pozare în tablou)
 Wire marker	Marcaj de conductor
 Wire no.	Nr. conductor
 Wire number {} is used for {} different potentials	Numărul de conductor {} este folosit pentru {} potențiale diferite
+Wire refers to unknown connection class {}	Conexiunea se referă la clasa de conexiune necunoscută {}
 Wire {} – {} changed after it was wired	Conductorul {} – {} a fost modificat după cablare
 Wires at connection points	Conductoare la punctele de conexiune
 Wires, cable symbols, connection definitions and cable definitions bound to the cable of their tag	Conductoare, simboluri de cablu, definiții de conexiune și definiții de cablu legate de cablul identificatorului lor
@@ -2438,6 +2446,7 @@ added	adăugat
 and {} more parts	și încă {} articole
 and {} more task areas	și încă {} zone de lucru
 auto: {} (cable {})	auto: {} (cablu {})
+auto: {} (connection class {})	auto: {} (clasa de conexiune {})
 auto: {} (potential {})	auto: {} (potențial {})
 auto: {} (project default)	auto: {} (implicit proiect)
 back-up {}	protecție de rezervă {}

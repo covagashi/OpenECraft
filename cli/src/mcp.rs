@@ -147,6 +147,16 @@ impl Host for Cli<'_> {
         if let Some(root) = self.0.mcp_root.clone() {
             anchor(&root, name, &mut args);
             confine(&root, name, &args)?;
+            // The commands of a batch name their files as they would alone.
+            if name == openecraft_api::output::BATCH.name {
+                for step in args.get_mut("steps").and_then(Value::as_array_mut).into_iter().flatten() {
+                    let command = step.get("command").and_then(Value::as_str).unwrap_or_default().to_string();
+                    if let Some(step_args) = step.get_mut("args").and_then(Value::as_object_mut) {
+                        anchor(&root, &command, step_args);
+                        confine(&root, &command, step_args)?;
+                    }
+                }
+            }
         }
         tools::call(self.0, tool, &args)
     }

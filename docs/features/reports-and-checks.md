@@ -104,6 +104,20 @@ every change; other report blocks with *Follows the project* too. Its pages stay
 they are when they are moved (e.g. the page of a board into the section of its floor);
 new pages come after the page before them.
 
+**Report blocks by structure level**: the function (`=`) and location (`+`) a report
+block gives its pages place it in the structure. `list_report_tree` lists the blocks as
+a tree by these levels (function levels first, `=A1` above `=A1.P2`, then locations, in
+the order of the structure management) with their pages; fixed pages output from
+another project are marked `frozen`, those of a block this project does not have stand at
+the level of their own structure. `update_report_level` generates the pages of the
+blocks at a level and below it again (`--function A1`: `=A1` and `=A1.P2`, not `=A10`;
+`--location` narrows it, neither: the whole project); the other blocks keep their pages
+and fixed pages stay as they are. `delete_report_level` deletes the blocks of a level
+with the pages they generated (`remove_report_block` removes one block and keeps its
+pages); a locked or protected page refuses it. Each is one undo step. The *Report
+blocks* pane shows the same tree, a block with the number of its pages and of its frozen
+ones, and each level has buttons to generate its blocks again and to delete them.
+
 ## Forms
 
 Title blocks are lists of lines, rectangles, texts with placeholders

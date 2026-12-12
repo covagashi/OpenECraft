@@ -8,6 +8,7 @@
 3D model	3D-model
 3D routing	3D-føring
 3D view	3D-visning
+A connection class needs a name	En forbindelsesklasse skal have et navn
 A luminaire is calculated from its luminous flux alone: give its part a light distribution	En armatur beregnes kun ud fra sin lysstrøm: giv dens artikel en lysfordeling
 A motion named {} already exists	En bevægelse med navnet {} findes allerede
 A routing path needs {} points at least	En føringsvej kræver mindst {} punkter
@@ -116,6 +117,8 @@ Configurator	Konfigurator
 Connect	Forbind
 Connected to	Forbundet med
 Connecting…	Opretter forbindelse…
+Connection class	Forbindelsesklasse
+Connection class {} already exists	Forbindelsesklassen {} findes allerede
 Connection point	Tilslutningspunkt
 Connection points	Tilslutningspunkter
 Connections	Forbindelser
@@ -757,6 +760,7 @@ Start page	Startside
 Started	Startet
 State	Tilstand
 Status	Status
+Step {} of the batch ({}) failed, the batch was taken back: {}	Trin {} i batchen ({}) mislykkedes, batchen blev taget tilbage: {}
 Stop	Stop
 String	Streng
 Strip	Klemrække

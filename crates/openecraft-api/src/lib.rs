@@ -18,7 +18,7 @@ pub mod params {
     pub use openecraft_core::params::*;
 }
 
-pub use host::{accepted_check, run_check, run_checks, run_checks_in, run_checks_until, Loaded, Origin, Plugins, PLUGIN_PATH_VAR, START_REVISION};
+pub use host::{accepted_check, run_check, run_checks, Batch, run_checks_in, run_checks_until, Loaded, Origin, Plugins, PLUGIN_PATH_VAR, START_REVISION};
 pub use openecraft_core::ext::{title, Check, CheckRun, Command, Effect, Export, Exported, Exporter, Imported, Importer, LetterScheme, Merger, Prompt, Reads, Registry, Report, RunScope, Scope};
 pub use openecraft_core::charset::{Changed, Charset};
 pub use openecraft_core::engine::Ctx;
