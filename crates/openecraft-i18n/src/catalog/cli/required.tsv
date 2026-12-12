@@ -350,6 +350,7 @@ Text to replace	Zu ersetzender Text	Texte à remplacer	Texto a reemplazar
 Text to search for	Zu suchender Text	Texte à rechercher	Texto a buscar
 The catalog needs a name	Der Katalog braucht einen Namen	Le catalogue doit avoir un nom	El catálogo necesita un nombre
 The change could not be made an undo step and was not made	Die Änderung konnte nicht als Schritt zum Rückgängigmachen aufgezeichnet werden und wurde nicht ausgeführt	La modification n'a pas pu devenir une étape d'annulation et n'a pas été faite	El cambio no pudo convertirse en un paso para deshacer y no se hizo
+The changes are kept in the operation journal and written to the files of the project later: {}	Die Änderungen bleiben im Operationsjournal und werden später in die Dateien des Projekts geschrieben: {}	Les modifications sont conservées dans le journal des transactions et écrites plus tard dans les fichiers du projet : {}	Los cambios se conservan en el diario de operaciones y se escriben más tarde en los archivos del proyecto: {}
 The file has {} pages	Die Datei hat {} Seiten	Le fichier a {} pages	El archivo tiene {} páginas
 The folder has no EPLAN window macros	Der Ordner enthält keine EPLAN-Fenstermakros	Le dossier ne contient aucune macro de fenêtre EPLAN	La carpeta no contiene macros de ventana EPLAN
 The history of the project folder cannot be written: {}	Der Verlauf des Projektordners kann nicht geschrieben werden: {}	L'historique du dossier de projet ne peut pas être écrit : {}	No se puede escribir el historial de la carpeta del proyecto: {}

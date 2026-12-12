@@ -21,6 +21,8 @@ use openecraft_session::copies::{self, CopyNotice};
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};
 
+mod hosting;
+
 /// Whether a project of an older file format may be written over in the current format.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Upgrade {
@@ -84,6 +86,16 @@ pub struct Session {
     sent: u64,
     /// Why the host refused the last steps, for the answer of the tool ([`Session::commit`]).
     refused: Option<String>,
+    /// Whether this run hosts a project folder no other program hosts ([`hosting`]): the MCP
+    /// server, which stays; a one-shot command line run writes the folder alone instead.
+    pub hosts: bool,
+    /// The project folder this run hosts ([`hosting`]).
+    hosting: Option<hosting::Hosting>,
+    /// Wakes the loop of the MCP server for a request of another program ([`Session::set_wake`]).
+    wake: Option<local::Wake>,
+    /// When the folder this run hosts is folded: after the first without a step, after at
+    /// most the second of steps that keep coming.
+    fold_times: (std::time::Duration, std::time::Duration),
     pub server: Server,
     pub vault: Vault,
     /// Built-in plugins; the command line adds the external ones (see `main`).
@@ -131,6 +143,10 @@ impl Session {
             host: None,
             sent: 0,
             refused: None,
+            hosts: false,
+            hosting: None,
+            wake: None,
+            fold_times: hosting::FOLD_TIMES,
             server,
             vault,
             plugins,
@@ -251,6 +267,8 @@ impl Session {
 
     /// Like [`Session::replace`], with the files of a split project as they were read.
     fn replace_tracked(&mut self, mut prj: Project, path: Option<PathBuf>, tracked: Option<folder::Tracked>) {
+        // The folder this run hosts takes what it lacks before the project goes.
+        self.leave_hosting();
         prj.normalize();
         self.forget_parts_index();
         self.rows_checked = false;
@@ -293,6 +311,8 @@ impl Session {
     /// fold left ([`replay_journal`]): the next write puts them into the files. The lines of
     /// a program that has the folder open now are its own to fold and stay as they are.
     pub fn open_as(&mut self, path: &str, upgrade: Upgrade) -> Result<Conversion, String> {
+        // A folder this run hosts is let go first: opened again, the run must not ask itself to fold.
+        self.leave_hosting();
         self.changed.clear();
         let file = PathBuf::from(path);
         let (conv, is_archive) = if folder::is_index(&file) {
@@ -337,6 +357,8 @@ impl Session {
         if conv.converted() && !is_archive {
             self.older = Some(Older { path: file, conv: conv.clone(), upgrade });
         }
+        // An MCP server hosts a folder no other program has open.
+        self.host_folder(self.last_step());
         Ok(conv)
     }
 
@@ -404,6 +426,16 @@ impl Session {
                 self.host = None;
             }
         }
+        if self.hosting.is_some() {
+            let own = self.path.clone().ok_or_else(no_project)?;
+            // The folder this run hosts: its journal is folded into the files.
+            if path.is_none_or(|p| same_file(Path::new(p), &own)) {
+                self.fold_now()?;
+                return Ok(own);
+            }
+            // Saved elsewhere: this folder gets what it lacks first.
+            self.leave_hosting();
+        }
         // Devices placed in any way get their hidden id in the file: on a copy, which becomes the project once it is
         // written. A project whose devices all have their ids is written as it is.
         let synced = match self.project()?.complete() {
@@ -460,6 +492,8 @@ impl Session {
                 self.path = Some(path.clone());
                 self.work_on_copy();
             }
+            // An MCP server hosts the folder it saved to.
+            self.host_folder(self.last_step());
             return Ok(path);
         }
         if !folder::is_index(&path) {
@@ -510,6 +544,16 @@ impl Session {
             if self.host.is_some() {
                 return;
             }
+        }
+        // The folder this run hosts: a line of its journal now, the files in a fold.
+        if self.hosting.is_some() {
+            self.journal_steps();
+            if self.fold_due_in() == Some(std::time::Duration::ZERO) {
+                if let Err(e) = self.fold() {
+                    self.warnings.push(e);
+                }
+            }
+            return;
         }
         let (Some(path), Some(prj), Some(saved)) = (self.path.as_ref().filter(|p| layout::is_manifest(p) && p.is_file()), &self.project, &self.saved) else { return };
         if prj == saved {
@@ -613,6 +657,8 @@ impl Session {
                 self.host = None;
                 self.historied = self.sent;
                 self.take_over_folder();
+                // An MCP server hosts the folder now: the steps the host did not take are lines of its journal.
+                self.host_folder(self.sent);
                 Ok(())
             }
             Ok(local::Join::Joined(client)) if client.host != before.host => {
@@ -782,7 +828,9 @@ impl Session {
 
     /// The project has changes that are not in its file.
     pub fn unsaved(&self) -> bool {
-        self.project.is_some() && self.saved != self.project
+        // The folder this run hosts has every step in its journal: the files follow in a fold.
+        let journaled = self.hosting_unsafe() == Some(false);
+        self.project.is_some() && self.saved != self.project && !journaled
     }
 
     /// The command line has no session: changes are written back to the project file
@@ -894,6 +942,13 @@ impl Session {
         let refused = h.redo(prj);
         self.write_folder();
         refused.map_or(Ok(can), Err).and_then(|can| self.host_refused().map(|()| can))
+    }
+}
+
+impl Drop for Session {
+    /// The folder this run hosts gets what it lacks, and a guest takes it over.
+    fn drop(&mut self) {
+        self.leave_hosting();
     }
 }
 

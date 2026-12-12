@@ -163,22 +163,68 @@ impl Host for Cli<'_> {
     }
 }
 
-pub fn serve(session: &mut Session, input: impl BufRead, mut output: impl Write) -> Result<(), String> {
+/// What the loop of the server hears: a message, the end of the input, or a request of
+/// another program to the project folder this server hosts.
+enum Heard {
+    Line(Result<String, String>),
+    End,
+    Wake,
+}
+
+/// The longest wait of the loop for a message while nothing is due.
+const WAIT: std::time::Duration = std::time::Duration::from_secs(1);
+
+/// Answers the messages of `input` on `output` until the input ends. The input is read on a
+/// thread of its own, so that between the messages, while the agent thinks, the server hosts
+/// the project folder it opened for the other programs on this computer: it answers their
+/// requests and folds its journal into the files when it is time (`Session::between_calls`).
+/// A request that arrives during a tool call is answered after it. At the end the folder
+/// gets what it lacks and another program may take it over.
+pub fn serve(session: &mut Session, input: impl BufRead + Send + 'static, mut output: impl Write) -> Result<(), String> {
     session.origin = openecraft_core::engine::Origin::Mcp;
-    for line in input.lines() {
-        let line = line.map_err(|e| e.to_string())?;
-        if line.trim().is_empty() {
-            continue;
+    session.hosts = true;
+    let (tx, heard) = std::sync::mpsc::channel();
+    let waker = tx.clone();
+    session.set_wake(std::sync::Arc::new(move || _ = waker.send(Heard::Wake)));
+    std::thread::Builder::new()
+        .name("mcp-input".into())
+        .spawn(move || {
+            for line in input.lines() {
+                if tx.send(Heard::Line(line.map_err(|e| e.to_string()))).is_err() {
+                    return;
+                }
+            }
+            _ = tx.send(Heard::End);
+        })
+        .map_err(|e| e.to_string())?;
+    let result = answer_messages(session, &heard, &mut output);
+    session.close_folder();
+    result
+}
+
+fn answer_messages(session: &mut Session, heard: &std::sync::mpsc::Receiver<Heard>, output: &mut impl Write) -> Result<(), String> {
+    loop {
+        let wait = session.fold_due_in().map_or(WAIT, |due| due.min(WAIT));
+        match heard.recv_timeout(wait) {
+            Ok(Heard::Line(line)) => {
+                let line = line?;
+                if !line.trim().is_empty() {
+                    let reply = match serde_json::from_str::<Value>(&line) {
+                        Ok(msg) => handle(session, &msg),
+                        Err(e) => Some(mcp::error(Value::Null, -32700, &format!("parse error: {e}"))),
+                    };
+                    if let Some(reply) = reply {
+                        writeln!(output, "{reply}").and_then(|_| output.flush()).map_err(|e| e.to_string())?;
+                    }
+                }
+            }
+            Ok(Heard::End) | Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => return Ok(()),
+            Ok(Heard::Wake) | Err(std::sync::mpsc::RecvTimeoutError::Timeout) => {}
         }
-        let reply = match serde_json::from_str::<Value>(&line) {
-            Ok(msg) => handle(session, &msg),
-            Err(e) => Some(mcp::error(Value::Null, -32700, &format!("parse error: {e}"))),
-        };
-        if let Some(reply) = reply {
-            writeln!(output, "{reply}").and_then(|_| output.flush()).map_err(|e| e.to_string())?;
+        if let Some(why) = session.between_calls() {
+            eprintln!("{}", openecraft_i18n::tr_fmt!("The changes are kept in the operation journal and written to the files of the project later: {}", why));
         }
     }
-    Ok(())
 }
 
 /// Answer to one message; `None` for notifications and responses.

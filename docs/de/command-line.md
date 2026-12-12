@@ -339,6 +339,21 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   exec openecraft-cli fold_journal --path plant
   ```
 
+- **Ein MCP-Server als Host.** Ein MCP-Server (`openecraft-cli mcp`), der einen
+  Projektordner öffnet, den kein anderes Programm geöffnet hat, ist dessen Host wie der
+  Editor: Jeder Schritt eines Werkzeugs ist sofort eine Zeile seines eigenen
+  Operationsjournals, und die Dateien folgen nach 2 s ohne Schritt, nach höchstens 10 s
+  fortlaufender Schritte, wenn ein anderes Programm darum bittet, bei `save_project` und
+  wenn der Server endet. Während der Agent nachdenkt, beantwortet der Server die anderen
+  Programme: Ein Lauf der Kommandozeile oder ein zweiter MCP-Server, der den Ordner
+  öffnet, tritt ihm bei, ein Editor, der ihn öffnet, folgt ihm und zeigt die Änderungen
+  des Agenten sofort, und `fold_journal` des Pre-commit-Hooks erreicht ihn. Eine Anfrage,
+  die während eines Werkzeugaufrufs eintrifft, wird danach beantwortet. Endet der Server,
+  schreibt er die Dateien, und ein Editor, der ihm folgt, übernimmt den Ordner; wird er
+  abgebrochen, spielt der Editor oder das nächste Programm sein Journal ab, sodass nichts
+  verloren geht. Ein einmaliger Lauf der Kommandozeile ist nie Host: Er schreibt die
+  Dateien, bevor er endet.
+
 - **IDs neuer Objekte.** Jeder Computer, der ein geteiltes Projekt oder einen
   Projektordner bearbeitet, erzeugt seine Objekte unter einer eigenen Clientnummer,
   sodass zwei Personen, die auf ihren Zweigen Objekte hinzufügen, ihnen nicht dieselben

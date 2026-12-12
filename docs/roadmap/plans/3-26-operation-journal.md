@@ -182,7 +182,8 @@ are left to 3.15 (`history::check` and `history::read` are there for it).
   ([collaboration.md](../../architecture/collaboration.md#several-programs-on-one-computer)). Amended with PR 5a:
   the editor hosts and a command line or MCP run joins it. Amended with PR 5b: a second editor joins as a guest
   and takes over when the host closes or is killed; a long-lived MCP server or command line run that hosts is
-  left for later.
+  left for later. Amended with PR 5c: an MCP server that opens a folder no program hosts is its host, with a
+  journal of its own, and answers the other programs between its tool calls; a one-shot command line run does not host.
 - **Git:** the pre-commit hook asks a running editor, through `.session`, to fold before the commit; if no editor
   answers and `journal/` holds unfolded transactions, the commit is refused with a message. A `git pull` or branch
   switch is a replay over changed files.
@@ -266,6 +267,30 @@ certificate and the host-only journal flushed to the share per transaction throu
 the servers and NAS of ADR 0008); the saves staged in `.save/<n>/`; the hook installed by the editor (3.29); the
 browser (OPFS through a worker, host and client tabs through a channel of the browser, tests in the web build);
 the dialog per property for a refused or conflicting transaction.
+
+Amended with PR 5c: **an MCP server as the host.** An MCP server (`openecraft-cli mcp`) that opens a project folder
+no program hosts holds it as the editor does (`cli/src/session/hosting.rs`): a journal of its own (`Journal::open`)
+takes every step of its history at once (undo and redo as such), published to the guests and flushed first while
+one follows; the files follow in a fold of what the run's project and the files differ in (the run has no change
+sets of the editor's history yet), with the folded number, the folded segments to the history and the replayed
+ones dropped, after the fold times of decision 2, on a request, on `save_project`, when the server opens another
+project or saves elsewhere and when it ends; a failed fold is tried again after 1 s, doubled up to 30 s. Its
+input is read on a thread of its own, so that the loop of the server answers the requests of the other programs
+(`Session::serve_clients`: a fold, a transaction applied as a step of its history from the sender's origin)
+between the messages, woken by the listener; one that arrives during a tool call waits for its end (the
+listener's 60 s before a request not taken is withdrawn). A command line run or a second MCP server joins it as
+before, an editor follows it as a guest (PR 5b), and a second MCP server that joined it hosts the folder when it
+ends (`rejoin`: the steps the host never took are its first lines). When the server ends it answers the guests of
+this program, folds and lets go of the journal and then the lock; killed, its journal is replayed by the guest
+that takes over. `fold_journal` of the server itself folds directly instead of asking its own listener. A one-shot
+command line run does not host: it writes the folder before it ends, and a host for the length of one command
+would only make the next program wait for it. Tests: the MCP server hosts and a one-shot run does not, an MCP
+host and an editor guest (each edit once, in order, the undo of each side), the guest takes over when the host
+ends and when it is killed (nothing lost), a second MCP server joins and hosts after the first ended, a request
+during a tool call is answered after it, the fold of the pre-commit hook through the loop of a server waiting for
+its agent. Still left for later: a joined MCP server does not follow the host's changes between its tool calls
+(it reads them again when a step is refused); the folds compare the whole project; an edit a guest makes before
+its first read of the files after the host's fold is no undo step of it (the read replaces its undo states, PR 5b).
 
 **PR 6 (S). Benchmark.** Save cost at 500, 2,000 and 5,000 pages before and after; results into
 [storage.md](../../architecture/storage.md#speed-of-the-storage-layer). Done-when 3.

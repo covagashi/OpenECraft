@@ -62,10 +62,14 @@ pub static TOOLS: &[Tool] = &[
 ];
 
 /// Folds the journal of a project folder before a commit of git ([`openecraft_core::store::local::fold_before_commit`]).
-fn fold_journal(_: &mut Session, a: &Args) -> Result<Value, String> {
+fn fold_journal(s: &mut Session, a: &Args) -> Result<Value, String> {
     let path = Path::new(a.str("path").unwrap_or("."));
     // A split project has no journal: nothing waits.
     let on = OnDisk::named(path)?;
+    // The folder this MCP server hosts: it folds itself, it cannot answer its own request.
+    if let Some(folded) = s.fold_hosted(&on.dir) {
+        return Ok(json!({ "folded": folded? }));
+    }
     let seq = openecraft_core::store::local::fold_before_commit(&fsys::Native, &on.dir)?;
     Ok(json!({ "folded": seq }))
 }

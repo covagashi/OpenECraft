@@ -337,6 +337,20 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   exec openecraft-cli fold_journal --path plant
   ```
 
+- **Un serveur MCP comme hôte.** Un serveur MCP (`openecraft-cli mcp`) qui ouvre un
+  dossier de projet qu'aucun autre programme n'a ouvert en est l'hôte, comme l'éditeur :
+  chaque étape d'un outil est aussitôt une ligne de son propre journal des transactions,
+  et les fichiers suivent après 2 s sans étape, après au plus 10 s d'étapes continues,
+  quand un autre programme le demande, à `save_project` et quand le serveur s'arrête.
+  Pendant que l'agent réfléchit, le serveur répond aux autres programmes : une exécution
+  de la ligne de commande ou un second serveur MCP qui ouvre le dossier le rejoint, un
+  éditeur qui l'ouvre le suit et affiche aussitôt les modifications de l'agent, et le
+  `fold_journal` du hook pre-commit l'atteint. Une demande qui arrive pendant l'appel d'un
+  outil reçoit sa réponse après lui. Quand le serveur s'arrête, il écrit les fichiers, et
+  un éditeur qui le suit reprend le dossier ; quand il est tué, l'éditeur ou le programme
+  suivant rejoue son journal, de sorte que rien n'est perdu. Une exécution unique de la
+  ligne de commande n'est jamais hôte : elle écrit les fichiers avant de se terminer.
+
 - **Identifiants des nouveaux objets.** Chaque ordinateur qui modifie un projet fractionné
   ou un dossier de projet crée ses objets sous un numéro de client qui lui est propre, de
   sorte que deux personnes qui ajoutent des objets sur leurs branches ne leur donnent pas
