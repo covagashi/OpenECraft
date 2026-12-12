@@ -12,6 +12,8 @@
 //! switching state: capacitors and electronics are not simulated. The cores of the
 //! cables have their resistance ([`leads`]). The fluid power plans have their pressures
 //! and flows ([`pressure`]), which move the cylinders.
+//! A path without resistance between different voltages is a short circuit
+//! ([`short`]), told with the devices that make it.
 //! The voltages decide what the coils do next, after their pick-up and drop-out times.
 //!
 //! Values without data in the project (the power of a lamp without a part) are
@@ -37,6 +39,7 @@ mod ratings;
 pub mod reports;
 mod run;
 pub mod scenario;
+pub mod short;
 pub mod snapshot;
 mod solve;
 pub mod st;
@@ -49,6 +52,7 @@ pub use models::{Declared, Model};
 pub use phasor::Phasor;
 pub use ratings::{Assumed, Assumption};
 pub use run::{Event, Run};
+pub use short::Short;
 
 /// Sets of nodes that are connected.
 pub(crate) struct Uf {

@@ -67,6 +67,7 @@ pub mod installation_ui;
 pub mod harness_ui;
 pub mod integration_ui;
 pub mod languages_ui;
+pub mod lighting_ui;
 pub mod config_ui;
 pub mod templates_ui;
 pub mod wizard_ui;
@@ -364,6 +365,17 @@ pub fn edit_copy(session: &mut Session, command: &str, f: impl FnOnce(&mut Proje
     edit_copy_as(session, openecraft_core::engine::Origin::Editor, command, f)
 }
 
+/// Changes the open project by `f` as one undo step named `command` ([`edit_copy`]) and gives what `f` gave. When `f`
+/// fails nothing changes and no step is made.
+pub fn edit_step<R>(session: &mut Session, command: &str, f: impl FnOnce(&mut Project) -> Result<R, String>) -> Result<R, String> {
+    let mut out = None;
+    edit_copy(session, command, |prj| {
+        out = Some(f(prj)?);
+        Ok(())
+    })?;
+    Ok(out.expect("the change ran"))
+}
+
 /// Like [`edit_copy`] for a change made by `origin` (an AI agent: `Origin::Mcp`).
 pub fn edit_copy_as(session: &mut Session, origin: openecraft_core::engine::Origin, command: &str, f: impl FnOnce(&mut Project) -> Result<(), String>) -> Result<(), String> {
     session.edit_typed(origin, command, |prj| {
@@ -372,6 +384,93 @@ pub fn edit_copy_as(session: &mut Session, origin: openecraft_core::engine::Orig
         next.follow_library_ids(prj);
         Ok(openecraft_core::engine::diff(prj, &next))
     })
+}
+
+/// Changes a copy of the project by `f` and keeps the ops of the difference open: they become
+/// one undo step when the gesture ends, every call of the same gesture adding to them. What
+/// `f` refuses changes nothing.
+pub fn open_copy(session: &mut Session, f: impl FnOnce(&mut Project) -> Result<(), String>) -> Result<(), String> {
+    let mut next = Project::clone(&session.prj);
+    f(&mut next)?;
+    open_changes(session, &next)
+}
+
+/// The difference of `next`, a changed copy of the project, as ops that stay open (see [`open_copy`]): for a view that
+/// draws on the copy while it reads the rest of the session.
+pub fn open_changes(session: &mut Session, next: &Project) -> Result<(), String> {
+    let mut ops = openecraft_core::engine::diff(&session.prj, next);
+    // A value that is not a number is never `==` to itself: an op that changes nothing by value (NaN for NaN) is dropped,
+    // so that a project holding one is not changed, nor refused, every frame.
+    ops.retain(|op| serde_json::to_value(op).ok() != serde_json::to_value(op.inverse()).ok());
+    if ops.is_empty() {
+        return Ok(());
+    }
+    session.apply_ops(ops.into_iter().map(openecraft_core::engine::Op::Typed).collect()).map_err(|e| e.to_string())
+}
+
+/// Whether the user may have changed something in this frame: input came (a key, the pointer moved or is down, a file
+/// is dragged or dropped). A frame without it, a repaint, changes nothing.
+pub fn frame_may_edit(ctx: &egui::Context) -> bool {
+    ctx.input(|i| !i.events.is_empty() || i.pointer.any_down() || !i.raw.dropped_files.is_empty() || !i.raw.hovered_files.is_empty())
+}
+
+/// [`frame_may_edit`] for a view drawn in `rect`: the pointer is over it or was pressed in it (also in the frame that
+/// releases it, wherever the drag ends), a key goes to a widget of it or a file is dragged. Moving the pointer over
+/// another view, or clicking there, changes nothing in this one. While a popup is open (a menu, a context menu, a combo
+/// box) any input counts: it is drawn beyond the view's rectangle, and a click on one of its entries may edit the view.
+pub fn view_may_edit(ctx: &egui::Context, rect: egui::Rect) -> bool {
+    let focused = ctx.memory(|m| m.focused()).and_then(|id| ctx.read_response(id)).is_some_and(|r| rect.intersects(r.rect));
+    // Read before the view draws: the popup an entry was clicked in this frame still counts as open.
+    let popup = egui::Popup::is_any_open(ctx);
+    // Where the last press began: the frame that releases the button no longer knows it.
+    let pressed_at = egui::Id::unique("view_may_edit_press");
+    if let Some(origin) = ctx.input(|i| i.pointer.press_origin()) {
+        ctx.data_mut(|d| d.insert_temp(pressed_at, origin));
+    }
+    let pressed = ctx.data(|d| d.get_temp::<egui::Pos2>(pressed_at));
+    ctx.input(|i| {
+        let at = |p: Option<egui::Pos2>| p.is_some_and(|p| rect.contains(p));
+        let keys = i.events.iter().any(|e| matches!(e, egui::Event::Key { .. } | egui::Event::Text(_) | egui::Event::Paste(_) | egui::Event::Copy | egui::Event::Cut));
+        let pointer = at(i.pointer.latest_pos()) && (!i.events.is_empty() || i.pointer.any_down());
+        let released = i.pointer.any_released() && at(pressed);
+        let in_popup = popup && (!i.events.is_empty() || i.pointer.any_down());
+        pointer || at(i.pointer.press_origin()) || released || in_popup || (keys && focused) || !i.raw.dropped_files.is_empty() || !i.raw.hovered_files.is_empty()
+    })
+}
+
+/// A copy of the project for the views that write through `&mut Project` (panel layout, parts management), kept while
+/// the project's generation (`Prj::generation`) stays: it is cloned again only when the project changed.
+/// A view that may edit in this frame makes what it changed on the copy an open edit ([`open_changes`]); the others
+/// compare nothing. The generation is exact, so a copy is never compared once the project changed: no old data is written.
+#[derive(Default)]
+pub struct ViewCopy {
+    /// The generation of the project the copy is.
+    generation: Option<u64>,
+    prj: Project,
+}
+
+impl ViewCopy {
+    /// The copy to draw on, the project as it is now.
+    pub fn get(&mut self, session: &Session) -> &mut Project {
+        let generation = session.prj.generation();
+        if self.generation != Some(generation) {
+            openecraft_core::engine::stats::cloned_project();
+            self.prj = Project::clone(&session.prj);
+            self.generation = Some(generation);
+        }
+        &mut self.prj
+    }
+
+    /// After drawing on [`ViewCopy::get`]: what the view changed, when it `may_edit`, as an open edit. The copy is then
+    /// the project again; a refused edit changes nothing and the next frame takes a fresh copy.
+    pub fn finish(&mut self, session: &mut Session, may_edit: bool) -> Result<(), String> {
+        if !may_edit || self.generation != Some(session.prj.generation()) {
+            return Ok(());
+        }
+        let done = open_changes(session, &self.prj);
+        self.generation = done.is_ok().then(|| session.prj.generation());
+        done
+    }
 }
 
 /// Why a click on a row that no longer holds what the pane showed does nothing.

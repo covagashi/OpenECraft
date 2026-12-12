@@ -276,7 +276,7 @@ fn marking_schemes(prj: &Project, _: &Args) -> Result<Value, String> {
 
 fn set_marking_scheme(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
-        let name = a.req("name").trim().to_string();
+        let name = scheme_name(prj, a.req("name"));
         if name.is_empty() {
             return Err(tr_fmt!("Parameter {} has the wrong type", "name"));
         }
@@ -334,10 +334,16 @@ fn set_marking_scheme(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     })
 }
 
+/// The labeling scheme `raw` names: a project scheme of that name as stored (one with blanks around it, typed or
+/// from an old file), else the trimmed name.
+fn scheme_name(prj: &Project, raw: &str) -> String {
+    if prj.marking.schemes.iter().any(|s| s.name == raw) { raw.to_string() } else { raw.trim().to_string() }
+}
+
 fn move_marking_column(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
-        let name = match a.str("name").map(str::trim).filter(|n| !n.is_empty()) {
-            Some(n) => n.to_string(),
+        let name = match a.str("name").map(|n| scheme_name(prj, n)).filter(|n| !n.is_empty()) {
+            Some(n) => n,
             None => marking::scheme(&prj.marking, None).map(|s| s.name).unwrap_or_default(),
         };
         let column = |c: &str| marking::Column::parse(c).ok_or_else(|| tr_fmt!("Unknown column: {}", c));

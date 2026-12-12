@@ -5,9 +5,11 @@
 //! meshes) and – in metres – Parasolid XT (faceted solid bodies).
 
 mod ifc;
+mod ifc_rooms;
 mod iges;
 
 pub use ifc::ifc;
+pub use ifc_rooms::rooms_ifc;
 pub use iges::iges;
 
 use openecraft_core::export3d::{scene, EnclosureScene, Solid};

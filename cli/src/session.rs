@@ -142,32 +142,16 @@ impl Session {
         Ok(openecraft_session::session::analyse(prj, &mut self.queries, None, plugins.reports().cloned(), |p, a, q| plugins.check_in(q, p, a), &|_| {}))
     }
 
-    /// Writes to the project without naming the change; `commit` finds it by comparison.
-    /// The conventions test counts the calls (`legacy_writes.txt`).
-    pub fn legacy_mut(&mut self) -> Result<&mut Project, String> {
-        self.project.as_mut().ok_or_else(no_project)
-    }
-
     /// Whether the project is a project folder (its path is a manifest).
     fn is_folder(&self) -> bool {
         self.path.as_deref().is_some_and(layout::is_manifest)
     }
 
-    /// Changes the project by `f` and commits it at once as one undo step named `command`.
+    /// Changes the project by `f` on a copy as one undo step named `command` ([`crate::tools::edit_copy`]).
     /// Only the tests write this way; the tools go through [`Session::edit_typed`].
     #[cfg(test)]
     pub fn edit<R>(&mut self, command: &str, f: impl FnOnce(&mut Project) -> R) -> Result<R, String> {
-        let (origin, folder) = (self.origin, self.is_folder());
-        let prj = self.project.as_mut().ok_or_else(no_project)?;
-        let r = f(prj);
-        fixups(prj, folder, self.history.as_ref());
-        if let Some(h) = &mut self.history {
-            if let Some(reason) = refused(h, prj, command) {
-                return Err(reason);
-            }
-            with_origin(h, origin, |h| h.track_as(prj, true, command));
-        }
-        Ok(r)
+        crate::tools::edit_copy(self, command, |p| Ok(f(p)))
     }
 
     /// Makes the copy of the open project `build` returns one undo step named `command`, made of the typed ops of what it
@@ -472,11 +456,24 @@ impl Session {
         let Some(key) = self.path.as_deref().and_then(layout::project_key) else { return };
         let Some(prj) = self.project.as_mut() else { return };
         let registered = prj.work_here(&key);
+        // The registration is no step: the committed project and the undo steps take it too, as the editor does.
+        if let Some(h) = &mut self.history {
+            let committed = h.committed();
+            if (committed.client, &committed.clients) != (prj.client, &prj.clients) {
+                let copy = prj.working_copy();
+                h.rebase(prj, |p| {
+                    let mut p = p.clone();
+                    p.go_on_as(&copy);
+                    p
+                });
+            }
+        }
         if let (true, Some(saved)) = (registered, self.saved.as_mut()) {
-            // The registration is no change of its own: the next write takes it along.
+            // Nor is it a change of its own: the next write takes it along.
             saved.clients = prj.clients.clone();
             saved.client = prj.client;
             saved.next_id = prj.next_id;
+            saved.id_floor = prj.id_floor;
         }
         self.working = Some((key, registered));
     }
@@ -623,29 +620,29 @@ impl Session {
         })
     }
 
-    /// Puts back the project as it was before a failed tool (no undo step).
-    pub fn restore(&mut self, prj: Project) {
-        if self.project.is_some() {
-            self.project = Some(prj);
+    /// The state of the history (none without a project): [`Session::take_back`] returns to it.
+    pub fn state(&self) -> Option<u64> {
+        self.history.as_ref().map(History::state)
+    }
+
+    /// Puts back the project as it was before a failed tool, at the state `state` with the project `before`: the steps
+    /// it made are undone. A tool that replaced the whole project (opened one) left no step to undo back to that state:
+    /// the one before is put back the same way, as a replacement. A tool that made no step touches nothing (the
+    /// projects are not compared: one holding a value that is no number never equals itself).
+    pub fn take_back(&mut self, state: Option<u64>, before: Project) {
+        while self.state() != state && self.can_undo() && self.undo().is_ok_and(|done| done) {}
+        if self.project.is_some() && self.state() != state && !self.can_undo() {
+            if let Some(h) = &mut self.history {
+                h.replace(&before, "take_back");
+            }
+            self.project = Some(before);
         }
     }
 
-    /// Makes the changes of the tool `command` one undo step; a change of a protected object or device
-    /// (roadmap 2.36) is taken back and its reason given.
-    pub fn commit(&mut self, command: &str) -> Result<(), String> {
-        let folder = self.is_folder();
-        if let Some(prj) = &mut self.project {
-            fixups(prj, folder, self.history.as_ref());
-        }
-        let mut result = Ok(());
-        if let (Some(h), Some(prj)) = (&mut self.history, &mut self.project) {
-            match refused(h, prj, command) {
-                Some(reason) => result = Err(reason),
-                None => _ = h.track(prj, true),
-            }
-        }
+    /// After a tool: a project folder takes its changes at once. Every change of the tool is a step of its own
+    /// ([`Session::edit_typed`], [`Session::run_command`]), so there is nothing left to record.
+    pub fn commit(&mut self) {
         self.write_folder();
-        result
     }
 
     pub fn can_undo(&self) -> bool {
@@ -672,13 +669,6 @@ impl Session {
         self.write_folder();
         refused.map_or(Ok(can), Err)
     }
-}
-
-/// Why the change of `prj` since the last step, made by `command`, is refused; `prj` is then put back to the committed project.
-fn refused(h: &History, prj: &mut Project, command: &str) -> Option<String> {
-    let reason = openecraft_core::model::protection::refused(h.committed(), prj, command)?;
-    *prj = h.committed().clone();
-    Some(reason)
 }
 
 /// Reads a project file, the index of a split project or an archive (`true`), only to read

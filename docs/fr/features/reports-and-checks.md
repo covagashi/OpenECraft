@@ -238,3 +238,14 @@ vient d'une norme plus bas dans la liste que la première qui a
 des éléments de son type, afin qu'un cadre d'une norme inférieure ne soit pas pris par
 erreur ; un élément épinglé à une norme (`pin_library_item`), General compris, est voulu et
 n'est pas signalé.
+
+**Lisibilité** (vérification `readability`, *Lisibilité des pages*) : les pages de
+schéma, de vue d'ensemble et de graphiques sont dessinées comme elles sont imprimées,
+une à la fois, et la vérification avertit là où un texte d'un élément chevauche un texte
+d'un autre (deux blocs de repère) ou se trouve sur une liaison, une ligne ou le graphisme
+d'un autre symbole. Les textes sont mesurés avec les largeurs de l'export PDF, de la
+ligne de base à la hauteur des majuscules. Les textes et les lignes d'un même élément ne
+comptent jamais les uns contre les autres : un symbole dessine les désignations de ses
+points de connexion à ses connexions et ses textes en lui-même à dessein. Le message
+nomme l'élément (son repère ou son texte) et ce qu'il rencontre : un texte, un symbole,
+un fil par son numéro ou une ligne par son emplacement ; un clic sélectionne l'élément.

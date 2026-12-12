@@ -491,6 +491,16 @@ pub fn state_json(run: &Run) -> Value {
     if !run.trips().is_empty() {
         state["trips"] = run.trips().iter().map(|t| json!({ "time": round(t.time), "device": c.devices[t.device].tag, "current": round(t.current) })).collect();
     }
+    if !run.shorts().is_empty() {
+        let short = |s: &openecraft_core::simulation::Short| {
+            let mut v = json!({ "time": round(s.time), "between": [c.nodes[s.nodes.0].name, c.nodes[s.nodes.1].name], "through": s.through(c), "present": run.shorted().iter().any(|o| o.key() == s.key()) });
+            if let Some(e) = s.source {
+                v["source"] = c.elements[e].tag.clone().into();
+            }
+            v
+        };
+        state["shorts"] = run.shorts().iter().map(short).collect();
+    }
     state
 }
 

@@ -75,6 +75,7 @@ pub mod electrofluid;
 pub mod frame;
 pub mod manufacturing;
 pub mod climate;
+pub mod lighting;
 pub mod props;
 pub mod arrangement;
 pub mod standards;
@@ -469,6 +470,11 @@ impl Default for Project {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct ProjectInfo {
+    /// The permanent ID of the project (a UUID, given when it is created; empty in older
+    /// files): with the id of an object it makes the GUID of the object in exchange files
+    /// ([`crate::objectid::guid`]).
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub id: String,
     pub name: String,
     pub description: String,
     pub company: String,
@@ -502,6 +508,7 @@ pub struct CoverLogo {
 impl Default for ProjectInfo {
     fn default() -> Self {
         ProjectInfo {
+            id: String::new(),
             name: "New project".into(),
             description: String::new(),
             company: String::new(),
@@ -628,6 +635,8 @@ pub enum ReportKind {
     RackElevation,
     PvStrings,
     InstallationCircuits,
+    /// The rooms with the light they ask for and the light their luminaires give.
+    Lighting,
     /// The identifiers and codes of the structure with their descriptions.
     StructureOverview,
     /// Cable lengths summed per cable type.
@@ -644,7 +653,7 @@ pub enum ReportKind {
 }
 
 impl ReportKind {
-    pub const ALL: [ReportKind; 55] = [
+    pub const ALL: [ReportKind; 56] = [
         ReportKind::TableOfContents,
         ReportKind::StructureOverview,
         ReportKind::DeviceList,
@@ -698,6 +707,7 @@ impl ReportKind {
         ReportKind::RackElevation,
         ReportKind::PvStrings,
         ReportKind::InstallationCircuits,
+        ReportKind::Lighting,
         ReportKind::BoardOverview,
         ReportKind::AssemblyRatings,
     ];
@@ -754,6 +764,7 @@ impl ReportKind {
             ReportKind::RackElevation => tr_const!("19-inch rack elevation"),
             ReportKind::PvStrings => tr_const!("PV strings"),
             ReportKind::InstallationCircuits => tr_const!("Installation circuits (cable lengths, voltage drop)"),
+            ReportKind::Lighting => tr_const!("Lighting of the rooms (illuminance)"),
             ReportKind::StructureOverview => tr_const!("Structure overview"),
             ReportKind::CableTotals => tr_const!("Cable totals per type"),
             ReportKind::DuctsRailsTotals => tr_const!("Duct and rail totals (stock bars)"),
@@ -820,6 +831,7 @@ impl ReportKind {
             ReportKind::RackElevation => "rack_elevation",
             ReportKind::PvStrings => "pv_strings",
             ReportKind::InstallationCircuits => "installation_circuits",
+            ReportKind::Lighting => "lighting",
             ReportKind::StructureOverview => "structure_overview",
             ReportKind::CableTotals => "cable_totals",
             ReportKind::DuctsRailsTotals => "ducts_rails_totals",
@@ -2517,9 +2529,10 @@ pub enum InterruptionMode {
     Star,
     /// In schematic order, the 1st and 2nd, 3rd and 4th … refer to each other.
     Pairs,
-    /// From page to page: an outgoing point (arrow to the right or down) refers to the
-    /// incoming points of the next page with the name, an incoming point to the
-    /// outgoing points of the previous one (`+24V` running over many pages).
+    /// From page to page: an outgoing point (arrow to the right or down, or the property
+    /// `function.interruption_direction` `Outgoing`) refers to the incoming points of the
+    /// next page with the name, an incoming point to the outgoing points of the previous
+    /// one (`+24V` running over many pages).
     Chain,
 }
 

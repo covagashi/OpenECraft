@@ -206,6 +206,27 @@ pub fn run_step(session: &mut crate::session::Session, step: Step) -> Result<Opt
     Ok(shown)
 }
 
+/// Whether `a` and `b` are the same symbol, a measure that is not a number too (`==` never finds such a
+/// value equal to itself, so that a symbol holding one would be written every frame).
+pub fn same_symbol(a: &UserSymbol, b: &UserSymbol) -> bool {
+    // Debug writes every float as its own text (NaN, inf, -inf, -0 apart): one that is not a number equals itself there.
+    a == b || format!("{a:?}") == format!("{b:?}")
+}
+
+/// The symbol at `index` with the key of `after` becomes `after`, as an edit that stays open while the user
+/// drags or types: one undo step at the commit after the gesture. A symbol no longer there is refused.
+pub fn open_symbol(session: &mut crate::session::Session, index: usize, after: UserSymbol) -> Result<(), String> {
+    let prj: &Project = &session.prj;
+    let now = symbol_at(prj, index, &after.key)?;
+    if same_symbol(now, &after) {
+        return Ok(());
+    }
+    let mut symbols = prj.symbols.clone();
+    symbols[index] = after;
+    let op = openecraft_core::engine::TypedOp::set_field(openecraft_core::engine::FieldValue::symbols(prj.symbols.clone()), openecraft_core::engine::FieldValue::symbols(symbols));
+    session.apply_ops(vec![openecraft_core::engine::Op::Typed(op)]).map_err(|e| e.to_string())
+}
+
 pub enum Action {
     Import,
     Export,

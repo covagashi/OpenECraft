@@ -187,7 +187,9 @@ fn the_cache_of_the_analysis_keeps_the_declared_checks_through_the_host() {
     let ran = cache.checks_mut().recomputed();
     prj.info.name.push('x');
     assert_eq!(run(&mut cache, &prj), first);
-    assert_eq!(cache.checks_mut().recomputed(), ran, "nothing a declared check reads changed");
+    // Only the readability reads the project information: texts print it through their
+    // placeholders, so a new name can move a text onto another.
+    assert_eq!(cache.checks_mut().recomputed(), ran + 1, "only the readability ran again");
     prj.pages[0].description.push('x');
     run(&mut cache, &prj);
     assert!(cache.checks_mut().recomputed() > ran, "the checks that read the pages ran again");
@@ -310,4 +312,22 @@ fn open_wire_ends_is_kept_by_an_unrelated_edit_and_runs_again_after_an_edit_of_a
     assert_eq!(cache.checks_mut().recomputed(), ran + 2);
     assert_ne!(moved, open);
     assert_eq!(moved, (check.run)(&prj, &cache.analyse(&prj)).unwrap());
+}
+
+#[test]
+fn readability_reads_the_layers_the_pages_are_printed_with() {
+    use openecraft_core::geom::P;
+    use openecraft_core::model::{graphics::Layer, TextItem, Wire};
+    let check = declared("readability");
+    let mut prj = Project::default();
+    prj.layers.push(Layer { name: "Notes".into(), visible: true, print: true, ..Default::default() });
+    prj.pages[0].wires.push(Wire { id: 1, a: P { x: 100.0, y: 200.0 }, b: P { x: 220.0, y: 200.0 }, ..Default::default() });
+    prj.pages[0].texts.push(TextItem { id: 2, pos: P { x: 150.0, y: 200.0 }, text: "On the wire".into(), layer: "Notes".into(), ..Default::default() });
+    let mut cache = QueryDb::default();
+    assert_eq!(ask(&mut cache, &check, &prj).len(), 1, "a printed text on a wire");
+    // A layer that is not printed is not on the paper: its text hides nothing.
+    prj.layers[0].print = false;
+    assert_eq!(ask(&mut cache, &check, &prj), Vec::new());
+    prj.layers[0].print = true;
+    assert_eq!(ask(&mut cache, &check, &prj).len(), 1);
 }

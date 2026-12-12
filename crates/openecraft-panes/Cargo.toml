@@ -49,6 +49,7 @@ openecraft-remote = { path = "../openecraft-remote" }
 # Their tests get a store of their own, never the user's (`stored::app_store`), and
 # `Remote::deliver_for_test`.
 openecraft-remote = { path = "../openecraft-remote", features = ["test-support"] }
+openecraft-session = { path = "../openecraft-session", features = ["test-support"] }
 
 [features]
 # For the tests of the editor: `Autosave::use_store_for_test` and what openecraft-remote offers them.

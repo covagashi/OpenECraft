@@ -541,6 +541,14 @@ pub fn function_details(ui: &mut egui::Ui, prj: &Project, st: &mut PropertiesUi,
             ui.label(tr("Symbol"));
             ui.label(prj.symbol(&d.symbol).map(|s| tr(s.name)).unwrap_or(""));
             ui.end_row();
+            if functions::passes_through(d.kind) {
+                ui.label(tr("Current passes through"));
+                through_label(ui, &d);
+                ui.end_row();
+            }
+            ui.label(tr("Potential continues through the poles"));
+            ui.label(if d.passes_potential() { tr("Yes") } else { tr("No") }).on_hover_text(tr("The wires after its poles (1 to 2, 3 to 4, N to N') take the potential before them, with its colour and cross-section: the wire after a circuit breaker is still L1"));
+            ui.end_row();
         });
         ui.label(RichText::new(tr("Property groups")).strong());
         ui.label(d.category.groups().iter().map(|g| g.title()).collect::<Vec<_>>().join(", "));
@@ -585,6 +593,20 @@ pub fn function_details(ui: &mut egui::Ui, prj: &Project, st: &mut PropertiesUi,
         ui.end_row();
         ui.label(tr("Connection points"));
         ui.text_edit_singleline(&mut def.pins).on_hover_text(tr("Designations separated by blanks; empty: those of the symbol"));
+        ui.end_row();
+        // Only meters and generic functions pass the current (`functions::passes_through`);
+        // pairs of another kind stay stored, unused, until the kind passes it again.
+        if functions::passes_through(def.kind) {
+            ui.label(tr("Current passes through"));
+            let points = functions::through_points(prj, &def);
+            ui.horizontal(|ui| through_field(ui, &mut def, &points));
+            ui.end_row();
+        }
+        ui.label(tr("Potential continues through the poles"));
+        let mut passes = def.passes_potential();
+        if ui.checkbox(&mut passes, "").on_hover_text(tr("The wires after its poles (1 to 2, 3 to 4, N to N') take the potential before them, with its colour and cross-section: the wire after a circuit breaker is still L1")).changed() {
+            def.pass_potential = Some(passes);
+        }
         ui.end_row();
         ui.label(tr("Placement scheme"));
         let shown = schemes.iter().find(|s| s.0 == def.scheme).map(|s| s.1.clone()).unwrap_or_else(|| tr("(none)").into());
@@ -1103,8 +1125,14 @@ pub fn open_edit(session: &mut Session, edit: Edit) -> Result<(), String> {
     let before = session.prj.property_db.clone();
     let mut after = before.clone();
     match edit {
-        Edit::Function(def) => {
+        Edit::Function(mut def) => {
             let at = after.functions.iter().position(|d| d.key == def.key).ok_or_else(stale)?;
+            // The rules of `define_function`, but pairs that no longer fit stay while the symbol or
+            // the points are typed: the field marks them.
+            functions::follow_through(&after.functions[at], &mut def);
+            if let Ok(t) = functions::refit_through(&def, &functions::through_points(&session.prj, &def)) {
+                def.through = t;
+            }
             after.functions[at] = def;
         }
         Edit::Scheme(scheme) => {
@@ -1258,4 +1286,48 @@ pub fn run_steps(session: &mut Session, plugins: &Plugins, st: &mut PropertiesUi
         }
     }
     notices
+}
+
+/// The field of the pairs a definition's current passes through.
+fn through_field(ui: &mut egui::Ui, def: &mut FunctionDef, points: &[String]) {
+    // While the field has focus the typed text stays, with the stored pairs it was typed over;
+    // the definition keeps its pairs until the text is valid. Stored once edited, empty
+    // included: none. The typed text goes when the stored pairs change otherwise (undo), and
+    // without focus the stored pairs show, marked where they do not fit the symbol and points.
+    let id = ui.make_persistent_id(("fn_through", def.key.as_str()));
+    let typed = id.with("typed");
+    let stored = def.through_effective().0.to_string();
+    let kept = ui.memory(|m| m.has_focus(id)).then(|| ui.data(|m| m.get_temp::<(String, String)>(typed))).flatten().filter(|(_, base)| *base == stored);
+    let (mut text, mut base) = kept.unwrap_or_else(|| (stored.clone(), stored));
+    let r = ui.add(egui::TextEdit::singleline(&mut text).id(id)).on_hover_text(tr("Pairs of connection points the current passes through, e.g. 1:2 3:4 5:6 N:N' (a direct energy meter); empty: none"));
+    let checked = functions::check_through(&text, points);
+    if let (Ok(norm), true) = (&checked, r.changed()) {
+        def.through = Some(norm.clone());
+        base = def.through_effective().0.to_string();
+    }
+    let error = if r.has_focus() { checked.err() } else { functions::refit_through(def, points).err() };
+    if r.has_focus() {
+        ui.data_mut(|m| m.insert_temp(typed, (text, base)));
+    } else {
+        ui.data_mut(|m| m.remove::<(String, String)>(typed));
+    }
+    let inherited = !r.has_focus() && def.through_effective().1;
+    if let Some(e) = error {
+        r.on_hover_text(e);
+    }
+    if inherited {
+        ui.weak(tr("inherited from the symbol"));
+    }
+}
+
+/// The pairs a definition's current passes through, marked where inherited from the
+/// built-in definition of the symbol it is placed on.
+fn through_label(ui: &mut egui::Ui, d: &FunctionDef) {
+    let (text, inherited) = d.through_effective();
+    ui.horizontal(|ui| {
+        ui.label(text);
+        if inherited {
+            ui.weak(tr("inherited from the symbol"));
+        }
+    });
 }

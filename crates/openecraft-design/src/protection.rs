@@ -207,9 +207,9 @@ impl Protection {
         let rated = crate::sizing::parse_current(&part.current)?;
         let short_pickup = part.tech_value("Short-time pickup").and_then(first_number);
         let characteristic = stated(part, kind, short_pickup.is_some()).unwrap_or(Characteristic::C);
-        let ka = |keys: &[&str]| keys.iter().find_map(|k| part.tech_value(k)).and_then(|v| value_with_unit(v, "kA").or_else(|| first_number(v)));
-        let breaking = ka(&["Breaking capacity", "Icu", "Icn"]);
-        let making = ka(&["Making capacity", "Icm"]);
+        // Read as the wizard reads them when it chooses parts.
+        let breaking = crate::parts::cabinet::breaking_capacity(part);
+        let making = ["Making capacity", "Icm"].iter().find_map(|k| part.tech_value(k)).and_then(crate::parts::cabinet::kilo_amps);
         let instantaneous = match part.tech_value("Instantaneous trip").and_then(first_number) {
             Some(m) if characteristic == Characteristic::Motor => (m * 0.8, m * 1.2),
             Some(m) if characteristic == Characteristic::Electronic => (m * 0.9, m * 1.1),

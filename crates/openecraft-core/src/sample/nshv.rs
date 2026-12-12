@@ -234,7 +234,7 @@ const METERING: Metering = Metering {
     primary: LINK,
     taps: "-F11",
     meter: "-P1",
-    meter_text: "Meter of the DSO on the meter changing plate",
+    meter_text: "Meter of the DSO on the\nmeter changing plate",
     strip: "-X1",
     cable: "",
     cable_text: "",
@@ -326,8 +326,10 @@ fn supplies(prj: &mut Project, section: u64) {
     let i = page(prj, section, "1", "Supplies and surge protection", PageKind::Schematic, "GRID", "HV1");
     let mut g = Pg { prj, page: i };
     for (k, (x0, hak, cable)) in [(60.0, "+HAK1-F1", "=GRID-W1"), (140.0, "+HAK2-F1", "=GRID-W2")].into_iter().enumerate() {
+        // The PEN one pitch further: the pin number of the last phase terminal and the
+        // strip tag of the PEN terminal are between them.
         for (j, (key, label)) in [("pot_l1", "L1"), ("pot_l2", "L2"), ("pot_l3", "L3"), ("pot", "PEN")].into_iter().enumerate() {
-            g.sym(key, x0 + 8.0 * j as f32, 20.0, 0, "", label, "");
+            g.sym(key, x0 + 8.0 * j as f32 + if j == 3 { 8.0 } else { 0.0 }, 20.0, 0, "", label, "");
         }
         g.sym("fuse3", x0, 32.0, 0, hak, "", &format!("House connection box {}\nNH2 3 x 315 A gG", k + 1));
         for (j, c) in ["BN", "BK", "GY"].into_iter().enumerate() {
@@ -335,13 +337,14 @@ fn supplies(prj: &mut Project, section: u64) {
             g.w(x, 24.0, x, 28.0);
             core(&mut g, (x, 36.0), (x, 68.0), cable, c);
         }
-        core(&mut g, (x0 + 24.0, 24.0), (x0 + 24.0, 68.0), cable, "GNYE");
+        core(&mut g, (x0 + 32.0, 24.0), (x0 + 32.0, 68.0), cable, "GNYE");
         // The phases on the busbar terminals of the phase bars (a terminal on each bar
         // per cable, turned: the cable comes to it from below), the PEN on the PEN bar.
         for j in 0..3 {
-            g.sym("term", x0 + 8.0 * j as f32, 72.0, 2, &format!("-X0{}", k + 1), &(j + 1).to_string(), "");
+            // Mirrored too: the strip tag stays left of the strip, clear of the next number.
+            g.sym("term", x0 + 8.0 * j as f32, 72.0, 2, &format!("-X0{}", k + 1), &(j + 1).to_string(), "").mirror();
         }
-        g.sym("term", x0 + 24.0, 72.0, 0, "-X1", &(k + 1).to_string(), "");
+        g.sym("term", x0 + 32.0, 72.0, 0, "-X1", &(k + 1).to_string(), "");
     }
     g.text(220.0, 52.0, "-W1, -W2 NAYY-J 4 x 240 SE, Al, on busbar terminals for aluminium", 2.5);
     g.text(220.0, 60.0, "A third supply from house connection box 3 is prepared", 2.5);
@@ -349,8 +352,8 @@ fn supplies(prj: &mut Project, section: u64) {
         g.path(&[(x, 76.0), (x, y), (380.0, y)]);
         cross_section(&mut g, BUSBAR);
     }
-    g.path(&[(84.0, 76.0), (84.0, 144.0), (380.0, 144.0)]).path(&[(84.0, 144.0), (84.0, 152.0), (380.0, 152.0)]);
-    for (x, y) in [(140.0, 120.0), (148.0, 128.0), (156.0, 136.0), (164.0, 144.0)] {
+    g.path(&[(92.0, 76.0), (92.0, 144.0), (380.0, 144.0)]).path(&[(92.0, 144.0), (92.0, 152.0), (380.0, 152.0)]);
+    for (x, y) in [(140.0, 120.0), (148.0, 128.0), (156.0, 136.0), (172.0, 144.0)] {
         g.w(x, 76.0, x, y);
     }
     for (y, name) in [(120.0, "L1"), (128.0, "L2"), (136.0, "L3"), (144.0, "N"), (152.0, "PE")] {
@@ -486,11 +489,12 @@ fn measured_feeder(prj: &mut Project, section: u64, n: &str, f: &Feeder) {
     }
     g.sym("fuse_swdisc3", 120.0, 200.0, 0, f.strip, "", f.text);
     // Measuring voltages tapped at the busbar contacts, short-circuit proof to the MCB.
-    for (x, y, to) in [(120.0, 180.0, 300.0), (152.0, 184.0, 308.0), (184.0, 186.0, 316.0)] {
+    for (x, y, to) in [(120.0, 180.0, 300.0), (152.0, 184.0, 308.0), (184.0, 188.0, 316.0)] {
         g.path(&[(x, y), (to, y), (to, 196.0)]);
         cross_section(&mut g, TAP);
     }
-    g.sym("cb3", 300.0, 200.0, 0, f.taps, "", "Measuring voltages");
+    // Its tag right of the N at x 324: left of it the measuring wires run down.
+    g.sym("cb3", 300.0, 200.0, 0, f.taps, "", "Measuring voltages").tag_at(28.0, -3.0);
     for x in [300.0, 308.0, 316.0] {
         g.w(x, 204.0, x, 224.0);
     }
@@ -513,7 +517,14 @@ fn coupling_switches(prj: &mut Project, section: u64) {
     for (i, (name, end)) in [("L1", 280.0), ("L2", 188.0), ("L3", 196.0), ("N", 288.0), ("PE", 132.0)].into_iter().enumerate() {
         let y = 24.0 + 8.0 * i as f32;
         link(&mut g, 20.0, y, &format!("{}-{name}", BUS[5]));
-        g.w(20.0, y, end, y);
+        if name == "L3" {
+            // In two: the number of the whole rail would sit on the L2 of -Q31 crossing it.
+            g.w(20.0, y, 140.0, y);
+            cross_section(&mut g, BUSBAR);
+            g.w(140.0, y, end, y);
+        } else {
+            g.w(20.0, y, end, y);
+        }
         if i < 3 {
             cross_section(&mut g, BUSBAR);
         }
@@ -530,6 +541,10 @@ fn coupling_switches(prj: &mut Project, section: u64) {
             }
             g.w(x, y, x, 60.0);
             g.sym("term", x, 64.0, if turned { 2 } else { 0 }, terminals, &(i + 1).to_string(), "");
+            // Turned ones mirrored too: the strip tag stays left of the strip.
+            if turned {
+                g.mirror();
+            }
             g.w(x, 68.0, x, 76.0);
             cross_section(g, COUPLING);
         }
@@ -549,7 +564,7 @@ fn coupling_switches(prj: &mut Project, section: u64) {
     link(&mut g, 72.0, 236.0, "PV-PE");
     // Coupling switch of the battery storage, its cable to the battery inverter.
     fed(&mut g, 100.0, "-X31", false);
-    g.sym("cb4", 100.0, 80.0, 0, "-Q31", "", "Coupling battery\n4P 160 A").pins(&["1", "3", "5", "N", "2", "4", "6", "N'"]);
+    g.sym("cb4", 100.0, 80.0, 0, "-Q31", "", "Coupling\nbattery\n4P 160 A").pins(&["1", "3", "5", "N", "2", "4", "6", "N'"]);
     for (i, (c, port)) in [("BN", "L1"), ("BK", "L2"), ("GY", "L3"), ("BU", "N"), ("GNYE", "PE")].into_iter().enumerate() {
         let x = 100.0 + 8.0 * i as f32;
         // The PE from the PE rail, the others from the switch.

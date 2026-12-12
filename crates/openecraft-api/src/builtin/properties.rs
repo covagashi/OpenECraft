@@ -205,6 +205,8 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("symbol", Kind::Str, tr_const!("Default symbol key")),
             optional("pins", Kind::Str, tr_const!("Connection point designations separated by commas or blanks")),
             optional("scheme", Kind::Str, tr_const!("Placement scheme")),
+            optional("through", Kind::Str, tr_const!("Pairs of connection points the current passes through, e.g. 1:2 3:4 5:6 N:N' (a direct energy meter); empty: none")),
+            optional("pass_potential", Kind::Bool, tr_const!("The potential continues through the poles (1 to 2, 3 to 4, N to N'): the wires after them take its colour and cross-section; without it as the function template has it")),
             optional("defaults", Kind::Object, tr_const!("Default property values")),
             optional("description", Kind::Str, tr_const!("Description")),
         ],
@@ -280,6 +282,12 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         help: tr_const!("Shows a property as a text beside a symbol, or changes the settings of the text already placed: text, format, text box, alignment box, value and unit and position"),
         params: placement::PARAMS,
         run: |c, a| on_symbol_page(c, a, place_property),
+    },
+    CtxSpec {
+        name: "remove_placed_property",
+        help: tr_const!("Removes a property text placed beside a symbol (every copy of the key)"),
+        params: &[param("id", Kind::Int, tr_const!("Symbol id")), param("key", Kind::Str, tr_const!("Property key"))],
+        run: |c, a| on_symbol_page(c, a, remove_placed_property),
     },
 ];
 
@@ -648,6 +656,9 @@ fn function_json(d: &FunctionDef, used: usize) -> Value {
         "symbol": d.symbol,
         "pins": d.pins,
         "scheme": d.scheme,
+        "through": d.through_effective().0,
+        "through_inherited": d.through_effective().1,
+        "pass_potential": d.passes_potential(),
         "defaults": d.defaults,
         "builtin": d.builtin,
         "used": used,
@@ -669,7 +680,7 @@ fn define_function(prj: &mut Project, a: &Args) -> Result<Value, String> {
         Some(from) => functions::get(prj, from).cloned().ok_or_else(|| tr_fmt!("Unknown function definition: {}", from))?,
         None => functions::get(prj, &key).cloned().unwrap_or_else(|| FunctionDef { category: FnCategory::General, kind: FnKind::Generic, ..Default::default() }),
     };
-    let mut d = FunctionDef { key: key.clone(), name: base.title(), builtin: false, ..base };
+    let mut d = FunctionDef { key: key.clone(), name: base.title(), builtin: false, ..base.clone() };
     if let Some(v) = a.str("name") {
         d.name = v.into();
     }
@@ -687,6 +698,24 @@ fn define_function(prj: &mut Project, a: &Args) -> Result<Value, String> {
             return Err(tr_fmt!("Unknown scheme: {}", v));
         }
         d.scheme = v.into();
+    }
+    // Without `through` the pairs of the base stay or follow the symbol (`functions::follow_through`).
+    match a.str("through") {
+        Some(v) if !v.trim().is_empty() && !functions::passes_through(d.kind) => {
+            return Err(tr("Only meters and generic functions declare pairs of connection points the current passes through").into());
+        }
+        Some(v) => d.through = Some(v.into()),
+        None => functions::follow_through(&base, &mut d),
+    }
+    // Pairs the call sets are refused where they do not fit; pairs that stop fitting the
+    // symbol or connection points the call sets are dropped; stored ones that no longer fit stay.
+    if a.str("through").is_some() {
+        d.through = functions::refit_through(&d, &functions::through_points(prj, &d))?;
+    } else if a.str("symbol").is_some() || a.str("pins").is_some() {
+        d.through = functions::refit_through(&d, &functions::through_points(prj, &d)).unwrap_or(Some(String::new()));
+    }
+    if let Some(v) = a.value("pass_potential") {
+        d.pass_potential = v.as_bool();
     }
     if let Some(v) = a.str("description") {
         d.description = v.into();
@@ -880,19 +909,11 @@ fn apply_scheme(prj: &mut Project, a: &Args) -> Result<Value, String> {
 fn place_property(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let symbols = prj.symbol_table();
     let id = symbol_id(a)?;
-    let key = a.req("key");
+    let key = a.req("key").trim();
     if properties::valid_key(prj, key).is_none() {
         return Err(tr_fmt!("Unknown property: {}", key));
     }
-    let (pi, si) = prj
-        .pages
-        .iter()
-        .enumerate()
-        .find_map(|(pi, pg)| pg.symbols.iter().position(|x| x.id == id).map(|si| (pi, si)))
-        .ok_or_else(|| tr_fmt!("No symbol with id {}", id))?;
-    if !prj.pages[pi].is_editable() {
-        return Err(not_editable(prj, pi));
-    }
+    let (pi, si) = editable_symbol(prj, id)?;
     let sym = &prj.pages[pi].symbols[si];
     // A property placed already keeps its text and gets the settings named.
     let at = sym.props.iter().position(|pp| pp.key == key);
@@ -925,6 +946,39 @@ fn place_property(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let sym = &prj.pages[pi].symbols[si];
     let text = props::text(prj, pi, sym, &sym.props[at]);
     Ok(json!({ "id": id, "key": key, "text": text, "placed": sym.props.len(), "settings": settings }))
+}
+
+fn remove_placed_property(prj: &mut Project, a: &Args) -> Result<Value, String> {
+    let id = symbol_id(a)?;
+    let key = a.req("key").trim();
+    let (pi, si) = editable_symbol(prj, id)?;
+    let sym = &prj.pages[pi].symbols[si];
+    if !sym.props.iter().any(|pp| pp.key == key) {
+        return Err(tr_fmt!("Property {} is not placed at symbol {}", key, id));
+    }
+    // A text docked to the one removed would be left docked to nothing, which place_property refuses.
+    let docked: Vec<&str> = sym.props.iter().filter(|pp| pp.key != key && pp.position.dock.as_ref().is_some_and(|d| d.to == key)).map(|pp| pp.key.as_str()).collect();
+    if !docked.is_empty() {
+        return Err(tr_fmt!("{} is docked to property {}: dock it elsewhere first", docked.join(", "), key));
+    }
+    let sym = &mut prj.pages[pi].symbols[si];
+    let before = sym.props.len();
+    sym.props.retain(|pp| pp.key != key);
+    Ok(json!({ "id": id, "key": key, "removed": before - sym.props.len(), "placed": sym.props.len() }))
+}
+
+/// The page and the index of the symbol `id`, refused where it is missing or its page cannot change.
+fn editable_symbol(prj: &Project, id: u64) -> Result<(usize, usize), String> {
+    let (pi, si) = prj
+        .pages
+        .iter()
+        .enumerate()
+        .find_map(|(pi, pg)| pg.symbols.iter().position(|x| x.id == id).map(|si| (pi, si)))
+        .ok_or_else(|| tr_fmt!("No symbol with id {}", id))?;
+    if !prj.pages[pi].is_editable() {
+        return Err(not_editable(prj, pi));
+    }
+    Ok((pi, si))
 }
 
 /// Runs `f` on the page of the symbol `id` alone (the whole project when there is none: `f` says so).

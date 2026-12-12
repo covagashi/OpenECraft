@@ -52,6 +52,41 @@ pub fn part_symbol(part: &parts::Part) -> Option<(&'static str, Vec<String>)> {
     })
 }
 
+/// Why a symbol of the project cannot stand for a part ([`part_symbol_as`]).
+#[derive(Clone, Debug, PartialEq)]
+pub enum Mismatch {
+    /// The project has no symbol of the key.
+    Unknown,
+    /// The symbol's connection points (given) are those of no function of the part.
+    Pins(Vec<String>),
+}
+
+/// A symbol of the project (a drawn or imported one) placed for a part and its
+/// connection point designations: the symbol's own when they are those of one of the
+/// part's functions, in any order; the function's when the symbol names none of its
+/// as many points. A part whose functions name no connection points takes any symbol.
+pub fn part_symbol_as(prj: &Project, part: &parts::Part, key: &str) -> Result<(&'static str, Vec<String>), Mismatch> {
+    let def = prj.symbol(key).ok_or(Mismatch::Unknown)?;
+    let own: Vec<String> = def.pins.iter().map(|p| p.label.trim().to_string()).collect();
+    let functions: Vec<Vec<String>> = part.functions.iter().map(|f| f.pin_list()).filter(|p| !p.is_empty()).collect();
+    if functions.is_empty() {
+        return Ok((def.key, own));
+    }
+    let sorted = |pins: &[String]| {
+        let mut pins = pins.to_vec();
+        pins.sort();
+        pins
+    };
+    if own.iter().all(String::is_empty) {
+        if let Some(pins) = functions.into_iter().find(|f| f.len() == own.len()) {
+            return Ok((def.key, pins));
+        }
+    } else if functions.iter().any(|f| sorted(f) == sorted(&own)) {
+        return Ok((def.key, own));
+    }
+    Err(Mismatch::Pins(own))
+}
+
 /// Channels of the PLC cards (with a device description) without a symbol, per card
 /// in address order.
 pub fn plc_channels(prj: &Project) -> Vec<Unplaced> {

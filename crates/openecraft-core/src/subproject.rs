@@ -231,9 +231,10 @@ pub fn insert(prj: &mut Project, sub: &Project, date: &str) -> Result<Inserted, 
             None => prj.parts.push(p.clone()),
         }
     }
+    // The symbols first: the function definitions are checked against them.
+    crate::symlib::merge(&mut prj.symbols, crate::symlib::SymbolLibrary { symbols: sub.symbols.to_vec() });
     crate::properties::merge_library(prj, sub.property_db.clone());
     take_rows(prj, sub, &inserted_objects, &moved);
-    crate::symlib::merge(&mut prj.symbols, crate::symlib::SymbolLibrary { symbols: sub.symbols.to_vec() });
 
     // Option assignments of the inserted pages.
     let ids: BTreeSet<u64> = prj.pages.iter().skip(at).take(pages_inserted).flat_map(|p| std::iter::once(p.id).chain(crate::options::item_ids(p))).collect();

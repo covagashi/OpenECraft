@@ -422,7 +422,7 @@ fn symbol_definitions_of_a_project_export_are_added_and_refreshed() {
     assert!(run(&mut s, "import_eplan_symbols", json!({ "path": path })).is_err());
     let r = run(&mut s, "import_eplan_symbols", json!({ "path": path, "refresh": true })).unwrap();
     assert_eq!((r["added"].clone(), r["replaced"].clone()), (json!(0), json!(["user:eplan-lib:LAMPS:5:0"])));
-    let symbols = &s.legacy_mut().unwrap().symbols;
+    let symbols = &s.project().unwrap().symbols;
     let lamp: Vec<_> = symbols.iter().filter(|d| d.key == "user:eplan-lib:LAMPS:5:0").collect();
     assert_eq!(lamp.len(), 1);
     assert_eq!(lamp[0].pins[0].pos, openecraft_core::geom::p(0.0, -6.0));
@@ -476,18 +476,18 @@ fn a_folder_of_eplan_macros_is_imported_file_by_file() {
     assert_eq!(files[4]["added"], 1);
     let keys = [&files[0], &files[4]].map(|f| f["variants"][0]["key"].as_str().unwrap().to_owned());
     assert_ne!(keys[0], keys[1]);
-    let symbols = &s.legacy_mut().unwrap().symbols;
+    let symbols = &s.project().unwrap().symbols;
     assert!(keys.iter().all(|key| symbols.iter().any(|sym| &sym.key == key && sym.name.starts_with("Coil"))));
     // A single macro above 64 MiB is not read either.
     let big = dir.join("big.ema");
     let error = run(&mut s, "import_eplan_symbols", json!({ "path": big.to_str().unwrap() })).unwrap_err();
     assert!(error.contains("64 MiB"));
     // On its own with a part of the project, the 3D macro gives the part its model.
-    s.legacy_mut().unwrap().parts.push(part("ACME.BOX", "Enclosures"));
+    s.edit("", |p| { p.parts.push(part("ACME.BOX", "Enclosures")); }).unwrap();
     let path = dir.join("b/box_3D.ema");
     let r = run(&mut s, "import_eplan_symbols", json!({ "path": path.to_str().unwrap(), "part": "ACME.BOX" })).unwrap();
     assert_eq!(r["model_3d"]["part"], "ACME.BOX");
-    let model = s.legacy_mut().unwrap().parts[0].model_3d.clone().expect("the part has the model");
+    let model = s.project().unwrap().parts[0].model_3d.clone().expect("the part has the model");
     assert_eq!(model.size(), [214.0, 158.0, 40.0]);
     assert!(run(&mut s, "import_eplan_symbols", json!({ "path": path.to_str().unwrap(), "part": "ACME.OTHER" })).is_err());
     // A folder without window macros says so.
@@ -741,7 +741,7 @@ fn the_parts_of_a_project_folder_are_searched_through_its_index() {
     let manifest = dir.join("plant.oecproj");
     let mut s = crate::testing::session();
     run(&mut s, "new_project", json!({ "demo": true })).unwrap();
-    s.legacy_mut().unwrap().parts.extend([part("ACME.CB-16", "Breakers"), part("ACME.Relay-24", "Relays")]);
+    s.edit("", |p| { p.parts.extend([part("ACME.CB-16", "Breakers"), part("ACME.Relay-24", "Relays")]); }).unwrap();
     run(&mut s, "save_project", json!({ "path": manifest.to_str().unwrap() })).unwrap();
     let mut s = crate::testing::session();
     run(&mut s, "open_project", json!({ "path": manifest.to_str().unwrap() })).unwrap();
@@ -758,7 +758,7 @@ fn the_parts_of_a_project_folder_are_searched_through_its_index() {
     assert_eq!(search(&mut s, "acme breakers"), hits);
     assert!(index.is_file(), "rebuilt");
     // An edit not written yet is searched without the index.
-    s.legacy_mut().unwrap().parts.iter_mut().find(|p| p.number == "ACME.Relay-24").unwrap().group = "Wombat relays".into();
+    s.edit("", |p| { p.parts.iter_mut().find(|p| p.number == "ACME.Relay-24").unwrap().group = "Wombat relays".into(); }).unwrap();
     assert_eq!(search(&mut s, "wombat")["total"], 1);
 }
 
@@ -768,7 +768,7 @@ fn a_part_file_another_program_changed_is_searched_as_the_open_project_holds_it(
     let manifest = dir.join("plant.oecproj");
     let mut s = crate::testing::session();
     run(&mut s, "new_project", json!({ "demo": true })).unwrap();
-    s.legacy_mut().unwrap().parts.extend([part("ACME.CB-16", "Breakers"), part("ACME.Relay-24", "Relays")]);
+    s.edit("", |p| { p.parts.extend([part("ACME.CB-16", "Breakers"), part("ACME.Relay-24", "Relays")]); }).unwrap();
     run(&mut s, "save_project", json!({ "path": manifest.to_str().unwrap() })).unwrap();
     let mut s = crate::testing::session();
     run(&mut s, "open_project", json!({ "path": manifest.to_str().unwrap() })).unwrap();

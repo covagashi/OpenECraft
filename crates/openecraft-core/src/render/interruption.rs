@@ -58,8 +58,9 @@ pub fn is_vertical_point(def: &SymbolDef, s: &SymbolInst) -> bool {
 }
 
 /// Both texts of a vertical point turned along its conductor by `angle` (90: reading from
-/// bottom to top, 270: from top to bottom): one line left of the conductor, running back
-/// from the connection point with the name next to it and the cross reference after it.
+/// bottom to top, 270: from top to bottom): one line right of the conductor (its wire
+/// number is left of it), running back from the connection point with the name next to
+/// it and the cross reference after it.
 /// None for another angle or a horizontal point.
 pub fn turned_places(def: &SymbolDef, s: &SymbolInst, angle: f32) -> Option<(TextPlace, TextPlace)> {
     if !is_vertical_point(def, s) || (angle != 90.0 && angle != 270.0) {
@@ -71,7 +72,7 @@ pub fn turned_places(def: &SymbolDef, s: &SymbolInst, angle: f32) -> Option<(Tex
 }
 
 fn turned_pair(s: &SymbolInst, pin: P, dir: P, size: f32, w: f32, angle: f32) -> (TextPlace, TextPlace) {
-    let x = pin.x - GAP - size * 0.7;
+    let x = pin.x + GAP + size * 0.7;
     let gap = if w > 0.0 { w + TEXT_GAP } else { 0.0 };
     // The conductor lies above the point when the arrow runs down: the texts go up from it.
     let up = dir.y > 0.0;

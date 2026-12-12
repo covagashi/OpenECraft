@@ -129,6 +129,45 @@ fn chained_interruption_points_refer_to_the_next_and_previous_page() {
 }
 
 #[test]
+fn the_direction_property_makes_a_point_incoming_or_outgoing_whatever_its_arrow() {
+    use openecraft_core::properties::Object;
+    use openecraft_core::references::DIRECTION_PROPERTY;
+    let mut prj = Project::default();
+    for name in ["2", "3"] {
+        let id = prj.new_id();
+        prj.pages.push(Page::new(id, name, "", PageKind::Schematic));
+    }
+    // Power flowing left to right: the arrows point right (rot 3), also those of the
+    // points the rows come in at; one points left (rot 1) and goes on all the same.
+    let mut put = |page: usize, x: f32, rot: u8| {
+        let id = prj.new_id();
+        prj.pages[page].symbols.push(SymbolInst { id, sym: "intr".into(), pos: p(x, 100.0), rot, label: "L1".into(), ..Default::default() });
+        id
+    };
+    let out1 = put(0, 380.0, 3);
+    let in2 = put(1, 20.0, 3);
+    let out2 = put(1, 380.0, 1);
+    let in3 = put(2, 20.0, 3);
+    prj.xref.interruptions = InterruptionMode::Chain;
+    let targets = |prj: &Project, me: u64| Index::build(prj).interruption_targets(prj, "L1", me).iter().map(|l| l.sym_id).collect::<Vec<_>>();
+    assert_eq!(targets(&prj, out1), [out2], "the arrow to the left counts as incoming");
+    assert_eq!(targets(&prj, in2), [in3], "an arrow to the right counts as outgoing");
+    for (id, value) in [(in2, "incoming"), (out2, "outgoing"), (in3, "Incoming")] {
+        openecraft_core::tables::set_property(&mut prj, &Object::Function(id), DIRECTION_PROPERTY, value).unwrap();
+    }
+    let stored = |prj: &Project, id: u64| prj.pages.iter().flat_map(|pg| &pg.symbols).find(|s| s.id == id).unwrap().values[DIRECTION_PROPERTY].clone();
+    assert_eq!(stored(&prj, in2), "Incoming", "the choice as the property lists it");
+    assert_eq!(targets(&prj, out1), [in2]);
+    assert_eq!(targets(&prj, in2), [out1]);
+    assert_eq!(targets(&prj, out2), [in3]);
+    assert_eq!(targets(&prj, in3), [out2]);
+    assert!(openecraft_core::tables::set_property(&mut prj, &Object::Function(in2), DIRECTION_PROPERTY, "sideways").is_err());
+    // Without a value the arrow decides again: both points of the page go on.
+    openecraft_core::tables::set_property(&mut prj, &Object::Function(in2), DIRECTION_PROPERTY, "").unwrap();
+    assert_eq!(targets(&prj, out1), [in2, out2]);
+}
+
+#[test]
 fn a_chain_runs_on_from_the_first_page_and_back_from_the_last_whatever_the_arrows() {
     let mut prj = Project::default();
     let id = prj.new_id();

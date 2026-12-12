@@ -35,8 +35,11 @@ fn tool_and_parameter_names_are_unique_snake_case() {
     // another project file; 115: `copy_project` reads and writes project files on disk;
     // 116: `check_files` reads the files of a project on disk too; 117: `reorganize_project`
     // rewrites the files of a project folder after copying it beside the folder; 118:
-    // `import_into` reads a file on disk with the mergers of the plugins.
-    assert!(all().count() <= 118, "the project commands are plugin commands: {}", all().count());
+    // `import_into` reads a file on disk with the mergers of the plugins; 119:
+    // `import_photometry` reads the LDT or IES file of a luminaire (its text goes to the
+    // plugin command `set_part_photometry` otherwise); 120: `import_weather` reads the
+    // weather file of a place (its text goes to the plugin command `set_weather` otherwise).
+    assert!(all().count() <= 120, "the project commands are plugin commands: {}", all().count());
 }
 
 #[test]
@@ -236,4 +239,19 @@ fn a_typed_edit_that_fails_or_changes_nothing_changes_nothing() {
     assert_eq!(s.steps(), steps, "a failure records no step");
     edit_copy(&mut s, "import_plot_styles", |_| Ok(())).unwrap();
     assert_eq!(s.steps(), steps, "no change, no step");
+}
+
+#[test]
+fn the_editor_offers_every_tool_or_says_why_not() {
+    use openecraft_assistant::host::{editor_tools, elsewhere, HEADLESS_ONLY};
+    let s = session();
+    let editor: Vec<String> = editor_tools(&s.plugins).into_iter().map(|t| t.name).collect();
+    for name in names() {
+        let offered = editor.iter().any(|n| n == name);
+        let why = elsewhere(HEADLESS_ONLY, name);
+        assert!(offered != why.is_some(), "{name}: the editor's MCP server offers it or HEADLESS_ONLY says why not, not both");
+    }
+    for (name, _) in HEADLESS_ONLY {
+        assert!(name.ends_with('*') || find(name).is_some(), "{name} is no tool of the headless server");
+    }
 }
