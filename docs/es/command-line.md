@@ -538,7 +538,8 @@ comas (`tools`: cada llamada de herramienta con los nombres de sus parámetros y
 de un fallo, `session`: los proyectos abiertos, `mcp`: los mensajes; `*` todos). Las
 trazas nombran los parámetros, no sus valores, pero el mensaje de un error puede repetir
 un valor rechazado; otros crates (como el cliente HTTP, que escribiría los tokens) nunca
-se trazan.
+se trazan. Un archivo de registro de 10 MB se mueve a `<archivo>.old` (sustituyendo al
+anterior) y se empieza de nuevo.
 
 ```bash
 OPENECRAFT_LOG=cli.log OPENECRAFT_TRACE=tools,session openecraft-cli -p pump.oec rename_device --tag -K9 --new_tag -K10

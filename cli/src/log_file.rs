@@ -5,27 +5,35 @@
 //! OpenECraft). Only OpenECraft's own modules are traced: the HTTP crates below would write
 //! tokens and passwords. One line per entry: time (UTC), level, module and message, with
 //! line breaks and backslashes escaped. Nothing is written to stdout, which carries the
-//! answers.
+//! answers. A file that reaches [`MAX_SIZE`] is moved to `<file>.old` and started again, so
+//! a log left switched on stays bounded.
 
 use log::{Level, LevelFilter, Log, Metadata, Record};
 use std::io::Write;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
 /// The file the log is written to.
 pub const LOG_VAR: &str = "OPENECRAFT_LOG";
 /// The modules whose traces are written.
 pub const TRACE_VAR: &str = "OPENECRAFT_TRACE";
+/// The size in bytes at which the log file is moved to `<file>.old` (replacing the one before).
+pub const MAX_SIZE: u64 = 10 * 1024 * 1024;
 
 pub struct FileLog {
-    file: Mutex<std::fs::File>,
+    file: Mutex<Out>,
     modules: Vec<String>,
 }
 
 impl FileLog {
     /// The log appended to `path`, with the traces of `modules` (as `OPENECRAFT_TRACE`).
     pub fn open(path: &Path, modules: &str) -> std::io::Result<FileLog> {
-        let file = std::fs::OpenOptions::new().create(true).append(true).open(path)?;
+        FileLog::open_limited(path, modules, MAX_SIZE)
+    }
+
+    /// [`FileLog::open`] with the file moved aside at `max` bytes.
+    fn open_limited(path: &Path, modules: &str, max: u64) -> std::io::Result<FileLog> {
+        let file = Out::open(path, max)?;
         let modules = modules.split(',').map(str::trim).filter(|m| !m.is_empty()).map(String::from).collect();
         Ok(FileLog { file: Mutex::new(file), modules })
     }
@@ -50,18 +58,58 @@ impl Log for FileLog {
         if !self.enabled(record.metadata()) {
             return;
         }
-        if let Ok(mut file) = self.file.lock() {
+        if let Ok(mut out) = self.file.lock() {
             let ms = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_millis() as u64);
             let message = escape(&record.args().to_string());
-            let _ = writeln!(file, "{} {:<5} {}: {message}", openecraft_core::engine::journal::utc_time(ms), record.level(), escape(record.target()));
+            out.write(&format!("{} {:<5} {}: {message}\n", openecraft_core::engine::journal::utc_time(ms), record.level(), escape(record.target())));
         }
     }
 
     fn flush(&self) {
-        if let Ok(mut file) = self.file.lock() {
-            let _ = file.flush();
+        if let Ok(mut out) = self.file.lock() {
+            let _ = out.file.flush();
         }
     }
+}
+
+/// The open log file, its size and the size at which it is moved aside.
+struct Out {
+    file: std::fs::File,
+    path: PathBuf,
+    size: u64,
+    max: u64,
+}
+
+impl Out {
+    /// The file at `path` to append to; one of `max` bytes or more is moved to `<file>.old` first.
+    fn open(path: &Path, max: u64) -> std::io::Result<Out> {
+        if std::fs::metadata(path).is_ok_and(|m| m.len() >= max) {
+            std::fs::rename(path, old_path(path))?;
+        }
+        let file = std::fs::OpenOptions::new().create(true).append(true).open(path)?;
+        let size = file.metadata()?.len();
+        Ok(Out { file, path: path.to_path_buf(), size, max })
+    }
+
+    /// Appends `line`; at `max` bytes the file is moved aside and a new one started.
+    fn write(&mut self, line: &str) {
+        if self.file.write_all(line.as_bytes()).is_ok() {
+            self.size += line.len() as u64;
+        }
+        if self.size >= self.max {
+            let _ = self.file.flush();
+            if let Ok(out) = Out::open(&self.path, self.max) {
+                *self = out;
+            }
+        }
+    }
+}
+
+/// Where a full log file is moved: `<file>.old`.
+fn old_path(path: &Path) -> PathBuf {
+    let mut name = path.as_os_str().to_owned();
+    name.push(".old");
+    PathBuf::from(name)
 }
 
 /// A text on one line: backslashes, line feeds and carriage returns written `\\`, `\n` and `\r`, so that a

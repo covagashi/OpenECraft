@@ -494,7 +494,8 @@ the modules of OpenECraft it lists, separated by commas (`tools`: every tool cal
 names of its parameters and the message of a failure, `session`: projects opened, `mcp`:
 the messages; `*` all of them). The traces name parameters, not their values, but the
 message of an error may repeat a value it refuses; other crates (such as the HTTP client,
-which would write tokens) are never traced.
+which would write tokens) are never traced. A log file of 10 MB is moved to `<file>.old`
+(replacing the one before) and started again.
 
 ```bash
 OPENECRAFT_LOG=cli.log OPENECRAFT_TRACE=tools,session openecraft-cli -p pump.oec rename_device --tag -K9 --new_tag -K10

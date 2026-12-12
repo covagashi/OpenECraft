@@ -549,7 +549,8 @@ fügt die Traces der Module von OpenECraft hinzu, die es durch Kommas getrennt a
 `session`: geöffnete Projekte, `mcp`: die Nachrichten; `*` alle). Die Traces nennen
 Parameter, nicht ihre Werte, doch die Meldung eines Fehlers kann einen abgelehnten Wert
 wiederholen; andere Crates (etwa der HTTP-Client, der Tokens schreiben würde) werden nie
-aufgezeichnet.
+aufgezeichnet. Eine Protokolldatei von 10 MB wird nach `<Datei>.old` verschoben (die vorige
+wird ersetzt) und neu begonnen.
 
 ```bash
 OPENECRAFT_LOG=cli.log OPENECRAFT_TRACE=tools,session openecraft-cli -p pump.oec rename_device --tag -K9 --new_tag -K10

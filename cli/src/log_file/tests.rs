@@ -69,3 +69,27 @@ fn a_record_stays_on_its_line() {
     assert!(text.trim_end().ends_with(r" ERROR panic: one\n2026-01-01T00:00:00.000Z WARN  forged: line\r\\end"), "{text}");
 }
 
+/// A log left switched on (an MCP server with traces) stays bounded: a full file is moved to `<file>.old`.
+#[test]
+fn a_full_log_file_is_moved_aside() {
+    let dir = temp_dir("log-file-size");
+    let (path, old) = (dir.join("cli.log"), dir.join("cli.log.old"));
+    let log = FileLog::open_limited(&path, "", 400).unwrap();
+    for i in 0..18 {
+        write(&log, Level::Warn, "openecraft_cli::tools", &format!("add_page failed [not_found] {i:02}"));
+    }
+    log.flush();
+    drop(log);
+    let (now, before) = (std::fs::read_to_string(&path).unwrap(), std::fs::read_to_string(&old).unwrap());
+    assert!(now.len() < 400 && before.len() < 500, "{now}\n{before}");
+    assert!(now.trim_end().ends_with(" 17"), "the newest lines are in the file: {now}");
+    assert!(before.lines().count() > 1 && before.trim_end().ends_with(" 14"), "{before}");
+    // A file that is already full when the log is opened is moved aside first.
+    std::fs::write(&path, "x".repeat(400)).unwrap();
+    let log = FileLog::open_limited(&path, "", 400).unwrap();
+    write(&log, Level::Error, "panic", "after");
+    log.flush();
+    assert!(std::fs::read_to_string(&path).unwrap().ends_with(" ERROR panic: after\n"));
+    assert_eq!(std::fs::read_to_string(&old).unwrap(), "x".repeat(400));
+}
+

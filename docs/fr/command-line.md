@@ -545,7 +545,8 @@ virgules (`tools` : chaque appel d'outil avec les noms de ses paramètres et le 
 échec, `session` : les projets ouverts, `mcp` : les messages ; `*` tous). Les traces
 nomment les paramètres, pas leurs valeurs, mais le message d'une erreur peut répéter une
 valeur refusée ; les autres crates (comme le client HTTP, qui écrirait les jetons) ne sont
-jamais tracées.
+jamais tracées. Un fichier journal de 10 Mo est déplacé vers `<fichier>.old` (remplaçant le
+précédent) et recommencé.
 
 ```bash
 OPENECRAFT_LOG=cli.log OPENECRAFT_TRACE=tools,session openecraft-cli -p pump.oec rename_device --tag -K9 --new_tag -K10
