@@ -368,6 +368,12 @@ save (`Page::graphics_checked`): no copy is written without the drawing.
   that of the released pages computed once per revision) and loads the drawings, for one call, only where they
   differ; the changes of the drawn lists are kept by the hashes of both sides (`revision::Drawn`), so a later
   refresh loads them again only when a side changed.
+- **External plugins (PR 10):** an entry of an external plugin that declares `"graphics": false` (its own, or the
+  plugin's in `plugin.json`) gets the project in the engineering form (`graphics_apart`; the pages of revisions and
+  baselines whole), so nothing is loaded for it. The pages of a command's answer keep the drawing of the page sent
+  with their ID (`Page::keep_drawing_of`): one answered without a drawing in the engineering form, or with the drawing
+  of the page's graphics file by its hash (`DiskCell::hash_of`), takes the sent page's cell, so it stays on disk and
+  is not written. The engine's diff copies no drawn list of two pages of the same file (`copy_objects`).
 
 
 **Group files (built so far).** Cables and harnesses, the kinds already keyed by ID, are in group files since

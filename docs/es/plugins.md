@@ -316,6 +316,17 @@ se descarta; el valor por defecto es `true`. Solo un comando con el efecto `read
 plugin que lo declara para otro comando se rechaza al cargarlo, para que ningún cambio se pierda sin
 aviso. Un plugin en Rust lo dice con `.without_project()` después de `reg.command(…)` y `.effect(Effect::Read)`.
 
+`graphics` de un comando, una comprobación, un informe, una exportación o un prompt de `describe` es `false` para uno
+que no lee ningún dibujo (`document`, `shapes`, `dimensions`, `images` y `ref_drawings` de una página): sus
+peticiones reciben entonces `project` en la forma de ingeniería, cada página sin estos cinco campos (las páginas de
+`revisions` y `baselines` los conservan), de modo que una carpeta de proyecto, que lee el dibujo de una página solo
+cuando hace falta, no lee ninguno para él. `"graphics": false` en `plugin.json` es el valor por defecto de cada
+entrada del plugin; sin ninguno de los dos, una entrada recibe el proyecto entero, como antes. Una página del proyecto
+con el que responde un comando conserva el dibujo de la página enviada con su `id` donde no tiene ninguno y la entrada
+dice `"graphics": false`, y si no, donde su dibujo es el enviado, comparado por el hash de su archivo gráfico: un
+comando que cambia un campo de una página de una carpeta de proyecto escribe un archivo de página. Un dibujo
+respondido para una página sustituye al enviado. `API_VERSION` sigue igual.
+
 Cada comando integrado con el efecto `change` toma el parámetro `start_revision` (`openecraft_api::START_REVISION`, en la
 descripción del comando): cuando el cambio editaría páginas liberadas, el host inicia la revisión siguiente justo para
 esas páginas y ejecuta el comando otra vez, en el mismo paso de deshacer; sin él el comando falla con un error que nombra

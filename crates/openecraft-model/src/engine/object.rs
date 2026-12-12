@@ -142,10 +142,14 @@ macro_rules! page_objects {
             Ok(())
         }
 
-        /// Gives `to` the objects of `from` (all that page_ops looks at).
+        /// Gives `to` the objects of `from` (all that page_ops looks at); the drawn ones of a
+        /// drawing of the same file on disk are equal: not loaded.
         pub fn copy_objects(from: &Page, to: &mut Page) {
-            $(to.$($put)+.clear();
-            to.$($put)+.extend_from_slice(&from.$($get)+);)*
+            let same_drawing = from.same_drawing_on_disk(to);
+            $(if !(drawn(ObjectKind::$V) && same_drawing) {
+                to.$($put)+.clear();
+                to.$($put)+.extend_from_slice(&from.$($get)+);
+            })*
         }
 
         /// The ops that turn the objects of page `before` into those of `after` (the fields of

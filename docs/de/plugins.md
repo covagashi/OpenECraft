@@ -316,6 +316,17 @@ verworfen wird; der Standard ist `true`. Nur ein Befehl mit der Wirkung `read` d
 Plugin, das es für einen anderen Befehl angibt, wird beim Laden abgelehnt, damit keine Änderung
 wortlos verloren geht. Ein Plugin in Rust sagt es mit `.without_project()` nach `reg.command(…)` und `.effect(Effect::Read)`.
 
+`graphics` eines Befehls, einer Prüfung, eines Berichts, eines Exports oder eines Prompts von `describe` ist `false`
+für einen, der keine Zeichnung liest (`document`, `shapes`, `dimensions`, `images` und `ref_drawings` einer Seite):
+seine Anfragen erhalten `project` dann in der Engineering-Form, jede Seite ohne diese fünf Felder (die Seiten von
+`revisions` und `baselines` behalten sie), sodass ein Projektordner, der die Zeichnung einer Seite erst liest, wenn
+sie gebraucht wird, für ihn keine liest. `"graphics": false` in `plugin.json` ist die Vorgabe jedes Eintrags des
+Plugins; ohne beides erhält ein Eintrag wie bisher das ganze Projekt. Eine Seite des Projekts, mit dem ein Befehl
+antwortet, behält die Zeichnung der mit ihrer `id` gesendeten Seite, wo sie keine hat und der Eintrag
+`"graphics": false` sagt, und sonst, wo ihre Zeichnung die gesendete ist, verglichen über den Hash ihrer
+Grafikdatei: Ein Befehl, der ein Feld einer Seite eines Projektordners ändert, schreibt eine Seitendatei. Eine für
+eine Seite geantwortete Zeichnung ersetzt die gesendete. `API_VERSION` bleibt gleich.
+
 Jeder eingebaute Befehl mit der Wirkung `change` hat den Parameter `start_revision` (`openecraft_api::START_REVISION`, in der
 Beschreibung des Befehls): Würde die Änderung freigegebene Seiten bearbeiten, startet der Host die nächste Revision genau
 für diese Seiten und führt den Befehl noch einmal aus, im selben Undo-Schritt; ohne ihn schlägt der Befehl mit einem Fehler

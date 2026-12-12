@@ -320,6 +320,16 @@ the default is `true`. Only a command with the effect `read` may say so: a plugi
 it for another command is refused when it is loaded, so that no change is lost without a word.
 A plugin in Rust says it with `.without_project()` after `reg.command(…)` and `.effect(Effect::Read)`.
 
+`graphics` of a command, check, report, export or prompt of `describe` is `false` for one that reads no drawing
+(the `document`, `shapes`, `dimensions`, `images` and `ref_drawings` of a page): its requests then get `project`
+in the engineering form, every page without these five fields (the pages of `revisions` and `baselines` keep
+them), so that a project folder, which reads the drawing of a page only when it is needed, reads none for it.
+`"graphics": false` in `plugin.json` is the default of every entry of the plugin; without either, an entry gets
+the whole project, as before. A page of the project a command answers with keeps the drawing of the page sent
+with its `id` where it has none and the entry says `"graphics": false`, and otherwise where its drawing is the
+one sent, compared by the hash of its graphics file: a command that changes one field of a page of a project
+folder writes one page file. A drawing answered for a page replaces the one sent. `API_VERSION` stays the same.
+
 Every built-in command with the effect `change` takes the parameter `start_revision` (`openecraft_api::START_REVISION`, in the
 description of the command): when the change would edit released pages, the host starts the next revision for exactly
 those pages and runs the command again, in the same undo step; without it the command fails with an error that names the

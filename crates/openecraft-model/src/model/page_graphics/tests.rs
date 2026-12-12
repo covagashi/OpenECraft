@@ -183,6 +183,8 @@ struct Counted {
     damaged: bool,
     /// The files were written with other drawings since.
     stale: bool,
+    /// It knows the hash of a drawing: "h" for that of `drawn()`.
+    hashes: bool,
 }
 
 impl GraphicsSource for Counted {
@@ -196,6 +198,10 @@ impl GraphicsSource for Counted {
 
     fn holds(&self, _page: u64, _hash: &str) -> bool {
         !self.stale
+    }
+
+    fn file_hash(&self, g: PageGraphics<'_>) -> Option<String> {
+        self.hashes.then(|| if g == drawn().graphics() { "h" } else { "other" }.to_string())
     }
 }
 
@@ -479,4 +485,54 @@ fn the_ids_of_a_page_on_disk_are_renumbered_without_loading_it_for_nothing() {
     assert_eq!(source.loads(), 1);
     assert!(pg.graphics_on_disk().is_none(), "taken for the edit");
     assert_eq!(pg.drawn_ids(), [1, 50, 2, 3]);
+}
+
+/// Plan 3.27 / 3.3 PR 10: the pages an external plugin answers with keep the drawings on disk of
+/// those sent, without loading.
+#[test]
+fn an_answered_page_keeps_the_drawing_on_disk_of_the_page_sent() {
+    let source = Arc::new(Counted { hashes: true, ..Default::default() });
+    let sent = on_disk(&source);
+    let answer = |drawing: bool| {
+        let mut pg = if drawing { drawn() } else { Page { disk: None, ..sent.clone() } };
+        pg.name = "answered".into();
+        pg
+    };
+    // The engineering form: no drawing answered, the one sent is kept.
+    let mut pg = answer(false);
+    assert!(pg.keep_drawing_of(&sent, true));
+    assert!(pg.same_drawing_on_disk(&sent) && pg.graphics_if_loaded().is_none());
+    // The whole form: the drawing answered is the file's by its hash.
+    let mut pg = answer(true);
+    assert!(pg.keep_drawing_of(&sent, false));
+    assert!(pg.same_drawing_on_disk(&sent) && pg.shapes.is_empty());
+    // A drawing changed by the plugin, or none answered in the whole form, stays as answered.
+    let mut pg = answer(true);
+    pg.shapes.push(Shape { id: 9, ..Default::default() });
+    assert!(!pg.keep_drawing_of(&sent, false));
+    assert_eq!(pg.drawn_ids(), [1, 9, 5, 2, 3]);
+    let mut pg = answer(false);
+    assert!(!pg.keep_drawing_of(&sent, false));
+    assert!(pg.graphics_on_disk().is_none() && !pg.has_graphics());
+    // A loaded page sent in the engineering form gets its drawing back.
+    let mut pg = Page { name: "answered".into(), ..Page::default() };
+    assert!(pg.keep_drawing_of(&drawn(), true));
+    assert_eq!(pg.graphics(), drawn().graphics());
+    assert_eq!(source.loads(), 0);
+}
+
+/// The ops of an edit of the engineering of a page on disk (what a command's answer becomes)
+/// load no drawing: the drawn lists of the same file are not copied.
+#[test]
+fn the_ops_of_an_edit_of_the_engineering_load_no_drawing() {
+    let source = Arc::new(Counted::default());
+    let before = crate::model::Project { pages: vec![Page { id: 4, ..on_disk(&source) }], ..Default::default() };
+    let mut after = before.clone();
+    after.pages[0].name = "edited".into();
+    let ops = crate::engine::diff(&before, &after);
+    assert!(!ops.is_empty());
+    let mut done = before.clone();
+    ops.iter().for_each(|op| op.apply(&mut done).unwrap());
+    assert!(done == after);
+    assert_eq!(source.loads(), 0);
 }

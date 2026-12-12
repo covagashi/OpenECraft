@@ -385,6 +385,23 @@ command's answer; `docs/plugins.md`. Tests: done-when 4 with an external check d
 registered in a `Plugins`, an external command that changes one field writes one page file, an old plugin without
 the field still gets the whole project.
 
+As built (PR 10): the field is `"graphics"` of an entry of `describe` (command, check, report, export, prompt;
+importers and mergers send no project), with `"graphics": false` in `plugin.json` as the default of the plugin's
+entries; without either an entry reads drawings, as before. No `Registry` field: an in-process plugin gets `&Project`
+and loads only what it reads through the accessors, so only the external protocol needed it. The engineering form is
+`graphics_apart` around the project's serialisation, with `revisions` and `baselines` written whole again (their pages
+are never on disk and their drawings are needed by the revision marks of the answer). The answer of a command goes
+through `answered_project`: `Page::keep_drawing_of` gives each page the drawing of the page sent with its ID (in order
+where old files repeat IDs) when it answered none in the engineering form, or when its drawing hashes as the sent
+page's graphics file (`DiskCell::hash_of` against `file_hash`, no load); a drawing the plugin changed, or one it
+answered for a page sent without it, stays as answered and is written. The engine's `diff` loaded the drawing of a
+page on disk whose engineering changed (`copy_objects` of `page_change` copied every list through `graphics_mut`); it
+now skips the drawn lists of two pages of the same file, as `page_ops` did. Tests: done-when 4 for an external check,
+report and export with a source that panics (`an_external_check_that_needs_no_graphics_loads_no_drawing`), one
+field changed by a command writes one page file both without graphics and for an old plugin (by hash), an old plugin
+gets the drawings, a command without graphics, its undo and redo load nothing, the model's `keep_drawing_of` cases and
+the engine's diff of a page on disk.
+
 **PR 11 (S). Cache and graphics together.** The stamps' graphics entries (highest IDs) feed section 6 on an open
 from the cache; the benchmark opens 5,000 pages from the cache, shows one page and reports loaded pages and memory.
 Done-when 1 and 3 together.

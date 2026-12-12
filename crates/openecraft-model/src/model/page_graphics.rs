@@ -588,6 +588,21 @@ impl Page {
         true
     }
 
+    /// For a page an external plugin answered with, `sent` the page it was sent as: takes the
+    /// drawing of `sent` as `sent` holds it (on disk stays on disk) when the answer holds none and
+    /// the plugin got the engineering form (`engineering`), or when the drawing answered is the
+    /// graphics file of `sent` by its hash. Loads nothing. Returns whether it took it.
+    pub fn keep_drawing_of(&mut self, sent: &Page, engineering: bool) -> bool {
+        let answered = self.held();
+        let same = (engineering && answered.is_empty())
+            || sent.disk.as_deref().is_some_and(|cell| cell.failed().is_none() && cell.hash_of(answered).is_some_and(|hash| hash == cell.file_hash()));
+        if same {
+            self.set_fields(sent.fields().to_drawing());
+            self.disk = sent.disk.clone();
+        }
+        same
+    }
+
     /// The cell of a page on disk, loaded or not.
     pub fn graphics_on_disk(&self) -> Option<&DiskCell> {
         self.disk.as_deref()
