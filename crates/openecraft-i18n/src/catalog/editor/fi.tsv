@@ -171,6 +171,7 @@ Adds new parts and updates existing ones in the local parts database	Lisää uud
 Adds parts that only exist in the project to the database	Lisää vain projektissa olevat osat tietokantaan
 Adds the identifiers used on pages and in device tags	Lisää sivuilla ja laitetunnuksissa käytetyt tunnukset
 Adds the project files and archives of a folder and its subfolders	Lisää kansion ja sen alikansioiden projektitiedostot ja arkistot
+Adds the workspaces of a file exported on this or another computer; a name in use gets a number	Lisää tällä tai toisella tietokoneella viedyn tiedoston työtilat; käytössä oleva nimi saa numeron
 Adds up the prices per currency in the total row below the last row of the report	Laskee hinnat yhteen valuutoittain summariville raportin viimeisen rivin alle
 Adds user defined properties, function definitions and schemes of a property library file	Lisää ominaisuuskirjastotiedoston käyttäjän määrittämät ominaisuudet, toimintomäärittelyt ja skeemat
 Affected pages ({})	Kohdesivut ({})
@@ -606,6 +607,7 @@ Copies	Kopiot
 Copies function texts between both representations where one is empty	Kopioi toimintotekstit esitystapojen välillä, kun toinen on tyhjä
 Copies in rows and columns	Kopiot riveihin ja sarakkeisiin
 Copies the report pages as fixed pages into another project file; pages output from this project before are replaced	Kopioi raporttisivut kiinteinä sivuina toiseen projektitiedostoon; tästä projektista aiemmin tulostetut sivut korvataan
+Copies the saved workspaces, describes them, exports them one by one or puts a built-in workspace in their place	Kopioi tallennetut työtilat, kuvaa ne, vie ne yksitellen tai korvaa ne sisäänrakennetulla työtilalla
 Copies the selected projects into a folder, each stored as its original	Kopioi valitut projektit kansioon, kukin tallennettuna kuten alkuperäisensä
 Copies the selection of the page, or the current page without one, into another open project with new ids, drawn in that project's standard; the selection goes onto the page shown in the other project's window (a schematic, overview or graphics page), where it was on its own page; a page can also be dragged from the page list onto the window of the other project. Needs a second project in a window of its own (View › Windows › Open project in new window…)	Kopioi sivun valinnan, tai ilman valintaa nykyisen sivun, toiseen avoimeen projektiin uusin tunnistein ja piirtää sen kyseisen projektin standardin mukaan; valinta sijoitetaan toisen projektin ikkunassa näkyvälle sivulle (piirikaavio-, yleiskatsaus- tai grafiikkasivulle) samaan kohtaan kuin omalla sivullaan; sivun voi myös vetää sivuluettelosta toisen projektin ikkunaan. Edellyttää toista projektia omassa ikkunassaan (Näytä › Ikkunat › Avaa projekti uudessa ikkunassa…)
 Copies the selection several times; devices get new tags, terminals new numbers.	Kopioi valinnan useita kertoja; laitteet saavat uudet tunnukset, riviliittimet uudet numerot.
@@ -619,6 +621,7 @@ Copy of	Kopio projektista
 Copy project	Kopioi projekti
 Copy project…	Kopioi projekti…
 Copy selected…	Kopioi valitut…
+Copy this workspace	Kopioi tämä työtila
 Copy to project	Kopioi projektiin
 Copying failed: {}	Kopiointi epäonnistui: {}
 Copy…	Kopioi…
@@ -993,6 +996,8 @@ Export marking (Excel)…	Vie merkinnät (Excel)…
 Export settings…	Vie asetukset…
 Export symbol table (CSV)…	Vie symbolitaulukko (CSV)…
 Export the messages as CSV	Vie ilmoitukset CSV-muodossa
+Export this workspace	Vie tämä työtila
+Export workspaces…	Vie työtiloja…
 Exported {}	Viety {}
 Exporting {}	Viedään {}
 Export…	Vie…
@@ -1263,6 +1268,7 @@ Import project of another program…	Tuo toisen ohjelman projekti…
 Import settings…	Tuo asetukset…
 Import symbol library…	Tuo symbolikirjasto…
 Import symbol table…	Tuo symbolitaulukko…
+Import workspaces…	Tuo työtiloja…
 Imported	Tuotu
 Imported {}	{} tuotu
 Imported {} entries of the property library	Ominaisuuskirjastosta tuotiin {} merkintää
@@ -1504,6 +1510,8 @@ Makes a year up for the place of the plot of clear, partly cloudy and overcast d
 Makes the current page content of the option	Tekee nykyisestä sivusta vaihtoehdon sisältöä
 Makes the text of the user interface lighter in the dark theme and darker in the light theme	Vaalentaa käyttöliittymän tekstiä tummassa teemassa ja tummentaa sitä vaaleassa teemassa
 Manage plugins	Hallitse laajennuksia
+Manage workspaces	Hallitse työtiloja
+Manage workspaces…	Hallitse työtiloja…
 Management	Hallinta
 Manufacturer's coordination tables	Valmistajan koordinaatiotaulukot
 Mark as mounted	Merkitse asennetuksi
@@ -1614,7 +1622,6 @@ NC data of this face (DWG)	Tämän pinnan NC-tiedot (DWG)
 NC data of this face (DXF)	Tämän pinnan NC-tiedot (DXF)
 Nailboard (SVG)…	Naulalauta (SVG)…
 Name and cross reference	Nimi ja ristiviittaus
-Name of the copy	Kopion nimi
 Name on the server	Nimi palvelimella
 Name the inspector in the report data first.	Anna ensin tarkastaja raportin tiedoissa.
 Name, parameters, formulas and page conditions of the project as a template	Projektin nimi, parametrit, kaavat ja sivuehdot mallina
@@ -1931,6 +1938,7 @@ Outputs	Lähdöt
 Outside the plot boundary: {}	Tontin rajan ulkopuolella: {}
 Overall dimensions	Kokonaismitat
 Overhang	Räystään ulkonema
+Overwrite from the template: the panes of the built-in workspace at their default places	Korvaa mallista: sisäänrakennetun työtilan ruudut oletuspaikoillaan
 Own colour	Oma väri
 Own drawn form	Oma piirretty lomake
 Own groups	Omat ryhmät
@@ -3054,6 +3062,8 @@ The wire tool routes around symbols and other wires	Johtotyökalu reitittää sy
 The wires after its poles (1 to 2, 3 to 4, N to N') take the potential before them, with its colour and cross-section: the wire after a circuit breaker is still L1	Napojen jälkeiset johdot (1 ja 2, 3 ja 4, N ja N') saavat niitä edeltävän potentiaalin värineen ja poikkipinta-aloineen: johdonsuojakatkaisijan jälkeinen johto on edelleen L1
 The wires get the free cores of the cable in order (left to right)	Johdot saavat kaapelin vapaat johtimet järjestyksessä (vasemmalta oikealle)
 The wires of the connection take these values again	Yhteyden johdot saavat nämä arvot uudelleen
+The workspace file holds no workspace	Työtilatiedostossa ei ole työtilaa
+The workspace of the command line could not be opened: {}	Komentoriviltä annettua työtilaa ei voitu avata: {}
 The year of the room is calculated sky patch by sky patch	Tilan vuosi lasketaan taivaanlaikku kerrallaan
 The year of weather of the plot: read from a weather file (EPW), made up of typical days for its place, or taken away again	Tontin säävuosi: luettu säätiedostosta (EPW), koottu paikan tyypillisistä päivistä tai poistettu taas
 Their places, sizes and busbars are set in the Buildings pane.	Niiden paikat, mitat ja kiskot asetetaan Rakennukset-paneelissa.
@@ -3310,10 +3320,13 @@ Workbench	Työpenkki
 Working	Toiminnassa
 Working plane with it in half of the hours	Työtaso sen kanssa puolella tunneista
 Workspaces	Työtilat
+Workspaces (JSON)	Työtilat (JSON)
 Workspaces for the schematic, the panel layout, the wiring and mounting assistants, the review and the pre-planning.	Työtilat kaaviolle, kaappiasennukselle, johdotus- ja asennusavustajille, kommentoinnille ja esisuunnittelulle.
+Workspaces imported: {}	Tuodut työtilat: {}
 Wrap width (mm)	Rivitysleveys (mm)
 Write the file for the other system; later imports detect conflicts against this export	Kirjoita tiedosto toista järjestelmää varten; myöhemmät tuonnit havaitsevat ristiriidat tätä vientiä vasten
 Writes the program into the project; a running simulation starts at rest with it	Kirjoittaa ohjelman projektiin; käynnissä oleva simulaatio alkaa sen kanssa uudelleen lepotilasta
+Writes the saved workspaces to a file for another computer	Kirjoittaa tallennetut työtilat tiedostoon toista tietokonetta varten
 Writing…	Kirjoittaa…
 X {}  Y {} mm · {}	X {}  Y {} mm · {}
 YYYY-MM-DD	VVVV-KK-PP
@@ -3347,6 +3360,7 @@ computed	laskettu
 connection point	liitäntäpiste
 connection point (generated)	liitäntäpiste (luotu)
 current	ajan tasalla
+description	kuvaus
 device centre	laitteen keskikohta
 different: taking over replaces it	erilainen: käyttöönotto korvaa sen
 e.g. 1.5 mm²	esim. 1,5 mm²

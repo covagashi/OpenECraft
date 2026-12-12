@@ -1,6 +1,7 @@
 # English<TAB>Magyar – the command line and MCP server (texts without a line are shown in English). Sorted by the English text: cargo run -p openecraft-i18n --example tidy
 (MCP server only)	(csak MCP-kiszolgáló)
 A merge, rebase or cherry-pick is under way: abort it first (git merge --abort, git rebase --abort or git cherry-pick --abort), then run resolve_client_clash	Egyesítés, rebase vagy cherry-pick van folyamatban: előbb szakítsa meg (git merge --abort, git rebase --abort vagy git cherry-pick --abort), majd futtassa a resolve_client_clash parancsot
+A name in use: refuse (default, nothing is imported) or rename (the next free name, Name (2))	Foglalt név: refuse (alapértelmezés, semmit sem importál) vagy rename (a következő szabad név, Név (2))
 A name is given to the copy of one project only	Nevet csak egyetlen projekt másolata kaphat
 A save of the project was stopped: the next open finishes it, check the files after that	A projekt egy mentése megszakadt: a következő megnyitás befejezi, utána ellenőrizze a fájlokat
 A squash merge, a revert or files not merged yet are under way: undo it first (git reset --merge, or git revert --abort), then run resolve_client_clash	Squash-egyesítés, visszavonás vagy még nem egyesített fájlok vannak folyamatban: előbb vonja vissza (git reset --merge vagy git revert --abort), majd futtassa a resolve_client_clash parancsot
@@ -9,6 +10,7 @@ Access token for changes	Hozzáférési token a módosításokhoz
 Access token of a Vault session or an Autodesk account instead of user and password	Vault-munkamenet vagy Autodesk-fiók hozzáférési tokenje a felhasználó és jelszó helyett
 Address of the Vault server, e.g. https://vault.example.com	A Vault-szerver címe, pl. https://vault.example.com
 Adds the definitions and schemes of a property library file to the project	Egy tulajdonságkönyvtár-fájl definícióit és sémáit hozzáadja a projekthez
+Adds the workspaces of another workspace file to a workspace file (created if missing)	Hozzáadja egy másik munkaterület-fájl munkaterületeit egy munkaterület-fájlhoz (ha hiányzik, létrehozza)
 Agree that a project of an older file format is written over in the current one; the original is kept beside it	Hozzájárulás, hogy a régebbi fájlformátumú projekt a jelenlegi formátumban felülíródjon; az eredeti mellette megmarad
 Agree to write over a project of an older file format at path; the original is kept beside it	Hozzájárulás, hogy a path helyen lévő régebbi fájlformátumú projekt felülíródjon; az eredeti mellette megmarad
 All project files of a folder	Egy mappa összes projektfájlja
@@ -24,6 +26,7 @@ Archive file (.oecz)	Archívumfájl (.oecz)
 Author of comments without one (default: the user name)	A szerző nélküli megjegyzések szerzője (alapértelmezés: a felhasználónév)
 AutomationML file	AutomationML-fájl
 Before a merge of a project folder or split project in git, after git fetch or after a pull that stopped on the client file and was aborted: when the other side took the client number of this working copy too (two copies that took it before either pushed), this copy takes a new number and renumbers its objects that were not pushed (that the merge base with the revision given does not have: objects pushed only to another branch are renumbered too), with every reference to them; commit the changed files, then merge (git pull --no-rebase: a rebase replays the commits from before the renumbering)	Egy projektmappa vagy osztott projekt git-egyesítése előtt, git fetch után vagy egy, a kliensfájlnál megállt és megszakított pull után: ha a másik oldal is felvette ennek a munkapéldánynak a kliensszámát (két példány, amely azelőtt vette fel, hogy bármelyik feltöltött volna), ez a példány új számot vesz fel, és átszámozza fel nem töltött objektumait (amelyek a megadott revízióval vett egyesítési alapban nincsenek meg: a csak másik ágra feltöltött objektumokat is átszámozza) minden rájuk mutató hivatkozással együtt; véglegesítse a módosított fájlokat, majd egyesítsen (git pull --no-rebase: a rebase újrajátssza az átszámozás előtti commitokat)
+Built-in workspace: schematic, panel, wiring, mounting, review, preplanning, simulation or lighting	Beépített munkaterület: schematic, panel, wiring, mounting, review, preplanning, simulation vagy lighting
 CSV content instead of a file	CSV-tartalom fájl helyett
 CSV file	CSV-fájl
 CSV or Excel file	CSV- vagy Excel-fájl
@@ -46,6 +49,7 @@ Connector export instead: erp, pdm, plm, ecad, mcad, procurement, wiring_machine
 Connects to Autodesk Vault (Vault Data API, Vault Professional 2025.2 or newer): signs in with a Vault account or uses an access token, and shows the connection	Csatlakozik az Autodesk Vaulthoz (Vault Data API, Vault Professional 2025.2 vagy újabb): bejelentkezik egy Vault-fiókkal vagy hozzáférési tokent használ, és megjeleníti a kapcsolatot
 Convert the archive with convert_project first	Előbb alakítsa át az archívumot a convert_project paranccsal
 Converts a project to the current file format, or to another way of storing it: project file, split project (a folder for version control) or archive	A projektet az aktuális fájlformátumra vagy más tárolási formára alakítja: projektfájl, felosztott projekt (mappa a verziókezeléshez) vagy archívum
+Copies a workspace of a workspace file under a new name	Új néven másolja egy munkaterület-fájl munkaterületét
 Copies pages of another project file into this project with new ids, drawn in this project's standard: symbols, parts, plot frames, title blocks, report schemes and layers of the same name stay this project's; only those it lacks are copied. Pages of the panel layout and of buildings chosen by structure are skipped	Egy másik projektfájl oldalait új azonosítókkal ebbe a projektbe másolja, ennek a projektnek a szabványa szerint rajzolva: az azonos nevű szimbólumok, alkatrészek, rajzkeretek, szövegmezők, kimutatássémák és rétegek ennek a projektnek a sajátjai maradnak; csak a hiányzók másolódnak át. A struktúra szerint kiválasztott szekrényelrendezési és épületoldalakat kihagyja
 Copies projects into a folder, the whole project or a part of it (scope); without files the open project is copied	Projekteket másol egy mappába, a teljes projektet vagy annak egy részét (scope); files nélkül a megnyitott projektet másolja
 Creates a new project (optionally the demo project) and saves it if a path is given	Új projektet hoz létre (igény szerint a bemutatóprojektet), és ha meg van adva elérési út, menti
@@ -66,6 +70,8 @@ Deletes a part from the parts server	Töröl egy alkatrészt az alkatrészszerve
 Deletes a template of the user from the templates folder (a bundled one of the same name comes back)	Törli a felhasználó egyik sablonját a sablonmappából (a mellékelt azonos nevű sablon visszatér)
 Deletes a user of the parts server (administrators only)	Az alkatrészszerver egy felhasználóját törli (csak rendszergazdák)
 Descending order	Csökkenő sorrend
+Description (default: the one the workspace has)	Leírás (alapértelmezés: a munkaterületé)
+Description of the copy (default: the one of the workspace)	A másolat leírása (alapértelmezés: a munkaterületé)
 Discard unsaved changes of the open project	A megnyitott projekt nem mentett változtatásainak elvetése
 Downloads a file of a part from the parts server	Letölti egy alkatrész fájlját az alkatrészszerverről
 Downloads a file version from the vault	Letölt egy fájlverziót a vaultból
@@ -112,6 +118,7 @@ Gives a part of the project the light distribution of its manufacturer from an E
 Gives a user or group a role on a manufacturer (scope) of the parts server, with deny takes its rights away, with revoke removes grants (administrators only)	Szerepkört ad egy felhasználónak vagy csoportnak az alkatrészszerver egy gyártójára (hatókörére), deny esetén visszavonja a jogosultságait, revoke esetén eltávolítja a hozzárendeléseket (csak rendszergazdák)
 Gives the plot the year of weather of a weather file (EPW) for the daylight of the rooms over a year (calculate_daylight_year); gives the daylight of the plot as set_weather does	A telek számára megadja egy időjárási fájl (EPW) időjárási évét a helyiségek egy évnyi nappali fényéhez (calculate_daylight_year); a telek nappali fényét úgy adja meg, ahogy a set_weather
 Groups to generate, wildcards allowed (-X*, -W1); empty: all	Generálandó csoportok, helyettesítő karakterek megengedettek (-X*, -W1); üres: az összes
+Hands a workspace of a workspace file to the editor of this computer, which opens it at its next start and keeps it as a saved workspace	Átadja egy munkaterület-fájl munkaterületét a számítógép szerkesztőjének, amely a következő indításkor megnyitja, és mentett munkaterületként megtartja
 History entries kept per part (default: the setting of the server)	Alkatrészenként megtartott előzménybejegyzések (alapértelmezés: a szerver beállítása)
 Id of a file (file_id of vault_browse) that gets a new version	Az új verziót kapó fájl azonosítója (a vault_browse file_id mezője)
 Id of the file version (version_id of vault_browse)	A fájlverzió azonosítója (a vault_browse version_id mezője)
@@ -144,6 +151,7 @@ Lists the macros of a macro library file with their item number, kind, variants 
 Lists the project templates (the bundled ones and those of the templates folder: --templates / OPENECRAFT_TEMPLATES) with their parameters, formulas and the pages a condition leaves out	Felsorolja a projektsablonokat (a mellékelteket és a sablonmappában lévőket: --templates / OPENECRAFT_TEMPLATES) a paramétereikkel, képleteikkel és azokkal az oldalakkal, amelyeket egy feltétel kihagy
 Lists the schemes of letter codes for device tags (IEC 81346-2 and those of plugins) and the one of the project; with scheme, chooses the one new devices get and the check compares the tags with	Kilistázza a készülékazonosítók betűkód-sémáit (IEC 81346-2 és a bővítményekéi) és a projekt sémáját; scheme megadásával kiválasztja azt, amelyet az új készülékek kapnak, és amellyel az ellenőrzés összeveti az azonosítókat
 Lists the users of the parts server (administrators only)	Felsorolja az alkatrészszerver felhasználóit (csak rendszergazdák)
+Lists the workspaces of a workspace file with their built-in workspace and description	Felsorolja egy munkaterület-fájl munkaterületeit a beépített munkaterületükkel és leírásukkal
 Loaded plugins (built-in and from the plugin folders of --plugins / OPENECRAFT_PLUGINS) with their commands, checks, reports and exports; enables or disables one for this session	Betöltött bővítmények (beépítettek és a --plugins / OPENECRAFT_PLUGINS bővítménymappáiból származók) a parancsaikkal, ellenőrzéseikkel, kimutatásaikkal és exportjaikkal; egyet engedélyez vagy letilt ebben a munkamenetben
 Local file to put into the vault	A vaultba helyezendő helyi fájl
 Local groups of the user, separated by commas	A felhasználó helyi csoportjai, vesszővel elválasztva
@@ -163,6 +171,8 @@ Name of the importer (default: chosen by the extension)	Az importáló neve (ala
 Name of the knowledge vault (default Vault)	A vault neve (alapértelmezés: Vault)
 Name of the scheme to choose; none = the letters of the symbols, unchecked	A választandó séma neve; none = a szimbólumok betűi, ellenőrzés nélkül
 Name of the template (default: its template name, otherwise the project name)	A sablon neve (alapértelmezett: a sablonneve, különben a projekt neve)
+Name of the workspace	A munkaterület neve
+Names of the workspaces, separated by commas (default: all)	A munkaterületek nevei vesszővel elválasztva (alapértelmezés: mind)
 New accounts wait for the approval of an administrator (true) or sign in at once (false)	Az új fiókok rendszergazdai jóváhagyásra várnak (true), vagy azonnal bejelentkeznek (false)
 New file name (save as)	Új fájlnév (mentés másként)
 New pages for every value of the group column (default true)	Új oldalak a csoportosító oszlop minden értékéhez (alapértelmezés: true)
@@ -241,6 +251,7 @@ Remove history entries older than this many days; the newest entry of a part sta
 Remove the grants of the user or group (only of this role and scope, if given)	A felhasználó vagy csoport hozzárendeléseinek eltávolítása (ha meg van adva, csak ennek a szerepkörnek és hatókörnek a hozzárendeléseié)
 Removes a file from a part on the parts server	Eltávolít egy fájlt egy alkatrészből az alkatrészszerveren
 Removes a macro, or one of its further variants, from a macro library file	Eltávolít egy makrót vagy annak egyik további változatát egy makrókönyvtár-fájlból
+Removes a workspace from a workspace file	Eltávolít egy munkaterületet egy munkaterület-fájlból
 Removes the sign-in with Cloudflare Access saved for the parts server	Eltávolítja az alkatrészkiszolgálóhoz mentett Cloudflare Access-bejelentkezést
 Replace a template of the same name	Azonos nevű sablon cseréje
 Replace the file at path if it exists	A path helyén lévő fájl cseréje, ha létezik
@@ -257,6 +268,7 @@ Rights separated by commas: read, edit_parts, delete_parts, edit_catalogs, admin
 Role name	Szerepkör neve
 Role of requests without sign-in; none: sign-in needed for reading	A bejelentkezés nélküli kérések szerepköre; none: az olvasáshoz bejelentkezés szükséges
 Role: reader, manufacturer, editor, admin or a defined role	Szerepkör: reader, manufacturer, editor, admin vagy egy definiált szerepkör
+Saves a workspace in a workspace file (created if missing): a new one, or one of the file overwritten, in the arrangement of a built-in workspace as its template	Munkaterületet ment egy munkaterület-fájlba (ha hiányzik, létrehozza): újat vagy a fájlban lévőt felülírva, egy beépített munkaterület elrendezésével mint sablonnal
 Saves items of a page (window macro) or the whole page (page macro) with the project data they use as a macro or a variant of one in a macro library file	Egy oldal elemeit (ablakmakró) vagy a teljes oldalt (oldalmakró) az általuk használt projektadatokkal együtt makróként vagy egy makró változataként menti egy makrókönyvtár-fájlba
 Saves the project as a template in the templates folder, with its parameters, formulas and page conditions; a template of the user with the name of a bundled one takes its place	Sablonként menti a projektet a sablonmappába a paramétereivel, képleteivel és oldalfeltételeivel; a felhasználó egy mellékelt sablon nevét viselő sablonja annak helyébe lép
 Saves the project to its file or to a new path	A projektet a saját fájljába vagy új elérési útra menti
@@ -331,6 +343,8 @@ What to write: oec (project file), oecp (split project in a folder of its own) o
 What to write: oec (project file), oecproj (project folder in a folder of its own), oecp (split project in a folder of its own) or oecz (archive); default: by the extension of the output	Mi kerül kiírásra: oec (projektfájl), oecproj (projektmappa saját mappában), oecp (felosztott projekt saját mappában) vagy oecz (archívum); alapértelmezés: a kimenet kiterjesztése szerint
 Who creates the project (Created by)	Ki hozza létre a projektet (Létrehozta)
 Works out the values of a project template for the given parameters (rated current, setting ranges, parts) without starting a project	Kiszámítja egy projektsablon értékeit a megadott paraméterekhez (névleges áram, beállítási tartományok, cikkek) projekt indítása nélkül
+Workspace file (JSON, exported by the editor)	Munkaterület-fájl (JSON, a szerkesztő exportálta)
+Workspace file to take the workspaces of	A munkaterület-fájl, amelynek munkaterületeit átveszi
 Writes nothing: lists the files that are not in the canonical form and fails if there are any	Nem ír semmit: felsorolja a nem kanonikus formájú fájlokat, és hibával áll le, ha van ilyen
 Writes the check scheme of the project (checks switched off, message levels) to a file	Fájlba írja a projekt ellenőrzési sémáját (kikapcsolt ellenőrzések, üzenetszintek)
 Writes the embedded file of a document page	Kiírja egy dokumentumoldal beágyazott fájlját
@@ -339,6 +353,7 @@ Writes the project into an archive (.oecz: project, manifest, embedded files, op
 Writes the project's property definitions, function definitions and schemes as a library file	A projekt tulajdonságdefinícióit, funkciódefinícióit és sémáit könyvtárfájlba írja
 Writes the settings of the project (wire numbering, potentials, wire defaults and colours, marking, hose defaults, cross references, check scheme) to a file	Fájlba írja a projekt beállításait (vezetékszámozás, potenciálok, vezeték-alapértékek és -színek, feliratozás, tömlő-alapértékek, kereszthivatkozások, ellenőrzési séma)
 Writes the structure management (aspects, identifiers, codes of the page aspects, page tree, work areas) as a template file	A struktúrakezelés adatait (aspektusok, azonosítók, oldalaspektusok kódjai, oldalfa, munkaterületek) sablonfájlba írja
+Writes workspaces of a workspace file to another workspace file	Egy munkaterület-fájl munkaterületeit egy másik munkaterület-fájlba írja
 csv (default) or eplan_xml	csv (alapértelmezett) vagy eplan_xml
 erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad or freecad	erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad vagy freecad
 erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad, freecad or exchange	erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad, freecad vagy exchange

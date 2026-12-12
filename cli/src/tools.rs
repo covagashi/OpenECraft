@@ -30,6 +30,7 @@ mod structure;
 mod tables;
 mod templates;
 mod vault;
+mod workspaces;
 #[cfg(test)]
 mod workflows;
 
@@ -53,7 +54,7 @@ pub struct Tool {
 }
 
 pub fn all() -> impl Iterator<Item = &'static Tool> {
-    [project::TOOLS, management::TOOLS, pages::TOOLS, sheets::TOOLS, devices::TOOLS, plc::TOOLS, tables::TOOLS, panel::TOOLS, lighting::TOOLS, integration::TOOLS, languages::TOOLS, structure::TOOLS, templates::TOOLS, properties::TOOLS, files::TOOLS, config::TOOLS, reports::TOOLS, simulation::TOOLS, parts::TOOLS, vault::TOOLS, plugins::TOOLS].into_iter().flatten()
+    [project::TOOLS, management::TOOLS, pages::TOOLS, sheets::TOOLS, devices::TOOLS, plc::TOOLS, tables::TOOLS, panel::TOOLS, lighting::TOOLS, integration::TOOLS, languages::TOOLS, structure::TOOLS, templates::TOOLS, properties::TOOLS, files::TOOLS, config::TOOLS, reports::TOOLS, simulation::TOOLS, parts::TOOLS, vault::TOOLS, plugins::TOOLS, workspaces::TOOLS].into_iter().flatten()
 }
 
 /// Names of the tools of the command line, which plugins must not take.

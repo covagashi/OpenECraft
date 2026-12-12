@@ -95,6 +95,19 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   start, on the page shown last (only the levels of this computer count for them: no
   project is open yet, and `set_setting` refuses them); more of the settings dialog are
   to follow. In the browser only the program default and the project count.
+- **Workspaces**: the saved workspaces of the editor go to a file with *View ›
+  Workspaces › Export workspaces…* and come back on another computer with *Import
+  workspaces…* (a name in use gets a number). The command line works on such a file
+  without a project: `list_workspaces --path ws.json` lists them with their built-in
+  workspace and description, `workspace_save --path ws.json --name PLC --builtin panel
+  --description "PLC work"` saves a workspace in the arrangement of a built-in one (also
+  over one of the file, its description kept), `copy_workspace`, `delete_workspace`,
+  `import_workspaces --workspaces other.json --conflict refuse|rename` and `export_workspaces
+  --output out.json --names "PLC, Review"` copy, remove, merge and pick them, and
+  `workspace_open --path ws.json --name PLC` hands one to the editor of this computer,
+  which opens it at its next start and keeps it as a saved workspace. In the editor,
+  `workspace_open` and `workspace_save` are commands of the command line in the status
+  bar as well.
 - **Item numbers**: every shipped library item has a number by the numbering scheme of
   its kind (trade, area, category, group, connection points, definition, symbol and variant for a
   symbol, `1.10.20.10.2.0.1.A` for the NO contact). `list_numbering_schemes` lists the

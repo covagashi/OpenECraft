@@ -171,6 +171,7 @@ Adds new parts and updates existing ones in the local parts database	Voegt nieuw
 Adds parts that only exist in the project to the database	Voegt artikelen die alleen in het project bestaan toe aan de database
 Adds the identifiers used on pages and in device tags	Voegt de aanduidingen toe die op pagina's en in apparaataanduidingen worden gebruikt
 Adds the project files and archives of a folder and its subfolders	Voegt de projectbestanden en archieven van een map en de submappen ervan toe
+Adds the workspaces of a file exported on this or another computer; a name in use gets a number	Voegt de werkruimten toe van een bestand dat op deze of een andere computer is geëxporteerd; een bezette naam krijgt een nummer
 Adds up the prices per currency in the total row below the last row of the report	Telt de prijzen per valuta op in de totaalregel onder de laatste regel van het rapport
 Adds user defined properties, function definitions and schemes of a property library file	Voegt door de gebruiker gedefinieerde eigenschappen, functiedefinities en schema's van een eigenschappenbibliotheekbestand toe
 Affected pages ({})	Betrokken pagina's ({})
@@ -598,6 +599,7 @@ Copies	Kopieën
 Copies function texts between both representations where one is empty	Kopieert functieteksten tussen beide weergaven waar één leeg is
 Copies in rows and columns	Kopieën in rijen en kolommen
 Copies the report pages as fixed pages into another project file; pages output from this project before are replaced	Kopieert de rapportpagina's als vaste pagina's naar een ander projectbestand; pagina's die eerder vanuit dit project zijn uitgevoerd, worden vervangen
+Copies the saved workspaces, describes them, exports them one by one or puts a built-in workspace in their place	Kopieert de opgeslagen werkruimten, beschrijft ze, exporteert ze een voor een of zet er een ingebouwde werkruimte voor in de plaats
 Copies the selected projects into a folder, each stored as its original	Kopieert de geselecteerde projecten naar een map, elk opgeslagen zoals het origineel
 Copies the selection of the page, or the current page without one, into another open project with new ids, drawn in that project's standard; the selection goes onto the page shown in the other project's window (a schematic, overview or graphics page), where it was on its own page; a page can also be dragged from the page list onto the window of the other project. Needs a second project in a window of its own (View › Windows › Open project in new window…)	Kopieert de selectie van de pagina, of zonder selectie de huidige pagina, met nieuwe ID's naar een ander geopend project, getekend volgens de norm van dat project; de selectie komt op de pagina die in het venster van het andere project wordt getoond (een schema-, overzichts- of grafiekpagina), op dezelfde plaats als op haar eigen pagina; een pagina kan ook vanuit de paginalijst naar het venster van het andere project worden gesleept. Vereist een tweede project in een eigen venster (Beeld › Vensters › Project openen in nieuw venster…)
 Copies the selection several times; devices get new tags, terminals new numbers.	Kopieert de selectie meerdere keren; apparaten krijgen nieuwe aanduidingen, klemmen nieuwe nummers.
@@ -611,6 +613,7 @@ Copy of	Kopie van
 Copy project	Project kopiëren
 Copy project…	Project kopiëren…
 Copy selected…	Selectie kopiëren…
+Copy this workspace	Deze werkruimte kopiëren
 Copy to project	Naar project kopiëren
 Copying failed: {}	Kopiëren mislukt: {}
 Copy…	Kopiëren…
@@ -982,6 +985,8 @@ Export marking (Excel)…	Markering exporteren (Excel)…
 Export settings…	Instellingen exporteren…
 Export symbol table (CSV)…	Symbooltabel exporteren (CSV)…
 Export the messages as CSV	De meldingen exporteren als CSV
+Export this workspace	Deze werkruimte exporteren
+Export workspaces…	Werkruimten exporteren…
 Exported {}	{} geëxporteerd
 Exporting {}	{} exporteren
 Export…	Exporteren…
@@ -1252,6 +1257,7 @@ Import project of another program…	Project van een ander programma importeren�
 Import settings…	Instellingen importeren…
 Import symbol library…	Symboolbibliotheek importeren…
 Import symbol table…	Symbooltabel importeren…
+Import workspaces…	Werkruimten importeren…
 Imported	Geïmporteerd
 Imported {}	{} geïmporteerd
 Imported {} entries of the property library	{} items van de eigenschappenbibliotheek geïmporteerd
@@ -1491,6 +1497,8 @@ Makes a year up for the place of the plot of clear, partly cloudy and overcast d
 Makes the current page content of the option	Maakt de huidige pagina tot inhoud van de optie
 Makes the text of the user interface lighter in the dark theme and darker in the light theme	Maakt de tekst van de gebruikersinterface lichter in het donkere thema en donkerder in het lichte thema
 Manage plugins	Plugins beheren
+Manage workspaces	Werkruimten beheren
+Manage workspaces…	Werkruimten beheren…
 Management	Beheer
 Manufacturer's coordination tables	Coördinatietabellen van de fabrikanten
 Mark as mounted	Markeren als gemonteerd
@@ -1601,7 +1609,6 @@ NC data of this face (DWG)	NC-gegevens van dit vlak (DWG)
 NC data of this face (DXF)	NC-gegevens van dit vlak (DXF)
 Nailboard (SVG)…	Spijkerbord (SVG)…
 Name and cross reference	Naam en kruisverwijzing
-Name of the copy	Naam van de kopie
 Name on the server	Naam op de server
 Name the inspector in the report data first.	Vul eerst de inspecteur in bij de rapportgegevens.
 Name, parameters, formulas and page conditions of the project as a template	Naam, parameters, formules en paginavoorwaarden van het project als sjabloon
@@ -1912,6 +1919,7 @@ Outputs	Uitgangen
 Outside the plot boundary: {}	Buiten de perceelgrens: {}
 Overall dimensions	Buitenmaten
 Overhang	Overstek
+Overwrite from the template: the panes of the built-in workspace at their default places	Overschrijven vanuit het sjabloon: de deelvensters van de ingebouwde werkruimte op hun standaardplaatsen
 Own colour	Eigen kleur
 Own drawn form	Zelf getekend formulier
 Own groups	Eigen groepen
@@ -3015,6 +3023,8 @@ The wire tool routes around symbols and other wires	Het draadgereedschap routeer
 The wires after its poles (1 to 2, 3 to 4, N to N') take the potential before them, with its colour and cross-section: the wire after a circuit breaker is still L1	De draden na zijn polen (1 naar 2, 3 naar 4, N naar N') krijgen het potentiaal ervoor, met zijn kleur en doorsnede: de draad na een installatieautomaat blijft L1
 The wires get the free cores of the cable in order (left to right)	De draden krijgen op volgorde (van links naar rechts) de vrije aders van de kabel
 The wires of the connection take these values again	De draden van de verbinding nemen deze waarden opnieuw over
+The workspace file holds no workspace	Het werkruimtebestand bevat geen werkruimte
+The workspace of the command line could not be opened: {}	De werkruimte van de opdrachtregel kon niet worden geopend: {}
 The year of the room is calculated sky patch by sky patch	Het jaar van de ruimte wordt hemelvlak voor hemelvlak berekend
 The year of weather of the plot: read from a weather file (EPW), made up of typical days for its place, or taken away again	Het weerjaar van het perceel: gelezen uit een weerbestand (EPW), samengesteld uit typische dagen voor zijn plaats, of weer weggehaald
 Their places, sizes and busbars are set in the Buildings pane.	Hun plaatsen, maten en rails worden in het deelvenster Gebouwen ingesteld.
@@ -3268,10 +3278,13 @@ Workbench	Werkbank
 Working	In bedrijf
 Working plane with it in half of the hours	Werkvlak ermee in de helft van de uren
 Workspaces	Werkruimten
+Workspaces (JSON)	Werkruimten (JSON)
 Workspaces for the schematic, the panel layout, the wiring and mounting assistants, the review and the pre-planning.	Werkruimten voor het schema, de kastlay-out, de bedradings- en montageassistenten, de review en de voorplanning.
+Workspaces imported: {}	Werkruimten geïmporteerd: {}
 Wrap width (mm)	Afbreekbreedte (mm)
 Write the file for the other system; later imports detect conflicts against this export	Het bestand voor het andere systeem schrijven; latere imports detecteren conflicten ten opzichte van deze export
 Writes the program into the project; a running simulation starts at rest with it	Schrijft het programma naar het project; een lopende simulatie begint daarmee weer in rust
+Writes the saved workspaces to a file for another computer	Schrijft de opgeslagen werkruimten naar een bestand voor een andere computer
 Writing…	Schrijven…
 X {}  Y {} mm · {}	X {}  Y {} mm · {}
 YYYY-MM-DD	JJJJ-MM-DD
@@ -3304,6 +3317,7 @@ computed	berekend
 connection point	aansluitpunt
 connection point (generated)	aansluitpunt (gegenereerd)
 current	actueel
+description	beschrijving
 device centre	midden van het apparaat
 different: taking over replaces it	verschillend: overnemen vervangt het
 e.g. 1.5 mm²	bijv. 1,5 mm²

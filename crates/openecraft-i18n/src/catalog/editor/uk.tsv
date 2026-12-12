@@ -171,6 +171,7 @@ Adds new parts and updates existing ones in the local parts database	Додає 
 Adds parts that only exist in the project to the database	Додає до бази даних вироби, які є лише в проєкті
 Adds the identifiers used on pages and in device tags	Додає позначення, використані на сторінках і в позначеннях пристроїв
 Adds the project files and archives of a folder and its subfolders	Додає файли й архіви проєктів із папки та її вкладених папок
+Adds the workspaces of a file exported on this or another computer; a name in use gets a number	Додає робочі простори з файлу, експортованого на цьому чи іншому комп'ютері; зайнята назва отримує номер
 Adds up the prices per currency in the total row below the last row of the report	Підсумовує ціни за валютами в рядку підсумку під останнім рядком звіту
 Adds user defined properties, function definitions and schemes of a property library file	Додає користувацькі властивості, визначення функцій і схеми з файлу бібліотеки властивостей
 Affected pages ({})	Сторінки, яких це стосується ({})
@@ -597,6 +598,7 @@ Copies	Копії
 Copies function texts between both representations where one is empty	Копіює тексти функцій між обома поданнями там, де одне порожнє
 Copies in rows and columns	Копії в рядках і стовпцях
 Copies the report pages as fixed pages into another project file; pages output from this project before are replaced	Копіює сторінки звітів як фіксовані сторінки в інший файл проєкту; сторінки, раніше виведені з цього проєкту, замінюються
+Copies the saved workspaces, describes them, exports them one by one or puts a built-in workspace in their place	Копіює збережені робочі простори, описує їх, експортує по одному або замінює вбудованим робочим простором
 Copies the selected projects into a folder, each stored as its original	Копіює вибрані проєкти до папки, кожен у тому вигляді, у якому зберігається оригінал
 Copies the selection of the page, or the current page without one, into another open project with new ids, drawn in that project's standard; the selection goes onto the page shown in the other project's window (a schematic, overview or graphics page), where it was on its own page; a page can also be dragged from the page list onto the window of the other project. Needs a second project in a window of its own (View › Windows › Open project in new window…)	Копіює виділення сторінки, а без виділення — поточну сторінку, до іншого відкритого проєкту з новими ідентифікаторами, відображаючи її за стандартом цього проєкту; виділення потрапляє на сторінку, показану у вікні іншого проєкту (сторінку схеми, огляду або графіки), на те саме місце, що й на своїй сторінці; сторінку також можна перетягнути зі списку сторінок у вікно іншого проєкту. Потрібен другий проєкт в окремому вікні (Вигляд › Вікна › Відкрити проєкт у новому вікні…)
 Copies the selection several times; devices get new tags, terminals new numbers.	Копіює вибране кілька разів; пристрої отримують нові позначення, клеми – нові номери.
@@ -610,6 +612,7 @@ Copy of	Копія проєкту
 Copy project	Копіювати проєкт
 Copy project…	Копіювати проєкт…
 Copy selected…	Копіювати вибрані…
+Copy this workspace	Копіювати цей робочий простір
 Copy to project	Копіювати до проєкту
 Copying failed: {}	Не вдалося скопіювати: {}
 Copy…	Копіювати…
@@ -981,6 +984,8 @@ Export marking (Excel)…	Експортувати маркування (Excel)�
 Export settings…	Експортувати параметри…
 Export symbol table (CSV)…	Експортувати таблицю символів (CSV)…
 Export the messages as CSV	Експортувати повідомлення як CSV
+Export this workspace	Експортувати цей робочий простір
+Export workspaces…	Експорт робочих просторів…
 Exported {}	Експортовано {}
 Exporting {}	Експорт {}
 Export…	Експортувати…
@@ -1251,6 +1256,7 @@ Import project of another program…	Імпортувати проєкт інш�
 Import settings…	Імпортувати параметри…
 Import symbol library…	Імпорт бібліотеки символів…
 Import symbol table…	Імпортувати таблицю символів…
+Import workspaces…	Імпорт робочих просторів…
 Imported	Імпортовано
 Imported {}	Імпортовано: {}
 Imported {} entries of the property library	Імпортовано записів бібліотеки властивостей: {}
@@ -1490,6 +1496,8 @@ Makes a year up for the place of the plot of clear, partly cloudy and overcast d
 Makes the current page content of the option	Робить поточну сторінку вмістом опції
 Makes the text of the user interface lighter in the dark theme and darker in the light theme	Робить текст інтерфейсу світлішим у темній темі й темнішим у світлій
 Manage plugins	Керувати плагінами
+Manage workspaces	Керування робочими просторами
+Manage workspaces…	Керування робочими просторами…
 Management	Керування
 Manufacturer's coordination tables	Таблиці координації виробників
 Mark as mounted	Позначити як встановлене
@@ -1600,7 +1608,6 @@ NC data of this face (DWG)	Дані ЧПК цієї грані (DWG)
 NC data of this face (DXF)	Дані ЧПК цієї грані (DXF)
 Nailboard (SVG)…	Шаблон джгута (SVG)…
 Name and cross reference	Ім'я та перехресне посилання
-Name of the copy	Назва копії
 Name on the server	Назва на сервері
 Name the inspector in the report data first.	Спочатку вкажіть перевіряльника в даних протоколу.
 Name, parameters, formulas and page conditions of the project as a template	Назва, параметри, формули та умови сторінок проєкту як шаблону
@@ -1911,6 +1918,7 @@ Outputs	Виходи
 Outside the plot boundary: {}	За межею ділянки: {}
 Overall dimensions	Габаритні розміри
 Overhang	Звис
+Overwrite from the template: the panes of the built-in workspace at their default places	Перезаписати із шаблону: панелі вбудованого робочого простору на їхніх типових місцях
 Own colour	Власний колір
 Own drawn form	Власна накреслена форма
 Own groups	Власні групи
@@ -3014,6 +3022,8 @@ The wire tool routes around symbols and other wires	Інструмент «Пр�
 The wires after its poles (1 to 2, 3 to 4, N to N') take the potential before them, with its colour and cross-section: the wire after a circuit breaker is still L1	Проводи після його полюсів (1 до 2, 3 до 4, N до N') отримують потенціал перед ними, з його кольором і перерізом: провід після автоматичного вимикача залишається L1
 The wires get the free cores of the cable in order (left to right)	Проводи по черзі (зліва направо) отримують вільні жили кабелю
 The wires of the connection take these values again	Проводи з’єднання знову беруть ці значення
+The workspace file holds no workspace	Файл робочих просторів не містить жодного робочого простору
+The workspace of the command line could not be opened: {}	Не вдалося відкрити робочий простір із командного рядка: {}
 The year of the room is calculated sky patch by sky patch	Рік приміщення розраховується ділянка за ділянкою неба
 The year of weather of the plot: read from a weather file (EPW), made up of typical days for its place, or taken away again	Рік погоди ділянки: зчитаний із файлу погоди (EPW), складений із типових днів для її місця або знову вилучений
 Their places, sizes and busbars are set in the Buildings pane.	Їхні місця, розміри й шини задаються на панелі «Будівлі».
@@ -3267,10 +3277,13 @@ Workbench	Робоче місце
 Working	Працює
 Working plane with it in half of the hours	Робоча площина, яка має його в половині годин
 Workspaces	Робочі простори
+Workspaces (JSON)	Робочі простори (JSON)
 Workspaces for the schematic, the panel layout, the wiring and mounting assistants, the review and the pre-planning.	Робочі простори для схеми, компонування шафи, помічників монтажу проводів і складання, коментарів та попереднього планування.
+Workspaces imported: {}	Імпортовано робочі простори: {}
 Wrap width (mm)	Ширина перенесення (мм)
 Write the file for the other system; later imports detect conflicts against this export	Записати файл для іншої системи; подальші імпорти виявлятимуть конфлікти щодо цього експорту
 Writes the program into the project; a running simulation starts at rest with it	Записує програму в проєкт; запущена симуляція починається з нею заново зі стану спокою
+Writes the saved workspaces to a file for another computer	Записує збережені робочі простори у файл для іншого комп'ютера
 Writing…	Пише…
 X {}  Y {} mm · {}	X {}  Y {} mm · {}
 YYYY-MM-DD	РРРР-ММ-ДД
@@ -3303,6 +3316,7 @@ computed	обчислено
 connection point	точка підключення
 connection point (generated)	точка підключення (згенерована)
 current	актуальний
+description	опис
 device centre	центр пристрою
 different: taking over replaces it	відрізняється: перенесення замінює його
 e.g. 1.5 mm²	напр. 1,5 мм²

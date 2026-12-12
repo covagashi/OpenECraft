@@ -170,6 +170,7 @@ Adds new parts and updates existing ones in the local parts database	新しい�
 Adds parts that only exist in the project to the database	プロジェクトにのみ存在する部品をデータベースに追加します
 Adds the identifiers used on pages and in device tags	ページとデバイスタグで使用されている識別子を追加します
 Adds the project files and archives of a folder and its subfolders	フォルダーとそのサブフォルダーのプロジェクトファイルとアーカイブを追加します
+Adds the workspaces of a file exported on this or another computer; a name in use gets a number	このコンピューターまたは別のコンピューターでエクスポートしたファイルのワークスペースを追加します。使用中の名前には番号が付きます
 Adds up the prices per currency in the total row below the last row of the report	レポートの最終行の下の合計行に通貨ごとの価格の合計を表示します
 Adds user defined properties, function definitions and schemes of a property library file	プロパティライブラリファイルのユーザー定義プロパティ、機能定義、スキームを追加します
 Affected pages ({})	影響を受けるページ ({})
@@ -591,6 +592,7 @@ Copies	コピー数
 Copies function texts between both representations where one is empty	一方が空の場合、両方の表現の間で機能テキストをコピーします
 Copies in rows and columns	行と列にコピー
 Copies the report pages as fixed pages into another project file; pages output from this project before are replaced	レポートページを固定ページとして別のプロジェクトファイルにコピーします。以前にこのプロジェクトから出力したページは置き換えられます
+Copies the saved workspaces, describes them, exports them one by one or puts a built-in workspace in their place	保存したワークスペースをコピー、説明、個別にエクスポート、または組み込みのワークスペースで置き換えます
 Copies the selected projects into a folder, each stored as its original	選択したプロジェクトをフォルダーにコピーし、それぞれを元と同じ形式で保存します
 Copies the selection of the page, or the current page without one, into another open project with new ids, drawn in that project's standard; the selection goes onto the page shown in the other project's window (a schematic, overview or graphics page), where it was on its own page; a page can also be dragged from the page list onto the window of the other project. Needs a second project in a window of its own (View › Windows › Open project in new window…)	ページの選択範囲（選択がない場合は現在のページ）を新しい ID で別の開いているプロジェクトへコピーし、そのプロジェクトの規格で描画します。選択範囲は、別のプロジェクトのウィンドウに表示されているページ（回路図、概要、図形のいずれかのページ）の、元のページと同じ位置に置かれます。ページ一覧からページを別のプロジェクトのウィンドウへドラッグすることもできます。2 つ目のプロジェクトを専用のウィンドウで開いておく必要があります（表示 › ウィンドウ › 新しいウィンドウでプロジェクトを開く…）
 Copies the selection several times; devices get new tags, terminals new numbers.	選択内容を複数回コピーします。デバイスには新しいタグ、端子には新しい番号が付きます。
@@ -604,6 +606,7 @@ Copy of	コピー元
 Copy project	プロジェクトをコピー
 Copy project…	プロジェクトをコピー…
 Copy selected…	選択項目をコピー…
+Copy this workspace	このワークスペースをコピー
 Copy to project	プロジェクトへコピー
 Copying failed: {}	コピーに失敗しました: {}
 Copy…	コピー…
@@ -970,6 +973,8 @@ Export marking (Excel)…	マーキングのエクスポート (Excel)…
 Export settings…	設定のエクスポート…
 Export symbol table (CSV)…	シンボルテーブルをエクスポート (CSV)…
 Export the messages as CSV	メッセージを CSV としてエクスポート
+Export this workspace	このワークスペースをエクスポート
+Export workspaces…	ワークスペースのエクスポート…
 Exported {}	{} をエクスポートしました
 Export…	エクスポート…
 Expression	式
@@ -1236,6 +1241,7 @@ Import project of another program…	他のプログラムのプロジェクト�
 Import settings…	設定のインポート…
 Import symbol library…	シンボルライブラリをインポート…
 Import symbol table…	シンボルテーブルをインポート…
+Import workspaces…	ワークスペースのインポート…
 Imported	インポート済み
 Imported {}	{} をインポートしました
 Imported {} entries of the property library	プロパティライブラリのエントリを {} 件インポートしました
@@ -1467,6 +1473,8 @@ Makes a year up for the place of the plot of clear, partly cloudy and overcast d
 Makes the current page content of the option	現在のページをオプションの内容にします
 Makes the text of the user interface lighter in the dark theme and darker in the light theme	ダークテーマでは画面の文字を明るく、ライトテーマでは暗くします
 Manage plugins	プラグインの管理
+Manage workspaces	ワークスペースの管理
+Manage workspaces…	ワークスペースの管理…
 Management	管理
 Manufacturer's coordination tables	メーカーの協調表
 Mark as mounted	取付済みとしてマーク
@@ -1577,7 +1585,6 @@ NC data of this face (DWG)	この面の NC データ (DWG)
 NC data of this face (DXF)	この面の NC データ (DXF)
 Nailboard (SVG)…	布線板 (SVG)…
 Name and cross reference	名前と相互参照
-Name of the copy	コピーの名前
 Name on the server	サーバー上の名前
 Name the inspector in the report data first.	先にレポートのデータに点検者を入力してください。
 Name, parameters, formulas and page conditions of the project as a template	テンプレートとしてのプロジェクトの名前、パラメーター、数式、ページ条件
@@ -1883,6 +1890,7 @@ Outputs	出力
 Outside the plot boundary: {}	敷地境界の外：{}
 Overall dimensions	外形寸法
 Overhang	軒の出
+Overwrite from the template: the panes of the built-in workspace at their default places	テンプレートから上書き: 組み込みワークスペースのペインを既定の位置に配置
 Own colour	独自の色
 Own drawn form	独自に描画したフォーム
 Own groups	独自のグループ
@@ -2971,6 +2979,8 @@ The wire tool routes around symbols and other wires	電線ツールはシンボ�
 The wires after its poles (1 to 2, 3 to 4, N to N') take the potential before them, with its colour and cross-section: the wire after a circuit breaker is still L1	極の後の電線（1 から 2、3 から 4、N から N'）は、その前の電位を色と断面積とともに引き継ぎます：遮断器の後の電線は L1 のままです
 The wires get the free cores of the cable in order (left to right)	電線にはケーブルの空き心線が順番に (左から右へ) 割り当てられます
 The wires of the connection take these values again	接続の電線がこれらの値を再び引き継ぎます
+The workspace file holds no workspace	ワークスペースのファイルにワークスペースがありません
+The workspace of the command line could not be opened: {}	コマンドラインのワークスペースを開けませんでした: {}
 The year of the room is calculated sky patch by sky patch	部屋の年は天空パッチごとに計算されます
 The year of weather of the plot: read from a weather file (EPW), made up of typical days for its place, or taken away again	敷地の年間気象: 気象ファイル(EPW)から読み込むか、その場所の典型的な日で作るか、再び取り除きます
 Their places, sizes and busbars are set in the Buildings pane.	位置、寸法、ブスバーは建物ペインで設定します。
@@ -3222,10 +3232,13 @@ Workbench	作業台
 Working	動作中
 Working plane with it in half of the hours	その時間の半分でそれがある作業面
 Workspaces	ワークスペース
+Workspaces (JSON)	ワークスペース (JSON)
 Workspaces for the schematic, the panel layout, the wiring and mounting assistants, the review and the pre-planning.	回路図、盤レイアウト、配線と取付のアシスタント、レビュー、事前計画のためのワークスペース。
+Workspaces imported: {}	インポートしたワークスペース: {}
 Wrap width (mm)	折り返し幅 (mm)
 Write the file for the other system; later imports detect conflicts against this export	相手システム用のファイルを書き込みます。以降のインポートでは、このエクスポートとの競合が検出されます
 Writes the program into the project; a running simulation starts at rest with it	プログラムをプロジェクトに書き込みます。実行中のシミュレーションは、このプログラムで初期状態から再開します
+Writes the saved workspaces to a file for another computer	保存したワークスペースを別のコンピューター用のファイルに書き出します
 Writing…	書き込み中…
 X {}  Y {} mm · {}	X {}  Y {} mm · {}
 YYYY-MM-DD	YYYY-MM-DD
@@ -3258,6 +3271,7 @@ computed	計算値
 connection point	接続ポイント
 connection point (generated)	接続ポイント (生成)
 current	最新
+description	説明
 device centre	デバイスの中心
 different: taking over replaces it	相違: 反映すると置き換えられます
 e.g. 1.5 mm²	例: 1.5 mm²

@@ -1,5 +1,12 @@
 use super::*;
 use crate::workspaces::{self, Layout};
+use openecraft_client::workspaces as file;
+
+/// The window View › Workspaces › Manage workspaces: the built-in workspace a saved one
+/// is overwritten from.
+pub(super) struct ManageLayouts {
+    template: Workspace,
+}
 
 impl App {
     pub(super) fn current_layout(&mut self, name: &str) -> Layout {
@@ -7,7 +14,7 @@ impl App {
         let ribbon = if self.ribbon.custom == crate::ribbon::Custom::default() { String::new() } else { self.ribbon.custom.to_json() };
         // A mark on the main window is kept without windows of panes too.
         let pane_windows = if self.shell.windows.is_empty() && self.shell.windows.main.is_none() { String::new() } else { self.shell.windows.to_json() };
-        Layout { name: name.into(), workspace: self.workspace.key().to_string(), left_tab, windows: Vec::new(), dock: crate::dock::to_json(&self.dock), pane_windows, ribbon, main_window: None, project_windows: self.shell.windows.project_places(), hidden: self.shell.hidden.clone() }
+        Layout { name: name.into(), description: String::new(), workspace: self.workspace.key().to_string(), left_tab, windows: Vec::new(), dock: crate::dock::to_json(&self.dock), pane_windows, ribbon, main_window: None, project_windows: self.shell.windows.project_places(), hidden: self.shell.hidden.clone() }
     }
 
     /// The arrangement of the panes and the places of the windows of a layout, nothing
@@ -31,6 +38,10 @@ impl App {
     pub(super) fn apply_layout(&mut self, layout: &Layout) {
         if let Some(w) = Workspace::from_key(&layout.workspace) {
             self.set_workspace(w);
+        }
+        // Made from a template: the default arrangement of its workspace.
+        if layout.is_template() {
+            self.reset_layout();
         }
         self.apply_windows(layout);
         if let Some(t) = LeftTab::from_key(&layout.left_tab) {
@@ -69,7 +80,8 @@ impl App {
         for l in &self.layouts {
             ui.horizontal(|ui| {
                 let ws = Workspace::from_key(&l.workspace).map(|w| tr(w.title())).unwrap_or("");
-                if ui.button(&l.name).on_hover_text(ws).clicked() {
+                let tip = if l.description.is_empty() { ws.to_string() } else { format!("{}\n{ws}", l.description) };
+                if ui.button(&l.name).on_hover_text(tip).clicked() {
                     apply = Some(l.clone());
                 }
                 if icons::button(ui, Icon::Close, tr("Delete this workspace")).clicked() {
@@ -84,6 +96,9 @@ impl App {
         if ui.button(tr("Save current…")).on_hover_text(tr("Saves the workspace, the arrangement of the panels and the open windows")).clicked() {
             self.layout_name = Some(String::new());
             ui.close();
+        }
+        for cmd in [Cmd::ManageWorkspaces, Cmd::ImportWorkspaces, Cmd::ExportWorkspaces] {
+            self.cmd_button(ui, cmd);
         }
         if let Some(w) = standard {
             self.restore_workspace(w);
@@ -141,12 +156,147 @@ impl App {
                 save = (ui.add_enabled(!name.trim().is_empty(), egui::Button::new(tr("Save"))).clicked() || enter) && !name.trim().is_empty();
                 cancel = ui.button(tr("Cancel")).clicked();
             });
+            ui.add(egui::TextEdit::singleline(&mut self.layout_description).hint_text(tr("description")).desired_width(f32::INFINITY));
         });
         if save {
-            let layout = self.current_layout(&name);
+            let mut layout = self.current_layout(&name);
+            layout.description = std::mem::take(&mut self.layout_description).trim().to_string();
             workspaces::save(&mut self.layouts, layout);
         } else if open && !cancel {
             self.layout_name = Some(name);
         }
     }
+
+    /// Workspace › Export workspaces: the saved workspaces as a file.
+    pub(super) fn export_layouts(&mut self, ctx: &egui::Context, names: &[String]) {
+        if self.layouts.is_empty() {
+            self.notify(ctx, tr("No saved workspaces yet."));
+            return;
+        }
+        match file::pick(&self.layouts, names) {
+            Ok(list) => {
+                let name = match names {
+                    [one] => format!("{}.json", one.chars().map(|c| if c.is_alphanumeric() || c == '-' || c == ' ' { c } else { '_' }).collect::<String>()),
+                    _ => "workspaces.json".into(),
+                };
+                self.export(ctx, name, (tr("Workspaces (JSON)"), "json"), file::to_file(&list));
+            }
+            Err(e) => self.notify_error(ctx, e),
+        }
+    }
+
+    /// A workspace file was opened: its workspaces are added, a name in use gets a number.
+    pub(super) fn import_layouts(&mut self, ctx: &egui::Context, text: &str) {
+        match file::from_file::<Layout>(text).and_then(|list| file::import(&mut self.layouts, list, file::Conflict::Rename)) {
+            Ok(names) => self.notify_ok(ctx, tr_fmt!("Workspaces imported: {}", names.join(", "))),
+            Err(e) => self.notify_error(ctx, tr_fmt!("Import failed: {}", e)),
+        }
+    }
+
+    /// Opens the workspace the command line left for this start (`workspace_open`).
+    pub fn open_workspace_of_command_line(mut self, ctx: &egui::Context) -> Self {
+        let Some(bytes) = openecraft_ui::io::read_setting(file::OPEN_FILE).filter(|b| !b.is_empty()) else { return self };
+        if let Err(e) = openecraft_ui::io::write_setting(file::OPEN_FILE, b"") {
+            self.notify_error(ctx, e);
+        }
+        if let Err(e) = self.open_layout_file(&String::from_utf8_lossy(&bytes)) {
+            self.notify_error(ctx, tr_fmt!("The workspace of the command line could not be opened: {}", e));
+        }
+        self
+    }
+
+    /// Opens the first workspace of a workspace file: a saved one that is the same, else
+    /// a new saved one (a name in use gets a number).
+    fn open_layout_file(&mut self, text: &str) -> Result<String, String> {
+        let list: Vec<Layout> = file::from_file(text)?;
+        let first = list.into_iter().next().ok_or_else(|| tr("The workspace file holds no workspace").to_string())?;
+        let name = match self.layouts.iter().find(|l| **l == first) {
+            Some(l) => l.name.clone(),
+            None => file::import(&mut self.layouts, vec![first], file::Conflict::Rename)?.remove(0),
+        };
+        if let Some(l) = self.layouts.iter().find(|l| l.name == name).cloned() {
+            self.apply_layout(&l);
+        }
+        Ok(name)
+    }
+
+    /// View › Workspaces › Manage workspaces: describe, copy, export, overwrite from a
+    /// built-in workspace and delete the saved workspaces.
+    pub(super) fn manage_layouts_window(&mut self, ctx: &egui::Context) {
+        let Some(mut manage) = self.manage_layouts.take() else { return };
+        let (window, esc) = self.dialogs.window(ctx, tr("Manage workspaces"), "manage_workspaces", None);
+        let mut open = !esc;
+        let (mut copy, mut export, mut overwrite, mut remove, mut import, mut export_all) = (None, None, None, None, false, false);
+        window.open(&mut open).show(ctx, |ui| {
+            ui.horizontal(|ui| {
+                ui.label(tr("Template"));
+                egui::ComboBox::from_id_salt("workspace_template").selected_text(tr(manage.template.title())).show_ui(ui, |ui| {
+                    for w in Workspace::ALL {
+                        ui.selectable_value(&mut manage.template, w, tr(w.title()));
+                    }
+                });
+            });
+            ui.separator();
+            if self.layouts.is_empty() {
+                ui.weak(tr("No saved workspaces yet."));
+            }
+            egui::Grid::new("manage_workspaces_grid").num_columns(6).striped(true).show(ui, |ui| {
+                for l in &mut self.layouts {
+                    ui.label(&l.name);
+                    ui.add(egui::TextEdit::singleline(&mut l.description).hint_text(tr("description")).desired_width(220.0));
+                    if icons::button(ui, Icon::Copy, tr("Copy this workspace")).clicked() {
+                        copy = Some(l.name.clone());
+                    }
+                    if icons::button(ui, Icon::Upload, tr("Export this workspace")).clicked() {
+                        export = Some(l.name.clone());
+                    }
+                    if icons::button(ui, Icon::Template, tr("Overwrite from the template: the panes of the built-in workspace at their default places")).clicked() {
+                        overwrite = Some(l.name.clone());
+                    }
+                    if icons::button(ui, Icon::Close, tr("Delete this workspace")).clicked() {
+                        remove = Some(l.name.clone());
+                    }
+                    ui.end_row();
+                }
+            });
+            ui.separator();
+            ui.horizontal(|ui| {
+                import = icons::text_button(ui, Icon::Download, tr("Import…")).clicked();
+                export_all = icons::text_button(ui, Icon::Upload, tr("Export…")).clicked();
+            });
+        });
+        if let Some(name) = copy {
+            let to = file::free_name(&self.layouts, &name);
+            if let Err(e) = file::copy(&mut self.layouts, &name, &to) {
+                self.notify_error(ctx, e);
+            }
+        }
+        if let Some(name) = export {
+            self.export_layouts(ctx, &[name]);
+        }
+        if let Some(name) = overwrite {
+            if let Err(e) = file::overwrite(&mut self.layouts, &name, manage.template.key()) {
+                self.notify_error(ctx, e);
+            }
+        }
+        if remove.is_some() {
+            self.confirm_remove_layout = remove;
+        }
+        if import {
+            self.io.open(ctx, Purpose::Workspaces);
+        }
+        if export_all {
+            self.export_layouts(ctx, &[]);
+        }
+        if open {
+            self.manage_layouts = Some(manage);
+        }
+    }
+
+    pub(super) fn manage_layouts(&mut self) {
+        self.manage_layouts = Some(ManageLayouts { template: self.workspace });
+    }
 }
+
+#[cfg(test)]
+mod tests;

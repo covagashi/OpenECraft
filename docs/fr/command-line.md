@@ -101,6 +101,20 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   encore ouvert, et `set_setting` les refuse) ; d'autres de la boîte de dialogue des
   paramètres suivront. Dans le navigateur,
   seuls la valeur par défaut du programme et le projet comptent.
+- **Espaces de travail** : les espaces de travail enregistrés de l'éditeur vont dans un
+  fichier avec *Affichage › Espaces de travail › Exporter les espaces de travail…* et
+  reviennent sur un autre ordinateur avec *Importer des espaces de travail…* (un nom déjà
+  pris reçoit un numéro). La ligne de commande travaille sur un tel fichier sans projet :
+  `list_workspaces --path ws.json` les liste avec leur espace de travail intégré et leur
+  description, `workspace_save --path ws.json --name PLC --builtin panel --description
+  "PLC work"` enregistre un espace de travail dans la disposition d'un espace intégré
+  (aussi par-dessus un du fichier, dont la description reste), `copy_workspace`,
+  `delete_workspace`, `import_workspaces --workspaces other.json --conflict refuse|rename` et
+  `export_workspaces --output out.json --names "PLC, Review"` les copient, retirent,
+  fusionnent et choisissent, et `workspace_open --path ws.json --name PLC` en transmet
+  un à l'éditeur de cet ordinateur, qui l'ouvre au prochain démarrage et le garde comme
+  espace de travail enregistré. Dans l'éditeur, `workspace_open` et `workspace_save` sont
+  aussi des commandes de la ligne de commande de la barre d'état.
 - **Numéros d'élément** : chaque élément de bibliothèque livré a un numéro selon le
   schéma de numérotation de son type (corps de métier, zone, catégorie, groupe, points de
   connexion, définition, symbole et variante pour un symbole, `1.10.20.10.2.0.1.A` pour le contact

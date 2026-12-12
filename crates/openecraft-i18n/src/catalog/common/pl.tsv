@@ -405,6 +405,7 @@ NO contact	Styk zwierny
 Name	Nazwa
 Name (default: the name of the file)	Nazwa (domyślnie: nazwa pliku)
 Name of the block	Nazwa bloku
+Name of the copy	Nazwa kopii
 Name of the plot, e.g. the cadastral parcel	Nazwa działki, np. działka ewidencyjna
 Name of the point, e.g. a survey point	Nazwa punktu, np. punkt osnowy
 Name of the scheme	Nazwa wzorca
@@ -469,6 +470,7 @@ No title block named {}	Brak tabliczki rysunkowej o nazwie {}
 No title block of the project named {}	Brak tabliczki rysunkowej projektu o nazwie {}
 No user defined property {}	Brak właściwości zdefiniowanej przez użytkownika {}
 No wire with id {}	Brak przewodu o identyfikatorze {}
+No workspace named {}	Brak obszaru roboczego o nazwie {}
 Nominal size	Średnica nominalna
 None	Brak
 Not OK	Nie OK

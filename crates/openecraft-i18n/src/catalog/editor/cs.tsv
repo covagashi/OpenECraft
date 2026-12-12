@@ -171,6 +171,7 @@ Adds new parts and updates existing ones in the local parts database	Přidá nov
 Adds parts that only exist in the project to the database	Přidá do databáze artikly, které existují jen v projektu
 Adds the identifiers used on pages and in device tags	Přidá identifikátory použité na stránkách a v označeních přístrojů
 Adds the project files and archives of a folder and its subfolders	Přidá projektové soubory a archivy složky a jejích podsložek
+Adds the workspaces of a file exported on this or another computer; a name in use gets a number	Přidá pracovní prostory ze souboru exportovaného na tomto nebo jiném počítači; použitý název dostane číslo
 Adds up the prices per currency in the total row below the last row of the report	Sečte ceny podle měny v řádku součtu pod posledním řádkem sestavy
 Adds user defined properties, function definitions and schemes of a property library file	Přidá uživatelské vlastnosti, definice funkcí a schémata ze souboru knihovny vlastností
 Affected pages ({})	Dotčené stránky ({})
@@ -598,6 +599,7 @@ Copies	Kopie
 Copies function texts between both representations where one is empty	Zkopíruje texty funkcí mezi oběma zobrazeními tam, kde je jedno prázdné
 Copies in rows and columns	Kopie v řádcích a sloupcích
 Copies the report pages as fixed pages into another project file; pages output from this project before are replaced	Zkopíruje stránky výkazů jako pevné stránky do jiného souboru projektu; stránky dříve vydané z tohoto projektu se nahradí
+Copies the saved workspaces, describes them, exports them one by one or puts a built-in workspace in their place	Kopíruje uložené pracovní prostory, popisuje je, exportuje je jednotlivě nebo je nahrazuje vestavěným pracovním prostorem
 Copies the selected projects into a folder, each stored as its original	Zkopíruje vybrané projekty do složky, každý uložený jako jeho originál
 Copies the selection of the page, or the current page without one, into another open project with new ids, drawn in that project's standard; the selection goes onto the page shown in the other project's window (a schematic, overview or graphics page), where it was on its own page; a page can also be dragged from the page list onto the window of the other project. Needs a second project in a window of its own (View › Windows › Open project in new window…)	Zkopíruje výběr stránky, bez výběru aktuální stránku, do jiného otevřeného projektu s novými ID, vykreslený podle normy daného projektu; výběr se vloží na stránku zobrazenou v okně druhého projektu (stránku schématu, přehledu nebo grafiky), na stejné místo jako na své stránce; stránku lze také přetáhnout ze seznamu stránek na okno druhého projektu. Vyžaduje druhý projekt ve vlastním okně (Zobrazení › Okna › Otevřít projekt v novém okně…)
 Copies the selection several times; devices get new tags, terminals new numbers.	Zkopíruje výběr několikrát; přístroje dostanou nová označení, svorky nová čísla.
@@ -611,6 +613,7 @@ Copy of	Kopie projektu
 Copy project	Kopírovat projekt
 Copy project…	Kopírovat projekt…
 Copy selected…	Kopírovat vybrané…
+Copy this workspace	Kopírovat tento pracovní prostor
 Copy to project	Kopírovat do projektu
 Copying failed: {}	Kopírování se nezdařilo: {}
 Copy…	Kopírovat…
@@ -982,6 +985,8 @@ Export marking (Excel)…	Exportovat popisování (Excel)…
 Export settings…	Exportovat nastavení…
 Export symbol table (CSV)…	Exportovat tabulku symbolů (CSV)…
 Export the messages as CSV	Exportovat hlášení jako CSV
+Export this workspace	Exportovat tento pracovní prostor
+Export workspaces…	Exportovat pracovní prostory…
 Exported {}	Exportováno: {}
 Exporting {}	Export {}
 Export…	Exportovat…
@@ -1252,6 +1257,7 @@ Import project of another program…	Importovat projekt jiného programu…
 Import settings…	Importovat nastavení…
 Import symbol library…	Importovat knihovnu symbolů…
 Import symbol table…	Importovat tabulku symbolů…
+Import workspaces…	Importovat pracovní prostory…
 Imported	Importováno
 Imported {}	Importováno: {}
 Imported {} entries of the property library	Importováno {} položek knihovny vlastností
@@ -1491,6 +1497,8 @@ Makes a year up for the place of the plot of clear, partly cloudy and overcast d
 Makes the current page content of the option	Udělá z aktuální stránky obsah volby
 Makes the text of the user interface lighter in the dark theme and darker in the light theme	Zesvětlí text uživatelského rozhraní v tmavém motivu a ztmaví ho ve světlém motivu
 Manage plugins	Spravovat pluginy
+Manage workspaces	Spravovat pracovní prostory
+Manage workspaces…	Spravovat pracovní prostory…
 Management	Správa
 Manufacturer's coordination tables	Koordinační tabulky výrobců
 Mark as mounted	Označit jako namontované
@@ -1601,7 +1609,6 @@ NC data of this face (DWG)	Data NC této plochy (DWG)
 NC data of this face (DXF)	Data NC této plochy (DXF)
 Nailboard (SVG)…	Formovací deska (SVG)…
 Name and cross reference	Název a křížový odkaz
-Name of the copy	Název kopie
 Name on the server	Název na serveru
 Name the inspector in the report data first.	Nejprve uveďte revizního technika v údajích zprávy.
 Name, parameters, formulas and page conditions of the project as a template	Název, parametry, vzorce a podmínky stránek projektu jako šablony
@@ -1912,6 +1919,7 @@ Outputs	Výstupy
 Outside the plot boundary: {}	Mimo hranici pozemku: {}
 Overall dimensions	Celkové rozměry
 Overhang	Přesah
+Overwrite from the template: the panes of the built-in workspace at their default places	Přepsat ze šablony: panely vestavěného pracovního prostoru na jejich výchozích místech
 Own colour	Vlastní barva
 Own drawn form	Vlastní kreslený formulář
 Own groups	Vlastní skupiny
@@ -3015,6 +3023,8 @@ The wire tool routes around symbols and other wires	Nástroj pro vodiče vede vo
 The wires after its poles (1 to 2, 3 to 4, N to N') take the potential before them, with its colour and cross-section: the wire after a circuit breaker is still L1	Vodiče za jeho póly (1 do 2, 3 do 4, N do N') přebírají potenciál před nimi, s jeho barvou a průřezem: vodič za jističem je stále L1
 The wires get the free cores of the cable in order (left to right)	Vodiče dostanou postupně (zleva doprava) volné žíly kabelu
 The wires of the connection take these values again	Vodiče spojení znovu převezmou tyto hodnoty
+The workspace file holds no workspace	Soubor pracovních prostorů neobsahuje žádný pracovní prostor
+The workspace of the command line could not be opened: {}	Pracovní prostor z příkazového řádku nelze otevřít: {}
 The year of the room is calculated sky patch by sky patch	Rok místnosti se počítá pole oblohy po poli oblohy
 The year of weather of the plot: read from a weather file (EPW), made up of typical days for its place, or taken away again	Meteorologický rok pozemku: načtený ze souboru počasí (EPW), sestavený z typických dnů pro jeho místo, nebo opět odebraný
 Their places, sizes and busbars are set in the Buildings pane.	Jejich místa, rozměry a přípojnice se nastavují v panelu Budovy.
@@ -3268,10 +3278,13 @@ Workbench	Pracovní stůl
 Working	Pracuje
 Working plane with it in half of the hours	Pracovní rovina, která ho má v polovině hodin
 Workspaces	Pracovní prostory
+Workspaces (JSON)	Pracovní prostory (JSON)
 Workspaces for the schematic, the panel layout, the wiring and mounting assistants, the review and the pre-planning.	Pracovní prostory pro schéma, rozvržení rozváděče, asistenty zapojování a montáže, komentáře a předběžné plánování.
+Workspaces imported: {}	Importované pracovní prostory: {}
 Wrap width (mm)	Šířka zalomení (mm)
 Write the file for the other system; later imports detect conflicts against this export	Zapsat soubor pro jiný systém; pozdější importy zjistí konflikty vůči tomuto exportu
 Writes the program into the project; a running simulation starts at rest with it	Zapíše program do projektu; běžící simulace s ním začne znovu v klidu
+Writes the saved workspaces to a file for another computer	Zapíše uložené pracovní prostory do souboru pro jiný počítač
 Writing…	Píše…
 X {}  Y {} mm · {}	X {}  Y {} mm · {}
 YYYY-MM-DD	RRRR-MM-DD
@@ -3304,6 +3317,7 @@ computed	vypočteno
 connection point	přípojný bod
 connection point (generated)	přípojný bod (vygenerovaný)
 current	aktuální
+description	popis
 device centre	střed přístroje
 different: taking over replaces it	odlišné: převzetí jej nahradí
 e.g. 1.5 mm²	např. 1,5 mm²

@@ -401,6 +401,7 @@ NO contact	Contatto NA
 Name	Nome
 Name (default: the name of the file)	Nome (predefinito: il nome del file)
 Name of the block	Nome del blocco
+Name of the copy	Nome della copia
 Name of the plot, e.g. the cadastral parcel	Nome del lotto, p. es. la particella catastale
 Name of the point, e.g. a survey point	Nome del punto, p. es. un caposaldo
 Name of the scheme	Nome dello schema
@@ -465,6 +466,7 @@ No title block named {}	Nessun cartiglio di nome {}
 No title block of the project named {}	Nessun cartiglio del progetto di nome {}
 No user defined property {}	Nessuna proprietà definita dall'utente {}
 No wire with id {}	Nessun conduttore con ID {}
+No workspace named {}	Nessuna area di lavoro di nome {}
 Nominal size	Diametro nominale
 None	Nessuno
 Not OK	Non OK

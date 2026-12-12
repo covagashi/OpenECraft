@@ -401,6 +401,7 @@ NO contact	Sulkeutuva kosketin
 Name	Nimi
 Name (default: the name of the file)	Nimi (oletus: tiedoston nimi)
 Name of the block	Lohkon nimi
+Name of the copy	Kopion nimi
 Name of the plot, e.g. the cadastral parcel	Tontin nimi, esim. kiinteistötunnus
 Name of the point, e.g. a survey point	Pisteen nimi, esim. mittapiste
 Name of the scheme	Mallin nimi
@@ -465,6 +466,7 @@ No title block named {}	Nimiötä {} ei ole
 No title block of the project named {}	Projektissa ei ole nimiötä {}
 No user defined property {}	Käyttäjän määrittämää ominaisuutta {} ei ole
 No wire with id {}	Ei johtoa tunnisteella {}
+No workspace named {}	Työtilaa nimeltä {} ei ole
 Nominal size	Nimelliskoko
 None	Ei mitään
 Not OK	Ei OK

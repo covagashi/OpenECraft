@@ -101,6 +101,20 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   Projekt geöffnet, und `set_setting` lehnt sie ab); weitere des Einstellungsdialogs
   sollen folgen. Im Browser zählen nur
   Programmvorgabe und Projekt.
+- **Arbeitsbereiche**: Die gespeicherten Arbeitsbereiche des Editors kommen mit
+  *Ansicht › Arbeitsbereiche › Arbeitsbereiche exportieren…* in eine Datei und auf einem
+  anderen Computer mit *Arbeitsbereiche importieren…* zurück (ein vergebener Name erhält
+  eine Nummer). Die Kommandozeile arbeitet ohne Projekt auf einer solchen Datei:
+  `list_workspaces --path ws.json` listet sie mit ihrem eingebauten Arbeitsbereich und
+  ihrer Beschreibung, `workspace_save --path ws.json --name PLC --builtin panel
+  --description "PLC work"` speichert einen Arbeitsbereich in der Anordnung eines
+  eingebauten (auch über einen der Datei, dessen Beschreibung bleibt), `copy_workspace`,
+  `delete_workspace`, `import_workspaces --workspaces other.json --conflict refuse|rename` und
+  `export_workspaces --output out.json --names "PLC, Review"` kopieren, entfernen, führen
+  zusammen und wählen aus, und `workspace_open --path ws.json --name PLC` übergibt einen
+  dem Editor dieses Computers, der ihn beim nächsten Start öffnet und als gespeicherten
+  Arbeitsbereich behält. Im Editor sind `workspace_open` und `workspace_save` auch
+  Befehle der Kommandozeile in der Statusleiste.
 - **Elementnummern**: Jedes mitgelieferte Bibliothekselement hat eine Nummer nach dem
   Nummerierungsschema seiner Art (Gewerk, Bereich, Kategorie, Gruppe, Anschlusspunkte, Definition,
   Symbol und Variante bei einem Symbol, `1.10.20.10.2.0.1.A` für den Schließer).

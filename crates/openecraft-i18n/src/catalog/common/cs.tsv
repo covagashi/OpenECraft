@@ -401,6 +401,7 @@ NO contact	Spínací kontakt
 Name	Název
 Name (default: the name of the file)	Název (výchozí: název souboru)
 Name of the block	Název bloku
+Name of the copy	Název kopie
 Name of the plot, e.g. the cadastral parcel	Název pozemku, např. katastrální parcela
 Name of the point, e.g. a survey point	Název bodu, např. geodetický bod
 Name of the scheme	Název schématu
@@ -465,6 +466,7 @@ No title block named {}	Žádné rohové razítko s názvem {}
 No title block of the project named {}	Žádné rohové razítko projektu s názvem {}
 No user defined property {}	Žádná uživatelsky definovaná vlastnost {}
 No wire with id {}	Žádný vodič s ID {}
+No workspace named {}	Žádný pracovní prostor s názvem {}
 Nominal size	Jmenovitá světlost
 None	Žádné
 Not OK	Nevyhovuje

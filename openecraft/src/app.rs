@@ -213,6 +213,10 @@ pub struct App {
     layouts: Vec<crate::workspaces::Layout>,
     /// Name of the workspace being saved (the window is open while it is set).
     layout_name: Option<String>,
+    /// Description typed for the workspace being saved.
+    layout_description: String,
+    /// View › Workspaces › Manage workspaces, while open.
+    manage_layouts: Option<workspaces_ui::ManageLayouts>,
     /// What waits for the user to keep or drop the unsaved changes.
     discard: crate::session::Guard<Replace>,
     /// A project of an older file format that waits for the user to agree to upgrade it.
@@ -636,6 +640,8 @@ impl App {
             show_shortcuts: false,
             layouts,
             layout_name: None,
+            layout_description: String::new(),
+            manage_layouts: None,
             discard: Default::default(),
             upgrade: Default::default(),
             closing: false,

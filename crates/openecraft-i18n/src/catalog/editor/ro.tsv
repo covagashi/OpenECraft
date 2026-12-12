@@ -171,6 +171,7 @@ Adds new parts and updates existing ones in the local parts database	Adaugă art
 Adds parts that only exist in the project to the database	Adaugă în baza de date articolele care există doar în proiect
 Adds the identifiers used on pages and in device tags	Adaugă identificatorii utilizați pe pagini și în identificatorii de dispozitiv
 Adds the project files and archives of a folder and its subfolders	Adaugă fișierele de proiect și arhivele unui folder și ale subfolderelor sale
+Adds the workspaces of a file exported on this or another computer; a name in use gets a number	Adaugă spațiile de lucru dintr-un fișier exportat pe acest calculator sau pe altul; un nume folosit primește un număr
 Adds up the prices per currency in the total row below the last row of the report	Adună prețurile pe monedă în rândul de total de sub ultimul rând al raportului
 Adds user defined properties, function definitions and schemes of a property library file	Adaugă proprietăți definite de utilizator, definiții de funcție și scheme dintr-un fișier de bibliotecă de proprietăți
 Affected pages ({})	Pagini afectate ({})
@@ -598,6 +599,7 @@ Copies	Copii
 Copies function texts between both representations where one is empty	Copiază textele de funcție între cele două reprezentări acolo unde una este goală
 Copies in rows and columns	Copii în rânduri și coloane
 Copies the report pages as fixed pages into another project file; pages output from this project before are replaced	Copiază paginile de raport ca pagini fixe într-un alt fișier de proiect; paginile transmise anterior din acest proiect sunt înlocuite
+Copies the saved workspaces, describes them, exports them one by one or puts a built-in workspace in their place	Copiază spațiile de lucru salvate, le descrie, le exportă pe rând sau pune în locul lor un spațiu de lucru integrat
 Copies the selected projects into a folder, each stored as its original	Copiază proiectele selectate într-un dosar, fiecare stocat ca originalul său
 Copies the selection of the page, or the current page without one, into another open project with new ids, drawn in that project's standard; the selection goes onto the page shown in the other project's window (a schematic, overview or graphics page), where it was on its own page; a page can also be dragged from the page list onto the window of the other project. Needs a second project in a window of its own (View › Windows › Open project in new window…)	Copiază selecția paginii sau, fără selecție, pagina curentă într-un alt proiect deschis, cu ID-uri noi, desenată după standardul acelui proiect; selecția ajunge pe pagina afișată în fereastra celuilalt proiect (o pagină de schemă, de prezentare generală sau grafică), în același loc ca pe pagina sa; o pagină poate fi trasă și din lista de pagini pe fereastra celuilalt proiect. Necesită un al doilea proiect într-o fereastră proprie (Vizualizare › Ferestre › Deschide proiectul într-o fereastră nouă…)
 Copies the selection several times; devices get new tags, terminals new numbers.	Copiază selecția de mai multe ori; dispozitivele primesc identificatori noi, bornele numere noi.
@@ -611,6 +613,7 @@ Copy of	Copie a
 Copy project	Copiere proiect
 Copy project…	Copiere proiect…
 Copy selected…	Copiere selecție…
+Copy this workspace	Copierea acestui spațiu de lucru
 Copy to project	Copiere în proiect
 Copying failed: {}	Copierea a eșuat: {}
 Copy…	Copiere…
@@ -982,6 +985,8 @@ Export marking (Excel)…	Export marcare (Excel)…
 Export settings…	Export setări…
 Export symbol table (CSV)…	Export tabel de simboluri (CSV)…
 Export the messages as CSV	Export mesaje ca CSV
+Export this workspace	Exportul acestui spațiu de lucru
+Export workspaces…	Export spații de lucru…
 Exported {}	S-a exportat {}
 Exporting {}	Se exportă {}
 Export…	Export…
@@ -1252,6 +1257,7 @@ Import project of another program…	Import proiect al altui program…
 Import settings…	Import setări…
 Import symbol library…	Import bibliotecă de simboluri…
 Import symbol table…	Import tabel de simboluri…
+Import workspaces…	Import spații de lucru…
 Imported	Importat
 Imported {}	{} importat
 Imported {} entries of the property library	{} intrări din biblioteca de proprietăți au fost importate
@@ -1491,6 +1497,8 @@ Makes a year up for the place of the plot of clear, partly cloudy and overcast d
 Makes the current page content of the option	Face din pagina curentă conținut al opțiunii
 Makes the text of the user interface lighter in the dark theme and darker in the light theme	Face textul interfeței mai deschis în tema întunecată și mai închis în tema luminoasă
 Manage plugins	Gestionare pluginuri
+Manage workspaces	Gestionare spații de lucru
+Manage workspaces…	Gestionare spații de lucru…
 Management	Gestionare
 Manufacturer's coordination tables	Tabelele de coordonare ale producătorilor
 Mark as mounted	Marcare ca montat
@@ -1601,7 +1609,6 @@ NC data of this face (DWG)	Date NC ale acestei fețe (DWG)
 NC data of this face (DXF)	Date NC ale acestei fețe (DXF)
 Nailboard (SVG)…	Planșetă (SVG)…
 Name and cross reference	Nume și referință încrucișată
-Name of the copy	Numele copiei
 Name on the server	Nume pe server
 Name the inspector in the report data first.	Indicați mai întâi inspectorul în datele raportului.
 Name, parameters, formulas and page conditions of the project as a template	Numele, parametrii, formulele și condițiile de pagină ale proiectului ca șablon
@@ -1912,6 +1919,7 @@ Outputs	Ieșiri
 Outside the plot boundary: {}	În afara limitei terenului: {}
 Overall dimensions	Dimensiuni de gabarit
 Overhang	Consolă
+Overwrite from the template: the panes of the built-in workspace at their default places	Suprascriere din șablon: panourile spațiului de lucru integrat la locurile lor implicite
 Own colour	Culoare proprie
 Own drawn form	Formular desenat propriu
 Own groups	Grupuri proprii
@@ -3014,6 +3022,8 @@ The wire tool routes around symbols and other wires	Instrumentul de conductor oc
 The wires after its poles (1 to 2, 3 to 4, N to N') take the potential before them, with its colour and cross-section: the wire after a circuit breaker is still L1	Conductoarele de după polii săi (1 la 2, 3 la 4, N la N') preiau potențialul dinaintea lor, cu culoarea și secțiunea lui: conductorul de după un întrerupător automat rămâne L1
 The wires get the free cores of the cable in order (left to right)	Conductoarele primesc pe rând firele libere ale cablului (de la stânga la dreapta)
 The wires of the connection take these values again	Conductoarele conexiunii preiau din nou aceste valori
+The workspace file holds no workspace	Fișierul de spații de lucru nu conține niciun spațiu de lucru
+The workspace of the command line could not be opened: {}	Spațiul de lucru din linia de comandă nu a putut fi deschis: {}
 The year of the room is calculated sky patch by sky patch	Anul încăperii se calculează porțiune de cer cu porțiune de cer
 The year of weather of the plot: read from a weather file (EPW), made up of typical days for its place, or taken away again	Anul meteorologic al terenului: citit dintr-un fișier meteo (EPW), alcătuit din zile tipice pentru locul său sau eliminat din nou
 Their places, sizes and busbars are set in the Buildings pane.	Locurile, dimensiunile și barele lor se setează în panoul Clădiri.
@@ -3267,10 +3277,13 @@ Workbench	Bancă de lucru
 Working	Funcționează
 Working plane with it in half of the hours	Planul util care o are în jumătate din ore
 Workspaces	Spații de lucru
+Workspaces (JSON)	Spații de lucru (JSON)
 Workspaces for the schematic, the panel layout, the wiring and mounting assistants, the review and the pre-planning.	Spații de lucru pentru schemă, amplasarea în tablou, asistenții de cablare și montaj, comentarii și preplanificare.
+Workspaces imported: {}	Spații de lucru importate: {}
 Wrap width (mm)	Lățime de rupere a rândurilor (mm)
 Write the file for the other system; later imports detect conflicts against this export	Scrieți fișierul pentru celălalt sistem; importurile ulterioare detectează conflictele față de acest export
 Writes the program into the project; a running simulation starts at rest with it	Scrie programul în proiect; o simulare în curs pornește din nou din repaus cu el
+Writes the saved workspaces to a file for another computer	Scrie spațiile de lucru salvate într-un fișier pentru alt calculator
 Writing…	Se scrie…
 X {}  Y {} mm · {}	X {}  Y {} mm · {}
 YYYY-MM-DD	AAAA-LL-ZZ
@@ -3303,6 +3316,7 @@ computed	calculat
 connection point	punct de conexiune
 connection point (generated)	punct de conexiune (generat)
 current	actual
+description	descriere
 device centre	centrul dispozitivului
 different: taking over replaces it	diferit: preluarea îl înlocuiește
 e.g. 1.5 mm²	de ex. 1,5 mm²

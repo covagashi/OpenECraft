@@ -4172,6 +4172,7 @@ version = "0.1.5"
 dependencies = [
  "egui",
  "egui_tiles",
+ "openecraft-client",
  "openecraft-i18n",
  "openecraft-ui",
  "serde",

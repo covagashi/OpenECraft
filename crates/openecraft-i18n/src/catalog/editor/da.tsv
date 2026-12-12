@@ -171,6 +171,7 @@ Adds new parts and updates existing ones in the local parts database	Tilføjer n
 Adds parts that only exist in the project to the database	Tilføjer artikler, der kun findes i projektet, til databasen
 Adds the identifiers used on pages and in device tags	Tilføjer de betegnelser, der bruges på sider og i enhedsmærkninger
 Adds the project files and archives of a folder and its subfolders	Tilføjer projektfilerne og arkiverne i en mappe og dens undermapper
+Adds the workspaces of a file exported on this or another computer; a name in use gets a number	Tilføjer arbejdsområderne i en fil, der er eksporteret på denne eller en anden computer; et navn i brug får et nummer
 Adds up the prices per currency in the total row below the last row of the report	Lægger priserne sammen pr. valuta i sumrækken under rapportens sidste række
 Adds user defined properties, function definitions and schemes of a property library file	Tilføjer brugerdefinerede egenskaber, funktionsdefinitioner og skemaer fra en egenskabsbiblioteksfil
 Affected pages ({})	Berørte sider ({})
@@ -598,6 +599,7 @@ Copies	Kopier
 Copies function texts between both representations where one is empty	Kopierer funktionstekster mellem begge repræsentationer, hvor den ene er tom
 Copies in rows and columns	Kopier i rækker og kolonner
 Copies the report pages as fixed pages into another project file; pages output from this project before are replaced	Kopierer rapportsiderne som faste sider til en anden projektfil; sider, der tidligere er udskrevet fra dette projekt, erstattes
+Copies the saved workspaces, describes them, exports them one by one or puts a built-in workspace in their place	Kopierer de gemte arbejdsområder, beskriver dem, eksporterer dem enkeltvis eller sætter et indbygget arbejdsområde i deres sted
 Copies the selected projects into a folder, each stored as its original	Kopierer de valgte projekter til en mappe, hver gemt som sin original
 Copies the selection of the page, or the current page without one, into another open project with new ids, drawn in that project's standard; the selection goes onto the page shown in the other project's window (a schematic, overview or graphics page), where it was on its own page; a page can also be dragged from the page list onto the window of the other project. Needs a second project in a window of its own (View › Windows › Open project in new window…)	Kopierer sidens markering, eller uden markering den aktuelle side, til et andet åbent projekt med nye id'er, tegnet efter det projekts standard; markeringen placeres på den side, der vises i det andet projekts vindue (en diagram-, oversigts- eller grafikside), samme sted som på sin egen side; en side kan også trækkes fra sidelisten over på det andet projekts vindue. Kræver et andet projekt i sit eget vindue (Vis › Vinduer › Åbn projekt i nyt vindue…)
 Copies the selection several times; devices get new tags, terminals new numbers.	Kopierer markeringen flere gange; enheder får nye betegnelser, klemmer nye numre.
@@ -611,6 +613,7 @@ Copy of	Kopi af
 Copy project	Kopiér projekt
 Copy project…	Kopiér projekt…
 Copy selected…	Kopiér valgte…
+Copy this workspace	Kopiér dette arbejdsområde
 Copy to project	Kopiér til projekt
 Copying failed: {}	Kopiering mislykkedes: {}
 Copy…	Kopiér…
@@ -982,6 +985,8 @@ Export marking (Excel)…	Eksportér mærkater (Excel)…
 Export settings…	Eksportér indstillinger…
 Export symbol table (CSV)…	Eksportér symboltabel (CSV)…
 Export the messages as CSV	Eksportér meddelelserne som CSV
+Export this workspace	Eksportér dette arbejdsområde
+Export workspaces…	Eksportér arbejdsområder…
 Exported {}	{} er eksporteret
 Exporting {}	Eksporterer {}
 Export…	Eksportér…
@@ -1252,6 +1257,7 @@ Import project of another program…	Importér projekt fra et andet program…
 Import settings…	Importér indstillinger…
 Import symbol library…	Importér symbolbibliotek…
 Import symbol table…	Importér symboltabel…
+Import workspaces…	Importér arbejdsområder…
 Imported	Importeret
 Imported {}	{} importeret
 Imported {} entries of the property library	{} poster i egenskabsbiblioteket er importeret
@@ -1491,6 +1497,8 @@ Makes a year up for the place of the plot of clear, partly cloudy and overcast d
 Makes the current page content of the option	Gør den aktuelle side til indhold i optionen
 Makes the text of the user interface lighter in the dark theme and darker in the light theme	Gør teksten i brugerfladen lysere i det mørke tema og mørkere i det lyse tema
 Manage plugins	Administrer plugins
+Manage workspaces	Administrer arbejdsområder
+Manage workspaces…	Administrer arbejdsområder…
 Management	Administration
 Manufacturer's coordination tables	Producenternes koordinationstabeller
 Mark as mounted	Markér som monteret
@@ -1601,7 +1609,6 @@ NC data of this face (DWG)	NC-data for denne flade (DWG)
 NC data of this face (DXF)	NC-data for denne flade (DXF)
 Nailboard (SVG)…	Sømbræt (SVG)…
 Name and cross reference	Navn og krydshenvisning
-Name of the copy	Navn på kopien
 Name on the server	Navn på serveren
 Name the inspector in the report data first.	Angiv først kontrolløren i rapportens data.
 Name, parameters, formulas and page conditions of the project as a template	Projektets navn, parametre, formler og sidebetingelser som skabelon
@@ -1912,6 +1919,7 @@ Outputs	Udgange
 Outside the plot boundary: {}	Uden for grundgrænsen: {}
 Overall dimensions	Udvendige mål
 Overhang	Udhæng
+Overwrite from the template: the panes of the built-in workspace at their default places	Overskriv fra skabelonen: det indbyggede arbejdsområdes ruder på deres standardpladser
 Own colour	Egen farve
 Own drawn form	Egen tegnet formular
 Own groups	Egne grupper
@@ -3015,6 +3023,8 @@ The wire tool routes around symbols and other wires	Ledningsværktøjet fører u
 The wires after its poles (1 to 2, 3 to 4, N to N') take the potential before them, with its colour and cross-section: the wire after a circuit breaker is still L1	Ledningerne efter dens poler (1 til 2, 3 til 4, N til N') får potentialet før dem, med dets farve og tværsnit: ledningen efter en automatsikring er stadig L1
 The wires get the free cores of the cable in order (left to right)	Ledningerne får kablets ledige ledere i rækkefølge (fra venstre mod højre)
 The wires of the connection take these values again	Forbindelsens ledninger overtager disse værdier igen
+The workspace file holds no workspace	Filen med arbejdsområder indeholder intet arbejdsområde
+The workspace of the command line could not be opened: {}	Arbejdsområdet fra kommandolinjen kunne ikke åbnes: {}
 The year of the room is calculated sky patch by sky patch	Rummets år beregnes himmelfelt for himmelfelt
 The year of weather of the plot: read from a weather file (EPW), made up of typical days for its place, or taken away again	Grundens vejrår: læst fra en vejrfil (EPW), sammensat af typiske dage for dens sted eller fjernet igen
 Their places, sizes and busbars are set in the Buildings pane.	Deres placeringer, mål og skinner indstilles i ruden Bygninger.
@@ -3268,10 +3278,13 @@ Workbench	Arbejdsbord
 Working	I drift
 Working plane with it in half of the hours	Arbejdsplan med den i halvdelen af timerne
 Workspaces	Arbejdsområder
+Workspaces (JSON)	Arbejdsområder (JSON)
 Workspaces for the schematic, the panel layout, the wiring and mounting assistants, the review and the pre-planning.	Arbejdsområder til diagrammet, tavlelayoutet, lednings- og monteringsassistenterne, gennemsynet og forprojekteringen.
+Workspaces imported: {}	Importerede arbejdsområder: {}
 Wrap width (mm)	Ombrydningsbredde (mm)
 Write the file for the other system; later imports detect conflicts against this export	Skriv filen til det andet system; senere importer registrerer konflikter i forhold til denne eksport
 Writes the program into the project; a running simulation starts at rest with it	Skriver programmet til projektet; en kørende simulering starter i hvile igen med det
+Writes the saved workspaces to a file for another computer	Skriver de gemte arbejdsområder til en fil til en anden computer
 Writing…	Skriver…
 X {}  Y {} mm · {}	X {}  Y {} mm · {}
 YYYY-MM-DD	ÅÅÅÅ-MM-DD
@@ -3304,6 +3317,7 @@ computed	beregnet
 connection point	tilslutningspunkt
 connection point (generated)	tilslutningspunkt (genereret)
 current	aktuel
+description	beskrivelse
 device centre	enhedens midte
 different: taking over replaces it	forskellig: Overtagelse erstatter det
 e.g. 1.5 mm²	f.eks. 1,5 mm²

@@ -1,6 +1,7 @@
 # English<TAB>Dansk – the command line and MCP server (texts without a line are shown in English). Sorted by the English text: cargo run -p openecraft-i18n --example tidy
 (MCP server only)	(kun MCP-server)
 A merge, rebase or cherry-pick is under way: abort it first (git merge --abort, git rebase --abort or git cherry-pick --abort), then run resolve_client_clash	En fletning, rebase eller cherry-pick er i gang: afbryd den først (git merge --abort, git rebase --abort eller git cherry-pick --abort), og kør derefter resolve_client_clash
+A name in use: refuse (default, nothing is imported) or rename (the next free name, Name (2))	Et navn i brug: refuse (standard, intet importeres) eller rename (det næste ledige navn, Navn (2))
 A name is given to the copy of one project only	Et navn gives kun til kopien af ét projekt
 A save of the project was stopped: the next open finishes it, check the files after that	En gemning af projektet blev afbrudt: næste åbning fuldfører den, kontrollér filerne derefter
 A squash merge, a revert or files not merged yet are under way: undo it first (git reset --merge, or git revert --abort), then run resolve_client_clash	En squash-fletning, en revert eller endnu ikke flettede filer er i gang: fortryd det først (git reset --merge eller git revert --abort), og kør derefter resolve_client_clash
@@ -9,6 +10,7 @@ Access token for changes	Adgangstoken til ændringer
 Access token of a Vault session or an Autodesk account instead of user and password	Adgangstoken for en Vault-session eller en Autodesk-konto i stedet for bruger og adgangskode
 Address of the Vault server, e.g. https://vault.example.com	Adressen på Vault-serveren, f.eks. https://vault.example.com
 Adds the definitions and schemes of a property library file to the project	Føjer definitionerne og skemaerne fra en egenskabsbiblioteksfil til projektet
+Adds the workspaces of another workspace file to a workspace file (created if missing)	Tilføjer arbejdsområderne i en anden fil med arbejdsområder til en fil med arbejdsområder (oprettes, hvis den mangler)
 Agree that a project of an older file format is written over in the current one; the original is kept beside it	Acceptér at et projekt i et ældre filformat overskrives i det aktuelle; originalen bevares ved siden af
 Agree to write over a project of an older file format at path; the original is kept beside it	Acceptér at et projekt i et ældre filformat på path overskrives; originalen bevares ved siden af
 All project files of a folder	Alle projektfiler i en mappe
@@ -24,6 +26,7 @@ Archive file (.oecz)	Arkivfil (.oecz)
 Author of comments without one (default: the user name)	Forfatter til kommentarer uden forfatter (standard: brugernavnet)
 AutomationML file	AutomationML-fil
 Before a merge of a project folder or split project in git, after git fetch or after a pull that stopped on the client file and was aborted: when the other side took the client number of this working copy too (two copies that took it before either pushed), this copy takes a new number and renumbers its objects that were not pushed (that the merge base with the revision given does not have: objects pushed only to another branch are renumbered too), with every reference to them; commit the changed files, then merge (git pull --no-rebase: a rebase replays the commits from before the renumbering)	Før en fletning af en projektmappe eller et opdelt projekt i git, efter git fetch eller efter en pull, der stoppede ved klientfilen og blev afbrudt: hvis den anden side også tog denne arbejdskopis klientnummer (to kopier, der tog det, før nogen pushede), tager kopien et nyt nummer og omnummererer sine ikke-pushede objekter (som fletningsbasen med den angivne revision ikke har: objekter, der kun er pushet til en anden gren, omnummereres også), med alle referencer til dem; commit de ændrede filer, og flet derefter (git pull --no-rebase: en rebase afspiller commits fra før omnummereringen igen)
+Built-in workspace: schematic, panel, wiring, mounting, review, preplanning, simulation or lighting	Indbygget arbejdsområde: schematic, panel, wiring, mounting, review, preplanning, simulation eller lighting
 CSV content instead of a file	CSV-indhold i stedet for en fil
 CSV file	CSV-fil
 CSV or Excel file	CSV- eller Excel-fil
@@ -46,6 +49,7 @@ Connector export instead: erp, pdm, plm, ecad, mcad, procurement, wiring_machine
 Connects to Autodesk Vault (Vault Data API, Vault Professional 2025.2 or newer): signs in with a Vault account or uses an access token, and shows the connection	Opretter forbindelse til Autodesk Vault (Vault Data API, Vault Professional 2025.2 eller nyere): logger på med en Vault-konto eller bruger et adgangstoken og viser forbindelsen
 Convert the archive with convert_project first	Konvertér først arkivet med convert_project
 Converts a project to the current file format, or to another way of storing it: project file, split project (a folder for version control) or archive	Konverterer et projekt til det aktuelle filformat eller til en anden lagringsform: projektfil, opdelt projekt (en mappe til versionsstyring) eller arkiv
+Copies a workspace of a workspace file under a new name	Kopierer et arbejdsområde i en fil med arbejdsområder under et nyt navn
 Copies pages of another project file into this project with new ids, drawn in this project's standard: symbols, parts, plot frames, title blocks, report schemes and layers of the same name stay this project's; only those it lacks are copied. Pages of the panel layout and of buildings chosen by structure are skipped	Kopierer sider fra en anden projektfil til dette projekt med nye id'er, tegnet efter dette projekts standard: symboler, dele, plotrammer, titelblokke, rapportskemaer og lag med samme navn forbliver dette projekts; kun dem, det mangler, kopieres. Sider med tavlelayout og bygninger valgt efter struktur springes over
 Copies projects into a folder, the whole project or a part of it (scope); without files the open project is copied	Kopierer projekter til en mappe, hele projektet eller en del af det (scope); uden files kopieres det åbne projekt
 Creates a new project (optionally the demo project) and saves it if a path is given	Opretter et nyt projekt (eventuelt demoprojektet) og gemmer det, hvis der er angivet en sti
@@ -66,6 +70,8 @@ Deletes a part from the parts server	Sletter en artikel fra artikelserveren
 Deletes a template of the user from the templates folder (a bundled one of the same name comes back)	Sletter en af brugerens skabeloner fra skabelonmappen (en medfølgende skabelon med samme navn kommer tilbage)
 Deletes a user of the parts server (administrators only)	Sletter en bruger af artikelserveren (kun administratorer)
 Descending order	Faldende rækkefølge
+Description (default: the one the workspace has)	Beskrivelse (standard: arbejdsområdets)
+Description of the copy (default: the one of the workspace)	Kopiens beskrivelse (standard: arbejdsområdets)
 Discard unsaved changes of the open project	Kassér ikke-gemte ændringer i det åbne projekt
 Downloads a file of a part from the parts server	Downloader en fil for en artikel fra artikelserveren
 Downloads a file version from the vault	Downloader en filversion fra vaulten
@@ -112,6 +118,7 @@ Gives a part of the project the light distribution of its manufacturer from an E
 Gives a user or group a role on a manufacturer (scope) of the parts server, with deny takes its rights away, with revoke removes grants (administrators only)	Giver en bruger eller gruppe en rolle for en producent (område) på artikelserveren, fratager med deny dens rettigheder, fjerner med revoke tildelinger (kun administratorer)
 Gives the plot the year of weather of a weather file (EPW) for the daylight of the rooms over a year (calculate_daylight_year); gives the daylight of the plot as set_weather does	Giver grunden vejråret fra en vejrfil (EPW) til rummenes dagslys over et år (calculate_daylight_year); giver grundens dagslys, som set_weather gør
 Groups to generate, wildcards allowed (-X*, -W1); empty: all	Grupper, der skal genereres, jokertegn tilladt (-X*, -W1); tom: alle
+Hands a workspace of a workspace file to the editor of this computer, which opens it at its next start and keeps it as a saved workspace	Giver et arbejdsområde i en fil med arbejdsområder til editoren på denne computer, som åbner det ved næste start og beholder det som gemt arbejdsområde
 History entries kept per part (default: the setting of the server)	Historikposter, der beholdes pr. artikel (standard: serverens indstilling)
 Id of a file (file_id of vault_browse) that gets a new version	Id for en fil (file_id fra vault_browse), der får en ny version
 Id of the file version (version_id of vault_browse)	Filversionens id (version_id fra vault_browse)
@@ -144,6 +151,7 @@ Lists the macros of a macro library file with their item number, kind, variants 
 Lists the project templates (the bundled ones and those of the templates folder: --templates / OPENECRAFT_TEMPLATES) with their parameters, formulas and the pages a condition leaves out	Viser projektskabelonerne (de medfølgende og dem i skabelonmappen: --templates / OPENECRAFT_TEMPLATES) med deres parametre, formler og de sider, en betingelse udelader
 Lists the schemes of letter codes for device tags (IEC 81346-2 and those of plugins) and the one of the project; with scheme, chooses the one new devices get and the check compares the tags with	Viser skemaer for bogstavkoder i enhedsmærkninger (IEC 81346-2 og plugins' skemaer) og projektets; med scheme vælges det, nye enheder får, og som kontrollen sammenligner mærkningerne med
 Lists the users of the parts server (administrators only)	Viser artikelserverens brugere (kun administratorer)
+Lists the workspaces of a workspace file with their built-in workspace and description	Viser arbejdsområderne i en fil med arbejdsområder med deres indbyggede arbejdsområde og beskrivelse
 Loaded plugins (built-in and from the plugin folders of --plugins / OPENECRAFT_PLUGINS) with their commands, checks, reports and exports; enables or disables one for this session	Indlæste plugins (indbyggede og fra plugin-mapperne i --plugins / OPENECRAFT_PLUGINS) med deres kommandoer, kontroller, rapporter og eksporter; aktiverer eller deaktiverer et for denne session
 Local file to put into the vault	Lokal fil, der skal lægges i vaulten
 Local groups of the user, separated by commas	Brugerens lokale grupper, adskilt af kommaer
@@ -163,6 +171,8 @@ Name of the importer (default: chosen by the extension)	Importørens navn (stand
 Name of the knowledge vault (default Vault)	Navnet på vaulten (standard Vault)
 Name of the scheme to choose; none = the letters of the symbols, unchecked	Navn på skemaet, der vælges; none = symbolernes bogstaver, ukontrolleret
 Name of the template (default: its template name, otherwise the project name)	Skabelonens navn (standard: dens skabelonnavn, ellers projektnavnet)
+Name of the workspace	Arbejdsområdets navn
+Names of the workspaces, separated by commas (default: all)	Arbejdsområdernes navne, adskilt af kommaer (standard: alle)
 New accounts wait for the approval of an administrator (true) or sign in at once (false)	Nye konti venter på godkendelse af en administrator (true) eller logger på med det samme (false)
 New file name (save as)	Nyt filnavn (gem som)
 New pages for every value of the group column (default true)	Nye sider for hver værdi i grupperingskolonnen (standard true)
@@ -241,6 +251,7 @@ Remove history entries older than this many days; the newest entry of a part sta
 Remove the grants of the user or group (only of this role and scope, if given)	Fjern brugerens eller gruppens tildelinger (kun for denne rolle og dette område, hvis angivet)
 Removes a file from a part on the parts server	Fjerner en fil fra en artikel på artikelserveren
 Removes a macro, or one of its further variants, from a macro library file	Fjerner en makro eller en af dens yderligere varianter fra en makrobiblioteksfil
+Removes a workspace from a workspace file	Fjerner et arbejdsområde fra en fil med arbejdsområder
 Removes the sign-in with Cloudflare Access saved for the parts server	Fjerner det login med Cloudflare Access, der er gemt for artikelserveren
 Replace a template of the same name	Erstat en skabelon med samme navn
 Replace the file at path if it exists	Erstat filen på path, hvis den findes
@@ -257,6 +268,7 @@ Rights separated by commas: read, edit_parts, delete_parts, edit_catalogs, admin
 Role name	Rollenavn
 Role of requests without sign-in; none: sign-in needed for reading	Rolle for anmodninger uden logon; none: logon kræves for at læse
 Role: reader, manufacturer, editor, admin or a defined role	Rolle: reader, manufacturer, editor, admin eller en defineret rolle
+Saves a workspace in a workspace file (created if missing): a new one, or one of the file overwritten, in the arrangement of a built-in workspace as its template	Gemmer et arbejdsområde i en fil med arbejdsområder (oprettes, hvis den mangler): et nyt, eller et i filen overskrevet, i et indbygget arbejdsområdes opstilling som skabelon
 Saves items of a page (window macro) or the whole page (page macro) with the project data they use as a macro or a variant of one in a macro library file	Gemmer elementer på en side (vinduesmakro) eller hele siden (sidemakro) med de projektdata, de bruger, som en makro eller en variant af en makro i en makrobiblioteksfil
 Saves the project as a template in the templates folder, with its parameters, formulas and page conditions; a template of the user with the name of a bundled one takes its place	Gemmer projektet som en skabelon i skabelonmappen med dets parametre, formler og sidebetingelser; en af brugerens skabeloner med navnet på en medfølgende skabelon træder i dens sted
 Saves the project to its file or to a new path	Gemmer projektet i dets fil eller under en ny sti
@@ -331,6 +343,8 @@ What to write: oec (project file), oecp (split project in a folder of its own) o
 What to write: oec (project file), oecproj (project folder in a folder of its own), oecp (split project in a folder of its own) or oecz (archive); default: by the extension of the output	Hvad der skrives: oec (projektfil), oecproj (projektmappe i sin egen mappe), oecp (opdelt projekt i sin egen mappe) eller oecz (arkiv); standard: efter outputfilens filendelse
 Who creates the project (Created by)	Hvem der opretter projektet (Oprettet af)
 Works out the values of a project template for the given parameters (rated current, setting ranges, parts) without starting a project	Beregner værdierne i en projektskabelon for de angivne parametre (mærkestrøm, indstillingsområder, artikler) uden at starte et projekt
+Workspace file (JSON, exported by the editor)	Fil med arbejdsområder (JSON, eksporteret af editoren)
+Workspace file to take the workspaces of	Fil med arbejdsområder, hvis arbejdsområder overtages
 Writes nothing: lists the files that are not in the canonical form and fails if there are any	Skriver intet: viser de filer, der ikke er i kanonisk form, og fejler, hvis der er nogen
 Writes the check scheme of the project (checks switched off, message levels) to a file	Skriver projektets kontrolskema (kontroller, der er slået fra, meddelelsesniveauer) til en fil
 Writes the embedded file of a document page	Skriver den integrerede fil fra en dokumentside
@@ -339,6 +353,7 @@ Writes the project into an archive (.oecz: project, manifest, embedded files, op
 Writes the project's property definitions, function definitions and schemes as a library file	Skriver projektets egenskabsdefinitioner, funktionsdefinitioner og skemaer som en biblioteksfil
 Writes the settings of the project (wire numbering, potentials, wire defaults and colours, marking, hose defaults, cross references, check scheme) to a file	Skriver projektets indstillinger (ledningsnummerering, potentialer, ledningsstandarder og -farver, mærkning, slangestandarder, krydsreferencer, kontrolskema) til en fil
 Writes the structure management (aspects, identifiers, codes of the page aspects, page tree, work areas) as a template file	Skriver strukturstyringen (aspekter, betegnelser, koder for sideaspekterne, sidetræ, arbejdsområder) som en skabelonfil
+Writes workspaces of a workspace file to another workspace file	Skriver arbejdsområder i en fil med arbejdsområder til en anden fil med arbejdsområder
 csv (default) or eplan_xml	csv (standard) eller eplan_xml
 erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad or freecad	erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad eller freecad
 erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad, freecad or exchange	erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad, freecad eller exchange

@@ -396,6 +396,7 @@ NO contact	常开触点
 Name	名称
 Name (default: the name of the file)	名称（默认：文件名）
 Name of the block	块名称
+Name of the copy	副本名称
 Name of the plot, e.g. the cadastral parcel	场地名称，例如地籍宗地
 Name of the point, e.g. a survey point	点的名称，例如测量点
 Name of the scheme	方案名称
@@ -460,6 +461,7 @@ No title block named {}	没有名为 {} 的标题栏
 No title block of the project named {}	项目中没有名为 {} 的标题栏
 No user defined property {}	用户定义属性 {} 不存在
 No wire with id {}	没有 ID 为 {} 的导线
+No workspace named {}	没有名为 {} 的工作区
 Nominal size	公称尺寸
 None	无
 Not OK	不合格
