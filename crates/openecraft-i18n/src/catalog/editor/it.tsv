@@ -129,6 +129,7 @@ Above the floor	Sopra il pavimento
 Above the project name	Sopra il nome del progetto
 Accept as checked	Accetta come verificato
 Accepted messages ({})	Messaggi accettati ({})
+Accepted messages that are no longer found disappear; the other messages stay as they are	I messaggi accettati che non vengono più trovati scompaiono; gli altri messaggi restano come sono
 Active	Attiva
 Actuators on the door	Attuatori sulla porta
 Add a command	Aggiungi un comando
@@ -254,6 +255,7 @@ Array	Campo
 As a click on the page: a switch changes over, a push button is pressed for a moment	Come un clic sulla pagina: un interruttore commuta, un pulsante viene premuto per un istante
 As defined by the check	Come definito dalla verifica
 As set all year	Come impostate tutto l'anno
+As set for the device	Come impostato per il dispositivo
 As set for the project	Come impostato per il progetto
 As the rules say ({})	Secondo le regole ({})
 Ask	Chiedi
@@ -293,6 +295,7 @@ Automatic ({})	Automatico ({})
 Automatic accessories	Accessori automatici
 Automatic configuration	Configurazione automatica
 Automatic placement	Posizionamento automatico
+Automatic: as the drawing decides; Never: no cross references; Always: also those the function beside it of the same device shows	Automatico: come decide il disegno; Mai: nessun riferimento incrociato; Sempre: anche quelli che mostra la funzione accanto dello stesso dispositivo
 Automatic: {}	Automatico: {}
 Average	Media
 Avoid:	Evita:
@@ -423,11 +426,16 @@ Check in project as new version of {}	Esegui il check-in del progetto come nuova
 Check in to Vault	Archivia in Vault
 Check in {} to Vault	Esegui il check-in di {} in Vault
 Check none	Deseleziona tutto
+Check only the accepted messages	Verifica solo i messaggi accettati
+Check part of the project	Verifica parte del progetto
 Check scheme (JSON)	Schema di verifica (JSON)
 Check scheme taken over	Schema di verifica applicato
 Check settings: checks, message levels, accepted messages	Impostazioni della verifica: verifiche, livelli dei messaggi, messaggi accettati
 Check settings…	Impostazioni della verifica…
+Check the entire project	Verifica l'intero progetto
 Check the project as it is now	Verifica il progetto nello stato attuale
+Check the selection	Verifica la selezione
+Check this page	Verifica questa pagina
 Checked in {} as version {}	Check-in di {} eseguito come versione {}
 Checked out	Check-out eseguito
 Checklist	Lista di controllo
@@ -532,6 +540,8 @@ Colour / cross-section	Colore / sezione
 Colour codes of the project	Codici colore del progetto
 Colour of the items without their own	Colore degli elementi senza colore proprio
 Colour the cable ducts by their fill level	Colora le canaline in base al livello di riempimento
+Colour, cross-section and wire type that wires take by class, without joining their nets	Colore, sezione e tipo di conduttore che i conduttori assumono per classe, senza unirne le reti
+Colour, cross-section and wire type where the wire has none (Connections › Connection classes)	Colore, sezione e tipo di conduttore dove il conduttore non ne ha (Collegamenti › Classi di collegamento)
 Colours	Colori
 Column	Colonna
 Column / row strips	Bande colonne / righe
@@ -568,6 +578,7 @@ Connect an AI service…	Collega un servizio IA…
 Connect the AI service of your choice: Anthropic (Claude), OpenAI, Google Gemini, Mistral, OpenRouter, a model on this computer (Ollama, LM Studio) or any service with the OpenAI interface.	Collega il servizio IA che preferisci: Anthropic (Claude), OpenAI, Google Gemini, Mistral, OpenRouter, un modello su questo computer (Ollama, LM Studio) o qualsiasi servizio con l'interfaccia OpenAI.
 Connected devices	Dispositivi collegati
 Connected to:	Collegato a:
+Connection classes	Classi di collegamento
 Connection definition point	Punto di definizione collegamento
 Connection definition point: defines number, colour, cross-section and cable core of a connection	Punto di definizione collegamento: definisce numero, colore, sezione e anima del cavo di un collegamento
 Connection point designations	Designazioni dei punti di connessione
@@ -732,6 +743,7 @@ Delete variant	Elimina variante
 Delete zone	Elimina zona
 Deleted completely: {} items of the layout, {} functions on the pages	Eliminato completamente: {} elementi del layout, {} funzioni sulle pagine
 Deleted completely: {} items of the layout, {} functions on the pages; {} functions stay on pages that cannot be edited	Eliminato completamente: {} elementi del layout, {} funzioni sulle pagine; {} funzioni restano su pagine non modificabili
+Deletes the report blocks at and below this level with the pages they generated	Elimina i blocchi di report di questo livello e dei livelli inferiori con le pagine che hanno generato
 Deletes the selected devices from the whole project: their functions on all pages, their places in the panel layout and the 3D view, their device data; a selected terminal goes alone	Elimina i dispositivi selezionati dall'intero progetto: le loro funzioni su tutte le pagine, le loro posizioni nel layout del quadro e nella vista 3D, i loro dati dispositivo; un morsetto selezionato viene eliminato da solo
 Deletes this copy of your changes for good	Elimina definitivamente questa copia delle tue modifiche
 Demo and example projects	Progetti dimostrativi e di esempio
@@ -744,6 +756,7 @@ Derive project definition	Deriva definizione di progetto
 Describe a problem with a screenshot and the technical details and open it as a new issue on GitHub	Descrivi un problema con uno screenshot e i dettagli tecnici e aprilo come nuova issue su GitHub
 Descriptions	Descrizioni
 Deselect	Deseleziona
+Designation side	Lato della designazione
 Designations separated by blanks; empty: those of the symbol	Designazioni separate da spazi; vuoto: quelle del simbolo
 Destination: each end shows the connection point at the other end	Destinazione: ogni estremità mostra il punto di connessione dell'altra estremità
 Device box	Box dispositivo
@@ -1120,6 +1133,7 @@ Generate single-line diagram	Genera schema unifilare
 Generated by the configurator	Generato dal configuratore
 Generated page – edit via page properties	Pagina generata – modificala tramite le proprietà della pagina
 Generates the pages of all report blocks again	Rigenera le pagine di tutti i blocchi di report
+Generates the pages of the report blocks at and below this level again	Genera di nuovo le pagine dei blocchi di report di questo livello e dei livelli inferiori
 Generates {} pages	Genera {} pagine
 Generation failed: {}	Generazione non riuscita: {}
 Generator junction box	Quadro di campo
@@ -1340,6 +1354,7 @@ Its middle band is half as wide; a wider route is an open area or several routes
 Its middle in the floor plan of the room	Il suo centro nella pianta del locale
 Its pages and subsections go to the section above	Le sue pagine e sottosezioni passano alla sezione superiore
 Its pages replace the pages taken out	Le sue pagine sostituiscono le pagine estratte
+Its wires take their values from the potential or the project default again	I suoi conduttori riprendono i valori dal potenziale o dal valore predefinito del progetto
 Join collinear wires	Unisci conduttori allineati
 Joins	Collega
 Joins wire pieces in a line where nothing else connects (current page)	Unisce i tratti di conduttore in linea dove non è collegato nient'altro (pagina corrente)
@@ -1622,6 +1637,7 @@ New cable	Nuovo cavo
 New change request	Nuova richiesta di modifica
 New chat	Nuova chat
 New colour code	Nuovo codice colore
+New connection class	Nuova classe di collegamento
 New cover sheet	Nuova copertina
 New devices get the letters of the scheme; the check compares the tags with it	I nuovi dispositivi ricevono le lettere dello schema; la verifica confronta le sigle con esso
 New document page…	Nuova pagina documento…
@@ -1771,6 +1787,7 @@ Not on a wire	Non su un conduttore
 Not placed	Non posizionato
 Not saved yet	Non ancora salvato
 Not saved, locked or changed by another user	Non salvato, bloccato o modificato da un altro utente
+Not set	Non impostato
 Not taken: the left button alone selects, draws and moves; hold a modifier or use another button.	Non accettato: il tasto sinistro da solo seleziona, disegna e sposta; tenere premuto un modificatore o usare un altro tasto.
 Not the shared project: changes are saved locally until it is opened on the project server again	Non è il progetto condiviso: le modifiche vengono salvate in locale finché non viene riaperto sul server dei progetti
 Not this time	Non questa volta
@@ -1820,6 +1837,7 @@ Only on pages of these types (none ticked: on all)	Solo su pagine di questi tipi
 Only parts whose function template provides the device's main function	Solo articoli il cui modello di funzione fornisce la funzione principale del dispositivo
 Only rows that pass all filters are shown	Vengono mostrate solo le righe che soddisfano tutti i filtri
 Only when filled	Solo se compilato
+Only while the messages are of an earlier state and the project as it is now is analysed	Solo finché i messaggi sono di uno stato precedente e il progetto com'è ora è analizzato
 Open a specific project	Apri un progetto specifico
 Open and save shared projects, lock pages	Apri e salva progetti condivisi, blocca pagine
 Open archive…	Apri archivio…
@@ -2290,6 +2308,8 @@ Reply…	Rispondi…
 Report a bug	Segnala un bug
 Report a bug…	Segnala un bug…
 Report block {}: {} pages generated	Blocco di report {}: {} pagine generate
+Report blocks at {}: {} pages generated	Blocchi di report in {}: {} pagine generate
+Report blocks at {}: {} pages generated; {} kept their pages, their report is not available	Blocchi di report in {}: {} pagine generate; {} hanno mantenuto le loro pagine, il loro report non è disponibile
 Report blocks start new pages for every value of this column	I blocchi di report iniziano nuove pagine per ogni valore di questa colonna
 Report blocks updated: {} pages	Blocchi di report aggiornati: {} pagine
 Report blocks…	Blocchi di report…
@@ -2508,6 +2528,7 @@ Select and drag nodes and outlines, the corners of a selected outline and its ro
 Select assembly	Seleziona assieme
 Select device	Seleziona dispositivo
 Select none	Deseleziona tutto
+Select objects on the page first	Selezionare prima degli oggetti sulla pagina
 Select on this page	Seleziona in questa pagina
 Select wire	Seleziona filo
 Select wires on this page	Seleziona i conduttori in questa pagina
@@ -2565,6 +2586,7 @@ Show in schematic	Mostra nello schema
 Show in the schematic	Mostra nello schema
 Show on the page; the right mouse button puts a fault into the device	Mostra nella pagina; il pulsante destro del mouse inserisce un guasto nel dispositivo
 Show on the pages	Mostra sulle pagine
+Show only the first cross reference to each representation type	Mostra solo il primo riferimento incrociato per ogni tipo di rappresentazione
 Show or hide panes; drag a tab to dock it elsewhere	Mostra o nascondi riquadri; trascina una scheda per agganciarla altrove
 Show the button of the Discord server	Mostra il pulsante del server Discord
 Show the details, the buttons and the note	Mostra i dettagli, i pulsanti e la nota
@@ -2618,6 +2640,7 @@ Shows the rooms over the year of weather of the plot: at each point of their wor
 Shows the rooms with their luminaires and the daylight together: the illuminance on their working planes at the illuminance outside of the plot under an overcast sky	Mostra i locali con i loro apparecchi di illuminazione e la luce diurna insieme: l'illuminamento sui loro piani di lavoro all'illuminamento esterno del lotto con cielo coperto
 Shows the task area in the lighting view	Mostra l'area del compito visivo nella vista illuminazione
 Shows the window in use full screen; F11 again ends it	Mostra a schermo intero la finestra in uso; F11 di nuovo lo termina
+Side of the connection point designation that the automatic placement tries first; it turns with the symbol, and other texts or wires there still push the designation aside	Lato della designazione del punto di connessione che il posizionamento automatico prova per primo; ruota con il simbolo, e altri testi o collegamenti in quel punto spostano comunque la designazione
 Side walls, rear wall, roof and bottom seen from the outside: fans, cable glands, cutouts	Pareti laterali, parete posteriore, tetto e fondo visti dall'esterno: ventilatori, pressacavi, aperture
 Sign in in the Project server pane; the project opens afterwards	Accedi nel riquadro Server dei progetti; poi il progetto si apre
 Sign in…	Accedi…
@@ -2858,6 +2881,7 @@ The endpoint cannot start: {}	L'endpoint non può avviarsi: {}
 The face of the cabinet the sheet is parallel to: its place and its distance are measured on and from that face	La faccia dell'armadio a cui la lamiera è parallela: la sua posizione e la sua distanza si misurano su quella faccia e a partire da essa
 The file could not be imported as parts.	Non è stato possibile importare il file come articoli.
 The file is none of the formats parts are read from: CSV, JSON, BMEcat, EPLAN XML, EDZ or the ZIP package of an enclosure configurator.	Il file non è in nessuno dei formati da cui si leggono gli articoli: CSV, JSON, BMEcat, XML EPLAN, EDZ o il pacchetto ZIP di un configuratore di armadi.
+The first main function and device box, not a list of all; the auxiliary contacts of a main function are always listed	La prima funzione principale e il primo box dispositivo, non un elenco di tutti; i contatti ausiliari di una funzione principale sono sempre elencati
 The format changed while this dialog was open. Reopen it to edit the format.	Il formato è cambiato mentre questa finestra era aperta. Riaprila per modificarlo.
 The format is empty: add its first part.	Il formato è vuoto: aggiungi la prima parte.
 The glare rating of the luminaires at the seat where they glare most	L'indice di abbagliamento degli apparecchi di illuminazione nel posto in cui abbagliano di più
@@ -3253,6 +3277,7 @@ Wires and potentials	Conduttori e potenziali
 Wires between the ports of fluid power and P&ID symbols are hoses / pipes: their own nets, numbered with the wire numbering, listed in the hose list.	I conduttori tra gli attacchi dei simboli oleodinamici/pneumatici e P&ID sono tubi flessibili / tubazioni: reti proprie, numerate con la numerazione conduttori, elencate nella lista tubi flessibili.
 Wires crossing without connection	Fili che si incrociano senza collegamento
 Wires must leave here in all four directions. Until then the connection is chained in schematic order.	Da qui devono partire conduttori in tutte e quattro le direzioni. Fino ad allora il collegamento è concatenato nell'ordine dello schema.
+Wires of a class take its colour, cross-section and wire type unless set on the wire or its connection definition point; the class never connects them.	I conduttori di una classe ne assumono colore, sezione e tipo di conduttore se non impostati sul conduttore o sul suo punto di definizione collegamento; la classe non li collega mai.
 Wires of the connection	Fili del collegamento
 Wires take the obstacle-aware 3D routes too, instead of only the cable ducts on the plate	Anche i conduttori seguono i percorsi 3D che tengono conto degli ostacoli, invece delle sole canaline sulla piastra
 Wires without their own colour or cross-section take them from the potential of their connection; cable cores keep the values of the cable.	I conduttori senza colore o sezione propri li prendono dal potenziale del loro collegamento; le anime dei cavi mantengono i valori del cavo.
@@ -3322,6 +3347,7 @@ e.g. A1, PUMP.2	ad es. A1, PUMP.2
 e.g. BU, BK, GNYE	ad es. BU, BK, GNYE
 e.g. CAB1, FIELD	ad es. CAB1, FIELD
 e.g. EFS	ad es. EFS
+e.g. H07V-K	ad es. H07V-K
 e.g. HALL1, PLANT2	ad es. HALL1, PLANT2
 e.g. IEC 61355-1 (DCC)	ad es. IEC 61355-1 (DCC)
 e.g. LBU	ad es. LBU
@@ -3421,6 +3447,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (copy)	{} (copia)
 {} (default)	{} (predefinito)
 {} (first column)	{} (prima colonna)
+{} (fixed page from another project)	{} (pagina fissa di un altro progetto)
 {} (in development)	{} (in sviluppo)
 {} (locked by {})	{} (bloccato da {})
 {} (no such device)	{} (apparecchio inesistente)
@@ -3649,6 +3676,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} × {} pixels, {}	{} × {} pixel, {}
 {} – revision {}, {}	{} – revisione {}, {}
 {} – {} ({} pages)	{} – {} ({} pagine)
+{} – {} ({} pages, {} frozen)	{} – {} ({} pagine, {} congelate)
 {} – {} here (Esc cancels)	{} – {} qui (Esc annulla)
 {} – {} of {} placed	{} – {} di {} posizionati
 {}, freestanding	{}, a terra

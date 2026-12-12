@@ -8,6 +8,7 @@
 3D model	3D-malli
 3D routing	3D-reititys
 3D view	3D-näkymä
+A connection class needs a name	Yhteysluokalla on oltava nimi
 A luminaire is calculated from its luminous flux alone: give its part a light distribution	Valaisin lasketaan pelkästä valovirrastaan: anna sen osalle valonjako
 A motion named {} already exists	Liike nimeltä {} on jo olemassa
 A routing path needs {} points at least	Reitityspolku tarvitsee vähintään {} pistettä
@@ -116,6 +117,8 @@ Configurator	Konfiguraattori
 Connect	Yhdistä
 Connected to	Yhdistetty kohteeseen
 Connecting…	Yhdistetään…
+Connection class	Yhteysluokka
+Connection class {} already exists	Yhteysluokka {} on jo olemassa
 Connection point	Liitäntäpiste
 Connection points	Liitäntäpisteet
 Connections	Yhteydet
@@ -468,6 +471,7 @@ No wire with id {}	Ei johtoa tunnisteella {}
 Nominal size	Nimelliskoko
 None	Ei mitään
 Not OK	Ei OK
+Not a check scheme: {}	Ei tarkistusskeema: {}
 Not a language code: {}	Ei kielikoodi: {}
 Not a macro file: {}	Ei makrotiedosto: {}
 Not a settings file: {}	Ei asetustiedosto: {}
@@ -756,6 +760,7 @@ Start page	Aloitussivu
 Started	Aloitettu
 State	Tila
 Status	Tila
+Step {} of the batch ({}) failed, the batch was taken back: {}	Erän vaihe {} ({}) epäonnistui, erä peruttiin: {}
 Stop	Seis
 String	Merkkijono
 Strip	Riviliitin

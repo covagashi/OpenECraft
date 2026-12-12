@@ -304,3 +304,103 @@ fn generating_after_typing_keeps_the_typing_as_a_step_of_its_own() {
     assert_eq!(app.session.prj.report_blocks[0].groups, "-K*");
     assert!(report_blocks::report_pages(&app.session.prj, Some("Devices")).is_empty());
 }
+
+/// The demo with a device list block at =A1 and a strip block at =B1.
+fn with_blocks_at_levels() -> Session {
+    let mut session = with_two_blocks();
+    session.edit(Origin::Editor, "levels", |prj| {
+        prj.report_blocks[0].function = "A1".into();
+        prj.report_blocks[1].function = "B1".into();
+    });
+    generate_all(&mut session).unwrap();
+    session
+}
+
+#[test]
+fn generating_a_level_is_one_named_step_and_leaves_the_other_levels_alone() {
+    let mut session = with_blocks_at_levels();
+    session.edit(Origin::Editor, "delete", |prj| prj.pages.retain(|p| p.report.as_ref().is_none_or(|r| r.block.is_empty())));
+    let analysis = openecraft_analysis::checked_analysis(&session.prj);
+    let level = LevelBlocks { designation: "=A1".into(), names: vec!["Devices".into()] };
+    let done = blocks_named_step(&mut session, "update_report_level", |s| generate_level(s, &analysis, &level).unwrap());
+    assert_eq!(done.blocks.iter().map(|(n, _)| n.as_str()).collect::<Vec<_>>(), ["Devices"]);
+    assert!(!report_blocks::report_pages(&session.prj, Some("Devices")).is_empty());
+    assert!(report_blocks::report_pages(&session.prj, Some("Strips")).is_empty());
+}
+
+#[test]
+fn deleting_a_level_takes_its_pages_in_one_named_step() {
+    let mut session = with_blocks_at_levels();
+    let strips = report_blocks::report_pages(&session.prj, Some("Strips")).len();
+    let before = session.prj.pages.len();
+    one_step(&mut session, "delete_report_level", |s| report_blocks_step(s, Step::DeleteLevel(LevelBlocks { designation: "=B1".into(), names: vec!["Strips".into()] }))).unwrap();
+    assert_eq!(names(&session), ["Devices"]);
+    assert_eq!(session.prj.pages.len(), before - strips);
+}
+
+#[test]
+fn the_pane_draws_the_tree_of_levels_without_writing() {
+    let mut session = with_blocks_at_levels();
+    let rev = session.history.rev;
+    let mut st = ReportBlocksUi::default();
+    let ctx = egui::Context::default();
+    for _ in 0..2 {
+        let mut out = ReportBlocksOut::default();
+        ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(900., 700.))), ..Default::default() }, |ui| {
+            out = report_blocks_pane(&mut session, &mut st, &[], ui);
+        })
+        .drop_without_applying_deltas();
+        assert!(out.notice.is_none() && out.generate_level.is_none());
+    }
+    session.commit(true);
+    assert_eq!(session.history.rev, rev);
+}
+
+/// The level of the tree with the designation `d` and the blocks it shows.
+fn tree_level(session: &Session, d: &str) -> LevelBlocks {
+    fn find<'a>(node: &'a report_blocks::BlockNode, d: &str) -> Option<&'a report_blocks::BlockNode> {
+        if node.level.designation() == d {
+            return Some(node);
+        }
+        node.children.iter().find_map(|c| find(c, d))
+    }
+    let prj = &session.prj;
+    let tree = report_blocks::block_tree(prj, &report_blocks::BlockLevel::default());
+    let node = find(&tree, d).unwrap_or_else(|| panic!("no level {d}"));
+    LevelBlocks { designation: d.into(), names: node.subtree().into_iter().map(|i| prj.report_blocks[i].name.clone()).collect() }
+}
+
+#[test]
+fn the_buttons_of_a_level_act_on_the_blocks_shown_below_it_only() {
+    use openecraft_core::model::ReportKind;
+    let mut prj = openecraft_core::sample::demo_project();
+    prj.report_blocks = [("Cabinet", "", "CAB1"), ("A1 cabinet", "A1", "CAB1"), ("P2 cabinet", "A1.P2", "CAB1")]
+        .into_iter()
+        .map(|(name, function, location)| ReportBlock { name: name.into(), kind: ReportKind::TerminalDiagram.into(), function: function.into(), location: location.into(), ..Default::default() })
+        .collect();
+    let mut session = Session::new(prj, None);
+    generate_all(&mut session).unwrap();
+    let pages = |s: &Session, name: &str| report_blocks::report_pages(&s.prj, Some(name)).len();
+    let before: Vec<usize> = ["Cabinet", "A1 cabinet", "P2 cabinet"].iter().map(|n| pages(&session, n)).collect();
+    assert!(before.iter().all(|&n| n > 0));
+    // +CAB1 shows the block without function only, =A1+CAB1 not the one of =A1.P2+CAB1.
+    let cab = tree_level(&session, "+CAB1");
+    assert_eq!(cab.names, ["Cabinet"]);
+    let a1_cab = tree_level(&session, "=A1+CAB1");
+    assert_eq!(a1_cab.names, ["A1 cabinet"]);
+    one_step(&mut session, "delete_report_level", |s| report_blocks_step(s, Step::DeleteLevel(cab))).unwrap();
+    assert_eq!(names(&session), ["A1 cabinet", "P2 cabinet"]);
+    assert_eq!((pages(&session, "A1 cabinet"), pages(&session, "P2 cabinet")), (before[1], before[2]));
+    one_step(&mut session, "delete_report_level", |s| report_blocks_step(s, Step::DeleteLevel(a1_cab))).unwrap();
+    assert_eq!(names(&session), ["P2 cabinet"]);
+    assert_eq!(pages(&session, "P2 cabinet"), before[2]);
+}
+
+#[test]
+fn the_notice_of_a_level_names_the_blocks_it_skipped() {
+    let done = report_blocks::Generated { blocks: vec![("Strips".into(), 3)], skipped: vec!["Lamps".into()] };
+    let notice = level_notice("=A1", &done);
+    assert!(notice.contains("=A1") && notice.contains('3') && notice.contains("Lamps"), "{notice}");
+    let all = level_notice("=A1", &report_blocks::Generated { blocks: vec![("Strips".into(), 3)], skipped: Vec::new() });
+    assert!(!all.contains("Lamps") && all.contains('3'));
+}

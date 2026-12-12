@@ -207,6 +207,7 @@ By cross-section (thickest first)	Podle průřezu (nejsilnější první)
 By device	Podle přístroje
 By position (top left first)	Podle polohy (nejdříve vlevo nahoře)
 By wire number	Podle čísla vodiče
+CH (Switzerland)	CH (Švýcarsko)
 CPU	CPU
 Cable bridge	Kabelový most
 Cable connection diagram	Schéma připojení kabelu
@@ -410,6 +411,7 @@ Cover sheet, single-line overview, schematic pages, bill of materials, enclosure
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	Titulní list, obsah, stránky schématu s funkcí a umístěním, seznam přístrojů, kusovník, schémata svorek a kabelů
 Create projects	Vytvářet projekty
 Creation date	Datum vytvoření
+Cross reference display	Zobrazení křížových odkazů
 Cross-section of the motor circuit	Průřez obvodu motoru
 Cross-section {} carries {} A, less than the {} A of {}	Průřez {} snese {} A, méně než {} A z {}
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	Křížení na straně {} neodpovídá svým vodičům: potřebuje vodič ve všech čtyřech směrech a žádný připojovací bod v místě
@@ -507,6 +509,7 @@ Digital output module	Modul digitálních výstupů
 Dimmer (installation)	Stmívač (instalace)
 Diodes and LEDs	Diody a LED
 Directional valve	Cestný ventil
+Directions of interruption points	Směry bodů přerušení
 Disconnect switch 3-pole (NFPA)	Odpojovač 3pólový (NFPA)
 Disconnect terminal	Rozpojovací svorka
 Disconnection (s)	Odpojení (s)
@@ -940,7 +943,11 @@ Internal	Interní
 Internal target	Interní cíl
 International foot	Mezinárodní stopa
 Interruption direction	Směr přerušení
+Interruption point '{}' comes from page {}, where no point of its name goes out	Bod přerušení '{}' přichází ze stránky {}, kde nevystupuje žádný bod jeho názvu
+Interruption point '{}' goes on at page {}, where no point of its name comes in	Bod přerušení '{}' pokračuje na stránce {}, kde nevstupuje žádný bod jeho názvu
 Interruption point '{}' has no counterpart	Bod přerušení '{}' nemá protějšek
+Interruption point '{}' is set to incoming, but no earlier page has a point of its name	Bod přerušení '{}' je nastaven jako vstupní, ale žádná dřívější stránka nemá bod jeho názvu
+Interruption point '{}' is set to outgoing, but no later page has a point of its name	Bod přerušení '{}' je nastaven jako výstupní, ale žádná pozdější stránka nemá bod jeho názvu
 Invalid bend {}	Neplatný ohyb {}
 Invalid configuration: {}	Neplatná konfigurace: {}
 Invalid feedback: {}	Neplatné zpětné hlášení: {}
@@ -1185,6 +1192,7 @@ Mounting site	Místo montáže
 Mounting type	Způsob upevnění
 Multi-line text	Víceřádkový text
 N terminal	Svorka N
+N terminal, square (CH)	Svorka N, čtvercová (CH)
 NC contact (NFPA)	Rozpínací kontakt (NFPA)
 NC contact K (GOST)	Rozpínací kontakt K (GOST)
 NC contact KA (GB)	Rozpínací kontakt KA (GB)
@@ -1247,6 +1255,7 @@ No page or page item with id {}	Žádná stránka ani prvek stránky s ID {}
 No pin {} on plug {}	Žádný pin {} na konektoru {}
 No plugs	Žádné konektory
 No reference drawing {} on the page	Žádný referenční výkres {} na stránce
+No report block at or below {}	Žádný blok výkazů na úrovni {} ani pod ní
 No room has luminaires or asks for light	Žádná místnost nemá svítidla ani nepožaduje světlo
 No routed wire, cable or tube {}	Žádný vedený vodič, kabel ani trubka {}
 No segment template named {}	Žádná šablona segmentu s názvem {}
@@ -1271,7 +1280,6 @@ Not a PDF file	Není soubor PDF
 Not a SolidCraft design (.sc)	Není návrh SolidCraft (.sc)
 Not a change request file: the column \"Number\" is missing	Nejde o soubor požadavků na změnu: chybí sloupec \"Number\"
 Not a change request file: {}	Nejde o soubor požadavků na změnu: {}
-Not a check scheme: {}	Není schéma kontroly: {}
 Not a number: {}	Není číslo: {}
 Not a packed project	Není zabalený projekt
 Not a project database: {}	Není databáze projektů: {}
@@ -1384,6 +1392,7 @@ PDM	PDM
 PDM documents and metadata (JSON)	Dokumenty a metadata PDM (JSON)
 PE	PE
 PE terminal	Svorka PE
+PE terminal, square (CH)	Svorka PE, čtvercová (CH)
 PFHd	PFHd
 PFHd (1/h)	PFHd (1/h)
 PLC analog input	Analogový vstup PLC
@@ -1418,6 +1427,7 @@ Page designation	Označení stránky
 Page designation (=A1+CAB1&EFS)	Označení stránky (=A1+CAB1&EFS)
 Page name	Název stránky
 Page number	Číslo stránky
+Page numbers used more than once	Čísla stránek použitá vícekrát
 Page order	Pořadí stránek
 Page property of the property database (by key)	Vlastnost stránky z databáze vlastností (podle klíče)
 Page structure (=A1+CAB1)	Struktura stránky (=A1+CAB1)
@@ -2061,6 +2071,7 @@ Terminal parts	Díly koncovek
 Terminal strip data of {} without terminals	Data svorkovnice {} bez svorek
 Terminal strip overview	Přehled svorkovnic
 Terminal strips and PLC addresses	Svorkovnice a adresy PLC
+Terminal, square (CH)	Svorka, čtvercová (CH)
 Termination (from)	Zakončení (od)
 Termination (to)	Zakončení (do)
 Text file	Textový soubor
@@ -2164,6 +2175,7 @@ The project file {} is missing	Soubor projektu {} chybí
 The project folder holds a backup of {}: {}	Složka projektu obsahuje zálohu z {}: {}
 The project folder is too large for the daily backup (more than {} MB)	Složka projektu je pro denní zálohu příliš velká (více než {} MB)
 The project has no panel layout	Projekt nemá rozvržení rozváděče
+The project has no report blocks	Projekt nemá žádné bloky výkazů
 The project is in file format {}, written by a newer version of OpenECraft; this version ({}) opens file formats up to {}. Update OpenECraft to open it.	Projekt je ve formátu souboru {}, zapsaném novější verzí OpenECraft; tato verze ({}) otevírá formáty souborů do {}. Aktualizujte OpenECraft, abyste jej mohli otevřít.
 The project is in the older file format {}: upgrade it first	Projekt je ve starším formátu souboru {}: nejprve jej převeďte
 The project name must not contain these characters: {}	Název projektu nesmí obsahovat tyto znaky: {}
@@ -2409,6 +2421,7 @@ Wire list (panel routing)	Seznam vodičů (vedení v rozváděči)
 Wire marker	Štítek vodiče
 Wire no.	Č. vodiče
 Wire number {} is used for {} different potentials	Číslo vodiče {} se používá pro {} různé potenciály
+Wire refers to unknown connection class {}	Spoj odkazuje na neznámou třídu spojení {}
 Wire {} – {} changed after it was wired	Vodič {} – {} byl po zapojení změněn
 Wires at connection points	Vodiče na přípojných bodech
 Wires, cable symbols, connection definitions and cable definitions bound to the cable of their tag	Vodiče, symboly kabelů, definice spojení a definice kabelů svázány s kabelem svého označení
@@ -2439,6 +2452,7 @@ added	přidáno
 and {} more parts	a {} dalších artiklů
 and {} more task areas	a {} dalších oblastí zrakového úkolu
 auto: {} (cable {})	auto: {} (kabel {})
+auto: {} (connection class {})	auto: {} (třída spojení {})
 auto: {} (potential {})	auto: {} (potenciál {})
 auto: {} (project default)	auto: {} (výchozí nastavení projektu)
 back-up {}	záložní {}

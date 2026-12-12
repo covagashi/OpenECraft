@@ -19,6 +19,7 @@ openecraft-cli -p pump.oec place_symbol --page 1 --symbol coil --x 200 --y 160  
 openecraft-cli -p pump.oec place_part --page 1 --part GEN.LMP-GN-24 --x 240 --y 160   # -P1 with its part
 openecraft-cli -p pump.oec connect --page 1 --from -S1:14 --to -K1:A1
 openecraft-cli -p pump.oec check
+openecraft-cli -p pump.oec check --pages 1 --scheme strict.json   # one page, another check scheme
 openecraft-cli -p pump.oec export --format pdf --path pump.pdf
 openecraft-cli --server http://127.0.0.1:8090 --token <secret> parts_import --path parts.csv
 openecraft-cli --server http://127.0.0.1:8090 --token <secret> parts_import --path 6ED1052-1CC08-0BA3.edz
@@ -35,6 +36,11 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   an undo step of its own: `undo` right after `save_project` takes back only those ids. An archive given as `--project` stays
   unchanged: save the project as a project file (`save_project --path <file>.oec`) or
   convert the archive (`convert_project`).
+- **Batches:** `batch` runs commands of the plugins one after another as one change, given
+  as `--steps '[{"command": "set_page", "args": {"page": "1", "description": "Power"}}, …]'`: one undo step, and what
+  follows a change (report pages that follow the project, the files of a project folder, in
+  the editor the analysis and the drawing) follows once, after the last command. When a
+  command fails, the whole batch is taken back and the error names the step, counted from 0.
 - **Older file formats:** a project of an older file format opens and is read like any
   other, converted in memory; nothing is written. It is written over only with consent:
   `open_project --upgrade`, or `save_project --upgrade`, which keeps the changes made
@@ -405,6 +411,13 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   `set_reference_drawing` moves, scales and turns one and switches its layers. `export
   --format dxf --options "reference=ground"` writes the page in the coordinates of that
   drawing ([reference drawings](features/data-exchange.md#output--data-exchange)).
+- **Report blocks by structure level**: `list_report_tree` shows the report blocks as a
+  tree by function and location with their pages, fixed pages output from another
+  project marked `frozen`; `update_report_level --function A1` generates the pages of
+  the blocks at `=A1` and below it (`=A1.P2`, not `=A10`) again, `--location CAB1`
+  narrows the level, and the other blocks and fixed pages stay as they are;
+  `delete_report_level` deletes the blocks of a level with the pages they generated.
+  Each is one undo step.
 
 The MCP server is `openecraft-cli` of the packages: on Windows the setup component
 *Command line and MCP server* (installation type *Full*, not part of *Editor*), in
@@ -450,7 +463,7 @@ run without asking* is on; each is one undo step. The editor offers the tools
 of the project, here and to its built-in *AI assistant*, also `undo` and `redo` of the agent's
 own steps in the editor's history (never over a step of the user or an edit still open), `assign_part` (parts of the project
 and the built-in catalog), `table_get`, `project_info`, `set_project_info` and
-`add_title_block_image`; it reads and writes no files for the agent. The tools it leaves to the
+`add_title_block_image`, and `batch`, one undo step of the agent that waits until the commands in it are allowed; it reads and writes no files for the agent. The tools it leaves to the
 server on a project file (`new_project`, `open_project`, `save_project`, the `parts_…` and
 `vault_…` tools and those that read files) are named by `find_tools` and `describe_tool` with
 why: the project is opened and saved in the editor. `mcp --attach` passes the messages of

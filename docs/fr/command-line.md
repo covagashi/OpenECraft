@@ -19,6 +19,7 @@ openecraft-cli -p pump.oec place_symbol --page 1 --symbol coil --x 200 --y 160  
 openecraft-cli -p pump.oec place_part --page 1 --part GEN.LMP-GN-24 --x 240 --y 160   # -P1 with its part
 openecraft-cli -p pump.oec connect --page 1 --from -S1:14 --to -K1:A1
 openecraft-cli -p pump.oec check
+openecraft-cli -p pump.oec check --pages 1 --scheme strict.json   # one page, another check scheme
 openecraft-cli -p pump.oec export --format pdf --path pump.pdf
 openecraft-cli --server http://127.0.0.1:8090 --token <secret> parts_import --path parts.csv
 openecraft-cli --server http://127.0.0.1:8090 --token <secret> parts_import --path 6ED1052-1CC08-0BA3.edz
@@ -35,6 +36,12 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   leurs identifiants cachés est une étape d'annulation à part : `undo` juste après `save_project` n'annule que ces identifiants. Une archive donnée
   comme `--project` reste inchangée : enregistrez le projet comme fichier de projet
   (`save_project --path <file>.oec`) ou convertissez l'archive (`convert_project`).
+- **Lots :** `batch` exécute des commandes des plugins l'une après l'autre comme une seule
+  modification, données comme `--steps '[{"command": "set_page", "args": {"page": "1", "description": "Power"}}, …]'` :
+  une seule étape d'annulation, et ce qui suit une modification (les pages de rapport qui suivent le
+  projet, les fichiers d'un dossier de projet, dans l'éditeur l'analyse et le dessin) suit une fois,
+  après la dernière commande. Si une commande échoue, tout le lot est annulé et l'erreur indique
+  l'étape, comptée à partir de 0.
 - **Anciens formats de fichier :** un projet d'un ancien format de fichier s'ouvre et se
   lit comme les autres, converti en mémoire ; rien n'est écrit. Il n'est écrasé qu'avec
   accord : `open_project --upgrade`, ou `save_project --upgrade`, qui garde les
@@ -451,6 +458,13 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   un et bascule ses calques. `export --format dxf --options "reference=ground"` écrit la
   page dans les coordonnées de ce dessin
   ([dessins de référence](features/data-exchange.md#sorties--échange-de-données)).
+- **Blocs de rapports par niveau de structure** : `list_report_tree` montre les blocs
+  de rapports en arbre par fonction et emplacement avec leurs pages, les pages fixes
+  issues d'un autre projet marquées `frozen` ; `update_report_level --function A1`
+  génère à nouveau les pages des blocs de `=A1` et des niveaux inférieurs (`=A1.P2`,
+  pas `=A10`), `--location CAB1` restreint le niveau, et les autres blocs et les pages
+  fixes restent tels quels ; `delete_report_level` supprime les blocs d'un niveau avec
+  les pages qu'ils ont générées. Chacune est une étape d'annulation.
 
 Le serveur MCP est le `openecraft-cli` des paquets : sous Windows le composant d'installation
 *Ligne de commande et serveur MCP pour les agents IA* (type d'installation *Installation
@@ -499,7 +513,7 @@ les outils du projet, ici et à son *Assistant IA* intégré, aussi `undo` et `r
 de l'agent dans l'historique de l'éditeur (jamais par-dessus une étape de l'utilisateur ou une
 modification encore ouverte), `assign_part` (articles du
 projet et du catalogue intégré), `table_get`, `project_info`, `set_project_info` et
-`add_title_block_image` ; il ne lit et n'écrit aucun fichier pour l'agent. Les outils qu'il laisse
+`add_title_block_image` et `batch`, une étape d'annulation de l'agent qui attend que ses commandes soient autorisées ; il ne lit et n'écrit aucun fichier pour l'agent. Les outils qu'il laisse
 au serveur sur un fichier de projet (`new_project`, `open_project`, `save_project`, les outils
 `parts_…` et `vault_…` et ceux qui lisent des fichiers) sont nommés par `find_tools` et
 `describe_tool` avec la raison : le projet s'ouvre et s'enregistre dans l'éditeur. `mcp --attach` transmet

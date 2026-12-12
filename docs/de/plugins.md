@@ -39,6 +39,9 @@ Strukturrahmen und Regionen, Kabelverschraubungen) gehören zum selben Schritt. 
 externes Plugin zurückgibt, wird als Unterschied zu dem Projekt aufgezeichnet, das es
 bekommen hat. Eine Änderung, die kein Rückgängig-Schritt werden kann (sie passt nicht zum
 zuletzt übernommenen Projekt), wird abgelehnt: Der Befehl schlägt fehl und das Projekt bleibt, wie es war.
+Befehle aller Plugins können als Stapel laufen (das Werkzeug `batch`, `Plugins::run_batch`): ein Schritt
+für alle, die Auswertung, die folgenden Auswertungsseiten und das Schreiben eines Projektordners einmal
+am Ende; schlägt einer fehl, wird der ganze Stapel zurückgenommen und der Fehler nennt seinen Schritt, ab 0 gezählt.
 
 Ein Rust-Plugin kann einen Befehl mit `reg.command_ctx(name, help, params, body)`
 statt `reg.command(…)` registrieren: Der Rumpf bekommt einen `Ctx` (`project`, `set`,
@@ -77,7 +80,7 @@ Ein Bereich listet seine Befehle in einer Tabelle `CTX_COMMANDS` von `CtxSpec`s
 neben den Sitzungswerkzeugen von `cli/` an. Die Werkzeuge, die eine Oberfläche mit
 offenem Projekt selbst ausführt, weil sie ihre Rückgängig-Historie, ihre Datei oder den Computer
 brauchen (`undo`, `redo`, `project_info`, `set_project_info`, `assign_part`,
-`add_title_block_image`), sind einmal in `openecraft_api::output::HOSTED` definiert, und was sie am
+`add_title_block_image`, `batch`), sind einmal in `openecraft_api::output::HOSTED` definiert, und was sie am
 Projekt ändern, ist gemeinsam; der MCP-Server und der KI-Assistent des Editors führen sie am geöffneten Projekt aus,
 jede Änderung dort ein Rückgängig-Schritt, und seine `find_tools` und `describe_tool` nennen die
 Werkzeuge des Servers ohne Oberfläche, die er auslässt, mit dem Grund. Die Projektprüfungen selbst sind
@@ -250,9 +253,9 @@ CLI gibt einem älteren Editor diese Merkmale nicht.
 
 | Anfrage | Antwort |
 | --- | --- |
-| `{"method": "describe"}` | `{"commands": [{"name", "help", "params": [{"name", "kind", "required", "help"}], "effect", "needs_project"}], "checks": [{"name", "title", "scope", "reads": ["…"]}], "reports": [{"name", "title", "keywords": ["…"], "reads": ["…"]}], "exporters": [{"name", "title", "extension", "params", "accepts"}], "importers": [{"name", "title", "extensions": ["…"], "params", "notes"}], "mergers": [{"name", "title", "extensions": ["…"], "params"}], "letter_schemes": [{"name", "title", "description", "codes": {"<class>": "QA\|FC"}, "classes": {"<class>": "<title>"}, "one_letter"}], "prompts": [{"name", "title", "help", "params"}], "device_models": [{"name", "title", "symbols": ["…"], "kind", "drive", "latching", "paths": [{"type", "a", "b"}], "power", "voltage"}]}` (alle Listen optional, `params` von Exportern und `keywords` von Berichten und `scope` von Prüfungen ebenfalls: `"local"`, wenn die Befunde nur von den abgefragten Objekten und ihren Nachbarn abhängen, `"global"` (Standard), wenn sie vom ganzen Projekt abhängen, etwa bei doppelten Namen; ein Host, der `scope` nicht kennt, ignoriert es; `notes` eines Importers ist `true`, wenn das Plugin `import_notes` beantwortet; Schemata von Kennbuchstaben sind nur Daten, es folgt keine Anfrage) |
+| `{"method": "describe"}` | `{"commands": [{"name", "help", "params": [{"name", "kind", "required", "help"}], "effect", "needs_project"}], "checks": [{"name", "title", "scope", "pages", "reads": ["…"]}], "reports": [{"name", "title", "keywords": ["…"], "reads": ["…"]}], "exporters": [{"name", "title", "extension", "params", "accepts"}], "importers": [{"name", "title", "extensions": ["…"], "params", "notes"}], "mergers": [{"name", "title", "extensions": ["…"], "params"}], "letter_schemes": [{"name", "title", "description", "codes": {"<class>": "QA\|FC"}, "classes": {"<class>": "<title>"}, "one_letter"}], "prompts": [{"name", "title", "help", "params"}], "device_models": [{"name", "title", "symbols": ["…"], "kind", "drive", "latching", "paths": [{"type", "a", "b"}], "power", "voltage"}]}` (alle Listen optional, `params` von Exportern und `keywords` von Berichten und `scope` von Prüfungen ebenfalls: `"local"`, wenn die Befunde nur von den abgefragten Objekten und ihren Nachbarn abhängen, `"global"` (Standard), wenn sie vom ganzen Projekt abhängen, etwa bei doppelten Namen; ein Host, der `scope` nicht kennt, ignoriert es; `notes` eines Importers ist `true`, wenn das Plugin `import_notes` beantwortet; Schemata von Kennbuchstaben sind nur Daten, es folgt keine Anfrage) |
 | `{"method": "command", "name", "params": {…}, "project": {…}}` | `{"result": <any JSON>, "project": {…}}` – `project` nur, wenn der Befehl es geändert hat |
-| `{"method": "check", "name", "project"}` | `{"issues": [{"severity": "error" \| "warning" \| "info", "message", "page": <page index>, "item": <item id>}]}` – `page` / `item` optional; `page` allein zeigt auf die Seite, eine Seite, die das Projekt nicht hat, auf nichts |
+| `{"method": "check", "name", "project"}` | `{"issues": [{"severity": "error" \| "warning" \| "info", "message", "page": <page index>, "item": <item id>}]}` – `page` / `item` optional; `page` allein zeigt auf die Seite, eine Seite, die das Projekt nicht hat, auf nichts. Eine Prüfung, die in `describe` `"pages": true` angibt, ist lokal und wird bei einem Lauf über einige Seiten in einer Anfrage mit `"pages": [<page index>, …]` gefragt: Sie antwortet mit den Meldungen auf diesen Seiten (der Host behält nur diese) |
 | `{"method": "report", "name", "project"}` | `{"headers": ["…"], "rows": [["…"]], "targets": [{"page": <page index>, "item": <item id>}]}` – `targets` optional, eines je Zeile (`null`: keines): wohin die Zeile führt, ein Link auf der Auswertungsseite und im PDF; `item` optional, eine Seite, die das Projekt nicht hat, führt nirgendwohin |
 | `{"method": "export", "name", "params": {…}, "project"}` | `{"content": "file content", "changed": [{"from", "to"}]}` (Text; `changed` optional: die Namen, die das Plugin geändert hat, weil das Ziel sie nicht annimmt, wie es `accepts` von `describe` angibt (`{"extra": "_", "replacement": "_", "unicode", "max_len", "no_leading_digit", "collapse"}`); die Frontends zeigen sie an; `params` enthält, was das Frontend übergeben hat: nach Konvention `page`, der Name einer Seite, und `file`, der Dateiname; `charset`, die Zeichen eines Exportprofils, an einen Exporter mit `accepts`) |
 | `{"method": "import", "name", "params": {…}, "data": "<base64>"}` | `{"project": {…}, "left_out": ["…"]}` – `data` ist der Inhalt der Datei, base64-kodiert; `left_out` (optional) sagt in Sätzen, was die Datei enthält und das Projekt nicht |
@@ -261,7 +264,8 @@ CLI gibt einem älteren Editor diese Merkmale nicht.
 | `{"method": "prompt", "name", "params": {…}, "project"}` | `{"text": "die Anfrage für das Modell"}` – nur für einen Prompt von `describe` |
 
 Parameterarten: `str`, `int`, `num`, `bool`, `ids` (Liste von Element-IDs), `points`
-(Liste von `[x, y]` in mm), `object` (JSON-Objekt). `required` ist standardmäßig `true`.
+(Liste von `[x, y]` in mm), `object` (JSON-Objekt), `list` (JSON-Array; ein Host davor kennt es
+nicht). `required` ist standardmäßig `true`.
 
 Ein Gerätemodell aus `device_models` besteht aus Daten: den `symbols` (Schlüssel), für
 die es steht, der `kind` der Funktion wie in den Artikeln (`Coil`, `Signal`, `No`, …),
@@ -327,6 +331,13 @@ Beschreibung des Befehls): Würde die Änderung freigegebene Seiten bearbeiten, 
 für diese Seiten und führt den Befehl noch einmal aus, im selben Undo-Schritt; ohne ihn schlägt der Befehl mit einem Fehler
 fehl, der die Seiten und den Parameter nennt. Ein Befehl weist freigegebene Seiten mit `openecraft_core::model::released::Refusal`
 ab (`refuse()` ist der Fehlertext); ein Plugin in Rust oder ein externes Plugin hat den Parameter nur, wenn es ihn selbst deklariert.
+
+Prüfläufe mit Umfang (eine Seite, die Auswahl, ein Strukturknoten, ein Gerät, nur die akzeptierten
+Meldungen; Werkzeug `check`) führen eine lokale Prüfung mit einem Einstieg für einige Seiten in einem Aufruf nur auf den Seiten des
+Umfangs aus: `Check::on_pages(run)` oder `.check_pages(|prj, analysis, pages| …)` nach `reg.check(…)`
+geben diesen Einstieg, `Plugins::check_run(prj, analysis, &CheckRun { … }, previous)` prüft einen Umfang.
+Jede andere Prüfung läuft ganz, und nur ihre Meldungen auf den Seiten oder Objekten des Umfangs bleiben;
+eine Meldung ohne Seite gehört zu keinem Umfang außer dem ganzen Projekt.
 
 `describe` wird einmal gefragt, wenn das Plugin geladen wird; Prüfungen laufen im Editor
 nach jeder Änderung des Projekts, sollten also schnell antworten. Die
@@ -402,6 +413,12 @@ Richtungen folgen der Drehung und Spiegelung der Instanz. Gespeicherte Leiterend
 verbinden immer. `set_pin_connection_directions` nimmt `symbol`, `pin` und `directions`
 an (`"up,right"`, `"all"` oder `"none"`); der Symboleditor stellt dieselben Richtungen
 bereit. Neue automatische Leiter verwenden diese Richtungen.
+Benutzersymbole können außerdem `pin_label_sides` angeben, eine Map von nullbasierten
+Anschlussindizes auf die Seite (`left`, `right`, `above`, `below`, in der eigenen
+Ausrichtung des Symbols), die die automatische Platzierung für die Bezeichnung dieses
+Anschlusspunkts zuerst versucht; ist sie belegt, folgen die anderen Seiten.
+`set_pin_designation_side` nimmt `symbol`, `pin` und `side` an (eine davon oder `auto`);
+der Symboleditor stellt dieselben Seiten bereit.
 Die Seiteneigenschaft `page.explicit_wire_junctions` macht Kreuzungen von Endpunkt zu
 Leiterinnerem nichtleitend, sofern kein Verbindungsknoten sie verbindet, und Anschlüsse
 von Betriebsmitteln verbinden nur mit gezeichneten Leiterendpunkten. Interne
@@ -495,6 +512,27 @@ Das Projektmerkmal `wire_type` erhält den Leiteraufbau in `Wire.wire_type`.
 Verbindung. Die bearbeitbare Verbindungstabelle hängt Leitertyp nach ihren
 ursprünglichen neun Spalten an; Verbindungsberichte enthalten denselben Wert. Leer
 bedeutet nicht angegeben.
+
+Verbindungsklassen (`Project.connection_classes`: `name`, `color`, `cross_section`,
+`wire_type`, `description`) geben Verbindungen gemeinsame Werte, ohne ihre Netze zu
+verbinden. Eine Verbindung bezieht sich über den Namen auf eine Klasse (`Wire.class`), ein
+Verbindungsdefinitionspunkt gibt seiner Verbindung die Klasse, die er trägt
+(`ConnDef.class`); beide sind leer und fehlen in der Datei, solange keine Klasse verwendet
+wird. Farbe und Querschnitt einer Verbindung kommen aus der Projektvorgabe, dann dem
+Potenzial, dann der Klasse (der eigenen, sonst der einer mit ihr verbundenen
+Verbindung), dann dem, was an der Verbindung, einer mit ihr verbundenen Verbindung oder
+ihrem Definitionspunkt gesetzt ist; das Nächste gewinnt. Das Umbenennen oder Entfernen
+einer Klasse, deren Verbindungen auf freigegebenen Seiten liegen, wird ohne
+`start_revision` abgelehnt. `get_page` (`resulting_color`,
+`resulting_cross_section`), die Verbindungsliste, die Verbindungsfarben auf den Seiten und die Farb- und Querschnittsbeschriftungen der Verbindungen lesen
+sie ebenso, und `list_connections` nimmt den `wire_type` der Klasse, wo die Verbindung
+keinen hat. Kabeladern behalten die Werte ihres Kabels. `list_connection_classes` listet
+die Klassen mit der Zahl ihrer Verbindungen auf, `set_connection_class` legt eine an oder
+ändert sie (`new_name` benennt sie samt ihren Verbindungen um), `remove_connection_class`
+entfernt eine: Ihre Verbindungen und Definitionspunkte verlieren die Klasse und
+übernehmen ihre Werte wieder vom Potenzial oder der Vorgabe (`wires_released`).
+`update_wire` und `add_connection_definition` nehmen `class` an (leer: keine; ein
+unbekannter Name wird abgelehnt).
 
 Das Merkmal `physical_wire_routes` gibt die kontaktbewusste Leiterverfolgung bekannt.
 `list_connections` enthält `route_traced` und `wires` (native Seiten-ID und Leiter-ID).

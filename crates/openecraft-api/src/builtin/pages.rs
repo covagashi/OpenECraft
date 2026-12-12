@@ -71,6 +71,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("contact_image_devices", Kind::Bool, tr_const!("Other main functions (motor protection switches, circuit breakers …) draw a contact image of their auxiliary contacts too (default false)")),
             optional("contact_image_place", Kind::Str, tr_const!("Where contact images are drawn: symbol (below the symbol, default) or bottom (at the bottom of the page)")),
             optional("contact_image_form", Kind::Str, tr_const!("How contact images are drawn: mirror (the contacts with their connection points, default) or cross (the cross references below a normally open and a normally closed contact)")),
+            optional("first_only", Kind::Bool, tr_const!("Show only the first cross reference to each representation type: the first main function, device box (default false)")),
         ],
         run: set_cross_references,
     },
@@ -350,6 +351,7 @@ fn get_page(prj: &Project, a: &Args) -> Result<Value, String> {
                 "number": w.number,
                 "color": w.color,
                 "cross_section": w.cross_section,
+                "class": w.class,
                 "cable": w.cable,
                 "core": w.core,
                 "bezier_offsets": w.bend.map(|b| b.map(xy)),
@@ -665,6 +667,9 @@ fn set_cross_references(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         if let Some(v) = a.value("contact_image_devices").and_then(Value::as_bool) {
             x.contact_image_devices = v;
         }
+        if let Some(v) = a.value("first_only").and_then(Value::as_bool) {
+            x.first_only = v;
+        }
         if let Some(v) = a.str("contact_image_place") {
             x.contact_image_place = ContactImagePlace::from_code(v.trim()).ok_or_else(|| tr_fmt!("Unknown setting: {}", v))?;
         }
@@ -713,7 +718,7 @@ fn set_cross_references(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
             InterruptionMode::Pairs => "pairs",
             InterruptionMode::Chain => "chain",
         };
-        Ok(json!({ "prefix": x.prefix, "separator": x.separator, "row": x.row, "structure": structure, "page": page, "interruptions": interruptions, "interruption_text": x.interruption_text, "contact_image": !x.hide_contact_image, "contact_image_devices": x.contact_image_devices, "contact_image_place": x.contact_image_place.code(), "contact_image_form": x.contact_image_form.code() }))
+        Ok(json!({ "prefix": x.prefix, "separator": x.separator, "row": x.row, "structure": structure, "page": page, "interruptions": interruptions, "interruption_text": x.interruption_text, "contact_image": !x.hide_contact_image, "contact_image_devices": x.contact_image_devices, "contact_image_place": x.contact_image_place.code(), "contact_image_form": x.contact_image_form.code(), "first_only": x.first_only }))
     })
 }
 
@@ -725,7 +730,7 @@ fn list_cross_references(prj: &Project, a: &Args) -> Result<Value, String> {
     for (pi, page) in prj.pages.iter().enumerate().filter(|(pi, _)| selected_page.is_none_or(|p| p == *pi)) {
         for symbol in page.symbols.iter().filter(|s| selected_id.is_none_or(|id| id == s.id)) {
             let Some(def) = prj.symbol(&symbol.sym) else { continue };
-            let refs = openecraft_core::references::of_symbol(prj, &idx, pi, &def, symbol);
+            let refs = openecraft_core::references::shown(prj, &idx, pi, &def, symbol);
             rows.push(json!({"id":symbol.id,"page":page.name,"tag":symbol.tag,
                 "text":openecraft_core::references::text(&refs),
                 "references":refs.iter().map(|r|json!({"text":r.text,"page":r.page.map(|p|prj.pages[p].name.as_str())})).collect::<Vec<_>>() }));

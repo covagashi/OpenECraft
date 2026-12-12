@@ -615,6 +615,12 @@ pub const END_PLATE_WIDTH: f32 = 1.5;
 /// Symbol of protective earth terminals.
 pub const PE_SYMBOL: &str = "term_pe";
 
+/// A symbol of protective earth terminals: [`PE_SYMBOL`] or a symbol of a national set
+/// drawn like it (the square PE terminal of the Swiss set).
+pub fn is_pe_symbol(sym: &str) -> bool {
+    crate::symbols::iec_equivalent(sym).unwrap_or(sym) == PE_SYMBOL
+}
+
 /// A protective earth terminal part (tech data `Terminal type: PE`).
 pub fn is_pe_part(part: &Part) -> bool {
     part.data_value("Terminal type").is_some_and(|t| t.eq_ignore_ascii_case("PE"))
@@ -766,7 +772,7 @@ fn terminal_elements(prj: &Project, strip: &str) -> Vec<Element> {
     let mut out: Vec<Element> = Vec::new();
     let mut max = 0u32;
     for t in terminals(prj, strip) {
-        let pe = prj.pages[t.page].symbols[t.sym].sym == PE_SYMBOL;
+        let pe = is_pe_symbol(&prj.pages[t.page].symbols[t.sym].sym);
         max = max.max(t.label.parse().unwrap_or(0));
         let lv = t.level;
         // A level set on the symbol keeps the terminal on the block of its designation,
@@ -1060,7 +1066,7 @@ pub fn rail_groups(prj: &Project) -> Vec<Vec<(String, String)>> {
     let mut boards: std::collections::BTreeMap<String, Vec<(String, String)>> = std::collections::BTreeMap::new();
     for strip in prj.strips.iter().filter(|(_, d)| d.pe_rail).map(|(s, _)| s) {
         for t in terminals(prj, strip) {
-            if prj.pages[t.page].symbols[t.sym].sym == PE_SYMBOL {
+            if is_pe_symbol(&prj.pages[t.page].symbols[t.sym].sym) {
                 boards.entry(rail_board(prj, strip)).or_default().push((strip.clone(), t.key));
             }
         }
@@ -1070,7 +1076,7 @@ pub fn rail_groups(prj: &Project) -> Vec<Vec<(String, String)>> {
 
 /// The PE terminal `key` of `strip` lies on the mounting rail of its board.
 pub fn on_rail(prj: &Project, strip: &str, key: &str) -> bool {
-    prj.strips.get(strip).is_some_and(|d| d.pe_rail) && terminals(prj, strip).iter().any(|t| t.key == key && prj.pages[t.page].symbols[t.sym].sym == PE_SYMBOL)
+    prj.strips.get(strip).is_some_and(|d| d.pe_rail) && terminals(prj, strip).iter().any(|t| t.key == key && is_pe_symbol(&prj.pages[t.page].symbols[t.sym].sym))
 }
 
 /// Jumper groups of all strips: (strip, jumper number) -> terminal designations.
