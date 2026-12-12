@@ -2423,7 +2423,7 @@ impl Editor {
     /// the keys belong to the page (no text field has them).
     ///
     /// [`key_cursor::arrows`]: crate::key_cursor::arrows
-    fn cursor_keys(&mut self, ui: &egui::Ui, prj: &mut Project, page_i: usize, rect: Rect, pointer: Option<P>, keys: bool) {
+    fn cursor_keys(&mut self, ui: &egui::Ui, prj: &mut CopyOnWrite<'_>, page_i: usize, rect: Rect, pointer: Option<P>, keys: bool) {
         use crate::key_cursor::{self as kc, Arrows, Dir};
         let page = prj.pages[page_i].id;
         let size = p(self.frame.width(), self.frame.height());

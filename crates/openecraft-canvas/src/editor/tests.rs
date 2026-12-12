@@ -2604,7 +2604,7 @@ fn keys_of_the_keyboard_cursor_stay_with_a_text_field() {
         let _ = ctx.run_ui(input, |ui| {
             let r = ui.text_edit_singleline(&mut text);
             r.request_focus();
-            ed.ui(ui, &mut prj, 0, &idx, &an);
+            ed.ui(ui, &mut openecraft_core::engine::CopyOnWrite::direct(&mut prj), 0, &idx, &an);
         });
     }
     assert!(ed.key_cursor.at.is_none() && ed.typed.is_none());
