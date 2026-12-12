@@ -216,8 +216,8 @@ whatever the scope), `completed_only` (only the accepted messages: those still f
 those of the scope no longer found are listed as `resolved`) and `scheme` (a check scheme
 file or its JSON for this run only). A local check that has an entry for some pages
 (`readability`) is computed only for the pages of the scope; every other check runs whole and
-keeps its messages on the pages or objects of the scope, so a message without a page is only
-part of a run of the whole project.
+keeps its messages on the pages or objects of the scope,
+so a message without a page is only part of a run of the whole project.
 
 **Standards** (check `standards`): a project can look its plot frames, 3D macros, page
 templates and plot style table up in an ordered list of standards in front of General
