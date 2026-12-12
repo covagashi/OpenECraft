@@ -625,8 +625,8 @@ Generates the program of the busbar machine: cuts, punched holes and bends	Erzeu
 Give a device tag or a part number	Gerätekennzeichen oder Artikelnummer angeben	Indiquez un repère d'appareil ou une référence d'article	Indique una identificación de equipo o un número de artículo
 Give a section	Einen Abschnitt angeben	Indiquez une section	Indique una sección
 Give either a page or a building and a level	Entweder eine Seite oder ein Gebäude und eine Etage angeben	Indiquez soit une page, soit un bâtiment et un niveau	Indique una página o un edificio y un nivel
-Give only one of {}	Geben Sie nur eines von {} an	Donnez un seul de {}	Indique solo uno de {}
 Give letter and letter_format together	letter und letter_format zusammen angeben	Indiquer letter et letter_format ensemble	Indicar letter y letter_format juntos
+Give only one of {}	Geben Sie nur eines von {} an	Donnez un seul de {}	Indique solo uno de {}
 Give the latitude and the longitude together	Breite und Länge zusammen angeben	Indiquez la latitude et la longitude ensemble	Indique la latitud y la longitud juntas
 Give the latitude and the longitude: the reference point of the plot has none	Breite und Länge angeben: Der Bezugspunkt des Grundstücks hat keine	Indiquez la latitude et la longitude : le point de référence du terrain n'en a pas	Indique la latitud y la longitud: el punto de referencia de la parcela no las tiene
 Give the month and the day together	Monat und Tag zusammen angeben	Indiquez le mois et le jour ensemble	Indique el mes y el día juntos
