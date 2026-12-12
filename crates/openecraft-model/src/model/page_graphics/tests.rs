@@ -536,3 +536,60 @@ fn the_ops_of_an_edit_of_the_engineering_load_no_drawing() {
     assert!(done == after);
     assert_eq!(source.loads(), 0);
 }
+
+/// Review of PR 10: a page an external plugin parked by an option, or took into a new revision,
+/// in its answer in the engineering form keeps the drawing on disk of the page sent; a drawing
+/// answered for a page sent without one is refused.
+#[test]
+fn an_answered_project_keeps_the_drawings_of_pages_moved_into_parked_pages_and_revisions() {
+    use crate::model::options::{Item, ModelOption, Parked};
+    use crate::model::revision::{Revision, Snapshot};
+    let source = Arc::new(Counted::default());
+    let sent = crate::model::Project { pages: vec![Page { id: 4, name: "4".into(), ..on_disk(&source) }], ..Default::default() };
+    let bare = Page { id: 4, name: "4".into(), ..Page::default() };
+    let mut answer = crate::model::Project::default();
+    answer.model_options.options.push(ModelOption { active: false, parked: vec![Parked { page: 0, index: 0, item: Item::Page(Box::new(bare.clone())), order: Vec::new() }], ..Default::default() });
+    answer.revisions.push(Revision { name: "A".into(), pages: Snapshot(Arc::new(vec![bare.clone()])), ..Default::default() });
+    answer.keep_drawings_of(&sent, true).unwrap();
+    let Item::Page(parked) = &answer.model_options.options[0].parked[0].item else { panic!() };
+    assert!(parked.same_drawing_on_disk(&sent.pages[0]));
+    assert!(answer.revisions[0].pages.0[0].same_drawing_on_disk(&sent.pages[0]));
+    assert_eq!(source.loads(), 0);
+    let mut answer = crate::model::Project { pages: vec![Page { shapes: vec![Shape { id: 9, ..Default::default() }], ..bare }], ..Default::default() };
+    assert_eq!(answer.keep_drawings_of(&sent, true), Err("4".to_string()));
+    assert!(answer.keep_drawings_of(&sent, false).is_ok(), "a plugin that gets the drawings may change them");
+}
+
+/// Second review of PR 10: a revision or baseline answered under another name, or one of two of
+/// the same name, keeps the drawings of its own pages, not those of the live pages or of the
+/// other one of its name.
+#[test]
+fn renamed_and_namesake_revisions_and_baselines_keep_their_own_drawings() {
+    use crate::model::compare::{Baseline, Stored};
+    use crate::model::revision::{Revision, Snapshot};
+    let sources: Vec<Arc<Counted>> = (0..5).map(|_| Arc::new(Counted::default())).collect();
+    let page = |i: usize| Page { id: 4, name: "4".into(), ..on_disk(&sources[i]) };
+    let bare = Page { id: 4, name: "4".into(), ..Page::default() };
+    let revision = |name: &str, pg: Page| Revision { name: name.into(), pages: Snapshot(Arc::new(vec![pg])), ..Default::default() };
+    let baseline = |name: &str, pg: Page| Baseline { name: name.into(), project: Stored(Arc::new(crate::model::Project { pages: vec![pg], ..Default::default() })), ..Default::default() };
+    let sent = crate::model::Project {
+        pages: vec![page(0)],
+        revisions: vec![revision("A", page(1)), revision("S", page(2)), revision("S", page(3))],
+        baselines: vec![baseline("Before", page(1)), baseline("Snapshot", page(2)), baseline("Snapshot", page(3))],
+        ..Default::default()
+    };
+    let mut answer = crate::model::Project {
+        pages: vec![bare.clone()],
+        revisions: vec![revision("A1", bare.clone()), revision("S", bare.clone()), revision("S", bare.clone())],
+        baselines: vec![baseline("Before rework", bare.clone()), baseline("Snapshot", bare.clone()), baseline("Snapshot", bare.clone())],
+        ..Default::default()
+    };
+    answer.keep_drawings_of(&sent, true).unwrap();
+    for (i, rev) in answer.revisions.iter().enumerate() {
+        assert!(rev.pages.0[0].same_drawing_on_disk(&sent.revisions[i].pages.0[0]), "revision {i}");
+    }
+    for (i, b) in answer.baselines.iter().enumerate() {
+        assert!(b.project.0.pages[0].same_drawing_on_disk(&sent.baselines[i].project.0.pages[0]), "baseline {i}");
+    }
+    assert!(sources.iter().all(|s| s.loads() == 0));
+}

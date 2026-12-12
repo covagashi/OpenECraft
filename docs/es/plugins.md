@@ -215,6 +215,8 @@ my_plugin/
 }
 ```
 
+`plugin.json` también puede decir `"graphics": false`: ninguna entrada del plugin lee los dibujos de las páginas, salvo que ella diga lo contrario (`graphics` de `describe`, más abajo).
+
 Las carpetas que contienen carpetas de plugins se indican en la variable de entorno
 `OPENECRAFT_PLUGINS` (separadas como `PATH`) para el editor y la línea de comandos, o con
 `openecraft-cli --plugins <folder>`. Los plugins externos necesitan procesos y no están
@@ -244,7 +246,7 @@ editor más antiguo.
 
 | Petición | Respuesta |
 | --- | --- |
-| `{"method": "describe"}` | `{"commands": [{"name", "help", "params": [{"name", "kind", "required", "help"}], "effect", "needs_project"}], "checks": [{"name", "title", "scope", "reads": ["…"]}], "reports": [{"name", "title", "keywords": ["…"], "reads": ["…"]}], "exporters": [{"name", "title", "extension", "params", "accepts"}], "importers": [{"name", "title", "extensions": ["…"], "params", "notes"}], "mergers": [{"name", "title", "extensions": ["…"], "params"}], "letter_schemes": [{"name", "title", "description", "codes": {"<class>": "QA\|FC"}, "classes": {"<class>": "<title>"}, "one_letter"}], "prompts": [{"name", "title", "help", "params"}], "device_models": [{"name", "title", "symbols": ["…"], "kind", "drive", "latching", "paths": [{"type", "a", "b"}], "power", "voltage"}]}` (todas las listas son opcionales, también `params` de los exportadores, `keywords` de los informes y `scope` de las comprobaciones: `"local"` cuando los hallazgos dependen solo de los objetos consultados y sus vecinos, `"global"` (por defecto) cuando dependen de todo el proyecto, como los nombres duplicados; un host que no conoce `scope` lo ignora; `notes` de un importador es `true` cuando el plugin responde a `import_notes`; los esquemas de códigos de letras son solo datos, no sigue ninguna petición) |
+| `{"method": "describe"}` | `{"commands": [{"name", "help", "params": [{"name", "kind", "required", "help"}], "effect", "needs_project", "graphics"}], "checks": [{"name", "title", "scope", "reads": ["…"], "graphics"}], "reports": [{"name", "title", "keywords": ["…"], "reads": ["…"], "graphics"}], "exporters": [{"name", "title", "extension", "params", "accepts", "graphics"}], "importers": [{"name", "title", "extensions": ["…"], "params", "notes"}], "mergers": [{"name", "title", "extensions": ["…"], "params"}], "letter_schemes": [{"name", "title", "description", "codes": {"<class>": "QA\|FC"}, "classes": {"<class>": "<title>"}, "one_letter"}], "prompts": [{"name", "title", "help", "params", "graphics"}], "device_models": [{"name", "title", "symbols": ["…"], "kind", "drive", "latching", "paths": [{"type", "a", "b"}], "power", "voltage"}]}` (todas las listas son opcionales, también `params` de los exportadores, `keywords` de los informes y `scope` de las comprobaciones: `"local"` cuando los hallazgos dependen solo de los objetos consultados y sus vecinos, `"global"` (por defecto) cuando dependen de todo el proyecto, como los nombres duplicados; un host que no conoce `scope` lo ignora; `notes` de un importador es `true` cuando el plugin responde a `import_notes`; los esquemas de códigos de letras son solo datos, no sigue ninguna petición; `graphics` de un comando, una comprobación, un informe, un exportador o un prompt es `false` para uno que no lee ningún dibujo, ver más abajo) |
 | `{"method": "command", "name", "params": {…}, "project": {…}}` | `{"result": <any JSON>, "project": {…}}` – `project` solo si el comando lo modificó |
 | `{"method": "check", "name", "project"}` | `{"issues": [{"severity": "error" \| "warning" \| "info", "message", "page": <page index>, "item": <item id>}]}` – `page` / `item` opcionales; `page` sola señala la página, una página que el proyecto no tiene no señala nada |
 | `{"method": "report", "name", "project"}` | `{"headers": ["…"], "rows": [["…"]], "targets": [{"page": <page index>, "item": <item id>}]}` – `targets` opcional, uno por fila (`null`: ninguno): adónde lleva la fila, un enlace en la página de informe y en el PDF; `item` opcional, una página que el proyecto no tiene no lleva a ninguna parte |
@@ -318,14 +320,23 @@ aviso. Un plugin en Rust lo dice con `.without_project()` después de `reg.comma
 
 `graphics` de un comando, una comprobación, un informe, una exportación o un prompt de `describe` es `false` para uno
 que no lee ningún dibujo (`document`, `shapes`, `dimensions`, `images` y `ref_drawings` de una página): sus
-peticiones reciben entonces `project` en la forma de ingeniería, cada página sin estos cinco campos (las páginas de
-`revisions` y `baselines` los conservan), de modo que una carpeta de proyecto, que lee el dibujo de una página solo
-cuando hace falta, no lee ninguno para él. `"graphics": false` en `plugin.json` es el valor por defecto de cada
-entrada del plugin; sin ninguno de los dos, una entrada recibe el proyecto entero, como antes. Una página del proyecto
-con el que responde un comando conserva el dibujo de la página enviada con su `id` donde no tiene ninguno y la entrada
-dice `"graphics": false`, y si no, donde su dibujo es el enviado, comparado por el hash de su archivo gráfico: un
-comando que cambia un campo de una página de una carpeta de proyecto escribe un archivo de página. Un dibujo
-respondido para una página sustituye al enviado. `API_VERSION` sigue igual.
+peticiones reciben entonces `project` en la forma de ingeniería, cada página sin estos cinco campos, también las
+páginas de `revisions` y `baselines` y las aparcadas por `model_options`, de modo que una carpeta de proyecto, que lee
+el dibujo de una página solo cuando hace falta, no lee ninguno para él. `"graphics": false` en `plugin.json` es el
+valor por defecto de cada entrada del plugin; sin ninguno de los dos, una entrada recibe el proyecto entero, como
+antes. Una página del proyecto con el que responde un comando conserva el dibujo de la página enviada con su `id`
+(aparcada o no); una página respondida con un `id` nuevo es una página nueva y no conserva ninguno, mientras que la
+página del `id` anterior se borra con su dibujo. Una revisión o baseline respondida representa a la enviada con su
+`name` (en su orden donde los nombres se repiten), si no, cuando se renombró, a la siguiente enviada que ningún nombre
+tomó; sus páginas conservan solo los dibujos de las páginas de esa. Las páginas de una revisión o baseline que el
+comando añade conservan los del proyecto. Con `"graphics": false` el comando responde sus páginas sin dibujos, y un
+dibujo respondido para una página enviada sin dibujo es un error, pues sustituiría un dibujo que el plugin nunca vio:
+cada página se envía sin dibujo, así que un comando así no puede añadir una forma, una cota ni una imagen a una página
+existente, ni siquiera a una sin nada dibujado, solo a una página que añade; un comando que dibuja en páginas
+existentes dice `"graphics": true` u omite el campo. Si no, una página conserva el dibujo enviado donde su dibujo es
+ese, comparado por el hash de su archivo gráfico, y un dibujo respondido para una página sustituye al enviado. Un
+comando que cambia un campo de una página de una carpeta de proyecto escribe un archivo de página. `API_VERSION` sigue
+igual.
 
 Cada comando integrado con el efecto `change` toma el parámetro `start_revision` (`openecraft_api::START_REVISION`, en la
 descripción del comando): cuando el cambio editaría páginas liberadas, el host inicia la revisión siguiente justo para

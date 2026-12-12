@@ -216,6 +216,8 @@ my_plugin/
 }
 ```
 
+`plugin.json` kann auch `"graphics": false` sagen: Kein Eintrag des Plugins liest die Zeichnungen der Seiten, sofern er nichts anderes sagt (`graphics` von `describe`, unten).
+
 Die Ordner, die Plugin-Ordner enthalten, werden in der Umgebungsvariable
 `OPENECRAFT_PLUGINS` (getrennt wie `PATH`) für den Editor und die Kommandozeile
 angegeben, oder mit `openecraft-cli --plugins <folder>`. Externe Plugins brauchen
@@ -244,7 +246,7 @@ CLI gibt einem älteren Editor diese Merkmale nicht.
 
 | Anfrage | Antwort |
 | --- | --- |
-| `{"method": "describe"}` | `{"commands": [{"name", "help", "params": [{"name", "kind", "required", "help"}], "effect", "needs_project"}], "checks": [{"name", "title", "scope", "reads": ["…"]}], "reports": [{"name", "title", "keywords": ["…"], "reads": ["…"]}], "exporters": [{"name", "title", "extension", "params", "accepts"}], "importers": [{"name", "title", "extensions": ["…"], "params", "notes"}], "mergers": [{"name", "title", "extensions": ["…"], "params"}], "letter_schemes": [{"name", "title", "description", "codes": {"<class>": "QA\|FC"}, "classes": {"<class>": "<title>"}, "one_letter"}], "prompts": [{"name", "title", "help", "params"}], "device_models": [{"name", "title", "symbols": ["…"], "kind", "drive", "latching", "paths": [{"type", "a", "b"}], "power", "voltage"}]}` (alle Listen optional, `params` von Exportern und `keywords` von Berichten und `scope` von Prüfungen ebenfalls: `"local"`, wenn die Befunde nur von den abgefragten Objekten und ihren Nachbarn abhängen, `"global"` (Standard), wenn sie vom ganzen Projekt abhängen, etwa bei doppelten Namen; ein Host, der `scope` nicht kennt, ignoriert es; `notes` eines Importers ist `true`, wenn das Plugin `import_notes` beantwortet; Schemata von Kennbuchstaben sind nur Daten, es folgt keine Anfrage) |
+| `{"method": "describe"}` | `{"commands": [{"name", "help", "params": [{"name", "kind", "required", "help"}], "effect", "needs_project", "graphics"}], "checks": [{"name", "title", "scope", "reads": ["…"], "graphics"}], "reports": [{"name", "title", "keywords": ["…"], "reads": ["…"], "graphics"}], "exporters": [{"name", "title", "extension", "params", "accepts", "graphics"}], "importers": [{"name", "title", "extensions": ["…"], "params", "notes"}], "mergers": [{"name", "title", "extensions": ["…"], "params"}], "letter_schemes": [{"name", "title", "description", "codes": {"<class>": "QA\|FC"}, "classes": {"<class>": "<title>"}, "one_letter"}], "prompts": [{"name", "title", "help", "params", "graphics"}], "device_models": [{"name", "title", "symbols": ["…"], "kind", "drive", "latching", "paths": [{"type", "a", "b"}], "power", "voltage"}]}` (alle Listen optional, `params` von Exportern und `keywords` von Berichten und `scope` von Prüfungen ebenfalls: `"local"`, wenn die Befunde nur von den abgefragten Objekten und ihren Nachbarn abhängen, `"global"` (Standard), wenn sie vom ganzen Projekt abhängen, etwa bei doppelten Namen; ein Host, der `scope` nicht kennt, ignoriert es; `notes` eines Importers ist `true`, wenn das Plugin `import_notes` beantwortet; Schemata von Kennbuchstaben sind nur Daten, es folgt keine Anfrage; `graphics` eines Befehls, einer Prüfung, eines Berichts, eines Exporters oder eines Prompts ist `false` für einen, der keine Zeichnung liest, siehe unten) |
 | `{"method": "command", "name", "params": {…}, "project": {…}}` | `{"result": <any JSON>, "project": {…}}` – `project` nur, wenn der Befehl es geändert hat |
 | `{"method": "check", "name", "project"}` | `{"issues": [{"severity": "error" \| "warning" \| "info", "message", "page": <page index>, "item": <item id>}]}` – `page` / `item` optional; `page` allein zeigt auf die Seite, eine Seite, die das Projekt nicht hat, auf nichts |
 | `{"method": "report", "name", "project"}` | `{"headers": ["…"], "rows": [["…"]], "targets": [{"page": <page index>, "item": <item id>}]}` – `targets` optional, eines je Zeile (`null`: keines): wohin die Zeile führt, ein Link auf der Auswertungsseite und im PDF; `item` optional, eine Seite, die das Projekt nicht hat, führt nirgendwohin |
@@ -318,14 +320,23 @@ wortlos verloren geht. Ein Plugin in Rust sagt es mit `.without_project()` nach 
 
 `graphics` eines Befehls, einer Prüfung, eines Berichts, eines Exports oder eines Prompts von `describe` ist `false`
 für einen, der keine Zeichnung liest (`document`, `shapes`, `dimensions`, `images` und `ref_drawings` einer Seite):
-seine Anfragen erhalten `project` dann in der Engineering-Form, jede Seite ohne diese fünf Felder (die Seiten von
-`revisions` und `baselines` behalten sie), sodass ein Projektordner, der die Zeichnung einer Seite erst liest, wenn
-sie gebraucht wird, für ihn keine liest. `"graphics": false` in `plugin.json` ist die Vorgabe jedes Eintrags des
-Plugins; ohne beides erhält ein Eintrag wie bisher das ganze Projekt. Eine Seite des Projekts, mit dem ein Befehl
-antwortet, behält die Zeichnung der mit ihrer `id` gesendeten Seite, wo sie keine hat und der Eintrag
-`"graphics": false` sagt, und sonst, wo ihre Zeichnung die gesendete ist, verglichen über den Hash ihrer
-Grafikdatei: Ein Befehl, der ein Feld einer Seite eines Projektordners ändert, schreibt eine Seitendatei. Eine für
-eine Seite geantwortete Zeichnung ersetzt die gesendete. `API_VERSION` bleibt gleich.
+seine Anfragen erhalten `project` dann in der Engineering-Form, jede Seite ohne diese fünf Felder, auch die Seiten von
+`revisions` und `baselines` und die von `model_options` geparkten, sodass ein Projektordner, der die Zeichnung einer
+Seite erst liest, wenn sie gebraucht wird, für ihn keine liest. `"graphics": false` in `plugin.json` ist die Vorgabe
+jedes Eintrags des Plugins; ohne beides erhält ein Eintrag wie bisher das ganze Projekt. Eine Seite des Projekts, mit
+dem ein Befehl antwortet, behält die Zeichnung der mit ihrer `id` gesendeten Seite (geparkt oder nicht); eine unter
+einer neuen `id` geantwortete Seite ist eine neue Seite und behält keine, während die Seite der alten `id` mit ihrer
+Zeichnung gelöscht wird. Eine geantwortete Revision oder Baseline steht für die mit ihrem `name` gesendete (in ihrer
+Reihenfolge, wo Namen sich wiederholen), sonst, wenn umbenannt, für die nächste gesendete, die kein Name genommen hat;
+ihre Seiten behalten nur die Zeichnungen der Seiten dieser einen. Die Seiten einer Revision oder Baseline, die der
+Befehl hinzufügt, behalten die des Projekts. Mit `"graphics": false` antwortet der Befehl seine Seiten ohne
+Zeichnungen, und eine Zeichnung für eine ohne Zeichnung gesendete Seite ist ein Fehler, da sie eine Zeichnung ersetzen
+würde, die das Plugin nie gesehen hat: Jede Seite wird ohne gesendet, also kann ein solcher Befehl einer vorhandenen
+Seite keine Form, Bemaßung und kein Bild hinzufügen, auch einer ohne Gezeichnetes nicht, nur einer Seite, die er
+hinzufügt; ein Befehl, der auf vorhandene Seiten zeichnet, sagt `"graphics": true` oder lässt das Feld weg. Sonst
+behält eine Seite die gesendete Zeichnung, wo ihre Zeichnung diese ist, verglichen über den Hash ihrer Grafikdatei,
+und eine für eine Seite geantwortete Zeichnung ersetzt die gesendete. Ein Befehl, der ein Feld einer Seite eines
+Projektordners ändert, schreibt eine Seitendatei. `API_VERSION` bleibt gleich.
 
 Jeder eingebaute Befehl mit der Wirkung `change` hat den Parameter `start_revision` (`openecraft_api::START_REVISION`, in der
 Beschreibung des Befehls): Würde die Änderung freigegebene Seiten bearbeiten, startet der Host die nächste Revision genau

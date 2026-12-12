@@ -402,6 +402,33 @@ field changed by a command writes one page file both without graphics and for an
 gets the drawings, a command without graphics, its undo and redo load nothing, the model's `keep_drawing_of` cases and
 the engine's diff of a page on disk.
 
+As built (PR 10, review): the engineering form leaves the drawings out of every page, also those of `revisions` and
+`baselines` and those parked by `model_options`: the snapshots of a revision or baseline made in the session are
+clones of the pages and share their disk cells, so writing them whole loaded every graphics file per request (and a
+damaged one made `revisions` null), and parked pages lost theirs under `graphics_apart` without being given them back.
+`Project::keep_drawings_of` (model, `page_graphics.rs`) now gives the drawings back everywhere: pages and parked pages
+matched by ID across both (a command may park or unpark a page), the pages of a revision or baseline with those of
+the one of its name, else with the pages of the project; a revision or baseline that stays as sent shares its `Arc`
+again. In the engineering form a drawing answered for a page sent without one is refused with an error naming the
+page, instead of replacing a drawing the plugin never saw. The old-plugin path still compares the re-serialised
+drawing with the hash of the file's bytes: a file written by an older version does not match, so its page is loaded
+by the diff, which finds the drawing equal and leaves the cell of the page as it is (a cost of one load, as the
+request of such a plugin already had: it got every drawing).
+Tests: `the_engineering_form_loads_no_drawing_of_revisions_baselines_or_parked_pages`,
+`a_command_without_graphics_keeps_the_drawings_of_parked_and_snapshot_pages`,
+`a_command_without_graphics_that_answers_a_drawing_is_refused` (`openecraft-api`) and
+`an_answered_project_keeps_the_drawings_of_pages_moved_into_parked_pages_and_revisions` (model).
+
+As built (PR 10, second review): a revision or baseline of the answer was paired with the one sent by its name
+alone, and one without a namesake took the drawings of the live pages: a command without graphics that renamed
+revision "A" gave it today's drawings, and of two baselines named alike the second took the first one's. They are now
+paired by name in order of occurrence, a renamed one with the next one sent that no name took (`pairs`), and the pages
+of a paired one keep only the drawings of its own pages; only a revision or baseline the command adds falls back to
+the pages sent. A page answered under a new ID stays a new page without a drawing (it cannot be told apart from a
+delete and a create), which `docs/plugins.md` now says, as it says that a command without graphics cannot draw on a
+page that exists and declares `"graphics": true` to do so.
+Test: `renamed_and_namesake_revisions_and_baselines_keep_their_own_drawings` (model).
+
 **PR 11 (S). Cache and graphics together.** The stamps' graphics entries (highest IDs) feed section 6 on an open
 from the cache; the benchmark opens 5,000 pages from the cache, shows one page and reports loaded pages and memory.
 Done-when 1 and 3 together.

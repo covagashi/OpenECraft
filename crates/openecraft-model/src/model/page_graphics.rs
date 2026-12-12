@@ -770,5 +770,126 @@ impl RecentPages {
     }
 }
 
+impl super::Project {
+    /// For a project an external plugin answered with, `sent` the project it was sent as:
+    /// [`Page::keep_drawing_of`] of every page, those parked by model options and those of
+    /// revisions and baselines too, matched with the page sent by id (pages and parked pages
+    /// across both, in their order where ids repeat; the pages of a revision or baseline with
+    /// those of the one sent it is paired with ([`pairs`]), only those, and the pages of a new
+    /// one with the pages sent). Revisions and baselines that
+    /// stay as sent share theirs again. Loads nothing. In the engineering form an answered page
+    /// with a drawing of its own whose page was sent without one is an error: the name of the page.
+    pub fn keep_drawings_of(&mut self, sent: &super::Project, engineering: bool) -> Result<(), String> {
+        keep_in(self, sent, &Pool::default(), engineering)
+    }
+}
+
+/// The pages sent by id: in their order where ids repeat.
+#[derive(Default)]
+struct Pool<'a>(std::collections::HashMap<u64, std::collections::VecDeque<&'a Page>>);
+
+impl<'a> Pool<'a> {
+    fn of(pages: impl IntoIterator<Item = &'a Page>) -> Pool<'a> {
+        let mut pool = Pool::default();
+        for pg in pages {
+            pool.0.entry(pg.id).or_default().push_back(pg);
+        }
+        pool
+    }
+
+    fn take(&mut self, id: u64) -> Option<&'a Page> {
+        self.0.get_mut(&id).and_then(|pages| pages.pop_front())
+    }
+
+    fn first(&self, id: u64) -> Option<&'a Page> {
+        self.0.get(&id).and_then(|pages| pages.front().copied())
+    }
+}
+
+/// The pages of a project and those parked by its model options.
+fn live(prj: &super::Project) -> impl Iterator<Item = &Page> {
+    prj.pages.iter().chain(prj.model_options.options.iter().flat_map(|o| &o.parked).filter_map(|p| match &p.item {
+        super::options::Item::Page(pg) => Some(&**pg),
+        _ => None,
+    }))
+}
+
+fn live_mut(prj: &mut super::Project) -> impl Iterator<Item = &mut Page> {
+    prj.pages.iter_mut().chain(prj.model_options.options.iter_mut().flat_map(|o| &mut o.parked).filter_map(|p| match &mut p.item {
+        super::options::Item::Page(pg) => Some(&mut **pg),
+        _ => None,
+    }))
+}
+
+fn keep_page(pg: &mut Page, sent: Option<&Page>, engineering: bool) -> Result<(), String> {
+    match sent {
+        Some(sent) if !pg.keep_drawing_of(sent, engineering) && engineering => Err(pg.name.clone()),
+        _ => Ok(()),
+    }
+}
+
+/// [`super::Project::keep_drawings_of`] of `prj`, `outer` the pages sent of the project whose
+/// baseline it is (none: the project itself or a baseline that was sent).
+fn keep_in(prj: &mut super::Project, sent: &super::Project, outer: &Pool<'_>, engineering: bool) -> Result<(), String> {
+    let here = Pool::of(live(sent));
+    let mut pool = Pool::of(live(sent));
+    for pg in live_mut(prj) {
+        let id = pg.id;
+        keep_page(pg, pool.take(id).or_else(|| outer.first(id)), engineering)?;
+    }
+    let fallback = |id: u64| here.first(id).or_else(|| outer.first(id));
+    let paired = pairs(prj.revisions.iter().map(|r| r.name.as_str()), sent.revisions.iter().map(|r| r.name.as_str()));
+    for (rev, was) in prj.revisions.iter_mut().zip(paired) {
+        let was = was.map(|i| &sent.revisions[i]);
+        let mut own = Pool::of(was.into_iter().flat_map(|r| r.pages.0.iter()));
+        for pg in Arc::make_mut(&mut rev.pages.0) {
+            let id = pg.id;
+            let from = if was.is_some() { own.take(id) } else { fallback(id) };
+            keep_page(pg, from, engineering)?;
+        }
+        if let Some(was) = was.filter(|was| was.pages == rev.pages) {
+            rev.pages = was.pages.clone();
+        }
+    }
+    let both = Pool::of(live(sent).chain(outer.0.values().flatten().copied()));
+    let paired = pairs(prj.baselines.iter().map(|b| b.name.as_str()), sent.baselines.iter().map(|b| b.name.as_str()));
+    for (b, was) in prj.baselines.iter_mut().zip(paired) {
+        let was = was.map(|i| &sent.baselines[i]);
+        let empty;
+        let (from, around) = match was {
+            Some(w) => (&*w.project.0, &Pool::default()),
+            None => {
+                empty = super::Project::default();
+                (&empty, &both)
+            }
+        };
+        keep_in(Arc::make_mut(&mut b.project.0), from, around, engineering)?;
+        if let Some(was) = was.filter(|was| was.project == b.project) {
+            b.project = was.project.clone();
+        }
+    }
+    Ok(())
+}
+
+/// For every revision or baseline answered, the index of the one sent it stands for: the next
+/// one sent of its name not yet taken, else (renamed) the next one sent not taken by name; none
+/// for one the plugin added. Names repeat, so a name alone does not say which one it is.
+fn pairs<'a>(answered: impl Iterator<Item = &'a str>, sent: impl Iterator<Item = &'a str>) -> Vec<Option<usize>> {
+    let sent: Vec<&str> = sent.collect();
+    let mut taken = vec![false; sent.len()];
+    let mut paired: Vec<Option<usize>> = answered
+        .map(|name| {
+            let i = (0..sent.len()).find(|&i| !taken[i] && sent[i] == name)?;
+            taken[i] = true;
+            Some(i)
+        })
+        .collect();
+    let mut left = (0..sent.len()).filter(|&i| !taken[i]);
+    for p in paired.iter_mut().filter(|p| p.is_none()) {
+        *p = left.next();
+    }
+    paired
+}
+
 #[cfg(test)]
 mod tests;

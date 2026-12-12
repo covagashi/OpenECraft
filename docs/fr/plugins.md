@@ -217,6 +217,8 @@ my_plugin/
 }
 ```
 
+`plugin.json` peut aussi indiquer `"graphics": false` : aucune entrée du plugin ne lit les dessins des pages, sauf si elle indique le contraire (`graphics` de `describe`, plus bas).
+
 Les dossiers contenant des dossiers de plugins sont donnés dans la variable d'environnement
 `OPENECRAFT_PLUGINS` (séparés comme `PATH`) pour l'éditeur et la ligne de commande, ou avec
 `openecraft-cli --plugins <folder>`. Les plugins externes ont besoin de processus et ne sont
@@ -246,7 +248,7 @@ fonctionnalités à un éditeur plus ancien.
 
 | Requête | Réponse |
 | --- | --- |
-| `{"method": "describe"}` | `{"commands": [{"name", "help", "params": [{"name", "kind", "required", "help"}], "effect", "needs_project"}], "checks": [{"name", "title", "scope", "reads": ["…"]}], "reports": [{"name", "title", "keywords": ["…"], "reads": ["…"]}], "exporters": [{"name", "title", "extension", "params", "accepts"}], "importers": [{"name", "title", "extensions": ["…"], "params", "notes"}], "mergers": [{"name", "title", "extensions": ["…"], "params"}], "letter_schemes": [{"name", "title", "description", "codes": {"<class>": "QA\|FC"}, "classes": {"<class>": "<title>"}, "one_letter"}], "prompts": [{"name", "title", "help", "params"}], "device_models": [{"name", "title", "symbols": ["…"], "kind", "drive", "latching", "paths": [{"type", "a", "b"}], "power", "voltage"}]}` (toutes les listes sont facultatives, les `params` des exportateurs et les `keywords` des rapports et le `scope` des contrôles aussi : `"local"` lorsque les constats ne dépendent que des objets demandés et de leurs voisins, `"global"` (par défaut) lorsqu'ils dépendent de tout le projet, comme les noms en double ; un hôte qui ne connaît pas `scope` l'ignore ; `notes` d'un importateur vaut `true` lorsque le plugin répond à `import_notes` ; les schémas de codes lettres ne sont que des données, aucune requête ne suit) |
+| `{"method": "describe"}` | `{"commands": [{"name", "help", "params": [{"name", "kind", "required", "help"}], "effect", "needs_project", "graphics"}], "checks": [{"name", "title", "scope", "reads": ["…"], "graphics"}], "reports": [{"name", "title", "keywords": ["…"], "reads": ["…"], "graphics"}], "exporters": [{"name", "title", "extension", "params", "accepts", "graphics"}], "importers": [{"name", "title", "extensions": ["…"], "params", "notes"}], "mergers": [{"name", "title", "extensions": ["…"], "params"}], "letter_schemes": [{"name", "title", "description", "codes": {"<class>": "QA\|FC"}, "classes": {"<class>": "<title>"}, "one_letter"}], "prompts": [{"name", "title", "help", "params", "graphics"}], "device_models": [{"name", "title", "symbols": ["…"], "kind", "drive", "latching", "paths": [{"type", "a", "b"}], "power", "voltage"}]}` (toutes les listes sont facultatives, les `params` des exportateurs et les `keywords` des rapports et le `scope` des contrôles aussi : `"local"` lorsque les constats ne dépendent que des objets demandés et de leurs voisins, `"global"` (par défaut) lorsqu'ils dépendent de tout le projet, comme les noms en double ; un hôte qui ne connaît pas `scope` l'ignore ; `notes` d'un importateur vaut `true` lorsque le plugin répond à `import_notes` ; les schémas de codes lettres ne sont que des données, aucune requête ne suit ; `graphics` d'une commande, d'une vérification, d'un rapport, d'un exportateur ou d'un prompt vaut `false` pour un élément qui ne lit aucun dessin, voir plus bas) |
 | `{"method": "command", "name", "params": {…}, "project": {…}}` | `{"result": <any JSON>, "project": {…}}` – `project` seulement si la commande l'a modifié |
 | `{"method": "check", "name", "project"}` | `{"issues": [{"severity": "error" \| "warning" \| "info", "message", "page": <page index>, "item": <item id>}]}` – `page` / `item` facultatifs ; `page` seul désigne la page, une page que le projet n'a pas ne désigne rien |
 | `{"method": "report", "name", "project"}` | `{"headers": ["…"], "rows": [["…"]], "targets": [{"page": <page index>, "item": <item id>}]}` – `targets` facultatif, un par ligne (`null` : aucun) : où mène la ligne, un lien sur la page de rapport et dans le PDF ; `item` facultatif, une page que le projet n'a pas ne mène nulle part |
@@ -320,14 +322,23 @@ modification ne se perde sans un mot. Un plugin en Rust le dit avec `.without_pr
 
 `graphics` d'une commande, d'une vérification, d'un rapport, d'un export ou d'un prompt de `describe` vaut `false`
 pour un élément qui ne lit aucun dessin (`document`, `shapes`, `dimensions`, `images` et `ref_drawings` d'une page) :
-ses requêtes reçoivent alors `project` sous la forme d'ingénierie, chaque page sans ces cinq champs (les pages de
-`revisions` et `baselines` les gardent), si bien qu'un dossier de projet, qui ne lit le dessin d'une page que
-lorsqu'il en a besoin, n'en lit aucun pour lui. `"graphics": false` dans `plugin.json` est la valeur par défaut de
-chaque entrée du plugin ; sans l'un ni l'autre, une entrée reçoit le projet entier, comme avant. Une page du projet
-par lequel une commande répond garde le dessin de la page envoyée avec son `id` là où elle n'en a pas et où l'entrée
-dit `"graphics": false`, et sinon là où son dessin est celui envoyé, comparé par le hash de son fichier graphique :
-une commande qui modifie un champ d'une page d'un dossier de projet écrit un fichier de page. Un dessin renvoyé pour
-une page remplace celui envoyé. `API_VERSION` reste le même.
+ses requêtes reçoivent alors `project` sous la forme d'ingénierie, chaque page sans ces cinq champs, y compris les
+pages de `revisions` et `baselines` et celles mises de côté par `model_options`, si bien qu'un dossier de projet, qui
+ne lit le dessin d'une page que lorsqu'il en a besoin, n'en lit aucun pour lui. `"graphics": false` dans
+`plugin.json` est la valeur par défaut de chaque entrée du plugin ; sans l'un ni l'autre, une entrée reçoit le projet
+entier, comme avant. Une page du projet par lequel une commande répond garde le dessin de la page envoyée avec son
+`id` (mise de côté ou non) ; une page renvoyée sous un nouvel `id` est une nouvelle page et n'en garde aucun, tandis
+que la page de l'ancien `id` est supprimée avec son dessin. Une révision ou une baseline renvoyée tient lieu de celle
+envoyée avec son `name` (dans leur ordre là où les noms se répètent), sinon, si elle a été renommée, de la suivante
+envoyée qu'aucun nom n'a prise ; ses pages ne gardent que les dessins des pages de celle-ci. Les pages d'une révision
+ou d'une baseline que la commande ajoute gardent ceux du projet. Avec `"graphics": false`, la commande renvoie ses
+pages sans dessins, et un dessin renvoyé pour une page envoyée sans dessin est une erreur, car il remplacerait un
+dessin que le plugin n'a jamais vu : chaque page est envoyée sans dessin, donc une telle commande ne peut ajouter ni
+forme, ni cote, ni image à une page existante, même à une page sans rien de dessiné, seulement à une page qu'elle
+ajoute ; une commande qui dessine sur des pages existantes indique `"graphics": true` ou omet le champ. Sinon une page
+garde le dessin envoyé là où son dessin est celui-ci, comparé par le hash de son fichier graphique, et un dessin
+renvoyé pour une page remplace celui envoyé. Une commande qui modifie un champ d'une page d'un dossier de projet écrit
+un fichier de page. `API_VERSION` reste le même.
 
 Chaque commande intégrée d'effet `change` prend le paramètre `start_revision` (`openecraft_api::START_REVISION`, dans la
 description de la commande) : lorsque la modification changerait des pages libérées, l'hôte démarre la révision suivante

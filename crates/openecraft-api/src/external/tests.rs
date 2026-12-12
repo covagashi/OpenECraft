@@ -680,11 +680,15 @@ fn drawing_plugin(graphics: Option<bool>, log: Arc<Mutex<Vec<Value>>>) -> Extern
                     "checks": [entry(json!({ "name": "page_check", "reads": ["pages"] })), entry(json!({ "name": "whole_check" }))],
                     "reports": [entry(json!({ "name": "page_report" }))],
                     "exporters": [entry(json!({ "name": "page_txt", "extension": "txt" }))],
-                    "commands": [entry(json!({ "name": "describe_second" }))],
+                    "commands": [entry(json!({ "name": "describe_second" })), entry(json!({ "name": "draw_second" }))],
                 }),
                 "command" => {
                     let mut prj = req["project"].clone();
-                    prj["pages"][1]["description"] = json!("Second");
+                    if req["name"] == "draw_second" {
+                        prj["pages"][1]["shapes"] = json!([{ "id": 999_999 }]);
+                    } else {
+                        prj["pages"][1]["description"] = json!("Second");
+                    }
                     json!({ "result": null, "project": prj })
                 }
                 "check" => json!({ "issues": [{ "message": "seen", "page": 0 }] }),
@@ -830,4 +834,93 @@ fn a_command_without_graphics_loads_no_drawing_with_its_undo() {
     assert!(prj == before);
     h.redo(&mut prj);
     assert!(prj == after);
+}
+
+/// The demo with a line on every page, a revision and a baseline of it and a page parked by an
+/// option that is off, all of whose drawings are on disk in `source` (`None`: held).
+fn drawn_with_snapshots(source: Option<Arc<dyn openecraft_core::model::page_graphics::GraphicsSource>>) -> Project {
+    use openecraft_core::model::options::{Item, ModelOption, Parked};
+    let mut prj = drawn();
+    let mut page = prj.pages.last().unwrap().clone();
+    page.id = prj.new_id();
+    page.name = "Parked".into();
+    prj.model_options.options.push(ModelOption { name: "Off".into(), active: false, parked: vec![Parked { page: 0, index: 0, item: Item::Page(Box::new(page)), order: Vec::new() }], ..Default::default() });
+    if let Some(source) = &source {
+        for pg in prj.pages.iter_mut().chain(parked_pages(&mut prj.model_options)) {
+            let summary = pg.graphics().summary();
+            pg.put_on_disk(source.clone(), "hash".into(), summary);
+        }
+    }
+    openecraft_core::revision::create(&mut prj, "A", "", "", "", false);
+    openecraft_core::compare::add_baseline(&mut prj, "B", "", "", "");
+    prj
+}
+
+fn parked_pages(options: &mut openecraft_core::model::options::ModelOptions) -> impl Iterator<Item = &mut openecraft_core::model::Page> {
+    options.options.iter_mut().flat_map(|o| o.parked.iter_mut()).filter_map(|p| match &mut p.item {
+        openecraft_core::model::options::Item::Page(pg) => Some(&mut **pg),
+        _ => None,
+    })
+}
+
+/// The shapes of every page of the project: its pages, the parked ones, those of its revisions and baselines.
+fn all_shapes(prj: &Project) -> Vec<usize> {
+    let mut prj = prj.clone();
+    let mut n: Vec<usize> = prj.pages.iter_mut().chain(parked_pages(&mut prj.model_options)).map(|pg| pg.graphics().shapes().len()).collect();
+    n.extend(prj.revisions.iter().flat_map(|r| r.pages.0.iter()).map(|pg| pg.graphics().shapes().len()));
+    n.extend(prj.baselines.iter().flat_map(|b| b.project.0.pages.iter()).map(|pg| pg.graphics().shapes().len()));
+    n
+}
+
+/// Review of PR 10: the pages of revisions and baselines made in the session share the disk cells
+/// of the pages, and pages parked by an option keep theirs: the engineering form loads none.
+#[test]
+fn the_engineering_form_loads_no_drawing_of_revisions_baselines_or_parked_pages() {
+    let log = Arc::new(Mutex::new(Vec::new()));
+    let mut p = Plugins::new(Vec::<String>::new());
+    p.add(&drawing_plugin(Some(false), log.clone()), Origin::External("drawn".into())).unwrap();
+    let prj = drawn_with_snapshots(Some(Arc::new(Panics)));
+    assert!(!p.check(&prj, &Analysis::default()).is_empty());
+    let mut edited = prj.clone();
+    p.run(p.command("describe_second").unwrap(), &mut edited, &Map::new()).unwrap();
+    assert_eq!(edited.pages[1].description, "Second");
+    let mut expected = prj.clone();
+    expected.pages[1].description = "Second".into();
+    assert!(edited == expected, "the drawings on disk stay there");
+    let sent = &log.lock().unwrap()[1]["project"];
+    assert!(sent["revisions"][0]["pages"][0].get("shapes").is_none() && sent["baselines"][0]["project"]["pages"][0].get("shapes").is_none());
+}
+
+/// Review of PR 10: a command without graphics keeps the drawings of the pages parked by an option
+/// and of those of revisions and baselines, which it was sent without.
+#[test]
+fn a_command_without_graphics_keeps_the_drawings_of_parked_and_snapshot_pages() {
+    let mut p = Plugins::new(Vec::<String>::new());
+    p.add(&drawing_plugin(Some(false), Arc::new(Mutex::new(Vec::new()))), Origin::External("drawn".into())).unwrap();
+    let prj = drawn_with_snapshots(None);
+    let shapes = all_shapes(&prj);
+    assert!(shapes.iter().all(|n| *n == 1));
+    let mut edited = prj.clone();
+    p.run(p.command("describe_second").unwrap(), &mut edited, &Map::new()).unwrap();
+    assert_eq!(edited.pages[1].description, "Second");
+    assert_eq!(all_shapes(&edited), shapes);
+    assert!(edited.model_options == prj.model_options && edited.revisions == prj.revisions && edited.baselines == prj.baselines);
+}
+
+/// Review of PR 10: a command without graphics that answers a drawing for a page it was sent
+/// without one is refused instead of replacing the drawing it never saw.
+#[test]
+fn a_command_without_graphics_that_answers_a_drawing_is_refused() {
+    let mut p = Plugins::new(Vec::<String>::new());
+    p.add(&drawing_plugin(Some(false), Arc::new(Mutex::new(Vec::new()))), Origin::External("drawn".into())).unwrap();
+    let prj = drawn();
+    let mut edited = prj.clone();
+    let e = p.run(p.command("draw_second").unwrap(), &mut edited, &Map::new()).unwrap_err();
+    assert!(e.contains(&prj.pages[1].name), "{e}");
+    assert!(edited == prj, "nothing changed");
+    // A plugin that gets the drawings may change them.
+    let mut p = Plugins::new(Vec::<String>::new());
+    p.add(&drawing_plugin(None, Arc::new(Mutex::new(Vec::new()))), Origin::External("drawn".into())).unwrap();
+    p.run(p.command("draw_second").unwrap(), &mut edited, &Map::new()).unwrap();
+    assert_eq!(edited.pages[1].graphics().shapes().iter().map(|s| s.id).collect::<Vec<_>>(), [999_999]);
 }

@@ -14,13 +14,12 @@
 use crate::params::{Param, Text};
 use crate::{Charset, Effect, Export, Exported, Imported, LetterScheme, Registry, Table};
 use crate::{Info, Plugin, API_VERSION};
-use openecraft_core::model::{graphics_apart, Page, Project};
+use openecraft_core::model::{graphics_apart, Project};
 use openecraft_core::report_queries::Area;
 use openecraft_core::issue::{Issue, Severity};
 use openecraft_i18n::tr_fmt;
 use serde::Deserialize;
 use serde_json::{json, Value};
-use std::collections::{HashMap, VecDeque};
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -369,20 +368,12 @@ fn ask(transport: &Transport, mut request: Value) -> Result<Value, String> {
 }
 
 /// The project as plugins get it: the structures in the text form (the defined identifiers,
-/// `entries`), without the hidden ids, which stay with the host. Without `graphics` the pages are
-/// in the engineering form: without their drawings, so that none on disk is loaded (the pages of
-/// revisions and baselines, which are not on disk, keep theirs).
+/// `entries`), without the hidden ids, which stay with the host. Without `graphics` every page is
+/// in the engineering form, those of revisions and baselines and those parked by model options
+/// too: without its drawing, so that none on disk is loaded (snapshots share the files of pages).
 fn project_value(prj: &Project, graphics: bool) -> Value {
     let mut v = if graphics { serde_json::to_value(prj) } else { graphics_apart(|| serde_json::to_value(prj)) }.unwrap_or_default();
     if let Some(map) = v.as_object_mut() {
-        if !graphics {
-            if map.contains_key("revisions") {
-                map.insert("revisions".into(), serde_json::to_value(&prj.revisions).unwrap_or_default());
-            }
-            if map.contains_key("baselines") {
-                map.insert("baselines".into(), serde_json::to_value(&prj.baselines).unwrap_or_default());
-            }
-        }
         if prj.structures.is_default() {
             map.remove("structures");
         } else {
@@ -395,30 +386,17 @@ fn project_value(prj: &Project, graphics: bool) -> Value {
 /// The project a command answered with: the hidden ids of the structure identifiers come
 /// from the project that was sent, by aspect and identifier, and it goes on as the
 /// working copy that was sent (`openecraft_core::working_copy`). Its pages keep the drawings of
-/// those sent (on disk stays on disk): all of them where the plugin got the engineering form
-/// (without `graphics`) and answered none, else those the answer holds unchanged by hash.
+/// those sent (on disk stays on disk, [`Project::keep_drawings_of`]): all of them where the plugin
+/// got the engineering form (without `graphics`), which may answer none, else those the answer
+/// holds unchanged by hash.
 fn answered_project(sent: &Project, text: &str, graphics: bool) -> Result<Project, String> {
     let mut prj = Project::read_json(text).map_err(|e| tr_fmt!("Invalid answer of the plugin: {}", e))?;
-    keep_drawings(&mut prj.pages, &sent.pages, !graphics);
+    prj.keep_drawings_of(sent, !graphics).map_err(|page| tr_fmt!("The plugin answered with a drawing of page {}, which it was sent without (graphics: false)", page))?;
     prj.structures.carry_ids(&sent.structures);
     prj.fix_next_id();
     prj.go_on_as(&sent.working_copy());
     prj.normalize();
     Ok(prj)
-}
-
-/// [`Page::keep_drawing_of`] for every page of an answer, matched with the one sent by its id (in
-/// their order where old files repeat ids).
-fn keep_drawings(pages: &mut [Page], sent: &[Page], engineering: bool) {
-    let mut by_id: HashMap<u64, VecDeque<&Page>> = HashMap::new();
-    for pg in sent {
-        by_id.entry(pg.id).or_default().push_back(pg);
-    }
-    for pg in pages {
-        if let Some(was) = by_id.get_mut(&pg.id).and_then(VecDeque::pop_front) {
-            pg.keep_drawing_of(was, engineering);
-        }
-    }
 }
 
 fn decode<T: for<'a> Deserialize<'a>>(v: Value) -> Result<T, String> {

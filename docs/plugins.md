@@ -227,6 +227,8 @@ my_plugin/
 }
 ```
 
+`plugin.json` may also say `"graphics": false`: no entry of the plugin reads the drawings of the pages unless it says otherwise (`graphics` of `describe`, below).
+
 The folders containing plugin folders are given in the environment variable
 `OPENECRAFT_PLUGINS` (separated like `PATH`) for the editor and the command line, or
 with `openecraft-cli --plugins <folder>`. External plugins need processes and are not
@@ -253,7 +255,7 @@ project; using a separate updated CLI does not give an older editor these featur
 
 | Request | Answer |
 | --- | --- |
-| `{"method": "describe"}` | `{"commands": [{"name", "help", "params": [{"name", "kind", "required", "help"}], "effect", "needs_project"}], "checks": [{"name", "title", "scope", "reads": ["…"]}], "reports": [{"name", "title", "keywords": ["…"], "reads": ["…"]}], "exporters": [{"name", "title", "extension", "params", "accepts"}], "importers": [{"name", "title", "extensions": ["…"], "params", "notes"}], "mergers": [{"name", "title", "extensions": ["…"], "params"}], "letter_schemes": [{"name", "title", "description", "codes": {"<class>": "QA\|FC"}, "classes": {"<class>": "<title>"}, "one_letter"}], "prompts": [{"name", "title", "help", "params"}], "device_models": [{"name", "title", "symbols": ["…"], "kind", "drive", "latching", "paths": [{"type", "a", "b"}], "power", "voltage"}]}` (all lists optional, `params` of exporters, `keywords` of reports and `scope` of checks too: `"local"` when the findings depend only on the objects asked about and their neighbours, `"global"` (default) when they depend on the whole project, as duplicate names do; a host that does not know `scope` ignores it; `notes` of an importer is `true` when the plugin answers `import_notes`; letter schemes are data only, no request follows) |
+| `{"method": "describe"}` | `{"commands": [{"name", "help", "params": [{"name", "kind", "required", "help"}], "effect", "needs_project", "graphics"}], "checks": [{"name", "title", "scope", "reads": ["…"], "graphics"}], "reports": [{"name", "title", "keywords": ["…"], "reads": ["…"], "graphics"}], "exporters": [{"name", "title", "extension", "params", "accepts", "graphics"}], "importers": [{"name", "title", "extensions": ["…"], "params", "notes"}], "mergers": [{"name", "title", "extensions": ["…"], "params"}], "letter_schemes": [{"name", "title", "description", "codes": {"<class>": "QA\|FC"}, "classes": {"<class>": "<title>"}, "one_letter"}], "prompts": [{"name", "title", "help", "params", "graphics"}], "device_models": [{"name", "title", "symbols": ["…"], "kind", "drive", "latching", "paths": [{"type", "a", "b"}], "power", "voltage"}]}` (all lists optional, `params` of exporters, `keywords` of reports and `scope` of checks too: `"local"` when the findings depend only on the objects asked about and their neighbours, `"global"` (default) when they depend on the whole project, as duplicate names do; a host that does not know `scope` ignores it; `notes` of an importer is `true` when the plugin answers `import_notes`; letter schemes are data only, no request follows; `graphics` of a command, check, report, exporter or prompt is `false` for one that reads no drawing, see below) |
 | `{"method": "command", "name", "params": {…}, "project": {…}}` | `{"result": <any JSON>, "project": {…}}` – `project` only if the command changed it |
 | `{"method": "check", "name", "project"}` | `{"issues": [{"severity": "error" \| "warning" \| "info", "message", "page": <page index>, "item": <item id>}]}` – `page` / `item` optional; `page` alone points at the page, a page the project does not have at nothing |
 | `{"method": "report", "name", "project"}` | `{"headers": ["…"], "rows": [["…"]], "targets": [{"page": <page index>, "item": <item id>}]}` – `targets` optional, one per row (`null`: none): where the row leads, a link on the report page and in the PDF; `item` optional, a page the project does not have leads nowhere |
@@ -322,13 +324,21 @@ A plugin in Rust says it with `.without_project()` after `reg.command(…)` and 
 
 `graphics` of a command, check, report, export or prompt of `describe` is `false` for one that reads no drawing
 (the `document`, `shapes`, `dimensions`, `images` and `ref_drawings` of a page): its requests then get `project`
-in the engineering form, every page without these five fields (the pages of `revisions` and `baselines` keep
-them), so that a project folder, which reads the drawing of a page only when it is needed, reads none for it.
-`"graphics": false` in `plugin.json` is the default of every entry of the plugin; without either, an entry gets
-the whole project, as before. A page of the project a command answers with keeps the drawing of the page sent
-with its `id` where it has none and the entry says `"graphics": false`, and otherwise where its drawing is the
-one sent, compared by the hash of its graphics file: a command that changes one field of a page of a project
-folder writes one page file. A drawing answered for a page replaces the one sent. `API_VERSION` stays the same.
+in the engineering form, every page without these five fields, also the pages of `revisions` and `baselines` and
+those parked by `model_options`, so that a project folder, which reads the drawing of a page only when it is needed,
+reads none for it. `"graphics": false` in `plugin.json` is the default of every entry of the plugin; without either,
+an entry gets the whole project, as before. A page of the project a command answers with keeps the drawing of the
+page sent with its `id` (parked or not); a page answered under a new `id` is a new page and keeps none, while the page
+of the old `id` is deleted with its drawing. A revision or baseline answered stands for the one sent with its `name`
+(in their order where names repeat), else, when renamed, for the next one sent that no name took; its pages keep the
+drawings of that one's pages only. The pages of a revision or baseline the command adds keep those of the project.
+With `"graphics": false` the command answers its pages without drawings, and a drawing answered for a page sent
+without one is an error, since it would replace a drawing the plugin never saw: every page is sent without one, so
+such a command cannot add a shape, dimension or image to a page that exists, even one with nothing drawn, only to a
+page it adds; a command that draws on existing pages says `"graphics": true` or leaves the field out. Otherwise a
+page keeps the drawing sent where its drawing is that one, compared by the hash of its graphics file, and a drawing
+answered for a page replaces the one sent. A command that changes one field of a page of a project folder writes one
+page file. `API_VERSION` stays the same.
 
 Every built-in command with the effect `change` takes the parameter `start_revision` (`openecraft_api::START_REVISION`, in the
 description of the command): when the change would edit released pages, the host starts the next revision for exactly
