@@ -4,9 +4,11 @@
 (no structure)	(sem estrutura)
 (optional)	(opcional)
 --json needs a JSON object	--json requer um objeto JSON
+3D	3D
 3D model	Modelo 3D
 3D routing	Roteamento 3D
 3D view	Vista 3D
+A luminaire is calculated from its luminous flux alone: give its part a light distribution	Uma luminária é calculada apenas pelo seu fluxo luminoso: dê uma distribuição luminosa à sua peça
 A motion named {} already exists	Já existe um movimento chamado {}
 A routing path needs {} points at least	Um caminho de roteamento requer pelo menos {} pontos
 A scenario named {} already exists	Já existe um cenário chamado {}
@@ -31,6 +33,7 @@ Angle	Ângulo
 Apply	Aplicar
 Approve	Aprovar
 Approvers	Aprovadores
+Archive	Arquivo compactado
 Area	Área
 As with every website, the server that delivers this page receives the IP address of your device in order to answer.	Como em todo site, o servidor que entrega esta página recebe o endereço IP do seu dispositivo para poder responder.
 Aspect	Aspecto
@@ -38,6 +41,7 @@ At rest	Em repouso
 Automatic	Automático
 Automation	Automação
 Aux	Aux.
+Average illuminance	Iluminância média
 Barrier	Barreira
 Below	Abaixo
 Bill of materials	Lista de materiais
@@ -62,6 +66,8 @@ Cable overview	Visão geral de cabos
 Cable tag	Identificador do cabo
 Cable tag, e.g. -W20	Identificação do cabo, p. ex. -W20
 Cables	Cabos
+Calculate	Calcular
+Calculating …	Calculando …
 Cancel	Cancelar
 Cannot read {}: {}	Não é possível ler {}: {}
 Cannot start {}: {}	Não é possível iniciar {}: {}
@@ -149,6 +155,7 @@ Data portal	Portal de dados
 Data type	Tipo de dados
 Datasheet	Folha de dados
 Date	Data
+Daylight factor	Fator de luz do dia
 Default value	Valor padrão
 Degree of protection	Grau de proteção
 Delete	Excluir
@@ -206,6 +213,7 @@ Enterprise integration	Integração empresarial
 Equipotential bonding	Equipotencialização
 Error	Erro
 Errors	Erros
+Escape route	Rota de fuga
 Export as CSV…	Exportar como CSV…
 Export as JSON…	Exportar como JSON…
 Export failed: {}	Falha na exportação: {}
@@ -250,6 +258,7 @@ General	Geral
 Generator junction box (device) the strings run to, from there a DC main cable to each inverter; empty: none	Caixa de junção do gerador (dispositivo) para onde vão as strings, daí um cabo principal CC para cada inversor; vazio: nenhuma
 Gives up a subproject: its pages are unlocked again	Descarta um subprojeto: suas páginas são desbloqueadas novamente
 Gland plate	Placa de entrada de cabos
+Glare rating	Índice de ofuscamento
 Graphics	Gráficos
 Group	Grupo
 Group the pages by structure	Agrupar as páginas por estrutura
@@ -269,6 +278,8 @@ How faint it is drawn, per cent towards the paper (0: in its own colours)	O quan
 IT system	Esquema IT
 Identifier	Identificador
 Identifying letter	Letra de identificação
+Illuminance of the ceiling	Iluminância do teto
+Illuminance of the walls	Iluminância das paredes
 Image	Imagem
 Import	Importação
 Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA Portal): stations, modules, addresses, subnets, port connections and tag comments	Importa uma configuração de hardware de CLP do AutomationML (por exemplo, exportada do TIA Portal): estações, módulos, endereços, sub-redes, conexões de portas e comentários de variáveis
@@ -306,6 +317,8 @@ Key of the setting, e.g. project.warn_moved or warn_moved	Chave da configuraçã
 Kind	Tipo
 Language	Idioma
 Languages	Idiomas
+Largest glare rating (UGR) allowed, 10 to 40; 0: that of the use	Maior índice de ofuscamento (UGR) permitido, 10 a 40; 0: o do uso
+Largest illuminance	Maior iluminância
 Last change	Última alteração
 Last changed	Última alteração
 Last changed by	Última alteração por
@@ -323,7 +336,10 @@ Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of th
 Level	Nível
 Lifecycle	Ciclo de vida
 Light	Claro
+Light distribution	Distribuição luminosa
+Lighting	Iluminação
 Limit (%)	Limite (%)
+Limit of the glare rating	Limite do índice de ofuscamento
 Limits	Limites
 Line	Linha
 Linear motor	Motor linear
@@ -341,6 +357,9 @@ Locked	Bloqueada
 Locked by {}	Bloqueado por {}
 Logo	Logotipo
 Loop impedance Zs (Ω)	Impedância de laço Zs (Ω)
+Luminaires	Luminárias
+Luminaires without a light distribution and without a luminous flux stay dark: {}	Luminárias sem distribuição luminosa e sem fluxo luminoso permanecem apagadas: {}
+Luminous flux	Fluxo luminoso
 MTTFd (years)	MTTFd (anos)
 Machine	Máquina
 Macro name	Nome da macro
@@ -349,6 +368,7 @@ Main	Principal
 Main earthing busbar (device) it is connected to; empty: none	Barramento de equipotencialização principal (dispositivo) ao qual está ligado; vazio: nenhum
 Main earthing terminal	Barramento de aterramento principal
 Main equipotential bonding (Ω)	Equipotencialização principal (Ω)
+Maintenance factor	Fator de manutenção
 Manufacturer	Fabricante
 Manufacturers	Fabricantes
 Manufacturing	Fabricação
@@ -356,6 +376,7 @@ Marking	Marcação
 Match case	Diferenciar maiúsculas e minúsculas
 Material	Material
 Measured at the origin	Medido na origem
+Median {} %	Mediana {} %
 Medium	Meio
 Metal carriers meeting at a node are connected	Os suportes metálicos que se encontram em um nó estão conectados
 Minimum digits of the counter (leading zeros)	Mínimo de dígitos do contador (zeros à esquerda)
@@ -400,13 +421,17 @@ No circuits found	Nenhum circuito encontrado
 No connection point {}	Nenhum ponto de conexão {}
 No device {}	Nenhum dispositivo {}
 No enclosure {}	Nenhum gabinete {}
+No escape route {}	Nenhuma rota de fuga {}
 No fixing {}	Nenhuma fixação {}
+No furniture {}	Nenhuma mobília {}
 No item with id {}	Nenhum item com o ID {}
+No item {}	Nenhum item {}
 No items to save in {}	Nenhum item a salvar em {}
 No labeling scheme named {}	Nenhum esquema de etiquetagem com o nome {}
 No layer {}	Nenhuma camada {}
 No machine {}	Nenhuma máquina {}
 No macro named {}	Nenhuma macro chamada {}
+No observer {}	Nenhum observador {}
 No page named {}	Nenhuma página chamada {}
 No page with id {}	Nenhuma página com o ID {}
 No page {}	Nenhuma página {}
@@ -420,6 +445,7 @@ No protection {}	Nenhuma proteção {}
 No protective measure of its own	Sem medida de proteção própria
 No report block named {}	Nenhum bloco de relatório chamado {}
 No report block {}	Nenhum bloco de relatório {}
+No room named {}	Nenhuma sala chamada {}
 No routed wire {} – {}	Nenhum fio roteado {} – {}
 No rule {}	Nenhuma regra {}
 No scenario named {}	Nenhum cenário chamado {}
@@ -433,6 +459,7 @@ No such page	Página inexistente
 No such roof	Telhado inexistente
 No such section	Seção inexistente
 No symbol with id {}	Nenhum símbolo com o ID {}
+No task area {}	Nenhuma área de tarefa {}
 No terminal strip {}	Nenhuma régua de bornes {}
 No terminal {} on strip {}	Nenhum borne {} na régua {}
 No title block named {}	Nenhum selo chamado {}
@@ -451,6 +478,7 @@ Not a valid rule set file: {}	Não é um arquivo de conjunto de regras válido: 
 Not applicable	Não aplicável
 Not in the schematic	Não está no esquema elétrico
 Not passed	Reprovado
+Not rated	Não avaliado
 Not signed	Não assinado
 Not tested	Não verificado
 Note	Nota
@@ -505,6 +533,7 @@ Page {} of {}	Página {} de {}
 Page {}: {}	Página {}: {}
 Pages	Páginas
 Pages: names and ranges, e.g. 1-3, 5 (default: all pages)	Páginas: nomes e intervalos, por exemplo, 1-3, 5 (padrão: todas as páginas)
+Pairs of connection points the current passes through, e.g. 1:2 3:4 5:6 N:N' (a direct energy meter); empty: none	Pares de pontos de conexão pelos quais a corrente passa, p. ex. 1:2 3:4 5:6 N:N' (um medidor de energia direto); vazio: nenhum
 Panel layout	Layout do painel
 Parameter {} has the wrong type	O parâmetro {} tem o tipo errado
 Part	Peça
@@ -512,6 +541,7 @@ Part data	Dados da peça
 Part data is maintained in the parts management	Os dados de peças são mantidos no gerenciamento de peças
 Part number	Número da peça
 Part number already exists	O número da peça já existe
+Part number of the luminaire	Número de peça da luminária
 Part picture	Imagem da peça
 Part {}	Peça {}
 Partition	Divisória
@@ -585,7 +615,6 @@ Protective measure	Medida de proteção
 Pump	Bomba
 Push button, switch	Botão, interruptor
 Quantity	Quantidade
-Quantity (default 1)	Quantidade (padrão 1)
 Quantity unit	Unidade de quantidade
 RCD	DR
 RCD trip current (mA)	Corrente de disparo do DR (mA)
@@ -607,6 +636,9 @@ Rectangular	Retangular
 Redo	Refazer
 Reference drawings	Desenhos de referência
 References (J1) or reference prefixes (J) of the components whose pins become connection points, separated by commas (default: the connectors)	Referências (J1) ou prefixos de referência (J) dos componentes cujos pinos se tornam pontos de conexão, separados por vírgulas (padrão: os conectores)
+Reflectance of the ceiling	Refletância do teto
+Reflectance of the floor	Refletância do piso
+Reflectance of the walls	Refletância das paredes
 Refresh	Atualizar
 Register entry	Registro comercial
 Reject	Rejeitar
@@ -632,6 +664,8 @@ Report: {}	Relatório: {}
 Reports	Relatórios
 Represented by	Representado por
 Required	Exigido
+Required illuminance	Iluminância exigida
+Required uniformity	Uniformidade exigida
 Reserve	Reserva
 Resistor	Resistor
 Resolution	Resolução
@@ -645,6 +679,8 @@ Right	Direita
 Right side	Lado direito
 Role	Função
 Roof	Teto
+Room	Sala
+Room (location, e.g. +ROOM1); without: every room	Sala (localização, p. ex. +ROOM1); sem: todas as salas
 Rooms	Salas
 Rotation	Rotação
 Round	Redondo
@@ -707,10 +743,12 @@ Single-line diagram	Diagrama unifilar
 Site	Terreno
 Site plan	Planta de situação
 Size	Tamanho
+Smallest illuminance	Menor iluminância
 Socket side	Lado do soquete
 Solenoid not linked	Solenoide não vinculado
 Sort by	Classificar por
 Source	Origem
+Stairs	Escadas
 Stand-offs	Espaçadores
 Standard	Norma
 Standards	Normas
@@ -740,6 +778,7 @@ T-junction	Peça em T
 Table of contents	Sumário
 Tables	Tabelas
 Tag	Identificador
+Task area	Área de tarefa
 Technical data	Dados técnicos
 Temperature-rise verification (IEC 61439-1)	Verificação da elevação de temperatura (IEC 61439-1)
 Terminal	Borne
@@ -757,18 +796,27 @@ Text	Texto
 Text to find	Texto a localizar
 Texts	Textos
 The PLC plugin is switched off	O plug-in CLP está desativado
+The change could not be made an undo step and was not made	A alteração não pôde virar uma etapa de desfazer e não foi feita
 The doors shown closed (otherwise they are left out and the inside shows)	As portas mostradas fechadas (caso contrário, são omitidas e o interior aparece)
 The freestanding PV array {} stands outside the plot boundary	O arranjo FV no solo {} fica fora do limite do terreno
+The glare is rated at assumed seats: on a grid, seated, looking along both axes of the room	O ofuscamento é avaliado em assentos presumidos: em uma grade, sentados, olhando ao longo dos dois eixos da sala
+The glare rating UGR {} is above its limit of {}	O índice de ofuscamento UGR {} está acima de seu limite de {}
 The identifier must not be empty	O identificador não pode ficar vazio
 The long side of the modules along the rows	O lado longo dos módulos ao longo das fileiras
 The macro needs a name	A macro precisa de um nome
+The month is 1 to 12 and the day one of that month	O mês é de 1 a 12 e o dia, um desse mês
 The overall width and height dimensioned (the depth in a top view; not in an isometric view)	A largura e a altura totais cotadas (a profundidade numa vista superior; não numa vista isométrica)
 The plugin Project management is switched off	O plug-in Gerenciamento de projetos está desativado
 The plugin Sheets is switched off	O plugin Folhas está desativado
+The plugin of the lighting calculation is switched off	O plug-in do cálculo de iluminação está desativado
 The project changed: the simulation starts at rest again	O projeto foi alterado: a simulação recomeça em repouso
 The project has no circuits fed from the mains	O projeto não tem circuitos alimentados pela rede
 The project name is empty	O nome do projeto está vazio
 The reference drawing {} has no linked file	O desenho de referência {} não tem arquivo vinculado
+The reference point of the plot has no latitude and longitude: the sun cannot be placed	O ponto de referência do terreno não tem latitude nem longitude: o sol não pode ser posicionado
+The required values are not reached	Os valores exigidos não são atingidos
+The required values are reached	Os valores exigidos são atingidos
+The scheme names columns the report does not have: {}	O esquema cita colunas que o relatório não tem: {}
 The scheme needs a name	O esquema precisa de um nome
 The sign-in was cancelled	O login foi cancelado
 The template has no parameter {}	O modelo não tem o parâmetro {}
@@ -787,9 +835,12 @@ Transformer	Transformador
 Tutorial	Tutorial
 Type	Tipo
 Type number	Número do tipo
+UGR	UGR
+UGR {}	UGR {}
 Underline	Sublinhado
 Undo	Desfazer
 Unexpected argument: {}	Argumento inesperado: {}
+Uniformity	Uniformidade
 Unit	Unidade
 Unknown column: {}	Coluna desconhecida: {}
 Unknown command: {}	Comando desconhecido: {}
@@ -801,6 +852,7 @@ Unknown field: {}	Campo desconhecido: {}
 Unknown format: {}	Formato desconhecido: {}
 Unknown function definition: {}	Definição de função desconhecida: {}
 Unknown language: {}	Idioma desconhecido: {}
+Unknown macro box	Caixa de macro desconhecida
 Unknown node: {}	Nó desconhecido: {}
 Unknown option {}	Opção desconhecida {}
 Unknown parameter: {}	Parâmetro desconhecido: {}
@@ -816,6 +868,7 @@ Unknown symbol {}	Símbolo desconhecido {}
 Unknown symbol: {}	Símbolo desconhecido: {}
 Update	Atualizar
 Uploading {}…	Enviando {}…
+Use	Uso
 User	Usuário
 User name	Nome de usuário
 Users	Usuários
@@ -831,20 +884,24 @@ Voltage (V)	Tensão (V)
 Voltage drop	Queda de tensão
 Voltage drop (%)	Queda de tensão (%)
 Wall	Parede
+Wall zone	Zona da parede
 Warning	Aviso
 Warnings	Avisos
+Weather file (EPW)	Arquivo de clima (EPW)
 Weight	Peso
 Width	Largura
 Width and height must be greater than 0	Largura e altura devem ser maiores que 0
-Width in mm	Largura em mm
 Window	Janela
 Wire	Fio
+Wire colour code {} is used {} times (wires, potentials, wire default)	O código de cor de fio {} é usado {} vezes (fios, potenciais, padrão)
 Wire colours	Cores dos fios
 Wire number	Número do fio
 Wire numbering	Numeração de fios
 Wired	Fiado
 Wires	Fios
 Wiring	Fiação
+Work that is dangerous in the dark is done there: the area keeps a tenth of its illuminance, at least 15 lx, in emergency operation	Ali se faz um trabalho que é perigoso no escuro: a área mantém um décimo de sua iluminância, pelo menos 15 lx, em operação de emergência
+Working plane	Plano de trabalho
 X position in mm (window macros)	Posição X em mm (macros de janela)
 Y position in mm, downwards (window macros)	Posição Y em mm, para baixo (macros de janela)
 Yes	Sim
@@ -873,6 +930,7 @@ the disk is full	o disco está cheio
 the file exists already	o arquivo já existe
 this is a folder	isto é uma pasta
 yes	sim
+{} %	{} %
 {} ({})	{} ({})
 {} already has a mounting plane {}	{} já tem um plano de montagem {}
 {} cannot be operated by hand	{} não pode ser acionado manualmente
@@ -883,12 +941,16 @@ yes	sim
 {} is missing at this revision	{} falta nesta revisão
 {} is not a PNG or JPEG image	{} não é uma imagem PNG ou JPEG
 {} is not defined	{} não está definido
+{} lx	{} lx
+{} lx, uniformity {}	{} lx, uniformidade {}
 {} mm	{} mm
 {} must not be negative	{} não pode ser negativo
 {} parts	{} peças
 {} symbols	{} símbolos
 {} users	{} usuários
 {} wires	{} fios
+{} × {} × {} mm	{} × {} × {} mm
 {}, together with the wire to {}	{}, junto com o fio para {}
+{}: {}	{}: {}
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {} não fica no piso, escolha uma peça apoiada no piso
 ➕ Add accessory	➕ Adicionar acessório

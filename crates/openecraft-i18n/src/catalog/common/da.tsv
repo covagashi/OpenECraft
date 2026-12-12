@@ -4,9 +4,11 @@
 (no structure)	(ingen struktur)
 (optional)	(valgfri)
 --json needs a JSON object	--json kræver et JSON-objekt
+3D	3D
 3D model	3D-model
 3D routing	3D-føring
 3D view	3D-visning
+A luminaire is calculated from its luminous flux alone: give its part a light distribution	En armatur beregnes kun ud fra sin lysstrøm: giv dens artikel en lysfordeling
 A motion named {} already exists	En bevægelse med navnet {} findes allerede
 A routing path needs {} points at least	En føringsvej kræver mindst {} punkter
 A scenario named {} already exists	Et scenarie med navnet {} findes allerede
@@ -31,6 +33,7 @@ Angle	Vinkel
 Apply	Anvend
 Approve	Godkend
 Approvers	Godkendere
+Archive	Arkiv
 Area	Område
 As with every website, the server that delivers this page receives the IP address of your device in order to answer.	Som på alle websteder modtager serveren, der leverer denne side, din enheds IP-adresse for at kunne svare.
 Aspect	Aspekt
@@ -38,6 +41,7 @@ At rest	I hvile
 Automatic	Automatisk
 Automation	Automatisering
 Aux	Hjælpe
+Average illuminance	Middelbelysningsstyrke
 Barrier	Afskærmning
 Below	Under
 Bill of materials	Stykliste
@@ -62,6 +66,8 @@ Cable overview	Kabeloversigt
 Cable tag	Kabelmærkning
 Cable tag, e.g. -W20	Kabelbetegnelse, f.eks. -W20
 Cables	Kabler
+Calculate	Beregn
+Calculating …	Beregner …
 Cancel	Annuller
 Cannot read {}: {}	{} kan ikke læses: {}
 Cannot start {}: {}	Kan ikke starte {}: {}
@@ -149,6 +155,7 @@ Data portal	Dataportal
 Data type	Datatype
 Datasheet	Datablad
 Date	Dato
+Daylight factor	Dagslysfaktor
 Default value	Standardværdi
 Degree of protection	Kapslingsklasse
 Delete	Slet
@@ -206,6 +213,7 @@ Enterprise integration	Virksomhedsintegration
 Equipotential bonding	Potentialudligning
 Error	Fejl
 Errors	Fejl
+Escape route	Flugtvej
 Export as CSV…	Eksportér som CSV…
 Export as JSON…	Eksportér som JSON…
 Export failed: {}	Eksporten mislykkedes: {}
@@ -250,6 +258,7 @@ General	Generelt
 Generator junction box (device) the strings run to, from there a DC main cable to each inverter; empty: none	Generatortilslutningsboks (apparat), som strengene går til, derfra et DC-hovedkabel til hver inverter; tom: ingen
 Gives up a subproject: its pages are unlocked again	Opgiver et delprojekt: dets sider låses op igen
 Gland plate	Flangeplade
+Glare rating	Blændingsvurdering
 Graphics	Grafik
 Group	Gruppe
 Group the pages by structure	Gruppér siderne efter struktur
@@ -269,6 +278,8 @@ How faint it is drawn, per cent towards the paper (0: in its own colours)	Hvor s
 IT system	IT-system
 Identifier	Id
 Identifying letter	Kendebogstav
+Illuminance of the ceiling	Loftets belysningsstyrke
+Illuminance of the walls	Væggenes belysningsstyrke
 Image	Billede
 Import	Import
 Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA Portal): stations, modules, addresses, subnets, port connections and tag comments	Importerer en PLC-hardwarekonfiguration fra AutomationML (f.eks. eksporteret fra TIA Portal): stationer, moduler, adresser, undernet, portforbindelser og variabelkommentarer
@@ -306,6 +317,8 @@ Key of the setting, e.g. project.warn_moved or warn_moved	Indstillingens nøgle,
 Kind	Type
 Language	Sprog
 Languages	Sprog
+Largest glare rating (UGR) allowed, 10 to 40; 0: that of the use	Største tilladte blændingsvurdering (UGR), 10 til 40; 0: den for anvendelsen
+Largest illuminance	Største belysningsstyrke
 Last change	Seneste ændring
 Last changed	Sidst ændret
 Last changed by	Sidst ændret af
@@ -323,7 +336,10 @@ Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of th
 Level	Niveau
 Lifecycle	Livscyklus
 Light	Lys
+Light distribution	Lysfordeling
+Lighting	Belysning
 Limit (%)	Grænse (%)
+Limit of the glare rating	Grænse for blændingsvurderingen
 Limits	Grænser
 Line	Linje
 Linear motor	Lineærmotor
@@ -341,6 +357,9 @@ Locked	Låst
 Locked by {}	Låst af {}
 Logo	Logo
 Loop impedance Zs (Ω)	Sløjfeimpedans Zs (Ω)
+Luminaires	Armaturer
+Luminaires without a light distribution and without a luminous flux stay dark: {}	Armaturer uden lysfordeling og uden lysstrøm forbliver mørke: {}
+Luminous flux	Lysstrøm
 MTTFd (years)	MTTFd (år)
 Machine	Maskine
 Macro name	Makronavn
@@ -349,6 +368,7 @@ Main	Hoved
 Main earthing busbar (device) it is connected to; empty: none	Hovedjordskinne (apparat), som den er tilsluttet; tom: ingen
 Main earthing terminal	Hovedjordskinne
 Main equipotential bonding (Ω)	Hovedudligningsforbindelse (Ω)
+Maintenance factor	Vedligeholdelsesfaktor
 Manufacturer	Producent
 Manufacturers	Producenter
 Manufacturing	Produktion
@@ -356,6 +376,7 @@ Marking	Mærkater
 Match case	Forskel på store og små bogstaver
 Material	Materiale
 Measured at the origin	Målt ved forsyningspunktet
+Median {} %	Median {} %
 Medium	Medie
 Metal carriers meeting at a node are connected	Metalliske kabelbærere, der mødes ved en knude, er forbundet
 Minimum digits of the counter (leading zeros)	Mindste antal cifre i tælleren (foranstillede nuller)
@@ -400,13 +421,17 @@ No circuits found	Ingen kredse fundet
 No connection point {}	Intet tilslutningspunkt {}
 No device {}	Ingen enhed {}
 No enclosure {}	Ingen kapsling {}
+No escape route {}	Ingen flugtvej {}
 No fixing {}	Ingen fastgørelse {}
+No furniture {}	Intet møbel {}
 No item with id {}	Intet element med id {}
+No item {}	Intet element {}
 No items to save in {}	Ingen elementer at gemme i {}
 No labeling scheme named {}	Intet mærkningsskema med navnet {}
 No layer {}	Intet lag {}
 No machine {}	Ingen maskine {}
 No macro named {}	Ingen makro med navnet {}
+No observer {}	Ingen observatør {}
 No page named {}	Ingen side med navnet {}
 No page with id {}	Ingen side med id {}
 No page {}	Ingen side {}
@@ -420,6 +445,7 @@ No protection {}	Ingen beskyttelse {}
 No protective measure of its own	Ingen egen beskyttelsesforanstaltning
 No report block named {}	Ingen rapportblok med navnet {}
 No report block {}	Ingen rapportblok {}
+No room named {}	Intet rum med navnet {}
 No routed wire {} – {}	Ingen ført ledning {} – {}
 No rule {}	Ingen regel {}
 No scenario named {}	Intet scenarie med navnet {}
@@ -433,6 +459,7 @@ No such page	Siden findes ikke
 No such roof	Intet sådant tag
 No such section	Afsnittet findes ikke
 No symbol with id {}	Intet symbol med id {}
+No task area {}	Intet synsopgaveområde {}
 No terminal strip {}	Ingen klemrække {}
 No terminal {} on strip {}	Ingen klemme {} på klemrække {}
 No title block named {}	Intet tegningshoved med navnet {}
@@ -451,6 +478,7 @@ Not a valid rule set file: {}	Ikke en gyldig regelsætfil: {}
 Not applicable	Ikke relevant
 Not in the schematic	Ikke i diagrammet
 Not passed	Ikke godkendt
+Not rated	Ikke vurderet
 Not signed	Ikke underskrevet
 Not tested	Ikke afprøvet
 Note	Bemærkning
@@ -505,6 +533,7 @@ Page {} of {}	Side {} af {}
 Page {}: {}	Side {}: {}
 Pages	Sider
 Pages: names and ranges, e.g. 1-3, 5 (default: all pages)	Sider: navne og intervaller, f.eks. 1-3, 5 (standard: alle sider)
+Pairs of connection points the current passes through, e.g. 1:2 3:4 5:6 N:N' (a direct energy meter); empty: none	Par af tilslutningspunkter, som strømmen går igennem, f.eks. 1:2 3:4 5:6 N:N' (en direkte elmåler); tom: ingen
 Panel layout	Tavlelayout
 Parameter {} has the wrong type	Parameteren {} har den forkerte type
 Part	Artikel
@@ -512,6 +541,7 @@ Part data	Artikeldata
 Part data is maintained in the parts management	Artikeldata vedligeholdes i artikelstyringen
 Part number	Artikelnummer
 Part number already exists	Artikelnummeret findes allerede
+Part number of the luminaire	Armaturens artikelnummer
 Part picture	Artikelbillede
 Part {}	Artikel {}
 Partition	Skillevæg
@@ -585,7 +615,6 @@ Protective measure	Beskyttelsesforanstaltning
 Pump	Pumpe
 Push button, switch	Trykknap, afbryder
 Quantity	Mængde
-Quantity (default 1)	Antal (standard 1)
 Quantity unit	Mængdeenhed
 RCD	HPFI
 RCD trip current (mA)	HPFI-udløsestrøm (mA)
@@ -607,6 +636,9 @@ Rectangular	Rektangulær
 Redo	Annuller fortryd
 Reference drawings	Referencetegninger
 References (J1) or reference prefixes (J) of the components whose pins become connection points, separated by commas (default: the connectors)	Referencer (J1) eller referencepræfikser (J) for de komponenter, hvis ben bliver tilslutningspunkter, adskilt af kommaer (standard: stikkene)
+Reflectance of the ceiling	Loftets reflektans
+Reflectance of the floor	Gulvets reflektans
+Reflectance of the walls	Væggenes reflektans
 Refresh	Opdater
 Register entry	Registrering
 Reject	Afvis
@@ -632,6 +664,8 @@ Report: {}	Rapport: {}
 Reports	Rapporter
 Represented by	Repræsenteret ved
 Required	Påkrævet
+Required illuminance	Krævet belysningsstyrke
+Required uniformity	Krævet jævnhed
 Reserve	Reserve
 Resistor	Modstand
 Resolution	Opløsning
@@ -645,6 +679,8 @@ Right	Højre
 Right side	Højre side
 Role	Rolle
 Roof	Tag
+Room	Rum
+Room (location, e.g. +ROOM1); without: every room	Rum (placering, f.eks. +ROOM1); uden: alle rum
 Rooms	Rum
 Rotation	Rotation
 Round	Rund
@@ -707,10 +743,12 @@ Single-line diagram	Enstregsdiagram
 Site	Grund
 Site plan	Situationsplan
 Size	Størrelse
+Smallest illuminance	Mindste belysningsstyrke
 Socket side	Bøsningsside
 Solenoid not linked	Magnetspole ikke tilknyttet
 Sort by	Sortér efter
 Source	Kilde
+Stairs	Trapper
 Stand-offs	Afstandsbolte
 Standard	Standard
 Standards	Standarder
@@ -740,6 +778,7 @@ T-junction	T-stykke
 Table of contents	Indholdsfortegnelse
 Tables	Tabeller
 Tag	Betegnelse
+Task area	Synsopgaveområde
 Technical data	Tekniske data
 Temperature-rise verification (IEC 61439-1)	Eftervisning af temperaturstigning (IEC 61439-1)
 Terminal	Klemme
@@ -757,18 +796,27 @@ Text	Tekst
 Text to find	Tekst, der skal søges efter
 Texts	Tekster
 The PLC plugin is switched off	PLC-pluginet er slået fra
+The change could not be made an undo step and was not made	Ændringen kunne ikke blive et fortryd-trin og blev ikke foretaget
 The doors shown closed (otherwise they are left out and the inside shows)	Dørene vist lukket (ellers udelades de, og indersiden ses)
 The freestanding PV array {} stands outside the plot boundary	Det jordmonterede solcellefelt {} står uden for grundgrænsen
+The glare is rated at assumed seats: on a grid, seated, looking along both axes of the room	Blændingen vurderes på antagne siddepladser: i et gitter, siddende, med blik langs rummets to akser
+The glare rating UGR {} is above its limit of {}	Blændingsvurderingen UGR {} ligger over sin grænse på {}
 The identifier must not be empty	Betegnelsen må ikke være tom
 The long side of the modules along the rows	Modulernes lange side langs rækkerne
 The macro needs a name	Makroen skal have et navn
+The month is 1 to 12 and the day one of that month	Måneden er 1 til 12, og dagen en dag i denne måned
 The overall width and height dimensioned (the depth in a top view; not in an isometric view)	Den samlede bredde og højde målsat (dybden i en visning ovenfra; ikke i en isometrisk visning)
 The plugin Project management is switched off	Pluginet Projektstyring er slået fra
 The plugin Sheets is switched off	Pluginet Ark er slået fra
+The plugin of the lighting calculation is switched off	Plugin'et til belysningsberegningen er slået fra
 The project changed: the simulation starts at rest again	Projektet er ændret: simuleringen starter i hvile igen
 The project has no circuits fed from the mains	Projektet har ingen kredse forsynet fra nettet
 The project name is empty	Projektnavnet er tomt
 The reference drawing {} has no linked file	Referencetegningen {} har ingen tilknyttet fil
+The reference point of the plot has no latitude and longitude: the sun cannot be placed	Grundens referencepunkt har ingen breddegrad og længdegrad: solen kan ikke placeres
+The required values are not reached	De krævede værdier nås ikke
+The required values are reached	De krævede værdier nås
+The scheme names columns the report does not have: {}	Skemaet nævner kolonner, som rapporten ikke har: {}
 The scheme needs a name	Skemaet skal have et navn
 The sign-in was cancelled	Login blev annulleret
 The template has no parameter {}	Skabelonen har ingen parameter {}
@@ -786,9 +834,12 @@ Transformer	Transformer
 Tutorial	Selvstudium
 Type	Type
 Type number	Typenummer
+UGR	UGR
+UGR {}	UGR {}
 Underline	Understreget
 Undo	Fortryd
 Unexpected argument: {}	Uventet argument: {}
+Uniformity	Jævnhed
 Unit	Enhed
 Unknown column: {}	Ukendt kolonne: {}
 Unknown command: {}	Ukendt kommando: {}
@@ -800,6 +851,7 @@ Unknown field: {}	Ukendt felt: {}
 Unknown format: {}	Ukendt format: {}
 Unknown function definition: {}	Ukendt funktionsdefinition: {}
 Unknown language: {}	Ukendt sprog: {}
+Unknown macro box	Ukendt makroboks
 Unknown node: {}	Ukendt knude: {}
 Unknown option {}	Ukendt indstilling {}
 Unknown parameter: {}	Ukendt parameter: {}
@@ -815,6 +867,7 @@ Unknown symbol {}	Ukendt symbol {}
 Unknown symbol: {}	Ukendt symbol: {}
 Update	Opdater
 Uploading {}…	Uploader {}…
+Use	Anvendelse
 User	Bruger
 User name	Brugernavn
 Users	Brugere
@@ -830,20 +883,24 @@ Voltage (V)	Spænding (V)
 Voltage drop	Spændingsfald
 Voltage drop (%)	Spændingsfald (%)
 Wall	Væg
+Wall zone	Vægzone
 Warning	Advarsel
 Warnings	Advarsler
+Weather file (EPW)	Vejrfil (EPW)
 Weight	Vægt
 Width	Bredde
 Width and height must be greater than 0	Bredde og højde skal være større end 0
-Width in mm	Bredde i mm
 Window	Vindue
 Wire	Ledning
+Wire colour code {} is used {} times (wires, potentials, wire default)	Ledningsfarvekoden {} bruges {} gange (ledninger, potentialer, standard)
 Wire colours	Ledningsfarver
 Wire number	Ledningsnummer
 Wire numbering	Ledningsnummerering
 Wired	Trukket
 Wires	Ledninger
 Wiring	Ledningsføring
+Work that is dangerous in the dark is done there: the area keeps a tenth of its illuminance, at least 15 lx, in emergency operation	Der udføres arbejde, som er farligt i mørke: området bevarer en tiendedel af sin belysningsstyrke, mindst 15 lx, i nøddrift
+Working plane	Arbejdsplan
 X position in mm (window macros)	X-position i mm (vinduesmakroer)
 Y position in mm, downwards (window macros)	Y-position i mm, nedad (vinduesmakroer)
 Yes	Ja
@@ -872,6 +929,7 @@ the disk is full	disken er fuld
 the file exists already	filen findes allerede
 this is a folder	dette er en mappe
 yes	ja
+{} %	{} %
 {} ({})	{} ({})
 {} already has a mounting plane {}	{} har allerede et monteringsplan {}
 {} cannot be operated by hand	{} kan ikke betjenes manuelt
@@ -882,12 +940,16 @@ yes	ja
 {} is missing at this revision	{} mangler i denne revision
 {} is not a PNG or JPEG image	{} er ikke et PNG- eller JPEG-billede
 {} is not defined	{} er ikke defineret
+{} lx	{} lx
+{} lx, uniformity {}	{} lx, jævnhed {}
 {} mm	{} mm
 {} must not be negative	{} må ikke være negativ
 {} parts	{} artikler
 {} symbols	{} symboler
 {} users	{} brugere
 {} wires	{} ledninger
+{} × {} × {} mm	{} × {} × {} mm
 {}, together with the wire to {}	{}, sammen med lederen til {}
+{}: {}	{}: {}
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {} står ikke på gulvet, vælg en gulvstående artikel
 ➕ Add accessory	➕ Tilføj tilbehør

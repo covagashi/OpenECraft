@@ -12,7 +12,20 @@ pub enum WireLabelKind {
     Core,
     Cable,
     Number,
+    /// The resulting colour (`potentials::props_of_wire`, `resulting_color` of
+    /// `get_page`): the wire's own, else one set on another wire of its run, else a
+    /// cable core's from its cable and core designation, else the potential's, else the
+    /// wire defaults (never for PE, nor for a defined potential without a colour).
     Color,
+    /// The resulting cross-section, like `Color` (`resulting_cross_section`).
+    CrossSection,
+    /// A kind of a later version: loads, draws nothing.
+    #[serde(other)]
+    Unknown,
+}
+
+impl WireLabelKind {
+    pub const ALL: [Self; 5] = [Self::Core, Self::Cable, Self::Number, Self::Color, Self::CrossSection];
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -44,13 +57,22 @@ impl WireLabel {
         self.attachment(wire) + self.offset
     }
 
+    /// The value set on the wire itself; colour and cross-section are drawn with the
+    /// resulting value when there is one (`render`).
     pub fn text<'a>(&self, wire: &'a Wire) -> &'a str {
         match self.kind {
             WireLabelKind::Core => &wire.core,
             WireLabelKind::Cable => &wire.cable,
             WireLabelKind::Number => &wire.number,
             WireLabelKind::Color => &wire.color,
+            WireLabelKind::CrossSection => &wire.cross_section,
+            WireLabelKind::Unknown => "",
         }
+    }
+
+    /// Whether the text is the resulting value of the connection rather than the wire's own.
+    pub fn is_resulting(&self) -> bool {
+        matches!(self.kind, WireLabelKind::Color | WireLabelKind::CrossSection)
     }
 
     pub fn is_valid(&self) -> bool {

@@ -12,6 +12,24 @@ pub const PROPERTY: &str = crate::properties::CROSS_REFERENCES;
 /// ([`crate::model::CrossRefs::interruption_text`]).
 pub const TEXT_PROPERTY: &str = "function.cross_reference_text";
 
+/// Whether an interruption point is incoming or outgoing in the chain of
+/// [`crate::model::InterruptionMode::Chain`]: `Incoming`, `Outgoing`, or none to take it from
+/// the direction of its arrow.
+pub const DIRECTION_PROPERTY: &str = "function.interruption_direction";
+
+/// The direction an interruption point is given by [`DIRECTION_PROPERTY`]: `Some(true)`
+/// outgoing, `Some(false)` incoming, `None` from its arrow.
+pub fn chain_direction(symbol: &SymbolInst) -> Option<bool> {
+    let value = symbol.values.get(DIRECTION_PROPERTY)?.trim();
+    if value.eq_ignore_ascii_case("outgoing") {
+        Some(true)
+    } else if value.eq_ignore_ascii_case("incoming") {
+        Some(false)
+    } else {
+        None
+    }
+}
+
 /// The placeholders of the cross reference text of interruption points.
 pub const PLACEHOLDERS: [&str; 7] = ["ref", "page", "column", "device", "device.short", "pin", "label"];
 

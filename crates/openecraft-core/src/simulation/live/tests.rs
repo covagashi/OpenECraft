@@ -196,3 +196,58 @@ fn hoses_show_their_pressure_and_valves_that_they_have_switched() {
     assert!(now.iter().all(|(ink, p)| *ink == expected(*p)));
     assert!(now.iter().zip(&rest).any(|(a, b)| a.0 != b.0));
 }
+
+/// A meter definition with more designations than its symbol has connection points and a
+/// pair to one the symbol lacks: the page is drawn, the pair joins nothing (#644).
+#[test]
+fn a_pair_to_a_connection_point_the_symbol_lacks_joins_nothing() {
+    let mut k = Kit::new();
+    let plus = k.sym("pot_24", 20.0, 20.0, "", "");
+    let minus = k.sym("pot_0v", 20.0, 140.0, "", "");
+    let p0 = k.sym("wh_meter", 60.0, 40.0, "-P0", "");
+    let p1 = k.sym("lamp", 60.0, 100.0, "-P1", "");
+    k.wire((plus, ""), (p0, "1"));
+    k.wire((p0, "2"), (p1, "X1"));
+    k.wire((p1, "X2"), (minus, ""));
+    k.part("-P1", FnKind::Signal, "X1 X2", |p| {
+        p.voltage = "24 V DC".into();
+        p.power = "2.4 W".into();
+    });
+    let d = crate::functions::FunctionDef { key: "user.wh".into(), name: "Meter".into(), kind: FnKind::Meter, symbol: "wh_meter".into(), pins: "1 2 3".into(), through: Some("1:3".into()), ..Default::default() };
+    crate::functions::define(&mut k.prj, d).unwrap();
+    k.prj.pages[0].symbols.iter_mut().find(|s| s.id == p0).unwrap().function_def = "user.wh".into();
+    let nl = Netlist::build(&k.prj, true);
+    let run = Run::new(Circuit::build(&k.prj, &nl));
+    assert!(page(&run, &k.prj, &nl, 0).paths.is_empty());
+    let s = k.prj.pages[0].symbols.iter().find(|s| s.id == p0).unwrap();
+    assert!((0..2).all(|i| crate::sizing::declared_partner(&k.prj, s, i).is_none()));
+}
+
+/// A meter definition with four designations on a user symbol with two connection points:
+/// the pair the symbol has passes the current, the other joins nothing (#644).
+#[test]
+fn a_meter_definition_on_a_user_symbol_with_fewer_connection_points() {
+    let mut k = Kit::new();
+    let mut meter = crate::symlib::from_def(&k.prj.symbol("wh_meter").unwrap(), &k.prj.symbols);
+    meter.key = "user:my_meter".into();
+    k.prj.symbols.push(meter);
+    let plus = k.sym("pot_24", 20.0, 20.0, "", "");
+    let minus = k.sym("pot_0v", 20.0, 140.0, "", "");
+    let p0 = k.sym("user:my_meter", 60.0, 40.0, "-P0", "");
+    let p1 = k.sym("lamp", 60.0, 100.0, "-P1", "");
+    k.wire((plus, ""), (p0, "1"));
+    k.wire((p0, "2"), (p1, "X1"));
+    k.wire((p1, "X2"), (minus, ""));
+    k.part("-P1", FnKind::Signal, "X1 X2", |p| {
+        p.voltage = "24 V DC".into();
+        p.power = "2.4 W".into();
+    });
+    let d = crate::functions::FunctionDef { key: "user.meter".into(), name: "Meter".into(), kind: FnKind::Meter, pins: "1 2 3 4".into(), through: Some("1:2 3:4".into()), ..Default::default() };
+    crate::functions::define(&mut k.prj, d).unwrap();
+    crate::functions::assign(&mut k.prj, p0, "user.meter").unwrap();
+    let s = k.prj.pages[0].symbols.iter().find(|s| s.id == p0).unwrap();
+    assert_eq!((crate::sizing::declared_partner(&k.prj, s, 0), crate::sizing::declared_partner(&k.prj, s, 1)), (Some(1), Some(0)));
+    let nl = Netlist::build(&k.prj, true);
+    let run = Run::new(Circuit::build(&k.prj, &nl));
+    assert_eq!(page(&run, &k.prj, &nl, 0).paths.len(), 1);
+}

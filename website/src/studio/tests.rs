@@ -84,7 +84,7 @@ fn a_change_shows_in_the_checks() {
     let wires = s.session.prj.pages[page].wires.len();
     assert!(wires > 0);
     assert_eq!(ok(&mut s, "state", "")["issues"].as_array().unwrap().iter().filter(|i| i["severity"] != "info").count(), 0);
-    s.session.prj.legacy_mut().pages[page].wires.truncate(wires / 2);
+    s.session.prj.test_edit().pages[page].wires.truncate(wires / 2);
     s.settle();
     let problems = |s: &mut Studio| ok(s, "state", "")["issues"].as_array().unwrap().iter().filter(|i| i["severity"] != "info").count();
     assert!(problems(&mut s) > 0, "open connections are reported");
@@ -445,7 +445,7 @@ fn the_page_runs_the_simulation_of_the_demo_and_plays_its_scenarios() {
     assert_eq!(sim["motions"][0]["position"], 100.0);
     assert!(s.call("scenario", "Nothing").get("error").is_some());
     // A scenario that does not find what it expects tells its first failure.
-    s.session.prj.legacy_mut().simulation.scenarios[0].steps.push(openecraft_core::model::simulation::Step::Expect { device: "-K1".into(), state: openecraft_core::model::simulation::Expected::On });
+    s.session.prj.test_edit().simulation.scenarios[0].steps.push(openecraft_core::model::simulation::Step::Expect { device: "-K1".into(), state: openecraft_core::model::simulation::Expected::On });
     s.settle();
     ok(&mut s, "scenario", "Start and stop");
     let sim = ok(&mut s, "simulation", "");

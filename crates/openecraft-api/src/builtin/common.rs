@@ -81,15 +81,21 @@ pub fn words(text: &str) -> Vec<&str> {
     text.split(|c: char| c == ',' || c == ';' || c.is_whitespace()).filter(|w| !w.is_empty()).collect()
 }
 
-/// A wire colour of IEC 60757 (`BK`, also two colours such as `GNYE` or `WH/BU`);
-/// empty stays empty (the default).
-pub fn wire_color(v: &str) -> Result<String, String> {
+/// A wire colour of IEC 60757 or of the project (`BK`, `LBU`, also two colours such as
+/// `GNYE` or `WH/BU`); empty stays empty (the default).
+pub fn wire_color(prj: &Project, v: &str) -> Result<String, String> {
+    use openecraft_core::potentials::{normalize_color, Palette, COLORS};
     let v = v.trim();
-    if v.is_empty() || !openecraft_core::potentials::color_parts(v).is_empty() {
-        Ok(v.to_string())
+    let palette = Palette::of(prj);
+    if v.is_empty() || palette.knows(v) {
+        return Ok(v.to_string());
+    }
+    let iec: Vec<&str> = COLORS.iter().map(|c| c.0).collect();
+    let own: Vec<String> = palette.own().iter().filter(|c| !c.code.is_empty()).map(|c| normalize_color(&c.code)).collect();
+    if own.is_empty() {
+        Err(tr_fmt!("Unknown wire colour {} (IEC 60757: {})", v, iec.join(", ")))
     } else {
-        let codes: Vec<&str> = openecraft_core::potentials::COLORS.iter().map(|c| c.0).collect();
-        Err(tr_fmt!("Unknown wire colour {} (IEC 60757: {})", v, codes.join(", ")))
+        Err(tr_fmt!("Unknown wire colour {} (IEC 60757: {}; project: {})", v, iec.join(", "), own.join(", ")))
     }
 }
 
@@ -126,6 +132,16 @@ pub fn editable(prj: &Project, name: &str) -> Result<usize, String> {
         return Err(tr_fmt!("Page {} is generated and cannot be edited", name));
     }
     Ok(i)
+}
+
+/// A colour written `#RRGGBB` (the `#` may be left out).
+pub fn hex_color(s: &str) -> Result<[u8; 3], String> {
+    let h = s.trim().trim_start_matches('#');
+    let byte = |i: usize| h.get(i..i + 2).and_then(|b| u8::from_str_radix(b, 16).ok());
+    match (h.len(), byte(0), byte(2), byte(4)) {
+        (6, Some(r), Some(g), Some(b)) => Ok([r, g, b]),
+        _ => Err(tr_fmt!("Not a colour (#RRGGBB): {}", s)),
+    }
 }
 
 pub fn xy(q: P) -> Value {

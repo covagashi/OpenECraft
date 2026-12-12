@@ -70,6 +70,14 @@ fn modules_come_from_the_part_data_or_the_width() {
 }
 
 #[test]
+fn breaking_capacities_are_read_as_the_smallest_ka_stated() {
+    for (text, ka) in [("10 kA", 10.0), ("4.5 kA", 4.5), ("4,5 kA", 4.5), ("EN 60898-1: 6 kA", 6.0), ("230/400 V 10 kA", 10.0), ("10 kA (15 kA after IEC 60947-2)", 10.0), ("50 kA (230 V), 25 kA (400 V)", 25.0), ("50 kA (230 V),25 kA (400 V)", 25.0), ("6 kA,10 kA", 6.0), (".5 kA", 0.5), ("50 KA (230 V), 25 KA (400 V)", 25.0), ("Kabel 6 kA", 6.0), ("6", 6.0)] {
+        assert_eq!(kilo_amps(text), Some(ka), "{text}");
+    }
+    assert_eq!(kilo_amps("none"), None);
+}
+
+#[test]
 fn the_best_part_of_a_manufacturer_fills_a_role() {
     let mut parts = default_catalog();
     for id in ["hager", "abb", "siemens", "dehn"] {
@@ -78,6 +86,10 @@ fn the_best_part_of_a_manufacturer_fills_a_role() {
     let b16 = Need::new(Role::Breaker, 1, 16.0).characteristics("BC");
     assert_eq!(best(&parts, "Hager", &b16).unwrap().number, "HAG.MBN116");
     assert_eq!(best(&parts, "ABB", &b16).unwrap().number, "ABB.2CDS251001R0165");
+    // At 10 kA only the parts stating a breaking capacity of 10 kA or more.
+    let b16_10ka = Need { ik: 10.0, ..b16.clone() };
+    assert_eq!(best(&parts, "Hager", &b16_10ka).unwrap().number, "HAG.NBN116");
+    assert!(best(&parts, "ABB", &b16_10ka).is_none());
     // ABB has no B10: its C10 takes the place.
     let b10 = Need::new(Role::Breaker, 1, 10.0).characteristics("BC");
     assert_eq!(characteristic(best(&parts, "ABB", &b10).unwrap()), Some('C'));

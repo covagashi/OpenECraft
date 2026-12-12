@@ -251,3 +251,21 @@ fn the_short_circuit_report_lists_every_fault() {
     assert_eq!(rows, all.len());
     assert!(rows > 10, "{rows}");
 }
+
+/// A copy of the energy meter whose connection points are retyped 1 … 8: its pairs no longer
+/// fit, so no phases are linked inside the meter and the check says so (#644).
+#[test]
+fn pairs_that_no_longer_fit_link_nothing_and_are_reported() {
+    let mut k = Kit::new();
+    let l1 = k.sym("pot_l1", 100.0, 20.0, "", "L1");
+    let p1 = k.sym("kwh3", 100.0, 40.0, "-P1", "");
+    k.wire((l1, ""), (p1, "1"));
+    let base = openecraft_core::functions::derive(&k.prj, openecraft_core::functions::builtin_def("fn.energy_meter").unwrap());
+    let mut d = openecraft_core::functions::FunctionDef { key: "user.meter".into(), pins: "1 2 3 4 5 6 7 8".into(), ..base.clone() };
+    openecraft_core::functions::follow_through(&base, &mut d);
+    openecraft_core::functions::define(&mut k.prj, d).unwrap();
+    k.prj.pages[0].symbols.iter_mut().find(|s| s.id == p1).unwrap().function_def = "user.meter".into();
+    let s = k.prj.pages[0].symbols.iter().find(|s| s.id == p1).unwrap();
+    assert!((0..8).all(|i| openecraft_core::sizing::declared_partner(&k.prj, s, i).is_none()));
+    assert!(messages(&k).iter().any(|m| m == "-P1: the pairs the current passes through do not fit the connection points of its function definition, the calculations stop there"), "{:?}", messages(&k));
+}

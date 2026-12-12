@@ -427,6 +427,24 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   antwortet mit dem, was die Erwartungen ergeben haben, und dem Zustand der
   Betriebsmittel; `simulation_step` macht dort weiter, wo der Aufruf davor endete
   ([Schaltungssimulation](features/simulation.md)).
+- **Beleuchtung**: `set_room_lighting` gibt einem Raum seine Nutzung, `arrange_luminaires`
+  das Leuchtenfeld, das erreicht, was die Nutzung fordert, `calculate_lighting` die
+  Beleuchtungsstärke, `add_furniture` und `add_task_area` stellen Möbel und Bereiche der
+  Sehaufgabe in einen Raum, `add_observer` einen Beobachter, dessen Blendung bewertet
+  wird (UGR), `add_escape_route` einen Rettungsweg, den `calculate_emergency_lighting`
+  mit der übrigen Notbeleuchtung berechnet, `calculate_daylight` den Tageslichtquotienten
+  der Räume durch ihre Fenster, deren Glas `set_glazing` festlegt,
+  `calculate_with_daylight` die Räume mit ihren Leuchten und dem Tageslicht zusammen bei
+  der Beleuchtungsstärke im Freien, die `set_daylight` festlegt,
+  `calculate_daylight_at_moment` die Räume unter der Sonne und dem Himmel des Zeitpunkts,
+  den `set_daylight` festlegt, mit dem Sonnenschutz, den `set_blind` den Fenstern gibt,
+  `sun_position` sagt, wo die Sonne steht, und `calculate_daylight_year` liefert die
+  Tageslichtautonomie und die Sonnenstunden der Räume über das Wetterjahr, das
+  `import_weather` aus einer Wetterdatei (EPW) liest oder `set_weather` zusammenstellt;
+  `report --kind lighting` listet die Räume, und
+  `export --format lighting_report_pdf` schreibt eine Seite je Raum mit der Karte;
+  `export --format lighting_stf` und `--format lighting_ifc` schreiben die Räume und
+  ihre Leuchten für DIALux und Relux ([Beleuchtungsberechnung](features/lighting.md)).
 - **Referenzzeichnungen**: `add_reference_drawing --path ../architect/ground.dwg --page 3`
   legt eine DXF oder DWG eines anderen Gewerks unter eine Seite (`--building`, `--level`:
   unter eine Etage), mit der Datei verknüpft und als eingebettete Kopie gespeichert;
@@ -478,7 +496,15 @@ einen MCP-Endpunkt des Editors auf diesem Computer (`http://127.0.0.1:8767/mcp`,
 Anfragen mit seinem Token; die Einstellungen zeigen die Zeilen unten mit eingesetzter
 Adresse und Token). Änderungen des Agenten warten im Bereich *KI-Assistent*, bis Sie sie
 erlauben, außer *Änderungen von Agenten ohne Rückfrage ausführen* ist eingeschaltet; jede
-ist ein Rückgängig-Schritt. `mcp --attach` gibt die Nachrichten eines Agenten, der ein
+ist ein Rückgängig-Schritt. Der Editor bietet die Werkzeuge des
+Projekts, hier und seinem eingebauten *KI-Assistenten*, auch `undo` und `redo` der eigenen Schritte
+des Agenten in der Historie des Editors (nie über einen Schritt des Benutzers oder eine noch offene
+Bearbeitung hinweg), `assign_part` (Artikel des Projekts
+und des eingebauten Katalogs), `table_get`, `project_info`, `set_project_info` und
+`add_title_block_image`; er liest und schreibt für den Agenten keine Dateien. Die Werkzeuge, die
+er dem Server an einer Projektdatei überlässt (`new_project`, `open_project`, `save_project`, die
+Werkzeuge `parts_…` und `vault_…` und die, die Dateien lesen), nennen `find_tools` und
+`describe_tool` mit dem Grund: Das Projekt wird im Editor geöffnet und gespeichert. `mcp --attach` gibt die Nachrichten eines Agenten, der ein
 Programm startet (Claude Desktop), an den Editor weiter; `OPENECRAFT_EDITOR_URL` und
 `OPENECRAFT_EDITOR_TOKEN` können seine Optionen ersetzen.
 

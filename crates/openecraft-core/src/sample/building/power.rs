@@ -20,17 +20,19 @@ pub(super) fn single_line(prj: &mut Project, section: u64) {
     }
     // Inverter / chargers on the feeder to the battery storage, the Inverter RS with
     // their PV generators; all of them on the 48 V battery.
-    g.path(&[(160.0, 132.0), (160.0, 140.0)]).w(140.0, 140.0, 180.0, 140.0);
-    for (x, tag) in [(140.0, "=ESS+TR-T1"), (160.0, "=ESS+TR-T2"), (180.0, "=ESS+TR-T3"), (280.0, "=PV+TR-T1"), (320.0, "=PV+TR-T2")] {
+    // 32 mm apart, wide enough for their tags and cross references.
+    g.path(&[(160.0, 132.0), (160.0, 140.0)]).w(128.0, 140.0, 192.0, 140.0);
+    for (x, tag) in [(128.0, "=ESS+TR-T1"), (160.0, "=ESS+TR-T2"), (192.0, "=ESS+TR-T3"), (300.0, "=PV+TR-T1"), (340.0, "=PV+TR-T2")] {
         g.sym("sl_inverter", x, 160.0, 0, tag, "", "").w(x, 168.0, x, 184.0);
         if x < 200.0 {
             g.w(x, 140.0, x, 152.0);
         }
     }
-    for (x, tag) in [(280.0, "=PV+ROOF-G1"), (320.0, "=PV+ROOF-G2")] {
+    // Clear of the text of the feeder Q3.
+    for (x, tag) in [(300.0, "=PV+ROOF-G1"), (340.0, "=PV+ROOF-G2")] {
         g.sym("sl_pv", x, 136.0, 0, tag, "", "").w(x, 144.0, x, 152.0);
     }
-    g.w(140.0, 184.0, 320.0, 184.0).w(220.0, 184.0, 220.0, 196.0);
+    g.w(128.0, 184.0, 340.0, 184.0).w(220.0, 184.0, 220.0, 196.0);
     g.sym("sl_battery", 220.0, 204.0, 0, "=ESS+RACK-G1", "", "4 x Pylontech US5000");
     g.text(230.0, 190.0, "48 V DC", 2.5);
 }
@@ -40,21 +42,23 @@ pub(super) fn single_line(prj: &mut Project, section: u64) {
 pub(super) fn house_connection(prj: &mut Project, section: u64) {
     let page = sec_page(prj, section, "1", "House connection and busbar", PageKind::Schematic, "GRID", "HR");
     let mut g = Pg { prj, page };
-    for (x, key, label) in [(60.0, "pot_l1", "L1"), (68.0, "pot_l2", "L2"), (76.0, "pot_l3", "L3"), (84.0, "pot", "PEN")] {
+    for (x, key, label) in [(60.0, "pot_l1", "L1"), (68.0, "pot_l2", "L2"), (76.0, "pot_l3", "L3"), (92.0, "pot", "PEN")] {
         g.sym(key, x, 20.0, 0, "", label, "");
     }
     // Terminals in the cable distribution cabinet of the utility.
     for (i, x) in [60.0, 68.0, 76.0].into_iter().enumerate() {
         g.sym("term", x, 32.0, 0, "+KVS-X1", &(i + 1).to_string(), "").w(x, 24.0, x, 28.0);
     }
-    g.sym("term_pe", 84.0, 32.0, 0, "+KVS-X1", "PEN", "").w(84.0, 24.0, 84.0, 28.0);
-    for (x, core) in [(60.0, "BN"), (68.0, "BK"), (76.0, "GY"), (84.0, "GNYE")] {
+    // The PEN one pitch further: the pin numbers of the phase terminals and the strip
+    // tags of the PEN terminals are between them.
+    g.sym("term_pe", 92.0, 32.0, 0, "+KVS-X1", "PEN", "").w(92.0, 24.0, 92.0, 28.0);
+    for (x, core) in [(60.0, "BN"), (68.0, "BK"), (76.0, "GY"), (92.0, "GNYE")] {
         g.core(x, 36.0, x, 68.0, "=GRID-W1", core);
     }
-    g.text(96.0, 34.0, "Cable distribution cabinet of the utility", 2.5).text(96.0, 50.0, "-W1 NAYY-J 4 x 150 SE, through the building entry", 2.5);
+    g.text(100.0, 34.0, "Cable distribution cabinet of the utility", 2.5).text(100.0, 50.0, "-W1 NAYY-J 4 x 150 SE, through the building entry", 2.5);
     g.sym("fuse3", 60.0, 72.0, 0, "+HAK-F1", "", "House connection box\nNH2 3 x 250 A gG");
-    g.sym("term_pe", 84.0, 72.0, 0, "+HAK-X0", "PEN", "");
-    for (x, core) in [(60.0, "BN"), (68.0, "BK"), (76.0, "GY"), (84.0, "GNYE")] {
+    g.sym("term_pe", 92.0, 72.0, 0, "+HAK-X0", "PEN", "");
+    for (x, core) in [(60.0, "BN"), (68.0, "BK"), (76.0, "GY"), (92.0, "GNYE")] {
         g.core(x, 76.0, x, 108.0, "=GRID-W2", core);
     }
     g.text(96.0, 92.0, "-W2 NYY-J 4 x 150 to the main distribution", 2.5);
@@ -62,7 +66,8 @@ pub(super) fn house_connection(prj: &mut Project, section: u64) {
     for (i, x) in [60.0, 68.0, 76.0].into_iter().enumerate() {
         g.sym("term", x, 112.0, 0, "=MD+MD-X0", &format!("L{}", i + 1), "");
     }
-    g.sym("term_pe", 84.0, 112.0, 0, "=MD+MD-X1", "PEN", "");
+    // Mirrored: its strip tag right of it, clear of the pin numbers of -X0.
+    g.sym("term_pe", 92.0, 112.0, 0, "=MD+MD-X1", "PEN", "").mirror();
     rails(&mut g, 116.0);
     g.text(96.0, 120.0, "Busbar system 3 x Cu 30 x 10 mm, 60 mm; PEN split into N and PE", 2.5);
     feeder(&mut g, 120.0, "=MD+MD-Q1", "Automation\nNH000 3 x 63 A", "=MD+MD-P1", "W11", 1);
@@ -96,11 +101,14 @@ pub(super) fn earthing(prj: &mut Project, section: u64) {
 const RAILS: [(f32, &str); 5] = [(136.0, "L1"), (144.0, "L2"), (152.0, "L3"), (160.0, "N"), (168.0, "PE")];
 
 fn rails(g: &mut Pg, from: f32) {
+    // Each rail in two at x 300, so that its wire number is clear of the feeders.
     for (x, (y, _)) in [60.0, 68.0, 76.0].into_iter().zip(RAILS) {
-        g.path(&[(x, from), (x, y), (380.0, y)]);
+        g.path(&[(x, from), (x, y), (300.0, y)]);
+        busbar(g);
+        g.w(300.0, y, 380.0, y);
         busbar(g);
     }
-    g.path(&[(84.0, from), (84.0, 160.0), (380.0, 160.0)]).path(&[(84.0, 160.0), (84.0, 168.0), (380.0, 168.0)]);
+    g.path(&[(92.0, from), (92.0, 160.0), (300.0, 160.0), (380.0, 160.0)]).path(&[(92.0, 160.0), (92.0, 168.0), (300.0, 168.0), (380.0, 168.0)]);
 }
 
 /// The wire drawn last is a copper bar of the busbar system.
@@ -123,24 +131,26 @@ const BUSBAR: &str = "300 mm²";
 /// A feeder of the busbar: NH fuse switch disconnector, direct energy meter, the cable
 /// to the cabinet it feeds (cores L1 L2 L3 N here, PE from terminal -X2:`pe`).
 fn feeder(g: &mut Pg, x: f32, q: &str, text: &str, meter: &str, cable: &str, pe: u32) {
+    // Fuse and meter high enough for the texts of the interruption points along the
+    // cores below them; the PE terminal clear of the meter and its tag.
     for (i, (y, _)) in RAILS.iter().take(3).enumerate() {
-        g.w(x + 8.0 * i as f32, *y, x + 8.0 * i as f32, 184.0);
+        g.w(x + 8.0 * i as f32, *y, x + 8.0 * i as f32, 172.0);
     }
-    g.sym("fuse_swdisc3", x, 188.0, 0, q, "", text);
-    g.sym("kwh3", x, 200.0, 0, meter, "", "");
+    g.sym("fuse_swdisc3", x, 176.0, 0, q, "", text);
+    g.sym("kwh3", x, 188.0, 0, meter, "", "");
     for i in 0..3 {
         let xi = x + 8.0 * i as f32;
-        g.w(xi, 192.0, xi, 196.0);
+        g.w(xi, 180.0, xi, 184.0);
     }
-    g.w(x + 24.0, 160.0, x + 24.0, 196.0);
+    g.w(x + 24.0, 160.0, x + 24.0, 184.0);
     let cable = format!("=MD-{cable}");
     for (i, core) in ["BN", "BK", "GY", "BU"].into_iter().enumerate() {
         let xi = x + 8.0 * i as f32;
         let name = format!("{}-{}", &cable[4..], ["L1", "L2", "L3", "N"][i]);
-        g.core(xi, 216.0, xi, 236.0, &cable, core).link(xi, 236.0, &name);
+        g.core(xi, 204.0, xi, 236.0, &cable, core).link(xi, 236.0, &name);
     }
-    g.sym("term_pe", x + 40.0, 220.0, 0, "=MD+MD-X2", &format!("PE{pe}"), "").w(x + 40.0, 168.0, x + 40.0, 216.0);
-    g.core(x + 40.0, 224.0, x + 40.0, 236.0, &cable, "GNYE").link(x + 40.0, 236.0, &format!("{}-PE", &cable[4..]));
+    g.sym("term_pe", x + 48.0, 196.0, 0, "=MD+MD-X2", &format!("PE{pe}"), "").w(x + 48.0, 168.0, x + 48.0, 192.0);
+    g.core(x + 48.0, 200.0, x + 48.0, 236.0, &cable, "GNYE").link(x + 48.0, 236.0, &format!("{}-PE", &cable[4..]));
 }
 
 /// Feeder Q3 with transformer-operated metering, the surge arrester of the main
@@ -156,16 +166,17 @@ pub(super) fn feeder_q3(prj: &mut Project, section: u64) {
         }
     }
     // Surge arrester type 1 + 2 between the conductors and PE, with remote signalling.
-    for (i, (x, l)) in [(40.0, "L1"), (48.0, "L2"), (56.0, "L3"), (64.0, "N")].into_iter().enumerate() {
+    // Clear of the cross references of the interruption points at the left edge.
+    for (i, (x, l)) in [(64.0, "L1"), (72.0, "L2"), (80.0, "L3"), (88.0, "N")].into_iter().enumerate() {
         let text = if i == 0 { "Surge protection" } else { "" };
         g.sym("spd", x, 80.0, 0, "-F10", "", text).pins(&[l, "PE"]).w(x, rails[i].0, x, 76.0);
         tap(&mut g, "35 mm²");
         g.w(x, 84.0, x, 92.0);
         tap(&mut g, "16 mm²");
     }
-    g.w(40.0, 92.0, 72.0, 92.0);
+    g.w(64.0, 92.0, 96.0, 92.0);
     tap(&mut g, "16 mm²");
-    g.w(72.0, 56.0, 72.0, 92.0);
+    g.w(96.0, 56.0, 96.0, 92.0);
     tap(&mut g, "16 mm²");
     // Q3: the outputs spread to the current transformers; the voltage taps before them.
     g.sym("fuse_swdisc3", 120.0, 72.0, 0, "-Q3", "", "Pumps\nNH2 3 x 80 A");
@@ -183,7 +194,8 @@ pub(super) fn feeder_q3(prj: &mut Project, section: u64) {
     g.path(&[(120.0, 96.0), (300.0, 96.0), (300.0, 180.0)]);
     g.path(&[(152.0, 100.0), (308.0, 100.0), (308.0, 180.0)]);
     g.path(&[(184.0, 104.0), (316.0, 104.0), (316.0, 180.0)]);
-    g.sym("fuse3", 300.0, 184.0, 0, "-F11", "", "Voltage taps");
+    // Its tag right of the N: left of it the secondaries run down.
+    g.sym("fuse3", 300.0, 184.0, 0, "-F11", "", "Voltage taps").tag_at(28.0, -3.0);
     g.sym("kwh3_ct", 252.0, 200.0, 0, "-P3", "", "");
     for x in [300.0, 308.0, 316.0] {
         g.w(x, 188.0, x, 196.0);
@@ -197,13 +209,15 @@ pub(super) fn feeder_q3(prj: &mut Project, section: u64) {
     }
     // To the pump cabinet +CC2.
     for (x, y, core, name) in [(120.0, 128.0, "BN", "L1"), (152.0, 152.0, "BK", "L2"), (184.0, 176.0, "GY", "L3")] {
-        g.core(x, y, x, 236.0, "=MD-W13", core).link(x, 236.0, &format!("W13-{name}"));
+        // 32 mm apart: their texts fit beside them.
+        g.core(x, y, x, 236.0, "=MD-W13", core).link(x, 236.0, &format!("W13-{name}")).flat();
     }
-    g.sym("term_n", 216.0, 220.0, 0, "=MD+MD-X2", "N3", "").w(216.0, 48.0, 216.0, 216.0);
-    g.core(216.0, 224.0, 216.0, 236.0, "=MD-W13", "BU").link(216.0, 236.0, "W13-N");
-    g.sym("term_pe", 232.0, 220.0, 0, "=MD+MD-X2", "PE3", "").w(232.0, 56.0, 232.0, 216.0);
-    g.core(232.0, 224.0, 232.0, 236.0, "=MD-W13", "GNYE").link(232.0, 236.0, "W13-PE");
-    g.text(200.0, 64.0, "-W13 NYY-J 5 x 35 to +CC2", 2.5);
+    // The terminals high enough for the texts of the points along the cores below them.
+    g.sym("term_n", 216.0, 196.0, 0, "=MD+MD-X2", "N3", "").w(216.0, 48.0, 216.0, 192.0);
+    g.core(216.0, 200.0, 216.0, 236.0, "=MD-W13", "BU").link(216.0, 236.0, "W13-N");
+    g.sym("term_pe", 232.0, 196.0, 0, "=MD+MD-X2", "PE3", "").w(232.0, 56.0, 232.0, 192.0);
+    g.core(232.0, 200.0, 232.0, 236.0, "=MD-W13", "GNYE").link(232.0, 236.0, "W13-PE");
+    g.text(240.0, 64.0, "-W13 NYY-J 5 x 35 to +CC2", 2.5);
 }
 
 /// Incoming terminals of a cabinet at y 36 (`l`: 3 phases or 1), from the interruption
@@ -246,13 +260,16 @@ pub(super) fn control_supply(prj: &mut Project, section: u64) {
     g.sym("heater", 200.0, 176.0, 0, "-E2", "", "Anti-condensation heater");
     g.path(&[(200.0, 180.0), (200.0, 196.0), (212.0, 196.0), (212.0, 104.0)]);
     // 24 V power supply on the backup output (=ESS+ACD-F13, 5.2.3).
+    // The cross references of the points beside them, clear of the rails above; the
+    // terminals far enough below them for the wire numbers.
     for (i, (x, name, key)) in [(280.0, "W23-L", "term"), (288.0, "W23-N", "term_n"), (296.0, "W23-PE", "term_pe")].into_iter().enumerate() {
-        g.link(x, 128.0, name).w(x, 128.0, x, 132.0);
-        g.sym(key, x, 136.0, 0, "-X1", ["1", "N", "PE"][i], "").w(x, 140.0, x, 156.0);
+        g.link(x, 128.0, name).xref_at(304.0 - x, -12.0 + 4.0 * i as f32).w(x, 128.0, x, 140.0);
+        g.sym(key, x, 144.0, 0, "-X1", ["1", "N", "PE"][i], "").w(x, 148.0, x, 156.0);
     }
     g.sym("psu", 280.0, 160.0, 0, "-T1", "", "24 V DC 10 A\nbacked up").pins(&["L", "N", "PE", "+", "-"]);
-    g.path(&[(280.0, 176.0), (280.0, 192.0)]).link(280.0, 192.0, "+24V");
-    g.path(&[(288.0, 176.0), (288.0, 184.0), (304.0, 184.0), (304.0, 192.0)]).link(304.0, 192.0, "0V");
+    // Their long lists of cross references below them.
+    g.path(&[(280.0, 176.0), (280.0, 192.0)]).link(280.0, 192.0, "+24V").xref_at(2.0, 10.0);
+    g.path(&[(288.0, 176.0), (288.0, 184.0), (304.0, 184.0), (304.0, 192.0)]).link(304.0, 192.0, "0V").xref_at(-22.0, 14.0);
     g.text(240.0, 214.0, "Control voltage from the backup output of the battery storage", 2.5);
 }
 
@@ -289,14 +306,19 @@ pub(super) fn plc(prj: &mut Project, section: u64) {
         (320.0, "=ESS+TR-K1", ["R1-C", "R1-NC", "R1-NO"], "I0.7", "I1.0", "Cerbo GX alarm"),
     ] {
         g.sym("co", x, 60.0, 2, tag, "", "").pins(&pins).mirror().w(x, 24.0, x, 56.0).w(x, 64.0, x, 80.0);
-        g.sym("plc_in", x, 84.0, 0, "-A2", a, &format!("{what}: fault"));
+        g.sym("plc_in", x, 84.0, 0, "-A2", a, &format!("{what}:\nfault"));
         g.path(&[(x + 4.0, 64.0), (x + 4.0, 70.0), (x + 40.0, 70.0), (x + 40.0, 80.0)]);
-        g.sym("plc_in", x + 40.0, 84.0, 0, "-A2", b, &format!("{what}: OK"));
+        g.sym("plc_in", x + 40.0, 84.0, 0, "-A2", b, &format!("{what}:\nOK"));
     }
-    g.sym("co", 160.0, 160.0, 2, "=PV+GAK-F4", "", "").pins(&["11", "12", "14"]).mirror();
-    g.path(&[(150.0, 24.0), (150.0, 156.0), (160.0, 156.0)]);
-    g.w(160.0, 164.0, 160.0, 180.0).sym("plc_in", 160.0, 184.0, 0, "-A2", "I1.1", "SPD PV string 2: fault");
-    g.path(&[(164.0, 164.0), (164.0, 170.0), (200.0, 170.0), (200.0, 180.0)]).sym("plc_in", 200.0, 184.0, 0, "-A2", "I1.2", "SPD PV string 2: OK");
+    // Fed at x 156, right of the function text of I0.3; the tags of both changeovers on
+    // their right, clear of that feed.
+    if let Some(s) = g.prj.pages[g.page].symbols.iter_mut().find(|s| s.tag == "=MD+MD-F10") {
+        s.tag_offset = Some(p(6.0, -8.0));
+    }
+    g.sym("co", 160.0, 160.0, 2, "=PV+GAK-F4", "", "").pins(&["11", "12", "14"]).mirror().tag_at(6.0, -8.0);
+    g.path(&[(156.0, 24.0), (156.0, 156.0), (160.0, 156.0)]);
+    g.w(160.0, 164.0, 160.0, 180.0).sym("plc_in", 160.0, 184.0, 0, "-A2", "I1.1", "SPD PV string 2:\nfault");
+    g.path(&[(164.0, 164.0), (164.0, 170.0), (200.0, 170.0), (200.0, 180.0)]).sym("plc_in", 200.0, 184.0, 0, "-A2", "I1.2", "SPD PV string 2:\nOK");
 
     // Digital outputs: the valve actuator, fault lamp and horn on the door.
     let page = sec_page(g.prj, section, "4", "PLC digital outputs", PageKind::Schematic, "CTL", "CC1");
@@ -307,7 +329,8 @@ pub(super) fn plc(prj: &mut Project, section: u64) {
     g.sym("term", 48.0, 160.0, 0, "-X3", "1", "").w(48.0, 164.0, 48.0, 196.0);
     g.sym("plc_out", 88.0, 120.0, 0, "-A3", "Q0.1", "Close valve").w(88.0, 124.0, 88.0, 156.0);
     g.sym("term", 88.0, 160.0, 0, "-X3", "2", "").path(&[(88.0, 164.0), (88.0, 180.0), (56.0, 180.0), (56.0, 196.0)]);
-    g.sym("actuator", 40.0, 200.0, 0, "=WAT+HR-MA1", "", "Remote controlled valve =WAT+HR-QM2");
+    // Its tag below the outputs, clear of its own feed on the left.
+    g.sym("actuator", 40.0, 200.0, 0, "=WAT+HR-MA1", "", "Remote controlled valve =WAT+HR-QM2").tag_at(6.0, 2.0);
     g.path(&[(40.0, 196.0), (40.0, 188.0), (32.0, 188.0), (32.0, 236.0)]);
     for (x, key, tag, addr, text) in [(160.0, "lamp", "-P1", "Q0.2", "Fault"), (200.0, "horn", "-P2", "Q0.3", "Alarm")] {
         g.sym("plc_out", x, 120.0, 0, "-A3", addr, text).w(x, 124.0, x, 196.0);

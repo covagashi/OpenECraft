@@ -272,7 +272,7 @@ Die Texte können aufrecht stehen, wie auf Zeichnungen, in denen die Punkte an d
 senkrechter Leiter entlang des Leiters beschriftet sind. *An senkrechtem Leiter entlang
 drehen* in den Eigenschaften macht das bei einem senkrechten Punkt (bei waagerechten
 Punkten ist das Feld abgeschaltet, ihre Texte laufen schon entlang des Leiters): Name und
-Querverweis in einer Zeile links des Leiters, von unten nach oben gelesen und vom
+Querverweis in einer Zeile rechts des Leiters, von unten nach oben gelesen und vom
 Anschlusspunkt aus zurücklaufend. Das Drehen stellt die Lage auf automatisch und verwirft
 von Hand platzierte Texte; wer danach eine andere Lage wählt, nimmt die Drehung zurück.
 Ein von Hand platzierter Text hat einen eigenen Winkel in Grad, gegen den Uhrzeigersinn
@@ -453,6 +453,12 @@ Kreisen, Bögen und Kreissektoren lassen sich eintippen, Größe und Umrissläng
 reale Länge je Millimeter auf der Seite: die Größen von Formen werden darin angezeigt und
 neue Bemaßungen messen darin, für einfache maßstäbliche Aufstellungspläne und Grundrisse.
 
+Kommandozeile / MCP: `add_shape` zeichnet eine Linie, ein Rechteck, einen Kreis, eine
+Ellipse, einen Bogen, einen Kreissektor, eine Polylinie oder ein Polygon mit seinen Punkten,
+Linienart (durchgezogen oder gestrichelt), Linienstärke, Farbe, Füllung und Ebene und gibt
+die ID zurück; `update_shape` ändert Punkte und Stift. Strichpunktiert zeichnet eine Form
+auf einer Ebene dieser Linienart.
+
 ## Leitungskreuzungen und T-Verbindungen
 
 Leitungen, die sich ohne Verbindung kreuzen, werden als einfache Kreuzung gezeichnet,
@@ -507,7 +513,9 @@ einer Funktion direkt neben einer desselben Betriebsmittels in derselben Zeile (
 Überspannungsableiter, die Pol für Pol gezeichnet sind) wird einmal gezeigt, an der
 ersten von ihnen, wie das Leistenkennzeichen
 einer Reihe von Klemmen und das Steckerkennzeichen einer Reihe von Steckerstiften und
--buchsen. Ein von Hand platzierter Kennzeichenblock bleibt, wo er ist.
+-buchsen; ebenso die Querverweise, die die erste auch zeigt (ein Hauptkontakt neben
+einem Hilfskontakt behält seine eigenen). Ein von Hand platzierter Kennzeichenblock
+bleibt, wo er ist.
 
 SPS-Ein- und -Ausgänge schreiben ihr Kartenkennzeichen und ihre Adresse in eigene
 Felder; ihr Kennzeichenblock enthält ihren Funktionstext und wird wie der der anderen

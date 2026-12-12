@@ -16,8 +16,11 @@ disconnector fitted with solid links (part subgroup `Solid link`, the isolation 
 and after the transformers of a metering) isolates only: it protects nothing, has no
 selectivity of its own and the current passes it; the load of a cable is the rated
 current of the part providing the function at its end (the motor operator on a
-circuit breaker, not the breaker). The current passes the primaries of current
-transformers. The line side of a device is the one facing the supply: the odd
+circuit breaker, not the breaker). The current passes the primaries of
+current transformers, and meters and generic functions by the pairs of
+connection points their function definition declares (*Current passes
+through*, `1:2 3:4 5:6 N:N'`); a transformer-operated meter declares none.
+The line side of a device is the one facing the supply: the odd
 designations (1, 3, 5), the even ones (2, 4, 6) of a device fed at them, such as a
 fuse switch turned over. A conductor that ends at a smaller protective device – a tap
 from a
@@ -34,7 +37,8 @@ busbar to a circuit breaker – is protected against overload by that device
   point (with its R/X) or from a transformer (rated power, uk, load losses, correction
   factor KT) and the network upstream (S''kQ); the cables from the supply to each
   protective device and on to the end of its circuit (through fuse switch
-  disconnectors and the primaries of current transformers); asynchronous motors on the
+  disconnectors, the primaries of current transformers, and direct energy
+  meters); asynchronous motors on the
   mains add ILR / IrM = 5 (or `Locked rotor current`) when they exceed 1 % of the
   supply's current. The protective devices of the mains with their time-current bands
   (IEC 60898-1 B / C / D / K / Z, motor protection class 10, gG / aM fuses, electronic
@@ -107,7 +111,11 @@ busbar to a circuit breaker – is protected against overload by that device
   device's air is too high, the command `temperature_rise` gives the factors;
 - *Load calculation*: motors, drives, heaters, power supplies and transformers of the
   mains with active / apparent power and current (`Power`, `Current`, `Power factor`,
-  `Efficiency`), the load of each protective device, demand with the rated diversity
+  `Efficiency`; a power supply rated in VA as apparent power), the load of
+  each protective device (its most loaded phase, each phase with the
+  diversity factor of its own loads; a load between two phases counts on
+  both, at the line-to-line voltage, also in the phase currents and the
+  unbalance), demand with the rated diversity
   factor of IEC 61439-1 (table 101) or a set factor, phase currents and unbalance, and
   the load budget of each 24 V power supply (`Coil power`, `Current consumption`);
   reports *Load calculation*, *Power supply load budget*;

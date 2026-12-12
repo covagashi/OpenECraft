@@ -224,3 +224,54 @@ fn a_floating_window_does_not_grow_by_itself() {
     }
     assert!(sizes.windows(2).all(|w| (w[1] - w[0]).abs().max_elem() < 1.0), "{sizes:?}");
 }
+
+#[test]
+fn an_edit_in_the_symbol_stays_open_and_is_one_step_when_the_gesture_ends() {
+    let (ctx, mut app) = app_with_symbols();
+    let (before, rev) = (app.session.prj.clone(), app.session.history.rev);
+    // Two frames of typing the name: one open edit.
+    for name in ["M", "Motor"] {
+        let mut u = app.session.prj.symbols[0].clone();
+        u.name = name.into();
+        open_symbol(&mut app.session, 0, u).unwrap();
+        frame(&mut app, &ctx);
+    }
+    assert!(app.session.has_open_ops());
+    assert_eq!(app.session.history.rev, rev, "nothing committed while typing");
+    assert!(app.session.commit(true));
+    assert_eq!(app.session.history.rev, rev + 1);
+    let after = app.session.prj.clone();
+    assert_eq!(after.symbols[0].name, "Motor");
+    app.session.undo();
+    assert_eq!(app.session.prj, before);
+    app.session.redo();
+    assert_eq!(app.session.prj, after);
+}
+
+#[test]
+fn an_edit_of_a_symbol_no_longer_there_is_refused_and_changes_nothing() {
+    let (_, mut app) = app_with_symbols();
+    let before = app.session.prj.clone();
+    let mut u = app.session.prj.symbols[0].clone();
+    u.key = "gone".into();
+    assert!(open_symbol(&mut app.session, 0, u).is_err());
+    let first = app.session.prj.symbols[0].clone();
+    assert!(open_symbol(&mut app.session, 7, first).is_err());
+    assert!(!app.session.has_open_ops());
+    assert_eq!(app.session.prj, before);
+}
+
+#[test]
+fn a_symbol_with_a_measure_that_is_not_a_number_is_drawn_without_writing() {
+    let (ctx, mut app) = app_with_symbols();
+    let mut prj = openecraft_core::model::Project::clone(&app.session.prj);
+    prj.symbols[0].prims.push(Prim::Line { a: p(f32::NAN, 0.0), b: p(1.0, 1.0), dashed: false });
+    app.replace_project(prj, None);
+    app.session.commit(true);
+    app.symed.sel = Some(app.session.prj.symbols[0].key.clone());
+    let (writes, rev) = (app.session.prj.writes(), app.session.history.rev);
+    frame(&mut app, &ctx);
+    frame(&mut app, &ctx);
+    assert!(!app.session.has_open_ops());
+    assert_eq!((app.session.prj.writes(), app.session.history.rev), (writes, rev));
+}
