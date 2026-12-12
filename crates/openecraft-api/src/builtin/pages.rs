@@ -729,7 +729,7 @@ fn list_cross_references(prj: &Project, a: &Args) -> Result<Value, String> {
     for (pi, page) in prj.pages.iter().enumerate().filter(|(pi, _)| selected_page.is_none_or(|p| p == *pi)) {
         for symbol in page.symbols.iter().filter(|s| selected_id.is_none_or(|id| id == s.id)) {
             let Some(def) = prj.symbol(&symbol.sym) else { continue };
-            let refs = openecraft_core::references::of_symbol(prj, &idx, pi, &def, symbol);
+            let refs = openecraft_core::references::shown(prj, &idx, pi, &def, symbol);
             rows.push(json!({"id":symbol.id,"page":page.name,"tag":symbol.tag,
                 "text":openecraft_core::references::text(&refs),
                 "references":refs.iter().map(|r|json!({"text":r.text,"page":r.page.map(|p|prj.pages[p].name.as_str())})).collect::<Vec<_>>() }));

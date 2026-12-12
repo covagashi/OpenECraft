@@ -20,7 +20,8 @@ impl Loc {
         format!("{}{}", structure::page_designation(page), crate::frame::reference(prj, self.page, self.pos))
     }
 
-    /// Cross reference as shown on page `from`: the designation is left out if both
+    /// Cross reference as shown on page `from` (without column outside the plot frame,
+    /// [`crate::frame::cross_reference_named`]): the designation is left out if both
     /// pages have the same; with [`XrefPage::LocalInSection`] the page is named by its
     /// number within the section if both pages are in the same section and no page
     /// has that number as its full name (a top-level page `19` beside `1.4.19`).
@@ -35,7 +36,7 @@ impl Loc {
             .then(|| crate::sections::local_name(prj, self.page))
             .filter(|n| !prj.pages.iter().any(|p| p.name == *n));
         let name = local.unwrap_or(page.name.as_str());
-        let reference = crate::frame::reference_named(prj, self.page, name, self.pos);
+        let reference = crate::frame::cross_reference_named(prj, self.page, name, self.pos);
         if full {
             format!("{}{reference}", structure::page_designation(page))
         } else {
@@ -44,7 +45,7 @@ impl Loc {
     }
 
     /// Schematic order: page, column, top to bottom, left to right.
-    fn order(&self, prj: &Project) -> (usize, usize, i64, i64) {
+    pub(crate) fn order(&self, prj: &Project) -> (usize, usize, i64, i64) {
         let col = crate::frame::of_page(prj, self.page).column_index(self.pos);
         (self.page, col, (self.pos.y * 10.0) as i64, (self.pos.x * 10.0) as i64)
     }

@@ -2572,7 +2572,7 @@ pub struct CrossRefs {
     #[serde(skip_serializing_if = "is_zero")]
     pub contact_image_form: ContactImageForm,
     /// A function lists only the first cross reference to the functions of each
-    /// representation type (the first main function, overview, device box), not all.
+    /// representation type (the first main function, device box), not all.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub first_only: bool,
 }

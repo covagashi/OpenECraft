@@ -622,8 +622,7 @@ fn draw_page_symbol(d: &mut dyn Draw, prj: &Project, idx: &Index, page_i: usize,
     } else {
         s.tag.clone()
     };
-    let shows = references::has_field(def, s) && references::display(prj, s) != references::Display::Never;
-    let reference_lines = if shows { references::of_symbol(prj, idx, page_i, def, s) } else { Vec::new() };
+    let reference_lines = if references::has_field(def, s) { references::shown(prj, idx, page_i, def, s) } else { Vec::new() };
     let property = |key: &str| if key == references::PROPERTY { references::text(&reference_lines) }
         else { crate::props::symbol_property_text(prj, page_i, s, key) };
     let picture = |source| part_picture::of(prj, s, source);
@@ -1253,10 +1252,7 @@ fn draw_wire_labels(d: &mut dyn Draw, prj: &Project, (nets, open): (&netlist::Ne
 }
 
 fn draw_placed_references(d: &mut dyn Draw, prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, s: &SymbolInst, pp: &PlacedProp) {
-    if references::display(prj, s) == references::Display::Never {
-        return;
-    }
-    for (i, r) in references::of_symbol(prj, idx, page_i, def, s).iter().enumerate() {
+    for (i, r) in references::shown(prj, idx, page_i, def, s).iter().enumerate() {
         let shown = if pp.name && i == 0 { format!("{}: {}", tr("Cross references"), r.text) } else { r.text.clone() };
         let q = s.pos + pp.offset + p(0., i as f32 * pp.size * 1.35);
         d.text(q, &shown, pp.size, pp.anchor, VAnchor::Middle, Ink::CrossRef);
@@ -1425,26 +1421,26 @@ fn block_references(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, 
     }
     let mut refs: Vec<(String, Option<usize>)> = Vec::new();
     let dev = idx.devices.get(&s.tag);
-    let n = references::per_type(prj);
     match def.func {
         Func::Aux(_) | Func::Auxiliary => match dev.map(|d| d.mains.as_slice()) {
             Some([]) | None => refs.push(("?".into(), None)),
-            Some(mains) => refs.extend(mains.iter().take(n).map(|m| (m.reference_from(prj, page_i), Some(m.page)))),
+            Some(mains) => refs.extend(references::per_type(prj, mains.iter()).into_iter().map(|m| (m.reference_from(prj, page_i), Some(m.page)))),
         },
         Func::Overview | Func::Plc => {
             if let Some(dev) = dev {
-                refs.extend(dev.mains.iter().take(n).map(|m| (m.reference_from(prj, page_i), Some(m.page))));
+                refs.extend(references::per_type(prj, dev.mains.iter()).into_iter().map(|m| (m.reference_from(prj, page_i), Some(m.page))));
             }
         }
         Func::Main { .. } if !s.box_role.is_device() => {
             if let Some(dev) = dev {
-                refs.extend(dev.mains.iter().filter(|m| m.page != page_i).take(n).map(|m| (m.reference_from(prj, page_i), Some(m.page))));
+                refs.extend(references::per_type(prj, dev.mains.iter().filter(|m| m.page != page_i)).into_iter().map(|m| (m.reference_from(prj, page_i), Some(m.page))));
             }
         }
         Func::Main { mirror: false } => {
             if let Some(dev) = dev {
                 let auxs = references::aux_order(prj, &s.tag, &dev.auxs);
-                refs.extend(auxs.iter().chain(&dev.plc_points).chain(dev.boxes.iter().filter(|b| b.page != page_i).take(n)).map(|a| (a.reference_from(prj, page_i), Some(a.page))));
+                let boxes = references::per_type(prj, dev.boxes.iter().filter(|b| b.page != page_i));
+                refs.extend(auxs.iter().chain(&dev.plc_points).chain(boxes).map(|a| (a.reference_from(prj, page_i), Some(a.page))));
             }
         }
         // Its contacts are in the contact image, its PLC points here.
@@ -1724,7 +1720,9 @@ fn row_text_width(t: &str) -> f32 {
 /// contact image) and, if the project says so, every other main function of a device.
 pub fn shows_contact_image(prj: &Project, def: &SymbolDef, s: &SymbolInst) -> bool {
     match def.func {
-        Func::Main { mirror } => !prj.xref.hide_contact_image && s.box_role.is_device() && (mirror || prj.xref.contact_image_devices),
+        Func::Main { mirror } => {
+            !prj.xref.hide_contact_image && s.box_role.is_device() && (mirror || prj.xref.contact_image_devices) && references::display(prj, s) != references::Display::Never
+        }
         _ => false,
     }
 }

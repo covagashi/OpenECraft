@@ -933,7 +933,7 @@ impl App {
                 }
                 let object = properties::Object::Device(edited.tag.clone());
                 let own = properties::stored(&self.session.prj, &object, openecraft_core::references::DEVICE_DISPLAY_PROPERTY).map(|v| v.into_owned()).unwrap_or_default();
-                if let Some(value) = super::xref_ui::display_row(ui, "devxref", &own, tr("Automatic")) {
+                if let Some(value) = super::xref_ui::display_row(ui, "devxref", &own, tr("Not set")) {
                     out.opens.push(Open::Property { object, key: openecraft_core::references::DEVICE_DISPLAY_PROPERTY.to_string(), value });
                 }
                 if let Some((ei, _)) = openecraft_core::panel::locate(&self.session.prj, &edited.tag) {

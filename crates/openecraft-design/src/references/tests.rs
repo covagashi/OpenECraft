@@ -227,9 +227,64 @@ fn a_function_outside_the_plot_frame_is_referred_to_without_column() {
     // The one outside still gets page and column of the one inside.
     let main = idx.devices["-K1"].mains[0].reference_from(&prj, 1);
     assert!(main.starts_with("/1.") && main.matches('.').count() == 2, "{main}");
-    // The column placeholder of an interruption point is empty there.
-    let column = Some(crate::frame::of_page(&prj, 1)).filter(|f| f.contains(p(-20., 60.)));
-    assert!(column.is_none());
+    // Lists of locations keep the column of the nearest one.
+    let location = idx.devices["-K1"].auxs[0].reference(&prj);
+    assert!(location.starts_with("/2.") && location.len() > 3, "{location}");
+    assert_eq!(location, crate::frame::reference(&prj, 1, p(-20., 60.)));
+}
+
+#[test]
+fn an_interruption_point_outside_the_plot_frame_has_no_column() {
+    let mut prj = interrupted();
+    prj.pages[1].symbols[0].pos = p(-20., 100.);
+    assert_eq!(shown(&prj), "=DIS+C1/3");
+    // Its column placeholder is empty and takes the separator along.
+    prj.xref.interruption_text = "{page}.{column}".into();
+    assert_eq!(shown(&prj), "3");
+    prj.pages[1].symbols[0].pos = p(20., 100.);
+    let column = crate::frame::of_page(&prj, 1).column_at(p(20., 100.)).unwrap();
+    assert_eq!(shown(&prj), format!("3.{column}"));
+}
+
+#[test]
+fn a_huge_part_count_does_not_stall_the_order() {
+    use openecraft_parts::{FnKind, FunctionTemplate};
+    let mut prj = contactor(&[("no", &["43", "44"], 60.), ("no", &["13", "14"], 80.)]);
+    prj.parts.push(crate::model::Part { number: "K".into(), functions: vec![FunctionTemplate::new(FnKind::No, "43 44")], ..Default::default() });
+    prj.devices.insert("-K1".into(), crate::model::DeviceData { parts: vec![crate::model::PartRef { number: "K".into(), count: u32::MAX, total: true }], ..Default::default() });
+    let started = std::time::Instant::now();
+    assert_eq!(aux_ids(&prj), [10, 11]);
+    assert!(started.elapsed().as_secs() < 2);
+}
+
+#[test]
+fn the_first_main_function_is_the_first_in_schematic_order() {
+    let mut prj = contactor(&[("no", &["13", "14"], 60.)]);
+    // Placed right to left: the one at the right comes first in the index.
+    prj.pages[0].symbols[0].pos = p(300., 60.);
+    prj.pages[0].symbols.push(SymbolInst { id: 2, sym: "coil".into(), tag: "-K1".into(), pos: p(40., 60.), ..Default::default() });
+    prj.xref.first_only = true;
+    let idx = Index::build(&prj);
+    let no = prj.symbol("no").unwrap();
+    let refs = of_symbol(&prj, &idx, 1, &no, &prj.pages[1].symbols[0]);
+    assert_eq!(refs.len(), 1);
+    assert_eq!(refs[0].text, crate::frame::reference(&prj, 0, p(40., 60.)));
+}
+
+#[test]
+fn the_display_switch_follows_the_property_chain() {
+    let mut prj = contactor(&[("no", &["13", "14"], 60.)]);
+    let s = prj.pages[1].symbols[0].clone();
+    prj.devices.insert("-K1".into(), crate::model::DeviceData::default());
+    prj.devices.get_mut("-K1").unwrap().values.insert(DEVICE_DISPLAY_PROPERTY.into(), "Always".into());
+    assert_eq!(display(&prj, &s), Display::Always);
+    // A project default of the function property comes before the device, as in the grid.
+    prj.property_db.project_defaults.insert(DISPLAY_PROPERTY.into(), "Never".into());
+    assert_eq!(display(&prj, &s), Display::Never);
+    prj.property_db.project_defaults.clear();
+    prj.devices.get_mut("-K1").unwrap().values.clear();
+    prj.property_db.project_defaults.insert(DEVICE_DISPLAY_PROPERTY.into(), "Never".into());
+    assert_eq!(display(&prj, &s), Display::Never);
 }
 
 #[test]

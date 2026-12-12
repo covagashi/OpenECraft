@@ -235,7 +235,9 @@ propiedades* de una función y en la pestaña *Dispositivo* de un dispositivo aj
 referencias: *Automático* como se dibujaba, *Nunca* ninguna, *Siempre* también las que
 ya muestra una función del mismo dispositivo justo al lado; una función sin valor
 propio toma el de su dispositivo (las propiedades `function.xref_display` y
-`device.xref_display`). Comandos: `set_cross_references --first_only`,
+`device.xref_display`, que también toman un valor de la definición de función o del
+proyecto). *Nunca* omite también la imagen de contactos de una función principal y la
+referencia cruzada de un punto de interrupción. Comandos: `set_cross_references --first_only`,
 `set_properties`.
 
 Las bobinas y los relés térmicos dibujan su imagen de contactos debajo del símbolo, a la

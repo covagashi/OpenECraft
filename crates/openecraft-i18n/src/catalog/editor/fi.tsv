@@ -1785,6 +1785,7 @@ Not saved, locked or changed by another user	Ei tallennettu, toinen käyttäjä 
 Not saved: sign in to the project server again. Your changes are kept.	Ei tallennettu: kirjaudu projektipalvelimelle uudelleen. Muutoksesi säilyvät.
 Not saved: the project server no longer opens this project. Keep working on a local copy to save your changes.	Ei tallennettu: projektipalvelin ei enää avaa tätä projektia. Jatka työtä paikallisella kopiolla tallentaaksesi muutoksesi.
 Not saved: the project session has ended. The project is being opened again with your changes; save again afterwards.	Ei tallennettu: projektin istunto on päättynyt. Projekti avataan uudelleen muutoksinesi; tallenna sen jälkeen uudelleen.
+Not set	Ei asetettu
 Not taken: the left button alone selects, draws and moves; hold a modifier or use another button.	Ei otettu: pelkkä vasen painike valitsee, piirtää ja siirtää; pidä muokkausnäppäin painettuna tai käytä toista painiketta.
 Not the shared project: changes are saved locally until it is opened on the project server again	Ei jaettu projekti: muutokset tallennetaan paikallisesti, kunnes se avataan uudelleen projektipalvelimella
 Not this time	Ei tällä kertaa

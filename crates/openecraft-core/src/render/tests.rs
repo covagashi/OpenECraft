@@ -908,6 +908,19 @@ fn the_display_switch_hides_or_shows_the_references_of_a_function() {
 }
 
 #[test]
+fn a_main_function_set_to_never_draws_no_contact_image() {
+    let mut prj = Project::default();
+    prj.pages[0].symbols.push(SymbolInst { id: 10, sym: "coil".into(), pos: p(100.0, 100.0), tag: "-K1".into(), ..Default::default() });
+    prj.pages[0].symbols.push(SymbolInst { id: 11, sym: "no".into(), pos: p(200.0, 100.0), tag: "-K1".into(), pins: vec!["13".into(), "14".into()], ..Default::default() });
+    let def = prj.symbol("coil").unwrap();
+    let image = |prj: &Project| contact_image(prj, &Index::build(prj), 0, &def, &prj.pages[0].symbols[0]);
+    assert!(image(&prj).is_some());
+    prj.pages[0].symbols[0].values.insert(references::DISPLAY_PROPERTY.into(), "Never".into());
+    assert!(image(&prj).is_none());
+    assert!(!shows_contact_image(&prj, &def, &prj.pages[0].symbols[0]));
+}
+
+#[test]
 fn the_display_switch_of_a_device_applies_to_its_functions_without_their_own() {
     let mut prj = surge_device();
     prj.devices.insert("-F1".into(), crate::model::DeviceData::default());

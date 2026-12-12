@@ -234,7 +234,9 @@ und im Reiter *Betriebsmittel* eines Geräts schaltet die Querverweise: *Automat
 wie bisher gezeichnet, *Nie* keine, *Immer* auch die, die eine Funktion desselben
 Geräts direkt daneben schon zeigt; eine Funktion ohne eigenen Wert übernimmt den ihres
 Geräts (die Eigenschaften `function.xref_display` und
-`device.xref_display`). Befehle: `set_cross_references --first_only`,
+`device.xref_display`, die auch einen Wert der Funktionsdefinition oder des Projekts
+übernehmen). *Nie* lässt auch den Kontaktspiegel einer Hauptfunktion und den
+Querverweis eines Unterbrechungspunkts weg. Befehle: `set_cross_references --first_only`,
 `set_properties`.
 
 Spulen und Motorschutzrelais zeichnen ihren Kontaktspiegel unter dem Symbol, rechts

@@ -346,4 +346,12 @@ fn the_reference_rules_are_set_by_commands() {
     run(&mut s, "set_properties", json!({ "object": "function:11", "values": { (references::DISPLAY_PROPERTY): "Always" } })).unwrap();
     let prj = s.project().unwrap();
     assert_eq!(references::display(prj, &prj.pages[0].symbols[0]), Display::Always);
+    // The listed references follow the switch as the drawing does.
+    let prj = s.project_mut().unwrap();
+    prj.pages[0].symbols.push(SymbolInst { id: 12, sym: "no".into(), tag: "-K1".into(), pins: vec!["13".into(), "14".into()], ..Default::default() });
+    run(&mut s, "set_properties", json!({ "object": "device:-K1", "values": { (references::DEVICE_DISPLAY_PROPERTY): "" } })).unwrap();
+    let listed = |s: &mut crate::builtin::testing::Session| run(s, "list_cross_references", json!({ "id": 12 })).unwrap()[0]["references"].as_array().unwrap().len();
+    assert_eq!(listed(&mut s), 1);
+    run(&mut s, "set_properties", json!({ "object": "function:12", "values": { (references::DISPLAY_PROPERTY): "Never" } })).unwrap();
+    assert_eq!(listed(&mut s), 0);
 }

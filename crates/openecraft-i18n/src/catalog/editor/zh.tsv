@@ -290,7 +290,7 @@ Automatic ({})	自动 ({})
 Automatic accessories	自动附件
 Automatic configuration	自动组态
 Automatic placement	自动放置
-Automatic: as the drawing decides; Never: no cross references; Always: also those the function beside it of the same device shows	自动：由图纸决定；从不：无交叉引用；总是：也显示同一设备相邻功能显示的引用
+Automatic: as the drawing decides; Never: no cross references; Always: also those the function beside it of the same device shows	自动：由图纸决定；从不：无交叉引用；始终：也显示同一设备相邻功能显示的引用
 Automatic: {}	自动：{}
 Average	平均
 Avoid:	避开：
@@ -1741,6 +1741,7 @@ Not on a wire	不在导线上
 Not placed	未放置
 Not saved yet	尚未保存
 Not saved, locked or changed by another user	未保存，已被其他用户锁定或更改
+Not set	未设置
 Not taken: the left button alone selects, draws and moves; hold a modifier or use another button.	未采用：仅左键用于选择、绘制和移动；请按住组合键或使用其他按键。
 Not the shared project: changes are saved locally until it is opened on the project server again	不是共享项目：在项目服务器上重新打开之前，更改将保存在本地
 Not this time	这次不安装

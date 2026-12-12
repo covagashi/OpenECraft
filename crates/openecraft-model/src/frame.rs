@@ -200,10 +200,11 @@ impl PlotFrame {
         self.column_labels.label(self.column_index(pos))
     }
 
-    /// Is a position inside the border of the frame (on it counts)?
-    pub fn contains(&self, pos: P) -> bool {
+    /// Column label of a position as a cross reference shows it: none outside the border
+    /// of the frame (on it counts as inside).
+    pub fn column_at(&self, pos: P) -> Option<String> {
         let b = self.border();
-        pos.x >= b.min.x && pos.x <= b.max.x && pos.y >= b.min.y && pos.y <= b.max.y
+        (pos.x >= b.min.x && pos.x <= b.max.x && pos.y >= b.min.y && pos.y <= b.max.y).then(|| self.column_of(pos))
     }
 
     pub fn row_of(&self, pos: P) -> String {
@@ -310,16 +311,21 @@ pub fn reference(prj: &Project, page_i: usize, pos: P) -> String {
     reference_named(prj, page_i, &prj.pages[page_i].name, pos)
 }
 
-/// [`reference`] with `page` in place of the page name. A position outside the plot
-/// frame has no column (nor row): `/3`.
+/// [`reference`] with `page` in place of the page name.
 pub fn reference_named(prj: &Project, page_i: usize, page: &str, pos: P) -> String {
     let x = &prj.xref;
     let frame = of_page(prj, page_i);
-    if !frame.contains(pos) {
-        return format!("{}{page}", x.prefix);
-    }
     let row = if x.row { format!("{}{}", x.separator, frame.row_of(pos)) } else { String::new() };
     format!("{}{page}{}{}{row}", x.prefix, x.separator, frame.column_of(pos))
+}
+
+/// [`reference_named`] as a cross reference shows it: a position outside the plot frame
+/// has no column (nor row), `/3`. Lists of locations keep the column of the nearest one.
+pub fn cross_reference_named(prj: &Project, page_i: usize, page: &str, pos: P) -> String {
+    if of_page(prj, page_i).column_at(pos).is_none() {
+        return format!("{}{page}", prj.xref.prefix);
+    }
+    reference_named(prj, page_i, page, pos)
 }
 
 #[cfg(test)]
