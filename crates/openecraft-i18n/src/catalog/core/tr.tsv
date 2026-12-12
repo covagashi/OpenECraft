@@ -509,6 +509,7 @@ Digital output module	Dijital çıkış modülü
 Dimmer (installation)	Dimmer (tesisat)
 Diodes and LEDs	Diyotlar ve LED'ler
 Directional valve	Yön kontrol valfi
+Directions of interruption points	Kesinti noktalarının yönleri
 Disconnect switch 3-pole (NFPA)	Ayırıcı şalter 3 kutuplu (NFPA)
 Disconnect terminal	Ayırıcı klemens
 Disconnection (s)	Açma (s)
@@ -942,7 +943,11 @@ Internal	Dahili
 Internal target	Dahili hedef
 International foot	Uluslararası fit
 Interruption direction	Kesinti yönü
+Interruption point '{}' comes from page {}, where no point of its name goes out	Kesinti noktası '{}' sayfa {} üzerinden geliyor, orada bu adda giden bir nokta yok
+Interruption point '{}' goes on at page {}, where no point of its name comes in	Kesinti noktası '{}' sayfa {} üzerinde devam ediyor, orada bu adda gelen bir nokta yok
 Interruption point '{}' has no counterpart	Kesinti noktası '{}' için karşılık yok
+Interruption point '{}' is set to incoming, but no earlier page has a point of its name	Kesinti noktası '{}' gelen olarak ayarlı, ancak önceki hiçbir sayfada bu adda bir nokta yok
+Interruption point '{}' is set to outgoing, but no later page has a point of its name	Kesinti noktası '{}' giden olarak ayarlı, ancak sonraki hiçbir sayfada bu adda bir nokta yok
 Invalid bend {}	Geçersiz büküm {}
 Invalid configuration: {}	Geçersiz yapılandırma: {}
 Invalid feedback: {}	Geçersiz geri bildirim: {}
@@ -1422,6 +1427,7 @@ Page designation	Sayfa tanımı
 Page designation (=A1+CAB1&EFS)	Sayfa tanımı (=A1+CAB1&EFS)
 Page name	Sayfa adı
 Page number	Sayfa numarası
+Page numbers used more than once	Birden fazla kullanılan sayfa numaraları
 Page order	Sayfa sırası
 Page property of the property database (by key)	Özellik veritabanının sayfa özelliği (anahtara göre)
 Page structure (=A1+CAB1)	Sayfa yapısı (=A1+CAB1)

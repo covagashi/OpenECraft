@@ -509,6 +509,7 @@ Digital output module	Модуль дискретних виходів
 Dimmer (installation)	Світлорегулятор (електроустановка)
 Diodes and LEDs	Діоди та світлодіоди
 Directional valve	Розподільник
+Directions of interruption points	Напрямки точок розриву
 Disconnect switch 3-pole (NFPA)	Роз’єднувач, 3-полюсний (NFPA)
 Disconnect terminal	Роз’єднувальна клема
 Disconnection (s)	Вимкнення (s)
@@ -942,7 +943,11 @@ Internal	Внутрішній
 Internal target	Внутрішня ціль
 International foot	Міжнародний фут
 Interruption direction	Напрямок розриву
+Interruption point '{}' comes from page {}, where no point of its name goes out	Точка розриву '{}' приходить зі сторінки {}, звідки не виходить жодна точка з її назвою
+Interruption point '{}' goes on at page {}, where no point of its name comes in	Точка розриву '{}' продовжується на сторінці {}, де не входить жодна точка з її назвою
 Interruption point '{}' has no counterpart	Точка розриву '{}' не має відповідника
+Interruption point '{}' is set to incoming, but no earlier page has a point of its name	Точку розриву '{}' задано як вхідну, але жодна попередня сторінка не має точки з її назвою
+Interruption point '{}' is set to outgoing, but no later page has a point of its name	Точку розриву '{}' задано як вихідну, але жодна наступна сторінка не має точки з її назвою
 Invalid bend {}	Недійсний згин {}
 Invalid configuration: {}	Недійсна конфігурація: {}
 Invalid feedback: {}	Недійсний зворотний зв’язок: {}
@@ -1422,6 +1427,7 @@ Page designation	Позначення сторінки
 Page designation (=A1+CAB1&EFS)	Позначення сторінки (=A1+CAB1&EFS)
 Page name	Назва сторінки
 Page number	Номер сторінки
+Page numbers used more than once	Номери сторінок, використані кілька разів
 Page order	Порядок сторінок
 Page property of the property database (by key)	Властивість сторінки з бази даних властивостей (за ключем)
 Page structure (=A1+CAB1)	Структура сторінки (=A1+CAB1)

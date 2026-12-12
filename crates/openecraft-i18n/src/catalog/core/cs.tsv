@@ -509,6 +509,7 @@ Digital output module	Modul digitálních výstupů
 Dimmer (installation)	Stmívač (instalace)
 Diodes and LEDs	Diody a LED
 Directional valve	Cestný ventil
+Directions of interruption points	Směry bodů přerušení
 Disconnect switch 3-pole (NFPA)	Odpojovač 3pólový (NFPA)
 Disconnect terminal	Rozpojovací svorka
 Disconnection (s)	Odpojení (s)
@@ -942,7 +943,11 @@ Internal	Interní
 Internal target	Interní cíl
 International foot	Mezinárodní stopa
 Interruption direction	Směr přerušení
+Interruption point '{}' comes from page {}, where no point of its name goes out	Bod přerušení '{}' přichází ze stránky {}, kde nevystupuje žádný bod jeho názvu
+Interruption point '{}' goes on at page {}, where no point of its name comes in	Bod přerušení '{}' pokračuje na stránce {}, kde nevstupuje žádný bod jeho názvu
 Interruption point '{}' has no counterpart	Bod přerušení '{}' nemá protějšek
+Interruption point '{}' is set to incoming, but no earlier page has a point of its name	Bod přerušení '{}' je nastaven jako vstupní, ale žádná dřívější stránka nemá bod jeho názvu
+Interruption point '{}' is set to outgoing, but no later page has a point of its name	Bod přerušení '{}' je nastaven jako výstupní, ale žádná pozdější stránka nemá bod jeho názvu
 Invalid bend {}	Neplatný ohyb {}
 Invalid configuration: {}	Neplatná konfigurace: {}
 Invalid feedback: {}	Neplatné zpětné hlášení: {}
@@ -1422,6 +1427,7 @@ Page designation	Označení stránky
 Page designation (=A1+CAB1&EFS)	Označení stránky (=A1+CAB1&EFS)
 Page name	Název stránky
 Page number	Číslo stránky
+Page numbers used more than once	Čísla stránek použitá vícekrát
 Page order	Pořadí stránek
 Page property of the property database (by key)	Vlastnost stránky z databáze vlastností (podle klíče)
 Page structure (=A1+CAB1)	Struktura stránky (=A1+CAB1)

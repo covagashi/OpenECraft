@@ -509,6 +509,7 @@ Digital output module	Modul de ieșiri digitale
 Dimmer (installation)	Variator de lumină (instalații)
 Diodes and LEDs	Diode și LED-uri
 Directional valve	Distribuitor
+Directions of interruption points	Direcțiile punctelor de întrerupere
 Disconnect switch 3-pole (NFPA)	Separator tripolar (NFPA)
 Disconnect terminal	Bornă cu separare
 Disconnection (s)	Deconectare (s)
@@ -942,7 +943,11 @@ Internal	Intern
 Internal target	Țintă internă
 International foot	Picior internațional
 Interruption direction	Direcția întreruperii
+Interruption point '{}' comes from page {}, where no point of its name goes out	Punctul de întrerupere '{}' vine de pe pagina {}, de unde nu iese niciun punct cu numele său
+Interruption point '{}' goes on at page {}, where no point of its name comes in	Punctul de întrerupere '{}' continuă pe pagina {}, unde nu intră niciun punct cu numele său
 Interruption point '{}' has no counterpart	Punctul de întrerupere '{}' nu are corespondent
+Interruption point '{}' is set to incoming, but no earlier page has a point of its name	Punctul de întrerupere '{}' este setat ca intrare, dar nicio pagină anterioară nu are un punct cu numele său
+Interruption point '{}' is set to outgoing, but no later page has a point of its name	Punctul de întrerupere '{}' este setat ca ieșire, dar nicio pagină ulterioară nu are un punct cu numele său
 Invalid bend {}	Îndoire nevalidă {}
 Invalid configuration: {}	Configurație nevalidă: {}
 Invalid feedback: {}	Confirmare nevalidă: {}
@@ -1422,6 +1427,7 @@ Page designation	Denumirea paginii
 Page designation (=A1+CAB1&EFS)	Denumirea paginii (=A1+CAB1&EFS)
 Page name	Nume pagină
 Page number	Număr pagină
+Page numbers used more than once	Numere de pagină folosite de mai multe ori
 Page order	Ordinea paginilor
 Page property of the property database (by key)	Proprietate de pagină din baza de date de proprietăți (după cheie)
 Page structure (=A1+CAB1)	Structura paginii (=A1+CAB1)
