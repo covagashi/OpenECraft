@@ -1052,14 +1052,18 @@ fn a_replaced_symbol_keeps_its_data_and_its_wires_follow_the_new_connection_poin
     assert_eq!(prj.pages[0].wires[0].b, p(60., 176.));
     assert_eq!(prj.pages[0].symbols[0].pins, ["DI0"]);
 
-    // A symbol with fewer connection points: the wire of the one it lacks stays open.
+    // A symbol with fewer connection points: the wire of the one it lacks stays open,
+    // and so does no source or target preset on it.
+    prj.pages[0].symbols[1].pin_ends = BTreeMap::from([(0, ConnectionEnd::Source), (1, ConnectionEnd::Target)]);
     replace_symbol(&mut prj, 0, 2, "plc_in").unwrap();
     assert_eq!((prj.pages[0].wires[1].b, prj.pages[0].wires[2].a), (a1, a2));
     assert_eq!(prj.pages[0].symbols[1].pins, ["A1"]);
-    // And one with more gets the designations of its new points.
+    assert_eq!(prj.pages[0].symbols[1].pin_ends, BTreeMap::from([(0, ConnectionEnd::Source)]));
+    // And one with more gets the designations of its new points, without the preset dropped before.
     prj.pages[0].symbols[1].pins[0] = "X1".into();
     replace_symbol(&mut prj, 0, 2, "coil").unwrap();
     assert_eq!(prj.pages[0].symbols[1].pins, ["X1", "A2"]);
+    assert_eq!(prj.pages[0].symbols[1].pin_ends.get(&1), None);
 
     assert!(replace_symbol(&mut prj, 0, 1, "nothing").is_err());
     assert!(replace_symbol(&mut prj, 0, 1, openecraft_core::symbols::DEVICE_BOX).is_err());

@@ -514,6 +514,7 @@ pub fn replace_symbol(prj: &mut Project, page: usize, id: u64, key: &str) -> Res
     s.pins.truncate(new.pins.len());
     s.pins.extend(new.pins.iter().skip(s.pins.len()).map(|pin| pin.label.to_string()));
     s.pin_placements.truncate(new.pins.len());
+    s.pin_ends.retain(|pin, _| *pin < new.pins.len());
     s.plc_bindings.retain(|index, _| *index < new.plc_channels.len());
     if new.func != Func::Terminal {
         s.level = None;
