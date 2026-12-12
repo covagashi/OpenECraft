@@ -1501,6 +1501,7 @@ impl Page {
             && self.wires.is_empty()
             && self.texts.is_empty()
             && self.drawn_counts()[..3].iter().all(|n| *n == 0)
+            && !self.drawn_unread()
             && self.conn_defs.is_empty()
             && self.cable_defs.is_empty()
             && self.junctions.is_empty()

@@ -348,6 +348,19 @@ Left for later: a load-time change is reported by `FolderGraphics::take_changed`
 loads in the background (`graphics_ready` without waiting); rebinding the pages a save wrote to their new files (an
 edited page stays loaded until the next open).
 
+As built (PR 8, after review): a drawing whose file cannot be read is never written without it: `Serialize` of the
+page fails (`.oec`, archives, a revision snapshot), as does its graphics file in the split files of any save but its
+own folder's (Save as, `.oecp`), naming the page and the file; a file damaged at the open has a `Summary::unread`
+(the page is not empty; its drawn IDs stay unknown until it is repaired). The session lets go only of drawings of
+the folder it saves to (`Session::drawings`) and only while their files hold what the folder last read or wrote
+(`GraphicsSource::holds`): after Save as the pages keep the drawings they loaded instead of a rebind (PR 9), and an
+undo across a save is not replaced by the file. The `Summary` holds the layers of the drawn items, so the layer lists
+load nothing and a rename loads only the pages it changes. The revision marks keep the changes of a drawing that
+differs from the release by the hashes of both sides (`revision::Drawn`): a refresh loads it again only when it
+changed. The load-time changes reach the user as a session note (`Session::take_notes`), once per file; a damaged
+graphics file of a deleted page stays while an undo step holds the page. Equality of two cells of one file is
+symmetric when either load failed.
+
 **PR 9 (M). Whole-project readers and Save as.** Exports, archives, the project comparison and the data check
 through `with_graphics` on jobs; Save as rebinding. Tests: exporting 5,000 pages keeps at most N graphics loaded, an
 archive of a folder with pages on disk equals the archive of the loaded project, Save as into a new folder then

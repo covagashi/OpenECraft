@@ -582,7 +582,7 @@ fn split_files(prj: &Project, last: Option<&Project>, present: Present, only: Op
                         kept.pages.extend([name, drawn]);
                     } else {
                         // Each file of the page is written only if its side changed.
-                        let gfx = Graphics::of(pg);
+                        let gfx = Graphics::of(pg)?;
                         if was.is_some_and(|was| graphics::engineering_eq(pg, was) && last_rows.as_ref().is_none_or(|last| rows.agree(last, pg))) {
                             kept.pages.insert(name);
                         } else {
@@ -593,7 +593,7 @@ fn split_files(prj: &Project, last: Option<&Project>, present: Present, only: Op
                             None => {
                                 kept.pages.insert(drawn);
                             }
-                            Some(gfx) if was.and_then(|was| Graphics::of(was)).is_some_and(|was| was == gfx) => {
+                            Some(gfx) if was.and_then(|was| Graphics::of(was).ok().flatten()).is_some_and(|was| was == gfx) => {
                                 kept.pages.insert(drawn);
                             }
                             // A page that had drawn content keeps its file ([`graphics::stay`]).

@@ -16,7 +16,7 @@
 
 use super::{cannot_read, Key, ProjectFolder, DOCUMENTS, SEEN};
 use crate::fsys::Fs;
-use crate::model::page_graphics::{DiskCell, Drawing, GraphicsSource};
+use crate::model::page_graphics::{DiskCell, Drawing, GraphicsSource, Summary};
 use crate::model::{Page, PageGraphics};
 use crate::storage::{self, graphics, stamps, Files, EMBEDDED};
 use std::collections::BTreeMap;
@@ -53,7 +53,7 @@ impl ProjectFolder {
             return;
         }
         let source = self.graphics();
-        let summaries = crate::parallel::par_map(&drawn.iter().collect::<Vec<_>>(), |(_, (_, content))| graphics::summary(content).unwrap_or_default());
+        let summaries = crate::parallel::par_map(&drawn.iter().collect::<Vec<_>>(), |(_, (_, content))| graphics::summary(content).unwrap_or_else(|_| Summary::unread()));
         let summaries: BTreeMap<u64, _> = drawn.keys().copied().zip(summaries).collect();
         for pg in &mut prj.pages {
             if let (Some((hash, _)), Some(summary)) = (drawn.get(&pg.id), summaries.get(&pg.id)) {
@@ -77,26 +77,28 @@ impl FolderGraphics {
     }
 
     /// Loads the pages on disk of the graphics file of `page` that are still held, before the
-    /// file is removed or written over.
-    pub(super) fn keep(&self, page: u64) {
+    /// file is removed or written over. False when one of them cannot read it: a damaged file
+    /// of a page still held (an undo of its delete) is not removed, so that it can be repaired.
+    pub(super) fn keep(&self, page: u64) -> bool {
         let held: Vec<Arc<DiskCell>> = {
             let mut cells = self.cells.lock().unwrap_or_else(|e| e.into_inner());
             let list = cells.entry(page).or_default();
             list.retain(|cell| cell.strong_count() > 0);
             list.iter().filter_map(Weak::upgrade).collect()
         };
+        let mut readable = true;
         for cell in held {
             cell.load();
+            readable &= cell.failed().is_none();
         }
+        readable
     }
 
     /// [`FolderGraphics::keep`] before the file `name` (in the store) is removed or written:
-    /// for a graphics file.
-    pub(super) fn before_change(&self, name: &str) {
+    /// for a graphics file. False: the file stays ([`FolderGraphics::keep`]).
+    pub(super) fn before_change(&self, name: &str) -> bool {
         let page = graphics::page_file(name).and_then(|page| page.strip_prefix("pages/")?.strip_suffix(".json")?.parse().ok());
-        if let Some(page) = page {
-            self.keep(page);
-        }
+        page.is_none_or(|page| self.keep(page))
     }
 
     /// Notes what the folder now holds of `rel` (read by a load): the save takes it as read.
@@ -144,13 +146,26 @@ impl GraphicsSource for FolderGraphics {
         };
         if now != hash {
             self.seen(&rel, content.as_deref());
-            self.changed.lock().unwrap_or_else(|e| e.into_inner()).push(rel);
+            let mut changed = self.changed.lock().unwrap_or_else(|e| e.into_inner());
+            if !changed.contains(&rel) {
+                changed.push(rel);
+            }
         }
         Ok((drawing, now))
     }
 
     fn file_hash(&self, g: PageGraphics<'_>) -> Option<String> {
         storage::graphics_file(g).ok().map(|file| stamps::hash(&file))
+    }
+
+    // The folder's record of the file: what it last read or wrote of it.
+    fn holds(&self, page: u64, hash: &str) -> bool {
+        let Ok(all) = SEEN.lock() else { return true };
+        let Some(seen) = all.get(&self.key) else { return true };
+        match seen.stamps.get(&graphics::path(page)) {
+            Some(stamp) => stamp.hash == hash,
+            None => hash.is_empty(),
+        }
     }
 
     fn register(&self, cell: &Arc<DiskCell>) {

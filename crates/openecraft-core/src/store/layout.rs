@@ -969,10 +969,9 @@ impl ProjectFolder {
                             Some(_) => fs.read(&path).is_ok_and(|old| seen.holds(&rel, &old)),
                             None => false,
                         };
-                    if known {
-                        drawing.before_change(&rel);
-                    }
-                    if known && fs.remove_file(&path).is_ok() {
+                    // A damaged graphics file of a page still held stays (`drawn`).
+                    let removable = known && drawing.before_change(&rel);
+                    if removable && fs.remove_file(&path).is_ok() {
                         seen.remove(&rel);
                         saved.changed += 1;
                     } else if known {
@@ -1077,12 +1076,13 @@ impl ProjectFolder {
             let rel = disk_name(name);
             let path = dir.join(&rel);
             let known = same.contains(&rel) || fs.read(&path).is_ok_and(|old| seen.holds(&rel, &old));
-            if known {
-                drawing.before_change(&rel);
-            }
-            if known && fs.remove_file(&path).is_ok() {
+            // A damaged graphics file of a page still held stays (`drawn`).
+            let removable = known && drawing.before_change(&rel);
+            if removable && fs.remove_file(&path).is_ok() {
                 seen.remove(&rel);
                 saved.changed += 1;
+            } else if known && !removable {
+                continue;
             } else if fs.is_file(&path) {
                 saved.foreign += 1;
             }
@@ -1740,6 +1740,11 @@ impl ProjectFolderStore {
     /// [`ProjectFolderStore::open`] on the file system `fs`.
     pub fn open_in(fs: &Fs, manifest: &Path) -> Result<ProjectFolderStore, String> {
         Ok(ProjectFolderStore { folder: ProjectFolder::open_in(fs, manifest)?, revision: 0, last: Saved::default() })
+    }
+
+    /// The source of the drawings of the pages this folder keeps on disk ([`FolderGraphics`]).
+    pub fn graphics(&self) -> std::sync::Arc<FolderGraphics> {
+        self.folder.graphics()
     }
 
     /// Writes `prj` into the new or empty folder of `manifest` and opens it.

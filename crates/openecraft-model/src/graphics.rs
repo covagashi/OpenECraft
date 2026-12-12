@@ -108,11 +108,15 @@ pub enum GraphicKind {
 
 /// Layer of a graphic item; None for symbols, wires and the other electrical items.
 pub fn item_layer(page: &Page, id: u64) -> Option<&str> {
-    if let Some(s) = page.graphics().shapes().iter().find(|s| s.id == id) {
-        return Some(&s.layer);
-    }
+    // A page on disk is loaded only when one of its drawn items has the ID.
     if let Some(t) = page.texts.iter().find(|t| t.id == id) {
         return Some(&t.layer);
+    }
+    if !page.may_hold_drawn(id) {
+        return None;
+    }
+    if let Some(s) = page.graphics().shapes().iter().find(|s| s.id == id) {
+        return Some(&s.layer);
     }
     if let Some(d) = page.graphics().dimensions().iter().find(|d| d.id == id) {
         return Some(&d.layer);
@@ -120,18 +124,18 @@ pub fn item_layer(page: &Page, id: u64) -> Option<&str> {
     page.graphics().images().iter().find(|i| i.id == id).map(|i| i.layer.as_str())
 }
 
-/// All layers of the project: the defined ones followed by names only used by items.
+/// All layers of the project: the defined ones followed by names only used by items. The
+/// drawn items' layers come from the pages without loading them (`Page::drawn_layers`).
 pub fn layer_names(prj: &Project) -> Vec<String> {
     let mut v: Vec<String> = prj.layers.iter().map(|l| l.name.clone()).collect();
     for pg in &prj.pages {
-        let used = pg
-            .graphics()
-            .shapes()
+        let [shapes, dimensions, images] = pg.drawn_layers();
+        let used = shapes
             .iter()
-            .map(|s| &s.layer)
+            .map(|(l, _)| l)
             .chain(pg.texts.iter().map(|t| &t.layer))
-            .chain(pg.graphics().dimensions().iter().map(|d| &d.layer))
-            .chain(pg.graphics().images().iter().map(|i| &i.layer));
+            .chain(dimensions.iter().map(|(l, _)| l))
+            .chain(images.iter().map(|(l, _)| l));
         for l in used {
             if !l.is_empty() && !v.contains(l) {
                 v.push(l.clone());
@@ -146,13 +150,13 @@ fn for_each_layer_field(prj: &mut Project, mut f: impl FnMut(&mut String)) {
         pg.texts.iter_mut().for_each(|t| f(&mut t.layer));
         // The drawn lists are read first: only a page whose layers change takes its drawing
         // for the edit (a page on disk is not copied and written again for nothing).
+        // The layers are known without loading (`Page::drawn_layers`).
         let mut changes = |layer: &String| {
             let mut new = layer.clone();
             f(&mut new);
             new != *layer
         };
-        let g = pg.graphics();
-        if !(g.shapes().iter().any(|s| changes(&s.layer)) || g.dimensions().iter().any(|d| changes(&d.layer)) || g.images().iter().any(|i| changes(&i.layer))) {
+        if !pg.drawn_layers().iter().flatten().any(|(layer, _)| changes(layer)) {
             continue;
         }
         pg.graphics_mut().shapes_mut().iter_mut().for_each(|s| f(&mut s.layer));
@@ -234,16 +238,11 @@ pub fn remove_layer(prj: &mut Project, name: &str) {
     });
 }
 
-/// Number of items on a layer (all pages).
+/// Number of items on a layer (all pages), without loading drawings.
 pub fn layer_count(prj: &Project, name: &str) -> usize {
     prj.pages
         .iter()
-        .map(|pg| {
-            pg.graphics().shapes().iter().filter(|s| s.layer == name).count()
-                + pg.texts.iter().filter(|t| t.layer == name).count()
-                + pg.graphics().dimensions().iter().filter(|d| d.layer == name).count()
-                + pg.graphics().images().iter().filter(|i| i.layer == name).count()
-        })
+        .map(|pg| pg.texts.iter().filter(|t| t.layer == name).count() + pg.drawn_layers().iter().flatten().filter(|(l, _)| l == name).map(|(_, n)| n).sum::<usize>())
         .sum()
 }
 

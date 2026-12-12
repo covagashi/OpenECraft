@@ -165,5 +165,11 @@ fn the_revision_marks_compare_drawings_by_hash() {
         assert!(marks.iter().any(|m| m.changes.iter().any(|c| c.what == "Graphic")), "{name}: {marks:?}");
         assert_eq!(revision::pending(&drawn), marks, "{name}");
         assert_eq!(source.loads.load(Ordering::SeqCst), 1, "{name}: only the changed drawing is loaded");
+        // Later refreshes (an edit of another page) take the changes of that drawing as compared.
+        let mut later = drawn.clone();
+        later.pages[1].name.push_str(" (later)");
+        assert!(revision::pending(&later).iter().any(|m| m.changes.iter().any(|c| c.what == "Graphic")), "{name}");
+        assert_eq!(revision::pending(&drawn), marks, "{name}");
+        assert_eq!(source.loads.load(Ordering::SeqCst), 1, "{name}: the changed drawing is loaded once");
     }
 }

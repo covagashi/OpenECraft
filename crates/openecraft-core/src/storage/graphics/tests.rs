@@ -69,7 +69,7 @@ fn every_example_writes_the_same_files_through_the_accessors() {
             assert!(!pg.has_graphics());
             pg.graphics_mut().assign(from.graphics());
             assert_eq!(from.with_graphics(|g| g.is_empty()), !from.has_graphics());
-            assert_eq!(Graphics::of(from).map(|g| canonical(&g).unwrap()), Some(canonical(&Graphics::from(pg.graphics())).unwrap()));
+            assert_eq!(Graphics::of(from).unwrap().map(|g| canonical(&g).unwrap()), Some(canonical(&Graphics::from(pg.graphics())).unwrap()));
         }
         assert!(copy.to_json() == prj.to_json(), "{}", prj.info.name);
         assert!(split(&copy).unwrap() == split(&prj).unwrap(), "{}", prj.info.name);
@@ -88,7 +88,7 @@ fn the_save_reads_graphics_without_loading_them() {
     let save = code(include_str!("../../storage.rs"), "fn split_files(");
     assert!(save.contains("Graphics::of("));
     let of = code(include_str!("../graphics.rs"), "pub(crate) fn of(");
-    assert!(of.contains("(!pg.graphics_stay()).then("), "{of}");
+    assert!(of.contains("if pg.graphics_stay() {\n            return Ok(None);"), "{of}");
     for loading in [".graphics()", ".graphics_mut()", ".with_graphics(", ".graphics_ready("] {
         assert!(!save.contains(loading), "{loading} in the save");
     }

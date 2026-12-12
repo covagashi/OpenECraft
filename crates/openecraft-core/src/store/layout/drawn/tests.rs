@@ -99,6 +99,9 @@ fn a_graphics_file_changed_after_the_open_is_taken_and_reported() {
     theirs.pages[0].graphics_mut().shapes_mut().push(Shape { id, ..Default::default() });
     let path = file(&manifest, prj.pages[0].id);
     fs.write(&path, &crate::storage::graphics_file(theirs.pages[0].graphics()).unwrap()).unwrap();
+    // Exports read it before the page is shown: it is noted once.
+    loaded.pages[0].with_graphics(|_| ());
+    loaded.pages[0].with_graphics(|_| ());
     assert_eq!(loaded.pages[0].graphics().shapes().len(), 2, "the page takes the file");
     let source = graphics_of(&store);
     assert_eq!(source.take_changed(), [graphics::path(prj.pages[0].id)]);
@@ -140,6 +143,7 @@ fn a_damaged_graphics_file_is_never_written_over() {
     let loaded = store.load().unwrap().project;
     assert!(loaded.pages[0].graphics().is_empty());
     assert!(loaded.pages[0].graphics_failed().is_some_and(|e| e.contains(&graphics::path(prj.pages[0].id))));
+    assert!(loaded.pages[0].graphics_on_disk().is_some_and(|cell| cell.summary().unread), "what it holds is not known");
     // An edit of its engineering and of its drawing, saved both ways, leaves the file.
     let mut edited = loaded.clone();
     edited.pages[0].name.push_str(" (edited)");
@@ -210,4 +214,56 @@ fn the_open_cache_keeps_the_drawings_on_disk_too() {
     assert!(loaded.project.pages.iter().all(|pg| pg.graphics_if_loaded().is_none()));
     assert_eq!(folder.graphics().loaded(), 0);
     assert!(loaded.project == prj);
+}
+
+#[test]
+fn a_drawing_that_cannot_be_read_fails_a_copy_instead_of_writing_it_empty() {
+    let prj = drawn_project();
+    let fs: Fs = fsys::MemoryFs::shared();
+    let manifest = PathBuf::from("/mem/damaged-copy/plant/Plant.oecproj");
+    ProjectFolder::create_at_in(&fs, &manifest, &prj).unwrap();
+    let path = file(&manifest, prj.pages[0].id);
+    fs.write(&path, b"{\"shapes\": [{\"id\": ").unwrap();
+    let loaded = ProjectFolderStore::open_in(&fs, &manifest).unwrap().load().unwrap().project;
+    let copy = PathBuf::from("/mem/damaged-copy/other/Plant.oecproj");
+    let saved = ProjectFolder::create_at_in(&fs, &copy, &loaded);
+    assert!(saved.is_err_and(|e| e.contains(&graphics::path(prj.pages[0].id))), "Save as");
+    assert!(crate::storage::split(&loaded).is_err(), "other files of split pages");
+    assert!(serde_json::to_string(&loaded).is_err(), ".oec");
+    // Its own folder still saves: the file stays as it is.
+    ProjectFolder::open_in(&fs, &manifest).unwrap().save(&loaded).unwrap();
+    assert_eq!(fs.read(&path).unwrap(), b"{\"shapes\": [{\"id\": ");
+}
+
+#[test]
+fn a_drawing_its_folder_wrote_again_since_its_load_stays_loaded() {
+    let (_, _, mut store, loaded) = opened(&drawn_project());
+    let source: Arc<dyn GraphicsSource> = graphics_of(&store);
+    loaded.pages[0].graphics();
+    loaded.pages[1].graphics();
+    let mut edited = loaded.clone();
+    edited.pages[0].graphics_mut().shapes_mut().push(Shape { id: 999_999, ..Default::default() });
+    commit(&mut store, &loaded, &edited);
+    // An undo across that save holds the drawing before it: read again, the file would replace it.
+    let mut undone = loaded.clone();
+    assert!(!undone.pages[0].unload_graphics(&source), "its file holds the edit now");
+    assert!(undone.pages[1].unload_graphics(&source), "an unchanged drawing goes");
+}
+
+#[test]
+fn a_damaged_graphics_file_of_a_deleted_page_stays_while_the_page_is_held() {
+    let prj = drawn_project();
+    let fs: Fs = fsys::MemoryFs::shared();
+    let manifest = PathBuf::from("/mem/damaged-deleted/plant/Plant.oecproj");
+    ProjectFolder::create_at_in(&fs, &manifest, &prj).unwrap();
+    let path = file(&manifest, prj.pages[0].id);
+    fs.write(&path, b"{\"shapes\": [{\"id\": ").unwrap();
+    let mut store = ProjectFolderStore::open_in(&fs, &manifest).unwrap();
+    let loaded = store.load().unwrap().project;
+    let mut deleted = loaded.clone();
+    deleted.pages.remove(0);
+    commit(&mut store, &loaded, &deleted);
+    assert!(fs.is_file(&path), "the undo step still holds the page");
+    ProjectFolder::open_in(&fs, &manifest).unwrap().save(&deleted).unwrap();
+    assert_eq!(fs.read(&path).unwrap(), b"{\"shapes\": [{\"id\": ", "a whole save keeps it too");
 }

@@ -2951,3 +2951,76 @@ fn a_held_copy_is_given_back_only_while_the_project_is_unchanged() {
         assert!(held.take(&s.prj).is_none());
     }
 }
+
+/// A folder of 40 pages with a line drawn on each, opened in a session (plan 3.27, section 6).
+fn drawn_folder(tag: &str) -> (std::path::PathBuf, std::path::PathBuf, Session) {
+    let dir = std::env::temp_dir().join(format!("openecraft-session-{tag}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let mut prj = demo_project();
+    while prj.pages.len() < 40 {
+        let id = prj.new_id();
+        prj.pages.push(Page::new(id, &format!("{id}"), "", PageKind::Schematic));
+    }
+    for i in 0..prj.pages.len() {
+        let id = prj.new_id();
+        prj.pages[i].graphics_mut().shapes_mut().push(openecraft_core::model::Shape { id, ..Default::default() });
+    }
+    ProjectFolder::create(&dir.join("a"), &prj).unwrap();
+    let manifest = manifest_in(&dir.join("a"));
+    let mut s = open_folder(&manifest);
+    s.attach_store();
+    (dir, manifest, s)
+}
+
+/// Shows the pages `pages` one after the other, as the editor does.
+fn show(s: &mut Session, pages: impl IntoIterator<Item = usize>) {
+    for page in pages {
+        s.page = page;
+        s.prj.pages[page].graphics();
+        s.keep_shown_drawings();
+    }
+}
+
+#[test]
+fn the_pages_shown_last_keep_their_drawings_in_the_project_and_its_history() {
+    let (_dir, _manifest, mut s) = drawn_folder("drawn-recent");
+    assert!(s.prj.pages.iter().all(|pg| pg.graphics_if_loaded().is_none()), "the open loads no drawing");
+    show(&mut s, 0..=openecraft_core::model::RecentPages::DESKTOP);
+    assert!(s.prj.pages[0].graphics_if_loaded().is_none(), "the first page left the list");
+    assert!(s.history.committed().pages[0].graphics_if_loaded().is_none(), "in the history too");
+    assert!(s.prj.pages[1..=openecraft_core::model::RecentPages::DESKTOP].iter().all(|pg| pg.graphics_if_loaded().is_some()));
+    assert!(s.prj.pages[openecraft_core::model::RecentPages::DESKTOP + 1..].iter().all(|pg| pg.graphics_if_loaded().is_none()), "pages not shown stay on disk");
+}
+
+#[test]
+fn drawings_saved_into_another_folder_are_not_read_again_from_the_first() {
+    let (dir, manifest, mut s) = drawn_folder("drawn-save-as");
+    // Save as: the session takes the new folder (`App::saved`).
+    ProjectFolder::create(&dir.join("b"), &s.prj).unwrap();
+    let copy = manifest_in(&dir.join("b"));
+    s.file_name = Some(copy.display().to_string());
+    s.attach_store();
+    show(&mut s, 0..=openecraft_core::model::RecentPages::DESKTOP);
+    // The first folder goes (deleted, or another branch checked out in it).
+    let page = s.prj.pages[0].id;
+    std::fs::remove_file(manifest.parent().unwrap().join(openecraft_core::storage::graphics::path(page))).unwrap();
+    assert_eq!(s.prj.pages[0].graphics().shapes().len(), 1, "the page keeps its drawing");
+}
+
+fn manifest_in(dir: &std::path::Path) -> std::path::PathBuf {
+    std::fs::read_dir(dir).unwrap().flatten().map(|e| e.path()).find(|p| layout::is_manifest(p)).unwrap()
+}
+
+#[test]
+fn a_drawing_another_program_changed_is_noted_once_its_page_is_shown() {
+    let (_dir, manifest, mut s) = drawn_folder("drawn-changed");
+    let page = s.prj.pages[1].id;
+    let empty = openecraft_core::storage::graphics_file(Page::default().graphics()).unwrap();
+    std::fs::write(manifest.parent().unwrap().join(openecraft_core::storage::graphics::path(page)), empty).unwrap();
+    show(&mut s, [1]);
+    assert!(s.prj.pages[1].graphics().is_empty(), "the page shows the file as it is");
+    let notes = s.take_notes();
+    assert!(notes.len() == 1 && notes[0].contains("drawings of 1 pages"), "{notes:?}");
+    show(&mut s, [2, 1]);
+    assert!(s.take_notes().is_empty(), "noted once");
+}

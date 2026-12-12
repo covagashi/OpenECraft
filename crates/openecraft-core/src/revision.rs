@@ -200,7 +200,7 @@ fn mid(a: P, b: P) -> P {
 
 /// Item level differences between two page lists (matched by page and item ids).
 pub fn compare(old: &[Page], new: &[Page]) -> Vec<PageChanges> {
-    compare_drawn(old, new, &mut drawn_hash)
+    compare_drawn(old, new, &mut Drawn::default())
 }
 
 /// The hash of the graphics file of `pg` in the source of `by` (as a save writes it): that of its
@@ -212,23 +212,64 @@ pub fn drawn_hash(pg: &Page, by: &DiskCell) -> Option<String> {
     }
 }
 
-/// [`compare`] with `old_hash` giving [`drawn_hash`] of the old pages: where either page of a
-/// pair has its drawing on disk, the drawings are compared by hash and loaded only when they
-/// differ (plan 3.27, section 6: the revision marks load no drawing that is the release's).
-pub fn compare_drawn(old: &[Page], new: &[Page], old_hash: &mut dyn FnMut(&Page, &DiskCell) -> Option<String>) -> Vec<PageChanges> {
+/// What [`compare_drawn`] keeps between calls on the same released pages: the [`drawn_hash`] of
+/// each old page, and the changes of the drawn lists of each page by the hashes of both sides,
+/// so that a drawing on disk that differs from the release is loaded once, not at every call.
+#[derive(Default)]
+pub struct Drawn {
+    old: BTreeMap<u64, Option<String>>,
+    diffs: BTreeMap<u64, (String, String, Arc<DrawnDiff>)>,
+}
+
+/// The changes of the drawn lists of a page.
+#[derive(Default)]
+pub struct DrawnDiff {
+    document_changed: bool,
+    refs_changed: bool,
+    shape_changes: Vec<Change>,
+    dimension_changes: Vec<Change>,
+    image_changes: Vec<Change>,
+}
+
+fn drawn_diff(og: PageGraphics<'_>, ng: PageGraphics<'_>) -> DrawnDiff {
+    let mut d = DrawnDiff { document_changed: og.document() != ng.document(), refs_changed: og.ref_drawings() != ng.ref_drawings(), ..Default::default() };
+    let shape = Kind { what: "Graphic", id: &|s: &Shape| s.id, describe: &|s: &Shape| (String::new(), mid(s.a, s.b)), details: &no_details };
+    diff(og.shapes(), ng.shapes(), &shape, &mut d.shape_changes);
+    let dim = Kind { what: "Dimension", id: &|d: &Dimension| d.id, describe: &|d: &Dimension| (d.text.clone(), mid(d.a, d.b)), details: &no_details };
+    diff(og.dimensions(), ng.dimensions(), &dim, &mut d.dimension_changes);
+    let image = Kind { what: "Image", id: &|i: &ImageItem| i.id, describe: &|i: &ImageItem| (i.file.name.clone(), mid(i.a, i.b)), details: &no_details };
+    diff(og.images(), ng.images(), &image, &mut d.image_changes);
+    d
+}
+
+/// [`compare`] keeping what `drawn` holds: where either page of a pair has its drawing on disk,
+/// the drawings are compared by hash and loaded only when they differ and their changes are not
+/// in `drawn` yet (plan 3.27, section 6: the revision marks load no drawing that is the
+/// release's, and one that differs once).
+pub fn compare_drawn(old: &[Page], new: &[Page], drawn: &mut Drawn) -> Vec<PageChanges> {
     let mut out = Vec::new();
-    let empty = Page::default();
     for (i, n) in new.iter().enumerate() {
         let mut changes = Vec::new();
         match old.iter().find(|o| o.id == n.id) {
             None => changes.push(Change { kind: ChangeKind::Added, what: "Page", id: n.id, label: n.description.clone(), pos: p(0.0, 0.0), details: Vec::new() }),
             Some(o) => {
-            let on_disk = |pg: &Page| pg.graphics_if_loaded().is_none();
-            let by = n.graphics_on_disk().or(o.graphics_on_disk()).filter(|_| on_disk(o) || on_disk(n));
-            let same = by.is_some_and(|by| old_hash(o, by).is_some_and(|h| Some(h) == drawn_hash(n, by)));
-            // The drawn lists through `with_graphics` (a comparison of the whole project), of
-            // drawings that may differ.
-            let mut body = |og: PageGraphics<'_>, ng: PageGraphics<'_>| {
+                let on_disk = |pg: &Page| pg.graphics_if_loaded().is_none();
+                let by = n.graphics_on_disk().or(o.graphics_on_disk()).filter(|_| on_disk(o) || on_disk(n));
+                let hashes = by.and_then(|by| Some((drawn.old.entry(o.id).or_insert_with(|| drawn_hash(o, by)).clone()?, drawn_hash(n, by)?)));
+                // The drawn lists through `with_graphics` (a comparison of the whole project), of
+                // drawings that differ and were not compared before.
+                let dd = match hashes {
+                    Some((h, g)) if h == g => Arc::new(DrawnDiff::default()),
+                    Some((h, g)) => match drawn.diffs.get(&n.id) {
+                        Some((oh, nh, dd)) if *oh == h && *nh == g => dd.clone(),
+                        _ => {
+                            let dd = Arc::new(o.with_graphics(|og| n.with_graphics(|ng| drawn_diff(og, ng))));
+                            drawn.diffs.insert(n.id, (h, g, dd.clone()));
+                            dd
+                        }
+                    },
+                    None => Arc::new(o.with_graphics(|og| n.with_graphics(|ng| drawn_diff(og, ng)))),
+                };
                 let mut details = changed(&[
                     (tr_const!("Page name"), o.name.clone(), n.name.clone()),
                     (tr_const!("Description"), o.description.clone(), n.description.clone()),
@@ -242,8 +283,8 @@ pub fn compare_drawn(old: &[Page], new: &[Page], old_hash: &mut dyn FnMut(&Page,
                 // Page data without a value to show: named only.
                 for (field, differs) in [
                     (tr_const!("Section"), o.section != n.section),
-                    (tr_const!("Document"), og.document() != ng.document()),
-                    (tr_const!("Reference drawings"), og.ref_drawings() != ng.ref_drawings()),
+                    (tr_const!("Document"), dd.document_changed),
+                    (tr_const!("Reference drawings"), dd.refs_changed),
                     (tr_const!("Page properties"), o.values != n.values),
                     (tr_const!("Macro"), o.macro_boxes != n.macro_boxes),
                     (tr_const!("Report"), o.report != n.report),
@@ -261,12 +302,9 @@ pub fn compare_drawn(old: &[Page], new: &[Page], old_hash: &mut dyn FnMut(&Page,
                 diff(&o.wires, &n.wires, &wire, &mut changes);
                 let text = Kind { what: "Text", id: &|t: &TextItem| t.id, describe: &|t: &TextItem| (t.text.lines().next().unwrap_or("").to_string(), t.pos), details: &text_details };
                 diff(&o.texts, &n.texts, &text, &mut changes);
-                let shape = Kind { what: "Graphic", id: &|s: &Shape| s.id, describe: &|s: &Shape| (String::new(), mid(s.a, s.b)), details: &no_details };
-                diff(og.shapes(), ng.shapes(), &shape, &mut changes);
-                let dim = Kind { what: "Dimension", id: &|d: &Dimension| d.id, describe: &|d: &Dimension| (d.text.clone(), mid(d.a, d.b)), details: &no_details };
-                diff(og.dimensions(), ng.dimensions(), &dim, &mut changes);
-                let image = Kind { what: "Image", id: &|i: &ImageItem| i.id, describe: &|i: &ImageItem| (i.file.name.clone(), mid(i.a, i.b)), details: &no_details };
-                diff(og.images(), ng.images(), &image, &mut changes);
+                changes.extend(dd.shape_changes.iter().cloned());
+                changes.extend(dd.dimension_changes.iter().cloned());
+                changes.extend(dd.image_changes.iter().cloned());
                 let conn = Kind { what: "Connection definition point", id: &|c: &ConnDef| c.id, describe: &|c: &ConnDef| (String::new(), c.pos), details: &no_details };
                 diff(&o.conn_defs, &n.conn_defs, &conn, &mut changes);
                 let cable = Kind { what: "Cable definition", id: &|c: &CableDef| c.id, describe: &|c: &CableDef| (c.cable.clone(), mid(c.a, c.b)), details: &no_details };
@@ -275,12 +313,6 @@ pub fn compare_drawn(old: &[Page], new: &[Page], old_hash: &mut dyn FnMut(&Page,
                 diff(&o.junctions, &n.junctions, &tee, &mut changes);
                 let region = Kind { what: "Region", id: &|r: &Region| r.id, describe: &|r: &Region| (r.title(), r.label_pos()), details: &no_details };
                 diff(&o.regions, &n.regions, &region, &mut changes);
-            };
-            if same {
-                body(empty.graphics(), empty.graphics());
-            } else {
-                o.with_graphics(|og| n.with_graphics(|ng| body(og, ng)));
-            }
             }
         }
         if !changes.is_empty() {
@@ -299,17 +331,20 @@ pub fn compare_drawn(old: &[Page], new: &[Page], old_hash: &mut dyn FnMut(&Page,
 pub fn pending(prj: &Project) -> Vec<PageChanges> {
     let Some(r) = last_released(prj) else { return Vec::new() };
     let mut cache = RELEASED.lock().unwrap_or_else(|e| e.into_inner());
+    cache.retain(|(of, _)| of.strong_count() > 0);
     let of = Arc::downgrade(&r.pages.0);
-    if cache.as_ref().is_none_or(|(held, _)| !held.ptr_eq(&of)) {
-        *cache = Some((of, BTreeMap::new()));
-    }
-    let hashes = &mut cache.as_mut().expect("set above").1;
-    compare_drawn(&r.pages.0, &crate::properties::pages_with_rows(prj), &mut |pg, by| hashes.entry(pg.id).or_insert_with(|| drawn_hash(pg, by)).clone())
+    let at = match cache.iter().position(|(held, _)| held.ptr_eq(&of)) {
+        Some(at) => at,
+        None => {
+            cache.push((of, Drawn::default()));
+            cache.len() - 1
+        }
+    };
+    compare_drawn(&r.pages.0, &crate::properties::pages_with_rows(prj), &mut cache[at].1)
 }
 
-/// [`drawn_hash`] of the pages of the last released revision [`pending`] compared with.
-#[allow(clippy::type_complexity)]
-static RELEASED: Mutex<Option<(Weak<Vec<Page>>, BTreeMap<u64, Option<String>>)>> = Mutex::new(None);
+/// What [`pending`] keeps of each released revision it compared with, while the revision lives.
+static RELEASED: Mutex<Vec<(Weak<Vec<Page>>, Drawn)>> = Mutex::new(Vec::new());
 
 pub fn last_released(prj: &Project) -> Option<&Revision> {
     prj.revisions.iter().rev().find(|r| r.state == State::Released)

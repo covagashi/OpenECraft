@@ -67,8 +67,8 @@ impl Engine {
     }
 
     /// [`Project::unload_graphics`] of the committed project.
-    pub fn unload_graphics(&mut self, keep: impl Fn(u64) -> bool) -> usize {
-        self.prj.unload_graphics(keep)
+    pub fn unload_graphics(&mut self, of: &std::sync::Arc<dyn crate::model::page_graphics::GraphicsSource>, keep: impl Fn(u64) -> bool) -> usize {
+        self.prj.unload_graphics(of, keep)
     }
 
     pub fn log(&self) -> &Log {

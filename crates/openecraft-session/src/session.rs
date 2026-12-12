@@ -9,6 +9,7 @@ use openecraft_api::{Check, Plugins, Report};
 use openecraft_core::analysis::{self, Analysis, QueryDb, Issue, Progress, Step};
 use openecraft_core::engine::{EngineError, Object, Op, TypedOp};
 use openecraft_core::history::History;
+use openecraft_core::model::page_graphics::GraphicsSource;
 use openecraft_core::index::Index;
 use openecraft_core::ext::CheckQueries;
 use openecraft_core::model::{Page, PageGraphics, PageKind, Project, ReportId};
@@ -92,8 +93,8 @@ impl Prj {
 
     /// Drops the loaded drawings of the pages on disk for which `keep` is false
     /// (`Project::unload_graphics`): no change of the project, which stays equal.
-    pub fn unload_graphics(&mut self, keep: impl Fn(u64) -> bool) -> usize {
-        self.project.unload_graphics(keep)
+    pub fn unload_graphics(&mut self, of: &Arc<dyn GraphicsSource>, keep: impl Fn(u64) -> bool) -> usize {
+        self.project.unload_graphics(of, keep)
     }
 }
 
@@ -167,6 +168,11 @@ pub struct Session {
     /// holds it, which every committed change is written against ([`Session::commit`]).
     /// None: the project has no folder (Save writes it).
     stored: Option<Project>,
+    /// The drawings of the pages of the folder of `stored` (plan 3.27, section 6): the only ones
+    /// the pages shown last let go ([`Session::refresh`]); its files another program changed
+    /// are noted once ([`Session::take_notes`]).
+    drawings: Option<Arc<layout::FolderGraphics>>,
+    drawings_changed: Vec<String>,
     /// The files of the folder were compared with `stored` since it was attached: they are of this
     /// layout and format and name the rows it has (`ProjectStore::pages_stale`; otherwise the first
     /// write writes every file); until then the first write checks.
@@ -384,6 +390,8 @@ impl Session {
             working,
             copies,
             stored: None,
+            drawings: None,
+            drawings_changed: Vec::new(),
             store_failed: None,
             stored_checked: false,
             save_error: None,
@@ -586,6 +594,7 @@ impl Session {
     /// the project is saved only by Save.
     pub fn attach_store(&mut self) {
         let folder = self.file_name.as_deref().map(std::path::Path::new).filter(|f| layout::is_manifest(f) && f.is_file());
+        self.drawings = folder.and_then(|f| ProjectFolderStore::open(f).ok()).map(|f| f.graphics());
         self.stored = folder.map(|_| {
             let mut base = self.prj.clone();
             // The client number registered on opening is not in the folder yet.
@@ -602,6 +611,7 @@ impl Session {
     /// is the folder as it is on disk; the project and its unsaved state stay, so that the
     /// next commit writes the recovered changes.
     pub fn attach_store_to(&mut self, base: Project) {
+        self.drawings = self.file_name.as_deref().and_then(|f| ProjectFolderStore::open(std::path::Path::new(f)).ok()).map(|f| f.graphics());
         self.stored = Some(base);
         self.stored_checked = false;
         self.store_failed = None;
@@ -932,6 +942,7 @@ impl Session {
     pub fn take_notes(&mut self) -> Vec<String> {
         let mut notes = std::mem::take(&mut self.structure_kept);
         notes.append(&mut self.refused);
+        notes.append(&mut self.drawings_changed);
         notes
     }
 
@@ -1042,10 +1053,17 @@ impl Session {
     /// are on disk and unchanged (plan 3.27, section 6: the 32 most recent).
     fn keep_shown_drawings(&mut self) {
         let Some(id) = self.prj.pages.get(self.page).map(|pg| pg.id) else { return };
+        let Some(drawings) = self.drawings.clone() else { return };
         if self.shown_pages.show(id) {
-            let shown = &self.shown_pages;
-            self.prj.unload_graphics(|page| shown.holds(page));
-            self.history.unload_graphics(|page| shown.holds(page));
+            // Only drawings of the folder saved to go: one of another folder (the project was
+            // saved as, or the page copied) is not read there again.
+            let (shown, of): (_, Arc<dyn GraphicsSource>) = (&self.shown_pages, drawings.clone());
+            self.prj.unload_graphics(&of, |page| shown.holds(page));
+            self.history.unload_graphics(&of, |page| shown.holds(page));
+        }
+        let changed = drawings.take_changed().len();
+        if changed > 0 {
+            self.drawings_changed.push(openecraft_i18n::tr_fmt!("Another program changed the drawings of {} pages since the project was opened: they are shown as their files are now", changed));
         }
     }
 

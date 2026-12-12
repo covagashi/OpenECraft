@@ -5,7 +5,7 @@
 
 use super::{Fields, Files};
 use crate::document::Document;
-use crate::model::page_graphics::{Drawing, Summary};
+use crate::model::page_graphics::{layers_of, Drawing, Summary};
 use crate::model::{Dimension, ImageItem, Page, PageGraphics, RefDrawing, Shape};
 use openecraft_i18n::tr_fmt;
 use serde::{Deserialize, Serialize};
@@ -52,8 +52,13 @@ impl<'a> Graphics<'a> {
     /// The graphics file of a page; none for a page whose graphics stay on disk in the save of
     /// their folder, which leaves the file as it is and never loads it (`Page::graphics_stay`,
     /// plan 3.27, section 6). Any other save (Save as, `.oec`, `.oecp`, archives) loads them.
-    pub(crate) fn of(pg: &'a Page) -> Option<Graphics<'a>> {
-        (!pg.graphics_stay()).then(|| Graphics::from(pg.graphics()))
+    /// A drawing whose file cannot be read is an error there: it is not written empty
+    /// (`Page::graphics_checked`).
+    pub(crate) fn of(pg: &'a Page) -> Result<Option<Graphics<'a>>, String> {
+        if pg.graphics_stay() {
+            return Ok(None);
+        }
+        pg.graphics_checked().map(|g| Some(Graphics::from(g)))
     }
 
     /// The drawing of the file.
@@ -89,12 +94,14 @@ pub(crate) fn read_into(pg: &mut Page, content: &[u8]) -> Result<(), String> {
 }
 
 /// What a page on disk knows of its graphics file `content` without loading it: the IDs and
-/// counts of the drawn items and whether it holds a document. Reads the IDs only.
+/// counts of the drawn items, their layers and whether it holds a document. Reads the IDs and
+/// layers only.
 pub(crate) fn summary(content: &[u8]) -> Result<Summary, String> {
     #[derive(Default, Deserialize)]
     #[serde(default)]
     struct Id {
         id: u64,
+        layer: String,
     }
     #[derive(Default, Deserialize)]
     #[serde(default)]
@@ -107,8 +114,9 @@ pub(crate) fn summary(content: &[u8]) -> Result<Summary, String> {
     }
     let Ids { document, shapes, dimensions, images, ref_drawings } = serde_json::from_slice(content).map_err(|e| e.to_string())?;
     let counts = [shapes.len(), dimensions.len(), images.len(), ref_drawings.len()];
+    let layers = [&shapes, &dimensions, &images].map(|items| layers_of(items.iter().map(|item| &item.layer)));
     let ids = [shapes, dimensions, images, ref_drawings].into_iter().flatten().map(|item| item.id).collect();
-    Ok(Summary { ids, counts, document: document.is_some() })
+    Ok(Summary { ids, counts, document: document.is_some(), layers, unread: false })
 }
 
 /// The id of the page of the page file `content` when the file holds its engineering only:
