@@ -860,7 +860,7 @@ fn clamp_at(prj: &Project, end: PinRef) -> Option<(String, openecraft_parts::Con
         Func::Potential | Func::Interruption => return None,
         Func::Terminal => {
             let side = terminal_side(&def, end.pin).to_string();
-            let part = openecraft_core::strips::terminal_part(prj, &s.tag, s.sym == openecraft_core::strips::PE_SYMBOL)?;
+            let part = openecraft_core::strips::terminal_part(prj, &s.tag, openecraft_core::strips::is_pe_symbol(&s.sym))?;
             let at = format!("{}:{} ({})", s.tag, s.terminal_key(), clamp_name(&def, end.pin));
             (vec![part], side, at)
         }

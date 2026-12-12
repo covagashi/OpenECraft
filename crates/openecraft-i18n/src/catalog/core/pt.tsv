@@ -207,6 +207,7 @@ By cross-section (thickest first)	Por seção transversal (mais grossa primeiro)
 By device	Por dispositivo
 By position (top left first)	Por posição (superior esquerdo primeiro)
 By wire number	Por número do fio
+CH (Switzerland)	CH (Suíça)
 CPU	CPU
 Cable bridge	Ponte de cabos
 Cable connection diagram	Diagrama de conexões de cabos
@@ -1185,6 +1186,7 @@ Mounting site	Ponto de montagem
 Mounting type	Tipo de fixação
 Multi-line text	Texto de várias linhas
 N terminal	Borne N
+N terminal, square (CH)	Borne N, quadrado (CH)
 NC contact (NFPA)	Contato NF (NFPA)
 NC contact K (GOST)	Contato NF K (GOST)
 NC contact KA (GB)	Contato NF KA (GB)
@@ -1383,6 +1385,7 @@ PDM	PDM
 PDM documents and metadata (JSON)	Documentos e metadados do PDM (JSON)
 PE	PE
 PE terminal	Borne PE
+PE terminal, square (CH)	Borne PE, quadrado (CH)
 PFHd	PFHd
 PFHd (1/h)	PFHd (1/h)
 PLC analog input	Entrada analógica de CLP
@@ -2061,6 +2064,7 @@ Terminal parts	Peças das pontas
 Terminal strip data of {} without terminals	Dados de régua de bornes de {} sem bornes
 Terminal strip overview	Visão geral de réguas de bornes
 Terminal strips and PLC addresses	Réguas de bornes e endereços de CLP
+Terminal, square (CH)	Borne, quadrado (CH)
 Termination (from)	Terminação (de)
 Termination (to)	Terminação (para)
 Text file	Arquivo de texto

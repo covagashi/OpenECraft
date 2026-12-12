@@ -198,6 +198,7 @@ By cross-section (thickest first)	断面積順 (太いものから)
 By device	デバイス順
 By position (top left first)	位置順 (左上から)
 By wire number	電線番号順
+CH (Switzerland)	CH (スイス)
 CPU	CPU
 Cable connection diagram	ケーブル接続図
 Cable definition on page {} refers to the unknown cable {}	ページ {} のケーブル定義が不明なケーブル {} を参照しています
@@ -1156,6 +1157,7 @@ Mounting site	取付位置
 Mounting type	固定方法
 Multi-line text	複数行テキスト
 N terminal	N 端子
+N terminal, square (CH)	角形 N 端子 (CH)
 NC contact (NFPA)	b接点 (NFPA)
 NC contact K (GOST)	b接点 K (GOST)
 NC contact KA (GB)	b接点 KA (GB)
@@ -1345,6 +1347,7 @@ PDM	PDM
 PDM documents and metadata (JSON)	PDM ドキュメントとメタデータ (JSON)
 PE	PE
 PE terminal	PE 端子
+PE terminal, square (CH)	角形 PE 端子 (CH)
 PFHd	PFHd
 PFHd (1/h)	PFHd (1/h)
 PLC analog input	PLC アナログ入力
@@ -2019,6 +2022,7 @@ Terminal parts	端末部品
 Terminal strip data of {} without terminals	端子のない {} の端子台データ
 Terminal strip overview	端子台概要
 Terminal strips and PLC addresses	端子台と PLC アドレス
+Terminal, square (CH)	角形端子 (CH)
 Termination (from)	端末処理（始点）
 Termination (to)	端末処理（終点）
 Text file	テキストファイル

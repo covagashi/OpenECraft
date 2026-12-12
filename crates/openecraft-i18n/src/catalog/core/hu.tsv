@@ -207,6 +207,7 @@ By cross-section (thickest first)	Keresztmetszet szerint (először a legvastaga
 By device	Készülék szerint
 By position (top left first)	Pozíció szerint (először bal felül)
 By wire number	Vezetékszám szerint
+CH (Switzerland)	CH (Svájc)
 CPU	CPU
 Cable bridge	Kábelhíd
 Cable connection diagram	Kábelbekötési terv
@@ -1185,6 +1186,7 @@ Mounting site	Beépítés helye
 Mounting type	Rögzítés módja
 Multi-line text	Többsoros szöveg
 N terminal	N-sorkapocs
+N terminal, square (CH)	N-sorkapocs, négyzetes (CH)
 NC contact (NFPA)	Nyitóérintkező (NFPA)
 NC contact K (GOST)	Nyitóérintkező K (GOST)
 NC contact KA (GB)	Nyitóérintkező KA (GB)
@@ -1383,6 +1385,7 @@ PDM	PDM
 PDM documents and metadata (JSON)	PDM-dokumentumok és metaadatok (JSON)
 PE	PE
 PE terminal	PE-sorkapocs
+PE terminal, square (CH)	PE-sorkapocs, négyzetes (CH)
 PFHd	PFHd
 PFHd (1/h)	PFHd (1/h)
 PLC analog input	PLC analóg bemenet
@@ -2061,6 +2064,7 @@ Terminal parts	Végződések cikkszámai
 Terminal strip data of {} without terminals	{} sorkapocsléc-adatai sorkapcsok nélkül
 Terminal strip overview	Sorkapocsléc-áttekintés
 Terminal strips and PLC addresses	Sorkapocslécek és PLC-címek
+Terminal, square (CH)	Sorkapocs, négyzetes (CH)
 Termination (from)	Lezárás (honnan)
 Termination (to)	Lezárás (hová)
 Text file	Szövegfájl

@@ -207,6 +207,7 @@ By cross-section (thickest first)	Per sezione (prima la più grande)
 By device	Per dispositivo
 By position (top left first)	Per posizione (prima in alto a sinistra)
 By wire number	Per numero conduttore
+CH (Switzerland)	CH (Svizzera)
 CPU	CPU
 Cable bridge	Ponte portacavi
 Cable connection diagram	Schema di collegamento cavi
@@ -1185,6 +1186,7 @@ Mounting site	Sito di montaggio
 Mounting type	Tipo di fissaggio
 Multi-line text	Testo su più righe
 N terminal	Morsetto N
+N terminal, square (CH)	Morsetto N, quadrato (CH)
 NC contact (NFPA)	Contatto NC (NFPA)
 NC contact K (GOST)	Contatto NC K (GOST)
 NC contact KA (GB)	Contatto NC KA (GB)
@@ -1383,6 +1385,7 @@ PDM	PDM
 PDM documents and metadata (JSON)	Documenti e metadati PDM (JSON)
 PE	PE
 PE terminal	Morsetto PE
+PE terminal, square (CH)	Morsetto PE, quadrato (CH)
 PFHd	PFHd
 PFHd (1/h)	PFHd (1/h)
 PLC analog input	Ingresso analogico PLC
@@ -2061,6 +2064,7 @@ Terminal parts	Articoli delle estremità
 Terminal strip data of {} without terminals	Dati della morsettiera di {} senza morsetti
 Terminal strip overview	Panoramica morsettiere
 Terminal strips and PLC addresses	Morsettiere e indirizzi PLC
+Terminal, square (CH)	Morsetto, quadrato (CH)
 Termination (from)	Terminazione (da)
 Termination (to)	Terminazione (a)
 Text file	File di testo

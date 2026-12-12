@@ -207,6 +207,7 @@ By cross-section (thickest first)	Podle průřezu (nejsilnější první)
 By device	Podle přístroje
 By position (top left first)	Podle polohy (nejdříve vlevo nahoře)
 By wire number	Podle čísla vodiče
+CH (Switzerland)	CH (Švýcarsko)
 CPU	CPU
 Cable bridge	Kabelový most
 Cable connection diagram	Schéma připojení kabelu
@@ -1185,6 +1186,7 @@ Mounting site	Místo montáže
 Mounting type	Způsob upevnění
 Multi-line text	Víceřádkový text
 N terminal	Svorka N
+N terminal, square (CH)	Svorka N, čtvercová (CH)
 NC contact (NFPA)	Rozpínací kontakt (NFPA)
 NC contact K (GOST)	Rozpínací kontakt K (GOST)
 NC contact KA (GB)	Rozpínací kontakt KA (GB)
@@ -1383,6 +1385,7 @@ PDM	PDM
 PDM documents and metadata (JSON)	Dokumenty a metadata PDM (JSON)
 PE	PE
 PE terminal	Svorka PE
+PE terminal, square (CH)	Svorka PE, čtvercová (CH)
 PFHd	PFHd
 PFHd (1/h)	PFHd (1/h)
 PLC analog input	Analogový vstup PLC
@@ -2061,6 +2064,7 @@ Terminal parts	Díly koncovek
 Terminal strip data of {} without terminals	Data svorkovnice {} bez svorek
 Terminal strip overview	Přehled svorkovnic
 Terminal strips and PLC addresses	Svorkovnice a adresy PLC
+Terminal, square (CH)	Svorka, čtvercová (CH)
 Termination (from)	Zakončení (od)
 Termination (to)	Zakončení (do)
 Text file	Textový soubor

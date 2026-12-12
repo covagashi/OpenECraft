@@ -207,6 +207,7 @@ By cross-section (thickest first)	După secțiune (întâi cele mai groase)
 By device	După dispozitiv
 By position (top left first)	După poziție (întâi stânga sus)
 By wire number	După numărul conductorului
+CH (Switzerland)	CH (Elveția)
 CPU	CPU
 Cable bridge	Pod de cabluri
 Cable connection diagram	Schemă de conectare a cablurilor
@@ -1185,6 +1186,7 @@ Mounting site	Locul montării
 Mounting type	Mod de fixare
 Multi-line text	Text pe mai multe rânduri
 N terminal	Bornă N
+N terminal, square (CH)	Bornă N, pătrată (CH)
 NC contact (NFPA)	Contact normal închis (NFPA)
 NC contact K (GOST)	Contact NÎ K (GOST)
 NC contact KA (GB)	Contact NÎ KA (GB)
@@ -1383,6 +1385,7 @@ PDM	PDM
 PDM documents and metadata (JSON)	Documente și metadate PDM (JSON)
 PE	PE
 PE terminal	Bornă PE
+PE terminal, square (CH)	Bornă PE, pătrată (CH)
 PFHd	PFHd
 PFHd (1/h)	PFHd (1/h)
 PLC analog input	Intrare analogică PLC
@@ -2061,6 +2064,7 @@ Terminal parts	Articole capete
 Terminal strip data of {} without terminals	Date de șir de borne pentru {} fără borne
 Terminal strip overview	Prezentare șiruri de borne
 Terminal strips and PLC addresses	Șiruri de borne și adrese PLC
+Terminal, square (CH)	Bornă, pătrată (CH)
 Termination (from)	Terminație (de la)
 Termination (to)	Terminație (la)
 Text file	Fișier text

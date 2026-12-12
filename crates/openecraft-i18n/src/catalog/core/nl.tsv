@@ -207,6 +207,7 @@ By cross-section (thickest first)	Per doorsnede (dikste eerst)
 By device	Per apparaat
 By position (top left first)	Per positie (linksboven eerst)
 By wire number	Per draadnummer
+CH (Switzerland)	CH (Zwitserland)
 CPU	CPU
 Cable bridge	Kabelbrug
 Cable connection diagram	Kabelaansluitschema
@@ -1184,6 +1185,7 @@ Mounting site	Montageplaats
 Mounting type	Bevestigingswijze
 Multi-line text	Tekst met meerdere regels
 N terminal	N-klem
+N terminal, square (CH)	N-klem, vierkant (CH)
 NC contact (NFPA)	Verbreekcontact (NFPA)
 NC contact K (GOST)	Verbreekcontact K (GOST)
 NC contact KA (GB)	Verbreekcontact KA (GB)
@@ -1384,6 +1386,7 @@ PDM	PDM
 PDM documents and metadata (JSON)	PDM-documenten en metagegevens (JSON)
 PE	PE
 PE terminal	PE-klem
+PE terminal, square (CH)	PE-klem, vierkant (CH)
 PFHd	PFHd
 PFHd (1/h)	PFHd (1/h)
 PLC analog input	PLC analoge ingang
@@ -2062,6 +2065,7 @@ Terminal parts	Artikelen draadeinden
 Terminal strip data of {} without terminals	Klemmenstrookgegevens van {} zonder klemmen
 Terminal strip overview	Overzicht klemmenstroken
 Terminal strips and PLC addresses	Klemmenstroken en PLC-adressen
+Terminal, square (CH)	Klem, vierkant (CH)
 Termination (from)	Afwerking (van)
 Termination (to)	Afwerking (naar)
 Text file	Tekstbestand

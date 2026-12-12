@@ -206,13 +206,15 @@ pub enum Category {
     Gost,
     /// Japan (JIS C 0617, device letters of JIS C 0401).
     Jis,
+    /// Switzerland: the IEC terminals with a square outline.
+    Ch,
     /// Symbols of the project symbol library (symbol editor).
     User,
 }
 
 impl Category {
     /// Categories of the built-in libraries.
-    pub const ALL: [Category; 23] = [
+    pub const ALL: [Category; 24] = [
         Category::Coils,
         Category::Contacts,
         Category::Switches,
@@ -236,6 +238,7 @@ impl Category {
         Category::Gb,
         Category::Gost,
         Category::Jis,
+        Category::Ch,
     ];
 
     pub fn title(self) -> &'static str {
@@ -263,6 +266,7 @@ impl Category {
             Category::Gb => tr("GB (GB/T 4728)"),
             Category::Gost => tr("GOST (ESKD)"),
             Category::Jis => tr("JIS (JIS C 0617)"),
+            Category::Ch => tr("CH (Switzerland)"),
             Category::User => tr("User symbols"),
         }
     }

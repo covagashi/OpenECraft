@@ -473,7 +473,8 @@ glisser (un coin déplace les deux murs qui s'y rejoignent) ou reçoivent une lo
   Il liste
   les articles génériques du catalogue (`GEN.SOCKET-F-UP`, `GEN.SW-2WAY-UP`, …,
   collecteurs `GEN.HCM-2` … `GEN.HCM-12`, le nombre de circuits étant choisi dans le
-  menu, `GEN.RTL-BOX`) et ceux de la base d'articles et des catalogues fournis `gira`
+  menu, `GEN.RTL-BOX`, les prises suisses selon SN 441011 `GEN.SOCKET-T13-UP` …
+  `GEN.SOCKET-T25-5P-UP`) et ceux de la base d'articles et des catalogues fournis `gira`
   (System 55), `mdt` (boutons-poussoirs KNX, bouton-poussoir en verre, régulateur de
   température ambiante) et `cosmo` (collecteurs Standard et Balance, boîtiers de
   régulation) ; un article d'un catalogue fourni entre dans le projet lorsqu'il est
