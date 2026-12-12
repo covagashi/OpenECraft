@@ -13,12 +13,12 @@
 
 use super::Session;
 use openecraft_core::engine::journal::Line;
-use openecraft_core::engine::{log, replay as engine_replay, Txn};
+use openecraft_core::engine::{self, log, replay as engine_replay, Txn};
 use openecraft_core::model::Project;
 use openecraft_core::store::local::guest::{Event, Guest};
 use openecraft_core::store::{journal, layout, local, replay, ProjectFolderStore, ProjectStore};
 use openecraft_i18n::{tr, tr_fmt};
-use std::collections::{BTreeSet, VecDeque};
+use std::collections::{BTreeMap, VecDeque};
 use std::path::Path;
 use std::sync::Arc;
 
@@ -35,11 +35,9 @@ pub(crate) struct Joined {
     /// host confirms them in order, so a transaction it published up to this number that is
     /// not this session's own is another program's.
     own: u64,
-    /// The numbers the host gave this session's transactions whose publication did not come
-    /// yet; only of steps after the last files read again, which replaced every undo state.
-    mine: BTreeSet<u64>,
-    /// The last step of the history when the files were read again ([`Event::Reload`]).
-    reloaded_step: u64,
+    /// This session's transactions the host confirmed and has not published yet (nor do the
+    /// files read last hold them), by the number it gave them: steps of its history already.
+    mine: BTreeMap<u64, Txn>,
     /// Transactions the host published, oldest first, not sorted yet into this session's own
     /// (a step of its history already) and those of the others: one after [`Joined::own`]
     /// while a sent one is not confirmed may be its own ([`Joined::sort_published`]).
@@ -60,7 +58,7 @@ impl Joined {
         while let Some((seq, txn)) = self.held.front() {
             let seq = *seq;
             if seq > self.received {
-                let own = self.mine.remove(&seq);
+                let own = self.mine.remove(&seq).is_some();
                 if !own && seq > self.own && !self.unconfirmed.is_empty() {
                     return;
                 }
@@ -127,7 +125,7 @@ impl Session {
             match local::Client::join(&openecraft_core::fsys::Native, dir) {
                 Ok(local::Join::Joined(client)) => {
                     let guest = Guest::start(client, manifest, resend.clone(), self.wake_fn()).ok()?;
-                    return Some(Joined { guest, unconfirmed: resend, received: 0, seen: 0, own: 0, mine: BTreeSet::new(), reloaded_step: 0, held: VecDeque::new(), recent: VecDeque::new(), waiting: Vec::new() });
+                    return Some(Joined { guest, unconfirmed: resend, received: 0, seen: 0, own: 0, mine: BTreeMap::new(), held: VecDeque::new(), recent: VecDeque::new(), waiting: Vec::new() });
                 }
                 // The host closed meanwhile: this session may host now.
                 Ok(local::Join::Alone) => {}
@@ -202,11 +200,11 @@ impl Session {
         for event in std::mem::take(&mut joined.waiting) {
             match event {
                 Event::Applied { id, seq } => {
-                    joined.unconfirmed.retain(|(step, _)| *step != id);
+                    let txn = joined.unconfirmed.iter().position(|(step, _)| *step == id).map(|i| joined.unconfirmed.remove(i).1);
                     joined.seen = joined.seen.max(seq);
                     joined.own = joined.own.max(seq);
-                    if seq > joined.received && id > joined.reloaded_step {
-                        joined.mine.insert(seq);
+                    if seq > joined.received {
+                        joined.mine.insert(seq, txn.unwrap_or_default());
                     }
                     joined.sort_published(&mut lines);
                 }
@@ -226,24 +224,26 @@ impl Session {
                     changed |= self.replay_lines(&std::mem::take(&mut lines)).changed();
                     let mut project = *project;
                     project.normalize();
-                    if project != self.prj.project {
-                        self.sync(|_| project.clone());
-                        changed = true;
-                    }
-                    // What came after the files were read.
-                    joined.recent.retain(|l| l.seq > seq);
-                    changed |= self.replay_lines(&joined.recent.iter().cloned().collect::<Vec<_>>()).changed();
                     (joined.received, joined.seen) = (joined.received.max(seq), joined.seen.max(seq));
-                    // The undo states are the files now: what of this session's comes later is replayed.
-                    joined.mine.clear();
-                    joined.reloaded_step = self.history.log().entries().last().map_or(0, |e| e.seq);
+                    let received = joined.received;
+                    joined.recent.retain(|l| l.seq > seq);
+                    joined.mine.retain(|own, _| *own > received);
+                    // The files with what came after they were read and this session's own
+                    // steps they lack (not published or not confirmed yet): its steps stay undoable.
+                    let own = joined.mine.iter().map(|(seq, txn)| (*seq, txn)).chain(joined.unconfirmed.iter().map(|(_, txn)| (0, txn)));
+                    let later: Vec<Line> = joined.recent.iter().cloned().chain(own.map(|(seq, txn)| Line::at(seq, 0, "", txn, txn.time_ms))).collect();
+                    let mut report = engine_replay::Report::default();
+                    for line in &later {
+                        engine_replay::replay(&mut project, line, &mut report);
+                    }
+                    changed |= self.rebase_onto(project);
                     joined.sort_published(&mut lines);
                     changed |= self.replay_lines(&std::mem::take(&mut lines)).changed();
                 }
                 Event::Gone(_) => {
                     // Not sorted yet: what is no unconfirmed transaction of this session is another program's.
                     for (seq, txn) in std::mem::take(&mut joined.held) {
-                        if !joined.mine.contains(&seq) && !joined.unconfirmed.iter().any(|(_, own)| own.ops == txn.ops) {
+                        if !joined.mine.contains_key(&seq) && !joined.unconfirmed.iter().any(|(_, own)| own.ops == txn.ops) {
                             lines.push(Line::at(seq, 0, "", &txn, txn.time_ms));
                         }
                     }
@@ -261,9 +261,36 @@ impl Session {
         changed
     }
 
+    /// Makes `project` (the files read again, with what this session holds that they lack)
+    /// the project, and what it changes a change of others for the undo and redo steps
+    /// ([`Session::replay_lines`]): the steps of this session stay undoable. Where the
+    /// replay cannot give `project` (fields set whole), every undo state becomes it.
+    /// Returns whether the project changed.
+    fn rebase_onto(&mut self, project: Project) -> bool {
+        if project == self.prj.project {
+            return false;
+        }
+        self.replay_lines(&[diff_line(&self.prj.project, &project)]);
+        if project != self.prj.project {
+            self.sync(|_| project.clone());
+        }
+        true
+    }
+
     /// Applies `lines` (changes of others) to the project and its undo and redo steps by the
-    /// rule of the final values ([`engine_replay`]); what they did to the project.
+    /// rule of the final values ([`engine_replay`]); what they did to the project. A change
+    /// that meets another value (a state before a step of this session that the change
+    /// overwrote) puts its value there all the same, where the conflict has an op that puts
+    /// it ([`engine_replay::Conflict::ours`]; not for a renamed device or structure level,
+    /// nor for an object that is gone there): the step is left without that change, and no
+    /// undo takes the change back.
     fn replay_lines(&mut self, lines: &[Line]) -> engine_replay::Report {
+        self.replay_over_steps(lines, true)
+    }
+
+    /// [`Session::replay_lines`]; with `theirs` false a state that holds another value keeps
+    /// it (the session's own transactions replayed: its earlier steps keep their values).
+    fn replay_over_steps(&mut self, lines: &[Line], theirs: bool) -> engine_replay::Report {
         let mut report = engine_replay::Report::default();
         if lines.is_empty() {
             return report;
@@ -271,7 +298,11 @@ impl Session {
         let replay = |p: &Project, report: &mut engine_replay::Report| {
             let mut p = p.clone();
             for line in lines {
-                engine_replay::replay(&mut p, line, report);
+                if theirs {
+                    engine_replay::replay_theirs(&mut p, line, report);
+                } else {
+                    engine_replay::replay(&mut p, line, report);
+                }
             }
             p
         };
@@ -316,7 +347,16 @@ impl Session {
             }
             self.replayed = pending.segments().to_vec();
         }
-        self.replay_lines(&own);
+        // Its own, steps of the history already: only what the old host's lines put over them
+        // goes back, as one change (replayed over the states before them, they would become
+        // part of those states); the steps before them keep their values.
+        let mut mine = self.prj.project.clone();
+        for line in &own {
+            engine_replay::replay(&mut mine, line, &mut engine_replay::Report::default());
+        }
+        if mine != self.prj.project {
+            self.replay_over_steps(&[diff_line(&self.prj.project, &mine)], false);
+        }
         if let Some(journal) = &mut self.journal {
             journal.go_on_after(seen.max(pending.as_ref().map_or(0, replay::Pending::max_seq)));
             for (_, txn) in &unconfirmed {
@@ -476,6 +516,12 @@ impl Session {
         }
         self.fold_now();
     }
+}
+
+/// The ops that make `to` of `from`, as one line.
+fn diff_line(from: &Project, to: &Project) -> Line {
+    let ops = engine::diff(from, to).into_iter().map(engine::Op::Typed).collect();
+    Line::at(0, 0, "", &Txn::new(engine::ClientId(0), engine::Origin::Editor, "reload", 0, ops), 0)
 }
 
 #[cfg(test)]

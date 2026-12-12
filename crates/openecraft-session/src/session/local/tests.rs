@@ -435,3 +435,204 @@ fn a_host_saved_as_another_folder_takes_the_last_edit_of_a_closed_guest_first() 
     first.fold_now();
     assert_eq!(stored_page_name(&copy), "Before Save as", "the new folder gets what the session shows");
 }
+
+#[test]
+fn an_edit_of_the_guest_before_its_first_read_of_the_files_stays_its_undo_step() {
+    let (_dir, manifest) = project_folder("early");
+    let mut first = open_folder(&manifest);
+    // A change of the host the files do not hold yet.
+    first.edit(Origin::Editor, "rename", |p| p.pages[1].name = "From the first".into());
+    let mut second = open_folder(&manifest);
+    assert!(second.follows_host());
+    let name = second.prj.pages[0].name.clone();
+    // The user edits at once, before the guest read the files after the host's fold.
+    second.edit(Origin::Editor, "rename", |p| p.pages[0].name = "From the second".into());
+    serve_until(&mut [&mut first, &mut second], |s| s[0].prj.pages[0].name == "From the second" && s[1].prj.pages[1].name == "From the first" && !s[1].dirty());
+    assert_eq!(second.prj.pages[0].name, "From the second");
+    assert!(second.can_undo(), "the guest's own step is still in its history");
+    second.undo();
+    assert_eq!((second.prj.pages[0].name.as_str(), second.prj.pages[1].name.as_str()), (name.as_str(), "From the first"), "the guest's undo takes back its own rename, not the host's");
+    second.commit(true);
+    serve_until(&mut [&mut first, &mut second], |s| s[0].prj.pages[0].name == name && !s[1].dirty());
+}
+
+#[test]
+fn a_step_of_the_guest_the_host_refused_is_gone_after_the_files_are_read_again() {
+    let (_dir, manifest) = project_folder("refused");
+    let mut first = open_folder(&manifest);
+    let mut second = open_folder(&manifest);
+    follow_first(&mut first, &mut second);
+    let name = second.prj.pages[1].name.clone();
+    second.edit(Origin::Editor, "rename", |p| p.pages[1].name = "Kept".into());
+    second.serve_clients(true);
+    serve_until(&mut [&mut first, &mut second], |s| s[0].prj.pages[1].name == "Kept" && !s[1].dirty());
+    // Both rename the first page: the host first, so it refuses the guest's.
+    refused_and_read_again(&mut first, &mut second, "From the first");
+    assert!(!second.refused.is_empty(), "the refusal is told");
+    assert_eq!(first.prj.pages[0].name, "From the first");
+    second.undo();
+    assert_eq!((second.prj.pages[0].name.as_str(), second.prj.pages[1].name.as_str()), ("From the first", name.as_str()), "the undo takes back the guest's step before the refused one");
+}
+
+#[test]
+fn a_takeover_leaves_the_guests_earlier_step_on_a_property_undoable() {
+    let (_dir, manifest) = project_folder("takeover-undo");
+    let mut first = open_folder(&manifest);
+    let mut second = open_folder(&manifest);
+    follow_first(&mut first, &mut second);
+    let name = second.prj.pages[0].name.clone();
+    second.edit(Origin::Editor, "rename", |p| p.pages[0].name = "Confirmed".into());
+    serve_until(&mut [&mut first, &mut second], |s| s[0].prj.pages[0].name == "Confirmed" && !s[1].dirty());
+    // A step on the same page and its undo, both sent: the host loses power before it answers.
+    second.edit(Origin::Editor, "rename", |p| p.pages[0].name = "Never confirmed".into());
+    second.undo();
+    second.commit(true);
+    std::thread::sleep(std::time::Duration::from_millis(100));
+    kill(first);
+    serve_until(&mut [&mut second], |s| s[0].is_host());
+    assert_eq!(second.prj.pages[0].name, "Confirmed");
+    assert!(second.can_undo(), "the guest's own replayed steps leave its step before them");
+    second.undo();
+    assert_eq!(second.prj.pages[0].name, name);
+}
+
+#[test]
+fn a_change_of_the_host_before_the_guests_first_read_on_the_property_the_guest_edits_stays() {
+    let (_dir, manifest) = project_folder("early-same");
+    let mut first = open_folder(&manifest);
+    first.edit(Origin::Editor, "rename", |p| p.pages[0].name = "From the first".into());
+    let mut second = open_folder(&manifest);
+    assert!(second.follows_host());
+    // Made on the files the host did not fold yet: refused.
+    second.edit(Origin::Editor, "rename", |p| p.pages[0].name = "From the second".into());
+    serve_until(&mut [&mut first, &mut second], |s| s[1].prj.pages[0].name == "From the first" && !s[1].dirty() && !s[1].refused.is_empty());
+    second.undo();
+    assert_eq!(second.prj.pages[0].name, "From the first", "no undo of the guest takes back the host's change");
+    assert_eq!(first.prj.pages[0].name, "From the first");
+}
+
+#[test]
+fn a_step_the_guest_took_back_before_its_first_read_can_be_redone_after_it() {
+    let (_dir, manifest) = project_folder("early-redo");
+    let mut first = open_folder(&manifest);
+    first.edit(Origin::Editor, "rename", |p| p.pages[1].name = "From the first".into());
+    let mut second = open_folder(&manifest);
+    let name = second.prj.pages[0].name.clone();
+    second.edit(Origin::Editor, "rename", |p| p.pages[0].name = "From the second".into());
+    second.undo();
+    second.commit(true);
+    serve_until(&mut [&mut first, &mut second], |s| s[1].prj.pages[1].name == "From the first" && !s[1].dirty() && s[0].prj.pages[0].name == name);
+    assert!(second.history.can_redo(), "the step taken back is still to redo");
+    second.redo();
+    assert_eq!((second.prj.pages[0].name.as_str(), second.prj.pages[1].name.as_str()), ("From the second", "From the first"));
+    second.commit(true);
+    serve_until(&mut [&mut first, &mut second], |s| s[0].prj.pages[0].name == "From the second" && !s[1].dirty());
+}
+
+/// The host renames the first page and the guest after it (refused, the files are read
+/// again), then the third page (sent after the refused step: dropped). Waits until the guest
+/// read the files: its third page is back.
+fn refused_and_read_again(first: &mut Session, second: &mut Session, host: &str) {
+    let third = second.prj.pages[2].name.clone();
+    first.edit(Origin::Editor, "rename", |p| p.pages[0].name = host.into());
+    second.edit(Origin::Editor, "rename", |p| p.pages[0].name = "From the second".into());
+    second.edit(Origin::Editor, "rename", |p| p.pages[2].name = "Dropped".into());
+    serve_until(&mut [first, second], |s| s[1].prj.pages[0].name == host && s[1].prj.pages[2].name == third && !s[1].dirty());
+}
+
+#[test]
+fn a_step_of_the_guest_between_two_reads_of_the_files_stays_its_undo_step() {
+    let (_dir, manifest) = project_folder("tworeads");
+    let mut first = open_folder(&manifest);
+    let mut second = open_folder(&manifest);
+    follow_first(&mut first, &mut second);
+    let name = second.prj.pages[1].name.clone();
+    refused_and_read_again(&mut first, &mut second, "First read");
+    // Confirmed, then a second read of the files that may come before its echo or after it.
+    second.edit(Origin::Editor, "rename", |p| p.pages[1].name = "Between".into());
+    refused_and_read_again(&mut first, &mut second, "Second read");
+    serve_until(&mut [&mut first, &mut second], |s| s[0].prj.pages[1].name == "Between");
+    for _ in 0..20 {
+        first.serve_clients(true);
+        second.serve_clients(true);
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+    assert_eq!((second.prj.pages[0].name.as_str(), second.prj.pages[1].name.as_str()), ("Second read", "Between"));
+    second.undo();
+    assert_eq!((second.prj.pages[0].name.as_str(), second.prj.pages[1].name.as_str()), ("Second read", name.as_str()), "the undo takes back the step between, once");
+    second.commit(true);
+    serve_until(&mut [&mut first, &mut second], |s| s[0].prj.pages[1].name == name && !s[1].dirty());
+}
+
+#[test]
+fn a_reorder_of_others_is_not_taken_back_by_the_undo_of_the_sessions_reorder() {
+    let mut s = Session::new(demo_project(), None);
+    let at = s.prj.pages.iter().position(|p| p.symbols.len() >= 3).unwrap();
+    let page = s.prj.pages[at].id;
+    let ids = |s: &Session| s.prj.pages[at].symbols.iter().take(3).map(|x| x.id).collect::<Vec<_>>();
+    let [a, b, c] = ids(&s)[..] else { panic!("three symbols") };
+    s.edit_ops(Origin::Editor, "reorder", vec![Op::Typed(TypedOp::Reorder { object: c, parent: page, from: 2, to: 0 })]).unwrap();
+    // Another program puts it second.
+    let txn = Txn::new(ClientId(9), Origin::Cli, "reorder", 0, vec![Op::Typed(TypedOp::Reorder { object: c, parent: page, from: 0, to: 1 })]);
+    s.replay_lines(&[Line::at(1, 0, "", &txn, 0)]);
+    assert_eq!(ids(&s), [a, c, b]);
+    s.undo();
+    assert_eq!(ids(&s), [a, c, b], "the undo does not take the other program's place back");
+}
+
+#[test]
+fn a_takeover_leaves_the_guests_unconfirmed_steps_on_other_objects_to_undo_and_redo() {
+    let (_dir, manifest) = project_folder("takeover-redo");
+    let mut first = open_folder(&manifest);
+    let mut second = open_folder(&manifest);
+    follow_first(&mut first, &mut second);
+    let names = |s: &Session| (s.prj.pages[0].name.clone(), s.prj.pages[1].name.clone());
+    let before = names(&second);
+    // Two steps on two pages and the undo of the second, all sent: the host loses power before it answers.
+    second.edit(Origin::Editor, "rename", |p| p.pages[0].name = "First".into());
+    second.edit(Origin::Editor, "rename", |p| p.pages[1].name = "Second".into());
+    second.undo();
+    second.commit(true);
+    std::thread::sleep(std::time::Duration::from_millis(100));
+    kill(first);
+    serve_until(&mut [&mut second], |s| s[0].is_host());
+    assert_eq!(names(&second), ("First".to_string(), before.1.clone()));
+    second.redo();
+    assert_eq!(names(&second), ("First".to_string(), "Second".to_string()), "the step taken back is still to redo");
+    second.undo();
+    second.undo();
+    assert_eq!(names(&second), before, "the first step is still to undo");
+}
+
+#[test]
+fn a_page_another_program_created_past_the_end_of_an_undo_state_is_not_taken_back_by_the_undo() {
+    let mut s = Session::new(demo_project(), None);
+    s.edit(Origin::Editor, "add page", |p| {
+        let id = p.new_id();
+        p.pages.push(openecraft_core::model::Page { id, name: "Mine".into(), ..Default::default() });
+    });
+    // Another program appends a page after it.
+    let n = s.prj.pages.len();
+    let page = openecraft_core::model::Page { id: 9_000_001, name: "Theirs".into(), ..Default::default() };
+    let txn = Txn::new(ClientId(9), Origin::Cli, "add page", 0, vec![Op::Typed(TypedOp::Create { at: openecraft_core::engine::object::Place { parent: PROJECT, index: n }, object: openecraft_core::engine::object::Object::Page(Box::new(page)) })]);
+    s.replay_lines(&[Line::at(1, 0, "", &txn, 0)]);
+    assert!(s.prj.pages.iter().any(|p| p.name == "Theirs"));
+    s.undo();
+    assert!(!s.prj.pages.iter().any(|p| p.name == "Mine"), "the undo takes back the session's page");
+    assert!(s.prj.pages.iter().any(|p| p.name == "Theirs"), "the undo does not take back the other program's page");
+}
+
+#[test]
+fn a_change_of_others_that_meets_another_place_puts_it_before_the_next_op_of_its_line() {
+    let mut s = Session::new(demo_project(), None);
+    let at = s.prj.pages.iter().position(|p| p.symbols.len() >= 3).unwrap();
+    let page = s.prj.pages[at].id;
+    let ids = |s: &Session| s.prj.pages[at].symbols.iter().take(3).map(|x| x.id).collect::<Vec<_>>();
+    let [a, b, c] = ids(&s)[..] else { panic!("three symbols") };
+    s.edit_ops(Origin::Editor, "reorder", vec![Op::Typed(TypedOp::Reorder { object: c, parent: page, from: 2, to: 1 })]).unwrap();
+    // Another program made c, b, a of a, b, c.
+    let ops = vec![Op::Typed(TypedOp::Reorder { object: c, parent: page, from: 2, to: 0 }), Op::Typed(TypedOp::Reorder { object: b, parent: page, from: 2, to: 1 })];
+    let txn = Txn::new(ClientId(9), Origin::Cli, "reorder", 0, ops);
+    s.replay_lines(&[Line::at(1, 0, "", &txn, 0)]);
+    assert_eq!(ids(&s), [c, b, a]);
+}
