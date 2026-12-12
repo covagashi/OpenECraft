@@ -471,6 +471,7 @@ No wire with id {}	Нет провода с ID {}
 Nominal size	Условный проход
 None	Нет
 Not OK	Не OK
+Not a check scheme: {}	Не схема проверки: {}
 Not a language code: {}	Не код языка: {}
 Not a macro file: {}	Не файл макросов: {}
 Not a settings file: {}	Не файл настроек: {}

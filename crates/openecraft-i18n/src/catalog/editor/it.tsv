@@ -127,6 +127,7 @@ Above the floor	Sopra il pavimento
 Above the project name	Sopra il nome del progetto
 Accept as checked	Accetta come verificato
 Accepted messages ({})	Messaggi accettati ({})
+Accepted messages that are no longer found disappear; the other messages stay as they are	I messaggi accettati che non vengono più trovati scompaiono; gli altri messaggi restano come sono
 Active	Attiva
 Actuators on the door	Attuatori sulla porta
 Add a command	Aggiungi un comando
@@ -421,11 +422,16 @@ Check in project as new version of {}	Esegui il check-in del progetto come nuova
 Check in to Vault	Archivia in Vault
 Check in {} to Vault	Esegui il check-in di {} in Vault
 Check none	Deseleziona tutto
+Check only the accepted messages	Verifica solo i messaggi accettati
+Check part of the project	Verifica parte del progetto
 Check scheme (JSON)	Schema di verifica (JSON)
 Check scheme taken over	Schema di verifica applicato
 Check settings: checks, message levels, accepted messages	Impostazioni della verifica: verifiche, livelli dei messaggi, messaggi accettati
 Check settings…	Impostazioni della verifica…
+Check the entire project	Verifica l'intero progetto
 Check the project as it is now	Verifica il progetto nello stato attuale
+Check the selection	Verifica la selezione
+Check this page	Verifica questa pagina
 Checked in {} as version {}	Check-in di {} eseguito come versione {}
 Checked out	Check-out eseguito
 Checklist	Lista di controllo
@@ -1826,6 +1832,7 @@ Only on pages of these types (none ticked: on all)	Solo su pagine di questi tipi
 Only parts whose function template provides the device's main function	Solo articoli il cui modello di funzione fornisce la funzione principale del dispositivo
 Only rows that pass all filters are shown	Vengono mostrate solo le righe che soddisfano tutti i filtri
 Only when filled	Solo se compilato
+Only while the messages are of an earlier state and the project as it is now is analysed	Solo finché i messaggi sono di uno stato precedente e il progetto com'è ora è analizzato
 Open a specific project	Apri un progetto specifico
 Open and save shared projects, lock pages	Apri e salva progetti condivisi, blocca pagine
 Open archive…	Apri archivio…
@@ -2516,6 +2523,7 @@ Select and drag nodes and outlines, the corners of a selected outline and its ro
 Select assembly	Seleziona assieme
 Select device	Seleziona dispositivo
 Select none	Deseleziona tutto
+Select objects on the page first	Selezionare prima degli oggetti sulla pagina
 Select on this page	Seleziona in questa pagina
 Select wire	Seleziona filo
 Select wires on this page	Seleziona i conduttori in questa pagina

@@ -127,6 +127,7 @@ Above the floor	Nad podlahou
 Above the project name	Nad názvem projektu
 Accept as checked	Přijmout jako zkontrolované
 Accepted messages ({})	Přijatá hlášení ({})
+Accepted messages that are no longer found disappear; the other messages stay as they are	Přijatá hlášení, která již nejsou nalezena, zmizí; ostatní hlášení zůstanou beze změny
 Active	Aktivní
 Actuators on the door	Ovládací prvky na dveřích
 Add a command	Přidat příkaz
@@ -421,11 +422,16 @@ Check in project as new version of {}	Vrátit projekt se změnami jako novou ver
 Check in to Vault	Vrátit do Vaultu
 Check in {} to Vault	Vrátit {} se změnami do Vault
 Check none	Zrušit zaškrtnutí všech
+Check only the accepted messages	Zkontrolovat jen přijatá hlášení
+Check part of the project	Zkontrolovat část projektu
 Check scheme (JSON)	Schéma kontroly (JSON)
 Check scheme taken over	Schéma kontroly převzato
 Check settings: checks, message levels, accepted messages	Nastavení kontroly: kontroly, úrovně hlášení, přijatá hlášení
 Check settings…	Nastavení kontroly…
+Check the entire project	Zkontrolovat celý projekt
 Check the project as it is now	Zkontrolovat projekt v aktuálním stavu
+Check the selection	Zkontrolovat výběr
+Check this page	Zkontrolovat tuto stránku
 Checked in {} as version {}	{} vráceno se změnami jako verze {}
 Checked out	Rezervováno
 Checklist	Kontrolní seznam
@@ -1826,6 +1832,7 @@ Only on pages of these types (none ticked: on all)	Jen na stránkách těchto ty
 Only parts whose function template provides the device's main function	Jen artikly, jejichž šablona funkce poskytuje hlavní funkci přístroje
 Only rows that pass all filters are shown	Zobrazí se jen řádky, které splňují všechny filtry
 Only when filled	Jen když je vyplněno
+Only while the messages are of an earlier state and the project as it is now is analysed	Jen dokud jsou hlášení z dřívějšího stavu a projekt v nynější podobě je analyzován
 Open a specific project	Otevřít určitý projekt
 Open and save shared projects, lock pages	Otevírat a ukládat sdílené projekty, zamykat stránky
 Open archive…	Otevřít archiv…
@@ -2516,6 +2523,7 @@ Select and drag nodes and outlines, the corners of a selected outline and its ro
 Select assembly	Vybrat sestavu
 Select device	Vybrat přístroj
 Select none	Nevybrat nic
+Select objects on the page first	Nejprve vyberte objekty na stránce
 Select on this page	Vybrat na této stránce
 Select wire	Vybrat vodič
 Select wires on this page	Vybrat vodiče na této stránce

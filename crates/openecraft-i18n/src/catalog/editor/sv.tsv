@@ -127,6 +127,7 @@ Above the floor	Över golvet
 Above the project name	Ovanför projektnamnet
 Accept as checked	Godkänn som kontrollerat
 Accepted messages ({})	Godkända meddelanden ({})
+Accepted messages that are no longer found disappear; the other messages stay as they are	Godkända meddelanden som inte längre hittas försvinner; de andra meddelandena förblir som de är
 Active	Aktiv
 Actuators on the door	Manöverdon i dörren
 Add a command	Lägg till ett kommando
@@ -421,11 +422,16 @@ Check in project as new version of {}	Checka in projektet som ny version av {}
 Check in to Vault	Checka in i Vault
 Check in {} to Vault	Checka in {} i Vault
 Check none	Avmarkera alla
+Check only the accepted messages	Kontrollera endast de godkända meddelandena
+Check part of the project	Kontrollera en del av projektet
 Check scheme (JSON)	Kontrollschema (JSON)
 Check scheme taken over	Kontrollschemat överfört
 Check settings: checks, message levels, accepted messages	Kontrollinställningar: kontroller, meddelandenivåer, godkända meddelanden
 Check settings…	Kontrollinställningar…
+Check the entire project	Kontrollera hela projektet
 Check the project as it is now	Kontrollera projektet som det är nu
+Check the selection	Kontrollera markeringen
+Check this page	Kontrollera denna sida
 Checked in {} as version {}	{} incheckad som version {}
 Checked out	Utcheckad
 Checklist	Checklista
@@ -1826,6 +1832,7 @@ Only on pages of these types (none ticked: on all)	Endast på sidor av dessa typ
 Only parts whose function template provides the device's main function	Endast artiklar vars funktionsmall tillhandahåller apparatens huvudfunktion
 Only rows that pass all filters are shown	Endast rader som klarar alla filter visas
 Only when filled	Endast om ifylld
+Only while the messages are of an earlier state and the project as it is now is analysed	Endast medan meddelandena hör till ett tidigare tillstånd och projektet som det är nu är analyserat
 Open a specific project	Öppna ett visst projekt
 Open and save shared projects, lock pages	Öppna och spara delade projekt, lås sidor
 Open archive…	Öppna arkiv…
@@ -2516,6 +2523,7 @@ Select and drag nodes and outlines, the corners of a selected outline and its ro
 Select assembly	Välj byggrupp
 Select device	Välj apparat
 Select none	Markera ingen
+Select objects on the page first	Markera först objekt på sidan
 Select on this page	Markera på den här sidan
 Select wire	Välj ledare
 Select wires on this page	Markera ledningar på den här sidan

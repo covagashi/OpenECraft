@@ -148,8 +148,11 @@ Changes the name and description of the open project as a template (save_project
 Changes the name, place, size, kind or parts of a mounting plane; what is mounted on it moves with it	Wijzigt de naam, plaats, grootte, soort of artikelen van een montagevlak; wat erop gemonteerd is, gaat mee
 Changes the properties of a wire	Wijzigt de eigenschappen van een draad
 Changes the system, size and components of an enclosure (plinth, bayed sides, gland plate); anchored items follow	Wijzigt het systeem, het formaat en de componenten van een behuizing (sokkel, gekoppelde zijden, wartelplaat); verankerde elementen volgen
+Check only the messages accepted as checked: those still found stay, the others are listed as resolved	Alleen de als gecontroleerd geaccepteerde meldingen controleren: die nog gevonden worden blijven, de andere worden als opgelost vermeld
+Check scheme for this run only: a check scheme file, or its JSON	Controleschema alleen voor deze controle: een controleschemabestand of de JSON ervan
+Check the entire project whatever the scope says	Het hele project controleren, ongeacht het bereik
 Checks the panel layout: collisions, clearances (mounting, ventilation, EMC), service space, heights above the floor, collision classes, temperatures and manufacturability	Controleert de kastlay-out: botsingen, afstanden (montage, ventilatie, EMC), serviceruimte, hoogten boven de vloer, botsingsklassen, temperaturen en maakbaarheid
-Checks the project (errors, warnings, hints)	Controleert het project (fouten, waarschuwingen, tips)
+Checks the project (errors, warnings, hints), or a part of it: pages, a structure node, a device or objects	Controleert het project (fouten, waarschuwingen, tips) of een deel ervan: pagina's, een structuurknooppunt, een apparaat of objecten
 Checks the project and explains its errors and warnings	Controleert het project en legt de fouten en waarschuwingen uit
 Chooses how wire ends are terminated: bare, with a ferrule or a crimped terminal; at a connection point, at all connection points of a device or for one wire only	Kiest hoe draadeinden worden afgewerkt: blank, met adereindhuls of gekrimpte kabelschoen; op een aansluitpunt, op alle aansluitpunten van een apparaat of alleen voor één draad
 Chosen value	Gekozen waarde
@@ -363,6 +366,7 @@ Face: plate, door, left, right, rear, roof or bottom; door_left and door_right f
 Field plan: nodes, segments, outlines, routes, bonds and accessories	Veldplan: knooppunten, segmenten, contouren, tracés, potentiaalvereffening en toebehoren
 Figure	Kengetal
 File to write (xlsx)	Te schrijven bestand (xlsx)
+Files cannot be read here: give the content instead	Hier kunnen geen bestanden worden gelezen: geef de inhoud op
 Files cannot be written here: leave out the path to get the content	Bestanden kunnen hier niet worden geschreven: laat het pad weg om de inhoud te krijgen
 Finds and replaces text in a column of all (filtered) rows; without find the column is filled with the replacement	Zoekt en vervangt tekst in een kolom van alle (gefilterde) rijen; zonder zoektekst wordt de kolom gevuld met de vervangende tekst
 Finds text in the whole project: pages, device tags, function texts, free texts, wire numbers, terminals, cables, parts, descriptions and the values of defined properties	Zoekt tekst in het hele project: pagina's, apparaataanduidingen, functieteksten, vrije teksten, draadnummers, klemmen, kabels, artikelen, beschrijvingen en de waarden van gedefinieerde eigenschappen
@@ -420,6 +424,7 @@ Generates the pages of the report blocks at and below a structure level again; t
 Generates the program of the busbar machine: cuts, punched holes and bends	Genereert het programma van de railbewerkingsmachine: snedes, geponste gaten en buigingen
 Give a device tag or a part number	Geef een apparaataanduiding of een artikelnummer op
 Give either a page or a building and a level	Geef een pagina of een gebouw en een niveau op
+Give only one of {}	Geef slechts een van {} op
 Give the latitude and the longitude together	Geef de breedtegraad en de lengtegraad samen op
 Give the latitude and the longitude: the reference point of the plot has none	Geef de breedtegraad en de lengtegraad op: het referentiepunt van het perceel heeft er geen
 Give the month and the day together	Geef de maand en de dag samen op
@@ -718,6 +723,7 @@ Moves, turns or resizes a task area of a room, or changes its name, its height, 
 Nailboard layout of a harness: the branches from the common node to the connectors with length, direction, bundle diameter and pins, and the drawing scale	Spijkerbordindeling van een kabelboom: de aftakkingen van het gemeenschappelijke knooppunt naar de connectors met lengte, richting, bundeldiameter en pinnen, en de tekenschaal
 Name (default E1, E2, …)	Naam (standaard E1, E2, …)
 Name (default F1, F2, …)	Naam (standaard F1, F2, …)
+Name at least one page	Geef ten minste één pagina op
 Name both the building and the roof, or neither for a freestanding PV array	Geef zowel het gebouw als het dak op, of geen van beide voor een vrijstaand PV-veld
 Name in the list of templates	Naam in de lijst van sjablonen
 Name of a scenario of the project to play	Naam van een scenario van het project dat wordt afgespeeld
@@ -779,6 +785,8 @@ No identifier {} in the project	Geen aanduiding {} in het project
 No kind of blind is \"{}\": fabric or slats	Geen soort zonwering is \"{}\": fabric of slats
 No luminaire is item {}	Geen armatuur is positie {}
 No motion named {}	Geen beweging met de naam {}
+No page belongs to the structure node {}	Geen pagina hoort bij het structuurknooppunt {}
+No page item with id {}	Geen pagina-element met ID {}
 No page template named {}	Geen paginasjabloon met de naam {}
 No panel item with id {}	Geen element met de ID {}
 No plot frame named {}	Geen plotkader met de naam {}
@@ -850,11 +858,14 @@ Only shows the package, no job is recorded	Toont alleen het pakket, er wordt gee
 Only shows what would change	Toont alleen wat er zou veranderen
 Only the items of this kind, e.g. part, symbol or title_block	Alleen de items van deze soort, bijv. part, symbol of title_block
 Only the items whose number starts with these segments, e.g. 1.10	Alleen de items waarvan het nummer met deze segmenten begint, bijv. 1.10
+Only the pages of this structure node, e.g. =A1, +L1 or =A1+L1	Alleen de pagina's van dit structuurknooppunt, bijv. =A1, +L1 of =A1+L1
 Only the pages of this work area (list_structure)	Alleen de pagina's van dit werkgebied (list_structure)
 Only the settings that come from this level: default, company, workstation, user or project	Alleen de instellingen die van dit niveau komen: default, company, workstation, user of project
+Only the symbols of this device or the cable definitions of this cable (its tag)	Alleen de symbolen van dit apparaat of de kabeldefinities van deze kabel (de tag)
 Only these identifying letters (separated by commas, e.g. K,Q)	Alleen deze kenletters (gescheiden door komma's, bijv. K,Q)
 Only these kinds, separated by commas: page, device, function_text, text, wire_number, terminal, cable, part, description, property	Alleen deze soorten, gescheiden door komma's: page, device, function_text, text, wire_number, terminal, cable, part, description, property
 Only these kinds, separated by commas: page, function_text, text, description	Alleen deze soorten, gescheiden door komma's: page, function_text, text, description
+Only these objects (ids of page items)	Alleen deze objecten (ID's van pagina-elementen)
 Only these pages (names separated by commas)	Alleen deze pagina's (namen gescheiden door komma's)
 Only this part number	Alleen dit artikelnummer
 Only those of this page	Alleen die van deze pagina

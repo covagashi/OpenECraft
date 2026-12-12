@@ -127,6 +127,7 @@ Above the floor	A padló felett
 Above the project name	A projekt neve fölött
 Accept as checked	Elfogadás ellenőrzöttként
 Accepted messages ({})	Elfogadott üzenetek ({})
+Accepted messages that are no longer found disappear; the other messages stay as they are	A már nem található elfogadott üzenetek eltűnnek; a többi üzenet változatlan marad
 Active	Aktív
 Actuators on the door	Kezelőelemek az ajtón
 Add a command	Parancs hozzáadása
@@ -421,11 +422,16 @@ Check in project as new version of {}	Projekt beadása {} új verziójaként
 Check in to Vault	Bejelentkeztetés a Vaultba
 Check in {} to Vault	{} beadása a Vaultba
 Check none	Jelölések törlése
+Check only the accepted messages	Csak az elfogadott üzenetek ellenőrzése
+Check part of the project	A projekt egy részének ellenőrzése
 Check scheme (JSON)	Ellenőrzési séma (JSON)
 Check scheme taken over	Ellenőrzési séma átvéve
 Check settings: checks, message levels, accepted messages	Ellenőrzési beállítások: ellenőrzések, üzenetszintek, elfogadott üzenetek
 Check settings…	Ellenőrzési beállítások…
+Check the entire project	A teljes projekt ellenőrzése
 Check the project as it is now	A projekt ellenőrzése a jelenlegi állapotában
+Check the selection	A kijelölés ellenőrzése
+Check this page	Ennek az oldalnak az ellenőrzése
 Checked in {} as version {}	{} beadva {} verzióként
 Checked out	Kivéve
 Checklist	Ellenőrzőlista
@@ -1826,6 +1832,7 @@ Only on pages of these types (none ticked: on all)	Csak ilyen típusú oldalakon
 Only parts whose function template provides the device's main function	Csak olyan alkatrészek, amelyek funkciósablonja biztosítja a készülék főfunkcióját
 Only rows that pass all filters are shown	Csak az összes szűrőnek megfelelő sorok jelennek meg
 Only when filled	Csak ha ki van töltve
+Only while the messages are of an earlier state and the project as it is now is analysed	Csak amíg az üzenetek egy korábbi állapotból valók, és a projekt jelenlegi állapota elemezve van
 Open a specific project	Adott projekt megnyitása
 Open and save shared projects, lock pages	Megosztott projektek megnyitása és mentése, oldalak zárolása
 Open archive…	Archívum megnyitása…
@@ -2516,6 +2523,7 @@ Select and drag nodes and outlines, the corners of a selected outline and its ro
 Select assembly	Szerelvény kijelölése
 Select device	Készülék kiválasztása
 Select none	Kijelölés megszüntetése
+Select objects on the page first	Először jelöljön ki objektumokat az oldalon
 Select on this page	Kijelölés ezen az oldalon
 Select wire	Vezeték kiválasztása
 Select wires on this page	Vezetékek kijelölése ezen az oldalon

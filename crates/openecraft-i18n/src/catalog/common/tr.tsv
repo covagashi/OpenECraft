@@ -471,6 +471,7 @@ No wire with id {}	{} kimlikli tel yok
 Nominal size	Nominal çap
 None	Yok
 Not OK	Tamam değil
+Not a check scheme: {}	Kontrol şeması değil: {}
 Not a language code: {}	Dil kodu değil: {}
 Not a macro file: {}	Makro dosyası değil: {}
 Not a settings file: {}	Ayar dosyası değil: {}

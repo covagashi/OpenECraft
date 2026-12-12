@@ -247,6 +247,21 @@ pages, d'appareils ou de fils, les messages qui désignent un emplacement sont m
 prochaine vérification. Sur toutes les plateformes, tant qu'une vérification s'exécute ou après son
 annulation, les réglages de vérification n'indiquent pas si un message accepté est encore signalé.
 
+**Vérifications sur une portée** : *Vérifier une partie du projet* dans le panneau *Messages*
+vérifie à nouveau tout le projet et, tant que les messages sont d'un état antérieur (la
+vérification a été annulée ou tourne encore), aussi cette page, la sélection ou seulement les
+messages acceptés : les messages de cette partie sont ceux du projet tel qu'il est maintenant,
+les autres restent tels quels jusqu'à la prochaine vérification de tout le projet. L'outil
+`check` prend la même portée : `pages`, `structure` (les pages d'un nœud de structure comme
+`=A1+L1` ou `==PRD`), `device` (les symboles d'un appareil ou les définitions de câble d'un
+câble) ou `ids` (des objets), `entire_project` (tout le projet quelle que soit la portée),
+`completed_only` (seulement les messages acceptés : ceux encore trouvés restent, ceux de la
+portée qui ne sont plus trouvés sont listés sous `resolved`) et `scheme` (un fichier de schéma
+de vérification ou son JSON pour cette exécution seulement). Un contrôle local doté d'une entrée
+pour certaines pages (`readability`) n'est calculé que pour les pages de la portée ; tout autre
+contrôle s'exécute en entier et garde ses messages sur les pages ou objets de la portée, un
+message sans page ne fait donc partie que d'une vérification de tout le projet.
+
 **Numéros de page et points d'interruption.** La vérification *Numéros de page utilisés
 plusieurs fois* (`page_numbers`) avertit d'une page dont une page précédente a le nom complet,
 sa désignation et son numéro : les renvois ne peuvent pas distinguer les pages. Des pages de

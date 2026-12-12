@@ -126,6 +126,7 @@ Above the floor	离地高度
 Above the project name	项目名称上方
 Accept as checked	接受为已检查
 Accepted messages ({})	已接受的消息 ({})
+Accepted messages that are no longer found disappear; the other messages stay as they are	不再找到的已接受消息会消失；其他消息保持不变
 Active	激活
 Actuators on the door	柜门上的操作元件
 Add a command	添加命令
@@ -416,11 +417,16 @@ Check in project as new version of {}	将项目签入为 {} 的新版本
 Check in to Vault	签入到 Vault
 Check in {} to Vault	将 {} 签入 Vault
 Check none	全部取消勾选
+Check only the accepted messages	仅检查已接受的消息
+Check part of the project	检查项目的一部分
 Check scheme (JSON)	检查方案 (JSON)
 Check scheme taken over	已采用检查方案
 Check settings: checks, message levels, accepted messages	检查设置：检查、消息级别、已接受的消息
 Check settings…	检查设置…
+Check the entire project	检查整个项目
 Check the project as it is now	按当前状态检查项目
+Check the selection	检查选择
+Check this page	检查此页
 Checked in {} as version {}	已将 {} 签入为版本 {}
 Checked out	已签出
 Checklist	检查清单
@@ -1798,6 +1804,7 @@ Only on pages of these types (none ticked: on all)	仅在这些类型的页上�
 Only parts whose function template provides the device's main function	仅限功能模板提供设备主功能的部件
 Only rows that pass all filters are shown	仅显示通过所有筛选的行
 Only when filled	仅在填写时
+Only while the messages are of an earlier state and the project as it is now is analysed	仅当消息属于先前状态且项目的当前状态已分析时
 Open a specific project	打开指定项目
 Open and save shared projects, lock pages	打开和保存共享项目，锁定页
 Open archive…	打开归档…
@@ -2478,6 +2485,7 @@ Select and drag elements; the grips of the selected one change its size, its rou
 Select assembly	选择组件
 Select device	选择设备
 Select none	全部不选
+Select objects on the page first	请先在页上选择对象
 Select on this page	在此页上选择
 Select wire	选择导线
 Select wires on this page	选择此页上的导线

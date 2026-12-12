@@ -127,6 +127,7 @@ Above the floor	Deasupra podelei
 Above the project name	Deasupra numelui proiectului
 Accept as checked	Acceptare ca verificat
 Accepted messages ({})	Mesaje acceptate ({})
+Accepted messages that are no longer found disappear; the other messages stay as they are	Mesajele acceptate care nu mai sunt găsite dispar; celelalte mesaje rămân cum sunt
 Active	Activă
 Actuators on the door	Elemente de acționare pe ușă
 Add a command	Adăugare comandă
@@ -421,11 +422,16 @@ Check in project as new version of {}	Check-in proiect ca versiune nouă a {}
 Check in to Vault	Depunere în Vault
 Check in {} to Vault	Check-in {} în Vault
 Check none	Debifare totală
+Check only the accepted messages	Verificare doar a mesajelor acceptate
+Check part of the project	Verificare a unei părți din proiect
 Check scheme (JSON)	Schemă de verificare (JSON)
 Check scheme taken over	Schemă de verificare preluată
 Check settings: checks, message levels, accepted messages	Setări de verificare: verificări, niveluri de mesaj, mesaje acceptate
 Check settings…	Setări de verificare…
+Check the entire project	Verificare a întregului proiect
 Check the project as it is now	Verifică proiectul în starea actuală
+Check the selection	Verificare a selecției
+Check this page	Verificare a acestei pagini
 Checked in {} as version {}	{} a fost înregistrat (check-in) ca versiunea {}
 Checked out	În check-out
 Checklist	Listă de verificare
@@ -1826,6 +1832,7 @@ Only on pages of these types (none ticked: on all)	Doar pe paginile acestor tipu
 Only parts whose function template provides the device's main function	Doar articolele al căror șablon de funcție oferă funcția principală a dispozitivului
 Only rows that pass all filters are shown	Se afișează doar rândurile care trec de toate filtrele
 Only when filled	Doar dacă este completat
+Only while the messages are of an earlier state and the project as it is now is analysed	Doar cât timp mesajele sunt dintr-o stare anterioară și proiectul așa cum este acum este analizat
 Open a specific project	Deschide un anumit proiect
 Open and save shared projects, lock pages	Deschiderea și salvarea proiectelor partajate, blocarea paginilor
 Open archive…	Deschidere arhivă…
@@ -2516,6 +2523,7 @@ Select and drag nodes and outlines, the corners of a selected outline and its ro
 Select assembly	Selectare ansamblu
 Select device	Selectare dispozitiv
 Select none	Deselectare totală
+Select objects on the page first	Selectați întâi obiecte pe pagină
 Select on this page	Selectare pe această pagină
 Select wire	Selectează firul
 Select wires on this page	Selectare conductoare pe această pagină

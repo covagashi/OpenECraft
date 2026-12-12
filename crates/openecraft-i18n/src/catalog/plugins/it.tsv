@@ -148,8 +148,11 @@ Changes the name and description of the open project as a template (save_project
 Changes the name, place, size, kind or parts of a mounting plane; what is mounted on it moves with it	Modifica il nome, la posizione, le dimensioni, il tipo o gli articoli di un piano di montaggio; ciò che vi è montato si sposta con esso
 Changes the properties of a wire	Modifica le proprietà di un conduttore
 Changes the system, size and components of an enclosure (plinth, bayed sides, gland plate); anchored items follow	Modifica sistema, dimensioni e componenti di un armadio (zoccolo, lati affiancati, piastra passacavi); gli elementi ancorati lo seguono
+Check only the messages accepted as checked: those still found stay, the others are listed as resolved	Verificare solo i messaggi accettati come verificati: quelli ancora trovati restano, gli altri sono elencati come risolti
+Check scheme for this run only: a check scheme file, or its JSON	Schema di verifica solo per questa esecuzione: un file di schema di verifica o il suo JSON
+Check the entire project whatever the scope says	Verificare l'intero progetto qualunque sia l'ambito
 Checks the panel layout: collisions, clearances (mounting, ventilation, EMC), service space, heights above the floor, collision classes, temperatures and manufacturability	Verifica il layout del quadro: collisioni, distanze (montaggio, ventilazione, EMC), spazio di servizio, altezze dal pavimento, classi di collisione, temperature e producibilità
-Checks the project (errors, warnings, hints)	Verifica il progetto (errori, avvisi, suggerimenti)
+Checks the project (errors, warnings, hints), or a part of it: pages, a structure node, a device or objects	Verifica il progetto (errori, avvisi, suggerimenti) o una sua parte: pagine, un nodo di struttura, un dispositivo o oggetti
 Checks the project and explains its errors and warnings	Verifica il progetto e ne spiega errori e avvisi
 Chooses how wire ends are terminated: bare, with a ferrule or a crimped terminal; at a connection point, at all connection points of a device or for one wire only	Sceglie come sono terminate le estremità dei fili: spelate, con puntalino o capocorda crimpato; a un punto di connessione, a tutti i punti di connessione di un dispositivo o solo per un filo
 Chosen value	Valore scelto
@@ -363,6 +366,7 @@ Face: plate, door, left, right, rear, roof or bottom; door_left and door_right f
 Field plan: nodes, segments, outlines, routes, bonds and accessories	Piano di campo: nodi, tratti, contorni, percorsi, collegamenti equipotenziali e accessori
 Figure	Indicatore
 File to write (xlsx)	File da scrivere (xlsx)
+Files cannot be read here: give the content instead	Qui non si possono leggere file: indicare il contenuto
 Files cannot be written here: leave out the path to get the content	Qui non si possono scrivere file: ometti il percorso per ottenere il contenuto
 Finds and replaces text in a column of all (filtered) rows; without find the column is filled with the replacement	Trova e sostituisce il testo in una colonna di tutte le righe (filtrate); senza testo da trovare la colonna viene compilata con il testo sostitutivo
 Finds text in the whole project: pages, device tags, function texts, free texts, wire numbers, terminals, cables, parts, descriptions and the values of defined properties	Cerca testo in tutto il progetto: pagine, sigle dispositivo, testi di funzione, testi liberi, numeri conduttore, morsetti, cavi, articoli, descrizioni e i valori delle proprietà definite
@@ -420,6 +424,7 @@ Generates the pages of the report blocks at and below a structure level again; t
 Generates the program of the busbar machine: cuts, punched holes and bends	Genera il programma della macchina per la lavorazione delle barre: tagli, fori punzonati e piegature
 Give a device tag or a part number	Indicare una sigla del dispositivo o un codice articolo
 Give either a page or a building and a level	Indica una pagina oppure un edificio e un piano
+Give only one of {}	Indicare solo uno tra {}
 Give the latitude and the longitude together	Indicare insieme latitudine e longitudine
 Give the latitude and the longitude: the reference point of the plot has none	Indicare latitudine e longitudine: il punto di riferimento del lotto non ne ha
 Give the month and the day together	Indicare insieme mese e giorno
@@ -718,6 +723,7 @@ Moves, turns or resizes a task area of a room, or changes its name, its height, 
 Nailboard layout of a harness: the branches from the common node to the connectors with length, direction, bundle diameter and pins, and the drawing scale	Layout della tavola chiodata di un cablaggio: le diramazioni dal nodo comune ai connettori con lunghezza, direzione, diametro del fascio e pin, e la scala del disegno
 Name (default E1, E2, …)	Nome (predefinito E1, E2, …)
 Name (default F1, F2, …)	Nome (predefinito F1, F2, …)
+Name at least one page	Indicare almeno una pagina
 Name both the building and the roof, or neither for a freestanding PV array	Indicare sia l'edificio sia il tetto, oppure nessuno dei due per un campo FV a terra
 Name in the list of templates	Nome nell'elenco dei modelli
 Name of a scenario of the project to play	Nome di uno scenario del progetto da eseguire
@@ -779,6 +785,8 @@ No identifier {} in the project	Nessun identificatore {} nel progetto
 No kind of blind is \"{}\": fabric or slats	Nessun tipo di schermatura solare è \"{}\": fabric o slats
 No luminaire is item {}	L'elemento {} non è un apparecchio di illuminazione
 No motion named {}	Nessun movimento denominato {}
+No page belongs to the structure node {}	Nessuna pagina appartiene al nodo di struttura {}
+No page item with id {}	Nessun elemento di pagina con ID {}
 No page template named {}	Nessun modello di pagina denominato {}
 No panel item with id {}	Nessun elemento del layout con ID {}
 No plot frame named {}	Nessuna cornice di stampa denominata {}
@@ -850,11 +858,14 @@ Only shows the package, no job is recorded	Mostra solo il pacchetto, nessuna com
 Only shows what would change	Mostra solo cosa cambierebbe
 Only the items of this kind, e.g. part, symbol or title_block	Solo gli elementi di questo tipo, ad es. part, symbol o title_block
 Only the items whose number starts with these segments, e.g. 1.10	Solo gli elementi il cui numero inizia con questi segmenti, ad es. 1.10
+Only the pages of this structure node, e.g. =A1, +L1 or =A1+L1	Solo le pagine di questo nodo di struttura, ad es. =A1, +L1 o =A1+L1
 Only the pages of this work area (list_structure)	Solo le pagine di questa area di lavoro (list_structure)
 Only the settings that come from this level: default, company, workstation, user or project	Solo le impostazioni che provengono da questo livello: default, company, workstation, user o project
+Only the symbols of this device or the cable definitions of this cable (its tag)	Solo i simboli di questo dispositivo o le definizioni di cavo di questo cavo (la sua sigla)
 Only these identifying letters (separated by commas, e.g. K,Q)	Solo queste lettere identificative (separate da virgole, ad es. K,Q)
 Only these kinds, separated by commas: page, device, function_text, text, wire_number, terminal, cable, part, description, property	Solo questi tipi, separati da virgole: page, device, function_text, text, wire_number, terminal, cable, part, description, property
 Only these kinds, separated by commas: page, function_text, text, description	Solo questi tipi, separati da virgole: page, function_text, text, description
+Only these objects (ids of page items)	Solo questi oggetti (ID degli elementi di pagina)
 Only these pages (names separated by commas)	Solo queste pagine (nomi separati da virgole)
 Only this part number	Solo questo codice articolo
 Only those of this page	Solo quelli di questa pagina

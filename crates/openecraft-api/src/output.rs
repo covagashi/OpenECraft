@@ -7,7 +7,7 @@
 use crate::builtin::common::{enclosure_index, page_index, page_json, report_id, section_id};
 use crate::builtin::tables::{kind, KIND};
 use crate::params::{self, optional, param, text, Args, Kind, Param};
-use crate::{Effect, Exported, Plugins};
+use crate::{CheckRun, Effect, Exported, Plugins, RunScope};
 use openecraft_core::analysis::Analysis;
 use openecraft_core::issue::Severity;
 use openecraft_core::model::{Page, PageKind, Project, ReportKind};
@@ -20,6 +20,11 @@ use serde_json::{json, Map, Value};
 /// Where the tools write files.
 pub trait Files {
     fn write(&mut self, path: &str, bytes: &[u8]) -> Result<(), String>;
+
+    /// A file a tool reads (the check scheme of a run); a front end without files has none.
+    fn read(&mut self, _path: &str) -> Result<Vec<u8>, String> {
+        Err(tr("Files cannot be read here: give the content instead").to_string())
+    }
 }
 
 /// A front end that writes no files: the tools return the content instead.
@@ -45,7 +50,22 @@ pub struct Tool {
 }
 
 pub static TOOLS: &[Tool] = &[
-    Tool { name: "check", help: tr_const!("Checks the project (errors, warnings, hints)"), params: &[], needs_project: true, effect: Effect::Read, run: check },
+    Tool {
+        name: "check",
+        help: tr_const!("Checks the project (errors, warnings, hints), or a part of it: pages, a structure node, a device or objects"),
+        params: &[
+            optional("pages", Kind::Str, tr_const!("Only these pages (names separated by commas)")),
+            optional("structure", Kind::Str, tr_const!("Only the pages of this structure node, e.g. =A1, +L1 or =A1+L1")),
+            optional("device", Kind::Str, tr_const!("Only the symbols of this device or the cable definitions of this cable (its tag)")),
+            optional("ids", Kind::Ids, tr_const!("Only these objects (ids of page items)")),
+            optional("entire_project", Kind::Bool, tr_const!("Check the entire project whatever the scope says")),
+            optional("completed_only", Kind::Bool, tr_const!("Check only the messages accepted as checked: those still found stay, the others are listed as resolved")),
+            optional("scheme", Kind::Str, tr_const!("Check scheme for this run only: a check scheme file, or its JSON")),
+        ],
+        needs_project: true,
+        effect: Effect::Read,
+        run: check,
+    },
     Tool {
         name: "list_checks",
         help: tr_const!("Lists the checks of the project check (built-in and of plugins) and whether they run"),
@@ -319,13 +339,13 @@ fn need(prj: Option<&mut Project>) -> Result<&mut Project, String> {
     prj.ok_or_else(|| tr("No project is open: use open_project or new_project first").to_string())
 }
 
-/// The issues of the project check with their counts.
-pub fn check_json(plugins: &Plugins, prj: &Project) -> Value {
-    let mut an = Analysis::build(prj);
-    an.issues = plugins.check(prj, &an);
-    an.issues.sort_by_key(|i| (i.accepted, i.severity));
-    let issues: Vec<Value> = an
-        .issues
+/// The issues of a check run ([`crate::run_check`]) with their counts; a completed-only run also
+/// lists the accepted messages of its scope it no longer finds (`resolved`, [`resolved`]).
+pub fn check_run_json(plugins: &Plugins, prj: &Project, run: &CheckRun) -> Value {
+    let an = Analysis::build(prj);
+    let mut issues = plugins.check_run(prj, &an, run, &[]);
+    issues.sort_by_key(|i| (i.accepted, i.severity));
+    let list: Vec<Value> = issues
         .iter()
         .map(|i| {
             json!({
@@ -342,13 +362,115 @@ pub fn check_json(plugins: &Plugins, prj: &Project) -> Value {
             })
         })
         .collect();
-    let count = |sev| an.issues.iter().filter(|i| i.severity == sev && !i.accepted).count();
-    let accepted = an.issues.iter().filter(|i| i.accepted).count();
-    json!({ "errors": count(Severity::Error), "warnings": count(Severity::Warning), "accepted": accepted, "issues": issues })
+    let count = |sev| issues.iter().filter(|i| i.severity == sev && !i.accepted).count();
+    let accepted = issues.iter().filter(|i| i.accepted).count();
+    let mut v = json!({ "errors": count(Severity::Error), "warnings": count(Severity::Warning), "accepted": accepted, "issues": list });
+    if run.completed_only {
+        v["resolved"] = json!(resolved(plugins, prj, run, &issues).iter().map(|a| json!({ "fingerprint": a.id, "message": a.message })).collect::<Vec<_>>());
+    }
+    v
 }
 
-fn check(plugins: &Plugins, prj: Option<&mut Project>, _: &Args, _: &mut dyn Files) -> Result<Value, String> {
-    Ok(check_json(plugins, need(prj)?))
+/// The accepted messages a completed-only run no longer finds (`issues`, what it found): those of a
+/// check that ran (switched on, its kind of message not off, not failed: a failed check found nothing) and, for a
+/// part of the project, of an object in it (an accepted message without an object belongs to the whole project only).
+pub fn resolved<'a>(plugins: &Plugins, prj: &'a Project, run: &CheckRun, issues: &[openecraft_core::issue::Issue]) -> Vec<&'a openecraft_core::model::checks::Accepted> {
+    use openecraft_core::model::checks::Level;
+    let failed: std::collections::BTreeSet<&str> = issues.iter().filter(|i| crate::host::is_failure(i)).map(|i| i.check.as_str()).collect();
+    let ran = |id: &str| {
+        let check = crate::accepted_check(id);
+        let code = id.split(':').next().unwrap_or_default();
+        plugins.checks().any(|c| c.name == check) && openecraft_core::checks::is_enabled(prj, check) && !failed.contains(check) && prj.check_settings.levels.get(code) != Some(&Level::Off)
+    };
+    let item = |id: &str| id.rsplit(':').next().and_then(|i| i.parse::<u64>().ok()).filter(|i| *i != 0);
+    let in_scope = |id: &str| match (run.scope(), item(id)) {
+        (RunScope::Project, _) => true,
+        (_, None) => false,
+        (RunScope::Pages(pages), Some(item)) => pages.iter().filter_map(|p| prj.pages.get(*p)).any(|pg| openecraft_core::options::item_ids(pg).contains(&item)),
+        (RunScope::Items(items), Some(item)) => items.iter().any(|(_, id)| *id == item),
+    };
+    openecraft_core::checks::stale_accepted(prj, issues).into_iter().filter(|a| ran(&a.id) && in_scope(&a.id)).collect()
+}
+
+/// The check run of the parameters of the tool `check`: at most one of `pages`, `structure`,
+/// `device` and `ids` gives the scope.
+pub fn check_run_of(prj: &Project, a: &Args) -> Result<CheckRun, String> {
+    let given: Vec<&str> = ["pages", "structure", "device"].into_iter().filter(|n| a.str(n).is_some_and(|v| !v.trim().is_empty())).chain((!a.ids("ids").is_empty()).then_some("ids")).collect();
+    if given.len() > 1 {
+        return Err(tr_fmt!("Give only one of {}", given.join(", ")));
+    }
+    let scope = match given.first().copied() {
+        None => RunScope::Project,
+        Some("pages") => {
+            let pages: Vec<usize> = a.req("pages").split(',').map(str::trim).filter(|n| !n.is_empty()).map(|n| page_index(prj, n)).collect::<Result<_, _>>()?;
+            if pages.is_empty() {
+                return Err(tr("Name at least one page").to_string());
+            }
+            RunScope::Pages(pages)
+        }
+        Some("structure") => {
+            let node = a.req("structure").trim();
+            let pages: Vec<usize> = prj.pages.iter().enumerate().filter(|(_, pg)| in_structure_node(&structure::Dt::of_page(pg), node)).map(|(i, _)| i).collect();
+            if pages.is_empty() {
+                return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No page belongs to the structure node {}", node)));
+            }
+            RunScope::Pages(pages)
+        }
+        Some("device") => {
+            let tag = a.req("device").trim();
+            // Its symbols and, of a cable, its cable definitions.
+            let items: Vec<(usize, u64)> = prj
+                .pages
+                .iter()
+                .enumerate()
+                .flat_map(|(i, pg)| pg.symbols.iter().filter(|s| s.tag == tag).map(|s| s.id).chain(pg.cable_defs.iter().filter(|d| d.cable == tag).map(|d| d.id)).map(move |id| (i, id)))
+                .collect();
+            if items.is_empty() {
+                return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No device {}", tag)));
+            }
+            RunScope::Items(items)
+        }
+        _ => {
+            let ids = a.ids("ids");
+            let items: Vec<(usize, u64)> = prj.pages.iter().enumerate().flat_map(|(i, pg)| openecraft_core::options::item_ids(pg).into_iter().filter(|id| ids.contains(id)).map(move |id| (i, id))).collect();
+            if let Some(id) = ids.iter().find(|id| !items.iter().any(|i| i.1 == **id)) {
+                return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No page item with id {}", id)));
+            }
+            RunScope::Items(items)
+        }
+    };
+    Ok(CheckRun { scope, entire_project: a.flag("entire_project"), completed_only: a.flag("completed_only") })
+}
+
+/// The page with the structure `page` lies in `node` (`=A1`, `+L1`, `==PRD=A1+L1-U1`): each aspect
+/// the node names is the page's or a level above it (`=A1` above `=A1.2`, the product `U1` above `U1-A2`).
+fn in_structure_node(page: &structure::Dt, node: &str) -> bool {
+    use structure::Aspect;
+    let node = structure::Dt::parse_structure(node);
+    let named: Vec<Aspect> = Aspect::ALL.into_iter().filter(|a| !node.get(*a).is_empty()).collect();
+    !named.is_empty()
+        && named.into_iter().all(|a| {
+            let (n, p) = (node.get(a), page.get(a));
+            let below: &[char] = if a == Aspect::Product { &['.', '-'] } else { &['.'] };
+            p == n || p.strip_prefix(n).is_some_and(|rest| rest.starts_with(below))
+        })
+}
+
+fn check(plugins: &Plugins, prj: Option<&mut Project>, a: &Args, files: &mut dyn Files) -> Result<Value, String> {
+    let prj = need(prj)?;
+    let run = check_run_of(prj, a)?;
+    let Some(scheme) = a.str("scheme").map(str::trim).filter(|s| !s.is_empty()) else {
+        return Ok(check_run_json(plugins, prj, &run));
+    };
+    let text = if scheme.starts_with('{') {
+        scheme.to_string()
+    } else {
+        String::from_utf8(files.read(scheme)?).map_err(|e| tr_fmt!("Not a check scheme: {}", e))?
+    };
+    // The scheme applies to this run only: the project keeps its own.
+    let mut with_scheme = prj.clone();
+    openecraft_core::checks::apply_scheme(&mut with_scheme, &text)?;
+    Ok(check_run_json(plugins, &with_scheme, &run))
 }
 
 fn list_checks(plugins: &Plugins, prj: Option<&mut Project>, _: &Args, _: &mut dyn Files) -> Result<Value, String> {

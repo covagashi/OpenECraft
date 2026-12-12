@@ -127,6 +127,7 @@ Above the floor	Lattian yläpuolella
 Above the project name	Projektin nimen yläpuolella
 Accept as checked	Hyväksy tarkistetuksi
 Accepted messages ({})	Hyväksytyt ilmoitukset ({})
+Accepted messages that are no longer found disappear; the other messages stay as they are	Hyväksytyt ilmoitukset, joita ei enää löydy, katoavat; muut ilmoitukset pysyvät ennallaan
 Active	Aktiivinen
 Actuators on the door	Oven käyttöelimet
 Add a command	Lisää komento
@@ -423,11 +424,16 @@ Check in project as new version of {}	Kirjaa projekti sisään tiedoston {} uute
 Check in to Vault	Kirjaa sisään Vaultiin
 Check in {} to Vault	Kirjaa {} sisään Vaultiin
 Check none	Poista kaikki valinnat
+Check only the accepted messages	Tarkista vain hyväksytyt ilmoitukset
+Check part of the project	Tarkista osa projektista
 Check scheme (JSON)	Tarkistusskeema (JSON)
 Check scheme taken over	Tarkistusskeema otettiin käyttöön
 Check settings: checks, message levels, accepted messages	Tarkistusasetukset: tarkistukset, ilmoitustasot, hyväksytyt ilmoitukset
 Check settings…	Tarkistusasetukset…
+Check the entire project	Tarkista koko projekti
 Check the project as it is now	Tarkista projekti nykyisessä tilassaan
+Check the selection	Tarkista valinta
+Check this page	Tarkista tämä sivu
 Checked in {} as version {}	{} kirjattiin sisään versiona {}
 Checked out	Uloskirjattu
 Checking the saved sign-in…	Tarkistetaan tallennettua kirjautumista…
@@ -1843,6 +1849,7 @@ Only on pages of these types (none ticked: on all)	Vain näiden tyyppien sivuill
 Only parts whose function template provides the device's main function	Vain osat, joiden toimintomalli tarjoaa laitteen päätoiminnon
 Only rows that pass all filters are shown	Vain rivit, jotka läpäisevät kaikki suodattimet, näytetään
 Only when filled	Vain kun täytetty
+Only while the messages are of an earlier state and the project as it is now is analysed	Vain kun ilmoitukset ovat aiemmasta tilasta ja projekti nykyisessä muodossaan on analysoitu
 Open a specific project	Avaa tietty projekti
 Open and save shared projects, lock pages	Avaa ja tallenna jaettuja projekteja, lukitse sivuja
 Open archive…	Avaa arkisto…
@@ -2540,6 +2547,7 @@ Select and drag nodes and outlines, the corners of a selected outline and its ro
 Select assembly	Valitse kokoonpano
 Select device	Valitse laite
 Select none	Poista valinnat
+Select objects on the page first	Valitse ensin kohteita sivulta
 Select on this page	Valitse tällä sivulla
 Select wire	Valitse johdin
 Select wires on this page	Valitse johdot tällä sivulla

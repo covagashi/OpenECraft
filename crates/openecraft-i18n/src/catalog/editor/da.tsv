@@ -127,6 +127,7 @@ Above the floor	Over gulvet
 Above the project name	Over projektnavnet
 Accept as checked	Accepter som kontrolleret
 Accepted messages ({})	Accepterede meddelelser ({})
+Accepted messages that are no longer found disappear; the other messages stay as they are	Accepterede meddelelser, der ikke længere findes, forsvinder; de andre meddelelser forbliver, som de er
 Active	Aktiv
 Actuators on the door	Betjeningselementer på døren
 Add a command	Tilføj en kommando
@@ -421,11 +422,16 @@ Check in project as new version of {}	Tjek projektet ind som ny version af {}
 Check in to Vault	Tjek ind i Vault
 Check in {} to Vault	Tjek {} ind i Vault
 Check none	Markér ingen
+Check only the accepted messages	Kontrollér kun de accepterede meddelelser
+Check part of the project	Kontrollér en del af projektet
 Check scheme (JSON)	Kontrolskema (JSON)
 Check scheme taken over	Kontrolskema overtaget
 Check settings: checks, message levels, accepted messages	Kontrolindstillinger: kontroller, meddelelsesniveauer, accepterede meddelelser
 Check settings…	Kontrolindstillinger…
+Check the entire project	Kontrollér hele projektet
 Check the project as it is now	Kontrollér projektet, som det er nu
+Check the selection	Kontrollér markeringen
+Check this page	Kontrollér denne side
 Checked in {} as version {}	{} er tjekket ind som version {}
 Checked out	Tjekket ud
 Checklist	Tjekliste
@@ -1826,6 +1832,7 @@ Only on pages of these types (none ticked: on all)	Kun på sider af disse typer 
 Only parts whose function template provides the device's main function	Kun artikler, hvis funktionsskabelon leverer enhedens hovedfunktion
 Only rows that pass all filters are shown	Kun rækker, der opfylder alle filtre, vises
 Only when filled	Kun hvis udfyldt
+Only while the messages are of an earlier state and the project as it is now is analysed	Kun mens meddelelserne hører til en tidligere tilstand, og projektet, som det er nu, er analyseret
 Open a specific project	Åbn et bestemt projekt
 Open and save shared projects, lock pages	Åbn og gem delte projekter, lås sider
 Open archive…	Åbn arkiv…
@@ -2516,6 +2523,7 @@ Select and drag nodes and outlines, the corners of a selected outline and its ro
 Select assembly	Vælg samling
 Select device	Vælg enhed
 Select none	Vælg ingen
+Select objects on the page first	Markér først objekter på siden
 Select on this page	Markér på denne side
 Select wire	Vælg leder
 Select wires on this page	Markér ledninger på denne side

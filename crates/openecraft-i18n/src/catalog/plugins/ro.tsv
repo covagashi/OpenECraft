@@ -148,8 +148,11 @@ Changes the name and description of the open project as a template (save_project
 Changes the name, place, size, kind or parts of a mounting plane; what is mounted on it moves with it	Schimbă numele, poziția, dimensiunea, tipul sau articolele unui plan de montaj; ce este montat pe el se mută odată cu el
 Changes the properties of a wire	Modifică proprietățile unui conductor
 Changes the system, size and components of an enclosure (plinth, bayed sides, gland plate); anchored items follow	Modifică sistemul, dimensiunea și componentele unei carcase (soclu, părți alăturate, placă pentru presetupe); elementele ancorate urmează
+Check only the messages accepted as checked: those still found stay, the others are listed as resolved	Verificare doar a mesajelor acceptate ca verificate: cele găsite în continuare rămân, celelalte sunt listate ca rezolvate
+Check scheme for this run only: a check scheme file, or its JSON	Schemă de verificare doar pentru această rulare: un fișier de schemă de verificare sau JSON-ul lui
+Check the entire project whatever the scope says	Verificare a întregului proiect indiferent de domeniu
 Checks the panel layout: collisions, clearances (mounting, ventilation, EMC), service space, heights above the floor, collision classes, temperatures and manufacturability	Verifică amplasarea în tablou: coliziuni, distanțe (montaj, ventilație, CEM), spațiu de service, înălțimi deasupra podelei, clase de coliziune, temperaturi și fabricabilitate
-Checks the project (errors, warnings, hints)	Verifică proiectul (erori, avertismente, indicații)
+Checks the project (errors, warnings, hints), or a part of it: pages, a structure node, a device or objects	Verifică proiectul (erori, avertismente, indicații) sau o parte a lui: pagini, un nod de structură, un dispozitiv sau obiecte
 Checks the project and explains its errors and warnings	Verifică proiectul și explică erorile și avertismentele sale
 Chooses how wire ends are terminated: bare, with a ferrule or a crimped terminal; at a connection point, at all connection points of a device or for one wire only	Alege cum se termină capetele conductoarelor: dezizolate, cu manșon sau papuc sertizat; la un punct de conectare, la toate punctele de conectare ale unui echipament sau doar pentru un conductor
 Chosen value	Valoare aleasă
@@ -363,6 +366,7 @@ Face: plate, door, left, right, rear, roof or bottom; door_left and door_right f
 Field plan: nodes, segments, outlines, routes, bonds and accessories	Plan de câmp: noduri, segmente, contururi, trasee, legături echipotențiale și accesorii
 Figure	Indicator
 File to write (xlsx)	Fișierul de scris (xlsx)
+Files cannot be read here: give the content instead	Aici nu se pot citi fișiere: indicați conținutul
 Files cannot be written here: leave out the path to get the content	Aici nu se pot scrie fișiere: omiteți calea pentru a obține conținutul
 Finds and replaces text in a column of all (filtered) rows; without find the column is filled with the replacement	Caută și înlocuiește text într-o coloană a tuturor rândurilor (filtrate); fără text de căutat, coloana se completează cu textul de înlocuire
 Finds text in the whole project: pages, device tags, function texts, free texts, wire numbers, terminals, cables, parts, descriptions and the values of defined properties	Caută text în întregul proiect: pagini, identificatori de dispozitiv, texte de funcție, texte libere, numere de conductor, borne, cabluri, articole, descrieri și valorile proprietăților definite
@@ -420,6 +424,7 @@ Generates the pages of the report blocks at and below a structure level again; t
 Generates the program of the busbar machine: cuts, punched holes and bends	Generează programul mașinii de prelucrare a barelor: tăieri, găuri poansonate și îndoiri
 Give a device tag or a part number	Indicați o identificare de aparat sau un număr de articol
 Give either a page or a building and a level	Indicați o pagină sau o clădire și un nivel
+Give only one of {}	Indicați doar unul dintre {}
 Give the latitude and the longitude together	Indicați latitudinea și longitudinea împreună
 Give the latitude and the longitude: the reference point of the plot has none	Indicați latitudinea și longitudinea: punctul de referință al terenului nu are
 Give the month and the day together	Indicați luna și ziua împreună
@@ -718,6 +723,7 @@ Moves, turns or resizes a task area of a room, or changes its name, its height, 
 Nailboard layout of a harness: the branches from the common node to the connectors with length, direction, bundle diameter and pins, and the drawing scale	Amplasarea pe planșetă a unui cablaj: ramificațiile de la nodul comun la conectori, cu lungime, direcție, diametrul fasciculului și pini, precum și scara desenului
 Name (default E1, E2, …)	Nume (implicit E1, E2, …)
 Name (default F1, F2, …)	Nume (implicit F1, F2, …)
+Name at least one page	Indicați cel puțin o pagină
 Name both the building and the roof, or neither for a freestanding PV array	Indicați atât clădirea, cât și acoperișul, sau niciuna dintre ele pentru un câmp PV la sol
 Name in the list of templates	Numele din lista de șabloane
 Name of a scenario of the project to play	Numele unui scenariu al proiectului de redat
@@ -779,6 +785,8 @@ No identifier {} in the project	Niciun identificator {} în proiect
 No kind of blind is \"{}\": fabric or slats	Niciun tip de jaluzea nu este \"{}\": fabric sau slats
 No luminaire is item {}	Elementul {} nu este un corp de iluminat
 No motion named {}	Nicio mișcare cu numele {}
+No page belongs to the structure node {}	Nicio pagină nu aparține nodului de structură {}
+No page item with id {}	Niciun element de pagină cu ID-ul {}
 No page template named {}	Niciun șablon de pagină cu numele {}
 No panel item with id {}	Niciun element de tablou cu ID-ul {}
 No plot frame named {}	Niciun chenar cu numele {}
@@ -850,11 +858,14 @@ Only shows the package, no job is recorded	Afișează numai pachetul, nu se înr
 Only shows what would change	Afișează numai ce s-ar modifica
 Only the items of this kind, e.g. part, symbol or title_block	Doar elementele de acest tip, de ex. part, symbol sau title_block
 Only the items whose number starts with these segments, e.g. 1.10	Doar elementele al căror număr începe cu aceste segmente, de ex. 1.10
+Only the pages of this structure node, e.g. =A1, +L1 or =A1+L1	Doar paginile acestui nod de structură, de ex. =A1, +L1 sau =A1+L1
 Only the pages of this work area (list_structure)	Doar paginile acestei zone de lucru (list_structure)
 Only the settings that come from this level: default, company, workstation, user or project	Doar setările care provin de la acest nivel: default, company, workstation, user sau project
+Only the symbols of this device or the cable definitions of this cable (its tag)	Doar simbolurile acestui dispozitiv sau definițiile de cablu ale acestui cablu (marcajul lui)
 Only these identifying letters (separated by commas, e.g. K,Q)	Numai aceste litere de identificare (separate prin virgule, de ex. K,Q)
 Only these kinds, separated by commas: page, device, function_text, text, wire_number, terminal, cable, part, description, property	Numai aceste tipuri, separate prin virgule: page, device, function_text, text, wire_number, terminal, cable, part, description, property
 Only these kinds, separated by commas: page, function_text, text, description	Numai aceste tipuri, separate prin virgule: page, function_text, text, description
+Only these objects (ids of page items)	Doar aceste obiecte (ID-uri ale elementelor de pagină)
 Only these pages (names separated by commas)	Numai aceste pagini (nume separate prin virgule)
 Only this part number	Numai acest număr de articol
 Only those of this page	Doar cele ale acestei pagini

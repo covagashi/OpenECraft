@@ -127,6 +127,7 @@ Above the floor	Boven de vloer
 Above the project name	Boven de projectnaam
 Accept as checked	Accepteren als gecontroleerd
 Accepted messages ({})	Geaccepteerde meldingen ({})
+Accepted messages that are no longer found disappear; the other messages stay as they are	Geaccepteerde meldingen die niet meer gevonden worden verdwijnen; de andere meldingen blijven zoals ze zijn
 Active	Actief
 Actuators on the door	Bedieningselementen in de deur
 Add a command	Een opdracht toevoegen
@@ -421,11 +422,16 @@ Check in project as new version of {}	Project inchecken als nieuwe versie van {}
 Check in to Vault	Inchecken in Vault
 Check in {} to Vault	{} inchecken in Vault
 Check none	Niets aanvinken
+Check only the accepted messages	Alleen de geaccepteerde meldingen controleren
+Check part of the project	Deel van het project controleren
 Check scheme (JSON)	Controleschema (JSON)
 Check scheme taken over	Controleschema overgenomen
 Check settings: checks, message levels, accepted messages	Controle-instellingen: controles, meldingsniveaus, geaccepteerde meldingen
 Check settings…	Controle-instellingen…
+Check the entire project	Het hele project controleren
 Check the project as it is now	Het project in de huidige toestand controleren
+Check the selection	De selectie controleren
+Check this page	Deze pagina controleren
 Checked in {} as version {}	{} ingecheckt als versie {}
 Checked out	Uitgecheckt
 Checklist	Checklist
@@ -1826,6 +1832,7 @@ Only on pages of these types (none ticked: on all)	Alleen op pagina's van deze t
 Only parts whose function template provides the device's main function	Alleen artikelen waarvan de functiesjabloon de hoofdfunctie van het apparaat biedt
 Only rows that pass all filters are shown	Alleen rijen die aan alle filters voldoen, worden weergegeven
 Only when filled	Alleen indien ingevuld
+Only while the messages are of an earlier state and the project as it is now is analysed	Alleen zolang de meldingen van een eerdere staat zijn en het project zoals het nu is geanalyseerd is
 Open a specific project	Een bepaald project openen
 Open and save shared projects, lock pages	Gedeelde projecten openen en opslaan, pagina's vergrendelen
 Open archive…	Archief openen…
@@ -2516,6 +2523,7 @@ Select and drag nodes and outlines, the corners of a selected outline and its ro
 Select assembly	Samenstel selecteren
 Select device	Apparaat selecteren
 Select none	Niets selecteren
+Select objects on the page first	Selecteer eerst objecten op de pagina
 Select on this page	Selecteren op deze pagina
 Select wire	Draad selecteren
 Select wires on this page	Draden op deze pagina selecteren

@@ -127,6 +127,7 @@ Above the floor	Над полом
 Above the project name	Над названием проекта
 Accept as checked	Принять как проверенное
 Accepted messages ({})	Принятые сообщения ({})
+Accepted messages that are no longer found disappear; the other messages stay as they are	Принятые сообщения, которые больше не найдены, исчезают; остальные сообщения остаются как есть
 Active	Активна
 Actuators on the door	Органы управления на двери
 Add a command	Добавить команду
@@ -421,11 +422,16 @@ Check in project as new version of {}	Вернуть проект как нов�
 Check in to Vault	Поместить в Vault
 Check in {} to Vault	Вернуть {} в Vault
 Check none	Снять все отметки
+Check only the accepted messages	Проверить только принятые сообщения
+Check part of the project	Проверить часть проекта
 Check scheme (JSON)	Схема проверки (JSON)
 Check scheme taken over	Схема проверки принята
 Check settings: checks, message levels, accepted messages	Настройки проверки: проверки, уровни сообщений, принятые сообщения
 Check settings…	Настройки проверки…
+Check the entire project	Проверить весь проект
 Check the project as it is now	Проверить проект в текущем состоянии
+Check the selection	Проверить выделение
+Check this page	Проверить этот лист
 Checked in {} as version {}	{} возвращён как версия {}
 Checked out	Извлечён
 Checklist	Контрольный список
@@ -1825,6 +1831,7 @@ Only on pages of these types (none ticked: on all)	Только на листа�
 Only parts whose function template provides the device's main function	Только изделия, шаблон функций которых предоставляет главную функцию устройства
 Only rows that pass all filters are shown	Показываются только строки, удовлетворяющие всем фильтрам
 Only when filled	Только если заполнено
+Only while the messages are of an earlier state and the project as it is now is analysed	Только пока сообщения относятся к прежнему состоянию, а проект в нынешнем виде проанализирован
 Open a specific project	Открыть определённый проект
 Open and save shared projects, lock pages	Открытие и сохранение общих проектов, блокировка листов
 Open archive…	Открыть архив…
@@ -2515,6 +2522,7 @@ Select and drag nodes and outlines, the corners of a selected outline and its ro
 Select assembly	Выбрать сборку
 Select device	Выбрать устройство
 Select none	Снять выделение
+Select objects on the page first	Сначала выделите объекты на листе
 Select on this page	Выделить на этом листе
 Select wire	Выбрать провод
 Select wires on this page	Выделить провода на этом листе

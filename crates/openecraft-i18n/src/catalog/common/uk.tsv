@@ -471,6 +471,7 @@ No wire with id {}	Немає проводу з ідентифікатором {
 Nominal size	Номінальний розмір
 None	Немає
 Not OK	Не OK
+Not a check scheme: {}	Не є схемою перевірки: {}
 Not a language code: {}	Не код мови: {}
 Not a macro file: {}	Не файл макросів: {}
 Not a settings file: {}	Не файл налаштувань: {}

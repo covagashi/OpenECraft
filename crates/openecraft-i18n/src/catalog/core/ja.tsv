@@ -1244,7 +1244,6 @@ Not a DXF file (binary DXF is not supported)	DXF ファイルではありませ�
 Not a PDF file	PDF ファイルではありません
 Not a change request file: the column \"Number\" is missing	変更依頼ファイルではありません: 列 \"Number\" がありません
 Not a change request file: {}	変更依頼ファイルではありません: {}
-Not a check scheme: {}	チェックスキームではありません: {}
 Not a number: {}	数値ではありません: {}
 Not a packed project	パックされたプロジェクトではありません
 Not a project database: {}	プロジェクトデータベースではありません: {}

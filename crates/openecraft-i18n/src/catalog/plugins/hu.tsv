@@ -148,8 +148,11 @@ Changes the name and description of the open project as a template (save_project
 Changes the name, place, size, kind or parts of a mounting plane; what is mounted on it moves with it	Módosítja a szerelősík nevét, helyét, méretét, fajtáját vagy cikkeit; ami rá van szerelve, vele együtt mozog
 Changes the properties of a wire	Módosítja egy vezeték tulajdonságait
 Changes the system, size and components of an enclosure (plinth, bayed sides, gland plate); anchored items follow	Módosítja egy szekrény rendszerét, méretét és alkotóelemeit (lábazat, sorolt oldalak, kábelbevezető lemez); a horgonyzott elemek követik
+Check only the messages accepted as checked: those still found stay, the others are listed as resolved	Csak az ellenőrzöttként elfogadott üzenetek ellenőrzése: a még megtaláltak maradnak, a többi megoldottként szerepel
+Check scheme for this run only: a check scheme file, or its JSON	Ellenőrzési séma csak erre a futtatásra: egy ellenőrzésiséma-fájl vagy annak JSON-ja
+Check the entire project whatever the scope says	A teljes projekt ellenőrzése a hatókörtől függetlenül
 Checks the panel layout: collisions, clearances (mounting, ventilation, EMC), service space, heights above the floor, collision classes, temperatures and manufacturability	Ellenőrzi a szekrényelrendezést: ütközések, szabad terek (szerelési, szellőzési, EMC), szervizterület, padló feletti magasságok, ütközési osztályok, hőmérsékletek és gyárthatóság
-Checks the project (errors, warnings, hints)	Ellenőrzi a projektet (hibák, figyelmeztetések, tájékoztatások)
+Checks the project (errors, warnings, hints), or a part of it: pages, a structure node, a device or objects	Ellenőrzi a projektet (hibák, figyelmeztetések, tájékoztatások) vagy egy részét: oldalakat, egy struktúracsomópontot, egy eszközt vagy objektumokat
 Checks the project and explains its errors and warnings	Ellenőrzi a projektet, és elmagyarázza a hibáit és figyelmeztetéseit
 Chooses how wire ends are terminated: bare, with a ferrule or a crimped terminal; at a connection point, at all connection points of a device or for one wire only	Kiválasztja a vezetékvégek lezárását: csupaszon, érvéghüvellyel vagy krimpelt sarúval; egy csatlakozási ponton, egy eszköz összes csatlakozási pontján vagy csak egy vezetékhez
 Chosen value	Választott érték
@@ -363,6 +366,7 @@ Face: plate, door, left, right, rear, roof or bottom; door_left and door_right f
 Field plan: nodes, segments, outlines, routes, bonds and accessories	Terepi terv: csomópontok, szakaszok, körvonalak, nyomvonalak, potenciálkiegyenlítés és tartozékok
 Figure	Mutató
 File to write (xlsx)	Írandó fájl (xlsx)
+Files cannot be read here: give the content instead	Itt nem lehet fájlokat olvasni: adja meg a tartalmat
 Files cannot be written here: leave out the path to get the content	Itt nem lehet fájlokat írni: hagyja el az elérési utat a tartalom lekéréséhez
 Finds and replaces text in a column of all (filtered) rows; without find the column is filled with the replacement	Szöveget keres és cserél az összes (szűrt) sor egy oszlopában; keresőszöveg nélkül az oszlop a cserével töltődik ki
 Finds text in the whole project: pages, device tags, function texts, free texts, wire numbers, terminals, cables, parts, descriptions and the values of defined properties	Szöveget keres a teljes projektben: oldalak, készülékazonosítók, funkciószövegek, szabad szövegek, vezetékszámok, sorkapcsok, kábelek, alkatrészek, leírások és a definiált tulajdonságok értékei
@@ -420,6 +424,7 @@ Generates the pages of the report blocks at and below a structure level again; t
 Generates the program of the busbar machine: cuts, punched holes and bends	Generálja a sínmegmunkáló gép programját: vágások, lyukasztott furatok és hajlítások
 Give a device tag or a part number	Adjon meg készülékjelet vagy cikkszámot
 Give either a page or a building and a level	Adjon meg egy oldalt, vagy egy épületet és egy szintet
+Give only one of {}	Csak egyet adjon meg ezek közül: {}
 Give the latitude and the longitude together	Adja meg együtt a szélességet és a hosszúságot
 Give the latitude and the longitude: the reference point of the plot has none	Adja meg a szélességet és a hosszúságot: a telek vonatkoztatási pontjának nincs
 Give the month and the day together	Adja meg együtt a hónapot és a napot
@@ -718,6 +723,7 @@ Moves, turns or resizes a task area of a room, or changes its name, its height, 
 Nailboard layout of a harness: the branches from the common node to the connectors with length, direction, bundle diameter and pins, and the drawing scale	Egy kábelköteg szögestábla-elrendezése: az elágazások a közös csomóponttól a csatlakozókig hosszal, iránnyal, kötegátmérővel és érintkezőtűkkel, valamint a rajz méretaránya
 Name (default E1, E2, …)	Név (alapértelmezés E1, E2, …)
 Name (default F1, F2, …)	Név (alapértelmezés F1, F2, …)
+Name at least one page	Adjon meg legalább egy oldalt
 Name both the building and the roof, or neither for a freestanding PV array	Adja meg az épületet és a tetőt is, vagy egyiket sem egy szabadföldi PV-mezőhöz
 Name in the list of templates	Név a sablonok listájában
 Name of a scenario of the project to play	A projekt lejátszandó forgatókönyvének neve
@@ -779,6 +785,8 @@ No identifier {} in the project	A projektben nincs {} azonosító
 No kind of blind is \"{}\": fabric or slats	Nincs ilyen árnyékolótípus: \"{}\": fabric vagy slats
 No luminaire is item {}	A(z) {} elem nem lámpatest
 No motion named {}	Nincs {} nevű mozgás
+No page belongs to the structure node {}	Egyetlen oldal sem tartozik a(z) {} struktúracsomóponthoz
+No page item with id {}	Nincs {} azonosítójú oldalelem
 No page template named {}	Nincs {} nevű oldalsablon
 No panel item with id {}	Nincs {} azonosítójú elrendezési elem
 No plot frame named {}	Nincs {} nevű rajzkeret
@@ -850,11 +858,14 @@ Only shows the package, no job is recorded	Csak a csomagot jeleníti meg, megbí
 Only shows what would change	Csak megjeleníti, mi változna
 Only the items of this kind, e.g. part, symbol or title_block	Csak az ilyen fajtájú elemek, pl. part, symbol vagy title_block
 Only the items whose number starts with these segments, e.g. 1.10	Csak azok az elemek, amelyek száma ezekkel a szegmensekkel kezdődik, pl. 1.10
+Only the pages of this structure node, e.g. =A1, +L1 or =A1+L1	Csak ennek a struktúracsomópontnak az oldalai, pl. =A1, +L1 vagy =A1+L1
 Only the pages of this work area (list_structure)	Csak ennek a munkaterületnek az oldalai (list_structure)
 Only the settings that come from this level: default, company, workstation, user or project	Csak az erről a szintről származó beállítások: default, company, workstation, user vagy project
+Only the symbols of this device or the cable definitions of this cable (its tag)	Csak ennek az eszköznek a szimbólumai vagy ennek a kábelnek a kábeldefiníciói (a jelölése)
 Only these identifying letters (separated by commas, e.g. K,Q)	Csak ezek a kódbetűk (vesszővel elválasztva, pl. K,Q)
 Only these kinds, separated by commas: page, device, function_text, text, wire_number, terminal, cable, part, description, property	Csak ezek a típusok, vesszővel elválasztva: page, device, function_text, text, wire_number, terminal, cable, part, description, property
 Only these kinds, separated by commas: page, function_text, text, description	Csak ezek a típusok, vesszővel elválasztva: page, function_text, text, description
+Only these objects (ids of page items)	Csak ezek az objektumok (oldalelemek azonosítói)
 Only these pages (names separated by commas)	Csak ezek az oldalak (nevek vesszővel elválasztva)
 Only this part number	Csak ez a cikkszám
 Only those of this page	Csak az ehhez az oldalhoz tartozók

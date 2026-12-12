@@ -248,6 +248,21 @@ páginas, aparatos o hilos, los mensajes que señalan un lugar se ocultan hasta 
 comprobación. En todas las plataformas, mientras se ejecuta una comprobación o después de
 cancelarla, los ajustes de comprobación no indican si un mensaje aceptado se sigue notificando.
 
+**Comprobaciones con alcance**: *Comprobar parte del proyecto* en el panel *Mensajes* vuelve a
+comprobar todo el proyecto y, mientras los mensajes son de un estado anterior (la comprobación
+se canceló o aún se ejecuta), también esta página, la selección o solo los mensajes aceptados:
+los mensajes de esa parte son los del proyecto tal como está ahora, los demás quedan como
+estaban hasta la próxima comprobación de todo el proyecto. La herramienta `check` toma el mismo
+alcance: `pages`, `structure` (las páginas de un nodo de estructura como `=A1+L1` o `==PRD`),
+`device` (los símbolos de un dispositivo o las definiciones de cable de un cable) o `ids`
+(objetos), `entire_project` (todo el proyecto sea cual sea el alcance), `completed_only` (solo
+los mensajes aceptados: los que se siguen encontrando quedan, los del alcance que ya no se
+encuentran se listan en `resolved`) y `scheme` (un archivo de esquema de comprobación o su JSON
+solo para esta ejecución). Una comprobación local con una entrada para algunas páginas
+(`readability`) solo se calcula para las páginas del alcance; cualquier otra comprobación se
+ejecuta entera y guarda sus mensajes en las páginas u objetos del alcance, así que un mensaje
+sin página solo forma parte de una comprobación de todo el proyecto.
+
 **Números de página y puntos de interrupción.** La comprobación *Números de página usados
 más de una vez* (`page_numbers`) avisa de una página cuyo nombre completo, su designación y su
 número, tiene una página anterior: las referencias cruzadas no pueden distinguir las páginas.

@@ -18,7 +18,7 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::Arc;
 
 fn entry(name: &'static str, title: &'static str, run: impl Fn(&Project, &Analysis) -> Vec<Issue> + Send + Sync + 'static) -> Check {
-    Check { name: name.into(), title: title.into(), run: Arc::new(move |prj, an| Ok(run(prj, an))), scope: Default::default(), reads: Default::default() }
+    Check { name: name.into(), title: title.into(), run: Arc::new(move |prj, an| Ok(run(prj, an))), scope: Default::default(), reads: Default::default(), pages: None }
 }
 
 /// A check that reads the `areas` of its reader and nothing else: `run` gets the project with only the project
@@ -101,7 +101,7 @@ pub fn builtin() -> Vec<Check> {
         reading("readability", tr_const!("Readability of the pages"), &[Area::Pages, Area::Parts, Area::Rest, Area::Forms, Area::Template, Area::Info, Area::Printing, Area::Index, Area::Netlist, Area::Open], |prj, rd| {
             check_readability(prj, rd.index(), rd.netlist(), rd.open())
         })
-        .local(),
+        .on_pages(|prj, an, pages| Ok(pages.iter().flat_map(|p| readability_on(prj, &an.index, &an.netlist, &an.open, *p)).collect())),
         entry("moved_lines", tr_const!("Lines left by a move"), |prj, _| check_moved_lines(prj)),
         Check::declared("expensive_formats", tr_const!("Expensive formats"), |prj| prj.property_db.clone(), check_expensive_formats),
         Check::declared("standards", tr_const!("Items from standards further down the list"), |prj| (prj.standards.clone(), used_library_keys(prj)), |(standards, used)| check_standards(&Project { standards: standards.clone(), ..Project::default() }, used)),
@@ -193,15 +193,20 @@ fn used_library_keys(prj: &Project) -> std::collections::BTreeSet<(&'static str,
 /// graphics of another symbol ([`openecraft_core::render::readability`]). Warnings only, one
 /// per item and the item it runs into.
 fn check_readability(prj: &Project, idx: &Index, nets: &Netlist, open: &Netlist) -> Vec<Issue> {
+    (0..prj.pages.len()).flat_map(|page_i| readability_on(prj, idx, nets, open, page_i)).collect()
+}
+
+/// The readability warnings of one page ([`check_readability`]): the entry of a run on some pages.
+fn readability_on(prj: &Project, idx: &Index, nets: &Netlist, open: &Netlist, page_i: usize) -> Vec<Issue> {
     use openecraft_core::issue;
     use openecraft_core::geom::P;
     use openecraft_core::render::readability::{drawn, findings, Clash};
     let mut v: Vec<Issue> = Vec::new();
-    for (page_i, page) in prj.pages.iter().enumerate().filter(|(_, pg)| matches!(pg.kind, PageKind::Schematic | PageKind::Overview | PageKind::Graphic)) {
+    if let Some(page) = prj.pages.get(page_i).filter(|pg| matches!(pg.kind, PageKind::Schematic | PageKind::Overview | PageKind::Graphic)) {
         let d = drawn(prj, idx, nets, open, page_i);
         let found = findings(&d);
         if found.is_empty() {
-            continue;
+            return v;
         }
         // Looked up once per page, not once per finding: a crowded page has many of both. The
         // first of items sharing an id is the one named (collected backwards, it is kept).

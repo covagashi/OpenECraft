@@ -148,8 +148,11 @@ Changes the name and description of the open project as a template (save_project
 Changes the name, place, size, kind or parts of a mounting plane; what is mounted on it moves with it	Змінює назву, положення, розмір, вид або артикули монтажної площини; усе, що на ній змонтовано, переміщується разом із нею
 Changes the properties of a wire	Змінює властивості проводу
 Changes the system, size and components of an enclosure (plinth, bayed sides, gland plate); anchored items follow	Змінює систему, розмір і компоненти корпусу (цоколь, приєднані сторони, фланцева панель); прив’язані елементи слідують за ними
+Check only the messages accepted as checked: those still found stay, the others are listed as resolved	Перевірити лише повідомлення, прийняті як перевірені: знайдені знову залишаються, решта наводиться як усунені
+Check scheme for this run only: a check scheme file, or its JSON	Схема перевірки лише для цього запуску: файл схеми перевірки або його JSON
+Check the entire project whatever the scope says	Перевірити весь проєкт незалежно від області
 Checks the panel layout: collisions, clearances (mounting, ventilation, EMC), service space, heights above the floor, collision classes, temperatures and manufacturability	Перевіряє компонування шафи: колізії, відстані (монтажні, для вентиляції, ЕМС), простір для обслуговування, висоти над підлогою, класи колізій, температури та технологічність
-Checks the project (errors, warnings, hints)	Перевіряє проєкт (помилки, попередження, підказки)
+Checks the project (errors, warnings, hints), or a part of it: pages, a structure node, a device or objects	Перевіряє проєкт (помилки, попередження, підказки) або його частину: сторінки, вузол структури, пристрій чи об'єкти
 Checks the project and explains its errors and warnings	Перевіряє проєкт і пояснює його помилки та попередження
 Chooses how wire ends are terminated: bare, with a ferrule or a crimped terminal; at a connection point, at all connection points of a device or for one wire only	Вибирає оконцювання проводів: зачищений кінець, наконечник-гільза або опресований наконечник; у точці підключення, в усіх точках підключення пристрою або лише для одного проводу
 Chosen value	Вибране значення
@@ -363,6 +366,7 @@ Face: plate, door, left, right, rear, roof or bottom; door_left and door_right f
 Field plan: nodes, segments, outlines, routes, bonds and accessories	Польовий план: вузли, ділянки, контури, траси, вирівнювання потенціалів і аксесуари
 Figure	Показник
 File to write (xlsx)	Файл для запису (xlsx)
+Files cannot be read here: give the content instead	Тут не можна читати файли: вкажіть вміст
 Files cannot be written here: leave out the path to get the content	Тут не можна записувати файли: не вказуйте шлях, щоб отримати вміст
 Finds and replaces text in a column of all (filtered) rows; without find the column is filled with the replacement	Знаходить і замінює текст у стовпці всіх (відфільтрованих) рядків; без тексту пошуку стовпець заповнюється заміною
 Finds text in the whole project: pages, device tags, function texts, free texts, wire numbers, terminals, cables, parts, descriptions and the values of defined properties	Шукає текст в усьому проєкті: сторінки, позначення пристроїв, тексти функцій, вільні тексти, номери проводів, клеми, кабелі, вироби, описи та значення визначених властивостей
@@ -420,6 +424,7 @@ Generates the pages of the report blocks at and below a structure level again; t
 Generates the program of the busbar machine: cuts, punched holes and bends	Генерує програму верстата для обробки шин: різи, пробиті отвори та згини
 Give a device tag or a part number	Вкажіть позначення пристрою або номер виробу
 Give either a page or a building and a level	Вкажіть або сторінку, або будівлю та поверх
+Give only one of {}	Вкажіть лише одне з {}
 Give the latitude and the longitude together	Вкажіть широту та довготу разом
 Give the latitude and the longitude: the reference point of the plot has none	Вкажіть широту та довготу: опорна точка ділянки їх не має
 Give the month and the day together	Вкажіть місяць і день разом
@@ -718,6 +723,7 @@ Moves, turns or resizes a task area of a room, or changes its name, its height, 
 Nailboard layout of a harness: the branches from the common node to the connectors with length, direction, bundle diameter and pins, and the drawing scale	Компонування шаблону джгута: відгалуження від спільного вузла до роз’ємів із довжиною, напрямком, діаметром джгута й штирями, а також масштаб креслення
 Name (default E1, E2, …)	Назва (типово E1, E2, …)
 Name (default F1, F2, …)	Назва (типово F1, F2, …)
+Name at least one page	Вкажіть принаймні одну сторінку
 Name both the building and the roof, or neither for a freestanding PV array	Укажіть і будівлю, і дах або нічого з них для наземного фотоелектричного поля
 Name in the list of templates	Назва у списку шаблонів
 Name of a scenario of the project to play	Назва сценарію проєкту для відтворення
@@ -779,6 +785,8 @@ No identifier {} in the project	У проєкті немає позначенн�
 No kind of blind is \"{}\": fabric or slats	Немає виду сонцезахисту \"{}\": fabric або slats
 No luminaire is item {}	Елемент {} не є світильником
 No motion named {}	Немає руху з назвою {}
+No page belongs to the structure node {}	Жодна сторінка не належить до вузла структури {}
+No page item with id {}	Немає елемента сторінки з ідентифікатором {}
 No page template named {}	Немає шаблону сторінки з назвою {}
 No panel item with id {}	Немає елемента компонування з ідентифікатором {}
 No plot frame named {}	Немає рамки аркуша з назвою {}
@@ -850,11 +858,14 @@ Only shows the package, no job is recorded	Лише показує пакет, �
 Only shows what would change	Лише показує, що буде змінено
 Only the items of this kind, e.g. part, symbol or title_block	Лише елементи цього виду, наприклад part, symbol або title_block
 Only the items whose number starts with these segments, e.g. 1.10	Лише елементи, номер яких починається з цих сегментів, напр. 1.10
+Only the pages of this structure node, e.g. =A1, +L1 or =A1+L1	Лише сторінки цього вузла структури, наприклад =A1, +L1 або =A1+L1
 Only the pages of this work area (list_structure)	Лише сторінки цієї робочої області (list_structure)
 Only the settings that come from this level: default, company, workstation, user or project	Лише налаштування цього рівня: default, company, workstation, user або project
+Only the symbols of this device or the cable definitions of this cable (its tag)	Лише символи цього пристрою або визначення кабелю цього кабелю (його позначення)
 Only these identifying letters (separated by commas, e.g. K,Q)	Лише ці літерні коди (через кому, напр. K,Q)
 Only these kinds, separated by commas: page, device, function_text, text, wire_number, terminal, cable, part, description, property	Лише ці типи через кому: page, device, function_text, text, wire_number, terminal, cable, part, description, property
 Only these kinds, separated by commas: page, function_text, text, description	Лише ці типи через кому: page, function_text, text, description
+Only these objects (ids of page items)	Лише ці об'єкти (ідентифікатори елементів сторінок)
 Only these pages (names separated by commas)	Лише ці сторінки (назви через кому)
 Only this part number	Лише цей номер виробу
 Only those of this page	Лише з цієї сторінки

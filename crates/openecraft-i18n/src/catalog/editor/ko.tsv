@@ -126,6 +126,7 @@ Above the floor	바닥 위 높이
 Above the project name	프로젝트 이름 위
 Accept as checked	확인됨으로 승인
 Accepted messages ({})	승인된 메시지({})
+Accepted messages that are no longer found disappear; the other messages stay as they are	더 이상 발견되지 않는 승인된 메시지는 사라지고 다른 메시지는 그대로 남습니다
 Active	활성
 Actuators on the door	도어의 조작부
 Add a command	명령 추가
@@ -415,11 +416,16 @@ Check in project as new version of {}	프로젝트를 {}의 새 버전으로 체
 Check in to Vault	Vault에 체크인
 Check in {} to Vault	{}을(를) Vault에 체크 인
 Check none	모두 선택 해제
+Check only the accepted messages	승인된 메시지만 검사
+Check part of the project	프로젝트 일부 검사
 Check scheme (JSON)	검사 스키마(JSON)
 Check scheme taken over	검사 스키마를 적용했습니다
 Check settings: checks, message levels, accepted messages	검사 설정: 검사, 메시지 수준, 승인된 메시지
 Check settings…	검사 설정…
+Check the entire project	전체 프로젝트 검사
 Check the project as it is now	현재 상태의 프로젝트 검사
+Check the selection	선택 항목 검사
+Check this page	이 페이지 검사
 Checked in {} as version {}	{}을(를) 버전 {}(으)로 체크 인했습니다
 Checked out	체크 아웃됨
 Checklist	체크리스트
@@ -1795,6 +1801,7 @@ Only on pages of these types (none ticked: on all)	이 유형의 페이지에서
 Only parts whose function template provides the device's main function	기능 템플릿이 장치의 주 기능을 제공하는 부품만
 Only rows that pass all filters are shown	모든 필터를 통과한 행만 표시됩니다
 Only when filled	채워진 경우에만
+Only while the messages are of an earlier state and the project as it is now is analysed	메시지가 이전 상태의 것이고 프로젝트의 현재 상태가 분석된 경우에만
 Open a specific project	특정 프로젝트 열기
 Open and save shared projects, lock pages	공유 프로젝트 열기 및 저장, 페이지 잠금
 Open archive…	아카이브 열기…
@@ -2475,6 +2482,7 @@ Select and drag elements; the grips of the selected one change its size, its rou
 Select assembly	어셈블리 선택
 Select device	장치 선택
 Select none	선택 안 함
+Select objects on the page first	먼저 페이지에서 개체를 선택하십시오
 Select on this page	이 페이지에서 선택
 Select wire	전선 선택
 Select wires on this page	이 페이지에서 전선 선택

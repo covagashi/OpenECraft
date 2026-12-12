@@ -473,6 +473,7 @@ No wire with id {}	Nincs {} azonosítójú vezeték
 Nominal size	Névleges méret
 None	Nincs
 Not OK	Nem OK
+Not a check scheme: {}	Nem ellenőrzési séma: {}
 Not a language code: {}	Nem nyelvkód: {}
 Not a macro file: {}	Nem makrófájl: {}
 Not a settings file: {}	Nem beállításfájl: {}

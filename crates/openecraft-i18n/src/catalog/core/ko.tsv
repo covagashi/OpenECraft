@@ -1229,7 +1229,6 @@ Not a DXF file (binary DXF is not supported)	DXF 파일이 아님(바이너리 D
 Not a PDF file	PDF 파일이 아닙니다
 Not a change request file: the column \"Number\" is missing	변경 요청 파일이 아님: \"Number\" 열이 없습니다
 Not a change request file: {}	변경 요청 파일이 아님: {}
-Not a check scheme: {}	검사 스키마가 아닙니다: {}
 Not a number: {}	숫자가 아님: {}
 Not a packed project	패키지된 프로젝트가 아닙니다
 Not a project database: {}	프로젝트 데이터베이스가 아닙니다: {}

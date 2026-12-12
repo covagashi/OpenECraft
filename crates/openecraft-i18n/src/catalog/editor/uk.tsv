@@ -127,6 +127,7 @@ Above the floor	Над підлогою
 Above the project name	Над назвою проєкту
 Accept as checked	Прийняти як перевірене
 Accepted messages ({})	Прийняті повідомлення ({})
+Accepted messages that are no longer found disappear; the other messages stay as they are	Прийняті повідомлення, які більше не знайдено, зникають; решта повідомлень лишається як є
 Active	Активна
 Actuators on the door	Органи керування на дверцятах
 Add a command	Додати команду
@@ -421,11 +422,16 @@ Check in project as new version of {}	Повернути проєкт як но�
 Check in to Vault	Помістити у Vault
 Check in {} to Vault	Повернути {} у Vault
 Check none	Зняти всі позначки
+Check only the accepted messages	Перевірити лише прийняті повідомлення
+Check part of the project	Перевірити частину проєкту
 Check scheme (JSON)	Схема перевірки (JSON)
 Check scheme taken over	Схему перевірки перенесено
 Check settings: checks, message levels, accepted messages	Параметри перевірки: перевірки, рівні повідомлень, прийняті повідомлення
 Check settings…	Параметри перевірки…
+Check the entire project	Перевірити весь проєкт
 Check the project as it is now	Перевірити проєкт у поточному стані
+Check the selection	Перевірити виділення
+Check this page	Перевірити цю сторінку
 Checked in {} as version {}	{} повернуто як версію {}
 Checked out	Отримано для редагування
 Checklist	Контрольний список
@@ -1825,6 +1831,7 @@ Only on pages of these types (none ticked: on all)	Лише на сторінк�
 Only parts whose function template provides the device's main function	Лише вироби, шаблон функцій яких надає головну функцію пристрою
 Only rows that pass all filters are shown	Показано лише рядки, що відповідають усім фільтрам
 Only when filled	Лише якщо заповнено
+Only while the messages are of an earlier state and the project as it is now is analysed	Лише поки повідомлення стосуються попереднього стану, а проєкт у нинішньому вигляді проаналізовано
 Open a specific project	Відкрити певний проєкт
 Open and save shared projects, lock pages	Відкривати та зберігати спільні проєкти, блокувати сторінки
 Open archive…	Відкрити архів…
@@ -2515,6 +2522,7 @@ Select and drag nodes and outlines, the corners of a selected outline and its ro
 Select assembly	Вибрати збірку
 Select device	Вибрати пристрій
 Select none	Зняти виділення
+Select objects on the page first	Спершу виділіть об'єкти на сторінці
 Select on this page	Вибрати на цій сторінці
 Select wire	Вибрати провід
 Select wires on this page	Вибрати проводи на цій сторінці

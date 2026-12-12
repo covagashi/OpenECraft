@@ -127,6 +127,7 @@ Above the floor	Nad podłogą
 Above the project name	Nad nazwą projektu
 Accept as checked	Zaakceptuj jako sprawdzone
 Accepted messages ({})	Zaakceptowane komunikaty ({})
+Accepted messages that are no longer found disappear; the other messages stay as they are	Zaakceptowane komunikaty, których już nie znaleziono, znikają; pozostałe komunikaty zostają bez zmian
 Active	Aktywna
 Actuators on the door	Elementy sterownicze na drzwiach
 Add a command	Dodaj polecenie
@@ -421,11 +422,16 @@ Check in project as new version of {}	Zaewidencjonuj projekt jako nową wersję 
 Check in to Vault	Zaewidencjonuj w Vault
 Check in {} to Vault	Zaewidencjonuj {} w Vault
 Check none	Odznacz wszystkie
+Check only the accepted messages	Sprawdź tylko zaakceptowane komunikaty
+Check part of the project	Sprawdź część projektu
 Check scheme (JSON)	Schemat kontroli (JSON)
 Check scheme taken over	Przejęto schemat kontroli
 Check settings: checks, message levels, accepted messages	Ustawienia kontroli: kontrole, poziomy komunikatów, zaakceptowane komunikaty
 Check settings…	Ustawienia kontroli…
+Check the entire project	Sprawdź cały projekt
 Check the project as it is now	Sprawdź projekt w obecnym stanie
+Check the selection	Sprawdź zaznaczenie
+Check this page	Sprawdź tę stronę
 Checked in {} as version {}	Zaewidencjonowano {} jako wersję {}
 Checked out	Wyewidencjonowany
 Checklist	Lista kontrolna
@@ -1827,6 +1833,7 @@ Only on pages of these types (none ticked: on all)	Tylko na stronach tych typów
 Only parts whose function template provides the device's main function	Tylko artykuły, których szablon funkcji zapewnia funkcję główną urządzenia
 Only rows that pass all filters are shown	Wyświetlane są tylko wiersze spełniające wszystkie filtry
 Only when filled	Tylko gdy wypełnione
+Only while the messages are of an earlier state and the project as it is now is analysed	Tylko dopóki komunikaty pochodzą z wcześniejszego stanu, a projekt w obecnej postaci jest przeanalizowany
 Open a specific project	Otwórz określony projekt
 Open and save shared projects, lock pages	Otwieraj i zapisuj projekty współdzielone, blokuj strony
 Open archive…	Otwórz archiwum…
@@ -2517,6 +2524,7 @@ Select and drag nodes and outlines, the corners of a selected outline and its ro
 Select assembly	Zaznacz zespół
 Select device	Wybierz urządzenie
 Select none	Nie zaznaczaj niczego
+Select objects on the page first	Najpierw zaznacz obiekty na stronie
 Select on this page	Zaznacz na tej stronie
 Select wire	Wybierz przewód
 Select wires on this page	Zaznacz przewody na tej stronie

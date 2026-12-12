@@ -219,6 +219,21 @@ were added or deleted, messages that point at a place are hidden until the proje
 checked again. On every platform, while a check runs or after it was cancelled, the
 check settings do not tell whether an accepted message is still reported.
 
+**Scoped check runs**: *Check part of the project* in the *Messages* pane checks the entire
+project again, and while the messages are of an earlier state (the check was cancelled or
+still runs) also this page, the selection or only the accepted messages: the messages of
+that part are those of the project as it is now, the others stay as they were until the next
+check of the whole project. The tool `check` takes the same scope: `pages`, `structure` (the
+pages of a structure node such as `=A1+L1` or `==PRD`), `device` (the symbols of a device or
+the cable definitions of a cable) or `ids` (objects), `entire_project` (the whole project
+whatever the scope), `completed_only` (only the accepted messages: those still found stay,
+those of the scope no longer found are listed as `resolved`) and `scheme` (a check scheme
+file or its JSON for this run only). A local check that has an entry for some pages
+(`readability`) is computed only for the pages of the scope;
+every other check runs whole and
+keeps its messages on the pages or objects of the scope,
+so a message without a page is only part of a run of the whole project.
+
 **Page numbers and interruption points.** The check *Page numbers used more than once*
 (`page_numbers`) warns about a page whose full name, its designation and number, an earlier
 page has: cross references cannot tell the pages apart. Pages of different designations
