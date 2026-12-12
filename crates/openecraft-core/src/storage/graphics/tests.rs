@@ -88,9 +88,9 @@ fn the_save_reads_graphics_without_loading_them() {
     let save = code(include_str!("../../storage.rs"), "fn split_files(");
     assert!(save.contains("Graphics::of("));
     let of = code(include_str!("../graphics.rs"), "pub(crate) fn of(");
-    assert!(of.contains("graphics_if_loaded()"), "{of}");
+    assert!(of.contains("(!pg.graphics_stay()).then("), "{of}");
     for loading in [".graphics()", ".graphics_mut()", ".with_graphics(", ".graphics_ready("] {
-        assert!(!save.contains(loading) && !of.contains(loading), "{loading} in the save");
+        assert!(!save.contains(loading), "{loading} in the save");
     }
 }
 
@@ -165,4 +165,22 @@ fn the_drawn_fields_keep_their_file_forms() {
     // The split files keep the file of the document apart, named by its hash.
     let kept = "file:files/d663640088750cf16276d623c2588d7233f2b84b45f4b2e20832f47b16aa5618.pdf";
     assert_eq!(file(&path(7)), Some(graphics.replace("JVBERi0xLjQgdGVzdA==", kept)));
+}
+
+/// The graphics file a hash is compared with (`storage::graphics_file`) is the one the split
+/// writes, and its summary names what a page on disk answers without loading.
+#[test]
+fn the_graphics_file_of_a_page_is_the_one_the_split_writes() {
+    let mut prj = demo_project();
+    prj.pages.push(drawn_page());
+    for prj in std::iter::once(prj).chain(crate::sample::EXAMPLES.iter().map(|e| (e.build)())) {
+        let files = split(&prj).unwrap();
+        for pg in prj.pages.iter().filter(|pg| pg.has_graphics()) {
+            let file = crate::storage::graphics_file(pg.graphics()).unwrap();
+            assert_eq!(files.get(&path(pg.id)), Some(&file), "{} of {}", pg.id, prj.info.name);
+            assert_eq!(summary(&file).unwrap(), pg.graphics().summary());
+            let embedded: Files = files.iter().filter(|(name, _)| name.starts_with(crate::storage::EMBEDDED)).map(|(n, c)| (n.clone(), c.clone())).collect();
+            assert_eq!(crate::storage::read_drawing(&file, &embedded).unwrap(), pg.graphics().to_drawing());
+        }
+    }
 }

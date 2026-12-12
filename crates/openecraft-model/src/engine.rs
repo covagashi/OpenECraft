@@ -66,6 +66,11 @@ impl Engine {
         &self.prj
     }
 
+    /// [`Project::unload_graphics`] of the committed project.
+    pub fn unload_graphics(&mut self, keep: impl Fn(u64) -> bool) -> usize {
+        self.prj.unload_graphics(keep)
+    }
+
     pub fn log(&self) -> &Log {
         &self.log
     }

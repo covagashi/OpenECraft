@@ -158,19 +158,199 @@ fn every_page_field_has_a_side() {
         regions: "engineering",
         moved_lines: "engineering",
         extra: "engineering",
+        disk: "state",
     );
-    assert!(sides.iter().all(|(_, side)| ["engineering", "graphics"].contains(side)), "{sides:?}");
+    assert!(sides.iter().all(|(_, side)| ["engineering", "graphics", "state"].contains(side)), "{sides:?}");
     let side = |name: &str| sides.iter().filter(|(_, s)| *s == name).map(|(f, _)| *f).collect::<Vec<_>>();
-    let (engineering, drawn) = (side("engineering"), side("graphics"));
+    let (engineering, drawn, state) = (side("engineering"), side("graphics"), side("state"));
     assert_eq!(drawn, PageGraphics::FIELDS, "a drawn field without an accessor of `PageGraphics`");
     // `same_engineering` names every field (it does not compile otherwise): the ones it binds
     // to `_` are the drawn ones, and it compares each of the others with the other page's.
     let text = include_str!("../page_graphics.rs");
     let body: Vec<&str> = text[text.find("pub fn same_engineering(").unwrap()..].lines().map(str::trim_end).take_while(|l| *l != "    }").collect();
     let left_out: Vec<&str> = body.iter().filter_map(|l| l.trim().strip_suffix(": _,")).collect();
-    assert_eq!(left_out, drawn, "`same_engineering` leaves out a field that is not drawn, or compares a drawn one");
+    assert_eq!(left_out, [drawn.clone(), state].concat(), "`same_engineering` leaves out a field that is not drawn, or compares a drawn one");
     for field in engineering {
         let compared = body.iter().any(|l| l.ends_with(&format!("== other.{field}")));
         assert!(compared, "`same_engineering` does not compare {field}");
     }
+}
+
+/// A source that hands out the drawing of `drawn()` and counts its loads.
+#[derive(Default)]
+struct Counted {
+    loads: std::sync::atomic::AtomicUsize,
+    damaged: bool,
+}
+
+impl GraphicsSource for Counted {
+    fn load(&self, _page: u64, hash: &str) -> Result<(Drawing, String), String> {
+        self.loads.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+        if self.damaged {
+            return Err("damaged".into());
+        }
+        Ok((drawn().graphics().to_drawing(), hash.to_string()))
+    }
+}
+
+impl Counted {
+    fn loads(&self) -> usize {
+        self.loads.load(std::sync::atomic::Ordering::SeqCst)
+    }
+}
+
+/// A page with the engineering of `drawn()` whose drawing is on disk in `source`.
+fn on_disk(source: &Arc<Counted>) -> Page {
+    let mut pg = drawn();
+    let summary = pg.graphics().summary();
+    pg.put_on_disk(source.clone(), "h".into(), summary);
+    pg
+}
+
+#[test]
+fn a_page_on_disk_answers_from_its_summary_without_loading() {
+    let source = Arc::new(Counted::default());
+    let pg = on_disk(&source);
+    assert!(pg.has_graphics());
+    assert_eq!(pg.drawn_ids(), [1, 5, 2, 3]);
+    assert_eq!(pg.drawn_counts(), [1, 1, 1, 1]);
+    assert!(pg.may_hold_drawn(5) && !pg.may_hold_drawn(9));
+    assert!(pg.graphics_if_loaded().is_none());
+    assert!(pg.shapes.is_empty() && pg.document.is_none(), "the fields hold nothing while on disk");
+    let copy = pg.clone();
+    assert_eq!(pg, copy, "clones of a page on disk are equal without loading");
+    assert_eq!(source.loads(), 0);
+}
+
+#[test]
+fn a_page_on_disk_loads_once_for_all_its_clones() {
+    let source = Arc::new(Counted::default());
+    let pg = on_disk(&source);
+    let copy = pg.clone();
+    assert_eq!(pg.graphics(), drawn().graphics());
+    assert_eq!(copy.graphics_if_loaded(), Some(drawn().graphics()), "the clone shares the load");
+    assert_eq!(pg, drawn(), "equal to the page it was put on disk from");
+    assert_eq!(source.loads(), 1);
+}
+
+#[test]
+fn with_graphics_keeps_nothing_loaded() {
+    let source = Arc::new(Counted::default());
+    let pg = on_disk(&source);
+    assert_eq!(pg.with_graphics(|g| g.shapes().len()), 1);
+    assert!(pg.graphics_if_loaded().is_none());
+    assert_eq!(source.loads(), 1);
+}
+
+#[test]
+fn an_edit_takes_the_drawing_into_the_page() {
+    let source = Arc::new(Counted::default());
+    let mut pg = on_disk(&source);
+    let undo = pg.clone();
+    pg.graphics_mut().shapes_mut().push(Shape { id: 7, ..Default::default() });
+    assert!(pg.graphics_on_disk().is_none());
+    assert_eq!(pg.drawn_ids(), [1, 7, 5, 2, 3]);
+    assert_eq!(undo.graphics_if_loaded(), Some(drawn().graphics()), "the undo step keeps the drawing of the file");
+    assert_ne!(pg, undo);
+    assert_eq!(source.loads(), 1);
+}
+
+#[test]
+fn unloading_drops_the_drawing_of_one_clone() {
+    let source = Arc::new(Counted::default());
+    let mut pg = on_disk(&source);
+    assert!(!pg.unload_graphics(), "nothing loaded");
+    pg.graphics();
+    let held = pg.clone();
+    assert!(pg.unload_graphics());
+    assert!(pg.graphics_if_loaded().is_none());
+    assert!(held.graphics_if_loaded().is_some(), "a clone keeps its own");
+    assert_eq!(pg, held, "the same file with the same hash");
+    assert_eq!(pg.drawn_ids(), [1, 5, 2, 3]);
+    assert_eq!(source.loads(), 1);
+    pg.graphics_mut();
+    assert!(!pg.unload_graphics(), "an edited drawing stays");
+}
+
+#[test]
+fn a_page_on_disk_is_written_whole_and_its_engineering_without_loading() {
+    let source = Arc::new(Counted::default());
+    let pg = on_disk(&source);
+    let engineering = crate::model::graphics_apart(|| serde_json::to_string(&pg).unwrap());
+    assert_eq!(source.loads(), 0);
+    assert_eq!(engineering, crate::model::graphics_apart(|| serde_json::to_string(&drawn()).unwrap()));
+    assert_eq!(serde_json::to_string(&pg).unwrap(), serde_json::to_string(&drawn()).unwrap());
+    assert!(pg.graphics_if_loaded().is_none(), "the write kept nothing loaded");
+    let back: Page = serde_json::from_str(&serde_json::to_string(&pg).unwrap()).unwrap();
+    assert_eq!(back, drawn());
+}
+
+#[test]
+fn a_damaged_file_marks_the_drawing_failed_and_is_never_left_as_written() {
+    let source = Arc::new(Counted { damaged: true, ..Default::default() });
+    let mut pg = on_disk(&source);
+    assert!(pg.graphics().is_empty());
+    assert_eq!(pg.graphics_failed(), Some("damaged"));
+    assert!(pg.graphics_if_loaded().is_none(), "a save finds nothing to write");
+    pg.graphics_mut().shapes_mut().push(Shape { id: 8, ..Default::default() });
+    assert_eq!(pg.graphics().shapes().len(), 1, "the page stays editable");
+    assert!(pg.graphics_failed().is_some() && pg.graphics_if_loaded().is_none(), "its file is still not written");
+}
+
+#[test]
+fn graphics_stay_on_disk_only_in_the_save_of_their_folder() {
+    let source = Arc::new(Counted::default());
+    let pg = on_disk(&source);
+    let ours: Arc<dyn GraphicsSource> = source.clone();
+    let other: Arc<dyn GraphicsSource> = Arc::new(Counted::default());
+    assert!(!pg.graphics_stay());
+    assert!(graphics_left_on(&ours, || pg.graphics_stay()));
+    assert!(!graphics_left_on(&other, || pg.graphics_stay()), "another folder gets the drawing");
+    let mut renumbered = pg.clone();
+    renumbered.id = 99;
+    assert!(!graphics_left_on(&ours, || renumbered.graphics_stay()), "a page with another id has another file");
+    assert!(!pg.graphics_stay(), "restored after the call");
+}
+
+#[test]
+fn a_new_id_is_above_the_drawn_ids_of_pages_on_disk() {
+    let source = Arc::new(Counted::default());
+    let mut prj = crate::model::Project::default();
+    let mut pg = drawn();
+    pg.graphics_mut().shapes_mut()[0].id = 500;
+    let summary = pg.graphics().summary();
+    pg.put_on_disk(source.clone(), "h".into(), summary);
+    prj.pages = vec![pg];
+    prj.fix_next_id();
+    assert!(prj.new_id() > 500);
+    assert!(crate::engine::find(&prj, 12345).is_none());
+    assert_eq!(source.loads(), 0, "neither the ids nor a search for another id load the page");
+    crate::engine::find(&prj, 500);
+    assert_eq!(source.loads(), 1, "a search for a drawn id loads the page that holds it");
+}
+
+#[test]
+fn a_damaged_file_stays_in_the_save_of_its_folder() {
+    let source = Arc::new(Counted { damaged: true, ..Default::default() });
+    let mut pg = on_disk(&source);
+    pg.graphics_mut().shapes_mut().push(Shape::default());
+    let ours: Arc<dyn GraphicsSource> = source.clone();
+    assert!(graphics_left_on(&ours, || pg.graphics_stay()));
+}
+
+#[test]
+fn the_pages_shown_last_keep_their_drawings() {
+    let source = Arc::new(Counted::default());
+    let mut prj = crate::model::Project { pages: (1..=3).map(|id| Page { id, ..on_disk(&source) }).collect(), ..Default::default() };
+    let mut shown = RecentPages::new(2);
+    for id in [1, 2, 1] {
+        assert!(!shown.show(id), "nothing leaves while two fit");
+        prj.pages[id as usize - 1].graphics();
+    }
+    assert!(shown.show(3));
+    prj.pages[2].graphics();
+    assert!(shown.holds(3) && shown.holds(1) && !shown.holds(2));
+    assert_eq!(prj.unload_graphics(|id| shown.holds(id)), 1);
+    assert!(prj.pages[1].graphics_if_loaded().is_none() && prj.pages[0].graphics_if_loaded().is_some());
+    assert_eq!(source.loads(), 3);
 }

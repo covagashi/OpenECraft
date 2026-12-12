@@ -89,6 +89,12 @@ impl Prj {
     pub fn writes(&self) -> u64 {
         self.writes
     }
+
+    /// Drops the loaded drawings of the pages on disk for which `keep` is false
+    /// (`Project::unload_graphics`): no change of the project, which stays equal.
+    pub fn unload_graphics(&mut self, keep: impl Fn(u64) -> bool) -> usize {
+        self.project.unload_graphics(keep)
+    }
 }
 
 /// The copy of the project a view drawn every frame keeps while a gesture goes on
@@ -113,6 +119,8 @@ pub struct Session {
     pub prj: Prj,
     /// Index of the page shown.
     pub page: usize,
+    /// The pages shown last, whose drawings stay loaded ([`Session::refresh`]).
+    shown_pages: openecraft_core::model::RecentPages,
     pub history: History,
     /// Typed ops applied to the project since the last commit: one transaction, whatever
     /// number of frames a drag took ([`Session::apply_ops`]).
@@ -353,6 +361,7 @@ impl Session {
         let saved = Some(history.state());
         let page = first_schematic(&prj);
         Session {
+            shown_pages: Default::default(),
             prj: Prj { project: prj, writes: 0, legacy_writes: 0, generation: next_generation() },
             page,
             history,
@@ -1015,6 +1024,7 @@ impl Session {
     /// ([`Analysis::routes_pending`] until it is ready, then the analysis is built
     /// again with it).
     pub fn refresh(&mut self, plugins: &Plugins, editing: bool) {
+        self.keep_shown_drawings();
         self.refresh_analysis(plugins);
         let writes = self.prj.writes();
         // Writes not committed yet reach the index while `editing` only (a drag shows its devices as it goes).
@@ -1026,6 +1036,17 @@ impl Session {
         self.index = self.index_db.build_changed(&self.prj, changes.as_ref());
         self.index_rev = self.history.rev;
         self.index_writes = Some(writes);
+    }
+
+    /// Keeps the drawings of the pages shown last loaded and drops those of the others that
+    /// are on disk and unchanged (plan 3.27, section 6: the 32 most recent).
+    fn keep_shown_drawings(&mut self) {
+        let Some(id) = self.prj.pages.get(self.page).map(|pg| pg.id) else { return };
+        if self.shown_pages.show(id) {
+            let shown = &self.shown_pages;
+            self.prj.unload_graphics(|page| shown.holds(page));
+            self.history.unload_graphics(|page| shown.holds(page));
+        }
     }
 
     /// Rebuilds the analysis like [`Session::refresh`], but not the device index: a

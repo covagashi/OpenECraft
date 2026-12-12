@@ -65,9 +65,19 @@ impl ModelOptions {
     }
 }
 
-/// Ids of a page's items (not the page itself).
+/// Ids of a page's items (not the page itself); the drawn ones of a page on disk without
+/// loading it ([`Page::drawn_ids`]).
 pub fn item_ids(pg: &Page) -> Vec<u64> {
-    item_ids_with(pg, pg.graphics())
+    let mut ids: Vec<u64> = pg.symbols.iter().map(|x| x.id).collect();
+    ids.extend(pg.wires.iter().map(|x| x.id));
+    ids.extend(pg.texts.iter().map(|x| x.id));
+    ids.extend(pg.drawn_ids());
+    ids.extend(pg.conn_defs.iter().map(|x| x.id));
+    ids.extend(pg.cable_defs.iter().map(|x| x.id));
+    ids.extend(pg.junctions.iter().map(|x| x.id));
+    ids.extend(pg.structure_boxes.iter().map(|x| x.id));
+    ids.extend(pg.regions.iter().map(|x| x.id));
+    ids
 }
 
 /// Ids of a page's items, the drawn ones read from `g`, the graphics of `pg` (of
@@ -359,9 +369,13 @@ fn take(prj: &mut Project, ids: &BTreeSet<u64>) -> Vec<Parked> {
         take_list!(pg.symbols, Symbol, Box::new);
         take_list!(pg.wires, Wire, Box::new);
         take_list!(pg.texts, Text, std::convert::identity);
-        take_list!(pg.graphics_mut().shapes_mut(), Shape, std::convert::identity);
-        take_list!(pg.graphics_mut().dimensions_mut(), Dimension, std::convert::identity);
-        take_list!(pg.graphics_mut().images_mut(), Image, std::convert::identity);
+        // The drawn lists only of a page whose drawing holds one of the ids: a page on disk
+        // is not loaded for nothing.
+        if pg.drawn_ids().iter().any(|id| ids.contains(id)) {
+            take_list!(pg.graphics_mut().shapes_mut(), Shape, std::convert::identity);
+            take_list!(pg.graphics_mut().dimensions_mut(), Dimension, std::convert::identity);
+            take_list!(pg.graphics_mut().images_mut(), Image, std::convert::identity);
+        }
         take_list!(pg.conn_defs, ConnDef, std::convert::identity);
         take_list!(pg.cable_defs, CableDef, std::convert::identity);
         take_list!(pg.junctions, Junction, std::convert::identity);

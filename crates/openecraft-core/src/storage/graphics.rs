@@ -5,6 +5,7 @@
 
 use super::{Fields, Files};
 use crate::document::Document;
+use crate::model::page_graphics::{Drawing, Summary};
 use crate::model::{Dimension, ImageItem, Page, PageGraphics, RefDrawing, Shape};
 use openecraft_i18n::tr_fmt;
 use serde::{Deserialize, Serialize};
@@ -48,10 +49,17 @@ fn none<T>(list: &[T]) -> bool {
 }
 
 impl<'a> Graphics<'a> {
-    /// The graphics file of a page whose drawn fields are loaded; none for a page whose graphics
-    /// are on disk, which a save leaves as they are: it never loads them (plan 3.27, section 6).
+    /// The graphics file of a page; none for a page whose graphics stay on disk in the save of
+    /// their folder, which leaves the file as it is and never loads it (`Page::graphics_stay`,
+    /// plan 3.27, section 6). Any other save (Save as, `.oec`, `.oecp`, archives) loads them.
     pub(crate) fn of(pg: &'a Page) -> Option<Graphics<'a>> {
-        pg.graphics_if_loaded().map(Graphics::from)
+        (!pg.graphics_stay()).then(|| Graphics::from(pg.graphics()))
+    }
+
+    /// The drawing of the file.
+    pub(crate) fn into_drawing(self) -> Drawing {
+        let Graphics { document, shapes, dimensions, images, ref_drawings } = self;
+        Drawing { document: document.map(Cow::into_owned), shapes: shapes.into_owned(), dimensions: dimensions.into_owned(), images: images.into_owned(), ref_drawings: ref_drawings.into_owned() }
     }
 }
 
@@ -78,6 +86,29 @@ pub(crate) fn read_into(pg: &mut Page, content: &[u8]) -> Result<(), String> {
     *pg.graphics_mut().images_mut() = images.into_owned();
     *pg.graphics_mut().ref_drawings_mut() = ref_drawings.into_owned();
     Ok(())
+}
+
+/// What a page on disk knows of its graphics file `content` without loading it: the IDs and
+/// counts of the drawn items and whether it holds a document. Reads the IDs only.
+pub(crate) fn summary(content: &[u8]) -> Result<Summary, String> {
+    #[derive(Default, Deserialize)]
+    #[serde(default)]
+    struct Id {
+        id: u64,
+    }
+    #[derive(Default, Deserialize)]
+    #[serde(default)]
+    struct Ids {
+        document: Option<serde::de::IgnoredAny>,
+        shapes: Vec<Id>,
+        dimensions: Vec<Id>,
+        images: Vec<Id>,
+        ref_drawings: Vec<Id>,
+    }
+    let Ids { document, shapes, dimensions, images, ref_drawings } = serde_json::from_slice(content).map_err(|e| e.to_string())?;
+    let counts = [shapes.len(), dimensions.len(), images.len(), ref_drawings.len()];
+    let ids = [shapes, dimensions, images, ref_drawings].into_iter().flatten().map(|item| item.id).collect();
+    Ok(Summary { ids, counts, document: document.is_some() })
 }
 
 /// The id of the page of the page file `content` when the file holds its engineering only:

@@ -203,7 +203,10 @@ impl Cached {
     /// files it names, read from the folder `dir`: a graphics file must hold the hash of its
     /// stamp. An embedded file that is not there is left out (`sections::decode` fails for
     /// one the project needs). Also gives the embedded files read (`documents/<name>`).
-    pub fn project(&self, fs: &dyn FileSystem, dir: &Path) -> Result<(Project, BTreeSet<String>), String> {
+    /// `on_disk`: the graphics files are checked and given back (by page: hash and content)
+    /// instead of joined, for pages kept on disk (plan 3.27, section 6).
+    #[allow(clippy::type_complexity)]
+    pub fn project(&self, fs: &dyn FileSystem, dir: &Path, on_disk: bool) -> Result<(Project, BTreeSet<String>, BTreeMap<u64, (String, Vec<u8>)>), String> {
         let sections: Vec<(&str, &[u8])> = self.sections.iter().map(|(name, range)| (name.as_str(), &self.bytes[range.clone()])).collect();
         let drawn: Vec<(String, String)> = sections
             .iter()
@@ -218,7 +221,24 @@ impl Cached {
             }
             Ok((page.clone(), content))
         });
-        let drawn: BTreeMap<String, Vec<u8>> = read.into_iter().collect::<Result<_, _>>()?;
+        let mut drawn: BTreeMap<String, Vec<u8>> = read.into_iter().collect::<Result<_, _>>()?;
+        let mut apart = BTreeMap::new();
+        if on_disk {
+            for (section, content) in std::mem::take(&mut drawn) {
+                let Some(id) = sections::page_id(&section) else { continue };
+                let hash = self.files.stamps.get(&graphics::path(id)).map(|stamp| stamp.hash.clone()).unwrap_or_default();
+                apart.insert(id, (hash, content));
+            }
+            // The embedded files of the drawings are read with them; one gone is a miss, as when
+            // the drawings are joined.
+            let gone = apart.values().flat_map(|(_, content)| storage::named_embedded(content)).find(|path| {
+                let name = path.strip_prefix(storage::EMBEDDED).unwrap_or(path);
+                !storage::is_embedded_name(name) || !fs.is_file(&dir.join(super::layout::DOCUMENTS).join(name))
+            });
+            if let Some(path) = gone {
+                return Err(format!("{path} gone or named otherwise"));
+            }
+        }
         let mut named: BTreeSet<String> = self.files.documents.clone();
         for content in drawn.values() {
             named.extend(storage::named_embedded(content));
@@ -232,7 +252,7 @@ impl Cached {
             }
         }
         let project = sections::decode(&sections, self.codec, &drawn, &documents)?;
-        Ok((project, documents.keys().map(|path| path.strip_prefix(storage::EMBEDDED).unwrap_or(path).to_string()).collect()))
+        Ok((project, documents.keys().map(|path| path.strip_prefix(storage::EMBEDDED).unwrap_or(path).to_string()).collect(), apart))
     }
 
     /// Writes this cache again with the files `files` (stamps taken anew, the same hashes) and

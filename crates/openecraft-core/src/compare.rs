@@ -372,9 +372,9 @@ fn page_pos(current: &Project, other: &Project, item: &Item) -> usize {
     current.pages.iter().position(|p| p.id == *id).or_else(|| other.pages.iter().position(|p| p.id == *id)).unwrap_or(usize::MAX)
 }
 
-/// A page's id and those of its items, the drawn ones through `with_graphics`.
+/// A page's id and those of its items, the drawn ones without loading them.
 fn page_ids(pg: &Page) -> Vec<u64> {
-    std::iter::once(pg.id).chain(pg.with_graphics(|g| crate::options::item_ids_with(pg, g))).collect()
+    std::iter::once(pg.id).chain(crate::options::item_ids(pg)).collect()
 }
 
 /// Every object id in use (those of `Project::object_ids`).

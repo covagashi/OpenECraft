@@ -11,7 +11,10 @@ use openecraft_i18n::{tr, tr_const, tr_fmt};
 use crate::geom::{p, P};
 use crate::model::region::Region;
 use crate::model::{natural_cmp, CableDef, ConnDef, Dimension, ImageItem, Junction, Page, Project, Shape, SymbolInst, TextItem, Wire};
-use std::sync::Arc;
+use crate::model::page_graphics::DiskCell;
+use crate::model::PageGraphics;
+use std::collections::BTreeMap;
+use std::sync::{Arc, Mutex, Weak};
 pub use crate::model::revision::{Revision, Snapshot, State, Workflow};
 
 /// Status of a revision.
@@ -197,13 +200,35 @@ fn mid(a: P, b: P) -> P {
 
 /// Item level differences between two page lists (matched by page and item ids).
 pub fn compare(old: &[Page], new: &[Page]) -> Vec<PageChanges> {
+    compare_drawn(old, new, &mut drawn_hash)
+}
+
+/// The hash of the graphics file of `pg` in the source of `by` (as a save writes it): that of its
+/// own file while it is on disk, without loading it.
+pub fn drawn_hash(pg: &Page, by: &DiskCell) -> Option<String> {
+    match pg.graphics_on_disk() {
+        Some(own) if own.failed().is_none() => Some(own.file_hash().to_string()),
+        _ => by.hash_of(pg.graphics()),
+    }
+}
+
+/// [`compare`] with `old_hash` giving [`drawn_hash`] of the old pages: where either page of a
+/// pair has its drawing on disk, the drawings are compared by hash and loaded only when they
+/// differ (plan 3.27, section 6: the revision marks load no drawing that is the release's).
+pub fn compare_drawn(old: &[Page], new: &[Page], old_hash: &mut dyn FnMut(&Page, &DiskCell) -> Option<String>) -> Vec<PageChanges> {
     let mut out = Vec::new();
+    let empty = Page::default();
     for (i, n) in new.iter().enumerate() {
         let mut changes = Vec::new();
         match old.iter().find(|o| o.id == n.id) {
             None => changes.push(Change { kind: ChangeKind::Added, what: "Page", id: n.id, label: n.description.clone(), pos: p(0.0, 0.0), details: Vec::new() }),
-            // The drawn lists through `with_graphics`: a comparison of the whole project.
-            Some(o) => o.with_graphics(|og| n.with_graphics(|ng| {
+            Some(o) => {
+            let on_disk = |pg: &Page| pg.graphics_if_loaded().is_none();
+            let by = n.graphics_on_disk().or(o.graphics_on_disk()).filter(|_| on_disk(o) || on_disk(n));
+            let same = by.is_some_and(|by| old_hash(o, by).is_some_and(|h| Some(h) == drawn_hash(n, by)));
+            // The drawn lists through `with_graphics` (a comparison of the whole project), of
+            // drawings that may differ.
+            let mut body = |og: PageGraphics<'_>, ng: PageGraphics<'_>| {
                 let mut details = changed(&[
                     (tr_const!("Page name"), o.name.clone(), n.name.clone()),
                     (tr_const!("Description"), o.description.clone(), n.description.clone()),
@@ -250,7 +275,13 @@ pub fn compare(old: &[Page], new: &[Page]) -> Vec<PageChanges> {
                 diff(&o.junctions, &n.junctions, &tee, &mut changes);
                 let region = Kind { what: "Region", id: &|r: &Region| r.id, describe: &|r: &Region| (r.title(), r.label_pos()), details: &no_details };
                 diff(&o.regions, &n.regions, &region, &mut changes);
-            })),
+            };
+            if same {
+                body(empty.graphics(), empty.graphics());
+            } else {
+                o.with_graphics(|og| n.with_graphics(|ng| body(og, ng)));
+            }
+            }
         }
         if !changes.is_empty() {
             out.push(PageChanges { page_id: n.id, page: Some(i), name: n.name.clone(), changes });
@@ -263,13 +294,22 @@ pub fn compare(old: &[Page], new: &[Page]) -> Vec<PageChanges> {
     out
 }
 
-/// Changes since the last released revision (empty without one).
+/// Changes since the last released revision (empty without one). The hashes of the drawings of
+/// the released pages are computed once per revision ([`RELEASED`]).
 pub fn pending(prj: &Project) -> Vec<PageChanges> {
-    match last_released(prj) {
-        Some(r) => compare(&r.pages.0, &crate::properties::pages_with_rows(prj)),
-        None => Vec::new(),
+    let Some(r) = last_released(prj) else { return Vec::new() };
+    let mut cache = RELEASED.lock().unwrap_or_else(|e| e.into_inner());
+    let of = Arc::downgrade(&r.pages.0);
+    if cache.as_ref().is_none_or(|(held, _)| !held.ptr_eq(&of)) {
+        *cache = Some((of, BTreeMap::new()));
     }
+    let hashes = &mut cache.as_mut().expect("set above").1;
+    compare_drawn(&r.pages.0, &crate::properties::pages_with_rows(prj), &mut |pg, by| hashes.entry(pg.id).or_insert_with(|| drawn_hash(pg, by)).clone())
 }
+
+/// [`drawn_hash`] of the pages of the last released revision [`pending`] compared with.
+#[allow(clippy::type_complexity)]
+static RELEASED: Mutex<Option<(Weak<Vec<Page>>, BTreeMap<u64, Option<String>>)>> = Mutex::new(None);
 
 pub fn last_released(prj: &Project) -> Option<&Revision> {
     prj.revisions.iter().rev().find(|r| r.state == State::Released)

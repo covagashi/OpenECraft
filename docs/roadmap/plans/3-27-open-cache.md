@@ -328,6 +328,26 @@ changed after the open is reported, a branch switch that removes a graphics file
 a damaged graphics file is never written over, an unloaded page deleted, saved, undone, saved and reopened keeps its
 drawing, a new shape never takes the ID of an unloaded one.
 
+As built (PR 8, first part): the on-disk state is not a `Drawn` enum beside empty fields but an optional
+`DiskCell` beside the five fields (`Page::disk`, skipped by serde): loaded pages keep their fields as before, so the
+file forms and the accessors' borrows stay; a page on disk has empty fields and its cell (source, page ID, stamp hash,
+`Summary`, `OnceLock` of the loaded drawing). An edit takes the drawing into the fields (no `Arc` copy on write yet).
+`Page`'s serde is derived as `Page::serialize` / `Page::deserialize` (`remote = "Self"`) and wrapped by the traits,
+which load a page on disk for the call; `PartialEq` is `same_engineering` plus the drawing, by cell when both are the
+same file. Deviations: the open still reads every graphics file once, for its stamp and the `Summary` (the drawn IDs
+that `fix_next_id`, `object_ids`, the check of duplicate IDs and the engine's search take without loading; the
+counter of 3.28 and PR 11's stamps will spare the read), but parses no drawing and reads no embedded file it names;
+`graphics_ready` loads at once (one file; in the background with PR 12); the revision marks load a drawing, for one
+call, where the hashes differ, so that their changes stay item by item (none is loaded for a drawing that is the
+release's); a whole save removes no embedded file while pages are on disk (their files are not in the split). Save as
+into another folder, `.oec`, `.oecp` and archives load every drawing (`graphics_left_on` names the one folder whose
+files stay), as do the layer lists (`layer_names`, `layer_count`) and the other whole-project readers of PR 9; the
+layer renames and parked options read before they take a drawing for the edit. The LRU drops drawings in the project
+and the history's committed copy; the analysis' query inputs keep the clones they hold until their page changes.
+Left for later: a load-time change is reported by `FolderGraphics::take_changed` but no front end shows it yet; the
+loads in the background (`graphics_ready` without waiting); rebinding the pages a save wrote to their new files (an
+edited page stays loaded until the next open).
+
 **PR 9 (M). Whole-project readers and Save as.** Exports, archives, the project comparison and the data check
 through `with_graphics` on jobs; Save as rebinding. Tests: exporting 5,000 pages keeps at most N graphics loaded, an
 archive of a folder with pages on disk equals the archive of the loaded project, Save as into a new folder then

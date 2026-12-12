@@ -143,8 +143,19 @@ pub fn layer_names(prj: &Project) -> Vec<String> {
 
 fn for_each_layer_field(prj: &mut Project, mut f: impl FnMut(&mut String)) {
     for pg in &mut prj.pages {
-        pg.graphics_mut().shapes_mut().iter_mut().for_each(|s| f(&mut s.layer));
         pg.texts.iter_mut().for_each(|t| f(&mut t.layer));
+        // The drawn lists are read first: only a page whose layers change takes its drawing
+        // for the edit (a page on disk is not copied and written again for nothing).
+        let mut changes = |layer: &String| {
+            let mut new = layer.clone();
+            f(&mut new);
+            new != *layer
+        };
+        let g = pg.graphics();
+        if !(g.shapes().iter().any(|s| changes(&s.layer)) || g.dimensions().iter().any(|d| changes(&d.layer)) || g.images().iter().any(|i| changes(&i.layer))) {
+            continue;
+        }
+        pg.graphics_mut().shapes_mut().iter_mut().for_each(|s| f(&mut s.layer));
         pg.graphics_mut().dimensions_mut().iter_mut().for_each(|d| f(&mut d.layer));
         pg.graphics_mut().images_mut().iter_mut().for_each(|i| f(&mut i.layer));
     }

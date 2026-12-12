@@ -324,9 +324,39 @@ writer's images, `self`). The uses of a page's fields when the accessors came:
 | `openecraft-epr` | 0 | Import: shapes and pictures of an EPLAN page, moved to `graphics_mut()` (9 uses) |
 
 No check and no report reads a drawn field: inside the analysis only `revision::pending` (through `revision::compare`)
-reaches them, and the repair of `verify` renumbers the IDs of drawn objects through `graphics_mut()`; its check of
-duplicate IDs reads them through `options::item_ids_with` inside `with_graphics`. Both have to load the graphics
-of every page once they are on disk. Tests read the fields directly and are not counted.
+reaches them, and the repair of `verify` renumbers the IDs of drawn objects through `graphics_mut()`. Since PR 8 the
+check of duplicate IDs, `Project::object_ids` and `fix_next_id` take the drawn IDs from `Page::drawn_ids` (the
+summary of a page on disk, no load), and the revision marks compare the drawing of a page on disk by hash. Tests read
+the fields directly and are not counted.
+
+**Graphics on demand (plan [3.27](../roadmap/plans/3-27-open-cache.md#6-graphics-on-demand-33), PR 8).** A project
+folder opened by a session (`ProjectFolder::load`, from the files or the open cache, folder layout 11) keeps the
+drawing of every page whose page file holds the engineering only on disk: `Page::put_on_disk` gives the page a
+`DiskCell` (the page's graphics file through the folder's `FolderGraphics`, the BLAKE3 hash of its stamp and a
+`Summary`: the drawn IDs and counts and whether it holds a document), shared by every clone of the page. The open
+still reads each graphics file once, for its stamp and the summary, but parses no drawing and reads no embedded file
+it names. `graphics()` loads (once, for all clones; `FolderGraphics::loaded` counts the loads), `graphics_mut()` takes
+the drawing into the page, `with_graphics` loads for one call, `graphics_if_loaded`, `has_graphics`, `drawn_ids`,
+`drawn_counts` and `may_hold_drawn` never load. Two clones of a page on disk are equal without loading; the engine's
+search by ID skips a page on disk whose summary lacks the ID, and its diff of two pages of the same file skips the drawn
+lists. `Serialize` of a page on disk writes its drawing (loaded for the call), except in its engineering file.
+
+- **Saves:** inside `graphics_left_on(source)` (the whole save of the folder and `ProjectFolderStore::changes`) a
+  page on disk not loaded, or whose file is damaged, keeps its graphics file (`Page::graphics_stay`); any other save
+  (Save as into another folder, `.oec`, `.oecp`, archives) loads the drawing. Before a save removes or writes over a
+  graphics file, the pages on disk of that file still held (undo steps) are loaded (`FolderGraphics::keep`), so an
+  undo of a deleted page still has its drawing. While pages are on disk a whole save removes no embedded file.
+- **Foreign changes:** a load whose file differs from the stamp, or finds no file (a branch without the drawing),
+  takes the file (no file: an empty drawing, editable), notes it (`FolderGraphics::take_changed`) and records the
+  file as seen, so the next save writes over it without counting it foreign. A file that cannot be parsed marks the
+  drawing failed (`Page::graphics_failed`, shown on the page by the editor); its graphics file is never written.
+- **Unloading:** the session keeps the drawings of the 32 pages shown last (`model::Shown`) and drops the others'
+  that are on disk and unchanged, in the project and the history's committed copy (`Project::unload_graphics`).
+- **Revision marks:** `revision::compare_drawn` compares a pair where either page is on disk by the hash of the
+  graphics file (`GraphicsSource::file_hash` of the folder: `storage::graphics_file`, as the split writes it;
+  that of the released pages computed once per revision) and loads the drawings, for one call, only where they
+  differ.
+
 
 **Group files (built so far).** Cables and harnesses, the kinds already keyed by ID, are in group files since
 split layout 5 and folder layout 8 (`storage::Rule::Group`): `data/cables/0.16-31.json` holds the cables whose IDs

@@ -1004,7 +1004,7 @@ pub fn take_over(prj: &Project, from: &Project, names: &BTreeSet<String>) -> Pro
     out
 }
 
-fn missing_file(path: &str) -> String {
+pub(crate) fn missing_file(path: &str) -> String {
     tr_fmt!("The project file {} is missing", path)
 }
 
@@ -1490,6 +1490,37 @@ fn join_group(files: &Files, folder: &str) -> Result<Option<Raw>, String> {
     }
     list.extend(by_id.into_values().flatten());
     Ok((!list.is_empty()).then(|| raw(&list)))
+}
+
+/// The drawing of the graphics file `content` of a page on disk (plan 3.27, section 6), its
+/// embedded files taken from `embedded` (`files/<name>`); an error names what is missing or
+/// cannot be read.
+pub(crate) fn read_drawing(content: &[u8], embedded: &Files) -> Result<crate::model::page_graphics::Drawing, String> {
+    let encoded: BTreeMap<String, Shared<String>> = embedded.iter().map(|(path, bytes)| (path.clone(), base64_encode(bytes).into())).collect();
+    let missing = Rc::new(RefCell::new(None::<String>));
+    let noted = missing.clone();
+    let reader = move |stored: &str| {
+        let path = stored.strip_prefix(FILE_REF)?;
+        let data = encoded.get(path).cloned();
+        if data.is_none() {
+            noted.borrow_mut().get_or_insert_with(|| path.to_string());
+        }
+        data
+    };
+    let read = with_reader(Box::new(reader), || serde_json::from_slice::<Graphics>(content)).map_err(|e| e.to_string())?;
+    let missing = missing.borrow_mut().take();
+    match missing {
+        Some(path) => Err(missing_file(&path)),
+        None => Ok(read.into_drawing()),
+    }
+}
+
+/// The graphics file of drawn fields `g` as the split files write it (its embedded files
+/// apart, named by their content): what the hash of a graphics file on disk is compared with.
+pub fn graphics_file(g: crate::model::PageGraphics<'_>) -> Result<Vec<u8>, String> {
+    let sink = Rc::new(RefCell::new(Files::new()));
+    let taken = sink.clone();
+    with_writer(Box::new(move |doc| take_out(doc, &mut taken.borrow_mut())), || structure_refs::pages_scope(|| canonical(&Graphics::from(g))))
 }
 
 /// The pages: each page file joined with its graphics file, if it has one.

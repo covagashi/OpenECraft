@@ -1998,6 +1998,11 @@ impl Editor {
             };
             painter.text(rect.left_top() + vec2(10.0, 10.0), Align2::LEFT_TOP, msg, FontId::proportional(13.0), pal.frame);
         }
+        // A graphics file that cannot be read: the page shows nothing drawn and keeps the file.
+        if let Some(failed) = prj.pages[page_i].graphics_failed() {
+            let msg = tr_fmt!("The drawing of this page cannot be read and is not saved until the file is repaired: {}", failed);
+            painter.text(rect.left_top() + vec2(10.0, 30.0), Align2::LEFT_TOP, msg, FontId::proportional(13.0), pal.error);
+        }
 
         // Status line
         self.status = match world {

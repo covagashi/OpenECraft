@@ -58,20 +58,20 @@ macro_rules! page_objects {
                 return Some((Place { parent: PROJECT, index: i }, Object::Page(Box::new(p.pages[i].clone()))));
             }
             for pg in &p.pages {
-                $(if let Some(i) = pg.$($get)+.iter().position(|x| x.id == id) {
+                $(if !drawn(ObjectKind::$V) || pg.may_hold_drawn(id) { if let Some(i) = pg.$($get)+.iter().position(|x| x.id == id) {
                     return Some((Place { parent: pg.id, index: i }, Object::$V(Box::new(pg.$($get)+[i].clone()))));
-                })*
+                }})*
             }
             None
         }
 
         /// How many objects (pages included) hold the id.
         pub fn id_count(p: &Project, id: u64) -> usize {
-            p.pages.iter().map(|pg| usize::from(pg.id == id) $(+ pg.$($get)+.iter().filter(|x| x.id == id).count())*).sum()
+            p.pages.iter().map(|pg| usize::from(pg.id == id) $(+ if drawn(ObjectKind::$V) && !pg.may_hold_drawn(id) { 0 } else { pg.$($get)+.iter().filter(|x| x.id == id).count() })*).sum()
         }
 
         fn exists(p: &Project, id: u64) -> bool {
-            p.pages.iter().any(|pg| pg.id == id $(|| pg.$($get)+.iter().any(|x| x.id == id))*)
+            p.pages.iter().any(|pg| pg.id == id $(|| ((!drawn(ObjectKind::$V) || pg.may_hold_drawn(id)) && pg.$($get)+.iter().any(|x| x.id == id)))*)
         }
 
         fn page_mut(p: &mut Project, id: u64) -> Result<&mut Page, EngineError> {
@@ -155,7 +155,11 @@ macro_rules! page_objects {
             let parent = before.id;
             let mut out = Vec::new();
             let mut changed = Vec::new();
-            $(diff_list(parent, &before.$($get)+[..], &after.$($get)+[..], |x| x.id, |x| Object::$V(Box::new(x.clone())), &mut out, &mut changed)?;)*
+            // The drawn lists of two pages with the drawing of the same file on disk are equal: not loaded.
+            let same_drawing = before.same_drawing_on_disk(after);
+            $(if !(drawn(ObjectKind::$V) && same_drawing) {
+                diff_list(parent, &before.$($get)+[..], &after.$($get)+[..], |x| x.id, |x| Object::$V(Box::new(x.clone())), &mut out, &mut changed)?;
+            })*
             for (a, b) in changed {
                 out.extend(changed_ops(parent, a, b));
             }
@@ -619,16 +623,22 @@ impl TypedOp {
     }
 }
 
+/// The kinds drawn on a page (`page_graphics`): a search by id skips a page on disk whose
+/// drawing does not hold the id ([`Page::may_hold_drawn`]) instead of loading it.
+fn drawn(kind: ObjectKind) -> bool {
+    matches!(kind, ObjectKind::Shape | ObjectKind::Dimension | ObjectKind::Image | ObjectKind::RefDrawing)
+}
+
 fn count(pg: &Page, kind: ObjectKind) -> usize {
     match kind {
         ObjectKind::Page => 0,
         ObjectKind::Symbol => pg.symbols.len(),
         ObjectKind::Wire => pg.wires.len(),
         ObjectKind::Text => pg.texts.len(),
-        ObjectKind::Shape => pg.graphics().shapes().len(),
-        ObjectKind::Dimension => pg.graphics().dimensions().len(),
-        ObjectKind::Image => pg.graphics().images().len(),
-        ObjectKind::RefDrawing => pg.graphics().ref_drawings().len(),
+        ObjectKind::Shape => pg.drawn_counts()[0],
+        ObjectKind::Dimension => pg.drawn_counts()[1],
+        ObjectKind::Image => pg.drawn_counts()[2],
+        ObjectKind::RefDrawing => pg.drawn_counts()[3],
         ObjectKind::ConnDef => pg.conn_defs.len(),
         ObjectKind::CableDef => pg.cable_defs.len(),
         ObjectKind::Junction => pg.junctions.len(),
