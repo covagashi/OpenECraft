@@ -278,3 +278,125 @@ fn a_source_nothing_holds_goes_with_its_file_system() {
     assert!(source.upgrade().is_none(), "the process keeps no folder it no longer reads");
     assert_eq!(Arc::strong_count(&fs), 1, "nor its file system");
 }
+
+/// Removes every file of the folder of `manifest` (deleted, or another branch checked out).
+fn remove_folder(fs: &Fs, manifest: &Path) {
+    for path in super::super::walk(&**fs, manifest.parent().unwrap()) {
+        fs.remove_file(&path).unwrap();
+    }
+}
+
+/// Plan 3.27 / 3.3, PR 9: exporting the pages of a project of 5,000 keeps at most the drawings
+/// of the pages shown last loaded (N, `RecentPages::DESKTOP`): each drawing is read for its page
+/// and let go, as by an archive of the project.
+#[test]
+fn exporting_five_thousand_pages_keeps_at_most_n_drawings_loaded() {
+    let mut prj = Project::default();
+    prj.pages.clear();
+    for n in 0..5_000 {
+        let id = prj.new_id();
+        let mut pg = Page::new(id, &format!("{}", n + 1), "", PageKind::Schematic);
+        let shape = prj.new_id();
+        pg.graphics_mut().shapes_mut().push(Shape { id: shape, ..Default::default() });
+        prj.pages.push(pg);
+    }
+    let (_, _, store, mut loaded) = opened(&prj);
+    loaded.normalize();
+    let source = graphics_of(&store);
+    // The page the editor shows keeps its drawing.
+    assert_eq!(loaded.pages[0].graphics().shapes().len(), 1);
+    let an = crate::analysis::Analysis::build(&loaded);
+    let pages: Vec<usize> = (0..loaded.pages.len()).collect();
+    let dxf = crate::dxf::pages_dxf_with(&loaded, &an, &pages, false);
+    assert!(dxf.contains("LINE"), "every drawing is in the export");
+    assert_eq!(source.loaded(), 5_000, "each drawing read once");
+    let n = crate::model::RecentPages::DESKTOP;
+    assert!(source.held() <= n, "{} drawings held after the export", source.held());
+    let opts = crate::archive::ArchiveOptions { date: "2026-12-12".into(), ..Default::default() };
+    assert!(!crate::archive::archive_with(&loaded, &opts, Vec::new()).is_empty());
+    assert!(source.held() <= n, "{} drawings held after the archive", source.held());
+    assert_eq!(source.held(), 1, "the page shown alone");
+}
+
+#[test]
+fn an_archive_of_a_folder_with_pages_on_disk_equals_the_archive_of_the_loaded_project() {
+    let prj = drawn_project();
+    let (fs, manifest, store, loaded) = opened(&prj);
+    let source = graphics_of(&store);
+    // The same project with every drawing in memory (read from its project file).
+    let whole = Project::from_json(&loaded.to_json()).unwrap();
+    assert!(whole.pages.iter().all(|pg| pg.graphics_on_disk().is_none()));
+    assert!(whole == loaded, "equal without loading the pages on disk");
+    assert_eq!(source.held(), 0);
+    let opts = crate::archive::ArchiveOptions { date: "2026-12-12".into(), comment: "PR 9".into(), ..Default::default() };
+    assert!(crate::archive::archive_with(&loaded, &opts, Vec::new()) == crate::archive::archive_with(&whole, &opts, Vec::new()));
+    let folder = ProjectFolder::open_in(&fs, &manifest).unwrap();
+    assert!(folder.archive_with(&loaded, &opts, Vec::new()).unwrap() == folder.archive_with(&whole, &opts, Vec::new()).unwrap(), "the archive of the folder");
+    assert_eq!(source.held(), 0, "the archives keep no drawing loaded");
+}
+
+#[test]
+fn save_as_into_a_new_folder_then_deleting_the_old_one_shows_every_page() {
+    let prj = drawn_project();
+    let (fs, manifest, store, loaded) = opened(&prj);
+    let old = graphics_of(&store);
+    // An undo step that holds a page the project no longer has.
+    let gone = loaded.pages[1].clone();
+    let mut saved = loaded.clone();
+    saved.pages.remove(1);
+    let copy = PathBuf::from("/mem/drawn/copy/Plant.oecproj");
+    let new = ProjectFolderStore::create_in(&fs, &copy, &saved).unwrap().graphics();
+    assert_eq!(old.held(), 0, "Save as keeps no drawing loaded");
+    let adopted = new.adopt(&saved);
+    assert_eq!(adopted, Adopted { rebound: saved.pages.iter().filter(|pg| pg.graphics_on_disk().is_some()).count(), loaded: 1 }, "the page of the undo step is loaded");
+    let of: Arc<dyn GraphicsSource> = new.clone();
+    assert!(saved.pages.iter().filter_map(Page::graphics_on_disk).all(|cell| cell.is_of(&of) && !cell.is_loaded()), "the pages read the new folder");
+    drop(store);
+    remove_folder(&fs, &manifest);
+    let mut expected = prj.clone();
+    expected.pages.remove(1);
+    assert!(saved == expected, "every page shows its drawing");
+    for (pg, want) in saved.pages.iter().zip(&expected.pages) {
+        assert_eq!(pg.graphics(), want.graphics());
+    }
+    assert!(loaded.pages[0] == prj.pages[0], "also in the copies of the pages (undo steps)");
+    assert_eq!(gone.graphics(), prj.pages[1].graphics(), "and the undo step of a page the new folder lacks");
+    assert_eq!(new.loaded(), saved.pages.len(), "read from the new folder");
+}
+
+#[test]
+fn save_as_oec_holds_every_drawing() {
+    let prj = drawn_project();
+    let (fs, manifest, store, loaded) = opened(&prj);
+    let json = loaded.to_json();
+    assert_eq!(graphics_of(&store).held(), 0, "the file is written one drawing at a time");
+    assert!(Project::from_json(&json).unwrap() == prj, "the file holds every drawing");
+    // The project goes on as that file: its drawings are loaded, so that the folder may go.
+    assert_eq!(hold_drawings(&loaded), loaded.pages.len());
+    drop(store);
+    remove_folder(&fs, &manifest);
+    assert!(loaded == prj);
+}
+
+#[test]
+fn drawings_in_memory_saved_into_a_folder_go_on_disk_where_its_files_hold_them() {
+    let prj = drawn_project();
+    let fs: Fs = fsys::MemoryFs::shared();
+    let manifest = PathBuf::from("/mem/bound/plant/Plant.oecproj");
+    let source = ProjectFolderStore::create_in(&fs, &manifest, &prj).unwrap().graphics();
+    let mut prj = prj;
+    // A drawing edited after the save is not the file's: it stays in memory.
+    let id = prj.new_id();
+    prj.pages[2].graphics_mut().shapes_mut().push(Shape { id, ..Default::default() });
+    let edited = prj.pages[2].clone();
+    let shown = prj.pages[0].id;
+    let keep = move |page: u64| page == shown;
+    let bound = prj.bind_graphics(&source.binder(&keep));
+    assert_eq!(bound, prj.pages.len() - 1);
+    assert!(prj.pages[2].graphics_on_disk().is_none(), "the edit stays");
+    assert!(prj.pages[0].graphics_if_loaded().is_some(), "the page shown stays loaded");
+    assert!(prj.pages[1].graphics_if_loaded().is_none(), "the others leave memory");
+    assert_eq!(source.loaded(), 0);
+    let back = ProjectFolderStore::open_in(&fs, &manifest).unwrap().load().unwrap().project;
+    assert!(prj.pages[1] == back.pages[1] && prj.pages[2] == edited);
+}

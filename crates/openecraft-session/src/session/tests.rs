@@ -3007,6 +3007,41 @@ fn drawings_saved_into_another_folder_are_not_read_again_from_the_first() {
     assert_eq!(s.prj.pages[0].graphics().shapes().len(), 1, "the page keeps its drawing");
 }
 
+/// Plan 3.27 / 3.3, PR 9: Save as into a new folder rebinds the pages on disk to its files, so
+/// that deleting the old folder leaves every page and undo step its drawing, and the pages not
+/// shown keep no drawing loaded.
+#[test]
+fn save_as_into_a_new_folder_then_deleting_the_old_one_shows_every_page() {
+    let (dir, _manifest, mut s) = drawn_folder("drawn-rebind");
+    show(&mut s, [0]);
+    // An edit: the undo step holds the drawing before it.
+    let id = s.prj.pages[1].graphics().shapes()[0].id;
+    s.prj.legacy_mut().pages[1].graphics_mut().shapes_mut()[0].a.x += 10.0;
+    s.commit(true);
+    ProjectFolder::create(&dir.join("b"), &s.prj).unwrap();
+    s.file_name = Some(manifest_in(&dir.join("b")).display().to_string());
+    s.attach_store();
+    let new: Arc<dyn GraphicsSource> = s.drawings.clone().unwrap();
+    assert!(s.prj.pages[2..].iter().all(|pg| pg.graphics_on_disk().is_some_and(|cell| cell.is_of(&new) && !cell.is_loaded())), "read from the new folder, not loaded");
+    assert!(s.prj.pages[1].graphics_on_disk().is_some_and(|cell| cell.is_of(&new)), "the edited page saved goes on disk too");
+    std::fs::remove_dir_all(dir.join("a")).unwrap();
+    assert!(s.prj.pages.iter().all(|pg| pg.graphics().shapes().len() == 1), "every page shows its drawing");
+    s.undo();
+    let moved = s.prj.pages[1].graphics().shapes().iter().find(|sh| sh.id == id).map(|sh| sh.a.x);
+    assert_eq!(moved, Some(0.0), "the undo step keeps the drawing before the edit");
+}
+
+#[test]
+fn save_as_a_project_file_loads_the_drawings_of_the_folder() {
+    let (dir, _manifest, mut s) = drawn_folder("drawn-oec");
+    let file = dir.join("copy.oec");
+    std::fs::write(&file, s.prj.to_json()).unwrap();
+    s.file_name = Some(file.display().to_string());
+    s.attach_store();
+    std::fs::remove_dir_all(dir.join("a")).unwrap();
+    assert!(s.prj.pages.iter().all(|pg| pg.graphics().shapes().len() == 1), "the project file holds every drawing, and so does the session");
+}
+
 fn manifest_in(dir: &std::path::Path) -> std::path::PathBuf {
     std::fs::read_dir(dir).unwrap().flatten().map(|e| e.path()).find(|p| layout::is_manifest(p)).unwrap()
 }

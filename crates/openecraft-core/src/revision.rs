@@ -207,7 +207,7 @@ pub fn compare(old: &[Page], new: &[Page]) -> Vec<PageChanges> {
 /// own file while it is on disk, without loading it.
 pub fn drawn_hash(pg: &Page, by: &DiskCell) -> Option<String> {
     match pg.graphics_on_disk() {
-        Some(own) if own.failed().is_none() => Some(own.file_hash().to_string()),
+        Some(own) if own.failed().is_none() => Some(own.file_hash()),
         _ => by.hash_of(pg.graphics()),
     }
 }

@@ -48,19 +48,32 @@ fn none<T>(list: &[T]) -> bool {
     crate::model::stored_default(&()) && list.is_empty()
 }
 
-impl<'a> Graphics<'a> {
-    /// The graphics file of a page; none for a page whose graphics stay on disk in the save of
-    /// their folder, which leaves the file as it is and never loads it (`Page::graphics_stay`,
-    /// plan 3.27, section 6). Any other save (Save as, `.oec`, `.oecp`, archives) loads them.
-    /// A drawing whose file cannot be read is an error there: it is not written empty
-    /// (`Page::graphics_checked`).
-    pub(crate) fn of(pg: &'a Page) -> Result<Option<Graphics<'a>>, String> {
-        if pg.graphics_stay() {
-            return Ok(None);
-        }
-        pg.graphics_checked().map(|g| Some(Graphics::from(g)))
+/// The graphics file of a page; none for a page whose graphics stay on disk in the save of
+/// their folder, which leaves the file as it is and never loads it (`Page::graphics_stay`, plan
+/// 3.27, section 6). Any other save (Save as, `.oecp`, archives) reads a drawing on disk for the
+/// call and keeps nothing loaded (`Page::try_with_graphics`, PR 9), so that writing every page
+/// holds one drawing at a time. A drawing whose file cannot be read is an error: it is not
+/// written empty.
+pub(crate) fn file_of(pg: &Page) -> Result<Option<Vec<u8>>, String> {
+    if pg.graphics_stay() {
+        return Ok(None);
     }
+    pg.try_with_graphics(|g| crate::model::structure_refs::pages_scope(|| super::canonical(&Graphics::from(g))))?.map(Some)
+}
 
+/// Whether `pg` holds the drawing `was` held (the last save of the store), each read for the
+/// call: false when `was` stays on disk or cannot be read; an error when `pg` cannot be read.
+pub(crate) fn same_drawing(pg: &Page, was: &Page) -> Result<bool, String> {
+    if was.graphics_stay() {
+        return Ok(false);
+    }
+    if pg.same_drawing_on_disk(was) {
+        return Ok(true);
+    }
+    pg.try_with_graphics(|g| was.try_with_graphics(|w| g == w).unwrap_or(false))
+}
+
+impl<'a> Graphics<'a> {
     /// The drawing of the file.
     pub(crate) fn into_drawing(self) -> Drawing {
         let Graphics { document, shapes, dimensions, images, ref_drawings } = self;

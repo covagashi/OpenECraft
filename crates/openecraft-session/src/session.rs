@@ -96,6 +96,12 @@ impl Prj {
     pub fn unload_graphics(&mut self, of: &Arc<dyn GraphicsSource>, keep: impl Fn(u64) -> bool) -> usize {
         self.project.unload_graphics(of, keep)
     }
+
+    /// Puts the drawings held in memory on disk where `binder` names a file that holds them
+    /// (`Project::bind_graphics`): no change of the project, which stays equal.
+    pub fn bind_graphics(&mut self, binder: &openecraft_core::model::page_graphics::Binder<'_>) -> usize {
+        self.project.bind_graphics(binder)
+    }
 }
 
 /// The copy of the project a view drawn every frame keeps while a gesture goes on
@@ -598,7 +604,9 @@ impl Session {
     pub fn attach_store(&mut self) {
         let folder = self.file_name.as_deref().map(std::path::Path::new).filter(|f| layout::is_manifest(f) && f.is_file());
         self.drawings = folder.and_then(|f| ProjectFolderStore::open(f).ok()).map(|f| f.graphics());
-        self.stored = folder.map(|_| {
+        let in_folder = folder.is_some();
+        self.take_drawings();
+        self.stored = in_folder.then(|| {
             let mut base = self.prj.clone();
             // The client number registered on opening is not in the folder yet.
             if let Some((_, true)) = self.working {
@@ -608,6 +616,39 @@ impl Session {
         });
         self.stored_checked = false;
         self.store_failed = None;
+    }
+
+    /// The drawings of the pages after the project was read from or saved to its file (plan 3.27,
+    /// PR 9): saved into a folder from another (Save as), those on disk are read from the new
+    /// folder's files from now on (`FolderGraphics::adopt`) and those held in memory that its files
+    /// hold go on disk; saved as a file that holds them all (`.oec`, `.oecp`), those on disk are
+    /// loaded, so that the folder they came from may go.
+    fn take_drawings(&mut self) {
+        match self.drawings.clone() {
+            Some(folder) => {
+                folder.adopt(&self.prj);
+                self.bind_drawings(&folder);
+            }
+            None => {
+                layout::hold_drawings(&self.prj);
+            }
+        }
+    }
+
+    /// Puts the drawings held in memory that the files of `folder` hold on disk, in the project,
+    /// its history and the copy of the folder alike (so that their pages stay equal without
+    /// loading); those of the pages shown last stay loaded.
+    fn bind_drawings(&mut self, folder: &Arc<layout::FolderGraphics>) {
+        let shown = self.shown_pages.clone();
+        let current = self.prj.pages.get(self.page).map(|pg| pg.id);
+        let also = self.shown_also.clone();
+        let keep = move |page: u64| shown.holds(page) || current == Some(page) || also.contains(&page);
+        let binder = folder.binder(&keep);
+        self.prj.bind_graphics(&binder);
+        self.history.bind_graphics(&binder);
+        if let Some(stored) = &mut self.stored {
+            stored.bind_graphics(&binder);
+        }
     }
 
     /// Like [`Session::attach_store`] for a project restored with unsaved changes: `base`
@@ -1063,8 +1104,10 @@ impl Session {
             dropped |= self.shown_pages.show(page);
         }
         if dropped {
-            // Only drawings of the folder saved to go: one of another folder (the project was
-            // saved as, or the page copied) is not read there again.
+            // Edited drawings the folder's files hold now (saved) go on disk too.
+            self.bind_drawings(&drawings);
+            // Only drawings of the folder saved to go: one of another folder (a page copied from
+            // another project) is not read there again.
             let (shown, of): (_, Arc<dyn GraphicsSource>) = (&self.shown_pages, drawings.clone());
             self.prj.unload_graphics(&of, |page| shown.holds(page));
             self.history.unload_graphics(&of, |page| shown.holds(page));

@@ -17,7 +17,7 @@
 use super::{cannot_read, Key, ProjectFolder, DOCUMENTS, SEEN};
 use crate::fsys::Fs;
 use crate::model::page_graphics::{DiskCell, Drawing, GraphicsSource, Summary};
-use crate::model::{Page, PageGraphics};
+use crate::model::{Page, PageGraphics, Project};
 use crate::storage::{self, graphics, stamps, Files, EMBEDDED};
 use std::collections::BTreeMap;
 use std::path::PathBuf;
@@ -101,6 +101,77 @@ impl FolderGraphics {
         readable
     }
 
+    /// The cells of pages on disk of this folder that something holds and that hold their
+    /// drawing loaded: what a whole-project reader (an export, an archive, Save as) must leave as
+    /// it found (done-when of plan 3.27 PR 9).
+    pub fn held(&self) -> usize {
+        self.live().iter().filter(|cell| cell.is_loaded()).count()
+    }
+
+    fn live(&self) -> Vec<Arc<DiskCell>> {
+        let mut cells = self.cells.lock().unwrap_or_else(|e| e.into_inner());
+        cells.retain(|_, list| {
+            list.retain(|cell| cell.strong_count() > 0);
+            !list.is_empty()
+        });
+        cells.values().flatten().filter_map(Weak::upgrade).collect()
+    }
+
+    /// The hash of the graphics file of each page as this folder last read or wrote it.
+    fn stamps(&self) -> BTreeMap<u64, String> {
+        let Ok(all) = SEEN.lock() else { return BTreeMap::new() };
+        let Some(seen) = all.get(&self.key) else { return BTreeMap::new() };
+        let pages = format!("{}/", storage::PAGES);
+        seen.stamps
+            .range(pages.clone()..)
+            .take_while(|(rel, _)| rel.starts_with(&pages))
+            .filter_map(|(rel, stamp)| Some((rel.strip_prefix(&pages)?.strip_suffix(graphics::EXT)?.parse().ok()?, stamp.hash.clone())))
+            .collect()
+    }
+
+    /// After `prj` was saved into this folder from another (Save as): every drawing on disk of
+    /// the folders its pages were read from, in the pages, their undo steps and copies, is read
+    /// from this folder's file from now on where that file holds it ([`DiskCell::rebind`]),
+    /// without loading it when the hashes agree; one this folder does not hold (an older state
+    /// kept for undo) is loaded, so that the folder it came from may go.
+    pub fn adopt(self: &Arc<Self>, prj: &Project) -> Adopted {
+        let me: Arc<dyn GraphicsSource> = self.clone();
+        let others = sources_of(prj, Some(&me));
+        let mut adopted = Adopted::default();
+        if others.is_empty() {
+            return adopted;
+        }
+        let stamps = self.stamps();
+        for cell in others.iter().flat_map(|source| source.cells()) {
+            if cell.failed().is_some() || cell.is_of(&me) {
+                continue;
+            }
+            let stamp = stamps.get(&cell.page()).cloned().unwrap_or_default();
+            let holds = cell.file_hash() == stamp
+                || (!cell.is_loaded() && !stamp.is_empty() && cell.read().ok().and_then(|(drawing, _)| storage::graphics_file(drawing.graphics()).ok()).is_some_and(|file| stamps::hash(&file) == stamp));
+            if holds && cell.rebind(&me, &stamp) {
+                adopted.rebound += 1;
+            } else if !cell.is_loaded() {
+                cell.load();
+                adopted.loaded += 1;
+            }
+        }
+        adopted
+    }
+
+    /// What [`Project::bind_graphics`] asks for a page whose drawing is in memory (edited, or of a
+    /// project file) after a save into this folder: the graphics file of the page where it holds
+    /// that drawing, loaded for the pages `keep` names.
+    pub fn binder<'a>(self: &'a Arc<Self>, keep: &'a dyn Fn(u64) -> bool) -> impl Fn(&Page) -> Option<(Arc<dyn GraphicsSource>, String, bool)> + 'a {
+        let stamps = self.stamps();
+        move |pg: &Page| {
+            let stamp = stamps.get(&pg.id)?;
+            let file = storage::graphics_file(pg.graphics_if_loaded()?).ok()?;
+            let me: Arc<dyn GraphicsSource> = self.clone();
+            (stamps::hash(&file) == *stamp).then(|| (me, stamp.clone(), keep(pg.id)))
+        }
+    }
+
     /// [`FolderGraphics::keep`] before the file `name` (in the store) is removed or written:
     /// for a graphics file. False: the file stays ([`FolderGraphics::keep`]).
     pub(super) fn before_change(&self, name: &str) -> bool {
@@ -179,8 +250,57 @@ impl GraphicsSource for FolderGraphics {
         let mut cells = self.cells.lock().unwrap_or_else(|e| e.into_inner());
         let list = cells.entry(cell.page()).or_default();
         list.retain(|cell| cell.strong_count() > 0);
-        list.push(Arc::downgrade(cell));
+        if !list.iter().any(|known| std::ptr::eq(known.as_ptr(), Arc::as_ptr(cell))) {
+            list.push(Arc::downgrade(cell));
+        }
     }
+
+    fn cells(&self) -> Vec<Arc<DiskCell>> {
+        self.live()
+    }
+}
+
+/// What [`FolderGraphics::adopt`] did: drawings read from the new folder from now on, and
+/// drawings loaded because it does not hold them.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Adopted {
+    pub rebound: usize,
+    pub loaded: usize,
+}
+
+fn cell_source_is(a: &Arc<dyn GraphicsSource>, b: &Arc<dyn GraphicsSource>) -> bool {
+    std::ptr::addr_eq(Arc::as_ptr(a), Arc::as_ptr(b))
+}
+
+/// After `prj` was saved into a file that holds every drawing (`.oec`, `.oecp`, an archive):
+/// the drawings of its pages on disk, and of their undo steps and copies, are loaded, so that
+/// the folder they were read from may go. Returns how many were loaded.
+pub fn hold_drawings(prj: &Project) -> usize {
+    let mut loaded = 0;
+    for source in sources_of(prj, None) {
+        for cell in source.cells().iter().filter(|cell| !cell.is_loaded()) {
+            cell.load();
+            loaded += 1;
+        }
+    }
+    // A source that keeps no list of its cells: the pages' own.
+    for cell in prj.pages.iter().filter_map(Page::graphics_on_disk).filter(|cell| !cell.is_loaded()) {
+        cell.load();
+        loaded += 1;
+    }
+    loaded
+}
+
+/// The sources of the drawings on disk of the pages of `prj`, but `but`.
+fn sources_of(prj: &Project, but: Option<&Arc<dyn GraphicsSource>>) -> Vec<Arc<dyn GraphicsSource>> {
+    let mut sources: Vec<Arc<dyn GraphicsSource>> = Vec::new();
+    for cell in prj.pages.iter().filter_map(Page::graphics_on_disk) {
+        let source = cell.source();
+        if but.is_none_or(|but| !cell_source_is(but, &source)) && !sources.iter().any(|known| cell_source_is(known, &source)) {
+            sources.push(source);
+        }
+    }
+    sources
 }
 
 /// The page files whose graphics file can stay on disk: the page file holds the engineering

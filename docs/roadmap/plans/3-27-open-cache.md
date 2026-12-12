@@ -380,6 +380,27 @@ through `with_graphics` on jobs; Save as rebinding. Tests: exporting 5,000 pages
 archive of a folder with pages on disk equals the archive of the loaded project, Save as into a new folder then
 deleting the old one shows every page, Save as `.oec` holds every drawing.
 
+As built (PR 9): the whole-project readers read a drawing on disk for one call and keep none loaded:
+`render::draw_page` (SVG, PDF, DXF, print, page pictures, the PDF of an archive) takes the drawing through
+`with_graphics`, while the canvas' `draw_page_with_core_labels` keeps `graphics()` for the page shown; the split files
+of every save but the folder's own (Save as, `.oecp`, archives) through `storage::graphics::file_of` and
+`same_drawing` (`try_with_graphics`) instead of `graphics_checked`; `.oec` already wrote through
+`try_with_graphics`. The project comparison and the data check needed no change (hashes and summaries; tested). Exports
+already ran on jobs in the editor (`start_export`, a snapshot of the project); the archive of the Projects pane now
+runs on one too. Save as: a `DiskCell`'s source and hash can change (`DiskCell::rebind`, behind a lock), so a rebind
+reaches every clone (pages, undo steps, the session's copy of the folder, the analysis' inputs) without finding
+them; `GraphicsSource::cells` lists the live cells of a folder. `FolderGraphics::adopt`, called by
+`Session::attach_store` and the command line after a save into a folder, rebinds each cell of the other folders whose
+drawing the new folder's file holds (equal hashes, or read once and hashed: no cell loaded) and loads the others (undo
+steps of pages the new folder lacks); edited drawings held in memory go on disk where the files hold them
+(`FolderGraphics::binder`, `Project::bind_graphics`, in the project, the history's committed copy and the copy of the
+folder alike, so that they stay equal without loading), also when a page leaves the 32 shown last. Saved as `.oec` or
+`.oecp`, `layout::hold_drawings` loads the drawings on disk (the file holds them all). A page on disk not loaded and
+one in memory compare by the file's hash before loading (`Page::same_graphics`). Deviations: a cell loaded from a file
+whose bytes differ from the new folder's (an older form) stays loaded instead of rebinding; the done-when test counts
+loaded cells (`FolderGraphics::held`) after an export of 5,000 pages, not the peak during it (one drawing per page
+read, dropped after its page).
+
 **PR 10 (S). External plugins without graphics.** The manifest field, the engineering form, the hash comparison of a
 command's answer; `docs/plugins.md`. Tests: done-when 4 with an external check declaring `"graphics": false`
 registered in a `Plugins`, an external command that changes one field writes one page file, an old plugin without

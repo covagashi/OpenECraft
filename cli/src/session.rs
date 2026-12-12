@@ -362,6 +362,7 @@ impl Session {
                 self.changed = changed;
             } else {
                 self.written(synced);
+                self.take_drawings(Some(&path));
                 self.changed.clear();
                 self.path = Some(path.clone());
                 self.work_on_copy();
@@ -375,6 +376,7 @@ impl Session {
             }
             std::fs::write(&path, prj.to_json()).map_err(|e| tr_fmt!("Cannot write {}: {}", path.display(), openecraft_i18n::io_error(&e)))?;
             self.written(synced);
+            self.take_drawings(None);
             self.path = Some(path.clone());
             // A project file: no folder that could be a copy.
             self.copies.check(Some(&path));
@@ -392,6 +394,7 @@ impl Session {
             None
         };
         self.written(synced);
+        self.take_drawings(None);
         if let Some((names, disk, tracked)) = foreign {
             if let (Some(history), Some(prj)) = (&mut self.history, &mut self.project) {
                 history.rebase(prj, |p| openecraft_core::storage::take_over(p, &disk, &names));
@@ -526,6 +529,21 @@ impl Session {
         self.saved = Some(prj.clone());
         if let Err(e) = self.edit_typed("sync_device_ids", |_| Ok((prj, ()))) {
             self.warnings.push(e);
+        }
+    }
+
+    /// The drawings of the pages after the project was saved to `folder` (plan 3.27, PR 9):
+    /// those on disk of another folder are read from its files from now on; saved to a file
+    /// that holds them all (none), they are loaded, so that the folder they came from may go.
+    fn take_drawings(&self, folder: Option<&Path>) {
+        let Some(prj) = &self.project else { return };
+        match folder.and_then(|f| ProjectFolderStore::open(f).ok()) {
+            Some(store) => {
+                store.graphics().adopt(prj);
+            }
+            None => {
+                layout::hold_drawings(prj);
+            }
         }
     }
 

@@ -480,3 +480,65 @@ fn the_ids_of_a_page_on_disk_are_renumbered_without_loading_it_for_nothing() {
     assert!(pg.graphics_on_disk().is_none(), "taken for the edit");
     assert_eq!(pg.drawn_ids(), [1, 50, 2, 3]);
 }
+
+/// A source whose files hash as the length of the shapes' list (`file_hash`).
+#[derive(Default)]
+struct Hashed(Counted);
+
+impl GraphicsSource for Hashed {
+    fn load(&self, page: u64, hash: &str) -> Result<(Drawing, String), String> {
+        self.0.load(page, hash)
+    }
+
+    fn file_hash(&self, g: PageGraphics<'_>) -> Option<String> {
+        Some(format!("{}", g.shapes().len()))
+    }
+}
+
+#[test]
+fn a_rebound_cell_reads_its_new_source_for_every_clone() {
+    let (old, new) = (Arc::new(Counted::default()), Arc::new(Counted::default()));
+    let pg = on_disk(&old);
+    let copy = pg.clone();
+    let cell = pg.disk.clone().unwrap();
+    let to: Arc<dyn GraphicsSource> = new.clone();
+    assert!(cell.rebind(&to, "h"));
+    assert!(copy.graphics_on_disk().is_some_and(|cell| cell.is_of(&to)), "the clone follows");
+    assert_eq!(copy.graphics(), drawn().graphics());
+    assert_eq!((old.loads(), new.loads()), (0, 1));
+    // A cell loaded from a file of another hash keeps what it holds.
+    let loaded = on_disk(&old);
+    loaded.graphics();
+    assert!(!loaded.disk.clone().unwrap().rebind(&to, "other"));
+}
+
+#[test]
+fn a_drawing_in_memory_goes_on_disk_and_stays_equal() {
+    let source = Arc::new(Counted::default());
+    let mut prj = super::super::Project { pages: vec![drawn(), drawn()], ..Default::default() };
+    prj.pages[1].id = 9;
+    let before = prj.clone();
+    let of: Arc<dyn GraphicsSource> = source.clone();
+    let bound = prj.bind_graphics(&|pg: &Page| (pg.id == 9).then(|| (of.clone(), "h".to_string(), false)));
+    assert_eq!(bound, 1);
+    assert!(prj.pages[1].graphics_if_loaded().is_none() && prj.pages[0].graphics_on_disk().is_none());
+    assert_eq!(prj.pages[1].drawn_ids(), before.pages[1].drawn_ids(), "the summary of the drawing");
+    let kept = prj.bind_graphics(&|_: &Page| Some((of.clone(), "h".to_string(), true)));
+    assert_eq!(kept, 1, "a page on disk is not bound again");
+    assert!(prj.pages[0].graphics_if_loaded().is_some(), "kept loaded");
+    assert_eq!(source.loads(), 0);
+}
+
+#[test]
+fn a_page_on_disk_and_one_in_memory_compare_by_the_hash_of_the_file_first() {
+    let source = Arc::new(Hashed::default());
+    let mut pg = drawn();
+    let summary = pg.graphics().summary();
+    pg.put_on_disk(source.clone(), "1".into(), summary);
+    assert!(pg == drawn() && drawn() == pg, "the same hash: equal without loading");
+    assert_eq!(source.0.loads(), 0);
+    let mut other = drawn();
+    other.graphics_mut().shapes_mut().clear();
+    assert!(pg != other, "another hash: the drawings are compared");
+    assert_eq!(source.0.loads(), 1);
+}

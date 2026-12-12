@@ -15,7 +15,7 @@ fn every_page_field_has_a_side() {
     // The files of a page with every graphics field hold each field on its side.
     let pg = drawn_page();
     let own: serde_json::Value = serde_json::from_slice(&engineering_file(&pg).unwrap()).unwrap();
-    let gfx: serde_json::Value = serde_json::from_slice(&canonical(&Graphics::of(&pg).unwrap()).unwrap()).unwrap();
+    let gfx: serde_json::Value = serde_json::from_slice(&file_of(&pg).unwrap().unwrap()).unwrap();
     let keys = |v: &serde_json::Value| v.as_object().unwrap().keys().cloned().collect::<Vec<_>>();
     assert_eq!(keys(&gfx), drawn);
     assert!(keys(&own).iter().all(|key| !drawn.contains(&key.as_str())), "{own}");
@@ -69,15 +69,16 @@ fn every_example_writes_the_same_files_through_the_accessors() {
             assert!(!pg.has_graphics());
             pg.graphics_mut().assign(from.graphics());
             assert_eq!(from.with_graphics(|g| g.is_empty()), !from.has_graphics());
-            assert_eq!(Graphics::of(from).unwrap().map(|g| canonical(&g).unwrap()), Some(canonical(&Graphics::from(pg.graphics())).unwrap()));
+            assert_eq!(file_of(from).unwrap(), Some(canonical(&Graphics::from(pg.graphics())).unwrap()));
         }
         assert!(copy.to_json() == prj.to_json(), "{}", prj.info.name);
         assert!(split(&copy).unwrap() == split(&prj).unwrap(), "{}", prj.info.name);
     }
 }
 
-/// A save never loads the graphics of a page (plan 3.27, section 6): the save of the split
-/// files takes them through `Graphics::of`, which reads loaded graphics only.
+/// A save never keeps the graphics of a page loaded (plan 3.27, section 6, PR 9): the save of
+/// the split files takes them through `file_of` and `same_drawing`, which leave the graphics of
+/// the folder saved to on disk and read any other for the call only.
 #[test]
 fn the_save_reads_graphics_without_loading_them() {
     let code = |text: &'static str, from: &str| {
@@ -86,11 +87,15 @@ fn the_save_reads_graphics_without_loading_them() {
         body[..end].lines().filter(|l| !l.trim_start().starts_with("//")).collect::<Vec<_>>().join("\n")
     };
     let save = code(include_str!("../../storage.rs"), "fn split_files(");
-    assert!(save.contains("Graphics::of("));
-    let of = code(include_str!("../graphics.rs"), "pub(crate) fn of(");
-    assert!(of.contains("if pg.graphics_stay() {\n            return Ok(None);"), "{of}");
-    for loading in [".graphics()", ".graphics_mut()", ".with_graphics(", ".graphics_ready("] {
-        assert!(!save.contains(loading), "{loading} in the save");
+    assert!(save.contains("graphics::file_of(") && save.contains("graphics::same_drawing("));
+    let of = code(include_str!("../graphics.rs"), "pub(crate) fn file_of(");
+    assert!(of.contains("if pg.graphics_stay() {\n        return Ok(None);"), "{of}");
+    let same = code(include_str!("../graphics.rs"), "pub(crate) fn same_drawing(");
+    for read in [&of, &same] {
+        assert!(read.contains(".try_with_graphics("), "{read}");
+    }
+    for loading in [".graphics()", ".graphics_mut()", ".graphics_checked(", ".with_graphics(", ".graphics_ready("] {
+        assert!(!save.contains(loading) && !of.contains(loading) && !same.contains(loading), "{loading} in the save");
     }
 }
 
@@ -156,7 +161,7 @@ fn the_drawn_fields_keep_their_file_forms() {
     }
   ]
 }"#;
-    assert_eq!(String::from_utf8(canonical(&Graphics::of(&pg).unwrap()).unwrap()).unwrap().trim_end(), graphics);
+    assert_eq!(String::from_utf8(file_of(&pg).unwrap().unwrap()).unwrap().trim_end(), graphics);
     let mut prj = crate::model::Project::default();
     prj.pages.push(pg);
     let files = split(&prj).unwrap();

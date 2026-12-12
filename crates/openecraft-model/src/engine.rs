@@ -71,6 +71,11 @@ impl Engine {
         self.prj.unload_graphics(of, keep)
     }
 
+    /// [`Project::bind_graphics`] of the committed project.
+    pub fn bind_graphics(&mut self, binder: &crate::model::page_graphics::Binder<'_>) -> usize {
+        self.prj.bind_graphics(binder)
+    }
+
     pub fn log(&self) -> &Log {
         &self.log
     }

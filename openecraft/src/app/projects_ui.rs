@@ -49,15 +49,7 @@ impl App {
             Some(Action::Archive) => {
                 let st = &self.projects_ui;
                 let opts = ArchiveOptions { comment: st.comment.clone(), date: fs::today(), pdf: st.pdf.then_some(openecraft_pdf::pdf::document_with), compact: st.compact };
-                let reports: Vec<_> = self.plugins.reports().cloned().collect();
-                let folder = self.session.file_name.as_deref().map(std::path::Path::new).filter(|p| openecraft_core::store::layout::is_manifest(p));
-                let packed = folder.and_then(|p| openecraft_core::store::ProjectFolder::open(p).ok()).map(|f| f.archive_with(&self.session.prj, &opts, reports.clone()));
-                let bytes = match packed {
-                    Some(Ok(bytes)) => bytes,
-                    Some(Err(e)) => return self.notify(ctx, e),
-                    None => archive::archive_with(&self.session.prj, &opts, reports),
-                };
-                self.export_bytes(ctx, self.suggested_name(archive::ARCHIVE_EXT), (tr("OpenECraft project archive"), archive::ARCHIVE_EXT), &bytes);
+                self.start_archive(ctx, opts);
             }
             Some(Action::Batch(paths)) => self.run_batch(ctx, paths),
             Some(Action::Copy(paths)) => {
@@ -594,6 +586,23 @@ impl App {
             }
         });
         action
+    }
+
+    /// Writes an archive of the project beside the window (with the folder's files of a
+    /// project folder); the file is saved once it is ready. The drawings on disk are read page
+    /// by page and not kept loaded (plan 3.27, PR 9).
+    fn start_archive(&mut self, ctx: &egui::Context, opts: ArchiveOptions) {
+        let reports: Vec<_> = self.plugins.reports().cloned().collect();
+        let folder = self.session.file_name.as_deref().map(std::path::PathBuf::from).filter(|p| openecraft_core::store::layout::is_manifest(p));
+        let prj: Project = (*self.session.prj).clone();
+        let name = self.suggested_name(archive::ARCHIVE_EXT);
+        let (title, extension) = (tr("OpenECraft project archive").to_string(), archive::ARCHIVE_EXT.to_string());
+        let label = tr_fmt!("Exporting {}", name);
+        self.jobs.push(crate::jobs::Job::start(label, ctx, move || {
+            let packed = folder.and_then(|p| openecraft_core::store::ProjectFolder::open(&p).ok()).map(|f| f.archive_with(&prj, &opts, reports.clone()));
+            let out = packed.unwrap_or_else(|| Ok(archive::archive_with(&prj, &opts, reports)));
+            openecraft_panes::app::files::Done::Export { name, title, extension, out: out.map(|bytes| (bytes, Vec::new())) }
+        }));
     }
 }
 

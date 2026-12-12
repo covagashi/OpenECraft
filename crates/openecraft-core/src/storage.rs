@@ -582,25 +582,20 @@ fn split_files(prj: &Project, last: Option<&Project>, present: Present, only: Op
                         kept.pages.extend([name, drawn]);
                     } else {
                         // Each file of the page is written only if its side changed.
-                        let gfx = Graphics::of(pg)?;
                         if was.is_some_and(|was| graphics::engineering_eq(pg, was) && last_rows.as_ref().is_none_or(|last| rows.agree(last, pg))) {
                             kept.pages.insert(name);
                         } else {
                             files.insert(name, structure_refs::pages_scope(|| graphics::engineering_file(pg))?);
                         }
-                        match gfx {
-                            // Graphics on disk stay as their file is (none until pages load on demand).
-                            None => {
-                                kept.pages.insert(drawn);
-                            }
-                            Some(gfx) if was.and_then(|was| Graphics::of(was).ok().flatten()).is_some_and(|was| was == gfx) => {
-                                kept.pages.insert(drawn);
-                            }
+                        // Graphics on disk stay as their file is, as do unchanged ones; a drawing on
+                        // disk is read for the file and not kept loaded (`graphics::file_of`).
+                        if pg.graphics_stay() || was.is_some_and(|was| graphics::same_drawing(pg, was).unwrap_or(false)) {
+                            kept.pages.insert(drawn);
+                        } else if pg.has_graphics() || was.is_some() {
                             // A page that had drawn content keeps its file ([`graphics::stay`]).
-                            Some(gfx) if pg.has_graphics() || was.is_some() => {
-                                files.insert(drawn, structure_refs::pages_scope(|| canonical(&gfx))?);
+                            if let Some(gfx) = graphics::file_of(pg)? {
+                                files.insert(drawn, gfx);
                             }
-                            Some(_) => {}
                         }
                     }
                     index.pages.push(pg.id.to_string());
