@@ -70,11 +70,7 @@ impl Draw for SvgDraw {
             Anchor::Right => "end",
         };
         // Approximate vertical alignment via dy (dominant-baseline support varies).
-        let dy = match st.v {
-            VAnchor::Top => st.size * 0.95,
-            VAnchor::Middle => st.size * 0.35,
-            VAnchor::Bottom => -st.size * 0.1,
-        };
+        let dy = st.size * crate::render::baseline(st.v);
         let mut attrs = String::new();
         if st.bold {
             attrs.push_str(" font-weight=\"bold\"");

@@ -17,6 +17,11 @@ pub const SYSTEM: &str = "automationml";
 const ROLES: &str = "AutomationProjectConfigurationRoleClassLib";
 const INTERFACES: &str = "AutomationProjectConfigurationInterfaceClassLib";
 
+/// The object an ID of this project's own export names ([`Project::guid`]).
+fn own(prj: &Project, id: &str) -> Option<u64> {
+    openecraft_core::objectid::object_of_guid(&prj.info.id, id)
+}
+
 /// Deterministic GUID formatted id from a path.
 fn guid(path: &str) -> String {
     let hash = |seed: u64| path.bytes().fold(seed, |h, b| (h ^ b as u64).wrapping_mul(0x100000001b3));
@@ -135,7 +140,10 @@ pub fn export(prj: &Project, nl: &Netlist) -> String {
                 w.close("InternalElement");
             }
             for m in modules.iter().filter(|m| m.rack == rack) {
-                w.open("InternalElement", &[("ID", &guid(&format!("{}/{}", st.name, m.card))), ("Name", &m.card)]);
+                // A card is a device: its GUID stays when it or its station is renamed. A project
+                // without an ID keeps the name based one: its GUIDs would be those of every such project.
+                let id = prj.device_id(&m.card).filter(|_| !prj.info.id.is_empty()).map_or_else(|| guid(&format!("{}/{}", st.name, m.card)), |id| prj.guid(id));
+                w.open("InternalElement", &[("ID", &id), ("Name", &m.card)]);
                 attribute(&mut w, "PositionNumber", "xs:int", &m.slot.to_string());
                 if let Some(t) = type_identifier(m.description.as_ref()) {
                     attribute(&mut w, "TypeIdentifier", "xs:string", &t);
@@ -535,7 +543,7 @@ pub fn import(prj: &mut Project, text: &str) -> Result<ImportResult, String> {
     p.modules = std::mem::take(&mut p.modules)
         .into_iter()
         .map(|m| {
-            let here = (!m.id.is_empty()).then(|| prj.foreign_keys.object(SYSTEM, &m.id)).flatten().and_then(|o| tag_of.get(&o));
+            let here = (!m.id.is_empty()).then(|| prj.foreign_keys.object(SYSTEM, &m.id).or_else(|| own(prj, &m.id))).flatten().and_then(|o| tag_of.get(&o));
             match here.filter(|t| **t != m.tag && prj.plc_cards.contains_key(t.as_str())) {
                 Some(tag) => {
                     res.recognized += 1;
@@ -603,7 +611,9 @@ pub fn import(prj: &mut Project, text: &str) -> Result<ImportResult, String> {
     }
     // Every card remembers the ID of its element, so that a later import finds it renamed.
     prj.sync_device_ids();
-    for m in p.modules.iter().filter(|m| !m.id.is_empty()) {
+    // The GUIDs of this project's own export name the card already.
+    let project = prj.info.id.clone();
+    for m in p.modules.iter().filter(|m| !m.id.is_empty() && openecraft_core::objectid::object_of_guid(&project, &m.id).is_none()) {
         let Some(object) = prj.device_id(&m.tag) else { continue };
         if let Some(old) = prj.foreign_keys.foreign(SYSTEM, object).map(str::to_string).filter(|o| *o != m.id) {
             prj.foreign_keys.put(SYSTEM, &old, None);

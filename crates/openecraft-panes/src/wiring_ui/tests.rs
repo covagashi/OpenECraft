@@ -158,3 +158,35 @@ fn a_mark_and_an_edit_of_the_3d_view_of_one_frame_both_stay() {
     assert_eq!(session.prj.layout.enclosures[0].items[0].x, x);
     assert!(wiring::mark_of(&session.prj, &w).is_some());
 }
+
+/// The sizes of the texts a frame of `f` draws, and the size of the heading of the theme.
+fn text_sizes(f: impl FnMut(&mut egui::Ui)) -> (Vec<f32>, f32) {
+    fn walk(shape: &egui::Shape, sizes: &mut Vec<f32>) {
+        match shape {
+            egui::Shape::Vec(shapes) => shapes.iter().for_each(|s| walk(s, sizes)),
+            egui::Shape::Text(t) => sizes.extend(t.galley.job.sections.iter().map(|s| s.format.font_id.size)),
+            _ => {}
+        }
+    }
+    let ctx = egui::Context::default();
+    let heading = ctx.global_style().text_styles[&egui::TextStyle::Heading].size;
+    let mut out = ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1000., 900.))), ..Default::default() }, f);
+    let mut sizes = Vec::new();
+    std::mem::take(&mut out.shapes).iter().for_each(|s| walk(&s.shape, &mut sizes));
+    out.drop_without_applying_deltas();
+    (sizes, heading)
+}
+
+/// Issue #811: the workbench writes in the text styles of the theme, as the other panes do; its title is a heading.
+#[test]
+fn the_workbench_writes_no_larger_than_a_heading() {
+    let session = demo(openecraft_core::sample::demo_project());
+    let (mut st, mut panel) = (WiringUi::default(), PanelUi::default());
+    st.sync(&session.prj, &session.analysis, &mut panel);
+    assert!(st.current.is_some());
+    let (sizes, heading) = text_sizes(|ui| {
+        st.workbench(ui, &session.prj, &session.analysis, &mut panel);
+    });
+    assert!(sizes.iter().all(|&s| s <= heading), "{sizes:?} larger than the heading {heading}");
+    assert!(sizes.contains(&heading), "the title is a heading");
+}

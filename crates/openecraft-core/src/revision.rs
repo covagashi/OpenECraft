@@ -281,22 +281,29 @@ pub fn open_revision(prj: &Project) -> Option<usize> {
 }
 
 /// Name of the revision being prepared, or the suggested name of the next one:
-/// A → B, Z → AA, 01 → 02.
+/// A → B, Z → AA, 01 → 02. Without any revision it is the one of the project (0 in a
+/// project whose template counts from 0), A when that is blank.
 pub fn next_name(prj: &Project) -> String {
     if let Some(i) = open_revision(prj) {
         return prj.revisions[i].name.clone();
     }
     match prj.revisions.last() {
         Some(last) => successor(&last.name),
-        None => "A".into(),
+        None => first_name(prj),
     }
 }
 
+/// The name of the first revision of a project: the one it is at, A when that is blank.
+fn first_name(prj: &Project) -> String {
+    let r = prj.info.revision.trim();
+    if r.is_empty() { "A".into() } else { r.to_string() }
+}
+
 /// The name of the revision that takes a change of released pages ([`start_next`]): the open one, otherwise the
-/// next. A project without any revision releases `A` first, so the change goes into `B`.
+/// next. A project without any revision releases its first one (`A`) first, so the change goes into the one after (`B`).
 pub fn next_for_change(prj: &Project) -> String {
     if prj.revisions.is_empty() {
-        return successor("A");
+        return successor(&first_name(prj));
     }
     next_name(prj)
 }

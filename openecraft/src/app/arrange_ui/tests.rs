@@ -102,7 +102,7 @@ fn page_frame(app: &mut App, ctx: &egui::Context, prj: &mut openecraft_core::mod
     let an = openecraft_core::analysis::Analysis::build(prj);
     frame(ctx, &[], |ui| {
         before(app, ui);
-        app.editor.ui(ui, prj, 0, &idx, &an);
+        app.editor.ui(ui, &mut openecraft_core::engine::CopyOnWrite::direct(prj), 0, &idx, &an);
     });
 }
 
@@ -126,7 +126,7 @@ fn enter_in_the_status_bar_field_reaches_only_the_field() {
     let an = openecraft_core::analysis::Analysis::build(&prj);
     frame(&ctx, &[egui::Key::Enter], |ui| {
         app.coordinate_field(ui);
-        app.editor.ui(ui, &mut prj, 0, &idx, &an);
+        app.editor.ui(ui, &mut openecraft_core::engine::CopyOnWrite::direct(&mut prj), 0, &idx, &an);
     });
     assert_eq!(prj.pages[0].wires.len(), 1, "the typed point continued the wire");
     assert!(app.editor.busy() && app.arrange_ui.coord.is_empty());

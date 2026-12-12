@@ -1,5 +1,6 @@
 //! Generic example catalog with function templates.
 
+use crate::photometry::{LuminousArea, Photometry};
 use crate::{natural_cmp, AccessoryMount, FnKind, FunctionTemplate, Mesh3d, Model2d, Part, Prim2d, TopGroup};
 
 struct C {
@@ -148,10 +149,11 @@ fn room_installation(c: &mut C) {
     p.voltage = "230 V AC".into();
     wall(p, 1500.0, "Setting range: 5 - 30 °C");
     // Lights: on the ceiling of a room (a ceiling light, a downlight) or on its wall.
-    for (number, desc, size, power, ceiling) in [
-        ("GEN.LAMP-CEILING-LED", "Ceiling light LED 18 W, 2000 lm, 3000 K, IP20, round 300 mm, surface-mounted", (300.0, 300.0, 80.0, 1.1), "18 W", true),
-        ("GEN.LAMP-DOWNLIGHT-LED", "Downlight LED 7 W, 600 lm, 3000 K, IP44, round 90 mm, for recessed mounting in ceilings", (90.0, 90.0, 60.0, 0.2), "7 W", true),
-        ("GEN.LAMP-WALL-LED", "Wall light LED 10 W, 900 lm, 3000 K, IP44, 250 x 120 mm, surface-mounted", (250.0, 120.0, 90.0, 0.6), "10 W", false),
+    // Their light distributions are generated: a matt cover, a beam, a glowing body.
+    for (number, desc, size, power, ceiling, flux) in [
+        ("GEN.LAMP-CEILING-LED", "Ceiling light LED 18 W, 2000 lm, 3000 K, IP20, round 300 mm, surface-mounted", (300.0, 300.0, 80.0, 1.1), "18 W", true, 2000.0),
+        ("GEN.LAMP-DOWNLIGHT-LED", "Downlight LED 7 W, 600 lm, 3000 K, IP44, round 90 mm, for recessed mounting in ceilings", (90.0, 90.0, 60.0, 0.2), "7 W", true, 600.0),
+        ("GEN.LAMP-WALL-LED", "Wall light LED 10 W, 900 lm, 3000 K, IP44, 250 x 120 mm, surface-mounted", (250.0, 120.0, 90.0, 0.6), "10 W", false, 900.0),
     ] {
         let p = c.add(number, desc, inst, "Luminaire", "EA", if ceiling { 39.0 } else { 45.0 }, size, &[(Signal, "L N PE")]);
         p.voltage = "230 V AC".into();
@@ -159,10 +161,19 @@ fn room_installation(c: &mut C) {
         if ceiling {
             p.mounting = "Ceiling".into();
             p.mounting_data.wall_mount = true;
-            p.tech_data = "Ceiling mounting: yes".into();
+            p.tech_data = format!("Ceiling mounting: yes\nLuminous flux: {flux:.0} lm");
         } else {
-            wall(p, 2000.0, "");
+            wall(p, 2000.0, &format!("Luminous flux: {flux:.0} lm"));
         }
+        let mut light = match number {
+            "GEN.LAMP-CEILING-LED" => Photometry::diffuse(flux),
+            "GEN.LAMP-DOWNLIGHT-LED" => Photometry::beam(flux, 4.0),
+            _ => Photometry::even(flux),
+        };
+        light.name = desc.split(',').next().unwrap_or_default().to_string();
+        light.power = power.trim_end_matches(" W").parse().unwrap_or(0.0);
+        light.luminous = LuminousArea { c0: size.0, c90: size.1, heights: [0.0; 4], round: size.0 == size.1 };
+        p.photometry = Some(light.into());
     }
     // Electric heating elements of rooms: on the wall (panel heaters, towel radiators) or
     // the ceiling (infrared heating panels).
@@ -769,6 +780,7 @@ Breaking capacity: 100 kA".into();
     let p = c.add("GEN.LIGHT-EM-3W", "Emergency light LED 3 W, 3 h, IP65, for wall mounting", "Installation devices", "Emergency light", "E", 89.0, (350.0, 120.0, 60.0, 0.9), &[(Signal, "L N")]);
     p.voltage = "230 V AC".into();
     p.mounting_data.wall_mount = true;
+    p.tech_data = "Emergency luminous flux: 250 lm".into();
     room_installation(&mut c);
     let p = c.add("GEN.HEATER-100W", "Enclosure heater 100 W, 230 V AC, with fan", "Installation devices", "Enclosure heater", "E", 75.0, (70.0, 130.0, 70.0, 0.6), &[(Heater, "1 2")]);
     p.voltage = "230 V AC".into();

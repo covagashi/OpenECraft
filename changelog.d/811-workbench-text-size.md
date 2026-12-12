@@ -1,0 +1,1 @@
+- **Wiring and mounting workbench:** the current wire or item, its details and its buttons are written in the text sizes of the other panes instead of extra large print.

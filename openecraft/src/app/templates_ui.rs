@@ -53,7 +53,10 @@ impl App {
             self.ask_start(lib[i].0.clone());
         }
         if let Some(i) = edit {
-            let prj = templates::from_template(&lib[i].0, "", &openecraft_ui::io::today());
+            let mut prj = templates::from_template(&lib[i].0, "", "");
+            if prj.info.date.trim().is_empty() {
+                prj.info.date = openecraft_ui::io::today();
+            }
             self.request_replace(&ctx, Replace::Project(Box::new(prj), None));
             self.show_pane(crate::dock::Pane::Tool(crate::dock::ToolPane::ProjectTemplate));
         }

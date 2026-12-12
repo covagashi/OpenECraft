@@ -199,10 +199,14 @@ impl Index {
     }
 }
 
-/// Does the arrow of an interruption point run to the right or down, so that the
-/// conductor goes on at a later page?
+/// Does the conductor of an interruption point go on at a later page? As its property
+/// [`crate::references::DIRECTION_PROPERTY`] says, else when its arrow runs to the right
+/// or down.
 fn outgoing(prj: &Project, l: &Loc) -> bool {
     let Some(s) = prj.pages[l.page].symbols.iter().find(|s| s.id == l.sym_id) else { return true };
+    if let Some(out) = crate::references::chain_direction(s) {
+        return out;
+    }
     let Some(def) = prj.symbol(&s.sym) else { return true };
     let (_, dir) = def.arrow(s.pos, s.rot, s.mirror);
     if dir.x.abs() > dir.y.abs() { dir.x > 0.0 } else { dir.y > 0.0 }

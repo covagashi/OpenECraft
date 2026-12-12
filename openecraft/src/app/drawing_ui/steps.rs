@@ -10,7 +10,7 @@ use openecraft_core::graphics::{self, DefaultLayers, Layer};
 use openecraft_core::model::*;
 use openecraft_core::netlist::Netlist;
 use openecraft_core::structure;
-use openecraft_core::{cabledef, conndef, ops, props};
+use openecraft_core::{cabledef, conndef, ops, props, references};
 use openecraft_i18n::tr_fmt;
 use serde_json::json;
 
@@ -45,6 +45,9 @@ pub(in crate::app) enum Step {
     InterruptionSide(usize, Vec<(usize, u64)>, TextSide, bool),
     /// The texts of interruption points turned along their conductor, or horizontal again.
     InterruptionAlong(usize, Vec<(usize, u64)>, bool),
+    /// Interruption points made incoming or outgoing in a chain (`Incoming`, `Outgoing`), or with an empty value taken
+    /// from their arrows again (page row, symbol rows and ids).
+    InterruptionDirection(usize, Vec<(usize, u64)>, String),
     /// The placement scheme (name) placed again at the symbol with the id.
     ApplyScheme(u64, String),
     /// The properties placed at the symbol with the id saved as a scheme of the name.
@@ -143,6 +146,28 @@ fn assignment(prj: &Project, page: usize, id: u64) -> Done {
     let Some(def) = prj.pages[page].cable_defs.iter().find(|c| c.id == id) else { return Done::Nothing };
     let result = cabledef::plan(prj, page, def.a, def.b, &def.cable);
     Done::Assigned(result.summary(), result.unassigned() > 0)
+}
+
+/// The interruption points at the rows of the page made incoming or outgoing in a chain, or with an empty `direction`
+/// taken from their arrows again, as one undo step.
+fn set_interruption_direction(session: &mut Session, page: usize, rows: &[(usize, u64)], direction: &str) -> Result<(), String> {
+    session.edit_typed(engine::Origin::Editor, "set_interruption_direction", |prj| {
+        symbol_ids(prj, page, rows)?;
+        let mut ops = Vec::new();
+        for &(i, _) in rows {
+            let before = prj.pages[page].symbols[i].clone();
+            let mut after = before.clone();
+            if direction.is_empty() {
+                after.values.remove(references::DIRECTION_PROPERTY);
+            } else {
+                after.values.insert(references::DIRECTION_PROPERTY.into(), direction.into());
+            }
+            if !same(&before, &after) {
+                ops.push(replace(prj, page, Object::Symbol(Box::new(before)), Object::Symbol(Box::new(after)))?);
+            }
+        }
+        Ok(ops)
+    })
 }
 
 /// Runs the step of a frame. Open edits change nothing when what they ask is what the project holds already; a step
@@ -251,6 +276,10 @@ pub(in crate::app) fn drawing_step(session: &mut Session, plugins: &Plugins, ste
         Step::InterruptionAlong(page, rows, along) => {
             let ids = symbol_ids(&session.prj, page, &rows)?;
             run_named(session, plugins, "place_interruption_texts", json!({ "page": page_name(&session.prj, page)?, "ids": ids, "along": along }))?;
+            Ok(Done::Nothing)
+        }
+        Step::InterruptionDirection(page, rows, direction) => {
+            set_interruption_direction(session, page, &rows, &direction)?;
             Ok(Done::Nothing)
         }
         Step::ApplyScheme(id, name) => {

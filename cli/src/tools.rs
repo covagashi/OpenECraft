@@ -12,6 +12,7 @@ mod devices;
 mod files;
 mod integration;
 mod languages;
+mod lighting;
 mod management;
 pub(crate) use management::today;
 mod output;
@@ -52,7 +53,7 @@ pub struct Tool {
 }
 
 pub fn all() -> impl Iterator<Item = &'static Tool> {
-    [project::TOOLS, management::TOOLS, pages::TOOLS, sheets::TOOLS, devices::TOOLS, plc::TOOLS, tables::TOOLS, panel::TOOLS, integration::TOOLS, languages::TOOLS, structure::TOOLS, templates::TOOLS, properties::TOOLS, files::TOOLS, config::TOOLS, reports::TOOLS, simulation::TOOLS, parts::TOOLS, vault::TOOLS, plugins::TOOLS].into_iter().flatten()
+    [project::TOOLS, management::TOOLS, pages::TOOLS, sheets::TOOLS, devices::TOOLS, plc::TOOLS, tables::TOOLS, panel::TOOLS, lighting::TOOLS, integration::TOOLS, languages::TOOLS, structure::TOOLS, templates::TOOLS, properties::TOOLS, files::TOOLS, config::TOOLS, reports::TOOLS, simulation::TOOLS, parts::TOOLS, vault::TOOLS, plugins::TOOLS].into_iter().flatten()
 }
 
 /// Names of the tools of the command line, which plugins must not take.
@@ -183,7 +184,7 @@ pub fn call(session: &mut Session, entry: impl Into<Entry>, values: &Map<String,
     params::check(entry.params(), values)?;
     session.take_warnings();
     let before = match &entry {
-        Entry::Tool(t) if t.needs_project => Some(session.project()?.clone()),
+        Entry::Tool(t) if t.needs_project => Some((session.state(), session.project()?.clone())),
         _ => None,
     };
     let result = match &entry {
@@ -192,11 +193,11 @@ pub fn call(session: &mut Session, entry: impl Into<Entry>, values: &Map<String,
         // A transaction of the history: undone together with the fixups after it.
         Entry::Plugin(c) => session.run_command(c, values),
     };
-    // A tool that fails leaves the project as it was, also halfway through.
-    if let (Err(_), Some(prj)) = (&result, before) {
-        session.restore(prj);
+    // A tool that fails leaves the project as it was, also halfway through: the steps it made are undone.
+    if let (Err(_), Some((state, prj))) = (&result, before) {
+        session.take_back(state, prj);
     }
-    session.commit(entry.name())?;
+    session.commit();
     // A change of a project folder that may not be written yet is no silent loss, nor is a change that could not be
     // recorded after a file was written or report pages that could not follow.
     let warnings: Vec<String> = session.take_warnings().into_iter().chain(session.unwritten()).collect();

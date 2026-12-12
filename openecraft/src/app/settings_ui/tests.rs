@@ -78,7 +78,7 @@ fn the_general_settings_of_the_user_change_the_editor() {
     let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
     // The user name this computer starts with is no name the server knows.
     app.remote.user = account_name();
-    app.session.prj.legacy_mut().info.creator = "Creator".into();
+    app.session.prj.test_edit().info.creator = "Creator".into();
     let fallback = if account_name().trim().is_empty() { "Creator".to_string() } else { account_name().trim().to_string() };
     assert_eq!(app.user_name(), fallback);
     assert_eq!(app.new_project().info.creator, account_name().trim());
@@ -103,7 +103,7 @@ fn a_name_the_project_server_knows_signs_before_the_identity() {
     use openecraft_core::settings::{account_name, with_levels, IDENTITY};
     let ctx = Context::default();
     let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
-    app.session.prj.legacy_mut().info.creator = "M. Smith".into();
+    app.session.prj.test_edit().info.creator = "M. Smith".into();
     let alice = || user_levels(&[(IDENTITY, "Alice")]);
     // The signed-in project server user.
     app.remote.user = "bob".into();

@@ -65,6 +65,9 @@ pub enum Cmd {
     MovePageUp,
     MovePageDown,
     DeletePage,
+    DuplicatePage,
+    CopyPages,
+    PastePages,
     SavePageAsTemplate,
     Undo,
     Redo,
@@ -177,6 +180,7 @@ pub enum Cmd {
     WorkspaceReview,
     WorkspacePreplanning,
     WorkspaceSimulation,
+    WorkspaceLighting,
     SavedWorkspaces,
     SaveWorkspace,
     ResetLayout,
@@ -265,6 +269,9 @@ pub enum Cmd {
     SimulationPane,
     SimulationTiming,
     SimulationPlc,
+    LightingPane,
+    LightingResults,
+    LightingYear,
     Help,
     Tutorial,
     About,
@@ -281,6 +288,7 @@ pub enum Cmd {
     LayoutProperties,
     WiringChecklist,
     WiringWorkbench,
+    LightingView,
     // Layout space (panel layout)
     NewEnclosure,
     NewRoom,
@@ -357,6 +365,29 @@ pub enum Cmd {
     SimulationReset,
     SimulationSpeed,
     SimulationExport,
+    // Lighting
+    LightingCalculate,
+    LightingArrange,
+    LightingFurniture,
+    LightingTaskArea,
+    LightingObserver,
+    LightingEscapeRoute,
+    LightingEmergency,
+    LightingDaylight,
+    LightingWithDaylight,
+    LightingMoment,
+    LightingMomentSet,
+    LightingBlinds,
+    LightingAutonomy,
+    LightingSunHours,
+    LightingWeather,
+    LightingLevel,
+    LightingFit,
+    Lighting3d,
+    LightingColours,
+    LightingIsolines,
+    LightingValues,
+    LightingGlare,
 }
 
 /// Commands that need no open project: after File › Close project and at the start only
@@ -623,6 +654,11 @@ pub static ALL: &[Def] = &[
     d(C::MovePageUp, "move_page_up", tr_const!("Move page up"), I::ChevronUp),
     d(C::MovePageDown, "move_page_down", tr_const!("Move page down"), I::ChevronDown),
     d(C::DeletePage, "delete_page", tr_const!("Delete page"), I::Delete),
+    d(C::DuplicatePage, "duplicate_page", tr_const!("Duplicate page"), I::Copy)
+        .tip(tr_const!("Copies the selected pages of the page list after them: the copies get free page names and their devices new tags (Ctrl+click and Shift+click select several pages)")),
+    d(C::CopyPages, "copy_pages", tr_const!("Copy pages"), I::Copy).tip(tr_const!("Copies the selected pages of the page list (Ctrl+C there)")),
+    d(C::PastePages, "paste_pages", tr_const!("Paste pages"), I::Paste)
+        .tip(tr_const!("Inserts the copied pages after the current page (Ctrl+V in the page list): the copies get free page names and their devices new tags")),
     d(C::SavePageAsTemplate, "save_page_as_template", tr_const!("Save page as template…"), I::Template),
     d(C::Undo, "undo", tr_const!("Undo"), I::Undo).keys("Ctrl+Z"),
     d(C::Redo, "redo", tr_const!("Redo"), I::Redo).keys("Ctrl+Y|Ctrl+Shift+Z"),
@@ -778,6 +814,9 @@ pub static ALL: &[Def] = &[
     d(C::WorkspaceSimulation, "workspace_simulation", tr_const!("Simulation"), I::Simulation)
         .toggle()
         .tip(tr_const!("Simulate the circuits of the project: operate the buttons and switches on the page and watch the wires, lamps and relays")),
+    d(C::WorkspaceLighting, "workspace_lighting", tr_const!("Lighting"), I::Lighting)
+        .toggle()
+        .tip(tr_const!("Lighting calculation: the rooms of a level with their luminaires and the calculated illuminance as a map")),
     d(C::SavedWorkspaces, "saved_workspaces", tr_const!("Workspaces"), I::Workspace).menu(),
     d(C::SaveWorkspace, "save_workspace", tr_const!("Save workspace…"), I::Save)
         .tip(tr_const!("Saves the workspace, the arrangement of the panels and the open windows")),
@@ -946,6 +985,9 @@ pub static ALL: &[Def] = &[
     d(C::LayoutProperties, "layout_properties", tr_const!("Layout properties"), I::Properties).pane(Pane::LayoutProperties),
     d(C::WiringChecklist, "wiring_checklist", tr_const!("Checklist"), I::Wiring).pane(Pane::WiringChecklist),
     d(C::WiringWorkbench, "wiring_workbench", tr_const!("Workbench"), I::Cube).pane(Pane::WiringWorkbench),
+    d(C::LightingView, "lighting_view", tr_const!("Lighting view"), I::Lighting)
+        .pane(Pane::LightingView)
+        .tip(tr_const!("The rooms of a level with their luminaires and the calculated illuminance as a map; luminaires on the ceiling are moved here")),
     // ---------------------------------------------------------------- layout space
     d(C::NewEnclosure, "new_enclosure", tr_const!("New enclosure"), I::Enclosure),
     d(C::NewRoom, "new_room", tr_const!("New room"), I::Wall).tip(tr_const!("A room in which cabinets stand; rails, cable ducts and wall-mounted devices go on its walls and ceiling")),
@@ -1111,6 +1153,66 @@ pub static ALL: &[Def] = &[
     d(C::SimulationSpeed, "simulation_speed", tr_const!("Simulation speed"), I::Clock)
         .menu()
         .tip(tr_const!("How fast the time of the simulation runs: slower to watch relays and timers")),
+    // ---------------------------------------------------------------- lighting
+    d(C::LightingPane, "lighting_pane", tr_const!("Lighting data"), I::Properties)
+        .tool(ToolPane::Lighting)
+        .tip(tr_const!("The room or luminaire picked in the lighting view: use, required illuminance, working plane and reflectances of a room; place, suspension, turn and light of a luminaire")),
+    d(C::LightingResults, "lighting_results", tr_const!("Lighting results"), I::Table)
+        .tool(ToolPane::LightingResults)
+        .tip(tr_const!("The rooms with the illuminance and uniformity asked for and reached; a click shows the room")),
+    d(C::LightingYear, "lighting_year", tr_const!("Daylight over the year"), I::Report)
+        .tool(ToolPane::LightingYear)
+        .tip(tr_const!("The daylight of the rooms over the year of weather of the plot: the share of the hours of use in which it alone reaches the required illuminance, the hours too dark and too bright, the hours of sun, and every hour of the year of the room picked")),
+    d(C::LightingCalculate, "lighting_calculate", tr_const!("Calculate"), I::Play)
+        .toggle()
+        .tip(tr_const!("The light of the rooms is calculated whenever they change; while it is calculated this stops it, and starts it again for the rooms left out")),
+    d(C::LightingArrange, "lighting_arrange", tr_const!("Arrange"), I::Grid)
+        .tip(tr_const!("Puts a regular field of the luminaire chosen in the pane Lighting data on the ceiling of the room picked: the smallest one that reaches the required illuminance")),
+    d(C::LightingFurniture, "lighting_furniture", tr_const!("Furniture"), I::DeviceBox)
+        .menu()
+        .tip(tr_const!("Puts a desk, a shelf, a partition or a machine into the room picked in the lighting view: a box that shades the light and reflects it")),
+    d(C::LightingTaskArea, "lighting_task_area", tr_const!("Task area"), I::Rect)
+        .tip(tr_const!("Adds a task area to the room picked in the lighting view, on top of the piece of furniture picked: a rectangle where the light is calculated on its own and has to reach the values of its use")),
+    d(C::LightingObserver, "lighting_observer", tr_const!("Observer"), I::Eye)
+        .tip(tr_const!("Puts an observer into the room picked in the lighting view: someone at a place who looks one way, where the glare of the luminaires is rated (UGR); a room without observers is rated at assumed seats")),
+    d(C::LightingEscapeRoute, "lighting_escape_route", tr_const!("Escape route"), I::Route)
+        .tip(tr_const!("Adds an escape route to the level of the room picked in the lighting view, from the middle of the room to its door: its points are dragged from there, a double click on it adds one. Its light in emergency operation is calculated on its centre line")),
+    d(C::LightingEmergency, "lighting_emergency", tr_const!("Emergency"), I::Warning)
+        .toggle()
+        .tip(tr_const!("Shows the rooms in emergency operation: the light on their floors straight from the luminaires that shine then, on a scale of its own")),
+    d(C::LightingDaylight, "lighting_daylight", tr_const!("Daylight factor"), I::Lighting)
+        .toggle()
+        .tip(tr_const!("Shows the rooms by day, the luminaires off: the daylight factor on their working planes, the share in percent of the light under an overcast sky that comes in through the windows")),
+    d(C::LightingWithDaylight, "lighting_with_daylight", tr_const!("With daylight"), I::Lighting)
+        .toggle()
+        .tip(tr_const!("Shows the rooms with their luminaires and the daylight together: the illuminance on their working planes at the illuminance outside of the plot under an overcast sky")),
+    d(C::LightingMoment, "lighting_moment", tr_const!("At a moment"), I::Lighting)
+        .toggle()
+        .tip(tr_const!("Shows the rooms by day at the moment of the plot, the luminaires off: the illuminance on their working planes under the sun where it stands then and the sky of that hour, with the patches of sunlight on floors and walls")),
+    d(C::LightingMomentSet, "lighting_moment_set", tr_const!("Moment"), I::Clock)
+        .menu()
+        .tip(tr_const!("The day, the time and the sky the daylight at a moment is shown at, and where the sun stands then")),
+    d(C::LightingBlinds, "lighting_blinds", tr_const!("Blinds"), I::Planes)
+        .menu()
+        .tip(tr_const!("Gives the windows of the room picked a common blind, lowers or raises their blinds or takes them away; the daylight at a moment is calculated with them")),
+    d(C::LightingAutonomy, "lighting_autonomy", tr_const!("Daylight autonomy"), I::Lighting)
+        .toggle()
+        .tip(tr_const!("Shows the rooms over the year of weather of the plot: at each point of their working planes the share in percent of the hours of use in which the daylight alone reaches the required illuminance")),
+    d(C::LightingSunHours, "lighting_sun_hours", tr_const!("Hours of sun"), I::Lighting)
+        .toggle()
+        .tip(tr_const!("Shows the rooms over the year of weather of the plot: at each point of their working planes the hours of the year in which the sun shines on it, the blinds raised")),
+    d(C::LightingWeather, "lighting_weather", tr_const!("Weather"), I::Database)
+        .menu()
+        .tip(tr_const!("The year of weather of the plot: read from a weather file (EPW), made up of typical days for its place, or taken away again")),
+    d(C::LightingLevel, "lighting_level", tr_const!("Level"), I::Building).menu().tip(tr_const!("The level whose rooms the lighting view shows, or all levels beside each other")),
+    d(C::LightingFit, "lighting_fit", tr_const!("Fit level"), I::Fit).tip(tr_const!("Shows all rooms of the level in the lighting view")),
+    d(C::Lighting3d, "lighting_3d", tr_const!("3D"), I::Cube).toggle().tip(tr_const!("Shows the rooms in 3D with the illuminance of their ceilings, walls and floors as colours")),
+    d(C::LightingColours, "lighting_colours", tr_const!("Colours"), I::Heat).toggle().tip(tr_const!("Shows the illuminance on the working plane as bands of colour")),
+    d(C::LightingIsolines, "lighting_isolines", tr_const!("Isolines"), I::Layer).toggle().tip(tr_const!("Shows the lines of equal illuminance between the bands")),
+    d(C::LightingValues, "lighting_values", tr_const!("Values"), I::Numbering).toggle().tip(tr_const!("Shows the illuminance at the points of the calculation, lx")),
+    d(C::LightingGlare, "lighting_glare", tr_const!("Glare"), I::Dots)
+        .toggle()
+        .tip(tr_const!("Shows the glare rating (UGR) at the assumed seats of the rooms without observers, each looking the way the luminaires glare most")),
     d(C::SimulationExport, "simulation_export", tr_const!("Export"), I::Download)
         .menu()
         .tip(tr_const!("Saves the pages in the simulated state, the timing diagram or the recorded values")),
@@ -1170,7 +1272,7 @@ pub fn acts_in_layout_view(cmd: Cmd) -> bool {
 /// Menu commands whose menu stays open while it is used (its tabs, filters and
 /// fields are clicked); it closes when a choice is made or on a click outside it.
 pub fn stays_open(cmd: Cmd) -> bool {
-    matches!(cmd, Cmd::LayoutInstallation | Cmd::LayoutEarthing)
+    matches!(cmd, Cmd::LayoutInstallation | Cmd::LayoutEarthing | Cmd::LightingMomentSet)
 }
 
 /// The definition of a command.
