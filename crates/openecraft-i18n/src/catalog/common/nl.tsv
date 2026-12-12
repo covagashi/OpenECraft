@@ -8,6 +8,7 @@
 3D model	3D-model
 3D routing	3D-routering
 3D view	3D-weergave
+A connection class needs a name	Een verbindingsklasse heeft een naam nodig
 A luminaire is calculated from its luminous flux alone: give its part a light distribution	Een armatuur wordt alleen uit zijn lichtstroom berekend: geef zijn artikel een lichtverdeling
 A motion named {} already exists	Er bestaat al een beweging met de naam {}
 A routing path needs {} points at least	Een routeringspad heeft minstens {} punten nodig
@@ -116,6 +117,8 @@ Configurator	Configurator
 Connect	Verbinden
 Connected to	Verbonden met
 Connecting…	Verbinden…
+Connection class	Verbindingsklasse
+Connection class {} already exists	Verbindingsklasse {} bestaat al
 Connection point	Aansluitpunt
 Connection points	Aansluitpunten
 Connections	Verbindingen
@@ -756,6 +759,7 @@ Start page	Startpagina
 Started	Gestart
 State	Status
 Status	Status
+Step {} of the batch ({}) failed, the batch was taken back: {}	Stap {} van de batch ({}) is mislukt, de batch is teruggedraaid: {}
 Stop	Stop
 String	String
 Strip	Klemmenstrook

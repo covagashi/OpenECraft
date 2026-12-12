@@ -3,7 +3,7 @@ use crate::assistant::{refuse, External, DEFAULT_PORT};
 use egui::RichText;
 use openecraft_assistant::agent::{self, Allow, Mode};
 use openecraft_assistant::chat::{Block, Role};
-use openecraft_assistant::host::{editor_effect, editor_offer, EditorHost, Host, Workspace};
+use openecraft_assistant::host::{approval_names, editor_effect, editor_offer, EditorHost, Host, Workspace};
 use openecraft_assistant::provider::Kind;
 use openecraft_assistant::{context, mcp, program};
 use openecraft_api::{Command, Effect, Plugins};
@@ -32,6 +32,10 @@ impl Workspace for Tools<'_> {
 
     fn run_command(&mut self, plugins: &Plugins, command: &Command, args: &Map<String, Value>) -> Result<Value, String> {
         self.0.run_command(plugins, command, openecraft_core::engine::Origin::Mcp, args)
+    }
+
+    fn run_batch(&mut self, plugins: &Plugins, batch: &openecraft_api::Batch) -> Result<Vec<Value>, String> {
+        self.0.run_batch(plugins, batch, openecraft_core::engine::Origin::Mcp)
     }
 
     fn change(&mut self, name: &str, f: &mut dyn FnMut(&mut Project) -> Result<Value, String>) -> Result<Value, String> {
@@ -195,7 +199,8 @@ impl App {
             let asks = mcp::called(&inc.message).and_then(|(tool, args)| {
                 let effect = self.tool_effect(&tool, &args);
                 let a = &self.assistant;
-                let allowed = effect == Effect::Read || a.settings.endpoint_trusted || a.settings.approvals.everything || a.settings.approvals.always.contains(&tool) || a.external_allowed.contains(&tool);
+                let approvals = &a.settings.approvals;
+                let allowed = effect == Effect::Read || a.settings.endpoint_trusted || approvals.everything || self.approval_names(&tool, &args).iter().all(|n| approvals.always.contains(n) || a.external_allowed.contains(n));
                 (!allowed).then_some((tool, args))
             });
             match asks {
@@ -206,6 +211,20 @@ impl App {
                 }
                 None => self.answer_external(ctx, inc, selection),
             }
+        }
+    }
+
+    /// What an approval of a call covers: the tool, or the commands of a batch that change the project.
+    fn approval_names(&self, tool: &str, args: &Map<String, Value>) -> Vec<String> {
+        approval_names(tool, args, |n, a| editor_effect(&self.plugins, n, a))
+    }
+
+    /// The title of a change waiting for the user: the tool, with the commands of a batch that change the project.
+    fn change_title(&self, tool: &str, args: &Map<String, Value>) -> String {
+        let title = openecraft_api::title(tool);
+        match self.approval_names(tool, args) {
+            names if names.len() == 1 && names[0] == tool => title,
+            names => format!("{title} ({})", names.iter().map(|n| openecraft_api::title(n)).collect::<Vec<_>>().join(", ")),
         }
     }
 
@@ -227,7 +246,7 @@ impl App {
                 Some(_) if a.agent.mode == Mode::Ask => {
                     refuse(inc, openecraft_api::ErrorKind::Refused, "This tool changes the project, which the assistant may not do in Ask mode; the user can switch to Agent mode.");
                 }
-                Some((tool, args)) if !(a.settings.approvals.everything || a.settings.approvals.always.contains(&tool) || a.agent.allowed(&tool)) => {
+                Some((tool, args)) if !(a.settings.approvals.everything || self.approval_names(&tool, &args).iter().all(|n| a.settings.approvals.always.contains(n) || a.agent.allowed(n))) => {
                     self.assistant.program_waiting.push_back(External { incoming: inc, tool, args });
                 }
                 _ => self.answer_external(ctx, inc, selection),
@@ -571,19 +590,19 @@ impl App {
     /// The change waiting for the user's approval.
     fn approval_card(&self, ui: &mut egui::Ui) -> Option<Allow> {
         let call = self.assistant.agent.waiting()?;
-        change_card(ui, &tr_fmt!("The assistant wants to change the project: {}", openecraft_api::title(&call.tool)), &call.args, tr("Allow in this chat"))
+        change_card(ui, &tr_fmt!("The assistant wants to change the project: {}", self.change_title(&call.tool, &call.args)), &call.args, tr("Allow in this chat"))
     }
 
     /// The first change of the agent program of a subscription waiting for the user.
     fn program_card(&self, ui: &mut egui::Ui) -> Option<Allow> {
         let e = self.assistant.program_waiting.front()?;
-        change_card(ui, &tr_fmt!("The assistant wants to change the project: {}", openecraft_api::title(&e.tool)), &e.args, tr("Allow in this chat"))
+        change_card(ui, &tr_fmt!("The assistant wants to change the project: {}", self.change_title(&e.tool, &e.args)), &e.args, tr("Allow in this chat"))
     }
 
     /// The first change of an agent through the endpoint waiting for the user.
     fn external_card(&self, ui: &mut egui::Ui) -> Option<Allow> {
         let e = self.assistant.external.front()?;
-        change_card(ui, &tr_fmt!("An AI agent connected over MCP wants to change the project: {}", openecraft_api::title(&e.tool)), &e.args, tr("Allow until the editor closes"))
+        change_card(ui, &tr_fmt!("An AI agent connected over MCP wants to change the project: {}", self.change_title(&e.tool, &e.args)), &e.args, tr("Allow until the editor closes"))
     }
 
     fn decide_program(&mut self, ctx: &egui::Context, allow: Allow) {
@@ -593,9 +612,10 @@ impl App {
                 refuse(e.incoming, openecraft_api::ErrorKind::Refused, "The user did not allow this call.");
                 return;
             }
-            Allow::Chat => self.assistant.agent.allow(&e.tool),
+            Allow::Chat => self.approval_names(&e.tool, &e.args).iter().for_each(|n| self.assistant.agent.allow(n)),
             Allow::Always => {
-                self.assistant.settings.approvals.always.insert(e.tool.clone());
+                let names = self.approval_names(&e.tool, &e.args);
+                self.assistant.settings.approvals.always.extend(names);
             }
             Allow::Once => {}
         }
@@ -611,10 +631,12 @@ impl App {
                 return;
             }
             Allow::Chat => {
-                self.assistant.external_allowed.insert(e.tool.clone());
+                let names = self.approval_names(&e.tool, &e.args);
+                self.assistant.external_allowed.extend(names);
             }
             Allow::Always => {
-                self.assistant.settings.approvals.always.insert(e.tool.clone());
+                let names = self.approval_names(&e.tool, &e.args);
+                self.assistant.settings.approvals.always.extend(names);
             }
             Allow::Once => {}
         }

@@ -148,6 +148,8 @@ impl Entry {
     /// an external plugin.
     pub fn open_world(&self, session: &Session) -> bool {
         match self {
+            // A batch runs the commands of external plugins too.
+            Entry::Tool(t) if t.name == openecraft_api::output::BATCH.name => session.plugins.list().iter().any(|l| l.origin != Origin::BuiltIn),
             Entry::Tool(t) => t.name.starts_with("parts_") || t.name.starts_with("vault_") || SERVER.contains(&t.name),
             Entry::Output(_) => false,
             Entry::Plugin(c) => !session.plugins.list().iter().any(|l| l.origin == Origin::BuiltIn && l.registry.commands.iter().any(|b| b.name == c.name)),

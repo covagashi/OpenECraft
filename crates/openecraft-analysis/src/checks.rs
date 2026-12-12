@@ -599,7 +599,7 @@ pub fn check_wires(prj: &Project, nl: &Netlist, open: &Netlist) -> Vec<Issue> {
 
 /// Potential definitions and the colours / cross-sections of the connections.
 fn check_potentials(prj: &Project, nl: &Netlist, open: &Netlist) -> Vec<Issue> {
-    use openecraft_core::potentials::{is_protective, normalize_color, props_of, runs, Source};
+    use openecraft_core::potentials::{is_protective, normalize_color, props_of, runs, sets_values, Source};
     let mut v = Vec::new();
     let mut names: HashMap<&str, usize> = HashMap::new();
     for d in &prj.potentials {
@@ -622,6 +622,11 @@ fn check_potentials(prj: &Project, nl: &Netlist, open: &Netlist) -> Vec<Issue> {
             v.push(openecraft_core::issue!(Severity::Info, Some(at), "Potential {} has no definition (Connections › Potentials)", name));
         }
     }
+    for (pi, pg) in prj.pages.iter().enumerate() {
+        for w in pg.wires.iter().filter(|w| !w.class.is_empty() && prj.connection_class(&w.class).is_none()) {
+            v.push(openecraft_core::issue!(Severity::Warning, Some((pi, w.id)), "Wire refers to unknown connection class {}", w.class));
+        }
+    }
     // Each run of a connection: a value set on a wire reaches only the wires joined to it.
     let mut parts = Vec::new();
     for net in open.nets.iter().filter(|n| !n.fluid && !n.wires.is_empty()) {
@@ -629,7 +634,7 @@ fn check_potentials(prj: &Project, nl: &Netlist, open: &Netlist) -> Vec<Issue> {
         if wires.iter().any(|w| !w.cable.is_empty()) {
             continue;
         }
-        if wires.iter().any(|w| !w.color.is_empty() || !w.cross_section.is_empty()) {
+        if wires.iter().any(|w| sets_values(w)) {
             parts.extend(runs(prj, net).into_iter().map(|run| (net, std::borrow::Cow::Owned(run))));
         } else {
             parts.push((net, std::borrow::Cow::Borrowed(net)));
@@ -860,7 +865,7 @@ fn clamp_at(prj: &Project, end: PinRef) -> Option<(String, openecraft_parts::Con
         Func::Potential | Func::Interruption => return None,
         Func::Terminal => {
             let side = terminal_side(&def, end.pin).to_string();
-            let part = openecraft_core::strips::terminal_part(prj, &s.tag, s.sym == openecraft_core::strips::PE_SYMBOL)?;
+            let part = openecraft_core::strips::terminal_part(prj, &s.tag, openecraft_core::strips::is_pe_symbol(&s.sym))?;
             let at = format!("{}:{} ({})", s.tag, s.terminal_key(), clamp_name(&def, end.pin));
             (vec![part], side, at)
         }

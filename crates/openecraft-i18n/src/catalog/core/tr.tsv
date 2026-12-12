@@ -207,6 +207,7 @@ By cross-section (thickest first)	Kesite göre (önce en kalın)
 By device	Cihaza göre
 By position (top left first)	Konuma göre (önce sol üst)
 By wire number	Tel numarasına göre
+CH (Switzerland)	CH (İsviçre)
 CPU	CPU
 Cable bridge	Kablo köprüsü
 Cable connection diagram	Kablo bağlantı şeması
@@ -410,6 +411,7 @@ Cover sheet, single-line overview, schematic pages, bill of materials, enclosure
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	Kapak sayfası, içindekiler, fonksiyon ve konumlu şema sayfaları, cihaz listesi, malzeme listesi, klemens ve kablo şemaları
 Create projects	Proje oluştur
 Creation date	Oluşturma tarihi
+Cross reference display	Çapraz referans gösterimi
 Cross-section of the motor circuit	Motor devresinin kesiti
 Cross-section {} carries {} A, less than the {} A of {}	{} kesiti {} A taşıyor, {} A gerektiren {} için yetersiz
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	Sayfa {} üzerindeki kesişme tellerine uymuyor: dört yönde de tel gerekir ve orada bağlantı noktası olmamalı
@@ -1185,6 +1187,7 @@ Mounting site	Montaj alanı
 Mounting type	Sabitleme türü
 Multi-line text	Çok satırlı metin
 N terminal	N klemensi
+N terminal, square (CH)	N klemensi, kare (CH)
 NC contact (NFPA)	NK kontak (NFPA)
 NC contact K (GOST)	NK kontak K (GOST)
 NC contact KA (GB)	NK kontak KA (GB)
@@ -1246,6 +1249,7 @@ No page or page item with id {}	{} kimlikli sayfa veya sayfa öğesi yok
 No pin {} on plug {}	{1} fişinde {0} pini yok
 No plugs	Konnektör yok
 No reference drawing {} on the page	Sayfada {} referans çizimi yok
+No report block at or below {}	{} seviyesinde veya altında rapor bloğu yok
 No room has luminaires or asks for light	Hiçbir odada armatür yok veya ışık istenmiyor
 No routed wire, cable or tube {}	Döşenmiş tel, kablo veya tüp yok: {}
 No segment template named {}	{} adlı segment şablonu yok
@@ -1383,6 +1387,7 @@ PDM	PDM
 PDM documents and metadata (JSON)	PDM belgeleri ve meta verileri (JSON)
 PE	PE
 PE terminal	PE klemensi
+PE terminal, square (CH)	PE klemensi, kare (CH)
 PFHd	PFHd
 PFHd (1/h)	PFHd (1/h)
 PLC analog input	PLC analog girişi
@@ -2060,6 +2065,7 @@ Terminal parts	Uç parçaları
 Terminal strip data of {} without terminals	Klemensi olmayan {} klemens şeridi verileri
 Terminal strip overview	Klemens şeridi genel bakışı
 Terminal strips and PLC addresses	Klemens şeritleri ve PLC adresleri
+Terminal, square (CH)	Klemens, kare (CH)
 Termination (from)	Sonlandırma (başlangıç)
 Termination (to)	Sonlandırma (bitiş)
 Text file	Metin dosyası
@@ -2163,6 +2169,7 @@ The project file {} is missing	Proje dosyası {} eksik
 The project folder holds a backup of {}: {}	Proje klasöründe {} tarihli bir yedek var: {}
 The project folder is too large for the daily backup (more than {} MB)	Proje klasörü günlük yedek için çok büyük ({} MB üzerinde)
 The project has no panel layout	Projede pano yerleşimi yok
+The project has no report blocks	Projede rapor bloğu yok
 The project is in file format {}, written by a newer version of OpenECraft; this version ({}) opens file formats up to {}. Update OpenECraft to open it.	Proje {} dosya biçiminde, OpenECraft'ın daha yeni bir sürümüyle yazılmış; bu sürüm ({}) {} dosya biçimine kadar olan dosya biçimlerini açar. Açmak için OpenECraft'ı güncelleyin.
 The project is in the older file format {}: upgrade it first	Proje eski dosya biçimi {} içinde: önce yükseltin
 The project name must not contain these characters: {}	Proje adı şu karakterleri içeremez: {}
@@ -2408,6 +2415,7 @@ Wire list (panel routing)	Tel listesi (pano yönlendirmesi)
 Wire marker	Tel işareti
 Wire no.	Tel no.
 Wire number {} is used for {} different potentials	Tel numarası {}, {} farklı potansiyel için kullanılıyor
+Wire refers to unknown connection class {}	Bağlantı bilinmeyen {} bağlantı sınıfına başvuruyor
 Wire {} – {} changed after it was wired	Tel {} – {} kablolandıktan sonra değiştirildi
 Wires at connection points	Bağlantı noktalarındaki teller
 Wires, cable symbols, connection definitions and cable definitions bound to the cable of their tag	Teller, kablo sembolleri, bağlantı tanımları ve kablo tanımları etiketlerinin kablosuna bağlandı
@@ -2438,6 +2446,7 @@ added	eklendi
 and {} more parts	ve {} parça daha
 and {} more task areas	ve {} görev alanı daha
 auto: {} (cable {})	otomatik: {} (kablo {})
+auto: {} (connection class {})	otomatik: {} (bağlantı sınıfı {})
 auto: {} (potential {})	otomatik: {} (potansiyel {})
 auto: {} (project default)	otomatik: {} (proje varsayılanı)
 back-up {}	yedek koruma {}

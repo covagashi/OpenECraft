@@ -207,6 +207,7 @@ By cross-section (thickest first)	Keresztmetszet szerint (először a legvastaga
 By device	Készülék szerint
 By position (top left first)	Pozíció szerint (először bal felül)
 By wire number	Vezetékszám szerint
+CH (Switzerland)	CH (Svájc)
 CPU	CPU
 Cable bridge	Kábelhíd
 Cable connection diagram	Kábelbekötési terv
@@ -410,6 +411,7 @@ Cover sheet, single-line overview, schematic pages, bill of materials, enclosure
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	Fedlap, tartalomjegyzék, kapcsolásirajz-oldalak funkcióval és szerelési hellyel, készüléklista, anyagjegyzék, sorkapocs- és kábeltervek
 Create projects	Projektek létrehozása
 Creation date	Létrehozás dátuma
+Cross reference display	Kereszthivatkozások megjelenítése
 Cross-section of the motor circuit	A motoráramkör keresztmetszete
 Cross-section {} carries {} A, less than the {} A of {}	A(z) {} keresztmetszet {} A-t visel el, kevesebbet, mint a(z) {} A ({})
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	A(z) {}. lapon lévő kereszteződés nem illik a vezetékeihez: mind a négy irányban vezeték kell, és nem lehet ott csatlakozási pont
@@ -1185,6 +1187,7 @@ Mounting site	Beépítés helye
 Mounting type	Rögzítés módja
 Multi-line text	Többsoros szöveg
 N terminal	N-sorkapocs
+N terminal, square (CH)	N-sorkapocs, négyzetes (CH)
 NC contact (NFPA)	Nyitóérintkező (NFPA)
 NC contact K (GOST)	Nyitóérintkező K (GOST)
 NC contact KA (GB)	Nyitóérintkező KA (GB)
@@ -1246,6 +1249,7 @@ No page or page item with id {}	Nincs {} azonosítójú oldal vagy oldalelem
 No pin {} on plug {}	Nincs {} láb a(z) {} csatlakozódugón
 No plugs	Nincsenek csatlakozók
 No reference drawing {} on the page	Nincs {} referenciarajz az oldalon
+No report block at or below {}	Nincs kimutatásblokk a(z) {} szinten vagy alatta
 No room has luminaires or asks for light	Egyetlen helyiségnek sincs lámpatestje, és egyik sem kér fényt
 No routed wire, cable or tube {}	Nincs fektetett vezeték, kábel vagy cső: {}
 No segment template named {}	Nincs ilyen nevű szegmenssablon: {}
@@ -1383,6 +1387,7 @@ PDM	PDM
 PDM documents and metadata (JSON)	PDM-dokumentumok és metaadatok (JSON)
 PE	PE
 PE terminal	PE-sorkapocs
+PE terminal, square (CH)	PE-sorkapocs, négyzetes (CH)
 PFHd	PFHd
 PFHd (1/h)	PFHd (1/h)
 PLC analog input	PLC analóg bemenet
@@ -2061,6 +2066,7 @@ Terminal parts	Végződések cikkszámai
 Terminal strip data of {} without terminals	{} sorkapocsléc-adatai sorkapcsok nélkül
 Terminal strip overview	Sorkapocsléc-áttekintés
 Terminal strips and PLC addresses	Sorkapocslécek és PLC-címek
+Terminal, square (CH)	Sorkapocs, négyzetes (CH)
 Termination (from)	Lezárás (honnan)
 Termination (to)	Lezárás (hová)
 Text file	Szövegfájl
@@ -2164,6 +2170,7 @@ The project file {} is missing	A(z) {} projektfájl hiányzik
 The project folder holds a backup of {}: {}	A projektmappában van egy {} napi biztonsági mentés: {}
 The project folder is too large for the daily backup (more than {} MB)	A projektmappa túl nagy a napi biztonsági mentéshez (több mint {} MB)
 The project has no panel layout	A projektnek nincs szekrényelrendezése
+The project has no report blocks	A projektnek nincsenek kimutatásblokkjai
 The project is in file format {}, written by a newer version of OpenECraft; this version ({}) opens file formats up to {}. Update OpenECraft to open it.	A projekt {} fájlformátumú, az OpenECraft egy újabb verziója írta; ez a verzió ({}) legfeljebb a(z) {} fájlformátumot nyitja meg. Frissítse az OpenECraftot a megnyitásához.
 The project is in the older file format {}: upgrade it first	A projekt a régebbi {} fájlformátumú: előbb frissítse
 The project name must not contain these characters: {}	A projekt neve nem tartalmazhatja ezeket a karaktereket: {}
@@ -2409,6 +2416,7 @@ Wire list (panel routing)	Vezetéklista (szekrényen belüli nyomvonal)
 Wire marker	Vezetékjelölő
 Wire no.	Vezetékszám
 Wire number {} is used for {} different potentials	A(z) {} vezetékszámot {} különböző potenciálhoz használják
+Wire refers to unknown connection class {}	Az összeköttetés ismeretlen összeköttetési osztályra hivatkozik: {}
 Wire {} – {} changed after it was wired	A(z) {} – {} vezeték a bekötése után módosult
 Wires at connection points	Vezetékek a csatlakozási pontokon
 Wires, cable symbols, connection definitions and cable definitions bound to the cable of their tag	Vezetékek, kábelszimbólumok, összeköttetés-definíciók és kábeldefiníciók az azonosítójuk kábeléhez kötve
@@ -2439,6 +2447,7 @@ added	hozzáadva
 and {} more parts	és még {} alkatrész
 and {} more task areas	és még {} látási feladat területe
 auto: {} (cable {})	auto: {} ({} kábel)
+auto: {} (connection class {})	auto: {} ({} összeköttetési osztály)
 auto: {} (potential {})	auto: {} ({} potenciál)
 auto: {} (project default)	auto: {} (projekt alapértelmezése)
 back-up {}	tartalékvédelem: {}

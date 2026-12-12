@@ -740,7 +740,14 @@ impl App {
             Cmd::FullScreen => self.toggle_full_screen(ctx),
             Cmd::MinimizeRibbon => self.shell.ribbon_minimized = !self.shell.ribbon_minimized,
             // ------------------------------------------------------------ engineering
-            Cmd::DeviceNumbering => self.numbering_ui.show_devices = true,
+            Cmd::DeviceNumbering => {
+                // The run starts from the format new devices get their tags by.
+                if self.session.prj.device_tags.by_format {
+                    self.numbering_ui.devices.format = self.session.prj.device_tags.format.clone();
+                }
+                self.numbering_ui.show_devices = true;
+            }
+            Cmd::DeviceTags => self.settings.open_at(settings_ui::Node::DeviceTags),
             Cmd::WireNumbering => self.settings.open_at(settings_ui::Node::WireNumbering),
             Cmd::UpdateReportBlocks => self.generate_report_blocks(ctx),
             Cmd::CheckSettings => self.settings.open_at(settings_ui::Node::Checks),

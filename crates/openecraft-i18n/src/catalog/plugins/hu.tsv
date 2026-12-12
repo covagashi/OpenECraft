@@ -45,8 +45,8 @@ Adds an air-termination rod on the roofs of a building, joined to its air-termin
 Adds an earth electrode to a building: a foundation earth electrode in the foundation slab of its lowest level along the outer walls in meshes, a ring earth electrode in the soil round its walls, or an earth rod; its material goes into the bill of materials	Földelőt ad egy épülethez: alapföldelőt a legalsó szint alaplemezében a külső falak mentén hálósan, körföldelőt a talajban a falak körül vagy rúdföldelőt; anyaga az anyagjegyzékbe kerül
 Adds an enclosure: of a system in one of its sizes (or a custom size), or from an enclosure part	Szekrényt ad hozzá: egy rendszerből annak egyik méretében (vagy egyéni méretben), vagy egy szekrényalkatrészből
 Adds an equipotential bonding conductor between two bonding points (main earthing terminal, enclosures, conductive outlines, metal carriers)	Potenciálkiegyenlítő vezetőt ad hozzá két potenciálkiegyenlítési pont között (fő földelősín, szekrények, vezetőképes körvonalak, fém kábeltartók)
-Adds an image (e.g. the company logo) to a title block of the project; without a file it shows the project logo	Képet (pl. a cég logóját) ad a projekt egyik szövegmezőjéhez; fájl nélkül a projekt logóját mutatja
 Adds an escape route to the level of a room for the emergency lighting: its centre line from its start to the exit, through rooms and doors; calculate_emergency_lighting gives its light in emergency operation	Menekülési útvonalat ad egy helyiség szintjéhez a biztonsági világításhoz: a középvonalát a kezdetétől a kijáratig, helyiségeken és ajtókon át; a calculate_emergency_lighting megadja a fényét biztonsági üzemben
+Adds an image (e.g. the company logo) to a title block of the project; without a file it shows the project logo	Képet (pl. a cég logóját) ad a projekt egyik szövegmezőjéhez; fájl nélkül a projekt logóját mutatja
 Adds an installation plan page for every level with rooms that has none yet; the pages are drawn from the rooms, and what is dragged on them moves in the layout	Telepítési terv oldalt ad minden helyiségekkel rendelkező szinthez, amelynek még nincs; az oldalak a helyiségekből rajzolódnak, és ami rajtuk húzva van, a szerelési térben mozdul
 Adds or changes a labeling scheme of the project, removes it, or selects the scheme used for the marking export	Hozzáad vagy módosít egy projektbeli feliratozási sémát, eltávolítja, vagy kiválasztja a feliratozási exporthoz használt sémát
 Adds or changes a machine of the project (a built-in machine of the same id is replaced) or removes it	Hozzáad vagy módosít egy projektgépet (az azonos azonosítójú beépített gépet lecseréli), vagy eltávolítja
@@ -153,6 +153,8 @@ Checks the project (errors, warnings, hints)	Ellenőrzi a projektet (hibák, fig
 Checks the project and explains its errors and warnings	Ellenőrzi a projektet, és elmagyarázza a hibáit és figyelmeztetéseit
 Chooses how wire ends are terminated: bare, with a ferrule or a crimped terminal; at a connection point, at all connection points of a device or for one wire only	Kiválasztja a vezetékvégek lezárását: csupaszon, érvéghüvellyel vagy krimpelt sarúval; egy csatlakozási ponton, egy eszköz összes csatlakozási pontján vagy csak egy vezetékhez
 Chosen value	Választott érték
+Class name	Osztálynév
+Class name, e.g. Control 24 V	Osztálynév, pl. Vezérlés 24 V
 Class of the lightning protection system, 1 … 4 (I … IV; default III)	A villámvédelem osztálya, 1 … 4 (I … IV; alapértelmezés III)
 Clearances, service space, heights, collision classes, thermal simulation and manufacturability of the panel layout	A szekrényelrendezés szabad terei, szervizterülete, magasságai, ütközési osztályai, termikus szimulációja és gyárthatósága
 Climate of the enclosures (IEC/TR 60890): power loss, inside temperature, fan or cooling unit and heating needed; optionally changes the settings of one	A szekrények klimatizálása (IEC/TR 60890): veszteségi teljesítmény, belső hőmérséklet, szükséges ventilátor vagy hűtőegység és fűtés; igény szerint módosítja egy szekrény beállításait
@@ -176,6 +178,7 @@ Conductive frame that needs equipotential bonding	Vezetőképes váz, amelyet be
 Configuration of an enclosure for the configurator of the enclosure maker: system, size, components, accessories and machining	Egy szekrény konfigurációja a szekrénygyártó konfigurátorához: rendszer, méret, komponensek, tartozékok és megmunkálás
 Configurator condition, e.g. HEATER=yes (empty: switched by hand)	Konfigurátorfeltétel, pl. HEATER=yes (üres: kézi kapcsolás)
 Configures a hose / tube / pipe: line type, part, end fittings, pressure rating, bend radius, medium, size, colour and length	Tömlőt / csövet / csővezetéket konfigurál: vezetékfajta, alkatrész, csatlakozószerelvények, névleges nyomás, hajlítási sugár, közeg, méret, szín és hossz
+Connection class (empty = none): colour, cross-section and wire type where none is set	Összeköttetési osztály (üres = nincs): szín, keresztmetszet és vezetéktípus, ahol nincs beállítva
 Connection point TAG:PIN, e.g. -K1:A1	Csatlakozási pont AZONOSÍTÓ:TŰ, pl. -K1:A1
 Connection point designation or number (1, 2, …)	Csatlakozásmegnevezés vagy szám (1, 2, …)
 Connection point designations separated by commas or blanks	Csatlakozásmegnevezések vesszővel vagy szóközzel elválasztva
@@ -204,6 +207,7 @@ Creates or changes a PCT loop of the pre-planning	Létrehozza vagy módosítja a
 Creates or changes a PLC station (controller, remote I/O, drive, HMI). Changing the address scheme converts the addresses of its points	PLC-állomást (vezérlő, decentralizált periféria, hajtás, HMI) hoz létre vagy módosít. A címséma módosítása átalakítja a pontjai címeit
 Creates or changes a bus system (PROFINET, EtherCAT, …)	Buszrendszert (PROFINET, EtherCAT, …) hoz létre vagy módosít
 Creates or changes a configurator option	Konfigurátoropciót hoz létre vagy módosít
+Creates or changes a connection class; its wires take the colour, cross-section and wire type unless set on the wire or its connection definition point	Összeköttetési osztályt hoz létre vagy módosít; vezetékei átveszik a színét, keresztmetszetét és vezetéktípusát, ha ezek nincsenek beállítva a vezetéken vagy az összeköttetés-definíciós pontján
 Creates or changes a fluid device group	Fluid-készülékcsoportot hoz létre vagy módosít
 Creates or changes a formula of the template: a value worked out from the parameters and the formulas before it, filling {NAME}	Létrehozza vagy módosítja a sablon egy képletét: a paraméterekből és az előtte álló képletekből kiszámított érték, amely kitölti a {NAME} helyőrzőt
 Creates or changes a motion of the simulation: something the circuit moves (a cylinder, a slide, a part on a conveyor, a level), the devices that move it and the position switches actuated on a part of the way; a motion with the tag of a cylinder replaces the one made for it	Létrehozza vagy módosítja a szimuláció egy mozgását: valami, amit az áramkör mozgat (henger, szán, munkadarab egy szállítószalagon, szint), az azt mozgató készülékek és az út egy szakaszán működtetett helyzetkapcsolók; egy henger azonosítóját viselő mozgás felváltja a hengerhez létrehozottat
@@ -264,6 +268,7 @@ Deletes a title block of the project; the pages, page templates, plot frames and
 Deletes a wire colour code of the project that no wire or potential uses	Törli a projekt egy érszínkódját, amelyet egyetlen vezeték vagy potenciál sem használ
 Deletes a work area	Töröl egy munkaterületet
 Deletes symbols, wires, texts and shapes	Szimbólumokat, vezetékeket, szövegeket és alakzatokat töröl
+Deletes the report blocks at and below a structure level with the pages they generated; fixed pages output from another project stay	Törli a kimutatásblokkokat egy struktúraszinten és alatta az általuk létrehozott oldalakkal együtt; a másik projektből származó rögzített oldalak megmaradnak
 Depth in mm	Mélység mm-ben
 Device boxes	Eszközdobozok
 Device description id (empty: from the parts)	Eszközleírás-azonosító (üres: az alkatrészekből)
@@ -391,6 +396,7 @@ Freezes routes for production (kept by the recalculation while possible) or rele
 Frequency in Hz	Frekvencia Hz-ben
 Frequent tasks for AI assistants: review the project, fix its errors, explain a page, draw a circuit	Gyakori feladatok MI-asszisztenseknek: a projekt áttekintése, hibáinak javítása, egy oldal magyarázata, áramkör rajzolása
 Function (= without the sign; empty: the parent's)	Funkció (= jel nélkül; üres: a szülőé)
+Function (=) of the level, e.g. A1; its levels below (A1.P2) belong to it; empty: any	A szint funkciója (=), pl. A1; az alatta lévő szintek (A1.P2) hozzá tartoznak; üres: bármely
 Function (=) the region gives; empty = inherited	A tartomány által adott funkció (=); üres = öröklött
 Function aspect (=) of the page; the devices on the page move along	Az oldal funkcióaspektusa (=); az oldalon lévő készülékek vele mozognak
 Function definition key	Funkciódefiníció kulcsa
@@ -410,6 +416,7 @@ Generates a report as table	Kimutatást készít táblázatként
 Generates a single-line diagram of the schematic's power devices that have none yet on a new overview page after a page	Generálja a kapcsolási rajz azon erősáramú készülékeinek egyvonalas rajzát, amelyeknek még nincs, egy adott oldal utáni új áttekintő oldalon
 Generates the CNC program of a face for its machine (ISO G-code, Heidenhain, punching code or CSV)	Generálja egy felület CNC-programját a gépe számára (ISO G-kód, Heidenhain, lyukasztókód vagy CSV)
 Generates the multi-line schematic (power symbols, conductors, contactor coils) for the single-line symbols of a page on a new page after it	Generálja a többvonalas kapcsolási rajzot (erősáramú szimbólumok, vezetők, mágneskapcsoló-tekercsek) egy oldal egyvonalas szimbólumaihoz, egy utána következő új oldalon
+Generates the pages of the report blocks at and below a structure level again; the other blocks and fixed pages stay as they are	Újra létrehozza a kimutatásblokkok oldalait egy struktúraszinten és alatta; a többi blokk és a rögzített oldalak változatlanok maradnak
 Generates the program of the busbar machine: cuts, punched holes and bends	Generálja a sínmegmunkáló gép programját: vágások, lyukasztott furatok és hajlítások
 Give a device tag or a part number	Adjon meg készülékjelet vagy cikkszámot
 Give either a page or a building and a level	Adjon meg egy oldalt, vagy egy épületet és egy szintet
@@ -581,6 +588,7 @@ Lists the PCT loops of the pre-planning and of the P&ID instruments with their d
 Lists the T-junctions, corners, crossings and bridges with their routing and the wires of their connection	Felsorolja a T-elemeket, sarkokat, kereszteződéseket és hidakat az útvonalukkal és a kapcsolatuk vezetékeivel
 Lists the accessories that fit a part or the parts of a device, and the parts an accessory fits (project parts, built-in and bundled catalogs)	Felsorolja a cikkhez vagy egy készülék cikkeihez illeszkedő tartozékokat, és azokat a cikkeket, amelyekhez egy tartozék illeszkedik (projektcikkek, beépített és mellékelt katalógusok)
 Lists the checks of the project check (built-in and of plugins) and whether they run	Felsorolja a projektellenőrzés ellenőrzéseit (beépítetteket és a bővítményekét), és hogy futnak-e
+Lists the connection classes with the number of wires that refer to each	Felsorolja az összeköttetési osztályokat a rájuk hivatkozó vezetékek számával
 Lists the copper bars developed flat: length, bends in their order, holes, problems, and the cutting from stock lengths	Felsorolja a kiterített rézsíneket: hossz, hajlítások sorrendben, furatok, problémák és a szabás szálhosszakból
 Lists the device descriptions of PLC hardware: imported ones, from the project parts and the built-in generic ones	Felsorolja a PLC-hardver eszközleírásait: az importáltakat, a projektalkatrészekből származókat és a beépített általánosakat
 Lists the devices by their type (%, the type aspect of IEC 81346-1): the type set for them (property device.type_designation), else the type number of their part	Típus szerint listázza a készülékeket (%, az IEC 81346-1 típusaspektusa): a számukra beállított típus (device.type_designation tulajdonság), különben az alkatrészük típusszáma
@@ -613,6 +621,7 @@ Lists the properties of an object with their values and where they come from	Fel
 Lists the property definitions (built-in and user defined) with object class, group, type and unit	Felsorolja a tulajdonságdefiníciókat (beépített és felhasználó által definiált) objektumosztállyal, csoporttal, típussal és mértékegységgel
 Lists the reference drawings (DXF / DWG of other trades) of the pages and the levels with their placement and layers	Felsorolja az oldalak és a szintek referenciarajzait (más szakágak DXF / DWG fájljai) az elhelyezésükkel és rétegeikkel
 Lists the regions of a page (or of all pages) with their outline, what they give and the devices that take it	Felsorolja egy oldal (vagy az összes oldal) tartományait a körvonalukkal, azzal, amit adnak, és az azt kapó készülékekkel
+Lists the report blocks as a tree by structure level (function, then location) with their pages; fixed pages output from another project are marked frozen	Felsorolja a kimutatásblokkokat struktúraszint szerinti faként (funkció, majd hely) az oldalaikkal; a másik projektből származó rögzített oldalak befagyasztottként vannak jelölve
 Lists the report blocks with their report, scheme, groups and generated pages	Felsorolja a kimutatásblokkokat a kimutatásukkal, sémájukkal, csoportjaikkal és generált oldalaikkal
 Lists the report schemes (named report forms) with their settings	Felsorolja a kimutatássémákat (elnevezett kimutatás-űrlapok) a beállításaikkal
 Lists the reports (built-in and of plugins): name for report and title	Felsorolja a kimutatásokat (beépítetteket és a bővítményekét): név a report számára és cím
@@ -638,6 +647,7 @@ Load losses of the transformer in W (0: typical)	A transzformátor rövidzárás
 Loads of the mains, load of each protective device, demand with the diversity factor, phase balance and power supply budgets	A hálózat fogyasztói, az egyes védőkészülékek terhelése, igény az egyidejűségi tényezővel, fázisszimmetria és a tápegységek terhelési mérlege
 Loads the potential definitions of a standard (replaces those of the same name)	Betölti egy szabvány potenciáldefinícióit (lecseréli az azonos nevűeket)
 Location (+ without the sign; empty: the parent's)	Szerelési hely (+ jel nélkül; üres: a szülőé)
+Location (+) of the level, e.g. CAB1; empty: any	A szint helye (+), pl. CAB1; üres: bármely
 Location (+) the region gives; empty = inherited	A tartomány által adott hely (+); üres = öröklött
 Location aspect (+) of the page; the devices on the page move along	Az oldal szerelésihely-aspektusa (+); az oldalon lévő készülékek vele mozognak
 Location filter (+)	Szerelésihely-szűrő (+)
@@ -744,6 +754,7 @@ Native macro JSON, or a macro library (JSON) with the macro given by name	Natív
 New corners of the outline in mm	A körvonal új sarkai mm-ben
 New device tag	Új készülékazonosító
 New identifier	Új azonosító
+New name (the wires of the class keep it)	Új név (az osztály vezetékei megtartják)
 New name of the title block	A szövegmező új neve
 New page name	Új oldalnév
 New parent segment (empty: top level)	Új szülőszegmens (üres: legfelső szint)
@@ -752,6 +763,7 @@ No PCT loop {}	Nincs {} PCT-kör
 No air-termination rod {} on building {}	Nincs {} felfogórúd a(z) {} épületen
 No built-in check is named {}: it applies to a check of a plugin of that name (list_checks)	Nincs {} nevű beépített ellenőrzés: a beállítás egy ilyen nevű bővítmény ellenőrzésére vonatkozik (list_checks)
 No bus system {}	Nincs {} buszrendszer
+No connection class {}	Nincs {} összeköttetési osztály
 No connection point {} on this page	Nincs {} csatlakozási pont ezen az oldalon
 No connection symbol with id {}	Nincs {} azonosítójú kapcsolati szimbólum
 No control point {}	Nincs támpont: {}
@@ -921,7 +933,7 @@ Placed by hand: Y offset of its first contact from the insertion point in mm	Ké
 Placeholder values KEY=value; KEY2=value (may use {OPTION})	Helyőrzőértékek KEY=érték; KEY2=érték ({OPTION} használható)
 Places a PLC card (I/O module) in a station: rack, slot, start addresses and device description; readdresses its points	PLC-kártyát (I/O-modult) helyez egy állomásba: modultartó, slot, kezdőcímek és eszközleírás; újracímzi a pontjait
 Places a bridge where four wires meet: the connection comes in at one side and goes to the three others, the opposite side first, then the left / upper, then the right / lower	Hidat helyez el, ahol négy vezeték találkozik: a kapcsolat egy oldalon érkezik, és a három másikhoz megy, először a szemköztihez, majd a balhoz / felsőhöz, majd a jobbhoz / alsóhoz
-Places a connection definition point on a wire; the connection takes its number, colour and cross-section	Összeköttetés-definíciós pontot helyez el egy vezetéken; az összeköttetés átveszi a számát, színét és keresztmetszetét
+Places a connection definition point on a wire; the connection takes its number, colour, cross-section and connection class	Összeköttetés-definíciós pontot helyez el egy vezetéken; az összeköttetés átveszi a számát, színét, keresztmetszetét és összeköttetési osztályát
 Places a corner: two wires meet there at a right angle, and connection points facing its arms are wired to it	Sarkot helyez el: ott két vezeték derékszögben találkozik, és a karjaival szemközti csatlakozási pontok hozzá vezetékeződnek
 Places a directed T-junction where three wires meet: it names the device the two wires of the connection start from (the source) and the order of their targets, instead of the schematic order	Irányított T-elemet helyez el, ahol három vezeték találkozik: megadja, melyik készülékből indul a kapcsolat két vezetéke (a forrás), és a céljaik sorrendjét a kapcsolási rajz sorrendje helyett
 Places a directed crossing where two wires cross: it connects them, and each end of its line is wired straight on first and to one arm across second	Irányított kereszteződést helyez el, ahol két vezeték keresztezi egymást: összeköti őket, és vonalának mindkét vége először egyenesen, majd egy keresztágba vezetékeződik
@@ -996,9 +1008,9 @@ Puts a device of the schematic into an enclosure (on the mounting plate, on a ra
 Puts a drawing of another trade, given as DXF text, under a page or a level as a reference drawing (the tool add_reference_drawing reads it from a DXF or DWG file)	Egy más szakág DXF-szövegként megadott rajzát referenciarajzként egy oldal vagy szint alá helyezi (az add_reference_drawing eszköz DXF- vagy DWG-fájlból olvassa be)
 Puts a piece of furniture into a room for the lighting calculation: a box that shades the light and reflects it (desk, shelf, partition, machine), with the size of its kind unless another is given; list_lighting shows the furniture of a room	Bútort tesz egy helyiségbe a világításszámításhoz: egy dobozt, amely árnyékolja és visszaveri a fényt (desk, shelf, partition, machine), a fajtája méretével, ha nincs más megadva; a list_lighting megmutatja egy helyiség bútorait
 Puts a socket outlet, switch, light, heating element, junction box or device connection box for a protective device into a room at a point of the plant (a ceiling light on the ceiling there, anything else on the nearest wall at its mounting height; outside the room on the outside of its nearest wall) and into the schematic: a new device on the installation page of the circuit with a cable from the device before it or from the device given; without a protective device only into the room (data and antenna outlets, smoke alarms)	Egy védőkészülékhez csatlakozóaljzatot, kapcsolót, lámpát, fűtőelemet, kötődobozt vagy készülékcsatlakozó dobozt helyez el egy helyiségben a létesítmény egy pontján (mennyezeti lámpát ott a mennyezetre, minden mást a legközelebbi falra a szerelési magasságában; a helyiségen kívül a legközelebbi fal külső oldalára) és a kapcsolási rajzon: új készülék az áramkör szerelési oldalán, kábellel az előző készüléktől vagy a megadott készüléktől; védőkészülék nélkül csak a helyiségben (adat- és antennaaljzatok, füstérzékelők)
-Quantity (default 1)	Mennyiség (alapértelmezés: 1)
 Puts an observer into a room: someone whose glare from the luminaires is rated (UGR), at a place, with the height of the eyes and a direction of view; a room without observers is rated at assumed seats on a grid that look along both axes of the room	Megfigyelőt tesz egy helyiségbe: valakit, akinek a lámpatestek okozta káprázását értékelik (UGR), egy helyen, szemmagassággal és látásiránnyal; a megfigyelő nélküli helyiséget a rácson lévő feltételezett üléseknél értékelik, amelyek a helyiség mindkét tengelye mentén néznek
 Puts the smallest regular field of luminaires of a part that reaches the illuminance asked for (see estimate_luminaires) on the ceiling of a room, in place of the luminaires that hang there; gives the field and the items placed	Egy alkatrész lámpatesteinek legkisebb szabályos mezőjét, amely eléri az előírt megvilágítást (lásd estimate_luminaires), egy helyiség mennyezetére teszi az ott lógó lámpatestek helyett; megadja a mezőt és az elhelyezett elemeket
+Quantity (default 1)	Mennyiség (alapértelmezés: 1)
 Quantity per end (default 1)	Mennyiség végenként (alapértelmezés: 1)
 R/X ratio of the supply impedance	A betáplálás impedanciájának R/X aránya
 Rack number	Modultartó száma
@@ -1027,6 +1039,7 @@ Remove the parts assigned so far	Az eddig hozzárendelt alkatrészek eltávolít
 Remove the profile	A profil eltávolítása
 Remove the scheme from the project	A séma eltávolítása a projektből
 Remove unused definitions (default: false)	A nem használt definíciók eltávolítása (alapértelmezés: false)
+Removes a connection class; its wires and connection definition points lose the class and take their values from the potential or the project default again	Eltávolít egy összeköttetési osztályt; vezetékei és összeköttetés-definíciós pontjai elveszítik az osztályt, és értékeiket ismét a potenciáltól vagy a projekt alapértékétől veszik át
 Removes a control point of the route of a wire, cable or tube, or all of them	Eltávolítja egy vezeték, kábel vagy cső nyomvonalának egy vagy összes támpontját
 Removes a copper bar	Eltávolít egy rézsínt
 Removes a layer; its items move to the default layer	Eltávolít egy réteget; elemei az alapértelmezett rétegre kerülnek
@@ -1091,6 +1104,7 @@ Rows of the pattern	A minta sorai
 Rule libraries of standards and customer rule sets with the limits in effect; enables, disables, adds or removes them	Szabványok szabálykönyvtárai és ügyfél-szabálykészletek az érvényes határértékekkel; engedélyezi, letiltja, hozzáadja vagy eltávolítja őket
 Rule number, from 1	Szabály száma, 1-től
 Run the check	Az ellenőrzés futtatása
+Runs commands one after another as one change: one undo step, with the checks, reports and drawing brought up to date once at the end. When a command fails, the whole batch is taken back and the error names the step (counted from 0). Only commands of the plugins can be steps, not tools of the session such as undo, save_project or add_page	A parancsokat egymás után, egyetlen változtatásként futtatja: egy visszavonási lépés, az ellenőrzések, a jelentések és a rajz egyszer, a végén frissülnek. Ha egy parancs sikertelen, a teljes köteg visszavonásra kerül, és a hiba megnevezi a lépést (0-tól számozva). Lépés csak a bővítmények parancsa lehet, a munkamenet eszközei, például az undo, a save_project vagy az add_page nem
 SVG, HTML, PDF, DXF and DWG of the pages, production and PLC lists, harness and PLC exchange files, the panel layout in 3D and the translation dictionary	Az oldalak SVG, HTML, PDF, DXF és DWG formátumban, gyártási és PLC-listák, kábelköteg- és PLC-cserefájlok, a szekrényelrendezés 3D-ben és a fordítási szótár
 Safety function to add or replace (by name): {name, description, required: A…E, subsystems: [{name, devices, channel2, category: B|One|Two|Three|Four, dc, operations, mttfd, ccf}]}	Hozzáadandó vagy lecserélendő biztonsági funkció (név szerint): {name, description, required: A…E, subsystems: [{name, devices, channel2, category: B|One|Two|Three|Four, dc, operations, mttfd, ccf}]}
 Safety functions (ISO 13849-1) with the performance level reached; adds, replaces or removes one	Biztonsági funkciók (ISO 13849-1) az elért teljesítményszinttel; hozzáad, lecserél vagy eltávolít egyet
@@ -1129,6 +1143,7 @@ Sets the options of the simulation: whether the contacts bounce when they close.
 Sets the plot frame of all pages that do not choose one	Beállítja az összes olyan oldal rajzkeretét, amely nem választ sajátot
 Sets the program the PLC runs in the simulation: Structured Text (IEC 61131-3) with the inputs and outputs of the project by name or address, timers, counters and edges; an empty program leaves the outputs to what is forced. Returns what is wrong with it	Beállítja a programot, amelyet a PLC a szimulációban futtat: strukturált szöveg (IEC 61131-3) a projekt be- és kimeneteivel név vagy cím szerint, időzítőkkel, számlálókkal és élfigyelőkkel; üres program esetén a kimenetek értéke az, amit kényszerítenek. Visszaadja a program hibáit
 Sets the shield and the outer diameter of a cable	Beállítja egy kábel árnyékolását és külső átmérőjét
+Sets the side the automatic placement tries first for the designation of a user symbol connection point	Beállítja azt az oldalt, amelyet az automatikus elhelyezés először kipróbál egy felhasználói szimbólum csatlakozási pontjának megnevezéséhez
 Sets the source language of the project texts and the target languages (ISO 639-1 codes)	Beállítja a projektszövegek forrásnyelvét és a célnyelveket (ISO 639-1 kódok)
 Sets the spare terminals of a strip and whether its accessories are added automatically	Beállítja egy léc tartalék sorkapcsait, és hogy a tartozékai automatikusan hozzáadódjanak-e
 Sets the stamp drawn across all pages by the state of the revision workflow (e.g. DRAFT); without parameters it shows the stamp	Beállítja a revíziós folyamat állapota szerint minden oldalon keresztben rajzolt bélyegzőt (pl. TERVEZET); paraméter nélkül megmutatja
@@ -1154,6 +1169,7 @@ Shortest path between the hits of a tool	Egy szerszám ütései közötti legrö
 Shortest rail, duct or busbar	Legrövidebb sín, csatorna vagy gyűjtősín
 Shortest straight length next to a bend	Legrövidebb egyenes hossz egy hajlítás mellett
 Show as \"Name: value\"	Megjelenítés \"Név: érték\" formában
+Show only the first cross reference to each representation type: the first main function, device box (default false)	Ábrázolási típusonként csak az első kereszthivatkozás: az első főfunkció, eszközdoboz (alapértelmezés false)
 Show the content	Tartalom megjelenítése
 Shows a property as a text beside a symbol	Egy tulajdonságot szövegként jelenít meg egy szimbólum mellett
 Shows a setting, the level it resolves from and the value at each level	Megmutat egy beállítást, a szintet, ahonnan ered, és az értéket minden szinten
@@ -1220,6 +1236,10 @@ State of the jobs handed off to production: progress, failures, rework, programs
 Station name (empty: unassigned)	Állomásnév (üres: hozzárendelés nélkül)
 Station name, e.g. PLC1	Állomásnév, pl. PLC1
 Station {} exists already	A(z) {} állomás már létezik
+Step {} of the batch ({}): {}	A köteg {}. lépése ({}): {}
+Step {} of the batch names no command	A köteg {}. lépése nem nevez meg parancsot
+Step {} of the batch: its args must be a JSON object	A köteg {}. lépése: az args értékének JSON-objektumnak kell lennie
+Step {} of the batch: unknown command {}	A köteg {}. lépése: ismeretlen parancs: {}
 Steps separated by ; or line breaks: press <tag>, release <tag>, set <tag> on|off, wait <seconds>, expect <tag> on|off|works|idle, expect <tag> voltage|current|power >|< <value>; for a variable of the PLC (name or address) also set <variable> on|off|<number>, free <variable>, expect <variable> on|off, expect <variable> =|>|< <number>; fault <tag> short|open|earth, repair <tag>, expect <tag> forward|reverse; for a motion (its name) set <motion> on|off|<percent>, expect <motion> on|off|forward|reverse, expect <motion> =|>|< <percent>	Lépések, ; karakterrel vagy sortöréssel elválasztva: press <azonosító>, release <azonosító>, set <azonosító> on|off, wait <másodperc>, expect <azonosító> on|off|works|idle, expect <azonosító> voltage|current|power >|< <érték>; a PLC egy változójához (név vagy cím) továbbá set <változó> on|off|<szám>, free <változó>, expect <változó> on|off, expect <változó> =|>|< <szám>; fault <azonosító> short|open|earth, repair <azonosító>, expect <azonosító> forward|reverse; egy mozgáshoz (a neve) set <mozgás> on|off|<százalék>, expect <mozgás> on|off|forward|reverse, expect <mozgás> =|>|< <százalék>
 Stock bar	Készletrúd
 Stock length of rails, ducts and busbars	Sínek, csatornák és gyűjtősínek szálhossza
@@ -1288,6 +1308,7 @@ The cable has an overall shield	A kábel teljes árnyékolással rendelkezik
 The circuits simulated: buttons, relays, lamps and motors with their voltages and currents, scenarios with expectations	Az áramkörök szimulálva: nyomógombok, relék, jelzőlámpák és motorok feszültségeikkel és áramaikkal, forgatókönyvek elvárásokkal
 The classes may overlap (no collision)	Az osztályok átfedhetik egymást (nincs ütközés)
 The clocks run in the time zone of the longitude of the plot again	Az órák ismét a telek hosszúságának időzónájában járnak
+The commands in their order: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]	A parancsok sorrendben: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]
 The configuration (JSON)	A konfiguráció (JSON)
 The connection points of symbol {} ({}) are not those of a function of part {} ({})	A(z) {} szimbólum csatlakozási pontjai ({}) nem egyeznek a(z) {} alkatrész egyik funkciójáéval sem ({})
 The copies would leave the page	A másolatok kikerülnének az oldalról
@@ -1495,6 +1516,7 @@ Wire colour, e.g. BU (empty = from the potential definition)	Érszín, pl. BU (�
 Wire ends get ferrules	A vezetékvégek érvéghüvelyt kapnak
 Wire number (kept when renumbering)	Vezetékszám (újraszámozáskor megmarad)
 Wire numbering and wiring marks	Vezetékszámozás és huzalozási jelölések
+Wire type, e.g. H07V-K	Vezetéktípus, pl. H07V-K
 Wires crossing without connection: none, arc, bridge or gap	Csatlakozás nélkül keresztező vezetékek: none, arc, bridge vagy gap
 Wires too thin for their protective device and the voltage drop of the cables (IEC 60204-1)	A védőkészülékükhöz túl vékony vezetékek és a kábelek feszültségesése (IEC 60204-1)
 With the daylight factor of every point of the grid	A rács minden pontjának nappali fénytényezőjével
@@ -1536,6 +1558,7 @@ keepout (default), power, control, signal or fluid	keepout (alapértelmezés), p
 l, n, pe, dc_plus, dc_minus, signal or other	l, n, pe, dc_plus, dc_minus, signal vagy other
 left, center, right, top, middle or bottom	left, center, right, top, middle vagy bottom
 left, center_x, right, top, center_y, bottom, distribute_x, distribute_y, rail or pattern	left, center_x, right, top, center_y, bottom, distribute_x, distribute_y, rail vagy pattern
+left, right, above or below in the symbol's own orientation, or auto	left, right, above vagy below a szimbólum saját tájolásában, vagy auto
 left, right, above or below on the page, or auto (default)	left, right, above vagy below a lapon, vagy auto (alapértelmezett)
 main (default), supplementary or functional	main (alapértelmezett), supplementary vagy functional
 mounted, problem or open	mounted, problem vagy open

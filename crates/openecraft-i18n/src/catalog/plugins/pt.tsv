@@ -45,8 +45,8 @@ Adds an air-termination rod on the roofs of a building, joined to its air-termin
 Adds an earth electrode to a building: a foundation earth electrode in the foundation slab of its lowest level along the outer walls in meshes, a ring earth electrode in the soil round its walls, or an earth rod; its material goes into the bill of materials	Adiciona um eletrodo de aterramento a um edifício: um eletrodo de fundação na laje do seu nível mais baixo ao longo das paredes externas em malhas, um anel de aterramento no solo em volta das paredes ou uma haste de aterramento; o seu material vai para a lista de materiais
 Adds an enclosure: of a system in one of its sizes (or a custom size), or from an enclosure part	Adiciona um gabinete: de um sistema em um de seus tamanhos (ou um tamanho personalizado), ou a partir de uma peça de gabinete
 Adds an equipotential bonding conductor between two bonding points (main earthing terminal, enclosures, conductive outlines, metal carriers)	Adiciona um condutor de equipotencialização entre dois pontos de equipotencialização (barramento de aterramento principal, gabinetes, contornos condutores, suportes metálicos)
-Adds an image (e.g. the company logo) to a title block of the project; without a file it shows the project logo	Adiciona uma imagem (p. ex. o logotipo da empresa) a um selo do projeto; sem arquivo, mostra o logotipo do projeto
 Adds an escape route to the level of a room for the emergency lighting: its centre line from its start to the exit, through rooms and doors; calculate_emergency_lighting gives its light in emergency operation	Adiciona uma rota de fuga ao nível de uma sala para a iluminação de emergência: sua linha central do início até a saída, através de salas e portas; calculate_emergency_lighting fornece sua luz em operação de emergência
+Adds an image (e.g. the company logo) to a title block of the project; without a file it shows the project logo	Adiciona uma imagem (p. ex. o logotipo da empresa) a um selo do projeto; sem arquivo, mostra o logotipo do projeto
 Adds an installation plan page for every level with rooms that has none yet; the pages are drawn from the rooms, and what is dragged on them moves in the layout	Adiciona uma página de plano de instalação para cada nível com salas que ainda não tem; as páginas são desenhadas a partir das salas, e o que é arrastado nelas move-se no espaço de montagem
 Adds or changes a labeling scheme of the project, removes it, or selects the scheme used for the marking export	Adiciona ou altera um esquema de etiquetagem do projeto, remove-o ou seleciona o esquema usado para a exportação de marcação
 Adds or changes a machine of the project (a built-in machine of the same id is replaced) or removes it	Adiciona ou altera uma máquina do projeto (uma máquina integrada com o mesmo ID é substituída) ou a remove
@@ -153,6 +153,8 @@ Checks the project (errors, warnings, hints)	Verifica o projeto (erros, avisos, 
 Checks the project and explains its errors and warnings	Verifica o projeto e explica seus erros e avisos
 Chooses how wire ends are terminated: bare, with a ferrule or a crimped terminal; at a connection point, at all connection points of a device or for one wire only	Escolhe como as pontas dos fios são terminadas: desencapadas, com terminal tubular ou terminal crimpado; num ponto de conexão, em todos os pontos de conexão de um dispositivo ou só para um fio
 Chosen value	Valor escolhido
+Class name	Nome da classe
+Class name, e.g. Control 24 V	Nome da classe, p. ex. Comando 24 V
 Class of the lightning protection system, 1 … 4 (I … IV; default III)	Classe do SPDA, 1 … 4 (I … IV; padrão III)
 Clearances, service space, heights, collision classes, thermal simulation and manufacturability of the panel layout	Distâncias, espaço de serviço, alturas, classes de colisão, simulação térmica e fabricabilidade do layout do painel
 Climate of the enclosures (IEC/TR 60890): power loss, inside temperature, fan or cooling unit and heating needed; optionally changes the settings of one	Climatização dos gabinetes (IEC/TR 60890): perda de potência, temperatura interna, ventilador ou unidade de refrigeração e aquecimento necessários; opcionalmente altera as configurações de um gabinete
@@ -176,6 +178,7 @@ Conductive frame that needs equipotential bonding	Estrutura condutora que precis
 Configuration of an enclosure for the configurator of the enclosure maker: system, size, components, accessories and machining	Configuração de um gabinete para o configurador do fabricante de gabinetes: sistema, tamanho, componentes, acessórios e usinagem
 Configurator condition, e.g. HEATER=yes (empty: switched by hand)	Condição do configurador, por exemplo, HEATER=yes (vazio: comutada manualmente)
 Configures a hose / tube / pipe: line type, part, end fittings, pressure rating, bend radius, medium, size, colour and length	Configura uma mangueira / um tubo / uma tubulação: tipo de linha, peça, engates das extremidades, pressão nominal, raio de curvatura, meio, tamanho, cor e comprimento
+Connection class (empty = none): colour, cross-section and wire type where none is set	Classe de conexão (vazio = nenhuma): cor, seção transversal e tipo de condutor onde nada estiver definido
 Connection point TAG:PIN, e.g. -K1:A1	Ponto de conexão TAG:PIN, por exemplo, -K1:A1
 Connection point designation or number (1, 2, …)	Designação do ponto de conexão ou número (1, 2, …)
 Connection point designations separated by commas or blanks	Designações dos pontos de conexão separadas por vírgulas ou espaços
@@ -204,6 +207,7 @@ Creates or changes a PCT loop of the pre-planning	Cria ou altera uma malha de in
 Creates or changes a PLC station (controller, remote I/O, drive, HMI). Changing the address scheme converts the addresses of its points	Cria ou altera uma estação de CLP (controlador, E/S remota, acionamento, IHM). Alterar o esquema de endereçamento converte os endereços de seus pontos
 Creates or changes a bus system (PROFINET, EtherCAT, …)	Cria ou altera um sistema de barramento (PROFINET, EtherCAT, …)
 Creates or changes a configurator option	Cria ou altera uma opção do configurador
+Creates or changes a connection class; its wires take the colour, cross-section and wire type unless set on the wire or its connection definition point	Cria ou altera uma classe de conexão; seus fios recebem a cor, a seção transversal e o tipo de condutor, a menos que estejam definidos no fio ou em seu ponto de definição de conexão
 Creates or changes a fluid device group	Cria ou altera um grupo de dispositivos de fluido
 Creates or changes a formula of the template: a value worked out from the parameters and the formulas before it, filling {NAME}	Cria ou altera uma fórmula do modelo: um valor calculado a partir dos parâmetros e das fórmulas anteriores, que preenche {NAME}
 Creates or changes a motion of the simulation: something the circuit moves (a cylinder, a slide, a part on a conveyor, a level), the devices that move it and the position switches actuated on a part of the way; a motion with the tag of a cylinder replaces the one made for it	Cria ou altera um movimento da simulação: algo que o circuito move (um cilindro, um carro, uma peça em um transportador, um nível), os dispositivos que o movem e as chaves de posição acionadas em uma parte do curso; um movimento com o identificador de um cilindro substitui o criado para ele
@@ -264,6 +268,7 @@ Deletes a title block of the project; the pages, page templates, plot frames and
 Deletes a wire colour code of the project that no wire or potential uses	Exclui um código de cor de fio do projeto que nenhum fio ou potencial usa
 Deletes a work area	Exclui uma área de trabalho
 Deletes symbols, wires, texts and shapes	Exclui símbolos, fios, textos e formas
+Deletes the report blocks at and below a structure level with the pages they generated; fixed pages output from another project stay	Exclui os blocos de relatório de um nível de estrutura e dos níveis abaixo com as páginas que geraram; páginas fixas de outro projeto permanecem
 Depth in mm	Profundidade em mm
 Device boxes	Caixas de dispositivo
 Device description id (empty: from the parts)	ID da descrição de dispositivo (vazio: das peças)
@@ -391,6 +396,7 @@ Freezes routes for production (kept by the recalculation while possible) or rele
 Frequency in Hz	Frequência em Hz
 Frequent tasks for AI assistants: review the project, fix its errors, explain a page, draw a circuit	Tarefas frequentes para assistentes de IA: revisar o projeto, corrigir seus erros, explicar uma página, desenhar um circuito
 Function (= without the sign; empty: the parent's)	Função (= sem o sinal; vazio: a do segmento pai)
+Function (=) of the level, e.g. A1; its levels below (A1.P2) belong to it; empty: any	Função (=) do nível, p. ex. A1; seus níveis abaixo (A1.P2) pertencem a ele; vazio: qualquer
 Function (=) the region gives; empty = inherited	Função (=) dada pela região; vazio = herdada
 Function aspect (=) of the page; the devices on the page move along	Aspecto de função (=) da página; os dispositivos da página acompanham
 Function definition key	Chave da definição de função
@@ -410,6 +416,7 @@ Generates a report as table	Gera um relatório como tabela
 Generates a single-line diagram of the schematic's power devices that have none yet on a new overview page after a page	Gera um diagrama unifilar dos dispositivos de potência do esquema elétrico que ainda não têm um, em uma nova página de visão geral após uma página
 Generates the CNC program of a face for its machine (ISO G-code, Heidenhain, punching code or CSV)	Gera o programa CNC de uma face para sua máquina (código G ISO, Heidenhain, código de puncionamento ou CSV)
 Generates the multi-line schematic (power symbols, conductors, contactor coils) for the single-line symbols of a page on a new page after it	Gera o esquema elétrico multifilar (símbolos de potência, condutores, bobinas de contatores) para os símbolos unifilares de uma página em uma nova página após ela
+Generates the pages of the report blocks at and below a structure level again; the other blocks and fixed pages stay as they are	Gera novamente as páginas dos blocos de relatório de um nível de estrutura e dos níveis abaixo; os outros blocos e as páginas fixas ficam como estão
 Generates the program of the busbar machine: cuts, punched holes and bends	Gera o programa da máquina de processamento de barramentos: cortes, furos puncionados e dobras
 Give a device tag or a part number	Informe uma identificação de dispositivo ou um número de peça
 Give either a page or a building and a level	Informe uma página ou um edifício e um nível
@@ -581,6 +588,7 @@ Lists the PCT loops of the pre-planning and of the P&ID instruments with their d
 Lists the T-junctions, corners, crossings and bridges with their routing and the wires of their connection	Lista as peças em T, cantos, cruzamentos e pontes com o seu encaminhamento e os fios da sua conexão
 Lists the accessories that fit a part or the parts of a device, and the parts an accessory fits (project parts, built-in and bundled catalogs)	Lista os acessórios que servem numa peça ou nas peças de um dispositivo e as peças em que um acessório serve (peças do projeto, catálogos integrados e incluídos)
 Lists the checks of the project check (built-in and of plugins) and whether they run	Lista as verificações da verificação do projeto (integradas e de plug-ins) e se elas são executadas
+Lists the connection classes with the number of wires that refer to each	Lista as classes de conexão com o número de fios que se referem a cada uma
 Lists the copper bars developed flat: length, bends in their order, holes, problems, and the cutting from stock lengths	Lista as barras de cobre planificadas: comprimento, dobras em sua ordem, furos, problemas e o corte a partir dos comprimentos em estoque
 Lists the device descriptions of PLC hardware: imported ones, from the project parts and the built-in generic ones	Lista as descrições de dispositivo do hardware de CLP: as importadas, as das peças do projeto e as genéricas integradas
 Lists the devices by their type (%, the type aspect of IEC 81346-1): the type set for them (property device.type_designation), else the type number of their part	Lista os dispositivos pelo tipo (%, o aspeto de tipo da IEC 81346-1): o tipo definido para eles (propriedade device.type_designation), senão o número de tipo do seu artigo
@@ -613,6 +621,7 @@ Lists the properties of an object with their values and where they come from	Lis
 Lists the property definitions (built-in and user defined) with object class, group, type and unit	Lista as definições de propriedade (integradas e definidas pelo usuário) com classe de objeto, grupo, tipo e unidade
 Lists the reference drawings (DXF / DWG of other trades) of the pages and the levels with their placement and layers	Lista os desenhos de referência (DXF / DWG de outras disciplinas) das páginas e dos níveis com o seu posicionamento e as suas camadas
 Lists the regions of a page (or of all pages) with their outline, what they give and the devices that take it	Lista as regiões de uma página (ou de todas as páginas) com seu contorno, o que dão e os dispositivos que o recebem
+Lists the report blocks as a tree by structure level (function, then location) with their pages; fixed pages output from another project are marked frozen	Lista os blocos de relatório como árvore por nível de estrutura (função, depois localização) com suas páginas; páginas fixas de outro projeto são marcadas como congeladas
 Lists the report blocks with their report, scheme, groups and generated pages	Lista os blocos de relatório com seu relatório, esquema, grupos e páginas geradas
 Lists the report schemes (named report forms) with their settings	Lista os esquemas de relatório (formulários de relatório nomeados) com suas configurações
 Lists the reports (built-in and of plugins): name for report and title	Lista os relatórios (integrados e de plug-ins): nome para report e título
@@ -638,6 +647,7 @@ Load losses of the transformer in W (0: typical)	Perdas em carga do transformado
 Loads of the mains, load of each protective device, demand with the diversity factor, phase balance and power supply budgets	Cargas da rede, carga de cada dispositivo de proteção, demanda com o fator de simultaneidade, equilíbrio de fases e balanços de carga das fontes de alimentação
 Loads the potential definitions of a standard (replaces those of the same name)	Carrega as definições de potencial de uma norma (substitui as de mesmo nome)
 Location (+ without the sign; empty: the parent's)	Localização (+ sem o sinal; vazio: a do segmento pai)
+Location (+) of the level, e.g. CAB1; empty: any	Localização (+) do nível, p. ex. CAB1; vazio: qualquer
 Location (+) the region gives; empty = inherited	Localização (+) dada pela região; vazio = herdada
 Location aspect (+) of the page; the devices on the page move along	Aspecto de localização (+) da página; os dispositivos da página acompanham
 Location filter (+)	Filtro de localização (+)
@@ -744,6 +754,7 @@ Native macro JSON, or a macro library (JSON) with the macro given by name	Macro 
 New corners of the outline in mm	Novos cantos do contorno em mm
 New device tag	Novo identificador de dispositivo
 New identifier	Novo identificador
+New name (the wires of the class keep it)	Novo nome (os fios da classe a mantêm)
 New name of the title block	Novo nome do selo
 New page name	Novo nome de página
 New parent segment (empty: top level)	Novo segmento pai (vazio: nível superior)
@@ -752,6 +763,7 @@ No PCT loop {}	Nenhuma malha de instrumentação {}
 No air-termination rod {} on building {}	Nenhum captor tipo haste {} no edifício {}
 No built-in check is named {}: it applies to a check of a plugin of that name (list_checks)	Nenhuma verificação integrada se chama {}: a configuração vale para uma verificação de um plugin com esse nome (list_checks)
 No bus system {}	Nenhum sistema de barramento {}
+No connection class {}	Nenhuma classe de conexão {}
 No connection point {} on this page	Nenhum ponto de conexão {} nesta página
 No connection symbol with id {}	Nenhum símbolo de conexão com id {}
 No control point {}	Nenhum ponto de passagem {}
@@ -921,7 +933,7 @@ Placed by hand: Y offset of its first contact from the insertion point in mm	Pos
 Placeholder values KEY=value; KEY2=value (may use {OPTION})	Valores de espaços reservados KEY=valor; KEY2=valor (pode usar {OPTION})
 Places a PLC card (I/O module) in a station: rack, slot, start addresses and device description; readdresses its points	Insere um cartão de CLP (módulo de E/S) em uma estação: rack, slot, endereços iniciais e descrição de dispositivo; reendereça seus pontos
 Places a bridge where four wires meet: the connection comes in at one side and goes to the three others, the opposite side first, then the left / upper, then the right / lower	Coloca uma ponte onde quatro fios se encontram: a conexão entra por um lado e vai para os outros três, primeiro para o oposto, depois para o esquerdo / superior, depois para o direito / inferior
-Places a connection definition point on a wire; the connection takes its number, colour and cross-section	Posiciona um ponto de definição de conexão em um fio; a conexão recebe seu número, cor e seção transversal
+Places a connection definition point on a wire; the connection takes its number, colour, cross-section and connection class	Posiciona um ponto de definição de conexão em um fio; a conexão recebe seu número, cor, seção transversal e classe de conexão
 Places a corner: two wires meet there at a right angle, and connection points facing its arms are wired to it	Coloca um canto: ali dois fios se encontram em ângulo reto, e os pontos de conexão voltados para os seus braços são ligados a ele
 Places a directed T-junction where three wires meet: it names the device the two wires of the connection start from (the source) and the order of their targets, instead of the schematic order	Coloca uma peça em T direcionada onde três fios se encontram: indica o dispositivo de onde partem os dois fios da conexão (a origem) e a ordem dos seus destinos, em vez da ordem do esquema
 Places a directed crossing where two wires cross: it connects them, and each end of its line is wired straight on first and to one arm across second	Coloca um cruzamento direcionado onde dois fios se cruzam: liga-os, e cada extremidade da sua linha é cablada primeiro em linha reta e depois a um braço transversal
@@ -996,9 +1008,9 @@ Puts a device of the schematic into an enclosure (on the mounting plate, on a ra
 Puts a drawing of another trade, given as DXF text, under a page or a level as a reference drawing (the tool add_reference_drawing reads it from a DXF or DWG file)	Coloca um desenho de outra disciplina, dado como texto DXF, sob uma página ou um nível como desenho de referência (a ferramenta add_reference_drawing o lê de um arquivo DXF ou DWG)
 Puts a piece of furniture into a room for the lighting calculation: a box that shades the light and reflects it (desk, shelf, partition, machine), with the size of its kind unless another is given; list_lighting shows the furniture of a room	Coloca uma mobília em uma sala para o cálculo de iluminação: uma caixa que faz sombra à luz e a reflete (desk, shelf, partition, machine), com o tamanho de seu tipo, a menos que outro seja informado; list_lighting mostra a mobília de uma sala
 Puts a socket outlet, switch, light, heating element, junction box or device connection box for a protective device into a room at a point of the plant (a ceiling light on the ceiling there, anything else on the nearest wall at its mounting height; outside the room on the outside of its nearest wall) and into the schematic: a new device on the installation page of the circuit with a cable from the device before it or from the device given; without a protective device only into the room (data and antenna outlets, smoke alarms)	Coloca uma tomada, um interruptor, uma luminária, um elemento de aquecimento, uma caixa de derivação ou uma caixa de ligação de aparelho para um dispositivo de proteção em uma sala em um ponto da instalação (uma luminária de teto no teto ali, todo o resto na parede mais próxima na sua altura de montagem; fora da sala no lado externo da sua parede mais próxima) e no esquema: um novo equipamento na página de instalação do circuito com um cabo do equipamento anterior ou do equipamento indicado; sem dispositivo de proteção apenas na sala (tomadas de dados e de antena, detectores de fumaça)
-Quantity (default 1)	Quantidade (padrão 1)
 Puts an observer into a room: someone whose glare from the luminaires is rated (UGR), at a place, with the height of the eyes and a direction of view; a room without observers is rated at assumed seats on a grid that look along both axes of the room	Coloca um observador em uma sala: alguém cujo ofuscamento causado pelas luminárias é avaliado (UGR), em um local, com a altura dos olhos e uma direção do olhar; uma sala sem observadores é avaliada em assentos presumidos em uma grade que olham ao longo dos dois eixos da sala
 Puts the smallest regular field of luminaires of a part that reaches the illuminance asked for (see estimate_luminaires) on the ceiling of a room, in place of the luminaires that hang there; gives the field and the items placed	Coloca o menor campo regular de luminárias de uma peça que atinge a iluminância exigida (veja estimate_luminaires) no teto de uma sala, no lugar das luminárias que estão ali; fornece o campo e os itens colocados
+Quantity (default 1)	Quantidade (padrão 1)
 Quantity per end (default 1)	Quantidade por extremidade (padrão 1)
 R/X ratio of the supply impedance	Relação R/X da impedância da alimentação
 Rack number	Número do rack
@@ -1027,6 +1039,7 @@ Remove the parts assigned so far	Remover as peças atribuídas até agora
 Remove the profile	Remover o perfil
 Remove the scheme from the project	Remover o esquema do projeto
 Remove unused definitions (default: false)	Remover definições não usadas (padrão: false)
+Removes a connection class; its wires and connection definition points lose the class and take their values from the potential or the project default again	Remove uma classe de conexão; seus fios e pontos de definição de conexão perdem a classe e voltam a receber seus valores do potencial ou do padrão do projeto
 Removes a control point of the route of a wire, cable or tube, or all of them	Remove um ponto de passagem da rota de um fio, cabo ou tubo, ou todos
 Removes a copper bar	Remove uma barra de cobre
 Removes a layer; its items move to the default layer	Remove uma camada; seus itens passam para a camada padrão
@@ -1091,6 +1104,7 @@ Rows of the pattern	Linhas do padrão
 Rule libraries of standards and customer rule sets with the limits in effect; enables, disables, adds or removes them	Bibliotecas de regras de normas e conjuntos de regras de clientes com os limites em vigor; ativa, desativa, adiciona ou remove esses itens
 Rule number, from 1	Número da regra, a partir de 1
 Run the check	Executar a verificação
+Runs commands one after another as one change: one undo step, with the checks, reports and drawing brought up to date once at the end. When a command fails, the whole batch is taken back and the error names the step (counted from 0). Only commands of the plugins can be steps, not tools of the session such as undo, save_project or add_page	Executa comandos um após o outro como uma única alteração: uma etapa de desfazer, com as verificações, os relatórios e o desenho atualizados uma vez no final. Se um comando falhar, o lote inteiro é desfeito e o erro indica a etapa (contada a partir de 0). Somente comandos dos plugins podem ser etapas, não ferramentas da sessão como undo, save_project ou add_page
 SVG, HTML, PDF, DXF and DWG of the pages, production and PLC lists, harness and PLC exchange files, the panel layout in 3D and the translation dictionary	SVG, HTML, PDF, DXF e DWG das páginas, listas de produção e de CLP, arquivos de intercâmbio de chicotes e CLP, o layout do painel em 3D e o dicionário de tradução
 Safety function to add or replace (by name): {name, description, required: A…E, subsystems: [{name, devices, channel2, category: B|One|Two|Three|Four, dc, operations, mttfd, ccf}]}	Função de segurança a adicionar ou substituir (por nome): {name, description, required: A…E, subsystems: [{name, devices, channel2, category: B|One|Two|Three|Four, dc, operations, mttfd, ccf}]}
 Safety functions (ISO 13849-1) with the performance level reached; adds, replaces or removes one	Funções de segurança (ISO 13849-1) com o nível de desempenho atingido; adiciona, substitui ou remove uma
@@ -1129,6 +1143,7 @@ Sets the options of the simulation: whether the contacts bounce when they close.
 Sets the plot frame of all pages that do not choose one	Define a moldura de plotagem de todas as páginas que não escolhem uma
 Sets the program the PLC runs in the simulation: Structured Text (IEC 61131-3) with the inputs and outputs of the project by name or address, timers, counters and edges; an empty program leaves the outputs to what is forced. Returns what is wrong with it	Define o programa que o CLP executa na simulação: texto estruturado (IEC 61131-3) com as entradas e saídas do projeto por nome ou endereço, temporizadores, contadores e bordas; um programa vazio deixa as saídas com o que for forçado. Retorna o que há de errado nele
 Sets the shield and the outer diameter of a cable	Define a blindagem e o diâmetro externo de um cabo
+Sets the side the automatic placement tries first for the designation of a user symbol connection point	Define o lado que o posicionamento automático tenta primeiro para a designação de um ponto de conexão de um símbolo do usuário
 Sets the source language of the project texts and the target languages (ISO 639-1 codes)	Define o idioma de origem dos textos do projeto e os idiomas de destino (códigos ISO 639-1)
 Sets the spare terminals of a strip and whether its accessories are added automatically	Define os bornes de reserva de uma régua e se seus acessórios são adicionados automaticamente
 Sets the stamp drawn across all pages by the state of the revision workflow (e.g. DRAFT); without parameters it shows the stamp	Define o carimbo desenhado em todas as páginas conforme o estado do fluxo de revisões (p. ex. RASCUNHO); sem parâmetros, mostra o carimbo
@@ -1154,6 +1169,7 @@ Shortest path between the hits of a tool	Caminho mais curto entre os golpes de u
 Shortest rail, duct or busbar	Trilho, canaleta ou barramento mais curto
 Shortest straight length next to a bend	Menor comprimento reto junto a uma dobra
 Show as \"Name: value\"	Mostrar como \"Nome: valor\"
+Show only the first cross reference to each representation type: the first main function, device box (default false)	Mostrar apenas a primeira referência cruzada de cada tipo de representação: a primeira função principal, caixa de dispositivo (padrão false)
 Show the content	Mostrar o conteúdo
 Shows a property as a text beside a symbol	Mostra uma propriedade como texto ao lado de um símbolo
 Shows a setting, the level it resolves from and the value at each level	Mostra uma configuração, o nível de onde ela resulta e o valor em cada nível
@@ -1220,6 +1236,10 @@ State of the jobs handed off to production: progress, failures, rework, programs
 Station name (empty: unassigned)	Nome da estação (vazio: sem atribuição)
 Station name, e.g. PLC1	Nome da estação, por exemplo, PLC1
 Station {} exists already	A estação {} já existe
+Step {} of the batch ({}): {}	Etapa {} do lote ({}): {}
+Step {} of the batch names no command	A etapa {} do lote não indica nenhum comando
+Step {} of the batch: its args must be a JSON object	Etapa {} do lote: seus args devem ser um objeto JSON
+Step {} of the batch: unknown command {}	Etapa {} do lote: comando desconhecido {}
 Steps separated by ; or line breaks: press <tag>, release <tag>, set <tag> on|off, wait <seconds>, expect <tag> on|off|works|idle, expect <tag> voltage|current|power >|< <value>; for a variable of the PLC (name or address) also set <variable> on|off|<number>, free <variable>, expect <variable> on|off, expect <variable> =|>|< <number>; fault <tag> short|open|earth, repair <tag>, expect <tag> forward|reverse; for a motion (its name) set <motion> on|off|<percent>, expect <motion> on|off|forward|reverse, expect <motion> =|>|< <percent>	Passos separados por ; ou quebras de linha: press <identificador>, release <identificador>, set <identificador> on|off, wait <segundos>, expect <identificador> on|off|works|idle, expect <identificador> voltage|current|power >|< <valor>; para uma variável do CLP (nome ou endereço) também set <variável> on|off|<número>, free <variável>, expect <variável> on|off, expect <variável> =|>|< <número>; fault <identificador> short|open|earth, repair <identificador>, expect <identificador> forward|reverse; para um movimento (seu nome) set <movimento> on|off|<porcentagem>, expect <movimento> on|off|forward|reverse, expect <movimento> =|>|< <porcentagem>
 Stock bar	Barra em estoque
 Stock length of rails, ducts and busbars	Comprimento em estoque de trilhos, canaletas e barramentos
@@ -1288,6 +1308,7 @@ The cable has an overall shield	O cabo tem uma blindagem geral
 The circuits simulated: buttons, relays, lamps and motors with their voltages and currents, scenarios with expectations	Os circuitos simulados: botões, relés, lâmpadas e motores com suas tensões e correntes, cenários com expectativas
 The classes may overlap (no collision)	As classes podem se sobrepor (sem colisão)
 The clocks run in the time zone of the longitude of the plot again	Os relógios voltam a seguir o fuso horário da longitude do terreno
+The commands in their order: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]	Os comandos na sua ordem: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]
 The configuration (JSON)	A configuração (JSON)
 The connection points of symbol {} ({}) are not those of a function of part {} ({})	Os pontos de conexão do símbolo {} ({}) não são os de uma função da peça {} ({})
 The copies would leave the page	As cópias sairiam da página
@@ -1495,6 +1516,7 @@ Wire colour, e.g. BU (empty = from the potential definition)	Cor do fio, por exe
 Wire ends get ferrules	As extremidades de fio recebem ponteiras
 Wire number (kept when renumbering)	Número do fio (mantido ao renumerar)
 Wire numbering and wiring marks	Numeração de fios e marcas de fiação
+Wire type, e.g. H07V-K	Tipo de condutor, p. ex. H07V-K
 Wires crossing without connection: none, arc, bridge or gap	Fios que se cruzam sem conexão: none, arc, bridge ou gap
 Wires too thin for their protective device and the voltage drop of the cables (IEC 60204-1)	Fios finos demais para seu dispositivo de proteção e a queda de tensão dos cabos (IEC 60204-1)
 With the daylight factor of every point of the grid	Com o fator de luz do dia de cada ponto da grade
@@ -1536,6 +1558,7 @@ keepout (default), power, control, signal or fluid	keepout (padrão), power, con
 l, n, pe, dc_plus, dc_minus, signal or other	l, n, pe, dc_plus, dc_minus, signal ou other
 left, center, right, top, middle or bottom	left, center, right, top, middle ou bottom
 left, center_x, right, top, center_y, bottom, distribute_x, distribute_y, rail or pattern	left, center_x, right, top, center_y, bottom, distribute_x, distribute_y, rail ou pattern
+left, right, above or below in the symbol's own orientation, or auto	left, right, above ou below na orientação própria do símbolo, ou auto
 left, right, above or below on the page, or auto (default)	left, right, above ou below na página, ou auto (padrão)
 main (default), supplementary or functional	main (padrão), supplementary ou functional
 mounted, problem or open	mounted, problem ou open

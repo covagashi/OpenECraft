@@ -37,7 +37,10 @@ command's name and the front end), a command that fails changes nothing, and the
 fixups that follow it (devices following structure boxes and regions, cable glands) are part of
 the same step. An external plugin's returned project is recorded as the difference to
 the project it was given. A change that cannot be made one undo step (it does not fit the
-project as last committed) is refused: the command fails and the project stays as it was.
+project as last committed) is refused: the command fails and the project stays as it was. Commands of any plugin can
+run as a batch (the tool `batch`, `Plugins::run_batch`): one step for all of them, with the analysis,
+the report pages that follow and the writing of a project folder once at the end; when one fails
+the whole batch is taken back and the error names its step, counted from 0.
 
 A Rust plugin can register a command with `reg.command_ctx(name, help, params, body)`
 instead of `reg.command(…)`: the body gets a `Ctx` (`project`, `set`, `create`,
@@ -70,7 +73,7 @@ blocks, project management). An area lists its commands in a `CTX_COMMANDS` tabl
 `CtxSpec`s (`builtin/<area>.rs`), bodies that run through a `Ctx`; the command line and the MCP server offer them as tools
 next to the session tools of `cli/`. The tools a front end with an open
 project runs itself, since they need its undo history, its file or the machine (`undo`, `redo`,
-`project_info`, `set_project_info`, `assign_part`, `add_title_block_image`), are defined once in
+`project_info`, `set_project_info`, `assign_part`, `add_title_block_image`, `batch`), are defined once in
 `openecraft_api::output::HOSTED`, and what they change in the project is shared; the MCP server
 and the AI assistant of the editor run them on the open project, each change one undo step there, and its
 `find_tools` and `describe_tool` name the tools of the headless server it leaves out, with why. The project checks themselves are registry
@@ -269,7 +272,8 @@ project; using a separate updated CLI does not give an older editor these featur
 | `{"method": "prompt", "name", "params": {…}, "project"}` | `{"text": "the request for the model"}` – only asked of a prompt of `describe` |
 
 Parameter kinds: `str`, `int`, `num`, `bool`, `ids` (list of item ids), `points`
-(list of `[x, y]` in mm), `object` (JSON object). `required` defaults to `true`.
+(list of `[x, y]` in mm), `object` (JSON object), `list` (JSON array; a host before it
+does not know it). `required` defaults to `true`.
 
 A device model of `device_models` is data: the `symbols` (keys) it stands for, the
 `kind` of function as in the parts (`Coil`, `Signal`, `No`, …), the `drive` (`none`,
@@ -393,6 +397,11 @@ zero disables automatic side contacts. Directions follow instance rotation and
 mirroring. Saved wire endpoints always connect. `set_pin_connection_directions`
 accepts `symbol`, `pin` and `directions` (`"up,right"`, `"all"` or `"none"`); the
 symbol editor exposes the same directions. New automatic wires use these directions.
+User symbols can also supply `pin_label_sides`, a map from zero-based pin indices to the
+side (`left`, `right`, `above`, `below`, in the symbol's own orientation) that the
+automatic placement tries first for the designation of that connection point; other
+sides follow where it is taken. `set_pin_designation_side` accepts `symbol`, `pin` and
+`side` (one of these or `auto`); the symbol editor exposes the same sides.
 The page property `page.explicit_wire_junctions` makes endpoint-to-interior crossings
 nonconductive unless a junction connects them, and device ports connect only to
 authored wire endpoints. Internal rail attachments and junction ports retain side
@@ -480,6 +489,24 @@ The `wire_type` project feature preserves conductor construction on `Wire.wire_t
 `update_wire` accepts `wire_type`; `list_connections` returns it for each physical
 connection. The editable connections table appends Wire type after its original
 nine columns; connection reports include the same value. Empty means unspecified.
+
+Connection classes (`Project.connection_classes`: `name`, `color`, `cross_section`,
+`wire_type`, `description`) give wires shared values without joining their nets. A wire
+refers to a class by name (`Wire.class`), a connection definition point gives its
+connection the class it holds (`ConnDef.class`); both are empty and left out of the
+file when no class is used. A wire's colour and cross-section come from the project
+default, then the potential, then the class (the wire's own, else that of a wire joined
+to it), then what is set on the wire, a wire joined to it or its definition point, the
+nearest winning; renaming or removing a class whose wires lie on released pages is
+refused unless `start_revision` is given; `get_page` (`resulting_color`,
+`resulting_cross_section`), the wire list, the wire colours on the pages and the colour and cross-section wire labels read them the same way,
+and `list_connections` takes the class's `wire_type` where the wire has none. Cable cores
+keep the values of their cable. `list_connection_classes` lists the classes with their
+number of wires, `set_connection_class` creates or changes one (`new_name` renames it
+and its wires), `remove_connection_class` removes one: its wires and definition points
+lose the class and take their values from the potential or the default again
+(`wires_released`). `update_wire` and `add_connection_definition` take `class` (empty:
+none; an unknown name is refused).
 
 The `physical_wire_routes` feature advertises contact-aware conductor tracing.
 `list_connections` includes `route_traced` and `wires` (native page ID and wire ID).

@@ -1,9 +1,11 @@
 //! Device commands: list, rename, delete, assign parts, accessories of their parts.
 
-use crate::builtin::common::{check_placeholders, int_in, page_index};
+use crate::builtin::common::{int_in, num_in, page_index};
 use crate::params::{optional, param, Args, Kind};
 use crate::{Ctx, Info, Plugin, Registry};
 use super::{add_ctx_commands, info, CtxSpec};
+use openecraft_core::allocation::{DeviceTags, Reuse, TagFormat};
+use openecraft_core::geom::p;
 use openecraft_core::index::Index;
 use openecraft_core::letter_codes;
 use openecraft_core::model::Project;
@@ -101,7 +103,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         name: "renumber_devices",
         help: tr_const!("Numbers the device tags per structure and identifying letter in schematic order (page, column, top to bottom)"),
         params: &[
-            optional("format", Kind::Str, tr_const!("Format of the device name: {letter}, {n} (counter), {page}, {column}, {row}; default {letter}{n}")),
+            optional("format", Kind::Str, tr_const!("Format of the device name: {letter}, {n} (counter), {page}, {column}, {row}, a least width as {page:2}; default the project's tag format (device_tags), else {letter}{n}")),
             optional("start", Kind::Int, tr_const!("First counter value (default 1)")),
             optional("step", Kind::Int, tr_const!("Counting step (default 1)")),
             optional("pages", Kind::Str, tr_const!("Only devices on these pages (names separated by commas)")),
@@ -112,7 +114,93 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         ],
         run: renumber_devices,
     },
+    CtxSpec {
+        name: "device_tags",
+        help: tr_const!("Sets how new devices get their tags (only the given settings) and shows it: by the format, which may name the page, column and row where the device is placed, or by identifying letters and a counter"),
+        params: &[
+            optional("by_format", Kind::Bool, tr_const!("Tag new devices by the format (default off: {letter}{n})")),
+            optional("format", Kind::Str, tr_const!("Format of the device name: {letter}, {n} (counter), {page}, {column}, {row}, a least width as {page:2}; e.g. {letter}{page:2}.{column}{row} gives -Q09.2B")),
+            optional("letter", Kind::Str, tr_const!("Identifying letters whose own format letter_format sets (e.g. Q)")),
+            optional("letter_format", Kind::Str, tr_const!("Format of the identifying letters of letter; empty: the general format")),
+            optional("start", Kind::Int, tr_const!("First counter value (default 1)")),
+            optional("step", Kind::Int, tr_const!("Counting step (default 1)")),
+            optional("reuse", Kind::Str, tr_const!("never (a freed number is not given again) or fill_gaps (the lowest free number)")),
+        ],
+        run: device_tags,
+    },
+    CtxSpec {
+        name: "next_device_tag",
+        help: tr_const!("Shows the tag a new device of the identifying letters would get, placed at a point of a page (nothing changes)"),
+        params: &[
+            param("letter", Kind::Str, tr_const!("Identifying letters (e.g. Q)")),
+            optional("page", Kind::Str, tr_const!("Page name; without one the tag has no place")),
+            optional("x", Kind::Num, tr_const!("X in mm")),
+            optional("y", Kind::Num, tr_const!("Y in mm")),
+        ],
+        run: |c, a| next_device_tag(c.project(), a),
+    },
 ];
+
+fn reuse_code(r: Reuse) -> &'static str {
+    match r {
+        Reuse::Never => "never",
+        Reuse::FillGaps => "fill_gaps",
+    }
+}
+
+fn device_tags_json(s: &DeviceTags) -> Value {
+    json!({ "by_format": s.by_format, "format": s.format, "letters": s.letters, "start": s.start, "step": s.step, "reuse": reuse_code(s.reuse) })
+}
+
+fn device_tags(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    let mut s = ctx.project().device_tags.clone();
+    if let Some(v) = a.value("by_format") {
+        s.by_format = v.as_bool().unwrap_or_default();
+    }
+    if let Some(v) = a.str("format") {
+        s.format = v.trim().to_string();
+    }
+    match (a.str("letter").map(str::trim), a.str("letter_format").map(str::trim)) {
+        (Some(letter), Some("")) => _ = s.letters.remove(letter),
+        (Some(letter), Some(f)) => _ = s.letters.insert(letter.to_string(), f.to_string()),
+        (None, None) => {}
+        _ => return Err(tr("Give letter and letter_format together").into()),
+    }
+    if let Some(v) = int_in(a, "start", 0, u32::MAX.into())? {
+        s.start = v as u32;
+    }
+    if let Some(v) = int_in(a, "step", 1, u32::MAX.into())? {
+        s.step = v as u32;
+    }
+    if let Some(v) = a.str("reuse") {
+        let v = v.trim().to_ascii_lowercase();
+        s.reuse = [Reuse::Never, Reuse::FillGaps].into_iter().find(|r| reuse_code(*r) == v).ok_or_else(|| tr_fmt!("Unknown value for reuse: {} (never or fill_gaps)", v))?;
+    }
+    s.check()?;
+    let shown = device_tags_json(&s);
+    ctx.edit(|prj| {
+        prj.device_tags = s;
+        Ok(())
+    })?;
+    Ok(shown)
+}
+
+fn next_device_tag(prj: &Project, a: &Args) -> Result<Value, String> {
+    let letter = a.req("letter").trim();
+    if letter.is_empty() || !letter.chars().all(char::is_alphabetic) {
+        return Err(tr_fmt!("'{}' is not an identifying letter", letter));
+    }
+    let at = match a.str("page") {
+        Some(name) => {
+            let page = page_index(prj, name)?;
+            let (x, y) = (num_in(a, "x", -1e6, 1e6)?.unwrap_or_default(), num_in(a, "y", -1e6, 1e6)?.unwrap_or_default());
+            Some((page, p(x, y)))
+        }
+        None => None,
+    };
+    let structure = at.map(|(page, pos)| openecraft_core::structure::scope(&prj.pages[page], pos).structure()).unwrap_or_default();
+    Ok(json!({ "tag": prj.preview_device_tag(at, &structure, letter, &Default::default()) }))
+}
 
 /// The parts accessories are looked up in: the generic catalog and the manufacturer
 /// catalogs shipped with OpenECraft.
@@ -197,11 +285,12 @@ pub(crate) fn page_list(prj: &Project, list: Option<&str>) -> Result<Vec<usize>,
 fn renumber_devices(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
     let defaults = DeviceNumbering::default();
-    if let Some(f) = a.str("format") {
-        check_placeholders(f, &["letter", "n", "page", "column", "row"])?;
-    }
+    let own = &prj.device_tags;
+    let format = a.str("format").map(str::trim).filter(|f| !f.is_empty()).map(str::to_string)
+        .unwrap_or_else(|| if own.by_format { own.format.clone() } else { defaults.format });
+    TagFormat::parse(&format)?;
     let opts = DeviceNumbering {
-        format: a.str("format").filter(|f| !f.trim().is_empty()).map(str::to_string).unwrap_or(defaults.format),
+        format,
         start: int_in(a, "start", 0, u32::MAX.into())?.map_or(defaults.start, |v| v as u32),
         step: int_in(a, "step", 1, u32::MAX.into())?.map_or(defaults.step, |v| v as u32),
         pages: page_list(prj, a.str("pages"))?,

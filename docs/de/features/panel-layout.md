@@ -470,7 +470,8 @@ Eigenschaften des Raums (Befehle `set_room_outline`, `set_room_wall`).
   ihn). Es listet
   die generischen Artikel des Katalogs (`GEN.SOCKET-F-UP`, `GEN.SW-2WAY-UP`, …,
   Verteiler `GEN.HCM-2` … `GEN.HCM-12`, die Anzahl der Kreise im Menü gewählt,
-  `GEN.RTL-BOX`) und die der Artikeldatenbank und der mitgelieferten Kataloge `gira`
+  `GEN.RTL-BOX`, die Schweizer Steckdosen nach SN 441011 `GEN.SOCKET-T13-UP` …
+  `GEN.SOCKET-T25-5P-UP`) und die der Artikeldatenbank und der mitgelieferten Kataloge `gira`
   (System 55), `mdt` (KNX-Taster, Glastaster, Raumtemperaturregler) und `cosmo`
   (Verteiler Standard und Balance, Regelboxen); ein Artikel eines mitgelieferten
   Katalogs kommt in das Projekt, wenn er gewählt wird. Ein Artikel mit einer

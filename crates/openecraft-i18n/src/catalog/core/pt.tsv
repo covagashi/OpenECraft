@@ -207,6 +207,7 @@ By cross-section (thickest first)	Por seção transversal (mais grossa primeiro)
 By device	Por dispositivo
 By position (top left first)	Por posição (superior esquerdo primeiro)
 By wire number	Por número do fio
+CH (Switzerland)	CH (Suíça)
 CPU	CPU
 Cable bridge	Ponte de cabos
 Cable connection diagram	Diagrama de conexões de cabos
@@ -410,6 +411,7 @@ Cover sheet, single-line overview, schematic pages, bill of materials, enclosure
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	Folha de rosto, sumário, páginas de esquema elétrico com função e localização, lista de dispositivos, lista de materiais, diagramas de bornes e de cabos
 Create projects	Criar projetos
 Creation date	Data de criação
+Cross reference display	Exibição de referências cruzadas
 Cross-section of the motor circuit	Seção transversal do circuito do motor
 Cross-section {} carries {} A, less than the {} A of {}	A seção transversal {} conduz {} A, menos que os {} A de {}
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	O cruzamento na página {} não corresponde aos seus fios: precisa de um fio nas quatro direções e nenhum ponto de conexão ali
@@ -1185,6 +1187,7 @@ Mounting site	Ponto de montagem
 Mounting type	Tipo de fixação
 Multi-line text	Texto de várias linhas
 N terminal	Borne N
+N terminal, square (CH)	Borne N, quadrado (CH)
 NC contact (NFPA)	Contato NF (NFPA)
 NC contact K (GOST)	Contato NF K (GOST)
 NC contact KA (GB)	Contato NF KA (GB)
@@ -1246,6 +1249,7 @@ No page or page item with id {}	Nenhuma página ou item de página com o ID {}
 No pin {} on plug {}	Nenhum pino {} no plugue {}
 No plugs	Sem conectores
 No reference drawing {} on the page	Nenhum desenho de referência {} na página
+No report block at or below {}	Nenhum bloco de relatório em ou abaixo de {}
 No room has luminaires or asks for light	Nenhuma sala tem luminárias ou exige luz
 No routed wire, cable or tube {}	Nenhum fio, cabo ou tubo roteado {}
 No segment template named {}	Nenhum modelo de segmento com o nome {}
@@ -1383,6 +1387,7 @@ PDM	PDM
 PDM documents and metadata (JSON)	Documentos e metadados do PDM (JSON)
 PE	PE
 PE terminal	Borne PE
+PE terminal, square (CH)	Borne PE, quadrado (CH)
 PFHd	PFHd
 PFHd (1/h)	PFHd (1/h)
 PLC analog input	Entrada analógica de CLP
@@ -2061,6 +2066,7 @@ Terminal parts	Peças das pontas
 Terminal strip data of {} without terminals	Dados de régua de bornes de {} sem bornes
 Terminal strip overview	Visão geral de réguas de bornes
 Terminal strips and PLC addresses	Réguas de bornes e endereços de CLP
+Terminal, square (CH)	Borne, quadrado (CH)
 Termination (from)	Terminação (de)
 Termination (to)	Terminação (para)
 Text file	Arquivo de texto
@@ -2164,6 +2170,7 @@ The project file {} is missing	O arquivo de projeto {} está faltando
 The project folder holds a backup of {}: {}	A pasta do projeto contém um backup de {}: {}
 The project folder is too large for the daily backup (more than {} MB)	A pasta do projeto é grande demais para o backup diário (mais de {} MB)
 The project has no panel layout	O projeto não tem layout do painel
+The project has no report blocks	O projeto não tem blocos de relatório
 The project is in file format {}, written by a newer version of OpenECraft; this version ({}) opens file formats up to {}. Update OpenECraft to open it.	O projeto está no formato de arquivo {}, gravado por uma versão mais recente do OpenECraft; esta versão ({}) abre formatos de arquivo até {}. Atualize o OpenECraft para abri-lo.
 The project is in the older file format {}: upgrade it first	O projeto está no formato de arquivo antigo {}: converta-o primeiro
 The project name must not contain these characters: {}	O nome do projeto não pode conter estes caracteres: {}
@@ -2409,6 +2416,7 @@ Wire list (panel routing)	Lista de fios (roteamento no painel)
 Wire marker	Marcador de fio
 Wire no.	Nº do fio
 Wire number {} is used for {} different potentials	O número de fio {} é usado para {} potenciais diferentes
+Wire refers to unknown connection class {}	A conexão refere-se à classe de conexão desconhecida {}
 Wire {} – {} changed after it was wired	O fio {} – {} foi alterado após a fiação
 Wires at connection points	Fios nos pontos de conexão
 Wires, cable symbols, connection definitions and cable definitions bound to the cable of their tag	Fios, símbolos de cabo, definições de conexão e definições de cabo vinculados ao cabo do seu identificador
@@ -2439,6 +2447,7 @@ added	adicionado
 and {} more parts	e mais {} peças
 and {} more task areas	e mais {} áreas de tarefa
 auto: {} (cable {})	auto: {} (cabo {})
+auto: {} (connection class {})	auto: {} (classe de conexão {})
 auto: {} (potential {})	auto: {} (potencial {})
 auto: {} (project default)	auto: {} (padrão do projeto)
 back-up {}	back-up {}

@@ -6,7 +6,8 @@ use crate::params::{optional, param, Args, Kind};
 use crate::{Ctx, Info, Plugin, Registry};
 use super::{add_ctx_commands, info, CtxSpec};
 use openecraft_core::model::Project;
-use openecraft_core::report_blocks::{self, ReportBlock};
+use openecraft_core::report_blocks::{self, BlockLevel, ReportBlock};
+use openecraft_core::structure::Aspect;
 use openecraft_i18n::{tr_const, tr_fmt};
 use serde_json::{json, Value};
 
@@ -71,6 +72,30 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         run: remove_report_block,
     },
     CtxSpec {
+        name: "list_report_tree",
+        help: tr_const!("Lists the report blocks as a tree by structure level (function, then location) with their pages; fixed pages output from another project are marked frozen"),
+        params: &[LEVEL_FUNCTION, LEVEL_LOCATION],
+        run: |c, a| list_report_tree(c.project(), a),
+    },
+    CtxSpec {
+        name: "update_report_level",
+        help: tr_const!("Generates the pages of the report blocks at and below a structure level again; the other blocks and fixed pages stay as they are"),
+        params: &[LEVEL_FUNCTION, LEVEL_LOCATION],
+        run: |c, a| {
+            let level = block_level(a);
+            c.edit(|prj| update_report_level(prj, &level))
+        },
+    },
+    CtxSpec {
+        name: "delete_report_level",
+        help: tr_const!("Deletes the report blocks at and below a structure level with the pages they generated; fixed pages output from another project stay"),
+        params: &[LEVEL_FUNCTION, LEVEL_LOCATION],
+        run: |c, a| {
+            let level = block_level(a);
+            c.edit(|prj| delete_report_level(prj, &level))
+        },
+    },
+    CtxSpec {
         name: "move_report_column",
         help: tr_const!("Moves a shown column of a report form before another shown column; hidden columns stay hidden"),
         params: &[
@@ -110,6 +135,57 @@ fn remove_report_block(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         prj.report_blocks.remove(i);
         Ok(json!({ "removed": name }))
     })
+}
+
+const LEVEL_FUNCTION: crate::params::Param = optional("function", Kind::Str, tr_const!("Function (=) of the level, e.g. A1; its levels below (A1.P2) belong to it; empty: any"));
+const LEVEL_LOCATION: crate::params::Param = optional("location", Kind::Str, tr_const!("Location (+) of the level, e.g. CAB1; empty: any"));
+
+/// The level the arguments name (an omitted aspect: any).
+fn block_level(a: &Args) -> BlockLevel {
+    BlockLevel::new(a.str("function").unwrap_or_default(), a.str("location").unwrap_or_default())
+}
+
+fn node_json(prj: &Project, node: &report_blocks::BlockNode) -> Value {
+    let l = &node.level;
+    let description = [(Aspect::Location, &l.location), (Aspect::Function, &l.function)].into_iter().find(|(_, id)| !id.is_empty()).and_then(|(a, id)| prj.structures.entry(a, id)).map(|e| e.description.clone()).unwrap_or_default();
+    let page = |i: usize| {
+        let p = &prj.pages[i];
+        json!({ "name": p.name, "frozen": p.report.as_ref().is_some_and(|r| r.frozen.is_some()), "locked": p.locked })
+    };
+    let blocks: Vec<Value> = node
+        .blocks
+        .iter()
+        .map(|&i| {
+            let b = &prj.report_blocks[i];
+            let pages: Vec<Value> = report_blocks::report_pages(prj, Some(&b.name)).into_iter().map(page).collect();
+            json!({ "name": b.name, "kind": b.kind.as_str(), "scheme": b.scheme, "auto": b.auto, "pages": pages })
+        })
+        .collect();
+    json!({
+        "designation": l.designation(),
+        "function": l.function,
+        "location": l.location,
+        "description": description,
+        "blocks": blocks,
+        "frozen_pages": node.fixed.iter().map(|&i| page(i)).collect::<Vec<_>>(),
+        "children": node.children.iter().map(|c| node_json(prj, c)).collect::<Vec<_>>(),
+    })
+}
+
+fn list_report_tree(prj: &Project, a: &Args) -> Result<Value, String> {
+    Ok(node_json(prj, &report_blocks::block_tree(prj, &block_level(a))))
+}
+
+fn update_report_level(prj: &mut Project, level: &BlockLevel) -> Result<Value, String> {
+    let an = openecraft_analysis::builtin_analysis(prj);
+    let done = report_blocks::generate_at(prj, &an, level)?;
+    let blocks: Vec<Value> = done.blocks.iter().map(|(name, pages)| json!({ "name": name, "pages": pages })).collect();
+    Ok(json!({ "level": level.designation(), "blocks": blocks, "skipped": done.skipped }))
+}
+
+fn delete_report_level(prj: &mut Project, level: &BlockLevel) -> Result<Value, String> {
+    let (blocks, pages) = report_blocks::delete_at(prj, level)?;
+    Ok(json!({ "level": level.designation(), "blocks": blocks, "pages": pages }))
 }
 
 fn move_report_column(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
