@@ -579,3 +579,60 @@ fn a_reorder_of_others_is_not_taken_back_by_the_undo_of_the_sessions_reorder() {
     s.undo();
     assert_eq!(ids(&s), [a, c, b], "the undo does not take the other program's place back");
 }
+
+#[test]
+fn a_takeover_leaves_the_guests_unconfirmed_steps_on_other_objects_to_undo_and_redo() {
+    let (_dir, manifest) = project_folder("takeover-redo");
+    let mut first = open_folder(&manifest);
+    let mut second = open_folder(&manifest);
+    follow_first(&mut first, &mut second);
+    let names = |s: &Session| (s.prj.pages[0].name.clone(), s.prj.pages[1].name.clone());
+    let before = names(&second);
+    // Two steps on two pages and the undo of the second, all sent: the host loses power before it answers.
+    second.edit(Origin::Editor, "rename", |p| p.pages[0].name = "First".into());
+    second.edit(Origin::Editor, "rename", |p| p.pages[1].name = "Second".into());
+    second.undo();
+    second.commit(true);
+    std::thread::sleep(std::time::Duration::from_millis(100));
+    kill(first);
+    serve_until(&mut [&mut second], |s| s[0].is_host());
+    assert_eq!(names(&second), ("First".to_string(), before.1.clone()));
+    second.redo();
+    assert_eq!(names(&second), ("First".to_string(), "Second".to_string()), "the step taken back is still to redo");
+    second.undo();
+    second.undo();
+    assert_eq!(names(&second), before, "the first step is still to undo");
+}
+
+#[test]
+fn a_page_another_program_created_past_the_end_of_an_undo_state_is_not_taken_back_by_the_undo() {
+    let mut s = Session::new(demo_project(), None);
+    s.edit(Origin::Editor, "add page", |p| {
+        let id = p.new_id();
+        p.pages.push(openecraft_core::model::Page { id, name: "Mine".into(), ..Default::default() });
+    });
+    // Another program appends a page after it.
+    let n = s.prj.pages.len();
+    let page = openecraft_core::model::Page { id: 9_000_001, name: "Theirs".into(), ..Default::default() };
+    let txn = Txn::new(ClientId(9), Origin::Cli, "add page", 0, vec![Op::Typed(TypedOp::Create { at: openecraft_core::engine::object::Place { parent: PROJECT, index: n }, object: openecraft_core::engine::object::Object::Page(Box::new(page)) })]);
+    s.replay_lines(&[Line::at(1, 0, "", &txn, 0)]);
+    assert!(s.prj.pages.iter().any(|p| p.name == "Theirs"));
+    s.undo();
+    assert!(!s.prj.pages.iter().any(|p| p.name == "Mine"), "the undo takes back the session's page");
+    assert!(s.prj.pages.iter().any(|p| p.name == "Theirs"), "the undo does not take back the other program's page");
+}
+
+#[test]
+fn a_change_of_others_that_meets_another_place_puts_it_before_the_next_op_of_its_line() {
+    let mut s = Session::new(demo_project(), None);
+    let at = s.prj.pages.iter().position(|p| p.symbols.len() >= 3).unwrap();
+    let page = s.prj.pages[at].id;
+    let ids = |s: &Session| s.prj.pages[at].symbols.iter().take(3).map(|x| x.id).collect::<Vec<_>>();
+    let [a, b, c] = ids(&s)[..] else { panic!("three symbols") };
+    s.edit_ops(Origin::Editor, "reorder", vec![Op::Typed(TypedOp::Reorder { object: c, parent: page, from: 2, to: 1 })]).unwrap();
+    // Another program made c, b, a of a, b, c.
+    let ops = vec![Op::Typed(TypedOp::Reorder { object: c, parent: page, from: 2, to: 0 }), Op::Typed(TypedOp::Reorder { object: b, parent: page, from: 2, to: 1 })];
+    let txn = Txn::new(ClientId(9), Origin::Cli, "reorder", 0, ops);
+    s.replay_lines(&[Line::at(1, 0, "", &txn, 0)]);
+    assert_eq!(ids(&s), [c, b, a]);
+}

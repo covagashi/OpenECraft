@@ -270,9 +270,7 @@ impl Session {
         if project == self.prj.project {
             return false;
         }
-        let ops = engine::diff(&self.prj.project, &project).into_iter().map(engine::Op::Typed).collect();
-        let txn = Txn::new(engine::ClientId(0), engine::Origin::Editor, "reload", 0, ops);
-        self.replay_lines(&[Line::at(0, 0, "", &txn, 0)]);
+        self.replay_lines(&[diff_line(&self.prj.project, &project)]);
         if project != self.prj.project {
             self.sync(|_| project.clone());
         }
@@ -300,12 +298,10 @@ impl Session {
         let replay = |p: &Project, report: &mut engine_replay::Report| {
             let mut p = p.clone();
             for line in lines {
-                let conflicts = report.conflicts.len();
-                engine_replay::replay(&mut p, line, report);
-                for op in report.conflicts[conflicts..].iter().filter(|_| theirs).filter_map(|c| c.ours.clone()) {
-                    if p.apply_step(&[engine::Op::Typed(op)]).is_ok() {
-                        report.applied += 1;
-                    }
+                if theirs {
+                    engine_replay::replay_theirs(&mut p, line, report);
+                } else {
+                    engine_replay::replay(&mut p, line, report);
                 }
             }
             p
@@ -351,8 +347,16 @@ impl Session {
             }
             self.replayed = pending.segments().to_vec();
         }
-        // Its own: the steps before them keep their values.
-        self.replay_over_steps(&own, false);
+        // Its own, steps of the history already: only what the old host's lines put over them
+        // goes back, as one change (replayed over the states before them, they would become
+        // part of those states); the steps before them keep their values.
+        let mut mine = self.prj.project.clone();
+        for line in &own {
+            engine_replay::replay(&mut mine, line, &mut engine_replay::Report::default());
+        }
+        if mine != self.prj.project {
+            self.replay_over_steps(&[diff_line(&self.prj.project, &mine)], false);
+        }
         if let Some(journal) = &mut self.journal {
             journal.go_on_after(seen.max(pending.as_ref().map_or(0, replay::Pending::max_seq)));
             for (_, txn) in &unconfirmed {
@@ -512,6 +516,12 @@ impl Session {
         }
         self.fold_now();
     }
+}
+
+/// The ops that make `to` of `from`, as one line.
+fn diff_line(from: &Project, to: &Project) -> Line {
+    let ops = engine::diff(from, to).into_iter().map(engine::Op::Typed).collect();
+    Line::at(0, 0, "", &Txn::new(engine::ClientId(0), engine::Origin::Editor, "reload", 0, ops), 0)
 }
 
 #[cfg(test)]
