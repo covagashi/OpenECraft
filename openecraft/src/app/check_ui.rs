@@ -71,8 +71,13 @@ impl App {
             .response
             .on_disabled_hover_text(tr("The messages are not yet those of the current state of the project"));
         }
-        if let Some(run) = scoped {
-            self.session.check_scoped(&self.plugins, &run);
+        match scoped {
+            // The whole project is checked beside the window, like "Check again".
+            Some(run) if run.scope == openecraft_api::RunScope::Project && !run.completed_only => self.session.plugins_changed(),
+            Some(run) => {
+                self.session.check_scoped(&self.plugins, &run);
+            }
+            None => {}
         }
         if settings {
             self.check_ui.show_settings = true;

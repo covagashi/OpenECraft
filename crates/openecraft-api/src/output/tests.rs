@@ -108,3 +108,34 @@ fn an_export_profile_gives_the_export_its_language_parameters_and_characters() {
     openecraft_core::interchange::put_profile(&mut prj, bad).unwrap();
     assert!(run("export", Some(&mut prj), json!({ "profile": "Bad", "page": "1" }), &mut NoFiles).unwrap_err().contains("colour"));
 }
+
+/// A structure node holds the pages whose identifiers it names, also those of a level below.
+#[test]
+fn a_structure_node_holds_the_pages_of_its_identifiers() {
+    for node in ["=A1", "+L1", "=A1+L1", "++P1"] {
+        assert!(in_structure_node("=A1++P1+L1", node), "{node}");
+    }
+    assert!(in_structure_node("=A1.2+L1", "=A1"));
+    assert!(!in_structure_node("=A10+L1", "=A1"));
+    assert!(!in_structure_node("=A1+L2", "=A1+L1"));
+    assert!(!in_structure_node("", "=A1"));
+    assert!(!in_structure_node("=A1", ""));
+}
+
+/// The scope of a device is its symbols on every page; an issue of one of them is in it, one of
+/// another object is not.
+#[test]
+fn a_device_scope_holds_the_symbols_of_the_tag() {
+    let prj = demo_project();
+    let tag = prj.pages.iter().flat_map(|pg| &pg.symbols).find(|s| !s.tag.is_empty()).unwrap().tag.clone();
+    let mine: Vec<(usize, u64)> = prj.pages.iter().enumerate().flat_map(|(i, pg)| pg.symbols.iter().filter(|s| s.tag == tag).map(move |s| (i, s.id))).collect();
+    let args = json!({ "device": tag }).as_object().unwrap().clone();
+    let run = check_run_of(&prj, &Args(&args)).unwrap();
+    assert_eq!(run.scope, RunScope::Items(mine.clone()));
+    let other = prj.pages.iter().enumerate().flat_map(|(i, pg)| pg.symbols.iter().filter(|s| s.tag != tag).map(move |s| (i, s.id))).next().unwrap();
+    let issue = |target| openecraft_core::issue::Issue::plain(Severity::Warning, "x", Some(target));
+    assert!(run.covers(&issue(mine[0])));
+    assert!(!run.covers(&issue(other)));
+    let none = json!({ "device": "-NOPE" }).as_object().unwrap().clone();
+    assert!(check_run_of(&prj, &Args(&none)).is_err());
+}
