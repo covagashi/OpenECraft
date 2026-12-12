@@ -3,7 +3,7 @@
 use crate::index::{Index, Loc};
 use crate::model::{Project, SymbolInst, DEFAULT_INTERRUPTION_TEXT};
 use crate::netlist::PinRef;
-use crate::symbols::{BlockRow, Func, Prim, SymbolDef};
+use crate::symbols::{BlockRow, ContactKind, Func, Prim, SymbolDef};
 use std::cell::OnceCell;
 
 pub const PROPERTY: &str = crate::properties::CROSS_REFERENCES;
@@ -33,10 +33,10 @@ pub fn chain_direction(symbol: &SymbolInst) -> Option<bool> {
 /// Whether a function shows its cross references: `Automatic`, `Never` or `Always`
 /// (see [`Display`]); a function without a value takes its device's
 /// ([`DEVICE_DISPLAY_PROPERTY`]).
-pub const DISPLAY_PROPERTY: &str = "function.cross_reference_display";
+pub const DISPLAY_PROPERTY: &str = "function.xref_display";
 
 /// The [`DISPLAY_PROPERTY`] of every function of a device without a value of its own.
-pub const DEVICE_DISPLAY_PROPERTY: &str = "device.cross_reference_display";
+pub const DEVICE_DISPLAY_PROPERTY: &str = "device.xref_display";
 
 /// The display switch of the cross references of a function.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -101,17 +101,22 @@ pub fn aux_order(prj: &Project, tag: &str, auxs: &[Loc]) -> Vec<Loc> {
 /// The place in the device definition of each of `auxs`, if it has one.
 fn definition_places<'a>(prj: &'a Project, tag: &str, auxs: &[Loc], symbol: &dyn Fn(&Loc) -> Option<&'a SymbolInst>) -> Vec<Option<usize>> {
     let mut places = vec![None; auxs.len()];
-    if auxs.len() < 2 || prj.devices.get(tag).is_none_or(|d| d.parts.is_empty()) {
-        return places;
-    }
-    let templates = crate::parts::available_functions(prj, None, tag);
-    let functions: Vec<Option<(crate::parts::FnKind, &[String])>> =
-        auxs.iter().map(|l| symbol(l).and_then(|s| Some((crate::parts::kind_of_symbol(&s.sym)?, s.pins.as_slice())))).collect();
+    let Some(device) = prj.devices.get(tag).filter(|d| !d.parts.is_empty() && auxs.len() > 1) else { return places };
+    // The contacts the function templates of its parts define, as often as each part is there.
+    let templates: Vec<(ContactKind, Vec<String>)> = device
+        .parts
+        .iter()
+        .filter_map(|r| prj.parts.iter().find(|p| p.number == r.number).map(|p| (p, r.quantity())))
+        .flat_map(|(p, n)| (0..n).flat_map(move |_| p.functions.iter()))
+        .filter_map(|f| Some((template_contact(f.kind)?, f.pin_list())))
+        .collect();
+    let functions: Vec<Option<(ContactKind, &[String])>> =
+        auxs.iter().map(|l| symbol(l).and_then(|s| Some((prj.symbol(&s.sym)?.contact_kind()?, s.pins.as_slice())))).collect();
     let mut used = vec![false; templates.len()];
     for same_pins in [true, false] {
         for (i, f) in functions.iter().enumerate() {
             let (Some((kind, pins)), None) = (f, places[i]) else { continue };
-            let found = templates.iter().enumerate().position(|(t, f)| !used[t] && f.kind == *kind && (!same_pins || f.pin_list() == *pins));
+            let found = templates.iter().enumerate().position(|(t, (k, p))| !used[t] && k == kind && (!same_pins || p.as_slice() == *pins));
             if let Some(t) = found {
                 used[t] = true;
                 places[i] = Some(t);
@@ -119,6 +124,22 @@ fn definition_places<'a>(prj: &'a Project, tag: &str, auxs: &[Loc], symbol: &dyn
         }
     }
     places
+}
+
+/// The contact a function template of a part defines.
+fn template_contact(kind: openecraft_parts::FnKind) -> Option<ContactKind> {
+    use openecraft_parts::FnKind;
+    Some(match kind {
+        FnKind::No => ContactKind::No,
+        FnKind::Nc => ContactKind::Nc,
+        FnKind::Changeover => ContactKind::Changeover,
+        FnKind::NoOnDelay => ContactKind::NoOnDelay,
+        FnKind::NcOnDelay => ContactKind::NcOnDelay,
+        FnKind::NoOffDelay => ContactKind::NoOffDelay,
+        FnKind::NcOffDelay => ContactKind::NcOffDelay,
+        FnKind::MainContacts3 | FnKind::MainContacts4 | FnKind::MainContact => ContactKind::MainNo,
+        _ => return None,
+    })
 }
 
 /// Sort key of the connection point designations of a function: its first one, numeric

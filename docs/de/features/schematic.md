@@ -233,8 +233,8 @@ Funktionen innerhalb. *Querverweise* in der *Eigenschaftsplatzierung* einer Funk
 und im Reiter *Betriebsmittel* eines Geräts schaltet die Querverweise: *Automatisch*
 wie bisher gezeichnet, *Nie* keine, *Immer* auch die, die eine Funktion desselben
 Geräts direkt daneben schon zeigt; eine Funktion ohne eigenen Wert übernimmt den ihres
-Geräts (die Eigenschaften `function.cross_reference_display` und
-`device.cross_reference_display`). Befehle: `set_cross_references --first_only`,
+Geräts (die Eigenschaften `function.xref_display` und
+`device.xref_display`). Befehle: `set_cross_references --first_only`,
 `set_properties`.
 
 Spulen und Motorschutzrelais zeichnen ihren Kontaktspiegel unter dem Symbol, rechts

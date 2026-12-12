@@ -205,7 +205,7 @@ references* in *Property placement* of a function and in the *Device* tab of a d
 switches the references: *Automatic* as drawn so far, *Never* none, *Always* also
 those that a function of the same device right beside it shows already; a function
 without a value of its own takes its device's (the properties
-`function.cross_reference_display` and `device.cross_reference_display`). Commands:
+`function.xref_display` and `device.xref_display`). Commands:
 `set_cross_references --first_only`, `set_properties`.
 
 Coils and thermal overload relays draw their contact image below the symbol, right of

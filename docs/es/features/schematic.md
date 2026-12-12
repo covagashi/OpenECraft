@@ -234,8 +234,8 @@ columna de las funciones de dentro. *Referencias cruzadas* en *Colocación de
 propiedades* de una función y en la pestaña *Dispositivo* de un dispositivo ajusta las
 referencias: *Automático* como se dibujaba, *Nunca* ninguna, *Siempre* también las que
 ya muestra una función del mismo dispositivo justo al lado; una función sin valor
-propio toma el de su dispositivo (las propiedades `function.cross_reference_display` y
-`device.cross_reference_display`). Comandos: `set_cross_references --first_only`,
+propio toma el de su dispositivo (las propiedades `function.xref_display` y
+`device.xref_display`). Comandos: `set_cross_references --first_only`,
 `set_properties`.
 
 Las bobinas y los relés térmicos dibujan su imagen de contactos debajo del símbolo, a la

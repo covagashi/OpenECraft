@@ -234,7 +234,7 @@ l'intérieur. *Renvois* dans *Placement des propriétés* d'une fonction et dans
 *Appareil* d'un appareil règle les renvois : *Automatique* comme dessiné jusqu'ici,
 *Jamais* aucun, *Toujours* aussi ceux que montre déjà une fonction du même appareil
 juste à côté ; une fonction sans valeur propre prend celle de son appareil (les
-propriétés `function.cross_reference_display` et `device.cross_reference_display`).
+propriétés `function.xref_display` et `device.xref_display`).
 Commandes : `set_cross_references --first_only`, `set_properties`.
 
 Les bobines et les relais thermiques dessinent leur image de contacts sous le symbole, à

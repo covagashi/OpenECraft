@@ -158,9 +158,9 @@ fn plc_points_and_the_main_function_of_their_card_refer_to_each_other() {
 
 /// Main function `-K1` on page 1, its contacts (symbol key, designations, x) on page 2.
 fn contactor(contacts: &[(&str, &[&str], f32)]) -> Project {
-    let mut prj = Project::default();
-    prj.pages = vec![Page { name: "1".into(), symbols: vec![SymbolInst { id: 1, sym: "coil".into(), tag: "-K1".into(), pos: p(40., 60.), ..Default::default() }], ..Default::default() },
+    let pages = vec![Page { name: "1".into(), symbols: vec![SymbolInst { id: 1, sym: "coil".into(), tag: "-K1".into(), pos: p(40., 60.), ..Default::default() }], ..Default::default() },
         Page { name: "2".into(), ..Default::default() }];
+    let mut prj = Project { pages, ..Default::default() };
     for (i, (sym, pins, x)) in contacts.iter().enumerate() {
         prj.pages[1].symbols.push(SymbolInst { id: 10 + i as u64, sym: (*sym).into(), tag: "-K1".into(), pos: p(*x, 60.), pins: pins.iter().map(|p| p.to_string()).collect(), ..Default::default() });
     }
@@ -186,7 +186,7 @@ fn auxiliary_functions_are_ordered_by_their_designations_numeric_first() {
 
 #[test]
 fn auxiliary_functions_of_the_device_definition_come_first_in_its_order() {
-    use crate::parts::{FnKind, FunctionTemplate};
+    use openecraft_parts::{FnKind, FunctionTemplate};
     let mut prj = contactor(&[("no", &["13", "14"], 60.), ("nc", &["21", "22"], 80.), ("no", &["53", "54"], 100.), ("no", &["43", "44"], 120.)]);
     prj.parts.push(crate::model::Part { number: "K".into(), functions: vec![FunctionTemplate::new(FnKind::Coil, "A1 A2"), FunctionTemplate::new(FnKind::Nc, "21 22"), FunctionTemplate::new(FnKind::No, "53 54"), FunctionTemplate::new(FnKind::No, "13 14")], ..Default::default() });
     prj.devices.insert("-K1".into(), crate::model::DeviceData { parts: vec![crate::model::PartRef { number: "K".into(), ..Default::default() }], ..Default::default() });
@@ -254,7 +254,7 @@ fn the_display_switch_of_a_function_wins_over_its_device() {
 fn projects_saved_before_load_with_every_reference_shown() {
     let mut prj = contactor(&[("no", &["13", "14"], 60.)]);
     let json = prj.to_json();
-    assert!(!json.contains("first_only") && !json.contains("cross_reference_display"));
+    assert!(!json.contains("first_only") && !json.contains("xref_display"));
     let old = Project::from_json(&json).unwrap();
     assert!(!old.xref.first_only);
     assert_eq!(display(&old, &old.pages[1].symbols[0]), Display::Automatic);
