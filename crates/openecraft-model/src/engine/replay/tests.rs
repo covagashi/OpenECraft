@@ -151,6 +151,28 @@ fn an_object_another_program_deleted_is_a_conflict_without_an_op() {
 }
 
 #[test]
+fn an_object_placed_elsewhere_meanwhile_is_a_conflict_with_the_op_that_takes_it_to_the_lines_place() {
+    // The line puts 13 first; the project moved it to the middle meanwhile.
+    let mut p = project();
+    let s = p.pages[0].symbols.remove(2);
+    p.pages[0].symbols.insert(1, s);
+    let report = replay_all(&mut p, &[line(1, vec![TypedOp::Reorder { object: 13, parent: PAGE, from: 2, to: 0 }])]);
+    assert_eq!(p.pages[0].symbols.iter().map(|s| s.id).collect::<Vec<_>>(), [11, 13, 12], "the project keeps its own");
+    report.conflicts[0].ours.as_ref().unwrap().apply(&mut p).unwrap();
+    assert_eq!(p.pages[0].symbols.iter().map(|s| s.id).collect::<Vec<_>>(), [13, 11, 12]);
+    // The line moves 11 to another page; the project moved it to a third one meanwhile.
+    let mut p = project();
+    p.pages.extend([Page { id: 200, ..Default::default() }, Page { id: 300, ..Default::default() }]);
+    let s = p.pages[0].symbols.remove(0);
+    p.pages[2].symbols.push(s);
+    let moved = TypedOp::Move { object: 11, from: Place { parent: PAGE, index: 0 }, to: Place { parent: 200, index: 0 } };
+    let report = replay_all(&mut p, &[line(1, vec![moved])]);
+    assert_eq!(report.conflicts.len(), 1);
+    report.conflicts[0].ours.as_ref().unwrap().apply(&mut p).unwrap();
+    assert_eq!((p.pages[1].symbols.iter().map(|s| s.id).collect::<Vec<_>>(), p.pages[2].symbols.len()), (vec![11], 0));
+}
+
+#[test]
 fn a_setting_is_merged_by_its_properties() {
     let mut before = project();
     before.pages[0].name = "1".into();

@@ -282,9 +282,17 @@ impl Session {
     /// Applies `lines` (changes of others) to the project and its undo and redo steps by the
     /// rule of the final values ([`engine_replay`]); what they did to the project. A change
     /// that meets another value (a state before a step of this session that the change
-    /// overwrote) puts its value there all the same: the step is left without a change,
-    /// and no undo takes the change back.
+    /// overwrote) puts its value there all the same, where the conflict has an op that puts
+    /// it ([`engine_replay::Conflict::ours`]; not for a renamed device or structure level,
+    /// nor for an object that is gone there): the step is left without that change, and no
+    /// undo takes the change back.
     fn replay_lines(&mut self, lines: &[Line]) -> engine_replay::Report {
+        self.replay_over_steps(lines, true)
+    }
+
+    /// [`Session::replay_lines`]; with `theirs` false a state that holds another value keeps
+    /// it (the session's own transactions replayed: its earlier steps keep their values).
+    fn replay_over_steps(&mut self, lines: &[Line], theirs: bool) -> engine_replay::Report {
         let mut report = engine_replay::Report::default();
         if lines.is_empty() {
             return report;
@@ -294,7 +302,7 @@ impl Session {
             for line in lines {
                 let conflicts = report.conflicts.len();
                 engine_replay::replay(&mut p, line, report);
-                for op in report.conflicts[conflicts..].iter().filter_map(|c| c.ours.clone()) {
+                for op in report.conflicts[conflicts..].iter().filter(|_| theirs).filter_map(|c| c.ours.clone()) {
                     if p.apply_step(&[engine::Op::Typed(op)]).is_ok() {
                         report.applied += 1;
                     }
@@ -343,7 +351,8 @@ impl Session {
             }
             self.replayed = pending.segments().to_vec();
         }
-        self.replay_lines(&own);
+        // Its own: the steps before them keep their values.
+        self.replay_over_steps(&own, false);
         if let Some(journal) = &mut self.journal {
             journal.go_on_after(seen.max(pending.as_ref().map_or(0, replay::Pending::max_seq)));
             for (_, txn) in &unconfirmed {

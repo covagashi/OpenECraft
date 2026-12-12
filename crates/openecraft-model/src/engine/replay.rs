@@ -15,7 +15,7 @@ use serde_json::Value as Json;
 use crate::model::Project;
 
 use super::journal::{Line, LineOp};
-use super::object::{find, id_count, TypedOp};
+use super::object::{find, id_count, Place, TypedOp};
 use super::op::{on_page, Op};
 
 /// A change of a line that the project holds otherwise: what it addresses, the property and
@@ -99,6 +99,15 @@ pub fn replay(p: &mut Project, line: &Line, report: &mut Report) {
     }
 }
 
+/// The op that takes `object` from where it is (`at`) to `to`: a reorder within its parent, a move otherwise.
+fn relocate(object: u64, at: Place, to: Place) -> TypedOp {
+    if at.parent == to.parent {
+        TypedOp::Reorder { object, parent: to.parent, from: at.index, to: to.index }
+    } else {
+        TypedOp::Move { object, from: at, to }
+    }
+}
+
 /// Applies `op`; an op that does not apply (a place that is gone, an id held twice) is a conflict without an op.
 fn put(p: &mut Project, op: &TypedOp, target: &str) -> Outcome {
     match op.apply(p) {
@@ -155,7 +164,8 @@ fn replay_op(p: &mut Project, op: &TypedOp) -> Outcome {
             match find(p, *object) {
                 Some((at, _)) if at == *to => Outcome::Already,
                 Some((at, _)) if at == *from => put(p, op, &target),
-                _ => Outcome::Conflict(target, "place".into(), None),
+                Some((at, _)) => Outcome::Conflict(target, "place".into(), Some(relocate(*object, at, *to))),
+                None => Outcome::Conflict(target, "place".into(), None),
             }
         }
         TypedOp::Reorder { object, parent, from, to } => {
@@ -163,7 +173,8 @@ fn replay_op(p: &mut Project, op: &TypedOp) -> Outcome {
             match find(p, *object) {
                 Some((at, _)) if at.parent == *parent && at.index == *to => Outcome::Already,
                 Some((at, _)) if at.parent == *parent && at.index == *from => put(p, op, &target),
-                _ => Outcome::Conflict(target, "place".into(), None),
+                Some((at, _)) => Outcome::Conflict(target, "place".into(), Some(relocate(*object, at, Place { parent: *parent, index: *to }))),
+                None => Outcome::Conflict(target, "place".into(), None),
             }
         }
         TypedOp::Device { tag, before, after } => {
