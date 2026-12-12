@@ -1,0 +1,1 @@
+- **Parts placed with your own symbol:** `place_part` takes as `variant` any symbol of the project, such as one imported from KiCad, whose connection points are those of a function of the part. A symbol that does not fit is refused with its connection points and those of the part, an unknown key with its name, instead of "Part … has no function with a symbol".

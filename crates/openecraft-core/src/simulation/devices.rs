@@ -307,16 +307,29 @@ pub fn semiconductors(_: &Project, s: &SymbolInst, def: &SymbolDef) -> Option<Sh
     }
 }
 
+/// Links between the pairs of connection points the function definition of the symbol
+/// declares the current passes through (a direct energy meter).
+fn declared_links(prj: &Project, s: &SymbolInst, def: &SymbolDef) -> Vec<Path> {
+    (0..def.pins.len()).filter_map(|a| crate::sizing::declared_partner(prj, s, a).filter(|&b| a < b).map(|b| Path::Link { a, b })).collect()
+}
+
 /// Devices the current only passes: frequency converters and soft starters in their
-/// main circuit, current transformers and meters.
+/// main circuit, current transformers, meters and generic functions whose definition
+/// declares pairs of connection points the current passes through.
 pub fn passing(prj: &Project, s: &SymbolInst, def: &SymbolDef) -> Option<Shape> {
     use FnKind as K;
+    // The definition of the symbol, not its kind (`kind_of` leaves generic ones out), as the calculations read it.
+    if let Some(d) = crate::functions::of_symbol(prj, s).filter(|d| crate::functions::passes_through(d.kind)) {
+        let declared = declared_links(prj, s, def);
+        if !declared.is_empty() {
+            return Shape::new(d.kind, declared, Drive::None).usable();
+        }
+    }
     let kind = main_kind(prj, s, def)?;
     match kind {
         K::FrequencyConverter | K::SoftStarter => Shape::new(kind, links(def), Drive::None),
         K::CurrentTransformer if def.pins.len() >= 2 => Shape::new(kind, vec![Path::Link { a: 0, b: 1 }], Drive::None),
         K::Meter if s.sym.starts_with("ammeter") => Shape::new(kind, vec![Path::Link { a: 0, b: 1 }], Drive::None),
-        K::Meter if s.sym == "kwh3" => Shape::new(kind, links(def), Drive::None),
         _ => return None,
     }
     .usable()

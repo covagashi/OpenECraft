@@ -358,21 +358,22 @@ impl Plugins {
             }
             return Err(reason);
         }
+        // A plain command (`Registry::command`) changed the project in place: its step is the typed ops of what it did with
+        // its fixups (`engine::diff`; where old files repeat ids, the pages are set whole, as on a copy).
+        let ops = ops.unwrap_or_else(|| openecraft_core::engine::diff(history.committed(), prj).into_iter().map(openecraft_core::engine::Op::Typed).collect());
+        let undo: Vec<_> = ops.iter().rev().map(openecraft_core::engine::Op::inverse).collect();
         let own = std::mem::replace(&mut history.origin, origin);
-        match ops {
-            Some(ops) => {
-                // The ops do not fit the committed project when an edit is still pending: commit the working copy whole, so nothing is lost.
-                // That patch holds the pending edit, not the command's own change, so it is no breach of TYPED.
-                if !history.track_ops(prj, ops, &command.name) {
-                    history.set_typed(&[]);
-                    history.track_as(prj, true, &command.name);
-                    history.set_typed(crate::builtin::TYPED);
-                }
-                true
-            }
-            None => history.track_as(prj, true, &command.name),
-        };
+        let done = ops.is_empty() || history.track_ops(prj, ops, &command.name);
         history.origin = own;
+        // The ops do not fit the committed project (an edit still pending, which the front ends commit first): the
+        // command is taken back, so that no change is left without a step.
+        if !done {
+            match before {
+                Some(before) => *prj = before,
+                None => prj.apply_step(&undo).map_err(|e| e.to_string())?,
+            }
+            return Err(openecraft_i18n::tr("The change could not be made an undo step and was not made").to_string());
+        }
         Ok((value, kept))
     }
 
@@ -384,11 +385,14 @@ impl Plugins {
         let (result, ops) = match &command.ctx {
             Some(body) => {
                 let mut ctx = Ctx::new(prj);
+                let start_next = |p: &mut Project, (pages, date): (&[u64], &str)| {
+                    let author = p.info.creator.clone();
+                    openecraft_core::revision::start_next(p, pages, date, &author).map(|_| ())
+                };
+                // A command that is no typed one (an external plugin's) starts the revision where old files repeat ids too.
                 let mut result = match start {
-                    Some((pages, date)) => ctx.edit(|p| {
-                        let author = p.info.creator.clone();
-                        openecraft_core::revision::start_next(p, pages, date, &author).map(|_| ())
-                    }),
+                    Some(start) if crate::builtin::TYPED.contains(&command.name.as_str()) => ctx.edit(|p| start_next(p, start)),
+                    Some(start) => edit_copy(&mut ctx, |p| start_next(p, start)),
                     None => Ok(()),
                 }
                 .and_then(|()| body(&mut ctx, &Args(args)));
@@ -406,7 +410,9 @@ impl Plugins {
                     if named.is_some() {
                         ctx.beside_pages();
                     }
-                    let _ = ctx.edit(|p| {
+                    // Where old files repeat ids the fixups cannot be typed ops: they are left to `run_txn`, which runs them on the
+                    // project, and the step takes them as what differs beyond the ops.
+                    let edited = ctx.edit(|p| {
                         let kept = if named.is_some() { Vec::new() } else { openecraft_core::structure_boxes::follow(p, before) };
                         let glands = openecraft_core::routing3d::glands::follow(p, before, named.as_deref());
                         // An identifier the renamed devices no longer use is dropped in this step, not in the next one.
@@ -419,7 +425,9 @@ impl Plugins {
                         done = Some((kept, glands));
                         Ok(())
                     });
-                    fixups = done;
+                    if edited.is_ok() {
+                        fixups = done;
+                    }
                 }
                 // A command that failed takes its ops back, so that the project is as it was.
                 if result.is_err() {
@@ -506,6 +514,18 @@ fn checks_until<'a>(queries: Option<&mut CheckQueries>, checks: impl IntoIterato
         })
     });
     Some(openecraft_core::checks::apply_settings(prj, labelled.collect()))
+}
+
+/// Changes the project of `ctx` by `f` on a copy and records what it did as typed ops (`engine::diff`), where old files
+/// repeat ids with the pages, device rows or parts set whole: for the body of a command that is no typed one (an external
+/// plugin's), which `Ctx::edit` would refuse there. A failing `f` changes nothing.
+pub(crate) fn edit_copy<R>(ctx: &mut Ctx, f: impl FnOnce(&mut Project) -> Result<R, String>) -> Result<R, String> {
+    let mut next = ctx.project().clone();
+    let r = f(&mut next)?;
+    for op in openecraft_core::engine::diff(ctx.project(), &next) {
+        ctx.apply(op)?;
+    }
+    Ok(r)
 }
 
 #[cfg(test)]

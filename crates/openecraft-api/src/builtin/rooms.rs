@@ -199,7 +199,7 @@ const OPENS: &str = tr_const!("Doors and windows: left_in (default, hinged left 
 
 const FACE: &str = tr_const!("wall1, wall2, …, inner1a, inner1b, … (as listed by list_rooms), ceiling or floor; outside1, outside2, … (the outside of a wall) or rooftop");
 
-fn room_index(prj: &Project, name: &str) -> Result<usize, String> {
+pub(crate) fn room_index(prj: &Project, name: &str) -> Result<usize, String> {
     let i = enclosure_index(prj, name)?;
     if !prj.layout.enclosures[i].is_room() {
         return Err(tr_fmt!("{} is not a room", name));

@@ -239,3 +239,14 @@ páginas viene de una norma más abajo en la lista que la
 primera que tiene elementos de su tipo, para que no se tome por error un marco de una norma
 inferior; un elemento fijado a una norma (`pin_library_item`), también a General, es
 intencionado y no se notifica.
+
+**Legibilidad** (comprobación `readability`, *Legibilidad de las páginas*): las páginas
+de esquema, de vista general y de gráficos se dibujan como se imprimen, una a una, y la
+comprobación avisa donde un texto de un elemento se superpone a un texto de otro (dos
+bloques de identificador) o está sobre una conexión, una línea o el gráfico de otro
+símbolo. Los textos se miden con los anchos de la exportación PDF, de la línea base a la
+altura de las mayúsculas. Los textos y las líneas de un mismo elemento nunca cuentan
+unos contra otros: un símbolo dibuja las designaciones de sus puntos de conexión junto a
+sus conexiones y sus textos dentro de él a propósito. El mensaje nombra el elemento (su
+identificador o su texto) y aquello con lo que choca: un texto, un símbolo, un cable
+por su número o una línea por su posición; un clic selecciona el elemento.

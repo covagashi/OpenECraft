@@ -264,7 +264,7 @@ impl MountingUi {
         actions
     }
 
-    /// The current item in large print with its actions, above the 3D view; gives the clicks
+    /// The current item under a heading with its actions, above the 3D view; gives the clicks
     /// that change the project.
     pub fn workbench(&mut self, ui: &mut egui::Ui, prj: &Project, an: &Analysis, panel: &mut PanelUi) -> Vec<Action> {
         touch_spacing(ui);
@@ -284,25 +284,24 @@ impl MountingUi {
         egui::Frame::group(ui.style()).inner_margin(12.0).show(ui, |ui| {
             ui.set_width(ui.available_width());
             ui.horizontal(|ui| {
-                ui.label(RichText::new(mounting::item_title(&it)).size(26.0).strong());
+                ui.label(RichText::new(mounting::item_title(&it)).heading().strong());
                 let (sym, color) = icon(s.status);
-                ui.label(RichText::new(format!("{sym} {}", s.status.title())).size(18.0).color(color));
+                ui.label(RichText::new(format!("{sym} {}", s.status.title())).color(color));
                 crate::wiring_ui::details_toggle(ui, &mut self.details_hidden);
             });
             if self.details_hidden {
                 return;
             }
             ui.horizontal_wrapped(|ui| {
-                let big = |t: String| RichText::new(t).size(18.0);
-                ui.label(big(format!("{enclosure} · {}", s.phase.title())));
+                ui.label(format!("{enclosure} · {}", s.phase.title()));
                 ui.separator();
                 if !it.part.is_empty() {
-                    ui.label(big(tr_fmt!("Part {}", it.part)));
+                    ui.label(tr_fmt!("Part {}", it.part));
                     ui.separator();
                 }
-                ui.label(big(tr_fmt!("Position X {} mm, Y {} mm", format!("{:.0}", it.x), format!("{:.0}", it.y))));
+                ui.label(tr_fmt!("Position X {} mm, Y {} mm", format!("{:.0}", it.x), format!("{:.0}", it.y)));
                 ui.separator();
-                ui.label(big(tr_fmt!("Size {} × {} mm", format!("{:.0}", it.w), format!("{:.0}", it.h))));
+                ui.label(tr_fmt!("Size {} × {} mm", format!("{:.0}", it.w), format!("{:.0}", it.h)));
             });
             if s.status == Status::Changed {
                 if let Some(m) = mounting::mark_of(prj, it.id) {
@@ -314,26 +313,25 @@ impl MountingUi {
                 }
             }
             ui.horizontal_wrapped(|ui| {
-                let big = |t: &str| RichText::new(t).size(20.0);
                 let mark = |mark: Option<Mark>, note: &str, advance: bool| Action::Mark { id: s.id, mark, note: note.to_string(), advance };
-                if ui.add(egui::Button::new(big(tr("✔ Mounted"))).fill(crate::style::ok()).min_size(vec2(160.0, 52.0))).clicked() {
+                if ui.add(egui::Button::new(tr("✔ Mounted")).fill(crate::style::ok())).clicked() {
                     actions.push(mark(Some(Mark::Done), &self.note, true));
                 }
-                if ui.add(egui::Button::new(big(tr("⚠ Problem"))).min_size(vec2(130.0, 52.0))).on_hover_text(tr("Mark as not mountable; describe the problem in the note")).clicked() {
+                if ui.add(egui::Button::new(tr("⚠ Problem"))).on_hover_text(tr("Mark as not mountable; describe the problem in the note")).clicked() {
                     actions.push(mark(Some(Mark::Problem), &self.note, true));
                 }
-                if s.status != Status::Open && ui.add(egui::Button::new(big(tr("Reset"))).min_size(vec2(100.0, 52.0))).on_hover_text(tr("Mark as open")).clicked() {
+                if s.status != Status::Open && ui.add(egui::Button::new(tr("Reset"))).on_hover_text(tr("Mark as open")).clicked() {
                     actions.push(mark(None, "", false));
                 }
                 let n = steps.len();
                 if n > 1 {
-                    if ui.add(egui::Button::new(big("◀")).min_size(vec2(60.0, 52.0))).on_hover_text(tr("Previous item")).clicked() {
+                    if ui.add(egui::Button::new("◀")).on_hover_text(tr("Previous item")).clicked() {
                         self.select(prj, panel, &steps[(at + n - 1) % n]);
                     }
-                    if ui.add(egui::Button::new(big("▶")).min_size(vec2(60.0, 52.0))).on_hover_text(tr("Next item")).clicked() {
+                    if ui.add(egui::Button::new("▶")).on_hover_text(tr("Next item")).clicked() {
                         self.select(prj, panel, &steps[(at + 1) % n]);
                     }
-                    ui.label(RichText::new(format!("{} / {n}", at + 1)).size(18.0));
+                    ui.label(format!("{} / {n}", at + 1));
                 }
             });
             ui.horizontal(|ui| {

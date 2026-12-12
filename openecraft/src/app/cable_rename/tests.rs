@@ -91,7 +91,7 @@ fn live_http_multiuser_rename_is_atomic_and_preserves_other_users_changes() {
 
     // Alice has an older snapshot and does not yet know Bob holds page 2.
     bob.remote.lock(vec![Target::Page(2)]); live_idle(&mut bob, &b);
-    bob.session.prj.legacy_mut().pages[1].description = "Bob's concurrent page edit".into();
+    bob.session.prj.test_edit().pages[1].description = "Bob's concurrent page edit".into();
     bob.session.commit(true);
     bob.save_remote(Vec::new()); live_idle(&mut bob, &b);
     let before = alice.session.prj.clone();
@@ -213,7 +213,7 @@ fn rename_updates_both_pages_and_survives_undo_redo_and_file_roundtrip() {
     let before = session.prj.clone();
     let mut draft = Draft::new(&session.prj.cables[0]);
     draft.text = " -4W1 ".into();
-    *session.prj.legacy_mut() = draft.prepare(&session.prj).unwrap();
+    *session.prj.test_edit() = draft.prepare(&session.prj).unwrap();
     assert!(session.commit(true));
     let after = session.prj.clone();
     for (i, page) in after.pages.iter().enumerate() {

@@ -4,6 +4,7 @@
 
 use crate::studio::Studio;
 use openecraft_canvas::simulation::reading_ui;
+use openecraft_core::engine::{CopyOnWrite, Origin};
 use openecraft_i18n::tr;
 use openecraft_shell::{shortcuts, style};
 
@@ -58,16 +59,35 @@ pub fn show(ui: &mut egui::Ui, kind: Kind, studio: &mut Studio, gl: bool) {
                 studio.panel.gpu_3d = gl;
                 studio.panel.keys_active = true;
                 let s = &mut studio.session;
-                let prj = s.prj.legacy_mut();
-                studio.panel.canvas(ui, prj, &s.analysis, &studio.parts);
-                // The context menus only ask for Delete completely.
-                studio.panel.run_delete_request(prj);
+                let mut prj = CopyOnWrite::new(&s.prj);
+                studio.panel.canvas_on(ui, &mut prj, &s.analysis, &studio.parts);
+                let ops = prj.ops();
+                if let Err(e) = s.apply_typed(ops) {
+                    studio.panel.status = e.to_string();
+                }
+                // The context menus only ask for Delete completely: the step of the editor's command.
+                if studio.panel.take_delete_request() {
+                    delete_completely(s, &mut studio.panel);
+                }
             }
         }
     });
     let idle = !ctx.input(|i| i.pointer.any_down()) && ctx.memory(|m| m.focused().is_none());
     if studio.session.commit(idle && !studio.editor.busy() && !studio.panel.busy()) {
         studio.repaint();
+    }
+}
+
+/// Delete completely of the layout's context menus, as one undo step (`delete_layout_completely`, as in the
+/// editor); its status line says what was deleted, or why nothing was.
+fn delete_completely(s: &mut openecraft_session::session::Session, panel: &mut openecraft_canvas::panel_ui::PanelUi) {
+    let step = s.edit_typed(Origin::Editor, "delete_layout_completely", |prj| {
+        let mut next = prj.clone();
+        panel.delete_selection_completely(&mut next);
+        Ok(openecraft_core::engine::diff(prj, &next))
+    });
+    if let Err(e) = step {
+        panel.status = e;
     }
 }
 
@@ -82,10 +102,18 @@ fn schematic(ui: &mut egui::Ui, studio: &mut Studio) {
     let s = &mut studio.session;
     studio.editor.keys_active = true;
     let index = std::mem::take(&mut s.index);
-    let out = studio.editor.ui(ui, s.prj.legacy_mut(), s.page, &index, &s.analysis);
+    // As in the editor: a frame that writes the page gives its change as an edit that stays open.
+    let mut prj = CopyOnWrite::with_copy(&s.prj, studio.page_copy.take(&s.prj));
+    let out = studio.editor.ui(ui, &mut prj, s.page, &index, &s.analysis);
+    let ops = prj.ops();
+    let copy = prj.into_copy().filter(|_| studio.editor.busy());
     s.index = index;
     if let Some(message) = out.message {
         studio.message = message;
+    }
+    match s.apply_typed(ops) {
+        Ok(()) => studio.page_copy.keep(&s.prj, copy),
+        Err(e) => studio.message = e.to_string(),
     }
     if let Some(url) = out.open_url {
         ui.ctx().open_url(egui::OpenUrl::new_tab(url));

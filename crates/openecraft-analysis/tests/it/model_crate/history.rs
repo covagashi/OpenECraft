@@ -12,7 +12,7 @@ fn steps_are_counted_for_the_undo_list() {
     assert_eq!((h.undo_steps(), h.redo_steps()), (0, 0));
     for name in ["A", "B", "C"] {
         prj.info.name = name.into();
-        h.track(&prj, true);
+        super::commit(&mut h, &prj);
     }
     assert_eq!(h.undo_steps(), 3);
     h.undo(&mut prj);
@@ -26,11 +26,10 @@ fn undo_redo_roundtrip() {
     let mut prj = Project::default();
     let mut h = History::new(&prj);
     prj.info.name = "A".into();
-    h.track(&prj, false);
     assert!(!h.can_undo());
-    h.track(&prj, true);
+    super::commit(&mut h, &prj);
     prj.info.name = "B".into();
-    h.track(&prj, true);
+    super::commit(&mut h, &prj);
     h.undo(&mut prj);
     assert_eq!(prj.info.name, "A");
     h.redo(&mut prj);
@@ -43,11 +42,11 @@ fn rebase_drops_the_steps_it_leaves_without_a_change() {
     let first = prj.info.name.clone();
     let mut h = History::new(&prj);
     prj.info.name = "A".into();
-    h.track(&prj, true);
+    super::commit(&mut h, &prj);
     prj.info.company = "mine".into();
-    h.track(&prj, true);
+    super::commit(&mut h, &prj);
     prj.info.name = "B".into();
-    h.track(&prj, true);
+    super::commit(&mut h, &prj);
     h.undo(&mut prj);
     assert_eq!((h.undo_steps(), h.redo_steps()), (2, 1));
     // The server refuses the company: the step that set it changes nothing any more.
@@ -71,9 +70,9 @@ fn rebase_changes_all_steps() {
     let mut prj = Project::default();
     let mut h = History::new(&prj);
     prj.info.name = "A".into();
-    h.track(&prj, true);
+    super::commit(&mut h, &prj);
     prj.info.name = "B".into();
-    h.track(&prj, true);
+    super::commit(&mut h, &prj);
     let rev = h.rev;
     h.rebase(&mut prj, |p| {
         let mut p = p.clone();
@@ -97,8 +96,8 @@ fn undo_and_redo_bring_back_the_id_of_a_state() {
     let mut h = History::new(&prj);
     let start = h.state();
     prj.info.name = "A".into();
-    assert!(h.track(&prj, true));
-    assert!(!h.track(&prj, true), "nothing new to commit");
+    assert!(super::commit(&mut h, &prj));
+    assert!(!super::commit(&mut h, &prj), "nothing new to commit");
     let a = h.state();
     assert_ne!(a, start);
     h.undo(&mut prj);
@@ -108,7 +107,7 @@ fn undo_and_redo_bring_back_the_id_of_a_state() {
     // A new change after undo is a new state, not the one undone.
     h.undo(&mut prj);
     prj.info.name = "B".into();
-    h.track(&prj, true);
+    super::commit(&mut h, &prj);
     assert!(h.state() != a && h.state() != start);
     h.rebase(&mut prj, |p| p.clone());
     let rebased = h.state();
@@ -126,11 +125,11 @@ fn log_records_client_front_end_and_time_of_each_step() {
     h.origin = Origin::Mcp;
     h.time_ms = 1234;
     prj.info.name = "A".into();
-    h.track(&prj, true);
+    super::commit(&mut h, &prj);
     h.origin = Origin::Editor;
     h.time_ms = 2000;
     prj.info.name = "B".into();
-    h.track(&prj, true);
+    super::commit(&mut h, &prj);
     h.undo(&mut prj);
     let e = h.log().entries();
     assert_eq!(e.len(), 3);
@@ -140,11 +139,29 @@ fn log_records_client_front_end_and_time_of_each_step() {
 }
 
 #[test]
+fn the_next_steps_of_undo_and_redo_tell_who_made_them() {
+    let mut prj = Project::default();
+    let mut h = History::new(&prj);
+    assert!(h.next_undo().is_none() && h.next_redo().is_none());
+    h.origin = Origin::Mcp;
+    prj.info.name = "A".into();
+    let ops = openecraft_core::engine::diff(h.committed(), &prj).into_iter().map(Op::Typed).collect();
+    assert!(h.track_ops(&prj, ops, "set_project_info"));
+    h.origin = Origin::Editor;
+    prj.info.name = "B".into();
+    assert!(super::commit(&mut h, &prj));
+    assert_eq!(h.next_undo().map(|t| t.origin), Some(Origin::Editor));
+    h.undo(&mut prj);
+    assert_eq!(h.next_redo().map(|t| t.origin), Some(Origin::Editor));
+    assert_eq!(h.next_undo().map(|t| (t.origin, t.command.as_str())), Some((Origin::Mcp, "set_project_info")));
+}
+
+#[test]
 fn rebase_is_logged_and_is_no_undo_step() {
     let mut prj = Project::default();
     let mut h = History::new(&prj);
     prj.info.name = "A".into();
-    h.track(&prj, true);
+    super::commit(&mut h, &prj);
     h.rebase(&mut prj, |p| {
         let mut p = p.clone();
         p.info.company = "x".into();
@@ -163,7 +180,7 @@ fn steps_are_capped_at_200_and_the_log_is_bounded() {
     let mut h = History::new(&prj);
     for i in 0..450 {
         prj.info.name = i.to_string();
-        h.track(&prj, true);
+        super::commit(&mut h, &prj);
     }
     assert_eq!(h.undo_steps(), 200);
     assert_eq!(h.log().len(), 400);
@@ -177,7 +194,7 @@ fn undo_keeps_the_id_floor_of_the_project() {
     let mut h = History::new(&prj);
     prj.id_floor.0 = 99;
     prj.info.name = "A".into();
-    h.track(&prj, true);
+    super::commit(&mut h, &prj);
     h.undo(&mut prj);
     assert_eq!(prj.id_floor.0, 99);
 }
@@ -188,7 +205,7 @@ fn undo_and_redo_keep_the_log_bounded() {
     let mut h = History::new(&prj);
     for i in 0..3 {
         prj.info.name = i.to_string();
-        h.track(&prj, true);
+        super::commit(&mut h, &prj);
     }
     for _ in 0..500 {
         h.undo(&mut prj);
@@ -212,7 +229,7 @@ impl Snapshots {
         Snapshots { undo: Vec::new(), redo: Vec::new(), committed: prj.clone(), state: 1, next_state: 2, rev: 1 }
     }
 
-    fn track(&mut self, prj: &Project) {
+    fn step(&mut self, prj: &Project) {
         if *prj == self.committed {
             return;
         }
@@ -284,8 +301,8 @@ fn behaves_like_the_snapshot_history_on_a_recorded_session() {
             0..=4 => {
                 edit(&mut a, step);
                 edit(&mut b, step);
-                new.track(&a, true);
-                old.track(&b);
+                super::commit(&mut new, &a);
+                old.step(&b);
             }
             5 | 6 => {
                 new.undo(&mut a);
@@ -323,7 +340,7 @@ fn a_commit_costs_about_a_clone_and_a_comparison() {
     let t = Instant::now();
     for i in 0..n {
         prj.pages[i % 120].description = format!("edit {i}");
-        h.track(&prj, true);
+        super::commit(&mut h, &prj);
     }
     let engine = t.elapsed();
     let t = Instant::now();
@@ -343,7 +360,7 @@ fn replacing_the_project_clears_undo_and_logs_one_entry() {
     let mut prj = Project::default();
     let mut h = History::new(&prj);
     prj.info.name = "A".into();
-    h.track(&prj, true);
+    super::commit(&mut h, &prj);
     h.undo(&mut prj);
     let (rev, state) = (h.rev, h.state());
     let mut other = Project::default();
@@ -491,37 +508,18 @@ fn a_known_commit_that_sets_a_field_naming_devices_compares_the_device_tables() 
 }
 
 #[test]
-fn an_amended_change_is_undone_with_the_step_before() {
-    let mut prj = Project::default();
-    let mut h = History::new(&prj);
-    let saved = h.state();
-    prj.info.name = "A".into();
-    h.track(&prj, true);
-    let rev = h.rev;
-    prj.info.description = "follows from A".into();
-    h.amend(&prj);
-    assert_eq!(h.undo_steps(), 1, "no step of its own");
-    assert!(h.rev > rev && h.state() != saved);
-    assert!(!h.track(&prj, true), "nothing left to commit");
-    h.undo(&mut prj);
-    assert_eq!(prj.info, Project::default().info, "the change and what followed from it");
-    h.redo(&mut prj);
-    assert_eq!(prj.info.description, "follows from A");
-}
-
-#[test]
 fn a_joined_step_is_undone_with_the_step_before() {
     let mut prj = Project::default();
     let mut h = History::new(&prj);
     prj.info.name = "A".into();
-    h.track(&prj, true);
+    super::commit(&mut h, &prj);
     h.join_last();
     assert_eq!(h.undo_steps(), 1, "one step: nothing to join");
     let a = prj.clone();
     prj.info.name = "B".into();
-    h.track(&prj, true);
+    super::commit(&mut h, &prj);
     prj.info.description = "follows from B".into();
-    h.track(&prj, true);
+    super::commit(&mut h, &prj);
     h.join_last();
     assert_eq!(h.undo_steps(), 2, "B and what followed from it are one step");
     let after = prj.clone();
@@ -551,7 +549,7 @@ fn a_step_that_swaps_two_device_tags_is_undone_and_redone() {
     openecraft_core::ops::rename_device(&mut prj, "-TMP", "-F1");
     // Typed ops, no field set whole.
     assert!(!openecraft_core::engine::diff(&before, &prj).iter().any(|o| o.is_whole_objects()));
-    assert!(h.track(&prj, true));
+    assert!(super::commit(&mut h, &prj));
     let swapped = prj.clone();
     let c = h.committed();
     assert_eq!((c.names["-K1"], c.names["-F1"]), (f1, k1));
@@ -576,7 +574,7 @@ fn a_step_that_renames_a_device_to_the_old_tag_of_another_is_undone_and_redone()
     let tags = |p: &Project| p.pages.iter().flat_map(|pg| &pg.symbols).map(|s| (s.id, s.tag.clone(), s.device.0)).collect::<Vec<_>>();
     openecraft_core::ops::rename_device(&mut prj, "-F1", "-F9");
     openecraft_core::ops::rename_device(&mut prj, "-K1", "-F1");
-    assert!(h.track(&prj, true));
+    assert!(super::commit(&mut h, &prj));
     let renamed = prj.clone();
     assert_eq!(tags(h.committed()), tags(&renamed));
     h.undo(&mut prj);
@@ -606,7 +604,7 @@ fn a_renumbering_of_many_devices_in_one_step_binds_every_symbol_and_is_undone() 
         openecraft_core::ops::rename_device(&mut prj, &format!("-TMP{i}"), &shown[shown.len() - 1 - i]);
     }
     assert!(shown.iter().zip(ids.iter().rev()).all(|(t, id)| prj.names[t.as_str()] == *id));
-    assert!(h.track(&prj, true));
+    assert!(super::commit(&mut h, &prj));
     let renumbered = prj.clone();
     assert_eq!(tags(h.committed()), tags(&renumbered));
     h.undo(&mut prj);
@@ -622,14 +620,15 @@ fn undo_of_another_clients_step_under_a_protection_is_refused() {
     let mut prj = openecraft_core::sample::demo_project();
     let mut h = History::new(&prj);
     prj.pages[0].name.push_str(" (edited)");
-    assert!(h.track(&prj, true));
+    assert!(super::commit(&mut h, &prj));
     let edited = prj.clone();
     // Another client protects the page: the protection is in the committed project, not in this client's steps.
     let id = prj.pages[0].id;
     prj.protection.objects.insert(id, Source::Manual);
     let me = h.client;
     h.client = ClientId(7);
-    assert!(h.track_as(&prj, true, SET_PROTECTION));
+    let ops = openecraft_core::engine::diff(h.committed(), &prj).into_iter().map(Op::Typed).collect();
+    assert!(h.track_ops(&prj, ops, SET_PROTECTION));
     h.client = me;
     let reason = h.undo(&mut prj);
     assert!(reason.is_some_and(|r| r.contains("protected")));

@@ -8,6 +8,8 @@
 //! the turning handle of a selected item in the flat views. [`view_history`] keeps the
 //! views of the page editor for View › History › View back and View forward;
 //! [`key_cursor`] the keyboard cursor the arrow keys move over a page.
+//! [`lighting_ui`] is the lighting view: the rooms of a level with the calculated light
+//! as a map.
 
 #![cfg_attr(not(test), warn(clippy::too_many_lines))]
 
@@ -16,6 +18,7 @@ pub mod editor;
 pub mod handles;
 pub mod jobs;
 pub mod key_cursor;
+pub mod lighting_ui;
 pub mod page_grid;
 pub mod panel_ui;
 #[cfg(test)]

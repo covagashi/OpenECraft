@@ -65,6 +65,7 @@ Generate from function template	Створити із шаблону функц�
 Group by	Групувати за
 Hides this form and takes a screenshot of the window as it is now	Ховає цю форму й робить знімок вікна в його теперішньому вигляді
 Identifying letter of devices using this part (K, Q, S …)	Літерний код пристроїв із цим виробом (K, Q, S …)
+Import LDT / IES…	Імпорт LDT / IES…
 Import STL / OBJ / STEP / IGES / IFC / JT…	Імпортувати STL / OBJ / STEP / IGES / IFC / JT…
 Import SVG…	Імпортувати SVG…
 Import its model…	Імпортувати її модель…
@@ -75,6 +76,7 @@ Isometric view, everything shown	Ізометричний вигляд, усе �
 It connects only to the parts server you name, which receives your requests, your sign-in and the parts you save. Its operator has a privacy notice of their own.	Підключення виконується лише до сервера виробів, який ви вказуєте; він отримує ваші запити, ваші дані для входу та вироби, які ви зберігаєте. Його оператор має власне повідомлення про конфіденційність.
 It only works attached to one of the parts it fits; the project check reports it on a device without such a part	Працює лише на одному з виробів, до яких підходить; перевірка проєкту повідомляє про нього в пристрої без такого виробу
 Largest conductor the clamp takes (0: not known)	Найбільший провідник, який приймає клема (0: невідомо)
+Light distribution (LDT, IES)	Світлорозподіл (LDT, IES)
 Links of the catalog {}	Посилання каталогу {}
 Loaded the library {}	Бібліотеку {} завантажено
 Loaded {} parts (revision {})	Завантажено виробів: {} (ревізія {})
@@ -155,6 +157,7 @@ Technical details	Технічні дані
 The 2D front view is used in the panel front view and on mounting layout pages, the 3D model in the 3D panel view. Both are fitted to the mounting data (width × height × depth).	2D-фронтальний вигляд використовується у фронтальному вигляді шафи та на сторінках плану монтажу, 3D-модель – у 3D-вигляді шафи. Обидва підганяються під дані монтажу (ширина × висота × глибина).
 The address of the server and your settings are kept in your user folder on this computer; the access token and your password are not stored.	Адреса сервера та ваші параметри зберігаються у вашій папці користувача на цьому комп’ютері; токен доступу та ваш пароль не зберігаються.
 The editor connects only to the servers you set up: parts servers, project servers, the EPLAN Data Portal and Autodesk Vault receive your requests, your sign-in and what you save to them. Their operators have privacy notices of their own.	Редактор підключається лише до серверів, які ви налаштовуєте: сервери виробів, сервери проєктів, EPLAN Data Portal і Autodesk Vault отримують ваші запити, ваші дані для входу і те, що ви на них зберігаєте. Їхні оператори мають власні повідомлення про конфіденційність.
+The file of the manufacturer with the light a luminaire sends in every direction; the lighting calculation uses it	Файл виробника зі світлом, яке світильник випромінює в кожному напрямку; його використовує розрахунок освітлення
 The model ({} × {} × {}) differs from the mounting data ({} × {} × {}); it is stretched to the mounting data.	Модель ({} × {} × {}) відрізняється від даних монтажу ({} × {} × {}); її розтягнуто відповідно до даних монтажу.
 The one exception is the preset parts server: the public parts server of the OpenECraft project, https://parts-server.openecraft.org, receives your requests and the IP address of your device when the program connects to it. Enter the address of another parts server to use that one instead.	Єдиний виняток — попередньо налаштований сервер деталей: публічний сервер деталей проєкту OpenECraft, https://parts-server.openecraft.org, отримує ваші запити та IP-адресу вашого пристрою, коли програма до нього підключається. Введіть адресу іншого сервера деталей, щоб використовувати його.
 The parts manager sets no cookies. It keeps the address of the server and your settings in the storage of your browser; clearing the site data of the browser removes them. The access token and your password are not stored.	Керування виробами не встановлює файли cookie. Адреса сервера та ваші параметри зберігаються у сховищі вашого браузера; очищення даних сайту в браузері видаляє їх. Токен доступу та ваш пароль не зберігаються.
@@ -202,6 +205,7 @@ no 2D model	немає 2D-моделі
 no mounting data	немає даних монтажу
 no size given – the plate keeps 25 mm from the edges	розмір не вказано – панель відступає від країв на 25 мм
 none – a box of the mounting dimensions is drawn	немає – малюється паралелепіпед за монтажними розмірами
+none – a luminaire is calculated from its luminous flux, shining evenly downwards	немає – світильник розраховується за світловим потоком і світить рівномірно вниз
 none – a plain rectangle is drawn	немає – малюється простий прямокутник
 none – the enclosure has no mounting plate	немає – корпус не має монтажної панелі
 only needed for uploads	потрібен лише для вивантаження
@@ -215,6 +219,7 @@ up to {} mm²	до {} мм²
 {} changes of part {}	Змін виробу {1}: {0}
 {} connection points	Точок підключення: {}
 {} favorites	Вибраних: {}
+{} lm, up to {} cd, {} planes × {} angles	{} лм, до {} кд, {} площин × {} кутів
 {} mm above	{} мм зверху
 {} mm below	{} мм знизу
 {} mm in front	{} мм спереду
@@ -225,11 +230,11 @@ up to {} mm²	до {} мм²
 {} wires per connection point	{} проводів на точку підключення
 {} × {} mm, {} elements	{} × {} мм, елементів: {}
 {} × {} mm, {} elements, from the EPLAN macro of the part	{} × {} мм, елементів: {}, з макросу EPLAN виробу
-{} × {} × {} mm	{} × {} × {} мм
 {} × {} × {} mm, {} triangles	{} × {} × {} мм, трикутників: {}
 {}, {} wires per connection point	{}, {} проводів на точку підключення
 {}: 2D front view with {} elements assigned to {}	{}: 2D-фронтальний вигляд з {} елементами призначено {}
 {}: 3D model with {} triangles ({} × {} × {} mm) assigned to {}	{}: 3D-модель з {} трикутниками ({} × {} × {} мм) призначено {}
+{}: light distribution with {} lm assigned to {}	{}: світлорозподіл із {} лм призначено {}
 {}: mounting plate of {} × {} mm for {}	{}: монтажна панель {} × {} мм для {}
 {}: the model ({} × {} × {} mm) does not fit into {} as its mounting plate	{}: модель ({} × {} × {} мм) не вміщується в {} як його монтажна панель
 ★ Favorites	★ Вибране

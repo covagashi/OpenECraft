@@ -59,7 +59,7 @@ fn drawing_the_pane_writes_nothing() {
     let text = add_markup(&mut session, MarkupKind::Text, "move it");
     add_markup(&mut session, MarkupKind::Rect, "");
     // A position that is not a number never equals itself: nothing may compare it.
-    session.prj.legacy_mut().review.comments[0].pos = p(f32::NAN, 1.0);
+    session.prj.test_edit().review.comments[0].pos = p(f32::NAN, 1.0);
     session.commit(true);
     app.replace_project(Project::clone(&session.prj), None);
     app.editor.review_layer = true;
@@ -239,7 +239,7 @@ fn a_review_with_a_position_that_is_not_a_number_can_still_be_edited_in_one_step
     let comment = add_comment(&mut session);
     let markup = add_markup(&mut session, MarkupKind::Text, "a");
     {
-        let r = &mut session.prj.legacy_mut().review;
+        let r = &mut session.prj.test_edit().review;
         r.comments[0].pos = p(f32::NAN, 1.0);
         r.markups[0].b = p(2.0, f32::NAN);
     }

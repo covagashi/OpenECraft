@@ -1,7 +1,9 @@
 # English<TAB>Magyar – openecraft-api: the built-in plugins and their commands (texts without a line are shown in English). Sorted by the English text: cargo run -p openecraft-i18n --example tidy
+. (default), empty for none or another character such as -	. (alapértelmezett), üres, ha semmi, vagy más karakter, például -
 1: from the left / upper arm straight to the other arm, then to the stem · 2: the same from the right / lower arm · 3: from the stem to the left / upper arm, then to the other · 4: from the stem to the right / lower arm first (default 3)	1: a bal / felső ágból egyenesen a másik ágba, majd a szárba · 2: ugyanez a jobb / alsó ágból · 3: a szárból a bal / felső ágba, majd a másikba · 4: a szárból először a jobb / alsó ágba (alapértelmezés 3)
 1: the upper / left end of the line goes across to the right / lower arm · 2: to the left / upper arm (default 2)	1: a vonal felső / bal vége keresztben a jobb / alsó ágba megy · 2: a bal / felső ágba (alapértelmezés 2)
 A cable definition needs a start and an end point	A kábeldefinícióhoz kezdő- és végpont szükséges
+A common blind: screen, roller_blind, blackout, venetian_25 or louvres_80	Gyakori árnyékoló: screen, roller_blind, blackout, venetian_25 vagy louvres_80
 A copper bar needs at least one segment	A rézsínhez legalább egy szakasz szükséges
 A mounting plane cannot be parallel to {}	Szerelősík nem lehet párhuzamos ezzel: {}
 A new formula {} needs its formula	Az új {} képlethez meg kell adni a képletet
@@ -11,6 +13,7 @@ A segment cannot be moved below itself	Egy szegmens nem helyezhető át önmaga 
 A segment needs two different nodes	A szakaszhoz két különböző csomópont szükséges
 A standard cannot hold {} yet: only {}	Egy szabvány még nem tartalmazhat {} elemet: csak {}
 A wire needs at least two points	Egy vezetékhez legalább két pont szükséges
+A year without a file, made up of clear, partly cloudy and overcast days	Egy évnyi fájl nélküli időjárás, derült, részben felhős és borult napokból
 A {} has no {}; it takes {}	{}: nincs {}; a következőt fogadja: {}
 A0, A1, A2, A3, A4, Letter, Legal, Tabloid or custom	A0, A1, A2, A3, A4, Letter, Legal, Tabloid vagy custom
 Accepts a message as checked, so that it is no longer counted until it changes	Elfogad egy üzenetet ellenőrzöttként, így az már nem számít bele, amíg meg nem változik
@@ -33,6 +36,7 @@ Adds a project option or changes its description and condition	Projektopciót ad
 Adds a routing path (cable tray, tube guide) over the mounting plate that routes prefer	Fektetési utat (kábeltálca, csővezető) ad hozzá a szerelőlap fölé, amelyet a nyomvonalak előnyben részesítenek
 Adds a segment below another one (or at the top)	Szegmenst ad hozzá egy másik alá (vagy a legfelső szintre)
 Adds a segment of the field route network between two nodes: cable tray, ladder, trunking, conduit, drag chain, buried or free run	Nyomvonalszakaszt ad a terepi nyomvonalhálózathoz két csomópont között: kábeltálca, kábellétra, kábelcsatorna, védőcső, energialánc, földbe fektetett vagy szabad fektetés
+Adds a task area to a room: a rectangle at a height where the light is calculated on its own and has to reach the values of its use, with a band of 500 mm around it that has to reach the next lower step; on a piece of furniture it lies on its top. calculate_lighting gives its values	Látási feladat területét ad egy helyiséghez: egy téglalapot egy magasságban, amelyen a fényt külön számítják, és el kell érnie a használatának értékeit, körülötte 500 mm-es sávval, amelynek a következő alacsonyabb fokozatot kell elérnie; bútoron a tetején fekszik. A calculate_lighting megadja az értékeit
 Adds a text to a page	Szöveget ad hozzá egy oldalhoz
 Adds all lines of the project texts to the dictionary, optionally removing entries no longer used	A projektszövegek összes sorát hozzáadja a szótárhoz, igény szerint eltávolítva a már nem használt bejegyzéseket
 Adds an accessory to a cable end: gland, EMC gland, connector, strain relief, shield clamp, protective hose, end sleeve, marker	Tartozékot ad egy kábelvéghez: tömszelence, EMC-tömszelence, csatlakozó, húzásmentesítő, árnyékolásbilincs, védőtömlő, kábelvéghüvely, jelölő
@@ -41,6 +45,8 @@ Adds an air-termination rod on the roofs of a building, joined to its air-termin
 Adds an earth electrode to a building: a foundation earth electrode in the foundation slab of its lowest level along the outer walls in meshes, a ring earth electrode in the soil round its walls, or an earth rod; its material goes into the bill of materials	Földelőt ad egy épülethez: alapföldelőt a legalsó szint alaplemezében a külső falak mentén hálósan, körföldelőt a talajban a falak körül vagy rúdföldelőt; anyaga az anyagjegyzékbe kerül
 Adds an enclosure: of a system in one of its sizes (or a custom size), or from an enclosure part	Szekrényt ad hozzá: egy rendszerből annak egyik méretében (vagy egyéni méretben), vagy egy szekrényalkatrészből
 Adds an equipotential bonding conductor between two bonding points (main earthing terminal, enclosures, conductive outlines, metal carriers)	Potenciálkiegyenlítő vezetőt ad hozzá két potenciálkiegyenlítési pont között (fő földelősín, szekrények, vezetőképes körvonalak, fém kábeltartók)
+Adds an image (e.g. the company logo) to a title block of the project; without a file it shows the project logo	Képet (pl. a cég logóját) ad a projekt egyik szövegmezőjéhez; fájl nélkül a projekt logóját mutatja
+Adds an escape route to the level of a room for the emergency lighting: its centre line from its start to the exit, through rooms and doors; calculate_emergency_lighting gives its light in emergency operation	Menekülési útvonalat ad egy helyiség szintjéhez a biztonsági világításhoz: a középvonalát a kezdetétől a kijáratig, helyiségeken és ajtókon át; a calculate_emergency_lighting megadja a fényét biztonsági üzemben
 Adds an installation plan page for every level with rooms that has none yet; the pages are drawn from the rooms, and what is dragged on them moves in the layout	Telepítési terv oldalt ad minden helyiségekkel rendelkező szinthez, amelynek még nincs; az oldalak a helyiségekből rajzolódnak, és ami rajtuk húzva van, a szerelési térben mozdul
 Adds or changes a labeling scheme of the project, removes it, or selects the scheme used for the marking export	Hozzáad vagy módosít egy projektbeli feliratozási sémát, eltávolítja, vagy kiválasztja a feliratozási exporthoz használt sémát
 Adds or changes a machine of the project (a built-in machine of the same id is replaced) or removes it	Hozzáad vagy módosít egy projektgépet (az azonos azonosítójú beépített gépet lecseréli), vagy eltávolítja
@@ -52,10 +58,13 @@ After it instead of before	Mögé, nem elé
 Air-termination rod: its name	Felfogórúd: a neve
 Aligns items, spaces them evenly, lines devices up on a rail or copies items in a pattern	Elemeket igazít, egyenletesen eloszt, készülékeket sorakoztat fel egy sínen, vagy elemeket másol mintában
 Aligns symbols, texts and graphics to a common edge or centre; connected wire ends follow	Szimbólumokat, szövegeket és grafikákat igazít egy közös élhez vagy középvonalhoz; a csatlakoztatott vezetékvégek követik őket
+All points of its centre line in the floor plan of the building (x, z in mm), from the start to the exit	Középvonalának összes pontja az épület alaprajzán (x, z mm-ben), a kezdettől a kijáratig
 Allow renaming onto an identifier in use: both become one	Átnevezés engedélyezése egy használt azonosítóra: a kettő eggyé válik
 Allowed classes, comma separated: power, control, signal, fluid (default all)	Megengedett osztályok vesszővel elválasztva: power, control, signal, fluid (alapértelmezés: az összes)
 Allowed values separated by commas (empty: any value)	Megengedett értékek vesszővel elválasztva (üres: bármely érték)
 Also create a bus cable for every connection without cable	Buszkábel létrehozása minden kábel nélküli kapcsolathoz is
+Also give the daylight autonomy and the hours of sun at every point of the grid	Adja meg a rács minden pontján a nappali fény autonómiáját és a napsütéses órákat is
+Also give the illuminance at every point of the grid	Adja meg a rács minden pontján a megvilágítást is
 Also properties without a value	Az érték nélküli tulajdonságok is
 Also remove entries the project no longer uses	A projekt által már nem használt bejegyzések eltávolítása is
 Also renumber terminal strips, plugs and PLC cards	A sorkapocslécek, csatlakozódugók és PLC-kártyák újraszámozása is
@@ -70,12 +79,15 @@ Aspects separated by commas, e.g. function,location	Aspektusok vesszővel elvál
 Aspects separated by commas, e.g. function,location,document (document: the document kind & of the page designation; leaving it out removes its codes)	Aspektusok vesszővel elválasztva, pl. function,location,document (document: az oldaljelölés & dokumentumfajtája; elhagyása eltávolítja a kódjait)
 Aspects separated by commas, e.g. function,location,document; empty: one level per page designation	Aspektusok vesszővel elválasztva, pl. function,location,document; üres: oldaljelölésenként egy szint
 Assigns a function definition to a placed symbol (designations and scheme are taken over)	Funkciódefiníciót rendel egy elhelyezett szimbólumhoz (a megnevezések és a séma átvételre kerülnek)
+Assigns a part to a device (from the project, the built-in catalog or the parts server)	Alkatrészt rendel egy készülékhez (a projektből, a beépített katalógusból vagy az alkatrészszerverről)
 Asynchronous motors add to the short-circuit current	Az aszinkronmotorok hozzájárulnak a zárlati áramhoz
 Automatic hardware configuration: stations for CPUs and bus couplers, bus systems, cards to stations, slots, start addresses, point addresses, IP addresses and a line topology	Automatikus hardverkonfiguráció: állomások a CPU-khoz és buszcsatolókhoz, buszrendszerek, kártyák állomásokhoz rendelése, slotok, kezdőcímek, pontcímek, IP-címek és vonali topológia
 AutomationML content	AutomationML-tartalom
 Back to the default rules first	Előbb visszaállítás az alapértelmezett szabályokra
 Back to the default strategy first	Előbb visszaállítás az alapértelmezett stratégiára
+Back to the defaults first: no use, no required values	Először vissza az alapértékekre: nincs használat, nincsenek előírt értékek
 Back to the place above the project name	Vissza a projekt neve fölötti helyre
+Back to what the part of the window says first	Először vissza arra, amit az ablak alkatrésze megad
 Back-up protection up to this short-circuit current in kA (0: not given)	Tartalékvédelem eddig a zárlati áramig, kA-ban (0: nincs megadva)
 Bar id	Sínazonosító
 Bar thickness, mm (default 5)	Sínvastagság, mm (alapértelmezés: 5)
@@ -104,6 +116,12 @@ CNC programs for drilling, milling and punching machines, copper bar bending, en
 Cable tag (default: the next free -W)	Kábeljel (alapértelmezett: a következő szabad -W)
 Cable tag, e.g. -W1	Kábelazonosító, pl. -W1
 Cable type (default: NYM-J for its cores and cross-section)	Kábeltípus (alapértelmezett: NYM-J az ereihez és keresztmetszetéhez)
+Calculates the daylight factor of a room or of every room: the light on the working plane under an overcast sky in percent of the light outside under the open sky, through the windows in outer walls and the roof windows and reflected by ceiling, walls, floor and furniture, the luminaires off. For every room the average, the median (what half of the working plane reaches), the smallest and the largest value, the daylight factor asked for with the share of the working plane that has it, and its windows; with points the value of every point	Kiszámítja egy helyiség vagy minden helyiség nappali fénytényezőjét: a munkasík fényét borult égbolt alatt a szabad ég alatti kinti fény százalékában, a külső falakban lévő ablakokon és a tetőablakokon át, a mennyezetről, a falakról, a padlóról és a bútorokról visszaverődve, kikapcsolt lámpatestekkel. Minden helyiségre az átlagot, a mediánt (amit a munkasík fele elér), a legkisebb és a legnagyobb értéket, az előírt nappali fénytényezőt azzal a munkasík-hányaddal, amely eléri, és az ablakait; a points esetén minden pont értékét
+Calculates the daylight of a room or of every room at the moment of the plot (set_daylight): the illuminance on the working plane in lx under the sun where it stands then and the sky of that hour, clear, partly cloudy or overcast, through the windows and reflected by the room, the luminaires off. For every room the average, the value half of the working plane reaches, the darkest and the brightest point, how many patches of sunlight lie on its floor and walls and how many hours the sun shines into it on that day, and the glare from the windows at the observers or, without any, at assumed seats: the daylight glare probability (DGP) at the seat with the most and its class, imperceptible, perceptible, disturbing or intolerable. The plot needs the latitude and the longitude of its reference point	Kiszámítja egy helyiség vagy minden helyiség nappali fényét a telek időpontjában (set_daylight): a megvilágítást a munkasíkon lx-ben a nap alatt, ahol akkor áll, és az adott óra egén, derült, részben felhős vagy borult, az ablakokon át és a helyiségről visszaverődve, kikapcsolt lámpatestekkel. Minden helyiségre az átlagot, az értéket, amelyet a munkasík fele elér, a legsötétebb és a legfényesebb pontot, hány napfolt fekszik a padlóján és a falain, és hány órán át süt be a nap azon a napon, valamint az ablakok okozta káprázást a megfigyelőknél vagy, ha nincsenek, feltételezett üléseknél: a nappali fény káprázási valószínűségét (DGP) a legerősebb ülésnél és osztályát, észrevehetetlen, észrevehető, zavaró vagy elviselhetetlen. A telek vonatkoztatási pontjának szélességére és hosszúságára van szükség
+Calculates the daylight of a room or of every room over the year of weather of the plot (set_weather), the luminaires off: the daylight autonomy – the share of the hours of use in which daylight alone gives the illuminance the room asks for – on average over the working plane and the share of the plane where it is at least half, the shares of the hours of use in which the plane is too dark (below 100 lx), lit of use and too bright (above 3000 lx), the hours in which the sun shines on the plane through the bare windows, the hours of use with the blinds lowered, the illuminance on average in the hours of use of each month and the share of the hours of use with disturbing glare from the windows (a daylight glare probability above 0.40) at the observers or at assumed seats. The blinds of a room are lowered as they are set in the hours in which the sun shines on its working plane, or stay so all year (set_room_lighting, blinds_fixed). The hours of use follow the use of the room. A room takes some seconds	Kiszámítja egy helyiség vagy minden helyiség nappali fényét a telek időjárási évében (set_weather), kikapcsolt lámpatestekkel: a nappali fény autonómiáját – a használati órák azon hányadát, amelyben a nappali fény önmagában megadja a helyiség által kért megvilágítást – átlagosan a munkasíkon és a sík azon hányadán, ahol legalább a fele, a használati órák hányadait, amelyekben a sík túl sötét (100 lx alatt), hasznosan megvilágított és túl világos (3000 lx fölött), az órákat, amelyekben a nap a szabad ablakokon át a síkra süt, a leengedett árnyékolós használati órákat, az átlagos megvilágítást minden hónap használati óráiban és a használati órák hányadát az ablakok okozta zavaró káprázással (0,40 feletti nappali fény káprázási valószínűség) a megfigyelőknél vagy feltételezett üléseknél. A helyiség árnyékolói a beállítás szerint vannak leengedve azokban az órákban, amelyekben a nap a munkasíkjára süt, vagy egész évben úgy maradnak (set_room_lighting, blinds_fixed). A használati órák a helyiség használatát követik. Egy helyiség néhány másodpercig tart
+Calculates the emergency lighting: what the luminaires that shine in emergency operation give straight on the floor. For every escape route its points, the illuminance at the darkest and at the brightest point of its centre line and at the darkest point of its middle band (lx), the largest over the smallest, whether it reaches what is asked for and the places – exit, bends, doors – with whether an emergency luminaire hangs within 2 m; for every open area and every room with a high-risk task area the same on its floor and on these areas; and the values asked for. A planning aid with commonly published values, not a verification according to a standard	Kiszámítja a biztonsági világítást: amit a biztonsági üzemben világító lámpatestek közvetlenül a padlóra adnak. Minden menekülési útvonalra a pontjait, a megvilágítást a középvonalának legsötétebb és legfényesebb pontján és a középső sávjának legsötétebb pontján (lx), a legnagyobb a legkisebbhez viszonyítva, eléri-e az előírtat, és a helyeket – kijárat, kanyarok, ajtók – azzal, hogy lóg-e biztonsági lámpatest 2 m-en belül; minden nyílt területre és minden fokozott veszélyű látási feladatú területtel rendelkező helyiségre ugyanezt a padlóján és ezeken a területeken; és az előírt értékeket. Tervezési segédlet általánosan közzétett értékekkel, nem szabvány szerinti igazolás
+Calculates the light of the luminaires in the rooms: the maintained illuminance on the working plane on average, at its darkest and at its brightest point (lx), the uniformity (darkest over average), whether the room reaches what its use asks for, the reflected light in these values on average (lx), the illuminance of ceiling, walls and floor on average (lx), luminous flux (lm) and power (W, W/m²), and the grid of the points (mm). With points: the illuminance at every point, row by row along x, null outside the working plane	Kiszámítja a lámpatestek fényét a helyiségekben: a karbantartott megvilágítást a munkasíkon átlagosan, a legsötétebb és a legfényesebb pontján (lx), az egyenletességet (legsötétebb pont az átlaghoz), eléri-e a helyiség, amit a használata kér, a visszavert fényt ezekben az értékekben átlagosan (lx), a mennyezet, a falak és a padló megvilágítását átlagosan (lx), a fényáramot (lm) és a teljesítményt (W, W/m²), valamint a pontok rácsát (mm). A points esetén: a megvilágítás minden pontban, soronként x mentén, null a munkasíkon kívül
+Calculates the light of the luminaires of a room or of every room together with the daylight under an overcast sky: the illuminance on the working plane (lx) on average, on half of it, at its darkest and at its brightest point, and what the luminaires and the daylight each give on average. The daylight is the daylight factor of each point at the illuminance outside of the plot (set_daylight) or at the one given	Kiszámítja egy helyiség vagy minden helyiség lámpatesteinek fényét a nappali fénnyel együtt borult égbolt alatt: a megvilágítást a munkasíkon (lx) átlagosan, a felén, a legsötétebb és a legfényesebb pontján, és hogy a lámpatestek és a nappali fény átlagosan mennyit ad. A nappali fény minden pont nappali fénytényezője a telek kinti megvilágításánál (set_daylight) vagy a megadottnál
 Calibrates the time estimate of the machines from the actual times of the production feedback	Kalibrálja a gépek időbecslését a gyártási visszajelzés tényleges idői alapján
 Cannot read the plugin folder {}	A(z) {} bővítménymappa nem olvasható
 Card tag, e.g. -A1	Kártyaazonosító, pl. -A1
@@ -118,10 +136,12 @@ Changes a reference drawing: name, linked file, placement (origin, scale, angle)
 Changes a region (only the given properties); the devices in it follow	Módosít egy tartományt (csak a megadott tulajdonságokat); a benne lévő készülékek követik
 Changes a text (only the given properties)	Módosít egy szöveget (csak a megadott tulajdonságokat)
 Changes an earth electrode of a building: its place, length, distance from the walls, depth, mesh, part or busbar; renames or removes it	Módosítja egy épület földelőjét: hely, hossz, falaktól mért távolság, mélység, háló, alkatrész vagy sín; átnevezi vagy eltávolítja
+Changes an escape route: its name, its width, all its points, or one point that is moved, added or taken out	Megváltoztat egy menekülési útvonalat: a nevét, a szélességét, az összes pontját vagy egy pontot, amelyet áthelyez, hozzáad vagy eltávolít
 Changes devices with phased out or discontinued parts over to the successor parts (the successors must be project parts)	A kifutó vagy megszűnt alkatrészeket használó készülékeket átállítja az utódalkatrészekre (az utódoknak projektalkatrészeknek kell lenniük)
 Changes name, description or structure of a page	Módosítja egy oldal nevét, leírását vagy struktúráját
 Changes name, description, function, location or parent of a segment	Módosítja egy szegmens nevét, leírását, funkcióját, szerelési helyét vagy szülőjét
 Changes position, face, fastening or anchors of a panel item	Módosítja egy elrendezési elem helyzetét, felületét, rögzítését vagy horgonyait
+Changes project properties	Módosítja a projekttulajdonságokat
 Changes the device, connection and terminal tables	Módosítja a készülék-, összeköttetés- és sorkapocstáblázatokat
 Changes the level of a kind of message (code as shown by check)	Módosítja egy üzenettípus szintjét (kód a check szerint)
 Changes the name and description of the open project as a template (save_project_template saves it)	Módosítja a megnyitott projekt nevét és leírását sablonként (a save_project_template menti)
@@ -140,6 +160,9 @@ Code of a page aspect: name of the classification, e.g. IEC 61355-1 (DCC)	Egy ol
 Code of a page aspect: put it before this code (the order of the codes is the order of the pages); default: at the end	Egy oldalaspektus kódja: e kód elé kerül (a kódok sorrendje az oldalak sorrendje); alapértelmezett: a végére
 Collision class: power, drive, control, signal, terminal, rail, duct, busbar, cutout, accessory, an own class or * for any	Ütközési osztály: power, drive, control, signal, terminal, rail, duct, busbar, cutout, accessory, saját osztály vagy * bármelyikhez
 Colour as #RRGGBB	Szín #RRGGBB formában
+Colour code	Színkód
+Colour code, one to six letters, e.g. LBU	Színkód, egy–hat betű, pl. LBU
+Colour it is drawn in, #RRGGBB (needed for a new code)	A rajzolás színe, #RRGGBB (új kódhoz szükséges)
 Column and row strips	Oszlop- és sorsávok
 Column mapping {field code: column name}	Oszlop-hozzárendelés {mezőkód: oszlopnév}
 Column name, e.g. Description	Oszlopnév, pl. Description
@@ -163,7 +186,7 @@ Connects two connection points with wires routed around symbols and other wires	
 Connects two ports of stations with a network cable; connections already on these ports are replaced	Két állomásport összekötése hálózati kábellel; az e portokon már meglévő kapcsolatok lecserélődnek
 Copies a library item into a standard other than General, as the project resolves it now or from another standard	Egy könyvtárelemet a General-tól eltérő szabványba másol, ahogy a projekt most feloldja, vagy egy másik szabványból
 Copies function texts between the single-line diagram and the schematic where one side is empty	Funkciószövegeket másol az egyvonalas rajz és a kapcsolási rajz között, ahol az egyik oldal üres
-Copies items several times at a fixed distance; devices get new tags, terminals new numbers	Többször lemásolja az elemeket rögzített távolságra; a készülékek új azonosítót, a sorkapcsok új számot kapnak
+Copies items several times at a fixed distance with the data of their devices (parts, cables, terminal strips, PLC cards); devices get new tags, terminals new numbers	Többször lemásolja az elemeket rögzített távolságra a készülékeik adataival (cikkek, kábelek, sorkapocslécek, PLC-kártyák); a készülékek új azonosítót, a sorkapcsok új számot kapnak
 Copies items with the items mounted on them to x / y on a face, also of another enclosure; devices are left out (a device is placed once)	Elemeket másol a rájuk szerelt elemekkel együtt egy felület x / y pontjára, másik szekrénybe is; a készülékek kimaradnak (egy készüléket csak egyszer lehet elhelyezni)
 Copper bar cutting list	Rézsínek szabási listája
 Core designation	Ér megnevezése
@@ -189,7 +212,9 @@ Creates or changes a plot frame of the project (built-in frames are copied under
 Creates or changes a potential definition; its wires take the colour and cross-section unless set on the wire	Potenciáldefiníciót hoz létre vagy módosít; a vezetékei átveszik a színt és a keresztmetszetet, hacsak nincs a vezetéken beállítva
 Creates or changes a simulation scenario: steps that operate devices, let time pass and say what is expected; the project check plays the scenarios and reports what they did not expect	Szimulációs forgatókönyvet hoz létre vagy módosít: lépések, amelyek készülékeket működtetnek, időt hagynak eltelni, és megadják, mi az elvárt; a projektellenőrzés lejátssza a forgatókönyveket, és jelzi, ami eltér az elvárttól
 Creates or changes a title block of the project (built-in ones are copied under a new name)	Létrehozza vagy módosítja a projekt egyik szövegmezőjét (a beépítetteket új néven másolja)
+Creates or changes a wire colour code of the project beside those of IEC 60757, e.g. LBU light blue; accepted wherever a wire colour is	Létrehozza vagy módosítja a projekt egy érszínkódját az IEC 60757 kódjai mellett, pl. LBU világoskék; mindenhol elfogadott, ahol érszín adható meg
 Creates or changes a work area: only the pages and devices of its structure are shown	Munkaterületet hoz létre vagy módosít: csak a struktúrájához tartozó oldalak és készülékek jelennek meg
+Creator	Létrehozó
 Cross reference placed by hand: X offset from the insertion point in mm	Kézzel elhelyezett kereszthivatkozás: X eltolás a beszúrási ponttól mm-ben
 Cross reference placed by hand: Y offset from the insertion point in mm	Kézzel elhelyezett kereszthivatkozás: Y eltolás a beszúrási ponttól mm-ben
 Cross reference text of interruption points with placeholders: {ref} (default), {page}, {column}, {device}, {device.short}, {pin}, {label}	A megszakítási pontok kereszthivatkozásának szövege helyőrzőkkel: {ref} (alapértelmezett), {page}, {column}, {device}, {device.short}, {pin}, {label}
@@ -211,6 +236,10 @@ Cutting allowance per tube end in mm	Vágási ráhagyás csővégenként mm-ben
 Cycle time in ms (default: 10)	Ciklusidő ms-ban (alapértelmezés: 10)
 Date (YYYY-MM-DD)	Dátum (ÉÉÉÉ-HH-NN)
 Date of the acceptance	Az elfogadás dátuma
+Day of the month	A hónap napja
+Day of the month of that moment	Az adott időpont hónapjának napja
+Daylight factor in percent that half of the working plane has to reach under an overcast sky, 0 to 100; 0: that of the use	Nappali fénytényező százalékban, amelyet a munkasík felének el kell érnie borult égbolt alatt, 0–100; 0: a használaté
+Daylight: rooms that ask for a daylight factor	Nappali fény: nappali fénytényezőt előíró helyiségek
 Default property values	Alapértelmezett tulajdonságértékek
 Default symbol key	Alapértelmezett szimbólum kulcsa
 Define the identifiers in use (default: true)	A használt azonosítók definiálása (alapértelmezés: true)
@@ -232,6 +261,7 @@ Deletes a potential definition	Töröl egy potenciáldefiníciót
 Deletes a region; the devices in it take the structure of the place around	Töröl egy tartományt; a benne lévő készülékek a környezet struktúráját kapják
 Deletes a simulation scenario	Töröl egy szimulációs forgatókönyvet
 Deletes a title block of the project; the pages, page templates, plot frames and page types that chose it get the default	Törli a projekt egyik szövegmezőjét; az azt választó oldalak, oldalsablonok, rajzkeretek és oldaltípusok az alapértelmezést kapják
+Deletes a wire colour code of the project that no wire or potential uses	Törli a projekt egy érszínkódját, amelyet egyetlen vezeték vagy potenciál sem használ
 Deletes a work area	Töröl egy munkaterületet
 Deletes symbols, wires, texts and shapes	Szimbólumokat, vezetékeket, szövegeket és alakzatokat töröl
 Depth in mm	Mélység mm-ben
@@ -248,7 +278,7 @@ Device tag of the end (both ends if missing)	A kábelvég készülékazonosító
 Device tag of the fluid device, e.g. -QM1	A fluidkészülék készülékazonosítója, pl. -QM1
 Device tag of the group, e.g. -KH1	A csoport készülékazonosítója, pl. -KH1
 Device tag within the segment, e.g. -M1	Készülékazonosító a szegmensen belül, pl. -M1
-Device tag, e.g. -K1	Készülékazonosító, pl. -K1
+Device tag, e.g. -K1; missing structure identifiers come from the page or a structure box at the point (-K1 on a page at +MP is +MP-K1)	Készülékazonosító, pl. -K1; a hiányzó struktúraazonosítókat az oldal vagy a pontnál lévő struktúrakeret adja (a +MP oldalon a -K1 +MP-K1 lesz)
 Device tag: the accessories that can still be added to its parts	Készülékjel: a cikkeihez még hozzáadható tartozékok
 Device tags (text)	Készülékazonosítók (szöveg)
 Device tags of the members in slot order, separated by commas or blanks	A tagok készülékazonosítói helysorrendben, vesszővel vagy szóközzel elválasztva
@@ -259,6 +289,7 @@ Diameter of a hole at both ends (0: none)	Furat átmérője mindkét végen (0: 
 Diameter of the conductors, mm (default 8)	A vezetők átmérője, mm (alapértelmezés 8)
 Diameter of the rod, mm (default 16)	A rúd átmérője, mm (alapértelmezés 16)
 Direction of the stem: left, right, up or down (default: from the wires there)	A szár iránya: left, right, up vagy down (alapértelmezés: az ottani vezetékek szerint)
+Direction of view in degrees, clockwise on the plan: 0 looks along x	Látásirány fokban, az alaprajzon az óramutató járásával megegyezően: a 0 az x mentén néz
 Distance between power and signal or fluid in mm	Távolság az erősáram és a jel vagy fluid között mm-ben
 Distance from devices, rails and busbars in mm	Távolság a készülékektől, sínektől és gyűjtősínektől mm-ben
 Distance from row to row on a flat roof or freestanding in mm (0: free of shade in winter)	Sortávolság lapostetőn vagy szabadföldi mezőnél mm-ben (0: télen árnyékmentes)
@@ -269,6 +300,7 @@ Distance in Y (mm)	Távolság Y irányban (mm)
 Distance of devices to cable ducts	A készülékek távolsága a kábelcsatornáktól
 Distance of devices to the plate edge	A készülékek távolsága a lap szélétől
 Distance of the border from the paper edge in mm	A keret távolsága a papír szélétől mm-ben
+Distance of the points of the calculation in mm; 0: by the size of the room	A számítási pontok távolsága mm-ben; 0: a helyiség mérete szerint
 Distribute vertically (default horizontally)	Függőleges elosztás (alapértelmezés: vízszintes)
 Distributes symbols, texts and graphics evenly between the first and the last one	Egyenletesen osztja el a szimbólumokat, szövegeket és grafikákat az első és az utolsó között
 Diversity factor of the loads (0: IEC 61439-1, table 101)	A fogyasztók egyidejűségi tényezője (0: IEC 61439-1, 101. táblázat)
@@ -296,6 +328,7 @@ Edge length of the routing grid in mm	A nyomvonalrács élhossza mm-ben
 Edge the door is hinged at, seen from the front: left or right	Az él, amelyen az ajtó zsanérjai vannak, elölről nézve: left vagy right
 Electrical device tags separated by commas or blanks (empty = remove the links)	Villamos készülékazonosítók vesszővel vagy szóközzel elválasztva (üres = a kapcsolatok eltávolítása)
 Elements (Line, Rect, Text, Image) in mm from the top left corner of the title block area in an items array	Elemek (Line, Rect, Text, Image) mm-ben a szövegmező területének bal felső sarkától egy items tömbben
+Emergency lighting: escape routes, open areas and high-risk task areas	Biztonsági világítás: menekülési útvonalak, nyílt területek és fokozott veszélyű látási feladatú területek
 Enclosure (location, e.g. +CAB1)	Szekrény (szerelési hely, pl. +CAB1)
 Enclosure (location, e.g. +CAB1) whose settings change	Szekrény (szerelési hely, pl. +CAB1), amelynek beállításai módosulnak
 Enclosure climate and electrical sizing	Szekrényklíma és villamos méretezés
@@ -313,9 +346,12 @@ Enclosures, panel items, accessories and panel macros	Szekrények, elrendezési 
 End brackets and end plates from the tech data of the terminal parts	Végbakok és zárólapok a sorkapocs-alkatrészek műszaki adataiból
 End holes from the bar end as a multiple of the width	Végfuratok a sín végétől a szélesség többszöröseként
 End: device tag and connection point, e.g. -S1:14	Vég: készülékazonosító és csatlakozási pont, pl. -S1:14
+Escape route: its id as calculate_emergency_lighting shows it	Menekülési útvonal: azonosítója, ahogy a calculate_emergency_lighting mutatja
 Explain a page	Oldal magyarázata
 Explains the circuits and devices of a page	Elmagyarázza egy oldal áramköreit és készülékeit
 Exports the project in a format of list_exports; binary formats (dwg, jt) need an output file	A projektet a list_exports egyik formátumában exportálja; a bináris formátumokhoz (dwg, jt) kimeneti fájl szükséges
+Fabric: the share of the light it lets through in all, 0 to 1	Szövet: a fény hányada, amelyet összesen átenged, 0–1
+Fabric: the share that is openings, where the light goes straight on, 0 up to the transmittance	Szövet: a nyílások hányada, ahol a fény egyenesen továbbmegy, 0-tól az áteresztési tényezőig
 Face the plane is parallel to: plate, left, right, rear, roof or bottom (a swing frame: plate)	A felület, amellyel a sík párhuzamos: plate, left, right, rear, roof vagy bottom (lengőkeret: plate)
 Face: plate, door, left, right, rear, roof or bottom	Felület: plate, door, left, right, rear, roof vagy bottom
 Face: plate, door, left, right, rear, roof or bottom; door_left and door_right for the leaves of a double door; plane1, plane2, ... for the sheets of the mounting planes	Felület: plate, door, left, right, rear, roof vagy bottom; door_left és door_right a kétszárnyú ajtó szárnyaihoz; plane1, plane2, ... a szerelősíkok lemezeihez
@@ -325,6 +361,7 @@ File to write (xlsx)	Írandó fájl (xlsx)
 Files cannot be written here: leave out the path to get the content	Itt nem lehet fájlokat írni: hagyja el az elérési utat a tartalom lekéréséhez
 Finds and replaces text in a column of all (filtered) rows; without find the column is filled with the replacement	Szöveget keres és cserél az összes (szűrt) sor egy oszlopában; keresőszöveg nélkül az oszlop a cserével töltődik ki
 Finds text in the whole project: pages, device tags, function texts, free texts, wire numbers, terminals, cables, parts, descriptions and the values of defined properties	Szöveget keres a teljes projektben: oldalak, készülékazonosítók, funkciószövegek, szabad szövegek, vezetékszámok, sorkapcsok, kábelek, alkatrészek, leírások és a definiált tulajdonságok értékei
+Finds the smallest regular field of luminaires of a part on the ceiling of a room that reaches the illuminance asked for, by calculating fields of rows and columns: the number of luminaires, the columns, the rows and their spacing (mm), the places in the floor plan of the room (x, z in mm) and what the room gets with them: the maintained illuminance on average and at the darkest point (lx), the uniformity, whether illuminance and uniformity are reached, the share of the luminous flux that is on the working plane and the power (W, W/m²). Luminaires on the walls stay and count. Changes nothing	Megkeresi egy alkatrész lámpatesteinek legkisebb szabályos mezőjét egy helyiség mennyezetén, amely eléri az előírt megvilágítást, sorokból és oszlopokból álló mezők számításával: a lámpatestek számát, az oszlopokat, a sorokat és a távolságukat (mm), a helyeket a helyiség alaprajzán (x, z mm-ben) és hogy mit kap velük a helyiség: a karbantartott megvilágítást átlagosan és a legsötétebb ponton (lx), az egyenletességet, elérődik-e a megvilágítás és az egyenletesség, a fényáram hányadát, amely a munkasíkra jut, és a teljesítményt (W, W/m²). A falakon lévő lámpatestek megmaradnak és beleszámítanak. Nem változtat semmin
 Finds the smallest standard size of an enclosure system that holds the layout and applies it	Megkeresi egy szekrényrendszer legkisebb szabványos méretét, amely befogadja az elrendezést, és alkalmazza
 Fingerprint of the message as shown by check	Az üzenet ujjlenyomata a check szerint
 First address of the subnet, e.g. 192.168.0.0	Az alhálózat első címe, pl. 192.168.0.0
@@ -362,6 +399,7 @@ Functional assignment (==) the box sets; empty = inherited	A keret által beáll
 Functional assignment (==) the region gives; empty = inherited	A tartomány által adott funkcionális hozzárendelés (==); üres = öröklött
 Functional assignment aspect (==) of the page; the devices on the page move along	Az oldal funkcionális hozzárendelési aspektusa (==); az oldalon lévő készülékek vele mozognak
 Functional assignment filter (==)	Funkcionálishozzárendelés-szűrő (==)
+Furniture: its id as list_lighting shows it	Bútor: azonosítója, ahogy a list_lighting mutatja
 Further device tags of the loop, separated by commas or blanks	A kör további készülékazonosítói vesszővel vagy szóközzel elválasztva
 Further parameters of the export as name=value, separated by commas (see list_exports), e.g. harness=-WH1	Az export további paraméterei név=érték formában, vesszővel elválasztva (lásd list_exports), pl. harness=-WH1
 Fuse overview	Biztosítékáttekintés
@@ -375,8 +413,19 @@ Generates the multi-line schematic (power symbols, conductors, contactor coils) 
 Generates the program of the busbar machine: cuts, punched holes and bends	Generálja a sínmegmunkáló gép programját: vágások, lyukasztott furatok és hajlítások
 Give a device tag or a part number	Adjon meg készülékjelet vagy cikkszámot
 Give either a page or a building and a level	Adjon meg egy oldalt, vagy egy épületet és egy szintet
+Give the latitude and the longitude together	Adja meg együtt a szélességet és a hosszúságot
+Give the latitude and the longitude: the reference point of the plot has none	Adja meg a szélességet és a hosszúságot: a telek vonatkoztatási pontjának nincs
+Give the month and the day together	Adja meg együtt a hónapot és a napot
+Give the name and the text of the file, or remove	Adja meg a fájl nevét és szövegét, vagy remove
+Give the text of a weather file (epw), synthetic or remove	Adja meg egy időjárási fájl szövegét (epw), synthetic vagy remove
+Give the window (id) or the room	Adja meg az ablakot (id) vagy a helyiséget
 Give x and y or a symbol	Adja meg x-et és y-t vagy egy szimbólumot
+Give x and z together	Adja meg együtt az x és z értéket
+Give x and z with the number of one point: the point that is moved or the point a new one is added after	Adja meg az x és z értéket egy pont számával: az áthelyezendő pontét vagy azét, amely után új pont adódik hozzá
 Gives a building a lightning protection system or changes it: its class, the number of its down conductors and the part of its conductors; air-termination conductors on the ridges and hips (a mesh on flat roofs), down conductors with test joints to the earth electrodes; or removes it	Villámvédelmet ad egy épületnek vagy módosítja: osztály, a levezetők száma és a vezetők alkatrésze; felfogó vezetők a gerinceken és élgerinceken (háló a lapostetőkön), levezetők mérési csatlakozókkal a földelőkig; vagy eltávolítja
+Gives a part of the project the light distribution of its manufacturer from the text of an EULUMDAT (.ldt) or IES (.ies) file, or takes it away; the lighting calculation uses it for every luminaire with this part	Egy alkatrésznek a projektben megadja a gyártója fényeloszlását egy EULUMDAT (.ldt) vagy IES (.ies) fájl szövegéből, vagy elveszi tőle; a világításszámítás ezt használja minden ilyen alkatrészű lámpatesthez
+Gives a window in a wall or a roof window – or every window of a room – a blind for the daylight at a moment, or changes the one it has: a fabric with the share of the light it lets through and the share that is openings, or slats with their width, distance, tilt and reflectance, and how far it is lowered. A new blind is all the way down. The part of a window its blind covers lets the sun and the sky through only as the blind does and scatters the rest of what the blind passes into the room; the daylight factor is calculated without blinds	Árnyékolót ad egy falban lévő ablaknak vagy egy tetőablaknak – vagy egy helyiség minden ablakának – a nappali fényhez egy időpontban, vagy megváltoztatja a meglévőt: szövetet a fény átengedett hányadával és a nyílások hányadával, vagy lamellákat a szélességükkel, távolságukkal, dőlésszögükkel és reflexiós tényezőjükkel, és hogy mennyire van leengedve. Az új árnyékoló teljesen lent van. Az ablaknak az a része, amelyet az árnyékolója fed, a napot és az eget csak úgy engedi át, ahogy az árnyékoló, és szétszórja a helyiségbe az árnyékoló által átengedett többit; a nappali fénytényező árnyékolók nélkül számítódik
+Gives the plot a year of weather for the daylight of the rooms over a year (calculate_daylight_year): the text of a weather file (EPW) with the radiation of the sun and of the sky in each of the 8760 hours of a year, or, where no file of the place is at hand, a year made up of clear, partly cloudy and overcast days at a latitude and a longitude, which is no weather of any place. The illuminance that half of the daylight hours of the year reach becomes that of the plot (set_daylight). Gives the daylight of the plot with the place of the year, its hours of sunshine and what it sends a plane on the ground	Egy időjárási évet ad a teleknek a helyiségek egy évnyi nappali fényéhez (calculate_daylight_year): egy időjárási fájl (EPW) szövegét a nap és az ég sugárzásával az év 8760 órájának mindegyikében, vagy, ha nincs kéznél a helyre vonatkozó fájl, egy évet derült, részben felhős és borult napokból egy szélességen és hosszúságon, amely egyetlen hely időjárása sem. A megvilágítás, amelyet az év nappali óráinak fele elér, a telek értéke lesz (set_daylight). Megadja a telek nappali fényét az év helyével, napsütéses óráival és azzal, amit a talajon lévő síkra küld
 Greatest distance of the conductor holders, mm (default 1000)	A vezetőtartók legnagyobb távolsága, mm (alapértelmezés 1000)
 Greatest distance of the roof hooks along a rail (freestanding: of the posts along a table) in mm	A tetőkampók legnagyobb távolsága egy sín mentén (szabadföldi: az oszlopoké egy asztal mentén) mm-ben
 Grid size of the page in mm, one of the editor's grid sizes (View › Grid size), which the editor snaps to on it (schematic, overview and graphics pages only); 0: none of its own, the user's grid size applies	Az oldal rácsmérete mm-ben, a szerkesztő egyik rácsmérete (Nézet › Rácsméret), amelyhez a szerkesztő ezen az oldalon igazít (csak kapcsolási rajz-, áttekintő és grafikus oldalak); 0: nincs saját, a felhasználó rácsmérete érvényes
@@ -384,12 +433,17 @@ Groups items into an assembly that is selected and moved together; without a nam
 Hands the programs of an enclosure off to production as a job: manifest and programs of all its faces and copper bars	Átadja egy szekrény programjait megbízásként a gyártásnak: az összes felület és rézsín manifestje és programjai
 Has a divider between power and signal cables	Elválasztó van a teljesítmény- és jelkábelek között
 Height above the floor in metres	Padló feletti magasság méterben
+Height above the floor in mm	Magasság a padló felett mm-ben
 Height above the mounting plate in mm (default 50)	Magasság a szerelőlap fölött mm-ben (alapértelmezés: 50)
 Height in mm	Magasság mm-ben
 Height in mm without plinth; negative: unknown (wall mounted)	Magasság mm-ben lábazat nélkül; negatív: ismeretlen (falra szerelt)
+Height in mm; the image keeps its aspect ratio inside	Magasság mm-ben; a kép megtartja benne a méretarányát
 Height in mm; the logo keeps its aspect ratio inside	Magasság mm-ben; a logó megtartja benne a méretarányát
+Height of its lower edge above the floor in mm (0: it stands on the floor)	Alsó élének magassága a padló felett mm-ben (0: a padlón áll)
+Height of the eyes above the floor in mm: 1200 seated (the default), 1700 standing	A szemek magassága a padló felett mm-ben: 1200 ülve (alapérték), 1700 állva
 Height of the rod above the covering, mm (default 1500)	A rúd magassága a tetőfedés felett, mm (alapértelmezés 1500)
 Height of the test joints above the ground, mm (default 1000)	A mérési csatlakozók magassága a terep felett, mm (alapértelmezés 1000)
+Height of the working plane above the floor in mm (default 750)	A munkasík magassága a padló felett mm-ben (alapérték 750)
 Higher-level product aspect (-) of the page; the devices on the page move along	Az oldal felettestermék-aspektusa (-); az oldalon lévő készülékek vele mozognak
 Highest actuator on the door above the floor (0: not checked)	A legmagasabb kezelőelem az ajtón a padló felett (0: nincs ellenőrzés)
 Highest air temperature at devices without data (0: not checked)	A legmagasabb léghőmérséklet adatok nélküli készülékeknél (0: nincs ellenőrzés)
@@ -406,9 +460,12 @@ Hoses / pipes: length in m	Tömlők / csövek: hossz m-ben
 Hoses / pipes: medium (compressed_air, vacuum, hydraulic_oil, water, coolant, lubricant, gas, steam, product; empty = project default)	Tömlők / csövek: közeg (compressed_air, vacuum, hydraulic_oil, water, coolant, lubricant, gas, steam, product; üres = projekt alapértelmezése)
 Hoses, fluid nets and groups, electro-fluid links and PCT loops	Tömlők, fluidhálózatok és -csoportok, elektro-fluid kapcsolatok és PCT-körök
 How contact images are drawn: mirror (the contacts with their connection points, default) or cross (the cross references below a normally open and a normally closed contact)	Hogyan rajzolódnak az érintkezőtükrök: mirror (az érintkezők a csatlakozási pontjaikkal, alapértelmezés) vagy cross (a kereszthivatkozások egy záró- és egy nyitóérintkező alatt)
+How far it hangs below the ceiling in mm (0: on the ceiling)	Milyen messze lóg a mennyezet alatt mm-ben (0: a mennyezeten)
+How far it is lowered from the upper edge of the window, 0 (up) to 1 (all the way down)	Milyen messze van leengedve az ablak felső szélétől, 0 (fent) – 1 (teljesen lent)
 Hyperlink (URL)	Hivatkozás (URL)
 IP address or bus address	IP-cím vagy buszcím
 IT system with distributed neutral	IT-rendszer kivezetett nullavezetővel
+Id of a piece of furniture the task area lies on: it takes its place, its size and its upper edge	Annak a bútornak az azonosítója, amelyen a látási feladat területe fekszik: átveszi a helyét, a méretét és a felső szélét
 Id of a symbol on the page: the regions at its insertion point are listed	Egy szimbólum azonosítója az oldalon: a beszúrási pontjánál lévő tartományokat sorolja fel
 Id of one terminal symbol (see get_strip): its level is set on that symbol alone, so terminals with the same designation on several levels can differ; a jumper belongs to the key of the terminal (designation@level)	Egy sorkapocs-szimbólum azonosítója (lásd get_strip): a szintje csak ezen a szimbólumon áll be, így az azonos jelölésű, több szinten lévő sorkapcsok különbözhetnek; az áthidalás a sorkapocs kulcsához tartozik (jelölés@szint)
 Id of the cable, for cables that share the tag (old files)	A kábel azonosítója az azonos jelölésű kábelekhez (régi fájlok)
@@ -422,6 +479,11 @@ Identifier, e.g. A1 or CAB1	Azonosító, pl. A1 vagy CAB1
 Ids of interruption points	Megszakítási pontok azonosítói
 Ids of page items	Oldalelemek azonosítói
 Ids of symbols and connection symbols (default: all symbols of the page)	Szimbólumok és kapcsolati szimbólumok azonosítói (alapértelmezés: a lap minden szimbóluma)
+Illuminance on the working plane the field is to reach, in lx; without: what the room asks for	A mezőnek elérendő megvilágítás a munkasíkon lx-ben; megadás nélkül: amit a helyiség előír
+Illuminance outside that half of the daylight hours of a year reach, in lx; 0: not known	A kinti megvilágítás, amelyet egy év nappali óráinak fele elér, lx-ben; 0: nem ismert
+Illuminance under the open, overcast sky in lx, above 0 (default 10000)	Megvilágítás nyílt, borult ég alatt lx-ben, 0 fölött (alapérték 10000)
+Illuminance under the open, overcast sky in lx; without: that of the plot	Megvilágítás nyílt, borult ég alatt lx-ben; megadás nélkül: a teleké
+Imported EPLAN symbol key	Importált EPLAN-szimbólum kulcsa
 In front of the page name (default /)	Az oldalnév előtt (alapértelmezés: /)
 Inner height in mm (0 = no limit)	Belső magasság mm-ben (0 = korlátlan)
 Inner radius as a multiple of the thickness	Belső sugár a vastagság többszöröseként
@@ -446,6 +508,7 @@ Item id	Elemazonosító
 Item id of the frame	A keret elemazonosítója
 Item ids	Elemazonosítók
 Item numbers	Tételszámok
+Its name	Neve
 Jumper number	Áthidalásszám
 Jumper number (terminals with the same number are bridged); 0 removes it	Áthidalásszám (az azonos számú sorkapcsok át vannak hidalva); 0 eltávolítja
 Keep the connections (default): attached wires stretch, moved wires stay on the connection points and wires they end at; false leaves them	Kapcsolatok megtartása (alapértelmezett): a csatlakozó vezetékek megnyúlnak, az áthelyezett vezetékek azokon a csatlakozási pontokon és vezetékeken maradnak, ahol végződnek; false leválasztja őket
@@ -460,6 +523,7 @@ Keys of the routes, comma separated (all if missing)	A nyomvonalak kulcsai vessz
 KiCad board: the content of its .kicad_pcb, whose outline gives the size of the part	KiCad NYÁK (a .kicad_pcb fájl tartalma): a körvonala adja az alkatrész méretét
 KiCad netlist of the board: the content of its .net export	A NYÁK KiCad hálózati listája (a .net fájl tartalma)
 KiCad symbol library: the content of a .kicad_sym	KiCad szimbólumkönyvtár (a .kicad_sym fájl tartalma)
+Kind of furniture: desk, shelf, partition or machine	A bútor fajtája: desk, shelf, partition vagy machine
 Kind of library item a standard can hold: plot_frame, macro, page_template or plot_style_table	A szabványban tárolható könyvtárelem fajtája: plot_frame, macro, page_template vagy plot_style_table
 Kind of library item as list_numbering_schemes names it, e.g. symbol, function_definition, part, plot_frame (the numbers of the macros of a macro library file: list_macros)	A könyvtárelem fajtája, ahogy a list_numbering_schemes nevezi, pl. symbol, function_definition, part, plot_frame (egy makrókönyvtár-fájl makróinak számai: list_macros)
 Kind: machining, punching or busbar	Típus: machining, punching vagy busbar
@@ -471,6 +535,8 @@ Language of the project texts and reports (a project language, default the sourc
 Language the project texts are written in, e.g. en	A projektszövegek nyelve, pl. en
 Larger round holes are milled, mm	Az ennél nagyobb kerek furatok marással készülnek, mm
 Largest difference between hole and tool, mm	A furat és a szerszám közötti legnagyobb eltérés, mm
+Latitude in degrees, north positive; give it with the longitude	Szélesség fokban, észak pozitív; a hosszúsággal együtt adja meg
+Latitude of the year without a file in degrees, north positive; without: that of the plot (with the longitude)	A fájl nélküli év szélessége fokban, észak pozitív; megadás nélkül: a teleké (a hosszúsággal)
 Layer name	Réteg neve
 Layer to put it before; without it: at the end	Az a réteg, amely elé kerül; nélküle: a végére
 Layers not to print, separated by commas (* for all)	Nem nyomtatandó rétegek, vesszővel elválasztva (* az összeshez)
@@ -480,6 +546,7 @@ Layers to show, separated by commas (* for all)	Megjelenítendő rétegek, vessz
 Leaves of a double door: their widths from the left, e.g. 275 + 525 (with left or right after a width for its hinge), or their number for leaves of equal width; empty or 1 for one leaf	Kétszárnyú ajtó szárnyai: szélességük balról, pl. 275 + 525 (egy szélesség után left vagy right a zsanérjához), vagy számuk egyforma széles szárnyakhoz; üres vagy 1 egy szárnyhoz
 Left edge from the left end of the wall (seen from inside) in mm	Bal él a fal bal végétől (belülről nézve), mm
 Left edge in mm	Bal szél mm-ben
+Left edge in mm from the left of the title block area	Bal szél mm-ben a szövegmező területének bal szélétől
 Left edge in the coordinates of the face it is parallel to, mm	Bal él annak a felületnek a koordinátáiban, amellyel párhuzamos, mm
 Left edge on the face in mm	Bal él a felületen, mm-ben
 Left edge on the mounting plate in mm	Bal él a szerelőlapon mm-ben
@@ -496,6 +563,9 @@ Library id or customer rule set name to no longer verify against	A könyvtár az
 Library id or customer rule set name to verify against	A könyvtár azonosítója vagy az ügyfél-szabálykészlet neve, amely alapján ellenőrizni kell
 Library items	Könyvtárelemek
 Library the symbols are listed under (default: KiCad)	A könyvtár, amely alatt a szimbólumok megjelennek (alapértelmezett: KiCad)
+Light transmittance of the glass, above 0 up to 1	Az üveg fényáteresztési tényezője, 0 fölött 1-ig
+Lighting of rooms: their use and the light it asks for, working plane and reflectances, the luminaires with their light distributions	Helyiségek világítása: használatuk és a kért fény, munkasík és reflexiós tényezők, a lámpatestek a fényeloszlásukkal
+Lighting: rooms and luminaires	Világítás: helyiségek és lámpatestek
 Line in the source language	Sor a forrásnyelven
 Line-to-line voltage in V	Vonali feszültség V-ban
 Linked file, relative to the project folder or absolute	Kapcsolt fájl, a projektmappához képest relatív vagy abszolút
@@ -559,8 +629,10 @@ Lists the terminal strips with their number of terminals and length on the rail	
 Lists the terminations chosen for wire ends and the kinds there are	Felsorolja a vezetékvégekhez választott lezárásokat és a meglévő fajtákat
 Lists the title blocks (built-in and the project's own) with their elements, the project default and the placeholders	Felsorolja a szövegmezőket (beépített és a projekt saját) elemeikkel, a projekt alapértelmezését és a helyőrzőket
 Lists the translation dictionary of the project texts (source line and translations)	Felsorolja a projektszövegek fordítási szótárát (forrássor és fordítások)
+Lists the uses a room can have for the lighting calculation, with the illuminance (lx), the uniformity and the limit of the glare rating (UGR) each asks for	Felsorolja a használatokat, amelyeket egy helyiség a világításszámításhoz kaphat, a megvilágítással (lx), az egyenletességgel és a káprázási érték határával (UGR), amelyet mindegyik kér
 Lists the window macros placed on the pages (macro boxes) with macro, variant, placeholder values and number of items	Felsorolja az oldalakon elhelyezett ablakmakrókat (makródobozokat) a makróval, változattal, helyőrzőértékekkel és az elemek számával
 Lists what the circuit moves in the simulation: the motions of the project and those made for the cylinders of the fluid plan, with the devices that move them and their position switches	Felsorolja, mit mozgat az áramkör a szimulációban: a projekt mozgásait és a fluidterv hengereihez létrehozottakat, az őket mozgató készülékekkel és a helyzetkapcsolóikkal
+Lists what the lighting calculation knows of the rooms: use, required illuminance (lx), uniformity, working plane, reflectances, and the luminaires with their place in the floor plan of the room (x, z in mm), height above the floor, luminous flux (lm), power (W) and where their light distribution comes from (file, flux: only the luminous flux is known, none)	Felsorolja, mit tud a világításszámítás a helyiségekről: használat, előírt megvilágítás (lx), egyenletesség, munkasík, reflexiós tényezők, és a lámpatestek a helyiség alaprajzán lévő helyükkel (x, z mm-ben), a padló feletti magassággal, fényárammal (lm), teljesítménnyel (W) és a fényeloszlásuk eredetével (file, flux: csak a fényáram ismert, none)
 Lists where an accessory part fits in an enclosure: the free fields of a meter or distribution cabinet (part data Fields and Rows), the free openings of its side walls for a frame that joins enclosures (part data Opening and Side openings), the faces of the enclosure it is an accessory of, the devices whose part it fits	Felsorolja, hová illik egy tartozék a szekrényben: a mérő- vagy elosztószekrény szabad mezői (Fields és Rows alkatrészadat), oldalfalainak szabad nyílásai a szekrényeket összekötő kerethez (Opening és Side openings alkatrészadat), annak a szekrénynek az oldalai, amelynek tartozéka, az eszközök, amelyek alkatrészéhez illik
 Load losses of the transformer in W (0: typical)	A transzformátor rövidzárási veszteségei W-ban (0: tipikus)
 Loads of the mains, load of each protective device, demand with the diversity factor, phase balance and power supply budgets	A hálózat fogyasztói, az egyes védőkészülékek terhelése, igény az egyidejűségi tényezővel, fázisszimmetria és a tápegységek terhelési mérlege
@@ -570,6 +642,8 @@ Location (+) the region gives; empty = inherited	A tartomány által adott hely 
 Location aspect (+) of the page; the devices on the page move along	Az oldal szerelésihely-aspektusa (+); az oldalon lévő készülékek vele mozognak
 Location filter (+)	Szerelésihely-szűrő (+)
 Location or device tag	Szerelési hely vagy készülékazonosító
+Longitude in degrees, east positive	Hosszúság fokban, kelet pozitív
+Longitude of the year without a file in degrees, east positive	A fájl nélküli év hosszúsága fokban, kelet pozitív
 Loop number	Körszám
 Loop number, e.g. 101	Körszám, pl. 101
 Lowest actuator on the door above the floor	A legalacsonyabb kezelőelem az ajtón a padló felett
@@ -578,6 +652,8 @@ Lowest device above the floor	A legalacsonyabb készülék a padló felett
 Lowest inside temperature in °C	Legalacsonyabb belső hőmérséklet °C-ban
 Lowest line-to-earth fault current at the supply in kA (0: from ik_max)	Legkisebb fázis–föld hibaáram a betáplálásnál kA-ben (0: az ik_max alapján)
 Lowest terminal above the floor	A legalacsonyabb sorkapocs a padló felett
+Luminaire: its item as list_lighting shows it	Lámpatest: elemének azonosítója, ahogy a list_lighting mutatja
+Luminous flux in lm that an emergency unit of this luminaire gives in emergency operation, whatever its part says; 0: as its part says	Fényáram lm-ben, amelyet e lámpatest biztonsági egysége biztonsági üzemben ad, bármit is mond az alkatrésze; 0: ahogy az alkatrésze mondja
 Machine id (default: the busbar machine)	Gépazonosító (alapértelmezés: a sínmegmunkáló gép)
 Machine id (default: the machine of the face)	Gépazonosító (alapértelmezés: a felület gépe)
 Machine id (snake_case)	Gépazonosító (snake_case)
@@ -586,6 +662,7 @@ Machine of that face (empty: the sheet machine)	Az adott felület gépe (üres: 
 Machine of the copper bars	A rézsínek gépe
 Machine of the sheet metal faces	A lemezfelületek gépe
 Machine {} is in use	A(z) {} gép használatban van
+Maintenance factor: the share of the light that is left with aged lamps and dirty surfaces, above 0 up to 1 (default 0.8)	Karbantartási tényező: a fény azon hányada, amely elöregedett lámpákkal és szennyezett felületekkel megmarad, 0 fölött 1-ig (alapérték 0,8)
 Makes pages or page items content of a project option	Oldalakat vagy oldalelemeket egy projektopció tartalmává tesz
 Makes the wires at the pins of a plug cores of a flat (ribbon) cable: pin n takes core n, as on IDC connectors	A csatlakozó lábain lévő vezetékeket szalagkábel ereivé teszi: az n. láb az n. eret kapja, mint az IDC csatlakozóknál
 Manufacturer to prefer	Előnyben részesített gyártó
@@ -603,6 +680,8 @@ Middle of the PV array in the floor plan of the building (freestanding: in the p
 Milling feed, mm/min	Marási előtolás, mm/min
 Mirror the symbol	Szimbólum tükrözése
 Modification time of the linked file, seconds since 1970	A kapcsolt fájl módosítási ideje, másodpercek 1970 óta
+Month of the moment the daylight is shown at, 1 to 12; give it with the day	Az időpont hónapja, amelyben a nappali fényt mutatják, 1–12; a nappal együtt adja meg
+Month, 1 to 12; give it with the day	Hónap, 1–12; a nappal együtt adja meg
 Motions of the simulation	A szimuláció mozgásai
 Mounting height above the floor in mm (default: that of the part)	Szerelési magasság a padló felett mm-ben (alapértelmezett: a cikké)
 Mounting plane: its name or its number in the cabinet (1 is the first)	Szerelősík: a neve vagy a száma a szekrényben (1 az első)
@@ -612,6 +691,7 @@ Moves a column of a labeling scheme before another column; the order is the one 
 Moves a control point of the route of a wire, cable or tube; the routing reports an error where the route cannot be led through it	Áthelyezi egy vezeték, kábel vagy cső nyomvonalának egy támpontját; a fektetés hibát jelez, ahol a nyomvonal nem vezethető át rajta
 Moves a core of a cable before another core; wires keep their cores	Egy kábel erét egy másik ér elé helyezi; a vezetékek megtartják az ereiket
 Moves a layer before another layer; the order is the one of the layer list	Egy réteget egy másik réteg elé helyez; a sorrend a rétegek listájának sorrendje
+Moves a luminaire on the ceiling of a room on the floor plan, hangs it below the ceiling or turns it: the plane C0 of its light distribution turns with it	Egy helyiség mennyezetén lévő lámpatestet mozgat az alaprajzon, a mennyezet alá függeszti vagy elforgatja: fényeloszlásának C0 síkja vele együtt forog
 Moves a pin of a plug before another pin; nothing is renumbered	Egy csatlakozódugó lábát egy másik láb elé helyezi; semmit sem számoz újra
 Moves a shown column of a report form before another shown column; hidden columns stay hidden	Egy kimutatásűrlap megjelenített oszlopát egy másik megjelenített oszlop elé helyezi; a rejtett oszlopok rejtve maradnak
 Moves a structure identifier among the identifiers of its level, or a code of a page aspect among the codes; nothing is renumbered	Áthelyez egy struktúraazonosítót a saját szintjének azonosítói között, vagy egy oldalaspektus kódját a kódok között; semmi sem számozódik át
@@ -619,9 +699,12 @@ Moves a terminal before another terminal of its strip; in a strip with levels on
 Moves an air-termination rod, changes its height, renames or removes it	Áthelyez egy felfogórudat, módosítja a magasságát, átnevezi vagy eltávolítja
 Moves an enclosure or a room in the order of the tree of enclosures and rooms: before or after another one (a bayed enclosure within its line-up, bayed again, or with its line-up; a room among the rooms, onto the level of the other one)	Áthelyez egy szekrényt vagy helyiséget a szekrények és helyiségek fájának sorrendjében: egy másik elé vagy mögé (a sorolt szekrényt a szekrénysorán belül, újra sorolva, vagy a szekrénysorral együtt; a helyiséget a helyiségek között, a másik szintjére)
 Moves one end of a wire: it leaves what it is connected to and connects to what it meets; the wire stays square	Egy vezeték egyik végét mozgatja: leválik arról, amihez csatlakozik, és csatlakozik ahhoz, amibe ütközik; a vezeték derékszögű marad
+Moves or turns an observer of a room, or changes its name or the height of its eyes	Egy helyiség megfigyelőjét mozgatja vagy forgatja, vagy megváltoztatja a nevét vagy a szemei magasságát
 Moves symbols, wires and texts; connected wire ends follow	Szimbólumokat, vezetékeket és szövegeket mozgat; a csatlakozó vezetékvégek követik
 Moves the page before this page of its section (or of the section given)	Áthelyezi az oldalt a szakasza (vagy a megadott szakasz) ezen oldala elé
-Moves the section before this section of its parent (or of the parent given); the numbers keep counting in order	Áthelyezi a szakaszt a szülője (vagy a megadott szülő) ezen szakasza elé; a számok sorrendben folytatódnak
+Moves the section before this section of its parent (or of the parent given); it keeps its number unless that number is taken there (renumber with renumber_pages sections)	Áthelyezi a szakaszt a szülője (vagy a megadott szülő) ezen szakasza elé; a szakasz megtartja a számát, hacsak az ott nem foglalt (újraszámozás: renumber_pages sections)
+Moves, turns or resizes a piece of furniture of a room, lifts it off the floor (a shelf on a wall) or changes its name or its reflectance	Egy helyiség bútorát mozgatja, forgatja vagy átméretezi, felemeli a padlóról (polc a falon), vagy megváltoztatja a nevét vagy a reflexiós tényezőjét
+Moves, turns or resizes a task area of a room, or changes its name, its height, its use or the values it has to reach	Egy helyiség látási feladatának területét mozgatja, forgatja vagy átméretezi, vagy megváltoztatja a nevét, a magasságát, a használatát vagy az értékeket, amelyeket el kell érnie
 Nailboard layout of a harness: the branches from the common node to the connectors with length, direction, bundle diameter and pins, and the drawing scale	Egy kábelköteg szögestábla-elrendezése: az elágazások a közös csomóponttól a csatlakozókig hosszal, iránnyal, kötegátmérővel és érintkezőtűkkel, valamint a rajz méretaránya
 Name (default E1, E2, …)	Név (alapértelmezés E1, E2, …)
 Name (default F1, F2, …)	Név (alapértelmezés F1, F2, …)
@@ -632,6 +715,7 @@ Name of the assembly	A szerelvény neve
 Name of the bar, e.g. L1 -Q1	A sín neve, pl. L1 -Q1
 Name of the check	Az ellenőrzés neve
 Name of the customer rule set to remove	Az eltávolítandó ügyfél-szabálykészlet neve
+Name of the file with its extension (.ldt or .ies)	A fájl neve a kiterjesztésével (.ldt vagy .ies)
 Name of the frame	A keret neve
 Name of the machine	A gép neve
 Name of the main earthing terminal	A fő földelősín neve
@@ -652,6 +736,7 @@ Name of the work area	A munkaterület neve
 Name or id; the tag for places	Név vagy azonosító; elhelyezéseknél az azonosító
 Name placed by hand: X offset from the insertion point in mm	Kézzel elhelyezett név: X eltolás a beszúrási ponttól mm-ben
 Name placed by hand: Y offset from the insertion point in mm	Kézzel elhelyezett név: Y eltolás a beszúrási ponttól mm-ben
+Name, e.g. light blue	Név, pl. világoskék
 Name, e.g. the location +M1	Név, pl. a +M1 szerelési hely
 Name, parameters, formulas and page conditions of a project template	Egy projektsablon neve, paraméterei, képletei és oldalfeltételei
 Name: rotation in degrees counter-clockwise (90 reads from bottom to top); without offsets, 90 or 270 on a vertical point lays it along the conductor, another angle turns it about its anchor	Név: elforgatás fokban az óramutató járásával ellentétesen (a 90 alulról felfelé olvasható); eltolás nélkül a 90 vagy 270 függőleges ponton a vezető mentén helyezi el, más szög a horgony körül forgatja
@@ -679,7 +764,8 @@ No entry for {} and {}	Nincs bejegyzés ehhez: {} és {}
 No freestanding PV array {}	Nincs {} szabadföldi PV-mező
 No hose {}	Nincs {} tömlő
 No identifier {} in the project	A projektben nincs {} azonosító
-No item {}	Nincs {} elem
+No kind of blind is \"{}\": fabric or slats	Nincs ilyen árnyékolótípus: \"{}\": fabric vagy slats
+No luminaire is item {}	A(z) {} elem nem lámpatest
 No motion named {}	Nincs {} nevű mozgás
 No page template named {}	Nincs {} nevű oldalsablon
 No panel item with id {}	Nincs {} azonosítójú elrendezési elem
@@ -693,6 +779,7 @@ No routing path or reservation {}	Nincs {} fektetési út vagy foglalás
 No rule for {} and {}	Nincs szabály ehhez: {} és {}
 No rule library or rule set {}	Nincs {} szabálykönyvtár vagy szabálykészlet
 No safety function {}	Nincs {} biztonsági funkció
+No sky is \"{}\": clear, partly_cloudy or overcast	Nincs ilyen ég: \"{}\": clear, partly_cloudy vagy overcast
 No source {}	Nincs {} forrás
 No standard of the project has {} {}	A projekt egyik szabványában sincs {} {}
 No standard size of {} holds the layout of {}	A(z) {} egyik szabványos mérete sem fogadja be a(z) {} elrendezését
@@ -700,6 +787,7 @@ No text with id {}	Nincs {} azonosítójú szöveg
 No three wires meet at {} / {} mm: give the direction of the stem	A(z) {} / {} mm pontban nem találkozik három vezeték: adja meg a szár irányát
 No transformer: set {} first	Nincs transzformátor: előbb állítsa be ezt: {}
 No wire at {} / {} mm	Nincs vezeték a(z) {} / {} mm helyen
+No wire colour code {} in the project	Nincs {} érszínkód a projektben
 No work area named {}	Nincs {} nevű munkaterület
 No {} {} is pinned	Nincs rögzítve {} {}
 Node name or id	Csomópont neve vagy azonosítója
@@ -722,12 +810,16 @@ Number of indexed values (0 = a single value)	Indexelt értékek száma (0 = egy
 Number of rows	Sorok száma
 Number of the control point along the route, from 1	A támpont sorszáma a nyomvonal mentén, 1-től
 Number of the control point along the route, from 1 (all if missing)	A támpont sorszáma a nyomvonal mentén, 1-től (az összes, ha hiányzik)
+Number of the point after which a new point at x, z is added	Annak a pontnak a száma, amely után új pont adódik hozzá az x, z helyen
+Number of the point that goes to x, z (1: the start)	Annak a pontnak a száma, amely az x, z helyre kerül (1: a kezdet)
+Number of the point that is taken out	Az eltávolítandó pont száma
 Numbering schemes of the library items and the shipped items in number order	A könyvtárelemek számozási sémái és a szállított elemek számsorrendben
 Numbers the pages with a start value and step; released pages keep their name	Számozza az oldalakat kezdőértékkel és lépésközzel; a kiadott oldalak megtartják a nevüket
 Numbers the terminals of a strip 1 … n in strip order; non-numeric designations such as PE stay	Lécsorrendben 1 … n számozza egy léc sorkapcsait; a nem numerikus megnevezések, például PE, megmaradnak
 Numbers the wires by the numbering scheme of the project	A projekt számozási sémája szerint számozza a vezetékeket
 OPTION=value, OPTION!=value, OPTION=a|b joined by & (empty: always)	OPTION=érték, OPTION!=érték, OPTION=a|b, & jellel összekapcsolva (üres: mindig)
 Objects of the open project repeat an id: repair them first (Verify project, check_project_data with repair)	A megnyitott projekt objektumai ismétlik az azonosítót: előbb javítsa ki őket (Projekt ellenőrzése, check_project_data a repair beállítással)
+Observer: its id as list_lighting shows it	Megfigyelő: azonosítója, ahogy a list_lighting mutatja
 Offset from the symbol position in mm (default: below the symbol)	Eltolás a szimbólum helyzetétől mm-ben (alapértelmezés: a szimbólum alatt)
 Offset of the cable tag shown at the wire from its automatic place, one point [dx, dy] in mm (no point = automatic)	A vezetéknél megjelenített kábelazonosító eltolása az automatikus helyétől, egy pont [dx, dy] mm-ben (nincs pont = automatikus)
 Offset of the core designation from its automatic place, one point [dx, dy] in mm (no point = automatic)	Az érjelölés eltolása az automatikus helyétől, egy pont [dx, dy] mm-ben (nincs pont = automatikus)
@@ -740,6 +832,7 @@ Only for pages of this type: schematic, cover, report, mounting, overview, graph
 Only for this kind of library item (e.g. plot_frame): general alone gives it General alone, an empty order takes it back to the project's list	Csak ehhez a könyvtárelem-fajtához (pl. plot_frame): egyedül a general csak a General-t adja neki, az üres sorrend visszaviszi a projekt listájához
 Only lines without a translation into this language	Csak az erre a nyelvre le nem fordított sorok
 Only list the new tags, change nothing	Csak az új azonosítók listázása, semmi nem módosul
+Only meters and generic functions declare pairs of connection points the current passes through	Csak a mérőműszerek és az általános funkciók adhatnak meg csatlakozási pontpárokat, amelyeken át az áram folyik
 Only schematic, overview and graphics pages keep a grid size	Csak a kapcsolási rajz-, áttekintő és grafikus oldalak tartanak meg rácsméretet
 Only shows the package, no job is recorded	Csak a csomagot jeleníti meg, megbízás nem kerül rögzítésre
 Only shows what would change	Csak megjeleníti, mi változna
@@ -773,10 +866,13 @@ Other main functions (motor protection switches, circuit breakers …) draw a co
 Outer diameter in mm, 0 = estimated	Külső átmérő mm-ben, 0 = becsült
 Outer lengths of the straight segments, mm, e.g. 200, 150, 300	Az egyenes szakaszok külső hossza, mm, pl. 200, 150, 300
 Outlines on a page whose objects take their structure identifiers and property values	Körvonalak egy oldalon, amelyek objektumai átveszik a struktúrajelölőket és a tulajdonságértékeket
+Over a year the blinds of the room stay as they are set; without: they are lowered so in the hours in which the sun shines on the working plane, and raised in the others	Egy év alatt a helyiség árnyékolói a beállítás szerint maradnak; megadás nélkül: így vannak leengedve azokban az órákban, amelyekben a nap a munkasíkra süt, a többiben felhúzva
 Overlap of nibbling hits (0 … 0.9)	A nibbelési ütések átfedése (0 … 0.9)
 PCT loop {} already exists	A(z) {} PCT-kör már létezik
 PLC hardware: stations, cards, bus systems and port connections	PLC-hardver: állomások, kártyák, buszrendszerek és portkapcsolatok
 PLC program of the simulation	A szimuláció PLC-programja
+PNG or JPEG file kept in the title block (default: the project logo)	A szövegmezőben tárolt PNG- vagy JPEG-fájl (alapértelmezés: a projekt logója)
+PNG or JPEG file of the project logo (cover page, title blocks); empty removes it	A projekt logójának PNG- vagy JPEG-fájlja (fedlap, szövegmezők); üresen törli
 PV arrays on roofs are mounted parallel, tilted or east_west	A tetőkön lévő PV-mezők szerelése parallel, tilted vagy east_west
 Page (svg: required, dxf, dwg: default all pages)	Oldal (svg: kötelező, dxf, dwg: alapértelmezés az összes oldal)
 Page macro name	Oldalmakró neve
@@ -794,6 +890,7 @@ Paper height in mm (custom paper)	Papírmagasság mm-ben (egyéni papír)
 Paper width in mm (custom paper)	Papírszélesség mm-ben (egyéni papír)
 Parameters of the prompt	A prompt paraméterei
 Part lifecycle	Alkatrész életciklusa
+Part number of a luminaire for the ceiling	Mennyezeti lámpatest cikkszáma
 Part number of the accessory	A tartozék cikkszáma
 Part number of the base	Az alaplap cikkszáma
 Part number of the cable	A kábel cikkszáma
@@ -815,6 +912,7 @@ Part {} has no function with a symbol	A(z) {} alkatrésznek nincs szimbólummal 
 Parts phased out or discontinued	Kifutó vagy megszűnt alkatrészek
 Pass ids or pages	Adjon meg azonosítókat vagy oldalakat
 Path function text: function text of the functions in its column that have none	Áramút-funkciószöveg: az oszlopában lévő, saját funkciószöveggel nem rendelkező funkciók funkciószövege
+People cross the room without a marked route: its floor has to keep 0.5 lx in emergency operation	Az emberek jelölt útvonal nélkül szelik át a helyiséget: a padlójának biztonsági üzemben meg kell tartania 0.5 lx-et
 Pin designation	Láb megnevezése
 Pin designation to put it before; without it: at the end	Annak a lábnak a megnevezése, amely elé kerül; nélküle: a végére
 Pins a library item to a standard of its kind's list, so that its key resolves from there whatever stands in front of it	Egy könyvtárelemet a fajtája listájának egy szabványához rögzít, hogy a kulcsa onnan oldódjon fel, bármi álljon is előtte
@@ -892,10 +990,15 @@ Property key	Tulajdonságkulcs
 Property keys and values, e.g. {\"device.rated_power\": \"5.5\"}	Tulajdonságkulcsok és értékek, pl. {\"device.rated_power\": \"5.5\"}
 Property values the objects inside take while they have none of their own (properties defined with inherit_from_region), e.g. {\"user.zone\": \"Z1\"}; an empty value removes one	Tulajdonságértékek, amelyeket a benne lévő objektumok kapnak, amíg nincs sajátjuk (inherit_from_region beállítással definiált tulajdonságok), pl. {\"user.zone\": \"Z1\"}; az üres érték töröl egyet
 Property {} is not inherited from regions	A(z) {} tulajdonság nem öröklődik tartományokból
+Property {} needs a text or a number	A(z) {} tulajdonsághoz szöveg vagy szám kell
 Put in front of the numbers, e.g. W	A számok elé kerül, pl. W
 Puts a device of the schematic into an enclosure (on the mounting plate, on a rail there, or on the door): its size from its part, snapped onto a rail it fits; placed elsewhere before, it moves	A kapcsolási rajz egy készülékét egy szekrénybe helyezi (a szerelőlapra, az ott lévő sínre vagy az ajtóra): mérete a cikkéből, egy illeszkedő sínre pattintva; ha korábban máshol volt, áthelyeződik
 Puts a drawing of another trade, given as DXF text, under a page or a level as a reference drawing (the tool add_reference_drawing reads it from a DXF or DWG file)	Egy más szakág DXF-szövegként megadott rajzát referenciarajzként egy oldal vagy szint alá helyezi (az add_reference_drawing eszköz DXF- vagy DWG-fájlból olvassa be)
+Puts a piece of furniture into a room for the lighting calculation: a box that shades the light and reflects it (desk, shelf, partition, machine), with the size of its kind unless another is given; list_lighting shows the furniture of a room	Bútort tesz egy helyiségbe a világításszámításhoz: egy dobozt, amely árnyékolja és visszaveri a fényt (desk, shelf, partition, machine), a fajtája méretével, ha nincs más megadva; a list_lighting megmutatja egy helyiség bútorait
 Puts a socket outlet, switch, light, heating element, junction box or device connection box for a protective device into a room at a point of the plant (a ceiling light on the ceiling there, anything else on the nearest wall at its mounting height; outside the room on the outside of its nearest wall) and into the schematic: a new device on the installation page of the circuit with a cable from the device before it or from the device given; without a protective device only into the room (data and antenna outlets, smoke alarms)	Egy védőkészülékhez csatlakozóaljzatot, kapcsolót, lámpát, fűtőelemet, kötődobozt vagy készülékcsatlakozó dobozt helyez el egy helyiségben a létesítmény egy pontján (mennyezeti lámpát ott a mennyezetre, minden mást a legközelebbi falra a szerelési magasságában; a helyiségen kívül a legközelebbi fal külső oldalára) és a kapcsolási rajzon: új készülék az áramkör szerelési oldalán, kábellel az előző készüléktől vagy a megadott készüléktől; védőkészülék nélkül csak a helyiségben (adat- és antennaaljzatok, füstérzékelők)
+Quantity (default 1)	Mennyiség (alapértelmezés: 1)
+Puts an observer into a room: someone whose glare from the luminaires is rated (UGR), at a place, with the height of the eyes and a direction of view; a room without observers is rated at assumed seats on a grid that look along both axes of the room	Megfigyelőt tesz egy helyiségbe: valakit, akinek a lámpatestek okozta káprázását értékelik (UGR), egy helyen, szemmagassággal és látásiránnyal; a megfigyelő nélküli helyiséget a rácson lévő feltételezett üléseknél értékelik, amelyek a helyiség mindkét tengelye mentén néznek
+Puts the smallest regular field of luminaires of a part that reaches the illuminance asked for (see estimate_luminaires) on the ceiling of a room, in place of the luminaires that hang there; gives the field and the items placed	Egy alkatrész lámpatesteinek legkisebb szabályos mezőjét, amely eléri az előírt megvilágítást (lásd estimate_luminaires), egy helyiség mennyezetére teszi az ott lógó lámpatestek helyett; megadja a mezőt és az elhelyezett elemeket
 Quantity per end (default 1)	Mennyiség végenként (alapértelmezés: 1)
 R/X ratio of the supply impedance	A betáplálás impedanciájának R/X aránya
 Rack number	Modultartó száma
@@ -905,7 +1008,12 @@ Rated current of the supply in A (0: not limited)	A betáplálás névleges ára
 Rated power of the transformer feeding the supply in kVA (0: none, the short-circuit currents are given)	A betáplálást tápláló transzformátor névleges teljesítménye kVA-ban (0: nincs, a zárlati áramok meg vannak adva)
 Rear left corner of the line-up in mm, to the right	A szekrénysor hátsó bal sarka mm-ben, jobbra
 Rear left corner of the line-up in mm, towards the front	A szekrénysor hátsó bal sarka mm-ben, előre
+Redoes the last undone change	Újra végrehajtja az utoljára visszavont módosítást
 Reference drawing: its id, or its name if no other has it	Referenciarajz: az azonosítója, vagy a neve, ha másnak nincs ilyen
+Reflectance of its surfaces, 0 to 1	Felületeinek reflexiós tényezője, 0–1
+Reflectance of the ceiling, 0 to 1 (default 0.7)	A mennyezet reflexiós tényezője, 0–1 (alapérték 0,7)
+Reflectance of the floor, 0 to 1 (default 0.2)	A padló reflexiós tényezője, 0–1 (alapérték 0,2)
+Reflectance of the walls, 0 to 1 (default 0.5)	A falak reflexiós tényezője, 0–1 (alapérték 0,5)
 Region type: structure_box (default), device_box, macro_box, mounting_panel or a key of your own; for now it only groups regions for the overlap check, every type gives structure identifiers like a structure box	Tartománytípus: structure_box (alapértelmezés), device_box, macro_box, mounting_panel vagy saját kulcs; egyelőre csak az átfedés-ellenőrzéshez csoportosítja a tartományokat, minden típus struktúrajelölést ad, mint egy struktúrakeret
 Regions	Tartományok
 Relative humidity of the ambient air in % (0: no condensation check)	A környezeti levegő relatív páratartalma %-ban (0: nincs páralecsapódás-ellenőrzés)
@@ -915,6 +1023,7 @@ Remote I/O: station of the controller	Decentralizált periféria: a vezérlő á
 Remove the air-termination rod	Felfogórúd eltávolítása
 Remove the earth electrode	Földelő eltávolítása
 Remove the entry of upstream and downstream	Az upstream és downstream bejegyzésének eltávolítása
+Remove the parts assigned so far	Az eddig hozzárendelt alkatrészek eltávolítása
 Remove the profile	A profil eltávolítása
 Remove the scheme from the project	A séma eltávolítása a projektből
 Remove unused definitions (default: false)	A nem használt definíciók eltávolítása (alapértelmezés: false)
@@ -954,6 +1063,9 @@ Replaces the drawing of a reference drawing by a new revision given as DXF text:
 Report blocks and report schemes	Kimutatásblokkok és kimutatássémák
 Report name as shown by list_reports	A kimutatás neve, ahogy a list_reports megjeleníti
 Report scheme: its filter, sort order and columns	Kimutatásséma: annak szűrője, rendezése és oszlopai
+Required illuminance on the task area in lx; 0: that of its use or of the room	A látási feladat területén előírt megvilágítás lx-ben; 0: a használatáé vagy a helyiségé
+Required illuminance on the working plane in lx; 0: that of the use	A munkasíkon előírt megvilágítás lx-ben; 0: a használatáé
+Required uniformity (smallest over average illuminance), 0 to 1; 0: that of the use	Előírt egyenletesség (legkisebb az átlagos megvilágításhoz), 0–1; 0: a használaté
 Reserves space over the mounting plate: kept free of routes, or for one class only	Teret foglal a szerelőlap fölött: nyomvonalaktól mentesen tartva, vagy csak egy osztály számára
 Resolves a clash of client numbers before a merge: when the other side of the merge took the client number of this working copy too, this copy takes a new number and renumbers its objects and custom properties the merge base does not have, with every reference to them; the number given up is recorded on this computer, so that the programs still working as it stop saving (not for split projects); the result lists the ids that changed (resolve_client_clash of the command line reads both sides from git)	Feloldja a kliensszámok ütközését egyesítés előtt: ha a másik oldal is felvette ennek a munkapéldánynak a kliensszámát, ez a példány új számot vesz fel, és átszámozza azokat az objektumait és egyéni tulajdonságait, amelyek az egyesítési alapban nincsenek meg, minden rájuk mutató hivatkozással együtt; a feladott számot ezen a számítógépen rögzíti, hogy a vele még dolgozó programok ne mentsenek tovább (osztott projekteknél nem); az eredmény felsorolja a megváltozott azonosítókat (a parancssor resolve_client_clash parancsa mindkét oldalt a gitből olvassa)
 Rest (mm)	Maradék (mm)
@@ -965,7 +1077,10 @@ Right side bayed (no side panel)	Jobb oldal sorolva (nincs oldalfal)
 Ring: depth below the ground level, rod: depth of its top, mm (default 500)	Kör: mélység a terepszint alatt, rúd: a felső vég mélysége, mm (alapértelmezés 500)
 Rod: its diameter (default 20), foundation and ring: of a round wire, 0 for a flat strip, mm	Rúdföldelő: átmérője (alapértelmezés 20), alap- és körföldelő: a körhuzalé, szalagnál 0, mm
 Roof: its name; without building and roof: a freestanding array on the plot	Tető: a neve; épület és tető nélkül: szabadföldi mező a telken
+Room (location, e.g. +ROOM1): every window of it that looks to the sky, in place of one window	Helyiség (hely, pl. +ROOM1): minden égre néző ablaka egyetlen ablak helyett
+Room the route begins in (location, e.g. +ROOM1): the route goes on its level	A helyiség, ahol az útvonal kezdődik (hely, pl. +ROOM1): az útvonal az ő szintjére kerül
 Room {} exists already	A(z) {} helyiség már létezik
+Room {} stands on no level of a building: an escape route belongs to a level	A(z) {} helyiség nincs egy épület egyik szintjén sem: a menekülési útvonal egy szinthez tartozik
 Rotation in degrees clockwise: 0, 90, 180 or 270	Elforgatás fokban, az óramutató járásával megegyezően: 0, 90, 180 vagy 270
 Rotation in degrees, counter-clockwise (90 reads from bottom to top)	Elforgatás fokban, az óramutató járásával ellentétesen (90: alulról felfelé olvasható)
 Route the connections of moved items anew: shortest way with the fewest bends and crossings	Az áthelyezett elemek kapcsolatainak újravezetése: a legrövidebb út a legkevesebb töréssel és kereszteződéssel
@@ -1001,9 +1116,11 @@ Sets property values of an object; an empty value removes it	Beállítja egy obj
 Sets the aspects the pages use	Beállítja az oldalak által használt aspektusokat
 Sets the code new devices of a letter-code class get (e.g. relay KF, contactor QA); the scheme becomes the project's own, starting with the codes of the one chosen before, and a project template passes it on	Beállítja a kódot, amelyet egy betűkód-osztály új eszközei kapnak (pl. relé KF, kontaktor QA); a séma a projekt saját sémája lesz, a korábban választott kódjaiból kiindulva, és a projektsablon továbbadja
 Sets the collision class of a panel item (empty: automatic)	Beállítja egy elrendezési elem ütközési osztályát (üres: automatikus)
+Sets the daylight of the plot for the lighting calculation: the illuminance under the open, overcast sky at which the rooms are calculated with their luminaires and the daylight together, and the illuminance outside that half of the daylight hours of a year reach at the place. With the second, a room whose use asks for daylight asks for the daylight factor that gives 300 lx at it; gives both values and that daylight factor	Beállítja a telek nappali fényét a világításszámításhoz: a megvilágítást nyílt, borult ég alatt, amelynél a helyiségeket a lámpatesteikkel és a nappali fénnyel együtt számítják, és a kinti megvilágítást, amelyet egy év nappali óráinak fele elér a helyen. A másodikkal a nappali fényt kérő használatú helyiség azt a nappali fénytényezőt kéri, amely mellette 300 lx-et ad; megadja mindkét értéket és ezt a nappali fénytényezőt
 Sets the defaults of hoses that do not set their own values, and the hose number prefix	Beállítja a saját értékek nélküli tömlők alapértékeit és a tömlőszámok előtagját
 Sets the distance between two collision classes or lets them overlap; replaces the rule of the same classes	Beállítja két ütközési osztály közötti távolságot, vagy engedélyezi az átfedésüket; lecseréli az azonos osztályokra vonatkozó szabályt
 Sets the field route definition of a cable: nodes it must pass and segments it must not use	Beállítja egy kábel terepi nyomvonal-definícióját: az érintendő csomópontokat és a kerülendő szakaszokat
+Sets the glass of a window in a wall or of a roof window for the daylight calculation: the share of the light it lets through and the share of the opening its frame takes; without them the window has what its part says (technical data \"Light transmittance\", \"Frame share\") or 0.7 and 0.3	Beállítja egy falban lévő ablak vagy tetőablak üvegét a nappali fény számításához: az átengedett fény hányadát és a nyílásból a keret által elfoglalt hányadot; ezek nélkül az ablak azt kapja, amit az alkatrésze megad (műszaki adatok \"Light transmittance\", \"Frame share\"), vagy 0,7-et és 0,3-at
 Sets the height of the enclosure's bottom above the floor (heights of devices, terminals and actuators are checked)	Beállítja a szekrény alsó élének padló feletti magasságát (a készülékek, sorkapcsok és kezelőelemek magassága ellenőrzésre kerül)
 Sets the level (multi-level terminals) or jumper number of a terminal	Beállítja egy sorkapocs szintjét (emeletes sorkapcsok) vagy áthidalásszámát
 Sets the levels of the page tree (navigator, PDF bookmarks, table of contents, sorting) and what page numbers count in	Beállítja az oldalfa szintjeit (navigátor, PDF-könyvjelzők, tartalomjegyzék, rendezés), és azt, hogy az oldalszámok min belül számolódnak
@@ -1019,10 +1136,13 @@ Sets the standards of the project in their order; General always comes last and 
 Sets the title block of all pages that do not choose one, or of the pages of one type	Beállítja a szövegmezőt minden olyan oldalon, amely nem választ, vagy egy típus oldalain
 Sets the translation of a line of the project texts (empty removes it)	Beállítja a projektszövegek egy sorának fordítását (üres érték eltávolítja)
 Sets the wire colour and cross-section of nets without a defined potential (empty = none)	Beállítja a definiált potenciál nélküli hálózatok érszínét és keresztmetszetét (üres = nincs)
+Sets what stands between the section and the page number in page names (C.1, C1, C-1); the names of the pages follow	Megadja, mi áll az oldalnevekben a szakasz és az oldalszám között (C.1, C1, C-1); az oldalak neve is változik
+Sets what the lighting calculation knows of a room: its use or a required illuminance, the working plane, the reflectances of ceiling, walls and floor and the maintenance factor	Beállítja, mit tud a világításszámítás egy helyiségről: a használatát vagy egy előírt megvilágítást, a munkasíkot, a mennyezet, a falak és a padló reflexiós tényezőit és a karbantartási tényezőt
 Sets whether a cable that leaves an enclosure and finds no free gland gets one of its size: in the roof for a device in the room, in the bottom for the field or a cabinet hanging on the wall (on by default)	Beállítja, hogy a szekrényből kilépő kábel, amely nem talál szabad tömszelencét, kapjon-e a méretének megfelelőt: a tetőbe a helyiségben lévő készülékhez, a fenékbe a terephez vagy a falon függő szekrénynél (alapértelmezetten be)
 Settings levels	Beállítási szintek
 Settings of the project resolved through the program default, company, workstation, user and project levels	A projekt beállításai a program alapértéke, vállalat, munkaállomás, felhasználó és projekt szinteken át
 Share of the capacity kept free in percent	A kapacitás szabadon tartott része százalékban
+Share of the opening that frame and bars take, 0 to less than 1	A nyílásból a keret és a bordák által elfoglalt hányad, 0-tól 1 alattig
 Shield connected at: both, first, second or none	Árnyékolás bekötve: both, first, second vagy none
 Shift downwards in mm	Eltolás lefelé mm-ben
 Shift to the right in mm	Eltolás jobbra mm-ben
@@ -1037,6 +1157,7 @@ Show as \"Name: value\"	Megjelenítés \"Név: érték\" formában
 Show the content	Tartalom megjelenítése
 Shows a property as a text beside a symbol	Egy tulajdonságot szövegként jelenít meg egy szimbólum mellett
 Shows a setting, the level it resolves from and the value at each level	Megmutat egy beállítást, a szintet, ahonnan ered, és az értéket minden szinten
+Shows a table (devices, connections, terminals, cables, plugs, PLC, pages or parts) with its rows; the key of a row is used to change it	Megjelenít egy táblázatot (készülékek, összeköttetések, sorkapcsok, kábelek, dugók, PLC, oldalak vagy alkatrészek) a soraival; egy sor a kulcsa alapján módosítható
 Shows a terminal strip: terminals in strip order with level, jumper and targets, the blocks on the rail and the jumpers	Megjelenít egy sorkapocslécet: a sorkapcsok lécsorrendben szinttel, áthidalással és célokkal, a sínen lévő blokkok és az áthidalások
 Shows how wires cross and connect on the pages and whether moving items routes their connections anew, and changes those given	Megmutatja, hogyan keresztezik és kapcsolódnak a vezetékek az oldalakon, és hogy az elemek áthelyezése újravezeti-e a kapcsolataikat, és módosítja a megadott értékeket
 Shows or changes the machining strategy and which machine makes which face	Megjeleníti vagy módosítja a megmunkálási stratégiát és azt, hogy melyik gép melyik felületet gyártja
@@ -1049,6 +1170,7 @@ Shows the mating face of a plug: pin layout of its part, the position of each pi
 Shows the open project as a template: name, parameters, formulas with their values at the defaults, the pages with a condition and the mistakes	Sablonként mutatja a megnyitott projektet: név, paraméterek, képletek az alapértelmezett értékeknél adódó értékükkel, a feltétellel rendelkező oldalak és a hibák
 Shows the options and rules of the configurator	Megjeleníti a konfigurátor opcióit és szabályait
 Shows the pins of a plug in plug order: what is connected on the socket side and on the pin side, potential, unused pins	Megjeleníti egy csatlakozódugó érintkezőtűit dugósorrendben: mi csatlakozik a hüvelyoldalon és a tűoldalon, potenciál, szabad érintkezőtűk
+Shows the project properties, file, number of pages and devices and the check result	Megjeleníti a projekttulajdonságokat, a fájlt, az oldalak és készülékek számát, valamint az ellenőrzés eredményét
 Shows the rules of the 3D routing and changes those given: grid, clearance, free air factor, segregation, bend radii, cut lengths, reserves	Megjeleníti a 3D nyomvonalvezetés szabályait, és módosítja a megadottakat: rács, szabad tér, szabad vezetés tényezője, elkülönítés, hajlítási sugarak, vágási hosszak, tartalékok
 Shows the rules of the field cable planning and changes those given	Megjeleníti a terepi kábeltervezés szabályait, és módosítja a megadottakat
 Shows the settings of the project check: checks switched off, changed message levels and accepted messages	Megjeleníti a projektellenőrzés beállításait: kikapcsolt ellenőrzések, módosított üzenetszintek és elfogadott üzenetek
@@ -1072,6 +1194,12 @@ Single-line diagrams	Egyvonalas rajzok
 Single-line pages and their multi-line counterparts	Egyvonalas oldalak és többvonalas megfelelőik
 Size of a symbol of the symbol library as a factor (1 = as drawn); its texts keep their size and connected wire ends follow	A szimbólumtár egy szimbólumának mérete szorzóként (1 = ahogy meg van rajzolva); szövegei megtartják méretüket, a csatlakozó vezetékvégek követik
 Size of the linked file in bytes	A kapcsolt fájl mérete bájtban
+Sky of that moment: clear, partly_cloudy or overcast	Az időpont egének típusa: clear, partly_cloudy vagy overcast
+Sky: clear, partly_cloudy or overcast	Ég: clear, partly_cloudy vagy overcast
+Slats: the share of the light they reflect, 0 to less than 1	Lamellák: a visszavert fény hányada, 0-tól 1 alattig
+Slats: their distance in mm	Lamellák: távolságuk mm-ben
+Slats: their tilt in degrees, 0 flat to 90 closed with the outer edge down (negative: the outer edge up)	Lamellák: dőlésszögük fokban, 0 lapos, 90 zárt, a külső él lent (negatív: a külső él fent)
+Slats: their width in mm	Lamellák: szélességük mm-ben
 Slot number	Slot száma
 Smallest bend radius in mm	Legkisebb hajlítási sugár mm-ben
 Smallest distance in mm	Legkisebb távolság mm-ben
@@ -1097,6 +1225,7 @@ Stock bar	Készletrúd
 Stock length of rails, ducts and busbars	Sínek, csatornák és gyűjtősínek szálhossza
 Stock length of the bars	A sínek szálhossza
 Stores the calibrated factors	Tárolja a kalibrált tényezőket
+Strip along the walls that is no part of the working plane, in mm (default 500)	A falak mentén futó sáv, amely nem része a munkasíknak, mm-ben (alapérték 500)
 Structure identifiers, aspects, work areas and letter codes	Struktúraazonosítók, aspektusok, munkaterületek és betűkódok
 Structure of the target page: different (default), always or never	A céloldal struktúrája: different (alapértelmezett), always vagy never
 Subprojects, model options and the project data check	Alprojektek, modellopciók és a projektadatok ellenőrzése
@@ -1109,6 +1238,7 @@ Switches the project options with a condition by the configurator options	A felt
 Symbol id	Szimbólumazonosító
 Symbol ids	Szimbólumazonosítók
 Symbol key from list_symbols	Szimbólumkulcs a list_symbols kimenetéből
+Symbol to place: an imported EPLAN variant of the part or a symbol of the project with the connection points of a function of the part	Elhelyezendő szimbólum: az alkatrész importált EPLAN-változata vagy a projekt egy szimbóluma az alkatrész egy funkciójának csatlakozási pontjaival
 Symbol {} draws no contact image	A(z) {} szimbólum nem rajzol érintkezőtükröt
 Symbol {} has no connection point {}	A(z) {} szimbólumnak nincs {} csatlakozási pontja
 Symbols, wires, texts, cable and connection definitions on schematic pages	Szimbólumok, vezetékek, szövegek, kábel- és összeköttetés-definíciók a kapcsolási rajz oldalain
@@ -1117,12 +1247,21 @@ T-junction: direction of the stem; bridge: side the connection comes from (left,
 Tag of the terminal strip, e.g. -X1	A sorkapocsléc azonosítója, pl. -X1
 Tags of the devices that move it back	Az azt visszafelé mozgató készülékek azonosítói
 Tags of the devices that move it forward while they are on or work, separated by spaces; a motor that turns in reverse moves it back	Azoknak a készülékeknek az azonosítói, amelyek előre mozgatják, amíg be vannak kapcsolva vagy üzemelnek, szóközzel elválasztva; a hátrafelé forgó motor visszafelé mozgatja
+Take the blind away	Az árnyékoló eltávolítása
 Take the cut lengths over as cable lengths	Vágási hosszak átvétele kábelhosszként
+Take the light distribution away	A fényeloszlás eltávolítása
+Take the year of weather away	Az időjárási év eltávolítása
+Takes a piece of furniture out of its room	Kiveszi a bútort a helyiségéből
+Takes a task area out of its room	Kiveszi a látási feladat területét a helyiségéből
+Takes an escape route off its level	Eltávolít egy menekülési útvonalat a szintjéről
+Takes an observer out of its room	Kiveszi a megfigyelőt a helyiségéből
 Takes over an enclosure configured in the configurator of the enclosure maker (JSON): system, size, components, accessories and cutouts	Átvesz egy szekrénygyártó konfigurátorában konfigurált szekrényt (JSON): rendszer, méret, komponensek, tartozékok és kivágások
 Takes over feedback of the production (CSV or JSON): job, program, operation, item, status, deviations, time, message	Átveszi a gyártás visszajelzéseit (CSV vagy JSON): megbízás, program, művelet, elem, állapot, eltérések, idő, üzenet
 Takes pages or page items out of their project option (hidden content is shown again)	Oldalakat vagy oldalelemeket vesz ki a projektopciójukból (a rejtett tartalom újra megjelenik)
 Target language code	Célnyelv kódja
 Target languages separated by commas or blanks, e.g. de, fr	Célnyelvek vesszővel vagy szóközzel elválasztva, pl. de, fr
+Task area: its id as list_lighting shows it	Látási feladat területe: azonosítója, ahogy a list_lighting mutatja
+Tells where the sun stands over the plot: its height above the horizon and its direction clockwise from north in degrees, when it rises and sets on that day (hours on the clocks of the place), and the illuminance the sun gives a plane that faces it and the sky a plane under it for the kind of sky (lx). Without a date, a time or a sky it is the moment of the plot (set_daylight); the place is the latitude and the longitude of the reference point of the plot (set_reference_point) unless both are given	Megmondja, hol áll a nap a telek felett: magasságát a horizont felett és irányát északtól az óramutató járásával megegyezően fokban, mikor kel és nyugszik azon a napon (a hely óráin mért órák), valamint a megvilágítást, amelyet a nap egy felé forduló síknak és az ég egy alatta lévő síknak ad az ég típusához (lx). Dátum, időpont vagy ég nélkül a telek időpontja érvényes (set_daylight); a hely a telek vonatkoztatási pontjának szélessége és hosszúsága (set_reference_point), ha mindkettő nincs megadva
 Temperature rise at the roof against the middle (1 … 2)	Hőmérséklet-emelkedés a tetőnél a középhez képest (1 … 2)
 Terminal designation to put it before; without it: at the end	Annak a sorkapocsnak a megnevezése, amely elé kerül; nélküle: a végére
 Terminal designation, or the key of a terminal on a level set on its symbol (3@2)	Sorkapocs megnevezése, vagy a szimbólumon megadott szinten lévő sorkapocs kulcsa (3@2)
@@ -1134,6 +1273,7 @@ Text height in mm (default 3.5)	Szövegmagasság mm-ben (alapértelmezés: 3.5)
 Text in id, name or order number	Szöveg az azonosítóban, a névben vagy a rendelési számban
 Text in the key or name	Szöveg a kulcsban vagy a névben
 Text in the line or a translation	Szöveg a sorban vagy egy fordításban
+Text of the file	A fájl szövege
 Text to find; empty: fill	Keresendő szöveg; üres: kitöltés
 Text when everything is released, e.g. AS BUILT	Szöveg, ha minden ki van adva, pl. MEGVALÓSULT
 Text when the revision is approved but not released	Szöveg, ha a revízió jóvá van hagyva, de nincs kiadva
@@ -1147,7 +1287,9 @@ The cable definition line has no length	A kábeldefiníciós vonalnak nincs hoss
 The cable has an overall shield	A kábel teljes árnyékolással rendelkezik
 The circuits simulated: buttons, relays, lamps and motors with their voltages and currents, scenarios with expectations	Az áramkörök szimulálva: nyomógombok, relék, jelzőlámpák és motorok feszültségeikkel és áramaikkal, forgatókönyvek elvárásokkal
 The classes may overlap (no collision)	Az osztályok átfedhetik egymást (nincs ütközés)
+The clocks run in the time zone of the longitude of the plot again	Az órák ismét a telek hosszúságának időzónájában járnak
 The configuration (JSON)	A konfiguráció (JSON)
+The connection points of symbol {} ({}) are not those of a function of part {} ({})	A(z) {} szimbólum csatlakozási pontjai ({}) nem egyeznek a(z) {} alkatrész egyik funkciójáéval sem ({})
 The copies would leave the page	A másolatok kikerülnének az oldalról
 The counters this computer kept for the project, by client number	A számítógép által a projekthez tárolt számlálók kliensszám szerint
 The counting step must be at least 1	A számlálási lépésköz legalább 1 legyen
@@ -1166,8 +1308,10 @@ The length must not be negative	A hossz nem lehet negatív
 The library items of the project with their IDs and content hashes	A projekt könyvtárelemei azonosítóikkal és tartalom-hash-eikkel
 The line of a crossing is vertical or horizontal, not {}	A kereszteződés vonala vertical vagy horizontal, nem {}
 The linked file, relative to the project folder or absolute	A kapcsolt fájl, a projektmappához képest relatív vagy abszolút
+The luminaires on the ceiling of the room stay and shine with the field; without: the field takes their place	A helyiség mennyezetén lévő lámpatestek megmaradnak, és a mezővel együtt világítanak; megadás nélkül: a mező az ő helyükre lép
 The message text, kept for the list of accepted messages	Az üzenet szövege, az elfogadott üzenetek listájához megőrizve
 The name must not be empty	A név nem lehet üres
+The name of that file	Ennek a fájlnak a neve
 The number of copies must be between 1 and 100	A másolatok száma 1 és 100 között legyen
 The number of cores must be from 1 to 60	Az erek száma 1 és 60 között legyen
 The ordered standards of the project that library items are looked up in, first match down to General	A projekt rendezett szabványai, amelyekben a könyvtárelemeket keresik, az első találattól a General-ig
@@ -1175,15 +1319,20 @@ The page is released	Az oldal kiadva
 The plinth height must not be negative	A lábazat magassága nem lehet negatív
 The plot frame {} is in use	A(z) {} rajzkeret használatban van
 The plot frame {} is used by the pages {}: after this change no standard of the project would have it	A(z) {} rajzkeretet a(z) {} oldalak használják: e módosítás után a projekt egyik szabványában sem lenne meg
+The plot has no year of weather (set_weather)	A teleknek nincs időjárási éve (set_weather)
 The plugin program did not answer within {} s and was stopped	A bővítményprogram nem válaszolt {} mp alatt, ezért leállt
 The plugin program failed: {}	A bővítményprogram futása sikertelen: {}
+The points of its centre line in the floor plan of the room (x, z in mm), from the start to the exit; without: from the middle of the room to its door	Középvonalának pontjai a helyiség alaprajzán (x, z mm-ben), a kezdettől a kijáratig; megadás nélkül: a helyiség közepétől az ajtajáig
+The potential continues through the poles (1 to 2, 3 to 4, N to N'): the wires after them take its colour and cross-section; without it as the function template has it	A potenciál átmegy a pólusokon (1-ből 2, 3-ból 4, N-ből N'): az utánuk lévő vezetékek megkapják a színét és keresztmetszetét; megadás nélkül a funkciósablon szerint
 The program as Structured Text	A program strukturált szövegként
 The project has no letter codes: choose a scheme or set the codes of the classes	A projektnek nincsenek betűkódjai: válasszon sémát, vagy adja meg az osztályok kódjait
 The project of the merge base, as the JSON of a project file (none: nothing was shared)	Az egyesítési alap projektje egy projektfájl JSON-jaként (nincs: semmi sem volt közös)
 The project of the other side, as the JSON of a project file	A másik oldal projektje egy projektfájl JSON-jaként
 The reference drawing {} has no layer {}	A(z) {} referenciarajznak nincs {} rétege
+The reference point of the plot has no latitude and longitude: give both	A telek vonatkoztatási pontjának nincs szélessége és hosszúsága: adja meg mindkettőt
 The regions that contain a point or a symbol, innermost first, and the structure in effect there	Egy pontot vagy szimbólumot tartalmazó tartományok, a legbelső elöl, és az ott érvényes struktúra
 The rotation must be 0, 90, 180 or 270	Az elforgatás csak 0, 90, 180 vagy 270 lehet
+The share of the daylight that dirt leaves on the glass of the windows, above 0 up to 1 (default 0.9)	A nappali fény hányada, amelyet a szennyeződés az ablakok üvegén meghagy, 0 fölött 1-ig (alapérték 0,9)
 The standard to copy it from (default: the one it resolves from)	A szabvány, ahonnan másol (alapértelmezés: amelyből feloldódik)
 The standard to copy it into	A szabvány, ahová másol
 The standard to remove it from	A szabvány, ahonnan eltávolítja
@@ -1203,22 +1352,30 @@ The wire that jumps: vertical or horizontal	Az átugró vezeték: vertical vagy 
 The wrap width must not be negative	A tördelési szélesség nem lehet negatív
 Thermal simulation of the mounting plate: air temperatures, hot spot, heat sources and the temperature at every device	A szerelőlap termikus szimulációja: léghőmérsékletek, forró pont, hőforrások és a hőmérséklet minden készüléknél
 Thickest sheet or bar, mm	Legvastagabb lemez vagy sín, mm
+Thickness of the outer walls in mm, 0 to 2000 (default 300): the openings of the windows are as deep	A külső falak vastagsága mm-ben, 0–2000 (alapérték 300): az ablakok nyílásai ilyen mélyek
 This format needs an output file (path)	Ehhez a formátumhoz kimeneti fájl szükséges (path)
 Tilt of the modules on a flat roof or of freestanding tables in degrees	A modulok dőlésszöge lapostetőn vagy a szabadföldi asztaloké fokban
+Time of that moment on the clocks of the place, hours from midnight (13.5 is 13:30)	Az időpont ideje a hely óráin, az éjféltől számított órákban (a 13.5 13:30)
+Time on the clocks of the place, hours from midnight (13.5 is 13:30)	Idő a hely óráin, az éjféltől számított órákban (a 13.5 13:30)
 Time per drilling, punching or bending operation, s	Idő fúrási, lyukasztási vagy hajlítási műveletenként, s
 Time per tool change, s	Idő szerszámcserénként, s
 Title block (list_title_blocks); empty = the project default	Szövegmező (list_title_blocks); üres = a projekt alapértelmezése
 Title block of the pages with this frame that do not choose one; empty: the project default	Az e kerettel rendelkező, saját szövegmezőt nem választó oldalak szövegmezője; üres: a projekt alapértelmezése
+Title block of the project (list_title_blocks)	A projekt szövegmezője (list_title_blocks)
 Title block to start from when it is new (default: Standard)	Szövegmező, amelyből új esetén kiindul (alapértelmezés: Standard)
 Tools, e.g. D4.2 T1; M5 T21; F10 T30; R22.5 T101; Q92x92 T120	Szerszámok, pl. D4.2 T1; M5 T21; F10 T30; R22.5 T101; Q92x92 T120
 Top edge in mm	Felső szél mm-ben
+Top edge in mm from the top of the title block area	Felső szél mm-ben a szövegmező területének tetejétől
 Top edge in the coordinates of the face it is parallel to, mm	Felső él annak a felületnek a koordinátáiban, amellyel párhuzamos, mm
 Top edge on the face in mm	Felső él a felületen, mm-ben
 Top edge on the mounting plate in mm	Felső él a szerelőlapon mm-ben
 Translated line	Lefordított sor
 Turn about the origin in degrees, counter-clockwise	Elforgatás az eredet körül fokban, az óramutató járásával ellentétesen
+Turn about the vertical in degrees, clockwise on the plan	Elforgatás a függőleges körül fokban, az alaprajzon az óramutató járásával megegyezően
 Turn about the vertical in degrees, counter-clockwise seen from above (90: the fronts face to the right)	Elforgatás a függőleges tengely körül fokban, felülről nézve az óramutató járásával ellentétesen (90: az előlapok jobbra néznek)
+Turn about the vertical in degrees: 0, 90, 180 or 270	Elforgatás a függőleges körül fokban: 0, 90, 180 vagy 270
 Two wires at a connection point share a twin ferrule	Egy csatlakozási pont két vezetéke egy iker érvéghüvelyen osztozik
+Undoes the last change	Visszavonja az utolsó módosítást
 Unit, e.g. A	Mértékegység, pl. A
 Unit, e.g. kW	Mértékegység, pl. kW
 Unknown T-connection style: {}	Ismeretlen T-csatlakozási stílus: {}
@@ -1269,6 +1426,7 @@ Unknown order: {}	Ismeretlen sorrend: {}
 Unknown page type: {}	Ismeretlen oldaltípus: {}
 Unknown page type: {} (schematic, overview, graphic, cover, mounting, drilling, installation_plan or a report of list_reports)	Ismeretlen oldaltípus: {} (schematic, overview, graphic, cover, mounting, drilling, installation_plan vagy egy list_reports szerinti kimutatás)
 Unknown paper format: {}	Ismeretlen papírformátum: {}
+Unknown part {} (parts server: {})	Ismeretlen alkatrész: {} (alkatrészszerver: {})
 Unknown path kind: {}	Ismeretlen útfajta: {}
 Unknown placeholder {}: possible are {}	Ismeretlen helyőrző: {}; lehetséges: {}
 Unknown potential kind: {}	Ismeretlen potenciálfajta: {}
@@ -1289,9 +1447,12 @@ Unknown value for per: {} (connection or wire)	Ismeretlen per érték: {} (conne
 Unknown vertical anchor: {}	Ismeretlen függőleges horgony: {}
 Unknown way of opening: {}	Ismeretlen nyitási mód: {}
 Unknown wire colour {} (IEC 60757: {})	Ismeretlen érszín: {} (IEC 60757: {})
+Unknown wire colour {} (IEC 60757: {}; project: {})	Ismeretlen érszín: {} (IEC 60757: {}; projekt: {})
 Unknown wire end: {} (from or to)	Ismeretlen vezetékvég: {} (from vagy to)
+Use of the room: a key of list_lighting_uses (office, corridor, living, …); empty: none	A helyiség használata: a list_lighting_uses egyik kulcsa (office, corridor, living, …); üres: nincs
 Use this scheme for the marking export	Ennek a sémának a használata a feliratozási exporthoz
 Used (mm)	Felhasznált (mm)
+User defined properties (name: value; an empty value removes it)	Felhasználó által definiált tulajdonságok (név: érték; üres érték eltávolítja)
 Value while none is set	Érték, ha nincs beállítva
 Values of a selection list separated by commas	Választéklista vesszővel elválasztott értékei
 Variant (empty: the first)	Változat (üres: az első)
@@ -1301,19 +1462,32 @@ Verifies the project against the enabled rule libraries and customer rule sets	E
 Verifies the project data (ids, references, options, subprojects) and runs the checks; optionally repairs what can be repaired	Ellenőrzi a projektadatokat (azonosítók, hivatkozások, opciók, alprojektek) és lefuttatja az ellenőrzéseket; igény szerint kijavítja, ami javítható
 Vertical pitch of the pattern in mm	A minta függőleges osztása mm-ben
 Voltage, e.g. 400 V AC	Feszültség, pl. 400 V AC
+What is done there: a key of list_lighting_uses (office, workshop_fine, …); empty: as the room	Amit ott végeznek: a list_lighting_uses egyik kulcsa (office, workshop_fine, …); üres: mint a helyiség
+What it is made of: fabric or slats	Miből készült: fabric vagy slats
 What it is: motor, valve, sensor, …	Mi ez: motor, szelep, érzékelő, …
 What the circuit is to do, e.g. a motor starter with overload relay	Mit kell tennie az áramkörnek, pl. motorindító túlterhelésrelével
+What the clocks are ahead of UTC in hours; without: that of the plot, else that of the longitude	Mennyivel járnak az órák az UTC előtt órákban; megadás nélkül: a teleké, különben a hosszúságé
+What those clocks are ahead of UTC in hours, summer time counted in (-12 to 14)	Mennyivel járnak ezek az órák az UTC előtt órákban, a nyári időszámítást beleértve (-12–14)
 Where contact images are drawn: symbol (below the symbol, default) or bottom (at the bottom of the page)	Hová kerülnek az érintkezőtükrök: symbol (a szimbólum alá, alapértelmezés) vagy bottom (az oldal aljára)
+Where its middle goes in the floor plan of the room, mm along x (with z)	Hova kerül a közepe a helyiség alaprajzán, mm x mentén (z-vel)
+Where its middle goes in the floor plan of the room, mm along z (with x)	Hova kerül a közepe a helyiség alaprajzán, mm z mentén (x-szel)
 Where the drawing's origin lies: x in mm of the page (of the building under a level)	Hol van a rajz eredete: x az oldal mm-ében (az épületéében egy szint alatt)
 Where the drawing's origin lies: y in mm of the page, down (z of the building under a level)	Hol van a rajz eredete: y az oldal mm-ében, lefelé (az épület z értéke egy szint alatt)
+Where the observer is in the floor plan of the room, mm along x (with z)	Hol van a megfigyelő a helyiség alaprajzán, mm x mentén (z-vel)
+Where the observer is in the floor plan of the room, mm along z (with x)	Hol van a megfigyelő a helyiség alaprajzán, mm z mentén (x-szel)
+Where the point goes in the floor plan of the building, mm along x (with z)	Hova kerül a pont az épület alaprajzán, mm x mentén (z-vel)
+Where the point goes in the floor plan of the building, mm along z (with x)	Hova kerül a pont az épület alaprajzán, mm z mentén (x-szel)
 Which line the position is on: top (first), middle or bottom (last)	Melyik sor van a pozíción: top (első), middle vagy bottom (utolsó)
 Who accepted it	Ki fogadta el
 Whole words only	Csak teljes szavak
 Why the message is accepted	Miért fogadták el az üzenetet
+Width in mm	Szélesség mm-ben
 Width of the letters to their usual width, 0.1 … 10 (0.8: narrow lettering; default 1)	A betűk szélessége a szokásos szélességükhöz képest, 0,1 … 10 (0,8: keskeny írás; alapértelmezett 1)
 Width of the path in mm (default 50)	Az út szélessége mm-ben (alapértelmezés: 50)
+Width of the route in mm, 500 to 2000 (default 1000)	Az útvonal szélessége mm-ben, 500–2000 (alapérték 1000)
 Width, depth and height of a room are at least {} mm	A helyiség szélessége, mélysége és magassága legalább {} mm
 Width, height and depth of an enclosure are at least {} mm	A szekrény szélessége, magassága és mélysége legalább {} mm
+Window: its id as list_lighting shows it	Ablak: azonosítója, ahogy a list_lighting mutatja
 Windows: height of the bottom edge above the floor in mm	Ablakok: az alsó él magassága a padló felett, mm
 Wire colour (IEC 60757), e.g. BK	Érszín (IEC 60757), pl. BK
 Wire colour, e.g. BU	Érszín, pl. BU
@@ -1323,10 +1497,12 @@ Wire number (kept when renumbering)	Vezetékszám (újraszámozáskor megmarad)
 Wire numbering and wiring marks	Vezetékszámozás és huzalozási jelölések
 Wires crossing without connection: none, arc, bridge or gap	Csatlakozás nélkül keresztező vezetékek: none, arc, bridge vagy gap
 Wires too thin for their protective device and the voltage drop of the cables (IEC 60204-1)	A védőkészülékükhöz túl vékony vezetékek és a kábelek feszültségesése (IEC 60204-1)
+With the daylight factor of every point of the grid	A rács minden pontjának nappali fénytényezőjével
 Words to find in the titles, names and search terms (standards such as VDE 0100-600) of the reports	A kimutatások címében, nevében és keresőszavaiban (például VDE 0100-600 szabvány) keresendő szavak
 Working area in x, mm	Munkaterület x irányban, mm
 Working area in y, mm	Munkaterület y irányban, mm
 Wrap width in mm (0: no wrapping)	Tördelési szélesség mm-ben (0: nincs tördelés)
+Write the table as CSV to this file	A táblázat írása CSV-ként ebbe a fájlba
 Writes the text of a prompt of list_prompts for the project	Megírja a list_prompts egy promptjának szövegét a projekthez
 X of the point in mm from the left of the enclosure	A pont X koordinátája mm-ben a szekrény bal szélétől
 X position in mm	X pozíció mm-ben
@@ -1397,12 +1573,14 @@ z of the foot of the rod in the floor plan of the building, mm	A rúd talppontj�
 {} has no enclosure bayed to its right side	{} jobb oldalához nincs szekrény sorolva
 {} has no enclosure system; give one	{} nem rendelkezik szekrényrendszerrel; adjon meg egyet
 {} has no mounting plane {}	{} nem tartalmaz {} szerelősíkot
+{} has no window to the sky	A(z) {} nem rendelkezik égre néző ablakkal
 {} is a built-in frame; give the frame a new name	{} beépített keret; adjon a keretnek új nevet
 {} is a built-in title block; give the title block a new name	{} beépített szövegmező; adjon új nevet a szövegmezőnek
 {} is a room already	A(z) {} már helyiség
 {} is a room: use mount_on_wall	A(z) {} egy helyiség: használja a mount_on_wall parancsot
 {} is ambiguous: use #id:pin	{} nem egyértelmű: használja a #id:pin formát
 {} is an enclosure already	A(z) {} már szekrény
+{} is no EPLAN variant of part {} and no symbol of the project	{} nem EPLAN-változata a(z) {} alkatrésznek, és nem is a projekt szimbóluma
 {} is not a connection point (TAG:PIN)	{} nem csatlakozási pont (AZONOSÍTÓ:TŰ)
 {} is not a language of the project	{} nem a projekt nyelve
 {} is not a message code as shown by check (e.g. wires.3f9a1c)	A(z) {} nem a check által mutatott üzenetkód (pl. wires.3f9a1c)

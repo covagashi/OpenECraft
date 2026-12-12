@@ -58,7 +58,7 @@ fn document_kinds_name_count_and_sort_the_pages() {
 fn released_pages_are_not_deleted() {
     let mut s = new_session();
     run(&mut s, "add_page", json!({ "kind": "schematic" })).unwrap();
-    s.legacy_mut().unwrap().pages[1].locked = true;
+    s.edit("", |p| p.pages[1].locked = true).unwrap();
     assert_eq!(run(&mut s, "delete_page", json!({ "page": "2" })).unwrap_err(), "Released pages cannot be deleted");
     assert!(run(&mut s, "set_page", json!({ "page": "2", "name": "9" })).unwrap_err().contains("released pages 2"));
 }
@@ -156,14 +156,16 @@ fn pages_and_sections_move_before_others() {
     // Page 2.1 into section 1 before page 1.1: number 1 is taken there.
     assert_eq!(run(&mut s, "set_page", json!({ "page": "2.1", "before": "1.1" })).unwrap()["name"], "1.3");
     assert!(run(&mut s, "set_page", json!({ "page": "1", "section": "2", "before": "1.1" })).unwrap_err().contains("not in that section"));
-    // Section 2 before section 1: they swap their numbers, the pages follow.
+    // Section 2 before section 1: both keep their numbers and their pages' names (#830).
     run(&mut s, "set_section", json!({ "section": "2", "before": "1" })).unwrap();
-    assert_eq!(run(&mut s, "list_sections", json!({})).unwrap()[1]["pages"], json!(["2.2", "2.3", "2.1"]));
+    let list = run(&mut s, "list_sections", json!({})).unwrap();
+    assert_eq!((&list[0]["number"], &list[1]["number"]), (&json!("2"), &json!("1")));
+    assert_eq!(list[1]["pages"], json!(["1.2", "1.3", "1.1"]));
 }
 
 #[test]
 fn adding_a_page_continues_imported_numeric_subpage_names() {
-    let mut s=new_session();s.legacy_mut().unwrap().pages[0].name="20a".into();
+    let mut s=new_session();s.edit("",|p| p.pages[0].name="20a".into()).unwrap();
     assert_eq!(run(&mut s,"add_page",json!({"kind":"schematic"})).unwrap()["name"],"21");
     assert_eq!(run(&mut s,"list_pages",json!({})).unwrap()[0]["name"],"20a");
 }

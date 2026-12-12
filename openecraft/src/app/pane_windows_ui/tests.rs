@@ -566,10 +566,10 @@ fn a_window_in_use_keeps_the_open_edit_uncommitted() {
     assert!(app.windows_busy, "the window in use is recorded");
 
     // The main window is idle: the edit waits for the gesture in the window to end.
-    let undo = app.session.can_undo();
-    app.session.prj.legacy_mut().info.name = "Typed".into();
+    let undo = app.session.history.undo_steps();
+    app.session.prj.test_edit().info.name = "Typed".into();
     assert!(!app.session.commit(!app.input_busy(&egui::Context::default())));
-    assert_eq!(app.session.can_undo(), undo);
+    assert_eq!(app.session.history.undo_steps(), undo);
 
     // Once the window is idle again the edit is one undo step.
     pointer_frame(&mut app, &ctx, false);
@@ -601,6 +601,6 @@ fn a_field_left_focused_in_a_window_without_the_system_focus_lets_edits_commit()
     // The user went on in the main window: the field still has egui's focus.
     focused_frame(&mut app, false);
     assert!(!app.windows_busy);
-    app.session.prj.legacy_mut().info.name = "Moved".into();
+    app.session.prj.test_edit().info.name = "Moved".into();
     assert!(app.session.commit(!app.input_busy(&egui::Context::default())));
 }

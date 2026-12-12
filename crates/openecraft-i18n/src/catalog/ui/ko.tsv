@@ -65,6 +65,7 @@ Generate from function template	기능 템플릿에서 생성
 Group by	그룹화 기준
 Hides this form and takes a screenshot of the window as it is now	이 양식을 숨기고 지금 상태의 창을 스크린샷으로 찍습니다
 Identifying letter of devices using this part (K, Q, S …)	이 부품을 사용하는 장치의 식별 문자(K, Q, S …)
+Import LDT / IES…	LDT / IES 가져오기…
 Import STL / OBJ / STEP / IGES / IFC / JT…	STL / OBJ / STEP / IGES / IFC / JT 가져오기…
 Import SVG…	SVG 가져오기…
 Import its model…	모델 가져오기…
@@ -75,6 +76,7 @@ Isometric view, everything shown	등각 뷰, 모두 표시
 It connects only to the parts server you name, which receives your requests, your sign-in and the parts you save. Its operator has a privacy notice of their own.	사용자가 지정한 부품 서버에만 연결하며, 이 서버는 사용자의 요청, 로그인 정보 및 저장하는 부품을 받습니다. 해당 운영자는 자체 개인정보 처리방침을 두고 있습니다.
 It only works attached to one of the parts it fits; the project check reports it on a device without such a part	호환되는 부품 중 하나에 장착된 경우에만 작동합니다. 해당 부품이 없는 장치에서는 프로젝트 검사가 보고합니다
 Largest conductor the clamp takes (0: not known)	단자가 받는 가장 큰 도체 (0: 알 수 없음)
+Light distribution (LDT, IES)	배광 (LDT, IES)
 Links of the catalog {}	카탈로그 {}의 링크
 Loaded the library {}	라이브러리 {}을(를) 불러왔습니다
 Loaded {} parts (revision {})	부품 {}개 로드됨(개정 {})
@@ -155,6 +157,7 @@ Technical details	기술 정보
 The 2D front view is used in the panel front view and on mounting layout pages, the 3D model in the 3D panel view. Both are fitted to the mounting data (width × height × depth).	2D 정면도는 패널 정면도와 장착 레이아웃 페이지에서, 3D 모델은 3D 패널 보기에서 사용됩니다. 둘 다 장착 데이터(너비 × 높이 × 깊이)에 맞춰집니다.
 The address of the server and your settings are kept in your user folder on this computer; the access token and your password are not stored.	서버 주소와 설정은 이 PC의 사용자 폴더에 보관됩니다. 액세스 토큰과 암호는 저장되지 않습니다.
 The editor connects only to the servers you set up: parts servers, project servers, the EPLAN Data Portal and Autodesk Vault receive your requests, your sign-in and what you save to them. Their operators have privacy notices of their own.	편집기는 사용자가 설정한 서버에만 연결합니다. 부품 서버, 프로젝트 서버, EPLAN Data Portal 및 Autodesk Vault는 사용자의 요청, 로그인 정보 및 그곳에 저장하는 내용을 받습니다. 해당 운영자는 자체 개인정보 처리방침을 두고 있습니다.
+The file of the manufacturer with the light a luminaire sends in every direction; the lighting calculation uses it	조명기구가 모든 방향으로 보내는 빛에 대한 제조사의 파일. 조명 계산이 이를 사용합니다
 The model ({} × {} × {}) differs from the mounting data ({} × {} × {}); it is stretched to the mounting data.	모델({} × {} × {})이 장착 데이터({} × {} × {})와 다릅니다. 장착 데이터에 맞게 늘어납니다.
 The one exception is the preset parts server: the public parts server of the OpenECraft project, https://parts-server.openecraft.org, receives your requests and the IP address of your device when the program connects to it. Enter the address of another parts server to use that one instead.	유일한 예외는 미리 설정된 부품 서버입니다. 프로그램이 OpenECraft 프로젝트의 공개 부품 서버 https://parts-server.openecraft.org에 연결하면 해당 서버는 요청과 기기의 IP 주소를 받습니다. 다른 부품 서버를 사용하려면 그 주소를 입력하세요.
 The parts manager sets no cookies. It keeps the address of the server and your settings in the storage of your browser; clearing the site data of the browser removes them. The access token and your password are not stored.	부품 관리자는 쿠키를 설정하지 않습니다. 서버 주소와 설정은 브라우저의 저장소에 보관되며, 브라우저의 사이트 데이터를 지우면 삭제됩니다. 액세스 토큰과 암호는 저장되지 않습니다.
@@ -202,6 +205,7 @@ no 2D model	2D 모델 없음
 no mounting data	장착 데이터 없음
 no size given – the plate keeps 25 mm from the edges	크기 없음 – 플레이트는 가장자리에서 25 mm 떨어짐
 none – a box of the mounting dimensions is drawn	없음 – 장착 치수의 상자가 그려짐
+none – a luminaire is calculated from its luminous flux, shining evenly downwards	없음 – 조명기구는 광속으로 계산되며 아래쪽으로 고르게 비춥니다
 none – a plain rectangle is drawn	없음 – 단순한 사각형이 그려짐
 none – the enclosure has no mounting plate	없음 – 외함에 장착 플레이트가 없음
 only needed for uploads	업로드 시에만 필요
@@ -215,6 +219,7 @@ up to {} mm²	최대 {} mm²
 {} changes of part {}	부품 {1}의 변경 {0}개
 {} connection points	연결 지점 {}개
 {} favorites	즐겨찾기 {}개
+{} lm, up to {} cd, {} planes × {} angles	{} lm, 최대 {} cd, {} 평면 × {} 각도
 {} mm above	위 {} mm
 {} mm below	아래 {} mm
 {} mm in front	앞 {} mm
@@ -225,11 +230,11 @@ up to {} mm²	최대 {} mm²
 {} wires per connection point	연결 지점당 전선 {}개
 {} × {} mm, {} elements	{} × {} mm, 요소 {}개
 {} × {} mm, {} elements, from the EPLAN macro of the part	{} × {} mm, 요소 {}개, 부품의 EPLAN 매크로 사용
-{} × {} × {} mm	{} × {} × {} mm
 {} × {} × {} mm, {} triangles	{} × {} × {} mm, 삼각형 {}개
 {}, {} wires per connection point	{}, 연결 지점당 전선 {}개
 {}: 2D front view with {} elements assigned to {}	{0}: 요소 {1}개의 2D 정면도가 {2}에 지정됨
 {}: 3D model with {} triangles ({} × {} × {} mm) assigned to {}	{0}: 삼각형 {1}개({2} × {3} × {4} mm)의 3D 모델이 {5}에 지정됨
+{}: light distribution with {} lm assigned to {}	{}: {} lm의 배광이 {}에 지정됨
 {}: mounting plate of {} × {} mm for {}	{0}: {3}의 장착 플레이트 {1} × {2} mm
 {}: the model ({} × {} × {} mm) does not fit into {} as its mounting plate	{0}: 모델({1} × {2} × {3} mm)이 장착 플레이트로 {4}에 맞지 않음
 ★ Favorites	★ 즐겨찾기

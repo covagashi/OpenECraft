@@ -174,9 +174,10 @@ const DEVICES: &[(&str, &[&str])] = &[
     ("=CTL+CC1-X1", &["GEN.TB-2.5"]),
     ("=CTL+CC1-X3", &["GEN.TB-2.5"]),
     ("=CTL+CC1-Q1", &["HAG.SBN363"]),
-    ("=CTL+CC1-F1", &["HAG.MCN116"]),
+    // 10 kA: the short-circuit current behind the direct meter -P1 is 8.5 kA.
+    ("=CTL+CC1-F1", &["HAG.NBN116"]),
     ("=CTL+CC1-X2", &["GEN.SOCKET-DIN-16A"]),
-    ("=CTL+CC1-F2", &["HAG.MCN110"]),
+    ("=CTL+CC1-F2", &["HAG.NBN110"]),
     ("=CTL+CC1-B2", &["GEN.TEMP-SW-60C"]),
     ("=CTL+CC1-E2", &["GEN.HEATER-100W"]),
     ("=CTL+CC1-T1", &["PXC.2904601"]),
@@ -287,13 +288,11 @@ const DEVICES: &[(&str, &[&str])] = &[
     ("=ESS+RACK-G4", &["PYL.US5000"]),
     ("=ESS+RACK-K2", &["GEN.RK-SWITCH-24P"]),
     ("=ESS+ACD-X0", &["GEN.TB-35"]),
-    ("=ESS+ACD-Q1", &["HAG.SBN363"]),
+    // The fuses of the inverter / chargers (8.6 kA behind the direct meter -P2), one phase each.
+    ("=ESS+ACD-Q1", &["HAG.LT056"]),
     ("=ESS+RACK-X3", &["GEN.RK-PDU-8"]),
     ("=ESS+ACD-X1", &["GEN.TB-2.5"]),
     ("=ESS+ACD-X2", &["GEN.TB-2.5"]),
-    ("=ESS+ACD-F1", &["HAG.MCN150"]),
-    ("=ESS+ACD-F2", &["HAG.MCN150"]),
-    ("=ESS+ACD-F3", &["HAG.MCN150"]),
     ("=ESS+ACD-F10", &["HAG.CDA440D", "HAG.CZ001"]),
     ("=ESS+ACD-P10", &["GEN.LMP-DIN-RD-230"]),
     ("=ESS+ACD-F11", &["HAG.MCN116"]),
@@ -327,6 +326,7 @@ const COUNTED: &[(&str, &str, u32)] = &[
     ("=WAT+CC2-X0", "GEN.TB-N-35", 1),
     ("=WAT+CC2-X0", "GEN.TB-PE-35", 1),
     ("=WAT+CC2-Q1", "GEN.NH00-GG-50A", 3),
+    ("=ESS+ACD-Q1", "GEN.NH00-GG-50A", 3),
     ("=WAT+CC2-X11", "GEN.TB-2.5", 2),
     ("=WAT+CC2-X11", "GEN.TB-PE-2.5", 1),
     ("=WAT+CC2-X12", "GEN.TB-2.5", 2),
@@ -372,14 +372,16 @@ impl Pg<'_> {
         self
     }
 
-    /// Interruption point (page connector) at a wire end.
+    /// Interruption point (page connector) at a wire end ([`super::metering::link`]).
     fn link(&mut self, x: f32, y: f32, name: &str) -> &mut Self {
-        self.sym("intr", x, y, 0, "", name, "")
+        super::metering::link(self, x, y, name);
+        self
     }
 
     /// Rails +24V at the top and 0V at the bottom of a control page.
     fn dc_rails(&mut self) -> &mut Self {
-        self.sym("intr", 20.0, 24.0, 1, "", "+24V", "").w(20.0, 24.0, 400.0, 24.0);
+        // The texts of +24V above it: the circuits drop from the rail.
+        self.sym("intr", 20.0, 24.0, 1, "", "+24V", "").side(TextSide::Above).w(20.0, 24.0, 400.0, 24.0);
         self.sym("intr", 20.0, 236.0, 1, "", "0V", "").w(20.0, 236.0, 400.0, 236.0)
     }
 

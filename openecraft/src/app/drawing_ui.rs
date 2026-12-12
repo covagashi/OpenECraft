@@ -9,7 +9,7 @@ use openecraft_core::model::*;
 use openecraft_core::netlist::{junctions, pin_designation};
 use openecraft_core::render;
 use openecraft_core::engine::Object;
-use openecraft_core::{cabledef, conndef, properties, props, structure, wirenum};
+use openecraft_core::{cabledef, conndef, properties, props, references, structure, wirenum};
 use egui::RichText;
 pub(crate) use openecraft_panes::app::drawing_ui::*;
 mod steps;
@@ -436,7 +436,7 @@ impl App {
             ui.label(tr("Wire number"));
             ui.add(egui::TextEdit::singleline(&mut cd.number).hint_text(tr("not numbered")).desired_width(90.0));
             ui.end_row();
-            super::potentials_ui::wire_fields(ui, &mut cd.color, &mut cd.cross_section, &auto);
+            super::potentials_ui::wire_fields(ui, openecraft_core::potentials::Palette::of(&self.session.prj), &mut cd.color, &mut cd.cross_section, &auto);
             ui.label(tr("Cable"));
             let shown = if cd.cable.is_empty() { "(none)".to_string() } else { cd.cable.clone() };
             egui::ComboBox::from_id_salt("cdcable").selected_text(shown).show_ui(ui, |ui| {
@@ -607,6 +607,9 @@ impl App {
         let mut reset = false;
         let mut turned = syms.iter().all(|&i| page.symbols[i].text_along);
         let mut turn = false;
+        let directions: Vec<Option<bool>> = syms.iter().map(|&i| references::chain_direction(&page.symbols[i])).collect();
+        let one_direction = directions.iter().all(|d| *d == directions[0]);
+        let mut direction = None;
         let can = self.plugins.command("place_interruption_texts").is_some();
         ui.separator();
         ui.add_enabled_ui(can, |ui| {
@@ -637,13 +640,38 @@ impl App {
         } else if syms.len() == 1 {
             ui.weak(tr("Drag the name or the cross reference of the selected point to place it."));
         }
+        ui.horizontal(|ui| {
+            ui.label(tr("Direction in a chain")).on_hover_text(tr(
+                "In a chain an incoming point refers to the previous page, an outgoing one to the next. From the arrow: to the right or down is outgoing.",
+            ));
+            let title = |d: Option<bool>| match d {
+                None => tr("From the arrow"),
+                Some(false) => tr("Incoming point"),
+                Some(true) => tr("Outgoing point"),
+            };
+            egui::ComboBox::from_id_salt("intr_direction").selected_text(if one_direction { title(directions[0]) } else { tr("(several)") }).show_ui(ui, |ui| {
+                for d in [None, Some(false), Some(true)] {
+                    if ui.selectable_label(one_direction && directions[0] == d, title(d)).clicked() {
+                        direction = Some(d);
+                    }
+                }
+            });
+        });
         let rows: Vec<(usize, u64)> = syms.iter().map(|&i| (i, page.symbols[i].id)).collect();
         let mut steps = Vec::new();
         if let Some(side) = chosen {
             steps.push(Step::InterruptionSide(pi, rows.clone(), side, reset));
         }
         if turn {
-            steps.push(Step::InterruptionAlong(pi, rows, turned));
+            steps.push(Step::InterruptionAlong(pi, rows.clone(), turned));
+        }
+        if let Some(d) = direction {
+            let value = match d {
+                None => "",
+                Some(false) => "Incoming",
+                Some(true) => "Outgoing",
+            };
+            steps.push(Step::InterruptionDirection(pi, rows, value.into()));
         }
         let ctx = ui.ctx().clone();
         self.drawing_steps(&ctx, steps);
