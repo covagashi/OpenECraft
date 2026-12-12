@@ -230,23 +230,24 @@ fn page_svg_in(prj: &Project, an: &Analysis, page_i: usize, mode: OutputMode, op
     );
     let _ = writeln!(svg.out, "<rect x=\"0\" y=\"0\" width=\"{w}\" height=\"{h}\" fill=\"#fff\"/>");
     {
-        let mut filtered = NoCrossRefs(&mut svg);
-        let d: &mut dyn Draw = if xrefs { filtered.0 } else { &mut filtered };
-        if PlotDraw::needed(prj, mode) {
-            let mut plot = PlotDraw::new(d, prj, mode);
-            draw_page(&mut plot, prj, idx, an, page_i, opts);
-            over(&mut plot);
+        let mut plot;
+        let base: &mut dyn Draw = if PlotDraw::needed(prj, mode) {
+            plot = PlotDraw::new(&mut svg, prj, mode);
+            &mut plot
         } else {
-            draw_page(d, prj, idx, an, page_i, opts);
-            over(d);
-        }
+            &mut svg
+        };
+        let mut filtered = NoCrossRefs(base);
+        let d: &mut dyn Draw = if xrefs { filtered.0 } else { &mut filtered };
+        draw_page(d, prj, idx, an, page_i, opts);
+        over(d);
     }
     svg.out.push_str("</svg>\n");
     svg.out
 }
 
 /// Draws through to the drawing it holds without the texts of cross references. It sits
-/// below a plot style, which changes their ink.
+/// above a plot style, which changes their ink.
 struct NoCrossRefs<'a>(&'a mut dyn Draw);
 
 impl Draw for NoCrossRefs<'_> {

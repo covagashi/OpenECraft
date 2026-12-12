@@ -46,6 +46,11 @@ fn a_preview_shows_each_option() {
     assert!(invisible.contains("hidden note"), "the items of a layer that is not printed");
     let no_refs = shown(|p| p.cross_references = false);
     assert!(no_refs != plain && !no_refs.contains("#1a3d8f"), "without cross references");
+    let both = shown(|p| {
+        p.black_white = true;
+        p.cross_references = false;
+    });
+    assert!(both.matches("<text").count() < black.matches("<text").count(), "without cross references in black and white too (a plot style changes their ink)");
     let nothing = page_preview(&prj, &an, page, &Preview { centre_view: true, ..Preview::default() });
     assert!(nothing.contains("viewBox=\"0 0 420 297\""), "nothing selected: the whole page");
 }
