@@ -183,8 +183,20 @@ fn a_refused_upload_gets_the_answer_of_the_server() {
 #[test]
 fn refusals_of_the_server_have_their_kind() {
     use openecraft_core::error_kind::{kind_of, ErrorKind};
-    for (status, kind) in [(401, ErrorKind::Refused), (403, ErrorKind::Refused), (404, ErrorKind::NotFound), (423, ErrorKind::Locked), (500, ErrorKind::Failed)] {
+    for (status, kind) in [(401, ErrorKind::Refused), (403, ErrorKind::Refused), (404, ErrorKind::NotFound), (409, ErrorKind::Failed), (500, ErrorKind::Failed)] {
         let e = check(response(status, &format!(r#"{{"error": "answer {status}"}}"#))).unwrap_err();
         assert_eq!(kind_of(&e), kind, "{status}");
+    }
+    // A 409 is a taken name or a lock: the code of the answer tells which; one the client does not know is left to the status.
+    for (code, kind) in [("locked", ErrorKind::Locked), ("name_conflict", ErrorKind::NameConflict), ("exploded", ErrorKind::Failed)] {
+        let e = check(response(409, &format!(r#"{{"error": "conflict {code}", "code": "{code}"}}"#))).unwrap_err();
+        assert_eq!(kind_of(&e), kind, "{code}");
+    }
+}
+
+#[test]
+fn the_codes_of_the_servers_are_kinds_of_errors() {
+    for code in api::error_codes::ALL {
+        assert_eq!(openecraft_core::error_kind::ErrorKind::from_code(code).code(), code);
     }
 }

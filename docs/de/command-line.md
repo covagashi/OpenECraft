@@ -535,18 +535,21 @@ Text), und ein Plugin nennt ihn in seiner Antwort (`"code"`, siehe
 | `failed` | 1 | jeder andere Fehler |
 | `locked` | 10 | freigegebene, geschützte oder erzeugte Seiten und Objekte, eine von einem anderen Benutzer gesperrte Seite |
 | `name_conflict` | 11 | der Name ist vergeben |
-| `not_found` | 12 | kein Objekt, Element, Befehl oder Werkzeug mit diesem Namen oder dieser ID |
-| `refused` | 13 | die Rechte des Benutzers erlauben es nicht (ein Server antwortete mit 401 oder 403) |
+| `not_found` | 12 | kein Objekt, Element, Befehl oder Werkzeug mit diesem Namen oder dieser ID, oder ein unbekannter Parameter oder Wert eines Parameters |
+| `refused` | 13 | nicht erlaubt: die Rechte des Benutzers (ein Server antwortete mit 401 oder 403), eine Datei außerhalb des Ordners des MCP-Servers, eine Änderung im Modus *Fragen* des Editors, ein Aufruf, den der Benutzer des Editors nicht erlaubte |
 | `out_of_range` | 14 | ein Wert außerhalb seines Bereichs |
 | `needs_upgrade` | 15 | die Datei oder das Plugin wurde für eine neuere Version geschrieben |
-| `cancelled` | 16 | angehalten, bevor es fertig war (ein Plugin, das nicht rechtzeitig antwortete) |
+| `cancelled` | 16 | angehalten, bevor es fertig war: ein Plugin, das nicht rechtzeitig antwortete, eine Anfrage, die der Benutzer des Editors anhielt |
 
 `OPENECRAFT_LOG` nennt eine Protokolldatei der Kommandozeile und des MCP-Servers: Sie erhält
-die fehlgeschlagenen Befehle mit ihrem Code und die Panics (auch fehlgeschlagene
+Namen und Code jedes fehlgeschlagenen Befehls und die Panics (auch fehlgeschlagene
 Debug-Asserts), je eine Zeile mit Zeit (UTC), Stufe, Modul und Meldung. `OPENECRAFT_TRACE`
-fügt die Traces der Module hinzu, die es durch Kommas getrennt aufführt (`tools`: jeder
-Werkzeugaufruf mit den Namen seiner Parameter, `session`: geöffnete Projekte, `mcp`: die
-Nachrichten; `*` alle). Das Protokoll enthält nie die Werte von Parametern, etwa Tokens.
+fügt die Traces der Module von OpenECraft hinzu, die es durch Kommas getrennt aufführt
+(`tools`: jeder Werkzeugaufruf mit den Namen seiner Parameter und der Meldung eines Fehlers,
+`session`: geöffnete Projekte, `mcp`: die Nachrichten; `*` alle). Die Traces nennen
+Parameter, nicht ihre Werte, doch die Meldung eines Fehlers kann einen abgelehnten Wert
+wiederholen; andere Crates (etwa der HTTP-Client, der Tokens schreiben würde) werden nie
+aufgezeichnet.
 
 ```bash
 OPENECRAFT_LOG=cli.log OPENECRAFT_TRACE=tools,session openecraft-cli -p pump.oec rename_device --tag -K9 --new_tag -K10

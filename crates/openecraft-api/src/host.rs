@@ -316,7 +316,7 @@ impl Plugins {
                     let undo: Vec<_> = ops.iter().flatten().rev().map(openecraft_core::engine::Op::inverse).collect();
                     prj.apply_step(&undo).map_err(|e| e.to_string())?;
                 }
-                Err(error_kind::coded(ErrorKind::Locked, reason))
+                Err(reason)
             }
             r => r.map(|(v, _)| v),
         };
@@ -360,7 +360,7 @@ impl Plugins {
             if let Some(before) = before {
                 *prj = before;
             }
-            return Err(error_kind::coded(ErrorKind::Locked, reason));
+            return Err(reason);
         }
         // A plain command (`Registry::command`) changed the project in place: its step is the typed ops of what it did with
         // its fixups (`engine::diff`; where old files repeat ids, the pages are set whole, as on a copy).

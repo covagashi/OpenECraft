@@ -481,18 +481,20 @@ plugin names it in its answer (`"code"`, see [plugins](plugins.md#protocol)).
 | `failed` | 1 | any other error |
 | `locked` | 10 | released, protected or generated pages and objects, a page locked by another user |
 | `name_conflict` | 11 | the name is taken |
-| `not_found` | 12 | no object, item, command or tool of that name or id |
-| `refused` | 13 | the rights of the user do not allow it (a server answered 401 or 403) |
+| `not_found` | 12 | no object, item, command or tool of that name or id, or an unknown parameter or value of one |
+| `refused` | 13 | not allowed: the rights of the user (a server answered 401 or 403), a file outside the folder of the MCP server, a change in the editor's *Ask* mode, a call the user of the editor did not allow |
 | `out_of_range` | 14 | a value outside its range |
 | `needs_upgrade` | 15 | the file or plugin was written for a newer version |
-| `cancelled` | 16 | stopped before it was done (a plugin that did not answer in time) |
+| `cancelled` | 16 | stopped before it was done: a plugin that did not answer in time, a request the user of the editor stopped |
 
 `OPENECRAFT_LOG` names a log file of the command line and the MCP server: it gets the
-failed commands with their code and the panics (failed debug asserts too), one line each
-with the time (UTC), level, module and message. `OPENECRAFT_TRACE` adds the traces of the
-modules it lists, separated by commas (`tools`: every tool call with the names of its
-parameters, `session`: projects opened, `mcp`: the messages; `*` all). The log never
-holds the values of parameters, such as tokens.
+name and code of every failed command and the panics (failed debug asserts too), one line
+each with the time (UTC), level, module and message. `OPENECRAFT_TRACE` adds the traces of
+the modules of OpenECraft it lists, separated by commas (`tools`: every tool call with the
+names of its parameters and the message of a failure, `session`: projects opened, `mcp`:
+the messages; `*` all of them). The traces name parameters, not their values, but the
+message of an error may repeat a value it refuses; other crates (such as the HTTP client,
+which would write tokens) are never traced.
 
 ```bash
 OPENECRAFT_LOG=cli.log OPENECRAFT_TRACE=tools,session openecraft-cli -p pump.oec rename_device --tag -K9 --new_tag -K10

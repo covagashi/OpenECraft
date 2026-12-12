@@ -1,3 +1,4 @@
+use openecraft_core::error_kind::{coded, ErrorKind};
 use openecraft_i18n::{tr, tr_fmt};
 use openecraft_parts::access::Policy;
 use openecraft_parts::api::{self, PartQuery, API_PREFIX, PUBLIC_URL};
@@ -300,23 +301,26 @@ pub fn same_origin(a: &str, b: &str) -> bool {
     origin(a).is_some_and(|o| Some(o) == origin(b))
 }
 
-/// Successful response or a readable error (server message, HTTP status, connection error). The
-/// error of a refusal by the rights (401, 403), of something the server does not have (404) and of a
-/// lock (423) has its kind ([`openecraft_core::error_kind`]).
+/// Successful response or a readable error (server message, HTTP status, connection error), of
+/// its kind ([`answer_kind`]).
 pub fn check(result: ehttp::Result<ehttp::Response>) -> Result<ehttp::Response, String> {
-    use openecraft_core::error_kind::{coded, ErrorKind};
     match result {
         Err(e) => Err(tr_fmt!("connection failed: {}", crate::reason(&e))),
         Ok(resp) if resp.ok => Ok(resp),
-        Ok(resp) => {
-            let kind = match resp.status {
-                401 | 403 => ErrorKind::Refused,
-                404 => ErrorKind::NotFound,
-                423 => ErrorKind::Locked,
-                _ => ErrorKind::Failed,
-            };
-            Err(coded(kind, api::error_text(resp.status, &resp.status_text, &resp.bytes)))
-        }
+        Ok(resp) => Err(coded(answer_kind(&resp), api::error_text(resp.status, &resp.status_text, &resp.bytes))),
+    }
+}
+
+/// The kind of a failed answer (`openecraft_core::error_kind`): the `code` the server names
+/// ([`api::ApiError`]), otherwise its status: 401 and 403 a refusal by the rights, 404 something
+/// the server does not have. 409 says nothing more: the servers answer it to a taken name and to a lock.
+pub fn answer_kind(resp: &ehttp::Response) -> ErrorKind {
+    let named = serde_json::from_slice::<api::ApiError>(&resp.bytes).ok().and_then(|e| e.code).map(|c| ErrorKind::from_code(&c));
+    match (named, resp.status) {
+        (Some(kind), _) if kind != ErrorKind::Failed => kind,
+        (_, 401 | 403) => ErrorKind::Refused,
+        (_, 404) => ErrorKind::NotFound,
+        _ => ErrorKind::Failed,
     }
 }
 

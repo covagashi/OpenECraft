@@ -246,10 +246,11 @@ fn with_elsewhere(mut found: Value, elsewhere: Option<Value>) -> Value {
 
 /// Why the host has no tool `name`: one of another server ([`Host::elsewhere`]), or an unknown one.
 pub fn missing(host: &dyn Host, name: &str) -> String {
-    match elsewhere(host.elsewhere(), name) {
+    let text = match elsewhere(host.elsewhere(), name) {
         Some(why) => format!("{name} is a tool of the headless MCP server (openecraft-cli mcp) only: {why}"),
         None => format!("unknown tool: {name}"),
-    }
+    };
+    openecraft_api::coded(openecraft_api::ErrorKind::NotFound, text)
 }
 
 /// Why `name` is one of the tools `list` leaves to another server.
@@ -386,7 +387,7 @@ impl<'a> ProjectHost<'a> {
             "add_title_block_image" => {
                 self.work.change(tool.name, &mut |prj| openecraft_api::builtin::sheets::add_title_block_image(prj, &a, None))
             }
-            other => Err(format!("unknown tool: {other}")),
+            other => Err(openecraft_api::coded(openecraft_api::ErrorKind::NotFound, format!("unknown tool: {other}"))),
         };
         self.changed |= result.is_ok();
         result

@@ -1,8 +1,10 @@
 //! The log file of the command line and the MCP server (roadmap F24.5): `OPENECRAFT_LOG`
-//! names the file, which gets the errors of the commands and the panics (failed debug
-//! asserts too); `OPENECRAFT_TRACE` adds the traces of the modules it lists (separated by
-//! commas, `tools` for `openecraft_cli::tools`, `*` for all). One line per entry: time
-//! (UTC), level, module and message. Nothing is written to stdout, which carries the
+//! names the file, which gets the failed commands (name and kind of the error) and the
+//! panics (failed debug asserts too); `OPENECRAFT_TRACE` adds the traces of the modules it
+//! lists (separated by commas, `tools` for `openecraft_cli::tools`, `*` for all of
+//! OpenECraft). Only OpenECraft's own modules are traced: the HTTP crates below would write
+//! tokens and passwords. One line per entry: time (UTC), level, module and message, with
+//! line breaks and backslashes escaped. Nothing is written to stdout, which carries the
 //! answers.
 
 use log::{Level, LevelFilter, Log, Metadata, Record};
@@ -28,9 +30,10 @@ impl FileLog {
         Ok(FileLog { file: Mutex::new(file), modules })
     }
 
-    /// The traces of the module `target` are written: a listed module is the whole path or a part of it.
+    /// The traces of the module `target` are written: a module of OpenECraft whose path is a listed one or has
+    /// it as a part.
     fn traced(&self, target: &str) -> bool {
-        self.modules.iter().any(|m| m == "*" || target == m || target.starts_with(&format!("{m}::")) || target.ends_with(&format!("::{m}")) || target.contains(&format!("::{m}::")))
+        target.starts_with("openecraft") && self.modules.iter().any(|m| m == "*" || target == m || target.starts_with(&format!("{m}::")) || target.ends_with(&format!("::{m}")) || target.contains(&format!("::{m}::")))
     }
 
     fn level(&self) -> LevelFilter {
@@ -48,7 +51,9 @@ impl Log for FileLog {
             return;
         }
         if let Ok(mut file) = self.file.lock() {
-            let _ = writeln!(file, "{} {:<5} {}: {}", timestamp(std::time::SystemTime::now()), record.level(), record.target(), record.args());
+            let ms = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_millis() as u64);
+            let message = escape(&record.args().to_string());
+            let _ = writeln!(file, "{} {:<5} {}: {message}", openecraft_core::engine::journal::utc_time(ms), record.level(), escape(record.target()));
         }
     }
 
@@ -59,12 +64,17 @@ impl Log for FileLog {
     }
 }
 
-/// `2026-12-12T09:30:00.250Z`.
-fn timestamp(time: std::time::SystemTime) -> String {
-    let since = time.duration_since(std::time::UNIX_EPOCH).unwrap_or_default();
-    let secs = since.as_secs();
-    let day = secs % 86_400;
-    format!("{}T{:02}:{:02}:{:02}.{:03}Z", openecraft_parts::date_from_unix(secs), day / 3600, day / 60 % 60, day % 60, since.subsec_millis())
+/// A text on one line: backslashes, line feeds and carriage returns written `\\`, `\n` and `\r`, so that a
+/// message cannot end its record or write one of its own.
+fn escape(text: &str) -> String {
+    text.replace('\\', "\\\\").replace('\n', "\\n").replace('\r', "\\r")
+}
+
+/// Writes the failure of the command `name` to the log: name and kind of the error, and the message (which may
+/// repeat values of parameters) only with the trace of `tools`.
+pub fn failed(name: &str, error: &str) {
+    log::warn!(target: "openecraft_cli::tools", "{name} failed [{}]", openecraft_api::kind_of(error).code());
+    log::debug!(target: "openecraft_cli::tools", "{name}: {error}");
 }
 
 /// Switches the log file on when `OPENECRAFT_LOG` names one; a file that cannot be opened

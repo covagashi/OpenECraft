@@ -75,11 +75,15 @@ fn text_result(text: String, is_error: bool) -> Value {
     json!({ "content": [{ "type": "text", "text": text }], "isError": is_error })
 }
 
-/// The result of a tool that failed: the text, and its kind as `code` of the structured content (`not_found`,
-/// `locked`, …; `failed` for any other error, see `openecraft_api::ErrorKind`).
-fn error_result(text: String) -> Value {
-    let code = openecraft_api::kind_of(&text).code();
-    json!({ "content": [{ "type": "text", "text": text }], "structuredContent": { "code": code, "message": text }, "isError": true })
+/// The result of a tool that failed: the text, and the kind of the error as `code` of the structured content
+/// (`not_found`, `locked`, …; `failed` for any other error, see `openecraft_api::ErrorKind`).
+pub fn error_result(kind: openecraft_api::ErrorKind, text: &str) -> Value {
+    json!({ "content": [{ "type": "text", "text": text }], "structuredContent": { "code": kind.code(), "message": text }, "isError": true })
+}
+
+/// [`error_result`] of the kind the error `text` was named with.
+fn failed(text: String) -> Value {
+    error_result(openecraft_api::kind_of(&text), &text)
 }
 
 /// A call of a tool; `any`: also of one not offered (`call_tool`).
@@ -95,18 +99,18 @@ fn call(host: &mut dyn Host, offer: &Offer, params: &Value, any: bool) -> Result
         if name == "call_tool" {
             // call_tool answers with the result of the tool it called.
             let inner = json!({ "name": args.get("name").and_then(Value::as_str).unwrap_or_default().trim(), "arguments": args.get("arguments").cloned().unwrap_or(Value::Null) });
-            return Ok(call(host, offer, &inner, true).unwrap_or_else(|(_, message)| error_result(message)));
+            return Ok(call(host, offer, &inner, true).unwrap_or_else(|(_, message)| failed(message)));
         }
         return Ok(match host::meta(&*host, offer, name, &args) {
             Some(Ok(value)) => text_result(serde_json::to_string_pretty(&value).unwrap_or_default(), false),
-            Some(Err(e)) => error_result(e),
-            None => error_result(openecraft_api::coded(openecraft_api::ErrorKind::NotFound, format!("unknown tool: {name}"))),
+            Some(Err(e)) => failed(e),
+            None => error_result(openecraft_api::ErrorKind::NotFound, &format!("unknown tool: {name}")),
         });
     }
     if !(any || offer.offers(name)) || !host.tools().iter().any(|t| t.name == name) {
         // A tool of another server is a result that says where it is, not a protocol error.
         if host::elsewhere(host.elsewhere(), name).is_some() {
-            return Ok(error_result(openecraft_api::coded(openecraft_api::ErrorKind::NotFound, host::missing(&*host, name))));
+            return Ok(failed(host::missing(&*host, name)));
         }
         return Err((-32602, openecraft_api::coded(openecraft_api::ErrorKind::NotFound, format!("unknown tool: {name}"))));
     }
@@ -117,7 +121,7 @@ fn call(host: &mut dyn Host, offer: &Offer, params: &Value, any: bool) -> Result
             host::tidy(&mut value);
             text_result(serde_json::to_string_pretty(&value).unwrap_or_default(), false)
         }
-        Err(e) => error_result(e),
+        Err(e) => failed(e),
     })
 }
 

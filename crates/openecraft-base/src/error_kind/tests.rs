@@ -6,10 +6,31 @@ fn codes_read_back_and_unknown_ones_fail() {
         assert_eq!(ErrorKind::from_code(kind.code()), kind);
     }
     assert_eq!(ErrorKind::from_code("no_such_code"), ErrorKind::Failed);
-    let mut exits: Vec<u8> = ErrorKind::ALL.iter().map(|k| k.exit_code()).collect();
-    exits.dedup();
-    assert_eq!(exits.len(), ErrorKind::ALL.len());
+    let exits: std::collections::BTreeSet<u8> = ErrorKind::ALL.iter().map(|k| k.exit_code()).collect();
+    assert_eq!(exits.len(), ErrorKind::ALL.len(), "every kind has an exit status of its own");
+    let codes: std::collections::BTreeSet<&str> = ErrorKind::ALL.iter().map(|k| k.code()).collect();
+    assert_eq!(codes.len(), ErrorKind::ALL.len());
     assert_eq!(ErrorKind::Failed.exit_code(), 1);
+}
+
+#[test]
+fn all_holds_every_kind() {
+    // A new kind fails to compile here until it is added to the match, and then this test until it is in `ALL`.
+    let index = |k: ErrorKind| match k {
+        ErrorKind::Failed => 0,
+        ErrorKind::Locked => 1,
+        ErrorKind::NameConflict => 2,
+        ErrorKind::NotFound => 3,
+        ErrorKind::Refused => 4,
+        ErrorKind::OutOfRange => 5,
+        ErrorKind::NeedsUpgrade => 6,
+        ErrorKind::Cancelled => 7,
+    };
+    let mut seen = [false; 8];
+    for kind in ErrorKind::ALL {
+        seen[index(kind)] = true;
+    }
+    assert!(seen.iter().all(|s| *s), "{seen:?}");
 }
 
 #[test]

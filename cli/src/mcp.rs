@@ -116,7 +116,7 @@ fn confine(root: &Path, tool: &str, args: &Map<String, Value>) -> Result<(), Str
     let root = resolve(root);
     for (_, path) in path_values(tool, args) {
         if !resolve(Path::new(path)).starts_with(&root) {
-            return Err(format!("{} is outside {}, the folder this MCP server may use (OPENECRAFT_MCP_ROOT)", shown(Path::new(path)), shown(&root)));
+            return Err(openecraft_api::coded(openecraft_api::ErrorKind::Refused, format!("{} is outside {}, the folder this MCP server may use (OPENECRAFT_MCP_ROOT)", shown(Path::new(path)), shown(&root))));
         }
     }
     Ok(())
@@ -125,6 +125,18 @@ fn confine(root: &Path, tool: &str, args: &Map<String, Value>) -> Result<(), Str
 /// The tools of the session for the protocol: relative files are in the root folder,
 /// files outside it are refused.
 struct Cli<'a>(&'a mut Session);
+
+impl Cli<'_> {
+    fn run(&mut self, name: &str, args: &Map<String, Value>) -> Result<Value, String> {
+        let tool = tools::lookup(self.0, name).ok_or_else(|| openecraft_api::coded(openecraft_api::ErrorKind::NotFound, format!("unknown tool: {name}")))?;
+        let mut args = args.clone();
+        if let Some(root) = self.0.mcp_root.clone() {
+            anchor(&root, name, &mut args);
+            confine(&root, name, &args)?;
+        }
+        tools::call(self.0, tool, &args)
+    }
+}
 
 impl Host for Cli<'_> {
     fn tools(&self) -> Vec<ToolInfo> {
@@ -137,13 +149,11 @@ impl Host for Cli<'_> {
     }
 
     fn call(&mut self, name: &str, args: &Map<String, Value>) -> Result<Value, String> {
-        let tool = tools::lookup(self.0, name).ok_or_else(|| format!("unknown tool: {name}"))?;
-        let mut args = args.clone();
-        if let Some(root) = self.0.mcp_root.clone() {
-            anchor(&root, name, &mut args);
-            confine(&root, name, &args)?;
+        let result = self.run(name, args);
+        if let Err(e) = &result {
+            crate::log_file::failed(name, e);
         }
-        tools::call(self.0, tool, &args)
+        result
     }
 
     fn instructions(&self) -> String {

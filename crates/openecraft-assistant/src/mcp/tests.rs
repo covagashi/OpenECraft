@@ -55,6 +55,10 @@ fn a_failing_tool_names_the_kind_of_its_error() {
     assert_eq!(r["structuredContent"]["message"], r["content"][0]["text"]);
     let r = call(&mut host, "no_such_tool", json!({}));
     assert_eq!(r["structuredContent"]["code"], "not_found", "{r}");
+    let r = handle(&mut host, &offer, &request(2, "tools/call", json!({ "name": "describe_tool", "arguments": { "name": "no_such_tool" } }))).unwrap()["result"].clone();
+    assert_eq!(r["structuredContent"]["code"], "not_found", "{r}");
+    let r = call(&mut host, "set_page", json!({ "nonsense": 1 }));
+    assert_eq!(r["structuredContent"]["code"], "not_found", "an unknown parameter: {r}");
     let r = call(&mut host, "set_page", json!({}));
     assert_eq!(r["structuredContent"]["code"], "failed", "{r}");
     let ok = call(&mut host, "list_pages", json!({}));

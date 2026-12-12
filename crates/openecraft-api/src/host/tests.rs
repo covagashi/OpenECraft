@@ -830,5 +830,5 @@ fn command_errors_carry_their_kind() {
     assert_eq!(kind("set_page", json!({ "page": first, "name": second })), crate::ErrorKind::NameConflict);
     assert_eq!(kind("set_page", json!({ "page": first, "scale": 0.0 })), crate::ErrorKind::OutOfRange);
     assert_eq!(kind("set_page", json!({ "page": first, "name": "" })), crate::ErrorKind::Failed);
-    assert_eq!(kind("set_page", json!({ "page": first, "nonsense": 1 })), crate::ErrorKind::Failed);
+    assert_eq!(kind("set_page", json!({ "page": first, "nonsense": 1 })), crate::ErrorKind::NotFound, "an unknown parameter");
 }

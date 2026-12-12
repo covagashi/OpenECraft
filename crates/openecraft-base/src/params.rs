@@ -119,12 +119,12 @@ pub const fn optional(name: &'static str, kind: Kind, help: &'static str) -> Par
     Param { name: Cow::Borrowed(name), kind, required: false, help: Cow::Borrowed(help) }
 }
 
-/// Checks JSON arguments against the parameters: no unknown ones, all required ones,
+/// Checks JSON arguments against the parameters: no unknown ones (`not_found`), all required ones,
 /// each of the declared type.
 pub fn check(params: &[Param], values: &Map<String, Value>) -> Result<(), String> {
     for name in values.keys() {
         if !params.iter().any(|p| p.name == name.as_str()) {
-            return Err(tr_fmt!("Unknown parameter: {}", name));
+            return Err(crate::error_kind::coded(crate::error_kind::ErrorKind::NotFound, tr_fmt!("Unknown parameter: {}", name)));
         }
     }
     for p in params {

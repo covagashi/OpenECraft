@@ -177,16 +177,15 @@ pub fn lookup(session: &Session, name: &str) -> Option<Entry> {
 }
 
 /// Checks the parameters against the tool and runs it. Changes of the project become
-/// one undo step. The log file (`log_file`) gets the error with its kind, the trace of
-/// this module the call with the names of its parameters (not their values: tokens).
+/// one undo step. The trace of this module in the log file (`log_file`) has the call with
+/// the names of its parameters (not their values: tokens).
 pub fn call(session: &mut Session, entry: impl Into<Entry>, values: &Map<String, Value>) -> Result<Value, String> {
     let entry = entry.into();
     let name = entry.name().to_string();
     log::debug!("call {name} ({})", values.keys().map(String::as_str).collect::<Vec<_>>().join(", "));
     let result = run_entry(session, entry, values);
-    match &result {
-        Ok(_) => log::debug!("{name} done"),
-        Err(e) => log::warn!("{name} failed [{}]: {e}", openecraft_api::kind_of(e).code()),
+    if result.is_ok() {
+        log::debug!("{name} done");
     }
     result
 }

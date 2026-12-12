@@ -12,11 +12,11 @@ pub enum ErrorKind {
     /// Any other failure.
     #[default]
     Failed,
-    /// Released, protected, generated or locked pages and objects.
+    /// Released, protected, generated or locked pages and objects, a lock of another user.
     Locked,
     /// The name is taken.
     NameConflict,
-    /// No object, item, command or file of that name or id.
+    /// No object, item, command or tool of that name or id, or an unknown parameter or value of one.
     NotFound,
     /// The rights of the user do not allow it.
     Refused,
