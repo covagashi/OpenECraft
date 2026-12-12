@@ -1822,6 +1822,7 @@ Only on pages of these types (none ticked: on all)	Tylko na stronach tych typów
 Only parts whose function template provides the device's main function	Tylko artykuły, których szablon funkcji zapewnia funkcję główną urządzenia
 Only rows that pass all filters are shown	Wyświetlane są tylko wiersze spełniające wszystkie filtry
 Only when filled	Tylko gdy wypełnione
+Only while the messages are of an earlier state and the project as it is now is analysed	Tylko dopóki komunikaty pochodzą z wcześniejszego stanu, a projekt w obecnej postaci jest przeanalizowany
 Open a specific project	Otwórz określony projekt
 Open and save shared projects, lock pages	Otwieraj i zapisuj projekty współdzielone, blokuj strony
 Open archive…	Otwórz archiwum…
@@ -2892,7 +2893,6 @@ The logos of the manufacturers' catalogs on the parts server, beside the details
 The macro library has no page macros (Macros › Save page as macro…).	Biblioteka makr nie zawiera makr stron (Makra › Zapisz stronę jako makro…).
 The macro {} is not a page macro	Makro {} nie jest makrem strony
 The main project is closed: nothing can be copied into it.	Projekt główny jest zamknięty: nie można do niego nic skopiować.
-The messages are not yet those of the current state of the project	Komunikaty nie odpowiadają jeszcze bieżącemu stanowi projektu
 The messages are those of an earlier state: check the project again before exporting them	Komunikaty dotyczą wcześniejszego stanu: przed eksportem sprawdź projekt ponownie
 The messages of the project check go along with the request	Komunikaty kontroli projektu są dołączane do żądania
 The middle of the view on the page in mm from the top left corner of the drawing area; otherwise beside the other views	Środek widoku na stronie w mm od lewego górnego rogu obszaru rysunku; w przeciwnym razie obok innych widoków

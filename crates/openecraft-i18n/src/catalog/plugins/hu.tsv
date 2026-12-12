@@ -713,6 +713,7 @@ Moves, turns or resizes a task area of a room, or changes its name, its height, 
 Nailboard layout of a harness: the branches from the common node to the connectors with length, direction, bundle diameter and pins, and the drawing scale	Egy kábelköteg szögestábla-elrendezése: az elágazások a közös csomóponttól a csatlakozókig hosszal, iránnyal, kötegátmérővel és érintkezőtűkkel, valamint a rajz méretaránya
 Name (default E1, E2, …)	Név (alapértelmezés E1, E2, …)
 Name (default F1, F2, …)	Név (alapértelmezés F1, F2, …)
+Name at least one page	Adjon meg legalább egy oldalt
 Name both the building and the roof, or neither for a freestanding PV array	Adja meg az épületet és a tetőt is, vagy egyiket sem egy szabadföldi PV-mezőhöz
 Name in the list of templates	Név a sablonok listájában
 Name of a scenario of the project to play	A projekt lejátszandó forgatókönyvének neve
@@ -845,10 +846,10 @@ Only shows the package, no job is recorded	Csak a csomagot jeleníti meg, megbí
 Only shows what would change	Csak megjeleníti, mi változna
 Only the items of this kind, e.g. part, symbol or title_block	Csak az ilyen fajtájú elemek, pl. part, symbol vagy title_block
 Only the items whose number starts with these segments, e.g. 1.10	Csak azok az elemek, amelyek száma ezekkel a szegmensekkel kezdődik, pl. 1.10
-Only the objects of this device (its tag)	Csak ennek az eszköznek az objektumai (a jelölése)
 Only the pages of this structure node, e.g. =A1, +L1 or =A1+L1	Csak ennek a struktúracsomópontnak az oldalai, pl. =A1, +L1 vagy =A1+L1
 Only the pages of this work area (list_structure)	Csak ennek a munkaterületnek az oldalai (list_structure)
 Only the settings that come from this level: default, company, workstation, user or project	Csak az erről a szintről származó beállítások: default, company, workstation, user vagy project
+Only the symbols of this device or the cable definitions of this cable (its tag)	Csak ennek az eszköznek a szimbólumai vagy ennek a kábelnek a kábeldefiníciói (a jelölése)
 Only these identifying letters (separated by commas, e.g. K,Q)	Csak ezek a kódbetűk (vesszővel elválasztva, pl. K,Q)
 Only these kinds, separated by commas: page, device, function_text, text, wire_number, terminal, cable, part, description, property	Csak ezek a típusok, vesszővel elválasztva: page, device, function_text, text, wire_number, terminal, cable, part, description, property
 Only these kinds, separated by commas: page, function_text, text, description	Csak ezek a típusok, vesszővel elválasztva: page, function_text, text, description

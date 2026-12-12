@@ -1820,6 +1820,7 @@ Only on pages of these types (none ticked: on all)	Лише на сторінк�
 Only parts whose function template provides the device's main function	Лише вироби, шаблон функцій яких надає головну функцію пристрою
 Only rows that pass all filters are shown	Показано лише рядки, що відповідають усім фільтрам
 Only when filled	Лише якщо заповнено
+Only while the messages are of an earlier state and the project as it is now is analysed	Лише поки повідомлення стосуються попереднього стану, а проєкт у нинішньому вигляді проаналізовано
 Open a specific project	Відкрити певний проєкт
 Open and save shared projects, lock pages	Відкривати та зберігати спільні проєкти, блокувати сторінки
 Open archive…	Відкрити архів…
@@ -2890,7 +2891,6 @@ The logos of the manufacturers' catalogs on the parts server, beside the details
 The macro library has no page macros (Macros › Save page as macro…).	Бібліотека макросів не містить макросів сторінок (Макроси › Зберегти сторінку як макрос…).
 The macro {} is not a page macro	Макрос {} — не макрос сторінки
 The main project is closed: nothing can be copied into it.	Основний проєкт закрито: до нього нічого не можна скопіювати.
-The messages are not yet those of the current state of the project	Повідомлення ще не відповідають поточному стану проєкту
 The messages are those of an earlier state: check the project again before exporting them	Повідомлення стосуються попереднього стану: перед експортом перевірте проєкт знову
 The messages of the project check go along with the request	Повідомлення перевірки проєкту додаються до запиту
 The middle of the view on the page in mm from the top left corner of the drawing area; otherwise beside the other views	Середина вигляду на сторінці в мм від лівого верхнього кута області креслення; інакше поруч з іншими виглядами

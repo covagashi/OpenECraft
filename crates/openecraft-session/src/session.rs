@@ -1509,14 +1509,31 @@ impl Session {
         }
     }
 
+    /// A check run of a part of the project can bring the messages of that part up to date: the
+    /// messages shown are of an earlier state (the checks were cancelled or still run) while the
+    /// analysis shown is that of the project as it is now, no build runs and no edit is open.
+    pub fn can_check_scoped(&self) -> bool {
+        !self.issues_current()
+            && self.analysis.id != 0
+            && self.analysis_rev == self.history.rev
+            && self.analysis_lang == openecraft_i18n::lang()
+            && !self.stale
+            && self.rebuilding_for.is_none()
+            && !self.has_open_ops()
+            && self.shown_shape == Some(shape::of(&self.prj))
+    }
+
     /// A check run of a scope on the analysis shown (roadmap F15.3, `Plugins::check_run`): the
-    /// messages of the scope are found again, the others stay. Only while the messages shown
-    /// are those of the analysis shown ([`Session::issues_current`]); false when it did not run.
-    /// The next check of the whole project (after an edit) replaces them all.
+    /// messages of the scope are found again in the project as it is now, the others stay as the
+    /// earlier state gave them (those pointing at a place only while the places are the same,
+    /// [`Session::drop_misplaced`]). The messages stay marked as of an earlier state
+    /// ([`Session::issues_current`]); the next check of the whole project replaces them all.
+    /// False, changing nothing, when [`Session::can_check_scoped`] says no.
     pub fn check_scoped(&mut self, plugins: &Plugins, run: &openecraft_api::CheckRun) -> bool {
-        if !self.issues_current() || self.analysis_rev != self.history.rev {
+        if !self.can_check_scoped() {
             return false;
         }
+        self.drop_misplaced(self.shown_shape);
         self.analysis.issues = plugins.check_run(&self.prj, &self.analysis, run, &self.analysis.issues);
         true
     }

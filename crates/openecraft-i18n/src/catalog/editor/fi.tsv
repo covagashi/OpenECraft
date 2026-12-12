@@ -1838,6 +1838,7 @@ Only on pages of these types (none ticked: on all)	Vain näiden tyyppien sivuill
 Only parts whose function template provides the device's main function	Vain osat, joiden toimintomalli tarjoaa laitteen päätoiminnon
 Only rows that pass all filters are shown	Vain rivit, jotka läpäisevät kaikki suodattimet, näytetään
 Only when filled	Vain kun täytetty
+Only while the messages are of an earlier state and the project as it is now is analysed	Vain kun ilmoitukset ovat aiemmasta tilasta ja projekti nykyisessä muodossaan on analysoitu
 Open a specific project	Avaa tietty projekti
 Open and save shared projects, lock pages	Avaa ja tallenna jaettuja projekteja, lukitse sivuja
 Open archive…	Avaa arkisto…
@@ -2921,7 +2922,6 @@ The logos of the manufacturers' catalogs on the parts server, beside the details
 The macro library has no page macros (Macros › Save page as macro…).	Makrokirjastossa ei ole sivumakroja (Makrot › Tallenna sivu makrona…).
 The macro {} is not a page macro	Makro {} ei ole sivumakro
 The main project is closed: nothing can be copied into it.	Pääprojekti on suljettu: siihen ei voi kopioida mitään.
-The messages are not yet those of the current state of the project	Ilmoitukset eivät vielä vastaa projektin nykyistä tilaa
 The messages are those of an earlier state: check the project again before exporting them	Viestit ovat aiemmasta tilasta: tarkista projekti uudelleen ennen niiden vientiä
 The messages of the project check go along with the request	Projektin tarkistuksen viestit lähetetään pyynnön mukana
 The middle of the view on the page in mm from the top left corner of the drawing area; otherwise beside the other views	Näkymän keskikohta sivulla millimetreinä piirustusalueen vasemmasta yläkulmasta; muuten muiden näkymien vieressä

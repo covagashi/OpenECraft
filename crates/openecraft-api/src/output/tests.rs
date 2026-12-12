@@ -109,17 +109,23 @@ fn an_export_profile_gives_the_export_its_language_parameters_and_characters() {
     assert!(run("export", Some(&mut prj), json!({ "profile": "Bad", "page": "1" }), &mut NoFiles).unwrap_err().contains("colour"));
 }
 
-/// A structure node holds the pages whose identifiers it names, also those of a level below.
+/// A structure node holds the pages whose identifiers it names, also those of a level below; each
+/// aspect is read by its prefix (`==` the assignment, `++` the installation, `-` the product).
 #[test]
 fn a_structure_node_holds_the_pages_of_its_identifiers() {
-    for node in ["=A1", "+L1", "=A1+L1", "++P1"] {
-        assert!(in_structure_node("=A1++P1+L1", node), "{node}");
+    let page = |s: &str| structure::Dt::parse_structure(s);
+    let full = page("==PRD=A1++P1+CAB1-U1");
+    for node in ["=A1", "+CAB1", "=A1+CAB1", "++P1", "==PRD", "==PRD=A1", "-U1", "+CAB1-U1"] {
+        assert!(in_structure_node(&full, node), "{node}");
     }
-    assert!(in_structure_node("=A1.2+L1", "=A1"));
-    assert!(!in_structure_node("=A10+L1", "=A1"));
-    assert!(!in_structure_node("=A1+L2", "=A1+L1"));
-    assert!(!in_structure_node("", "=A1"));
-    assert!(!in_structure_node("=A1", ""));
+    for node in ["=PRD", "+P1", "=A1+CAB2", "-U2", "==A1"] {
+        assert!(!in_structure_node(&full, node), "{node}");
+    }
+    assert!(in_structure_node(&page("=A1.2+L1"), "=A1"));
+    assert!(in_structure_node(&page("+L1-U1-A2"), "-U1"));
+    assert!(!in_structure_node(&page("=A10+L1"), "=A1"));
+    assert!(!in_structure_node(&page(""), "=A1"));
+    assert!(!in_structure_node(&full, ""));
 }
 
 /// The scope of a device is its symbols on every page; an issue of one of them is in it, one of

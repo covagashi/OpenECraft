@@ -548,7 +548,7 @@ pub fn run_check<'a>(checks: impl IntoIterator<Item = &'a Check>, prj: &Project,
     let pages = run.pages().map(|p| p.into_iter().filter(|p| *p < prj.pages.len()).collect::<Vec<usize>>());
     let failed = |c: &Check, e: String| vec![openecraft_core::issue!(Severity::Error, None, "Check {} failed: {}", c.name, e)];
     let found = openecraft_core::analysis::par_map(&checks, |c| match (&c.pages, &pages) {
-        (Some(one), Some(pages)) => pages.iter().flat_map(|&p| one(prj, an, p).unwrap_or_else(|e| failed(c, e))).collect(),
+        (Some(some), Some(pages)) => some(prj, an, pages).unwrap_or_else(|e| failed(c, e)),
         _ => (c.run)(prj, an).unwrap_or_else(|e| failed(c, e)),
     });
     let labelled = checks.iter().zip(found).flat_map(|(c, issues)| {

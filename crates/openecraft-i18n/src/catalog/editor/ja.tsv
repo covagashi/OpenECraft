@@ -1792,6 +1792,7 @@ Only on pages of these types (none ticked: on all)	これらの種類のペー�
 Only parts whose function template provides the device's main function	機能テンプレートがデバイスの主機能を提供する部品のみ
 Only rows that pass all filters are shown	すべてのフィルターを満たす行のみが表示されます
 Only when filled	入力時のみ
+Only while the messages are of an earlier state and the project as it is now is analysed	メッセージが以前の状態のもので、プロジェクトの現在の状態が分析済みの場合のみ
 Open a specific project	特定のプロジェクトを開く
 Open and save shared projects, lock pages	共有プロジェクトを開いて保存し、ページをロックします
 Open archive…	アーカイブを開く…
@@ -2848,7 +2849,6 @@ The logos of the manufacturers' catalogs on the parts server, beside the details
 The macro library has no page macros (Macros › Save page as macro…).	マクロライブラリにページマクロがありません (マクロ › ページをマクロとして保存…)。
 The macro {} is not a page macro	マクロ {} はページマクロではありません
 The main project is closed: nothing can be copied into it.	メインプロジェクトは閉じています。ここには何もコピーできません。
-The messages are not yet those of the current state of the project	メッセージはまだプロジェクトの現在の状態のものではありません
 The messages are those of an earlier state: check the project again before exporting them	メッセージは以前の状態のものです。エクスポートする前にプロジェクトを再チェックしてください
 The messages of the project check go along with the request	プロジェクトチェックのメッセージがリクエストに添付されます
 The middle of the view on the page in mm from the top left corner of the drawing area; otherwise beside the other views	図面領域の左上隅からのページ上のビュー中心（mm）。指定しない場合は他のビューの横

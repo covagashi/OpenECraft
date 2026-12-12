@@ -1821,6 +1821,7 @@ Only on pages of these types (none ticked: on all)	Endast på sidor av dessa typ
 Only parts whose function template provides the device's main function	Endast artiklar vars funktionsmall tillhandahåller apparatens huvudfunktion
 Only rows that pass all filters are shown	Endast rader som klarar alla filter visas
 Only when filled	Endast om ifylld
+Only while the messages are of an earlier state and the project as it is now is analysed	Endast medan meddelandena hör till ett tidigare tillstånd och projektet som det är nu är analyserat
 Open a specific project	Öppna ett visst projekt
 Open and save shared projects, lock pages	Öppna och spara delade projekt, lås sidor
 Open archive…	Öppna arkiv…
@@ -2891,7 +2892,6 @@ The logos of the manufacturers' catalogs on the parts server, beside the details
 The macro library has no page macros (Macros › Save page as macro…).	Makrobiblioteket har inga sidmakron (Makron › Spara sida som makro…).
 The macro {} is not a page macro	Makro {} är inte ett sidmakro
 The main project is closed: nothing can be copied into it.	Huvudprojektet är stängt: inget kan kopieras dit.
-The messages are not yet those of the current state of the project	Meddelandena hör ännu inte till projektets aktuella tillstånd
 The messages are those of an earlier state: check the project again before exporting them	Meddelandena gäller ett tidigare tillstånd: kontrollera projektet igen innan du exporterar dem
 The messages of the project check go along with the request	Projektkontrollens meddelanden följer med förfrågan
 The middle of the view on the page in mm from the top left corner of the drawing area; otherwise beside the other views	Vyns mitt på sidan i mm från ritytans övre vänstra hörn; annars bredvid de andra vyerna

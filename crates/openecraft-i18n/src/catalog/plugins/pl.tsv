@@ -714,6 +714,7 @@ Moves, turns or resizes a task area of a room, or changes its name, its height, 
 Nailboard layout of a harness: the branches from the common node to the connectors with length, direction, bundle diameter and pins, and the drawing scale	Układ deski montażowej wiązki: odgałęzienia od wspólnego węzła do złączy z długością, kierunkiem, średnicą wiązki i pinami oraz skala rysunku
 Name (default E1, E2, …)	Nazwa (domyślnie E1, E2, …)
 Name (default F1, F2, …)	Nazwa (domyślnie F1, F2, …)
+Name at least one page	Podaj co najmniej jedną stronę
 Name both the building and the roof, or neither for a freestanding PV array	Podaj zarówno budynek, jak i dach, albo żadne z nich dla naziemnego pola PV
 Name in the list of templates	Nazwa na liście szablonów
 Name of a scenario of the project to play	Nazwa scenariusza projektu do odtworzenia
@@ -846,10 +847,10 @@ Only shows the package, no job is recorded	Tylko pokazuje pakiet, zlecenie nie j
 Only shows what would change	Tylko pokazuje, co zostałoby zmienione
 Only the items of this kind, e.g. part, symbol or title_block	Tylko elementy tego rodzaju, np. part, symbol lub title_block
 Only the items whose number starts with these segments, e.g. 1.10	Tylko elementy, których numer zaczyna się od tych segmentów, np. 1.10
-Only the objects of this device (its tag)	Tylko obiekty tego urządzenia (jego oznaczenie)
 Only the pages of this structure node, e.g. =A1, +L1 or =A1+L1	Tylko strony tego węzła struktury, np. =A1, +L1 lub =A1+L1
 Only the pages of this work area (list_structure)	Tylko strony tego obszaru roboczego (list_structure)
 Only the settings that come from this level: default, company, workstation, user or project	Tylko ustawienia pochodzące z tego poziomu: default, company, workstation, user lub project
+Only the symbols of this device or the cable definitions of this cable (its tag)	Tylko symbole tego urządzenia lub definicje kabla tego kabla (jego oznaczenie)
 Only these identifying letters (separated by commas, e.g. K,Q)	Tylko te litery kodu (rozdzielone przecinkami, np. K,Q)
 Only these kinds, separated by commas: page, device, function_text, text, wire_number, terminal, cable, part, description, property	Tylko te rodzaje, rozdzielone przecinkami: page, device, function_text, text, wire_number, terminal, cable, part, description, property
 Only these kinds, separated by commas: page, function_text, text, description	Tylko te rodzaje, rozdzielone przecinkami: page, function_text, text, description

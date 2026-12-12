@@ -56,7 +56,7 @@ pub static TOOLS: &[Tool] = &[
         params: &[
             optional("pages", Kind::Str, tr_const!("Only these pages (names separated by commas)")),
             optional("structure", Kind::Str, tr_const!("Only the pages of this structure node, e.g. =A1, +L1 or =A1+L1")),
-            optional("device", Kind::Str, tr_const!("Only the objects of this device (its tag)")),
+            optional("device", Kind::Str, tr_const!("Only the symbols of this device or the cable definitions of this cable (its tag)")),
             optional("ids", Kind::Ids, tr_const!("Only these objects (ids of page items)")),
             optional("entire_project", Kind::Bool, tr_const!("Check the entire project whatever the scope says")),
             optional("completed_only", Kind::Bool, tr_const!("Check only the messages accepted as checked: those still found stay, the others are listed as resolved")),
@@ -312,13 +312,8 @@ fn need(prj: Option<&mut Project>) -> Result<&mut Project, String> {
     prj.ok_or_else(|| tr("No project is open: use open_project or new_project first").to_string())
 }
 
-/// The issues of the project check with their counts.
-pub fn check_json(plugins: &Plugins, prj: &Project) -> Value {
-    check_run_json(plugins, prj, &CheckRun::default())
-}
-
-/// The issues of a check run ([`crate::run_check`]) with their counts; a completed-only run of the
-/// whole project also lists the accepted messages it no longer finds (`resolved`).
+/// The issues of a check run ([`crate::run_check`]) with their counts; a completed-only run also
+/// lists the accepted messages of its scope it no longer finds (`resolved`, [`resolved`]).
 pub fn check_run_json(plugins: &Plugins, prj: &Project, run: &CheckRun) -> Value {
     let an = Analysis::build(prj);
     let mut issues = plugins.check_run(prj, &an, run, &[]);
@@ -343,10 +338,30 @@ pub fn check_run_json(plugins: &Plugins, prj: &Project, run: &CheckRun) -> Value
     let count = |sev| issues.iter().filter(|i| i.severity == sev && !i.accepted).count();
     let accepted = issues.iter().filter(|i| i.accepted).count();
     let mut v = json!({ "errors": count(Severity::Error), "warnings": count(Severity::Warning), "accepted": accepted, "issues": list });
-    if run.completed_only && *run.scope() == RunScope::Project {
-        v["resolved"] = json!(openecraft_core::checks::stale_accepted(prj, &issues).iter().map(|a| json!({ "fingerprint": a.id, "message": a.message })).collect::<Vec<_>>());
+    if run.completed_only {
+        v["resolved"] = json!(resolved(plugins, prj, run, &issues).iter().map(|a| json!({ "fingerprint": a.id, "message": a.message })).collect::<Vec<_>>());
     }
     v
+}
+
+/// The accepted messages a completed-only run no longer finds (`issues`, what it found): those of a
+/// check that ran (switched on, its kind of message not off) and, for a part of the project, of an
+/// object in it (an accepted message without an object belongs to the whole project only).
+pub fn resolved<'a>(plugins: &Plugins, prj: &'a Project, run: &CheckRun, issues: &[openecraft_core::issue::Issue]) -> Vec<&'a openecraft_core::model::checks::Accepted> {
+    use openecraft_core::model::checks::Level;
+    let ran = |id: &str| {
+        let check = crate::accepted_check(id);
+        let code = id.split(':').next().unwrap_or_default();
+        plugins.checks().any(|c| c.name == check) && openecraft_core::checks::is_enabled(prj, check) && prj.check_settings.levels.get(code) != Some(&Level::Off)
+    };
+    let item = |id: &str| id.rsplit(':').next().and_then(|i| i.parse::<u64>().ok()).filter(|i| *i != 0);
+    let in_scope = |id: &str| match (run.scope(), item(id)) {
+        (RunScope::Project, _) => true,
+        (_, None) => false,
+        (RunScope::Pages(pages), Some(item)) => pages.iter().filter_map(|p| prj.pages.get(*p)).any(|pg| openecraft_core::options::item_ids(pg).contains(&item)),
+        (RunScope::Items(items), Some(item)) => items.iter().any(|(_, id)| *id == item),
+    };
+    openecraft_core::checks::stale_accepted(prj, issues).into_iter().filter(|a| ran(&a.id) && in_scope(&a.id)).collect()
 }
 
 /// The check run of the parameters of the tool `check`: at most one of `pages`, `structure`,
@@ -358,10 +373,16 @@ pub fn check_run_of(prj: &Project, a: &Args) -> Result<CheckRun, String> {
     }
     let scope = match given.first().copied() {
         None => RunScope::Project,
-        Some("pages") => RunScope::Pages(a.req("pages").split(',').map(str::trim).filter(|n| !n.is_empty()).map(|n| page_index(prj, n)).collect::<Result<_, _>>()?),
+        Some("pages") => {
+            let pages: Vec<usize> = a.req("pages").split(',').map(str::trim).filter(|n| !n.is_empty()).map(|n| page_index(prj, n)).collect::<Result<_, _>>()?;
+            if pages.is_empty() {
+                return Err(tr("Name at least one page").to_string());
+            }
+            RunScope::Pages(pages)
+        }
         Some("structure") => {
             let node = a.req("structure").trim();
-            let pages: Vec<usize> = prj.pages.iter().enumerate().filter(|(_, pg)| in_structure_node(&structure::page_structure(pg), node)).map(|(i, _)| i).collect();
+            let pages: Vec<usize> = prj.pages.iter().enumerate().filter(|(_, pg)| in_structure_node(&structure::Dt::of_page(pg), node)).map(|(i, _)| i).collect();
             if pages.is_empty() {
                 return Err(tr_fmt!("No page belongs to the structure node {}", node));
             }
@@ -369,7 +390,13 @@ pub fn check_run_of(prj: &Project, a: &Args) -> Result<CheckRun, String> {
         }
         Some("device") => {
             let tag = a.req("device").trim();
-            let items: Vec<(usize, u64)> = prj.pages.iter().enumerate().flat_map(|(i, pg)| pg.symbols.iter().filter(|s| s.tag == tag).map(move |s| (i, s.id))).collect();
+            // Its symbols and, of a cable, its cable definitions.
+            let items: Vec<(usize, u64)> = prj
+                .pages
+                .iter()
+                .enumerate()
+                .flat_map(|(i, pg)| pg.symbols.iter().filter(|s| s.tag == tag).map(|s| s.id).chain(pg.cable_defs.iter().filter(|d| d.cable == tag).map(|d| d.id)).map(move |id| (i, id)))
+                .collect();
             if items.is_empty() {
                 return Err(tr_fmt!("No device {}", tag));
             }
@@ -387,24 +414,18 @@ pub fn check_run_of(prj: &Project, a: &Args) -> Result<CheckRun, String> {
     Ok(CheckRun { scope, entire_project: a.flag("entire_project"), completed_only: a.flag("completed_only") })
 }
 
-/// The structure identifier of a page (`=A1++P1+L1`) lies in `node`: each identifier of the node
-/// (`=A1`, `+L1`) is one of the page's or a level above one (`=A1` above `=A1.2`).
-fn in_structure_node(page: &str, node: &str) -> bool {
-    fn pieces(s: &str) -> Vec<String> {
-        let mut out = Vec::new();
-        let mut cur = String::new();
-        for c in s.chars().filter(|c| !c.is_whitespace()) {
-            if "=+&#%".contains(c) && !cur.is_empty() && !(c == '+' && cur == "+") {
-                out.push(std::mem::take(&mut cur));
-            }
-            cur.push(c);
-        }
-        out.extend((!cur.is_empty()).then_some(cur));
-        out
-    }
-    let page = pieces(page);
-    let node = pieces(node);
-    !node.is_empty() && node.iter().all(|n| page.iter().any(|p| p == n || p.strip_prefix(n.as_str()).is_some_and(|rest| rest.starts_with('.'))))
+/// The page with the structure `page` lies in `node` (`=A1`, `+L1`, `==PRD=A1+L1-U1`): each aspect
+/// the node names is the page's or a level above it (`=A1` above `=A1.2`, the product `U1` above `U1-A2`).
+fn in_structure_node(page: &structure::Dt, node: &str) -> bool {
+    use structure::Aspect;
+    let node = structure::Dt::parse_structure(node);
+    let named: Vec<Aspect> = Aspect::ALL.into_iter().filter(|a| !node.get(*a).is_empty()).collect();
+    !named.is_empty()
+        && named.into_iter().all(|a| {
+            let (n, p) = (node.get(a), page.get(a));
+            let below: &[char] = if a == Aspect::Product { &['.', '-'] } else { &['.'] };
+            p == n || p.strip_prefix(n).is_some_and(|rest| rest.starts_with(below))
+        })
 }
 
 fn check(plugins: &Plugins, prj: Option<&mut Project>, a: &Args, files: &mut dyn Files) -> Result<Value, String> {

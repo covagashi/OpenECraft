@@ -713,6 +713,7 @@ Moves, turns or resizes a task area of a room, or changes its name, its height, 
 Nailboard layout of a harness: the branches from the common node to the connectors with length, direction, bundle diameter and pins, and the drawing scale	Компоновка плаза жгута: ответвления от общего узла к разъёмам с длиной, направлением, диаметром пучка и контактами, а также масштаб чертежа
 Name (default E1, E2, …)	Имя (по умолчанию E1, E2, …)
 Name (default F1, F2, …)	Имя (по умолчанию F1, F2, …)
+Name at least one page	Укажите хотя бы один лист
 Name both the building and the roof, or neither for a freestanding PV array	Укажите и здание, и крышу или ни то ни другое для наземного фотоэлектрического поля
 Name in the list of templates	Имя в списке шаблонов
 Name of a scenario of the project to play	Имя сценария проекта для воспроизведения
@@ -845,10 +846,10 @@ Only shows the package, no job is recorded	Только показывает п�
 Only shows what would change	Только показывает, что изменится
 Only the items of this kind, e.g. part, symbol or title_block	Только элементы этого вида, например part, symbol или title_block
 Only the items whose number starts with these segments, e.g. 1.10	Только элементы, номер которых начинается с этих сегментов, например, 1.10
-Only the objects of this device (its tag)	Только объекты этого устройства (его обозначение)
 Only the pages of this structure node, e.g. =A1, +L1 or =A1+L1	Только листы этого узла структуры, например =A1, +L1 или =A1+L1
 Only the pages of this work area (list_structure)	Только листы этой рабочей области (list_structure)
 Only the settings that come from this level: default, company, workstation, user or project	Только настройки этого уровня: default, company, workstation, user или project
+Only the symbols of this device or the cable definitions of this cable (its tag)	Только символы этого устройства или определения кабеля этого кабеля (его обозначение)
 Only these identifying letters (separated by commas, e.g. K,Q)	Только эти буквенные коды (через запятую, например K,Q)
 Only these kinds, separated by commas: page, device, function_text, text, wire_number, terminal, cable, part, description, property	Только эти виды, через запятую: page, device, function_text, text, wire_number, terminal, cable, part, description, property
 Only these kinds, separated by commas: page, function_text, text, description	Только эти виды, через запятую: page, function_text, text, description

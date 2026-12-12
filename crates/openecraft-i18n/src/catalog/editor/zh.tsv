@@ -1793,6 +1793,7 @@ Only on pages of these types (none ticked: on all)	仅在这些类型的页上�
 Only parts whose function template provides the device's main function	仅限功能模板提供设备主功能的部件
 Only rows that pass all filters are shown	仅显示通过所有筛选的行
 Only when filled	仅在填写时
+Only while the messages are of an earlier state and the project as it is now is analysed	仅当消息属于先前状态且项目的当前状态已分析时
 Open a specific project	打开指定项目
 Open and save shared projects, lock pages	打开和保存共享项目，锁定页
 Open archive…	打开归档…
@@ -2848,7 +2849,6 @@ The logos of the manufacturers' catalogs on the parts server, beside the details
 The macro library has no page macros (Macros › Save page as macro…).	宏库没有页宏（宏 › 将页另存为宏…）。
 The macro {} is not a page macro	宏 {} 不是页宏
 The main project is closed: nothing can be copied into it.	主项目已关闭：无法向其中复制任何内容。
-The messages are not yet those of the current state of the project	这些消息尚未对应项目的当前状态
 The messages are those of an earlier state: check the project again before exporting them	这些消息属于较早的状态：导出前请重新检查项目
 The messages of the project check go along with the request	项目检查的消息随请求一起发送
 The middle of the view on the page in mm from the top left corner of the drawing area; otherwise beside the other views	视图中心在页面上的位置（mm，从绘图区左上角起算）；否则在其他视图旁边

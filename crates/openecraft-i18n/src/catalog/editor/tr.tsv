@@ -1821,6 +1821,7 @@ Only on pages of these types (none ticked: on all)	Yalnızca bu türdeki sayfala
 Only parts whose function template provides the device's main function	Yalnızca fonksiyon şablonu cihazın ana fonksiyonunu sağlayan parçalar
 Only rows that pass all filters are shown	Yalnızca tüm filtrelerden geçen satırlar gösterilir
 Only when filled	Yalnızca doluysa
+Only while the messages are of an earlier state and the project as it is now is analysed	Yalnızca mesajlar önceki bir duruma aitken ve projenin şimdiki hali analiz edilmişken
 Open a specific project	Belirli bir proje aç
 Open and save shared projects, lock pages	Paylaşılan projeleri aç ve kaydet, sayfaları kilitle
 Open archive…	Arşiv aç…
@@ -2891,7 +2892,6 @@ The logos of the manufacturers' catalogs on the parts server, beside the details
 The macro library has no page macros (Macros › Save page as macro…).	Makro kütüphanesinde sayfa makrosu yok (Makrolar › Sayfayı makro olarak kaydet…).
 The macro {} is not a page macro	{} makrosu bir sayfa makrosu değildir
 The main project is closed: nothing can be copied into it.	Ana proje kapalı: içine hiçbir şey kopyalanamaz.
-The messages are not yet those of the current state of the project	Mesajlar henüz projenin mevcut durumuna ait değil
 The messages are those of an earlier state: check the project again before exporting them	İletiler önceki bir duruma ait: dışa aktarmadan önce projeyi yeniden kontrol edin
 The messages of the project check go along with the request	Proje kontrolünün mesajları istekle birlikte gönderilir
 The middle of the view on the page in mm from the top left corner of the drawing area; otherwise beside the other views	Görünüşün sayfadaki ortası, çizim alanının sol üst köşesinden mm cinsinden; aksi halde diğer görünüşlerin yanında

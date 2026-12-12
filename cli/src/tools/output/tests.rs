@@ -150,6 +150,7 @@ fn the_check_runs_on_a_scope_with_a_scheme() {
     assert!(device["issues"].as_array().unwrap().iter().all(|i| ids.contains(&i["id"].as_u64().unwrap())), "{device}");
     assert!(run(&mut s, "check", json!({ "structure": "=NOWHERE" })).unwrap_err().contains("=NOWHERE"));
     assert!(run(&mut s, "check", json!({ "pages": schematic[0], "device": tag })).is_err(), "one scope at a time");
+    assert!(run(&mut s, "check", json!({ "pages": " , ," })).is_err(), "no page named is no project without messages");
 
     // Completed only: the accepted message still found, the other one left out; the resolved ones listed.
     let accepted = readability(&one)[0].clone();
@@ -159,6 +160,13 @@ fn the_check_runs_on_a_scope_with_a_scheme() {
     assert_eq!(found.len(), 1, "{completed}");
     assert_eq!((found[0]["fingerprint"].clone(), found[0]["accepted"].clone()), (accepted["fingerprint"].clone(), json!(true)));
     assert_eq!(completed["resolved"], json!([]));
+    // Fixed: the accepted message is resolved, in a run of its page but not of another page.
+    let note = s.project().unwrap().pages.iter().find(|pg| pg.name == schematic[0]).unwrap().texts.last().unwrap().id;
+    run(&mut s, "move_items", json!({ "page": schematic[0], "ids": [note], "dx": 0.0, "dy": -60.0 })).unwrap();
+    let fixed = run(&mut s, "check", json!({ "completed_only": true, "pages": schematic[0] })).unwrap();
+    assert_eq!(fixed["resolved"].as_array().unwrap().len(), 1, "{fixed}");
+    let other = run(&mut s, "check", json!({ "completed_only": true, "pages": schematic[1] })).unwrap();
+    assert_eq!(other["resolved"], json!([]), "{other}");
 
     // A scheme for this run only, as JSON or as a file; the project keeps its own.
     let off = json!({ "disabled": ["readability"] }).to_string();

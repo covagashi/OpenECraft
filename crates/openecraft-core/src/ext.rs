@@ -23,8 +23,8 @@ pub type CommandFn = dyn Fn(&mut Project, &Args) -> Result<Value, String> + Send
 /// The body of a command that works through a [`Ctx`] and so makes typed ops only.
 pub type CtxFn = dyn Fn(&mut Ctx, &Args) -> Result<Value, String> + Send + Sync;
 pub type CheckFn = dyn Fn(&Project, &Analysis) -> Result<Vec<Issue>, String> + Send + Sync;
-/// The issues of a local check on one page (its index): the entry of a scoped run ([`Check::pages`]).
-pub type PageCheckFn = dyn Fn(&Project, &Analysis, usize) -> Result<Vec<Issue>, String> + Send + Sync;
+/// The issues of a local check on some pages (their indices): the entry of a scoped run ([`Check::pages`]).
+pub type PageCheckFn = dyn Fn(&Project, &Analysis, &[usize]) -> Result<Vec<Issue>, String> + Send + Sync;
 pub type ReportFn = dyn Fn(&Project, &Analysis) -> Result<Table, String> + Send + Sync;
 /// A report that declares what it reads ([`Report::reads`]).
 pub type ReadsFn = dyn Fn(&Reader) -> Result<Table, String> + Send + Sync;
@@ -162,8 +162,8 @@ pub struct Check {
     pub run: Arc<CheckFn>,
     pub scope: Scope,
     pub reads: Reads,
-    /// The issues on one page, for a local check: a run on some pages calls it for those
-    /// pages only. Without it a scoped run runs the check whole and keeps the issues in
+    /// The issues on some pages, for a local check: a run on some pages calls it once with
+    /// those pages. Without it a scoped run runs the check whole and keeps the issues in
     /// the scope ([`CheckRun`]).
     pub pages: Option<Arc<PageCheckFn>>,
 }
@@ -310,8 +310,8 @@ impl Check {
         self
     }
 
-    /// Marks the check as local with `run` as its entry for one page ([`Check::pages`]).
-    pub fn per_page(mut self, run: impl Fn(&Project, &Analysis, usize) -> Result<Vec<Issue>, String> + Send + Sync + 'static) -> Check {
+    /// Marks the check as local with `run` as its entry for some pages ([`Check::pages`]).
+    pub fn on_pages(mut self, run: impl Fn(&Project, &Analysis, &[usize]) -> Result<Vec<Issue>, String> + Send + Sync + 'static) -> Check {
         self.scope = Scope::Local;
         self.pages = Some(Arc::new(run));
         self
@@ -523,9 +523,9 @@ impl Registry {
         self
     }
 
-    /// Makes the check added last local with `run` as its entry for one page: a run on some
-    /// pages asks it about those pages only ([`Check::pages`]).
-    pub fn check_pages(&mut self, run: impl Fn(&Project, &Analysis, usize) -> Result<Vec<Issue>, String> + Send + Sync + 'static) -> &mut Self {
+    /// Makes the check added last local with `run` as its entry for some pages: a run on some
+    /// pages asks it about those pages only, in one call ([`Check::pages`]).
+    pub fn check_pages(&mut self, run: impl Fn(&Project, &Analysis, &[usize]) -> Result<Vec<Issue>, String> + Send + Sync + 'static) -> &mut Self {
         if let Some(c) = self.checks.last_mut() {
             c.scope = Scope::Local;
             c.pages = Some(Arc::new(run));

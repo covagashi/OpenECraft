@@ -660,8 +660,8 @@ fn hosts_advertise_cross_section_wire_labels() {
     assert!(PROJECT_FEATURES.contains(&"wire_cross_section_labels"));
 }
 
-/// A check that declares `pages` is asked about the pages of a scoped run one at a time (and keeps
-/// only what lies on the page asked about); one without it (an older plugin) runs whole and its
+/// A check that declares `pages` is asked about the pages of a scoped run in one request (and keeps
+/// only what lies on the pages asked about); one without it (an older plugin) runs whole and its
 /// issues are kept in the scope (roadmap F15.3).
 #[test]
 fn a_scoped_run_asks_a_per_page_check_of_a_plugin_about_its_pages_only() {
@@ -674,8 +674,8 @@ fn a_scoped_run_asks_a_per_page_check_of_a_plugin_about_its_pages_only() {
             Ok(match req["method"].as_str().unwrap() {
                 "describe" => json!({ "checks": [{ "name": "per_page", "pages": true }, { "name": "older" }] }),
                 _ => {
-                    seen.lock().unwrap().push((req["name"].clone(), req["page"].clone()));
-                    // Also a message of page 0, which the host leaves out of an answer about another page.
+                    seen.lock().unwrap().push((req["name"].clone(), req["pages"].clone()));
+                    // Also a message of page 0, which the host leaves out of an answer about other pages.
                     let pages = req["project"]["pages"].as_array().unwrap().len();
                     json!({ "issues": (0..pages).map(|p| json!({ "message": format!("p{p}"), "page": p })).collect::<Vec<_>>() })
                 }
@@ -691,7 +691,7 @@ fn a_scoped_run_asks_a_per_page_check_of_a_plugin_about_its_pages_only() {
     let found = p.check_run(&prj, &Analysis::default(), &run, &[]);
     let mut asked = log.lock().unwrap().clone();
     asked.sort_by_key(|(name, _)| name.to_string());
-    assert_eq!(asked, [(json!("older"), Value::Null), (json!("per_page"), json!(1))]);
+    assert_eq!(asked, [(json!("older"), Value::Null), (json!("per_page"), json!([1]))]);
     let got: Vec<(String, String)> = found.iter().map(|i| (i.check.clone(), i.message())).collect();
     assert_eq!(got.len(), 2);
     assert!(got.contains(&("per_page".into(), "p1".into())) && got.contains(&("older".into(), "p1".into())), "{got:?}");

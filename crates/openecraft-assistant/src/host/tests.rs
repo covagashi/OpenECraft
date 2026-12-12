@@ -95,3 +95,15 @@ fn a_project_of_its_own_keeps_nothing_of_a_failing_change() {
     assert_eq!(failed, Err("refused".to_string()));
     assert_eq!(prj, before);
 }
+
+/// The editor reads no check scheme file: it offers the scheme as JSON and refuses a file name.
+#[test]
+fn the_check_scheme_is_json_in_the_editor() {
+    let args = |v: Value| v.as_object().unwrap().clone();
+    assert!(names_file("check", &args(serde_json::json!({ "scheme": "strict.json" }))));
+    assert!(!names_file("check", &args(serde_json::json!({ "scheme": "{\"disabled\": []}" }))));
+    assert!(!names_file("check", &args(serde_json::json!({ "pages": "1" }))));
+    let check = output::find("check").unwrap();
+    let scheme = host_params("check", check.params).into_iter().find(|p| p.name == "scheme").unwrap();
+    assert!(scheme.help.contains("headless server"));
+}

@@ -830,9 +830,9 @@ impl Plugin for Scoped {
             if pg.description.is_empty() { Vec::new() } else { vec![Issue::plain(Severity::Warning, pg.description.clone(), Some((page, pg.id)))] }
         };
         let asked = self.0.clone();
-        reg.check("local_one", "Local", move |prj, _| Ok((0..prj.pages.len()).flat_map(|p| on_page(prj, p)).collect())).check_pages(move |prj, _, page| {
-            asked.lock().unwrap().push(page);
-            Ok(on_page(prj, page))
+        reg.check("local_one", "Local", move |prj, _| Ok((0..prj.pages.len()).flat_map(|p| on_page(prj, p)).collect())).check_pages(move |prj, _, pages| {
+            asked.lock().unwrap().extend_from_slice(pages);
+            Ok(pages.iter().flat_map(|p| on_page(prj, *p)).collect())
         });
         let ran = self.1.clone();
         reg.check("global_one", "Global", move |prj, _| {
@@ -938,4 +938,25 @@ fn a_scoped_run_reports_a_failed_check() {
     let failed = |issues: &[Issue]| issues.iter().filter(|i| i.check == "rename_broken" && i.severity == Severity::Error).count();
     assert_eq!(failed(&first), 1);
     assert_eq!(failed(&p.check_run(&prj, &Analysis::build(&prj), &run, &first)), 1, "in place of the failure before");
+}
+
+/// A check whose entry for some pages fails is reported once, whatever the number of pages.
+#[test]
+fn a_failing_entry_for_some_pages_is_reported_once() {
+    struct Failing;
+    impl Plugin for Failing {
+        fn info(&self) -> Info {
+            Info { id: "failing".into(), name: Text::Borrowed("Failing"), version: "1".into(), description: Text::Borrowed("") }
+        }
+        fn register(&self, reg: &mut Registry) -> Result<(), String> {
+            reg.check("failing_pages", "Failing", |_, _| Ok(Vec::new())).check_pages(|_, _, _| Err("no".into()));
+            Ok(())
+        }
+    }
+    let mut p = Plugins::default();
+    p.add(&Failing, Origin::BuiltIn).unwrap();
+    let prj = three_pages();
+    let run = CheckRun { scope: crate::RunScope::Pages(vec![0, 1, 2]), ..Default::default() };
+    let found = p.check_run(&prj, &Analysis::build(&prj), &run, &[]);
+    assert_eq!(found.iter().filter(|i| i.check == "failing_pages").count(), 1, "{found:?}");
 }

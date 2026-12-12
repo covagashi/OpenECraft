@@ -231,15 +231,18 @@ pages, d'appareils ou de fils, les messages qui désignent un emplacement sont m
 prochaine vérification. Sur toutes les plateformes, tant qu'une vérification s'exécute ou après son
 annulation, les réglages de vérification n'indiquent pas si un message accepté est encore signalé.
 
-**Vérifications sur une portée** : *Vérifier une partie du projet* dans le volet des messages
-vérifie à nouveau cette page, la sélection, seulement les messages acceptés ou tout le projet ;
-les messages de la portée sont recherchés à nouveau, les autres restent. L'outil `check` prend
-la même portée : `pages`, `structure` (les pages d'un nœud de structure comme `=A1+L1`),
-`device` (les objets d'un repère d'appareil) ou `ids` (des objets), `entire_project` (tout le
-projet quelle que soit la portée), `completed_only` (seulement les messages acceptés : ceux
-encore trouvés restent, les autres sont listés sous `resolved`) et `scheme` (un fichier de
-schéma de vérification ou son JSON pour cette exécution seulement). Un contrôle local doté
-d'une entrée par page (`readability`) n'est calculé que pour les pages de la portée ; tout autre
+**Vérifications sur une portée** : *Vérifier une partie du projet* dans le panneau *Messages*
+vérifie à nouveau tout le projet et, tant que les messages sont d'un état antérieur (la
+vérification a été annulée ou tourne encore), aussi cette page, la sélection ou seulement les
+messages acceptés : les messages de cette partie sont ceux du projet tel qu'il est maintenant,
+les autres restent tels quels jusqu'à la prochaine vérification de tout le projet. L'outil
+`check` prend la même portée : `pages`, `structure` (les pages d'un nœud de structure comme
+`=A1+L1` ou `==PRD`), `device` (les symboles d'un appareil ou les définitions de câble d'un
+câble) ou `ids` (des objets), `entire_project` (tout le projet quelle que soit la portée),
+`completed_only` (seulement les messages acceptés : ceux encore trouvés restent, ceux de la
+portée qui ne sont plus trouvés sont listés sous `resolved`) et `scheme` (un fichier de schéma
+de vérification ou son JSON pour cette exécution seulement). Un contrôle local doté d'une entrée
+pour certaines pages (`readability`) n'est calculé que pour les pages de la portée ; tout autre
 contrôle s'exécute en entier et garde ses messages sur les pages ou objets de la portée, un
 message sans page ne fait donc partie que d'une vérification de tout le projet.
 

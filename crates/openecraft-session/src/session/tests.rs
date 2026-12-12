@@ -2984,3 +2984,45 @@ fn an_edit_taken_back_tells_of_no_device_kept_out_of_a_structure_box() {
     assert!(!s.history.can_undo());
     assert_eq!(json(&s.prj), opened);
 }
+
+/// Roadmap F15.3: after the checks of an edit were cancelled, a check of one page finds the messages
+/// of that page in the project as it is now and leaves the others as they were; the messages stay of
+/// an earlier state, and the next check of the whole project replaces them all.
+#[test]
+fn a_check_of_one_page_brings_its_messages_up_to_date_until_the_next_full_check() {
+    let (mut s, plugins) = checked_elsewhere();
+    assert!(!s.can_check_scoped(), "the messages are of the project as it is: nothing to bring up to date");
+    let one_page = openecraft_api::CheckRun { scope: openecraft_api::RunScope::Pages(vec![0]), ..Default::default() };
+    assert!(!s.check_scoped(&plugins, &one_page));
+    let pages: Vec<usize> = s.prj.pages.iter().enumerate().filter(|(_, pg)| pg.kind == openecraft_core::model::PageKind::Schematic).map(|(i, _)| i).take(2).collect();
+    s.edit(openecraft_core::engine::Origin::default(), "notes", |prj| {
+        for &page in &pages {
+            for (dx, text) in [(0.0, "First note"), (4.0, "Second note")] {
+                let id = prj.new_id();
+                prj.pages[page].texts.push(openecraft_core::model::TextItem { id, pos: openecraft_core::geom::P { x: 150.0 + dx, y: 240.0 }, text: text.into(), ..Default::default() });
+            }
+        }
+    });
+    s.refresh(&plugins, false);
+    assert!(s.check_request(&plugins).is_some());
+    s.cancel_checks();
+    assert!(s.issues_outdated() && s.can_check_scoped());
+    let unreadable = |s: &Session| -> Vec<usize> { s.analysis.issues.iter().filter(|i| i.check == "readability").filter_map(|i| i.target.map(|t| t.0)).collect() };
+    let before: Vec<Issue> = s.analysis.issues.clone();
+    let run = openecraft_api::CheckRun { scope: openecraft_api::RunScope::Pages(vec![pages[0]]), ..Default::default() };
+    assert!(s.check_scoped(&plugins, &run));
+    assert_eq!(unreadable(&s), [pages[0]], "only the page checked has the messages of now");
+    let elsewhere = |issues: &[Issue]| -> Vec<Issue> { issues.iter().filter(|i| !run.covers(i)).cloned().collect() };
+    assert_eq!(elsewhere(&s.analysis.issues), elsewhere(&before), "the other messages stay as they were");
+    assert!(s.issues_outdated(), "still of an earlier state for the rest of the project");
+
+    s.plugins_changed();
+    s.refresh(&plugins, false);
+    let (job, input) = s.check_request(&plugins).expect("checked again");
+    s.checks_found(job, crate::worker::run(crate::worker::CHECK, &input), &plugins);
+    assert!(s.issues_current());
+    let mut all = unreadable(&s);
+    all.sort_unstable();
+    assert_eq!(all, pages, "the check of the whole project replaces the scoped result");
+    assert_eq!(s.analysis.issues, found_here(&s, &plugins));
+}

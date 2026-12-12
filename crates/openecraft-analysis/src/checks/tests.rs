@@ -748,8 +748,10 @@ fn the_entries_per_page_find_what_the_whole_checks_find_on_each_page() {
         assert_eq!(c.scope, openecraft_core::ext::Scope::Local, "{}", c.name);
         let whole: Vec<Issue> = (c.run)(&prj, &an).unwrap().into_iter().filter(|i| i.target.is_some()).collect();
         let one = c.pages.as_ref().unwrap();
-        let by_page: Vec<Issue> = (0..prj.pages.len()).flat_map(|p| one(&prj, &an, p).unwrap()).collect();
+        let by_page: Vec<Issue> = (0..prj.pages.len()).flat_map(|p| one(&prj, &an, &[p]).unwrap()).collect();
         assert_eq!(by_page, whole, "{}", c.name);
+        let all: Vec<usize> = (0..prj.pages.len()).collect();
+        assert_eq!(one(&prj, &an, &all).unwrap(), whole, "{} on all pages at once", c.name);
         assert!(!whole.is_empty() || c.name != "readability");
     }
 }

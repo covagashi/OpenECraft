@@ -426,18 +426,22 @@ fn host_params(tool: &str, params: &[Param]) -> Vec<Param> {
         ("set_project_info", "logo") => Some("Only empty, which removes the project logo: files are read by the headless server only"),
         ("add_title_block_image", "path") => Some("Leave out: the image is the project logo (files are read by the headless server only)"),
         (_, "path") if output::find(tool).is_some() => Some("Leave out: files are written by the headless server only"),
+        ("check", "scheme") => Some("The JSON of a check scheme: files are read by the headless server only"),
         _ => None,
     };
     params.iter().map(|p| Param { help: help(&p.name).map_or_else(|| p.help.clone(), Into::into), ..p.clone() }).collect()
 }
 
 /// A call that names a file, which a host without files refuses (and so changes nothing): the `path` of a tool of
-/// [`output::TOOLS`] that writes it, a picture of a tool of [`output::HOSTED`]. An empty logo removes the logo.
+/// [`output::TOOLS`] that writes it, a picture of a tool of [`output::HOSTED`], a check scheme that is no JSON. An empty
+/// logo removes the logo.
 pub fn names_file(name: &str, args: &Map<String, Value>) -> bool {
     let given = |key: &str| args.get(key).and_then(Value::as_str).is_some_and(|v| !v.is_empty());
     match name {
         "set_project_info" => given("logo"),
         "add_title_block_image" => given("path"),
+        // A check scheme as JSON is content; anything else names a file.
+        "check" => args.get("scheme").and_then(Value::as_str).is_some_and(|v| !v.trim().is_empty() && !v.trim_start().starts_with('{')),
         _ => output::find(name).is_some_and(|t| t.params.iter().any(|p| p.name == "path")) && given("path"),
     }
 }

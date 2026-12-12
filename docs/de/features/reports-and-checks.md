@@ -249,17 +249,20 @@ von Seiten, Geräten oder Leitungen sind Meldungen, die auf eine Stelle zeigen, 
 Prüfung ausgeblendet. Auf jeder Plattform zeigen die Prüfeinstellungen, solange eine Prüfung läuft
 oder nachdem sie abgebrochen wurde, nicht an, ob eine akzeptierte Meldung noch gemeldet wird.
 
-**Prüfläufe mit Umfang**: *Teil des Projekts prüfen* im Meldungsbereich prüft diese Seite,
-die Auswahl, nur die akzeptierten Meldungen oder das gesamte Projekt erneut; die Meldungen
-des Umfangs werden neu ermittelt, die anderen bleiben. Das Werkzeug `check` nimmt denselben
-Umfang: `pages`, `structure` (die Seiten eines Strukturknotens wie `=A1+L1`), `device` (die
-Objekte eines BMK) oder `ids` (Objekte), `entire_project` (das ganze Projekt unabhängig vom
-Umfang), `completed_only` (nur die akzeptierten Meldungen: die noch gefundenen bleiben, die
-anderen stehen unter `resolved`) und `scheme` (eine Prüfschemadatei oder ihr JSON nur für
-diesen Lauf). Eine lokale Prüfung mit einem Einstieg pro Seite (`readability`) wird nur für
-die Seiten des Umfangs berechnet; jede andere Prüfung läuft ganz und behält ihre Meldungen auf
-den Seiten oder Objekten des Umfangs, eine Meldung ohne Seite gehört also nur zu einem Lauf
-über das ganze Projekt.
+**Prüfläufe mit Umfang**: *Teil des Projekts prüfen* im Fenster *Meldungen* prüft das gesamte
+Projekt erneut und, solange die Meldungen von einem früheren Stand sind (die Prüfung wurde
+abgebrochen oder läuft noch), auch diese Seite, die Auswahl oder nur die akzeptierten Meldungen:
+Die Meldungen dieses Teils sind die des Projekts, wie es jetzt ist, die anderen bleiben bis zur
+nächsten Prüfung des ganzen Projekts, wie sie waren. Das Werkzeug `check` nimmt denselben
+Umfang: `pages`, `structure` (die Seiten eines Strukturknotens wie `=A1+L1` oder `==PRD`),
+`device` (die Symbole eines Geräts oder die Kabeldefinitionen eines Kabels) oder `ids`
+(Objekte), `entire_project` (das ganze Projekt unabhängig vom Umfang), `completed_only` (nur die
+akzeptierten Meldungen: die noch gefundenen bleiben, die nicht mehr gefundenen des Umfangs
+stehen unter `resolved`) und `scheme` (eine Prüfschemadatei oder ihr JSON nur für diesen Lauf).
+Eine lokale Prüfung mit einem Einstieg für einige Seiten (`readability`) wird nur für die Seiten
+des Umfangs berechnet; jede andere Prüfung läuft ganz und behält ihre Meldungen auf den Seiten
+oder Objekten des Umfangs, eine Meldung ohne Seite gehört also nur zu einem Lauf über das ganze
+Projekt.
 
 **Normen** (Prüfung `standards`): Ein Projekt kann seine Plotrahmen, 3D-Makros,
 Seitenvorlagen und die Plotstiltabelle in einer geordneten Liste von Normen vor General
