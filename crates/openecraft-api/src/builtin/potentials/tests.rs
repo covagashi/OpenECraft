@@ -288,3 +288,25 @@ fn a_class_needs_a_name() {
     run(&mut s, "set_connection_class", json!({ "name": "Safety" })).unwrap();
     assert_eq!(run(&mut s, "set_connection_class", json!({ "name": "Safety", "new_name": " " })).unwrap_err(), "A connection class needs a name");
 }
+
+#[test]
+fn a_wire_type_set_on_a_wire_of_the_run_beats_the_class_of_another() {
+    let mut s = new_session();
+    run(&mut s, "place_symbol", json!({ "page": "1", "symbol": "coil", "x": 100, "y": 60 })).unwrap();
+    run(&mut s, "place_symbol", json!({ "page": "1", "symbol": "coil", "x": 140, "y": 100 })).unwrap();
+    // Not in line, so that the two wires stay two.
+    let a = run(&mut s, "add_wire", json!({ "page": "1", "points": [[100, 64], [100, 80]] })).unwrap()["ids"][0].as_u64().unwrap();
+    let b = run(&mut s, "add_wire", json!({ "page": "1", "points": [[100, 80], [140, 80], [140, 96]] })).unwrap()["ids"][0].as_u64().unwrap();
+    run(&mut s, "set_connection_class", json!({ "name": "Safety", "wire_type": "H07V-K" })).unwrap();
+    run(&mut s, "update_wire", json!({ "page": "1", "id": a, "class": "Safety" })).unwrap();
+    let wire_types = |s: &Session| {
+        let prj = s.project().unwrap();
+        let open = openecraft_core::netlist::Netlist::build(prj, false);
+        let conns = openecraft_core::netlist::connections(prj, &openecraft_core::netlist::Netlist::build(prj, true), &open);
+        conns.iter().filter(|c| c.wires.iter().any(|w| w.1 == a)).map(|c| c.wire_type.clone()).collect::<Vec<_>>()
+    };
+    assert_eq!(wire_types(&s), ["H07V-K"], "the class's wire type");
+    // As colour and cross-section: a value set on any wire of the run before a class.
+    run(&mut s, "update_wire", json!({ "page": "1", "id": b, "wire_type": "LiYY" })).unwrap();
+    assert_eq!(wire_types(&s), ["LiYY"]);
+}

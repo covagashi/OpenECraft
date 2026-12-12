@@ -320,12 +320,14 @@ fn class_props(prj: &Project, w: &Wire, props: &mut WireProps) {
     }
 }
 
-/// The wire type of `w`: set on it, else that of its connection class.
-pub fn wire_type_of<'a>(prj: &'a Project, w: &'a Wire) -> &'a str {
-    if !w.wire_type.is_empty() {
+/// The wire type of a connection (run) of `wires`: set on one of them, else that of the
+/// connection class of the first that has one, as colour and cross-section in
+/// [`connection_props`].
+pub fn wire_type_of<'a>(prj: &'a Project, wires: &[&'a Wire]) -> &'a str {
+    if let Some(w) = wires.iter().copied().find(|w| !w.wire_type.is_empty()) {
         return &w.wire_type;
     }
-    prj.connection_class(&w.class).map_or("", |c| c.wire_type.as_str())
+    wires.iter().filter_map(|w| prj.connection_class(&w.class)).map(|c| c.wire_type.as_str()).find(|t| !t.is_empty()).unwrap_or("")
 }
 
 /// The values of a connection without its cable cores: those set on a wire that is
