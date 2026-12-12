@@ -203,7 +203,7 @@ pub fn plan_pages(prj: &Project, opts: &PageNumbering) -> Vec<(usize, String)> {
         structure_before = Some(s);
         section_before = Some(section);
         let prefix = match renumbered.get(&section) {
-            Some(full) => format!("{full}{}", sections::SEPARATOR),
+            Some(full) => sections::prefix_of(prj, full),
             None => sections::prefix(prj, section),
         };
         let suffix = sections::local_name(prj, i).split_once('.').map(|(_, x)| x).filter(|x| !x.is_empty());

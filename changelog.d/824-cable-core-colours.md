@@ -1,0 +1,1 @@
+- **Colours of cable cores:** a wire that becomes a core of a cable keeps the colour of its potential when the cable names no colours for its cores, takes the colour of its core when it does (`BN`, `GNYE`, …) and the cross-section of its cable; the other wires of the same potential keep their own colour and cross-section. Before, all of them lost both.

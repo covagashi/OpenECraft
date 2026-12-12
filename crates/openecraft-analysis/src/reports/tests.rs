@@ -626,3 +626,31 @@ fn a_load_calculation_without_loads_shows_no_negative_zero() {
     let c = openecraft_core::loads::calculate(&prj, &openecraft_core::netlist::Netlist::build(&prj, true));
     assert!(c.installed.0.is_sign_positive() && c.demand.is_sign_positive());
 }
+
+#[test]
+fn the_bom_shows_the_part_data_its_forms_name() {
+    use openecraft_core::forms::{self, ReportForm, ReportScheme};
+    let mut prj = demo_project();
+    let plain = crate::checked_analysis(&prj).report(&prj, ReportKind::BillOfMaterials).unwrap();
+    assert_eq!(plain.headers.len(), 10);
+    let number = prj.devices.values().find_map(|d| d.parts.first().map(|r| r.number.clone())).unwrap();
+    let part = prj.parts.iter_mut().find(|p| p.number == number).unwrap();
+    part.identifier = "12345678".into();
+    part.supplier = "Wholesaler".into();
+    // The names of the issue (the field, order number and supplier in German) and an unknown one.
+    let columns = ["Pos", "identifier", "Bestellnummer", "Lieferant", "Lagerort"].map(String::from).to_vec();
+    let form = ReportForm { columns, ..Default::default() };
+    prj.forms.schemes.push(ReportScheme { name: "ERP".into(), kind: ReportKind::BillOfMaterials.into(), form: form.clone() });
+    let bom = crate::checked_analysis(&prj).report(&prj, ReportKind::BillOfMaterials).unwrap();
+    assert_eq!(bom.header_keys()[10..], ["Identifying letter", "Order number", "Supplier"]);
+    assert_eq!(bom.on_demand, [10, 11, 12]);
+    assert!(bom.rows.iter().all(|r| r.len() == bom.headers.len()), "every row, also the sums, has the cells");
+    let row = bom.rows.iter().find(|r| r[3] == number).unwrap();
+    assert_eq!((row[10].as_str(), row[12].as_str()), ("12345678", "Wholesaler"));
+    // The standard form does not show them, the scheme only them and the columns it names.
+    assert_eq!(forms::report_columns(None, &bom), (0..10).collect::<Vec<_>>());
+    assert_eq!(forms::report_columns(Some(&form), &bom), [0, 10, 11, 12]);
+    assert_eq!(forms::unknown_columns(&form, &bom), ["Lagerort"]);
+    // "Artikelnummer" is the German name of its own part number column.
+    assert_eq!(forms::find_column(&bom.headers, "Artikelnummer"), Some(3));
+}

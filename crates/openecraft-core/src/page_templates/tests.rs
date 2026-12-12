@@ -1,6 +1,6 @@
 use super::*;
 use crate::geom::p;
-use crate::model::{SymbolInst, TextItem};
+use crate::model::{DeviceData, PartRef, SymbolInst, TextItem};
 
 #[test]
 fn builtin_templates_set_type_and_frame() {
@@ -100,4 +100,19 @@ fn inserting_a_template_keeps_only_a_grid_size_the_page_can_keep() {
     let fine = PageTemplate { name: "Fine".into(), grid: 2.0, ..Default::default() };
     let at = insert(&mut prj, &fine, 3);
     assert_eq!(prj.pages[at].own_grid(), Some(2.0));
+}
+
+/// Review of #863: a page inserted from a template has the parts of its devices.
+#[test]
+fn a_template_keeps_the_parts_of_its_devices() {
+    let mut prj = Project::default();
+    prj.pages[0].symbols.push(SymbolInst { id: 1, sym: "coil".into(), tag: "-K1".into(), pos: p(100.0, 100.0), ..Default::default() });
+    let parts = vec![PartRef { number: "X.1".into(), count: 1, total: false }];
+    prj.devices.insert("-K1".into(), DeviceData { parts: parts.clone(), ..Default::default() });
+    prj.fix_next_id();
+    let t = from_page(&prj, 0, "Contactor");
+    let at = insert(&mut prj, &t, 1);
+    let tag = &prj.pages[at].symbols[0].tag;
+    assert_ne!(tag, "-K1");
+    assert_eq!(prj.devices.get(tag).map(|d| &d.parts), Some(&parts));
 }

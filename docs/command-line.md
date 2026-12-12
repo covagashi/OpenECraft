@@ -381,6 +381,23 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   or a scenario of the project (`--scenario`) on the circuit at rest and answers with
   what the expectations found and the state of the devices; `simulation_step` goes on
   from where the call before ended ([circuit simulation](features/simulation.md)).
+- **Lighting**: `set_room_lighting` gives a room its use, `arrange_luminaires` the field
+  of luminaires that reaches what the use asks for, `calculate_lighting` the illuminance,
+  `add_furniture` and `add_task_area` put furniture and task areas into a room,
+  `add_observer` an observer whose glare is rated (UGR), `add_escape_route` an escape
+  route, which `calculate_emergency_lighting` calculates with the rest of the emergency
+  lighting, `calculate_daylight` the daylight factor of the rooms through their windows,
+  whose glass `set_glazing` sets, `calculate_with_daylight` the rooms with their
+  luminaires and the daylight together at the illuminance outside `set_daylight` sets,
+  `calculate_daylight_at_moment` the rooms under the sun and the sky of the moment
+  `set_daylight` sets, with the blinds `set_blind` gives the windows,
+  `sun_position` tells where the sun stands, and `calculate_daylight_year` gives the
+  daylight autonomy and the hours of sun of the rooms over the year of weather that
+  `import_weather` reads from a weather file (EPW) or `set_weather` makes up;
+  `report --kind lighting` lists the rooms and `export --format lighting_report_pdf`
+  writes a page per room with the map; `export --format lighting_stf` and
+  `--format lighting_ifc` write the rooms and their luminaires for DIALux and Relux
+  ([lighting calculation](features/lighting.md)).
 - **Reference drawings**: `add_reference_drawing --path ../architect/ground.dwg --page 3`
   puts a DXF or DWG of another trade under a page (`--building`, `--level`: under a
   level), linked to the file and kept as an embedded copy; `reload_reference_drawings`
@@ -429,7 +446,14 @@ AI assistant › Let AI agents use the open project* starts an MCP endpoint of t
 on this computer (`http://127.0.0.1:8767/mcp`, only for requests with its token; the
 settings show the lines below with the address and the token filled in). Changes of the
 agent wait in the *AI assistant* pane until you allow them, unless *Changes of agents
-run without asking* is on; each is one undo step. `mcp --attach` passes the messages of
+run without asking* is on; each is one undo step. The editor offers the tools
+of the project, here and to its built-in *AI assistant*, also `undo` and `redo` of the agent's
+own steps in the editor's history (never over a step of the user or an edit still open), `assign_part` (parts of the project
+and the built-in catalog), `table_get`, `project_info`, `set_project_info` and
+`add_title_block_image`; it reads and writes no files for the agent. The tools it leaves to the
+server on a project file (`new_project`, `open_project`, `save_project`, the `parts_…` and
+`vault_…` tools and those that read files) are named by `find_tools` and `describe_tool` with
+why: the project is opened and saved in the editor. `mcp --attach` passes the messages of
 an agent that starts a program (Claude Desktop) on to the editor;
 `OPENECRAFT_EDITOR_URL` and `OPENECRAFT_EDITOR_TOKEN` can replace its options.
 

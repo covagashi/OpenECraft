@@ -273,7 +273,7 @@ Los textos pueden quedar de pie, como en los esquemas donde los puntos en los ex
 conductores verticales se rotulan a lo largo del conductor. *Girar a lo largo de un
 conductor vertical* en las propiedades lo hace para un punto vertical (la casilla está
 desactivada en los puntos horizontales, cuyos textos ya siguen el conductor): el nombre y
-la referencia cruzada en una línea a la izquierda del conductor, leídos de abajo arriba y
+la referencia cruzada en una línea a la derecha del conductor, leídos de abajo arriba y
 partiendo del punto de conexión. Girar pone el lado en automático y descarta los textos
 colocados a mano; elegir después otro lado deshace el giro. Un texto colocado a mano
 tiene su propio ángulo en grados, en sentido antihorario en la página (90: de abajo
@@ -437,6 +437,12 @@ página, `set_page scale`, 1 : 50 es 50) es la longitud real por milímetro en l
 los tamaños de las formas se muestran en ella y las cotas nuevas miden en ella, para
 planos de implantación y planos de planta sencillos dibujados a escala.
 
+Línea de comandos / MCP: `add_shape` dibuja una línea, un rectángulo, un círculo, una
+elipse, un arco, un sector, una polilínea o un polígono con sus puntos, tipo de línea
+(continuo o discontinuo), grosor de línea, color, relleno y capa, y devuelve su ID;
+`update_shape` cambia sus puntos y su pluma. Una forma se dibuja en trazo y punto en una
+capa de ese tipo de línea.
+
 ## Cruces de hilos y conexiones en T
 
 Los hilos que se cruzan sin conexión se dibujan como un cruce simple, o el hilo vertical
@@ -487,8 +493,10 @@ sus líneas, incluidas las referencias cruzadas. El identificador de
 una función situada justo al lado de otra del mismo dispositivo en la misma fila (como
 los descargadores de sobretensiones dibujados polo a polo) se muestra una vez, en la
 primera de ellas, como el identificador de regleta de una fila de bornes y el
-identificador de conector de una fila de clavijas y casquillos. Un bloque de
-identificador colocado a mano se queda donde está.
+identificador de conector de una fila de clavijas y casquillos; lo mismo las
+referencias cruzadas que la primera también muestra (un contacto principal junto a un
+contacto auxiliar conserva las suyas). Un bloque de identificador colocado a mano se
+queda donde está.
 
 Las entradas y salidas del PLC escriben el identificador de su tarjeta y su dirección en
 campos propios; su bloque de identificador contiene su texto de función y se coloca, se
