@@ -343,6 +343,7 @@ Boundary	Határ
 Boxes	Dobozok
 Breaking capacity against the short-circuit current at each protective device of the mains, disconnection at the lowest fault current at the end of its circuit, short-circuit withstand of the cables and selectivity with the device upstream.	Megszakítóképesség a zárlati árammal szemben a hálózat minden védőkészülékénél, lekapcsolás a legkisebb hibaáramnál az áramkör végén, a kábelek zárlati szilárdsága és szelektivitás az előtte kapcsolt készülékkel.
 Bridge: four wires; the connection comes in at one side and goes to the three others, the opposite side first	Híd: négy vezeték; a kapcsolat egy oldalon érkezik, és a három másikhoz megy, először a szemköztihez
+Bring to front	Előtérbe hozás
 Brings the windows of the panes onto the monitor of the main window (after a monitor was disconnected)	A panelek ablakait a főablak monitorára hozza (miután egy monitort leválasztottak)
 Build {}	Build {}
 Building {} added with a level at ground level	A(z) {} épület hozzáadva egy talajszinti szinttel
@@ -870,6 +871,8 @@ Drawing area {} x {} mm, column width {} mm	Rajzterület {} x {} mm, oszlopszél
 Drawing as new page	Rajz új oldalként
 Drawn as a connection dot; the routing stays	Csatlakozási pontként rajzolva; az útvonal megmarad
 Drawn form	Rajzolt űrlap
+Draws the selected symbols, texts, pictures and shapes over the others of their kind	A kijelölt szimbólumokat, szövegeket, képeket és alakzatokat a többi azonos fajtájú fölé rajzolja
+Draws the selected symbols, texts, pictures and shapes under the others of their kind	A kijelölt szimbólumokat, szövegeket, képeket és alakzatokat a többi azonos fajtájú alá rajzolja
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	Táblázat helyett megrajzolja a lécet a sorkapcsokkal és áthidalásokkal, a kábeleket az ereikkel, illetve a rézsíneket a műhely számára; az űrlap oszlopai nem használatosak
 Draws the symbol larger or smaller; its texts keep their size and connected wires follow	Nagyobbra vagy kisebbre rajzolja a szimbólumot; szövegei megtartják méretüket, a csatlakozó vezetékek követik
 Drilling list (CSV)	Furatlista (CSV)
@@ -2511,6 +2514,7 @@ Selective up to (kA)	Szelektív eddig (kA)
 Selectivity and back-up protection of device pairs as tested by the manufacturer, by part number. They replace the estimate from the time-current curves.	Készülékpárok szelektivitása és tartalékvédelme a gyártó vizsgálatai szerint, cikkszám alapján. Ezek felváltják az idő-áram jelleggörbékből készült becslést.
 Semicolon	Pontosvessző
 Send	Küldés
+Send to back	Háttérbe küldés
 Separator	Leválasztó
 Separator text	Elválasztó szöveg
 Server URL	Szerver URL-címe

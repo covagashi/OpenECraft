@@ -343,6 +343,7 @@ Boundary	Hranice
 Boxes	Krabice
 Breaking capacity against the short-circuit current at each protective device of the mains, disconnection at the lowest fault current at the end of its circuit, short-circuit withstand of the cables and selectivity with the device upstream.	Vypínací schopnost vůči zkratovému proudu u každého ochranného přístroje sítě, odpojení při nejnižším poruchovém proudu na konci jeho obvodu, zkratová odolnost kabelů a selektivita s předřazeným přístrojem.
 Bridge: four wires; the connection comes in at one side and goes to the three others, the opposite side first	Most: čtyři vodiče; spojení přichází z jedné strany a jde ke třem ostatním, nejprve k protilehlé
+Bring to front	Přenést dopředu
 Brings the windows of the panes onto the monitor of the main window (after a monitor was disconnected)	Přenese okna panelů na monitor hlavního okna (po odpojení monitoru)
 Build {}	Sestavení {}
 Building {} added with a level at ground level	Budova {} přidána s podlažím v úrovni terénu
@@ -870,6 +871,8 @@ Drawing area {} x {} mm, column width {} mm	Kreslicí plocha {} x {} mm, šířk
 Drawing as new page	Výkres jako nová stránka
 Drawn as a connection dot; the routing stays	Kreslen jako spojovací bod; vedení zůstává
 Drawn form	Kreslený formulář
+Draws the selected symbols, texts, pictures and shapes over the others of their kind	Nakreslí vybrané symboly, texty, obrázky a tvary nad ostatní stejného druhu
+Draws the selected symbols, texts, pictures and shapes under the others of their kind	Nakreslí vybrané symboly, texty, obrázky a tvary pod ostatní stejného druhu
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	Místo tabulky nakreslí svorkovnici se svorkami a propojkami, kabely s jejich žílami nebo měděné přípojnice pro dílnu; sloupce formuláře se nepoužijí
 Draws the symbol larger or smaller; its texts keep their size and connected wires follow	Vykreslí symbol větší nebo menší; jeho texty si zachovají velikost a připojené vodiče se přizpůsobí
 Drilling list (CSV)	Seznam vrtání (CSV)
@@ -2511,6 +2514,7 @@ Selective up to (kA)	Selektivní do (kA)
 Selectivity and back-up protection of device pairs as tested by the manufacturer, by part number. They replace the estimate from the time-current curves.	Selektivita a záložní ochrana dvojic přístrojů podle zkoušek výrobce, podle čísla artiklu. Nahrazují odhad z ampérsekundových charakteristik.
 Semicolon	Středník
 Send	Odeslat
+Send to back	Přesunout dozadu
 Separator	Odlučovač
 Separator text	Oddělovací text
 Server URL	Adresa URL serveru

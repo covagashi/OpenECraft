@@ -343,6 +343,7 @@ Boundary	Limită
 Boxes	Doze
 Breaking capacity against the short-circuit current at each protective device of the mains, disconnection at the lowest fault current at the end of its circuit, short-circuit withstand of the cables and selectivity with the device upstream.	Capacitatea de rupere față de curentul de scurtcircuit la fiecare dispozitiv de protecție al rețelei, deconectarea la cel mai mic curent de defect la capătul circuitului său, rezistența la scurtcircuit a cablurilor și selectivitatea față de dispozitivul din amonte.
 Bridge: four wires; the connection comes in at one side and goes to the three others, the opposite side first	Punte: patru fire; conexiunea intră pe o latură și merge spre celelalte trei, întâi spre latura opusă
+Bring to front	Adu în față
 Brings the windows of the panes onto the monitor of the main window (after a monitor was disconnected)	Aduce ferestrele panourilor pe monitorul ferestrei principale (după deconectarea unui monitor)
 Build {}	Compilare {}
 Building {} added with a level at ground level	Clădirea {} adăugată cu un nivel la nivelul solului
@@ -870,6 +871,8 @@ Drawing area {} x {} mm, column width {} mm	Zonă de desen {} x {} mm, lățime 
 Drawing as new page	Desen ca pagină nouă
 Drawn as a connection dot; the routing stays	Desenată ca punct de conexiune; traseul rămâne
 Drawn form	Formular desenat
+Draws the selected symbols, texts, pictures and shapes over the others of their kind	Desenează simbolurile, textele, imaginile și formele selectate peste celelalte de același fel
+Draws the selected symbols, texts, pictures and shapes under the others of their kind	Desenează simbolurile, textele, imaginile și formele selectate sub celelalte de același fel
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	Desenează șirul cu bornele și punțile sale, cablurile cu firele lor sau barele de cupru pentru atelier, în locul unui tabel; coloanele formularului nu sunt folosite
 Draws the symbol larger or smaller; its texts keep their size and connected wires follow	Desenează simbolul mai mare sau mai mic; textele lui își păstrează mărimea, iar conductoarele conectate îl urmează
 Drilling list (CSV)	Listă de găuri (CSV)
@@ -2511,6 +2514,7 @@ Selective up to (kA)	Selectiv până la (kA)
 Selectivity and back-up protection of device pairs as tested by the manufacturer, by part number. They replace the estimate from the time-current curves.	Selectivitatea și protecția de rezervă a perechilor de dispozitive, așa cum au fost testate de producător, după numărul de articol. Acestea înlocuiesc estimarea din caracteristicile timp-curent.
 Semicolon	Punct și virgulă
 Send	Trimite
+Send to back	Trimite în spate
 Separator	Separator
 Separator text	Text separator
 Server URL	URL server

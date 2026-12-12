@@ -97,7 +97,7 @@ pub static TABS: &[Tab] = &[
                 tr_const!("Page"),
                 &[L(C::NewSchematicPage), S(C::NewPage), S(C::NewSubPage), S(C::NewSection), S(C::PageProperties), S(C::RenumberPages), S(C::SortPages), S(C::DuplicatePage), S(C::CopyPages), S(C::PastePages), S(C::DeletePage), S(C::MovePageUp), S(C::MovePageDown)],
             ),
-            g("edit", tr_const!("Edit"), &[L(C::SelectTool), S(C::Undo), S(C::Redo), S(C::Delete), S(C::DeleteCompletely), S(C::Rotate), S(C::Mirror), S(C::Align), S(C::Distribute), S(C::MoveBy)]),
+            g("edit", tr_const!("Edit"), &[L(C::SelectTool), S(C::Undo), S(C::Redo), S(C::Delete), S(C::DeleteCompletely), S(C::Rotate), S(C::Mirror), S(C::BringToFront), S(C::SendToBack), S(C::Align), S(C::Distribute), S(C::MoveBy)]),
             g("find", tr_const!("Find"), &[L(C::Find), S(C::CommandSearch), S(C::CommandLine), S(C::SelectAll)]),
             g("navigators", tr_const!("Navigators"), &[S(C::PagesPane), S(C::DevicesPane), S(C::MessagesPane)]),
         ],

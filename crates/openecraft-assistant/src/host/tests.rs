@@ -95,3 +95,44 @@ fn a_project_of_its_own_keeps_nothing_of_a_failing_change() {
     assert_eq!(failed, Err("refused".to_string()));
     assert_eq!(prj, before);
 }
+
+#[test]
+fn the_editor_host_opens_pages_selects_and_previews() {
+    let plugins = Plugins::new(Vec::<String>::new());
+    let mut prj = demo_project();
+    let index = openecraft_core::index::Index::build(&prj);
+    let (tag, main) = index.devices.iter().find_map(|(tag, d)| d.mains.first().map(|m| (tag.clone(), *m))).unwrap();
+    let functions: Vec<u64> = prj.pages[main.page].symbols.iter().filter(|s| s.tag == tag).map(|s| s.id).collect();
+    let name = openecraft_core::structure::page_full_name(&prj.pages[1]);
+    let pages = prj.pages.len();
+    let mut host = EditorHost::new(&plugins, &mut prj, 0, Vec::new());
+    for tool in ["open_page", "set_selection", "preview"] {
+        assert_eq!(host.effect(tool, &Map::new()), Some(Effect::Read), "{tool}");
+        assert!(editor_offer().offers(tool), "{tool}");
+    }
+    host.call("open_page", &args(json!({ "page": name }))).unwrap();
+    assert_eq!((host.page, host.show.clone()), (1, Some((1, Vec::new()))));
+    host.call("open_page", &args(json!({ "position": pages }))).unwrap();
+    assert_eq!(host.page, pages - 1);
+    assert!(host.call("open_page", &args(json!({ "position": 0 }))).is_err());
+    assert!(host.call("open_page", &args(json!({ "page": name, "position": 1 }))).is_err(), "one of them");
+    assert!(host.call("open_page", &Map::new()).is_err());
+    assert!(host.call("open_page", &args(json!({ "device": "-NOPE9" }))).is_err());
+    let opened = host.call("open_page", &args(json!({ "device": tag }))).unwrap();
+    assert_eq!(host.page, main.page, "the page of its main function");
+    assert_eq!(opened["selected"], json!([]));
+    let selected = host.call("set_selection", &args(json!({ "tag": tag }))).unwrap();
+    assert_eq!(host.selection, functions);
+    assert_eq!(host.show, Some((main.page, functions.clone())));
+    assert_eq!(selected["selected"][0]["tag"], json!(tag));
+    assert!(host.call("set_selection", &args(json!({ "ids": [999_999] }))).is_err());
+    assert!(host.call("set_selection", &args(json!({ "tag": tag, "ids": [] }))).is_err(), "ids or tag");
+    // The preview of the open page draws its selection: centred on it.
+    let centred = host.call("preview", &args(json!({ "centre_view": true }))).unwrap();
+    assert!(centred.as_str().unwrap().starts_with("<svg") && !centred.as_str().unwrap().contains("viewBox=\"0 0 420 297\""));
+    host.call("set_selection", &Map::new()).unwrap();
+    assert!(host.selection.is_empty(), "neither ids nor tag clears the selection");
+    let whole = host.call("preview", &args(json!({ "centre_view": true }))).unwrap();
+    assert!(whole.as_str().unwrap().contains("viewBox=\"0 0 420 297\""), "nothing selected: the whole page");
+    assert!(host.instructions().contains("open_page"));
+}

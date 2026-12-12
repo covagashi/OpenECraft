@@ -43,8 +43,8 @@ Adds an air-termination rod on the roofs of a building, joined to its air-termin
 Adds an earth electrode to a building: a foundation earth electrode in the foundation slab of its lowest level along the outer walls in meshes, a ring earth electrode in the soil round its walls, or an earth rod; its material goes into the bill of materials	为建筑物添加接地极：在最低楼层基础底板内沿外墙成网格敷设的基础接地极、在墙体周围土壤中的环形接地极或垂直接地极；其材料计入材料清单
 Adds an enclosure: of a system in one of its sizes (or a custom size), or from an enclosure part	添加机柜：某一系统的某个尺寸（或自定义尺寸），或来自机柜部件
 Adds an equipotential bonding conductor between two bonding points (main earthing terminal, enclosures, conductive outlines, metal carriers)	在两个联结点之间添加等电位联结导体（总接地端子、机柜、导电轮廓、金属电缆桥架）
-Adds an image (e.g. the company logo) to a title block of the project; without a file it shows the project logo	向项目的标题栏添加图像（例如公司标志）；没有文件时显示项目标志
 Adds an escape route to the level of a room for the emergency lighting: its centre line from its start to the exit, through rooms and doors; calculate_emergency_lighting gives its light in emergency operation	为应急照明在房间所在楼层添加疏散路线：其中心线从起点经房间和门到出口；calculate_emergency_lighting 给出其应急运行时的光线
+Adds an image (e.g. the company logo) to a title block of the project; without a file it shows the project logo	向项目的标题栏添加图像（例如公司标志）；没有文件时显示项目标志
 Adds an installation plan page for every level with rooms that has none yet; the pages are drawn from the rooms, and what is dragged on them moves in the layout	为每个有房间且还没有页的楼层添加安装平面图页；页由房间绘制，在页上拖动的内容会在布局空间中移动
 Adds or changes a labeling scheme of the project, removes it, or selects the scheme used for the marking export	添加、更改或删除项目的标记方案，或选择用于标记导出的方案
 Adds or changes a machine of the project (a built-in machine of the same id is replaced) or removes it	添加或更改项目的机器（替换相同 ID 的内置机器）或将其删除
@@ -66,6 +66,7 @@ Also properties without a value	包括没有值的属性
 Also remove entries the project no longer uses	同时移除项目不再使用的条目
 Also renumber terminal strips, plugs and PLC cards	同时重新编号端子排、插头和 PLC 卡件
 Also renumber wires with a fixed number	同时为具有固定编号的导线重新编号
+Also the items of layers that are not printed	也包括不打印图层的对象
 Altitude of the site in m	安装地点海拔，单位 m
 Ambient temperature of the conductors in °C	导体的环境温度 (°C)
 An object without a value of its own takes the value of the innermost region that contains it and has one	没有自身值的对象取包含它且有值的最内层区域的值
@@ -98,9 +99,11 @@ Bend radius of tubes as a multiple of the diameter	管子弯曲半径，为直�
 Bend radius of wires as a multiple of the diameter	导线弯曲半径，为直径的倍数
 Bends between the segments: angle, e for edgewise, r<radius>, e.g. 90; -90 e; 45 r10	段之间的折弯：角度，e 表示立弯，r<半径>，例如 90; -90 e; 45 r10
 Between page and column (default .)	页与列之间（默认 .）
+Black on white, as printed in black and white	白底黑色，如黑白打印
 Bonding point	联结点
 Border around the text	文本周围的边框
 Both classes are needed	需要两个类别
+Brings symbols, texts, pictures and shapes to the front of the others of their kind	将符号、文本、图片和形状置于同类其他对象之前
 Building (location, e.g. +B1); without building and roof: a freestanding array on the plot	建筑物（位置，例如 +B1）；未给出建筑物和屋顶时：场地上的地面阵列
 Building (location, e.g. +B1); without it: all buildings	建筑（位置，例如 +B1）；不指定：所有建筑
 Buildings of the plant with levels, shafts, stairs and roofs with PV arrays, earth electrodes and lightning protection, rooms on the levels and links between buildings	设施的建筑物，包括楼层、竖井、楼梯和带光伏阵列的屋顶、接地极和防雷、楼层上的房间以及建筑物之间的连接
@@ -310,6 +313,7 @@ Draw wires in their colour	按导线颜色绘制导线
 Draw wires to the connection points facing its free arms	向正对其空闲分支的连接点绘制连接线
 Drawing scale: real length per millimetre on the page, e.g. 50 for 1 : 50 (sizes of shapes, new dimensions)	图纸比例：页上每毫米对应的实际长度，例如 1 : 50 为 50（形状尺寸、新尺寸标注）
 Draws a circuit from a description on a new page	根据描述在新页上绘制回路
+Draws a page as SVG as its preview shows it: in black and white, centred on items, with the items of layers that are not printed, without cross references	按预览显示的方式将页面绘制为 SVG：黑白、以对象为中心、包含不打印图层的对象、不含交叉引用
 Draws a region with an outline of any shape: the devices whose main function lies in it take its structure identifiers instead of the page's	绘制任意形状轮廓的区域：主功能位于其中的设备获得它的结构标识，而不是页的
 Draws a wire between two connection points, e.g. -K1:A1 to -S1:14 (#id:pin for ambiguous ones, the name for potentials, 1, 2… for points without designation)	在两个连接点之间绘制导线，例如从 -K1:A1 到 -S1:14（不明确的使用 #id:pin，电位使用名称，无标识的连接点使用 1、2…）
 Draws a wire through two or more points	绘制经过两个或多个点的导线
@@ -504,6 +508,7 @@ Item id	元素 ID
 Item id of the frame	框架的项目 ID
 Item ids	元素 ID
 Item numbers	条目编号
+Items drawn selected, which centre_view shows (in the editor: default the selection)	以选中状态绘制的对象，centre_view 显示它们（在编辑器中：默认为选择）
 Its name	其名称
 Jumper number	跳线编号
 Jumper number (terminals with the same number are bridged); 0 removes it	跳线编号（编号相同的端子相互桥接）；0 表示删除
@@ -828,6 +833,7 @@ Only meters and generic functions declare pairs of connection points the current
 Only schematic, overview and graphics pages keep a grid size	只有原理图页、概览页和图形页保留栅格大小
 Only shows the package, no job is recorded	仅显示包，不记录作业
 Only shows what would change	仅显示将要更改的内容
+Only the area around the items, in the middle	仅显示对象周围的区域，居中
 Only the items of this kind, e.g. part, symbol or title_block	仅此类型的条目，例如 part、symbol 或 title_block
 Only the items whose number starts with these segments, e.g. 1.10	仅限编号以这些分段开头的条目，例如 1.10
 Only the pages of this work area (list_structure)	仅限此工作区的页 (list_structure)
@@ -866,6 +872,7 @@ PLC program of the simulation	仿真的 PLC 程序
 PNG or JPEG file kept in the title block (default: the project logo)	保存在标题栏中的 PNG 或 JPEG 文件（默认：项目标志）
 PNG or JPEG file of the project logo (cover page, title blocks); empty removes it	项目标志的 PNG 或 JPEG 文件（封面、标题栏）；留空则删除
 PV arrays on roofs are mounted parallel, tilted or east_west	屋顶上的光伏阵列以 parallel、tilted 或 east_west 方式安装
+Page (in the editor: default the page shown)	页面（在编辑器中：默认为显示的页面）
 Page (svg: required, dxf, dwg: default all pages)	页（svg：必需；dxf、dwg：默认所有页）
 Page macro name	页宏名称
 Page macro that generates its schematic	生成其原理图的页宏
@@ -987,9 +994,9 @@ Puts a device of the schematic into an enclosure (on the mounting plate, on a ra
 Puts a drawing of another trade, given as DXF text, under a page or a level as a reference drawing (the tool add_reference_drawing reads it from a DXF or DWG file)	将其他专业的图纸（以 DXF 文本给出）作为参考图纸放在页或楼层下方（工具 add_reference_drawing 从 DXF 或 DWG 文件读取）
 Puts a piece of furniture into a room for the lighting calculation: a box that shades the light and reflects it (desk, shelf, partition, machine), with the size of its kind unless another is given; list_lighting shows the furniture of a room	为照明计算在房间中放置家具：一个遮挡并反射光线的长方体（办公桌、搁板、隔断、机器），除非另行给出，否则采用其类型的尺寸；list_lighting 显示房间的家具
 Puts a socket outlet, switch, light, heating element, junction box or device connection box for a protective device into a room at a point of the plant (a ceiling light on the ceiling there, anything else on the nearest wall at its mounting height; outside the room on the outside of its nearest wall) and into the schematic: a new device on the installation page of the circuit with a cable from the device before it or from the device given; without a protective device only into the room (data and antenna outlets, smoke alarms)	为保护设备在设施某点的房间中放置插座、开关、灯具、加热元件、接线盒或设备接线盒（吸顶灯放在该处顶部，其他放在最近墙面的安装高度处；在房间外则放在最近墙面的外侧），并加入原理图：在回路的安装页上新增设备，电缆来自前一个设备或指定设备；不指定保护设备时只放入房间（数据和天线插座、烟雾报警器）
-Quantity (default 1)	数量（默认 1）
 Puts an observer into a room: someone whose glare from the luminaires is rated (UGR), at a place, with the height of the eyes and a direction of view; a room without observers is rated at assumed seats on a grid that look along both axes of the room	在房间中放置观察者：在某处、具有眼睛高度和视线方向、其灯具眩光被评级 (UGR) 的人；没有观察者的房间按网格上的假定座位评级，座位沿房间两轴方向看
 Puts the smallest regular field of luminaires of a part that reaches the illuminance asked for (see estimate_luminaires) on the ceiling of a room, in place of the luminaires that hang there; gives the field and the items placed	在房间天花板上放置某部件达到所要求照度的最小规则灯具阵列（见 estimate_luminaires），取代原来悬挂在那里的灯具；给出该阵列和所放置的项目
+Quantity (default 1)	数量（默认 1）
 Quantity per end (default 1)	每端数量（默认 1）
 R/X ratio of the supply impedance	电源阻抗的 R/X 比
 Rack number	机架编号
@@ -1097,6 +1104,7 @@ Segment {} already exists	规划段 {} 已存在
 Segments not to use, comma separated	不得使用的布线段，以逗号分隔
 Selective up to this short-circuit current in kA (0: not given)	在此短路电流（kA）以下具有选择性（0：未给定）
 Selectivity and back-up protection of device pairs from the manufacturers' tables, by part number; adds, replaces or removes an entry	按部件编号查询制造商表中设备对的选择性和后备保护；添加、替换或删除条目
+Sends symbols, texts, pictures and shapes to the back of the others of their kind	将符号、文本、图片和形状置于同类其他对象之后
 Separator: semicolon, comma or tab	分隔符：semicolon, comma 或 tab
 Sets a setting for the project; the project level wins over user, workstation and company (settings of this computer such as project.reopen_last_project excepted)	为项目设置一项设置；项目级别优先于用户、工作站和公司级别（project.reopen_last_project 等此计算机的设置除外）
 Sets how cross references are shown (only the given settings) and shows the settings	设置交叉引用的显示方式（仅设置给定的项）并显示设置
@@ -1281,6 +1289,7 @@ The configuration (JSON)	配置 (JSON)
 The connection points of symbol {} ({}) are not those of a function of part {} ({})	符号 {} 的连接点（{}）与部件 {} 的任何功能的连接点都不相同（{}）
 The copies would leave the page	副本将移出页面
 The counting step must be at least 1	计数步长必须至少为 1
+The cross references (default: shown)	交叉引用（默认：显示）
 The cycle time has to be between 1 and 10000 ms	周期时间必须在 1 到 10000 ms 之间
 The devices do not fit onto rail {}	设备无法放入导轨 {}
 The drawing as DXF text	DXF 文本形式的图纸

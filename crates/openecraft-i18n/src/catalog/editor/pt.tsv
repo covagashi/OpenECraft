@@ -343,6 +343,7 @@ Boundary	Limite
 Boxes	Caixas
 Breaking capacity against the short-circuit current at each protective device of the mains, disconnection at the lowest fault current at the end of its circuit, short-circuit withstand of the cables and selectivity with the device upstream.	Capacidade de interrupção em relação à corrente de curto-circuito em cada dispositivo de proteção da rede, seccionamento com a menor corrente de falta no fim de seu circuito, suportabilidade a curto-circuito dos cabos e seletividade com o dispositivo a montante.
 Bridge: four wires; the connection comes in at one side and goes to the three others, the opposite side first	Ponte: quatro fios; a conexão entra por um lado e vai para os outros três, primeiro para o lado oposto
+Bring to front	Trazer para a frente
 Brings the windows of the panes onto the monitor of the main window (after a monitor was disconnected)	Traz as janelas dos painéis para o monitor da janela principal (depois de um monitor ser desligado)
 Build {}	Compilação {}
 Building {} added with a level at ground level	Edifício {} adicionado com um piso ao nível do solo
@@ -870,6 +871,8 @@ Drawing area {} x {} mm, column width {} mm	Área de desenho {} x {} mm, largura
 Drawing as new page	Desenho como nova página
 Drawn as a connection dot; the routing stays	Desenhada como ponto de conexão; o encaminhamento permanece
 Drawn form	Formulário desenhado
+Draws the selected symbols, texts, pictures and shapes over the others of their kind	Desenha os símbolos, textos, imagens e formas selecionados sobre os outros do mesmo tipo
+Draws the selected symbols, texts, pictures and shapes under the others of their kind	Desenha os símbolos, textos, imagens e formas selecionados sob os outros do mesmo tipo
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	Desenha a régua com seus bornes e pontes, os cabos com suas veias, ou as barras de cobre para a oficina, em vez de uma tabela; as colunas do formulário não são usadas
 Draws the symbol larger or smaller; its texts keep their size and connected wires follow	Desenha o símbolo maior ou menor; seus textos mantêm o tamanho e os fios conectados acompanham
 Drilling list (CSV)	Lista de furação (CSV)
@@ -2511,6 +2514,7 @@ Selective up to (kA)	Seletivo até (kA)
 Selectivity and back-up protection of device pairs as tested by the manufacturer, by part number. They replace the estimate from the time-current curves.	Seletividade e proteção back-up de pares de dispositivos conforme testado pelo fabricante, por número de peça. Elas substituem a estimativa a partir das curvas tempo-corrente.
 Semicolon	Ponto e vírgula
 Send	Enviar
+Send to back	Enviar para trás
 Separator	Separador
 Separator text	Texto separador
 Server URL	URL do servidor

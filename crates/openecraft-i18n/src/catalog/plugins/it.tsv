@@ -45,8 +45,8 @@ Adds an air-termination rod on the roofs of a building, joined to its air-termin
 Adds an earth electrode to a building: a foundation earth electrode in the foundation slab of its lowest level along the outer walls in meshes, a ring earth electrode in the soil round its walls, or an earth rod; its material goes into the bill of materials	Aggiunge un dispersore a un edificio: un dispersore di fondazione nella platea del suo livello più basso lungo i muri esterni a maglie, un dispersore ad anello nel terreno attorno ai muri o un picchetto; il suo materiale va nella distinta base
 Adds an enclosure: of a system in one of its sizes (or a custom size), or from an enclosure part	Aggiunge un armadio: di un sistema in una delle sue dimensioni (o in una dimensione personalizzata) oppure da un articolo armadio
 Adds an equipotential bonding conductor between two bonding points (main earthing terminal, enclosures, conductive outlines, metal carriers)	Aggiunge un conduttore equipotenziale tra due punti di collegamento equipotenziale (collettore principale di terra, armadi, contorni conduttivi, supporti portacavi metallici)
-Adds an image (e.g. the company logo) to a title block of the project; without a file it shows the project logo	Aggiunge un'immagine (ad es. il logo dell'azienda) a un cartiglio del progetto; senza file mostra il logo del progetto
 Adds an escape route to the level of a room for the emergency lighting: its centre line from its start to the exit, through rooms and doors; calculate_emergency_lighting gives its light in emergency operation	Aggiunge una via di fuga al livello di un locale per l'illuminazione di emergenza: il suo asse dalla partenza all'uscita, attraverso locali e porte; calculate_emergency_lighting fornisce la sua luce in funzionamento di emergenza
+Adds an image (e.g. the company logo) to a title block of the project; without a file it shows the project logo	Aggiunge un'immagine (ad es. il logo dell'azienda) a un cartiglio del progetto; senza file mostra il logo del progetto
 Adds an installation plan page for every level with rooms that has none yet; the pages are drawn from the rooms, and what is dragged on them moves in the layout	Aggiunge una pagina del piano di installazione per ogni livello con locali che non ne ha ancora; le pagine sono disegnate dai locali, e ciò che vi si trascina si sposta nello spazio di montaggio
 Adds or changes a labeling scheme of the project, removes it, or selects the scheme used for the marking export	Aggiunge o modifica uno schema di marcatura del progetto, lo rimuove o seleziona lo schema usato per l'esportazione della marcatura
 Adds or changes a machine of the project (a built-in machine of the same id is replaced) or removes it	Aggiunge o modifica una macchina del progetto (una macchina predefinita con lo stesso ID viene sostituita) o la rimuove
@@ -69,6 +69,7 @@ Also properties without a value	Anche le proprietà senza valore
 Also remove entries the project no longer uses	Rimuovi anche le voci non più utilizzate dal progetto
 Also renumber terminal strips, plugs and PLC cards	Rinumera anche morsettiere, connettori e schede PLC
 Also renumber wires with a fixed number	Rinumera anche i conduttori con numero fisso
+Also the items of layers that are not printed	Anche gli elementi dei livelli non stampati
 Altitude of the site in m	Altitudine del sito in m
 Ambient temperature of the conductors in °C	Temperatura ambiente dei conduttori in °C
 An object without a value of its own takes the value of the innermost region that contains it and has one	Un oggetto senza un valore proprio prende il valore della regione più interna che lo contiene e ne ha uno
@@ -101,9 +102,11 @@ Bend radius of tubes as a multiple of the diameter	Raggio di curvatura dei tubi 
 Bend radius of wires as a multiple of the diameter	Raggio di curvatura dei conduttori come multiplo del diametro
 Bends between the segments: angle, e for edgewise, r<radius>, e.g. 90; -90 e; 45 r10	Piegature tra i tratti: angolo, e per piegatura di taglio, r<raggio>, ad es. 90; -90 e; 45 r10
 Between page and column (default .)	Tra pagina e colonna (predefinito .)
+Black on white, as printed in black and white	Nero su bianco, come stampato in bianco e nero
 Bonding point	Punto di collegamento equipotenziale
 Border around the text	Bordo attorno al testo
 Both classes are needed	Sono richieste entrambe le classi
+Brings symbols, texts, pictures and shapes to the front of the others of their kind	Porta simboli, testi, immagini e forme davanti agli altri dello stesso tipo
 Building (location, e.g. +B1); without building and roof: a freestanding array on the plot	Edificio (luogo, ad es. +B1); senza edificio e tetto: un campo a terra sul lotto
 Building (location, e.g. +B1); without it: all buildings	Edificio (ubicazione, ad es. +B1); senza: tutti gli edifici
 Buildings of the plant with levels, shafts, stairs and roofs with PV arrays, earth electrodes and lightning protection, rooms on the levels and links between buildings	Edifici dell'impianto con livelli, cavedi, scale e tetti con campi FV, dispersori e protezione contro i fulmini, locali sui livelli e collegamenti tra edifici
@@ -313,6 +316,7 @@ Draw wires in their colour	Disegna i conduttori nel loro colore
 Draw wires to the connection points facing its free arms	Disegnare conduttori verso i punti di collegamento rivolti ai suoi bracci liberi
 Drawing scale: real length per millimetre on the page, e.g. 50 for 1 : 50 (sizes of shapes, new dimensions)	Scala del disegno: lunghezza reale per millimetro sulla pagina, ad es. 50 per 1 : 50 (dimensioni delle forme, nuove quote)
 Draws a circuit from a description on a new page	Disegna un circuito da una descrizione su una nuova pagina
+Draws a page as SVG as its preview shows it: in black and white, centred on items, with the items of layers that are not printed, without cross references	Disegna una pagina come SVG come la mostra la sua anteprima: in bianco e nero, centrata su elementi, con gli elementi dei livelli non stampati, senza riferimenti incrociati
 Draws a region with an outline of any shape: the devices whose main function lies in it take its structure identifiers instead of the page's	Disegna una regione con un contorno di forma qualsiasi: i dispositivi la cui funzione principale si trova al suo interno prendono i suoi identificativi di struttura invece di quelli della pagina
 Draws a wire between two connection points, e.g. -K1:A1 to -S1:14 (#id:pin for ambiguous ones, the name for potentials, 1, 2… for points without designation)	Disegna un conduttore tra due punti di connessione, ad es. da -K1:A1 a -S1:14 (#id:pin per quelli ambigui, il nome per i potenziali, 1, 2… per i punti senza designazione)
 Draws a wire through two or more points	Disegna un conduttore attraverso due o più punti
@@ -508,6 +512,7 @@ Item id	ID elemento
 Item id of the frame	Id dell'elemento del telaio
 Item ids	ID elementi
 Item numbers	Numeri di elemento
+Items drawn selected, which centre_view shows (in the editor: default the selection)	Elementi disegnati selezionati, che centre_view mostra (nell'editor: predefinita la selezione)
 Its name	Il suo nome
 Jumper number	Numero di ponticello
 Jumper number (terminals with the same number are bridged); 0 removes it	Numero di ponticello (i morsetti con lo stesso numero sono ponticellati); 0 lo rimuove
@@ -836,6 +841,7 @@ Only meters and generic functions declare pairs of connection points the current
 Only schematic, overview and graphics pages keep a grid size	Solo le pagine di schema, di panoramica e grafiche mantengono una dimensione della griglia
 Only shows the package, no job is recorded	Mostra solo il pacchetto, nessuna commessa viene registrata
 Only shows what would change	Mostra solo cosa cambierebbe
+Only the area around the items, in the middle	Solo l'area intorno agli elementi, al centro
 Only the items of this kind, e.g. part, symbol or title_block	Solo gli elementi di questo tipo, ad es. part, symbol o title_block
 Only the items whose number starts with these segments, e.g. 1.10	Solo gli elementi il cui numero inizia con questi segmenti, ad es. 1.10
 Only the pages of this work area (list_structure)	Solo le pagine di questa area di lavoro (list_structure)
@@ -874,6 +880,7 @@ PLC program of the simulation	Programma PLC della simulazione
 PNG or JPEG file kept in the title block (default: the project logo)	File PNG o JPEG salvato nel cartiglio (predefinito: il logo del progetto)
 PNG or JPEG file of the project logo (cover page, title blocks); empty removes it	File PNG o JPEG del logo del progetto (frontespizio, cartigli); vuoto lo rimuove
 PV arrays on roofs are mounted parallel, tilted or east_west	I campi FV sui tetti sono montati parallel, tilted o east_west
+Page (in the editor: default the page shown)	Pagina (nell'editor: predefinita la pagina mostrata)
 Page (svg: required, dxf, dwg: default all pages)	Pagina (svg: obbligatoria, dxf, dwg: predefinito tutte le pagine)
 Page macro name	Nome macro di pagina
 Page macro that generates its schematic	Macro di pagina che genera il suo schema
@@ -996,9 +1003,9 @@ Puts a device of the schematic into an enclosure (on the mounting plate, on a ra
 Puts a drawing of another trade, given as DXF text, under a page or a level as a reference drawing (the tool add_reference_drawing reads it from a DXF or DWG file)	Posiziona un disegno di un altro settore, fornito come testo DXF, sotto una pagina o un piano come disegno di riferimento (lo strumento add_reference_drawing lo legge da un file DXF o DWG)
 Puts a piece of furniture into a room for the lighting calculation: a box that shades the light and reflects it (desk, shelf, partition, machine), with the size of its kind unless another is given; list_lighting shows the furniture of a room	Colloca un arredo in un locale per il calcolo dell'illuminazione: un parallelepipedo che scherma la luce e la riflette (desk, shelf, partition, machine), con le dimensioni del suo tipo se non ne vengono indicate altre; list_lighting mostra gli arredi di un locale
 Puts a socket outlet, switch, light, heating element, junction box or device connection box for a protective device into a room at a point of the plant (a ceiling light on the ceiling there, anything else on the nearest wall at its mounting height; outside the room on the outside of its nearest wall) and into the schematic: a new device on the installation page of the circuit with a cable from the device before it or from the device given; without a protective device only into the room (data and antenna outlets, smoke alarms)	Mette una presa, un interruttore, una lampada, un elemento riscaldante, una scatola di derivazione o una scatola di collegamento apparecchio per un dispositivo di protezione in un locale in un punto dell'impianto (una plafoniera lì sul soffitto, tutto il resto sulla parete più vicina alla sua altezza di montaggio; fuori dal locale sul lato esterno della sua parete più vicina) e nello schema: un nuovo apparecchio sulla pagina d'installazione del circuito con un cavo dall'apparecchio precedente o dall'apparecchio indicato; senza dispositivo di protezione solo nel locale (prese dati e d'antenna, rilevatori di fumo)
-Quantity (default 1)	Quantità (predefinito 1)
 Puts an observer into a room: someone whose glare from the luminaires is rated (UGR), at a place, with the height of the eyes and a direction of view; a room without observers is rated at assumed seats on a grid that look along both axes of the room	Colloca un osservatore in un locale: una persona il cui abbagliamento dagli apparecchi di illuminazione viene valutato (UGR), in un punto, con l'altezza degli occhi e una direzione dello sguardo; un locale senza osservatori viene valutato in posti a sedere ipotizzati su una griglia, rivolti lungo entrambi gli assi del locale
 Puts the smallest regular field of luminaires of a part that reaches the illuminance asked for (see estimate_luminaires) on the ceiling of a room, in place of the luminaires that hang there; gives the field and the items placed	Colloca sul soffitto di un locale il più piccolo campo regolare di apparecchi di illuminazione di un articolo che raggiunge l'illuminamento richiesto (vedere estimate_luminaires), al posto degli apparecchi di illuminazione che vi sono installati; fornisce il campo e gli elementi collocati
+Quantity (default 1)	Quantità (predefinito 1)
 Quantity per end (default 1)	Quantità per estremità (predefinito 1)
 R/X ratio of the supply impedance	Rapporto R/X dell'impedenza di rete
 Rack number	Numero rack
@@ -1107,6 +1114,7 @@ Segment {} already exists	Il segmento {} esiste già
 Segments not to use, comma separated	Tratti da non utilizzare, separati da virgola
 Selective up to this short-circuit current in kA (0: not given)	Selettivo fino a questa corrente di cortocircuito in kA (0: non indicata)
 Selectivity and back-up protection of device pairs from the manufacturers' tables, by part number; adds, replaces or removes an entry	Selettività e protezione di back-up di coppie di dispositivi dalle tabelle dei produttori, per codice articolo; aggiunge, sostituisce o rimuove una voce
+Sends symbols, texts, pictures and shapes to the back of the others of their kind	Porta simboli, testi, immagini e forme dietro agli altri dello stesso tipo
 Separator: semicolon, comma or tab	Separatore: semicolon, comma o tab
 Sets a setting for the project; the project level wins over user, workstation and company (settings of this computer such as project.reopen_last_project excepted)	Imposta un'impostazione per il progetto; il livello progetto prevale su utente, postazione di lavoro e azienda (tranne le impostazioni di questo computer come project.reopen_last_project)
 Sets how cross references are shown (only the given settings) and shows the settings	Imposta come vengono mostrati i riferimenti incrociati (solo le impostazioni indicate) e mostra le impostazioni
@@ -1293,6 +1301,7 @@ The connection points of symbol {} ({}) are not those of a function of part {} (
 The copies would leave the page	Le copie uscirebbero dalla pagina
 The counters this computer kept for the project, by client number	I contatori che questo computer ha conservato per il progetto, per numero client
 The counting step must be at least 1	Il passo di conteggio deve essere almeno 1
+The cross references (default: shown)	I riferimenti incrociati (predefinito: mostrati)
 The cycle time has to be between 1 and 10000 ms	Il tempo di ciclo deve essere compreso tra 1 e 10000 ms
 The devices do not fit onto rail {}	I dispositivi non entrano sulla guida {}
 The drawing as DXF text	Il disegno come testo DXF

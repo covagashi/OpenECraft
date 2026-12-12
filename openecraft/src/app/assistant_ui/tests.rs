@@ -306,3 +306,40 @@ fn a_change_and_a_restore_on_a_page_with_a_nan_lose_nothing() {
         assert_eq!((app.assistant.agent.messages.len(), app.assistant.checkpoints.len()), (1, 1), "not restored: the chat stays");
     }
 }
+
+#[test]
+fn an_agent_opens_a_page_selects_a_device_and_gets_the_preview_with_each_option() {
+    let plugins = Plugins::new(Vec::<String>::new());
+    let mut prj = demo_project();
+    let index = openecraft_core::index::Index::build(&prj);
+    let (tag, main) = index.devices.iter().find_map(|(tag, d)| d.mains.first().filter(|_| !d.auxs.is_empty()).map(|m| (tag.clone(), m.page))).unwrap();
+    // A note the print leaves out.
+    prj.layers.push(openecraft_core::model::graphics::Layer { print: false, ..openecraft_core::model::graphics::Layer::new("Notes") });
+    let note = prj.new_id();
+    prj.pages[main].texts.push(openecraft_core::model::TextItem { id: note, pos: openecraft_core::geom::p(40., 40.), text: "hidden note".into(), layer: "Notes".into(), ..Default::default() });
+    let mut session = Session::new(prj, None);
+    let marked = marks(&session);
+    let mut work = Tools(&mut session, false);
+    let mut host = EditorHost::new(&plugins, &mut work, 0, Vec::new());
+    let mut call = |name: &str, a: Value| {
+        let msg = json!({ "jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": { "name": name, "arguments": a } });
+        let reply = mcp::handle(&mut host, &editor_offer(), &msg).unwrap();
+        assert_eq!(reply["result"]["isError"], json!(false), "{name}: {reply}");
+        reply["result"]["content"][0]["text"].as_str().unwrap().to_string()
+    };
+    call("open_page", json!({ "device": tag }));
+    let selected: Value = serde_json::from_str(&call("set_selection", json!({ "tag": tag }))).unwrap();
+    assert_eq!(selected["selected"][0]["tag"], json!(tag));
+    let plain = call("preview", json!({}));
+    assert!(plain.starts_with("<svg") && plain.contains("viewBox=\"0 0 420 297\"") && plain.contains("#1a3d8f") && !plain.contains("hidden note"));
+    let black = call("preview", json!({ "black_white": true }));
+    assert!(black != plain && !black.contains("#1a3d8f"), "black and white");
+    let centred = call("preview", json!({ "centre_view": true }));
+    assert!(!centred.contains("viewBox=\"0 0 420 297\""), "centred on the device");
+    assert!(call("preview", json!({ "invisible_objects": true })).contains("hidden note"), "invisible objects");
+    let no_refs = call("preview", json!({ "cross_references": false }));
+    assert!(no_refs != plain && !no_refs.contains("#1a3d8f"), "without cross references");
+    assert_eq!(host.show.as_ref().map(|s| s.0), Some(main), "the editor shows the page and the device");
+    drop(host);
+    assert_eq!(marks(&session), marked, "steering and previews change nothing");
+}

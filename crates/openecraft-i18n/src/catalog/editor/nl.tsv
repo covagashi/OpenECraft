@@ -343,6 +343,7 @@ Boundary	Grens
 Boxes	Dozen
 Breaking capacity against the short-circuit current at each protective device of the mains, disconnection at the lowest fault current at the end of its circuit, short-circuit withstand of the cables and selectivity with the device upstream.	Uitschakelvermogen ten opzichte van de kortsluitstroom bij elk beveiligingsapparaat van het net, uitschakeling bij de laagste foutstroom aan het einde van de stroomkring, kortsluitvastheid van de kabels en selectiviteit met het voorgeschakelde apparaat.
 Bridge: four wires; the connection comes in at one side and goes to the three others, the opposite side first	Brug: vier draden; de verbinding komt aan één zijde binnen en gaat naar de drie andere, eerst de tegenoverliggende
+Bring to front	Naar voorgrond
 Brings the windows of the panes onto the monitor of the main window (after a monitor was disconnected)	Haalt de vensters van de deelvensters naar de monitor van het hoofdvenster (nadat een monitor is losgekoppeld)
 Build {}	Build {}
 Building {} added with a level at ground level	Gebouw {} toegevoegd met een verdieping op maaiveldhoogte
@@ -870,6 +871,8 @@ Drawing area {} x {} mm, column width {} mm	Tekengebied {} x {} mm, kolombreedte
 Drawing as new page	Tekening als nieuwe pagina
 Drawn as a connection dot; the routing stays	Getekend als verbindingspunt; de routering blijft
 Drawn form	Getekend formulier
+Draws the selected symbols, texts, pictures and shapes over the others of their kind	Tekent de geselecteerde symbolen, teksten, afbeeldingen en vormen boven de andere van hun soort
+Draws the selected symbols, texts, pictures and shapes under the others of their kind	Tekent de geselecteerde symbolen, teksten, afbeeldingen en vormen onder de andere van hun soort
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	Tekent de strook met de klemmen en bruggen, de kabels met hun aders, of de koperrails voor de werkplaats, in plaats van een tabel; de kolommen van het formulier worden niet gebruikt
 Draws the symbol larger or smaller; its texts keep their size and connected wires follow	Tekent het symbool groter of kleiner; de teksten behouden hun grootte en aangesloten draden volgen
 Drilling list (CSV)	Boorlijst (CSV)
@@ -2511,6 +2514,7 @@ Selective up to (kA)	Selectief tot (kA)
 Selectivity and back-up protection of device pairs as tested by the manufacturer, by part number. They replace the estimate from the time-current curves.	Selectiviteit en back-upbeveiliging van apparaatparen zoals getest door de fabrikant, op artikelnummer. Ze vervangen de schatting uit de tijd-stroomkarakteristieken.
 Semicolon	Puntkomma
 Send	Verzenden
+Send to back	Naar achtergrond
 Separator	Afscheider
 Separator text	Scheidingstekst
 Server URL	Server-URL

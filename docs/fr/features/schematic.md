@@ -352,7 +352,9 @@ ou centres), *Répartir* (régulièrement, horizontalement ou verticalement), *D
 sélection de…* et *Copie multiple…* (n copies à une distance fixe, nouveaux repères et
 numéros de bornes) ;
 les extrémités de fil attachées suivent. Commandes : `align_items`, `distribute_items`,
-`copy_items`.
+`copy_items`. *Accueil › Mettre au premier plan* et *Mettre à l'arrière-plan* dessinent
+les symboles, textes, images et formes sélectionnés au-dessus ou en dessous des autres de
+leur type (commandes `bring_to_front`, `send_to_back`).
 
 **Coordonnées** (*Édition › Coordonnées*) : *Saisir des coordonnées…* (F8) ouvre une
 petite fenêtre pendant qu'un outil de placement ou de dessin, ou *Définir le point de

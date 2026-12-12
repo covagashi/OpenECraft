@@ -343,6 +343,7 @@ Boundary	Raja
 Boxes	Rasiat
 Breaking capacity against the short-circuit current at each protective device of the mains, disconnection at the lowest fault current at the end of its circuit, short-circuit withstand of the cables and selectivity with the device upstream.	Katkaisukyky oikosulkuvirtaa vastaan verkon jokaisessa suojalaitteessa, poiskytkentä pienimmällä vikavirralla piirin lopussa, kaapelien oikosulkukestoisuus ja selektiivisyys edeltävään laitteeseen.
 Bridge: four wires; the connection comes in at one side and goes to the three others, the opposite side first	Silta: neljä johdinta; liitos tulee yhdeltä sivulta ja jatkuu kolmelle muulle, ensin vastakkaiselle
+Bring to front	Tuo eteen
 Brings the windows of the panes onto the monitor of the main window (after a monitor was disconnected)	Tuo ruutujen ikkunat pääikkunan näytölle (kun näyttö on irrotettu)
 Build {}	Koontiversio {}
 Building {} added with a level at ground level	Rakennus {} lisätty, kerros maan tasolla
@@ -879,6 +880,8 @@ Drawing area {} x {} mm, column width {} mm	Piirustusalue {} x {} mm, sarakkeen 
 Drawing as new page	Piirustus uutena sivuna
 Drawn as a connection dot; the routing stays	Piirretään liitospisteenä; reititys säilyy
 Drawn form	Piirretty lomake
+Draws the selected symbols, texts, pictures and shapes over the others of their kind	Piirtää valitut symbolit, tekstit, kuvat ja muodot muiden samanlaisten päälle
+Draws the selected symbols, texts, pictures and shapes under the others of their kind	Piirtää valitut symbolit, tekstit, kuvat ja muodot muiden samanlaisten alle
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	Piirtää riman riviliittimineen ja siltoineen, kaapelit johtimineen tai kuparikiskot työpajaa varten taulukon sijaan; lomakkeen sarakkeita ei käytetä
 Draws the symbol larger or smaller; its texts keep their size and connected wires follow	Piirtää symbolin suurempana tai pienempänä; sen tekstit säilyttävät kokonsa ja liitetyt johdot seuraavat
 Drilling list (CSV)	Porausluettelo (CSV)
@@ -2535,6 +2538,7 @@ Selective up to (kA)	Selektiivinen asti (kA)
 Selectivity and back-up protection of device pairs as tested by the manufacturer, by part number. They replace the estimate from the time-current curves.	Laiteparien selektiivisyys ja varasuojaus valmistajan testaamina osanumeron mukaan. Ne korvaavat aika-virtakäyristä tehdyn arvion.
 Semicolon	Puolipiste
 Send	Lähetä
+Send to back	Vie taakse
 Separator	Erotin
 Separator text	Erotinteksti
 Server URL	Palvelimen URL

@@ -340,6 +340,7 @@ Boundary	경계
 Boxes	박스
 Breaking capacity against the short-circuit current at each protective device of the mains, disconnection at the lowest fault current at the end of its circuit, short-circuit withstand of the cables and selectivity with the device upstream.	전원의 각 보호 장치에서 단락 전류 대비 차단 용량, 회로 끝의 최소 고장 전류에서의 차단, 케이블의 단락 내량 및 상위 장치와의 선택 차단.
 Bridge: four wires; the connection comes in at one side and goes to the three others, the opposite side first	브리지: 네 연결선. 연결은 한쪽에서 들어와 다른 세 쪽으로, 먼저 반대쪽으로 갑니다
+Bring to front	앞으로 가져오기
 Brings the windows of the panes onto the monitor of the main window (after a monitor was disconnected)	창의 별도 창을 기본 창이 있는 모니터로 가져옵니다(모니터를 분리한 후)
 Build {}	컴파일 {}
 Building {} added with a level at ground level	지상층 하나로 건물 {}을(를) 추가했습니다
@@ -856,6 +857,8 @@ Drawing area {} x {} mm, column width {} mm	도면 영역 {} x {} mm, 열 너비
 Drawing as new page	도면을 새 페이지로
 Drawn as a connection dot; the routing stays	연결점으로 그려집니다. 경로는 유지됩니다
 Drawn form	그린 양식
+Draws the selected symbols, texts, pictures and shapes over the others of their kind	선택한 기호, 텍스트, 그림, 도형을 같은 종류의 다른 항목 위에 그립니다
+Draws the selected symbols, texts, pictures and shapes under the others of their kind	선택한 기호, 텍스트, 그림, 도형을 같은 종류의 다른 항목 아래에 그립니다
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	표 대신 단자와 점퍼가 있는 단자대, 심선이 있는 케이블 또는 작업장용 동바를 그립니다. 양식의 열은 사용되지 않습니다
 Draws the symbol larger or smaller; its texts keep their size and connected wires follow	기호를 크게 또는 작게 그립니다. 텍스트 크기는 유지되고 연결된 전선이 따라갑니다
 Drilling list (CSV)	드릴 목록 (CSV)
@@ -2470,6 +2473,7 @@ Selective up to (kA)	선택 차단 한계(kA)
 Selectivity and back-up protection of device pairs as tested by the manufacturer, by part number. They replace the estimate from the time-current curves.	제조업체가 시험한 장치 쌍의 선택 차단 및 백업 보호(부품 번호별). 시간-전류 곡선에 따른 추정을 대체합니다.
 Semicolon	세미콜론
 Send	보내기
+Send to back	뒤로 보내기
 Separator	분리기
 Separator text	구분 텍스트
 Server URL	서버 URL

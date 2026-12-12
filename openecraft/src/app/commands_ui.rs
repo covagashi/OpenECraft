@@ -54,7 +54,7 @@ impl App {
             Cmd::Rotate => has_sel || matches!(self.editor.tool, Tool::Place(_) | Tool::Junction(_)),
             // In the lighting view Delete takes the furniture or the task area picked.
             Cmd::Delete if self.active_doc == Pane::LightingView => self.lighting.can_delete(),
-            Cmd::Cut | Cmd::Copy | Cmd::Delete | Cmd::Mirror | Cmd::MoveBy | Cmd::MultipleCopy | Cmd::SaveSelectionAsMacro | Cmd::AutoConnectSelection => has_sel,
+            Cmd::Cut | Cmd::Copy | Cmd::Delete | Cmd::Mirror | Cmd::BringToFront | Cmd::SendToBack | Cmd::MoveBy | Cmd::MultipleCopy | Cmd::SaveSelectionAsMacro | Cmd::AutoConnectSelection => has_sel,
             Cmd::Paste => self.editor.clip.is_some(),
             Cmd::CopyToProject => self.active_doc != Pane::LayoutView && !self.copy_targets().is_empty() && self.copy_source_ok(),
             Cmd::AlignCoreLabels => self.core_label_definition().is_some(),
@@ -540,6 +540,16 @@ impl App {
                     }) {
                         self.notify_error(ctx, e);
                     }
+                }
+            }
+            Cmd::BringToFront | Cmd::SendToBack => {
+                let (front, name) = if cmd == Cmd::BringToFront { (true, "bring_to_front") } else { (false, "send_to_back") };
+                let sel = self.editor.selection.clone();
+                if let Err(e) = step(&mut self.session, name, |prj| {
+                    ops::restack(&mut prj.pages[page], &sel, front);
+                    Ok(())
+                }) {
+                    self.notify_error(ctx, e);
                 }
             }
             Cmd::Find => {

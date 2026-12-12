@@ -486,6 +486,18 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         run: |c, a| c.edit(|p| delete_items(p, a)),
     },
     CtxSpec {
+        name: "bring_to_front",
+        help: tr_const!("Brings symbols, texts, pictures and shapes to the front of the others of their kind"),
+        params: &[PAGE, param("ids", Kind::Ids, tr_const!("Item ids"))],
+        run: |c, a| c.edit(|p| restack(p, a, true)),
+    },
+    CtxSpec {
+        name: "send_to_back",
+        help: tr_const!("Sends symbols, texts, pictures and shapes to the back of the others of their kind"),
+        params: &[PAGE, param("ids", Kind::Ids, tr_const!("Item ids"))],
+        run: |c, a| c.edit(|p| restack(p, a, false)),
+    },
+    CtxSpec {
         name: "route",
         help: tr_const!("Connects two connection points with wires routed around symbols and other wires"),
         params: &[
@@ -1785,6 +1797,12 @@ fn delete_items(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let sel = openecraft_core::device_boxes::with_points(prj, i, &selection(&prj.pages[i], a)?);
     ops::delete(&mut prj.pages[i], &sel);
     Ok(json!({ "deleted": sel.len() }))
+}
+
+fn restack(prj: &mut Project, a: &Args, front: bool) -> Result<Value, String> {
+    let i = editable(prj, a.req("page"))?;
+    let sel = selection(&prj.pages[i], a)?;
+    Ok(json!({ "moved": ops::restack(&mut prj.pages[i], &sel, front) }))
 }
 
 fn route(prj: &mut Project, a: &Args) -> Result<Value, String> {

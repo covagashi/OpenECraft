@@ -75,6 +75,8 @@ pub enum Cmd {
     DeleteCompletely,
     Rotate,
     Mirror,
+    BringToFront,
+    SendToBack,
     Align,
     Distribute,
     AlignCoreLabels,
@@ -453,6 +455,8 @@ pub fn changes_page(cmd: Cmd) -> bool {
             | Cmd::Delete
             | Cmd::Rotate
             | Cmd::Mirror
+            | Cmd::BringToFront
+            | Cmd::SendToBack
             | Cmd::MoveBy
             | Cmd::MultipleCopy
             | Cmd::Align
@@ -668,6 +672,10 @@ pub static ALL: &[Def] = &[
         .tip(tr_const!("Deletes the selected devices from the whole project: their functions on all pages, their places in the panel layout and the 3D view, their device data; a selected terminal goes alone")),
     d(C::Rotate, "rotate", tr_const!("Rotate"), I::Rotate).keys("R").canvas().tip(tr_const!("Rotate (selection or symbol being placed)")),
     d(C::Mirror, "mirror", tr_const!("Mirror"), I::Mirror).keys("M").canvas().tip(tr_const!("Mirror (selection or symbol being placed)")),
+    d(C::BringToFront, "bring_to_front", tr_const!("Bring to front"), I::ChevronUp)
+        .tip(tr_const!("Draws the selected symbols, texts, pictures and shapes over the others of their kind")),
+    d(C::SendToBack, "send_to_back", tr_const!("Send to back"), I::ChevronDown)
+        .tip(tr_const!("Draws the selected symbols, texts, pictures and shapes under the others of their kind")),
     d(C::Align, "align", tr_const!("Align"), I::Align).menu(),
     d(C::Distribute, "distribute", tr_const!("Distribute"), I::Distribute).menu(),
     d(C::AlignCoreLabels, "align_core_labels", tr_const!("Align core labels…"), I::Align),

@@ -45,8 +45,8 @@ Adds an air-termination rod on the roofs of a building, joined to its air-termin
 Adds an earth electrode to a building: a foundation earth electrode in the foundation slab of its lowest level along the outer walls in meshes, a ring earth electrode in the soil round its walls, or an earth rod; its material goes into the bill of materials	Добавляет заземлитель к зданию: фундаментный заземлитель в фундаментной плите нижнего уровня вдоль наружных стен с ячейками, кольцевой заземлитель в грунте вокруг стен или вертикальный заземлитель; его материал попадает в спецификацию
 Adds an enclosure: of a system in one of its sizes (or a custom size), or from an enclosure part	Добавляет корпус: системы в одном из её размеров (или в пользовательском размере) либо из изделия корпуса
 Adds an equipotential bonding conductor between two bonding points (main earthing terminal, enclosures, conductive outlines, metal carriers)	Добавляет проводник уравнивания потенциалов между двумя точками подключения (главная заземляющая шина, корпуса, проводящие контуры, металлические кабельные конструкции)
-Adds an image (e.g. the company logo) to a title block of the project; without a file it shows the project logo	Добавляет изображение (например, логотип компании) в основную надпись проекта; без файла показывается логотип проекта
 Adds an escape route to the level of a room for the emergency lighting: its centre line from its start to the exit, through rooms and doors; calculate_emergency_lighting gives its light in emergency operation	Добавляет эвакуационный путь на уровень помещения для аварийного освещения: его осевая линия от начала до выхода через помещения и двери; calculate_emergency_lighting даёт его свет в аварийном режиме
+Adds an image (e.g. the company logo) to a title block of the project; without a file it shows the project logo	Добавляет изображение (например, логотип компании) в основную надпись проекта; без файла показывается логотип проекта
 Adds an installation plan page for every level with rooms that has none yet; the pages are drawn from the rooms, and what is dragged on them moves in the layout	Добавляет лист плана инсталляции для каждого уровня с помещениями, у которого его ещё нет; листы рисуются по помещениям, а то, что на них перетаскивают, перемещается в монтажном пространстве
 Adds or changes a labeling scheme of the project, removes it, or selects the scheme used for the marking export	Добавляет или изменяет схему маркировки проекта, удаляет её или выбирает схему для экспорта маркировки
 Adds or changes a machine of the project (a built-in machine of the same id is replaced) or removes it	Добавляет или изменяет станок проекта (встроенный станок с тем же ID заменяется) или удаляет его
@@ -69,6 +69,7 @@ Also properties without a value	Также свойства без значен�
 Also remove entries the project no longer uses	Также удалить записи, которые проект больше не использует
 Also renumber terminal strips, plugs and PLC cards	Также перенумеровать клеммные колодки, штекеры и платы ПЛК
 Also renumber wires with a fixed number	Перенумеровать также провода с фиксированным номером
+Also the items of layers that are not printed	Также элементы непечатаемых слоёв
 Altitude of the site in m	Высота места установки над уровнем моря в м
 Ambient temperature of the conductors in °C	Температура окружающей среды проводников в °C
 An object without a value of its own takes the value of the innermost region that contains it and has one	Объект без собственного значения получает значение самой внутренней содержащей его области, у которой оно есть
@@ -101,9 +102,11 @@ Bend radius of tubes as a multiple of the diameter	Радиус изгиба т�
 Bend radius of wires as a multiple of the diameter	Радиус изгиба проводов в диаметрах
 Bends between the segments: angle, e for edgewise, r<radius>, e.g. 90; -90 e; 45 r10	Гибы между участками: угол, e – на ребро, r<радиус>, например 90; -90 e; 45 r10
 Between page and column (default .)	Между листом и столбцом (по умолчанию .)
+Black on white, as printed in black and white	Чёрное на белом, как при чёрно-белой печати
 Bonding point	Точка подключения уравнивания потенциалов
 Border around the text	Граница вокруг текста
 Both classes are needed	Требуются оба класса
+Brings symbols, texts, pictures and shapes to the front of the others of their kind	Перемещает символы, тексты, изображения и фигуры на передний план относительно других того же вида
 Building (location, e.g. +B1); without building and roof: a freestanding array on the plot	Здание (место, напр. +B1); без здания и крыши: наземное поле на участке
 Building (location, e.g. +B1); without it: all buildings	Здание (место, например +B1); без него: все здания
 Buildings of the plant with levels, shafts, stairs and roofs with PV arrays, earth electrodes and lightning protection, rooms on the levels and links between buildings	Здания установки с уровнями, шахтами, лестницами и крышами с фотоэлектрическими полями, заземлителями и молниезащитой, помещениями на уровнях и связями между зданиями
@@ -313,6 +316,7 @@ Draw wires in their colour	Рисовать провода их цветом
 Draw wires to the connection points facing its free arms	Провести провода к точкам подключения напротив его свободных плеч
 Drawing scale: real length per millimetre on the page, e.g. 50 for 1 : 50 (sizes of shapes, new dimensions)	Масштаб чертежа: реальная длина на миллиметр листа, например 50 для 1 : 50 (размеры фигур, новые размерные линии)
 Draws a circuit from a description on a new page	Рисует цепь по описанию на новом листе
+Draws a page as SVG as its preview shows it: in black and white, centred on items, with the items of layers that are not printed, without cross references	Рисует страницу в SVG так, как её показывает предварительный просмотр: в чёрно-белом виде, с центром на элементах, с элементами непечатаемых слоёв, без перекрёстных ссылок
 Draws a region with an outline of any shape: the devices whose main function lies in it take its structure identifiers instead of the page's	Рисует область с контуром любой формы: устройства, главная функция которых лежит в ней, получают её обозначения структуры вместо обозначений листа
 Draws a wire between two connection points, e.g. -K1:A1 to -S1:14 (#id:pin for ambiguous ones, the name for potentials, 1, 2… for points without designation)	Рисует провод между двумя точками подключения, например от -K1:A1 к -S1:14 (#id:pin для неоднозначных, имя для потенциалов, 1, 2… для точек без обозначения)
 Draws a wire through two or more points	Рисует провод через две или более точек
@@ -508,6 +512,7 @@ Item id	ID элемента
 Item id of the frame	Идентификатор элемента рамки
 Item ids	ID элементов
 Item numbers	Номера элементов
+Items drawn selected, which centre_view shows (in the editor: default the selection)	Элементы, отрисованные выделенными, которые показывает centre_view (в редакторе: по умолчанию выделение)
 Its name	Его имя
 Jumper number	Номер перемычки
 Jumper number (terminals with the same number are bridged); 0 removes it	Номер перемычки (клеммы с одинаковым номером соединены перемычкой); 0 удаляет его
@@ -836,6 +841,7 @@ Only meters and generic functions declare pairs of connection points the current
 Only schematic, overview and graphics pages keep a grid size	Шаг сетки сохраняют только листы схем, обзорные и графические листы
 Only shows the package, no job is recorded	Только показывает пакет, задание не создаётся
 Only shows what would change	Только показывает, что изменится
+Only the area around the items, in the middle	Только область вокруг элементов, по центру
 Only the items of this kind, e.g. part, symbol or title_block	Только элементы этого вида, например part, symbol или title_block
 Only the items whose number starts with these segments, e.g. 1.10	Только элементы, номер которых начинается с этих сегментов, например, 1.10
 Only the pages of this work area (list_structure)	Только листы этой рабочей области (list_structure)
@@ -874,6 +880,7 @@ PLC program of the simulation	Программа ПЛК для симуляци�
 PNG or JPEG file kept in the title block (default: the project logo)	Файл PNG или JPEG, хранящийся в основной надписи (по умолчанию: логотип проекта)
 PNG or JPEG file of the project logo (cover page, title blocks); empty removes it	Файл PNG или JPEG логотипа проекта (титульный лист, основные надписи); пустое значение удаляет его
 PV arrays on roofs are mounted parallel, tilted or east_west	Фотоэлектрические поля на крышах монтируются parallel, tilted или east_west
+Page (in the editor: default the page shown)	Страница (в редакторе: по умолчанию показанная страница)
 Page (svg: required, dxf, dwg: default all pages)	Лист (svg: обязательно, dxf, dwg: по умолчанию все листы)
 Page macro name	Имя макроса листа
 Page macro that generates its schematic	Макрос листа, создающий его схему
@@ -996,9 +1003,9 @@ Puts a device of the schematic into an enclosure (on the mounting plate, on a ra
 Puts a drawing of another trade, given as DXF text, under a page or a level as a reference drawing (the tool add_reference_drawing reads it from a DXF or DWG file)	Помещает чертёж другой специальности, заданный как текст DXF, под страницу или уровень как опорный чертёж (инструмент add_reference_drawing читает его из файла DXF или DWG)
 Puts a piece of furniture into a room for the lighting calculation: a box that shades the light and reflects it (desk, shelf, partition, machine), with the size of its kind unless another is given; list_lighting shows the furniture of a room	Ставит в помещение предмет мебели для расчёта освещения: короб, который затеняет свет и отражает его (desk, shelf, partition, machine), с размером его вида, если не задан другой; list_lighting показывает мебель помещения
 Puts a socket outlet, switch, light, heating element, junction box or device connection box for a protective device into a room at a point of the plant (a ceiling light on the ceiling there, anything else on the nearest wall at its mounting height; outside the room on the outside of its nearest wall) and into the schematic: a new device on the installation page of the circuit with a cable from the device before it or from the device given; without a protective device only into the room (data and antenna outlets, smoke alarms)	Помещает розетку, выключатель, светильник, нагревательный элемент, распределительную коробку или коробку для подключения прибора для защитного устройства в помещение в точке установки (потолочный светильник там на потолок, всё остальное на ближайшую стену на его высоте монтажа; вне помещения на внешнюю сторону его ближайшей стены) и в схему: новое устройство на странице электроустановки цепи с кабелем от предыдущего устройства или от указанного устройства; без защитного устройства только в помещение (розетки передачи данных и антенные, дымовые извещатели)
-Quantity (default 1)	Количество (по умолчанию 1)
 Puts an observer into a room: someone whose glare from the luminaires is rated (UGR), at a place, with the height of the eyes and a direction of view; a room without observers is rated at assumed seats on a grid that look along both axes of the room	Ставит в помещение наблюдателя: того, чья блескость от светильников оценивается (UGR), в месте, с высотой глаз и направлением взгляда; помещение без наблюдателей оценивается на предполагаемых местах на сетке, которые смотрят вдоль обеих осей помещения
 Puts the smallest regular field of luminaires of a part that reaches the illuminance asked for (see estimate_luminaires) on the ceiling of a room, in place of the luminaires that hang there; gives the field and the items placed	Ставит на потолок помещения вместо висящих там светильников наименьшее правильное поле светильников изделия, достигающее требуемой освещённости (см. estimate_luminaires); выдаёт поле и размещённые позиции
+Quantity (default 1)	Количество (по умолчанию 1)
 Quantity per end (default 1)	Количество на конец (по умолчанию 1)
 R/X ratio of the supply impedance	Отношение R/X полного сопротивления сети
 Rack number	Номер стойки
@@ -1107,6 +1114,7 @@ Segment {} already exists	Сегмент {} уже существует
 Segments not to use, comma separated	Участки, которые нельзя использовать, через запятую
 Selective up to this short-circuit current in kA (0: not given)	Селективно до этого тока короткого замыкания в kA (0: не указано)
 Selectivity and back-up protection of device pairs from the manufacturers' tables, by part number; adds, replaces or removes an entry	Селективность и резервная защита пар устройств по таблицам производителей, по номеру изделия; добавляет, заменяет или удаляет запись
+Sends symbols, texts, pictures and shapes to the back of the others of their kind	Перемещает символы, тексты, изображения и фигуры на задний план относительно других того же вида
 Separator: semicolon, comma or tab	Разделитель: semicolon, comma или tab
 Sets a setting for the project; the project level wins over user, workstation and company (settings of this computer such as project.reopen_last_project excepted)	Задаёт настройку для проекта; уровень проекта важнее уровней пользователя, рабочего места и компании (кроме настроек этого компьютера, например project.reopen_last_project)
 Sets how cross references are shown (only the given settings) and shows the settings	Задаёт способ отображения перекрёстных ссылок (только указанные настройки) и показывает настройки
@@ -1293,6 +1301,7 @@ The connection points of symbol {} ({}) are not those of a function of part {} (
 The copies would leave the page	Копии вышли бы за пределы листа
 The counters this computer kept for the project, by client number	Счётчики, которые этот компьютер сохранил для проекта, по номерам клиентов
 The counting step must be at least 1	Шаг счёта должен быть не меньше 1
+The cross references (default: shown)	Перекрёстные ссылки (по умолчанию: показаны)
 The cycle time has to be between 1 and 10000 ms	Время цикла должно быть от 1 до 10000 ms
 The devices do not fit onto rail {}	Устройства не помещаются на рейку {}
 The drawing as DXF text	Чертёж как текст DXF

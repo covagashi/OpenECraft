@@ -45,8 +45,8 @@ Adds an air-termination rod on the roofs of a building, joined to its air-termin
 Adds an earth electrode to a building: a foundation earth electrode in the foundation slab of its lowest level along the outer walls in meshes, a ring earth electrode in the soil round its walls, or an earth rod; its material goes into the bill of materials	Lisää rakennukseen maadoituselektrodin: perustusmaadoituksen alimman kerroksen pohjalaattaan ulkoseinien viereen silmukoina, rengasmaadoituksen maahan seinien ympärille tai maadoitussauvan; sen materiaali menee materiaaliluetteloon
 Adds an enclosure: of a system in one of its sizes (or a custom size), or from an enclosure part	Lisää kotelon: järjestelmästä jossakin sen koossa (tai mukautetussa koossa) tai kotelo-osasta
 Adds an equipotential bonding conductor between two bonding points (main earthing terminal, enclosures, conductive outlines, metal carriers)	Lisää potentiaalintasausjohtimen kahden liitäntäpisteen välille (päämaadoituskisko, kotelot, johtavat ääriviivat, metalliset kannattimet)
-Adds an image (e.g. the company logo) to a title block of the project; without a file it shows the project logo	Lisää kuvan (esim. yrityksen logon) projektin nimiöön; ilman tiedostoa se näyttää projektin logon
 Adds an escape route to the level of a room for the emergency lighting: its centre line from its start to the exit, through rooms and doors; calculate_emergency_lighting gives its light in emergency operation	Lisää tilan kerrokseen poistumisreitin turvavalaistusta varten: sen keskilinjan alusta uloskäynnille tilojen ja ovien läpi; calculate_emergency_lighting antaa sen valon hätäkäytössä
+Adds an image (e.g. the company logo) to a title block of the project; without a file it shows the project logo	Lisää kuvan (esim. yrityksen logon) projektin nimiöön; ilman tiedostoa se näyttää projektin logon
 Adds an installation plan page for every level with rooms that has none yet; the pages are drawn from the rooms, and what is dragged on them moves in the layout	Lisää asennussuunnitelmasivun jokaiselle kerrokselle, jossa on tiloja ja jolla ei vielä ole sivua; sivut piirretään tiloista, ja niillä vedetyt kohteet siirtyvät asennustilassa
 Adds or changes a labeling scheme of the project, removes it, or selects the scheme used for the marking export	Lisää tai muuttaa projektin merkintäskeeman, poistaa sen tai valitsee merkintöjen viennissä käytettävän skeeman
 Adds or changes a machine of the project (a built-in machine of the same id is replaced) or removes it	Lisää tai muuttaa projektin koneen (samalla ID:llä oleva sisäinen kone korvataan) tai poistaa sen
@@ -69,6 +69,7 @@ Also properties without a value	Myös ominaisuudet ilman arvoa
 Also remove entries the project no longer uses	Poista myös merkinnät, joita projekti ei enää käytä
 Also renumber terminal strips, plugs and PLC cards	Numeroi uudelleen myös riviliitinrimat, pistoliittimet ja PLC-kortit
 Also renumber wires with a fixed number	Numeroi uudelleen myös johdot, joilla on kiinteä numero
+Also the items of layers that are not printed	Myös tulostumattomien tasojen kohteet
 Altitude of the site in m	Asennuspaikan korkeus merenpinnasta m
 Ambient temperature of the conductors in °C	Johtimien ympäristön lämpötila °C:na
 An object without a value of its own takes the value of the innermost region that contains it and has one	Objekti, jolla ei ole omaa arvoa, saa arvon sisimmältä sen sisältävältä alueelta, jolla on arvo
@@ -101,9 +102,11 @@ Bend radius of tubes as a multiple of the diameter	Putkien taivutussäde halkais
 Bend radius of wires as a multiple of the diameter	Johtojen taivutussäde halkaisijan monikertana
 Bends between the segments: angle, e for edgewise, r<radius>, e.g. 90; -90 e; 45 r10	Taivutukset osuuksien välillä: kulma, e syrjälleen, r<säde>, esim. 90; -90 e; 45 r10
 Between page and column (default .)	Sivun ja sarakkeen välissä (oletus .)
+Black on white, as printed in black and white	Mustaa valkoisella, kuten mustavalkoisena tulostettuna
 Bonding point	Potentiaalintasauksen liitäntäpiste
 Border around the text	Reunus tekstin ympärillä
 Both classes are needed	Molemmat luokat tarvitaan
+Brings symbols, texts, pictures and shapes to the front of the others of their kind	Tuo symbolit, tekstit, kuvat ja muodot muiden samanlaisten eteen
 Building (location, e.g. +B1); without building and roof: a freestanding array on the plot	Rakennus (sijainti, esim. +B1); ilman rakennusta ja kattoa: maa-asennettu kenttä tontilla
 Building (location, e.g. +B1); without it: all buildings	Rakennus (sijainti, esim. +B1); ilman: kaikki rakennukset
 Buildings of the plant with levels, shafts, stairs and roofs with PV arrays, earth electrodes and lightning protection, rooms on the levels and links between buildings	Laitoksen rakennukset kerroksineen, kuiluineen, portaineen ja aurinkopaneelikenttäisine katoineen, maadoituselektrodeineen ja ukkossuojauksineen, kerrosten huoneineen ja rakennusten välisine yhteyksineen
@@ -313,6 +316,7 @@ Draw wires in their colour	Piirrä johdot niiden värillä
 Draw wires to the connection points facing its free arms	Piirrä johtimet sen vapaita haaroja vastapäätä oleviin liitäntäpisteisiin
 Drawing scale: real length per millimetre on the page, e.g. 50 for 1 : 50 (sizes of shapes, new dimensions)	Piirustuksen mittakaava: todellinen pituus sivun millimetriä kohden, esim. 50 mittakaavalle 1 : 50 (muotojen koot, uudet mitoitukset)
 Draws a circuit from a description on a new page	Piirtää virtapiirin kuvauksen perusteella uudelle sivulle
+Draws a page as SVG as its preview shows it: in black and white, centred on items, with the items of layers that are not printed, without cross references	Piirtää sivun SVG:nä niin kuin sen esikatselu sen näyttää: mustavalkoisena, keskitettynä kohteisiin, tulostumattomien tasojen kohteiden kanssa, ilman ristiviittauksia
 Draws a region with an outline of any shape: the devices whose main function lies in it take its structure identifiers instead of the page's	Piirtää alueen, jonka ääriviiva voi olla minkä muotoinen tahansa: laitteet, joiden päätoiminto on sen sisällä, saavat sen rakennetunnukset sivun tunnusten sijaan
 Draws a wire between two connection points, e.g. -K1:A1 to -S1:14 (#id:pin for ambiguous ones, the name for potentials, 1, 2… for points without designation)	Piirtää johdon kahden liitäntäpisteen välille, esim. -K1:A1 kohteeseen -S1:14 (#id:pin moniselitteisille, nimi potentiaaleille, 1, 2… pisteille ilman merkintää)
 Draws a wire through two or more points	Piirtää johdon kahden tai useamman pisteen kautta
@@ -508,6 +512,7 @@ Item id	Kohteen tunniste
 Item id of the frame	Kehyksen kohteen tunnus
 Item ids	Kohteiden tunnisteet
 Item numbers	Nimikenumerot
+Items drawn selected, which centre_view shows (in the editor: default the selection)	Valittuina piirretyt kohteet, jotka centre_view näyttää (editorissa: oletuksena valinta)
 Its name	Sen nimi
 Jumper number	Siltanumero
 Jumper number (terminals with the same number are bridged); 0 removes it	Siltanumero (samanumeroiset riviliittimet on silloitettu); 0 poistaa sen
@@ -836,6 +841,7 @@ Only meters and generic functions declare pairs of connection points the current
 Only schematic, overview and graphics pages keep a grid size	Vain piirikaavio-, yleiskatsaus- ja grafiikkasivut säilyttävät ruudukon koon
 Only shows the package, no job is recorded	Näyttää vain paketin, työtä ei kirjata
 Only shows what would change	Näyttää vain, mikä muuttuisi
+Only the area around the items, in the middle	Vain kohteita ympäröivä alue, keskellä
 Only the items of this kind, e.g. part, symbol or title_block	Vain tämän lajin kohteet, esim. part, symbol tai title_block
 Only the items whose number starts with these segments, e.g. 1.10	Vain nimikkeet, joiden numero alkaa näillä segmenteillä, esim. 1.10
 Only the pages of this work area (list_structure)	Vain tämän työalueen sivut (list_structure)
@@ -874,6 +880,7 @@ PLC program of the simulation	Simulaation PLC-ohjelma
 PNG or JPEG file kept in the title block (default: the project logo)	Nimiöön tallennettava PNG- tai JPEG-tiedosto (oletus: projektin logo)
 PNG or JPEG file of the project logo (cover page, title blocks); empty removes it	Projektin logon PNG- tai JPEG-tiedosto (kansilehti, nimiöt); tyhjä poistaa sen
 PV arrays on roofs are mounted parallel, tilted or east_west	Katoilla olevat aurinkopaneelikentät asennetaan parallel, tilted tai east_west
+Page (in the editor: default the page shown)	Sivu (editorissa: oletuksena näytetty sivu)
 Page (svg: required, dxf, dwg: default all pages)	Sivu (svg: pakollinen, dxf, dwg: oletuksena kaikki sivut)
 Page macro name	Sivumakron nimi
 Page macro that generates its schematic	Sivumakro, joka luo sen piirikaavion
@@ -996,9 +1003,9 @@ Puts a device of the schematic into an enclosure (on the mounting plate, on a ra
 Puts a drawing of another trade, given as DXF text, under a page or a level as a reference drawing (the tool add_reference_drawing reads it from a DXF or DWG file)	Sijoittaa toisen alan piirustuksen, annettuna DXF-tekstinä, sivun tai kerroksen alle viitepiirustuksena (työkalu add_reference_drawing lukee sen DXF- tai DWG-tiedostosta)
 Puts a piece of furniture into a room for the lighting calculation: a box that shades the light and reflects it (desk, shelf, partition, machine), with the size of its kind unless another is given; list_lighting shows the furniture of a room	Sijoittaa tilaan kalusteen valaistuslaskentaa varten: laatikon, joka varjostaa valoa ja heijastaa sitä (työpöytä, hylly, väliseinä, kone), lajinsa kokoisena, ellei muuta anneta; list_lighting näyttää tilan kalusteet
 Puts a socket outlet, switch, light, heating element, junction box or device connection box for a protective device into a room at a point of the plant (a ceiling light on the ceiling there, anything else on the nearest wall at its mounting height; outside the room on the outside of its nearest wall) and into the schematic: a new device on the installation page of the circuit with a cable from the device before it or from the device given; without a protective device only into the room (data and antenna outlets, smoke alarms)	Sijoittaa suojalaitteelle pistorasian, kytkimen, valaisimen, lämmitysvastuksen, jakorasian tai laitteen liitäntärasian tilaan laitoksen pisteeseen (kattovalaisin siellä kattoon, kaikki muu lähimpään seinään asennuskorkeudelleen; tilan ulkopuolella lähimmän seinän ulkopintaan) ja kaavioon: uusi laite ryhmän asennussivulle kaapelilla edellisestä laitteesta tai annetusta laitteesta; ilman suojalaitetta vain tilaan (data- ja antennirasiat, palovaroittimet)
-Quantity (default 1)	Määrä (oletus 1)
 Puts an observer into a room: someone whose glare from the luminaires is rated (UGR), at a place, with the height of the eyes and a direction of view; a room without observers is rated at assumed seats on a grid that look along both axes of the room	Sijoittaa tilaan tarkkailijan: jonkun, jonka valaisimista tulevaa häikäisyä arvioidaan (UGR), paikalle, jolla on silmien korkeus ja katselusuunta; tilan, jossa ei ole tarkkailijoita, häikäisy arvioidaan oletetuilla istumapaikoilla ruudukossa, jotka katsovat tilan molempia akseleita pitkin
 Puts the smallest regular field of luminaires of a part that reaches the illuminance asked for (see estimate_luminaires) on the ceiling of a room, in place of the luminaires that hang there; gives the field and the items placed	Sijoittaa tilan katolle osan pienimmän säännöllisen valaisinkentän, joka saavuttaa vaaditun valaistusvoimakkuuden (katso estimate_luminaires), siellä roikkuvien valaisimien tilalle; antaa kentän ja sijoitetut nimikkeet
+Quantity (default 1)	Määrä (oletus 1)
 Quantity per end (default 1)	Määrä päätä kohden (oletus 1)
 R/X ratio of the supply impedance	Syöttöimpedanssin R/X-suhde
 Rack number	Telineen numero
@@ -1107,6 +1114,7 @@ Segment {} already exists	Segmentti {} on jo olemassa
 Segments not to use, comma separated	Käyttämättä jätettävät osuudet pilkuilla erotettuina
 Selective up to this short-circuit current in kA (0: not given)	Selektiivinen tähän oikosulkuvirtaan asti kA (0: ei annettu)
 Selectivity and back-up protection of device pairs from the manufacturers' tables, by part number; adds, replaces or removes an entry	Laiteparien selektiivisyys ja varasuojaus valmistajien taulukoista osanumeron mukaan; lisää, korvaa tai poistaa merkinnän
+Sends symbols, texts, pictures and shapes to the back of the others of their kind	Vie symbolit, tekstit, kuvat ja muodot muiden samanlaisten taakse
 Separator: semicolon, comma or tab	Erotin: semicolon, comma tai tab
 Sets a setting for the project; the project level wins over user, workstation and company (settings of this computer such as project.reopen_last_project excepted)	Asettaa asetuksen projektille; projektitaso ohittaa käyttäjän, työaseman ja yrityksen (paitsi tämän tietokoneen asetukset, kuten project.reopen_last_project)
 Sets how cross references are shown (only the given settings) and shows the settings	Määrittää, miten ristiviittaukset näytetään (vain annetut asetukset), ja näyttää asetukset
@@ -1293,6 +1301,7 @@ The connection points of symbol {} ({}) are not those of a function of part {} (
 The copies would leave the page	Kopiot joutuisivat sivun ulkopuolelle
 The counters this computer kept for the project, by client number	Laskurit, jotka tämä tietokone tallensi projektille, asiakasnumeroittain
 The counting step must be at least 1	Laskennan askeleen on oltava vähintään 1
+The cross references (default: shown)	Ristiviittaukset (oletus: näytetään)
 The cycle time has to be between 1 and 10000 ms	Kiertoajan on oltava välillä 1–10000 ms
 The devices do not fit onto rail {}	Laitteet eivät mahdu kiskolle {}
 The drawing as DXF text	Piirustus DXF-tekstinä

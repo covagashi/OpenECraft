@@ -340,6 +340,7 @@ Boundary	境界
 Boxes	ボックス
 Breaking capacity against the short-circuit current at each protective device of the mains, disconnection at the lowest fault current at the end of its circuit, short-circuit withstand of the cables and selectivity with the device upstream.	電源系統の各保護機器における短絡電流に対する遮断容量、回路末端の最小故障電流での遮断、ケーブルの短絡耐量、上位機器との選択遮断。
 Bridge: four wires; the connection comes in at one side and goes to the three others, the opposite side first	ブリッジ：4本の接続線。接続は一方の側から入り、他の3方向へ、まず反対側へ向かいます
+Bring to front	最前面へ移動
 Brings the windows of the panes onto the monitor of the main window (after a monitor was disconnected)	ペインのウィンドウをメインウィンドウのモニターに集めます（モニターを外した後）
 Build {}	ビルド {}
 Building {} added with a level at ground level	地上階 1 つで建物 {} を追加しました
@@ -858,6 +859,8 @@ Drawing area {} x {} mm, column width {} mm	描画領域 {} x {} mm、列幅 {} 
 Drawing as new page	図面を新しいページとして
 Drawn as a connection dot; the routing stays	接続点として描かれます。経路は保たれます
 Drawn form	描画フォーム
+Draws the selected symbols, texts, pictures and shapes over the others of their kind	選択したシンボル、テキスト、画像、図形を同じ種類の他のものの上に描画します
+Draws the selected symbols, texts, pictures and shapes under the others of their kind	選択したシンボル、テキスト、画像、図形を同じ種類の他のものの下に描画します
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	テーブルの代わりに、端子とジャンパーを含む端子台、心線を含むケーブル、または工場向けの銅バーを図として描画します。フォームの列は使用されません
 Draws the symbol larger or smaller; its texts keep their size and connected wires follow	シンボルを拡大または縮小します。テキストのサイズは変わらず、接続された電線が追従します
 Drilling list (CSV)	穴あけリスト (CSV)
@@ -2473,6 +2476,7 @@ Selective up to (kA)	選択遮断の上限 (kA)
 Selectivity and back-up protection of device pairs as tested by the manufacturer, by part number. They replace the estimate from the time-current curves.	メーカーが試験したデバイスペアの選択遮断とバックアップ保護 (部品番号ごと)。時間-電流特性曲線からの推定に代わって使用されます。
 Semicolon	セミコロン
 Send	送信
+Send to back	最背面へ移動
 Separator	分離器
 Separator text	区切りテキスト
 Server URL	サーバー URL

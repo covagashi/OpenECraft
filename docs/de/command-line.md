@@ -501,7 +501,13 @@ Projekts, hier und seinem eingebauten *KI-Assistenten*, auch `undo` und `redo` d
 des Agenten in der Historie des Editors (nie über einen Schritt des Benutzers oder eine noch offene
 Bearbeitung hinweg), `assign_part` (Artikel des Projekts
 und des eingebauten Katalogs), `table_get`, `project_info`, `set_project_info` und
-`add_title_block_image`; er liest und schreibt für den Agenten keine Dateien. Die Werkzeuge, die
+`add_title_block_image`; er liest und schreibt für den Agenten keine Dateien. Er steuert auch den
+Editor: `open_page` öffnet eine Seite nach Name, nach Gerät (die Seite seiner Hauptfunktion) oder
+nach Position, `set_selection` wählt Elemente oder die Funktionen eines Geräts darauf aus,
+`get_selection` und `show_items` sagen und zeigen, was der Benutzer ansieht, und `preview` zeichnet
+die Seite als SVG mit den Optionen `black_white`, `centre_view` (um die Auswahl),
+`invisible_objects` (Ebenen, die nicht gedruckt werden) und `cross_references` (`false` lässt sie
+weg); der Server an einer Projektdatei bietet `preview` auch, mit `page`. Die Werkzeuge, die
 er dem Server an einer Projektdatei überlässt (`new_project`, `open_project`, `save_project`, die
 Werkzeuge `parts_…` und `vault_…` und die, die Dateien lesen), nennen `find_tools` und
 `describe_tool` mit dem Grund: Das Projekt wird im Editor geöffnet und gespeichert. `mcp --attach` gibt die Nachrichten eines Agenten, der ein

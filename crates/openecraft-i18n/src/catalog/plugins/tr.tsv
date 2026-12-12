@@ -45,8 +45,8 @@ Adds an air-termination rod on the roofs of a building, joined to its air-termin
 Adds an earth electrode to a building: a foundation earth electrode in the foundation slab of its lowest level along the outer walls in meshes, a ring earth electrode in the soil round its walls, or an earth rod; its material goes into the bill of materials	Bir binaya topraklama elektrodu ekler: en alt katın temel plağında dış duvarlar boyunca gözlü bir temel topraklaması, duvarların çevresinde toprakta bir halka topraklama veya bir topraklama kazığı; malzemesi malzeme listesine girer
 Adds an enclosure: of a system in one of its sizes (or a custom size), or from an enclosure part	Bir pano ekler: bir sistemden, boyutlarından birinde (veya özel boyutta) ya da bir pano parçasından
 Adds an equipotential bonding conductor between two bonding points (main earthing terminal, enclosures, conductive outlines, metal carriers)	İki kuşaklama noktası arasına bir eş potansiyel kuşaklama iletkeni ekler (ana topraklama barası, panolar, iletken dış hatlar, metal taşıyıcılar)
-Adds an image (e.g. the company logo) to a title block of the project; without a file it shows the project logo	Projenin bir antedine bir görüntü (ör. şirket logosu) ekler; dosya olmadan proje logosunu gösterir
 Adds an escape route to the level of a room for the emergency lighting: its centre line from its start to the exit, through rooms and doors; calculate_emergency_lighting gives its light in emergency operation	Acil aydınlatma için bir odanın seviyesine bir kaçış yolu ekler: başlangıcından çıkışa kadar odalardan ve kapılardan geçen orta çizgisi; calculate_emergency_lighting acil durum işletimindeki ışığını verir
+Adds an image (e.g. the company logo) to a title block of the project; without a file it shows the project logo	Projenin bir antedine bir görüntü (ör. şirket logosu) ekler; dosya olmadan proje logosunu gösterir
 Adds an installation plan page for every level with rooms that has none yet; the pages are drawn from the rooms, and what is dragged on them moves in the layout	Henüz sayfası olmayan, odaları bulunan her kat için bir tesisat planı sayfası ekler; sayfalar odalardan çizilir ve üzerlerinde sürüklenenler montaj alanında taşınır
 Adds or changes a labeling scheme of the project, removes it, or selects the scheme used for the marking export	Projenin bir etiketleme şemasını ekler veya değiştirir, kaldırır ya da etiketleme dışa aktarımı için kullanılacak şemayı seçer
 Adds or changes a machine of the project (a built-in machine of the same id is replaced) or removes it	Projeye bir makine ekler veya değiştirir (aynı kimliğe sahip yerleşik bir makine değiştirilir) ya da kaldırır
@@ -69,6 +69,7 @@ Also properties without a value	Değeri olmayan özellikler de
 Also remove entries the project no longer uses	Projenin artık kullanmadığı girdileri de kaldır
 Also renumber terminal strips, plugs and PLC cards	Klemens şeritlerini, fişleri ve PLC kartlarını da yeniden numaralandır
 Also renumber wires with a fixed number	Sabit numaralı telleri de yeniden numaralandır
+Also the items of layers that are not printed	Yazdırılmayan katmanların öğeleri de
 Altitude of the site in m	m cinsinden kurulum yeri rakımı
 Ambient temperature of the conductors in °C	°C cinsinden iletkenlerin ortam sıcaklığı
 An object without a value of its own takes the value of the innermost region that contains it and has one	Kendi değeri olmayan bir nesne, onu içeren ve bir değeri olan en içteki bölgenin değerini alır
@@ -101,9 +102,11 @@ Bend radius of tubes as a multiple of the diameter	Çapın katı olarak tüpleri
 Bend radius of wires as a multiple of the diameter	Çapın katı olarak tellerin bükme yarıçapı
 Bends between the segments: angle, e for edgewise, r<radius>, e.g. 90; -90 e; 45 r10	Segmentler arasındaki bükümler: açı, dik büküm için e, r<yarıçap>, ör. 90; -90 e; 45 r10
 Between page and column (default .)	Sayfa ile sütun arasında (varsayılan .)
+Black on white, as printed in black and white	Siyah beyaz yazdırılmış gibi beyaz üzerine siyah
 Bonding point	Kuşaklama noktası
 Border around the text	Metnin etrafında kenarlık
 Both classes are needed	Her iki sınıf da gerekli
+Brings symbols, texts, pictures and shapes to the front of the others of their kind	Sembolleri, metinleri, resimleri ve şekilleri kendi türündeki diğerlerinin önüne getirir
 Building (location, e.g. +B1); without building and roof: a freestanding array on the plot	Bina (konum, ör. +B1); bina ve çatı olmadan: arsada arazi tipi bir dizi
 Building (location, e.g. +B1); without it: all buildings	Bina (konum, örn. +B1); verilmezse: tüm binalar
 Buildings of the plant with levels, shafts, stairs and roofs with PV arrays, earth electrodes and lightning protection, rooms on the levels and links between buildings	Katları, şaftları, merdivenleri ve PV dizili çatıları, topraklama elektrotları ve yıldırımdan korunması, katlardaki odaları ve binalar arası bağlantıları ile tesisin binaları
@@ -313,6 +316,7 @@ Draw wires in their colour	Telleri kendi renklerinde çiz
 Draw wires to the connection points facing its free arms	Boş kollarına bakan bağlantı noktalarına tel çiz
 Drawing scale: real length per millimetre on the page, e.g. 50 for 1 : 50 (sizes of shapes, new dimensions)	Çizim ölçeği: sayfadaki milimetre başına gerçek uzunluk, ör. 1 : 50 için 50 (şekillerin boyutları, yeni ölçülendirmeler)
 Draws a circuit from a description on a new page	Bir açıklamaya göre yeni bir sayfaya devre çizer
+Draws a page as SVG as its preview shows it: in black and white, centred on items, with the items of layers that are not printed, without cross references	Bir sayfayı önizlemesinin gösterdiği gibi SVG olarak çizer: siyah beyaz, öğelere ortalanmış, yazdırılmayan katmanların öğeleriyle, çapraz referanslar olmadan
 Draws a region with an outline of any shape: the devices whose main function lies in it take its structure identifiers instead of the page's	Herhangi bir şekilde dış hattı olan bir bölge çizer: ana fonksiyonu içinde olan cihazlar sayfanınkiler yerine onun yapı tanımlayıcılarını alır
 Draws a wire between two connection points, e.g. -K1:A1 to -S1:14 (#id:pin for ambiguous ones, the name for potentials, 1, 2… for points without designation)	İki bağlantı noktası arasına tel çizer, ör. -K1:A1 ile -S1:14 arası (belirsiz olanlar için #id:pin, potansiyeller için ad, tanımı olmayan noktalar için 1, 2…)
 Draws a wire through two or more points	İki veya daha fazla noktadan geçen bir tel çizer
@@ -508,6 +512,7 @@ Item id	Öğe kimliği
 Item id of the frame	Çerçevenin öğe kimliği
 Item ids	Öğe kimlikleri
 Item numbers	Öğe numaraları
+Items drawn selected, which centre_view shows (in the editor: default the selection)	Seçili olarak çizilen öğeler, centre_view bunları gösterir (düzenleyicide: varsayılan olarak seçim)
 Its name	Adı
 Jumper number	Köprü numarası
 Jumper number (terminals with the same number are bridged); 0 removes it	Köprü numarası (aynı numaralı klemensler köprülenir); 0 kaldırır
@@ -836,6 +841,7 @@ Only meters and generic functions declare pairs of connection points the current
 Only schematic, overview and graphics pages keep a grid size	Yalnızca şema, genel bakış ve grafik sayfaları bir ızgara boyutu tutar
 Only shows the package, no job is recorded	Yalnızca paketi gösterir, iş emri kaydedilmez
 Only shows what would change	Yalnızca nelerin değişeceğini gösterir
+Only the area around the items, in the middle	Yalnızca öğelerin çevresindeki alan, ortada
 Only the items of this kind, e.g. part, symbol or title_block	Yalnızca bu türdeki öğeler, ör. part, symbol veya title_block
 Only the items whose number starts with these segments, e.g. 1.10	Yalnızca numarası bu segmentlerle başlayan öğeler, ör. 1.10
 Only the pages of this work area (list_structure)	Yalnızca bu çalışma alanının sayfaları (list_structure)
@@ -874,6 +880,7 @@ PLC program of the simulation	Simülasyonun PLC programı
 PNG or JPEG file kept in the title block (default: the project logo)	Antette saklanan PNG veya JPEG dosyası (varsayılan: proje logosu)
 PNG or JPEG file of the project logo (cover page, title blocks); empty removes it	Proje logosunun PNG veya JPEG dosyası (kapak sayfası, antetler); boş bırakmak onu kaldırır
 PV arrays on roofs are mounted parallel, tilted or east_west	Çatılardaki PV dizileri parallel, tilted veya east_west olarak monte edilir
+Page (in the editor: default the page shown)	Sayfa (düzenleyicide: varsayılan olarak gösterilen sayfa)
 Page (svg: required, dxf, dwg: default all pages)	Sayfa (svg: zorunlu, dxf, dwg: varsayılan tüm sayfalar)
 Page macro name	Sayfa makrosu adı
 Page macro that generates its schematic	Şemasını oluşturan sayfa makrosu
@@ -996,9 +1003,9 @@ Puts a device of the schematic into an enclosure (on the mounting plate, on a ra
 Puts a drawing of another trade, given as DXF text, under a page or a level as a reference drawing (the tool add_reference_drawing reads it from a DXF or DWG file)	DXF metni olarak verilen başka bir disiplinin çizimini referans çizimi olarak bir sayfanın veya seviyenin altına koyar (add_reference_drawing aracı bunu bir DXF veya DWG dosyasından okur)
 Puts a piece of furniture into a room for the lighting calculation: a box that shades the light and reflects it (desk, shelf, partition, machine), with the size of its kind unless another is given; list_lighting shows the furniture of a room	Aydınlatma hesaplaması için bir odaya bir mobilya parçası yerleştirir: ışığı gölgeleyen ve yansıtan bir kutu (desk, shelf, partition, machine); başka bir boyut verilmezse türünün boyutunda; list_lighting bir odanın mobilyasını gösterir
 Puts a socket outlet, switch, light, heating element, junction box or device connection box for a protective device into a room at a point of the plant (a ceiling light on the ceiling there, anything else on the nearest wall at its mounting height; outside the room on the outside of its nearest wall) and into the schematic: a new device on the installation page of the circuit with a cable from the device before it or from the device given; without a protective device only into the room (data and antenna outlets, smoke alarms)	Bir koruma cihazı için bir prizi, anahtarı, armatürü, ısıtıcı elemanı, buatı veya cihaz bağlantı kutusunu tesisin bir noktasında bir odaya (tavan armatürü oradaki tavana, diğer her şey montaj yüksekliğinde en yakın duvara; odanın dışında en yakın duvarının dış yüzüne) ve şemaya yerleştirir: devrenin tesisat sayfasında önceki cihazdan veya belirtilen cihazdan gelen bir kabloyla yeni bir cihaz; koruma cihazı olmadan yalnızca odaya (veri ve anten prizleri, duman dedektörleri)
-Quantity (default 1)	Miktar (varsayılan 1)
 Puts an observer into a room: someone whose glare from the luminaires is rated (UGR), at a place, with the height of the eyes and a direction of view; a room without observers is rated at assumed seats on a grid that look along both axes of the room	Bir odaya bir gözlemci yerleştirir: armatürlerden kamaşması değerlendirilen (UGR) biri; bir yerde, göz yüksekliği ve bakış yönüyle; gözlemcisi olmayan bir oda, odanın her iki ekseni boyunca bakan, ızgara üzerindeki varsayılan oturma yerlerinde değerlendirilir
 Puts the smallest regular field of luminaires of a part that reaches the illuminance asked for (see estimate_luminaires) on the ceiling of a room, in place of the luminaires that hang there; gives the field and the items placed	Bir parçanın istenen aydınlık şiddetine ulaşan en küçük düzenli armatür alanını (bkz. estimate_luminaires) bir odanın tavanına, orada asılı armatürlerin yerine yerleştirir; alanı ve yerleştirilen öğeleri verir
+Quantity (default 1)	Miktar (varsayılan 1)
 Quantity per end (default 1)	Uç başına miktar (varsayılan 1)
 R/X ratio of the supply impedance	Besleme empedansının R/X oranı
 Rack number	Raf numarası
@@ -1107,6 +1114,7 @@ Segment {} already exists	{} segmenti zaten var
 Segments not to use, comma separated	Kullanılmayacak segmentler, virgülle ayrılmış
 Selective up to this short-circuit current in kA (0: not given)	kA cinsinden bu kısa devre akımına kadar seçici (0: verilmemiş)
 Selectivity and back-up protection of device pairs from the manufacturers' tables, by part number; adds, replaces or removes an entry	Üretici tablolarından cihaz çiftlerinin seçicilik ve yedek koruması, parça numarasına göre; bir giriş ekler, değiştirir veya kaldırır
+Sends symbols, texts, pictures and shapes to the back of the others of their kind	Sembolleri, metinleri, resimleri ve şekilleri kendi türündeki diğerlerinin arkasına gönderir
 Separator: semicolon, comma or tab	Ayırıcı: semicolon, comma veya tab
 Sets a setting for the project; the project level wins over user, workstation and company (settings of this computer such as project.reopen_last_project excepted)	Proje için bir ayar belirler; proje düzeyi kullanıcı, iş istasyonu ve şirket düzeylerinden önce gelir (project.reopen_last_project gibi bu bilgisayarın ayarları hariç)
 Sets how cross references are shown (only the given settings) and shows the settings	Çapraz referansların nasıl gösterileceğini ayarlar (yalnızca verilen ayarlar) ve ayarları gösterir
@@ -1293,6 +1301,7 @@ The connection points of symbol {} ({}) are not those of a function of part {} (
 The copies would leave the page	Kopyalar sayfanın dışına çıkar
 The counters this computer kept for the project, by client number	Bu bilgisayarın proje için tuttuğu sayaçlar, istemci numarasına göre
 The counting step must be at least 1	Sayma adımı en az 1 olmalıdır
+The cross references (default: shown)	Çapraz referanslar (varsayılan: gösterilir)
 The cycle time has to be between 1 and 10000 ms	Çevrim süresi 1 ile 10000 ms arasında olmalıdır
 The devices do not fit onto rail {}	Cihazlar {} rayına sığmıyor
 The drawing as DXF text	DXF metni olarak çizim

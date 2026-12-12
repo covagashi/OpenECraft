@@ -35,7 +35,9 @@ the tools change it in memory until save_project writes it, undo / redo revert s
 pub const EDITOR_INSTRUCTIONS: &str = concat!(
     "You are the AI assistant of OpenECraft, an electrical CAE (schematic) editor. The user has a project open in \
 the editor and sees every change of the tools at once; get_selection tells which page the user looks at and what is \
-selected there, show_items shows pages and items to the user. ",
+selected there, show_items shows pages and items to the user, open_page opens a page by name, device or position, \
+set_selection selects items or a device on it and preview draws it as SVG (black and white, centred, with invisible \
+objects, without cross references). ",
     drawing!()
 );
 
@@ -501,18 +503,32 @@ impl Host for ProjectHost<'_> {
 }
 
 /// Tools of the editor around those of the project: what the user looks at.
-const EDITOR_TOOLS: [(&str, &str, &[Param]); 2] = [
+const EDITOR_TOOLS: [(&str, &str, &[Param]); 4] = [
     ("get_selection", "The page the user looks at in the editor and the items selected on it (ids, symbols, device tags)", &[]),
     (
         "show_items",
         "Shows a page in the editor and selects items on it, so that the user sees them",
         &[param("page", Kind::Str, "Page as list_pages names it (full name or name)"), optional("ids", Kind::Ids, "Items to select (ids of get_page)")],
     ),
+    (
+        "open_page",
+        "Opens a page in the editor, named by one of page, device or position; the selection is cleared",
+        &[
+            optional("page", Kind::Str, "Page as list_pages names it (full name or name)"),
+            optional("device", Kind::Str, "Device tag (e.g. -K1): the page of its main function"),
+            optional("position", Kind::Int, "Number of the page in the order of list_pages, from 1"),
+        ],
+    ),
+    (
+        "set_selection",
+        "Selects items on the page open in the editor: by ids, or every function of a device there; neither clears the selection",
+        &[optional("ids", Kind::Ids, "Items to select (ids of get_page)"), optional("tag", Kind::Str, "Device tag (e.g. -K1)")],
+    ),
 ];
 
 /// The tools offered by the assistant of the editor.
 pub fn editor_offer() -> Offer {
-    Offer::new(["core", "get_selection", "show_items"].map(String::from).to_vec())
+    Offer::new(["core", "get_selection", "show_items", "open_page", "set_selection", "preview"].map(String::from).to_vec())
 }
 
 /// The tools of the open project in the editor: those of [`ProjectHost`] and what the
@@ -529,6 +545,55 @@ pub struct EditorHost<'a> {
 impl<'a> EditorHost<'a> {
     pub fn new(plugins: &'a Plugins, work: &'a mut dyn Workspace, page: usize, selection: Vec<u64>) -> EditorHost<'a> {
         EditorHost { project: ProjectHost::new(plugins, work), page, selection, show: None }
+    }
+
+    /// Shows `page` with `ids` selected; the next calls see them.
+    fn show(&mut self, page: usize, ids: Vec<u64>) -> Value {
+        let result = selection_json(self.project.work.project(), page, &ids);
+        (self.page, self.selection) = (page, ids.clone());
+        self.show = Some((page, ids));
+        result
+    }
+}
+
+fn editor_params(name: &str) -> &'static [Param] {
+    EDITOR_TOOLS.iter().find(|(n, ..)| *n == name).map_or(&[], |t| t.2)
+}
+
+/// The page `open_page` opens: by name, by the main function of a device or by position.
+fn page_to_open(prj: &Project, a: &Args) -> Result<usize, String> {
+    match (a.str("page"), a.str("device"), a.int("position")) {
+        (Some(page), None, None) => openecraft_api::builtin::common::page_index(prj, page),
+        (None, Some(tag), None) => {
+            let index = openecraft_core::index::Index::build(prj);
+            let main = index.devices.get(tag).and_then(|d| d.mains.first()).map(|l| l.page);
+            main.or_else(|| prj.pages.iter().position(|pg| pg.symbols.iter().any(|s| s.tag == tag))).ok_or_else(|| format!("No device {tag} is placed"))
+        }
+        (None, None, Some(n)) => usize::try_from(n).ok().filter(|n| (1..=prj.pages.len()).contains(n)).map(|n| n - 1).ok_or_else(|| format!("No page at position {n}: the project has {} pages", prj.pages.len())),
+        _ => Err("open_page needs one of page, device or position".into()),
+    }
+}
+
+/// The items `set_selection` selects on the page `page`: `ids`, or every function of the device `tag`.
+fn items_to_select(prj: &Project, page: usize, a: &Args) -> Result<Vec<u64>, String> {
+    let pg = prj.pages.get(page).ok_or("No page is open")?;
+    match a.str("tag") {
+        Some(_) if a.0.contains_key("ids") => Err("set_selection takes ids or tag, not both".into()),
+        Some(tag) => {
+            let ids: Vec<u64> = pg.symbols.iter().filter(|s| s.tag == tag).map(|s| s.id).collect();
+            if ids.is_empty() {
+                return Err(format!("Device {tag} has no function on page {}: open_page with device opens the page of its main function", openecraft_core::structure::page_full_name(pg)));
+            }
+            Ok(ids)
+        }
+        None => {
+            let all = openecraft_core::ops::all_ids(pg);
+            let ids = a.ids("ids");
+            match ids.iter().find(|id| !all.contains(id)) {
+                Some(id) => Err(format!("No item with id {id} on page {}", openecraft_core::structure::page_full_name(pg))),
+                None => Ok(ids),
+            }
+        }
     }
 }
 
@@ -574,14 +639,32 @@ impl Host for EditorHost<'_> {
         match name {
             "get_selection" => Ok(selection_json(self.project.work.project(), self.page, &self.selection)),
             "show_items" => {
-                params::check(EDITOR_TOOLS[1].2, args)?;
+                params::check(editor_params(name), args)?;
                 let a = Args(args);
-                let prj = self.project.work.project();
-                let page = openecraft_api::builtin::common::page_index(prj, a.req("page"))?;
-                let ids = a.ids("ids");
-                let result = selection_json(prj, page, &ids);
-                self.show = Some((page, ids));
-                Ok(result)
+                let page = openecraft_api::builtin::common::page_index(self.project.work.project(), a.req("page"))?;
+                Ok(self.show(page, a.ids("ids")))
+            }
+            "open_page" => {
+                params::check(editor_params(name), args)?;
+                let page = page_to_open(self.project.work.project(), &Args(args))?;
+                Ok(self.show(page, Vec::new()))
+            }
+            "set_selection" => {
+                params::check(editor_params(name), args)?;
+                let ids = items_to_select(self.project.work.project(), self.page, &Args(args))?;
+                Ok(self.show(self.page, ids))
+            }
+            // The page shown and its selection unless others are named.
+            "preview" => {
+                let mut args = args.clone();
+                if !args.contains_key("page") {
+                    let pg = self.project.work.project().pages.get(self.page).ok_or("No page is open")?;
+                    args.insert("page".into(), openecraft_core::structure::page_full_name(pg).into());
+                }
+                if !args.contains_key("ids") && args.get("page").and_then(Value::as_str).is_some_and(|p| openecraft_api::builtin::common::page_index(self.project.work.project(), p) == Ok(self.page)) {
+                    args.insert("ids".into(), json!(self.selection));
+                }
+                self.project.call(name, &args)
             }
             _ if !self.tools().iter().any(|t| t.name == name) => Err(missing(self, name)),
             _ => self.project.call(name, args),

@@ -343,6 +343,7 @@ Boundary	Межа
 Boxes	Коробки
 Breaking capacity against the short-circuit current at each protective device of the mains, disconnection at the lowest fault current at the end of its circuit, short-circuit withstand of the cables and selectivity with the device upstream.	Відключна здатність щодо струму короткого замикання на кожному захисному пристрої мережі, вимкнення за найменшого струму замикання в кінці його кола, стійкість кабелів до короткого замикання та селективність із пристроєм, розташованим вище за схемою.
 Bridge: four wires; the connection comes in at one side and goes to the three others, the opposite side first	Міст: чотири проводи; з'єднання надходить з одного боку і йде до трьох інших, спочатку до протилежного
+Bring to front	На передній план
 Brings the windows of the panes onto the monitor of the main window (after a monitor was disconnected)	Переносить вікна панелей на монітор головного вікна (після від'єднання монітора)
 Build {}	Збірка {}
 Building {} added with a level at ground level	Будівлю {} додано з поверхом на рівні землі
@@ -869,6 +870,8 @@ Drawing area {} x {} mm, column width {} mm	Область креслення {}
 Drawing as new page	Креслення як нова сторінка
 Drawn as a connection dot; the routing stays	Малюється як точка з'єднання; маршрут зберігається
 Drawn form	Накреслена форма
+Draws the selected symbols, texts, pictures and shapes over the others of their kind	Малює виділені символи, тексти, зображення та фігури поверх інших того ж виду
+Draws the selected symbols, texts, pictures and shapes under the others of their kind	Малює виділені символи, тексти, зображення та фігури під іншими того ж виду
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	Відображає колодку з клемами та перемичками, кабелі з жилами або мідні шини для цеху замість таблиці; стовпці форми не використовуються
 Draws the symbol larger or smaller; its texts keep their size and connected wires follow	Малює символ більшим або меншим; його тексти зберігають розмір, під'єднані проводи слідують за ним
 Drilling list (CSV)	Список отворів (CSV)
@@ -2510,6 +2513,7 @@ Selective up to (kA)	Селективний до (kA)
 Selectivity and back-up protection of device pairs as tested by the manufacturer, by part number. They replace the estimate from the time-current curves.	Селективність і резервний захист пар пристроїв, перевірені виробником, за номером виробу. Вони замінюють оцінку за час-струмовими характеристиками.
 Semicolon	Крапка з комою
 Send	Надіслати
+Send to back	На задній план
 Separator	Сепаратор
 Separator text	Текст-роздільник
 Server URL	URL-адреса сервера

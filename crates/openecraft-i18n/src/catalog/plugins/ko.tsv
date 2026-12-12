@@ -43,8 +43,8 @@ Adds an air-termination rod on the roofs of a building, joined to its air-termin
 Adds an earth electrode to a building: a foundation earth electrode in the foundation slab of its lowest level along the outer walls in meshes, a ring earth electrode in the soil round its walls, or an earth rod; its material goes into the bill of materials	건물에 접지극을 추가합니다: 최하층 기초 슬래브에 외벽을 따라 메시로 설치하는 기초 접지극, 벽 주위 토양의 환상 접지극 또는 접지봉이며, 그 자재는 자재 명세서에 들어갑니다
 Adds an enclosure: of a system in one of its sizes (or a custom size), or from an enclosure part	외함을 추가합니다: 시스템의 크기(또는 사용자 지정 크기) 중 하나 또는 외함 부품에서
 Adds an equipotential bonding conductor between two bonding points (main earthing terminal, enclosures, conductive outlines, metal carriers)	두 본딩 지점(주 접지 단자, 외함, 도전성 외곽선, 금속 케이블 지지대) 사이에 등전위 본딩 도체를 추가합니다
-Adds an image (e.g. the company logo) to a title block of the project; without a file it shows the project logo	프로젝트의 표제란에 이미지(예: 회사 로고)를 추가합니다. 파일이 없으면 프로젝트 로고를 표시합니다
 Adds an escape route to the level of a room for the emergency lighting: its centre line from its start to the exit, through rooms and doors; calculate_emergency_lighting gives its light in emergency operation	비상 조명을 위해 방이 있는 레벨에 피난 경로를 추가합니다: 시작점에서 출구까지 방과 도어를 지나는 중심선. calculate_emergency_lighting이 비상 운전 시의 빛을 알려 줍니다
+Adds an image (e.g. the company logo) to a title block of the project; without a file it shows the project logo	프로젝트의 표제란에 이미지(예: 회사 로고)를 추가합니다. 파일이 없으면 프로젝트 로고를 표시합니다
 Adds an installation plan page for every level with rooms that has none yet; the pages are drawn from the rooms, and what is dragged on them moves in the layout	방이 있고 아직 페이지가 없는 층마다 설치 평면도 페이지를 추가합니다. 페이지는 방에서 그려지며 페이지에서 끌면 레이아웃 공간에서 이동합니다
 Adds or changes a labeling scheme of the project, removes it, or selects the scheme used for the marking export	프로젝트의 라벨링 스키마를 추가, 변경 또는 제거하거나 마킹 내보내기에 사용할 스키마를 선택합니다
 Adds or changes a machine of the project (a built-in machine of the same id is replaced) or removes it	프로젝트의 기계를 추가 또는 변경하거나(ID가 같은 기본 제공 기계는 대체됨) 제거합니다
@@ -66,6 +66,7 @@ Also properties without a value	값이 없는 속성도 포함
 Also remove entries the project no longer uses	프로젝트에서 더 이상 사용하지 않는 항목도 제거
 Also renumber terminal strips, plugs and PLC cards	단자대, 플러그 및 PLC 카드의 번호도 다시 매기기
 Also renumber wires with a fixed number	고정 번호가 있는 전선도 번호 다시 지정
+Also the items of layers that are not printed	인쇄되지 않는 레이어의 항목도
 Altitude of the site in m	설치 장소의 고도(m)
 Ambient temperature of the conductors in °C	도체의 주위 온도(°C)
 An object without a value of its own takes the value of the innermost region that contains it and has one	자체 값이 없는 개체는 그것을 포함하고 값이 있는 가장 안쪽 영역의 값을 받습니다
@@ -98,9 +99,11 @@ Bend radius of tubes as a multiple of the diameter	직경의 배수로 나타낸
 Bend radius of wires as a multiple of the diameter	직경의 배수로 나타낸 전선 굽힘 반경
 Bends between the segments: angle, e for edgewise, r<radius>, e.g. 90; -90 e; 45 r10	구간 사이의 굽힘: 각도, e는 에지와이즈, r<반경>(예: 90; -90 e; 45 r10)
 Between page and column (default .)	페이지와 열 사이(기본값 .)
+Black on white, as printed in black and white	흰색 위에 검은색, 단색 인쇄처럼
 Bonding point	본딩 지점
 Border around the text	텍스트 주위 테두리
 Both classes are needed	두 클래스가 모두 필요합니다
+Brings symbols, texts, pictures and shapes to the front of the others of their kind	기호, 텍스트, 그림, 도형을 같은 종류의 다른 항목 앞으로 가져옵니다
 Building (location, e.g. +B1); without building and roof: a freestanding array on the plot	건물 (위치, 예: +B1); 건물과 지붕이 없으면: 부지의 지상형 어레이
 Building (location, e.g. +B1); without it: all buildings	건물(위치, 예: +B1). 지정하지 않으면 모든 건물
 Buildings of the plant with levels, shafts, stairs and roofs with PV arrays, earth electrodes and lightning protection, rooms on the levels and links between buildings	설비의 건물: 층, 샤프트, 계단, 태양광 어레이가 있는 지붕, 접지극과 피뢰, 층의 방, 건물 간 연결
@@ -310,6 +313,7 @@ Draw wires in their colour	전선을 해당 색상으로 그리기
 Draw wires to the connection points facing its free arms	비어 있는 가지를 마주하는 접속점까지 연결선을 그립니다
 Drawing scale: real length per millimetre on the page, e.g. 50 for 1 : 50 (sizes of shapes, new dimensions)	도면 배율: 페이지의 밀리미터당 실제 길이(예: 1 : 50은 50, 도형 크기와 새 치수)
 Draws a circuit from a description on a new page	설명에 따라 새 페이지에 회로를 그립니다
+Draws a page as SVG as its preview shows it: in black and white, centred on items, with the items of layers that are not printed, without cross references	미리 보기에 표시되는 대로 페이지를 SVG로 그립니다: 단색, 항목 중심, 인쇄되지 않는 레이어의 항목 포함, 상호 참조 없음
 Draws a region with an outline of any shape: the devices whose main function lies in it take its structure identifiers instead of the page's	임의 모양의 윤곽을 가진 영역을 그립니다. 주 기능이 그 안에 있는 장치는 페이지 대신 그 구조 식별자를 받습니다
 Draws a wire between two connection points, e.g. -K1:A1 to -S1:14 (#id:pin for ambiguous ones, the name for potentials, 1, 2… for points without designation)	두 연결 지점 사이에 전선을 그립니다(예: -K1:A1에서 -S1:14로). 모호한 경우 #id:pin, 전위는 이름, 명칭 없는 지점은 1, 2…
 Draws a wire through two or more points	두 개 이상의 점을 지나는 전선을 그립니다
@@ -504,6 +508,7 @@ Item id	항목 ID
 Item id of the frame	프레임의 항목 ID
 Item ids	항목 ID
 Item numbers	항목 번호
+Items drawn selected, which centre_view shows (in the editor: default the selection)	선택된 상태로 그려지는 항목, centre_view가 표시합니다(편집기에서: 기본값은 선택 항목)
 Its name	이름
 Jumper number	점퍼 번호
 Jumper number (terminals with the same number are bridged); 0 removes it	점퍼 번호(번호가 같은 단자는 서로 연결됨). 0이면 제거
@@ -828,6 +833,7 @@ Only meters and generic functions declare pairs of connection points the current
 Only schematic, overview and graphics pages keep a grid size	회로도, 개요 및 그래픽 페이지만 그리드 크기를 유지합니다
 Only shows the package, no job is recorded	패키지만 표시하고 작업은 기록하지 않음
 Only shows what would change	변경될 내용만 표시
+Only the area around the items, in the middle	항목 주변 영역만, 가운데에
 Only the items of this kind, e.g. part, symbol or title_block	이 종류의 항목만 (예: part, symbol 또는 title_block)
 Only the items whose number starts with these segments, e.g. 1.10	번호가 이 세그먼트로 시작하는 항목만, 예: 1.10
 Only the pages of this work area (list_structure)	이 작업 영역의 페이지만(list_structure)
@@ -866,6 +872,7 @@ PLC program of the simulation	시뮬레이션의 PLC 프로그램
 PNG or JPEG file kept in the title block (default: the project logo)	표제란에 저장되는 PNG 또는 JPEG 파일(기본값: 프로젝트 로고)
 PNG or JPEG file of the project logo (cover page, title blocks); empty removes it	프로젝트 로고의 PNG 또는 JPEG 파일(표지, 표제란). 비워 두면 제거됩니다
 PV arrays on roofs are mounted parallel, tilted or east_west	지붕의 태양광 어레이는 parallel, tilted 또는 east_west로 설치됩니다
+Page (in the editor: default the page shown)	페이지(편집기에서: 기본값은 표시된 페이지)
 Page (svg: required, dxf, dwg: default all pages)	페이지(svg: 필수, dxf, dwg: 기본값 모든 페이지)
 Page macro name	페이지 매크로 이름
 Page macro that generates its schematic	회로도를 생성하는 페이지 매크로
@@ -987,9 +994,9 @@ Puts a device of the schematic into an enclosure (on the mounting plate, on a ra
 Puts a drawing of another trade, given as DXF text, under a page or a level as a reference drawing (the tool add_reference_drawing reads it from a DXF or DWG file)	다른 공종의 도면을 DXF 텍스트로 주어 페이지 또는 층 아래에 참조 도면으로 놓습니다(add_reference_drawing 도구는 DXF 또는 DWG 파일에서 읽습니다)
 Puts a piece of furniture into a room for the lighting calculation: a box that shades the light and reflects it (desk, shelf, partition, machine), with the size of its kind unless another is given; list_lighting shows the furniture of a room	조명 계산을 위해 방에 가구를 놓습니다: 빛을 가리고 반사하는 상자(책상, 선반, 칸막이, 기계)이며, 다른 크기를 지정하지 않으면 해당 종류의 크기를 따릅니다. list_lighting이 방의 가구를 보여 줍니다
 Puts a socket outlet, switch, light, heating element, junction box or device connection box for a protective device into a room at a point of the plant (a ceiling light on the ceiling there, anything else on the nearest wall at its mounting height; outside the room on the outside of its nearest wall) and into the schematic: a new device on the installation page of the circuit with a cable from the device before it or from the device given; without a protective device only into the room (data and antenna outlets, smoke alarms)	보호 장치용 콘센트, 스위치, 조명, 발열체, 정션 박스 또는 기기 연결 박스를 설비의 한 지점에서 방에 배치하고(천장 조명은 그곳 천장에, 나머지는 설치 높이에서 가장 가까운 벽에, 방 밖에서는 가장 가까운 벽의 바깥쪽에) 회로도에도 추가합니다: 회로의 설비 페이지에 앞의 장치 또는 지정한 장치에서 오는 케이블과 함께 새 장치를 만듭니다. 보호 장치 없이는 방에만 배치합니다(데이터 및 안테나 콘센트, 연기 감지기)
-Quantity (default 1)	수량(기본값 1)
 Puts an observer into a room: someone whose glare from the luminaires is rated (UGR), at a place, with the height of the eyes and a direction of view; a room without observers is rated at assumed seats on a grid that look along both axes of the room	관찰자를 방에 놓습니다: 조명기구의 눈부심(UGR)을 평가하는 사람으로, 위치, 눈의 높이, 시선 방향을 가집니다. 관찰자가 없는 방은 방의 두 축을 바라보는 그리드상의 가정한 좌석에서 평가됩니다
 Puts the smallest regular field of luminaires of a part that reaches the illuminance asked for (see estimate_luminaires) on the ceiling of a room, in place of the luminaires that hang there; gives the field and the items placed	요구 조도에 도달하는 부품의 가장 작은 규칙적 조명기구 배열(estimate_luminaires 참조)을 방 천장에, 그곳에 매달린 조명기구를 대신해 놓습니다. 배열과 배치된 항목을 제공합니다
+Quantity (default 1)	수량(기본값 1)
 Quantity per end (default 1)	끝당 수량(기본값 1)
 R/X ratio of the supply impedance	전원 임피던스의 R/X 비
 Rack number	랙 번호
@@ -1097,6 +1104,7 @@ Segment {} already exists	세그먼트 {}이(가) 이미 있습니다
 Segments not to use, comma separated	사용하지 않을 구간(쉼표로 구분)
 Selective up to this short-circuit current in kA (0: not given)	이 단락 전류(kA)까지 선택 차단(0: 지정 안 됨)
 Selectivity and back-up protection of device pairs from the manufacturers' tables, by part number; adds, replaces or removes an entry	부품 번호별 제조업체 표에 따른 장치 쌍의 선택 차단 및 백업 보호. 항목을 추가, 대체 또는 제거합니다
+Sends symbols, texts, pictures and shapes to the back of the others of their kind	기호, 텍스트, 그림, 도형을 같은 종류의 다른 항목 뒤로 보냅니다
 Separator: semicolon, comma or tab	구분 기호: semicolon, comma 또는 tab
 Sets a setting for the project; the project level wins over user, workstation and company (settings of this computer such as project.reopen_last_project excepted)	프로젝트의 설정을 지정합니다. 프로젝트 수준이 사용자, 워크스테이션, 회사보다 우선합니다 (project.reopen_last_project 같은 이 컴퓨터의 설정 제외)
 Sets how cross references are shown (only the given settings) and shows the settings	상호 참조 표시 방식을 설정하고(지정한 설정만) 설정을 표시합니다
@@ -1281,6 +1289,7 @@ The configuration (JSON)	구성(JSON)
 The connection points of symbol {} ({}) are not those of a function of part {} ({})	기호 {}의 연결점({})이 부품 {}의 어떤 기능의 연결점과도 일치하지 않습니다({})
 The copies would leave the page	복사본이 페이지 밖으로 나갑니다
 The counting step must be at least 1	번호 증가 단계는 1 이상이어야 합니다
+The cross references (default: shown)	상호 참조(기본값: 표시)
 The cycle time has to be between 1 and 10000 ms	사이클 타임은 1에서 10000 ms 사이여야 합니다
 The devices do not fit onto rail {}	장치가 레일 {}에 맞지 않습니다
 The drawing as DXF text	DXF 텍스트로서의 도면

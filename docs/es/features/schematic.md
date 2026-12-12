@@ -351,7 +351,9 @@ campo de coordenadas en la barra de estado (`x y` desde el punto base o `@dx dy`
 (bordes o centros), *Distribuir* (uniformemente, en horizontal o en vertical), *Mover la
 selección…* y *Copia múltiple…* (n copias a una distancia fija, identificadores y
 números de borne nuevos); los extremos de hilo unidos siguen. Comandos: `align_items`,
-`distribute_items`, `copy_items`.
+`distribute_items`, `copy_items`. *Inicio › Traer al frente* y *Enviar al fondo* dibujan
+los símbolos, textos, imágenes y formas seleccionados sobre o debajo de los demás de su
+tipo (comandos `bring_to_front`, `send_to_back`).
 
 **Coordenadas** (*Edición › Coordenadas*): *Introducir coordenadas…* (F8) abre una
 pequeña ventana mientras una herramienta de colocar o dibujar, o *Fijar punto base*,

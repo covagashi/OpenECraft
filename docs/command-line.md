@@ -450,7 +450,13 @@ run without asking* is on; each is one undo step. The editor offers the tools
 of the project, here and to its built-in *AI assistant*, also `undo` and `redo` of the agent's
 own steps in the editor's history (never over a step of the user or an edit still open), `assign_part` (parts of the project
 and the built-in catalog), `table_get`, `project_info`, `set_project_info` and
-`add_title_block_image`; it reads and writes no files for the agent. The tools it leaves to the
+`add_title_block_image`; it reads and writes no files for the agent. It also steers the editor:
+`open_page` opens a page by name, by device (the page of its main function) or by position,
+`set_selection` selects items or the functions of a device on it, `get_selection` and `show_items`
+tell and show what the user looks at, and `preview` draws the page as SVG with the options
+`black_white`, `centre_view` (around the selection), `invisible_objects` (layers that are not
+printed) and `cross_references` (`false` leaves them out); the server on a project file offers
+`preview` too, with `page`. The tools it leaves to the
 server on a project file (`new_project`, `open_project`, `save_project`, the `parts_…` and
 `vault_…` tools and those that read files) are named by `find_tools` and `describe_tool` with
 why: the project is opened and saved in the editor. `mcp --attach` passes the messages of

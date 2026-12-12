@@ -158,6 +158,8 @@ impl App {
             }
             (Changed { project: host.project.changed, undone: host.project.undone }, host.show.take())
         };
+        // What the tools showed is applied after this frame: the next calls see it already.
+        let mut view = show.clone().unwrap_or((page, selection));
         self.assistant_changed(ctx, changed, show);
         let busy = self.assistant.agent.busy();
         if !busy && self.assistant.running {
@@ -165,8 +167,8 @@ impl App {
             self.session.commit(true);
             self.assistant.keep_chat();
         }
-        self.endpoint_frame(ctx, &selection);
-        self.program_frame(ctx, &selection);
+        self.endpoint_frame(ctx, &mut view);
+        self.program_frame(ctx, &mut view);
     }
 
     /// The tools changed the project or want to show something.
@@ -189,7 +191,7 @@ impl App {
 
     /// The messages of agents through the endpoint: changes wait for the user unless
     /// they are allowed.
-    fn endpoint_frame(&mut self, ctx: &egui::Context, selection: &[u64]) {
+    fn endpoint_frame(&mut self, ctx: &egui::Context, view: &mut (usize, Vec<u64>)) {
         let incoming = self.assistant.endpoint.as_ref().map(|e| e.poll()).unwrap_or_default();
         for inc in incoming {
             let asks = mcp::called(&inc.message).and_then(|(tool, args)| {
@@ -204,7 +206,7 @@ impl App {
                     self.show_pane(Pane::Tool(ToolPane::Assistant));
                     self.notify(ctx, tr("An AI agent asks to change the project: see the AI assistant."));
                 }
-                None => self.answer_external(ctx, inc, selection),
+                None => self.answer_external(ctx, inc, view),
             }
         }
     }
@@ -216,7 +218,7 @@ impl App {
 
     /// The calls of the agent program running a request: changes as those of the
     /// assistant (never in Ask mode, otherwise once allowed).
-    fn program_frame(&mut self, ctx: &egui::Context, selection: &[u64]) {
+    fn program_frame(&mut self, ctx: &egui::Context, view: &mut (usize, Vec<u64>)) {
         let incoming = self.assistant.program_endpoint.as_ref().map(|e| e.poll()).unwrap_or_default();
         for inc in incoming {
             let change = mcp::called(&inc.message).and_then(|(tool, args)| {
@@ -230,21 +232,24 @@ impl App {
                 Some((tool, args)) if !(a.settings.approvals.everything || a.settings.approvals.always.contains(&tool) || a.agent.allowed(&tool)) => {
                     self.assistant.program_waiting.push_back(External { incoming: inc, tool, args });
                 }
-                _ => self.answer_external(ctx, inc, selection),
+                _ => self.answer_external(ctx, inc, view),
             }
         }
     }
 
-    fn answer_external(&mut self, ctx: &egui::Context, inc: openecraft_assistant::endpoint::Incoming, selection: &[u64]) {
+    /// Answers the call of an agent on the page and selection of `view`, which follows what the call showed.
+    fn answer_external(&mut self, ctx: &egui::Context, inc: openecraft_assistant::endpoint::Incoming, view: &mut (usize, Vec<u64>)) {
         let busy = self.input_busy(ctx);
         let (reply, changed, show) = {
-            let page = self.session.page;
             let mut work = Tools(&mut self.session, busy);
-            let mut host = EditorHost::new(&self.plugins, &mut work, page, selection.to_vec());
+            let mut host = EditorHost::new(&self.plugins, &mut work, view.0, view.1.clone());
             let reply = mcp::handle(&mut host, &editor_offer(), &inc.message);
             (reply, Changed { project: host.project.changed, undone: host.project.undone }, host.show.take())
         };
         inc.answer(reply);
+        if let Some(shown) = &show {
+            *view = shown.clone();
+        }
         self.assistant_changed(ctx, changed, show);
     }
 
@@ -599,8 +604,8 @@ impl App {
             }
             Allow::Once => {}
         }
-        let selection: Vec<u64> = self.editor.selection.iter().copied().collect();
-        self.answer_external(ctx, e.incoming, &selection);
+        let mut view = (self.session.page, self.editor.selection.iter().copied().collect());
+        self.answer_external(ctx, e.incoming, &mut view);
     }
 
     fn decide_external(&mut self, ctx: &egui::Context, allow: Allow) {
@@ -618,8 +623,8 @@ impl App {
             }
             Allow::Once => {}
         }
-        let selection: Vec<u64> = self.editor.selection.iter().copied().collect();
-        self.answer_external(ctx, e.incoming, &selection);
+        let mut view = (self.session.page, self.editor.selection.iter().copied().collect());
+        self.answer_external(ctx, e.incoming, &mut view);
     }
 
     fn assistant_input(&mut self, ui: &mut egui::Ui) {

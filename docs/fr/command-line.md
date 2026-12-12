@@ -499,7 +499,13 @@ les outils du projet, ici et à son *Assistant IA* intégré, aussi `undo` et `r
 de l'agent dans l'historique de l'éditeur (jamais par-dessus une étape de l'utilisateur ou une
 modification encore ouverte), `assign_part` (articles du
 projet et du catalogue intégré), `table_get`, `project_info`, `set_project_info` et
-`add_title_block_image` ; il ne lit et n'écrit aucun fichier pour l'agent. Les outils qu'il laisse
+`add_title_block_image` ; il ne lit et n'écrit aucun fichier pour l'agent. Il pilote aussi
+l'éditeur : `open_page` ouvre une page par nom, par appareil (la page de sa fonction principale)
+ou par position, `set_selection` sélectionne des éléments ou les fonctions d'un appareil sur
+celle-ci, `get_selection` et `show_items` disent et montrent ce que l'utilisateur regarde, et
+`preview` dessine la page en SVG avec les options `black_white`, `centre_view` (autour de la
+sélection), `invisible_objects` (calques non imprimés) et `cross_references` (`false` les
+omet) ; le serveur sur un fichier de projet offre aussi `preview`, avec `page`. Les outils qu'il laisse
 au serveur sur un fichier de projet (`new_project`, `open_project`, `save_project`, les outils
 `parts_…` et `vault_…` et ceux qui lisent des fichiers) sont nommés par `find_tools` et
 `describe_tool` avec la raison : le projet s'ouvre et s'enregistre dans l'éditeur. `mcp --attach` transmet
