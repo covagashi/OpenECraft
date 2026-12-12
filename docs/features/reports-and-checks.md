@@ -215,7 +215,8 @@ the cable definitions of a cable) or `ids` (objects), `entire_project` (the whol
 whatever the scope), `completed_only` (only the accepted messages: those still found stay,
 those of the scope no longer found are listed as `resolved`) and `scheme` (a check scheme
 file or its JSON for this run only). A local check that has an entry for some pages
-(`readability`) is computed only for the pages of the scope; every other check runs whole and
+(`readability`) is computed only for the pages of the scope;
+every other check runs whole and
 keeps its messages on the pages or objects of the scope,
 so a message without a page is only part of a run of the whole project.
 
