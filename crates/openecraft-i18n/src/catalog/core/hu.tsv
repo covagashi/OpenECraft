@@ -2549,6 +2549,7 @@ yellow	sárga
 {} (set on another wire of this connection)	{} (az összeköttetés egy másik vezetékén beállítva)
 {} ({}) is not connected to the equipotential bonding	{} ({}) nincs bekötve a potenciálkiegyenlítésbe
 {} and {} are not selective	{} és {} nem szelektív
+{} and {} join more than one connection	{} és {} több kapcsolatot is összeköt
 {} busbar systems have no short-circuit withstand data	{} gyűjtősínrendszernek nincs zárlatállósági adata
 {} cannot be changed	{} nem módosítható
 {} cannot be removed	{} nem távolítható el
@@ -2600,6 +2601,7 @@ yellow	sárga
 {} is not a busbar machine	{} nem sínmegmunkáló gép
 {} is not a column of the report	{} nem oszlopa a jelentésnek
 {} is not a column of the scheme	{} nem oszlopa a sémának
+{} is not a connection point, e.g. -K1:13	{} nem csatlakozási pont, pl. -K1:13
 {} is not a name	{} nem név
 {} is not a number	A(z) {} nem szám
 {} is not a property of {}	{} nem tulajdonsága ennek: {}

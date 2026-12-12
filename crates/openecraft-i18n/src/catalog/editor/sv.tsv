@@ -1224,7 +1224,7 @@ How fast the time of the simulation runs: slower to watch relays and timers	Hur 
 How the leaf opens: hinged at its left or right edge (seen from inside the room), into or out of the room, or sliding along the wall	Hur bladet öppnas: gångjärn i vänster eller höger kant (sett inifrån rummet), in i eller ut ur rummet, eller skjutbart längs väggen
 How the wire is terminated at this end; by default as chosen for the connection point or its device, otherwise as the layout sets ferrules	Hur ledaren avslutas i denna ände; som standard som valt för anslutningspunkten eller dess enhet, annars enligt layoutens inställning för ändhylsor
 How thick the outer walls of the room are: the openings of its windows are as deep and hide part of the sky	Hur tjocka rummets ytterväggar är: fönstrens öppningar är lika djupa och skymmer en del av himlen
-How wires jump over the wires they cross, how T-connections are marked and whether moved items route their connections anew	Hur ledningar hoppar över ledningarna de korsar, hur T-förbindelser markeras och om flyttade objekt får sina förbindelser dragna på nytt
+How wires jump over the wires they cross, how T-connections are marked, which end of a connection is its source and whether moved items route their connections anew	Hur ledningar hoppar över ledningarna de korsar, hur T-förbindelser markeras, vilken ände av en förbindelse som är dess källa och om flyttade objekt får sina förbindelser dragna på nytt
 IP / bus address	IP- / bussadress
 ISO 639-1 language code	Språkkod enligt ISO 639-1
 Identifiers	Beteckningar

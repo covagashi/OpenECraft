@@ -447,7 +447,9 @@ mehr Leitungen behält ihren Punkt immer, damit sie nie wie eine Kreuzung aussie
 Einstellung wird mit dem Projekt und in Einstellungsschemata gespeichert und gilt für die
 Zeichenfläche und den PDF-, SVG- und DXF-Export gleichermaßen. Befehlszeile / MCP:
 `wire_settings` (`jump`: none, arc, bridge, gap; `jump_wire`: vertical, horizontal;
-`tee`: dot, large_dot, none; `reroute`).
+`tee`: dot, large_dot, none; `reroute`; `source_by`: placement, tag_order). Derselbe
+Dialog legt fest, welches Ende einer Verbindung ihre Quelle ist ([Quelle und
+Ziel](connections.md#quelle-und-ziel)).
 
 Eine Leitung, die am Anschluss eines Betriebsmittels endet, gehört zu diesem Anschluss:
 Eine Leitung, die über den Anschluss hinwegläuft, ist dort nicht verbunden (keine

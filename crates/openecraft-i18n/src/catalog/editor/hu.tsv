@@ -1224,7 +1224,7 @@ How fast the time of the simulation runs: slower to watch relays and timers	Mily
 How the leaf opens: hinged at its left or right edge (seen from inside the room), into or out of the room, or sliding along the wall	Hogyan nyílik a szárny: a bal vagy jobb élén zsanérral (a helyiség belsejéből nézve), a helyiség felé vagy kifelé, vagy a fal mentén tolva
 How the wire is terminated at this end; by default as chosen for the connection point or its device, otherwise as the layout sets ferrules	Hogyan van a vezeték ezen a végén lezárva; alapértelmezés szerint a csatlakozási ponthoz vagy eszközéhez választott módon, egyébként az elrendezés érvéghüvely-beállítása szerint
 How thick the outer walls of the room are: the openings of its windows are as deep and hide part of the sky	Milyen vastagok a helyiség külső falai: ablakainak nyílásai ilyen mélyek, és eltakarják az ég egy részét
-How wires jump over the wires they cross, how T-connections are marked and whether moved items route their connections anew	Hogyan ugorják át a vezetékek az általuk keresztezett vezetékeket, hogyan jelölik a T-csatlakozásokat, és újravezetik-e az áthelyezett elemek a kapcsolataikat
+How wires jump over the wires they cross, how T-connections are marked, which end of a connection is its source and whether moved items route their connections anew	Hogyan ugorják át a vezetékek az általuk keresztezett vezetékeket, hogyan jelölik a T-csatlakozásokat, a kapcsolat melyik vége a forrása, és újravezetik-e az áthelyezett elemek a kapcsolataikat
 IP / bus address	IP- / buszcím
 ISO 639-1 language code	ISO 639-1 szerinti nyelvkód
 Identifiers	Azonosítók

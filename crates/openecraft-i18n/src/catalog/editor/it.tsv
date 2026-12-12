@@ -72,8 +72,8 @@ A cable gland for every cable that leaves an enclosure and finds no free gland t
 A cable of the bus type for every connection without cable	Un cavo del tipo di bus per ogni collegamento senza cavo
 A cable that leaves an enclosure and finds no free gland gets one of its size: in the roof for a device in the room, in the bottom for the field or a cabinet hanging on the wall	Un cavo che esce da un armadio e non trova un pressacavo libero ne riceve uno della sua misura: sul tetto per un dispositivo nel locale, sul fondo per il campo o un armadio appeso alla parete
 A changed code makes the scheme the project's own; a project template passes it on. Devices keep their tags until they are renamed.	Un codice modificato rende lo schema quello proprio del progetto; un modello di progetto lo trasmette. I dispositivi mantengono la loro sigla finché non vengono rinominati.
-A connection point set as source or target is that end of each of its connections, whatever the project option says	Un punto di connessione impostato come origine o destinazione è quell'estremità di ciascuna delle sue connessioni, qualunque sia l'opzione del progetto
-A connection point set as source or target wins; Exchange source and target on a wire turns one connection round.	Un punto di connessione impostato come origine o destinazione prevale; Scambia origine e destinazione su un filo inverte una connessione.
+A connection point set as source or target is that end of each of its connections, whatever the project option says	Un punto di connessione impostato come fonte o destinazione è quell'estremità di ciascuna delle sue connessioni, qualunque sia l'opzione del progetto
+A connection point set as source or target wins; Exchange source and target on a wire turns one connection round.	Un punto di connessione impostato come fonte o destinazione prevale; Scambia fonte e destinazione su un filo inverte una connessione.
 A conveyor: direct-on-line motor starter with control circuit and PLC inputs and outputs.	Un nastro trasportatore: avviamento diretto di un motore con circuito di comando e ingressi e uscite PLC.
 A copy with a new ID is a project of its own; one that keeps the ID goes on as the same project.	Una copia con un nuovo ID è un progetto a sé; una che mantiene l'ID prosegue come lo stesso progetto.
 A cutout of the same size at the same place in the neighbour's side wall: together they are a cable passage	Un'apertura delle stesse dimensioni nello stesso punto della parete laterale del vicino: insieme formano un passaggio cavi
@@ -960,7 +960,7 @@ Example projects	Progetti di esempio
 Example: {}	Esempio: {}
 Exchange log	Registro di scambio
 Exchange parts with a global parts database (openecraft-parts-server) or read the EPLAN Data Portal	Scambia articoli con un database articoli globale (openecraft-parts-server) o leggi l'EPLAN Data Portal
-Exchange source and target	Scambia origine e destinazione
+Exchange source and target	Scambia fonte e destinazione
 Exchange with ERP, PDM, PLM, ECAD, MCAD, procurement and wiring machines	Scambio con ERP, PDM, PLM, ECAD, MCAD, acquisti e macchine per la lavorazione dei conduttori
 Explain the selected items and how they are connected.	Spiega gli elementi selezionati e come sono collegati.
 Explain this message of the project check and how to fix it: {}	Spiega questo messaggio della verifica del progetto e come risolverlo: {}
@@ -1224,7 +1224,7 @@ How fast the time of the simulation runs: slower to watch relays and timers	Velo
 How the leaf opens: hinged at its left or right edge (seen from inside the room), into or out of the room, or sliding along the wall	Come si apre l'anta: cerniere sul bordo sinistro o destro (visto dall'interno del locale), verso l'interno o l'esterno del locale, o scorrevole lungo la parete
 How the wire is terminated at this end; by default as chosen for the connection point or its device, otherwise as the layout sets ferrules	Come il filo è terminato a questa estremità; per impostazione predefinita come scelto per il punto di connessione o il suo dispositivo, altrimenti secondo l'impostazione dei puntalini del layout
 How thick the outer walls of the room are: the openings of its windows are as deep and hide part of the sky	Lo spessore delle pareti esterne del locale: le aperture delle sue finestre hanno questa profondità e nascondono una parte del cielo
-How wires jump over the wires they cross, how T-connections are marked and whether moved items route their connections anew	Come i fili saltano sopra i fili che incrociano, come sono contrassegnate le giunzioni a T e se gli elementi spostati ritracciano i loro collegamenti
+How wires jump over the wires they cross, how T-connections are marked, which end of a connection is its source and whether moved items route their connections anew	Come i fili saltano sopra i fili che incrociano, come sono contrassegnate le giunzioni a T, quale estremità di una connessione è la sua fonte e se gli elementi spostati ritracciano i loro collegamenti
 IP / bus address	Indirizzo IP / bus
 ISO 639-1 language code	Codice lingua ISO 639-1
 Identifiers	Identificatori
@@ -2657,10 +2657,10 @@ Sort by designation	Ordina per designazione
 Sort order	Ordinamento
 Sort pages by designation	Ordina pagine per designazione
 Sorts the pages within their sections by their designation: the levels of the page tree and the order of the document kinds (structure management)	Ordina le pagine all'interno delle loro sezioni per designazione: i livelli dell'albero delle pagine e l'ordine dei tipi di documento (gestione strutture)
-Source and target	Origine e destinazione
-Source and target of connections	Origine e destinazione delle connessioni
+Source and target	Fonte e destinazione
+Source and target of connections	Fonte e destinazione delle connessioni
 Source language	Lingua di origine
-Source or target	Origine o destinazione
+Source or target	Fonte o destinazione
 Space	Barra spaziatrice
 Space behind the door that devices must keep free (door-mounted devices, handles)	Spazio dietro la porta che i dispositivi devono lasciare libero (dispositivi montati sulla porta, maniglie)
 Space kept free of routes, or for one class only: click two corners	Spazio lasciato libero da percorsi o riservato a una sola classe: fai clic su due angoli
@@ -3083,7 +3083,7 @@ Turn on when the window has a black edge and clicks land beside the mouse pointe
 Turn the 3D view to the point	Orientare la vista 3D verso il punto
 Turns forward	Ruota in marcia avanti
 Turns in reverse	Ruota in marcia indietro
-Turns the connection of the selected wire round: its source becomes the target; the terminations stay at their connection points	Inverte la connessione del filo selezionato: l'origine diventa la destinazione; le terminazioni restano ai loro punti di connessione
+Turns the connection of the selected wire round: its source becomes the target; the terminations stay at their connection points	Inverte la connessione del filo selezionato: la fonte diventa la destinazione; le terminazioni restano ai loro punti di connessione
 Twin ferrules where two wires share a connection point	Puntalini doppi dove due conduttori condividono un punto di connessione
 Two fingers	Due dita
 Two leaves, each hinged at its outer edge; devices on the door go with the leaf under their middle	Due ante, ciascuna incernierata sul suo bordo esterno; i dispositivi sulla porta seguono l'anta sotto il loro centro

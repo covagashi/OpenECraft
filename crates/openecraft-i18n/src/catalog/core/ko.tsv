@@ -2470,6 +2470,7 @@ yellow	노랑
 {} (set on another wire of this connection)	{}(이 연결의 다른 전선에 설정됨)
 {} ({}) is not connected to the equipotential bonding	{}({})이(가) 등전위 본딩에 연결되어 있지 않습니다
 {} and {} are not selective	{}와(과) {}이(가) 선택 차단되지 않습니다
+{} and {} join more than one connection	{}와 {}은(는) 둘 이상의 연결에 해당합니다
 {} cannot be changed	{}은(는) 변경할 수 없습니다
 {} cannot be removed	{}을(를) 제거할 수 없습니다
 {} cannot be renamed	{}의 이름을 바꿀 수 없습니다
@@ -2518,6 +2519,7 @@ yellow	노랑
 {} is not a busbar machine	{}은(는) 부스바 가공기가 아닙니다
 {} is not a column of the report	{}은(는) 보고서의 열이 아닙니다
 {} is not a column of the scheme	{}은(는) 스키마의 열이 아닙니다
+{} is not a connection point, e.g. -K1:13	{}은(는) 연결점이 아닙니다. 예: -K1:13
 {} is not a name	{}은(는) 이름이 아닙니다
 {} is not a number	{}은(는) 숫자가 아닙니다
 {} is not a property of {}	{}은(는) {}의 속성이 아닙니다

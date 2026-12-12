@@ -2548,6 +2548,7 @@ yellow	sarı
 {} (set on another wire of this connection)	{} (bu bağlantının başka bir telinde ayarlanmış)
 {} ({}) is not connected to the equipotential bonding	{} ({}) eş potansiyel kuşaklamaya bağlı değil
 {} and {} are not selective	{} ve {} seçici değil
+{} and {} join more than one connection	{} ile {} birden fazla bağlantıyı birleştiriyor
 {} busbar systems have no short-circuit withstand data	{} bara sisteminin kısa devre dayanım verisi yok
 {} cannot be changed	{} değiştirilemez
 {} cannot be removed	{} kaldırılamaz
@@ -2599,6 +2600,7 @@ yellow	sarı
 {} is not a busbar machine	{} bir bara işleme makinesi değil
 {} is not a column of the report	{} raporun bir sütunu değil
 {} is not a column of the scheme	{} düzenin bir sütunu değil
+{} is not a connection point, e.g. -K1:13	{} bir bağlantı noktası değil, ör. -K1:13
 {} is not a name	{} bir ad değil
 {} is not a number	{} bir sayı değil
 {} is not a property of {}	{0}, {1} öğesinin bir özelliği değil

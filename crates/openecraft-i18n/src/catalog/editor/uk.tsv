@@ -1223,7 +1223,7 @@ How fast the time of the simulation runs: slower to watch relays and timers	Шв
 How the leaf opens: hinged at its left or right edge (seen from inside the room), into or out of the room, or sliding along the wall	Як відчиняється стулка: петлі біля лівого чи правого краю (вигляд зсередини приміщення), всередину чи назовні приміщення, або зсувається вздовж стіни
 How the wire is terminated at this end; by default as chosen for the connection point or its device, otherwise as the layout sets ferrules	Як провід оконцьовано на цьому кінці; за замовчуванням як вибрано для точки підключення або її пристрою, інакше за налаштуванням наконечників компонування
 How thick the outer walls of the room are: the openings of its windows are as deep and hide part of the sky	Яка товщина зовнішніх стін приміщення: отвори його вікон мають таку глибину та закривають частину неба
-How wires jump over the wires they cross, how T-connections are marked and whether moved items route their connections anew	Як проводи перескакують через проводи, які вони перетинають, як позначаються T-з'єднання та чи прокладаються з'єднання переміщених елементів заново
+How wires jump over the wires they cross, how T-connections are marked, which end of a connection is its source and whether moved items route their connections anew	Як проводи перескакують через проводи, які вони перетинають, як позначаються T-з'єднання, який кінець з'єднання є його джерелом та чи прокладаються з'єднання переміщених елементів заново
 IP / bus address	IP-адреса / адреса на шині
 ISO 639-1 language code	Код мови ISO 639-1
 Identifiers	Позначення

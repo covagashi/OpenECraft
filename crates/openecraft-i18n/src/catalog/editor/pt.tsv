@@ -1224,7 +1224,7 @@ How fast the time of the simulation runs: slower to watch relays and timers	Velo
 How the leaf opens: hinged at its left or right edge (seen from inside the room), into or out of the room, or sliding along the wall	Como a folha abre: dobradiças na borda esquerda ou direita (vista de dentro do ambiente), para dentro ou para fora do ambiente, ou de correr ao longo da parede
 How the wire is terminated at this end; by default as chosen for the connection point or its device, otherwise as the layout sets ferrules	Como o fio é terminado nesta ponta; por padrão como escolhido para o ponto de conexão ou seu dispositivo, senão conforme a configuração de terminais tubulares do layout
 How thick the outer walls of the room are: the openings of its windows are as deep and hide part of the sky	Qual a espessura das paredes externas da sala: as aberturas de suas janelas têm a mesma profundidade e ocultam parte do céu
-How wires jump over the wires they cross, how T-connections are marked and whether moved items route their connections anew	Como os fios saltam sobre os fios que cruzam, como as junções em T são marcadas e se os itens movidos retraçam suas conexões
+How wires jump over the wires they cross, how T-connections are marked, which end of a connection is its source and whether moved items route their connections anew	Como os fios saltam sobre os fios que cruzam, como as junções em T são marcadas, qual extremidade de uma conexão é sua origem e se os itens movidos retraçam suas conexões
 IP / bus address	Endereço IP / de barramento
 ISO 639-1 language code	Código de idioma ISO 639-1
 Identifiers	Identificadores

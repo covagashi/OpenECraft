@@ -2551,6 +2551,7 @@ yellow	keltainen
 {} (set on another wire of this connection)	{} (asetettu tämän yhteyden toiseen johtoon)
 {} ({}) is not connected to the equipotential bonding	{} ({}) ei ole liitetty potentiaalintasaukseen
 {} and {} are not selective	{} ja {} eivät ole selektiivisiä
+{} and {} join more than one connection	{} ja {} yhdistävät useamman kuin yhden liitännän
 {} busbar systems have no short-circuit withstand data	{} kiskojärjestelmällä ei ole oikosulkukestoisuuden tietoja
 {} cannot be changed	Kohdetta {} ei voi muuttaa
 {} cannot be removed	Kohdetta {} ei voi poistaa
@@ -2602,6 +2603,7 @@ yellow	keltainen
 {} is not a busbar machine	{} ei ole kiskontyöstökone
 {} is not a column of the report	{} ei ole raportin sarake
 {} is not a column of the scheme	{} ei ole skeeman sarake
+{} is not a connection point, e.g. -K1:13	{} ei ole liitäntäpiste, esim. -K1:13
 {} is not a name	{} ei ole nimi
 {} is not a number	{} ei ole luku
 {} is not a property of {}	{} ei ole kohteen {} ominaisuus

@@ -2549,6 +2549,7 @@ yellow	giallo
 {} (set on another wire of this connection)	{} (impostato su un altro conduttore di questo collegamento)
 {} ({}) is not connected to the equipotential bonding	{} ({}) non è collegato al collegamento equipotenziale
 {} and {} are not selective	{} e {} non sono selettivi
+{} and {} join more than one connection	{} e {} uniscono più di una connessione
 {} busbar systems have no short-circuit withstand data	{} sistemi di sbarre non hanno dati di tenuta al cortocircuito
 {} cannot be changed	{} non può essere modificato
 {} cannot be removed	{} non può essere rimosso
@@ -2600,6 +2601,7 @@ yellow	giallo
 {} is not a busbar machine	{} non è una macchina per la lavorazione delle barre
 {} is not a column of the report	{} non è una colonna del report
 {} is not a column of the scheme	{} non è una colonna dello schema
+{} is not a connection point, e.g. -K1:13	{} non è un punto di connessione, ad es. -K1:13
 {} is not a name	{} non è un nome
 {} is not a number	{} non è un numero
 {} is not a property of {}	{} non è una proprietà di {}

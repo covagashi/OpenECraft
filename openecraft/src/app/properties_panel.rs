@@ -1058,9 +1058,6 @@ fn grid_edits(object: &properties::Object, edits: Vec<properties_ui::GridEdit>) 
         .collect()
 }
 
-#[cfg(test)]
-mod tests;
-
 /// The end each connection point of `pins` presets.
 fn pin_ends_field(ui: &mut egui::Ui, id: u64, pins: &[String], ends: &mut std::collections::BTreeMap<usize, ConnectionEnd>) {
     let title = |end: Option<ConnectionEnd>| match end {
@@ -1086,3 +1083,6 @@ fn pin_ends_field(ui: &mut egui::Ui, id: u64, pins: &[String], ends: &mut std::c
         }
     });
 }
+
+#[cfg(test)]
+mod tests;

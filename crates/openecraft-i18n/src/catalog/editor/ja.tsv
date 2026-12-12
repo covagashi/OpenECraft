@@ -71,8 +71,8 @@ A cable gland for every cable that leaves an enclosure and finds no free gland t
 A cable of the bus type for every connection without cable	ケーブルのない接続ごとにバスタイプのケーブルを作成
 A cable that leaves an enclosure and finds no free gland gets one of its size: in the roof for a device in the room, in the bottom for the field or a cabinet hanging on the wall	盤から出て空いているグランドが見つからないケーブルは、そのサイズのグランドを得ます：室内の機器には天井面、フィールドまたは壁掛けの盤には底面
 A changed code makes the scheme the project's own; a project template passes it on. Devices keep their tags until they are renamed.	コードを変更すると、スキームはプロジェクト独自のものになります。プロジェクトテンプレートが引き継ぎます。機器は名前を変更するまでタグを保持します。
-A connection point set as source or target is that end of each of its connections, whatever the project option says	ソースまたはターゲットに設定した接続点は、プロジェクトのオプションに関係なく、その各接続のその端になります
-A connection point set as source or target wins; Exchange source and target on a wire turns one connection round.	ソースまたはターゲットに設定した接続点が優先されます。ワイヤーでソースとターゲットを入れ替えると、1つの接続が反転します。
+A connection point set as source or target is that end of each of its connections, whatever the project option says	ソースまたは接続先に設定した接続点は、プロジェクトのオプションに関係なく、その各接続のその端になります
+A connection point set as source or target wins; Exchange source and target on a wire turns one connection round.	ソースまたは接続先に設定した接続点が優先されます。ワイヤーでソースと接続先を入れ替えると、1つの接続が反転します。
 A conveyor: direct-on-line motor starter with control circuit and PLC inputs and outputs.	コンベヤー：制御回路と PLC の入出力を持つモーターの直入れ始動。
 A copy with a new ID is a project of its own; one that keeps the ID goes on as the same project.	新しい ID のコピーは独立したプロジェクトです。ID を保持したコピーは同じプロジェクトとして続きます。
 A cutout of the same size at the same place in the neighbour's side wall: together they are a cable passage	隣のエンクロージャーの側板の同じ位置に同じサイズの切り欠きを追加します。両方でケーブル貫通口になります
@@ -948,7 +948,7 @@ Example projects	サンプルプロジェクト
 Example: {}	例: {}
 Exchange log	交換ログ
 Exchange parts with a global parts database (openecraft-parts-server) or read the EPLAN Data Portal	グローバル部品データベース (openecraft-parts-server) と部品を交換するか、EPLAN Data Portal を読み取ります
-Exchange source and target	ソースとターゲットを入れ替え
+Exchange source and target	ソースと接続先を入れ替え
 Exchange with ERP, PDM, PLM, ECAD, MCAD, procurement and wiring machines	ERP、PDM、PLM、ECAD、MCAD、調達、電線加工機とのデータ交換
 Explain the selected items and how they are connected.	選択した項目と、それらの接続方法を説明してください。
 Explain this message of the project check and how to fix it: {}	プロジェクトチェックのこのメッセージと、その修正方法を説明してください: {}
@@ -1209,7 +1209,7 @@ How fast the time of the simulation runs: slower to watch relays and timers	シ�
 How the leaf opens: hinged at its left or right edge (seen from inside the room), into or out of the room, or sliding along the wall	扉の開き方：左または右の端に吊り元（室内から見て）、室内側または室外側へ開く、または壁に沿って引く
 How the wire is terminated at this end; by default as chosen for the connection point or its device, otherwise as the layout sets ferrules	この端での電線の端末処理。既定では接続点またはその機器に選んだもの、なければレイアウトのフェルール設定に従います
 How thick the outer walls of the room are: the openings of its windows are as deep and hide part of the sky	部屋の外壁の厚さ: その窓の開口部も同じ深さで、空の一部を隠します
-How wires jump over the wires they cross, how T-connections are marked and whether moved items route their connections anew	配線が交差する配線をどのように越えるか、T 接続をどのように示すか、移動した項目の接続を再配線するか
+How wires jump over the wires they cross, how T-connections are marked, which end of a connection is its source and whether moved items route their connections anew	配線が交差する配線をどのように越えるか、T 接続をどのように示すか、接続のどちらの端をソースにするか、移動した項目の接続を再配線するか
 IP / bus address	IP / バスアドレス
 ISO 639-1 language code	ISO 639-1 言語コード
 Identifiers	識別子
@@ -2615,10 +2615,10 @@ Sort by designation	名称で並べ替え
 Sort order	並べ替え順
 Sort pages by designation	ページを識別子順に並べ替え
 Sorts the pages within their sections by their designation: the levels of the page tree and the order of the document kinds (structure management)	セクション内でページを識別子順に並べ替えます: ページツリーのレベルと文書種別の順序 (構造管理)
-Source and target	ソースとターゲット
-Source and target of connections	接続のソースとターゲット
+Source and target	ソースと接続先
+Source and target of connections	接続のソースと接続先
 Source language	ソース言語
-Source or target	ソースまたはターゲット
+Source or target	ソースまたは接続先
 Space	Space
 Space behind the door that devices must keep free (door-mounted devices, handles)	扉の裏側でデバイスが空けておく必要がある空間 (扉取付機器、ハンドル)
 Space kept free of routes, or for one class only: click two corners	ルートを通さない、または 1 つのクラス専用の空間: 2 つのコーナーをクリック
@@ -3039,7 +3039,7 @@ Turn on when the window has a black edge and clicks land beside the mouse pointe
 Turn the 3D view to the point	3D ビューをその点に向ける
 Turns forward	正転中
 Turns in reverse	逆転中
-Turns the connection of the selected wire round: its source becomes the target; the terminations stay at their connection points	選択したワイヤーの接続を反転します。ソースがターゲットになり、端末処理は接続点に残ります
+Turns the connection of the selected wire round: its source becomes the target; the terminations stay at their connection points	選択したワイヤーの接続を反転します。ソースが接続先になり、端末処理は接続点に残ります
 Twin ferrules where two wires share a connection point	2本の電線が接続ポイントを共有する場合はツインフェルール
 Two fingers	2 本指
 Two leaves, each hinged at its outer edge; devices on the door go with the leaf under their middle	2 枚の扉板、それぞれ外側の端にヒンジ。扉上の機器は中心の下にある扉板と一緒に動きます

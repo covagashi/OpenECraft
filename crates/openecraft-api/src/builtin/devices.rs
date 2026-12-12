@@ -273,6 +273,8 @@ fn rename_device(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         return Err(problem);
     }
     ops::rename_device(prj, old, new);
+    // By tag order a renamed end may come first now: its route turns round with it.
+    openecraft_core::netlist::ends::align_routes(prj);
     Ok(json!({ "old": old, "new": new }))
     })
 }

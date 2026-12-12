@@ -71,8 +71,8 @@ A cable gland for every cable that leaves an enclosure and finds no free gland t
 A cable of the bus type for every connection without cable	为每个没有电缆的连接创建一根总线类型的电缆
 A cable that leaves an enclosure and finds no free gland gets one of its size: in the roof for a device in the room, in the bottom for the field or a cabinet hanging on the wall	离开机柜且找不到空闲密封接头的电缆会获得一个与其尺寸相符的密封接头：房间内的设备装在顶部，现场设备或挂墙机柜装在底部
 A changed code makes the scheme the project's own; a project template passes it on. Devices keep their tags until they are renamed.	更改代码后，方案成为项目自己的方案；项目模板会将其传递下去。设备在重命名之前保留其标签。
-A connection point set as source or target is that end of each of its connections, whatever the project option says	设为源或目标的连接点在其每个连接中都是该端，与项目选项无关
-A connection point set as source or target wins; Exchange source and target on a wire turns one connection round.	设为源或目标的连接点优先；在导线上交换源和目标会将一个连接反转。
+A connection point set as source or target is that end of each of its connections, whatever the project option says	设为来源或目标的连接点在其每个连接中都是该端，与项目选项无关
+A connection point set as source or target wins; Exchange source and target on a wire turns one connection round.	设为来源或目标的连接点优先；在导线上交换来源和目标会将一个连接反转。
 A conveyor: direct-on-line motor starter with control circuit and PLC inputs and outputs.	一条输送带：带控制电路和 PLC 输入输出的电机直接启动。
 A copy with a new ID is a project of its own; one that keeps the ID goes on as the same project.	具有新 ID 的副本是独立的项目；保留 ID 的副本作为同一项目继续。
 A cutout of the same size at the same place in the neighbour's side wall: together they are a cable passage	在相邻机柜侧板的相同位置开一个相同大小的孔：两者共同构成电缆过孔
@@ -949,7 +949,7 @@ Example projects	示例项目
 Example: {}	示例：{}
 Exchange log	交换日志
 Exchange parts with a global parts database (openecraft-parts-server) or read the EPLAN Data Portal	与全局部件数据库 (openecraft-parts-server) 交换部件，或读取 EPLAN Data Portal
-Exchange source and target	交换源和目标
+Exchange source and target	交换来源和目标
 Exchange with ERP, PDM, PLM, ECAD, MCAD, procurement and wiring machines	与 ERP、PDM、PLM、ECAD、MCAD、采购和导线加工机交换数据
 Explain the selected items and how they are connected.	请解释所选对象以及它们如何连接。
 Explain this message of the project check and how to fix it: {}	请解释项目检查的这条消息以及如何修复：{}
@@ -1210,7 +1210,7 @@ How fast the time of the simulation runs: slower to watch relays and timers	仿�
 How the leaf opens: hinged at its left or right edge (seen from inside the room), into or out of the room, or sliding along the wall	门扇的开启方式：铰链在左侧或右侧边缘（从房间内看），向房间内或向外开，或沿墙推拉
 How the wire is terminated at this end; by default as chosen for the connection point or its device, otherwise as the layout sets ferrules	导线在此端的端接方式；默认按连接点或其设备的选择，否则按布局的管型端子设置
 How thick the outer walls of the room are: the openings of its windows are as deep and hide part of the sky	房间外墙的厚度：其窗的洞口同样深，并遮挡一部分天空
-How wires jump over the wires they cross, how T-connections are marked and whether moved items route their connections anew	导线如何跳过所交叉的导线、T 形连接如何标记，以及移动的项目是否重新布线其连接
+How wires jump over the wires they cross, how T-connections are marked, which end of a connection is its source and whether moved items route their connections anew	导线如何跳过所交叉的导线、T 形连接如何标记、连接的哪一端为来源，以及移动的项目是否重新布线其连接
 IP / bus address	IP / 总线地址
 ISO 639-1 language code	ISO 639-1 语言代码
 Identifiers	标识符
@@ -2615,10 +2615,10 @@ Sort by designation	按标识排序
 Sort order	排序顺序
 Sort pages by designation	按标识对页排序
 Sorts the pages within their sections by their designation: the levels of the page tree and the order of the document kinds (structure management)	在各分节内按标识对页排序：页树的层级和文档类型的顺序（结构标识符管理）
-Source and target	源和目标
-Source and target of connections	连接的源和目标
+Source and target	来源和目标
+Source and target of connections	连接的来源和目标
 Source language	源语言
-Source or target	源或目标
+Source or target	来源或目标
 Space	空格键
 Space behind the door that devices must keep free (door-mounted devices, handles)	柜门后方设备必须保持空出的空间（柜门安装设备、把手）
 Space kept free of routes, or for one class only: click two corners	不允许布线或仅供一个类别使用的空间：单击两个角点
@@ -3039,7 +3039,7 @@ Turn on when the window has a black edge and clicks land beside the mouse pointe
 Turn the 3D view to the point	将 3D 视图转向该点
 Turns forward	正在正转
 Turns in reverse	正在反转
-Turns the connection of the selected wire round: its source becomes the target; the terminations stay at their connection points	反转所选导线的连接：其源变为目标；端接保留在其连接点上
+Turns the connection of the selected wire round: its source becomes the target; the terminations stay at their connection points	反转所选导线的连接：其来源变为目标；端接保留在其连接点上
 Twin ferrules where two wires share a connection point	两根导线共用一个连接点时使用双线管型端子
 Two fingers	双指
 Two leaves, each hinged at its outer edge; devices on the door go with the leaf under their middle	两扇门扇，各自在外侧边缘铰接；门上的设备随其中心下方的门扇一起转动

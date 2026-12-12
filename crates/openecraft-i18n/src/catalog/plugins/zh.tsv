@@ -344,7 +344,7 @@ End brackets and end plates from the tech data of the terminal parts	根据端�
 End holes from the bar end as a multiple of the width	端孔距铜排端部的距离，为宽度的倍数
 End: device tag and connection point, e.g. -S1:14	终点：设备标识符和连接点，例如 -S1:14
 Escape route: its id as calculate_emergency_lighting shows it	疏散路线：其 id，如 calculate_emergency_lighting 所示
-Exchanges source and target of a connection in one step; the terminations and the other data of each end stay with its connection point	一步交换连接的源和目标；每一端的端接和其他数据保留在其连接点上
+Exchanges source and target of a connection in one step; the terminations and the other data of each end stay with its connection point	一步交换连接的来源和目标；每一端的端接和其他数据保留在其连接点上
 Explain a page	解释页
 Explains the circuits and devices of a page	解释页中的回路和设备
 Exports the project in a format of list_exports; binary formats (dwg, jt) need an output file	以 list_exports 中的格式导出项目；二进制格式（dwg、jt）需要输出文件
@@ -962,7 +962,7 @@ Potential name, e.g. L1 or +24V	电位名称，例如 L1 或 +24V
 Potential {} already exists	电位 {} 已存在
 Pre-planning (CSV)	预规划 (CSV)
 Pre-planning (Excel)	预规划 (Excel)
-Presets a connection point of a placed function as the source or the target of its connections; it wins over the project option	将已放置功能的连接点预设为其连接的源或目标；优先于项目选项
+Presets a connection point of a placed function as the source or the target of its connections; it wins over the project option	将已放置功能的连接点预设为其连接的来源或目标；优先于项目选项
 Product (-) the region gives; empty = inherited	区域给出的产品 (-)；空 = 继承
 Product filter (-)	产品筛选 (-)
 Production status	生产状态
@@ -1202,7 +1202,7 @@ Smallest room kept, m² (default 1; kept with the floor plan)	保留的最小房
 Smallest web at cutouts	开孔处最小筋宽
 Smallest web between holes	孔间最小筋宽
 Sorts the pages by their designation within the sections: by the levels of the page tree (all aspects without), the codes of a page aspect in the order of their definition, then by page number	在分节内按标识对页排序：按页树的层级（无层级时按所有方面）、按页方面代码的定义顺序，然后按页码
-Source of a connection: placement (the end placed first) or tag_order (the end whose device tag comes first)	连接的源：placement（先放置的一端）或 tag_order（设备标识在前的一端）
+Source of a connection: placement (the end placed first) or tag_order (the end whose device tag comes first)	连接的来源：placement（先放置的一端）或 tag_order（设备标识在前的一端）
 Spare terminals at the end of the strip	端子排末端的备用端子
 Springback in percent of the angle	回弹量，以角度的百分比表示
 Standards separated by commas, first match wins, e.g. acme, nfpa; empty: General alone; names are written in lower case and hold letters, digits, _ - . only	以逗号分隔的标准，先匹配者优先，如 acme, nfpa；留空：仅 General；名称以小写书写，仅含字母、数字、_ - .
@@ -1429,7 +1429,7 @@ Unknown shield ends: {}	未知屏蔽端：{}
 Unknown side of a rack: {} (front or rear)	未知的机架侧：{}（front 或 rear）
 Unknown side {} (socket or pin)	未知的侧 {}（socket 或 pin）
 Unknown side: {}	未知方位: {}
-Unknown source rule: {}	未知的源规则：{}
+Unknown source rule: {}	未知的来源规则：{}
 Unknown state: {}	未知状态：{}
 Unknown station kind: {}	未知站类型：{}
 Unknown table: {}	未知表格：{}
@@ -1546,7 +1546,7 @@ project, page:<name>, device:<tag>, function:<symbol id>, cable:<tag> or part:<n
 pvc or xlpe	pvc 或 xlpe
 sequential, page_column, potential or format	sequential, page_column, potential 或 format
 sheet_steel, stainless_steel, aluminium or plastic	sheet_steel、stainless_steel、aluminium 或 plastic
-source, target or none	source（源）、target（目标）或 none（无）
+source, target or none	source（来源）、target（目标）或 none（无）
 text, multiline, integer, number, bool, choice, date, link or quantity (default text)	text, multiline, integer, number, bool, choice, date, link 或 quantity（默认 text）
 tn_s, tn_c, tn_c_s, tt or it	tn_s、tn_c、tn_c_s、tt 或 it
 too long	过长

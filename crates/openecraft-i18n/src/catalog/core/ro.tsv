@@ -2549,6 +2549,7 @@ yellow	galben
 {} (set on another wire of this connection)	{} (setat pe alt conductor al acestei conexiuni)
 {} ({}) is not connected to the equipotential bonding	{} ({}) nu este conectat la legătura echipotențială
 {} and {} are not selective	{} și {} nu sunt selective
+{} and {} join more than one connection	{} și {} unesc mai mult de o conexiune
 {} busbar systems have no short-circuit withstand data	{} sisteme de bare nu au date privind rezistența la scurtcircuit
 {} cannot be changed	{} nu poate fi modificat
 {} cannot be removed	{} nu poate fi eliminat
@@ -2600,6 +2601,7 @@ yellow	galben
 {} is not a busbar machine	{} nu este o mașină de prelucrare a barelor
 {} is not a column of the report	{} nu este o coloană a raportului
 {} is not a column of the scheme	{} nu este o coloană a schemei
+{} is not a connection point, e.g. -K1:13	{} nu este un punct de conexiune, de ex. -K1:13
 {} is not a name	{} nu este un nume
 {} is not a number	{} nu este un număr
 {} is not a property of {}	{} nu este o proprietate a {}

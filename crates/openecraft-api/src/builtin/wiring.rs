@@ -551,6 +551,7 @@ fn set_connection_point_end(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
             Some(end) => s.pin_ends.insert(pin, end),
             None => s.pin_ends.remove(&pin),
         };
+        openecraft_core::netlist::ends::align_routes(prj);
         Ok(json!({ "id": id, "pin": pin, "end": end.map_or("none", ConnectionEnd::key) }))
     })
 }

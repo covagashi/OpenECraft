@@ -317,7 +317,11 @@ impl Open {
                 if !SymbolFields::of(&prj.pages[pi].symbols[si]).same(&before) {
                     return Err(changed().to_string());
                 }
+                let turned = before.pin_ends != after.pin_ends;
                 after.put(&mut prj.pages[pi].symbols[si]);
+                if turned {
+                    openecraft_core::netlist::ends::align_routes(prj);
+                }
             }
             Open::Orient { page, symbol, mirror } => {
                 let (pi, si) = symbol_at(prj, page, symbol)?;

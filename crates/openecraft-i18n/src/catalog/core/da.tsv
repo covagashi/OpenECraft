@@ -2548,6 +2548,7 @@ yellow	gul
 {} (set on another wire of this connection)	{} (angivet på en anden ledning i denne forbindelse)
 {} ({}) is not connected to the equipotential bonding	{} ({}) er ikke tilsluttet potentialudligningen
 {} and {} are not selective	{} og {} er ikke selektive
+{} and {} join more than one connection	{} og {} forbinder mere end én forbindelse
 {} busbar systems have no short-circuit withstand data	{} samleskinnesystemer har ingen data for kortslutningsstyrke
 {} cannot be changed	{} kan ikke ændres
 {} cannot be removed	{} kan ikke fjernes
@@ -2599,6 +2600,7 @@ yellow	gul
 {} is not a busbar machine	{} er ikke en skinnebearbejdningsmaskine
 {} is not a column of the report	{} er ikke en kolonne i rapporten
 {} is not a column of the scheme	{} er ikke en kolonne i skemaet
+{} is not a connection point, e.g. -K1:13	{} er ikke et tilslutningspunkt, f.eks. -K1:13
 {} is not a name	{} er ikke et navn
 {} is not a number	{} er ikke et tal
 {} is not a property of {}	{} er ikke en egenskab for {}

@@ -2461,6 +2461,7 @@ yellow	黄色
 {} (set on another wire of this connection)	{}（在此连接的另一条导线上设置）
 {} ({}) is not connected to the equipotential bonding	{} ({}) 未连接到等电位联结
 {} and {} are not selective	{} 和 {} 不具有选择性
+{} and {} join more than one connection	{} 和 {} 连接了多个连接
 {} cannot be changed	{} 无法更改
 {} cannot be removed	{} 无法删除
 {} cannot be renamed	{} 无法重命名
@@ -2509,6 +2510,7 @@ yellow	黄色
 {} is not a busbar machine	{} 不是母线加工机
 {} is not a column of the report	{} 不是报表的列
 {} is not a column of the scheme	{} 不是方案的列
+{} is not a connection point, e.g. -K1:13	{} 不是连接点，例如 -K1:13
 {} is not a name	{} 不是名称
 {} is not a number	{} 不是数字
 {} is not a property of {}	{} 不是 {} 的属性

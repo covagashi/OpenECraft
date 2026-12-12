@@ -51,13 +51,6 @@ pub fn preset(prj: &Project, p: PinRef) -> Option<ConnectionEnd> {
     prj.pages[p.page].symbols[p.sym].pin_ends.get(&p.pin).copied()
 }
 
-/// The connection between the connection points `a` and `b` (designations, either way
-/// round) as (source, target).
-pub fn of(prj: &Project, a: &str, b: &str) -> Option<[String; 2]> {
-    let (nl, open) = (Netlist::build(prj, true), Netlist::build(prj, false));
-    connections(prj, &nl, &open).iter().map(|c| [pin_designation(prj, c.a), pin_designation(prj, c.b)]).find(|[s, t]| (s == a && t == b) || (s == b && t == a))
-}
-
 /// The connection the wire `wire` of page `page` belongs to: of those running over it the
 /// one with its ends at most ends of the wire, the first of equals.
 pub fn of_wire<'a>(prj: &Project, conns: &'a [Connection], page: usize, wire: u64) -> Option<&'a Connection> {
@@ -75,14 +68,25 @@ pub fn of_wire<'a>(prj: &Project, conns: &'a [Connection], page: usize, wire: u6
 /// Exchanges source and target of the connection between `a` and `b`; the new
 /// (source, target). The data of each end (terminations, harness ends) stays with its
 /// connection point, so it changes roles with it; the route of the wire in the panel
-/// layout is turned round with it.
+/// layout is turned round with it. Both ends are given with their connection point, and
+/// they join one connection only; exchanges of ends that no longer join go.
 pub fn exchange(prj: &mut Project, a: &str, b: &str) -> Result<[String; 2], String> {
     let (a, b) = (a.trim(), b.trim());
-    let [source, target] = of(prj, a, b).ok_or_else(|| openecraft_i18n::tr_fmt!("No connection between {} and {}", a, b))?;
-    prj.layout.connection_sources.retain(|c| !c.joins(a, b));
+    if let Some(bare) = [a, b].into_iter().find(|d| !d.split_once(':').is_some_and(|(t, p)| !t.is_empty() && !p.is_empty())) {
+        return Err(openecraft_i18n::tr_fmt!("{} is not a connection point, e.g. -K1:13", bare));
+    }
+    let (nl, open) = (Netlist::build(prj, true), Netlist::build(prj, false));
+    let ends = |prj: &Project| connections(prj, &nl, &open).iter().map(|c| [pin_designation(prj, c.a), pin_designation(prj, c.b)]).collect::<Vec<_>>();
+    let all = ends(prj);
+    let mut found = all.iter().filter(|[s, t]| (s == a && t == b) || (s == b && t == a));
+    let [source, target] = found.next().cloned().ok_or_else(|| openecraft_i18n::tr_fmt!("No connection between {} and {}", a, b))?;
+    if found.next().is_some() {
+        return Err(openecraft_i18n::tr_fmt!("{} and {} join more than one connection", a, b));
+    }
+    prj.layout.connection_sources.retain(|c| !c.joins(a, b) && all.iter().any(|[s, t]| c.joins(s, t)));
     let (before, after) = (format!("{source}|{target}"), format!("{target}|{source}"));
     let wanted = [target, source];
-    if of(prj, a, b).as_ref() != Some(&wanted) {
+    if !ends(prj).contains(&wanted) {
         let [source, target] = wanted.clone();
         prj.layout.connection_sources.push(ConnectionSource { source, target });
     }
@@ -90,8 +94,31 @@ pub fn exchange(prj: &mut Project, a: &str, b: &str) -> Result<[String; 2], Stri
     Ok(wanted)
 }
 
+/// Keeps the panel layout data of every connection that turned round by another edit (the
+/// source rule, a preset, a renamed device): data keyed `target|source` (see
+/// `routing3d::wire_key`) moves to the key `source|target` of the connection now, its
+/// points turned round. Data already under the key of the connection stays.
+pub fn align_routes(prj: &mut Project) {
+    let l = &prj.layout;
+    if l.frozen.is_empty() && l.controls.is_empty() && l.laying.is_empty() {
+        return;
+    }
+    let (nl, open) = (Netlist::build(prj, true), Netlist::build(prj, false));
+    let keys: Vec<[String; 2]> = connections(prj, &nl, &open).iter().map(|c| {
+        let (s, t) = (pin_designation(prj, c.a), pin_designation(prj, c.b));
+        [format!("{s}|{t}"), format!("{t}|{s}")]
+    }).collect();
+    let now: std::collections::HashSet<&str> = keys.iter().map(|[k, _]| k.as_str()).collect();
+    let held = |l: &crate::model::Layout, k: &str| l.frozen.iter().any(|f| f.key == k) || l.controls.iter().any(|c| c.key == k) || l.laying.contains_key(k);
+    for [key, turned] in &keys {
+        if !now.contains(turned.as_str()) && held(&prj.layout, turned) && !held(&prj.layout, key) {
+            turn_route(&mut prj.layout, turned, key);
+        }
+    }
+}
+
 /// The panel layout data of the wire route keyed `before` (`source|target`, see
-/// `routing3d::wire_key`) under the key `after` of the exchanged connection, its points
+/// `routing3d::wire_key`) under the key `after` of the turned connection, its points
 /// the other way round: frozen route, control points and laying.
 fn turn_route(layout: &mut crate::model::Layout, before: &str, after: &str) {
     for f in layout.frozen.iter_mut().filter(|f| f.key == before) {

@@ -862,7 +862,7 @@ pub static ALL: &[Def] = &[
     d(C::CrossReferences, "cross_references", tr_const!("Cross references…"), I::CrossRef)
         .tip(tr_const!("Format of cross references, structure of the target page, interruption points, contact images")),
     d(C::WireCrossings, "wire_crossings", tr_const!("Wire crossings…"), I::Wire)
-        .tip(tr_const!("How wires jump over the wires they cross, how T-connections are marked and whether moved items route their connections anew")),
+        .tip(tr_const!("How wires jump over the wires they cross, how T-connections are marked, which end of a connection is its source and whether moved items route their connections anew")),
     d(C::ExchangeConnectionEnds, "exchange_source_target", tr_const!("Exchange source and target"), I::Mirror)
         .tip(tr_const!("Turns the connection of the selected wire round: its source becomes the target; the terminations stay at their connection points")),
     d(C::Marking, "marking", tr_const!("Marking…"), I::Marking),

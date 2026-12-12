@@ -2549,6 +2549,7 @@ yellow	жовтий
 {} (set on another wire of this connection)	{} (задано на іншому проводі цього з’єднання)
 {} ({}) is not connected to the equipotential bonding	{} ({}) не підключено до системи вирівнювання потенціалів
 {} and {} are not selective	{} і {} не селективні
+{} and {} join more than one connection	{} і {} з'єднують більше ніж одне з'єднання
 {} busbar systems have no short-circuit withstand data	{} систем збірних шин не мають даних про стійкість до короткого замикання
 {} cannot be changed	{} не можна змінити
 {} cannot be removed	{} не можна вилучити
@@ -2600,6 +2601,7 @@ yellow	жовтий
 {} is not a busbar machine	{} не є верстатом для обробки шин
 {} is not a column of the report	{} не є стовпцем звіту
 {} is not a column of the scheme	{} не є стовпцем схеми
+{} is not a connection point, e.g. -K1:13	{} не є точкою підключення, наприклад -K1:13
 {} is not a name	{} не є іменем
 {} is not a number	{} не є числом
 {} is not a property of {}	{} не є властивістю {}

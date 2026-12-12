@@ -1688,7 +1688,9 @@ fn wire_settings(prj: &mut Project, a: &Args) -> Result<Value, String> {
     }
     if let Some(k) = a.str("source_by") {
         s.source_by = SourceBy::from_key(k).ok_or_else(|| tr_fmt!("Unknown source rule: {}", k))?;
+        openecraft_core::netlist::ends::align_routes(prj);
     }
+    let s = &prj.wire_settings;
     Ok(json!({ "jump": s.jump.key(), "jump_wire": s.jump_wire.key(), "tee": s.tee.key(), "reroute": s.reroute, "warn_moved": warn_moved, "source_by": s.source_by.key() }))
 }
 

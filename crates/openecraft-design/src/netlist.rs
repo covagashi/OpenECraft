@@ -565,8 +565,9 @@ impl Netlist {
 pub struct Connection {
     /// Potential (from the netlist with bridged terminals).
     pub net: String,
-    /// Source and target ([`ends`]).
+    /// The source of the connection ([`ends`]).
     pub a: PinRef,
+    /// The target of the connection ([`ends`]).
     pub b: PinRef,
     pub color: String,
     pub cross_section: String,

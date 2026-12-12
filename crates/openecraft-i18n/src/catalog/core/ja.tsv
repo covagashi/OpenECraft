@@ -2490,6 +2490,7 @@ yellow	黄
 {} (set on another wire of this connection)	{} (この接続の別の電線で設定)
 {} ({}) is not connected to the equipotential bonding	{} ({}) は等電位ボンディングに接続されていません
 {} and {} are not selective	{} と {} は選択遮断されません
+{} and {} join more than one connection	{} と {} は複数の接続を結んでいます
 {} cannot be changed	{} は変更できません
 {} cannot be removed	{} は削除できません
 {} cannot be renamed	{} の名前は変更できません
@@ -2538,6 +2539,7 @@ yellow	黄
 {} is not a busbar machine	{} はブスバー加工機ではありません
 {} is not a column of the report	{} はレポートの列ではありません
 {} is not a column of the scheme	{} はスキームの列ではありません
+{} is not a connection point, e.g. -K1:13	{} は接続点ではありません。例：-K1:13
 {} is not a name	{} は名前ではありません
 {} is not a number	{} は数値ではありません
 {} is not a property of {}	{} は {} のプロパティではありません

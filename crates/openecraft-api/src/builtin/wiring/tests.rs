@@ -437,3 +437,36 @@ fn a_connection_point_preset_and_the_source_rule_are_typed_steps() {
     let ruled = step(&p, &prj, "wire_settings", json!({ "source_by": "tag_order" }), true, &[]);
     assert_eq!(ruled.wire_settings.source_by, openecraft_core::model::SourceBy::TagOrder);
 }
+
+#[test]
+fn the_source_rule_and_a_preset_turn_the_route_of_the_wire_round() {
+    use openecraft_core::geom::p;
+    use openecraft_core::model::routing3d::{ControlPoint, Laying, RouteControl};
+    use openecraft_core::model::{Project, SymbolInst, Wire};
+    let mut prj = Project::default();
+    let def = openecraft_core::symbols::builtin("coil").unwrap();
+    for (x, tag) in [(60.0, "-K2"), (140.0, "-K1")] {
+        let id = prj.new_id();
+        let pins = def.pins.iter().map(|x| x.label.to_string()).collect();
+        prj.pages[0].symbols.push(SymbolInst { id, sym: "coil".into(), pos: p(x, 70.0), tag: tag.into(), pins, ..Default::default() });
+    }
+    let id = prj.new_id();
+    prj.pages[0].wires.push(Wire { id, a: p(60.0, 66.0), b: p(140.0, 66.0), ..Default::default() });
+    let point = |x: f32| ControlPoint { enclosure: 1, at: [x, 0.0, 0.0] };
+    prj.layout.controls.push(RouteControl { key: "-K2:A1|-K1:A1".into(), points: vec![point(1.0), point(2.0)] });
+    prj.layout.laying.insert("-K2:A1|-K1:A1".into(), Laying::Wall);
+    let k1 = prj.pages[0].symbols[1].id;
+    let mut s = with_project(prj);
+    let keys = |s: &Session| {
+        let l = &s.project().unwrap().layout;
+        (l.controls.iter().map(|c| (c.key.clone(), c.points[0].at[0])).collect::<Vec<_>>(), l.laying.keys().cloned().collect::<Vec<_>>())
+    };
+    run(&mut s, "wire_settings", json!({ "source_by": "tag_order" })).unwrap();
+    assert_eq!(keys(&s), (vec![("-K1:A1|-K2:A1".to_string(), 2.0)], vec!["-K1:A1|-K2:A1".to_string()]));
+    run(&mut s, "set_connection_point_end", json!({ "id": k1, "pin": 0, "end": "target" })).unwrap();
+    assert_eq!(keys(&s), (vec![("-K2:A1|-K1:A1".to_string(), 1.0)], vec!["-K2:A1|-K1:A1".to_string()]));
+    run(&mut s, "set_connection_point_end", json!({ "id": k1, "pin": 0, "end": "none" })).unwrap();
+    // Renamed -K3, the device comes second by tag order.
+    run(&mut s, "rename_device", json!({ "tag": "-K1", "new_tag": "-K3" })).unwrap();
+    assert_eq!(keys(&s), (vec![("-K2:A1|-K3:A1".to_string(), 1.0)], vec!["-K2:A1|-K3:A1".to_string()]));
+}

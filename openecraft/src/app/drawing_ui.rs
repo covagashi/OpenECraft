@@ -1190,6 +1190,7 @@ impl App {
         if let Some((old, new, released)) = asked {
             self.ask_next_revision("rename_device", released, move |prj| {
                 ops::rename_device(prj, &old, &new);
+                openecraft_core::netlist::ends::align_routes(prj);
                 Ok(())
             });
         }

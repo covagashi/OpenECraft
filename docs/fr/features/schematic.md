@@ -448,7 +448,9 @@ un croisement. *Liaisons › Croisements de fils…* règle les deux avec un ape
 réglage est enregistré avec le projet et dans les schémas de paramètres et s'applique de
 la même façon à la zone de dessin et à l'export PDF, SVG et DXF. Ligne de commande / MCP :
 `wire_settings` (`jump` : none, arc, bridge, gap ; `jump_wire` : vertical, horizontal ;
-`tee` : dot, large_dot, none ; `reroute`).
+`tee` : dot, large_dot, none ; `reroute` ; `source_by` : placement, tag_order). La même
+boîte de dialogue fixe l'extrémité d'une liaison qui en est la source ([Source et
+cible](connections.md#source-et-cible)).
 
 Un fil qui se termine sur le point de raccordement d'un appareil appartient à ce point :
 un fil qui passe sur ce point n'y est pas connecté (pas de connexion en T, pas de point),

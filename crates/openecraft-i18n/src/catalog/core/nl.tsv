@@ -2550,6 +2550,7 @@ yellow	geel
 {} (set on another wire of this connection)	{} (ingesteld op een andere draad van deze verbinding)
 {} ({}) is not connected to the equipotential bonding	{} ({}) is niet aangesloten op de potentiaalvereffening
 {} and {} are not selective	{} en {} zijn niet selectief
+{} and {} join more than one connection	{} en {} verbinden meer dan één verbinding
 {} busbar systems have no short-circuit withstand data	{} railsystemen hebben geen gegevens over kortsluitvastheid
 {} cannot be changed	{} kan niet worden gewijzigd
 {} cannot be removed	{} kan niet worden verwijderd
@@ -2601,6 +2602,7 @@ yellow	geel
 {} is not a busbar machine	{} is geen railbewerkingsmachine
 {} is not a column of the report	{} is geen kolom van het rapport
 {} is not a column of the scheme	{} is geen kolom van het schema
+{} is not a connection point, e.g. -K1:13	{} is geen aansluitpunt, bijv. -K1:13
 {} is not a name	{} is geen naam
 {} is not a number	{} is geen getal
 {} is not a property of {}	{} is geen eigenschap van {}

@@ -2716,8 +2716,9 @@ pub struct WireSettings {
     /// to review ([`crate::checks`]) instead of reconnecting them with corners.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub warn_moved: bool,
-    /// Which end of a connection is its source where neither a preset on a connection
-    /// point nor an exchange decides (`netlist::ends`).
+    /// Which end of a connection is its source where neither an exchange, a preset on a
+    /// connection point nor the drawing (directed T-junctions, drawn wire targets, cable
+    /// sources) decides: the drawing overrides it (`netlist::ends`).
     #[serde(skip_serializing_if = "is_zero")]
     pub source_by: SourceBy,
 }

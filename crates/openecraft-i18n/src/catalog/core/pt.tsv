@@ -2549,6 +2549,7 @@ yellow	amarelo
 {} (set on another wire of this connection)	{} (definido em outro fio desta conexão)
 {} ({}) is not connected to the equipotential bonding	{} ({}) não está conectado à equipotencialização
 {} and {} are not selective	{} e {} não são seletivos
+{} and {} join more than one connection	{} e {} unem mais de uma conexão
 {} busbar systems have no short-circuit withstand data	{} sistemas de barramento não têm dados de suportabilidade a curto-circuito
 {} cannot be changed	{} não pode ser alterado
 {} cannot be removed	{} não pode ser removido
@@ -2600,6 +2601,7 @@ yellow	amarelo
 {} is not a busbar machine	{} não é uma máquina de processamento de barramentos
 {} is not a column of the report	{} não é uma coluna do relatório
 {} is not a column of the scheme	{} não é uma coluna do esquema
+{} is not a connection point, e.g. -K1:13	{} não é um ponto de conexão, p. ex. -K1:13
 {} is not a name	{} não é um nome
 {} is not a number	{} não é um número
 {} is not a property of {}	{} não é uma propriedade de {}

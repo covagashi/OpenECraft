@@ -2549,6 +2549,7 @@ yellow	žlutá
 {} (set on another wire of this connection)	{} (nastaveno na jiném vodiči tohoto spojení)
 {} ({}) is not connected to the equipotential bonding	{} ({}) není připojeno k ochrannému pospojování
 {} and {} are not selective	{} a {} nejsou selektivní
+{} and {} join more than one connection	{} a {} spojují více než jedno spojení
 {} busbar systems have no short-circuit withstand data	{} přípojnicových systémů nemá údaje o zkratové odolnosti
 {} cannot be changed	{} nelze změnit
 {} cannot be removed	{} nelze odebrat
@@ -2600,6 +2601,7 @@ yellow	žlutá
 {} is not a busbar machine	{} není stroj na zpracování přípojnic
 {} is not a column of the report	{} není sloupec sestavy
 {} is not a column of the scheme	{} není sloupec schématu
+{} is not a connection point, e.g. -K1:13	{} není přípojný bod, např. -K1:13
 {} is not a name	{} není název
 {} is not a number	{} není číslo
 {} is not a property of {}	{} není vlastností {}

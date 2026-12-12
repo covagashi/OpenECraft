@@ -254,8 +254,8 @@ la liste de fils de fabrication avec les terminaisons des deux extrémités et
    liaisons*, `wire_settings --source_by`) : *Par placement* (par défaut, l'extrémité placée
    en premier : page, puis de gauche à droite, de haut en bas) ou *Par ordre des repères*
    (l'extrémité dont le repère avec ses identifiants de structure vient en premier, puis le
-   point de connexion, de sorte que deux fonctions donnent la même source où et quand
-   qu'elles soient dessinées). Les extrémités sans repère gardent le placement.
+   point de connexion, de sorte que deux fonctions donnent la même source quels que
+   soient l'endroit et le moment où elles sont dessinées). Les extrémités sans repère gardent le placement.
 
 ## Numéros de fils
 

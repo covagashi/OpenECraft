@@ -166,3 +166,79 @@ fn exchange_turns_the_route_of_the_wire_round() {
     exchange(&mut prj, "-K1:A1", "-K2:A1").unwrap();
     assert_eq!(prj.layout, before);
 }
+
+/// Two coils `-K2` (left) and `-K1` placed in that order, their wire with a frozen route,
+/// control points and a laying of its own under the key of the connection by placement.
+fn routed() -> Project {
+    use crate::model::routing3d::{ControlPoint, FrozenRoute, Laying, RouteControl};
+    let mut prj = two(["-K2", "-K1"], SourceBy::Placement);
+    let key = "-K2:A1|-K1:A1".to_string();
+    let point = |x: f32| ControlPoint { enclosure: 1, at: [x, 0.0, 0.0] };
+    prj.layout.controls.push(RouteControl { key: key.clone(), points: vec![point(1.0), point(2.0)] });
+    prj.layout.frozen.push(FrozenRoute { key: key.clone(), points: vec![[1.0, 0.0, 0.0], [2.0, 0.0, 0.0]], ..Default::default() });
+    prj.layout.laying.insert(key, Laying::Wall);
+    prj
+}
+
+/// The route data of `routed` under the key of the connection now, its first point at
+/// `first`, and nothing left under another key.
+fn turned(prj: &Project, key: &str, first: f32) {
+    use crate::model::routing3d::Laying;
+    let l = &prj.layout;
+    assert_eq!(ends(prj), pair(key.split('|').next().unwrap(), key.split('|').nth(1).unwrap()));
+    assert_eq!(l.controls.len(), 1);
+    assert_eq!((l.controls[0].key.as_str(), l.controls[0].points[0].at[0]), (key, first));
+    assert_eq!(l.frozen.len(), 1);
+    assert_eq!((l.frozen[0].key.as_str(), l.frozen[0].points[0][0]), (key, first));
+    assert_eq!(l.laying.iter().map(|(k, v)| (k.as_str(), *v)).collect::<Vec<_>>(), vec![(key, Laying::Wall)]);
+}
+
+#[test]
+fn a_changed_source_rule_keeps_the_route_of_the_wire() {
+    let mut prj = routed();
+    prj.wire_settings.source_by = SourceBy::TagOrder;
+    align_routes(&mut prj);
+    turned(&prj, "-K1:A1|-K2:A1", 2.0);
+    // Aligned twice, nothing moves.
+    let once = prj.layout.clone();
+    align_routes(&mut prj);
+    assert_eq!(prj.layout, once);
+}
+
+#[test]
+fn a_preset_keeps_the_route_of_the_wire() {
+    let mut prj = routed();
+    prj.pages[0].symbols[0].pin_ends.insert(0, ConnectionEnd::Target);
+    align_routes(&mut prj);
+    turned(&prj, "-K1:A1|-K2:A1", 2.0);
+}
+
+#[test]
+fn a_rename_under_tag_order_keeps_the_route_of_the_wire() {
+    let mut prj = routed();
+    prj.wire_settings.source_by = SourceBy::TagOrder;
+    align_routes(&mut prj);
+    // -K1 renamed -K3 comes second now: the renamed route turns round with the connection.
+    crate::ops::rename_device(&mut prj, "-K1", "-K3");
+    align_routes(&mut prj);
+    turned(&prj, "-K2:A1|-K3:A1", 1.0);
+}
+
+#[test]
+fn an_exchange_needs_connection_points_of_one_connection() {
+    let mut prj = two(["-K1", "-K2"], SourceBy::Placement);
+    assert!(exchange(&mut prj, "-K1", "-K2:A1").unwrap_err().contains("-K1"));
+    assert!(exchange(&mut prj, ":A1", "-K2:A1").is_err());
+    // A second pair of the same devices: the designations name two connections.
+    let mut twice = two(["-K1", "-K2"], SourceBy::Placement);
+    coil(&mut twice, 60.0, "-K1");
+    twice.pages[0].symbols[2].pos = p(60.0, 170.0);
+    coil(&mut twice, 140.0, "-K2");
+    twice.pages[0].symbols[3].pos = p(140.0, 170.0);
+    wire(&mut twice, p(60.0, 166.0), p(140.0, 166.0));
+    assert!(exchange(&mut twice, "-K1:A1", "-K2:A1").unwrap_err().contains("more than one"));
+    // An exchange of ends that no longer join goes with the next exchange.
+    prj.layout.connection_sources.push(ConnectionSource { source: "-K8:A1".into(), target: "-K9:A1".into() });
+    exchange(&mut prj, "-K1:A1", "-K2:A1").unwrap();
+    assert_eq!(prj.layout.connection_sources, vec![ConnectionSource { source: "-K2:A1".into(), target: "-K1:A1".into() }]);
+}
