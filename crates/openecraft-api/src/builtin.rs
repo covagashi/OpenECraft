@@ -346,7 +346,7 @@ pub const TYPED: &[&str] = &[
     // config, device boxes, devices
     "list_macro_boxes", "get_configuration", "list_device_boxes", "list_devices", "list_accessories", "list_unplaced",
     "set_option", "delete_option", "add_rule", "delete_rule", "add_device_box", "update_device_box", "show_device_pins", "add_device_connections", "update_device_connection",
-    "rename_device", "delete_device", "rename_symbol_device", "renumber_devices",
+    "rename_device", "delete_device", "rename_symbol_device", "renumber_devices", "device_tags", "next_device_tag",
     // electrical, field, grid, installation
     "short_circuit", "load_calculation", "emc_check", "verify_project", "plan_symbols", "list_breakers", "list_circuits",
     "electrical_settings", "coordination_table", "inspection_report", "safety_functions", "rule_sets", "field_add_node", "field_add_segment", "field_place", "field_add_outline", "field_route",

@@ -241,3 +241,16 @@ numbering gets a *Format* scheme with placeholders (`{page}`, `{column}`, `{row}
 `{potential}`, `{kind}`, `{color}`, `{cross_section}`, counter `{n}` counted per
 value of the rest), counter digits and step, and potential kinds that get no number
 (e.g. PE). Commands: `renumber_devices`, `renumber_pages`, `set_wire_numbering`.
+
+**Tags of new devices**: *Devices › Device tags…* sets how a device gets its tag when
+it is placed. By default it gets its identifying letters and the next number of its
+structure (`-K1`, `-K2`). With *Tag new devices by format* the tag follows a format
+that may name where the device is placed: `{letter}{page:2}.{column}{row}` gives
+`-Q09.2B` to a breaker on page 9 in column 2, row B (`{page:2}` writes at least two
+digits). A format can be set per identifying letter, a second device in the same
+place gets `.2`, and with `{n}` the counter counts per place. Contacts and other
+functions of a device keep its tag; moving a device never changes it, *Device
+numbering…* starts from the same format and brings the tags in line with their places
+again. Numbers once given are not given again unless *Fill the gaps of deleted devices*
+is chosen; every tag given automatically is marked in the history. Commands:
+`device_tags`, `next_device_tag`.

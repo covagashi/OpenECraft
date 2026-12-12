@@ -17,6 +17,7 @@ use std::sync::{Mutex, OnceLock};
 
 /// Version of the project file format written by this program (see
 /// [`crate::archive::convert`]).
+pub mod allocation;
 pub mod translation;
 pub mod wiring;
 pub mod marking;
@@ -144,6 +145,12 @@ pub struct Project {
     pub layout: Layout,
     pub cables: Vec<Cable>,
     pub wire_numbering: WireNumbering,
+    /// How the tags of new devices are made (roadmap 2.31, F25.7).
+    #[serde(skip_serializing_if = "allocation::DeviceTags::is_default")]
+    pub device_tags: allocation::DeviceTags,
+    /// The counters of automatic values (roadmap 2.31).
+    #[serde(skip_serializing_if = "allocation::Numbering::is_empty")]
+    pub numbering: allocation::Numbering,
     /// Potential definitions (kind, voltage, wire colour and cross-section).
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub potentials: Vec<potentials::PotentialDef>,
@@ -321,7 +328,7 @@ impl Project {
     /// A copy without its pages, for the queries of the analysis that hold the pages apart.
     /// Lists every field, so a new one is a compile error here until it is copied.
     pub fn without_pages(&self) -> Project {
-        let Project { format, info, pages: _, sections, parts, import_sources, foreign_keys, devices, layout, cables, wire_numbering, potentials, wire_defaults, wire_colors, wire_settings, strips, plugs, plc_cards, plc, revisions, harnesses, symbols, forms, report_blocks, configuration, template, marking, fluid, pct_loops, languages, wiring_marks, mounting_marks, preplanning, structures, page_templates, layers, default_layers, plot_table, workflow, baselines, review, inspection, electrical, grid, property_db, accept_properties_from_macros, field, subprojects, model_options, xref, check_settings, protection, integration, clients, names, stored_names: _, library_ids, standards, property_rows, simulation, next_id, client, id_floor, symbol_cache, extra } = self;
+        let Project { format, info, pages: _, sections, parts, import_sources, foreign_keys, devices, layout, cables, wire_numbering, device_tags, numbering, potentials, wire_defaults, wire_colors, wire_settings, strips, plugs, plc_cards, plc, revisions, harnesses, symbols, forms, report_blocks, configuration, template, marking, fluid, pct_loops, languages, wiring_marks, mounting_marks, preplanning, structures, page_templates, layers, default_layers, plot_table, workflow, baselines, review, inspection, electrical, grid, property_db, accept_properties_from_macros, field, subprojects, model_options, xref, check_settings, protection, integration, clients, names, stored_names: _, library_ids, standards, property_rows, simulation, next_id, client, id_floor, symbol_cache, extra } = self;
         Project {
             format: *format,
             info: info.clone(),
@@ -334,6 +341,8 @@ impl Project {
             layout: layout.clone(),
             cables: cables.clone(),
             wire_numbering: wire_numbering.clone(),
+            device_tags: device_tags.clone(),
+            numbering: numbering.clone(),
             potentials: potentials.clone(),
             wire_defaults: wire_defaults.clone(),
             wire_colors: *wire_colors,
@@ -406,6 +415,8 @@ impl Default for Project {
             layout: Layout::default(),
             cables: Vec::new(),
             wire_numbering: WireNumbering::default(),
+            device_tags: Default::default(),
+            numbering: Default::default(),
             potentials: Vec::new(),
             wire_defaults: Default::default(),
             wire_colors: false,
@@ -3690,26 +3701,6 @@ impl Project {
             .chain(self.layout.enclosures.iter().map(|e|e.device_tag.as_str()))
             .chain(parked)
             .filter(|t| !t.is_empty())
-    }
-
-    /// Next free device tag for an identifying letter within a structure, e.g.
-    /// `=A1-K3` (counted per structure, as `=A1-K1` and `=A2-K1` are different devices).
-    pub fn next_tag(&self, structure: &str, letter: &str) -> String {
-        self.next_tag_reserved(structure,letter,&Default::default())
-    }
-
-    pub fn next_tag_reserved(&self,structure:&str,letter:&str,reserved:&std::collections::BTreeSet<String>)->String {
-        let prefix = format!("{structure}-{letter}");
-        let tags = self.pages.iter().flat_map(|pg| pg.symbols.iter().map(|s| s.tag.as_str()));
-        let max = tags
-            .chain(self.cables.iter().map(|c| c.tag.as_str()))
-            .chain(self.harnesses.iter().map(|h| h.tag.as_str()))
-            .chain(self.unplaced_tags())
-            .chain(reserved.iter().map(String::as_str))
-            .filter_map(|t| t.strip_prefix(&prefix)?.parse::<u32>().ok())
-            .max()
-            .unwrap_or(0);
-        format!("{prefix}{}", max + 1)
     }
 
     pub fn cable(&self, tag: &str) -> Option<&Cable> {

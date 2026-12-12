@@ -203,6 +203,7 @@ pub enum Cmd {
     MinimizeRibbon,
     // Devices, connections, project data, tools, master data
     DeviceNumbering,
+    DeviceTags,
     WireNumbering,
     UpdateReportBlocks,
     PdfInLanguage,
@@ -853,6 +854,8 @@ pub static ALL: &[Def] = &[
     // ---------------------------------------------------------------- engineering
     d(C::DeviceNumbering, "device_numbering", tr_const!("Device numbering…"), I::Numbering)
         .tip(tr_const!("Numbers the device tags per structure and identifying letter in schematic order (page, column, top to bottom)")),
+    d(C::DeviceTags, "device_tags", tr_const!("Device tags…"), I::Numbering)
+        .tip(tr_const!("How new devices get their tags: by a format with the page, column and row where they are placed, or by identifying letters and a counter")),
     d(C::WireNumbering, "wire_numbering", tr_const!("Wire numbering…"), I::Numbering),
     d(C::UpdateReportBlocks, "update_report_blocks", tr_const!("Update report blocks"), I::Report),
     d(C::PdfInLanguage, "pdf_in_language", tr_const!("Export as PDF in language"), I::Languages).menu(),

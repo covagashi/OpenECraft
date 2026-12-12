@@ -917,6 +917,8 @@ fn with_data(out: &mut Project, src: &Project) {
         layout,
         cables,
         wire_numbering,
+        device_tags,
+        numbering,
         potentials,
         wire_defaults,
         wire_colors,
@@ -982,6 +984,9 @@ fn with_data(out: &mut Project, src: &Project) {
     out.layout = layout.clone();
     out.cables = cables.clone();
     out.wire_numbering = wire_numbering.clone();
+    out.device_tags = device_tags.clone();
+    // Counters only go on: a value one side gave is never given again by the other.
+    out.numbering.merge(numbering);
     out.potentials = potentials.clone();
     out.wire_defaults = wire_defaults.clone();
     out.wire_colors = *wire_colors;
@@ -1046,6 +1051,9 @@ fn same_data(a: &Project, b: &Project) -> bool {
         layout,
         cables,
         wire_numbering,
+        device_tags,
+        // Counters need no lock: they are merged (`with_data`).
+        numbering: _,
         potentials,
         wire_defaults,
         wire_colors,
@@ -1112,6 +1120,7 @@ fn same_data(a: &Project, b: &Project) -> bool {
         && *layout == b.layout
         && crate::model::Cable::same_list(cables, &b.cables)
         && *wire_numbering == b.wire_numbering
+        && *device_tags == b.device_tags
         && *potentials == b.potentials
         && *wire_defaults == b.wire_defaults
         && *wire_colors == b.wire_colors
