@@ -401,6 +401,17 @@ whose bytes differ from the new folder's (an older form) stays loaded instead of
 loaded cells (`FolderGraphics::held`) after an export of 5,000 pages, not the peak during it (one drawing per page
 read, dropped after its page).
 
+As built (PR 9, review): `adopt` and `hold_drawings` take the folder the project was saved to before (the
+session's `drawings`, the command line's earlier path), whose cells undo steps or the history may hold when no page
+of the project is still on disk there. A read that keeps nothing (`with_graphics`, `try_with_graphics`: exports and
+archives on jobs) and the load of a cell take a lock of the cell in turn, so a job never reads a graphics file that a
+save wrote after loading the cell (`FolderGraphics::keep`), and never takes it as changed by another program.
+`attach_store` loads the drawings on disk only when the project was saved to a file (not a folder): a project
+detached from its folder (an upgrade declined, a folder that failed to open) keeps them on disk.
+`ref_drawing::all` loads only the pages whose summary counts a reference drawing. Not changed: the binder of the
+pages leaving the 32 shown last needs no guard for a write in flight, because a folder's files are written on the
+session's thread (`flush_store`), which records their hashes before it returns.
+
 **PR 10 (S). External plugins without graphics.** The manifest field, the engineering form, the hash comparison of a
 command's answer; `docs/plugins.md`. Tests: done-when 4 with an external check declaring `"graphics": false`
 registered in a `Plugins`, an external command that changes one field writes one page file, an old plugin without

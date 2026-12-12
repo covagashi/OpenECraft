@@ -454,7 +454,7 @@ impl Session {
         self.working = work(self.prj.legacy_mut(), file_name.as_deref());
         self.copies.check(file_name.as_deref().map(std::path::Path::new));
         self.file_name = file_name;
-        self.attach_store();
+        self.attach(None);
         self.page = first_schematic(&self.prj);
         // A new revision, so that the analysis and the index are built again.
         self.history.replace(&self.prj, "replace_project");
@@ -602,10 +602,17 @@ impl Session {
     /// every committed change is written to it ([`Session::commit`]). Without a folder
     /// the project is saved only by Save.
     pub fn attach_store(&mut self) {
-        let folder = self.file_name.as_deref().map(std::path::Path::new).filter(|f| layout::is_manifest(f) && f.is_file());
+        let from = self.drawings.take();
+        self.attach(from);
+    }
+
+    /// [`Session::attach_store`]; `from`: the folder the project was saved to before (none for a
+    /// new project), whose drawings its undo steps may hold.
+    fn attach(&mut self, from: Option<Arc<layout::FolderGraphics>>) {
+        let folder =self.file_name.as_deref().map(std::path::Path::new).filter(|f| layout::is_manifest(f) && f.is_file());
         self.drawings = folder.and_then(|f| ProjectFolderStore::open(f).ok()).map(|f| f.graphics());
         let in_folder = folder.is_some();
-        self.take_drawings();
+        self.take_drawings(from.as_ref());
         self.stored = in_folder.then(|| {
             let mut base = self.prj.clone();
             // The client number registered on opening is not in the folder yet.
@@ -622,16 +629,18 @@ impl Session {
     /// PR 9): saved into a folder from another (Save as), those on disk are read from the new
     /// folder's files from now on (`FolderGraphics::adopt`) and those held in memory that its files
     /// hold go on disk; saved as a file that holds them all (`.oec`, `.oecp`), those on disk are
-    /// loaded, so that the folder they came from may go.
-    fn take_drawings(&mut self) {
+    /// loaded, so that the folder they came from may go. Detached from its file, or with a folder
+    /// that cannot be opened, they stay as they are: nothing was saved elsewhere.
+    fn take_drawings(&mut self, from: Option<&Arc<layout::FolderGraphics>>) {
         match self.drawings.clone() {
             Some(folder) => {
-                folder.adopt(&self.prj);
+                folder.adopt(&self.prj, from);
                 self.bind_drawings(&folder);
             }
-            None => {
-                layout::hold_drawings(&self.prj);
+            None if self.file_name.as_deref().is_some_and(|f| !layout::is_manifest(std::path::Path::new(f))) => {
+                layout::hold_drawings(&self.prj, from);
             }
+            None => {}
         }
     }
 

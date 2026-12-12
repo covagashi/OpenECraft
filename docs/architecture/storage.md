@@ -374,11 +374,14 @@ save (`Page::graphics_checked`): no copy is written without the drawing.
   archive on a job, as it does exports. `FolderGraphics::held` counts the drawings of a folder held loaded.
 - **Save as:** a cell's file can change folder (`DiskCell::rebind`, for every clone). After a save into another
   folder the session (`Session::attach_store`) and the command line call `FolderGraphics::adopt`: every cell of the
-  folders the pages were read from (pages, undo steps, copies: `GraphicsSource::cells`) whose drawing the new folder's
+  folders the pages were read from and of the folder saved to before (pages, undo steps, copies:
+  `GraphicsSource::cells`) whose drawing the new folder's
   file holds (same hash, or read once and hashed) reads that file from now on, unloaded; one the new folder lacks
   (an undo step of a deleted page) is loaded, so the old folder may go. Drawings held in memory go on disk where the
   new files hold them (`binder`). Saved as `.oec` or `.oecp`, the drawings on disk are loaded
-  (`layout::hold_drawings`): the file holds them all. Equality of a page on disk not loaded and one in memory
+  (`layout::hold_drawings`): the file holds them all; a project detached from its folder keeps them on disk. A read
+  that keeps nothing (`with_graphics`, on a job) and the load of a cell before a save writes its file take a lock of
+  the cell in turn: the job reads the file as it was. Equality of a page on disk not loaded and one in memory
   compares the file's hash with that of the drawing in memory before it loads.
 - **Revision marks:** `revision::compare_drawn` compares a pair where either page is on disk by the hash of the
   graphics file (`GraphicsSource::file_hash` of the folder: `storage::graphics_file`, as the split writes it;

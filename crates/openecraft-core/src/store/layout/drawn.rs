@@ -133,10 +133,11 @@ impl FolderGraphics {
     /// the folders its pages were read from, in the pages, their undo steps and copies, is read
     /// from this folder's file from now on where that file holds it ([`DiskCell::rebind`]),
     /// without loading it when the hashes agree; one this folder does not hold (an older state
-    /// kept for undo) is loaded, so that the folder it came from may go.
-    pub fn adopt(self: &Arc<Self>, prj: &Project) -> Adopted {
+    /// kept for undo) is loaded, so that the folder it came from may go. `from`: the folder the
+    /// project was saved to before, whose drawings undo steps may hold when no page does.
+    pub fn adopt(self: &Arc<Self>, prj: &Project, from: Option<&Arc<FolderGraphics>>) -> Adopted {
         let me: Arc<dyn GraphicsSource> = self.clone();
-        let others = sources_of(prj, Some(&me));
+        let others = sources_of(prj, from, Some(&me));
         let mut adopted = Adopted::default();
         if others.is_empty() {
             return adopted;
@@ -274,10 +275,11 @@ fn cell_source_is(a: &Arc<dyn GraphicsSource>, b: &Arc<dyn GraphicsSource>) -> b
 
 /// After `prj` was saved into a file that holds every drawing (`.oec`, `.oecp`, an archive):
 /// the drawings of its pages on disk, and of their undo steps and copies, are loaded, so that
-/// the folder they were read from may go. Returns how many were loaded.
-pub fn hold_drawings(prj: &Project) -> usize {
+/// the folder they were read from may go; `from`: the folder the project was saved to before
+/// ([`FolderGraphics::adopt`]). Returns how many were loaded.
+pub fn hold_drawings(prj: &Project, from: Option<&Arc<FolderGraphics>>) -> usize {
     let mut loaded = 0;
-    for source in sources_of(prj, None) {
+    for source in sources_of(prj, from, None) {
         for cell in source.cells().iter().filter(|cell| !cell.is_loaded()) {
             cell.load();
             loaded += 1;
@@ -291,11 +293,11 @@ pub fn hold_drawings(prj: &Project) -> usize {
     loaded
 }
 
-/// The sources of the drawings on disk of the pages of `prj`, but `but`.
-fn sources_of(prj: &Project, but: Option<&Arc<dyn GraphicsSource>>) -> Vec<Arc<dyn GraphicsSource>> {
+/// The sources of the drawings on disk of the pages of `prj` and `from`, but `but`.
+fn sources_of(prj: &Project, from: Option<&Arc<FolderGraphics>>, but: Option<&Arc<dyn GraphicsSource>>) -> Vec<Arc<dyn GraphicsSource>> {
     let mut sources: Vec<Arc<dyn GraphicsSource>> = Vec::new();
-    for cell in prj.pages.iter().filter_map(Page::graphics_on_disk) {
-        let source = cell.source();
+    let from: Option<Arc<dyn GraphicsSource>> = from.cloned().map(|f| f as _);
+    for source in from.into_iter().chain(prj.pages.iter().filter_map(Page::graphics_on_disk).map(DiskCell::source)) {
         if but.is_none_or(|but| !cell_source_is(but, &source)) && !sources.iter().any(|known| cell_source_is(known, &source)) {
             sources.push(source);
         }

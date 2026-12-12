@@ -160,3 +160,36 @@ fn linked_files_are_found_relative_to_the_project_folder() {
     assert_eq!(file_path(&r, None), None);
     assert_eq!(file_path(&RefDrawing::default(), Some(folder)), None);
 }
+
+/// A source that counts its loads and hands out a reference drawing on page 2 alone.
+#[derive(Default)]
+struct Counted(std::sync::atomic::AtomicUsize);
+
+impl crate::model::page_graphics::GraphicsSource for Counted {
+    fn load(&self, page: u64, hash: &str) -> Result<(crate::model::page_graphics::Drawing, String), String> {
+        self.0.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+        let mut pg = Page::default();
+        if page == 2 {
+            pg.graphics_mut().ref_drawings_mut().push(RefDrawing { id: 7, ..Default::default() });
+        }
+        Ok((pg.graphics().to_drawing(), hash.to_string()))
+    }
+}
+
+/// Review of PR 9: the list of the reference drawings loads only the pages on disk that have
+/// one (their summary), not every drawing of the project.
+#[test]
+fn the_list_loads_only_the_pages_with_a_reference_drawing() {
+    let source = std::sync::Arc::new(Counted::default());
+    let mut with = Page::default();
+    with.graphics_mut().ref_drawings_mut().push(RefDrawing { id: 7, ..Default::default() });
+    let summary = with.graphics().summary();
+    let mut prj = Project { pages: vec![Page::default(); 3], ..Default::default() };
+    for (i, pg) in prj.pages.iter_mut().enumerate() {
+        pg.id = i as u64 + 1;
+        let summary = if i == 1 { summary.clone() } else { Default::default() };
+        pg.put_on_disk(source.clone(), "h".into(), summary);
+    }
+    assert_eq!(all(&prj).iter().map(|(owner, r)| (*owner, r.id)).collect::<Vec<_>>(), [(Owner::Page(1), 7)]);
+    assert_eq!(source.0.load(std::sync::atomic::Ordering::SeqCst), 1, "only the page with a reference drawing is loaded");
+}

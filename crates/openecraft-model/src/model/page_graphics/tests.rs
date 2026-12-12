@@ -542,3 +542,53 @@ fn a_page_on_disk_and_one_in_memory_compare_by_the_hash_of_the_file_first() {
     assert!(pg != other, "another hash: the drawings are compared");
     assert_eq!(source.0.loads(), 1);
 }
+
+/// A source whose file holds `file` shapes; its first load waits at a gate after saying so.
+struct Gated {
+    file: std::sync::Mutex<usize>,
+    entered: std::sync::Mutex<Option<std::sync::mpsc::Sender<()>>>,
+    gate: std::sync::Mutex<Option<std::sync::mpsc::Receiver<()>>>,
+}
+
+impl GraphicsSource for Gated {
+    fn load(&self, _page: u64, _hash: &str) -> Result<(Drawing, String), String> {
+        let first = self.entered.lock().unwrap().take();
+        if let Some(entered) = first {
+            entered.send(()).unwrap();
+            let gate = self.gate.lock().unwrap().take().unwrap();
+            gate.recv().unwrap();
+        }
+        let n = *self.file.lock().unwrap();
+        let shapes = (1..=n as u64).map(|id| Shape { id, ..Default::default() }).collect();
+        Ok((Drawing { shapes, ..Default::default() }, n.to_string()))
+    }
+}
+
+/// Review of PR 9: a job that reads a drawing without keeping it (an export) and a save that
+/// loads the cell before it writes the file over (`FolderGraphics::keep`) take turns, so the job
+/// reads the file as it was, not the one written after.
+#[test]
+fn a_read_on_a_job_and_the_load_before_a_write_take_turns() {
+    use std::sync::mpsc::channel;
+    let (entered, entering) = channel();
+    let (open, gate) = channel();
+    let source = Arc::new(Gated { file: std::sync::Mutex::new(1), entered: std::sync::Mutex::new(Some(entered)), gate: std::sync::Mutex::new(Some(gate)) });
+    let mut pg = Page::default();
+    pg.put_on_disk(source.clone(), "1".into(), Summary::default());
+    let on_job = pg.clone();
+    let job = std::thread::spawn(move || on_job.with_graphics(|g| g.shapes().len()));
+    entering.recv().unwrap();
+    let (saver_pg, file) = (pg.clone(), source.clone());
+    let (wrote, written) = channel();
+    let saver = std::thread::spawn(move || {
+        saver_pg.graphics_on_disk().unwrap().load();
+        *file.file.lock().unwrap() = 2;
+        wrote.send(()).unwrap();
+    });
+    let wrote_first = written.recv_timeout(std::time::Duration::from_millis(300)).is_ok();
+    open.send(()).unwrap();
+    assert_eq!(job.join().unwrap(), 1, "the job reads the file as it was");
+    saver.join().unwrap();
+    assert!(!wrote_first, "the write waits for the read");
+    assert_eq!(pg.graphics().shapes().len(), 1, "the load before the write holds the file as it was");
+}

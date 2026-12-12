@@ -347,7 +347,7 @@ fn save_as_into_a_new_folder_then_deleting_the_old_one_shows_every_page() {
     let copy = PathBuf::from("/mem/drawn/copy/Plant.oecproj");
     let new = ProjectFolderStore::create_in(&fs, &copy, &saved).unwrap().graphics();
     assert_eq!(old.held(), 0, "Save as keeps no drawing loaded");
-    let adopted = new.adopt(&saved);
+    let adopted = new.adopt(&saved, None);
     assert_eq!(adopted, Adopted { rebound: saved.pages.iter().filter(|pg| pg.graphics_on_disk().is_some()).count(), loaded: 1 }, "the page of the undo step is loaded");
     let of: Arc<dyn GraphicsSource> = new.clone();
     assert!(saved.pages.iter().filter_map(Page::graphics_on_disk).all(|cell| cell.is_of(&of) && !cell.is_loaded()), "the pages read the new folder");
@@ -372,7 +372,7 @@ fn save_as_oec_holds_every_drawing() {
     assert_eq!(graphics_of(&store).held(), 0, "the file is written one drawing at a time");
     assert!(Project::from_json(&json).unwrap() == prj, "the file holds every drawing");
     // The project goes on as that file: its drawings are loaded, so that the folder may go.
-    assert_eq!(hold_drawings(&loaded), loaded.pages.len());
+    assert_eq!(hold_drawings(&loaded, None), loaded.pages.len());
     drop(store);
     remove_folder(&fs, &manifest);
     assert!(loaded == prj);
@@ -399,4 +399,39 @@ fn drawings_in_memory_saved_into_a_folder_go_on_disk_where_its_files_hold_them()
     assert_eq!(source.loaded(), 0);
     let back = ProjectFolderStore::open_in(&fs, &manifest).unwrap().load().unwrap().project;
     assert!(prj.pages[1] == back.pages[1] && prj.pages[2] == edited);
+}
+
+/// Review of PR 9: the drawings of the old folder that only an undo step holds (every page of
+/// the project held in memory) are taken over by Save as too, not only those of the pages.
+#[test]
+fn save_as_takes_over_the_drawings_only_undo_steps_hold() {
+    let prj = drawn_project();
+    let (fs, manifest, store, loaded) = opened(&prj);
+    let old = graphics_of(&store);
+    // The undo step keeps the pages on disk; the project holds every drawing in memory.
+    let undo = loaded.clone();
+    let saved = Project::from_json(&loaded.to_json()).unwrap();
+    assert!(saved.pages.iter().all(|pg| pg.graphics_on_disk().is_none()));
+    let copy = PathBuf::from("/mem/drawn/held/Plant.oecproj");
+    let new = ProjectFolderStore::create_in(&fs, &copy, &saved).unwrap().graphics();
+    let adopted = new.adopt(&saved, Some(&old));
+    assert_eq!(adopted.rebound, undo.pages.len(), "read from the new folder");
+    drop(store);
+    drop(old);
+    remove_folder(&fs, &manifest);
+    assert!(undo == prj, "the undo step keeps every drawing");
+}
+
+#[test]
+fn save_as_oec_holds_the_drawings_only_undo_steps_hold() {
+    let prj = drawn_project();
+    let (fs, manifest, store, loaded) = opened(&prj);
+    let old = graphics_of(&store);
+    let undo = loaded.clone();
+    let saved = Project::from_json(&loaded.to_json()).unwrap();
+    assert_eq!(hold_drawings(&saved, Some(&old)), undo.pages.len());
+    drop(store);
+    drop(old);
+    remove_folder(&fs, &manifest);
+    assert!(undo == prj, "the undo step keeps every drawing");
 }

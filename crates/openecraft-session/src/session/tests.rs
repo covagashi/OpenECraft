@@ -3078,3 +3078,30 @@ fn a_page_shown_beside_the_one_worked_in_keeps_its_drawing() {
     assert!(s.prj.pages[0].graphics_if_loaded().is_some(), "a second page stays loaded");
     assert!(s.prj.pages[1].graphics_if_loaded().is_none());
 }
+
+/// Review of PR 9: Save as takes over the drawings of the old folder that only the history holds
+/// (every page of the project in memory), so that deleting the old folder leaves them.
+#[test]
+fn save_as_takes_over_the_drawings_only_the_history_holds() {
+    let (dir, _manifest, mut s) = drawn_folder("drawn-history");
+    let whole = Project::from_json(&s.prj.to_json()).unwrap();
+    s.prj.legacy_mut().pages = whole.pages;
+    s.commit(true);
+    assert!(s.prj.pages.iter().all(|pg| pg.graphics_on_disk().is_none()));
+    assert!(s.history.committed().pages.iter().all(|pg| pg.graphics_on_disk().is_some_and(|cell| !cell.is_loaded())), "the history keeps the pages on disk");
+    ProjectFolder::create(&dir.join("b"), &s.prj).unwrap();
+    s.file_name = Some(manifest_in(&dir.join("b")).display().to_string());
+    s.attach_store();
+    std::fs::remove_dir_all(dir.join("a")).unwrap();
+    assert!(s.history.committed().pages.iter().all(|pg| pg.graphics().shapes().len() == 1), "the history keeps every drawing");
+}
+
+/// Review of PR 9: a project detached from its folder (an upgrade declined) loads no drawing:
+/// nothing was saved elsewhere, the folder stays.
+#[test]
+fn detaching_from_the_folder_loads_no_drawing() {
+    let (_dir, _manifest, mut s) = drawn_folder("drawn-detach");
+    s.file_name = None;
+    s.attach_store();
+    assert!(s.prj.pages.iter().all(|pg| pg.graphics_on_disk().is_some_and(|cell| !cell.is_loaded())));
+}

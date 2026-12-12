@@ -535,14 +535,17 @@ impl Session {
     /// The drawings of the pages after the project was saved to `folder` (plan 3.27, PR 9):
     /// those on disk of another folder are read from its files from now on; saved to a file
     /// that holds them all (none), they are loaded, so that the folder they came from may go.
+    /// The folder it was saved to before (`self.path`) counts too: its drawings may be held by
+    /// undo steps alone.
     fn take_drawings(&self, folder: Option<&Path>) {
         let Some(prj) = &self.project else { return };
+        let from = self.path.as_deref().filter(|p| layout::is_manifest(p) && Some(*p) != folder).and_then(|p| ProjectFolderStore::open(p).ok()).map(|store| store.graphics());
         match folder.and_then(|f| ProjectFolderStore::open(f).ok()) {
             Some(store) => {
-                store.graphics().adopt(prj);
+                store.graphics().adopt(prj, from.as_ref());
             }
             None => {
-                layout::hold_drawings(prj);
+                layout::hold_drawings(prj, from.as_ref());
             }
         }
     }

@@ -204,6 +204,10 @@ pub struct DiskCell {
     page: u64,
     summary: Summary,
     state: OnceLock<Result<(Drawing, String), String>>,
+    /// Held while the file is read, by a load and by a read that keeps nothing (a job's export):
+    /// a save loads the cell before it writes the file over ([`DiskCell::load`]), so a read on
+    /// another thread gets the file as it was, never the one written after.
+    reading: std::sync::Mutex<()>,
 }
 
 /// The source that reads the file of a [`DiskCell`] and the hash of the file when the cell was
@@ -221,7 +225,7 @@ impl std::fmt::Debug for DiskCell {
 
 impl DiskCell {
     fn new(source: Arc<dyn GraphicsSource>, page: u64, hash: String, summary: Summary) -> Arc<DiskCell> {
-        let cell = Arc::new(DiskCell { bound: RwLock::new(Bound { source, hash }), page, summary, state: OnceLock::new() });
+        let cell = Arc::new(DiskCell { bound: RwLock::new(Bound { source, hash }), page, summary, state: OnceLock::new(), reading: std::sync::Mutex::new(()) });
         cell.source().register(&cell);
         cell
     }
@@ -255,11 +259,48 @@ impl DiskCell {
     }
 
     fn loaded(&self) -> &Result<(Drawing, String), String> {
-        self.state.get_or_init(|| self.read())
+        if let Some(state) = self.state.get() {
+            return state;
+        }
+        let _reading = self.reading.lock().unwrap_or_else(|e| e.into_inner());
+        if self.state.get().is_none() {
+            let _ = self.state.set(self.read_file());
+        }
+        self.state.get().expect("set above")
     }
 
-    /// Reads the drawing from the file without keeping it (`Page::with_graphics`).
+    /// Runs `f` with the drawing: the loaded one, else read from the file without keeping it
+    /// (`Page::with_graphics`), while no load reads it ([`DiskCell::reading`]). A file that cannot
+    /// be read marks the cell failed.
+    fn peek<R>(&self, f: impl FnOnce(Result<&Drawing, &str>) -> R) -> R {
+        let reading = self.reading.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some(state) = self.state.get() {
+            drop(reading);
+            return f(state.as_ref().map(|(drawing, _)| drawing).map_err(String::as_str));
+        }
+        match self.read_file() {
+            Ok((drawing, _)) => {
+                drop(reading);
+                f(Ok(&drawing))
+            }
+            Err(e) => {
+                let _ = self.state.set(Err(e));
+                drop(reading);
+                f(Err(self.failed().unwrap_or_default()))
+            }
+        }
+    }
+
+    /// Reads the drawing from the file without keeping it.
     pub fn read(&self) -> Result<(Drawing, String), String> {
+        let _reading = self.reading.lock().unwrap_or_else(|e| e.into_inner());
+        match self.state.get() {
+            Some(state) => state.clone(),
+            None => self.read_file(),
+        }
+    }
+
+    fn read_file(&self) -> Result<(Drawing, String), String> {
         let (source, hash) = {
             let bound = self.bound();
             (bound.source.clone(), bound.hash.clone())
@@ -559,35 +600,27 @@ impl Page {
     /// (whole-project readers: exports, archives, comparisons). A file that cannot be read marks
     /// the drawing failed, as [`Page::graphics`] does.
     pub fn with_graphics<R>(&self, f: impl FnOnce(PageGraphics<'_>) -> R) -> R {
-        match self.unloaded() {
-            Some(cell) => match cell.read() {
-                Ok((drawing, _)) => f(drawing.graphics()),
+        match self.disk.as_deref() {
+            Some(cell) => cell.peek(|read| match read {
+                Ok(drawing) => f(drawing.graphics()),
                 Err(e) => {
-                    note_unreadable(|| self.unreadable(&e));
-                    let _ = cell.state.set(Err(e));
+                    note_unreadable(|| self.unreadable(e));
                     f(self.fields())
                 }
-            },
-            None => f(self.graphics()),
+            }),
+            None => f(self.fields()),
         }
     }
 
     /// [`Page::with_graphics`] for a writer of the whole page: an error naming the page when its
     /// file cannot be read ([`Page::graphics_checked`]).
     pub fn try_with_graphics<R>(&self, f: impl FnOnce(PageGraphics<'_>) -> R) -> Result<R, String> {
-        if let Some(e) = self.graphics_failed() {
-            return Err(self.unreadable(e));
-        }
-        match self.unloaded() {
-            Some(cell) => match cell.read() {
-                Ok((drawing, _)) => Ok(f(drawing.graphics())),
-                Err(e) => {
-                    let unreadable = self.unreadable(&e);
-                    let _ = cell.state.set(Err(e));
-                    Err(unreadable)
-                }
-            },
-            None => Ok(f(self.graphics())),
+        match self.disk.as_deref() {
+            Some(cell) => cell.peek(|read| match read {
+                Ok(drawing) => Ok(f(drawing.graphics())),
+                Err(e) => Err(self.unreadable(e)),
+            }),
+            None => Ok(f(self.fields())),
         }
     }
 
