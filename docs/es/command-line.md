@@ -418,6 +418,24 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   o un escenario del proyecto (`--scenario`) sobre el circuito en reposo y responde con lo
   que encontraron las expectativas y el estado de los aparatos; `simulation_step` continúa
   donde terminó la llamada anterior ([simulación de circuitos](features/simulation.md)).
+- **Iluminación**: `set_room_lighting` da a una sala su uso, `arrange_luminaires` el campo
+  de luminarias que alcanza lo que pide el uso, `calculate_lighting` la iluminancia,
+  `add_furniture` y `add_task_area` colocan mobiliario y áreas de tarea en una sala,
+  `add_observer` un observador cuyo deslumbramiento se evalúa (UGR), `add_escape_route`
+  una ruta de evacuación, que `calculate_emergency_lighting` calcula con el resto del
+  alumbrado de emergencia, `calculate_daylight` el factor de luz diurna de las salas a
+  través de sus ventanas, cuyo vidrio define `set_glazing`, `calculate_with_daylight` las salas
+  con sus luminarias y la luz diurna juntas con la iluminancia exterior que define
+  `set_daylight`, `calculate_daylight_at_moment` las salas bajo el sol y el cielo del
+  momento que define `set_daylight`, con las persianas que `set_blind` da a las
+  ventanas, `sun_position` dice dónde está el sol, y `calculate_daylight_year` da la
+  autonomía de luz diurna y las horas de sol de las salas a lo largo del año
+  meteorológico que `import_weather` lee de un archivo meteorológico (EPW) o que
+  `set_weather` compone;
+  `report --kind lighting` lista las salas y `export --format lighting_report_pdf`
+  escribe una página por sala con el mapa; `export --format lighting_stf` y
+  `--format lighting_ifc` escriben las salas y sus luminarias para DIALux y Relux
+  ([cálculo de iluminación](features/lighting.md)).
 - **Dibujos de referencia**: `add_reference_drawing --path ../architect/ground.dwg --page 3`
   coloca un DXF o DWG de otro oficio bajo una página (`--building`, `--level`: bajo un
   nivel), vinculado al archivo y guardado como copia incrustada;
@@ -469,7 +487,15 @@ abierto* inicia un punto de acceso MCP del editor en este equipo
 (`http://127.0.0.1:8767/mcp`, solo para solicitudes con su token; los ajustes muestran las
 líneas de abajo con la dirección y el token ya puestos). Los cambios del agente esperan
 en el panel *Asistente de IA* hasta que usted los permita, salvo que *Ejecutar los cambios
-de los agentes sin preguntar* esté activado; cada uno es un paso de deshacer.
+de los agentes sin preguntar* esté activado; cada uno es un paso de deshacer. El editor ofrece las
+herramientas del proyecto, aquí y a su *Asistente de IA* integrado, también `undo` y `redo` de los
+propios pasos del agente en el historial del editor (nunca por encima de un paso del usuario o de una
+edición aún abierta), `assign_part` (artículos
+del proyecto y del catálogo integrado), `table_get`, `project_info`, `set_project_info` y
+`add_title_block_image`; no lee ni escribe archivos para el agente. Las herramientas que deja al
+servidor sobre un archivo de proyecto (`new_project`, `open_project`, `save_project`, las
+herramientas `parts_…` y `vault_…` y las que leen archivos) las nombran `find_tools` y
+`describe_tool` con el motivo: el proyecto se abre y se guarda en el editor.
 `mcp --attach` pasa los mensajes de un agente que inicia un programa (Claude Desktop) al
 editor; `OPENECRAFT_EDITOR_URL` y `OPENECRAFT_EDITOR_TOKEN` pueden sustituir sus opciones.
 

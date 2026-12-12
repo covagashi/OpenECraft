@@ -15,7 +15,8 @@ impl App {
     pub(super) fn symbol_editor_pane(&mut self, ui: &mut egui::Ui) {
         let ctx = &ui.ctx().clone();
         let mut action = None;
-        let (prj, se) = (self.session.prj.legacy_mut(), &mut self.symed);
+        let (prj, se): (&openecraft_core::model::Project, _) = (&self.session.prj, &mut self.symed);
+        let mut written = None;
         if se.sel.as_ref().map(|k| !prj.symbols.iter().any(|u| &u.key == k)).unwrap_or(true) {
             se.sel = prj.symbols.first().map(|u| u.key.clone());
             se.hit = None;
@@ -153,11 +154,17 @@ impl App {
                 }
             });
             if let (Some(si), Some(edited)) = (selected, edited) {
-                if edited != prj.symbols[si] {
-                    prj.symbols[si] = edited;
+                if !same_symbol(&edited, &prj.symbols[si]) {
+                    written = Some((si, edited));
                 }
             }
         });
+        // Typing and dragging in the symbol: an edit that stays open until the gesture ends.
+        if let Some((si, edited)) = written {
+            if let Err(e) = open_symbol(&mut self.session, si, edited) {
+                self.notify_error(ctx, e);
+            }
+        }
         match action {
             Some(Action::Import) => self.io.open(ctx, Purpose::Symbols),
             Some(Action::Export) => {

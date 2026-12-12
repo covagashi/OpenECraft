@@ -67,6 +67,7 @@ Generate from function template	Luo toimintomallista
 Group by	Ryhmittelyperuste
 Hides this form and takes a screenshot of the window as it is now	Piilottaa tämän lomakkeen ja ottaa kuvakaappauksen ikkunasta sellaisena kuin se nyt on
 Identifying letter of devices using this part (K, Q, S …)	Tätä osaa käyttävien laitteiden tunnuskirjain (K, Q, S …)
+Import LDT / IES…	Tuo LDT / IES…
 Import STL / OBJ / STEP / IGES / IFC / JT…	Tuo STL / OBJ / STEP / IGES / IFC / JT…
 Import SVG…	Tuo SVG…
 Import its model…	Tuo sen malli…
@@ -78,6 +79,7 @@ It connects only to the parts server you name, which receives your requests, you
 It only works attached to one of the parts it fits; the project check reports it on a device without such a part	Se toimii vain kiinnitettynä johonkin osaan, johon se sopii; projektin tarkistus ilmoittaa siitä laitteessa, jossa tällaista osaa ei ole
 Largest conductor the clamp takes (0: not known)	Suurin johdin, jonka liitin ottaa (0: ei tiedossa)
 Leave blank to use the saved token automatically. Saving a replacement requires Remember token.	Jätä tyhjäksi käyttääksesi tallennettua tunnistetta automaattisesti. Korvaavan tunnisteen tallennus edellyttää Muista tunniste -valintaa.
+Light distribution (LDT, IES)	Valonjako (LDT, IES)
 Links of the catalog {}	Luettelon {} linkit
 Loaded the library {}	Kirjasto {} ladattu
 Loaded {} parts (revision {})	Ladattu {} osaa (revisio {})
@@ -161,6 +163,7 @@ Technical details	Tekniset tiedot
 The 2D front view is used in the panel front view and on mounting layout pages, the 3D model in the 3D panel view. Both are fitted to the mounting data (width × height × depth).	2D-etunäkymää käytetään kaapin etunäkymässä ja asennuskuvasivuilla, 3D-mallia kaapin 3D-näkymässä. Molemmat sovitetaan asennustietoihin (leveys × korkeus × syvyys).
 The address of the server and your settings are kept in your user folder on this computer; the access token and your password are not stored.	Palvelimen osoite ja asetuksesi säilytetään käyttäjäkansiossasi tällä tietokoneella; käyttöoikeustokenia ja salasanaasi ei tallenneta.
 The editor connects only to the servers you set up: parts servers, project servers, the EPLAN Data Portal and Autodesk Vault receive your requests, your sign-in and what you save to them. Their operators have privacy notices of their own.	Editori muodostaa yhteyden vain määrittämiisi palvelimiin: osapalvelimet, projektipalvelimet, EPLAN Data Portal ja Autodesk Vault saavat pyyntösi, kirjautumisesi ja sen, mitä tallennat niihin. Niiden ylläpitäjillä on omat tietosuojaselosteensa.
+The file of the manufacturer with the light a luminaire sends in every direction; the lighting calculation uses it	Valmistajan tiedosto, jossa on valaisimen joka suuntaan lähettämä valo; valaistuslaskenta käyttää sitä
 The model ({} × {} × {}) differs from the mounting data ({} × {} × {}); it is stretched to the mounting data.	Malli ({} × {} × {}) poikkeaa asennustiedoista ({} × {} × {}); se venytetään asennustietojen mukaiseksi.
 The one exception is the preset parts server: the public parts server of the OpenECraft project, https://parts-server.openecraft.org, receives your requests and the IP address of your device when the program connects to it. Enter the address of another parts server to use that one instead.	Ainoa poikkeus on esiasetettu osapalvelin: OpenECraft-projektin julkinen osapalvelin, https://parts-server.openecraft.org, vastaanottaa pyyntösi ja laitteesi IP-osoitteen, kun ohjelma muodostaa siihen yhteyden. Anna toisen osapalvelimen osoite käyttääksesi sitä sen sijaan.
 The parts manager sets no cookies. It keeps the address of the server and your settings in the storage of your browser; clearing the site data of the browser removes them. The access token and your password are not stored.	Osien hallinta ei aseta evästeitä. Se säilyttää palvelimen osoitteen ja asetuksesi selaimesi tallennustilassa; selaimen sivustotietojen tyhjentäminen poistaa ne. Käyttöoikeustokenia ja salasanaasi ei tallenneta.
@@ -208,6 +211,7 @@ no 2D model	ei 2D-mallia
 no mounting data	ei asennustietoja
 no size given – the plate keeps 25 mm from the edges	kokoa ei ole annettu – levy jää 25 mm:n päähän reunoista
 none – a box of the mounting dimensions is drawn	ei mitään – piirretään asennusmittojen mukainen laatikko
+none – a luminaire is calculated from its luminous flux, shining evenly downwards	ei ole – valaisin lasketaan sen valovirrasta, ja se valaisee tasaisesti alaspäin
 none – a plain rectangle is drawn	ei mitään – piirretään pelkkä suorakulmio
 none – the enclosure has no mounting plate	ei mitään – kotelossa ei ole asennuslevyä
 only needed for uploads	tarvitaan vain palvelimelle latauksiin
@@ -221,6 +225,7 @@ up to {} mm²	enintään {} mm²
 {} changes of part {}	Osan {1} {0} muutosta
 {} connection points	{} liitäntäpistettä
 {} favorites	{} suosikkia
+{} lm, up to {} cd, {} planes × {} angles	{} lm, enintään {} cd, {} tasoa × {} kulmaa
 {} mm above	{} mm yläpuolella
 {} mm below	{} mm alapuolella
 {} mm in front	{} mm edessä
@@ -231,11 +236,11 @@ up to {} mm²	enintään {} mm²
 {} wires per connection point	{} johtoa liitäntäpistettä kohti
 {} × {} mm, {} elements	{} × {} mm, {} elementtiä
 {} × {} mm, {} elements, from the EPLAN macro of the part	{} × {} mm, {} elementtiä, osan EPLAN-makrosta
-{} × {} × {} mm	{} × {} × {} mm
 {} × {} × {} mm, {} triangles	{} × {} × {} mm, {} kolmiota
 {}, {} wires per connection point	{}, {} johtoa liitäntäpistettä kohti
 {}: 2D front view with {} elements assigned to {}	{}: 2D-etunäkymä, jossa {} elementtiä, määritetty kohteeseen {}
 {}: 3D model with {} triangles ({} × {} × {} mm) assigned to {}	{}: 3D-malli, jossa {} kolmiota ({} × {} × {} mm), määritetty kohteeseen {}
+{}: light distribution with {} lm assigned to {}	{}: valonjako, {} lm, liitetty osaan {}
 {}: mounting plate of {} × {} mm for {}	{}: asennuslevy {} × {} mm kohteelle {}
 {}: the model ({} × {} × {} mm) does not fit into {} as its mounting plate	{}: malli ({} × {} × {} mm) ei mahdu kohteeseen {} sen asennuslevyksi
 ★ Favorites	★ Suosikit

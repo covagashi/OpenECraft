@@ -818,6 +818,10 @@ pub fn merge_library_bound(prj: &mut Project, mut lib: Library, bound: Vec<Bound
     // A function default at a level its property does not allow is not taken over.
     let own = lib.properties.clone();
     for f in &mut lib.functions {
+        // Pairs written right are normalised; others stay as written, marked where shown.
+        if let Ok(t) = crate::functions::refit_through(f, &crate::functions::through_points(prj, f)) {
+            f.through = t;
+        }
         f.defaults.retain(|k, v| {
             let name = split_key(k).0;
             let pd = own.iter().find(|d| d.key == name).or_else(|| valid_key(prj, k));
@@ -1732,43 +1736,45 @@ pub fn part_value(prj: &Project, obj: &Object, key: &str) -> String {
         Object::Function(id) => find_symbol(prj, *id).and_then(|(_, s)| selected_part_number(prj, s)).and_then(|number| crate::parts::lookup(prj, None, number)).into_iter().collect(),
         _ => Vec::new(),
     };
-    let field = |p: &Part| -> String {
-        let n = |v: f32| if v == 0.0 { String::new() } else { num(v as f64) };
-        match key {
-            "part.number" => p.number.clone(),
-            "part.type_number" => p.type_number.clone(),
-            "part.order_number" => p.order_number.clone(),
-            "part.manufacturer" => p.manufacturer.clone(),
-            "part.supplier" => p.supplier.clone(),
-            "part.description" => p.description.clone(),
-            "part.note" => p.note.clone(),
-            "part.group" => p.group.clone(),
-            "part.subgroup" => p.subgroup.clone(),
-            "part.identifier" => p.identifier.clone(),
-            "part.price" => n(p.price),
-            "part.currency" => p.currency.clone(),
-            "part.price_unit" => p.price_unit.to_string(),
-            "part.pack_quantity" => p.pack_quantity.to_string(),
-            "part.quantity_unit" => p.quantity_unit.clone(),
-            "part.voltage" => p.voltage.clone(),
-            "part.current" => p.current.clone(),
-            "part.power" => p.power.clone(),
-            "part.tech_data" => p.tech_data.clone(),
-            "part.width" => n(p.width),
-            "part.height" => n(p.height),
-            "part.depth" => n(p.depth),
-            "part.weight" => n(p.weight),
-            "part.mounting" => p.mounting.clone(),
-            "part.functions" => p.template_summary(),
-            "part.accessories" => p.accessories.join(", "),
-            "part.fits" => p.fits.join(", "),
-            "part.certificates" => p.certificates.clone(),
-            "part.datasheet" => p.datasheet_url().to_string(),
-            _ => String::new(),
-        }
-    };
-    let values: Vec<String> = parts.iter().map(|p| field(p)).collect();
+    let values: Vec<String> = parts.iter().map(|p| part_field(p, key)).collect();
     join(values.iter().map(String::as_str).collect())
+}
+
+/// The value of the built-in part property `key` (`part.identifier`) of a part; empty for another key.
+pub fn part_field(p: &Part, key: &str) -> String {
+    let n = |v: f32| if v == 0.0 { String::new() } else { num(v as f64) };
+    match key {
+        "part.number" => p.number.clone(),
+        "part.type_number" => p.type_number.clone(),
+        "part.order_number" => p.order_number.clone(),
+        "part.manufacturer" => p.manufacturer.clone(),
+        "part.supplier" => p.supplier.clone(),
+        "part.description" => p.description.clone(),
+        "part.note" => p.note.clone(),
+        "part.group" => p.group.clone(),
+        "part.subgroup" => p.subgroup.clone(),
+        "part.identifier" => p.identifier.clone(),
+        "part.price" => n(p.price),
+        "part.currency" => p.currency.clone(),
+        "part.price_unit" => p.price_unit.to_string(),
+        "part.pack_quantity" => p.pack_quantity.to_string(),
+        "part.quantity_unit" => p.quantity_unit.clone(),
+        "part.voltage" => p.voltage.clone(),
+        "part.current" => p.current.clone(),
+        "part.power" => p.power.clone(),
+        "part.tech_data" => p.tech_data.clone(),
+        "part.width" => n(p.width),
+        "part.height" => n(p.height),
+        "part.depth" => n(p.depth),
+        "part.weight" => n(p.weight),
+        "part.mounting" => p.mounting.clone(),
+        "part.functions" => p.template_summary(),
+        "part.accessories" => p.accessories.join(", "),
+        "part.fits" => p.fits.join(", "),
+        "part.certificates" => p.certificates.clone(),
+        "part.datasheet" => p.datasheet_url().to_string(),
+        _ => String::new(),
+    }
 }
 
 pub fn computed(prj: &Project, obj: &Object, key: &str) -> Option<String> {

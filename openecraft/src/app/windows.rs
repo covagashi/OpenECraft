@@ -468,7 +468,14 @@ impl App {
 
     /// The part selection and the small dialogs of the tools (they stay windows).
     pub(super) fn parts_management_and_part_selection_window(&mut self, ctx: &egui::Context) {
-        self.parts_ui.selector(ctx, &self.parts_db, self.session.prj.legacy_mut());
+        // Closed, the selection draws nothing; open, it only reads the project and the chosen part is a step.
+        if self.parts_ui.selector_open() {
+            if let Some((tag, number)) = self.parts_ui.selector(ctx, &self.parts_db, &self.session.prj) {
+                if let Err(e) = assign_part(&mut self.session, &self.parts_db, &tag, &number) {
+                    self.notify_error(ctx, e);
+                }
+            }
+        }
         self.rename_device_window(ctx);
         self.rename_cable_window(ctx);
         self.format_window(ctx);
@@ -499,7 +506,13 @@ impl App {
         // Built only for a search, so that an edit does not read the part files.
         // Kept per state, built again when the pane edited the text of a part between commits.
         let narrowing = if self.parts_ui.filters_project_text() { self.session.parts_narrowing() } else { None };
-        let actions = self.parts_ui.manager(ui, &mut self.parts_db, self.session.prj.legacy_mut(), narrowing.as_deref());
+        // Drawn on a copy of the project: what the pane changed in the project's parts is an edit that stays open.
+        let may_edit = view_may_edit(&ctx, ui.max_rect());
+        let prj = self.view_copy.get(&self.session);
+        let actions = self.parts_ui.manager(ui, &mut self.parts_db, prj, narrowing.as_deref());
+        if let Err(e) = self.view_copy.finish(&mut self.session, may_edit) {
+            self.notify_error(&ctx, e);
+        }
         self.parts_actions(&ctx, actions);
     }
 

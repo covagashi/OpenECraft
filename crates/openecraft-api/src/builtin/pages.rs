@@ -1,7 +1,7 @@
 //! Page commands: list, show, add, change and delete pages and page sections.
 
 use crate::builtin::common::*;
-use crate::params::{optional, Args, Kind};
+use crate::params::{optional, param, Args, Kind};
 use crate::{Ctx, Info, Plugin, Registry};
 use super::{add_ctx_commands, info, CtxSpec};
 use openecraft_core::engine::{PropRef, Value as Prop};
@@ -93,7 +93,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("description", Kind::Str, tr_const!("Description")),
             optional("parent", Kind::Str, tr_const!("Moves the section into this one (empty = top level)")),
             optional("move", Kind::Str, tr_const!("up or down: swaps place and number with the neighbouring section")),
-            optional("before", Kind::Str, tr_const!("Moves the section before this section of its parent (or of the parent given); the numbers keep counting in order")),
+            optional("before", Kind::Str, tr_const!("Moves the section before this section of its parent (or of the parent given); it keeps its number unless that number is taken there (renumber with renumber_pages sections)")),
         ],
         run: set_section,
     },
@@ -102,6 +102,12 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         help: tr_const!("Deletes a page section; its pages and subsections go to the section above"),
         params: &[SECTION],
         run: delete_section,
+    },
+    CtxSpec {
+        name: "set_section_separator",
+        help: tr_const!("Sets what stands between the section and the page number in page names (C.1, C1, C-1); the names of the pages follow"),
+        params: &[param("separator", Kind::Str, tr_const!(". (default), empty for none or another character such as -"))],
+        run: set_section_separator,
     },
     CtxSpec {
         name: "set_page",
@@ -162,6 +168,15 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("remove", Kind::Bool, tr_const!("Removes the view (not the first one)")),
         ],
         run: set_model_view,
+    },
+    CtxSpec {
+        name: "duplicate_pages",
+        help: tr_const!("Copies pages within the project: the copies get free page names and their devices, strips, plugs and cables new tags, so that their cross references stay among the copies"),
+        params: &[
+            param("pages", Kind::Str, tr_const!("The pages to copy (names separated by commas)")),
+            optional("after", Kind::Str, tr_const!("Inserts the copies after this page (default: after the last of the pages copied)")),
+        ],
+        run: duplicate_pages,
     },
     CtxSpec {
         name: "delete_page",
@@ -247,7 +262,7 @@ fn set_section(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
                 if parent_of(prj, b) != parent {
                     return Err(tr_fmt!("{} is not in that section", name));
                 }
-                sections::move_section_to(prj, id, parent, Some(b)).map_err(tr)?;
+                sections::place_section(prj, id, parent, Some(b)).map_err(tr)?;
             }
             (Some(p), None) => {
                 let parent = section_id(prj, p)?;
@@ -286,6 +301,13 @@ fn delete_section(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     })
 }
 
+fn set_section_separator(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    ctx.edit(|prj| {
+        sections::set_page_separator(prj, a.req("separator").trim()).map_err(tr)?;
+        Ok(json!({ "separator": sections::page_separator(prj), "pages": prj.pages.iter().map(|p| p.name.clone()).collect::<Vec<_>>() }))
+    })
+}
+
 fn list_pages(prj: &Project, a: &Args) -> Result<Value, String> {
     let area = match a.str("work_area") {
         Some(name) => Some(prj.structures.work_area(name).ok_or_else(|| tr_fmt!("No work area named {}", name))?),
@@ -307,7 +329,15 @@ fn get_page(prj: &Project, a: &Args) -> Result<Value, String> {
     let (nl, open) = (Netlist::build(prj, true), Netlist::build(prj, false));
     let mut v = page_json(pg);
     let symbols = prj.symbol_table();
-    v["symbols"] = pg.symbols.iter().map(|s| symbol_json(&symbols, s)).collect();
+    v["symbols"] = pg
+        .symbols
+        .iter()
+        .map(|s| {
+            let mut v = symbol_json(&symbols, s);
+            v["placed_properties"] = s.props.iter().map(|pp| json!({ "key": pp.key, "dx": pp.offset.x, "dy": pp.offset.y, "size": pp.size, "hidden": pp.text.hidden, "dock_to": pp.position.dock.as_ref().map(|d| d.to.as_str()) })).collect();
+            v
+        })
+        .collect();
     v["wires"] = pg
         .wires
         .iter()
@@ -732,6 +762,17 @@ fn renumber_pages(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         out["note"] = json!(tr_fmt!("Released pages keep their names: {}", kept.join(", ")));
     }
     Ok(out)
+}
+
+fn duplicate_pages(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    let prj = ctx.project();
+    let pages = crate::builtin::devices::page_list(prj, a.str("pages"))?;
+    let at = a.str("after").map(str::trim).filter(|s| !s.is_empty()).map(|after| page_index(prj, after).map(|i| i + 1)).transpose()?;
+    let r = ctx.edit(|p| openecraft_core::transfer::duplicate_pages(p, &pages, at))?;
+    let prj = ctx.project();
+    let names: Vec<String> = r.pages.iter().filter_map(|id| prj.pages.iter().find(|pg| pg.id == *id)).map(structure::page_full_name).collect();
+    let renamed: Vec<Value> = r.renamed.iter().map(|(from, to)| json!({ "from": from, "to": to })).collect();
+    Ok(json!({ "pages": names, "renamed": renamed }))
 }
 
 fn delete_page(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {

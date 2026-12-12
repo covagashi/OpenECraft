@@ -87,6 +87,30 @@
       "weight": 0.12
     },
     {
+      "number": "HAG.NBN110",
+      "type_number": "NBN110",
+      "order_number": "NBN110",
+      "manufacturer": "Hager",
+      "description": "Miniature circuit breaker 1P B10, 10 kA (15 kA after IEC 60947-2), 230/400 V AC, 1 module",
+      "group": "Safety devices",
+      "subgroup": "Circuit breaker",
+      "identifier": "F",
+      "mounting": "Mounting rail 35 mm",
+      "functions": [
+        {
+          "kind": "Breaker1",
+          "pins": "1 2"
+        }
+      ],
+      "current": "10 A",
+      "voltage": "230/400 V AC",
+      "tech_data": "Characteristic: B\nBreaking capacity: 10 kA\nPoles: 1\nModules: 1",
+      "width": 17.5,
+      "height": 83,
+      "depth": 69,
+      "weight": 0.12
+    },
+    {
       "number": "HAG.NBN116",
       "type_number": "NBN116",
       "order_number": "NBN116",

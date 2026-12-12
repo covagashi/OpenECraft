@@ -119,6 +119,25 @@ pub fn number(text: &str) -> Option<f32> {
     num.replace(',', ".").parse().ok()
 }
 
+/// A current in kA as a part states it: the smallest number followed by `kA`, in any case
+/// (`50 kA (230 V), 25 kA (400 V)` → 25), else the first number (`6` → 6).
+pub fn kilo_amps(text: &str) -> Option<f32> {
+    // ASCII lowercase keeps the byte positions of `text`.
+    let lower = text.to_ascii_lowercase();
+    let stated = lower.match_indices("ka").filter(|(i, _)| !text[i + 2..].starts_with(char::is_alphabetic)).filter_map(|(i, _)| {
+        let before = text[..i].trim_end();
+        let start = before.trim_end_matches(|c: char| c.is_ascii_digit() || c == '.' || c == ',').len();
+        // A comma before the number separates it from the one before (`50 kA,25 kA`).
+        before[start..].trim_start_matches(',').replace(',', ".").parse::<f32>().ok()
+    });
+    stated.reduce(f32::min).or_else(|| number(text))
+}
+
+/// The breaking capacity a part states, kA (`Breaking capacity`, `Icu`, `Icn`).
+pub fn breaking_capacity(p: &Part) -> Option<f32> {
+    ["Breaking capacity", "Icu", "Icn"].iter().find_map(|k| p.tech_value(k)).and_then(kilo_amps)
+}
+
 fn count(p: &Part, key: &str) -> u32 {
     crate::count_value(p, key).unwrap_or(0)
 }
@@ -247,11 +266,13 @@ pub struct Need {
     pub kind: char,
     /// A surge arrester of type 1 (lightning current) is needed.
     pub lightning: bool,
+    /// Short-circuit current a circuit breaker has to break, kA; 0: any.
+    pub ik: f32,
 }
 
 impl Need {
     pub fn new(role: Role, poles: u32, current: f32) -> Need {
-        Need { role, poles, current, characteristics: Vec::new(), residual: 30.0, kind: 'A', lightning: false }
+        Need { role, poles, current, characteristics: Vec::new(), residual: 30.0, kind: 'A', lightning: false, ik: 0.0 }
     }
 
     pub fn characteristics(mut self, c: &str) -> Need {
@@ -308,6 +329,11 @@ pub fn fills(p: &Part, need: &Need) -> Option<u32> {
         Role::Breaker => {
             let breaker = kinds(p, &[FnKind::Breaker1, FnKind::Breaker2, FnKind::Breaker3, FnKind::Breaker4]) > 0;
             if !breaker || is_selective(p) || !on_rail || poles(p) != need.poles || !close(current(p), need.current) {
+                return None;
+            }
+            // A stated breaking capacity below the short-circuit current; none stated: not checked.
+            let breaking = breaking_capacity(p);
+            if breaking.is_some_and(|b| b + 1e-3 < need.ik) {
                 return None;
             }
             match (characteristic(p), need.characteristics.is_empty()) {

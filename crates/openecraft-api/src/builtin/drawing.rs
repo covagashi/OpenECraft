@@ -1,4 +1,4 @@
-//! Drawing commands: symbols, wires, texts; moving and deleting items. Positions are in
+//! Drawing commands: symbols, wires, texts, shapes; moving and deleting items. Positions are in
 //! mm on the A3 page (420 x 297, y downwards) and snap to the 4 mm grid like in the
 //! editor.
 
@@ -36,6 +36,15 @@ macro_rules! on_its_page {
     }};
 }
 const JUNCTION_POLICY:Param=optional("junction_policy",Kind::Str,tr_const!("Wire junction policy: inherit, explicit or implicit"));
+const SHAPE_POINTS: &str = tr_const!("Points in mm, [[x, y], …], snapped to the grid: line, rectangle and ellipse their two ends or corners; circle, arc and sector the centre, then a point on the circle (the start of an arc); polyline two or more, polygon three or more");
+const SHAPE_RADIUS: Param = optional("radius", Kind::Num, tr_const!("Circles, arcs and sectors: radius in mm, towards their point (to the right of the centre without one)"));
+const SHAPE_SWEEP: Param = optional("sweep", Kind::Num, tr_const!("Arcs and sectors: angle in degrees, counter-clockwise from the start (negative: clockwise)"));
+const SHAPE_ANGLE: Param = optional("angle", Kind::Num, tr_const!("Rectangles and ellipses: rotation about their middle in degrees, counter-clockwise"));
+const SHAPE_LINE_TYPE: Param = optional("line_type", Kind::Str, tr_const!("Line type: solid or dashed; a shape draws dash-dot on a layer of that line type"));
+const SHAPE_WIDTH: Param = optional("width", Kind::Num, tr_const!("Line width in mm, 0 … 5 (0: the normal line)"));
+const SHAPE_COLOR: Param = optional("color", Kind::Str, tr_const!("Colour #RRGGBB (empty: the normal line colour)"));
+const SHAPE_FILL: Param = optional("fill", Kind::Bool, tr_const!("Closed shapes: filled"));
+const SHAPE_LAYER: Param = optional("layer", Kind::Str, tr_const!("Layer name, as listed (empty: the default layer); without it a new shape lands on the layer for new shapes and a changed one keeps its layer"));
 /// The symbols to read from an EPLAN project export (shared with the file tool of the
 /// command line).
 pub const EPLAN_SYMBOLS: Param = optional("symbols", Kind::Str, tr_const!("Symbols to read from the project export, separated by commas: library/number/variant, or library/number for all its variants; without it the masters its parts' macros could not map that the project has no definition of"));
@@ -176,7 +185,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         params: &[
             PAGE,
             param("part", Kind::Str, tr_const!("Part number, e.g. GEN.LMP-GN-24")),
-            optional("variant", Kind::Str, tr_const!("Imported EPLAN symbol key")),
+            optional("variant", Kind::Str, tr_const!("Symbol to place: an imported EPLAN variant of the part or a symbol of the project with the connection points of a function of the part")),
             param("x", Kind::Num, tr_const!("X position in mm")),
             param("y", Kind::Num, tr_const!("Y position in mm (downwards)")),
             ROTATION,
@@ -447,6 +456,42 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         run: |c, a| c.edit(|p| set_layer_line_type(p, a)),
     },
     CtxSpec {
+        name: "add_shape",
+        help: tr_const!("Draws a shape on a page: a line, rectangle, circle, ellipse, arc, sector, polyline or polygon; returns the shape with its id"),
+        params: &[
+            PAGE,
+            param("kind", Kind::Str, tr_const!("Kind of shape: line, rectangle, circle, ellipse, arc, sector, polyline or polygon")),
+            param("points", Kind::Points, SHAPE_POINTS),
+            SHAPE_RADIUS,
+            SHAPE_SWEEP,
+            SHAPE_ANGLE,
+            SHAPE_LINE_TYPE,
+            SHAPE_WIDTH,
+            SHAPE_COLOR,
+            SHAPE_FILL,
+            SHAPE_LAYER,
+        ],
+        run: |c, a| on_its_page!(c, a, add_shape),
+    },
+    CtxSpec {
+        name: "update_shape",
+        help: tr_const!("Changes the points and the pen of a shape (only the given properties); the kind stays"),
+        params: &[
+            PAGE,
+            param("id", Kind::Int, tr_const!("Item id")),
+            optional("points", Kind::Points, SHAPE_POINTS),
+            SHAPE_RADIUS,
+            SHAPE_SWEEP,
+            SHAPE_ANGLE,
+            SHAPE_LINE_TYPE,
+            SHAPE_WIDTH,
+            SHAPE_COLOR,
+            SHAPE_FILL,
+            SHAPE_LAYER,
+        ],
+        run: |c, a| on_its_page!(c, a, update_shape),
+    },
+    CtxSpec {
         name: "move_layer",
         help: tr_const!("Moves a layer before another layer; the order is the one of the layer list"),
         params: &[
@@ -551,7 +596,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     },
     CtxSpec {
         name: "copy_items",
-        help: tr_const!("Copies items several times at a fixed distance; devices get new tags, terminals new numbers"),
+        help: tr_const!("Copies items several times at a fixed distance with the data of their devices (parts, cables, terminal strips, PLC cards); devices get new tags, terminals new numbers"),
         params: &[
             PAGE,
             param("ids", Kind::Ids, tr_const!("Item ids")),
@@ -724,7 +769,7 @@ const ROTATION: Param = optional("rotation", Kind::Int, tr_const!("Rotation in d
 
 const MIRROR: Param = optional("mirror", Kind::Bool, tr_const!("Mirror the symbol"));
 
-const TAG: Param = optional("tag", Kind::Str, tr_const!("Device tag, e.g. -K1"));
+const TAG: Param = optional("tag", Kind::Str, tr_const!("Device tag, e.g. -K1; missing structure identifiers come from the page or a structure box at the point (-K1 on a page at +MP is +MP-K1)"));
 
 const LABEL: Param = optional("label", Kind::Str, tr_const!("Label: terminal number, PLC address or potential name; for a terminal 3@2 is number 3 on level 2, set on the symbol"));
 
@@ -776,10 +821,15 @@ fn mm(v: f64) -> String {
 
 /// The position `x` / `y` as given (mm) on the paper of the page, snapped to the grid.
 fn on_page(prj: &Project, page: usize, x: f64, y: f64) -> Result<P, String> {
+    on_paper(prj, page, x, y).map(|q| q.snap(GRID))
+}
+
+/// The position `x` / `y` as given (mm) on the paper of the page.
+fn on_paper(prj: &Project, page: usize, x: f64, y: f64) -> Result<P, String> {
     let (w, h) = openecraft_core::frame::of_page(prj, page).size();
     let inside = |v: f64, max: f32| v.is_finite() && (0.0..=f64::from(max)).contains(&v);
     if inside(x, w) && inside(y, h) {
-        Ok(snapped(x as f32, y as f32))
+        Ok(p(x as f32, y as f32))
     } else {
         Err(tr_fmt!("Position {} / {} mm lies outside the page ({} x {} mm)", mm(x), mm(y), w, h))
     }
@@ -985,6 +1035,15 @@ fn list_symbols(prj: &Project, a: &Args) -> Result<Value, String> {
     Ok(Value::Array(list.collect()))
 }
 
+/// The tag given to a function at `pos`, completed with the structure in effect there
+/// like a tag typed in the editor (`-F2` on a page at `+MP` is `+MP-F2`); `None` when
+/// it is missing or empty.
+fn entered_tag(prj: &Project, page: usize, pos: P, a: &Args) -> Result<Option<String>, String> {
+    let Some(tag) = a.str("tag").filter(|t| !t.trim().is_empty()) else { return Ok(None) };
+    ops::check_tag(tag)?;
+    Ok(Some(openecraft_core::structure::complete_at(&prj.pages[page], pos, tag.trim())))
+}
+
 fn place_symbol(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let symbols = prj.symbol_table();
     let i = editable(prj, a.req("page"))?;
@@ -992,10 +1051,11 @@ fn place_symbol(prj: &mut Project, a: &Args) -> Result<Value, String> {
     // A given tag decides the device the new function belongs to, like the last
     // placed main function in the editor.
     let mut ctx = PlaceCtx::default();
+    let pos = on_page(prj, i, num(a, "x").unwrap_or_default(), num(a, "y").unwrap_or_default())?;
     // An empty tag means the next free one, as without the parameter.
-    let tag = a.str("tag").filter(|t| !t.trim().is_empty());
+    let tag = entered_tag(prj, i, pos, a)?;
+    let tag = tag.as_deref();
     if let Some(tag) = tag {
-        ops::check_tag(tag)?;
         match def.func {
             Func::Aux(_) | Func::Overview | Func::Connection => {
                 ctx.last_main.insert(def.letter.into(), tag.into());
@@ -1008,7 +1068,6 @@ fn place_symbol(prj: &mut Project, a: &Args) -> Result<Value, String> {
             _ => {}
         }
     }
-    let pos = on_page(prj, i, num(a, "x").unwrap_or_default(), num(a, "y").unwrap_or_default())?;
     let mut sym = ops::new_symbol(prj, i, &ctx, &def, pos, rotation(a)?.unwrap_or(0), a.flag("mirror"));
     if let Some(tag) = tag.filter(|_| def.func.has_tag()) {
         if def.func == Func::Connection && sym.tag != tag {
@@ -1135,10 +1194,8 @@ fn place_part(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let pos = on_page(prj, i, num(a, "x").unwrap_or_default(), num(a, "y").unwrap_or_default())?;
     let key = a.str("variant");
     let rot = rotation(a)?.unwrap_or(0);
-    let tag = a.str("tag").filter(|t| !t.trim().is_empty());
-    if let Some(tag) = tag {
-        ops::check_tag(tag)?;
-    }
+    let tag = entered_tag(prj, i, pos, a)?;
+    let tag = tag.as_deref();
     let selected = part.eplan_variants.iter().find(|v| match key {
         Some(key) => v["symbol"]["key"].as_str() == Some(key),
         None => v["function_type"].as_u64() == Some(1),
@@ -1156,9 +1213,11 @@ fn place_part(prj: &mut Project, a: &Args) -> Result<Value, String> {
         return Ok(json!({"part":number,"ids":ids,"macro":m.name,"wires":wires}));
     }
     let choice = openecraft_core::symlib::ema::part_symbol_for_card(prj, &part, key, tag);
-    let (symbol, pins) = choice
-        .or_else(|| if key.is_none() { openecraft_core::unplaced::part_symbol(&part) } else { None })
-        .ok_or_else(|| tr_fmt!("Part {} has no function with a symbol", number))?;
+    let (symbol, pins) = match (choice, key) {
+        (Some(found), _) => found,
+        (None, None) => openecraft_core::unplaced::part_symbol(&part).ok_or_else(|| tr_fmt!("Part {} has no function with a symbol", number))?,
+        (None, Some(key)) => variant_symbol(prj, &part, key)?,
+    };
     let def = symbol_def(prj, symbol)?;
     if let (Some(tag), Some(c)) = (tag, &def.plc_channel) {
         if prj.channel_placed(tag, &c.family, c.input, c.index) {
@@ -1188,15 +1247,32 @@ fn place_part(prj: &mut Project, a: &Args) -> Result<Value, String> {
     Ok(out)
 }
 
+/// A symbol of the project that is no EPLAN variant of the part, placed for it.
+fn variant_symbol(prj: &Project, part: &parts::Part, key: &str) -> Result<(&'static str, Vec<String>), String> {
+    use openecraft_core::unplaced::{part_symbol_as, Mismatch};
+    part_symbol_as(prj, part, key).map_err(|mismatch| match mismatch {
+        Mismatch::Unknown => tr_fmt!("{} is no EPLAN variant of part {} and no symbol of the project", key, part.number),
+        Mismatch::Pins(pins) => {
+            let functions: Vec<String> = part.functions.iter().map(|f| f.pin_list().join(" ")).filter(|p| !p.is_empty()).collect();
+            tr_fmt!("The connection points of symbol {} ({}) are not those of a function of part {} ({})", key, pins.join(" "), part.number, functions.join(" / "))
+        }
+    })
+}
+
 fn update_symbol(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let symbols = prj.symbol_table();
     let i = editable(prj, a.req("page"))?;
     let id = a.int("id").unwrap_or_default() as u64;
     let old = prj.pages[i].symbols.iter().find(|x| x.id == id).ok_or_else(|| tr_fmt!("No symbol with id {}", id))?.pos;
     let to = on_page(prj, i, num(a, "x").unwrap_or(old.x.into()), num(a, "y").unwrap_or(old.y.into()))?;
-    if let Some(tag) = a.str("tag") {
-        ops::check_tag(tag)?;
-    }
+    // A tag typed like in the editor: the structure in effect where the symbol ends up completes it.
+    let tag = match a.str("tag") {
+        Some(t) => {
+            ops::check_tag(t)?;
+            Some(openecraft_core::structure::complete_at(&prj.pages[i], to, t.trim()))
+        }
+        None => None,
+    };
     let rot = rotation(a)?;
     if let Some(key) = a.str("symbol") {
         ops::replace_symbol(prj, i, id, key)?;
@@ -1205,7 +1281,7 @@ fn update_symbol(prj: &mut Project, a: &Args) -> Result<Value, String> {
     // to another strip only where its level is free there.
     let at = prj.pages[i].symbols.iter().position(|x| x.id == id).ok_or_else(|| tr_fmt!("No symbol with id {}", id))?;
     let terminal = symbols.get(&prj.pages[i].symbols[at].sym).is_some_and(|d| d.func == Func::Terminal);
-    if let (true, Some(tag)) = (terminal, a.str("tag")) {
+    if let (true, Some(tag)) = (terminal, &tag) {
         openecraft_core::strips::check_strip_change(prj, i, at, tag)?;
     }
     let own = prj.pages[i].symbols[at].own_level();
@@ -1224,7 +1300,7 @@ fn update_symbol(prj: &mut Project, a: &Args) -> Result<Value, String> {
     routing::orient(prj, i, id, rot.unwrap_or(s.rot), mirror);
     let symbols = if a.value("scale").is_some() { prj.symbol_table() } else { symbols };
     let sym = prj.pages[i].symbols.iter_mut().find(|x| x.id == id).ok_or_else(|| tr_fmt!("No symbol with id {}", id))?;
-    if let Some(tag) = a.str("tag") {
+    if let Some(tag) = tag {
         sym.set_tag(tag);
     }
     apply_symbol_params(sym, a, terminal)?;
@@ -1369,6 +1445,8 @@ fn update_wire(prj: &mut Project, a: &Args) -> Result<Value, String> {
             _ => return Err(tr("Invalid Bézier offsets").into()),
         })
     } else { None };
+    let color = a.str("color").map(|v| wire_color(prj, v)).transpose()?;
+    let cross = a.str("cross_section").map(cross_section).transpose()?;
     let w = prj.pages[i].wires.iter_mut().find(|w| w.id == id).ok_or_else(|| tr_fmt!("No wire with id {}", id))?;
     if let Some(bend) = bend { w.bend = bend; }
     if let Some(policy)=policy {w.explicit_junctions=policy;}
@@ -1382,11 +1460,10 @@ fn update_wire(prj: &mut Project, a: &Args) -> Result<Value, String> {
     if let Some(layout) = a.value("labels") {
         let labels: Vec<openecraft_core::model::wiring::WireLabel> = layout.get("items").cloned()
             .and_then(|items| serde_json::from_value(items).ok()).ok_or_else(|| tr("Invalid wire label layout").to_string())?;
-        if labels.iter().any(|label| !label.is_valid()) {return Err(tr("Invalid wire label layout").into());}
+        // A kind this version does not know loads from a file as `Unknown`; a command refuses it.
+        if labels.iter().any(|label| !label.is_valid() || label.kind == openecraft_core::model::wiring::WireLabelKind::Unknown) {return Err(tr("Invalid wire label layout").into());}
         w.labels = labels;
     }
-    let color = a.str("color").map(wire_color).transpose()?;
-    let cross = a.str("cross_section").map(cross_section).transpose()?;
     if let Some(v) = a.str("cable") {
         w.set_cable(v);
     }
@@ -1739,6 +1816,162 @@ fn remove_shape_point(prj: &mut Project, a: &Args) -> Result<Value, String> {
 }
 
 
+/// The kinds of shapes by their names in the commands.
+const SHAPE_KINDS: [(&str, ShapeKind); 9] = [
+    ("line", ShapeKind::Line),
+    ("rectangle", ShapeKind::Rect),
+    // The name `get_page` lists.
+    ("rect", ShapeKind::Rect),
+    ("circle", ShapeKind::Circle),
+    ("ellipse", ShapeKind::Ellipse),
+    ("arc", ShapeKind::Arc),
+    ("sector", ShapeKind::Arc),
+    ("polyline", ShapeKind::Polyline),
+    ("polygon", ShapeKind::Polygon),
+];
+
+fn add_shape(prj: &mut Project, a: &Args) -> Result<Value, String> {
+    let i = editable(prj, a.req("page"))?;
+    let name = a.req("kind").trim().to_ascii_lowercase();
+    let kind = SHAPE_KINDS.iter().find(|(k, _)| *k == name).map(|(_, kind)| *kind).ok_or_else(|| tr_fmt!("Unknown shape kind: {} (line, rectangle, circle, ellipse, arc, sector, polyline or polygon)", a.req("kind")))?;
+    let layer = graphics::new_item_layer(prj, "", graphics::GraphicKind::Shape);
+    let mut s = Shape { kind, pie: name == "sector", layer, ..Default::default() };
+    shape_args(prj, i, &mut s, a, true)?;
+    s.id = prj.new_id();
+    let out = serde_json::to_value(&s).unwrap_or_default();
+    prj.pages[i].graphics_mut().shapes_mut().push(s);
+    Ok(out)
+}
+
+fn update_shape(prj: &mut Project, a: &Args) -> Result<Value, String> {
+    let i = editable(prj, a.req("page"))?;
+    let id = a.int("id").unwrap_or_default() as u64;
+    let no_shape = || tr_fmt!("No shape with id {}", id);
+    let mut s = prj.pages[i].graphics().shapes().iter().find(|s| s.id == id).cloned().ok_or_else(no_shape)?;
+    shape_args(prj, i, &mut s, a, false)?;
+    let out = serde_json::to_value(&s).unwrap_or_default();
+    *prj.pages[i].graphics_mut().shapes_mut().iter_mut().find(|x| x.id == id).ok_or_else(no_shape)? = s;
+    Ok(out)
+}
+
+/// Sets the points and the pen of the shape `s` on page `i` from the arguments (a new
+/// shape: `new`, which needs its points); refuses what the kind cannot take.
+fn shape_args(prj: &Project, i: usize, s: &mut Shape, a: &Args, new: bool) -> Result<(), String> {
+    let pts = match a.value("points") {
+        Some(_) => Some(raw_points(a, "points").into_iter().map(|[x, y]| on_page(prj, i, x, y)).collect::<Result<Vec<P>, String>>()?),
+        None => None,
+    };
+    let radius = num_in(a, "radius", 0.0, NO_MAX)?;
+    let sweep = num_in(a, "sweep", -360.0, 360.0)?;
+    let angle = num_in(a, "angle", -360.0, 360.0)?;
+    // Only a change of the outline is checked: an imported shape keeps taking a new pen.
+    let reshaped = new || pts.is_some() || radius.is_some() || sweep.is_some();
+    let not_for = |name: &str| tr_fmt!("{} does not apply to this kind of shape", name);
+    let round = matches!(s.kind, ShapeKind::Circle | ShapeKind::Arc);
+    if radius.is_some() && !round {
+        return Err(not_for("radius"));
+    }
+    if sweep.is_some() && s.kind != ShapeKind::Arc {
+        return Err(not_for("sweep"));
+    }
+    if angle.is_some() && !matches!(s.kind, ShapeKind::Rect | ShapeKind::Ellipse) {
+        return Err(not_for("angle"));
+    }
+    match s.kind {
+        ShapeKind::Line | ShapeKind::Rect | ShapeKind::Ellipse => {
+            if let Some(v) = &pts {
+                let [from, to] = v[..] else { return Err(tr("Two points needed: the ends or the corners").to_string()) };
+                (s.a, s.b) = (from, to);
+            }
+        }
+        ShapeKind::Circle | ShapeKind::Arc => {
+            let offset = s.b - s.a;
+            match pts.as_deref() {
+                Some([centre]) => (s.a, s.b) = (*centre, *centre + offset),
+                Some([centre, on]) => (s.a, s.b) = (*centre, *on),
+                Some(_) => return Err(tr("A circle, arc or sector needs its centre and a point on it, or its centre and a radius").to_string()),
+                None => {}
+            }
+            if let Some(r) = radius {
+                let towards = s.b - s.a;
+                let dir = if towards.len() > 0.0 { towards * (1.0 / towards.len()) } else { p(1.0, 0.0) };
+                s.b = s.a + dir * r;
+            } else if new && matches!(pts.as_deref(), Some([_])) {
+                return Err(tr("A circle, arc or sector needs its centre and a point on it, or its centre and a radius").to_string());
+            }
+        }
+        ShapeKind::Polyline | ShapeKind::Polygon => {
+            if let Some(mut v) = pts {
+                v.dedup_by(|x, y| x.same(*y));
+                if s.kind == ShapeKind::Polygon && v.len() > 1 && v[0].same(v[v.len() - 1]) {
+                    v.pop();
+                }
+                match s.kind {
+                    ShapeKind::Polygon if v.len() < 3 => return Err(tr("A polygon needs at least three points").to_string()),
+                    _ if v.len() < 2 => return Err(tr("A polyline needs at least two points").to_string()),
+                    _ => s.pts = v,
+                }
+            }
+        }
+        // A kind of a later version keeps its points, as it has no grips.
+        ShapeKind::Other(_) => {}
+    }
+    if let Some(v) = sweep {
+        s.sweep = v;
+    }
+    if reshaped {
+        let flat = matches!(s.kind, ShapeKind::Rect | ShapeKind::Ellipse) && ((s.a.x - s.b.x).abs() < 1e-3 || (s.a.y - s.b.y).abs() < 1e-3);
+        if flat || (matches!(s.kind, ShapeKind::Line | ShapeKind::Circle | ShapeKind::Arc) && s.a.same(s.b)) {
+            return Err(tr("The shape has no size").to_string());
+        }
+        if s.kind == ShapeKind::Arc && s.sweep == 0.0 {
+            return Err(tr("Arcs and sectors need a sweep other than 0").to_string());
+        }
+    }
+    if let Some(v) = angle {
+        s.angle = v;
+    }
+    if reshaped || angle.is_some() {
+        let (w, h) = openecraft_core::frame::of_page(prj, i).size();
+        let r = graphics::shape_bounds(s);
+        let ok = |v: f32, max: f32| v.is_finite() && (-1e-3..=max + 1e-3).contains(&v);
+        if !(ok(r.min.x, w) && ok(r.max.x, w) && ok(r.min.y, h) && ok(r.max.y, h)) {
+            return Err(tr("The shape would leave the page").to_string());
+        }
+    }
+    if let Some(t) = a.str("line_type") {
+        s.dashed = match t.trim().to_ascii_lowercase().as_str() {
+            "solid" => false,
+            "dashed" => true,
+            "dash_dot" | "dash-dot" | "dashdot" => return Err(tr("A shape draws dash-dot through its layer: put it on a layer with the line type dash-dot").to_string()),
+            _ => return Err(tr_fmt!("Unknown line style: {}", t)),
+        };
+    }
+    if let Some(v) = num_in(a, "width", 0.0, 5.0)? {
+        s.width = v;
+    }
+    if let Some(c) = a.str("color") {
+        s.color = if c.trim().is_empty() { None } else { Some(hex_color(c)?) };
+    }
+    if let Some(f) = a.value("fill").and_then(Value::as_bool) {
+        if f && !graphics::shape_closed(s) {
+            return Err(tr("Only closed shapes can be filled").to_string());
+        }
+        s.fill = f;
+    }
+    if let Some(l) = a.str("layer") {
+        if l.trim().is_empty() {
+            s.layer.clear();
+        } else {
+            if let Some(problem) = graphics::layer_problem(prj, l) {
+                return Err(problem);
+            }
+            s.layer = l.to_string();
+        }
+    }
+    Ok(())
+}
+
 fn move_items(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let i = editable(prj, a.req("page"))?;
     let before = prj.pages[i].clone();
@@ -1998,7 +2231,7 @@ fn add_connection_definition(prj: &mut Project, a: &Args) -> Result<Value, Strin
     if conndef::wire_at(&prj.pages[i], pos).is_none() {
         return Err(tr_fmt!("No wire at {} / {} mm", mm(x), mm(y)));
     }
-    a.str("color").map(wire_color).transpose()?;
+    a.str("color").map(|v| wire_color(prj, v)).transpose()?;
     a.str("cross_section").map(cross_section).transpose()?;
     let open = openecraft_core::netlist::Netlist::build(prj, false);
     let mut cd = conndef::adopt(prj, &open, i, pos);

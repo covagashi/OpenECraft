@@ -202,3 +202,116 @@ fn very_large_imported_page_numbers_do_not_overflow() {
     prj.pages[0].name="4294967295.a".into();
     assert_eq!(next_page_name(&prj,0),"4294967296");
 }
+
+/// Issue #829: sections C and D, pages named without a dot (C1).
+#[test]
+fn pages_are_named_without_a_separator_when_the_project_sets_none() {
+    let mut prj = Project::default();
+    let c = add(&mut prj, 0, "");
+    set_number(&mut prj, c, "C").unwrap();
+    let d = add(&mut prj, 0, "");
+    set_number(&mut prj, d, "D").unwrap();
+    set_page_separator(&mut prj, "").unwrap();
+    assert_eq!((page_separator(&prj), prefix(&prj, c)), ("", "C".to_string()));
+    let first = openecraft_core::ops::add_page_in(&mut prj, PageKind::Schematic, c);
+    assert_eq!(prj.pages[first].name, "C1");
+    // A page of the top level named C3 keeps its name in section C …
+    let id = prj.new_id();
+    prj.pages.push(Page::new(id, "C3", "", PageKind::Schematic));
+    let last = prj.pages.len() - 1;
+    let at = move_page(&mut prj, last, c).unwrap();
+    assert_eq!((prj.pages[at].name.as_str(), local_name(&prj, at)), ("C3", "3"));
+    // … and keeps its number in section D.
+    let at = move_page(&mut prj, at, d).unwrap();
+    assert_eq!(prj.pages[at].name, "D3");
+    let at = move_page(&mut prj, at, c).unwrap();
+    let all = openecraft_core::numbering::PageNumbering::default();
+    openecraft_core::numbering::renumber_pages(&mut prj, &all);
+    assert_eq!(names(&prj), ["1", "C1", "C2"]);
+    assert_eq!(prj.pages[at].name, "C2");
+    // Renumbering the section and the sections themselves keeps the form.
+    set_number(&mut prj, c, "B").unwrap();
+    assert_eq!(names(&prj), ["1", "B1", "B2"]);
+    let all = openecraft_core::numbering::PageNumbering { sections: true, ..all };
+    openecraft_core::numbering::renumber_pages(&mut prj, &all);
+    assert_eq!(names(&prj), ["1", "11", "12"]);
+}
+
+#[test]
+fn changing_the_separator_renames_the_pages_of_the_sections() {
+    let (mut prj, a, b) = project();
+    prj.pages[2].locked = true;
+    set_page_separator(&mut prj, "-").unwrap();
+    // Only between the section and the page number: the levels keep their dots.
+    assert_eq!(names(&prj), ["1", "1-1", "1.2", "1.1-1"]);
+    assert_eq!((prefix(&prj, a), prefix(&prj, b)), ("1-".to_string(), "1.1-".to_string()));
+    assert_eq!(next_page_name(&prj, a), "1-2");
+    set_page_separator(&mut prj, ".").unwrap();
+    assert_eq!(names(&prj), ["1", "1.1", "1.2", "1.1.1"]);
+    assert_eq!(prj.structures.page_separator, None);
+    for bad in ["a", "1", " ", "/", "--"] {
+        assert!(set_page_separator(&mut prj, bad).is_err(), "{bad}");
+    }
+    // Page 1.11 of section 1 and page 11.1 of section 11 would both be 111.
+    let c = add(&mut prj, 0, "");
+    set_number(&mut prj, c, "11").unwrap();
+    for (name, section) in [("1.11", a), ("11.1", c)] {
+        let mut pg = Page::new(prj.new_id(), name, "", PageKind::Schematic);
+        pg.section = section;
+        prj.pages.push(pg);
+    }
+    let before = prj.clone();
+    assert!(set_page_separator(&mut prj, "").is_err());
+    assert_eq!(prj, before);
+    // Two pages of the top level that already share a name do not stop it.
+    let (mut prj, a, _) = project();
+    for _ in 0..2 {
+        let id = prj.new_id();
+        prj.pages.push(Page::new(id, "9", "", PageKind::Schematic));
+    }
+    set_page_separator(&mut prj, "").unwrap();
+    assert_eq!(names(&prj), ["1", "11", "12", "1.11", "9", "9"]);
+    assert_eq!(prefix(&prj, a), "1");
+}
+
+#[test]
+fn a_top_level_page_with_the_prefix_of_a_section_keeps_its_name_there() {
+    let (mut prj, a, _) = project();
+    let id = prj.new_id();
+    prj.pages.push(Page::new(id, "1.7", "", PageKind::Schematic));
+    let top = prj.pages.len() - 1;
+    assert_eq!(moved_name(&prj, top, a), "1.7");
+    // A name without the section's prefix gets it in front.
+    prj.pages[top].name = "C3".into();
+    assert_eq!(moved_name(&prj, top, a), "1.C3");
+}
+
+#[test]
+fn the_separator_is_kept_in_the_project_file() {
+    let mut prj = Project::default();
+    set_page_separator(&mut prj, "").unwrap();
+    let text = serde_json::to_string(&prj.structures).unwrap();
+    assert!(text.contains("\"page_separator\":\"\""), "{text}");
+    let back: openecraft_core::model::structure::Structures = serde_json::from_str(&text).unwrap();
+    assert_eq!(back.page_separator.as_deref(), Some(""));
+    assert!(!serde_json::to_string(&Project::default().structures).unwrap().contains("page_separator"));
+}
+
+#[test]
+fn a_placed_section_keeps_its_number_at_the_front_and_at_the_end() {
+    let (mut prj, a, b) = project();
+    let c = add(&mut prj, 0, "Controls");
+    let d = add(&mut prj, 0, "Field");
+    place_section(&mut prj, d, 0, Some(a)).unwrap();
+    assert_eq!(children(&prj, 0), [d, a, c]);
+    assert_eq!([d, a, c].map(|s| full_number(&prj, s)), ["3", "1", "2"]);
+    // To the end of the top level; its subsection and pages keep their names.
+    place_section(&mut prj, a, 0, None).unwrap();
+    assert_eq!(children(&prj, 0), [d, c, a]);
+    assert_eq!(names(&prj), ["1", "1.1", "1.2", "1.1.1"]);
+    // Into another section the number stays when it is free there.
+    place_section(&mut prj, b, c, None).unwrap();
+    assert_eq!(full_number(&prj, b), "2.1");
+    assert_eq!(names(&prj), ["1", "2.1.1", "1.1", "1.2"]);
+    assert!(place_section(&mut prj, c, b, None).is_err());
+}

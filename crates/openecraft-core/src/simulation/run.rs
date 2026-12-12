@@ -2,6 +2,7 @@
 //! currents of the circuit in its present switching state.
 
 use super::circuit::{Circuit, Kind, CLOSED, EARTH};
+use super::short::{self, Short};
 use super::trip::{self, Trip};
 use crate::model::simulation::Fault;
 use crate::parts::FnKind;
@@ -32,6 +33,9 @@ const STEPS: f64 = 10.0;
 const BOUNCES: f64 = 5.0;
 /// The least resistance of a cable core, Ω.
 const MIN_OHMS: f64 = 1e-6;
+/// A short circuit that begins again within this time is the one before: its contact
+/// bounces, s.
+const AGAIN: f64 = 0.05;
 /// Changes of state one call of [`Run::advance`] follows at most.
 const MAX_EVENTS: usize = 10_000;
 
@@ -71,6 +75,9 @@ pub struct Run {
     /// Per protective device with data: what it has taken of the heat that trips it.
     heat: Vec<f64>,
     trips: Vec<Trip>,
+    /// The short circuits so far, and those of the present switching state.
+    shorts: Vec<Short>,
+    shorted: Vec<Short>,
     /// Per branch: a diode conducts.
     diodes: Vec<bool>,
     /// Per motion: where it is on its way, 0 to 1.
@@ -116,6 +123,8 @@ impl Run {
             faults: vec![None; devices],
             heat: vec![0.0; circuit.guards.len()],
             trips: Vec::new(),
+            shorts: Vec::new(),
+            shorted: Vec::new(),
             diodes: vec![false; branches],
             position: vec![0.0; circuit.motions.len()],
             actuated: circuit.motions.iter().map(|m| vec![false; m.cams.len()]).collect(),
@@ -221,6 +230,16 @@ impl Run {
     /// The protective devices that have tripped so far, oldest first.
     pub fn trips(&self) -> &[Trip] {
         &self.trips
+    }
+
+    /// The short circuits so far, oldest first: each when it began.
+    pub fn shorts(&self) -> &[Short] {
+        &self.shorts
+    }
+
+    /// The short circuits of the present switching state.
+    pub fn shorted(&self) -> &[Short] {
+        &self.shorted
     }
 
     /// A protective device lets the current pass: a breaker is closed, an overload
@@ -703,6 +722,7 @@ impl Run {
                 break;
             }
         }
+        self.find_shorts();
         for d in 0..self.circuit.devices.len() {
             if self.circuit.devices[d].drive != Drive::Coil {
                 continue;
@@ -716,6 +736,18 @@ impl Run {
             }
         }
         self.flow();
+    }
+
+    /// Notes the short circuits that the present switching state begins.
+    fn find_shorts(&mut self) {
+        let found = short::find(self);
+        for s in &found {
+            let again = self.shorts.iter().any(|o| o.key() == s.key() && self.time - o.time < AGAIN);
+            if !again && !self.shorted.iter().any(|o| o.key() == s.key()) {
+                self.shorts.push(s.clone());
+            }
+        }
+        self.shorted = found;
     }
 
     /// Lets the diodes conduct in their forward direction; in a circuit of

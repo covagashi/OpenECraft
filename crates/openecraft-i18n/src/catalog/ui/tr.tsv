@@ -65,6 +65,7 @@ Generate from function template	Fonksiyon şablonundan oluştur
 Group by	Gruplama ölçütü
 Hides this form and takes a screenshot of the window as it is now	Bu formu gizler ve pencerenin şimdiki halinin ekran görüntüsünü alır
 Identifying letter of devices using this part (K, Q, S …)	Bu parçayı kullanan cihazların tanıtıcı harfi (K, Q, S …)
+Import LDT / IES…	LDT / IES içe aktar…
 Import STL / OBJ / STEP / IGES / IFC / JT…	STL / OBJ / STEP / IGES / IFC / JT içe aktar…
 Import SVG…	SVG içe aktar…
 Import its model…	Modelini içe aktar…
@@ -75,6 +76,7 @@ Isometric view, everything shown	İzometrik görünüm, her şey görünür
 It connects only to the parts server you name, which receives your requests, your sign-in and the parts you save. Its operator has a privacy notice of their own.	Yalnızca sizin belirttiğiniz parça sunucusuna bağlanır; bu sunucu isteklerinizi, oturum açma bilgilerinizi ve kaydettiğiniz parçaları alır. İşletmecisinin kendi gizlilik bildirimi vardır.
 It only works attached to one of the parts it fits; the project check reports it on a device without such a part	Yalnızca uyduğu parçalardan birine takılıyken çalışır; proje kontrolü böyle bir parçası olmayan cihazda bunu bildirir
 Largest conductor the clamp takes (0: not known)	Klemensin aldığı en büyük iletken (0: bilinmiyor)
+Light distribution (LDT, IES)	Işık dağılımı (LDT, IES)
 Links of the catalog {}	{} kataloğunun bağlantıları
 Loaded the library {}	{} kütüphanesi yüklendi
 Loaded {} parts (revision {})	{} parça yüklendi (revizyon {})
@@ -155,6 +157,7 @@ Technical details	Teknik ayrıntılar
 The 2D front view is used in the panel front view and on mounting layout pages, the 3D model in the 3D panel view. Both are fitted to the mounting data (width × height × depth).	2D ön görünüm pano ön görünümünde ve montaj planı sayfalarında, 3D model ise 3D pano görünümünde kullanılır. Her ikisi de montaj verilerine (genişlik × yükseklik × derinlik) uydurulur.
 The address of the server and your settings are kept in your user folder on this computer; the access token and your password are not stored.	Sunucunun adresi ve ayarlarınız bu bilgisayardaki kullanıcı klasörünüzde tutulur; erişim belirteci ve parolanız saklanmaz.
 The editor connects only to the servers you set up: parts servers, project servers, the EPLAN Data Portal and Autodesk Vault receive your requests, your sign-in and what you save to them. Their operators have privacy notices of their own.	Düzenleyici yalnızca sizin ayarladığınız sunuculara bağlanır: parça sunucuları, proje sunucuları, EPLAN Data Portal ve Autodesk Vault isteklerinizi, oturum açma bilgilerinizi ve bunlara kaydettiklerinizi alır. Bunların işletmecilerinin kendi gizlilik bildirimleri vardır.
+The file of the manufacturer with the light a luminaire sends in every direction; the lighting calculation uses it	Bir armatürün her yöne gönderdiği ışığı içeren üretici dosyası; aydınlatma hesabı onu kullanır
 The model ({} × {} × {}) differs from the mounting data ({} × {} × {}); it is stretched to the mounting data.	Model ({} × {} × {}) montaj verilerinden ({} × {} × {}) farklı; montaj verilerine göre esnetilir.
 The one exception is the preset parts server: the public parts server of the OpenECraft project, https://parts-server.openecraft.org, receives your requests and the IP address of your device when the program connects to it. Enter the address of another parts server to use that one instead.	Tek istisna önceden ayarlı parça sunucusudur: OpenECraft projesinin herkese açık parça sunucusu, https://parts-server.openecraft.org, program ona bağlandığında isteklerinizi ve cihazınızın IP adresini alır. Bunun yerine başka bir parça sunucusu kullanmak için onun adresini girin.
 The parts manager sets no cookies. It keeps the address of the server and your settings in the storage of your browser; clearing the site data of the browser removes them. The access token and your password are not stored.	Parça yöneticisi çerez yerleştirmez. Sunucunun adresini ve ayarlarınızı tarayıcınızın depolama alanında tutar; tarayıcının site verilerini temizlemek bunları kaldırır. Erişim belirteci ve parolanız saklanmaz.
@@ -202,6 +205,7 @@ no 2D model	2D model yok
 no mounting data	montaj verisi yok
 no size given – the plate keeps 25 mm from the edges	boyut verilmedi – plaka kenarlardan 25 mm uzakta kalır
 none – a box of the mounting dimensions is drawn	yok – montaj boyutlarında bir kutu çizilir
+none – a luminaire is calculated from its luminous flux, shining evenly downwards	yok – armatür ışık akısından hesaplanır ve aşağıya eşit olarak ışık verir
 none – a plain rectangle is drawn	yok – basit bir dikdörtgen çizilir
 none – the enclosure has no mounting plate	yok – panonun montaj plakası yok
 only needed for uploads	yalnızca karşıya yüklemeler için gerekli
@@ -215,6 +219,7 @@ up to {} mm²	en fazla {} mm²
 {} changes of part {}	{1} parçasında {0} değişiklik
 {} connection points	{} bağlantı noktası
 {} favorites	{} sık kullanılan
+{} lm, up to {} cd, {} planes × {} angles	{} lm, en çok {} cd, {} düzlem × {} açı
 {} mm above	{} mm üstte
 {} mm below	{} mm altta
 {} mm in front	{} mm önde
@@ -225,11 +230,11 @@ up to {} mm²	en fazla {} mm²
 {} wires per connection point	Bağlantı noktası başına {} tel
 {} × {} mm, {} elements	{} × {} mm, {} öğe
 {} × {} mm, {} elements, from the EPLAN macro of the part	{} × {} mm, {} öğe, parçanın EPLAN makrosundan
-{} × {} × {} mm	{} × {} × {} mm
 {} × {} × {} mm, {} triangles	{} × {} × {} mm, {} üçgen
 {}, {} wires per connection point	{}, bağlantı noktası başına {} tel
 {}: 2D front view with {} elements assigned to {}	{}: {} öğeli 2D ön görünüm {} öğesine atandı
 {}: 3D model with {} triangles ({} × {} × {} mm) assigned to {}	{}: {} üçgenli 3D model ({} × {} × {} mm) {} öğesine atandı
+{}: light distribution with {} lm assigned to {}	{}: {} lm'lik ışık dağılımı {} parçasına atandı
 {}: mounting plate of {} × {} mm for {}	{0}: {3} için {1} × {2} mm montaj plakası
 {}: the model ({} × {} × {} mm) does not fit into {} as its mounting plate	{0}: model ({1} × {2} × {3} mm), montaj plakası olarak {4} içine sığmıyor
 ★ Favorites	★ Sık kullanılanlar

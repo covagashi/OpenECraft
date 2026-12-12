@@ -217,9 +217,35 @@ pub(super) fn cross_section(g: &mut Pg, cs: &str) {
     }
 }
 
-/// Interruption point (page connector) at a wire end.
+/// Interruption point (page connector) at a wire end: at the left or right side of the page
+/// it ends a horizontal conductor and points out of the page; elsewhere it ends a vertical
+/// one and its texts run along it, right of it, so that the points of a row 8 mm apart
+/// stay readable; the core designation of a cable core ending at the point goes left of
+/// it, beside the wire number.
 pub(super) fn link(g: &mut Pg, x: f32, y: f32, name: &str) {
-    g.sym("intr", x, y, 0, "", name, "");
+    let rot = link_rot(x);
+    if rot == 0 {
+        let end = p(x, y);
+        if let Some(w) = g.prj.pages[g.page].wires.iter_mut().find(|w| !w.cable.is_empty() && (w.a.same(end) || w.b.same(end))) {
+            // Left of the point: the core designation, 1.6 mm a letter (the codes used here).
+            w.core_offset = Some(p(-2.4 - 1.6 * w.core.chars().count() as f32, 0.0));
+        }
+    }
+    let point = g.sym("intr", x, y, rot, "", name, "");
+    if rot == 0 {
+        point.along();
+    }
+}
+
+/// The turn of an interruption point at `x`: out of the page at its left and right side.
+pub(super) fn link_rot(x: f32) -> u8 {
+    if x <= 20.0 {
+        1
+    } else if x >= 380.0 {
+        3
+    } else {
+        0
+    }
 }
 
 /// Conductors at the top of a page (L1 24 … PE 56), coming from the interruption
@@ -282,7 +308,7 @@ fn single_line(prj: &mut Project, section: u64) {
 fn supply_page(prj: &mut Project, section: u64) {
     let i = page(prj, section, "1", "Supply, surge protection and connection point zone", PageKind::Schematic, "GRID", "HV");
     let mut g = Pg { prj, page: i };
-    for (x, key, label) in [(60.0, "pot_l1", "L1"), (68.0, "pot_l2", "L2"), (76.0, "pot_l3", "L3"), (84.0, "pot", "PEN")] {
+    for (x, key, label) in [(60.0, "pot_l1", "L1"), (68.0, "pot_l2", "L2"), (76.0, "pot_l3", "L3"), (92.0, "pot", "PEN")] {
         g.sym(key, x, 20.0, 0, "", label, "");
     }
     // The 250 A pre-fuse in the house connection box, below the 315 A the surge
@@ -292,18 +318,21 @@ fn supply_page(prj: &mut Project, section: u64) {
         g.w(x, 24.0, x, 28.0);
         core(&mut g, (x, 36.0), (x, 68.0), "=GRID-W1", c);
     }
-    core(&mut g, (84.0, 24.0), (84.0, 68.0), "=GRID-W1", "GNYE");
+    // The PEN one pitch further: the pin number of the last phase terminal and the strip
+    // tag of the PEN terminal are between them.
+    core(&mut g, (92.0, 24.0), (92.0, 68.0), "=GRID-W1", "GNYE");
     g.text(96.0, 52.0, "-W1 NYY-J 4 x 120 SM from the house connection box, in from below", 2.5);
     // The busbar terminals turned: the cable comes to them from below.
     for (i, x) in [60.0, 68.0, 76.0].into_iter().enumerate() {
-        g.sym("term", x, 72.0, 2, "-X0", &format!("L{}", i + 1), "");
+        // Mirrored too: the strip tag stays left of the strip, clear of the next number.
+        g.sym("term", x, 72.0, 2, "-X0", &format!("L{}", i + 1), "").mirror();
     }
-    g.sym("term_pe", 84.0, 72.0, 0, "-X1", "PEN", "");
+    g.sym("term_pe", 92.0, 72.0, 0, "-X1", "PEN", "");
     for (x, y) in [(60.0, 120.0), (68.0, 128.0), (76.0, 136.0)] {
         g.path(&[(x, 76.0), (x, y), (380.0, y)]);
         cross_section(&mut g, BUSBAR);
     }
-    g.path(&[(84.0, 76.0), (84.0, 144.0), (380.0, 144.0)]).path(&[(84.0, 144.0), (84.0, 152.0), (380.0, 152.0)]);
+    g.path(&[(92.0, 76.0), (92.0, 144.0), (380.0, 144.0)]).path(&[(92.0, 144.0), (92.0, 152.0), (380.0, 152.0)]);
     for (y, name) in [(120.0, "L1"), (128.0, "L2"), (136.0, "L3"), (144.0, "N"), (152.0, "PE")] {
         link(&mut g, 380.0, y, &format!("HV-{name}"));
     }
@@ -460,6 +489,12 @@ pub(super) fn metering(prj: &mut Project, section: u64, m: &Metering) {
         core(&mut g, (x1, sy - 4.0), (x1, 180.0), m.cable, &next());
         g.w(sx, sy + 4.0, x1 + 8.0, sy + 4.0);
         core(&mut g, (x1 + 8.0, sy + 4.0), (x1 + 8.0, 180.0), m.cable, &next());
+        // Core 2 above the secondary of the next transformer crossing it.
+        if i == 0 {
+            if let Some(w) = g.prj.pages[g.page].wires.last_mut() {
+                w.core_offset = Some(p(0.0, -6.0));
+            }
+        }
     }
     for x in [300.0, 308.0, 316.0] {
         core(&mut g, (x, 124.0), (x, 180.0), m.cable, &next());
@@ -491,6 +526,9 @@ pub(super) fn metering(prj: &mut Project, section: u64, m: &Metering) {
             cross_section(&mut g, m.primary);
             for (i, x) in [120.0, 160.0, 200.0].into_iter().enumerate() {
                 link(&mut g, x, 236.0, &format!("{}-L{}", m.output, i + 1));
+                // 40 mm apart, their texts fit beside them: along the conductor they would
+                // run into the conductors coming in from the left.
+                g.flat();
             }
         }
         None => {
@@ -547,7 +585,7 @@ fn distribution(prj: &mut Project, section: u64) {
         link(&mut g, 380.0, y, &format!("CS-{name}"));
     }
     feeder(&mut g, 80.0, "-Q21", "Heat pumps\nNH00 3 x 50 A", "-X21", "=DIST-W21", "+TR-EQ1", "Heat pump; further feeders retrofitted on site");
-    feeder(&mut g, 200.0, "-Q22", "General consumers\nNH000 3 x 63 A", "-X22", "=DIST-W22", "+UVA-E1", "Sub-distribution: lift, staircase lighting");
+    feeder(&mut g, 208.0, "-Q22", "General consumers\nNH000 3 x 63 A", "-X22", "=DIST-W22", "+UVA-E1", "Sub-distribution: lift, staircase lighting");
     g.text(260.0, 80.0, "On to the coupling switch of the grid and system protection", 2.5);
 }
 
@@ -627,7 +665,7 @@ fn coupling_switch_issue(prj: &Project) -> Option<crate::issue::Issue> {
 fn na_control(prj: &mut Project, section: u64) {
     let i = page(prj, section, "2", "Release, motor operator and fire brigade switch", PageKind::Schematic, "NA", "HV");
     let mut g = Pg { prj, page: i };
-    g.sym("intr", 20.0, 24.0, 1, "", "+24V", "").w(20.0, 24.0, 100.0, 24.0);
+    g.sym("intr", 20.0, 24.0, 1, "", "+24V", "").side(TextSide::Above).w(20.0, 24.0, 100.0, 24.0);
     g.sym("intr", 20.0, 236.0, 1, "", "0V", "").w(20.0, 236.0, 160.0, 236.0);
     g.w(100.0, 24.0, 100.0, 36.0);
     g.sym("term", 100.0, 40.0, 0, "-X30", "1", "");
@@ -663,7 +701,8 @@ fn na_control(prj: &mut Project, section: u64) {
     g.sym("lamp", 280.0, 160.0, 0, "-P31", "", "Coupling switch closed");
     g.w(280.0, 164.0, 280.0, 236.0);
     link(&mut g, 220.0, 236.0, "NA-N");
-    g.w(220.0, 236.0, 340.0, 236.0);
+    // In two at the lamp: its wire number would sit on the lamp's conductor.
+    g.path(&[(220.0, 236.0), (280.0, 236.0), (340.0, 236.0)]);
 }
 
 /// The busbar of the inverters after the generation metering: two feeders the PV

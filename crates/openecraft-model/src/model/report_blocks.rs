@@ -135,6 +135,13 @@ pub struct PageTable {
     /// graphic names in its texts (the targets of a terminal diagram).
     #[serde(skip)]
     pub tag_pages: std::collections::BTreeMap<String, usize>,
+    /// Columns whose device tags link to the main function of their device
+    /// (`Table::device_link_columns`); the rows then have no link of their own.
+    #[serde(skip)]
+    pub device_links: Vec<usize>,
+    /// Page and position of the main function of each device tag of `device_links`.
+    #[serde(skip)]
+    pub mains: std::collections::BTreeMap<String, (usize, P)>,
 }
 
 /// One element of the terminal line-up drawing.
@@ -166,6 +173,10 @@ pub struct ReportBlock {
     pub function: String,
     #[serde(with = "super::structure_refs::location")]
     pub location: String,
+    /// Section of the generated pages (`crate::sections`); 0 (or a section that is gone):
+    /// the section of the block's first page.
+    #[serde(skip_serializing_if = "is_zero_u64")]
+    pub section: u64,
     /// How its pages show the rows.
     #[serde(skip_serializing_if = "ReportView::is_default")]
     pub view: ReportView,
@@ -185,8 +196,13 @@ impl Default for ReportBlock {
             groups: String::new(),
             function: String::new(),
             location: String::new(),
+            section: 0,
             view: Default::default(),
             auto: false,
         }
     }
+}
+
+fn is_zero_u64(v: &u64) -> bool {
+    *v == 0
 }

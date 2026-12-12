@@ -18,6 +18,8 @@ pub enum SectionAction {
     MoveSectionTo(u64, u64, Option<u64>),
     Number(u64, String),
     Parent(u64, u64),
+    /// What stands between the section and the page number of every section's pages.
+    Separator(String),
 }
 
 /// The Section row of the page properties: the section chosen instead of `current`.
@@ -56,6 +58,7 @@ pub fn section_step(session: &mut Session, a: &SectionAction) -> Result<Made, St
     let row = |page: usize, end: bool| if page < prj.pages.len() + usize::from(end) { Ok(()) } else { Err("No such page") };
     let checked = match a {
         SectionAction::Properties(_) => return Ok(Made::default()),
+        SectionAction::Separator(_) => Ok(()),
         SectionAction::NewPage(id) | SectionAction::NewSubsection(id) => section(*id, true),
         SectionAction::Move(id, _) | SectionAction::Delete(id) | SectionAction::Number(id, _) => section(*id, false),
         SectionAction::Parent(id, parent) => section(*id, false).and(section(*parent, true)),
@@ -86,6 +89,7 @@ pub fn section_step(session: &mut Session, a: &SectionAction) -> Result<Made, St
         SectionAction::MoveSectionTo(id, parent, before) => edit_copy(session, "move_section", |prj| sections::move_section_to(prj, *id, *parent, *before).map_err(refused))?,
         SectionAction::Number(id, n) => edit_copy(session, "number_section", |prj| sections::set_number(prj, *id, n).map_err(refused))?,
         SectionAction::Parent(id, parent) => edit_copy(session, "set_section_parent", |prj| sections::set_parent(prj, *id, *parent).map_err(refused))?,
+        SectionAction::Separator(sep) => edit_copy(session, "set_section_separator", |prj| sections::set_page_separator(prj, sep.trim()).map_err(refused))?,
     }
     Ok(made)
 }

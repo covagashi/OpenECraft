@@ -53,6 +53,9 @@ fn every_section_action_is_one_named_step_with_exact_undo_and_redo() {
     assert!(session.prj.pages.iter().filter(|p| p.section == a).count() >= 2);
     let page = session.prj.pages.iter().position(|p| p.section == a).unwrap();
     section_named_step(&mut session, "move_page_to_section", |s| section_step(s, &SectionAction::MovePageTo(page, b, None)).unwrap());
+    section_named_step(&mut session, "set_section_separator", |s| section_step(s, &SectionAction::Separator(String::new())).unwrap());
+    assert_eq!(sections::prefix(&session.prj, b), "7");
+    assert!(section_step(&mut session, &SectionAction::Separator("x".into())).is_err());
     section_named_step(&mut session, "remove_section", |s| section_step(s, &SectionAction::Delete(c)).unwrap());
     assert!(sections::get(&session.prj, c).is_none());
     let made = section_named_step(&mut session, "new_section", |s| new_section_step(s, 0).unwrap());

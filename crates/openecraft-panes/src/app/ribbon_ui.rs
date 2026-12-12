@@ -34,6 +34,7 @@ impl RibbonUi {
             Workspace::Panel => self.tab = TabId::LayoutSpace,
             Workspace::Wiring | Workspace::Mounting => self.tab = TabId::Wiring,
             Workspace::Simulation => self.tab = TabId::Simulation,
+            Workspace::Lighting => self.tab = TabId::Lighting,
             _ if ribbon::tab(self.tab).context => self.tab = TabId::Home,
             _ => {}
         }

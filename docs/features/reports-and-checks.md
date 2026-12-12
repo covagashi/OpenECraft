@@ -211,3 +211,13 @@ templates and plot style table up in an ordered list of standards in front of Ge
 further down the list than the first that has items of its kind, so
 that a frame of a lower standard is not taken by mistake; an item pinned to a standard
 (`pin_library_item`), also to General, is taken on purpose and not reported.
+
+**Readability** (check `readability`, *Readability of the pages*): the schematic, overview
+and graphics pages are drawn as they are printed, one at a time, and the check warns
+where a text of one item overlaps a text of another (two tag blocks), or lies on a wire,
+a line or the graphics of another symbol. The texts are measured with the widths of
+the PDF export, from the baseline to the height of the capitals. The texts and lines of
+one item never count against each other: a symbol draws its connection point
+designations at its pins and its texts inside it by design. The message names the
+item (its tag or its text) and what it runs into: a text, a symbol, a wire by its
+number, or a line by where it is; a click selects the item.

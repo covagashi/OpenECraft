@@ -331,7 +331,37 @@ fn cable_definition_steps_are_one_step_each_and_the_cable_data_follows_the_wire_
 
 #[test]
 fn the_texts_of_interruption_points_are_placed_by_the_command_of_the_plugin() {
-    let mut session = Session::new(sample::EXAMPLES.iter().map(|e| (e.build)()).find(|p| p.pages.iter().any(|pg| pg.symbols.iter().any(|s| s.sym == "intr"))).expect("an example with interruption points"), None);
+    let (mut session, page, rows) = interruption_points();
+    let side = |s: &Session| s.prj.pages[page].symbols[rows[0].0].text_side;
+    one_step(&mut session, "place_interruption_texts", |s| run(s, Step::InterruptionSide(page, rows.clone(), TextSide::Above, false)));
+    assert_eq!(side(&session), TextSide::Above);
+    assert!(rows.iter().all(|&(i, _)| session.prj.pages[page].symbols[i].text_side == TextSide::Above));
+    one_step(&mut session, "place_interruption_texts", |s| run(s, Step::InterruptionSide(page, rows.clone(), TextSide::Auto, true)));
+    assert_eq!(side(&session), TextSide::Auto);
+    assert!(rows.iter().all(|&(i, _)| !session.prj.pages[page].symbols[i].text_along));
+}
+
+#[test]
+fn interruption_points_are_made_incoming_or_outgoing_in_one_step() {
+    let (mut session, page, rows) = interruption_points();
+    let directions = |s: &Session| rows.iter().map(|&(i, _)| references::chain_direction(&s.prj.pages[page].symbols[i])).collect::<Vec<_>>();
+    assert!(directions(&session).iter().all(Option::is_none));
+    one_step(&mut session, "set_interruption_direction", |s| run(s, Step::InterruptionDirection(page, rows.clone(), "Incoming".into())));
+    assert!(directions(&session).iter().all(|d| *d == Some(false)));
+    // The same again writes nothing.
+    let rev = session.history.rev;
+    run(&mut session, Step::InterruptionDirection(page, rows.clone(), "Incoming".into()));
+    assert_eq!(session.history.rev, rev);
+    one_step(&mut session, "set_interruption_direction", |s| run(s, Step::InterruptionDirection(page, rows.clone(), "Outgoing".into())));
+    assert!(directions(&session).iter().all(|d| *d == Some(true)));
+    one_step(&mut session, "set_interruption_direction", |s| run(s, Step::InterruptionDirection(page, rows.clone(), String::new())));
+    assert!(directions(&session).iter().all(Option::is_none));
+    refused(&mut session, Step::InterruptionDirection(page, vec![(rows[0].0, rows[0].1 + 1)], "Incoming".into()));
+}
+
+/// An example with interruption points: the session, the page row and up to two of its points (rows and ids).
+fn interruption_points() -> (Session, usize, Vec<(usize, u64)>) {
+    let session = Session::new(sample::EXAMPLES.iter().map(|e| (e.build)()).find(|p| p.pages.iter().any(|pg| pg.symbols.iter().any(|s| s.sym == "intr"))).expect("an example with interruption points"), None);
     let (page, rows) = session
         .prj
         .pages
@@ -342,13 +372,7 @@ fn the_texts_of_interruption_points_are_placed_by_the_command_of_the_plugin() {
             (!rows.is_empty()).then_some((p, rows))
         })
         .unwrap();
-    let side = |s: &Session| s.prj.pages[page].symbols[rows[0].0].text_side;
-    one_step(&mut session, "place_interruption_texts", |s| run(s, Step::InterruptionSide(page, rows.clone(), TextSide::Above, false)));
-    assert_eq!(side(&session), TextSide::Above);
-    assert!(rows.iter().all(|&(i, _)| session.prj.pages[page].symbols[i].text_side == TextSide::Above));
-    one_step(&mut session, "place_interruption_texts", |s| run(s, Step::InterruptionSide(page, rows.clone(), TextSide::Auto, true)));
-    assert_eq!(side(&session), TextSide::Auto);
-    assert!(rows.iter().all(|&(i, _)| !session.prj.pages[page].symbols[i].text_along));
+    (session, page, rows)
 }
 
 #[test]

@@ -5,9 +5,11 @@
 (optional)	(nem kötelező)
 --json needs a JSON object	A --json JSON-objektumot vár
 2D view	2D nézet
+3D	3D
 3D model	3D-modell
 3D routing	3D nyomvonalvezetés
 3D view	3D nézet
+A luminaire is calculated from its luminous flux alone: give its part a light distribution	A lámpatest csak a fényáramából számítódik: adjon fényeloszlást az alkatrészének
 A motion named {} already exists	Már létezik {} nevű mozgás
 A routing path needs {} points at least	A fektetési úthoz legalább {} pont szükséges
 A scenario named {} already exists	Már létezik {} nevű forgatókönyv
@@ -32,6 +34,7 @@ Angle	Szög
 Apply	Alkalmaz
 Approve	Jóváhagyás
 Approvers	Jóváhagyók
+Archive	Archívum
 Area	Terület
 As with every website, the server that delivers this page receives the IP address of your device in order to answer.	Mint minden webhelynél, az oldalt kiszolgáló szerver megkapja az Ön eszközének IP-címét, hogy válaszolni tudjon.
 Aspect	Aspektus
@@ -39,6 +42,7 @@ At rest	Nyugalomban
 Automatic	Automatikus
 Automation	Automatizálás
 Aux	Segéd
+Average illuminance	Átlagos megvilágítás
 Barrier	Védőburkolat
 Below	Alul
 Bill of materials	Anyagjegyzék
@@ -63,6 +67,8 @@ Cable overview	Kábeláttekintés
 Cable tag	Kábelazonosító
 Cable tag, e.g. -W20	Kábel jelölése, pl. -W20
 Cables	Kábelek
+Calculate	Számítás
+Calculating …	Számítás …
 Cancel	Mégse
 Cannot read {}: {}	{} nem olvasható: {}
 Cannot start {}: {}	{} nem indítható: {}
@@ -150,6 +156,7 @@ Data portal	Adatportál
 Data type	Adattípus
 Datasheet	Adatlap
 Date	Dátum
+Daylight factor	Nappali fénytényező
 Default value	Alapértelmezett érték
 Degree of protection	Védettségi fokozat
 Delete	Törlés
@@ -208,6 +215,7 @@ Enterprise integration	Vállalati integráció
 Equipotential bonding	Potenciálkiegyenlítés
 Error	Hiba
 Errors	Hibák
+Escape route	Menekülési útvonal
 Export as CSV…	Exportálás CSV-ként…
 Export as JSON…	Exportálás JSON-ként…
 Export failed: {}	Sikertelen exportálás: {}
@@ -252,6 +260,7 @@ General	Általános
 Generator junction box (device) the strings run to, from there a DC main cable to each inverter; empty: none	Generátor csatlakozódoboz (eszköz), amelyhez a stringek futnak, onnan egy DC fővezeték minden inverterhez; üres: nincs
 Gives up a subproject: its pages are unlocked again	Elvet egy alprojektet: oldalai zárolása feloldódik
 Gland plate	Kábelbevezető lemez
+Glare rating	Káprázási érték
 Graphics	Grafika
 Group	Csoport
 Group the pages by structure	Oldalak csoportosítása struktúra szerint
@@ -271,6 +280,8 @@ How faint it is drawn, per cent towards the paper (0: in its own colours)	Mennyi
 IT system	IT-rendszer
 Identifier	Azonosító
 Identifying letter	Kódbetű
+Illuminance of the ceiling	A mennyezet megvilágítása
+Illuminance of the walls	A falak megvilágítása
 Image	Kép
 Import	Importálás
 Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA Portal): stations, modules, addresses, subnets, port connections and tag comments	PLC-hardverkonfigurációt importál AutomationML-ből (pl. a TIA Portalból exportálva): állomások, modulok, címek, alhálózatok, portkapcsolatok és változómegjegyzések
@@ -308,6 +319,8 @@ Key of the setting, e.g. project.warn_moved or warn_moved	A beállítás kulcsa,
 Kind	Fajta
 Language	Nyelv
 Languages	Nyelvek
+Largest glare rating (UGR) allowed, 10 to 40; 0: that of the use	Legnagyobb megengedett káprázási érték (UGR), 10–40; 0: a használaté
+Largest illuminance	Legnagyobb megvilágítás
 Last change	Utolsó módosítás
 Last changed	Utoljára módosítva
 Last changed by	Utoljára módosította
@@ -325,7 +338,10 @@ Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of th
 Level	Szint
 Lifecycle	Életciklus
 Light	Világos
+Light distribution	Fényeloszlás
+Lighting	Világítás
 Limit (%)	Határérték (%)
+Limit of the glare rating	A káprázási érték határa
 Limits	Határértékek
 Line	Vonal
 Linear motor	Lineáris motor
@@ -343,6 +359,9 @@ Locked	Zárolt
 Locked by {}	Zárolta: {}
 Logo	Logó
 Loop impedance Zs (Ω)	Hurokimpedancia Zs (Ω)
+Luminaires	Lámpatestek
+Luminaires without a light distribution and without a luminous flux stay dark: {}	Fényeloszlás és fényáram nélküli lámpatestek sötétek maradnak: {}
+Luminous flux	Fényáram
 MTTFd (years)	MTTFd (év)
 Machine	Gép
 Macro name	Makrónév
@@ -351,6 +370,7 @@ Main	Fő
 Main earthing busbar (device) it is connected to; empty: none	Fő földelősín (eszköz), amelyhez csatlakozik; üres: nincs
 Main earthing terminal	Fő földelősín
 Main equipotential bonding (Ω)	Fő egyenpotenciálú összekötés (Ω)
+Maintenance factor	Karbantartási tényező
 Manufacturer	Gyártó
 Manufacturers	Gyártók
 Manufacturing	Gyártás
@@ -358,6 +378,7 @@ Marking	Jelölés
 Match case	Kis- és nagybetűk megkülönböztetése
 Material	Anyag
 Measured at the origin	A betáplálási ponton mérve
+Median {} %	Medián {} %
 Medium	Közeg
 Metal carriers meeting at a node are connected	Az egy csomópontban találkozó fém kábeltartók össze vannak kötve
 Minimum digits of the counter (leading zeros)	A számláló minimális számjegyszáma (vezető nullák)
@@ -402,13 +423,17 @@ No circuits found	Nem található áramkör
 No connection point {}	Nincs {} csatlakozási pont
 No device {}	Nincs {} készülék
 No enclosure {}	Nincs {} szekrény
+No escape route {}	Nincs ilyen menekülési útvonal: {}
 No fixing {}	Nincs rögzítés: {}
+No furniture {}	Nincs ilyen bútor: {}
 No item with id {}	Nincs {} azonosítójú elem
+No item {}	Nincs {} elem
 No items to save in {}	Nincs menthető elem itt: {}
 No labeling scheme named {}	Nincs ilyen nevű feliratozási séma: {}
 No layer {}	Nincs {} réteg
 No machine {}	Nincs ilyen gép: {}
 No macro named {}	Nincs {} nevű makró
+No observer {}	Nincs ilyen megfigyelő: {}
 No page named {}	Nincs {} nevű oldal
 No page with id {}	Nincs {} azonosítójú oldal
 No page {}	Nincs ilyen oldal: {}
@@ -422,6 +447,7 @@ No protection {}	Nincs védelem: {}
 No protective measure of its own	Nincs saját védelmi intézkedés
 No report block named {}	Nincs {} nevű kimutatásblokk
 No report block {}	Nincs {} kimutatásblokk
+No room named {}	Nincs {} nevű helyiség
 No routed wire {} – {}	Nincs fektetett vezeték: {} – {}
 No rule {}	Nincs {} szabály
 No scenario named {}	Nincs {} nevű forgatókönyv
@@ -435,6 +461,7 @@ No such page	Nincs ilyen oldal
 No such roof	Nincs ilyen tető
 No such section	Nincs ilyen szakasz
 No symbol with id {}	Nincs {} azonosítójú szimbólum
+No task area {}	Nincs ilyen látási feladat területe: {}
 No terminal strip {}	Nincs ilyen sorkapocsléc: {}
 No terminal {} on strip {}	Nincs {} sorkapocs a(z) {} lécen
 No title block named {}	Nincs {} nevű szövegmező
@@ -453,6 +480,7 @@ Not a valid rule set file: {}	Nem érvényes szabálykészletfájl: {}
 Not applicable	Nem alkalmazható
 Not in the schematic	Nincs a kapcsolási rajzon
 Not passed	Nem felelt meg
+Not rated	Nincs értékelve
 Not signed	Nincs aláírva
 Not tested	Nincs vizsgálva
 Note	Megjegyzés
@@ -507,6 +535,7 @@ Page {} of {}	{}. oldal (összesen: {})
 Page {}: {}	{} oldal: {}
 Pages	Oldalak
 Pages: names and ranges, e.g. 1-3, 5 (default: all pages)	Oldalak: nevek és tartományok, pl. 1-3, 5 (alapértelmezés: minden oldal)
+Pairs of connection points the current passes through, e.g. 1:2 3:4 5:6 N:N' (a direct energy meter); empty: none	Csatlakozási pontok párjai, amelyeken az áram áthalad, pl. 1:2 3:4 5:6 N:N' (közvetlen fogyasztásmérő); üres: nincs
 Panel layout	Szekrényelrendezés
 Parameter {} has the wrong type	A(z) {} paraméter típusa hibás
 Part	Alkatrész
@@ -514,6 +543,7 @@ Part data	Alkatrészadatok
 Part data is maintained in the parts management	Az alkatrészadatok karbantartása az alkatrészkezelésben történik
 Part number	Cikkszám
 Part number already exists	A cikkszám már létezik
+Part number of the luminaire	A lámpatest cikkszáma
 Part picture	Alkatrész képe
 Part {}	Alkatrész {}
 Partition	Válaszfal
@@ -587,7 +617,6 @@ Protective measure	Védelmi intézkedés
 Pump	Szivattyú
 Push button, switch	Nyomógomb, kapcsoló
 Quantity	Mennyiség
-Quantity (default 1)	Mennyiség (alapértelmezés: 1)
 Quantity unit	Mennyiségi egység
 RCD	Áram-védőkapcsoló
 RCD trip current (mA)	Áram-védőkapcsoló kioldóárama (mA)
@@ -609,6 +638,9 @@ Rectangular	Téglalap alakú
 Redo	Mégis
 Reference drawings	Referenciarajzok
 References (J1) or reference prefixes (J) of the components whose pins become connection points, separated by commas (default: the connectors)	Azon alkatrészek referenciái (J1) vagy referencia-előtagjai (J), amelyek érintkezői csatlakozási pontokká válnak, vesszővel elválasztva (alapértelmezett: a csatlakozók)
+Reflectance of the ceiling	A mennyezet reflexiós tényezője
+Reflectance of the floor	A padló reflexiós tényezője
+Reflectance of the walls	A falak reflexiós tényezője
 Refresh	Frissítés
 Register entry	Cégjegyzékszám
 Reject	Elutasítás
@@ -634,6 +666,8 @@ Report: {}	Kimutatás: {}
 Reports	Kimutatások
 Represented by	Képviseli
 Required	Előírt
+Required illuminance	Előírt megvilágítás
+Required uniformity	Előírt egyenletesség
 Reserve	Tartalék
 Resistor	Ellenállás
 Resolution	Felbontás
@@ -647,6 +681,8 @@ Right	Jobb
 Right side	Jobb oldal
 Role	Szerepkör
 Roof	Tető
+Room	Helyiség
+Room (location, e.g. +ROOM1); without: every room	Helyiség (hely, pl. +ROOM1); megadás nélkül: minden helyiség
 Rooms	Helyiségek
 Rotation	Elforgatás
 Round	Kerek
@@ -710,10 +746,12 @@ Single-line diagram	Egyvonalas rajz
 Site	Telek
 Site plan	Helyszínrajz
 Size	Méret
+Smallest illuminance	Legkisebb megvilágítás
 Socket side	Hüvelyoldal
 Solenoid not linked	A mágnestekercs nincs kapcsolva
 Sort by	Rendezés
 Source	Forrás
+Stairs	Lépcsők
 Stand-offs	Távtartók
 Standard	Szabvány
 Standards	Szabványok
@@ -743,6 +781,7 @@ T-junction	T-elem
 Table of contents	Tartalomjegyzék
 Tables	Táblázatok
 Tag	Azonosító
+Task area	Látási feladat területe
 Technical data	Műszaki adatok
 Temperature-rise verification (IEC 61439-1)	Melegedés igazolása (IEC 61439-1)
 Terminal	Sorkapocs
@@ -760,18 +799,27 @@ Text	Szöveg
 Text to find	Keresendő szöveg
 Texts	Szövegek
 The PLC plugin is switched off	A PLC-bővítmény ki van kapcsolva
+The change could not be made an undo step and was not made	A módosításból nem lehetett visszavonási lépés, ezért nem történt meg
 The doors shown closed (otherwise they are left out and the inside shows)	Az ajtók csukva látszanak (különben kimaradnak, és látszik a belső tér)
 The freestanding PV array {} stands outside the plot boundary	A(z) {} szabadföldi PV-mező a telekhatáron kívül áll
+The glare is rated at assumed seats: on a grid, seated, looking along both axes of the room	A káprázást feltételezett üléseknél értékelik: rácson, ülve, a helyiség mindkét tengelye mentén nézve
+The glare rating UGR {} is above its limit of {}	A káprázási érték UGR {} a határa, {} fölött van
 The identifier must not be empty	Az azonosító nem lehet üres
 The long side of the modules along the rows	A modulok hosszabb oldala a sorok mentén
 The macro needs a name	A makrónak névre van szüksége
+The month is 1 to 12 and the day one of that month	A hónap 1–12, a nap pedig e hónap egyik napja
 The overall width and height dimensioned (the depth in a top view; not in an isometric view)	A teljes szélesség és magasság méretezve (felülnézetben a mélység; izometrikus nézetben nem)
 The plugin Project management is switched off	A Projektkezelés bővítmény ki van kapcsolva
 The plugin Sheets is switched off	A Rajzlapok bővítmény ki van kapcsolva
+The plugin of the lighting calculation is switched off	A világításszámítás bővítménye ki van kapcsolva
 The project changed: the simulation starts at rest again	A projekt megváltozott: a szimuláció újra nyugalmi állapotból indul
 The project has no circuits fed from the mains	A projektben nincs hálózatról táplált áramkör
 The project name is empty	A projekt neve üres
 The reference drawing {} has no linked file	A(z) {} referenciarajznak nincs kapcsolt fájlja
+The reference point of the plot has no latitude and longitude: the sun cannot be placed	A telek vonatkoztatási pontjának nincs szélessége és hosszúsága: a nap nem helyezhető el
+The required values are not reached	Az előírt értékek nincsenek elérve
+The required values are reached	Az előírt értékek el vannak érve
+The scheme names columns the report does not have: {}	A séma olyan oszlopokat nevez meg, amelyek nincsenek a kimutatásban: {}
 The scheme needs a name	A sémához név szükséges
 The sign-in was cancelled	A bejelentkezés megszakadt
 The template has no parameter {}	A sablonnak nincs {} paramétere
@@ -790,9 +838,12 @@ Transformer	Transzformátor
 Tutorial	Oktatóanyag
 Type	Típus
 Type number	Típusszám
+UGR	UGR
+UGR {}	UGR {}
 Underline	Aláhúzott
 Undo	Visszavonás
 Unexpected argument: {}	Váratlan argumentum: {}
+Uniformity	Egyenletesség
 Unit	Egység
 Unknown column: {}	Ismeretlen oszlop: {}
 Unknown command: {}	Ismeretlen parancs: {}
@@ -804,6 +855,7 @@ Unknown field: {}	Ismeretlen mező: {}
 Unknown format: {}	Ismeretlen formátum: {}
 Unknown function definition: {}	Ismeretlen funkciódefiníció: {}
 Unknown language: {}	Ismeretlen nyelv: {}
+Unknown macro box	Ismeretlen makródoboz
 Unknown node: {}	Ismeretlen csomópont: {}
 Unknown option {}	Ismeretlen opció: {}
 Unknown parameter: {}	Ismeretlen paraméter: {}
@@ -819,6 +871,7 @@ Unknown symbol {}	Ismeretlen szimbólum: {}
 Unknown symbol: {}	Ismeretlen szimbólum: {}
 Update	Frissítés
 Uploading {}…	{} feltöltése…
+Use	Használat
 User	Felhasználó
 User name	Felhasználónév
 Users	Felhasználók
@@ -834,20 +887,24 @@ Voltage (V)	Feszültség (V)
 Voltage drop	Feszültségesés
 Voltage drop (%)	Feszültségesés (%)
 Wall	Fal
+Wall zone	Falzóna
 Warning	Figyelmeztetés
 Warnings	Figyelmeztetések
+Weather file (EPW)	Időjárási fájl (EPW)
 Weight	Tömeg
 Width	Szélesség
 Width and height must be greater than 0	A szélességnek és a magasságnak 0-nál nagyobbnak kell lennie
-Width in mm	Szélesség mm-ben
 Window	Ablak
 Wire	Vezeték
+Wire colour code {} is used {} times (wires, potentials, wire default)	A(z) {} érszínkód {} alkalommal használt (vezetékek, potenciálok, alapértelmezés)
 Wire colours	Érszínek
 Wire number	Vezetékszám
 Wire numbering	Vezetékszámozás
 Wired	Bekötve
 Wires	Vezetékek
 Wiring	Huzalozás
+Work that is dangerous in the dark is done there: the area keeps a tenth of its illuminance, at least 15 lx, in emergency operation	Ott sötétben veszélyes munkát végeznek: a terület biztonsági üzemben megtartja megvilágításának egytizedét, legalább 15 lx-et
+Working plane	Munkasík
 X position in mm (window macros)	X pozíció mm-ben (ablakmakrók)
 Y position in mm, downwards (window macros)	Y pozíció mm-ben, lefelé (ablakmakrók)
 Yes	Igen
@@ -876,6 +933,7 @@ the disk is full	a lemez megtelt
 the file exists already	a fájl már létezik
 this is a folder	ez egy mappa
 yes	igen
+{} %	{} %
 {} ({})	{} ({})
 {} already has a mounting plane {}	{} már tartalmaz {} szerelősíkot
 {} cannot be operated by hand	A(z) {} nem működtethető kézzel
@@ -886,12 +944,16 @@ yes	igen
 {} is missing at this revision	{} hiányzik ebből a revízióból
 {} is not a PNG or JPEG image	{} nem PNG- vagy JPEG-kép
 {} is not defined	{} nincs definiálva
+{} lx	{} lx
+{} lx, uniformity {}	{} lx, egyenletesség {}
 {} mm	{} mm
 {} must not be negative	A(z) {} nem lehet negatív
 {} parts	{} alkatrész
 {} symbols	Szimbólumok: {}
 {} users	{} felhasználó
 {} wires	{} vezeték
+{} × {} × {} mm	{} × {} × {} mm
 {}, together with the wire to {}	{}, a(z) {} felé menő vezetékkel együtt
+{}: {}	{}: {}
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {} nem a padlón áll, válasszon padlón álló alkatrészt
 ➕ Add accessory	➕ Tartozék hozzáadása
