@@ -250,6 +250,7 @@ Array	阵列
 As a click on the page: a switch changes over, a push button is pressed for a moment	如同在页上单击：开关切换，按钮被短时按下
 As defined by the check	按检查的定义
 As set all year	全年按设定
+As set for the device	按设备设置
 As set for the project	按项目设置
 As the rules say ({})	按规则（{}）
 Ask	提问
@@ -289,6 +290,7 @@ Automatic ({})	自动 ({})
 Automatic accessories	自动附件
 Automatic configuration	自动组态
 Automatic placement	自动放置
+Automatic: as the drawing decides; Never: no cross references; Always: also those the function beside it of the same device shows	自动：由图纸决定；从不：无交叉引用；总是：也显示同一设备相邻功能显示的引用
 Automatic: {}	自动：{}
 Average	平均
 Avoid:	避开：
@@ -2521,6 +2523,7 @@ Show in schematic	在原理图中显示
 Show in the schematic	在原理图中显示
 Show on the page; the right mouse button puts a fault into the device	在页上显示；用鼠标右键可在设备中设置故障
 Show on the pages	在页上显示
+Show only the first cross reference to each representation type	每种表示类型只显示第一个交叉引用
 Show or hide panes; drag a tab to dock it elsewhere	显示或隐藏窗格；拖动选项卡可将其停靠到别处
 Show the button of the Discord server	显示 Discord 服务器按钮
 Show the details, the buttons and the note	显示详细信息、按钮和备注
@@ -2806,6 +2809,7 @@ The endpoint cannot start: {}	端点无法启动：{}
 The face of the cabinet the sheet is parallel to: its place and its distance are measured on and from that face	板所平行的机柜面：其位置和距离在该面上并从该面量起
 The file could not be imported as parts.	无法将该文件作为部件导入。
 The file is none of the formats parts are read from: CSV, JSON, BMEcat, EPLAN XML, EDZ or the ZIP package of an enclosure configurator.	该文件不属于读取部件所支持的任何格式：CSV、JSON、BMEcat、EPLAN XML、EDZ 或机柜配置器的 ZIP 包。
+The first main function and device box, not a list of all; the auxiliary contacts of a main function are always listed	第一个主功能和设备框，而不是全部列表；主功能的辅助触点总是列出
 The format changed while this dialog was open. Reopen it to edit the format.	此对话框打开期间格式已更改。请重新打开以编辑格式。
 The format is empty: add its first part.	格式为空：请添加第一部分。
 The glare rating of the luminaires at the seat where they glare most	灯具在眩光最强的座位处的眩光评级

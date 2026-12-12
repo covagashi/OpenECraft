@@ -252,6 +252,7 @@ Array	Pole
 As a click on the page: a switch changes over, a push button is pressed for a moment	Jako kliknutí na stránce: spínač se přepne, tlačítko se krátce stiskne
 As defined by the check	Podle definice kontroly
 As set all year	Celoročně podle nastavení
+As set for the device	Podle nastavení zařízení
 As set for the project	Podle nastavení projektu
 As the rules say ({})	Podle pravidel ({})
 Ask	Ptát se
@@ -291,6 +292,7 @@ Automatic ({})	Automaticky ({})
 Automatic accessories	Automatické příslušenství
 Automatic configuration	Automatická konfigurace
 Automatic placement	Automatické umístění
+Automatic: as the drawing decides; Never: no cross references; Always: also those the function beside it of the same device shows	Automaticky: jak rozhodne výkres; Nikdy: žádné křížové odkazy; Vždy: i ty, které ukazuje sousední funkce téhož zařízení
 Automatic: {}	Automaticky: {}
 Average	Průměr
 Avoid:	Vyhnout se:
@@ -2560,6 +2562,7 @@ Show in schematic	Zobrazit ve schématu
 Show in the schematic	Zobrazit ve schématu
 Show on the page; the right mouse button puts a fault into the device	Zobrazit na stránce; pravým tlačítkem myši se do přístroje vloží porucha
 Show on the pages	Zobrazit na stránkách
+Show only the first cross reference to each representation type	Zobrazit jen první křížový odkaz každého typu znázornění
 Show or hide panes; drag a tab to dock it elsewhere	Zobrazit nebo skrýt panely; přetažením karty ji ukotvíte jinde
 Show the button of the Discord server	Zobrazit tlačítko serveru Discord
 Show the details, the buttons and the note	Zobrazit podrobnosti, tlačítka a poznámku
@@ -2849,6 +2852,7 @@ The endpoint cannot start: {}	Koncový bod nelze spustit: {}
 The face of the cabinet the sheet is parallel to: its place and its distance are measured on and from that face	Plocha rozváděče, se kterou je plech rovnoběžný: jeho poloha a vzdálenost se měří na této ploše a od ní
 The file could not be imported as parts.	Soubor se nepodařilo importovat jako artikly.
 The file is none of the formats parts are read from: CSV, JSON, BMEcat, EPLAN XML, EDZ or the ZIP package of an enclosure configurator.	Soubor nemá žádný z formátů, ze kterých se artikly načítají: CSV, JSON, BMEcat, EPLAN XML, EDZ nebo balíček ZIP konfigurátoru skříní.
+The first main function and device box, not a list of all; the auxiliary contacts of a main function are always listed	První hlavní funkce a box zařízení, ne seznam všech; pomocné kontakty hlavní funkce jsou vždy uvedeny
 The format changed while this dialog was open. Reopen it to edit the format.	Formát se změnil, když byl tento dialog otevřený. Otevřete ho znovu a upravte formát.
 The format is empty: add its first part.	Formát je prázdný: přidejte jeho první část.
 The glare rating of the luminaires at the seat where they glare most	Hodnocení oslnění od svítidel na místě, kde oslňují nejvíce

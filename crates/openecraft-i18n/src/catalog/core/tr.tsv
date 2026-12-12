@@ -410,6 +410,7 @@ Cover sheet, single-line overview, schematic pages, bill of materials, enclosure
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	Kapak sayfası, içindekiler, fonksiyon ve konumlu şema sayfaları, cihaz listesi, malzeme listesi, klemens ve kablo şemaları
 Create projects	Proje oluştur
 Creation date	Oluşturma tarihi
+Cross reference display	Çapraz referans gösterimi
 Cross-section of the motor circuit	Motor devresinin kesiti
 Cross-section {} carries {} A, less than the {} A of {}	{} kesiti {} A taşıyor, {} A gerektiren {} için yetersiz
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	Sayfa {} üzerindeki kesişme tellerine uymuyor: dört yönde de tel gerekir ve orada bağlantı noktası olmamalı

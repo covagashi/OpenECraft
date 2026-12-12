@@ -252,6 +252,7 @@ Array	Veld
 As a click on the page: a switch changes over, a push button is pressed for a moment	Zoals een klik op de pagina: een schakelaar schakelt om, een drukknop wordt kort ingedrukt
 As defined by the check	Zoals gedefinieerd door de controle
 As set all year	Zoals het hele jaar ingesteld
+As set for the device	Zoals ingesteld voor het apparaat
 As set for the project	Zoals ingesteld voor het project
 As the rules say ({})	Volgens de regels ({})
 Ask	Vragen
@@ -291,6 +292,7 @@ Automatic ({})	Automatisch ({})
 Automatic accessories	Automatische toebehoren
 Automatic configuration	Automatische configuratie
 Automatic placement	Automatische plaatsing
+Automatic: as the drawing decides; Never: no cross references; Always: also those the function beside it of the same device shows	Automatisch: zoals de tekening bepaalt; Nooit: geen kruisverwijzingen; Altijd: ook die welke de functie ernaast van hetzelfde apparaat toont
 Automatic: {}	Automatisch: {}
 Average	Gemiddeld
 Avoid:	Vermijden:
@@ -2560,6 +2562,7 @@ Show in schematic	Weergeven in het schema
 Show in the schematic	Weergeven in het schema
 Show on the page; the right mouse button puts a fault into the device	Op de pagina tonen; de rechtermuisknop brengt een fout aan in het apparaat
 Show on the pages	Weergeven op de pagina's
+Show only the first cross reference to each representation type	Alleen de eerste kruisverwijzing per weergavetype tonen
 Show or hide panes; drag a tab to dock it elsewhere	Panelen tonen of verbergen; sleep een tabblad om het elders vast te zetten
 Show the button of the Discord server	Knop van de Discord-server tonen
 Show the details, the buttons and the note	De details, de knoppen en de notitie tonen
@@ -2849,6 +2852,7 @@ The endpoint cannot start: {}	Het eindpunt kan niet starten: {}
 The face of the cabinet the sheet is parallel to: its place and its distance are measured on and from that face	Het vlak van de kast waaraan de plaat evenwijdig is: plaats en afstand worden op en vanaf dat vlak gemeten
 The file could not be imported as parts.	Het bestand kon niet als artikelen worden geïmporteerd.
 The file is none of the formats parts are read from: CSV, JSON, BMEcat, EPLAN XML, EDZ or the ZIP package of an enclosure configurator.	Het bestand heeft geen van de formaten waaruit artikelen worden gelezen: CSV, JSON, BMEcat, EPLAN-XML, EDZ of het ZIP-pakket van een behuizingsconfigurator.
+The first main function and device box, not a list of all; the auxiliary contacts of a main function are always listed	De eerste hoofdfunctie en apparaatbox, geen lijst van alle; de hulpcontacten van een hoofdfunctie worden altijd vermeld
 The format changed while this dialog was open. Reopen it to edit the format.	De indeling is gewijzigd terwijl dit venster open was. Open het opnieuw om de indeling te bewerken.
 The format is empty: add its first part.	De indeling is leeg: voeg het eerste deel toe.
 The glare rating of the luminaires at the seat where they glare most	De verblindingswaarde van de armaturen op de zitplaats waar ze het meest verblinden

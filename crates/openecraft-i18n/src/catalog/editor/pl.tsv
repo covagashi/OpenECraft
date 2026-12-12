@@ -252,6 +252,7 @@ Array	Pole
 As a click on the page: a switch changes over, a push button is pressed for a moment	Jak kliknięcie na stronie: łącznik przełącza się, przycisk jest na chwilę wciskany
 As defined by the check	Zgodnie z definicją kontroli
 As set all year	Jak ustawiono przez cały rok
+As set for the device	Jak ustawiono dla urządzenia
 As set for the project	Jak ustawiono dla projektu
 As the rules say ({})	Według reguł ({})
 Ask	Pytaj
@@ -291,6 +292,7 @@ Automatic ({})	Automatycznie ({})
 Automatic accessories	Akcesoria automatyczne
 Automatic configuration	Konfiguracja automatyczna
 Automatic placement	Automatyczne rozmieszczenie
+Automatic: as the drawing decides; Never: no cross references; Always: also those the function beside it of the same device shows	Automatycznie: jak zdecyduje rysunek; Nigdy: bez odsyłaczy; Zawsze: także te, które pokazuje sąsiednia funkcja tego samego urządzenia
 Automatic: {}	Automatycznie: {}
 Average	Średnia
 Avoid:	Omijaj:
@@ -2561,6 +2563,7 @@ Show in schematic	Pokaż na schemacie
 Show in the schematic	Pokaż na schemacie
 Show on the page; the right mouse button puts a fault into the device	Pokaż na stronie; prawy przycisk myszy wprowadza usterkę do urządzenia
 Show on the pages	Pokaż na stronach
+Show only the first cross reference to each representation type	Pokaż tylko pierwszy odsyłacz każdego typu reprezentacji
 Show or hide panes; drag a tab to dock it elsewhere	Pokaż lub ukryj panele; przeciągnij kartę, aby zadokować ją w innym miejscu
 Show the button of the Discord server	Pokaż przycisk serwera Discord
 Show the details, the buttons and the note	Pokaż szczegóły, przyciski i notatkę
@@ -2850,6 +2853,7 @@ The endpoint cannot start: {}	Nie można uruchomić punktu końcowego: {}
 The face of the cabinet the sheet is parallel to: its place and its distance are measured on and from that face	Powierzchnia szafy, do której blacha jest równoległa: jej położenie i odległość mierzy się na tej powierzchni i od niej
 The file could not be imported as parts.	Pliku nie udało się zaimportować jako artykułów.
 The file is none of the formats parts are read from: CSV, JSON, BMEcat, EPLAN XML, EDZ or the ZIP package of an enclosure configurator.	Plik nie ma żadnego z formatów, z których odczytywane są artykuły: CSV, JSON, BMEcat, EPLAN XML, EDZ ani pakietu ZIP konfiguratora obudów.
+The first main function and device box, not a list of all; the auxiliary contacts of a main function are always listed	Pierwsza funkcja główna i skrzynka urządzenia, nie lista wszystkich; styki pomocnicze funkcji głównej są zawsze wymienione
 The format changed while this dialog was open. Reopen it to edit the format.	Format zmienił się, gdy to okno było otwarte. Otwórz je ponownie, aby edytować format.
 The format is empty: add its first part.	Format jest pusty: dodaj jego pierwszą część.
 The glare rating of the luminaires at the seat where they glare most	Wskaźnik olśnienia opraw na miejscu, na którym olśniewają najbardziej

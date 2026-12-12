@@ -30,6 +30,107 @@ pub fn chain_direction(symbol: &SymbolInst) -> Option<bool> {
     }
 }
 
+/// Whether a function shows its cross references: `Automatic`, `Never` or `Always`
+/// (see [`Display`]); a function without a value takes its device's
+/// ([`DEVICE_DISPLAY_PROPERTY`]).
+pub const DISPLAY_PROPERTY: &str = "function.cross_reference_display";
+
+/// The [`DISPLAY_PROPERTY`] of every function of a device without a value of its own.
+pub const DEVICE_DISPLAY_PROPERTY: &str = "device.cross_reference_display";
+
+/// The display switch of the cross references of a function.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Display {
+    /// As the drawing decides: a function beside another one of its device leaves out
+    /// the references that one shows.
+    #[default]
+    Automatic,
+    /// No cross references.
+    Never,
+    /// Every cross reference, also those the function beside it shows.
+    Always,
+}
+
+impl Display {
+    pub const ALL: [Display; 3] = [Display::Automatic, Display::Never, Display::Always];
+
+    /// The stored value.
+    pub fn code(self) -> &'static str {
+        match self {
+            Display::Automatic => "Automatic",
+            Display::Never => "Never",
+            Display::Always => "Always",
+        }
+    }
+
+    pub fn from_code(code: &str) -> Option<Display> {
+        Display::ALL.into_iter().find(|d| d.code().eq_ignore_ascii_case(code.trim()))
+    }
+}
+
+/// The display switch in effect at a function: its own, else its device's, else
+/// automatic.
+pub fn display(prj: &Project, symbol: &SymbolInst) -> Display {
+    let own = symbol.values.get(DISPLAY_PROPERTY).and_then(|v| Display::from_code(v));
+    own.or_else(|| prj.devices.get(&symbol.tag).and_then(|d| d.values.get(DEVICE_DISPLAY_PROPERTY)).and_then(|v| Display::from_code(v))).unwrap_or_default()
+}
+
+/// How many references to functions of one representation type a function lists: one
+/// with [`crate::model::CrossRefs::first_only`], else all.
+pub fn per_type(prj: &Project) -> usize {
+    if prj.xref.first_only { 1 } else { usize::MAX }
+}
+
+/// The auxiliary functions `auxs` of device `tag` in the order of its cross references
+/// and contact image: first those its device definition has (the function templates of
+/// its parts, matched by kind and designations, then by kind), in the order of the
+/// definition; then the others by connection point designation, numeric ones first,
+/// then alphanumeric ones (shorter first), then those without; equal ones keep their
+/// order in `auxs` (schematic order).
+pub fn aux_order(prj: &Project, tag: &str, auxs: &[Loc]) -> Vec<Loc> {
+    let symbol = |l: &Loc| prj.pages.get(l.page).and_then(|p| p.symbols.iter().find(|s| s.id == l.sym_id));
+    let defined = definition_places(prj, tag, auxs, &symbol);
+    let mut order: Vec<(usize, Loc)> = auxs.iter().copied().enumerate().collect();
+    order.sort_by(|(a, la), (b, lb)| {
+        let key = |i: usize, l: &Loc| (defined[i].unwrap_or(usize::MAX), designation_key(symbol(l).map(|s| s.pins.as_slice()).unwrap_or_default()));
+        key(*a, la).cmp(&key(*b, lb))
+    });
+    order.into_iter().map(|(_, l)| l).collect()
+}
+
+/// The place in the device definition of each of `auxs`, if it has one.
+fn definition_places<'a>(prj: &'a Project, tag: &str, auxs: &[Loc], symbol: &dyn Fn(&Loc) -> Option<&'a SymbolInst>) -> Vec<Option<usize>> {
+    let mut places = vec![None; auxs.len()];
+    if auxs.len() < 2 || prj.devices.get(tag).is_none_or(|d| d.parts.is_empty()) {
+        return places;
+    }
+    let templates = crate::parts::available_functions(prj, None, tag);
+    let functions: Vec<Option<(crate::parts::FnKind, &[String])>> =
+        auxs.iter().map(|l| symbol(l).and_then(|s| Some((crate::parts::kind_of_symbol(&s.sym)?, s.pins.as_slice())))).collect();
+    let mut used = vec![false; templates.len()];
+    for same_pins in [true, false] {
+        for (i, f) in functions.iter().enumerate() {
+            let (Some((kind, pins)), None) = (f, places[i]) else { continue };
+            let found = templates.iter().enumerate().position(|(t, f)| !used[t] && f.kind == *kind && (!same_pins || f.pin_list() == *pins));
+            if let Some(t) = found {
+                used[t] = true;
+                places[i] = Some(t);
+            }
+        }
+    }
+    places
+}
+
+/// Sort key of the connection point designations of a function: its first one, numeric
+/// before alphanumeric (by length, then text) before none.
+fn designation_key(pins: &[String]) -> (u8, u64, usize, String) {
+    match pins.iter().map(|p| p.trim()).find(|p| !p.is_empty()) {
+        Some(d) if d.bytes().all(|b| b.is_ascii_digit()) => (0, d.parse().unwrap_or(u64::MAX), 0, String::new()),
+        Some(d) => (1, 0, d.chars().count(), d.to_string()),
+        None => (2, 0, 0, String::new()),
+    }
+}
+
 /// The placeholders of the cross reference text of interruption points.
 pub const PLACEHOLDERS: [&str; 7] = ["ref", "page", "column", "device", "device.short", "pin", "label"];
 
@@ -52,20 +153,21 @@ pub fn of_symbol(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, sym
         if loc.sym_id != symbol.id { refs.push(Reference { text: loc.reference_from(prj, page_i), page: Some(loc.page) }); }
     };
     let device = idx.devices.get(&symbol.tag);
+    let n = per_type(prj);
     match def.func {
         Func::Aux(_) | Func::Auxiliary => {
             if let Some(device) = device.filter(|d| !d.mains.is_empty()) {
-                for loc in &device.mains { add(loc); }
+                for loc in device.mains.iter().take(n) { add(loc); }
             } else { refs.push(Reference { text: "?".into(), page: None }); }
         }
         Func::Overview | Func::Plc => {
-            if let Some(device) = device { for loc in &device.mains { add(loc); } }
+            if let Some(device) = device { for loc in device.mains.iter().take(n) { add(loc); } }
         }
         Func::Main { .. } if !symbol.box_role.is_device() => {
-            if let Some(device) = device { for loc in device.mains.iter().filter(|l| l.page != page_i) { add(loc); } }
+            if let Some(device) = device { for loc in device.mains.iter().filter(|l| l.page != page_i).take(n) { add(loc); } }
         }
         Func::Main { .. } => {
-            if let Some(device) = device { for loc in device.auxs.iter().chain(&device.plc_points).chain(device.boxes.iter().filter(|l| l.page != page_i)) { add(loc); } }
+            if let Some(device) = device { for loc in aux_order(prj, &symbol.tag, &device.auxs).iter().chain(&device.plc_points).chain(device.boxes.iter().filter(|l| l.page != page_i).take(n)) { add(loc); } }
         }
         Func::Interruption => {
             let others = idx.interruption_targets(prj, &symbol.interruption_key(), symbol.id);
@@ -123,7 +225,7 @@ pub fn interruption_text(prj: &Project, idx: &Index, page_i: usize, symbol: &Sym
         Some(match name {
             "ref" => reference(),
             "page" => prj.pages[loc.page].name.clone(),
-            "column" => crate::frame::of_page(prj, loc.page).column_of(loc.pos),
+            "column" => Some(crate::frame::of_page(prj, loc.page)).filter(|f| f.contains(loc.pos)).map(|f| f.column_of(loc.pos)).unwrap_or_default(),
             "label" => prj.pages[loc.page].symbols.iter().find(|s| s.id == loc.sym_id).map(|s| s.label.clone()).unwrap_or_default(),
             "device" => device().unwrap_or_default(),
             "device.short" => device().map(|tag| crate::structure::relative_at(&prj.pages[page_i], symbol.pos, &tag)).unwrap_or_default(),

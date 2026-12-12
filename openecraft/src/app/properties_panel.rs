@@ -931,6 +931,11 @@ impl App {
                 if let Some(value) = super::report_page_ui::board_overview_row(ui, &self.session.prj, &edited.tag) {
                     out.opens.push(Open::Property { object: properties::Object::Device(edited.tag.clone()), key: "device.board_overview".to_string(), value });
                 }
+                let object = properties::Object::Device(edited.tag.clone());
+                let own = properties::stored(&self.session.prj, &object, openecraft_core::references::DEVICE_DISPLAY_PROPERTY).map(|v| v.into_owned()).unwrap_or_default();
+                if let Some(value) = super::xref_ui::display_row(ui, "devxref", &own, tr("Automatic")) {
+                    out.opens.push(Open::Property { object, key: openecraft_core::references::DEVICE_DISPLAY_PROPERTY.to_string(), value });
+                }
                 if let Some((ei, _)) = openecraft_core::panel::locate(&self.session.prj, &edited.tag) {
                     let enc = self.session.prj.layout.enclosures[ei].name.clone();
                     if icons::text_button(ui, Icon::Database, &tr_fmt!("Show in panel layout ({})", enc)).clicked() {

@@ -396,6 +396,7 @@ Cover sheet, single-line overview, schematic pages, bill of materials, enclosure
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	表紙、目次、機能と取付場所付きの回路図ページ、デバイスリスト、部品表、端子図、ケーブル図
 Create projects	プロジェクトの作成
 Creation date	作成日
+Cross reference display	相互参照の表示
 Cross-section of the motor circuit	モーター回路の断面積
 Cross-section {} carries {} A, less than the {} A of {}	断面積 {0} の許容電流は {1} A で、{3} の {2} A より小さくなっています
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	ページ {} の交差がその接続線と合いません：4方向すべてに接続線が必要で、その位置に接続点があってはなりません

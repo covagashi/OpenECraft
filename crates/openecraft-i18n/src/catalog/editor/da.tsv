@@ -252,6 +252,7 @@ Array	Felt
 As a click on the page: a switch changes over, a push button is pressed for a moment	Som et klik på siden: en afbryder skifter, en trykknap trykkes kortvarigt
 As defined by the check	Som defineret af kontrollen
 As set all year	Som indstillet hele året
+As set for the device	Som indstillet for enheden
 As set for the project	Som angivet for projektet
 As the rules say ({})	Efter reglerne ({})
 Ask	Spørg
@@ -291,6 +292,7 @@ Automatic ({})	Automatisk ({})
 Automatic accessories	Automatisk tilbehør
 Automatic configuration	Automatisk konfiguration
 Automatic placement	Automatisk placering
+Automatic: as the drawing decides; Never: no cross references; Always: also those the function beside it of the same device shows	Automatisk: som tegningen afgør; Aldrig: ingen krydsreferencer; Altid: også dem, som funktionen ved siden af fra samme enhed viser
 Automatic: {}	Automatisk: {}
 Average	Middel
 Avoid:	Undgå:
@@ -2560,6 +2562,7 @@ Show in schematic	Vis i diagrammet
 Show in the schematic	Vis i diagrammet
 Show on the page; the right mouse button puts a fault into the device	Vis på siden; højre museknap lægger en fejl i enheden
 Show on the pages	Vis på siderne
+Show only the first cross reference to each representation type	Vis kun den første krydsreference for hver repræsentationstype
 Show or hide panes; drag a tab to dock it elsewhere	Vis eller skjul paneler; træk en fane for at fastgøre den et andet sted
 Show the button of the Discord server	Vis knappen til Discord-serveren
 Show the details, the buttons and the note	Vis detaljerne, knapperne og noten
@@ -2849,6 +2852,7 @@ The endpoint cannot start: {}	Slutpunktet kan ikke starte: {}
 The face of the cabinet the sheet is parallel to: its place and its distance are measured on and from that face	Den flade på skabet, som pladen er parallel med: dens plads og afstand måles på og fra den flade
 The file could not be imported as parts.	Filen kunne ikke importeres som artikler.
 The file is none of the formats parts are read from: CSV, JSON, BMEcat, EPLAN XML, EDZ or the ZIP package of an enclosure configurator.	Filen har ingen af de formater, som artikler læses fra: CSV, JSON, BMEcat, EPLAN XML, EDZ eller ZIP-pakken fra en kapslingskonfigurator.
+The first main function and device box, not a list of all; the auxiliary contacts of a main function are always listed	Den første hovedfunktion og enhedsboks, ikke en liste over alle; en hovedfunktions hjælpekontakter vises altid
 The format changed while this dialog was open. Reopen it to edit the format.	Formatet blev ændret, mens dialogen var åben. Åbn den igen for at redigere formatet.
 The format is empty: add its first part.	Formatet er tomt: tilføj dets første del.
 The glare rating of the luminaires at the seat where they glare most	Armaturernes blændingsvurdering på den plads, hvor de blænder mest

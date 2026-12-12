@@ -410,6 +410,7 @@ Cover sheet, single-line overview, schematic pages, bill of materials, enclosure
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	Титульный лист, содержание, листы схем с функциональным назначением и местом установки, список устройств, спецификация, схемы клемм и кабелей
 Create projects	Создание проектов
 Creation date	Дата создания
+Cross reference display	Отображение перекрёстных ссылок
 Cross-section of the motor circuit	Сечение цепи двигателя
 Cross-section {} carries {} A, less than the {} A of {}	Сечение {} выдерживает {} A, меньше, чем {} A у {}
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	Пересечение на странице {} не соответствует своим проводам: нужен провод во всех четырёх направлениях и никакой точки подключения там

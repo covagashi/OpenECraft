@@ -252,6 +252,7 @@ Array	Arranjo
 As a click on the page: a switch changes over, a push button is pressed for a moment	Como um clique na página: uma chave comuta, um botão é pressionado por um instante
 As defined by the check	Conforme definido pela verificação
 As set all year	Como definido o ano todo
+As set for the device	Conforme o dispositivo
 As set for the project	Conforme definido no projeto
 As the rules say ({})	Conforme as regras ({})
 Ask	Perguntar
@@ -291,6 +292,7 @@ Automatic ({})	Automático ({})
 Automatic accessories	Acessórios automáticos
 Automatic configuration	Configuração automática
 Automatic placement	Posicionamento automático
+Automatic: as the drawing decides; Never: no cross references; Always: also those the function beside it of the same device shows	Automático: conforme o desenho; Nunca: sem referências cruzadas; Sempre: também as que a função ao lado do mesmo dispositivo mostra
 Automatic: {}	Automático: {}
 Average	Média
 Avoid:	Evitar:
@@ -2560,6 +2562,7 @@ Show in schematic	Mostrar no esquema elétrico
 Show in the schematic	Mostrar no esquema elétrico
 Show on the page; the right mouse button puts a fault into the device	Mostrar na página; o botão direito do mouse coloca uma falha no dispositivo
 Show on the pages	Mostrar nas páginas
+Show only the first cross reference to each representation type	Mostrar apenas a primeira referência cruzada de cada tipo de representação
 Show or hide panes; drag a tab to dock it elsewhere	Mostrar ou ocultar painéis; arraste uma guia para acoplá-la em outro lugar
 Show the button of the Discord server	Mostrar o botão do servidor Discord
 Show the details, the buttons and the note	Mostrar os detalhes, os botões e a nota
@@ -2849,6 +2852,7 @@ The endpoint cannot start: {}	O endpoint não pode iniciar: {}
 The face of the cabinet the sheet is parallel to: its place and its distance are measured on and from that face	A face do armário à qual a chapa é paralela: sua posição e sua distância são medidas sobre essa face e a partir dela
 The file could not be imported as parts.	O arquivo não pôde ser importado como peças.
 The file is none of the formats parts are read from: CSV, JSON, BMEcat, EPLAN XML, EDZ or the ZIP package of an enclosure configurator.	O arquivo não está em nenhum dos formatos dos quais as peças são lidas: CSV, JSON, BMEcat, XML do EPLAN, EDZ ou o pacote ZIP de um configurador de gabinetes.
+The first main function and device box, not a list of all; the auxiliary contacts of a main function are always listed	A primeira função principal e caixa de dispositivo, não uma lista de todas; os contatos auxiliares de uma função principal são sempre listados
 The format changed while this dialog was open. Reopen it to edit the format.	O formato mudou enquanto esta caixa de diálogo estava aberta. Abra-a novamente para editá-lo.
 The format is empty: add its first part.	O formato está vazio: adicione a primeira parte.
 The glare rating of the luminaires at the seat where they glare most	O índice de ofuscamento das luminárias no assento onde mais ofuscam

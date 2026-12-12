@@ -393,6 +393,7 @@ Cover sheet, single-line overview, schematic pages, bill of materials, enclosure
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	封面、目录、带功能和位置的原理图页、设备列表、物料清单、端子图和电缆图
 Create projects	创建项目
 Creation date	创建日期
+Cross reference display	交叉引用显示
 Cross-section of the motor circuit	电机电路的截面积
 Cross-section {} carries {} A, less than the {} A of {}	截面积 {0} 的载流量为 {1} A，小于 {3} 的 {2} A
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	第 {} 页上的交叉与其连接线不匹配：需要四个方向都有连接线，且该处不能有连接点

@@ -252,6 +252,7 @@ Array	Поле
 As a click on the page: a switch changes over, a push button is pressed for a moment	Как щелчок на листе: выключатель переключается, кнопка нажимается на мгновение
 As defined by the check	Как задано проверкой
 As set all year	Как задано, весь год
+As set for the device	Как задано для устройства
 As set for the project	Как задано для проекта
 As the rules say ({})	По правилам ({})
 Ask	Спросить
@@ -291,6 +292,7 @@ Automatic ({})	Автоматически ({})
 Automatic accessories	Автоматические принадлежности
 Automatic configuration	Автоматическая конфигурация
 Automatic placement	Автоматическое размещение
+Automatic: as the drawing decides; Never: no cross references; Always: also those the function beside it of the same device shows	Автоматически: как решает чертёж; Никогда: без перекрёстных ссылок; Всегда: также те, что показывает соседняя функция того же устройства
 Automatic: {}	Автоматически: {}
 Average	Среднее
 Avoid:	Избегать:
@@ -2559,6 +2561,7 @@ Show in schematic	Показать на схеме
 Show in the schematic	Показать на схеме
 Show on the page; the right mouse button puts a fault into the device	Показать на листе; правая кнопка мыши задаёт неисправность устройства
 Show on the pages	Показывать на листах
+Show only the first cross reference to each representation type	Показывать только первую перекрёстную ссылку каждого типа представления
 Show or hide panes; drag a tab to dock it elsewhere	Показать или скрыть панели; перетащите вкладку, чтобы закрепить её в другом месте
 Show the button of the Discord server	Показывать кнопку сервера Discord
 Show the details, the buttons and the note	Показать подробности, кнопки и заметку
@@ -2848,6 +2851,7 @@ The endpoint cannot start: {}	Конечная точка не может зап
 The face of the cabinet the sheet is parallel to: its place and its distance are measured on and from that face	Поверхность шкафа, которой параллелен лист: его положение и расстояние измеряются на этой поверхности и от неё
 The file could not be imported as parts.	Не удалось импортировать файл как изделия.
 The file is none of the formats parts are read from: CSV, JSON, BMEcat, EPLAN XML, EDZ or the ZIP package of an enclosure configurator.	Файл не относится ни к одному из форматов, из которых читаются изделия: CSV, JSON, BMEcat, EPLAN XML, EDZ или ZIP-пакет конфигуратора корпусов.
+The first main function and device box, not a list of all; the auxiliary contacts of a main function are always listed	Первая главная функция и блок устройства, а не список всех; вспомогательные контакты главной функции перечисляются всегда
 The format changed while this dialog was open. Reopen it to edit the format.	Формат изменился, пока это окно было открыто. Откройте его снова, чтобы изменить формат.
 The format is empty: add its first part.	Формат пуст: добавьте его первую часть.
 The glare rating of the luminaires at the seat where they glare most	Оценка блескости светильников на месте, где они слепят сильнее всего

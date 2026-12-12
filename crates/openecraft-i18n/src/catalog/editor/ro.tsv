@@ -252,6 +252,7 @@ Array	Câmp
 As a click on the page: a switch changes over, a push button is pressed for a moment	Ca un clic în pagină: un comutator comută, un buton este apăsat scurt
 As defined by the check	Așa cum este definit de verificare
 As set all year	Așa cum sunt setate, tot anul
+As set for the device	Conform dispozitivului
 As set for the project	Conform setării proiectului
 As the rules say ({})	Conform regulilor ({})
 Ask	Întreabă
@@ -291,6 +292,7 @@ Automatic ({})	Automat ({})
 Automatic accessories	Accesorii automate
 Automatic configuration	Configurare automată
 Automatic placement	Plasare automată
+Automatic: as the drawing decides; Never: no cross references; Always: also those the function beside it of the same device shows	Automat: cum decide desenul; Niciodată: fără referințe încrucișate; Întotdeauna: și cele pe care le arată funcția alăturată a aceluiași dispozitiv
 Automatic: {}	Automat: {}
 Average	Medie
 Avoid:	Evitare:
@@ -2560,6 +2562,7 @@ Show in schematic	Afișare în schemă
 Show in the schematic	Afișare în schemă
 Show on the page; the right mouse button puts a fault into the device	Afișare în pagină; butonul drept al mouse-ului pune un defect în dispozitiv
 Show on the pages	Afișare pe pagini
+Show only the first cross reference to each representation type	Afișează doar prima referință încrucișată pentru fiecare tip de reprezentare
 Show or hide panes; drag a tab to dock it elsewhere	Afișare sau ascundere panouri; trageți o filă pentru a o andoca în altă parte
 Show the button of the Discord server	Afișează butonul serverului Discord
 Show the details, the buttons and the note	Afișează detaliile, butoanele și nota
@@ -2849,6 +2852,7 @@ The endpoint cannot start: {}	Punctul final nu poate porni: {}
 The face of the cabinet the sheet is parallel to: its place and its distance are measured on and from that face	Fața dulapului cu care tabla este paralelă: poziția și distanța ei se măsoară pe această față și de la ea
 The file could not be imported as parts.	Fișierul nu a putut fi importat ca articole.
 The file is none of the formats parts are read from: CSV, JSON, BMEcat, EPLAN XML, EDZ or the ZIP package of an enclosure configurator.	Fișierul nu are niciunul dintre formatele din care se citesc articole: CSV, JSON, BMEcat, EPLAN XML, EDZ sau pachetul ZIP al unui configurator de carcase.
+The first main function and device box, not a list of all; the auxiliary contacts of a main function are always listed	Prima funcție principală și casetă de dispozitiv, nu o listă a tuturor; contactele auxiliare ale unei funcții principale sunt listate mereu
 The format changed while this dialog was open. Reopen it to edit the format.	Formatul s-a schimbat cât timp această fereastră era deschisă. Redeschideți-o pentru a edita formatul.
 The format is empty: add its first part.	Formatul este gol: adăugați prima lui parte.
 The glare rating of the luminaires at the seat where they glare most	Indicele de orbire al corpurilor de iluminat la locul unde orbesc cel mai tare

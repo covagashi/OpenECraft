@@ -252,6 +252,7 @@ Array	Kenttä
 As a click on the page: a switch changes over, a push button is pressed for a moment	Kuten napsautus sivulla: kytkin vaihtaa tilaa, painiketta painetaan hetken
 As defined by the check	Tarkistuksen määrittämä
 As set all year	Kuten asetettu koko vuoden
+As set for the device	Laitteen asetuksen mukaan
 As set for the project	Projektin asetuksen mukaan
 As the rules say ({})	Sääntöjen mukaan ({})
 Ask	Kysy
@@ -291,6 +292,7 @@ Automatic ({})	Automaattinen ({})
 Automatic accessories	Automaattiset tarvikkeet
 Automatic configuration	Automaattinen kokoonpano
 Automatic placement	Automaattinen sijoittelu
+Automatic: as the drawing decides; Never: no cross references; Always: also those the function beside it of the same device shows	Automaattinen: piirustuksen mukaan; Ei koskaan: ei ristiviittauksia; Aina: myös ne, jotka saman laitteen viereinen toiminto näyttää
 Automatic: {}	Automaattinen: {}
 Average	Keskiarvo
 Avoid:	Vältä:
@@ -2584,6 +2586,7 @@ Show in schematic	Näytä piirikaaviossa
 Show in the schematic	Näytä piirikaaviossa
 Show on the page; the right mouse button puts a fault into the device	Näytä sivulla; hiiren oikea painike asettaa laitteeseen vian
 Show on the pages	Näytä sivuilla
+Show only the first cross reference to each representation type	Näytä vain ensimmäinen ristiviittaus kustakin esitystavasta
 Show or hide panes; drag a tab to dock it elsewhere	Näytä tai piilota ruutuja; vedä välilehteä telakoidaksesi sen muualle
 Show the button of the Discord server	Näytä Discord-palvelimen painike
 Show the details, the buttons and the note	Näytä tiedot, painikkeet ja huomautus
@@ -2879,6 +2882,7 @@ The endpoint cannot start: {}	Päätepiste ei voi käynnistyä: {}
 The face of the cabinet the sheet is parallel to: its place and its distance are measured on and from that face	Kaapin pinta, jonka kanssa levy on yhdensuuntainen: sen paikka ja etäisyys mitataan sillä pinnalla ja siitä
 The file could not be imported as parts.	Tiedostoa ei voitu tuoda osina.
 The file is none of the formats parts are read from: CSV, JSON, BMEcat, EPLAN XML, EDZ or the ZIP package of an enclosure configurator.	Tiedosto ei ole missään muodoista, joista osia luetaan: CSV, JSON, BMEcat, EPLAN XML, EDZ tai kotelokonfiguraattorin ZIP-paketti.
+The first main function and device box, not a list of all; the auxiliary contacts of a main function are always listed	Ensimmäinen päätoiminto ja laitelaatikko, ei luetteloa kaikista; päätoiminnon apukoskettimet luetellaan aina
 The format changed while this dialog was open. Reopen it to edit the format.	Muoto muuttui, kun tämä ikkuna oli auki. Avaa se uudelleen muokataksesi muotoa.
 The format is empty: add its first part.	Muoto on tyhjä: lisää sen ensimmäinen osa.
 The glare rating of the luminaires at the seat where they glare most	Valaisimien häikäisyluku paikalla, jossa ne häikäisevät eniten

@@ -252,6 +252,7 @@ Array	Dizi
 As a click on the page: a switch changes over, a push button is pressed for a moment	Sayfadaki bir tıklama gibi: şalter konum değiştirir, butona kısa süre basılır
 As defined by the check	Kontrolün tanımladığı gibi
 As set all year	Yıl boyunca ayarlandığı gibi
+As set for the device	Cihaz için ayarlandığı gibi
 As set for the project	Projede ayarlandığı gibi
 As the rules say ({})	Kurallara göre ({})
 Ask	Sor
@@ -291,6 +292,7 @@ Automatic ({})	Otomatik ({})
 Automatic accessories	Otomatik aksesuarlar
 Automatic configuration	Otomatik yapılandırma
 Automatic placement	Otomatik yerleştirme
+Automatic: as the drawing decides; Never: no cross references; Always: also those the function beside it of the same device shows	Otomatik: çizime göre; Hiçbir zaman: çapraz referans yok; Her zaman: aynı cihazın yanındaki fonksiyonun gösterdikleri de
 Automatic: {}	Otomatik: {}
 Average	Ortalama
 Avoid:	Kaçın:
@@ -2560,6 +2562,7 @@ Show in schematic	Şemada göster
 Show in the schematic	Şemada göster
 Show on the page; the right mouse button puts a fault into the device	Sayfada göster; sağ fare tuşu cihaza bir arıza yerleştirir
 Show on the pages	Sayfalarda göster
+Show only the first cross reference to each representation type	Her gösterim türü için yalnızca ilk çapraz referansı göster
 Show or hide panes; drag a tab to dock it elsewhere	Panelleri göster veya gizle; başka yere yerleştirmek için bir sekmeyi sürükleyin
 Show the button of the Discord server	Discord sunucusunun düğmesini göster
 Show the details, the buttons and the note	Ayrıntıları, düğmeleri ve notu göster
@@ -2849,6 +2852,7 @@ The endpoint cannot start: {}	Uç nokta başlatılamıyor: {}
 The face of the cabinet the sheet is parallel to: its place and its distance are measured on and from that face	Sacın paralel olduğu pano yüzeyi: yeri ve uzaklığı bu yüzey üzerinde ve bu yüzeyden ölçülür
 The file could not be imported as parts.	Dosya parça olarak içe aktarılamadı.
 The file is none of the formats parts are read from: CSV, JSON, BMEcat, EPLAN XML, EDZ or the ZIP package of an enclosure configurator.	Dosya, parçaların okunduğu biçimlerden hiçbiri değil: CSV, JSON, BMEcat, EPLAN XML, EDZ veya bir pano yapılandırıcısının ZIP paketi.
+The first main function and device box, not a list of all; the auxiliary contacts of a main function are always listed	Tümünün listesi değil, ilk ana fonksiyon ve cihaz kutusu; bir ana fonksiyonun yardımcı kontakları her zaman listelenir
 The format changed while this dialog was open. Reopen it to edit the format.	Bu pencere açıkken biçim değişti. Biçimi düzenlemek için pencereyi yeniden açın.
 The format is empty: add its first part.	Biçim boş: ilk parçasını ekleyin.
 The glare rating of the luminaires at the seat where they glare most	Armatürlerin en çok kamaştırdığı oturma yerindeki kamaşma değerlendirmesi

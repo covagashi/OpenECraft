@@ -220,6 +220,23 @@ Black Box mit demselben Kennzeichen (`/2.1`), und diese Hauptfunktion listet sie
 wie eine Hauptfunktion ihre Kontakte; Punkte ohne eine solche Box verweisen auf
 nichts.
 
+Eine Hauptfunktion führt ihre Hilfskontakte, und ihr Kontaktspiegel zeigt sie, in der
+Reihenfolge der Gerätedefinition auf: zuerst die Kontakte, die die Funktionsschablonen
+ihrer Artikel festlegen, in deren Reihenfolge, dann die übrigen nach
+Anschlussbezeichnung, numerische zuerst (`13` vor `43`), dann die anderen (weniger
+Zeichen zuerst: `A1` vor `11a`), dann die ohne; gleiche in Schaltplanreihenfolge. *Nur
+den ersten Querverweis je Darstellungsart anzeigen* lässt einen Kontakt nur die erste
+von mehreren Hauptfunktionen seines Geräts nennen und eine Hauptfunktion nur ihre
+erste Gerätebox, statt der Liste. Eine Funktion außerhalb des Plotrahmens wird nur mit
+ihrer Seite genannt (`/3`); die Querverweise an ihr zeigen weiter Seite und Spalte der
+Funktionen innerhalb. *Querverweise* in der *Eigenschaftsplatzierung* einer Funktion
+und im Reiter *Betriebsmittel* eines Geräts schaltet die Querverweise: *Automatisch*
+wie bisher gezeichnet, *Nie* keine, *Immer* auch die, die eine Funktion desselben
+Geräts direkt daneben schon zeigt; eine Funktion ohne eigenen Wert übernimmt den ihres
+Geräts (die Eigenschaften `function.cross_reference_display` und
+`device.cross_reference_display`). Befehle: `set_cross_references --first_only`,
+`set_properties`.
+
 Spulen und Motorschutzrelais zeichnen ihren Kontaktspiegel unter dem Symbol, rechts
 seiner Anschlusspunkte, so dass er die Leiter aller Pole frei lässt. *Kontaktspiegel von
 Spulen und Motorschutzrelais* schaltet ihn ab; *Auch für andere Geräte mit

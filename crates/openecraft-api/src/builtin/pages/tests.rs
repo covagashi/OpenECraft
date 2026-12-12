@@ -327,3 +327,23 @@ fn set_section_before_moves_to_the_front_and_back_keeping_the_numbers() {
     c.step("set_section", json!({ "section": "E", "move": "down" }));
     assert_eq!(section_rows(&c.prj).iter().map(|r| (r.0.as_str(), r.1.as_str())).collect::<Vec<_>>(), [("A", "Section A"), ("E", "Section B"), ("B", "Section E"), ("C", "Section C"), ("F", "Section F")]);
 }
+
+#[test]
+fn the_reference_rules_are_set_by_commands() {
+    use crate::builtin::testing::{new_session, run};
+    use openecraft_core::model::SymbolInst;
+    use openecraft_core::references::{self, Display};
+    let mut s = new_session();
+    let prj = s.project_mut().unwrap();
+    prj.pages[0].symbols.push(SymbolInst { id: 11, sym: "coil".into(), tag: "-K1".into(), ..Default::default() });
+    prj.devices.entry("-K1".into()).or_default();
+    let shown = run(&mut s, "set_cross_references", json!({ "first_only": true })).unwrap();
+    assert_eq!(shown["first_only"], true);
+    assert!(s.project().unwrap().xref.first_only);
+    run(&mut s, "set_properties", json!({ "object": "device:-K1", "values": { (references::DEVICE_DISPLAY_PROPERTY): "Never" } })).unwrap();
+    let prj = s.project().unwrap();
+    assert_eq!(references::display(prj, &prj.pages[0].symbols[0]), Display::Never);
+    run(&mut s, "set_properties", json!({ "object": "function:11", "values": { (references::DISPLAY_PROPERTY): "Always" } })).unwrap();
+    let prj = s.project().unwrap();
+    assert_eq!(references::display(prj, &prj.pages[0].symbols[0]), Display::Always);
+}

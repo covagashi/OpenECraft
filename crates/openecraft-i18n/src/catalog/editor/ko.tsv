@@ -250,6 +250,7 @@ Array	어레이
 As a click on the page: a switch changes over, a push button is pressed for a moment	페이지에서 클릭한 것과 같음: 스위치는 전환되고 푸시 버튼은 잠시 누른 상태가 됩니다
 As defined by the check	검사에서 정의한 대로
 As set all year	연중 설정대로
+As set for the device	장치 설정대로
 As set for the project	프로젝트 설정대로
 As the rules say ({})	규칙에 따름 ({})
 Ask	질문
@@ -289,6 +290,7 @@ Automatic ({})	자동({})
 Automatic accessories	자동 부속품
 Automatic configuration	자동 구성
 Automatic placement	자동 배치
+Automatic: as the drawing decides; Never: no cross references; Always: also those the function beside it of the same device shows	자동: 도면이 결정; 안 함: 상호 참조 없음; 항상: 같은 장치의 옆 기능이 표시하는 것도
 Automatic: {}	자동: {}
 Average	평균
 Avoid:	회피:
@@ -2518,6 +2520,7 @@ Show in schematic	회로도에서 표시
 Show in the schematic	회로도에서 표시
 Show on the page; the right mouse button puts a fault into the device	페이지에 표시합니다. 마우스 오른쪽 버튼으로 장치에 고장을 설정합니다
 Show on the pages	페이지에 표시
+Show only the first cross reference to each representation type	표현 유형마다 첫 번째 상호 참조만 표시
 Show or hide panes; drag a tab to dock it elsewhere	창 표시 또는 숨기기. 탭을 끌어 다른 곳에 도킹합니다
 Show the button of the Discord server	Discord 서버 버튼 표시
 Show the details, the buttons and the note	세부 정보, 버튼 및 메모 표시
@@ -2803,6 +2806,7 @@ The endpoint cannot start: {}	엔드포인트를 시작할 수 없습니다: {}
 The face of the cabinet the sheet is parallel to: its place and its distance are measured on and from that face	판이 평행한 외함의 면: 위치와 거리는 그 면 위에서, 그 면으로부터 측정합니다
 The file could not be imported as parts.	파일을 부품으로 가져올 수 없습니다.
 The file is none of the formats parts are read from: CSV, JSON, BMEcat, EPLAN XML, EDZ or the ZIP package of an enclosure configurator.	이 파일은 부품을 읽을 수 있는 형식(CSV, JSON, BMEcat, EPLAN XML, EDZ, 외함 구성기의 ZIP 패키지)이 아닙니다.
+The first main function and device box, not a list of all; the auxiliary contacts of a main function are always listed	모두의 목록이 아니라 첫 번째 주 기능과 장치 박스만; 주 기능의 보조 접점은 항상 나열
 The format changed while this dialog was open. Reopen it to edit the format.	이 대화 상자가 열려 있는 동안 형식이 변경되었습니다. 형식을 편집하려면 다시 여십시오.
 The format is empty: add its first part.	형식이 비어 있습니다. 첫 부분을 추가하십시오.
 The glare rating of the luminaires at the seat where they glare most	조명기구가 가장 눈부신 좌석의 눈부심 등급

@@ -192,6 +192,22 @@ PLC inputs and outputs refer to the main function of their card, the PLC box or 
 box with the same tag (`/2.1`), and that main function lists them, as a main function
 lists its contacts; points without such a box refer to nothing.
 
+A main function lists its auxiliary contacts, and its contact image shows them, in the
+order of the device definition: first the contacts the function templates of its parts
+define, in their order, then the others by connection point designation, numeric ones
+first (`13` before `43`), then the others (fewer characters first: `A1` before `11a`),
+then those without; equal ones in schematic order. *Show only the first cross reference
+to each representation type* makes a contact name only the first of several main
+functions of its device, and a main function only its first device box, instead of the
+list. A function placed outside the plot frame is named by its page alone (`/3`); the
+references at it still show page and column of the functions inside. *Cross
+references* in *Property placement* of a function and in the *Device* tab of a device
+switches the references: *Automatic* as drawn so far, *Never* none, *Always* also
+those that a function of the same device right beside it shows already; a function
+without a value of its own takes its device's (the properties
+`function.cross_reference_display` and `device.cross_reference_display`). Commands:
+`set_cross_references --first_only`, `set_properties`.
+
 Coils and thermal overload relays draw their contact image below the symbol, right of
 its connection points, so that it stays clear of the conductors of all poles. *Contact
 image of coils and overload relays* switches it off; *Also for other devices with

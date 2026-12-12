@@ -220,6 +220,24 @@ o caja negra con el mismo identificador (`/2.1`), y esa función principal las e
 como una función principal enumera sus contactos; los puntos sin una caja así no
 remiten a nada.
 
+Una función principal enumera sus contactos auxiliares, y su imagen de contactos los
+muestra, en el orden de la definición del dispositivo: primero los contactos que definen
+las plantillas de funciones de sus artículos, en su orden, luego los demás por
+designación del punto de conexión, los numéricos primero (`13` antes de `43`), luego
+los otros (menos caracteres primero: `A1` antes de `11a`), luego los que no tienen; los
+iguales en el orden del esquema. *Mostrar solo la primera referencia cruzada de cada
+tipo de representación* hace que un contacto nombre solo la primera de varias
+funciones principales de su dispositivo, y una función principal solo su primera caja
+de dispositivo, en lugar de la lista. Una función colocada fuera del marco de plano se
+nombra solo por su página (`/3`); las referencias en ella siguen mostrando página y
+columna de las funciones de dentro. *Referencias cruzadas* en *Colocación de
+propiedades* de una función y en la pestaña *Dispositivo* de un dispositivo ajusta las
+referencias: *Automático* como se dibujaba, *Nunca* ninguna, *Siempre* también las que
+ya muestra una función del mismo dispositivo justo al lado; una función sin valor
+propio toma el de su dispositivo (las propiedades `function.cross_reference_display` y
+`device.cross_reference_display`). Comandos: `set_cross_references --first_only`,
+`set_properties`.
+
 Las bobinas y los relés térmicos dibujan su imagen de contactos debajo del símbolo, a la
 derecha de sus puntos de conexión, de modo que deja libres los conductores de todos los
 polos. *Imagen de contactos de bobinas y relés térmicos* la desactiva; *También para

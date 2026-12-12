@@ -155,3 +155,109 @@ fn plc_points_and_the_main_function_of_their_card_refer_to_each_other() {
     let s = &alone.pages[1].symbols[0];
     assert!(of_symbol(&alone, &idx, 1, &alone.symbol(&s.sym).unwrap(), s).is_empty());
 }
+
+/// Main function `-K1` on page 1, its contacts (symbol key, designations, x) on page 2.
+fn contactor(contacts: &[(&str, &[&str], f32)]) -> Project {
+    let mut prj = Project::default();
+    prj.pages = vec![Page { name: "1".into(), symbols: vec![SymbolInst { id: 1, sym: "coil".into(), tag: "-K1".into(), pos: p(40., 60.), ..Default::default() }], ..Default::default() },
+        Page { name: "2".into(), ..Default::default() }];
+    for (i, (sym, pins, x)) in contacts.iter().enumerate() {
+        prj.pages[1].symbols.push(SymbolInst { id: 10 + i as u64, sym: (*sym).into(), tag: "-K1".into(), pos: p(*x, 60.), pins: pins.iter().map(|p| p.to_string()).collect(), ..Default::default() });
+    }
+    prj
+}
+
+fn aux_ids(prj: &Project) -> Vec<u64> {
+    let idx = Index::build(prj);
+    aux_order(prj, "-K1", &idx.devices["-K1"].auxs).iter().map(|l| l.sym_id).collect()
+}
+
+#[test]
+fn auxiliary_functions_are_ordered_by_their_designations_numeric_first() {
+    let prj = contactor(&[("no", &["A1", "A2"], 60.), ("no", &[], 80.), ("no", &["43", "44"], 100.), ("no", &["5", "6"], 120.), ("no", &["11a", "12a"], 140.), ("no", &["13", "14"], 160.)]);
+    // 5, 13, 43, then A1 before 11a (fewer characters), then the one without designations.
+    assert_eq!(aux_ids(&prj), [13, 15, 12, 10, 14, 11]);
+    // The main function lists them in that order.
+    let def = prj.symbol("coil").unwrap();
+    let refs: Vec<String> = of_symbol(&prj, &Index::build(&prj), 0, &def, &prj.pages[0].symbols[0]).into_iter().map(|r| r.text).collect();
+    let column = |x: f32| crate::frame::reference(&prj, 1, p(x, 60.));
+    assert_eq!(refs, [120., 160., 100., 60., 140., 80.].map(column));
+}
+
+#[test]
+fn auxiliary_functions_of_the_device_definition_come_first_in_its_order() {
+    use crate::parts::{FnKind, FunctionTemplate};
+    let mut prj = contactor(&[("no", &["13", "14"], 60.), ("nc", &["21", "22"], 80.), ("no", &["53", "54"], 100.), ("no", &["43", "44"], 120.)]);
+    prj.parts.push(crate::model::Part { number: "K".into(), functions: vec![FunctionTemplate::new(FnKind::Coil, "A1 A2"), FunctionTemplate::new(FnKind::Nc, "21 22"), FunctionTemplate::new(FnKind::No, "53 54"), FunctionTemplate::new(FnKind::No, "13 14")], ..Default::default() });
+    prj.devices.insert("-K1".into(), crate::model::DeviceData { parts: vec![crate::model::PartRef { number: "K".into(), ..Default::default() }], ..Default::default() });
+    // 21, 53, 13 as defined, then 43 outside the definition.
+    assert_eq!(aux_ids(&prj), [11, 12, 10, 13]);
+}
+
+#[test]
+fn equal_designations_keep_the_schematic_order() {
+    let prj = contactor(&[("no", &["13", "14"], 120.), ("no", &["13", "14"], 60.), ("no", &[], 140.), ("no", &[], 100.)]);
+    assert_eq!(aux_ids(&prj), [11, 10, 13, 12]);
+}
+
+#[test]
+fn only_the_first_reference_per_representation_type_is_shown_when_set() {
+    let mut prj = contactor(&[("no", &["13", "14"], 60.), ("nc", &["21", "22"], 80.)]);
+    prj.pages[0].symbols.push(SymbolInst { id: 2, sym: "coil".into(), tag: "-K1".into(), pos: p(200., 60.), ..Default::default() });
+    let idx = Index::build(&prj);
+    let (coil, no) = (prj.symbol("coil").unwrap(), prj.symbol("no").unwrap());
+    let refs = |prj: &Project, page: usize, def: &SymbolDef, s: &SymbolInst| of_symbol(prj, &idx, page, def, s).len();
+    assert_eq!(refs(&prj, 1, &no, &prj.pages[1].symbols[0]), 2, "both main functions");
+    prj.xref.first_only = true;
+    assert_eq!(refs(&prj, 1, &no, &prj.pages[1].symbols[0]), 1, "the first main function");
+    // The contacts of a main function are no representation type of their own: all listed.
+    assert_eq!(refs(&prj, 0, &coil, &prj.pages[0].symbols[0]), 2);
+}
+
+#[test]
+fn a_function_outside_the_plot_frame_is_referred_to_without_column() {
+    let mut prj = contactor(&[("no", &["13", "14"], 60.)]);
+    let inside = Index::build(&prj).devices["-K1"].auxs[0].reference_from(&prj, 0);
+    assert!(inside.starts_with("/2.") && inside.len() > 3, "{inside}");
+    // Left of the border: page only, also with the row.
+    prj.pages[1].symbols[0].pos = p(-20., 60.);
+    prj.xref.row = true;
+    let idx = Index::build(&prj);
+    assert_eq!(idx.devices["-K1"].auxs[0].reference_from(&prj, 0), "/2");
+    // The one outside still gets page and column of the one inside.
+    let main = idx.devices["-K1"].mains[0].reference_from(&prj, 1);
+    assert!(main.starts_with("/1.") && main.matches('.').count() == 2, "{main}");
+    // The column placeholder of an interruption point is empty there.
+    let column = Some(crate::frame::of_page(&prj, 1)).filter(|f| f.contains(p(-20., 60.)));
+    assert!(column.is_none());
+}
+
+#[test]
+fn the_display_switch_of_a_function_wins_over_its_device() {
+    let mut prj = contactor(&[("no", &["13", "14"], 60.)]);
+    let s = prj.pages[1].symbols[0].clone();
+    assert_eq!(display(&prj, &s), Display::Automatic);
+    prj.devices.insert("-K1".into(), crate::model::DeviceData::default());
+    prj.devices.get_mut("-K1").unwrap().values.insert(DEVICE_DISPLAY_PROPERTY.into(), "Never".into());
+    assert_eq!(display(&prj, &s), Display::Never);
+    let mut own = s.clone();
+    own.values.insert(DISPLAY_PROPERTY.into(), "always".into());
+    assert_eq!(display(&prj, &own), Display::Always);
+    own.values.insert(DISPLAY_PROPERTY.into(), "Automatic".into());
+    assert_eq!(display(&prj, &own), Display::Automatic);
+    // An unknown value counts as none.
+    own.values.insert(DISPLAY_PROPERTY.into(), "sometimes".into());
+    assert_eq!(display(&prj, &own), Display::Never);
+}
+
+#[test]
+fn projects_saved_before_load_with_every_reference_shown() {
+    let mut prj = contactor(&[("no", &["13", "14"], 60.)]);
+    let json = prj.to_json();
+    assert!(!json.contains("first_only") && !json.contains("cross_reference_display"));
+    let old = Project::from_json(&json).unwrap();
+    assert!(!old.xref.first_only);
+    assert_eq!(display(&old, &old.pages[1].symbols[0]), Display::Automatic);
+    prj.xref.first_only = true;
+    assert!(Project::from_json(&prj.to_json()).unwrap().xref.first_only);
+}

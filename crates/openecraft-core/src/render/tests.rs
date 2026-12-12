@@ -867,6 +867,60 @@ fn adjacent_functions_of_one_device_show_their_cross_references_once() {
     assert_eq!(refs.len(), 1, "{refs:?}");
 }
 
+/// The poles of `-F1` on page 1, its signalling contact on page 2: the references
+/// drawn on page `page` that point to page `to`.
+fn surge_refs(prj: &Project, page: usize, to: &str) -> usize {
+    let an = Analysis::build(prj);
+    let mut d = Rec::default();
+    draw_page(&mut d, prj, &an.index, &an, page, &Opts::default());
+    d.texts.iter().filter(|t| t.1.starts_with(to)).count()
+}
+
+fn surge_device() -> Project {
+    let mut prj = Project::default();
+    for (i, x) in [140.0, 148.0].into_iter().enumerate() {
+        prj.pages[0].symbols.push(spd(10 + i as u64, x, "-F1", ""));
+    }
+    let id = prj.new_id();
+    prj.pages.push(Page::new(id, "2", "", PageKind::Schematic));
+    prj.pages[1].symbols.push(SymbolInst { id: 20, sym: "co".into(), pos: p(100.0, 100.0), tag: "-F1".into(), pins: vec!["11".into(), "12".into(), "14".into()], ..Default::default() });
+    prj
+}
+
+#[test]
+fn the_display_switch_hides_or_shows_the_references_of_a_function() {
+    let mut prj = surge_device();
+    assert_eq!(surge_refs(&prj, 0, "/2"), 1, "automatic: once beside each other");
+    // Always: the second pole shows them too.
+    prj.pages[0].symbols[1].values.insert(references::DISPLAY_PROPERTY.into(), "Always".into());
+    assert_eq!(surge_refs(&prj, 0, "/2"), 2);
+    // Never at the first pole: the second, set to always, still shows them.
+    prj.pages[0].symbols[0].values.insert(references::DISPLAY_PROPERTY.into(), "Never".into());
+    assert_eq!(surge_refs(&prj, 0, "/2"), 1);
+    // A placed reference field follows the switch too.
+    prj.pages[0].symbols[1].values.insert(references::DISPLAY_PROPERTY.into(), "Never".into());
+    prj.pages[1].symbols[0].props.push(PlacedProp { key: references::PROPERTY.into(), offset: p(0., 8.), size: 2.0, ..Default::default() });
+    assert_eq!(surge_refs(&prj, 0, "/2"), 0);
+    // The contact names both poles.
+    assert_eq!(surge_refs(&prj, 1, "/1"), 2);
+    prj.pages[1].symbols[0].values.insert(references::DISPLAY_PROPERTY.into(), "Never".into());
+    assert_eq!(surge_refs(&prj, 1, "/1"), 0);
+}
+
+#[test]
+fn the_display_switch_of_a_device_applies_to_its_functions_without_their_own() {
+    let mut prj = surge_device();
+    prj.devices.insert("-F1".into(), crate::model::DeviceData::default());
+    prj.devices.get_mut("-F1").unwrap().values.insert(references::DEVICE_DISPLAY_PROPERTY.into(), "Never".into());
+    assert_eq!(surge_refs(&prj, 0, "/2"), 0);
+    assert_eq!(surge_refs(&prj, 1, "/1"), 0);
+    prj.pages[1].symbols[0].values.insert(references::DISPLAY_PROPERTY.into(), "Automatic".into());
+    assert_eq!(surge_refs(&prj, 1, "/1"), 2);
+    // Only the first pole with the first per representation type.
+    prj.xref.first_only = true;
+    assert_eq!(surge_refs(&prj, 1, "/1"), 1);
+}
+
 #[test]
 fn a_main_function_beside_an_auxiliary_one_keeps_its_cross_references() {
     // -Q1: an auxiliary contact left of its main function, two more contacts on page 2.

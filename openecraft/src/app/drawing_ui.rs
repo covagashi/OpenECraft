@@ -716,6 +716,17 @@ impl App {
             if contact_image {
                 contact_image_placement(ui, s);
             }
+            if !s.tag.is_empty() {
+                use openecraft_core::references::DISPLAY_PROPERTY;
+                let own = s.values.get(DISPLAY_PROPERTY).cloned().unwrap_or_default();
+                if let Some(value) = super::xref_ui::display_row(ui, "symxref", &own, tr("As set for the device")) {
+                    if value.is_empty() {
+                        s.values.remove(DISPLAY_PROPERTY);
+                    } else {
+                        s.values.insert(DISPLAY_PROPERTY.into(), value);
+                    }
+                }
+            }
             // A single connection point is placed freely (device connection points).
             if pins > 1 {
                 pin_label_placement(ui, s, &stacks);

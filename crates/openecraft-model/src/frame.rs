@@ -200,6 +200,12 @@ impl PlotFrame {
         self.column_labels.label(self.column_index(pos))
     }
 
+    /// Is a position inside the border of the frame (on it counts)?
+    pub fn contains(&self, pos: P) -> bool {
+        let b = self.border();
+        pos.x >= b.min.x && pos.x <= b.max.x && pos.y >= b.min.y && pos.y <= b.max.y
+    }
+
     pub fn row_of(&self, pos: P) -> String {
         self.row_labels.label(self.row_index(pos))
     }
@@ -304,10 +310,14 @@ pub fn reference(prj: &Project, page_i: usize, pos: P) -> String {
     reference_named(prj, page_i, &prj.pages[page_i].name, pos)
 }
 
-/// [`reference`] with `page` in place of the page name.
+/// [`reference`] with `page` in place of the page name. A position outside the plot
+/// frame has no column (nor row): `/3`.
 pub fn reference_named(prj: &Project, page_i: usize, page: &str, pos: P) -> String {
     let x = &prj.xref;
     let frame = of_page(prj, page_i);
+    if !frame.contains(pos) {
+        return format!("{}{page}", x.prefix);
+    }
     let row = if x.row { format!("{}{}", x.separator, frame.row_of(pos)) } else { String::new() };
     format!("{}{page}{}{}{row}", x.prefix, x.separator, frame.column_of(pos))
 }

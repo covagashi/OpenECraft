@@ -252,6 +252,7 @@ Array	Поле
 As a click on the page: a switch changes over, a push button is pressed for a moment	Як клацання на сторінці: вимикач перемикається, кнопка натискається на мить
 As defined by the check	Як визначено перевіркою
 As set all year	Як задано протягом усього року
+As set for the device	Як задано для пристрою
 As set for the project	Як задано для проєкту
 As the rules say ({})	За правилами ({})
 Ask	Запитати
@@ -291,6 +292,7 @@ Automatic ({})	Автоматично ({})
 Automatic accessories	Автоматичні аксесуари
 Automatic configuration	Автоматична конфігурація
 Automatic placement	Автоматичне розміщення
+Automatic: as the drawing decides; Never: no cross references; Always: also those the function beside it of the same device shows	Автоматично: як вирішує креслення; Ніколи: без перехресних посилань; Завжди: також ті, що показує сусідня функція того самого пристрою
 Automatic: {}	Автоматично: {}
 Average	Середнє
 Avoid:	Уникати:
@@ -2559,6 +2561,7 @@ Show in schematic	Показати на схемі
 Show in the schematic	Показати на схемі
 Show on the page; the right mouse button puts a fault into the device	Показати на сторінці; права кнопка миші задає несправність пристрою
 Show on the pages	Показувати на сторінках
+Show only the first cross reference to each representation type	Показувати лише перше перехресне посилання кожного типу представлення
 Show or hide panes; drag a tab to dock it elsewhere	Показати або сховати панелі; перетягніть вкладку, щоб закріпити її деінде
 Show the button of the Discord server	Показувати кнопку сервера Discord
 Show the details, the buttons and the note	Показати подробиці, кнопки та нотатку
@@ -2848,6 +2851,7 @@ The endpoint cannot start: {}	Кінцева точка не може запус
 The face of the cabinet the sheet is parallel to: its place and its distance are measured on and from that face	Поверхня шафи, до якої паралельний лист: його положення та відстань вимірюються на цій поверхні й від неї
 The file could not be imported as parts.	Не вдалося імпортувати файл як вироби.
 The file is none of the formats parts are read from: CSV, JSON, BMEcat, EPLAN XML, EDZ or the ZIP package of an enclosure configurator.	Файл не належить до жодного з форматів, з яких читаються вироби: CSV, JSON, BMEcat, EPLAN XML, EDZ або ZIP-пакет конфігуратора корпусів.
+The first main function and device box, not a list of all; the auxiliary contacts of a main function are always listed	Перша головна функція та блок пристрою, а не список усіх; допоміжні контакти головної функції перелічуються завжди
 The format changed while this dialog was open. Reopen it to edit the format.	Формат змінився, поки це вікно було відкрите. Відкрийте його знову, щоб змінити формат.
 The format is empty: add its first part.	Формат порожній: додайте його першу частину.
 The glare rating of the luminaires at the seat where they glare most	Оцінка засліплення від світильників на місці, де вони засліплюють найбільше
