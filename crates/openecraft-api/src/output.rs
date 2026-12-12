@@ -345,14 +345,15 @@ pub fn check_run_json(plugins: &Plugins, prj: &Project, run: &CheckRun) -> Value
 }
 
 /// The accepted messages a completed-only run no longer finds (`issues`, what it found): those of a
-/// check that ran (switched on, its kind of message not off) and, for a part of the project, of an
-/// object in it (an accepted message without an object belongs to the whole project only).
+/// check that ran (switched on, its kind of message not off, not failed: a failed check found nothing) and, for a
+/// part of the project, of an object in it (an accepted message without an object belongs to the whole project only).
 pub fn resolved<'a>(plugins: &Plugins, prj: &'a Project, run: &CheckRun, issues: &[openecraft_core::issue::Issue]) -> Vec<&'a openecraft_core::model::checks::Accepted> {
     use openecraft_core::model::checks::Level;
+    let failed: std::collections::BTreeSet<&str> = issues.iter().filter(|i| crate::host::is_failure(i)).map(|i| i.check.as_str()).collect();
     let ran = |id: &str| {
         let check = crate::accepted_check(id);
         let code = id.split(':').next().unwrap_or_default();
-        plugins.checks().any(|c| c.name == check) && openecraft_core::checks::is_enabled(prj, check) && prj.check_settings.levels.get(code) != Some(&Level::Off)
+        plugins.checks().any(|c| c.name == check) && openecraft_core::checks::is_enabled(prj, check) && !failed.contains(check) && prj.check_settings.levels.get(code) != Some(&Level::Off)
     };
     let item = |id: &str| id.rsplit(':').next().and_then(|i| i.parse::<u64>().ok()).filter(|i| *i != 0);
     let in_scope = |id: &str| match (run.scope(), item(id)) {

@@ -145,3 +145,26 @@ fn a_device_scope_holds_the_symbols_of_the_tag() {
     let none = json!({ "device": "-NOPE" }).as_object().unwrap().clone();
     assert!(check_run_of(&prj, &Args(&none)).is_err());
 }
+
+/// A completed-only run lists no accepted message of a check that failed as resolved: the check
+/// found nothing, so it cannot tell; its failure is reported instead.
+#[test]
+fn a_failed_check_resolves_none_of_its_accepted_messages() {
+    struct Broken;
+    impl crate::Plugin for Broken {
+        fn info(&self) -> crate::Info {
+            crate::Info { id: "broken".into(), name: crate::Text::Borrowed("Broken"), version: "1".into(), description: crate::Text::Borrowed("") }
+        }
+        fn register(&self, reg: &mut crate::Registry) -> Result<(), String> {
+            reg.check("broken_one", "Broken", |_, _| Err("no".into()));
+            Ok(())
+        }
+    }
+    let mut p = Plugins::default();
+    p.add(&Broken, crate::Origin::BuiltIn).unwrap();
+    let mut prj = demo_project();
+    prj.check_settings.accepted.push(openecraft_core::model::checks::Accepted { id: "broken_one:0000abcd:0".into(), message: "x".into(), ..Default::default() });
+    let found = check_run_json(&p, &prj, &CheckRun { completed_only: true, ..Default::default() });
+    assert_eq!(found["resolved"], json!([]), "{found}");
+    assert_eq!(found["errors"], json!(1), "the failure is reported: {found}");
+}

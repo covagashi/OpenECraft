@@ -524,6 +524,11 @@ fn checks_until<'a>(queries: Option<&mut CheckQueries>, checks: impl IntoIterato
 /// The message of a check that failed.
 const FAILED: &str = "Check {} failed: {}";
 
+/// The issue says that its check failed: it found nothing else then.
+pub(crate) fn is_failure(i: &Issue) -> bool {
+    i.key() == Some(FAILED)
+}
+
 /// The name of the check that found an accepted issue, from its stored id (`code:hash:item`, the
 /// code `check.template` or `check`).
 pub fn accepted_check(id: &str) -> &str {
@@ -559,7 +564,7 @@ pub fn run_check<'a>(checks: impl IntoIterator<Item = &'a Check>, prj: &Project,
     });
     // A check that failed is reported whatever the scope, in place of its failure before.
     let ran: std::collections::BTreeSet<&str> = checks.iter().map(|c| c.name.as_str()).collect();
-    let failure = |i: &Issue| i.key() == Some(FAILED);
+    let failure = is_failure;
     let replaced = |i: &Issue| (failure(i) && ran.contains(i.check.as_str())) || (run.covers(i) && (!run.completed_only || i.accepted));
     let fresh = openecraft_core::checks::apply_settings(prj, labelled.collect()).into_iter().filter(|i| failure(i) || replaced(i));
     let mut issues: Vec<Issue> = previous.iter().filter(|i| !replaced(i)).cloned().chain(fresh).collect();
