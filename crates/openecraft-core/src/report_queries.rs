@@ -12,6 +12,8 @@ use crate::index::Index;
 use crate::model::forms::Forms;
 use crate::model::project_template::TemplateDefinition;
 use crate::model::standards::Standards;
+use crate::model::graphics::{DefaultLayers, Layer};
+use crate::model::revision::Revision;
 use crate::model::{Layout, Page, Project, ProjectInfo, Section};
 use crate::netlist::{Connection, Netlist};
 use crate::parts::Part;
@@ -53,6 +55,9 @@ pub enum Area {
     Template,
     /// The project information (`Project::info`), not part of [`Area::Rest`]: a property can show it through its format.
     Info,
+    /// What a page is printed with besides its content, not part of [`Area::Rest`]: the layers
+    /// (`Project::layers`, `Project::default_layers`) and the revisions (`Project::revisions`).
+    Printing,
 }
 
 /// The pages and the sections, one input.
@@ -136,10 +141,11 @@ impl<'a> Reader<'a> {
     }
 
     /// A project that has only the project `areas` ([`Area::Layout`], [`Area::Parts`], [`Area::Pages`],
-    /// [`Area::Rest`], [`Area::Forms`], [`Area::Template`] and [`Area::Info`]): a report or check cannot read more than it
+    /// [`Area::Rest`], [`Area::Forms`], [`Area::Template`], [`Area::Info`] and [`Area::Printing`]): a report or check cannot read more than it
     /// declared, the rest is empty. [`Area::Rest`] has of the forms only the plot frames and the default frame:
     /// one that reads the title blocks, the report forms or the parameters of the template declares
-    /// [`Area::Forms`] or [`Area::Template`], one that reads the project information [`Area::Info`]. The areas of
+    /// [`Area::Forms`] or [`Area::Template`], one that reads the project information [`Area::Info`], one that
+    /// prints the pages with their layers and revisions [`Area::Printing`]. The areas of
     /// the analysis are read by [`Reader::netlist`], [`Reader::open`], [`Reader::connections`], [`Reader::index`]
     /// and [`Reader::ends`].
     pub fn view(&self, areas: &[Area]) -> Project {
@@ -153,6 +159,7 @@ impl<'a> Reader<'a> {
                 Area::Forms => (view.forms, view.standards) = (self.prj.forms.clone(), self.prj.standards.clone()),
                 Area::Template => view.template = self.prj.template.clone(),
                 Area::Info => view.info = self.prj.info.clone(),
+                Area::Printing => (view.layers, view.default_layers, view.revisions) = (self.prj.layers.clone(), self.prj.default_layers.clone(), self.prj.revisions.clone()),
                 Area::Rest | Area::Netlist | Area::Open | Area::Connections | Area::Index | Area::Ends => {}
             }
         }
@@ -254,7 +261,11 @@ struct Copies {
     forms: Option<Arc<(Forms, Standards)>>,
     template: Option<Arc<TemplateDefinition>>,
     info: Option<Arc<ProjectInfo>>,
+    printing: Option<Arc<Printing>>,
 }
+
+/// What [`Area::Printing`] holds: the layers, the default layers and the revisions.
+type Printing = (Vec<Layer>, DefaultLayers, Vec<Revision>);
 
 /// Takes a new copy when `same` says the held one is not what the project has now; true when it did.
 fn keep<V>(held: &mut Option<Arc<V>>, same: impl FnOnce(&V) -> bool, now: impl FnOnce() -> V) -> bool {
@@ -315,6 +326,7 @@ impl Areas {
                 Area::Index => keep(&mut c.index, |v| *v == an.index, || an.index.clone()),
                 Area::Ends => keep(&mut c.ends, |v| *v == an.ends, || an.ends.clone()),
                 Area::Info => keep(&mut c.info, |i| *i == prj.info, || prj.info.clone()),
+                Area::Printing => keep(&mut c.printing, |(l, d, r)| *l == prj.layers && *d == prj.default_layers && *r == prj.revisions, || (prj.layers.clone(), prj.default_layers.clone(), prj.revisions.clone())),
             };
             if new {
                 *self.numbers.entry(*area).or_default() += 1;

@@ -34,6 +34,10 @@ pub struct Structures {
     /// What new page numbers count in.
     #[serde(skip_serializing_if = "PageNumbers::is_default")]
     pub page_numbers: PageNumbers,
+    /// Between the number of a page's section and its number (`C.1`, `C1`, `C-1`); none:
+    /// `.` ([`crate::sections::page_separator`]).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub page_separator: Option<String>,
 }
 
 /// One identifier of an aspect (`A1.P2`) with the hidden id every level of it has: the
@@ -81,6 +85,8 @@ pub struct Stored {
     page_tree: Vec<String>,
     #[serde(skip_serializing_if = "PageNumbers::is_default")]
     page_numbers: PageNumbers,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    page_separator: Option<String>,
 }
 
 /// A level of an identifier in the file: its own text, the row of the level above (0 =
@@ -380,7 +386,7 @@ impl From<Stored> for Structures {
             // Back in the order of the aspects, as the structure management keeps them.
             segments.sort_by_key(|e| e.aspect);
         }
-        let mut read = Structures { aspects, segments, work_areas: s.work_areas, letters: s.letters, page_aspects: s.page_aspects, page_tree: s.page_tree, page_numbers: s.page_numbers };
+        let mut read = Structures { aspects, segments, work_areas: s.work_areas, letters: s.letters, page_aspects: s.page_aspects, page_tree: s.page_tree, page_numbers: s.page_numbers, page_separator: s.page_separator };
         // The file is not in the order of the texts: the structure management is.
         read.sort();
         read
@@ -397,6 +403,7 @@ impl From<Structures> for Stored {
             page_aspects: s.page_aspects,
             page_tree: s.page_tree,
             page_numbers: s.page_numbers,
+            page_separator: s.page_separator,
             ..Stored::default()
         }
     }
@@ -424,6 +431,8 @@ impl Structures {
             page_aspects: self.page_aspects.clone(),
             page_tree: self.page_tree.clone(),
             page_numbers: self.page_numbers,
+            // Changing it renames pages (`crate::sections::set_page_separator`): no template sets it.
+            page_separator: None,
             segments: Vec::new(),
         }
     }

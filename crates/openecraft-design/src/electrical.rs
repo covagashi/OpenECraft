@@ -9,7 +9,7 @@ use crate::netlist::Netlist;
 use crate::parts::{kind_of_symbol, FnKind};
 use crate::potentials::PotentialKind;
 use crate::protection::Protection;
-use crate::sizing::{fed_at_even, is_protective, on_line_side, passes_current, primary_partner, protected_nets};
+use crate::sizing::{conductor_partner, fed_at_even, is_protective, on_line_side, passes_current, protected_nets, through_partner};
 use std::collections::{BTreeMap, BTreeSet};
 pub use crate::model::electrical::{Conditions, Coordination, Earthing, Electrical, Insulation, Material, Supply, Transformer};
 
@@ -27,11 +27,10 @@ pub fn net_kind(prj: &Project, name: &str) -> PotentialKind {
     crate::potentials::net_kind(prj, name)
 }
 
-pub(crate) use crate::sizing::partner_pin;
-
 /// Nets of the mains: the phase potentials and every net reached from them through
-/// protective devices, main contacts, the primaries of current transformers and other
-/// pass-through devices, with the phase potential each comes from.
+/// protective devices, main contacts, the primaries of current transformers, the pairs
+/// the function definitions declare (direct energy meters) and other pass-through
+/// devices, with the phase potential each comes from.
 pub fn mains(prj: &Project, nl: &Netlist) -> BTreeMap<usize, String> {
     let mut out: BTreeMap<usize, String> = BTreeMap::new();
     let mut todo: Vec<(usize, String)> =
@@ -43,10 +42,10 @@ pub fn mains(prj: &Project, nl: &Netlist) -> BTreeMap<usize, String> {
         out.insert(n, phase.clone());
         for p in &nl.nets[n].pins {
             let s = &prj.pages[p.page].symbols[p.sym];
-            if !passes_current(prj, s) && !is_protective(&s.sym) && primary_partner(s, p.pin).is_none() {
+            if !passes_current(prj, s) && !is_protective(&s.sym) && conductor_partner(prj, s, p.pin).is_none() {
                 continue;
             }
-            if let Some(&m) = partner_pin(s, p.pin).and_then(|j| nl.pin_net.get(&(s.id, j))) {
+            if let Some(&m) = through_partner(prj, s, p.pin).and_then(|j| nl.pin_net.get(&(s.id, j))) {
                 todo.push((m, phase.clone()));
             }
         }

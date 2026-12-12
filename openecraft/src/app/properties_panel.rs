@@ -202,7 +202,7 @@ impl App {
                 let mut wire_type = first.wire_type.clone();
                 let auto = potentials::props_of_wire(&self.session.prj, &self.session.analysis.netlist, &self.session.analysis.open, first.id);
                 egui::Grid::new("wprops").num_columns(2).show(ui, |ui| {
-                    potentials_ui::wire_fields(ui, &mut color, &mut cs, &auto);
+                    potentials_ui::wire_fields(ui, potentials::Palette::of(&self.session.prj), &mut color, &mut cs, &auto);
                     ui.label(tr("Wire type"));
                     ui.text_edit_singleline(&mut wire_type);
                     ui.end_row();
@@ -369,7 +369,7 @@ impl App {
                     });
                     ui.end_row();
                 }
-                potentials_ui::wire_fields(ui, &mut w.color, &mut w.cross_section, &auto);
+                potentials_ui::wire_fields(ui, potentials::Palette::of(&self.session.prj), &mut w.color, &mut w.cross_section, &auto);
                 ui.label(tr("Wire type"));
                 ui.text_edit_singleline(&mut w.wire_type);
                 ui.end_row();

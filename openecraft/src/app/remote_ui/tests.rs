@@ -36,7 +36,7 @@ fn idle(app: &mut App, ctx: &egui::Context) {
 }
 
 fn edit(app: &mut App, text: &str) {
-    app.session.prj.legacy_mut().pages[0].description = text.into();
+    app.session.prj.test_edit().pages[0].description = text.into();
     assert!(app.session.commit(true));
 }
 
@@ -232,7 +232,7 @@ fn shared_app() -> (App, Project, ServerProject) {
     app.remote.shared = Some(Shared::open("synthetic-project", opened).0);
     let project = app.remote.project().unwrap();
     app.reconnect = Some(Reconnect { project: project.clone(), state: ReconnectState::Failed("synthetic disconnect".into()), ask_name: false });
-    app.session.prj.legacy_mut().info.name = "Synthetic local work".into();
+    app.session.prj.test_edit().info.name = "Synthetic local work".into();
     assert!(app.session.commit(true));
     assert!(app.session.dirty());
     (app, baseline, project)
@@ -382,7 +382,7 @@ fn changes_a_save_left_out_are_not_saved_again_by_themselves() {
     assert!(!app.remote.saving());
     assert!(app.session.dirty(), "not shown as saved either");
     // A further edit is a change to save.
-    app.session.prj.legacy_mut().info.name = "Synthetic later work".into();
+    app.session.prj.test_edit().info.name = "Synthetic later work".into();
     assert!(app.session.commit(true));
     tick(&mut app, 501.0, true);
     tick(&mut app, 531.0, true);
@@ -612,15 +612,13 @@ fn hold(app: &mut App, target: Target, user: &str, session: Option<&str>) {
     sh.locks.push(openecraft_core::collab::Lock { target, user: user.into(), session });
 }
 
-/// Runs `f` and checks that it wrote one undo step named `command`, without a write that names nothing, that takes
-/// the project back exactly, and redoes it.
+/// Runs `f` and checks that it wrote one undo step named `command` that takes the project back exactly, and redoes it.
 fn one_step<R>(app: &mut App, command: &str, f: impl FnOnce(&mut App) -> R) -> R {
-    let (before, rev, legacy) = (Project::clone(&app.session.prj), app.session.history.rev, app.session.prj.legacy_writes());
+    let (before, rev) = (Project::clone(&app.session.prj), app.session.history.rev);
     let r = f(app);
     let after = Project::clone(&app.session.prj);
     assert_ne!(after, before, "the step changed the project");
     assert_eq!(app.session.history.rev, rev + 1, "one undo step");
-    assert_eq!(app.session.prj.legacy_writes(), legacy, "no write that names nothing");
     assert_eq!(app.session.history.log().entries().last().unwrap().txn.command, command);
     app.session.undo();
     assert_eq!(*app.session.prj, before);
@@ -676,12 +674,12 @@ fn releasing_without_saving_takes_the_changes_back_in_one_step() {
 fn an_edit_of_what_another_user_locked_is_taken_out_of_the_undo_steps() {
     let (mut app, baseline, _) = shared_app();
     hold(&mut app, Target::Project, "synthetic-Bob", Some("synthetic-other-session"));
-    let legacy = app.session.prj.legacy_writes();
+    let writes = app.session.prj.writes();
     let ctx = egui::Context::default();
     frame(&mut app, &ctx);
-    // The server's version, as the server's changes are taken: no step of the user, no write that names nothing.
+    // The server's version, as the server's changes are taken: no step of the user, no write.
     assert_eq!(app.session.prj.info.name, baseline.info.name);
-    assert_eq!(app.session.prj.legacy_writes(), legacy);
+    assert_eq!(app.session.prj.writes(), writes);
     assert_eq!(app.session.history.log().entries().last().unwrap().txn.command, "rebase");
     assert_eq!(app.remote.kept.len(), 1);
     assert_eq!(app.remote.kept[0].reason, KeptReason::Refused);
@@ -703,7 +701,7 @@ fn opening_a_shared_project_takes_the_servers_id_counter_as_no_step() {
     app.remote = Remote::default();
     // Below the ids in use, so that opening moves the counter on: the server's counter is kept as given.
     let opened = Opened { first_id: 1, snapshot: Snapshot { project: project(), ..Default::default() }, ..Default::default() };
-    let legacy = app.session.prj.legacy_writes();
+    let writes = app.session.prj.writes();
     app.take_opened(&ctx, "synthetic-project", opened);
     assert_eq!(app.session.prj.next_id, 1);
     assert!(!app.session.can_undo());
@@ -711,11 +709,11 @@ fn opening_a_shared_project_takes_the_servers_id_counter_as_no_step() {
     // Opening itself writes (`replace_project`); the counter adds no write of its own.
     let opening = {
         let mut other = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
-        let before = other.session.prj.legacy_writes();
+        let before = other.session.prj.writes();
         other.replace_project(Shared::open("x", Opened { first_id: 1, snapshot: Snapshot { project: project(), ..Default::default() }, ..Default::default() }).1, None);
-        other.session.prj.legacy_writes() - before
+        other.session.prj.writes() - before
     };
-    assert_eq!(app.session.prj.legacy_writes() - legacy, opening);
+    assert_eq!(app.session.prj.writes() - writes, opening);
 }
 
 #[test]

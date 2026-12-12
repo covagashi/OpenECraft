@@ -67,11 +67,12 @@ pub(super) fn build(prj: &mut Project, supply: usize, outgoing: usize) {
         let from = wires(&g);
         g.w(x, 64.0, x, 100.0);
         cross_section(&mut g, from, MAINS);
-        g.sym("intr", x, 100.0, 0, "", &format!("DB-{name}"), "");
+        // Their texts along the conductors: beside them they run into the next point.
+        g.sym("intr", x, 100.0, 0, "", &format!("DB-{name}"), "").along();
     }
     for (x, name) in [(84.0, "N"), (92.0, "PE")] {
         g.w(x, 24.0, x, 100.0);
-        g.sym("intr", x, 100.0, 0, "", &format!("DB-{name}"), "");
+        g.sym("intr", x, 100.0, 0, "", &format!("DB-{name}"), "").along();
     }
     g.text(110.0, 30.0, tr("3/N/PE AC 400 V 50 Hz, TN-S"), 2.5);
 

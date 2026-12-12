@@ -122,7 +122,8 @@ fn rails_in(g: &mut Pg) {
 }
 
 fn dc_rails(g: &mut Pg) {
-    g.sym("intr", 20.0, 24.0, 1, "", "+24V", "").w(20.0, 24.0, 400.0, 24.0);
+    // The texts of +24V above it: the circuits drop from the rail.
+    g.sym("intr", 20.0, 24.0, 1, "", "+24V", "").side(TextSide::Above).w(20.0, 24.0, 400.0, 24.0);
     g.sym("intr", 20.0, 236.0, 1, "", "0V", "").w(20.0, 236.0, 400.0, 236.0);
 }
 
@@ -137,6 +138,12 @@ fn supply(prj: &mut Project, section: u64) {
     g.w(68.0, 48.0, 68.0, 92.0).w(76.0, 56.0, 76.0, 92.0);
     g.path(&[(60.0, 112.0), (60.0, 128.0)]).sym("intr", 60.0, 128.0, 0, "", "+24V", "");
     g.path(&[(68.0, 112.0), (68.0, 120.0), (84.0, 120.0), (84.0, 128.0)]).sym("intr", 84.0, 128.0, 0, "", "0V", "");
+    // Their cross references, to three pages each, run down below them: beside each other
+    // they would run into the next point.
+    let n = g.prj.pages[g.page].symbols.len();
+    for s in &mut g.prj.pages[g.page].symbols[n - 2..] {
+        s.xref_place = Some(TextPlace { offset: p(2.5, 7.0), anchor: crate::symbols::Anchor::Left, angle: 270.0 });
+    }
     g.text(160.0, 100.0, "Structure identifiers (IEC 81346)", 3.5);
     g.text(160.0, 112.0, "=SUP infeed, =P1 / =P2 pumps, =PLC control; +CAB1 cabinet, +FLD field.", 2.5);
     g.text(160.0, 119.0, "Devices take the structure of their page: -F1 here is =SUP+CAB1-F1.", 2.5);

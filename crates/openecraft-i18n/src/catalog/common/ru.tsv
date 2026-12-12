@@ -4,9 +4,11 @@
 (no structure)	(без структуры)
 (optional)	(необязательно)
 --json needs a JSON object	--json требует объект JSON
+3D	3D
 3D model	3D-модель
 3D routing	3D-прокладка
 3D view	3D-вид
+A luminaire is calculated from its luminous flux alone: give its part a light distribution	Светильник рассчитывается только по световому потоку: задайте его изделию светораспределение
 A motion named {} already exists	Движение с именем {} уже существует
 A routing path needs {} points at least	Пути прокладки нужно не менее {} точек
 A scenario named {} already exists	Сценарий с именем {} уже существует
@@ -31,6 +33,7 @@ Angle	Угол
 Apply	Применить
 Approve	Утвердить
 Approvers	Утверждающие
+Archive	Архив
 Area	Область
 As with every website, the server that delivers this page receives the IP address of your device in order to answer.	Как и на любом сайте, сервер, отдающий эту страницу, получает IP-адрес вашего устройства, чтобы ответить.
 Aspect	Аспект
@@ -38,6 +41,7 @@ At rest	В покое
 Automatic	Автоматически
 Automation	Автоматизация
 Aux	Вспом.
+Average illuminance	Средняя освещённость
 Barrier	Ограждение
 Below	Снизу
 Bill of materials	Спецификация
@@ -62,6 +66,8 @@ Cable overview	Обзор кабелей
 Cable tag	Обозначение кабеля
 Cable tag, e.g. -W20	Обозначение кабеля, напр. -W20
 Cables	Кабели
+Calculate	Рассчитать
+Calculating …	Расчёт …
 Cancel	Отмена
 Cannot read {}: {}	Не удаётся прочитать {}: {}
 Cannot start {}: {}	Не удаётся запустить {}: {}
@@ -149,6 +155,7 @@ Data portal	Портал данных
 Data type	Тип данных
 Datasheet	Техническое описание
 Date	Дата
+Daylight factor	Коэффициент естественной освещённости
 Default value	Значение по умолчанию
 Degree of protection	Степень защиты
 Delete	Удалить
@@ -206,6 +213,7 @@ Enterprise integration	Интеграция с корпоративными си
 Equipotential bonding	Уравнивание потенциалов
 Error	Ошибка
 Errors	Ошибки
+Escape route	Эвакуационный путь
 Export as CSV…	Экспортировать в CSV…
 Export as JSON…	Экспортировать в JSON…
 Export failed: {}	Ошибка экспорта: {}
@@ -250,6 +258,7 @@ General	Общие
 Generator junction box (device) the strings run to, from there a DC main cable to each inverter; empty: none	Генераторная соединительная коробка (устройство), к которой идут стринги, оттуда главный кабель DC к каждому инвертору; пусто: нет
 Gives up a subproject: its pages are unlocked again	Отменяет подпроект: его листы снова разблокируются
 Gland plate	Кабельный ввод (фланец)
+Glare rating	Оценка блескости
 Graphics	Графика
 Group	Группа
 Group the pages by structure	Группировать листы по структуре
@@ -269,6 +278,8 @@ How faint it is drawn, per cent towards the paper (0: in its own colours)	Нас
 IT system	Система IT
 Identifier	Идентификатор
 Identifying letter	Буквенный код
+Illuminance of the ceiling	Освещённость потолка
+Illuminance of the walls	Освещённость стен
 Image	Изображение
 Import	Импорт
 Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA Portal): stations, modules, addresses, subnets, port connections and tag comments	Импортирует аппаратную конфигурацию ПЛК из AutomationML (например, экспортированную из TIA Portal): станции, модули, адреса, подсети, соединения портов и комментарии тегов
@@ -306,6 +317,8 @@ Key of the setting, e.g. project.warn_moved or warn_moved	Ключ настро�
 Kind	Вид
 Language	Язык
 Languages	Языки
+Largest glare rating (UGR) allowed, 10 to 40; 0: that of the use	Наибольшая допустимая оценка блескости (UGR), от 10 до 40; 0: как у назначения
+Largest illuminance	Наибольшая освещённость
 Last change	Последнее изменение
 Last changed	Последнее изменение
 Last changed by	Последнее изменение внёс
@@ -323,7 +336,10 @@ Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of th
 Level	Уровень
 Lifecycle	Жизненный цикл
 Light	Светлая
+Light distribution	Светораспределение
+Lighting	Освещение
 Limit (%)	Предел (%)
+Limit of the glare rating	Предел оценки блескости
 Limits	Пределы
 Line	Линия
 Linear motor	Линейный двигатель
@@ -341,6 +357,9 @@ Locked	Заблокирован
 Locked by {}	Заблокировано: {}
 Logo	Логотип
 Loop impedance Zs (Ω)	Сопротивление петли Zs (Ом)
+Luminaires	Светильники
+Luminaires without a light distribution and without a luminous flux stay dark: {}	Светильники без светораспределения и без светового потока остаются тёмными: {}
+Luminous flux	Световой поток
 MTTFd (years)	MTTFd (лет)
 Machine	Машина
 Macro name	Имя макроса
@@ -349,6 +368,7 @@ Main	Главн.
 Main earthing busbar (device) it is connected to; empty: none	Главная заземляющая шина (устройство), к которой он подключён; пусто: нет
 Main earthing terminal	Главная заземляющая шина
 Main equipotential bonding (Ω)	Основная система уравнивания потенциалов (Ом)
+Maintenance factor	Коэффициент эксплуатации
 Manufacturer	Производитель
 Manufacturers	Производители
 Manufacturing	Изготовление
@@ -356,6 +376,7 @@ Marking	Маркировка
 Match case	С учётом регистра
 Material	Материал
 Measured at the origin	Измерено на вводе
+Median {} %	Медиана {} %
 Medium	Среда
 Metal carriers meeting at a node are connected	Металлические кабельные конструкции, сходящиеся в узле, соединены
 Minimum digits of the counter (leading zeros)	Минимальное число разрядов счётчика (ведущие нули)
@@ -400,12 +421,16 @@ No circuits found	Цепи не найдены
 No connection point {}	Нет точки подключения {}
 No device {}	Нет устройства {}
 No enclosure {}	Нет корпуса {}
+No escape route {}	Нет эвакуационного пути {}
 No fixing {}	Нет крепления {}
+No furniture {}	Нет мебели {}
 No item with id {}	Нет элемента с ID {}
+No item {}	Нет элемента {}
 No items to save in {}	Нет элементов для сохранения в {}
 No labeling scheme named {}	Нет схемы маркировки с именем {}
 No machine {}	Нет станка {}
 No macro named {}	Нет макроса с именем {}
+No observer {}	Нет наблюдателя {}
 No page named {}	Нет листа с именем {}
 No page with id {}	Нет листа с идентификатором {}
 No page {}	Нет листа {}
@@ -419,6 +444,7 @@ No protection {}	Нет защиты {}
 No protective measure of its own	Без собственной меры защиты
 No report block named {}	Нет блока отчёта с именем {}
 No report block {}	Нет блока отчёта {}
+No room named {}	Нет помещения с именем {}
 No routed wire {} – {}	Нет проложенного провода {} – {}
 No rule {}	Нет правила {}
 No scenario named {}	Нет сценария с именем {}
@@ -432,6 +458,7 @@ No such page	Такого листа нет
 No such roof	Нет такой крыши
 No such section	Нет такого раздела
 No symbol with id {}	Нет символа с ID {}
+No task area {}	Нет рабочей зоны {}
 No terminal strip {}	Нет клеммной колодки {}
 No terminal {} on strip {}	Нет клеммы {} на колодке {}
 No title block named {}	Нет основной надписи с именем {}
@@ -450,6 +477,7 @@ Not a valid rule set file: {}	Недопустимый файл набора п�
 Not applicable	Не применимо
 Not in the schematic	Нет на схеме
 Not passed	Не пройдено
+Not rated	Не оценивается
 Not signed	Не подписано
 Not tested	Не проверено
 Note	Примечание
@@ -504,6 +532,7 @@ Page {} of {}	Страница {} из {}
 Page {}: {}	Лист {}: {}
 Pages	Листы
 Pages: names and ranges, e.g. 1-3, 5 (default: all pages)	Листы: имена и диапазоны, например 1-3, 5 (по умолчанию: все листы)
+Pairs of connection points the current passes through, e.g. 1:2 3:4 5:6 N:N' (a direct energy meter); empty: none	Пары точек подключения, через которые проходит ток, напр. 1:2 3:4 5:6 N:N' (счётчик прямого включения); пусто: нет
 Panel layout	Компоновка шкафа
 Parameter {} has the wrong type	Параметр {} имеет неверный тип
 Part	Изделие
@@ -511,6 +540,7 @@ Part data	Данные изделия
 Part data is maintained in the parts management	Данные изделий ведутся в управлении изделиями
 Part number	Номер изделия
 Part number already exists	Номер изделия уже существует
+Part number of the luminaire	Номер изделия светильника
 Part picture	Изображение изделия
 Part {}	Изделие {}
 Partition	Разделительная пластина
@@ -584,7 +614,6 @@ Protective measure	Мера защиты
 Pump	Насос
 Push button, switch	Кнопка, выключатель
 Quantity	Количество
-Quantity (default 1)	Количество (по умолчанию 1)
 Quantity unit	Единица количества
 RCD	УЗО
 RCD trip current (mA)	Ток срабатывания УЗО (мА)
@@ -606,6 +635,9 @@ Rectangular	Прямоугольный
 Redo	Повторить
 Reference drawings	Опорные чертежи
 References (J1) or reference prefixes (J) of the components whose pins become connection points, separated by commas (default: the connectors)	Обозначения (J1) или префиксы обозначений (J) компонентов, контакты которых становятся точками подключения, через запятую (по умолчанию: разъёмы)
+Reflectance of the ceiling	Коэффициент отражения потолка
+Reflectance of the floor	Коэффициент отражения пола
+Reflectance of the walls	Коэффициент отражения стен
 Refresh	Обновить
 Register entry	Запись в реестре
 Reject	Отклонить
@@ -631,6 +663,8 @@ Report: {}	Отчёт: {}
 Reports	Отчёты
 Represented by	Представитель
 Required	Требуется
+Required illuminance	Требуемая освещённость
+Required uniformity	Требуемая равномерность
 Reserve	Резерв
 Resistor	Резистор
 Resolution	Разрешение
@@ -644,6 +678,8 @@ Right	Справа
 Right side	Правая сторона
 Role	Роль
 Roof	Крыша
+Room	Помещение
+Room (location, e.g. +ROOM1); without: every room	Помещение (место установки, напр. +ROOM1); без указания: каждое помещение
 Rooms	Помещения
 Rotation	Поворот
 Round	Круглый
@@ -706,10 +742,12 @@ Single-line diagram	Однолинейная схема
 Site	Участок
 Site plan	Генплан
 Size	Размер
+Smallest illuminance	Наименьшая освещённость
 Socket side	Сторона гнёзд
 Solenoid not linked	Катушка не связана
 Sort by	Сортировать по
 Source	Источник
+Stairs	Лестницы
 Stand-offs	Дистанционные стойки
 Standard	Стандарт
 Standards	Стандарты
@@ -739,6 +777,7 @@ T-junction	Т-образный узел
 Table of contents	Содержание
 Tables	Таблицы
 Tag	Обозначение
+Task area	Рабочая зона
 Technical data	Технические данные
 Temperature-rise verification (IEC 61439-1)	Проверка превышения температуры (IEC 61439-1)
 Terminal	Клемма
@@ -756,18 +795,27 @@ Text	Текст
 Text to find	Искомый текст
 Texts	Тексты
 The PLC plugin is switched off	Плагин ПЛК отключён
+The change could not be made an undo step and was not made	Изменение не удалось сделать шагом отмены, и оно не выполнено
 The doors shown closed (otherwise they are left out and the inside shows)	Двери показаны закрытыми (иначе они не показываются и видно внутреннее пространство)
 The freestanding PV array {} stands outside the plot boundary	Наземное фотоэлектрическое поле {} стоит за границей участка
+The glare is rated at assumed seats: on a grid, seated, looking along both axes of the room	Блескость оценивается на предполагаемых местах: на сетке, сидя, глядя вдоль обеих осей помещения
+The glare rating UGR {} is above its limit of {}	Оценка блескости UGR {} выше предела {}
 The identifier must not be empty	Идентификатор не может быть пустым
 The long side of the modules along the rows	Длинная сторона модулей вдоль рядов
 The macro needs a name	Макросу нужно имя
+The month is 1 to 12 and the day one of that month	Месяц от 1 до 12, а день — один из дней этого месяца
 The overall width and height dimensioned (the depth in a top view; not in an isometric view)	Габаритные ширина и высота образмерены (глубина на виде сверху; не на изометрическом виде)
 The plugin Project management is switched off	Плагин «Управление проектами» отключён
 The plugin Sheets is switched off	Плагин «Оформление листов» отключён
+The plugin of the lighting calculation is switched off	Плагин расчёта освещения выключен
 The project changed: the simulation starts at rest again	Проект изменён: симуляция снова начинается из состояния покоя
 The project has no circuits fed from the mains	В проекте нет цепей, питаемых от сети
 The project name is empty	Имя проекта пустое
 The reference drawing {} has no linked file	У опорного чертежа {} нет связанного файла
+The reference point of the plot has no latitude and longitude: the sun cannot be placed	У опорной точки участка нет широты и долготы: солнце нельзя разместить
+The required values are not reached	Требуемые значения не достигнуты
+The required values are reached	Требуемые значения достигнуты
+The scheme names columns the report does not have: {}	Схема называет столбцы, которых нет в отчёте: {}
 The scheme needs a name	Для схемы требуется имя
 The sign-in was cancelled	Вход отменён
 The template has no parameter {}	У шаблона нет параметра {}
@@ -786,9 +834,12 @@ Transformer	Трансформатор
 Tutorial	Учебник
 Type	Тип
 Type number	Номер типа
+UGR	UGR
+UGR {}	UGR {}
 Underline	Подчеркнутый
 Undo	Отменить
 Unexpected argument: {}	Непредвиденный аргумент: {}
+Uniformity	Равномерность
 Unit	Единица
 Unknown column: {}	Неизвестный столбец: {}
 Unknown command: {}	Неизвестная команда: {}
@@ -800,6 +851,7 @@ Unknown field: {}	Неизвестное поле: {}
 Unknown format: {}	Неизвестный формат: {}
 Unknown function definition: {}	Неизвестное определение функции: {}
 Unknown language: {}	Неизвестный язык: {}
+Unknown macro box	Неизвестная рамка макроса
 Unknown node: {}	Неизвестный узел: {}
 Unknown option {}	Неизвестный параметр {}
 Unknown parameter: {}	Неизвестный параметр: {}
@@ -815,6 +867,7 @@ Unknown symbol {}	Неизвестный символ {}
 Unknown symbol: {}	Неизвестный символ: {}
 Update	Обновить
 Uploading {}…	Выгрузка {}…
+Use	Назначение
 User	Пользователь
 User name	Имя пользователя
 Users	Пользователи
@@ -830,20 +883,24 @@ Voltage (V)	Напряжение (V)
 Voltage drop	Падение напряжения
 Voltage drop (%)	Падение напряжения (%)
 Wall	Стена
+Wall zone	Зона у стен
 Warning	Предупреждение
 Warnings	Предупреждения
+Weather file (EPW)	Файл погоды (EPW)
 Weight	Масса
 Width	Ширина
 Width and height must be greater than 0	Ширина и высота должны быть больше 0
-Width in mm	Ширина в мм
 Window	Окно
 Wire	Провод
+Wire colour code {} is used {} times (wires, potentials, wire default)	Код цвета провода {} используется {} раз (провода, потенциалы, по умолчанию)
 Wire colours	Цвета проводов
 Wire number	Номер провода
 Wire numbering	Нумерация проводов
 Wired	Смонтирован
 Wires	Провода
 Wiring	Монтаж проводов
+Work that is dangerous in the dark is done there: the area keeps a tenth of its illuminance, at least 15 lx, in emergency operation	Там выполняется работа, опасная в темноте: зона сохраняет в аварийном режиме десятую часть своей освещённости, не менее 15 lx
+Working plane	Рабочая плоскость
 X position in mm (window macros)	Положение по X в мм (макросы окон)
 Y position in mm, downwards (window macros)	Положение по Y в мм, вниз (макросы окон)
 Yes	Да
@@ -872,6 +929,7 @@ the disk is full	диск заполнен
 the file exists already	файл уже существует
 this is a folder	это папка
 yes	да
+{} %	{} %
 {} ({})	{} ({})
 {} already has a mounting plane {}	У {} уже есть монтажная плоскость {}
 {} cannot be operated by hand	{} нельзя привести в действие вручную
@@ -882,12 +940,16 @@ yes	да
 {} is missing at this revision	{} отсутствует в этой ревизии
 {} is not a PNG or JPEG image	{} не является изображением PNG или JPEG
 {} is not defined	{} не определён
+{} lx	{} lx
+{} lx, uniformity {}	{} lx, равномерность {}
 {} mm	{} мм
 {} must not be negative	{} не может быть отрицательным
 {} parts	Изделий: {}
 {} symbols	Символов: {}
 {} users	Пользователей: {}
 {} wires	Проводов: {}
+{} × {} × {} mm	{} × {} × {} мм
 {}, together with the wire to {}	{}, вместе с проводом к {}
+{}: {}	{}: {}
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {} не устанавливается на пол, выберите напольное изделие
 ➕ Add accessory	➕ Добавить принадлежность

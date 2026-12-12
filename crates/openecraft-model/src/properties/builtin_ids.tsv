@@ -479,6 +479,7 @@
 479	project.warn_moved
 480	project.reopen_last_project
 481	project.reopen_last_page
-482	project.identity
-483	project.undo_steps
-484	project.recent_projects
+482	function.interruption_direction
+483	project.identity
+484	project.undo_steps
+485	project.recent_projects

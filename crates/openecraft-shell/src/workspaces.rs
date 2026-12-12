@@ -22,10 +22,12 @@ pub enum Workspace {
     Preplanning,
     /// The circuits of the project at work: the page shows the running simulation.
     Simulation,
+    /// The lighting calculation: the rooms of a level with the light as a map.
+    Lighting,
 }
 
 impl Workspace {
-    pub const ALL: [Workspace; 7] = [Workspace::Schematic, Workspace::Panel, Workspace::Wiring, Workspace::Mounting, Workspace::Review, Workspace::Preplanning, Workspace::Simulation];
+    pub const ALL: [Workspace; 8] = [Workspace::Schematic, Workspace::Panel, Workspace::Wiring, Workspace::Mounting, Workspace::Review, Workspace::Preplanning, Workspace::Simulation, Workspace::Lighting];
 
     pub fn key(self) -> &'static str {
         match self {
@@ -36,6 +38,7 @@ impl Workspace {
             Workspace::Review => "review",
             Workspace::Preplanning => "preplanning",
             Workspace::Simulation => "simulation",
+            Workspace::Lighting => "lighting",
         }
     }
 
@@ -52,6 +55,7 @@ impl Workspace {
             Workspace::Review => tr_const!("Review"),
             Workspace::Preplanning => tr_const!("Pre-planning"),
             Workspace::Simulation => tr_const!("Simulation"),
+            Workspace::Lighting => tr_const!("Lighting"),
         }
     }
 

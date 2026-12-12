@@ -24,16 +24,7 @@ pub(super) struct Upgrade {
     pub(super) decline: fn(&mut App),
 }
 
-/// Changes the open project by `f` as one undo step named `command` ([`edit_copy`]) and gives what `f` gave. When `f`
-/// fails nothing changes and no step is made.
-fn step<R>(session: &mut Session, command: &str, f: impl FnOnce(&mut Project) -> Result<R, String>) -> Result<R, String> {
-    let mut out = None;
-    edit_copy(session, command, |prj| {
-        out = Some(f(prj)?);
-        Ok(())
-    })?;
-    Ok(out.expect("the change ran"))
-}
+use super::edit_step as step;
 
 impl App {
     /// The file a save or export suggests: named after the project, as every file named
@@ -855,6 +846,7 @@ impl App {
             },
             Purpose::OutputTarget => self.output_reports(ctx, &loaded),
             Purpose::Aml | Purpose::DeviceDescription => self.plc_file_loaded(ctx, loaded.purpose, &loaded.name, &loaded.text()),
+            Purpose::Weather => self.weather_file_loaded(ctx, &loaded.name, &loaded.text()),
             Purpose::StructureTemplate => match structure::Structures::from_json(&loaded.text()) {
                 Ok(file) => match super::structure_ui::structure_step(&mut self.session, &self.plugins, super::structure_ui::Step::MergeTemplate(Box::new(file))) {
                     Ok(text) => self.notify(ctx, text.unwrap_or_default()),

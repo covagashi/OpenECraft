@@ -301,6 +301,21 @@ fn a_revision_in_review_or_a_subproject_stops_it() {
 }
 
 #[test]
+fn the_first_revision_is_the_one_of_the_project() {
+    let mut prj = demo_project();
+    prj.info.revision = "0".into();
+    assert_eq!((next_name(&prj), next_for_change(&prj)), ("0".to_string(), "1".to_string()));
+    prj.pages.iter_mut().for_each(|p| p.locked = true);
+    let id = prj.pages[0].id;
+    assert_eq!(start_next(&mut prj, &[id], "", "").unwrap(), "1");
+    assert_eq!(prj.revisions.iter().map(|r| r.name.as_str()).collect::<Vec<_>>(), ["0", "1"]);
+    assert_eq!(prj.info.revision, "0");
+    prj.info.revision = " ".into();
+    prj.revisions.clear();
+    assert_eq!(next_name(&prj), "A", "a blank revision");
+}
+
+#[test]
 fn the_name_for_a_change_is_the_one_start_next_gives() {
     // Nothing released yet: A is released first, the change goes into B.
     let mut prj = demo_project();

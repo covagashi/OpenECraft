@@ -100,7 +100,7 @@ fn long_values_shrink_to_their_width() {
 
 #[test]
 fn report_columns_follow_the_form() {
-    let headers: Vec<Text> = ["Tag", "Name", "Part"].map(Text::Borrowed).to_vec();
+    let headers = three();
     assert_eq!(report_columns(None, &headers), vec![0, 1, 2]);
     let f = ReportForm { columns: vec!["Part".into(), "Unknown".into(), "Tag".into()], ..Default::default() };
     assert_eq!(report_columns(Some(&f), &headers), vec![2, 0]);
@@ -660,8 +660,8 @@ fn narrow_lettering_and_widths_of_the_drawn_font() {
     assert!(d.styled.is_empty());
 }
 
-fn three() -> Vec<Text> {
-    ["Tag", "Name", "Part"].map(Text::Borrowed).to_vec()
+fn three() -> Table {
+    Table::new(["Tag", "Name", "Part"])
 }
 
 #[test]
@@ -751,4 +751,68 @@ fn the_default_title_block_is_one_of_the_project_and_the_standard_one_is_kept_as
     let before = prj.clone();
     assert!(set_default_title_block(&mut prj, "Nothing").unwrap_err().contains("Nothing"));
     assert_eq!(prj, before);
+}
+
+/// A report with the part data a form named as a column (`on_demand`), as the bill of materials makes it.
+fn with_identifier() -> Table {
+    let mut t = Table::new(["Tag", "Name", "Identifying letter"]);
+    t.on_demand = vec![2];
+    t
+}
+
+#[test]
+fn part_data_is_named_by_its_key_its_field_or_its_title_in_any_language() {
+    for name in ["part.identifier", "identifier", "Identifier", " identifier ", "Identifying letter"] {
+        assert_eq!(part_column(name).map(|d| d.key.as_str()), Some("part.identifier"), "{name}");
+    }
+    assert_eq!(part_column("order_number").map(|d| d.key.as_str()), Some("part.order_number"));
+    assert_eq!(part_column("supplier").map(|d| d.key.as_str()), Some("part.supplier"));
+    assert_eq!(part_column("Bestellnummer").map(|d| d.key.as_str()), Some("part.order_number"));
+    assert_eq!(part_column("weight").map(|d| d.key.as_str()), Some("part.weight"));
+    // Data the bill of materials shows in its own columns is no further one; other names no part data.
+    for name in ["part.number", "manufacturer", "description", "Artikelnummer", "", "part.colour"] {
+        assert!(part_column(name).is_none(), "{name}");
+    }
+    let t = with_identifier();
+    assert_eq!(find_column(&t.headers, "identifier"), Some(2));
+    assert_eq!(find_column(&t.headers, "part.identifier"), Some(2));
+    assert_eq!(find_column(&t.headers, "Name"), Some(1));
+    assert_eq!(find_column(&t.headers, "supplier"), None);
+}
+
+#[test]
+fn a_column_on_demand_is_shown_only_by_a_form_that_names_it() {
+    let t = with_identifier();
+    assert_eq!(report_columns(None, &t), vec![0, 1]);
+    assert_eq!(report_columns(Some(&ReportForm::default()), &t), vec![0, 1]);
+    let f = ReportForm { columns: vec!["Tag".into(), "identifier".into()], ..Default::default() };
+    assert_eq!(report_columns(Some(&f), &t), vec![0, 2]);
+    // The list naming it stays when all columns are shown in their order.
+    assert_eq!(column_list(&t, &[0, 1, 2]), vec!["Tag", "Name", "Identifying letter"]);
+    assert!(column_list(&t, &[0, 1]).is_empty());
+    let mut f = ReportForm { columns: vec!["Name".into(), "Tag".into(), "identifier".into()], ..Default::default() };
+    move_report_column(&mut f, &t, "Name", Some("identifier")).unwrap();
+    assert_eq!(f.columns, vec!["Tag", "Name", "Identifying letter"]);
+}
+
+#[test]
+fn unknown_columns_are_the_names_of_a_form_no_column_has() {
+    let t = with_identifier();
+    let f = ReportForm {
+        columns: vec!["Tag".into(), "identifier".into(), "Artikelnummer".into()],
+        sort: vec![SortKey { column: "Lieferant".into(), descending: false }],
+        totals: vec!["Tag".into()],
+        ..Default::default()
+    };
+    assert_eq!(unknown_columns(&f, &t), vec!["Artikelnummer", "Lieferant"]);
+    assert!(unknown_columns(&ReportForm::default(), &t).is_empty());
+}
+
+#[test]
+fn only_the_bill_of_materials_offers_part_data() {
+    let t = Table::new(["Pos", "Part number", "Identifying letter"]);
+    let offered: Vec<&str> = offered_columns(ReportKind::BillOfMaterials.into(), &t).iter().map(|d| d.key.as_str()).collect();
+    assert!(offered.contains(&"part.order_number") && offered.contains(&"part.supplier"), "{offered:?}");
+    assert!(!offered.contains(&"part.identifier"), "shown already");
+    assert!(offered_columns(ReportKind::DeviceList.into(), &t).is_empty());
 }

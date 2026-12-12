@@ -17,7 +17,7 @@ fn context_menu_stays_present_while_pressing_its_command() {
         let mut clicked = false;
         let input = RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1000., 700.))), events, ..Default::default() };
         ctx.run_ui(input, |ui| {
-            let out = ed.ui(ui, &mut prj, 0, &idx, &an);
+            let out = ed.ui(ui, &mut openecraft_core::engine::CopyOnWrite::direct(&mut prj), 0, &idx, &an);
             response = out.response.is_some();
             if let Some(resp) = out.response {
                 let mut popup = egui::Popup::context_menu(&resp);
@@ -119,7 +119,7 @@ fn full_crosshair_spans_the_canvas_at_the_snapped_working_point() {
     };
     let mut output = ctx.run_ui(input, |ui| {
         canvas_rect = ui.available_rect_before_wrap();
-        ed.ui(ui, &mut prj, 0, &idx, &an);
+        ed.ui(ui, &mut openecraft_core::engine::CopyOnWrite::direct(&mut prj), 0, &idx, &an);
     });
     let guides: Vec<_> = output
         .shapes
@@ -160,7 +160,7 @@ fn select_tool_uses_a_crosshair_cursor_and_shows_full_guides() {
         ..Default::default()
     };
     let mut output = ctx.run_ui(input, |ui| {
-        ed.ui(ui, &mut prj, 0, &idx, &an);
+        ed.ui(ui, &mut openecraft_core::engine::CopyOnWrite::direct(&mut prj), 0, &idx, &an);
     });
     let guides = output
         .shapes
@@ -229,7 +229,7 @@ fn full_crosshair_follows_a_connection_definition_point_on_a_wire() {
     };
     let mut output = ctx.run_ui(input, |ui| {
         canvas_rect = ui.available_rect_before_wrap();
-        ed.ui(ui, &mut prj, 0, &idx, &an);
+        ed.ui(ui, &mut openecraft_core::engine::CopyOnWrite::direct(&mut prj), 0, &idx, &an);
     });
     let guides: Vec<_> = output
         .shapes
@@ -278,7 +278,7 @@ fn a_window_over_the_canvas_hides_the_crosshair() {
                     ui.allocate_space(vec2(200.0, 200.0));
                 });
             }
-            ed.ui(ui, &mut prj, 0, &idx, &an);
+            ed.ui(ui, &mut openecraft_core::engine::CopyOnWrite::direct(&mut prj), 0, &idx, &an);
         });
         output.textures_delta.clear();
         let guides = output.shapes.iter().filter(|s| matches!(&s.shape, egui::Shape::LineSegment { stroke, .. } if (stroke.width - 0.8).abs() < 0.01)).count();
@@ -311,7 +311,7 @@ fn frame_with(ed: &mut Editor, ctx: &egui::Context, prj: &mut Project, page: usi
     };
     let mut canvas = CanvasOutput::default();
     let mut out = ctx.run_ui(input, |ui| {
-        canvas = ed.ui(ui, prj, page, &idx, &an);
+        canvas = ed.ui(ui, &mut openecraft_core::engine::CopyOnWrite::direct(prj), page, &idx, &an);
     });
     out.textures_delta.clear();
     canvas
@@ -345,7 +345,7 @@ fn drag_imported_edz_part_onto_sheet() {
             ..Default::default()
         };
         let mut drop = None;
-        let mut output = ctx.run_ui(input, |ui| drop = ed.ui(ui, &mut prj, 0, &idx, &an).dropped_part);
+        let mut output = ctx.run_ui(input, |ui| drop = ed.ui(ui, &mut openecraft_core::engine::CopyOnWrite::direct(&mut prj), 0, &idx, &an).dropped_part);
         output.textures_delta.clear();
         drop
     };
@@ -1603,7 +1603,7 @@ fn drop_symbol(ed: &mut Editor, ctx: &egui::Context, prj: &mut Project, page: us
             egui::Panel::left("list").show(ui, |ui| {
                 source.set(ui.dnd_drag_source(ui.make_persistent_id("entry"), payload.clone(), |ui| ui.allocate_response(vec2(80., 20.), egui::Sense::click())).response.rect);
             });
-            canvas = ed.ui(ui, prj, page, &idx, &an);
+            canvas = ed.ui(ui, &mut openecraft_core::engine::CopyOnWrite::direct(prj), page, &idx, &an);
         });
         out.textures_delta.clear();
         canvas
@@ -2002,6 +2002,96 @@ fn ctrl_c_and_ctrl_v_paste_on_another_page_at_the_coordinates() {
     assert_ne!((prj.pages[b].wires[1].a, prj.pages[b].wires[1].b), (a, z));
 }
 
+/// #850: Ctrl + C and Ctrl + V copy a device with all its parts, in the project and into
+/// another project that lacks the parts.
+#[test]
+fn ctrl_c_and_ctrl_v_keep_the_parts_of_a_device() {
+    let ctx = egui::Context::default();
+    let mut prj = Project::default();
+    prj.pages[0].symbols.push(SymbolInst { id: 500, sym: "coil".into(), tag: "-K1".into(), pos: p(100.0, 100.0), ..Default::default() });
+    prj.parts.extend(["X.1", "X.2"].map(|n| Part { number: n.into(), ..Default::default() }));
+    let parts = vec![PartRef { number: "X.1".into(), count: 1, total: false }, PartRef { number: "X.2".into(), count: 2, total: false }];
+    prj.devices.insert("-K1".into(), DeviceData { parts: parts.clone(), ..Default::default() });
+    prj.fix_next_id();
+    let mut ed = Editor { selection: BTreeSet::from([500]), ..Default::default() };
+    frame(&mut ed, &ctx, &mut prj, 0, vec![Event::Copy]);
+    let text = ed.clip_text.clone();
+    frame(&mut ed, &ctx, &mut prj, 0, vec![Event::Paste(text.clone())]);
+    assert_eq!(prj.devices.get("-K2").map(|d| &d.parts), Some(&parts));
+    assert_eq!(prj.devices["-K1"].parts, parts);
+    let mut other = Project::default();
+    frame(&mut Editor::default(), &ctx, &mut other, 0, vec![Event::Paste(text)]);
+    assert_eq!(other.devices.get("-K1").map(|d| &d.parts), Some(&parts));
+    assert_eq!(other.parts.iter().map(|p| p.number.as_str()).collect::<Vec<_>>(), ["X.1", "X.2"]);
+}
+
+/// Review of #863: a contact copied without its coil becomes a device of its own with no
+/// parts; the bill of materials does not count the contactor again.
+#[test]
+fn a_contact_copied_without_its_coil_brings_no_parts() {
+    let ctx = egui::Context::default();
+    let mut prj = Project::default();
+    prj.pages[0].symbols.push(SymbolInst { id: 500, sym: "coil".into(), tag: "-K1".into(), pos: p(100.0, 100.0), ..Default::default() });
+    prj.pages[0].symbols.push(SymbolInst { id: 501, sym: "no".into(), tag: "-K1".into(), pos: p(200.0, 100.0), ..Default::default() });
+    let parts = vec![PartRef { number: "X.1".into(), count: 1, total: false }];
+    prj.devices.insert("-K1".into(), DeviceData { parts: parts.clone(), ..Default::default() });
+    prj.fix_next_id();
+    let mut ed = Editor { selection: BTreeSet::from([501]), ..Default::default() };
+    frame(&mut ed, &ctx, &mut prj, 0, vec![Event::Copy]);
+    let text = ed.clip_text.clone();
+    frame(&mut ed, &ctx, &mut prj, 0, vec![Event::Paste(text)]);
+    let copy = prj.pages[0].symbols.iter().find(|s| ed.selection.contains(&s.id)).unwrap().tag.clone();
+    assert_ne!(copy, "-K1");
+    assert!(prj.devices.get(&copy).is_none_or(|d| d.parts.is_empty()));
+    assert_eq!(prj.devices["-K1"].parts, parts);
+}
+
+/// Review of #863: Ctrl + X and Ctrl + V in one project move the items: the device keeps
+/// its tag and parts and the wires their cable, with no second cable or device.
+#[test]
+fn ctrl_x_and_ctrl_v_move_a_device_and_the_wires_of_a_cable() {
+    let ctx = egui::Context::default();
+    let mut prj = Project::default();
+    prj.pages[0].symbols.push(SymbolInst { id: 500, sym: "coil".into(), tag: "-K1".into(), pos: p(100.0, 100.0), ..Default::default() });
+    let parts = vec![PartRef { number: "X.1".into(), count: 1, total: false }];
+    prj.devices.insert("-K1".into(), DeviceData { parts: parts.clone(), ..Default::default() });
+    prj.cables.push(Cable { id: 400, tag: "-W1".into(), part: "C.1".into(), length: 5.0, ..Default::default() });
+    let mut w = Wire { id: 501, a: p(200.0, 100.0), b: p(200.0, 140.0), ..Default::default() };
+    w.set_cable("-W1");
+    prj.pages[0].wires.push(w);
+    prj.fix_next_id();
+    let mut ed = Editor { selection: BTreeSet::from([500, 501]), ..Default::default() };
+    frame(&mut ed, &ctx, &mut prj, 0, vec![Event::Cut]);
+    assert!(prj.pages[0].symbols.is_empty());
+    let text = ed.clip_text.clone();
+    frame(&mut ed, &ctx, &mut prj, 0, vec![Event::Paste(text)]);
+    assert_eq!(prj.pages[0].symbols.iter().map(|s| s.tag.as_str()).collect::<Vec<_>>(), ["-K1"]);
+    assert_eq!(prj.devices.keys().map(String::as_str).collect::<Vec<_>>(), ["-K1"]);
+    assert_eq!(prj.devices["-K1"].parts, parts);
+    assert_eq!(prj.cables.iter().map(|c| c.tag.as_str()).collect::<Vec<_>>(), ["-W1"]);
+    assert_eq!(prj.pages[0].wires.iter().map(|w| w.cable.as_str()).collect::<Vec<_>>(), ["-W1"]);
+}
+
+/// Review of #863: a coil cut and pasted while its contacts stay placed is moved: it keeps
+/// its tag, and no second device with the parts of the contactor appears.
+#[test]
+fn ctrl_x_and_ctrl_v_move_a_coil_whose_contacts_stay() {
+    let ctx = egui::Context::default();
+    let mut prj = Project::default();
+    prj.pages[0].symbols.push(SymbolInst { id: 500, sym: "coil".into(), tag: "-K1".into(), pos: p(100.0, 100.0), ..Default::default() });
+    prj.pages[0].symbols.push(SymbolInst { id: 501, sym: "no".into(), tag: "-K1".into(), pos: p(200.0, 100.0), ..Default::default() });
+    let parts = vec![PartRef { number: "X.1".into(), count: 1, total: false }];
+    prj.devices.insert("-K1".into(), DeviceData { parts: parts.clone(), ..Default::default() });
+    prj.fix_next_id();
+    let mut ed = Editor { selection: BTreeSet::from([500]), ..Default::default() };
+    frame(&mut ed, &ctx, &mut prj, 0, vec![Event::Cut]);
+    let text = ed.clip_text.clone();
+    frame(&mut ed, &ctx, &mut prj, 0, vec![Event::Paste(text)]);
+    assert_eq!(prj.pages[0].symbols.iter().map(|s| s.tag.as_str()).collect::<Vec<_>>(), ["-K1", "-K1"]);
+    assert_eq!(prj.devices.keys().map(String::as_str).collect::<Vec<_>>(), ["-K1"]);
+    assert_eq!(prj.devices["-K1"].parts, parts);
+}
+
 /// Review of #429: a symbol being placed snaps from its connection points (they land on
 /// the grid and on the snap lines of wire ends); object snaps do not move its origin.
 #[test]
@@ -2036,7 +2126,7 @@ fn hits_follow_an_edit_not_committed_yet() {
     let run = |ed: &mut Editor, prj: &mut Project, events: Vec<Event>| {
         let input = RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1200.0, 800.0))), events, ..Default::default() };
         let mut out = ctx.run_ui(input, |ui| {
-            ed.ui(ui, prj, 0, &idx, &an);
+            ed.ui(ui, &mut openecraft_core::engine::CopyOnWrite::direct(prj), 0, &idx, &an);
         });
         out.textures_delta.clear();
     };
@@ -2067,7 +2157,7 @@ fn a_running_simulation_colours_the_wires_and_draws_the_conducting_paths() {
     let lines = |ed: &mut Editor, prj: &mut Project, c: [u8; 3], wide: bool| {
         let input = RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1200.0, 800.0))), ..Default::default() };
         let mut out = ctx.run_ui(input, |ui| {
-            ed.ui(ui, prj, page, &idx, &an);
+            ed.ui(ui, &mut openecraft_core::engine::CopyOnWrite::direct(prj), page, &idx, &an);
         });
         out.textures_delta.clear();
         let width = render::WIRE_W * ed.zoom * 1.5;

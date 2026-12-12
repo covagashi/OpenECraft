@@ -1,7 +1,6 @@
 # English<TAB>简体中文 – the website (website/): the page and its demos (texts without a line are shown in English). Sorted by the English text: cargo run -p openecraft-i18n --example tidy
 2009, one letter	2009，一个字母
 2009, two letters	2009，两个字母
-3D	3D
 3D models	3D 模型
 A code has up to three letters: the main class, a subclass and a class below it, as in B, BG and BGB for a position switch. A tag may use the level that is precise enough.	代码最多有三个字母：主类、子类及其下一级的类，例如位置开关为 B、BG 和 BGB。标识符可以只用到所需精度的层级。
 A command line, an MCP server for AI agents and plugins in any language add checks, reports, exports and commands.	命令行、面向 AI 智能体的 MCP 服务器以及任意语言编写的插件，可添加检查、报表、导出和命令。
@@ -30,7 +29,6 @@ Both are free and open source. QElectroTech is a long-standing program for drawi
 Browse the symbols	浏览符号
 Built for scripts and AI agents	为脚本和 AI 智能体而生
 Cable diagrams	电缆图
-Calculate	计算
 Calculate the voltage drop	计算电压降
 Can OpenECraft open EPLAN projects?	OpenECraft 能打开 EPLAN 项目吗？
 Can scripts and AI agents work with OpenECraft?	脚本和 AI 智能体能使用 OpenECraft 吗？

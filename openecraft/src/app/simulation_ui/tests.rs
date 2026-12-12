@@ -104,7 +104,7 @@ fn pause_step_reset_and_speed_act_on_the_running_simulation() {
 fn the_page_is_drawn_live_and_the_pane_lists_devices_and_scenarios() {
     let (mut app, ctx) = app();
     let steps = scenario::parse("press -S2; wait 0.2; release -S2; wait 0.5; expect -K1 on").expect("steps");
-    app.session.prj.legacy_mut().simulation.scenarios.push(openecraft_core::model::simulation::Scenario { name: "Start".into(), steps, ..Default::default() });
+    app.session.prj.test_edit().simulation.scenarios.push(openecraft_core::model::simulation::Scenario { name: "Start".into(), steps, ..Default::default() });
     app.run(&ctx, Cmd::SimulationRun);
     app.simulation_play("Start");
     assert!(on(&app, "-K1") && app.simulation.sim.paused);
@@ -287,7 +287,7 @@ fn the_plc_program_is_written_in_its_pane_and_its_points_are_set_on_the_page() {
 }
 
 #[test]
-fn a_fault_is_shown_in_the_pane_and_a_tripped_breaker_is_reported() {
+fn a_fault_is_shown_in_the_pane_and_its_short_circuit_and_the_tripped_breaker_are_reported() {
     let (mut app, ctx) = app();
     app.run(&ctx, Cmd::SimulationRun);
     let p2 = app.simulation.sim.devices().into_iter().find(|d| d.tag.ends_with("-K1")).expect("device");
@@ -303,9 +303,10 @@ fn a_fault_is_shown_in_the_pane_and_a_tripped_breaker_is_reported() {
     app.simulation.sim.tick(0.1);
     assert!(!on(&app, "-F1"));
     app.simulation.sim.paused = true;
+    let before = app.messages.len();
     app.simulation_frame(&ctx);
-    let told = &app.messages.last().expect("message").text;
-    assert!(told.contains("-F1 has tripped at "), "{told}");
+    let told: Vec<&str> = app.messages[before..].iter().map(|m| m.text.as_str()).collect();
+    assert!(told.len() == 2 && told[0].starts_with("Short circuit between ") && told[0].contains("-K1") && told[1].contains("-F1 has tripped at "), "{told:?}");
     let count = app.messages.len();
     app.simulation_frame(&ctx);
     assert_eq!(app.messages.len(), count, "told once");

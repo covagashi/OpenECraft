@@ -65,6 +65,7 @@ Generate from function template	Generera från funktionsmall
 Group by	Gruppera efter
 Hides this form and takes a screenshot of the window as it is now	Döljer formuläret och tar en skärmbild av fönstret som det ser ut nu
 Identifying letter of devices using this part (K, Q, S …)	Kodbokstav för apparater som använder den här artikeln (K, Q, S …)
+Import LDT / IES…	Importera LDT / IES…
 Import STL / OBJ / STEP / IGES / IFC / JT…	Importera STL / OBJ / STEP / IGES / IFC / JT…
 Import SVG…	Importera SVG…
 Import its model…	Importera dess modell…
@@ -75,6 +76,7 @@ Isometric view, everything shown	Isometrisk vy, allt visas
 It connects only to the parts server you name, which receives your requests, your sign-in and the parts you save. Its operator has a privacy notice of their own.	Den ansluter endast till den artikelserver du anger, som tar emot dina förfrågningar, din inloggning och de artiklar du sparar. Dess operatör har ett eget integritetsmeddelande.
 It only works attached to one of the parts it fits; the project check reports it on a device without such a part	Det fungerar bara monterat på en av de artiklar det passar till; projektkontrollen rapporterar det på en enhet utan en sådan artikel
 Largest conductor the clamp takes (0: not known)	Största ledare som klämman tar (0: okänt)
+Light distribution (LDT, IES)	Ljusfördelning (LDT, IES)
 Links of the catalog {}	Länkar i katalogen {}
 Loaded the library {}	Biblioteket {} har lästs in
 Loaded {} parts (revision {})	{} artiklar inlästa (revision {})
@@ -155,6 +157,7 @@ Technical details	Tekniska uppgifter
 The 2D front view is used in the panel front view and on mounting layout pages, the 3D model in the 3D panel view. Both are fitted to the mounting data (width × height × depth).	2D-frontvyn används i skåpets frontvy och på monteringslayoutsidor, 3D-modellen i 3D-skåpvyn. Båda anpassas till monteringsdata (bredd × höjd × djup).
 The address of the server and your settings are kept in your user folder on this computer; the access token and your password are not stored.	Serverns adress och dina inställningar lagras i din användarmapp på den här datorn; åtkomsttoken och ditt lösenord sparas inte.
 The editor connects only to the servers you set up: parts servers, project servers, the EPLAN Data Portal and Autodesk Vault receive your requests, your sign-in and what you save to them. Their operators have privacy notices of their own.	Editorn ansluter endast till de servrar du konfigurerar: artikelservrar, projektservrar, EPLAN Data Portal och Autodesk Vault tar emot dina förfrågningar, din inloggning och det du sparar på dem. Deras operatörer har egna integritetsmeddelanden.
+The file of the manufacturer with the light a luminaire sends in every direction; the lighting calculation uses it	Tillverkarens fil med ljuset som en armatur sänder i varje riktning; ljusberäkningen använder den
 The model ({} × {} × {}) differs from the mounting data ({} × {} × {}); it is stretched to the mounting data.	Modellen ({} × {} × {}) avviker från monteringsdata ({} × {} × {}); den sträcks ut till monteringsdata.
 The one exception is the preset parts server: the public parts server of the OpenECraft project, https://parts-server.openecraft.org, receives your requests and the IP address of your device when the program connects to it. Enter the address of another parts server to use that one instead.	Det enda undantaget är den förinställda komponentservern: OpenECraft-projektets offentliga komponentserver, https://parts-server.openecraft.org, tar emot dina förfrågningar och enhetens IP-adress när programmet ansluter till den. Ange adressen till en annan komponentserver för att använda den i stället.
 The parts manager sets no cookies. It keeps the address of the server and your settings in the storage of your browser; clearing the site data of the browser removes them. The access token and your password are not stored.	Artikelhanteraren sätter inga cookies. Den lagrar serverns adress och dina inställningar i webbläsarens lagringsutrymme; om du rensar webbplatsdata i webbläsaren tas de bort. Åtkomsttoken och ditt lösenord sparas inte.
@@ -202,6 +205,7 @@ no 2D model	ingen 2D-modell
 no mounting data	inga monteringsdata
 no size given – the plate keeps 25 mm from the edges	ingen storlek angiven – plåten håller 25 mm från kanterna
 none – a box of the mounting dimensions is drawn	ingen – en låda med monteringsmåtten ritas
+none – a luminaire is calculated from its luminous flux, shining evenly downwards	ingen – en armatur beräknas från sitt ljusflöde och lyser jämnt nedåt
 none – a plain rectangle is drawn	ingen – en enkel rektangel ritas
 none – the enclosure has no mounting plate	ingen – kapslingen har ingen monteringsplåt
 only needed for uploads	behövs bara för uppladdningar
@@ -215,6 +219,7 @@ up to {} mm²	upp till {} mm²
 {} changes of part {}	{} ändringar av artikel {}
 {} connection points	{} anslutningspunkter
 {} favorites	{} favoriter
+{} lm, up to {} cd, {} planes × {} angles	{} lm, upp till {} cd, {} plan × {} vinklar
 {} mm above	{} mm ovanför
 {} mm below	{} mm nedanför
 {} mm in front	{} mm framför
@@ -225,11 +230,11 @@ up to {} mm²	upp till {} mm²
 {} wires per connection point	{} ledningar per anslutningspunkt
 {} × {} mm, {} elements	{} × {} mm, {} element
 {} × {} mm, {} elements, from the EPLAN macro of the part	{} × {} mm, {} element, från artikelns EPLAN-makro
-{} × {} × {} mm	{} × {} × {} mm
 {} × {} × {} mm, {} triangles	{} × {} × {} mm, {} trianglar
 {}, {} wires per connection point	{}, {} ledningar per anslutningspunkt
 {}: 2D front view with {} elements assigned to {}	{}: 2D-frontvy med {} element tilldelad {}
 {}: 3D model with {} triangles ({} × {} × {} mm) assigned to {}	{}: 3D-modell med {} trianglar ({} × {} × {} mm) tilldelad {}
+{}: light distribution with {} lm assigned to {}	{}: ljusfördelning med {} lm tilldelad {}
 {}: mounting plate of {} × {} mm for {}	{}: monteringsplåt på {} × {} mm för {}
 {}: the model ({} × {} × {} mm) does not fit into {} as its mounting plate	{}: modellen ({} × {} × {} mm) får inte plats i {} som dess monteringsplåt
 ★ Favorites	★ Favoriter

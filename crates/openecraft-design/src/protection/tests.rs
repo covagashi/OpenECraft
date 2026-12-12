@@ -16,6 +16,9 @@ fn data_from_the_parts() {
     assert_eq!((p.characteristic, p.breaking), (Characteristic::K, Some(6.0)));
     let p = Protection::of_part(&part("X.Y", "", "16 A", "Icu: 25 kA"), FnKind::Breaker3).unwrap();
     assert_eq!((p.characteristic, p.breaking), (Characteristic::C, Some(25.0)));
+    // Several stated: the smallest, as the wizard reads it.
+    let p = Protection::of_part(&part("X.Y", "", "16 A", "Icu: 50 kA (230 V), 25 kA (400 V)"), FnKind::Breaker3).unwrap();
+    assert_eq!(p.breaking, Some(25.0));
     let p = Protection::of_part(&part("X.F", "Fuse", "2 A", ""), FnKind::Fuse).unwrap();
     assert_eq!(p.characteristic, Characteristic::Gg);
     let p = Protection::of_part(&part("X.F", "Fuse 63 A aM", "63 A", ""), FnKind::Fuse3).unwrap();

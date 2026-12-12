@@ -168,3 +168,30 @@ fn an_import_is_proposed_first_and_finds_renamed_cards_by_their_id() {
     assert_eq!(res.recognized, 1);
     assert!(copy.plc_cards.contains_key("-A9") && !copy.plc_cards.contains_key("-A1"));
 }
+
+#[test]
+fn the_own_export_of_a_project_finds_its_renamed_cards_without_stored_keys() {
+    let mut prj = configured();
+    prj.info.id = "0190c5d2-1111-7000-8000-000000000001".into();
+    prj.sync_device_ids();
+    let text = export(&prj, &Netlist::build(&prj, true));
+    let a1 = prj.device_id("-A1").unwrap();
+    assert!(text.contains(&format!("ID=\"{}\" Name=\"-A1\"", prj.guid(a1))), "the card's ID is the GUID of its device");
+    let mut renamed = configured();
+    renamed.info.id = "0190c5d2-1111-7000-8000-000000000002".into();
+    renamed.sync_device_ids();
+    assert_ne!(export(&renamed, &Netlist::build(&renamed, true)), text, "another project, other IDs");
+    // Without an ID the GUIDs would be those of every such project: the name based ones stay.
+    let mut plain = configured();
+    plain.sync_device_ids();
+    let plain_a1 = plain.device_id("-A1").unwrap();
+    assert!(!export(&plain, &Netlist::build(&plain, true)).contains(&plain.guid(plain_a1)));
+
+    openecraft_core::ops::rename_device(&mut prj, "-A1", "-A9");
+    prj.sync_device_ids();
+    let keys = prj.foreign_keys.clone();
+    let res = import(&mut prj, &text).unwrap();
+    assert_eq!(res.recognized, 1);
+    assert!(prj.plc_cards.contains_key("-A9") && !prj.plc_cards.contains_key("-A1"));
+    assert_eq!(prj.foreign_keys, keys, "its own IDs are no keys to store");
+}

@@ -1,7 +1,9 @@
 # English<TAB>Русский – openecraft-api: the built-in plugins and their commands (texts without a line are shown in English). Sorted by the English text: cargo run -p openecraft-i18n --example tidy
+. (default), empty for none or another character such as -	. (по умолчанию), пусто для отсутствия или другой символ, например -
 1: from the left / upper arm straight to the other arm, then to the stem · 2: the same from the right / lower arm · 3: from the stem to the left / upper arm, then to the other · 4: from the stem to the right / lower arm first (default 3)	1: от левого / верхнего плеча прямо к другому плечу, затем к ножке · 2: то же от правого / нижнего плеча · 3: от ножки к левому / верхнему плечу, затем к другому · 4: от ножки сначала к правому / нижнему плечу (по умолчанию 3)
 1: the upper / left end of the line goes across to the right / lower arm · 2: to the left / upper arm (default 2)	1: верхний / левый конец линии идёт поперёк к правому / нижнему плечу · 2: к левому / верхнему плечу (по умолчанию 2)
 A cable definition needs a start and an end point	Определению кабеля нужны начальная и конечная точки
+A common blind: screen, roller_blind, blackout, venetian_25 or louvres_80	Типовые жалюзи: screen, roller_blind, blackout, venetian_25 или louvres_80
 A copper bar needs at least one segment	Для медной шины требуется хотя бы один участок
 A mounting plane cannot be parallel to {}	Монтажная плоскость не может быть параллельна {}
 A new formula {} needs its formula	Новой формуле {} нужно выражение
@@ -11,6 +13,7 @@ A segment cannot be moved below itself	Сегмент нельзя переме�
 A segment needs two different nodes	Для участка требуются два разных узла
 A standard cannot hold {} yet: only {}	Стандарт пока не может содержать {}: только {}
 A wire needs at least two points	Проводу нужны как минимум две точки
+A year without a file, made up of clear, partly cloudy and overcast days	Год без файла, составленный из ясных, переменно облачных и пасмурных дней
 A {} has no {}; it takes {}	{} не имеет {}; принимает {}
 A0, A1, A2, A3, A4, Letter, Legal, Tabloid or custom	A0, A1, A2, A3, A4, Letter, Legal, Tabloid или custom
 Accepts a message as checked, so that it is no longer counted until it changes	Принимает сообщение как проверенное, чтобы оно больше не учитывалось, пока не изменится
@@ -33,6 +36,7 @@ Adds a project option or changes its description and condition	Добавляе�
 Adds a routing path (cable tray, tube guide) over the mounting plate that routes prefer	Добавляет над монтажной панелью путь прокладки (кабельный лоток, направляющая трубок), который трассы предпочитают
 Adds a segment below another one (or at the top)	Добавляет сегмент под другим (или на верхнем уровне)
 Adds a segment of the field route network between two nodes: cable tray, ladder, trunking, conduit, drag chain, buried or free run	Добавляет участок сети трасс между двумя узлами: кабельный лоток, лестница, короб, труба, кабельная цепь, в земле или свободная прокладка
+Adds a task area to a room: a rectangle at a height where the light is calculated on its own and has to reach the values of its use, with a band of 500 mm around it that has to reach the next lower step; on a piece of furniture it lies on its top. calculate_lighting gives its values	Добавляет рабочую зону в помещение: прямоугольник на высоте, где свет рассчитывается отдельно и должен достигать значений её назначения, с полосой 500 mm вокруг, которая должна достигать следующей меньшей ступени; на предмете мебели она лежит на его верхней поверхности. Её значения даёт calculate_lighting
 Adds a text to a page	Добавляет текст на лист
 Adds all lines of the project texts to the dictionary, optionally removing entries no longer used	Добавляет все строки текстов проекта в словарь, при необходимости удаляя больше не используемые записи
 Adds an accessory to a cable end: gland, EMC gland, connector, strain relief, shield clamp, protective hose, end sleeve, marker	Добавляет принадлежность к концу кабеля: кабельный ввод, кабельный ввод ЭМС, разъём, разгрузку от натяжения, зажим экрана, защитный рукав, наконечник-гильзу, маркер
@@ -41,6 +45,8 @@ Adds an air-termination rod on the roofs of a building, joined to its air-termin
 Adds an earth electrode to a building: a foundation earth electrode in the foundation slab of its lowest level along the outer walls in meshes, a ring earth electrode in the soil round its walls, or an earth rod; its material goes into the bill of materials	Добавляет заземлитель к зданию: фундаментный заземлитель в фундаментной плите нижнего уровня вдоль наружных стен с ячейками, кольцевой заземлитель в грунте вокруг стен или вертикальный заземлитель; его материал попадает в спецификацию
 Adds an enclosure: of a system in one of its sizes (or a custom size), or from an enclosure part	Добавляет корпус: системы в одном из её размеров (или в пользовательском размере) либо из изделия корпуса
 Adds an equipotential bonding conductor between two bonding points (main earthing terminal, enclosures, conductive outlines, metal carriers)	Добавляет проводник уравнивания потенциалов между двумя точками подключения (главная заземляющая шина, корпуса, проводящие контуры, металлические кабельные конструкции)
+Adds an escape route to the level of a room for the emergency lighting: its centre line from its start to the exit, through rooms and doors; calculate_emergency_lighting gives its light in emergency operation	Добавляет эвакуационный путь на уровень помещения для аварийного освещения: его осевая линия от начала до выхода через помещения и двери; calculate_emergency_lighting даёт его свет в аварийном режиме
+Adds an image (e.g. the company logo) to a title block of the project; without a file it shows the project logo	Добавляет изображение (например, логотип компании) в основную надпись проекта; без файла показывается логотип проекта
 Adds an installation plan page for every level with rooms that has none yet; the pages are drawn from the rooms, and what is dragged on them moves in the layout	Добавляет лист плана инсталляции для каждого уровня с помещениями, у которого его ещё нет; листы рисуются по помещениям, а то, что на них перетаскивают, перемещается в монтажном пространстве
 Adds or changes a labeling scheme of the project, removes it, or selects the scheme used for the marking export	Добавляет или изменяет схему маркировки проекта, удаляет её или выбирает схему для экспорта маркировки
 Adds or changes a machine of the project (a built-in machine of the same id is replaced) or removes it	Добавляет или изменяет станок проекта (встроенный станок с тем же ID заменяется) или удаляет его
@@ -52,10 +58,13 @@ After it instead of before	После, а не до
 Air-termination rod: its name	Молниеприёмный стержень: его имя
 Aligns items, spaces them evenly, lines devices up on a rail or copies items in a pattern	Выравнивает элементы, равномерно распределяет их, выстраивает устройства на рейке или копирует элементы массивом
 Aligns symbols, texts and graphics to a common edge or centre; connected wire ends follow	Выравнивает символы, тексты и графику по общему краю или центру; концы подключённых проводов следуют за ними
+All points of its centre line in the floor plan of the building (x, z in mm), from the start to the exit	Все точки его осевой линии в плане здания (x, z в mm), от начала до выхода
 Allow renaming onto an identifier in use: both become one	Разрешить переименование в используемый идентификатор: оба станут одним
 Allowed classes, comma separated: power, control, signal, fluid (default all)	Разрешённые классы через запятую: power, control, signal, fluid (по умолчанию все)
 Allowed values separated by commas (empty: any value)	Допустимые значения через запятую (пусто: любое значение)
 Also create a bus cable for every connection without cable	Также создать шинный кабель для каждого соединения без кабеля
+Also give the daylight autonomy and the hours of sun at every point of the grid	Также выдать автономность дневного освещения и часы солнца в каждой точке сетки
+Also give the illuminance at every point of the grid	Также выдать освещённость в каждой точке сетки
 Also properties without a value	Также свойства без значения
 Also remove entries the project no longer uses	Также удалить записи, которые проект больше не использует
 Also renumber terminal strips, plugs and PLC cards	Также перенумеровать клеммные колодки, штекеры и платы ПЛК
@@ -70,12 +79,15 @@ Aspects separated by commas, e.g. function,location	Аспекты через з
 Aspects separated by commas, e.g. function,location,document (document: the document kind & of the page designation; leaving it out removes its codes)	Аспекты через запятую, например function,location,document (document: вид документа & в обозначении листа; без него его коды удаляются)
 Aspects separated by commas, e.g. function,location,document; empty: one level per page designation	Аспекты через запятую, например function,location,document; пусто: один уровень на обозначение листа
 Assigns a function definition to a placed symbol (designations and scheme are taken over)	Назначает определение функции размещённому символу (обозначения и схема принимаются)
+Assigns a part to a device (from the project, the built-in catalog or the parts server)	Назначает изделие устройству (из проекта, встроенного каталога или сервера изделий)
 Asynchronous motors add to the short-circuit current	Асинхронные двигатели увеличивают ток короткого замыкания
 Automatic hardware configuration: stations for CPUs and bus couplers, bus systems, cards to stations, slots, start addresses, point addresses, IP addresses and a line topology	Автоматическая аппаратная конфигурация: станции для CPU и шинных соединителей, шинные системы, назначение плат станциям, слоты, начальные адреса, адреса точек, IP-адреса и линейная топология
 AutomationML content	Содержимое AutomationML
 Back to the default rules first	Сначала вернуться к правилам по умолчанию
 Back to the default strategy first	Сначала вернуться к стратегии по умолчанию
+Back to the defaults first: no use, no required values	Сначала вернуть значения по умолчанию: без назначения, без требуемых значений
 Back to the place above the project name	Вернуть на место над названием проекта
+Back to what the part of the window says first	Сначала вернуть то, что указано у изделия окна
 Back-up protection up to this short-circuit current in kA (0: not given)	Резервная защита до этого тока короткого замыкания в kA (0: не указано)
 Bar id	ID шины
 Bar thickness, mm (default 5)	Толщина шины, мм (по умолчанию 5)
@@ -104,6 +116,12 @@ CNC programs for drilling, milling and punching machines, copper bar bending, en
 Cable tag (default: the next free -W)	Обозначение кабеля (по умолчанию: следующее свободное -W)
 Cable tag, e.g. -W1	Обозначение кабеля, например -W1
 Cable type (default: NYM-J for its cores and cross-section)	Тип кабеля (по умолчанию: NYM-J для его жил и сечения)
+Calculates the daylight factor of a room or of every room: the light on the working plane under an overcast sky in percent of the light outside under the open sky, through the windows in outer walls and the roof windows and reflected by ceiling, walls, floor and furniture, the luminaires off. For every room the average, the median (what half of the working plane reaches), the smallest and the largest value, the daylight factor asked for with the share of the working plane that has it, and its windows; with points the value of every point	Рассчитывает коэффициент естественной освещённости помещения или каждого помещения: свет на рабочей плоскости при пасмурном небе в процентах от света снаружи под открытым небом, через окна в наружных стенах и мансардные окна и отражённый потолком, стенами, полом и мебелью, светильники выключены. Для каждого помещения: среднее, медиану (то, что достигает половина рабочей плоскости), наименьшее и наибольшее значение, требуемый коэффициент естественной освещённости с долей рабочей плоскости, которая его имеет, и его окна; с points — значение каждой точки
+Calculates the daylight of a room or of every room at the moment of the plot (set_daylight): the illuminance on the working plane in lx under the sun where it stands then and the sky of that hour, clear, partly cloudy or overcast, through the windows and reflected by the room, the luminaires off. For every room the average, the value half of the working plane reaches, the darkest and the brightest point, how many patches of sunlight lie on its floor and walls and how many hours the sun shines into it on that day, and the glare from the windows at the observers or, without any, at assumed seats: the daylight glare probability (DGP) at the seat with the most and its class, imperceptible, perceptible, disturbing or intolerable. The plot needs the latitude and the longitude of its reference point	Рассчитывает дневной свет помещения или каждого помещения в момент времени участка (set_daylight): освещённость на рабочей плоскости в lx при солнце там, где оно стоит в этот момент, и небе этого часа — ясном, переменно облачном или пасмурном, через окна и отражённую помещением, светильники выключены. Для каждого помещения: среднее, значение, которого достигает половина рабочей плоскости, самую тёмную и самую яркую точки, сколько пятен солнечного света лежит на его полу и стенах и сколько часов в этот день солнце светит в него, а также блики от окон у наблюдателей или, если их нет, на предполагаемых местах: вероятность блескости от дневного света (DGP) на месте с наибольшим значением и её класс — незаметная, заметная, мешающая или невыносимая. Участку нужны широта и долгота его опорной точки
+Calculates the daylight of a room or of every room over the year of weather of the plot (set_weather), the luminaires off: the daylight autonomy – the share of the hours of use in which daylight alone gives the illuminance the room asks for – on average over the working plane and the share of the plane where it is at least half, the shares of the hours of use in which the plane is too dark (below 100 lx), lit of use and too bright (above 3000 lx), the hours in which the sun shines on the plane through the bare windows, the hours of use with the blinds lowered, the illuminance on average in the hours of use of each month and the share of the hours of use with disturbing glare from the windows (a daylight glare probability above 0.40) at the observers or at assumed seats. The blinds of a room are lowered as they are set in the hours in which the sun shines on its working plane, or stay so all year (set_room_lighting, blinds_fixed). The hours of use follow the use of the room. A room takes some seconds	Рассчитывает дневной свет помещения или каждого помещения за год погоды участка (set_weather), светильники выключены: автономность дневного освещения — долю часов использования, в которые один дневной свет даёт требуемую помещению освещённость, — в среднем по рабочей плоскости и долю плоскости, где она не менее половины, доли часов использования, в которые плоскость слишком тёмная (ниже 100 lx), освещена как требуется и слишком яркая (выше 3000 lx), часы, в которые солнце светит на плоскость через голые окна, часы использования с опущенными жалюзи, среднюю освещённость в часы использования каждого месяца и долю часов использования с мешающим бликом от окон (вероятность блескости от дневного света выше 0.40) у наблюдателей или на предполагаемых местах. Жалюзи помещения опускаются, как заданы, в часы, когда солнце светит на его рабочую плоскость, или остаются так весь год (set_room_lighting, blinds_fixed). Часы использования следуют назначению помещения. Помещение рассчитывается несколько секунд
+Calculates the emergency lighting: what the luminaires that shine in emergency operation give straight on the floor. For every escape route its points, the illuminance at the darkest and at the brightest point of its centre line and at the darkest point of its middle band (lx), the largest over the smallest, whether it reaches what is asked for and the places – exit, bends, doors – with whether an emergency luminaire hangs within 2 m; for every open area and every room with a high-risk task area the same on its floor and on these areas; and the values asked for. A planning aid with commonly published values, not a verification according to a standard	Рассчитывает аварийное освещение: что дают светильники, горящие в аварийном режиме, прямо на пол. Для каждого эвакуационного пути: его точки, освещённость в самой тёмной и самой яркой точке его осевой линии и в самой тёмной точке его средней полосы (lx), отношение наибольшей к наименьшей, достигает ли она требуемого, и места — выход, изгибы, двери — с указанием, висит ли аварийный светильник в пределах 2 m; для каждой открытой зоны и каждого помещения с рабочей зоной повышенной опасности то же на его полу и на этих зонах; и требуемые значения. Вспомогательное средство проектирования с обычно публикуемыми значениями, а не проверка по стандарту
+Calculates the light of the luminaires in the rooms: the maintained illuminance on the working plane on average, at its darkest and at its brightest point (lx), the uniformity (darkest over average), whether the room reaches what its use asks for, the reflected light in these values on average (lx), the illuminance of ceiling, walls and floor on average (lx), luminous flux (lm) and power (W, W/m²), and the grid of the points (mm). With points: the illuminance at every point, row by row along x, null outside the working plane	Рассчитывает свет светильников в помещениях: поддерживаемую освещённость на рабочей плоскости в среднем, в самой тёмной и самой яркой её точке (lx), равномерность (наименьшая к средней), достигает ли помещение требуемого для его назначения, отражённый свет в этих значениях в среднем (lx), освещённость потолка, стен и пола в среднем (lx), световой поток (lm) и мощность (W, W/m²), и сетку точек (mm). С points: освещённость в каждой точке, строка за строкой вдоль x, null вне рабочей плоскости
+Calculates the light of the luminaires of a room or of every room together with the daylight under an overcast sky: the illuminance on the working plane (lx) on average, on half of it, at its darkest and at its brightest point, and what the luminaires and the daylight each give on average. The daylight is the daylight factor of each point at the illuminance outside of the plot (set_daylight) or at the one given	Рассчитывает свет светильников помещения или каждого помещения вместе с дневным светом при пасмурном небе: освещённость на рабочей плоскости (lx) в среднем, на половине её, в самой тёмной и самой яркой точке, и что дают светильники и дневной свет каждый в среднем. Дневной свет — это коэффициент естественной освещённости каждой точки при освещённости снаружи для участка (set_daylight) или при заданной
 Calibrates the time estimate of the machines from the actual times of the production feedback	Калибрует оценку времени станков по фактическому времени из обратной связи производства
 Cannot read the plugin folder {}	Не удаётся прочитать папку плагинов {}
 Card tag, e.g. -A1	Обозначение платы, например -A1
@@ -118,10 +136,12 @@ Changes a reference drawing: name, linked file, placement (origin, scale, angle)
 Changes a region (only the given properties); the devices in it follow	Изменяет область (только указанные свойства); устройства в ней следуют за изменением
 Changes a text (only the given properties)	Изменяет текст (только указанные свойства)
 Changes an earth electrode of a building: its place, length, distance from the walls, depth, mesh, part or busbar; renames or removes it	Изменяет заземлитель здания: место, длину, расстояние от стен, глубину, ячейку, изделие или шину; переименовывает или удаляет его
+Changes an escape route: its name, its width, all its points, or one point that is moved, added or taken out	Изменяет эвакуационный путь: его имя, ширину, все его точки или одну точку, которая перемещается, добавляется или удаляется
 Changes devices with phased out or discontinued parts over to the successor parts (the successors must be project parts)	Переводит устройства с изделиями, снимаемыми или снятыми с производства, на изделия-преемники (преемники должны быть изделиями проекта)
 Changes name, description or structure of a page	Изменяет имя, описание или структуру листа
 Changes name, description, function, location or parent of a segment	Изменяет имя, описание, функциональное назначение, место установки или родительский сегмент сегмента
 Changes position, face, fastening or anchors of a panel item	Изменяет положение, поверхность, крепление или привязку элемента компоновки
+Changes project properties	Изменяет свойства проекта
 Changes the device, connection and terminal tables	Изменяет таблицы устройств, соединений и клемм
 Changes the level of a kind of message (code as shown by check)	Изменяет уровень вида сообщений (код, как показывает check)
 Changes the name and description of the open project as a template (save_project_template saves it)	Изменяет имя и описание открытого проекта как шаблона (save_project_template сохраняет его)
@@ -140,6 +160,9 @@ Code of a page aspect: name of the classification, e.g. IEC 61355-1 (DCC)	Код
 Code of a page aspect: put it before this code (the order of the codes is the order of the pages); default: at the end	Код аспекта листа: поставить перед этим кодом (порядок кодов задаёт порядок листов); по умолчанию: в конец
 Collision class: power, drive, control, signal, terminal, rail, duct, busbar, cutout, accessory, an own class or * for any	Класс коллизий: power, drive, control, signal, terminal, rail, duct, busbar, cutout, accessory, собственный класс или * для любого
 Colour as #RRGGBB	Цвет в виде #RRGGBB
+Colour code	Код цвета
+Colour code, one to six letters, e.g. LBU	Код цвета, от одной до шести букв, например LBU
+Colour it is drawn in, #RRGGBB (needed for a new code)	Цвет отрисовки, #RRGGBB (нужен для нового кода)
 Column and row strips	Полосы столбцов и строк
 Column mapping {field code: column name}	Сопоставление столбцов {код поля: имя столбца}
 Column name, e.g. Description	Имя столбца, например Description
@@ -163,7 +186,7 @@ Connects two connection points with wires routed around symbols and other wires	
 Connects two ports of stations with a network cable; connections already on these ports are replaced	Соединяет два порта станций сетевым кабелем; существующие соединения на этих портах заменяются
 Copies a library item into a standard other than General, as the project resolves it now or from another standard	Копирует элемент библиотеки в стандарт, отличный от General, как его сейчас находит проект, или из другого стандарта
 Copies function texts between the single-line diagram and the schematic where one side is empty	Копирует тексты функций между однолинейной схемой и схемой, если на одной из них текст пуст
-Copies items several times at a fixed distance; devices get new tags, terminals new numbers	Копирует элементы несколько раз с фиксированным шагом; устройства получают новые обозначения, клеммы – новые номера
+Copies items several times at a fixed distance with the data of their devices (parts, cables, terminal strips, PLC cards); devices get new tags, terminals new numbers	Копирует элементы несколько раз с фиксированным шагом вместе с данными их устройств (изделия, кабели, клеммники, платы ПЛК); устройства получают новые обозначения, клеммы – новые номера
 Copies items with the items mounted on them to x / y on a face, also of another enclosure; devices are left out (a device is placed once)	Копирует элементы вместе с установленными на них элементами в x / y на поверхности, также другого корпуса; устройства пропускаются (устройство размещается только один раз)
 Copper bar cutting list	Карта раскроя медных шин
 Core designation	Обозначение жилы
@@ -189,7 +212,9 @@ Creates or changes a plot frame of the project (built-in frames are copied under
 Creates or changes a potential definition; its wires take the colour and cross-section unless set on the wire	Создаёт или изменяет определение потенциала; его провода получают цвет и сечение, если они не заданы на проводе
 Creates or changes a simulation scenario: steps that operate devices, let time pass and say what is expected; the project check plays the scenarios and reports what they did not expect	Создаёт или изменяет сценарий симуляции: шаги, которые приводят устройства в действие, выжидают время и задают, что ожидается; проверка проекта воспроизводит сценарии и сообщает о том, что не соответствует ожиданиям
 Creates or changes a title block of the project (built-in ones are copied under a new name)	Создаёт или изменяет основную надпись проекта (встроенные копируются под новым именем)
+Creates or changes a wire colour code of the project beside those of IEC 60757, e.g. LBU light blue; accepted wherever a wire colour is	Создаёт или изменяет код цвета провода проекта помимо кодов IEC 60757, например LBU голубой; принимается везде, где указывается цвет провода
 Creates or changes a work area: only the pages and devices of its structure are shown	Создаёт или изменяет рабочую область: показываются только листы и устройства её структуры
+Creator	Создатель
 Cross reference placed by hand: X offset from the insertion point in mm	Перекрёстная ссылка размещена вручную: смещение по X от точки вставки в мм
 Cross reference placed by hand: Y offset from the insertion point in mm	Перекрёстная ссылка размещена вручную: смещение по Y от точки вставки в мм
 Cross reference text of interruption points with placeholders: {ref} (default), {page}, {column}, {device}, {device.short}, {pin}, {label}	Текст перекрёстной ссылки точек разрыва с заполнителями: {ref} (по умолчанию), {page}, {column}, {device}, {device.short}, {pin}, {label}
@@ -211,6 +236,10 @@ Cutting allowance per tube end in mm	Припуск на резку на каж�
 Cycle time in ms (default: 10)	Время цикла в ms (по умолчанию: 10)
 Date (YYYY-MM-DD)	Дата (ГГГГ-ММ-ДД)
 Date of the acceptance	Дата принятия
+Day of the month	День месяца
+Day of the month of that moment	День месяца этого момента
+Daylight factor in percent that half of the working plane has to reach under an overcast sky, 0 to 100; 0: that of the use	Коэффициент естественной освещённости в процентах, который должна достигать половина рабочей плоскости при пасмурном небе, от 0 до 100; 0: как у назначения
+Daylight: rooms that ask for a daylight factor	Дневной свет: помещения, требующие коэффициента естественной освещённости
 Default property values	Значения свойств по умолчанию
 Default symbol key	Ключ символа по умолчанию
 Define the identifiers in use (default: true)	Определить используемые идентификаторы (по умолчанию: true)
@@ -232,6 +261,7 @@ Deletes a potential definition	Удаляет определение потен�
 Deletes a region; the devices in it take the structure of the place around	Удаляет область; устройства в ней получают структуру окружения
 Deletes a simulation scenario	Удаляет сценарий симуляции
 Deletes a title block of the project; the pages, page templates, plot frames and page types that chose it get the default	Удаляет основную надпись проекта; листы, шаблоны листов, рамки листов и типы листов, выбравшие её, получают надпись по умолчанию
+Deletes a wire colour code of the project that no wire or potential uses	Удаляет код цвета провода проекта, который не используется ни одним проводом или потенциалом
 Deletes a work area	Удаляет рабочую область
 Deletes symbols, wires, texts and shapes	Удаляет символы, провода, тексты и графические элементы
 Depth in mm	Глубина в мм
@@ -248,7 +278,7 @@ Device tag of the end (both ends if missing)	Обозначение устрой
 Device tag of the fluid device, e.g. -QM1	Обозначение устройства гидропневматики, например -QM1
 Device tag of the group, e.g. -KH1	Обозначение устройства группы, например -KH1
 Device tag within the segment, e.g. -M1	Обозначение устройства в сегменте, например -M1
-Device tag, e.g. -K1	Обозначение устройства, например -K1
+Device tag, e.g. -K1; missing structure identifiers come from the page or a structure box at the point (-K1 on a page at +MP is +MP-K1)	Обозначение устройства, например -K1; недостающие идентификаторы структуры берутся с листа или из рамки структуры в этой точке (-K1 на листе с +MP становится +MP-K1)
 Device tag: the accessories that can still be added to its parts	Обозначение устройства: принадлежности, которые ещё можно добавить к его изделиям
 Device tags (text)	Обозначения устройств (текст)
 Device tags of the members in slot order, separated by commas or blanks	Обозначения устройств участников в порядке мест через запятую или пробел
@@ -259,6 +289,7 @@ Diameter of a hole at both ends (0: none)	Диаметр отверстия на
 Diameter of the conductors, mm (default 8)	Диаметр проводников, мм (по умолчанию 8)
 Diameter of the rod, mm (default 16)	Диаметр стержня, мм (по умолчанию 16)
 Direction of the stem: left, right, up or down (default: from the wires there)	Направление ножки: left, right, up или down (по умолчанию: по проводам в этой точке)
+Direction of view in degrees, clockwise on the plan: 0 looks along x	Направление взгляда в градусах, по часовой стрелке на плане: 0 смотрит вдоль x
 Distance between power and signal or fluid in mm	Расстояние между силовыми и сигнальными линиями или гидропневматикой в мм
 Distance from devices, rails and busbars in mm	Расстояние от устройств, реек и шин в мм
 Distance from row to row on a flat roof or freestanding in mm (0: free of shade in winter)	Расстояние между рядами на плоской крыше или у наземного поля в мм (0: без затенения зимой)
@@ -269,6 +300,7 @@ Distance in Y (mm)	Расстояние по Y (мм)
 Distance of devices to cable ducts	Расстояние от устройств до кабельных каналов
 Distance of devices to the plate edge	Расстояние от устройств до края панели
 Distance of the border from the paper edge in mm	Расстояние от рамки до края бумаги в мм
+Distance of the points of the calculation in mm; 0: by the size of the room	Расстояние между точками расчёта в mm; 0: по размеру помещения
 Distribute vertically (default horizontally)	Распределить по вертикали (по умолчанию по горизонтали)
 Distributes symbols, texts and graphics evenly between the first and the last one	Равномерно распределяет символы, тексты и графику между первым и последним
 Diversity factor of the loads (0: IEC 61439-1, table 101)	Коэффициент одновременности нагрузок (0: IEC 61439-1, таблица 101)
@@ -296,6 +328,7 @@ Edge length of the routing grid in mm	Длина ребра сетки прок�
 Edge the door is hinged at, seen from the front: left or right	Край, на котором навешена дверь, вид спереди: left или right
 Electrical device tags separated by commas or blanks (empty = remove the links)	Обозначения электрических устройств через запятую или пробел (пусто = удалить связи)
 Elements (Line, Rect, Text, Image) in mm from the top left corner of the title block area in an items array	Элементы (Line, Rect, Text, Image) в мм от левого верхнего угла области основной надписи в массиве items
+Emergency lighting: escape routes, open areas and high-risk task areas	Аварийное освещение: эвакуационные пути, открытые зоны и рабочие зоны повышенной опасности
 Enclosure (location, e.g. +CAB1)	Корпус (место установки, например +CAB1)
 Enclosure (location, e.g. +CAB1) whose settings change	Корпус (место установки, например +CAB1), настройки которого изменяются
 Enclosure climate and electrical sizing	Климат шкафа и электрический расчёт
@@ -313,9 +346,12 @@ Enclosures, panel items, accessories and panel macros	Корпуса, элеме
 End brackets and end plates from the tech data of the terminal parts	Концевые стопоры и торцевые пластины по техническим данным изделий клемм
 End holes from the bar end as a multiple of the width	Концевые отверстия от конца шины как кратное ширины
 End: device tag and connection point, e.g. -S1:14	Конец: обозначение устройства и точка подключения, например -S1:14
+Escape route: its id as calculate_emergency_lighting shows it	Эвакуационный путь: его id, как его показывает calculate_emergency_lighting
 Explain a page	Объяснить лист
 Explains the circuits and devices of a page	Объясняет цепи и устройства листа
 Exports the project in a format of list_exports; binary formats (dwg, jt) need an output file	Экспортирует проект в формат из list_exports; для двоичных форматов (dwg, jt) требуется выходной файл
+Fabric: the share of the light it lets through in all, 0 to 1	Ткань: доля света, которую она пропускает в целом, от 0 до 1
+Fabric: the share that is openings, where the light goes straight on, 0 up to the transmittance	Ткань: доля отверстий, где свет идёт прямо, от 0 до коэффициента пропускания
 Face the plane is parallel to: plate, left, right, rear, roof or bottom (a swing frame: plate)	Поверхность, которой плоскость параллельна: plate, left, right, rear, roof или bottom (поворотная рама: plate)
 Face: plate, door, left, right, rear, roof or bottom	Поверхность: plate, door, left, right, rear, roof или bottom
 Face: plate, door, left, right, rear, roof or bottom; door_left and door_right for the leaves of a double door; plane1, plane2, ... for the sheets of the mounting planes	Поверхность: plate, door, left, right, rear, roof или bottom; door_left и door_right для створок двустворчатой двери; plane1, plane2, ... для листов монтажных плоскостей
@@ -325,6 +361,7 @@ File to write (xlsx)	Записываемый файл (xlsx)
 Files cannot be written here: leave out the path to get the content	Здесь нельзя записывать файлы: не указывайте путь, чтобы получить содержимое
 Finds and replaces text in a column of all (filtered) rows; without find the column is filled with the replacement	Находит и заменяет текст в столбце всех (отфильтрованных) строк; без искомого текста столбец заполняется заменой
 Finds text in the whole project: pages, device tags, function texts, free texts, wire numbers, terminals, cables, parts, descriptions and the values of defined properties	Ищет текст во всём проекте: листы, обозначения устройств, тексты функций, свободные тексты, номера проводов, клеммы, кабели, изделия, описания и значения заданных свойств
+Finds the smallest regular field of luminaires of a part on the ceiling of a room that reaches the illuminance asked for, by calculating fields of rows and columns: the number of luminaires, the columns, the rows and their spacing (mm), the places in the floor plan of the room (x, z in mm) and what the room gets with them: the maintained illuminance on average and at the darkest point (lx), the uniformity, whether illuminance and uniformity are reached, the share of the luminous flux that is on the working plane and the power (W, W/m²). Luminaires on the walls stay and count. Changes nothing	Находит наименьшее правильное поле светильников изделия на потолке помещения, достигающее требуемой освещённости, расчётом полей из рядов и столбцов: число светильников, столбцы, ряды и их шаг (mm), места в плане помещения (x, z в mm) и что получает помещение с ними: поддерживаемую освещённость в среднем и в самой тёмной точке (lx), равномерность, достигаются ли освещённость и равномерность, долю светового потока, попадающую на рабочую плоскость, и мощность (W, W/m²). Светильники на стенах остаются и учитываются. Ничего не изменяет
 Finds the smallest standard size of an enclosure system that holds the layout and applies it	Находит наименьший стандартный размер системы корпусов, вмещающий компоновку, и применяет его
 Fingerprint of the message as shown by check	Отпечаток сообщения, как показывает check
 First address of the subnet, e.g. 192.168.0.0	Первый адрес подсети, например 192.168.0.0
@@ -362,6 +399,7 @@ Functional assignment (==) the box sets; empty = inherited	Функционал�
 Functional assignment (==) the region gives; empty = inherited	Функциональная принадлежность (==), задаваемая областью; пусто = наследуется
 Functional assignment aspect (==) of the page; the devices on the page move along	Аспект функциональной принадлежности (==) листа; устройства на листе перемещаются вместе с ним
 Functional assignment filter (==)	Фильтр функциональной принадлежности (==)
+Furniture: its id as list_lighting shows it	Мебель: её id, как его показывает list_lighting
 Further device tags of the loop, separated by commas or blanks	Другие обозначения устройств контура через запятую или пробел
 Further parameters of the export as name=value, separated by commas (see list_exports), e.g. harness=-WH1	Дополнительные параметры экспорта в виде имя=значение через запятую (см. list_exports), например harness=-WH1
 Fuse overview	Обзор предохранителей
@@ -375,8 +413,19 @@ Generates the multi-line schematic (power symbols, conductors, contactor coils) 
 Generates the program of the busbar machine: cuts, punched holes and bends	Создаёт программу станка для обработки шин: резы, пробитые отверстия и гибы
 Give a device tag or a part number	Укажите обозначение устройства или номер изделия
 Give either a page or a building and a level	Укажите либо страницу, либо здание и уровень
+Give the latitude and the longitude together	Задайте широту и долготу вместе
+Give the latitude and the longitude: the reference point of the plot has none	Задайте широту и долготу: у опорной точки участка их нет
+Give the month and the day together	Задайте месяц и день вместе
+Give the name and the text of the file, or remove	Задайте имя и текст файла или удалите
+Give the text of a weather file (epw), synthetic or remove	Задайте текст файла погоды (epw), synthetic или remove
+Give the window (id) or the room	Задайте окно (id) или помещение
 Give x and y or a symbol	Укажите x и y или символ
+Give x and z together	Задайте x и z вместе
+Give x and z with the number of one point: the point that is moved or the point a new one is added after	Задайте x и z с номером одной точки: точки, которая перемещается, или точки, после которой добавляется новая
 Gives a building a lightning protection system or changes it: its class, the number of its down conductors and the part of its conductors; air-termination conductors on the ridges and hips (a mesh on flat roofs), down conductors with test joints to the earth electrodes; or removes it	Даёт зданию молниезащиту или изменяет её: класс, число токоотводов и изделие проводников; молниеприёмные проводники на коньках и рёбрах (сетка на плоских крышах), токоотводы с контрольными соединениями к заземлителям; или удаляет её
+Gives a part of the project the light distribution of its manufacturer from the text of an EULUMDAT (.ldt) or IES (.ies) file, or takes it away; the lighting calculation uses it for every luminaire with this part	Назначает изделию проекта светораспределение его изготовителя из текста файла EULUMDAT (.ldt) или IES (.ies) или убирает его; расчёт освещения использует его для каждого светильника с этим изделием
+Gives a window in a wall or a roof window – or every window of a room – a blind for the daylight at a moment, or changes the one it has: a fabric with the share of the light it lets through and the share that is openings, or slats with their width, distance, tilt and reflectance, and how far it is lowered. A new blind is all the way down. The part of a window its blind covers lets the sun and the sky through only as the blind does and scatters the rest of what the blind passes into the room; the daylight factor is calculated without blinds	Назначает окну в стене или мансардному окну — или каждому окну помещения — жалюзи для дневного света в момент времени или изменяет имеющиеся: ткань с долей пропускаемого света и долей отверстий, или ламели с их шириной, расстоянием, наклоном и коэффициентом отражения, и насколько они опущены. Новые жалюзи опущены полностью. Часть окна, закрытая жалюзи, пропускает солнце и небо только так, как это делают жалюзи, и рассеивает остальное, что жалюзи пропускают в помещение; коэффициент естественной освещённости рассчитывается без жалюзи
+Gives the plot a year of weather for the daylight of the rooms over a year (calculate_daylight_year): the text of a weather file (EPW) with the radiation of the sun and of the sky in each of the 8760 hours of a year, or, where no file of the place is at hand, a year made up of clear, partly cloudy and overcast days at a latitude and a longitude, which is no weather of any place. The illuminance that half of the daylight hours of the year reach becomes that of the plot (set_daylight). Gives the daylight of the plot with the place of the year, its hours of sunshine and what it sends a plane on the ground	Задаёт участку год погоды для дневного света помещений за год (calculate_daylight_year): текст файла погоды (EPW) с излучением солнца и неба в каждый из 8760 часов года или, если файла места нет под рукой, год из ясных, переменно облачных и пасмурных дней при заданных широте и долготе, который не является погодой какого-либо места. Освещённость, которой достигает половина светлых часов года, становится освещённостью участка (set_daylight). Даёт дневной свет участка с местом года, его часы солнечного сияния и что он посылает на плоскость на земле
 Greatest distance of the conductor holders, mm (default 1000)	Наибольшее расстояние между держателями проводника, мм (по умолчанию 1000)
 Greatest distance of the roof hooks along a rail (freestanding: of the posts along a table) in mm	Наибольшее расстояние между кровельными крюками вдоль рейки (наземное поле: между стойками вдоль стола) в мм
 Grid size of the page in mm, one of the editor's grid sizes (View › Grid size), which the editor snaps to on it (schematic, overview and graphics pages only); 0: none of its own, the user's grid size applies	Шаг сетки листа в мм, один из шагов сетки редактора (Вид › Шаг сетки), к которому редактор привязывает на нём (только листы схем, обзорные и графические листы); 0: собственного нет, действует шаг сетки пользователя
@@ -384,12 +433,17 @@ Groups items into an assembly that is selected and moved together; without a nam
 Hands the programs of an enclosure off to production as a job: manifest and programs of all its faces and copper bars	Передаёт программы корпуса в производство как задание: манифест и программы всех его поверхностей и медных шин
 Has a divider between power and signal cables	Есть разделительная перегородка между силовыми и сигнальными кабелями
 Height above the floor in metres	Высота над полом в метрах
+Height above the floor in mm	Высота над полом в mm
 Height above the mounting plate in mm (default 50)	Высота над монтажной панелью в мм (по умолчанию 50)
 Height in mm	Высота в мм
 Height in mm without plinth; negative: unknown (wall mounted)	Высота в мм без цоколя; отрицательная: неизвестна (настенный монтаж)
+Height in mm; the image keeps its aspect ratio inside	Высота в мм; изображение сохраняет внутри свои пропорции
 Height in mm; the logo keeps its aspect ratio inside	Высота в мм; логотип сохраняет внутри свои пропорции
+Height of its lower edge above the floor in mm (0: it stands on the floor)	Высота его нижнего края над полом в mm (0: стоит на полу)
+Height of the eyes above the floor in mm: 1200 seated (the default), 1700 standing	Высота глаз над полом в mm: 1200 сидя (по умолчанию), 1700 стоя
 Height of the rod above the covering, mm (default 1500)	Высота стержня над кровлей, мм (по умолчанию 1500)
 Height of the test joints above the ground, mm (default 1000)	Высота контрольных соединений над землёй, мм (по умолчанию 1000)
+Height of the working plane above the floor in mm (default 750)	Высота рабочей плоскости над полом в mm (по умолчанию 750)
 Higher-level product aspect (-) of the page; the devices on the page move along	Аспект вышестоящего продукта (-) листа; устройства на листе перемещаются вместе с ним
 Highest actuator on the door above the floor (0: not checked)	Самый высокий орган управления на двери над полом (0: не проверяется)
 Highest air temperature at devices without data (0: not checked)	Максимальная температура воздуха у устройств без данных (0: не проверяется)
@@ -406,9 +460,12 @@ Hoses / pipes: length in m	Шланги / трубы: длина в м
 Hoses / pipes: medium (compressed_air, vacuum, hydraulic_oil, water, coolant, lubricant, gas, steam, product; empty = project default)	Шланги / трубы: среда (compressed_air, vacuum, hydraulic_oil, water, coolant, lubricant, gas, steam, product; пусто = по умолчанию для проекта)
 Hoses, fluid nets and groups, electro-fluid links and PCT loops	Шланги, гидропневматические сети и группы, электро-гидропневматические связи и контуры PCT
 How contact images are drawn: mirror (the contacts with their connection points, default) or cross (the cross references below a normally open and a normally closed contact)	Как рисуются зеркала контактов: mirror (контакты с их точками подключения, по умолчанию) или cross (перекрёстные ссылки под замыкающим и размыкающим контактом)
+How far it hangs below the ceiling in mm (0: on the ceiling)	Насколько он свисает ниже потолка в mm (0: на потолке)
+How far it is lowered from the upper edge of the window, 0 (up) to 1 (all the way down)	Насколько опущены от верхнего края окна, от 0 (вверх) до 1 (полностью вниз)
 Hyperlink (URL)	Гиперссылка (URL)
 IP address or bus address	IP-адрес или адрес на шине
 IT system with distributed neutral	Система IT с распределённой нейтралью
+Id of a piece of furniture the task area lies on: it takes its place, its size and its upper edge	Id предмета мебели, на котором лежит рабочая зона: она берёт его место, размер и верхнюю поверхность
 Id of a symbol on the page: the regions at its insertion point are listed	Id символа на листе: перечисляются области в его точке вставки
 Id of one terminal symbol (see get_strip): its level is set on that symbol alone, so terminals with the same designation on several levels can differ; a jumper belongs to the key of the terminal (designation@level)	Id одного символа клеммы (см. get_strip): ярус задаётся только на этом символе, так что клеммы с одним обозначением на нескольких ярусах могут различаться; перемычка принадлежит ключу клеммы (обозначение@ярус)
 Id of the cable, for cables that share the tag (old files)	Id кабеля для кабелей с одинаковым обозначением (старые файлы)
@@ -422,6 +479,11 @@ Identifier, e.g. A1 or CAB1	Идентификатор, например A1 ил
 Ids of interruption points	ID точек разрыва
 Ids of page items	Идентификаторы элементов листов
 Ids of symbols and connection symbols (default: all symbols of the page)	Id символов и символов соединений (по умолчанию: все символы страницы)
+Illuminance on the working plane the field is to reach, in lx; without: what the room asks for	Освещённость на рабочей плоскости, которой должно достигать поле, в lx; без указания: требуемая помещению
+Illuminance outside that half of the daylight hours of a year reach, in lx; 0: not known	Освещённость снаружи, которой достигает половина светлых часов года, в lx; 0: неизвестна
+Illuminance under the open, overcast sky in lx, above 0 (default 10000)	Освещённость под открытым пасмурным небом в lx, больше 0 (по умолчанию 10000)
+Illuminance under the open, overcast sky in lx; without: that of the plot	Освещённость под открытым пасмурным небом в lx; без указания: освещённость участка
+Imported EPLAN symbol key	Ключ импортированного символа EPLAN
 In front of the page name (default /)	Перед именем листа (по умолчанию /)
 Inner height in mm (0 = no limit)	Внутренняя высота в мм (0 = без ограничения)
 Inner radius as a multiple of the thickness	Внутренний радиус как кратное толщины
@@ -446,6 +508,7 @@ Item id	ID элемента
 Item id of the frame	Идентификатор элемента рамки
 Item ids	ID элементов
 Item numbers	Номера элементов
+Its name	Его имя
 Jumper number	Номер перемычки
 Jumper number (terminals with the same number are bridged); 0 removes it	Номер перемычки (клеммы с одинаковым номером соединены перемычкой); 0 удаляет его
 Keep the connections (default): attached wires stretch, moved wires stay on the connection points and wires they end at; false leaves them	Сохранять соединения (по умолчанию): присоединённые провода растягиваются, перемещаемые провода остаются на точках подключения и проводах, где они заканчиваются; false отсоединяет их
@@ -460,6 +523,7 @@ Keys of the routes, comma separated (all if missing)	Ключи трасс че�
 KiCad board: the content of its .kicad_pcb, whose outline gives the size of the part	Плата KiCad (содержимое файла .kicad_pcb): её контур задаёт размер изделия
 KiCad netlist of the board: the content of its .net export	Список цепей KiCad платы (содержимое файла .net)
 KiCad symbol library: the content of a .kicad_sym	Библиотека символов KiCad (содержимое файла .kicad_sym)
+Kind of furniture: desk, shelf, partition or machine	Вид мебели: desk, shelf, partition или machine
 Kind of library item a standard can hold: plot_frame, macro, page_template or plot_style_table	Вид элемента библиотеки, который может содержать стандарт: plot_frame, macro, page_template или plot_style_table
 Kind of library item as list_numbering_schemes names it, e.g. symbol, function_definition, part, plot_frame (the numbers of the macros of a macro library file: list_macros)	Вид элемента библиотеки, как его называет list_numbering_schemes, например, symbol, function_definition, part, plot_frame (номера макросов файла библиотеки макросов: list_macros)
 Kind: machining, punching or busbar	Тип: machining, punching или busbar
@@ -471,6 +535,8 @@ Language of the project texts and reports (a project language, default the sourc
 Language the project texts are written in, e.g. en	Язык, на котором написаны тексты проекта, например en
 Larger round holes are milled, mm	Круглые отверстия большего размера фрезеруются, мм
 Largest difference between hole and tool, mm	Максимальная разница между отверстием и инструментом, мм
+Latitude in degrees, north positive; give it with the longitude	Широта в градусах, север положителен; задайте её вместе с долготой
+Latitude of the year without a file in degrees, north positive; without: that of the plot (with the longitude)	Широта года без файла в градусах, север положителен; без указания: широта участка (вместе с долготой)
 Layer name	Имя слоя
 Layer to put it before; without it: at the end	Слой, перед которым его поставить; без него: в конец
 Layers not to print, separated by commas (* for all)	Слои, которые не печатать, через запятую (* для всех)
@@ -480,6 +546,7 @@ Layers to show, separated by commas (* for all)	Слои для показа, ч
 Leaves of a double door: their widths from the left, e.g. 275 + 525 (with left or right after a width for its hinge), or their number for leaves of equal width; empty or 1 for one leaf	Створки двустворчатой двери: их ширины слева, напр. 275 + 525 (с left или right после ширины для её петли), или их число для створок равной ширины; пусто или 1 для одной створки
 Left edge from the left end of the wall (seen from inside) in mm	Левый край от левого конца стены (вид изнутри), мм
 Left edge in mm	Левый край в мм
+Left edge in mm from the left of the title block area	Левый край в мм от левой границы области основной надписи
 Left edge in the coordinates of the face it is parallel to, mm	Левый край в координатах поверхности, которой она параллельна, мм
 Left edge on the face in mm	Левый край на поверхности в мм
 Left edge on the mounting plate in mm	Левый край на монтажной панели в мм
@@ -496,6 +563,9 @@ Library id or customer rule set name to no longer verify against	ID библио
 Library id or customer rule set name to verify against	ID библиотеки или имя набора правил заказчика, по которому выполняется проверка
 Library items	Элементы библиотеки
 Library the symbols are listed under (default: KiCad)	Библиотека, в которой перечисляются символы (по умолчанию: KiCad)
+Light transmittance of the glass, above 0 up to 1	Коэффициент пропускания света стеклом, больше 0 до 1
+Lighting of rooms: their use and the light it asks for, working plane and reflectances, the luminaires with their light distributions	Освещение помещений: их назначение и требуемый свет, рабочая плоскость и коэффициенты отражения, светильники с их светораспределениями
+Lighting: rooms and luminaires	Освещение: помещения и светильники
 Line in the source language	Строка на исходном языке
 Line-to-line voltage in V	Линейное напряжение в V
 Linked file, relative to the project folder or absolute	Связанный файл, относительно папки проекта или абсолютный
@@ -559,8 +629,10 @@ Lists the terminal strips with their number of terminals and length on the rail	
 Lists the terminations chosen for wire ends and the kinds there are	Перечисляет выбранные оконцевания концов проводов и доступные виды
 Lists the title blocks (built-in and the project's own) with their elements, the project default and the placeholders	Перечисляет основные надписи (встроенные и собственные проекта) с их элементами, надпись по умолчанию и заполнители
 Lists the translation dictionary of the project texts (source line and translations)	Выводит словарь переводов текстов проекта (исходная строка и переводы)
+Lists the uses a room can have for the lighting calculation, with the illuminance (lx), the uniformity and the limit of the glare rating (UGR) each asks for	Перечисляет назначения, которые помещение может иметь для расчёта освещения, с освещённостью (lx), равномерностью и пределом оценки блескости (UGR), которые требует каждое
 Lists the window macros placed on the pages (macro boxes) with macro, variant, placeholder values and number of items	Выводит список оконных макросов, размещённых на листах (рамки макросов), с макросом, вариантом, значениями заполнителей и числом элементов
 Lists what the circuit moves in the simulation: the motions of the project and those made for the cylinders of the fluid plan, with the devices that move them and their position switches	Выводит список того, что схема перемещает в симуляции: движения проекта и созданные для цилиндров схемы гидропневматики, с устройствами, которые их двигают, и их позиционными выключателями
+Lists what the lighting calculation knows of the rooms: use, required illuminance (lx), uniformity, working plane, reflectances, and the luminaires with their place in the floor plan of the room (x, z in mm), height above the floor, luminous flux (lm), power (W) and where their light distribution comes from (file, flux: only the luminous flux is known, none)	Перечисляет, что расчёт освещения знает о помещениях: назначение, требуемую освещённость (lx), равномерность, рабочую плоскость, коэффициенты отражения и светильники с их местом в плане помещения (x, z в mm), высотой над полом, световым потоком (lm), мощностью (W) и источником их светораспределения (file, flux: известен только световой поток, none)
 Lists where an accessory part fits in an enclosure: the free fields of a meter or distribution cabinet (part data Fields and Rows), the free openings of its side walls for a frame that joins enclosures (part data Opening and Side openings), the faces of the enclosure it is an accessory of, the devices whose part it fits	Перечисляет, куда принадлежность подходит в корпусе: свободные поля счётчикового или распределительного шкафа (данные изделия Fields и Rows), свободные проёмы в его боковых стенках для рамки, соединяющей шкафы (данные изделия Opening и Side openings), стороны корпуса, принадлежностью которого она является, устройства, к изделию которых она подходит
 Load losses of the transformer in W (0: typical)	Потери короткого замыкания трансформатора в W (0: типовые)
 Loads of the mains, load of each protective device, demand with the diversity factor, phase balance and power supply budgets	Нагрузки сети, нагрузка каждого защитного устройства, расчётная нагрузка с коэффициентом одновременности, симметрия фаз и баланс нагрузки блоков питания
@@ -570,6 +642,8 @@ Location (+) the region gives; empty = inherited	Местоположение (+
 Location aspect (+) of the page; the devices on the page move along	Аспект места установки (+) листа; устройства на листе перемещаются вместе с ним
 Location filter (+)	Фильтр места установки (+)
 Location or device tag	Обозначение места установки или устройства
+Longitude in degrees, east positive	Долгота в градусах, восток положителен
+Longitude of the year without a file in degrees, east positive	Долгота года без файла в градусах, восток положителен
 Loop number	Номер контура
 Loop number, e.g. 101	Номер контура, например 101
 Lowest actuator on the door above the floor	Самый низкий орган управления на двери над полом
@@ -578,6 +652,8 @@ Lowest device above the floor	Самое низкое устройство на�
 Lowest inside temperature in °C	Минимальная внутренняя температура в °C
 Lowest line-to-earth fault current at the supply in kA (0: from ik_max)	Наименьший ток замыкания фаза – земля на вводе питания в kA (0: из ik_max)
 Lowest terminal above the floor	Самая низкая клемма над полом
+Luminaire: its item as list_lighting shows it	Светильник: его позиция, как её показывает list_lighting
+Luminous flux in lm that an emergency unit of this luminaire gives in emergency operation, whatever its part says; 0: as its part says	Световой поток в lm, который даёт аварийный блок этого светильника в аварийном режиме, независимо от его изделия; 0: как у его изделия
 Machine id (default: the busbar machine)	ID станка (по умолчанию: станок для обработки шин)
 Machine id (default: the machine of the face)	ID станка (по умолчанию: станок поверхности)
 Machine id (snake_case)	ID станка (snake_case)
@@ -586,6 +662,7 @@ Machine of that face (empty: the sheet machine)	Станок этой повер
 Machine of the copper bars	Станок для медных шин
 Machine of the sheet metal faces	Станок для листовых поверхностей
 Machine {} is in use	Станок {} используется
+Maintenance factor: the share of the light that is left with aged lamps and dirty surfaces, above 0 up to 1 (default 0.8)	Коэффициент эксплуатации: доля света, остающаяся при состарившихся лампах и загрязнённых поверхностях, больше 0 до 1 (по умолчанию 0.8)
 Makes pages or page items content of a project option	Делает листы или элементы листов содержимым опции проекта
 Makes the wires at the pins of a plug cores of a flat (ribbon) cable: pin n takes core n, as on IDC connectors	Делает провода на контактах разъёма жилами плоского кабеля (шлейфа): контакт n получает жилу n, как у разъёмов IDC
 Manufacturer to prefer	Предпочитаемый производитель
@@ -603,6 +680,8 @@ Middle of the PV array in the floor plan of the building (freestanding: in the p
 Milling feed, mm/min	Подача при фрезеровании, мм/мин
 Mirror the symbol	Отразить символ
 Modification time of the linked file, seconds since 1970	Время изменения связанного файла, секунды с 1970 года
+Month of the moment the daylight is shown at, 1 to 12; give it with the day	Месяц момента, для которого показан дневной свет, от 1 до 12; задайте его вместе с днём
+Month, 1 to 12; give it with the day	Месяц, от 1 до 12; задайте его вместе с днём
 Motions of the simulation	Движения симуляции
 Mounting height above the floor in mm (default: that of the part)	Высота монтажа над полом в mm (по умолчанию: из изделия)
 Mounting plane: its name or its number in the cabinet (1 is the first)	Монтажная плоскость: её имя или номер в шкафу (1 — первая)
@@ -612,6 +691,7 @@ Moves a column of a labeling scheme before another column; the order is the one 
 Moves a control point of the route of a wire, cable or tube; the routing reports an error where the route cannot be led through it	Перемещает опорную точку трассы провода, кабеля или трубки; прокладка сообщает об ошибке, если трассу нельзя провести через неё
 Moves a core of a cable before another core; wires keep their cores	Перемещает жилу кабеля перед другой жилой; провода сохраняют свои жилы
 Moves a layer before another layer; the order is the one of the layer list	Перемещает слой перед другим слоем; порядок — это порядок списка слоёв
+Moves a luminaire on the ceiling of a room on the floor plan, hangs it below the ceiling or turns it: the plane C0 of its light distribution turns with it	Перемещает светильник на потолке помещения по плану этажа, подвешивает его ниже потолка или поворачивает: плоскость C0 его светораспределения поворачивается вместе с ним
 Moves a pin of a plug before another pin; nothing is renumbered	Перемещает контакт штекера перед другим контактом; ничего не перенумеровывается
 Moves a shown column of a report form before another shown column; hidden columns stay hidden	Перемещает показанный столбец формы отчёта перед другим показанным столбцом; скрытые столбцы остаются скрытыми
 Moves a structure identifier among the identifiers of its level, or a code of a page aspect among the codes; nothing is renumbered	Перемещает идентификатор структуры среди идентификаторов его уровня или код аспекта листа среди кодов; ничего не перенумеровывается
@@ -619,9 +699,12 @@ Moves a terminal before another terminal of its strip; in a strip with levels on
 Moves an air-termination rod, changes its height, renames or removes it	Перемещает молниеприёмный стержень, изменяет его высоту, переименовывает или удаляет его
 Moves an enclosure or a room in the order of the tree of enclosures and rooms: before or after another one (a bayed enclosure within its line-up, bayed again, or with its line-up; a room among the rooms, onto the level of the other one)	Перемещает корпус или помещение в порядке дерева корпусов и помещений: до или после другого (корпус в ряду — внутри ряда с новой стыковкой или вместе с рядом; помещение — среди помещений, на уровень другого)
 Moves one end of a wire: it leaves what it is connected to and connects to what it meets; the wire stays square	Перемещает один конец провода: он отсоединяется от того, к чему подключён, и подключается к тому, чего касается; провод остаётся прямоугольным
+Moves or turns an observer of a room, or changes its name or the height of its eyes	Перемещает или поворачивает наблюдателя помещения или изменяет его имя или высоту глаз
 Moves symbols, wires and texts; connected wire ends follow	Перемещает символы, провода и тексты; подключённые концы проводов следуют за ними
 Moves the page before this page of its section (or of the section given)	Перемещает лист перед этим листом его раздела (или указанного раздела)
-Moves the section before this section of its parent (or of the parent given); the numbers keep counting in order	Перемещает раздел перед этим разделом его родительского раздела (или указанного); номера идут по порядку
+Moves the section before this section of its parent (or of the parent given); it keeps its number unless that number is taken there (renumber with renumber_pages sections)	Перемещает раздел перед этим разделом его родительского раздела (или указанного); раздел сохраняет свой номер, если он там не занят (перенумерация: renumber_pages sections)
+Moves, turns or resizes a piece of furniture of a room, lifts it off the floor (a shelf on a wall) or changes its name or its reflectance	Перемещает, поворачивает или изменяет размер предмета мебели помещения, поднимает его над полом (полка на стене) или изменяет его имя или коэффициент отражения
+Moves, turns or resizes a task area of a room, or changes its name, its height, its use or the values it has to reach	Перемещает, поворачивает или изменяет размер рабочей зоны помещения или изменяет её имя, высоту, назначение или требуемые значения
 Nailboard layout of a harness: the branches from the common node to the connectors with length, direction, bundle diameter and pins, and the drawing scale	Компоновка плаза жгута: ответвления от общего узла к разъёмам с длиной, направлением, диаметром пучка и контактами, а также масштаб чертежа
 Name (default E1, E2, …)	Имя (по умолчанию E1, E2, …)
 Name (default F1, F2, …)	Имя (по умолчанию F1, F2, …)
@@ -632,6 +715,7 @@ Name of the assembly	Имя сборки
 Name of the bar, e.g. L1 -Q1	Имя шины, например L1 -Q1
 Name of the check	Имя проверки
 Name of the customer rule set to remove	Имя удаляемого набора правил заказчика
+Name of the file with its extension (.ldt or .ies)	Имя файла с расширением (.ldt или .ies)
 Name of the frame	Имя рамки
 Name of the machine	Имя станка
 Name of the main earthing terminal	Имя главной заземляющей шины
@@ -652,6 +736,7 @@ Name of the work area	Имя рабочей области
 Name or id; the tag for places	Имя или идентификатор; для размещений – обозначение
 Name placed by hand: X offset from the insertion point in mm	Имя размещено вручную: смещение по X от точки вставки в мм
 Name placed by hand: Y offset from the insertion point in mm	Имя размещено вручную: смещение по Y от точки вставки в мм
+Name, e.g. light blue	Название, например голубой
 Name, e.g. the location +M1	Имя, например место установки +M1
 Name, parameters, formulas and page conditions of a project template	Имя, параметры, формулы и условия листов шаблона проекта
 Name: rotation in degrees counter-clockwise (90 reads from bottom to top); without offsets, 90 or 270 on a vertical point lays it along the conductor, another angle turns it about its anchor	Имя: поворот в градусах против часовой стрелки (90 читается снизу вверх); без смещений 90 или 270 у вертикальной точки размещает текст вдоль проводника, другой угол поворачивает его вокруг якоря
@@ -679,7 +764,8 @@ No entry for {} and {}	Нет записи для {} и {}
 No freestanding PV array {}	Нет наземного фотоэлектрического поля {}
 No hose {}	Нет шланга {}
 No identifier {} in the project	В проекте нет идентификатора {}
-No item {}	Нет элемента {}
+No kind of blind is \"{}\": fabric or slats	Вида жалюзи \"{}\" не бывает: ткань или ламели
+No luminaire is item {}	Светильника с позицией {} нет
 No motion named {}	Нет движения с именем {}
 No page template named {}	Нет шаблона листа с именем {}
 No panel item with id {}	Нет элемента компоновки с идентификатором {}
@@ -693,6 +779,7 @@ No routing path or reservation {}	Нет пути прокладки или ре
 No rule for {} and {}	Нет правила для {} и {}
 No rule library or rule set {}	Нет библиотеки правил или набора правил {}
 No safety function {}	Нет функции безопасности {}
+No sky is \"{}\": clear, partly_cloudy or overcast	Неба \"{}\" не бывает: clear, partly_cloudy или overcast
 No source {}	Нет источника {}
 No standard of the project has {} {}	Ни в одном стандарте проекта нет {} {}
 No standard size of {} holds the layout of {}	Ни один стандартный размер {} не вмещает компоновку {}
@@ -700,6 +787,7 @@ No text with id {}	Нет текста с идентификатором {}
 No three wires meet at {} / {} mm: give the direction of the stem	В точке {} / {} мм не сходятся три провода: укажите направление ножки
 No transformer: set {} first	Нет трансформатора: сначала задайте {}
 No wire at {} / {} mm	В точке {} / {} мм нет провода
+No wire colour code {} in the project	В проекте нет кода цвета провода {}
 No work area named {}	Нет рабочей области с именем {}
 No {} {} is pinned	{} {} не закреплён
 Node name or id	Имя или идентификатор узла
@@ -722,12 +810,16 @@ Number of indexed values (0 = a single value)	Число индексирова�
 Number of rows	Число строк
 Number of the control point along the route, from 1	Номер опорной точки вдоль трассы, начиная с 1
 Number of the control point along the route, from 1 (all if missing)	Номер опорной точки вдоль трассы, начиная с 1 (все, если не указан)
+Number of the point after which a new point at x, z is added	Номер точки, после которой добавляется новая точка в x, z
+Number of the point that goes to x, z (1: the start)	Номер точки, которая переходит в x, z (1: начало)
+Number of the point that is taken out	Номер точки, которая удаляется
 Numbering schemes of the library items and the shipped items in number order	Схемы нумерации элементов библиотеки и поставляемые элементы в порядке номеров
 Numbers the pages with a start value and step; released pages keep their name	Нумерует листы с начальным значением и шагом; выпущенные листы сохраняют своё имя
 Numbers the terminals of a strip 1 … n in strip order; non-numeric designations such as PE stay	Нумерует клеммы колодки 1 … n в порядке колодки; нечисловые обозначения, например PE, сохраняются
 Numbers the wires by the numbering scheme of the project	Нумерует провода по схеме нумерации проекта
 OPTION=value, OPTION!=value, OPTION=a|b joined by & (empty: always)	OPTION=значение, OPTION!=значение, OPTION=a|b, объединённые через & (пусто: всегда)
 Objects of the open project repeat an id: repair them first (Verify project, check_project_data with repair)	Объекты открытого проекта повторяют идентификатор: сначала исправьте их (Проверить проект, check_project_data с repair)
+Observer: its id as list_lighting shows it	Наблюдатель: его id, как его показывает list_lighting
 Offset from the symbol position in mm (default: below the symbol)	Смещение от позиции символа в мм (по умолчанию: под символом)
 Offset of the cable tag shown at the wire from its automatic place, one point [dx, dy] in mm (no point = automatic)	Смещение обозначения кабеля у провода от его автоматического места, одна точка [dx, dy] в мм (без точки = автоматически)
 Offset of the core designation from its automatic place, one point [dx, dy] in mm (no point = automatic)	Смещение обозначения жилы от его автоматического места, одна точка [dx, dy] в мм (без точки = автоматически)
@@ -740,6 +832,7 @@ Only for pages of this type: schematic, cover, report, mounting, overview, graph
 Only for this kind of library item (e.g. plot_frame): general alone gives it General alone, an empty order takes it back to the project's list	Только для этого вида элементов библиотеки (напр. plot_frame): только general даёт ему только General, пустой порядок возвращает его к списку проекта
 Only lines without a translation into this language	Только строки без перевода на этот язык
 Only list the new tags, change nothing	Только вывести новые обозначения, ничего не изменять
+Only meters and generic functions declare pairs of connection points the current passes through	Только измерительные приборы и общие функции задают пары точек подключения, через которые проходит ток
 Only schematic, overview and graphics pages keep a grid size	Шаг сетки сохраняют только листы схем, обзорные и графические листы
 Only shows the package, no job is recorded	Только показывает пакет, задание не создаётся
 Only shows what would change	Только показывает, что изменится
@@ -773,10 +866,13 @@ Other main functions (motor protection switches, circuit breakers …) draw a co
 Outer diameter in mm, 0 = estimated	Наружный диаметр в мм, 0 = оценивается
 Outer lengths of the straight segments, mm, e.g. 200, 150, 300	Наружные длины прямых участков, мм, например 200, 150, 300
 Outlines on a page whose objects take their structure identifiers and property values	Контуры на странице, объекты внутри которых получают обозначения структуры и значения свойств
+Over a year the blinds of the room stay as they are set; without: they are lowered so in the hours in which the sun shines on the working plane, and raised in the others	За год жалюзи помещения остаются, как заданы; без указания: они опускаются так в часы, когда солнце светит на рабочую плоскость, и поднимаются в остальные
 Overlap of nibbling hits (0 … 0.9)	Перекрытие ударов высечки (0 … 0.9)
 PCT loop {} already exists	Контур КИПиА {} уже существует
 PLC hardware: stations, cards, bus systems and port connections	Аппаратная часть ПЛК: станции, платы, шинные системы и соединения портов
 PLC program of the simulation	Программа ПЛК для симуляции
+PNG or JPEG file kept in the title block (default: the project logo)	Файл PNG или JPEG, хранящийся в основной надписи (по умолчанию: логотип проекта)
+PNG or JPEG file of the project logo (cover page, title blocks); empty removes it	Файл PNG или JPEG логотипа проекта (титульный лист, основные надписи); пустое значение удаляет его
 PV arrays on roofs are mounted parallel, tilted or east_west	Фотоэлектрические поля на крышах монтируются parallel, tilted или east_west
 Page (svg: required, dxf, dwg: default all pages)	Лист (svg: обязательно, dxf, dwg: по умолчанию все листы)
 Page macro name	Имя макроса листа
@@ -794,6 +890,7 @@ Paper height in mm (custom paper)	Высота бумаги в мм (польз�
 Paper width in mm (custom paper)	Ширина бумаги в мм (пользовательский формат)
 Parameters of the prompt	Параметры промпта
 Part lifecycle	Жизненный цикл изделия
+Part number of a luminaire for the ceiling	Номер изделия светильника для потолка
 Part number of the accessory	Номер изделия принадлежности
 Part number of the base	Номер изделия основания
 Part number of the cable	Номер изделия кабеля
@@ -815,6 +912,7 @@ Part {} has no function with a symbol	У изделия {} нет функции
 Parts phased out or discontinued	Изделия, снимаемые или снятые с производства
 Pass ids or pages	Укажите идентификаторы или листы
 Path function text: function text of the functions in its column that have none	Текст функции пути: текст функции для функций в его столбце, у которых нет собственного
+People cross the room without a marked route: its floor has to keep 0.5 lx in emergency operation	Люди пересекают помещение без размеченного пути: его пол должен сохранять 0.5 lx в аварийном режиме
 Pin designation	Обозначение контакта
 Pin designation to put it before; without it: at the end	Обозначение контакта, перед которым его поставить; без него: в конец
 Pins a library item to a standard of its kind's list, so that its key resolves from there whatever stands in front of it	Закрепляет элемент библиотеки за стандартом из списка его вида, чтобы его ключ находился там независимо от того, что стоит перед ним
@@ -892,10 +990,15 @@ Property key	Ключ свойства
 Property keys and values, e.g. {\"device.rated_power\": \"5.5\"}	Ключи и значения свойств, например {\"device.rated_power\": \"5.5\"}
 Property values the objects inside take while they have none of their own (properties defined with inherit_from_region), e.g. {\"user.zone\": \"Z1\"}; an empty value removes one	Значения свойств, которые получают объекты внутри, пока у них нет собственных (свойства, определённые с inherit_from_region), например {\"user.zone\": \"Z1\"}; пустое значение удаляет запись
 Property {} is not inherited from regions	Свойство {} не наследуется от областей
+Property {} needs a text or a number	Свойству {} нужен текст или число
 Put in front of the numbers, e.g. W	Ставится перед номерами, например W
 Puts a device of the schematic into an enclosure (on the mounting plate, on a rail there, or on the door): its size from its part, snapped onto a rail it fits; placed elsewhere before, it moves	Помещает устройство схемы в шкаф (на монтажную панель, на рейку на ней или на дверь): его размер по изделию, защёлкнуто на подходящую рейку; размещённое ранее в другом месте перемещается
 Puts a drawing of another trade, given as DXF text, under a page or a level as a reference drawing (the tool add_reference_drawing reads it from a DXF or DWG file)	Помещает чертёж другой специальности, заданный как текст DXF, под страницу или уровень как опорный чертёж (инструмент add_reference_drawing читает его из файла DXF или DWG)
+Puts a piece of furniture into a room for the lighting calculation: a box that shades the light and reflects it (desk, shelf, partition, machine), with the size of its kind unless another is given; list_lighting shows the furniture of a room	Ставит в помещение предмет мебели для расчёта освещения: короб, который затеняет свет и отражает его (desk, shelf, partition, machine), с размером его вида, если не задан другой; list_lighting показывает мебель помещения
 Puts a socket outlet, switch, light, heating element, junction box or device connection box for a protective device into a room at a point of the plant (a ceiling light on the ceiling there, anything else on the nearest wall at its mounting height; outside the room on the outside of its nearest wall) and into the schematic: a new device on the installation page of the circuit with a cable from the device before it or from the device given; without a protective device only into the room (data and antenna outlets, smoke alarms)	Помещает розетку, выключатель, светильник, нагревательный элемент, распределительную коробку или коробку для подключения прибора для защитного устройства в помещение в точке установки (потолочный светильник там на потолок, всё остальное на ближайшую стену на его высоте монтажа; вне помещения на внешнюю сторону его ближайшей стены) и в схему: новое устройство на странице электроустановки цепи с кабелем от предыдущего устройства или от указанного устройства; без защитного устройства только в помещение (розетки передачи данных и антенные, дымовые извещатели)
+Puts an observer into a room: someone whose glare from the luminaires is rated (UGR), at a place, with the height of the eyes and a direction of view; a room without observers is rated at assumed seats on a grid that look along both axes of the room	Ставит в помещение наблюдателя: того, чья блескость от светильников оценивается (UGR), в месте, с высотой глаз и направлением взгляда; помещение без наблюдателей оценивается на предполагаемых местах на сетке, которые смотрят вдоль обеих осей помещения
+Puts the smallest regular field of luminaires of a part that reaches the illuminance asked for (see estimate_luminaires) on the ceiling of a room, in place of the luminaires that hang there; gives the field and the items placed	Ставит на потолок помещения вместо висящих там светильников наименьшее правильное поле светильников изделия, достигающее требуемой освещённости (см. estimate_luminaires); выдаёт поле и размещённые позиции
+Quantity (default 1)	Количество (по умолчанию 1)
 Quantity per end (default 1)	Количество на конец (по умолчанию 1)
 R/X ratio of the supply impedance	Отношение R/X полного сопротивления сети
 Rack number	Номер стойки
@@ -905,7 +1008,12 @@ Rated current of the supply in A (0: not limited)	Номинальный ток 
 Rated power of the transformer feeding the supply in kVA (0: none, the short-circuit currents are given)	Номинальная мощность трансформатора, питающего сеть, в kVA (0: нет, токи короткого замыкания заданы)
 Rear left corner of the line-up in mm, to the right	Задний левый угол ряда корпусов в мм, вправо
 Rear left corner of the line-up in mm, towards the front	Задний левый угол ряда корпусов в мм, вперёд
+Redoes the last undone change	Повторяет последнее отменённое изменение
 Reference drawing: its id, or its name if no other has it	Опорный чертёж: его id или его имя, если его нет у другого
+Reflectance of its surfaces, 0 to 1	Коэффициент отражения его поверхностей, от 0 до 1
+Reflectance of the ceiling, 0 to 1 (default 0.7)	Коэффициент отражения потолка, от 0 до 1 (по умолчанию 0.7)
+Reflectance of the floor, 0 to 1 (default 0.2)	Коэффициент отражения пола, от 0 до 1 (по умолчанию 0.2)
+Reflectance of the walls, 0 to 1 (default 0.5)	Коэффициент отражения стен, от 0 до 1 (по умолчанию 0.5)
 Region type: structure_box (default), device_box, macro_box, mounting_panel or a key of your own; for now it only groups regions for the overlap check, every type gives structure identifiers like a structure box	Тип области: structure_box (по умолчанию), device_box, macro_box, mounting_panel или собственный ключ; пока он только группирует области для проверки перекрытий, каждый тип задаёт обозначения структуры как рамка структуры
 Regions	Области
 Relative humidity of the ambient air in % (0: no condensation check)	Относительная влажность окружающего воздуха в % (0: без проверки конденсации)
@@ -915,6 +1023,7 @@ Remote I/O: station of the controller	Распределённый ввод-вы
 Remove the air-termination rod	Удалить молниеприёмный стержень
 Remove the earth electrode	Удалить заземлитель
 Remove the entry of upstream and downstream	Удалить запись для upstream и downstream
+Remove the parts assigned so far	Удалить ранее назначенные изделия
 Remove the profile	Удалить профиль
 Remove the scheme from the project	Удалить схему из проекта
 Remove unused definitions (default: false)	Удалить неиспользуемые определения (по умолчанию: false)
@@ -954,6 +1063,9 @@ Replaces the drawing of a reference drawing by a new revision given as DXF text:
 Report blocks and report schemes	Блоки отчётов и схемы отчётов
 Report name as shown by list_reports	Имя отчёта, как показывает list_reports
 Report scheme: its filter, sort order and columns	Схема отчёта: её фильтр, порядок сортировки и столбцы
+Required illuminance on the task area in lx; 0: that of its use or of the room	Требуемая освещённость на рабочей зоне в lx; 0: как у её назначения или помещения
+Required illuminance on the working plane in lx; 0: that of the use	Требуемая освещённость на рабочей плоскости в lx; 0: как у назначения
+Required uniformity (smallest over average illuminance), 0 to 1; 0: that of the use	Требуемая равномерность (наименьшая к средней освещённости), от 0 до 1; 0: как у назначения
 Reserves space over the mounting plate: kept free of routes, or for one class only	Резервирует пространство над монтажной панелью: свободное от трасс или только для одного класса
 Resolves a clash of client numbers before a merge: when the other side of the merge took the client number of this working copy too, this copy takes a new number and renumbers its objects and custom properties the merge base does not have, with every reference to them; the number given up is recorded on this computer, so that the programs still working as it stop saving (not for split projects); the result lists the ids that changed (resolve_client_clash of the command line reads both sides from git)	Разрешает конфликт номеров клиентов перед слиянием: если другая сторона тоже взяла номер клиента этой рабочей копии, эта копия берёт новый номер и перенумеровывает свои объекты и пользовательские свойства, которых нет в базе слияния, со всеми ссылками на них; отданный номер отмечается на этом компьютере, чтобы программы, ещё работающие с ним, перестали сохранять (не для разделённых проектов); результат перечисляет изменённые ID (resolve_client_clash командной строки читает обе стороны из git)
 Rest (mm)	Остаток (мм)
@@ -965,7 +1077,10 @@ Right side bayed (no side panel)	Правая сторона пристыков�
 Ring: depth below the ground level, rod: depth of its top, mm (default 500)	Кольцевой: глубина под землёй, вертикальный: глубина верхнего конца, мм (по умолчанию 500)
 Rod: its diameter (default 20), foundation and ring: of a round wire, 0 for a flat strip, mm	Вертикальный заземлитель: его диаметр (по умолчанию 20), фундаментный и кольцевой: круглого провода, 0 для полосы, мм
 Roof: its name; without building and roof: a freestanding array on the plot	Крыша: её имя; без здания и крыши: наземное поле на участке
+Room (location, e.g. +ROOM1): every window of it that looks to the sky, in place of one window	Помещение (место установки, напр. +ROOM1): каждое его окно на небо вместо одного окна
+Room the route begins in (location, e.g. +ROOM1): the route goes on its level	Помещение, в котором начинается путь (место установки, напр. +ROOM1): путь идёт на его уровне
 Room {} exists already	Помещение {} уже существует
+Room {} stands on no level of a building: an escape route belongs to a level	Помещение {} не стоит ни на одном уровне здания: эвакуационный путь относится к уровню
 Rotation in degrees clockwise: 0, 90, 180 or 270	Поворот в градусах по часовой стрелке: 0, 90, 180 или 270
 Rotation in degrees, counter-clockwise (90 reads from bottom to top)	Поворот в градусах против часовой стрелки (при 90 текст читается снизу вверх)
 Route the connections of moved items anew: shortest way with the fewest bends and crossings	Прокладывать соединения перемещённых элементов заново: кратчайший путь с наименьшим числом изгибов и пересечений
@@ -1001,9 +1116,11 @@ Sets property values of an object; an empty value removes it	Задаёт зна
 Sets the aspects the pages use	Задаёт аспекты, используемые листами
 Sets the code new devices of a letter-code class get (e.g. relay KF, contactor QA); the scheme becomes the project's own, starting with the codes of the one chosen before, and a project template passes it on	Задаёт код, который получают новые устройства класса буквенного кода (напр. реле KF, контактор QA); система становится собственной системой проекта, начиная с кодов выбранной ранее, и шаблон проекта передаёт её дальше
 Sets the collision class of a panel item (empty: automatic)	Задаёт класс коллизий элемента компоновки (пусто: автоматически)
+Sets the daylight of the plot for the lighting calculation: the illuminance under the open, overcast sky at which the rooms are calculated with their luminaires and the daylight together, and the illuminance outside that half of the daylight hours of a year reach at the place. With the second, a room whose use asks for daylight asks for the daylight factor that gives 300 lx at it; gives both values and that daylight factor	Задаёт дневной свет участка для расчёта освещения: освещённость под открытым пасмурным небом, при которой помещения рассчитываются со светильниками и дневным светом вместе, и освещённость снаружи, которой достигает половина светлых часов года в этом месте. С вторым помещение, назначение которого требует дневного света, требует коэффициент естественной освещённости, дающий при ней 300 lx; выдаёт оба значения и этот коэффициент естественной освещённости
 Sets the defaults of hoses that do not set their own values, and the hose number prefix	Задаёт значения по умолчанию для шлангов без собственных значений и префикс номеров шлангов
 Sets the distance between two collision classes or lets them overlap; replaces the rule of the same classes	Задаёт расстояние между двумя классами коллизий или разрешает их перекрытие; заменяет правило для тех же классов
 Sets the field route definition of a cable: nodes it must pass and segments it must not use	Задаёт полевую трассу кабеля: узлы, через которые он должен пройти, и участки, которые нельзя использовать
+Sets the glass of a window in a wall or of a roof window for the daylight calculation: the share of the light it lets through and the share of the opening its frame takes; without them the window has what its part says (technical data \"Light transmittance\", \"Frame share\") or 0.7 and 0.3	Задаёт стекло окна в стене или мансардного окна для расчёта дневного света: долю пропускаемого света и долю проёма, которую занимает рама; без них у окна то, что указывает его изделие (технические данные «Коэффициент пропускания света», «Доля рамы») или 0.7 и 0.3
 Sets the height of the enclosure's bottom above the floor (heights of devices, terminals and actuators are checked)	Задаёт высоту нижнего края корпуса над полом (проверяются высоты устройств, клемм и органов управления)
 Sets the level (multi-level terminals) or jumper number of a terminal	Задаёт ярус (многоярусные клеммы) или номер перемычки клеммы
 Sets the levels of the page tree (navigator, PDF bookmarks, table of contents, sorting) and what page numbers count in	Задаёт уровни дерева листов (навигатор, закладки PDF, содержание, сортировка) и то, в пределах чего считаются номера листов
@@ -1019,10 +1136,13 @@ Sets the standards of the project in their order; General always comes last and 
 Sets the title block of all pages that do not choose one, or of the pages of one type	Задаёт основную надпись всех листов, которые не выбирают свою, или листов одного типа
 Sets the translation of a line of the project texts (empty removes it)	Задаёт перевод строки текстов проекта (пустое значение удаляет его)
 Sets the wire colour and cross-section of nets without a defined potential (empty = none)	Задаёт цвет и сечение проводов цепей без определённого потенциала (пусто = нет)
+Sets what stands between the section and the page number in page names (C.1, C1, C-1); the names of the pages follow	Задаёт, что стоит в именах листов между разделом и номером листа (C.1, C1, C-1); имена листов меняются вместе с этим
+Sets what the lighting calculation knows of a room: its use or a required illuminance, the working plane, the reflectances of ceiling, walls and floor and the maintenance factor	Задаёт, что расчёт освещения знает о помещении: его назначение или требуемую освещённость, рабочую плоскость, коэффициенты отражения потолка, стен и пола и коэффициент эксплуатации
 Sets whether a cable that leaves an enclosure and finds no free gland gets one of its size: in the roof for a device in the room, in the bottom for the field or a cabinet hanging on the wall (on by default)	Задаёт, получает ли кабель, выходящий из шкафа и не находящий свободного ввода, ввод своего размера: в крыше для устройства в помещении, в днище для поля или шкафа, висящего на стене (по умолчанию включено)
 Settings levels	Уровни настроек
 Settings of the project resolved through the program default, company, workstation, user and project levels	Настройки проекта, определяемые уровнями: значение программы по умолчанию, компания, рабочее место, пользователь и проект
 Share of the capacity kept free in percent	Доля ёмкости, оставляемая свободной, в процентах
+Share of the opening that frame and bars take, 0 to less than 1	Доля проёма, которую занимают рама и переплёты, от 0 до менее 1
 Shield connected at: both, first, second or none	Экран подключён на: both, first, second или none
 Shift downwards in mm	Сдвиг вниз в мм
 Shift to the right in mm	Сдвиг вправо в мм
@@ -1037,6 +1157,7 @@ Show as \"Name: value\"	Показывать как «Имя: значение»
 Show the content	Показать содержимое
 Shows a property as a text beside a symbol	Показывает свойство в виде текста рядом с символом
 Shows a setting, the level it resolves from and the value at each level	Показывает настройку, уровень, из которого она берётся, и значение на каждом уровне
+Shows a table (devices, connections, terminals, cables, plugs, PLC, pages or parts) with its rows; the key of a row is used to change it	Показывает таблицу (устройства, соединения, клеммы, кабели, штекеры, ПЛК, листы или изделия) с её строками; ключ строки служит для её изменения
 Shows a terminal strip: terminals in strip order with level, jumper and targets, the blocks on the rail and the jumpers	Показывает клеммную колодку: клеммы в порядке колодки с ярусом, перемычкой и целями, блоки на рейке и перемычки
 Shows how wires cross and connect on the pages and whether moving items routes their connections anew, and changes those given	Показывает, как провода пересекаются и соединяются на страницах и прокладываются ли соединения перемещённых элементов заново, и изменяет заданные значения
 Shows or changes the machining strategy and which machine makes which face	Показывает или изменяет стратегию обработки и то, какой станок обрабатывает какую поверхность
@@ -1049,6 +1170,7 @@ Shows the mating face of a plug: pin layout of its part, the position of each pi
 Shows the open project as a template: name, parameters, formulas with their values at the defaults, the pages with a condition and the mistakes	Показывает открытый проект как шаблон: имя, параметры, формулы с их значениями при значениях по умолчанию, листы с условием и ошибки
 Shows the options and rules of the configurator	Показывает параметры и правила конфигуратора
 Shows the pins of a plug in plug order: what is connected on the socket side and on the pin side, potential, unused pins	Показывает контакты штекера в порядке штекера: что подключено со стороны гнёзд и со стороны штырей, потенциал, свободные контакты
+Shows the project properties, file, number of pages and devices and the check result	Показывает свойства проекта, файл, число листов и устройств, а также результат проверки
 Shows the rules of the 3D routing and changes those given: grid, clearance, free air factor, segregation, bend radii, cut lengths, reserves	Показывает правила 3D-прокладки и изменяет указанные: сетка, зазор, коэффициент открытой прокладки, разделение, радиусы изгиба, длины отрезков, запасы
 Shows the rules of the field cable planning and changes those given	Показывает правила планирования полевых кабелей и изменяет заданные
 Shows the settings of the project check: checks switched off, changed message levels and accepted messages	Показывает настройки проверки проекта: отключённые проверки, изменённые уровни сообщений и принятые сообщения
@@ -1072,6 +1194,12 @@ Single-line diagrams	Однолинейные схемы
 Single-line pages and their multi-line counterparts	Однолинейные листы и соответствующие им многолинейные
 Size of a symbol of the symbol library as a factor (1 = as drawn); its texts keep their size and connected wire ends follow	Размер символа из библиотеки символов как коэффициент (1 = как нарисован); его тексты сохраняют размер, концы подключенных проводов следуют за ним
 Size of the linked file in bytes	Размер связанного файла в байтах
+Sky of that moment: clear, partly_cloudy or overcast	Небо этого момента: clear, partly_cloudy или overcast
+Sky: clear, partly_cloudy or overcast	Небо: clear, partly_cloudy или overcast
+Slats: the share of the light they reflect, 0 to less than 1	Ламели: доля света, которую они отражают, от 0 до менее 1
+Slats: their distance in mm	Ламели: их расстояние в mm
+Slats: their tilt in degrees, 0 flat to 90 closed with the outer edge down (negative: the outer edge up)	Ламели: их наклон в градусах, от 0 плоско до 90 закрыто наружным краем вниз (отрицательный: наружным краем вверх)
+Slats: their width in mm	Ламели: их ширина в mm
 Slot number	Номер слота
 Smallest bend radius in mm	Наименьший радиус изгиба в мм
 Smallest distance in mm	Минимальное расстояние в мм
@@ -1097,6 +1225,7 @@ Stock bar	Складская заготовка
 Stock length of rails, ducts and busbars	Складская длина реек, каналов и сборных шин
 Stock length of the bars	Складская длина шин
 Stores the calibrated factors	Сохраняет откалиброванные коэффициенты
+Strip along the walls that is no part of the working plane, in mm (default 500)	Полоса вдоль стен, не входящая в рабочую плоскость, в mm (по умолчанию 500)
 Structure identifiers, aspects, work areas and letter codes	Идентификаторы структуры, аспекты, рабочие области и буквенные коды
 Structure of the target page: different (default), always or never	Структура целевого листа: different (по умолчанию), always или never
 Subprojects, model options and the project data check	Подпроекты, опции модели и проверка данных проекта
@@ -1109,6 +1238,7 @@ Switches the project options with a condition by the configurator options	Пер
 Symbol id	Идентификатор символа
 Symbol ids	Идентификаторы символов
 Symbol key from list_symbols	Ключ символа из list_symbols
+Symbol to place: an imported EPLAN variant of the part or a symbol of the project with the connection points of a function of the part	Символ для размещения: импортированный вариант EPLAN изделия или символ проекта с точками подключения функции изделия
 Symbol {} draws no contact image	Символ {} не рисует зеркало контактов
 Symbol {} has no connection point {}	У символа {} нет точки подключения {}
 Symbols, wires, texts, cable and connection definitions on schematic pages	Символы, провода, тексты, определения кабелей и соединений на листах схем
@@ -1117,12 +1247,21 @@ T-junction: direction of the stem; bridge: side the connection comes from (left,
 Tag of the terminal strip, e.g. -X1	Обозначение клеммной колодки, например -X1
 Tags of the devices that move it back	Обозначения устройств, которые двигают его назад
 Tags of the devices that move it forward while they are on or work, separated by spaces; a motor that turns in reverse moves it back	Обозначения устройств, которые двигают его вперёд, пока они включены или работают, через пробел; двигатель, вращающийся в обратном направлении, двигает его назад
+Take the blind away	Убрать жалюзи
 Take the cut lengths over as cable lengths	Принять длины отрезков как длины кабелей
+Take the light distribution away	Убрать светораспределение
+Take the year of weather away	Убрать год погоды
+Takes a piece of furniture out of its room	Убирает предмет мебели из его помещения
+Takes a task area out of its room	Убирает рабочую зону из её помещения
+Takes an escape route off its level	Убирает эвакуационный путь с его уровня
+Takes an observer out of its room	Убирает наблюдателя из его помещения
 Takes over an enclosure configured in the configurator of the enclosure maker (JSON): system, size, components, accessories and cutouts	Принимает корпус, сконфигурированный в конфигураторе производителя корпусов (JSON): система, размер, компоненты, принадлежности и вырезы
 Takes over feedback of the production (CSV or JSON): job, program, operation, item, status, deviations, time, message	Принимает обратную связь от производства (CSV или JSON): задание, программа, операция, элемент, статус, отклонения, время, сообщение
 Takes pages or page items out of their project option (hidden content is shown again)	Исключает листы или элементы листов из их опции проекта (скрытое содержимое снова отображается)
 Target language code	Код целевого языка
 Target languages separated by commas or blanks, e.g. de, fr	Целевые языки через запятую или пробел, например de, fr
+Task area: its id as list_lighting shows it	Рабочая зона: её id, как его показывает list_lighting
+Tells where the sun stands over the plot: its height above the horizon and its direction clockwise from north in degrees, when it rises and sets on that day (hours on the clocks of the place), and the illuminance the sun gives a plane that faces it and the sky a plane under it for the kind of sky (lx). Without a date, a time or a sky it is the moment of the plot (set_daylight); the place is the latitude and the longitude of the reference point of the plot (set_reference_point) unless both are given	Сообщает, где стоит солнце над участком: его высоту над горизонтом и направление по часовой стрелке от севера в градусах, когда оно восходит и заходит в этот день (часы по часам места), и освещённость, которую солнце даёт плоскости, обращённой к нему, а небо — плоскости под ним, для вида неба (lx). Без даты, времени или неба берётся момент участка (set_daylight); место — это широта и долгота опорной точки участка (set_reference_point), если не заданы обе
 Temperature rise at the roof against the middle (1 … 2)	Повышение температуры у крыши относительно середины (1 … 2)
 Terminal designation to put it before; without it: at the end	Обозначение клеммы, перед которой её поставить; без него: в конец
 Terminal designation, or the key of a terminal on a level set on its symbol (3@2)	Обозначение клеммы или ключ клеммы на ярусе, заданном на символе (3@2)
@@ -1134,6 +1273,7 @@ Text height in mm (default 3.5)	Высота текста в мм (по умол
 Text in id, name or order number	Текст в ID, имени или номере для заказа
 Text in the key or name	Текст в ключе или имени
 Text in the line or a translation	Текст в строке или в переводе
+Text of the file	Текст файла
 Text to find; empty: fill	Искомый текст; пусто: заполнить
 Text when everything is released, e.g. AS BUILT	Текст, когда всё выпущено, например ИСПОЛНИТЕЛЬНЫЙ
 Text when the revision is approved but not released	Текст, когда изменение утверждено, но не выпущено
@@ -1147,7 +1287,9 @@ The cable definition line has no length	Линия определения каб
 The cable has an overall shield	У кабеля общий экран
 The circuits simulated: buttons, relays, lamps and motors with their voltages and currents, scenarios with expectations	Симуляция цепей: кнопки, реле, лампы и двигатели с их напряжениями и токами, сценарии с ожиданиями
 The classes may overlap (no collision)	Классы могут перекрываться (нет коллизии)
+The clocks run in the time zone of the longitude of the plot again	Часы снова идут по часовому поясу долготы участка
 The configuration (JSON)	Конфигурация (JSON)
+The connection points of symbol {} ({}) are not those of a function of part {} ({})	Точки подключения символа {} ({}) не совпадают с точками ни одной функции изделия {} ({})
 The copies would leave the page	Копии вышли бы за пределы листа
 The counters this computer kept for the project, by client number	Счётчики, которые этот компьютер сохранил для проекта, по номерам клиентов
 The counting step must be at least 1	Шаг счёта должен быть не меньше 1
@@ -1166,8 +1308,10 @@ The length must not be negative	Длина не может быть отрица
 The library items of the project with their IDs and content hashes	Элементы библиотеки проекта с их ID и хешами содержимого
 The line of a crossing is vertical or horizontal, not {}	Линия пересечения – vertical или horizontal, а не {}
 The linked file, relative to the project folder or absolute	Связанный файл, относительно папки проекта или абсолютный
+The luminaires on the ceiling of the room stay and shine with the field; without: the field takes their place	Светильники на потолке помещения остаются и светят вместе с полем; без указания: поле занимает их место
 The message text, kept for the list of accepted messages	Текст сообщения, сохраняемый для списка принятых сообщений
 The name must not be empty	Имя не может быть пустым
+The name of that file	Имя этого файла
 The number of copies must be between 1 and 100	Число копий должно быть от 1 до 100
 The number of cores must be from 1 to 60	Число жил должно быть от 1 до 60
 The ordered standards of the project that library items are looked up in, first match down to General	Упорядоченные стандарты проекта, в которых ищутся элементы библиотеки, от первого совпадения до General
@@ -1175,15 +1319,20 @@ The page is released	Лист выпущен
 The plinth height must not be negative	Высота цоколя не может быть отрицательной
 The plot frame {} is in use	Рамка листа {} используется
 The plot frame {} is used by the pages {}: after this change no standard of the project would have it	Рамка листа {} используется листами {}: после этого изменения её не было бы ни в одном стандарте проекта
+The plot has no year of weather (set_weather)	У участка нет года погоды (set_weather)
 The plugin program did not answer within {} s and was stopped	Программа плагина не ответила за {} с и была остановлена
 The plugin program failed: {}	Сбой программы плагина: {}
+The points of its centre line in the floor plan of the room (x, z in mm), from the start to the exit; without: from the middle of the room to its door	Точки его осевой линии в плане помещения (x, z в mm), от начала до выхода; без указания: от середины помещения до его двери
+The potential continues through the poles (1 to 2, 3 to 4, N to N'): the wires after them take its colour and cross-section; without it as the function template has it	Потенциал проходит через полюсы (1 к 2, 3 к 4, N к N'): провода после них получают его цвет и сечение; если не указано, как в шаблоне функции
 The program as Structured Text	Программа в виде структурированного текста
 The project has no letter codes: choose a scheme or set the codes of the classes	У проекта нет буквенных кодов: выберите систему или задайте коды классов
 The project of the merge base, as the JSON of a project file (none: nothing was shared)	Проект базы слияния в виде JSON файла проекта (нет: ничего общего не было)
 The project of the other side, as the JSON of a project file	Проект другой стороны в виде JSON файла проекта
 The reference drawing {} has no layer {}	У опорного чертежа {} нет слоя {}
+The reference point of the plot has no latitude and longitude: give both	У опорной точки участка нет широты и долготы: задайте обе
 The regions that contain a point or a symbol, innermost first, and the structure in effect there	Области, содержащие точку или символ, сначала самая внутренняя, и действующая там структура
 The rotation must be 0, 90, 180 or 270	Поворот должен быть 0, 90, 180 или 270
+The share of the daylight that dirt leaves on the glass of the windows, above 0 up to 1 (default 0.9)	Доля дневного света, которую загрязнение оставляет на стекле окон, больше 0 до 1 (по умолчанию 0.9)
 The standard to copy it from (default: the one it resolves from)	Стандарт, из которого копировать (по умолчанию: тот, из которого он находится)
 The standard to copy it into	Стандарт, в который копировать
 The standard to remove it from	Стандарт, из которого удалить
@@ -1203,22 +1352,30 @@ The wire that jumps: vertical or horizontal	Провод, который пер�
 The wrap width must not be negative	Ширина переноса не может быть отрицательной
 Thermal simulation of the mounting plate: air temperatures, hot spot, heat sources and the temperature at every device	Тепловое моделирование монтажной панели: температуры воздуха, горячая точка, источники тепла и температура у каждого устройства
 Thickest sheet or bar, mm	Максимальная толщина листа или шины, мм
+Thickness of the outer walls in mm, 0 to 2000 (default 300): the openings of the windows are as deep	Толщина наружных стен в mm, от 0 до 2000 (по умолчанию 300): проёмы окон так же глубоки
 This format needs an output file (path)	Для этого формата нужен выходной файл (path)
 Tilt of the modules on a flat roof or of freestanding tables in degrees	Наклон модулей на плоской крыше или столов наземного поля в градусах
+Time of that moment on the clocks of the place, hours from midnight (13.5 is 13:30)	Время этого момента по часам места, часы от полуночи (13.5 — это 13:30)
+Time on the clocks of the place, hours from midnight (13.5 is 13:30)	Время по часам места, часы от полуночи (13.5 — это 13:30)
 Time per drilling, punching or bending operation, s	Время на операцию сверления, пробивки или гибки, s
 Time per tool change, s	Время на смену инструмента, s
 Title block (list_title_blocks); empty = the project default	Основная надпись (list_title_blocks); пусто = надпись проекта по умолчанию
 Title block of the pages with this frame that do not choose one; empty: the project default	Основная надпись листов с этой рамкой, которые не выбирают свою; пусто: надпись проекта по умолчанию
+Title block of the project (list_title_blocks)	Основная надпись проекта (list_title_blocks)
 Title block to start from when it is new (default: Standard)	Основная надпись, с которой начать, если она новая (по умолчанию: Standard)
 Tools, e.g. D4.2 T1; M5 T21; F10 T30; R22.5 T101; Q92x92 T120	Инструменты, например D4.2 T1; M5 T21; F10 T30; R22.5 T101; Q92x92 T120
 Top edge in mm	Верхний край в мм
+Top edge in mm from the top of the title block area	Верхний край в мм от верхней границы области основной надписи
 Top edge in the coordinates of the face it is parallel to, mm	Верхний край в координатах поверхности, которой она параллельна, мм
 Top edge on the face in mm	Верхний край на поверхности в мм
 Top edge on the mounting plate in mm	Верхний край на монтажной панели в мм
 Translated line	Переведённая строка
 Turn about the origin in degrees, counter-clockwise	Поворот вокруг начала координат в градусах, против часовой стрелки
+Turn about the vertical in degrees, clockwise on the plan	Поворот вокруг вертикали в градусах, по часовой стрелке на плане
 Turn about the vertical in degrees, counter-clockwise seen from above (90: the fronts face to the right)	Поворот вокруг вертикальной оси в градусах, против часовой стрелки при виде сверху (90: лицевые стороны обращены вправо)
+Turn about the vertical in degrees: 0, 90, 180 or 270	Поворот вокруг вертикали в градусах: 0, 90, 180 или 270
 Two wires at a connection point share a twin ferrule	Два провода в точке подключения получают общий двойной наконечник
+Undoes the last change	Отменяет последнее изменение
 Unit, e.g. A	Единица, например A
 Unit, e.g. kW	Единица, например kW
 Unknown T-connection style: {}	Неизвестный стиль T-соединения: {}
@@ -1269,6 +1426,7 @@ Unknown order: {}	Неизвестный порядок: {}
 Unknown page type: {}	Неизвестный тип листа: {}
 Unknown page type: {} (schematic, overview, graphic, cover, mounting, drilling, installation_plan or a report of list_reports)	Неизвестный тип листа: {} (schematic, overview, graphic, cover, mounting, drilling, installation_plan или отчёт из list_reports)
 Unknown paper format: {}	Неизвестный формат бумаги: {}
+Unknown part {} (parts server: {})	Неизвестное изделие {} (сервер изделий: {})
 Unknown path kind: {}	Неизвестный вид пути: {}
 Unknown placeholder {}: possible are {}	Неизвестный заполнитель {}: возможны {}
 Unknown potential kind: {}	Неизвестный вид потенциала: {}
@@ -1289,9 +1447,12 @@ Unknown value for per: {} (connection or wire)	Неизвестное значе
 Unknown vertical anchor: {}	Неизвестная вертикальная привязка: {}
 Unknown way of opening: {}	Неизвестный способ открывания: {}
 Unknown wire colour {} (IEC 60757: {})	Неизвестный цвет провода {} (IEC 60757: {})
+Unknown wire colour {} (IEC 60757: {}; project: {})	Неизвестный цвет провода {} (IEC 60757: {}; проект: {})
 Unknown wire end: {} (from or to)	Неизвестный конец провода: {} (from или to)
+Use of the room: a key of list_lighting_uses (office, corridor, living, …); empty: none	Назначение помещения: ключ из list_lighting_uses (office, corridor, living, …); пусто: нет
 Use this scheme for the marking export	Использовать эту схему для экспорта маркировки
 Used (mm)	Использовано (мм)
+User defined properties (name: value; an empty value removes it)	Пользовательские свойства (имя: значение; пустое значение удаляет свойство)
 Value while none is set	Значение, пока не задано другое
 Values of a selection list separated by commas	Значения списка выбора через запятую
 Variant (empty: the first)	Вариант (пусто: первый)
@@ -1301,19 +1462,32 @@ Verifies the project against the enabled rule libraries and customer rule sets	�
 Verifies the project data (ids, references, options, subprojects) and runs the checks; optionally repairs what can be repaired	Проверяет данные проекта (идентификаторы, ссылки, опции, подпроекты) и выполняет проверки; при необходимости исправляет то, что можно исправить
 Vertical pitch of the pattern in mm	Шаг массива по вертикали в мм
 Voltage, e.g. 400 V AC	Напряжение, например 400 V AC
+What is done there: a key of list_lighting_uses (office, workshop_fine, …); empty: as the room	Что там делается: ключ из list_lighting_uses (office, workshop_fine, …); пусто: как у помещения
+What it is made of: fabric or slats	Из чего сделаны: ткань или ламели
 What it is: motor, valve, sensor, …	Что это: двигатель, клапан, датчик, …
 What the circuit is to do, e.g. a motor starter with overload relay	Что должна делать цепь, например пускатель двигателя с реле перегрузки
+What the clocks are ahead of UTC in hours; without: that of the plot, else that of the longitude	На сколько часов эти часы опережают UTC; без указания: как у участка, иначе как у долготы
+What those clocks are ahead of UTC in hours, summer time counted in (-12 to 14)	На сколько часов эти часы опережают UTC, с учётом летнего времени (-12 до 14)
 Where contact images are drawn: symbol (below the symbol, default) or bottom (at the bottom of the page)	Где рисуются зеркала контактов: symbol (под символом, по умолчанию) или bottom (внизу страницы)
+Where its middle goes in the floor plan of the room, mm along x (with z)	Куда идёт его середина в плане помещения, mm вдоль x (вместе с z)
+Where its middle goes in the floor plan of the room, mm along z (with x)	Куда идёт его середина в плане помещения, mm вдоль z (вместе с x)
 Where the drawing's origin lies: x in mm of the page (of the building under a level)	Где находится начало координат чертежа: x в мм страницы (здания под уровнем)
 Where the drawing's origin lies: y in mm of the page, down (z of the building under a level)	Где находится начало координат чертежа: y в мм страницы, вниз (z здания под уровнем)
+Where the observer is in the floor plan of the room, mm along x (with z)	Где находится наблюдатель в плане помещения, mm вдоль x (вместе с z)
+Where the observer is in the floor plan of the room, mm along z (with x)	Где находится наблюдатель в плане помещения, mm вдоль z (вместе с x)
+Where the point goes in the floor plan of the building, mm along x (with z)	Куда идёт точка в плане здания, mm вдоль x (вместе с z)
+Where the point goes in the floor plan of the building, mm along z (with x)	Куда идёт точка в плане здания, mm вдоль z (вместе с x)
 Which line the position is on: top (first), middle or bottom (last)	На какой строке находится позиция: top (первая), middle или bottom (последняя)
 Who accepted it	Кто принял сообщение
 Whole words only	Только слова целиком
 Why the message is accepted	Причина принятия сообщения
+Width in mm	Ширина в мм
 Width of the letters to their usual width, 0.1 … 10 (0.8: narrow lettering; default 1)	Ширина букв относительно их обычной ширины, 0,1 … 10 (0,8: узкий шрифт; по умолчанию 1)
 Width of the path in mm (default 50)	Ширина пути в мм (по умолчанию 50)
+Width of the route in mm, 500 to 2000 (default 1000)	Ширина пути в mm, от 500 до 2000 (по умолчанию 1000)
 Width, depth and height of a room are at least {} mm	Ширина, глубина и высота помещения — не менее {} мм
 Width, height and depth of an enclosure are at least {} mm	Ширина, высота и глубина корпуса — не менее {} мм
+Window: its id as list_lighting shows it	Окно: его id, как его показывает list_lighting
 Windows: height of the bottom edge above the floor in mm	Окна: высота нижнего края над полом, мм
 Wire colour (IEC 60757), e.g. BK	Цвет провода (IEC 60757), например BK
 Wire colour, e.g. BU	Цвет провода, например BU
@@ -1323,10 +1497,12 @@ Wire number (kept when renumbering)	Номер провода (сохраняе�
 Wire numbering and wiring marks	Нумерация проводов и отметки проводки
 Wires crossing without connection: none, arc, bridge or gap	Провода, пересекающиеся без соединения: none, arc, bridge или gap
 Wires too thin for their protective device and the voltage drop of the cables (IEC 60204-1)	Слишком тонкие провода для их защитного устройства и падение напряжения в кабелях (IEC 60204-1)
+With the daylight factor of every point of the grid	С коэффициентом естественной освещённости каждой точки сетки
 Words to find in the titles, names and search terms (standards such as VDE 0100-600) of the reports	Слова для поиска в названиях, именах и ключевых словах (стандартах, например VDE 0100-600) отчётов
 Working area in x, mm	Рабочая зона по x, мм
 Working area in y, mm	Рабочая зона по y, мм
 Wrap width in mm (0: no wrapping)	Ширина переноса в мм (0: без переноса)
+Write the table as CSV to this file	Записать таблицу в этот файл в формате CSV
 Writes the text of a prompt of list_prompts for the project	Записывает текст промпта из list_prompts для проекта
 X of the point in mm from the left of the enclosure	X точки в мм от левого края корпуса
 X position in mm	Положение по X в мм
@@ -1397,12 +1573,14 @@ z of the foot of the rod in the floor plan of the building, mm	z основан�
 {} has no enclosure bayed to its right side	К {} справа не пристыкован ни один шкаф
 {} has no enclosure system; give one	У {} нет системы корпусов; укажите её
 {} has no mounting plane {}	У {} нет монтажной плоскости {}
+{} has no window to the sky	У {} нет окна на небо
 {} is a built-in frame; give the frame a new name	{} – встроенная рамка; задайте рамке новое имя
 {} is a built-in title block; give the title block a new name	{} — встроенная основная надпись; дайте надписи новое имя
 {} is a room already	{} уже является помещением
 {} is a room: use mount_on_wall	{} — помещение: используйте mount_on_wall
 {} is ambiguous: use #id:pin	{} неоднозначно: используйте #id:pin
 {} is an enclosure already	{} уже является корпусом
+{} is no EPLAN variant of part {} and no symbol of the project	{} не является ни вариантом EPLAN изделия {}, ни символом проекта
 {} is not a connection point (TAG:PIN)	{} не является точкой подключения (TAG:PIN)
 {} is not a language of the project	{} не является языком проекта
 {} is not a message code as shown by check (e.g. wires.3f9a1c)	{} не является кодом сообщения, как его показывает check (например wires.3f9a1c)

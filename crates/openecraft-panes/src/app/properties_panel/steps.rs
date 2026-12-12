@@ -6,7 +6,6 @@
 
 use crate::session::Session;
 use openecraft_api::Plugins;
-use openecraft_core::engine::{self, Op, TypedOp};
 use openecraft_core::geom::{P, R};
 use openecraft_core::model::wiring::WireLabel;
 use openecraft_core::model::*;
@@ -17,7 +16,7 @@ use openecraft_core::symbols::Func;
 use openecraft_core::{device_boxes, harness, ops, panel, routing, strips, tables, wirenum};
 use openecraft_i18n::{tr, tr_fmt};
 
-use super::super::edit_copy;
+use super::super::{edit_copy, open_copy};
 use super::super::plugins_ui::run_named;
 
 fn same_p(a: P, b: P) -> bool {
@@ -371,23 +370,6 @@ impl Open {
     fn quiet(&self) -> bool {
         matches!(self, Open::Scale { .. })
     }
-}
-
-/// Changes a copy of the project by `f` and keeps the ops of the difference open: they become
-/// one undo step when the gesture ends, every call of the same gesture adding to them. What
-/// `f` refuses changes nothing.
-fn open_copy(session: &mut Session, f: impl FnOnce(&mut Project) -> Result<(), String>) -> Result<(), String> {
-    let mut next = Project::clone(&session.prj);
-    f(&mut next)?;
-    let ops = engine::diff(&session.prj, &next);
-    open_ops(session, ops)
-}
-
-fn open_ops(session: &mut Session, ops: Vec<TypedOp>) -> Result<(), String> {
-    if ops.is_empty() {
-        return Ok(());
-    }
-    session.apply_ops(ops.into_iter().map(Op::Typed).collect()).map_err(|e| e.to_string())
 }
 
 /// Makes `open` as an edit that stays open.

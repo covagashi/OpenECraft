@@ -74,8 +74,7 @@ pub fn copies(kind: PageKind) -> bool {
 /// their devices, cables, parts and strips (property rows as text values), and with the
 /// symbol definitions only that `to` cannot draw from its own library.
 fn clip_for(from: &Project, page_i: usize, sel: &BTreeSet<u64>, to: &Project) -> Clip {
-    let mut clip = ops::copy(&from.pages[page_i], sel);
-    clip.include_project_data(from);
+    let mut clip = ops::copy_with_data(from, page_i, sel);
     clip.symbol_defs.retain(|d| to.symbol(&d.key).is_none());
     clip
 }
@@ -427,21 +426,38 @@ fn copy_options(from: &Project, to: &mut Project, new: &BTreeMap<u64, u64>, copi
 /// source's folder is linked relative to the target's (`folders`), or by its absolute
 /// path for a target without a folder; without the source's folder it loses its link.
 pub fn copy_pages_between(from: &Project, pages: &[u64], to: &mut Project, at: usize, folders: Folders) -> Result<Copied, String> {
-    if pages.is_empty() {
+    let chosen = pages.iter().map(|id| from.pages.iter().position(|p| p.id == *id).ok_or_else(|| tr_fmt!("No page with id {}", id))).collect::<Result<Vec<_>, _>>()?;
+    copy_pages_at(from, &chosen, to, at, Some(folders))
+}
+
+/// Duplicates the pages `pages` (places) of `prj`, inserted at position `at` (clamped;
+/// `None`: after the last of them) in their order, as a copy into the same project: the copies get free page names and
+/// their devices, strips, plugs and cables new tags by the project's numbering, so that
+/// their cross references stay among the copies. Pages are addressed by their place,
+/// so that projects whose pages share ids or names are copied too.
+pub fn duplicate_pages(prj: &mut Project, pages: &[usize], at: Option<usize>) -> Result<Copied, String> {
+    let at = at.unwrap_or_else(|| pages.iter().max().map_or(prj.pages.len(), |i| i + 1));
+    let from = prj.clone();
+    copy_pages_at(&from, pages, prj, at, None)
+}
+
+/// Copies the pages at the places `chosen` of `from` into `to`, as
+/// [`copy_pages_between`]; `folders: None` for a copy within the project, whose
+/// reference drawings keep their paths.
+pub fn copy_pages_at(from: &Project, chosen: &[usize], to: &mut Project, at: usize, folders: Option<Folders>) -> Result<Copied, String> {
+    if chosen.is_empty() {
         return Err(tr("Choose the pages to copy").into());
     }
-    let mut chosen = Vec::new();
-    for id in pages {
-        let i = from.pages.iter().position(|p| p.id == *id).ok_or_else(|| tr_fmt!("No page with id {}", id))?;
-        if !copies(from.pages[i].kind) {
-            return Err(tr_fmt!("Page {}: pages of the panel layout and of buildings stay in their project", from.pages[i].name));
+    for &i in chosen {
+        let pg = from.pages.get(i).ok_or_else(|| tr("No such page").to_string())?;
+        if !copies(pg.kind) {
+            return Err(tr_fmt!("Page {}: pages of the panel layout and of buildings stay in their project", pg.name));
         }
-        chosen.push(i);
     }
     let ids: BTreeSet<u64> = chosen.iter().flat_map(|&i| std::iter::once(from.pages[i].id).chain(crate::options::item_ids(&from.pages[i]))).collect();
     check_options(from, &ids, to)?;
     let mut copied = Copied::default();
-    let stage = staged(from, &chosen, to, &mut copied);
+    let stage = staged(from, chosen, to, &mut copied);
     let parts = copy_device_data(&stage, to, &mut copied);
     let tags = tags_of(&stage.pages);
     let values = stage.pages.iter().flat_map(|p| p.values.keys().chain(p.symbols.iter().flat_map(|s| s.values.keys())))
@@ -450,9 +466,11 @@ pub fn copy_pages_between(from: &Project, pages: &[u64], to: &mut Project, at: u
     copy_properties(&stage, to, values, &mut copied);
     copy_library(&stage, to, &stage.pages, &parts, &mut copied);
     let mut at = at.min(to.pages.len());
+    let numbers: BTreeSet<String> = to.pages.iter().flat_map(|p| p.wires.iter().map(|w| &w.number).chain(p.conn_defs.iter().map(|c| &c.number)))
+        .filter(|n| !n.is_empty()).cloned().collect();
     // The new ids of each copied page by the old ones (a page chosen twice is copied twice).
     let mut new = BTreeMap::new();
-    for (pg, &i) in stage.pages.iter().zip(&chosen) {
+    for (pg, &i) in stage.pages.iter().zip(chosen) {
         copy_page_forms(&stage, to, pg, &mut copied);
         copy_layers(&stage, to, page_layers(pg), &mut copied);
         let mut page = pg.clone();
@@ -474,14 +492,21 @@ pub fn copy_pages_between(from: &Project, pages: &[u64], to: &mut Project, at: u
         page.moved_lines.retain_mut(|l| new.get(&l.wire).map(|w| l.wire = *w).is_some());
         page.locked = false;
         page.generated = false;
-        for w in page.wires.iter_mut().filter(|w| !w.number_fixed) {
+        // A fixed number the target uses already (a copy within the project) would name two
+        // potentials: it goes, as with pasted objects.
+        for w in page.wires.iter_mut().filter(|w| !w.number_fixed || numbers.contains(&w.number)) {
             w.number.clear();
+            w.number_fixed = false;
+        }
+        for c in page.conn_defs.iter_mut().filter(|c| numbers.contains(&c.number)) {
+            c.number.clear();
         }
         // A path relative to the source's folder would name another file in the target's.
-        for r in page.graphics_mut().ref_drawings_mut() {
-            match rebased(&r.path, folders) {
-                Some(path) => r.path = path,
-                None => copied.unlinked.push(std::mem::take(&mut r.path)),
+        for r in page.graphics_mut().ref_drawings_mut().iter_mut() {
+            match folders.map(|f| rebased(&r.path, f)) {
+                Some(Some(path)) => r.path = path,
+                Some(None) => copied.unlinked.push(std::mem::take(&mut r.path)),
+                None => {}
             }
         }
         // A report block of the source is no block of the target.
