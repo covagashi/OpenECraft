@@ -311,8 +311,21 @@ impl Session {
     /// fold left ([`replay_journal`]): the next write puts them into the files. The lines of
     /// a program that has the folder open now are its own to fold and stay as they are.
     pub fn open_as(&mut self, path: &str, upgrade: Upgrade) -> Result<Conversion, String> {
-        // A folder this run hosts is let go first: opened again, the run must not ask itself to fold.
-        self.leave_hosting();
+        // The folder this run hosts is let go first when it is opened again: the run must not
+        // ask itself to fold. Another project is read before it goes ([`Session::replace_tracked`]).
+        if self.hosts_path(Path::new(path)) {
+            self.leave_hosting();
+        }
+        let opened = self.open_read(path, upgrade);
+        // Not opened: the run keeps its project and hosts its folder again, or joins the program
+        // that took it meanwhile, so that it never writes the files beside a host.
+        if opened.is_err() {
+            self.host_folder(self.last_step());
+        }
+        opened
+    }
+
+    fn open_read(&mut self, path: &str, upgrade: Upgrade) -> Result<Conversion, String> {
         self.changed.clear();
         let file = PathBuf::from(path);
         let (conv, is_archive) = if folder::is_index(&file) {
@@ -411,6 +424,15 @@ impl Session {
 
     /// Saves to `path`, or to the file of the project. Returns the file.
     pub fn save(&mut self, path: Option<&str>) -> Result<PathBuf, String> {
+        let saved = self.save_as(path);
+        // Not saved elsewhere: the folder this run let go for it is hosted again (or joined).
+        if saved.is_err() {
+            self.host_folder(self.last_step());
+        }
+        saved
+    }
+
+    fn save_as(&mut self, path: Option<&str>) -> Result<PathBuf, String> {
         self.forget_parts_index();
         if self.host.is_some() {
             let own = self.path.clone().ok_or_else(no_project)?;

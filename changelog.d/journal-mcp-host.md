@@ -10,3 +10,5 @@
   `find_device`, `fmt`, `copy_project`, `convert_project`, `reorganize_project`) find
   every change of the agent in them, and files another program changed meanwhile are
   kept and read again with a warning instead of being taken for written.
+  Each change of the agent is on the disk before the tool answers, and an `open_project`
+  or a `save_project` elsewhere that fails no longer lets go of the folder.

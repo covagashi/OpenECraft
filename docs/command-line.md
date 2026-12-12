@@ -307,7 +307,7 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
 
 - **An MCP server as the host.** An MCP server (`openecraft-cli mcp`) that opens a project
   folder no other program has open is its host, as the editor is: each step of a tool is
-  a line of its own operation journal at once, and the files follow after 2 s without a
+  a line of its own operation journal at once, on the disk before the tool answers, and the files follow after 2 s without a
   step, after at most 10 s of steps that keep coming, when another program asks, on
   `save_project` and when the server ends. While the agent thinks, the server answers the
   other programs: a command line run or a second MCP server that opens the folder joins
@@ -316,7 +316,7 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   is answered after it. When the server ends it writes the files, and an editor that
   follows it takes over the folder; when it is killed, the editor or the next program
   replays its journal, so nothing is lost. A one-shot run of the command line never hosts:
-  it writes the files before it ends. The tools that read or write the files of the folder it
+  it writes the files before it ends. An `open_project` or a `save_project` elsewhere that fails keeps the folder hosted. The tools that read or write the files of the folder it
   hosts (`show_file`, `check_files`, `find_device`, `fmt`, `copy_project`, `convert_project`,
   `reorganize_project`) write them first. Files another program changed meanwhile (a hand
   edit, a checkout of git) are kept: the server reads the project again with them and says

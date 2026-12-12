@@ -336,7 +336,7 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
 - **Un servidor MCP como host.** Un servidor MCP (`openecraft-cli mcp`) que abre una
   carpeta de proyecto que ningún otro programa tiene abierta es su host, como el editor:
   cada paso de una herramienta es al instante una línea de su propio diario de
-  operaciones, y los archivos siguen tras 2 s sin pasos, tras como mucho 10 s de pasos
+  operaciones, en el disco antes de que la herramienta responda, y los archivos siguen tras 2 s sin pasos, tras como mucho 10 s de pasos
   continuos, cuando otro programa lo pide, con `save_project` y cuando el servidor
   termina. Mientras el agente piensa, el servidor responde a los demás programas: una
   ejecución de la línea de comandos o un segundo servidor MCP que abre la carpeta se une a
@@ -346,7 +346,7 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   archivos, y un editor que lo sigue toma la carpeta; cuando se le mata, el editor o el
   programa siguiente reproduce su diario, de modo que no se pierde nada. Una ejecución
   única de la línea de comandos nunca es host: escribe los archivos antes de terminar.
-  Las herramientas que leen o escriben los archivos de la carpeta de la que es host
+  Un `open_project` o un `save_project` en otro lugar que falla lo deja como host de la carpeta. Las herramientas que leen o escriben los archivos de la carpeta de la que es host
   (`show_file`, `check_files`, `find_device`, `fmt`, `copy_project`, `convert_project`,
   `reorganize_project`) los escriben primero. Los archivos que otro programa ha cambiado
   entretanto (una edición a mano, un checkout de git) se conservan: el servidor vuelve a

@@ -302,6 +302,12 @@ hosts, so a step the old host journaled is not journaled twice; a manifest named
 the current one. Kept as decided: a request waits for the end of a tool call, and one not taken within the
 listener's 60 s is withdrawn (a one-shot run then does not write its changes, the pre-commit hook refuses the
 commit), as for an editor busy in a long frame.
+Amended with PR 5c after a second review: the server lets go of the folder it hosts for `open_project` only when
+that folder is opened again (another project is read first) and hosts it again, or joins the program that took it,
+when an open or a save elsewhere fails, so that it never writes the files beside a host; every step is flushed to
+the journal before the tool answers, also without a guest (once per tool call; the editor still does not wait per
+edit). Kept as decided: a fold that keeps foreign files drops the run's changes to them, guests' steps included
+(their lines go to the history), as the editor host does; tools name a project folder, not a folder above it.
 
 **PR 6 (S). Benchmark.** Save cost at 500, 2,000 and 5,000 pages before and after; results into
 [storage.md](../../architecture/storage.md#speed-of-the-storage-layer). Done-when 3.

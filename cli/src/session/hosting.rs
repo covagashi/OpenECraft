@@ -103,8 +103,9 @@ impl Session {
     }
 
     /// Hands the steps of the history not journaled yet to the journal and the guests: on
-    /// the disk first while a guest follows, since it acts on them. A line the journal
-    /// refuses, or a flush that failed, makes the guests read the files again.
+    /// the disk first, since a guest acts on them and the agent is told they are done before
+    /// a fold (once per tool call, unlike the editor, which does not wait per edit). A line the
+    /// journal refuses, or a flush that failed, makes the guests read the files again.
     pub(super) fn journal_steps(&mut self) {
         let (Some(hosting), Some(h)) = (&mut self.hosting, &self.history) else { return };
         let entries = h.log().entries();
@@ -128,7 +129,7 @@ impl Session {
                 Err(_) => refused = true,
             }
         }
-        if refused || (hosting.host.has_guests() && hosting.journal.flush().is_err()) {
+        if refused || hosting.journal.flush().is_err() {
             hosting.host.reset(hosting.journal.seq());
         } else {
             for (seq, txn) in &recorded {
@@ -341,10 +342,13 @@ impl Session {
     /// (`fold_journal` of the run itself, which must not ask its own listener); none for
     /// another folder.
     pub fn fold_hosted(&mut self, path: &Path) -> Option<Result<u64, String>> {
-        let h = self.hosting.as_ref()?;
-        let full = crate::mcp::resolve(path);
-        let own = full.starts_with(&h.dir) || super::same_file(&h.dir, path);
-        own.then(|| self.fold_now())
+        self.hosts_path(path).then(|| self.fold_now())
+    }
+
+    /// Whether `path` is the folder this run hosts, its manifest or a file in it.
+    pub(super) fn hosts_path(&self, path: &Path) -> bool {
+        let Some(h) = &self.hosting else { return false };
+        crate::mcp::resolve(path).starts_with(&h.dir) || super::same_file(&h.dir, path)
     }
 
     /// [`Session::fold_hosted`] for a tool that works on the files of `path`: an error when the

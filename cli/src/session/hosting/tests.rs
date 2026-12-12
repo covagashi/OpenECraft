@@ -487,3 +487,59 @@ fn a_step_the_host_journaled_before_it_went_without_an_answer_is_journaled_once(
     next.open(file.to_str().unwrap()).unwrap();
     assert_eq!(next.project().unwrap().info.name, "Taken before the kill");
 }
+
+#[test]
+fn an_open_or_a_save_elsewhere_that_fails_keeps_the_folder_hosted() {
+    let dir = temp_dir("hosting-failed-open");
+    let file = demo_folder(&dir);
+    let plant = dir.join("plant");
+    let mut s = mcp_on(&file);
+    let mut editor = editor_on(&file);
+    follow_first(&mut s, &mut editor);
+    let name = stored(&file).info.name;
+    // A mistyped project, and a save into a folder that cannot be made (a file is in its way).
+    assert!(s.open(dir.join("missing").join("B.oecproj").to_str().unwrap()).is_err());
+    assert!(s.is_host(), "the open that failed leaves the folder hosted");
+    std::fs::write(dir.join("in the way"), "").unwrap();
+    assert!(s.save(Some(dir.join("in the way").join("C").join("C.oecproj").to_str().unwrap())).is_err());
+    assert!(s.is_host() && local::is_hosted(&Native, &plant), "the save that failed leaves the folder hosted");
+    // The next step is the journal's and the guest's, not written beside a host.
+    rename_in_run(&mut s, "After the failures").unwrap();
+    assert_eq!(stored(&file).info.name, name, "the files wait for a fold");
+    serve_until(&mut s, &mut editor, |_, e| e.prj.info.name == "After the failures");
+    assert!(editor.follows_host());
+}
+
+#[test]
+fn a_step_the_agent_was_told_of_is_on_the_disk_without_a_guest() {
+    let dir = temp_dir("hosting-told");
+    let file = demo_folder(&dir);
+    let mut s = mcp_on(&file);
+    rename_in_run(&mut s, "Told").unwrap();
+    let journal = &s.hosting.as_ref().unwrap().journal;
+    assert_eq!(journal.status().synced, journal.seq(), "flushed before the answer");
+    // Killed right after the answer: no line waits for the writer of the journal.
+    s.kill_host();
+    drop(s);
+    let mut next = session();
+    next.open(file.to_str().unwrap()).unwrap();
+    assert_eq!(next.project().unwrap().info.name, "Told");
+}
+
+#[test]
+fn a_hosted_folder_converted_in_place_takes_the_next_step_of_a_guest() {
+    let dir = temp_dir("hosting-convert");
+    let file = demo_folder(&dir);
+    let mut s = mcp_on(&file);
+    let mut editor = editor_on(&file);
+    follow_first(&mut s, &mut editor);
+    rename_in_run(&mut s, "Before the conversion").unwrap();
+    crate::testing::run(&mut s, "convert_project", serde_json::json!({ "path": file.to_str().unwrap() })).unwrap();
+    serve_until(&mut s, &mut editor, |_, e| e.prj.info.name == "Before the conversion");
+    editor.edit(Origin::Editor, "rename_page", |p| p.pages[0].name = "From the editor".into());
+    serve_until(&mut s, &mut editor, |s, e| s.project().unwrap().pages[0].name == "From the editor" && !e.dirty());
+    s.fold_now().unwrap();
+    assert!(s.take_warnings().is_empty());
+    let files = stored(&file);
+    assert_eq!((files.info.name.as_str(), files.pages[0].name.as_str()), ("Before the conversion", "From the editor"));
+}
