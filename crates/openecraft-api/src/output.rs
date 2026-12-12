@@ -194,8 +194,35 @@ pub const ADD_TITLE_BLOCK_IMAGE: Hosted = Hosted {
     effect: Effect::Change,
 };
 
+pub const BATCH: Hosted = Hosted {
+    name: "batch",
+    help: tr_const!("Runs commands one after another as one change: one undo step, with the checks, reports and drawing brought up to date once at the end. When a command fails, the whole batch is taken back and the error names the step (counted from 0). Only commands of the plugins can be steps, not tools of the session such as undo, save_project or add_page"),
+    params: &[param("steps", Kind::List, tr_const!("The commands in their order: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]"))],
+    effect: Effect::Change,
+};
+
+/// The commands of the `steps` of a call of [`BATCH`] ([`Plugins::batch`]).
+pub fn batch_steps(plugins: &Plugins, args: &Map<String, Value>) -> Result<crate::Batch, String> {
+    plugins.batch(args.get("steps").and_then(Value::as_array).map_or(&[][..], Vec::as_slice))
+}
+
+/// The answer of [`BATCH`]: the answers of its commands.
+pub fn batch_json(results: Vec<Value>) -> Value {
+    json!({ "steps": results.len(), "results": results })
+}
+
+/// The item of the `steps` of [`BATCH`] as JSON schema.
+pub fn batch_step_schema() -> Value {
+    json!({
+        "type": "object",
+        "properties": { "command": { "type": "string" }, "args": { "type": "object" } },
+        "required": ["command"],
+        "additionalProperties": false
+    })
+}
+
 /// The tools of [`Hosted`].
-pub static HOSTED: &[Hosted] = &[UNDO, REDO, PROJECT_INFO, SET_PROJECT_INFO, ASSIGN_PART, ADD_TITLE_BLOCK_IMAGE];
+pub static HOSTED: &[Hosted] = &[UNDO, REDO, PROJECT_INFO, SET_PROJECT_INFO, ASSIGN_PART, ADD_TITLE_BLOCK_IMAGE, BATCH];
 
 /// The project of `project_info` with the counts of `issues` (its check); the front end
 /// adds its file and undo history.

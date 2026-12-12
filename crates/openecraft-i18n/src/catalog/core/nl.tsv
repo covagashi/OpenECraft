@@ -207,6 +207,7 @@ By cross-section (thickest first)	Per doorsnede (dikste eerst)
 By device	Per apparaat
 By position (top left first)	Per positie (linksboven eerst)
 By wire number	Per draadnummer
+CH (Switzerland)	CH (Zwitserland)
 CPU	CPU
 Cable bridge	Kabelbrug
 Cable connection diagram	Kabelaansluitschema
@@ -410,6 +411,7 @@ Cover sheet, single-line overview, schematic pages, bill of materials, enclosure
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	Voorblad, inhoudsopgave, schemapagina's met functie en plaats, apparatenlijst, stuklijst, klem- en kabelschema's
 Create projects	Projecten maken
 Creation date	Aanmaakdatum
+Cross reference display	Weergave van kruisverwijzingen
 Cross-section of the motor circuit	Doorsnede van de motorstroomkring
 Cross-section {} carries {} A, less than the {} A of {}	Doorsnede {} voert {} A, minder dan de {} A van {}
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	De kruising op pagina {} past niet bij zijn draden: hij heeft een draad in alle vier richtingen en geen aansluitpunt daar nodig
@@ -1189,6 +1191,7 @@ Mounting site	Montageplaats
 Mounting type	Bevestigingswijze
 Multi-line text	Tekst met meerdere regels
 N terminal	N-klem
+N terminal, square (CH)	N-klem, vierkant (CH)
 NC contact (NFPA)	Verbreekcontact (NFPA)
 NC contact K (GOST)	Verbreekcontact K (GOST)
 NC contact KA (GB)	Verbreekcontact KA (GB)
@@ -1250,6 +1253,7 @@ No page or page item with id {}	Geen pagina of pagina-element met de ID {}
 No pin {} on plug {}	Geen pin {} op stekker {}
 No plugs	Geen connectoren
 No reference drawing {} on the page	Geen referentietekening {} op de pagina
+No report block at or below {}	Geen rapportblok op of onder {}
 No room has luminaires or asks for light	Geen enkele ruimte heeft armaturen of vraagt licht
 No routed wire, cable or tube {}	Geen gelegde draad, kabel of buis {}
 No segment template named {}	Geen segmentsjabloon met de naam {}
@@ -1389,6 +1393,7 @@ PDM	PDM
 PDM documents and metadata (JSON)	PDM-documenten en metagegevens (JSON)
 PE	PE
 PE terminal	PE-klem
+PE terminal, square (CH)	PE-klem, vierkant (CH)
 PFHd	PFHd
 PFHd (1/h)	PFHd (1/h)
 PLC analog input	PLC analoge ingang
@@ -2068,6 +2073,7 @@ Terminal parts	Artikelen draadeinden
 Terminal strip data of {} without terminals	Klemmenstrookgegevens van {} zonder klemmen
 Terminal strip overview	Overzicht klemmenstroken
 Terminal strips and PLC addresses	Klemmenstroken en PLC-adressen
+Terminal, square (CH)	Klem, vierkant (CH)
 Termination (from)	Afwerking (van)
 Termination (to)	Afwerking (naar)
 Text file	Tekstbestand
@@ -2171,6 +2177,7 @@ The project file {} is missing	Het projectbestand {} ontbreekt
 The project folder holds a backup of {}: {}	De projectmap bevat een back-up van {}: {}
 The project folder is too large for the daily backup (more than {} MB)	De projectmap is te groot voor de dagelijkse back-up (meer dan {} MB)
 The project has no panel layout	Het project heeft geen kastlay-out
+The project has no report blocks	Het project heeft geen rapportblokken
 The project is in file format {}, written by a newer version of OpenECraft; this version ({}) opens file formats up to {}. Update OpenECraft to open it.	Het project heeft bestandsformaat {}, geschreven door een nieuwere versie van OpenECraft; deze versie ({}) opent bestandsformaten tot en met {}. Werk OpenECraft bij om het te openen.
 The project is in the older file format {}: upgrade it first	Het project heeft het oudere bestandsformaat {}: converteer het eerst
 The project name must not contain these characters: {}	De projectnaam mag deze tekens niet bevatten: {}
@@ -2416,6 +2423,7 @@ Wire list (panel routing)	Draadlijst (routering in de kast)
 Wire marker	Draadmarkering
 Wire no.	Draadnr.
 Wire number {} is used for {} different potentials	Draadnummer {} wordt gebruikt voor {} verschillende potentialen
+Wire refers to unknown connection class {}	Verbinding verwijst naar de onbekende verbindingsklasse {}
 Wire {} – {} changed after it was wired	Draad {} – {} is gewijzigd nadat deze is bedraad
 Wires at connection points	Draden op aansluitpunten
 Wires, cable symbols, connection definitions and cable definitions bound to the cable of their tag	Draden, kabelsymbolen, verbindingsdefinities en kabeldefinities gekoppeld aan de kabel van hun aanduiding
@@ -2446,6 +2454,7 @@ added	toegevoegd
 and {} more parts	en nog {} artikelen
 and {} more task areas	en nog {} taakgebieden
 auto: {} (cable {})	auto: {} (kabel {})
+auto: {} (connection class {})	auto: {} (verbindingsklasse {})
 auto: {} (potential {})	auto: {} (potentiaal {})
 auto: {} (project default)	auto: {} (projectstandaard)
 back-up {}	back-up {}

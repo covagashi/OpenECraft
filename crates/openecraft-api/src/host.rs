@@ -34,6 +34,9 @@ pub struct Loaded {
     pub registry: Registry,
 }
 
+/// Commands with their arguments, run as one ([`Plugins::run_batch`]).
+pub type Batch = Vec<(Command, Map<String, Value>)>;
+
 #[derive(Default)]
 pub struct Plugins {
     loaded: Vec<Loaded>,
@@ -375,6 +378,66 @@ impl Plugins {
             return Err(openecraft_i18n::tr("The change could not be made an undo step and was not made").to_string());
         }
         Ok((value, kept))
+    }
+
+    /// The commands of a batch as the `steps` of the tool `batch` name them (`[{"command": name, "args": {…}}]`), their
+    /// arguments checked before any runs; an error names the step, counted from 0.
+    pub fn batch(&self, steps: &[Value]) -> Result<Batch, String> {
+        steps
+            .iter()
+            .enumerate()
+            .map(|(i, step)| {
+                let name = step.get("command").and_then(Value::as_str).ok_or_else(|| tr_fmt!("Step {} of the batch names no command", i))?;
+                let command = self.command(name).ok_or_else(|| tr_fmt!("Step {} of the batch: unknown command {}", i, name))?;
+                let args = match step.get("args") {
+                    None | Some(Value::Null) => Map::new(),
+                    Some(Value::Object(args)) => crate::builtin::current_names(name, args),
+                    Some(_) => return Err(tr_fmt!("Step {} of the batch: its args must be a JSON object", i)),
+                };
+                params::check(&command.params, &args).map_err(|e| tr_fmt!("Step {} of the batch ({}): {}", i, name, e))?;
+                Ok((command.clone(), args))
+            })
+            .collect()
+    }
+
+    /// Runs the commands of `batch` one after another as one transaction of `history` (see [`Plugins::run_txn`]): one
+    /// undo step named `batch`, so that whatever follows a change (the analysis, a redraw, a save) follows once. When a
+    /// command fails the steps before it are taken back as well and the error names it; the project is as it was.
+    /// `known`: nothing was written to `prj` beyond the last step (`History::set_known`); between the commands
+    /// nothing else writes it. Gives the answer of every command and the devices that could not follow their
+    /// structure box.
+    pub fn run_batch(&self, batch: &Batch, history: &mut History, prj: &mut Project, origin: EngineOrigin, sync_ids: bool, known: bool) -> Result<(Vec<Value>, Vec<String>), String> {
+        let (mut values, mut kept) = (Vec::with_capacity(batch.len()), Vec::new());
+        let (mut made, mark) = (false, history.batch_mark());
+        for (i, (command, args)) in batch.iter().enumerate() {
+            let state = history.state();
+            history.set_known(known || i > 0);
+            let ran = self.run_txn(command, history, prj, origin, sync_ids, args);
+            history.set_known(false);
+            match ran {
+                Ok((value, k)) => {
+                    values.push(value);
+                    kept.extend(k);
+                }
+                Err(e) => {
+                    if made {
+                        history.take_back_batch(prj, mark);
+                    }
+                    return Err(tr_fmt!("Step {} of the batch ({}) failed, the batch was taken back: {}", i, command.name, e));
+                }
+            }
+            // Joined at once, so that a batch longer than the undo history keeps every step.
+            if history.state() != state {
+                if made {
+                    history.join_batch();
+                }
+                made = true;
+            }
+        }
+        if made {
+            history.name_last(crate::output::BATCH.name);
+        }
+        Ok((values, kept))
     }
 
     /// One run of `command` on `prj`, with the next revision started for the released pages `start` first. Gives its

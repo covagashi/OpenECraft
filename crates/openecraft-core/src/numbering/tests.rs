@@ -161,3 +161,15 @@ fn numbering_from_the_largest_start_value_does_not_overflow() {
     let pages = plan_pages(&prj, &PageNumbering { start: u32::MAX, step: u32::MAX, ..Default::default() });
     assert_eq!(pages.last().map(|p| p.1.as_str()), Some("12884901885"));
 }
+
+#[test]
+fn a_format_with_a_width_pads_the_page_and_marks_every_tag_as_given_automatically() {
+    let mut prj = project();
+    let opts = DeviceNumbering { format: "{letter}{page:2}.{n:2}".into(), ..DeviceNumbering::default() };
+    let renamed = renumber_devices(&mut prj, &opts);
+    assert_eq!(tags(&prj), ["-K01.01", "-K01.02", "-K02.01", "-X4", "=A2-K01.01"]);
+    let given: Vec<&str> = prj.numbering.given.iter().map(|g| g.value.as_str()).collect();
+    assert_eq!(given, renamed.iter().map(|(_, new)| new.as_str()).collect::<Vec<_>>());
+    // A format that cannot be read renames nothing.
+    assert!(plan_devices(&prj, &DeviceNumbering { format: "{letter}{page:x}".into(), ..DeviceNumbering::default() }).is_empty());
+}

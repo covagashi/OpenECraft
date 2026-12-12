@@ -39,6 +39,9 @@ siguen los marcos de estructura y las regiones, prensaestopas) forman parte del 
 que devuelve un plugin externo se registra como la diferencia con el proyecto recibido.
 Un cambio que no puede ser un paso de deshacer (no encaja con el proyecto tal como se
 confirmó por última vez) se rechaza: el comando falla y el proyecto queda como estaba.
+Los comandos de cualquier plugin pueden ejecutarse en lote (la herramienta `batch`, `Plugins::run_batch`):
+un solo paso para todos, con el análisis, las páginas de informe que siguen y la escritura de una
+carpeta de proyecto una vez al final; si uno falla, se revierte todo el lote y el error indica su paso, contado desde 0.
 
 Un plugin de Rust puede registrar un comando con `reg.command_ctx(name, help, params, body)`
 en lugar de `reg.command(…)`: el cuerpo recibe un `Ctx` (`project`, `set`, `create`,
@@ -74,7 +77,7 @@ bloques de informes, gestión del proyecto). Un área lista sus comandos en una 
 ofrecen como herramientas junto a las herramientas de sesión de `cli/`. Las herramientas que una interfaz con
 un proyecto abierto ejecuta ella misma, porque necesitan su historial de deshacer, su archivo o el
 equipo (`undo`, `redo`, `project_info`, `set_project_info`, `assign_part`,
-`add_title_block_image`), se definen una sola vez en `openecraft_api::output::HOSTED`, y lo que
+`add_title_block_image`, `batch`), se definen una sola vez en `openecraft_api::output::HOSTED`, y lo que
 cambian en el proyecto es compartido; el servidor MCP y el asistente de IA del editor las ejecutan en el proyecto
 abierto, cada cambio un paso de deshacer allí, y sus `find_tools` y `describe_tool` nombran las
 herramientas del servidor sin interfaz que deja fuera, con el motivo. Las propias
@@ -261,7 +264,8 @@ editor más antiguo.
 | `{"method": "prompt", "name", "params": {…}, "project"}` | `{"text": "la solicitud para el modelo"}` – solo se pide para una instrucción de `describe` |
 
 Clases de parámetros: `str`, `int`, `num`, `bool`, `ids` (lista de identificadores de
-elemento), `points` (lista de `[x, y]` en mm), `object` (objeto JSON). `required` es `true`
+elemento), `points` (lista de `[x, y]` en mm), `object` (objeto JSON), `list` (arreglo JSON;
+un anfitrión anterior no lo conoce). `required` es `true`
 por defecto.
 
 Un modelo de dispositivo de `device_models` son datos: los `symbols` (claves) que
@@ -403,6 +407,12 @@ hilo guardados siempre conectan. `set_pin_connection_directions`
 acepta `symbol`, `pin` y `directions` (`"up,right"`, `"all"` o `"none"`); el
 editor de símbolos expone las mismas direcciones. Los hilos automáticos nuevos usan estas
 direcciones.
+Los símbolos de usuario también pueden suministrar `pin_label_sides`, un mapa de índices de
+pin basados en cero al lado (`left`, `right`, `above`, `below`, en la orientación propia
+del símbolo) que la colocación automática prueba primero para la designación de ese punto
+de conexión; si está ocupado, siguen los demás lados. `set_pin_designation_side` acepta
+`symbol`, `pin` y `side` (uno de ellos o `auto`); el editor de símbolos expone los mismos
+lados.
 La propiedad de página `page.explicit_wire_junctions` hace que los cruces de un extremo con
 el interior de un hilo no conduzcan salvo que un nodo de conexión los una, y los puertos de
 dispositivo conectan solo con extremos de hilo dibujados. Las fijaciones internas de
@@ -499,6 +509,25 @@ La característica de proyecto `wire_type` conserva la construcción del conduct
 física. La tabla de conexiones editable añade Tipo de conductor después de sus nueve
 columnas originales; los informes de conexiones incluyen el mismo valor. Vacío significa
 sin especificar.
+
+Las clases de conexión (`Project.connection_classes`: `name`, `color`, `cross_section`,
+`wire_type`, `description`) dan a los cables valores comunes sin unir sus redes. Un cable
+se refiere a una clase por su nombre (`Wire.class`), un punto de definición de conexión
+da a su conexión la clase que lleva (`ConnDef.class`); ambos están vacíos y no aparecen en
+el archivo mientras no se use ninguna clase. El color y la sección de un cable vienen del
+valor por defecto del proyecto, luego del potencial, luego de la clase (la suya, si no la
+de un cable unido a él) y luego de lo definido en el cable, en un cable unido a él o en
+su punto de definición, ganando el más cercano; renombrar o eliminar una clase cuyos
+cables están en páginas publicadas se rechaza sin `start_revision`; `get_page`
+(`resulting_color`, `resulting_cross_section`), la lista de cables y las etiquetas de color y
+sección de los cables los leen igual, y `list_connections` toma el `wire_type` de la clase donde el cable
+no tiene ninguno. Los conductores de un cable mantienen los valores de su cable.
+`list_connection_classes` lista las clases con su número de cables, `set_connection_class`
+crea o cambia una (`new_name` la renombra junto con sus cables), `remove_connection_class`
+elimina una: sus cables y puntos de definición pierden la clase y vuelven a tomar sus
+valores del potencial o del valor por defecto (`wires_released`). `update_wire` y
+`add_connection_definition` aceptan `class` (vacío: ninguna; un nombre desconocido se
+rechaza).
 
 La característica `physical_wire_routes` anuncia el seguimiento de conductores con
 conocimiento de los contactos.

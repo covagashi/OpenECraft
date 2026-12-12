@@ -207,6 +207,7 @@ By cross-section (thickest first)	За перерізом (спочатку на
 By device	За пристроєм
 By position (top left first)	За положенням (спочатку зліва вгорі)
 By wire number	За номером проводу
+CH (Switzerland)	CH (Швейцарія)
 CPU	CPU
 Cable bridge	Кабельна естакада
 Cable connection diagram	Схема підключення кабелів
@@ -410,6 +411,7 @@ Cover sheet, single-line overview, schematic pages, bill of materials, enclosure
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	Титульний аркуш, зміст, сторінки схем із функцією та місцем, перелік пристроїв, специфікація, схеми клем і кабелів
 Create projects	Створювати проєкти
 Creation date	Дата створення
+Cross reference display	Відображення перехресних посилань
 Cross-section of the motor circuit	Переріз кола двигуна
 Cross-section {} carries {} A, less than the {} A of {}	Переріз {} витримує {} A, менше ніж {} A для {}
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	Перехрестя на сторінці {} не відповідає своїм проводам: потрібен провід у всіх чотирьох напрямках і жодної точки підключення там
@@ -1190,6 +1192,7 @@ Mounting site	Місце встановлення
 Mounting type	Спосіб кріплення
 Multi-line text	Багаторядковий текст
 N terminal	Клема N
+N terminal, square (CH)	Клема N, квадратна (CH)
 NC contact (NFPA)	Розмикальний контакт (NFPA)
 NC contact K (GOST)	Розмикальний контакт K (ГОСТ)
 NC contact KA (GB)	Розмикальний контакт KA (GB)
@@ -1251,6 +1254,7 @@ No page or page item with id {}	Немає сторінки чи елемент�
 No pin {} on plug {}	Немає контакту {} на штекері {}
 No plugs	Немає роз'ємів
 No reference drawing {} on the page	Немає опорного креслення {} на сторінці
+No report block at or below {}	Немає блоку звітів на рівні {} або нижче
 No room has luminaires or asks for light	Жодне приміщення не має світильників і не вимагає світла
 No routed wire, cable or tube {}	Немає прокладеного проводу, кабелю чи трубки {}
 No segment template named {}	Немає шаблону сегмента з назвою {}
@@ -1388,6 +1392,7 @@ PDM	PDM
 PDM documents and metadata (JSON)	Документи й метадані PDM (JSON)
 PE	PE
 PE terminal	Клема PE
+PE terminal, square (CH)	Клема PE, квадратна (CH)
 PFHd	PFHd
 PFHd (1/h)	PFHd (1/h)
 PLC analog input	Аналоговий вхід ПЛК
@@ -2067,6 +2072,7 @@ Terminal parts	Артикули наконечників
 Terminal strip data of {} without terminals	Дані клемної колодки {} без клем
 Terminal strip overview	Огляд клемних колодок
 Terminal strips and PLC addresses	Клемні колодки та адреси ПЛК
+Terminal, square (CH)	Клема, квадратна (CH)
 Termination (from)	Оконцювання (від)
 Termination (to)	Оконцювання (до)
 Text file	Текстовий файл
@@ -2170,6 +2176,7 @@ The project file {} is missing	Файл проєкту {} відсутній
 The project folder holds a backup of {}: {}	У теці проєкту є резервна копія від {}: {}
 The project folder is too large for the daily backup (more than {} MB)	Тека проєкту завелика для щоденної резервної копії (понад {} МБ)
 The project has no panel layout	Проєкт не має компонування шафи
+The project has no report blocks	У проєкті немає блоків звітів
 The project is in file format {}, written by a newer version of OpenECraft; this version ({}) opens file formats up to {}. Update OpenECraft to open it.	Проєкт збережено у форматі файлу {} новішою версією OpenECraft; ця версія ({}) відкриває формати файлів до {}. Оновіть OpenECraft, щоб відкрити його.
 The project is in the older file format {}: upgrade it first	Проєкт має застарілий формат файлу {}: спочатку перетворіть його
 The project name must not contain these characters: {}	Назва проєкту не повинна містити ці символи: {}
@@ -2415,6 +2422,7 @@ Wire list (panel routing)	Перелік проводів (прокладанн�
 Wire marker	Маркер проводу
 Wire no.	№ проводу
 Wire number {} is used for {} different potentials	Номер проводу {} використовується для {} різних потенціалів
+Wire refers to unknown connection class {}	З’єднання посилається на невідомий клас з’єднання {}
 Wire {} – {} changed after it was wired	Провід {} – {} змінено після монтажу
 Wires at connection points	Проводи в точках підключення
 Wires, cable symbols, connection definitions and cable definitions bound to the cable of their tag	Проводи, символи кабелів, визначення з’єднань і визначення кабелів прив’язано до кабелю свого позначення
@@ -2445,6 +2453,7 @@ added	додано
 and {} more parts	і ще {} виробів
 and {} more task areas	і ще {} зон зорової задачі
 auto: {} (cable {})	авто: {} (кабель {})
+auto: {} (connection class {})	авто: {} (клас з’єднання {})
 auto: {} (potential {})	авто: {} (потенціал {})
 auto: {} (project default)	авто: {} (стандарт проєкту)
 back-up {}	резервний захист {}

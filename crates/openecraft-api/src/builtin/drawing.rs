@@ -81,6 +81,16 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         run: |c, a| c.edit(|p| set_pin_connection_directions(p, a)),
     },
     CtxSpec {
+        name: "set_pin_designation_side",
+        help: tr_const!("Sets the side the automatic placement tries first for the designation of a user symbol connection point"),
+        params: &[
+            param("symbol", Kind::Str, tr_const!("Symbol key")),
+            param("pin", Kind::Int, tr_const!("Zero-based connection point index")),
+            param("side", Kind::Str, tr_const!("left, right, above or below in the symbol's own orientation, or auto")),
+        ],
+        run: |c, a| c.edit(|p| set_pin_designation_side(p, a)),
+    },
+    CtxSpec {
         name: "import_ema",
         help: tr_const!("Imports 2D EPLAN window macro variants into the project symbol library"),
         params: &[param("xml", Kind::Str, tr_const!("EPLAN window macro XML"))],
@@ -269,6 +279,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("color", Kind::Str, tr_const!("Wire colour, e.g. BU (empty = from the potential definition)")),
             optional("cross_section", Kind::Str, tr_const!("Cross section, e.g. 1.5 mm² (empty = from the potential definition)")),
             optional("wire_type", Kind::Str, tr_const!("Wire type")),
+            CLASS,
             optional("cable", Kind::Str, tr_const!("Cable tag")),
             optional("core", Kind::Str, tr_const!("Cable core")),
             optional("bezier_offsets", Kind::Points, tr_const!("Two Bézier handle offsets from the wire ends in mm; empty to straighten")),
@@ -538,7 +549,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     },
     CtxSpec {
         name: "add_connection_definition",
-        help: tr_const!("Places a connection definition point on a wire; the connection takes its number, colour and cross-section"),
+        help: tr_const!("Places a connection definition point on a wire; the connection takes its number, colour, cross-section and connection class"),
         params: &[
             PAGE,
             param("x", Kind::Num, tr_const!("X position in mm")),
@@ -546,6 +557,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("number", Kind::Str, tr_const!("Wire number")),
             optional("color", Kind::Str, tr_const!("Wire colour, e.g. BU")),
             optional("cross_section", Kind::Str, tr_const!("Cross-section, e.g. 1.5 mm²")),
+            CLASS,
         ],
         run: |c, a| c.edit(|p| add_connection_definition(p, a)),
     },
@@ -644,6 +656,15 @@ const MIRROR: Param = optional("mirror", Kind::Bool, tr_const!("Mirror the symbo
 
 const TAG: Param = optional("tag", Kind::Str, tr_const!("Device tag, e.g. -K1; missing structure identifiers come from the page or a structure box at the point (-K1 on a page at +MP is +MP-K1)"));
 
+const CLASS: Param = optional("class", Kind::Str, tr_const!("Connection class (empty = none): colour, cross-section and wire type where none is set"));
+/// The value of the parameter `class` when given: a connection class of the project or empty.
+fn class_arg(prj: &Project, a: &Args) -> Result<Option<String>, String> {
+    let Some(v) = a.str("class").map(str::trim) else { return Ok(None) };
+    if !v.is_empty() && prj.connection_class(v).is_none() {
+        return Err(tr_fmt!("No connection class {}", v));
+    }
+    Ok(Some(v.to_string()))
+}
 const LABEL: Param = optional("label", Kind::Str, tr_const!("Label: terminal number, PLC address or potential name; for a terminal 3@2 is number 3 on level 2, set on the symbol"));
 
 const FUNCTION_TEXT: Param = optional("function_text", Kind::Str, tr_const!("Function text"));
@@ -901,6 +922,7 @@ fn list_symbols(prj: &Project, a: &Args) -> Result<Value, String> {
                 "pins": pins,
                 "fluid_ports": d.fluid_ports,
                 "pin_directions": d.pin_directions,
+                "pin_label_sides": d.pin_label_sides,
                 "directed_junction": d.directed_junction,
                 "bridges": d.bridges,
             })
@@ -1262,6 +1284,24 @@ fn set_pin_connection_directions(prj:&mut Project,a:&Args)->Result<Value,String>
     Ok(json!({"symbol":key,"pin":pin,"directions":mask}))
 }
 
+fn set_pin_designation_side(prj: &mut Project, a: &Args) -> Result<Value, String> {
+    let key = a.req("symbol");
+    let pin = int_in(a, "pin", 0, u32::MAX.into())?.unwrap_or(0) as usize;
+    let side = match a.req("side").trim() {
+        "auto" => None,
+        name => Some(LabelSide::from_name(name).ok_or_else(|| tr_fmt!("Unknown side: {}", name))?),
+    };
+    let symbol = prj.symbols.iter_mut().find(|s| s.key == key).ok_or_else(|| tr_fmt!("Unknown user symbol: {}", key))?;
+    if pin >= symbol.pins.len() {
+        return Err(tr_fmt!("Connection point index {} is out of range", pin));
+    }
+    match side {
+        Some(side) => symbol.pin_label_sides.insert(pin, side),
+        None => symbol.pin_label_sides.remove(&pin),
+    };
+    Ok(json!({ "symbol": key, "pin": pin, "side": side.map_or("auto", LabelSide::name) }))
+}
+
 fn set_symbol_junction_paths(prj:&mut Project,a:&Args)->Result<Value,String> {
     let key=a.req("symbol");
     let value=a.value("paths").expect("required object");
@@ -1310,6 +1350,7 @@ fn update_wire(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let i = editable(prj, a.req("page"))?;
     let policy=a.str("junction_policy").map(wire_policy).transpose()?;
     let id = a.int("id").unwrap_or_default() as u64;
+    let class = class_arg(prj, a)?;
     let bend = if let Some(value) = a.value("bezier_offsets").filter(|v| !v.is_null()) {
         let offsets: Vec<[f32; 2]> = serde_json::from_value(value.clone()).map_err(|_| tr("Invalid Bézier offsets").to_string())?;
         Some(match offsets.as_slice() {
@@ -1356,6 +1397,9 @@ fn update_wire(prj: &mut Project, a: &Args) -> Result<Value, String> {
     if let Some(c) = cross {
         w.cross_section = c;
     }
+    if let Some(c) = class {
+        w.class = c;
+    }
     if let Some(m) = a.str("medium") {
         w.medium = if m.trim().is_empty() { None } else { Some(Medium::from_code(m).ok_or_else(|| tr_fmt!("Unknown medium: {}", m))?) };
     }
@@ -1366,7 +1410,7 @@ fn update_wire(prj: &mut Project, a: &Args) -> Result<Value, String> {
         w.length = l;
     }
     let medium = w.medium.map(|m| m.code()).unwrap_or_default();
-    Ok(json!({ "id": w.id, "number": w.number, "hide_labels": w.hide_labels,"labels":w.labels,"junction_policy":w.junction_policy(), "color": w.color, "cross_section": w.cross_section, "wire_type": w.wire_type, "cable": w.cable, "core": w.core, "bezier_offsets": w.bend.map(|b| b.map(xy)), "core_offset": w.core_offset.map(xy), "cable_offset": w.cable_offset.map(xy), "medium": medium, "length": w.length }))
+    Ok(json!({ "id": w.id, "number": w.number, "hide_labels": w.hide_labels,"labels":w.labels,"junction_policy":w.junction_policy(), "color": w.color, "cross_section": w.cross_section, "wire_type": w.wire_type, "class": w.class, "cable": w.cable, "core": w.core, "bezier_offsets": w.bend.map(|b| b.map(xy)), "core_offset": w.core_offset.map(xy), "cable_offset": w.cable_offset.map(xy), "medium": medium, "length": w.length }))
 }
 
 /// Takes the style parameters of `add_text` / `update_text` that are given.
@@ -1897,8 +1941,12 @@ fn add_connection_definition(prj: &mut Project, a: &Args) -> Result<Value, Strin
     }
     a.str("color").map(|v| wire_color(prj, v)).transpose()?;
     a.str("cross_section").map(cross_section).transpose()?;
+    let class = class_arg(prj, a)?;
     let open = openecraft_core::netlist::Netlist::build(prj, false);
     let mut cd = conndef::adopt(prj, &open, i, pos);
+    if let Some(c) = class {
+        cd.class = c;
+    }
     for (field, name) in [(&mut cd.number, "number"), (&mut cd.color, "color"), (&mut cd.cross_section, "cross_section")] {
         if let Some(v) = a.str(name) {
             *field = v.to_string();

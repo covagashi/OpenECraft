@@ -81,6 +81,7 @@ pub struct WireFields {
     pub color: String,
     pub cross_section: String,
     pub wire_type: String,
+    pub class: String,
     pub hide_labels: bool,
     pub explicit_junctions: Option<bool>,
     pub cable: String,
@@ -96,6 +97,7 @@ impl WireFields {
             color: w.color.clone(),
             cross_section: w.cross_section.clone(),
             wire_type: w.wire_type.clone(),
+            class: w.class.clone(),
             hide_labels: w.hide_labels,
             explicit_junctions: w.explicit_junctions,
             cable: w.cable.clone(),
@@ -111,6 +113,7 @@ impl WireFields {
         self.color == other.color
             && self.cross_section == other.cross_section
             && self.wire_type == other.wire_type
+            && self.class == other.class
             && self.hide_labels == other.hide_labels
             && self.explicit_junctions == other.explicit_junctions
             && self.cable == other.cable
@@ -125,6 +128,7 @@ impl WireFields {
         w.color = self.color;
         w.cross_section = self.cross_section;
         w.wire_type = self.wire_type;
+        w.class = self.class;
         w.hide_labels = self.hide_labels;
         w.explicit_junctions = self.explicit_junctions;
         // The cable is bound again by the next commit; a cable left as it is keeps its binding.
@@ -172,8 +176,8 @@ pub enum Open {
     FunctionText { page: PageRef, symbols: Vec<u64>, text: String },
     /// The mirror of several symbols, written as it is (their wires stay).
     Mirror { page: PageRef, symbols: Vec<u64>, mirror: bool },
-    /// Colour, cross-section and type of several wires.
-    Wires { page: PageRef, wires: Vec<u64>, color: String, cross_section: String, wire_type: String },
+    /// Colour, cross-section, type and class of several wires: only the fields given, the others stay as each wire has them.
+    Wires { page: PageRef, wires: Vec<u64>, color: Option<String>, cross_section: Option<String>, wire_type: Option<String>, class: Option<String> },
     Wire { page: PageRef, wire: u64, before: Box<WireFields>, after: Box<WireFields> },
     /// The number of a connection: its wires as (page, wire id).
     WireNumber { wires: Vec<(PageRef, u64)>, number: String },
@@ -284,13 +288,15 @@ impl Open {
                     prj.pages[pi].symbols[si].mirror = mirror;
                 }
             }
-            Open::Wires { page, wires, color, cross_section, wire_type } => {
+            Open::Wires { page, wires, color, cross_section, wire_type, class } => {
                 for id in wires {
                     let (pi, wi) = wire_at(prj, page, id)?;
                     let w = &mut prj.pages[pi].wires[wi];
-                    w.color.clone_from(&color);
-                    w.cross_section.clone_from(&cross_section);
-                    w.wire_type.clone_from(&wire_type);
+                    for (field, value) in [(&mut w.color, &color), (&mut w.cross_section, &cross_section), (&mut w.wire_type, &wire_type), (&mut w.class, &class)] {
+                        if let Some(v) = value {
+                            field.clone_from(v);
+                        }
+                    }
                 }
             }
             Open::Wire { page, wire, before, after } => {

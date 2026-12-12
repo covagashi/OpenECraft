@@ -31,6 +31,23 @@ accepted wherever a wire colour is (wires, potentials, the default, two colours 
 as `WH/LBU`) and the wire lists, wire labels and marking show them as written. A code
 that wires or potentials use cannot be deleted.
 
+## Connection classes
+
+**Connection classes** (*Connections › Connection classes*) give wires that are
+electrically separate but follow one standard – control 24 V, safety, analog signals –
+a shared colour, cross-section and wire type, without joining their nets. The pane
+lists the classes with the number of wires of each; a class is renamed in its field
+(Escape keeps the old name) and its wires follow. A wire, several wires or a
+connection definition point pick their class in the field *Connection class* of the
+properties; a definition point gives its class to the wires of its connection.
+A wire takes a colour or cross-section set on it or on a wire drawn joined to it, else
+that of its class or of the class of a wire joined to it, else that of its potential,
+otherwise the project default: changing a class changes every wire of it that has no
+value of its own. Removing a class gives its wires the values of their potential back;
+renaming or removing a class whose wires lie on released pages asks for the next
+revision. Pages copied into another project bring the classes the target lacks. The
+check names wires of a class the project does not have.
+
 ## Cables
 
 Cable definitions (tag, type, cores, cross-section, length, part from the
@@ -241,3 +258,16 @@ numbering gets a *Format* scheme with placeholders (`{page}`, `{column}`, `{row}
 `{potential}`, `{kind}`, `{color}`, `{cross_section}`, counter `{n}` counted per
 value of the rest), counter digits and step, and potential kinds that get no number
 (e.g. PE). Commands: `renumber_devices`, `renumber_pages`, `set_wire_numbering`.
+
+**Tags of new devices**: *Devices › Device tags…* sets how a device gets its tag when
+it is placed. By default it gets its identifying letters and the next number of its
+structure (`-K1`, `-K2`). With *Tag new devices by format* the tag follows a format
+that may name where the device is placed: `{letter}{page:2}.{column}{row}` gives
+`-Q09.2B` to a breaker on page 9 in column 2, row B (`{page:2}` writes at least two
+digits). A format can be set per identifying letter, a second device in the same
+place gets `.2`, and with `{n}` the counter counts per place. Contacts and other
+functions of a device keep its tag; moving a device never changes it, *Device
+numbering…* starts from the same format and brings the tags in line with their places
+again. Numbers once given are not given again unless *Fill the gaps of deleted devices*
+is chosen; every tag given automatically is marked in the history. Commands:
+`device_tags`, `next_device_tag`.
