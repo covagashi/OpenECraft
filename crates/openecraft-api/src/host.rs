@@ -392,13 +392,13 @@ impl Plugins {
             .enumerate()
             .map(|(i, step)| {
                 let name = step.get("command").and_then(Value::as_str).ok_or_else(|| tr_fmt!("Step {} of the batch names no command", i))?;
-                let command = self.command(name).ok_or_else(|| tr_fmt!("Step {} of the batch: unknown command {}", i, name))?;
+                let command = self.command(name).ok_or_else(|| error_kind::coded(ErrorKind::NotFound, tr_fmt!("Step {} of the batch: unknown command {}", i, name)))?;
                 let args = match step.get("args") {
                     None | Some(Value::Null) => Map::new(),
                     Some(Value::Object(args)) => crate::builtin::current_names(name, args),
                     Some(_) => return Err(tr_fmt!("Step {} of the batch: its args must be a JSON object", i)),
                 };
-                params::check(&command.params, &args).map_err(|e| tr_fmt!("Step {} of the batch ({}): {}", i, name, e))?;
+                params::check(&command.params, &args).map_err(|e| error_kind::coded(error_kind::kind_of(&e), tr_fmt!("Step {} of the batch ({}): {}", i, name, e)))?;
                 Ok((command.clone(), args))
             })
             .collect()
@@ -424,10 +424,12 @@ impl Plugins {
                     kept.extend(k);
                 }
                 Err(e) => {
+                    // The batch fails with the kind of the step that failed.
+                    let kind = error_kind::kind_of(&e);
                     if made {
                         history.take_back_batch(prj, mark);
                     }
-                    return Err(tr_fmt!("Step {} of the batch ({}) failed, the batch was taken back: {}", i, command.name, e));
+                    return Err(error_kind::coded(kind, tr_fmt!("Step {} of the batch ({}) failed, the batch was taken back: {}", i, command.name, e)));
                 }
             }
             // Joined at once, so that a batch longer than the undo history keeps every step.

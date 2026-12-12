@@ -233,7 +233,7 @@ fn set_connection_class(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
                 return Err(tr("A connection class needs a name").into());
             }
             if prj.connection_class(new).is_some() {
-                return Err(tr_fmt!("Connection class {} already exists", new));
+                return Err(crate::coded(crate::ErrorKind::NameConflict, tr_fmt!("Connection class {} already exists", new)));
             }
             let released = prj.class_released(&name);
             if !released.is_empty() {
@@ -272,7 +272,7 @@ fn set_connection_class(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
 fn remove_connection_class(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         let name = a.req("name");
-        let i = prj.connection_classes.iter().position(|c| c.name == name).ok_or_else(|| tr_fmt!("No connection class {}", name))?;
+        let i = prj.connection_classes.iter().position(|c| c.name == name).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No connection class {}", name)))?;
         let released = prj.move_class_references(name, "")?;
         prj.connection_classes.remove(i);
         let mut v = classes(prj);

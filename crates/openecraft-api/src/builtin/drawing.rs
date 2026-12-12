@@ -661,7 +661,7 @@ const CLASS: Param = optional("class", Kind::Str, tr_const!("Connection class (e
 fn class_arg(prj: &Project, a: &Args) -> Result<Option<String>, String> {
     let Some(v) = a.str("class").map(str::trim) else { return Ok(None) };
     if !v.is_empty() && prj.connection_class(v).is_none() {
-        return Err(tr_fmt!("No connection class {}", v));
+        return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No connection class {}", v)));
     }
     Ok(Some(v.to_string()))
 }

@@ -177,7 +177,7 @@ pub fn from_cli(params: &[Param], json: Option<&str>, pairs: &[(String, Option<S
         None => Map::new(),
     };
     for (name, raw) in pairs {
-        let p = params.iter().find(|p| p.name == name.as_str()).ok_or_else(|| tr_fmt!("Unknown parameter: {}", name))?;
+        let p = params.iter().find(|p| p.name == name.as_str()).ok_or_else(|| crate::error_kind::coded(crate::error_kind::ErrorKind::NotFound, tr_fmt!("Unknown parameter: {}", name)))?;
         let value = match (p.kind, raw) {
             (Kind::Bool, None) => Value::Bool(true),
             (_, None) => return Err(tr_fmt!("Missing value for --{}", name)),

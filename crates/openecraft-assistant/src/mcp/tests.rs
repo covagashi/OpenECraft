@@ -61,6 +61,9 @@ fn a_failing_tool_names_the_kind_of_its_error() {
     assert_eq!(r["structuredContent"]["code"], "not_found", "an unknown parameter: {r}");
     let r = call(&mut host, "set_page", json!({}));
     assert_eq!(r["structuredContent"]["code"], "failed", "{r}");
+    // A batch gives the kind of the step that failed.
+    let r = call(&mut host, "batch", json!({ "steps": [{ "command": "list_pages" }, { "command": "rename_device", "args": { "tag": "-NOPE", "new_tag": "-K99" } }] }));
+    assert_eq!((r["isError"].as_bool(), r["structuredContent"]["code"].as_str()), (Some(true), Some("not_found")), "{r}");
     let ok = call(&mut host, "list_pages", json!({}));
     assert!(ok.get("structuredContent").is_none(), "{ok}");
 }
