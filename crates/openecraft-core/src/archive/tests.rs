@@ -39,7 +39,7 @@ fn archive_contains_project_files_and_manifest() {
     prj.pages.push(doc);
     prj.baselines.push(Default::default());
     let opts = ArchiveOptions { comment: "Handover".into(), date: "2026-10-24".into(), pdf: Some(|_, _| "%PDF-1.4 test".into()), compact: true };
-    let bytes = archive_with(&prj, &opts, Vec::new());
+    let bytes = archive_with(&prj, &opts, Vec::new()).unwrap();
     let m = manifest(&bytes).unwrap();
     assert_eq!((m.name.as_str(), m.archived.as_str(), m.comment.as_str(), m.format), ("Demo conveyor", "2026-10-24", "Handover", FORMAT));
     assert_eq!(m.version, SPLIT_VERSION);
@@ -62,7 +62,7 @@ fn archive_contains_project_files_and_manifest() {
     let (again, _) = read_project(&bytes).unwrap();
     assert_eq!(again.pages.len(), prj.pages.len());
     // Without the compact option the archive holds the whole project.
-    let (whole, _, _) = restore(&archive_with(&prj, &ArchiveOptions::default(), Vec::new())).unwrap();
+    let (whole, _, _) = restore(&archive_with(&prj, &ArchiveOptions::default(), Vec::new()).unwrap()).unwrap();
     assert!(whole == prj);
 }
 
@@ -136,7 +136,7 @@ fn report_names_replace_the_variant_names_of_format_1() {
 #[test]
 fn packed_projects_are_small_and_read_back() {
     let prj = crate::sample::demo_project();
-    let packed = pack(&prj);
+    let packed = pack(&prj).unwrap();
     assert!(packed.len() * 4 < prj.to_json().len(), "{} vs {}", packed.len(), prj.to_json().len());
     assert_eq!(unpack(&packed).unwrap().pages.len(), prj.pages.len());
     assert!(unpack("{}").is_err());
@@ -320,7 +320,7 @@ fn the_identifiers_of_a_format_4_file_get_rows_with_ids_and_keep_their_texts() {
     assert_eq!(conv, Conversion { from: FORMAT, steps: Vec::new() });
     assert_eq!(again.structures, prj.structures);
     // The same in an archive and in the files of a folder.
-    let (restored, _, _) = restore(&archive_with(&prj, &Default::default(), Vec::new())).unwrap();
+    let (restored, _, _) = restore(&archive_with(&prj, &Default::default(), Vec::new()).unwrap()).unwrap();
     assert_eq!(restored.structures, prj.structures);
     let (joined, _) = storage::join(&storage::split(&prj).unwrap()).unwrap();
     assert_eq!(joined.structures, prj.structures);
@@ -363,7 +363,7 @@ fn every_reader_refuses_a_newer_format() {
     // A recovery copy.
     let packed = format!("{PACKED}{}", crate::document::base64_encode(&miniz_oxide::deflate::compress_to_vec(text.as_bytes(), 6)));
     refused(unpack(&packed).unwrap_err());
-    assert_eq!(unpack(&pack(&prj)).unwrap().format, FORMAT);
+    assert_eq!(unpack(&pack(&prj).unwrap()).unwrap().format, FORMAT);
 }
 
 #[test]

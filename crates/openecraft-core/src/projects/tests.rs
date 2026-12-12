@@ -15,7 +15,7 @@ fn entries_are_read_from_files_and_archives() {
     assert_eq!((e.name.as_str(), e.pages, e.format, e.archive), ("Demo conveyor", prj.pages.len(), crate::model::FORMAT, false));
     assert!(e.devices > 3);
     assert_eq!(e.verified, Some((0, 0)));
-    let z = archive::archive_with(&prj, &Default::default(), Vec::new());
+    let z = archive::archive_with(&prj, &Default::default(), Vec::new()).unwrap();
     let a = Entry::read("/p/demo.oecz", &z, None);
     assert!(a.archive && a.verified.is_none() && a.error.is_empty());
     let bad = Entry::read("/p/bad.oec", b"nope", None);
@@ -98,7 +98,7 @@ fn batch_rewrites_files_only_when_something_changes() {
     b.set.insert("company".into(), "Other".into());
     let (_, out) = b.apply_to_file(prj.to_json().as_bytes(), "", None).unwrap();
     assert_eq!(Project::from_json(&String::from_utf8(out.unwrap()).unwrap()).unwrap().info.company, "Other");
-    let z = archive::archive_with(&prj, &archive::ArchiveOptions { comment: "c".into(), ..Default::default() }, Vec::new());
+    let z = archive::archive_with(&prj, &archive::ArchiveOptions { comment: "c".into(), ..Default::default() }, Vec::new()).unwrap();
     let (_, out) = b.apply_to_file(&z, "2026-10-24", None).unwrap();
     let out = out.unwrap();
     assert!(archive::is_archive(&out));

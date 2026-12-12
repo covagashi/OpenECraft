@@ -46,7 +46,7 @@ fn values_arriving_after_a_change_do_not_replace_it() {
     let store = store("late");
     let ctx = egui::Context::default();
     let saved = Session::new(named("stored"), None);
-    store.store(PROJECT, openecraft_core::archive::pack(&saved.prj).into_bytes());
+    store.store(PROJECT, openecraft_core::archive::pack(&saved.prj).unwrap().into_bytes());
     store.store(PARTS, b"{}".to_vec());
     let mut autosave = Autosave::start(store, &ctx, &PartsDb::default());
     let mut session = Session::new(named("start"), None);
@@ -63,7 +63,7 @@ fn values_arriving_after_a_change_do_not_replace_it() {
 fn unsaved_changes_of_the_last_session_stay_unsaved() {
     let store = store("unsaved");
     let ctx = egui::Context::default();
-    store.store(PROJECT, openecraft_core::archive::pack(&named("stored")).into_bytes());
+    store.store(PROJECT, openecraft_core::archive::pack(&named("stored")).unwrap().into_bytes());
     let mut autosave = Autosave::start(store, &ctx, &PartsDb::default());
     let mut session = Session::new(named("start"), Some("plant.oec".into()));
     // The shell restores the flag stored at the last close.
@@ -77,7 +77,7 @@ fn unsaved_changes_of_the_last_session_stay_unsaved() {
 fn values_arriving_after_a_replacement_do_not_replace_it() {
     let store = store("replaced");
     let ctx = egui::Context::default();
-    store.store(PROJECT, openecraft_core::archive::pack(&named("stored")).into_bytes());
+    store.store(PROJECT, openecraft_core::archive::pack(&named("stored")).unwrap().into_bytes());
     let mut autosave = Autosave::start(store, &ctx, &PartsDb::default());
     let mut session = Session::new(named("start"), None);
     session.replace(named("opened"), Some("opened.oec".into()), None);

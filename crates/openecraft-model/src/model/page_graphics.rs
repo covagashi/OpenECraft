@@ -191,6 +191,9 @@ pub trait GraphicsSource: Send + Sync {
     fn cells(&self) -> Vec<Arc<DiskCell>> {
         Vec::new()
     }
+
+    /// `cell` reads another source from now on ([`DiskCell::rebind`]): it leaves the list of [`GraphicsSource::cells`].
+    fn forget(&self, _cell: &DiskCell) {}
 }
 
 /// What [`super::Project::bind_graphics`] asks of a page whose drawing is in memory: the source
@@ -358,9 +361,12 @@ impl DiskCell {
             Some(Ok((_, read))) if read != hash => return false,
             _ => {}
         }
-        {
+        let old = {
             let mut bound = self.bound.write().unwrap_or_else(|e| e.into_inner());
-            *bound = Bound { source: source.clone(), hash: hash.to_string() };
+            std::mem::replace(&mut *bound, Bound { source: source.clone(), hash: hash.to_string() }).source
+        };
+        if address(&old) != address(source) {
+            old.forget(self);
         }
         source.register(self);
         true

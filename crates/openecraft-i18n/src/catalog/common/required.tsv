@@ -1014,6 +1014,7 @@ yes	ja	oui	sí
 {} cannot be operated by hand	{} lässt sich nicht von Hand betätigen	{} ne peut pas être actionné à la main	{} no se puede accionar a mano
 {} circuits	{} Stromkreise	{} circuits	{} circuitos
 {} does not stand on the floor: choose a part marked for floor mounting	{} steht nicht auf dem Boden: einen für Bodenmontage gekennzeichneten Artikel wählen	{} ne se pose pas au sol : choisissez un article marqué pour le montage au sol	{} no se apoya en el suelo: elija un artículo marcado para montaje en suelo
+{} drawings kept for undo could not be read from the folder the project was saved to before: keep that folder	{} für Rückgängig aufbewahrte Zeichnungen konnten nicht aus dem Ordner gelesen werden, in dem das Projekt zuvor gespeichert war: Behalten Sie diesen Ordner	{} dessins conservés pour l'annulation n'ont pas pu être lus dans le dossier où le projet était enregistré auparavant : conservez ce dossier	No se pudieron leer {} dibujos guardados para deshacer de la carpeta en la que se guardó antes el proyecto: conserve esa carpeta
 {} exists already	{} existiert bereits	{} existe déjà	{} ya existe
 {} exists already: pass overwrite to replace it	{} existiert bereits: overwrite angeben, um sie zu ersetzen	{} existe déjà : passez overwrite pour le remplacer	{} ya existe: indique overwrite para reemplazarlo
 {} is locked and cannot be changed	{} ist gesperrt und kann nicht geändert werden	{} est verrouillé et ne peut pas être modifié	{} está bloqueado y no se puede cambiar

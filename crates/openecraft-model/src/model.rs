@@ -3564,12 +3564,19 @@ impl Project {
     }
 
     /// Content of a project file: the store form, the pages name their structure identifiers by row
-    /// ([`structure_refs`]).
+    /// ([`structure_refs`]). Empty when the drawing of a page on disk cannot be read: a writer of
+    /// a file takes [`Project::try_to_json`].
     pub fn to_json(&self) -> String {
+        self.try_to_json().unwrap_or_default()
+    }
+
+    /// [`Project::to_json`] for a writer of a file: an error naming the page whose drawing on disk
+    /// cannot be read (`Page::try_with_graphics`), never a file without the project.
+    pub fn try_to_json(&self) -> Result<String, String> {
         let prj = self.complete();
-        let text = structure_refs::store_form(&structure_refs::Rows::of_project(&prj), || serde_json::to_string_pretty(&*prj).unwrap_or_default());
+        let text = structure_refs::store_form(&structure_refs::Rows::of_project(&prj), || serde_json::to_string_pretty(&*prj)).map_err(|e| e.to_string())?;
         let (stored, written) = (format!("\"format\": {},", prj.format), format!("\"format\": {},", prj.file_format()));
-        if stored == written { text } else { text.replacen(&stored, &written, 1) }
+        Ok(if stored == written { text } else { text.replacen(&stored, &written, 1) })
     }
 
     /// File format the project is written in: [`NEWEST_FORMAT`] while a page (parked pages of

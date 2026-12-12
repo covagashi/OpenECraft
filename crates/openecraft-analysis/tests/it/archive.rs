@@ -42,7 +42,7 @@ fn the_same_embedded_file_is_archived_once() {
         *doc.graphics_mut().document_mut() = Some(Document::new("sheet.pdf", b"%PDF-1.4 test"));
         prj.pages.push(doc);
     }
-    let bytes = archive(&prj, &ArchiveOptions::default());
+    let bytes = archive(&prj, &ArchiveOptions::default()).unwrap();
     let m = manifest(&bytes).unwrap();
     assert_eq!(m.files.iter().filter(|f| f.starts_with("files/")).count(), 1);
     assert!(restore(&bytes).unwrap().0 == prj);
@@ -69,7 +69,7 @@ fn page_aspects_are_written_only_when_used() {
     let files = storage::split(&prj).unwrap();
     let texts: Vec<String> = files.values().map(|f| String::from_utf8_lossy(f).replace(' ', "")).collect();
     assert!(texts.iter().any(|t| t.contains(&format!("\"format\":{FORMAT}"))));
-    let bytes = archive(&prj, &ArchiveOptions::default());
+    let bytes = archive(&prj, &ArchiveOptions::default()).unwrap();
     let (restored, _, conv) = restore(&bytes).unwrap();
     assert_eq!((conv.from, restored.pages[1].designation.len()), (FORMAT, 1));
     // Values of newer versions do not make the file unreadable.
@@ -86,8 +86,8 @@ fn unknown_fields_survive_open_and_save() {
     assert!(!prj.extra.is_empty() && !prj.cables[0].extra.is_empty() && !prj.property_db.properties[0].extra.is_empty());
     assert_eq!(json_of(&prj), original, "single file");
     assert_eq!(json_of(&read_project(prj.to_json().as_bytes()).unwrap().0), original, "single file, twice");
-    let (back, _, conv) = restore(&archive(&prj, &ArchiveOptions::default())).unwrap();
+    let (back, _, conv) = restore(&archive(&prj, &ArchiveOptions::default()).unwrap()).unwrap();
     assert!(conv.steps.is_empty());
     assert_eq!(json_of(&back), original, "archive");
-    assert_eq!(json_of(&unpack(&pack(&prj)).unwrap()), original, "packed");
+    assert_eq!(json_of(&unpack(&pack(&prj).unwrap()).unwrap()), original, "packed");
 }

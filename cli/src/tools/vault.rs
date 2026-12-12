@@ -271,7 +271,7 @@ fn upload_content(s: &mut Session, a: &Args, name: Option<&str>) -> Result<(Vec<
         Some(o) => o.name.clone(),
         None => format!("{stem}.oec"),
     };
-    Ok((prj.to_json().into_bytes(), default, None))
+    Ok((prj.try_to_json()?.into_bytes(), default, None))
 }
 
 fn upload(s: &mut Session, a: &Args) -> Result<Value, String> {

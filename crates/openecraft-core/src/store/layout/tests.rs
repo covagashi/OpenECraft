@@ -134,7 +134,7 @@ fn old_files_become_a_folder_with_a_backup() {
     assert!(folder.load().unwrap().project == prj);
     // .oecz of this version and of version 1 (one project file, format 2).
     let oecz = dir.join("new.oecz");
-    std::fs::write(&oecz, archive::archive_with(&prj, &Default::default(), Vec::new())).unwrap();
+    std::fs::write(&oecz, archive::archive_with(&prj, &Default::default(), Vec::new()).unwrap()).unwrap();
     let (folder, conv, _) = ProjectFolder::import(&oecz, &dir.join("from-oecz")).unwrap();
     assert!(!conv.converted() && folder.load().unwrap().project.pages.len() == prj.pages.len());
     let mut zip = ZipWriter::new("2026-01-01");
@@ -358,7 +358,7 @@ fn unpacking_skips_directory_entries_and_refuses_a_newer_archive() {
 #[test]
 fn older_archives_are_still_read() {
     let prj = demo_project();
-    let bytes = archive::archive_with(&prj, &ArchiveOptions::default(), Vec::new());
+    let bytes = archive::archive_with(&prj, &ArchiveOptions::default(), Vec::new()).unwrap();
     assert_eq!(archive::manifest(&bytes).unwrap().version, 2);
     assert!(archive::restore(&bytes).unwrap().0 == prj);
     let v1 = zip_of(&[("project.oec", prj.to_json().as_bytes())]);
@@ -2541,4 +2541,22 @@ fn a_folder_is_read_from_its_files_as_a_commit_holds_them() {
     let read = read_files("plant.oecp", &files).unwrap();
     assert_eq!(read.pages.len(), prj.pages.len());
     let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// Review of PR 9: an archive written beside the window takes the files beside the project as
+/// they were when it started; a save that removes or adds one meanwhile changes nothing of it.
+#[test]
+fn an_archive_takes_the_files_beside_the_project_as_they_were_when_it_started() {
+    let base = temp_dir("archive-beside");
+    let prj = demo_project();
+    let dir = base.join("plant");
+    let folder = ProjectFolder::create(&dir, &prj).unwrap();
+    std::fs::write(dir.join("models/part.stl"), b"solid").unwrap();
+    let beside = folder.beside_project().unwrap();
+    std::fs::remove_file(dir.join("models/part.stl")).unwrap();
+    std::fs::write(dir.join("models/new.stl"), b"solid").unwrap();
+    let bytes = folder.archive_beside(&prj, &ArchiveOptions::default(), Vec::new(), beside).unwrap();
+    let files = archive::manifest(&bytes).unwrap().files;
+    assert!(files.iter().any(|f| f == "models/part.stl"), "{files:?}");
+    assert!(!files.iter().any(|f| f == "models/new.stl"), "{files:?}");
 }

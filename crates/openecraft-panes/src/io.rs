@@ -316,10 +316,10 @@ impl WebTarget {
 
     /// What saving `prj` writes (`archive`: the archive of the project) and, for a
     /// folder, its files after that.
-    pub fn write(&self, prj: &Project, archive: impl FnOnce() -> Vec<u8>) -> Result<(Write, Option<Files>), String> {
+    pub fn write(&self, prj: &Project, archive: impl FnOnce() -> Result<Vec<u8>, String>) -> Result<(Write, Option<Files>), String> {
         match self {
-            WebTarget::File { archive: true, .. } => Ok((Write::File(archive()), None)),
-            WebTarget::File { .. } => Ok((Write::File(prj.to_json().into_bytes()), None)),
+            WebTarget::File { archive: true, .. } => Ok((Write::File(archive()?), None)),
+            WebTarget::File { .. } => Ok((Write::File(prj.try_to_json()?.into_bytes()), None)),
             WebTarget::Folder { dir, index, files, .. } => {
                 // A large record keeps the file of its own it has (`storage::split_in`).
                 let mut new = openecraft_core::storage::split_in(prj, &|name| files.contains_key(name))?;
@@ -415,7 +415,7 @@ pub fn write_project(io: &FileIo, path: &str, prj: &Project, tracked: &mut Optio
         if let Ok(bytes) = std::fs::read(path) {
             openecraft_core::archive::refuse_newer_file(&bytes)?;
         }
-        io.save_to(path, &prj.to_json()).map(|_| 0)
+        io.save_to(path, &prj.try_to_json()?).map(|_| 0)
     }
 }
 

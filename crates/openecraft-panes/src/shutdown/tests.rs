@@ -32,7 +32,7 @@ fn closing_waits_off_thread_and_restores_the_final_snapshot() {
     let old = store.clone();
     autosave.set_pending_for_test(std::thread::spawn(move || {
         blocked.recv().unwrap();
-        old.store("project", openecraft_core::archive::pack(&Project::default()).into_bytes());
+        old.store("project", openecraft_core::archive::pack(&Project::default()).unwrap().into_bytes());
     }));
     session.prj.legacy_mut().info.name = "final edits".into();
     let mut parts = PartsDb::default();

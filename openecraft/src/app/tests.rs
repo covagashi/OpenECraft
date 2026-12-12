@@ -411,7 +411,7 @@ fn a_stored_project_that_cannot_be_read_leaves_the_demo_without_the_file() {
     // A readable copy is shown and keeps its file.
     let mut prj = Project::default();
     prj.info.name = "Stored".into();
-    storage.set_string("project_packed", openecraft_core::archive::pack(&prj));
+    storage.set_string("project_packed", openecraft_core::archive::pack(&prj).unwrap());
     let mut cc = eframe::CreationContext::_new_kittest(egui::Context::default());
     cc.storage = Some(&storage);
     let app = App::new(&cc);
@@ -452,7 +452,7 @@ fn a_split_project_of_a_newer_format_is_not_reopened_at_start() {
     file["project"]["format"] = (NEWEST_FORMAT + 1).into();
     std::fs::write(&index, serde_json::to_vec(&file).unwrap()).unwrap();
     let mut storage = Memory::default();
-    storage.set_string("project_packed", openecraft_core::archive::pack(&Project::default()));
+    storage.set_string("project_packed", openecraft_core::archive::pack(&Project::default()).unwrap());
     storage.set_string("file_name", serde_json::to_string(&Some(index.display().to_string())).unwrap());
     let mut cc = eframe::CreationContext::_new_kittest(egui::Context::default());
     cc.storage = Some(&storage);
@@ -532,7 +532,7 @@ fn a_recovery_copy_of_an_older_project_file_asks_at_the_start() {
     let backup = dir.join("old.oec.format0.bak");
     let mut storage = Memory::default();
     // The recovery copy itself is of the current format: it is the app's own.
-    storage.set_string("project_packed", openecraft_core::archive::pack(&Project::default()));
+    storage.set_string("project_packed", openecraft_core::archive::pack(&Project::default()).unwrap());
     storage.set_string("file_name", serde_json::to_string(&Some(file.display().to_string())).unwrap());
     let mut cc = eframe::CreationContext::_new_kittest(egui::Context::default());
     cc.storage = Some(&storage);
@@ -559,7 +559,7 @@ fn a_recovery_copy_of_an_older_project_file_asks_at_the_start() {
 /// The storage of a start-up whose last session restores `file` (`unsaved`: with changes).
 fn restored(file: &std::path::Path, unsaved: bool) -> Memory {
     let mut storage = Memory::default();
-    storage.set_string("project_packed", openecraft_core::archive::pack(&Project::default()));
+    storage.set_string("project_packed", openecraft_core::archive::pack(&Project::default()).unwrap());
     storage.set_string("file_name", serde_json::to_string(&Some(file.display().to_string())).unwrap());
     storage.set_string(UI_KEY, serde_json::to_string(&ShellState { dirty: unsaved, ..Default::default() }).unwrap());
     storage

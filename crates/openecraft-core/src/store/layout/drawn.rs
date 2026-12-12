@@ -30,6 +30,8 @@ pub struct FolderGraphics {
     dir: PathBuf,
     key: Key,
     loads: AtomicUsize,
+    /// How many drawings in memory were written as a graphics file to compare them ([`FolderGraphics::binder`]).
+    compared: AtomicUsize,
     /// The cells of the pages on disk by the page whose file they read.
     cells: Mutex<BTreeMap<u64, Vec<Weak<DiskCell>>>>,
     changed: Mutex<Vec<String>>,
@@ -48,7 +50,7 @@ impl ProjectFolder {
         if let Some(source) = all.get(&key).and_then(Weak::upgrade) {
             return source;
         }
-        let source = Arc::new(FolderGraphics { fs: self.fs.clone(), dir: self.dir().to_path_buf(), key: key.clone(), loads: AtomicUsize::new(0), cells: Mutex::default(), changed: Mutex::default() });
+        let source = Arc::new(FolderGraphics { fs: self.fs.clone(), dir: self.dir().to_path_buf(), key: key.clone(), loads: AtomicUsize::new(0), compared: AtomicUsize::new(0), cells: Mutex::default(), changed: Mutex::default() });
         all.insert(key, Arc::downgrade(&source));
         source
     }
@@ -75,6 +77,11 @@ impl FolderGraphics {
     /// How many times a graphics file was read for a page (done-when 3 of plan 3.27).
     pub fn loaded(&self) -> usize {
         self.loads.load(Ordering::SeqCst)
+    }
+
+    /// How many drawings in memory [`FolderGraphics::binder`] compared with their graphics files.
+    pub fn compared(&self) -> usize {
+        self.compared.load(Ordering::SeqCst)
     }
 
     /// The graphics files another program changed since the open, found by loading their
@@ -144,7 +151,11 @@ impl FolderGraphics {
         }
         let stamps = self.stamps();
         for cell in others.iter().flat_map(|source| source.cells()) {
-            if cell.failed().is_some() || cell.is_of(&me) {
+            if cell.is_of(&me) {
+                continue;
+            }
+            if cell.failed().is_some() {
+                adopted.failed += 1;
                 continue;
             }
             let stamp = stamps.get(&cell.page()).cloned().unwrap_or_default();
@@ -153,8 +164,7 @@ impl FolderGraphics {
             if holds && cell.rebind(&me, &stamp) {
                 adopted.rebound += 1;
             } else if !cell.is_loaded() {
-                cell.load();
-                adopted.loaded += 1;
+                adopted.load(&cell);
             }
         }
         adopted
@@ -167,7 +177,9 @@ impl FolderGraphics {
         let stamps = self.stamps();
         move |pg: &Page| {
             let stamp = stamps.get(&pg.id)?;
-            let file = storage::graphics_file(pg.graphics_if_loaded()?).ok()?;
+            let graphics = pg.graphics_if_loaded()?;
+            self.compared.fetch_add(1, Ordering::SeqCst);
+            let file = storage::graphics_file(graphics).ok()?;
             let me: Arc<dyn GraphicsSource> = self.clone();
             (stamps::hash(&file) == *stamp).then(|| (me, stamp.clone(), keep(pg.id)))
         }
@@ -259,14 +271,34 @@ impl GraphicsSource for FolderGraphics {
     fn cells(&self) -> Vec<Arc<DiskCell>> {
         self.live()
     }
+
+    fn forget(&self, cell: &DiskCell) {
+        let mut cells = self.cells.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some(list) = cells.get_mut(&cell.page()) {
+            list.retain(|known| known.strong_count() > 0 && !std::ptr::eq(known.as_ptr(), cell));
+        }
+    }
 }
 
-/// What [`FolderGraphics::adopt`] did: drawings read from the new folder from now on, and
-/// drawings loaded because it does not hold them.
+/// What [`FolderGraphics::adopt`] did: drawings read from the new folder from now on, drawings
+/// loaded because it does not hold them, and drawings (of undo steps) whose file in the folder
+/// they came from could not be read: that folder still has to be kept for them.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Adopted {
     pub rebound: usize,
     pub loaded: usize,
+    pub failed: usize,
+}
+
+impl Adopted {
+    fn load(&mut self, cell: &DiskCell) {
+        cell.load();
+        if cell.failed().is_some() {
+            self.failed += 1;
+        } else {
+            self.loaded += 1;
+        }
+    }
 }
 
 fn cell_source_is(a: &Arc<dyn GraphicsSource>, b: &Arc<dyn GraphicsSource>) -> bool {
@@ -276,21 +308,23 @@ fn cell_source_is(a: &Arc<dyn GraphicsSource>, b: &Arc<dyn GraphicsSource>) -> b
 /// After `prj` was saved into a file that holds every drawing (`.oec`, `.oecp`, an archive):
 /// the drawings of its pages on disk, and of their undo steps and copies, are loaded, so that
 /// the folder they were read from may go; `from`: the folder the project was saved to before
-/// ([`FolderGraphics::adopt`]). Returns how many were loaded.
-pub fn hold_drawings(prj: &Project, from: Option<&Arc<FolderGraphics>>) -> usize {
-    let mut loaded = 0;
+/// ([`FolderGraphics::adopt`]). Returns how many were loaded and how many could not be read.
+pub fn hold_drawings(prj: &Project, from: Option<&Arc<FolderGraphics>>) -> Adopted {
+    let mut held = Adopted::default();
     for source in sources_of(prj, from, None) {
-        for cell in source.cells().iter().filter(|cell| !cell.is_loaded()) {
-            cell.load();
-            loaded += 1;
+        for cell in source.cells() {
+            if cell.is_loaded() {
+                held.failed += usize::from(cell.failed().is_some());
+            } else {
+                held.load(&cell);
+            }
         }
     }
     // A source that keeps no list of its cells: the pages' own.
     for cell in prj.pages.iter().filter_map(Page::graphics_on_disk).filter(|cell| !cell.is_loaded()) {
-        cell.load();
-        loaded += 1;
+        held.load(cell);
     }
-    loaded
+    held
 }
 
 /// The sources of the drawings on disk of the pages of `prj` and `from`, but `but`.

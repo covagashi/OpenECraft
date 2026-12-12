@@ -1923,7 +1923,9 @@ impl eframe::App for App {
             storage.set_string("parts_db", String::new());
         } else {
             if !keep {
-                storage.set_string("project_packed", openecraft_core::archive::pack(&self.session.prj));
+                if let Ok(packed) = openecraft_core::archive::pack(&self.session.prj) {
+                    storage.set_string("project_packed", packed);
+                }
             }
             storage.set_string("parts_db", self.parts_db.to_json());
         }

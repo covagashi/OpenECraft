@@ -120,8 +120,9 @@ impl Autosave {
         let parts = self.awaiting_parts.is_none().then(|| parts.clone());
         let store = self.store.clone();
         let write = move || {
-            if let Some(prj) = project {
-                store.store(PROJECT, openecraft_core::archive::pack(&prj).into_bytes());
+            // A project whose drawing cannot be read is not packed: the last autosave stays.
+            if let Some(Ok(packed)) = project.map(|prj| openecraft_core::archive::pack(&prj)) {
+                store.store(PROJECT, packed.into_bytes());
             }
             if let Some(parts) = parts {
                 store.store(PARTS, parts.to_json().into_bytes());

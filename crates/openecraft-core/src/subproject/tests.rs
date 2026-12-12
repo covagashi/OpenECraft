@@ -160,7 +160,7 @@ fn a_subproject_keeps_its_reserved_ids_through_a_project_folder_and_an_archive()
     let folder = ProjectFolder::create(&dir, &sub).unwrap();
     let from_folder = folder.load().unwrap().project;
     assert_eq!(from_folder.next_id, sub.next_id);
-    let archive = crate::archive::archive_with(&from_folder, &Default::default(), Vec::new());
+    let archive = crate::archive::archive_with(&from_folder, &Default::default(), Vec::new()).unwrap();
     let (mut back, _, _) = crate::archive::restore(&archive).unwrap();
     assert_eq!(back.next_id, sub.next_id, "the counter of the reserved range is kept");
     let id = back.new_id();

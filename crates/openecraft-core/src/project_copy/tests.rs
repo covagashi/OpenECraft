@@ -137,14 +137,14 @@ fn the_copy_of_an_archive_is_dated_today_and_says_whose_copy_it_is() {
     let dir = temp_dir("archive");
     let file = dir.join("plant.oecz");
     let original = archive::ArchiveOptions { comment: "As built".into(), date: "2026-03-01".into(), ..Default::default() };
-    std::fs::write(&file, archive::archive_with(&project(), &original, Vec::new())).unwrap();
+    std::fs::write(&file, archive::archive_with(&project(), &original, Vec::new()).unwrap()).unwrap();
     let copied = copy_into(&file, &dir.join("copies"), Scope::WithoutReports, None, &opts(), &[]).unwrap();
     let manifest = archive::manifest(&std::fs::read(&copied).unwrap()).unwrap();
     assert_eq!(manifest.archived, "2026-12-08");
     assert_eq!(manifest.comment, "Copy (Entire project without reports) of the archive of 2026-03-01: As built");
     // Without a comment the copy still says what it is.
     let bare = archive::ArchiveOptions { date: "2026-03-01".into(), ..Default::default() };
-    let opts = archive_of(&archive::archive_with(&project(), &bare, Vec::new()), Scope::HeaderOnly, &opts());
+    let opts = archive_of(&archive::archive_with(&project(), &bare, Vec::new()).unwrap(), Scope::HeaderOnly, &opts());
     assert_eq!((opts.comment.as_str(), opts.date.as_str()), ("Copy (Header data only) of the archive of 2026-03-01", "2026-12-08"));
     let _ = std::fs::remove_dir_all(&dir);
 }

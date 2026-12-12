@@ -41,7 +41,7 @@ pub fn pages_dxf(prj: &Project, pages: &[usize]) -> String {
 }
 
 /// The archive of a project with the PDF drawn with the built-in reports.
-pub fn archive(prj: &Project, opts: &ArchiveOptions) -> Vec<u8> {
+pub fn archive(prj: &Project, opts: &ArchiveOptions) -> Result<Vec<u8>, String> {
     openecraft_core::archive::archive_with(prj, opts, builtin_reports())
 }
 

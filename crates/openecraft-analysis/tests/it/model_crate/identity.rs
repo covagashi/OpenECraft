@@ -99,7 +99,7 @@ fn ids_survive_saving_and_loading() {
     assert!(back == prj);
     assert_eq!(back.names, prj.names);
     assert_eq!(back.object_ids(), prj.object_ids());
-    let (restored, _, _) = archive::restore(&archive::archive_with(&prj, &Default::default(), Vec::new())).unwrap();
+    let (restored, _, _) = archive::restore(&archive::archive_with(&prj, &Default::default(), Vec::new()).unwrap()).unwrap();
     assert_eq!(restored.names, prj.names);
     assert_eq!(restored.clients, prj.clients);
     let files = openecraft_core::storage::split(&prj).unwrap();

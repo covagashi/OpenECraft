@@ -374,7 +374,7 @@ impl Session {
             if let Ok(bytes) = std::fs::read(&path) {
                 archive::refuse_newer_file(&bytes)?;
             }
-            std::fs::write(&path, prj.to_json()).map_err(|e| tr_fmt!("Cannot write {}: {}", path.display(), openecraft_i18n::io_error(&e)))?;
+            std::fs::write(&path, prj.try_to_json()?).map_err(|e| tr_fmt!("Cannot write {}: {}", path.display(), openecraft_i18n::io_error(&e)))?;
             self.written(synced);
             self.take_drawings(None);
             self.path = Some(path.clone());
@@ -537,16 +537,16 @@ impl Session {
     /// that holds them all (none), they are loaded, so that the folder they came from may go.
     /// The folder it was saved to before (`self.path`) counts too: its drawings may be held by
     /// undo steps alone.
-    fn take_drawings(&self, folder: Option<&Path>) {
+    fn take_drawings(&mut self, folder: Option<&Path>) {
         let Some(prj) = &self.project else { return };
         let from = self.path.as_deref().filter(|p| layout::is_manifest(p) && Some(*p) != folder).and_then(|p| ProjectFolderStore::open(p).ok()).map(|store| store.graphics());
-        match folder.and_then(|f| ProjectFolderStore::open(f).ok()) {
-            Some(store) => {
-                store.graphics().adopt(prj, from.as_ref());
-            }
-            None => {
-                layout::hold_drawings(prj, from.as_ref());
-            }
+        let failed = match folder.and_then(|f| ProjectFolderStore::open(f).ok()) {
+            Some(store) => store.graphics().adopt(prj, from.as_ref()).failed,
+            None => layout::hold_drawings(prj, from.as_ref()).failed,
+        };
+        // Drawings of undo steps the folder saved to before could not give: it is still needed.
+        if failed > 0 {
+            self.warnings.push(tr_fmt!("{} drawings kept for undo could not be read from the folder the project was saved to before: keep that folder", failed));
         }
     }
 

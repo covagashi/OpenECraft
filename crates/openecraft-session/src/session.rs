@@ -181,6 +181,10 @@ pub struct Session {
     /// are noted once ([`Session::take_notes`]).
     drawings: Option<Arc<layout::FolderGraphics>>,
     drawings_changed: Vec<String>,
+    /// How many writes to the folder succeeded, and how many had when the drawings in memory were
+    /// last compared with its files ([`Session::bind_drawings`]): only a write makes another match.
+    store_writes: u64,
+    bound_writes: Option<u64>,
     /// The files of the folder were compared with `stored` since it was attached: they are of this
     /// layout and format and name the rows it has (`ProjectStore::pages_stale`; otherwise the first
     /// write writes every file); until then the first write checks.
@@ -401,6 +405,8 @@ impl Session {
             stored: None,
             drawings: None,
             drawings_changed: Vec::new(),
+            store_writes: 0,
+            bound_writes: None,
             store_failed: None,
             stored_checked: false,
             save_error: None,
@@ -634,13 +640,22 @@ impl Session {
     fn take_drawings(&mut self, from: Option<&Arc<layout::FolderGraphics>>) {
         match self.drawings.clone() {
             Some(folder) => {
-                folder.adopt(&self.prj, from);
+                let adopted = folder.adopt(&self.prj, from);
                 self.bind_drawings(&folder);
+                self.note_unread(adopted.failed);
             }
             None if self.file_name.as_deref().is_some_and(|f| !layout::is_manifest(std::path::Path::new(f))) => {
-                layout::hold_drawings(&self.prj, from);
+                let held = layout::hold_drawings(&self.prj, from);
+                self.note_unread(held.failed);
             }
             None => {}
+        }
+    }
+
+    /// Drawings of undo steps the folder saved to before could not give (Save as): it is still needed.
+    fn note_unread(&mut self, failed: usize) {
+        if failed > 0 {
+            self.drawings_changed.push(openecraft_i18n::tr_fmt!("{} drawings kept for undo could not be read from the folder the project was saved to before: keep that folder", failed));
         }
     }
 
@@ -648,6 +663,7 @@ impl Session {
     /// its history and the copy of the folder alike (so that their pages stay equal without
     /// loading); those of the pages shown last stay loaded.
     fn bind_drawings(&mut self, folder: &Arc<layout::FolderGraphics>) {
+        self.bound_writes = Some(self.store_writes);
         let shown = self.shown_pages.clone();
         let current = self.prj.pages.get(self.page).map(|pg| pg.id);
         let also = self.shown_also.clone();
@@ -705,6 +721,7 @@ impl Session {
         match folder.and_then(write) {
             Ok(saved) => {
                 self.stored = Some(self.prj.clone());
+                self.store_writes += 1;
                 self.stored_checked = true;
                 if let Some((_, registered)) = &mut self.working {
                     *registered = false;
@@ -1113,8 +1130,11 @@ impl Session {
             dropped |= self.shown_pages.show(page);
         }
         if dropped {
-            // Edited drawings the folder's files hold now (saved) go on disk too.
-            self.bind_drawings(&drawings);
+            // Edited drawings the folder's files hold now (saved) go on disk too: compared again only
+            // after a write, not at every page that leaves the list.
+            if self.bound_writes != Some(self.store_writes) {
+                self.bind_drawings(&drawings);
+            }
             // Only drawings of the folder saved to go: one of another folder (a page copied from
             // another project) is not read there again.
             let (shown, of): (_, Arc<dyn GraphicsSource>) = (&self.shown_pages, drawings.clone());

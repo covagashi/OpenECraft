@@ -471,7 +471,7 @@ fn the_copy_of_the_open_archive_is_an_archive_saying_whose_copy_it_is() {
     let dir = temp_dir("mgmt-copy-archive");
     let file = dir.join("plant.oecz");
     let opts = ArchiveOptions { comment: "As built".into(), date: "2026-03-01".into(), ..Default::default() };
-    std::fs::write(&file, archive::archive_with(&Project::new_default(), &opts, Vec::new())).unwrap();
+    std::fs::write(&file, archive::archive_with(&Project::new_default(), &opts, Vec::new()).unwrap()).unwrap();
     let mut s = session();
     run(&mut s, "open_project", json!({ "path": file.display().to_string(), "discard": true })).unwrap();
     let out = run(&mut s, "copy_project", json!({ "folder": dir.join("copies").display().to_string() })).unwrap();

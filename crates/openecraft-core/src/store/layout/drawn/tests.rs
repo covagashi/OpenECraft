@@ -313,7 +313,7 @@ fn exporting_five_thousand_pages_keeps_at_most_n_drawings_loaded() {
     let n = crate::model::RecentPages::DESKTOP;
     assert!(source.held() <= n, "{} drawings held after the export", source.held());
     let opts = crate::archive::ArchiveOptions { date: "2026-12-12".into(), ..Default::default() };
-    assert!(!crate::archive::archive_with(&loaded, &opts, Vec::new()).is_empty());
+    assert!(!crate::archive::archive_with(&loaded, &opts, Vec::new()).unwrap().is_empty());
     assert!(source.held() <= n, "{} drawings held after the archive", source.held());
     assert_eq!(source.held(), 1, "the page shown alone");
 }
@@ -348,7 +348,7 @@ fn save_as_into_a_new_folder_then_deleting_the_old_one_shows_every_page() {
     let new = ProjectFolderStore::create_in(&fs, &copy, &saved).unwrap().graphics();
     assert_eq!(old.held(), 0, "Save as keeps no drawing loaded");
     let adopted = new.adopt(&saved, None);
-    assert_eq!(adopted, Adopted { rebound: saved.pages.iter().filter(|pg| pg.graphics_on_disk().is_some()).count(), loaded: 1 }, "the page of the undo step is loaded");
+    assert_eq!(adopted, Adopted { rebound: saved.pages.iter().filter(|pg| pg.graphics_on_disk().is_some()).count(), loaded: 1, failed: 0 }, "the page of the undo step is loaded");
     let of: Arc<dyn GraphicsSource> = new.clone();
     assert!(saved.pages.iter().filter_map(Page::graphics_on_disk).all(|cell| cell.is_of(&of) && !cell.is_loaded()), "the pages read the new folder");
     drop(store);
@@ -372,7 +372,7 @@ fn save_as_oec_holds_every_drawing() {
     assert_eq!(graphics_of(&store).held(), 0, "the file is written one drawing at a time");
     assert!(Project::from_json(&json).unwrap() == prj, "the file holds every drawing");
     // The project goes on as that file: its drawings are loaded, so that the folder may go.
-    assert_eq!(hold_drawings(&loaded, None), loaded.pages.len());
+    assert_eq!(hold_drawings(&loaded, None).loaded, loaded.pages.len());
     drop(store);
     remove_folder(&fs, &manifest);
     assert!(loaded == prj);
@@ -429,9 +429,77 @@ fn save_as_oec_holds_the_drawings_only_undo_steps_hold() {
     let old = graphics_of(&store);
     let undo = loaded.clone();
     let saved = Project::from_json(&loaded.to_json()).unwrap();
-    assert_eq!(hold_drawings(&saved, Some(&old)), undo.pages.len());
+    assert_eq!(hold_drawings(&saved, Some(&old)).loaded, undo.pages.len());
     drop(store);
     drop(old);
     remove_folder(&fs, &manifest);
     assert!(undo == prj, "the undo step keeps every drawing");
+}
+
+/// `prj` written into a folder whose graphics file of the first page is then damaged (a bad
+/// merge), and the folder opened again.
+fn damaged(tag: &str) -> (Fs, PathBuf, Project) {
+    let prj = drawn_project();
+    let fs: Fs = fsys::MemoryFs::shared();
+    let manifest = PathBuf::from(format!("/mem/{tag}/plant/Plant.oecproj"));
+    ProjectFolder::create_at_in(&fs, &manifest, &prj).unwrap();
+    fs.write(&file(&manifest, prj.pages[0].id), b"{\"shapes\": [{\"id\": ").unwrap();
+    let loaded = ProjectFolderStore::open_in(&fs, &manifest).unwrap().load().unwrap().project;
+    (fs, manifest, loaded)
+}
+
+/// Review of PR 9: every writer of a file that holds the whole project (`.oec`, an archive, the
+/// packed project of autosave) fails on a drawing that cannot be read, never writes it empty.
+#[test]
+fn writers_of_the_whole_project_fail_on_a_drawing_that_cannot_be_read() {
+    let (fs, manifest, loaded) = damaged("damaged-writers");
+    let page = graphics::path(loaded.pages[0].id);
+    assert!(loaded.try_to_json().is_err_and(|e| e.contains(&page)), ".oec");
+    assert_eq!(loaded.to_json(), "");
+    let opts = crate::archive::ArchiveOptions { date: "2026-12-12".into(), ..Default::default() };
+    assert!(crate::archive::archive_with(&loaded, &opts, Vec::new()).is_err_and(|e| e.contains(&page)), "an archive without a project");
+    assert!(crate::archive::pack(&loaded).is_err_and(|e| e.contains(&page)), "the packed project");
+    assert!(ProjectFolder::open_in(&fs, &manifest).unwrap().archive_with(&loaded, &opts, Vec::new()).is_err(), "the archive of the folder");
+    let readable = drawn_project();
+    assert!(crate::archive::unpack(&crate::archive::pack(&readable).unwrap()).unwrap() == readable);
+    assert_eq!(readable.try_to_json().unwrap(), readable.to_json());
+}
+
+/// Review of PR 9: a drawing only an undo step holds that the folder saved before cannot give
+/// is reported by Save as (`Adopted::failed`), so that the old folder is kept.
+#[test]
+fn save_as_reports_a_drawing_of_an_undo_step_the_old_folder_cannot_give() {
+    let (fs, manifest, loaded) = damaged("damaged-adopt");
+    let old = ProjectFolder::open_in(&fs, &manifest).unwrap().graphics();
+    // The undo step holds the damaged page on disk; the project a page drawn anew.
+    let undo = loaded.clone();
+    let mut saved = drawn_project();
+    let id = saved.new_id();
+    saved.pages[0].graphics_mut().shapes_mut().push(Shape { id, ..Default::default() });
+    let copy = PathBuf::from("/mem/damaged-adopt/copy/Plant.oecproj");
+    let new = ProjectFolderStore::create_in(&fs, &copy, &saved).unwrap().graphics();
+    let adopted = new.adopt(&saved, Some(&old));
+    assert_eq!(adopted.failed, 1, "{adopted:?}");
+    assert!(undo.pages[0].graphics_failed().is_some());
+    let held = hold_drawings(&undo, Some(&old));
+    assert_eq!(held.failed, 1, "a file that holds the project reports it too");
+}
+
+/// Review of PR 9: a drawing rebound to the new folder by Save as leaves the list of the old
+/// folder, which no longer counts or loads it.
+#[test]
+fn a_rebound_drawing_leaves_the_old_folder() {
+    let prj = drawn_project();
+    let (fs, _, store, loaded) = opened(&prj);
+    let old = graphics_of(&store);
+    let copy = PathBuf::from("/mem/drawn/rebound/Plant.oecproj");
+    let new = ProjectFolderStore::create_in(&fs, &copy, &loaded).unwrap().graphics();
+    let adopted = new.adopt(&loaded, None);
+    assert_eq!(adopted.rebound, loaded.pages.len());
+    assert!(old.cells().is_empty(), "the old folder lists none of them");
+    loaded.pages[0].graphics();
+    assert_eq!(old.held(), 0);
+    let before = new.loaded();
+    assert!(old.keep(loaded.pages[1].id));
+    assert_eq!(new.loaded(), before, "the old folder loads none of them before it writes");
 }

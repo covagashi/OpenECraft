@@ -593,14 +593,22 @@ impl App {
     /// by page and not kept loaded (plan 3.27, PR 9).
     fn start_archive(&mut self, ctx: &egui::Context, opts: ArchiveOptions) {
         let reports: Vec<_> = self.plugins.reports().cloned().collect();
-        let folder = self.session.file_name.as_deref().map(std::path::PathBuf::from).filter(|p| openecraft_core::store::layout::is_manifest(p));
+        let folder = self.session.file_name.as_deref().map(std::path::Path::new).filter(|p| openecraft_core::store::layout::is_manifest(p));
+        let folder = folder.and_then(|p| openecraft_core::store::ProjectFolder::open(p).ok());
+        // The files beside the project are read now: the window's saves go on while the job runs.
+        let folder = match folder.map(|f| f.beside_project().map(|beside| (f, beside))).transpose() {
+            Ok(folder) => folder,
+            Err(e) => return self.notify(ctx, e),
+        };
         let prj: Project = (*self.session.prj).clone();
         let name = self.suggested_name(archive::ARCHIVE_EXT);
         let (title, extension) = (tr("OpenECraft project archive").to_string(), archive::ARCHIVE_EXT.to_string());
         let label = tr_fmt!("Exporting {}", name);
         self.jobs.push(crate::jobs::Job::start(label, ctx, move || {
-            let packed = folder.and_then(|p| openecraft_core::store::ProjectFolder::open(&p).ok()).map(|f| f.archive_with(&prj, &opts, reports.clone()));
-            let out = packed.unwrap_or_else(|| Ok(archive::archive_with(&prj, &opts, reports)));
+            let out = match folder {
+                Some((f, beside)) => f.archive_beside(&prj, &opts, reports, beside),
+                None => archive::archive_with(&prj, &opts, reports),
+            };
             openecraft_panes::app::files::Done::Export { name, title, extension, out: out.map(|bytes| (bytes, Vec::new())) }
         }));
     }

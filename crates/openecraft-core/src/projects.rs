@@ -350,9 +350,9 @@ pub fn write_new(path: &std::path::Path, prj: &Project, opts: &archive::ArchiveO
     }
     let ext = path.extension().and_then(|e| e.to_str()).unwrap_or_default();
     let bytes = if ext.eq_ignore_ascii_case(archive::ARCHIVE_EXT) {
-        archive::archive_with(prj, opts, if opts.pdf.is_some() { reports.to_vec() } else { Vec::new() })
+        archive::archive_with(prj, opts, if opts.pdf.is_some() { reports.to_vec() } else { Vec::new() })?
     } else {
-        prj.to_json().into_bytes()
+        prj.try_to_json()?.into_bytes()
     };
     std::fs::write(path, bytes).map_err(|e| tr_fmt!("Cannot write {}: {}", path.display(), openecraft_i18n::io_error(&e)))
 }
@@ -485,9 +485,9 @@ impl Batch {
             let m = archive::manifest(bytes).unwrap_or_default();
             let pdf = pdf.filter(|_| m.files.iter().any(|f| f == "project.pdf"));
             let (pdf, reports) = pdf.unzip();
-            archive::archive_with(&prj, &archive::ArchiveOptions { comment: m.comment, date: date.into(), pdf, compact: false }, reports.unwrap_or_default())
+            archive::archive_with(&prj, &archive::ArchiveOptions { comment: m.comment, date: date.into(), pdf, compact: false }, reports.unwrap_or_default())?
         } else {
-            prj.to_json().into_bytes()
+            prj.try_to_json()?.into_bytes()
         };
         Ok((changes, Some(out)))
     }

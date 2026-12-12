@@ -412,6 +412,21 @@ detached from its folder (an upgrade declined, a folder that failed to open) kee
 pages leaving the 32 shown last needs no guard for a write in flight, because a folder's files are written on the
 session's thread (`flush_store`), which records their hashes before it returns.
 
+As built (PR 9, second review): `.oec` did not write through `try_with_graphics` after all: every writer of a
+project file called `Project::to_json`, which turned the serialize error into an empty file. `Project::try_to_json`
+returns it, and the writers of a whole-project file take it: Save and Save as `.oec` (desktop and browser), the command
+line's `save`, `convert`, `extract_subproject` and vault upload, `projects::write_new` and batches; `archive_with`
+(its fallback as one project file) and `archive::pack` (autosave, the state at exit) return a `Result`, and a project
+that cannot be packed leaves the last autosave as it is. The archive job of the Projects pane reads the `models/`,
+`library/` and `history/` files on the window's thread (`ProjectFolder::beside_project`) and writes the archive with
+them on the job (`archive_beside`), so the window's saves meanwhile change nothing of it. `Adopted::failed` (and
+`hold_drawings`, which returns an `Adopted` now) counts the drawings of undo steps whose file in the old folder cannot
+be read; the editor notes it and the command line warns: keep that folder. A rebound cell leaves the list of its old
+folder (`GraphicsSource::forget`), whose `held` and `keep` no longer count or load it. The binder compares the
+drawings in memory with the folder's files when a page leaves the 32 shown last only after a write to the folder since
+the last comparison (`Session::store_writes`), so a folder that cannot be written does not serialize every edited
+drawing at each page change (`FolderGraphics::compared` counts them).
+
 **PR 10 (S). External plugins without graphics.** The manifest field, the engineering form, the hash comparison of a
 command's answer; `docs/plugins.md`. Tests: done-when 4 with an external check declaring `"graphics": false`
 registered in a `Plugins`, an external command that changes one field writes one page file, an old plugin without

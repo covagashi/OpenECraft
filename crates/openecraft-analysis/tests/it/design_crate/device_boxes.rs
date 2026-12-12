@@ -149,7 +149,7 @@ fn boxes_and_points_survive_saving_and_export() {
     let (mut prj, b, [_, _, l]) = setup();
     let s = prj.pages[0].symbols.iter_mut().find(|s| s.id == l).unwrap();
     s.pin_label = Some(PinLabel { offset: p(2.0, -2.0), anchor: Anchor::Left });
-    let back = openecraft_core::archive::unpack(&openecraft_core::archive::pack(&prj)).unwrap();
+    let back = openecraft_core::archive::unpack(&openecraft_core::archive::pack(&prj).unwrap()).unwrap();
     assert_eq!(back.pages[0].symbols, prj.pages[0].symbols);
     assert_eq!(sym(&back, b).size, Some(p(40.0, 24.0)));
     let svg = openecraft_core::svg::page_svg_with(&back, &Analysis::build(&back), 0);
@@ -199,7 +199,7 @@ fn copies_of_a_continuing_box_stay_on_the_device() {
 fn the_role_survives_saving_and_the_default_is_not_written() {
     let mut prj = with_second_page();
     let v = continuing(&mut prj, DeviceBoxRole::View);
-    let back = openecraft_core::archive::unpack(&openecraft_core::archive::pack(&prj)).unwrap();
+    let back = openecraft_core::archive::unpack(&openecraft_core::archive::pack(&prj).unwrap()).unwrap();
     assert_eq!(sym(&back, v).box_role, DeviceBoxRole::View);
     let plain = serde_json::to_string(&prj.pages[0].symbols[0]).unwrap();
     assert!(!plain.contains("box_role"), "{plain}");

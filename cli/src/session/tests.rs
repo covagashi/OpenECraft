@@ -412,3 +412,24 @@ fn a_failed_tool_keeps_the_undo_steps_of_a_project_with_a_value_that_is_no_numbe
     assert!(s.can_undo(), "the undo steps are kept");
     assert_eq!(s.steps(), steps, "no step, no replacement");
 }
+
+/// Review of PR 9: `save` to a project file of a project whose drawing cannot be read fails and
+/// writes nothing, never an empty file.
+#[test]
+fn save_to_a_project_file_of_a_drawing_that_cannot_be_read_writes_nothing() {
+    let dir = temp_dir("session-save-damaged");
+    let mut prj = openecraft_core::sample::demo_project();
+    let id = prj.new_id();
+    prj.pages[0].graphics_mut().shapes_mut().push(openecraft_core::model::Shape { id, ..Default::default() });
+    let manifest = dir.join("plant").join("Plant.oecproj");
+    ProjectFolder::create_at(&manifest, &prj).unwrap();
+    let damaged = dir.join("plant").join(openecraft_core::storage::graphics::path(prj.pages[0].id));
+    std::fs::write(&damaged, b"{\"shapes\": [{\"id\": ").unwrap();
+    let mut s = session();
+    s.open(manifest.to_str().unwrap()).unwrap();
+    let file = dir.join("Plant.oec");
+    std::fs::write(&file, openecraft_core::sample::demo_project().to_json()).unwrap();
+    let before = std::fs::read(&file).unwrap();
+    assert!(s.save(Some(file.to_str().unwrap())).is_err());
+    assert_eq!(std::fs::read(&file).unwrap(), before, "the file stays as it was");
+}

@@ -3105,3 +3105,46 @@ fn detaching_from_the_folder_loads_no_drawing() {
     s.attach_store();
     assert!(s.prj.pages.iter().all(|pg| pg.graphics_on_disk().is_some_and(|cell| !cell.is_loaded())));
 }
+
+/// Review of PR 9: the drawings in memory are compared with the files of the folder when a page
+/// leaves the list only after a write to it, not again at every page that leaves.
+#[test]
+fn pages_leaving_the_list_compare_the_drawings_in_memory_only_after_a_write() {
+    let (_dir, _manifest, mut s) = drawn_folder("drawn-compare");
+    let drawings = s.drawings.clone().unwrap();
+    // Edits not written (a folder that cannot be written): every drawing in memory.
+    for pg in &mut s.prj.legacy_mut().pages {
+        let id = pg.id;
+        pg.graphics_mut().shapes_mut().push(openecraft_core::model::Shape { id: id + 1_000_000, ..Default::default() });
+    }
+    let before = drawings.compared();
+    show(&mut s, 0..40);
+    show(&mut s, 0..40);
+    assert_eq!(drawings.compared(), before, "nothing was written: no drawing compared");
+    s.commit(true);
+    show(&mut s, 0..40);
+    assert!(drawings.compared() > before, "compared after the write");
+    let compared = drawings.compared();
+    show(&mut s, 0..40);
+    assert_eq!(drawings.compared(), compared, "once");
+}
+
+/// Review of PR 9: Save as notes the drawings of undo steps the old folder could not give, so
+/// that it is kept.
+#[test]
+fn save_as_notes_drawings_of_undo_steps_the_old_folder_cannot_give() {
+    let (dir, manifest, mut s) = drawn_folder("drawn-unread");
+    let page = s.prj.pages[1].id;
+    // An edit the folder did not take (it cannot be written): the history keeps the drawing before
+    // it on disk once the page left the pages shown last.
+    s.prj.legacy_mut().pages[1].graphics_mut().shapes_mut().push(openecraft_core::model::Shape { id: 9_999_999, ..Default::default() });
+    show(&mut s, 0..40);
+    assert!(s.history.committed().pages[1].graphics_on_disk().is_some_and(|cell| !cell.is_loaded()));
+    std::fs::write(manifest.parent().unwrap().join(openecraft_core::storage::graphics::path(page)), b"{\"shapes\": [{\"id\": ").unwrap();
+    ProjectFolder::create(&dir.join("b"), &s.prj).unwrap();
+    s.file_name = Some(manifest_in(&dir.join("b")).display().to_string());
+    s.take_notes();
+    s.attach_store();
+    let notes = s.take_notes();
+    assert!(notes.iter().any(|n| n.contains("keep that folder")), "{notes:?}");
+}

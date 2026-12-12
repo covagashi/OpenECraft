@@ -273,8 +273,9 @@ pub(crate) fn pdf_with(pdf: PdfWriter, prj: &Project, reports: Reports) -> Strin
 }
 
 /// Writes the project into an archive; its PDF has the reports of a registry
-/// (built-in and of plugins), as the host shows the report pages.
-pub fn archive_with(prj: &Project, opts: &ArchiveOptions, reports: Vec<crate::ext::Report>) -> Vec<u8> {
+/// (built-in and of plugins), as the host shows the report pages. An error when the drawing of
+/// a page on disk cannot be read: never an archive without the project.
+pub fn archive_with(prj: &Project, opts: &ArchiveOptions, reports: Vec<crate::ext::Report>) -> Result<Vec<u8>, String> {
     let mut prj = prj.clone();
     prj.sync_device_ids();
     prj.format = prj.file_format();
@@ -296,7 +297,7 @@ pub fn archive_with(prj: &Project, opts: &ArchiveOptions, reports: Vec<crate::ex
         }
         // Never an archive without the project: as one project file (version 1).
         Err(_) => {
-            zip.add(PROJECT_FILE, prj.to_json().as_bytes());
+            zip.add(PROJECT_FILE, prj.try_to_json()?.as_bytes());
             files.push(PROJECT_FILE.to_string());
             1
         }
@@ -319,7 +320,7 @@ pub fn archive_with(prj: &Project, opts: &ArchiveOptions, reports: Vec<crate::ex
         keep_until: String::new(),
     };
     zip.add(MANIFEST_FILE, serde_json::to_string_pretty(&manifest).unwrap_or_default().as_bytes());
-    zip.finish()
+    Ok(zip.finish())
 }
 
 /// Reads the project of an archive.
@@ -383,10 +384,11 @@ pub fn manifest(bytes: &[u8]) -> Result<Manifest, String> {
 const PACKED: &str = "oec-deflate-base64:";
 
 /// The project file compressed (deflate) and as base64 text: about a tenth of the
-/// JSON, for stores with a size limit such as the browser's local storage.
-pub fn pack(prj: &Project) -> String {
-    let json = prj.to_json();
-    format!("{PACKED}{}", crate::document::base64_encode(&miniz_oxide::deflate::compress_to_vec(json.as_bytes(), 6)))
+/// JSON, for stores with a size limit such as the browser's local storage. An error when the
+/// drawing of a page on disk cannot be read ([`Project::try_to_json`]).
+pub fn pack(prj: &Project) -> Result<String, String> {
+    let json = prj.try_to_json()?;
+    Ok(format!("{PACKED}{}", crate::document::base64_encode(&miniz_oxide::deflate::compress_to_vec(json.as_bytes(), 6))))
 }
 
 /// A project packed by [`pack`].

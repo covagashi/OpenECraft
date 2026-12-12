@@ -35,8 +35,8 @@ impl Shutdown {
             }
             progress.store(1, Ordering::Relaxed);
             let mut prepared = Prepared::default();
-            if let Some(project) = project {
-                let packed = openecraft_core::archive::pack(&project);
+            // A project whose drawing cannot be read is not packed: the last autosave stays.
+            if let Some(Ok(packed)) = project.map(|project| openecraft_core::archive::pack(&project)) {
                 if ready {
                     store.store("project", packed.as_bytes().to_vec());
                 }
