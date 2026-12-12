@@ -289,8 +289,8 @@ host and an editor guest (each edit once, in order, the undo of each side), the 
 ends and when it is killed (nothing lost), a second MCP server joins and hosts after the first ended, a request
 during a tool call is answered after it, the fold of the pre-commit hook through the loop of a server waiting for
 its agent. Still left for later: a joined MCP server does not follow the host's changes between its tool calls
-(it reads them again when a step is refused); the folds compare the whole project; an edit a guest makes before
-its first read of the files after the host's fold is no undo step of it (the read replaces its undo states, PR 5b).
+(it reads them again when a step is refused); the folds compare the whole project. (An edit a guest made before
+its first read of the files after the host's fold was no undo step of it; PR 5b now keeps it.)
 Amended with PR 5c after review: a fold that kept files another program changed (`Saved::foreign`; the fold
 itself succeeds and records its number) reads the project again from the files, with a warning, as a save does,
 instead of taking the run's project for written; the tools that read or write the files of the hosted folder from

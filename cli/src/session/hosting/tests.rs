@@ -35,8 +35,7 @@ fn editor_on(manifest: &Path) -> Editor {
 }
 
 /// A step of the agent (`describe`) that the editor shows: it follows the host and has read the
-/// files after the host's fold, since the host's steps come after that read. An edit of the
-/// editor before that read is no undo step of it (the files read replace its undo states).
+/// files after the host's fold, since the host's steps come after that read.
 fn follow_first(s: &mut Session, editor: &mut Editor) {
     s.edit_typed("describe", |prj| {
         let mut next = prj.clone();
@@ -135,7 +134,7 @@ fn an_mcp_host_and_an_editor_guest_land_each_edit_once_in_order_and_undo_their_o
     let mut s = mcp_on(&file);
     let mut editor = editor_on(&file);
     assert!(s.is_host() && editor.follows_host());
-    follow_first(&mut s, &mut editor);
+    // The editor edits at once, before it has read the files after the host's fold.
     let (name, page) = (s.project().unwrap().info.name.clone(), s.project().unwrap().pages[0].name.clone());
     editor.edit(Origin::Editor, "rename_page", |p| p.pages[0].name = "From the editor".into());
     serve_until(&mut s, &mut editor, |s, e| s.project().unwrap().pages[0].name == "From the editor" && !e.dirty());
@@ -152,9 +151,9 @@ fn an_mcp_host_and_an_editor_guest_land_each_edit_once_in_order_and_undo_their_o
     // One journal, every step once, in the order they were made.
     let lines = all_lines(&plant);
     let commands: Vec<(&str, Origin)> = lines.iter().map(|l| (l.command.as_str(), l.front_end)).collect();
-    assert_eq!(commands.len(), 5, "{commands:?}");
-    assert_eq!(&commands[..3], [("describe", Origin::Mcp), ("rename_page", Origin::Editor), ("rename", Origin::Mcp)]);
-    assert_eq!((commands[3].0, commands[4].0), ("undo", "undo"));
+    assert_eq!(commands.len(), 4, "{commands:?}");
+    assert_eq!(&commands[..2], [("rename_page", Origin::Editor), ("rename", Origin::Mcp)]);
+    assert_eq!((commands[2].0, commands[3].0), ("undo", "undo"));
     assert!(lines.iter().all(|l| l.session == lines[0].session), "only the host journals");
     let files = stored(&file);
     assert_eq!((files.info.name.as_str(), files.pages[0].name.as_str()), (name.as_str(), page.as_str()));
