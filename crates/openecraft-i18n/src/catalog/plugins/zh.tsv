@@ -1081,7 +1081,7 @@ Rows of the pattern	阵列的行数
 Rule libraries of standards and customer rule sets with the limits in effect; enables, disables, adds or removes them	标准的规则库和客户规则集及其生效的限值；启用、禁用、添加或移除它们
 Rule number, from 1	规则编号，从 1 开始
 Run the check	运行检查
-Runs commands one after another as one change: one undo step, with the checks, reports and drawing brought up to date once at the end. When a command fails, the whole batch is taken back and the error names the step (counted from 0)	将多个命令依次作为一项更改运行：只有一个撤消步骤，检查、报表和绘图在结束时只更新一次。如果某个命令失败，整个批处理都会被撤回，错误会指出该步骤（从 0 开始计数）
+Runs commands one after another as one change: one undo step, with the checks, reports and drawing brought up to date once at the end. When a command fails, the whole batch is taken back and the error names the step (counted from 0). Only commands of the plugins can be steps, not tools of the session such as undo, save_project or add_page	将多个命令依次作为一项更改运行：只有一个撤消步骤，检查、报表和绘图在结束时只更新一次。如果某个命令失败，整个批处理都会被撤回，错误会指出该步骤（从 0 开始计数）。只有插件的命令可以作为步骤，undo、save_project 或 add_page 等会话工具不可以
 SVG, HTML, PDF, DXF and DWG of the pages, production and PLC lists, harness and PLC exchange files, the panel layout in 3D and the translation dictionary	页的 SVG、HTML、PDF、DXF 和 DWG，生产和 PLC 列表，线束和 PLC 交换文件，3D 安装板布局和翻译词典
 Safety function to add or replace (by name): {name, description, required: A…E, subsystems: [{name, devices, channel2, category: B|One|Two|Three|Four, dc, operations, mttfd, ccf}]}	要添加或替换的安全功能（按名称）：{name, description, required: A…E, subsystems: [{name, devices, channel2, category: B|One|Two|Three|Four, dc, operations, mttfd, ccf}]}
 Safety functions (ISO 13849-1) with the performance level reached; adds, replaces or removes one	安全功能 (ISO 13849-1) 及其达到的性能等级；添加、替换或移除安全功能

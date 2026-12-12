@@ -537,24 +537,30 @@ fn a_joined_step_is_undone_with_the_step_before() {
 fn steps_joined_one_by_one_keep_what_they_changed_as_one_revision_and_are_taken_back_for_good() {
     let mut prj = Project::default();
     let mut h = History::new(&prj);
-    prj.info.name = "before".into();
-    super::commit(&mut h, &prj);
-    let (before, rev) = (prj.clone(), h.rev);
+    for name in ["first", "second"] {
+        prj.info.name = name.into();
+        super::commit(&mut h, &prj);
+    }
+    h.undo(&mut prj);
+    h.undo(&mut prj);
+    let (before, rev, mark) = (prj.clone(), h.rev, h.batch_mark());
     // More steps than the undo history holds, joined as they come (a batch).
     for i in 0..MAX_STEPS + 50 {
         prj.info.description = format!("{i}");
         super::commit(&mut h, &prj);
         if i > 0 {
-            h.join_last();
+            h.join_batch();
         }
     }
     h.name_last("batch");
-    assert_eq!((h.undo_steps(), h.next_undo().map(|t| t.command.as_str())), (2, Some("batch")));
+    assert_eq!((h.undo_steps(), h.next_undo().map(|t| t.command.as_str())), (1, Some("batch")));
     let changed = h.changes_since(rev);
     assert!(!changed.is_empty() && changed != ChangeSet::all(), "the change set of the batch, not everything");
-    assert!(h.take_back_last(&mut prj));
+    assert!(h.take_back_batch(&mut prj, mark));
     assert_eq!(prj, before);
-    assert_eq!((h.undo_steps(), h.can_redo()), (1, false), "the batch is not to be redone");
+    assert_eq!((h.undo_steps(), h.redo_steps()), (0, 2), "the redo steps before the batch are back, the batch is not one of them");
+    h.redo(&mut prj);
+    assert_eq!(prj.info.name, "first");
 }
 
 #[test]

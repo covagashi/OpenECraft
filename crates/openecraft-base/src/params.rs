@@ -157,7 +157,7 @@ pub fn schema(params: &[Param]) -> Value {
                 "items": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 }
             }),
             Kind::Object => json!({ "type": "object" }),
-            Kind::List => json!({ "type": "array" }),
+            Kind::List => json!({ "type": "array", "items": {} }),
         };
         s["description"] = p.help.as_ref().into();
         props.insert(p.name.to_string(), s);

@@ -507,7 +507,7 @@ Projekts, hier und seinem eingebauten *KI-Assistenten*, auch `undo` und `redo` d
 des Agenten in der Historie des Editors (nie über einen Schritt des Benutzers oder eine noch offene
 Bearbeitung hinweg), `assign_part` (Artikel des Projekts
 und des eingebauten Katalogs), `table_get`, `project_info`, `set_project_info` und
-`add_title_block_image` und `batch`, ein Rückgängig-Schritt des Agenten; er liest und schreibt für den Agenten keine Dateien. Die Werkzeuge, die
+`add_title_block_image` und `batch`, ein Rückgängig-Schritt des Agenten, der wartet, bis die Befehle darin erlaubt sind; er liest und schreibt für den Agenten keine Dateien. Die Werkzeuge, die
 er dem Server an einer Projektdatei überlässt (`new_project`, `open_project`, `save_project`, die
 Werkzeuge `parts_…` und `vault_…` und die, die Dateien lesen), nennen `find_tools` und
 `describe_tool` mit dem Grund: Das Projekt wird im Editor geöffnet und gespeichert. `mcp --attach` gibt die Nachrichten eines Agenten, der ein

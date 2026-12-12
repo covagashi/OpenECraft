@@ -497,7 +497,7 @@ herramientas del proyecto, aquí y a su *Asistente de IA* integrado, también `u
 propios pasos del agente en el historial del editor (nunca por encima de un paso del usuario o de una
 edición aún abierta), `assign_part` (artículos
 del proyecto y del catálogo integrado), `table_get`, `project_info`, `set_project_info` y
-`add_title_block_image` y `batch`, un paso de deshacer del agente; no lee ni escribe archivos para el agente. Las herramientas que deja al
+`add_title_block_image` y `batch`, un paso de deshacer del agente que espera hasta que se permitan los comandos que contiene; no lee ni escribe archivos para el agente. Las herramientas que deja al
 servidor sobre un archivo de proyecto (`new_project`, `open_project`, `save_project`, las
 herramientas `parts_…` y `vault_…` y las que leen archivos) las nombran `find_tools` y
 `describe_tool` con el motivo: el proyecto se abre y se guarda en el editor.

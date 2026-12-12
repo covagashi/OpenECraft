@@ -85,7 +85,11 @@ pub struct ToolInfo {
 
 impl ToolInfo {
     pub fn schema(&self) -> Value {
-        params::schema(&self.params)
+        let mut schema = params::schema(&self.params);
+        if self.name == output::BATCH.name {
+            schema["properties"]["steps"]["items"] = output::batch_step_schema();
+        }
+        schema
     }
 
     /// The tool as MCP lists it. The title and the annotations tell the client what to
@@ -400,8 +404,8 @@ impl<'a> ProjectHost<'a> {
                 self.work.change(tool.name, &mut |prj| openecraft_api::builtin::sheets::add_title_block_image(prj, &a, None))
             }
             "batch" => {
-                let batch = self.plugins.batch(args.get("steps").and_then(Value::as_array).map_or(&[][..], Vec::as_slice))?;
-                self.work.run_batch(self.plugins, &batch).map(|results| json!({ "steps": results.len(), "results": results }))
+                let batch = output::batch_steps(self.plugins, args)?;
+                self.work.run_batch(self.plugins, &batch).map(output::batch_json)
             }
             other => Err(format!("unknown tool: {other}")),
         };
@@ -423,7 +427,8 @@ impl<'a> ProjectHost<'a> {
 pub fn project_tools(plugins: &Plugins) -> Vec<ToolInfo> {
     let external: Vec<&str> = plugins.list().iter().filter(|l| l.origin != Origin::BuiltIn).flat_map(|l| l.registry.commands.iter().map(|c| c.name.as_str())).collect();
     let outputs = output::TOOLS.iter().map(|t| ToolInfo { name: t.name.into(), help: t.help.into(), params: host_params(t.name, t.params), effect: t.effect, open_world: false });
-    let hosted = output::HOSTED.iter().map(|t| ToolInfo { name: t.name.into(), help: hosted_help(t).into(), params: host_params(t.name, t.params), effect: t.effect, open_world: false });
+    // A batch runs the commands of external plugins too.
+    let hosted = output::HOSTED.iter().map(|t| ToolInfo { name: t.name.into(), help: hosted_help(t).into(), params: host_params(t.name, t.params), effect: t.effect, open_world: t.name == output::BATCH.name && !external.is_empty() });
     let commands = plugins.commands().map(|c| ToolInfo { name: c.name.clone(), help: c.help.to_string(), params: c.params.clone(), effect: c.effect, open_world: external.contains(&c.name.as_str()) });
     outputs.chain(hosted).chain(commands).collect()
 }
@@ -459,11 +464,34 @@ pub fn names_file(name: &str, args: &Map<String, Value>) -> bool {
     }
 }
 
+/// The names an approval of a call of `tool` covers, `effect` telling what a tool does: the tool itself, or for
+/// `batch` the commands of its steps that change the project, so that allowing one batch never allows another with
+/// other commands. `batch` itself is never one of them; none: nothing to allow.
+pub fn approval_names(tool: &str, args: &Map<String, Value>, effect: impl Fn(&str, &Map<String, Value>) -> Option<Effect>) -> Vec<String> {
+    if tool != output::BATCH.name {
+        return vec![tool.to_string()];
+    }
+    let mut names: Vec<String> = Vec::new();
+    for step in args.get("steps").and_then(Value::as_array).into_iter().flatten() {
+        let name = step.get("command").and_then(Value::as_str).unwrap_or_default();
+        let step_args = step.get("args").and_then(Value::as_object).cloned().unwrap_or_default();
+        if name != tool && effect(name, &step_args) != Some(Effect::Read) && !names.iter().any(|n| n == name) {
+            names.push(name.to_string());
+        }
+    }
+    names
+}
+
 /// What a call of a tool of [`project_tools`] does.
 pub fn project_effect(plugins: &Plugins, name: &str, args: &Map<String, Value>) -> Option<Effect> {
     // Refused at once without changing anything: nothing for the user to allow.
     if names_file(name, args) {
         return Some(Effect::Read);
+    }
+    // A batch reads when all its commands read.
+    if name == output::BATCH.name {
+        let changes = !approval_names(name, args, |n, a| project_effect(plugins, n, a)).is_empty();
+        return Some(if changes { Effect::Change } else { Effect::Read });
     }
     match output::find(name) {
         Some(t) => Some(output::effect_of(t, args)),

@@ -363,9 +363,8 @@ fn redo(s: &mut Session, _: &Args) -> Result<Value, String> {
 }
 
 fn batch(s: &mut Session, a: &Args) -> Result<Value, String> {
-    let batch = s.plugins.batch(a.0.get("steps").and_then(Value::as_array).map_or(&[][..], Vec::as_slice))?;
-    let results = s.run_batch(&batch)?;
-    Ok(json!({ "steps": results.len(), "results": results }))
+    let batch = openecraft_api::output::batch_steps(&s.plugins, a.0)?;
+    s.run_batch(&batch).map(openecraft_api::output::batch_json)
 }
 
 #[cfg(test)]

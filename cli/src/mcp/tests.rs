@@ -32,7 +32,26 @@ fn lists_every_tool_with_its_schema() {
     let connect = listed.iter().find(|t| t["name"] == "connect").unwrap();
     assert!(connect["description"].as_str().unwrap().contains("connection points"));
     assert_eq!(connect["inputSchema"]["type"], "object");
+    // Every array says what it holds: providers refuse a tool list with one that does not.
+    fn arrays_have_items(v: &Value, at: &str) {
+        match v {
+            Value::Object(m) => {
+                if m.get("type") == Some(&json!("array")) {
+                    assert!(m.contains_key("items"), "{at}");
+                }
+                m.iter().for_each(|(k, v)| arrays_have_items(v, &format!("{at}.{k}")));
+            }
+            Value::Array(a) => a.iter().for_each(|v| arrays_have_items(v, at)),
+            _ => {}
+        }
+    }
+    for t in listed {
+        arrays_have_items(&t["inputSchema"], t["name"].as_str().unwrap());
+    }
+    let batch = listed.iter().find(|t| t["name"] == "batch").unwrap();
+    assert_eq!(batch["inputSchema"]["properties"]["steps"]["items"]["required"], json!(["command"]));
 }
+
 
 #[test]
 fn tool_calls_return_text_and_tool_errors() {
@@ -123,6 +142,12 @@ fn files_stay_in_the_root_folder() {
     }
     let r = call_tool(&mut s, "new_project", json!({ "template": std::env::temp_dir().join("t.oec").display().to_string() }));
     assert_eq!(r["isError"], true);
+    // The files of the commands of a batch too.
+    let outside = std::env::temp_dir().join("oec-elsewhere.dxf").display().to_string();
+    let step = json!({ "command": "set_reference_drawing", "args": { "reference": "R1", "path": outside } });
+    let r = call_tool(&mut s, "batch", json!({ "steps": [step] }));
+    assert_eq!(r["isError"], true, "{r}");
+    assert!(r["content"][0]["text"].as_str().unwrap().contains("OPENECRAFT_MCP_ROOT"), "{r}");
     let _ = std::fs::remove_dir_all(&root);
 }
 

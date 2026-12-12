@@ -408,7 +408,7 @@ impl Plugins {
     /// structure box.
     pub fn run_batch(&self, batch: &Batch, history: &mut History, prj: &mut Project, origin: EngineOrigin, sync_ids: bool, known: bool) -> Result<(Vec<Value>, Vec<String>), String> {
         let (mut values, mut kept) = (Vec::with_capacity(batch.len()), Vec::new());
-        let mut made = false;
+        let (mut made, mark) = (false, history.batch_mark());
         for (i, (command, args)) in batch.iter().enumerate() {
             let state = history.state();
             history.set_known(known || i > 0);
@@ -421,7 +421,7 @@ impl Plugins {
                 }
                 Err(e) => {
                     if made {
-                        history.take_back_last(prj);
+                        history.take_back_batch(prj, mark);
                     }
                     return Err(tr_fmt!("Step {} of the batch ({}) failed, the batch was taken back: {}", i, command.name, e));
                 }
@@ -429,7 +429,7 @@ impl Plugins {
             // Joined at once, so that a batch longer than the undo history keeps every step.
             if history.state() != state {
                 if made {
-                    history.join_last();
+                    history.join_batch();
                 }
                 made = true;
             }

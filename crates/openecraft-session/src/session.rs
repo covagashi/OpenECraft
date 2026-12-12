@@ -202,6 +202,8 @@ pub struct Session {
     /// The history state whose write failed (not tried again until the state changes)
     /// and the error to show once.
     store_failed: Option<u64>,
+    /// How many times the project was written to its folder ([`Session::store_writes`]).
+    store_writes: u64,
     save_error: Option<String>,
     /// Files of the folder another program changed that a write would have replaced.
     store_foreign: usize,
@@ -412,6 +414,7 @@ impl Session {
             copies,
             stored: None,
             store_failed: None,
+            store_writes: 0,
             stored_checked: false,
             save_error: None,
             store_foreign: 0,
@@ -675,6 +678,7 @@ impl Session {
         };
         match folder.and_then(write) {
             Ok(saved) => {
+                self.store_writes += 1;
                 self.stored = Some(self.prj.clone());
                 self.stored_checked = true;
                 if let Some((_, registered)) = &mut self.working {
@@ -895,6 +899,12 @@ impl Session {
         self.structure_kept.extend(kept);
         self.flush_store();
         Ok(values)
+    }
+
+    /// How many times the project was written to its project folder since the session began: once per change, once
+    /// per batch.
+    pub fn store_writes(&self) -> u64 {
+        self.store_writes
     }
 
     /// The warnings to show once: devices kept out of structure boxes, edits taken back ([`Session::refused`]).
@@ -1907,20 +1917,10 @@ pub fn search_routing(project: &str, lang: &str, prebuilt: &str) -> Result<Strin
     cache.routing_searched().ok_or_else(|| openecraft_i18n::tr("Loading…").to_string())
 }
 
-thread_local! {
-    static ANALYSES: std::cell::Cell<u64> = const { std::cell::Cell::new(0) };
-}
-
-/// How many analyses [`analyse`] built on this thread: the tests count them to show that a batch analyses once.
-pub fn analyses() -> u64 {
-    ANALYSES.with(std::cell::Cell::get)
-}
-
 /// The analysis of `prj` with the reports and the issues `check` finds, telling
 /// `progress` each step; with `before`, the 3D routing is not searched
 /// ([`QueryDb::analyse_kept`]).
 pub fn analyse(prj: &Project, cache: &mut QueryDb, before: Option<&openecraft_core::routing3d::Routing>, reports: impl IntoIterator<Item = Report>, check: impl Fn(&Project, &Analysis, &mut openecraft_core::ext::CheckQueries) -> Vec<Issue>, progress: &(dyn Fn(Progress) + Sync)) -> Analysis {
-    ANALYSES.with(|n| n.set(n.get() + 1));
     let mut an = match before {
         Some(before) => cache.analyse_kept_progress(prj, before, progress),
         None => cache.analyse_progress(prj, progress),

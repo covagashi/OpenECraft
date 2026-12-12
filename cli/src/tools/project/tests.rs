@@ -495,7 +495,6 @@ fn a_file_with_other_column_names_is_imported_with_a_scheme_of_the_project() {
 
 #[test]
 fn a_batch_of_a_thousand_commands_analyses_once_and_undoes_as_one_step() {
-    use openecraft_session::session::analyses;
     let mut s = session();
     run(&mut s, "new_project", json!({ "demo": true })).unwrap();
     run(&mut s, "set_report_scheme", json!({ "name": "Short", "kind": "device_list", "form": { "rows": 2 } })).unwrap();
@@ -506,16 +505,16 @@ fn a_batch_of_a_thousand_commands_analyses_once_and_undoes_as_one_step() {
     run(&mut s, "set_report_page", json!({ "page": first, "follow": true })).unwrap();
     let text = |i: usize| json!({ "page": "S1", "x": 20 + (i % 90) * 4, "y": 20 + (i / 90) * 4, "text": format!("T{i}") });
     // The report pages follow every command run alone: an analysis each.
-    let n = analyses();
+    let n = s.analyses;
     for i in 0..3 {
         run(&mut s, "add_text", text(i)).unwrap();
     }
-    assert!(analyses() - n >= 3);
+    assert!(s.analyses - n >= 3);
     let before = s.project().unwrap().clone();
-    let n = analyses();
+    let n = s.analyses;
     let steps_of_batch: Vec<Value> = (0..1000).map(|i| json!({ "command": "add_text", "args": text(i + 3) })).collect();
     let done = run(&mut s, "batch", json!({ "steps": steps_of_batch })).unwrap();
-    assert_eq!(analyses() - n, 1, "a batch analyses once");
+    assert_eq!(s.analyses - n, 1, "a batch analyses once");
     assert_eq!(done["steps"], 1000);
     let after = s.project().unwrap().clone();
     assert_eq!(after.pages.iter().find(|p| p.name == "S1").unwrap().texts.len(), 1003);

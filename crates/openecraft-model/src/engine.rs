@@ -156,9 +156,14 @@ impl Engine {
         }
     }
 
-    /// Drops the newest redo step of `client`: a step taken back that is not to be brought again.
-    pub fn forget_redo(&mut self, client: ClientId) {
-        self.redo.get_mut(&client).and_then(Vec::pop);
+    /// The redo steps of `client`, oldest first.
+    pub fn redo_stack(&self, client: ClientId) -> &[Txn] {
+        self.redo.get(&client).map_or(&[], Vec::as_slice)
+    }
+
+    /// Sets the redo steps of `client` (those [`Engine::redo_stack`] gave before a change that was taken back).
+    pub fn set_redo(&mut self, client: ClientId, steps: Vec<Txn>) {
+        self.redo.insert(client, steps);
     }
 
     pub fn undo_steps(&self, client: ClientId) -> usize {

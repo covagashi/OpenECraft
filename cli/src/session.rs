@@ -61,6 +61,9 @@ pub struct Session {
     history: Option<History>,
     /// The query databases of the analysis: a tool takes what the edits since the last one did not change.
     queries: QueryDb,
+    /// The analyses built ([`Session::analysis`], [`Session::checked`]): the tests count them.
+    #[cfg(test)]
+    pub analyses: u64,
     /// The file the project was read from when opening converted it from an older format:
     /// it is written over only with consent, after a backup of it (D-R5).
     older: Option<Older>,
@@ -109,6 +112,8 @@ impl Session {
             rows_checked: false,
             history: None,
             queries: QueryDb::default(),
+            #[cfg(test)]
+            analyses: 0,
             older: None,
             changed: Vec::new(),
             warnings: Vec::new(),
@@ -131,12 +136,20 @@ impl Session {
     /// The analysis of the open project with the reports of the plugins, built on the
     /// query databases of the session like the editor's (no checks: [`Session::checked`]).
     pub fn analysis(&mut self) -> Result<Analysis, String> {
+        #[cfg(test)]
+        {
+            self.analyses += 1;
+        }
         let prj = self.project.as_ref().ok_or_else(no_project)?;
         Ok(openecraft_session::session::analyse(prj, &mut self.queries, None, self.plugins.reports().cloned(), |_, _, _| Vec::new(), &|_| {}))
     }
 
     /// Like [`Session::analysis`], with the issues of the checks of the plugins.
     pub fn checked(&mut self) -> Result<Analysis, String> {
+        #[cfg(test)]
+        {
+            self.analyses += 1;
+        }
         let prj = self.project.as_ref().ok_or_else(no_project)?;
         let plugins = &self.plugins;
         Ok(openecraft_session::session::analyse(prj, &mut self.queries, None, plugins.reports().cloned(), |p, a, q| plugins.check_in(q, p, a), &|_| {}))

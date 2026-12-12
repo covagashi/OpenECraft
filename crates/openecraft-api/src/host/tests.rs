@@ -855,7 +855,8 @@ mod batches {
         let mut prj = demo_project();
         let page = prj.pages[schematic(&prj)].name.clone();
         let mut h = History::new(&prj);
-        p.run_txn(p.command("add_text").unwrap(), &mut h, &mut prj, EngineOrigin::Mcp, false, &args(json!({ "page": page, "x": 10, "y": 10, "text": "kept" }))).unwrap();
+        p.run_txn(p.command("add_text").unwrap(), &mut h, &mut prj, EngineOrigin::Mcp, false, &args(json!({ "page": page, "x": 10, "y": 10, "text": "redone" }))).unwrap();
+        h.undo(&mut prj);
         let (before, state) = (prj.clone(), h.state());
         let mut steps = texts(&page, 10);
         steps[6] = json!({ "command": "add_text", "args": { "page": "no such page", "x": 0, "y": 0, "text": "x" } });
@@ -863,7 +864,9 @@ mod batches {
         let e = p.run_batch(&batch, &mut h, &mut prj, EngineOrigin::Mcp, false, false).unwrap_err();
         assert!(e.contains("Step 6 ") && e.contains("add_text"), "{e}");
         assert_eq!(prj, before, "nothing of the batch is left");
-        assert_eq!((h.state(), h.undo_steps(), h.can_redo()), (state, 1, false), "the step before stays, the batch cannot be redone");
+        assert_eq!((h.state(), h.undo_steps(), h.redo_steps()), (state, 0, 1), "the step undone before can be redone, the batch cannot");
+        h.redo(&mut prj);
+        assert!(prj.pages.iter().any(|p| p.texts.iter().any(|t| t.text == "redone")));
         // Steps that do not fit are refused before any runs.
         let e = p.batch(&[json!({ "command": "add_text", "args": { "page": page } })]).err().expect("refused");
         assert!(e.contains("Step 0 "), "{e}");
