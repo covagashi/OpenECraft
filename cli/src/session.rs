@@ -598,6 +598,8 @@ impl Session {
             if let Some((_, registered)) = &mut self.working {
                 *registered = false;
             }
+            // An MCP server that took the folder over from a host that went hosts it from now on.
+            self.host_folder(self.last_step());
         }
     }
 
@@ -656,9 +658,10 @@ impl Session {
             Ok(local::Join::Alone) => {
                 self.host = None;
                 self.historied = self.sent;
+                // The run writes the folder alone first: a step the host journaled before it went
+                // without an answer is in its journal and in the project, and a journal of this
+                // run must not hold it a second time. An MCP server hosts the folder after that write.
                 self.take_over_folder();
-                // An MCP server hosts the folder now: the steps the host did not take are lines of its journal.
-                self.host_folder(self.sent);
                 Ok(())
             }
             Ok(local::Join::Joined(client)) if client.host != before.host => {

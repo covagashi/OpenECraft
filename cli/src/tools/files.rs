@@ -54,7 +54,7 @@ pub static TOOLS: &[Tool] = &[
     },
     Tool {
         name: "fold_journal",
-        help: tr_const!("For the pre-commit hook of git: asks the editor that has the project folder open to write the changes of its operation journal into the files now, and fails while changes of the journal are not in the files (no program answered, or one that ended left them), so that the commit is refused"),
+        help: tr_const!("For the pre-commit hook of git: asks the program that has the project folder open (the editor or an MCP server) to write the changes of its operation journal into the files now, and fails while changes of the journal are not in the files (no program answered, or one that ended left them), so that the commit is refused"),
         params: &[optional("path", Kind::Str, tr_const!("Project folder or its .oecproj file; the current folder when left out"))],
         needs_project: false,
         run: fold_journal,
@@ -204,6 +204,8 @@ fn fmt(s: &mut Session, a: &Args) -> Result<Value, String> {
     let mut checked = BTreeSet::new();
     for (on, _) in &files {
         if checked.insert(on.dir.clone()) {
+            // The folder this MCP server hosts: its journal first, or the files written turn into another program's.
+            s.files_current(&on.dir)?;
             on.check_current()?;
         }
     }
@@ -237,8 +239,9 @@ fn fmt(s: &mut Session, a: &Args) -> Result<Value, String> {
 
 /// Checks the files of a project as `storage::file_check` does, each problem with its file and
 /// line: the lines as text, then the findings as JSON on the last line.
-fn check_files(_: &mut Session, a: &Args) -> Result<Value, String> {
+fn check_files(s: &mut Session, a: &Args) -> Result<Value, String> {
     let on = OnDisk::named(Path::new(a.req("path")))?;
+    s.files_current(&on.dir)?;
     // The files the reader of the project reads, links and hidden files included.
     let manifest = if layout::is_manifest(&on.opener) { Some(read(&on.opener)?) } else { None };
     let files = if manifest.is_some() { layout::files_of(&on.opener)? } else { split_files(&on.opener)? };
@@ -370,6 +373,8 @@ fn named_line(line: &str, names: &HashMap<u64, String>) -> String {
 
 fn show_file(s: &mut Session, a: &Args) -> Result<Value, String> {
     let (on, file) = project_file(Path::new(a.req("path")), s.mcp_root.as_deref())?;
+    // The folder this MCP server hosts shows the steps of its journal.
+    s.files_current(&on.dir)?;
     let text = String::from_utf8_lossy(&read(&file)?).into_owned();
     let names = names(&on.open()?);
     let lines: Vec<String> = text.lines().map(|line| named_line(line, &names)).collect();
@@ -387,12 +392,13 @@ fn record(lines: &[&str], at: usize) -> std::ops::Range<usize> {
     start..end + 1
 }
 
-fn find_device(_: &mut Session, a: &Args) -> Result<Value, String> {
+fn find_device(s: &mut Session, a: &Args) -> Result<Value, String> {
     let tag = a.req("tag").trim();
     if tag.is_empty() {
         return Err(tr("Give a device tag").to_string());
     }
     let on = OnDisk::named(Path::new(a.req("path")))?;
+    s.files_current(&on.dir)?;
     let prj = on.open()?;
     let texts = Texts::of(&prj.structures);
     // The tags as they are kept, matched without the spaces around them.

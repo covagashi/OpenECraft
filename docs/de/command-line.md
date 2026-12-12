@@ -352,7 +352,15 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   schreibt er die Dateien, und ein Editor, der ihm folgt, übernimmt den Ordner; wird er
   abgebrochen, spielt der Editor oder das nächste Programm sein Journal ab, sodass nichts
   verloren geht. Ein einmaliger Lauf der Kommandozeile ist nie Host: Er schreibt die
-  Dateien, bevor er endet.
+  Dateien, bevor er endet. Die Werkzeuge, die die Dateien des Ordners lesen oder
+  schreiben, dessen Host er ist (`show_file`, `check_files`, `find_device`, `fmt`,
+  `copy_project`, `convert_project`, `reorganize_project`), schreiben sie zuerst. Dateien,
+  die ein anderes Programm inzwischen geändert hat (eine Bearbeitung von Hand, ein Checkout
+  von git), bleiben erhalten: Der Server liest das Projekt mit ihnen neu und meldet es in
+  der Antwort des Werkzeugs oder auf stderr. Eine Anfrage, die länger als 60 s auf das Ende
+  eines Werkzeugaufrufs wartet, wird zurückgezogen: Der Lauf der Kommandozeile, der sie
+  gesendet hat, schreibt seine Änderungen nicht, und der Pre-commit-Hook lehnt den Commit
+  ab; führen Sie sie nach dem Aufruf erneut aus.
 
 - **IDs neuer Objekte.** Jeder Computer, der ein geteiltes Projekt oder einen
   Projektordner bearbeitet, erzeugt seine Objekte unter einer eigenen Clientnummer,

@@ -19,7 +19,7 @@ use openecraft_core::engine::{Op, Txn};
 use openecraft_core::fsys::{self, Native};
 use openecraft_core::store::journal::{self, Journal};
 use openecraft_core::store::{fold, layout, local, replay, ProjectFolderStore, ProjectStore};
-use openecraft_i18n::tr;
+use openecraft_i18n::{tr, tr_fmt};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -31,6 +31,13 @@ const RETRY: Duration = Duration::from_secs(1);
 const RETRY_MAX: Duration = Duration::from_secs(30);
 /// How long a host that ends answers the guests of this program at most.
 const LAST_ANSWERS: Duration = Duration::from_secs(10);
+
+/// The folder of the manifest `manifest` as a full path: a manifest named without its folder
+/// (opened from inside the project folder) is in the current one.
+fn folder_of(manifest: &Path) -> Option<PathBuf> {
+    let dir = manifest.parent().filter(|d| !d.as_os_str().is_empty()).unwrap_or(Path::new("."));
+    Some(crate::mcp::resolve(dir))
+}
 
 /// The folder this run hosts: its journal and the listener for the other programs.
 pub(crate) struct Hosting {
@@ -59,15 +66,15 @@ impl Session {
             return;
         }
         let Some(manifest) = self.path.clone().filter(|p| layout::is_manifest(p) && p.is_file()) else { return };
-        let (Some(dir), Some(prj)) = (manifest.parent(), &self.project) else { return };
-        let Ok(journal) = Journal::open(fsys::native(), dir, prj.client) else { return };
+        let (Some(dir), Some(prj)) = (folder_of(&manifest), &self.project) else { return };
+        let Ok(journal) = Journal::open(fsys::native(), &dir, prj.client) else { return };
         let wake = self.wake.clone().unwrap_or_else(|| Arc::new(|| {}));
-        match local::Host::start(fsys::native(), dir, journal.client(), journal.session(), journal.seq(), "mcp", wake) {
+        match local::Host::start(fsys::native(), &dir, journal.client(), journal.session(), journal.seq(), "mcp", wake) {
             Ok(Some(host)) => {
                 // The files lack what was replayed or registered on reading: the first fold writes it.
                 let unfolded = self.project != self.saved;
                 let now = Instant::now();
-                self.hosting = Some(Hosting { journal, host, dir: dir.to_path_buf(), journaled, unfolded_since: unfolded.then_some(now), last_edit: now, retry: None, urgent: false });
+                self.hosting = Some(Hosting { journal, host, dir, journaled, unfolded_since: unfolded.then_some(now), last_edit: now, retry: None, urgent: false });
             }
             Ok(None) => {
                 drop(journal);
@@ -155,13 +162,17 @@ impl Session {
     }
 
     /// Between two tool calls and while the agent thinks: answers the other programs and
-    /// folds when it is time. Why a fold failed (it is tried again later).
-    pub fn between_calls(&mut self) -> Option<String> {
+    /// folds when it is time. What the user is to hear of it: why a fold failed (it is tried
+    /// again later), files another program changed meanwhile.
+    pub fn between_calls(&mut self) -> Vec<String> {
+        let before = self.warnings.len();
         self.serve_clients();
         if self.fold_due_in() == Some(Duration::ZERO) {
-            return self.fold().err();
+            if let Err(why) = self.fold() {
+                self.warnings.push(tr_fmt!("The changes are kept in the operation journal and written to the files of the project later: {}", why));
+            }
         }
-        None
+        self.warnings.drain(before..).collect()
     }
 
     /// Folds what the files lack now; the last folded number. Nothing to fold writes nothing.
@@ -188,9 +199,9 @@ impl Session {
         let floor = journal::live_floor(&Native, &dir, Some((client, &session)));
         let seq = floor.map_or(h.journal.seq(), |first| h.journal.seq().min(first - 1));
         let done = self.write_folded(seq);
-        let Some(h) = &mut self.hosting else { return done };
+        let Some(h) = &mut self.hosting else { return done.map(|_| seq) };
         match done {
-            Ok(seq) => {
+            Ok(foreign) => {
                 h.unfolded_since = None;
                 h.retry = None;
                 h.urgent = false;
@@ -201,6 +212,9 @@ impl Session {
                 // The folded lines are the history of the folder: the run keeps none of its own for them.
                 self.historied = self.last_step();
                 self.forget_parts_index();
+                if foreign > 0 {
+                    self.read_foreign(foreign);
+                }
                 Ok(seq)
             }
             Err(e) => {
@@ -212,8 +226,33 @@ impl Session {
         }
     }
 
-    /// Writes what the project has and the files lack, with `seq` as the last folded number.
-    fn write_folded(&mut self, seq: u64) -> Result<u64, String> {
+    /// Files another program changed meanwhile (a hand edit, `fmt`, a checkout of git) were
+    /// kept by the fold, without the changes of this run to them: the project is read again
+    /// from the files, as a save does, so that it holds what they hold and the next fold
+    /// does not write over them; the guests read the files again too.
+    fn read_foreign(&mut self, foreign: usize) {
+        let Some(path) = self.path.clone() else { return };
+        let loaded = match ProjectFolderStore::open(&path).and_then(|store| store.load()) {
+            Ok(loaded) => loaded,
+            Err(e) => return self.warnings.push(e),
+        };
+        // The folder stays hosted: the project is replaced under it.
+        let hosting = self.hosting.take();
+        self.replace_tracked(loaded.project, Some(path), None);
+        self.changed = loaded.changed;
+        self.hosting = hosting;
+        let last = self.last_step();
+        if let Some(h) = &mut self.hosting {
+            // The project read is no step of the journal: the files hold it.
+            h.journaled = last;
+            h.host.reset(h.journal.seq());
+        }
+        self.warnings.push(tr_fmt!("Another program changed files of the project meanwhile ({}): they were kept and the project was read again with them; the changes made here to those files are not in them", foreign));
+    }
+
+    /// Writes what the project has and the files lack, with `seq` as the last folded number;
+    /// the number of files another program changed, which were kept as they are.
+    fn write_folded(&mut self, seq: u64) -> Result<usize, String> {
         let path = self.path.clone().ok_or_else(super::no_project)?;
         let (Some(prj), Some(saved)) = (&self.project, &self.saved) else { return Err(super::no_project()) };
         // The record of the counter before the files that hold the new ids.
@@ -227,13 +266,13 @@ impl Session {
         let mut store = ProjectFolderStore::open(&path)?;
         let stale = !checked && store.pages_stale(&base)?;
         let changes = store.changes(Some(&base), prj, stale)?;
-        store.commit_folded(&changes, Some(seq), &fold::Retry::default())?;
+        let saved = store.commit_folded(&changes, Some(seq), &fold::Retry::default())?;
         self.saved = self.project.clone();
         self.rows_checked = true;
         if let Some((_, registered)) = &mut self.working {
             *registered = false;
         }
-        Ok(seq)
+        Ok(saved.foreign)
     }
 
     /// Answers the requests of the other programs that joined the folder: a fold now, or a
@@ -285,16 +324,33 @@ impl Session {
         self.forget_parts_index();
         self.journal_steps();
         let Some(h) = &mut self.hosting else { return local::Answer::Applied { seq: 0 } };
-        // A journal that cannot write keeps the line in memory and the fold writes the change: applied all the same.
-        _ = h.journal.flush();
-        local::Answer::Applied { seq: h.journal.seq() }
+        let seq = h.journal.seq();
+        // A line the journal could not take or write reaches the disk with the files at once.
+        let unsafe_line = h.urgent || h.journal.flush().is_err();
+        if unsafe_line {
+            if let Err(e) = self.fold() {
+                // Applied all the same, kept in memory until a fold succeeds (`unsaved` says so).
+                self.warnings.push(e);
+            }
+        }
+        local::Answer::Applied { seq }
     }
 
-    /// The folder of `dir` is the one this run hosts: folds it now (`fold_journal` of the run
-    /// itself, which must not ask its own listener); none for another folder.
-    pub fn fold_hosted(&mut self, dir: &Path) -> Option<Result<u64, String>> {
-        let own = self.hosting.as_ref().is_some_and(|h| super::same_file(&h.dir, dir));
+    /// `path` is the folder this run hosts, its manifest or a file in it: folds it now, so that a
+    /// tool that reads or writes its files on the disk finds every step of the run in them
+    /// (`fold_journal` of the run itself, which must not ask its own listener); none for
+    /// another folder.
+    pub fn fold_hosted(&mut self, path: &Path) -> Option<Result<u64, String>> {
+        let h = self.hosting.as_ref()?;
+        let full = crate::mcp::resolve(path);
+        let own = full.starts_with(&h.dir) || super::same_file(&h.dir, path);
         own.then(|| self.fold_now())
+    }
+
+    /// [`Session::fold_hosted`] for a tool that works on the files of `path`: an error when the
+    /// folder this run hosts cannot get what it lacks.
+    pub fn files_current(&mut self, path: &Path) -> Result<(), String> {
+        self.fold_hosted(path).transpose().map(|_| ())
     }
 
     /// Lets go of the folder (the run ends, opens another project or saves elsewhere):
@@ -332,10 +388,11 @@ impl Session {
         }
     }
 
-    /// Whether steps are not safe yet while hosting: not journaled, or the journal cannot write them.
+    /// Whether steps are not safe yet while hosting: not journaled, a line the journal refused
+    /// or holds without its values (until a fold), or the journal cannot write them.
     pub(super) fn hosting_unsafe(&self) -> Option<bool> {
         let h = self.hosting.as_ref()?;
-        Some(h.journal.is_read_only() || h.journaled < self.last_step())
+        Some(h.urgent || h.journal.is_read_only() || h.journaled < self.last_step())
     }
 
     /// Sets the fold times (the tests).
@@ -344,13 +401,21 @@ impl Session {
         self.fold_times = (idle, longest);
     }
 
-    /// Ends the hosting as a kill would: no fold, the locks of the journal and the folder let go.
+    /// Ends the hosting as a kill would: no fold, no line written that waits for the writer of
+    /// the journal, the locks of the journal and the folder let go and the socket closed (as the
+    /// system does for a program that was killed), the session file left behind.
     #[cfg(test)]
     pub fn kill_host(&mut self) {
-        if let Some(Hosting { mut journal, host, .. }) = self.hosting.take() {
+        if let Some(Hosting { mut journal, host, dir, .. }) = self.hosting.take() {
             journal.release_live();
-            drop(journal);
+            // Never dropped: the drop writes and flushes what waits.
+            std::mem::forget(journal);
+            let file = dir.join(local::SESSION_DIR).join(local::LOCAL_FILE);
+            let announced = std::fs::read(&file);
             drop(host);
+            if let Ok(bytes) = announced {
+                std::fs::write(&file, bytes).unwrap();
+            }
         }
         self.project = None;
         self.path = None;

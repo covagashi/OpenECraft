@@ -6,3 +6,7 @@
   joins it, an editor that opens the folder shows the agent's changes at once, and the
   pre-commit hook's `fold_journal` reaches it. When the server ends or is killed, the
   editor takes over the folder without losing a change.
+  The tools that read the files of the folder from the disk (`show_file`, `check_files`,
+  `find_device`, `fmt`, `copy_project`, `convert_project`, `reorganize_project`) find
+  every change of the agent in them, and files another program changed meanwhile are
+  kept and read again with a warning instead of being taken for written.

@@ -221,8 +221,8 @@ fn answer_messages(session: &mut Session, heard: &std::sync::mpsc::Receiver<Hear
             Ok(Heard::End) | Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => return Ok(()),
             Ok(Heard::Wake) | Err(std::sync::mpsc::RecvTimeoutError::Timeout) => {}
         }
-        if let Some(why) = session.between_calls() {
-            eprintln!("{}", openecraft_i18n::tr_fmt!("The changes are kept in the operation journal and written to the files of the project later: {}", why));
+        for note in session.between_calls() {
+            eprintln!("{note}");
         }
     }
 }

@@ -316,7 +316,13 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   is answered after it. When the server ends it writes the files, and an editor that
   follows it takes over the folder; when it is killed, the editor or the next program
   replays its journal, so nothing is lost. A one-shot run of the command line never hosts:
-  it writes the files before it ends.
+  it writes the files before it ends. The tools that read or write the files of the folder it
+  hosts (`show_file`, `check_files`, `find_device`, `fmt`, `copy_project`, `convert_project`,
+  `reorganize_project`) write them first. Files another program changed meanwhile (a hand
+  edit, a checkout of git) are kept: the server reads the project again with them and says
+  so in the answer of the tool or on stderr. A request that waits longer than 60 s for the
+  end of a tool call is withdrawn: the command line run that sent it does not write its
+  changes and the pre-commit hook refuses the commit; run them again after the call.
 
 - **Ids of new objects.** Every computer that edits a split project or project folder
   creates its objects under a client number of its own, so two people who add objects

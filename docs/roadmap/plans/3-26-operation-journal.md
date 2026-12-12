@@ -291,6 +291,17 @@ during a tool call is answered after it, the fold of the pre-commit hook through
 its agent. Still left for later: a joined MCP server does not follow the host's changes between its tool calls
 (it reads them again when a step is refused); the folds compare the whole project; an edit a guest makes before
 its first read of the files after the host's fold is no undo step of it (the read replaces its undo states, PR 5b).
+Amended with PR 5c after review: a fold that kept files another program changed (`Saved::foreign`; the fold
+itself succeeds and records its number) reads the project again from the files, with a warning, as a save does,
+instead of taking the run's project for written; the tools that read or write the files of the hosted folder from
+the disk (`show_file`, `check_files`, `find_device`, `fmt`, `copy_project`, `convert_project`, `reorganize_project`)
+fold it first (`Session::files_current`); a step the journal refused or holds without its values counts as unsaved
+until a fold, and a transaction of a guest whose line did not reach the disk is folded before the answer; a run
+that takes the folder over from a host that went without an answer (`rejoin`) writes the folder alone once, then
+hosts, so a step the old host journaled is not journaled twice; a manifest named without its folder is hosted in
+the current one. Kept as decided: a request waits for the end of a tool call, and one not taken within the
+listener's 60 s is withdrawn (a one-shot run then does not write its changes, the pre-commit hook refuses the
+commit), as for an editor busy in a long frame.
 
 **PR 6 (S). Benchmark.** Save cost at 500, 2,000 and 5,000 pages before and after; results into
 [storage.md](../../architecture/storage.md#speed-of-the-storage-layer). Done-when 3.

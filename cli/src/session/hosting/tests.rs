@@ -118,7 +118,7 @@ fn an_mcp_server_hosts_a_folder_no_program_has_open_and_a_command_line_run_does_
     assert_eq!(all_lines(&plant).iter().map(|l| l.command.as_str()).collect::<Vec<_>>(), ["rename"]);
     // A fold is due after the idle time.
     s.set_fold_times(Duration::ZERO, Duration::ZERO);
-    assert_eq!(s.between_calls(), None);
+    assert!(s.between_calls().is_empty());
     assert_eq!(stored(&file).info.name, "Journaled");
     assert!(journal::segments(&Native, &plant).unwrap().segments.is_empty(), "the folded lines are in the history");
     rename_in_run(&mut s, "At the end").unwrap();
@@ -365,4 +365,125 @@ fn the_pre_commit_fold_reaches_an_mcp_server_waiting_for_its_agent() {
     drop(lines);
     server.join().unwrap();
     assert!(!local::is_hosted(&Native, &plant), "let go when the input ends");
+}
+
+#[test]
+fn a_file_another_program_changed_is_kept_and_the_project_read_again_with_it() {
+    let dir = temp_dir("hosting-foreign");
+    let file = demo_folder(&dir);
+    let plant = dir.join("plant");
+    let mut s = mcp_on(&file);
+    // Another program rewrites the file of the index under the host (a hand edit, a checkout of git).
+    let index = plant.join("project.json");
+    let theirs = std::fs::read_to_string(&index).unwrap().replacen("\"description\": \"", "\"description\": \"Theirs ", 1);
+    std::fs::write(&index, &theirs).unwrap();
+    rename_in_run(&mut s, "Ours").unwrap();
+    assert!(s.fold_now().is_ok());
+    let warnings = s.take_warnings();
+    assert!(warnings.iter().any(|w| w.contains("Another program changed files of the project")), "{warnings:?}");
+    let files = stored(&file);
+    assert!(files.info.description.starts_with("Theirs "), "their change is kept");
+    // The project holds what the files hold: nothing the files lack is taken for written.
+    assert_eq!(s.project().unwrap().info, files.info);
+    assert!(s.is_host() && !s.unsaved());
+    // The next step reaches the files.
+    rename_in_run(&mut s, "Ours again").unwrap();
+    s.fold_now().unwrap();
+    assert!(s.take_warnings().is_empty());
+    let files = stored(&file);
+    assert_eq!(files.info.name, "Ours again");
+    assert!(files.info.description.starts_with("Theirs "));
+}
+
+#[test]
+fn a_tool_on_the_files_of_the_hosted_folder_finds_the_steps_of_the_journal() {
+    let dir = temp_dir("hosting-files");
+    let file = demo_folder(&dir);
+    let plant = dir.join("plant");
+    let mut s = mcp_on(&file);
+    rename_in_run(&mut s, "Journaled first").unwrap();
+    let shown = crate::testing::run(&mut s, "show_file", serde_json::json!({ "path": plant.join("project.json").to_str().unwrap() })).unwrap();
+    assert!(shown.as_str().unwrap().contains("Journaled first"), "{shown}");
+    rename_in_run(&mut s, "Journaled again").unwrap();
+    let out = crate::testing::run(&mut s, "reorganize_project", serde_json::json!({ "path": file.to_str().unwrap() })).unwrap();
+    let backup = PathBuf::from(out["backup"].as_str().unwrap());
+    let kept = std::fs::read_dir(&backup).unwrap().flatten().map(|e| e.path()).find(|p| layout::is_manifest(p)).unwrap();
+    assert_eq!(stored(&kept).info.name, "Journaled again", "the copy holds the steps of the journal");
+    assert_eq!(stored(&file).info.name, "Journaled again");
+    assert_eq!(s.project().unwrap().info.name, "Journaled again");
+}
+
+#[test]
+fn a_step_the_journal_holds_without_its_values_is_unsaved_until_a_fold() {
+    let dir = temp_dir("hosting-urgent");
+    let file = demo_folder(&dir);
+    let mut s = mcp_on(&file);
+    rename_in_run(&mut s, "Refused").unwrap();
+    assert!(!s.unsaved());
+    // As `journal_steps` leaves a line the journal refused, while the fold that follows fails.
+    s.hosting.as_mut().unwrap().urgent = true;
+    assert!(s.unsaved(), "neither in the journal nor in the files");
+    s.fold_now().unwrap();
+    assert!(!s.unsaved());
+}
+
+#[test]
+fn a_manifest_named_without_its_folder_is_in_the_current_one() {
+    let here = std::env::current_dir().unwrap();
+    assert_eq!(folder_of(Path::new("P.oecproj")), Some(crate::mcp::resolve(&here)));
+    let dir = temp_dir("hosting-relative");
+    assert_eq!(folder_of(&dir.join("P.oecproj")), Some(crate::mcp::resolve(&dir)));
+}
+
+#[test]
+fn a_step_the_host_journaled_before_it_went_without_an_answer_is_journaled_once() {
+    let dir = temp_dir("hosting-unanswered");
+    let file = demo_folder(&dir);
+    let plant = dir.join("plant");
+    // A host that answers the fold of a program that joins, journals the next step it takes and
+    // goes before it answers it, as a killed editor would.
+    let (ready, started) = channel::<()>();
+    let fake = std::thread::spawn({
+        let plant = plant.clone();
+        move || {
+            let mut journal = Journal::open(fsys::native(), &plant, 7).unwrap();
+            let host = local::Host::start(fsys::native(), &plant, 7, journal.session(), journal.seq(), "editor", Arc::new(|| {})).unwrap().unwrap();
+            ready.send(()).unwrap();
+            loop {
+                for local::Incoming { request, reply } in host.poll() {
+                    assert!(reply.take());
+                    match request {
+                        local::Request::Apply(txn) => {
+                            journal.record(&txn).unwrap();
+                            journal.flush().unwrap();
+                            journal.release_live();
+                            drop(journal);
+                            // The lock goes before the connection: the program that asked finds no host.
+                            drop(host);
+                            drop(reply);
+                            return;
+                        }
+                        _ => reply.answer(local::Answer::Folded { seq: 0 }),
+                    }
+                }
+                std::thread::sleep(Duration::from_millis(5));
+            }
+        }
+    });
+    started.recv().unwrap();
+    let mut s = mcp_on(&file);
+    assert!(!s.is_host(), "joined the host");
+    rename_in_run(&mut s, "Taken before the kill").unwrap();
+    fake.join().unwrap();
+    assert!(s.is_host(), "took the folder over");
+    // Killed before its first fold: the next program replays what the journal holds.
+    s.kill_host();
+    drop(s);
+    // The step is in the files, and no journal holds it to be replayed again.
+    let waiting: usize = journal::segments(&Native, &plant).unwrap().segments.iter().map(|s| s.lines.len()).sum();
+    assert_eq!(waiting, 0, "no line of the step waits for a replay");
+    assert_eq!(stored(&file).info.name, "Taken before the kill");
+    let mut next = session();
+    next.open(file.to_str().unwrap()).unwrap();
+    assert_eq!(next.project().unwrap().info.name, "Taken before the kill");
 }

@@ -346,6 +346,14 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   archivos, y un editor que lo sigue toma la carpeta; cuando se le mata, el editor o el
   programa siguiente reproduce su diario, de modo que no se pierde nada. Una ejecución
   única de la línea de comandos nunca es host: escribe los archivos antes de terminar.
+  Las herramientas que leen o escriben los archivos de la carpeta de la que es host
+  (`show_file`, `check_files`, `find_device`, `fmt`, `copy_project`, `convert_project`,
+  `reorganize_project`) los escriben primero. Los archivos que otro programa ha cambiado
+  entretanto (una edición a mano, un checkout de git) se conservan: el servidor vuelve a
+  leer el proyecto con ellos y lo indica en la respuesta de la herramienta o en stderr. Una
+  petición que espera más de 60 s el final de la llamada a una herramienta se retira: la
+  ejecución de la línea de comandos que la envió no escribe sus cambios y el hook
+  pre-commit rechaza el commit; vuelva a ejecutarlos después de la llamada.
 
 - **Identificadores de los objetos nuevos.** Cada ordenador que edita un proyecto dividido
   o una carpeta de proyecto crea sus objetos con un número de cliente propio, de modo que
