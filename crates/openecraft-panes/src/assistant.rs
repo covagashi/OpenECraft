@@ -524,10 +524,11 @@ impl Assistant {
     }
 }
 
-/// Answers a call of an agent with an error result the agent reads.
+/// Answers a call of an agent with an error result the agent reads, of the kind `refused`.
 pub fn refuse(incoming: Incoming, text: &str) {
     let id = incoming.message.get("id").cloned().unwrap_or(serde_json::Value::Null);
-    let refused = serde_json::json!({ "jsonrpc": "2.0", "id": id, "result": { "content": [{ "type": "text", "text": text }], "isError": true } });
+    let code = openecraft_core::error_kind::ErrorKind::Refused.code();
+    let refused = serde_json::json!({ "jsonrpc": "2.0", "id": id, "result": { "content": [{ "type": "text", "text": text }], "structuredContent": { "code": code, "message": text }, "isError": true } });
     incoming.answer(Some(refused));
 }
 
