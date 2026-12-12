@@ -207,6 +207,7 @@ By cross-section (thickest first)	Poikkipinta-alan mukaan (paksuin ensin)
 By device	Laitteen mukaan
 By position (top left first)	Paikan mukaan (vasen ylä ensin)
 By wire number	Johtonumeron mukaan
+CH (Switzerland)	CH (Sveitsi)
 CPU	CPU
 Cable bridge	Kaapelisilta
 Cable connection diagram	Kaapelin liitäntäkaavio
@@ -1185,6 +1186,7 @@ Mounting site	Kiinnityspaikka
 Mounting type	Kiinnitystapa
 Multi-line text	Monirivinen teksti
 N terminal	N-riviliitin
+N terminal, square (CH)	N-riviliitin, neliö (CH)
 NC contact (NFPA)	Avautuva kosketin (NFPA)
 NC contact K (GOST)	Avautuva kosketin K (GOST)
 NC contact KA (GB)	Avautuva kosketin KA (GB)
@@ -1383,6 +1385,7 @@ PDM	PDM
 PDM documents and metadata (JSON)	PDM-asiakirjat ja metatiedot (JSON)
 PE	PE
 PE terminal	PE-riviliitin
+PE terminal, square (CH)	PE-riviliitin, neliö (CH)
 PFHd	PFHd
 PFHd (1/h)	PFHd (1/h)
 PLC analog input	PLC-analogiatulo
@@ -2061,6 +2064,7 @@ Terminal parts	Päätteiden nimikkeet
 Terminal strip data of {} without terminals	Riviliitinriman {} tiedot ilman riviliittimiä
 Terminal strip overview	Riviliitinrimojen yleiskatsaus
 Terminal strips and PLC addresses	Riviliitinrimat ja PLC-osoitteet
+Terminal, square (CH)	Riviliitin, neliö (CH)
 Termination (from)	Pääte (mistä)
 Termination (to)	Pääte (mihin)
 Text file	Tekstitiedosto

@@ -207,6 +207,7 @@ By cross-section (thickest first)	По сечению (сначала самые
 By device	По устройству
 By position (top left first)	По положению (сначала левый верхний)
 By wire number	По номеру провода
+CH (Switzerland)	CH (Швейцария)
 CPU	CPU
 Cable bridge	Кабельная эстакада
 Cable connection diagram	Схема подключения кабелей
@@ -1185,6 +1186,7 @@ Mounting site	Место монтажа
 Mounting type	Способ крепления
 Multi-line text	Многострочный текст
 N terminal	Клемма N
+N terminal, square (CH)	Клемма N, квадратная (CH)
 NC contact (NFPA)	Размыкающий контакт (NFPA)
 NC contact K (GOST)	Размыкающий контакт K (ГОСТ)
 NC contact KA (GB)	Размыкающий контакт KA (GB)
@@ -1383,6 +1385,7 @@ PDM	PDM
 PDM documents and metadata (JSON)	Документы и метаданные PDM (JSON)
 PE	PE
 PE terminal	Клемма PE
+PE terminal, square (CH)	Клемма PE, квадратная (CH)
 PFHd	PFHd
 PFHd (1/h)	PFHd (1/h)
 PLC analog input	Аналоговый вход ПЛК
@@ -2061,6 +2064,7 @@ Terminal parts	Артикулы наконечников
 Terminal strip data of {} without terminals	Данные клеммной колодки {} без клемм
 Terminal strip overview	Обзор клеммных колодок
 Terminal strips and PLC addresses	Клеммники и адреса ПЛК
+Terminal, square (CH)	Клемма, квадратная (CH)
 Termination (from)	Оконцевание (от)
 Termination (to)	Оконцевание (до)
 Text file	Текстовый файл

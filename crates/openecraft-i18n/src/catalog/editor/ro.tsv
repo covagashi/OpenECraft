@@ -743,6 +743,7 @@ Derive project definition	Derivare definiție de proiect
 Describe a problem with a screenshot and the technical details and open it as a new issue on GitHub	Descrie o problemă cu o captură de ecran și detaliile tehnice și deschide-o ca issue nou pe GitHub
 Descriptions	Descrieri
 Deselect	Deselectare
+Designation side	Latura denumirii
 Designations separated by blanks; empty: those of the symbol	Denumiri separate prin spații; gol: cele ale simbolului
 Destination: each end shows the connection point at the other end	Destinație: fiecare capăt afișează punctul de conexiune de la celălalt capăt
 Device box	Casetă de dispozitiv
@@ -2618,6 +2619,7 @@ Shows the rooms over the year of weather of the plot: at each point of their wor
 Shows the rooms with their luminaires and the daylight together: the illuminance on their working planes at the illuminance outside of the plot under an overcast sky	Afișează încăperile cu corpurile lor de iluminat și lumina naturală împreună: iluminarea pe planurile lor utile la iluminarea exterioară a terenului sub cer înnorat
 Shows the task area in the lighting view	Afișează zona de lucru în vizualizarea iluminatului
 Shows the window in use full screen; F11 again ends it	Afișează fereastra folosită pe tot ecranul; F11 din nou îl încheie
+Side of the connection point designation that the automatic placement tries first; it turns with the symbol, and other texts or wires there still push the designation aside	Latura denumirii punctului de conexiune pe care plasarea automată o încearcă mai întâi; se rotește odată cu simbolul, iar alte texte sau conexiuni de acolo împing în continuare denumirea deoparte
 Side walls, rear wall, roof and bottom seen from the outside: fans, cable glands, cutouts	Pereții laterali, peretele din spate, plafonul și baza văzute din exterior: ventilatoare, presetupe, decupaje
 Sign in in the Project server pane; the project opens afterwards	Autentificați-vă în panoul Server de proiecte; apoi proiectul se deschide
 Sign in…	Autentificare…

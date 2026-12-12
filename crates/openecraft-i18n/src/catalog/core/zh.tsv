@@ -1134,6 +1134,7 @@ Mounting site	安装场所
 Mounting type	固定方式
 Multi-line text	多行文本
 N terminal	N 端子
+N terminal, square (CH)	方形 N 端子 (CH)
 NC contact (NFPA)	常闭触点 (NFPA)
 NC contact K (GOST)	常闭触点 K (GOST)
 NC contact KA (GB)	常闭触点 KA (GB)
@@ -1323,6 +1324,7 @@ PDM	PDM
 PDM documents and metadata (JSON)	PDM 文档和元数据 (JSON)
 PE	PE
 PE terminal	PE 端子
+PE terminal, square (CH)	方形 PE 端子 (CH)
 PFHd	PFHd
 PFHd (1/h)	PFHd (1/h)
 PLC analog input	PLC 模拟量输入
@@ -1993,6 +1995,7 @@ Terminal parts	端子物料
 Terminal strip data of {} without terminals	{} 的端子排数据没有端子
 Terminal strip overview	端子排概览
 Terminal strips and PLC addresses	端子排和 PLC 地址
+Terminal, square (CH)	方形端子 (CH)
 Termination (from)	端接（起点）
 Termination (to)	端接（终点）
 Text file	文本文件

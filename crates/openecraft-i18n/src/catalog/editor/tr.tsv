@@ -743,6 +743,7 @@ Derive project definition	Proje tanımı türet
 Describe a problem with a screenshot and the technical details and open it as a new issue on GitHub	Bir sorunu ekran görüntüsü ve teknik ayrıntılarla anlatın ve GitHub'da yeni bir issue olarak açın
 Descriptions	Açıklamalar
 Deselect	Seçimi kaldır
+Designation side	Tanım tarafı
 Designations separated by blanks; empty: those of the symbol	Boşlukla ayrılmış tanımlamalar; boş: sembolünkiler
 Destination: each end shows the connection point at the other end	Hedef: her uç, diğer uçtaki bağlantı noktasını gösterir
 Device box	Cihaz kutusu
@@ -2618,6 +2619,7 @@ Shows the rooms over the year of weather of the plot: at each point of their wor
 Shows the rooms with their luminaires and the daylight together: the illuminance on their working planes at the illuminance outside of the plot under an overcast sky	Odaları armatürleri ve gün ışığıyla birlikte gösterir: kapalı gökyüzü altında arsanın dış aydınlık şiddetinde çalışma düzlemlerindeki aydınlık şiddeti
 Shows the task area in the lighting view	Görev alanını aydınlatma görünümünde gösterir
 Shows the window in use full screen; F11 again ends it	Kullanılan pencereyi tam ekran gösterir; tekrar F11 bunu sonlandırır
+Side of the connection point designation that the automatic placement tries first; it turns with the symbol, and other texts or wires there still push the designation aside	Otomatik yerleştirmenin ilk denediği bağlantı noktası tanımı tarafı; sembolle birlikte döner ve oradaki diğer metinler veya bağlantılar tanımı yine de kenara iter
 Side walls, rear wall, roof and bottom seen from the outside: fans, cable glands, cutouts	Dışarıdan görülen yan duvarlar, arka duvar, üst ve taban: fanlar, kablo rakorları, kesimler
 Sign in in the Project server pane; the project opens afterwards	Proje sunucusu bölmesinde oturum açın; proje ardından açılır
 Sign in…	Oturum aç…

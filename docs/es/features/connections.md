@@ -292,3 +292,18 @@ hilos recibe un esquema de *Formato* con marcadores de posición (`{page}`, `{co
 contado por cada valor del resto), dígitos y paso del contador, y tipos de potencial que
 no reciben número (p. ej. PE). Comandos: `renumber_devices`, `renumber_pages`,
 `set_wire_numbering`.
+
+**Identificadores de los equipos nuevos**: *Dispositivos › Identificadores de los
+equipos…* define cómo recibe su designación un dispositivo al colocarlo. Por defecto
+recibe sus letras de código y el número siguiente de su estructura (`-K1`, `-K2`). Con
+*Designar los nuevos dispositivos según un formato*, la designación sigue un formato
+que puede nombrar el lugar del dispositivo: `{letter}{page:2}.{column}{row}` da
+`-Q09.2B` a un interruptor automático en la página 9, columna 2, fila B (`{page:2}`
+escribe al menos dos dígitos). Se puede fijar un formato por letra de código, un
+segundo dispositivo en el mismo lugar recibe `.2`, y con `{n}` el contador cuenta por
+lugar. Los contactos y demás funciones de un dispositivo conservan su designación;
+mover un dispositivo nunca la cambia, *Numeración de dispositivos…* parte del mismo
+formato y vuelve a ajustar las designaciones a sus lugares. Un número ya asignado no se
+vuelve a asignar, salvo que se elija *Rellenar los huecos de dispositivos borrados*;
+cada designación asignada automáticamente queda marcada en el historial. Comandos:
+`device_tags`, `next_device_tag`.

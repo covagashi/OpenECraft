@@ -82,7 +82,9 @@ fn placing_creates_the_symbol_and_counts_the_id_apart() {
     let (prj, _) = kit();
     let def = prj.symbol("cb1").unwrap();
     let (id, ops) = place_symbol_ops(&prj, 0, &PlaceCtx::default(), &def, p(60.0, 60.0), 1, false).unwrap();
-    assert_eq!(typed(&ops), 1);
+    // The symbol and the mark of the tag it was given automatically.
+    assert_eq!(typed(&ops), 2);
+    assert!(ops.iter().any(|o| matches!(o, Op::Typed(TypedOp::Allocate { .. }))));
     let mut done = prj.clone();
     run(&mut done, &ops);
     let s = done.pages[0].symbols.last().unwrap();

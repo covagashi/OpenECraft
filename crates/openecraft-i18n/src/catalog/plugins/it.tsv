@@ -1137,6 +1137,7 @@ Sets the options of the simulation: whether the contacts bounce when they close.
 Sets the plot frame of all pages that do not choose one	Imposta la cornice di stampa di tutte le pagine che non ne scelgono una
 Sets the program the PLC runs in the simulation: Structured Text (IEC 61131-3) with the inputs and outputs of the project by name or address, timers, counters and edges; an empty program leaves the outputs to what is forced. Returns what is wrong with it	Imposta il programma che il PLC esegue nella simulazione: testo strutturato (IEC 61131-3) con gli ingressi e le uscite del progetto tramite nome o indirizzo, temporizzatori, contatori e fronti; un programma vuoto lascia le uscite a ciò che viene forzato. Restituisce ciò che contiene di errato
 Sets the shield and the outer diameter of a cable	Imposta lo schermo e il diametro esterno di un cavo
+Sets the side the automatic placement tries first for the designation of a user symbol connection point	Imposta il lato che il posizionamento automatico prova per primo per la designazione di un punto di connessione di un simbolo utente
 Sets the source language of the project texts and the target languages (ISO 639-1 codes)	Imposta la lingua di origine dei testi del progetto e le lingue di destinazione (codici ISO 639-1)
 Sets the spare terminals of a strip and whether its accessories are added automatically	Imposta i morsetti di riserva di una morsettiera e se i suoi accessori vengono aggiunti automaticamente
 Sets the stamp drawn across all pages by the state of the revision workflow (e.g. DRAFT); without parameters it shows the stamp	Imposta il timbro disegnato su tutte le pagine in base allo stato del flusso di revisione (ad es. BOZZA); senza parametri mostra il timbro
@@ -1545,6 +1546,7 @@ keepout (default), power, control, signal or fluid	keepout (predefinito), power,
 l, n, pe, dc_plus, dc_minus, signal or other	l, n, pe, dc_plus, dc_minus, signal o other
 left, center, right, top, middle or bottom	left, center, right, top, middle o bottom
 left, center_x, right, top, center_y, bottom, distribute_x, distribute_y, rail or pattern	left, center_x, right, top, center_y, bottom, distribute_x, distribute_y, rail o pattern
+left, right, above or below in the symbol's own orientation, or auto	left, right, above o below nell'orientamento proprio del simbolo, oppure auto
 left, right, above or below on the page, or auto (default)	left, right, above o below sulla pagina, oppure auto (predefinito)
 main (default), supplementary or functional	main (predefinito), supplementary o functional
 mounted, problem or open	mounted, problem o open

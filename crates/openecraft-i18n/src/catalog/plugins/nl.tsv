@@ -1137,6 +1137,7 @@ Sets the options of the simulation: whether the contacts bounce when they close.
 Sets the plot frame of all pages that do not choose one	Stelt het plotkader in van alle pagina's die er geen kiezen
 Sets the program the PLC runs in the simulation: Structured Text (IEC 61131-3) with the inputs and outputs of the project by name or address, timers, counters and edges; an empty program leaves the outputs to what is forced. Returns what is wrong with it	Stelt het programma in dat de PLC in de simulatie uitvoert: gestructureerde tekst (IEC 61131-3) met de ingangen en uitgangen van het project op naam of adres, timers, tellers en flanken; een leeg programma laat de uitgangen over aan wat wordt geforceerd. Retourneert wat er mis mee is
 Sets the shield and the outer diameter of a cable	Stelt de afscherming en de buitendiameter van een kabel in
+Sets the side the automatic placement tries first for the designation of a user symbol connection point	Stelt de zijde in die de automatische plaatsing eerst probeert voor de benaming van een aansluitpunt van een gebruikerssymbool
 Sets the source language of the project texts and the target languages (ISO 639-1 codes)	Stelt de brontaal van de projectteksten en de doeltalen in (ISO 639-1-codes)
 Sets the spare terminals of a strip and whether its accessories are added automatically	Stelt de reserveklemmen van een strook in en of de toebehoren ervan automatisch worden toegevoegd
 Sets the stamp drawn across all pages by the state of the revision workflow (e.g. DRAFT); without parameters it shows the stamp	Stelt de stempel in die volgens de status van de revisieworkflow over alle pagina's wordt getekend (bijv. CONCEPT); zonder parameters toont het de stempel
@@ -1545,6 +1546,7 @@ keepout (default), power, control, signal or fluid	keepout (standaard), power, c
 l, n, pe, dc_plus, dc_minus, signal or other	l, n, pe, dc_plus, dc_minus, signal of other
 left, center, right, top, middle or bottom	left, center, right, top, middle of bottom
 left, center_x, right, top, center_y, bottom, distribute_x, distribute_y, rail or pattern	left, center_x, right, top, center_y, bottom, distribute_x, distribute_y, rail of pattern
+left, right, above or below in the symbol's own orientation, or auto	left, right, above of below in de eigen oriëntatie van het symbool, of auto
 left, right, above or below on the page, or auto (default)	left, right, above of below op de pagina, of auto (standaard)
 main (default), supplementary or functional	main (standaard), supplementary of functional
 mounted, problem or open	mounted, problem of open

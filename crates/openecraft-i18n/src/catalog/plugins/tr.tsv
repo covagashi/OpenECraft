@@ -1137,6 +1137,7 @@ Sets the options of the simulation: whether the contacts bounce when they close.
 Sets the plot frame of all pages that do not choose one	Kendi çerçevesini seçmeyen tüm sayfaların çizim çerçevesini ayarlar
 Sets the program the PLC runs in the simulation: Structured Text (IEC 61131-3) with the inputs and outputs of the project by name or address, timers, counters and edges; an empty program leaves the outputs to what is forced. Returns what is wrong with it	PLC'nin simülasyonda çalıştırdığı programı ayarlar: projenin giriş ve çıkışlarını adla veya adresle kullanan, zamanlayıcılar, sayıcılar ve kenarlar içeren Yapılandırılmış Metin (IEC 61131-3); boş bir program çıkışları zorlanan değerlere bırakır. Programdaki hataları döndürür
 Sets the shield and the outer diameter of a cable	Bir kablonun ekranını ve dış çapını ayarlar
+Sets the side the automatic placement tries first for the designation of a user symbol connection point	Bir kullanıcı sembolü bağlantı noktasının tanımı için otomatik yerleştirmenin ilk denediği tarafı ayarlar
 Sets the source language of the project texts and the target languages (ISO 639-1 codes)	Proje metinlerinin kaynak dilini ve hedef dillerini ayarlar (ISO 639-1 kodları)
 Sets the spare terminals of a strip and whether its accessories are added automatically	Bir şeridin yedek klemenslerini ve aksesuarlarının otomatik eklenip eklenmeyeceğini ayarlar
 Sets the stamp drawn across all pages by the state of the revision workflow (e.g. DRAFT); without parameters it shows the stamp	Revizyon iş akışının durumuna göre tüm sayfalara çizilen damgayı ayarlar (ör. TASLAK); parametresiz damgayı gösterir
@@ -1545,6 +1546,7 @@ keepout (default), power, control, signal or fluid	keepout (varsayılan), power,
 l, n, pe, dc_plus, dc_minus, signal or other	l, n, pe, dc_plus, dc_minus, signal veya other
 left, center, right, top, middle or bottom	left, center, right, top, middle veya bottom
 left, center_x, right, top, center_y, bottom, distribute_x, distribute_y, rail or pattern	left, center_x, right, top, center_y, bottom, distribute_x, distribute_y, rail veya pattern
+left, right, above or below in the symbol's own orientation, or auto	sembolün kendi yönünde left, right, above veya below ya da auto
 left, right, above or below on the page, or auto (default)	sayfada left, right, above veya below ya da auto (varsayılan)
 main (default), supplementary or functional	main (varsayılan), supplementary veya functional
 mounted, problem or open	mounted, problem veya open

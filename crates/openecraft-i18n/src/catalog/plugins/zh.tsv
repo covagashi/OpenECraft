@@ -1127,6 +1127,7 @@ Sets the options of the simulation: whether the contacts bounce when they close.
 Sets the plot frame of all pages that do not choose one	设置所有未选择图框的页的图框
 Sets the program the PLC runs in the simulation: Structured Text (IEC 61131-3) with the inputs and outputs of the project by name or address, timers, counters and edges; an empty program leaves the outputs to what is forced. Returns what is wrong with it	设置 PLC 在仿真中运行的程序：结构化文本 (IEC 61131-3)，可按名称或地址使用项目的输入和输出，以及定时器、计数器和边沿；程序为空时输出保持强制设置的值。返回程序中的错误
 Sets the shield and the outer diameter of a cable	设置电缆的屏蔽和外径
+Sets the side the automatic placement tries first for the designation of a user symbol connection point	设置自动放置为用户符号连接点的标识优先使用的一侧
 Sets the source language of the project texts and the target languages (ISO 639-1 codes)	设置项目文本的源语言和目标语言（ISO 639-1 代码）
 Sets the spare terminals of a strip and whether its accessories are added automatically	设置端子排的备用端子以及是否自动添加其附件
 Sets the stamp drawn across all pages by the state of the revision workflow (e.g. DRAFT); without parameters it shows the stamp	设置按修订流程状态在所有页上绘制的水印（例如“草稿”）；无参数时显示水印
@@ -1530,6 +1531,7 @@ keepout (default), power, control, signal or fluid	keepout（默认）、power�
 l, n, pe, dc_plus, dc_minus, signal or other	l、n、pe、dc_plus、dc_minus、signal 或 other
 left, center, right, top, middle or bottom	left, center, right, top, middle 或 bottom
 left, center_x, right, top, center_y, bottom, distribute_x, distribute_y, rail or pattern	left、center_x、right、top、center_y、bottom、distribute_x、distribute_y、rail 或 pattern
+left, right, above or below in the symbol's own orientation, or auto	符号自身方向上的 left, right, above 或 below, 或 auto
 left, right, above or below on the page, or auto (default)	页面上的 left, right, above 或 below, 或 auto (默认)
 main (default), supplementary or functional	main（默认）, supplementary 或 functional
 mounted, problem or open	mounted, problem 或 open

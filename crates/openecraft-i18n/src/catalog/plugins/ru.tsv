@@ -1137,6 +1137,7 @@ Sets the options of the simulation: whether the contacts bounce when they close.
 Sets the plot frame of all pages that do not choose one	Задаёт рамку всех листов, для которых она не выбрана
 Sets the program the PLC runs in the simulation: Structured Text (IEC 61131-3) with the inputs and outputs of the project by name or address, timers, counters and edges; an empty program leaves the outputs to what is forced. Returns what is wrong with it	Задаёт программу, которую ПЛК выполняет в симуляции: структурированный текст (IEC 61131-3) с входами и выходами проекта по имени или адресу, таймерами, счётчиками и детекторами фронтов; при пустой программе выходы определяются тем, что задано принудительно. Возвращает ошибки в ней
 Sets the shield and the outer diameter of a cable	Задаёт экран и наружный диаметр кабеля
+Sets the side the automatic placement tries first for the designation of a user symbol connection point	Задаёт сторону, которую автоматическое размещение пробует первой для обозначения точки подключения пользовательского символа
 Sets the source language of the project texts and the target languages (ISO 639-1 codes)	Задаёт исходный язык текстов проекта и целевые языки (коды ISO 639-1)
 Sets the spare terminals of a strip and whether its accessories are added automatically	Задаёт резервные клеммы колодки и то, добавляются ли её принадлежности автоматически
 Sets the stamp drawn across all pages by the state of the revision workflow (e.g. DRAFT); without parameters it shows the stamp	Задаёт штамп поперёк всех листов по состоянию процесса изменений (например, ЧЕРНОВИК); без параметров показывает штамп
@@ -1545,6 +1546,7 @@ keepout (default), power, control, signal or fluid	keepout (по умолчан�
 l, n, pe, dc_plus, dc_minus, signal or other	l, n, pe, dc_plus, dc_minus, signal или other
 left, center, right, top, middle or bottom	left, center, right, top, middle или bottom
 left, center_x, right, top, center_y, bottom, distribute_x, distribute_y, rail or pattern	left, center_x, right, top, center_y, bottom, distribute_x, distribute_y, rail или pattern
+left, right, above or below in the symbol's own orientation, or auto	left, right, above или below в собственной ориентации символа либо auto
 left, right, above or below on the page, or auto (default)	left, right, above или below на странице либо auto (по умолчанию)
 main (default), supplementary or functional	main (по умолчанию), supplementary или functional
 mounted, problem or open	mounted, problem или open

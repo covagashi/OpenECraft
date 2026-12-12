@@ -742,6 +742,7 @@ Derive project definition	Створити похідне визначення �
 Describe a problem with a screenshot and the technical details and open it as a new issue on GitHub	Описати проблему зі знімком екрана й технічними даними та відкрити її як новий issue на GitHub
 Descriptions	Описи
 Deselect	Скасувати вибір
+Designation side	Сторона позначення
 Designations separated by blanks; empty: those of the symbol	Позначення через пробіл; порожньо: позначення символу
 Destination: each end shows the connection point at the other end	Призначення: кожен кінець показує точку підключення на іншому кінці
 Device box	Блок пристрою
@@ -2617,6 +2618,7 @@ Shows the rooms over the year of weather of the plot: at each point of their wor
 Shows the rooms with their luminaires and the daylight together: the illuminance on their working planes at the illuminance outside of the plot under an overcast sky	Показує приміщення зі світильниками та денним світлом разом: освітленість на їхніх робочих площинах за зовнішньої освітленості ділянки під похмурим небом
 Shows the task area in the lighting view	Показує зону зорової задачі у вигляді освітлення
 Shows the window in use full screen; F11 again ends it	Показує вікно, з яким ви працюєте, на весь екран; повторне F11 вимикає режим
+Side of the connection point designation that the automatic placement tries first; it turns with the symbol, and other texts or wires there still push the designation aside	Сторона позначення точки підключення, яку автоматичне розміщення пробує першою; вона повертається разом із символом, а інші тексти чи з'єднання там і далі зсувають позначення
 Side walls, rear wall, roof and bottom seen from the outside: fans, cable glands, cutouts	Бічні стінки, задня стінка, дах і дно ззовні: вентилятори, кабельні вводи, вирізи
 Sign in in the Project server pane; the project opens afterwards	Увійдіть на панелі «Сервер проєктів»; потім проєкт відкриється
 Sign in…	Увійти…

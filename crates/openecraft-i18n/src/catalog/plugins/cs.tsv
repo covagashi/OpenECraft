@@ -1137,6 +1137,7 @@ Sets the options of the simulation: whether the contacts bounce when they close.
 Sets the plot frame of all pages that do not choose one	Nastaví rámeček výkresu všech stránek, které si nevyberou vlastní
 Sets the program the PLC runs in the simulation: Structured Text (IEC 61131-3) with the inputs and outputs of the project by name or address, timers, counters and edges; an empty program leaves the outputs to what is forced. Returns what is wrong with it	Nastaví program, který PLC v simulaci vykonává: strukturovaný text (IEC 61131-3) se vstupy a výstupy projektu podle názvu nebo adresy, časovači, čítači a hranami; prázdný program ponechá výstupy tomu, co je vynuceno. Vrátí, co je v něm špatně
 Sets the shield and the outer diameter of a cable	Nastaví stínění a vnější průměr kabelu
+Sets the side the automatic placement tries first for the designation of a user symbol connection point	Nastaví stranu, kterou automatické umístění zkouší jako první pro označení přípojného bodu uživatelského symbolu
 Sets the source language of the project texts and the target languages (ISO 639-1 codes)	Nastaví zdrojový jazyk textů projektu a cílové jazyky (kódy ISO 639-1)
 Sets the spare terminals of a strip and whether its accessories are added automatically	Nastaví rezervní svorky svorkovnice a zda se její příslušenství doplní automaticky
 Sets the stamp drawn across all pages by the state of the revision workflow (e.g. DRAFT); without parameters it shows the stamp	Nastaví razítko kreslené přes všechny stránky podle stavu revizního procesu (např. NÁVRH); bez parametrů razítko zobrazí
@@ -1545,6 +1546,7 @@ keepout (default), power, control, signal or fluid	keepout (výchozí), power, c
 l, n, pe, dc_plus, dc_minus, signal or other	l, n, pe, dc_plus, dc_minus, signal nebo other
 left, center, right, top, middle or bottom	left, center, right, top, middle nebo bottom
 left, center_x, right, top, center_y, bottom, distribute_x, distribute_y, rail or pattern	left, center_x, right, top, center_y, bottom, distribute_x, distribute_y, rail nebo pattern
+left, right, above or below in the symbol's own orientation, or auto	left, right, above nebo below ve vlastní orientaci symbolu, nebo auto
 left, right, above or below on the page, or auto (default)	left, right, above nebo below na stránce, nebo auto (výchozí)
 main (default), supplementary or functional	main (výchozí), supplementary nebo functional
 mounted, problem or open	mounted, problem nebo open

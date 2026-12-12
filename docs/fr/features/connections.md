@@ -293,3 +293,17 @@ fils reçoit un schéma *Format* avec des espaces réservés (`{page}`, `{column
 valeur du reste), le nombre de chiffres du compteur et le pas, et les types de potentiel
 qui ne reçoivent pas de numéro (par exemple PE). Commandes : `renumber_devices`,
 `renumber_pages`, `set_wire_numbering`.
+
+**Repères des nouveaux appareils** : *Appareils › Repères des appareils…* définit
+comment un appareil reçoit son repère quand il est placé. Par défaut, il reçoit ses
+lettres repères et le numéro suivant de sa structure (`-K1`, `-K2`). Avec *Repérer les
+nouveaux appareils selon un format*, le repère suit un format qui peut nommer
+l'emplacement de l'appareil : `{letter}{page:2}.{column}{row}` donne `-Q09.2B` à un
+disjoncteur en page 9, colonne 2, ligne B (`{page:2}` écrit au moins deux chiffres).
+Un format peut être fixé par lettre repère, un deuxième appareil au même emplacement
+reçoit `.2`, et avec `{n}` le compteur compte par emplacement. Les contacts et autres
+fonctions d'un appareil gardent son repère ; déplacer un appareil ne le change jamais,
+*Numérotation des appareils…* part du même format et remet les repères en accord avec
+leurs emplacements. Un numéro attribué une fois n'est plus réattribué, sauf si *Combler
+les trous des appareils supprimés* est choisi ; chaque repère attribué automatiquement
+est marqué dans l'historique. Commandes : `device_tags`, `next_device_tag`.

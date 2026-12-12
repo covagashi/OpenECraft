@@ -199,6 +199,7 @@ By cross-section (thickest first)	단면적별(굵은 것부터)
 By device	장치별
 By position (top left first)	위치별(왼쪽 위부터)
 By wire number	전선 번호별
+CH (Switzerland)	CH(스위스)
 CPU	CPU
 Cable connection diagram	케이블 연결 다이어그램
 Cable definition on page {} refers to the unknown cable {}	페이지 {0}의 케이블 정의가 알 수 없는 케이블 {1}을(를) 참조합니다
@@ -1141,6 +1142,7 @@ Mounting site	장착 장소
 Mounting type	고정 방식
 Multi-line text	여러 줄 텍스트
 N terminal	N 단자
+N terminal, square (CH)	사각 N 단자(CH)
 NC contact (NFPA)	b접점(NFPA)
 NC contact K (GOST)	b접점 K(GOST)
 NC contact KA (GB)	b접점 KA(GB)
@@ -1330,6 +1332,7 @@ PDM	PDM
 PDM documents and metadata (JSON)	PDM 문서 및 메타데이터(JSON)
 PE	PE
 PE terminal	PE 단자
+PE terminal, square (CH)	사각 PE 단자(CH)
 PFHd	PFHd
 PFHd (1/h)	PFHd(1/h)
 PLC analog input	PLC 아날로그 입력
@@ -1999,6 +2002,7 @@ Terminal parts	단말 부품
 Terminal strip data of {} without terminals	단자가 없는 {}의 단자대 데이터
 Terminal strip overview	단자대 개요
 Terminal strips and PLC addresses	단자대 및 PLC 주소
+Terminal, square (CH)	사각 단자(CH)
 Termination (from)	마감(시작)
 Termination (to)	마감(끝)
 Text file	텍스트 파일

@@ -235,11 +235,14 @@ pub fn symbol_preview(prj: &Project, def: &SymbolDef) -> SymbolInst {
 }
 
 /// Creates a symbol instance for a page with sensible defaults (tag in the structure
-/// in effect at `pos`, numbering, ...).
+/// in effect at `pos`, numbering, ...). A new device gets its tag from the counters
+/// (`Project::allocate_device_tag`): by the project's tag format, which may name the
+/// page, column and row of `pos`.
 pub fn new_symbol(prj: &mut Project, page: usize, ctx: &PlaceCtx, def: &SymbolDef, pos: P, rot: u8, mirror: bool) -> SymbolInst {
     let structure = crate::structure::scope(&prj.pages[page], pos).structure();
     let letter = crate::letter_codes::letter(prj, def);
     let letter = letter.as_str();
+    let new_tag = |prj: &mut Project| prj.allocate_device_tag(Some((page, pos)), &structure, letter);
     let mut s = SymbolInst {
         id: prj.new_id(),
         pos,
@@ -252,10 +255,10 @@ pub fn new_symbol(prj: &mut Project, page: usize, ctx: &PlaceCtx, def: &SymbolDe
         s.size = Some(def.bounds.max - def.bounds.min);
     }
     match def.func {
-        Func::Main { .. } => s.set_tag(prj.next_tag(&structure, letter)),
-        Func::Overview | Func::Auxiliary => s.set_tag(ctx.last_main.get(def.letter).cloned().unwrap_or_else(|| prj.next_tag(&structure, letter))),
+        Func::Main { .. } => s.set_tag(new_tag(prj)),
+        Func::Overview | Func::Auxiliary => s.set_tag(ctx.last_main.get(def.letter).cloned().unwrap_or_else(|| new_tag(prj))),
         Func::Aux(kind) => {
-            s.set_tag(ctx.last_main.get(def.letter).cloned().unwrap_or_else(|| prj.next_tag(&structure, letter)));
+            s.set_tag(ctx.last_main.get(def.letter).cloned().unwrap_or_else(|| new_tag(prj)));
             if def.auto_number {
                 s.pins = next_contact_pins(prj, &s.tag, kind, None);
             }
@@ -268,23 +271,23 @@ pub fn new_symbol(prj: &mut Project, page: usize, ctx: &PlaceCtx, def: &SymbolDe
             }
         }
         Func::Plug(kind) => {
-            s.set_tag(ctx.last_plug.clone().unwrap_or_else(|| prj.next_tag(&structure, letter)));
+            s.set_tag(ctx.last_plug.clone().unwrap_or_else(|| new_tag(prj)));
             s.label = next_plug_pin(prj, &s.tag, kind);
         }
         Func::Plc => {
             if let Some(c) = &def.plc_channel {
                 let previous = prj.latest_imported_card(&c.family, ctx.plc_article.as_deref())
                     .filter(|tag| !prj.channel_placed(tag, &c.family, c.input, c.index));
-                s.set_tag(ctx.last_plc.get(def.key).map(String::as_str).or(previous).map(str::to_owned)
-                    .unwrap_or_else(|| prj.next_tag(&structure, letter)));
+                let found = ctx.last_plc.get(def.key).map(String::as_str).or(previous).map(str::to_owned);
+                s.set_tag(found.unwrap_or_else(|| new_tag(prj)));
                 crate::plc_hw::claim_start_bytes(prj, &s.tag, c.analog.is_some());
                 s.label = c.address_for(prj, &s.tag);
                 s.function_text = c.function_text.clone();
             } else if !def.plc_channels.is_empty() {
-                s.set_tag(prj.next_tag(&structure,letter));
+                s.set_tag(new_tag(prj));
                 s.label.clear();
             } else {
-                s.set_tag(ctx.last_plc.get(def.key).cloned().unwrap_or_else(|| prj.next_tag(&structure, letter)));
+                s.set_tag(ctx.last_plc.get(def.key).cloned().unwrap_or_else(|| new_tag(prj)));
                 let analog = def.analog_input();
                 crate::plc_hw::claim_start_bytes(prj, &s.tag, analog.is_some());
                 s.label = next_plc_address(prj, def, &s.tag);
@@ -293,7 +296,7 @@ pub fn new_symbol(prj: &mut Project, page: usize, ctx: &PlaceCtx, def: &SymbolDe
         Func::Connection => {
             s.set_tag(crate::device_boxes::tag_at(prj, page, pos)
                 .or_else(|| ctx.last_main.get(def.letter).cloned())
-                .unwrap_or_else(|| prj.next_tag(&structure, letter)));
+                .unwrap_or_else(|| new_tag(prj)));
             if s.pins.len() == 1 {
                 s.pins[0] = crate::device_boxes::designation_at(prj, page, pos, &s.tag);
             }
@@ -1435,7 +1438,7 @@ pub fn delete_page(prj: &mut Project, page: usize) -> Result<Page, &'static str>
 /// letter codes) in `structure`. Returns its tag.
 pub fn add_cable(prj: &mut Project, structure: &str) -> String {
     let letter = crate::letter_codes::letter_for(prj, Some("cable"), "W");
-    let tag = prj.next_tag(structure, &letter);
+    let tag = prj.allocate_tag(structure, &letter);
     let id = prj.new_id();
     prj.cables.push(Cable { id, tag: tag.clone(), cores: "BN BK GY GNYE".into(), cross_section: "1.5 mm²".into(), ..Default::default() });
     tag

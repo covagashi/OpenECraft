@@ -731,6 +731,7 @@ Derive project definition	프로젝트 정의 파생
 Describe a problem with a screenshot and the technical details and open it as a new issue on GitHub	스크린샷과 기술 정보로 문제를 설명하고 GitHub에서 새 이슈로 엽니다
 Descriptions	설명
 Deselect	선택 해제
+Designation side	명칭 쪽
 Designations separated by blanks; empty: those of the symbol	공백으로 구분된 명칭, 비워 두면 심볼의 명칭
 Destination: each end shows the connection point at the other end	목적지: 각 끝에 반대쪽 끝의 연결 지점 표시
 Device box	장치 박스
@@ -2576,6 +2577,7 @@ Shows the rooms over the year of weather of the plot: at each point of their wor
 Shows the rooms with their luminaires and the daylight together: the illuminance on their working planes at the illuminance outside of the plot under an overcast sky	조명기구와 주광을 함께 방을 표시합니다: 부지의 바깥 조도에서 흐린 하늘 아래 작업면의 조도
 Shows the task area in the lighting view	조명 보기에서 작업 영역을 표시합니다
 Shows the window in use full screen; F11 again ends it	사용 중인 창을 전체 화면으로 표시합니다. F11을 다시 누르면 끝납니다
+Side of the connection point designation that the automatic placement tries first; it turns with the symbol, and other texts or wires there still push the designation aside	자동 배치가 먼저 시도하는 연결 지점 명칭의 쪽; 심볼과 함께 회전하며, 그곳의 다른 텍스트나 연결은 여전히 명칭을 옆으로 밀어냅니다
 Side walls, rear wall, roof and bottom seen from the outside: fans, cable glands, cutouts	밖에서 본 측벽, 후면벽, 지붕 및 바닥: 팬, 케이블 글랜드, 컷아웃
 Sign in in the Project server pane; the project opens afterwards	프로젝트 서버 창에서 로그인하세요. 이후 프로젝트가 열립니다
 Sign in…	로그인…

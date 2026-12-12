@@ -322,3 +322,19 @@ erhält ein Schema *Format* mit Platzhaltern (`{page}`, `{column}`, `{row}`,
 Wert des Rests), Zählerstellen und Schrittweite sowie Potenzialarten, die keine Nummer
 erhalten
 (z. B. PE). Befehle: `renumber_devices`, `renumber_pages`, `set_wire_numbering`.
+
+**Kennzeichen neuer Betriebsmittel**: *Betriebsmittel › Betriebsmittelkennzeichen…*
+legt fest, wie ein Betriebsmittel beim Platzieren sein Kennzeichen erhält.
+Standardmäßig erhält es seine Kennbuchstaben und die nächste Nummer seiner Struktur
+(`-K1`, `-K2`). Mit *Neue Betriebsmittel nach Format kennzeichnen* folgt das
+Kennzeichen einem Format, das den Platz des Betriebsmittels nennen kann:
+`{letter}{page:2}.{column}{row}` ergibt `-Q09.2B` für einen Schutzschalter auf Seite 9
+in Spalte 2, Zeile B (`{page:2}` schreibt mindestens zwei Stellen). Ein Format lässt
+sich je Kennbuchstabe festlegen, ein zweites Betriebsmittel am selben Ort erhält `.2`,
+und mit `{n}` zählt der Zähler je Ort. Kontakte und andere Funktionen eines
+Betriebsmittels behalten sein Kennzeichen; das Verschieben eines Betriebsmittels ändert
+es nie, *Betriebsmittel nummerieren…* beginnt mit demselben Format und bringt die
+Kennzeichen wieder in Einklang mit ihren Plätzen. Einmal vergebene Nummern werden nicht
+wieder vergeben, außer *Lücken gelöschter Betriebsmittel füllen* ist gewählt; jedes
+automatisch vergebene Kennzeichen wird im Verlauf markiert. Befehle: `device_tags`,
+`next_device_tag`.

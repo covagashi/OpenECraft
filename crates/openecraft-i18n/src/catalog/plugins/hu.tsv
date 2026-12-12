@@ -1137,6 +1137,7 @@ Sets the options of the simulation: whether the contacts bounce when they close.
 Sets the plot frame of all pages that do not choose one	Beállítja az összes olyan oldal rajzkeretét, amely nem választ sajátot
 Sets the program the PLC runs in the simulation: Structured Text (IEC 61131-3) with the inputs and outputs of the project by name or address, timers, counters and edges; an empty program leaves the outputs to what is forced. Returns what is wrong with it	Beállítja a programot, amelyet a PLC a szimulációban futtat: strukturált szöveg (IEC 61131-3) a projekt be- és kimeneteivel név vagy cím szerint, időzítőkkel, számlálókkal és élfigyelőkkel; üres program esetén a kimenetek értéke az, amit kényszerítenek. Visszaadja a program hibáit
 Sets the shield and the outer diameter of a cable	Beállítja egy kábel árnyékolását és külső átmérőjét
+Sets the side the automatic placement tries first for the designation of a user symbol connection point	Beállítja azt az oldalt, amelyet az automatikus elhelyezés először kipróbál egy felhasználói szimbólum csatlakozási pontjának megnevezéséhez
 Sets the source language of the project texts and the target languages (ISO 639-1 codes)	Beállítja a projektszövegek forrásnyelvét és a célnyelveket (ISO 639-1 kódok)
 Sets the spare terminals of a strip and whether its accessories are added automatically	Beállítja egy léc tartalék sorkapcsait, és hogy a tartozékai automatikusan hozzáadódjanak-e
 Sets the stamp drawn across all pages by the state of the revision workflow (e.g. DRAFT); without parameters it shows the stamp	Beállítja a revíziós folyamat állapota szerint minden oldalon keresztben rajzolt bélyegzőt (pl. TERVEZET); paraméter nélkül megmutatja
@@ -1545,6 +1546,7 @@ keepout (default), power, control, signal or fluid	keepout (alapértelmezés), p
 l, n, pe, dc_plus, dc_minus, signal or other	l, n, pe, dc_plus, dc_minus, signal vagy other
 left, center, right, top, middle or bottom	left, center, right, top, middle vagy bottom
 left, center_x, right, top, center_y, bottom, distribute_x, distribute_y, rail or pattern	left, center_x, right, top, center_y, bottom, distribute_x, distribute_y, rail vagy pattern
+left, right, above or below in the symbol's own orientation, or auto	left, right, above vagy below a szimbólum saját tájolásában, vagy auto
 left, right, above or below on the page, or auto (default)	left, right, above vagy below a lapon, vagy auto (alapértelmezett)
 main (default), supplementary or functional	main (alapértelmezett), supplementary vagy functional
 mounted, problem or open	mounted, problem vagy open

@@ -1137,6 +1137,7 @@ Sets the options of the simulation: whether the contacts bounce when they close.
 Sets the plot frame of all pages that do not choose one	Setează chenarul tuturor paginilor care nu își aleg unul propriu
 Sets the program the PLC runs in the simulation: Structured Text (IEC 61131-3) with the inputs and outputs of the project by name or address, timers, counters and edges; an empty program leaves the outputs to what is forced. Returns what is wrong with it	Setează programul pe care PLC-ul îl rulează în simulare: Text structurat (IEC 61131-3) cu intrările și ieșirile proiectului după nume sau adresă, temporizatoare, numărătoare și fronturi; un program gol lasă ieșirile la ceea ce este forțat. Returnează ce este greșit în el
 Sets the shield and the outer diameter of a cable	Setează ecranul și diametrul exterior al unui cablu
+Sets the side the automatic placement tries first for the designation of a user symbol connection point	Setează latura pe care plasarea automată o încearcă mai întâi pentru denumirea unui punct de conexiune al unui simbol utilizator
 Sets the source language of the project texts and the target languages (ISO 639-1 codes)	Setează limba sursă a textelor proiectului și limbile țintă (coduri ISO 639-1)
 Sets the spare terminals of a strip and whether its accessories are added automatically	Setează bornele de rezervă ale unui șir și dacă accesoriile sale sunt adăugate automat
 Sets the stamp drawn across all pages by the state of the revision workflow (e.g. DRAFT); without parameters it shows the stamp	Stabilește ștampila desenată pe toate paginile după starea fluxului de revizii (de ex. CIORNĂ); fără parametri o afișează
@@ -1545,6 +1546,7 @@ keepout (default), power, control, signal or fluid	keepout (implicit), power, co
 l, n, pe, dc_plus, dc_minus, signal or other	l, n, pe, dc_plus, dc_minus, signal sau other
 left, center, right, top, middle or bottom	left, center, right, top, middle sau bottom
 left, center_x, right, top, center_y, bottom, distribute_x, distribute_y, rail or pattern	left, center_x, right, top, center_y, bottom, distribute_x, distribute_y, rail sau pattern
+left, right, above or below in the symbol's own orientation, or auto	left, right, above sau below în orientarea proprie a simbolului, sau auto
 left, right, above or below on the page, or auto (default)	left, right, above sau below pe pagină, sau auto (implicit)
 main (default), supplementary or functional	main (implicit), supplementary sau functional
 mounted, problem or open	mounted, problem sau open

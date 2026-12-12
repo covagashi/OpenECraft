@@ -1,4 +1,5 @@
 # English<TAB>Deutsch<TAB>Français<TAB>Español – texts shown by several areas. Sorted by the English text: cargo run -p openecraft-i18n --example tidy
+'{}' is not an identifying letter	'{}' ist kein Kennbuchstabe	'{}' n'est pas une lettre repère	'{}' no es una letra de código
 (all)	(alle)	(tous)	(todos)
 (no entries)	(keine Einträge)	(aucune entrée)	(sin entradas)
 (no structure)	(keine Struktur)	(sans structure)	(sin estructura)

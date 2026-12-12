@@ -1127,6 +1127,7 @@ Sets the options of the simulation: whether the contacts bounce when they close.
 Sets the plot frame of all pages that do not choose one	프레임을 선택하지 않은 모든 페이지의 플롯 프레임을 설정합니다
 Sets the program the PLC runs in the simulation: Structured Text (IEC 61131-3) with the inputs and outputs of the project by name or address, timers, counters and edges; an empty program leaves the outputs to what is forced. Returns what is wrong with it	시뮬레이션에서 PLC가 실행하는 프로그램을 설정합니다: 구조화 텍스트(IEC 61131-3). 프로젝트의 입력과 출력을 이름 또는 주소로 지정할 수 있으며 타이머, 카운터 및 에지를 사용할 수 있습니다. 빈 프로그램에서는 출력이 강제 설정된 값을 유지합니다. 프로그램의 문제점을 반환합니다
 Sets the shield and the outer diameter of a cable	케이블의 차폐와 외경을 설정합니다
+Sets the side the automatic placement tries first for the designation of a user symbol connection point	사용자 심볼 연결 지점의 명칭에 대해 자동 배치가 먼저 시도하는 쪽을 설정합니다
 Sets the source language of the project texts and the target languages (ISO 639-1 codes)	프로젝트 텍스트의 원본 언어와 대상 언어(ISO 639-1 코드)를 설정합니다
 Sets the spare terminals of a strip and whether its accessories are added automatically	단자대의 예비 단자와 부속품의 자동 추가 여부를 설정합니다
 Sets the stamp drawn across all pages by the state of the revision workflow (e.g. DRAFT); without parameters it shows the stamp	개정 흐름 상태에 따라 모든 페이지에 그리는 도장를 설정합니다(예: 초안). 매개변수가 없으면 도장를 표시합니다
@@ -1530,6 +1531,7 @@ keepout (default), power, control, signal or fluid	keepout(기본값), power, co
 l, n, pe, dc_plus, dc_minus, signal or other	l, n, pe, dc_plus, dc_minus, signal 또는 other
 left, center, right, top, middle or bottom	left, center, right, top, middle 또는 bottom
 left, center_x, right, top, center_y, bottom, distribute_x, distribute_y, rail or pattern	left, center_x, right, top, center_y, bottom, distribute_x, distribute_y, rail 또는 pattern
+left, right, above or below in the symbol's own orientation, or auto	심볼 자체 방향 기준 left, right, above 또는 below, 또는 auto
 left, right, above or below on the page, or auto (default)	페이지 기준 left, right, above 또는 below, 또는 auto (기본값)
 main (default), supplementary or functional	main(기본값), supplementary 또는 functional
 mounted, problem or open	mounted, problem 또는 open

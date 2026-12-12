@@ -209,6 +209,7 @@ By cross-section (thickest first)	Według przekroju (od najgrubszego)
 By device	Według urządzenia
 By position (top left first)	Według położenia (od lewego górnego)
 By wire number	Według numeru przewodu
+CH (Switzerland)	CH (Szwajcaria)
 CPU	CPU
 Cable bridge	Most kablowy
 Cable connection diagram	Schemat podłączeń kabli
@@ -1195,6 +1196,7 @@ Mounting site	Miejsce zamocowania
 Mounting type	Sposób mocowania
 Multi-line text	Tekst wielowierszowy
 N terminal	Zacisk N
+N terminal, square (CH)	Zacisk N, kwadratowy (CH)
 NC contact (NFPA)	Styk rozwierny (NFPA)
 NC contact K (GOST)	Styk rozwierny K (GOST)
 NC contact KA (GB)	Styk rozwierny KA (GB)
@@ -1394,6 +1396,7 @@ PDM	PDM
 PDM documents and metadata (JSON)	Dokumenty i metadane PDM (JSON)
 PE	PE
 PE terminal	Zacisk PE
+PE terminal, square (CH)	Zacisk PE, kwadratowy (CH)
 PFHd	PFHd
 PFHd (1/h)	PFHd (1/h)
 PLC analog input	Wejście analogowe PLC
@@ -2076,6 +2079,7 @@ Terminal parts	Części końcówek
 Terminal strip data of {} without terminals	Dane listwy zaciskowej {} bez zacisków
 Terminal strip overview	Przegląd listew zaciskowych
 Terminal strips and PLC addresses	Listwy zaciskowe i adresy PLC
+Terminal, square (CH)	Zacisk, kwadratowy (CH)
 Termination (from)	Zakończenie (od)
 Termination (to)	Zakończenie (do)
 Text file	Plik tekstowy

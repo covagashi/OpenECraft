@@ -743,6 +743,7 @@ Derive project definition	Derivar definição de projeto
 Describe a problem with a screenshot and the technical details and open it as a new issue on GitHub	Descrever um problema com uma captura de tela e os detalhes técnicos e abri-lo como nova issue no GitHub
 Descriptions	Descrições
 Deselect	Desmarcar
+Designation side	Lado da designação
 Designations separated by blanks; empty: those of the symbol	Designações separadas por espaços; vazio: as do símbolo
 Destination: each end shows the connection point at the other end	Destino: cada extremidade mostra o ponto de conexão da outra extremidade
 Device box	Caixa de dispositivo
@@ -2618,6 +2619,7 @@ Shows the rooms over the year of weather of the plot: at each point of their wor
 Shows the rooms with their luminaires and the daylight together: the illuminance on their working planes at the illuminance outside of the plot under an overcast sky	Mostra as salas com suas luminárias e a luz do dia juntas: a iluminância em seus planos de trabalho na iluminância externa do terreno sob um céu nublado
 Shows the task area in the lighting view	Mostra a área de tarefa na vista de iluminação
 Shows the window in use full screen; F11 again ends it	Mostra a janela em uso em ecrã inteiro; F11 novamente termina
+Side of the connection point designation that the automatic placement tries first; it turns with the symbol, and other texts or wires there still push the designation aside	Lado da designação do ponto de conexão que o posicionamento automático tenta primeiro; ele gira com o símbolo, e outros textos ou conexões ali ainda afastam a designação
 Side walls, rear wall, roof and bottom seen from the outside: fans, cable glands, cutouts	Paredes laterais, parede traseira, teto e fundo vistos de fora: ventiladores, prensa-cabos, recortes
 Sign in in the Project server pane; the project opens afterwards	Entre no painel Servidor de projetos; o projeto abre em seguida
 Sign in…	Entrar…

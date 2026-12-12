@@ -402,6 +402,12 @@ Richtungen folgen der Drehung und Spiegelung der Instanz. Gespeicherte Leiterend
 verbinden immer. `set_pin_connection_directions` nimmt `symbol`, `pin` und `directions`
 an (`"up,right"`, `"all"` oder `"none"`); der Symboleditor stellt dieselben Richtungen
 bereit. Neue automatische Leiter verwenden diese Richtungen.
+Benutzersymbole können außerdem `pin_label_sides` angeben, eine Map von nullbasierten
+Anschlussindizes auf die Seite (`left`, `right`, `above`, `below`, in der eigenen
+Ausrichtung des Symbols), die die automatische Platzierung für die Bezeichnung dieses
+Anschlusspunkts zuerst versucht; ist sie belegt, folgen die anderen Seiten.
+`set_pin_designation_side` nimmt `symbol`, `pin` und `side` an (eine davon oder `auto`);
+der Symboleditor stellt dieselben Seiten bereit.
 Die Seiteneigenschaft `page.explicit_wire_junctions` macht Kreuzungen von Endpunkt zu
 Leiterinnerem nichtleitend, sofern kein Verbindungsknoten sie verbindet, und Anschlüsse
 von Betriebsmitteln verbinden nur mit gezeichneten Leiterendpunkten. Interne

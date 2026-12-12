@@ -207,6 +207,7 @@ By cross-section (thickest first)	Efter tværsnit (tykkeste først)
 By device	Efter enhed
 By position (top left first)	Efter position (øverst til venstre først)
 By wire number	Efter ledningsnummer
+CH (Switzerland)	CH (Schweiz)
 CPU	CPU
 Cable bridge	Kabelbro
 Cable connection diagram	Kabeltilslutningsdiagram
@@ -1185,6 +1186,7 @@ Mounting site	Monteringssted
 Mounting type	Fastgørelsesmetode
 Multi-line text	Flerlinjet tekst
 N terminal	N-klemme
+N terminal, square (CH)	N-klemme, kvadratisk (CH)
 NC contact (NFPA)	Brydekontakt (NFPA)
 NC contact K (GOST)	Brydekontakt K (GOST)
 NC contact KA (GB)	Brydekontakt KA (GB)
@@ -1383,6 +1385,7 @@ PDM	PDM
 PDM documents and metadata (JSON)	PDM-dokumenter og metadata (JSON)
 PE	PE
 PE terminal	PE-klemme
+PE terminal, square (CH)	PE-klemme, kvadratisk (CH)
 PFHd	PFHd
 PFHd (1/h)	PFHd (1/h)
 PLC analog input	PLC analog indgang
@@ -2061,6 +2064,7 @@ Terminal parts	Artikler til ender
 Terminal strip data of {} without terminals	Klemrækkedata for {} uden klemmer
 Terminal strip overview	Klemrækkeoversigt
 Terminal strips and PLC addresses	Klemrækker og PLC-adresser
+Terminal, square (CH)	Klemme, kvadratisk (CH)
 Termination (from)	Afslutning (fra)
 Termination (to)	Afslutning (til)
 Text file	Tekstfil

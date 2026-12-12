@@ -476,6 +476,14 @@ con el símbolo y nunca mueve el punto de conexión. Comando:
 `place_pin_label`. La designación de un símbolo con un único punto de conexión (como un
 punto de conexión del dispositivo) se arrastra libremente y conserva su alineación.
 
+Un símbolo propio puede indicar el lado en que se prueba primero cada designación:
+seleccione un punto de conexión en el editor de símbolos y elija *Lado de la designación*.
+Dé el mismo lado a los puntos de conexión superiores de un interruptor tetrapolar, y 1, 3, 5
+y 7 quedan en una fila donde, si no, algo apartaría a uno de ellos. El lado gira y se
+refleja con cada símbolo colocado; los textos o hilos que estorban siguen desplazando una
+designación, y un lado elegido en un símbolo colocado tiene prioridad. Comando:
+`set_pin_designation_side`.
+
 Colocado automáticamente, el bloque de identificador queda a la izquierda de un símbolo
 vertical y encima de uno horizontal. Donde allí chocaría con un símbolo vecino, pasa al
 otro lado, encima o debajo, lo primero que quede libre de símbolos y de hilos con todas

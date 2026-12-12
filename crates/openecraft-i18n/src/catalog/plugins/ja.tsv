@@ -1127,6 +1127,7 @@ Sets the options of the simulation: whether the contacts bounce when they close.
 Sets the plot frame of all pages that do not choose one	図枠を選択していないすべてのページの図枠を設定します
 Sets the program the PLC runs in the simulation: Structured Text (IEC 61131-3) with the inputs and outputs of the project by name or address, timers, counters and edges; an empty program leaves the outputs to what is forced. Returns what is wrong with it	シミュレーションで PLC が実行するプログラムを設定します: ストラクチャードテキスト (IEC 61131-3)。プロジェクトの入力と出力を名前またはアドレスで指定でき、タイマー、カウンター、エッジを使用できます。空のプログラムでは、出力は強制された値のままになります。プログラムの問題点を返します
 Sets the shield and the outer diameter of a cable	ケーブルのシールドと外径を設定します
+Sets the side the automatic placement tries first for the designation of a user symbol connection point	ユーザーシンボルの接続ポイントの名称に対して自動配置が最初に試す側を設定します
 Sets the source language of the project texts and the target languages (ISO 639-1 codes)	プロジェクトテキストのソース言語とターゲット言語 (ISO 639-1 コード) を設定します
 Sets the spare terminals of a strip and whether its accessories are added automatically	端子台の予備端子と、付属品を自動的に追加するかどうかを設定します
 Sets the stamp drawn across all pages by the state of the revision workflow (e.g. DRAFT); without parameters it shows the stamp	リビジョンの流れの状態に応じて全ページに描く印を設定します（例: ドラフト）。パラメーターなしで現在の印を表示します
@@ -1530,6 +1531,7 @@ keepout (default), power, control, signal or fluid	keepout (既定)、power、co
 l, n, pe, dc_plus, dc_minus, signal or other	l、n、pe、dc_plus、dc_minus、signal、または other
 left, center, right, top, middle or bottom	left、center、right、top、middle または bottom
 left, center_x, right, top, center_y, bottom, distribute_x, distribute_y, rail or pattern	left、center_x、right、top、center_y、bottom、distribute_x、distribute_y、rail、または pattern
+left, right, above or below in the symbol's own orientation, or auto	シンボル自身の向きでの left, right, above または below, または auto
 left, right, above or below on the page, or auto (default)	ページ上の left, right, above または below, または auto (既定)
 main (default), supplementary or functional	main (既定)、supplementary または functional
 mounted, problem or open	mounted、problem または open

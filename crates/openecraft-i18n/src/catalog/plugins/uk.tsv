@@ -1137,6 +1137,7 @@ Sets the options of the simulation: whether the contacts bounce when they close.
 Sets the plot frame of all pages that do not choose one	Задає рамку аркуша для всіх сторінок, які не вибирають власну
 Sets the program the PLC runs in the simulation: Structured Text (IEC 61131-3) with the inputs and outputs of the project by name or address, timers, counters and edges; an empty program leaves the outputs to what is forced. Returns what is wrong with it	Задає програму, яку ПЛК виконує в симуляції: структурований текст (IEC 61131-3) із входами та виходами проєкту за іменем або адресою, таймерами, лічильниками та детекторами фронтів; за порожньої програми виходи визначаються тим, що задано примусово. Повертає помилки в ній
 Sets the shield and the outer diameter of a cable	Задає екран і зовнішній діаметр кабелю
+Sets the side the automatic placement tries first for the designation of a user symbol connection point	Задає сторону, яку автоматичне розміщення пробує першою для позначення точки підключення символу користувача
 Sets the source language of the project texts and the target languages (ISO 639-1 codes)	Задає мову оригіналу текстів проєкту та цільові мови (коди ISO 639-1)
 Sets the spare terminals of a strip and whether its accessories are added automatically	Задає резервні клеми колодки та те, чи додаються її аксесуари автоматично
 Sets the stamp drawn across all pages by the state of the revision workflow (e.g. DRAFT); without parameters it shows the stamp	Задає штамп через усі сторінки за станом процесу змін (наприклад, ЧЕРНЕТКА); без параметрів показує штамп
@@ -1545,6 +1546,7 @@ keepout (default), power, control, signal or fluid	keepout (за замовчу�
 l, n, pe, dc_plus, dc_minus, signal or other	l, n, pe, dc_plus, dc_minus, signal або other
 left, center, right, top, middle or bottom	left, center, right, top, middle або bottom
 left, center_x, right, top, center_y, bottom, distribute_x, distribute_y, rail or pattern	left, center_x, right, top, center_y, bottom, distribute_x, distribute_y, rail або pattern
+left, right, above or below in the symbol's own orientation, or auto	left, right, above або below у власній орієнтації символу чи auto
 left, right, above or below on the page, or auto (default)	left, right, above або below на сторінці чи auto (за замовчуванням)
 main (default), supplementary or functional	main (за замовчуванням), supplementary або functional
 mounted, problem or open	mounted, problem або open

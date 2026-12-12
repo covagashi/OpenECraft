@@ -81,6 +81,16 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         run: |c, a| c.edit(|p| set_pin_connection_directions(p, a)),
     },
     CtxSpec {
+        name: "set_pin_designation_side",
+        help: tr_const!("Sets the side the automatic placement tries first for the designation of a user symbol connection point"),
+        params: &[
+            param("symbol", Kind::Str, tr_const!("Symbol key")),
+            param("pin", Kind::Int, tr_const!("Zero-based connection point index")),
+            param("side", Kind::Str, tr_const!("left, right, above or below in the symbol's own orientation, or auto")),
+        ],
+        run: |c, a| c.edit(|p| set_pin_designation_side(p, a)),
+    },
+    CtxSpec {
         name: "import_ema",
         help: tr_const!("Imports 2D EPLAN window macro variants into the project symbol library"),
         params: &[param("xml", Kind::Str, tr_const!("EPLAN window macro XML"))],
@@ -912,6 +922,7 @@ fn list_symbols(prj: &Project, a: &Args) -> Result<Value, String> {
                 "pins": pins,
                 "fluid_ports": d.fluid_ports,
                 "pin_directions": d.pin_directions,
+                "pin_label_sides": d.pin_label_sides,
                 "directed_junction": d.directed_junction,
                 "bridges": d.bridges,
             })
@@ -1271,6 +1282,24 @@ fn set_pin_connection_directions(prj:&mut Project,a:&Args)->Result<Value,String>
     if pin>=symbol.pins.len() {return Err(tr_fmt!("Connection point index {} is out of range",pin));}
     if mask==15 {symbol.pin_directions.remove(&pin);} else {symbol.pin_directions.insert(pin,mask);}
     Ok(json!({"symbol":key,"pin":pin,"directions":mask}))
+}
+
+fn set_pin_designation_side(prj: &mut Project, a: &Args) -> Result<Value, String> {
+    let key = a.req("symbol");
+    let pin = int_in(a, "pin", 0, u32::MAX.into())?.unwrap_or(0) as usize;
+    let side = match a.req("side").trim() {
+        "auto" => None,
+        name => Some(LabelSide::from_name(name).ok_or_else(|| tr_fmt!("Unknown side: {}", name))?),
+    };
+    let symbol = prj.symbols.iter_mut().find(|s| s.key == key).ok_or_else(|| tr_fmt!("Unknown user symbol: {}", key))?;
+    if pin >= symbol.pins.len() {
+        return Err(tr_fmt!("Connection point index {} is out of range", pin));
+    }
+    match side {
+        Some(side) => symbol.pin_label_sides.insert(pin, side),
+        None => symbol.pin_label_sides.remove(&pin),
+    };
+    Ok(json!({ "symbol": key, "pin": pin, "side": side.map_or("auto", LabelSide::name) }))
 }
 
 fn set_symbol_junction_paths(prj:&mut Project,a:&Args)->Result<Value,String> {

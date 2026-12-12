@@ -1137,6 +1137,7 @@ Sets the options of the simulation: whether the contacts bounce when they close.
 Sets the plot frame of all pages that do not choose one	Anger ritningsramen för alla sidor som inte väljer någon
 Sets the program the PLC runs in the simulation: Structured Text (IEC 61131-3) with the inputs and outputs of the project by name or address, timers, counters and edges; an empty program leaves the outputs to what is forced. Returns what is wrong with it	Anger programmet som PLC:n kör i simuleringen: strukturerad text (IEC 61131-3) med projektets ingångar och utgångar med namn eller adress, timrar, räknare och flanker; ett tomt program lämnar utgångarna åt det som forceras. Returnerar vad som är fel i det
 Sets the shield and the outer diameter of a cable	Anger skärmen och ytterdiametern för en kabel
+Sets the side the automatic placement tries first for the designation of a user symbol connection point	Anger den sida som den automatiska placeringen provar först för beteckningen av en anslutningspunkt på en användarsymbol
 Sets the source language of the project texts and the target languages (ISO 639-1 codes)	Anger källspråket för projekttexterna och målspråken (ISO 639-1-koder)
 Sets the spare terminals of a strip and whether its accessories are added automatically	Anger reservplintarna för en plintrad och om dess tillbehör läggs till automatiskt
 Sets the stamp drawn across all pages by the state of the revision workflow (e.g. DRAFT); without parameters it shows the stamp	Anger stämpeln som ritas över alla sidor efter revisionsflödets status (t.ex. UTKAST); utan parametrar visas stämpeln
@@ -1545,6 +1546,7 @@ keepout (default), power, control, signal or fluid	keepout (standard), power, co
 l, n, pe, dc_plus, dc_minus, signal or other	l, n, pe, dc_plus, dc_minus, signal eller other
 left, center, right, top, middle or bottom	left, center, right, top, middle eller bottom
 left, center_x, right, top, center_y, bottom, distribute_x, distribute_y, rail or pattern	left, center_x, right, top, center_y, bottom, distribute_x, distribute_y, rail eller pattern
+left, right, above or below in the symbol's own orientation, or auto	left, right, above eller below i symbolens egen orientering, eller auto
 left, right, above or below on the page, or auto (default)	left, right, above eller below på sidan, eller auto (standard)
 main (default), supplementary or functional	main (standard), supplementary eller functional
 mounted, problem or open	mounted, problem eller open

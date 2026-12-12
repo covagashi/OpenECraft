@@ -7,6 +7,7 @@
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use crate::geom::{p, P};
 use crate::symbols::{Anchor, SymbolRef};
+pub use crate::symbols::LabelSide;
 pub use panel::Layout;
 pub use openecraft_parts::natural_cmp;
 pub use openecraft_parts::{Part, PartRef};
@@ -17,6 +18,7 @@ use std::sync::{Mutex, OnceLock};
 
 /// Version of the project file format written by this program (see
 /// [`crate::archive::convert`]).
+pub mod allocation;
 pub mod translation;
 pub mod wiring;
 pub mod marking;
@@ -144,6 +146,12 @@ pub struct Project {
     pub layout: Layout,
     pub cables: Vec<Cable>,
     pub wire_numbering: WireNumbering,
+    /// How the tags of new devices are made (roadmap 2.31, F25.7).
+    #[serde(skip_serializing_if = "allocation::DeviceTags::is_default")]
+    pub device_tags: allocation::DeviceTags,
+    /// The counters of automatic values (roadmap 2.31).
+    #[serde(skip_serializing_if = "allocation::Numbering::is_empty")]
+    pub numbering: allocation::Numbering,
     /// Potential definitions (kind, voltage, wire colour and cross-section).
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub potentials: Vec<potentials::PotentialDef>,
@@ -324,7 +332,7 @@ impl Project {
     /// A copy without its pages, for the queries of the analysis that hold the pages apart.
     /// Lists every field, so a new one is a compile error here until it is copied.
     pub fn without_pages(&self) -> Project {
-        let Project { format, info, pages: _, sections, parts, import_sources, foreign_keys, devices, layout, cables, wire_numbering, potentials, wire_defaults, connection_classes, wire_colors, wire_settings, strips, plugs, plc_cards, plc, revisions, harnesses, symbols, forms, report_blocks, configuration, template, marking, fluid, pct_loops, languages, wiring_marks, mounting_marks, preplanning, structures, page_templates, layers, default_layers, plot_table, workflow, baselines, review, inspection, electrical, grid, property_db, accept_properties_from_macros, field, subprojects, model_options, xref, check_settings, protection, integration, clients, names, stored_names: _, library_ids, standards, property_rows, simulation, next_id, client, id_floor, symbol_cache, extra } = self;
+        let Project { format, info, pages: _, sections, parts, import_sources, foreign_keys, devices, layout, cables, wire_numbering, device_tags, numbering, potentials, wire_defaults, connection_classes, wire_colors, wire_settings, strips, plugs, plc_cards, plc, revisions, harnesses, symbols, forms, report_blocks, configuration, template, marking, fluid, pct_loops, languages, wiring_marks, mounting_marks, preplanning, structures, page_templates, layers, default_layers, plot_table, workflow, baselines, review, inspection, electrical, grid, property_db, accept_properties_from_macros, field, subprojects, model_options, xref, check_settings, protection, integration, clients, names, stored_names: _, library_ids, standards, property_rows, simulation, next_id, client, id_floor, symbol_cache, extra } = self;
         Project {
             format: *format,
             info: info.clone(),
@@ -337,6 +345,8 @@ impl Project {
             layout: layout.clone(),
             cables: cables.clone(),
             wire_numbering: wire_numbering.clone(),
+            device_tags: device_tags.clone(),
+            numbering: numbering.clone(),
             potentials: potentials.clone(),
             wire_defaults: wire_defaults.clone(),
             connection_classes: connection_classes.clone(),
@@ -410,6 +420,8 @@ impl Default for Project {
             layout: Layout::default(),
             cables: Vec::new(),
             wire_numbering: WireNumbering::default(),
+            device_tags: Default::default(),
+            numbering: Default::default(),
             potentials: Vec::new(),
             wire_defaults: Default::default(),
             connection_classes: Vec::new(),
@@ -1935,62 +1947,6 @@ pub struct TextPlace {
     /// top), about the anchor point; the symbol's own turns do not change it.
     #[serde(skip_serializing_if = "is_zero", default)]
     pub angle: f32,
-}
-
-/// Side of a connection point designation, in the symbol's own orientation (before
-/// rotation and mirroring), so that it turns with the symbol.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum LabelSide {
-    Left,
-    Right,
-    Above,
-    Below,
-}
-
-impl LabelSide {
-    pub const ALL: [LabelSide; 4] = [LabelSide::Left, LabelSide::Right, LabelSide::Above, LabelSide::Below];
-
-    pub fn name(self) -> &'static str {
-        match self {
-            LabelSide::Left => "left",
-            LabelSide::Right => "right",
-            LabelSide::Above => "above",
-            LabelSide::Below => "below",
-        }
-    }
-
-    pub fn from_name(name: &str) -> Option<LabelSide> {
-        LabelSide::ALL.into_iter().find(|s| s.name() == name)
-    }
-
-    pub fn dir(self) -> P {
-        match self {
-            LabelSide::Left => P { x: -1.0, y: 0.0 },
-            LabelSide::Right => P { x: 1.0, y: 0.0 },
-            LabelSide::Above => P { x: 0.0, y: -1.0 },
-            LabelSide::Below => P { x: 0.0, y: 1.0 },
-        }
-    }
-
-    fn of_dir(d: P) -> LabelSide {
-        match (d.x.round() as i32, d.y.round() as i32) {
-            (x, _) if x < 0 => LabelSide::Left,
-            (x, _) if x > 0 => LabelSide::Right,
-            (_, y) if y < 0 => LabelSide::Above,
-            _ => LabelSide::Below,
-        }
-    }
-
-    /// The side on the page of a symbol turned by `rot` and mirrored.
-    pub fn on_page(self, rot: u8, mirror: bool) -> LabelSide {
-        LabelSide::of_dir(self.dir().transform(rot, mirror))
-    }
-
-    /// The symbol's own side of a side on the page.
-    pub fn in_symbol(self, rot: u8, mirror: bool) -> LabelSide {
-        LabelSide::of_dir(self.dir().untransform(rot, mirror))
-    }
 }
 
 /// Placement of a connection point designation set by hand. Side and offset are in
@@ -3701,26 +3657,6 @@ impl Project {
             .chain(self.layout.enclosures.iter().map(|e|e.device_tag.as_str()))
             .chain(parked)
             .filter(|t| !t.is_empty())
-    }
-
-    /// Next free device tag for an identifying letter within a structure, e.g.
-    /// `=A1-K3` (counted per structure, as `=A1-K1` and `=A2-K1` are different devices).
-    pub fn next_tag(&self, structure: &str, letter: &str) -> String {
-        self.next_tag_reserved(structure,letter,&Default::default())
-    }
-
-    pub fn next_tag_reserved(&self,structure:&str,letter:&str,reserved:&std::collections::BTreeSet<String>)->String {
-        let prefix = format!("{structure}-{letter}");
-        let tags = self.pages.iter().flat_map(|pg| pg.symbols.iter().map(|s| s.tag.as_str()));
-        let max = tags
-            .chain(self.cables.iter().map(|c| c.tag.as_str()))
-            .chain(self.harnesses.iter().map(|h| h.tag.as_str()))
-            .chain(self.unplaced_tags())
-            .chain(reserved.iter().map(String::as_str))
-            .filter_map(|t| t.strip_prefix(&prefix)?.parse::<u32>().ok())
-            .max()
-            .unwrap_or(0);
-        format!("{prefix}{}", max + 1)
     }
 
     pub fn cable(&self, tag: &str) -> Option<&Cable> {
