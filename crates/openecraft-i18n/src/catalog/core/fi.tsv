@@ -509,6 +509,7 @@ Digital output module	Digitaalilähtömoduuli
 Dimmer (installation)	Himmennin (asennus)
 Diodes and LEDs	Diodit ja LEDit
 Directional valve	Suuntaventtiili
+Directions of interruption points	Katkospisteiden suunnat
 Disconnect switch 3-pole (NFPA)	Erotinkytkin 3-napainen (NFPA)
 Disconnect terminal	Erotusriviliitin
 Disconnection (s)	Poiskytkentä (s)
@@ -942,7 +943,11 @@ Internal	Sisäinen
 Internal target	Sisäinen kohde
 International foot	Kansainvälinen jalka
 Interruption direction	Katkoksen suunta
+Interruption point '{}' comes from page {}, where no point of its name goes out	Katkospiste '{}' tulee sivulta {}, josta ei lähde yhtään sen nimistä pistettä
+Interruption point '{}' goes on at page {}, where no point of its name comes in	Katkospiste '{}' jatkuu sivulla {}, jolle ei tule yhtään sen nimistä pistettä
 Interruption point '{}' has no counterpart	Katkospisteellä '{}' ei ole vastinetta
+Interruption point '{}' is set to incoming, but no earlier page has a point of its name	Katkospiste '{}' on asetettu tulevaksi, mutta millään aiemmalla sivulla ei ole sen nimistä pistettä
+Interruption point '{}' is set to outgoing, but no later page has a point of its name	Katkospiste '{}' on asetettu lähteväksi, mutta millään myöhemmällä sivulla ei ole sen nimistä pistettä
 Invalid bend {}	Virheellinen taivutus {}
 Invalid configuration: {}	Virheellinen konfiguraatio: {}
 Invalid feedback: {}	Virheellinen palaute: {}
@@ -1421,6 +1426,7 @@ Page designation	Sivun tunnus
 Page designation (=A1+CAB1&EFS)	Sivun tunnus (=A1+CAB1&EFS)
 Page name	Sivun nimi
 Page number	Sivunumero
+Page numbers used more than once	Useammin kuin kerran käytetyt sivunumerot
 Page order	Sivujärjestys
 Page property of the property database (by key)	Ominaisuustietokannan sivuominaisuus (avaimen perusteella)
 Page structure (=A1+CAB1)	Sivun rakenne (=A1+CAB1)

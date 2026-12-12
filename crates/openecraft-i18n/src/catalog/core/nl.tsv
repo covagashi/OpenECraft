@@ -509,6 +509,7 @@ Digital output module	Digitale uitgangsmodule
 Dimmer (installation)	Dimmer (installatie)
 Diodes and LEDs	Diodes en leds
 Directional valve	Stuurventiel
+Directions of interruption points	Richtingen van onderbrekingspunten
 Disconnect switch 3-pole (NFPA)	Scheidingsschakelaar 3-polig (NFPA)
 Disconnect terminal	Scheidingsklem
 Disconnection (s)	Uitschakeling (s)
@@ -942,7 +943,11 @@ Internal	Intern
 Internal target	Intern doel
 International foot	Internationale voet
 Interruption direction	Onderbrekingsrichting
+Interruption point '{}' comes from page {}, where no point of its name goes out	Onderbrekingspunt '{}' komt van pagina {}, waar geen punt met zijn naam uitgaat
+Interruption point '{}' goes on at page {}, where no point of its name comes in	Onderbrekingspunt '{}' gaat verder op pagina {}, waar geen punt met zijn naam binnenkomt
 Interruption point '{}' has no counterpart	Onderbrekingspunt '{}' heeft geen tegenhanger
+Interruption point '{}' is set to incoming, but no earlier page has a point of its name	Onderbrekingspunt '{}' is als inkomend ingesteld, maar geen eerdere pagina heeft een punt met zijn naam
+Interruption point '{}' is set to outgoing, but no later page has a point of its name	Onderbrekingspunt '{}' is als uitgaand ingesteld, maar geen latere pagina heeft een punt met zijn naam
 Invalid bend {}	Ongeldige buiging {}
 Invalid configuration: {}	Ongeldige configuratie: {}
 Invalid feedback: {}	Ongeldige terugmelding: {}
@@ -1422,6 +1427,7 @@ Page designation	Pagina-aanduiding
 Page designation (=A1+CAB1&EFS)	Pagina-aanduiding (=A1+CAB1&EFS)
 Page name	Paginanaam
 Page number	Paginanummer
+Page numbers used more than once	Meermaals gebruikte paginanummers
 Page order	Paginavolgorde
 Page property of the property database (by key)	Pagina-eigenschap van de eigenschappendatabase (via de sleutel)
 Page structure (=A1+CAB1)	Paginastructuur (=A1+CAB1)

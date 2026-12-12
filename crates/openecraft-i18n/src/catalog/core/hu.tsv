@@ -509,6 +509,7 @@ Digital output module	Digitális kimeneti modul
 Dimmer (installation)	Fényerő-szabályozó (installációs)
 Diodes and LEDs	Diódák és LED-ek
 Directional valve	Útszelep
+Directions of interruption points	A megszakítási pontok irányai
 Disconnect switch 3-pole (NFPA)	Szakaszolókapcsoló, 3 pólusú (NFPA)
 Disconnect terminal	Bontható sorkapocs
 Disconnection (s)	Lekapcsolás (s)
@@ -942,7 +943,11 @@ Internal	Belső
 Internal target	Belső cél
 International foot	Nemzetközi láb
 Interruption direction	Megszakítás iránya
+Interruption point '{}' comes from page {}, where no point of its name goes out	A(z) '{}' megszakítási pont a(z) {} oldalról jön, ahonnan nem megy ki ilyen nevű pont
+Interruption point '{}' goes on at page {}, where no point of its name comes in	A(z) '{}' megszakítási pont a(z) {} oldalon folytatódik, ahol nem jön be ilyen nevű pont
 Interruption point '{}' has no counterpart	A(z) '{}' megszakítási pontnak nincs párja
+Interruption point '{}' is set to incoming, but no earlier page has a point of its name	A(z) '{}' megszakítási pont bejövőként van beállítva, de egyetlen korábbi oldalon sincs ilyen nevű pont
+Interruption point '{}' is set to outgoing, but no later page has a point of its name	A(z) '{}' megszakítási pont kimenőként van beállítva, de egyetlen későbbi oldalon sincs ilyen nevű pont
 Invalid bend {}	Érvénytelen hajlítás: {}
 Invalid configuration: {}	Érvénytelen konfiguráció: {}
 Invalid feedback: {}	Érvénytelen visszajelzés: {}
@@ -1421,6 +1426,7 @@ Page designation	Oldaljelölés
 Page designation (=A1+CAB1&EFS)	Oldaljelölés (=A1+CAB1&EFS)
 Page name	Oldalnév
 Page number	Oldalszám
+Page numbers used more than once	Többször használt oldalszámok
 Page order	Oldalsorrend
 Page property of the property database (by key)	Oldal tulajdonsága a tulajdonság-adatbázisból (kulcs alapján)
 Page structure (=A1+CAB1)	Oldalstruktúra (=A1+CAB1)

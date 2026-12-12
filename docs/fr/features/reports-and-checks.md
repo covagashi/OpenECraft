@@ -262,6 +262,18 @@ pour certaines pages (`readability`) n'est calculé que pour les pages de la por
 contrôle s'exécute en entier et garde ses messages sur les pages ou objets de la portée, un
 message sans page ne fait donc partie que d'une vérification de tout le projet.
 
+**Numéros de page et points d'interruption.** La vérification *Numéros de page utilisés
+plusieurs fois* (`page_numbers`) avertit d'une page dont une page précédente a le nom complet,
+sa désignation et son numéro : les renvois ne peuvent pas distinguer les pages. Des pages de
+désignations différentes peuvent partager un numéro (`&EFS/1`, `&EMA/1`). La vérification *Sens des points d'interruption* (`interruption_directions`) avertit,
+quand les points d'interruption vont de page en page, d'un point défini comme entrant sur la
+première page de son nom ou comme sortant sur la dernière, et d'un point dont la page
+suivante (ou précédente) du nom n'a aucun point qui y entre (en sort) ; les points de la
+première page comptent comme sortants et ceux de la dernière comme entrants, quelles que
+soient leurs flèches. Les points
+d'interruption sans correspondant et les symboles non définis sont signalés par la
+vérification *Appareils et points de connexion*.
+
 **Normes** (vérification `standards`) : un projet peut chercher ses cadres, macros 3D,
 modèles de page et sa table de styles de tracé dans une liste ordonnée de normes placées
 avant General (`set_standards`). La vérification avertit quand un cadre utilisé par les pages

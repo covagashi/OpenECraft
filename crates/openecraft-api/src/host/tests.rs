@@ -961,6 +961,22 @@ fn a_failing_entry_for_some_pages_is_reported_once() {
     assert_eq!(found.iter().filter(|i| i.check == "failing_pages").count(), 1, "{found:?}");
 }
 
+/// Roadmap F15.7: the checks of duplicate page numbers and of the directions of interruption points run through
+/// `Plugins` like every other check, named by their check.
+#[test]
+fn the_page_number_and_interruption_direction_checks_run_through_the_plugins() {
+    let p = Plugins::new(Vec::<String>::new());
+    let mut prj = openecraft_core::sample::demo_project();
+    let found = |prj: &Project| -> Vec<String> { p.check(prj, &Analysis::build(prj)).into_iter().map(|i| i.check).filter(|c| c == "page_numbers" || c == "interruption_directions").collect() };
+    assert!(found(&prj).is_empty());
+    prj.pages[2].name = prj.pages[1].name.clone();
+    prj.xref.interruptions = openecraft_core::model::InterruptionMode::Chain;
+    let first = prj.pages.iter_mut().flat_map(|p| p.symbols.iter_mut()).find(|s| s.sym == "intr").expect("an interruption point");
+    first.values.insert(openecraft_core::references::DIRECTION_PROPERTY.into(), "Incoming".into());
+    let found = found(&prj);
+    assert!(found.iter().any(|c| c == "page_numbers") && found.iter().any(|c| c == "interruption_directions"), "{found:?}");
+}
+
 mod batches {
     use super::*;
     use openecraft_core::engine::Origin as EngineOrigin;

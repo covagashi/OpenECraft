@@ -509,6 +509,7 @@ Digital output module	Модуль дискретных выходов
 Dimmer (installation)	Светорегулятор (электроустановочный)
 Diodes and LEDs	Диоды и светодиоды
 Directional valve	Распределитель
+Directions of interruption points	Направления точек разрыва
 Disconnect switch 3-pole (NFPA)	Разъединитель 3-полюсный (NFPA)
 Disconnect terminal	Клемма с размыкателем
 Disconnection (s)	Отключение (s)
@@ -942,7 +943,11 @@ Internal	Внутренний
 Internal target	Внутренняя цель
 International foot	Международный фут
 Interruption direction	Направление разрыва
+Interruption point '{}' comes from page {}, where no point of its name goes out	Точка разрыва '{}' приходит со страницы {}, откуда не выходит ни одна точка с её именем
+Interruption point '{}' goes on at page {}, where no point of its name comes in	Точка разрыва '{}' продолжается на странице {}, где не входит ни одна точка с её именем
 Interruption point '{}' has no counterpart	У точки разрыва '{}' нет ответной точки
+Interruption point '{}' is set to incoming, but no earlier page has a point of its name	Точка разрыва '{}' задана как входящая, но ни на одной предыдущей странице нет точки с её именем
+Interruption point '{}' is set to outgoing, but no later page has a point of its name	Точка разрыва '{}' задана как исходящая, но ни на одной следующей странице нет точки с её именем
 Invalid bend {}	Недопустимый гиб {}
 Invalid configuration: {}	Недопустимая конфигурация: {}
 Invalid feedback: {}	Недопустимые данные обратной связи: {}
@@ -1421,6 +1426,7 @@ Page designation	Обозначение листа
 Page designation (=A1+CAB1&EFS)	Обозначение листа (=A1+CAB1&EFS)
 Page name	Имя листа
 Page number	Номер листа
+Page numbers used more than once	Номера страниц, использованные несколько раз
 Page order	Порядок листов
 Page property of the property database (by key)	Свойство листа из базы данных свойств (по ключу)
 Page structure (=A1+CAB1)	Структура листа (=A1+CAB1)

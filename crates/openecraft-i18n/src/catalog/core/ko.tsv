@@ -491,6 +491,7 @@ Digital output module	디지털 출력 모듈
 Dimmer (installation)	디머(옥내 배선)
 Diodes and LEDs	다이오드 및 LED
 Directional valve	방향 밸브
+Directions of interruption points	중단점의 방향
 Disconnect switch 3-pole (NFPA)	단로 스위치 3극(NFPA)
 Disconnect terminal	단로 단자
 Disconnection (s)	차단(s)
@@ -916,7 +917,11 @@ Internal	내부
 Internal target	내부 대상
 International foot	피트
 Interruption direction	중단 방향
+Interruption point '{}' comes from page {}, where no point of its name goes out	중단점 '{}'이(가) {} 페이지에서 오지만 그곳에 같은 이름의 나가는 점이 없습니다
+Interruption point '{}' goes on at page {}, where no point of its name comes in	중단점 '{}'이(가) {} 페이지로 이어지지만 그곳에 같은 이름의 들어오는 점이 없습니다
 Interruption point '{}' has no counterpart	중단점 '{}'에 대응 항목이 없습니다
+Interruption point '{}' is set to incoming, but no earlier page has a point of its name	중단점 '{}'이(가) 들어오는 것으로 설정되었지만 이전 페이지에 같은 이름의 점이 없습니다
+Interruption point '{}' is set to outgoing, but no later page has a point of its name	중단점 '{}'이(가) 나가는 것으로 설정되었지만 이후 페이지에 같은 이름의 점이 없습니다
 Invalid bend {}	잘못된 굽힘 {}
 Invalid configuration: {}	잘못된 구성: {}
 Invalid feedback: {}	잘못된 피드백: {}
@@ -1368,6 +1373,7 @@ Page designation	페이지 식별자
 Page designation (=A1+CAB1&EFS)	페이지 식별자(=A1+CAB1&EFS)
 Page name	페이지 이름
 Page number	페이지 번호
+Page numbers used more than once	두 번 이상 사용된 페이지 번호
 Page order	페이지 순서
 Page property of the property database (by key)	속성 데이터베이스의 페이지 속성(키 기준)
 Page structure (=A1+CAB1)	페이지 구조(=A1+CAB1)

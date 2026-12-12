@@ -495,6 +495,7 @@ Digital output module	デジタル出力モジュール
 Dimmer (installation)	調光器 (屋内配線)
 Diodes and LEDs	ダイオードと LED
 Directional valve	方向切換弁
+Directions of interruption points	中断ポイントの方向
 Disconnect switch 3-pole (NFPA)	断路器 3 極 (NFPA)
 Disconnect terminal	断路端子
 Disconnection (s)	遮断時間 (s)
@@ -919,7 +920,11 @@ Internal	内部
 Internal target	内部ターゲット
 International foot	フィート
 Interruption direction	中断方向
+Interruption point '{}' comes from page {}, where no point of its name goes out	中断ポイント '{}' はページ {} から来ていますが、そこに同じ名前の出力ポイントがありません
+Interruption point '{}' goes on at page {}, where no point of its name comes in	中断ポイント '{}' はページ {} に続きますが、そこに同じ名前の入力ポイントがありません
 Interruption point '{}' has no counterpart	中断ポイント '{}' に対応する相手がありません
+Interruption point '{}' is set to incoming, but no earlier page has a point of its name	中断ポイント '{}' は入力に設定されていますが、前のページに同じ名前のポイントがありません
+Interruption point '{}' is set to outgoing, but no later page has a point of its name	中断ポイント '{}' は出力に設定されていますが、後のページに同じ名前のポイントがありません
 Invalid bend {}	無効な曲げ {}
 Invalid configuration: {}	無効な構成: {}
 Invalid feedback: {}	無効なフィードバック: {}
@@ -1383,6 +1388,7 @@ Page designation	ページ識別子
 Page designation (=A1+CAB1&EFS)	ページ識別子 (=A1+CAB1&EFS)
 Page name	ページ名
 Page number	ページ番号
+Page numbers used more than once	複数回使用されているページ番号
 Page order	ページ順序
 Page property of the property database (by key)	プロパティデータベースのページプロパティ (キーで指定)
 Page structure (=A1+CAB1)	ページ構造 (=A1+CAB1)

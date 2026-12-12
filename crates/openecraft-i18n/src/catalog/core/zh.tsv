@@ -489,6 +489,7 @@ Digital output module	数字量输出模块
 Dimmer (installation)	调光器（建筑安装）
 Diodes and LEDs	二极管和 LED
 Directional valve	换向阀
+Directions of interruption points	中断点的方向
 Disconnect switch 3-pole (NFPA)	隔离开关 3 极 (NFPA)
 Disconnect terminal	隔离端子
 Disconnection (s)	切断时间 (s)
@@ -913,7 +914,11 @@ Internal	内部
 Internal target	内部目标
 International foot	国际英尺
 Interruption direction	中断方向
+Interruption point '{}' comes from page {}, where no point of its name goes out	中断点“{}”来自第 {} 页，但那里没有同名的传出点
+Interruption point '{}' goes on at page {}, where no point of its name comes in	中断点“{}”在第 {} 页继续，但那里没有同名的传入点
 Interruption point '{}' has no counterpart	中断点“{}”没有对应项
+Interruption point '{}' is set to incoming, but no earlier page has a point of its name	中断点“{}”设为传入，但之前的页面上没有同名的点
+Interruption point '{}' is set to outgoing, but no later page has a point of its name	中断点“{}”设为传出，但之后的页面上没有同名的点
 Invalid bend {}	无效折弯 {}
 Invalid configuration: {}	无效配置：{}
 Invalid feedback: {}	无效反馈：{}
@@ -1360,6 +1365,7 @@ Page designation	页标识
 Page designation (=A1+CAB1&EFS)	页标识 (=A1+CAB1&EFS)
 Page name	页名
 Page number	页码
+Page numbers used more than once	重复使用的页码
 Page order	页顺序
 Page property of the property database (by key)	属性数据库中的页属性（按键）
 Page structure (=A1+CAB1)	页结构 (=A1+CAB1)

@@ -516,6 +516,7 @@ Digital output module	Moduł wyjść cyfrowych
 Dimmer (installation)	Ściemniacz (instalacyjny)
 Diodes and LEDs	Diody i diody LED
 Directional valve	Zawór rozdzielający
+Directions of interruption points	Kierunki punktów przerwania
 Disconnect switch 3-pole (NFPA)	Rozłącznik 3-biegunowy (NFPA)
 Disconnect terminal	Zacisk rozłączalny
 Disconnection (s)	Wyłączenie (s)
@@ -952,7 +953,11 @@ Internal	Wewnętrzny
 Internal target	Cel wewnętrzny
 International foot	Stopa międzynarodowa
 Interruption direction	Kierunek przerwania
+Interruption point '{}' comes from page {}, where no point of its name goes out	Punkt przerwania '{}' przychodzi ze strony {}, z której nie wychodzi żaden punkt o jego nazwie
+Interruption point '{}' goes on at page {}, where no point of its name comes in	Punkt przerwania '{}' biegnie dalej na stronie {}, gdzie nie wchodzi żaden punkt o jego nazwie
 Interruption point '{}' has no counterpart	Punkt przerwania '{}' nie ma odpowiednika
+Interruption point '{}' is set to incoming, but no earlier page has a point of its name	Punkt przerwania '{}' jest ustawiony jako wchodzący, ale żadna wcześniejsza strona nie ma punktu o jego nazwie
+Interruption point '{}' is set to outgoing, but no later page has a point of its name	Punkt przerwania '{}' jest ustawiony jako wychodzący, ale żadna późniejsza strona nie ma punktu o jego nazwie
 Invalid bend {}	Nieprawidłowe gięcie {}
 Invalid configuration: {}	Nieprawidłowa konfiguracja: {}
 Invalid feedback: {}	Nieprawidłowa informacja zwrotna: {}
@@ -1432,6 +1437,7 @@ Page designation	Oznaczenie strony
 Page designation (=A1+CAB1&EFS)	Oznaczenie strony (=A1+CAB1&EFS)
 Page name	Nazwa strony
 Page number	Numer strony
+Page numbers used more than once	Numery stron użyte więcej niż raz
 Page order	Kolejność stron
 Page property of the property database (by key)	Właściwość strony z bazy danych właściwości (według klucza)
 Page structure (=A1+CAB1)	Struktura strony (=A1+CAB1)

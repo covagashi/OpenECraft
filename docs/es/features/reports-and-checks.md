@@ -263,6 +263,18 @@ solo para esta ejecución). Una comprobación local con una entrada para algunas
 ejecuta entera y guarda sus mensajes en las páginas u objetos del alcance, así que un mensaje
 sin página solo forma parte de una comprobación de todo el proyecto.
 
+**Números de página y puntos de interrupción.** La comprobación *Números de página usados
+más de una vez* (`page_numbers`) avisa de una página cuyo nombre completo, su designación y su
+número, tiene una página anterior: las referencias cruzadas no pueden distinguir las páginas.
+Páginas de designaciones distintas pueden compartir un número (`&EFS/1`, `&EMA/1`). La
+comprobación *Sentidos de los puntos de interrupción*
+(`interruption_directions`) avisa, cuando los puntos de interrupción van de página en página,
+de un punto definido como entrante en la primera página de su nombre o como saliente en la
+última, y de uno cuya página siguiente (o anterior) del nombre no tiene ningún punto que entre
+(salga) allí; los puntos de la primera página cuentan como salientes y los de la última como
+entrantes, sea cual sea su flecha. Los puntos de interrupción sin contraparte y los símbolos no definidos los
+notifica la comprobación *Dispositivos y puntos de conexión*.
+
 **Normas** (comprobación `standards`): un proyecto puede buscar sus marcos, macros 3D,
 plantillas de página y su tabla de estilos de trazado en una lista ordenada de normas
 delante de General (`set_standards`). La comprobación avisa cuando un marco que usan las

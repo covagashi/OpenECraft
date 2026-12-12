@@ -627,6 +627,7 @@ Digital output module	Digitalausgabebaugruppe	Module de sorties TOR	Módulo de s
 Dimmer (installation)	Dimmer (Installation)	Variateur (installation)	Regulador (instalación)
 Diodes and LEDs	Dioden und LEDs	Diodes et LED	Diodos y LED
 Directional valve	Wegeventil	Distributeur	Válvula distribuidora
+Directions of interruption points	Richtungen der Unterbrechungspunkte	Sens des points d'interruption	Sentidos de los puntos de interrupción
 Disconnect switch 3-pole (NFPA)	Trennschalter 3-polig (NFPA)	Sectionneur 3 pôles (NFPA)	Seccionador 3 polos (NFPA)
 Disconnect terminal	Trennklemme	Borne sectionnable	Borne seccionable
 Disconnection (s)	Abschaltung (s)	Coupure (s)	Desconexión (s)
@@ -1126,7 +1127,11 @@ Internal target	Internes Ziel	Cible interne	Destino interno
 Internal wired	Intern verdrahtet	Câblé interne	Cableado interno
 International foot	Fuß	Pied	Pie
 Interruption direction	Unterbrechungsrichtung	Sens de l'interruption	Dirección de la interrupción
+Interruption point '{}' comes from page {}, where no point of its name goes out	Unterbrechungspunkt '{}' kommt von Seite {}, wo kein Punkt seines Namens ausgeht	Le point d'interruption '{}' vient de la page {}, d'où ne sort aucun point de ce nom	El punto de interrupción '{}' viene de la página {}, de donde no sale ningún punto con su nombre
+Interruption point '{}' goes on at page {}, where no point of its name comes in	Unterbrechungspunkt '{}' geht auf Seite {} weiter, wo kein Punkt seines Namens eingeht	Le point d'interruption '{}' se poursuit à la page {}, où aucun point de ce nom n'entre	El punto de interrupción '{}' continúa en la página {}, donde no entra ningún punto con su nombre
 Interruption point '{}' has no counterpart	Unterbrechungspunkt '{}' hat keine Gegenstelle	Le point d'interruption '{}' n'a pas de correspondant	El punto de interrupción '{}' no tiene contraparte
+Interruption point '{}' is set to incoming, but no earlier page has a point of its name	Unterbrechungspunkt '{}' ist als eingehend gesetzt, aber keine frühere Seite hat einen Punkt seines Namens	Le point d'interruption '{}' est défini comme entrant, mais aucune page précédente n'a de point de ce nom	El punto de interrupción '{}' está definido como entrante, pero ninguna página anterior tiene un punto con su nombre
+Interruption point '{}' is set to outgoing, but no later page has a point of its name	Unterbrechungspunkt '{}' ist als ausgehend gesetzt, aber keine spätere Seite hat einen Punkt seines Namens	Le point d'interruption '{}' est défini comme sortant, mais aucune page suivante n'a de point de ce nom	El punto de interrupción '{}' está definido como saliente, pero ninguna página posterior tiene un punto con su nombre
 Invalid bend {}	Ungültige Biegung {}	Pliage invalide {}	Doblez no válido {}
 Invalid configuration: {}	Ungültige Konfiguration: {}	Configuration invalide : {}	Configuración no válida: {}
 Invalid feedback: {}	Ungültige Rückmeldung: {}	Retour invalide : {}	Retroalimentación no válida: {}
@@ -1702,6 +1707,7 @@ Page designation	Seitenkennzeichnung	Désignation de page	Designación de págin
 Page designation (=A1+CAB1&EFS)	Seitenkennzeichnung (=A1+CAB1&EFS)	Désignation de page (=A1+CAB1&EFS)	Designación de página (=A1+CAB1&EFS)
 Page name	Seitenname	Nom de la page	Nombre de la página
 Page number	Seitennummer	Numéro de page	Número de página
+Page numbers used more than once	Mehrfach vergebene Seitennummern	Numéros de page utilisés plusieurs fois	Números de página usados más de una vez
 Page order	Seitenreihenfolge	Ordre des pages	Orden de páginas
 Page property of the property database (by key)	Seiteneigenschaft der Eigenschaftsdatenbank (über den Schlüssel)	Propriété de page de la base de propriétés (par clé)	Propiedad de página de la base de propiedades (por clave)
 Page structure (=A1+CAB1)	Seitenstruktur (=A1+CAB1)	Structure de la page (=A1+CAB1)	Estructura de la página (=A1+CAB1)

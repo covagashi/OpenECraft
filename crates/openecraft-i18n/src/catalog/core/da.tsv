@@ -509,6 +509,7 @@ Digital output module	Digitalt udgangsmodul
 Dimmer (installation)	Lysdæmper (installation)
 Diodes and LEDs	Dioder og LED'er
 Directional valve	Retningsventil
+Directions of interruption points	Retninger for afbrydelsespunkter
 Disconnect switch 3-pole (NFPA)	Adskiller 3-polet (NFPA)
 Disconnect terminal	Skilleklemme
 Disconnection (s)	Udkobling (s)
@@ -942,7 +943,11 @@ Internal	Intern
 Internal target	Internt mål
 International foot	International fod
 Interruption direction	Afbrydelsesretning
+Interruption point '{}' comes from page {}, where no point of its name goes out	Afbrydelsespunktet '{}' kommer fra side {}, hvor intet punkt med dets navn går ud
+Interruption point '{}' goes on at page {}, where no point of its name comes in	Afbrydelsespunktet '{}' fortsætter på side {}, hvor intet punkt med dets navn kommer ind
 Interruption point '{}' has no counterpart	Afbrydelsespunktet '{}' har ingen modpart
+Interruption point '{}' is set to incoming, but no earlier page has a point of its name	Afbrydelsespunktet '{}' er sat som indgående, men ingen tidligere side har et punkt med dets navn
+Interruption point '{}' is set to outgoing, but no later page has a point of its name	Afbrydelsespunktet '{}' er sat som udgående, men ingen senere side har et punkt med dets navn
 Invalid bend {}	Ugyldig bukning {}
 Invalid configuration: {}	Ugyldig konfiguration: {}
 Invalid feedback: {}	Ugyldig tilbagemelding: {}
@@ -1421,6 +1426,7 @@ Page designation	Sidebetegnelse
 Page designation (=A1+CAB1&EFS)	Sidebetegnelse (=A1+CAB1&EFS)
 Page name	Sidenavn
 Page number	Sidenummer
+Page numbers used more than once	Sidenumre brugt mere end én gang
 Page order	Siderækkefølge
 Page property of the property database (by key)	Sideegenskab i egenskabsdatabasen (via nøgle)
 Page structure (=A1+CAB1)	Sidestruktur (=A1+CAB1)

@@ -280,6 +280,19 @@ des Umfangs berechnet; jede andere Prüfung läuft ganz und behält ihre Meldung
 oder Objekten des Umfangs, eine Meldung ohne Seite gehört also nur zu einem Lauf über das ganze
 Projekt.
 
+**Seitennummern und Unterbrechungspunkte.** Die Prüfung *Mehrfach vergebene Seitennummern*
+(`page_numbers`) warnt vor einer Seite, deren vollständigen Namen, Kennzeichnung und Nummer,
+eine frühere Seite hat: Querverweise können die Seiten nicht unterscheiden. Seiten
+verschiedener Kennzeichnungen dürfen eine Nummer teilen (`&EFS/1`, `&EMA/1`). Die
+Prüfung *Richtungen der Unterbrechungspunkte* (`interruption_directions`) warnt, wenn
+Unterbrechungspunkte von Seite zu Seite laufen, vor einem Punkt, der auf der ersten Seite
+seines Namens als eingehend oder auf der letzten als ausgehend gesetzt ist, und vor einem,
+dessen nächste (oder vorige) Seite des Namens keinen Punkt hat, der dort eingeht (ausgeht);
+die Punkte der ersten Seite gelten als ausgehend und die der letzten als eingehend, wie auch
+immer ihre Pfeile zeigen.
+Unterbrechungspunkte ohne Gegenstelle und nicht definierte Symbole meldet die Prüfung
+*Geräte und Anschlüsse*.
+
 **Normen** (Prüfung `standards`): Ein Projekt kann seine Plotrahmen, 3D-Makros,
 Seitenvorlagen und die Plotstiltabelle in einer geordneten Liste von Normen vor General
 suchen (`set_standards`). Die Prüfung warnt, wenn ein Plotrahmen, den die Seiten verwenden,

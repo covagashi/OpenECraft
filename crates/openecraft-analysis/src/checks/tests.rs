@@ -430,6 +430,8 @@ fn on_the_whole_project(name: &str, prj: &Project, an: &Analysis) -> Vec<Issue> 
         "terminal_strips_and_plc" => check_strips_and_plc(prj, &an.netlist),
         "letter_codes" => openecraft_core::letter_codes::problems(prj),
         "plc_hardware" => openecraft_core::plc_hw::problems(prj),
+        "page_numbers" => check_page_numbers(prj),
+        "interruption_directions" => check_interruption_directions(prj, &an.index),
         "readability" => check_readability(prj, &an.index, &an.netlist, &an.open),
         _ => unreachable!("{name}"),
     }
@@ -439,7 +441,8 @@ fn on_the_whole_project(name: &str, prj: &Project, an: &Analysis) -> Vec<Issue> 
 /// and too long, an identifier of the structure management that is not defined, a PCT loop without an instrument, a
 /// wire that ends open in the middle of a page whose frame is of the project, two notes on each other, a cable defined twice, a jumper on a
 /// terminal that is not placed, a device of a letter-code class that does not exist and a PLC station on a bus system
-/// that does not exist (so the PLC cards on the pages are not assigned to a station).
+/// that does not exist (so the PLC cards on the pages are not assigned to a station), a page with the name of
+/// another and interruption points running from page to page, the first of them set to incoming.
 fn odd_demo() -> Project {
     let mut odd = demo_project();
     let an = Analysis::build(&odd);
@@ -467,6 +470,11 @@ fn odd_demo() -> Project {
     let strip = openecraft_core::strips::strip_tags(&odd).into_iter().next().expect("a terminal strip");
     odd.strips.entry(strip).or_default().jumpers.insert("999".into(), 1);
     odd.plc.stations.push(openecraft_core::model::plc_hw::Station { name: "ZZ-PLC".into(), network: "NO-SUCH-BUS".into(), ..Default::default() });
+    let last = odd.pages.len() - 1;
+    odd.pages[last].name = odd.pages[0].name.clone();
+    odd.xref.interruptions = InterruptionMode::Chain;
+    let first = odd.pages.iter_mut().flat_map(|p| p.symbols.iter_mut()).find(|s| s.sym == "intr" && s.label == "24V").expect("an interruption point 24V");
+    first.values.insert(openecraft_core::references::DIRECTION_PROPERTY.into(), "Incoming".into());
     for dx in [0.0, 4.0] {
         let id = odd.new_id();
         odd.pages[page].texts.push(openecraft_core::model::TextItem { id, pos: openecraft_core::geom::P { x: 150.0 + dx, y: 240.0 }, text: "Overlapping note".into(), ..Default::default() });
@@ -490,7 +498,7 @@ fn projects() -> Vec<(String, Project)> {
 fn the_checks_that_declare_their_areas_find_what_they_found_on_the_whole_project() {
     let declared: Vec<Check> = builtin().into_iter().filter(|c| matches!(&c.reads, openecraft_core::ext::Reads::Declared(d) if !d.areas.is_empty())).collect();
     let names: Vec<&str> = declared.iter().map(|c| c.name.as_str()).collect();
-    for name in ["twin_ferrules", "structure", "devices", "single_line", "fluid_and_process", "open_wire_ends", "wires", "terminal_strips_and_plc", "letter_codes", "plc_hardware", "accessories", "busbars", "potentials", "plugs", "connectors", "temperature_rise", "separation", "loads", "readability"] {
+    for name in ["twin_ferrules", "structure", "devices", "single_line", "fluid_and_process", "open_wire_ends", "wires", "terminal_strips_and_plc", "letter_codes", "plc_hardware", "accessories", "busbars", "potentials", "plugs", "connectors", "temperature_rise", "separation", "loads", "page_numbers", "interruption_directions", "readability"] {
         assert!(names.contains(&name), "{name} declares its areas");
     }
     let mut found: BTreeMap<String, usize> = BTreeMap::new();
@@ -679,6 +687,105 @@ fn a_foreign_key_of_a_deleted_object_is_reported() {
     let issues = check_foreign_keys(&keys);
     assert_eq!(issues.len(), 1);
     assert!(issues[0].message().contains("P9"));
+}
+
+#[test]
+fn a_page_name_used_twice_is_reported_once_by_its_full_name() {
+    use openecraft_core::model::structure::PageNumbers;
+    let check = builtin().into_iter().find(|c| c.name == "page_numbers").expect("registered");
+    let run = |prj: &Project| (check.run)(prj, &Analysis::build(prj)).unwrap();
+    let mut prj = demo_project();
+    assert!(run(&prj).is_empty());
+    prj.pages[2].name = prj.pages[1].name.clone();
+    let issues = run(&prj);
+    assert_eq!(issues.len(), 1, "{issues:?}");
+    assert_eq!((issues[0].severity, issues[0].target), (Severity::Warning, Some((2, 0))));
+    assert!(issues[0].message().contains(&prj.pages[1].name), "{}", issues[0].message());
+    // Pages of different designations may share a number, whichever way the numbers count: cross references show
+    // the designation where it differs.
+    for numbers in [PageNumbers::PerSection, PageNumbers::PerDesignation] {
+        prj.structures.page_numbers = numbers;
+        prj.pages[2].designation.insert("document".into(), "EFS".into());
+        prj.pages[1].designation.insert("document".into(), "EMA".into());
+        assert!(run(&prj).is_empty(), "{numbers:?}");
+        prj.pages[1].designation.insert("document".into(), "EFS".into());
+        let issues = run(&prj);
+        assert_eq!(issues.len(), 1, "{numbers:?}: {issues:?}");
+        assert!(issues[0].message().contains("&EFS/"), "{}", issues[0].message());
+    }
+    // The verification leaves it to the check: one finding, and a project with it still passes.
+    let found = openecraft_core::verify::verify_data(&prj);
+    assert!(found.findings.iter().all(|f| !f.message.contains("used more than once")), "{:?}", found.findings);
+    assert!(found.passed(), "{:?}", found.findings);
+}
+
+/// Pages `1`, `2`, … each with interruption points `24V` set to the directions given (`true` outgoing), from page to
+/// page.
+fn chain(pages: &[&[bool]]) -> Project {
+    let mut prj = Project::default();
+    prj.xref.interruptions = InterruptionMode::Chain;
+    prj.pages.truncate(1);
+    for (i, dirs) in pages.iter().enumerate() {
+        if i > 0 {
+            let id = prj.new_id();
+            prj.pages.push(Page { id, ..Default::default() });
+        }
+        prj.pages[i].name = (i + 1).to_string();
+        for (j, out) in dirs.iter().enumerate() {
+            let id = prj.new_id();
+            let mut s = SymbolInst { id, sym: "intr".into(), label: "24V".into(), pos: openecraft_core::geom::P { x: 40.0 + 40.0 * j as f32, y: 40.0 }, ..Default::default() };
+            s.values.insert(openecraft_core::references::DIRECTION_PROPERTY.into(), if *out { "Outgoing" } else { "Incoming" }.into());
+            prj.pages[i].symbols.push(s);
+        }
+    }
+    prj
+}
+
+#[test]
+fn interruption_points_against_their_direction_are_reported_from_page_to_page_only() {
+    let check = builtin().into_iter().find(|c| c.name == "interruption_directions").expect("registered");
+    let run = |prj: &Project| -> Vec<String> { (check.run)(prj, &Analysis::build(prj)).unwrap().iter().map(|i| i.message()).collect() };
+    assert!(run(&chain(&[&[true], &[false, true], &[false]])).is_empty());
+    let found = run(&chain(&[&[false], &[false]]));
+    assert_eq!(found, ["Interruption point '24V' is set to incoming, but no earlier page has a point of its name"]);
+    let found = run(&chain(&[&[true], &[true, true], &[false]]));
+    assert_eq!(found, ["Interruption point '24V' goes on at page 2, where no point of its name comes in"]);
+    let found = run(&chain(&[&[true], &[false, false], &[false]]));
+    assert_eq!(found, ["Interruption point '24V' comes from page 2, where no point of its name goes out"]);
+    let found = run(&chain(&[&[true], &[true]]));
+    assert_eq!(found, ["Interruption point '24V' is set to outgoing, but no later page has a point of its name"]);
+    // The first page goes on and the last comes in whatever their arrows, also as the page a point refers to: a first
+    // point drawn incoming (its arrow to the left) without a direction set is no conflict for the next page.
+    let mut drawn = chain(&[&[true], &[false, true], &[false]]);
+    let first = &mut drawn.pages[0].symbols[0];
+    first.values.clear();
+    first.rot = 1;
+    let at = openecraft_core::index::Loc { page: 0, sym_id: first.id, pos: first.pos };
+    assert!(!openecraft_core::index::outgoing(&drawn, &at), "drawn incoming");
+    assert!(run(&drawn).is_empty());
+    // The directions count only from page to page; on one page the points refer to each other.
+    let mut all = chain(&[&[false], &[false]]);
+    all.xref.interruptions = InterruptionMode::All;
+    assert!(run(&all).is_empty());
+    assert!(run(&chain(&[&[false, false]])).is_empty());
+    // The issues point at the interruption point.
+    let prj = chain(&[&[false], &[false]]);
+    let issues = (check.run)(&prj, &Analysis::build(&prj)).unwrap();
+    assert!(!issues.is_empty() && issues.iter().all(|i| i.severity == Severity::Warning && i.target.is_some_and(|(p, id)| prj.pages[p].symbols.iter().any(|s| s.id == id))), "{issues:?}");
+}
+
+/// Roadmap F15.7, class 022: a placed symbol whose name resolves to no symbol is an error of the check `devices`.
+#[test]
+fn a_symbol_that_resolves_to_no_symbol_is_an_error() {
+    let check = builtin().into_iter().find(|c| c.name == "devices").expect("registered");
+    let unknown = |prj: &Project| -> Vec<Issue> { (check.run)(prj, &Analysis::build(prj)).unwrap().into_iter().filter(|i| i.message().starts_with("Unknown symbol")).collect() };
+    let mut prj = demo_project();
+    assert!(unknown(&prj).is_empty());
+    let id = prj.new_id();
+    prj.pages[1].symbols.push(SymbolInst { id, sym: "no_such_symbol".into(), ..Default::default() });
+    let found = unknown(&prj);
+    assert_eq!(found.len(), 1);
+    assert_eq!((found[0].severity, found[0].target), (Severity::Error, Some((1, id))));
 }
 
 #[test]
