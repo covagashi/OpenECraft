@@ -244,7 +244,7 @@ one JSON object to its stdin and reads one JSON object from its stdout, both in 
 (Python is started with `PYTHONUTF8=1` and `PYTHONIOENCODING=utf-8`; where `python3` is
 not installed, as on Windows, `python` is started instead). Every request
 has `"api": 1`, a `method` and `lang`, the code of the language the host writes its texts in (`en`, `de`, `fr`, …), for texts a plugin writes in the language of the user. An answer `{"error": "message"}` (or a non-zero exit
-code, with the message on stderr) is an error. `project` is the project as in a
+code, with the message on stderr) is an error. An error answer may name its kind with an optional `code`, one of the codes of the [command line](command-line.md#error-codes-and-the-log-file) (`{"error": "No pump P9", "code": "not_found"}`); the host passes it on to the command line, the MCP server and the editor, and an unknown or missing code is `failed`. A Rust plugin names it with `openecraft_api::coded(ErrorKind::NotFound, message)`, a front end reads it with `openecraft_api::kind_of`; `API_VERSION` stays the same. `project` is the project as in a
 `.oec` file. A program that has not answered after 5 minutes is stopped and the request
 fails. Plugins run with the rights of the user: load only plugin folders you trust.
 

@@ -235,7 +235,7 @@ Pour chaque requête, OpenECraft démarre le programme (`run`, dans le dossier d
 (Python est démarré avec `PYTHONUTF8=1` et `PYTHONIOENCODING=utf-8` ; là où `python3` n'est
 pas installé, comme sous Windows, `python` est démarré à la place). Chaque requête
 a `"api": 1`, une `method` et `lang`, le code de la langue dans laquelle l'hôte écrit ses textes (`en`, `de`, `fr`, …), pour les textes qu'un plugin écrit dans la langue de l'utilisateur. Une réponse `{"error": "message"}` (ou un code de sortie non
-nul, avec le message sur stderr) est une erreur. `project` est le projet tel qu'il est dans
+nul, avec le message sur stderr) est une erreur. Une réponse d'erreur peut nommer le type de l'erreur par un `code` facultatif, l'un des codes de la [ligne de commande](command-line.md#codes-derreur-et-fichier-journal) (`{"error": "No pump P9", "code": "not_found"}`) ; l'hôte le transmet à la ligne de commande, au serveur MCP et à l'éditeur, et un code inconnu ou absent vaut `failed`. Un plugin Rust le nomme avec `openecraft_api::coded(ErrorKind::NotFound, message)`, une interface le lit avec `openecraft_api::kind_of` ; `API_VERSION` ne change pas. `project` est le projet tel qu'il est dans
 un fichier `.oec`. Un programme qui n'a pas répondu après 5 minutes est arrêté et la requête
 échoue. Les plugins s'exécutent avec les droits de l'utilisateur : ne chargez que des
 dossiers de plugins auxquels vous faites confiance.

@@ -184,6 +184,7 @@ pub fn serve(session: &mut Session, input: impl BufRead, mut output: impl Write)
 /// Answer to one message; `None` for notifications and responses.
 pub fn handle(session: &mut Session, msg: &Value) -> Option<Value> {
     let offer = Offer::new(session.mcp_tools.clone());
+    log::trace!("{}", mcp::method(msg).unwrap_or("response"));
     mcp::handle(&mut Cli(session), &offer, msg)
 }
 

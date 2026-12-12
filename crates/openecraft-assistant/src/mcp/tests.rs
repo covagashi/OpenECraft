@@ -41,3 +41,22 @@ fn the_called_tool_is_named_for_approvals() {
     assert_eq!((tool.as_str(), args["name"].as_str()), ("add_page", Some("3")));
     assert!(called(&request(2, "tools/list", json!({}))).is_none());
 }
+
+#[test]
+fn a_failing_tool_names_the_kind_of_its_error() {
+    let plugins = Plugins::new(Vec::<String>::new());
+    let mut prj = demo_project();
+    let mut host = ProjectHost::new(&plugins, &mut prj);
+    let offer = Offer::core();
+    let call = |host: &mut ProjectHost, name: &str, arguments: Value| handle(host, &offer, &request(1, "tools/call", json!({ "name": "call_tool", "arguments": { "name": name, "arguments": arguments } }))).unwrap()["result"].clone();
+    let r = call(&mut host, "rename_device", json!({ "tag": "-NOPE", "new_tag": "-K99" }));
+    assert_eq!(r["isError"], true);
+    assert_eq!(r["structuredContent"]["code"], "not_found", "{r}");
+    assert_eq!(r["structuredContent"]["message"], r["content"][0]["text"]);
+    let r = call(&mut host, "no_such_tool", json!({}));
+    assert_eq!(r["structuredContent"]["code"], "not_found", "{r}");
+    let r = call(&mut host, "set_page", json!({}));
+    assert_eq!(r["structuredContent"]["code"], "failed", "{r}");
+    let ok = call(&mut host, "list_pages", json!({}));
+    assert!(ok.get("structuredContent").is_none(), "{ok}");
+}

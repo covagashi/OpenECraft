@@ -243,6 +243,7 @@ impl Session {
     /// Opens a project file or archive for `--project`: one of an older file format is
     /// read, but not written ([`Upgrade::Convert`]).
     pub fn open(&mut self, path: &str) -> Result<Conversion, String> {
+        log::debug!("open {path}");
         self.open_as(path, Upgrade::Convert)
     }
 

@@ -659,3 +659,39 @@ fn a_command_of_an_external_plugin_is_one_step_with_exact_undo_also_where_page_i
 fn hosts_advertise_cross_section_wire_labels() {
     assert!(PROJECT_FEATURES.contains(&"wire_cross_section_labels"));
 }
+
+/// A plugin whose command fails with the error and code it is given.
+fn refuser() -> External {
+    let info = Info { id: "refuser".into(), name: Text::Owned("Refuser".into()), version: "1".into(), description: Text::Owned(String::new()) };
+    External::new(
+        info,
+        Arc::new(|req: &Value| {
+            Ok(match req["method"].as_str().unwrap() {
+                "describe" => json!({ "commands": [{ "name": "refuse", "params": [{ "name": "code", "kind": "str", "required": false }], "effect": "change" }] }),
+                _ => match req["params"]["code"].as_str() {
+                    Some(code) => json!({ "error": format!("Refused with {code}"), "code": code }),
+                    None => json!({ "error": "Refused without a code" }),
+                },
+            })
+        }),
+    )
+}
+
+#[test]
+fn the_code_of_a_plugin_error_is_its_kind() {
+    let mut p = Plugins::default();
+    p.add(&refuser(), Origin::External("refuser".into())).unwrap();
+    let command = p.command("refuse").unwrap();
+    let mut prj = demo_project();
+    let args = |code: Option<&str>| json!({ "code": code }).as_object().unwrap().clone();
+    let e = p.run(command, &mut prj, &args(Some("locked"))).unwrap_err();
+    assert_eq!((e.as_str(), crate::kind_of(&e)), ("Refused with locked", crate::ErrorKind::Locked));
+    let mut history = openecraft_core::history::History::new(&prj);
+    let e = p.run_txn(command, &mut history, &mut prj, openecraft_core::engine::Origin::Plugin, false, &args(Some("not_found"))).unwrap_err();
+    assert_eq!(crate::kind_of(&e), crate::ErrorKind::NotFound);
+    // A code the host does not know and no code at all are plain failures.
+    let e = p.run(command, &mut prj, &args(Some("exploded"))).unwrap_err();
+    assert_eq!(crate::kind_of(&e), crate::ErrorKind::Failed);
+    let e = p.run(command, &mut prj, &Map::new()).unwrap_err();
+    assert_eq!((e.as_str(), crate::kind_of(&e)), ("Refused without a code", crate::ErrorKind::Failed));
+}

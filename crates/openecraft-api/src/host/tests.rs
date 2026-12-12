@@ -458,6 +458,7 @@ mod released_pages {
         let e = rename(&p, &mut h, &mut prj, &tag, false).unwrap_err();
         assert_eq!(e, ops::rename_released(&before, &tag).command_message());
         assert!(e.contains("start_revision") && on.iter().all(|n| e.contains(n.as_str())), "{e}");
+        assert_eq!(crate::kind_of(&e), crate::ErrorKind::Locked);
         assert_eq!(ops::rename_released(&before, &tag).names, on);
         assert_eq!(prj, before);
         assert_eq!(h.undo_steps(), 0);
@@ -813,4 +814,21 @@ fn a_command_whose_ops_do_not_fit_the_committed_project_is_taken_back() {
     let e = p.run_txn(p.command("delete_last_page").unwrap(), &mut h, &mut prj, EngineOrigin::Cli, false, &Map::new()).unwrap_err();
     assert!(e.contains("undo step"), "{e}");
     assert!(prj == pending && h.undo_steps() == 0, "the command is taken back, no step");
+}
+
+/// The errors of built-in commands carry their kind (roadmap F24.5); one that fails for another reason is `failed`.
+#[test]
+fn command_errors_carry_their_kind() {
+    let p = Plugins::new(Vec::<String>::new());
+    let mut prj = demo_project();
+    let (first, second) = (prj.pages[0].name.clone(), prj.pages[1].name.clone());
+    let mut kind = |name: &str, a: Value| {
+        let e = p.run(p.command(name).unwrap(), &mut prj, &args(a)).unwrap_err();
+        crate::kind_of(&e)
+    };
+    assert_eq!(kind("rename_device", json!({ "tag": "-NOPE", "new_tag": "-K99" })), crate::ErrorKind::NotFound);
+    assert_eq!(kind("set_page", json!({ "page": first, "name": second })), crate::ErrorKind::NameConflict);
+    assert_eq!(kind("set_page", json!({ "page": first, "scale": 0.0 })), crate::ErrorKind::OutOfRange);
+    assert_eq!(kind("set_page", json!({ "page": first, "name": "" })), crate::ErrorKind::Failed);
+    assert_eq!(kind("set_page", json!({ "page": first, "nonsense": 1 })), crate::ErrorKind::Failed);
 }

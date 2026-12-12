@@ -482,9 +482,9 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("integration", &["analysis", "cross_select", "freecad", "interchange", "issue", "kicad", "model", "netlist", "panel", "parts", "structure", "wiring"]),
     // 8 project files, sharing, verification
     ("collab", &["inspection", "model", "report_blocks", "review"]),
-    ("archive", &["analysis", "document", "ext", "fsys", "model", "pdf", "storage", "zip"]),
-    ("storage", &["archive", "document", "fsys", "model", "objectid", "parallel"]),
-    ("store", &["archive", "engine", "fsys", "model", "parallel", "storage", "uuid", "working_copy", "zip"]),
+    ("archive", &["analysis", "document", "error_kind", "ext", "fsys", "model", "pdf", "storage", "zip"]),
+    ("storage", &["archive", "document", "error_kind", "fsys", "model", "objectid", "parallel"]),
+    ("store", &["archive", "engine", "error_kind", "fsys", "model", "parallel", "storage", "uuid", "working_copy", "zip"]),
     ("projects", &["archive", "index", "issue", "model", "properties", "storage", "store", "verify"]),
     ("project_copy", &["archive", "model", "projects", "store"]),
     ("share", &["archive", "model", "parts"]),

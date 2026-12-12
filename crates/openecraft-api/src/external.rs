@@ -7,7 +7,8 @@
 //!
 //! For every request the program is started in its folder, gets one JSON object on
 //! stdin and answers with one JSON object on stdout (protocol: `docs/plugins.md`).
-//! `{"error": "…"}` is an error. Not available in the browser (no processes).
+//! `{"error": "…"}` is an error, `{"error": "…", "code": "not_found"}` one of a kind
+//! ([`crate::ErrorKind`]). Not available in the browser (no processes).
 
 use crate::params::{Param, Text};
 use crate::{Charset, Effect, Export, Exported, Imported, LetterScheme, Registry, Table};
@@ -205,7 +206,7 @@ impl External {
         let text = std::fs::read_to_string(&path).map_err(|e| tr_fmt!("Cannot read {}: {}", path.display(), openecraft_i18n::io_error(&e)))?;
         let m: Manifest = serde_json::from_str(&text).map_err(|e| format!("{}: {e}", path.display()))?;
         if m.api > API_VERSION {
-            return Err(tr_fmt!("Plugin {} needs a newer OpenECraft (API {})", m.info.id, m.api));
+            return Err(crate::coded(crate::ErrorKind::NeedsUpgrade, tr_fmt!("Plugin {} needs a newer OpenECraft (API {})", m.info.id, m.api)));
         }
         if m.run.is_empty() {
             return Err(tr_fmt!("{}: the program to run is missing", path.display()));
@@ -271,7 +272,7 @@ fn process(dir: PathBuf, run: Vec<String>, timeout: Duration) -> Transport {
                 None => {
                     let _ = child.kill();
                     let _ = child.wait();
-                    return Err(tr_fmt!("The plugin program did not answer within {} s and was stopped", timeout.as_secs()));
+                    return Err(crate::coded(crate::ErrorKind::Cancelled, tr_fmt!("The plugin program did not answer within {} s and was stopped", timeout.as_secs())));
                 }
             }
         };
@@ -332,7 +333,8 @@ pub const PROJECT_FEATURES: &[&str] = &[
     "library_standards",
 ];
 
-/// Sends a request; `{"error": …}` becomes an error. Every request names the
+/// Sends a request; `{"error": …}` becomes an error, of the kind its optional `code` names
+/// (`not_found`, `locked`, …; another or none: `failed`). Every request names the
 /// language the host generates its texts in.
 fn ask(transport: &Transport, mut request: Value) -> Result<Value, String> {
     request["api"] = API_VERSION.into();
@@ -340,7 +342,11 @@ fn ask(transport: &Transport, mut request: Value) -> Result<Value, String> {
     request["lang"] = openecraft_i18n::lang().code().into();
     let answer = transport(&request)?;
     match answer.get("error") {
-        Some(e) => Err(e.as_str().map(String::from).unwrap_or_else(|| e.to_string())),
+        Some(e) => {
+            let message = e.as_str().map(String::from).unwrap_or_else(|| e.to_string());
+            let kind = answer.get("code").and_then(Value::as_str).map(crate::ErrorKind::from_code).unwrap_or_default();
+            Err(crate::coded(kind, message))
+        }
         None => Ok(answer),
     }
 }

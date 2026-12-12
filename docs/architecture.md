@@ -154,6 +154,7 @@ Layers, bottom up (a module may use its own layer and the layers below):
    (QR codes), `units` (physical units: conversion, parsing, formatting), `uuid` (UUIDv7, the hidden IDs of library items), `raster` (grey images, PNG, morphology), `wallscan` (walls, doors,
    windows and rooms found in a floor plan on paper; uses `raster`), `charset` (the characters an export target accepts in
    names, the mapping into them and the list of changed names, roadmap 4.16),
+   `error_kind` (the machine readable kinds of the errors of commands, `locked`, `not_found`, …, kept beside the text of the error, roadmap F24.5),
    `fsys` (the file system layer, roadmap 3.30: `FileSystem` with read, write, create
    exclusively, rename, list, flush, an operating system lock (`hold`) and `Lock`; `Native` for the desktop, `MemoryFs` in memory,
    `mirror::MirrorFs` for the browser (files in memory, their changes logged in order for the worker that writes them to OPFS);

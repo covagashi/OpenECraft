@@ -209,7 +209,7 @@ pub(crate) fn room_index(prj: &Project, name: &str) -> Result<usize, String> {
 
 fn face_arg(prj: &Project, ri: usize, a: &Args, name: &str) -> Result<Face, String> {
     let key = a.req(name);
-    panel::room_face_from_key(&prj.layout.enclosures[ri], key).ok_or_else(|| tr_fmt!("Unknown face: {}", key))
+    panel::room_face_from_key(&prj.layout.enclosures[ri], key).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown face: {}", key)))
 }
 
 /// An inner wall by its key `inner1`, `inner2`, … (a side letter is ignored).
@@ -220,7 +220,7 @@ fn inner_arg(prj: &Project, ri: usize, a: &Args) -> Result<u64, String> {
     let k = if k.ends_with(['a', 'b']) && k.len() > 5 { k[..k.len() - 1].to_string() } else { k };
     match panel::room_face_from_key(e, &format!("{k}a")) {
         Some(Face::Inner(id, _)) => Ok(id),
-        _ => Err(tr_fmt!("Unknown face: {}", key)),
+        _ => Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown face: {}", key))),
     }
 }
 
@@ -338,18 +338,18 @@ fn add_room(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         let name = a.req("name").trim().to_string();
         if let Some(e) = prj.layout.enclosures.iter().find(|e| e.name == name) {
-            return Err(if e.is_room() { tr_fmt!("Room {} exists already", name) } else { tr_fmt!("{} is an enclosure already", name) });
+            return Err(if e.is_room() { crate::coded(crate::ErrorKind::NameConflict, tr_fmt!("Room {} exists already", name)) } else { tr_fmt!("{} is an enclosure already", name) });
         }
         // On a level of a building: as high as the level less its ceiling slab.
         let level = match a.str("building").filter(|b| !b.trim().is_empty()) {
             Some(b) => {
-                let bi = panel::buildings::building_index(&prj.layout, b).ok_or_else(|| tr_fmt!("No building named {}", b))?;
+                let bi = panel::buildings::building_index(&prj.layout, b).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No building named {}", b)))?;
                 let bd = &prj.layout.buildings[bi];
                 let li = match a.str("level") {
-                    Some(l) => panel::buildings::level_index(bd, l).ok_or_else(|| tr_fmt!("No level {} in {}", l, bd.name))?,
+                    Some(l) => panel::buildings::level_index(bd, l).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No level {} in {}", l, bd.name)))?,
                     None => bd.levels.iter().position(|l| l.elevation.abs() < 0.5).unwrap_or(0),
                 };
-                Some(bd.levels.get(li).map(|l| l.id).ok_or_else(|| tr_fmt!("No level {} in {}", "1", bd.name))?)
+                Some(bd.levels.get(li).map(|l| l.id).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No level {} in {}", "1", bd.name)))?)
             }
             None => None,
         };
@@ -443,7 +443,7 @@ fn add_wall_profile(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         let (kind, default) = match a.req("kind").trim().to_lowercase().as_str() {
             "rail" => (ItemKind::Rail, panel::RAIL_PART),
             "duct" => (ItemKind::Duct, panel::DUCT_PART),
-            k => return Err(tr_fmt!("Unknown kind: {}", k)),
+            k => return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown kind: {}", k))),
         };
         let face = face_arg(prj, ri, a, "face")?;
         let num = |n: &str| a.num(n).unwrap_or_default();
@@ -483,7 +483,7 @@ fn add_wall_opening(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         let ri = room_index(prj, a.req("room"))?;
         let kind = a.req("kind");
-        let opening = Opening::from_key(kind).filter(|o| !o.is_cutout()).ok_or_else(|| tr_fmt!("Unknown kind: {}", kind))?;
+        let opening = Opening::from_key(kind).filter(|o| !o.is_cutout()).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown kind: {}", kind)))?;
         let face = face_arg(prj, ri, a, "wall")?;
         let default = opening.size();
         let size = (a.num("width").is_some() || a.num("height").is_some()).then(|| (a.num("width").unwrap_or(default.0).max(100.0), a.num("height").unwrap_or(default.1).max(100.0)));
@@ -500,7 +500,7 @@ fn add_wall_opening(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
 }
 
 fn swing_arg(a: &Args) -> Result<Option<Swing>, String> {
-    a.str("opens").map(|k| Swing::from_key(k).ok_or_else(|| tr_fmt!("Unknown way of opening: {}", k))).transpose()
+    a.str("opens").map(|k| Swing::from_key(k).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown way of opening: {}", k)))).transpose()
 }
 
 fn set_wall_opening(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {

@@ -467,6 +467,38 @@ working directory (and with a parts server token) you are fine with the agent us
 [Let an AI agent draw your schematic](launch/ai/README.md) has a worked example with
 its transcript, example prompts and the setup of more clients.
 
+## Error codes and the log file
+
+A command that fails names the kind of its error with a code, for scripts and agents; the
+message stays as it was and follows the language, the code is not translated. The command
+line ends with the exit status of the code (the message on stderr as before), the MCP
+server gives the code in the structured content of the failed tool call
+(`"structuredContent": {"code": "not_found", "message": "…"}`, beside the text), and a
+plugin names it in its answer (`"code"`, see [plugins](plugins.md#protocol)).
+
+| Code | Exit status | Meaning |
+| --- | --- | --- |
+| `failed` | 1 | any other error |
+| `locked` | 10 | released, protected or generated pages and objects, a page locked by another user |
+| `name_conflict` | 11 | the name is taken |
+| `not_found` | 12 | no object, item, command or tool of that name or id |
+| `refused` | 13 | the rights of the user do not allow it (a server answered 401 or 403) |
+| `out_of_range` | 14 | a value outside its range |
+| `needs_upgrade` | 15 | the file or plugin was written for a newer version |
+| `cancelled` | 16 | stopped before it was done (a plugin that did not answer in time) |
+
+`OPENECRAFT_LOG` names a log file of the command line and the MCP server: it gets the
+failed commands with their code and the panics (failed debug asserts too), one line each
+with the time (UTC), level, module and message. `OPENECRAFT_TRACE` adds the traces of the
+modules it lists, separated by commas (`tools`: every tool call with the names of its
+parameters, `session`: projects opened, `mcp`: the messages; `*` all). The log never
+holds the values of parameters, such as tokens.
+
+```bash
+OPENECRAFT_LOG=cli.log OPENECRAFT_TRACE=tools,session openecraft-cli -p pump.oec rename_device --tag -K9 --new_tag -K10
+echo $?   # 12: not_found
+```
+
 ## Plugins
 
 Plugins add commands, checks, reports and exports to the editor (*Plugins* tab: *Plugin

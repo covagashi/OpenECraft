@@ -510,6 +510,39 @@ que le parezca bien que use el agente.
 [Deje que un agente de IA dibuje su esquema](../launch/ai/README.md) contiene un ejemplo
 desarrollado con su transcripción, peticiones de ejemplo y la configuración de más clientes.
 
+## Códigos de error y archivo de registro
+
+Un comando que falla nombra el tipo de su error con un código, para scripts y agentes; el
+mensaje queda como estaba y sigue el idioma, el código no se traduce. La línea de comandos
+termina con el estado de salida del código (el mensaje en stderr como antes), el servidor
+MCP da el código en el contenido estructurado de la llamada de herramienta fallida
+(`"structuredContent": {"code": "not_found", "message": "…"}`, junto al texto), y un plugin
+lo nombra en su respuesta (`"code"`, véase [plugins](plugins.md#protocolo)).
+
+| Código | Estado de salida | Significado |
+| --- | --- | --- |
+| `failed` | 1 | cualquier otro error |
+| `locked` | 10 | páginas y objetos publicados, protegidos o generados, una página bloqueada por otro usuario |
+| `name_conflict` | 11 | el nombre ya está en uso |
+| `not_found` | 12 | ningún objeto, elemento, comando o herramienta con ese nombre o id |
+| `refused` | 13 | los derechos del usuario no lo permiten (un servidor respondió 401 o 403) |
+| `out_of_range` | 14 | un valor fuera de su rango |
+| `needs_upgrade` | 15 | el archivo o el plugin se escribió para una versión más reciente |
+| `cancelled` | 16 | detenido antes de terminar (un plugin que no respondió a tiempo) |
+
+`OPENECRAFT_LOG` nombra un archivo de registro de la línea de comandos y del servidor MCP:
+recibe los comandos fallidos con su código y los pánicos (también los debug asserts
+fallidos), una línea cada uno con la hora (UTC), el nivel, el módulo y el mensaje.
+`OPENECRAFT_TRACE` añade las trazas de los módulos que enumera, separados por comas
+(`tools`: cada llamada de herramienta con los nombres de sus parámetros, `session`: los
+proyectos abiertos, `mcp`: los mensajes; `*` todos). El registro nunca contiene los
+valores de los parámetros, como los tokens.
+
+```bash
+OPENECRAFT_LOG=cli.log OPENECRAFT_TRACE=tools,session openecraft-cli -p pump.oec rename_device --tag -K9 --new_tag -K10
+echo $?   # 12: not_found
+```
+
 ## Plugins
 
 Los plugins añaden comandos, comprobaciones, informes y exportaciones al editor (pestaña

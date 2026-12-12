@@ -12,6 +12,7 @@ const SESSION_ONLY: [&str; 2] = ["undo", "redo"];
 
 /// Runs the command line `argv` (without the program name); returns what it prints.
 pub fn run(argv: &[String]) -> Result<String, String> {
+    openecraft_core::error_kind::clear();
     let mut inv = args::parse(argv)?;
     let lang = inv.options.lang.clone();
     let lang = lang.as_deref();
@@ -122,7 +123,7 @@ fn read_json_argument(value: Option<&str>) -> Result<Option<String>, String> {
 }
 
 fn unknown(name: &str) -> String {
-    tr_fmt!("Unknown command: {}. Run openecraft-cli help for a list.", name)
+    openecraft_api::coded(openecraft_api::ErrorKind::NotFound, tr_fmt!("Unknown command: {}. Run openecraft-cli help for a list.", name))
 }
 
 fn usage(session: &Session) -> String {

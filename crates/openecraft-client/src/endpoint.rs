@@ -300,12 +300,23 @@ pub fn same_origin(a: &str, b: &str) -> bool {
     origin(a).is_some_and(|o| Some(o) == origin(b))
 }
 
-/// Successful response or a readable error (server message, HTTP status, connection error).
+/// Successful response or a readable error (server message, HTTP status, connection error). The
+/// error of a refusal by the rights (401, 403), of something the server does not have (404) and of a
+/// lock (423) has its kind ([`openecraft_core::error_kind`]).
 pub fn check(result: ehttp::Result<ehttp::Response>) -> Result<ehttp::Response, String> {
+    use openecraft_core::error_kind::{coded, ErrorKind};
     match result {
         Err(e) => Err(tr_fmt!("connection failed: {}", crate::reason(&e))),
         Ok(resp) if resp.ok => Ok(resp),
-        Ok(resp) => Err(api::error_text(resp.status, &resp.status_text, &resp.bytes)),
+        Ok(resp) => {
+            let kind = match resp.status {
+                401 | 403 => ErrorKind::Refused,
+                404 => ErrorKind::NotFound,
+                423 => ErrorKind::Locked,
+                _ => ErrorKind::Failed,
+            };
+            Err(coded(kind, api::error_text(resp.status, &resp.status_text, &resp.bytes)))
+        }
     }
 }
 

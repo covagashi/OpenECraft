@@ -668,7 +668,7 @@ fn func_name(f: Func) -> &'static str {
 }
 
 fn symbol_def(prj: &Project, key: &str) -> Result<SymbolRef, String> {
-    prj.symbol(key).ok_or_else(|| tr_fmt!("Unknown symbol: {}", key))
+    prj.symbol(key).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown symbol: {}", key)))
 }
 
 fn rotation(a: &Args) -> Result<Option<u8>, String> {
@@ -772,7 +772,7 @@ fn terminal_label(prj: &mut Project, page: usize, id: u64, a: &Args) -> Result<(
 fn wire_policy(value:&str)->Result<Option<bool>,String> {
     match value.trim().to_ascii_lowercase().as_str() {
         "inherit"=>Ok(None),"explicit"=>Ok(Some(true)),"implicit"=>Ok(Some(false)),
-        _=>Err(tr_fmt!("Unknown wire junction policy: {}",value)),
+        _=>Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown wire junction policy: {}",value))),
     }
 }
 
@@ -825,7 +825,7 @@ fn pin_position(symbols: &Symbols, pg: &Page, spec: &str) -> Result<PinAt, Strin
     }
     match found.as_slice() {
         [q] => Ok(*q),
-        [] => Err(tr_fmt!("No connection point {} on this page", spec)),
+        [] => Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No connection point {} on this page", spec))),
         _ => Err(tr_fmt!("{} is ambiguous: use #id:pin", spec)),
     }
 }
@@ -862,7 +862,7 @@ fn selection(pg: &Page, a: &Args) -> Result<BTreeSet<u64>, String> {
     let all: BTreeSet<u64> = ops::all_ids(pg).into_iter().collect();
     let sel: BTreeSet<u64> = a.ids("ids").into_iter().collect();
     match sel.difference(&all).next() {
-        Some(id) => Err(tr_fmt!("No item with id {}", id)),
+        Some(id) => Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No item with id {}", id))),
         None => Ok(sel),
     }
 }
@@ -1062,7 +1062,7 @@ fn place_part(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let number = a.req("part").trim().to_string();
     let db = parts::PartsDb::default();
     let part = parts::lookup(prj, None, &number).or_else(|| parts::catalog().iter().find(|p| p.number == number)).cloned();
-    let part = part.ok_or_else(|| tr_fmt!("Unknown part: {}", number))?;
+    let part = part.ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown part: {}", number)))?;
     let i = editable(prj, a.req("page"))?;
     let pos = on_page(prj, i, num(a, "x").unwrap_or_default(), num(a, "y").unwrap_or_default())?;
     let key = a.str("variant");
@@ -1136,7 +1136,7 @@ fn update_symbol(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let symbols = prj.symbol_table();
     let i = editable(prj, a.req("page"))?;
     let id = a.int("id").unwrap_or_default() as u64;
-    let old = prj.pages[i].symbols.iter().find(|x| x.id == id).ok_or_else(|| tr_fmt!("No symbol with id {}", id))?.pos;
+    let old = prj.pages[i].symbols.iter().find(|x| x.id == id).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No symbol with id {}", id)))?.pos;
     let to = on_page(prj, i, num(a, "x").unwrap_or(old.x.into()), num(a, "y").unwrap_or(old.y.into()))?;
     // A tag typed like in the editor: the structure in effect where the symbol ends up completes it.
     let tag = match a.str("tag") {
@@ -1152,7 +1152,7 @@ fn update_symbol(prj: &mut Project, a: &Args) -> Result<Value, String> {
     }
     // A terminal whose key is refused is left as it was; one with a level of its own moves
     // to another strip only where its level is free there.
-    let at = prj.pages[i].symbols.iter().position(|x| x.id == id).ok_or_else(|| tr_fmt!("No symbol with id {}", id))?;
+    let at = prj.pages[i].symbols.iter().position(|x| x.id == id).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No symbol with id {}", id)))?;
     let terminal = symbols.get(&prj.pages[i].symbols[at].sym).is_some_and(|d| d.func == Func::Terminal);
     if let (true, Some(tag)) = (terminal, &tag) {
         openecraft_core::strips::check_strip_change(prj, i, at, tag)?;
@@ -1168,11 +1168,11 @@ fn update_symbol(prj: &mut Project, a: &Args) -> Result<Value, String> {
         routing::move_selection(prj, i, &BTreeSet::from([id]), to - old);
     }
     // Turned and mirrored with its wires.
-    let s = prj.pages[i].symbols.iter().find(|x| x.id == id).ok_or_else(|| tr_fmt!("No symbol with id {}", id))?;
+    let s = prj.pages[i].symbols.iter().find(|x| x.id == id).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No symbol with id {}", id)))?;
     let mirror = a.value("mirror").and_then(Value::as_bool).unwrap_or(s.mirror);
     routing::orient(prj, i, id, rot.unwrap_or(s.rot), mirror);
     let symbols = if a.value("scale").is_some() { prj.symbol_table() } else { symbols };
-    let sym = prj.pages[i].symbols.iter_mut().find(|x| x.id == id).ok_or_else(|| tr_fmt!("No symbol with id {}", id))?;
+    let sym = prj.pages[i].symbols.iter_mut().find(|x| x.id == id).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No symbol with id {}", id)))?;
     if let Some(tag) = tag {
         sym.set_tag(tag);
     }
@@ -1185,7 +1185,7 @@ fn update_symbol(prj: &mut Project, a: &Args) -> Result<Value, String> {
             return Err(e);
         }
     }
-    let sym = prj.pages[i].symbols.iter().find(|x| x.id == id).ok_or_else(|| tr_fmt!("No symbol with id {}", id))?;
+    let sym = prj.pages[i].symbols.iter().find(|x| x.id == id).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No symbol with id {}", id)))?;
     Ok(symbol_json(&symbols, sym))
 }
 
@@ -1193,14 +1193,14 @@ fn place_pin_label(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let symbols = prj.symbol_table();
     let i = editable(prj, a.req("page"))?;
     let id = a.int("id").unwrap_or_default() as u64;
-    let si = prj.pages[i].symbols.iter().position(|x| x.id == id).ok_or_else(|| tr_fmt!("No symbol with id {}", id))?;
+    let si = prj.pages[i].symbols.iter().position(|x| x.id == id).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No symbol with id {}", id)))?;
     let s = &prj.pages[i].symbols[si];
-    let def = symbols.get(&s.sym).ok_or_else(|| tr_fmt!("Unknown symbol: {}", s.sym))?;
+    let def = symbols.get(&s.sym).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown symbol: {}", s.sym)))?;
     let pin = a.req("pin");
     let pi = pins_of(&symbols, s).iter().position(|(label, _)| label == pin).ok_or_else(|| tr_fmt!("Symbol {} has no connection point {}", id, pin))?;
     let side = match a.str("side").unwrap_or("auto") {
         "auto" => None,
-        name => Some(LabelSide::from_name(name).ok_or_else(|| tr_fmt!("Unknown side: {}", name))?),
+        name => Some(LabelSide::from_name(name).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown side: {}", name)))?),
     };
     let shift = p(num_in(a, "dx", -50.0, 50.0)?.unwrap_or(0.0), num_in(a, "dy", -50.0, 50.0)?.unwrap_or(0.0));
     // The poles of a single-line symbol on one point share the place of the first.
@@ -1227,14 +1227,14 @@ fn place_contact_image(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let symbols = prj.symbol_table();
     let i = editable(prj, a.req("page"))?;
     let id = a.int("id").unwrap_or_default() as u64;
-    let si = prj.pages[i].symbols.iter().position(|x| x.id == id).ok_or_else(|| tr_fmt!("No symbol with id {}", id))?;
-    let def = symbols.get(&prj.pages[i].symbols[si].sym).ok_or_else(|| tr_fmt!("Unknown symbol: {}", prj.pages[i].symbols[si].sym))?;
+    let si = prj.pages[i].symbols.iter().position(|x| x.id == id).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No symbol with id {}", id)))?;
+    let def = symbols.get(&prj.pages[i].symbols[si].sym).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown symbol: {}", prj.pages[i].symbols[si].sym)))?;
     let image = |prj: &Project| render::contact_image(prj, &openecraft_core::index::Index::build(prj), i, &def, &prj.pages[i].symbols[si]);
     let now = image(prj).ok_or_else(|| tr_fmt!("Symbol {} draws no contact image", id))?;
     let place = match a.str("place").map(str::trim) {
         None => None,
         Some("auto") => Some(None),
-        Some(code) => Some(Some(ContactImagePlace::from_code(code).ok_or_else(|| tr_fmt!("Unknown setting: {}", code))?)),
+        Some(code) => Some(Some(ContactImagePlace::from_code(code).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown setting: {}", code)))?)),
     };
     let (x, y) = (num_in(a, "x", -500.0, 500.0)?, num_in(a, "y", -500.0, 500.0)?);
     let s = &mut prj.pages[i].symbols[si];
@@ -1254,9 +1254,9 @@ fn set_pin_connection_directions(prj:&mut Project,a:&Args)->Result<Value,String>
     let pin=int_in(a,"pin",0,u32::MAX.into())?.unwrap_or(0) as usize;
     let mut mask=0;
     for direction in a.req("directions").split(',').map(str::trim) {
-        mask|=match direction {"up"=>1,"right"=>2,"down"=>4,"left"=>8,"all"=>15,"none"=>0,_=>return Err(tr_fmt!("Unknown connection direction: {}",direction))};
+        mask|=match direction {"up"=>1,"right"=>2,"down"=>4,"left"=>8,"all"=>15,"none"=>0,_=>return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown connection direction: {}",direction)))};
     }
-    let symbol=prj.symbols.iter_mut().find(|s|s.key==key).ok_or_else(||tr_fmt!("Unknown user symbol: {}",key))?;
+    let symbol=prj.symbols.iter_mut().find(|s|s.key==key).ok_or_else(||crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown user symbol: {}",key)))?;
     if pin>=symbol.pins.len() {return Err(tr_fmt!("Connection point index {} is out of range",pin));}
     if mask==15 {symbol.pin_directions.remove(&pin);} else {symbol.pin_directions.insert(pin,mask);}
     Ok(json!({"symbol":key,"pin":pin,"directions":mask}))
@@ -1266,12 +1266,12 @@ fn set_symbol_junction_paths(prj:&mut Project,a:&Args)->Result<Value,String> {
     let key=a.req("symbol");
     let value=a.value("paths").expect("required object");
     for name in value.as_object().expect("checked object").keys() {
-        if !["links","directed"].contains(&name.as_str()) {return Err(tr_fmt!("Unknown parameter: {}",name));}
+        if !["links","directed"].contains(&name.as_str()) {return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown parameter: {}",name)));}
     }
     let invalid=||tr("Junction paths need distinct valid connection point indexes").to_string();
     let links:Vec<(usize,usize)>=serde_json::from_value(value["links"].clone()).map_err(|_|invalid())?;
     let directed=match value.get("directed") {Some(v)=>v.as_bool().ok_or_else(invalid)?,None=>true};
-    let symbol=prj.symbols.iter_mut().find(|s|s.key==key).ok_or_else(||tr_fmt!("Unknown user symbol: {}",key))?;
+    let symbol=prj.symbols.iter_mut().find(|s|s.key==key).ok_or_else(||crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown user symbol: {}",key)))?;
     if symbol.func!=Func::Junction {return Err(tr_fmt!("Symbol {} is not a junction",key));}
     if links.iter().any(|&(a,b)| a==b || a>=symbol.pins.len() || b>=symbol.pins.len()) {return Err(invalid());}
     symbol.bridges=links;
@@ -1320,7 +1320,7 @@ fn update_wire(prj: &mut Project, a: &Args) -> Result<Value, String> {
     } else { None };
     let color = a.str("color").map(|v| wire_color(prj, v)).transpose()?;
     let cross = a.str("cross_section").map(cross_section).transpose()?;
-    let w = prj.pages[i].wires.iter_mut().find(|w| w.id == id).ok_or_else(|| tr_fmt!("No wire with id {}", id))?;
+    let w = prj.pages[i].wires.iter_mut().find(|w| w.id == id).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No wire with id {}", id)))?;
     if let Some(bend) = bend { w.bend = bend; }
     if let Some(policy)=policy {w.explicit_junctions=policy;}
     if let Some(n) = a.str("number") {
@@ -1357,11 +1357,11 @@ fn update_wire(prj: &mut Project, a: &Args) -> Result<Value, String> {
         w.cross_section = c;
     }
     if let Some(m) = a.str("medium") {
-        w.medium = if m.trim().is_empty() { None } else { Some(Medium::from_code(m).ok_or_else(|| tr_fmt!("Unknown medium: {}", m))?) };
+        w.medium = if m.trim().is_empty() { None } else { Some(Medium::from_code(m).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown medium: {}", m)))?) };
     }
     if let Some(l) = a.num("length") {
         if !(l >= 0.0 && l.is_finite()) {
-            return Err(tr("The length must not be negative").to_string());
+            return Err(crate::coded(crate::ErrorKind::OutOfRange, tr("The length must not be negative").to_string()));
         }
         w.length = l;
     }
@@ -1373,7 +1373,7 @@ fn update_wire(prj: &mut Project, a: &Args) -> Result<Value, String> {
 fn text_style_args(t: &mut TextItem, a: &Args) -> Result<(), String> {
     if let Some(s) = a.num("size") {
         if !(s >= 0.5 && s.is_finite()) {
-            return Err(tr("The text height must be at least 0.5 mm").to_string());
+            return Err(crate::coded(crate::ErrorKind::OutOfRange, tr("The text height must be at least 0.5 mm").to_string()));
         }
         t.size = s;
     }
@@ -1385,7 +1385,7 @@ fn text_style_args(t: &mut TextItem, a: &Args) -> Result<(), String> {
             "left" => Anchor::Left,
             "center" | "centre" => Anchor::Center,
             "right" => Anchor::Right,
-            _ => return Err(tr_fmt!("Unknown alignment: {}", v)),
+            _ => return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown alignment: {}", v))),
         };
     }
     if let Some(v) = a.str("valign") {
@@ -1393,12 +1393,12 @@ fn text_style_args(t: &mut TextItem, a: &Args) -> Result<(), String> {
             "top" => VAnchor::Top,
             "middle" => VAnchor::Middle,
             "bottom" => VAnchor::Bottom,
-            _ => return Err(tr_fmt!("Unknown vertical anchor: {}", v)),
+            _ => return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown vertical anchor: {}", v))),
         };
     }
     if let Some(w) = a.num("width") {
         if !(w >= 0.0 && w.is_finite()) {
-            return Err(tr("The wrap width must not be negative").to_string());
+            return Err(crate::coded(crate::ErrorKind::OutOfRange, tr("The wrap width must not be negative").to_string()));
         }
         t.width = w;
     }
@@ -1468,12 +1468,12 @@ fn layers_json(prj: &Project) -> Value {
 fn update_text(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let i = editable(prj, a.req("page"))?;
     let id = a.int("id").unwrap_or_default() as u64;
-    let old = prj.pages[i].texts.iter().find(|t| t.id == id).ok_or_else(|| tr_fmt!("No text with id {}", id))?.pos;
+    let old = prj.pages[i].texts.iter().find(|t| t.id == id).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No text with id {}", id)))?.pos;
     let pos = match (num(a, "x"), num(a, "y")) {
         (None, None) => old,
         (x, y) => on_page(prj, i, x.unwrap_or(old.x.into()), y.unwrap_or(old.y.into()))?,
     };
-    let t = prj.pages[i].texts.iter_mut().find(|t| t.id == id).ok_or_else(|| tr_fmt!("No text with id {}", id))?;
+    let t = prj.pages[i].texts.iter_mut().find(|t| t.id == id).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No text with id {}", id)))?;
     if let Some(s) = a.str("text") {
         t.text = s.into();
     }
@@ -1499,7 +1499,7 @@ const SHAPE_KINDS: [(&str, ShapeKind); 9] = [
 fn add_shape(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let i = editable(prj, a.req("page"))?;
     let name = a.req("kind").trim().to_ascii_lowercase();
-    let kind = SHAPE_KINDS.iter().find(|(k, _)| *k == name).map(|(_, kind)| *kind).ok_or_else(|| tr_fmt!("Unknown shape kind: {} (line, rectangle, circle, ellipse, arc, sector, polyline or polygon)", a.req("kind")))?;
+    let kind = SHAPE_KINDS.iter().find(|(k, _)| *k == name).map(|(_, kind)| *kind).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown shape kind: {} (line, rectangle, circle, ellipse, arc, sector, polyline or polygon)", a.req("kind"))))?;
     let layer = graphics::new_item_layer(prj, "", graphics::GraphicKind::Shape);
     let mut s = Shape { kind, pie: name == "sector", layer, ..Default::default() };
     shape_args(prj, i, &mut s, a, true)?;
@@ -1512,7 +1512,7 @@ fn add_shape(prj: &mut Project, a: &Args) -> Result<Value, String> {
 fn update_shape(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let i = editable(prj, a.req("page"))?;
     let id = a.int("id").unwrap_or_default() as u64;
-    let no_shape = || tr_fmt!("No shape with id {}", id);
+    let no_shape = || crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No shape with id {}", id));
     let mut s = prj.pages[i].graphics().shapes().iter().find(|s| s.id == id).cloned().ok_or_else(no_shape)?;
     shape_args(prj, i, &mut s, a, false)?;
     let out = serde_json::to_value(&s).unwrap_or_default();
@@ -1608,7 +1608,7 @@ fn shape_args(prj: &Project, i: usize, s: &mut Shape, a: &Args, new: bool) -> Re
             "solid" => false,
             "dashed" => true,
             "dash_dot" | "dash-dot" | "dashdot" => return Err(tr("A shape draws dash-dot through its layer: put it on a layer with the line type dash-dot").to_string()),
-            _ => return Err(tr_fmt!("Unknown line style: {}", t)),
+            _ => return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown line style: {}", t))),
         };
     }
     if let Some(v) = num_in(a, "width", 0.0, 5.0)? {
@@ -1656,12 +1656,12 @@ fn move_wire_end(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let is_a = match a.req("end").trim().to_ascii_lowercase().as_str() {
         "from" => true,
         "to" => false,
-        other => return Err(tr_fmt!("Unknown wire end: {} (from or to)", other)),
+        other => return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown wire end: {} (from or to)", other))),
     };
     let (x, y) = (a.num("x").unwrap_or_default(), a.num("y").unwrap_or_default());
     on_page(prj, i, x.into(), y.into())?;
     if !routing::move_wire_end(prj, i, id, is_a, p(x, y)) {
-        return Err(tr_fmt!("No wire with id {}", id));
+        return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No wire with id {}", id)));
     }
     let wires: Vec<Value> = prj.pages[i].wires.iter().filter(|w| w.a.same(p(x, y)) || w.b.same(p(x, y))).map(|w| json!({ "id": w.id, "from": [w.a.x, w.a.y], "to": [w.b.x, w.b.y] })).collect();
     Ok(json!({ "wires": wires }))
@@ -1674,13 +1674,13 @@ fn wire_settings(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let warn_moved = settings::get_bool(prj, settings::WARN_MOVED);
     let s = &mut prj.wire_settings;
     if let Some(k) = a.str("jump") {
-        s.jump = JumpStyle::from_key(k).ok_or_else(|| tr_fmt!("Unknown jump style: {}", k))?;
+        s.jump = JumpStyle::from_key(k).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown jump style: {}", k)))?;
     }
     if let Some(k) = a.str("jump_wire") {
-        s.jump_wire = JumpWire::from_key(k).ok_or_else(|| tr_fmt!("Unknown jumping wire: {}", k))?;
+        s.jump_wire = JumpWire::from_key(k).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown jumping wire: {}", k)))?;
     }
     if let Some(k) = a.str("tee") {
-        s.tee = TeeStyle::from_key(k).ok_or_else(|| tr_fmt!("Unknown T-connection style: {}", k))?;
+        s.tee = TeeStyle::from_key(k).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown T-connection style: {}", k)))?;
     }
     if let Some(v) = a.value("reroute").and_then(Value::as_bool) {
         s.reroute = v;
@@ -1690,7 +1690,7 @@ fn wire_settings(prj: &mut Project, a: &Args) -> Result<Value, String> {
 
 fn align_items(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let i = editable(prj, a.req("page"))?;
-    let how = Align::from_code(a.req("align")).ok_or_else(|| tr_fmt!("Unknown alignment: {}", a.req("align")))?;
+    let how = Align::from_code(a.req("align")).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown alignment: {}", a.req("align"))))?;
     let sel = selection(&prj.pages[i], a)?;
     let n = arrange::align(prj, i, &sel, how);
     Ok(json!({ "moved": n }))
@@ -1707,7 +1707,7 @@ fn place_interruption_texts(prj: &mut Project, a: &Args) -> Result<Value, String
     let symbols = prj.symbol_table();
     let i = editable(prj, a.req("page"))?;
     let side = match a.str("side") {
-        Some(code) => Some(TextSide::from_code(code.trim()).ok_or_else(|| tr_fmt!("Unknown side: {}", code))?),
+        Some(code) => Some(TextSide::from_code(code.trim()).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown side: {}", code)))?),
         None => None,
     };
     let sel = selection(&prj.pages[i], a)?;
@@ -1768,7 +1768,7 @@ fn copy_items(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let sel = openecraft_core::device_boxes::with_points(prj, i, &selection(&prj.pages[i], a)?);
     let count = a.int("count").unwrap_or(1);
     if !(1..=100).contains(&count) {
-        return Err(tr("The number of copies must be between 1 and 100").to_string());
+        return Err(crate::coded(crate::ErrorKind::OutOfRange, tr("The number of copies must be between 1 and 100").to_string()));
     }
     let d = p(a.num("dx").unwrap_or_default(), a.num("dy").unwrap_or_default());
     let before = prj.clone();
@@ -1812,9 +1812,9 @@ fn autoconnect(prj: &mut Project, a: &Args) -> Result<Value, String> {
 fn core_label_input(prj: &Project, a: &Args) -> Result<(usize, u64, bool, f32), String> {
     let pi = page_index(prj, a.req("page"))?;
     let id = a.int("id").unwrap_or_default() as u64;
-    if !prj.pages[pi].cable_defs.iter().any(|d| d.id == id) { return Err(tr_fmt!("No cable definition {}", id)); }
+    if !prj.pages[pi].cable_defs.iter().any(|d| d.id == id) { return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No cable definition {}", id))); }
     let gap = a.num("gap").unwrap_or(0.8);
-    if !gap.is_finite() || !(0.5..=10.).contains(&gap) { return Err(tr("Clearance must be between 0.5 and 10 mm").into()); }
+    if !gap.is_finite() || !(0.5..=10.).contains(&gap) { return Err(crate::coded(crate::ErrorKind::OutOfRange, tr("Clearance must be between 0.5 and 10 mm").to_string())); }
     Ok((pi, id, !a.0.contains_key("before") || a.flag("before"), gap))
 }
 
@@ -1869,8 +1869,8 @@ fn preview_cable_definition(prj: &Project, a: &Args) -> Result<Value, String> {
 fn apply_cable_definition(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let i = editable(prj, a.req("page"))?;
     let id = a.int("id").unwrap_or_default() as u64;
-    let def = prj.pages[i].cable_defs.iter().find(|c| c.id == id).cloned().ok_or_else(|| tr_fmt!("No cable definition {}", id))?;
-    if prj.cable(&def.cable).is_none() { return Err(tr_fmt!("No cable {}", def.cable)); }
+    let def = prj.pages[i].cable_defs.iter().find(|c| c.id == id).cloned().ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No cable definition {}", id)))?;
+    if prj.cable(&def.cable).is_none() { return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No cable {}", def.cable))); }
     let preview = cabledef::plan(prj, i, def.a, def.b, &def.cable);
     let changed = preview.can_apply() && !preview.assignments.is_empty();
     cabledef::apply(prj, i, id);
@@ -1893,7 +1893,7 @@ fn add_connection_definition(prj: &mut Project, a: &Args) -> Result<Value, Strin
     let (x, y) = (num(a, "x").unwrap_or_default(), num(a, "y").unwrap_or_default());
     let pos = p(x as f32, y as f32);
     if conndef::wire_at(&prj.pages[i], pos).is_none() {
-        return Err(tr_fmt!("No wire at {} / {} mm", mm(x), mm(y)));
+        return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No wire at {} / {} mm", mm(x), mm(y))));
     }
     a.str("color").map(|v| wire_color(prj, v)).transpose()?;
     a.str("cross_section").map(cross_section).transpose()?;
@@ -1989,7 +1989,7 @@ fn add_bridge(prj: &mut Project, a: &Args) -> Result<Value, String> {
 /// The arms of a corner as given: a vertical and a horizontal direction.
 fn corner_arms(a: &Args) -> Result<Option<(TeeDir, TeeDir)>, String> {
     let Some(text) = a.str("arms") else { return Ok(None) };
-    let dirs: Vec<TeeDir> = text.split(|c: char| c == ',' || c.is_whitespace()).filter(|s| !s.is_empty()).map(|s| TeeDir::parse(s).ok_or_else(|| tr_fmt!("Unknown direction {}: left, right, up or down", s))).collect::<Result<_, _>>()?;
+    let dirs: Vec<TeeDir> = text.split(|c: char| c == ',' || c.is_whitespace()).filter(|s| !s.is_empty()).map(|s| TeeDir::parse(s).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown direction {}: left, right, up or down", s)))).collect::<Result<_, _>>()?;
     junctions::corner_of(&dirs).map(Some).ok_or_else(|| tr_fmt!("The arms of a corner are one vertical and one horizontal direction, e.g. down left, not {}", text))
 }
 
@@ -2021,7 +2021,7 @@ fn add_corner(prj: &mut Project, a: &Args) -> Result<Value, String> {
 fn tee_direction(a: &Args) -> Result<Option<TeeDir>, String> {
     match a.str("direction") {
         None => Ok(None),
-        Some(d) => TeeDir::parse(d).map(Some).ok_or_else(|| tr_fmt!("Unknown direction {}: left, right, up or down", d)),
+        Some(d) => TeeDir::parse(d).map(Some).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown direction {}: left, right, up or down", d))),
     }
 }
 
@@ -2053,7 +2053,7 @@ fn update_connection_symbol(prj: &mut Project, a: &Args) -> Result<Value, String
     let id = a.int("id").unwrap_or_default() as u64;
     let (dir, arms, line) = (tee_direction(a)?, corner_arms(a)?, crossing_line(a)?);
     let dot = a.value("dot").and_then(Value::as_bool);
-    let Some(j) = prj.pages[i].junctions.iter_mut().find(|j| j.id == id) else { return Err(tr_fmt!("No connection symbol with id {}", id)) };
+    let Some(j) = prj.pages[i].junctions.iter_mut().find(|j| j.id == id) else { return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No connection symbol with id {}", id))) };
     // The parameters a kind has: the others are refused.
     let allowed: &[&str] = match j.kind {
         JunctionKind::Tee => &["direction", "variant", "dot"],

@@ -124,7 +124,7 @@ fn add_device_part(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
     let tag=a.req("tag").trim();let number=a.req("part").trim();
     if tag.is_empty() {return Err(tr("Device tag must not be empty").into());}
-    let part=prj.parts.iter().chain(parts::catalog()).find(|p|p.number==number).cloned().ok_or_else(||tr_fmt!("Unknown part: {}",number))?;
+    let part=prj.parts.iter().chain(parts::catalog()).find(|p|p.number==number).cloned().ok_or_else(||crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown part: {}",number)))?;
     let count=int_in(a,"count",0,u32::MAX.into())?.unwrap_or(1) as u32;let total=a.flag("total");
     if count==0 && !total {return Err(tr("Zero quantity requires total counting mode").into());}
     if !prj.parts.iter().any(|p|p.number==number) {prj.parts.push(part);}
@@ -141,8 +141,8 @@ fn set_device_part_quantity(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     let tag=a.req("tag");let index=int_in(a,"index",1,u32::MAX.into())?.unwrap_or(1) as usize-1;
     let count=int_in(a,"count",0,u32::MAX.into())?.map(|v|v as u32);
     let total=a.value("total").and_then(Value::as_bool);
-    let data=prj.devices.get_mut(tag).ok_or_else(||tr_fmt!("No device {}",tag))?;
-    let part=data.parts.get_mut(index).ok_or_else(||tr_fmt!("No part assignment {} on device {}",index+1,tag))?;
+    let data=prj.devices.get_mut(tag).ok_or_else(||crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No device {}",tag)))?;
+    let part=data.parts.get_mut(index).ok_or_else(||crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No part assignment {} on device {}",index+1,tag)))?;
     if count.unwrap_or(part.count)==0 && !total.unwrap_or(part.total) {return Err(tr("Zero quantity requires total counting mode").into());}
     if let Some(count)=count {part.count=count;}
     if let Some(total)=total {part.total=total;}
@@ -158,14 +158,14 @@ fn list_accessories(prj: &Project, a: &Args) -> Result<Value, String> {
     let db = accessory_db();
     if let Some(tag) = a.str("tag").filter(|t| !t.trim().is_empty()) {
         if !prj.devices.contains_key(tag) {
-            return Err(tr_fmt!("No device {}", tag));
+            return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No device {}", tag)));
         }
         let choices: Vec<Value> = parts::accessory_choices(prj, Some(&db), tag).into_iter().map(|(p, main)| json!({ "fits": main, "accessory": brief(&p) })).collect();
         return Ok(json!({ "tag": tag, "accessories": choices }));
     }
     let number = a.str("part").filter(|n| !n.trim().is_empty()).ok_or_else(|| tr("Give a device tag or a part number").to_string())?;
     let pool: Vec<parts::Part> = prj.parts.iter().cloned().chain(db.parts.into_iter().filter(|p| !prj.parts.iter().any(|q| q.number == p.number))).collect();
-    let part = pool.iter().find(|p| p.number == number).ok_or_else(|| tr_fmt!("Unknown part: {}", number))?;
+    let part = pool.iter().find(|p| p.number == number).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown part: {}", number)))?;
     let accessories: Vec<Value> = parts::accessory::accessories_of(&pool, part).into_iter().map(brief).collect();
     let fits: Vec<Value> = parts::accessory::mains_of(&pool, part).into_iter().map(|p| json!({ "number": p.number, "description": p.description })).collect();
     Ok(json!({ "part": number, "accessory": part.accessory, "mount": part.accessory_mount.key(), "accessories": accessories, "fits": fits }))
@@ -267,7 +267,7 @@ fn rename_device(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
     let (old, new) = (a.req("tag").trim(), a.req("new_tag").trim());
     if !prj.all_tags().iter().any(|t| t == old) && !prj.unplaced_tags().any(|t|t==old) {
-        return Err(tr_fmt!("No device {}", old));
+        return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No device {}", old)));
     }
     if let Some(problem) = ops::rename_problem_typed(prj, old, new) {
         return Err(problem);
@@ -281,7 +281,7 @@ fn delete_device(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
     let tag = a.req("tag").trim();
     if tag.is_empty() || (!prj.all_tags().iter().any(|t| t == tag) && !prj.unplaced_tags().any(|t| t == tag) && !prj.devices.contains_key(tag)) {
-        return Err(tr_fmt!("No device {}", tag));
+        return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No device {}", tag)));
     }
     let done = openecraft_core::cross_select::delete_device(prj, tag);
     Ok(json!({ "tag": tag, "symbols": done.symbols, "items": done.items, "kept": done.kept }))
@@ -306,9 +306,9 @@ pub fn find_part(prj: &Project, number: &str) -> Option<parts::Part> {
 pub fn unknown_part(prj: Option<&Project>, number: &str, server: Option<String>) -> String {
     let similar: Vec<&str> = parts::similar(prj, number, 8).into_iter().map(|p| p.number.as_str()).collect();
     match (server, similar.is_empty()) {
-        (_, false) => tr_fmt!("Unknown part: {}; similar parts of the project and the built-in catalog: {}", number, similar.join(", ")),
-        (Some(e), true) => tr_fmt!("Unknown part {} (parts server: {})", number, e),
-        (None, true) => tr_fmt!("Unknown part: {}", number),
+        (_, false) => crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown part: {}; similar parts of the project and the built-in catalog: {}", number, similar.join(", "))),
+        (Some(e), true) => crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown part {} (parts server: {})", number, e)),
+        (None, true) => crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown part: {}", number)),
     }
 }
 
@@ -316,7 +316,7 @@ pub fn unknown_part(prj: Option<&Project>, number: &str, server: Option<String>)
 pub fn check_tag(prj: &Project, tag: &str) -> Result<(), String> {
     match prj.all_tags().iter().any(|t| t == tag) {
         true => Ok(()),
-        false => Err(tr_fmt!("No device {}", tag)),
+        false => Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No device {}", tag))),
     }
 }
 

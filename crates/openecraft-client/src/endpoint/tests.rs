@@ -179,3 +179,12 @@ fn a_refused_upload_gets_the_answer_of_the_server() {
     // A small body is sent at once.
     assert_eq!(Endpoint::default().import(b"x".to_vec(), "text/plain").headers.get("Expect"), None);
 }
+
+#[test]
+fn refusals_of_the_server_have_their_kind() {
+    use openecraft_core::error_kind::{kind_of, ErrorKind};
+    for (status, kind) in [(401, ErrorKind::Refused), (403, ErrorKind::Refused), (404, ErrorKind::NotFound), (423, ErrorKind::Locked), (500, ErrorKind::Failed)] {
+        let e = check(response(status, &format!(r#"{{"error": "answer {status}"}}"#))).unwrap_err();
+        assert_eq!(kind_of(&e), kind, "{status}");
+    }
+}

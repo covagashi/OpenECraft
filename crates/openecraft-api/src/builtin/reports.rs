@@ -106,7 +106,7 @@ fn list_report_blocks(prj: &Project, _: &Args) -> Result<Value, String> {
 fn remove_report_block(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         let name = a.req("name");
-        let i = prj.report_blocks.iter().position(|b| b.name == name).ok_or_else(|| tr_fmt!("No report block named {}", name))?;
+        let i = prj.report_blocks.iter().position(|b| b.name == name).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No report block named {}", name)))?;
         prj.report_blocks.remove(i);
         Ok(json!({ "removed": name }))
     })
@@ -117,16 +117,16 @@ fn move_report_column(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     use openecraft_core::model::{ReportId, ReportKind};
     let name = a.req("kind").trim().to_ascii_lowercase().replace('-', "_");
     // The headers of a report of a plugin are not known here: built-in reports only.
-    let kind = ReportKind::from_name(&name).ok_or_else(|| tr_fmt!("Unknown report: {}", name))?;
+    let kind = ReportKind::from_name(&name).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown report: {}", name)))?;
     let id = ReportId::from(kind);
-    let table = openecraft_analysis::builtin_analysis(ctx.project()).report(ctx.project(), id).ok_or_else(|| tr_fmt!("Unknown report: {}", name))?;
+    let table = openecraft_analysis::builtin_analysis(ctx.project()).report(ctx.project(), id).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown report: {}", name)))?;
     let scheme = a.str("scheme").map(str::trim).unwrap_or_default().to_string();
     let before = a.str("before").map(str::trim).filter(|b| !b.is_empty());
     ctx.edit(|prj| {
         let form = if scheme.is_empty() {
             prj.forms.reports.entry(id).or_default()
         } else {
-            &mut prj.forms.schemes.iter_mut().find(|s| s.kind == id && s.name == scheme).ok_or_else(|| tr_fmt!("Unknown report scheme: {}", scheme))?.form
+            &mut prj.forms.schemes.iter_mut().find(|s| s.kind == id && s.name == scheme).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown report scheme: {}", scheme)))?.form
         };
         forms::move_report_column(form, &table, a.req("column").trim(), before)?;
         let columns = form.columns.clone();
@@ -203,7 +203,7 @@ fn set_report_page(prj: &mut Project, a: &Args) -> Result<Value, String> {
         } else {
             let mut parts = TagParts::NONE;
             for k in t.split(',').map(str::trim).filter(|k| !k.is_empty()) {
-                *parts.get_mut(Aspect::from_key(k).ok_or_else(|| tr_fmt!("Unknown aspect: {}", k))?) = true;
+                *parts.get_mut(Aspect::from_key(k).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown aspect: {}", k)))?) = true;
             }
             Some(parts)
         };
@@ -230,7 +230,7 @@ fn set_report_page(prj: &mut Project, a: &Args) -> Result<Value, String> {
             }
             "table" | "false" => Some(false),
             "auto" | "" => None,
-            other => return Err(tr_fmt!("Unknown form: {} (graphic, table or auto)", other)),
+            other => return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown form: {} (graphic, table or auto)", other))),
         };
     }
     // A page of a report block: every group on pages of its own, following the project.
@@ -262,7 +262,7 @@ fn continue_report_page(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let per_group = a.value("per_group").and_then(Value::as_bool).unwrap_or(false);
     let an = openecraft_analysis::builtin_analysis(prj);
     let name = report_blocks::continue_page(prj, &an, i, per_group)?;
-    let b = prj.report_blocks.iter().find(|b| b.name == name).cloned().ok_or_else(|| tr_fmt!("No report block {}", name))?;
+    let b = prj.report_blocks.iter().find(|b| b.name == name).cloned().ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No report block {}", name)))?;
     Ok(block_json(prj, &b))
 }
 #[cfg(test)]

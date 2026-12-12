@@ -140,12 +140,12 @@ fn set_potential(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
             return Err(tr_fmt!("Missing parameter: {}", "name"));
         }
         let kind = match a.str("kind") {
-            Some(k) => Some(KINDS.iter().find(|x| x.0 == k.trim().to_ascii_lowercase()).map(|x| x.1).ok_or_else(|| tr_fmt!("Unknown potential kind: {}", k))?),
+            Some(k) => Some(KINDS.iter().find(|x| x.0 == k.trim().to_ascii_lowercase()).map(|x| x.1).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown potential kind: {}", k)))?),
             None => None,
         };
         if let Some(new) = a.str("new_name").map(str::trim).filter(|n| *n != name) {
             if new.is_empty() || prj.potential(new).is_some() {
-                return Err(tr_fmt!("Potential {} already exists", new));
+                return Err(crate::coded(crate::ErrorKind::NameConflict, tr_fmt!("Potential {} already exists", new)));
             }
         }
         let color = a.str("color").map(|v| wire_color(prj, v)).transpose()?;
@@ -182,7 +182,7 @@ fn set_potential(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
 fn delete_potential(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         let name = a.req("name");
-        let i = prj.potentials.iter().position(|p| p.name == name).ok_or_else(|| tr_fmt!("No potential definition {}", name))?;
+        let i = prj.potentials.iter().position(|p| p.name == name).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No potential definition {}", name)))?;
         prj.potentials.remove(i);
         list(prj)
     })
@@ -236,7 +236,7 @@ fn set_color_code(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
 fn delete_color_code(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         let code = normalize_color(a.req("code"));
-        let i = prj.wire_defaults.colors.iter().position(|c| normalize_color(&c.code) == code).ok_or_else(|| tr_fmt!("No wire colour code {} in the project", code))?;
+        let i = prj.wire_defaults.colors.iter().position(|c| normalize_color(&c.code) == code).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No wire colour code {} in the project", code)))?;
         let uses = openecraft_core::potentials::color_code_uses(prj, &code);
         if uses > 0 {
             return Err(tr_fmt!("Wire colour code {} is used {} times (wires, potentials, wire default)", code, uses));
@@ -251,7 +251,7 @@ fn load_preset(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         let preset = match a.req("preset").trim().to_ascii_lowercase().replace(['-', ' '], "").as_str() {
             "iec60204" | "iec602041" => Preset::Iec60204,
             "iec60445" => Preset::Iec60445,
-            p => return Err(tr_fmt!("Unknown preset: {}", p)),
+            p => return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown preset: {}", p))),
         };
         prj.apply_preset(preset);
         list(prj)
