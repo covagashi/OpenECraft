@@ -749,6 +749,7 @@ Derive project definition	Johda projektin määrittely
 Describe a problem with a screenshot and the technical details and open it as a new issue on GitHub	Kuvaa ongelma kuvakaappauksen ja teknisten tietojen kanssa ja avaa se uutena issuena GitHubissa
 Descriptions	Kuvaukset
 Deselect	Poista valinta
+Designation side	Merkinnän puoli
 Designations separated by blanks; empty: those of the symbol	Tunnukset välilyönnein erotettuina; tyhjä: symbolin tunnukset
 Destination: each end shows the connection point at the other end	Kohde: kumpikin pää näyttää toisen pään liitäntäpisteen
 Device box	Laitelaatikko
@@ -2637,6 +2638,7 @@ Shows the rooms over the year of weather of the plot: at each point of their wor
 Shows the rooms with their luminaires and the daylight together: the illuminance on their working planes at the illuminance outside of the plot under an overcast sky	Näyttää tilat valaisimineen ja päivänvaloineen yhdessä: valaistusvoimakkuuden niiden työtasoilla tontin ulkoisella valaistusvoimakkuudella pilvisen taivaan alla
 Shows the task area in the lighting view	Näyttää tehtäväalueen valaistusnäkymässä
 Shows the window in use full screen; F11 again ends it	Näyttää käytössä olevan ikkunan koko näytöllä; F11 uudelleen lopettaa sen
+Side of the connection point designation that the automatic placement tries first; it turns with the symbol, and other texts or wires there still push the designation aside	Liitäntäpisteen merkinnän puoli, jota automaattinen sijoittelu kokeilee ensin; se kääntyy symbolin mukana, ja muut tekstit tai yhteydet siinä kohdassa siirtävät merkintää edelleen sivuun
 Side walls, rear wall, roof and bottom seen from the outside: fans, cable glands, cutouts	Sivuseinät, takaseinä, katto ja pohja ulkoa katsottuna: tuulettimet, kaapeliläpiviennit, aukot
 Sign in in the Project server pane; the project opens afterwards	Kirjaudu sisään Projektipalvelin-ruudussa; projekti avautuu sen jälkeen
 Sign in…	Kirjaudu sisään…

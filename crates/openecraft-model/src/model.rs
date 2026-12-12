@@ -7,6 +7,7 @@
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use crate::geom::{p, P};
 use crate::symbols::{Anchor, SymbolRef};
+pub use crate::symbols::LabelSide;
 pub use panel::Layout;
 pub use openecraft_parts::natural_cmp;
 pub use openecraft_parts::{Part, PartRef};
@@ -1930,62 +1931,6 @@ pub struct TextPlace {
     /// top), about the anchor point; the symbol's own turns do not change it.
     #[serde(skip_serializing_if = "is_zero", default)]
     pub angle: f32,
-}
-
-/// Side of a connection point designation, in the symbol's own orientation (before
-/// rotation and mirroring), so that it turns with the symbol.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum LabelSide {
-    Left,
-    Right,
-    Above,
-    Below,
-}
-
-impl LabelSide {
-    pub const ALL: [LabelSide; 4] = [LabelSide::Left, LabelSide::Right, LabelSide::Above, LabelSide::Below];
-
-    pub fn name(self) -> &'static str {
-        match self {
-            LabelSide::Left => "left",
-            LabelSide::Right => "right",
-            LabelSide::Above => "above",
-            LabelSide::Below => "below",
-        }
-    }
-
-    pub fn from_name(name: &str) -> Option<LabelSide> {
-        LabelSide::ALL.into_iter().find(|s| s.name() == name)
-    }
-
-    pub fn dir(self) -> P {
-        match self {
-            LabelSide::Left => P { x: -1.0, y: 0.0 },
-            LabelSide::Right => P { x: 1.0, y: 0.0 },
-            LabelSide::Above => P { x: 0.0, y: -1.0 },
-            LabelSide::Below => P { x: 0.0, y: 1.0 },
-        }
-    }
-
-    fn of_dir(d: P) -> LabelSide {
-        match (d.x.round() as i32, d.y.round() as i32) {
-            (x, _) if x < 0 => LabelSide::Left,
-            (x, _) if x > 0 => LabelSide::Right,
-            (_, y) if y < 0 => LabelSide::Above,
-            _ => LabelSide::Below,
-        }
-    }
-
-    /// The side on the page of a symbol turned by `rot` and mirrored.
-    pub fn on_page(self, rot: u8, mirror: bool) -> LabelSide {
-        LabelSide::of_dir(self.dir().transform(rot, mirror))
-    }
-
-    /// The symbol's own side of a side on the page.
-    pub fn in_symbol(self, rot: u8, mirror: bool) -> LabelSide {
-        LabelSide::of_dir(self.dir().untransform(rot, mirror))
-    }
 }
 
 /// Placement of a connection point designation set by hand. Side and offset are in

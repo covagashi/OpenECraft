@@ -403,6 +403,12 @@ hilo guardados siempre conectan. `set_pin_connection_directions`
 acepta `symbol`, `pin` y `directions` (`"up,right"`, `"all"` o `"none"`); el
 editor de símbolos expone las mismas direcciones. Los hilos automáticos nuevos usan estas
 direcciones.
+Los símbolos de usuario también pueden suministrar `pin_label_sides`, un mapa de índices de
+pin basados en cero al lado (`left`, `right`, `above`, `below`, en la orientación propia
+del símbolo) que la colocación automática prueba primero para la designación de ese punto
+de conexión; si está ocupado, siguen los demás lados. `set_pin_designation_side` acepta
+`symbol`, `pin` y `side` (uno de ellos o `auto`); el editor de símbolos expone los mismos
+lados.
 La propiedad de página `page.explicit_wire_junctions` hace que los cruces de un extremo con
 el interior de un hilo no conduzcan salvo que un nodo de conexión los una, y los puertos de
 dispositivo conectan solo con extremos de hilo dibujados. Las fijaciones internas de

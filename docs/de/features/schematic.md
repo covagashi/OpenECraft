@@ -481,6 +481,14 @@ dreht und spiegelt sich mit dem Symbol und verschiebt nie den Anschlusspunkt. Be
 `place_pin_label`. Die Bezeichnung eines Symbols mit einem einzigen Anschlusspunkt (wie
 eines Geräteanschlusspunkts) wird frei gezogen und behält ihre Ausrichtung.
 
+Ein eigenes Symbol kann die Seite nennen, auf der jede Bezeichnung zuerst versucht wird:
+im Symboleditor einen Anschlusspunkt auswählen und *Seite der Bezeichnung* wählen. Erhalten
+die oberen Anschlusspunkte eines vierpoligen Leitungsschutzschalters dieselbe Seite, bleiben
+1, 3, 5 und 7 in einer Reihe, wo sonst etwas eine von ihnen zur Seite schieben würde. Die
+Seite dreht und spiegelt sich mit jedem platzierten Symbol; Texte oder Leitungen im Weg
+verschieben eine Bezeichnung weiterhin, und eine an einem platzierten Symbol gewählte Seite
+geht vor. Befehl: `set_pin_designation_side`.
+
 Automatisch platziert sitzt der Kennzeichenblock links von einem senkrechten Symbol und
 über einem waagerechten. Wo er dort in ein benachbartes Symbol laufen würde, geht er auf
 die andere Seite, nach oben oder unten, je nachdem, wo er zuerst mit allen seinen Zeilen,

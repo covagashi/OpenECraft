@@ -740,6 +740,7 @@ Derive project definition	Härled projektdefinition
 Describe a problem with a screenshot and the technical details and open it as a new issue on GitHub	Beskriv ett problem med en skärmbild och de tekniska uppgifterna och öppna det som ett nytt ärende på GitHub
 Descriptions	Beskrivningar
 Deselect	Avmarkera
+Designation side	Beteckningens sida
 Designations separated by blanks; empty: those of the symbol	Beteckningar åtskilda med blanksteg; tomt: symbolens beteckningar
 Destination: each end shows the connection point at the other end	Destination: varje ände visar anslutningspunkten i den andra änden
 Device box	Apparatbox
@@ -2613,6 +2614,7 @@ Shows the rooms over the year of weather of the plot: at each point of their wor
 Shows the rooms with their luminaires and the daylight together: the illuminance on their working planes at the illuminance outside of the plot under an overcast sky	Visar rummen med sina armaturer och dagsljuset tillsammans: belysningsstyrkan på deras arbetsplan vid tomtens belysningsstyrka utomhus under mulen himmel
 Shows the task area in the lighting view	Visar synuppgiftsområdet i belysningsvyn
 Shows the window in use full screen; F11 again ends it	Visar fönstret som används i helskärm; F11 igen avslutar det
+Side of the connection point designation that the automatic placement tries first; it turns with the symbol, and other texts or wires there still push the designation aside	Sida för anslutningspunktens beteckning som den automatiska placeringen provar först; den vrids med symbolen, och andra texter eller förbindelser där skjuter fortfarande beteckningen åt sidan
 Side walls, rear wall, roof and bottom seen from the outside: fans, cable glands, cutouts	Sidoväggar, bakvägg, tak och botten sedda utifrån: fläktar, kabelförskruvningar, urtag
 Sign in in the Project server pane; the project opens afterwards	Logga in i fönstret Projektserver; sedan öppnas projektet
 Sign in…	Logga in…

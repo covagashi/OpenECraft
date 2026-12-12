@@ -393,6 +393,11 @@ zero disables automatic side contacts. Directions follow instance rotation and
 mirroring. Saved wire endpoints always connect. `set_pin_connection_directions`
 accepts `symbol`, `pin` and `directions` (`"up,right"`, `"all"` or `"none"`); the
 symbol editor exposes the same directions. New automatic wires use these directions.
+User symbols can also supply `pin_label_sides`, a map from zero-based pin indices to the
+side (`left`, `right`, `above`, `below`, in the symbol's own orientation) that the
+automatic placement tries first for the designation of that connection point; other
+sides follow where it is taken. `set_pin_designation_side` accepts `symbol`, `pin` and
+`side` (one of these or `auto`); the symbol editor exposes the same sides.
 The page property `page.explicit_wire_junctions` makes endpoint-to-interior crossings
 nonconductive unless a junction connects them, and device ports connect only to
 authored wire endpoints. Internal rail attachments and junction ports retain side

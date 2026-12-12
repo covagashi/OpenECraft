@@ -406,6 +406,12 @@ l'instance. Les extrémités de fil enregistrées se connectent toujours.
 `set_pin_connection_directions` accepte `symbol`, `pin` et `directions` (`"up,right"`,
 `"all"` ou `"none"`) ; l'éditeur de symboles expose les mêmes directions. Les nouveaux fils
 automatiques utilisent ces directions.
+Les symboles utilisateur peuvent aussi fournir `pin_label_sides`, une table associant des
+indices de broche à partir de zéro au côté (`left`, `right`, `above`, `below`, dans
+l'orientation propre du symbole) que le placement automatique essaie en premier pour la
+désignation de ce point de connexion ; les autres côtés suivent s'il est occupé.
+`set_pin_designation_side` accepte `symbol`, `pin` et `side` (l'un d'eux ou `auto`) ;
+l'éditeur de symboles expose les mêmes côtés.
 La propriété de page `page.explicit_wire_junctions` rend non conducteurs les croisements
 d'une extrémité avec l'intérieur d'un fil, sauf si une jonction les relie, et les ports
 d'appareil ne se connectent qu'aux extrémités de fil dessinées. Les rattachements internes

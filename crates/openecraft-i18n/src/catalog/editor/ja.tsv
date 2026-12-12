@@ -729,6 +729,7 @@ Derive project definition	プロジェクト定義を派生
 Describe a problem with a screenshot and the technical details and open it as a new issue on GitHub	スクリーンショットと技術情報で問題を説明し、GitHub に新しい Issue として開きます
 Descriptions	説明
 Deselect	選択解除
+Designation side	名称の側
 Designations separated by blanks; empty: those of the symbol	スペース区切りの名称。空欄: シンボルの名称
 Destination: each end shows the connection point at the other end	接続先表示: 各端部に反対側の接続ポイントを表示
 Device box	機器ボックス
@@ -2574,6 +2575,7 @@ Shows the rooms over the year of weather of the plot: at each point of their wor
 Shows the rooms with their luminaires and the daylight together: the illuminance on their working planes at the illuminance outside of the plot under an overcast sky	照明器具と昼光を合わせた部屋を表示します: 曇天下の敷地の屋外照度での作業面の照度
 Shows the task area in the lighting view	照明ビューに作業領域を表示します
 Shows the window in use full screen; F11 again ends it	使用中のウィンドウを全画面表示します。もう一度 F11 で終了します
+Side of the connection point designation that the automatic placement tries first; it turns with the symbol, and other texts or wires there still push the designation aside	自動配置が最初に試す接続ポイントの名称の側。シンボルと一緒に回転し、そこにある他のテキストや接続は引き続き名称を押しのけます
 Side walls, rear wall, roof and bottom seen from the outside: fans, cable glands, cutouts	外側から見た側板、背板、天板、底板: ファン、ケーブルグランド、切り欠き
 Sign in in the Project server pane; the project opens afterwards	「プロジェクトサーバー」ペインでサインインしてください。その後プロジェクトが開きます
 Sign in…	サインイン…

@@ -730,6 +730,7 @@ Derive project definition	派生项目定义
 Describe a problem with a screenshot and the technical details and open it as a new issue on GitHub	用屏幕截图和技术信息描述问题，并在 GitHub 上作为新问题打开
 Descriptions	描述
 Deselect	取消选择
+Designation side	标识侧
 Designations separated by blanks; empty: those of the symbol	以空格分隔的代号；留空：使用符号的代号
 Destination: each end shows the connection point at the other end	目标：每一端显示另一端的连接点
 Device box	设备框
@@ -2574,6 +2575,7 @@ Shows the rooms over the year of weather of the plot: at each point of their wor
 Shows the rooms with their luminaires and the daylight together: the illuminance on their working planes at the illuminance outside of the plot under an overcast sky	显示房间的灯具和日光合在一起的结果：场地在阴天天空下的室外照度时工作面上的照度
 Shows the task area in the lighting view	在照明视图中显示该任务区
 Shows the window in use full screen; F11 again ends it	以全屏显示正在使用的窗口；再按 F11 退出
+Side of the connection point designation that the automatic placement tries first; it turns with the symbol, and other texts or wires there still push the designation aside	自动放置优先使用的连接点标识侧；它随符号一起旋转，该处的其他文本或连接仍会将标识推开
 Side walls, rear wall, roof and bottom seen from the outside: fans, cable glands, cutouts	从外部看到的侧板、后板、顶板和底板：风扇、电缆密封接头、开孔
 Sign in in the Project server pane; the project opens afterwards	在“项目服务器”窗格中登录；之后项目将打开
 Sign in…	登录…

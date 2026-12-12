@@ -480,6 +480,14 @@ se reflète avec le symbole et ne déplace jamais le point de connexion. Command
 `place_pin_label`. La désignation d'un symbole à un seul point de connexion (tel qu'un
 point de connexion d'appareil) se glisse librement et garde son alignement.
 
+Un symbole personnel peut indiquer le côté où chaque désignation est essayée d'abord :
+sélectionnez un point de connexion dans l'éditeur de symboles et choisissez *Côté de la
+désignation*. Donnez le même côté aux points de connexion supérieurs d'un disjoncteur
+tétrapolaire, et 1, 3, 5 et 7 restent sur une ligne là où quelque chose en écarterait
+sinon une. Le côté tourne et se reflète avec chaque symbole placé ; des textes ou des fils
+gênants déplacent toujours une désignation, et un côté choisi sur un symbole placé passe
+en premier. Commande : `set_pin_designation_side`.
+
 Placé automatiquement, le bloc de repère se trouve à gauche d'un symbole vertical et
 au-dessus d'un symbole horizontal. Là où il heurterait un symbole voisin, il passe de
 l'autre côté, au-dessus ou au-dessous, selon ce qui est le premier dégagé de symboles et

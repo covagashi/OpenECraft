@@ -424,6 +424,13 @@ turns and mirrors with the symbol and never moves the connection point. Command:
 `place_pin_label`. The designation of a symbol with a single connection point (such as a
 device connection point) is dragged freely and keeps its alignment.
 
+A symbol of your own can name the side each designation is tried on first: select a
+connection point in the symbol editor and choose *Designation side*. Give the upper
+connection points of a four-pole breaker the same side, and 1, 3, 5 and 7 stay in one
+row where something would push one of them aside otherwise. The side turns and mirrors
+with every placed symbol; texts or wires in the way still move a designation, and a side
+chosen on a placed symbol comes first. Command: `set_pin_designation_side`.
+
 Placed automatically, the tag block sits left of a vertical symbol and above a
 horizontal one. Where it would run into a neighbouring symbol there, it goes on the
 other side, above or below, whichever is first clear of symbols and wires with all its
