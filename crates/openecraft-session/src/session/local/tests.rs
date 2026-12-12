@@ -435,3 +435,43 @@ fn a_host_saved_as_another_folder_takes_the_last_edit_of_a_closed_guest_first() 
     first.fold_now();
     assert_eq!(stored_page_name(&copy), "Before Save as", "the new folder gets what the session shows");
 }
+
+#[test]
+fn an_edit_of_the_guest_before_its_first_read_of_the_files_stays_its_undo_step() {
+    let (_dir, manifest) = project_folder("early");
+    let mut first = open_folder(&manifest);
+    // A change of the host the files do not hold yet.
+    first.edit(Origin::Editor, "rename", |p| p.pages[1].name = "From the first".into());
+    let mut second = open_folder(&manifest);
+    assert!(second.follows_host());
+    let name = second.prj.pages[0].name.clone();
+    // The user edits at once, before the guest read the files after the host's fold.
+    second.edit(Origin::Editor, "rename", |p| p.pages[0].name = "From the second".into());
+    serve_until(&mut [&mut first, &mut second], |s| s[0].prj.pages[0].name == "From the second" && s[1].prj.pages[1].name == "From the first" && !s[1].dirty());
+    assert_eq!(second.prj.pages[0].name, "From the second");
+    assert!(second.can_undo(), "the guest's own step is still in its history");
+    second.undo();
+    assert_eq!((second.prj.pages[0].name.as_str(), second.prj.pages[1].name.as_str()), (name.as_str(), "From the first"), "the guest's undo takes back its own rename, not the host's");
+    second.commit(true);
+    serve_until(&mut [&mut first, &mut second], |s| s[0].prj.pages[0].name == name && !s[1].dirty());
+}
+
+#[test]
+fn a_step_of_the_guest_the_host_refused_is_gone_after_the_files_are_read_again() {
+    let (_dir, manifest) = project_folder("refused");
+    let mut first = open_folder(&manifest);
+    let mut second = open_folder(&manifest);
+    follow_first(&mut first, &mut second);
+    let name = second.prj.pages[1].name.clone();
+    second.edit(Origin::Editor, "rename", |p| p.pages[1].name = "Kept".into());
+    second.serve_clients(true);
+    serve_until(&mut [&mut first, &mut second], |s| s[0].prj.pages[1].name == "Kept" && !s[1].dirty());
+    // Both rename the first page: the host first, so it refuses the guest's.
+    first.edit(Origin::Editor, "rename", |p| p.pages[0].name = "From the first".into());
+    second.edit(Origin::Editor, "rename", |p| p.pages[0].name = "From the second".into());
+    serve_until(&mut [&mut first, &mut second], |s| s[1].prj.pages[0].name == "From the first" && !s[1].dirty());
+    assert!(!second.refused.is_empty(), "the refusal is told");
+    assert_eq!(first.prj.pages[0].name, "From the first");
+    second.undo();
+    assert_eq!((second.prj.pages[0].name.as_str(), second.prj.pages[1].name.as_str()), ("From the first", name.as_str()), "the undo takes back the guest's step before the refused one");
+}
