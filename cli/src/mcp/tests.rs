@@ -163,7 +163,7 @@ fn every_file_parameter_is_confined() {
             if !files || NO_FILES.contains(&name) || NOT_PATHS.contains(&(tool.name(), name)) {
                 continue;
             }
-            assert!(PATH_PARAMS.contains(&name) || PATH_LIST_PARAMS.contains(&name), "{} --{name} ({}) names a file the MCP server does not confine", tool.name(), p.help);
+            assert!(PATH_PARAMS.contains(&name) || PATH_LIST_PARAMS.contains(&name) || TOOL_PATH_PARAMS.contains(&(tool.name(), name)), "{} --{name} ({}) names a file the MCP server does not confine", tool.name(), p.help);
         }
     }
 }
@@ -367,4 +367,17 @@ fn the_check_tool_runs_on_a_scope_with_a_scheme() {
     assert_eq!(r["isError"], false, "{r}");
     let r = call_tool(&mut s, "check", json!({ "pages": "no such page" }));
     assert_eq!(r["isError"], true);
+}
+
+/// The check scheme of `check` is a file confined to the root folder unless it is the scheme's JSON.
+#[test]
+fn the_check_scheme_file_is_confined() {
+    let root = std::env::temp_dir().join(format!("oec-mcp-scheme-{}", std::process::id()));
+    std::fs::create_dir_all(&root).unwrap();
+    let outside = std::env::temp_dir().join("oec-scheme-elsewhere.json");
+    let args = |v: Value| v.as_object().unwrap().clone();
+    assert!(confine(&root, "check", &args(json!({ "scheme": outside.display().to_string() }))).is_err());
+    assert!(confine(&root, "check", &args(json!({ "scheme": "{\"disabled\": []}" }))).is_ok());
+    assert!(confine(&root, "report", &args(json!({ "scheme": outside.display().to_string() }))).is_ok(), "a report scheme is a name");
+    let _ = std::fs::remove_dir_all(&root);
 }

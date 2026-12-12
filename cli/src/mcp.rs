@@ -42,6 +42,10 @@ pub fn root_from_env() -> Option<PathBuf> {
 /// Parameters of the tools that name files or folders.
 const PATH_PARAMS: [&str; 12] = ["path", "output", "folder", "database", "target", "template", "macros", "logo", "base", "ours", "theirs", "board"];
 
+/// Parameters of one tool that name a file unless they hold its content (JSON, starting with `{`), where the
+/// same name is no file in other tools (the check scheme of `check`, the report scheme of `report`).
+const TOOL_PATH_PARAMS: [(&str, &str); 1] = [("check", "scheme")];
+
 /// Parameters of the tools that name several files, separated by `;`.
 const PATH_LIST_PARAMS: [&str; 1] = ["files"];
 
@@ -62,7 +66,8 @@ fn path_values<'a>(tool: &str, args: &'a Map<String, Value>) -> Vec<(&'a str, &'
         .filter_map(|(name, value)| Some((name.as_str(), value.as_str()?)))
         .flat_map(|(name, value)| {
             let list = PATH_LIST_PARAMS.contains(&name);
-            let values: Vec<&str> = if list { value.split(';').collect() } else if PATH_PARAMS.contains(&name) { vec![value] } else { Vec::new() };
+            let own = TOOL_PATH_PARAMS.contains(&(tool, name)) && !value.trim_start().starts_with('{');
+            let values: Vec<&str> = if list { value.split(';').collect() } else if PATH_PARAMS.contains(&name) || own { vec![value] } else { Vec::new() };
             values.into_iter().map(move |v| (name, v.trim()))
         })
         // Built-in templates are names, not files.
