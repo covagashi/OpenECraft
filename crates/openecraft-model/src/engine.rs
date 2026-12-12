@@ -141,7 +141,7 @@ impl Engine {
     }
 
     /// Joins the newest undo step of `client` into the one before it, so that undo takes
-    /// both back at once (a change that follows from the last one, `History::amend`).
+    /// both back at once (a change that follows from the last one, `History::join_last`).
     pub fn join_last(&mut self, client: ClientId) {
         if let Some(stack) = self.undo.get_mut(&client).filter(|s| s.len() > 1) {
             let last = stack.pop().expect("two steps");
@@ -163,6 +163,16 @@ impl Engine {
 
     pub fn can_redo(&self, client: ClientId) -> bool {
         self.redo.get(&client).is_some_and(|s| !s.is_empty())
+    }
+
+    /// The step [`Engine::undo`] of `client` takes back next.
+    pub fn next_undo(&self, client: ClientId) -> Option<&Txn> {
+        self.undo.get(&client).and_then(|s| s.last())
+    }
+
+    /// The step [`Engine::redo`] of `client` applies next.
+    pub fn next_redo(&self, client: ClientId) -> Option<&Txn> {
+        self.redo.get(&client).and_then(|s| s.last())
     }
 
     /// Takes back the last transaction of `client`; `Ok(None)` when there is none.

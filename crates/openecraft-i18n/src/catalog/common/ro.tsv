@@ -614,7 +614,6 @@ Protective measure	Măsură de protecție
 Pump	Pompă
 Push button, switch	Buton, comutator
 Quantity	Cantitate
-Quantity (default 1)	Cantitate (implicit 1)
 Quantity unit	Unitate de cantitate
 RCD	DDR
 RCD trip current (mA)	Curent de declanșare DDR (mA)
@@ -891,7 +890,6 @@ Weather file (EPW)	Fișier meteo (EPW)
 Weight	Greutate
 Width	Lățime
 Width and height must be greater than 0	Lățimea și înălțimea trebuie să fie mai mari decât 0
-Width in mm	Lățime în mm
 Window	Fereastră
 Wire	Conductor
 Wire colour code {} is used {} times (wires, potentials, wire default)	Codul de culoare a conductorului {} este folosit de {} ori (conductoare, potențiale, implicit)

@@ -68,7 +68,12 @@ diagrams, tables, engineering, electrical engineering, panel layout, rooms, buil
 wiring, wiring, harnesses, integration, languages, library items, structure, regions, properties, configurator, report
 blocks, project management). An area lists its commands in a `CTX_COMMANDS` table of
 `CtxSpec`s (`builtin/<area>.rs`), bodies that run through a `Ctx`; the command line and the MCP server offer them as tools
-next to the session tools of `cli/`. The project checks themselves are registry
+next to the session tools of `cli/`. The tools a front end with an open
+project runs itself, since they need its undo history, its file or the machine (`undo`, `redo`,
+`project_info`, `set_project_info`, `assign_part`, `add_title_block_image`), are defined once in
+`openecraft_api::output::HOSTED`, and what they change in the project is shared; the MCP server
+and the AI assistant of the editor run them on the open project, each change one undo step there, and its
+`find_tools` and `describe_tool` name the tools of the headless server it leaves out, with why. The project checks themselves are registry
 entries of `openecraft_core::checks` (one `Check` per area, with a snake_case name),
 and the registry kinds, parameters and tables are defined in
 `openecraft_core::{ext, params, table}`. A plugin implements `Plugin`:
@@ -135,7 +140,7 @@ everything and runs for every analysis; `reg.check(…).check_reads(&[Area::Page
 (or `Check::reading` of a built-in one) finds the issues through the same `Reader`, and
 `Check::declared` compares a slice of the project instead; their issues are kept in the
 `CheckQueries` of the session's `QueryDb` while what they read and the language do not
-change. `Area::Ends` (the wire ends of the analysis), `Area::Forms`, `Area::Template` and `Area::Info` (the project information) serve
+change. `Area::Ends` (the wire ends of the analysis), `Area::Forms`, `Area::Template`, `Area::Info` (the project information) and `Area::Printing` (the layers and revisions a page is printed with) serve
 reports and checks alike. A read of an area a check did not declare is named by
 `CheckQueries::undeclared`. A registry
 entry is the unit of the query; no front end keeps its own cache beside it. A report of an external plugin declares its reads with `reads` in its entry of `describe`: a list of

@@ -616,7 +616,6 @@ Protective measure	Védelmi intézkedés
 Pump	Szivattyú
 Push button, switch	Nyomógomb, kapcsoló
 Quantity	Mennyiség
-Quantity (default 1)	Mennyiség (alapértelmezés: 1)
 Quantity unit	Mennyiségi egység
 RCD	Áram-védőkapcsoló
 RCD trip current (mA)	Áram-védőkapcsoló kioldóárama (mA)
@@ -894,7 +893,6 @@ Weather file (EPW)	Időjárási fájl (EPW)
 Weight	Tömeg
 Width	Szélesség
 Width and height must be greater than 0	A szélességnek és a magasságnak 0-nál nagyobbnak kell lennie
-Width in mm	Szélesség mm-ben
 Window	Ablak
 Wire	Vezeték
 Wire colour code {} is used {} times (wires, potentials, wire default)	A(z) {} érszínkód {} alkalommal használt (vezetékek, potenciálok, alapértelmezés)

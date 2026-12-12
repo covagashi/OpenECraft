@@ -455,6 +455,22 @@ fn set_title_block_in(prj: &mut Project, a: &Args) -> Result<Value, String> {
     }
 }
 
+/// `add_title_block_image` with `picture`, read by the front end (`None`: the project logo).
+pub fn add_title_block_image(prj: &mut Project, a: &Args, picture: Option<forms::Picture>) -> Result<Value, String> {
+    let num = |k: &str| a.num(k).unwrap_or(0.0);
+    let (x, y, w, h) = (num("x"), num("y"), num("width"), num("height"));
+    if w <= 0.0 || h <= 0.0 {
+        return Err(tr("Width and height must be greater than 0").into());
+    }
+    let name = a.req("title_block");
+    let Some(f) = prj.forms.title_blocks.iter_mut().find(|f| f.name == name) else {
+        return Err(tr_fmt!("No title block of the project named {}", name));
+    };
+    let file = picture.as_ref().map(|p| p.file.name.clone());
+    f.items.push(forms::FormItem::image(openecraft_core::geom::p(x, y), openecraft_core::geom::p(x + w, y + h), picture));
+    Ok(json!({ "title_block": name, "items": f.items.len(), "file": file }))
+}
+
 /// A title block read from a DXF drawing goes in through `set_title_block`, which
 /// checks its name; the answer adds the size of the area and what was left out.
 pub fn title_block_from_dxf(prj: &mut Project, a: &Args) -> Result<Value, String> {

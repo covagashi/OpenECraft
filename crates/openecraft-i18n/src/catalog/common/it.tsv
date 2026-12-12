@@ -614,7 +614,6 @@ Protective measure	Misura di protezione
 Pump	Pompa
 Push button, switch	Pulsante, interruttore
 Quantity	Quantità
-Quantity (default 1)	Quantità (predefinito 1)
 Quantity unit	Unità di quantità
 RCD	Differenziale
 RCD trip current (mA)	Corrente di intervento del differenziale (mA)
@@ -891,7 +890,6 @@ Weather file (EPW)	File meteo (EPW)
 Weight	Peso
 Width	Larghezza
 Width and height must be greater than 0	Larghezza e altezza devono essere maggiori di 0
-Width in mm	Larghezza in mm
 Window	Finestra
 Wire	Conduttore
 Wire colour code {} is used {} times (wires, potentials, wire default)	Il codice colore del conduttore {} è usato {} volte (conduttori, potenziali, predefinito)

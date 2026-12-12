@@ -487,7 +487,15 @@ abierto* inicia un punto de acceso MCP del editor en este equipo
 (`http://127.0.0.1:8767/mcp`, solo para solicitudes con su token; los ajustes muestran las
 líneas de abajo con la dirección y el token ya puestos). Los cambios del agente esperan
 en el panel *Asistente de IA* hasta que usted los permita, salvo que *Ejecutar los cambios
-de los agentes sin preguntar* esté activado; cada uno es un paso de deshacer.
+de los agentes sin preguntar* esté activado; cada uno es un paso de deshacer. El editor ofrece las
+herramientas del proyecto, aquí y a su *Asistente de IA* integrado, también `undo` y `redo` de los
+propios pasos del agente en el historial del editor (nunca por encima de un paso del usuario o de una
+edición aún abierta), `assign_part` (artículos
+del proyecto y del catálogo integrado), `table_get`, `project_info`, `set_project_info` y
+`add_title_block_image`; no lee ni escribe archivos para el agente. Las herramientas que deja al
+servidor sobre un archivo de proyecto (`new_project`, `open_project`, `save_project`, las
+herramientas `parts_…` y `vault_…` y las que leen archivos) las nombran `find_tools` y
+`describe_tool` con el motivo: el proyecto se abre y se guarda en el editor.
 `mcp --attach` pasa los mensajes de un agente que inicia un programa (Claude Desktop) al
 editor; `OPENECRAFT_EDITOR_URL` y `OPENECRAFT_EDITOR_TOKEN` pueden sustituir sus opciones.
 

@@ -683,6 +683,28 @@ fn only_a_command_that_reads_runs_without_a_project() {
     assert!(!p.command("stamp_title").unwrap().needs_project);
 }
 
+/// The readability check is offered by the plugins: two free texts on each other on a page of
+/// the demo give one warning naming both, the demo itself none.
+#[test]
+fn the_readability_check_runs_through_the_plugins() {
+    let p = Plugins::new(Vec::<String>::new());
+    let readability = |prj: &openecraft_core::model::Project| -> Vec<Issue> {
+        let an = Analysis::build(prj);
+        run_checks(p.checks(), prj, &an).into_iter().filter(|i| i.check == "readability").collect()
+    };
+    let mut prj = demo_project();
+    assert_eq!(readability(&prj), Vec::<Issue>::new());
+    let page = prj.pages.iter().position(|pg| pg.kind == openecraft_core::model::PageKind::Schematic).unwrap();
+    for (dx, text) in [(0.0, "First note"), (4.0, "Second note")] {
+        let id = prj.new_id();
+        prj.pages[page].texts.push(openecraft_core::model::TextItem { id, pos: openecraft_core::geom::P { x: 150.0 + dx, y: 240.0 }, text: text.into(), ..Default::default() });
+    }
+    let found = readability(&prj);
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert_eq!(found[0].severity, Severity::Warning);
+    assert_eq!(found[0].message(), "A text of \"Second note\" overlaps a text of \"First note\"");
+}
+
 /// Commands of a plugin that change pages in place (`Registry::command`) and through a context.
 struct PageCommands;
 

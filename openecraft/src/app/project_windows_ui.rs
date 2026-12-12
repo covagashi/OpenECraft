@@ -5,8 +5,11 @@ pub(crate) use openecraft_panes::app::project_windows_ui::*;
 
 /// The mouse is down or a field has the focus in the viewport being drawn. egui keeps
 /// a field's focus when the window loses the system's focus: it counts only meanwhile.
+/// The chat field of the AI assistant edits no project: it keeps the focus while the
+/// assistant works, whose `undo` would otherwise wait for it.
 pub(super) fn viewport_busy(ctx: &egui::Context) -> bool {
-    ctx.input(|i| i.pointer.any_down()) || (ctx.input(|i| i.viewport().focused != Some(false)) && ctx.memory(|m| m.focused().is_some()))
+    let field = ctx.memory(|m| m.focused()).is_some_and(|id| id != super::assistant_ui::chat_input());
+    ctx.input(|i| i.pointer.any_down()) || (ctx.input(|i| i.viewport().focused != Some(false)) && field)
 }
 
 impl App {

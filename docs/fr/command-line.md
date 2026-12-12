@@ -494,7 +494,15 @@ point d'accès MCP de l'éditeur sur cet ordinateur (`http://127.0.0.1:8767/mcp`
 pour les requêtes avec son jeton ; les paramètres affichent les lignes ci-dessous avec
 l'adresse et le jeton renseignés). Les modifications de l'agent attendent dans le volet
 *Assistant IA* que vous les autorisiez, sauf si *Exécuter les modifications des agents
-sans demander* est activé ; chacune est une étape d'annulation. `mcp --attach` transmet
+sans demander* est activé ; chacune est une étape d'annulation. L'éditeur propose
+les outils du projet, ici et à son *Assistant IA* intégré, aussi `undo` et `redo` des propres étapes
+de l'agent dans l'historique de l'éditeur (jamais par-dessus une étape de l'utilisateur ou une
+modification encore ouverte), `assign_part` (articles du
+projet et du catalogue intégré), `table_get`, `project_info`, `set_project_info` et
+`add_title_block_image` ; il ne lit et n'écrit aucun fichier pour l'agent. Les outils qu'il laisse
+au serveur sur un fichier de projet (`new_project`, `open_project`, `save_project`, les outils
+`parts_…` et `vault_…` et ceux qui lisent des fichiers) sont nommés par `find_tools` et
+`describe_tool` avec la raison : le projet s'ouvre et s'enregistre dans l'éditeur. `mcp --attach` transmet
 les messages d'un agent qui lance un programme (Claude Desktop) à l'éditeur ;
 `OPENECRAFT_EDITOR_URL` et `OPENECRAFT_EDITOR_TOKEN` peuvent remplacer ses options.
 

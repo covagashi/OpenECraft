@@ -34,7 +34,7 @@ fn closing_waits_off_thread_and_restores_the_final_snapshot() {
         blocked.recv().unwrap();
         old.store("project", openecraft_core::archive::pack(&Project::default()).into_bytes());
     }));
-    session.prj.legacy_mut().info.name = "final edits".into();
+    session.prj.test_edit().info.name = "final edits".into();
     let mut parts = PartsDb::default();
     parts.parts.push(openecraft_parts::Part { number: "final part".into(), ..Default::default() });
     let mut macros = MacroLibrary::default();
@@ -108,7 +108,7 @@ fn committed_folder(tag: &str) -> (std::path::PathBuf, Session) {
         session.cache_writer = Some(cache::Writer::held());
         for edit in [" (first)", " (second)"] {
             let page = session.page;
-            session.prj.legacy_mut().pages[page].name.push_str(edit);
+            session.prj.test_edit().pages[page].name.push_str(edit);
             session.commit(true);
         }
         assert!(session.closing_cache_write().is_some(), "the second commit is due");

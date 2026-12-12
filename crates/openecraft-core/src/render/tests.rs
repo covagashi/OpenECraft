@@ -154,7 +154,7 @@ fn placed_wire_labels_render_live_values_despite_hidden_automatic_labels_after_r
         prj.pages[0].wires[0].core=value.into();
         prj=Project::from_json(&prj.to_json()).unwrap();
         let an=Analysis::build(&prj);let mut draw=Rec::default();
-        draw_wire_labels(&mut draw,&prj,&an,0,&core_labels_with_index(&prj,&an.index,0));
+        draw_wire_labels(&mut draw,&prj,(&an.netlist,&an.open),0,&core_labels_with_index(&prj,&an.index,0));
         if value.is_empty() {assert!(draw.styled.is_empty());}
         else {
             assert_eq!(draw.styled.len(),1);
@@ -227,13 +227,13 @@ fn separately_annotated_wires_keep_properties_without_duplicate_labels() {
     let prj = Project::from_json(&prj.to_json()).unwrap();
     let analysis = Analysis::build(&prj);
     let mut hidden = Rec::default();
-    draw_wire_labels(&mut hidden, &prj, &analysis, 0, &core_labels_with_index(&prj, &analysis.index, 0));
+    draw_wire_labels(&mut hidden, &prj, (&analysis.netlist, &analysis.open), 0, &core_labels_with_index(&prj, &analysis.index, 0));
     assert!(hidden.texts.is_empty() && hidden.lines.is_empty());
     assert_eq!(prj.pages[0].wires[0].number, "101");
     let mut visible = prj.clone();
     visible.pages[0].wires[0].hide_labels = false;
     let mut draw = Rec::default();
-    draw_wire_labels(&mut draw, &visible, &analysis, 0, &core_labels_with_index(&visible, &analysis.index, 0));
+    draw_wire_labels(&mut draw, &visible, (&analysis.netlist, &analysis.open), 0, &core_labels_with_index(&visible, &analysis.index, 0));
     assert!(draw.texts.iter().any(|(_,text,_,_)| text == "101"));
     assert!(draw.texts.iter().any(|(_,text,_,_)| text == "-W1"));
     assert!(draw.texts.iter().any(|(_,text,_,_)| text == "BN"));
@@ -848,6 +848,39 @@ fn adjacent_functions_of_one_device_show_the_tag_once() {
     let mut d = Rec::default();
     draw_page(&mut d, &prj, &an.index, &an, 0, &Opts::default());
     assert_eq!(d.texts.iter().filter(|t| t.1 == "-F1").count(), 2);
+}
+
+#[test]
+fn adjacent_functions_of_one_device_show_their_cross_references_once() {
+    // The poles of a surge protective device whose signalling contact is on page 2.
+    let mut prj = Project::default();
+    for (i, x) in [140.0, 148.0, 156.0, 164.0].into_iter().enumerate() {
+        prj.pages[0].symbols.push(spd(10 + i as u64, x, "-F1", if i == 0 { "Surge protection" } else { "" }));
+    }
+    let id = prj.new_id();
+    prj.pages.push(Page::new(id, "2", "", PageKind::Schematic));
+    prj.pages[1].symbols.push(SymbolInst { id: 20, sym: "co".into(), pos: p(100.0, 100.0), tag: "-F1".into(), pins: vec!["11".into(), "12".into(), "14".into()], ..Default::default() });
+    let an = Analysis::build(&prj);
+    let mut d = Rec::default();
+    draw_page(&mut d, &prj, &an.index, &an, 0, &Opts::default());
+    let refs: Vec<f32> = d.texts.iter().filter(|t| t.1.starts_with("/2")).map(|t| t.0.x).collect();
+    assert_eq!(refs.len(), 1, "{refs:?}");
+}
+
+#[test]
+fn a_main_function_beside_an_auxiliary_one_keeps_its_cross_references() {
+    // -Q1: an auxiliary contact left of its main function, two more contacts on page 2.
+    let mut prj = Project::default();
+    let at = |id, sym: &str, x| SymbolInst { id, sym: sym.into(), pos: p(x, 180.0), tag: "-Q1".into(), ..Default::default() };
+    prj.pages[0].symbols.extend([at(10, "no", 150.0), at(11, "cb1", 160.0)]);
+    let id = prj.new_id();
+    prj.pages.push(Page::new(id, "2", "", PageKind::Schematic));
+    prj.pages[1].symbols.extend([at(20, "no", 100.0), at(21, "no", 200.0)]);
+    let an = Analysis::build(&prj);
+    let mut d = Rec::default();
+    draw_page(&mut d, &prj, &an.index, &an, 0, &Opts::default());
+    let refs: Vec<&str> = d.texts.iter().filter(|t| t.1.starts_with("/2")).map(|t| t.1.as_str()).collect();
+    assert!(!refs.is_empty(), "the main function shows the contacts on page 2: {:?}", d.texts);
 }
 
 #[test]
@@ -1979,7 +2012,7 @@ fn resulting_labels_fall_back_to_the_values_of_the_wire() {
     draw_wire_labels(
         &mut draw,
         &prj,
-        &an,
+        (&an.netlist, &an.open),
         0,
         &core_labels_with_index(&prj, &an.index, 0),
     );

@@ -8,7 +8,6 @@ A template needs a name	Шаблону нужно имя
 Access token for changes	Маркер доступа для изменений
 Access token of a Vault session or an Autodesk account instead of user and password	Маркер доступа сеанса Vault или учётной записи Autodesk вместо пользователя и пароля
 Address of the Vault server, e.g. https://vault.example.com	Адрес сервера Vault, например https://vault.example.com
-Adds an image (e.g. the company logo) to a title block of the project; without a file it shows the project logo	Добавляет изображение (например, логотип компании) в основную надпись проекта; без файла показывается логотип проекта
 Adds the definitions and schemes of a property library file to the project	Добавляет в проект определения и схемы из файла библиотеки свойств
 Agree that a project of an older file format is written over in the current one; the original is kept beside it	Согласиться на перезапись проекта устаревшего формата файла в текущем формате; оригинал сохраняется рядом
 Agree to write over a project of an older file format at path; the original is kept beside it	Согласиться на перезапись проекта устаревшего формата файла в path; оригинал сохраняется рядом
@@ -22,7 +21,6 @@ Applies a CSV exported with table_get (and changed in a spreadsheet): the change
 Applies a structure template: the aspects of the pages, its identifiers and the codes of its page aspects (document kinds)	Применяет шаблон структуры: аспекты листов, его идентификаторы и коды его аспектов листа (виды документов)
 Approves a user who registered on the parts server, so that they can sign in (administrators only)	Одобряет пользователя, зарегистрировавшегося на сервере изделий, чтобы он мог войти (только администраторы)
 Archive file (.oecz)	Файл архива (.oecz)
-Assigns a part to a device (from the project, the built-in catalog or the parts server)	Назначает изделие устройству (из проекта, встроенного каталога или сервера изделий)
 Author of comments without one (default: the user name)	Автор комментариев без автора (по умолчанию: имя пользователя)
 AutomationML file	Файл AutomationML
 Before a merge of a project folder or split project in git, after git fetch or after a pull that stopped on the client file and was aborted: when the other side took the client number of this working copy too (two copies that took it before either pushed), this copy takes a new number and renumbers its objects that were not pushed (that the merge base with the revision given does not have: objects pushed only to another branch are renumbered too), with every reference to them; commit the changed files, then merge (git pull --no-rebase: a rebase replays the commits from before the renumbering)	Перед слиянием папки проекта или разделённого проекта в git, после git fetch или после pull, остановившегося на файле клиента и прерванного: если другая сторона тоже взяла номер клиента этой рабочей копии (две копии взяли его до чьего-либо push), эта копия берёт новый номер и перенумеровывает свои неотправленные объекты (которых нет в базе слияния с указанной ревизией: объекты, отправленные только в другую ветку, тоже перенумеровываются) со всеми ссылками на них; сделайте коммит изменённых файлов, затем слияние (git pull --no-rebase: rebase повторяет коммиты, сделанные до перенумерации)
@@ -34,7 +32,6 @@ CSV, JSON, BMEcat, EPLAN XML or EDZ file	Файл CSV, JSON, BMEcat, EPLAN XML �
 CSV, JSON, BMEcat, EPLAN XML, EDZ or ZIP file	Файл CSV, JSON, BMEcat, EPLAN XML, EDZ или ZIP
 Cannot run git: {}	Не удаётся запустить git: {}
 Catalog data; without id it is derived from the name	Данные каталога; без ID он формируется из имени
-Changes project properties	Изменяет свойства проекта
 Changes project properties in many project files at once (fields name, description, company, creator, date, revision or project properties)	Изменяет свойства проекта сразу во многих файлах проектов (поля name, description, company, creator, date, revision или свойства проекта)
 Changes the number of a part on the parts server	Изменяет номер изделия на сервере изделий
 Check scheme file (JSON)	Файл схемы проверки (JSON)
@@ -57,7 +54,6 @@ Creates or changes a report block (report pages generated together, e.g. one ter
 Creates or changes a user of the parts server (administrators only)	Создаёт или изменяет пользователя сервера изделий (только администраторы)
 Creates or replaces a part on the parts server (same JSON as parts_get; missing fields are empty)	Создаёт или заменяет изделие на сервере изделий (тот же JSON, что и в parts_get; отсутствующие поля пусты)
 Creates or replaces a report scheme	Создаёт или заменяет схему отчёта
-Creator	Создатель
 DWG file	Файл DWG
 DXF file	Файл DXF
 Datasheet, Image, Manual, Certificate, Drawing, Model3d, Photometry, Macro or Other (default: by file name)	Datasheet, Image, Manual, Certificate, Drawing, Model3d, Photometry, Macro или Other (по умолчанию: по имени файла)
@@ -116,7 +112,6 @@ Gives a part of the project the light distribution of its manufacturer from an E
 Gives a user or group a role on a manufacturer (scope) of the parts server, with deny takes its rights away, with revoke removes grants (administrators only)	Назначает пользователю или группе роль для производителя (области) сервера изделий, с deny отнимает её права, с revoke удаляет назначения (только администраторы)
 Gives the plot the year of weather of a weather file (EPW) for the daylight of the rooms over a year (calculate_daylight_year); gives the daylight of the plot as set_weather does	Задаёт участку год погоды из файла погоды (EPW) для дневного света помещений за год (calculate_daylight_year); задаёт дневной свет участка, как это делает set_weather
 Groups to generate, wildcards allowed (-X*, -W1); empty: all	Создаваемые группы, подстановочные знаки разрешены (-X*, -W1); пусто: все
-Height in mm; the image keeps its aspect ratio inside	Высота в мм; изображение сохраняет внутри свои пропорции
 History entries kept per part (default: the setting of the server)	Число записей истории, сохраняемых для изделия (по умолчанию: настройка сервера)
 Id of a file (file_id of vault_browse) that gets a new version	ID файла (file_id из vault_browse), который получает новую версию
 Id of the file version (version_id of vault_browse)	ID версии файла (version_id из vault_browse)
@@ -137,7 +132,6 @@ Keep the file checked out after the check-in	Оставить файл извл�
 Kind of server: OpenECraft (parts server) or Eplan (EPLAN Data Portal: searching and reading only, the token is the personal access token of the EPLAN account)	Тип сервера: OpenECraft (сервер изделий) или Eplan (EPLAN Data Portal: только поиск и чтение, маркер – персональный маркер доступа учётной записи EPLAN)
 LDT or IES file	Файл LDT или IES
 Language of the export (a project language)	Язык экспорта (язык проекта)
-Left edge in mm from the left of the title block area	Левый край в мм от левой границы области основной надписи
 Library file	Файл библиотеки
 Lifecycle: Active, PhaseOut or Discontinued	Жизненный цикл: Active, PhaseOut или Discontinued
 Lists the built-in structure templates	Выводит список встроенных шаблонов структуры
@@ -206,8 +200,6 @@ Output file	Выходной файл
 Output file (JSON)	Выходной файл (JSON)
 Outputs report pages as fixed pages into another project file; pages output from this project before are replaced	Выводит листы отчётов как постоянные листы в другой файл проекта; листы, ранее выведенные из этого проекта, заменяются
 PDF file with comments	Файл PDF с комментариями
-PNG or JPEG file kept in the title block (default: the project logo)	Файл PNG или JPEG, хранящийся в основной надписи (по умолчанию: логотип проекта)
-PNG or JPEG file of the project logo (cover page, title blocks); empty removes it	Файл PNG или JPEG логотипа проекта (титульный лист, основные надписи); пустое значение удаляет его
 Page after which the copies are inserted (default: at the end)	Лист, после которого вставляются копии (по умолчанию: в конце)
 Page of the export	Лист экспорта
 Page {} has no embedded document	У листа {} нет встроенного документа
@@ -237,7 +229,6 @@ Project folder, its .oecproj file or the index of a split project (.oecp)	Пап
 Project folder, its .oecproj file or the index of a split project (.oecp): all its files	Папка проекта, её файл .oecproj или индекс разделённого проекта (.oecp): все его файлы
 Properties to remove, separated by ','	Удаляемые свойства через ','
 Properties to rename (old name: new name)	Переименовываемые свойства (старое имя: новое имя)
-Property {} needs a text or a number	Свойству {} нужен текст или число
 Puts a DXF or DWG drawing of another trade under a page or a level as a reference drawing: linked to the file, kept as an embedded copy, placed by the drawing's origin at the page's scale	Помещает чертёж DXF или DWG другой специальности под страницу или уровень как опорный чертёж: связан с файлом, хранится как встроенная копия, размещается по началу координат чертежа в масштабе страницы
 Puts the project, an export, a connector export or a local file into the vault; a file of the same name in the folder gets a new version (checked out and in), otherwise the file is added	Помещает проект, экспорт, экспорт коннектора или локальный файл в хранилище; одноимённый файл в папке получает новую версию (извлекается и возвращается), иначе файл добавляется
 Reader, Manufacturer, Editor or Admin	Reader, Manufacturer, Editor или Admin
@@ -245,11 +236,9 @@ Reads a file of another system (CSV, JSON, a KiCad netlist or a FreeCAD document
 Reads the linked files of reference drawings again: their drawing is replaced, the placement and the layers switched stay	Заново читает связанные файлы опорных чертежей: их чертёж заменяется, размещение и переключённые слои сохраняются
 Reads the project files and archives of a folder (and its subfolders) into the project database	Считывает файлы проектов и архивы папки (и её вложенных папок) в базу данных проектов
 Reads translations from CSV: first column the source line, one column per language code	Считывает переводы из CSV: первый столбец – исходная строка, по одному столбцу на код языка
-Redoes the last undone change	Повторяет последнее отменённое изменение
 Reference drawing: its id, or its name if no other has it (default: all)	Опорный чертёж: его id или его имя, если его нет у другого (по умолчанию: все)
 Remove history entries older than this many days; the newest entry of a part stays (default: the setting of the server)	Удалить записи истории старше этого числа дней; последняя запись изделия остаётся (по умолчанию: настройка сервера)
 Remove the grants of the user or group (only of this role and scope, if given)	Удалить назначения пользователя или группы (только для этой роли и области, если указаны)
-Remove the parts assigned so far	Удалить ранее назначенные изделия
 Removes a file from a part on the parts server	Удаляет файл изделия на сервере изделий
 Removes a macro, or one of its further variants, from a macro library file	Удаляет макрос или один из его дополнительных вариантов из файла библиотеки макросов
 Removes the sign-in with Cloudflare Access saved for the parts server	Удаляет вход через Cloudflare Access, сохранённый для сервера деталей
@@ -280,11 +269,9 @@ Sets a setting for every project on this computer: in the settings file of the u
 Sets the parts server (URL and access token, or user and password) and shows its state	Задаёт сервер изделий (URL и маркер доступа или пользователь и пароль) и показывает его состояние
 Settings scheme file (JSON)	Файл схемы настроек (JSON)
 Shows a file of a project folder or split project with the name of every object ID after it (device and cable tag, page name, wire number, structure identifier)	Показывает файл папки проекта или разделённого проекта с именем после каждого ID объекта (обозначение устройства и кабеля, имя листа, номер провода, обозначение структуры)
-Shows a table (devices, connections, terminals, cables, plugs, PLC, pages or parts) with its rows; the key of a row is used to change it	Показывает таблицу (устройства, соединения, клеммы, кабели, штекеры, ПЛК, листы или изделия) с её строками; ключ строки служит для её изменения
 Shows the changes of a part on the parts server, or the part as of one change	Показывает изменения изделия на сервере изделий или изделие в состоянии на момент изменения
 Shows the favorites of the signed in user, optionally adding or removing a part	Показывает избранное вошедшего пользователя и при необходимости добавляет или удаляет изделие
 Shows the manifest of a project archive	Показывает манифест архива проекта
-Shows the project properties, file, number of pages and devices and the check result	Показывает свойства проекта, файл, число листов и устройств, а также результат проверки
 Shows the roles, grants and directories of the parts server, optionally setting the role of anonymous requests (administrators only)	Показывает роли, назначения и службы каталогов сервера изделий и при необходимости задаёт роль анонимных запросов (только администраторы)
 Shows whether users may register themselves on the parts server (as readers), optionally opening or closing the registration (administrators only)	Показывает, могут ли пользователи сами регистрироваться на сервере изделий (как читатели), и при необходимости открывает или закрывает регистрацию (только администраторы)
 Sign in in the web browser: {}	Войдите в веб-браузере: {}
@@ -321,22 +308,17 @@ The state of the running simulation: devices with voltage, current and power, po
 The value; empty removes the value of the level	Значение; пустое удаляет значение уровня
 This command needs a project: --project <file>	Этой команде нужен проект: --project <файл>
 This computer keeps no record of its working copies	Этот компьютер не ведёт записи своих рабочих копий
-Title block of the project (list_title_blocks)	Основная надпись проекта (list_title_blocks)
-Top edge in mm from the top of the title block area	Верхний край в мм от верхней границы области основной надписи
 Trims the history of all parts on the parts server, removes the files nothing uses any more and compacts the database (administrators only)	Сокращает историю всех изделий на сервере изделий, удаляет больше не используемые файлы и сжимает базу данных (только администраторы)
-Undoes the last change	Отменяет последнее изменение
 Unknown command: {}. Run openecraft-cli help for a list.	Неизвестная команда: {}. Список команд: openecraft-cli help.
 Unknown example {}: see list_examples	Неизвестный пример {}: см. list_examples
 Unknown format {}: give oec, oecp or oecz	Неизвестный формат {}: укажите oec, oecp или oecz
 Unknown letter code scheme: {}	Неизвестная система буквенных кодов: {}
-Unknown part {} (parts server: {})	Неизвестное изделие {} (сервер изделий: {})
 Unknown plugin: {}	Неизвестный плагин: {}
 Unknown structure template: {}	Неизвестный шаблон структуры: {}
 Unknown template {}: give a built-in one ({}) or a project file	Неизвестный шаблон {}: укажите встроенный ({}) или файл проекта
 Unknown {}: {} (possible: {})	Неизвестное значение {}: {} (допустимо: {})
 Upgrade a project of an older file format to the current one; the original is kept as <file>.format<N>.bak	Преобразовать проект устаревшего формата файла в текущий; оригинал сохраняется как <file>.format<N>.bak
 Usage: openecraft-cli [--project <file>] [--server <url>] [--token <token>] [--lang <code>] [--plugins <folder>] <command> [--<parameter> <value>]…\n\nopenecraft-cli mcp        runs a Model Context Protocol server on stdin / stdout\nopenecraft-cli <command> --help   shows the parameters of a command\n\nCommands:\n	Использование: openecraft-cli [--project <файл>] [--server <url>] [--token <маркер>] [--lang <код>] [--plugins <папка>] <команда> [--<параметр> <значение>]…\n\nopenecraft-cli mcp        запускает сервер Model Context Protocol на stdin / stdout\nopenecraft-cli <команда> --help   показывает параметры команды\n\nКоманды:\n
-User defined properties (name: value; an empty value removes it)	Пользовательские свойства (имя: значение; пустое значение удаляет свойство)
 User name to sign in with	Имя пользователя для входа
 User or group name (wildcards; directory groups as directory:group)	Имя пользователя или группы (подстановочные знаки; группы службы каталогов в виде каталог:группа)
 Values of the parameters (name: value); the others keep their default	Значения параметров (имя: значение); остальные сохраняют значение по умолчанию
@@ -349,7 +331,6 @@ What to write: oec (project file), oecp (split project in a folder of its own) o
 What to write: oec (project file), oecproj (project folder in a folder of its own), oecp (split project in a folder of its own) or oecz (archive); default: by the extension of the output	Что записывается: oec (файл проекта), oecproj (папка проекта в собственной папке), oecp (разделённый проект в собственной папке) или oecz (архив); по умолчанию: по расширению выходного файла
 Who creates the project (Created by)	Кто создаёт проект (Создал)
 Works out the values of a project template for the given parameters (rated current, setting ranges, parts) without starting a project	Вычисляет значения шаблона проекта для заданных параметров (номинальный ток, диапазоны уставок, изделия), не создавая проект
-Write the table as CSV to this file	Записать таблицу в этот файл в формате CSV
 Writes nothing: lists the files that are not in the canonical form and fails if there are any	Ничего не записывает: перечисляет файлы не в канонической форме и завершается с ошибкой, если они есть
 Writes the check scheme of the project (checks switched off, message levels) to a file	Записывает схему проверки проекта (отключённые проверки, уровни сообщений) в файл
 Writes the embedded file of a document page	Записывает встроенный файл листа документа

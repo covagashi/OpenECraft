@@ -8,7 +8,6 @@ A template needs a name	Mallilla on oltava nimi
 Access token for changes	Käyttöoikeustokeni muutoksia varten
 Access token of a Vault session or an Autodesk account instead of user and password	Vault-istunnon tai Autodesk-tilin käyttöoikeustokeni käyttäjän ja salasanan sijaan
 Address of the Vault server, e.g. https://vault.example.com	Vault-palvelimen osoite, esim. https://vault.example.com
-Adds an image (e.g. the company logo) to a title block of the project; without a file it shows the project logo	Lisää kuvan (esim. yrityksen logon) projektin nimiöön; ilman tiedostoa se näyttää projektin logon
 Adds the definitions and schemes of a property library file to the project	Lisää ominaisuuskirjastotiedoston määrittelyt ja skeemat projektiin
 Agree that a project of an older file format is written over in the current one; the original is kept beside it	Hyväksy, että vanhemman tiedostomuodon projekti korvataan nykyisessä muodossa; alkuperäinen säilyy sen vieressä
 Agree to write over a project of an older file format at path; the original is kept beside it	Hyväksy, että sijainnin path vanhemman tiedostomuodon projekti korvataan; alkuperäinen säilyy sen vieressä
@@ -22,7 +21,6 @@ Applies a CSV exported with table_get (and changed in a spreadsheet): the change
 Applies a structure template: the aspects of the pages, its identifiers and the codes of its page aspects (document kinds)	Käyttää rakennemallia: sivujen aspektit, sen tunnukset ja sen sivuaspektien koodit (dokumenttilajit)
 Approves a user who registered on the parts server, so that they can sign in (administrators only)	Hyväksyy osapalvelimelle rekisteröityneen käyttäjän, jotta hän voi kirjautua (vain järjestelmänvalvojat)
 Archive file (.oecz)	Arkistotiedosto (.oecz)
-Assigns a part to a device (from the project, the built-in catalog or the parts server)	Määrittää osan laitteelle (projektista, sisäisestä luettelosta tai osapalvelimelta)
 Author of comments without one (default: the user name)	Niiden kommenttien tekijä, joilta tekijä puuttuu (oletus: käyttäjänimi)
 AutomationML file	AutomationML-tiedosto
 Before a merge of a project folder or split project in git, after git fetch or after a pull that stopped on the client file and was aborted: when the other side took the client number of this working copy too (two copies that took it before either pushed), this copy takes a new number and renumbers its objects that were not pushed (that the merge base with the revision given does not have: objects pushed only to another branch are renumbered too), with every reference to them; commit the changed files, then merge (git pull --no-rebase: a rebase replays the commits from before the renumbering)	Ennen projektikansion tai jaetun projektin yhdistämistä gitissä, git fetchin jälkeen tai asiakastiedostoon pysähtyneen ja keskeytetyn pullin jälkeen: jos toinen puoli otti myös tämän työkopion asiakasnumeron (kaksi kopiota otti sen ennen kuin kumpikaan lähetti), kopio ottaa uuden numeron ja numeroi uudelleen lähettämättömät objektinsa (joita yhdistämiskannassa annetun revision kanssa ei ole: vain toiseen haaraan lähetetyt objektit numeroidaan myös uudelleen) kaikkine viittauksineen; tee commit muuttuneista tiedostoista ja yhdistä sitten (git pull --no-rebase: rebase toistaa uudelleennumerointia edeltävät commitit)
@@ -34,7 +32,6 @@ CSV, JSON, BMEcat, EPLAN XML or EDZ file	CSV-, JSON-, BMEcat-, EPLAN XML- tai ED
 CSV, JSON, BMEcat, EPLAN XML, EDZ or ZIP file	CSV-, JSON-, BMEcat-, EPLAN XML-, EDZ- tai ZIP-tiedosto
 Cannot run git: {}	gitiä ei voi suorittaa: {}
 Catalog data; without id it is derived from the name	Luettelon tiedot; ilman ID:tä se muodostetaan nimestä
-Changes project properties	Muuttaa projektin ominaisuuksia
 Changes project properties in many project files at once (fields name, description, company, creator, date, revision or project properties)	Muuttaa projektin ominaisuuksia monessa projektitiedostossa kerralla (kentät name, description, company, creator, date, revision tai projektiominaisuudet)
 Changes the number of a part on the parts server	Muuttaa osan numeron osapalvelimella
 Check scheme file (JSON)	Tarkistusskeematiedosto (JSON)
@@ -57,7 +54,6 @@ Creates or changes a report block (report pages generated together, e.g. one ter
 Creates or changes a user of the parts server (administrators only)	Luo tai muuttaa osapalvelimen käyttäjän (vain järjestelmänvalvojat)
 Creates or replaces a part on the parts server (same JSON as parts_get; missing fields are empty)	Luo tai korvaa osan osapalvelimella (sama JSON kuin parts_get; puuttuvat kentät ovat tyhjiä)
 Creates or replaces a report scheme	Luo tai korvaa raporttimallin
-Creator	Laatija
 DWG file	DWG-tiedosto
 DXF file	DXF-tiedosto
 Datasheet, Image, Manual, Certificate, Drawing, Model3d, Photometry, Macro or Other (default: by file name)	Datasheet, Image, Manual, Certificate, Drawing, Model3d, Photometry, Macro tai Other (oletus: tiedostonimen mukaan)
@@ -116,7 +112,6 @@ Gives a part of the project the light distribution of its manufacturer from an E
 Gives a user or group a role on a manufacturer (scope) of the parts server, with deny takes its rights away, with revoke removes grants (administrators only)	Antaa käyttäjälle tai ryhmälle roolin osapalvelimen valmistajaan (laajuus), valinnalla deny poistaa sen oikeudet, valinnalla revoke poistaa myönnöt (vain järjestelmänvalvojat)
 Gives the plot the year of weather of a weather file (EPW) for the daylight of the rooms over a year (calculate_daylight_year); gives the daylight of the plot as set_weather does	Antaa tontille säätiedoston (EPW) säävuoden tilojen päivänvaloa varten vuoden aikana (calculate_daylight_year); antaa tontin päivänvalon kuten set_weather
 Groups to generate, wildcards allowed (-X*, -W1); empty: all	Luotavat ryhmät, jokerimerkit sallittu (-X*, -W1); tyhjä: kaikki
-Height in mm; the image keeps its aspect ratio inside	Korkeus millimetreinä; kuva säilyttää sen sisällä kuvasuhteensa
 History entries kept per part (default: the setting of the server)	Osaa kohden säilytettävät historiamerkinnät (oletus: palvelimen asetus)
 Id of a file (file_id of vault_browse) that gets a new version	Sen tiedoston ID (vault_browse-komennon file_id), joka saa uuden version
 Id of the file version (version_id of vault_browse)	Tiedostoversion ID (vault_browse-komennon version_id)
@@ -137,7 +132,6 @@ Keep the file checked out after the check-in	Pidä tiedosto uloskirjattuna sisä
 Kind of server: OpenECraft (parts server) or Eplan (EPLAN Data Portal: searching and reading only, the token is the personal access token of the EPLAN account)	Palvelimen laji: OpenECraft (osapalvelin) tai Eplan (EPLAN Data Portal: vain haku ja lukeminen, tokeni on EPLAN-tilin henkilökohtainen käyttöoikeustokeni)
 LDT or IES file	LDT- tai IES-tiedosto
 Language of the export (a project language)	Viennin kieli (projektin kieli)
-Left edge in mm from the left of the title block area	Vasen reuna millimetreinä nimiöalueen vasemmasta reunasta
 Library file	Kirjastotiedosto
 Lifecycle: Active, PhaseOut or Discontinued	Elinkaari: Active, PhaseOut tai Discontinued
 Lists the built-in structure templates	Luettelee sisäiset rakennemallit
@@ -206,8 +200,6 @@ Output file	Tulostiedosto
 Output file (JSON)	Tulostetiedosto (JSON)
 Outputs report pages as fixed pages into another project file; pages output from this project before are replaced	Tulostaa raporttisivut kiinteinä sivuina toiseen projektitiedostoon; tästä projektista aiemmin tulostetut sivut korvataan
 PDF file with comments	PDF-tiedosto kommentteineen
-PNG or JPEG file kept in the title block (default: the project logo)	Nimiöön tallennettava PNG- tai JPEG-tiedosto (oletus: projektin logo)
-PNG or JPEG file of the project logo (cover page, title blocks); empty removes it	Projektin logon PNG- tai JPEG-tiedosto (kansilehti, nimiöt); tyhjä poistaa sen
 Page after which the copies are inserted (default: at the end)	Sivu, jonka jälkeen kopiot lisätään (oletus: loppuun)
 Page of the export	Viennin sivu
 Page {} has no embedded document	Sivulla {} ei ole upotettua dokumenttia
@@ -237,7 +229,6 @@ Project folder, its .oecproj file or the index of a split project (.oecp)	Projek
 Project folder, its .oecproj file or the index of a split project (.oecp): all its files	Projektikansio, sen .oecproj-tiedosto tai jaetun projektin hakemisto (.oecp): kaikki sen tiedostot
 Properties to remove, separated by ','	Poistettavat ominaisuudet merkillä ',' erotettuina
 Properties to rename (old name: new name)	Uudelleennimettävät ominaisuudet (vanha nimi: uusi nimi)
-Property {} needs a text or a number	Ominaisuus {} vaatii tekstin tai luvun
 Puts a DXF or DWG drawing of another trade under a page or a level as a reference drawing: linked to the file, kept as an embedded copy, placed by the drawing's origin at the page's scale	Sijoittaa toisen alan DXF- tai DWG-piirustuksen sivun tai kerroksen alle viitepiirustuksena: linkitetty tiedostoon, tallennettu upotettuna kopiona, sijoitettu piirustuksen origon mukaan sivun mittakaavassa
 Puts the project, an export, a connector export or a local file into the vault; a file of the same name in the folder gets a new version (checked out and in), otherwise the file is added	Tallentaa projektin, viennin, konnektoriviennin tai paikallisen tiedoston Vaultiin; kansiossa oleva samanniminen tiedosto saa uuden version (kirjataan ulos ja sisään), muuten tiedosto lisätään
 Reader, Manufacturer, Editor or Admin	Reader, Manufacturer, Editor tai Admin
@@ -245,11 +236,9 @@ Reads a file of another system (CSV, JSON, a KiCad netlist or a FreeCAD document
 Reads the linked files of reference drawings again: their drawing is replaced, the placement and the layers switched stay	Lukee viitepiirustusten linkitetyt tiedostot uudelleen: niiden piirustus korvataan, sijoitus ja vaihdetut tasot säilyvät
 Reads the project files and archives of a folder (and its subfolders) into the project database	Lukee kansion (ja sen alikansioiden) projektitiedostot ja arkistot projektitietokantaan
 Reads translations from CSV: first column the source line, one column per language code	Lukee käännökset CSV:stä: ensimmäinen sarake on lähderivi, yksi sarake kielikoodia kohden
-Redoes the last undone change	Tekee uudelleen viimeksi kumotun muutoksen
 Reference drawing: its id, or its name if no other has it (default: all)	Viitepiirustus: sen id tai sen nimi, jos millään toisella ei ole sitä (oletus: kaikki)
 Remove history entries older than this many days; the newest entry of a part stays (default: the setting of the server)	Poista näin monta päivää vanhemmat historiamerkinnät; osan uusin merkintä säilyy (oletus: palvelimen asetus)
 Remove the grants of the user or group (only of this role and scope, if given)	Poista käyttäjän tai ryhmän myönnöt (vain tämän roolin ja laajuuden, jos annettu)
-Remove the parts assigned so far	Poista tähän mennessä määritetyt osat
 Removes a file from a part on the parts server	Poistaa tiedoston osasta osapalvelimella
 Removes a macro, or one of its further variants, from a macro library file	Poistaa makron tai yhden sen lisämuunnelmista makrokirjastotiedostosta
 Removes the sign-in with Cloudflare Access saved for the parts server	Poistaa osapalvelimelle tallennetun Cloudflare Access-kirjautumisen
@@ -280,11 +269,9 @@ Sets a setting for every project on this computer: in the settings file of the u
 Sets the parts server (URL and access token, or user and password) and shows its state	Asettaa osapalvelimen (URL ja käyttöoikeustokeni tai käyttäjä ja salasana) ja näyttää sen tilan
 Settings scheme file (JSON)	Asetusskeematiedosto (JSON)
 Shows a file of a project folder or split project with the name of every object ID after it (device and cable tag, page name, wire number, structure identifier)	Näyttää projektikansion tai jaetun projektin tiedoston ja jokaisen objektitunnuksen perässä sen nimen (laitteen ja kaapelin tunnus, sivun nimi, johdon numero, rakennetunnus)
-Shows a table (devices, connections, terminals, cables, plugs, PLC, pages or parts) with its rows; the key of a row is used to change it	Näyttää taulukon (laitteet, yhteydet, riviliittimet, kaapelit, pistoliittimet, PLC, sivut tai osat) riveineen; rivin avainta käytetään sen muuttamiseen
 Shows the changes of a part on the parts server, or the part as of one change	Näyttää osan muutokset osapalvelimella tai osan tietyn muutoksen mukaisena
 Shows the favorites of the signed in user, optionally adding or removing a part	Näyttää kirjautuneen käyttäjän suosikit ja valinnaisesti lisää tai poistaa osan
 Shows the manifest of a project archive	Näyttää projektiarkiston manifestin
-Shows the project properties, file, number of pages and devices and the check result	Näyttää projektin ominaisuudet, tiedoston, sivujen ja laitteiden määrän sekä tarkistuksen tuloksen
 Shows the roles, grants and directories of the parts server, optionally setting the role of anonymous requests (administrators only)	Näyttää osapalvelimen roolit, myönnöt ja hakemistopalvelut ja valinnaisesti asettaa anonyymien pyyntöjen roolin (vain järjestelmänvalvojat)
 Shows whether users may register themselves on the parts server (as readers), optionally opening or closing the registration (administrators only)	Näyttää, voivatko käyttäjät rekisteröityä osapalvelimelle itse (lukijoina), ja valinnaisesti avaa tai sulkee rekisteröitymisen (vain järjestelmänvalvojat)
 Sign in in the web browser: {}	Kirjaudu verkkoselaimessa: {}
@@ -322,22 +309,17 @@ The state of the running simulation: devices with voltage, current and power, po
 The value; empty removes the value of the level	Arvo; tyhjä poistaa tason arvon
 This command needs a project: --project <file>	Tämä komento vaatii projektin: --project <tiedosto>
 This computer keeps no record of its working copies	Tämä tietokone ei pidä kirjaa työkopioistaan
-Title block of the project (list_title_blocks)	Projektin nimiö (list_title_blocks)
-Top edge in mm from the top of the title block area	Yläreuna millimetreinä nimiöalueen yläreunasta
 Trims the history of all parts on the parts server, removes the files nothing uses any more and compacts the database (administrators only)	Lyhentää osapalvelimen kaikkien osien historiaa, poistaa tiedostot, joita mikään ei enää käytä, ja tiivistää tietokannan (vain järjestelmänvalvojat)
-Undoes the last change	Kumoaa viimeisimmän muutoksen
 Unknown command: {}. Run openecraft-cli help for a list.	Tuntematon komento: {}. Saat luettelon komennolla openecraft-cli help.
 Unknown example {}: see list_examples	Tuntematon esimerkki {}: katso list_examples
 Unknown format {}: give oec, oecp or oecz	Tuntematon muoto {}: anna oec, oecp tai oecz
 Unknown letter code scheme: {}	Tuntematon kirjaintunnusskeema: {}
-Unknown part {} (parts server: {})	Tuntematon osa {} (osapalvelin: {})
 Unknown plugin: {}	Tuntematon laajennus: {}
 Unknown structure template: {}	Tuntematon rakennemalli: {}
 Unknown template {}: give a built-in one ({}) or a project file	Tuntematon malli {}: anna sisäänrakennettu malli ({}) tai projektitiedosto
 Unknown {}: {} (possible: {})	Tuntematon {}: {} (mahdolliset: {})
 Upgrade a project of an older file format to the current one; the original is kept as <file>.format<N>.bak	Päivitä vanhemman tiedostomuodon projekti nykyiseen muotoon; alkuperäinen säilyy nimellä <file>.format<N>.bak
 Usage: openecraft-cli [--project <file>] [--server <url>] [--token <token>] [--lang <code>] [--plugins <folder>] <command> [--<parameter> <value>]…\n\nopenecraft-cli mcp        runs a Model Context Protocol server on stdin / stdout\nopenecraft-cli <command> --help   shows the parameters of a command\n\nCommands:\n	Käyttö: openecraft-cli [--project <tiedosto>] [--server <url>] [--token <tokeni>] [--lang <koodi>] [--plugins <kansio>] <komento> [--<parametri> <arvo>]…\n\nopenecraft-cli mcp        käynnistää Model Context Protocol -palvelimen (stdin / stdout)\nopenecraft-cli <komento> --help   näyttää komennon parametrit\n\nKomennot:\n
-User defined properties (name: value; an empty value removes it)	Käyttäjän määrittämät ominaisuudet (nimi: arvo; tyhjä arvo poistaa sen)
 User name to sign in with	Kirjautumisessa käytettävä käyttäjänimi
 User or group name (wildcards; directory groups as directory:group)	Käyttäjän tai ryhmän nimi (yleismerkit; hakemistopalvelun ryhmät muodossa hakemisto:ryhmä)
 Values of the parameters (name: value); the others keep their default	Parametrien arvot (nimi: arvo); muut säilyttävät oletusarvonsa
@@ -350,7 +332,6 @@ What to write: oec (project file), oecp (split project in a folder of its own) o
 What to write: oec (project file), oecproj (project folder in a folder of its own), oecp (split project in a folder of its own) or oecz (archive); default: by the extension of the output	Mitä kirjoitetaan: oec (projektitiedosto), oecproj (projektikansio omassa kansiossaan), oecp (jaettu projekti omassa kansiossaan) tai oecz (arkisto); oletus: tulosteen tiedostopäätteen mukaan
 Who creates the project (Created by)	Kuka luo projektin (Luonut)
 Works out the values of a project template for the given parameters (rated current, setting ranges, parts) without starting a project	Laskee projektimallin arvot annetuille parametreille (mitoitusvirta, asettelualueet, osat) aloittamatta projektia
-Write the table as CSV to this file	Kirjoita taulukko CSV-muodossa tähän tiedostoon
 Writes nothing: lists the files that are not in the canonical form and fails if there are any	Ei kirjoita mitään: luettelee tiedostot, jotka eivät ole kanonisessa muodossa, ja epäonnistuu, jos niitä on
 Writes the check scheme of the project (checks switched off, message levels) to a file	Kirjoittaa projektin tarkistusskeeman (käytöstä poistetut tarkistukset, ilmoitustasot) tiedostoon
 Writes the embedded file of a document page	Kirjoittaa dokumenttisivun upotetun tiedoston

@@ -272,7 +272,7 @@ Les textes peuvent être debout, comme sur les schémas où les points aux extr�
 conducteurs verticaux sont libellés le long du conducteur. *Tourner le long d'un
 conducteur vertical* dans les propriétés le fait pour un point vertical (la case est
 désactivée pour les points horizontaux, dont les textes suivent déjà le conducteur) : le
-nom et le renvoi sur une ligne à gauche du conducteur, lus de bas en haut et partant du
+nom et le renvoi sur une ligne à droite du conducteur, lus de bas en haut et partant du
 point de connexion. Tourner met le côté sur automatique et supprime les textes placés
 manuellement ; choisir ensuite un autre côté annule la rotation. Un texte placé
 manuellement a son propre angle en degrés, dans le sens anti-horaire sur la page (90 : de
@@ -487,7 +487,9 @@ de fils avec toutes ses lignes, renvois compris. Le repère d'une fonction situ�
 côté d'une fonction du même appareil dans la même rangée (comme des parafoudres dessinés
 pôle par pôle) est montré une seule fois, à la première d'entre elles, comme le repère de
 bornier d'une rangée de bornes et le repère de connecteur d'une rangée de broches et de
-douilles. Un bloc de repère placé à la main reste où il est.
+douilles ; de même pour les renvois que la première montre aussi (un contact principal à
+côté d'un contact auxiliaire garde les siens). Un bloc de repère placé à la main reste
+où il est.
 
 Les entrées et sorties API écrivent leur repère de carte et leur adresse dans des champs
 à elles ; leur bloc de repère contient leur texte de fonction et se place, se déplace et

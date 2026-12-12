@@ -8,7 +8,6 @@ A template needs a name	Un șablon are nevoie de un nume
 Access token for changes	Token de acces pentru modificări
 Access token of a Vault session or an Autodesk account instead of user and password	Tokenul de acces al unei sesiuni Vault sau al unui cont Autodesk în locul utilizatorului și parolei
 Address of the Vault server, e.g. https://vault.example.com	Adresa serverului Vault, de ex. https://vault.example.com
-Adds an image (e.g. the company logo) to a title block of the project; without a file it shows the project logo	Adaugă o imagine (de ex. sigla firmei) într-un cartuș al proiectului; fără fișier arată sigla proiectului
 Adds the definitions and schemes of a property library file to the project	Adaugă în proiect definițiile și schemele unui fișier de bibliotecă de proprietăți
 Agree that a project of an older file format is written over in the current one; the original is kept beside it	Acceptați ca un proiect cu un format de fișier mai vechi să fie suprascris în cel actual; originalul se păstrează alături
 Agree to write over a project of an older file format at path; the original is kept beside it	Acceptați suprascrierea unui proiect cu un format de fișier mai vechi la path; originalul se păstrează alături
@@ -22,7 +21,6 @@ Applies a CSV exported with table_get (and changed in a spreadsheet): the change
 Applies a structure template: the aspects of the pages, its identifiers and the codes of its page aspects (document kinds)	Aplică un șablon de structură: aspectele paginilor, identificatorii săi și codurile aspectelor sale de pagină (tipuri de document)
 Approves a user who registered on the parts server, so that they can sign in (administrators only)	Aprobă un utilizator înregistrat pe serverul de articole, ca să se poată conecta (doar administratori)
 Archive file (.oecz)	Fișier arhivă (.oecz)
-Assigns a part to a device (from the project, the built-in catalog or the parts server)	Atribuie un articol unui dispozitiv (din proiect, din catalogul integrat sau de pe serverul de articole)
 Author of comments without one (default: the user name)	Autorul comentariilor fără autor (implicit: numele de utilizator)
 AutomationML file	Fișier AutomationML
 Before a merge of a project folder or split project in git, after git fetch or after a pull that stopped on the client file and was aborted: when the other side took the client number of this working copy too (two copies that took it before either pushed), this copy takes a new number and renumbers its objects that were not pushed (that the merge base with the revision given does not have: objects pushed only to another branch are renumbered too), with every reference to them; commit the changed files, then merge (git pull --no-rebase: a rebase replays the commits from before the renumbering)	Înainte de o îmbinare a unui dosar de proiect sau a unui proiect divizat în git, după git fetch sau după un pull oprit la fișierul de client și anulat: dacă cealaltă parte a luat și ea numărul de client al acestei copii de lucru (două copii care l-au luat înainte ca vreuna să trimită), copia ia un număr nou și renumerotează obiectele netrimise (pe care baza de îmbinare cu revizia dată nu le are: obiectele trimise doar pe altă ramură sunt și ele renumerotate), cu toate referințele la ele; faceți commit fișierelor modificate, apoi îmbinați (git pull --no-rebase: un rebase reia commit-urile de dinainte de renumerotare)
@@ -34,7 +32,6 @@ CSV, JSON, BMEcat, EPLAN XML or EDZ file	Fișier CSV, JSON, BMEcat, XML EPLAN sa
 CSV, JSON, BMEcat, EPLAN XML, EDZ or ZIP file	Fișier CSV, JSON, BMEcat, XML EPLAN, EDZ sau ZIP
 Cannot run git: {}	Nu se poate rula git: {}
 Catalog data; without id it is derived from the name	Date de catalog; fără ID, acesta este derivat din nume
-Changes project properties	Modifică proprietățile proiectului
 Changes project properties in many project files at once (fields name, description, company, creator, date, revision or project properties)	Modifică proprietățile de proiect în mai multe fișiere de proiect simultan (câmpurile name, description, company, creator, date, revision sau proprietăți de proiect)
 Changes the number of a part on the parts server	Modifică numărul unui articol pe serverul de articole
 Check scheme file (JSON)	Fișier de schemă de verificare (JSON)
@@ -57,7 +54,6 @@ Creates or changes a report block (report pages generated together, e.g. one ter
 Creates or changes a user of the parts server (administrators only)	Creează sau modifică un utilizator al serverului de articole (numai administratori)
 Creates or replaces a part on the parts server (same JSON as parts_get; missing fields are empty)	Creează sau înlocuiește un articol pe serverul de articole (același JSON ca parts_get; câmpurile lipsă sunt goale)
 Creates or replaces a report scheme	Creează sau înlocuiește o schemă de raport
-Creator	Creator
 DWG file	Fișier DWG
 DXF file	Fișier DXF
 Datasheet, Image, Manual, Certificate, Drawing, Model3d, Photometry, Macro or Other (default: by file name)	Datasheet, Image, Manual, Certificate, Drawing, Model3d, Photometry, Macro sau Other (implicit: după numele fișierului)
@@ -116,7 +112,6 @@ Gives a part of the project the light distribution of its manufacturer from an E
 Gives a user or group a role on a manufacturer (scope) of the parts server, with deny takes its rights away, with revoke removes grants (administrators only)	Acordă unui utilizator sau grup un rol pentru un producător (domeniu) al serverului de articole, cu deny îi retrage drepturile, cu revoke elimină atribuiri (numai administratori)
 Gives the plot the year of weather of a weather file (EPW) for the daylight of the rooms over a year (calculate_daylight_year); gives the daylight of the plot as set_weather does	Atribuie terenului anul meteorologic al unui fișier meteo (EPW) pentru lumina naturală a încăperilor pe parcursul unui an (calculate_daylight_year); furnizează lumina naturală a terenului ca set_weather
 Groups to generate, wildcards allowed (-X*, -W1); empty: all	Grupe de generat, caractere joker permise (-X*, -W1); gol: toate
-Height in mm; the image keeps its aspect ratio inside	Înălțime în mm; imaginea își păstrează proporțiile în interior
 History entries kept per part (default: the setting of the server)	Intrări de istoric păstrate pentru fiecare articol (implicit: setarea serverului)
 Id of a file (file_id of vault_browse) that gets a new version	ID-ul unui fișier (file_id din vault_browse) care primește o versiune nouă
 Id of the file version (version_id of vault_browse)	ID-ul versiunii de fișier (version_id din vault_browse)
@@ -137,7 +132,6 @@ Keep the file checked out after the check-in	Păstrarea fișierului în check-ou
 Kind of server: OpenECraft (parts server) or Eplan (EPLAN Data Portal: searching and reading only, the token is the personal access token of the EPLAN account)	Tipul serverului: OpenECraft (server de articole) sau Eplan (EPLAN Data Portal: numai căutare și citire, tokenul este tokenul de acces personal al contului EPLAN)
 LDT or IES file	Fișier LDT sau IES
 Language of the export (a project language)	Limba exportului (o limbă a proiectului)
-Left edge in mm from the left of the title block area	Marginea stângă în mm de la stânga zonei cartușului
 Library file	Fișier bibliotecă
 Lifecycle: Active, PhaseOut or Discontinued	Ciclu de viață: Active, PhaseOut sau Discontinued
 Lists the built-in structure templates	Listează șabloanele de structură integrate
@@ -206,8 +200,6 @@ Output file	Fișier de ieșire
 Output file (JSON)	Fișier de ieșire (JSON)
 Outputs report pages as fixed pages into another project file; pages output from this project before are replaced	Transmite paginile de raport ca pagini fixe într-un alt fișier de proiect; paginile transmise anterior din acest proiect sunt înlocuite
 PDF file with comments	Fișier PDF cu comentarii
-PNG or JPEG file kept in the title block (default: the project logo)	Fișier PNG sau JPEG păstrat în cartuș (implicit: sigla proiectului)
-PNG or JPEG file of the project logo (cover page, title blocks); empty removes it	Fișier PNG sau JPEG al siglei proiectului (copertă, cartușe); gol o elimină
 Page after which the copies are inserted (default: at the end)	Pagina după care se inserează copiile (implicit: la sfârșit)
 Page of the export	Pagina exportului
 Page {} has no embedded document	Pagina {} nu are document încorporat
@@ -237,7 +229,6 @@ Project folder, its .oecproj file or the index of a split project (.oecp)	Dosar 
 Project folder, its .oecproj file or the index of a split project (.oecp): all its files	Dosar de proiect, fișierul său .oecproj sau indexul unui proiect divizat (.oecp): toate fișierele sale
 Properties to remove, separated by ','	Proprietăți de eliminat, separate prin ','
 Properties to rename (old name: new name)	Proprietăți de redenumit (nume vechi: nume nou)
-Property {} needs a text or a number	Proprietatea {} necesită un text sau un număr
 Puts a DXF or DWG drawing of another trade under a page or a level as a reference drawing: linked to the file, kept as an embedded copy, placed by the drawing's origin at the page's scale	Plasează un desen DXF sau DWG al altei specialități sub o pagină sau un nivel ca desen de referință: legat de fișier, păstrat ca o copie încorporată, plasat după originea desenului la scara paginii
 Puts the project, an export, a connector export or a local file into the vault; a file of the same name in the folder gets a new version (checked out and in), otherwise the file is added	Plasează în vault proiectul, un export, un export de conector sau un fișier local; un fișier cu același nume din folder primește o versiune nouă (check-out și check-in), altfel fișierul este adăugat
 Reader, Manufacturer, Editor or Admin	Reader, Manufacturer, Editor sau Admin
@@ -245,11 +236,9 @@ Reads a file of another system (CSV, JSON, a KiCad netlist or a FreeCAD document
 Reads the linked files of reference drawings again: their drawing is replaced, the placement and the layers switched stay	Citește din nou fișierele legate ale desenelor de referință: desenul lor este înlocuit, plasarea și straturile comutate rămân
 Reads the project files and archives of a folder (and its subfolders) into the project database	Citește fișierele de proiect și arhivele unui folder (și ale subfolderelor sale) în baza de date de proiecte
 Reads translations from CSV: first column the source line, one column per language code	Citește traduceri din CSV: prima coloană este rândul sursă, câte o coloană pentru fiecare cod de limbă
-Redoes the last undone change	Reface ultima modificare anulată
 Reference drawing: its id, or its name if no other has it (default: all)	Desen de referință: id-ul său sau numele său, dacă niciun altul nu îl are (implicit: toate)
 Remove history entries older than this many days; the newest entry of a part stays (default: the setting of the server)	Elimină intrările de istoric mai vechi de atâtea zile; cea mai nouă intrare a unui articol rămâne (implicit: setarea serverului)
 Remove the grants of the user or group (only of this role and scope, if given)	Eliminarea atribuirilor utilizatorului sau grupului (numai pentru acest rol și domeniu, dacă sunt indicate)
-Remove the parts assigned so far	Eliminare articole atribuite până acum
 Removes a file from a part on the parts server	Elimină un fișier al unui articol de pe serverul de articole
 Removes a macro, or one of its further variants, from a macro library file	Elimină un macro sau una dintre variantele sale suplimentare dintr-un fișier de bibliotecă de macro-uri
 Removes the sign-in with Cloudflare Access saved for the parts server	Elimină autentificarea cu Cloudflare Access salvată pentru serverul de piese
@@ -280,11 +269,9 @@ Sets a setting for every project on this computer: in the settings file of the u
 Sets the parts server (URL and access token, or user and password) and shows its state	Setează serverul de articole (URL și token de acces sau utilizator și parolă) și afișează starea acestuia
 Settings scheme file (JSON)	Fișier de schemă de setări (JSON)
 Shows a file of a project folder or split project with the name of every object ID after it (device and cable tag, page name, wire number, structure identifier)	Afișează un fișier al unui dosar de proiect sau al unui proiect divizat cu numele după fiecare ID de obiect (identificator de dispozitiv și de cablu, numele paginii, numărul conductorului, identificator de structură)
-Shows a table (devices, connections, terminals, cables, plugs, PLC, pages or parts) with its rows; the key of a row is used to change it	Afișează un tabel (dispozitive, conexiuni, borne, cabluri, conectori, PLC, pagini sau articole) cu rândurile lui; cheia unui rând servește la modificarea lui
 Shows the changes of a part on the parts server, or the part as of one change	Afișează modificările unui articol pe serverul de articole sau articolul în starea de la o modificare
 Shows the favorites of the signed in user, optionally adding or removing a part	Afișează favoritele utilizatorului conectat, cu opțiunea de a adăuga sau elimina un articol
 Shows the manifest of a project archive	Afișează manifestul unei arhive de proiect
-Shows the project properties, file, number of pages and devices and the check result	Afișează proprietățile proiectului, fișierul, numărul de pagini și de dispozitive și rezultatul verificării
 Shows the roles, grants and directories of the parts server, optionally setting the role of anonymous requests (administrators only)	Afișează rolurile, atribuirile și serviciile de director ale serverului de articole și, opțional, setează rolul cererilor anonime (numai administratori)
 Shows whether users may register themselves on the parts server (as readers), optionally opening or closing the registration (administrators only)	Arată dacă utilizatorii se pot înregistra singuri pe serverul de articole (ca cititori) și, opțional, deschide sau închide înregistrarea (doar administratori)
 Sign in in the web browser: {}	Autentificați-vă în browserul web: {}
@@ -321,22 +308,17 @@ The state of the running simulation: devices with voltage, current and power, po
 The value; empty removes the value of the level	Valoarea; goală elimină valoarea nivelului
 This command needs a project: --project <file>	Această comandă necesită un proiect: --project <fișier>
 This computer keeps no record of its working copies	Acest calculator nu ține evidența copiilor sale de lucru
-Title block of the project (list_title_blocks)	Cartuș al proiectului (list_title_blocks)
-Top edge in mm from the top of the title block area	Marginea de sus în mm de la partea de sus a zonei cartușului
 Trims the history of all parts on the parts server, removes the files nothing uses any more and compacts the database (administrators only)	Scurtează istoricul tuturor articolelor de pe serverul de articole, elimină fișierele care nu mai sunt folosite și compactează baza de date (doar administratori)
-Undoes the last change	Anulează ultima modificare
 Unknown command: {}. Run openecraft-cli help for a list.	Comandă necunoscută: {}. Rulați openecraft-cli help pentru o listă.
 Unknown example {}: see list_examples	Exemplu necunoscut {}: vezi list_examples
 Unknown format {}: give oec, oecp or oecz	Format necunoscut {}: indicați oec, oecp sau oecz
 Unknown letter code scheme: {}	Schemă de coduri de litere necunoscută: {}
-Unknown part {} (parts server: {})	Articol necunoscut {} (server de articole: {})
 Unknown plugin: {}	Plugin necunoscut: {}
 Unknown structure template: {}	Șablon de structură necunoscut: {}
 Unknown template {}: give a built-in one ({}) or a project file	Șablon necunoscut {}: indicați unul integrat ({}) sau un fișier de proiect
 Unknown {}: {} (possible: {})	{} necunoscut: {} (posibil: {})
 Upgrade a project of an older file format to the current one; the original is kept as <file>.format<N>.bak	Convertește un proiect dintr-un format de fișier mai vechi în cel actual; originalul se păstrează ca <file>.format<N>.bak
 Usage: openecraft-cli [--project <file>] [--server <url>] [--token <token>] [--lang <code>] [--plugins <folder>] <command> [--<parameter> <value>]…\n\nopenecraft-cli mcp        runs a Model Context Protocol server on stdin / stdout\nopenecraft-cli <command> --help   shows the parameters of a command\n\nCommands:\n	Utilizare: openecraft-cli [--project <fișier>] [--server <url>] [--token <token>] [--lang <cod>] [--plugins <folder>] <comandă> [--<parametru> <valoare>]…\n\nopenecraft-cli mcp        rulează un server Model Context Protocol pe stdin / stdout\nopenecraft-cli <comandă> --help   afișează parametrii unei comenzi\n\nComenzi:\n
-User defined properties (name: value; an empty value removes it)	Proprietăți definite de utilizator (nume: valoare; o valoare goală o elimină)
 User name to sign in with	Numele de utilizator pentru conectare
 User or group name (wildcards; directory groups as directory:group)	Nume de utilizator sau de grup (metacaractere; grupurile unui serviciu de director ca director:grup)
 Values of the parameters (name: value); the others keep their default	Valorile parametrilor (nume: valoare); ceilalți își păstrează valoarea implicită
@@ -349,7 +331,6 @@ What to write: oec (project file), oecp (split project in a folder of its own) o
 What to write: oec (project file), oecproj (project folder in a folder of its own), oecp (split project in a folder of its own) or oecz (archive); default: by the extension of the output	Ce se scrie: oec (fișier de proiect), oecproj (dosar de proiect într-un dosar propriu), oecp (proiect divizat într-un dosar propriu) sau oecz (arhivă); implicit: după extensia ieșirii
 Who creates the project (Created by)	Cine creează proiectul (Creat de)
 Works out the values of a project template for the given parameters (rated current, setting ranges, parts) without starting a project	Calculează valorile unui șablon de proiect pentru parametrii dați (curent nominal, domenii de reglaj, articole) fără a porni un proiect
-Write the table as CSV to this file	Scriere tabel ca CSV în acest fișier
 Writes nothing: lists the files that are not in the canonical form and fails if there are any	Nu scrie nimic: listează fișierele care nu sunt în forma canonică și eșuează dacă există
 Writes the check scheme of the project (checks switched off, message levels) to a file	Scrie schema de verificare a proiectului (verificări dezactivate, niveluri de mesaj) într-un fișier
 Writes the embedded file of a document page	Scrie fișierul încorporat al unei pagini de document

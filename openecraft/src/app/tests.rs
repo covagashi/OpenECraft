@@ -435,7 +435,7 @@ fn a_stored_copy_that_cannot_be_read_and_its_file_are_kept_until_the_project_cha
     eframe::App::save(&mut app, &mut storage);
     assert_eq!((storage.get_string("project_packed"), storage.get_string("file_name")), (Some(packed.clone()), Some(file_name.clone())));
     // An edit makes the project the user's.
-    app.session.prj.legacy_mut().info.name = "edited".into();
+    app.session.prj.test_edit().info.name = "edited".into();
     app.session.commit(true);
     eframe::App::save(&mut app, &mut storage);
     assert_ne!(storage.get_string("project_packed"), Some(packed));
@@ -667,7 +667,7 @@ fn placing_a_plc_channel_links_its_card_in_the_undo_step_of_the_placing() {
     let (mut app, channel, _) = placing_app();
     let before = (*app.session.prj).clone();
     // The page editor's write of the frame, not committed yet.
-    app.session.prj.legacy_mut().pages[0].symbols.push(channel.clone());
+    app.session.prj.test_edit().pages[0].symbols.push(channel.clone());
     dock_ui::link_placed_channel(&mut app.session, &app.parts_db, 0, channel.id).unwrap();
     assert!(app.session.commit(true));
     assert_eq!(app.session.prj.devices["-A3"].parts[0].number, "BEC.EL3174");
@@ -679,7 +679,7 @@ fn placing_a_plc_channel_links_its_card_in_the_undo_step_of_the_placing() {
 fn placing_with_a_part_assigns_it_in_the_undo_step_of_the_placing() {
     let (mut app, _, relay) = placing_app();
     let before = (*app.session.prj).clone();
-    app.session.prj.legacy_mut().pages[0].symbols.push(relay.clone());
+    app.session.prj.test_edit().pages[0].symbols.push(relay.clone());
     app.placed(&egui::Context::default(), 0, relay.id, "REL.1");
     assert!(app.session.commit(true));
     let placed = app.session.prj.pages[0].symbols.iter().find(|s| s.id == relay.id).unwrap();
@@ -693,7 +693,8 @@ fn placing_with_a_part_assigns_it_in_the_undo_step_of_the_placing() {
 fn a_refused_follow_up_of_a_placing_changes_nothing() {
     let (mut app, channel, relay) = placing_app();
     let before = (*app.session.prj).clone();
-    app.session.prj.legacy_mut().pages[0].symbols.push(relay.clone());
+    app.session.prj.test_edit().pages[0].symbols.push(relay.clone());
+    assert!(app.session.commit(true));
     let placed = (*app.session.prj).clone();
     // A stale symbol or page, a channel not placed: no ops, the placing stays as it was.
     app.placed(&egui::Context::default(), 0, relay.id + 50, "REL.1");
@@ -701,7 +702,7 @@ fn a_refused_follow_up_of_a_placing_changes_nothing() {
     dock_ui::link_placed_channel(&mut app.session, &app.parts_db, 0, channel.id).unwrap();
     assert!(!app.session.has_open_ops());
     assert!(app.session.prj == placed);
-    assert!(app.session.commit(true));
+    assert!(!app.session.commit(true));
     assert!(app.session.prj.pages[0].symbols.iter().any(|s| s.id == relay.id));
     app.session.undo();
     assert!(app.session.prj == before);
@@ -714,9 +715,10 @@ fn a_part_that_cannot_be_assigned_is_told_and_the_symbol_stays_placed() {
     // the history takes no step while it is there; the follow-up is refused and told, the symbol stays placed.
     let mut prj = (*app.session.prj).clone();
     prj.parts.push(openecraft_core::parts::Part { number: "ODD.1".into(), price: f32::NAN, ..Default::default() });
+    let symbols = prj.pages[0].symbols.clone();
+    // Placed before the session is made: no step could record it.
+    prj.pages[0].symbols.push(relay.clone());
     app.session = crate::session::Session::new(prj, None);
-    let symbols = app.session.prj.pages[0].symbols.clone();
-    app.session.prj.legacy_mut().pages[0].symbols.push(relay.clone());
     app.placed(&egui::Context::default(), 0, relay.id, "REL.1");
     assert!(!app.session.has_open_ops());
     assert!(app.messages.last().is_some_and(|m| m.level == crate::style::Level::Error), "the user is told");
@@ -754,10 +756,10 @@ fn adding_plan_pages_is_one_named_step_and_an_unknown_building_changes_nothing()
     let (mut app, ctx) = demo_app();
     let at = {
         let prj = &mut app.session.prj;
-        let b = openecraft_core::panel::buildings::add_building(prj.legacy_mut(), "+H1").unwrap();
+        let b = openecraft_core::panel::buildings::add_building(&mut prj.test_edit(), "+H1").unwrap();
         let level = prj.layout.buildings[b].levels[0].id;
-        let id = prj.legacy_mut().new_id();
-        prj.legacy_mut().layout.enclosures.push(openecraft_core::model::panel::Enclosure { id, name: "+ROOM1".into(), kind: openecraft_core::model::panel::EnclosureKind::Room, level, ..Default::default() });
+        let id = prj.test_edit().new_id();
+        prj.test_edit().layout.enclosures.push(openecraft_core::model::panel::Enclosure { id, name: "+ROOM1".into(), kind: openecraft_core::model::panel::EnclosureKind::Room, level, ..Default::default() });
         prj.pages.len()
     };
     app.session.commit(true);
@@ -903,7 +905,7 @@ fn closing_with_unsaved_changes_while_a_folder_is_read_asks_at_once() {
     let (dir, manifest) = demo_folder("reading-close", "Being read");
     for unsaved in [false, true] {
         let (mut app, ctx) = demo_app();
-        app.session.prj.legacy_mut().info.company = "Unsaved".into();
+        app.session.prj.test_edit().info.company = "Unsaved".into();
         app.session.commit(true);
         if unsaved {
             // The folder of the last session, read again under its unsaved changes.
@@ -991,7 +993,7 @@ fn a_file_given_at_the_start_does_not_wait_for_the_folder_of_the_last_session() 
 fn a_close_cancelled_reads_the_folder_of_the_last_session_again() {
     let (dir, manifest) = demo_folder("reading-cancel-close", "Being read");
     let (mut app, ctx) = demo_app();
-    app.session.prj.legacy_mut().info.company = "Unsaved".into();
+    app.session.prj.test_edit().info.company = "Unsaved".into();
     app.session.commit(true);
     app.session.file_name = Some(manifest.clone());
     let _held = app.read_folder_held(&ctx, manifest.clone(), files::AfterReading::Reopened { unsaved: true });
@@ -1007,7 +1009,7 @@ fn a_close_cancelled_reads_the_folder_of_the_last_session_again() {
     assert_eq!(app.session.file_name.as_deref(), Some(manifest.as_str()));
     // Discard: the next start reads the folder again, it keeps it.
     let (mut app, ctx) = demo_app();
-    app.session.prj.legacy_mut().info.company = "Unsaved".into();
+    app.session.prj.test_edit().info.company = "Unsaved".into();
     app.session.commit(true);
     app.session.file_name = Some(manifest.clone());
     let _held = app.read_folder_held(&ctx, manifest.clone(), files::AfterReading::Reopened { unsaved: true });

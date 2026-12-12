@@ -299,14 +299,17 @@ violations. Do not weaken or delete that test to make a change pass.
   every change (no Save step; Save as makes a new folder); code that edits a project
   must not assume a Save follows, and must not write the folder files by hand
   (`store::layout`).
-- **Undo:** edits are captured by snapshot comparison (`history.rs`); just mutate the
-  `Project`, no explicit undo bookkeeping is needed. New writes to the project of a session
-  go through typed ops (`Session::edit_ops`) or a command with a context body (`CtxSpec`,
-  `Ctx::edit`); the conventions test `legacy_writes.txt` lists the real bypasses per file
-  (the editor's `prj.legacy_mut()`, `Session::edit`, `edit_in_next_revision`, `plugins_and_project()`,
-  commands without a context body (`Registry::command`), comparisons by `track` / `track_as` / `amend`; not
-  `&mut Project` parameters or `Ctx::edit`) and fails for a new one (and for a count that
-  fell: lower it).
+- **Undo:** every feature defines its operations and their inverses: a change of the
+  project is a step of typed ops (`engine`, `TypedOp::inverse`), made through a command
+  with a context body (`CtxSpec`, `Ctx`), `Session::edit_ops` / `edit_typed` /
+  `apply_typed`, or a core function that takes a `&mut Project` run inside `Ctx::edit`
+  (on a copy, its change recorded as ops). Nothing finds a change by comparing the open
+  project afterwards: the conventions test fails a write that bypasses an operation
+  (`legacy_mut()`, `track` / `track_as` / `amend`, a command without a context body).
+  Derived state written beside an edit (device ids, structure boxes, cable glands, report
+  block pages) joins the step of that edit (`History::track_ops`), so undo takes it back with it.
+  Tests set up a project before the session is made, or write through ops or
+  `Prj::test_edit()` (feature `test-support`).
 - **Platform code:** keep `#[cfg(target_arch = "wasm32")]` branches confined to
   `crates/openecraft-ui/src/io.rs` and the `main.rs` files.
 - **Command line / MCP:** every operation on the project is a command of a built-in

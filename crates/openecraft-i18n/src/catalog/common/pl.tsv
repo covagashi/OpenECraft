@@ -618,7 +618,6 @@ Protective measure	Środek ochrony
 Pump	Pompa
 Push button, switch	Przycisk, łącznik
 Quantity	Ilość
-Quantity (default 1)	Ilość (domyślnie 1)
 Quantity unit	Jednostka ilości
 RCD	RCD
 RCD trip current (mA)	Prąd zadziałania RCD (mA)
@@ -895,7 +894,6 @@ Weather file (EPW)	Plik pogodowy (EPW)
 Weight	Masa
 Width	Szerokość
 Width and height must be greater than 0	Szerokość i wysokość muszą być większe niż 0
-Width in mm	Szerokość w mm
 Window	Okno
 Wire	Przewód
 Wire colour code {} is used {} times (wires, potentials, wire default)	Kod koloru przewodu {} jest użyty {} razy (przewody, potencjały, domyślny)

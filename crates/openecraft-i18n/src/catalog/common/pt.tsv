@@ -614,7 +614,6 @@ Protective measure	Medida de proteção
 Pump	Bomba
 Push button, switch	Botão, interruptor
 Quantity	Quantidade
-Quantity (default 1)	Quantidade (padrão 1)
 Quantity unit	Unidade de quantidade
 RCD	DR
 RCD trip current (mA)	Corrente de disparo do DR (mA)
@@ -891,7 +890,6 @@ Weather file (EPW)	Arquivo de clima (EPW)
 Weight	Peso
 Width	Largura
 Width and height must be greater than 0	Largura e altura devem ser maiores que 0
-Width in mm	Largura em mm
 Window	Janela
 Wire	Fio
 Wire colour code {} is used {} times (wires, potentials, wire default)	O código de cor de fio {} é usado {} vezes (fios, potenciais, padrão)

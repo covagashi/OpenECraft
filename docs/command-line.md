@@ -446,7 +446,14 @@ AI assistant › Let AI agents use the open project* starts an MCP endpoint of t
 on this computer (`http://127.0.0.1:8767/mcp`, only for requests with its token; the
 settings show the lines below with the address and the token filled in). Changes of the
 agent wait in the *AI assistant* pane until you allow them, unless *Changes of agents
-run without asking* is on; each is one undo step. `mcp --attach` passes the messages of
+run without asking* is on; each is one undo step. The editor offers the tools
+of the project, here and to its built-in *AI assistant*, also `undo` and `redo` of the agent's
+own steps in the editor's history (never over a step of the user or an edit still open), `assign_part` (parts of the project
+and the built-in catalog), `table_get`, `project_info`, `set_project_info` and
+`add_title_block_image`; it reads and writes no files for the agent. The tools it leaves to the
+server on a project file (`new_project`, `open_project`, `save_project`, the `parts_…` and
+`vault_…` tools and those that read files) are named by `find_tools` and `describe_tool` with
+why: the project is opened and saved in the editor. `mcp --attach` passes the messages of
 an agent that starts a program (Claude Desktop) on to the editor;
 `OPENECRAFT_EDITOR_URL` and `OPENECRAFT_EDITOR_TOKEN` can replace its options.
 
