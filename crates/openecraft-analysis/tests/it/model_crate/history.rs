@@ -564,6 +564,27 @@ fn steps_joined_one_by_one_keep_what_they_changed_as_one_revision_and_are_taken_
 }
 
 #[test]
+fn the_first_batch_of_a_new_history_keeps_what_it_changed_and_not_everything() {
+    let mut prj = Project::default();
+    let mut h = History::new(&prj);
+    let rev = h.rev;
+    for i in 0..3 {
+        prj.info.description = format!("{i}");
+        super::commit(&mut h, &prj);
+        if i > 0 {
+            h.join_batch();
+        }
+    }
+    let changed = h.changes_since(rev);
+    assert!(!changed.is_empty() && changed != ChangeSet::all(), "the change set of the batch, not everything");
+    assert!(h.changes_since(h.rev).is_empty());
+    // A step after the batch is seen alone from the batch's end.
+    prj.info.name = "after".into();
+    super::commit(&mut h, &prj);
+    assert!(h.changes_since(h.rev - 1) != ChangeSet::all());
+}
+
+#[test]
 fn a_step_that_swaps_two_device_tags_is_undone_and_redone() {
     let mut prj = openecraft_core::sample::demo_project();
     prj.sync_device_ids();

@@ -173,7 +173,8 @@ impl History {
     }
 
     /// [`History::join_last`] for the steps of a batch: what both changed is also kept as one revision, so that a
-    /// batch of many steps keeps what it changed ([`History::changes_since`]) and not everything.
+    /// batch of many steps keeps what it changed ([`History::changes_since`]) and not everything. The revision is the
+    /// one of the batch's first step, which follows the revision before the batch (no one reads one in between).
     pub fn join_batch(&mut self) {
         if self.engine.undo_steps(self.client) < 2 {
             return;
@@ -182,9 +183,6 @@ impl History {
         if let [.., (_, before), (_, last)] = self.changes.as_mut_slice() {
             before.extend(last);
             self.changes.pop();
-            if let Some((rev, _)) = self.changes.last_mut() {
-                *rev = self.rev;
-            }
         }
     }
 
