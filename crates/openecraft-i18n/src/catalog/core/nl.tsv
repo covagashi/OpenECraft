@@ -207,6 +207,7 @@ By cross-section (thickest first)	Per doorsnede (dikste eerst)
 By device	Per apparaat
 By position (top left first)	Per positie (linksboven eerst)
 By wire number	Per draadnummer
+CH (Switzerland)	CH (Zwitserland)
 CPU	CPU
 Cable bridge	Kabelbrug
 Cable connection diagram	Kabelaansluitschema
@@ -293,6 +294,7 @@ Circuit breaker 3-pole QF (GB)	Vermogensschakelaar 3-polig QF (GB)
 Circuit breaker 3-pole QF (GOST)	Vermogensschakelaar 3-polig QF (GOST)
 Circuit breaker 3-pole, thermal-magnetic	Vermogensschakelaar 3-polig, thermisch-magnetisch
 Circuit breaker 4-pole	Vermogensschakelaar 4-polig
+Circuit breaker 4-pole, thermal-magnetic	Vermogensschakelaar 4-polig, thermisch-magnetisch
 Circuit breakers, fuses, disconnectors and overload relays	Installatieautomaten, zekeringen, scheidingsschakelaars en overbelastingsrelais
 Circuit diagrams	Stroomschema's
 Circuits, protective devices, switches and terminals labelled	Stroomkringen, beveiligingen, schakelaars en klemmen gemarkeerd
@@ -413,6 +415,7 @@ Cover sheet, single-line overview, schematic pages, bill of materials, enclosure
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	Voorblad, inhoudsopgave, schemapagina's met functie en plaats, apparatenlijst, stuklijst, klem- en kabelschema's
 Create projects	Projecten maken
 Creation date	Aanmaakdatum
+Cross reference display	Weergave van kruisverwijzingen
 Cross-section of the motor circuit	Doorsnede van de motorstroomkring
 Cross-section {} carries {} A, less than the {} A of {}	Doorsnede {} voert {} A, minder dan de {} A van {}
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	De kruising op pagina {} past niet bij zijn draden: hij heeft een draad in alle vier richtingen en geen aansluitpunt daar nodig
@@ -510,6 +513,7 @@ Digital output module	Digitale uitgangsmodule
 Dimmer (installation)	Dimmer (installatie)
 Diodes and LEDs	Diodes en leds
 Directional valve	Stuurventiel
+Directions of interruption points	Richtingen van onderbrekingspunten
 Disconnect switch 3-pole (NFPA)	Scheidingsschakelaar 3-polig (NFPA)
 Disconnect terminal	Scheidingsklem
 Disconnection (s)	Uitschakeling (s)
@@ -522,6 +526,8 @@ Disconnector 3-pole DS (JIS)	Scheidingsschakelaar 3-polig DS (JIS)
 Disconnector 3-pole QS (GB)	Scheidingsschakelaar 3-polig QS (GB)
 Disconnector 3-pole QS (GOST)	Scheidingsschakelaar 3-polig QS (GOST)
 Disconnector 3-pole, lockable	Scheidingsschakelaar 3-polig, afsluitbaar
+Disconnector 4-pole	Scheidingsschakelaar 4-polig
+Disconnector 4-pole, lockable	Scheidingsschakelaar 4-polig, afsluitbaar
 Displacement	Slagvolume
 Distance at which the pointer snaps to a key point	Afstand waarop de aanwijzer naar een sleutelpunt springt
 Distribution board	Verdeelinrichting
@@ -688,6 +694,7 @@ Filter fan with outlet filter	Filterventilator met uitblaasfilter
 Filter rating	Filterfijnheid
 Fire barriers and protection against thermal effects	Brandscheidingen en bescherming tegen thermische effecten
 Firmware version	Firmwareversie
+First column of the page (continues over the project or the structure)	Eerste kolom van de pagina (loopt door over het project of de structuur)
 First end only	Alleen eerste uiteinde
 First floor	Eerste verdieping
 Fitting	Fitting
@@ -946,7 +953,11 @@ Internal	Intern
 Internal target	Intern doel
 International foot	Internationale voet
 Interruption direction	Onderbrekingsrichting
+Interruption point '{}' comes from page {}, where no point of its name goes out	Onderbrekingspunt '{}' komt van pagina {}, waar geen punt met zijn naam uitgaat
+Interruption point '{}' goes on at page {}, where no point of its name comes in	Onderbrekingspunt '{}' gaat verder op pagina {}, waar geen punt met zijn naam binnenkomt
 Interruption point '{}' has no counterpart	Onderbrekingspunt '{}' heeft geen tegenhanger
+Interruption point '{}' is set to incoming, but no earlier page has a point of its name	Onderbrekingspunt '{}' is als inkomend ingesteld, maar geen eerdere pagina heeft een punt met zijn naam
+Interruption point '{}' is set to outgoing, but no later page has a point of its name	Onderbrekingspunt '{}' is als uitgaand ingesteld, maar geen latere pagina heeft een punt met zijn naam
 Invalid bend {}	Ongeldige buiging {}
 Invalid configuration: {}	Ongeldige configuratie: {}
 Invalid feedback: {}	Ongeldige terugmelding: {}
@@ -992,6 +1003,7 @@ LED	LED
 Labeling scheme (default: the scheme selected in the project)	Markeringsschema (standaard: het in het project geselecteerde schema)
 Lamp voltage	Lampspanning
 Languages and dictionary	Talen en woordenboek
+Last column of the page	Laatste kolom van de pagina
 Last edited by	Laatst bewerkt door
 Last inspection	Laatste keuring
 Last revision	Laatste revisie
@@ -1072,6 +1084,7 @@ Main switch	Hoofdschakelaar
 Main switch 1-pole	Hoofdschakelaar 1-polig
 Main switch 2-pole	Hoofdschakelaar 2-polig
 Main switch 3-pole	Hoofdschakelaar 3-polig
+Main switch 4-pole	Hoofdschakelaar 4-polig
 Main switchboard	Hoofdschakelbord
 Mains	Net
 Mains and delta contactor	Net- en driehoekmagneetschakelaar
@@ -1190,6 +1203,7 @@ Mounting site	Montageplaats
 Mounting type	Bevestigingswijze
 Multi-line text	Tekst met meerdere regels
 N terminal	N-klem
+N terminal, square (CH)	N-klem, vierkant (CH)
 NC contact (NFPA)	Verbreekcontact (NFPA)
 NC contact K (GOST)	Verbreekcontact K (GOST)
 NC contact KA (GB)	Verbreekcontact KA (GB)
@@ -1233,6 +1247,7 @@ New own item of the visual inspection	Nieuw eigen punt van de visuele inspectie
 Nibbling	Nibbelen
 No blind is \"{}\": {}	Geen zonwering is \"{}\": {}
 No client number is left for this working copy	Er is geen clientnummer meer vrij voor deze werkkopie
+No connection between {} and {}	Geen verbinding tussen {} en {}
 No connection {}	Geen verbinding {}
 No core {} on cable {}	Geen ader {} op kabel {}
 No devices to add to the single-line diagram	Geen apparaten om aan het eenlijnschema toe te voegen
@@ -1252,6 +1267,7 @@ No page or page item with id {}	Geen pagina of pagina-element met de ID {}
 No pin {} on plug {}	Geen pin {} op stekker {}
 No plugs	Geen connectoren
 No reference drawing {} on the page	Geen referentietekening {} op de pagina
+No report block at or below {}	Geen rapportblok op of onder {}
 No room has luminaires or asks for light	Geen enkele ruimte heeft armaturen of vraagt licht
 No routed wire, cable or tube {}	Geen gelegde draad, kabel of buis {}
 No segment template named {}	Geen segmentsjabloon met de naam {}
@@ -1276,7 +1292,6 @@ Not a PDF file	Geen PDF-bestand
 Not a SolidCraft design (.sc)	Geen SolidCraft-ontwerp (.sc)
 Not a change request file: the column \"Number\" is missing	Geen bestand met wijzigingsverzoeken: de kolom \"Number\" ontbreekt
 Not a change request file: {}	Geen bestand met wijzigingsverzoeken: {}
-Not a check scheme: {}	Geen controleschema: {}
 Not a current in A: {}	Geen stroom in A: {}
 Not a number: {}	Geen getal: {}
 Not a packed project	Geen verpakt project
@@ -1301,6 +1316,7 @@ Nothing required	Niets vereist
 Number of NC contacts	Aantal verbreekcontacten
 Number of NO contacts	Aantal maakcontacten
 Number of changeover contacts	Aantal wisselcontacten
+Number of columns of the plot frame	Aantal kolommen van het plotkader
 Number of cores	Aantal aders
 Number of devices	Aantal apparaten
 Number of functions	Aantal functies
@@ -1309,6 +1325,7 @@ Number of pages	Aantal pagina's
 Number of parts	Aantal artikelen
 Number of phases	Aantal fasen
 Number of poles	Poolaantal
+Number of rows of the plot frame	Aantal rijen van het plotkader
 Number of sheets	Aantal bladen
 Number of switch positions	Aantal schakelstanden
 Number of symbols	Aantal symbolen
@@ -1364,6 +1381,8 @@ Outputs to	Uitgangen naar
 Outside	Buiten
 Outside of wall {}	Buitenzijde van muur {}
 Outside wall	Buitenmuur
+Over the project	Over het project
+Over the structure: {}	Over de structuur: {}
 Overcast sky	Bewolkte hemel
 Overload aux contact NC	Overbelastingshulpcontact verbreekcontact
 Overload auxiliary contact	Hulpcontact overbelastingsrelais
@@ -1392,6 +1411,7 @@ PDM	PDM
 PDM documents and metadata (JSON)	PDM-documenten en metagegevens (JSON)
 PE	PE
 PE terminal	PE-klem
+PE terminal, square (CH)	PE-klem, vierkant (CH)
 PFHd	PFHd
 PFHd (1/h)	PFHd (1/h)
 PLC analog input	PLC analoge ingang
@@ -1426,6 +1446,7 @@ Page designation	Pagina-aanduiding
 Page designation (=A1+CAB1&EFS)	Pagina-aanduiding (=A1+CAB1&EFS)
 Page name	Paginanaam
 Page number	Paginanummer
+Page numbers used more than once	Meermaals gebruikte paginanummers
 Page order	Paginavolgorde
 Page property of the property database (by key)	Pagina-eigenschap van de eigenschappendatabase (via de sleutel)
 Page structure (=A1+CAB1)	Paginastructuur (=A1+CAB1)
@@ -1453,6 +1474,8 @@ Panel layout in 3D (glTF)	Kastlay-out in 3D (glTF)
 Panel layout in 3D for FreeCAD (macro)	Kastlay-out in 3D voor FreeCAD (macro)
 Panel layout settings	Instellingen kastlay-out
 Panel legend	Kastlegenda
+Paper format of the plot frame	Papierformaat van het plotkader
+Paper format, orientation and size of the plot frame	Papierformaat, oriëntatie en grootte van het plotkader
 Paper size	Papierformaat
 Parallel to the roof on roof hooks	Parallel aan het dak op dakhaken
 Parking garage	Parkeergarage
@@ -1503,6 +1526,7 @@ Plant structure after IEC 81346 (functions and locations), page sections, single
 Plastic	Kunststof
 Plastic enclosure	Kunststof behuizing
 Plate {}	Plaat {}
+Plot frame of the page	Plotkader van de pagina
 Plot frame {} comes from standard {}, further down the list than {}	Plotkader {} komt uit norm {}, verder omlaag in de lijst dan {}
 Plug connectors with their parts: a sensor on M12 and a valve on M8, a fan and its thermostat on GX16 and GX12 aviation connectors, a buzzer on a D-sub 9 and an operator panel on a ribbon cable between two IDC sockets; the plugs window shows the pin-out of each plug on its mating faces with the wire and core colours.	Connectoren met hun artikelen: een sensor op M12 en een ventiel op M8, een ventilator en zijn thermostaat op GX16- en GX12-luchtvaartconnectoren, een zoemer op een D-sub 9 en een bedienpaneel op een lintkabel tussen twee IDC-connectoren; het connectorvenster toont de pinbezetting van elke connector op de steekzijden met de kleuren van draden en aders.
 Plug data of {} without pins	Stekkergegevens van {} zonder pinnen
@@ -1719,6 +1743,10 @@ Report form	Rapportformulier
 Report kind	Rapportsoort
 Report pages	Rapportpagina's
 Report {} is not available: the plugin that provides it is not loaded	Rapport {} is niet beschikbaar: de plug-in die het levert is niet geladen
+Residual current circuit breaker 1-pole + N (RCBO)	Aardlekautomaat 1-polig + N (RCBO)
+Residual current circuit breaker 2-pole (RCBO)	Aardlekautomaat 2-polig (RCBO)
+Residual current circuit breaker 3-pole + N (RCBO)	Aardlekautomaat 3-polig + N (RCBO)
+Residual current circuit breaker 4-pole (RCBO)	Aardlekautomaat 4-polig (RCBO)
 Residual current device	Aardlekschakelaar
 Residual current device 1-pole	Aardlekschakelaar 1-polig
 Residual current device 2-pole	Aardlekschakelaar 2-polig
@@ -1957,6 +1985,7 @@ Star	Ster
 Star contactor	Stermagneetschakelaar
 Star time	Stertijd
 Start / stop circuit with a relay: coil and contacts form one device with cross references and contact image, terminal strip, wire numbers, terminal diagram and connection list.	Start-/stopschakeling met een relais: spoel en contacten vormen één apparaat met kruisverwijzingen en contactbeeld, klemmenstrook, draadnummers, klemmenschema en verbindingslijst.
+Start again on every page	Op elke pagina opnieuw beginnen
 Start date	Begindatum
 Starting current ratio	Verhouding aanloopstroom
 Starting torque	Aanloopkoppel
@@ -2028,10 +2057,16 @@ Switch, 1-pole (installation)	Schakelaar, enkelpolig (installatie)
 Switch-disconnector (single-line)	Lastscheider (eenlijnig)
 Switch-disconnector 1-pole	Lastscheider 1-polig
 Switch-disconnector 1-pole, automatic tripping	Lastscheider 1-polig, automatische uitschakeling
+Switch-disconnector 1-pole, rotary operated	Lastscheider 1-polig, draaibediend
 Switch-disconnector 2-pole	Lastscheider 2-polig
 Switch-disconnector 2-pole, automatic tripping	Lastscheider 2-polig, automatische uitschakeling
+Switch-disconnector 2-pole, rotary operated	Lastscheider 2-polig, draaibediend
 Switch-disconnector 3-pole	Lastscheider 3-polig
 Switch-disconnector 3-pole, automatic tripping	Lastscheider 3-polig, automatische uitschakeling
+Switch-disconnector 3-pole, rotary operated	Lastscheider 3-polig, draaibediend
+Switch-disconnector 4-pole	Lastscheider 4-polig
+Switch-disconnector 4-pole, automatic tripping	Lastscheider 4-polig, automatische uitschakeling
+Switch-disconnector 4-pole, rotary operated	Lastscheider 4-polig, draaibediend
 Switches / Sensors	Schakelaars / sensoren
 Switches, pushbuttons	Schakelaars, drukknoppen
 Switching frequency	Schakelfrequentie
@@ -2046,7 +2081,6 @@ Tanks	Tanks
 Tap	Draadtap
 Tapped hole	Tapgat
 Tapping	Draadtappen
-Target	Doel
 Task area {}	Taakgebied {}
 Task areas	Taakgebieden
 Task areas that do not reach their values: {}	Taakgebieden die hun waarden niet halen: {}
@@ -2073,6 +2107,7 @@ Terminal parts	Artikelen draadeinden
 Terminal strip data of {} without terminals	Klemmenstrookgegevens van {} zonder klemmen
 Terminal strip overview	Overzicht klemmenstroken
 Terminal strips and PLC addresses	Klemmenstroken en PLC-adressen
+Terminal, square (CH)	Klem, vierkant (CH)
 Termination (from)	Afwerking (van)
 Termination (to)	Afwerking (naar)
 Text file	Tekstbestand
@@ -2176,6 +2211,7 @@ The project file {} is missing	Het projectbestand {} ontbreekt
 The project folder holds a backup of {}: {}	De projectmap bevat een back-up van {}: {}
 The project folder is too large for the daily backup (more than {} MB)	De projectmap is te groot voor de dagelijkse back-up (meer dan {} MB)
 The project has no panel layout	Het project heeft geen kastlay-out
+The project has no report blocks	Het project heeft geen rapportblokken
 The project is in file format {}, written by a newer version of OpenECraft; this version ({}) opens file formats up to {}. Update OpenECraft to open it.	Het project heeft bestandsformaat {}, geschreven door een nieuwere versie van OpenECraft; deze versie ({}) opent bestandsformaten tot en met {}. Werk OpenECraft bij om het te openen.
 The project is in the older file format {}: upgrade it first	Het project heeft het oudere bestandsformaat {}: converteer het eerst
 The project name must not contain these characters: {}	De projectnaam mag deze tekens niet bevatten: {}
@@ -2262,7 +2298,6 @@ Tonne	Ton
 Total length (m)	Totale lengte (m)
 Total length (mm)	Totale lengte (mm)
 Total price	Totale prijs
-Total weight	Totaal gewicht
 Touch sensor, 2-wire	Aanraaksensor, 2-draads
 Touch sensor, 3-wire	Aanraaksensor, 3-draads
 Trade	Vakgebied
@@ -2422,6 +2457,7 @@ Wire list (panel routing)	Draadlijst (routering in de kast)
 Wire marker	Draadmarkering
 Wire no.	Draadnr.
 Wire number {} is used for {} different potentials	Draadnummer {} wordt gebruikt voor {} verschillende potentialen
+Wire refers to unknown connection class {}	Verbinding verwijst naar de onbekende verbindingsklasse {}
 Wire {} – {} changed after it was wired	Draad {} – {} is gewijzigd nadat deze is bedraad
 Wires at connection points	Draden op aansluitpunten
 Wires, cable symbols, connection definitions and cable definitions bound to the cable of their tag	Draden, kabelsymbolen, verbindingsdefinities en kabeldefinities gekoppeld aan de kabel van hun aanduiding
@@ -2452,6 +2488,7 @@ added	toegevoegd
 and {} more parts	en nog {} artikelen
 and {} more task areas	en nog {} taakgebieden
 auto: {} (cable {})	auto: {} (kabel {})
+auto: {} (connection class {})	auto: {} (verbindingsklasse {})
 auto: {} (potential {})	auto: {} (potentiaal {})
 auto: {} (project default)	auto: {} (projectstandaard)
 back-up {}	back-up {}
@@ -2562,6 +2599,7 @@ yellow	geel
 {} (set on another wire of this connection)	{} (ingesteld op een andere draad van deze verbinding)
 {} ({}) is not connected to the equipotential bonding	{} ({}) is niet aangesloten op de potentiaalvereffening
 {} and {} are not selective	{} en {} zijn niet selectief
+{} and {} join more than one connection	{} en {} verbinden meer dan één verbinding
 {} busbar systems have no short-circuit withstand data	{} railsystemen hebben geen gegevens over kortsluitvastheid
 {} cannot be changed	{} kan niet worden gewijzigd
 {} cannot be removed	{} kan niet worden verwijderd
@@ -2615,6 +2653,7 @@ yellow	geel
 {} is not a busbar machine	{} is geen railbewerkingsmachine
 {} is not a column of the report	{} is geen kolom van het rapport
 {} is not a column of the scheme	{} is geen kolom van het schema
+{} is not a connection point, e.g. -K1:13	{} is geen aansluitpunt, bijv. -K1:13
 {} is not a name	{} is geen naam
 {} is not a number	{} is geen getal
 {} is not a property of {}	{} is geen eigenschap van {}

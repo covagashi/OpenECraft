@@ -13,31 +13,30 @@ impl App {
                 self.backstage = None;
             }
             ui.add_space(8.0);
+            let keys = crate::ribbon::backstage_keys();
+            let mut at = 0;
             for e in BACKSTAGE {
-                match *e {
-                    Entry::Page(p) => {
-                        let enabled = !(self.closed && p.needs_project());
-                        let r = ui.add_enabled_ui(enabled, |ui| backstage_entry(ui, p.icon(), tr(p.title()), p == page)).inner;
-                        if r.clicked() {
-                            self.backstage = Some(p);
-                            // Templates saved meanwhile (also by the command line) show.
-                            self.templates_ui.reload();
-                        }
-                    }
+                if *e == Entry::Separator {
+                    ui.separator();
+                    continue;
+                }
+                let (key, highlighted) = (keys[at], self.backstage_cursor == Some(at));
+                at += 1;
+                let enabled = self.backstage_enabled(*e);
+                let r = match *e {
+                    Entry::Page(p) => ui.add_enabled_ui(enabled, |ui| backstage_entry(ui, p.icon(), tr(p.title()), key, p == page, highlighted)).inner,
                     Entry::Command(c) => {
-                        let d = commands::def(c);
-                        let enabled = self.cmd_enabled(c);
                         let title = self.save_title(c);
-                        let r = ui.add_enabled_ui(enabled, |ui| backstage_entry(ui, d.icon, &title, false)).inner;
+                        let r = ui.add_enabled_ui(enabled, |ui| backstage_entry(ui, commands::def(c).icon, &title, key, false, highlighted)).inner;
                         let tip = self.cmd_tip(c);
-                        let r = if tip.is_empty() { r } else { r.on_hover_text(tip) };
-                        if r.clicked() {
-                            self.run(&ctx, c);
-                        }
+                        if tip.is_empty() { r } else { r.on_hover_text(tip) }
                     }
-                    Entry::Separator => {
-                        ui.separator();
-                    }
+                    Entry::Separator => continue,
+                };
+                if r.clicked() {
+                    // The mouse takes over from the highlight of the keys.
+                    self.backstage_cursor = None;
+                    self.open_backstage_entry(&ctx, *e);
                 }
             }
         });
@@ -62,6 +61,84 @@ impl App {
                 }
             });
         });
+    }
+
+    /// An entry of the backstage can be chosen: a page that shows the project not while
+    /// none is open, a command while it is enabled.
+    fn backstage_enabled(&self, e: Entry) -> bool {
+        match e {
+            Entry::Page(p) => !(self.closed && p.needs_project()),
+            Entry::Command(c) => self.cmd_enabled(c),
+            Entry::Separator => false,
+        }
+    }
+
+    /// Opens the page of an entry of the backstage or runs its command.
+    fn open_backstage_entry(&mut self, ctx: &egui::Context, e: Entry) {
+        match e {
+            Entry::Page(p) => {
+                self.backstage = Some(p);
+                // Templates saved meanwhile (also by the command line) show.
+                self.templates_ui.reload();
+            }
+            Entry::Command(c) => self.run(ctx, c),
+            Entry::Separator => {}
+        }
+    }
+
+    /// The keys of the backstage: the access character of an entry (with Alt, or alone
+    /// while no text field has the keyboard) opens it; Up and Down move the highlight
+    /// and Enter opens the highlighted entry while no widget has the keyboard focus. Not
+    /// while a dialog or a question is in front of the backstage: the keys are theirs.
+    pub(super) fn backstage_keys(&mut self, ctx: &egui::Context) {
+        let Some(page) = self.backstage_page() else {
+            self.backstage_cursor = None;
+            return;
+        };
+        if self.dialogs.top.is_some() || ctx.memory(|m| m.top_modal_layer().is_some()) {
+            return;
+        }
+        let entries = crate::ribbon::backstage_entries();
+        let keys = crate::ribbon::backstage_keys();
+        let enabled: Vec<bool> = entries.iter().map(|e| self.backstage_enabled(*e)).collect();
+        let text = ctx.text_edit_focused();
+        let free = ctx.memory(|m| m.focused().is_none());
+        let (mut chosen, mut step, mut alt) = (None, 0, false);
+        ctx.input_mut(|i| {
+            i.events.retain(|e| {
+                let egui::Event::Key { key, pressed: true, modifiers, .. } = e else { return true };
+                if modifiers.command || modifiers.ctrl || chosen.is_some() {
+                    return true;
+                }
+                match key {
+                    Key::ArrowUp | Key::ArrowDown if free && modifiers.is_none() => step += if *key == Key::ArrowUp { -1 } else { 1 },
+                    Key::Enter if free && modifiers.is_none() && self.backstage_cursor.is_some_and(|at| enabled[at]) => chosen = self.backstage_cursor,
+                    k => match openecraft_panes::app::ribbon_ui::key_char(*k).and_then(|c| keys.iter().position(|x| *x == c)) {
+                        // The key of a disabled entry stays for others.
+                        Some(at) if (modifiers.alt || !text) && enabled[at] => {
+                            chosen = Some(at);
+                            alt = modifiers.alt;
+                        }
+                        _ => return true,
+                    },
+                }
+                false
+            })
+        });
+        if step != 0 {
+            let from = self.backstage_cursor.or_else(|| entries.iter().position(|e| *e == Entry::Page(page))).unwrap_or(0);
+            self.backstage_cursor = crate::ribbon::backstage_step(&enabled, from, step);
+            // Not moved again by egui's own arrow keys.
+            ctx.memory_mut(|m| m.move_focus(egui::FocusDirection::None));
+        }
+        if alt {
+            // Alt+letter types a character on macOS: not into a field of the page.
+            ctx.input_mut(|i| i.events.retain(|e| !matches!(e, egui::Event::Text(_))));
+        }
+        if let Some(at) = chosen {
+            self.backstage_cursor = Some(at);
+            self.open_backstage_entry(ctx, entries[at]);
+        }
     }
 
     /// Tooltip of a command; the one of Save says where the project goes.

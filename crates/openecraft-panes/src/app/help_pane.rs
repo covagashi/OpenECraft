@@ -57,7 +57,7 @@ pub fn chapter_of(pane: Pane) -> usize {
     match pane {
         Pane::Navigator(LeftTab::Pages) => 2,
         Pane::Page | Pane::PageView(_) | Pane::Library | Pane::Navigator(LeftTab::Devices | LeftTab::Unplaced) | Pane::Properties => 3,
-        Pane::Navigator(LeftTab::Connections | LeftTab::Cables) | Pane::Tool(T::Potentials | T::Cables) => 4,
+        Pane::Navigator(LeftTab::Connections | LeftTab::Cables) | Pane::Tool(T::Potentials | T::ConnectionClasses | T::Cables) => 4,
         Pane::Tool(T::Parts | T::DataPortal) => 5,
         Pane::Navigator(LeftTab::Strips) | Pane::Tool(T::TerminalStrips | T::Plugs) => 6,
         Pane::Navigator(LeftTab::Plc) | Pane::Tool(T::PlcOverview | T::PlcHardware) => 7,

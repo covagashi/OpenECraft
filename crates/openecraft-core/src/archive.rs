@@ -143,7 +143,7 @@ pub fn refuse_newer(format: u32) -> Result<(), String> {
     if format <= NEWEST_FORMAT {
         return Ok(());
     }
-    Err(tr_fmt!("The project is in file format {}, written by a newer version of OpenECraft; this version ({}) opens file formats up to {}. Update OpenECraft to open it.", format, env!("CARGO_PKG_VERSION"), NEWEST_FORMAT))
+    Err(crate::error_kind::coded(crate::error_kind::ErrorKind::NeedsUpgrade, tr_fmt!("The project is in file format {}, written by a newer version of OpenECraft; this version ({}) opens file formats up to {}. Update OpenECraft to open it.", format, env!("CARGO_PKG_VERSION"), NEWEST_FORMAT)))
 }
 
 /// D-R5 for a project file that is written over: one another program rewrote in a
@@ -328,7 +328,7 @@ pub fn restore(bytes: &[u8]) -> Result<(Project, Manifest, Conversion), String> 
     let get = |name: &str| entries.iter().find(|(n, _)| n == name).map(|(_, b)| b);
     let manifest: Manifest = get(MANIFEST_FILE).and_then(|m| serde_json::from_slice(m).ok()).unwrap_or_default();
     if manifest.version > ARCHIVE_VERSION {
-        return Err(tr_fmt!("The archive was written by a newer version (archive version {})", manifest.version));
+        return Err(crate::error_kind::coded(crate::error_kind::ErrorKind::NeedsUpgrade, tr_fmt!("The archive was written by a newer version (archive version {})", manifest.version)));
     }
     let folder = folder_files(&entries)?;
     let (prj, conv) = match get(PROJECT_FILE) {

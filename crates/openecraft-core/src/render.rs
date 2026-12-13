@@ -110,6 +110,9 @@ pub struct Opts {
     /// Wires in their own inks, without the colours of their potentials (which are worked
     /// out on the whole project).
     pub plain_wires: bool,
+    /// Leave out the cross references: those of tag blocks and fields, of interruption
+    /// points and the contact images.
+    pub hide_cross_references: bool,
 }
 
 /// Draws a complete page including frame and title block.
@@ -120,6 +123,11 @@ pub fn draw_page(d: &mut dyn Draw, prj: &Project, idx: &Index, an: &Analysis, pa
 
 /// The editor shares one page layout between drawing, hit testing and dragging.
 pub fn draw_page_with_core_labels(d: &mut dyn Draw, prj: &Project, idx: &Index, an: &Analysis, page_i: usize, opts: &Opts, labels: &[CoreLabel]) {
+    crate::frame::with_column_offsets(prj, || draw_page_in(d, prj, idx, an, page_i, opts, labels));
+}
+
+/// [`draw_page_with_core_labels`] with the column offsets of the pages computed once.
+fn draw_page_in(d: &mut dyn Draw, prj: &Project, idx: &Index, an: &Analysis, page_i: usize, opts: &Opts, labels: &[CoreLabel]) {
     let page = &prj.pages[page_i];
     if !opts.hide_ref_drawings {
         for r in page.graphics().ref_drawings() {
@@ -251,7 +259,7 @@ pub fn draw_sheet(d: &mut dyn Draw, prj: &Project, idx: &Index, (nets, open): (&
     for s in &page.symbols {
         let Some(def) = prj.symbol(&s.sym) else { continue };
         let ink = if opts.selected.contains(&s.id) { Ink::Selected } else { opts.symbol_inks.get(&s.id).copied().unwrap_or(Ink::Line) };
-        draw_page_symbol(d, prj, idx, page_i, structured, !opts.screen, &def, s, ink);
+        draw_page_symbol(d, prj, idx, page_i, structured, !opts.screen, !opts.hide_cross_references, &def, s, ink);
         if opts.show_pins {
             for i in 0..def.pins.len() {
                 d.circle(def.pin_world(i, s.pos, s.rot, s.mirror), 0.6, 0.15, Ink::Pin, false);
@@ -611,9 +619,9 @@ pub fn cable_def_text_bounds(prj: &Project, page: &Page, cd: &CableDef) -> Vec<R
     }).collect()
 }
 
-/// A symbol of a page with its fields, references and annotations.
+/// A symbol of a page with its fields, references (`xrefs`) and annotations.
 #[allow(clippy::too_many_arguments)]
-fn draw_page_symbol(d: &mut dyn Draw, prj: &Project, idx: &Index, page_i: usize, structured: bool, export: bool, def: &SymbolDef, s: &SymbolInst, ink: Ink) {
+fn draw_page_symbol(d: &mut dyn Draw, prj: &Project, idx: &Index, page_i: usize, structured: bool, export: bool, xrefs: bool, def: &SymbolDef, s: &SymbolInst, ink: Ink) {
     let page = &prj.pages[page_i];
     let tag = if hides_tag(prj, page_i, def, s) {
         String::new()
@@ -622,7 +630,7 @@ fn draw_page_symbol(d: &mut dyn Draw, prj: &Project, idx: &Index, page_i: usize,
     } else {
         s.tag.clone()
     };
-    let reference_lines = if references::has_field(def, s) { references::of_symbol(prj, idx, page_i, def, s) } else { Vec::new() };
+    let reference_lines = if xrefs && references::has_field(def, s) { references::shown(prj, idx, page_i, def, s) } else { Vec::new() };
     let property = |key: &str| if key == references::PROPERTY { references::text(&reference_lines) }
         else { crate::props::symbol_property_text(prj, page_i, s, key) };
     let picture = |source| part_picture::of(prj, s, source);
@@ -632,7 +640,7 @@ fn draw_page_symbol(d: &mut dyn Draw, prj: &Project, idx: &Index, page_i: usize,
     } else {
         draw_symbol_resolved(d, def, s, ink, &property, &reference_lines, Some(&picture));
     }
-    draw_annotations(d, prj, idx, page_i, export, def, s, ink);
+    draw_annotations(d, prj, idx, page_i, export, xrefs, def, s, ink);
     d.end_symbol();
 }
 
@@ -651,7 +659,7 @@ pub fn symbol_links(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, 
     let page = &prj.pages[page_i];
     let structured = !structure::page_structure(page).is_empty() || structure::has_givers(page);
     let mut links = Links(Vec::new());
-    draw_page_symbol(&mut links, prj, idx, page_i, structured, false, def, s, Ink::Line);
+    draw_page_symbol(&mut links, prj, idx, page_i, structured, false, true, def, s, Ink::Line);
     links.0
 }
 
@@ -1252,7 +1260,7 @@ fn draw_wire_labels(d: &mut dyn Draw, prj: &Project, (nets, open): (&netlist::Ne
 }
 
 fn draw_placed_references(d: &mut dyn Draw, prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, s: &SymbolInst, pp: &PlacedProp) {
-    for (i, r) in references::of_symbol(prj, idx, page_i, def, s).iter().enumerate() {
+    for (i, r) in references::shown(prj, idx, page_i, def, s).iter().enumerate() {
         let shown = if pp.name && i == 0 { format!("{}: {}", tr("Cross references"), r.text) } else { r.text.clone() };
         let q = s.pos + pp.offset + p(0., i as f32 * pp.size * 1.35);
         d.text(q, &shown, pp.size, pp.anchor, VAnchor::Middle, Ink::CrossRef);
@@ -1260,9 +1268,9 @@ fn draw_placed_references(d: &mut dyn Draw, prj: &Project, idx: &Index, page_i: 
     }
 }
 
-/// Device tag, function text, connection point designations and cross references.
+/// Device tag, function text, connection point designations and cross references (`xrefs`).
 #[allow(clippy::too_many_arguments)]
-pub fn draw_annotations(d: &mut dyn Draw, prj: &Project, idx: &Index, page_i: usize, export: bool, def: &SymbolDef, s: &SymbolInst, ink: Ink) {
+pub fn draw_annotations(d: &mut dyn Draw, prj: &Project, idx: &Index, page_i: usize, export: bool, xrefs: bool, def: &SymbolDef, s: &SymbolInst, ink: Ink) {
     let text_ink = if ink == Ink::Line { Ink::Text } else { ink };
     // Connection point designations
     for l in pin_labels::pin_label_places(prj, idx, page_i, def, s) {
@@ -1270,7 +1278,7 @@ pub fn draw_annotations(d: &mut dyn Draw, prj: &Project, idx: &Index, page_i: us
     }
 
     // Cross reference of an interruption point, beside it
-    if def.func == Func::Interruption {
+    if xrefs && def.func == Func::Interruption {
         interruption::draw_xref(d, prj, idx, page_i, def, s);
     }
 
@@ -1278,7 +1286,7 @@ pub fn draw_annotations(d: &mut dyn Draw, prj: &Project, idx: &Index, page_i: us
     if def.show_tag {
         let (lines, side) = tag_block_layout(prj, idx, page_i, def, s);
         let (x, mut y, anchor) = tag_block_origin(def, s, &lines.iter().map(|l| l.size).collect::<Vec<_>>(), side);
-        for l in &lines {
+        for l in lines.iter().filter(|l| xrefs || !l.reference) {
             let q = p(x, y + l.size * 0.675);
             let ink = match (l.reference, l.text.as_str()) {
                 (false, _) => text_ink,
@@ -1298,13 +1306,14 @@ pub fn draw_annotations(d: &mut dyn Draw, prj: &Project, idx: &Index, page_i: us
     let placed = crate::props::layout::layout(prj, page_i, s, Some(def));
     for (pp, pl) in s.props.iter().zip(&placed) {
         match pl {
-            None => draw_placed_references(d, prj, idx, page_i, def, s, pp),
+            None if xrefs => draw_placed_references(d, prj, idx, page_i, def, s, pp),
+            None => {}
             Some(pl) => with_field(d, &pp.key, |d| draw_placed_prop(d, prj, export, def, s, pp, pl, text_ink)),
         }
     }
 
     // Contact image (mirror) of coils and other main functions
-    if let Some(image) = contact_image(prj, idx, page_i, def, s) {
+    if let Some(image) = contact_image(prj, idx, page_i, def, s).filter(|_| xrefs) {
         draw_contact_image(d, prj, export, s.contact_text.as_ref(), &image, text_ink);
     }
 }
@@ -1414,9 +1423,9 @@ impl TagLine {
 }
 
 /// Cross references shown in the tag block of a placed symbol: text and target page
-/// (none where an authored field shows them).
+/// (none where an authored field shows them or its display switch says never).
 fn block_references(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, s: &SymbolInst) -> Vec<(String, Option<usize>)> {
-    if references::has_field(def, s) {
+    if references::has_field(def, s) || references::display(prj, s) == references::Display::Never {
         return Vec::new();
     }
     let mut refs: Vec<(String, Option<usize>)> = Vec::new();
@@ -1424,21 +1433,23 @@ fn block_references(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, 
     match def.func {
         Func::Aux(_) | Func::Auxiliary => match dev.map(|d| d.mains.as_slice()) {
             Some([]) | None => refs.push(("?".into(), None)),
-            Some(mains) => refs.extend(mains.iter().map(|m| (m.reference_from(prj, page_i), Some(m.page)))),
+            Some(mains) => refs.extend(references::per_type(prj, mains.iter()).into_iter().map(|m| (m.reference_from(prj, page_i), Some(m.page)))),
         },
         Func::Overview | Func::Plc => {
             if let Some(dev) = dev {
-                refs.extend(dev.mains.iter().map(|m| (m.reference_from(prj, page_i), Some(m.page))));
+                refs.extend(references::per_type(prj, dev.mains.iter()).into_iter().map(|m| (m.reference_from(prj, page_i), Some(m.page))));
             }
         }
         Func::Main { .. } if !s.box_role.is_device() => {
             if let Some(dev) = dev {
-                refs.extend(dev.mains.iter().filter(|m| m.page != page_i).map(|m| (m.reference_from(prj, page_i), Some(m.page))));
+                refs.extend(references::per_type(prj, dev.mains.iter().filter(|m| m.page != page_i)).into_iter().map(|m| (m.reference_from(prj, page_i), Some(m.page))));
             }
         }
         Func::Main { mirror: false } => {
             if let Some(dev) = dev {
-                refs.extend(dev.auxs.iter().chain(&dev.plc_points).chain(dev.boxes.iter().filter(|b| b.page != page_i)).map(|a| (a.reference_from(prj, page_i), Some(a.page))));
+                let auxs = references::aux_order(prj, &s.tag, &dev.auxs);
+                let boxes = references::per_type(prj, dev.boxes.iter().filter(|b| b.page != page_i));
+                refs.extend(auxs.iter().chain(&dev.plc_points).chain(boxes).map(|a| (a.reference_from(prj, page_i), Some(a.page))));
             }
         }
         // Its contacts are in the contact image, its PLC points here.
@@ -1533,9 +1544,12 @@ fn tag_block_layout(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, 
         if let Some((o, od, _)) = before {
             lines.remove(0);
             // The cross references that function shows too; another kind of function
-            // (a main contact beside an auxiliary one) keeps its own.
-            let shown = block_references(prj, idx, page_i, od, o);
-            lines.retain(|l| !l.reference || !shown.iter().any(|(t, _)| *t == l.text));
+            // (a main contact beside an auxiliary one) keeps its own, so does one set
+            // to show them always.
+            if references::display(prj, s) != references::Display::Always {
+                let shown = block_references(prj, idx, page_i, od, o);
+                lines.retain(|l| !l.reference || !shown.iter().any(|(t, _)| *t == l.text));
+            }
         }
     }
     let fields = tag_field_boxes(def, s);
@@ -1715,7 +1729,9 @@ fn row_text_width(t: &str) -> f32 {
 /// contact image) and, if the project says so, every other main function of a device.
 pub fn shows_contact_image(prj: &Project, def: &SymbolDef, s: &SymbolInst) -> bool {
     match def.func {
-        Func::Main { mirror } => !prj.xref.hide_contact_image && s.box_role.is_device() && (mirror || prj.xref.contact_image_devices),
+        Func::Main { mirror } => {
+            !prj.xref.hide_contact_image && s.box_role.is_device() && (mirror || prj.xref.contact_image_devices) && references::display(prj, s) != references::Display::Never
+        }
         _ => false,
     }
 }
@@ -1728,7 +1744,7 @@ pub fn contact_image(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef,
     let dev = idx.devices.get(&s.tag)?;
     // A main function without a contact image of its own lists only its contacts.
     let contacts_only = !matches!(def.func, Func::Main { mirror: true });
-    let rows = contact_rows(prj, page_i, &s.tag, &dev.auxs, contacts_only);
+    let rows = contact_rows(prj, page_i, &s.tag, &references::aux_order(prj, &s.tag, &dev.auxs), contacts_only);
     if rows.is_empty() {
         return None;
     }
@@ -1889,10 +1905,24 @@ pub fn draw_frame(d: &mut dyn Draw, prj: &Project, page_i: usize) {
 pub fn draw_plot_frame(d: &mut dyn Draw, prj: &Project, page_i: usize, f: &crate::frame::PlotFrame) {
     let page = &prj.pages[page_i];
     if !f.visible { return; }
+    let offset = crate::frame::column_offset(prj, page_i, f.column_numbering);
     if !f.artwork.is_empty() {
         let instance = SymbolInst::default();
-        draw_prims_resolved(d, &f.artwork, &instance, Ink::Frame,
-            (&|key| crate::props::symbol_property_text(prj, page_i, &instance, key), &[], Some(&|_| None)), true);
+        let property = |key: &str| crate::props::symbol_property_text(prj, page_i, &instance, key);
+        for prim in &f.artwork {
+            // The special texts of the frame: placeholders, and the column and row at the text.
+            let filled = match prim {
+                Prim::Text { pos, text, .. } if text.contains('{') => {
+                    let mut filled = prim.clone();
+                    if let Prim::Text { text: t, .. } = &mut filled {
+                        *t = crate::forms::fill_frame_text(text, prj, page_i, f, offset, *pos);
+                    }
+                    Some(filled)
+                }
+                _ => None,
+            };
+            draw_prims_resolved(d, std::slice::from_ref(filled.as_ref().unwrap_or(prim)), &instance, Ink::Frame, (&property, &[], Some(&|_| None)), true);
+        }
         return;
     }
     let fi = Ink::Frame;
@@ -1921,7 +1951,7 @@ pub fn draw_plot_frame(d: &mut dyn Draw, prj: &Project, page_i: usize, f: &crate
                 d.line(p(x, b.min.y), p(x, a.min.y), 0.25, fi, false);
                 d.line(p(x, a.max.y - if bottom.is_some() { 0.0 } else { 2.0 }), p(x, low), 0.25, fi, false);
             }
-            let label = f.column_labels.label(c);
+            let label = f.column_label(c, offset);
             d.text(p(x + cw / 2.0, (b.min.y + a.min.y) / 2.0), &label, size, Anchor::Center, VAnchor::Middle, Ink::FrameText);
             if let Some(y) = bottom {
                 d.text(p(x + cw / 2.0, (a.max.y + y) / 2.0), &label, size, Anchor::Center, VAnchor::Middle, Ink::FrameText);

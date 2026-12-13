@@ -114,7 +114,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         params: &[param("name", Kind::Str, tr_const!("Name of the import scheme"))],
         run: |c, a| {
             let name = a.req("name").to_string();
-            c.edit(|prj| if openecraft_core::interchange::remove_scheme(prj, &name) { Ok(json!({ "removed": name })) } else { Err(tr_fmt!("No import scheme named {}", name)) })
+            c.edit(|prj| if openecraft_core::interchange::remove_scheme(prj, &name) { Ok(json!({ "removed": name })) } else { Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No import scheme named {}", name))) })
         },
     },
     CtxSpec {
@@ -139,7 +139,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         params: &[param("name", Kind::Str, tr_const!("Name of the export profile"))],
         run: |c, a| {
             let name = a.req("name").to_string();
-            c.edit(|prj| if openecraft_core::interchange::remove_profile(prj, &name) { Ok(json!({ "removed": name })) } else { Err(tr_fmt!("No export profile named {}", name)) })
+            c.edit(|prj| if openecraft_core::interchange::remove_profile(prj, &name) { Ok(json!({ "removed": name })) } else { Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No export profile named {}", name))) })
         },
     },
 ];
@@ -160,7 +160,7 @@ fn set_import_scheme(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
 
 pub fn connector(a: &Args) -> Result<&'static integration::Connector, String> {
     let id = a.req("connector");
-    integration::connector(id).ok_or_else(|| tr_fmt!("Unknown connector: {}", id))
+    integration::connector(id).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown connector: {}", id)))
 }
 
 pub fn mapping(a: &Args) -> BTreeMap<String, String> {
@@ -177,10 +177,10 @@ fn set_profile(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
             return Ok(json!({ "removed": before - profiles.len() }));
         }
         let id = a.str("connector").ok_or_else(|| tr_fmt!("Missing parameter: {}", "connector"))?;
-        integration::connector(id).ok_or_else(|| tr_fmt!("Unknown connector: {}", id))?;
+        integration::connector(id).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown connector: {}", id)))?;
         let map = mapping(a);
         if let Some(bad) = map.keys().find(|k| integration::Field::from_code(k).is_none()) {
-            return Err(tr_fmt!("Unknown field: {}", bad));
+            return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown field: {}", bad)));
         }
         let p = Profile { name: name.clone(), connector: id.to_string(), mapping: map };
         match profiles.iter_mut().find(|p| p.name == name) {
@@ -221,7 +221,7 @@ fn set_foreign_key(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         return Ok(json!({ "changed": false }));
     }
     if !ctx.project().object_ids().contains(&object) {
-        return Err(tr_fmt!("No object has the id {}", object));
+        return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No object has the id {}", object)));
     }
     let op = |foreign: &str, before, after| TypedOp::ForeignKey { system: system.clone(), foreign: foreign.to_string(), before, after };
     if let Some(old) = &old {

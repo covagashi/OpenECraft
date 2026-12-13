@@ -278,6 +278,7 @@ Circuit breaker 3-pole QF (GB)	断路器，3 极 QF (GB)
 Circuit breaker 3-pole QF (GOST)	断路器，3 极 QF (GOST)
 Circuit breaker 3-pole, thermal-magnetic	断路器，3 极，热磁式
 Circuit breaker 4-pole	断路器 4 极
+Circuit breaker 4-pole, thermal-magnetic	断路器，4 极，热磁式
 Circuit breakers, fuses, disconnectors and overload relays	断路器、熔断器、隔离开关和过载继电器
 Circuit diagrams	电路图
 Circuits, protective devices, switches and terminals labelled	回路、保护装置、开关和端子已标识
@@ -396,6 +397,7 @@ Cover sheet, single-line overview, schematic pages, bill of materials, enclosure
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	封面、目录、带功能和位置的原理图页、设备列表、物料清单、端子图和电缆图
 Create projects	创建项目
 Creation date	创建日期
+Cross reference display	交叉引用显示
 Cross-section of the motor circuit	电机电路的截面积
 Cross-section {} carries {} A, less than the {} A of {}	截面积 {0} 的载流量为 {1} A，小于 {3} 的 {2} A
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	第 {} 页上的交叉与其连接线不匹配：需要四个方向都有连接线，且该处不能有连接点
@@ -491,6 +493,7 @@ Digital output module	数字量输出模块
 Dimmer (installation)	调光器（建筑安装）
 Diodes and LEDs	二极管和 LED
 Directional valve	换向阀
+Directions of interruption points	中断点的方向
 Disconnect switch 3-pole (NFPA)	隔离开关 3 极 (NFPA)
 Disconnect terminal	隔离端子
 Disconnection (s)	切断时间 (s)
@@ -503,6 +506,8 @@ Disconnector 3-pole DS (JIS)	隔离开关，3 极 DS (JIS)
 Disconnector 3-pole QS (GB)	隔离开关，3 极 QS (GB)
 Disconnector 3-pole QS (GOST)	隔离开关，3 极 QS (GOST)
 Disconnector 3-pole, lockable	隔离开关，3 极，可锁定
+Disconnector 4-pole	隔离开关，4 极
+Disconnector 4-pole, lockable	隔离开关，4 极，可锁定
 Displacement	排量
 Distance at which the pointer snaps to a key point	指针捕捉到关键点的距离
 Distribution board	配电箱
@@ -666,6 +671,7 @@ Fill level (%)	填充率 (%)
 Filter fan with outlet filter	带出风过滤器的过滤风扇
 Filter rating	过滤精度
 Firmware version	固件版本
+First column of the page (continues over the project or the structure)	页面的第一列（在项目或结构中连续）
 First end only	仅第一端
 First floor	二层
 Fitting	接头
@@ -918,7 +924,11 @@ Internal	内部
 Internal target	内部目标
 International foot	国际英尺
 Interruption direction	中断方向
+Interruption point '{}' comes from page {}, where no point of its name goes out	中断点“{}”来自第 {} 页，但那里没有同名的传出点
+Interruption point '{}' goes on at page {}, where no point of its name comes in	中断点“{}”在第 {} 页继续，但那里没有同名的传入点
 Interruption point '{}' has no counterpart	中断点“{}”没有对应项
+Interruption point '{}' is set to incoming, but no earlier page has a point of its name	中断点“{}”设为传入，但之前的页面上没有同名的点
+Interruption point '{}' is set to outgoing, but no later page has a point of its name	中断点“{}”设为传出，但之后的页面上没有同名的点
 Invalid bend {}	无效折弯 {}
 Invalid configuration: {}	无效配置：{}
 Invalid feedback: {}	无效反馈：{}
@@ -949,6 +959,7 @@ LED	LED
 Labeling scheme (default: the scheme selected in the project)	标记方案（默认：项目中所选的方案）
 Lamp voltage	灯电压
 Languages and dictionary	语言和词典
+Last column of the page	页面的最后一列
 Last edited by	上次编辑者
 Last inspection	上次检验
 Last revision	最新修订
@@ -1029,6 +1040,7 @@ Main switch	主开关
 Main switch 1-pole	主开关，1 极
 Main switch 2-pole	主开关，2 极
 Main switch 3-pole	主开关 3 极
+Main switch 4-pole	主开关，4 极
 Main switchboard	主配电柜
 Mains	电网
 Mains and delta contactor	主接触器和三角形接触器
@@ -1140,6 +1152,7 @@ Mounting site	安装场所
 Mounting type	固定方式
 Multi-line text	多行文本
 N terminal	N 端子
+N terminal, square (CH)	方形 N 端子 (CH)
 NC contact (NFPA)	常闭触点 (NFPA)
 NC contact K (GOST)	常闭触点 K (GOST)
 NC contact KA (GB)	常闭触点 KA (GB)
@@ -1182,6 +1195,7 @@ Neutral conductors must be light blue (IEC 60204-1, 13.2.3)	中性导体必须�
 New own item of the visual inspection	目视检查的新自定义项目
 Nibbling	步冲
 No blind is \"{}\": {}	没有名为 \"{}\" 的遮阳帘：{}
+No connection between {} and {}	{} 和 {} 之间没有连接
 No connection {}	没有连接 {}
 No core {} on cable {}	电缆 {1} 上不存在芯线 {0}
 No devices to add to the single-line diagram	没有要添加到单线图的设备
@@ -1201,6 +1215,7 @@ No page or page item with id {}	不存在 ID 为 {} 的页或页元素
 No pin {} on plug {}	插头 {1} 上不存在引脚 {0}
 No plugs	没有插头
 No reference drawing {} on the page	页上没有参考图纸 {}
+No report block at or below {}	{} 及其下层没有报表块
 No room has luminaires or asks for light	没有房间含有灯具或要求光线
 No routed wire, cable or tube {}	没有已布线的导线、电缆或管子 {}
 No segment template named {}	没有名为 {} 的规划段模板
@@ -1220,7 +1235,6 @@ Not a DXF file (binary DXF is not supported)	不是 DXF 文件（不支持二进
 Not a PDF file	不是 PDF 文件
 Not a change request file: the column \"Number\" is missing	不是变更请求文件：缺少列 \"Number\"
 Not a change request file: {}	不是变更请求文件：{}
-Not a check scheme: {}	不是检查方案：{}
 Not a number: {}	不是数字：{}
 Not a packed project	不是打包的项目
 Not a project database: {}	不是项目数据库：{}
@@ -1242,6 +1256,7 @@ Nothing required	无要求
 Number of NC contacts	常闭触点数
 Number of NO contacts	常开触点数
 Number of changeover contacts	转换触点数
+Number of columns of the plot frame	图框的列数
 Number of cores	芯线数
 Number of devices	设备数
 Number of functions	功能数
@@ -1250,6 +1265,7 @@ Number of pages	页数
 Number of parts	部件数
 Number of phases	相数
 Number of poles	极数
+Number of rows of the plot frame	图框的行数
 Number of sheets	图纸张数
 Number of switch positions	开关挡位数
 Number of symbols	符号数
@@ -1303,6 +1319,8 @@ Output signal	输出信号
 Output voltage	输出电压
 Outputs to	输出至
 Outside	超出范围
+Over the project	整个项目
+Over the structure: {}	按结构：{}
 Overcast sky	阴天天空
 Overload aux contact NC	过载辅助触点 常闭触点
 Overload auxiliary contact	过载继电器辅助触点
@@ -1331,6 +1349,7 @@ PDM	PDM
 PDM documents and metadata (JSON)	PDM 文档和元数据 (JSON)
 PE	PE
 PE terminal	PE 端子
+PE terminal, square (CH)	方形 PE 端子 (CH)
 PFHd	PFHd
 PFHd (1/h)	PFHd (1/h)
 PLC analog input	PLC 模拟量输入
@@ -1365,6 +1384,7 @@ Page designation	页标识
 Page designation (=A1+CAB1&EFS)	页标识 (=A1+CAB1&EFS)
 Page name	页名
 Page number	页码
+Page numbers used more than once	重复使用的页码
 Page order	页顺序
 Page property of the property database (by key)	属性数据库中的页属性（按键）
 Page structure (=A1+CAB1)	页结构 (=A1+CAB1)
@@ -1391,6 +1411,8 @@ Panel layout in 3D (SolidCraft)	3D 安装板布局 (SolidCraft)
 Panel layout in 3D (glTF)	3D 安装板布局 (glTF)
 Panel layout settings	安装板布局设置
 Panel legend	机柜图例
+Paper format of the plot frame	图框的纸张格式
+Paper format, orientation and size of the plot frame	图框的纸张格式、方向和尺寸
 Paper size	纸张尺寸
 Parallel to the roof on roof hooks	平行于屋面，安装在屋面挂钩上
 Parking garage	停车库
@@ -1440,6 +1462,7 @@ Plant structure after IEC 81346 (functions and locations), page sections, single
 Plastic	塑料
 Plastic enclosure	塑料机柜
 Plate {}	板 {}
+Plot frame of the page	页面的图框
 Plot frame {} comes from standard {}, further down the list than {}	图框 {} 来自标准 {}，在列表中位于 {} 之后
 Plug connectors with their parts: a sensor on M12 and a valve on M8, a fan and its thermostat on GX16 and GX12 aviation connectors, a buzzer on a D-sub 9 and an operator panel on a ribbon cable between two IDC sockets; the plugs window shows the pin-out of each plug on its mating faces with the wire and core colours.	带部件的插接连接器：M12 上的传感器和 M8 上的阀，GX16 和 GX12 航空插头上的风扇及其温控器，D-sub 9 上的蜂鸣器，以及两个 IDC 插座之间排线上的操作面板；插头窗口在插合面上显示每个插头的引脚分配及导线和芯线颜色。
 Plug data of {} without pins	{} 的插头数据没有插针
@@ -1653,6 +1676,10 @@ Report form	报表表单
 Report kind	报表类型
 Report pages	报表页
 Report {} is not available: the plugin that provides it is not loaded	报表 {} 不可用：提供它的插件未加载
+Residual current circuit breaker 1-pole + N (RCBO)	带过电流保护的剩余电流断路器，1 极 + N (RCBO)
+Residual current circuit breaker 2-pole (RCBO)	带过电流保护的剩余电流断路器，2 极 (RCBO)
+Residual current circuit breaker 3-pole + N (RCBO)	带过电流保护的剩余电流断路器，3 极 + N (RCBO)
+Residual current circuit breaker 4-pole (RCBO)	带过电流保护的剩余电流断路器，4 极 (RCBO)
 Residual current device	剩余电流保护装置
 Residual current device 1-pole	剩余电流保护装置，1 极
 Residual current device 2-pole	剩余电流保护装置，2 极
@@ -1889,6 +1916,7 @@ Star	星形
 Star contactor	星形接触器
 Star time	星形运行时间
 Start / stop circuit with a relay: coil and contacts form one device with cross references and contact image, terminal strip, wire numbers, terminal diagram and connection list.	带继电器的启动 / 停止电路：线圈和触点组成一个设备，带交叉引用和触点映像；端子排、导线编号、端子图和连接列表。
+Start again on every page	每页重新开始
 Start date	开始日期
 Starting current ratio	启动电流比
 Starting torque	启动转矩
@@ -1959,10 +1987,16 @@ Switch, 1-pole (installation)	单极开关（建筑安装）
 Switch-disconnector (single-line)	负荷隔离开关（单线）
 Switch-disconnector 1-pole	负荷隔离开关，1 极
 Switch-disconnector 1-pole, automatic tripping	负荷隔离开关，1 极，自动脱扣
+Switch-disconnector 1-pole, rotary operated	负荷隔离开关，1 极，旋转操作
 Switch-disconnector 2-pole	负荷隔离开关，2 极
 Switch-disconnector 2-pole, automatic tripping	负荷隔离开关，2 极，自动脱扣
+Switch-disconnector 2-pole, rotary operated	负荷隔离开关，2 极，旋转操作
 Switch-disconnector 3-pole	负荷隔离开关，3 极
 Switch-disconnector 3-pole, automatic tripping	负荷隔离开关，3 极，自动脱扣
+Switch-disconnector 3-pole, rotary operated	负荷隔离开关，3 极，旋转操作
+Switch-disconnector 4-pole	负荷隔离开关，4 极
+Switch-disconnector 4-pole, automatic tripping	负荷隔离开关，4 极，自动脱扣
+Switch-disconnector 4-pole, rotary operated	负荷隔离开关，4 极，旋转操作
 Switches / Sensors	开关 / 传感器
 Switches, pushbuttons	开关、按钮
 Switching frequency	开关频率
@@ -1977,7 +2011,6 @@ Tanks	储罐
 Tap	丝锥
 Tapped hole	螺纹孔
 Tapping	攻丝
-Target	目标
 Task area {}	任务区 {}
 Task areas	任务区
 Task areas that do not reach their values: {}	未达到其值的任务区：{}
@@ -2004,6 +2037,7 @@ Terminal parts	端子物料
 Terminal strip data of {} without terminals	{} 的端子排数据没有端子
 Terminal strip overview	端子排概览
 Terminal strips and PLC addresses	端子排和 PLC 地址
+Terminal, square (CH)	方形端子 (CH)
 Termination (from)	端接（起点）
 Termination (to)	端接（终点）
 Text file	文本文件
@@ -2094,6 +2128,7 @@ The project does not open: {}	项目无法打开：{}
 The project folder holds a backup of {}: {}	项目文件夹中有 {} 的备份：{}
 The project folder is too large for the daily backup (more than {} MB)	项目文件夹太大，无法进行每日备份（超过 {} MB）
 The project has no panel layout	项目没有安装板布局
+The project has no report blocks	项目中没有报表块
 The project is in file format {}, written by a newer version of OpenECraft; this version ({}) opens file formats up to {}. Update OpenECraft to open it.	该项目的文件格式为 {}，由较新版本的 OpenECraft 写入；此版本（{}）最多可打开文件格式 {}。请更新 OpenECraft 以打开它。
 The project is in the older file format {}: upgrade it first	该项目为较旧的文件格式 {}：请先升级
 The project name must not contain these characters: {}	项目名称不得包含以下字符：{}
@@ -2176,7 +2211,6 @@ To order	待订购
 Total length (m)	总长度 (m)
 Total length (mm)	总长度 (mm)
 Total price	总价
-Total weight	总重量
 Touch sensor, 2-wire	触摸传感器，2 线制
 Touch sensor, 3-wire	触摸传感器，3 线制
 Trade	专业
@@ -2334,6 +2368,7 @@ Wire list (panel routing)	导线列表（机柜布线）
 Wire marker	导线标记
 Wire no.	线号
 Wire number {} is used for {} different potentials	线号 {} 用于 {} 个不同的电位
+Wire refers to unknown connection class {}	连接引用了未知的连接类别 {}
 Wire {} – {} changed after it was wired	导线 {} – {} 在接线后已更改
 Wires at connection points	连接点处的导线
 Wires, cable symbols, connection definitions and cable definitions bound to the cable of their tag	导线、电缆符号、连接定义和电缆定义已关联到其标识符对应的电缆
@@ -2364,6 +2399,7 @@ added	已添加
 and {} more parts	以及另外 {} 个部件
 and {} more task areas	以及另外 {} 个任务区
 auto: {} (cable {})	自动：{}（电缆 {}）
+auto: {} (connection class {})	自动：{}（连接类别 {}）
 auto: {} (potential {})	自动：{}（电位 {}）
 auto: {} (project default)	自动：{}（项目默认值）
 back-up {}	后备 {}
@@ -2473,6 +2509,7 @@ yellow	黄色
 {} (set on another wire of this connection)	{}（在此连接的另一条导线上设置）
 {} ({}) is not connected to the equipotential bonding	{} ({}) 未连接到等电位联结
 {} and {} are not selective	{} 和 {} 不具有选择性
+{} and {} join more than one connection	{} 和 {} 连接了多个连接
 {} cannot be changed	{} 无法更改
 {} cannot be removed	{} 无法删除
 {} cannot be renamed	{} 无法重命名
@@ -2523,6 +2560,7 @@ yellow	黄色
 {} is not a busbar machine	{} 不是母线加工机
 {} is not a column of the report	{} 不是报表的列
 {} is not a column of the scheme	{} 不是方案的列
+{} is not a connection point, e.g. -K1:13	{} 不是连接点，例如 -K1:13
 {} is not a name	{} 不是名称
 {} is not a number	{} 不是数字
 {} is not a property of {}	{} 不是 {} 的属性

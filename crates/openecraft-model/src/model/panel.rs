@@ -31,6 +31,10 @@ pub struct Layout {
     /// `crate::production::termination_of`.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub terminations: Vec<WireTermination>,
+    /// Connections whose ends were exchanged: the source each has now (see
+    /// `netlist::ends`).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub connection_sources: Vec<ConnectionSource>,
     /// Highest fill level of the cable ducts in percent (project check).
     pub duct_fill_limit: f32,
     /// Screws, nuts and rivet nuts of the fastening systems in the bill of materials.
@@ -143,6 +147,21 @@ pub struct WireTermination {
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub to: String,
     pub kind: Termination,
+}
+
+/// The source and the target of a connection, set by exchanging its ends: connection
+/// points (`-K1:13`, `-X1:3`) as `netlist::pin_designation` writes them.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct ConnectionSource {
+    pub source: String,
+    pub target: String,
+}
+
+impl ConnectionSource {
+    /// Whether it is the connection between `a` and `b`, either way round.
+    pub fn joins(&self, a: &str, b: &str) -> bool {
+        (self.source == a && self.target == b) || (self.source == b && self.target == a)
+    }
 }
 
 /// The plot (parcel of land) of the plant.
@@ -1632,6 +1651,7 @@ impl Default for Layout {
             twin_ferrules: false,
             ferrule_code: Default::default(),
             terminations: Vec::new(),
+            connection_sources: Vec::new(),
             duct_fill_limit: 70.0,
             hardware: true,
             auto_glands: true,
@@ -2461,13 +2481,14 @@ impl Layout {
         if self == other {
             return true;
         }
-        let Layout { enclosures, wire_reserve, ferrules, twin_ferrules, ferrule_code, terminations, duct_fill_limit, hardware, auto_glands, macros, routing, frozen, controls, laying, pv_design, checks, manufacturing, buildings, site_links, installation_pages, plot, daylight, weather } = self;
+        let Layout { enclosures, wire_reserve, ferrules, twin_ferrules, ferrule_code, terminations, connection_sources, duct_fill_limit, hardware, auto_glands, macros, routing, frozen, controls, laying, pv_design, checks, manufacturing, buildings, site_links, installation_pages, plot, daylight, weather } = self;
         list(enclosures, &other.enclosures, one)
             && one(wire_reserve, &other.wire_reserve)
             && *ferrules == other.ferrules
             && *twin_ferrules == other.twin_ferrules
             && *ferrule_code == other.ferrule_code
             && list(terminations, &other.terminations, one)
+            && connection_sources == &other.connection_sources
             && one(duct_fill_limit, &other.duct_fill_limit)
             && *hardware == other.hardware
             && *auto_glands == other.auto_glands

@@ -37,8 +37,9 @@ fn broken_data_is_found_and_repaired() {
     let after = verify(&prj);
     assert_eq!(after.repairable(), 0, "{:?}", after.findings);
     assert!(!prj.devices.contains_key("-Q99"));
-    // The page name is left to the user.
-    assert_eq!(after.count(Severity::Warning), 1);
+    // The page name is left to the user: the check `page_numbers` warns about it, the data check does not.
+    assert_eq!(after.count(Severity::Warning), 0, "{:?}", after.findings);
+    assert!(after.check_warnings > 0);
 }
 
 #[test]

@@ -144,6 +144,15 @@ impl App {
                             });
                             ui.end_row();
                         }
+                        ui.label(tr("Column numbering"));
+                        egui::ComboBox::from_id_salt("col_numbering").selected_text(f.column_numbering.title()).width(180.0).show_ui(ui, |ui| {
+                            for n in frame::ColumnNumbering::all() {
+                                ui.selectable_value(&mut f.column_numbering, n, n.title());
+                            }
+                        })
+                        .response
+                        .on_hover_text(tr("Whether the columns start again on every page or continue over the pages of the project or of the same structure"));
+                        ui.end_row();
                         ui.label(tr("Title block"));
                         let shown = if f.title_block.is_empty() { tr("(project default)").to_string() } else { f.title_block.clone() };
                         egui::ComboBox::from_id_salt("frame_tb").selected_text(shown).width(180.0).show_ui(ui, |ui| {

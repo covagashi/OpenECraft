@@ -391,6 +391,23 @@ los equipos de refrigeración los debilitan.
 
 ![Mapa térmico de una placa de montaje junto al cálculo de climatización de la envolvente](../../images/heat-map.png)
 
+## Peso
+
+En las propiedades de la envolvente, *Peso total*: el peso de las piezas propias de la
+envolvente (cuerpo, paredes laterales, pared trasera y zócalo de su sistema; ninguna en
+un montaje abierto) y de lo que está montado en ella, en kg tal como los artículos
+guardan su peso. Un dispositivo cuenta una vez con los artículos que le da la lista de
+materiales, por muchos elementos que lo muestren: una regleta de bornes cada uno de sus bornes,
+tapas finales, soportes finales y puentes; los accesorios y las placas de montaje cuentan su
+artículo; los carriles, canaletas y barras colectoras su longitud de corte (por metros
+para un artículo que se vende por metros, si no en piezas de la longitud del artículo).
+Los artículos sin peso y los elementos sin artículo cuentan como 0 kg y se enumeran bajo
+el valor, igual que una envolvente sin artículo. El peso se vuelve a calcular cuando cambia un artículo de un dispositivo de la
+envolvente. El comando `enclosure_weight` da el mismo valor. La tornillería, los
+separadores de los carriles, los soportes de las barras colectoras y los hilos y cables
+de su interior no se cuentan, y un
+dispositivo colocado en varias envolventes cuenta entero en cada una.
+
 ## Alineaciones
 
 Envolventes acopladas una junto a otra con pasos de cables entre ellas (recortes en las
@@ -466,7 +483,8 @@ reciben una longitud en las propiedades de la sala (comandos `set_room_outline`,
   (*Colocar en la pared* o un doble clic lo coloca). Enumera
   los artículos genéricos del catálogo (`GEN.SOCKET-F-UP`, `GEN.SW-2WAY-UP`, …,
   colectores `GEN.HCM-2` … `GEN.HCM-12`, con el número de circuitos elegido en el menú,
-  `GEN.RTL-BOX`) y los de la base de datos de artículos y de los catálogos suministrados
+  `GEN.RTL-BOX`, las bases de enchufe suizas según SN 441011 `GEN.SOCKET-T13-UP` …
+  `GEN.SOCKET-T25-5P-UP`) y los de la base de datos de artículos y de los catálogos suministrados
   `gira` (System 55), `mdt` (pulsadores KNX, pulsador de cristal, regulador de
   temperatura ambiente) y `cosmo` (colectores Standard y Balance, cajas de regulación);
   un artículo de un catálogo suministrado entra en el proyecto cuando se elige. Un
