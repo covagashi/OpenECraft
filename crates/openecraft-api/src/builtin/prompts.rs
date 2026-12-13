@@ -58,7 +58,7 @@ fn explain(prj: &Project, a: &Args) -> Result<String, String> {
     let page = a.req("page").trim();
     let known = prj.pages.iter().any(|p| p.name == page || openecraft_core::structure::page_full_name(p) == page);
     if !known {
-        return Err(tr_fmt!("Unknown page: {}", page));
+        return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown page: {}", page)));
     }
     Ok(format!("Explain page {page} of the project: read it (get_page), name its circuits and devices and describe how they work together. Change nothing."))
 }

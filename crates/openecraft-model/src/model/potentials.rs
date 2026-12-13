@@ -43,6 +43,26 @@ pub struct PotentialDef {
     pub description: String,
 }
 
+/// A connection class (`Control 24 V`, `Safety` …): the colour, cross-section and wire type
+/// that the wires referring to it by name take unless set on the wire. Wires of one class
+/// stay electrically separate; the class only gives values.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, Default)]
+#[serde(default)]
+pub struct ConnectionClass {
+    pub name: String,
+    /// Wire colour (IEC 60757 code, e.g. "BU").
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub color: String,
+    /// e.g. "0.75 mm²".
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub cross_section: String,
+    /// Conductor construction / type, e.g. H07V-K.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub wire_type: String,
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub description: String,
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
 pub enum PotentialKind {
     /// Phase conductor.
@@ -137,6 +157,45 @@ impl Preset {
 impl Project {
     pub fn potential(&self, name: &str) -> Option<&PotentialDef> {
         self.potentials.iter().find(|p| p.name == name)
+    }
+
+    /// The connection class `name`; none for an empty or unknown name.
+    pub fn connection_class(&self, name: &str) -> Option<&ConnectionClass> {
+        (!name.is_empty()).then(|| self.connection_classes.iter().find(|c| c.name == name)).flatten()
+    }
+
+    /// The locked pages whose wires or connection definition points refer to the class `name`:
+    /// renaming or removing it would change them.
+    pub fn class_released(&self, name: &str) -> super::released::Refusal {
+        let uses = |pg: &&super::Page| pg.wires.iter().any(|w| w.class == name) || pg.conn_defs.iter().any(|c| c.class == name);
+        super::released::Refusal::of(self, self.pages.iter().filter(uses).map(|pg| pg.id))
+    }
+
+    /// Gives the wires and connection definition points of class `from` the class `to`
+    /// (none for an empty `to`), refused when that would change a released page
+    /// ([`Project::class_released`]). Returns the number of wires changed.
+    pub fn move_class_references(&mut self, from: &str, to: &str) -> Result<usize, String> {
+        let released = self.class_released(from);
+        if !released.is_empty() {
+            return Err(released.refuse());
+        }
+        Ok(self.rename_class_references(from, to))
+    }
+
+    /// Gives the wires and connection definition points of class `from` the class `to`
+    /// (none for an empty `to`), locked pages too. Returns the number of wires changed.
+    pub fn rename_class_references(&mut self, from: &str, to: &str) -> usize {
+        let mut n = 0;
+        for pg in &mut self.pages {
+            for w in pg.wires.iter_mut().filter(|w| w.class == from) {
+                w.class = to.to_string();
+                n += 1;
+            }
+            for c in pg.conn_defs.iter_mut().filter(|c| c.class == from) {
+                c.class = to.to_string();
+            }
+        }
+        n
     }
 
     /// Starts the potential definitions of a new project.

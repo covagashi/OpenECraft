@@ -32,6 +32,7 @@
 9 · Electrical room	9 · Elektroraum	9 · Local électrique	9 · Sala eléctrica
 < 10	< 10	< 10	< 10
 A blind is lowered by 0 to 1 of its window	Ein Sonnenschutz ist um 0 bis 1 seines Fensters heruntergelassen	Un store est descendu de 0 à 1 de sa fenêtre	Una persiana está bajada de 0 a 1 de su ventana
+A brace of the format is not closed	Eine Klammer des Formats ist nicht geschlossen	Une accolade du format n'est pas fermée	Una llave del formato no está cerrada
 A building keeps at least one level	Ein Gebäude behält mindestens eine Ebene	Un bâtiment garde au moins un niveau	Un edificio conserva al menos un nivel
 A building needs a name	Ein Gebäude braucht einen Namen	Un bâtiment a besoin d'un nom	Un edificio necesita un nombre
 A compressed stream of the PDF file is damaged	Ein komprimierter Datenstrom der PDF-Datei ist beschädigt	Un flux compressé du fichier PDF est endommagé	Un flujo comprimido del archivo PDF está dañado
@@ -286,6 +287,7 @@ B{}: {}° edgewise to the lower edge, R {} mm, at {} mm	B{}: {}° hochkant zur u
 B{}: {}° edgewise to the upper edge, R {} mm, at {} mm	B{}: {}° hochkant zur oberen Kante, R {} mm, bei {} mm	B{} : {}° sur chant vers le bord supérieur, R {} mm, à {} mm	B{}: {}° de canto hacia el borde superior, R {} mm, a {} mm
 B{}: {}° up, R {} mm, at {} mm	B{}: {}° nach oben, R {} mm, bei {} mm	B{} : {}° vers le haut, R {} mm, à {} mm	B{}: {}° hacia arriba, R {} mm, a {} mm
 CEE socket outlet, three-phase	CEE-Steckdose, Drehstrom	Prise CEE triphasée	Toma CEE trifásica
+CH (Switzerland)	CH (Schweiz)	CH (Suisse)	CH (Suiza)
 CPU	CPU	CPU	CPU
 Cable bridge	Kabelbrücke	Passerelle de câbles	Puente de cables
 Cable connection diagram	Kabelanschlussplan	Plan de raccordement des câbles	Esquema de conexión de cables
@@ -516,6 +518,7 @@ Cover sheet, single-line overview, schematic pages, bill of materials, enclosure
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	Deckblatt, Inhaltsverzeichnis, Schaltplanseiten mit Funktion und Ort, Betriebsmittelliste, Stückliste, Klemmen- und Kabelpläne	Page de garde, sommaire, pages de schéma avec fonction et emplacement, liste des appareils, nomenclature, plans de bornes et de câbles	Portada, índice, páginas de esquema con función y ubicación, lista de dispositivos, lista de materiales, diagramas de bornes y cables
 Create projects	Projekte anlegen	Créer des projets	Crear proyectos
 Creation date	Erstellungsdatum	Date de création	Fecha de creación
+Cross reference display	Querverweisanzeige	Affichage des renvois	Visualización de referencias cruzadas
 Cross-section of the motor circuit	Querschnitt des Motorstromkreises	Section du circuit moteur	Sección del circuito del motor
 Cross-section {} carries {} A, less than the {} A of {}	Querschnitt {} trägt {} A, weniger als die {} A von {}	La section {} supporte {} A, moins que les {} A de {}	La sección {} soporta {} A, menos que los {} A de {}
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	Kreuzung auf Seite {} passt nicht zu ihren Verbindungslinien: sie braucht eine Linie in alle vier Richtungen und keinen Anschlusspunkt dort	Le croisement en page {} ne correspond pas à ses fils : il lui faut un fil dans les quatre directions et aucun point de connexion à cet endroit	El cruce en la página {} no se ajusta a sus cables: necesita un cable en las cuatro direcciones y ningún punto de conexión allí
@@ -624,6 +627,7 @@ Digital output module	Digitalausgabebaugruppe	Module de sorties TOR	Módulo de s
 Dimmer (installation)	Dimmer (Installation)	Variateur (installation)	Regulador (instalación)
 Diodes and LEDs	Dioden und LEDs	Diodes et LED	Diodos y LED
 Directional valve	Wegeventil	Distributeur	Válvula distribuidora
+Directions of interruption points	Richtungen der Unterbrechungspunkte	Sens des points d'interruption	Sentidos de los puntos de interrupción
 Disconnect switch 3-pole (NFPA)	Trennschalter 3-polig (NFPA)	Sectionneur 3 pôles (NFPA)	Seccionador 3 polos (NFPA)
 Disconnect terminal	Trennklemme	Borne sectionnable	Borne seccionable
 Disconnection (s)	Abschaltung (s)	Coupure (s)	Desconexión (s)
@@ -855,6 +859,7 @@ Fork terminal	Gabelkabelschuh	Cosse à fourche	Terminal de horquilla
 Form of separation	Form der inneren Unterteilung	Forme de séparation	Forma de separación
 Form {}	Form {}	Forme {}	Forma {}
 Format (placeholders)	Format (Platzhalter)	Format (espaces réservés)	Formato (marcadores)
+Format of {}: {}	Format von {}: {}	Format de {} : {}	Formato de {}: {}
 Foundation earth electrode	Fundamenterder	Prise de terre de fondation	Electrodo de cimentación
 Frame size	Baugröße	Taille de carcasse	Tamaño constructivo
 Free	Frei	Libre	Libre
@@ -1122,7 +1127,11 @@ Internal target	Internes Ziel	Cible interne	Destino interno
 Internal wired	Intern verdrahtet	Câblé interne	Cableado interno
 International foot	Fuß	Pied	Pie
 Interruption direction	Unterbrechungsrichtung	Sens de l'interruption	Dirección de la interrupción
+Interruption point '{}' comes from page {}, where no point of its name goes out	Unterbrechungspunkt '{}' kommt von Seite {}, wo kein Punkt seines Namens ausgeht	Le point d'interruption '{}' vient de la page {}, d'où ne sort aucun point de ce nom	El punto de interrupción '{}' viene de la página {}, de donde no sale ningún punto con su nombre
+Interruption point '{}' goes on at page {}, where no point of its name comes in	Unterbrechungspunkt '{}' geht auf Seite {} weiter, wo kein Punkt seines Namens eingeht	Le point d'interruption '{}' se poursuit à la page {}, où aucun point de ce nom n'entre	El punto de interrupción '{}' continúa en la página {}, donde no entra ningún punto con su nombre
 Interruption point '{}' has no counterpart	Unterbrechungspunkt '{}' hat keine Gegenstelle	Le point d'interruption '{}' n'a pas de correspondant	El punto de interrupción '{}' no tiene contraparte
+Interruption point '{}' is set to incoming, but no earlier page has a point of its name	Unterbrechungspunkt '{}' ist als eingehend gesetzt, aber keine frühere Seite hat einen Punkt seines Namens	Le point d'interruption '{}' est défini comme entrant, mais aucune page précédente n'a de point de ce nom	El punto de interrupción '{}' está definido como entrante, pero ninguna página anterior tiene un punto con su nombre
+Interruption point '{}' is set to outgoing, but no later page has a point of its name	Unterbrechungspunkt '{}' ist als ausgehend gesetzt, aber keine spätere Seite hat einen Punkt seines Namens	Le point d'interruption '{}' est défini comme sortant, mais aucune page suivante n'a de point de ce nom	El punto de interrupción '{}' está definido como saliente, pero ninguna página posterior tiene un punto con su nombre
 Invalid bend {}	Ungültige Biegung {}	Pliage invalide {}	Doblez no válido {}
 Invalid configuration: {}	Ungültige Konfiguration: {}	Configuration invalide : {}	Configuración no válida: {}
 Invalid feedback: {}	Ungültige Rückmeldung: {}	Retour invalide : {}	Retroalimentación no válida: {}
@@ -1404,6 +1413,7 @@ Mounting type	Befestigungsart	Type de fixation	Tipo de montaje
 Multi-line text	Mehrzeiliger Text	Texte multiligne	Texto de varias líneas
 Multilingual text	Mehrsprachiger Text	Texte multilingue	Texto multilingüe
 N terminal	N-Klemme	Borne N	Borne N
+N terminal, square (CH)	N-Klemme, quadratisch (CH)	Borne N, carrée (CH)	Borne N, cuadrado (CH)
 NC contact (NFPA)	Öffner (NFPA)	Contact NF (NFPA)	Contacto NC (NFPA)
 NC contact K (GOST)	Öffner K (GOST)	Contact NF K (GOST)	Contacto NC K (GOST)
 NC contact KA (GB)	Öffner KA (GB)	Contact NF KA (GB)	Contacto NC KA (GB)
@@ -1450,6 +1460,7 @@ Next page number in section	Nächste Seitennummer im Abschnitt	Numéro de page s
 Nibbling	Nibbeln	Grignotage	Roedura
 No blind is \"{}\": {}	Kein Sonnenschutz ist \"{}\": {}	Aucun store n'est \"{}\" : {}	Ninguna persiana es \"{}\": {}
 No client number is left for this working copy	Für diese Arbeitskopie ist keine Clientnummer mehr frei	Aucun numéro de client ne reste libre pour cette copie de travail	No queda ningún número de cliente para esta copia de trabajo
+No connection between {} and {}	Keine Verbindung zwischen {} und {}	Aucune liaison entre {} et {}	Ninguna conexión entre {} y {}
 No connection {}	Keine Verbindung {}	Aucune liaison {}	No hay conexión {}
 No core {} on cable {}	Keine Ader {} am Kabel {}	Aucun conducteur {} sur le câble {}	No hay conductor {} en la manguera {}
 No device box with this id on the page	Keine Gerätebox mit dieser ID auf der Seite	Aucune boîte d'appareil avec cet ID sur la page	No hay ninguna caja de dispositivo con este ID en la página
@@ -1481,6 +1492,7 @@ No plugs	Keine Stecker	Aucun connecteur	Sin conectores
 No profile of the grid operator {} is known	Kein Profil des Netzbetreibers {} ist bekannt	Aucun profil du gestionnaire de réseau {} n'est connu	No se conoce ningún perfil de la distribuidora {}
 No reference drawing {} on the page	Keine Referenzzeichnung {} auf der Seite	Aucun dessin de référence {} sur la page	Ningún dibujo de referencia {} en la página
 No replacement table {}	Keine Ersetzungstabelle {}	Aucune table de remplacement {}	Ninguna tabla de sustitución {}
+No report block at or below {}	Kein Auswertungsblock auf oder unter {}	Aucun bloc de rapports à ou sous {}	Ningún bloque de informes en o bajo {}
 No room has luminaires or asks for light	Kein Raum hat Leuchten oder fordert Licht	Aucune salle n'a de luminaires ni ne demande de lumière	Ninguna sala tiene luminarias ni pide luz
 No rooms found in the floor plan	Keine Räume im Grundriss erkannt	Aucune pièce détectée dans le plan	No se detectaron salas en el plano
 No rooms on this level	Keine Räume auf dieser Ebene	Aucune salle à ce niveau	No hay salas en este nivel
@@ -1515,7 +1527,6 @@ Not a PDF file	Keine PDF-Datei	Ce n'est pas un fichier PDF	No es un archivo PDF
 Not a SolidCraft design (.sc)	Kein SolidCraft-Design (.sc)	Ce n'est pas une conception SolidCraft (.sc)	No es un diseño de SolidCraft (.sc)
 Not a change request file: the column \"Number\" is missing	Keine Änderungsantragsdatei: die Spalte \"Number\" fehlt	Pas un fichier de demandes de modification : la colonne \"Number\" manque	No es un archivo de solicitudes de cambio: falta la columna \"Number\"
 Not a change request file: {}	Keine Änderungsantragsdatei: {}	Pas un fichier de demandes de modification : {}	No es un archivo de solicitudes de cambio: {}
-Not a check scheme: {}	Kein Prüfschema: {}	Ce n'est pas un schéma de vérification : {}	No es un esquema de comprobación: {}
 Not a comparison: {}	Kein Vergleich: {}	Pas une comparaison : {}	No es una comparación: {}
 Not a connection point: {}	Kein Anschlusspunkt: {}	Pas un point de connexion : {}	No es un punto de conexión: {}
 Not a current in A: {}	Kein Strom in A: {}	Pas un courant en A : {}	No es una corriente en A: {}
@@ -1654,6 +1665,7 @@ PDM	PDM	PDM	PDM
 PDM documents and metadata (JSON)	PDM-Dokumente und Metadaten (JSON)	Documents et métadonnées PDM (JSON)	Documentos y metadatos PDM (JSON)
 PE	PE	PE	PE
 PE terminal	PE-Klemme	Borne PE	Borne PE
+PE terminal, square (CH)	PE-Klemme, quadratisch (CH)	Borne PE, carrée (CH)	Borne PE, cuadrado (CH)
 PFHd	PFHd	PFHd	PFHd
 PFHd (1/h)	PFHd (1/h)	PFHd (1/h)	PFHd (1/h)
 PLC analog input	SPS-Analogeingang	Entrée analogique API	Entrada analógica PLC
@@ -1696,6 +1708,7 @@ Page designation	Seitenkennzeichnung	Désignation de page	Designación de págin
 Page designation (=A1+CAB1&EFS)	Seitenkennzeichnung (=A1+CAB1&EFS)	Désignation de page (=A1+CAB1&EFS)	Designación de página (=A1+CAB1&EFS)
 Page name	Seitenname	Nom de la page	Nombre de la página
 Page number	Seitennummer	Numéro de page	Número de página
+Page numbers used more than once	Mehrfach vergebene Seitennummern	Numéros de page utilisés plusieurs fois	Números de página usados más de una vez
 Page order	Seitenreihenfolge	Ordre des pages	Orden de páginas
 Page property of the property database (by key)	Seiteneigenschaft der Eigenschaftsdatenbank (über den Schlüssel)	Propriété de page de la base de propriétés (par clé)	Propiedad de página de la base de propiedades (por clave)
 Page structure (=A1+CAB1)	Seitenstruktur (=A1+CAB1)	Structure de la page (=A1+CAB1)	Estructura de la página (=A1+CAB1)
@@ -2383,7 +2396,6 @@ Tap	Gewindebohrer	Taraud	Macho de roscar
 Tape	Band	Ruban	Cinta
 Tapped hole	Gewindebohrung	Trou taraudé	Agujero roscado
 Tapping	Gewindeschneiden	Taraudage	Roscado
-Target	Ziel	Cible	Destino
 Task area {}	Sehaufgabe {}	Zone de travail {}	Área de tarea {}
 Task areas	Sehaufgaben	Zones de travail	Áreas de tarea
 Task areas that do not reach their values: {}	Bereiche der Sehaufgabe, die ihre Werte nicht erreichen: {}	Zones de travail qui n'atteignent pas leurs valeurs : {}	Áreas de tarea que no alcanzan sus valores: {}
@@ -2411,6 +2423,8 @@ Terminal strip data of {} without terminals	Klemmleistendaten von {} ohne Klemme
 Terminal strip overview	Klemmenleistenübersicht	Vue d'ensemble des borniers	Vista general de regletas
 Terminal strips and PLC addresses	Klemmenleisten und SPS-Adressen	Borniers et adresses API	Regleteros y direcciones de PLC
 Terminal with four connection points	Klemme mit vier Anschlusspunkten	Borne à quatre points de raccordement	Borna con cuatro puntos de conexión
+Terminal with four connection points, square (CH)	Klemme mit vier Anschlusspunkten, quadratisch (CH)	Borne à quatre points de raccordement, carrée (CH)	Borna con cuatro puntos de conexión, cuadrada (CH)
+Terminal, square (CH)	Klemme, quadratisch (CH)	Borne, carrée (CH)	Borne, cuadrado (CH)
 Termination (from)	Abschluss (von)	Terminaison (de)	Terminación (desde)
 Termination (to)	Abschluss (nach)	Terminaison (à)	Terminación (hasta)
 Test or derivation (10.10.2, 10.10.3)	Prüfung oder Ableitung (10.10.2, 10.10.3)	Essai ou dérivation (10.10.2, 10.10.3)	Ensayo o derivación (10.10.2, 10.10.3)
@@ -2498,7 +2512,10 @@ The folder {} already holds the project {}: a split project needs a folder of it
 The folder {} holds files that belong to no project ({}): a split project needs a folder of its own	Der Ordner {} enthält Dateien, die zu keinem Projekt gehören ({}): ein geteiltes Projekt braucht einen eigenen Ordner	Le dossier {} contient des fichiers qui n'appartiennent à aucun projet ({}) : un projet fractionné a besoin de son propre dossier	La carpeta {} contiene archivos que no pertenecen a ningún proyecto ({}): un proyecto dividido necesita una carpeta propia
 The folder {} is not empty: a project folder needs a folder of its own	Der Ordner {} ist nicht leer: ein Projektordner braucht einen eigenen Ordner	Le dossier {} n'est pas vide : un dossier de projet a besoin de son propre dossier	La carpeta {} no está vacía: una carpeta de proyecto necesita una carpeta propia
 The format ended with an error	Das Format endete mit einem Fehler	Le format s'est terminé par une erreur	El formato terminó con un error
+The format may hold {} once only	Das Format darf {} nur einmal enthalten	Le format ne peut contenir {} qu'une seule fois	El formato solo puede contener {} una vez
+The format must not contain '{}'	Das Format darf '{}' nicht enthalten	Le format ne doit pas contenir '{}'	El formato no debe contener '{}'
 The format needs more than {} steps	Das Format braucht mehr als {} Schritte	Le format nécessite plus de {} étapes	El formato necesita más de {} pasos
+The format needs {}	Das Format braucht {}	Le format a besoin de {}	El formato necesita {}
 The format of {} reads {}, which cannot be written there as {}	Das Format von {} liest {}, das dort nicht als {} geschrieben werden kann	Le format de {} lit {}, qui ne peut pas y être écrit comme {}	El formato de {} lee {}, que no se puede escribir allí como {}
 The format of {} takes about {} steps, more than {}	Das Format von {} braucht etwa {} Schritte, mehr als {}	Le format de {} demande environ {} étapes, plus de {}	El formato de {} necesita unos {} pasos, más de {}
 The formula ends too early	Die Formel endet zu früh	La formule se termine trop tôt	La fórmula termina demasiado pronto
@@ -2576,6 +2593,7 @@ The project folder holds a backup of {}: {}	Der Projektordner enthält eine Sich
 The project folder is too large for the daily backup (more than {} MB)	Der Projektordner ist für die tägliche Sicherung zu groß (mehr als {} MB)	Le dossier du projet est trop volumineux pour la sauvegarde quotidienne (plus de {} Mo)	La carpeta del proyecto es demasiado grande para la copia de seguridad diaria (más de {} MB)
 The project has no harnesses	Das Projekt hat keine Kabelbäume	Le projet n'a aucun faisceau	El proyecto no tiene mazos
 The project has no panel layout	Das Projekt hat keinen Schaltschrankaufbau	Le projet n'a pas d'implantation d'armoire	El proyecto no tiene diseño de armario
+The project has no report blocks	Das Projekt hat keine Auswertungsblöcke	Le projet n'a aucun bloc de rapports	El proyecto no tiene bloques de informes
 The project has several harnesses: {}	Das Projekt hat mehrere Kabelbäume: {}	Le projet a plusieurs faisceaux : {}	El proyecto tiene varios mazos: {}
 The project is in file format {}, written by a newer version of OpenECraft; this version ({}) opens file formats up to {}. Update OpenECraft to open it.	Das Projekt liegt im Dateiformat {} vor, geschrieben von einer neueren Version von OpenECraft; diese Version ({}) öffnet Dateiformate bis {}. Aktualisieren Sie OpenECraft, um es zu öffnen.	Le projet est au format de fichier {}, écrit par une version plus récente d'OpenECraft ; cette version ({}) ouvre les formats de fichier jusqu'à {}. Mettez OpenECraft à jour pour l'ouvrir.	El proyecto está en el formato de archivo {}, escrito por una versión más reciente de OpenECraft; esta versión ({}) abre formatos de archivo hasta el {}. Actualice OpenECraft para abrirlo.
 The project is in the older file format {}: upgrade it first	Das Projekt liegt im älteren Dateiformat {} vor: konvertieren Sie es zuerst	Le projet est dans l'ancien format de fichier {} : convertissez-le d'abord	El proyecto está en el formato de archivo anterior {}: conviértalo primero
@@ -2611,6 +2629,7 @@ The rules of {} have not been compared with their documents: check them there	Di
 The scale of the floor plan must be greater than 0	Der Maßstab des Grundrisses muss größer als 0 sein	L'échelle du plan doit être supérieure à 0	La escala del plano debe ser mayor que 0
 The separator of join stays its first argument	Das Trennzeichen von join bleibt sein erstes Argument	Le séparateur de join reste son premier argument	El separador de join sigue siendo su primer argumento
 The slanted walls of {} rooms: they got corners at right angles	Die schrägen Wände von {} Räumen: sie haben rechtwinklige Ecken bekommen	Les murs en biais de {} salles : ils ont reçu des angles droits	Las paredes oblicuas de {} salas: han recibido esquinas en ángulo recto
+The step must be 1 or more	Der Schritt muss 1 oder mehr sein	Le pas doit être d'au moins 1	El paso debe ser 1 o más
 The subproject needs a name	Das Teilprojekt braucht einen Namen	Le sous-projet doit avoir un nom	El subproyecto necesita un nombre
 The supply is {}, the grid operator provides a {} ({})	Die Einspeisung ist {}, der Netzbetreiber stellt ein {} bereit ({})	L'alimentation est en {}, le gestionnaire de réseau fournit un {} ({})	La alimentación es {}, la distribuidora ofrece un {} ({})
 The supply of {} A needs transformer-rated metering above {} A ({})	Die Einspeisung von {} A braucht über {} A eine Wandlermessung ({})	L'alimentation de {} A exige un comptage sur transformateurs au-delà de {} A ({})	La alimentación de {} A requiere medida indirecta por encima de {} A ({})
@@ -2761,6 +2780,7 @@ Unknown attribute target: {} (tag, function_text, label, part or device.<propert
 Unknown cable {}	Unbekanntes Kabel {}	Câble inconnu {}	Cable desconocido {}
 Unknown conversion: {}	Unbekannte Umrechnung: {}	Conversion inconnue : {}	Conversión desconocida: {}
 Unknown copy scope {}: give full, without_reports, header or interactive	Unbekannter Kopierumfang {}: full, without_reports, header oder interactive angeben	Étendue de copie {} inconnue : indiquez full, without_reports, header ou interactive	Alcance de copia {} desconocido: indique full, without_reports, header o interactive
+Unknown field {} in the format	Unbekanntes Feld {} im Format	Champ inconnu {} dans le format	Campo desconocido {} en el formato
 Unknown flag {} of a regular expression (use i, m, s or x)	Unbekannte Option {} eines regulären Ausdrucks (i, m, s oder x verwenden)	Option {} inconnue d'une expression régulière (utilisez i, m, s ou x)	Opción {} desconocida de una expresión regular (use i, m, s o x)
 Unknown function {}	Unbekannte Funktion {}	Fonction inconnue {}	Función desconocida {}
 Unknown function {} in the formula	Unbekannte Funktion {} in der Formel	Fonction inconnue {} dans la formule	Función desconocida {} en la fórmula
@@ -2877,6 +2897,7 @@ Wire processing list for Komax machines (CSV)	Leitungsfertigungsliste für Komax
 Wire processing list for Rittal Wire Terminal (CSV)	Leitungsfertigungsliste für Rittal Wire Terminal (CSV)	Liste de fabrication des fils pour Rittal Wire Terminal (CSV)	Lista de procesado de cables para Rittal Wire Terminal (CSV)
 Wire processing list for Schleuniger machines (XML)	Leitungsfertigungsliste für Schleuniger-Maschinen (XML)	Liste de fabrication des fils pour machines Schleuniger (XML)	Lista de procesado de cables para máquinas Schleuniger (XML)
 Wire processing list for cutting and crimping machines (CSV)	Leitungsfertigungsliste für Schneide- und Crimpautomaten (CSV)	Liste de fabrication des fils pour machines de coupe et de sertissage (CSV)	Lista de procesado de cables para máquinas de corte y crimpado (CSV)
+Wire refers to unknown connection class {}	Verbindung verweist auf die unbekannte Verbindungsklasse {}	Le fil fait référence à la classe de liaison inconnue {}	El cable hace referencia a la clase de conexión desconocida {}
 Wire {} – {} changed after it was wired	Draht {} – {} wurde nach dem Verdrahten geändert	Le fil {} – {} a été modifié après le câblage	El cable {} – {} se modificó después de cablearlo
 Wires at connection points	Leiter an Anschlüssen	Fils aux points de connexion	Cables en los puntos de conexión
 Wires at terminal clamps	Leiter an Klemmstellen	Conducteurs aux points de serrage des bornes	Conductores en los bornes
@@ -2912,6 +2933,7 @@ added	hinzugefügt	ajouté	añadido
 and {} more parts	und {} weitere Artikel	et {} autres articles	y {} artículos más
 and {} more task areas	und {} weitere Bereiche der Sehaufgabe	et {} autres zones de travail	y {} áreas de tarea más
 auto: {} (cable {})	auto: {} (Kabel {})	auto : {} (câble {})	auto: {} (cable {})
+auto: {} (connection class {})	auto: {} (Verbindungsklasse {})	auto : {} (classe de liaison {})	auto: {} (clase de conexión {})
 auto: {} (potential {})	auto: {} (Potenzial {})	auto : {} (potentiel {})	auto: {} (potencial {})
 auto: {} (project default)	auto: {} (Projektvorgabe)	auto : {} (valeur par défaut du projet)	auto: {} (valor predeterminado del proyecto)
 back-up {}	Back-up {}	protection d'accompagnement {}	respaldo {}
@@ -3045,6 +3067,7 @@ yellow	gelb	jaune	amarillo
 {} already has values	{} hat bereits Werte	{} a déjà des valeurs	{} ya tiene valores
 {} and {} are not selective	{} und {} sind nicht selektiv	{} et {} ne sont pas sélectifs	{} y {} no son selectivos
 {} and {} hold different values of {}: the merge of a page file of an earlier version. Remove it from one of the two files, then open the project again	{} und {} enthalten verschiedene Werte von {}: die Zusammenführung einer Seitendatei einer früheren Version. Entfernen Sie ihn aus einer der beiden Dateien und öffnen Sie das Projekt dann erneut	{} et {} contiennent des valeurs différentes de {} : la fusion d'un fichier de page d'une version antérieure. Retirez-la de l'un des deux fichiers, puis ouvrez de nouveau le projet	{} y {} contienen valores distintos de {}: la fusión de un archivo de página de una versión anterior. Quítelo de uno de los dos archivos y vuelva a abrir el proyecto
+{} and {} join more than one connection	{} und {} verbinden mehr als eine Verbindung	{} et {} relient plus d'une liaison	{} y {} unen más de una conexión
 {} belongs inside join	{} gehört in join	{} doit se trouver dans join	{} debe estar dentro de join
 {} busbar systems have no short-circuit withstand data	{} Sammelschienensysteme haben keine Angaben zur Kurzschlussfestigkeit	{} jeux de barres n'ont pas de données de tenue aux courts-circuits	{} sistemas de embarrado no tienen datos de resistencia al cortocircuito
 {} cannot be changed	{} kann nicht geändert werden	{} ne peut pas être modifié	{} no se puede modificar
@@ -3132,6 +3155,7 @@ yellow	gelb	jaune	amarillo
 {} is not a busbar machine	{} ist keine Schienenbearbeitungsmaschine	{} n'est pas une machine à barres	{} no es una máquina de pletinas
 {} is not a column of the report	{} ist keine Spalte des Berichts	{} n'est pas une colonne du rapport	{} no es una columna del informe
 {} is not a column of the scheme	{} ist keine Spalte des Schemas	{} n'est pas une colonne du schéma	{} no es una columna del esquema
+{} is not a connection point, e.g. -K1:13	{} ist kein Anschluss, z. B. -K1:13	{} n'est pas un point de connexion, p. ex. -K1:13	{} no es un punto de conexión, p. ej. -K1:13
 {} is not a date	{} ist kein Datum	{} n'est pas une date	{} no es una fecha
 {} is not a name	{} ist kein Name	{} n'est pas un nom	{} no es un nombre
 {} is not a number	{} ist keine Zahl	{} n'est pas un nombre	{} no es un número

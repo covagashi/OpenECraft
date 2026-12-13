@@ -445,13 +445,15 @@ fn national(def: &SymbolDef) -> bool {
     matches!(def.category, Category::Gb | Category::Gost | Category::Jis)
 }
 
-/// The class of a symbol: by its key, otherwise by its function kind; None for symbols
-/// of no class (contacts, graphics, fluid and process components, user symbols).
+/// The class of a symbol: by its key (the Swiss terminals by the IEC terminals they are
+/// drawn like), otherwise by its function kind; None for symbols of no class (contacts,
+/// graphics, fluid and process components, user symbols).
 pub fn class_of_symbol(def: &SymbolDef) -> Option<&'static str> {
     if national(def) || !def.library.is_empty() {
         return None;
     }
-    if let Some((class, _)) = SYMBOLS.iter().find(|(_, keys)| keys.contains(&def.key)) {
+    let key = crate::symbols::iec_equivalent(def.key).unwrap_or(def.key);
+    if let Some((class, _)) = SYMBOLS.iter().find(|(_, keys)| keys.contains(&key)) {
         return Some(class);
     }
     let letter = def.letter;

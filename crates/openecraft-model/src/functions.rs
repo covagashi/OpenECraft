@@ -458,9 +458,11 @@ pub fn all(prj: &Project) -> impl Iterator<Item = &FunctionDef> {
     builtin().iter().chain(prj.property_db.functions.iter())
 }
 
-/// Built-in definition a library symbol stands for.
+/// Built-in definition a library symbol stands for (a symbol of a national set the one of
+/// the IEC symbol it is drawn like).
 pub fn default_for_symbol(prj: &Project, sym: &str) -> &'static FunctionDef {
-    let by_list = ROWS.iter().position(|r| r.5.contains(&sym));
+    let iec = symbols::iec_equivalent(sym).unwrap_or(sym);
+    let by_list = ROWS.iter().position(|r| r.5.contains(&iec));
     let i = by_list.or_else(|| {
         let def = prj.symbol(sym)?;
         let key = match def.func {
