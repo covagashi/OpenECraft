@@ -294,6 +294,7 @@ Circuit breaker 3-pole QF (GB)	Devre kesici 3 kutuplu QF (GB)
 Circuit breaker 3-pole QF (GOST)	Devre kesici 3 kutuplu QF (GOST)
 Circuit breaker 3-pole, thermal-magnetic	Devre kesici 3 kutuplu, termik-manyetik
 Circuit breaker 4-pole	Devre kesici 4 kutuplu
+Circuit breaker 4-pole, thermal-magnetic	Devre kesici 4 kutuplu, termik-manyetik
 Circuit breakers, fuses, disconnectors and overload relays	Devre kesiciler, sigortalar, ayırıcılar ve aşırı yük röleleri
 Circuit diagrams	Devre şemaları
 Circuits, protective devices, switches and terminals labelled	Devreler, koruma cihazları, anahtarlar ve klemensler etiketli
@@ -522,6 +523,8 @@ Disconnector 3-pole DS (JIS)	Ayırıcı 3 kutuplu DS (JIS)
 Disconnector 3-pole QS (GB)	Ayırıcı 3 kutuplu QS (GB)
 Disconnector 3-pole QS (GOST)	Ayırıcı 3 kutuplu QS (GOST)
 Disconnector 3-pole, lockable	Ayırıcı 3 kutuplu, kilitlenebilir
+Disconnector 4-pole	Ayırıcı 4 kutuplu
+Disconnector 4-pole, lockable	Ayırıcı 4 kutuplu, kilitlenebilir
 Displacement	Deplasman hacmi
 Distribution board	Dağıtım panosu
 Distribution board (IEC 61439)	Dağıtım panosu (IEC 61439)
@@ -1075,6 +1078,7 @@ Main switch	Ana şalter
 Main switch 1-pole	Ana şalter 1 kutuplu
 Main switch 2-pole	Ana şalter 2 kutuplu
 Main switch 3-pole	Ana şalter 3 kutuplu
+Main switch 4-pole	Ana şalter 4 kutuplu
 Main switchboard	Ana şalt panosu
 Mains	Şebeke
 Mains and delta contactor	Şebeke ve üçgen kontaktörü
@@ -1730,6 +1734,10 @@ Report form	Rapor formu
 Report kind	Rapor türü
 Report pages	Rapor sayfaları
 Report {} is not available: the plugin that provides it is not loaded	{} raporu kullanılamıyor: onu sağlayan eklenti yüklü değil
+Residual current circuit breaker 1-pole + N (RCBO)	Aşırı akım korumalı kaçak akım devre kesici 1 kutuplu + N (RCBO)
+Residual current circuit breaker 2-pole (RCBO)	Aşırı akım korumalı kaçak akım devre kesici 2 kutuplu (RCBO)
+Residual current circuit breaker 3-pole + N (RCBO)	Aşırı akım korumalı kaçak akım devre kesici 3 kutuplu + N (RCBO)
+Residual current circuit breaker 4-pole (RCBO)	Aşırı akım korumalı kaçak akım devre kesici 4 kutuplu (RCBO)
 Residual current device	Kaçak akım koruma cihazı
 Residual current device 1-pole	Kaçak akım koruma cihazı 1 kutuplu
 Residual current device 2-pole	Kaçak akım koruma cihazı 2 kutuplu
@@ -2036,10 +2044,16 @@ Switch, 1-pole (installation)	Anahtar, tek kutuplu (tesisat)
 Switch-disconnector (single-line)	Yük ayırıcı (tek hatlı)
 Switch-disconnector 1-pole	Yük ayırıcı 1 kutuplu
 Switch-disconnector 1-pole, automatic tripping	Yük ayırıcı 1 kutuplu, otomatik açmalı
+Switch-disconnector 1-pole, rotary operated	Yük ayırıcı 1 kutuplu, döner kollu
 Switch-disconnector 2-pole	Yük ayırıcı 2 kutuplu
 Switch-disconnector 2-pole, automatic tripping	Yük ayırıcı 2 kutuplu, otomatik açmalı
+Switch-disconnector 2-pole, rotary operated	Yük ayırıcı 2 kutuplu, döner kollu
 Switch-disconnector 3-pole	Yük ayırıcı 3 kutuplu
 Switch-disconnector 3-pole, automatic tripping	Yük ayırıcı 3 kutuplu, otomatik açmalı
+Switch-disconnector 3-pole, rotary operated	Yük ayırıcı 3 kutuplu, döner kollu
+Switch-disconnector 4-pole	Yük ayırıcı 4 kutuplu
+Switch-disconnector 4-pole, automatic tripping	Yük ayırıcı 4 kutuplu, otomatik açmalı
+Switch-disconnector 4-pole, rotary operated	Yük ayırıcı 4 kutuplu, döner kollu
 Switches / Sensors	Anahtarlar / Sensörler
 Switches, pushbuttons	Şalterler, butonlar
 Switching frequency	Anahtarlama frekansı

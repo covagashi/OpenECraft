@@ -294,6 +294,7 @@ Circuit breaker 3-pole QF (GB)	Johdonsuojakatkaisija, 3-napainen QF (GB)
 Circuit breaker 3-pole QF (GOST)	Johdonsuojakatkaisija, 3-napainen QF (GOST)
 Circuit breaker 3-pole, thermal-magnetic	Johdonsuojakatkaisija, 3-napainen, termis-magneettinen
 Circuit breaker 4-pole	Katkaisija 4-napainen
+Circuit breaker 4-pole, thermal-magnetic	Johdonsuojakatkaisija, 4-napainen, termis-magneettinen
 Circuit breakers, fuses, disconnectors and overload relays	Johdonsuojakatkaisijat, sulakkeet, erottimet ja ylikuormitusreleet
 Circuit diagrams	Piirikaaviot
 Circuits, protective devices, switches and terminals labelled	Virtapiirit, suojalaitteet, kytkimet ja liittimet merkitty
@@ -522,6 +523,8 @@ Disconnector 3-pole DS (JIS)	Erotin, 3-napainen DS (JIS)
 Disconnector 3-pole QS (GB)	Erotin, 3-napainen QS (GB)
 Disconnector 3-pole QS (GOST)	Erotin, 3-napainen QS (GOST)
 Disconnector 3-pole, lockable	Erotin, 3-napainen, lukittava
+Disconnector 4-pole	Erotin, 4-napainen
+Disconnector 4-pole, lockable	Erotin, 4-napainen, lukittava
 Displacement	Kierrostilavuus
 Distribution board	Jakokeskus
 Distribution board (IEC 61439)	Jakokeskus (IEC 61439)
@@ -1075,6 +1078,7 @@ Main switch	Pääkytkin
 Main switch 1-pole	Pääkytkin, 1-napainen
 Main switch 2-pole	Pääkytkin, 2-napainen
 Main switch 3-pole	Pääkytkin 3-napainen
+Main switch 4-pole	Pääkytkin, 4-napainen
 Main switchboard	Pääjakokeskus
 Mains	Verkko
 Mains and delta contactor	Verkko- ja kolmiokontaktori
@@ -1730,6 +1734,10 @@ Report form	Raporttilomake
 Report kind	Raportin laji
 Report pages	Raporttisivut
 Report {} is not available: the plugin that provides it is not loaded	Raportti {} ei ole käytettävissä: sen tarjoavaa laajennusta ei ole ladattu
+Residual current circuit breaker 1-pole + N (RCBO)	Vikavirtasuojakatkaisija, 1-napainen + N (RCBO)
+Residual current circuit breaker 2-pole (RCBO)	Vikavirtasuojakatkaisija, 2-napainen (RCBO)
+Residual current circuit breaker 3-pole + N (RCBO)	Vikavirtasuojakatkaisija, 3-napainen + N (RCBO)
+Residual current circuit breaker 4-pole (RCBO)	Vikavirtasuojakatkaisija, 4-napainen (RCBO)
 Residual current device	Vikavirtasuojakytkin
 Residual current device 1-pole	Vikavirtasuoja, 1-napainen
 Residual current device 2-pole	Vikavirtasuoja, 2-napainen
@@ -2037,10 +2045,16 @@ Switch, 1-pole (installation)	Kytkin, 1-napainen (asennus)
 Switch-disconnector (single-line)	Kuormanerotin (yksinapainen)
 Switch-disconnector 1-pole	Kuormanerotin, 1-napainen
 Switch-disconnector 1-pole, automatic tripping	Kuormanerotin, 1-napainen, automaattinen laukaisu
+Switch-disconnector 1-pole, rotary operated	Kuormanerotin, 1-napainen, kiertokäyttöinen
 Switch-disconnector 2-pole	Kuormanerotin, 2-napainen
 Switch-disconnector 2-pole, automatic tripping	Kuormanerotin, 2-napainen, automaattinen laukaisu
+Switch-disconnector 2-pole, rotary operated	Kuormanerotin, 2-napainen, kiertokäyttöinen
 Switch-disconnector 3-pole	Kuormanerotin, 3-napainen
 Switch-disconnector 3-pole, automatic tripping	Kuormanerotin, 3-napainen, automaattinen laukaisu
+Switch-disconnector 3-pole, rotary operated	Kuormanerotin, 3-napainen, kiertokäyttöinen
+Switch-disconnector 4-pole	Kuormanerotin, 4-napainen
+Switch-disconnector 4-pole, automatic tripping	Kuormanerotin, 4-napainen, automaattinen laukaisu
+Switch-disconnector 4-pole, rotary operated	Kuormanerotin, 4-napainen, kiertokäyttöinen
 Switches / Sensors	Kytkimet / anturit
 Switches, pushbuttons	Kytkimet, painikkeet
 Switching frequency	Kytkentätaajuus

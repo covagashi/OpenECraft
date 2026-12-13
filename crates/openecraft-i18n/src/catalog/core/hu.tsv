@@ -294,6 +294,7 @@ Circuit breaker 3-pole QF (GB)	Megszakító, 3 pólusú QF (GB)
 Circuit breaker 3-pole QF (GOST)	Megszakító, 3 pólusú QF (GOST)
 Circuit breaker 3-pole, thermal-magnetic	Megszakító, 3 pólusú, termikus-mágneses
 Circuit breaker 4-pole	Megszakító, 4 pólusú
+Circuit breaker 4-pole, thermal-magnetic	Megszakító, 4 pólusú, termikus-mágneses
 Circuit breakers, fuses, disconnectors and overload relays	Kismegszakítók, biztosítók, szakaszolók és túlterhelésrelék
 Circuit diagrams	Áramútrajzok
 Circuits, protective devices, switches and terminals labelled	Áramkörök, védőkészülékek, kapcsolók és sorkapcsok jelölve
@@ -522,6 +523,8 @@ Disconnector 3-pole DS (JIS)	Szakaszoló, 3 pólusú DS (JIS)
 Disconnector 3-pole QS (GB)	Szakaszoló, 3 pólusú QS (GB)
 Disconnector 3-pole QS (GOST)	Szakaszoló, 3 pólusú QS (GOST)
 Disconnector 3-pole, lockable	Szakaszoló, 3 pólusú, lezárható
+Disconnector 4-pole	Szakaszoló, 4 pólusú
+Disconnector 4-pole, lockable	Szakaszoló, 4 pólusú, lezárható
 Displacement	Lökettérfogat
 Distribution board	Elosztó
 Distribution board (IEC 61439)	Elosztó (IEC 61439)
@@ -1075,6 +1078,7 @@ Main switch	Főkapcsoló
 Main switch 1-pole	Főkapcsoló, 1 pólusú
 Main switch 2-pole	Főkapcsoló, 2 pólusú
 Main switch 3-pole	Főkapcsoló, 3 pólusú
+Main switch 4-pole	Főkapcsoló, 4 pólusú
 Main switchboard	Fő kapcsolóberendezés
 Mains	Hálózat
 Mains and delta contactor	Hálózati és delta mágneskapcsoló
@@ -1730,6 +1734,10 @@ Report form	Kimutatás-űrlap
 Report kind	Kimutatás fajtája
 Report pages	Kimutatásoldalak
 Report {} is not available: the plugin that provides it is not loaded	A(z) {} kimutatás nem érhető el: az azt biztosító bővítmény nincs betöltve
+Residual current circuit breaker 1-pole + N (RCBO)	Túláramvédelmes áram-védőkapcsoló, 1 pólusú + N (RCBO)
+Residual current circuit breaker 2-pole (RCBO)	Túláramvédelmes áram-védőkapcsoló, 2 pólusú (RCBO)
+Residual current circuit breaker 3-pole + N (RCBO)	Túláramvédelmes áram-védőkapcsoló, 3 pólusú + N (RCBO)
+Residual current circuit breaker 4-pole (RCBO)	Túláramvédelmes áram-védőkapcsoló, 4 pólusú (RCBO)
 Residual current device	Áram-védőkapcsoló
 Residual current device 1-pole	Áram-védőkapcsoló, 1 pólusú
 Residual current device 2-pole	Áram-védőkapcsoló, 2 pólusú
@@ -2037,10 +2045,16 @@ Switch, 1-pole (installation)	Kapcsoló, egypólusú (installációs)
 Switch-disconnector (single-line)	Terheléskapcsoló (egyvonalas)
 Switch-disconnector 1-pole	Terheléskapcsoló, 1 pólusú
 Switch-disconnector 1-pole, automatic tripping	Terheléskapcsoló, 1 pólusú, automatikus kioldással
+Switch-disconnector 1-pole, rotary operated	Terheléskapcsoló, 1 pólusú, forgatással működtetett
 Switch-disconnector 2-pole	Terheléskapcsoló, 2 pólusú
 Switch-disconnector 2-pole, automatic tripping	Terheléskapcsoló, 2 pólusú, automatikus kioldással
+Switch-disconnector 2-pole, rotary operated	Terheléskapcsoló, 2 pólusú, forgatással működtetett
 Switch-disconnector 3-pole	Terheléskapcsoló, 3 pólusú
 Switch-disconnector 3-pole, automatic tripping	Terheléskapcsoló, 3 pólusú, automatikus kioldással
+Switch-disconnector 3-pole, rotary operated	Terheléskapcsoló, 3 pólusú, forgatással működtetett
+Switch-disconnector 4-pole	Terheléskapcsoló, 4 pólusú
+Switch-disconnector 4-pole, automatic tripping	Terheléskapcsoló, 4 pólusú, automatikus kioldással
+Switch-disconnector 4-pole, rotary operated	Terheléskapcsoló, 4 pólusú, forgatással működtetett
 Switches / Sensors	Kapcsolók / érzékelők
 Switches, pushbuttons	Kapcsolók, nyomógombok
 Switching frequency	Kapcsolási gyakoriság

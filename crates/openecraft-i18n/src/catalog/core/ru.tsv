@@ -294,6 +294,7 @@ Circuit breaker 3-pole QF (GB)	Автоматический выключател
 Circuit breaker 3-pole QF (GOST)	Автоматический выключатель 3-полюсный QF (ГОСТ)
 Circuit breaker 3-pole, thermal-magnetic	Автоматический выключатель 3-полюсный, термомагнитный
 Circuit breaker 4-pole	Силовой выключатель 4-полюсный
+Circuit breaker 4-pole, thermal-magnetic	Автоматический выключатель 4-полюсный, термомагнитный
 Circuit breakers, fuses, disconnectors and overload relays	Автоматические выключатели, предохранители, разъединители и реле перегрузки
 Circuit diagrams	Принципиальные схемы
 Circuits, protective devices, switches and terminals labelled	Цепи, защитные устройства, выключатели и клеммы промаркированы
@@ -522,6 +523,8 @@ Disconnector 3-pole DS (JIS)	Разъединитель 3-полюсный DS (J
 Disconnector 3-pole QS (GB)	Разъединитель 3-полюсный QS (GB)
 Disconnector 3-pole QS (GOST)	Разъединитель 3-полюсный QS (ГОСТ)
 Disconnector 3-pole, lockable	Разъединитель 3-полюсный, с запиранием
+Disconnector 4-pole	Разъединитель 4-полюсный
+Disconnector 4-pole, lockable	Разъединитель 4-полюсный, с запиранием
 Displacement	Рабочий объём
 Distribution board	Распределительный щит
 Distribution board (IEC 61439)	Распределительный щит (IEC 61439)
@@ -1075,6 +1078,7 @@ Main switch	Главный выключатель
 Main switch 1-pole	Главный выключатель 1-полюсный
 Main switch 2-pole	Главный выключатель 2-полюсный
 Main switch 3-pole	Главный выключатель 3-полюсный
+Main switch 4-pole	Главный выключатель 4-полюсный
 Main switchboard	Главное распределительное устройство
 Mains	Сеть
 Mains and delta contactor	Сетевой контактор и контактор треугольника
@@ -1730,6 +1734,10 @@ Report form	Форма отчёта
 Report kind	Вид отчёта
 Report pages	Листы отчётов
 Report {} is not available: the plugin that provides it is not loaded	Отчёт {} недоступен: плагин, который его предоставляет, не загружен
+Residual current circuit breaker 1-pole + N (RCBO)	Автоматический выключатель дифференциального тока 1-полюсный + N (RCBO)
+Residual current circuit breaker 2-pole (RCBO)	Автоматический выключатель дифференциального тока 2-полюсный (RCBO)
+Residual current circuit breaker 3-pole + N (RCBO)	Автоматический выключатель дифференциального тока 3-полюсный + N (RCBO)
+Residual current circuit breaker 4-pole (RCBO)	Автоматический выключатель дифференциального тока 4-полюсный (RCBO)
 Residual current device	Устройство защитного отключения
 Residual current device 1-pole	Устройство защитного отключения 1-полюсное
 Residual current device 2-pole	Устройство защитного отключения 2-полюсное
@@ -2037,10 +2045,16 @@ Switch, 1-pole (installation)	Выключатель однополюсный (�
 Switch-disconnector (single-line)	Выключатель-разъединитель (однолинейный)
 Switch-disconnector 1-pole	Выключатель-разъединитель 1-полюсный
 Switch-disconnector 1-pole, automatic tripping	Выключатель-разъединитель 1-полюсный, с автоматическим отключением
+Switch-disconnector 1-pole, rotary operated	Выключатель-разъединитель 1-полюсный, с поворотным приводом
 Switch-disconnector 2-pole	Выключатель-разъединитель 2-полюсный
 Switch-disconnector 2-pole, automatic tripping	Выключатель-разъединитель 2-полюсный, с автоматическим отключением
+Switch-disconnector 2-pole, rotary operated	Выключатель-разъединитель 2-полюсный, с поворотным приводом
 Switch-disconnector 3-pole	Выключатель-разъединитель 3-полюсный
 Switch-disconnector 3-pole, automatic tripping	Выключатель-разъединитель 3-полюсный, с автоматическим отключением
+Switch-disconnector 3-pole, rotary operated	Выключатель-разъединитель 3-полюсный, с поворотным приводом
+Switch-disconnector 4-pole	Выключатель-разъединитель 4-полюсный
+Switch-disconnector 4-pole, automatic tripping	Выключатель-разъединитель 4-полюсный, с автоматическим отключением
+Switch-disconnector 4-pole, rotary operated	Выключатель-разъединитель 4-полюсный, с поворотным приводом
 Switches / Sensors	Выключатели / датчики
 Switches, pushbuttons	Выключатели, кнопки
 Switching frequency	Частота коммутаций

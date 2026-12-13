@@ -294,6 +294,7 @@ Circuit breaker 3-pole QF (GB)	Disjuntor tripolar QF (GB)
 Circuit breaker 3-pole QF (GOST)	Disjuntor tripolar QF (GOST)
 Circuit breaker 3-pole, thermal-magnetic	Disjuntor tripolar, termomagnético
 Circuit breaker 4-pole	Disjuntor 4 polos
+Circuit breaker 4-pole, thermal-magnetic	Disjuntor 4 polos, termomagnético
 Circuit breakers, fuses, disconnectors and overload relays	Disjuntores, fusíveis, seccionadores e relés de sobrecarga
 Circuit diagrams	Esquemas elétricos
 Circuits, protective devices, switches and terminals labelled	Circuitos, dispositivos de proteção, interruptores e bornes identificados
@@ -522,6 +523,8 @@ Disconnector 3-pole DS (JIS)	Seccionador tripolar DS (JIS)
 Disconnector 3-pole QS (GB)	Seccionador tripolar QS (GB)
 Disconnector 3-pole QS (GOST)	Seccionador tripolar QS (GOST)
 Disconnector 3-pole, lockable	Seccionador tripolar, com cadeado
+Disconnector 4-pole	Seccionador 4 polos
+Disconnector 4-pole, lockable	Seccionador 4 polos, com cadeado
 Displacement	Volume de deslocamento
 Distribution board	Quadro de distribuição
 Distribution board (IEC 61439)	Quadro de distribuição (IEC 61439)
@@ -1075,6 +1078,7 @@ Main switch	Chave geral
 Main switch 1-pole	Chave geral unipolar
 Main switch 2-pole	Chave geral bipolar
 Main switch 3-pole	Chave geral 3 polos
+Main switch 4-pole	Chave geral 4 polos
 Main switchboard	Quadro geral
 Mains	Rede
 Mains and delta contactor	Contator de rede e de triângulo
@@ -1730,6 +1734,10 @@ Report form	Formulário de relatório
 Report kind	Tipo de relatório
 Report pages	Páginas de relatório
 Report {} is not available: the plugin that provides it is not loaded	O relatório {} não está disponível: o plugin que o fornece não está carregado
+Residual current circuit breaker 1-pole + N (RCBO)	Disjuntor DR unipolar + N (RCBO)
+Residual current circuit breaker 2-pole (RCBO)	Disjuntor DR bipolar (RCBO)
+Residual current circuit breaker 3-pole + N (RCBO)	Disjuntor DR tripolar + N (RCBO)
+Residual current circuit breaker 4-pole (RCBO)	Disjuntor DR 4 polos (RCBO)
 Residual current device	Dispositivo DR
 Residual current device 1-pole	Dispositivo DR unipolar
 Residual current device 2-pole	Dispositivo DR bipolar
@@ -2037,10 +2045,16 @@ Switch, 1-pole (installation)	Interruptor simples (instalação)
 Switch-disconnector (single-line)	Interruptor-seccionador (unifilar)
 Switch-disconnector 1-pole	Interruptor-seccionador unipolar
 Switch-disconnector 1-pole, automatic tripping	Interruptor-seccionador unipolar, disparo automático
+Switch-disconnector 1-pole, rotary operated	Interruptor-seccionador unipolar, com acionamento rotativo
 Switch-disconnector 2-pole	Interruptor-seccionador bipolar
 Switch-disconnector 2-pole, automatic tripping	Interruptor-seccionador bipolar, disparo automático
+Switch-disconnector 2-pole, rotary operated	Interruptor-seccionador bipolar, com acionamento rotativo
 Switch-disconnector 3-pole	Interruptor-seccionador tripolar
 Switch-disconnector 3-pole, automatic tripping	Interruptor-seccionador tripolar, disparo automático
+Switch-disconnector 3-pole, rotary operated	Interruptor-seccionador tripolar, com acionamento rotativo
+Switch-disconnector 4-pole	Interruptor-seccionador 4 polos
+Switch-disconnector 4-pole, automatic tripping	Interruptor-seccionador 4 polos, disparo automático
+Switch-disconnector 4-pole, rotary operated	Interruptor-seccionador 4 polos, com acionamento rotativo
 Switches / Sensors	Chaves / sensores
 Switches, pushbuttons	Chaves, botões
 Switching frequency	Frequência de manobras
