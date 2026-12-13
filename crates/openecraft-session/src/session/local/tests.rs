@@ -159,10 +159,16 @@ fn serve_until(sessions: &mut [&mut Session], done: impl Fn(&[&mut Session]) -> 
     }
 }
 
-/// The sessions of the lines of the journal of the folder of `manifest`.
+/// The sessions of the lines journaled in the folder of `manifest`, by number: those of the
+/// journal and those a fold moved to the history (the guest's first reload asks the host to
+/// fold, which may come after the guest's first edit).
 fn journal_sessions(manifest: &Path) -> Vec<String> {
-    let segments = openecraft_core::store::journal::segments(&openecraft_core::fsys::Native, manifest.parent().unwrap()).unwrap();
-    segments.segments.iter().flat_map(|s| &s.lines).map(|l| l.session.clone()).collect()
+    let (fs, dir) = (&openecraft_core::fsys::Native, manifest.parent().unwrap());
+    let segments = openecraft_core::store::journal::segments(fs, dir).unwrap();
+    let history = openecraft_core::store::history::read(fs, dir);
+    let journaled = segments.segments.iter().flat_map(|s| &s.lines).chain(history.iter().flat_map(|s| &s.lines));
+    let lines: std::collections::BTreeSet<(u64, String)> = journaled.map(|l| (l.seq, l.session.clone())).collect();
+    lines.into_iter().map(|(_, session)| session).collect()
 }
 
 /// Ends `s` as a lost power would: no fold, the lock of its journal let go.
