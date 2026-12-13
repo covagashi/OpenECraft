@@ -192,10 +192,11 @@ impl Session {
     }
 
     /// Takes back what [`Session::lend`] lent `run`.
-    pub fn give_back(&mut self, run: Session) {
-        self.server = run.server;
-        self.vault = run.vault;
-        self.plugins = run.plugins;
+    pub fn give_back(&mut self, mut run: Session) {
+        // Swapped, not moved: `run` lets its folder go when it is dropped.
+        std::mem::swap(&mut self.server, &mut run.server);
+        std::mem::swap(&mut self.vault, &mut run.vault);
+        std::mem::swap(&mut self.plugins, &mut run.plugins);
     }
 
     pub fn project(&self) -> Result<&Project, String> {
