@@ -422,7 +422,7 @@ impl Session {
         if self.requests.is_empty() || !can_commit || self.has_open_ops() {
             return followed;
         }
-        // The edits of this program before them are a step of their own.
+        // Every edit of this program is committed (no op is open): this writes what the files lack before them.
         let mut changed = self.commit(true) | followed;
         for local::Incoming { request, reply } in std::mem::take(&mut self.requests) {
             if !reply.take() {

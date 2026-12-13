@@ -296,6 +296,7 @@ Circuit breaker 3-pole QF (GB)	Interruttore automatico tripolare QF (GB)
 Circuit breaker 3-pole QF (GOST)	Interruttore automatico tripolare QF (GOST)
 Circuit breaker 3-pole, thermal-magnetic	Interruttore automatico tripolare, magnetotermico
 Circuit breaker 4-pole	Interruttore automatico 4 poli
+Circuit breaker 4-pole, thermal-magnetic	Interruttore automatico 4 poli, magnetotermico
 Circuit breakers, fuses, disconnectors and overload relays	Interruttori automatici, fusibili, sezionatori e relè di sovraccarico
 Circuit diagrams	Schemi elettrici
 Circuits, protective devices, switches and terminals labelled	Circuiti, dispositivi di protezione, interruttori e morsetti identificati
@@ -524,6 +525,8 @@ Disconnector 3-pole DS (JIS)	Sezionatore tripolare DS (JIS)
 Disconnector 3-pole QS (GB)	Sezionatore tripolare QS (GB)
 Disconnector 3-pole QS (GOST)	Sezionatore tripolare QS (GOST)
 Disconnector 3-pole, lockable	Sezionatore tripolare, lucchettabile
+Disconnector 4-pole	Sezionatore 4 poli
+Disconnector 4-pole, lockable	Sezionatore 4 poli, lucchettabile
 Displacement	Cilindrata
 Distribution board	Quadro di distribuzione
 Distribution board (IEC 61439)	Quadro di distribuzione (IEC 61439)
@@ -1077,6 +1080,7 @@ Main switch	Interruttore generale
 Main switch 1-pole	Interruttore generale unipolare
 Main switch 2-pole	Interruttore generale bipolare
 Main switch 3-pole	Interruttore generale 3 poli
+Main switch 4-pole	Interruttore generale 4 poli
 Main switchboard	Quadro elettrico generale
 Mains	Rete
 Mains and delta contactor	Contattore di rete e di triangolo
@@ -1732,6 +1736,10 @@ Report form	Modulo di report
 Report kind	Tipo di report
 Report pages	Pagine di report
 Report {} is not available: the plugin that provides it is not loaded	Il report {} non è disponibile: il plugin che lo fornisce non è caricato
+Residual current circuit breaker 1-pole + N (RCBO)	Interruttore magnetotermico differenziale unipolare + N (RCBO)
+Residual current circuit breaker 2-pole (RCBO)	Interruttore magnetotermico differenziale bipolare (RCBO)
+Residual current circuit breaker 3-pole + N (RCBO)	Interruttore magnetotermico differenziale tripolare + N (RCBO)
+Residual current circuit breaker 4-pole (RCBO)	Interruttore magnetotermico differenziale 4 poli (RCBO)
 Residual current device	Interruttore differenziale
 Residual current device 1-pole	Interruttore differenziale unipolare
 Residual current device 2-pole	Interruttore differenziale bipolare
@@ -2039,10 +2047,16 @@ Switch, 1-pole (installation)	Interruttore unipolare (installazione)
 Switch-disconnector (single-line)	Interruttore di manovra-sezionatore (unifilare)
 Switch-disconnector 1-pole	Interruttore di manovra-sezionatore unipolare
 Switch-disconnector 1-pole, automatic tripping	Interruttore di manovra-sezionatore unipolare, sgancio automatico
+Switch-disconnector 1-pole, rotary operated	Interruttore di manovra-sezionatore unipolare, con comando rotativo
 Switch-disconnector 2-pole	Interruttore di manovra-sezionatore bipolare
 Switch-disconnector 2-pole, automatic tripping	Interruttore di manovra-sezionatore bipolare, sgancio automatico
+Switch-disconnector 2-pole, rotary operated	Interruttore di manovra-sezionatore bipolare, con comando rotativo
 Switch-disconnector 3-pole	Interruttore di manovra-sezionatore tripolare
 Switch-disconnector 3-pole, automatic tripping	Interruttore di manovra-sezionatore tripolare, sgancio automatico
+Switch-disconnector 3-pole, rotary operated	Interruttore di manovra-sezionatore tripolare, con comando rotativo
+Switch-disconnector 4-pole	Interruttore di manovra-sezionatore 4 poli
+Switch-disconnector 4-pole, automatic tripping	Interruttore di manovra-sezionatore 4 poli, sgancio automatico
+Switch-disconnector 4-pole, rotary operated	Interruttore di manovra-sezionatore 4 poli, con comando rotativo
 Switches / Sensors	Interruttori / sensori
 Switches, pushbuttons	Interruttori, pulsanti
 Switching frequency	Frequenza di manovra

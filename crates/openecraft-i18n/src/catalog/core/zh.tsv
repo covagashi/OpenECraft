@@ -278,6 +278,7 @@ Circuit breaker 3-pole QF (GB)	断路器，3 极 QF (GB)
 Circuit breaker 3-pole QF (GOST)	断路器，3 极 QF (GOST)
 Circuit breaker 3-pole, thermal-magnetic	断路器，3 极，热磁式
 Circuit breaker 4-pole	断路器 4 极
+Circuit breaker 4-pole, thermal-magnetic	断路器，4 极，热磁式
 Circuit breakers, fuses, disconnectors and overload relays	断路器、熔断器、隔离开关和过载继电器
 Circuit diagrams	电路图
 Circuits, protective devices, switches and terminals labelled	回路、保护装置、开关和端子已标识
@@ -502,6 +503,8 @@ Disconnector 3-pole DS (JIS)	隔离开关，3 极 DS (JIS)
 Disconnector 3-pole QS (GB)	隔离开关，3 极 QS (GB)
 Disconnector 3-pole QS (GOST)	隔离开关，3 极 QS (GOST)
 Disconnector 3-pole, lockable	隔离开关，3 极，可锁定
+Disconnector 4-pole	隔离开关，4 极
+Disconnector 4-pole, lockable	隔离开关，4 极，可锁定
 Displacement	排量
 Distribution board	配电箱
 Distribution board (IEC 61439)	配电柜 (IEC 61439)
@@ -1031,6 +1034,7 @@ Main switch	主开关
 Main switch 1-pole	主开关，1 极
 Main switch 2-pole	主开关，2 极
 Main switch 3-pole	主开关 3 极
+Main switch 4-pole	主开关，4 极
 Main switchboard	主配电柜
 Mains	电网
 Mains and delta contactor	主接触器和三角形接触器
@@ -1664,6 +1668,10 @@ Report form	报表表单
 Report kind	报表类型
 Report pages	报表页
 Report {} is not available: the plugin that provides it is not loaded	报表 {} 不可用：提供它的插件未加载
+Residual current circuit breaker 1-pole + N (RCBO)	带过电流保护的剩余电流断路器，1 极 + N (RCBO)
+Residual current circuit breaker 2-pole (RCBO)	带过电流保护的剩余电流断路器，2 极 (RCBO)
+Residual current circuit breaker 3-pole + N (RCBO)	带过电流保护的剩余电流断路器，3 极 + N (RCBO)
+Residual current circuit breaker 4-pole (RCBO)	带过电流保护的剩余电流断路器，4 极 (RCBO)
 Residual current device	剩余电流保护装置
 Residual current device 1-pole	剩余电流保护装置，1 极
 Residual current device 2-pole	剩余电流保护装置，2 极
@@ -1968,10 +1976,16 @@ Switch, 1-pole (installation)	单极开关（建筑安装）
 Switch-disconnector (single-line)	负荷隔离开关（单线）
 Switch-disconnector 1-pole	负荷隔离开关，1 极
 Switch-disconnector 1-pole, automatic tripping	负荷隔离开关，1 极，自动脱扣
+Switch-disconnector 1-pole, rotary operated	负荷隔离开关，1 极，旋转操作
 Switch-disconnector 2-pole	负荷隔离开关，2 极
 Switch-disconnector 2-pole, automatic tripping	负荷隔离开关，2 极，自动脱扣
+Switch-disconnector 2-pole, rotary operated	负荷隔离开关，2 极，旋转操作
 Switch-disconnector 3-pole	负荷隔离开关，3 极
 Switch-disconnector 3-pole, automatic tripping	负荷隔离开关，3 极，自动脱扣
+Switch-disconnector 3-pole, rotary operated	负荷隔离开关，3 极，旋转操作
+Switch-disconnector 4-pole	负荷隔离开关，4 极
+Switch-disconnector 4-pole, automatic tripping	负荷隔离开关，4 极，自动脱扣
+Switch-disconnector 4-pole, rotary operated	负荷隔离开关，4 极，旋转操作
 Switches / Sensors	开关 / 传感器
 Switches, pushbuttons	开关、按钮
 Switching frequency	开关频率
