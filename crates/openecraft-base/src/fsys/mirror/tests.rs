@@ -498,6 +498,20 @@ fn a_snapshot_with_times_is_of_version_3_and_one_without_stays_readable() {
     newer[4] = 4;
     assert_eq!(decode_snapshot(&newer).unwrap_err().kind(), ErrorKind::InvalidData);
     assert_eq!(decode_snapshot(&data[..data.len() - 1]).unwrap_err().kind(), ErrorKind::InvalidData);
+    // The bytes `opfs.js` writes: the head, then per file its tag 8, path, time and content.
+    let mut js = b"OECM\x03".to_vec();
+    js.extend_from_slice(&9u64.to_le_bytes());
+    js.extend_from_slice(&1u64.to_le_bytes());
+    js.extend_from_slice(&2u32.to_le_bytes());
+    js.extend_from_slice(&[5, 2, 0, 0, 0, b'/', b'x']);
+    js.extend_from_slice(&[8, 4, 0, 0, 0, b'/', b'x', b'/', b'a']);
+    js.extend_from_slice(&1_765_000_000_123u64.to_le_bytes());
+    js.extend_from_slice(&2u64.to_le_bytes());
+    js.extend_from_slice(b"hi");
+    let entries = vec![(PathBuf::from("/x"), None), (PathBuf::from("/x/a"), Some(b"hi".to_vec()))];
+    let times = Times::from([(PathBuf::from("/x/a"), at_ms(1_765_000_000_123))]);
+    assert_eq!(decode_snapshot(&js).unwrap(), (9, entries.clone(), times.clone()));
+    assert_eq!(encode_timed_snapshot(9, &entries, &times).unwrap(), js);
 }
 
 #[test]

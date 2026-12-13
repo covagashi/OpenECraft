@@ -62,7 +62,8 @@ impl Worker for Disk {
                     Some(message) => Answer::NotLoaded { mirror: id, path, message: message.clone() },
                     None => {
                         self.disk.create_dir_all(&path).unwrap();
-                        let snapshot = mirror::encode_snapshot(id, &mirror::snapshot(&*self.disk, &path).unwrap()).unwrap();
+                        // With the times of the files, as `opfs.js` sends them.
+                        let snapshot = mirror::encode_timed_snapshot(id, &mirror::snapshot(&*self.disk, &path).unwrap(), &mirror::times(&*self.disk, &path).unwrap()).unwrap();
                         Answer::Loaded { mirror: id, path, as_of, snapshot }
                     }
                 };

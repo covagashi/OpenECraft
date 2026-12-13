@@ -9,7 +9,9 @@ const vm = require("vm");
 // ---- the private file system in memory; `durable` is what a flush made lasting
 let quota = Infinity;
 function Dir() { return { kind: "directory", children: new Map() }; }
-function File() { return { kind: "file", data: new Uint8Array(0), durable: new Uint8Array(0), locked: false }; }
+// The clock of the private file system: a file's lastModified is the time of its last change.
+let clock = 1765000000000;
+function File() { return { kind: "file", data: new Uint8Array(0), durable: new Uint8Array(0), locked: false, modified: ++clock }; }
 function dirHandle(node) {
     return {
         kind: "directory",
@@ -52,15 +54,16 @@ function fileHandle(file, parentNode, name) {
                     next.set(file.data);
                     next.set(bytes.subarray(0, n), at);
                     file.data = next;
+                    file.modified = ++clock;
                     return n;
                 },
                 getSize() { return file.data.length; },
-                truncate(n) { const next = new Uint8Array(n); next.set(file.data.subarray(0, n)); file.data = next; },
+                truncate(n) { const next = new Uint8Array(n); next.set(file.data.subarray(0, n)); file.data = next; file.modified = ++clock; },
                 flush() { file.durable = file.data.slice(); },
                 close() { file.locked = false; },
             };
         },
-        async getFile() { if (file.locked) throw Object.assign(new Error(name), { name: "NoModificationAllowedError" }); return { arrayBuffer: async () => file.data.slice().buffer }; },
+        async getFile() { if (file.locked) throw Object.assign(new Error(name), { name: "NoModificationAllowedError" }); return { arrayBuffer: async () => file.data.slice().buffer, lastModified: file.modified }; },
         async move(toDir, toName) {
             if (file.locked) throw Object.assign(new Error(name), { name: "NoModificationAllowedError" });
             parentNode.children.delete(name);
@@ -147,6 +150,29 @@ function batch(mirror, first, changes, version = changes.some(c => c[0] === 7) ?
     let at = 0;
     for (const p of parts) { out.set(p, at); at += p.length; }
     return out.buffer;
+}
+// A snapshot as decode_snapshot (mirror.rs) reads it: folders (tag 5), files (tag 1) and
+// files with their time (tag 8, version 3 only).
+function decodeSnapshot(buffer) {
+    const bytes = new Uint8Array(buffer);
+    const view = new DataView(buffer);
+    let at = 0;
+    const u32 = () => { at += 4; return view.getUint32(at - 4, true); };
+    const u64 = () => { at += 8; return view.getBigUint64(at - 8, true); };
+    const path = () => { const n = u32(); at += n; return new TextDecoder().decode(bytes.subarray(at - n, at)); };
+    const content = () => { const n = Number(u64()); at += n; return bytes.subarray(at - n, at); };
+    at = 4;
+    const out = { version: bytes[at++], mirror: u64(), first: u64(), entries: [] };
+    const count = u32();
+    for (let i = 0; i < count; i++) {
+        const tag = bytes[at++];
+        if (tag === 5) out.entries.push({ tag, path: path() });
+        else if (tag === 1) out.entries.push({ tag, path: path(), content: content() });
+        else if (tag === 8 && out.version === 3) { const p = path(); const time = u64(); out.entries.push({ tag, path: p, time, content: content() }); }
+        else throw new Error(`unknown entry ${tag}`);
+    }
+    if (at !== bytes.length) throw new Error("data after the last entry");
+    return out;
 }
 const node = p => p.slice(1).split("/").reduce((n, name) => n.children.get(name), root);
 const text = b => new TextDecoder().decode(b);
@@ -262,6 +288,29 @@ function check(what, ok, detail) { console.log(`${ok ? "ok  " : "FAIL"} ${what}$
     tabD.send({ batch: batch(G, 1, [[5, "/w"], [1, "/w/a", "a"]], 2) });
     await idle();
     check("a batch of version 2 without an append is taken", tabD.answers.at(-1).done === 2n && text(node("/w/a").data) === "a", show(tabD.answers.at(-1)));
+
+    // The snapshot of a load (version 3) gives each file its lastModified (tag 8: path,
+    // time, content); a file whose time the browser does not give goes without (tag 1).
+    const H = (1n << 62n) + 80n;
+    tabD.send({ batch: batch(H, 1, [[5, "/x"], [5, "/x/pages"], [1, "/x/a", "one"], [1, "/x/pages/b", "two"], [1, "/x/c", "three"]]) });
+    await idle();
+    check("times: the batch is made", tabD.answers.at(-1).done === 5n, show(tabD.answers.at(-1)));
+    node("/x/c").modified = undefined;
+    tabD.send({ mirror: H, load: "/x", handed: 5n });
+    await idle();
+    const timed = decodeSnapshot(tabD.answers.at(-1).snapshot);
+    check("times: a snapshot of version 3, numbered from 1", timed.version === 3 && timed.mirror === H && timed.first === 1n, show(timed));
+    const byPath = new Map(timed.entries.map(e => [e.path, e]));
+    check("times: the folders without a time", byPath.get("/x").tag === 5 && byPath.get("/x/pages").tag === 5, show(timed.entries));
+    check("times: each file with its lastModified", byPath.get("/x/a").tag === 8 && byPath.get("/x/a").time === BigInt(node("/x/a").modified) && text(byPath.get("/x/a").content) === "one" && byPath.get("/x/pages/b").time === BigInt(node("/x/pages/b").modified), show(timed.entries));
+    check("times: a file without a time goes as in version 1", byPath.get("/x/c").tag === 1 && text(byPath.get("/x/c").content) === "three", show(byPath.get("/x/c")));
+    // A file written again has a later time in the next snapshot.
+    const dated = node("/x/a").modified;
+    tabD.send({ batch: batch(H, 6, [[1, "/x/a", "uno"]]) });
+    tabD.send({ mirror: H, load: "/x", handed: 6n });
+    await idle();
+    const again = new Map(decodeSnapshot(tabD.answers.at(-1).snapshot).entries.map(e => [e.path, e]));
+    check("times: a file written again is dated later", again.get("/x/a").time > BigInt(dated) && again.get("/x/pages/b").time === byPath.get("/x/pages/b").time, show([...again.values()]));
     console.log(failures ? `${failures} failed` : "all passed");
     process.exit(failures ? 1 : 0);
 })();

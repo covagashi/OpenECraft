@@ -8,7 +8,8 @@
 // keeps a prefix of its log. A folder is read back as a snapshot (a batch that creates its
 // folders and writes its files) as of the last change the page handed out before it. A Web
 // Lock named after a project folder keeps a second tab from writing it.
-// Batches of version 1 and 2 (2 adds the append of the bytes added to a file).
+// Batches of version 1 and 2 (2 adds the append of the bytes added to a file); snapshots
+// of version 3 (the change time of each file, File.lastModified).
 // Messages: {batch: ArrayBuffer} → {mirror, done} | {mirror, failed, message};
 // {mirror, load: path, handed} → {mirror, load, as_of, snapshot: ArrayBuffer} | {mirror, load, error};
 // {lock: path} → {lock, held}; {unlock: path}; {end: true}. Mirrors and numbers are BigInts.
@@ -18,6 +19,8 @@ const MAGIC = [0x4f, 0x45, 0x43, 0x4d]; // "OECM"
 // Version 2 adds the append (tag 7); a batch without one comes as version 1.
 const VERSION = 2;
 const PLAIN = 1;
+// The version of a snapshot with the change times of its files (tag 8); never a batch.
+const TIMED = 3;
 const utf8 = new TextDecoder("utf-8", { fatal: true });
 
 // Changes not made: the mirrors whose batch failed.
@@ -84,26 +87,32 @@ function decode(buffer) {
     return head;
 }
 
-// A snapshot as encode_snapshot (mirror.rs) makes it: a batch numbered from 1 that
-// creates each folder (tag 5) and writes each file (tag 1).
+// A snapshot as encode_timed_snapshot (mirror.rs) makes it (version 3): a batch numbered
+// from 1 that creates each folder (tag 5) and writes each file with its change time in
+// whole milliseconds (tag 8: path, time, content), or without one (tag 1) when the file
+// gave none.
 function encodeSnapshot(mirror, entries) {
     const encoder = new TextEncoder();
-    const parts = entries.map(([path, content]) => [encoder.encode(path), content]);
-    const size = 25 + parts.reduce((n, [path, content]) => n + 5 + path.length + (content ? 8 + content.length : 0), 0);
+    const parts = entries.map(([path, content, modified]) => [encoder.encode(path), content, content && Number.isFinite(modified) && modified >= 0 ? BigInt(Math.floor(modified)) : null]);
+    const size = 25 + parts.reduce((n, [path, content, time]) => n + 5 + path.length + (content ? 8 + content.length : 0) + (time !== null ? 8 : 0), 0);
     const buffer = new ArrayBuffer(size);
     const bytes = new Uint8Array(buffer);
     const view = new DataView(buffer);
     bytes.set(MAGIC, 0);
-    bytes[4] = PLAIN;
+    bytes[4] = TIMED;
     view.setBigUint64(5, mirror, true);
     view.setBigUint64(13, 1n, true);
     view.setUint32(21, parts.length, true);
     let at = 25;
-    for (const [path, content] of parts) {
-        bytes[at] = content ? 1 : 5;
+    for (const [path, content, time] of parts) {
+        bytes[at] = !content ? 5 : time !== null ? 8 : 1;
         view.setUint32(at + 1, path.length, true);
         bytes.set(path, at + 5);
         at += 5 + path.length;
+        if (time !== null) {
+            view.setBigUint64(at, time, true);
+            at += 8;
+        }
         if (content) {
             view.setBigUint64(at, BigInt(content.length), true);
             bytes.set(content, at + 8);
@@ -284,7 +293,8 @@ async function load(mirror, path, handed) {
                     entries.push([below, null]);
                     await walk(handle, below);
                 } else {
-                    entries.push([below, new Uint8Array(await (await handle.getFile()).arrayBuffer())]);
+                    const file = await handle.getFile();
+                    entries.push([below, new Uint8Array(await file.arrayBuffer()), file.lastModified]);
                 }
             }
         };

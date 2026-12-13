@@ -105,7 +105,7 @@ fn the_folder_stores_conform_on_the_mirror_of_the_browser() {
         }
         assert!(mirror.borrow().confirm(batch.mirror, batch.last()));
         let fresh = MirrorFs::new(1);
-        fresh.load(fresh.id(), 0, mirror::snapshot(&*disk, folder).unwrap()).unwrap();
+        fresh.load_with_times(fresh.id(), 0, mirror::snapshot(&*disk, folder).unwrap(), &mirror::times(&*disk, folder).unwrap()).unwrap();
         *mirror.borrow_mut() = std::sync::Arc::new(fresh);
     };
     let fs = || -> Fs { mirror.borrow().clone() };
@@ -158,34 +158,43 @@ fn the_folder_stores_conform_on_the_mirror_of_the_browser() {
     assert_eq!(fs().read(&dir.join(format!("pages/{}.json", demo.pages[1].id))).unwrap(), page(1).into_bytes(), "the reloaded mirror reads the disk");
 }
 
-/// The change times of a mirror restart with every load of the page, so a mirror reports
-/// none and a stamp taken on it never holds: every check hashes the file, also the check
-/// of a file another tab changed with the same size before the next load. Slice 3 gives
-/// the mirror real times; then the unchanged file holds and the changed one does not.
+/// The mirror gives each file the time the worker read of it (`File.lastModified`), so a
+/// stamp taken on it holds on the next load of the page for the file no one changed, and
+/// not for a file another tab changed with the same size before that load. A snapshot of
+/// an earlier worker has no times: a stamp of it never holds (every check hashes).
 #[test]
-fn a_stamp_taken_on_the_mirror_never_holds() {
+fn a_stamp_taken_on_the_mirror_holds_until_the_file_changes() {
     use crate::storage::stamps::{self, Stamp};
-    use fsys::mirror::{snapshot, MirrorFs};
+    use fsys::mirror::{decode_snapshot, encode_timed_snapshot, snapshot, times, MirrorFs};
     use fsys::FileSystem;
     let (disk, dir) = (fsys::MemoryFs::new(), Path::new("/opfs/p"));
+    disk.advance(std::time::Duration::from_secs(1_765_000_000));
     disk.create_dir_all(dir).unwrap();
     disk.write(&dir.join("page.json"), b"{\"v\":1}").unwrap();
-    let first = MirrorFs::new(1);
-    first.load(first.id(), 0, snapshot(&disk, dir).unwrap()).unwrap();
-    let stat = first.stat(&dir.join("page.json")).unwrap();
-    assert_eq!(stat.modified, None, "the mirror reports no change time");
-    // Taken long after the file changed: not racy, so only the missing time can make
-    // the stamp fail.
-    let taken = std::time::SystemTime::UNIX_EPOCH + std::time::Duration::from_secs(10);
+    // The page loads the folder as the worker sends it.
+    let page = |nonce| {
+        let mirror = MirrorFs::new(nonce);
+        let (_, entries, times) = decode_snapshot(&encode_timed_snapshot(mirror.id(), &snapshot(&disk, dir).unwrap(), &times(&disk, dir).unwrap()).unwrap()).unwrap();
+        mirror.load_with_times(mirror.id(), 0, entries, &times).unwrap();
+        mirror
+    };
+    let stat = page(1).stat(&dir.join("page.json")).unwrap();
+    assert!(stat.modified.is_some(), "the time of the disk");
+    // Taken long after the file changed: not racy, so only a change can make it fail.
+    let taken = stat.modified.unwrap() + std::time::Duration::from_secs(10);
     let stamp = Stamp::new(&stat, stamps::hash(b"{\"v\":1}"), Some(taken));
     let step = std::time::Duration::from_millis(1);
-    assert!(!stamp.holds(&stat, step), "not even for the unchanged file");
+    assert!(stamp.holds(&page(2).stat(&dir.join("page.json")).unwrap(), step), "the unchanged file on the next load");
+    disk.advance(std::time::Duration::from_secs(1));
     disk.write(&dir.join("page.json"), b"{\"v\":2}").unwrap();
-    let second = MirrorFs::new(2);
-    second.load(second.id(), 0, snapshot(&disk, dir).unwrap()).unwrap();
-    let now = second.stat(&dir.join("page.json")).unwrap();
+    let now = page(3).stat(&dir.join("page.json")).unwrap();
     assert_eq!(now.len, stat.len);
     assert!(!stamp.holds(&now, step), "the file is read and its change found");
+    let old = MirrorFs::new(4);
+    old.load(old.id(), 0, snapshot(&disk, dir).unwrap()).unwrap();
+    let timeless = old.stat(&dir.join("page.json")).unwrap();
+    assert_eq!(timeless.modified, None, "a snapshot without times");
+    assert!(!Stamp::new(&timeless, stamps::hash(b"{\"v\":2}"), Some(taken)).holds(&timeless, step));
 }
 
 #[test]

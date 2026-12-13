@@ -323,6 +323,22 @@ Done-when 1 and 3 together.
 `graphics_ready` answered from it. Tests in the web build: a reopen from OPFS uses the cache, a page shown loads one
 graphics file without blocking the frame.
 
+**As built (PR 12, the file system's side; plan 3.30, "As built (slice 3, the times of the snapshot)").** The
+mirror of the private file system (`fsys::mirror::MirrorFs`) reports change times: those the worker read of the
+files of a load (`File.lastModified`, snapshot version 3) and the page's clock for its own writes, never before a
+time loaded or written before. So `stamps::now` takes a time on a mirror, the stamps of a folder there hold without
+hashing and the open cache is written and read as on the desktop: a folder opened twice on a mirror is served from
+the cache the second time, and after a load of the page (the disk's times, not those of the page's writes) the
+first open hashes every file once, keeps the cache and takes the new stamps
+(`store::cache::tests::a_folder_on_the_mirror_of_the_browser_opens_from_the_cache`). Left of PR 12: the graphics
+source and `graphics_ready` in the OPFS worker (after PR 8 and 3.3; the mirror holds every file in memory today,
+pages on demand need the worker to keep size and time of a file not read and fetch its content), the cache context
+of the web editor checked in a browser (a build ID and the kept record of the computer, whose ID is the secret),
+the cache written in the background (PR 4) instead of with every save of the autosave folder, the clock file of
+`stamps::now` (two changes for the worker per time taken, the file made and removed; the mirror could give `FileSystem::now` without a
+file), and the tests in the web build (a reopen from OPFS that uses the cache, a page shown that loads one
+graphics file without blocking the frame).
+
 **Conversion.** Neither item changes a project file or raises a layout. `folded.json` gains `"blake3"` (PR 1); a
 build before it reads the SHA-256 hashes as before. The cache is ignored by every older build.
 

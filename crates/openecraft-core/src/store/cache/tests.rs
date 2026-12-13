@@ -495,6 +495,79 @@ fn a_save_leaves_stamps_the_next_opens_find_clean() {
     assert!(fs.read(&cache_path()).unwrap() == first, "no stamp to take anew: the files are clean");
 }
 
+/// The clock of the page of [`a_folder_on_the_mirror_of_the_browser_opens_from_the_cache`],
+/// in milliseconds since 1970.
+static PAGE_CLOCK: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1_765_000_000_000);
+
+/// Lets `ms` milliseconds pass on the page's clock.
+fn pass(ms: u64) {
+    PAGE_CLOCK.fetch_add(ms, std::sync::atomic::Ordering::Relaxed);
+}
+
+/// The files of the cache in `dir` whose stamps do not hold on `fs`: those an open hashes.
+fn not_held(fs: &Fs) -> Vec<String> {
+    let files = read(&**fs, dir(), &ctx(), FOLDER_LAYOUT).unwrap().files;
+    let stats: Vec<(&String, Stat)> = files.stamps.iter().filter(|(_, s)| !s.hash.is_empty()).map(|(name, _)| (name, fs.stat(&dir().join(name)).unwrap())).collect();
+    let resolution = stamps::resolution(stats.iter().map(|(_, stat)| stat));
+    stats.into_iter().filter(|(name, stat)| !files.stamps[*name].holds(stat, resolution)).map(|(name, _)| name.clone()).collect()
+}
+
+/// The open cache in the browser (3.27 PR 12, the file system's side): the mirror of the
+/// private file system dates its writes by the page's clock and the files of a load by the
+/// times the worker read (`File.lastModified`), so the stamps of a folder hold without
+/// hashing and the second open is served from the cache, also after a load of the page.
+#[test]
+fn a_folder_on_the_mirror_of_the_browser_opens_from_the_cache() {
+    use crate::fsys::mirror::{self, Batch, MirrorFs};
+    let clock = || PAGE_CLOCK.load(std::sync::atomic::Ordering::Relaxed);
+    let page = Arc::new(MirrorFs::new(1).with_clock(clock));
+    let fs: Fs = page.clone();
+    let folder = folder_at(&fs, MANIFEST, &with_document());
+    assert_eq!(folder.open_project(true).unwrap().1, Opened::Written);
+    pass(10_000);
+    // The files written within the time step of the save are hashed once more.
+    assert_eq!(folder.open_project(true).unwrap().1, Opened::Cache);
+    assert_eq!(not_held(&fs), Vec::<String>::new(), "every file holds its stamp");
+    let first = fs.read(&cache_path()).unwrap();
+    pass(10_000);
+    assert_eq!(folder.open_project(true).unwrap().1, Opened::Cache);
+    assert!(fs.read(&cache_path()).unwrap() == first, "no stamp to take anew: the files are clean");
+
+    // The worker makes the changes on the disk; the next load of the page reads the folder
+    // back with the times of the disk.
+    let disk = MemoryFs::shared();
+    disk.advance(std::time::Duration::from_secs(1_700_000_000));
+    let batch = Batch::decode(&page.take().encode().unwrap()).unwrap();
+    for change in &batch.changes {
+        mirror::apply(&*disk, change).unwrap();
+    }
+    pass(10_000);
+    let reloaded = Arc::new(MirrorFs::new(2).with_clock(clock));
+    let snapshot = mirror::encode_timed_snapshot(reloaded.id(), &mirror::snapshot(&*disk, dir()).unwrap(), &mirror::times(&*disk, dir()).unwrap()).unwrap();
+    let (_, entries, times) = mirror::decode_snapshot(&snapshot).unwrap();
+    reloaded.load_with_times(reloaded.id(), 0, entries, &times).unwrap();
+    let fs: Fs = reloaded;
+    let folder = with_cache(&ProjectFolder::open_in(&fs, Path::new(MANIFEST)).unwrap(), Some(ctx()));
+    // The times of the disk are not those of the page's writes: hashed once, the same
+    // content, so the cache serves the open and takes the new stamps.
+    assert_eq!(folder.open_project(true).unwrap().1, Opened::Cache);
+    assert_eq!(not_held(&fs), Vec::<String>::new());
+    let restamped = fs.read(&cache_path()).unwrap();
+    pass(10_000);
+    let (cached, opened) = folder.open_project(true).unwrap();
+    assert_eq!(opened, Opened::Cache);
+    assert!(fs.read(&cache_path()).unwrap() == restamped, "the files are clean");
+    assert!(cached.project == from_files(&folder));
+    // A page changed on the mirror is read again, by its new time.
+    let page_file = dir().join(sections::page_section(with_document().pages[0].id));
+    let text = String::from_utf8(fs.read(&page_file).unwrap()).unwrap().replacen("\"name\": \"", "\"name\": \"Renamed ", 1);
+    fs.write(&page_file, text.as_bytes()).unwrap();
+    assert_eq!(not_held(&fs), vec![sections::page_section(with_document().pages[0].id)]);
+    let (loaded, opened) = folder.open_project(true).unwrap();
+    assert_eq!(opened, Opened::Written);
+    assert!(loaded.project.pages[0].name.starts_with("Renamed "));
+}
+
 /// Moves the clock of the memory file system past the resolution of its times: it counts
 /// writes (a microsecond each).
 fn tick(fs: &Fs) {

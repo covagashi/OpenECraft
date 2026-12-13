@@ -277,11 +277,49 @@ autosaved project in a project folder on OPFS and moves the project autosaved in
   an idle tab with the lock and one without, each beside the edits of the other; the store's conditional
   write with a value that cannot be written.
 
+## As built (slice 3, the times of the snapshot)
+
+- **The snapshot with times** (wire version 3): the worker reads `File.lastModified` of each file of a load
+  and sends it with the file (tag 8: path, the time in whole milliseconds as `u64`, content); a file the
+  browser gives no time goes as before (tag 1), a folder too (tag 5). `mirror::encode_timed_snapshot`
+  writes it, `decode_snapshot` reads version 3 and version 1 (the snapshot of an earlier worker, whose files
+  then have no time) and gives the times beside the entries (`mirror::Times`). Version 3 is never a batch:
+  `Batch::decode` and the worker still refuse it, so the versions of batches and snapshots stay apart.
+- **The times on the mirror**: `MemoryFs::set_modified` dates a file (none: a file whose time is not known;
+  not a write, the clock stays). `MirrorFs::load_with_times` gives each file of a snapshot its time
+  (`load` is the same without times); `stat` and `list` report the times (the mirror no longer drops them).
+  A write, `create_new` and an append of the mirror date the file by the page's clock (`with_clock`,
+  natively the system's), never before the change before or just after the latest time loaded: a stamp of a
+  file loaded never holds for content written later, also when the page's clock is behind the disk's or set
+  back; a rename keeps the time, as on a disk.
+- **The stamps and the open cache on the mirror**: `stamps::now` reads a time again (its clock file is dated
+  by the mirror), so the stamps of a folder hold without hashing, a stamp saved by an earlier load holds on
+  the next load for a file no one changed (the time of the disk is the same) and not for one another tab
+  changed with the same size (a new time), and the open cache of 3.27 is written and used on a mirror. After
+  a load of the page the times are the disk's, not those of the page's writes, so the first open hashes every
+  file once and takes the new stamps into the cache; the opens after it hash nothing. `stamps.rs` is
+  unchanged.
+- **Tests**: natively, `MemoryFs::set_modified`; the times of a load, of writes (after the times loaded, the
+  clock set back), of an append and a rename; the snapshot of version 3 and its bytes as `opfs.js` writes
+  them, version 1 still read, version 3 refused as a batch; an answer of a load that dates the files; a
+  stamp on the mirror that holds on the next load until another tab changes the file
+  (`store::tests::a_stamp_taken_on_the_mirror_holds_until_the_file_changes`); a folder on a mirror opened
+  twice, the second open from the cache with every stamp held, again after a load of the page from the
+  disk's snapshot, and a page changed on the mirror read again
+  (`store::cache::tests::a_folder_on_the_mirror_of_the_browser_opens_from_the_cache`); the conformance of
+  the stores and the autosave's worker without a browser (`autosave/folder/disk.rs`) load timed snapshots.
+  In Node.js (`opfs-test.js`): the snapshot is of version 3, each file with its `lastModified`, a file
+  without a time as in version 1, a file written again dated later.
+- **Not run in a browser**: that `File.lastModified` of a file of OPFS changes with every write of a
+  `FileSystemSyncAccessHandle` (the specification has it; the test's disk does it), that it survives a
+  `move` (if not, the next load hashes the moved files once), and the whole open from the cache in the web
+  editor.
+- **The web editor's autosave folder** gets the open cache when the editor has a cache context (a build ID
+  and a kept record of the computer, `Context::installed_as`): each save then writes the cache file through
+  the mirror too, as a save on the desktop does until 3.27 PR 4 writes it in the background.
+
 ### Left for the next part of slice 3
 
-- **Times of the snapshot**: the worker sends `File.lastModified` with each file, a `MemoryFs` method sets
-  it, the mirror reports it (`stat`, `list`), so that the stamps of a folder hold without hashing and the
-  open cache (3.27) is used; `stamps::now` then reads a time again.
 - **The editor's own project folders on OPFS**: a `.oecproj` folder opened, saved per operation and its
   journal written on the mirror (the session with a file system of its own instead of `fsys::native()`,
   File › Open of a folder into OPFS), the durability barrier awaited where the journal needs it.
