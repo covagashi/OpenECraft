@@ -6,7 +6,7 @@
 
 use openecraft_api::output::{self, Hosted, NoFiles};
 use openecraft_api::params::{self, optional, param, Args, Kind, Param};
-use openecraft_api::{Command, Effect, Origin, Plugins};
+use openecraft_api::{coded, Batch, Command, Effect, ErrorKind, Origin, Plugins};
 use openecraft_api::builtin::devices;
 use openecraft_core::analysis::Analysis;
 use openecraft_core::model::Project;
@@ -21,7 +21,8 @@ between connection points (TAG:PIN, e.g. -K1:A1), check to find errors and repor
 tags follow IEC 81346 (-K1 contactor, -S1 switch, -X1 terminal strip). Cables: add_cable_definition draws a line \
 across wires, which become cores of the cable it names (created when new); apply_cable_part takes type and cores \
 from a cable part, set_cable sets length and description. Parts come from the project, the built-in catalog or the \
-parts server (parts_search, parts_get; without a server they search the project and the built-in catalog)."
+parts server (parts_search, parts_get; without a server they search the project and the built-in catalog). batch \
+runs many commands as one change: one undo step, checked once at the end."
     };
 }
 
@@ -44,7 +45,7 @@ objects, without cross references). ",
 /// The tools offered by default: what an agent needs to draw, check and export
 /// schematics. The others stay reachable through the meta tools.
 pub const CORE: &[&str] = &[
-    "new_project", "list_project_templates", "template_values", "open_project", "import_project", "save_project", "convert_project", "list_examples", "project_info", "set_project_info", "undo", "redo",
+    "new_project", "list_project_templates", "template_values", "open_project", "import_project", "save_project", "convert_project", "list_examples", "project_info", "set_project_info", "undo", "redo", "batch",
     "list_pages", "get_page", "add_page", "set_page", "renumber_pages",
     "list_symbols", "place_symbol", "place_part", "update_symbol", "move_items", "delete_items",
     "add_wire", "connect", "route", "update_wire", "add_text", "list_potentials", "set_wire_colors", "set_wire_numbering", "renumber_wires",
@@ -86,7 +87,11 @@ pub struct ToolInfo {
 
 impl ToolInfo {
     pub fn schema(&self) -> Value {
-        params::schema(&self.params)
+        let mut schema = params::schema(&self.params);
+        if self.name == output::BATCH.name {
+            schema["properties"]["steps"]["items"] = output::batch_step_schema();
+        }
+        schema
     }
 
     /// The tool as MCP lists it. The title and the annotations tell the client what to
@@ -248,10 +253,11 @@ fn with_elsewhere(mut found: Value, elsewhere: Option<Value>) -> Value {
 
 /// Why the host has no tool `name`: one of another server ([`Host::elsewhere`]), or an unknown one.
 pub fn missing(host: &dyn Host, name: &str) -> String {
-    match elsewhere(host.elsewhere(), name) {
+    let text = match elsewhere(host.elsewhere(), name) {
         Some(why) => format!("{name} is a tool of the headless MCP server (openecraft-cli mcp) only: {why}"),
         None => format!("unknown tool: {name}"),
-    }
+    };
+    openecraft_api::coded(openecraft_api::ErrorKind::NotFound, text)
 }
 
 /// Why `name` is one of the tools `list` leaves to another server.
@@ -288,7 +294,7 @@ pub const HEADLESS_ONLY: &[(&str, &str)] = &[
     ("title_block_from_file", MACHINE), ("simulation_step", MACHINE), ("get_simulation_state", MACHINE), ("stop_simulation", MACHINE),
     ("letter_schemes", MACHINE), ("list_structure_templates", MACHINE), ("apply_structure_template", MACHINE), ("export_structure_template", MACHINE),
     ("table_import", MACHINE), ("list_project_templates", MACHINE), ("template_values", MACHINE), ("save_project_template", MACHINE),
-    ("delete_project_template", MACHINE),
+    ("delete_project_template", MACHINE), ("import_photometry", MACHINE), ("import_weather", MACHINE),
 ];
 
 /// The project the tools of a [`ProjectHost`] work on and how their changes are kept: a
@@ -302,6 +308,9 @@ pub trait Workspace {
 
     /// Runs a command of `plugins` that changes the project; when it fails nothing changed.
     fn run_command(&mut self, plugins: &Plugins, command: &Command, args: &Map<String, Value>) -> Result<Value, String>;
+
+    /// Runs the commands of `batch` as one change (`batch`, [`Plugins::run_batch`]); when one fails nothing changed.
+    fn run_batch(&mut self, plugins: &Plugins, batch: &Batch) -> Result<Vec<Value>, String>;
 
     /// Runs the tool `name`, no command, that changes the project by `f`; when it fails nothing changed.
     fn change(&mut self, name: &str, f: &mut dyn FnMut(&mut Project) -> Result<Value, String>) -> Result<Value, String>;
@@ -335,6 +344,15 @@ impl Workspace for Project {
 
     fn run_command(&mut self, plugins: &Plugins, command: &Command, args: &Map<String, Value>) -> Result<Value, String> {
         plugins.run(command, self, args)
+    }
+
+    fn run_batch(&mut self, plugins: &Plugins, batch: &Batch) -> Result<Vec<Value>, String> {
+        let before = self.clone();
+        let ran = batch.iter().enumerate().map(|(i, (command, args))| plugins.run(command, self, args).map_err(|e| (i, command, e))).collect::<Result<Vec<_>, _>>();
+        ran.map_err(|(i, command, e)| {
+            *self = before;
+            openecraft_api::coded(openecraft_api::kind_of(&e), openecraft_i18n::tr_fmt!("Step {} of the batch ({}) failed, the batch was taken back: {}", i, command.name, e))
+        })
     }
 
     fn change(&mut self, _: &str, f: &mut dyn FnMut(&mut Project) -> Result<Value, String>) -> Result<Value, String> {
@@ -388,7 +406,11 @@ impl<'a> ProjectHost<'a> {
             "add_title_block_image" => {
                 self.work.change(tool.name, &mut |prj| openecraft_api::builtin::sheets::add_title_block_image(prj, &a, None))
             }
-            other => Err(format!("unknown tool: {other}")),
+            "batch" => {
+                let batch = output::batch_steps(self.plugins, args)?;
+                self.work.run_batch(self.plugins, &batch).map(output::batch_json)
+            }
+            other => Err(openecraft_api::coded(openecraft_api::ErrorKind::NotFound, format!("unknown tool: {other}"))),
         };
         self.changed |= result.is_ok();
         result
@@ -408,7 +430,8 @@ impl<'a> ProjectHost<'a> {
 pub fn project_tools(plugins: &Plugins) -> Vec<ToolInfo> {
     let external: Vec<&str> = plugins.list().iter().filter(|l| l.origin != Origin::BuiltIn).flat_map(|l| l.registry.commands.iter().map(|c| c.name.as_str())).collect();
     let outputs = output::TOOLS.iter().map(|t| ToolInfo { name: t.name.into(), help: t.help.into(), params: host_params(t.name, t.params), effect: t.effect, open_world: false });
-    let hosted = output::HOSTED.iter().map(|t| ToolInfo { name: t.name.into(), help: hosted_help(t).into(), params: host_params(t.name, t.params), effect: t.effect, open_world: false });
+    // A batch runs the commands of external plugins too.
+    let hosted = output::HOSTED.iter().map(|t| ToolInfo { name: t.name.into(), help: hosted_help(t).into(), params: host_params(t.name, t.params), effect: t.effect, open_world: t.name == output::BATCH.name && !external.is_empty() });
     let commands = plugins.commands().map(|c| ToolInfo { name: c.name.clone(), help: c.help.to_string(), params: c.params.clone(), effect: c.effect, open_world: external.contains(&c.name.as_str()) });
     outputs.chain(hosted).chain(commands).collect()
 }
@@ -428,20 +451,42 @@ fn host_params(tool: &str, params: &[Param]) -> Vec<Param> {
         ("set_project_info", "logo") => Some("Only empty, which removes the project logo: files are read by the headless server only"),
         ("add_title_block_image", "path") => Some("Leave out: the image is the project logo (files are read by the headless server only)"),
         (_, "path") if output::find(tool).is_some() => Some("Leave out: files are written by the headless server only"),
+        ("check", "scheme") => Some("The JSON of a check scheme: files are read by the headless server only"),
         _ => None,
     };
     params.iter().map(|p| Param { help: help(&p.name).map_or_else(|| p.help.clone(), Into::into), ..p.clone() }).collect()
 }
 
 /// A call that names a file, which a host without files refuses (and so changes nothing): the `path` of a tool of
-/// [`output::TOOLS`] that writes it, a picture of a tool of [`output::HOSTED`]. An empty logo removes the logo.
+/// [`output::TOOLS`] that writes it, a picture of a tool of [`output::HOSTED`], a check scheme that is no JSON. An empty
+/// logo removes the logo.
 pub fn names_file(name: &str, args: &Map<String, Value>) -> bool {
     let given = |key: &str| args.get(key).and_then(Value::as_str).is_some_and(|v| !v.is_empty());
     match name {
         "set_project_info" => given("logo"),
         "add_title_block_image" => given("path"),
+        // A check scheme as JSON is content; anything else names a file.
+        "check" => args.get("scheme").and_then(Value::as_str).is_some_and(|v| !v.trim().is_empty() && !v.trim_start().starts_with('{')),
         _ => output::find(name).is_some_and(|t| t.params.iter().any(|p| p.name == "path")) && given("path"),
     }
+}
+
+/// The names an approval of a call of `tool` covers, `effect` telling what a tool does: the tool itself, or for
+/// `batch` the commands of its steps that change the project, so that allowing one batch never allows another with
+/// other commands. `batch` itself is never one of them; none: nothing to allow.
+pub fn approval_names(tool: &str, args: &Map<String, Value>, effect: impl Fn(&str, &Map<String, Value>) -> Option<Effect>) -> Vec<String> {
+    if tool != output::BATCH.name {
+        return vec![tool.to_string()];
+    }
+    let mut names: Vec<String> = Vec::new();
+    for step in args.get("steps").and_then(Value::as_array).into_iter().flatten() {
+        let name = step.get("command").and_then(Value::as_str).unwrap_or_default();
+        let step_args = step.get("args").and_then(Value::as_object).cloned().unwrap_or_default();
+        if name != tool && effect(name, &step_args) != Some(Effect::Read) && !names.iter().any(|n| n == name) {
+            names.push(name.to_string());
+        }
+    }
+    names
 }
 
 /// What a call of a tool of [`project_tools`] does.
@@ -449,6 +494,11 @@ pub fn project_effect(plugins: &Plugins, name: &str, args: &Map<String, Value>) 
     // Refused at once without changing anything: nothing for the user to allow.
     if names_file(name, args) {
         return Some(Effect::Read);
+    }
+    // A batch reads when all its commands read.
+    if name == output::BATCH.name {
+        let changes = !approval_names(name, args, |n, a| project_effect(plugins, n, a)).is_empty();
+        return Some(if changes { Effect::Change } else { Effect::Read });
     }
     match output::find(name) {
         Some(t) => Some(output::effect_of(t, args)),
@@ -567,22 +617,22 @@ fn page_to_open(prj: &Project, a: &Args) -> Result<usize, String> {
         (None, Some(tag), None) => {
             let index = openecraft_core::index::Index::build(prj);
             let main = index.devices.get(tag).and_then(|d| d.mains.first()).map(|l| l.page);
-            main.or_else(|| prj.pages.iter().position(|pg| pg.symbols.iter().any(|s| s.tag == tag))).ok_or_else(|| format!("No device {tag} is placed"))
+            main.or_else(|| prj.pages.iter().position(|pg| pg.symbols.iter().any(|s| s.tag == tag))).ok_or_else(|| coded(ErrorKind::NotFound, format!("No device {tag} is placed")))
         }
-        (None, None, Some(n)) => usize::try_from(n).ok().filter(|n| (1..=prj.pages.len()).contains(n)).map(|n| n - 1).ok_or_else(|| format!("No page at position {n}: the project has {} pages", prj.pages.len())),
+        (None, None, Some(n)) => usize::try_from(n).ok().filter(|n| (1..=prj.pages.len()).contains(n)).map(|n| n - 1).ok_or_else(|| coded(ErrorKind::OutOfRange, format!("No page at position {n}: the project has {} pages", prj.pages.len()))),
         _ => Err("open_page needs one of page, device or position".into()),
     }
 }
 
 /// The items `set_selection` selects on the page `page`: `ids`, or every function of the device `tag`.
 fn items_to_select(prj: &Project, page: usize, a: &Args) -> Result<Vec<u64>, String> {
-    let pg = prj.pages.get(page).ok_or("No page is open")?;
+    let pg = prj.pages.get(page).ok_or_else(|| coded(ErrorKind::NotFound, "No page is open".into()))?;
     match a.str("tag") {
         Some(_) if a.0.contains_key("ids") => Err("set_selection takes ids or tag, not both".into()),
         Some(tag) => {
             let ids: Vec<u64> = pg.symbols.iter().filter(|s| s.tag == tag).map(|s| s.id).collect();
             if ids.is_empty() {
-                return Err(format!("Device {tag} has no function on page {}: open_page with device opens the page of its main function", openecraft_core::structure::page_full_name(pg)));
+                return Err(coded(ErrorKind::NotFound, format!("Device {tag} has no function on page {}: open_page with device opens the page of its main function", openecraft_core::structure::page_full_name(pg))));
             }
             Ok(ids)
         }
@@ -590,7 +640,7 @@ fn items_to_select(prj: &Project, page: usize, a: &Args) -> Result<Vec<u64>, Str
             let all = openecraft_core::ops::all_ids(pg);
             let ids = a.ids("ids");
             match ids.iter().find(|id| !all.contains(id)) {
-                Some(id) => Err(format!("No item with id {id} on page {}", openecraft_core::structure::page_full_name(pg))),
+                Some(id) => Err(coded(ErrorKind::NotFound, format!("No item with id {id} on page {}", openecraft_core::structure::page_full_name(pg)))),
                 None => Ok(ids),
             }
         }
@@ -658,7 +708,7 @@ impl Host for EditorHost<'_> {
             "preview" => {
                 let mut args = args.clone();
                 if !args.contains_key("page") {
-                    let pg = self.project.work.project().pages.get(self.page).ok_or("No page is open")?;
+                    let pg = self.project.work.project().pages.get(self.page).ok_or_else(|| coded(ErrorKind::NotFound, "No page is open".into()))?;
                     args.insert("page".into(), openecraft_core::structure::page_full_name(pg).into());
                 }
                 if !args.contains_key("ids") && args.get("page").and_then(Value::as_str).is_some_and(|p| openecraft_api::builtin::common::page_index(self.project.work.project(), p) == Ok(self.page)) {

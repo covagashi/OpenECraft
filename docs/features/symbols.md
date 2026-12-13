@@ -1,6 +1,6 @@
 # Symbols and libraries
 
-The built-in symbol libraries (IEC, NFPA / JIC, GB, GOST, JIS, fluid power, P&ID, single-line) and the symbol editor for own symbols.
+The built-in symbol libraries (IEC, NFPA / JIC, GB, GOST, JIS, CH, fluid power, P&ID, single-line) and the symbol editor for own symbols.
 
 ## IEC 60617 symbol library
 
@@ -46,7 +46,10 @@ the CIS (GOST) and Japan (JIS) carry the device letters of GB/T 7159 (`KM`, `KA`
 `QF`, `SB`, `HL` …), GOST 2.710 (`KM`, `KK`, `QF`, `SB`, `HL` …) and JIS C 0401
 (`MC`, `MCCB`, `PBS`, `PL`, `THR` …), so placed devices are numbered `-KM1`,
 `-MCCB1`; they are drawn like the IEC symbols, which GB/T 4728 and JIS C 0617 adopt
-(the ESKD proportions of the GOST drawings are not reproduced). Own symbols are drawn in the symbol editor
+(the ESKD proportions of the GOST drawings are not reproduced). The Swiss set (CH)
+draws the terminal, the PE and N terminals and the terminal with four connection points
+with a square outline instead of the circle; they keep the letter `X` and work like the
+IEC terminals in strips, numbering and reports. Own symbols are drawn in the symbol editor
 (lines, rectangles, circles, texts, tag / label fields, connection points on the 4 mm
 grid, function such as main function, contact, terminal, PLC point), or copied from a
 built-in symbol; they are stored in the project and exchanged as library files.

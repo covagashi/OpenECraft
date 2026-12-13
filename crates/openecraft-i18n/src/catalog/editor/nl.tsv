@@ -72,6 +72,8 @@ A cable gland for every cable that leaves an enclosure and finds no free gland t
 A cable of the bus type for every connection without cable	Een kabel van het bustype voor elke verbinding zonder kabel
 A cable that leaves an enclosure and finds no free gland gets one of its size: in the roof for a device in the room, in the bottom for the field or a cabinet hanging on the wall	Een kabel die een kast verlaat en geen vrije wartel vindt, krijgt er een van zijn maat: in het dak voor een apparaat in de ruimte, in de bodem voor het veld of een aan de wand hangende kast
 A changed code makes the scheme the project's own; a project template passes it on. Devices keep their tags until they are renamed.	Een gewijzigde code maakt het schema tot het eigen schema van het project; een projectsjabloon geeft het door. Apparaten behouden hun aanduiding tot ze worden hernoemd.
+A connection point set as source or target is that end of each of its connections, whatever the project option says	Een aansluitpunt dat als bron of doel is ingesteld, is dat uiteinde van elk van zijn verbindingen, wat de projectoptie ook zegt
+A connection point set as source or target wins; Exchange source and target on a wire turns one connection round.	Een aansluitpunt dat als bron of doel is ingesteld wint; Bron en doel verwisselen op een draad keert één verbinding om.
 A conveyor: direct-on-line motor starter with control circuit and PLC inputs and outputs.	Een transportband: directe start van een motor met stuurstroomkring en PLC-in- en -uitgangen.
 A copy with a new ID is a project of its own; one that keeps the ID goes on as the same project.	Een kopie met een nieuwe ID is een eigen project; een kopie die de ID behoudt, gaat verder als hetzelfde project.
 A cutout of the same size at the same place in the neighbour's side wall: together they are a cable passage	Een uitsparing van dezelfde grootte op dezelfde plaats in de zijwand van de buur: samen vormen ze een kabeldoorvoer
@@ -127,6 +129,7 @@ Above the floor	Boven de vloer
 Above the project name	Boven de projectnaam
 Accept as checked	Accepteren als gecontroleerd
 Accepted messages ({})	Geaccepteerde meldingen ({})
+Accepted messages that are no longer found disappear; the other messages stay as they are	Geaccepteerde meldingen die niet meer gevonden worden verdwijnen; de andere meldingen blijven zoals ze zijn
 Active	Actief
 Actuators on the door	Bedieningselementen in de deur
 Add a command	Een opdracht toevoegen
@@ -252,6 +255,7 @@ Array	Veld
 As a click on the page: a switch changes over, a push button is pressed for a moment	Zoals een klik op de pagina: een schakelaar schakelt om, een drukknop wordt kort ingedrukt
 As defined by the check	Zoals gedefinieerd door de controle
 As set all year	Zoals het hele jaar ingesteld
+As set for the device	Zoals ingesteld voor het apparaat
 As set for the project	Zoals ingesteld voor het project
 As the rules say ({})	Volgens de regels ({})
 Ask	Vragen
@@ -291,6 +295,7 @@ Automatic ({})	Automatisch ({})
 Automatic accessories	Automatische toebehoren
 Automatic configuration	Automatische configuratie
 Automatic placement	Automatische plaatsing
+Automatic: as the drawing decides; Never: no cross references; Always: also those the function beside it of the same device shows	Automatisch: zoals de tekening bepaalt; Nooit: geen kruisverwijzingen; Altijd: ook die welke de functie ernaast van hetzelfde apparaat toont
 Automatic: {}	Automatisch: {}
 Average	Gemiddeld
 Avoid:	Vermijden:
@@ -358,6 +363,8 @@ Bus system	Bussysteem
 Bus systems	Bussystemen
 Bus topology	Bustopologie
 Busbar systems in the duct and rail totals	Stroomrailsystemen in de totalen van goten en rails
+By placement: the end placed first	Op plaatsing: het eerst geplaatste uiteinde
+By tag order: the end whose device tag comes first	Op volgorde van codes: het uiteinde waarvan de apparaatcode eerst komt
 Byte order mark	Bytevolgordemarkering (BOM)
 CCF	CCF
 CSV or Excel	CSV of Excel
@@ -420,11 +427,16 @@ Check in project as new version of {}	Project inchecken als nieuwe versie van {}
 Check in to Vault	Inchecken in Vault
 Check in {} to Vault	{} inchecken in Vault
 Check none	Niets aanvinken
+Check only the accepted messages	Alleen de geaccepteerde meldingen controleren
+Check part of the project	Deel van het project controleren
 Check scheme (JSON)	Controleschema (JSON)
 Check scheme taken over	Controleschema overgenomen
 Check settings: checks, message levels, accepted messages	Controle-instellingen: controles, meldingsniveaus, geaccepteerde meldingen
 Check settings…	Controle-instellingen…
+Check the entire project	Het hele project controleren
 Check the project as it is now	Het project in de huidige toestand controleren
+Check the selection	De selectie controleren
+Check this page	Deze pagina controleren
 Checked in {} as version {}	{} ingecheckt als versie {}
 Checked out	Uitgecheckt
 Checklist	Checklist
@@ -529,6 +541,8 @@ Colour / cross-section	Kleur / doorsnede
 Colour codes of the project	Kleurcodes van het project
 Colour of the items without their own	Kleur van de elementen zonder eigen kleur
 Colour the cable ducts by their fill level	Kabelgoten kleuren volgens hun vullingsgraad
+Colour, cross-section and wire type that wires take by class, without joining their nets	Kleur, doorsnede en draadtype die draden per klasse overnemen, zonder hun netten te verbinden
+Colour, cross-section and wire type where the wire has none (Connections › Connection classes)	Kleur, doorsnede en draadtype waar de draad er geen heeft (Verbindingen › Verbindingsklassen)
 Colours	Kleuren
 Column	Kolom
 Column / row strips	Kolom- / rijstroken
@@ -565,6 +579,7 @@ Connect an AI service…	AI-dienst verbinden…
 Connect the AI service of your choice: Anthropic (Claude), OpenAI, Google Gemini, Mistral, OpenRouter, a model on this computer (Ollama, LM Studio) or any service with the OpenAI interface.	Verbind de AI-dienst van uw keuze: Anthropic (Claude), OpenAI, Google Gemini, Mistral, OpenRouter, een model op deze computer (Ollama, LM Studio) of elke dienst met de OpenAI-interface.
 Connected devices	Aangesloten apparaten
 Connected to:	Verbonden met:
+Connection classes	Verbindingsklassen
 Connection definition point	Verbindingsdefinitiepunt
 Connection definition point: defines number, colour, cross-section and cable core of a connection	Verbindingsdefinitiepunt: bepaalt nummer, kleur, doorsnede en kabelader van een verbinding
 Connection point designations	Aansluitbenamingen
@@ -729,6 +744,7 @@ Delete variant	Variant verwijderen
 Delete zone	Zone verwijderen
 Deleted completely: {} items of the layout, {} functions on the pages	Volledig verwijderd: {} elementen van de indeling, {} functies op de pagina's
 Deleted completely: {} items of the layout, {} functions on the pages; {} functions stay on pages that cannot be edited	Volledig verwijderd: {} elementen van de indeling, {} functies op de pagina's; {} functies blijven op pagina's die niet bewerkt kunnen worden
+Deletes the report blocks at and below this level with the pages they generated	Verwijdert de rapportblokken op en onder dit niveau met de pagina's die ze hebben gegenereerd
 Deletes the selected devices from the whole project: their functions on all pages, their places in the panel layout and the 3D view, their device data; a selected terminal goes alone	Verwijdert de geselecteerde apparaten uit het hele project: hun functies op alle pagina's, hun plaatsen in de kastindeling en de 3D-weergave, hun apparaatgegevens; een geselecteerde klem wordt alleen verwijderd
 Deletes this copy of your changes for good	Verwijdert deze kopie van je wijzigingen definitief
 Demo and example projects	Demo- en voorbeeldprojecten
@@ -741,6 +757,7 @@ Derive project definition	Projectdefinitie afleiden
 Describe a problem with a screenshot and the technical details and open it as a new issue on GitHub	Een probleem met een schermafbeelding en de technische gegevens beschrijven en als nieuwe issue op GitHub openen
 Descriptions	Beschrijvingen
 Deselect	Selectie opheffen
+Designation side	Zijde van de benaming
 Designations separated by blanks; empty: those of the symbol	Aanduidingen gescheiden door spaties; leeg: die van het symbool
 Destination: each end shows the connection point at the other end	Bestemming: elk uiteinde toont het aansluitpunt aan het andere uiteinde
 Device box	Apparaatbox
@@ -959,6 +976,7 @@ Example projects	Voorbeeldprojecten
 Example: {}	Voorbeeld: {}
 Exchange log	Uitwisselingslogboek
 Exchange parts with a global parts database (openecraft-parts-server) or read the EPLAN Data Portal	Artikelen uitwisselen met een globale artikeldatabase (openecraft-parts-server) of het EPLAN Data Portal lezen
+Exchange source and target	Bron en doel verwisselen
 Exchange with ERP, PDM, PLM, ECAD, MCAD, procurement and wiring machines	Uitwisseling met ERP, PDM, PLM, ECAD, MCAD, inkoop en draadbewerkingsmachines
 Explain the selected items and how they are connected.	Leg de geselecteerde elementen uit en hoe ze verbonden zijn.
 Explain this message of the project check and how to fix it: {}	Leg deze melding van de projectcontrole uit en hoe ze te verhelpen is: {}
@@ -1118,6 +1136,7 @@ Generate single-line diagram	Eenlijnschema genereren
 Generated by the configurator	Gegenereerd door de configurator
 Generated page – edit via page properties	Gegenereerde pagina – bewerken via de pagina-eigenschappen
 Generates the pages of all report blocks again	Genereert de pagina's van alle rapportblokken opnieuw
+Generates the pages of the report blocks at and below this level again	Genereert de pagina's van de rapportblokken op en onder dit niveau opnieuw
 Generates {} pages	Genereert {} pagina's
 Generation failed: {}	Genereren mislukt: {}
 Generator junction box	Generatoraansluitkast
@@ -1222,7 +1241,7 @@ How fast the time of the simulation runs: slower to watch relays and timers	Hoe 
 How the leaf opens: hinged at its left or right edge (seen from inside the room), into or out of the room, or sliding along the wall	Hoe het blad opent: scharnieren aan de linker- of rechterrand (gezien vanuit de ruimte), de ruimte in of uit, of schuivend langs de wand
 How the wire is terminated at this end; by default as chosen for the connection point or its device, otherwise as the layout sets ferrules	Hoe de draad aan dit uiteinde wordt afgewerkt; standaard zoals gekozen voor het aansluitpunt of zijn apparaat, anders zoals de layout adereindhulzen instelt
 How thick the outer walls of the room are: the openings of its windows are as deep and hide part of the sky	Hoe dik de buitenwanden van de ruimte zijn: de openingen van de ramen zijn even diep en verbergen een deel van de hemel
-How wires jump over the wires they cross, how T-connections are marked and whether moved items route their connections anew	Hoe draden over de gekruiste draden springen, hoe T-verbindingen gemarkeerd worden en of verplaatste elementen hun verbindingen opnieuw leggen
+How wires jump over the wires they cross, how T-connections are marked, which end of a connection is its source and whether moved items route their connections anew	Hoe draden over de gekruiste draden springen, hoe T-verbindingen gemarkeerd worden, welk einde van een verbinding de bron is en of verplaatste elementen hun verbindingen opnieuw leggen
 IP / bus address	IP- / busadres
 ISO 639-1 language code	Taalcode volgens ISO 639-1
 Identifiers	Aanduidingen
@@ -1338,6 +1357,7 @@ Its middle band is half as wide; a wider route is an open area or several routes
 Its middle in the floor plan of the room	Zijn midden in de plattegrond van de ruimte
 Its pages and subsections go to the section above	De pagina's en subsecties gaan naar de bovenliggende sectie
 Its pages replace the pages taken out	De pagina's ervan vervangen de afgesplitste pagina's
+Its wires take their values from the potential or the project default again	De draden ervan nemen hun waarden weer over van de potentiaal of de projectstandaard
 Join collinear wires	Draden op één lijn samenvoegen
 Joins	Verbindt
 Joins wire pieces in a line where nothing else connects (current page)	Voegt draadstukken op één lijn samen waar verder niets op aansluit (huidige pagina)
@@ -1620,6 +1640,7 @@ New cable	Nieuwe kabel
 New change request	Nieuw wijzigingsverzoek
 New chat	Nieuwe chat
 New colour code	Nieuwe kleurcode
+New connection class	Nieuwe verbindingsklasse
 New cover sheet	Nieuw voorblad
 New devices get the letters of the scheme; the check compares the tags with it	Nieuwe apparaten krijgen de letters van het schema; de controle vergelijkt de aanduidingen ermee
 New document page…	Nieuwe documentpagina…
@@ -1769,6 +1790,7 @@ Not on a wire	Niet op een draad
 Not placed	Niet geplaatst
 Not saved yet	Nog niet opgeslagen
 Not saved, locked or changed by another user	Niet opgeslagen, vergrendeld of gewijzigd door een andere gebruiker
+Not set	Niet ingesteld
 Not taken: the left button alone selects, draws and moves; hold a modifier or use another button.	Niet overgenomen: de linkerknop alleen selecteert, tekent en verplaatst; houd een combinatietoets ingedrukt of gebruik een andere knop.
 Not the shared project: changes are saved locally until it is opened on the project server again	Niet het gedeelde project: wijzigingen worden lokaal opgeslagen tot het opnieuw op de projectserver wordt geopend
 Not this time	Deze keer niet
@@ -1818,6 +1840,7 @@ Only on pages of these types (none ticked: on all)	Alleen op pagina's van deze t
 Only parts whose function template provides the device's main function	Alleen artikelen waarvan de functiesjabloon de hoofdfunctie van het apparaat biedt
 Only rows that pass all filters are shown	Alleen rijen die aan alle filters voldoen, worden weergegeven
 Only when filled	Alleen indien ingevuld
+Only while the messages are of an earlier state and the project as it is now is analysed	Alleen zolang de meldingen van een eerdere staat zijn en het project zoals het nu is geanalyseerd is
 Open a specific project	Een bepaald project openen
 Open and save shared projects, lock pages	Gedeelde projecten openen en opslaan, pagina's vergrendelen
 Open archive…	Archief openen…
@@ -2288,6 +2311,8 @@ Reply…	Beantwoorden…
 Report a bug	Fout melden
 Report a bug…	Fout melden…
 Report block {}: {} pages generated	Rapportblok {}: {} pagina's gegenereerd
+Report blocks at {}: {} pages generated	Rapportblokken op {}: {} pagina's gegenereerd
+Report blocks at {}: {} pages generated; {} kept their pages, their report is not available	Rapportblokken op {}: {} pagina's gegenereerd; {} hebben hun pagina's behouden, hun rapport is niet beschikbaar
 Report blocks start new pages for every value of this column	Rapportblokken beginnen voor elke waarde van deze kolom nieuwe pagina's
 Report blocks updated: {} pages	Rapportblokken bijgewerkt: {} pagina's
 Report blocks…	Rapportblokken…
@@ -2506,6 +2531,7 @@ Select and drag nodes and outlines, the corners of a selected outline and its ro
 Select assembly	Samenstel selecteren
 Select device	Apparaat selecteren
 Select none	Niets selecteren
+Select objects on the page first	Selecteer eerst objecten op de pagina
 Select on this page	Selecteren op deze pagina
 Select wire	Draad selecteren
 Select wires on this page	Draden op deze pagina selecteren
@@ -2564,6 +2590,7 @@ Show in schematic	Weergeven in het schema
 Show in the schematic	Weergeven in het schema
 Show on the page; the right mouse button puts a fault into the device	Op de pagina tonen; de rechtermuisknop brengt een fout aan in het apparaat
 Show on the pages	Weergeven op de pagina's
+Show only the first cross reference to each representation type	Alleen de eerste kruisverwijzing per weergavetype tonen
 Show or hide panes; drag a tab to dock it elsewhere	Panelen tonen of verbergen; sleep een tabblad om het elders vast te zetten
 Show the button of the Discord server	Knop van de Discord-server tonen
 Show the details, the buttons and the note	De details, de knoppen en de notitie tonen
@@ -2617,6 +2644,7 @@ Shows the rooms over the year of weather of the plot: at each point of their wor
 Shows the rooms with their luminaires and the daylight together: the illuminance on their working planes at the illuminance outside of the plot under an overcast sky	Toont de ruimtes met hun armaturen en het daglicht samen: de verlichtingssterkte op hun werkvlakken bij de verlichtingssterkte buiten van het perceel onder een bewolkte hemel
 Shows the task area in the lighting view	Toont het taakgebied in de verlichtingsweergave
 Shows the window in use full screen; F11 again ends it	Toont het gebruikte venster op het volledige scherm; F11 opnieuw beëindigt het
+Side of the connection point designation that the automatic placement tries first; it turns with the symbol, and other texts or wires there still push the designation aside	Zijde van de aansluitbenaming die de automatische plaatsing eerst probeert; ze draait mee met het symbool, en andere teksten of verbindingen daar schuiven de benaming nog steeds opzij
 Side walls, rear wall, roof and bottom seen from the outside: fans, cable glands, cutouts	Zijwanden, achterwand, dak en bodem gezien van buiten: ventilatoren, kabelwartels, uitsparingen
 Sign in in the Project server pane; the project opens afterwards	Meld u aan in het deelvenster Projectserver; daarna opent het project
 Sign in…	Aanmelden…
@@ -2656,7 +2684,10 @@ Sort by designation	Sorteren op benaming
 Sort order	Sorteervolgorde
 Sort pages by designation	Pagina's sorteren op aanduiding
 Sorts the pages within their sections by their designation: the levels of the page tree and the order of the document kinds (structure management)	Sorteert de pagina's binnen hun secties op hun aanduiding: de niveaus van de paginaboom en de volgorde van de documentsoorten (structuurbeheer)
+Source and target	Bron en doel
+Source and target of connections	Bron en doel van verbindingen
 Source language	Brontaal
+Source or target	Bron of doel
 Space	Spatiebalk
 Space behind the door that devices must keep free (door-mounted devices, handles)	Ruimte achter de deur die apparaten vrij moeten houden (deurinbouwapparaten, handgrepen)
 Space kept free of routes, or for one class only: click two corners	Ruimte die vrij blijft van routes, of alleen voor één klasse is: klik op twee hoeken
@@ -2824,6 +2855,7 @@ The check warns about cable ducts filled above this level	De controle waarschuwt
 The checks keep the distances between classes and let classes overlap as set in Layout checks	De controles houden de afstanden tussen klassen aan en laten klassen overlappen zoals ingesteld in Lay-outcontroles
 The commands of all plugins by plugin, with a search; the star pins a command to the Plugins tab	De opdrachten van alle plugins per plugin, met zoeken; de ster zet een opdracht vast op het tabblad Plugins
 The comment or markup is no longer in the project	De opmerking of markering staat niet meer in het project
+The connection runs from {} to {} now	De verbinding loopt nu van {} naar {}
 The coordinates start from the page origin again	De coördinaten beginnen weer bij de oorsprong van de pagina
 The copy is created from the state saved on the project server. Changes other users have not saved yet are not part of it. Sessions, locks and access rights are not copied; the original stays as it is.	De kopie wordt gemaakt van de toestand die op de projectserver is opgeslagen. Wijzigingen die andere gebruikers nog niet hebben opgeslagen, horen er niet bij. Sessies, vergrendelingen en toegangsrechten worden niet gekopieerd; het origineel blijft zoals het is.
 The crossed wires get free cores of the cable in order	De gekruiste draden krijgen op volgorde vrije aders van de kabel
@@ -2853,6 +2885,7 @@ The endpoint cannot start: {}	Het eindpunt kan niet starten: {}
 The face of the cabinet the sheet is parallel to: its place and its distance are measured on and from that face	Het vlak van de kast waaraan de plaat evenwijdig is: plaats en afstand worden op en vanaf dat vlak gemeten
 The file could not be imported as parts.	Het bestand kon niet als artikelen worden geïmporteerd.
 The file is none of the formats parts are read from: CSV, JSON, BMEcat, EPLAN XML, EDZ or the ZIP package of an enclosure configurator.	Het bestand heeft geen van de formaten waaruit artikelen worden gelezen: CSV, JSON, BMEcat, EPLAN-XML, EDZ of het ZIP-pakket van een behuizingsconfigurator.
+The first main function and device box, not a list of all; the auxiliary contacts of a main function are always listed	De eerste hoofdfunctie en apparaatbox, geen lijst van alle; de hulpcontacten van een hoofdfunctie worden altijd vermeld
 The format changed while this dialog was open. Reopen it to edit the format.	De indeling is gewijzigd terwijl dit venster open was. Open het opnieuw om de indeling te bewerken.
 The format is empty: add its first part.	De indeling is leeg: voeg het eerste deel toe.
 The glare rating of the luminaires at the seat where they glare most	De verblindingswaarde van de armaturen op de zitplaats waar ze het meest verblinden
@@ -3078,6 +3111,7 @@ Turn on when the window has a black edge and clicks land beside the mouse pointe
 Turn the 3D view to the point	De 3D-weergave naar het punt draaien
 Turns forward	Draait rechtsom
 Turns in reverse	Draait linksom
+Turns the connection of the selected wire round: its source becomes the target; the terminations stay at their connection points	Keert de verbinding van de gekozen draad om: de bron wordt het doel; de afwerkingen blijven bij hun aansluitpunten
 Twin ferrules where two wires share a connection point	Dubbele adereindhulzen waar twee draden een aansluitpunt delen
 Two fingers	Twee vingers
 Two leaves, each hinged at its outer edge; devices on the door go with the leaf under their middle	Twee vleugels, elk aan de buitenrand scharnierend; apparaten op de deur gaan mee met de vleugel onder hun midden
@@ -3247,6 +3281,7 @@ Wires and potentials	Draden en potentialen
 Wires between the ports of fluid power and P&ID symbols are hoses / pipes: their own nets, numbered with the wire numbering, listed in the hose list.	Draden tussen de poorten van vloeistoftechniek- en P&ID-symbolen zijn slangen / buizen: eigen netten, genummerd met de draadnummering, vermeld in de slangenlijst.
 Wires crossing without connection	Draden die elkaar kruisen zonder verbinding
 Wires must leave here in all four directions. Until then the connection is chained in schematic order.	Hier moeten draden in alle vier richtingen vertrekken. Tot dan wordt de verbinding in schemavolgorde geketend.
+Wires of a class take its colour, cross-section and wire type unless set on the wire or its connection definition point; the class never connects them.	Draden van een klasse nemen de kleur, doorsnede en het draadtype ervan over, tenzij die op de draad of het verbindingsdefinitiepunt zijn ingesteld; de klasse verbindt ze nooit.
 Wires of the connection	Draden van de verbinding
 Wires take the obstacle-aware 3D routes too, instead of only the cable ducts on the plate	Draden volgen ook de 3D-routes die obstakels vermijden, in plaats van alleen de kabelgoten op de plaat
 Wires without their own colour or cross-section take them from the potential of their connection; cable cores keep the values of the cable.	Draden zonder eigen kleur of doorsnede nemen die over van de potentiaal van hun verbinding; kabeladers behouden de waarden van de kabel.
@@ -3316,6 +3351,7 @@ e.g. A1, PUMP.2	bijv. A1, PUMP.2
 e.g. BU, BK, GNYE	bijv. BU, BK, GNYE
 e.g. CAB1, FIELD	bijv. CAB1, FIELD
 e.g. EFS	bijv. EFS
+e.g. H07V-K	bijv. H07V-K
 e.g. HALL1, PLANT2	bijv. HALL1, PLANT2
 e.g. IEC 61355-1 (DCC)	bijv. IEC 61355-1 (DCC)
 e.g. LBU	bijv. LBU
@@ -3415,6 +3451,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (copy)	{} (kopie)
 {} (default)	{} (standaard)
 {} (first column)	{} (eerste kolom)
+{} (fixed page from another project)	{} (vaste pagina uit een ander project)
 {} (in development)	{} (in ontwikkeling)
 {} (locked by {})	{} (vergrendeld door {})
 {} (no such device)	{} (apparaat bestaat niet)
@@ -3643,6 +3680,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} × {} pixels, {}	{} × {} pixels, {}
 {} – revision {}, {}	{} – revisie {}, {}
 {} – {} ({} pages)	{} – {} ({} pagina's)
+{} – {} ({} pages, {} frozen)	{} – {} ({} pagina's, {} bevroren)
 {} – {} here (Esc cancels)	{} – hier {} (Esc annuleert)
 {} – {} of {} placed	{} – {} van {} geplaatst
 {}, freestanding	{}, vrijstaand

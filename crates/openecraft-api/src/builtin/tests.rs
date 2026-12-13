@@ -426,6 +426,7 @@ fn commands_that_only_read_leave_the_project_as_it_is() {
                     Kind::Ids => serde_json::json!([1]),
                     Kind::Points => serde_json::json!([[40, 40], [80, 80]]),
                     Kind::Object => serde_json::json!({}),
+                    Kind::List => serde_json::json!([]),
                 };
                 (a.name.to_string(), value)
             })

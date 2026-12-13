@@ -146,7 +146,7 @@ fn regions_at(prj: &Project, a: &Args) -> Result<Value, String> {
     let i = page_index(prj, a.req("page"))?;
     let pg = &prj.pages[i];
     let q = match a.int("symbol") {
-        Some(id) => pg.symbols.iter().find(|s| s.id as i64 == id).map(|s| s.pos).ok_or_else(|| tr_fmt!("No symbol with id {}", id))?,
+        Some(id) => pg.symbols.iter().find(|s| s.id as i64 == id).map(|s| s.pos).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No symbol with id {}", id)))?,
         None => match (a.num("x"), a.num("y")) {
             (Some(x), Some(y)) => p(x, y),
             _ => return Err(tr("Give x and y or a symbol").into()),
@@ -195,7 +195,7 @@ fn apply(prj: &Project, r: &mut Region, a: &Args) -> Result<(), String> {
                 r.values.remove(key);
                 continue;
             }
-            let d = properties::valid_key(prj, key).ok_or_else(|| tr_fmt!("Unknown property: {}", key))?;
+            let d = properties::valid_key(prj, key).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown property: {}", key)))?;
             if !d.inherit_from_region {
                 return Err(tr_fmt!("Property {} is not inherited from regions", key));
             }
@@ -242,7 +242,7 @@ fn update_region(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         let i = editable(prj, a.req("page"))?;
         let id = a.int("id").unwrap_or_default() as u64;
         let before = prj.clone();
-        let mut r = prj.pages[i].regions.iter().find(|r| r.id == id).cloned().ok_or_else(|| tr_fmt!("No region with id {}", id))?;
+        let mut r = prj.pages[i].regions.iter().find(|r| r.id == id).cloned().ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No region with id {}", id)))?;
         apply(prj, &mut r, a)?;
         if let Some(slot) = prj.pages[i].regions.iter_mut().find(|x| x.id == id) {
             *slot = r;
@@ -259,7 +259,7 @@ fn delete_region(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         let n = prj.pages[i].regions.len();
         prj.pages[i].regions.retain(|r| r.id != id);
         if prj.pages[i].regions.len() == n {
-            return Err(tr_fmt!("No region with id {}", id));
+            return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No region with id {}", id)));
         }
         Ok(after_change(prj, &before, i, id))
     })

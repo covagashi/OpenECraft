@@ -120,6 +120,9 @@ async fn create_list_and_open() {
     let req = CreateRequest { name: "plant 1".into(), user: "ben".into(), project: Project::default() };
     let (status, text) = error(&app, "POST", "/api/v1/projects", &req).await;
     assert_eq!((status, text.as_str()), (StatusCode::CONFLICT, "project 'Plant 1' already exists"));
+    // The answer names the kind: a taken name, where the status 409 is also that of a lock.
+    let answer: ApiError = serde_json::from_str(&call(&app, "POST", "/api/v1/projects", None, serde_json::to_string(&req).unwrap()).await.1).unwrap();
+    assert_eq!(answer.code.as_deref(), Some(openecraft_parts::api::error_codes::NAME_CONFLICT));
     let req = CreateRequest { name: "../x".into(), user: "ben".into(), project: Project::default() };
     assert_eq!(error(&app, "POST", "/api/v1/projects", &req).await.0, StatusCode::BAD_REQUEST);
     let req = CreateRequest { name: "x".into(), user: " ".into(), project: Project::default() };
@@ -433,6 +436,8 @@ async fn lock_errors_name_the_page_and_hide_other_sessions() {
     let _: Status = ok(&app, "POST", &format!("{path}/lock"), &lock(&anna.session)).await;
     let (status, text) = error(&app, "POST", &format!("{path}/lock"), &lock(&ben.session)).await;
     assert_eq!((status, text), (StatusCode::CONFLICT, format!("page {} is locked by anna", page.name)));
+    let answer: ApiError = serde_json::from_str(&call(&app, "POST", &format!("{path}/lock"), None, serde_json::to_string(&lock(&ben.session)).unwrap()).await.1).unwrap();
+    assert_eq!(answer.code.as_deref(), Some(openecraft_parts::api::error_codes::LOCKED));
     // The session of a lock is the key to it: only its owner sees it.
     let seen: Status = ok(&app, "POST", &format!("{path}/status"), &ben.session).await;
     assert_eq!(seen.locks.len(), 1);

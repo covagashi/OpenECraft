@@ -114,10 +114,12 @@ fn the_editor_host_opens_pages_selects_and_previews() {
     assert_eq!((host.page, host.show.clone()), (1, Some((1, Vec::new()))));
     host.call("open_page", &args(json!({ "position": pages }))).unwrap();
     assert_eq!(host.page, pages - 1);
-    assert!(host.call("open_page", &args(json!({ "position": 0 }))).is_err());
+    let past = host.call("open_page", &args(json!({ "position": 0 }))).unwrap_err();
+    assert_eq!(openecraft_api::kind_of(&past), openecraft_api::ErrorKind::OutOfRange);
     assert!(host.call("open_page", &args(json!({ "page": name, "position": 1 }))).is_err(), "one of them");
     assert!(host.call("open_page", &Map::new()).is_err());
-    assert!(host.call("open_page", &args(json!({ "device": "-NOPE9" }))).is_err());
+    let unknown = host.call("open_page", &args(json!({ "device": "-NOPE9" }))).unwrap_err();
+    assert_eq!(openecraft_api::kind_of(&unknown), openecraft_api::ErrorKind::NotFound);
     let opened = host.call("open_page", &args(json!({ "device": tag }))).unwrap();
     assert_eq!(host.page, main.page, "the page of its main function");
     assert_eq!(opened["selected"], json!([]));
@@ -125,7 +127,8 @@ fn the_editor_host_opens_pages_selects_and_previews() {
     assert_eq!(host.selection, functions);
     assert_eq!(host.show, Some((main.page, functions.clone())));
     assert_eq!(selected["selected"][0]["tag"], json!(tag));
-    assert!(host.call("set_selection", &args(json!({ "ids": [999_999] }))).is_err());
+    let missing = host.call("set_selection", &args(json!({ "ids": [999_999] }))).unwrap_err();
+    assert_eq!(openecraft_api::kind_of(&missing), openecraft_api::ErrorKind::NotFound);
     assert!(host.call("set_selection", &args(json!({ "tag": tag, "ids": [] }))).is_err(), "ids or tag");
     // The preview of the open page draws its selection: centred on it.
     let centred = host.call("preview", &args(json!({ "centre_view": true }))).unwrap();
@@ -135,4 +138,16 @@ fn the_editor_host_opens_pages_selects_and_previews() {
     let whole = host.call("preview", &args(json!({ "centre_view": true }))).unwrap();
     assert!(whole.as_str().unwrap().contains("viewBox=\"0 0 420 297\""), "nothing selected: the whole page");
     assert!(host.instructions().contains("open_page"));
+}
+
+/// The editor reads no check scheme file: it offers the scheme as JSON and refuses a file name.
+#[test]
+fn the_check_scheme_is_json_in_the_editor() {
+    let args = |v: Value| v.as_object().unwrap().clone();
+    assert!(names_file("check", &args(serde_json::json!({ "scheme": "strict.json" }))));
+    assert!(!names_file("check", &args(serde_json::json!({ "scheme": "{\"disabled\": []}" }))));
+    assert!(!names_file("check", &args(serde_json::json!({ "pages": "1" }))));
+    let check = output::find("check").unwrap();
+    let scheme = host_params("check", check.params).into_iter().find(|p| p.name == "scheme").unwrap();
+    assert!(scheme.help.contains("headless server"));
 }

@@ -118,6 +118,22 @@ actualiza tras cada cambio, los demás bloques de informes con *Sigue el proyect
 también. Sus páginas se quedan donde se han movido (p. ej. la página de un cuadro en la
 sección de su planta); las páginas nuevas siguen a la página anterior.
 
+**Bloques de informes por nivel de estructura**: la función (`=`) y la ubicación (`+`)
+que un bloque de informes da a sus páginas lo sitúan en la estructura.
+`list_report_tree` lista los bloques como árbol por estos niveles (primero los niveles
+de función, `=A1` encima de `=A1.P2`, luego las ubicaciones, en el orden de la gestión
+de estructura) con sus páginas; las páginas fijas de otro proyecto se marcan `frozen`,
+las de un bloque que este proyecto no tiene se sitúan en el nivel de su propia
+estructura. `update_report_level` genera de nuevo las páginas de los bloques de un
+nivel y de los niveles inferiores (`--function A1`: `=A1` y `=A1.P2`, no `=A10`;
+`--location` lo acota, ninguno de los dos: todo el proyecto); los demás bloques
+conservan sus páginas y las páginas fijas se quedan como están. `delete_report_level`
+elimina los bloques de un nivel con las páginas que generaron (`remove_report_block`
+quita un bloque y conserva sus páginas); una página bloqueada o protegida lo impide.
+Cada uno es un paso de deshacer. El panel *Bloques de informes* muestra el mismo árbol,
+un bloque con el número de sus páginas y de las congeladas, y cada nivel tiene botones
+para generar de nuevo sus bloques y para eliminarlos.
+
 ## Formularios
 
 Los cajetines son listas de líneas, rectángulos, textos con marcadores de posición
@@ -231,6 +247,33 @@ exporta y *Comprobar de nuevo* comprueba el proyecto en su estado actual. Tras a
 páginas, aparatos o hilos, los mensajes que señalan un lugar se ocultan hasta la siguiente
 comprobación. En todas las plataformas, mientras se ejecuta una comprobación o después de
 cancelarla, los ajustes de comprobación no indican si un mensaje aceptado se sigue notificando.
+
+**Comprobaciones con alcance**: *Comprobar parte del proyecto* en el panel *Mensajes* vuelve a
+comprobar todo el proyecto y, mientras los mensajes son de un estado anterior (la comprobación
+se canceló o aún se ejecuta), también esta página, la selección o solo los mensajes aceptados:
+los mensajes de esa parte son los del proyecto tal como está ahora, los demás quedan como
+estaban hasta la próxima comprobación de todo el proyecto. La herramienta `check` toma el mismo
+alcance: `pages`, `structure` (las páginas de un nodo de estructura como `=A1+L1` o `==PRD`),
+`device` (los símbolos de un dispositivo o las definiciones de cable de un cable) o `ids`
+(objetos), `entire_project` (todo el proyecto sea cual sea el alcance), `completed_only` (solo
+los mensajes aceptados: los que se siguen encontrando quedan, los del alcance que ya no se
+encuentran se listan en `resolved`) y `scheme` (un archivo de esquema de comprobación o su JSON
+solo para esta ejecución). Una comprobación local con una entrada para algunas páginas
+(`readability`) solo se calcula para las páginas del alcance; cualquier otra comprobación se
+ejecuta entera y guarda sus mensajes en las páginas u objetos del alcance, así que un mensaje
+sin página solo forma parte de una comprobación de todo el proyecto.
+
+**Números de página y puntos de interrupción.** La comprobación *Números de página usados
+más de una vez* (`page_numbers`) avisa de una página cuyo nombre completo, su designación y su
+número, tiene una página anterior: las referencias cruzadas no pueden distinguir las páginas.
+Páginas de designaciones distintas pueden compartir un número (`&EFS/1`, `&EMA/1`). La
+comprobación *Sentidos de los puntos de interrupción*
+(`interruption_directions`) avisa, cuando los puntos de interrupción van de página en página,
+de un punto definido como entrante en la primera página de su nombre o como saliente en la
+última, y de uno cuya página siguiente (o anterior) del nombre no tiene ningún punto que entre
+(salga) allí; los puntos de la primera página cuentan como salientes y los de la última como
+entrantes, sea cual sea su flecha. Los puntos de interrupción sin contraparte y los símbolos no definidos los
+notifica la comprobación *Dispositivos y puntos de conexión*.
 
 **Normas** (comprobación `standards`): un proyecto puede buscar sus marcos, macros 3D,
 plantillas de página y su tabla de estilos de trazado en una lista ordenada de normas
