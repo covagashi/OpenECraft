@@ -85,23 +85,24 @@ impl ProjectFolder {
 impl FolderGraphics {
     /// What the graphics files of the pages of `prj` hold, by page, for the open cache
     /// ([`cache::Files::drawings`], plan 3.27 PR 11), for the files of the stamps `stamps`: a page
-    /// on disk of this source that is not loaded gives what the open knew of its file, a
-    /// loaded page the file of its drawing; a page whose drawing is not that of its file
-    /// (edited since, changed by another program, damaged) gives none, and the next open
-    /// reads its file.
+    /// on disk of this source still holding the file the open read (loaded or not; an edit takes
+    /// the drawing into the page) gives the record the open made of it, a damaged file's too,
+    /// as the next open makes it again; another loaded page the file of its drawing; a page whose
+    /// drawing is not that of its file (edited since, changed by another program) gives none,
+    /// and the next open reads its file.
     pub(super) fn drawings(self: &Arc<Self>, prj: &crate::model::Project, stamps: &stamps::Table) -> BTreeMap<u64, cache::Drawn> {
         let embedded = self.embedded.lock().unwrap_or_else(|e| e.into_inner()).clone();
         let own: Arc<dyn GraphicsSource> = self.clone();
         let mut out = BTreeMap::new();
         for pg in &prj.pages {
             let Some(stamp) = stamps.get(&graphics::path(pg.id)) else { continue };
-            let on_disk = pg.graphics_on_disk().filter(|cell| cell.page() == pg.id && cell.is_of(&own) && !cell.is_loaded());
-            if let Some(cell) = on_disk {
+            if let Some(cell) = pg.graphics_on_disk().filter(|cell| cell.page() == pg.id && cell.is_of(&own)) {
                 let known = embedded.get(&pg.id).filter(|(hash, _)| *hash == stamp.hash && cell.file_hash() == stamp.hash);
-                if let Some((hash, names)) = known.filter(|_| !cell.summary().unread) {
-                    out.insert(pg.id, cache::Drawn { hash: hash.clone(), summary: cell.summary().clone(), embedded: names.clone() });
+                if let Some((hash, names)) = known {
+                    let summary = pg.graphics_if_loaded().map_or_else(|| cell.summary().clone(), |g| g.summary());
+                    out.insert(pg.id, cache::Drawn { hash: hash.clone(), summary, embedded: names.clone() });
+                    continue;
                 }
-                continue;
             }
             let Some(g) = pg.graphics_if_loaded() else { continue };
             let Ok(file) = storage::graphics_file(g) else { continue };

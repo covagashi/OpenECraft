@@ -1597,3 +1597,60 @@ fn a_cache_that_does_not_know_the_drawings_reads_them_and_learns_them() {
     assert_eq!(folder.open_project(true).unwrap().1, Opened::Cache);
     assert_eq!(drawings_read(&watched), Vec::<String>::new());
 }
+
+/// Review of PR 11: the cache a save writes records the drawings as the next open makes them, a
+/// damaged one and one shown whose file another program wrote in another form too, so that the
+/// open after the save does not write the cache again.
+#[test]
+fn a_save_records_the_drawings_as_the_next_open_makes_them() {
+    let fs: Fs = MemoryFs::shared();
+    let writer = Writer::held();
+    let prj = drawn();
+    let folder = written_by(&folder_at(&fs, MANIFEST, &prj), &writer);
+    fs.write(&dir().join(graphics::path(prj.pages[0].id)), b"{ damaged").unwrap();
+    let other = dir().join(graphics::path(prj.pages[1].id));
+    let mut content = fs.read(&other).unwrap();
+    content.extend_from_slice(b"\n\n");
+    fs.write(&other, &content).unwrap();
+    let mut loaded = folder.load().unwrap().project;
+    run_held(&writer);
+    // Page 1 shown, not edited; page 2 edited.
+    assert_eq!(loaded.pages[1].graphics().shapes().len(), 1);
+    loaded.pages[2].name.push_str(" (edited)");
+    folder.save(&loaded).unwrap();
+    tick(&fs);
+    assert_eq!(run_held(&writer), [Ok(true)]);
+    let (_, opened) = folder.open_project(true).unwrap();
+    assert_eq!(opened, Opened::Cache);
+    assert!(writer.take_held().is_empty(), "nothing to write again");
+}
+
+/// Review of PR 11: the highest ID of a drawing known only from the cache (another program drew
+/// it, the page stays on disk) is never handed out again, after the patched open and after an
+/// open from the cache.
+#[test]
+fn an_id_of_a_drawing_left_on_disk_is_never_given_again() {
+    let fs: Fs = MemoryFs::shared();
+    let prj = drawn();
+    let folder = folder_at(&fs, MANIFEST, &prj);
+    folder.load().unwrap();
+    clean(&folder, &fs);
+    let mut theirs = prj.clone();
+    for _ in 0..1_000 {
+        theirs.new_id();
+    }
+    let id = theirs.new_id();
+    theirs.pages[1].graphics_mut().shapes_mut().push(Shape { id, ..Default::default() });
+    fs.write(&dir().join(graphics::path(prj.pages[1].id)), &storage::graphics_file(theirs.pages[1].graphics()).unwrap()).unwrap();
+    let source = folder.graphics();
+    for expected in [Opened::Patched, Opened::Cache] {
+        let (loaded, opened) = folder.open_project(true).unwrap();
+        assert_eq!(opened, expected);
+        let mut prj = loaded.project;
+        assert!(prj.pages[1].graphics_if_loaded().is_none(), "the drawing stays on disk");
+        let new = prj.new_id();
+        assert!(crate::objectid::counter_of(new) > crate::objectid::counter_of(id), "{new} after {id} ({expected:?})");
+        tick(&fs);
+    }
+    assert_eq!(source.loaded(), 0);
+}

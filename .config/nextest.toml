@@ -24,5 +24,7 @@ not (
   | test(=by_device::reports_and_exports_keep_their_order_in_the_other_examples_too)
   | test(=storage::tests::libraries_are_stored_by_name)
   | test(=builtin::simulation::tests::every_declared_report_gives_the_table_of_its_function_on_the_examples_the_demo_and_a_project_with_frames)
+  | test(=store::layout::drawn::tests::showing_one_page_of_five_thousand_loads_one_drawing)
+  | test(=store::layout::drawn::tests::five_thousand_pages_open_from_the_cache_and_showing_one_loads_one_drawing)
 )
 """

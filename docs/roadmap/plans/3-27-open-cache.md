@@ -452,6 +452,19 @@ and showing one page loads one drawing (done-when 1 and 3 together, `drawn::test
 graphics or embedded file, a drawing changed since is the only one read and the patched cache knows it, an embedded
 file of a drawing gone is a miss, a cache without records learns them.
 
+As built (PR 11, after review): the benchmark project draws nothing, so the step found no page on disk and failed at
+every run; it now opens a copy with a line drawn on every page (a folder of its own, opened twice first so that its
+cache is written and its stamps clean), through a file system that counts the page and graphics
+files read and asserts none read by the open and one by the page shown (a miss, or records the cache lost, read
+them all and fail it), with one load; it runs as many times as the other folder steps and reports the median. The
+counting allocator counts only while the open project is dropped (the bytes it frees: what it held, without the
+stamps the process keeps for the folder's saves), so the other budgets pay one read of a flag per allocation.
+`FolderGraphics::drawings` gives the record the open made for every page still holding the file it read, loaded or
+not, a damaged file's too: the open after a save no longer writes the cache again for it. Tests: a save records a
+damaged drawing and one shown as the next open makes them; a drawn ID known only from the cache (another program's,
+after the patched open and from the cache) is never handed out again. The two 5,000-page tests are in the slow list
+of the `quick` nextest profile.
+
 **PR 12 (S). Browser.** After the OPFS implementation of 3.30: the cache and the graphics source in the OPFS worker,
 `graphics_ready` answered from it. Tests in the web build: a reopen from OPFS uses the cache, a page shown loads one
 graphics file without blocking the frame.
