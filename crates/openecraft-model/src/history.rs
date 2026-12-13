@@ -12,6 +12,12 @@ pub const MAX_STEPS: usize = 200;
 /// Revisions whose change sets are kept (`History::changes_since`).
 const MAX_CHANGES: usize = 512;
 
+/// The redo steps before a batch ([`History::batch_mark`]).
+pub struct BatchMark {
+    redo: Vec<Txn>,
+    ids: Vec<u64>,
+}
+
 pub struct History {
     /// Owns the committed project, the steps and the log.
     engine: Engine,
@@ -159,6 +165,41 @@ impl History {
             // The state between the two steps is one no undo reaches any more.
             self.undo.pop();
         }
+    }
+
+    /// Where a batch starts: the redo steps it would drop ([`History::take_back_batch`] brings them back).
+    pub fn batch_mark(&self) -> BatchMark {
+        BatchMark { redo: self.engine.redo_stack(self.client).to_vec(), ids: self.redo.clone() }
+    }
+
+    /// [`History::join_last`] for the steps of a batch: what both changed is also kept as one revision, so that a
+    /// batch of many steps keeps what it changed ([`History::changes_since`]) and not everything. The revision is the
+    /// one of the batch's first step, which follows the revision before the batch (no one reads one in between).
+    pub fn join_batch(&mut self) {
+        if self.engine.undo_steps(self.client) < 2 {
+            return;
+        }
+        self.join_last();
+        if let [.., (_, before), (_, last)] = self.changes.as_mut_slice() {
+            before.extend(last);
+            self.changes.pop();
+        }
+    }
+
+    /// Names the newest undo step `command` (the steps of a batch joined into one).
+    pub fn name_last(&mut self, command: &str) {
+        self.engine.name_last(self.client, command);
+    }
+
+    /// Takes the joined step of a batch back for good: undone without the checks of [`History::undo`] (it is a step
+    /// just made, which they let pass), the redo steps as they were at `mark`. Gives whether there was one.
+    pub fn take_back_batch(&mut self, prj: &mut Project, mark: BatchMark) -> bool {
+        if !self.step_back(prj) {
+            return false;
+        }
+        self.engine.set_redo(self.client, mark.redo);
+        self.redo = mark.ids;
+        true
     }
 
     fn new_state(&mut self) -> u64 {

@@ -154,6 +154,23 @@ impl Engine {
         }
     }
 
+    /// Names the newest undo step of `client` `command` (a batch of steps joined into one).
+    pub fn name_last(&mut self, client: ClientId, command: &str) {
+        if let Some(t) = self.undo.get_mut(&client).and_then(|s| s.last_mut()) {
+            t.command = command.into();
+        }
+    }
+
+    /// The redo steps of `client`, oldest first.
+    pub fn redo_stack(&self, client: ClientId) -> &[Txn] {
+        self.redo.get(&client).map_or(&[], Vec::as_slice)
+    }
+
+    /// Sets the redo steps of `client` (those [`Engine::redo_stack`] gave before a change that was taken back).
+    pub fn set_redo(&mut self, client: ClientId, steps: Vec<Txn>) {
+        self.redo.insert(client, steps);
+    }
+
     pub fn undo_steps(&self, client: ClientId) -> usize {
         self.undo.get(&client).map_or(0, Vec::len)
     }

@@ -2,10 +2,11 @@
 //! row strips for cross references and the title block area. The project chooses a
 //! default frame, every page may use another one; companies define their own frames.
 
-use openecraft_i18n::{tr, tr_const};
+use openecraft_i18n::{tr, tr_const, tr_fmt};
 use crate::geom::{p, P, R};
 use crate::model::{PageKind, Project};
-pub use crate::model::frame::{Labels, Paper, PlotFrame};
+pub use crate::model::frame::{ColumnNumbering, Labels, Paper, PlotFrame};
+use crate::model::structure::Aspect;
 
 /// Width of the title block forms at scale 1 (they shrink on narrower frames).
 pub const TITLE_W: f32 = 400.0;
@@ -78,6 +79,39 @@ impl Labels {
     }
 }
 
+impl ColumnNumbering {
+    /// The choices of the frame editor: per page, over the project, over each aspect.
+    pub fn all() -> Vec<ColumnNumbering> {
+        [ColumnNumbering::Page, ColumnNumbering::Project].into_iter().chain(Aspect::ALL.map(ColumnNumbering::Structure)).collect()
+    }
+
+    pub fn title(self) -> String {
+        match self {
+            ColumnNumbering::Page => tr("Start again on every page").into(),
+            ColumnNumbering::Project => tr("Over the project").into(),
+            ColumnNumbering::Structure(a) => tr_fmt!("Over the structure: {}", a.title()),
+        }
+    }
+
+    /// Name in commands: `page`, `project` or the key of an aspect (`function` …).
+    pub fn key(self) -> &'static str {
+        match self {
+            ColumnNumbering::Page => "page",
+            ColumnNumbering::Project => "project",
+            ColumnNumbering::Structure(a) => a.key(),
+        }
+    }
+
+    /// Accepts [`ColumnNumbering::key`] and the sign of an aspect.
+    pub fn from_key(s: &str) -> Option<ColumnNumbering> {
+        match s.trim().to_ascii_lowercase().as_str() {
+            "page" => Some(ColumnNumbering::Page),
+            "project" => Some(ColumnNumbering::Project),
+            _ => Aspect::from_key(s).map(ColumnNumbering::Structure),
+        }
+    }
+}
+
 impl Default for PlotFrame {
     fn default() -> Self {
         PlotFrame {
@@ -94,6 +128,7 @@ impl Default for PlotFrame {
             rows: 6,
             column_labels: Labels::Numbers,
             row_labels: Labels::Letters,
+            column_numbering: ColumnNumbering::Page,
             strips: true,
             right_strip: false,
             bottom_strip: false,
@@ -195,9 +230,23 @@ impl PlotFrame {
         r.clamp(0, self.rows.max(1) as i64 - 1) as usize
     }
 
-    /// Column label of a position, as used in cross references (`/page.column`).
-    pub fn column_of(&self, pos: P) -> String {
+    /// Column label of a position on a page that numbers its columns per page (the
+    /// project's pages: [`column_of`]).
+    #[cfg(test)]
+    fn column_of(&self, pos: P) -> String {
         self.column_labels.label(self.column_index(pos))
+    }
+
+    /// Whether a position lies inside the border of the frame (on it counts as inside).
+    fn inside(&self, pos: P) -> bool {
+        let b = self.border();
+        pos.x >= b.min.x && pos.x <= b.max.x && pos.y >= b.min.y && pos.y <= b.max.y
+    }
+
+    /// Designation of column `index` on a page whose columns start after `offset` others
+    /// ([`column_offset`]).
+    pub fn column_label(&self, index: usize, offset: usize) -> String {
+        self.column_labels.label(index + offset)
     }
 
     pub fn row_of(&self, pos: P) -> String {
@@ -287,6 +336,145 @@ pub fn of_page(prj: &Project, page_i: usize) -> PlotFrame {
     find(prj, page_frame_name(prj, page_i))
 }
 
+/// Whether two pages have the same identifiers of `aspect` and the aspects above it, so
+/// that they count their columns on together.
+fn same_group(a: &crate::model::Page, b: &crate::model::Page, aspect: Aspect) -> bool {
+    use crate::model::structure_levels::page_aspect;
+    Aspect::ALL.into_iter().take_while(|x| *x <= aspect).all(|x| page_aspect(a, x) == page_aspect(b, x))
+}
+
+/// Number of columns of each frame a page uses, looked up once per name.
+struct FrameColumns<'a>(Vec<(&'a str, usize, ColumnNumbering)>);
+
+impl<'a> FrameColumns<'a> {
+    fn of(&mut self, prj: &'a Project, page_i: usize) -> (usize, ColumnNumbering) {
+        let name = page_frame_name(prj, page_i);
+        if let Some(&(_, n, numbering)) = self.0.iter().find(|f| f.0 == name) {
+            return (n, numbering);
+        }
+        let f = find(prj, name);
+        self.0.push((name, f.columns.max(1), f.column_numbering));
+        (f.columns.max(1), f.column_numbering)
+    }
+}
+
+/// How many columns the pages before `page_i` add to its column designations under
+/// `numbering`: the columns of the earlier pages with strips (all of them, or those with
+/// the same structure); 0 per page. Many pages at once: [`column_offsets`].
+pub fn column_offset(prj: &Project, page_i: usize, numbering: ColumnNumbering) -> usize {
+    if numbering == ColumnNumbering::Page || page_i >= prj.pages.len() {
+        return 0;
+    }
+    if let Some(scoped) = scoped_offsets(prj) {
+        let (offset, own) = scoped.get_or_init(|| offsets_and_numberings(prj))[page_i];
+        if own == numbering {
+            return offset;
+        }
+    }
+    let own = &prj.pages[page_i];
+    let mut frames = FrameColumns(Vec::new());
+    let mut sum = 0;
+    for (j, page) in prj.pages[..page_i].iter().enumerate() {
+        let same = match numbering {
+            ColumnNumbering::Structure(a) => same_group(page, own, a),
+            _ => true,
+        };
+        if has_strips(page.kind) && same {
+            sum += frames.of(prj, j).0;
+        }
+    }
+    sum
+}
+
+/// [`column_offset`] of every page under the numbering of its own frame, in one pass.
+pub fn column_offsets(prj: &Project) -> Vec<usize> {
+    offsets_and_numberings(prj).into_iter().map(|(offset, _)| offset).collect()
+}
+
+/// [`column_offsets`] with the numbering of each page's frame.
+fn offsets_and_numberings(prj: &Project) -> Vec<(usize, ColumnNumbering)> {
+    let mut frames = FrameColumns(Vec::new());
+    let mut project = 0;
+    // Columns so far per aspect and identifiers of it and the aspects above.
+    let mut groups: std::collections::HashMap<(Aspect, Vec<&str>), usize> = std::collections::HashMap::new();
+    fn key(page: &crate::model::Page, a: Aspect) -> Vec<&str> {
+        Aspect::ALL.into_iter().take_while(|x| *x <= a).map(|x| crate::model::structure_levels::page_aspect(page, x)).collect()
+    }
+    let mut out = Vec::with_capacity(prj.pages.len());
+    for (i, page) in prj.pages.iter().enumerate() {
+        let (columns, numbering) = frames.of(prj, i);
+        let offset = match numbering {
+            ColumnNumbering::Page => 0,
+            ColumnNumbering::Project => project,
+            ColumnNumbering::Structure(a) => groups.get(&(a, key(page, a))).copied().unwrap_or(0),
+        };
+        out.push((offset, numbering));
+        if has_strips(page.kind) {
+            project += columns;
+            for a in Aspect::ALL {
+                *groups.entry((a, key(page, a))).or_insert(0) += columns;
+            }
+        }
+    }
+    out
+}
+
+/// The offsets of all pages and the numbering of their frames, computed at their first use.
+type Scoped = std::sync::Arc<std::sync::OnceLock<Vec<(usize, ColumnNumbering)>>>;
+/// The offsets of the projects of the running [`with_column_offsets`] calls, by the
+/// address of the project.
+static SCOPES: std::sync::RwLock<Vec<(usize, Scoped)>> = std::sync::RwLock::new(Vec::new());
+
+/// Runs `f` with the column offsets of all pages of `prj` computed once, at the first
+/// [`column_offset`] that needs them, instead of in every call (each walks the earlier
+/// pages): for code that names many columns (reports, checks, drawing a page). Also seen
+/// by the threads `f` starts; `prj` is borrowed meanwhile, so it cannot change and no other
+/// project takes its address.
+pub fn with_column_offsets<T>(prj: &Project, f: impl FnOnce() -> T) -> T {
+    struct Leave(Scoped);
+    impl Drop for Leave {
+        fn drop(&mut self) {
+            SCOPES.write().unwrap_or_else(std::sync::PoisonError::into_inner).retain(|(_, s)| !std::sync::Arc::ptr_eq(s, &self.0));
+        }
+    }
+    let scoped = Scoped::default();
+    SCOPES.write().unwrap_or_else(std::sync::PoisonError::into_inner).push((project_key(prj), scoped.clone()));
+    let _leave = Leave(scoped);
+    f()
+}
+
+fn project_key(prj: &Project) -> usize {
+    prj as *const Project as usize
+}
+
+/// The offsets of a [`with_column_offsets`] call running for `prj`.
+fn scoped_offsets(prj: &Project) -> Option<Scoped> {
+    let key = project_key(prj);
+    SCOPES.read().unwrap_or_else(std::sync::PoisonError::into_inner).iter().find(|(k, _)| *k == key).map(|(_, s)| s.clone())
+}
+
+/// Column designation of a position on a page, counted after the numbering of its frame.
+pub fn column_of(prj: &Project, page_i: usize, pos: P) -> String {
+    let frame = of_page(prj, page_i);
+    frame.column_label(frame.column_index(pos), column_offset(prj, page_i, frame.column_numbering))
+}
+
+/// [`column_of`] as a cross reference shows it: none outside the border of the frame.
+pub fn column_at(prj: &Project, page_i: usize, pos: P) -> Option<String> {
+    of_page(prj, page_i).inside(pos).then(|| column_of(prj, page_i, pos))
+}
+
+/// Designations of the first and the last column of a page; empty on pages without
+/// strips.
+pub fn column_range(prj: &Project, page_i: usize) -> (String, String) {
+    if !has_strips(prj.pages[page_i].kind) {
+        return Default::default();
+    }
+    let frame = of_page(prj, page_i);
+    let offset = column_offset(prj, page_i, frame.column_numbering);
+    (frame.column_label(0, offset), frame.column_label(frame.columns.max(1) - 1, offset))
+}
+
 /// Adds or replaces a frame of the project; refused for one a standard shadows
 /// ([`Project::refuse_shadowed`]).
 pub fn set(prj: &mut Project, frame: PlotFrame) -> Result<(), String> {
@@ -309,7 +497,17 @@ pub fn reference_named(prj: &Project, page_i: usize, page: &str, pos: P) -> Stri
     let x = &prj.xref;
     let frame = of_page(prj, page_i);
     let row = if x.row { format!("{}{}", x.separator, frame.row_of(pos)) } else { String::new() };
-    format!("{}{page}{}{}{row}", x.prefix, x.separator, frame.column_of(pos))
+    let column = frame.column_label(frame.column_index(pos), column_offset(prj, page_i, frame.column_numbering));
+    format!("{}{page}{}{column}{row}", x.prefix, x.separator)
+}
+
+/// [`reference_named`] as a cross reference shows it: a position outside the plot frame
+/// has no column (nor row), `/3`. Lists of locations keep the column of the nearest one.
+pub fn cross_reference_named(prj: &Project, page_i: usize, page: &str, pos: P) -> String {
+    if !of_page(prj, page_i).inside(pos) {
+        return format!("{}{page}", prj.xref.prefix);
+    }
+    reference_named(prj, page_i, page, pos)
 }
 
 #[cfg(test)]

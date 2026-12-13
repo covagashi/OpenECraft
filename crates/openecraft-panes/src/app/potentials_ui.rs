@@ -7,7 +7,7 @@ use openecraft_i18n::{tr, tr_fmt};
 use crate::session::Session;
 use super::{edit_copy, keep_refusal, show_refusal, stale_list};
 use openecraft_core::engine::{FieldValue, Op, TypedOp};
-use openecraft_core::potentials::{self, ColorCode, Palette, PotentialDef, PotentialKind, Preset, Source, WireProps};
+use openecraft_core::potentials::{self, ColorCode, ConnectionClass, Palette, PotentialDef, PotentialKind, Preset, Source, WireProps};
 use egui::{Color32, RichText};
 use std::collections::HashMap;
 
@@ -78,6 +78,32 @@ pub fn wire_fields(ui: &mut egui::Ui, palette: Palette, color: &mut String, cros
         }
     });
     ui.end_row();
+}
+
+/// Connection class field of the wire properties: a menu of the classes of the project and
+/// none; a class the project lacks is shown as it is.
+pub fn class_field(ui: &mut egui::Ui, value: &mut String, classes: &[ConnectionClass]) {
+    ui.label(tr("Connection class"));
+    let shown = if value.is_empty() { tr("(none)").to_string() } else { value.clone() };
+    egui::ComboBox::from_id_salt("connection_class").selected_text(shown).show_ui(ui, |ui| {
+        if ui.selectable_label(value.is_empty(), tr("(none)")).clicked() {
+            value.clear();
+        }
+        for c in classes {
+            let r = ui.selectable_label(*value == c.name, &c.name);
+            if r.on_hover_text(class_values(c)).clicked() {
+                value.clone_from(&c.name);
+            }
+        }
+    })
+    .response
+    .on_hover_text(tr("Colour, cross-section and wire type where the wire has none (Connections › Connection classes)"));
+    ui.end_row();
+}
+
+/// The values of a class as one line: `BU  0.75 mm²  H07V-K`.
+fn class_values(c: &ConnectionClass) -> String {
+    [&c.color, &c.cross_section, &c.wire_type].into_iter().filter(|v| !v.is_empty()).map(String::as_str).collect::<Vec<_>>().join("  ")
 }
 
 /// The fields the pane edits.

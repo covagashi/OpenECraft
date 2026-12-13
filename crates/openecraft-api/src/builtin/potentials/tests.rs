@@ -144,3 +144,169 @@ fn wires_crossed_by_a_cable_keep_their_resulting_properties() {
     // and the cross-section of the new cable; the wire outside the cable keeps its own.
     assert_eq!(resulting, [("-W1", "BK", "1.5 mm²"), ("-W1", "BU", "1.5 mm²"), ("-W1", "GNYE", "1.5 mm²"), ("", "BK", "2.5 mm²")]);
 }
+
+/// Page 1 with two coils fed from N and two separate wires below them: (wire on the
+/// potential, wire between the coils).
+fn two_control_wires(s: &mut Session) -> (u64, u64) {
+    run(s, "place_symbol", json!({ "page": "1", "symbol": "pot_n", "x": 100, "y": 36 })).unwrap();
+    run(s, "place_symbol", json!({ "page": "1", "symbol": "coil", "x": 100, "y": 60 })).unwrap();
+    run(s, "place_symbol", json!({ "page": "1", "symbol": "coil", "x": 100, "y": 100 })).unwrap();
+    let a = run(s, "add_wire", json!({ "page": "1", "points": [[100, 40], [100, 56]] })).unwrap()["ids"][0].as_u64().unwrap();
+    let b = run(s, "add_wire", json!({ "page": "1", "points": [[100, 64], [100, 96]] })).unwrap()["ids"][0].as_u64().unwrap();
+    (a, b)
+}
+
+fn wire(s: &mut Session, id: u64) -> Value {
+    let page = run(s, "get_page", json!({ "page": "1" })).unwrap();
+    page["wires"].as_array().unwrap().iter().find(|w| w["id"] == id).unwrap().clone()
+}
+
+fn resulting(s: &mut Session, id: u64) -> (String, String) {
+    let w = wire(s, id);
+    (w["resulting_color"].as_str().unwrap().into(), w["resulting_cross_section"].as_str().unwrap().into())
+}
+
+#[test]
+fn a_connection_class_sits_between_the_potential_and_the_definition_point() {
+    let mut s = new_session();
+    let (on_potential, between) = two_control_wires(&mut s);
+    let potential = resulting(&mut s, on_potential);
+    assert_eq!(resulting(&mut s, between), ("BU".into(), "0.75 mm²".into()), "the project default");
+    run(&mut s, "set_connection_class", json!({ "name": "Safety", "color": "RD", "cross_section": "1 mm²", "wire_type": "H07V-K" })).unwrap();
+    for id in [on_potential, between] {
+        run(&mut s, "update_wire", json!({ "page": "1", "id": id, "class": "Safety" })).unwrap();
+        assert_eq!(resulting(&mut s, id), ("RD".into(), "1 mm²".into()), "the class beats the potential and the default");
+    }
+    assert_eq!(wire(&mut s, between)["class"], "Safety");
+    // A definition point's own value goes on the wires and beats the class.
+    let v = run(&mut s, "add_connection_definition", json!({ "page": "1", "x": 100, "y": 80, "color": "OG" })).unwrap();
+    assert_eq!(v["wires_changed"], 1);
+    assert_eq!(resulting(&mut s, between), ("OG".into(), "1 mm²".into()));
+    // Without the class the potential and the default take over again.
+    run(&mut s, "update_wire", json!({ "page": "1", "id": on_potential, "class": "" })).unwrap();
+    assert_eq!(resulting(&mut s, on_potential), potential);
+    let prj = s.project().unwrap();
+    let open = openecraft_core::netlist::Netlist::build(prj, false);
+    let conns = openecraft_core::netlist::connections(prj, &openecraft_core::netlist::Netlist::build(prj, true), &open);
+    assert!(conns.iter().any(|c| c.wire_type == "H07V-K" && c.color == "OG"), "the wire list takes the class's wire type: {conns:?}");
+}
+
+#[test]
+fn a_class_edit_reaches_every_wire_of_the_class_and_overrides_stay() {
+    let mut s = new_session();
+    let (a, b) = two_control_wires(&mut s);
+    run(&mut s, "set_connection_class", json!({ "name": "Control 24 V", "color": "BU", "cross_section": "0.75 mm²" })).unwrap();
+    for id in [a, b] {
+        run(&mut s, "update_wire", json!({ "page": "1", "id": id, "class": "Control 24 V" })).unwrap();
+    }
+    run(&mut s, "update_wire", json!({ "page": "1", "id": a, "cross_section": "2.5 mm²" })).unwrap();
+    let v = run(&mut s, "set_connection_class", json!({ "name": "Control 24 V", "color": "WH", "cross_section": "1 mm²" })).unwrap();
+    assert_eq!(v["wires"], 2);
+    assert_eq!(resulting(&mut s, a), ("WH".into(), "2.5 mm²".into()), "the explicit cross-section wins");
+    assert_eq!(resulting(&mut s, b), ("WH".into(), "1 mm²".into()));
+    let list = run(&mut s, "list_connection_classes", json!({})).unwrap();
+    assert_eq!(list["connection_classes"][0]["wires"], 2);
+    // Two wires of one class stay two nets.
+    let prj = s.project().unwrap();
+    let open = openecraft_core::netlist::Netlist::build(prj, false);
+    assert_ne!(open.wire_net[&a], open.wire_net[&b]);
+    let nl = openecraft_core::netlist::Netlist::build(prj, true);
+    assert_ne!(nl.wire_net[&a], nl.wire_net[&b]);
+}
+
+#[test]
+fn a_renamed_class_keeps_its_wires_and_a_removed_one_releases_them() {
+    let mut s = new_session();
+    let (a, b) = two_control_wires(&mut s);
+    run(&mut s, "set_connection_class", json!({ "name": "Safety", "color": "RD" })).unwrap();
+    run(&mut s, "set_connection_class", json!({ "name": "Analog", "color": "WH" })).unwrap();
+    assert!(run(&mut s, "update_wire", json!({ "page": "1", "id": a, "class": "Nope" })).unwrap_err().contains("No connection class"));
+    run(&mut s, "update_wire", json!({ "page": "1", "id": a, "class": "Safety" })).unwrap();
+    run(&mut s, "add_connection_definition", json!({ "page": "1", "x": 100, "y": 80, "class": "Safety" })).unwrap();
+    assert_eq!(wire(&mut s, b)["class"], "Safety", "the definition point gives its wires the class");
+    assert!(run(&mut s, "set_connection_class", json!({ "name": "Safety", "new_name": "Analog" })).unwrap_err().contains("already exists"));
+    run(&mut s, "set_connection_class", json!({ "name": "Safety", "new_name": "Safety SIL2" })).unwrap();
+    assert_eq!(wire(&mut s, a)["class"], "Safety SIL2");
+    assert_eq!(s.project().unwrap().pages[0].conn_defs[0].class, "Safety SIL2");
+    let v = run(&mut s, "remove_connection_class", json!({ "name": "Safety SIL2" })).unwrap();
+    assert_eq!(v["wires_released"], 2);
+    assert_eq!(v["connection_classes"].as_array().unwrap().len(), 1);
+    assert_eq!(wire(&mut s, a)["class"], "");
+    assert!(s.project().unwrap().pages[0].conn_defs[0].class.is_empty());
+    assert_eq!(resulting(&mut s, b), ("BU".into(), "0.75 mm²".into()), "back to the project default");
+    assert!(run(&mut s, "remove_connection_class", json!({ "name": "Safety SIL2" })).is_err());
+}
+
+#[test]
+fn the_connection_class_commands_make_typed_steps_that_undo() {
+    use crate::builtin::step_testing::step;
+    let mut s = new_session();
+    let (a, _) = two_control_wires(&mut s);
+    run(&mut s, "set_connection_class", json!({ "name": "Safety", "color": "RD" })).unwrap();
+    run(&mut s, "update_wire", json!({ "page": "1", "id": a, "class": "Safety" })).unwrap();
+    let page = s.project().unwrap().pages[0].id;
+    let p = &s.plugins;
+    let prj = s.project().unwrap().clone();
+    let prj = step(p, &prj, "set_connection_class", json!({ "name": "Safety", "color": "OG", "cross_section": "1 mm²" }), true, &[]);
+    let prj = step(p, &prj, "set_connection_class", json!({ "name": "Safety", "new_name": "Safety SIL2" }), true, &[page]);
+    step(p, &prj, "remove_connection_class", json!({ "name": "Safety SIL2" }), true, &[page]);
+}
+
+#[test]
+fn a_class_on_released_pages_is_renamed_or_removed_only_in_the_next_revision() {
+    use openecraft_core::engine::Origin;
+    use openecraft_core::history::History;
+    let mut s = new_session();
+    let (a, _) = two_control_wires(&mut s);
+    run(&mut s, "set_connection_class", json!({ "name": "Safety", "color": "RD" })).unwrap();
+    run(&mut s, "set_connection_class", json!({ "name": "Unused", "color": "WH" })).unwrap();
+    run(&mut s, "update_wire", json!({ "page": "1", "id": a, "class": "Safety" })).unwrap();
+    openecraft_core::revision::create(s.project_mut().unwrap(), "A", "2026-12-01", "T. Tester", "First release", true);
+    assert!(s.project().unwrap().pages[0].locked);
+    let before = s.project().unwrap().clone();
+    for (name, args) in [("set_connection_class", json!({ "name": "Safety", "new_name": "Safety SIL2" })), ("remove_connection_class", json!({ "name": "Safety" }))] {
+        let e = run(&mut s, name, args).unwrap_err();
+        assert!(e.contains("released pages 1") && e.contains("start_revision"), "{name}: {e}");
+        assert_eq!(s.project().unwrap(), &before, "{name} changed nothing");
+    }
+    // A class no wire of a released page uses, and its values, change freely.
+    run(&mut s, "set_connection_class", json!({ "name": "Safety", "color": "OG" })).unwrap();
+    run(&mut s, "remove_connection_class", json!({ "name": "Unused" })).unwrap();
+    // Yes: the next revision unlocks the page and the wire follows the class.
+    let p = &s.plugins;
+    let mut prj = s.project().unwrap().clone();
+    let mut h = History::new(&prj);
+    let args = json!({ "name": "Safety", "new_name": "Safety SIL2", "start_revision": true });
+    p.run_txn(p.command("set_connection_class").unwrap(), &mut h, &mut prj, Origin::Mcp, true, args.as_object().unwrap()).unwrap();
+    assert_eq!(prj.pages[0].wires.iter().find(|w| w.id == a).unwrap().class, "Safety SIL2");
+    assert!(!prj.pages[0].locked);
+}
+
+#[test]
+fn a_class_needs_a_name() {
+    let mut s = new_session();
+    run(&mut s, "set_connection_class", json!({ "name": "Safety" })).unwrap();
+    assert_eq!(run(&mut s, "set_connection_class", json!({ "name": "Safety", "new_name": " " })).unwrap_err(), "A connection class needs a name");
+}
+
+#[test]
+fn a_wire_type_set_on_a_wire_of_the_run_beats_the_class_of_another() {
+    let mut s = new_session();
+    run(&mut s, "place_symbol", json!({ "page": "1", "symbol": "coil", "x": 100, "y": 60 })).unwrap();
+    run(&mut s, "place_symbol", json!({ "page": "1", "symbol": "coil", "x": 140, "y": 100 })).unwrap();
+    // Not in line, so that the two wires stay two.
+    let a = run(&mut s, "add_wire", json!({ "page": "1", "points": [[100, 64], [100, 80]] })).unwrap()["ids"][0].as_u64().unwrap();
+    let b = run(&mut s, "add_wire", json!({ "page": "1", "points": [[100, 80], [140, 80], [140, 96]] })).unwrap()["ids"][0].as_u64().unwrap();
+    run(&mut s, "set_connection_class", json!({ "name": "Safety", "wire_type": "H07V-K" })).unwrap();
+    run(&mut s, "update_wire", json!({ "page": "1", "id": a, "class": "Safety" })).unwrap();
+    let wire_types = |s: &Session| {
+        let prj = s.project().unwrap();
+        let open = openecraft_core::netlist::Netlist::build(prj, false);
+        let conns = openecraft_core::netlist::connections(prj, &openecraft_core::netlist::Netlist::build(prj, true), &open);
+        conns.iter().filter(|c| c.wires.iter().any(|w| w.1 == a)).map(|c| c.wire_type.clone()).collect::<Vec<_>>()
+    };
+    assert_eq!(wire_types(&s), ["H07V-K"], "the class's wire type");
+    // As colour and cross-section: a value set on any wire of the run before a class.
+    run(&mut s, "update_wire", json!({ "page": "1", "id": b, "wire_type": "LiYY" })).unwrap();
+    assert_eq!(wire_types(&s), ["LiYY"]);
+}

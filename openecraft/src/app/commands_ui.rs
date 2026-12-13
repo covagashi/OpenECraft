@@ -32,6 +32,15 @@ fn command_step(session: &mut Session, plugins: &openecraft_api::Plugins, name: 
 }
 
 impl App {
+    /// The ends of the connection of the selected wire on the current page, as (source, target).
+    pub(super) fn selected_connection(&self) -> Option<[String; 2]> {
+        let prj = &self.session.prj;
+        let page = self.session.page;
+        let wire = self.editor.selection.iter().find(|id| prj.pages.get(page).is_some_and(|p| p.wires.iter().any(|w| w.id == **id)))?;
+        let c = openecraft_core::netlist::ends::of_wire(prj, self.session.analysis.connections.as_slice(), page, *wire)?;
+        Some([openecraft_core::netlist::pin_designation(prj, c.a), openecraft_core::netlist::pin_designation(prj, c.b)])
+    }
+
     /// Whether a command can run now.
     pub(super) fn cmd_enabled(&self, cmd: Cmd) -> bool {
         let has_sel = !self.editor.selection.is_empty();
@@ -54,7 +63,7 @@ impl App {
             Cmd::Rotate => has_sel || matches!(self.editor.tool, Tool::Place(_) | Tool::Junction(_)),
             // In the lighting view Delete takes the furniture or the task area picked.
             Cmd::Delete if self.active_doc == Pane::LightingView => self.lighting.can_delete(),
-            Cmd::Cut | Cmd::Copy | Cmd::Delete | Cmd::Mirror | Cmd::MoveBy | Cmd::MultipleCopy | Cmd::SaveSelectionAsMacro | Cmd::AutoConnectSelection => has_sel,
+            Cmd::Cut | Cmd::Copy | Cmd::Delete | Cmd::Mirror | Cmd::BringToFront | Cmd::SendToBack | Cmd::MoveBy | Cmd::MultipleCopy | Cmd::SaveSelectionAsMacro | Cmd::AutoConnectSelection => has_sel,
             Cmd::Paste => self.editor.clip.is_some(),
             Cmd::CopyToProject => self.active_doc != Pane::LayoutView && !self.copy_targets().is_empty() && self.copy_source_ok(),
             Cmd::AlignCoreLabels => self.core_label_definition().is_some(),
@@ -73,6 +82,7 @@ impl App {
             Cmd::PdfInLanguage => !self.session.prj.languages.targets.is_empty(),
             Cmd::UpdateReportBlocks => !self.session.prj.report_blocks.is_empty(),
             Cmd::RenameDevice | Cmd::PartSelection => self.selected_tag().is_some(),
+            Cmd::ExchangeConnectionEnds => !self.remote.viewer() && self.plugins.command("exchange_connection_ends").is_some() && self.selected_connection().is_some(),
             Cmd::RenameCable => self.selected_cable().is_some() && self.page_editable() && !self.remote.viewer() && self.can_rename_cable(),
             Cmd::NewTerminalStrip => !self.remote.viewer(),
             Cmd::EditFormat => !self.remote.viewer() && format_ui::formattable(&self.session.prj).next().is_some(),
@@ -542,6 +552,16 @@ impl App {
                     }
                 }
             }
+            Cmd::BringToFront | Cmd::SendToBack => {
+                let (front, name) = if cmd == Cmd::BringToFront { (true, "bring_to_front") } else { (false, "send_to_back") };
+                let sel = self.editor.selection.clone();
+                if let Err(e) = step(&mut self.session, name, |prj| {
+                    ops::restack(&mut prj.pages[page], &sel, front);
+                    Ok(())
+                }) {
+                    self.notify_error(ctx, e);
+                }
+            }
             Cmd::Find => {
                 self.find_ui.open = true;
                 // Also a Find pane hidden to an edge or in a tab behind another.
@@ -631,6 +651,17 @@ impl App {
                 Ok(n) => self.notify(ctx, tr_fmt!("{} wires changed", n)),
                 Err(e) => self.notify_error(ctx, e),
             },
+            Cmd::ExchangeConnectionEnds => {
+                if let Some([from, to]) = self.selected_connection() {
+                    match command_step(&mut self.session, &self.plugins, "exchange_connection_ends", json!({ "from": from, "to": to })) {
+                        Ok(v) => {
+                            let end = |k: &str| v[k].as_str().unwrap_or_default().to_string();
+                            self.notify(ctx, tr_fmt!("The connection runs from {} to {} now", end("source"), end("target")));
+                        }
+                        Err(e) => self.notify_error(ctx, e),
+                    }
+                }
+            }
             Cmd::Properties => self.open_properties(ctx),
             Cmd::EditFormat => self.open_format_any(),
             Cmd::RenameCable => {
@@ -707,7 +738,13 @@ impl App {
             Cmd::WorkspacePreplanning => self.set_workspace(Workspace::Preplanning),
             Cmd::WorkspaceSimulation => self.set_workspace(Workspace::Simulation),
             Cmd::WorkspaceLighting => self.set_workspace(Workspace::Lighting),
-            Cmd::SaveWorkspace => self.layout_name = Some(String::new()),
+            Cmd::SaveWorkspace => {
+                self.layout_name = Some(String::new());
+                self.layout_description.clear();
+            }
+            Cmd::ManageWorkspaces => self.manage_layouts(),
+            Cmd::ImportWorkspaces => self.io.open(ctx, Purpose::Workspaces),
+            Cmd::ExportWorkspaces => self.export_layouts(ctx, &[]),
             Cmd::ResetLayout => self.reset_layout(),
             Cmd::View3dInWindow => {
                 if self.workspace.is_workshop() {
@@ -740,7 +777,14 @@ impl App {
             Cmd::FullScreen => self.toggle_full_screen(ctx),
             Cmd::MinimizeRibbon => self.shell.ribbon_minimized = !self.shell.ribbon_minimized,
             // ------------------------------------------------------------ engineering
-            Cmd::DeviceNumbering => self.numbering_ui.show_devices = true,
+            Cmd::DeviceNumbering => {
+                // The run starts from the format new devices get their tags by.
+                if self.session.prj.device_tags.by_format {
+                    self.numbering_ui.devices.format = self.session.prj.device_tags.format.clone();
+                }
+                self.numbering_ui.show_devices = true;
+            }
+            Cmd::DeviceTags => self.settings.open_at(settings_ui::Node::DeviceTags),
             Cmd::WireNumbering => self.settings.open_at(settings_ui::Node::WireNumbering),
             Cmd::UpdateReportBlocks => self.generate_report_blocks(ctx),
             Cmd::CheckSettings => self.settings.open_at(settings_ui::Node::Checks),
@@ -1344,6 +1388,13 @@ impl App {
         if self.dialogs.begin(esc && !peek, &order) {
             ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, Key::Escape));
         }
+        self.dialogs.tab(ctx);
+        // Ctrl+Tab goes to the tabs in front before Next page tab: taken only when there
+        // are some (not `zip`, which would take it always).
+        self.tab_step = match self.tabbed_front() {
+            Some(front) => openecraft_ui::tabs::take(ctx).map(|back| (front, back)),
+            None => None,
+        };
         if self.recording.is_some() {
             self.record_shortcut(ctx);
             return;
@@ -1351,6 +1402,7 @@ impl App {
         if self.ribbon.tips.is_some() {
             return;
         }
+        self.backstage_keys(ctx);
         let page_active = self.active_doc.is_page() && self.backstage.is_none();
         self.editor.keys_active = page_active && !self.search.is_open();
         self.panel_ui.keys_active = self.active_doc == Pane::LayoutView;
@@ -1362,6 +1414,30 @@ impl App {
         if self.backstage.is_some() && ctx.input(|i| i.key_pressed(Key::Escape)) {
             self.backstage = None;
         }
+    }
+
+    /// The tabs Ctrl+Tab switches: those of the dialog on top, or of the Properties pane
+    /// worked in while no dialog is open.
+    fn tabbed_front(&self) -> Option<Tabbed> {
+        let top = |source: &str| self.dialogs.top == Some(dialog::dialog_id(source));
+        if top("settings") {
+            Some(Tabbed::Settings)
+        } else if top("properties") || (self.dialogs.top.is_none() && self.active_pane == Some(Pane::Properties)) {
+            Some(Tabbed::Properties)
+        } else if top("format") {
+            Some(Tabbed::Format)
+        } else {
+            None
+        }
+    }
+
+    /// Ctrl+Tab for the tabs `t`: whether it goes back. Taken once.
+    pub(super) fn tab_step(&mut self, t: Tabbed) -> Option<bool> {
+        let (front, back) = self.tab_step?;
+        (front == t).then(|| {
+            self.tab_step = None;
+            back
+        })
     }
 
     /// The page list is the pane clicked last and is shown in the main window (docked or
@@ -1526,6 +1602,14 @@ impl App {
             }
         }
     }
+}
+
+/// The tabs Ctrl+Tab switches in the editor.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Tabbed {
+    Settings,
+    Properties,
+    Format,
 }
 
 #[cfg(test)]

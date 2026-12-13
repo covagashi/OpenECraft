@@ -51,7 +51,7 @@ fn main() -> eframe::Result {
         options,
         Box::new(move |cc| {
             app::App::write_caches_beside(&cc.egui_ctx);
-            Ok(Box::new(app::App::new(cc).link(&cc.egui_ctx, None).start(wiring, system_title_bar, file).open_shared(&cc.egui_ctx, shared.as_deref())))
+            Ok(Box::new(app::App::new(cc).link(&cc.egui_ctx, None).start(wiring, system_title_bar, file).open_shared(&cc.egui_ctx, shared.as_deref()).open_workspace_of_command_line(&cc.egui_ctx)))
         }),
     )
 }
@@ -107,7 +107,7 @@ fn main() {
                 eframe::WebOptions::default(),
                 Box::new(move |cc| {
                     app::App::write_caches_beside(&cc.egui_ctx);
-                    Ok(Box::new(app::App::new(cc).link(&cc.egui_ctx, linked).start(wiring, false, None).open_shared(&cc.egui_ctx, shared.as_deref())))
+                    Ok(Box::new(app::App::new(cc).link(&cc.egui_ctx, linked).start(wiring, false, None).open_shared(&cc.egui_ctx, shared.as_deref()).open_workspace_of_command_line(&cc.egui_ctx)))
                 }),
             )
             .await;

@@ -109,7 +109,7 @@ impl Plugin for PanelChecks {
 }
 
 fn enclosure_index(prj: &Project, name: &str) -> Result<usize, String> {
-    prj.layout.enclosures.iter().position(|e| e.name == name).ok_or_else(|| tr_fmt!("No enclosure named {}", name))
+    prj.layout.enclosures.iter().position(|e| e.name == name).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No enclosure named {}", name)))
 }
 
 fn rules_json(r: &PanelRules) -> Value {
@@ -218,7 +218,7 @@ fn set_collision_rule(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         let same = |r: &ClassRule| (r.a == ca && r.b == cb) || (r.a == cb && r.b == ca);
         let at = classes.iter().position(same);
         if a.flag("remove") {
-            let i = at.ok_or_else(|| tr_fmt!("No rule for {} and {}", ca, cb))?;
+            let i = at.ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No rule for {} and {}", ca, cb)))?;
             classes.remove(i);
         } else {
             let rule = ClassRule { a: ca, b: cb, distance: num_in(a, "distance", 0.0, NO_MAX)?.unwrap_or(0.0), ignore: a.flag("ignore") };
@@ -235,7 +235,7 @@ fn set_item_class(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         let ei = enclosure_index(prj, a.req("enclosure"))?;
         let id = a.int("id").unwrap_or(0) as u64;
-        let it = prj.layout.enclosures[ei].items.iter_mut().find(|i| i.id == id).ok_or_else(|| tr_fmt!("No item {}", id))?;
+        let it = prj.layout.enclosures[ei].items.iter_mut().find(|i| i.id == id).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No item {}", id)))?;
         it.class = a.req("class").trim().to_ascii_lowercase();
         let it = &prj.layout.enclosures[ei].items.iter().find(|i| i.id == id).unwrap();
         let class = panel::item_class(prj, &panel::device_kinds(prj), it);
