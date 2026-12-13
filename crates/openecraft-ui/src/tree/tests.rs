@@ -152,6 +152,8 @@ fn keys_typed_into_a_text_field_or_over_a_window_stay_there() {
     assert!(is_open(&ctx, a), "the node does not close");
     // A window in front of the tree takes the keypad too.
     ctx.memory_mut(|m| m.surrender_focus(field));
+    // A new area is laid out unseen in its first frame; the pointer finds it from the next one.
+    frame_beside(&ctx, &mut text, true, vec![]);
     frame_beside(&ctx, &mut text, true, vec![]);
     frame_beside(&ctx, &mut text, true, vec![key(Key::Minus)]);
     assert!(is_open(&ctx, a), "Minus pressed over the window in front");
