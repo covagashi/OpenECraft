@@ -568,6 +568,105 @@ fn a_folder_on_the_mirror_of_the_browser_opens_from_the_cache() {
     assert!(loaded.project.pages[0].name.starts_with("Renamed "));
 }
 
+/// The clock of [`a_stamp_on_the_mirror_fails_for_a_file_the_worker_wrote_after_it`], shared by
+/// the page and the worker as in a browser, in milliseconds since 1970.
+static SHARED_CLOCK: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1_765_000_000_000);
+
+fn shared_clock() -> u64 {
+    SHARED_CLOCK.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+/// `opfs.js` on a disk whose `lastModified` never moves: it makes the page's batches and dates
+/// each file written or moved by the time it recorded, after every time it recorded or loaded
+/// before (`latest`) and not before the clock.
+struct RecordingWorker {
+    disk: Fs,
+    recorded: crate::fsys::mirror::Times,
+    latest: u64,
+}
+
+impl RecordingWorker {
+    fn apply(&mut self, page: &crate::fsys::mirror::MirrorFs) {
+        use crate::fsys::mirror::{self, Batch, Change};
+        let batch = Batch::decode(&page.take().encode().unwrap()).unwrap();
+        let time = shared_clock().max(self.latest + 1);
+        self.latest = time;
+        for change in &batch.changes {
+            if let Change::Write { path, .. } | Change::Append { path, .. } | Change::Rename { to: path, .. } = change {
+                self.recorded.insert(path.clone(), std::time::UNIX_EPOCH + std::time::Duration::from_millis(time));
+            }
+            mirror::apply(&*self.disk, change).unwrap();
+        }
+    }
+
+    /// The folder loaded into a new mirror of the page, each file with the latest time recorded
+    /// for it or a folder it is in.
+    fn load(&mut self, id: u64) -> Arc<crate::fsys::mirror::MirrorFs> {
+        use crate::fsys::mirror::{self, MirrorFs, Times};
+        let entries = mirror::snapshot(&*self.disk, dir()).unwrap();
+        let mut times = Times::new();
+        for (path, content) in &entries {
+            if content.is_some() {
+                if let Some(time) = path.ancestors().filter_map(|at| self.recorded.get(at)).max() {
+                    times.insert(path.clone(), *time);
+                    let ms = time.duration_since(std::time::UNIX_EPOCH).unwrap().as_millis() as u64;
+                    self.latest = self.latest.max(ms);
+                }
+            }
+        }
+        let page = Arc::new(MirrorFs::new(id).with_clock(shared_clock));
+        page.load_with_times(page.id(), 0, entries, &times).unwrap();
+        page
+    }
+}
+
+/// The safety of the stamps on the mirror with the worker's times close to the page's (one
+/// clock, as in a browser): the worker dates the writes of a batch in the millisecond the page
+/// made them, the stamps hold after a load, and a file written again with the same length after
+/// the stamps were taken is dated after them, also with the clock set back meanwhile.
+#[test]
+fn a_stamp_on_the_mirror_fails_for_a_file_the_worker_wrote_after_it() {
+    use crate::fsys::mirror::MirrorFs;
+    let pass = |ms: u64| SHARED_CLOCK.fetch_add(ms, std::sync::atomic::Ordering::Relaxed);
+    let start = shared_clock();
+    let page = Arc::new(MirrorFs::new(3).with_clock(shared_clock));
+    let fs: Fs = page.clone();
+    let folder = folder_at(&fs, MANIFEST, &with_document());
+    assert_eq!(folder.open_project(true).unwrap().1, Opened::Written);
+    let mut worker = RecordingWorker { disk: MemoryFs::shared(), recorded: Default::default(), latest: 0 };
+    worker.apply(&page);
+    pass(10_000);
+    assert_eq!(folder.open_project(true).unwrap().1, Opened::Cache);
+    worker.apply(&page);
+
+    // The page loaded again: the worker's times are those of the page's writes, so every stamp
+    // holds and the open hashes nothing.
+    let reloaded = worker.load(4);
+    let fs: Fs = reloaded.clone();
+    let folder = with_cache(&ProjectFolder::open_in(&fs, Path::new(MANIFEST)).unwrap(), Some(ctx()));
+    assert_eq!(not_held(&fs), Vec::<String>::new(), "the worker's times are the page's");
+    let kept = fs.read(&cache_path()).unwrap();
+    assert_eq!(folder.open_project(true).unwrap().1, Opened::Cache);
+    assert!(fs.read(&cache_path()).unwrap() == kept, "no stamp taken anew");
+
+    // The clock set back to the time of the stamps; a page written again with the same length
+    // in the next batch is dated after every time the worker recorded or loaded.
+    SHARED_CLOCK.store(start, std::sync::atomic::Ordering::Relaxed);
+    let page_file = dir().join(sections::page_section(with_document().pages[0].id));
+    let mut bytes = fs.read(&page_file).unwrap();
+    let at = String::from_utf8(bytes.clone()).unwrap().find("\"name\": \"").unwrap() + 9;
+    bytes[at] = if bytes[at] == b'X' { b'Y' } else { b'X' };
+    let renamed = bytes[at] as char;
+    fs.write(&page_file, &bytes).unwrap();
+    worker.apply(&reloaded);
+    let fs: Fs = worker.load(5);
+    let folder = with_cache(&ProjectFolder::open_in(&fs, Path::new(MANIFEST)).unwrap(), Some(ctx()));
+    assert_eq!(not_held(&fs), vec![sections::page_section(with_document().pages[0].id)]);
+    let (loaded, opened) = folder.open_project(true).unwrap();
+    assert_eq!(opened, Opened::Written);
+    assert!(loaded.project.pages[0].name.starts_with(renamed), "{}", loaded.project.pages[0].name);
+}
+
 /// Moves the clock of the memory file system past the resolution of its times: it counts
 /// writes (a microsecond each).
 fn tick(fs: &Fs) {
