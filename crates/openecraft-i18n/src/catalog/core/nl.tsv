@@ -296,6 +296,7 @@ Circuit breaker 3-pole QF (GB)	Vermogensschakelaar 3-polig QF (GB)
 Circuit breaker 3-pole QF (GOST)	Vermogensschakelaar 3-polig QF (GOST)
 Circuit breaker 3-pole, thermal-magnetic	Vermogensschakelaar 3-polig, thermisch-magnetisch
 Circuit breaker 4-pole	Vermogensschakelaar 4-polig
+Circuit breaker 4-pole, thermal-magnetic	Vermogensschakelaar 4-polig, thermisch-magnetisch
 Circuit breakers, fuses, disconnectors and overload relays	Installatieautomaten, zekeringen, scheidingsschakelaars en overbelastingsrelais
 Circuit diagrams	Stroomschema's
 Circuits, protective devices, switches and terminals labelled	Stroomkringen, beveiligingen, schakelaars en klemmen gemarkeerd
@@ -524,6 +525,8 @@ Disconnector 3-pole DS (JIS)	Scheidingsschakelaar 3-polig DS (JIS)
 Disconnector 3-pole QS (GB)	Scheidingsschakelaar 3-polig QS (GB)
 Disconnector 3-pole QS (GOST)	Scheidingsschakelaar 3-polig QS (GOST)
 Disconnector 3-pole, lockable	Scheidingsschakelaar 3-polig, afsluitbaar
+Disconnector 4-pole	Scheidingsschakelaar 4-polig
+Disconnector 4-pole, lockable	Scheidingsschakelaar 4-polig, afsluitbaar
 Displacement	Slagvolume
 Distribution board	Verdeelinrichting
 Distribution board (IEC 61439)	Verdeelinrichting (IEC 61439)
@@ -1077,6 +1080,7 @@ Main switch	Hoofdschakelaar
 Main switch 1-pole	Hoofdschakelaar 1-polig
 Main switch 2-pole	Hoofdschakelaar 2-polig
 Main switch 3-pole	Hoofdschakelaar 3-polig
+Main switch 4-pole	Hoofdschakelaar 4-polig
 Main switchboard	Hoofdschakelbord
 Mains	Net
 Mains and delta contactor	Net- en driehoekmagneetschakelaar
@@ -1733,6 +1737,10 @@ Report form	Rapportformulier
 Report kind	Rapportsoort
 Report pages	Rapportpagina's
 Report {} is not available: the plugin that provides it is not loaded	Rapport {} is niet beschikbaar: de plug-in die het levert is niet geladen
+Residual current circuit breaker 1-pole + N (RCBO)	Aardlekautomaat 1-polig + N (RCBO)
+Residual current circuit breaker 2-pole (RCBO)	Aardlekautomaat 2-polig (RCBO)
+Residual current circuit breaker 3-pole + N (RCBO)	Aardlekautomaat 3-polig + N (RCBO)
+Residual current circuit breaker 4-pole (RCBO)	Aardlekautomaat 4-polig (RCBO)
 Residual current device	Aardlekschakelaar
 Residual current device 1-pole	Aardlekschakelaar 1-polig
 Residual current device 2-pole	Aardlekschakelaar 2-polig
@@ -2040,10 +2048,16 @@ Switch, 1-pole (installation)	Schakelaar, enkelpolig (installatie)
 Switch-disconnector (single-line)	Lastscheider (eenlijnig)
 Switch-disconnector 1-pole	Lastscheider 1-polig
 Switch-disconnector 1-pole, automatic tripping	Lastscheider 1-polig, automatische uitschakeling
+Switch-disconnector 1-pole, rotary operated	Lastscheider 1-polig, draaibediend
 Switch-disconnector 2-pole	Lastscheider 2-polig
 Switch-disconnector 2-pole, automatic tripping	Lastscheider 2-polig, automatische uitschakeling
+Switch-disconnector 2-pole, rotary operated	Lastscheider 2-polig, draaibediend
 Switch-disconnector 3-pole	Lastscheider 3-polig
 Switch-disconnector 3-pole, automatic tripping	Lastscheider 3-polig, automatische uitschakeling
+Switch-disconnector 3-pole, rotary operated	Lastscheider 3-polig, draaibediend
+Switch-disconnector 4-pole	Lastscheider 4-polig
+Switch-disconnector 4-pole, automatic tripping	Lastscheider 4-polig, automatische uitschakeling
+Switch-disconnector 4-pole, rotary operated	Lastscheider 4-polig, draaibediend
 Switches / Sensors	Schakelaars / sensoren
 Switches, pushbuttons	Schakelaars, drukknoppen
 Switching frequency	Schakelfrequentie
