@@ -113,6 +113,27 @@ designer.
   (`docs/plugins.md`).
 - Done when: a plugin step changes the table of a definition, covered by a test through `Plugins`.
 
+### What PR 4 found: the evaluator first
+
+A read of the ten reports of PR 4 against the evaluator of PR 1a (13 Dec 2026) found that **none** of them can be a
+plain definition yet; as the plan stands, all ten would move to PR 8. The reasons repeat across the reports, so they
+are extensions of the evaluator, each a PR of its own before PRs 4 to 7 (each S or M):
+
+| Ext. | What | Needed by (PR 4) |
+| --- | --- | --- |
+| E1 | **Row targets** for the roots device (its main function, else its first symbol) and cable; `objects()` gives none today | device list, cable overview |
+| E2 | **Analysis-backed roots**: `run(prj, an, def)` and roots for nets (potentials), PLC points (per channel, merged by link group), hoses / fluid lines and, with 2.20, connections. Their properties live above `openecraft-model` (netlist, index), so the evaluator needs a hook to read them | potential list, PLC assignment, hose list, tubing list, marking, PCT loops |
+| E3 | **One row per element of a set** (a device's part references: the device list has a row per part) | device list, bill of materials |
+| E4 | **Table flags per column**: device tag columns and device link columns (`Table::tag_columns`, `device_link_columns`), which report pages use | device list, cable overview, others |
+| E5 | **Reads of a definition as `Area`s** (from its root and the reads of its formats, 2.7 PR 7), so a shipped definition declares its reads. Without it a converted report that declares its reads today (device list, potential list) would read everything again, and `reads_everything.txt` may only shrink | every report |
+| E6 | **Derived properties** the reports compute today: a device's location as a plain reference, its number of auxiliary functions, the function text with its path fallback, the used cores and the oriented ends of a cable, a cable length as a plain number (`value_of`) | device list, cable overview |
+
+Reports whose rows are a diff (revision overview) or a sum over several sources (bill of materials: device parts,
+harnesses, cable lengths, field material, panel layout material) stay code steps (PR 8).
+
+Done in the meantime: headers of shipped definitions are borrowed from the catalog and translated where shown, and the
+equality harness compares headers as shown and the cells in English and in German.
+
 ### PR 4 to PR 8: The built-in reports as definitions (M each)
 
 Ten or so reports per PR, in this order. Plain lists come first, then those with groups and sums, then those that
@@ -136,6 +157,8 @@ the formats moves to PR 8, and the PR says why.
 - PRs 4 to 7 need only PR 1a (they ship definitions and compare them; they are stored once PR 1b is in) and can run
   in parallel; each touches only its own reports.
 - PR 8 needs PR 3.
+- E1 to E6 come before the PRs 4 to 7 that need them (table above); E1, E3 and E4 are small and independent, E2
+  and E5 are the large ones.
 
 ## Risks
 
