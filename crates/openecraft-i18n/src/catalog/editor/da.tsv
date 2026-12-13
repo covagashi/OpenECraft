@@ -3076,6 +3076,7 @@ The timing diagram follows this value now	Tidsdiagrammet følger nu denne værdi
 The unified glare rating (UGR) of the luminaires at the seat where they glare most	Armaturernes forenede blændingsvurdering (UGR) på den plads, hvor de blænder mest
 The unified glare rating (UGR) of the luminaires the observer sees, as new	Forenet blændingsvurdering (UGR) for de armaturer, observatøren ser, i ny tilstand
 The update failed	Opdateringen mislykkedes
+The values are texts in the source language: the dictionary translates them and the missing words list them	Værdierne er tekster på kildesproget: ordbogen oversætter dem, og listen over manglende ord viser dem
 The vertical wire	Den lodrette ledning
 The web version is updated on its server.	Webversionen opdateres på sin server.
 The wire tool routes around symbols and other wires	Ledningsværktøjet fører uden om symboler og andre ledninger
@@ -3135,6 +3136,8 @@ Total selectivity	Total selektivitet
 Touch screen	Berøringsskærm
 Transfer project parts to database	Overfør projektartikler til databasen
 Translate the project texts; documentation per language	Oversæt projektteksterne; dokumentation pr. sprog
+Translate the values	Oversæt værdierne
+Translation	Oversættelse
 Transmittance	Transmittans
 Try again	Prøv igen
 Turn about the vertical, counter-clockwise seen from above (90 °: the fronts face to the right)	Drejning om lodret akse, mod uret set ovenfra (90 °: fronterne vender mod højre)

@@ -198,6 +198,7 @@ Copies a library item into a standard other than General, as the project resolve
 Copies function texts between the single-line diagram and the schematic where one side is empty	Копіює тексти функцій між однолінійною схемою та схемою там, де одна сторона порожня
 Copies items several times at a fixed distance with the data of their devices (parts, cables, terminal strips, PLC cards); devices get new tags, terminals new numbers	Копіює елементи кілька разів із фіксованою відстанню разом із даними їхніх пристроїв (вироби, кабелі, клемники, плати ПЛК); пристрої отримують нові позначення, клеми – нові номери
 Copies items with the items mounted on them to x / y on a face, also of another enclosure; devices are left out (a device is placed once)	Копіює елементи разом із встановленими на них елементами в x / y на грані, також іншого корпусу; пристрої пропускаються (пристрій розміщується лише один раз)
+Copies the translations of the system dictionary into the project dictionary for the lines missing in a target language	Копіює переклади із системного словника до словника проєкту для рядків, яких бракує в цільовій мові
 Copper bar cutting list	Карта розкрою мідних шин
 Core designation	Позначення жили
 Core designation to put it before; without it: at the end	Позначення жили, перед якою її поставити; без нього: в кінець
@@ -619,6 +620,7 @@ Lists the items of the panel layout in mounting order with place, size, part and
 Lists the labeling schemes for marking programs (built-in and of the project) and the selected one	Перелічує схеми маркування для програм маркування (вбудовані та проєкту) і вибрану схему
 Lists the letter-code classes with the letters of their symbols and their code in the project's scheme	Виводить класи літерних кодів з літерами їхніх символів і їхнім кодом у системі проєкту
 Lists the library items of the project with kind, key, ID and content hash; the hash changes with every change of the item, a rename included where the item holds its name	Виводить елементи бібліотеки проєкту з видом, ключем, ID та хешем вмісту; хеш змінюється з кожною зміною елемента, зокрема з перейменуванням, якщо елемент містить свою назву
+Lists the lines of the project texts without a translation, for each target language, with the places they are used	Виводить рядки текстів проєкту без перекладу для кожної цільової мови з місцями, де вони трапляються
 Lists the mounting planes of the cabinets with their faces, sheets and stand-offs	Перелічує монтажні площини шаф з їхніми поверхнями, листами та стійками
 Lists the numbering schemes of the library items: kind, segments and the levels of the tree	Перелічує схеми нумерації елементів бібліотеки: вид, сегменти й рівні дерева
 Lists the page templates (built-in and the project's own)	Перелічує шаблони сторінок (вбудовані та власні шаблони проєкту)
@@ -1392,6 +1394,7 @@ The two arms of a corner, vertical and horizontal, e.g. down left (default: from
 The value must be a number	Значення має бути числом
 The value of {} must be a text, a number or true/false	Значення {} має бути текстом, числом або true/false
 The value; empty removes the project's value	Значення; порожнє видаляє значення проєкту
+The values are texts in the source language: the dictionary translates them and missing_words lists them (text properties only; left out, a redefinition keeps the flag)	Значення — тексти мовою оригіналу: словник перекладає їх, а missing_words виводить їх (лише текстові властивості; якщо не вказано, перевизначення зберігає позначку)
 The width factor must be from 0.1 to 10	Коефіцієнт ширини має бути від 0,1 до 10
 The wire has no length	З'єднання не має довжини
 The wire that jumps: vertical or horizontal	Провід, що перескакує: vertical або horizontal
@@ -1621,6 +1624,7 @@ z of the foot of the rod in the floor plan of the building, mm	z основи с
 {} and {} are needed together	{} і {} потрібні разом
 {} cannot be bayed to itself	{} не можна приєднати до самого себе
 {} cannot be mounted on the {}	{} не можна змонтувати на {}
+{} cannot be translated: only the values of text properties can	{} не можна перекласти: перекладати можна лише значення текстових властивостей
 {} cannot take the value of a region: only properties of devices, functions, terminals and PLC points without a format that allow a value per object can	{} не може отримувати значення області: це можуть лише властивості пристроїв, функцій, клем і точок підключення ПЛК без формату, що допускають значення для об'єкта
 {} exists already: pass merge to make both one identifier	{} вже існує: вкажіть merge, щоб об’єднати обидва в одне позначення
 {} has no enclosure bayed to its right side	До {} праворуч не приєднано жодного корпусу

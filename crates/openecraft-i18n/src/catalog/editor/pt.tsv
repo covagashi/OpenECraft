@@ -3076,6 +3076,7 @@ The timing diagram follows this value now	O diagrama de tempo agora acompanha es
 The unified glare rating (UGR) of the luminaires at the seat where they glare most	O índice unificado de ofuscamento (UGR) das luminárias no assento onde mais ofuscam
 The unified glare rating (UGR) of the luminaires the observer sees, as new	O índice unificado de ofuscamento (UGR) das luminárias que o observador vê, como novas
 The update failed	A atualização falhou
+The values are texts in the source language: the dictionary translates them and the missing words list them	Os valores são textos no idioma de origem: o dicionário os traduz e a lista de palavras ausentes os mostra
 The vertical wire	O fio vertical
 The web version is updated on its server.	A versão web é atualizada no seu servidor.
 The wire tool routes around symbols and other wires	A ferramenta de fio roteia em torno de símbolos e outros fios
@@ -3135,6 +3136,8 @@ Total selectivity	Seletividade total
 Touch screen	Tela sensível ao toque
 Transfer project parts to database	Transferir peças do projeto para o banco de dados
 Translate the project texts; documentation per language	Traduzir os textos do projeto; documentação por idioma
+Translate the values	Traduzir os valores
+Translation	Tradução
 Transmittance	Transmitância
 Try again	Tentar novamente
 Turn about the vertical, counter-clockwise seen from above (90 °: the fronts face to the right)	Rotação em torno da vertical, no sentido anti-horário visto de cima (90 °: as frentes ficam voltadas para a direita)

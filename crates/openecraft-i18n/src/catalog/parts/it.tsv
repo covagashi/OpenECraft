@@ -310,6 +310,7 @@ No 2D front view: a plain rectangle is drawn	Nessuna vista frontale 2D: viene di
 No 3D model: a box of the mounting dimensions is drawn	Nessun modello 3D: viene disegnato un parallelepipedo con le dimensioni di montaggio
 No devices found	Nessun dispositivo trovato
 No ended sessions	Nessuna sessione terminata
+No file for the system dictionary: set {}	Nessun file per il dizionario di sistema: imposta {}
 No grants: the rights by manufacturer apply	Nessuna assegnazione: valgono i diritti per produttore
 No grants: the roles of the users apply	Nessuna assegnazione: valgono i ruoli degli utenti
 No grants: users have the rights of their role	Nessuna assegnazione: gli utenti hanno i diritti del loro ruolo

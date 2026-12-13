@@ -195,6 +195,7 @@ Copies a library item into a standard other than General, as the project resolve
 Copies function texts between the single-line diagram and the schematic where one side is empty	한쪽이 비어 있는 경우 단선도와 회로도 간에 기능 텍스트를 복사합니다
 Copies items several times at a fixed distance with the data of their devices (parts, cables, terminal strips, PLC cards); devices get new tags, terminals new numbers	항목을 장치 데이터(부품, 케이블, 단자대, PLC 카드)와 함께 일정한 간격으로 여러 번 복사합니다. 장치에는 새 태그가, 단자에는 새 번호가 지정됩니다
 Copies items with the items mounted on them to x / y on a face, also of another enclosure; devices are left out (a device is placed once)	요소를 그 위에 장착된 요소와 함께 면의 x / y 위치로 복사합니다(다른 외함으로도 가능). 장치는 제외됩니다(장치는 한 번만 배치됩니다)
+Copies the translations of the system dictionary into the project dictionary for the lines missing in a target language	대상 언어에서 누락된 줄에 대해 시스템 사전의 번역을 프로젝트 사전으로 복사합니다
 Copper bar cutting list	동바 절단 목록
 Core designation	심선 명칭
 Core designation to put it before; without it: at the end	그 앞에 둘 심선의 명칭, 생략 시: 끝에
@@ -611,6 +612,7 @@ Lists the items of the panel layout in mounting order with place, size, part and
 Lists the labeling schemes for marking programs (built-in and of the project) and the selected one	마킹 프로그램용 라벨링 스키마(기본 제공 및 프로젝트)와 선택한 스키마를 나열합니다
 Lists the letter-code classes with the letters of their symbols and their code in the project's scheme	문자 코드 클래스를 기호의 문자 및 프로젝트 스키마의 코드와 함께 나열합니다
 Lists the library items of the project with kind, key, ID and content hash; the hash changes with every change of the item, a rename included where the item holds its name	프로젝트의 라이브러리 항목을 종류, 키, ID, 내용 해시와 함께 나열합니다. 해시는 항목이 이름을 가진 경우 이름 변경을 포함해 항목이 변경될 때마다 달라집니다
+Lists the lines of the project texts without a translation, for each target language, with the places they are used	프로젝트 텍스트 중 번역이 없는 줄을 대상 언어별로 사용 위치와 함께 나열합니다
 Lists the mounting planes of the cabinets with their faces, sheets and stand-offs	외함의 장착면을 면, 판, 스페이서와 함께 나열합니다
 Lists the numbering schemes of the library items: kind, segments and the levels of the tree	라이브러리 항목의 번호 체계를 나열합니다: 종류, 세그먼트 및 트리 수준
 Lists the page templates (built-in and the project's own)	페이지 템플릿을 나열합니다(기본 제공 및 프로젝트 고유)
@@ -1377,6 +1379,7 @@ The two arms of a corner, vertical and horizontal, e.g. down left (default: from
 The value must be a number	값은 숫자여야 합니다
 The value of {} must be a text, a number or true/false	{}의 값은 텍스트, 숫자 또는 true/false여야 합니다
 The value; empty removes the project's value	값. 비워 두면 프로젝트의 값을 제거합니다
+The values are texts in the source language: the dictionary translates them and missing_words lists them (text properties only; left out, a redefinition keeps the flag)	값은 원본 언어의 텍스트입니다: 사전이 번역하고 missing_words가 나열합니다(텍스트 속성만; 생략하면 재정의 시 표시가 유지됨)
 The width factor must be from 0.1 to 10	폭 계수는 0.1에서 10 사이여야 합니다
 The wire has no length	연결의 길이가 없습니다
 The wire that jumps: vertical or horizontal	점프하는 전선: vertical 또는 horizontal
@@ -1606,6 +1609,7 @@ z of the foot of the rod in the floor plan of the building, mm	건물 평면도�
 {} and {} are needed together	{}과(와) {}은(는) 함께 필요합니다
 {} cannot be bayed to itself	{}은(는) 자신에게 결합할 수 없습니다
 {} cannot be mounted on the {}	{0}은(는) {1}에 장착할 수 없습니다
+{} cannot be translated: only the values of text properties can	{}은(는) 번역할 수 없습니다: 텍스트 속성의 값만 번역할 수 있습니다
 {} cannot take the value of a region: only properties of devices, functions, terminals and PLC points without a format that allow a value per object can	{}은(는) 영역의 값을 받을 수 없습니다: 형식이 없고 개체별 값을 허용하는 장치, 기능, 단자, PLC 연결점의 속성만 받을 수 있습니다
 {} exists already: pass merge to make both one identifier	{}이(가) 이미 있습니다: 둘을 하나의 식별자로 합치려면 merge를 지정하십시오
 {} has no enclosure bayed to its right side	{}의 오른쪽 측면에 결합된 외함이 없습니다

@@ -3076,6 +3076,7 @@ The timing diagram follows this value now	Časový diagram nyní sleduje tuto ho
 The unified glare rating (UGR) of the luminaires at the seat where they glare most	Jednotné hodnocení oslnění (UGR) od svítidel na místě, kde oslňují nejvíce
 The unified glare rating (UGR) of the luminaires the observer sees, as new	Jednotné hodnocení oslnění (UGR) od svítidel, která pozorovatel vidí, v novém stavu
 The update failed	Aktualizace se nezdařila
+The values are texts in the source language: the dictionary translates them and the missing words list them	Hodnoty jsou texty ve zdrojovém jazyce: slovník je překládá a seznam chybějících slov je zobrazí
 The vertical wire	Svislý vodič
 The web version is updated on its server.	Webová verze se aktualizuje na svém serveru.
 The wire tool routes around symbols and other wires	Nástroj pro vodiče vede vodiče kolem symbolů a jiných vodičů
@@ -3135,6 +3136,8 @@ Total selectivity	Úplná selektivita
 Touch screen	Dotyková obrazovka
 Transfer project parts to database	Převzít artikly projektu do databáze
 Translate the project texts; documentation per language	Překlad textů projektu; dokumentace pro každý jazyk
+Translate the values	Překládat hodnoty
+Translation	Překlad
 Transmittance	Činitel propustnosti
 Try again	Zkusit znovu
 Turn about the vertical, counter-clockwise seen from above (90 °: the fronts face to the right)	Otočení kolem svislé osy, proti směru hodinových ručiček při pohledu shora (90 °: čela směřují doprava)

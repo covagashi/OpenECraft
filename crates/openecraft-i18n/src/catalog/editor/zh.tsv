@@ -3024,6 +3024,7 @@ The timing diagram follows this value now	时序图现在跟踪此值
 The unified glare rating (UGR) of the luminaires at the seat where they glare most	灯具在眩光最强的座位处的统一眩光评级 (UGR)
 The unified glare rating (UGR) of the luminaires the observer sees, as new	观察者所见灯具的统一眩光评级 (UGR)，新灯具时
 The update failed	更新失败
+The values are texts in the source language: the dictionary translates them and the missing words list them	这些值是源语言的文本：词典翻译它们，缺失词列表显示它们
 The vertical wire	垂直导线
 The web version is updated on its server.	网页版在其服务器上更新。
 The wire tool routes around symbols and other wires	导线工具绕开符号和其他导线布线
@@ -3083,6 +3084,8 @@ Total selectivity	完全选择性
 Touch screen	触摸屏
 Transfer project parts to database	将项目部件传输到数据库
 Translate the project texts; documentation per language	翻译项目文本；按语言生成文档
+Translate the values	翻译这些值
+Translation	翻译
 Transmittance	透射率
 Try again	重试
 Turn about the vertical, counter-clockwise seen from above (90 °: the fronts face to the right)	绕垂直轴旋转，从上方看为逆时针（90 °：正面朝右）

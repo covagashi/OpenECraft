@@ -3076,6 +3076,7 @@ The timing diagram follows this value now	Zaman diyagramı artık bu değeri izl
 The unified glare rating (UGR) of the luminaires at the seat where they glare most	Armatürlerin en çok kamaştırdığı oturma yerindeki birleşik kamaşma değerlendirmesi (UGR)
 The unified glare rating (UGR) of the luminaires the observer sees, as new	Gözlemcinin gördüğü armatürlerin birleşik kamaşma değerlendirmesi (UGR), yeni durumda
 The update failed	Güncelleme başarısız oldu
+The values are texts in the source language: the dictionary translates them and the missing words list them	Değerler kaynak dildeki metinlerdir: sözlük bunları çevirir ve eksik sözcükler listesi gösterir
 The vertical wire	Dikey tel
 The web version is updated on its server.	Web sürümü kendi sunucusunda güncellenir.
 The wire tool routes around symbols and other wires	Tel aracı sembollerin ve diğer tellerin etrafından yönlendirir
@@ -3135,6 +3136,8 @@ Total selectivity	Tam seçicilik
 Touch screen	Dokunmatik ekran
 Transfer project parts to database	Proje parçalarını veritabanına aktar
 Translate the project texts; documentation per language	Proje metinlerini çevir; dil başına dokümantasyon
+Translate the values	Değerleri çevir
+Translation	Çeviri
 Transmittance	Geçirgenlik
 Try again	Yeniden dene
 Turn about the vertical, counter-clockwise seen from above (90 °: the fronts face to the right)	Dikey eksen etrafında dönüş, yukarıdan bakıldığında saat yönünün tersine (90 °: ön yüzler sağa bakar)

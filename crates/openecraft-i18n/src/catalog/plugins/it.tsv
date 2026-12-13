@@ -198,6 +198,7 @@ Copies a library item into a standard other than General, as the project resolve
 Copies function texts between the single-line diagram and the schematic where one side is empty	Copia i testi di funzione tra lo schema unifilare e lo schema dove un lato è vuoto
 Copies items several times at a fixed distance with the data of their devices (parts, cables, terminal strips, PLC cards); devices get new tags, terminals new numbers	Copia elementi più volte a una distanza fissa con i dati dei loro dispositivi (articoli, cavi, morsettiere, schede PLC); i dispositivi ricevono nuove sigle, i morsetti nuovi numeri
 Copies items with the items mounted on them to x / y on a face, also of another enclosure; devices are left out (a device is placed once)	Copia elementi con gli elementi montati su di essi in x / y su una faccia, anche di un altro armadio; i dispositivi sono esclusi (un dispositivo si posiziona una sola volta)
+Copies the translations of the system dictionary into the project dictionary for the lines missing in a target language	Copia le traduzioni del dizionario di sistema nel dizionario del progetto per le righe mancanti in una lingua di destinazione
 Copper bar cutting list	Lista di taglio delle barre di rame
 Core designation	Designazione dell'anima
 Core designation to put it before; without it: at the end	Designazione dell'anima prima della quale inserirla; senza: alla fine
@@ -619,6 +620,7 @@ Lists the items of the panel layout in mounting order with place, size, part and
 Lists the labeling schemes for marking programs (built-in and of the project) and the selected one	Elenca gli schemi di marcatura per i programmi di marcatura (predefiniti e del progetto) e quello selezionato
 Lists the letter-code classes with the letters of their symbols and their code in the project's scheme	Elenca le classi dei codici letterali con le lettere dei loro simboli e il loro codice nello schema del progetto
 Lists the library items of the project with kind, key, ID and content hash; the hash changes with every change of the item, a rename included where the item holds its name	Elenca gli elementi di libreria del progetto con tipo, chiave, ID e hash del contenuto; l'hash cambia a ogni modifica dell'elemento, ridenominazione compresa dove l'elemento contiene il proprio nome
+Lists the lines of the project texts without a translation, for each target language, with the places they are used	Elenca le righe dei testi del progetto senza traduzione, per ogni lingua di destinazione, con i punti in cui compaiono
 Lists the mounting planes of the cabinets with their faces, sheets and stand-offs	Elenca i piani di montaggio degli armadi con le loro facce, lamiere e distanziali
 Lists the numbering schemes of the library items: kind, segments and the levels of the tree	Elenca gli schemi di numerazione degli elementi di libreria: tipo, segmenti e livelli dell'albero
 Lists the page templates (built-in and the project's own)	Elenca i modelli di pagina (integrati e quelli del progetto)
@@ -1392,6 +1394,7 @@ The two arms of a corner, vertical and horizontal, e.g. down left (default: from
 The value must be a number	Il valore deve essere un numero
 The value of {} must be a text, a number or true/false	Il valore di {} deve essere un testo, un numero o true/false
 The value; empty removes the project's value	Il valore; vuoto rimuove il valore del progetto
+The values are texts in the source language: the dictionary translates them and missing_words lists them (text properties only; left out, a redefinition keeps the flag)	I valori sono testi nella lingua di origine: il dizionario li traduce e missing_words li elenca (solo proprietà di testo; se omesso, una ridefinizione mantiene il contrassegno)
 The width factor must be from 0.1 to 10	Il fattore di larghezza deve essere da 0,1 a 10
 The wire has no length	Il collegamento non ha lunghezza
 The wire that jumps: vertical or horizontal	Il filo che salta: vertical o horizontal
@@ -1621,6 +1624,7 @@ z of the foot of the rod in the floor plan of the building, mm	z del piede dell'
 {} and {} are needed together	{} e {} sono richiesti insieme
 {} cannot be bayed to itself	{} non può essere affiancato a se stesso
 {} cannot be mounted on the {}	{} non può essere montato su {}
+{} cannot be translated: only the values of text properties can	{} non può essere tradotto: solo i valori delle proprietà di testo possono esserlo
 {} cannot take the value of a region: only properties of devices, functions, terminals and PLC points without a format that allow a value per object can	{} non può prendere il valore di una regione: possono farlo solo le proprietà di dispositivi, funzioni, morsetti e punti di collegamento PLC senza formato che consentono un valore per oggetto
 {} exists already: pass merge to make both one identifier	{} esiste già: indica merge per unire i due in un solo identificatore
 {} has no enclosure bayed to its right side	{} non ha alcun armadio affiancato sul lato destro

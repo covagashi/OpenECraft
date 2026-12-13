@@ -3755,6 +3755,7 @@ The tutorial in 13 chapters, from the first project to the automation	Das Tutori
 The unified glare rating (UGR) of the luminaires at the seat where they glare most	Die vereinheitlichte Blendungsbewertung (UGR) der Leuchten an dem Sitzplatz, an dem sie am stärksten blenden	Le taux d'éblouissement unifié (UGR) des luminaires à la place où ils éblouissent le plus	El índice de deslumbramiento unificado (UGR) de las luminarias en el asiento donde más deslumbran
 The unified glare rating (UGR) of the luminaires the observer sees, as new	Die vereinheitlichte Blendungsbewertung (UGR) der Leuchten, die der Beobachter sieht, im Neuzustand	Le taux d'éblouissement unifié (UGR) des luminaires que voit l'observateur, à l'état neuf	El índice de deslumbramiento unificado (UGR) de las luminarias que ve el observador, en estado nuevo
 The update failed	Das Update ist fehlgeschlagen	La mise à jour a échoué	La actualización ha fallado
+The values are texts in the source language: the dictionary translates them and the missing words list them	Die Werte sind Texte in der Quellsprache: das Wörterbuch übersetzt sie und die Liste der fehlenden Wörter zeigt sie	Les valeurs sont des textes dans la langue source : le dictionnaire les traduit et la liste des mots manquants les affiche	Los valores son textos en el idioma de origen: el diccionario los traduce y la lista de palabras que faltan los muestra
 The vertical wire	Die senkrechte Leitung	Le fil vertical	El cable vertical
 The web version is updated on its server.	Die Webversion wird auf ihrem Server aktualisiert.	La version web est mise à jour sur son serveur.	La versión web se actualiza en su servidor.
 The wire tool routes around symbols and other wires	Das Verbindungswerkzeug führt um Symbole und andere Verbindungen herum	L'outil fil contourne les symboles et les autres fils	La herramienta de cable rodea los símbolos y otros cables
@@ -3826,6 +3827,8 @@ Touch screen	Touchscreen	Écran tactile	Pantalla táctil
 Town	Ort	Ville	Localidad
 Transfer project parts to database	Projektartikel in die Datenbank übernehmen	Transférer les articles du projet dans la base	Transferir los artículos del proyecto a la base de datos
 Translate the project texts; documentation per language	Projekttexte übersetzen; Dokumentation je Sprache	Traduire les textes du projet ; documentation par langue	Traducir los textos del proyecto; documentación por idioma
+Translate the values	Werte übersetzen	Traduire les valeurs	Traducir los valores
+Translation	Übersetzung	Traduction	Traducción
 Translations of texts that are gone ({})	Übersetzungen von Texten, die es nicht mehr gibt ({})	Traductions de textes disparus ({})	Traducciones de textos que ya no existen ({})
 Transmittance	Transmissionsgrad	Facteur de transmission	Transmitancia
 Transparency: how much of the paper shows through	Transparenz: wie viel vom Papier durchscheint	Transparence : part du papier qui transparaît	Transparencia: cuánto del papel se ve a través

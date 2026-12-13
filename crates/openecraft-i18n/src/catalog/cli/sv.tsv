@@ -70,6 +70,7 @@ Deletes a part from the parts server	Tar bort en artikel från artikelservern
 Deletes a template of the user from the templates folder (a bundled one of the same name comes back)	Tar bort en av användarens mallar från mallmappen (en medföljande mall med samma namn kommer tillbaka)
 Deletes a user of the parts server (administrators only)	Tar bort en användare från artikelservern (endast administratörer)
 Descending order	Fallande ordning
+Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dictionary.csv in the data folder)	Ordlistefil i stället för systemordlistans (OPENECRAFT_DICTIONARY eller dictionary.csv i datamappen)
 Description (default: the one the workspace has)	Beskrivning (standard: arbetsytans)
 Description of the copy (default: the one of the workspace)	Kopians beskrivning (standard: arbetsytans)
 Discard unsaved changes of the open project	Ignorera osparade ändringar i det öppna projektet
@@ -246,6 +247,7 @@ Reader, Manufacturer, Editor or Admin	Reader, Manufacturer, Editor eller Admin
 Reads a file of another system (CSV, JSON, a KiCad netlist or a FreeCAD document) with a connector and lists the changes; with apply they are taken over (conflicts only with overwrite)	Läser en fil från ett annat system (CSV, JSON, en KiCad-nätlista eller ett FreeCAD-dokument) med en anslutning och listar ändringarna; med apply överförs de (konflikter endast med overwrite)
 Reads the linked files of reference drawings again: their drawing is replaced, the placement and the layers switched stay	Läser referensritningarnas länkade filer igen: deras ritning ersätts, placeringen och de växlade lagren finns kvar
 Reads the project files and archives of a folder (and its subfolders) into the project database	Läser in projektfilerna och arkiven i en mapp (och dess undermappar) i projektdatabasen
+Reads translations from CSV into the system dictionary that all projects share: first column the source line, one column per language code, separated by semicolons or tabs	Läser översättningar från CSV till systemordlistan som alla projekt delar: första kolumnen källraden, en kolumn per språkkod, åtskilda med semikolon eller tabbar
 Reads translations from CSV: first column the source line, one column per language code	Läser översättningar från CSV: första kolumnen är källraden, en kolumn per språkkod
 Reference drawing: its id, or its name if no other has it (default: all)	Referensritning: dess id, eller dess namn om ingen annan har det (standard: alla)
 Remove history entries older than this many days; the newest entry of a part stays (default: the setting of the server)	Ta bort historikposter som är äldre än så många dagar; den senaste posten för en artikel finns kvar (standard: serverns inställning)
@@ -286,6 +288,7 @@ Shows the changes of a part on the parts server, or the part as of one change	Vi
 Shows the favorites of the signed in user, optionally adding or removing a part	Visar den inloggade användarens favoriter och lägger valfritt till eller tar bort en artikel
 Shows the manifest of a project archive	Visar manifestet för ett projektarkiv
 Shows the roles, grants and directories of the parts server, optionally setting the role of anonymous requests (administrators only)	Visar artikelserverns roller, tilldelningar och katalogtjänster och anger valfritt rollen för anonyma begäranden (endast administratörer)
+Shows the system dictionary that all projects share: its file, number of entries and languages	Visar systemordlistan som alla projekt delar: dess fil, antal poster och språk
 Shows whether users may register themselves on the parts server (as readers), optionally opening or closing the registration (administrators only)	Visar om användare får registrera sig själva på artikelservern (som läsare) och öppnar eller stänger valfritt registreringen (endast administratörer)
 Sign in in the web browser: {}	Logga in i webbläsaren: {}
 Signs in to the parts server behind Cloudflare Access in the web browser (managed OAuth) and saves the sign-in for this Windows user; OpenECraft, the command line and MCP use it	Loggar in på artikelservern bakom Cloudflare Access i webbläsaren (hanterad OAuth) och sparar inloggningen för den här Windows-användaren; OpenECraft, kommandoraden och MCP använder den

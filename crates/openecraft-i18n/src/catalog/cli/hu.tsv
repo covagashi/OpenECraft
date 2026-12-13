@@ -70,6 +70,7 @@ Deletes a part from the parts server	Töröl egy alkatrészt az alkatrészszerve
 Deletes a template of the user from the templates folder (a bundled one of the same name comes back)	Törli a felhasználó egyik sablonját a sablonmappából (a mellékelt azonos nevű sablon visszatér)
 Deletes a user of the parts server (administrators only)	Az alkatrészszerver egy felhasználóját törli (csak rendszergazdák)
 Descending order	Csökkenő sorrend
+Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dictionary.csv in the data folder)	Szótárfájl a rendszerszótáré helyett (OPENECRAFT_DICTIONARY vagy dictionary.csv az adatmappában)
 Description (default: the one the workspace has)	Leírás (alapértelmezés: a munkaterületé)
 Description of the copy (default: the one of the workspace)	A másolat leírása (alapértelmezés: a munkaterületé)
 Discard unsaved changes of the open project	A megnyitott projekt nem mentett változtatásainak elvetése
@@ -246,6 +247,7 @@ Reader, Manufacturer, Editor or Admin	Reader, Manufacturer, Editor vagy Admin
 Reads a file of another system (CSV, JSON, a KiCad netlist or a FreeCAD document) with a connector and lists the changes; with apply they are taken over (conflicts only with overwrite)	Beolvassa egy másik rendszer fájlját (CSV, JSON, KiCad hálózati lista vagy FreeCAD-dokumentum) egy összekötővel, és felsorolja a változásokat; apply esetén átveszi őket (ütközéseket csak overwrite esetén)
 Reads the linked files of reference drawings again: their drawing is replaced, the placement and the layers switched stay	Újra beolvassa a referenciarajzok kapcsolt fájljait: a rajzuk lecserélődik, az elhelyezés és az átkapcsolt rétegek megmaradnak
 Reads the project files and archives of a folder (and its subfolders) into the project database	Beolvassa egy mappa (és almappái) projektfájljait és archívumait a projektadatbázisba
+Reads translations from CSV into the system dictionary that all projects share: first column the source line, one column per language code, separated by semicolons or tabs	Fordításokat olvas be CSV-ből az összes projekt által közösen használt rendszerszótárba: első oszlop a forrássor, nyelvkódonként egy oszlop, pontosvesszővel vagy tabulátorral elválasztva
 Reads translations from CSV: first column the source line, one column per language code	Fordításokat olvas be CSV-ből: az első oszlop a forrássor, nyelvkódonként egy oszlop
 Reference drawing: its id, or its name if no other has it (default: all)	Referenciarajz: az azonosítója, vagy a neve, ha másnak nincs ilyen (alapértelmezés: mind)
 Remove history entries older than this many days; the newest entry of a part stays (default: the setting of the server)	Az ennyi napnál régebbi előzménybejegyzések eltávolítása; egy alkatrész legújabb bejegyzése megmarad (alapértelmezés: a szerver beállítása)
@@ -286,6 +288,7 @@ Shows the changes of a part on the parts server, or the part as of one change	Me
 Shows the favorites of the signed in user, optionally adding or removing a part	Megjeleníti a bejelentkezett felhasználó kedvenceit, és igény szerint hozzáad vagy eltávolít egy alkatrészt
 Shows the manifest of a project archive	Megjeleníti egy projektarchívum manifestjét
 Shows the roles, grants and directories of the parts server, optionally setting the role of anonymous requests (administrators only)	Megjeleníti az alkatrészszerver szerepköreit, hozzárendeléseit és címtárait, és igény szerint beállítja a névtelen kérések szerepkörét (csak rendszergazdák)
+Shows the system dictionary that all projects share: its file, number of entries and languages	Megjeleníti az összes projekt által közösen használt rendszerszótárt: a fájlját, a bejegyzések számát és a nyelveket
 Shows whether users may register themselves on the parts server (as readers), optionally opening or closing the registration (administrators only)	Megmutatja, hogy a felhasználók maguk regisztrálhatnak-e az alkatrészszerveren (olvasóként), és igény szerint megnyitja vagy lezárja a regisztrációt (csak rendszergazdák)
 Sign in in the web browser: {}	Jelentkezzen be a webböngészőben: {}
 Signs in to the parts server behind Cloudflare Access in the web browser (managed OAuth) and saves the sign-in for this Windows user; OpenECraft, the command line and MCP use it	Bejelentkezik a Cloudflare Access mögötti alkatrészkiszolgálóra a webböngészőben (felügyelt OAuth), és menti a bejelentkezést ehhez a Windows-felhasználóhoz; az OpenECraft, a parancssor és az MCP ezt használja
