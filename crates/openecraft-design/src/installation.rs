@@ -816,12 +816,8 @@ fn behind(prj: &Project, nl: &Netlist, c: &electrical::Circuit) -> (Vec<String>,
             if crate::sizing::is_protective(&s.sym) {
                 continue;
             }
-            let through: Vec<usize> = if crate::sizing::passes_current(prj, s) {
-                crate::sizing::designation_number(s, pr.pin)
-                    .map(|d| if d % 2 == 1 { d + 1 } else { d - 1 })
-                    .and_then(|partner| (0..s.pins.len()).find(|&j| crate::sizing::designation_number(s, j) == Some(partner)))
-                    .into_iter()
-                    .collect()
+            let through: Vec<usize> = if crate::sizing::conductor_partner(prj, s, pr.pin).is_some() || crate::sizing::passes_current(prj, s) {
+                crate::sizing::through_partner(prj, s, pr.pin).into_iter().collect()
             } else if switches_through(s) {
                 (0..s.pins.len()).filter(|&j| j != pr.pin).collect()
             } else {

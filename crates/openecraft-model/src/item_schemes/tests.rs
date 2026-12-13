@@ -204,7 +204,7 @@ fn symbols_lie_in_their_trade() {
             C::Process => &["3.", "1.100.10."],
             _ => &[],
         };
-        let general = matches!(d.category, C::Installation | C::Fluid | C::Process | C::SingleLine | C::Nfpa | C::Gb | C::Gost | C::Jis) && number.starts_with("9.");
+        let general = matches!(d.category, C::Installation | C::Fluid | C::Process | C::SingleLine | C::Nfpa | C::Gb | C::Gost | C::Jis | C::Ch) && number.starts_with("9.");
         if (!places.is_empty() && !places.iter().any(|p| number.starts_with(p))) || general {
             wrong.push(format!("{} {number}", d.key));
         }

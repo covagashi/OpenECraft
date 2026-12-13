@@ -14,6 +14,7 @@ mod lamp;
 mod metering;
 mod house;
 mod nshv;
+mod office_lighting;
 mod planes;
 mod plans;
 mod plant;
@@ -40,7 +41,7 @@ pub struct Example {
 }
 
 /// The example projects, simple ones first.
-pub const EXAMPLES: [Example; 18] = [
+pub const EXAMPLES: [Example; 19] = [
     Example {
         key: "lamp_circuit",
         level: 1,
@@ -167,6 +168,13 @@ pub const EXAMPLES: [Example; 18] = [
         description: tr_const!("The relay circuit of level 2 built into a cabinet on two mounting levels: circuit breaker and terminal strip on the mounting plate, the relay on a plate on stand-offs in front of it with its own mounting rail and cable duct, push buttons and lamps in the door; the wires between the two levels are routed in 3D round the plate and give their lengths, the plate has its own drilling pattern and its stand-offs are drilled into the mounting plate."),
         build: planes::project,
     },
+    Example {
+        key: "office_lighting",
+        level: 19,
+        title: tr_const!("19 · Office lighting"),
+        description: tr_const!("The lighting of an office floor: an open-plan office, a corridor and a meeting room with their uses, LED panels with a light distribution of their own and downlights as the fields the Lighting area arranges for the illuminance each use asks for; the lux map of the level, the report of the rooms with what they ask for and reach, the luminaires on the installation plan."),
+        build: || synced(office_lighting::project()),
+    },
 ];
 
 /// The project with the hidden ids of its devices.
@@ -247,6 +255,47 @@ impl Pg<'_> {
     pub(crate) fn pins(&mut self, pins: &[&str]) -> &mut Self {
         if let Some(s) = self.prj.pages[self.page].symbols.last_mut() {
             s.pins = pins.iter().map(|x| x.to_string()).collect();
+        }
+        self
+    }
+
+    /// The side of the texts of the interruption point placed last.
+    pub(crate) fn side(&mut self, side: TextSide) -> &mut Self {
+        if let Some(s) = self.prj.pages[self.page].symbols.last_mut() {
+            s.text_side = side;
+        }
+        self
+    }
+
+    /// The tag block of the symbol placed last at `(dx, dy)` from it, placed by hand.
+    pub(crate) fn tag_at(&mut self, dx: f32, dy: f32) -> &mut Self {
+        if let Some(s) = self.prj.pages[self.page].symbols.last_mut() {
+            s.tag_offset = Some(p(dx, dy));
+        }
+        self
+    }
+
+    /// The cross reference of the interruption point placed last at `(dx, dy)` from it,
+    /// placed by hand.
+    pub(crate) fn xref_at(&mut self, dx: f32, dy: f32) -> &mut Self {
+        if let Some(s) = self.prj.pages[self.page].symbols.last_mut() {
+            s.xref_place = Some(TextPlace { offset: p(dx, dy), anchor: crate::symbols::Anchor::Left, angle: 0.0 });
+        }
+        self
+    }
+
+    /// The texts of the interruption point placed last along its (vertical) conductor.
+    pub(crate) fn along(&mut self) -> &mut Self {
+        if let Some(s) = self.prj.pages[self.page].symbols.last_mut() {
+            s.text_along = true;
+        }
+        self
+    }
+
+    /// The texts of the interruption point placed last beside it, not along its conductor.
+    pub(crate) fn flat(&mut self) -> &mut Self {
+        if let Some(s) = self.prj.pages[self.page].symbols.last_mut() {
+            (s.text_along, s.label_place, s.xref_place) = (false, None, None);
         }
         self
     }

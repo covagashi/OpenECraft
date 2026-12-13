@@ -346,7 +346,7 @@ impl Session {
     }
 
     /// Whether `path` is the folder this run hosts, its manifest or a file in it.
-    pub(super) fn hosts_path(&self, path: &Path) -> bool {
+    pub(crate) fn hosts_path(&self, path: &Path) -> bool {
         let Some(h) = &self.hosting else { return false };
         crate::mcp::resolve(path).starts_with(&h.dir) || super::same_file(&h.dir, path)
     }

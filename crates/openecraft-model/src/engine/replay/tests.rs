@@ -249,3 +249,23 @@ fn replayed_as_theirs_a_conflict_takes_the_lines_value_before_the_next_op_of_the
     assert_eq!(p.pages[0].symbols.iter().map(|s| s.id).collect::<Vec<_>>(), [13, 12, 11]);
     assert!(report.changed());
 }
+
+#[test]
+fn a_counter_is_raised_once_and_never_taken_back() {
+    let allocate = |before, after| TypedOp::Allocate { group: "device".into(), scope: "K".into(), value: "-K3".into(), before, after };
+    let counter = |p: &Project| p.numbering.counter("device", "K");
+    let mut p = project();
+    p.numbering.set_counter("device", "K", Some(2));
+    let first = replay_all(&mut p, &[line(1, vec![allocate(Some(2), Some(3))])]);
+    assert_eq!((counter(&p), first.applied), (Some(3), 1));
+    let again = replay_all(&mut p, &[line(1, vec![allocate(Some(2), Some(3))])]);
+    assert_eq!((counter(&p), again.already), (Some(3), 1), "replayed twice: raised once");
+    // The files gave further numbers meanwhile: the counter stays where they left it.
+    p.numbering.set_counter("device", "K", Some(5));
+    let past = replay_all(&mut p, &[line(2, vec![allocate(Some(3), Some(4))])]);
+    assert_eq!((counter(&p), past.already, past.conflicts.len()), (Some(5), 1, 0));
+    // Behind the line's value: raised to it, from where the files have it.
+    p.numbering.set_counter("device", "K", Some(1));
+    let behind = replay_all(&mut p, &[line(3, vec![allocate(Some(3), Some(4))])]);
+    assert_eq!((counter(&p), behind.merged), (Some(4), 1));
+}

@@ -12,6 +12,7 @@ path = "src/main.rs"
 [dependencies]
 serde = "1"
 serde_json = "1"
+log = { version = "0.4", features = ["std"] }
 openecraft-client = { path = "../crates/openecraft-client" }
 openecraft-api = { path = "../crates/openecraft-api" }
 openecraft-session = { path = "../crates/openecraft-session" }
@@ -31,3 +32,5 @@ openecraft-dwg = { path = "../crates/openecraft-dwg" }
 
 [dev-dependencies]
 sevenz-rust2 = { version = "0.24", default-features = false, features = ["compress"] }
+# The edits of the editor in the tests of its local host (`Session::edit`).
+openecraft-session = { path = "../crates/openecraft-session", features = ["test-support"] }

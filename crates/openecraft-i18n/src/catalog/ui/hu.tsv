@@ -65,6 +65,7 @@ Generate from function template	Generálás funkciósablonból
 Group by	Csoportosítás e szerint
 Hides this form and takes a screenshot of the window as it is now	Elrejti ezt az űrlapot, és képernyőképet készít az ablak mostani állapotáról
 Identifying letter of devices using this part (K, Q, S …)	Az ezt az alkatrészt használó készülékek kódbetűje (K, Q, S …)
+Import LDT / IES…	LDT / IES importálása…
 Import STL / OBJ / STEP / IGES / IFC / JT…	STL / OBJ / STEP / IGES / IFC / JT importálása…
 Import SVG…	SVG importálása…
 Import its model…	Modelljének importálása…
@@ -75,6 +76,7 @@ Isometric view, everything shown	Izometrikus nézet, minden látható
 It connects only to the parts server you name, which receives your requests, your sign-in and the parts you save. Its operator has a privacy notice of their own.	Csak az Ön által megadott alkatrészszerverhez csatlakozik, amely megkapja az Ön kéréseit, bejelentkezését és az Ön által mentett alkatrészeket. Üzemeltetőjének saját adatvédelmi tájékoztatója van.
 It only works attached to one of the parts it fits; the project check reports it on a device without such a part	Csak az egyik illeszkedő cikkre szerelve működik; a projektellenőrzés jelzi az ilyen cikk nélküli készüléknél
 Largest conductor the clamp takes (0: not known)	A kapocs által befogadott legnagyobb vezető (0: ismeretlen)
+Light distribution (LDT, IES)	Fényeloszlás (LDT, IES)
 Links of the catalog {}	A(z) {} katalógus hivatkozásai
 Loaded the library {}	{} könyvtár betöltve
 Loaded {} parts (revision {})	{} alkatrész betöltve ({}. revízió)
@@ -155,6 +157,7 @@ Technical details	Műszaki adatok
 The 2D front view is used in the panel front view and on mounting layout pages, the 3D model in the 3D panel view. Both are fitted to the mounting data (width × height × depth).	A 2D elölnézet a szekrény elölnézetében és a szerelésiterv-oldalakon, a 3D-modell a 3D szekrénynézetben használatos. Mindkettő a szerelési adatokhoz (szélesség × magasság × mélység) igazodik.
 The address of the server and your settings are kept in your user folder on this computer; the access token and your password are not stored.	A szerver címe és az Ön beállításai a felhasználói mappájában találhatók ezen a számítógépen; a hozzáférési token és az Ön jelszava nem kerül tárolásra.
 The editor connects only to the servers you set up: parts servers, project servers, the EPLAN Data Portal and Autodesk Vault receive your requests, your sign-in and what you save to them. Their operators have privacy notices of their own.	A szerkesztő csak az Ön által beállított szerverekhez csatlakozik: az alkatrészszerverek, a projektszerverek, az EPLAN Data Portal és az Autodesk Vault megkapják az Ön kéréseit, bejelentkezését és azt, amit rájuk ment. Üzemeltetőiknek saját adatvédelmi tájékoztatójuk van.
+The file of the manufacturer with the light a luminaire sends in every direction; the lighting calculation uses it	A gyártó fájlja azzal a fénnyel, amelyet a lámpatest minden irányba kibocsát; a világítási számítás ezt használja
 The model ({} × {} × {}) differs from the mounting data ({} × {} × {}); it is stretched to the mounting data.	A modell ({} × {} × {}) eltér a szerelési adatoktól ({} × {} × {}); a szerelési adatokra nyújtjuk.
 The one exception is the preset parts server: the public parts server of the OpenECraft project, https://parts-server.openecraft.org, receives your requests and the IP address of your device when the program connects to it. Enter the address of another parts server to use that one instead.	Az egyetlen kivétel az előre beállított alkatrészszerver: az OpenECraft projekt nyilvános alkatrészszervere, https://parts-server.openecraft.org, megkapja a kéréseit és az eszköze IP-címét, amikor a program csatlakozik hozzá. Adja meg egy másik alkatrészszerver címét, ha inkább azt szeretné használni.
 The parts manager sets no cookies. It keeps the address of the server and your settings in the storage of your browser; clearing the site data of the browser removes them. The access token and your password are not stored.	Az alkatrészkezelő nem helyez el sütiket. A szerver címét és az Ön beállításait a böngészője tárhelyén tartja; a böngészőben a webhelyadatok törlése eltávolítja őket. A hozzáférési token és az Ön jelszava nem kerül tárolásra.
@@ -202,6 +205,7 @@ no 2D model	nincs 2D-modell
 no mounting data	nincsenek szerelési adatok
 no size given – the plate keeps 25 mm from the edges	nincs megadott méret – a lap 25 mm-re marad a szélektől
 none – a box of the mounting dimensions is drawn	nincs – a szerelési méretekből egy téglatest rajzolódik
+none – a luminaire is calculated from its luminous flux, shining evenly downwards	nincs – a lámpatest a fényáramából számítódik, egyenletesen lefelé világít
 none – a plain rectangle is drawn	nincs – egy egyszerű téglalap rajzolódik
 none – the enclosure has no mounting plate	nincs – a szekrénynek nincs szerelőlapja
 only needed for uploads	csak feltöltéshez szükséges
@@ -215,6 +219,7 @@ up to {} mm²	legfeljebb {} mm²
 {} changes of part {}	A(z) {1} alkatrész {0} módosítása
 {} connection points	{} csatlakozási pont
 {} favorites	{} kedvenc
+{} lm, up to {} cd, {} planes × {} angles	{} lm, legfeljebb {} cd, {} sík × {} szög
 {} mm above	{} mm felül
 {} mm below	{} mm alul
 {} mm in front	{} mm elöl
@@ -225,11 +230,11 @@ up to {} mm²	legfeljebb {} mm²
 {} wires per connection point	{} vezeték csatlakozási pontonként
 {} × {} mm, {} elements	{} × {} mm, {} elem
 {} × {} mm, {} elements, from the EPLAN macro of the part	{} × {} mm, {} elem, az alkatrész EPLAN-makrójából
-{} × {} × {} mm	{} × {} × {} mm
 {} × {} × {} mm, {} triangles	{} × {} × {} mm, {} háromszög
 {}, {} wires per connection point	{}, {} vezeték csatlakozási pontonként
 {}: 2D front view with {} elements assigned to {}	{0}: 2D elölnézet {1} elemmel, hozzárendelve ehhez: {2}
 {}: 3D model with {} triangles ({} × {} × {} mm) assigned to {}	{0}: 3D-modell {1} háromszöggel ({2} × {3} × {4} mm), hozzárendelve ehhez: {5}
+{}: light distribution with {} lm assigned to {}	{}: {} lm-es fényeloszlás hozzárendelve ehhez: {}
 {}: mounting plate of {} × {} mm for {}	{0}: {1} × {2} mm-es szerelőlap ehhez: {3}
 {}: the model ({} × {} × {} mm) does not fit into {} as its mounting plate	{0}: a modell ({1} × {2} × {3} mm) nem fér bele szerelőlapként ebbe: {4}
 ★ Favorites	★ Kedvencek

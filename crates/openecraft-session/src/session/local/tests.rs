@@ -135,14 +135,31 @@ fn the_window_going_to_the_background_folds() {
 }
 
 #[test]
-fn an_edit_not_committed_yet_is_a_step_of_its_own_before_the_transaction_of_another_program() {
+fn an_edit_still_open_makes_the_transaction_of_another_program_wait_then_it_is_a_step_of_its_own() {
     let (_dir, manifest) = project_folder("before");
     let mut s = open_folder(&manifest);
     let name = s.prj.pages[0].name.clone();
-    // Served from `logic` before the frame committed the user's edit.
-    s.prj.legacy_mut().info.name = "Typed here".into();
+    // Served from `logic` before the frame committed the user's edit: its ops are open, so the request waits.
+    s.prj.test_edit().info.name = "Typed here".into();
     let txn = rename_page(&s.prj, &name, "From the command line");
-    let Answer::Applied { .. } = ask(&mut s, Request::Apply(txn)) else { panic!("applied") };
+    let dir = PathBuf::from(s.stored_at.as_deref().unwrap().parent().unwrap());
+    let asking = std::thread::spawn(move || {
+        let Ok(Join::Joined(client)) = Client::join(&openecraft_core::fsys::Native, &dir) else { panic!("joins the host") };
+        client.apply(&txn).map(|seq| Answer::Applied { seq }).unwrap_or_else(|e| Answer::Refused(e.to_string()))
+    });
+    while !s.has_requests() {
+        s.serve_clients(true);
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+    assert!(!s.serve_clients(true), "waits while the edit is open");
+    assert_eq!(s.prj.pages[0].name, name);
+    // The frame commits the edit; then the transaction is a step of its own.
+    s.commit(true);
+    while !asking.is_finished() {
+        s.serve_clients(true);
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+    let Answer::Applied { .. } = asking.join().unwrap() else { panic!("applied") };
     s.undo();
     assert_eq!((s.prj.pages[0].name.as_str(), s.prj.info.name.as_str()), (name.as_str(), "Typed here"), "the step of the other program alone is taken back");
 }

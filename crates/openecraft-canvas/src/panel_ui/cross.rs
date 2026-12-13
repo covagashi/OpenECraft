@@ -126,11 +126,6 @@ impl PanelUi {
         std::mem::take(&mut self.delete_requested)
     }
 
-    /// For a host without undo steps (the website): runs the Delete completely a context menu asked for on `prj`.
-    pub fn run_delete_request(&mut self, prj: &mut Project) -> Option<Deleted> {
-        self.take_delete_request().then(|| self.delete_selection_completely(prj))
-    }
-
     /// What Delete completely did, for the status line.
     pub fn deleted_text(done: Deleted) -> String {
         if done.kept > 0 {

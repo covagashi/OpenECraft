@@ -54,7 +54,7 @@ fn alignment_is_explicit_page_local_serializable_and_undoable() {
     }
     assert_eq!(Project::from_json(&prj.to_json()).unwrap(), prj);
     let after = prj.clone();
-    history.track(&prj, true); history.undo(&mut prj); assert_eq!(prj, original);
+    commit(&mut history, &prj); history.undo(&mut prj); assert_eq!(prj, original);
     history.redo(&mut prj); assert_eq!(prj, after);
     let positions: Vec<_> = core_labels(&prj, 0).iter().map(|l| (l.wire,l.which,l.pos)).collect();
     prj.pages[0].texts.push(TextItem { id: 801, pos: p(85., 90.), text: "nearby edit".into(), ..Default::default() });
@@ -155,4 +155,9 @@ fn new_assignments_take_automatic_layout_and_keep_rejected_offsets() {
     let reopened = Project::from_json(&prj.to_json()).unwrap();
     assert_eq!(reopened, prj);
     assert_eq!(core_labels_with_index(&reopened, &Index::build(&reopened), 0).iter().map(|l| l.pos).collect::<Vec<_>>(), labels.iter().map(|l| l.pos).collect::<Vec<_>>());
+}
+/// Makes what `prj` changed since the committed project one step of `h`, as the typed ops of the change.
+fn commit(h: &mut crate::history::History, prj: &Project) -> bool {
+    let ops = crate::engine::diff(h.committed(), prj).into_iter().map(crate::engine::Op::Typed).collect();
+    h.track_ops(prj, ops, "")
 }

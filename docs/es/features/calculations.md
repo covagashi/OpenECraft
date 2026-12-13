@@ -18,8 +18,12 @@ cuchillas seccionadoras (subgrupo de artículos `Solid link`, el seccionamiento 
 después de los transformadores de una medida) solo secciona: no protege nada, no tiene
 selectividad propia y la corriente lo atraviesa; la carga de un cable es la corriente
 asignada del artículo que aporta la función en su extremo (el mando motorizado de un
-interruptor automático, no el interruptor). La corriente atraviesa el primario de los
-transformadores de corriente. El lado de red de un dispositivo es el que mira al
+interruptor automático, no el interruptor). La corriente atraviesa el
+primario de los transformadores de corriente, y los instrumentos de medida
+y las funciones genéricas por los pares de puntos de conexión que declara
+su definición de función (*Corriente pasante*, `1:2 3:4 5:6 N:N'`); un
+contador por transformadores no declara ninguno. El lado de red de un
+dispositivo es el que mira al
 suministro: las designaciones impares (1, 3, 5), las pares (2, 4, 6) de un dispositivo
 alimentado por ellas, como un interruptor-seccionador con fusibles montado al revés. Un
 conductor que termina en un dispositivo de protección
@@ -39,7 +43,7 @@ alimente también un contacto o un interruptor.
   en carga, factor de corrección KT) y de la red aguas arriba (S''kQ); los cables desde
   el suministro hasta cada dispositivo de protección y hasta el final de su circuito (a
   través de los interruptores-seccionadores con fusibles y el primario de los
-  transformadores de corriente); los
+  transformadores de corriente y los contadores de energía directos); los
   motores asíncronos conectados a la red añaden ILR / IrM = 5 (o `Locked rotor current`)
   cuando superan el 1 % de la corriente del suministro. Los dispositivos de protección de
   la red con sus bandas tiempo-corriente (IEC 60898-1 B / C / D / K / Z, protección de
@@ -120,7 +124,11 @@ alimente también un contacto o un interruptor.
   en un dispositivo son demasiado altos, el comando `temperature_rise` da los factores;
 - *Cálculo de cargas*: motores, accionamientos, calefactores, fuentes de alimentación y
   transformadores de la red con potencia activa / aparente y corriente (`Power`,
-  `Current`, `Power factor`, `Efficiency`), la carga de cada dispositivo de protección, la
+  `Current`, `Power factor`, `Efficiency`; una fuente de alimentación con
+  potencia en VA como potencia aparente), la carga de cada dispositivo de
+  protección (su fase más cargada, cada fase con el factor de simultaneidad de
+  sus propias cargas; una carga entre dos fases cuenta en ambas, con la tensión
+  entre fases, también en las corrientes de fase y el desequilibrio), la
   demanda con el factor de simultaneidad asignado de IEC 61439-1 (tabla 101) o un factor
   fijado, corrientes de fase y desequilibrio, y el balance de carga de cada fuente de
   alimentación de 24 V (`Coil power`, `Current consumption`); informes *Cálculo de

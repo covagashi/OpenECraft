@@ -3769,6 +3769,7 @@ dependencies = [
 name = "openecraft-cli"
 version = "0.1.5"
 dependencies = [
+ "log",
  "openecraft-analysis",
  "openecraft-api",
  "openecraft-assistant",
@@ -4171,6 +4172,7 @@ version = "0.1.5"
 dependencies = [
  "egui",
  "egui_tiles",
+ "openecraft-client",
  "openecraft-i18n",
  "openecraft-ui",
  "serde",

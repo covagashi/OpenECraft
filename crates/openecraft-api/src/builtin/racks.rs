@@ -102,7 +102,7 @@ fn add_rack(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         let name = a.req("name").trim().to_string();
         if prj.layout.enclosures.iter().any(|e| e.name == name) {
-            return Err(tr_fmt!("Enclosure {} exists already", name));
+            return Err(crate::coded(crate::ErrorKind::NameConflict, tr_fmt!("Enclosure {} exists already", name)));
         }
         let size = (a.num("width").unwrap_or(RACK_SIZE.0), a.num("height").unwrap_or(RACK_SIZE.1), a.num("depth").unwrap_or(RACK_SIZE.2));
         let least = (panel::RACK_WIDTH + 2.0 * FRAME, 2.0 * mechanics::RACK_MARGIN + panel::RACK_UNIT, MIN_DEPTH);
@@ -129,7 +129,7 @@ fn mount_in_rack(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         let face = match a.str("side").map(|s| s.trim().to_lowercase()).as_deref() {
             None | Some("front") => panel::Face::Plate,
             Some("rear") => panel::Face::Rear,
-            Some(other) => return Err(tr_fmt!("Unknown side of a rack: {} (front or rear)", other)),
+            Some(other) => return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown side of a rack: {} (front or rear)", other))),
         };
         let id = panel::mount_in_rack_on(prj, ri, a.req("device"), unit, face)?;
         let e = &prj.layout.enclosures[ri];

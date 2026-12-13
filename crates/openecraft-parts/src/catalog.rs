@@ -1,5 +1,6 @@
 //! Generic example catalog with function templates.
 
+use crate::photometry::{LuminousArea, Photometry};
 use crate::{natural_cmp, AccessoryMount, FnKind, FunctionTemplate, Mesh3d, Model2d, Part, Prim2d, TopGroup};
 
 struct C {
@@ -94,6 +95,21 @@ fn room_installation(c: &mut C) {
         p.current = "16 A".into();
         wall(p, 300.0, extra);
     }
+    // Swiss socket outlets of SN 441011: types 13 and 23 single-phase, types 15 and 25
+    // three-phase (ratings of the public information sheet of ESTI, the Swiss
+    // inspectorate). They stand on the generic socket outlet symbols like the others.
+    for (number, desc, pins, current, (w, d), height, price) in [
+        ("GEN.SOCKET-T13-UP", "Socket outlet type 13 (T13) 10 A 250 V L+N+PE, SN 441011, flush-mounted, with cover plate", "L N PE", "10 A", (80.0, 12.0), 300.0, 8.5),
+        ("GEN.SOCKET-T13-3X-UP", "Triple socket outlet 3 x type 13 (T13) 10 A 250 V L+N+PE, SN 441011, flush-mounted, with cover plate", "L N PE", "10 A", (80.0, 14.0), 300.0, 15.0),
+        ("GEN.SOCKET-T23-UP", "Socket outlet type 23 (T23) 16 A 250 V L+N+PE, SN 441011, flush-mounted, with cover plate", "L N PE", "16 A", (80.0, 12.0), 300.0, 11.0),
+        ("GEN.SOCKET-T15-5P-UP", "Socket outlet type 15 (T15) 10 A 400 V 3L+N+PE, SN 441011, flush-mounted, with cover plate", "L1 L2 L3 N PE", "10 A", (80.0, 20.0), 1050.0, 26.0),
+        ("GEN.SOCKET-T25-5P-UP", "Socket outlet type 25 (T25) 16 A 400 V 3L+N+PE, SN 441011, flush-mounted, with cover plate", "L1 L2 L3 N PE", "16 A", (80.0, 20.0), 1050.0, 29.0),
+    ] {
+        let p = c.add(number, desc, inst, "Socket outlet", "XD", price, (w, 80.0, d, 0.08), &[(SocketOutlet, pins)]);
+        p.voltage = if pins.contains("L2") { "400 V AC" } else { "250 V AC" }.into();
+        p.current = current.into();
+        wall(p, height, "Standard: SN 441011");
+    }
     let p = c.add("GEN.DATA-RJ45-2X-UP", "Data outlet 2 x RJ45 Cat 6A, shielded, flush-mounted, with central plate and frame 80 x 80 mm", inst, "Data outlet", "XF", 24.0, (80.0, 80.0, 14.0, 0.07), &[(Generic, "P1 P2")]);
     wall(p, 300.0, "Category: 6A (10 Gbit Ethernet)");
     let p = c.add("GEN.TV-SAT-UP", "Antenna outlet TV / radio / SAT, end outlet, flush-mounted, with central plate and frame 80 x 80 mm", inst, "Antenna outlet", "XF", 14.0, (80.0, 80.0, 14.0, 0.07), &[(Generic, "TV R SAT")]);
@@ -148,10 +164,11 @@ fn room_installation(c: &mut C) {
     p.voltage = "230 V AC".into();
     wall(p, 1500.0, "Setting range: 5 - 30 °C");
     // Lights: on the ceiling of a room (a ceiling light, a downlight) or on its wall.
-    for (number, desc, size, power, ceiling) in [
-        ("GEN.LAMP-CEILING-LED", "Ceiling light LED 18 W, 2000 lm, 3000 K, IP20, round 300 mm, surface-mounted", (300.0, 300.0, 80.0, 1.1), "18 W", true),
-        ("GEN.LAMP-DOWNLIGHT-LED", "Downlight LED 7 W, 600 lm, 3000 K, IP44, round 90 mm, for recessed mounting in ceilings", (90.0, 90.0, 60.0, 0.2), "7 W", true),
-        ("GEN.LAMP-WALL-LED", "Wall light LED 10 W, 900 lm, 3000 K, IP44, 250 x 120 mm, surface-mounted", (250.0, 120.0, 90.0, 0.6), "10 W", false),
+    // Their light distributions are generated: a matt cover, a beam, a glowing body.
+    for (number, desc, size, power, ceiling, flux) in [
+        ("GEN.LAMP-CEILING-LED", "Ceiling light LED 18 W, 2000 lm, 3000 K, IP20, round 300 mm, surface-mounted", (300.0, 300.0, 80.0, 1.1), "18 W", true, 2000.0),
+        ("GEN.LAMP-DOWNLIGHT-LED", "Downlight LED 7 W, 600 lm, 3000 K, IP44, round 90 mm, for recessed mounting in ceilings", (90.0, 90.0, 60.0, 0.2), "7 W", true, 600.0),
+        ("GEN.LAMP-WALL-LED", "Wall light LED 10 W, 900 lm, 3000 K, IP44, 250 x 120 mm, surface-mounted", (250.0, 120.0, 90.0, 0.6), "10 W", false, 900.0),
     ] {
         let p = c.add(number, desc, inst, "Luminaire", "EA", if ceiling { 39.0 } else { 45.0 }, size, &[(Signal, "L N PE")]);
         p.voltage = "230 V AC".into();
@@ -159,10 +176,19 @@ fn room_installation(c: &mut C) {
         if ceiling {
             p.mounting = "Ceiling".into();
             p.mounting_data.wall_mount = true;
-            p.tech_data = "Ceiling mounting: yes".into();
+            p.tech_data = format!("Ceiling mounting: yes\nLuminous flux: {flux:.0} lm");
         } else {
-            wall(p, 2000.0, "");
+            wall(p, 2000.0, &format!("Luminous flux: {flux:.0} lm"));
         }
+        let mut light = match number {
+            "GEN.LAMP-CEILING-LED" => Photometry::diffuse(flux),
+            "GEN.LAMP-DOWNLIGHT-LED" => Photometry::beam(flux, 4.0),
+            _ => Photometry::even(flux),
+        };
+        light.name = desc.split(',').next().unwrap_or_default().to_string();
+        light.power = power.trim_end_matches(" W").parse().unwrap_or(0.0);
+        light.luminous = LuminousArea { c0: size.0, c90: size.1, heights: [0.0; 4], round: size.0 == size.1 };
+        p.photometry = Some(light.into());
     }
     // Electric heating elements of rooms: on the wall (panel heaters, towel radiators) or
     // the ceiling (infrared heating panels).
@@ -765,10 +791,22 @@ Breaking capacity: 100 kA".into();
 
     let p = c.add("GEN.SOCKET-DIN-16A", "Socket outlet type F for mounting rail, 16 A 250 V", "Installation devices", "Socket outlet", "X", 14.0, (45.0, 90.0, 60.0, 0.1), &[(SocketOutlet, "L N PE")]);
     p.current = "16 A".into();
+    // Service outlets of Swiss distribution boards: types 13 and 23 of SN 441011 for the
+    // mounting rail, 3.5 modules wide.
+    for (number, desc, current, price) in [
+        ("GEN.SOCKET-DIN-T13", "Socket outlet type 13 (T13) for mounting rail, 10 A 250 V L+N+PE, SN 441011, 3.5 modules", "10 A", 16.0),
+        ("GEN.SOCKET-DIN-T23", "Socket outlet type 23 (T23) for mounting rail, 16 A 250 V L+N+PE, SN 441011, 3.5 modules", "16 A", 19.0),
+    ] {
+        let p = c.add(number, desc, "Installation devices", "Socket outlet", "X", price, (63.0, 90.0, 60.0, 0.12), &[(SocketOutlet, "L N PE")]);
+        p.voltage = "250 V AC".into();
+        p.current = current.into();
+        p.tech_data = "Standard: SN 441011".into();
+    }
     // Made for direct wall mounting in a room (Layout space › Insert › Wall-mounted part).
     let p = c.add("GEN.LIGHT-EM-3W", "Emergency light LED 3 W, 3 h, IP65, for wall mounting", "Installation devices", "Emergency light", "E", 89.0, (350.0, 120.0, 60.0, 0.9), &[(Signal, "L N")]);
     p.voltage = "230 V AC".into();
     p.mounting_data.wall_mount = true;
+    p.tech_data = "Emergency luminous flux: 250 lm".into();
     room_installation(&mut c);
     let p = c.add("GEN.HEATER-100W", "Enclosure heater 100 W, 230 V AC, with fan", "Installation devices", "Enclosure heater", "E", 75.0, (70.0, 130.0, 70.0, 0.6), &[(Heater, "1 2")]);
     p.voltage = "230 V AC".into();

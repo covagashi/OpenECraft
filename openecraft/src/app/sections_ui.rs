@@ -138,6 +138,9 @@ impl App {
             let prj = &self.session.prj;
             let key = ui.make_persistent_id(("section_number", id));
             let mut number: String = ui.data_mut(|d| d.get_temp(key)).unwrap_or_else(|| s.number.clone());
+            let sep_key = ui.make_persistent_id("section_separator");
+            let separator = sections::page_separator(prj).to_string();
+            let mut sep: String = ui.data_mut(|d| d.get_temp(sep_key)).unwrap_or_else(|| separator.clone());
             egui::Grid::new("secprops").num_columns(2).show(ui, |ui| {
                 ui.label(tr("Number"));
                 ui.horizontal(|ui| {
@@ -163,6 +166,16 @@ impl App {
                     }
                 });
                 ui.end_row();
+                ui.label(tr("Between section and page number"));
+                ui.horizontal(|ui| {
+                    let r = ui.add(egui::TextEdit::singleline(&mut sep).char_limit(1).desired_width(24.0)).on_hover_text(tr("For the pages of all sections: . gives C.1, nothing C1"));
+                    let changed = sep.trim() != separator;
+                    let enter = r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
+                    if ui.add_enabled(changed, egui::Button::new(tr("Apply"))).on_hover_text(tr("The names of the pages follow")).clicked() || (changed && enter) {
+                        action = Some(SectionAction::Separator(sep.clone()));
+                    }
+                });
+                ui.end_row();
             });
             let pages = prj.pages.iter().filter(|p| p.section == id).count();
             ui.weak(tr_fmt!("{} pages; their names start with {}", pages, sections::prefix(prj, id)));
@@ -171,9 +184,15 @@ impl App {
                 action = Some(SectionAction::Delete(id));
             }
             if action.is_some() {
-                ui.data_mut(|d| d.remove::<String>(key));
+                ui.data_mut(|d| {
+                    d.remove::<String>(key);
+                    d.remove::<String>(sep_key);
+                });
             } else {
-                ui.data_mut(|d| d.insert_temp(key, number));
+                ui.data_mut(|d| {
+                    d.insert_temp(key, number);
+                    d.insert_temp(sep_key, sep);
+                });
             }
         });
         if let Err(e) = open_section_description(&mut self.session, id, description) {

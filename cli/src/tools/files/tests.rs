@@ -545,6 +545,7 @@ fn fold_journal_refuses_a_commit_while_changes_of_the_journal_wait() {
         Ok((next, ()))
     })
     .unwrap();
-    s.commit("rename").unwrap();
+    s.commit();
+    s.host_refused().unwrap();
     assert!(run(&mut s, "fold_journal", json!({ "path": path })).is_ok());
 }
