@@ -111,7 +111,6 @@ Couplings	カップリング
 Cover plates	カバープレート
 Create / update the part on the server (Ctrl+S)	サーバー上の部品を作成 / 更新 (Ctrl+S)
 Create an account on this server	このサーバーにアカウントを作成
-Created	作成
 Crimp contact	圧着コンタクト
 Cross-connector	クロスコネクター
 Crusher	粉砕機
@@ -131,7 +130,6 @@ Delete part {}?	部品 {} を削除しますか？
 Delete parts	部品の削除
 Delete user {}? Their open projects are closed.	ユーザー {} を削除しますか? そのユーザーが開いているプロジェクトは閉じられます。
 Delete user {}? Their sessions and favorites are removed.	ユーザー {} を削除しますか? そのユーザーのセッションとお気に入りも削除されます。
-Deleted	削除
 Device description (GSD, ESI)	デバイス記述 (GSD, ESI)
 Digital sensor, general	デジタルセンサー (一般)
 Directional control valves	方向制御弁

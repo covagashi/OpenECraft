@@ -377,7 +377,6 @@ wire {} on page {}	vodič {} na stránce {}
 {} is no file of a project folder or split project	{} není soubor složky projektu ani rozděleného projektu
 {} is no project folder or split project	{} není složka projektu ani rozdělený projekt
 {} is not a device of the circuit	{} není přístrojem obvodu
-{} on page {}	{} na stránce {}
 {} was written by an older version: open it with the editor or the command line and save it once, then check its files	{} byl zapsán starší verzí: otevřete jej v editoru nebo z příkazové řádky, jednou jej uložte a pak zkontrolujte jeho soubory
 {} was written by an older version: open it with the editor or the command line and save it once, then run fmt	{} byl zapsán starší verzí: otevřete jej v editoru nebo z příkazové řádky, jednou jej uložte a pak spusťte fmt
 {}: {} conflicts, the values of this side were kept: {}	{}: {} konfliktů, hodnoty této strany byly zachovány: {}

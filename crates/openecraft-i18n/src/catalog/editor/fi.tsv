@@ -604,6 +604,7 @@ Create baseline	Luo lähtötaso
 Create bus cables	Luo väyläkaapelit
 Create draft	Luo luonnos
 Create revision	Luo revisio
+Created	Luotu
 Created on the server	Luotu palvelimelle
 Created {}	Luotu {}
 Created {} as a copy of {} and opened it	{} luotiin projektin {} kopiona ja avattiin
@@ -690,6 +691,7 @@ Delete the property and all its values	Poista ominaisuus ja kaikki sen arvot
 Delete this workspace	Poista tämä työtila
 Delete variant	Poista muunnelma
 Delete zone	Poista vyöhyke
+Deleted	Poistettu
 Deleted completely: {} items of the layout, {} functions on the pages	Poistettu kokonaan: asettelun {} kohdetta, sivujen {} toimintoa
 Deleted completely: {} items of the layout, {} functions on the pages; {} functions stay on pages that cannot be edited	Poistettu kokonaan: asettelun {} kohdetta, sivujen {} toimintoa; {} toimintoa jää sivuille, joita ei voi muokata
 Deletes the selected devices from the whole project: their functions on all pages, their places in the panel layout and the 3D view, their device data; a selected terminal goes alone	Poistaa valitut laitteet koko projektista: niiden toiminnot kaikilla sivuilla, niiden paikat keskuksen asettelussa ja 3D-näkymässä, niiden laitetiedot; valittu liitin poistetaan yksinään
@@ -2086,6 +2088,7 @@ Reference drawing…	Viitepiirustus…
 Reference point	Vertailupiste
 Reference point placed at x {} m, z {} m; enter its coordinates in the Buildings pane	Vertailupiste sijoitettu kohtaan x {} m, z {} m; anna sen koordinaatit Rakennukset-paneelissa
 Refresh example catalog parts (GEN.*)	Päivitä esimerkkiluettelon osat (GEN.*)
+Region	Alue
 Rejected and closed ones too	Myös hylätyt ja suljetut
 Relative column width	Suhteellinen sarakeleveys
 Relative to the project folder where the file lies in it or beside it	Suhteessa projektikansioon, kun tiedosto on siinä tai sen vieressä

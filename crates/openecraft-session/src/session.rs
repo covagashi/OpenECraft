@@ -145,6 +145,8 @@ pub struct Session {
     /// The changes of the replay the project kept its own values for, with the ops that take
     /// the journal's ([`Session::take_replayed`]).
     replay_conflicts: Vec<Conflict>,
+    /// Counts the changes of `replay_conflicts` ([`Session::replay_list`]).
+    replay_list: u64,
     /// What the replay did, to show once ([`Session::take_notes`]).
     replay_notes: Vec<String>,
     /// When the first transaction the files lack and the last transaction were committed
@@ -437,6 +439,7 @@ impl Session {
             journaled: 0,
             replayed: Vec::new(),
             replay_conflicts: Vec::new(),
+            replay_list: 0,
             replay_notes: Vec::new(),
             unfolded_since: None,
             last_edit: 0,
@@ -515,6 +518,7 @@ impl Session {
         self.committed_legacy = self.prj.legacy_writes();
         self.mark_saved();
         self.replay_conflicts.clear();
+        self.replay_list += 1;
         if let Some((base, replayed)) = replayed.filter(|_| self.stored.is_some()) {
             // The files lack the replayed changes: the next fold writes them and drops the segments.
             if let Some(base) = base {
@@ -857,17 +861,24 @@ impl Session {
         &self.replay_conflicts
     }
 
+    /// A number that changes whenever [`Session::replay_conflicts`] is set or emptied.
+    pub fn replay_list(&self) -> u64 {
+        self.replay_list
+    }
+
     /// Takes the journal's values of the replay conflicts `picked` (indices of
-    /// [`Session::replay_conflicts`]) as one undo step; the other conflicts keep the files'
-    /// values. The list is empty afterwards. An error, changing nothing, when one of them no
+    /// [`Session::replay_conflicts`]) as one undo step ([`crate::conflicts::take_ops`]); the
+    /// other conflicts keep the files' values. The list is empty afterwards. An error, changing
+    /// nothing and keeping the list, for an index that is not there or a conflict that no
     /// longer fits the project (it was edited since).
-    pub fn take_replayed(&mut self, picked: &[usize]) -> Result<(), EngineError> {
-        let ops: Vec<Op> = picked.iter().filter_map(|&i| self.replay_conflicts.get(i)?.ours.clone()).map(Op::Typed).collect();
-        self.replay_conflicts.clear();
-        if ops.is_empty() {
-            return Ok(());
+    pub fn take_replayed(&mut self, picked: &[usize]) -> Result<(), String> {
+        let ops = crate::conflicts::take_ops(&self.prj, &self.replay_conflicts, picked)?;
+        if !ops.is_empty() {
+            self.edit_ops(openecraft_core::engine::Origin::Editor, "replay_conflicts", ops.into_iter().map(Op::Typed).collect()).map_err(|e| e.to_string())?;
         }
-        self.edit_ops(openecraft_core::engine::Origin::Editor, "replay_conflicts", ops)
+        self.replay_conflicts.clear();
+        self.replay_list += 1;
+        Ok(())
     }
 
     /// Writes the files of the transactions since the last fold, with the last folded

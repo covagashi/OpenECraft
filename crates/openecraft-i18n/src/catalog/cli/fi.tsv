@@ -378,7 +378,6 @@ wire {} on page {}	johto {} sivulla {}
 {} is no file of a project folder or split project	{} ei ole projektikansion tai jaetun projektin tiedosto
 {} is no project folder or split project	{} ei ole projektikansio eikä jaettu projekti
 {} is not a device of the circuit	{} ei ole virtapiirin laite
-{} on page {}	{} sivulla {}
 {} was written by an older version: open it with the editor or the command line and save it once, then check its files	{} on kirjoitettu vanhemmalla versiolla: avaa se editorilla tai komentorivillä, tallenna kerran ja tarkista sitten sen tiedostot
 {} was written by an older version: open it with the editor or the command line and save it once, then run fmt	{} on kirjoitettu vanhemmalla versiolla: avaa se editorilla tai komentorivillä ja tallenna se kerran, suorita sitten fmt
 {}: {} conflicts, the values of this side were kept: {}	{}: {} ristiriitaa, tämän puolen arvot säilytettiin: {}

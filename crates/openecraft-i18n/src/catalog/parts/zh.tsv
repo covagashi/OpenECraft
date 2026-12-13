@@ -111,7 +111,6 @@ Couplings	接头
 Cover plates	盖板
 Create / update the part on the server (Ctrl+S)	在服务器上创建 / 更新部件 (Ctrl+S)
 Create an account on this server	在此服务器上创建帐户
-Created	已创建
 Crimp contact	压接触点
 Cross-connector	桥接件
 Crusher	破碎机
@@ -131,7 +130,6 @@ Delete part {}?	删除部件 {}？
 Delete parts	删除部件
 Delete user {}? Their open projects are closed.	是否删除用户 {}？其打开的项目将被关闭。
 Delete user {}? Their sessions and favorites are removed.	是否删除用户 {}？其会话和收藏夹将被删除。
-Deleted	已删除
 Device description (GSD, ESI)	设备描述 (GSD, ESI)
 Digital sensor, general	数字量传感器，通用
 Directional control valves	换向阀

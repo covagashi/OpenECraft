@@ -359,6 +359,5 @@ wire {} on page {}	页 {1} 上的导线 {0}
 {} is no file of a project folder or split project	{} 不是项目文件夹或拆分项目的文件
 {} is no project folder or split project	{} 不是项目文件夹或拆分项目
 {} is not a device of the circuit	{} 不是电路中的设备
-{} on page {}	页 {1} 上的 {0}
 {} was written by an older version: open it with the editor or the command line and save it once, then check its files	{} 由旧版本写入：请用编辑器或命令行打开并保存一次，然后检查其文件
 {} was written by an older version: open it with the editor or the command line and save it once, then run fmt	{} 由旧版本写入：请用编辑器或命令行打开并保存一次，然后运行 fmt

@@ -876,6 +876,7 @@ yes	是
 {} is not defined	{} 未定义
 {} mm	{} mm
 {} must not be negative	{} 不能为负数
+{} on page {}	页 {1} 上的 {0}
 {} parts	{} 个部件
 {} symbols	{} 个符号
 {} users	{} 个用户

@@ -111,7 +111,6 @@ Couplings	커플링
 Cover plates	커버 플레이트
 Create / update the part on the server (Ctrl+S)	서버에서 부품 생성 / 업데이트(Ctrl+S)
 Create an account on this server	이 서버에 계정 만들기
-Created	생성됨
 Crimp contact	압착 접점
 Cross-connector	크로스 커넥터
 Crusher	파쇄기
@@ -131,7 +130,6 @@ Delete part {}?	부품 {}을(를) 삭제하시겠습니까?
 Delete parts	부품 삭제
 Delete user {}? Their open projects are closed.	사용자 {}을(를) 삭제하시겠습니까? 해당 사용자가 연 프로젝트가 닫힙니다.
 Delete user {}? Their sessions and favorites are removed.	사용자 {}을(를) 삭제하시겠습니까? 해당 사용자의 세션과 즐겨찾기가 제거됩니다.
-Deleted	삭제됨
 Device description (GSD, ESI)	장치 설명 (GSD, ESI)
 Digital sensor, general	디지털 센서, 일반
 Directional control valves	방향 제어 밸브

@@ -111,6 +111,20 @@ pub static TOOLS: &[Tool] = &[
         needs_project: true,
         run: set_project_info,
     },
+    Tool {
+        name: "replay_conflicts",
+        help: tr_const!("Lists the changes of the operation journal that opening the project folder replayed over files changed meanwhile (a git pull, another program) and that conflict with them, per object and property: the files' value, which the project kept, the journal's value and whether it can be taken (take_replayed)"),
+        params: &[],
+        needs_project: true,
+        run: replay_conflicts,
+    },
+    Tool {
+        name: "take_replayed",
+        help: tr_const!("Decides the conflicts of the replay of the operation journal (replay_conflicts): the ones picked take the journal's value as one step that can be undone, the others keep the files' value; the list is empty afterwards"),
+        params: &[optional("take", Kind::Str, tr_const!("Indices of the conflicts that take the journal's value, separated by ','; none: all keep the files' value"))],
+        needs_project: true,
+        run: take_replayed,
+    },
     Tool { name: "undo", help: tr_const!("Undoes the last change"), params: &[], needs_project: true, run: undo },
     Tool { name: "redo", help: tr_const!("Redoes the last undone change"), params: &[], needs_project: true, run: redo },
 ];
@@ -210,6 +224,9 @@ fn open_project(s: &mut Session, a: &Args) -> Result<Value, String> {
     // Changes to a project of an older format stay in memory until the user agrees.
     if let Some(note) = s.not_written() {
         out["not_written"] = json!(note);
+    }
+    if !s.replay_conflicts().is_empty() {
+        out["replay_conflicts"] = json!(s.replay_conflicts().len());
     }
     add_changed(s, &mut out)?;
     add_copy(s, &mut out);
@@ -432,6 +449,31 @@ fn set_project_info(s: &mut Session, a: &Args) -> Result<Value, String> {
         Ok(())
     })?;
     summary(s)
+}
+
+/// The conflicts of the replay of the operation journal on opening, as rows ([`openecraft_session::conflicts`]).
+fn replay_conflicts(s: &mut Session, _: &Args) -> Result<Value, String> {
+    let rows = openecraft_session::conflicts::rows(s.project()?, s.replay_conflicts());
+    let rows: Vec<Value> = rows
+        .into_iter()
+        .map(|r| json!({ "index": r.index, "seq": r.seq, "object": r.subject, "property": r.property, "files": r.files, "journal": r.journal, "takes": r.takes }))
+        .collect();
+    Ok(json!({ "conflicts": rows }))
+}
+
+fn take_replayed(s: &mut Session, a: &Args) -> Result<Value, String> {
+    let picked = a
+        .str("take")
+        .unwrap_or_default()
+        .split(',')
+        .map(str::trim)
+        .filter(|t| !t.is_empty())
+        .map(|t| t.parse::<usize>().map_err(|_| tr_fmt!("There is no conflict {}", t)))
+        .collect::<Result<std::collections::BTreeSet<_>, _>>()?;
+    let picked: Vec<usize> = picked.into_iter().collect();
+    let all = s.replay_conflicts().len();
+    s.take_replayed(&picked)?;
+    Ok(json!({ "taken": picked.len(), "kept": all - picked.len() }))
 }
 
 fn undo(s: &mut Session, _: &Args) -> Result<Value, String> {

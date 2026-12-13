@@ -595,6 +595,7 @@ Create baseline	Alapállapot létrehozása
 Create bus cables	Buszkábelek létrehozása
 Create draft	Piszkozat létrehozása
 Create revision	Revízió létrehozása
+Created	Létrehozva
 Created on the server	Létrehozva a szerveren
 Created {}	Létrehozva: {}
 Created {} as a copy of {} and opened it	{} létrehozva {} másolataként, és megnyitva
@@ -681,6 +682,7 @@ Delete the property and all its values	Tulajdonság törlése az összes érték
 Delete this workspace	A munkaterület törlése
 Delete variant	Változat törlése
 Delete zone	Zóna törlése
+Deleted	Törölve
 Deleted completely: {} items of the layout, {} functions on the pages	Teljesen törölve: az elrendezés {} eleme, az oldalak {} funkciója
 Deleted completely: {} items of the layout, {} functions on the pages; {} functions stay on pages that cannot be edited	Teljesen törölve: az elrendezés {} eleme, az oldalak {} funkciója; {} funkció marad a nem szerkeszthető oldalakon
 Deletes the selected devices from the whole project: their functions on all pages, their places in the panel layout and the 3D view, their device data; a selected terminal goes alone	Törli a kijelölt eszközöket az egész projektből: funkcióikat minden oldalon, helyüket a szekrényelrendezésben és a 3D nézetben, eszközadataikat; egy kijelölt sorkapocs egyedül törlődik
@@ -2065,6 +2067,7 @@ Reference drawing…	Referenciarajz…
 Reference point	Referenciapont
 Reference point placed at x {} m, z {} m; enter its coordinates in the Buildings pane	Referenciapont elhelyezve: x {} m, z {} m; adja meg koordinátáit az Épületek panelen
 Refresh example catalog parts (GEN.*)	Példakatalógus-alkatrészek frissítése (GEN.*)
+Region	Tartomány
 Rejected and closed ones too	Az elutasítottak és lezártak is
 Relative column width	Relatív oszlopszélesség
 Relative to the project folder where the file lies in it or beside it	A projektmappához képest relatív, ha a fájl abban vagy mellette van

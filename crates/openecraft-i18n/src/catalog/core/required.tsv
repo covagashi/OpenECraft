@@ -1078,7 +1078,6 @@ JIS (JIS C 0617)	JIS (JIS C 0617)	JIS (JIS C 0617)	JIS (JIS C 0617)
 Joule	Joule	Joule	Julio
 Jumper kind	Brückenart	Type de pont	Tipo de puente
 Jumpers	Brücken	Ponts	Puentes
-Junction	Verbindungsknoten	Jonction	Nodo de conexión
 Junction box	Abzweigdose	Boîte de dérivation	Caja de derivación
 Keep free	Freihalten	Garder libre	Mantener libre
 Kelvin	Kelvin	Kelvin	Kelvin
@@ -1874,7 +1873,6 @@ Redline	Redline	Redline	Redline
 Redundancy	Redundanz	Redondance	Redundancia
 Reference drawing (name or id): the page that has it in its coordinates, for the other trade to take in as an external reference	Referenzzeichnung (Name oder ID): die Seite, die sie hat, in ihren Koordinaten, damit das andere Gewerk sie als externe Referenz übernimmt	Dessin de référence (nom ou id) : la page qui le porte, dans ses coordonnées, pour que l'autre corps de métier la reprenne en référence externe	Dibujo de referencia (nombre o id): la página que lo tiene, en sus coordenadas, para que el otro oficio la incorpore como referencia externa
 Reference to another page	Verweis auf eine andere Seite	Renvoi vers une autre page	Referencia a otra página
-Region	Region	Région	Región
 Region {} and structure box {} on page {} overlap without one lying inside the other	Die Region {} und der Strukturkasten {} auf Seite {} überlappen sich, ohne dass eines im anderen liegt	La région {} et le cadre de structure {} de la page {} se chevauchent sans que l'un soit à l'intérieur de l'autre	La región {} y el recuadro de estructura {} de la página {} se solapan sin que uno esté dentro del otro
 Region {} on page {} encloses no area	Region {} auf Seite {} umschließt keine Fläche	La région {} de la page {} n'entoure aucune surface	La región {} de la página {} no encierra ninguna superficie
 Region {} on page {} has a corner more than {} mm from the origin	Region {} auf Seite {} hat eine Ecke mehr als {} mm vom Ursprung entfernt	La région {} de la page {} a un sommet à plus de {} mm de l'origine	La región {} de la página {} tiene una esquina a más de {} mm del origen

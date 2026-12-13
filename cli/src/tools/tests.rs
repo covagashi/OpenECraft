@@ -36,8 +36,9 @@ fn tool_and_parameter_names_are_unique_snake_case() {
     // 116: `check_files` reads the files of a project on disk too; 117: `reorganize_project`
     // rewrites the files of a project folder after copying it beside the folder; 118:
     // `import_into` reads a file on disk with the mergers of the plugins; 119: `fold_journal` asks the editor that
-    // hosts a project folder to fold, for the pre-commit hook.
-    assert!(all().count() <= 119, "the project commands are plugin commands: {}", all().count());
+    // hosts a project folder to fold, for the pre-commit hook; 121: `replay_conflicts` and
+    // `take_replayed` decide the conflicts the session's opening of a project folder replayed.
+    assert!(all().count() <= 121, "the project commands are plugin commands: {}", all().count());
 }
 
 #[test]

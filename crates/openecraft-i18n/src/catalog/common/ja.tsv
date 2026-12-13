@@ -875,6 +875,7 @@ yes	はい
 {} is not defined	{} は定義されていません
 {} mm	{} mm
 {} must not be negative	{} に負の値は指定できません
+{} on page {}	ページ {1} 上の {0}
 {} parts	{} 個の部品
 {} symbols	{} 個のシンボル
 {} users	ユーザー {} 人

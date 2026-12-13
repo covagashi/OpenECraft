@@ -588,6 +588,7 @@ Create baseline	ベースラインを作成
 Create bus cables	バスケーブルを作成
 Create draft	ドラフトを作成
 Create revision	リビジョンを作成
+Created	作成
 Created on the server	サーバーでの作成
 Created {}	作成: {}
 Created {} as a copy of {} and opened it	{} を {} のコピーとして作成し、開きました
@@ -670,6 +671,7 @@ Delete the property and all its values	プロパティとそのすべての値�
 Delete this workspace	このワークスペースを削除
 Delete variant	バリアントを削除
 Delete zone	ゾーンを削除
+Deleted	削除
 Deleted completely: {} items of the layout, {} functions on the pages	完全に削除しました：レイアウトの要素 {} 個、ページ上の機能 {} 個
 Deleted completely: {} items of the layout, {} functions on the pages; {} functions stay on pages that cannot be edited	完全に削除しました：レイアウトの要素 {} 個、ページ上の機能 {} 個。{} 個の機能は編集できないページに残ります
 Deletes the selected devices from the whole project: their functions on all pages, their places in the panel layout and the 3D view, their device data; a selected terminal goes alone	選択したデバイスをプロジェクト全体から削除します：すべてのページ上の機能、盤レイアウトと3Dビューでの位置、デバイスデータ。選択した端子はそれだけが削除されます
@@ -2030,6 +2032,7 @@ Reference drawing…	参照図面…
 Reference point	基準点
 Reference point placed at x {} m, z {} m; enter its coordinates in the Buildings pane	基準点を x {} m、z {} m に配置しました。建物ペインで座標を入力してください
 Refresh example catalog parts (GEN.*)	サンプルカタログの部品 (GEN.*) を更新
+Region	領域
 Rejected and closed ones too	却下済みとクローズ済みも表示
 Relative column width	相対列幅
 Relative to the project folder where the file lies in it or beside it	ファイルがプロジェクトフォルダー内または隣にある場合は、プロジェクトフォルダーからの相対パス

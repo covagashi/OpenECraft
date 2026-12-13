@@ -595,6 +595,7 @@ Create baseline	Vytvořit základní verzi
 Create bus cables	Vytvořit sběrnicové kabely
 Create draft	Vytvořit koncept
 Create revision	Vytvořit revizi
+Created	Vytvořeno
 Created on the server	Vytvořeno na serveru
 Created {}	Vytvořeno {}
 Created {} as a copy of {} and opened it	{} vytvořen jako kopie {} a otevřen
@@ -681,6 +682,7 @@ Delete the property and all its values	Odstranit vlastnost se všemi hodnotami
 Delete this workspace	Odstranit tento pracovní prostor
 Delete variant	Odstranit variantu
 Delete zone	Smazat zónu
+Deleted	Odstraněno
 Deleted completely: {} items of the layout, {} functions on the pages	Úplně odstraněno: {} prvků rozvržení, {} funkcí na stránkách
 Deleted completely: {} items of the layout, {} functions on the pages; {} functions stay on pages that cannot be edited	Úplně odstraněno: {} prvků rozvržení, {} funkcí na stránkách; {} funkcí zůstává na stránkách, které nelze upravovat
 Deletes the selected devices from the whole project: their functions on all pages, their places in the panel layout and the 3D view, their device data; a selected terminal goes alone	Odstraní vybraná zařízení z celého projektu: jejich funkce na všech stránkách, jejich místa v rozvržení rozvaděče a ve 3D zobrazení, jejich data zařízení; vybraná svorka se odstraní sama
@@ -2065,6 +2067,7 @@ Reference drawing…	Referenční výkres…
 Reference point	Referenční bod
 Reference point placed at x {} m, z {} m; enter its coordinates in the Buildings pane	Referenční bod umístěn v x {} m, z {} m; zadejte jeho souřadnice v panelu Budovy
 Refresh example catalog parts (GEN.*)	Aktualizovat artikly ukázkového katalogu (GEN.*)
+Region	Oblast
 Rejected and closed ones too	I zamítnuté a uzavřené
 Relative column width	Relativní šířka sloupce
 Relative to the project folder where the file lies in it or beside it	Relativní ke složce projektu, pokud soubor leží v ní nebo vedle ní

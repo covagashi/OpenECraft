@@ -595,6 +595,7 @@ Create baseline	Skapa baslinje
 Create bus cables	Skapa busskablar
 Create draft	Skapa utkast
 Create revision	Skapa revision
+Created	Skapad
 Created on the server	Skapat på servern
 Created {}	Skapad {}
 Created {} as a copy of {} and opened it	{} skapades som kopia av {} och öppnades
@@ -681,6 +682,7 @@ Delete the property and all its values	Ta bort egenskapen och alla dess värden
 Delete this workspace	Ta bort den här arbetsytan
 Delete variant	Ta bort variant
 Delete zone	Ta bort zon
+Deleted	Borttagen
 Deleted completely: {} items of the layout, {} functions on the pages	Helt borttaget: {} element i layouten, {} funktioner på sidorna
 Deleted completely: {} items of the layout, {} functions on the pages; {} functions stay on pages that cannot be edited	Helt borttaget: {} element i layouten, {} funktioner på sidorna; {} funktioner stannar på sidor som inte kan redigeras
 Deletes the selected devices from the whole project: their functions on all pages, their places in the panel layout and the 3D view, their device data; a selected terminal goes alone	Tar bort de markerade enheterna från hela projektet: deras funktioner på alla sidor, deras platser i skåplayouten och i 3D-vyn, deras enhetsdata; en markerad plint tas bort ensam
@@ -2065,6 +2067,7 @@ Reference drawing…	Referensritning…
 Reference point	Referenspunkt
 Reference point placed at x {} m, z {} m; enter its coordinates in the Buildings pane	Referenspunkten placerad vid x {} m, z {} m; ange dess koordinater i panelen Byggnader
 Refresh example catalog parts (GEN.*)	Uppdatera exempelkatalogens artiklar (GEN.*)
+Region	Område
 Rejected and closed ones too	Även avvisade och stängda
 Relative column width	Relativ kolumnbredd
 Relative to the project folder where the file lies in it or beside it	Relativ till projektmappen när filen ligger i den eller bredvid den

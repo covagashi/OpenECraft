@@ -112,7 +112,6 @@ Couplings	Tengelykapcsolók
 Cover plates	Takarólemezek
 Create / update the part on the server (Ctrl+S)	Alkatrész létrehozása / frissítése a szerveren (Ctrl+S)
 Create an account on this server	Fiók létrehozása ezen a szerveren
-Created	Létrehozva
 Crimp contact	Krimpelhető érintkező
 Cross-connector	Keresztösszekötő
 Crusher	Aprító
@@ -132,7 +131,6 @@ Delete part {}?	Törli a(z) {} alkatrészt?
 Delete parts	Alkatrészek törlése
 Delete user {}? Their open projects are closed.	Törli a(z) {} felhasználót? A megnyitott projektjei bezárulnak.
 Delete user {}? Their sessions and favorites are removed.	Törli a(z) {} felhasználót? A munkamenetei és kedvencei eltávolításra kerülnek.
-Deleted	Törölve
 Device description (GSD, ESI)	Eszközleírás (GSD, ESI)
 Digital sensor, general	Digitális érzékelő, általános
 Directional control valves	Útszelepek

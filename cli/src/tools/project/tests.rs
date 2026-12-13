@@ -492,3 +492,75 @@ fn a_file_with_other_column_names_is_imported_with_a_scheme_of_the_project() {
     assert_eq!(named["deleted"].as_u64(), Some(1));
     assert!(s.project().unwrap().devices.get("-F91").is_none());
 }
+
+/// A project folder whose journal holds, from a program that ended before its fold, renames of
+/// pages 0 and 1 from a name they no longer have and of a page that is gone; returns its manifest.
+fn folder_with_replay_conflicts(name: &str) -> std::path::PathBuf {
+    use openecraft_core::engine::{journal::Line, ClientId, Op, Origin, PropRef, Txn, TypedOp, Value as V, PROJECT};
+    use openecraft_core::store::journal;
+    let dir = temp_dir(name);
+    let manifest = dir.join("plant.oecproj");
+    let mut s = session();
+    run(&mut s, "new_project", json!({ "demo": true, "path": manifest.to_str().unwrap() })).unwrap();
+    let ids: Vec<u64> = s.project().unwrap().pages.iter().map(|p| p.id).collect();
+    let rename = |object: u64, after: &str| TypedOp::SetProp { object, page: PROJECT, prop: PropRef::PageName, before: V::Text("Before".into()), after: V::Text(after.into()) };
+    let ops = vec![rename(ids[0], "Ours 0"), rename(ids[1], "Ours 1"), rename(999_999, "Gone")];
+    let txn = Txn::new(ClientId(1), Origin::Editor, "rename_page", 0, ops.into_iter().map(Op::Typed).collect());
+    std::fs::create_dir_all(dir.join(journal::DIR)).unwrap();
+    std::fs::write(dir.join(journal::DIR).join("1-2026-12-03-dead.jsonl"), Line::at(5, 1, "dead", &txn, 0).to_json()).unwrap();
+    manifest
+}
+
+#[test]
+fn replay_conflicts_lists_the_conflicts_of_the_opening_and_take_replayed_takes_the_picked_ones() {
+    let manifest = folder_with_replay_conflicts("project-replay-conflicts");
+    let mut s = session();
+    let opened = run(&mut s, "open_project", json!({ "path": manifest.to_str().unwrap() })).unwrap();
+    assert_eq!(opened["replay_conflicts"], 3, "{opened}");
+    let kept = s.project().unwrap().pages[0].name.clone();
+    let listed = run(&mut s, "replay_conflicts", json!({})).unwrap();
+    let rows = listed["conflicts"].as_array().unwrap();
+    assert_eq!(rows.len(), 3);
+    assert_eq!((rows[0]["index"].clone(), rows[0]["files"].clone(), rows[0]["journal"].clone(), rows[0]["takes"].clone()), (json!(0), json!(kept), json!("Ours 0"), json!(true)));
+    assert_eq!((rows[2]["files"].clone(), rows[2]["takes"].clone()), (Value::Null, json!(false)));
+    // A conflict without an op, or one that is not there, is refused.
+    assert!(refused(&mut s, "take_replayed", json!({ "take": "2" })).contains('2'));
+    assert!(refused(&mut s, "take_replayed", json!({ "take": "7" })).contains('7'));
+    let taken = one_step(&mut s, "take_replayed", json!({ "take": "1" }), "replay_conflicts");
+    assert_eq!(taken, json!({ "taken": 1, "kept": 2 }));
+    assert_eq!((s.project().unwrap().pages[0].name.as_str(), s.project().unwrap().pages[1].name.as_str()), (kept.as_str(), "Ours 1"));
+    assert_eq!(run(&mut s, "replay_conflicts", json!({})).unwrap()["conflicts"], json!([]));
+}
+
+#[test]
+fn take_replayed_without_a_pick_keeps_the_files_values() {
+    let manifest = folder_with_replay_conflicts("project-replay-keep");
+    let mut s = session();
+    run(&mut s, "open_project", json!({ "path": manifest.to_str().unwrap() })).unwrap();
+    let before = s.project().unwrap().clone();
+    assert_eq!(run(&mut s, "take_replayed", json!({})).unwrap(), json!({ "taken": 0, "kept": 3 }));
+    assert!(*s.project().unwrap() == before);
+    assert_eq!(run(&mut s, "replay_conflicts", json!({})).unwrap()["conflicts"], json!([]));
+}
+
+#[test]
+fn take_replayed_without_a_pick_is_kept_when_the_folder_is_opened_again() {
+    let manifest = folder_with_replay_conflicts("project-replay-durable");
+    let mut s = session();
+    run(&mut s, "open_project", json!({ "path": manifest.to_str().unwrap() })).unwrap();
+    run(&mut s, "take_replayed", json!({})).unwrap();
+    drop(s);
+    let mut s = session();
+    let opened = run(&mut s, "open_project", json!({ "path": manifest.to_str().unwrap() })).unwrap();
+    assert!(opened.get("replay_conflicts").is_none(), "{opened}");
+    assert_eq!(run(&mut s, "replay_conflicts", json!({})).unwrap()["conflicts"], json!([]));
+}
+
+#[test]
+fn take_replayed_takes_an_index_given_twice_once() {
+    let manifest = folder_with_replay_conflicts("project-replay-twice");
+    let mut s = session();
+    run(&mut s, "open_project", json!({ "path": manifest.to_str().unwrap() })).unwrap();
+    assert_eq!(run(&mut s, "take_replayed", json!({ "take": "1,1" })).unwrap(), json!({ "taken": 1, "kept": 2 }));
+    assert_eq!(s.project().unwrap().pages[1].name, "Ours 1");
+}

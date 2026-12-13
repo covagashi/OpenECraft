@@ -1569,7 +1569,6 @@ Redline	Redline
 Redundancy	Redundans
 Reference drawing (name or id): the page that has it in its coordinates, for the other trade to take in as an external reference	Referensritning (namn eller id): sidan som har den i sina koordinater, för att den andra disciplinen ska ta in den som extern referens
 Reference to another page	Hänvisning till en annan sida
-Region	Område
 Region {} and structure box {} on page {} overlap without one lying inside the other	Området {} och strukturrutan {} på sidan {} överlappar utan att den ena ligger i den andra
 Region {} on page {} encloses no area	Området {} på sidan {} omsluter ingen yta
 Region {} on page {} has a corner more than {} mm from the origin	Området {} på sidan {} har ett hörn mer än {} mm från origo

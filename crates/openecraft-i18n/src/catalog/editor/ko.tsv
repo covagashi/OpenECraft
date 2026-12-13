@@ -586,6 +586,7 @@ Create baseline	기준선 만들기
 Create bus cables	버스 케이블 만들기
 Create draft	초안 만들기
 Create revision	개정 만들기
+Created	생성됨
 Created on the server	서버에서 만든 정보
 Created {}	생성: {}
 Created {} as a copy of {} and opened it	{}을(를) {}의 사본으로 만들고 열었습니다
@@ -669,6 +670,7 @@ Delete the property and all its values	속성 및 모든 값 삭제
 Delete this workspace	이 작업 공간 삭제
 Delete variant	변형 삭제
 Delete zone	구역 삭제
+Deleted	삭제됨
 Deleted completely: {} items of the layout, {} functions on the pages	완전히 삭제됨: 레이아웃 요소 {}개, 페이지의 기능 {}개
 Deleted completely: {} items of the layout, {} functions on the pages; {} functions stay on pages that cannot be edited	완전히 삭제됨: 레이아웃 요소 {}개, 페이지의 기능 {}개. 기능 {}개는 편집할 수 없는 페이지에 남습니다
 Deletes the selected devices from the whole project: their functions on all pages, their places in the panel layout and the 3D view, their device data; a selected terminal goes alone	선택한 장치를 전체 프로젝트에서 삭제합니다: 모든 페이지의 기능, 패널 레이아웃과 3D 뷰의 위치, 장치 데이터. 선택한 단자는 그것만 삭제됩니다
@@ -2027,6 +2029,7 @@ Reference drawing…	참조 도면…
 Reference point	기준점
 Reference point placed at x {} m, z {} m; enter its coordinates in the Buildings pane	기준점을 x {} m, z {} m에 배치했습니다. 건물 창에서 좌표를 입력하십시오
 Refresh example catalog parts (GEN.*)	예제 카탈로그 부품(GEN.*) 새로 고침
+Region	영역
 Rejected and closed ones too	거부 및 종료된 항목 포함
 Relative column width	상대 열 너비
 Relative to the project folder where the file lies in it or beside it	파일이 프로젝트 폴더 안이나 그 옆에 있으면 프로젝트 폴더 기준 상대 경로

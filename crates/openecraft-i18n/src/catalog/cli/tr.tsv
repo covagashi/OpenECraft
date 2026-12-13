@@ -377,7 +377,6 @@ wire {} on page {}	{} teli, {} sayfasında
 {} is no file of a project folder or split project	{} bir proje klasörünün veya bölünmüş projenin dosyası değil
 {} is no project folder or split project	{} bir proje klasörü veya bölünmüş proje değil
 {} is not a device of the circuit	{} devrenin bir cihazı değil
-{} on page {}	{}, {} sayfasında
 {} was written by an older version: open it with the editor or the command line and save it once, then check its files	{} daha eski bir sürüm tarafından yazıldı: düzenleyici veya komut satırıyla açıp bir kez kaydedin, ardından dosyalarını denetleyin
 {} was written by an older version: open it with the editor or the command line and save it once, then run fmt	{} daha eski bir sürüm tarafından yazıldı: düzenleyici veya komut satırıyla açıp bir kez kaydedin, ardından fmt çalıştırın
 {}: {} conflicts, the values of this side were kept: {}	{}: {} çakışma, bu tarafın değerleri korundu: {}

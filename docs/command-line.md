@@ -293,7 +293,12 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   writes nothing. When the editor closes, the run writes the files alone from then on; when
   it opens the folder again, the run joins it. When the editor was ended before it wrote
   its journal into the files (a crash, a lost power), the run first replays what the
-  journal holds. A second editor that opens the folder joins the first in the same way
+  journal holds. Where the files changed meanwhile (a git pull) and hold another value of a property the
+  journal changed too, the project keeps the files' value: `open_project` counts these
+  conflicts in `replay_conflicts`, the tool `replay_conflicts` lists them per object and
+  property with both values, and `take_replayed --take 0,2` takes the journal's values of
+  the ones named as one step (without `--take` all keep the files' values); the editor asks
+  the same in *File › Project information › Conflicts of the operation journal*. A second editor that opens the folder joins the first in the same way
   and shows its changes; when the first closes, the second takes over the folder and its
   journal. `fold_journal` is for the pre-commit hook of git: it asks the editor to
   write its journal into the files and fails while changes of the journal are not in the

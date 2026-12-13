@@ -9,7 +9,7 @@ use openecraft_api::output::Files;
 use openecraft_api::params::Args;
 use openecraft_api::Plugins;
 use openecraft_core::analysis::{Analysis, QueryDb};
-use openecraft_core::engine::{self, Op};
+use openecraft_core::engine::{self, replay::Conflict, Op};
 use openecraft_core::history::History;
 use openecraft_core::model::{Project, FORMAT};
 use openecraft_core::working_copy;
@@ -78,6 +78,9 @@ pub struct Session {
     /// The segments of the journal of the project folder replayed on opening and the highest
     /// number replayed: they go once the folder holds the replayed changes.
     replayed: Option<(Vec<String>, u64)>,
+    /// The changes of the journal replayed on opening that conflict with changes of the files
+    /// meanwhile: the project kept the files' values ([`Session::take_replayed`]).
+    replay_conflicts: Vec<Conflict>,
     /// The program that hosts the project folder on this computer, which this run joined
     /// (`store::local`): it folds before the run reads the files, and takes the run's steps
     /// instead of the files; an error: it does not answer, and the folder is not written.
@@ -140,6 +143,7 @@ impl Session {
             changed: Vec::new(),
             warnings: Vec::new(),
             replayed: None,
+            replay_conflicts: Vec::new(),
             host: None,
             sent: 0,
             refused: None,
@@ -231,6 +235,39 @@ impl Session {
         Ok(r)
     }
 
+    /// The changes of the journal replayed on opening the project folder that conflict with
+    /// changes of its files meanwhile: the project kept the files' values.
+    pub fn replay_conflicts(&self) -> &[Conflict] {
+        &self.replay_conflicts
+    }
+
+    /// Takes the journal's values of the replay conflicts `picked` (indices of
+    /// [`Session::replay_conflicts`], each once) as one undo step named `replay_conflicts`
+    /// ([`openecraft_session::conflicts::take_ops`]); the others keep the files' values, and the
+    /// list is empty afterwards. When that leaves the project as its files are, the replayed
+    /// segments of the journal go now (no write follows that drops them), so that the next
+    /// opening does not bring the conflicts back. An error, changing nothing, for an index that
+    /// is not there, a conflict whose value cannot be taken or one that no longer fits.
+    pub fn take_replayed(&mut self, picked: &[usize]) -> Result<(), String> {
+        let ops = openecraft_session::conflicts::take_ops(self.project()?, &self.replay_conflicts, picked)?;
+        if !ops.is_empty() {
+            self.edit_typed("replay_conflicts", |prj| {
+                let mut next = prj.clone();
+                for op in &ops {
+                    op.apply(&mut next).map_err(|e| tr_fmt!("The values of the operation journal could not be taken: {}", e))?;
+                }
+                Ok((next, ()))
+            })?;
+        }
+        self.replay_conflicts.clear();
+        if self.project.is_some() && self.project == self.saved {
+            if let (Some((segments, seq)), Some(dir)) = (self.replayed.take(), self.path.as_deref().and_then(Path::parent)) {
+                drop_replayed(dir, &segments, seq);
+            }
+        }
+        Ok(())
+    }
+
     /// The steps done in the log of the history (not their undo and redo), oldest first: where each came from and its name.
     #[cfg(test)]
     pub fn steps(&self) -> Vec<(engine::Origin, String)> {
@@ -274,6 +311,7 @@ impl Session {
         self.rows_checked = false;
         self.older = None;
         self.replayed = None;
+        self.replay_conflicts.clear();
         self.host = None;
         self.refused = None;
         self.working = path.as_deref().and_then(layout::project_key).map(|key| {
@@ -352,6 +390,7 @@ impl Session {
                     self.saved = base;
                 }
                 self.warnings.extend(replayed.notes());
+                self.replay_conflicts = replayed.report.conflicts;
                 self.replayed = Some((replayed.segments, replayed.seq));
             }
             (conv, false)

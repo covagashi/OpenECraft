@@ -377,7 +377,6 @@ wire {} on page {}	провод {} на листе {}
 {} is no file of a project folder or split project	{} не является файлом папки проекта или разделённого проекта
 {} is no project folder or split project	{} не является папкой проекта или разделённым проектом
 {} is not a device of the circuit	{} не является устройством схемы
-{} on page {}	{} на листе {}
 {} was written by an older version: open it with the editor or the command line and save it once, then check its files	{} записан более старой версией: откройте его в редакторе или командной строке, сохраните один раз, затем проверьте его файлы
 {} was written by an older version: open it with the editor or the command line and save it once, then run fmt	{} записан более старой версией: откройте его в редакторе или в командной строке и сохраните один раз, затем запустите fmt
 {}: {} conflicts, the values of this side were kept: {}	{}: конфликтов: {}, сохранены значения этой стороны: {}

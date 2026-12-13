@@ -1569,7 +1569,6 @@ Redline	Червона розмітка
 Redundancy	Резервування
 Reference drawing (name or id): the page that has it in its coordinates, for the other trade to take in as an external reference	Опорне креслення (назва або id): сторінка, що містить його у своїх координатах, щоб інший фах прийняв його як зовнішнє посилання
 Reference to another page	Посилання на іншу сторінку
-Region	Область
 Region {} and structure box {} on page {} overlap without one lying inside the other	Область {} і рамка структури {} на сторінці {} перекриваються, але жодна не лежить усередині іншої
 Region {} on page {} encloses no area	Область {} на сторінці {} не охоплює жодної площі
 Region {} on page {} has a corner more than {} mm from the origin	Область {} на сторінці {} має кут далі ніж {} мм від початку координат

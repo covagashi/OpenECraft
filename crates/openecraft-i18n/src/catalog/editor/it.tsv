@@ -595,6 +595,7 @@ Create baseline	Crea baseline
 Create bus cables	Crea cavi bus
 Create draft	Crea bozza
 Create revision	Crea revisione
+Created	Creato
 Created on the server	Creato sul server
 Created {}	Creato il {}
 Created {} as a copy of {} and opened it	{} creato come copia di {} e aperto
@@ -681,6 +682,7 @@ Delete the property and all its values	Elimina la proprietà e tutti i suoi valo
 Delete this workspace	Elimina questa area di lavoro
 Delete variant	Elimina variante
 Delete zone	Elimina zona
+Deleted	Eliminato
 Deleted completely: {} items of the layout, {} functions on the pages	Eliminato completamente: {} elementi del layout, {} funzioni sulle pagine
 Deleted completely: {} items of the layout, {} functions on the pages; {} functions stay on pages that cannot be edited	Eliminato completamente: {} elementi del layout, {} funzioni sulle pagine; {} funzioni restano su pagine non modificabili
 Deletes the selected devices from the whole project: their functions on all pages, their places in the panel layout and the 3D view, their device data; a selected terminal goes alone	Elimina i dispositivi selezionati dall'intero progetto: le loro funzioni su tutte le pagine, le loro posizioni nel layout del quadro e nella vista 3D, i loro dati dispositivo; un morsetto selezionato viene eliminato da solo
@@ -2065,6 +2067,7 @@ Reference drawing…	Disegno di riferimento…
 Reference point	Punto di riferimento
 Reference point placed at x {} m, z {} m; enter its coordinates in the Buildings pane	Punto di riferimento posizionato in x {} m, z {} m; inserisci le sue coordinate nel riquadro Edifici
 Refresh example catalog parts (GEN.*)	Aggiorna articoli del catalogo di esempio (GEN.*)
+Region	Regione
 Rejected and closed ones too	Anche quelle rifiutate e chiuse
 Relative column width	Larghezza relativa della colonna
 Relative to the project folder where the file lies in it or beside it	Relativo alla cartella del progetto quando il file si trova al suo interno o accanto

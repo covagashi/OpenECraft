@@ -595,6 +595,7 @@ Create baseline	Creare versiune de referință
 Create bus cables	Creare cabluri de magistrală
 Create draft	Creare ciornă
 Create revision	Creare revizie
+Created	Creat
 Created on the server	Creat pe server
 Created {}	Creat la {}
 Created {} as a copy of {} and opened it	{} a fost creat ca o copie a {} și deschis
@@ -681,6 +682,7 @@ Delete the property and all its values	Ștergerea proprietății și a tuturor v
 Delete this workspace	Ștergerea acestui spațiu de lucru
 Delete variant	Ștergere variantă
 Delete zone	Ștergeți zona
+Deleted	Șters
 Deleted completely: {} items of the layout, {} functions on the pages	Șters complet: {} elemente ale dispunerii, {} funcții pe pagini
 Deleted completely: {} items of the layout, {} functions on the pages; {} functions stay on pages that cannot be edited	Șters complet: {} elemente ale dispunerii, {} funcții pe pagini; {} funcții rămân pe pagini care nu pot fi editate
 Deletes the selected devices from the whole project: their functions on all pages, their places in the panel layout and the 3D view, their device data; a selected terminal goes alone	Șterge dispozitivele selectate din întregul proiect: funcțiile lor de pe toate paginile, locurile lor în dispunerea dulapului și în vederea 3D, datele lor de dispozitiv; o clemă selectată este ștearsă singură
@@ -2065,6 +2067,7 @@ Reference drawing…	Desen de referință…
 Reference point	Punct de referință
 Reference point placed at x {} m, z {} m; enter its coordinates in the Buildings pane	Punct de referință plasat la x {} m, z {} m; introduceți coordonatele lui în panoul Clădiri
 Refresh example catalog parts (GEN.*)	Reîmprospătare articole din catalogul exemplu (GEN.*)
+Region	Regiune
 Rejected and closed ones too	Și cele respinse și închise
 Relative column width	Lățime relativă a coloanei
 Relative to the project folder where the file lies in it or beside it	Relativ la folderul proiectului când fișierul se află în el sau lângă el

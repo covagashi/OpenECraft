@@ -595,6 +595,7 @@ Create baseline	Utwórz wersję bazową
 Create bus cables	Utwórz kable magistrali
 Create draft	Utwórz wersję roboczą
 Create revision	Utwórz rewizję
+Created	Utworzono
 Created on the server	Utworzono na serwerze
 Created {}	Utworzono {}
 Created {} as a copy of {} and opened it	Utworzono {} jako kopię {} i otwarto
@@ -681,6 +682,7 @@ Delete the property and all its values	Usuń właściwość wraz ze wszystkimi w
 Delete this workspace	Usuń ten obszar roboczy
 Delete variant	Usuń wariant
 Delete zone	Usuń strefę
+Deleted	Usunięto
 Deleted completely: {} items of the layout, {} functions on the pages	Usunięto całkowicie: {} elementów układu, {} funkcji na stronach
 Deleted completely: {} items of the layout, {} functions on the pages; {} functions stay on pages that cannot be edited	Usunięto całkowicie: {} elementów układu, {} funkcji na stronach; {} funkcji pozostaje na stronach, których nie można edytować
 Deletes the selected devices from the whole project: their functions on all pages, their places in the panel layout and the 3D view, their device data; a selected terminal goes alone	Usuwa zaznaczone urządzenia z całego projektu: ich funkcje na wszystkich stronach, ich miejsca w układzie szafy i w widoku 3D, ich dane urządzenia; zaznaczony zacisk jest usuwany sam
@@ -2066,6 +2068,7 @@ Reference drawing…	Rysunek referencyjny…
 Reference point	Punkt odniesienia
 Reference point placed at x {} m, z {} m; enter its coordinates in the Buildings pane	Punkt odniesienia umieszczony w x {} m, z {} m; wprowadź jego współrzędne w panelu Budynki
 Refresh example catalog parts (GEN.*)	Odśwież artykuły katalogu przykładowego (GEN.*)
+Region	Obszar
 Rejected and closed ones too	Także odrzucone i zamknięte
 Relative column width	Względna szerokość kolumny
 Relative to the project folder where the file lies in it or beside it	Względem folderu projektu, gdy plik leży w nim lub obok

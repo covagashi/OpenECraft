@@ -377,7 +377,6 @@ wire {} on page {}	fio {} na página {}
 {} is no file of a project folder or split project	{} não é um arquivo de uma pasta de projeto nem de um projeto dividido
 {} is no project folder or split project	{} não é uma pasta de projeto nem um projeto dividido
 {} is not a device of the circuit	{} não é um dispositivo do circuito
-{} on page {}	{} na página {}
 {} was written by an older version: open it with the editor or the command line and save it once, then check its files	{} foi gravado por uma versão mais antiga: abra-o com o editor ou a linha de comando, salve-o uma vez e depois verifique seus arquivos
 {} was written by an older version: open it with the editor or the command line and save it once, then run fmt	{} foi gravado por uma versão mais antiga: abra-o com o editor ou a linha de comando e salve-o uma vez, depois execute fmt
 {}: {} conflicts, the values of this side were kept: {}	{}: {} conflitos, os valores deste lado foram mantidos: {}

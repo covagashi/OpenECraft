@@ -876,6 +876,7 @@ yes	예
 {} is not defined	{}이(가) 정의되어 있지 않습니다
 {} mm	{} mm
 {} must not be negative	{}은(는) 음수일 수 없습니다
+{} on page {}	페이지 {1}의 {0}
 {} parts	부품 {}개
 {} symbols	심볼 {}개
 {} users	사용자 {}개

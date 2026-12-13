@@ -594,6 +594,7 @@ Create baseline	Создать базовую версию
 Create bus cables	Создать шинные кабели
 Create draft	Создать черновик
 Create revision	Создать ревизию
+Created	Создано
 Created on the server	Создан на сервере
 Created {}	Создано {}
 Created {} as a copy of {} and opened it	{} создан как копия {} и открыт
@@ -680,6 +681,7 @@ Delete the property and all its values	Удалить свойство со вс
 Delete this workspace	Удалить это рабочее пространство
 Delete variant	Удалить вариант
 Delete zone	Удалить зону
+Deleted	Удалено
 Deleted completely: {} items of the layout, {} functions on the pages	Удалено полностью: {} элементов компоновки, {} функций на страницах
 Deleted completely: {} items of the layout, {} functions on the pages; {} functions stay on pages that cannot be edited	Удалено полностью: {} элементов компоновки, {} функций на страницах; {} функций остаются на страницах, которые нельзя редактировать
 Deletes the selected devices from the whole project: their functions on all pages, their places in the panel layout and the 3D view, their device data; a selected terminal goes alone	Удаляет выбранные устройства из всего проекта: их функции на всех страницах, их места в компоновке шкафа и в 3D-виде, их данные устройства; выбранная клемма удаляется отдельно
@@ -2064,6 +2066,7 @@ Reference drawing…	Опорный чертёж…
 Reference point	Опорная точка
 Reference point placed at x {} m, z {} m; enter its coordinates in the Buildings pane	Опорная точка размещена в x {} м, z {} м; введите её координаты на панели Здания
 Refresh example catalog parts (GEN.*)	Обновить изделия примера каталога (GEN.*)
+Region	Область
 Rejected and closed ones too	Также отклонённые и закрытые
 Relative column width	Относительная ширина столбца
 Relative to the project folder where the file lies in it or beside it	Относительно папки проекта, если файл лежит в ней или рядом

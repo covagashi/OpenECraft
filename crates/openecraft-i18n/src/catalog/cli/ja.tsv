@@ -359,6 +359,5 @@ wire {} on page {}	ページ {1} 上の電線 {0}
 {} is no file of a project folder or split project	{} はプロジェクトフォルダーまたは分割プロジェクトのファイルではありません
 {} is no project folder or split project	{} はプロジェクトフォルダーでも分割プロジェクトでもありません
 {} is not a device of the circuit	{} は回路のデバイスではありません
-{} on page {}	ページ {1} 上の {0}
 {} was written by an older version: open it with the editor or the command line and save it once, then check its files	{} は古いバージョンで書き込まれました: エディターまたはコマンドラインで開いて一度保存してから、ファイルをチェックしてください
 {} was written by an older version: open it with the editor or the command line and save it once, then run fmt	{} は古いバージョンで書き込まれました: エディターまたはコマンドラインで開いて一度保存してから fmt を実行してください

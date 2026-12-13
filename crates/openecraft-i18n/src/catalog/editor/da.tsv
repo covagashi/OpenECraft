@@ -595,6 +595,7 @@ Create baseline	Opret baseline
 Create bus cables	Opret buskabler
 Create draft	Opret kladde
 Create revision	Opret revision
+Created	Oprettet
 Created on the server	Oprettet på serveren
 Created {}	Oprettet {}
 Created {} as a copy of {} and opened it	{} oprettet som kopi af {} og åbnet
@@ -681,6 +682,7 @@ Delete the property and all its values	Slet egenskaben og alle dens værdier
 Delete this workspace	Slet dette arbejdsområde
 Delete variant	Slet variant
 Delete zone	Slet zone
+Deleted	Slettet
 Deleted completely: {} items of the layout, {} functions on the pages	Slettet helt: {} elementer i layoutet, {} funktioner på siderne
 Deleted completely: {} items of the layout, {} functions on the pages; {} functions stay on pages that cannot be edited	Slettet helt: {} elementer i layoutet, {} funktioner på siderne; {} funktioner bliver på sider, der ikke kan redigeres
 Deletes the selected devices from the whole project: their functions on all pages, their places in the panel layout and the 3D view, their device data; a selected terminal goes alone	Sletter de markerede enheder fra hele projektet: deres funktioner på alle sider, deres pladser i skabslayoutet og i 3D-visningen, deres enhedsdata; en markeret klemme slettes alene
@@ -2065,6 +2067,7 @@ Reference drawing…	Referencetegning…
 Reference point	Referencepunkt
 Reference point placed at x {} m, z {} m; enter its coordinates in the Buildings pane	Referencepunktet placeret ved x {} m, z {} m; indtast dets koordinater i ruden Bygninger
 Refresh example catalog parts (GEN.*)	Opdater artikler fra eksempelkataloget (GEN.*)
+Region	Område
 Rejected and closed ones too	Også afviste og lukkede
 Relative column width	Relativ kolonnebredde
 Relative to the project folder where the file lies in it or beside it	Relativ til projektmappen, når filen ligger i den eller ved siden af den

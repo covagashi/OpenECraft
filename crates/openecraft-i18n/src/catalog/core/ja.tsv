@@ -1527,7 +1527,6 @@ Redline	レッドライン
 Redundancy	冗長性
 Reference drawing (name or id): the page that has it in its coordinates, for the other trade to take in as an external reference	参照図面（名前または ID）：それを持つページを、そのページの座標で、他の工種が外部参照として取り込めるように
 Reference to another page	他のページへの参照
-Region	領域
 Region {} and structure box {} on page {} overlap without one lying inside the other	領域 {} と構造ボックス {} (ページ {}) が、一方が他方に含まれることなく重なっています
 Region {} on page {} encloses no area	ページ {1} の領域 {0} は面積を囲んでいません
 Region {} on page {} has a corner more than {} mm from the origin	ページ {1} の領域 {0} に原点から {2} mm より離れた角があります

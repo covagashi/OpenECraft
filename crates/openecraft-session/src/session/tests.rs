@@ -3145,3 +3145,53 @@ fn a_second_session_leaves_the_lines_of_a_running_one_to_it() {
     let s = open_folder_timed(&manifest);
     assert_eq!(s.prj.pages[0].name, "Running");
 }
+
+#[test]
+fn a_replay_conflict_that_no_longer_fits_keeps_the_list_and_changes_nothing() {
+    let (_dir, manifest) = project_folder("git-stale");
+    let mut s = open_folder_timed(&manifest);
+    let _clock = test_clock(&mut s);
+    rename_page(&mut s, 1, "Ours 1");
+    kill(s);
+    let dir = manifest.parent().unwrap();
+    let mut theirs = ProjectFolder::open(&manifest).unwrap().load().unwrap().project;
+    theirs.pages[1].name = "Theirs 1".into();
+    let files = openecraft_core::storage::split(&theirs).unwrap();
+    let name = format!("pages/{}.json", theirs.pages[1].id);
+    std::fs::write(dir.join(&name), &files[&name]).unwrap();
+    let mut s = open_folder_timed(&manifest);
+    assert_eq!(s.replay_conflicts().len(), 1);
+    // The page is renamed again before the user decides: the journal's value no longer fits.
+    rename_page(&mut s, 1, "Later");
+    assert!(s.take_replayed(&[0]).is_err());
+    assert_eq!((s.prj.pages[1].name.as_str(), s.replay_conflicts().len()), ("Later", 1));
+    // Keeping the files' values (none picked) empties the list.
+    s.take_replayed(&[]).unwrap();
+    assert!(s.replay_conflicts().is_empty());
+}
+
+/// Renames page 1 in two steps, ends without a fold, and puts a pull's rename of it into the files.
+fn renamed_twice_and_pulled(tag: &str) -> (std::path::PathBuf, std::path::PathBuf) {
+    let (dir, manifest) = project_folder(tag);
+    let mut s = open_folder_timed(&manifest);
+    let _clock = test_clock(&mut s);
+    rename_page(&mut s, 1, "A");
+    rename_page(&mut s, 1, "B");
+    kill(s);
+    let mut theirs = ProjectFolder::open(&manifest).unwrap().load().unwrap().project;
+    theirs.pages[1].name = "T".into();
+    let files = openecraft_core::storage::split(&theirs).unwrap();
+    let name = format!("pages/{}.json", theirs.pages[1].id);
+    std::fs::write(manifest.parent().unwrap().join(&name), &files[&name]).unwrap();
+    (dir, manifest)
+}
+
+#[test]
+fn two_journal_lines_of_one_property_are_one_conflict_that_takes_the_last_value() {
+    let (_dir, manifest) = renamed_twice_and_pulled("git-twice");
+    let mut s = open_folder_timed(&manifest);
+    assert_eq!(s.prj.pages[1].name, "T");
+    assert_eq!(s.replay_conflicts().len(), 1, "{:?}", s.replay_conflicts());
+    s.take_replayed(&[0]).unwrap();
+    assert_eq!(s.prj.pages[1].name, "B");
+}

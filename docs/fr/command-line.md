@@ -324,7 +324,13 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   Quand l'éditeur se ferme, l'exécution écrit ensuite seule les fichiers ; quand il rouvre
   le dossier, l'exécution le rejoint. Quand l'éditeur s'est arrêté avant d'écrire son
   journal dans les fichiers (un plantage, une coupure de courant), l'exécution rejoue
-  d'abord ce que contient le journal. Un second éditeur qui ouvre le dossier rejoint le
+  d'abord ce que contient le journal. Quand les fichiers ont changé entre-temps (un git pull) et
+  ont une autre valeur d'une propriété que le journal a aussi changée, le projet garde la
+  valeur des fichiers : `open_project` compte ces conflits dans `replay_conflicts`, l'outil
+  `replay_conflicts` les liste par objet et propriété avec les deux valeurs, et
+  `take_replayed --take 0,2` reprend les valeurs du journal de ceux nommés en une étape (sans
+  `--take`, tous gardent la valeur des fichiers) ; l'éditeur demande la même chose dans
+  *Fichier › Informations sur le projet › Conflits du journal des transactions*. Un second éditeur qui ouvre le dossier rejoint le
   premier de la même façon et affiche ses modifications ; quand le premier se ferme, le
   second reprend le dossier et son journal.
   `fold_journal` sert au hook pre-commit de git : il demande à l'éditeur d'écrire son

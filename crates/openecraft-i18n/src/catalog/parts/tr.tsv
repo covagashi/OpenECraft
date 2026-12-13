@@ -112,7 +112,6 @@ Couplings	Kaplinler
 Cover plates	Kapak plakaları
 Create / update the part on the server (Ctrl+S)	Parçayı sunucuda oluştur / güncelle (Ctrl+S)
 Create an account on this server	Bu sunucuda bir hesap oluştur
-Created	Oluşturuldu
 Crimp contact	Krimp kontak
 Cross-connector	Köprü
 Crusher	Kırıcı
@@ -132,7 +131,6 @@ Delete part {}?	{} parçası silinsin mi?
 Delete parts	Parçaları sil
 Delete user {}? Their open projects are closed.	{} kullanıcısı silinsin mi? Açık projeleri kapatılır.
 Delete user {}? Their sessions and favorites are removed.	{} kullanıcısı silinsin mi? Oturumları ve sık kullanılanları kaldırılır.
-Deleted	Silindi
 Device description (GSD, ESI)	Cihaz açıklaması (GSD, ESI)
 Digital sensor, general	Dijital sensör, genel
 Directional control valves	Yön kontrol valfleri

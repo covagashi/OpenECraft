@@ -588,6 +588,7 @@ Create baseline	创建基线
 Create bus cables	创建总线电缆
 Create draft	创建草稿
 Create revision	创建修订
+Created	已创建
 Created on the server	在服务器上创建
 Created {}	创建于 {}
 Created {} as a copy of {} and opened it	已将 {} 创建为 {} 的副本并打开
@@ -671,6 +672,7 @@ Delete the property and all its values	删除该属性及其所有值
 Delete this workspace	删除此工作区
 Delete variant	删除变体
 Delete zone	删除安装区
+Deleted	已删除
 Deleted completely: {} items of the layout, {} functions on the pages	已完全删除：布局中的 {} 个元素，页面上的 {} 个功能
 Deleted completely: {} items of the layout, {} functions on the pages; {} functions stay on pages that cannot be edited	已完全删除：布局中的 {} 个元素，页面上的 {} 个功能；{} 个功能保留在无法编辑的页面上
 Deletes the selected devices from the whole project: their functions on all pages, their places in the panel layout and the 3D view, their device data; a selected terminal goes alone	从整个项目中删除所选设备：它们在所有页面上的功能、在柜体布局和3D视图中的位置以及设备数据；所选端子单独删除
@@ -2031,6 +2033,7 @@ Reference drawing…	参考图纸…
 Reference point	参考点
 Reference point placed at x {} m, z {} m; enter its coordinates in the Buildings pane	参考点已放置在 x {} m、z {} m；请在建筑窗格中输入其坐标
 Refresh example catalog parts (GEN.*)	刷新示例目录部件 (GEN.*)
+Region	区域
 Rejected and closed ones too	包括已拒绝和已关闭的
 Relative column width	相对列宽
 Relative to the project folder where the file lies in it or beside it	文件位于项目文件夹内或其旁边时，相对于项目文件夹

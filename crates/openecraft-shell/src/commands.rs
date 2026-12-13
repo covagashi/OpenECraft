@@ -46,6 +46,7 @@ pub enum Cmd {
     ProjectProperties,
     ProjectMaintenance,
     NewProjectId,
+    ReplayConflicts,
     Settings,
     Quit,
     // Home
@@ -600,6 +601,8 @@ pub static ALL: &[Def] = &[
         .tip(tr_const!("Removes what the project no longer uses and the accepted check messages no finding matches any more")),
     d(C::NewProjectId, "new_project_id", tr_const!("New project ID"), I::Info)
         .tip(tr_const!("Gives the project folder a new project ID, e.g. a folder copied by hand that is to be a project of its own")),
+    d(C::ReplayConflicts, "replay_conflicts", tr_const!("Conflicts of the operation journal"), I::Warning).tool(ToolPane::ReplayConflicts)
+        .tip(tr_const!("Changes of the operation journal that conflict with changes made to the files meanwhile, such as a git pull: keep the files' value or take the journal's, property by property")),
     d(C::Settings, "settings", tr_const!("Settings…"), I::Settings).tip(tr_const!("Project and user settings in one dialog")),
     d(C::Quit, "quit", tr_const!("Quit"), I::Quit),
     // ---------------------------------------------------------------- home

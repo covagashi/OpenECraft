@@ -15,7 +15,7 @@ use serde_json::Value as Json;
 use crate::model::Project;
 
 use super::journal::{Line, LineOp};
-use super::object::{find, id_count, list_len, Object, Place, TypedOp};
+use super::object::{find, id_count, list_len, Object, Place, TypedOp, Value};
 use super::op::{on_page, Op};
 
 /// A change of a line that the project holds otherwise: what it addresses, the property and
@@ -31,6 +31,85 @@ pub struct Conflict {
     /// The property or the properties (`/`-paths of the values, `,`-separated) that differ.
     pub property: String,
     pub ours: Option<TypedOp>,
+    /// The op of the line.
+    pub line: TypedOp,
+}
+
+impl Conflict {
+    /// The values of the property that differs as JSON: the files' (what `p` holds now) and the
+    /// line's, none where there is none (an object deleted or not there, a device row taken away).
+    /// Several properties of an object give an object of their paths and values.
+    pub fn values(&self, p: &Project) -> (Option<Json>, Option<Json>) {
+        let (now, line) = sides(p, &self.line);
+        (at_paths(now, &self.property), at_paths(line, &self.property))
+    }
+
+    /// Puts the line's value over `p` as it is now (other conflicts of the object taken
+    /// before): the op built over `p` and applied.
+    pub fn take(&self, p: &mut Project) -> Retaken {
+        match replay_op(p, &self.line) {
+            Outcome::Applied(op) | Outcome::Merged(op) => Retaken::Put(op),
+            Outcome::Already => Retaken::Already,
+            Outcome::Conflict(_, _, Some(op)) if op.apply(p).is_ok() => Retaken::Put(op),
+            Outcome::Conflict(..) => Retaken::Not,
+        }
+    }
+}
+
+/// What [`Conflict::take`] did.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Retaken {
+    /// The op that put the line's value.
+    Put(TypedOp),
+    /// The project holds the line's value already.
+    Already,
+    /// It cannot be put: the object or its place is gone.
+    Not,
+}
+
+fn json<T: Serialize>(v: &T) -> Option<Json> {
+    serde_json::to_value(v).ok()
+}
+
+/// The value of the target of `op` in `p` and the value the op puts there, as JSON.
+fn sides(p: &Project, op: &TypedOp) -> (Option<Json>, Option<Json>) {
+    let object = |id: u64| find(p, id).and_then(|(_, o)| json(&o));
+    let place = |id: u64| find(p, id).and_then(|(at, _)| json(&at));
+    match op {
+        TypedOp::Create { object: o, .. } => (object(o.id()), json(o)),
+        TypedOp::Delete { object: o, .. } => (object(o.id()), None),
+        TypedOp::SetProp { object, prop, after, .. } => (prop.get(p, *object).as_ref().and_then(value), value(after)),
+        TypedOp::Update { object: id, after, .. } => (object(*id), json(after)),
+        TypedOp::Move { object, to, .. } => (place(*object), json(to)),
+        TypedOp::Reorder { object, parent, to, .. } => (place(*object), json(&Place { parent: *parent, index: *to })),
+        TypedOp::Device { tag, after, .. } => (p.devices.get(tag).and_then(json), after.as_ref().and_then(json)),
+        TypedOp::DeviceId { tag, after, .. } => (p.names.get(tag.as_str()).map(|id| Json::from(*id)), after.map(Json::from)),
+        TypedOp::RenameDevice { id, after, .. } => (p.names.tag_of(*id).map(Json::from), Some(Json::from(after.as_str()))),
+        TypedOp::PartRow { at, after, .. } => (p.parts.get(*at).and_then(json), after.as_ref().and_then(json)),
+        TypedOp::SetField { before, after } => (json(&before.current(p)), json(&**after)),
+        TypedOp::RenameSegment { id, after, .. } => (p.structures.segments.iter().find(|s| s.id == *id).map(|s| Json::from(s.identifier.as_str())), Some(Json::from(after.as_str()))),
+        TypedOp::ForeignKey { system, foreign, after, .. } => (p.foreign_keys.object(system, foreign).map(Json::from), after.map(Json::from)),
+    }
+}
+
+/// A value of a property as JSON without the name of its kind (`{"text": "A"}` is `"A"`).
+fn value(v: &Value) -> Option<Json> {
+    match json(v)? {
+        Json::Object(m) if m.len() == 1 => m.into_iter().next().map(|(_, v)| v),
+        other => Some(other),
+    }
+}
+
+/// The part of `v` at the `/`-paths of `property` (`,`-separated): one value for one path, an
+/// object of the paths for several; `v` itself where the property is no path.
+fn at_paths(v: Option<Json>, property: &str) -> Option<Json> {
+    let v = v?;
+    let paths: Vec<&str> = property.split(',').filter(|s| s.starts_with('/')).collect();
+    match paths[..] {
+        [] => Some(v),
+        [path] => v.pointer(path).cloned(),
+        _ => Some(Json::Object(paths.iter().filter_map(|path| Some((path.to_string(), v.pointer(path)?.clone()))).collect())),
+    }
 }
 
 /// What a replay did, counted by op.
@@ -53,6 +132,33 @@ impl Report {
     /// Whether the replay changed the project.
     pub fn changed(&self) -> bool {
         self.applied + self.merged > 0
+    }
+
+    /// The conflicts as they stand over `p`, the project after the whole replay: each op that
+    /// takes the line's value is built over `p` (a later line may have changed the object),
+    /// a conflict whose value `p` holds is dropped, and of the conflicts of one target and
+    /// property only the last line's stays.
+    pub fn settle(&mut self, p: &Project) {
+        if self.conflicts.is_empty() {
+            return;
+        }
+        let mut scratch = p.clone();
+        let mut settled: Vec<Conflict> = Vec::new();
+        for c in self.conflicts.drain(..) {
+            match replay_op(&mut scratch, &c.line) {
+                Outcome::Applied(op) | Outcome::Merged(op) => {
+                    _ = op.inverse().apply(&mut scratch);
+                    settled.push(Conflict { ours: Some(op), ..c });
+                }
+                Outcome::Already => {}
+                Outcome::Conflict(target, property, ours) => settled.push(Conflict { target, property, ours, ..c }),
+            }
+        }
+        let mut seen = std::collections::HashSet::new();
+        settled.reverse();
+        settled.retain(|c| seen.insert((c.target.clone(), c.property.clone())));
+        settled.reverse();
+        self.conflicts = settled;
     }
 }
 
@@ -105,7 +211,7 @@ fn replay_with(p: &mut Project, line: &Line, report: &mut Report, theirs: bool) 
                         done.push(Op::Typed(op.clone()));
                     }
                 }
-                report.conflicts.push(Conflict { seq: line.seq, target, property, ours });
+                report.conflicts.push(Conflict { seq: line.seq, target, property, ours, line: op.clone() });
             }
         }
     }
@@ -138,7 +244,21 @@ fn fitting(p: &mut Project, op: TypedOp) -> Option<TypedOp> {
 fn put(p: &mut Project, op: &TypedOp, target: &str) -> Outcome {
     match op.apply(p) {
         Ok(()) => Outcome::Applied(op.clone()),
-        Err(e) => Outcome::Conflict(target.to_string(), e.to_string(), None),
+        Err(_) => Outcome::Conflict(target.to_string(), property_of(op), None),
+    }
+}
+
+/// The property a conflict of `op` names where no value differs: its place for a create,
+/// delete, move or reorder, the property it sets, none for a value set whole.
+fn property_of(op: &TypedOp) -> String {
+    match op {
+        TypedOp::Create { .. } | TypedOp::Delete { .. } | TypedOp::Move { .. } | TypedOp::Reorder { .. } => "place".into(),
+        TypedOp::SetProp { prop, .. } => format!("{prop:?}"),
+        TypedOp::DeviceId { .. } => "id".into(),
+        TypedOp::RenameDevice { .. } => "tag".into(),
+        TypedOp::RenameSegment { .. } => "identifier".into(),
+        TypedOp::ForeignKey { .. } => "object".into(),
+        TypedOp::Update { .. } | TypedOp::Device { .. } | TypedOp::PartRow { .. } | TypedOp::SetField { .. } => String::new(),
     }
 }
 

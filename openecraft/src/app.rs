@@ -67,6 +67,7 @@ mod ref_drawings_ui;
 mod wires_ui;
 mod compare_ui;
 mod import_preview_ui;
+mod replay_ui;
 mod engineering;
 mod field_ui;
 mod forms_ui;
@@ -323,6 +324,8 @@ pub struct App {
     revisions_ui: revisions_ui::RevisionsUi,
     compare_ui: compare_ui::CompareUi,
     import_preview: import_preview_ui::ImportPreviewUi,
+    /// The conflicts of the replay of the operation journal (plan 3.26).
+    replay_ui: replay_ui::ReplayUi,
     requests_ui: requests_ui::RequestsUi,
     /// Built-in and external plugins (`openecraft_api`).
     plugins: openecraft_api::Plugins,
@@ -693,6 +696,7 @@ impl App {
             revisions_ui: Default::default(),
             compare_ui: Default::default(),
             import_preview: Default::default(),
+            replay_ui: Default::default(),
             requests_ui: Default::default(),
             plugins,
             assistant: crate::assistant::Assistant::new(assistant),
@@ -1258,6 +1262,10 @@ impl App {
         for note in self.session.take_notes() {
             self.notify_warning(ctx, note);
         }
+        // An opening that replayed the journal with conflicts asks which values win.
+        if self.replay_ui.notice(&self.session) {
+            self.show_pane(Pane::Tool(ToolPane::ReplayConflicts));
+        }
         if let Some(e) = self.session.take_save_error() {
             self.notify_error(ctx, tr_fmt!("The changes could not be saved: {}", e));
         }
@@ -1685,6 +1693,7 @@ impl App {
             (&mut self.templates_ui.open, Pane::Tool(T::ProjectTemplate)),
             (&mut self.compare_ui.open, Pane::Tool(T::Compare)),
             (&mut self.import_preview.open, Pane::Tool(T::ImportPreview)),
+            (&mut self.replay_ui.open, Pane::Tool(T::ReplayConflicts)),
             (&mut self.requests_ui.open, Pane::Tool(T::ChangeRequests)),
             (&mut self.structure_ui.open, Pane::Tool(T::Structure)),
             (&mut self.properties_ui.open, Pane::Tool(T::PropertyDatabase)),

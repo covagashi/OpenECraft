@@ -321,7 +321,13 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   nada. Cuando el editor se cierra, la ejecución escribe sola los archivos desde entonces;
   cuando vuelve a abrir la carpeta, la ejecución se une a él de nuevo. Cuando el editor
   terminó antes de escribir su diario en los archivos (un fallo, un corte de corriente),
-  la ejecución reproduce primero lo que contiene el diario. Un segundo editor que abre la
+  la ejecución reproduce primero lo que contiene el diario. Cuando los archivos cambiaron entretanto (un git pull) y tienen otro valor de una propiedad
+  que el diario también cambió, el proyecto conserva el valor de los archivos: `open_project`
+  cuenta estos conflictos en `replay_conflicts`, la herramienta `replay_conflicts` los lista
+  por objeto y propiedad con ambos valores, y `take_replayed --take 0,2` toma los valores del
+  diario de los nombrados como un paso (sin `--take` todos conservan el valor de los
+  archivos); el editor pregunta lo mismo en
+  *Archivo › Información del proyecto › Conflictos del diario de operaciones*. Un segundo editor que abre la
   carpeta se une al primero de la misma manera y muestra sus cambios; cuando el primero se
   cierra, el segundo toma la carpeta y su diario. `fold_journal` es para el hook pre-commit de git: pide al editor que escriba su
   diario en los archivos y falla mientras haya cambios del diario que no estén en los

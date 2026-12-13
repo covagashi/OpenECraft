@@ -57,6 +57,7 @@ pub mod ref_drawings_ui;
 pub mod wires_ui;
 pub mod compare_ui;
 pub mod import_preview_ui;
+pub mod replay_ui;
 pub mod engineering;
 pub mod field_ui;
 pub mod form_layout_ui;

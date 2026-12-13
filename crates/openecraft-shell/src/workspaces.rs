@@ -145,6 +145,7 @@ pub fn window_panes(layout: &Layout) -> Vec<crate::dock::ToolPane> {
                 "project_template" => T::ProjectTemplate,
                 "compare" => T::Compare,
                 "import_preview" => T::ImportPreview,
+                "replay_conflicts" => T::ReplayConflicts,
                 "change_requests" => T::ChangeRequests,
                 "structure" => T::Structure,
                 "property_database" => T::PropertyDatabase,

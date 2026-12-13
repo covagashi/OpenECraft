@@ -107,7 +107,8 @@ impl Pending {
     /// Replays the lines over `prj`, the project of the files; `foreign`: the files changed
     /// since the last fold.
     pub fn replay(self, prj: &mut Project, foreign: bool) -> Replayed {
-        let report = self.replay_over(prj);
+        let mut report = self.replay_over(prj);
+        report.settle(prj);
         // Never a number at or above a line of a running session: a fold that records it would count that line as folded.
         let seq = self.lines.iter().map(|l| l.seq).max().unwrap_or(0).min(self.live.map_or(u64::MAX, |first| first - 1));
         Replayed { report, seq, segments: self.segments, errors: self.errors, foreign, live: self.live.is_some() }

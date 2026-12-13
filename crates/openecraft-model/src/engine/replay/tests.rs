@@ -249,3 +249,88 @@ fn replayed_as_theirs_a_conflict_takes_the_lines_value_before_the_next_op_of_the
     assert_eq!(p.pages[0].symbols.iter().map(|s| s.id).collect::<Vec<_>>(), [13, 12, 11]);
     assert!(report.changed());
 }
+
+#[test]
+fn a_conflict_gives_the_files_value_and_the_journals_value_of_its_property() {
+    use serde_json::json;
+    // A property of its own: the values as they are.
+    let mut p = project();
+    let rename = TypedOp::SetProp { object: PAGE, page: PROJECT, prop: PropRef::PageName, before: Value::Text("1".into()), after: Value::Text("Ours".into()) };
+    p.pages[0].name = "Theirs".into();
+    let report = replay_all(&mut p, &[line(1, vec![rename])]);
+    assert_eq!(report.conflicts[0].values(&p), (Some(json!("Theirs")), Some(json!("Ours"))));
+    // An object changed whole: the values of the paths that differ.
+    let before = project();
+    let mut ours = before.clone();
+    ours.pages[0].texts[0].text = "Pump 2".into();
+    ours.pages[0].texts[0].size = 4.0;
+    let mut p = before.clone();
+    p.pages[0].texts[0].text = "Valve".into();
+    let report = replay_all(&mut p, &[line_between(1, &before, &ours)]);
+    assert_eq!(report.conflicts[0].values(&p), (Some(json!("Valve")), Some(json!("Pump 2"))));
+    // An object another program deleted: no value of the files, and no op to take the journal's.
+    let mut ours = before.clone();
+    ours.pages[0].symbols[2].pos = P { x: 31.0, y: 0.0 };
+    let mut p = before.clone();
+    p.pages[0].symbols.pop();
+    let report = replay_all(&mut p, &[line_between(1, &before, &ours)]);
+    let (files, journal) = report.conflicts[0].values(&p);
+    assert!(files.is_none() && report.conflicts[0].ours.is_none());
+    assert_eq!(journal.and_then(|j| j.pointer("/x").cloned()), Some(json!(31.0)));
+    // A delete of an object changed meanwhile: the journal's value is none.
+    let mut p = project();
+    let deleted = TypedOp::delete(&p, 17).unwrap();
+    p.pages[0].texts[0].text = "Valve".into();
+    let report = replay_all(&mut p, &[line(1, vec![deleted])]);
+    let (files, journal) = report.conflicts[0].values(&p);
+    assert!(files.is_some() && journal.is_none(), "{files:?} {journal:?}");
+}
+
+#[test]
+fn settled_conflicts_are_one_per_property_with_ops_over_the_project_after_the_replay() {
+    // Two lines rename the page, a pull renamed it otherwise: one conflict, the last line's value.
+    let mut p = project();
+    let rename = |before: &str, after: &str| TypedOp::SetProp { object: PAGE, page: PROJECT, prop: PropRef::PageName, before: Value::Text(before.into()), after: Value::Text(after.into()) };
+    p.pages[0].name = "T".into();
+    let mut report = replay_all(&mut p, &[line(1, vec![rename("", "A")]), line(2, vec![rename("A", "B")])]);
+    report.settle(&p);
+    assert_eq!(report.conflicts.len(), 1, "{:?}", report.conflicts);
+    assert_eq!(report.conflicts[0].seq, 2);
+    report.conflicts[0].ours.as_ref().unwrap().apply(&mut p.clone()).unwrap();
+    // A line conflicts on the text, a later one changes the size of the same text: the op of the first fits the project after both.
+    let before = project();
+    let mut first = before.clone();
+    first.pages[0].texts[0].text = "A".into();
+    let mut second = first.clone();
+    second.pages[0].texts[0].size = 4.0;
+    let mut p = before.clone();
+    p.pages[0].texts[0].text = "Valve".into();
+    let mut report = replay_all(&mut p, &[line_between(1, &before, &first), line_between(2, &first, &second)]);
+    assert_eq!(p.pages[0].texts[0], text(17, "Valve", 4.0));
+    report.settle(&p);
+    assert_eq!(report.conflicts.len(), 1);
+    let mut taken = p.clone();
+    report.conflicts[0].ours.as_ref().unwrap().apply(&mut taken).unwrap();
+    assert_eq!(taken.pages[0].texts[0], text(17, "A", 4.0));
+}
+
+#[test]
+fn a_conflict_taken_after_another_of_its_object_is_built_over_the_project_then() {
+    let before = project();
+    let mut first = before.clone();
+    first.pages[0].texts[0].text = "A".into();
+    let mut second = first.clone();
+    second.pages[0].texts[0].size = 4.0;
+    let mut p = before.clone();
+    p.pages[0].texts[0].text = "Valve".into();
+    p.pages[0].texts[0].size = 5.0;
+    let mut report = replay_all(&mut p, &[line_between(1, &before, &first), line_between(2, &first, &second)]);
+    report.settle(&p);
+    assert_eq!(report.conflicts.len(), 2, "{:?}", report.conflicts);
+    let mut taken = p.clone();
+    for c in &report.conflicts {
+        assert!(matches!(c.take(&mut taken), Retaken::Put(_)));
+    }
+    assert_eq!(taken.pages[0].texts[0], text(17, "A", 4.0));
+    assert!(matches!(report.conflicts[0].take(&mut taken), Retaken::Already));
+}

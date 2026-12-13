@@ -377,7 +377,6 @@ wire {} on page {}	conductorul {} pe pagina {}
 {} is no file of a project folder or split project	{} nu este un fișier al unui dosar de proiect sau al unui proiect divizat
 {} is no project folder or split project	{} nu este un dosar de proiect și nici un proiect divizat
 {} is not a device of the circuit	{} nu este un dispozitiv al circuitului
-{} on page {}	{} pe pagina {}
 {} was written by an older version: open it with the editor or the command line and save it once, then check its files	{} a fost scris de o versiune mai veche: deschideți-l cu editorul sau cu linia de comandă, salvați-l o dată, apoi verificați-i fișierele
 {} was written by an older version: open it with the editor or the command line and save it once, then run fmt	{} a fost scris de o versiune mai veche: deschideți-l cu editorul sau cu linia de comandă și salvați-l o dată, apoi rulați fmt
 {}: {} conflicts, the values of this side were kept: {}	{}: {} conflicte, valorile acestei părți au fost păstrate: {}

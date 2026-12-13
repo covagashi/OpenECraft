@@ -115,7 +115,6 @@ Couplings	Pikaliittimet
 Cover plates	Peitelevyt
 Create / update the part on the server (Ctrl+S)	Luo / päivitä osa palvelimella (Ctrl+S)
 Create an account on this server	Luo tili tälle palvelimelle
-Created	Luotu
 Crimp contact	Puristusliitin
 Cross-connector	Poikkisilta
 Crusher	Murskain
@@ -135,7 +134,6 @@ Delete part {}?	Poistetaanko osa {}?
 Delete parts	Poista osia
 Delete user {}? Their open projects are closed.	Poistetaanko käyttäjä {}? Käyttäjän avoimet projektit suljetaan.
 Delete user {}? Their sessions and favorites are removed.	Poistetaanko käyttäjä {}? Käyttäjän istunnot ja suosikit poistetaan.
-Deleted	Poistettu
 Device description (GSD, ESI)	Laitekuvaus (GSD, ESI)
 Digital sensor, general	Digitaalinen anturi, yleinen
 Directional control valves	Suuntaventtiilit

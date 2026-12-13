@@ -112,7 +112,6 @@ Couplings	Муфты
 Cover plates	Заглушающие плиты
 Create / update the part on the server (Ctrl+S)	Создать / обновить изделие на сервере (Ctrl+S)
 Create an account on this server	Создать учётную запись на этом сервере
-Created	Создано
 Crimp contact	Обжимной контакт
 Cross-connector	Поперечная перемычка
 Crusher	Дробилка
@@ -132,7 +131,6 @@ Delete part {}?	Удалить изделие {}?
 Delete parts	Удаление изделий
 Delete user {}? Their open projects are closed.	Удалить пользователя {}? Его открытые проекты будут закрыты.
 Delete user {}? Their sessions and favorites are removed.	Удалить пользователя {}? Его сеансы и избранное будут удалены.
-Deleted	Удалено
 Device description (GSD, ESI)	Описание устройства (GSD, ESI)
 Digital sensor, general	Дискретный датчик, общий
 Directional control valves	Распределители

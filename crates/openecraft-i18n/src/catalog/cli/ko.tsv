@@ -359,6 +359,5 @@ wire {} on page {}	페이지 {1}의 전선 {0}
 {} is no file of a project folder or split project	{}은(는) 프로젝트 폴더 또는 분할 프로젝트의 파일이 아닙니다
 {} is no project folder or split project	{}은(는) 프로젝트 폴더도 분할 프로젝트도 아닙니다
 {} is not a device of the circuit	{}은(는) 회로의 장치가 아닙니다
-{} on page {}	페이지 {1}의 {0}
 {} was written by an older version: open it with the editor or the command line and save it once, then check its files	{}은(는) 이전 버전으로 작성되었습니다: 편집기 또는 명령줄로 열어 한 번 저장한 다음 파일을 검사하십시오
 {} was written by an older version: open it with the editor or the command line and save it once, then run fmt	{}은(는) 이전 버전으로 작성되었습니다: 편집기 또는 명령줄로 열어 한 번 저장한 다음 fmt를 실행하십시오

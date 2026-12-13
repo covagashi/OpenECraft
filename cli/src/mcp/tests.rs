@@ -153,7 +153,7 @@ fn listed_project_files_and_macro_libraries_stay_in_the_root_folder() {
 #[test]
 fn every_file_parameter_is_confined() {
     // Parameters whose help speaks of files but that hold content, ids or names.
-    const NO_FILES: [&str; 9] = ["csv", "text", "content", "file", "id", "version", "kind", "name", "part"];
+    const NO_FILES: [&str; 10] = ["csv", "text", "content", "file", "id", "version", "kind", "name", "part", "take"];
     let s = session();
     for tool in tools::entries(&s) {
         for p in tool.params().iter().filter(|p| p.kind == openecraft_api::Kind::Str) {

@@ -132,7 +132,7 @@ rule of the final values, applied one by one, and a stale op is merged where it 
 setting whole (a three-way merge of the values as JSON, by key at any depth); the hash check
 (`ProjectFolder::changed_since_fold`) only tells whether the files changed since the last fold, for the note shown.
 A conflict keeps the files' value and the op that takes the journal's (`Session::replay_conflicts`,
-`Session::take_replayed`); the dialog per property is not built yet. The replay is no undo step: the session's
+`Session::take_replayed`); the dialog per property is built after PR 5c (below). The replay is no undo step: the session's
 history starts with the replayed project, the first fold writes it at once and then drops the replayed segments. A
 run of the command line replays in memory too and, having no journal, writes the folded number and drops the
 segments after its next write. A project restored with unsaved changes (`attach_store_to`) does not replay.
@@ -308,6 +308,27 @@ when an open or a save elsewhere fails, so that it never writes the files beside
 the journal before the tool answers, also without a guest (once per tool call; the editor still does not wait per
 edit). Kept as decided: a fold that keeps foreign files drops the run's changes to them, guests' steps included
 (their lines go to the history), as the editor host does; tools name a project folder, not a folder above it.
+Amended with the dialog per property (after PR 5c, left for later by PR 3, 5b and 5c): a conflict keeps the op of the
+line beside the op that takes its value (`Conflict::line`), so `Conflict::values` gives the files' value and the
+journal's of the property (the values at the JSON paths that differ), also where no op can take it; the rows
+(`openecraft_session::conflicts`: object or device with its page, property, both values, whether it can be taken)
+are shown by the editor in a pane after an opening that replayed with conflicts (`replay_ui`, command
+`replay_conflicts` under File › Project information while they wait): per row the files' value or the journal's,
+all or none, Apply as one step (`Session::take_replayed`, which now keeps the list when an op no longer fits) and
+Later. The command line and the MCP server keep the conflicts of their replay too: the tools `replay_conflicts`
+and `take_replayed` (indices), `open_project` counts them. Still left for later: a refused transaction of a guest
+(PR 5b) reads the files again with only the reason of the host; the host does not send the conflicting values, so
+the dialog does not show it; and conflicts of a guest that takes over and replays the old host's journal are not
+kept for the dialog yet.
+Amended after the review of the dialog: the conflicts of a replay are settled over the project after the whole
+replay (`Report::settle`): each op that takes the journal's value is built over that project, a conflict whose value
+it holds goes, and of the conflicts of one target and property only the last line's stays. Taking several builds
+each op over what the earlier ones put (`Conflict::take`, `conflicts::take_ops`, shared by the editor and the command
+line; an index given twice is taken once), and a row can be taken only while its op fits the project as it is now
+(an edit since says why). The dialog builds its rows once per list and change of the project and caps the whole value
+on hover; it names places, device rows and whole objects in words and a place by its page and position. A command
+line run that keeps the files' values with nothing left to write drops the replayed segments at once, so the next
+opening does not bring the conflicts back.
 
 **PR 6 (S). Benchmark.** Save cost at 500, 2,000 and 5,000 pages before and after; results into
 [storage.md](../../architecture/storage.md#speed-of-the-storage-layer). Done-when 3.

@@ -1569,7 +1569,6 @@ Redline	Redline
 Redundancy	Ridondanza
 Reference drawing (name or id): the page that has it in its coordinates, for the other trade to take in as an external reference	Disegno di riferimento (nome o id): la pagina che lo contiene, nelle sue coordinate, perché l'altro settore lo acquisisca come riferimento esterno
 Reference to another page	Rimando a un'altra pagina
-Region	Regione
 Region {} and structure box {} on page {} overlap without one lying inside the other	La regione {} e il riquadro di struttura {} nella pagina {} si sovrappongono senza che uno sia dentro l'altro
 Region {} on page {} encloses no area	La regione {} nella pagina {} non racchiude alcuna area
 Region {} on page {} has a corner more than {} mm from the origin	La regione {} nella pagina {} ha un vertice a più di {} mm dall'origine
