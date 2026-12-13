@@ -31,7 +31,8 @@ ci-dessous peuvent y être essayées.
   fichiers privé du navigateur, écrit fichier par fichier (un projet qu'une version
   antérieure gardait dans le stockage du navigateur y est déplacé), et téléchargé avec
   *Fichier › Télécharger le projet*. Un dossier de projet (`.oecproj`) ouvert là est copié
-  dans ce système de fichiers et enregistré à chaque modification ; *Fichier › Ouvrir le
+  dans ce système de fichiers et enregistré à chaque modification (*Fichier › Enregistrer* ne
+  télécharge rien pour lui) ; *Fichier › Ouvrir le
   projet* le liste.
   Pour la gestion de versions (git), la version de bureau l'enregistre aussi comme projet
   fractionné (*Fichier › Enregistrer comme projet fractionné…*) : un dossier avec l'index

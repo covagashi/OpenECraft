@@ -712,3 +712,20 @@ fn pages_pasted_into_a_project_of_another_folder_rebase_their_reference_drawings
     assert_ne!(path, "plans/floor.dxf");
     assert!(path.replace('\\', "/").ends_with("a/plans/floor.dxf"), "{path}");
 }
+
+/// A folder of the browser another tab edits is shown read only: the commands a viewer of a
+/// shared project may not run are off for it too.
+#[test]
+fn a_folder_another_tab_edits_runs_no_edits_of_the_project() {
+    let (mut app, _ctx) = app_with_a_view_left();
+    let id = app.session.prj.pages.iter().flat_map(|p| &p.symbols).map(|s| s.id).next().expect("a symbol");
+    app.session.page = app.session.prj.pages.iter().position(|p| p.symbols.iter().any(|s| s.id == id)).unwrap();
+    app.editor.selection = std::collections::BTreeSet::from([id]);
+    let edits = [Cmd::NewTerminalStrip, Cmd::DeleteCompletely];
+    assert!(edits.iter().all(|&cmd| app.cmd_enabled(cmd)));
+    app.browser_read_only = true;
+    for cmd in edits {
+        assert!(!app.cmd_enabled(cmd), "{cmd:?}");
+    }
+    assert!(app.copy_refused(crate::projects::MAIN, None).is_some(), "nothing is copied into it");
+}

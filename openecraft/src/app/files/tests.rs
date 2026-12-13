@@ -764,3 +764,38 @@ fn parts_the_project_refuses_leave_the_database_as_it_was_and_report_the_failure
     assert!(app.parts_db.parts == db, "the database keeps the parts the project has");
     assert!(app.parts_import.as_ref().unwrap().report.outcome.is_err(), "the report tells the failure");
 }
+
+/// The editor with a project folder on a file system of its own (the browser's private one,
+/// here in memory), as a folder kept in the browser is opened.
+fn app_on_own_file_system() -> (App, egui::Context, openecraft_core::fsys::Fs) {
+    let (mut app, ctx) = app();
+    let fs: openecraft_core::fsys::Fs = openecraft_core::fsys::MemoryFs::shared();
+    let manifest = std::path::PathBuf::from("/openecraft/projects/plant-1/plant.oecproj");
+    openecraft_core::store::ProjectFolderStore::create_in(&fs, &manifest, &openecraft_core::sample::demo_project()).unwrap();
+    let loaded = openecraft_core::store::ProjectFolderStore::open_in(&fs, &manifest).unwrap().load().unwrap();
+    app.replace_project_in(Some(fs.clone()), loaded.project, Some(manifest.display().to_string()));
+    assert!(app.session.saves_per_operation() && app.session.on_own_file_system());
+    (app, ctx, fs)
+}
+
+/// Save on a folder kept in the browser downloads nothing: the folder is saved with every change.
+#[test]
+fn save_on_a_folder_kept_in_the_browser_keeps_it_there() {
+    let (mut app, ctx, _fs) = app_on_own_file_system();
+    let file = app.session.file_name.clone();
+    app.save(&ctx, false);
+    assert_eq!(app.session.file_name, file);
+    assert!(app.session.saves_per_operation() && app.session.on_own_file_system());
+    assert!(app.messages.last().is_some_and(|m| m.detail.contains("saved with every change") || m.text.contains("saved with every change")));
+}
+
+/// Saved as a file elsewhere (a download in the browser): the folder kept is no longer the
+/// project's, and a read-only tab is read only no more.
+#[test]
+fn a_folder_kept_in_the_browser_saved_elsewhere_leaves_it() {
+    let (mut app, ctx, _fs) = app_on_own_file_system();
+    app.browser_read_only = true;
+    app.saved(&ctx, Ok(Some(("plant.oecp".into(), 0))));
+    assert!(!app.session.on_own_file_system() && !app.session.saves_per_operation());
+    assert!(!app.browser_read_only && !app.view_only());
+}

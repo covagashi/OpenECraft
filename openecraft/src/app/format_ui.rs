@@ -78,7 +78,7 @@ impl App {
             Target::PropertyDraft(generation) => return self.properties_ui.set_draft_format(*generation, &draft.opened, &draft.text),
             Target::Definition(key) => key,
         };
-        if draft.project == crate::projects::MAIN && self.remote.viewer() {
+        if draft.project == crate::projects::MAIN && self.view_only() {
             return Err(tr("You may only view this project.").into());
         }
         let Some(mut d) = formattable(&self.session.prj).find(|d| d.key == *key && d.format.text == draft.opened).cloned() else {

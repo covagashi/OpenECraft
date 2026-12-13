@@ -54,6 +54,11 @@ impl App {
             self.check_in_project();
             return;
         }
+        // A folder kept in the browser is saved with every change: Save downloads nothing.
+        if !save_as && self.session.on_own_file_system() && self.session.saves_per_operation() {
+            let name = self.session.file_name.clone().unwrap_or_default();
+            return self.notify_ok(ctx, tr_fmt!("{} is kept in the browser and saved with every change.", io::short_name(&name)));
+        }
         // Opened in the browser with a file or folder to write back to.
         if !save_as && self.web_target.is_some() {
             return self.write_back(ctx);
@@ -232,6 +237,13 @@ impl App {
                 self.session.mark_saved();
                 // A project folder takes every change from now on.
                 self.session.attach_store();
+                // Saved elsewhere: the folder kept in the browser is no longer the project's, its lock goes.
+                if self.current == crate::projects::MAIN && !self.session.on_own_file_system() {
+                    self.browser_read_only = false;
+                    if let Some(browser) = &mut self.browser {
+                        browser.close();
+                    }
+                }
                 // Saved as another file (a download in the browser): Save no longer
                 // writes back to the file or folder that was opened.
                 self.web_target = None;
@@ -792,6 +804,10 @@ impl App {
                         app.session.detach_store();
                         app.notify_warning(ctx, tr_fmt!("{} is edited in another tab of the browser: it is shown read only here.", name));
                     } else {
+                        // A copy is saved once the worker made its files.
+                        if let Some(mark) = opened.copied {
+                            app.session.await_disk(mark);
+                        }
                         // The browser has no threads: the journal writes on this one.
                         if let Err(e) = app.session.journal(true) {
                             app.notify_warning(ctx, e);

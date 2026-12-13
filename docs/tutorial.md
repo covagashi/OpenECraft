@@ -28,7 +28,8 @@ panel layout. Most steps below can be tried on it.
   project is kept as a project folder in the browser's private file system, written file by
   file (a project an earlier version kept in the browser storage moves there), and
   downloaded with *File › Download project*. A project folder (`.oecproj`) opened there is
-  copied into that file system and saved on every change; *File › Open project* lists it.
+  copied into that file system and saved on every change (*File › Save* downloads nothing for
+  it); *File › Open project* lists it.
   For version control (git) the desktop version also saves it as a split project
   (*File › Save as split project…*): a folder with the index `<name>.oecp` and one
   small file per page, device and part, so a change touches only the files it concerns.

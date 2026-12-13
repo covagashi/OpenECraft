@@ -428,6 +428,37 @@ autosaved project in a project folder on OPFS and moves the project autosaved in
   on): the folder picker and the copy, the Web Lock between two tabs, the start of a worker per folder, the
   list on File › Open project, the read-only tab, the title while the worker has not confirmed a write.
 
+### As built (the review of the editor's project folders)
+
+- **An undo back to the saved state while a write waits for the worker** is written too: the session
+  skips a write only when the folder holds the state already (the last write, confirmed or not), not
+  when the state is the last one saved; `dirty()` is true while a write waits for its file system, and
+  the status bar says *Saving…* then (`Session::awaiting_disk`).
+- **A folder copied in counts as saved once the worker made its files** (`Opened::copied`,
+  `Session::await_disk`), and its line of the list is written only then, so a folder listed is whole on
+  the disk; a list that could not be read is asked for once more for it, so a copy made before the list
+  answered is listed all the same.
+- **The folder open in the tab, opened again from the list**, is read from its mirror under the lock
+  the tab holds instead of asking a new worker for that lock (which waited for it and opened the folder
+  read only).
+- **Save on a kept folder** downloads nothing (it is saved on every change); a download (*Save as*)
+  leaves the folder: the session drops its file system and journal (`Session::attach_store` without a
+  folder), the worker lets the lock go, and a read-only tab is read only no more.
+- **A read-only tab** runs no edit of the project data a viewer of a shared project may not run (new
+  terminal strip, formats, delete completely, exchange connection ends, rename cable, copying into it):
+  `App::view_only`.
+- **Not changed**: a `.oecproj` picked with a writable handle is copied in too. Before this part the
+  browser opened no `.oecproj` folder (`open_folder_target` reads split projects, `.oecp`, which still
+  write back to their folder); the copy leaves the original as it is, so the upgrade question, which
+  is about keeping the original, is not asked. The list on *File › Open project* is content of that
+  page, as the recent projects are, not a command of its own (left below).
+- **Tests** (natively, the workers on the disk in memory, a worker with the browser's Web Locks between
+  tabs and one slower than the page): the undo written and unsaved until confirmed; the copy saved and
+  listed only after the worker made it; a copy listed although the list failed; the open folder opened
+  again stays editable while another tab still opens it read only; a folder saved elsewhere leaving its
+  journal; Save on a kept folder; the commands of a read-only tab. **Not run in a browser**: all of it,
+  as above, and the *Saving…* of the status bar.
+
 ### Left after the editor's project folders
 
 - **Reopening at the start**: a project of OPFS restored by the autosave keeps its file name but is not
@@ -439,3 +470,6 @@ autosaved project in a project folder on OPFS and moves the project autosaved in
   every step; the desktop does not journal yet.
 - **A worker shared** by the folders of a page instead of one per folder, and the mirror of a folder closed
   dropped from memory.
+- **A read-only tab and the assistant**: the assistant's and the MCP endpoint's commands still change the
+  project of a read-only tab (only the commands of the editor are off there); their changes stay unsaved.
+- **A copy of an older format** is converted in the copy without a note of it (the original stays as it is).

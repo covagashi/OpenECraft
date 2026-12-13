@@ -64,7 +64,7 @@ impl App {
             return Some(tr("The main project is closed: nothing can be copied into it.").to_string());
         }
         let name = self.plain_name(to);
-        if self.remote.viewer() {
+        if self.view_only() {
             return Some(tr_fmt!("You may only view {}: nothing can be copied into it.", name));
         }
         let sh = self.remote.shared.as_ref()?;

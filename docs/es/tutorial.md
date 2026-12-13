@@ -33,7 +33,8 @@ pasos siguientes se pueden probar en él.
   privado del navegador, escrita archivo por archivo (un proyecto que una versión anterior
   guardaba en el almacenamiento del navegador se traslada allí), y se descarga con
   *Archivo › Descargar proyecto*. Una carpeta de proyecto (`.oecproj`) abierta allí se copia
-  en ese sistema de archivos y se guarda con cada cambio; *Archivo › Abrir proyecto* la
+  en ese sistema de archivos y se guarda con cada cambio (*Archivo › Guardar* no descarga nada
+  para ella); *Archivo › Abrir proyecto* la
   lista. Para el control de versiones (git), la versión de
   escritorio lo guarda también como proyecto dividido (*Archivo › Guardar como proyecto
   dividido…*): una carpeta con el índice `<name>.oecp` y un archivo pequeño por página,
