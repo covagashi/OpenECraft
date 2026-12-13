@@ -301,6 +301,7 @@ Coils and contacts	코일 및 접점
 Coils, valves, lamps, heaters and motors	코일, 밸브, 램프, 히터 및 모터
 Collision	충돌
 Column Segment is missing	Segment 열이 없습니다
+Column of the main function	주 기능의 열
 Column {} cannot be changed	열 {}은(는) 변경할 수 없습니다
 Commercial kitchen	업소용 주방
 Commissioning date	시운전 날짜
@@ -718,6 +719,7 @@ Fullest stretch (mm)	가장 많이 찬 구간(mm)
 Function and location	기능 및 위치
 Function category	기능 범주
 Function of the page	페이지 기능
+Function text shown	표시되는 기능 텍스트
 Function, installation site and location	기능, 설치 장소 및 위치
 Functional assignment	기능 할당
 Functional assignment (==)	기능 할당(==)
@@ -1253,6 +1255,7 @@ Not reached	도달하지 못함
 Nothing required	요구 없음
 Number of NC contacts	b접점 수
 Number of NO contacts	a접점 수
+Number of auxiliary functions	보조 기능 수
 Number of changeover contacts	c접점 수
 Number of cores	심선 수
 Number of devices	장치 수

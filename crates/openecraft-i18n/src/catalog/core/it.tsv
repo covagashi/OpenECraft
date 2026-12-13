@@ -315,6 +315,7 @@ Coils and contacts	Bobine e contatti
 Coils, valves, lamps, heaters and motors	Bobine, valvole, lampade, riscaldatori e motori
 Collision	Collisione
 Column Segment is missing	Manca la colonna Segment
+Column of the main function	Colonna della funzione principale
 Column {} cannot be changed	La colonna {} non può essere modificata
 Commercial kitchen	Cucina professionale
 Commissioning date	Data di messa in servizio
@@ -740,6 +741,7 @@ Fullest stretch (mm)	Tratto più pieno (mm)
 Function and location	Funzione e luogo
 Function category	Categoria di funzione
 Function of the page	Funzione della pagina
+Function text shown	Testo funzione mostrato
 Function, installation site and location	Funzione, sito di installazione e luogo
 Functional assignment	Assegnazione funzionale
 Functional assignment (==)	Assegnazione funzionale (==)
@@ -1304,6 +1306,7 @@ Not reached	Non raggiunto
 Nothing required	Nulla di richiesto
 Number of NC contacts	Numero di contatti NC
 Number of NO contacts	Numero di contatti NA
+Number of auxiliary functions	Numero di funzioni ausiliarie
 Number of changeover contacts	Numero di contatti di scambio
 Number of cores	Numero di anime
 Number of devices	Numero di dispositivi

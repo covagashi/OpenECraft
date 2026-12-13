@@ -315,6 +315,7 @@ Coils and contacts	Tekercsek és érintkezők
 Coils, valves, lamps, heaters and motors	Tekercsek, szelepek, jelzőlámpák, fűtőtestek és motorok
 Collision	Ütközés
 Column Segment is missing	Hiányzik a Segment oszlop
+Column of the main function	A fő funkció oszlopa
 Column {} cannot be changed	A(z) {} oszlop nem módosítható
 Commercial kitchen	Közületi konyha
 Commissioning date	Üzembe helyezés dátuma
@@ -740,6 +741,7 @@ Fullest stretch (mm)	Legtelibb szakasz (mm)
 Function and location	Funkció és szerelési hely
 Function category	Funkciókategória
 Function of the page	Az oldal funkciója
+Function text shown	Megjelenített funkciószöveg
 Function, installation site and location	Funkció, telepítési hely és szerelési hely
 Functional assignment	Funkcionális hozzárendelés
 Functional assignment (==)	Funkcionális hozzárendelés (==)
@@ -1304,6 +1306,7 @@ Not reached	Nincs elérve
 Nothing required	Semmi sincs előírva
 Number of NC contacts	Nyitóérintkezők száma
 Number of NO contacts	Záróérintkezők száma
+Number of auxiliary functions	Segédfunkciók száma
 Number of changeover contacts	Váltóérintkezők száma
 Number of cores	Erek száma
 Number of devices	Készülékek száma

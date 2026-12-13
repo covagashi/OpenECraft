@@ -413,6 +413,7 @@ Coils, valves, lamps, heaters and motors	Spulen, Ventile, Leuchten, Heizungen un
 Collecting the connections	Verbindungen werden gesammelt	Collecte des connexions	Reuniendo las conexiones
 Collision	Kollision	Collision	Colisión
 Column Segment is missing	Spalte Segment fehlt	La colonne Segment manque	Falta la columna Segment
+Column of the main function	Spalte der Hauptfunktion	Colonne de la fonction principale	Columna de la función principal
 Column {} cannot be changed	Spalte {} kann nicht geändert werden	La colonne {} ne peut pas être modifiée	La columna {} no se puede cambiar
 Commercial building	Gewerbegebäude	Bâtiment commercial	Edificio comercial
 Commercial kitchen	Gewerbliche Küche	Cuisine professionnelle	Cocina industrial
@@ -882,6 +883,7 @@ Function and location	Funktion und Ort	Fonction et emplacement	Función y ubicac
 Function category	Funktionskategorie	Catégorie de fonction	Categoría de función
 Function designation	Funktionskennzeichen	Désignation de fonction	Designación de función
 Function of the page	Funktion der Seite	Fonction de la page	Función de la página
+Function text shown	Angezeigter Funktionstext	Texte de fonction affiché	Texto de función mostrado
 Function, installation site and location	Funktion, Aufstellungsort und Ort	Fonction, lieu d'installation et emplacement	Función, lugar de instalación y ubicación
 Functional assignment	Funktionale Zuordnung	Affectation fonctionnelle	Asignación funcional
 Functional assignment (==)	Funktionale Zuordnung (==)	Affectation fonctionnelle (==)	Asignación funcional (==)
@@ -1565,6 +1567,7 @@ Nothing required	Nichts gefordert	Rien de requis	Nada requerido
 Nothing to show in this model view	Diese Modellansicht zeigt nichts	Rien à afficher dans cette vue du modèle	Esta vista del modelo no muestra nada
 Number of NC contacts	Anzahl Öffner	Nombre de contacts à ouverture	Número de contactos NC
 Number of NO contacts	Anzahl Schließer	Nombre de contacts à fermeture	Número de contactos NA
+Number of auxiliary functions	Anzahl der Hilfsfunktionen	Nombre de fonctions auxiliaires	Número de funciones auxiliares
 Number of changeover contacts	Anzahl Wechsler	Nombre de contacts inverseurs	Número de contactos conmutados
 Number of cores	Anzahl Adern	Nombre de conducteurs	Número de conductores
 Number of devices	Anzahl Geräte	Nombre d'appareils	Número de equipos

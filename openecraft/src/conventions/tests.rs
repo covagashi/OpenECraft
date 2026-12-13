@@ -377,7 +377,8 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("potentials", &["functions", "model", "netlist", "wirenum"]),
     ("functions", &["model", "parts", "properties", "props", "symbols"]),
     ("item_schemes", &["functions", "item_number", "model", "symbols"]),
-    ("properties", &["block_format", "format_lang", "frame", "functions", "model", "parts", "props", "references", "schema", "sections", "settings", "sizing", "structure", "symbols", "units"]),
+    // text: device.shown_function_text is the function text a page shows (3.20, E6).
+    ("properties", &["block_format", "format_lang", "frame", "functions", "model", "parts", "props", "references", "schema", "sections", "settings", "sizing", "structure", "symbols", "text", "units"]),
     ("settings", &["model", "properties"]),
     ("block_format", &["format_lang", "model", "properties", "schema"]),
     ("schema", &["block_format", "model", "properties", "units"]),

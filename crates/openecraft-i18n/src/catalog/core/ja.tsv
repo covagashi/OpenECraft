@@ -301,6 +301,7 @@ Coils and contacts	コイルと接点
 Coils, valves, lamps, heaters and motors	コイル、バルブ、ランプ、ヒーター、モーター
 Collision	干渉
 Column Segment is missing	列 Segment がありません
+Column of the main function	主機能の列
 Column {} cannot be changed	列 {} は変更できません
 Commercial kitchen	業務用厨房
 Commissioning date	試運転日
@@ -721,6 +722,7 @@ Fullest stretch (mm)	最大充填区間 (mm)
 Function and location	機能と取付場所
 Function category	機能カテゴリ
 Function of the page	ページの機能
+Function text shown	表示される機能テキスト
 Function, installation site and location	機能、設置場所、取付場所
 Functional assignment	機能割り当て
 Functional assignment (==)	機能割り当て (==)
@@ -1268,6 +1270,7 @@ Not reached	未達
 Nothing required	必要値なし
 Number of NC contacts	b接点の数
 Number of NO contacts	a接点の数
+Number of auxiliary functions	補助機能の数
 Number of changeover contacts	c接点の数
 Number of cores	心線数
 Number of devices	デバイス数

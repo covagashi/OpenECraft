@@ -315,6 +315,7 @@ Coils and contacts	Котушки та контакти
 Coils, valves, lamps, heaters and motors	Котушки, клапани, лампи, нагрівачі та двигуни
 Collision	Колізія
 Column Segment is missing	Відсутній стовпець Segment
+Column of the main function	Стовпець головної функції
 Column {} cannot be changed	Стовпець {} не можна змінити
 Commercial kitchen	Професійна кухня
 Commissioning date	Дата введення в експлуатацію
@@ -740,6 +741,7 @@ Fullest stretch (mm)	Найбільш заповнена ділянка (мм)
 Function and location	Функція та розташування
 Function category	Категорія функції
 Function of the page	Функція сторінки
+Function text shown	Показаний текст функції
 Function, installation site and location	Функція, місце встановлення та розташування
 Functional assignment	Функціональна належність
 Functional assignment (==)	Функціональна належність (==)
@@ -1304,6 +1306,7 @@ Not reached	Не досягнуто
 Nothing required	Нічого не потрібно
 Number of NC contacts	Кількість розмикальних контактів
 Number of NO contacts	Кількість замикальних контактів
+Number of auxiliary functions	Кількість допоміжних функцій
 Number of changeover contacts	Кількість перемикальних контактів
 Number of cores	Кількість жил
 Number of devices	Кількість пристроїв

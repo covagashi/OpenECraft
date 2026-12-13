@@ -1900,6 +1900,20 @@ pub fn computed(prj: &Project, obj: &Object, key: &str) -> Option<String> {
                 "device.part_type" => crate::structure::part_type(prj, tag).unwrap_or_default(),
                 "device.main_position" => syms.first().map(|(pi, s)| position(prj, *pi, s)).unwrap_or_default(),
                 "device.functions" => syms.len().to_string(),
+                "device.main_function" => {
+                    let listed = listed_functions(prj, tag);
+                    let (mains, others) = (listed.iter().filter(|f| f.0 == 0).count(), listed.iter().filter(|f| f.0 == 1).count());
+                    let name = listed.first().and_then(|(_, _, s)| prj.symbol(&s.sym)).map(|d| tr(d.name).to_string()).unwrap_or_else(|| "?".into());
+                    match listed.first() {
+                        None => String::new(),
+                        Some(_) if mains == 0 && others > 0 => format!("{name} ×{others}"),
+                        Some(_) if mains == 0 => "(missing main function)".into(),
+                        Some(_) => name,
+                    }
+                }
+                "device.shown_function_text" => listed_functions(prj, tag).first().map(|(_, pi, s)| crate::text::function_text(prj, *pi, s).replace('\n', " ")).unwrap_or_default(),
+                "device.main_reference" => listed_functions(prj, tag).first().map(|(_, pi, s)| crate::frame::reference(prj, *pi, s.pos)).unwrap_or_default(),
+                "device.aux_functions" => listed_functions(prj, tag).iter().filter(|f| f.0 == 2).count().to_string(),
                 "device.definition" => function_def(prj, obj).map(|f| f.title()).unwrap_or_default(),
                 "device.parts" => join(dev.map(|d| d.parts.iter().map(|r| r.number.as_str()).collect()).unwrap_or_default()),
                 "device.type_numbers" => join(parts.iter().map(|(p, _)| p.type_number.as_str()).collect()),
@@ -1955,6 +1969,32 @@ pub fn computed(prj: &Project, obj: &Object, key: &str) -> Option<String> {
         }
         Object::Part(_) | Object::Derived(..) => None,
     }
+}
+
+/// The functions of a device the device list counts, as the project index sorts them (rank, page, symbol):
+/// rank 0 main functions, 1 PLC, terminal, plug and connection functions, 2 auxiliary functions, 3 overview
+/// functions; on schematic and overview pages, an overview page's other symbols and device boxes left out.
+fn listed_functions<'a>(prj: &'a Project, tag: &str) -> Vec<(u8, usize, &'a SymbolInst)> {
+    let mut v: Vec<(u8, usize, &SymbolInst)> = Vec::new();
+    for (pi, pg) in prj.pages.iter().enumerate().filter(|(_, p)| matches!(p.kind, PageKind::Schematic | PageKind::Overview)) {
+        for s in pg.symbols.iter().filter(|s| s.tag == tag && !tag.is_empty()) {
+            let Some(d) = prj.symbol(&s.sym) else { continue };
+            if pg.kind == PageKind::Overview && d.func != Func::Overview {
+                continue;
+            }
+            let rank = match d.func {
+                Func::Main { .. } if s.box_role != DeviceBoxRole::Device => continue,
+                Func::Main { .. } => 0,
+                Func::Plc | Func::Terminal | Func::Plug(_) | Func::Connection => 1,
+                Func::Aux(_) | Func::Auxiliary => 2,
+                Func::Overview => 3,
+                _ => continue,
+            };
+            v.push((rank, pi, s));
+        }
+    }
+    v.sort_by_key(|f| f.0);
+    v
 }
 
 fn position(prj: &Project, page_i: usize, s: &SymbolInst) -> String {

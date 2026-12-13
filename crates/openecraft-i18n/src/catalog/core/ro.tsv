@@ -315,6 +315,7 @@ Coils and contacts	Bobine și contacte
 Coils, valves, lamps, heaters and motors	Bobine, supape, lămpi, încălzitoare și motoare
 Collision	Coliziune
 Column Segment is missing	Lipsește coloana Segment
+Column of the main function	Coloana funcției principale
 Column {} cannot be changed	Coloana {} nu poate fi modificată
 Commercial kitchen	Bucătărie profesională
 Commissioning date	Data punerii în funcțiune
@@ -740,6 +741,7 @@ Fullest stretch (mm)	Porțiunea cea mai plină (mm)
 Function and location	Funcție și loc de montare
 Function category	Categorie de funcție
 Function of the page	Funcția paginii
+Function text shown	Text de funcție afișat
 Function, installation site and location	Funcție, amplasament și loc de montare
 Functional assignment	Alocare funcțională
 Functional assignment (==)	Alocare funcțională (==)
@@ -1304,6 +1306,7 @@ Not reached	Neatins
 Nothing required	Nimic necesar
 Number of NC contacts	Număr de contacte NÎ
 Number of NO contacts	Număr de contacte ND
+Number of auxiliary functions	Număr de funcții auxiliare
 Number of changeover contacts	Număr de contacte comutatoare
 Number of cores	Număr de fire
 Number of devices	Număr de dispozitive

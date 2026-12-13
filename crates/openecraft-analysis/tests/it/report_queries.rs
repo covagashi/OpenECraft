@@ -855,3 +855,24 @@ fn a_net_definition_follows_the_netlist() {
     assert_eq!(*after, run(&prj, &an, &prj.forms.report_defs[5]).unwrap());
     assert!(an.reports_undeclared().is_empty());
 }
+
+#[test]
+fn the_derived_device_properties_are_what_the_device_list_shows() {
+    use openecraft_core::properties::Object;
+    use openecraft_core::properties::get;
+    let keys = ["device.main_function", "device.shown_function_text", "device.main_reference", "device.aux_functions"];
+    let mut compared = 0;
+    for ex in openecraft_core::sample::EXAMPLES {
+        let prj = (ex.build)();
+        let an = openecraft_analysis::builtin_analysis(&prj);
+        let t = openecraft_analysis::reports::device_list_in(&prj, &an, &openecraft_core::tables::ViewUnits::new());
+        // The first row of a device holds its own values; the further ones (one per part) leave them empty.
+        for row in t.rows.iter().filter(|r| !r[1].is_empty()) {
+            let dev = Object::Device(row[0].clone());
+            let derived: Vec<String> = keys.iter().map(|k| get(&prj, &dev, k)).collect();
+            assert_eq!(derived, row[1..5].to_vec(), "{}: {}", ex.key, row[0]);
+            compared += 1;
+        }
+    }
+    assert!(compared > 50, "{compared}");
+}
