@@ -64,6 +64,7 @@ impl Node {
     pub fn key(self) -> &'static str {
         match self {
             Node::WireNumbering => "wire_numbering",
+            Node::DeviceTags => "device_tags",
             Node::CrossReferences => "cross_references",
             Node::Wires => "wire_crossings",
             Node::Checks => "checks",
