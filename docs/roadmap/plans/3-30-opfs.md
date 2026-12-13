@@ -261,6 +261,22 @@ autosaved project in a project folder on OPFS and moves the project autosaved in
   folder newer than the store copy, a copy not taken, a stopped worker on a save and between saves, the
   unlock, the load's longer wait, a tab without the lock reading the folder.
 
+- **Second review of this part**: a copy is told newer only when it holds a change. The autosave keeps the
+  generation of the project a copy beside the folder holds (`Prj::generation`: restored, written to
+  IndexedDB, or made by the worker); eframe's save every 30 seconds and the close write nothing to IndexedDB
+  while it is unchanged, and a save of the folder that changed nothing does not write `folder`, so an idle
+  tab (with the lock or without) never outranks the edits another tab kept since. A session is the newest
+  copy only when the folder was read (open, or read without its lock) or it came from IndexedDB's copy not
+  marked `folder`: a folder that failed before it was read (its load refused, a worker that stopped, a wait
+  that ran out) keeps the last word, so the start-up project and its edits are written to IndexedDB marked
+  `folder` and never written over the folder's project. `store` is written after the project and only when
+  that write succeeded (`Store::store_after`), so a write refused by the quota leaves no older copy marked
+  newer. `io::install_ids` (`openecraft-panes`), which the web editor's `main.rs` calls, installs the
+  page's clock and random numbers for `uuid`: the review's report that nothing calls `uuid::set_source` was
+  wrong. Tests: a folder refused at its load, then a save, an edit and the close, then a start that reads it;
+  an idle tab with the lock and one without, each beside the edits of the other; the store's conditional
+  write with a value that cannot be written.
+
 ### Left for the next part of slice 3
 
 - **Times of the snapshot**: the worker sends `File.lastModified` with each file, a `MemoryFs` method sets

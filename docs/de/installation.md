@@ -260,7 +260,8 @@ Browsers (OPFS), das der Worker `opfs.js` Datei für Datei schreibt; ein Projekt
 frühere Version in IndexedDB hielt, zieht einmal dorthin um. Ein zweiter Tab des Editors
 beginnt mit dem Projekt des Ordners und hält seine Sicherungen, wie ein Browser ohne
 dieses Dateisystem oder ohne Verschieben seiner Dateien, in IndexedDB; der nächste Start
-stellt die zuletzt gesicherte Kopie wieder her.
+stellt die zuletzt geänderte Kopie wieder her, und ein Ordner, den die Seite nicht lesen
+konnte, behält sein Projekt.
 
 ### Impressum eines Web-Editors
 

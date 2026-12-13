@@ -515,3 +515,102 @@ fn the_project_written_on_closing_wins_over_the_folder_at_the_next_start() {
     let (_, next) = restored(&store, &disk);
     assert_eq!(next.prj.info.name, "closed");
 }
+
+#[test]
+fn a_tab_whose_folder_failed_before_it_was_read_never_outranks_the_folder() {
+    let store = store("unread-folder");
+    let disk = std::sync::Arc::new(openecraft_core::fsys::MemoryFs::new());
+    let (mut owner, mut session) = restored(&store, &disk);
+    edit(&mut session, "real");
+    owner.save(&session, &PartsDb::default());
+    owner.poll(&mut session, &mut PartsDb::default());
+    owner.finish();
+    // The next start cannot read the folder: it shows the start-up project and saves it
+    // every 30 seconds, then the user edits it, and closes.
+    let worker = folder::disk::Disk { unreadable: Some("the access handles are still open".into()), ..folder::disk::Disk::new(&disk) };
+    let mut failed = with_disk(&store, worker);
+    let mut start = Session::new(named("start"), None);
+    arrive(&mut failed, &mut start);
+    assert_eq!(start.prj.info.name, "start");
+    failed.save(&start, &PartsDb::default());
+    failed.poll(&mut start, &mut PartsDb::default());
+    edit(&mut start, "scratch");
+    failed.save(&start, &PartsDb::default());
+    failed.finish();
+    let mut closing = crate::shutdown::Shutdown::start(&mut failed, &start, &PartsDb::default(), &Default::default(), &egui::Context::default());
+    while !closing.poll() {
+        std::thread::yield_now();
+    }
+    // The folder's project stays and is not written over.
+    let (mut next, mut session) = restored(&store, &disk);
+    assert_eq!(session.prj.info.name, "real");
+    next.save(&session, &PartsDb::default());
+    next.poll(&mut session, &mut PartsDb::default());
+    next.finish();
+    let (_, again) = restored(&store, &disk);
+    assert_eq!(again.prj.info.name, "real");
+}
+
+#[test]
+fn a_save_that_changed_nothing_does_not_outrank_the_edits_of_another_tab() {
+    let store = store("idle-owner");
+    let disk = std::sync::Arc::new(openecraft_core::fsys::MemoryFs::new());
+    let ctx = egui::Context::default();
+    let (mut owner, mut session) = restored(&store, &disk);
+    edit(&mut session, "kept");
+    owner.save(&session, &PartsDb::default());
+    owner.poll(&mut session, &mut PartsDb::default());
+    // A second tab reads the folder's project and edits it; the first tab sits idle but
+    // saves every 30 seconds, and both close.
+    let mut other = with_folder(&store, &disk, false);
+    let mut theirs = Session::new(named("start"), None);
+    arrive(&mut other, &mut theirs);
+    edit(&mut theirs, "an hour of edits");
+    other.save(&theirs, &PartsDb::default());
+    other.finish();
+    owner.save(&session, &PartsDb::default());
+    owner.poll(&mut session, &mut PartsDb::default());
+    owner.finish();
+    // The second tab's idle saves do not write its copy again either.
+    other.save(&theirs, &PartsDb::default());
+    other.finish();
+    let mut closing = crate::shutdown::Shutdown::start(&mut owner, &session, &PartsDb::default(), &Default::default(), &ctx);
+    while !closing.poll() {
+        std::thread::yield_now();
+    }
+    let (mut next, mut session) = restored(&store, &disk);
+    assert_eq!(session.prj.info.name, "an hour of edits");
+    next.save(&session, &PartsDb::default());
+    next.poll(&mut session, &mut PartsDb::default());
+    next.finish();
+    let (_, again) = restored(&store, &disk);
+    assert_eq!(again.prj.info.name, "an hour of edits");
+}
+
+#[test]
+fn an_idle_tab_without_the_lock_does_not_outrank_the_later_edits_of_the_folder() {
+    let store = store("idle-other");
+    let disk = std::sync::Arc::new(openecraft_core::fsys::MemoryFs::new());
+    let (mut owner, mut session) = restored(&store, &disk);
+    edit(&mut session, "first");
+    owner.save(&session, &PartsDb::default());
+    owner.poll(&mut session, &mut PartsDb::default());
+    let mut other = with_folder(&store, &disk, false);
+    let mut theirs = Session::new(named("start"), None);
+    arrive(&mut other, &mut theirs);
+    other.save(&theirs, &PartsDb::default());
+    other.finish();
+    edit(&mut session, "later");
+    owner.save(&session, &PartsDb::default());
+    owner.poll(&mut session, &mut PartsDb::default());
+    owner.finish();
+    // The idle tab saves again and closes.
+    other.save(&theirs, &PartsDb::default());
+    other.finish();
+    let mut closing = crate::shutdown::Shutdown::start(&mut other, &theirs, &PartsDb::default(), &Default::default(), &egui::Context::default());
+    while !closing.poll() {
+        std::thread::yield_now();
+    }
+    let (_, next) = restored(&store, &disk);
+    assert_eq!(next.prj.info.name, "later");
+}

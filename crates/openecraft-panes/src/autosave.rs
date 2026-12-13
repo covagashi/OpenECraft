@@ -19,12 +19,28 @@ const WHERE: &str = "project_where";
 const IN_STORE: &[u8] = b"store";
 const IN_FOLDER: &[u8] = b"folder";
 
-/// Writes the packed project to `store` and, `beside_folder` (the browser's private file
-/// system), that it is the newer copy.
-pub(crate) fn store_project(store: &Store, packed: Vec<u8>, beside_folder: bool) {
+/// What a copy of the project written to the store tells of itself.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Mark {
+    /// No folder of the private file system beside the store (the desktop).
+    Alone,
+    /// Newer than the folder's: changes of a project read from the newest copy.
+    Newer,
+    /// Not newer than the folder's: the folder was never read and the session did not come
+    /// from the newest copy (the start-up project, an older copy of the store).
+    Older,
+}
+
+/// Writes the packed project to `store` and, beside a folder (the browser's private file
+/// system), whether it is the newer copy: [`Mark::Newer`] only once the project is written,
+/// so that an older copy left in the store is never told newer.
+pub(crate) fn store_project(store: &Store, packed: Vec<u8>, mark: Mark) {
+    if mark == Mark::Older {
+        store.store(WHERE, IN_FOLDER.to_vec());
+    }
     store.store(PROJECT, packed);
-    if beside_folder {
-        store.store(WHERE, IN_STORE.to_vec());
+    if mark == Mark::Newer {
+        store.store_after(WHERE, IN_STORE.to_vec(), PROJECT);
     }
 }
 
@@ -63,7 +79,19 @@ pub struct Autosave {
     awaiting_where: bool,
     /// The store's copy is newer than the folder's ([`IN_STORE`]).
     store_newer: bool,
-    /// A save went to the folder: [`IN_FOLDER`] is written once the worker made it.
+    /// The folder's copy is newer than the store's ([`IN_FOLDER`]).
+    folder_newer: bool,
+    /// The session came from the newest copy, or the folder was read: only then are its
+    /// changes newer than the folder's ([`Mark`]).
+    newest: bool,
+    /// The generation (`Prj::generation`) of the project a copy beside the folder holds
+    /// (restored, written to the store, made by the worker): written again only once it
+    /// changed, so that a tab that changed nothing never outranks the copy of another.
+    kept: Option<u64>,
+    /// The generation of the last save to the folder, kept once the worker made it.
+    to_folder: Option<u64>,
+    /// The last save to the folder changed the project: [`IN_FOLDER`] is written once the
+    /// worker made it.
     mark_folder: bool,
     /// The project moved from the store into the folder: told once ([`Autosave::take_moved`]).
     moved: bool,
@@ -71,9 +99,24 @@ pub struct Autosave {
 
 impl Autosave {
     /// Transfers the outstanding write to the closing worker; never joins on the UI. The last
-    /// value: the project is kept beside a folder of the private file system ([`store_project`]).
-    pub fn closing(&mut self) -> (Option<std::thread::JoinHandle<()>>, Store, bool, bool) {
-        (self.writing.take(), self.store.clone(), !self.awaiting_project && self.awaiting_parts.is_none(), self.folder.is_some())
+    /// value: how the project of `session` is written ([`store_project`]); none: a copy beside
+    /// the folder of the private file system holds it already.
+    pub fn closing(&mut self, session: &Session) -> (Option<std::thread::JoinHandle<()>>, Store, bool, Option<Mark>) {
+        (self.writing.take(), self.store.clone(), !self.awaiting_project && self.awaiting_parts.is_none(), self.mark(session))
+    }
+
+    /// How a copy of `session` written to the store tells of itself; none: beside the folder
+    /// a copy of it is kept already.
+    fn mark(&self, session: &Session) -> Option<Mark> {
+        if self.folder.is_none() {
+            Some(Mark::Alone)
+        } else if self.kept == Some(session.prj.generation()) {
+            None
+        } else if self.newest {
+            Some(Mark::Newer)
+        } else {
+            Some(Mark::Older)
+        }
     }
 
     /// Starts reading the stored project and parts database (`parts`: the database the
@@ -98,6 +141,10 @@ impl Autosave {
             moved: false,
             awaiting_where: true,
             store_newer: false,
+            folder_newer: false,
+            newest: false,
+            kept: None,
+            to_folder: None,
             mark_folder: false,
         }
     }
@@ -132,6 +179,7 @@ impl Autosave {
                 WHERE => {
                     self.awaiting_where = false;
                     self.store_newer = value.as_deref() == Some(IN_STORE);
+                    self.folder_newer = value.as_deref() == Some(IN_FOLDER);
                 }
                 PARTS => {
                     let start = self.awaiting_parts.take();
@@ -157,9 +205,11 @@ impl Autosave {
             self.moving = None;
             self.moved = tell;
         }
-        if self.mark_folder && written {
-            self.store.store(WHERE, IN_FOLDER.to_vec());
-            self.mark_folder = false;
+        if let Some(generation) = self.to_folder.filter(|_| written) {
+            if self.mark_folder {
+                self.store.store(WHERE, IN_FOLDER.to_vec());
+            }
+            (self.kept, self.to_folder, self.mark_folder) = (Some(generation), None, false);
         }
         if waiting && !self.awaiting_project && self.awaiting_parts.is_none() {
             // An undo step only when a part gets linked, as before; nothing to link: nothing is written (an edit still
@@ -182,6 +232,12 @@ impl Autosave {
         let mut replaced = false;
         let waited = std::mem::take(&mut self.awaiting_project);
         let in_folder = self.folder.as_ref().and_then(folder::Folder::project);
+        // A folder that failed before it was read may hold a newer project than any other copy.
+        let folder_read = self.folder.as_ref().is_some_and(folder::Folder::read);
+        // The start-up project (or the user's edits of it) is the newest when the folder was read.
+        if waited {
+            self.newest = folder_read;
+        }
         let stored = value.filter(|v| !v.is_empty()).map(|v| openecraft_core::archive::unpack(&String::from_utf8_lossy(&v)));
         // The store's copy is the newer one when it was written last (a tab without the folder,
         // a folder that failed, the close) or the folder holds none.
@@ -201,6 +257,8 @@ impl Autosave {
             self.foreign_copy = false;
             self.started(session);
             replaced = true;
+            self.newest = folder_read || (from_store && !self.folder_newer);
+            self.kept = Some(session.prj.generation());
             if self.in_folder() && store_readable {
                 // The copy of the store moves into the folder (told when it is an earlier
                 // version's, the folder holding none); one older than the folder's is let go.
@@ -229,11 +287,15 @@ impl Autosave {
         if project.is_some() {
             self.handed = Some(session.history.state());
         }
+        let generation = session.prj.generation();
         // The folder of the private file system takes the project; one that fails leaves it to the store.
         let project = match (project, &mut self.folder) {
             (Some(prj), Some(folder)) if folder.is_open() => match folder.save(&prj) {
                 Ok(()) => {
-                    self.mark_folder = true;
+                    // A save that changed nothing (eframe saves every 30 seconds) does not tell the
+                    // folder newer than a copy another tab kept in the store meanwhile.
+                    self.mark_folder |= self.kept != Some(generation) || self.moving.is_some();
+                    self.to_folder = Some(generation);
                     None
                 }
                 Err(e) => {
@@ -243,16 +305,18 @@ impl Autosave {
             },
             (project, _) => project,
         };
-        // A copy in the store beside the folder is the newer one from now on.
-        let beside_folder = self.folder.is_some() && project.is_some();
-        if beside_folder {
-            self.mark_folder = false;
+        // Beside the folder the store takes a copy only once it changed.
+        let mark = project.as_ref().and_then(|_| self.mark(session));
+        let project = project.filter(|_| mark.is_some());
+        if project.is_some() && self.folder.is_some() {
+            (self.kept, self.to_folder, self.mark_folder) = (Some(generation), None, false);
         }
+        let mark = mark.unwrap_or(Mark::Alone);
         let parts = self.awaiting_parts.is_none().then(|| parts.clone());
         let store = self.store.clone();
         let write = move || {
             if let Some(prj) = project {
-                store_project(&store, openecraft_core::archive::pack(&prj).into_bytes(), beside_folder);
+                store_project(&store, openecraft_core::archive::pack(&prj).into_bytes(), mark);
             }
             if let Some(parts) = parts {
                 store.store(PARTS, parts.to_json().into_bytes());

@@ -979,7 +979,8 @@ pub type Stored = (String, Option<Vec<u8>>);
 
 #[derive(Default)]
 struct StoreQueue {
-    pending: Vec<(String, Vec<u8>)>,
+    /// Values to write, each with the key whose last write must have succeeded first.
+    pending: Vec<(String, Vec<u8>, Option<String>)>,
     writing: bool,
     /// Result of the last write (it fails e.g. without IndexedDB in a private window).
     last_ok: Option<bool>,
@@ -1040,9 +1041,20 @@ impl Store {
 
     /// Writes `value` under `key` (in the background in the browser).
     pub fn store(&self, key: &str, value: Vec<u8>) {
+        self.queue_write(key, value, None);
+    }
+
+    /// Writes `value` under `key` once the value before it of `after` is written; not at
+    /// all when that write failed (the quota): a mark that names a copy is never left
+    /// beside an older copy.
+    pub fn store_after(&self, key: &str, value: Vec<u8>, after: &str) {
+        self.queue_write(key, value, Some(after.to_string()));
+    }
+
+    fn queue_write(&self, key: &str, value: Vec<u8>, after: Option<String>) {
         let Ok(mut q) = self.queue.lock() else { return };
-        q.pending.retain(|(k, _)| k != key);
-        q.pending.push((key.to_string(), value));
+        q.pending.retain(|(k, _, _)| k != key);
+        q.pending.push((key.to_string(), value, after));
         if q.writing {
             return;
         }
@@ -1069,13 +1081,19 @@ impl Store {
         self.queue.lock().is_ok_and(|q| !q.writing && q.pending.is_empty() && q.stored.iter().any(|k| k == key))
     }
 
+    /// The next value to write; one whose `after` failed is dropped.
     fn next_pending(&self) -> Option<(String, Vec<u8>)> {
         let mut q = self.queue.lock().ok()?;
-        if q.pending.is_empty() {
-            q.writing = false;
-            return None;
+        loop {
+            if q.pending.is_empty() {
+                q.writing = false;
+                return None;
+            }
+            let (key, value, after) = q.pending.remove(0);
+            if after.is_none_or(|after| q.stored.contains(&after)) {
+                return Some((key, value));
+            }
         }
-        Some(q.pending.remove(0))
     }
 
     fn written(&self, key: &str, ok: bool) {

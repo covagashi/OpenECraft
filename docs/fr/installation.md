@@ -264,7 +264,8 @@ le système de fichiers privé du navigateur (OPFS), que le worker `opfs.js` éc
 par fichier ; un projet qu'une version antérieure gardait dans IndexedDB y est déplacé une
 fois. Un deuxième onglet de l'éditeur commence avec le projet du dossier et, comme un
 navigateur sans ce système de fichiers ou qui ne sait pas déplacer ses fichiers, garde ses
-sauvegardes dans IndexedDB ; le démarrage suivant restaure la copie sauvegardée en dernier.
+sauvegardes dans IndexedDB ; le démarrage suivant restaure la copie modifiée en dernier, et un
+dossier que la page n'a pas pu lire garde son projet.
 
 ### Mentions légales d'un éditeur web
 

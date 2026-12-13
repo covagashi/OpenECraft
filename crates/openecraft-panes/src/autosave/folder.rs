@@ -194,6 +194,11 @@ impl Folder {
         self.state == State::Open
     }
 
+    /// The folder is in the mirror, with its lock or without: whether it holds a project is known.
+    pub fn read(&self) -> bool {
+        self.is_open() || self.state == State::Elsewhere { loaded: true }
+    }
+
     /// Why the folder could not be read or written.
     pub fn failure(&self) -> Option<String> {
         match &self.state {
@@ -210,8 +215,7 @@ impl Folder {
     /// not read or holds none yet.
     pub fn project(&self) -> Option<Result<Project, String>> {
         let fs = self.fs();
-        let readable = self.is_open() || self.state == State::Elsewhere { loaded: true };
-        let read = (readable && fs.is_file(Path::new(MANIFEST))).then(|| ProjectFolderStore::open_in(&fs, Path::new(MANIFEST)).and_then(|store| store.load()).map(|loaded| loaded.project))?;
+        let read = (self.read() && fs.is_file(Path::new(MANIFEST))).then(|| ProjectFolderStore::open_in(&fs, Path::new(MANIFEST)).and_then(|store| store.load()).map(|loaded| loaded.project))?;
         if read.is_ok() {
             self.seen.set(Some(self.mirror.id()));
         }

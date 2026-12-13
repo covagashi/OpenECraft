@@ -77,6 +77,26 @@ fn the_store_keeps_values_by_key() {
 }
 
 #[test]
+fn a_value_stored_after_another_is_written_only_when_that_one_was() {
+    let dir = std::env::temp_dir().join(format!("openecraft-ui-store-after-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let store = Store::at(dir.display().to_string());
+    let ctx = egui::Context::default();
+    store.store("where", b"old".to_vec());
+    // The project cannot be written (the quota): the mark that names it newer is not either.
+    std::fs::create_dir_all(dir.join("project").join("blocked")).unwrap();
+    store.store("project", b"new".to_vec());
+    store.store_after("where", b"new".to_vec(), "project");
+    store.load(&ctx, "where");
+    assert_eq!(store.poll(), Some(("where".into(), Some(b"old".to_vec()))));
+    std::fs::remove_dir_all(dir.join("project")).unwrap();
+    store.store("project", b"new".to_vec());
+    store.store_after("where", b"new".to_vec(), "project");
+    store.load(&ctx, "where");
+    assert_eq!(store.poll(), Some(("where".into(), Some(b"new".to_vec()))));
+}
+
+#[test]
 fn the_print_script_goes_before_the_end_of_the_body() {
     let html = with_print_script("<html><body><p>x</p></body></html>");
     assert!(html.contains("window.print()"));
