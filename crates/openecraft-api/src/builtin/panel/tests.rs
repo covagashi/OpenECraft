@@ -488,5 +488,6 @@ fn enclosure_weight_gives_the_figure_of_the_analysis_and_stores_it_when_asked() 
     let written = run(&mut s, "enclosure_weight", json!({ "enclosure": name, "write": true })).unwrap();
     assert_eq!(written[0]["stored"], written[0]["total"]);
     assert_eq!(s.project().unwrap().layout.enclosures[0].total_weight, Some(expected));
-    assert!(run(&mut s, "enclosure_weight", json!({ "enclosure": "+NONE" })).is_err());
+    let unknown = run(&mut s, "enclosure_weight", json!({ "enclosure": "+NONE" })).unwrap_err();
+    assert_eq!(crate::kind_of(&unknown), crate::ErrorKind::NotFound);
 }

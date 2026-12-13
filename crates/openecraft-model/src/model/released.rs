@@ -89,7 +89,7 @@ impl Refusal {
     /// The message of this refusal, which the host and the session take back with [`take`] to find the
     /// pages. Commands return their errors as texts; this is how the text keeps its type.
     pub fn refuse(self) -> String {
-        let message = self.message();
+        let message = openecraft_base::error_kind::coded(openecraft_base::error_kind::ErrorKind::Locked, self.message());
         LAST.with(|l| *l.borrow_mut() = Some((message.clone(), self)));
         message
     }

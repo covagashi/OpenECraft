@@ -198,6 +198,7 @@ By cross-section (thickest first)	断面積順 (太いものから)
 By device	デバイス順
 By position (top left first)	位置順 (左上から)
 By wire number	電線番号順
+CH (Switzerland)	CH (スイス)
 CPU	CPU
 Cable connection diagram	ケーブル接続図
 Cable definition on page {} refers to the unknown cable {}	ページ {} のケーブル定義が不明なケーブル {} を参照しています
@@ -396,6 +397,7 @@ Cover sheet, single-line overview, schematic pages, bill of materials, enclosure
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	表紙、目次、機能と取付場所付きの回路図ページ、デバイスリスト、部品表、端子図、ケーブル図
 Create projects	プロジェクトの作成
 Creation date	作成日
+Cross reference display	相互参照の表示
 Cross-section of the motor circuit	モーター回路の断面積
 Cross-section {} carries {} A, less than the {} A of {}	断面積 {0} の許容電流は {1} A で、{3} の {2} A より小さくなっています
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	ページ {} の交差がその接続線と合いません：4方向すべてに接続線が必要で、その位置に接続点があってはなりません
@@ -493,6 +495,7 @@ Digital output module	デジタル出力モジュール
 Dimmer (installation)	調光器 (屋内配線)
 Diodes and LEDs	ダイオードと LED
 Directional valve	方向切換弁
+Directions of interruption points	中断ポイントの方向
 Disconnect switch 3-pole (NFPA)	断路器 3 極 (NFPA)
 Disconnect terminal	断路端子
 Disconnection (s)	遮断時間 (s)
@@ -917,7 +920,11 @@ Internal	内部
 Internal target	内部ターゲット
 International foot	フィート
 Interruption direction	中断方向
+Interruption point '{}' comes from page {}, where no point of its name goes out	中断ポイント '{}' はページ {} から来ていますが、そこに同じ名前の出力ポイントがありません
+Interruption point '{}' goes on at page {}, where no point of its name comes in	中断ポイント '{}' はページ {} に続きますが、そこに同じ名前の入力ポイントがありません
 Interruption point '{}' has no counterpart	中断ポイント '{}' に対応する相手がありません
+Interruption point '{}' is set to incoming, but no earlier page has a point of its name	中断ポイント '{}' は入力に設定されていますが、前のページに同じ名前のポイントがありません
+Interruption point '{}' is set to outgoing, but no later page has a point of its name	中断ポイント '{}' は出力に設定されていますが、後のページに同じ名前のポイントがありません
 Invalid bend {}	無効な曲げ {}
 Invalid configuration: {}	無効な構成: {}
 Invalid feedback: {}	無効なフィードバック: {}
@@ -1156,6 +1163,7 @@ Mounting site	取付位置
 Mounting type	固定方法
 Multi-line text	複数行テキスト
 N terminal	N 端子
+N terminal, square (CH)	角形 N 端子 (CH)
 NC contact (NFPA)	b接点 (NFPA)
 NC contact K (GOST)	b接点 K (GOST)
 NC contact KA (GB)	b接点 KA (GB)
@@ -1197,6 +1205,7 @@ Neutral conductors must be light blue (IEC 60204-1, 13.2.3)	中性線は水色�
 New own item of the visual inspection	目視点検の新しい独自項目
 Nibbling	ニブリング
 No blind is \"{}\": {}	ブラインド \"{}\" はありません: {}
+No connection between {} and {}	{} と {} の間に接続がありません
 No connection {}	接続 {} はありません
 No core {} on cable {}	ケーブル {1} に心線 {0} がありません
 No devices to add to the single-line diagram	単線結線図に追加するデバイスはありません
@@ -1216,6 +1225,7 @@ No page or page item with id {}	ID {} のページまたはページアイテム
 No pin {} on plug {}	プラグ {1} にピン {0} がありません
 No plugs	プラグがありません
 No reference drawing {} on the page	ページに参照図面 {} はありません
+No report block at or below {}	{} 以下にレポートブロックがありません
 No room has luminaires or asks for light	照明器具または求められる光のある部屋がありません
 No routed wire, cable or tube {}	配線済みの電線、ケーブル、チューブ {} はありません
 No segment template named {}	{} という名前のセグメントテンプレートはありません
@@ -1235,7 +1245,6 @@ Not a DXF file (binary DXF is not supported)	DXF ファイルではありませ�
 Not a PDF file	PDF ファイルではありません
 Not a change request file: the column \"Number\" is missing	変更依頼ファイルではありません: 列 \"Number\" がありません
 Not a change request file: {}	変更依頼ファイルではありません: {}
-Not a check scheme: {}	チェックスキームではありません: {}
 Not a number: {}	数値ではありません: {}
 Not a packed project	パックされたプロジェクトではありません
 Not a project database: {}	プロジェクトデータベースではありません: {}
@@ -1345,6 +1354,7 @@ PDM	PDM
 PDM documents and metadata (JSON)	PDM ドキュメントとメタデータ (JSON)
 PE	PE
 PE terminal	PE 端子
+PE terminal, square (CH)	角形 PE 端子 (CH)
 PFHd	PFHd
 PFHd (1/h)	PFHd (1/h)
 PLC analog input	PLC アナログ入力
@@ -1379,6 +1389,7 @@ Page designation	ページ識別子
 Page designation (=A1+CAB1&EFS)	ページ識別子 (=A1+CAB1&EFS)
 Page name	ページ名
 Page number	ページ番号
+Page numbers used more than once	複数回使用されているページ番号
 Page order	ページ順序
 Page property of the property database (by key)	プロパティデータベースのページプロパティ (キーで指定)
 Page structure (=A1+CAB1)	ページ構造 (=A1+CAB1)
@@ -1992,7 +2003,6 @@ Tanks	タンク
 Tap	タップ
 Tapped hole	タップ穴
 Tapping	タップ加工
-Target	接続先
 Task area {}	作業領域 {}
 Task areas	作業領域
 Task areas that do not reach their values: {}	値に達していない作業領域: {}
@@ -2019,6 +2029,7 @@ Terminal parts	端末部品
 Terminal strip data of {} without terminals	端子のない {} の端子台データ
 Terminal strip overview	端子台概要
 Terminal strips and PLC addresses	端子台と PLC アドレス
+Terminal, square (CH)	角形端子 (CH)
 Termination (from)	端末処理（始点）
 Termination (to)	端末処理（終点）
 Text file	テキストファイル
@@ -2109,6 +2120,7 @@ The project does not open: {}	プロジェクトを開けません: {}
 The project folder holds a backup of {}: {}	プロジェクト フォルダーに {} のバックアップがあります: {}
 The project folder is too large for the daily backup (more than {} MB)	プロジェクトフォルダーが大きすぎるため、日次バックアップを作成できません（{} MB を超えています）
 The project has no panel layout	プロジェクトに盤レイアウトがありません
+The project has no report blocks	プロジェクトにレポートブロックがありません
 The project is in file format {}, written by a newer version of OpenECraft; this version ({}) opens file formats up to {}. Update OpenECraft to open it.	このプロジェクトはファイル形式 {} で、より新しいバージョンの OpenECraft で書き込まれています。このバージョン（{}）が開けるのはファイル形式 {} までです。開くには OpenECraft を更新してください。
 The project is in the older file format {}: upgrade it first	プロジェクトは古いファイル形式 {} です: 先にアップグレードしてください
 The project name must not contain these characters: {}	プロジェクト名に次の文字は使用できません: {}
@@ -2350,6 +2362,7 @@ Wire list (panel routing)	電線リスト (盤内配線ルート)
 Wire marker	電線マーカー
 Wire no.	電線番号
 Wire number {} is used for {} different potentials	電線番号 {} が {} 個の異なる電位に使用されています
+Wire refers to unknown connection class {}	接続が不明な接続クラス {} を参照しています
 Wire {} – {} changed after it was wired	電線 {} – {} は配線後に変更されました
 Wires at connection points	接続ポイントの電線
 Wires, cable symbols, connection definitions and cable definitions bound to the cable of their tag	電線、ケーブルシンボル、接続定義、ケーブル定義をタグのケーブルに結び付けました
@@ -2380,6 +2393,7 @@ added	追加
 and {} more parts	ほか {} 個の部品
 and {} more task areas	ほか {} 個の作業領域
 auto: {} (cable {})	自動: {} (ケーブル {})
+auto: {} (connection class {})	自動: {} (接続クラス {})
 auto: {} (potential {})	自動: {} (電位 {})
 auto: {} (project default)	自動: {} (プロジェクトの既定値)
 back-up {}	バックアップ {}
@@ -2489,6 +2503,7 @@ yellow	黄
 {} (set on another wire of this connection)	{} (この接続の別の電線で設定)
 {} ({}) is not connected to the equipotential bonding	{} ({}) は等電位ボンディングに接続されていません
 {} and {} are not selective	{} と {} は選択遮断されません
+{} and {} join more than one connection	{} と {} は複数の接続を結んでいます
 {} cannot be changed	{} は変更できません
 {} cannot be removed	{} は削除できません
 {} cannot be renamed	{} の名前は変更できません
@@ -2537,6 +2552,7 @@ yellow	黄
 {} is not a busbar machine	{} はブスバー加工機ではありません
 {} is not a column of the report	{} はレポートの列ではありません
 {} is not a column of the scheme	{} はスキームの列ではありません
+{} is not a connection point, e.g. -K1:13	{} は接続点ではありません。例：-K1:13
 {} is not a name	{} は名前ではありません
 {} is not a number	{} は数値ではありません
 {} is not a property of {}	{} は {} のプロパティではありません

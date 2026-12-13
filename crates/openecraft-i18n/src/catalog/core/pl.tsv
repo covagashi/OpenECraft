@@ -209,6 +209,7 @@ By cross-section (thickest first)	Według przekroju (od najgrubszego)
 By device	Według urządzenia
 By position (top left first)	Według położenia (od lewego górnego)
 By wire number	Według numeru przewodu
+CH (Switzerland)	CH (Szwajcaria)
 CPU	CPU
 Cable bridge	Most kablowy
 Cable connection diagram	Schemat podłączeń kabli
@@ -416,6 +417,7 @@ Cover sheet, single-line overview, schematic pages, bill of materials, enclosure
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	Strona tytułowa, spis treści, strony schematu z funkcją i miejscem montażu, lista urządzeń, zestawienie materiałów, schematy zacisków i kabli
 Create projects	Tworzenie projektów
 Creation date	Data utworzenia
+Cross reference display	Wyświetlanie odsyłaczy
 Cross-section of the motor circuit	Przekrój obwodu silnika
 Cross-section {} carries {} A, less than the {} A of {}	Przekrój {} przenosi {} A, mniej niż {} A z {}
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	Skrzyżowanie na stronie {} nie pasuje do swoich przewodów: potrzebuje przewodu we wszystkich czterech kierunkach i braku punktu przyłączenia w tym miejscu
@@ -514,6 +516,7 @@ Digital output module	Moduł wyjść cyfrowych
 Dimmer (installation)	Ściemniacz (instalacyjny)
 Diodes and LEDs	Diody i diody LED
 Directional valve	Zawór rozdzielający
+Directions of interruption points	Kierunki punktów przerwania
 Disconnect switch 3-pole (NFPA)	Rozłącznik 3-biegunowy (NFPA)
 Disconnect terminal	Zacisk rozłączalny
 Disconnection (s)	Wyłączenie (s)
@@ -950,7 +953,11 @@ Internal	Wewnętrzny
 Internal target	Cel wewnętrzny
 International foot	Stopa międzynarodowa
 Interruption direction	Kierunek przerwania
+Interruption point '{}' comes from page {}, where no point of its name goes out	Punkt przerwania '{}' przychodzi ze strony {}, z której nie wychodzi żaden punkt o jego nazwie
+Interruption point '{}' goes on at page {}, where no point of its name comes in	Punkt przerwania '{}' biegnie dalej na stronie {}, gdzie nie wchodzi żaden punkt o jego nazwie
 Interruption point '{}' has no counterpart	Punkt przerwania '{}' nie ma odpowiednika
+Interruption point '{}' is set to incoming, but no earlier page has a point of its name	Punkt przerwania '{}' jest ustawiony jako wchodzący, ale żadna wcześniejsza strona nie ma punktu o jego nazwie
+Interruption point '{}' is set to outgoing, but no later page has a point of its name	Punkt przerwania '{}' jest ustawiony jako wychodzący, ale żadna późniejsza strona nie ma punktu o jego nazwie
 Invalid bend {}	Nieprawidłowe gięcie {}
 Invalid configuration: {}	Nieprawidłowa konfiguracja: {}
 Invalid feedback: {}	Nieprawidłowa informacja zwrotna: {}
@@ -1195,6 +1202,7 @@ Mounting site	Miejsce zamocowania
 Mounting type	Sposób mocowania
 Multi-line text	Tekst wielowierszowy
 N terminal	Zacisk N
+N terminal, square (CH)	Zacisk N, kwadratowy (CH)
 NC contact (NFPA)	Styk rozwierny (NFPA)
 NC contact K (GOST)	Styk rozwierny K (GOST)
 NC contact KA (GB)	Styk rozwierny KA (GB)
@@ -1237,6 +1245,7 @@ New own item of the visual inspection	Nowy własny punkt oględzin
 Nibbling	Nadkrawanie
 No blind is \"{}\": {}	Żadna osłona nie jest \"{}\": {}
 No client number is left for this working copy	Nie pozostał żaden numer klienta dla tej kopii roboczej
+No connection between {} and {}	Brak połączenia między {} a {}
 No connection {}	Brak połączenia {}
 No core {} on cable {}	Brak żyły {} w kablu {}
 No devices to add to the single-line diagram	Brak urządzeń do dodania do schematu jednokreskowego
@@ -1257,6 +1266,7 @@ No page or page item with id {}	Brak strony lub elementu strony o identyfikatorz
 No pin {} on plug {}	Brak pinu {} we wtyku {}
 No plugs	Brak złączy
 No reference drawing {} on the page	Brak rysunku referencyjnego {} na stronie
+No report block at or below {}	Brak bloku raportów na poziomie {} lub poniżej
 No room has luminaires or asks for light	Żadne pomieszczenie nie ma opraw ani nie wymaga światła
 No routed wire, cable or tube {}	Brak poprowadzonego przewodu, kabla lub węża {}
 No segment template named {}	Brak szablonu segmentu o nazwie {}
@@ -1281,7 +1291,6 @@ Not a PDF file	To nie jest plik PDF
 Not a SolidCraft design (.sc)	To nie jest projekt SolidCraft (.sc)
 Not a change request file: the column \"Number\" is missing	To nie jest plik wniosków o zmianę: brak kolumny \"Number\"
 Not a change request file: {}	To nie jest plik wniosków o zmianę: {}
-Not a check scheme: {}	To nie jest schemat kontroli: {}
 Not a number: {}	To nie jest liczba: {}
 Not a packed project	To nie jest spakowany projekt
 Not a project database: {}	To nie jest baza danych projektów: {}
@@ -1394,6 +1403,7 @@ PDM	PDM
 PDM documents and metadata (JSON)	Dokumenty i metadane PDM (JSON)
 PE	PE
 PE terminal	Zacisk PE
+PE terminal, square (CH)	Zacisk PE, kwadratowy (CH)
 PFHd	PFHd
 PFHd (1/h)	PFHd (1/h)
 PLC analog input	Wejście analogowe PLC
@@ -1428,6 +1438,7 @@ Page designation	Oznaczenie strony
 Page designation (=A1+CAB1&EFS)	Oznaczenie strony (=A1+CAB1&EFS)
 Page name	Nazwa strony
 Page number	Numer strony
+Page numbers used more than once	Numery stron użyte więcej niż raz
 Page order	Kolejność stron
 Page property of the property database (by key)	Właściwość strony z bazy danych właściwości (według klucza)
 Page structure (=A1+CAB1)	Struktura strony (=A1+CAB1)
@@ -2049,7 +2060,6 @@ Tanks	Zbiorniki
 Tap	Gwintownik
 Tapped hole	Otwór gwintowany
 Tapping	Gwintowanie
-Target	Cel
 Task area {}	Obszar zadania wzrokowego {}
 Task areas	Obszary zadania wzrokowego
 Task areas that do not reach their values: {}	Obszary zadania wzrokowego, które nie osiągają swoich wartości: {}
@@ -2076,6 +2086,7 @@ Terminal parts	Części końcówek
 Terminal strip data of {} without terminals	Dane listwy zaciskowej {} bez zacisków
 Terminal strip overview	Przegląd listew zaciskowych
 Terminal strips and PLC addresses	Listwy zaciskowe i adresy PLC
+Terminal, square (CH)	Zacisk, kwadratowy (CH)
 Termination (from)	Zakończenie (od)
 Termination (to)	Zakończenie (do)
 Text file	Plik tekstowy
@@ -2181,6 +2192,7 @@ The project file {} is missing	Brak pliku projektu {}
 The project folder holds a backup of {}: {}	Folder projektu zawiera kopię zapasową z {}: {}
 The project folder is too large for the daily backup (more than {} MB)	Folder projektu jest za duży na codzienną kopię zapasową (ponad {} MB)
 The project has no panel layout	Projekt nie ma zabudowy szafy
+The project has no report blocks	Projekt nie ma bloków raportów
 The project is in file format {}, written by a newer version of OpenECraft; this version ({}) opens file formats up to {}. Update OpenECraft to open it.	Projekt jest w formacie pliku {}, zapisanym przez nowszą wersję OpenECraft; ta wersja ({}) otwiera formaty plików do {}. Zaktualizuj OpenECraft, aby go otworzyć.
 The project is in the older file format {}: upgrade it first	Projekt ma starszy format pliku {}: najpierw go przekonwertuj
 The project name must not contain these characters: {}	Nazwa projektu nie może zawierać tych znaków: {}
@@ -2426,6 +2438,7 @@ Wire list (panel routing)	Lista przewodów (prowadzenie w szafie)
 Wire marker	Oznacznik przewodu
 Wire no.	Nr przewodu
 Wire number {} is used for {} different potentials	Numer przewodu {} jest używany dla {} różnych potencjałów
+Wire refers to unknown connection class {}	Połączenie odwołuje się do nieznanej klasy połączenia {}
 Wire {} – {} changed after it was wired	Przewód {} – {} został zmieniony po podłączeniu
 Wires at connection points	Przewody w punktach połączeń
 Wires, cable symbols, connection definitions and cable definitions bound to the cable of their tag	Przewody, symbole kabli, definicje połączeń i definicje kabli powiązane z kablem swojego oznaczenia
@@ -2456,6 +2469,7 @@ added	dodano
 and {} more parts	i {} kolejnych artykułów
 and {} more task areas	i {} kolejnych obszarów zadania wzrokowego
 auto: {} (cable {})	auto: {} (kabel {})
+auto: {} (connection class {})	auto: {} (klasa połączenia {})
 auto: {} (potential {})	auto: {} (potencjał {})
 auto: {} (project default)	auto: {} (domyślne projektu)
 back-up {}	ochrona wsteczna {}
@@ -2566,6 +2580,7 @@ yellow	żółty
 {} (set on another wire of this connection)	{} (ustawione na innym przewodzie tego połączenia)
 {} ({}) is not connected to the equipotential bonding	{} ({}) nie jest przyłączone do połączeń wyrównawczych
 {} and {} are not selective	{} i {} nie są selektywne
+{} and {} join more than one connection	{} i {} łączą więcej niż jedno połączenie
 {} busbar systems have no short-circuit withstand data	{} systemów szyn zbiorczych nie ma danych o wytrzymałości zwarciowej
 {} cannot be changed	Nie można zmienić {}
 {} cannot be removed	Nie można usunąć {}
@@ -2617,6 +2632,7 @@ yellow	żółty
 {} is not a busbar machine	{} nie jest maszyną do obróbki szyn
 {} is not a column of the report	{} nie jest kolumną raportu
 {} is not a column of the scheme	{} nie jest kolumną wzorca
+{} is not a connection point, e.g. -K1:13	{} nie jest punktem przyłączenia, np. -K1:13
 {} is not a name	{} nie jest nazwą
 {} is not a number	{} nie jest liczbą
 {} is not a property of {}	{} nie jest właściwością {}

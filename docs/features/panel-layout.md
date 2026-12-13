@@ -420,7 +420,8 @@ or Enter), walls are dragged to move them (a corner moves the two walls meeting 
   turn it), its size and mounting height (*Place on the wall* or a double-click places
   it). It lists
   the generic parts of the catalog (`GEN.SOCKET-F-UP`, `GEN.SW-2WAY-UP`, …, manifolds
-  `GEN.HCM-2` … `GEN.HCM-12`, the number of circuits chosen in the menu, `GEN.RTL-BOX`)
+  `GEN.HCM-2` … `GEN.HCM-12`, the number of circuits chosen in the menu, `GEN.RTL-BOX`,
+  the Swiss socket outlets of SN 441011 `GEN.SOCKET-T13-UP` … `GEN.SOCKET-T25-5P-UP`)
   and those of the parts database and of the shipped catalogs `gira` (System 55),
   `mdt` (KNX push buttons, glass push button, room temperature controller) and `cosmo`
   (manifolds Standard and Balance, control boxes); a part of a shipped catalog comes

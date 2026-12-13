@@ -207,6 +207,7 @@ By cross-section (thickest first)	Kesite göre (önce en kalın)
 By device	Cihaza göre
 By position (top left first)	Konuma göre (önce sol üst)
 By wire number	Tel numarasına göre
+CH (Switzerland)	CH (İsviçre)
 CPU	CPU
 Cable bridge	Kablo köprüsü
 Cable connection diagram	Kablo bağlantı şeması
@@ -410,6 +411,7 @@ Cover sheet, single-line overview, schematic pages, bill of materials, enclosure
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	Kapak sayfası, içindekiler, fonksiyon ve konumlu şema sayfaları, cihaz listesi, malzeme listesi, klemens ve kablo şemaları
 Create projects	Proje oluştur
 Creation date	Oluşturma tarihi
+Cross reference display	Çapraz referans gösterimi
 Cross-section of the motor circuit	Motor devresinin kesiti
 Cross-section {} carries {} A, less than the {} A of {}	{} kesiti {} A taşıyor, {} A gerektiren {} için yetersiz
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	Sayfa {} üzerindeki kesişme tellerine uymuyor: dört yönde de tel gerekir ve orada bağlantı noktası olmamalı
@@ -507,6 +509,7 @@ Digital output module	Dijital çıkış modülü
 Dimmer (installation)	Dimmer (tesisat)
 Diodes and LEDs	Diyotlar ve LED'ler
 Directional valve	Yön kontrol valfi
+Directions of interruption points	Kesinti noktalarının yönleri
 Disconnect switch 3-pole (NFPA)	Ayırıcı şalter 3 kutuplu (NFPA)
 Disconnect terminal	Ayırıcı klemens
 Disconnection (s)	Açma (s)
@@ -940,7 +943,11 @@ Internal	Dahili
 Internal target	Dahili hedef
 International foot	Uluslararası fit
 Interruption direction	Kesinti yönü
+Interruption point '{}' comes from page {}, where no point of its name goes out	Kesinti noktası '{}' sayfa {} üzerinden geliyor, orada bu adda giden bir nokta yok
+Interruption point '{}' goes on at page {}, where no point of its name comes in	Kesinti noktası '{}' sayfa {} üzerinde devam ediyor, orada bu adda gelen bir nokta yok
 Interruption point '{}' has no counterpart	Kesinti noktası '{}' için karşılık yok
+Interruption point '{}' is set to incoming, but no earlier page has a point of its name	Kesinti noktası '{}' gelen olarak ayarlı, ancak önceki hiçbir sayfada bu adda bir nokta yok
+Interruption point '{}' is set to outgoing, but no later page has a point of its name	Kesinti noktası '{}' giden olarak ayarlı, ancak sonraki hiçbir sayfada bu adda bir nokta yok
 Invalid bend {}	Geçersiz büküm {}
 Invalid configuration: {}	Geçersiz yapılandırma: {}
 Invalid feedback: {}	Geçersiz geri bildirim: {}
@@ -1185,6 +1192,7 @@ Mounting site	Montaj alanı
 Mounting type	Sabitleme türü
 Multi-line text	Çok satırlı metin
 N terminal	N klemensi
+N terminal, square (CH)	N klemensi, kare (CH)
 NC contact (NFPA)	NK kontak (NFPA)
 NC contact K (GOST)	NK kontak K (GOST)
 NC contact KA (GB)	NK kontak KA (GB)
@@ -1227,6 +1235,7 @@ New own item of the visual inspection	Gözle muayenenin yeni kendi maddesi
 Nibbling	Nibbling
 No blind is \"{}\": {}	Hiçbir güneşlik \"{}\" değildir: {}
 No client number is left for this working copy	Bu çalışma kopyası için istemci numarası kalmadı
+No connection between {} and {}	{} ile {} arasında bağlantı yok
 No connection {}	{} bağlantısı yok
 No core {} on cable {}	{1} kablosunda {0} damarı yok
 No devices to add to the single-line diagram	Tek hat şemasına eklenecek cihaz yok
@@ -1246,6 +1255,7 @@ No page or page item with id {}	{} kimlikli sayfa veya sayfa öğesi yok
 No pin {} on plug {}	{1} fişinde {0} pini yok
 No plugs	Konnektör yok
 No reference drawing {} on the page	Sayfada {} referans çizimi yok
+No report block at or below {}	{} seviyesinde veya altında rapor bloğu yok
 No room has luminaires or asks for light	Hiçbir odada armatür yok veya ışık istenmiyor
 No routed wire, cable or tube {}	Döşenmiş tel, kablo veya tüp yok: {}
 No segment template named {}	{} adlı segment şablonu yok
@@ -1270,7 +1280,6 @@ Not a PDF file	PDF dosyası değil
 Not a SolidCraft design (.sc)	SolidCraft tasarımı değil (.sc)
 Not a change request file: the column \"Number\" is missing	Değişiklik talebi dosyası değil: \"Number\" sütunu eksik
 Not a change request file: {}	Değişiklik talebi dosyası değil: {}
-Not a check scheme: {}	Kontrol şeması değil: {}
 Not a number: {}	Sayı değil: {}
 Not a packed project	Paketlenmiş proje değil
 Not a project database: {}	Proje veritabanı değil: {}
@@ -1383,6 +1392,7 @@ PDM	PDM
 PDM documents and metadata (JSON)	PDM belgeleri ve meta verileri (JSON)
 PE	PE
 PE terminal	PE klemensi
+PE terminal, square (CH)	PE klemensi, kare (CH)
 PFHd	PFHd
 PFHd (1/h)	PFHd (1/h)
 PLC analog input	PLC analog girişi
@@ -1417,6 +1427,7 @@ Page designation	Sayfa tanımı
 Page designation (=A1+CAB1&EFS)	Sayfa tanımı (=A1+CAB1&EFS)
 Page name	Sayfa adı
 Page number	Sayfa numarası
+Page numbers used more than once	Birden fazla kullanılan sayfa numaraları
 Page order	Sayfa sırası
 Page property of the property database (by key)	Özellik veritabanının sayfa özelliği (anahtara göre)
 Page structure (=A1+CAB1)	Sayfa yapısı (=A1+CAB1)
@@ -2033,7 +2044,6 @@ Tanks	Tanklar
 Tap	Kılavuz
 Tapped hole	Dişli delik
 Tapping	Kılavuz çekme
-Target	Hedef
 Task area {}	Görev alanı {}
 Task areas	Görev alanları
 Task areas that do not reach their values: {}	Değerlerine ulaşmayan görev alanları: {}
@@ -2060,6 +2070,7 @@ Terminal parts	Uç parçaları
 Terminal strip data of {} without terminals	Klemensi olmayan {} klemens şeridi verileri
 Terminal strip overview	Klemens şeridi genel bakışı
 Terminal strips and PLC addresses	Klemens şeritleri ve PLC adresleri
+Terminal, square (CH)	Klemens, kare (CH)
 Termination (from)	Sonlandırma (başlangıç)
 Termination (to)	Sonlandırma (bitiş)
 Text file	Metin dosyası
@@ -2163,6 +2174,7 @@ The project file {} is missing	Proje dosyası {} eksik
 The project folder holds a backup of {}: {}	Proje klasöründe {} tarihli bir yedek var: {}
 The project folder is too large for the daily backup (more than {} MB)	Proje klasörü günlük yedek için çok büyük ({} MB üzerinde)
 The project has no panel layout	Projede pano yerleşimi yok
+The project has no report blocks	Projede rapor bloğu yok
 The project is in file format {}, written by a newer version of OpenECraft; this version ({}) opens file formats up to {}. Update OpenECraft to open it.	Proje {} dosya biçiminde, OpenECraft'ın daha yeni bir sürümüyle yazılmış; bu sürüm ({}) {} dosya biçimine kadar olan dosya biçimlerini açar. Açmak için OpenECraft'ı güncelleyin.
 The project is in the older file format {}: upgrade it first	Proje eski dosya biçimi {} içinde: önce yükseltin
 The project name must not contain these characters: {}	Proje adı şu karakterleri içeremez: {}
@@ -2407,6 +2419,7 @@ Wire list (panel routing)	Tel listesi (pano yönlendirmesi)
 Wire marker	Tel işareti
 Wire no.	Tel no.
 Wire number {} is used for {} different potentials	Tel numarası {}, {} farklı potansiyel için kullanılıyor
+Wire refers to unknown connection class {}	Bağlantı bilinmeyen {} bağlantı sınıfına başvuruyor
 Wire {} – {} changed after it was wired	Tel {} – {} kablolandıktan sonra değiştirildi
 Wires at connection points	Bağlantı noktalarındaki teller
 Wires, cable symbols, connection definitions and cable definitions bound to the cable of their tag	Teller, kablo sembolleri, bağlantı tanımları ve kablo tanımları etiketlerinin kablosuna bağlandı
@@ -2437,6 +2450,7 @@ added	eklendi
 and {} more parts	ve {} parça daha
 and {} more task areas	ve {} görev alanı daha
 auto: {} (cable {})	otomatik: {} (kablo {})
+auto: {} (connection class {})	otomatik: {} (bağlantı sınıfı {})
 auto: {} (potential {})	otomatik: {} (potansiyel {})
 auto: {} (project default)	otomatik: {} (proje varsayılanı)
 back-up {}	yedek koruma {}
@@ -2547,6 +2561,7 @@ yellow	sarı
 {} (set on another wire of this connection)	{} (bu bağlantının başka bir telinde ayarlanmış)
 {} ({}) is not connected to the equipotential bonding	{} ({}) eş potansiyel kuşaklamaya bağlı değil
 {} and {} are not selective	{} ve {} seçici değil
+{} and {} join more than one connection	{} ile {} birden fazla bağlantıyı birleştiriyor
 {} busbar systems have no short-circuit withstand data	{} bara sisteminin kısa devre dayanım verisi yok
 {} cannot be changed	{} değiştirilemez
 {} cannot be removed	{} kaldırılamaz
@@ -2598,6 +2613,7 @@ yellow	sarı
 {} is not a busbar machine	{} bir bara işleme makinesi değil
 {} is not a column of the report	{} raporun bir sütunu değil
 {} is not a column of the scheme	{} düzenin bir sütunu değil
+{} is not a connection point, e.g. -K1:13	{} bir bağlantı noktası değil, ör. -K1:13
 {} is not a name	{} bir ad değil
 {} is not a number	{} bir sayı değil
 {} is not a property of {}	{0}, {1} öğesinin bir özelliği değil

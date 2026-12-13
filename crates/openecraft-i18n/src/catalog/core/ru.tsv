@@ -207,6 +207,7 @@ By cross-section (thickest first)	По сечению (сначала самые
 By device	По устройству
 By position (top left first)	По положению (сначала левый верхний)
 By wire number	По номеру провода
+CH (Switzerland)	CH (Швейцария)
 CPU	CPU
 Cable bridge	Кабельная эстакада
 Cable connection diagram	Схема подключения кабелей
@@ -410,6 +411,7 @@ Cover sheet, single-line overview, schematic pages, bill of materials, enclosure
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	Титульный лист, содержание, листы схем с функциональным назначением и местом установки, список устройств, спецификация, схемы клемм и кабелей
 Create projects	Создание проектов
 Creation date	Дата создания
+Cross reference display	Отображение перекрёстных ссылок
 Cross-section of the motor circuit	Сечение цепи двигателя
 Cross-section {} carries {} A, less than the {} A of {}	Сечение {} выдерживает {} A, меньше, чем {} A у {}
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	Пересечение на странице {} не соответствует своим проводам: нужен провод во всех четырёх направлениях и никакой точки подключения там
@@ -507,6 +509,7 @@ Digital output module	Модуль дискретных выходов
 Dimmer (installation)	Светорегулятор (электроустановочный)
 Diodes and LEDs	Диоды и светодиоды
 Directional valve	Распределитель
+Directions of interruption points	Направления точек разрыва
 Disconnect switch 3-pole (NFPA)	Разъединитель 3-полюсный (NFPA)
 Disconnect terminal	Клемма с размыкателем
 Disconnection (s)	Отключение (s)
@@ -940,7 +943,11 @@ Internal	Внутренний
 Internal target	Внутренняя цель
 International foot	Международный фут
 Interruption direction	Направление разрыва
+Interruption point '{}' comes from page {}, where no point of its name goes out	Точка разрыва '{}' приходит со страницы {}, откуда не выходит ни одна точка с её именем
+Interruption point '{}' goes on at page {}, where no point of its name comes in	Точка разрыва '{}' продолжается на странице {}, где не входит ни одна точка с её именем
 Interruption point '{}' has no counterpart	У точки разрыва '{}' нет ответной точки
+Interruption point '{}' is set to incoming, but no earlier page has a point of its name	Точка разрыва '{}' задана как входящая, но ни на одной предыдущей странице нет точки с её именем
+Interruption point '{}' is set to outgoing, but no later page has a point of its name	Точка разрыва '{}' задана как исходящая, но ни на одной следующей странице нет точки с её именем
 Invalid bend {}	Недопустимый гиб {}
 Invalid configuration: {}	Недопустимая конфигурация: {}
 Invalid feedback: {}	Недопустимые данные обратной связи: {}
@@ -1185,6 +1192,7 @@ Mounting site	Место монтажа
 Mounting type	Способ крепления
 Multi-line text	Многострочный текст
 N terminal	Клемма N
+N terminal, square (CH)	Клемма N, квадратная (CH)
 NC contact (NFPA)	Размыкающий контакт (NFPA)
 NC contact K (GOST)	Размыкающий контакт K (ГОСТ)
 NC contact KA (GB)	Размыкающий контакт KA (GB)
@@ -1227,6 +1235,7 @@ New own item of the visual inspection	Новый собственный пунк
 Nibbling	Высечка
 No blind is \"{}\": {}	Жалюзи не бывает \"{}\": {}
 No client number is left for this working copy	Для этой рабочей копии не осталось свободного номера клиента
+No connection between {} and {}	Нет соединения между {} и {}
 No connection {}	Нет соединения {}
 No core {} on cable {}	Нет жилы {} в кабеле {}
 No devices to add to the single-line diagram	Нет устройств для добавления на однолинейную схему
@@ -1246,6 +1255,7 @@ No page or page item with id {}	Нет листа или элемента лис
 No pin {} on plug {}	Нет контакта {} на штекере {}
 No plugs	Нет разъёмов
 No reference drawing {} on the page	Нет опорного чертежа {} на странице
+No report block at or below {}	Нет блока отчётов на уровне {} или ниже
 No room has luminaires or asks for light	Ни у одного помещения нет светильников или требований к свету
 No routed wire, cable or tube {}	Нет проложенного провода, кабеля или трубки {}
 No segment template named {}	Нет шаблона сегмента с именем {}
@@ -1270,7 +1280,6 @@ Not a PDF file	Не файл PDF
 Not a SolidCraft design (.sc)	Не проект SolidCraft (.sc)
 Not a change request file: the column \"Number\" is missing	Не файл запросов на изменение: отсутствует столбец \"Number\"
 Not a change request file: {}	Не файл запросов на изменение: {}
-Not a check scheme: {}	Не схема проверки: {}
 Not a number: {}	Не число: {}
 Not a packed project	Не упакованный проект
 Not a project database: {}	Не база данных проектов: {}
@@ -1383,6 +1392,7 @@ PDM	PDM
 PDM documents and metadata (JSON)	Документы и метаданные PDM (JSON)
 PE	PE
 PE terminal	Клемма PE
+PE terminal, square (CH)	Клемма PE, квадратная (CH)
 PFHd	PFHd
 PFHd (1/h)	PFHd (1/h)
 PLC analog input	Аналоговый вход ПЛК
@@ -1417,6 +1427,7 @@ Page designation	Обозначение листа
 Page designation (=A1+CAB1&EFS)	Обозначение листа (=A1+CAB1&EFS)
 Page name	Имя листа
 Page number	Номер листа
+Page numbers used more than once	Номера страниц, использованные несколько раз
 Page order	Порядок листов
 Page property of the property database (by key)	Свойство листа из базы данных свойств (по ключу)
 Page structure (=A1+CAB1)	Структура листа (=A1+CAB1)
@@ -2034,7 +2045,6 @@ Tanks	Ёмкости
 Tap	Метчик
 Tapped hole	Резьбовое отверстие
 Tapping	Нарезание резьбы
-Target	Цель
 Task area {}	Рабочая зона {}
 Task areas	Рабочие зоны
 Task areas that do not reach their values: {}	Рабочие зоны, не достигающие своих значений: {}
@@ -2061,6 +2071,7 @@ Terminal parts	Артикулы наконечников
 Terminal strip data of {} without terminals	Данные клеммной колодки {} без клемм
 Terminal strip overview	Обзор клеммных колодок
 Terminal strips and PLC addresses	Клеммники и адреса ПЛК
+Terminal, square (CH)	Клемма, квадратная (CH)
 Termination (from)	Оконцевание (от)
 Termination (to)	Оконцевание (до)
 Text file	Текстовый файл
@@ -2164,6 +2175,7 @@ The project file {} is missing	Файл проекта {} отсутствует
 The project folder holds a backup of {}: {}	В папке проекта есть резервная копия от {}: {}
 The project folder is too large for the daily backup (more than {} MB)	Папка проекта слишком велика для ежедневной резервной копии (более {} МБ)
 The project has no panel layout	В проекте нет компоновки шкафа
+The project has no report blocks	В проекте нет блоков отчётов
 The project is in file format {}, written by a newer version of OpenECraft; this version ({}) opens file formats up to {}. Update OpenECraft to open it.	Проект сохранён в формате файла {} более новой версией OpenECraft; эта версия ({}) открывает форматы файлов до {}. Обновите OpenECraft, чтобы открыть его.
 The project is in the older file format {}: upgrade it first	Проект имеет устаревший формат файла {}: сначала преобразуйте его
 The project name must not contain these characters: {}	Имя проекта не должно содержать эти символы: {}
@@ -2408,6 +2420,7 @@ Wire list (panel routing)	Список проводов (прокладка в �
 Wire marker	Маркировка провода
 Wire no.	№ провода
 Wire number {} is used for {} different potentials	Номер провода {} используется для разных потенциалов ({})
+Wire refers to unknown connection class {}	Соединение ссылается на неизвестный класс соединения {}
 Wire {} – {} changed after it was wired	Провод {} – {} изменён после монтажа
 Wires at connection points	Провода в точках подключения
 Wires, cable symbols, connection definitions and cable definitions bound to the cable of their tag	Провода, символы кабелей, определения соединений и определения кабелей привязаны к кабелю своего обозначения
@@ -2438,6 +2451,7 @@ added	добавлено
 and {} more parts	и ещё {} изделий
 and {} more task areas	и ещё {} рабочих зон
 auto: {} (cable {})	авто: {} (кабель {})
+auto: {} (connection class {})	авто: {} (класс соединения {})
 auto: {} (potential {})	авто: {} (потенциал {})
 auto: {} (project default)	авто: {} (по умолчанию для проекта)
 back-up {}	резервная защита {}
@@ -2548,6 +2562,7 @@ yellow	жёлтый
 {} (set on another wire of this connection)	{} (задано на другом проводе этого соединения)
 {} ({}) is not connected to the equipotential bonding	{} ({}) не подключён к системе уравнивания потенциалов
 {} and {} are not selective	{} и {} не селективны
+{} and {} join more than one connection	{} и {} соединяют более одного соединения
 {} busbar systems have no short-circuit withstand data	{} систем сборных шин не имеют данных о стойкости к короткому замыканию
 {} cannot be changed	{} нельзя изменить
 {} cannot be removed	{} нельзя удалить
@@ -2599,6 +2614,7 @@ yellow	жёлтый
 {} is not a busbar machine	{} не является станком для обработки шин
 {} is not a column of the report	{} не является столбцом отчёта
 {} is not a column of the scheme	{} не является столбцом схемы
+{} is not a connection point, e.g. -K1:13	{} не является точкой подключения, например -K1:13
 {} is not a name	{} не является именем
 {} is not a number	{} не является числом
 {} is not a property of {}	{} не является свойством {}

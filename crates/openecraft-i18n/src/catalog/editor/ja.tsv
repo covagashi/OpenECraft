@@ -71,6 +71,8 @@ A cable gland for every cable that leaves an enclosure and finds no free gland t
 A cable of the bus type for every connection without cable	ケーブルのない接続ごとにバスタイプのケーブルを作成
 A cable that leaves an enclosure and finds no free gland gets one of its size: in the roof for a device in the room, in the bottom for the field or a cabinet hanging on the wall	盤から出て空いているグランドが見つからないケーブルは、そのサイズのグランドを得ます：室内の機器には天井面、フィールドまたは壁掛けの盤には底面
 A changed code makes the scheme the project's own; a project template passes it on. Devices keep their tags until they are renamed.	コードを変更すると、スキームはプロジェクト独自のものになります。プロジェクトテンプレートが引き継ぎます。機器は名前を変更するまでタグを保持します。
+A connection point set as source or target is that end of each of its connections, whatever the project option says	ソースまたは接続先に設定した接続点は、プロジェクトのオプションに関係なく、その各接続のその端になります
+A connection point set as source or target wins; Exchange source and target on a wire turns one connection round.	ソースまたは接続先に設定した接続点が優先されます。ワイヤーでソースと接続先を入れ替えると、1つの接続が反転します。
 A conveyor: direct-on-line motor starter with control circuit and PLC inputs and outputs.	コンベヤー：制御回路と PLC の入出力を持つモーターの直入れ始動。
 A copy with a new ID is a project of its own; one that keeps the ID goes on as the same project.	新しい ID のコピーは独立したプロジェクトです。ID を保持したコピーは同じプロジェクトとして続きます。
 A cutout of the same size at the same place in the neighbour's side wall: together they are a cable passage	隣のエンクロージャーの側板の同じ位置に同じサイズの切り欠きを追加します。両方でケーブル貫通口になります
@@ -126,6 +128,7 @@ Above the floor	床からの高さ
 Above the project name	プロジェクト名の上
 Accept as checked	確認済みとして承認
 Accepted messages ({})	承認済みメッセージ ({})
+Accepted messages that are no longer found disappear; the other messages stay as they are	見つからなくなった承認済みメッセージは消え、その他のメッセージはそのまま残ります
 Active	有効
 Actuators on the door	扉の操作部
 Add a command	コマンドを追加
@@ -250,6 +253,7 @@ Array	アレイ
 As a click on the page: a switch changes over, a push button is pressed for a moment	ページ上でのクリックと同じ: スイッチは切り替わり、押しボタンは一瞬押されます
 As defined by the check	チェックの定義どおり
 As set all year	年間を通して設定どおり
+As set for the device	機器の設定どおり
 As set for the project	プロジェクトの設定どおり
 As the rules say ({})	規則に従う ({})
 Ask	質問
@@ -289,6 +293,7 @@ Automatic ({})	自動 ({})
 Automatic accessories	自動付属品
 Automatic configuration	自動構成
 Automatic placement	自動配置
+Automatic: as the drawing decides; Never: no cross references; Always: also those the function beside it of the same device shows	自動：図面の判断どおり。表示しない：相互参照なし。常に：同じ機器の隣の機能が表示するものも
 Automatic: {}	自動: {}
 Average	平均
 Avoid:	回避:
@@ -354,6 +359,8 @@ Bus system	バスシステム
 Bus systems	バスシステム
 Bus topology	バストポロジー
 Busbar systems in the duct and rail totals	ダクトとレールの合計にブスバーシステムを含める
+By placement: the end placed first	配置順：先に配置された端
+By tag order: the end whose device tag comes first	タグ順：機器タグが先に来る端
 Byte order mark	バイトオーダーマーク
 CCF	CCF
 CSV or Excel	CSV または Excel
@@ -414,11 +421,16 @@ Check in project as new version of {}	プロジェクトを {} の新しいバ�
 Check in to Vault	Vault にチェックイン
 Check in {} to Vault	{} を Vault にチェックイン
 Check none	選択をすべて解除
+Check only the accepted messages	承認したメッセージのみをチェック
+Check part of the project	プロジェクトの一部をチェック
 Check scheme (JSON)	チェックスキーム (JSON)
 Check scheme taken over	チェックスキームを取り込みました
 Check settings: checks, message levels, accepted messages	チェックの設定: チェック、メッセージレベル、承認済みメッセージ
 Check settings…	チェックの設定…
+Check the entire project	プロジェクト全体をチェック
 Check the project as it is now	現在の状態でプロジェクトをチェック
+Check the selection	選択をチェック
+Check this page	このページをチェック
 Checked in {} as version {}	{} をバージョン {} としてチェックインしました
 Checked out	チェックアウト済み
 Checklist	チェックリスト
@@ -522,6 +534,8 @@ Colour / cross-section	色 / 断面積
 Colour codes of the project	プロジェクトの色コード
 Colour of the items without their own	独自の色を持たないアイテムの色
 Colour the cable ducts by their fill level	配線ダクトを充填率で色分け
+Colour, cross-section and wire type that wires take by class, without joining their nets	ネットを接続せずに、電線がクラスごとに引き継ぐ色、断面積、電線タイプ
+Colour, cross-section and wire type where the wire has none (Connections › Connection classes)	電線に設定がない場合の色、断面積、電線タイプ (接続 › 接続クラス一覧)
 Colours	色
 Column	列
 Column / row strips	列 / 行の区域帯
@@ -557,6 +571,7 @@ Connect an AI service…	AI サービスを接続…
 Connect the AI service of your choice: Anthropic (Claude), OpenAI, Google Gemini, Mistral, OpenRouter, a model on this computer (Ollama, LM Studio) or any service with the OpenAI interface.	任意の AI サービスを接続します: Anthropic (Claude)、OpenAI、Google Gemini、Mistral、OpenRouter、このコンピューター上のモデル (Ollama、LM Studio)、または OpenAI インターフェースを持つ任意のサービス。
 Connected devices	接続されたデバイス
 Connected to:	接続先:
+Connection classes	接続クラス一覧
 Connection definition point	接続定義ポイント
 Connection definition point: defines number, colour, cross-section and cable core of a connection	接続定義ポイント: 接続の番号、色、断面積、ケーブル心線を定義します
 Connection point designations	接続ポイントの名称
@@ -718,6 +733,7 @@ Delete variant	バリアントを削除
 Delete zone	ゾーンを削除
 Deleted completely: {} items of the layout, {} functions on the pages	完全に削除しました：レイアウトの要素 {} 個、ページ上の機能 {} 個
 Deleted completely: {} items of the layout, {} functions on the pages; {} functions stay on pages that cannot be edited	完全に削除しました：レイアウトの要素 {} 個、ページ上の機能 {} 個。{} 個の機能は編集できないページに残ります
+Deletes the report blocks at and below this level with the pages they generated	このレベルとその下位のレポートブロックを、生成したページと共に削除します
 Deletes the selected devices from the whole project: their functions on all pages, their places in the panel layout and the 3D view, their device data; a selected terminal goes alone	選択したデバイスをプロジェクト全体から削除します：すべてのページ上の機能、盤レイアウトと3Dビューでの位置、デバイスデータ。選択した端子はそれだけが削除されます
 Deletes this copy of your changes for good	この変更のコピーを完全に削除します
 Demo and example projects	デモとサンプルのプロジェクト
@@ -730,6 +746,7 @@ Derive project definition	プロジェクト定義を派生
 Describe a problem with a screenshot and the technical details and open it as a new issue on GitHub	スクリーンショットと技術情報で問題を説明し、GitHub に新しい Issue として開きます
 Descriptions	説明
 Deselect	選択解除
+Designation side	名称の側
 Designations separated by blanks; empty: those of the symbol	スペース区切りの名称。空欄: シンボルの名称
 Destination: each end shows the connection point at the other end	接続先表示: 各端部に反対側の接続ポイントを表示
 Device box	機器ボックス
@@ -946,6 +963,7 @@ Example projects	サンプルプロジェクト
 Example: {}	例: {}
 Exchange log	交換ログ
 Exchange parts with a global parts database (openecraft-parts-server) or read the EPLAN Data Portal	グローバル部品データベース (openecraft-parts-server) と部品を交換するか、EPLAN Data Portal を読み取ります
+Exchange source and target	ソースと接続先を入れ替え
 Exchange with ERP, PDM, PLM, ECAD, MCAD, procurement and wiring machines	ERP、PDM、PLM、ECAD、MCAD、調達、電線加工機とのデータ交換
 Explain the selected items and how they are connected.	選択した項目と、それらの接続方法を説明してください。
 Explain this message of the project check and how to fix it: {}	プロジェクトチェックのこのメッセージと、その修正方法を説明してください: {}
@@ -1102,6 +1120,7 @@ Generate single-line diagram	単線結線図を生成
 Generated by the configurator	コンフィギュレーターで生成
 Generated page – edit via page properties	生成されたページ – ページプロパティで編集してください
 Generates the pages of all report blocks again	すべてのレポートブロックのページを再生成します
+Generates the pages of the report blocks at and below this level again	このレベルとその下位のレポートブロックのページを再生成します
 Generates {} pages	{} ページを生成します
 Generation failed: {}	生成に失敗しました: {}
 Generator junction box	接続箱
@@ -1206,7 +1225,7 @@ How fast the time of the simulation runs: slower to watch relays and timers	シ�
 How the leaf opens: hinged at its left or right edge (seen from inside the room), into or out of the room, or sliding along the wall	扉の開き方：左または右の端に吊り元（室内から見て）、室内側または室外側へ開く、または壁に沿って引く
 How the wire is terminated at this end; by default as chosen for the connection point or its device, otherwise as the layout sets ferrules	この端での電線の端末処理。既定では接続点またはその機器に選んだもの、なければレイアウトのフェルール設定に従います
 How thick the outer walls of the room are: the openings of its windows are as deep and hide part of the sky	部屋の外壁の厚さ: その窓の開口部も同じ深さで、空の一部を隠します
-How wires jump over the wires they cross, how T-connections are marked and whether moved items route their connections anew	配線が交差する配線をどのように越えるか、T 接続をどのように示すか、移動した項目の接続を再配線するか
+How wires jump over the wires they cross, how T-connections are marked, which end of a connection is its source and whether moved items route their connections anew	配線が交差する配線をどのように越えるか、T 接続をどのように示すか、接続のどちらの端をソースにするか、移動した項目の接続を再配線するか
 IP / bus address	IP / バスアドレス
 ISO 639-1 language code	ISO 639-1 言語コード
 Identifiers	識別子
@@ -1320,6 +1339,7 @@ Its middle band is half as wide; a wider route is an open area or several routes
 Its middle in the floor plan of the room	部屋の平面図でのその中心
 Its pages and subsections go to the section above	そのページとサブセクションは上位のセクションに移ります
 Its pages replace the pages taken out	そのページで切り出されたページが置き換えられます
+Its wires take their values from the potential or the project default again	その電線は再び電位またはプロジェクトの既定値から値を引き継ぎます
 Join collinear wires	一直線上の電線を結合
 Joins wire pieces in a line where nothing else connects (current page)	他に何も接続されていない一直線上の電線部分を結合します (現在のページ)
 Jumper {}	ジャンパー {}
@@ -1593,6 +1613,7 @@ New cable	新しいケーブル
 New change request	新しい変更依頼
 New chat	新しいチャット
 New colour code	新しい色コード
+New connection class	新しい接続クラス
 New cover sheet	新しい表紙
 New devices get the letters of the scheme; the check compares the tags with it	新しいデバイスはスキームの英字を取得し、チェックはタグをスキームと比較します
 New document page…	新しいドキュメントページ…
@@ -1740,6 +1761,7 @@ Not on a wire	電線上にありません
 Not placed	未配置
 Not saved yet	未保存
 Not saved, locked or changed by another user	他のユーザーがロックまたは変更しているため保存されていません
+Not set	未設定
 Not taken: the left button alone selects, draws and moves; hold a modifier or use another button.	使えません：左ボタンのみは選択、描画、移動に使われます。モディファイアキーを押すか別のボタンを使ってください。
 Not the shared project: changes are saved locally until it is opened on the project server again	共有プロジェクトではありません：プロジェクトサーバーで再度開くまで変更はローカルに保存されます
 Not this time	今回はしない
@@ -1788,6 +1810,7 @@ Only on pages of these types (none ticked: on all)	これらの種類のペー�
 Only parts whose function template provides the device's main function	機能テンプレートがデバイスの主機能を提供する部品のみ
 Only rows that pass all filters are shown	すべてのフィルターを満たす行のみが表示されます
 Only when filled	入力時のみ
+Only while the messages are of an earlier state and the project as it is now is analysed	メッセージが以前の状態のもので、プロジェクトの現在の状態が分析済みの場合のみ
 Open a specific project	特定のプロジェクトを開く
 Open and save shared projects, lock pages	共有プロジェクトを開いて保存し、ページをロックします
 Open archive…	アーカイブを開く…
@@ -2252,6 +2275,8 @@ Reply…	返信…
 Report a bug	不具合を報告
 Report a bug…	不具合を報告…
 Report block {}: {} pages generated	レポートブロック {}: {} ページを生成しました
+Report blocks at {}: {} pages generated	{} のレポートブロック: {} ページを生成しました
+Report blocks at {}: {} pages generated; {} kept their pages, their report is not available	{} のレポートブロック: {} ページを生成しました。{} はページをそのまま残しました。レポートを使用できません
 Report blocks start new pages for every value of this column	レポートブロックは、この列の値ごとに新しいページを開始します
 Report blocks updated: {} pages	レポートブロックを更新しました: {} ページ
 Report blocks…	レポートブロック…
@@ -2467,6 +2492,7 @@ Select and drag elements; the grips of the selected one change its size, its rou
 Select assembly	アセンブリを選択
 Select device	デバイスを選択
 Select none	選択を解除
+Select objects on the page first	先にページ上のオブジェクトを選択してください
 Select on this page	このページで選択
 Select wire	電線を選択
 Select wires on this page	このページの電線を選択
@@ -2523,6 +2549,7 @@ Show in schematic	回路図で表示
 Show in the schematic	回路図で表示
 Show on the page; the right mouse button puts a fault into the device	ページに表示します。右クリックでデバイスに故障を設定します
 Show on the pages	ページに表示
+Show only the first cross reference to each representation type	表示タイプごとに最初の相互参照だけを表示
 Show or hide panes; drag a tab to dock it elsewhere	ペインの表示と非表示。タブをドラッグすると別の場所にドッキングします
 Show the button of the Discord server	Discord サーバーのボタンを表示
 Show the details, the buttons and the note	詳細、ボタン、メモを表示
@@ -2576,6 +2603,7 @@ Shows the rooms over the year of weather of the plot: at each point of their wor
 Shows the rooms with their luminaires and the daylight together: the illuminance on their working planes at the illuminance outside of the plot under an overcast sky	照明器具と昼光を合わせた部屋を表示します: 曇天下の敷地の屋外照度での作業面の照度
 Shows the task area in the lighting view	照明ビューに作業領域を表示します
 Shows the window in use full screen; F11 again ends it	使用中のウィンドウを全画面表示します。もう一度 F11 で終了します
+Side of the connection point designation that the automatic placement tries first; it turns with the symbol, and other texts or wires there still push the designation aside	自動配置が最初に試す接続ポイントの名称の側。シンボルと一緒に回転し、そこにある他のテキストや接続は引き続き名称を押しのけます
 Side walls, rear wall, roof and bottom seen from the outside: fans, cable glands, cutouts	外側から見た側板、背板、天板、底板: ファン、ケーブルグランド、切り欠き
 Sign in in the Project server pane; the project opens afterwards	「プロジェクトサーバー」ペインでサインインしてください。その後プロジェクトが開きます
 Sign in…	サインイン…
@@ -2612,7 +2640,10 @@ Sort by designation	名称で並べ替え
 Sort order	並べ替え順
 Sort pages by designation	ページを識別子順に並べ替え
 Sorts the pages within their sections by their designation: the levels of the page tree and the order of the document kinds (structure management)	セクション内でページを識別子順に並べ替えます: ページツリーのレベルと文書種別の順序 (構造管理)
+Source and target	ソースと接続先
+Source and target of connections	接続のソースと接続先
 Source language	ソース言語
+Source or target	ソースまたは接続先
 Space	Space
 Space behind the door that devices must keep free (door-mounted devices, handles)	扉の裏側でデバイスが空けておく必要がある空間 (扉取付機器、ハンドル)
 Space kept free of routes, or for one class only: click two corners	ルートを通さない、または 1 つのクラス専用の空間: 2 つのコーナーをクリック
@@ -2779,6 +2810,7 @@ The check warns about cable ducts filled above this level	この充填率を超�
 The checks keep the distances between classes and let classes overlap as set in Layout checks	チェックでは、レイアウトチェックの設定に従ってクラス間の距離を確保し、クラスの重なりを許可します
 The commands of all plugins by plugin, with a search; the star pins a command to the Plugins tab	すべてのプラグインのコマンドをプラグインごとに検索付きで表示します。星を付けるとコマンドがプラグインタブに固定されます
 The comment or markup is no longer in the project	コメントまたはマークアップはもうプロジェクトにありません
+The connection runs from {} to {} now	接続は {} から {} になりました
 The coordinates start from the page origin again	座標は再びページの原点から始まります
 The copy is created from the state saved on the project server. Changes other users have not saved yet are not part of it. Sessions, locks and access rights are not copied; the original stays as it is.	コピーはプロジェクトサーバーに保存されている状態から作成されます。他のユーザーがまだ保存していない変更は含まれません。セッション、ロック、アクセス権はコピーされません。元のプロジェクトはそのままです。
 The crossed wires get free cores of the cable in order	横切った電線にケーブルの空き心線が順番に割り当てられます
@@ -2808,6 +2840,7 @@ The endpoint cannot start: {}	エンドポイントを開始できません: {}
 The face of the cabinet the sheet is parallel to: its place and its distance are measured on and from that face	板が平行になるエンクロージャーの面: 位置と距離はその面の上で、その面から測ります
 The file could not be imported as parts.	ファイルを部品としてインポートできませんでした。
 The file is none of the formats parts are read from: CSV, JSON, BMEcat, EPLAN XML, EDZ or the ZIP package of an enclosure configurator.	このファイルは、部品を読み込める形式（CSV、JSON、BMEcat、EPLAN XML、EDZ、エンクロージャーコンフィギュレーターの ZIP パッケージ）のいずれでもありません。
+The first main function and device box, not a list of all; the auxiliary contacts of a main function are always listed	最初の主機能と機器ボックスだけで、すべての一覧ではない。主機能の補助接点は常に一覧表示
 The format changed while this dialog was open. Reopen it to edit the format.	このダイアログを開いている間に書式が変更されました。書式を編集するには開き直してください。
 The format is empty: add its first part.	書式は空です。最初の部分を追加してください。
 The glare rating of the luminaires at the seat where they glare most	照明器具が最もまぶしい席でのグレア評価
@@ -3032,6 +3065,7 @@ Turn on when the window has a black edge and clicks land beside the mouse pointe
 Turn the 3D view to the point	3D ビューをその点に向ける
 Turns forward	正転中
 Turns in reverse	逆転中
+Turns the connection of the selected wire round: its source becomes the target; the terminations stay at their connection points	選択したワイヤーの接続を反転します。ソースが接続先になり、端末処理は接続点に残ります
 Twin ferrules where two wires share a connection point	2本の電線が接続ポイントを共有する場合はツインフェルール
 Two fingers	2 本指
 Two leaves, each hinged at its outer edge; devices on the door go with the leaf under their middle	2 枚の扉板、それぞれ外側の端にヒンジ。扉上の機器は中心の下にある扉板と一緒に動きます
@@ -3199,6 +3233,7 @@ Wires and potentials	電線と電位
 Wires between the ports of fluid power and P&ID symbols are hoses / pipes: their own nets, numbered with the wire numbering, listed in the hose list.	流体動力シンボルと P&ID シンボルのポート間の電線はホース / 配管です: 独自のネットを持ち、電線番号付けで番号が付けられ、ホースリストに記載されます。
 Wires crossing without connection	接続なしで交差する配線
 Wires must leave here in all four directions. Until then the connection is chained in schematic order.	ここから4方向すべてに接続線が出ている必要があります。それまでは接続は回路図の順序でつながれます。
+Wires of a class take its colour, cross-section and wire type unless set on the wire or its connection definition point; the class never connects them.	クラスの電線は、電線または接続定義ポイントで設定されていない限り、その色、断面積、電線タイプを引き継ぎます。クラスが電線を接続することはありません。
 Wires of the connection	接続の電線
 Wires take the obstacle-aware 3D routes too, instead of only the cable ducts on the plate	電線も、板上の配線ダクトだけでなく、障害物を考慮した 3D ルートを使用します
 Wires without their own colour or cross-section take them from the potential of their connection; cable cores keep the values of the cable.	独自の色または断面積を持たない電線は、接続の電位からその値を引き継ぎます。ケーブル心線はケーブルの値を保持します。
@@ -3268,6 +3303,7 @@ e.g. A1, PUMP.2	例: A1、PUMP.2
 e.g. BU, BK, GNYE	例: BU、BK、GNYE
 e.g. CAB1, FIELD	例: CAB1、FIELD
 e.g. EFS	例: EFS
+e.g. H07V-K	例: H07V-K
 e.g. HALL1, PLANT2	例: HALL1、PLANT2
 e.g. IEC 61355-1 (DCC)	例: IEC 61355-1 (DCC)
 e.g. LBU	例: LBU
@@ -3362,6 +3398,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} (copy)	{} (コピー)
 {} (default)	{} (既定)
 {} (first column)	{} (最初の列)
+{} (fixed page from another project)	{}（他のプロジェクトからの固定ページ）
 {} (in development)	{}（開発中）
 {} (locked by {})	{} ({} がロック中)
 {} (no such device)	{} (デバイスが存在しません)
@@ -3587,6 +3624,7 @@ x y from the base point · @dx dy or @length<angle from the last point · !x y o
 {} × {} pixels, {}	{} × {} ピクセル、{}
 {} – revision {}, {}	{} – リビジョン {}、{}
 {} – {} ({} pages)	{} – {} ({} ページ)
+{} – {} ({} pages, {} frozen)	{} – {}（{} ページ、固定 {}）
 {} – {} here (Esc cancels)	{} – ここで{}（Esc でキャンセル）
 {} – {} of {} placed	{} – {}/{} 配置済み
 {}, freestanding	{}、野立て

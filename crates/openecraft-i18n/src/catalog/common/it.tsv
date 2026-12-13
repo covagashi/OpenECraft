@@ -8,6 +8,7 @@
 3D model	Modello 3D
 3D routing	Instradamento 3D
 3D view	Vista 3D
+A connection class needs a name	Una classe di collegamento deve avere un nome
 A luminaire is calculated from its luminous flux alone: give its part a light distribution	Un apparecchio di illuminazione è calcolato solo in base al suo flusso luminoso: assegnare una distribuzione luminosa al suo articolo
 A motion named {} already exists	Esiste già un movimento denominato {}
 A routing path needs {} points at least	Un percorso di instradamento richiede almeno {} punti
@@ -116,6 +117,8 @@ Configurator	Configuratore
 Connect	Connetti
 Connected to	Collegato a
 Connecting…	Connessione in corso…
+Connection class	Classe di collegamento
+Connection class {} already exists	La classe di collegamento {} esiste già
 Connection point	Punto di connessione
 Connection points	Punti di connessione
 Connections	Collegamenti
@@ -468,6 +471,7 @@ No wire with id {}	Nessun conduttore con ID {}
 Nominal size	Diametro nominale
 None	Nessuno
 Not OK	Non OK
+Not a check scheme: {}	Non è uno schema di verifica: {}
 Not a language code: {}	Non è un codice lingua: {}
 Not a macro file: {}	Non è un file di macro: {}
 Not a settings file: {}	Non è un file di impostazioni: {}
@@ -756,6 +760,7 @@ Start page	Pagina iniziale
 Started	Avviato
 State	Stato
 Status	Stato
+Step {} of the batch ({}) failed, the batch was taken back: {}	Il passo {} del lotto ({}) non è riuscito, il lotto è stato annullato: {}
 Stop	Arresto
 String	Stringa
 Strip	Morsettiera
@@ -777,6 +782,7 @@ T-junction	Pezzo a T
 Table of contents	Sommario
 Tables	Tabelle
 Tag	Sigla
+Target	Destinazione
 Task area	Area del compito visivo
 Technical data	Dati tecnici
 Temperature-rise verification (IEC 61439-1)	Verifica della sovratemperatura (IEC 61439-1)
