@@ -89,6 +89,7 @@ fn sides(p: &Project, op: &TypedOp) -> (Option<Json>, Option<Json>) {
         TypedOp::SetField { before, after } => (json(&before.current(p)), json(&**after)),
         TypedOp::RenameSegment { id, after, .. } => (p.structures.segments.iter().find(|s| s.id == *id).map(|s| Json::from(s.identifier.as_str())), Some(Json::from(after.as_str()))),
         TypedOp::ForeignKey { system, foreign, after, .. } => (p.foreign_keys.object(system, foreign).map(Json::from), after.map(Json::from)),
+        TypedOp::Allocate { group, scope, after, .. } => (p.numbering.counter(group, scope).map(Json::from), after.map(Json::from)),
     }
 }
 
@@ -258,6 +259,7 @@ fn property_of(op: &TypedOp) -> String {
         TypedOp::RenameDevice { .. } => "tag".into(),
         TypedOp::RenameSegment { .. } => "identifier".into(),
         TypedOp::ForeignKey { .. } => "object".into(),
+        TypedOp::Allocate { .. } => "counter".into(),
         TypedOp::Update { .. } | TypedOp::Device { .. } | TypedOp::PartRow { .. } | TypedOp::SetField { .. } => String::new(),
     }
 }
