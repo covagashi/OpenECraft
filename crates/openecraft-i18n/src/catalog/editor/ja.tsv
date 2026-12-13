@@ -80,7 +80,7 @@ A drag to the side turns the 3D view the other way round	横にドラッグす�
 A drag up or down tilts the 3D view the other way round	上下にドラッグすると 3D ビューが逆向きに傾きます
 A file of the same name in the folder gets a new version (checked out and in), otherwise the file is added	フォルダー内に同名のファイルがある場合は新しいバージョンになり (チェックアウトとチェックイン)、ない場合はファイルが追加されます
 A folder with one small file per page, device and part instead of one project file, for version control such as git	1 つのプロジェクトファイルの代わりに、ページ、機器、部品ごとに小さなファイルを持つフォルダー。git などのバージョン管理用
-A format that gives true for the objects listed; empty: all of them	挙げたオブジェクトに対して真となる書式。空: すべて
+A format that gives true for the objects listed; empty: all of them	一覧に載せるオブジェクトに対して真となる書式。空: すべて
 A frame behind the door that swings out on its hinges: click the cabinet in the 3D view (or the face shown) to put it in, then drag its grips to move it	扉の後ろでヒンジを軸に開くフレーム: 3D ビューでキャビネット（または表示中の面）をクリックして取り付け、グリップをドラッグして移動します
 A further view of the model beside the others, at the same scale	他のビューの横に同じ縮尺でモデルのビューをもう一つ追加
 A grid size the page keeps as its own; (your grid size): the page uses yours	ページが独自に保持するグリッドサイズ。（あなたのグリッドサイズ）：ページはあなたのグリッドサイズを使用します

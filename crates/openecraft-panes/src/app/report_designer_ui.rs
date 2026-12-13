@@ -214,7 +214,7 @@ fn columns_ui(ui: &mut egui::Ui, columns: &mut Vec<ReportColumn>) {
                 c.header = Cow::Owned(header);
             }
             ui.add(egui::TextEdit::singleline(&mut c.format).code_editor().desired_width(220.0));
-            ui.add(egui::DragValue::new(&mut c.width).range(0.0..=20.0).speed(0.1));
+            ui.add(egui::DragValue::new(&mut c.width).range(0.0..=20.0).clamp_existing_to_range(false).speed(0.1));
             let shown = AGGREGATES.iter().find(|(a, _)| *a == c.aggregate).map(|(_, t)| tr(t)).unwrap_or_default();
             egui::ComboBox::from_id_salt(("report_designer_aggregate", i)).selected_text(shown).show_ui(ui, |ui| {
                 for (a, t) in AGGREGATES {
