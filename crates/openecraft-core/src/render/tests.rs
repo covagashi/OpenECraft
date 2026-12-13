@@ -49,6 +49,71 @@ fn frame_artwork_uses_live_page_properties_without_page_objects() {
     assert!(hidden.line_positions.is_empty() && hidden.texts.is_empty());
 }
 
+#[test]
+fn a_frame_numbers_its_columns_over_a_structure_level_and_shows_its_special_texts() {
+    use crate::frame::{ColumnNumbering, PlotFrame};
+    use crate::structure::Aspect;
+    let mut prj = Project::default();
+    prj.pages.clear();
+    for (i, function) in ["A1", "A1", "A2"].into_iter().enumerate() {
+        let mut page = crate::model::Page::new(i as u64 + 1, &(i + 1).to_string(), "", PageKind::Schematic);
+        page.function = function.into();
+        prj.pages.push(page);
+    }
+    crate::frame::set(&mut prj, PlotFrame { name: "Paths".into(), column_numbering: ColumnNumbering::Structure(Aspect::Function), ..Default::default() }).unwrap();
+    prj.forms.default_frame = "Paths".into();
+    // Column and row texts of the strips: the second page of =A1 goes on, =A2 starts again.
+    let strip = |page: usize| {
+        let mut d = Rec::default();
+        draw_frame(&mut d, &prj, page);
+        let top = crate::frame::of_page(&prj, page).border().min.y + 2.5;
+        let mut columns: Vec<(f32, String)> = d.texts.iter().filter(|(q, ..)| q.y == top).map(|(q, t, ..)| (q.x, t.clone())).collect();
+        columns.sort_by(|a, b| a.0.total_cmp(&b.0));
+        (columns.into_iter().map(|c| c.1).collect::<Vec<_>>(), d.texts.iter().any(|(_, t, ..)| t == "A"))
+    };
+    let expect = |from: usize| ((from..from + 10).map(|c| c.to_string()).collect::<Vec<_>>(), true);
+    assert_eq!(strip(0), expect(1));
+    assert_eq!(strip(1), expect(11));
+    assert_eq!(strip(2), expect(1));
+    // Cross references name the column the strip shows.
+    assert_eq!(crate::frame::reference(&prj, 1, p(16., 50.)), format!("/2{}11", prj.xref.separator));
+    // Special texts of a frame drawing: project and page properties, frame properties and
+    // the column and row at the text.
+    prj.info.name = "Plant".into();
+    let text = |pos: P, text: &str| Prim::Text { pos, text: text.into(), size: 2.5, anchor: Anchor::Left, angle: None, color: None };
+    prj.forms.frames[0].artwork = vec![
+        text(p(20., 290.), "{project} {page}"),
+        text(p(120., 290.), "{frame} {frame.paper} {frame.columns}x{frame.rows}"),
+        text(p(220., 290.), "{frame.column.first}-{frame.column.last}"),
+        text(p(16., 60.), "{frame.column}{frame.row}"),
+    ];
+    let mut d = Rec::default();
+    draw_frame(&mut d, &prj, 1);
+    let texts: Vec<&str> = d.texts.iter().map(|(_, t, ..)| t.as_str()).collect();
+    assert_eq!(texts, ["Plant =A1/2", "Paths A3 10x6", "11-20", "11B"]);
+}
+
+#[test]
+fn frame_texts_escape_and_trim_like_title_blocks_and_stay_empty_on_pages_without_strips() {
+    use crate::frame::{ColumnNumbering, PlotFrame};
+    let mut prj = Project::default();
+    let at = prj.pages.len();
+    crate::ops::add_page(&mut prj, PageKind::Report(ReportId::new("plugin_contents")), at);
+    let text = |pos: P, text: &str| Prim::Text { pos, text: text.into(), size: 2.5, anchor: Anchor::Left, angle: None, color: None };
+    let artwork = vec![text(p(16., 60.), "{{frame.column}} { frame.row }"), text(p(16., 290.), "[{frame.column}|{frame.column.first}]")];
+    crate::frame::set(&mut prj, PlotFrame { name: "Paths".into(), column_numbering: ColumnNumbering::Project, artwork, ..Default::default() }).unwrap();
+    prj.forms.default_frame = "Paths".into();
+    let drawn = |page: usize| {
+        let mut d = Rec::default();
+        draw_frame(&mut d, &prj, page);
+        d.texts.into_iter().map(|t| t.1).collect::<Vec<_>>()
+    };
+    assert_eq!(drawn(0), ["{frame.column} B", "[1|1]"]);
+    // A report page has no columns: neither its own nor a range of the next page's.
+    assert_eq!(drawn(at), ["{frame.column} ", "[|]"]);
+    assert_eq!(crate::frame::column_range(&prj, at), (String::new(), String::new()));
+}
+
 /// The frame editor's preview draws the title block in the edited frame, also when the
 /// page uses another one.
 #[test]
@@ -122,11 +187,11 @@ fn an_explicit_reference_field_suppresses_only_duplicate_automatic_references() 
         SymbolInst {id:2,sym:"no".into(),tag:"-K1".into(),pos:p(80.,40.),..Default::default()}];
     let symbol=&prj.pages[0].symbols[1];let idx=Index::build(&prj);
     let mut def=(*prj.symbol("no").unwrap()).clone();
-    let mut automatic=Rec::default();draw_annotations(&mut automatic,&prj,&idx,0,false,&def,symbol,Ink::Line);
+    let mut automatic=Rec::default();draw_annotations(&mut automatic,&prj,&idx,0,false,true,&def,symbol,Ink::Line);
     assert_eq!(automatic.page_links.len(),1);
     def.prims.push(Prim::PropertyBlock(PropertyBlock {rows:vec![BlockRow::Property(references::PROPERTY.into())],
         pos:p(0.,0.),step:p(0.,3.),size:2.,anchor:Anchor::Left,angle:0.,align:BlockAlign::Start,color:None}));
-    let mut explicit=Rec::default();draw_annotations(&mut explicit,&prj,&idx,0,false,&def,symbol,Ink::Line);
+    let mut explicit=Rec::default();draw_annotations(&mut explicit,&prj,&idx,0,false,true,&def,symbol,Ink::Line);
     assert!(explicit.page_links.is_empty());
     assert!(explicit.texts.iter().any(|(_,t,_,_)|t=="-K1"));
 }

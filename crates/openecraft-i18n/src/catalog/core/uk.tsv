@@ -294,6 +294,7 @@ Circuit breaker 3-pole QF (GB)	Автоматичний вимикач, 3-пол
 Circuit breaker 3-pole QF (GOST)	Автоматичний вимикач, 3-полюсний QF (ГОСТ)
 Circuit breaker 3-pole, thermal-magnetic	Автоматичний вимикач, 3-полюсний, тепловий та електромагнітний
 Circuit breaker 4-pole	Автоматичний вимикач, 4-полюсний
+Circuit breaker 4-pole, thermal-magnetic	Автоматичний вимикач, 4-полюсний, тепловий та електромагнітний
 Circuit breakers, fuses, disconnectors and overload relays	Автоматичні вимикачі, запобіжники, роз’єднувачі та реле перевантаження
 Circuit diagrams	Принципові схеми
 Circuits, protective devices, switches and terminals labelled	Кола, захисні пристрої, вимикачі та клеми марковані
@@ -522,6 +523,8 @@ Disconnector 3-pole DS (JIS)	Роз’єднувач, 3-полюсний DS (JIS
 Disconnector 3-pole QS (GB)	Роз’єднувач, 3-полюсний QS (GB)
 Disconnector 3-pole QS (GOST)	Роз’єднувач, 3-полюсний QS (ГОСТ)
 Disconnector 3-pole, lockable	Роз’єднувач, 3-полюсний, із замком
+Disconnector 4-pole	Роз’єднувач, 4-полюсний
+Disconnector 4-pole, lockable	Роз’єднувач, 4-полюсний, із замком
 Displacement	Робочий об’єм
 Distribution board	Розподільчий щит
 Distribution board (IEC 61439)	Розподільчий щит (IEC 61439)
@@ -686,6 +689,7 @@ Filter fan with outlet filter	Вентилятор із фільтром і ви
 Filter rating	Тонкість фільтрації
 Fire barriers and protection against thermal effects	Протипожежні перегородки та захист від теплових впливів
 Firmware version	Версія мікропрограми
+First column of the page (continues over the project or the structure)	Перший стовпець сторінки (продовжується по проєкту або структурі)
 First end only	Лише перший кінець
 First floor	Другий поверх
 Fitting	Фітинг
@@ -993,6 +997,7 @@ LED	Світлодіод
 Labeling scheme (default: the scheme selected in the project)	Схема маркування (за замовчуванням: схема, вибрана в проєкті)
 Lamp voltage	Напруга лампи
 Languages and dictionary	Мови та словник
+Last column of the page	Останній стовпець сторінки
 Last edited by	Останнє редагування
 Last inspection	Остання перевірка
 Last revision	Остання ревізія
@@ -1073,6 +1078,7 @@ Main switch	Головний вимикач
 Main switch 1-pole	Головний вимикач, 1-полюсний
 Main switch 2-pole	Головний вимикач, 2-полюсний
 Main switch 3-pole	Головний вимикач, 3-полюсний
+Main switch 4-pole	Головний вимикач, 4-полюсний
 Main switchboard	Головний розподільний пристрій
 Mains	Мережа
 Mains and delta contactor	Мережевий контактор і контактор трикутника
@@ -1302,6 +1308,7 @@ Nothing required	Нічого не потрібно
 Number of NC contacts	Кількість розмикальних контактів
 Number of NO contacts	Кількість замикальних контактів
 Number of changeover contacts	Кількість перемикальних контактів
+Number of columns of the plot frame	Кількість стовпців рамки
 Number of cores	Кількість жил
 Number of devices	Кількість пристроїв
 Number of functions	Кількість функцій
@@ -1310,6 +1317,7 @@ Number of pages	Кількість сторінок
 Number of parts	Кількість виробів
 Number of phases	Кількість фаз
 Number of poles	Кількість полюсів
+Number of rows of the plot frame	Кількість рядків рамки
 Number of sheets	Кількість аркушів
 Number of switch positions	Кількість положень перемикача
 Number of symbols	Кількість символів
@@ -1364,6 +1372,8 @@ Outputs to	Виходи до
 Outside	Поза межами
 Outside of wall {}	Зовнішній бік стіни {}
 Outside wall	Зовнішня стіна
+Over the project	По всьому проєкту
+Over the structure: {}	За структурою: {}
 Overcast sky	Похмуре небо
 Overload aux contact NC	Допоміжний контакт перевантаження, розмикальний
 Overload auxiliary contact	Допоміжний контакт реле перевантаження
@@ -1455,6 +1465,8 @@ Panel layout in 3D (glTF)	Компонування шафи в 3D (glTF)
 Panel layout in 3D for FreeCAD (macro)	Компонування шафи в 3D для FreeCAD (макрос)
 Panel layout settings	Параметри компонування шафи
 Panel legend	Легенда шафи
+Paper format of the plot frame	Формат паперу рамки
+Paper format, orientation and size of the plot frame	Формат паперу, орієнтація та розмір рамки аркуша
 Paper size	Формат паперу
 Parallel to the roof on roof hooks	Паралельно даху на покрівельних гаках
 Parking garage	Паркінг, підземний гараж
@@ -1505,6 +1517,7 @@ Plant structure after IEC 81346 (functions and locations), page sections, single
 Plastic	Пластик
 Plastic enclosure	Пластиковий корпус
 Plate {}	Панель {}
+Plot frame of the page	Рамка сторінки
 Plot frame {} comes from standard {}, further down the list than {}	Рамка аркуша {} походить зі стандарту {}, нижче у списку, ніж {}
 Plug connectors with their parts: a sensor on M12 and a valve on M8, a fan and its thermostat on GX16 and GX12 aviation connectors, a buzzer on a D-sub 9 and an operator panel on a ribbon cable between two IDC sockets; the plugs window shows the pin-out of each plug on its mating faces with the wire and core colours.	Роз'єми з їхніми виробами: датчик на M12 і клапан на M8, вентилятор і його термостат на авіаційних роз'ємах GX16 і GX12, зумер на D-sub 9 і пульт оператора на плоскому шлейфі між двома роз'ємами IDC; вікно роз'ємів показує розпіновку кожного роз'єму на його боках з'єднання з кольорами проводів і жил.
 Plug data of {} without pins	Дані штекера {} без штирів
@@ -1721,6 +1734,10 @@ Report form	Форма звіту
 Report kind	Вид звіту
 Report pages	Сторінки звітів
 Report {} is not available: the plugin that provides it is not loaded	Звіт {} недоступний: плагін, який його надає, не завантажено
+Residual current circuit breaker 1-pole + N (RCBO)	Автоматичний вимикач диференційного струму, 1-полюсний + N (RCBO)
+Residual current circuit breaker 2-pole (RCBO)	Автоматичний вимикач диференційного струму, 2-полюсний (RCBO)
+Residual current circuit breaker 3-pole + N (RCBO)	Автоматичний вимикач диференційного струму, 3-полюсний + N (RCBO)
+Residual current circuit breaker 4-pole (RCBO)	Автоматичний вимикач диференційного струму, 4-полюсний (RCBO)
 Residual current device	Пристрій захисного вимкнення
 Residual current device 1-pole	Пристрій захисного вимкнення, 1-полюсний
 Residual current device 2-pole	Пристрій захисного вимкнення, 2-полюсний
@@ -1956,6 +1973,7 @@ Star	Зірка
 Star contactor	Контактор зірки
 Star time	Час роботи в зірці
 Start / stop circuit with a relay: coil and contacts form one device with cross references and contact image, terminal strip, wire numbers, terminal diagram and connection list.	Схема пуску / зупинки з реле: котушка та контакти утворюють один пристрій із перехресними посиланнями та дзеркалом контактів, клемник, номери проводів, схема клемника та перелік з'єднань.
+Start again on every page	Починати заново на кожній сторінці
 Start date	Дата початку
 Starting current ratio	Кратність пускового струму
 Starting torque	Пусковий момент
@@ -2027,10 +2045,16 @@ Switch, 1-pole (installation)	Вимикач, однополюсний (елек
 Switch-disconnector (single-line)	Вимикач-роз’єднувач (однолінійне зображення)
 Switch-disconnector 1-pole	Вимикач-роз’єднувач, 1-полюсний
 Switch-disconnector 1-pole, automatic tripping	Вимикач-роз’єднувач, 1-полюсний, з автоматичним розчепленням
+Switch-disconnector 1-pole, rotary operated	Вимикач-роз’єднувач, 1-полюсний, з поворотним приводом
 Switch-disconnector 2-pole	Вимикач-роз’єднувач, 2-полюсний
 Switch-disconnector 2-pole, automatic tripping	Вимикач-роз’єднувач, 2-полюсний, з автоматичним розчепленням
+Switch-disconnector 2-pole, rotary operated	Вимикач-роз’єднувач, 2-полюсний, з поворотним приводом
 Switch-disconnector 3-pole	Вимикач-роз’єднувач, 3-полюсний
 Switch-disconnector 3-pole, automatic tripping	Вимикач-роз’єднувач, 3-полюсний, з автоматичним розчепленням
+Switch-disconnector 3-pole, rotary operated	Вимикач-роз’єднувач, 3-полюсний, з поворотним приводом
+Switch-disconnector 4-pole	Вимикач-роз’єднувач, 4-полюсний
+Switch-disconnector 4-pole, automatic tripping	Вимикач-роз’єднувач, 4-полюсний, з автоматичним розчепленням
+Switch-disconnector 4-pole, rotary operated	Вимикач-роз’єднувач, 4-полюсний, з поворотним приводом
 Switches / Sensors	Вимикачі / датчики
 Switches, pushbuttons	Перемикачі, кнопки
 Switching frequency	Частота комутацій
@@ -2261,7 +2285,6 @@ Tonne	Тонна
 Total length (m)	Загальна довжина (м)
 Total length (mm)	Загальна довжина (мм)
 Total price	Загальна ціна
-Total weight	Загальна маса
 Touch sensor, 2-wire	Сенсорний датчик, 2-провідний
 Touch sensor, 3-wire	Сенсорний датчик, 3-провідний
 Trade	Розділ

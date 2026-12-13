@@ -174,6 +174,7 @@ Adds new parts and updates existing ones in the local parts database	Lägger til
 Adds parts that only exist in the project to the database	Lägger till artiklar som bara finns i projektet i databasen
 Adds the identifiers used on pages and in device tags	Lägger till de beteckningar som används på sidor och i apparatbeteckningar
 Adds the project files and archives of a folder and its subfolders	Lägger till projektfilerna och arkiven i en mapp och dess undermappar
+Adds the workspaces of a file exported on this or another computer; a name in use gets a number	Lägger till arbetsytorna i en fil som exporterats på den här eller en annan dator; ett upptaget namn får ett nummer
 Adds up the prices per currency in the total row below the last row of the report	Summerar priserna per valuta i summaraden under rapportens sista rad
 Adds user defined properties, function definitions and schemes of a property library file	Lägger till användardefinierade egenskaper, funktionsdefinitioner och scheman från en egenskapsbiblioteksfil
 Affected pages ({})	Berörda sidor ({})
@@ -348,6 +349,7 @@ Boundary	Gräns
 Boxes	Dosor
 Breaking capacity against the short-circuit current at each protective device of the mains, disconnection at the lowest fault current at the end of its circuit, short-circuit withstand of the cables and selectivity with the device upstream.	Brytförmåga mot kortslutningsströmmen vid varje skyddsdon i nätet, frånkoppling vid den lägsta felströmmen i slutet av dess krets, kablarnas kortslutningshållfasthet och selektivitet mot skyddsdonet före.
 Bridge: four wires; the connection comes in at one side and goes to the three others, the opposite side first	Brygga: fyra ledare; förbindelsen kommer in på en sida och går till de tre andra, den motsatta sidan först
+Bring to front	Flytta längst fram
 Brings the windows of the panes onto the monitor of the main window (after a monitor was disconnected)	Hämtar panelernas fönster till huvudfönstrets skärm (efter att en skärm kopplats bort)
 Build {}	Bygge {}
 Building {} added with a level at ground level	Byggnad {} tillagd med en våning i marknivå
@@ -546,6 +548,7 @@ Colours	Färger
 Column	Kolumn
 Column / row strips	Kolumn- / radlister
 Column labels	Kolumnetiketter
+Column numbering	Kolumnnumrering
 Column {}  Row {}	Kolumn {}  Rad {}
 Columns	Kolumner
 Columns / rows	Kolumner / rader
@@ -613,6 +616,7 @@ Copies	Kopior
 Copies function texts between both representations where one is empty	Kopierar funktionstexter mellan de båda representationerna där den ena är tom
 Copies in rows and columns	Kopior i rader och kolumner
 Copies the report pages as fixed pages into another project file; pages output from this project before are replaced	Kopierar rapportsidorna som fasta sidor till en annan projektfil; sidor som tidigare matats ut från det här projektet ersätts
+Copies the saved workspaces, describes them, exports them one by one or puts a built-in workspace in their place	Kopierar de sparade arbetsytorna, beskriver dem, exporterar dem en och en eller sätter en inbyggd arbetsyta i deras ställe
 Copies the selected projects into a folder, each stored as its original	Kopierar de markerade projekten till en mapp, vart och ett lagrat som sitt original
 Copies the selection of the page, or the current page without one, into another open project with new ids, drawn in that project's standard; the selection goes onto the page shown in the other project's window (a schematic, overview or graphics page), where it was on its own page; a page can also be dragged from the page list onto the window of the other project. Needs a second project in a window of its own (View › Windows › Open project in new window…)	Kopierar sidans markering, eller utan markering den aktuella sidan, till ett annat öppet projekt med nya id:n, ritat enligt det projektets standard; markeringen hamnar på sidan som visas i det andra projektets fönster (en kretsschema-, översikts- eller grafiksida), på samma ställe som på sin egen sida; en sida kan också dras från sidlistan till det andra projektets fönster. Kräver ett andra projekt i ett eget fönster (Visa › Fönster › Öppna projekt i nytt fönster…)
 Copies the selection several times; devices get new tags, terminals new numbers.	Kopierar markeringen flera gånger; apparater får nya beteckningar, plintar nya nummer.
@@ -626,6 +630,7 @@ Copy of	Kopia av
 Copy project	Kopiera projekt
 Copy project…	Kopiera projekt…
 Copy selected…	Kopiera markerade…
+Copy this workspace	Kopiera den här arbetsytan
 Copy to project	Kopiera till projekt
 Copying failed: {}	Kopieringen misslyckades: {}
 Copy…	Kopiera…
@@ -634,6 +639,8 @@ Core labels placed by hand	Ledarbeteckningar placerade manuellt
 Cores 1, 2, 3 … for the wires crossed, plus GNYE	Ledare 1, 2, 3 … för de korsade ledningarna, plus GNYE
 Corner: two wires at a right angle; with Auto-connect on, connection points facing its arms are wired to it	Hörn: två ledare i rät vinkel; med automatisk anslutning på kopplas anslutningspunkter som är vända mot dess armar till det
 Correct the element in its field, or switch to the Text tab to drop it.	Rätta elementet i dess fält eller byt till fliken Text för att kasta det.
+Counted as 0 kg, no part: {}	Räknas som 0 kg, utan del: {}
+Counted as 0 kg, no weight: {}	Räknas som 0 kg, utan vikt: {}
 Counter-clockwise, e.g. 90 for texts running upwards	Moturs, t.ex. 90 för text som löper uppåt
 Cover sheet, overview, graphics, report, mounting layout or a page template	Försättsblad, översikt, grafik, rapport, monteringslayout eller en sidmall
 Covers	Täcker
@@ -887,6 +894,8 @@ Drawing area {} x {} mm, column width {} mm	Ritområde {} x {} mm, kolumnbredd {
 Drawing as new page	Ritning som ny sida
 Drawn as a connection dot; the routing stays	Ritas som en förbindelsepunkt; dragningen behålls
 Drawn form	Ritat formulär
+Draws the selected symbols, texts, pictures and shapes over the others of their kind	Ritar de markerade symbolerna, texterna, bilderna och formerna ovanpå de andra av samma slag
+Draws the selected symbols, texts, pictures and shapes under the others of their kind	Ritar de markerade symbolerna, texterna, bilderna och formerna under de andra av samma slag
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	Ritar plintraden med dess plintar och byglar, kablarna med deras ledare, eller kopparskenorna för verkstaden, i stället för en tabell; formulärets kolumner används inte
 Draws the symbol larger or smaller; its texts keep their size and connected wires follow	Ritar symbolen större eller mindre; dess texter behåller sin storlek och anslutna ledningar följer med
 Drilling list (CSV)	Borrlista (CSV)
@@ -948,6 +957,7 @@ Emergency unit	Nödljusenhet
 Enclosure system	Kapslingssystem
 Enclosure {} added	Kapsling {} tillagd
 Enclosure {} added in room {}	Kapsling {} tillagd i rum {}
+Enclosure {} kg, mounted parts {} kg	Kapsling {} kg, monterade delar {} kg
 Enclosures (+CAB1), devices (-M1) and machine locations (+M1) at the nodes	Kapslingar (+CAB1), apparater (-M1) och maskinplaceringar (+M1) vid noderna
 Enclosures and rooms	Kapslingar och rum
 Enclosures, devices to place and placed devices	Skåp, apparater att placera och placerade apparater
@@ -1000,6 +1010,8 @@ Export marking (Excel)…	Exportera märkning (Excel)…
 Export settings…	Exportera inställningar…
 Export symbol table (CSV)…	Exportera symboltabell (CSV)…
 Export the messages as CSV	Exportera meddelandena som CSV
+Export this workspace	Exportera den här arbetsytan
+Export workspaces…	Exportera arbetsytor…
 Exported {}	{} exporterad
 Exporting {}	Exporterar {}
 Export…	Exportera…
@@ -1271,6 +1283,7 @@ Import project of another program…	Importera projekt från ett annat program�
 Import settings…	Importera inställningar…
 Import symbol library…	Importera symbolbibliotek…
 Import symbol table…	Importera symboltabell…
+Import workspaces…	Importera arbetsytor…
 Imported	Importerat
 Imported {}	{} importerad
 Imported {} entries of the property library	{} poster i egenskapsbiblioteket importerade
@@ -1511,6 +1524,8 @@ Makes a year up for the place of the plot of clear, partly cloudy and overcast d
 Makes the current page content of the option	Gör den aktuella sidan till innehåll i alternativet
 Makes the text of the user interface lighter in the dark theme and darker in the light theme	Gör texten i användargränssnittet ljusare i det mörka temat och mörkare i det ljusa temat
 Manage plugins	Hantera plugins
+Manage workspaces	Hantera arbetsytor
+Manage workspaces…	Hantera arbetsytor…
 Management	Hantering
 Manufacturer's coordination tables	Tillverkarnas koordinationstabeller
 Mark as mounted	Markera som monterad
@@ -1621,7 +1636,6 @@ NC data of this face (DWG)	NC-data för den här ytan (DWG)
 NC data of this face (DXF)	NC-data för den här ytan (DXF)
 Nailboard (SVG)…	Spikbräde (SVG)…
 Name and cross reference	Namn och korsreferens
-Name of the copy	Kopians namn
 Name on the server	Namn på servern
 Name the inspector in the report data first.	Ange först kontrollanten i rapportens uppgifter.
 Name, parameters, formulas and page conditions of the project as a template	Projektets namn, parametrar, formler och sidvillkor som mall
@@ -1935,6 +1949,9 @@ Outputs	Utgångar
 Outside the plot boundary: {}	Utanför tomtgränsen: {}
 Overall dimensions	Totalmått
 Overhang	Takutsprång
+Overwrite	Skriv över
+Overwrite from the template: the panes of the built-in workspace at their default places	Skriv över från mallen: den inbyggda arbetsytans paneler på sina standardplatser
+Overwrite the workspace {} with the panes of the built-in workspace {}?	Skriva över arbetsytan {} med panelerna i den inbyggda arbetsytan {}?
 Own colour	Egen färg
 Own drawn form	Eget ritat formulär
 Own groups	Egna grupper
@@ -2537,6 +2554,7 @@ Selective up to (kA)	Selektiv upp till (kA)
 Selectivity and back-up protection of device pairs as tested by the manufacturer, by part number. They replace the estimate from the time-current curves.	Selektivitet och back-up-skydd för apparatpar enligt tillverkarens provning, efter artikelnummer. De ersätter uppskattningen från tid-strömkurvorna.
 Semicolon	Semikolon
 Send	Skicka
+Send to back	Flytta längst bak
 Separator	Avskiljare
 Separator text	Avgränsartext
 Server URL	Server-URL
@@ -3049,6 +3067,8 @@ The wire tool routes around symbols and other wires	Ledningsverktyget drar runt 
 The wires after its poles (1 to 2, 3 to 4, N to N') take the potential before them, with its colour and cross-section: the wire after a circuit breaker is still L1	Ledningarna efter dess poler (1 till 2, 3 till 4, N till N') får potentialen före dem, med dess färg och tvärsnitt: ledningen efter en dvärgbrytare är fortfarande L1
 The wires get the free cores of the cable in order (left to right)	Ledningarna får kabelns lediga ledare i ordning (från vänster till höger)
 The wires of the connection take these values again	Förbindelsens ledningar får de här värdena igen
+The workspace file holds no workspace	Filen med arbetsytor innehåller ingen arbetsyta
+The workspace of the command line could not be opened: {}	Arbetsytan från kommandoraden kunde inte öppnas: {}
 The year of the room is calculated sky patch by sky patch	Rummets år beräknas himmelsruta för himmelsruta
 The year of weather of the plot: read from a weather file (EPW), made up of typical days for its place, or taken away again	Tomtens väderår: läst från en väderfil (EPW), sammansatt av typiska dagar för dess plats, eller borttaget igen
 Their places, sizes and busbars are set in the Buildings pane.	Deras platser, mått och skenor ställs in i fönstret Byggnader.
@@ -3240,6 +3260,7 @@ Where the point is in the plant; y: its height above the ground level of the pla
 Where the roof was clicked in the 3D view	Där taket klickades i 3D-vyn
 Where the structure of the device comes from: aspects equal to the structure around the symbol are inherited and follow when it moves into or out of a structure box; other aspects are the device's own and stay.	Varifrån apparatens struktur kommer: aspekter som är lika med strukturen runt symbolen ärvs och följer med när den flyttas in i eller ut ur en strukturruta; andra aspekter är apparatens egna och står kvar.
 Where the wire starts and ends: a connection point from the part data, one generated from the function template, or the device centre if no connection point matches	Var ledningen börjar och slutar: en anslutningspunkt från artikeldata, en som genererats från funktionsmallen eller apparatens mitt om ingen anslutningspunkt matchar
+Whether the columns start again on every page or continue over the pages of the project or of the same structure	Om kolumnerna börjar om på varje sida eller fortsätter över projektets sidor eller sidorna i samma struktur
 While a tool waits for a point: type it in mm as x y from the base point, @dx dy or @length<angle from the last point, or !x y on the page; it acts like a click	Medan ett verktyg väntar på en punkt: skriv den i mm som x y från baspunkten, @dx dy eller @längd<vinkel från senaste punkten, eller !x y på sidan; fungerar som ett klick
 Who created the project on the project server and when; not the drawing author below	Vem som skapade projektet på projektservern och när; inte ritningens författare nedan
 Whole building	Hela byggnaden
@@ -3304,10 +3325,13 @@ Workbench	Arbetsbänk
 Working	I drift
 Working plane with it in half of the hours	Arbetsplan som har det under hälften av timmarna
 Workspaces	Arbetsytor
+Workspaces (JSON)	Arbetsytor (JSON)
 Workspaces for the schematic, the panel layout, the wiring and mounting assistants, the review and the pre-planning.	Arbetsytor för schemat, skåplayouten, inkopplings- och monteringsassistenterna, granskningen och förplaneringen.
+Workspaces imported: {}	Importerade arbetsytor: {}
 Wrap width (mm)	Radbrytningsbredd (mm)
 Write the file for the other system; later imports detect conflicts against this export	Skriv filen för det andra systemet; senare importer upptäcker konflikter mot den här exporten
 Writes the program into the project; a running simulation starts at rest with it	Skriver programmet till projektet; en pågående simulering börjar om i vila med det
+Writes the saved workspaces to a file for another computer	Skriver de sparade arbetsytorna till en fil för en annan dator
 Writing…	Skriver…
 X {}  Y {} mm · {}	X {}  Y {} mm · {}
 YYYY-MM-DD	ÅÅÅÅ-MM-DD
@@ -3340,6 +3364,7 @@ computed	beräknad
 connection point	anslutningspunkt
 connection point (generated)	anslutningspunkt (genererad)
 current	aktuellt
+description	beskrivning
 device centre	apparatens mitt
 different: taking over replaces it	olika: överföring ersätter det
 e.g. 1.5 mm²	t.ex. 1.5 mm²

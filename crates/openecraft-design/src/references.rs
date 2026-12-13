@@ -267,7 +267,7 @@ pub fn interruption_text(prj: &Project, idx: &Index, page_i: usize, symbol: &Sym
         Some(match name {
             "ref" => reference(),
             "page" => prj.pages[loc.page].name.clone(),
-            "column" => crate::frame::of_page(prj, loc.page).column_at(loc.pos).unwrap_or_default(),
+            "column" => crate::frame::column_at(prj, loc.page, loc.pos).unwrap_or_default(),
             "label" => prj.pages[loc.page].symbols.iter().find(|s| s.id == loc.sym_id).map(|s| s.label.clone()).unwrap_or_default(),
             "device" => device().unwrap_or_default(),
             "device.short" => device().map(|tag| crate::structure::relative_at(&prj.pages[page_i], symbol.pos, &tag)).unwrap_or_default(),

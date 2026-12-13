@@ -69,6 +69,7 @@ Also properties without a value	Także właściwości bez wartości
 Also remove entries the project no longer uses	Usuń także wpisy, których projekt już nie używa
 Also renumber terminal strips, plugs and PLC cards	Przenumeruj również listwy zaciskowe, wtyki i karty PLC
 Also renumber wires with a fixed number	Przenumeruj także przewody ze stałym numerem
+Also the items of layers that are not printed	Także elementy warstw, które nie są drukowane
 Altitude of the site in m	Wysokość miejsca instalacji w m n.p.m.
 Ambient temperature of the conductors in °C	Temperatura otoczenia przewodów w °C
 An object without a value of its own takes the value of the innermost region that contains it and has one	Obiekt bez własnej wartości przejmuje wartość najbardziej wewnętrznego obszaru, który go zawiera i ma wartość
@@ -101,9 +102,11 @@ Bend radius of tubes as a multiple of the diameter	Promień gięcia węży jako 
 Bend radius of wires as a multiple of the diameter	Promień gięcia przewodów jako wielokrotność średnicy
 Bends between the segments: angle, e for edgewise, r<radius>, e.g. 90; -90 e; 45 r10	Gięcia między odcinkami: kąt, e dla gięcia na płask, r<promień>, np. 90; -90 e; 45 r10
 Between page and column (default .)	Między stroną a kolumną (domyślnie .)
+Black on white, as printed in black and white	Czarne na białym, jak w druku czarno-białym
 Bonding point	Punkt połączenia wyrównawczego
 Border around the text	Obramowanie wokół tekstu
 Both classes are needed	Wymagane są obie klasy
+Brings symbols, texts, pictures and shapes to the front of the others of their kind	Przenosi symbole, teksty, obrazy i kształty na wierzch innych tego samego rodzaju
 Building (location, e.g. +B1); without building and roof: a freestanding array on the plot	Budynek (miejsce, np. +B1); bez budynku i dachu: naziemne pole na działce
 Building (location, e.g. +B1); without it: all buildings	Budynek (lokalizacja, np. +B1); bez niego: wszystkie budynki
 Buildings of the plant with levels, shafts, stairs and roofs with PV arrays, earth electrodes and lightning protection, rooms on the levels and links between buildings	Budynki instalacji z poziomami, szachtami, schodami i dachami z polami PV, uziomami i ochroną odgromową, pomieszczeniami na poziomach i połączeniami między budynkami
@@ -176,6 +179,7 @@ Column to move: Material, Category, Text, Count, Enclosure, Group, No	Kolumna do
 Column to put it before; without it: at the end	Kolumna, przed którą ją umieścić; bez niej: na końcu
 Column {} is listed twice	Kolumna {} jest podana dwa razy
 Columns of the pattern	Kolumny wzoru
+Columns per page (page), continued over the project (project) or over the pages of the same structure (the key of an aspect: function, location …)	Kolumny na stronę (page), kontynuowane w projekcie (project) lub na stronach tej samej struktury (klucz aspektu: function, location …)
 Columns, comma separated: Material, Category, Text, Count, Enclosure, Group, No	Kolumny, rozdzielone przecinkami: Material, Category, Text, Count, Enclosure, Group, No
 Conductive frame that needs equipotential bonding	Rama przewodząca wymagająca połączeń wyrównawczych
 Configuration of an enclosure for the configurator of the enclosure maker: system, size, components, accessories and machining	Konfiguracja obudowy dla konfiguratora producenta obudów: system, rozmiar, komponenty, akcesoria i obróbka
@@ -321,6 +325,7 @@ Draw wires in their colour	Rysuj przewody w ich kolorze
 Draw wires to the connection points facing its free arms	Narysować przewody do punktów przyłączenia naprzeciw jego wolnych ramion
 Drawing scale: real length per millimetre on the page, e.g. 50 for 1 : 50 (sizes of shapes, new dimensions)	Skala rysunku: rzeczywista długość na milimetr strony, np. 50 dla 1 : 50 (rozmiary kształtów, nowe wymiary)
 Draws a circuit from a description on a new page	Rysuje obwód według opisu na nowej stronie
+Draws a page as SVG as its preview shows it; options: in black and white, centred on items, with the items of layers that are not printed, without cross references (each off by default)	Rysuje stronę jako SVG tak, jak pokazuje ją podgląd; opcje: czarno-biało, wyśrodkowaną na elementach, z elementami warstw, które nie są drukowane, bez odsyłaczy (każda domyślnie wyłączona)
 Draws a region with an outline of any shape: the devices whose main function lies in it take its structure identifiers instead of the page's	Rysuje obszar o obrysie dowolnego kształtu: urządzenia, których funkcja główna w nim leży, przejmują jego oznaczenia struktury zamiast oznaczeń strony
 Draws a wire between two connection points, e.g. -K1:A1 to -S1:14 (#id:pin for ambiguous ones, the name for potentials, 1, 2… for points without designation)	Rysuje przewód między dwoma punktami połączeń, np. -K1:A1 do -S1:14 (#id:pin dla niejednoznacznych, nazwa dla potencjałów, 1, 2… dla punktów bez oznaczenia)
 Draws a wire through two or more points	Rysuje przewód przez dwa lub więcej punktów
@@ -522,6 +527,7 @@ Item id	Identyfikator elementu
 Item id of the frame	Identyfikator elementu ramki
 Item ids	Identyfikatory elementów
 Item numbers	Numery elementów
+Items drawn selected, which centre_view shows (in the editor: default the selection)	Elementy rysowane jako zaznaczone, które pokazuje centre_view (w edytorze: domyślnie zaznaczenie)
 Its name	Jego nazwa
 Jumper number	Numer mostka
 Jumper number (terminals with the same number are bridged); 0 removes it	Numer mostka (zaciski o tym samym numerze są zmostkowane); 0 go usuwa
@@ -859,6 +865,7 @@ Only meters and generic functions declare pairs of connection points the current
 Only schematic, overview and graphics pages keep a grid size	Tylko strony schematu, przeglądowe i graficzne zachowują rozmiar siatki
 Only shows the package, no job is recorded	Tylko pokazuje pakiet, zlecenie nie jest rejestrowane
 Only shows what would change	Tylko pokazuje, co zostałoby zmienione
+Only the area around the items, in the middle	Tylko obszar wokół elementów, pośrodku
 Only the items of this kind, e.g. part, symbol or title_block	Tylko elementy tego rodzaju, np. part, symbol lub title_block
 Only the items whose number starts with these segments, e.g. 1.10	Tylko elementy, których numer zaczyna się od tych segmentów, np. 1.10
 Only the pages of this structure node, e.g. =A1, +L1 or =A1+L1	Tylko strony tego węzła struktury, np. =A1, +L1 lub =A1+L1
@@ -900,6 +907,7 @@ PLC program of the simulation	Program PLC symulacji
 PNG or JPEG file kept in the title block (default: the project logo)	Plik PNG lub JPEG zapisany w tabliczce (domyślnie: logo projektu)
 PNG or JPEG file of the project logo (cover page, title blocks); empty removes it	Plik PNG lub JPEG logo projektu (strona tytułowa, tabliczki); pusty je usuwa
 PV arrays on roofs are mounted parallel, tilted or east_west	Pola PV na dachach montuje się parallel, tilted lub east_west
+Page (in the editor: default the page shown)	Strona (w edytorze: domyślnie pokazana strona)
 Page (svg: required, dxf, dwg: default all pages)	Strona (svg: wymagana, dxf, dwg: domyślnie wszystkie strony)
 Page macro name	Nazwa makra strony
 Page macro that generates its schematic	Makro strony, które generuje jego schemat
@@ -1136,6 +1144,7 @@ Segment {} already exists	Segment {} już istnieje
 Segments not to use, comma separated	Odcinki, których nie należy używać, rozdzielone przecinkami
 Selective up to this short-circuit current in kA (0: not given)	Selektywny do tego prądu zwarciowego w kA (0: nie podano)
 Selectivity and back-up protection of device pairs from the manufacturers' tables, by part number; adds, replaces or removes an entry	Selektywność i ochrona wsteczna par urządzeń z tabel producentów, według numeru artykułu; dodaje, zastępuje lub usuwa wpis
+Sends symbols, texts, pictures and shapes to the back of the others of their kind	Przenosi symbole, teksty, obrazy i kształty pod spód innych tego samego rodzaju
 Separator: semicolon, comma or tab	Separator: semicolon, comma lub tab
 Sets a setting for the project; the project level wins over user, workstation and company (settings of this computer such as project.reopen_last_project excepted)	Ustawia ustawienie dla projektu; poziom projektu ma pierwszeństwo przed użytkownikiem, stanowiskiem i firmą (z wyjątkiem ustawień tego komputera, takich jak project.reopen_last_project)
 Sets how cross references are shown (only the given settings) and shows the settings	Ustawia sposób wyświetlania odsyłaczy (tylko podane ustawienia) i wyświetla ustawienia
@@ -1330,6 +1339,7 @@ The connection points of symbol {} ({}) are not those of a function of part {} (
 The copies would leave the page	Kopie wyszłyby poza stronę
 The counters this computer kept for the project, by client number	Liczniki, które ten komputer zachował dla projektu, według numeru klienta
 The counting step must be at least 1	Krok numeracji musi wynosić co najmniej 1
+The cross references (default: shown)	Odsyłacze (domyślnie: pokazane)
 The cycle time has to be between 1 and 10000 ms	Czas cyklu musi mieścić się w zakresie od 1 do 10000 ms
 The devices do not fit onto rail {}	Urządzenia nie mieszczą się na szynie {}
 The drawing as DXF text	Rysunek jako tekst DXF
@@ -1408,6 +1418,7 @@ Top edge in mm from the top of the title block area	Górna krawędź w mm od gó
 Top edge in the coordinates of the face it is parallel to, mm	Górna krawędź we współrzędnych powierzchni, do której jest równoległa, mm
 Top edge on the face in mm	Górna krawędź na ścianie w mm
 Top edge on the mounting plate in mm	Górna krawędź na płycie montażowej w mm
+Total weight of the enclosures in kg: their own parts (body, walls, plinth) and the devices, rails, ducts, busbars and accessories mounted in them; parts without a weight and items without a part count as 0 kg and are listed	Masa całkowita obudów w kg: ich własne części (korpus, ściany, cokół) oraz zamontowane w nich aparaty, szyny, korytka kablowe, szyny zbiorcze i akcesoria; części bez masy i elementy bez części liczą się jako 0 kg i są wymienione
 Translated line	Przetłumaczony wiersz
 Turn about the origin in degrees, counter-clockwise	Obrót wokół początku w stopniach, przeciwnie do ruchu wskazówek zegara
 Turn about the vertical in degrees, clockwise on the plan	Obrót wokół pionu w stopniach, na planie zgodnie z ruchem wskazówek zegara
@@ -1431,6 +1442,7 @@ Unknown bus system: {}	Nieznany system magistrali: {}
 Unknown cable: {}	Nieznany kabel: {}
 Unknown check: {}	Nieznane sprawdzenie: {}
 Unknown class: {}	Nieznana klasa: {}
+Unknown column numbering: {}	Nieznana numeracja kolumn: {}
 Unknown connection end: {}	Nieznany koniec połączenia: {}
 Unknown data type: {}	Nieznany typ danych: {}
 Unknown direction {}: left, right, up or down	Nieznany kierunek {}: left, right, up lub down

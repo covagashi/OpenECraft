@@ -579,7 +579,7 @@ fn checks_until<'a>(queries: Option<&mut CheckQueries>, checks: impl IntoIterato
     });
     // Once a check saw the cancel, the others do not ask again.
     let stopped = std::sync::atomic::AtomicBool::new(false);
-    let found = openecraft_core::analysis::par_map(&checks, |c| {
+    let found = openecraft_core::frame::with_column_offsets(prj, || openecraft_core::analysis::par_map(&checks, |c| {
         if stopped.load(std::sync::atomic::Ordering::Relaxed) || cancelled() {
             stopped.store(true, std::sync::atomic::Ordering::Relaxed);
             return None;
@@ -588,7 +588,7 @@ fn checks_until<'a>(queries: Option<&mut CheckQueries>, checks: impl IntoIterato
             Ok(found) => found,
             Err(e) => vec![openecraft_core::issue!(Severity::Error, None, "Check {} failed: {}", c.name, e)],
         }))
-    });
+    }));
     let found: Vec<Vec<Issue>> = found.into_iter().collect::<Option<_>>()?;
     let labelled = checks.iter().zip(found).flat_map(|(c, issues)| {
         issues.into_iter().map(|mut i| {

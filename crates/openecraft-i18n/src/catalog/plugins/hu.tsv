@@ -69,6 +69,7 @@ Also properties without a value	Az érték nélküli tulajdonságok is
 Also remove entries the project no longer uses	A projekt által már nem használt bejegyzések eltávolítása is
 Also renumber terminal strips, plugs and PLC cards	A sorkapocslécek, csatlakozódugók és PLC-kártyák újraszámozása is
 Also renumber wires with a fixed number	A rögzített számú vezetékek újraszámozása is
+Also the items of layers that are not printed	A nem nyomtatott rétegek elemei is
 Altitude of the site in m	A telepítési hely tengerszint feletti magassága m-ben
 Ambient temperature of the conductors in °C	A vezetők környezeti hőmérséklete °C-ban
 An object without a value of its own takes the value of the innermost region that contains it and has one	A saját érték nélküli objektum az őt tartalmazó legbelső olyan tartomány értékét kapja, amelynek van értéke
@@ -101,9 +102,11 @@ Bend radius of tubes as a multiple of the diameter	A csövek hajlítási sugara 
 Bend radius of wires as a multiple of the diameter	A vezetékek hajlítási sugara az átmérő többszöröseként
 Bends between the segments: angle, e for edgewise, r<radius>, e.g. 90; -90 e; 45 r10	Hajlítások a szakaszok között: szög, e = élre hajlítás, r<sugár>, pl. 90; -90 e; 45 r10
 Between page and column (default .)	Az oldal és az oszlop között (alapértelmezés: .)
+Black on white, as printed in black and white	Fekete a fehéren, mint fekete-fehér nyomtatásban
 Bonding point	Potenciálkiegyenlítési pont
 Border around the text	Szegély a szöveg körül
 Both classes are needed	Mindkét osztály szükséges
+Brings symbols, texts, pictures and shapes to the front of the others of their kind	A szimbólumokat, szövegeket, képeket és alakzatokat a többi azonos fajtájú elé hozza
 Building (location, e.g. +B1); without building and roof: a freestanding array on the plot	Épület (hely, pl. +B1); épület és tető nélkül: szabadföldi mező a telken
 Building (location, e.g. +B1); without it: all buildings	Épület (hely, pl. +B1); nélküle: minden épület
 Buildings of the plant with levels, shafts, stairs and roofs with PV arrays, earth electrodes and lightning protection, rooms on the levels and links between buildings	A létesítmény épületei szintekkel, aknákkal, lépcsőkkel és PV mezős tetőkkel, földelőkkel és villámvédelemmel, a szinteken lévő helyiségekkel és az épületek közötti kapcsolatokkal
@@ -176,6 +179,7 @@ Column to move: Material, Category, Text, Count, Enclosure, Group, No	Az áthely
 Column to put it before; without it: at the end	Az az oszlop, amely elé kerül; nélküle: a végére
 Column {} is listed twice	A(z) {} oszlop kétszer szerepel
 Columns of the pattern	A minta oszlopai
+Columns per page (page), continued over the project (project) or over the pages of the same structure (the key of an aspect: function, location …)	Oszlopok oldalanként (page), a projekten át folytatva (project) vagy ugyanazon struktúra oldalain (egy aspektus kulcsa: function, location …)
 Columns, comma separated: Material, Category, Text, Count, Enclosure, Group, No	Oszlopok, vesszővel elválasztva: Material, Category, Text, Count, Enclosure, Group, No
 Conductive frame that needs equipotential bonding	Vezetőképes váz, amelyet be kell kötni a potenciálkiegyenlítésbe
 Configuration of an enclosure for the configurator of the enclosure maker: system, size, components, accessories and machining	Egy szekrény konfigurációja a szekrénygyártó konfigurátorához: rendszer, méret, komponensek, tartozékok és megmunkálás
@@ -321,6 +325,7 @@ Draw wires in their colour	Vezetékek rajzolása a saját színükben
 Draw wires to the connection points facing its free arms	Vezetékek rajzolása a szabad karjaival szemközti csatlakozási pontokhoz
 Drawing scale: real length per millimetre on the page, e.g. 50 for 1 : 50 (sizes of shapes, new dimensions)	Rajz léptéke: valós hossz az oldal milliméterenként, pl. 50 az 1 : 50 léptékhez (alakzatok méretei, új méretezések)
 Draws a circuit from a description on a new page	Leírás alapján áramkört rajzol egy új oldalra
+Draws a page as SVG as its preview shows it; options: in black and white, centred on items, with the items of layers that are not printed, without cross references (each off by default)	Egy oldalt SVG-ként rajzol meg úgy, ahogy az előnézete mutatja; beállítások: fekete-fehéren, elemekre középre igazítva, a nem nyomtatott rétegek elemeivel, kereszthivatkozások nélkül (alapértelmezésben mind kikapcsolva)
 Draws a region with an outline of any shape: the devices whose main function lies in it take its structure identifiers instead of the page's	Tetszőleges alakú körvonalú tartományt rajzol: azok a készülékek, amelyek főfunkciója benne van, az oldal helyett az ő struktúrajelölőit kapják
 Draws a wire between two connection points, e.g. -K1:A1 to -S1:14 (#id:pin for ambiguous ones, the name for potentials, 1, 2… for points without designation)	Vezetéket rajzol két csatlakozási pont között, pl. -K1:A1 és -S1:14 között (#id:pin a nem egyértelműeknél, potenciáloknál a név, megnevezés nélküli pontoknál 1, 2…)
 Draws a wire through two or more points	Vezetéket rajzol két vagy több ponton át
@@ -521,6 +526,7 @@ Item id	Elemazonosító
 Item id of the frame	A keret elemazonosítója
 Item ids	Elemazonosítók
 Item numbers	Tételszámok
+Items drawn selected, which centre_view shows (in the editor: default the selection)	Kijelöltként rajzolt elemek, amelyeket a centre_view mutat (a szerkesztőben: alapértelmezés szerint a kijelölés)
 Its name	Neve
 Jumper number	Áthidalásszám
 Jumper number (terminals with the same number are bridged); 0 removes it	Áthidalásszám (az azonos számú sorkapcsok át vannak hidalva); 0 eltávolítja
@@ -858,6 +864,7 @@ Only meters and generic functions declare pairs of connection points the current
 Only schematic, overview and graphics pages keep a grid size	Csak a kapcsolási rajz-, áttekintő és grafikus oldalak tartanak meg rácsméretet
 Only shows the package, no job is recorded	Csak a csomagot jeleníti meg, megbízás nem kerül rögzítésre
 Only shows what would change	Csak megjeleníti, mi változna
+Only the area around the items, in the middle	Csak az elemek körüli terület, középen
 Only the items of this kind, e.g. part, symbol or title_block	Csak az ilyen fajtájú elemek, pl. part, symbol vagy title_block
 Only the items whose number starts with these segments, e.g. 1.10	Csak azok az elemek, amelyek száma ezekkel a szegmensekkel kezdődik, pl. 1.10
 Only the pages of this structure node, e.g. =A1, +L1 or =A1+L1	Csak ennek a struktúracsomópontnak az oldalai, pl. =A1, +L1 vagy =A1+L1
@@ -899,6 +906,7 @@ PLC program of the simulation	A szimuláció PLC-programja
 PNG or JPEG file kept in the title block (default: the project logo)	A szövegmezőben tárolt PNG- vagy JPEG-fájl (alapértelmezés: a projekt logója)
 PNG or JPEG file of the project logo (cover page, title blocks); empty removes it	A projekt logójának PNG- vagy JPEG-fájlja (fedlap, szövegmezők); üresen törli
 PV arrays on roofs are mounted parallel, tilted or east_west	A tetőkön lévő PV-mezők szerelése parallel, tilted vagy east_west
+Page (in the editor: default the page shown)	Oldal (a szerkesztőben: alapértelmezés szerint a megjelenített oldal)
 Page (svg: required, dxf, dwg: default all pages)	Oldal (svg: kötelező, dxf, dwg: alapértelmezés az összes oldal)
 Page macro name	Oldalmakró neve
 Page macro that generates its schematic	A kapcsolási rajzát generáló oldalmakró
@@ -1135,6 +1143,7 @@ Segment {} already exists	A(z) {} szegmens már létezik
 Segments not to use, comma separated	Kerülendő szakaszok, vesszővel elválasztva
 Selective up to this short-circuit current in kA (0: not given)	Szelektív eddig a zárlati áramig, kA-ban (0: nincs megadva)
 Selectivity and back-up protection of device pairs from the manufacturers' tables, by part number; adds, replaces or removes an entry	Készülékpárok szelektivitása és tartalékvédelme a gyártói táblázatokból, cikkszám szerint; bejegyzést ad hozzá, cserél le vagy távolít el
+Sends symbols, texts, pictures and shapes to the back of the others of their kind	A szimbólumokat, szövegeket, képeket és alakzatokat a többi azonos fajtájú mögé küldi
 Separator: semicolon, comma or tab	Elválasztó: semicolon, comma vagy tab
 Sets a setting for the project; the project level wins over user, workstation and company (settings of this computer such as project.reopen_last_project excepted)	Beállítást ad meg a projekthez; a projekt szintje erősebb a felhasználó, a munkaállomás és a vállalat szintjénél (kivéve a számítógép beállításait, például a project.reopen_last_project)
 Sets how cross references are shown (only the given settings) and shows the settings	Beállítja a kereszthivatkozások megjelenítését (csak a megadott beállításokat), és megjeleníti a beállításokat
@@ -1329,6 +1338,7 @@ The connection points of symbol {} ({}) are not those of a function of part {} (
 The copies would leave the page	A másolatok kikerülnének az oldalról
 The counters this computer kept for the project, by client number	A számítógép által a projekthez tárolt számlálók kliensszám szerint
 The counting step must be at least 1	A számlálási lépésköz legalább 1 legyen
+The cross references (default: shown)	A kereszthivatkozások (alapértelmezés: megjelenítve)
 The cycle time has to be between 1 and 10000 ms	A ciklusidő 1 és 10000 ms között legyen
 The devices do not fit onto rail {}	A készülékek nem férnek el a(z) {} sínen
 The drawing as DXF text	A rajz DXF-szövegként
@@ -1405,6 +1415,7 @@ Top edge in mm from the top of the title block area	Felső szél mm-ben a szöve
 Top edge in the coordinates of the face it is parallel to, mm	Felső él annak a felületnek a koordinátáiban, amellyel párhuzamos, mm
 Top edge on the face in mm	Felső él a felületen, mm-ben
 Top edge on the mounting plate in mm	Felső él a szerelőlapon mm-ben
+Total weight of the enclosures in kg: their own parts (body, walls, plinth) and the devices, rails, ducts, busbars and accessories mounted in them; parts without a weight and items without a part count as 0 kg and are listed	A szekrények össztömege kg-ban: saját alkatrészeik (test, falak, lábazat) és a beléjük szerelt készülékek, sínek, kábelcsatornák, gyűjtősínek és tartozékok; a tömeg nélküli alkatrészek és az alkatrész nélküli elemek 0 kg-mal számítanak és fel vannak sorolva
 Translated line	Lefordított sor
 Turn about the origin in degrees, counter-clockwise	Elforgatás az eredet körül fokban, az óramutató járásával ellentétesen
 Turn about the vertical in degrees, clockwise on the plan	Elforgatás a függőleges körül fokban, az alaprajzon az óramutató járásával megegyezően
@@ -1428,6 +1439,7 @@ Unknown bus system: {}	Ismeretlen buszrendszer: {}
 Unknown cable: {}	Ismeretlen kábel: {}
 Unknown check: {}	Ismeretlen ellenőrzés: {}
 Unknown class: {}	Ismeretlen osztály: {}
+Unknown column numbering: {}	Ismeretlen oszlopszámozás: {}
 Unknown connection end: {}	Ismeretlen kapcsolatvég: {}
 Unknown data type: {}	Ismeretlen adattípus: {}
 Unknown direction {}: left, right, up or down	Ismeretlen irány {}: left, right, up vagy down

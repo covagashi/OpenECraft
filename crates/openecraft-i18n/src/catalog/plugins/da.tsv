@@ -69,6 +69,7 @@ Also properties without a value	Også egenskaber uden en værdi
 Also remove entries the project no longer uses	Fjern også poster, som projektet ikke længere bruger
 Also renumber terminal strips, plugs and PLC cards	Omnummerér også klemrækker, stik og PLC-kort
 Also renumber wires with a fixed number	Omnummerér også ledninger med et fast nummer
+Also the items of layers that are not printed	Også elementerne på lag, der ikke udskrives
 Altitude of the site in m	Opstillingsstedets højde i m
 Ambient temperature of the conductors in °C	Ledernes omgivelsestemperatur i °C
 An object without a value of its own takes the value of the innermost region that contains it and has one	Et objekt uden egen værdi får værdien fra det inderste område, der indeholder det og har en
@@ -101,9 +102,11 @@ Bend radius of tubes as a multiple of the diameter	Bøjningsradius for slanger s
 Bend radius of wires as a multiple of the diameter	Bøjningsradius for ledninger som et multiplum af diameteren
 Bends between the segments: angle, e for edgewise, r<radius>, e.g. 90; -90 e; 45 r10	Bukninger mellem afsnittene: vinkel, e for på højkant, r<radius>, f.eks. 90; -90 e; 45 r10
 Between page and column (default .)	Mellem side og kolonne (standard .)
+Black on white, as printed in black and white	Sort på hvidt, som udskrevet i sort-hvid
 Bonding point	Udligningspunkt
 Border around the text	Kant omkring teksten
 Both classes are needed	Begge klasser er påkrævet
+Brings symbols, texts, pictures and shapes to the front of the others of their kind	Flytter symboler, tekster, billeder og figurer foran de andre af samme slags
 Building (location, e.g. +B1); without building and roof: a freestanding array on the plot	Bygning (placering, f.eks. +B1); uden bygning og tag: et jordmonteret felt på grunden
 Building (location, e.g. +B1); without it: all buildings	Bygning (sted, f.eks. +B1); uden: alle bygninger
 Buildings of the plant with levels, shafts, stairs and roofs with PV arrays, earth electrodes and lightning protection, rooms on the levels and links between buildings	Anlæggets bygninger med niveauer, skakte, trapper og tage med solcellefelter, jordelektroder og lynbeskyttelse, rum på niveauerne og forbindelser mellem bygninger
@@ -176,6 +179,7 @@ Column to move: Material, Category, Text, Count, Enclosure, Group, No	Kolonne, d
 Column to put it before; without it: at the end	Kolonne, den skal placeres foran; uden: til sidst
 Column {} is listed twice	Kolonnen {} er angivet to gange
 Columns of the pattern	Mønstrets kolonner
+Columns per page (page), continued over the project (project) or over the pages of the same structure (the key of an aspect: function, location …)	Kolonner pr. side (page), fortsat over projektet (project) eller over siderne i samme struktur (nøglen for et aspekt: function, location …)
 Columns, comma separated: Material, Category, Text, Count, Enclosure, Group, No	Kolonner, kommasepareret: Material, Category, Text, Count, Enclosure, Group, No
 Conductive frame that needs equipotential bonding	Ledende ramme, der kræver potentialudligning
 Configuration of an enclosure for the configurator of the enclosure maker: system, size, components, accessories and machining	Konfiguration af en kapsling til kapslingsproducentens konfigurator: system, størrelse, komponenter, tilbehør og bearbejdning
@@ -321,6 +325,7 @@ Draw wires in their colour	Tegn ledninger i deres farve
 Draw wires to the connection points facing its free arms	Tegn ledere til tilslutningspunkterne over for dets frie arme
 Drawing scale: real length per millimetre on the page, e.g. 50 for 1 : 50 (sizes of shapes, new dimensions)	Tegningsskala: faktisk længde pr. millimeter på siden, f.eks. 50 for 1 : 50 (størrelser af figurer, nye målsætninger)
 Draws a circuit from a description on a new page	Tegner en kreds ud fra en beskrivelse på en ny side
+Draws a page as SVG as its preview shows it; options: in black and white, centred on items, with the items of layers that are not printed, without cross references (each off by default)	Tegner en side som SVG, som forhåndsvisningen viser den; valg: i sort-hvid, centreret på elementer, med elementerne på lag, der ikke udskrives, uden krydsreferencer (hvert slået fra som standard)
 Draws a region with an outline of any shape: the devices whose main function lies in it take its structure identifiers instead of the page's	Tegner et område med et omrids af vilkårlig form: de enheder, hvis hovedfunktion ligger i det, får dets strukturbetegnelser i stedet for sidens
 Draws a wire between two connection points, e.g. -K1:A1 to -S1:14 (#id:pin for ambiguous ones, the name for potentials, 1, 2… for points without designation)	Tegner en ledning mellem to tilslutningspunkter, f.eks. -K1:A1 til -S1:14 (#id:pin for tvetydige, navnet for potentialer, 1, 2… for punkter uden betegnelse)
 Draws a wire through two or more points	Tegner en ledning gennem to eller flere punkter
@@ -521,6 +526,7 @@ Item id	Element-id
 Item id of the frame	Element-id for rammen
 Item ids	Element-id'er
 Item numbers	Elementnumre
+Items drawn selected, which centre_view shows (in the editor: default the selection)	Elementer tegnet som markerede, som centre_view viser (i editoren: som standard markeringen)
 Its name	Dets navn
 Jumper number	Bronummer
 Jumper number (terminals with the same number are bridged); 0 removes it	Bronummer (klemmer med samme nummer brokobles); 0 fjerner det
@@ -858,6 +864,7 @@ Only meters and generic functions declare pairs of connection points the current
 Only schematic, overview and graphics pages keep a grid size	Kun diagram-, oversigts- og grafiksider beholder en gitterstørrelse
 Only shows the package, no job is recorded	Viser kun pakken, der registreres ingen ordre
 Only shows what would change	Viser kun, hvad der ville blive ændret
+Only the area around the items, in the middle	Kun området omkring elementerne, i midten
 Only the items of this kind, e.g. part, symbol or title_block	Kun elementerne af denne type, f.eks. part, symbol eller title_block
 Only the items whose number starts with these segments, e.g. 1.10	Kun elementerne, hvis nummer begynder med disse segmenter, f.eks. 1.10
 Only the pages of this structure node, e.g. =A1, +L1 or =A1+L1	Kun siderne i denne strukturknude, f.eks. =A1, +L1 eller =A1+L1
@@ -899,6 +906,7 @@ PLC program of the simulation	Simuleringens PLC-program
 PNG or JPEG file kept in the title block (default: the project logo)	PNG- eller JPEG-fil, der gemmes i tegningshovedet (standard: projektets logo)
 PNG or JPEG file of the project logo (cover page, title blocks); empty removes it	PNG- eller JPEG-fil med projektets logo (forside, tegningshoveder); tom fjerner det
 PV arrays on roofs are mounted parallel, tilted or east_west	Solcellefelter på tage monteres parallel, tilted eller east_west
+Page (in the editor: default the page shown)	Side (i editoren: som standard den viste side)
 Page (svg: required, dxf, dwg: default all pages)	Side (svg: påkrævet, dxf, dwg: standard alle sider)
 Page macro name	Navn på sidemakro
 Page macro that generates its schematic	Sidemakro, der genererer dens diagram
@@ -1135,6 +1143,7 @@ Segment {} already exists	Segment {} findes allerede
 Segments not to use, comma separated	Afsnit, der ikke må bruges, kommasepareret
 Selective up to this short-circuit current in kA (0: not given)	Selektiv op til denne kortslutningsstrøm i kA (0: ikke angivet)
 Selectivity and back-up protection of device pairs from the manufacturers' tables, by part number; adds, replaces or removes an entry	Selektivitet og backupbeskyttelse af enhedspar fra producenternes tabeller efter artikelnummer; tilføjer, erstatter eller fjerner en post
+Sends symbols, texts, pictures and shapes to the back of the others of their kind	Flytter symboler, tekster, billeder og figurer bag de andre af samme slags
 Separator: semicolon, comma or tab	Separator: semicolon, comma eller tab
 Sets a setting for the project; the project level wins over user, workstation and company (settings of this computer such as project.reopen_last_project excepted)	Angiver en indstilling for projektet; projektniveauet går forud for bruger, arbejdsstation og firma (undtagen indstillinger for denne computer som project.reopen_last_project)
 Sets how cross references are shown (only the given settings) and shows the settings	Angiver, hvordan krydsreferencer vises (kun de angivne indstillinger), og viser indstillingerne
@@ -1329,6 +1338,7 @@ The connection points of symbol {} ({}) are not those of a function of part {} (
 The copies would leave the page	Kopierne ville komme uden for siden
 The counters this computer kept for the project, by client number	Tællerne, som denne computer gemte for projektet, efter klientnummer
 The counting step must be at least 1	Tællesteget skal være mindst 1
+The cross references (default: shown)	Krydsreferencerne (standard: vist)
 The cycle time has to be between 1 and 10000 ms	Cyklustiden skal være mellem 1 og 10000 ms
 The devices do not fit onto rail {}	Enhederne passer ikke på skinnen {}
 The drawing as DXF text	Tegningen som DXF-tekst
@@ -1405,6 +1415,7 @@ Top edge in mm from the top of the title block area	Øverste kant i mm fra tegni
 Top edge in the coordinates of the face it is parallel to, mm	Øverste kant i koordinaterne for den flade, det er parallelt med, mm
 Top edge on the face in mm	Øverste kant på fladen i mm
 Top edge on the mounting plate in mm	Øverste kant på monteringspladen i mm
+Total weight of the enclosures in kg: their own parts (body, walls, plinth) and the devices, rails, ducts, busbars and accessories mounted in them; parts without a weight and items without a part count as 0 kg and are listed	Kapslingernes samlede vægt i kg: deres egne dele (korpus, vægge, sokkel) og de apparater, skinner, kabelkanaler, samleskinner og tilbehør, der er monteret i dem; dele uden vægt og elementer uden del tælles som 0 kg og vises
 Translated line	Oversat linje
 Turn about the origin in degrees, counter-clockwise	Drejning om oprindelsen i grader, mod uret
 Turn about the vertical in degrees, clockwise on the plan	Drejning om lodret i grader, med uret på planen
@@ -1428,6 +1439,7 @@ Unknown bus system: {}	Ukendt bussystem: {}
 Unknown cable: {}	Ukendt kabel: {}
 Unknown check: {}	Ukendt kontrol: {}
 Unknown class: {}	Ukendt klasse: {}
+Unknown column numbering: {}	Ukendt kolonnenummerering: {}
 Unknown connection end: {}	Ukendt forbindelsesende: {}
 Unknown data type: {}	Ukendt datatype: {}
 Unknown direction {}: left, right, up or down	Ukendt retning {}: left, right, up eller down

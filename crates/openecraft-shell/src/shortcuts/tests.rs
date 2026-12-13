@@ -108,3 +108,11 @@ fn the_keys_text_fields_edit_with_are_known() {
         assert!(!Shortcut::parse(k).unwrap().edits_text(), "{k}");
     }
 }
+
+#[test]
+fn keys_stored_under_a_former_id_keep_working() {
+    let stored: BTreeMap<String, Vec<String>> = [("save_workspace".to_string(), vec!["Ctrl+Alt+S".to_string()])].into();
+    let s = Shortcuts::from_storage(&stored);
+    assert_eq!(s.cmd_text(Cmd::SaveWorkspace), "Ctrl+Alt+S");
+    assert_eq!(s.to_storage().keys().collect::<Vec<_>>(), ["workspace_save"], "saved under the current id");
+}

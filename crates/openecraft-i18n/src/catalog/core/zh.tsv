@@ -278,6 +278,7 @@ Circuit breaker 3-pole QF (GB)	断路器，3 极 QF (GB)
 Circuit breaker 3-pole QF (GOST)	断路器，3 极 QF (GOST)
 Circuit breaker 3-pole, thermal-magnetic	断路器，3 极，热磁式
 Circuit breaker 4-pole	断路器 4 极
+Circuit breaker 4-pole, thermal-magnetic	断路器，4 极，热磁式
 Circuit breakers, fuses, disconnectors and overload relays	断路器、熔断器、隔离开关和过载继电器
 Circuit diagrams	电路图
 Circuits, protective devices, switches and terminals labelled	回路、保护装置、开关和端子已标识
@@ -502,6 +503,8 @@ Disconnector 3-pole DS (JIS)	隔离开关，3 极 DS (JIS)
 Disconnector 3-pole QS (GB)	隔离开关，3 极 QS (GB)
 Disconnector 3-pole QS (GOST)	隔离开关，3 极 QS (GOST)
 Disconnector 3-pole, lockable	隔离开关，3 极，可锁定
+Disconnector 4-pole	隔离开关，4 极
+Disconnector 4-pole, lockable	隔离开关，4 极，可锁定
 Displacement	排量
 Distribution board	配电箱
 Distribution board (IEC 61439)	配电柜 (IEC 61439)
@@ -663,6 +666,7 @@ Fill level (%)	填充率 (%)
 Filter fan with outlet filter	带出风过滤器的过滤风扇
 Filter rating	过滤精度
 Firmware version	固件版本
+First column of the page (continues over the project or the structure)	页面的第一列（在项目或结构中连续）
 First end only	仅第一端
 First floor	二层
 Fitting	接头
@@ -949,6 +953,7 @@ LED	LED
 Labeling scheme (default: the scheme selected in the project)	标记方案（默认：项目中所选的方案）
 Lamp voltage	灯电压
 Languages and dictionary	语言和词典
+Last column of the page	页面的最后一列
 Last edited by	上次编辑者
 Last inspection	上次检验
 Last revision	最新修订
@@ -1029,6 +1034,7 @@ Main switch	主开关
 Main switch 1-pole	主开关，1 极
 Main switch 2-pole	主开关，2 极
 Main switch 3-pole	主开关 3 极
+Main switch 4-pole	主开关，4 极
 Main switchboard	主配电柜
 Mains	电网
 Mains and delta contactor	主接触器和三角形接触器
@@ -1243,6 +1249,7 @@ Nothing required	无要求
 Number of NC contacts	常闭触点数
 Number of NO contacts	常开触点数
 Number of changeover contacts	转换触点数
+Number of columns of the plot frame	图框的列数
 Number of cores	芯线数
 Number of devices	设备数
 Number of functions	功能数
@@ -1251,6 +1258,7 @@ Number of pages	页数
 Number of parts	部件数
 Number of phases	相数
 Number of poles	极数
+Number of rows of the plot frame	图框的行数
 Number of sheets	图纸张数
 Number of switch positions	开关挡位数
 Number of symbols	符号数
@@ -1303,6 +1311,8 @@ Output signal	输出信号
 Output voltage	输出电压
 Outputs to	输出至
 Outside	超出范围
+Over the project	整个项目
+Over the structure: {}	按结构：{}
 Overcast sky	阴天天空
 Overload aux contact NC	过载辅助触点 常闭触点
 Overload auxiliary contact	过载继电器辅助触点
@@ -1393,6 +1403,8 @@ Panel layout in 3D (SolidCraft)	3D 安装板布局 (SolidCraft)
 Panel layout in 3D (glTF)	3D 安装板布局 (glTF)
 Panel layout settings	安装板布局设置
 Panel legend	机柜图例
+Paper format of the plot frame	图框的纸张格式
+Paper format, orientation and size of the plot frame	图框的纸张格式、方向和尺寸
 Paper size	纸张尺寸
 Parallel to the roof on roof hooks	平行于屋面，安装在屋面挂钩上
 Parking garage	停车库
@@ -1442,6 +1454,7 @@ Plant structure after IEC 81346 (functions and locations), page sections, single
 Plastic	塑料
 Plastic enclosure	塑料机柜
 Plate {}	板 {}
+Plot frame of the page	页面的图框
 Plot frame {} comes from standard {}, further down the list than {}	图框 {} 来自标准 {}，在列表中位于 {} 之后
 Plug connectors with their parts: a sensor on M12 and a valve on M8, a fan and its thermostat on GX16 and GX12 aviation connectors, a buzzer on a D-sub 9 and an operator panel on a ribbon cable between two IDC sockets; the plugs window shows the pin-out of each plug on its mating faces with the wire and core colours.	带部件的插接连接器：M12 上的传感器和 M8 上的阀，GX16 和 GX12 航空插头上的风扇及其温控器，D-sub 9 上的蜂鸣器，以及两个 IDC 插座之间排线上的操作面板；插头窗口在插合面上显示每个插头的引脚分配及导线和芯线颜色。
 Plug data of {} without pins	{} 的插头数据没有插针
@@ -1655,6 +1668,10 @@ Report form	报表表单
 Report kind	报表类型
 Report pages	报表页
 Report {} is not available: the plugin that provides it is not loaded	报表 {} 不可用：提供它的插件未加载
+Residual current circuit breaker 1-pole + N (RCBO)	带过电流保护的剩余电流断路器，1 极 + N (RCBO)
+Residual current circuit breaker 2-pole (RCBO)	带过电流保护的剩余电流断路器，2 极 (RCBO)
+Residual current circuit breaker 3-pole + N (RCBO)	带过电流保护的剩余电流断路器，3 极 + N (RCBO)
+Residual current circuit breaker 4-pole (RCBO)	带过电流保护的剩余电流断路器，4 极 (RCBO)
 Residual current device	剩余电流保护装置
 Residual current device 1-pole	剩余电流保护装置，1 极
 Residual current device 2-pole	剩余电流保护装置，2 极
@@ -1888,6 +1905,7 @@ Star	星形
 Star contactor	星形接触器
 Star time	星形运行时间
 Start / stop circuit with a relay: coil and contacts form one device with cross references and contact image, terminal strip, wire numbers, terminal diagram and connection list.	带继电器的启动 / 停止电路：线圈和触点组成一个设备，带交叉引用和触点映像；端子排、导线编号、端子图和连接列表。
+Start again on every page	每页重新开始
 Start date	开始日期
 Starting current ratio	启动电流比
 Starting torque	启动转矩
@@ -1958,10 +1976,16 @@ Switch, 1-pole (installation)	单极开关（建筑安装）
 Switch-disconnector (single-line)	负荷隔离开关（单线）
 Switch-disconnector 1-pole	负荷隔离开关，1 极
 Switch-disconnector 1-pole, automatic tripping	负荷隔离开关，1 极，自动脱扣
+Switch-disconnector 1-pole, rotary operated	负荷隔离开关，1 极，旋转操作
 Switch-disconnector 2-pole	负荷隔离开关，2 极
 Switch-disconnector 2-pole, automatic tripping	负荷隔离开关，2 极，自动脱扣
+Switch-disconnector 2-pole, rotary operated	负荷隔离开关，2 极，旋转操作
 Switch-disconnector 3-pole	负荷隔离开关，3 极
 Switch-disconnector 3-pole, automatic tripping	负荷隔离开关，3 极，自动脱扣
+Switch-disconnector 3-pole, rotary operated	负荷隔离开关，3 极，旋转操作
+Switch-disconnector 4-pole	负荷隔离开关，4 极
+Switch-disconnector 4-pole, automatic tripping	负荷隔离开关，4 极，自动脱扣
+Switch-disconnector 4-pole, rotary operated	负荷隔离开关，4 极，旋转操作
 Switches / Sensors	开关 / 传感器
 Switches, pushbuttons	开关、按钮
 Switching frequency	开关频率
@@ -2175,7 +2199,6 @@ To order	待订购
 Total length (m)	总长度 (m)
 Total length (mm)	总长度 (mm)
 Total price	总价
-Total weight	总重量
 Touch sensor, 2-wire	触摸传感器，2 线制
 Touch sensor, 3-wire	触摸传感器，3 线制
 Trade	专业

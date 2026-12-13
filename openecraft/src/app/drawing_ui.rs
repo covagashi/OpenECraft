@@ -1067,7 +1067,7 @@ impl App {
                 let total = c.core_list().len();
                 let head = format!("{}   {}/{}  {}", c.tag, used.len(), total, c.cable_type);
                 let target = self.editor.cable_target == c.tag;
-                let header = egui::CollapsingHeader::new(RichText::new(head).monospace().strong()).id_salt(("cable", &c.tag)).show(ui, |ui| {
+                let header = openecraft_ui::tree::node(ui, egui::CollapsingHeader::new(RichText::new(head).monospace().strong()), ("cable", &c.tag), |ui| {
                     if ui.selectable_label(target, tr("Draw cable definition")).on_hover_text(tr("Draw a line across the wires that are cores of this cable")).clicked() {
                         draw = Some(c.tag.clone());
                     }
