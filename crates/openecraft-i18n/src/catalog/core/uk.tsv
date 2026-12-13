@@ -1404,6 +1404,7 @@ PLC card 8 digital outputs	Плата ПЛК, 8 дискретних виход�
 PLC card data of {} without PLC points	Дані плати ПЛК {} без точок ПЛК
 PLC card {} is not assigned to a station	Плату ПЛК {} не призначено станції
 PLC card {}: station {} does not exist	Плата ПЛК {}: станція {} не існує
+PLC channel {}	Канал ПЛК {}
 PLC connection point	Точка підключення ПЛК
 PLC data	Дані ПЛК
 PLC device comments for Mitsubishi GX Works (CSV)	Коментарі пристроїв ПЛК для Mitsubishi GX Works (CSV)

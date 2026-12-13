@@ -1343,6 +1343,7 @@ PLC card 8 digital outputs	PLC 卡件 8 路数字量输出
 PLC card data of {} without PLC points	{} 的 PLC 卡件数据没有 PLC 连接点
 PLC card {} is not assigned to a station	PLC 卡件 {} 未分配给站
 PLC card {}: station {} does not exist	PLC 卡件 {}：站 {} 不存在
+PLC channel {}	PLC 通道 {}
 PLC connection point	PLC 连接点
 PLC data	PLC 数据
 PLC device comments for Mitsubishi GX Works (CSV)	用于 Mitsubishi GX Works 的 PLC 软元件注释 (CSV)

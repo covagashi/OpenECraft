@@ -1404,6 +1404,7 @@ PLC card 8 digital outputs	Cartão de CLP 8 saídas digitais
 PLC card data of {} without PLC points	Dados de cartão de CLP de {} sem pontos de CLP
 PLC card {} is not assigned to a station	O cartão de CLP {} não está atribuído a uma estação
 PLC card {}: station {} does not exist	Cartão de CLP {}: a estação {} não existe
+PLC channel {}	Canal de CLP {}
 PLC connection point	Ponto de conexão de CLP
 PLC data	Dados do CLP
 PLC device comments for Mitsubishi GX Works (CSV)	Comentários de dispositivos do CLP para Mitsubishi GX Works (CSV)

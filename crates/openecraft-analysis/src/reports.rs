@@ -1272,10 +1272,22 @@ fn plc_list(prj: &Project, nl: &Netlist) -> Table {
         (tr_const!("Location"), 0.8),
     ]);
     for p in openecraft_core::plc::points(prj, nl) {
-        let kind = p.io_kind();
-        t.push(vec![p.card, p.address, kind.into(), p.function_text, p.connected, p.location], Some((p.page, p.id)));
+        t.push(plc_cells(&p).map(|(_, v)| v).into(), Some((p.page, p.id)));
     }
     t
+}
+
+/// The cells of a PLC point in the PLC assignment, each with its property name in a report
+/// definition.
+pub(crate) fn plc_cells(p: &openecraft_core::plc::Point) -> [(&'static str, String); 6] {
+    [
+        ("card", p.card.clone()),
+        ("address", p.address.clone()),
+        ("type", p.io_kind().into()),
+        ("function_text", p.function_text.clone()),
+        ("connected", p.connected.clone()),
+        ("location", p.location.clone()),
+    ]
 }
 
 fn revision_overview(prj: &Project) -> Table {

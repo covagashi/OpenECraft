@@ -291,3 +291,45 @@ fn a_net_root_runs_alone_as_with_its_analysis_and_refuses_unknown_names() {
     let on_device = run_alone(&prj, &ReportDef { root: ReportRoot::Device, filter: String::new(), columns: vec![col("Voltage", "net.voltage", 1.0)], ..def }).unwrap();
     assert!(!on_device.rows.is_empty() && on_device.rows.iter().all(|r| !r[0].is_empty()), "every row an error message");
 }
+
+/// The PLC assignment as a definition over the PLC channels of the analysis.
+fn plc_assignment() -> ReportDef {
+    ReportDef {
+        name: "plc_assignment".into(),
+        root: ReportRoot::PlcChannel,
+        columns: vec![
+            col("PLC card", "card", 1.0),
+            col("Address", "address", 1.0),
+            col("Type", "type", 0.8),
+            col("Function text", "function_text", 2.5),
+            col("Connected to", "connected", 3.0),
+            col("Location", "location", 0.8),
+        ],
+        ..ReportDef::default()
+    }
+}
+
+#[test]
+fn the_plc_assignment_runs_from_a_definition_equal_to_its_function() {
+    assert!(assert_same(&plc_assignment(), ReportKind::PlcAssignment) > 0, "some project has a PLC channel");
+}
+
+#[test]
+fn a_plc_root_runs_alone_as_with_its_analysis_and_refuses_unknown_names() {
+    let prj = demo_project();
+    let an = Analysis::build(&prj);
+    let def = ReportDef { columns: vec![col("Address", "plc.address", 1.0), col("Symbolic", "symbolic", 1.0)], ..plc_assignment() };
+    let alone = run_alone(&prj, &def).unwrap();
+    assert!(!alone.rows.is_empty(), "the demo has PLC channels");
+    assert_eq!(alone.rows, run(&prj, &an, &def).unwrap().rows);
+    assert_eq!(alone.targets, table(&prj, &an, ReportKind::PlcAssignment).targets, "a row leads to its symbol");
+    let rows = DerivedRows::plc(&prj, &an.netlist);
+    let channel = Object::Derived(DerivedKind::PlcChannel, 0);
+    let read = |obj: &Object, text: &str| evaluate_text_in(&prj, Some(&rows), obj, text).unwrap().value;
+    assert_eq!(read(&channel, "plc.address"), read(&channel, "address"));
+    assert!(matches!(read(&channel, "nonsense"), Value::Error(_)), "an unknown name is refused");
+    assert!(matches!(read(&channel, "net.address"), Value::Error(_)), "a channel is no net");
+    assert!(matches!(read(&Object::Derived(DerivedKind::Net, 0), "address"), Value::Error(_)), "a net is no channel");
+    let on_device = run_alone(&prj, &ReportDef { root: ReportRoot::Device, columns: vec![col("Address", "plc.address", 1.0)], ..def }).unwrap();
+    assert!(!on_device.rows.is_empty() && on_device.rows.iter().all(|r| !r[0].is_empty()), "every row an error message");
+}

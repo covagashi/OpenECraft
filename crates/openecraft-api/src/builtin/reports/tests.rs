@@ -137,6 +137,16 @@ fn run_report_definition_lists_the_nets_of_the_analysis() {
     assert!(rows.iter().all(|r| !r[0].as_str().unwrap().is_empty() && !r[1].as_str().unwrap().is_empty()), "{rows:?}");
 }
 
+#[test]
+fn run_report_definition_lists_the_plc_channels_of_the_analysis() {
+    let (p, prj) = setup();
+    let def = json!({ "root": "plc_channel", "columns": [{ "header": "Address", "format": "address" }, { "header": "Type", "format": "plc.type" }] }).to_string();
+    let out = read_answer(&p, &prj, "run_report_definition", json!({ "definition": def }));
+    let rows = out["rows"].as_array().unwrap();
+    assert!(!rows.is_empty());
+    assert!(rows.iter().all(|r| ["DI", "DO", "AI", "AO", "IO"].contains(&r[1].as_str().unwrap())), "{rows:?}");
+}
+
 /// The demo project with terminal diagram blocks at =A1, =A1.P2, =A10 and =B1+CAB1, their pages
 /// generated (one step, undone exactly).
 fn blocks_at_levels() -> (crate::Plugins, Project) {

@@ -78,6 +78,7 @@ pub fn run(prj: &Project, an: &Analysis, def: &ReportDef) -> Result<Table, Strin
     }
     let derived = match def.root {
         ReportRoot::Net => Some(DerivedRows::nets(prj, &an.netlist)),
+        ReportRoot::PlcChannel => Some(DerivedRows::plc(prj, &an.netlist)),
         _ => None,
     };
     let eval = |obj: &Object, text: &str| -> Value {
@@ -222,7 +223,7 @@ fn objects(prj: &Project, root: ReportRoot, derived: Option<&DerivedRows>) -> Ve
             })
             .collect(),
         ReportRoot::Part => prj.parts.iter().map(|p| (Object::Part(p.number.clone()), None)).collect(),
-        ReportRoot::Net => derived.map(|d| (0..d.rows.len()).map(|i| (Object::Derived(d.kind, i as u32), d.rows[i].1)).collect()).unwrap_or_default(),
+        ReportRoot::Net | ReportRoot::PlcChannel => derived.map(|d| (0..d.rows.len()).map(|i| (Object::Derived(d.kind, i as u32), d.rows[i].1)).collect()).unwrap_or_default(),
     }
 }
 
@@ -274,6 +275,21 @@ impl DerivedRows {
             })
             .collect();
         DerivedRows { kind: DerivedKind::Net, rows }
+    }
+
+    /// The PLC points of a netlist in the order of the PLC assignment, each leading to its
+    /// symbol: its cells there (`card`, `address`, `type`, `function_text`, `connected`,
+    /// `location`) and `symbolic`.
+    pub fn plc(prj: &Project, nl: &Netlist) -> Self {
+        let rows = openecraft_core::plc::points(prj, nl)
+            .into_iter()
+            .map(|p| {
+                let mut values = crate::reports::plc_cells(&p).to_vec();
+                values.push(("symbolic", p.symbolic.clone()));
+                (values, Some((p.page, p.id)))
+            })
+            .collect();
+        DerivedRows { kind: DerivedKind::PlcChannel, rows }
     }
 }
 

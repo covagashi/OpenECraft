@@ -1404,6 +1404,7 @@ PLC card 8 digital outputs	PLC kartı 8 dijital çıkış
 PLC card data of {} without PLC points	PLC noktası olmayan {} PLC kartı verileri
 PLC card {} is not assigned to a station	PLC kartı {} bir istasyona atanmamış
 PLC card {}: station {} does not exist	PLC kartı {}: {} istasyonu mevcut değil
+PLC channel {}	PLC kanalı {}
 PLC connection point	PLC bağlantı noktası
 PLC data	PLC verileri
 PLC device comments for Mitsubishi GX Works (CSV)	Mitsubishi GX Works için PLC cihaz yorumları (CSV)

@@ -1351,6 +1351,7 @@ PLC card 8 digital outputs	PLC 카드 디지털 출력 8점
 PLC card data of {} without PLC points	PLC 포인트가 없는 {}의 PLC 카드 데이터
 PLC card {} is not assigned to a station	PLC 카드 {}이(가) 스테이션에 지정되지 않았습니다
 PLC card {}: station {} does not exist	PLC 카드 {0}: 스테이션 {1}이(가) 없습니다
+PLC channel {}	PLC 채널 {}
 PLC connection point	PLC 연결 지점
 PLC data	PLC 데이터
 PLC device comments for Mitsubishi GX Works (CSV)	Mitsubishi GX Works용 PLC 디바이스 주석(CSV)

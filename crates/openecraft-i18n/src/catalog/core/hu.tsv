@@ -1404,6 +1404,7 @@ PLC card 8 digital outputs	PLC-kártya, 8 digitális kimenet
 PLC card data of {} without PLC points	{} PLC-kártyaadatai PLC-pontok nélkül
 PLC card {} is not assigned to a station	A(z) {} PLC-kártya nincs állomáshoz rendelve
 PLC card {}: station {} does not exist	{} PLC-kártya: a(z) {} állomás nem létezik
+PLC channel {}	{}. PLC-csatorna
 PLC connection point	PLC-csatlakozási pont
 PLC data	PLC-adatok
 PLC device comments for Mitsubishi GX Works (CSV)	PLC-operandusmegjegyzések a Mitsubishi GX Workshöz (CSV)

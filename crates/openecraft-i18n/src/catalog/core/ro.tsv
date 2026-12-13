@@ -1404,6 +1404,7 @@ PLC card 8 digital outputs	Card PLC 8 ieșiri digitale
 PLC card data of {} without PLC points	Date de card PLC pentru {} fără puncte PLC
 PLC card {} is not assigned to a station	Cardul PLC {} nu este atribuit unei stații
 PLC card {}: station {} does not exist	Cardul PLC {}: stația {} nu există
+PLC channel {}	Canalul PLC {}
 PLC connection point	Punct de conexiune PLC
 PLC data	Date PLC
 PLC device comments for Mitsubishi GX Works (CSV)	Comentarii de dispozitiv PLC pentru Mitsubishi GX Works (CSV)

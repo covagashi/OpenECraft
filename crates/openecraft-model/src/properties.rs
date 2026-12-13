@@ -1075,7 +1075,7 @@ pub enum Object {
     Cable(String),
     /// Part number.
     Part(String),
-    /// An object of an analysis (a net): its kind and its index among the rows of one
+    /// An object of an analysis (a net, a PLC channel): its kind and its index among the rows of one
     /// report run. Valid only within that run, never stored.
     Derived(DerivedKind, u32),
 }
@@ -1084,6 +1084,7 @@ pub enum Object {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum DerivedKind {
     Net,
+    PlcChannel,
 }
 
 impl DerivedKind {
@@ -1091,6 +1092,7 @@ impl DerivedKind {
     pub fn key(self) -> &'static str {
         match self {
             DerivedKind::Net => "net",
+            DerivedKind::PlcChannel => "plc",
         }
     }
 }
@@ -1111,6 +1113,7 @@ impl Object {
             Object::Cable(tag) => tr_fmt!("Cable {}", tag),
             Object::Part(number) => tr_fmt!("Part {}", number),
             Object::Derived(DerivedKind::Net, i) => tr_fmt!("Net {}", i + 1),
+            Object::Derived(DerivedKind::PlcChannel, i) => tr_fmt!("PLC channel {}", i + 1),
         }
     }
 

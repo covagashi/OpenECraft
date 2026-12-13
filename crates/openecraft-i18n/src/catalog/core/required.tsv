@@ -1681,6 +1681,7 @@ PLC channel address	SPS-Kanaladresse	Adresse du canal API	Dirección del canal P
 PLC channel comment	SPS-Kanalkommentar	Commentaire du canal API	Comentario del canal PLC
 PLC channel data type	SPS-Kanaldatentyp	Type de données du canal API	Tipo de datos del canal PLC
 PLC channel symbol	SPS-Kanalsymbol	Symbole du canal API	Símbolo del canal PLC
+PLC channel {}	SPS-Kanal {}	Canal API {}	Canal PLC {}
 PLC connection point	SPS-Anschlusspunkt	Point de connexion API	Punto de conexión PLC
 PLC data	SPS-Daten	Données API	Datos PLC
 PLC device comments for Mitsubishi GX Works (CSV)	SPS-Operandenkommentare für Mitsubishi GX Works (CSV)	Commentaires d'opérandes API pour Mitsubishi GX Works (CSV)	Comentarios de operandos PLC para Mitsubishi GX Works (CSV)

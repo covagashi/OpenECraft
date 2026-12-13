@@ -496,12 +496,14 @@ pub enum ReportRoot {
     Part,
     /// The nets of the analysis.
     Net,
+    /// The PLC channels of the analysis, as the PLC assignment lists them.
+    PlcChannel,
 }
 
 impl ReportRoot {
     /// The rows come from an analysis of the project, not from the project alone.
     pub fn analysed(self) -> bool {
-        matches!(self, ReportRoot::Net)
+        matches!(self, ReportRoot::Net | ReportRoot::PlcChannel)
     }
 }
 

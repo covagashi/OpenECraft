@@ -1404,6 +1404,7 @@ PLC card 8 digital outputs	PLC-kortti 8 digitaalilähtöä
 PLC card data of {} without PLC points	PLC-kortin {} tiedot ilman PLC-liitäntöjä
 PLC card {} is not assigned to a station	PLC-korttia {} ei ole määritetty asemaan
 PLC card {}: station {} does not exist	PLC-kortti {}: asemaa {} ei ole olemassa
+PLC channel {}	PLC-kanava {}
 PLC connection point	PLC-liitäntäpiste
 PLC data	PLC-tiedot
 PLC device comments for Mitsubishi GX Works (CSV)	PLC-laitekommentit Mitsubishi GX Worksille (CSV)
