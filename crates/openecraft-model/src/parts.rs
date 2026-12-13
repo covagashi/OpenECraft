@@ -116,6 +116,9 @@ pub fn refresh_in_project(prj: &mut Project, new: &Part) -> bool {
     if new.model_3d.is_some() {
         old.model_3d.clone_from(&new.model_3d);
     }
+    if new.photometry.is_some() {
+        old.photometry.clone_from(&new.photometry);
+    }
     if new.source_data.is_some() {
         old.source_data.clone_from(&new.source_data);
     }

@@ -82,7 +82,9 @@ fn placing_creates_the_symbol_and_counts_the_id_apart() {
     let (prj, _) = kit();
     let def = prj.symbol("cb1").unwrap();
     let (id, ops) = place_symbol_ops(&prj, 0, &PlaceCtx::default(), &def, p(60.0, 60.0), 1, false).unwrap();
-    assert_eq!(typed(&ops), 1);
+    // The symbol and the mark of the tag it was given automatically.
+    assert_eq!(typed(&ops), 2);
+    assert!(ops.iter().any(|o| matches!(o, Op::Typed(TypedOp::Allocate { .. }))));
     let mut done = prj.clone();
     run(&mut done, &ops);
     let s = done.pages[0].symbols.last().unwrap();
@@ -110,4 +112,23 @@ fn pasted_objects_keep_their_ids_through_undo_and_redo() {
     assert_eq!(done, prj);
     run(&mut done, &ops);
     assert_eq!(ids_after(&done), with);
+}
+
+/// #850: a pasted device brings its parts into another project, and undo takes them
+/// away again exactly.
+#[test]
+fn pasted_parts_are_undone_exactly() {
+    let (mut prj, ids) = kit();
+    prj.parts.push(Part { number: "X.1".into(), ..Default::default() });
+    let parts = vec![PartRef { number: "X.1".into(), count: 1, total: false }];
+    prj.devices.insert("-F1".into(), DeviceData { parts: parts.clone(), ..Default::default() });
+    let clip = copy_with_data(&prj, 0, &BTreeSet::from([ids[0]]));
+    let before = Project::default();
+    let (_, ops) = paste_ops(&before, 0, &clip, p(300.0, 40.0)).unwrap();
+    let mut done = before.clone();
+    run(&mut done, &ops);
+    assert_eq!(done.devices.get("-F1").map(|d| &d.parts), Some(&parts));
+    assert!(done.parts.iter().any(|p| p.number == "X.1"));
+    ops.iter().rev().for_each(|o| o.inverse().apply(&mut done).unwrap());
+    assert_eq!(done, before);
 }

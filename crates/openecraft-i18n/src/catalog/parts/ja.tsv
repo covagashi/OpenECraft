@@ -14,6 +14,8 @@ A project names who changed it last.	プロジェクトには、最後に変更�
 A role is a set of rights. Grants give a user or a group a role on projects (* and ? as wildcards, * for all); a deny grant takes the rights of the role away, whatever other grants give.	ロールは権限のセットです。付与により、ユーザーまたはグループにプロジェクトに対するロールが与えられます (* と ? はワイルドカード、* はすべて)。拒否の付与は、ほかの付与に関係なくロールの権限を取り消します。
 A role is a set of rights. Grants give a user or a group a role on the parts of a manufacturer (* and ? as wildcards, * for all); a deny grant takes the rights of the role away, whatever other grants give.	ロールは権限のセットです。付与により、ユーザーまたはグループにメーカーの部品に対するロールが与えられます (* と ? はワイルドカード、* はすべて)。拒否の付与は、ほかの付与に関係なくロールの権限を取り消します。
 A user name must not be empty or contain blanks	ユーザー名は空にできず、空白を含めることもできません
+A workspace named {} exists already	{} という名前のワークスペースは既にあります
+A workspace needs a name	ワークスペースには名前が必要です
 Accept any certificate (test installations only)	すべての証明書を受け入れる（テスト環境のみ）
 Access rights	アクセス権
 Access settings saved	アクセス設定を保存しました
@@ -318,6 +320,7 @@ No users	ユーザーがいません
 Nobody works on a project	プロジェクトで作業しているユーザーはいません
 Non-return valves	チェック弁
 None (only grants)	なし (付与のみ)
+Not a workspace file: {}	ワークスペースのファイルではありません: {}
 Not mounted	取り付けなし
 Not saved	未保存
 Nothing to save	保存するものはありません
@@ -598,7 +601,9 @@ Transmission paths	伝送路
 Transmitter	変換器 (トランスミッター)
 Transporter	搬送装置
 Undefined	未定義
+Unknown conflict rule: {} (refuse or rename)	不明な競合ルール: {} (refuse または rename)
 Unknown format	不明な形式
+Unknown workspace template: {} ({})	不明なワークスペースのテンプレート: {} ({})
 Uploading {} to Vault ({} %)…	{} を Vault にアップロードしています ({} %)…
 Uploading {} to Vault…	{} を Vault にアップロードしています…
 User account	ユーザーアカウント

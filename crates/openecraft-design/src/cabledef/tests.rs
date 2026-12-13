@@ -87,7 +87,7 @@ fn indexed_previews_follow_other_pages_edits_and_undo() {
     };
     assert!(!check(&prj).contains(&"BN".into()));
     prj.pages[1].wires[0].core = "BK".into();
-    history.track(&prj, true);
+    commit(&mut history, &prj);
     assert!(!check(&prj).contains(&"BK".into()));
     history.undo(&mut prj);
     assert!(!check(&prj).contains(&"BN".into()));
@@ -173,7 +173,7 @@ fn fresh_cable_and_corrected_assignment_survive_undo_and_redo() {
     assert_eq!(prj.cable(&tag).unwrap().cores, "1 2 3 4 5");
     assert!(prj.pages[0].wires.iter().all(|w| w.cable == tag));
     let after = prj.clone();
-    history.track(&prj, true); history.undo(&mut prj); assert_eq!(prj, before);
+    commit(&mut history, &prj); history.undo(&mut prj); assert_eq!(prj, before);
     history.redo(&mut prj); assert_eq!(prj, after);
 }
 
@@ -248,4 +248,10 @@ fn definition_line_crosses_drawn_bend() {
     let pg = &prj.pages[0];
     assert!(crossed_wires(pg,p(20.,-1.),p(20.,1.)).is_empty());
     assert_eq!(crossed_wires(pg,p(20.,11.),p(20.,13.)), [1]);
+}
+
+/// Makes what `prj` changed since the committed project one step of `h`, as the typed ops of the change.
+fn commit(h: &mut openecraft_model::history::History, prj: &Project) -> bool {
+    let ops = openecraft_model::engine::diff(h.committed(), prj).into_iter().map(openecraft_model::engine::Op::Typed).collect();
+    h.track_ops(prj, ops, "")
 }

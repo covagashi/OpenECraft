@@ -104,6 +104,20 @@ every change; other report blocks with *Follows the project* too. Its pages stay
 they are when they are moved (e.g. the page of a board into the section of its floor);
 new pages come after the page before them.
 
+**Report blocks by structure level**: the function (`=`) and location (`+`) a report
+block gives its pages place it in the structure. `list_report_tree` lists the blocks as
+a tree by these levels (function levels first, `=A1` above `=A1.P2`, then locations, in
+the order of the structure management) with their pages; fixed pages output from
+another project are marked `frozen`, those of a block this project does not have stand at
+the level of their own structure. `update_report_level` generates the pages of the
+blocks at a level and below it again (`--function A1`: `=A1` and `=A1.P2`, not `=A10`;
+`--location` narrows it, neither: the whole project); the other blocks keep their pages
+and fixed pages stay as they are. `delete_report_level` deletes the blocks of a level
+with the pages they generated (`remove_report_block` removes one block and keeps its
+pages); a locked or protected page refuses it. Each is one undo step. The *Report
+blocks* pane shows the same tree, a block with the number of its pages and of its frozen
+ones, and each level has buttons to generate its blocks again and to delete them.
+
 ## Forms
 
 Title blocks are lists of lines, rectangles, texts with placeholders
@@ -147,6 +161,15 @@ references and their strips, also repeated right of the drawing area and below i
 (*Row labels also on the right*, *Column labels also at the bottom*; `set_frame` with
 `margin_y`, `right_strip`, `bottom_strip`). A frame taken from a standard of the project
 (*Standards* below) is listed with its standard and cannot be edited: copy it to change it.
+*Column numbering* (`set_frame` with `column_numbering`) starts the columns again on every
+page (*Start again on every page*), continues them over the pages of the project (*Over the project*) or over
+the pages of the same structure (e.g. *Over the structure: Function*: the pages of `=A1`
+count on together, `=A2` starts at 1 again). Pages without strips, such as the cover, add
+no columns, and cross references name the columns the strips show. Special texts of the
+frame: `{frame}`, `{frame.paper}`, `{frame.size}`, `{frame.columns}`, `{frame.rows}`,
+`{frame.column.first}` and `{frame.column.last}` in title blocks; texts of a frame drawing
+fill all title block placeholders and also take `{frame.column}` and `{frame.row}`, the
+column and row at the text.
 **Stamp**: a large text across every page that follows the revision workflow, e.g.
 DRAFT while a revision is prepared, FOR APPROVAL in review, nothing (or AS BUILT) when
 released (*Forms › Title blocks › Stamp*, `set_stamp`).
@@ -205,9 +228,45 @@ were added or deleted, messages that point at a place are hidden until the proje
 checked again. On every platform, while a check runs or after it was cancelled, the
 check settings do not tell whether an accepted message is still reported.
 
+**Scoped check runs**: *Check part of the project* in the *Messages* pane checks the entire
+project again, and while the messages are of an earlier state (the check was cancelled or
+still runs) also this page, the selection or only the accepted messages: the messages of
+that part are those of the project as it is now, the others stay as they were until the next
+check of the whole project. The tool `check` takes the same scope: `pages`, `structure` (the
+pages of a structure node such as `=A1+L1` or `==PRD`), `device` (the symbols of a device or
+the cable definitions of a cable) or `ids` (objects), `entire_project` (the whole project
+whatever the scope), `completed_only` (only the accepted messages: those still found stay,
+those of the scope no longer found are listed as `resolved`) and `scheme` (a check scheme
+file or its JSON for this run only). A local check that has an entry for some pages
+(`readability`) is computed only for the pages of the scope;
+every other check runs whole and
+keeps its messages on the pages or objects of the scope,
+so a message without a page is only part of a run of the whole project.
+
+**Page numbers and interruption points.** The check *Page numbers used more than once*
+(`page_numbers`) warns about a page whose full name, its designation and number, an earlier
+page has: cross references cannot tell the pages apart. Pages of different designations
+may share a number (`&EFS/1`, `&EMA/1`). The check
+*Directions of interruption points* (`interruption_directions`) warns, when interruption
+points run from page to page, about a point set to incoming on the first page of its name
+or to outgoing on the last, and about one whose next (or previous) page of the name has no
+point that comes in (goes out) there; the points of the first page count as going out and
+those of the last as coming in, whatever their arrows. Interruption points without a counterpart and
+symbols that are not defined are reported by the check *Devices and connection points*.
+
 **Standards** (check `standards`): a project can look its plot frames, 3D macros, page
 templates and plot style table up in an ordered list of standards in front of General
 (`set_standards`). The check warns when a plot frame the pages use comes from a standard
 further down the list than the first that has items of its kind, so
 that a frame of a lower standard is not taken by mistake; an item pinned to a standard
 (`pin_library_item`), also to General, is taken on purpose and not reported.
+
+**Readability** (check `readability`, *Readability of the pages*): the schematic, overview
+and graphics pages are drawn as they are printed, one at a time, and the check warns
+where a text of one item overlaps a text of another (two tag blocks), or lies on a wire,
+a line or the graphics of another symbol. The texts are measured with the widths of
+the PDF export, from the baseline to the height of the capitals. The texts and lines of
+one item never count against each other: a symbol draws its connection point
+designations at its pins and its texts inside it by design. The message names the
+item (its tag or its text) and what it runs into: a text, a symbol, a wire by its
+number, or a line by where it is; a click selects the item.

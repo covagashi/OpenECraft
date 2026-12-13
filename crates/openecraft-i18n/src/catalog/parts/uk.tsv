@@ -14,6 +14,8 @@ A project names who changed it last.	У проєкті зазначено, хт�
 A role is a set of rights. Grants give a user or a group a role on projects (* and ? as wildcards, * for all); a deny grant takes the rights of the role away, whatever other grants give.	Роль — це набір прав. Призначення надають користувачу або групі роль для проєктів (* і ? як символи підстановки, * для всіх); забороняльне призначення забирає права ролі, незалежно від інших призначень.
 A role is a set of rights. Grants give a user or a group a role on the parts of a manufacturer (* and ? as wildcards, * for all); a deny grant takes the rights of the role away, whatever other grants give.	Роль — це набір прав. Призначення надають користувачу або групі роль для виробів виробника (* і ? як символи підстановки, * для всіх); забороняльне призначення забирає права ролі, незалежно від інших призначень.
 A user name must not be empty or contain blanks	Ім’я користувача не може бути порожнім або містити пробіли
+A workspace named {} exists already	Робочий простір з назвою {} вже існує
+A workspace needs a name	Робочому простору потрібна назва
 Accept any certificate (test installations only)	Приймати будь-який сертифікат (лише тестові встановлення)
 Access rights	Права доступу
 Access settings saved	Параметри доступу збережено
@@ -319,6 +321,7 @@ No users	Немає користувачів
 Nobody works on a project	Ніхто не працює над проєктами
 Non-return valves	Зворотні клапани
 None (only grants)	Немає (лише призначення)
+Not a workspace file: {}	Не файл робочих просторів: {}
 Not mounted	Не монтується
 Not saved	Не збережено
 Nothing to save	Нічого зберігати
@@ -601,7 +604,9 @@ Transmitter	Вимірювальний перетворювач
 Transporter	Транспортер
 Undefined	Не визначено
 Under the part (base)	Під виробом (основа)
+Unknown conflict rule: {} (refuse or rename)	Невідоме правило конфлікту: {} (refuse або rename)
 Unknown format	Невідомий формат
+Unknown workspace template: {} ({})	Невідомий шаблон робочого простору: {} ({})
 Uploading {} to Vault ({} %)…	Передавання {} у Vault ({} %)…
 Uploading {} to Vault…	Передавання {} у Vault…
 User account	Обліковий запис

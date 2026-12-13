@@ -358,7 +358,9 @@ fn queries_after_a_rename_its_undo_and_its_redo_equal_a_full_rebuild() {
         }
     };
     let mut tried = 0;
-    let mut projects: Vec<_> = rename_projects().into_iter().filter(|(_, prj)| !prj.structures.segments.is_empty()).collect();
+    // The smallest project whose structure has two aspects at least.
+    let aspects = |prj: &Project| Aspect::ALL.iter().filter(|a| prj.structures.segments.iter().any(|s| s.aspect == **a)).count();
+    let mut projects: Vec<_> = rename_projects().into_iter().filter(|(_, prj)| aspects(prj) >= 2).collect();
     projects.sort_by_key(|(_, prj)| prj.pages.len());
     for (name, prj) in projects.into_iter().take(1) {
         // The first and the deepest level of each aspect.

@@ -65,6 +65,7 @@ Generate from function template	Gerar a partir do modelo de função
 Group by	Agrupar por
 Hides this form and takes a screenshot of the window as it is now	Oculta este formulário e faz uma captura de tela da janela como está agora
 Identifying letter of devices using this part (K, Q, S …)	Letra de identificação dos dispositivos que usam esta peça (K, Q, S …)
+Import LDT / IES…	Importar LDT / IES…
 Import STL / OBJ / STEP / IGES / IFC / JT…	Importar STL / OBJ / STEP / IGES / IFC / JT…
 Import SVG…	Importar SVG…
 Import its model…	Importar o seu modelo…
@@ -75,6 +76,7 @@ Isometric view, everything shown	Vista isométrica, tudo visível
 It connects only to the parts server you name, which receives your requests, your sign-in and the parts you save. Its operator has a privacy notice of their own.	Ele se conecta apenas ao servidor de peças que você indica, que recebe suas solicitações, seu login e as peças que você salva. O operador desse servidor tem um aviso de privacidade próprio.
 It only works attached to one of the parts it fits; the project check reports it on a device without such a part	Só funciona montado em uma das peças em que serve; a verificação do projeto o indica em um dispositivo sem tal peça
 Largest conductor the clamp takes (0: not known)	Maior condutor que o borne aceita (0: desconhecido)
+Light distribution (LDT, IES)	Distribuição luminosa (LDT, IES)
 Links of the catalog {}	Links do catálogo {}
 Loaded the library {}	Biblioteca {} carregada
 Loaded {} parts (revision {})	{} peças carregadas (revisão {})
@@ -155,6 +157,7 @@ Technical details	Detalhes técnicos
 The 2D front view is used in the panel front view and on mounting layout pages, the 3D model in the 3D panel view. Both are fitted to the mounting data (width × height × depth).	A vista frontal 2D é usada na vista frontal do painel e nas páginas de layout de montagem, o modelo 3D na vista 3D do painel. Ambos são ajustados aos dados de montagem (largura × altura × profundidade).
 The address of the server and your settings are kept in your user folder on this computer; the access token and your password are not stored.	O endereço do servidor e suas configurações são mantidos em sua pasta de usuário neste computador; o token de acesso e sua senha não são armazenados.
 The editor connects only to the servers you set up: parts servers, project servers, the EPLAN Data Portal and Autodesk Vault receive your requests, your sign-in and what you save to them. Their operators have privacy notices of their own.	O editor se conecta apenas aos servidores que você configura: os servidores de peças, os servidores de projetos, o EPLAN Data Portal e o Autodesk Vault recebem suas solicitações, seu login e o que você salva neles. Os operadores desses servidores têm avisos de privacidade próprios.
+The file of the manufacturer with the light a luminaire sends in every direction; the lighting calculation uses it	O arquivo do fabricante com a luz que uma luminária emite em cada direção; o cálculo de iluminação o utiliza
 The model ({} × {} × {}) differs from the mounting data ({} × {} × {}); it is stretched to the mounting data.	O modelo ({} × {} × {}) difere dos dados de montagem ({} × {} × {}); ele é esticado até os dados de montagem.
 The one exception is the preset parts server: the public parts server of the OpenECraft project, https://parts-server.openecraft.org, receives your requests and the IP address of your device when the program connects to it. Enter the address of another parts server to use that one instead.	A única exceção é o servidor de peças predefinido: o servidor de peças público do projeto OpenECraft, https://parts-server.openecraft.org, recebe suas solicitações e o endereço IP do seu dispositivo quando o programa se conecta a ele. Insira o endereço de outro servidor de peças para usá-lo em seu lugar.
 The parts manager sets no cookies. It keeps the address of the server and your settings in the storage of your browser; clearing the site data of the browser removes them. The access token and your password are not stored.	O gerenciador de peças não define cookies. Ele mantém o endereço do servidor e suas configurações no armazenamento do seu navegador; limpar os dados do site no navegador os remove. O token de acesso e sua senha não são armazenados.
@@ -202,6 +205,7 @@ no 2D model	sem modelo 2D
 no mounting data	sem dados de montagem
 no size given – the plate keeps 25 mm from the edges	nenhum tamanho indicado – a placa fica a 25 mm das bordas
 none – a box of the mounting dimensions is drawn	nenhum – é desenhada uma caixa com as dimensões de montagem
+none – a luminaire is calculated from its luminous flux, shining evenly downwards	nenhuma – uma luminária é calculada pelo seu fluxo luminoso, emitindo uniformemente para baixo
 none – a plain rectangle is drawn	nenhum – é desenhado um retângulo simples
 none – the enclosure has no mounting plate	nenhuma – o gabinete não tem placa de montagem
 only needed for uploads	necessário apenas para envios
@@ -215,6 +219,7 @@ up to {} mm²	até {} mm²
 {} changes of part {}	{} alterações da peça {}
 {} connection points	{} pontos de conexão
 {} favorites	{} favoritos
+{} lm, up to {} cd, {} planes × {} angles	{} lm, até {} cd, {} planos × {} ângulos
 {} mm above	{} mm acima
 {} mm below	{} mm abaixo
 {} mm in front	{} mm à frente
@@ -225,11 +230,11 @@ up to {} mm²	até {} mm²
 {} wires per connection point	{} fios por ponto de conexão
 {} × {} mm, {} elements	{} × {} mm, {} elementos
 {} × {} mm, {} elements, from the EPLAN macro of the part	{} × {} mm, {} elementos, da macro EPLAN da peça
-{} × {} × {} mm	{} × {} × {} mm
 {} × {} × {} mm, {} triangles	{} × {} × {} mm, {} triângulos
 {}, {} wires per connection point	{}, {} fios por ponto de conexão
 {}: 2D front view with {} elements assigned to {}	{}: vista frontal 2D com {} elementos atribuída a {}
 {}: 3D model with {} triangles ({} × {} × {} mm) assigned to {}	{}: modelo 3D com {} triângulos ({} × {} × {} mm) atribuído a {}
+{}: light distribution with {} lm assigned to {}	{}: distribuição luminosa com {} lm atribuída a {}
 {}: mounting plate of {} × {} mm for {}	{}: placa de montagem de {} × {} mm para {}
 {}: the model ({} × {} × {} mm) does not fit into {} as its mounting plate	{}: o modelo ({} × {} × {} mm) não cabe em {} como a sua placa de montagem
 ★ Favorites	★ Favoritos

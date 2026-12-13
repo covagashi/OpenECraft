@@ -6,7 +6,6 @@
 
 use crate::session::Session;
 use openecraft_api::Plugins;
-use openecraft_core::engine::{self, Op, TypedOp};
 use openecraft_core::geom::{P, R};
 use openecraft_core::model::wiring::WireLabel;
 use openecraft_core::model::*;
@@ -17,7 +16,7 @@ use openecraft_core::symbols::Func;
 use openecraft_core::{device_boxes, harness, ops, panel, routing, strips, tables, wirenum};
 use openecraft_i18n::{tr, tr_fmt};
 
-use super::super::edit_copy;
+use super::super::{edit_copy, open_copy};
 use super::super::plugins_ui::run_named;
 
 fn same_p(a: P, b: P) -> bool {
@@ -49,11 +48,12 @@ pub struct SymbolFields {
     pub function_text: String,
     pub pins: Vec<String>,
     pub pin_label: Option<PinLabel>,
+    pub pin_ends: std::collections::BTreeMap<usize, openecraft_core::model::ConnectionEnd>,
 }
 
 impl SymbolFields {
     pub fn of(s: &SymbolInst) -> SymbolFields {
-        SymbolFields { label: s.label.clone(), function_text: s.function_text.clone(), pins: s.pins.clone(), pin_label: s.pin_label }
+        SymbolFields { label: s.label.clone(), function_text: s.function_text.clone(), pins: s.pins.clone(), pin_label: s.pin_label, pin_ends: s.pin_ends.clone() }
     }
 
     /// Equal, the numbers compared by their bits (a number that is not a number equals itself).
@@ -61,6 +61,7 @@ impl SymbolFields {
         self.label == other.label
             && self.function_text == other.function_text
             && self.pins == other.pins
+            && self.pin_ends == other.pin_ends
             && match (self.pin_label, other.pin_label) {
                 (Some(a), Some(b)) => same_p(a.offset, b.offset) && a.anchor == b.anchor,
                 (None, None) => true,
@@ -73,6 +74,7 @@ impl SymbolFields {
         s.function_text = self.function_text;
         s.pins = self.pins;
         s.pin_label = self.pin_label;
+        s.pin_ends = self.pin_ends;
     }
 }
 
@@ -82,6 +84,7 @@ pub struct WireFields {
     pub color: String,
     pub cross_section: String,
     pub wire_type: String,
+    pub class: String,
     pub hide_labels: bool,
     pub explicit_junctions: Option<bool>,
     pub cable: String,
@@ -97,6 +100,7 @@ impl WireFields {
             color: w.color.clone(),
             cross_section: w.cross_section.clone(),
             wire_type: w.wire_type.clone(),
+            class: w.class.clone(),
             hide_labels: w.hide_labels,
             explicit_junctions: w.explicit_junctions,
             cable: w.cable.clone(),
@@ -112,6 +116,7 @@ impl WireFields {
         self.color == other.color
             && self.cross_section == other.cross_section
             && self.wire_type == other.wire_type
+            && self.class == other.class
             && self.hide_labels == other.hide_labels
             && self.explicit_junctions == other.explicit_junctions
             && self.cable == other.cable
@@ -126,6 +131,7 @@ impl WireFields {
         w.color = self.color;
         w.cross_section = self.cross_section;
         w.wire_type = self.wire_type;
+        w.class = self.class;
         w.hide_labels = self.hide_labels;
         w.explicit_junctions = self.explicit_junctions;
         // The cable is bound again by the next commit; a cable left as it is keeps its binding.
@@ -173,8 +179,8 @@ pub enum Open {
     FunctionText { page: PageRef, symbols: Vec<u64>, text: String },
     /// The mirror of several symbols, written as it is (their wires stay).
     Mirror { page: PageRef, symbols: Vec<u64>, mirror: bool },
-    /// Colour, cross-section and type of several wires.
-    Wires { page: PageRef, wires: Vec<u64>, color: String, cross_section: String, wire_type: String },
+    /// Colour, cross-section, type and class of several wires: only the fields given, the others stay as each wire has them.
+    Wires { page: PageRef, wires: Vec<u64>, color: Option<String>, cross_section: Option<String>, wire_type: Option<String>, class: Option<String> },
     Wire { page: PageRef, wire: u64, before: Box<WireFields>, after: Box<WireFields> },
     /// The number of a connection: its wires as (page, wire id).
     WireNumber { wires: Vec<(PageRef, u64)>, number: String },
@@ -285,13 +291,15 @@ impl Open {
                     prj.pages[pi].symbols[si].mirror = mirror;
                 }
             }
-            Open::Wires { page, wires, color, cross_section, wire_type } => {
+            Open::Wires { page, wires, color, cross_section, wire_type, class } => {
                 for id in wires {
                     let (pi, wi) = wire_at(prj, page, id)?;
                     let w = &mut prj.pages[pi].wires[wi];
-                    w.color.clone_from(&color);
-                    w.cross_section.clone_from(&cross_section);
-                    w.wire_type.clone_from(&wire_type);
+                    for (field, value) in [(&mut w.color, &color), (&mut w.cross_section, &cross_section), (&mut w.wire_type, &wire_type), (&mut w.class, &class)] {
+                        if let Some(v) = value {
+                            field.clone_from(v);
+                        }
+                    }
                 }
             }
             Open::Wire { page, wire, before, after } => {
@@ -315,7 +323,11 @@ impl Open {
                 if !SymbolFields::of(&prj.pages[pi].symbols[si]).same(&before) {
                     return Err(changed().to_string());
                 }
+                let turned = before.pin_ends != after.pin_ends;
                 after.put(&mut prj.pages[pi].symbols[si]);
+                if turned {
+                    openecraft_core::netlist::ends::align_routes(prj);
+                }
             }
             Open::Orient { page, symbol, mirror } => {
                 let (pi, si) = symbol_at(prj, page, symbol)?;
@@ -371,23 +383,6 @@ impl Open {
     fn quiet(&self) -> bool {
         matches!(self, Open::Scale { .. })
     }
-}
-
-/// Changes a copy of the project by `f` and keeps the ops of the difference open: they become
-/// one undo step when the gesture ends, every call of the same gesture adding to them. What
-/// `f` refuses changes nothing.
-fn open_copy(session: &mut Session, f: impl FnOnce(&mut Project) -> Result<(), String>) -> Result<(), String> {
-    let mut next = Project::clone(&session.prj);
-    f(&mut next)?;
-    let ops = engine::diff(&session.prj, &next);
-    open_ops(session, ops)
-}
-
-fn open_ops(session: &mut Session, ops: Vec<TypedOp>) -> Result<(), String> {
-    if ops.is_empty() {
-        return Ok(());
-    }
-    session.apply_ops(ops.into_iter().map(Op::Typed).collect()).map_err(|e| e.to_string())
 }
 
 /// Makes `open` as an edit that stays open.

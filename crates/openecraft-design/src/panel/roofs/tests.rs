@@ -94,7 +94,7 @@ fn cabinets_and_wall_items_must_stay_below_the_slope() {
 fn roof_windows_lie_in_one_slope() {
     let (mut prj, _) = attic(1500.0);
     let b = &mut prj.layout.buildings[0];
-    b.roofs[0].windows.push(RoofWindow { id: 1, x: 5000.0, z: 6000.0, width: 780.0, length: 1180.0, part: String::new() });
+    b.roofs[0].windows.push(RoofWindow { id: 1, x: 5000.0, z: 6000.0, width: 780.0, length: 1180.0, ..Default::default() });
     let (corners, plane) = window_corners(&b.roofs[0], &b.roofs[0].windows[0]).unwrap();
     assert!(!plane.is_flat());
     // Along the slope its corners are 1180 mm apart, along the eaves 780 mm.

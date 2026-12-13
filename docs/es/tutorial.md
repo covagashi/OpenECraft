@@ -123,7 +123,9 @@ pasos siguientes se pueden probar en él.
   definidos que aún no están en ninguna página.
 - Los puntos de interrupción (*Insertar › Punto de interrupción*) llevan una red de una
   página a otra; sus referencias cruzadas se ajustan en *Conexiones › Referencias
-  cruzadas…* (estrella o cadena).
+  cruzadas…* (estrella o cadena). En una cadena, un punto cuya flecha apunta a la
+  derecha o hacia abajo sigue en la página siguiente; *Dirección en la cadena* en sus
+  propiedades lo hace entrante o saliente sea cual sea su flecha.
 - *Conexiones › Numeración de hilos…* numera las conexiones (por potencial, por página,
   formatos como `{page}.{n}`); un número escrito en las propiedades de un hilo se
   conserva. *Un número por hilo* da en su lugar a cada hilo entre dos puntos de
@@ -201,7 +203,10 @@ pasos siguientes se pueden probar en él.
   PLC a su forma gráfica.
 - La lista de materiales suma todos los artículos de los dispositivos, los bornes, los
   cables, los mazos, el material del diseño del armario, las punteras y el material de
-  marcado; los conjuntos listan sus componentes.
+  marcado; los conjuntos listan sus componentes. Su formulario en *Datos maestros ›
+  Formularios* ofrece también los datos de los artículos como columnas (letra
+  identificativa, número de pedido, proveedor, peso, …): un formulario que marca una la
+  muestra, el formulario estándar conserva las columnas del informe.
 - *Datos de proyecto › Editar en tabla* cambia en bloque dispositivos, conexiones,
   bornes, cables, pines de conector, puntos de PLC, páginas y artículos (filtrar,
   rellenar, buscar y reemplazar, CSV); los navegadores lo abren para sus filas.
@@ -229,6 +234,11 @@ pasos siguientes se pueden probar en él.
   producción, el marcado (con esquemas de marcado para programas de marcado), KBL de
   mazos y planos de clavos, tablas de PLC, AutomationML y formatos 3D. Las exportaciones
   con opciones las piden primero.
+- Cada identificación de dispositivo de la Lista de materiales y de la Lista de
+  dispositivos lleva a la Función principal de su dispositivo: en el PDF a su lugar en
+  la página, en el editor con Ctrl + clic o un doble clic en la identificación a su
+  página. Una fila de la Lista de dispositivos cuyo dispositivo no tiene Función
+  principal lleva, como antes, a su página en conjunto.
 - *Archivo › Imprimir* abre todas las páginas o la página actual en el navegador con su
   diálogo de impresión.
 - *Datos de proyecto › Exportar como PDF en idioma* escribe el PDF en uno de los idiomas

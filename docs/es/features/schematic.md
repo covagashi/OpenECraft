@@ -220,6 +220,26 @@ o caja negra con el mismo identificador (`/2.1`), y esa función principal las e
 como una función principal enumera sus contactos; los puntos sin una caja así no
 remiten a nada.
 
+Una función principal enumera sus contactos auxiliares, y su imagen de contactos los
+muestra, en el orden de la definición del dispositivo: primero los contactos que definen
+las plantillas de funciones de sus artículos, en su orden, luego los demás por
+designación del punto de conexión, los numéricos primero (`13` antes de `43`), luego
+los otros (menos caracteres primero: `A1` antes de `11a`), luego los que no tienen; los
+iguales en el orden del esquema. *Mostrar solo la primera referencia cruzada de cada
+tipo de representación* hace que un contacto nombre solo la primera de varias
+funciones principales de su dispositivo, y una función principal solo su primera caja
+de dispositivo, en lugar de la lista. Una función colocada fuera del marco de plano se
+nombra solo por su página (`/3`); las referencias en ella siguen mostrando página y
+columna de las funciones de dentro. *Referencias cruzadas* en *Colocación de
+propiedades* de una función y en la pestaña *Dispositivo* de un dispositivo ajusta las
+referencias: *Automático* como se dibujaba, *Nunca* ninguna, *Siempre* también las que
+ya muestra una función del mismo dispositivo justo al lado; una función sin valor
+propio toma el de su dispositivo (las propiedades `function.xref_display` y
+`device.xref_display`, que también toman un valor de la definición de función o del
+proyecto). *Nunca* omite también la imagen de contactos de una función principal y la
+referencia cruzada de un punto de interrupción. Comandos: `set_cross_references --first_only`,
+`set_properties`.
+
 Las bobinas y los relés térmicos dibujan su imagen de contactos debajo del símbolo, a la
 derecha de sus puntos de conexión, de modo que deja libres los conductores de todos los
 polos. *Imagen de contactos de bobinas y relés térmicos* la desactiva; *También para
@@ -273,7 +293,7 @@ Los textos pueden quedar de pie, como en los esquemas donde los puntos en los ex
 conductores verticales se rotulan a lo largo del conductor. *Girar a lo largo de un
 conductor vertical* en las propiedades lo hace para un punto vertical (la casilla está
 desactivada en los puntos horizontales, cuyos textos ya siguen el conductor): el nombre y
-la referencia cruzada en una línea a la izquierda del conductor, leídos de abajo arriba y
+la referencia cruzada en una línea a la derecha del conductor, leídos de abajo arriba y
 partiendo del punto de conexión. Girar pone el lado en automático y descarta los textos
 colocados a mano; elegir después otro lado deshace el giro. Un texto colocado a mano
 tiene su propio ángulo en grados, en sentido antihorario en la página (90: de abajo
@@ -351,7 +371,9 @@ campo de coordenadas en la barra de estado (`x y` desde el punto base o `@dx dy`
 (bordes o centros), *Distribuir* (uniformemente, en horizontal o en vertical), *Mover la
 selección…* y *Copia múltiple…* (n copias a una distancia fija, identificadores y
 números de borne nuevos); los extremos de hilo unidos siguen. Comandos: `align_items`,
-`distribute_items`, `copy_items`.
+`distribute_items`, `copy_items`. *Inicio › Traer al frente* y *Enviar al fondo* dibujan
+los símbolos, textos, imágenes y formas seleccionados sobre o debajo de los demás de su
+tipo (comandos `bring_to_front`, `send_to_back`).
 
 **Coordenadas** (*Edición › Coordenadas*): *Introducir coordenadas…* (F8) abre una
 pequeña ventana mientras una herramienta de colocar o dibujar, o *Fijar punto base*,
@@ -427,6 +449,12 @@ página, `set_page scale`, 1 : 50 es 50) es la longitud real por milímetro en l
 los tamaños de las formas se muestran en ella y las cotas nuevas miden en ella, para
 planos de implantación y planos de planta sencillos dibujados a escala.
 
+Línea de comandos / MCP: `add_shape` dibuja una línea, un rectángulo, un círculo, una
+elipse, un arco, un sector, una polilínea o un polígono con sus puntos, tipo de línea
+(continuo o discontinuo), grosor de línea, color, relleno y capa, y devuelve su ID;
+`update_shape` cambia sus puntos y su pluma. Una forma se dibuja en trazo y punto en una
+capa de ese tipo de línea.
+
 ## Cruces de hilos y conexiones en T
 
 Los hilos que se cruzan sin conexión se dibujan como un cruce simple, o el hilo vertical
@@ -438,7 +466,9 @@ cruce. *Conexiones › Cruces de cables…* fija ambos con una vista previa; el 
 guarda con el proyecto y en los esquemas de ajustes y se aplica por igual al lienzo y a
 la exportación PDF, SVG y DXF. Línea de comandos / MCP:
 `wire_settings` (`jump`: none, arc, bridge, gap; `jump_wire`: vertical, horizontal;
-`tee`: dot, large_dot, none; `reroute`).
+`tee`: dot, large_dot, none; `reroute`; `source_by`: placement, tag_order). El mismo
+diálogo fija qué extremo de una conexión es su origen ([Origen y
+destino](connections.md#origen-y-destino)).
 
 Un hilo que termina en el punto de conexión de un dispositivo pertenece a ese punto: un
 hilo que pasa por encima del punto no está conectado allí (ninguna conexión en T, ningún
@@ -470,6 +500,14 @@ con el símbolo y nunca mueve el punto de conexión. Comando:
 `place_pin_label`. La designación de un símbolo con un único punto de conexión (como un
 punto de conexión del dispositivo) se arrastra libremente y conserva su alineación.
 
+Un símbolo propio puede indicar el lado en que se prueba primero cada designación:
+seleccione un punto de conexión en el editor de símbolos y elija *Lado de la designación*.
+Dé el mismo lado a los puntos de conexión superiores de un interruptor tetrapolar, y 1, 3, 5
+y 7 quedan en una fila donde, si no, algo apartaría a uno de ellos. El lado gira y se
+refleja con cada símbolo colocado; los textos o hilos que estorban siguen desplazando una
+designación, y un lado elegido en un símbolo colocado tiene prioridad. Comando:
+`set_pin_designation_side`.
+
 Colocado automáticamente, el bloque de identificador queda a la izquierda de un símbolo
 vertical y encima de uno horizontal. Donde allí chocaría con un símbolo vecino, pasa al
 otro lado, encima o debajo, lo primero que quede libre de símbolos y de hilos con todas
@@ -477,8 +515,10 @@ sus líneas, incluidas las referencias cruzadas. El identificador de
 una función situada justo al lado de otra del mismo dispositivo en la misma fila (como
 los descargadores de sobretensiones dibujados polo a polo) se muestra una vez, en la
 primera de ellas, como el identificador de regleta de una fila de bornes y el
-identificador de conector de una fila de clavijas y casquillos. Un bloque de
-identificador colocado a mano se queda donde está.
+identificador de conector de una fila de clavijas y casquillos; lo mismo las
+referencias cruzadas que la primera también muestra (un contacto principal junto a un
+contacto auxiliar conserva las suyas). Un bloque de identificador colocado a mano se
+queda donde está.
 
 Las entradas y salidas del PLC escriben el identificador de su tarjeta y su dirección en
 campos propios; su bloque de identificador contiene su texto de función y se coloca, se

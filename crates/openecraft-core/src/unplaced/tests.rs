@@ -67,3 +67,20 @@ fn generic_functions_are_placed_as_black_boxes_not_as_earth_electrodes() {
     assert_eq!(part_symbol(&drive).unwrap().0, "box4");
     assert_ne!(symbol_for(FnKind::Generic), Some("earth_electrode"));
 }
+
+#[test]
+fn a_project_symbol_stands_for_a_part_with_the_same_connection_points() {
+    use crate::symlib::{UserPin, UserSymbol};
+    let mut prj = Project::default();
+    let pin = |label: &str| UserPin { label: label.into(), ..Default::default() };
+    for (key, pins) in [("user:cb", vec![pin("2"), pin("1")]), ("user:three", vec![pin("1"), pin("2"), pin("3")]), ("user:blank", vec![pin(""), pin("")])] {
+        prj.symbols.push(UserSymbol { key: key.into(), pins, ..Default::default() });
+    }
+    let mut part = crate::parts::catalog().iter().find(|p| p.number == "GEN.MCB-1P-C6").unwrap().clone();
+    assert_eq!(part_symbol_as(&prj, &part, "user:cb"), Ok(("user:cb", vec!["2".to_string(), "1".to_string()])), "in any order, as the symbol names them");
+    assert_eq!(part_symbol_as(&prj, &part, "user:blank").unwrap().1, ["1", "2"], "unnamed points take the function's designations");
+    assert_eq!(part_symbol_as(&prj, &part, "user:three"), Err(Mismatch::Pins(vec!["1".into(), "2".into(), "3".into()])));
+    assert_eq!(part_symbol_as(&prj, &part, "user:none"), Err(Mismatch::Unknown));
+    part.functions.clear();
+    assert!(part_symbol_as(&prj, &part, "user:three").is_ok(), "a part without connection points takes any symbol");
+}
