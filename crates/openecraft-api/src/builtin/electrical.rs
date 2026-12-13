@@ -151,13 +151,13 @@ fn electrical_settings(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
             }
         }
         if let Some(v) = a.str("earthing") {
-            el.supply.earthing = pick(&EARTHING, v).ok_or_else(|| tr_fmt!("Unknown earthing system: {}", v))?;
+            el.supply.earthing = pick(&EARTHING, v).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown earthing system: {}", v)))?;
         }
         if let Some(v) = a.str("material") {
-            el.conditions.material = pick(&[("copper", Material::Copper), ("aluminium", Material::Aluminium)], v).ok_or_else(|| tr_fmt!("Unknown material: {}", v))?;
+            el.conditions.material = pick(&[("copper", Material::Copper), ("aluminium", Material::Aluminium)], v).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown material: {}", v)))?;
         }
         if let Some(v) = a.str("insulation") {
-            el.conditions.insulation = pick(&[("pvc", Insulation::Pvc), ("xlpe", Insulation::Xlpe)], v).ok_or_else(|| tr_fmt!("Unknown insulation: {}", v))?;
+            el.conditions.insulation = pick(&[("pvc", Insulation::Pvc), ("xlpe", Insulation::Xlpe)], v).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown insulation: {}", v)))?;
         }
         if let Some(v) = int_in(a, "grouped", 1, u32::MAX.into())? {
             el.conditions.grouped = v as u32;
@@ -222,7 +222,7 @@ fn value_text(key: &str, value: &Value) -> Result<String, String> {
         Value::String(s) => Ok(s.clone()),
         Value::Number(n) => Ok(n.to_string()),
         Value::Null => Ok(String::new()),
-        _ => Err(tr_fmt!("Unknown field: {}", key)),
+        _ => Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown field: {}", key))),
     }
 }
 
@@ -235,10 +235,10 @@ fn inspection_report(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
             let results = results.as_object().ok_or_else(|| tr("The results are an object of fields and values").to_string())?;
             let an = Analysis::build(prj);
             if !inspection::circuits(prj, &an.netlist, &an.connections).iter().any(|c| c.circuit == circuit) {
-                return Err(tr_fmt!("No circuit {}", circuit));
+                return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No circuit {}", circuit)));
             }
             for (key, value) in results {
-                let field = Field::from_key(key).ok_or_else(|| tr_fmt!("Unknown field: {}", key))?;
+                let field = Field::from_key(key).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown field: {}", key)))?;
                 inspection::set(&mut changed, circuit, field, &value_text(key, value)?)?;
             }
         }
@@ -246,10 +246,10 @@ fn inspection_report(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
             let device = a.str("source").ok_or_else(|| tr("Name the source whose results to set").to_string())?;
             let results = results.as_object().ok_or_else(|| tr("The results are an object of fields and values").to_string())?;
             if !inspection::sources(prj).iter().any(|s| s.device == device) {
-                return Err(tr_fmt!("No source {}", device));
+                return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No source {}", device)));
             }
             for (key, value) in results {
-                let field = inspection::SourceField::from_key(key).ok_or_else(|| tr_fmt!("Unknown field: {}", key))?;
+                let field = inspection::SourceField::from_key(key).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown field: {}", key)))?;
                 inspection::set_source(&mut changed, device, field, &value_text(key, value)?)?;
             }
         }
@@ -320,7 +320,7 @@ fn coordination_table(prj: &mut Project, a: &Args) -> Result<Value, String> {
         (Some(up), Some(down)) => {
             let at = table.iter().position(|c| c.upstream == up && c.downstream == down);
             if a.flag("remove") {
-                table.remove(at.ok_or_else(|| tr_fmt!("No entry for {} and {}", up, down))?);
+                table.remove(at.ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No entry for {} and {}", up, down)))?);
             } else {
                 let i = at.unwrap_or_else(|| {
                     table.push(Coordination { upstream: up.into(), downstream: down.into(), ..Default::default() });
@@ -392,7 +392,7 @@ fn safety_functions(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
             let n = list.len();
             list.retain(|x| x.name != name);
             if list.len() == n {
-                return Err(tr_fmt!("No safety function {}", name));
+                return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No safety function {}", name)));
             }
         }
         let out: Vec<Value> = prj
@@ -436,7 +436,7 @@ fn rule_sets(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
             } else if let Some(r) = el.rule_sets.iter_mut().find(|r| r.name == name) {
                 r.active = on;
             } else {
-                return Err(tr_fmt!("No rule library or rule set {}", name));
+                return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No rule library or rule set {}", name)));
             }
         }
         if let Some(v) = a.value("add") {
@@ -450,7 +450,7 @@ fn rule_sets(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
             let n = el.rule_sets.len();
             el.rule_sets.retain(|x| x.name != name);
             if el.rule_sets.len() == n {
-                return Err(tr_fmt!("No rule library or rule set {}", name));
+                return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No rule library or rule set {}", name)));
             }
         }
         let l = rules::limits(prj);

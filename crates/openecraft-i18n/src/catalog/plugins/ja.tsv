@@ -43,8 +43,8 @@ Adds an air-termination rod on the roofs of a building, joined to its air-termin
 Adds an earth electrode to a building: a foundation earth electrode in the foundation slab of its lowest level along the outer walls in meshes, a ring earth electrode in the soil round its walls, or an earth rod; its material goes into the bill of materials	建物に接地極を追加します。最下階の基礎スラブ内に外壁に沿って網目状に敷設する基礎接地極、壁の周囲の土中の環状接地極、または接地棒です。その材料は部品表に入ります
 Adds an enclosure: of a system in one of its sizes (or a custom size), or from an enclosure part	エンクロージャーを追加します: システムのいずれかのサイズ (またはカスタムサイズ)、またはエンクロージャー部品から
 Adds an equipotential bonding conductor between two bonding points (main earthing terminal, enclosures, conductive outlines, metal carriers)	2 つのボンディング点 (主接地端子、エンクロージャー、導電性の輪郭、金属製支持材) の間に等電位ボンディング導体を追加します
-Adds an image (e.g. the company logo) to a title block of the project; without a file it shows the project logo	プロジェクトの表題欄に画像（例: 会社のロゴ）を追加します。ファイルがない場合はプロジェクトのロゴを表示します
 Adds an escape route to the level of a room for the emergency lighting: its centre line from its start to the exit, through rooms and doors; calculate_emergency_lighting gives its light in emergency operation	非常用照明のため、部屋のレベルに避難経路を追加します: 部屋と扉を通り、始点から出口までの中心線です。calculate_emergency_lighting が非常時の光を返します
+Adds an image (e.g. the company logo) to a title block of the project; without a file it shows the project logo	プロジェクトの表題欄に画像（例: 会社のロゴ）を追加します。ファイルがない場合はプロジェクトのロゴを表示します
 Adds an installation plan page for every level with rooms that has none yet; the pages are drawn from the rooms, and what is dragged on them moves in the layout	部屋があり、まだページがないレベルごとに設置図ページを追加します。ページは部屋から作図され、ページ上でドラッグしたものはレイアウト空間で移動します
 Adds or changes a labeling scheme of the project, removes it, or selects the scheme used for the marking export	プロジェクトのラベリングスキームを追加、変更、または削除するか、マーキングのエクスポートに使用するスキームを選択します
 Adds or changes a machine of the project (a built-in machine of the same id is replaced) or removes it	プロジェクトの機械を追加または変更 (同じ ID の組み込み機械は置き換えられます)、または削除します
@@ -145,11 +145,16 @@ Changes the name and description of the open project as a template (save_project
 Changes the name, place, size, kind or parts of a mounting plane; what is mounted on it moves with it	取付面の名前、位置、サイズ、種類または部品を変更します。取り付けられているものは一緒に移動します
 Changes the properties of a wire	電線のプロパティを変更します
 Changes the system, size and components of an enclosure (plinth, bayed sides, gland plate); anchored items follow	エンクロージャーのシステム、サイズ、構成部品 (台座、連結側、グランドプレート) を変更します。アンカー付きのアイテムは追従します
+Check only the messages accepted as checked: those still found stay, the others are listed as resolved	確認済みとして承認したメッセージのみをチェック: まだ見つかるものは残り、その他は解決済みとして一覧表示
+Check scheme for this run only: a check scheme file, or its JSON	この実行のみのチェックスキーム: チェックスキームファイルまたはその JSON
+Check the entire project whatever the scope says	範囲に関係なくプロジェクト全体をチェック
 Checks the panel layout: collisions, clearances (mounting, ventilation, EMC), service space, heights above the floor, collision classes, temperatures and manufacturability	盤レイアウトをチェックします: 干渉、クリアランス (取付、換気、EMC)、サービススペース、床面からの高さ、干渉クラス、温度、製造性
-Checks the project (errors, warnings, hints)	プロジェクトをチェックします (エラー、警告、ヒント)
+Checks the project (errors, warnings, hints), or a part of it: pages, a structure node, a device or objects	プロジェクト (エラー、警告、ヒント) またはその一部をチェックします: ページ、構造ノード、デバイスまたはオブジェクト
 Checks the project and explains its errors and warnings	プロジェクトをチェックし、エラーと警告を説明します
 Chooses how wire ends are terminated: bare, with a ferrule or a crimped terminal; at a connection point, at all connection points of a device or for one wire only	電線端末の処理を選びます：被覆除去のみ、フェルール、圧着端子。接続点ごと、機器の全接続点、または1本の電線のみ
 Chosen value	選択した値
+Class name	クラス名
+Class name, e.g. Control 24 V	クラス名 (例: 制御 24 V)
 Class of the lightning protection system, 1 … 4 (I … IV; default III)	雷保護システムのクラス、1 … 4 (I … IV、既定 III)
 Clearances, service space, heights, collision classes, thermal simulation and manufacturability of the panel layout	盤レイアウトのクリアランス、サービススペース、高さ、干渉クラス、熱シミュレーション、製造性
 Climate of the enclosures (IEC/TR 60890): power loss, inside temperature, fan or cooling unit and heating needed; optionally changes the settings of one	エンクロージャーの温度管理 (IEC/TR 60890): 損失電力、内部温度、必要なファンまたはクーラーとヒーター。必要に応じてエンクロージャーの設定を変更します
@@ -173,6 +178,7 @@ Conductive frame that needs equipotential bonding	等電位ボンディングが
 Configuration of an enclosure for the configurator of the enclosure maker: system, size, components, accessories and machining	エンクロージャーメーカーのコンフィギュレーター用のエンクロージャー構成: システム、サイズ、コンポーネント、付属品、加工
 Configurator condition, e.g. HEATER=yes (empty: switched by hand)	コンフィギュレーターの条件 (例: HEATER=yes) (空欄: 手動で切り替え)
 Configures a hose / tube / pipe: line type, part, end fittings, pressure rating, bend radius, medium, size, colour and length	ホース / チューブ / 配管を構成します: ラインタイプ、部品、端部継手、定格圧力、曲げ半径、媒体、サイズ、色、長さ
+Connection class (empty = none): colour, cross-section and wire type where none is set	接続クラス (空 = なし): 何も設定されていない場合の色、断面積、電線タイプ
 Connection point TAG:PIN, e.g. -K1:A1	接続ポイント TAG:PIN (例: -K1:A1)
 Connection point designation or number (1, 2, …)	接続ポイントの名称または番号 (1, 2, …)
 Connection point designations separated by commas or blanks	接続ポイントの名称 (カンマまたはスペース区切り)
@@ -201,6 +207,7 @@ Creates or changes a PCT loop of the pre-planning	事前計画の計装ループ
 Creates or changes a PLC station (controller, remote I/O, drive, HMI). Changing the address scheme converts the addresses of its points	PLC ステーション (コントローラー、リモート I/O、ドライブ、HMI) を作成または変更します。アドレス方式を変更すると、そのポイントのアドレスが変換されます
 Creates or changes a bus system (PROFINET, EtherCAT, …)	バスシステム (PROFINET、EtherCAT、…) を作成または変更します
 Creates or changes a configurator option	コンフィギュレーターオプションを作成または変更します
+Creates or changes a connection class; its wires take the colour, cross-section and wire type unless set on the wire or its connection definition point	接続クラスを作成または変更します。その電線は、電線または接続定義ポイントで設定されていない限り、色、断面積、電線タイプを引き継ぎます
 Creates or changes a fluid device group	流体デバイスグループを作成または変更します
 Creates or changes a formula of the template: a value worked out from the parameters and the formulas before it, filling {NAME}	テンプレートの数式を作成または変更します: パラメーターとそれより前の数式から計算され、{NAME} を置き換える値
 Creates or changes a motion of the simulation: something the circuit moves (a cylinder, a slide, a part on a conveyor, a level), the devices that move it and the position switches actuated on a part of the way; a motion with the tag of a cylinder replaces the one made for it	シミュレーションのモーションを作成または変更します: 回路が動かすもの (シリンダー、スライド、コンベヤー上のワーク、充填レベル)、それを動かすデバイス、行程の一部で操作される位置スイッチ。シリンダーのタグを持つモーションは、そのシリンダー用に作成されたモーションを置き換えます
@@ -261,6 +268,7 @@ Deletes a title block of the project; the pages, page templates, plot frames and
 Deletes a wire colour code of the project that no wire or potential uses	どの電線や電位にも使われていないプロジェクトの電線色コードを削除します
 Deletes a work area	作業領域を削除します
 Deletes symbols, wires, texts and shapes	シンボル、電線、テキスト、図形を削除します
+Deletes the report blocks at and below a structure level with the pages they generated; fixed pages output from another project stay	構造レベルとその下位のレポートブロックを、生成したページと共に削除します。他のプロジェクトから出力された固定ページは残ります
 Depth in mm	奥行き (mm)
 Device boxes	機器ボックス
 Device description id (empty: from the parts)	デバイス記述 ID (空: 部品から)
@@ -344,6 +352,7 @@ End brackets and end plates from the tech data of the terminal parts	端子部�
 End holes from the bar end as a multiple of the width	バー端からの端部穴位置 (幅に対する倍率)
 End: device tag and connection point, e.g. -S1:14	終点: デバイスタグと接続ポイント (例: -S1:14)
 Escape route: its id as calculate_emergency_lighting shows it	避難経路: calculate_emergency_lighting が示す ID
+Exchanges source and target of a connection in one step; the terminations and the other data of each end stay with its connection point	接続のソースと接続先を1ステップで入れ替えます。各端の端末処理とその他のデータはその接続点に残ります
 Explain a page	ページを説明
 Explains the circuits and devices of a page	ページの回路とデバイスを説明します
 Exports the project in a format of list_exports; binary formats (dwg, jt) need an output file	list_exports の形式でプロジェクトをエクスポートします。バイナリ形式 (dwg、jt) には出力ファイルが必要です
@@ -355,6 +364,7 @@ Face: plate, door, left, right, rear, roof or bottom; door_left and door_right f
 Field plan: nodes, segments, outlines, routes, bonds and accessories	フィールド計画: ノード、区間、輪郭、ルート、ボンディング、付属品
 Figure	指標
 File to write (xlsx)	書き込むファイル (xlsx)
+Files cannot be read here: give the content instead	ここではファイルを読み込めません: 内容を指定してください
 Files cannot be written here: leave out the path to get the content	ここではファイルを書き込めません: パスを省略すると内容を取得できます
 Finds and replaces text in a column of all (filtered) rows; without find the column is filled with the replacement	すべての (フィルター処理された) 行の列内のテキストを検索して置換します。検索テキストがない場合、列は置換テキストで埋められます
 Finds text in the whole project: pages, device tags, function texts, free texts, wire numbers, terminals, cables, parts, descriptions and the values of defined properties	プロジェクト全体でテキストを検索します: ページ、デバイスタグ、機能テキスト、フリーテキスト、電線番号、端子、ケーブル、部品、説明、定義済みプロパティの値
@@ -388,6 +398,7 @@ Freezes routes for production (kept by the recalculation while possible) or rele
 Frequency in Hz	周波数 (Hz)
 Frequent tasks for AI assistants: review the project, fix its errors, explain a page, draw a circuit	AI アシスタントのよくあるタスク: プロジェクトのレビュー、エラーの修正、ページの説明、回路の作図
 Function (= without the sign; empty: the parent's)	機能 (= 記号なし。空欄: 親の機能)
+Function (=) of the level, e.g. A1; its levels below (A1.P2) belong to it; empty: any	レベルの機能 (=)、例: A1。その下位レベル (A1.P2) も含まれます。空: すべて
 Function (=) the region gives; empty = inherited	領域が与える機能 (=)。空 = 継承
 Function aspect (=) of the page; the devices on the page move along	ページの機能アスペクト (=)。ページ上のデバイスも一緒に移動します
 Function definition key	機能定義のキー
@@ -407,9 +418,11 @@ Generates a report as table	レポートを表として生成します
 Generates a single-line diagram of the schematic's power devices that have none yet on a new overview page after a page	単線結線図がまだない回路図の動力デバイスについて、指定ページの後の新しい概要ページに単線結線図を生成します
 Generates the CNC program of a face for its machine (ISO G-code, Heidenhain, punching code or CSV)	面の CNC プログラムをその機械用に生成します (ISO G コード、Heidenhain、パンチングコード、または CSV)
 Generates the multi-line schematic (power symbols, conductors, contactor coils) for the single-line symbols of a page on a new page after it	ページの単線シンボルに対する複線回路図 (動力シンボル、導体、電磁接触器コイル) をその後の新しいページに生成します
+Generates the pages of the report blocks at and below a structure level again; the other blocks and fixed pages stay as they are	構造レベルとその下位のレポートブロックのページを再生成します。他のブロックと固定ページはそのまま残ります
 Generates the program of the busbar machine: cuts, punched holes and bends	ブスバー加工機のプログラム (切断、パンチ穴、曲げ) を生成します
 Give a device tag or a part number	機器記号または部品番号を指定してください
 Give either a page or a building and a level	ページ、または建物とレベルのどちらかを指定してください
+Give only one of {}	{} のうち 1 つだけを指定してください
 Give the latitude and the longitude together	緯度と経度を一緒に指定してください
 Give the latitude and the longitude: the reference point of the plot has none	緯度と経度を指定してください: 敷地の基準点にはありません
 Give the month and the day together	月と日を一緒に指定してください
@@ -573,6 +586,7 @@ Lists the PCT loops of the pre-planning and of the P&ID instruments with their d
 Lists the T-junctions, corners, crossings and bridges with their routing and the wires of their connection	T分岐、コーナー、交差、ブリッジをその経路と接続の電線とともに一覧表示します
 Lists the accessories that fit a part or the parts of a device, and the parts an accessory fits (project parts, built-in and bundled catalogs)	部品または機器の部品に適合するアクセサリと、アクセサリが適合する部品を一覧表示します（プロジェクト部品、内蔵および同梱カタログ）
 Lists the checks of the project check (built-in and of plugins) and whether they run	プロジェクトチェックのチェック (組み込みおよびプラグイン) と、その実行有無を一覧表示します
+Lists the connection classes with the number of wires that refer to each	接続クラスと、それぞれを参照する電線の数を一覧表示します
 Lists the copper bars developed flat: length, bends in their order, holes, problems, and the cutting from stock lengths	展開した銅バーを一覧表示します: 長さ、順序どおりの曲げ、穴、問題、定尺材からの切断
 Lists the device descriptions of PLC hardware: imported ones, from the project parts and the built-in generic ones	PLC ハードウェアのデバイス記述を一覧表示します: インポートしたもの、プロジェクト部品からのもの、組み込みの汎用のもの
 Lists the devices by their type (%, the type aspect of IEC 81346-1): the type set for them (property device.type_designation), else the type number of their part	デバイスをタイプ別に一覧表示します（%、IEC 81346-1 のタイプアスペクト）：設定されたタイプ（プロパティ device.type_designation）、なければ部品の型番
@@ -605,6 +619,7 @@ Lists the properties of an object with their values and where they come from	オ
 Lists the property definitions (built-in and user defined) with object class, group, type and unit	プロパティ定義 (組み込みおよびユーザー定義) をオブジェクトクラス、グループ、型、単位とともに一覧表示します
 Lists the reference drawings (DXF / DWG of other trades) of the pages and the levels with their placement and layers	ページとレベルの参照図面（他の工種の DXF / DWG）を、配置とレイヤーとともに一覧表示します
 Lists the regions of a page (or of all pages) with their outline, what they give and the devices that take it	ページ (またはすべてのページ) の領域を、輪郭、与える内容、それを受け取るデバイスとともに一覧表示します
+Lists the report blocks as a tree by structure level (function, then location) with their pages; fixed pages output from another project are marked frozen	レポートブロックを構造レベル（機能、次に場所）ごとのツリーとしてページと共に一覧表示します。他のプロジェクトから出力された固定ページは固定としてマークされます
 Lists the report blocks with their report, scheme, groups and generated pages	レポートブロックを、レポート、スキーム、グループ、生成されたページと共に一覧表示します
 Lists the report schemes (named report forms) with their settings	レポートスキーム (名前付きレポートフォーム) をその設定と共に一覧表示します
 Lists the reports (built-in and of plugins): name for report and title	レポート (組み込みおよびプラグイン) を一覧表示します: report 用の名前とタイトル
@@ -630,6 +645,7 @@ Load losses of the transformer in W (0: typical)	変圧器の負荷損 (W) (0: �
 Loads of the mains, load of each protective device, demand with the diversity factor, phase balance and power supply budgets	電源系統の負荷、各保護機器の負荷、分散率を考慮した需要、相バランス、電源装置の負荷バジェット
 Loads the potential definitions of a standard (replaces those of the same name)	規格の電位定義を読み込みます (同じ名前の定義を置換します)
 Location (+ without the sign; empty: the parent's)	取付場所 (+ 記号なし。空欄: 親の取付場所)
+Location (+) of the level, e.g. CAB1; empty: any	レベルの場所 (+)、例: CAB1。空: すべて
 Location (+) the region gives; empty = inherited	領域が与える場所 (+)。空 = 継承
 Location aspect (+) of the page; the devices on the page move along	ページの取付場所アスペクト (+)。ページ上のデバイスも一緒に移動します
 Location filter (+)	取付場所フィルター (+)
@@ -700,6 +716,7 @@ Moves, turns or resizes a task area of a room, or changes its name, its height, 
 Nailboard layout of a harness: the branches from the common node to the connectors with length, direction, bundle diameter and pins, and the drawing scale	ハーネスの布線板レイアウト: 共通ノードからコネクターまでの分岐 (長さ、方向、束径、ピン) と図面の縮尺
 Name (default E1, E2, …)	名前 (既定 E1、E2、…)
 Name (default F1, F2, …)	名前 (既定 F1、F2、…)
+Name at least one page	少なくとも 1 ページを指定してください
 Name both the building and the roof, or neither for a freestanding PV array	建物と屋根の両方を指定するか、野立てPVアレイではどちらも指定しないでください
 Name in the list of templates	テンプレートの一覧での名前
 Name of a scenario of the project to play	実行するプロジェクトのシナリオの名前
@@ -736,6 +753,7 @@ Native macro JSON, or a macro library (JSON) with the macro given by name	ネイ
 New corners of the outline in mm	輪郭の新しい角 (mm)
 New device tag	新しいデバイスタグ
 New identifier	新しい識別子
+New name (the wires of the class keep it)	新しい名前 (クラスの電線はクラスを保持します)
 New name of the title block	表題欄の新しい名前
 New page name	新しいページ名
 New parent segment (empty: top level)	新しい親セグメント (空欄: 最上位)
@@ -744,6 +762,7 @@ No PCT loop {}	計装ループ {} はありません
 No air-termination rod {} on building {}	建物 {1} に突針 {0} はありません
 No built-in check is named {}: it applies to a check of a plugin of that name (list_checks)	{} という名前の組み込みチェックはありません: 設定は同じ名前のプラグインのチェックに適用されます (list_checks)
 No bus system {}	バスシステム {} はありません
+No connection class {}	接続クラス {} はありません
 No connection point {} on this page	このページに接続ポイント {} はありません
 No connection symbol with id {}	id {} の接続シンボルはありません
 No control point {}	経由点 {} はありません
@@ -759,6 +778,8 @@ No identifier {} in the project	プロジェクトに識別子 {} はありま�
 No kind of blind is \"{}\": fabric or slats	ブラインドの種類 \"{}\" はありません: fabric または slats
 No luminaire is item {}	項目 {} の照明器具はありません
 No motion named {}	{} という名前のモーションはありません
+No page belongs to the structure node {}	構造ノード {} に属するページはありません
+No page item with id {}	ID {} のページアイテムはありません
 No page template named {}	{} という名前のページテンプレートはありません
 No panel item with id {}	ID {} の盤アイテムがありません
 No plot frame named {}	{} という名前の図枠はありません
@@ -816,6 +837,7 @@ Offset from the symbol position in mm (default: below the symbol)	シンボル�
 Offset of the cable tag shown at the wire from its automatic place, one point [dx, dy] in mm (no point = automatic)	電線に表示するケーブルタグの自動位置からのオフセット、1 点 [dx, dy]（mm）（点なし = 自動）
 Offset of the core designation from its automatic place, one point [dx, dy] in mm (no point = automatic)	心線記号の自動位置からのオフセット、1 点 [dx, dy]（mm）（点なし = 自動）
 On a page of a project template: OPTION=value, OPTION!=value, OPTION=a|b joined by & (parameters and formulas of get_template); a project started from the template leaves the page out when it does not hold. Empty: always	プロジェクトテンプレートのページの条件: OPTION=値、OPTION!=値、OPTION=a|b を & で連結 (get_template のパラメーターと数式)。テンプレートから開始したプロジェクトでは、条件が成り立たないページは除外されます。空: 常に
+One end of the connection, e.g. -K1:13	接続の一方の端、例：-K1:13
 One end, e.g. -K1:A1	一方の端 (例: -K1:A1)
 One row per printed label instead of a count	数量の代わりに印刷するラベルごとに 1 行
 Only devices on these pages (names separated by commas)	これらのページのデバイスのみ (名前をカンマ区切りで指定)
@@ -830,11 +852,14 @@ Only shows the package, no job is recorded	パッケージを表示するだけ�
 Only shows what would change	変更内容の表示のみ
 Only the items of this kind, e.g. part, symbol or title_block	この種類の項目のみ（例: part、symbol、title_block）
 Only the items whose number starts with these segments, e.g. 1.10	番号がこれらのセグメントで始まる項目のみ。例: 1.10
+Only the pages of this structure node, e.g. =A1, +L1 or =A1+L1	この構造ノードのページのみ (例: =A1、+L1 または =A1+L1)
 Only the pages of this work area (list_structure)	この作業領域のページのみ (list_structure)
 Only the settings that come from this level: default, company, workstation, user or project	このレベルからの設定のみ: default、company、workstation、user または project
+Only the symbols of this device or the cable definitions of this cable (its tag)	このデバイスのシンボルまたはこのケーブルのケーブル定義のみ (そのタグ)
 Only these identifying letters (separated by commas, e.g. K,Q)	これらの識別文字のみ (カンマ区切り、例: K,Q)
 Only these kinds, separated by commas: page, device, function_text, text, wire_number, terminal, cable, part, description, property	これらの種類のみ (カンマ区切り): page、device、function_text、text、wire_number、terminal、cable、part、description、property
 Only these kinds, separated by commas: page, function_text, text, description	これらの種類のみ (カンマ区切り): page、function_text、text、description
+Only these objects (ids of page items)	これらのオブジェクトのみ (ページアイテムの ID)
 Only these pages (names separated by commas)	これらのページのみ (名前をカンマ区切りで指定)
 Only this part number	この部品番号のみ
 Only those of this page	このページのものだけ
@@ -912,7 +937,7 @@ Placed by hand: Y offset of its first contact from the insertion point in mm	手
 Placeholder values KEY=value; KEY2=value (may use {OPTION})	プレースホルダーの値 KEY=値; KEY2=値 ({OPTION} を使用可能)
 Places a PLC card (I/O module) in a station: rack, slot, start addresses and device description; readdresses its points	PLC カード (I/O モジュール) をステーションに装着します: ラック、スロット、開始アドレス、デバイス記述。ポイントのアドレスを再設定します
 Places a bridge where four wires meet: the connection comes in at one side and goes to the three others, the opposite side first, then the left / upper, then the right / lower	4本の接続線が交わる点にブリッジを置きます。接続は一方の側から入り、他の3方向へ、まず反対側、次に左 / 上、次に右 / 下へ向かいます
-Places a connection definition point on a wire; the connection takes its number, colour and cross-section	電線に接続定義ポイントを配置します。接続はその番号、色、断面積を引き継ぎます
+Places a connection definition point on a wire; the connection takes its number, colour, cross-section and connection class	電線に接続定義ポイントを配置します。接続はその番号、色、断面積、接続クラスを引き継ぎます
 Places a corner: two wires meet there at a right angle, and connection points facing its arms are wired to it	コーナーを置きます。そこで2本の接続線が直角に交わり、その側に向き合う接続点がここへ配線されます
 Places a directed T-junction where three wires meet: it names the device the two wires of the connection start from (the source) and the order of their targets, instead of the schematic order	3本の接続線が交わる点に方向付きT分岐を置きます。回路図の順序ではなく、接続の2本の線がどの機器から出るか（源）と目標の順序を指定します
 Places a directed crossing where two wires cross: it connects them, and each end of its line is wired straight on first and to one arm across second	2本の接続線が交わる点に方向付き交差を置きます。両者を接続し、線の各端はまず直進、次に横方向の一つの側へ配線されます
@@ -961,6 +986,7 @@ Potential name, e.g. L1 or +24V	電位名 (例: L1 または +24V)
 Potential {} already exists	電位 {} は既に存在します
 Pre-planning (CSV)	事前計画 (CSV)
 Pre-planning (Excel)	事前計画 (Excel)
+Presets a connection point of a placed function as the source or the target of its connections; it wins over the project option	配置した機能の接続点を、その接続のソースまたは接続先に設定します。プロジェクトのオプションより優先されます
 Product (-) the region gives; empty = inherited	領域が与える製品 (-)。空 = 継承
 Product filter (-)	製品フィルター (-)
 Production status	製造状況
@@ -988,9 +1014,9 @@ Puts a device of the schematic into an enclosure (on the mounting plate, on a ra
 Puts a drawing of another trade, given as DXF text, under a page or a level as a reference drawing (the tool add_reference_drawing reads it from a DXF or DWG file)	他の工種の図面を DXF テキストで渡し、ページまたはレベルの下に参照図面として置きます（ツール add_reference_drawing は DXF または DWG ファイルから読み込みます）
 Puts a piece of furniture into a room for the lighting calculation: a box that shades the light and reflects it (desk, shelf, partition, machine), with the size of its kind unless another is given; list_lighting shows the furniture of a room	照明計算のため部屋に家具を置きます: 光を遮り反射する箱(机、棚、間仕切り、機械)で、別の指定がなければその種類の大きさになります。list_lighting が部屋の家具を返します
 Puts a socket outlet, switch, light, heating element, junction box or device connection box for a protective device into a room at a point of the plant (a ceiling light on the ceiling there, anything else on the nearest wall at its mounting height; outside the room on the outside of its nearest wall) and into the schematic: a new device on the installation page of the circuit with a cable from the device before it or from the device given; without a protective device only into the room (data and antenna outlets, smoke alarms)	保護機器用のコンセント、スイッチ、照明、ヒーター素子、ジャンクションボックスまたは機器接続ボックスを設備の一点で部屋に配置し（天井灯はその天井に、その他は取付高さで最も近い壁に。部屋の外では最も近い壁の外側に）、回路図にも追加します：回路の設備ページに新しい機器を作り、前の機器または指定した機器からケーブルを引きます。保護機器なしでは部屋にのみ配置します（情報・アンテナコンセント、煙感知器）
-Quantity (default 1)	数量 (既定値 1)
 Puts an observer into a room: someone whose glare from the luminaires is rated (UGR), at a place, with the height of the eyes and a direction of view; a room without observers is rated at assumed seats on a grid that look along both axes of the room	部屋に観測者を置きます: ある場所で、目の高さと視線の向きを持ち、照明器具のグレア(UGR)が評価される人。観測者のいない部屋は、部屋の両軸方向を向くグリッド上の想定した席で評価されます
 Puts the smallest regular field of luminaires of a part that reaches the illuminance asked for (see estimate_luminaires) on the ceiling of a room, in place of the luminaires that hang there; gives the field and the items placed	求められた照度に達する部品の最小の規則的な照明器具フィールド(estimate_luminaires 参照)を、そこにある照明器具の代わりに部屋の天井に置きます。フィールドと置かれた項目を返します
+Quantity (default 1)	数量 (既定値 1)
 Quantity per end (default 1)	端ごとの数量 (既定 1)
 R/X ratio of the supply impedance	電源インピーダンスの R/X 比
 Rack number	ラック番号
@@ -1019,6 +1045,7 @@ Remove the parts assigned so far	これまでに割り当てた部品を削除
 Remove the profile	プロファイルを削除
 Remove the scheme from the project	スキームをプロジェクトから削除
 Remove unused definitions (default: false)	未使用の定義を削除する (既定: false)
+Removes a connection class; its wires and connection definition points lose the class and take their values from the potential or the project default again	接続クラスを削除します。その電線と接続定義ポイントはクラスを失い、再び電位またはプロジェクトの既定値から値を引き継ぎます
 Removes a control point of the route of a wire, cable or tube, or all of them	電線、ケーブル、チューブのルートの経由点を 1 つまたはすべて削除します
 Removes a copper bar	銅バーを削除します
 Removes a layer; its items move to the default layer	レイヤーを削除します。そのアイテムは既定のレイヤーに移ります
@@ -1082,6 +1109,7 @@ Rows of the pattern	パターンの行数
 Rule libraries of standards and customer rule sets with the limits in effect; enables, disables, adds or removes them	規格のルールライブラリと顧客ルールセット、および適用中の制限値。有効化、無効化、追加、削除を行います
 Rule number, from 1	ルール番号 (1 から)
 Run the check	チェックを実行
+Runs commands one after another as one change: one undo step, with the checks, reports and drawing brought up to date once at the end. When a command fails, the whole batch is taken back and the error names the step (counted from 0). Only commands of the plugins can be steps, not tools of the session such as undo, save_project or add_page	複数のコマンドを 1 つの変更として順に実行します。元に戻す手順は 1 つで、チェック、レポート、図面は最後に 1 回だけ更新されます。コマンドが失敗すると、バッチ全体が取り消され、エラーにその手順（0 から数えます）が示されます。手順にできるのはプラグインのコマンドだけで、undo、save_project、add_page などのセッションのツールは使えません
 SVG, HTML, PDF, DXF and DWG of the pages, production and PLC lists, harness and PLC exchange files, the panel layout in 3D and the translation dictionary	ページの SVG、HTML、PDF、DXF、DWG、製造リストと PLC リスト、ハーネスと PLC の交換ファイル、盤レイアウト 3D、翻訳辞書
 Safety function to add or replace (by name): {name, description, required: A…E, subsystems: [{name, devices, channel2, category: B|One|Two|Three|Four, dc, operations, mttfd, ccf}]}	追加または置換する安全機能 (名前で指定): {name, description, required: A…E, subsystems: [{name, devices, channel2, category: B|One|Two|Three|Four, dc, operations, mttfd, ccf}]}
 Safety functions (ISO 13849-1) with the performance level reached; adds, replaces or removes one	達成されたパフォーマンスレベル付きの安全機能 (ISO 13849-1)。安全機能を追加、置換、または削除します
@@ -1120,6 +1148,7 @@ Sets the options of the simulation: whether the contacts bounce when they close.
 Sets the plot frame of all pages that do not choose one	図枠を選択していないすべてのページの図枠を設定します
 Sets the program the PLC runs in the simulation: Structured Text (IEC 61131-3) with the inputs and outputs of the project by name or address, timers, counters and edges; an empty program leaves the outputs to what is forced. Returns what is wrong with it	シミュレーションで PLC が実行するプログラムを設定します: ストラクチャードテキスト (IEC 61131-3)。プロジェクトの入力と出力を名前またはアドレスで指定でき、タイマー、カウンター、エッジを使用できます。空のプログラムでは、出力は強制された値のままになります。プログラムの問題点を返します
 Sets the shield and the outer diameter of a cable	ケーブルのシールドと外径を設定します
+Sets the side the automatic placement tries first for the designation of a user symbol connection point	ユーザーシンボルの接続ポイントの名称に対して自動配置が最初に試す側を設定します
 Sets the source language of the project texts and the target languages (ISO 639-1 codes)	プロジェクトテキストのソース言語とターゲット言語 (ISO 639-1 コード) を設定します
 Sets the spare terminals of a strip and whether its accessories are added automatically	端子台の予備端子と、付属品を自動的に追加するかどうかを設定します
 Sets the stamp drawn across all pages by the state of the revision workflow (e.g. DRAFT); without parameters it shows the stamp	リビジョンの流れの状態に応じて全ページに描く印を設定します（例: ドラフト）。パラメーターなしで現在の印を表示します
@@ -1145,6 +1174,7 @@ Shortest path between the hits of a tool	工具のヒット間の最短経路
 Shortest rail, duct or busbar	最短のレール、ダクト、またはブスバー
 Shortest straight length next to a bend	曲げ部に隣接する最短直線長
 Show as \"Name: value\"	「名前: 値」として表示
+Show only the first cross reference to each representation type: the first main function, device box (default false)	表示タイプごとに最初の相互参照だけを表示：最初の主機能、機器ボックス（既定 false）
 Show the content	内容を表示
 Shows a property as a text beside a symbol	プロパティをシンボルの横にテキストとして表示します
 Shows a setting, the level it resolves from and the value at each level	設定、その取得元のレベル、各レベルの値を表示します
@@ -1200,6 +1230,7 @@ Smallest room kept, m² (default 1; kept with the floor plan)	残す最小の部
 Smallest web at cutouts	切り欠きの最小残し幅
 Smallest web between holes	穴間の最小残し幅
 Sorts the pages by their designation within the sections: by the levels of the page tree (all aspects without), the codes of a page aspect in the order of their definition, then by page number	セクション内でページを識別子順に並べ替えます: ページツリーのレベル順 (レベルがなければすべてのアスペクト順)、ページアスペクトのコードの定義順、次にページ番号順
+Source of a connection: placement (the end placed first) or tag_order (the end whose device tag comes first)	接続のソース：placement（先に配置された端）または tag_order（機器タグが先に来る端）
 Spare terminals at the end of the strip	端子台の末尾の予備端子
 Springback in percent of the angle	角度に対するスプリングバック (%)
 Standards separated by commas, first match wins, e.g. acme, nfpa; empty: General alone; names are written in lower case and hold letters, digits, _ - . only	カンマ区切りの規格。最初に一致したものが優先 (例: acme, nfpa)。空: General のみ。名前は小文字で書かれ、英字、数字、_ - . のみを含みます
@@ -1211,6 +1242,10 @@ State of the jobs handed off to production: progress, failures, rework, programs
 Station name (empty: unassigned)	ステーション名 (空: 未割り当て)
 Station name, e.g. PLC1	ステーション名 (例: PLC1)
 Station {} exists already	ステーション {} は既に存在します
+Step {} of the batch ({}): {}	バッチの手順 {} ({}): {}
+Step {} of the batch names no command	バッチの手順 {} にコマンドがありません
+Step {} of the batch: its args must be a JSON object	バッチの手順 {}: args は JSON オブジェクトである必要があります
+Step {} of the batch: unknown command {}	バッチの手順 {}: 不明なコマンド {}
 Steps separated by ; or line breaks: press <tag>, release <tag>, set <tag> on|off, wait <seconds>, expect <tag> on|off|works|idle, expect <tag> voltage|current|power >|< <value>; for a variable of the PLC (name or address) also set <variable> on|off|<number>, free <variable>, expect <variable> on|off, expect <variable> =|>|< <number>; fault <tag> short|open|earth, repair <tag>, expect <tag> forward|reverse; for a motion (its name) set <motion> on|off|<percent>, expect <motion> on|off|forward|reverse, expect <motion> =|>|< <percent>	ステップ (; または改行で区切り): press <タグ>, release <タグ>, set <タグ> on|off, wait <秒>, expect <タグ> on|off|works|idle, expect <タグ> voltage|current|power >|< <値>; PLC の変数 (名前またはアドレス) には、さらに set <変数> on|off|<数値>, free <変数>, expect <変数> on|off, expect <変数> =|>|< <数値>; fault <タグ> short|open|earth, repair <タグ>, expect <タグ> forward|reverse; モーション (その名前) には set <モーション> on|off|<パーセント>, expect <モーション> on|off|forward|reverse, expect <モーション> =|>|< <パーセント>
 Stock bar	定尺バー
 Stock length of rails, ducts and busbars	レール、ダクト、ブスバーの定尺長
@@ -1278,6 +1313,7 @@ The cable has an overall shield	ケーブルに一括シールドがある
 The circuits simulated: buttons, relays, lamps and motors with their voltages and currents, scenarios with expectations	回路のシミュレーション: 押しボタン、リレー、ランプ、モーターとその電圧・電流、期待値付きのシナリオ
 The classes may overlap (no collision)	クラスの重なりを許可 (干渉なし)
 The clocks run in the time zone of the longitude of the plot again	時計は再び敷地の経度のタイムゾーンで動きます
+The commands in their order: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]	順番に並べたコマンド: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]
 The configuration (JSON)	構成 (JSON)
 The connection points of symbol {} ({}) are not those of a function of part {} ({})	シンボル {} の接続点 ({}) は部品 {} のどの機能の接続点とも一致しません ({})
 The copies would leave the page	コピーがページの外に出てしまいます
@@ -1378,6 +1414,7 @@ Unknown bus system: {}	不明なバスシステム: {}
 Unknown cable: {}	不明なケーブル: {}
 Unknown check: {}	不明なチェック: {}
 Unknown class: {}	不明なクラス: {}
+Unknown connection end: {}	不明な接続端：{}
 Unknown data type: {}	不明なデータ型: {}
 Unknown direction {}: left, right, up or down	不明な方向 {}：left、right、up または down
 Unknown door hinge: {}	不明なヒンジ側: {}
@@ -1425,6 +1462,7 @@ Unknown shield ends: {}	不明なシールド端: {}
 Unknown side of a rack: {} (front or rear)	不明なラックの側: {} (front または rear)
 Unknown side {} (socket or pin)	不明な側 {} (socket または pin)
 Unknown side: {}	不明な位置: {}
+Unknown source rule: {}	不明なソース規則：{}
 Unknown state: {}	不明な状態: {}
 Unknown station kind: {}	不明なステーションの種類: {}
 Unknown table: {}	不明な表: {}
@@ -1481,6 +1519,7 @@ Wire colour, e.g. BU (empty = from the potential definition)	電線色 (例: BU�
 Wire ends get ferrules	電線端にフェルールを付ける
 Wire number (kept when renumbering)	電線番号 (番号の振り直し時も保持されます)
 Wire numbering and wiring marks	電線番号付けと配線マーク
+Wire type, e.g. H07V-K	電線タイプ (例: H07V-K)
 Wires crossing without connection: none, arc, bridge or gap	接続なしで交差する配線: none、arc、bridge または gap
 Wires too thin for their protective device and the voltage drop of the cables (IEC 60204-1)	保護機器に対して細すぎる電線とケーブルの電圧降下 (IEC 60204-1)
 With the daylight factor of every point of the grid	グリッドの各点の昼光率とともに
@@ -1522,6 +1561,7 @@ keepout (default), power, control, signal or fluid	keepout (既定)、power、co
 l, n, pe, dc_plus, dc_minus, signal or other	l、n、pe、dc_plus、dc_minus、signal、または other
 left, center, right, top, middle or bottom	left、center、right、top、middle または bottom
 left, center_x, right, top, center_y, bottom, distribute_x, distribute_y, rail or pattern	left、center_x、right、top、center_y、bottom、distribute_x、distribute_y、rail、または pattern
+left, right, above or below in the symbol's own orientation, or auto	シンボル自身の向きでの left, right, above または below, または auto
 left, right, above or below on the page, or auto (default)	ページ上の left, right, above または below, または auto (既定)
 main (default), supplementary or functional	main (既定)、supplementary または functional
 mounted, problem or open	mounted、problem または open
@@ -1541,6 +1581,7 @@ project, page:<name>, device:<tag>, function:<symbol id>, cable:<tag> or part:<n
 pvc or xlpe	pvc または xlpe
 sequential, page_column, potential or format	sequential、page_column、potential または format
 sheet_steel, stainless_steel, aluminium or plastic	sheet_steel、stainless_steel、aluminium、または plastic
+source, target or none	source（ソース）、target（接続先）または none（なし）
 text, multiline, integer, number, bool, choice, date, link or quantity (default text)	text、multiline、integer、number、bool、choice、date、link、または quantity (既定は text)
 tn_s, tn_c, tn_c_s, tt or it	tn_s、tn_c、tn_c_s、tt、または it
 too long	長すぎます

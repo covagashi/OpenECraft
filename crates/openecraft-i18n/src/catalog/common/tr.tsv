@@ -8,6 +8,7 @@
 3D model	3D model
 3D routing	3D yönlendirme
 3D view	3B görünüm
+A connection class needs a name	Bir bağlantı sınıfının adı olmalıdır
 A luminaire is calculated from its luminous flux alone: give its part a light distribution	Bir armatür yalnızca ışık akısından hesaplanır: parçasına bir ışık dağılımı verin
 A motion named {} already exists	{} adlı bir hareket zaten var
 A routing path needs {} points at least	Bir yönlendirme yolu en az {} nokta gerektirir
@@ -116,6 +117,8 @@ Configurator	Yapılandırıcı
 Connect	Bağlan
 Connected to	Şuna bağlı
 Connecting…	Bağlanıyor…
+Connection class	Bağlantı sınıfı
+Connection class {} already exists	{} bağlantı sınıfı zaten var
 Connection point	Bağlantı noktası
 Connection points	Bağlantı noktaları
 Connections	Bağlantılar
@@ -468,6 +471,7 @@ No wire with id {}	{} kimlikli tel yok
 Nominal size	Nominal çap
 None	Yok
 Not OK	Tamam değil
+Not a check scheme: {}	Kontrol şeması değil: {}
 Not a language code: {}	Dil kodu değil: {}
 Not a macro file: {}	Makro dosyası değil: {}
 Not a settings file: {}	Ayar dosyası değil: {}
@@ -756,6 +760,7 @@ Start page	Başlangıç sayfası
 Started	Başladı
 State	Durum
 Status	Durum
+Step {} of the batch ({}) failed, the batch was taken back: {}	Toplu işin {}. adımı ({}) başarısız oldu, toplu iş geri alındı: {}
 Stop	Dur
 String	Dizi
 Strip	Klemens dizisi
@@ -777,6 +782,7 @@ T-junction	T parçası
 Table of contents	İçindekiler
 Tables	Tablolar
 Tag	Etiket
+Target	Hedef
 Task area	Görev alanı
 Technical data	Teknik veriler
 Temperature-rise verification (IEC 61439-1)	Sıcaklık artışı doğrulaması (IEC 61439-1)

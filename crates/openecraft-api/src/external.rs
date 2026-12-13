@@ -7,7 +7,8 @@
 //!
 //! For every request the program is started in its folder, gets one JSON object on
 //! stdin and answers with one JSON object on stdout (protocol: `docs/plugins.md`).
-//! `{"error": "…"}` is an error. Not available in the browser (no processes).
+//! `{"error": "…"}` is an error, `{"error": "…", "code": "not_found"}` one of a kind
+//! ([`crate::ErrorKind`]). Not available in the browser (no processes).
 
 use crate::params::{Param, Text};
 use crate::{Charset, Effect, Export, Exported, Imported, LetterScheme, Registry, Table};
@@ -162,6 +163,10 @@ struct CheckDesc {
     /// `local` or `global` (default): see `openecraft_core::ext::Scope`.
     #[serde(default)]
     scope: openecraft_core::ext::Scope,
+    /// The plugin answers a `check` request with `pages` (their indices) with the issues on those
+    /// pages only: a run on some pages asks it about those, in one request (the check is local then).
+    #[serde(default)]
+    pages: bool,
     /// The parts of the project the check reads, as those of a report ([`ReportDesc::reads`]).
     #[serde(default)]
     reads: Vec<String>,
@@ -216,7 +221,7 @@ impl External {
         let text = std::fs::read_to_string(&path).map_err(|e| tr_fmt!("Cannot read {}: {}", path.display(), openecraft_i18n::io_error(&e)))?;
         let m: Manifest = serde_json::from_str(&text).map_err(|e| format!("{}: {e}", path.display()))?;
         if m.api > API_VERSION {
-            return Err(tr_fmt!("Plugin {} needs a newer OpenECraft (API {})", m.info.id, m.api));
+            return Err(crate::coded(crate::ErrorKind::NeedsUpgrade, tr_fmt!("Plugin {} needs a newer OpenECraft (API {})", m.info.id, m.api)));
         }
         if m.run.is_empty() {
             return Err(tr_fmt!("{}: the program to run is missing", path.display()));
@@ -282,7 +287,7 @@ fn process(dir: PathBuf, run: Vec<String>, timeout: Duration) -> Transport {
                 None => {
                     let _ = child.kill();
                     let _ = child.wait();
-                    return Err(tr_fmt!("The plugin program did not answer within {} s and was stopped", timeout.as_secs()));
+                    return Err(crate::coded(crate::ErrorKind::Cancelled, tr_fmt!("The plugin program did not answer within {} s and was stopped", timeout.as_secs())));
                 }
             }
         };
@@ -341,9 +346,11 @@ pub const PROJECT_FEATURES: &[&str] = &[
     "form_customization",
     "simulation_scenarios",
     "library_standards",
+    "connection_source_target",
 ];
 
-/// Sends a request; `{"error": …}` becomes an error. Every request names the
+/// Sends a request; `{"error": …}` becomes an error, of the kind its optional `code` names
+/// (`not_found`, `locked`, …; another or none: `failed`). Every request names the
 /// language the host generates its texts in.
 fn ask(transport: &Transport, mut request: Value) -> Result<Value, String> {
     request["api"] = API_VERSION.into();
@@ -351,7 +358,11 @@ fn ask(transport: &Transport, mut request: Value) -> Result<Value, String> {
     request["lang"] = openecraft_i18n::lang().code().into();
     let answer = transport(&request)?;
     match answer.get("error") {
-        Some(e) => Err(e.as_str().map(String::from).unwrap_or_else(|| e.to_string())),
+        Some(e) => {
+            let message = e.as_str().map(String::from).unwrap_or_else(|| e.to_string());
+            let kind = answer.get("code").and_then(Value::as_str).map(crate::ErrorKind::from_code).unwrap_or_default();
+            Err(crate::coded(kind, message))
+        }
         None => Ok(answer),
     }
 }
@@ -444,6 +455,14 @@ impl Plugin for External {
             let (t, name) = (self.transport.clone(), c.name.clone());
             reg.check(c.name.clone(), text(c.title, &c.name), move |prj, _| check_issues(ask(&t, json!({ "method": "check", "name": name, "project": project_value(prj) }))?, prj.pages.len()))
                 .scope(c.scope);
+            if c.pages {
+                let (t, name) = (self.transport.clone(), c.name.clone());
+                reg.check_pages(move |prj, _, pages| {
+                    let found = check_issues(ask(&t, json!({ "method": "check", "name": name, "project": project_value(prj), "pages": pages }))?, prj.pages.len())?;
+                    // Only what lies on the pages asked about.
+                    Ok(found.into_iter().filter(|i| i.target.is_some_and(|t| pages.contains(&t.0))).collect())
+                });
+            }
             // Declared reads: the plugin gets the project with only those areas, and the issues are kept while they stay.
             if let Some(areas) = project_areas(&c.reads) {
                 let (t, name, declared) = (self.transport.clone(), c.name.clone(), areas.clone());

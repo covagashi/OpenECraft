@@ -362,6 +362,8 @@ fn enclosure_heater_thermostat_and_rail_socket_get_their_models() {
         ("GEN.HEATER-100W", Kind::CabinetHeater { fan: true }, HEAT_SINK),
         ("GEN.TEMP-SW-60C", Kind::RailThermostat { cooling: false }, RED),
         ("GEN.SOCKET-DIN-16A", Kind::RailSocket, STEEL),
+        ("GEN.SOCKET-DIN-T13", Kind::RailSocket, STEEL),
+        ("GEN.SOCKET-DIN-T23", Kind::RailSocket, STEEL),
     ] {
         let p = get(n);
         assert_eq!(kind_of(p), Some(kind), "{n}");
@@ -391,6 +393,11 @@ fn enclosure_heater_thermostat_and_rail_socket_get_their_models() {
     assert!(model(&cooling).unwrap().1.colors.contains(&BLUE_CAP));
     // Room socket outlets keep their frames.
     assert_eq!(kind_of(get("GEN.SOCKET-F-UP")), Some(Kind::Outlet(Outlet::Socket { gangs: 1, lid: false, usb: false })));
+    // So do the Swiss ones, also the three-phase types 15 and 25.
+    for n in ["GEN.SOCKET-T13-UP", "GEN.SOCKET-T13-3X-UP", "GEN.SOCKET-T23-UP", "GEN.SOCKET-T15-5P-UP", "GEN.SOCKET-T25-5P-UP"] {
+        assert_eq!(kind_of(get(n)), Some(Kind::Outlet(Outlet::Socket { gangs: 1, lid: false, usb: false })), "{n}");
+        assert!(get(n).model_3d.is_some(), "{n}");
+    }
 }
 
 #[test]

@@ -207,6 +207,7 @@ By cross-section (thickest first)	După secțiune (întâi cele mai groase)
 By device	După dispozitiv
 By position (top left first)	După poziție (întâi stânga sus)
 By wire number	După numărul conductorului
+CH (Switzerland)	CH (Elveția)
 CPU	CPU
 Cable bridge	Pod de cabluri
 Cable connection diagram	Schemă de conectare a cablurilor
@@ -410,6 +411,7 @@ Cover sheet, single-line overview, schematic pages, bill of materials, enclosure
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	Pagină de copertă, cuprins, pagini de schemă cu funcție și loc de montare, listă de dispozitive, listă de materiale, scheme de borne și de cabluri
 Create projects	Creare proiecte
 Creation date	Data creării
+Cross reference display	Afișarea referințelor încrucișate
 Cross-section of the motor circuit	Secțiunea circuitului motorului
 Cross-section {} carries {} A, less than the {} A of {}	Secțiunea {} suportă {} A, mai puțin decât cei {} A ai lui {}
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	Încrucișarea de pe pagina {} nu se potrivește firelor sale: are nevoie de un fir în toate cele patru direcții și niciun punct de conexiune acolo
@@ -507,6 +509,7 @@ Digital output module	Modul de ieșiri digitale
 Dimmer (installation)	Variator de lumină (instalații)
 Diodes and LEDs	Diode și LED-uri
 Directional valve	Distribuitor
+Directions of interruption points	Direcțiile punctelor de întrerupere
 Disconnect switch 3-pole (NFPA)	Separator tripolar (NFPA)
 Disconnect terminal	Bornă cu separare
 Disconnection (s)	Deconectare (s)
@@ -940,7 +943,11 @@ Internal	Intern
 Internal target	Țintă internă
 International foot	Picior internațional
 Interruption direction	Direcția întreruperii
+Interruption point '{}' comes from page {}, where no point of its name goes out	Punctul de întrerupere '{}' vine de pe pagina {}, de unde nu iese niciun punct cu numele său
+Interruption point '{}' goes on at page {}, where no point of its name comes in	Punctul de întrerupere '{}' continuă pe pagina {}, unde nu intră niciun punct cu numele său
 Interruption point '{}' has no counterpart	Punctul de întrerupere '{}' nu are corespondent
+Interruption point '{}' is set to incoming, but no earlier page has a point of its name	Punctul de întrerupere '{}' este setat ca intrare, dar nicio pagină anterioară nu are un punct cu numele său
+Interruption point '{}' is set to outgoing, but no later page has a point of its name	Punctul de întrerupere '{}' este setat ca ieșire, dar nicio pagină ulterioară nu are un punct cu numele său
 Invalid bend {}	Îndoire nevalidă {}
 Invalid configuration: {}	Configurație nevalidă: {}
 Invalid feedback: {}	Confirmare nevalidă: {}
@@ -1185,6 +1192,7 @@ Mounting site	Locul montării
 Mounting type	Mod de fixare
 Multi-line text	Text pe mai multe rânduri
 N terminal	Bornă N
+N terminal, square (CH)	Bornă N, pătrată (CH)
 NC contact (NFPA)	Contact normal închis (NFPA)
 NC contact K (GOST)	Contact NÎ K (GOST)
 NC contact KA (GB)	Contact NÎ KA (GB)
@@ -1227,6 +1235,7 @@ New own item of the visual inspection	Punct propriu nou al examinării vizuale
 Nibbling	Nibelare
 No blind is \"{}\": {}	Nicio jaluzea nu este \"{}\": {}
 No client number is left for this working copy	Nu a mai rămas niciun număr de client pentru această copie de lucru
+No connection between {} and {}	Nicio conexiune între {} și {}
 No connection {}	Nicio conexiune {}
 No core {} on cable {}	Niciun fir {} pe cablul {}
 No devices to add to the single-line diagram	Niciun dispozitiv de adăugat în schema monofilară
@@ -1246,6 +1255,7 @@ No page or page item with id {}	Nu există nicio pagină sau element de pagină 
 No pin {} on plug {}	Niciun pin {} pe conectorul {}
 No plugs	Niciun conector
 No reference drawing {} on the page	Niciun desen de referință {} pe pagină
+No report block at or below {}	Niciun bloc de raport pe sau sub {}
 No room has luminaires or asks for light	Nicio încăpere nu are corpuri de iluminat sau nu cere lumină
 No routed wire, cable or tube {}	Niciun conductor, cablu sau tub pozat {}
 No segment template named {}	Niciun șablon de segment cu numele {}
@@ -1270,7 +1280,6 @@ Not a PDF file	Nu este un fișier PDF
 Not a SolidCraft design (.sc)	Nu este un proiect SolidCraft (.sc)
 Not a change request file: the column \"Number\" is missing	Nu este un fișier de cereri de modificare: lipsește coloana \"Number\"
 Not a change request file: {}	Nu este un fișier de cereri de modificare: {}
-Not a check scheme: {}	Nu este o schemă de verificare: {}
 Not a number: {}	Nu este un număr: {}
 Not a packed project	Nu este un proiect împachetat
 Not a project database: {}	Nu este o bază de date de proiecte: {}
@@ -1383,6 +1392,7 @@ PDM	PDM
 PDM documents and metadata (JSON)	Documente și metadate PDM (JSON)
 PE	PE
 PE terminal	Bornă PE
+PE terminal, square (CH)	Bornă PE, pătrată (CH)
 PFHd	PFHd
 PFHd (1/h)	PFHd (1/h)
 PLC analog input	Intrare analogică PLC
@@ -1417,6 +1427,7 @@ Page designation	Denumirea paginii
 Page designation (=A1+CAB1&EFS)	Denumirea paginii (=A1+CAB1&EFS)
 Page name	Nume pagină
 Page number	Număr pagină
+Page numbers used more than once	Numere de pagină folosite de mai multe ori
 Page order	Ordinea paginilor
 Page property of the property database (by key)	Proprietate de pagină din baza de date de proprietăți (după cheie)
 Page structure (=A1+CAB1)	Structura paginii (=A1+CAB1)
@@ -2034,7 +2045,6 @@ Tanks	Rezervoare
 Tap	Tarod
 Tapped hole	Gaură filetată
 Tapping	Filetare
-Target	Destinație
 Task area {}	Zonă de lucru {}
 Task areas	Zone de lucru
 Task areas that do not reach their values: {}	Zone de lucru care nu ating valorile lor: {}
@@ -2061,6 +2071,7 @@ Terminal parts	Articole capete
 Terminal strip data of {} without terminals	Date de șir de borne pentru {} fără borne
 Terminal strip overview	Prezentare șiruri de borne
 Terminal strips and PLC addresses	Șiruri de borne și adrese PLC
+Terminal, square (CH)	Bornă, pătrată (CH)
 Termination (from)	Terminație (de la)
 Termination (to)	Terminație (la)
 Text file	Fișier text
@@ -2164,6 +2175,7 @@ The project file {} is missing	Fișierul de proiect {} lipsește
 The project folder holds a backup of {}: {}	Folderul proiectului conține o copie de rezervă din {}: {}
 The project folder is too large for the daily backup (more than {} MB)	Folderul proiectului este prea mare pentru copia de rezervă zilnică (peste {} MB)
 The project has no panel layout	Proiectul nu are amplasare în tablou
+The project has no report blocks	Proiectul nu are blocuri de raport
 The project is in file format {}, written by a newer version of OpenECraft; this version ({}) opens file formats up to {}. Update OpenECraft to open it.	Proiectul este în formatul de fișier {}, scris de o versiune mai nouă a OpenECraft; această versiune ({}) deschide formate de fișier până la {}. Actualizați OpenECraft pentru a-l deschide.
 The project is in the older file format {}: upgrade it first	Proiectul are formatul de fișier mai vechi {}: convertiți-l mai întâi
 The project name must not contain these characters: {}	Numele proiectului nu trebuie să conțină aceste caractere: {}
@@ -2409,6 +2421,7 @@ Wire list (panel routing)	Listă de conductoare (pozare în tablou)
 Wire marker	Marcaj de conductor
 Wire no.	Nr. conductor
 Wire number {} is used for {} different potentials	Numărul de conductor {} este folosit pentru {} potențiale diferite
+Wire refers to unknown connection class {}	Conexiunea se referă la clasa de conexiune necunoscută {}
 Wire {} – {} changed after it was wired	Conductorul {} – {} a fost modificat după cablare
 Wires at connection points	Conductoare la punctele de conexiune
 Wires, cable symbols, connection definitions and cable definitions bound to the cable of their tag	Conductoare, simboluri de cablu, definiții de conexiune și definiții de cablu legate de cablul identificatorului lor
@@ -2439,6 +2452,7 @@ added	adăugat
 and {} more parts	și încă {} articole
 and {} more task areas	și încă {} zone de lucru
 auto: {} (cable {})	auto: {} (cablu {})
+auto: {} (connection class {})	auto: {} (clasa de conexiune {})
 auto: {} (potential {})	auto: {} (potențial {})
 auto: {} (project default)	auto: {} (implicit proiect)
 back-up {}	protecție de rezervă {}
@@ -2549,6 +2563,7 @@ yellow	galben
 {} (set on another wire of this connection)	{} (setat pe alt conductor al acestei conexiuni)
 {} ({}) is not connected to the equipotential bonding	{} ({}) nu este conectat la legătura echipotențială
 {} and {} are not selective	{} și {} nu sunt selective
+{} and {} join more than one connection	{} și {} unesc mai mult de o conexiune
 {} busbar systems have no short-circuit withstand data	{} sisteme de bare nu au date privind rezistența la scurtcircuit
 {} cannot be changed	{} nu poate fi modificat
 {} cannot be removed	{} nu poate fi eliminat
@@ -2600,6 +2615,7 @@ yellow	galben
 {} is not a busbar machine	{} nu este o mașină de prelucrare a barelor
 {} is not a column of the report	{} nu este o coloană a raportului
 {} is not a column of the scheme	{} nu este o coloană a schemei
+{} is not a connection point, e.g. -K1:13	{} nu este un punct de conexiune, de ex. -K1:13
 {} is not a name	{} nu este un nume
 {} is not a number	{} nu este un număr
 {} is not a property of {}	{} nu este o proprietate a {}

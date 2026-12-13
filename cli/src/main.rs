@@ -7,6 +7,7 @@
 
 mod args;
 mod command_line;
+mod log_file;
 mod mcp;
 mod parts_server;
 mod session;
@@ -20,6 +21,7 @@ use std::process::ExitCode;
 
 fn main() -> ExitCode {
     let argv: Vec<String> = std::env::args().skip(1).collect();
+    log_file::install_from_env();
     install_computer();
     for note in openecraft_client::places::install_settings() {
         eprintln!("{note}");
@@ -29,9 +31,10 @@ fn main() -> ExitCode {
             print!("{out}");
             ExitCode::SUCCESS
         }
+        // The exit status tells the kind of the error (`ErrorKind::exit_code`): 1 for most, 10 and up for the others.
         Err(e) => {
             eprintln!("{}", tr_fmt!("Error: {}", e));
-            ExitCode::FAILURE
+            ExitCode::from(openecraft_api::kind_of(&e).exit_code())
         }
     }
 }
