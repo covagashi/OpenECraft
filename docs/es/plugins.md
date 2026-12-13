@@ -913,6 +913,14 @@ El comando compartido `set_frame` acepta el JSON opcional `artwork: {"items": [.
 restaura el marco generado. `list_frames` incluye el dibujo. El lienzo, la vista previa del
 marco y las exportaciones usan el mismo representador. Los archivos de proyecto más
 antiguos mantienen los marcos generados.
+Los textos del dibujo rellenan los marcadores de los cajetines y `{frame.column}` /
+`{frame.row}` (la columna y la fila en el texto). Los anfitriones que anuncian
+`plot_frame_numbering` aceptan `forms.frames[].column_numbering`:
+`"page"` (omitido), `"project"` o `{"structure": "Function"}` (un aspecto: las columnas
+siguen contando por las páginas con los mismos identificadores de ese aspecto y de los
+aspectos superiores); `set_frame` y `list_frames` lo admiten y lo dan como `page`, `project`
+o la clave de un aspecto (`function`, `location` …). El campo es opcional; `API_VERSION` no
+cambia.
 
 ### Imágenes y estilos de texto de los cajetines
 

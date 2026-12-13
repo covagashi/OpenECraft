@@ -66,6 +66,7 @@ Also properties without a value	값이 없는 속성도 포함
 Also remove entries the project no longer uses	프로젝트에서 더 이상 사용하지 않는 항목도 제거
 Also renumber terminal strips, plugs and PLC cards	단자대, 플러그 및 PLC 카드의 번호도 다시 매기기
 Also renumber wires with a fixed number	고정 번호가 있는 전선도 번호 다시 지정
+Also the items of layers that are not printed	인쇄되지 않는 레이어의 항목도
 Altitude of the site in m	설치 장소의 고도(m)
 Ambient temperature of the conductors in °C	도체의 주위 온도(°C)
 An object without a value of its own takes the value of the innermost region that contains it and has one	자체 값이 없는 개체는 그것을 포함하고 값이 있는 가장 안쪽 영역의 값을 받습니다
@@ -98,9 +99,11 @@ Bend radius of tubes as a multiple of the diameter	직경의 배수로 나타낸
 Bend radius of wires as a multiple of the diameter	직경의 배수로 나타낸 전선 굽힘 반경
 Bends between the segments: angle, e for edgewise, r<radius>, e.g. 90; -90 e; 45 r10	구간 사이의 굽힘: 각도, e는 에지와이즈, r<반경>(예: 90; -90 e; 45 r10)
 Between page and column (default .)	페이지와 열 사이(기본값 .)
+Black on white, as printed in black and white	흰색 위에 검은색, 단색 인쇄처럼
 Bonding point	본딩 지점
 Border around the text	텍스트 주위 테두리
 Both classes are needed	두 클래스가 모두 필요합니다
+Brings symbols, texts, pictures and shapes to the front of the others of their kind	기호, 텍스트, 그림, 도형을 같은 종류의 다른 항목 앞으로 가져옵니다
 Building (location, e.g. +B1); without building and roof: a freestanding array on the plot	건물 (위치, 예: +B1); 건물과 지붕이 없으면: 부지의 지상형 어레이
 Building (location, e.g. +B1); without it: all buildings	건물(위치, 예: +B1). 지정하지 않으면 모든 건물
 Buildings of the plant with levels, shafts, stairs and roofs with PV arrays, earth electrodes and lightning protection, rooms on the levels and links between buildings	설비의 건물: 층, 샤프트, 계단, 태양광 어레이가 있는 지붕, 접지극과 피뢰, 층의 방, 건물 간 연결
@@ -173,6 +176,7 @@ Column to move: Material, Category, Text, Count, Enclosure, Group, No	옮길 열
 Column to put it before; without it: at the end	그 앞에 둘 열, 생략 시: 끝에
 Column {} is listed twice	열 {}이(가) 두 번 지정되었습니다
 Columns of the pattern	패턴의 열
+Columns per page (page), continued over the project (project) or over the pages of the same structure (the key of an aspect: function, location …)	페이지별 열(page), 프로젝트 전체에서 이어지는 열(project) 또는 같은 구조의 페이지에서 이어지는 열(측면의 키: function, location …)
 Columns, comma separated: Material, Category, Text, Count, Enclosure, Group, No	열(쉼표로 구분): Material, Category, Text, Count, Enclosure, Group, No
 Conductive frame that needs equipotential bonding	등전위 본딩이 필요한 도전성 프레임
 Configuration of an enclosure for the configurator of the enclosure maker: system, size, components, accessories and machining	외함 제조업체 컨피규레이터용 외함 구성: 시스템, 크기, 구성 요소, 부속품 및 가공
@@ -319,6 +323,7 @@ Draw wires in their colour	전선을 해당 색상으로 그리기
 Draw wires to the connection points facing its free arms	비어 있는 가지를 마주하는 접속점까지 연결선을 그립니다
 Drawing scale: real length per millimetre on the page, e.g. 50 for 1 : 50 (sizes of shapes, new dimensions)	도면 배율: 페이지의 밀리미터당 실제 길이(예: 1 : 50은 50, 도형 크기와 새 치수)
 Draws a circuit from a description on a new page	설명에 따라 새 페이지에 회로를 그립니다
+Draws a page as SVG as its preview shows it; options: in black and white, centred on items, with the items of layers that are not printed, without cross references (each off by default)	미리 보기에 표시되는 대로 페이지를 SVG로 그립니다; 옵션: 단색, 항목 중심, 인쇄되지 않는 레이어의 항목 포함, 상호 참조 없음 (모두 기본값은 꺼짐)
 Draws a region with an outline of any shape: the devices whose main function lies in it take its structure identifiers instead of the page's	임의 모양의 윤곽을 가진 영역을 그립니다. 주 기능이 그 안에 있는 장치는 페이지 대신 그 구조 식별자를 받습니다
 Draws a wire between two connection points, e.g. -K1:A1 to -S1:14 (#id:pin for ambiguous ones, the name for potentials, 1, 2… for points without designation)	두 연결 지점 사이에 전선을 그립니다(예: -K1:A1에서 -S1:14로). 모호한 경우 #id:pin, 전위는 이름, 명칭 없는 지점은 1, 2…
 Draws a wire through two or more points	두 개 이상의 점을 지나는 전선을 그립니다
@@ -518,6 +523,7 @@ Item id	항목 ID
 Item id of the frame	프레임의 항목 ID
 Item ids	항목 ID
 Item numbers	항목 번호
+Items drawn selected, which centre_view shows (in the editor: default the selection)	선택된 상태로 그려지는 항목, centre_view가 표시합니다(편집기에서: 기본값은 선택 항목)
 Its name	이름
 Jumper number	점퍼 번호
 Jumper number (terminals with the same number are bridged); 0 removes it	점퍼 번호(번호가 같은 단자는 서로 연결됨). 0이면 제거
@@ -852,6 +858,7 @@ Only meters and generic functions declare pairs of connection points the current
 Only schematic, overview and graphics pages keep a grid size	회로도, 개요 및 그래픽 페이지만 그리드 크기를 유지합니다
 Only shows the package, no job is recorded	패키지만 표시하고 작업은 기록하지 않음
 Only shows what would change	변경될 내용만 표시
+Only the area around the items, in the middle	항목 주변 영역만, 가운데에
 Only the items of this kind, e.g. part, symbol or title_block	이 종류의 항목만 (예: part, symbol 또는 title_block)
 Only the items whose number starts with these segments, e.g. 1.10	번호가 이 세그먼트로 시작하는 항목만, 예: 1.10
 Only the pages of this structure node, e.g. =A1, +L1 or =A1+L1	이 구조 노드의 페이지만(예: =A1, +L1 또는 =A1+L1)
@@ -893,6 +900,7 @@ PLC program of the simulation	시뮬레이션의 PLC 프로그램
 PNG or JPEG file kept in the title block (default: the project logo)	표제란에 저장되는 PNG 또는 JPEG 파일(기본값: 프로젝트 로고)
 PNG or JPEG file of the project logo (cover page, title blocks); empty removes it	프로젝트 로고의 PNG 또는 JPEG 파일(표지, 표제란). 비워 두면 제거됩니다
 PV arrays on roofs are mounted parallel, tilted or east_west	지붕의 태양광 어레이는 parallel, tilted 또는 east_west로 설치됩니다
+Page (in the editor: default the page shown)	페이지(편집기에서: 기본값은 표시된 페이지)
 Page (svg: required, dxf, dwg: default all pages)	페이지(svg: 필수, dxf, dwg: 기본값 모든 페이지)
 Page macro name	페이지 매크로 이름
 Page macro that generates its schematic	회로도를 생성하는 페이지 매크로
@@ -1127,6 +1135,7 @@ Segment {} already exists	세그먼트 {}이(가) 이미 있습니다
 Segments not to use, comma separated	사용하지 않을 구간(쉼표로 구분)
 Selective up to this short-circuit current in kA (0: not given)	이 단락 전류(kA)까지 선택 차단(0: 지정 안 됨)
 Selectivity and back-up protection of device pairs from the manufacturers' tables, by part number; adds, replaces or removes an entry	부품 번호별 제조업체 표에 따른 장치 쌍의 선택 차단 및 백업 보호. 항목을 추가, 대체 또는 제거합니다
+Sends symbols, texts, pictures and shapes to the back of the others of their kind	기호, 텍스트, 그림, 도형을 같은 종류의 다른 항목 뒤로 보냅니다
 Separator: semicolon, comma or tab	구분 기호: semicolon, comma 또는 tab
 Sets a setting for the project; the project level wins over user, workstation and company (settings of this computer such as project.reopen_last_project excepted)	프로젝트의 설정을 지정합니다. 프로젝트 수준이 사용자, 워크스테이션, 회사보다 우선합니다 (project.reopen_last_project 같은 이 컴퓨터의 설정 제외)
 Sets how cross references are shown (only the given settings) and shows the settings	상호 참조 표시 방식을 설정하고(지정한 설정만) 설정을 표시합니다
@@ -1319,6 +1328,7 @@ The configuration (JSON)	구성(JSON)
 The connection points of symbol {} ({}) are not those of a function of part {} ({})	기호 {}의 연결점({})이 부품 {}의 어떤 기능의 연결점과도 일치하지 않습니다({})
 The copies would leave the page	복사본이 페이지 밖으로 나갑니다
 The counting step must be at least 1	번호 증가 단계는 1 이상이어야 합니다
+The cross references (default: shown)	상호 참조(기본값: 표시)
 The cycle time has to be between 1 and 10000 ms	사이클 타임은 1에서 10000 ms 사이여야 합니다
 The devices do not fit onto rail {}	장치가 레일 {}에 맞지 않습니다
 The drawing as DXF text	DXF 텍스트로서의 도면
@@ -1393,6 +1403,7 @@ Top edge in mm from the top of the title block area	위쪽 가장자리, 표제�
 Top edge in the coordinates of the face it is parallel to, mm	평행한 면의 좌표에서 위쪽 가장자리, mm
 Top edge on the face in mm	면에서의 위쪽 가장자리(mm)
 Top edge on the mounting plate in mm	장착 플레이트 위의 위쪽 가장자리(mm)
+Total weight of the enclosures in kg: their own parts (body, walls, plinth) and the devices, rails, ducts, busbars and accessories mounted in them; parts without a weight and items without a part count as 0 kg and are listed	외함의 총 중량(kg): 외함 자체 부품(본체, 벽, 받침대)과 그 안에 장착된 기기, 레일, 덕트, 부스바, 액세서리. 무게가 없는 부품과 부품이 없는 요소는 0 kg으로 계산하고 나열합니다
 Translated line	번역된 줄
 Turn about the origin in degrees, counter-clockwise	원점을 중심으로 한 회전 각도(도), 시계 반대 방향
 Turn about the vertical in degrees, clockwise on the plan	수직축을 기준으로 한 회전(도), 평면도에서 시계 방향
@@ -1416,6 +1427,7 @@ Unknown bus system: {}	알 수 없는 버스 시스템: {}
 Unknown cable: {}	알 수 없는 케이블: {}
 Unknown check: {}	알 수 없는 검사: {}
 Unknown class: {}	알 수 없는 클래스: {}
+Unknown column numbering: {}	알 수 없는 열 번호 매기기: {}
 Unknown connection end: {}	알 수 없는 연결 끝: {}
 Unknown data type: {}	알 수 없는 데이터 유형: {}
 Unknown direction {}: left, right, up or down	알 수 없는 방향 {}: left, right, up 또는 down

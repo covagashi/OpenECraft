@@ -14,6 +14,8 @@ A project names who changed it last.	Een project vermeldt wie het als laatste he
 A role is a set of rights. Grants give a user or a group a role on projects (* and ? as wildcards, * for all); a deny grant takes the rights of the role away, whatever other grants give.	Een rol is een set rechten. Toekenningen geven een gebruiker of groep een rol op projecten (* en ? als jokertekens, * voor alle); een weigerende toekenning neemt de rechten van de rol weer weg, wat andere toekenningen ook geven.
 A role is a set of rights. Grants give a user or a group a role on the parts of a manufacturer (* and ? as wildcards, * for all); a deny grant takes the rights of the role away, whatever other grants give.	Een rol is een set rechten. Toekenningen geven een gebruiker of groep een rol op de artikelen van een fabrikant (* en ? als jokertekens, * voor alle); een weigerende toekenning neemt de rechten van de rol weer weg, wat andere toekenningen ook geven.
 A user name must not be empty or contain blanks	Een gebruikersnaam mag niet leeg zijn of spaties bevatten
+A workspace named {} exists already	Er bestaat al een werkruimte met de naam {}
+A workspace needs a name	Een werkruimte heeft een naam nodig
 Accept any certificate (test installations only)	Elk certificaat accepteren (alleen testinstallaties)
 Access rights	Toegangsrechten
 Access settings saved	Toegangsinstellingen opgeslagen
@@ -320,6 +322,7 @@ No users	Geen gebruikers
 Nobody works on a project	Niemand werkt aan een project
 Non-return valves	Terugslagkleppen
 None (only grants)	Geen (alleen toekenningen)
+Not a workspace file: {}	Geen werkruimtebestand: {}
 Not mounted	Niet gemonteerd
 Not saved	Niet opgeslagen
 Nothing to save	Niets op te slaan
@@ -602,7 +605,9 @@ Transmitter	Meetomvormer
 Transporter	Transporter
 Undefined	Niet gedefinieerd
 Under the part (base)	Onder het artikel (sokkel)
+Unknown conflict rule: {} (refuse or rename)	Onbekende conflictregel: {} (refuse of rename)
 Unknown format	Onbekend formaat
+Unknown workspace template: {} ({})	Onbekend werkruimtesjabloon: {} ({})
 Uploading {} to Vault ({} %)…	{} uploaden naar Vault ({} %)…
 Uploading {} to Vault…	{} uploaden naar Vault…
 User account	Gebruikersaccount

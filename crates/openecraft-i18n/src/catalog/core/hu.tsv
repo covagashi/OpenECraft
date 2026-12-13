@@ -294,6 +294,7 @@ Circuit breaker 3-pole QF (GB)	Megszakító, 3 pólusú QF (GB)
 Circuit breaker 3-pole QF (GOST)	Megszakító, 3 pólusú QF (GOST)
 Circuit breaker 3-pole, thermal-magnetic	Megszakító, 3 pólusú, termikus-mágneses
 Circuit breaker 4-pole	Megszakító, 4 pólusú
+Circuit breaker 4-pole, thermal-magnetic	Megszakító, 4 pólusú, termikus-mágneses
 Circuit breakers, fuses, disconnectors and overload relays	Kismegszakítók, biztosítók, szakaszolók és túlterhelésrelék
 Circuit diagrams	Áramútrajzok
 Circuits, protective devices, switches and terminals labelled	Áramkörök, védőkészülékek, kapcsolók és sorkapcsok jelölve
@@ -522,6 +523,8 @@ Disconnector 3-pole DS (JIS)	Szakaszoló, 3 pólusú DS (JIS)
 Disconnector 3-pole QS (GB)	Szakaszoló, 3 pólusú QS (GB)
 Disconnector 3-pole QS (GOST)	Szakaszoló, 3 pólusú QS (GOST)
 Disconnector 3-pole, lockable	Szakaszoló, 3 pólusú, lezárható
+Disconnector 4-pole	Szakaszoló, 4 pólusú
+Disconnector 4-pole, lockable	Szakaszoló, 4 pólusú, lezárható
 Displacement	Lökettérfogat
 Distribution board	Elosztó
 Distribution board (IEC 61439)	Elosztó (IEC 61439)
@@ -686,6 +689,7 @@ Filter fan with outlet filter	Szűrős ventilátor kilépő szűrővel
 Filter rating	Szűrési finomság
 Fire barriers and protection against thermal effects	Tűzgátak és védelem a hőhatások ellen
 Firmware version	Firmware-verzió
+First column of the page (continues over the project or the structure)	Az oldal első oszlopa (a projekten vagy a struktúrán át folytatódik)
 First end only	Csak az első vég
 First floor	Első emelet
 Fitting	Csatlakozószerelvény
@@ -993,6 +997,7 @@ LED	LED
 Labeling scheme (default: the scheme selected in the project)	Feliratozási séma (alapértelmezés: a projektben kiválasztott séma)
 Lamp voltage	Lámpafeszültség
 Languages and dictionary	Nyelvek és szótár
+Last column of the page	Az oldal utolsó oszlopa
 Last edited by	Utoljára szerkesztette
 Last inspection	Utolsó felülvizsgálat
 Last revision	Utolsó revízió
@@ -1073,6 +1078,7 @@ Main switch	Főkapcsoló
 Main switch 1-pole	Főkapcsoló, 1 pólusú
 Main switch 2-pole	Főkapcsoló, 2 pólusú
 Main switch 3-pole	Főkapcsoló, 3 pólusú
+Main switch 4-pole	Főkapcsoló, 4 pólusú
 Main switchboard	Fő kapcsolóberendezés
 Mains	Hálózat
 Mains and delta contactor	Hálózati és delta mágneskapcsoló
@@ -1302,6 +1308,7 @@ Nothing required	Semmi sincs előírva
 Number of NC contacts	Nyitóérintkezők száma
 Number of NO contacts	Záróérintkezők száma
 Number of changeover contacts	Váltóérintkezők száma
+Number of columns of the plot frame	A rajzkeret oszlopainak száma
 Number of cores	Erek száma
 Number of devices	Készülékek száma
 Number of functions	Funkciók száma
@@ -1310,6 +1317,7 @@ Number of pages	Oldalak száma
 Number of parts	Alkatrészek száma
 Number of phases	Fázisok száma
 Number of poles	Pólusszám
+Number of rows of the plot frame	A rajzkeret sorainak száma
 Number of sheets	Lapok száma
 Number of switch positions	Kapcsolóállások száma
 Number of symbols	Szimbólumok száma
@@ -1364,6 +1372,8 @@ Outputs to	Kimenetek ide
 Outside	Kívül
 Outside of wall {}	{}. fal külső oldala
 Outside wall	Külső fal
+Over the project	A teljes projektben
+Over the structure: {}	Struktúra szerint: {}
 Overcast sky	Borult ég
 Overload aux contact NC	Túlterhelés-segédérintkező, nyitó
 Overload auxiliary contact	Túlterhelésrelé segédérintkezője
@@ -1455,6 +1465,8 @@ Panel layout in 3D (glTF)	Szekrényelrendezés 3D-ben (glTF)
 Panel layout in 3D for FreeCAD (macro)	Szekrényelrendezés 3D-ben FreeCAD-hez (makró)
 Panel layout settings	Szekrényelrendezés beállításai
 Panel legend	Szekrényjelmagyarázat
+Paper format of the plot frame	A rajzkeret papírmérete
+Paper format, orientation and size of the plot frame	A rajzkeret papírmérete, tájolása és mérete
 Paper size	Papírméret
 Parallel to the roof on roof hooks	A tetővel párhuzamosan tetőkampókon
 Parking garage	Parkolóház, mélygarázs
@@ -1505,6 +1517,7 @@ Plant structure after IEC 81346 (functions and locations), page sections, single
 Plastic	Műanyag
 Plastic enclosure	Műanyag szekrény
 Plate {}	Lap {}
+Plot frame of the page	Az oldal rajzkerete
 Plot frame {} comes from standard {}, further down the list than {}	A(z) {} rajzkeret a(z) {} szabványból származik, a listában lejjebb, mint a(z) {}
 Plug connectors with their parts: a sensor on M12 and a valve on M8, a fan and its thermostat on GX16 and GX12 aviation connectors, a buzzer on a D-sub 9 and an operator panel on a ribbon cable between two IDC sockets; the plugs window shows the pin-out of each plug on its mating faces with the wire and core colours.	Csatlakozók az alkatrészeikkel: egy érzékelő M12-n és egy szelep M8-on, egy ventilátor és termosztátja GX16 és GX12 csatlakozókon, egy berregő D-sub 9-en és egy kezelőpanel szalagkábelen két IDC aljzat között; a csatlakozók ablaka minden csatlakozó lábkiosztását mutatja a csatlakozó felületein a vezetékek és erek színeivel.
 Plug data of {} without pins	{} csatlakozódugó-adatai érintkezőtűk nélkül
@@ -1721,6 +1734,10 @@ Report form	Kimutatás-űrlap
 Report kind	Kimutatás fajtája
 Report pages	Kimutatásoldalak
 Report {} is not available: the plugin that provides it is not loaded	A(z) {} kimutatás nem érhető el: az azt biztosító bővítmény nincs betöltve
+Residual current circuit breaker 1-pole + N (RCBO)	Túláramvédelmes áram-védőkapcsoló, 1 pólusú + N (RCBO)
+Residual current circuit breaker 2-pole (RCBO)	Túláramvédelmes áram-védőkapcsoló, 2 pólusú (RCBO)
+Residual current circuit breaker 3-pole + N (RCBO)	Túláramvédelmes áram-védőkapcsoló, 3 pólusú + N (RCBO)
+Residual current circuit breaker 4-pole (RCBO)	Túláramvédelmes áram-védőkapcsoló, 4 pólusú (RCBO)
 Residual current device	Áram-védőkapcsoló
 Residual current device 1-pole	Áram-védőkapcsoló, 1 pólusú
 Residual current device 2-pole	Áram-védőkapcsoló, 2 pólusú
@@ -1956,6 +1973,7 @@ Star	Csillag
 Star contactor	Csillag mágneskapcsoló
 Star time	Csillagkapcsolási idő
 Start / stop circuit with a relay: coil and contacts form one device with cross references and contact image, terminal strip, wire numbers, terminal diagram and connection list.	Start / stop áramkör relével: a tekercs és az érintkezők egy eszközt alkotnak kereszthivatkozásokkal és érintkezőképpel; sorkapocs, vezetékszámok, sorkapocsrajz és kapcsolatlista.
+Start again on every page	Újrakezdés minden oldalon
 Start date	Kezdés dátuma
 Starting current ratio	Indítási áramviszony
 Starting torque	Indítónyomaték
@@ -2027,10 +2045,16 @@ Switch, 1-pole (installation)	Kapcsoló, egypólusú (installációs)
 Switch-disconnector (single-line)	Terheléskapcsoló (egyvonalas)
 Switch-disconnector 1-pole	Terheléskapcsoló, 1 pólusú
 Switch-disconnector 1-pole, automatic tripping	Terheléskapcsoló, 1 pólusú, automatikus kioldással
+Switch-disconnector 1-pole, rotary operated	Terheléskapcsoló, 1 pólusú, forgatással működtetett
 Switch-disconnector 2-pole	Terheléskapcsoló, 2 pólusú
 Switch-disconnector 2-pole, automatic tripping	Terheléskapcsoló, 2 pólusú, automatikus kioldással
+Switch-disconnector 2-pole, rotary operated	Terheléskapcsoló, 2 pólusú, forgatással működtetett
 Switch-disconnector 3-pole	Terheléskapcsoló, 3 pólusú
 Switch-disconnector 3-pole, automatic tripping	Terheléskapcsoló, 3 pólusú, automatikus kioldással
+Switch-disconnector 3-pole, rotary operated	Terheléskapcsoló, 3 pólusú, forgatással működtetett
+Switch-disconnector 4-pole	Terheléskapcsoló, 4 pólusú
+Switch-disconnector 4-pole, automatic tripping	Terheléskapcsoló, 4 pólusú, automatikus kioldással
+Switch-disconnector 4-pole, rotary operated	Terheléskapcsoló, 4 pólusú, forgatással működtetett
 Switches / Sensors	Kapcsolók / érzékelők
 Switches, pushbuttons	Kapcsolók, nyomógombok
 Switching frequency	Kapcsolási gyakoriság
@@ -2261,7 +2285,6 @@ Tonne	Tonna
 Total length (m)	Teljes hossz (m)
 Total length (mm)	Teljes hossz (mm)
 Total price	Összár
-Total weight	Össztömeg
 Touch sensor, 2-wire	Érintésérzékelő, 2 vezetékes
 Touch sensor, 3-wire	Érintésérzékelő, 3 vezetékes
 Trade	Szakág

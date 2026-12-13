@@ -404,6 +404,7 @@ NO contact	Замикальний контакт
 Name	Назва
 Name (default: the name of the file)	Назва (типово: назва файлу)
 Name of the block	Назва блоку
+Name of the copy	Назва копії
 Name of the plot, e.g. the cadastral parcel	Назва ділянки, напр. кадастрова ділянка
 Name of the point, e.g. a survey point	Назва точки, напр. геодезичний пункт
 Name of the scheme	Назва схеми
@@ -468,6 +469,7 @@ No title block named {}	Немає основного напису з назво
 No title block of the project named {}	Немає основного напису проєкту з назвою {}
 No user defined property {}	Немає користувацької властивості {}
 No wire with id {}	Немає проводу з ідентифікатором {}
+No workspace named {}	Немає робочого простору з назвою {}
 Nominal size	Номінальний розмір
 None	Немає
 Not OK	Не OK
@@ -836,6 +838,7 @@ To check	Перевірити
 Tools	Інструменти
 Top	Угорі
 Total	Усього
+Total weight	Загальна маса
 Transformer	Трансформатор
 Tutorial	Навчальний посібник
 Type	Тип

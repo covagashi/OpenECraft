@@ -174,6 +174,7 @@ Adds new parts and updates existing ones in the local parts database	Új alkatr�
 Adds parts that only exist in the project to the database	A csak a projektben létező alkatrészeket hozzáadja az adatbázishoz
 Adds the identifiers used on pages and in device tags	Hozzáadja az oldalakon és a készülékazonosítókban használt azonosítókat
 Adds the project files and archives of a folder and its subfolders	Hozzáadja egy mappa és almappái projektfájljait és archívumait
+Adds the workspaces of a file exported on this or another computer; a name in use gets a number	Hozzáadja egy ezen vagy másik számítógépen exportált fájl munkaterületeit; a foglalt név számot kap
 Adds up the prices per currency in the total row below the last row of the report	Pénznemenként összeadja az árakat az összesítő sorban a jelentés utolsó sora alatt
 Adds user defined properties, function definitions and schemes of a property library file	Egy tulajdonságkönyvtár-fájl felhasználói tulajdonságait, funkciódefinícióit és sémáit adja hozzá
 Affected pages ({})	Érintett oldalak ({})
@@ -348,6 +349,7 @@ Boundary	Határ
 Boxes	Dobozok
 Breaking capacity against the short-circuit current at each protective device of the mains, disconnection at the lowest fault current at the end of its circuit, short-circuit withstand of the cables and selectivity with the device upstream.	Megszakítóképesség a zárlati árammal szemben a hálózat minden védőkészülékénél, lekapcsolás a legkisebb hibaáramnál az áramkör végén, a kábelek zárlati szilárdsága és szelektivitás az előtte kapcsolt készülékkel.
 Bridge: four wires; the connection comes in at one side and goes to the three others, the opposite side first	Híd: négy vezeték; a kapcsolat egy oldalon érkezik, és a három másikhoz megy, először a szemköztihez
+Bring to front	Előtérbe hozás
 Brings the windows of the panes onto the monitor of the main window (after a monitor was disconnected)	A panelek ablakait a főablak monitorára hozza (miután egy monitort leválasztottak)
 Build {}	Build {}
 Building {} added with a level at ground level	A(z) {} épület hozzáadva egy talajszinti szinttel
@@ -546,6 +548,7 @@ Colours	Színek
 Column	Oszlop
 Column / row strips	Oszlop- / sorsávok
 Column labels	Oszlopfeliratok
+Column numbering	Oszlopszámozás
 Column {}  Row {}	Oszlop {}  Sor {}
 Columns	Oszlopok
 Columns / rows	Oszlopok / sorok
@@ -613,6 +616,7 @@ Copies	Másolatok
 Copies function texts between both representations where one is empty	Funkciószövegeket másol a két ábrázolás között, ahol az egyik üres
 Copies in rows and columns	Másolatok sorokban és oszlopokban
 Copies the report pages as fixed pages into another project file; pages output from this project before are replaced	Rögzített oldalakként egy másik projektfájlba másolja a kimutatásoldalakat; az ebből a projektből korábban kiadott oldalak lecserélődnek
+Copies the saved workspaces, describes them, exports them one by one or puts a built-in workspace in their place	Másolja a mentett munkaterületeket, leírást ad nekik, egyenként exportálja őket, vagy beépített munkaterületet tesz a helyükre
 Copies the selected projects into a folder, each stored as its original	A kijelölt projekteket egy mappába másolja, mindegyiket az eredetijével azonos formában tárolva
 Copies the selection of the page, or the current page without one, into another open project with new ids, drawn in that project's standard; the selection goes onto the page shown in the other project's window (a schematic, overview or graphics page), where it was on its own page; a page can also be dragged from the page list onto the window of the other project. Needs a second project in a window of its own (View › Windows › Open project in new window…)	Az oldal kijelölését, kijelölés nélkül az aktuális oldalt új azonosítókkal egy másik megnyitott projektbe másolja, annak a projektnek a szabványa szerint rajzolva; a kijelölés a másik projekt ablakában látható oldalra kerül (kapcsolási rajz, áttekintő vagy grafikus oldalra), ugyanoda, ahol a saját oldalán volt; egy oldal az oldallistából a másik projekt ablakára is húzható. Ehhez egy második projektnek kell saját ablakban megnyitva lennie (Nézet › Ablakok › Projekt megnyitása új ablakban…)
 Copies the selection several times; devices get new tags, terminals new numbers.	Többször lemásolja a kijelölést; a készülékek új azonosítót, a sorkapcsok új számot kapnak.
@@ -626,6 +630,7 @@ Copy of	Ennek másolata
 Copy project	Projekt másolása
 Copy project…	Projekt másolása…
 Copy selected…	Kijelöltek másolása…
+Copy this workspace	A munkaterület másolása
 Copy to project	Másolás projektbe
 Copying failed: {}	A másolás sikertelen: {}
 Copy…	Másolás…
@@ -634,6 +639,8 @@ Core labels placed by hand	Kézzel elhelyezett érfeliratok
 Cores 1, 2, 3 … for the wires crossed, plus GNYE	1, 2, 3 … erek a keresztezett vezetékekhez, továbbá GNYE
 Corner: two wires at a right angle; with Auto-connect on, connection points facing its arms are wired to it	Sarok: két vezeték derékszögben; bekapcsolt automatikus csatlakoztatással a karjaival szemközti csatlakozási pontok hozzá vezetékeződnek
 Correct the element in its field, or switch to the Text tab to drop it.	Javítsa az elemet a mezőjében, vagy váltson a Szöveg lapra az elvetéséhez.
+Counted as 0 kg, no part: {}	0 kg-mal számolva, alkatrész nélkül: {}
+Counted as 0 kg, no weight: {}	0 kg-mal számolva, tömeg nélkül: {}
 Counter-clockwise, e.g. 90 for texts running upwards	Az óramutató járásával ellentétesen, pl. 90 a felfelé futó szövegekhez
 Cover sheet, overview, graphics, report, mounting layout or a page template	Fedőlap, áttekintés, grafika, kimutatás, szerelési elrendezés vagy oldalsablon
 Covers	Lefed
@@ -887,6 +894,8 @@ Drawing area {} x {} mm, column width {} mm	Rajzterület {} x {} mm, oszlopszél
 Drawing as new page	Rajz új oldalként
 Drawn as a connection dot; the routing stays	Csatlakozási pontként rajzolva; az útvonal megmarad
 Drawn form	Rajzolt űrlap
+Draws the selected symbols, texts, pictures and shapes over the others of their kind	A kijelölt szimbólumokat, szövegeket, képeket és alakzatokat a többi azonos fajtájú fölé rajzolja
+Draws the selected symbols, texts, pictures and shapes under the others of their kind	A kijelölt szimbólumokat, szövegeket, képeket és alakzatokat a többi azonos fajtájú alá rajzolja
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	Táblázat helyett megrajzolja a lécet a sorkapcsokkal és áthidalásokkal, a kábeleket az ereikkel, illetve a rézsíneket a műhely számára; az űrlap oszlopai nem használatosak
 Draws the symbol larger or smaller; its texts keep their size and connected wires follow	Nagyobbra vagy kisebbre rajzolja a szimbólumot; szövegei megtartják méretüket, a csatlakozó vezetékek követik
 Drilling list (CSV)	Furatlista (CSV)
@@ -948,6 +957,7 @@ Emergency unit	Biztonsági egység
 Enclosure system	Szekrényrendszer
 Enclosure {} added	{} szekrény hozzáadva
 Enclosure {} added in room {}	{} szekrény hozzáadva a(z) {} helyiségben
+Enclosure {} kg, mounted parts {} kg	Szekrény {} kg, beépített alkatrészek {} kg
 Enclosures (+CAB1), devices (-M1) and machine locations (+M1) at the nodes	Szekrények (+CAB1), készülékek (-M1) és géphelyek (+M1) a csomópontokon
 Enclosures and rooms	Szekrények és helyiségek
 Enclosures, devices to place and placed devices	Szekrények, elhelyezendő és elhelyezett készülékek
@@ -1000,6 +1010,8 @@ Export marking (Excel)…	Feliratozás exportálása (Excel)…
 Export settings…	Beállítások exportálása…
 Export symbol table (CSV)…	Szimbólumtábla exportálása (CSV)…
 Export the messages as CSV	Az üzenetek exportálása CSV-be
+Export this workspace	A munkaterület exportálása
+Export workspaces…	Munkaterületek exportálása…
 Exported {}	{} exportálva
 Exporting {}	{} exportálása
 Export…	Exportálás…
@@ -1271,6 +1283,7 @@ Import project of another program…	Másik program projektjének importálása�
 Import settings…	Beállítások importálása…
 Import symbol library…	Szimbólumkönyvtár importálása…
 Import symbol table…	Szimbólumtábla importálása…
+Import workspaces…	Munkaterületek importálása…
 Imported	Importált
 Imported {}	{} importálva
 Imported {} entries of the property library	A tulajdonságkönyvtár {} bejegyzése importálva
@@ -1511,6 +1524,8 @@ Makes a year up for the place of the plot of clear, partly cloudy and overcast d
 Makes the current page content of the option	Az aktuális oldalt az opció tartalmává teszi
 Makes the text of the user interface lighter in the dark theme and darker in the light theme	Világosabbá teszi a felhasználói felület szövegét a sötét témában, és sötétebbé a világos témában
 Manage plugins	Bővítmények kezelése
+Manage workspaces	Munkaterületek kezelése
+Manage workspaces…	Munkaterületek kezelése…
 Management	Kezelés
 Manufacturer's coordination tables	Gyártói koordinációs táblázatok
 Mark as mounted	Megjelölés felszereltként
@@ -1621,7 +1636,6 @@ NC data of this face (DWG)	E felület NC-adatai (DWG)
 NC data of this face (DXF)	A felület NC-adatai (DXF)
 Nailboard (SVG)…	Szögestábla (SVG)…
 Name and cross reference	Név és kereszthivatkozás
-Name of the copy	A másolat neve
 Name on the server	Név a szerveren
 Name the inspector in the report data first.	Először adja meg az ellenőrt a jegyzőkönyv adataiban.
 Name, parameters, formulas and page conditions of the project as a template	A projekt neve, paraméterei, képletei és oldalfeltételei sablonként
@@ -1935,6 +1949,9 @@ Outputs	Kimenetek
 Outside the plot boundary: {}	A telekhatáron kívül: {}
 Overall dimensions	Befoglaló méretek
 Overhang	Túlnyúlás
+Overwrite	Felülírás
+Overwrite from the template: the panes of the built-in workspace at their default places	Felülírás a sablonból: a beépített munkaterület panelei az alapértelmezett helyükön
+Overwrite the workspace {} with the panes of the built-in workspace {}?	Felülírja a(z) {} munkaterületet a beépített {} munkaterület paneleivel?
 Own colour	Saját szín
 Own drawn form	Saját rajzolt űrlap
 Own groups	Saját csoportok
@@ -2537,6 +2554,7 @@ Selective up to (kA)	Szelektív eddig (kA)
 Selectivity and back-up protection of device pairs as tested by the manufacturer, by part number. They replace the estimate from the time-current curves.	Készülékpárok szelektivitása és tartalékvédelme a gyártó vizsgálatai szerint, cikkszám alapján. Ezek felváltják az idő-áram jelleggörbékből készült becslést.
 Semicolon	Pontosvessző
 Send	Küldés
+Send to back	Háttérbe küldés
 Separator	Leválasztó
 Separator text	Elválasztó szöveg
 Server URL	Szerver URL-címe
@@ -3048,6 +3066,8 @@ The wire tool routes around symbols and other wires	A vezetékeszköz kikerüli 
 The wires after its poles (1 to 2, 3 to 4, N to N') take the potential before them, with its colour and cross-section: the wire after a circuit breaker is still L1	A pólusai utáni vezetékek (1-ből 2, 3-ból 4, N-ből N') az előttük lévő potenciált kapják a színével és keresztmetszetével: a kismegszakító utáni vezeték továbbra is L1
 The wires get the free cores of the cable in order (left to right)	A vezetékek sorrendben (balról jobbra) megkapják a kábel szabad ereit
 The wires of the connection take these values again	Az összeköttetés vezetékei ismét átveszik ezeket az értékeket
+The workspace file holds no workspace	A munkaterület-fájl nem tartalmaz munkaterületet
+The workspace of the command line could not be opened: {}	A parancssor munkaterülete nem nyitható meg: {}
 The year of the room is calculated sky patch by sky patch	A helyiség évét égfoltonként számítják
 The year of weather of the plot: read from a weather file (EPW), made up of typical days for its place, or taken away again	A telek időjárási éve: időjárási fájlból (EPW) beolvasva, a helyére jellemző napokból összeállítva, vagy ismét eltávolítva
 Their places, sizes and busbars are set in the Buildings pane.	Helyük, méreteik és sínjeik az Épületek panelen állíthatók be.
@@ -3241,6 +3261,7 @@ Where the point is in the plant; y: its height above the ground level of the pla
 Where the roof was clicked in the 3D view	Ahol a 3D nézetben a tetőre kattintottak
 Where the structure of the device comes from: aspects equal to the structure around the symbol are inherited and follow when it moves into or out of a structure box; other aspects are the device's own and stay.	Honnan származik a készülék struktúrája: a szimbólum körüli struktúrával egyező aspektusok öröklődnek, és követik, ha a szimbólum struktúrakeretbe kerül vagy kikerül onnan; a többi aspektus a készülék sajátja és megmarad.
 Where the wire starts and ends: a connection point from the part data, one generated from the function template, or the device centre if no connection point matches	A vezeték kezdete és vége: az alkatrészadatokból származó csatlakozási pont, a funkciósablonból generált pont, vagy a készülék közepe, ha egyik csatlakozási pont sem egyezik
+Whether the columns start again on every page or continue over the pages of the project or of the same structure	Az oszlopok minden oldalon újrakezdődnek-e, vagy folytatódnak a projekt vagy ugyanazon struktúra oldalain
 While a tool waits for a point: type it in mm as x y from the base point, @dx dy or @length<angle from the last point, or !x y on the page; it acts like a click	Amíg egy eszköz pontra vár: írja be mm-ben x y-ként a bázisponttól, @dx dy vagy @hossz<szög alakban az utolsó ponttól, vagy !x y-ként a lapon; kattintásként hat
 Who created the project on the project server and when; not the drawing author below	Ki és mikor hozta létre a projektet a projektszerveren; nem a lenti rajz szerzője
 Whole building	Egész épület
@@ -3305,10 +3326,13 @@ Workbench	Munkapad
 Working	Üzemel
 Working plane with it in half of the hours	Munkasík, amely az órák felében rendelkezik vele
 Workspaces	Munkaterületek
+Workspaces (JSON)	Munkaterületek (JSON)
 Workspaces for the schematic, the panel layout, the wiring and mounting assistants, the review and the pre-planning.	Munkaterületek a kapcsolási rajzhoz, a szekrényelrendezéshez, a huzalozási és szerelési asszisztensekhez, a véleményezéshez és az előtervezéshez.
+Workspaces imported: {}	Importált munkaterületek: {}
 Wrap width (mm)	Tördelési szélesség (mm)
 Write the file for the other system; later imports detect conflicts against this export	Fájl írása a másik rendszer számára; a későbbi importok ehhez az exporthoz képest észlelik az ütközéseket
 Writes the program into the project; a running simulation starts at rest with it	A programot a projektbe írja; a futó szimuláció ezzel nyugalmi állapotból indul újra
+Writes the saved workspaces to a file for another computer	A mentett munkaterületeket fájlba írja egy másik számítógéphez
 Writing…	Írás…
 X {}  Y {} mm · {}	X {}  Y {} mm · {}
 YYYY-MM-DD	ÉÉÉÉ-HH-NN
@@ -3341,6 +3365,7 @@ computed	számított
 connection point	csatlakozási pont
 connection point (generated)	csatlakozási pont (generált)
 current	aktuális
+description	leírás
 device centre	készülék közepe
 different: taking over replaces it	eltérő: az átvétel lecseréli
 e.g. 1.5 mm²	pl. 1.5 mm²

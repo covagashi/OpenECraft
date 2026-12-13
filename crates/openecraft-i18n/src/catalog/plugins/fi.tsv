@@ -69,6 +69,7 @@ Also properties without a value	Myös ominaisuudet ilman arvoa
 Also remove entries the project no longer uses	Poista myös merkinnät, joita projekti ei enää käytä
 Also renumber terminal strips, plugs and PLC cards	Numeroi uudelleen myös riviliitinrimat, pistoliittimet ja PLC-kortit
 Also renumber wires with a fixed number	Numeroi uudelleen myös johdot, joilla on kiinteä numero
+Also the items of layers that are not printed	Myös tulostumattomien tasojen kohteet
 Altitude of the site in m	Asennuspaikan korkeus merenpinnasta m
 Ambient temperature of the conductors in °C	Johtimien ympäristön lämpötila °C:na
 An object without a value of its own takes the value of the innermost region that contains it and has one	Objekti, jolla ei ole omaa arvoa, saa arvon sisimmältä sen sisältävältä alueelta, jolla on arvo
@@ -101,9 +102,11 @@ Bend radius of tubes as a multiple of the diameter	Putkien taivutussäde halkais
 Bend radius of wires as a multiple of the diameter	Johtojen taivutussäde halkaisijan monikertana
 Bends between the segments: angle, e for edgewise, r<radius>, e.g. 90; -90 e; 45 r10	Taivutukset osuuksien välillä: kulma, e syrjälleen, r<säde>, esim. 90; -90 e; 45 r10
 Between page and column (default .)	Sivun ja sarakkeen välissä (oletus .)
+Black on white, as printed in black and white	Mustaa valkoisella, kuten mustavalkoisena tulostettuna
 Bonding point	Potentiaalintasauksen liitäntäpiste
 Border around the text	Reunus tekstin ympärillä
 Both classes are needed	Molemmat luokat tarvitaan
+Brings symbols, texts, pictures and shapes to the front of the others of their kind	Tuo symbolit, tekstit, kuvat ja muodot muiden samanlaisten eteen
 Building (location, e.g. +B1); without building and roof: a freestanding array on the plot	Rakennus (sijainti, esim. +B1); ilman rakennusta ja kattoa: maa-asennettu kenttä tontilla
 Building (location, e.g. +B1); without it: all buildings	Rakennus (sijainti, esim. +B1); ilman: kaikki rakennukset
 Buildings of the plant with levels, shafts, stairs and roofs with PV arrays, earth electrodes and lightning protection, rooms on the levels and links between buildings	Laitoksen rakennukset kerroksineen, kuiluineen, portaineen ja aurinkopaneelikenttäisine katoineen, maadoituselektrodeineen ja ukkossuojauksineen, kerrosten huoneineen ja rakennusten välisine yhteyksineen
@@ -176,6 +179,7 @@ Column to move: Material, Category, Text, Count, Enclosure, Group, No	Siirrettä
 Column to put it before; without it: at the end	Sarake, jonka eteen se sijoitetaan; ilman: loppuun
 Column {} is listed twice	Sarake {} on lueteltu kahdesti
 Columns of the pattern	Kuvion sarakkeet
+Columns per page (page), continued over the project (project) or over the pages of the same structure (the key of an aspect: function, location …)	Sarakkeet sivuittain (page), jatkuen projektissa (project) tai saman rakenteen sivuilla (aspektin avain: function, location …)
 Columns, comma separated: Material, Category, Text, Count, Enclosure, Group, No	Sarakkeet pilkuilla erotettuina: Material, Category, Text, Count, Enclosure, Group, No
 Conductive frame that needs equipotential bonding	Johtava runko, joka on liitettävä potentiaalintasaukseen
 Configuration of an enclosure for the configurator of the enclosure maker: system, size, components, accessories and machining	Kotelon konfiguraatio kotelovalmistajan konfiguraattoria varten: järjestelmä, koko, komponentit, tarvikkeet ja työstö
@@ -322,6 +326,7 @@ Draw wires in their colour	Piirrä johdot niiden värillä
 Draw wires to the connection points facing its free arms	Piirrä johtimet sen vapaita haaroja vastapäätä oleviin liitäntäpisteisiin
 Drawing scale: real length per millimetre on the page, e.g. 50 for 1 : 50 (sizes of shapes, new dimensions)	Piirustuksen mittakaava: todellinen pituus sivun millimetriä kohden, esim. 50 mittakaavalle 1 : 50 (muotojen koot, uudet mitoitukset)
 Draws a circuit from a description on a new page	Piirtää virtapiirin kuvauksen perusteella uudelle sivulle
+Draws a page as SVG as its preview shows it; options: in black and white, centred on items, with the items of layers that are not printed, without cross references (each off by default)	Piirtää sivun SVG:nä niin kuin sen esikatselu sen näyttää; valinnat: mustavalkoisena, keskitettynä kohteisiin, tulostumattomien tasojen kohteiden kanssa, ilman ristiviittauksia (kukin oletuksena pois päältä)
 Draws a region with an outline of any shape: the devices whose main function lies in it take its structure identifiers instead of the page's	Piirtää alueen, jonka ääriviiva voi olla minkä muotoinen tahansa: laitteet, joiden päätoiminto on sen sisällä, saavat sen rakennetunnukset sivun tunnusten sijaan
 Draws a wire between two connection points, e.g. -K1:A1 to -S1:14 (#id:pin for ambiguous ones, the name for potentials, 1, 2… for points without designation)	Piirtää johdon kahden liitäntäpisteen välille, esim. -K1:A1 kohteeseen -S1:14 (#id:pin moniselitteisille, nimi potentiaaleille, 1, 2… pisteille ilman merkintää)
 Draws a wire through two or more points	Piirtää johdon kahden tai useamman pisteen kautta
@@ -522,6 +527,7 @@ Item id	Kohteen tunniste
 Item id of the frame	Kehyksen kohteen tunnus
 Item ids	Kohteiden tunnisteet
 Item numbers	Nimikenumerot
+Items drawn selected, which centre_view shows (in the editor: default the selection)	Valittuina piirretyt kohteet, jotka centre_view näyttää (editorissa: oletuksena valinta)
 Its name	Sen nimi
 Jumper number	Siltanumero
 Jumper number (terminals with the same number are bridged); 0 removes it	Siltanumero (samanumeroiset riviliittimet on silloitettu); 0 poistaa sen
@@ -860,6 +866,7 @@ Only meters and generic functions declare pairs of connection points the current
 Only schematic, overview and graphics pages keep a grid size	Vain piirikaavio-, yleiskatsaus- ja grafiikkasivut säilyttävät ruudukon koon
 Only shows the package, no job is recorded	Näyttää vain paketin, työtä ei kirjata
 Only shows what would change	Näyttää vain, mikä muuttuisi
+Only the area around the items, in the middle	Vain kohteita ympäröivä alue, keskellä
 Only the items of this kind, e.g. part, symbol or title_block	Vain tämän lajin kohteet, esim. part, symbol tai title_block
 Only the items whose number starts with these segments, e.g. 1.10	Vain nimikkeet, joiden numero alkaa näillä segmenteillä, esim. 1.10
 Only the pages of this structure node, e.g. =A1, +L1 or =A1+L1	Vain tämän rakennesolmun sivut, esim. =A1, +L1 tai =A1+L1
@@ -901,6 +908,7 @@ PLC program of the simulation	Simulaation PLC-ohjelma
 PNG or JPEG file kept in the title block (default: the project logo)	Nimiöön tallennettava PNG- tai JPEG-tiedosto (oletus: projektin logo)
 PNG or JPEG file of the project logo (cover page, title blocks); empty removes it	Projektin logon PNG- tai JPEG-tiedosto (kansilehti, nimiöt); tyhjä poistaa sen
 PV arrays on roofs are mounted parallel, tilted or east_west	Katoilla olevat aurinkopaneelikentät asennetaan parallel, tilted tai east_west
+Page (in the editor: default the page shown)	Sivu (editorissa: oletuksena näytetty sivu)
 Page (svg: required, dxf, dwg: default all pages)	Sivu (svg: pakollinen, dxf, dwg: oletuksena kaikki sivut)
 Page macro name	Sivumakron nimi
 Page macro that generates its schematic	Sivumakro, joka luo sen piirikaavion
@@ -1137,6 +1145,7 @@ Segment {} already exists	Segmentti {} on jo olemassa
 Segments not to use, comma separated	Käyttämättä jätettävät osuudet pilkuilla erotettuina
 Selective up to this short-circuit current in kA (0: not given)	Selektiivinen tähän oikosulkuvirtaan asti kA (0: ei annettu)
 Selectivity and back-up protection of device pairs from the manufacturers' tables, by part number; adds, replaces or removes an entry	Laiteparien selektiivisyys ja varasuojaus valmistajien taulukoista osanumeron mukaan; lisää, korvaa tai poistaa merkinnän
+Sends symbols, texts, pictures and shapes to the back of the others of their kind	Vie symbolit, tekstit, kuvat ja muodot muiden samanlaisten taakse
 Separator: semicolon, comma or tab	Erotin: semicolon, comma tai tab
 Sets a setting for the project; the project level wins over user, workstation and company (settings of this computer such as project.reopen_last_project excepted)	Asettaa asetuksen projektille; projektitaso ohittaa käyttäjän, työaseman ja yrityksen (paitsi tämän tietokoneen asetukset, kuten project.reopen_last_project)
 Sets how cross references are shown (only the given settings) and shows the settings	Määrittää, miten ristiviittaukset näytetään (vain annetut asetukset), ja näyttää asetukset
@@ -1331,6 +1340,7 @@ The connection points of symbol {} ({}) are not those of a function of part {} (
 The copies would leave the page	Kopiot joutuisivat sivun ulkopuolelle
 The counters this computer kept for the project, by client number	Laskurit, jotka tämä tietokone tallensi projektille, asiakasnumeroittain
 The counting step must be at least 1	Laskennan askeleen on oltava vähintään 1
+The cross references (default: shown)	Ristiviittaukset (oletus: näytetään)
 The cycle time has to be between 1 and 10000 ms	Kiertoajan on oltava välillä 1–10000 ms
 The devices do not fit onto rail {}	Laitteet eivät mahdu kiskolle {}
 The drawing as DXF text	Piirustus DXF-tekstinä
@@ -1408,6 +1418,7 @@ Top edge in mm from the top of the title block area	Yläreuna millimetreinä nim
 Top edge in the coordinates of the face it is parallel to, mm	Yläreuna sen pinnan koordinaateissa, jonka kanssa se on yhdensuuntainen, mm
 Top edge on the face in mm	Yläreuna pinnalla millimetreinä
 Top edge on the mounting plate in mm	Yläreuna asennuslevyllä millimetreinä
+Total weight of the enclosures in kg: their own parts (body, walls, plinth) and the devices, rails, ducts, busbars and accessories mounted in them; parts without a weight and items without a part count as 0 kg and are listed	Koteloiden kokonaispaino kg: omat osat (runko, seinät, sokkeli) ja niihin asennetut laitteet, kiskot, johtokanavat, kiskostot ja tarvikkeet; osat ilman painoa ja elementit ilman osaa lasketaan 0 kg:ksi ja luetellaan
 Translated line	Käännetty rivi
 Turn about the origin in degrees, counter-clockwise	Kierto origon ympäri asteina, vastapäivään
 Turn about the vertical in degrees, clockwise on the plan	Kierto pystyakselin ympäri asteina, myötäpäivään pohjapiirroksessa
@@ -1431,6 +1442,7 @@ Unknown bus system: {}	Tuntematon väyläjärjestelmä: {}
 Unknown cable: {}	Tuntematon kaapeli: {}
 Unknown check: {}	Tuntematon tarkistus: {}
 Unknown class: {}	Tuntematon luokka: {}
+Unknown column numbering: {}	Tuntematon sarakkeiden numerointi: {}
 Unknown connection end: {}	Tuntematon liitännän pää: {}
 Unknown data type: {}	Tuntematon tietotyyppi: {}
 Unknown direction {}: left, right, up or down	Tuntematon suunta {}: left, right, up tai down

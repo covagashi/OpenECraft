@@ -1,2 +1,0 @@
-- **Configuration tools in the history log:** the undo step of `import_settings`, `import_plot_styles`, `import_check_scheme`, `update_macro_boxes`, `insert_library_macro`, `import_preplanning`, `generate_preplanning_pages` and `generate_pages` now carries the name of the tool in the project's history log and is recorded as made by the command line or the MCP server
-  ([#657](https://github.com/nilres/OpenECraft/issues/657)).

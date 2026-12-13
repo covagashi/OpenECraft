@@ -69,6 +69,7 @@ Also properties without a value	I vlastnosti bez hodnoty
 Also remove entries the project no longer uses	Odebrat i položky, které projekt již nepoužívá
 Also renumber terminal strips, plugs and PLC cards	Přečíslovat také svorkovnice, konektory a karty PLC
 Also renumber wires with a fixed number	Přečíslovat i vodiče s pevným číslem
+Also the items of layers that are not printed	Také prvky vrstev, které se netisknou
 Altitude of the site in m	Nadmořská výška místa v m
 Ambient temperature of the conductors in °C	Okolní teplota vodičů v °C
 An object without a value of its own takes the value of the innermost region that contains it and has one	Objekt bez vlastní hodnoty převezme hodnotu nejvnitřnější oblasti, která jej obsahuje a hodnotu má
@@ -101,9 +102,11 @@ Bend radius of tubes as a multiple of the diameter	Poloměr ohybu trubek jako n�
 Bend radius of wires as a multiple of the diameter	Poloměr ohybu vodičů jako násobek průměru
 Bends between the segments: angle, e for edgewise, r<radius>, e.g. 90; -90 e; 45 r10	Ohyby mezi úseky: úhel, e pro ohyb na výšku, r<poloměr>, např. 90; -90 e; 45 r10
 Between page and column (default .)	Mezi stránkou a sloupcem (výchozí .)
+Black on white, as printed in black and white	Černá na bílé, jako při černobílém tisku
 Bonding point	Bod pospojování
 Border around the text	Ohraničení kolem textu
 Both classes are needed	Jsou potřeba obě třídy
+Brings symbols, texts, pictures and shapes to the front of the others of their kind	Přenese symboly, texty, obrázky a tvary před ostatní stejného druhu
 Building (location, e.g. +B1); without building and roof: a freestanding array on the plot	Budova (místo, např. +B1); bez budovy a střechy: pozemní pole na pozemku
 Building (location, e.g. +B1); without it: all buildings	Budova (umístění, např. +B1); bez ní: všechny budovy
 Buildings of the plant with levels, shafts, stairs and roofs with PV arrays, earth electrodes and lightning protection, rooms on the levels and links between buildings	Budovy zařízení s podlažími, šachtami, schodišti a střechami s FV poli, zemniči a ochranou před bleskem, místnostmi v podlažích a spojeními mezi budovami
@@ -176,6 +179,7 @@ Column to move: Material, Category, Text, Count, Enclosure, Group, No	Sloupec k 
 Column to put it before; without it: at the end	Sloupec, před který ho umístit; bez něj: na konec
 Column {} is listed twice	Sloupec {} je uveden dvakrát
 Columns of the pattern	Sloupce vzoru
+Columns per page (page), continued over the project (project) or over the pages of the same structure (the key of an aspect: function, location …)	Sloupce na stránku (page), pokračující přes projekt (project) nebo přes stránky stejné struktury (klíč aspektu: function, location …)
 Columns, comma separated: Material, Category, Text, Count, Enclosure, Group, No	Sloupce oddělené čárkou: Material, Category, Text, Count, Enclosure, Group, No
 Conductive frame that needs equipotential bonding	Vodivý rám, který vyžaduje ochranné pospojování
 Configuration of an enclosure for the configurator of the enclosure maker: system, size, components, accessories and machining	Konfigurace skříně pro konfigurátor výrobce skříní: systém, velikost, komponenty, příslušenství a obrábění
@@ -322,6 +326,7 @@ Draw wires in their colour	Kreslit vodiče v jejich barvě
 Draw wires to the connection points facing its free arms	Nakreslit vodiče k připojovacím bodům naproti jeho volným ramenům
 Drawing scale: real length per millimetre on the page, e.g. 50 for 1 : 50 (sizes of shapes, new dimensions)	Měřítko výkresu: skutečná délka na milimetr stránky, např. 50 pro 1 : 50 (velikosti tvarů, nové kóty)
 Draws a circuit from a description on a new page	Nakreslí obvod podle popisu na novou stránku
+Draws a page as SVG as its preview shows it; options: in black and white, centred on items, with the items of layers that are not printed, without cross references (each off by default)	Nakreslí stránku jako SVG tak, jak ji ukazuje náhled; volby: černobíle, vystředěnou na prvky, s prvky vrstev, které se netisknou, bez křížových odkazů (každá ve výchozím stavu vypnutá)
 Draws a region with an outline of any shape: the devices whose main function lies in it take its structure identifiers instead of the page's	Nakreslí oblast s obrysem libovolného tvaru: přístroje, jejichž hlavní funkce v ní leží, převezmou její označení struktury místo označení stránky
 Draws a wire between two connection points, e.g. -K1:A1 to -S1:14 (#id:pin for ambiguous ones, the name for potentials, 1, 2… for points without designation)	Nakreslí vodič mezi dvěma přípojnými body, např. -K1:A1 do -S1:14 (#id:pin u nejednoznačných, název u potenciálů, 1, 2… u bodů bez označení)
 Draws a wire through two or more points	Nakreslí vodič přes dva nebo více bodů
@@ -522,6 +527,7 @@ Item id	ID prvku
 Item id of the frame	ID prvku rámečku
 Item ids	ID prvků
 Item numbers	Čísla položek
+Items drawn selected, which centre_view shows (in the editor: default the selection)	Prvky kreslené jako vybrané, které ukazuje centre_view (v editoru: výchozí výběr)
 Its name	Její název
 Jumper number	Číslo propojky
 Jumper number (terminals with the same number are bridged); 0 removes it	Číslo propojky (svorky se stejným číslem jsou propojeny); 0 jej odebere
@@ -860,6 +866,7 @@ Only meters and generic functions declare pairs of connection points the current
 Only schematic, overview and graphics pages keep a grid size	Velikost mřížky si ponechávají jen stránky schématu, přehledu a grafiky
 Only shows the package, no job is recorded	Pouze zobrazí balíček, zakázka se nezaznamená
 Only shows what would change	Pouze zobrazí, co by se změnilo
+Only the area around the items, in the middle	Jen oblast kolem prvků, uprostřed
 Only the items of this kind, e.g. part, symbol or title_block	Jen položky tohoto druhu, např. part, symbol nebo title_block
 Only the items whose number starts with these segments, e.g. 1.10	Jen položky, jejichž číslo začíná těmito segmenty, např. 1.10
 Only the pages of this structure node, e.g. =A1, +L1 or =A1+L1	Jen stránky tohoto uzlu struktury, např. =A1, +L1 nebo =A1+L1
@@ -901,6 +908,7 @@ PLC program of the simulation	Program PLC simulace
 PNG or JPEG file kept in the title block (default: the project logo)	Soubor PNG nebo JPEG uložený v razítku (výchozí: logo projektu)
 PNG or JPEG file of the project logo (cover page, title blocks); empty removes it	Soubor PNG nebo JPEG s logem projektu (titulní list, razítka); prázdný ho odstraní
 PV arrays on roofs are mounted parallel, tilted or east_west	FV pole na střechách se montují parallel, tilted nebo east_west
+Page (in the editor: default the page shown)	Stránka (v editoru: výchozí zobrazená stránka)
 Page (svg: required, dxf, dwg: default all pages)	Stránka (svg: povinné, dxf, dwg: výchozí všechny stránky)
 Page macro name	Název makra stránky
 Page macro that generates its schematic	Makro stránky, které generuje jeho schéma
@@ -1137,6 +1145,7 @@ Segment {} already exists	Segment {} již existuje
 Segments not to use, comma separated	Úseky, které se nemají použít, oddělené čárkou
 Selective up to this short-circuit current in kA (0: not given)	Selektivní až do tohoto zkratového proudu v kA (0: neuvedeno)
 Selectivity and back-up protection of device pairs from the manufacturers' tables, by part number; adds, replaces or removes an entry	Selektivita a záložní ochrana dvojic přístrojů z tabulek výrobců podle čísla artiklu; přidá, nahradí nebo odebere položku
+Sends symbols, texts, pictures and shapes to the back of the others of their kind	Přesune symboly, texty, obrázky a tvary za ostatní stejného druhu
 Separator: semicolon, comma or tab	Oddělovač: semicolon, comma nebo tab
 Sets a setting for the project; the project level wins over user, workstation and company (settings of this computer such as project.reopen_last_project excepted)	Nastaví nastavení pro projekt; úroveň projektu má přednost před uživatelem, pracovní stanicí a firmou (kromě nastavení tohoto počítače, jako je project.reopen_last_project)
 Sets how cross references are shown (only the given settings) and shows the settings	Nastaví, jak se zobrazují křížové odkazy (pouze zadaná nastavení), a zobrazí nastavení
@@ -1331,6 +1340,7 @@ The connection points of symbol {} ({}) are not those of a function of part {} (
 The copies would leave the page	Kopie by opustily stránku
 The counters this computer kept for the project, by client number	Čítače, které si tento počítač pro projekt uchoval, podle čísla klienta
 The counting step must be at least 1	Krok číslování musí být alespoň 1
+The cross references (default: shown)	Křížové odkazy (výchozí: zobrazeny)
 The cycle time has to be between 1 and 10000 ms	Doba cyklu musí být mezi 1 a 10000 ms
 The devices do not fit onto rail {}	Přístroje se nevejdou na lištu {}
 The drawing as DXF text	Výkres jako text DXF
@@ -1408,6 +1418,7 @@ Top edge in mm from the top of the title block area	Horní okraj v mm od horní 
 Top edge in the coordinates of the face it is parallel to, mm	Horní okraj v souřadnicích plochy, se kterou je rovnoběžná, mm
 Top edge on the face in mm	Horní okraj na ploše v mm
 Top edge on the mounting plate in mm	Horní okraj na montážní desce v mm
+Total weight of the enclosures in kg: their own parts (body, walls, plinth) and the devices, rails, ducts, busbars and accessories mounted in them; parts without a weight and items without a part count as 0 kg and are listed	Celková hmotnost skříní v kg: jejich vlastní díly (korpus, stěny, sokl) a v nich namontované přístroje, lišty, kabelové žlaby, přípojnice a příslušenství; díly bez hmotnosti a prvky bez dílu se počítají jako 0 kg a jsou vypsány
 Translated line	Přeložený řádek
 Turn about the origin in degrees, counter-clockwise	Natočení kolem původu ve stupních, proti směru hodinových ručiček
 Turn about the vertical in degrees, clockwise on the plan	Otočení kolem svislice ve stupních, ve směru hodinových ručiček v plánu
@@ -1431,6 +1442,7 @@ Unknown bus system: {}	Neznámý sběrnicový systém: {}
 Unknown cable: {}	Neznámý kabel: {}
 Unknown check: {}	Neznámá kontrola: {}
 Unknown class: {}	Neznámá třída: {}
+Unknown column numbering: {}	Neznámé číslování sloupců: {}
 Unknown connection end: {}	Neznámý konec spojení: {}
 Unknown data type: {}	Neznámý datový typ: {}
 Unknown direction {}: left, right, up or down	Neznámý směr {}: left, right, up nebo down

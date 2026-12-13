@@ -1,1 +1,0 @@
-- **Parts server starts faster:** the clean-up of unused files at startup is skipped while nothing changed since the last one, and where it runs it reads the parts on all processor cores (on 357,000 parts: 600 s → 144 s).

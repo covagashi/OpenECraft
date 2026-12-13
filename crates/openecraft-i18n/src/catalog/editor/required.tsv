@@ -237,6 +237,7 @@ Adds new parts and updates existing ones in the local parts database	Fügt neue 
 Adds parts that only exist in the project to the database	Fügt Artikel, die nur im Projekt vorhanden sind, zur Datenbank hinzu	Ajoute à la base les articles qui n'existent que dans le projet	Añade a la base de datos los artículos que solo existen en el proyecto
 Adds the identifiers used on pages and in device tags	Fügt die auf Seiten und in Betriebsmittelkennzeichen verwendeten Kennzeichen hinzu	Ajoute les identificateurs utilisés sur les pages et dans les repères d'appareils	Añade los identificadores usados en páginas y en las referencias de dispositivos
 Adds the project files and archives of a folder and its subfolders	Fügt die Projektdateien und Archive eines Ordners und seiner Unterordner hinzu	Ajoute les fichiers de projet et les archives d'un dossier et de ses sous-dossiers	Añade los archivos de proyecto y los archivos comprimidos de una carpeta y sus subcarpetas
+Adds the workspaces of a file exported on this or another computer; a name in use gets a number	Fügt die Arbeitsbereiche einer auf diesem oder einem anderen Computer exportierten Datei hinzu; ein vergebener Name erhält eine Nummer	Ajoute les espaces de travail d'un fichier exporté sur cet ordinateur ou un autre ; un nom déjà pris reçoit un numéro	Añade los espacios de trabajo de un archivo exportado en este u otro equipo; un nombre en uso recibe un número
 Adds up the prices per currency in the total row below the last row of the report	Addiert die Preise je Währung in der Summenzeile unter der letzten Zeile des Berichts	Additionne les prix par devise dans la ligne de total sous la dernière ligne du rapport	Suma los precios por moneda en la fila de total debajo de la última fila del informe
 Adds user defined properties, function definitions and schemes of a property library file	Fügt benutzerdefinierte Eigenschaften, Funktionsdefinitionen und Schemata einer Eigenschaftsbibliothek hinzu	Ajoute les propriétés utilisateur, définitions de fonction et schémas d'un fichier de bibliothèque de propriétés	Añade las propiedades de usuario, definiciones de función y esquemas de un archivo de biblioteca de propiedades
 Affected pages ({})	Betroffene Seiten ({})	Pages concernées ({})	Páginas afectadas ({})
@@ -445,6 +446,7 @@ Bounds	Grenzen	Bornes	Límites
 Boxes	Dosen	Boîtes	Cajas
 Breaking capacity against the short-circuit current at each protective device of the mains, disconnection at the lowest fault current at the end of its circuit, short-circuit withstand of the cables and selectivity with the device upstream.	Schaltvermögen gegen den Kurzschlussstrom an jedem Schutzorgan des Netzes, Abschaltung beim kleinsten Fehlerstrom am Ende seines Stromkreises, Kurzschlussfestigkeit der Leitungen und Selektivität zum vorgeschalteten Schutzorgan.	Pouvoir de coupure face au courant de court-circuit à chaque appareil de protection du réseau, coupure au courant de défaut minimal en bout de circuit, tenue au court-circuit des câbles et sélectivité avec l'appareil amont.	Poder de corte frente a la corriente de cortocircuito en cada dispositivo de protección de la red, desconexión con la corriente de defecto mínima al final de su circuito, resistencia al cortocircuito de los cables y selectividad con el dispositivo aguas arriba.
 Bridge: four wires; the connection comes in at one side and goes to the three others, the opposite side first	Brücke: vier Verbindungslinien; die Verbindung kommt an einer Seite an und geht zu den drei anderen, zuerst zur gegenüberliegenden	Pont : quatre fils ; la liaison arrive d'un côté et va vers les trois autres, le côté opposé d'abord	Puente: cuatro cables; la conexión entra por un lado y va a los otros tres, primero al lado opuesto
+Bring to front	In den Vordergrund	Mettre au premier plan	Traer al frente
 Brings the windows of the panes onto the monitor of the main window (after a monitor was disconnected)	Holt die Programmfenster der Fenster auf den Monitor des Hauptfensters (nachdem ein Monitor getrennt wurde)	Ramène les fenêtres des panneaux sur l'écran de la fenêtre principale (après la déconnexion d'un écran)	Trae las ventanas de los paneles al monitor de la ventana principal (tras desconectar un monitor)
 Build {}	Build {}	Compilation {}	Compilación {}
 Building entry: the supply cable, the water main and other lines from outside come into the building through it; click on an outer wall in the floor plan or in the view of the wall	Hauseinführung: Versorgungskabel, Wasserleitung und andere Leitungen von außen kommen durch sie ins Gebäude; im Grundriss oder in der Ansicht der Wand auf eine Außenwand klicken	Entrée de bâtiment : le câble d'alimentation, la conduite d'eau et d'autres lignes venant de l'extérieur entrent par elle dans le bâtiment ; cliquez sur un mur extérieur dans le plan ou dans la vue du mur	Entrada al edificio: el cable de acometida, la tubería de agua y otras líneas del exterior entran por ella al edificio; haga clic en una pared exterior en la planta o en la vista de la pared
@@ -709,6 +711,7 @@ Column	Spalte	Colonne	Columna
 Column / row strips	Spalten- / Zeilenleisten	Bandes de colonnes / lignes	Bandas de columnas / filas
 Column labels	Spaltenbeschriftung	Repères de colonnes	Rótulos de columnas
 Column labels also at the bottom	Spaltenbeschriftung auch unten	Repères de colonnes aussi en bas	Rótulos de columnas también abajo
+Column numbering	Spaltennummerierung	Numérotation des colonnes	Numeración de columnas
 Column {}  Row {}	Spalte {}  Zeile {}	Colonne {}  Ligne {}	Columna {}  Fila {}
 Columns	Spalten	Colonnes	Columnas
 Columns / rows	Spalten / Zeilen	Colonnes / lignes	Columnas / filas
@@ -791,6 +794,7 @@ Copies an address of the web editor that holds the whole project: whoever opens 
 Copies function texts between both representations where one is empty	Kopiert Funktionstexte zwischen beiden Darstellungen, wo eine leer ist	Copie les textes de fonction entre les deux représentations lorsque l'une est vide	Copia los textos de función entre ambas representaciones cuando una está vacía
 Copies in rows and columns	Kopien in Zeilen und Spalten	Copies en lignes et colonnes	Copias en filas y columnas
 Copies the report pages as fixed pages into another project file; pages output from this project before are replaced	Kopiert die Auswertungsseiten als feste Seiten in eine andere Projektdatei; früher aus diesem Projekt ausgegebene Seiten werden ersetzt	Copie les pages de rapport comme pages fixes dans un autre fichier de projet ; les pages sorties auparavant de ce projet sont remplacées	Copia las páginas de informe como páginas fijas en otro archivo de proyecto; las páginas emitidas antes desde este proyecto se reemplazan
+Copies the saved workspaces, describes them, exports them one by one or puts a built-in workspace in their place	Kopiert die gespeicherten Arbeitsbereiche, beschreibt sie, exportiert sie einzeln oder setzt einen eingebauten Arbeitsbereich an ihre Stelle	Copie les espaces de travail enregistrés, les décrit, les exporte un par un ou met un espace de travail intégré à leur place	Copia los espacios de trabajo guardados, los describe, los exporta uno a uno o pone un espacio de trabajo integrado en su lugar
 Copies the selected pages of the page list (Ctrl+C there)	Kopiert die ausgewählten Seiten der Seitenliste (dort Strg+C)	Copie les pages sélectionnées de la liste des pages (Ctrl+C dans celle-ci)	Copia las páginas seleccionadas de la lista de páginas (Ctrl+C en ella)
 Copies the selected pages of the page list after them: the copies get free page names and their devices new tags (Ctrl+click and Shift+click select several pages)	Kopiert die ausgewählten Seiten der Seitenliste hinter sie: Die Kopien erhalten freie Seitennamen und ihre Betriebsmittel neue BMK (Strg+Klick und Umschalt+Klick wählen mehrere Seiten)	Copie les pages sélectionnées de la liste des pages après elles : les copies reçoivent des noms de page libres et leurs appareils de nouveaux repères (Ctrl+clic et Maj+clic sélectionnent plusieurs pages)	Copia las páginas seleccionadas de la lista de páginas detrás de ellas: las copias reciben nombres de página libres y sus dispositivos nuevas identificaciones (Ctrl+clic y Mayús+clic seleccionan varias páginas)
 Copies the selected projects into a folder, each stored as its original	Kopiert die ausgewählten Projekte in einen Ordner, jedes so gespeichert wie das Original	Copie les projets sélectionnés dans un dossier, chacun enregistré comme son original	Copia los proyectos seleccionados en una carpeta, cada uno guardado como su original
@@ -808,6 +812,7 @@ Copy project	Projekt kopieren	Copier le projet	Copiar proyecto
 Copy project…	Projekt kopieren…	Copier le projet…	Copiar proyecto…
 Copy selected…	Auswahl kopieren…	Copier la sélection…	Copiar selección…
 Copy share link	Freigabelink kopieren	Copier le lien de partage	Copiar enlace para compartir
+Copy this workspace	Diesen Arbeitsbereich kopieren	Copier cet espace de travail	Copiar este espacio de trabajo
 Copy to project	In Projekt kopieren	Copier dans le projet	Copiar al proyecto
 Copying failed: {}	Kopieren fehlgeschlagen: {}	La copie a échoué : {}	La copia falló: {}
 Copy…	Kopieren…	Copier…	Copiar…
@@ -819,6 +824,8 @@ Correct the element in its field, or switch to the Text tab to drop it.	Korrigie
 Could not acquire all locks. The cable was not renamed.	Nicht alle Sperren konnten übernommen werden. Das Kabel wurde nicht umbenannt.	Impossible d'obtenir tous les verrous. Le câble n'a pas été renommé.	No se pudieron obtener todos los bloqueos. El cable no se ha renombrado.
 Could not prepare the recovery data.	Die Wiederherstellungsdaten konnten nicht vorbereitet werden.	Impossible de préparer les données de récupération.	No se pudieron preparar los datos de recuperación.
 Could not save the sign-in preference on this device.	Anmeldeeinstellung konnte auf diesem Gerät nicht gespeichert werden.	Impossible d'enregistrer la préférence de connexion sur cet appareil.	No se pudo guardar la preferencia de inicio de sesión en este dispositivo.
+Counted as 0 kg, no part: {}	Mit 0 kg gezählt, ohne Artikel: {}	Comptés pour 0 kg, sans article : {}	Contados como 0 kg, sin artículo: {}
+Counted as 0 kg, no weight: {}	Mit 0 kg gezählt, ohne Gewicht: {}	Comptées pour 0 kg, sans poids : {}	Contadas como 0 kg, sin peso: {}
 Counter-clockwise, e.g. 90 for texts running upwards	Gegen den Uhrzeigersinn, z. B. 90 für nach oben laufende Texte	Dans le sens antihoraire, p. ex. 90 pour des textes montants	En sentido antihorario, p. ej. 90 para textos que suben
 Country	Land	Pays	País
 Cover sheet, overview, graphics, report, mounting layout or a page template	Deckblatt, Übersicht, Grafik, Bericht, Montageaufbau oder eine Seitenvorlage	Page de garde, vue d'ensemble, graphique, rapport, implantation ou modèle de page	Portada, vista general, gráficos, informe, montaje o una plantilla de página
@@ -1119,6 +1126,8 @@ Drawing as new page	Zeichnung als neue Seite	Dessin comme nouvelle page	Dibujo c
 Drawn as a connection dot; the routing stays	Als Verbindungspunkt gezeichnet; die Zielführung bleibt	Dessinée comme un point de connexion ; le routage est conservé	Dibujada como punto de conexión; el encaminamiento se mantiene
 Drawn form	Gezeichnetes Formular	Formulaire dessiné	Formulario dibujado
 Draws the 3D view of the panel layout with OpenGL 3 / WebGL 2, much faster for large rooms; off: drawn by the processor	Zeichnet die 3D-Ansicht des Schaltschrankaufbaus mit OpenGL 3 / WebGL 2, bei großen Räumen viel schneller; aus: Zeichnen durch den Prozessor	Dessine la vue 3D de l'implantation d'armoire avec OpenGL 3 / WebGL 2, beaucoup plus rapide pour les grandes salles ; désactivé : dessinée par le processeur	Dibuja la vista 3D del diseño del armario con OpenGL 3 / WebGL 2, mucho más rápido en salas grandes; desactivado: la dibuja el procesador
+Draws the selected symbols, texts, pictures and shapes over the others of their kind	Zeichnet die ausgewählten Symbole, Texte, Bilder und Formen über die anderen ihrer Art	Dessine les symboles, textes, images et formes sélectionnés au-dessus des autres de leur type	Dibuja los símbolos, textos, imágenes y formas seleccionados sobre los demás de su tipo
+Draws the selected symbols, texts, pictures and shapes under the others of their kind	Zeichnet die ausgewählten Symbole, Texte, Bilder und Formen unter die anderen ihrer Art	Dessine les symboles, textes, images et formes sélectionnés en dessous des autres de leur type	Dibuja los símbolos, textos, imágenes y formas seleccionados debajo de los demás de su tipo
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	Zeichnet die Leiste mit Klemmen und Brücken, die Kabel mit ihren Adern bzw. die Kupferschienen für die Werkstatt statt einer Tabelle; die Spalten des Formulars werden nicht verwendet	Dessine le bornier avec ses bornes et ponts, les câbles avec leurs conducteurs, ou les barres de cuivre pour l'atelier, au lieu d'un tableau ; les colonnes du formulaire ne sont pas utilisées	Dibuja la regleta con sus bornes y puentes, los cables con sus conductores, o las pletinas de cobre para el taller, en lugar de una tabla; las columnas del formulario no se usan
 Draws the symbol larger or smaller; its texts keep their size and connected wires follow	Zeichnet das Symbol größer oder kleiner; seine Texte behalten ihre Größe, angeschlossene Leiter folgen	Dessine le symbole plus grand ou plus petit ; ses textes gardent leur taille et les fils raccordés suivent	Dibuja el símbolo más grande o más pequeño; sus textos conservan su tamaño y los cables conectados lo siguen
 Drilling list (CSV)	Bohrliste (CSV)	Liste de perçage (CSV)	Lista de taladros (CSV)
@@ -1190,6 +1199,7 @@ Enabled	Aktiviert	Activé	Activado
 Enclosure system	Gehäusesystem	Système d'armoire	Sistema de armario
 Enclosure {} added	Gehäuse {} angelegt	Enveloppe {} ajoutée	Envolvente {} añadida
 Enclosure {} added in room {}	Gehäuse {} in Raum {} angelegt	Enveloppe {} ajoutée dans la pièce {}	Envolvente {} añadida en la sala {}
+Enclosure {} kg, mounted parts {} kg	Gehäuse {} kg, eingebaute Teile {} kg	Enveloppe {} kg, pièces montées {} kg	Envolvente {} kg, piezas montadas {} kg
 Enclosures (+CAB1), devices (-M1) and machine locations (+M1) at the nodes	Schaltschränke (+CAB1), Geräte (-M1) und Maschinenorte (+M1) an den Knoten	Armoires (+CAB1), appareils (-M1) et emplacements de machine (+M1) sur les nœuds	Armarios (+CAB1), aparatos (-M1) y ubicaciones de máquina (+M1) en los nodos
 Enclosures and rooms	Gehäuse und Räume	Enveloppes et salles	Envolventes y salas
 Enclosures, devices to place and placed devices	Gehäuse, zu platzierende und platzierte Betriebsmittel	Armoires, appareils à placer et appareils placés	Envolventes, dispositivos por colocar y colocados
@@ -1253,6 +1263,8 @@ Export profiles of the project	Exportprofile des Projekts	Profils d'exportation 
 Export settings…	Einstellungen exportieren…	Exporter les paramètres…	Exportar ajustes…
 Export symbol table (CSV)…	Symboltabelle exportieren (CSV)…	Exporter la table de symboles (CSV)…	Exportar tabla de símbolos (CSV)…
 Export the messages as CSV	Meldungen als CSV exportieren	Exporter les messages en CSV	Exportar los mensajes como CSV
+Export this workspace	Diesen Arbeitsbereich exportieren	Exporter cet espace de travail	Exportar este espacio de trabajo
+Export workspaces…	Arbeitsbereiche exportieren…	Exporter les espaces de travail…	Exportar espacios de trabajo…
 Exported {}	{} exportiert	{} exporté	{} exportado
 Exporting {}	Exportiere {}	Exportation de {}	Exportando {}
 Export…	Exportieren…	Exporter…	Exportar…
@@ -1602,6 +1614,7 @@ Import selected ({})	Ausgewählte importieren ({})	Importer la sélection ({})	I
 Import settings…	Einstellungen importieren…	Importer des paramètres…	Importar ajustes…
 Import symbol library…	Symbolbibliothek importieren…	Importer une bibliothèque de symboles…	Importar biblioteca de símbolos…
 Import symbol table…	Symboltabelle importieren…	Importer la table de symboles…	Importar tabla de símbolos…
+Import workspaces…	Arbeitsbereiche importieren…	Importer des espaces de travail…	Importar espacios de trabajo…
 Imported	Importiert	Importé	Importado
 Imported {}	{} importiert	{} importé	{} importado
 Imported {} entries of the property library	{} Einträge der Eigenschaftsbibliothek importiert	{} entrées de la bibliothèque de propriétés importées	Se importaron {} entradas de la biblioteca de propiedades
@@ -1879,6 +1892,8 @@ Makes the current page content of the option	Macht die aktuelle Seite zum Inhalt
 Makes the text of the user interface lighter in the dark theme and darker in the light theme	Macht die Schrift der Oberfläche im dunklen Farbschema heller und im hellen dunkler	Rend le texte de l'interface plus clair dans le thème sombre et plus foncé dans le thème clair	Hace el texto de la interfaz más claro en el tema oscuro y más oscuro en el tema claro
 Making the file	Die Datei wird erstellt	Création du fichier	Creando el archivo
 Manage plugins	Plugins verwalten	Gérer les plugins	Gestionar plugins
+Manage workspaces	Arbeitsbereiche verwalten	Gérer les espaces de travail	Gestionar espacios de trabajo
+Manage workspaces…	Arbeitsbereiche verwalten…	Gérer les espaces de travail…	Gestionar espacios de trabajo…
 Management	Verwaltung	Gestion	Gestión
 Manufacturer's coordination tables	Koordinationstabellen der Hersteller	Tableaux de coordination des fabricants	Tablas de coordinación de los fabricantes
 Mark as mounted	Als montiert markieren	Marquer comme monté	Marcar como montado
@@ -2006,7 +2021,6 @@ NC data of this face (DWG)	NC-Daten dieser Fläche (DWG)	Données CN de cette fa
 NC data of this face (DXF)	NC-Daten dieser Fläche (DXF)	Données CN de cette face (DXF)	Datos CN de esta cara (DXF)
 Nailboard (SVG)…	Nagelbrett (SVG)…	Plan de clouage (SVG)…	Plano de clavos (SVG)…
 Name and cross reference	Name und Querverweis	Nom et renvoi	Nombre y referencia cruzada
-Name of the copy	Name der Kopie	Nom de la copie	Nombre de la copia
 Name of the plot style of the layer	Name des Plotstils der Ebene	Nom du style de tracé du calque	Nombre del estilo de trazado de la capa
 Name on the server	Name auf dem Server	Nom sur le serveur	Nombre en el servidor
 Name the inspector in the report data first.	Zuerst den Prüfer in den Berichtsdaten angeben.	Indiquez d'abord le contrôleur dans les données du rapport.	Indique primero el inspector en los datos del informe.
@@ -2381,6 +2395,9 @@ Over the rooms of the building with its eaves on top of the highest level	Über 
 Overall dimensions	Gesamtmaße	Cotes hors tout	Dimensiones totales
 Overhang	Überstand	Débord	Vuelo
 Overridden: inherited value is {}	Überschrieben: geerbter Wert ist {}	Remplacé : la valeur héritée est {}	Anulado: el valor heredado es {}
+Overwrite	Überschreiben	Écraser	Sobrescribir
+Overwrite from the template: the panes of the built-in workspace at their default places	Aus der Vorlage überschreiben: die Fenster des eingebauten Arbeitsbereichs an ihren Standardplätzen	Écraser depuis le modèle : les volets de l'espace de travail intégré à leur place par défaut	Sobrescribir desde la plantilla: los paneles del espacio de trabajo integrado en sus lugares predeterminados
+Overwrite the workspace {} with the panes of the built-in workspace {}?	Den Arbeitsbereich {} mit den Fenstern des eingebauten Arbeitsbereichs {} überschreiben?	Écraser l'espace de travail {} avec les volets de l'espace de travail intégré {} ?	¿Sobrescribir el espacio de trabajo {} con los paneles del espacio de trabajo integrado {}?
 Own arrangement	Eigene Anordnung	Disposition propre	Disposición propia
 Own colour	Eigene Farbe	Couleur propre	Color propio
 Own drawn form	Eigenes gezeichnetes Formular	Formulaire dessiné personnalisé	Formulario dibujado propio
@@ -3093,6 +3110,7 @@ Selective up to (kA)	Selektiv bis (kA)	Sélectif jusqu'à (kA)	Selectivo hasta (
 Selectivity and back-up protection of device pairs as tested by the manufacturer, by part number. They replace the estimate from the time-current curves.	Selektivität und Back-up-Schutz von Gerätepaaren, wie vom Hersteller geprüft, nach Artikelnummer. Sie ersetzen die Abschätzung aus den Zeit-Strom-Kennlinien.	Sélectivité et protection d'accompagnement de paires d'appareils telles que testées par le fabricant, par référence. Elles remplacent l'estimation tirée des courbes temps-courant.	Selectividad y protección de respaldo de pares de aparatos según los ensayos del fabricante, por referencia. Sustituyen la estimación a partir de las curvas tiempo-corriente.
 Semicolon	Semikolon	Point-virgule	Punto y coma
 Send	Senden	Envoyer	Enviar
+Send to back	In den Hintergrund	Mettre à l'arrière-plan	Enviar al fondo
 Separator	Abscheider	Collecteur	Colector
 Separator text	Trenntext	Texte de séparation	Texto separador
 Server URL	Server-URL	URL du serveur	URL del servidor
@@ -3722,6 +3740,8 @@ The wire tool routes around symbols and other wires	Das Verbindungswerkzeug füh
 The wires after its poles (1 to 2, 3 to 4, N to N') take the potential before them, with its colour and cross-section: the wire after a circuit breaker is still L1	Die Leitungen hinter seinen Polen (1 zu 2, 3 zu 4, N zu N') erhalten das Potenzial davor mit dessen Farbe und Querschnitt: die Leitung hinter einem Leitungsschutzschalter ist weiterhin L1	Les fils après ses pôles (1 vers 2, 3 vers 4, N vers N') prennent le potentiel d'avant, avec sa couleur et sa section : le fil après un disjoncteur reste L1	Los hilos después de sus polos (1 a 2, 3 a 4, N a N') toman el potencial anterior, con su color y su sección: el hilo después de un interruptor automático sigue siendo L1
 The wires get the free cores of the cable in order (left to right)	Die Leitungen erhalten der Reihe nach (von links nach rechts) die freien Adern des Kabels	Les fils reçoivent dans l'ordre (de gauche à droite) les âmes libres du câble	Los hilos reciben en orden (de izquierda a derecha) los núcleos libres del cable
 The wires of the connection take these values again	Die Verbindungsstücke übernehmen diese Werte erneut	Les fils de la liaison reprennent ces valeurs	Los cables de la conexión vuelven a tomar estos valores
+The workspace file holds no workspace	Die Arbeitsbereichsdatei enthält keinen Arbeitsbereich	Le fichier d'espaces de travail ne contient aucun espace de travail	El archivo de espacios de trabajo no contiene ningún espacio de trabajo
+The workspace of the command line could not be opened: {}	Der Arbeitsbereich der Kommandozeile konnte nicht geöffnet werden: {}	L'espace de travail de la ligne de commande n'a pas pu être ouvert : {}	No se pudo abrir el espacio de trabajo de la línea de comandos: {}
 The year of the room is calculated sky patch by sky patch	Das Jahr des Raums wird Himmelsfeld für Himmelsfeld berechnet	L'année de la salle est calculée zone de ciel par zone de ciel	El año de la sala se calcula zona de cielo por zona de cielo
 The year of weather of the plot: read from a weather file (EPW), made up of typical days for its place, or taken away again	Das Wetterjahr des Grundstücks: aus einer Wetterdatei (EPW) gelesen, für seinen Ort aus typischen Tagen zusammengestellt oder wieder entfernt	L'année météorologique du terrain : lue dans un fichier météo (EPW), composée de jours typiques pour son lieu, ou de nouveau retirée	El año meteorológico de la parcela: leído de un archivo meteorológico (EPW), compuesto de días típicos para su lugar, o quitado de nuevo
 Their places, sizes and busbars are set in the Buildings pane.	Ihre Orte, Maße und Schienen werden im Bereich Gebäude eingestellt.	Leurs emplacements, dimensions et barrettes se règlent dans le volet Bâtiments.	Sus lugares, medidas y barras se ajustan en el panel Edificios.
@@ -3956,6 +3976,7 @@ Where the point is in the plant; y: its height above the ground level of the pla
 Where the roof was clicked in the 3D view	Wo in der 3D-Ansicht auf das Dach geklickt wurde	Là où le toit a été cliqué dans la vue 3D	Donde se hizo clic en la cubierta en la vista 3D
 Where the structure of the device comes from: aspects equal to the structure around the symbol are inherited and follow when it moves into or out of a structure box; other aspects are the device's own and stay.	Woher die Struktur des Betriebsmittels kommt: Aspekte, die der Struktur um das Symbol herum entsprechen, sind geerbt und folgen, wenn es in einen Strukturkasten hinein- oder aus ihm herausbewegt wird; andere Aspekte gehören dem Betriebsmittel selbst und bleiben.	Origine de la structure de l'appareil : les aspects égaux à la structure autour du symbole sont hérités et suivent lorsqu'il entre dans un cadre de structure ou en sort ; les autres aspects sont propres à l'appareil et restent.	De dónde viene la estructura del dispositivo: los aspectos iguales a la estructura alrededor del símbolo se heredan y cambian cuando entra en un recuadro de estructura o sale de él; los demás aspectos son propios del dispositivo y se mantienen.
 Where the wire starts and ends: a connection point from the part data, one generated from the function template, or the device centre if no connection point matches	Wo die Verbindung beginnt und endet: ein Anschluss aus den Artikeldaten, ein aus der Funktionsschablone erzeugter oder die Gerätemitte, wenn kein Anschluss passt	Où le fil commence et se termine : un point de connexion des données de l'article, un point généré à partir du modèle de fonctions ou le centre de l'appareil si aucun point ne correspond	Dónde empieza y termina el cable: un punto de conexión de los datos del artículo, uno generado a partir de la plantilla de funciones o el centro del equipo si no coincide ningún punto
+Whether the columns start again on every page or continue over the pages of the project or of the same structure	Ob die Spalten auf jeder Seite neu beginnen oder über die Seiten des Projekts oder derselben Struktur weiterzählen	Si les colonnes recommencent à chaque page ou se poursuivent sur les pages du projet ou de la même structure	Si las columnas empiezan de nuevo en cada página o continúan por las páginas del proyecto o de la misma estructura
 Which columns of the file hold the device tag, the ID and the fields, and what happens to devices the file no longer names	Welche Spalten der Datei Betriebsmittelkennzeichen, ID und Felder enthalten und was mit Betriebsmitteln geschieht, die die Datei nicht mehr nennt	Quelles colonnes du fichier contiennent le repère d'appareil, l'ID et les champs, et ce qu'il advient des appareils que le fichier ne nomme plus	Qué columnas del archivo contienen la designación de dispositivo, el ID y los campos, y qué ocurre con los dispositivos que el archivo ya no nombra
 While a tool waits for a point: type it in mm as x y from the base point, @dx dy or @length<angle from the last point, or !x y on the page; it acts like a click	Während ein Werkzeug auf einen Punkt wartet: in mm als x y vom Basispunkt, @dx dy oder @Länge<Winkel vom letzten Punkt oder !x y auf der Seite eingeben; wirkt wie ein Klick	Pendant qu'un outil attend un point : saisissez-le en mm, x y depuis le point de base, @dx dy ou @longueur<angle depuis le dernier point, ou !x y sur la page ; agit comme un clic	Mientras una herramienta espera un punto: escríbalo en mm como x y desde el punto base, @dx dy o @longitud<ángulo desde el último punto, o !x y en la página; actúa como un clic
 Who created the project on the project server and when; not the drawing author below	Wer das Projekt wann auf dem Projektserver angelegt hat; nicht der Ersteller der Zeichnung unten	Qui a créé le projet sur le serveur de projets et quand ; pas l'auteur du dessin ci-dessous	Quién creó el proyecto en el servidor de proyectos y cuándo; no el autor del dibujo de abajo
@@ -4031,12 +4052,15 @@ Workbench	Werkbank	Établi	Banco de trabajo
 Working	In Betrieb	En service	En funcionamiento
 Working plane with it in half of the hours	Nutzebene, die sie in der Hälfte der Stunden hat	Plan utile qui l'a pendant la moitié des heures	Plano de trabajo que la tiene en la mitad de las horas
 Workspaces	Arbeitsbereiche	Espaces de travail	Espacios de trabajo
+Workspaces (JSON)	Arbeitsbereiche (JSON)	Espaces de travail (JSON)	Espacios de trabajo (JSON)
 Workspaces for the schematic, the panel layout, the wiring and mounting assistants, the review and the pre-planning.	Arbeitsbereiche für den Schaltplan, den Schaltschrankaufbau, die Verdrahtungs- und Montageassistenten, die Kommentierung und die Vorplanung.	Espaces de travail pour le schéma, l'implantation d'armoire, les assistants de câblage et de montage, la révision et la préplanification.	Espacios de trabajo para el esquema, el diseño del armario, los asistentes de cableado y montaje, la revisión y la preplanificación.
+Workspaces imported: {}	Arbeitsbereiche importiert: {}	Espaces de travail importés : {}	Espacios de trabajo importados: {}
 Wrap width (mm)	Umbruchbreite (mm)	Largeur de retour à la ligne (mm)	Ancho de ajuste (mm)
 Write cable lengths	Kabellängen schreiben	Écrire les longueurs de câble	Escribir longitudes de cable
 Write the file for the other system; later imports detect conflicts against this export	Datei für das andere System schreiben; spätere Importe erkennen Konflikte gegenüber diesem Export	Écrire le fichier pour l'autre système ; les importations ultérieures détectent les conflits par rapport à cet export	Escribir el archivo para el otro sistema; las importaciones posteriores detectan conflictos respecto a esta exportación
 Writes the lengths of the cables of the circuits (of their 3D routes, estimated where not routed yet) into the cable list	Schreibt die Längen der Kabel der Stromkreise (ihrer 3D-Wege, geschätzt, wo noch nicht verlegt) in die Kabelliste	Écrit les longueurs des câbles des circuits (de leurs tracés 3D, estimées là où ils ne sont pas encore tracés) dans la liste des câbles	Escribe las longitudes de los cables de los circuitos (de sus recorridos 3D, estimadas donde aún no están trazados) en la lista de cables
 Writes the program into the project; a running simulation starts at rest with it	Schreibt das Programm ins Projekt; eine laufende Simulation beginnt damit wieder im Ruhezustand	Écrit le programme dans le projet ; une simulation en cours repart du repos avec lui	Escribe el programa en el proyecto; una simulación en curso vuelve a empezar en reposo con él
+Writes the saved workspaces to a file for another computer	Schreibt die gespeicherten Arbeitsbereiche in eine Datei für einen anderen Computer	Écrit les espaces de travail enregistrés dans un fichier pour un autre ordinateur	Escribe los espacios de trabajo guardados en un archivo para otro equipo
 Writing…	Schreibt…	Rédaction…	Escribiendo…
 X from the column of the page path	X aus der Spalte des Seitenpfads	X depuis la colonne du chemin de page	X de la columna de la ruta de página
 X {}  Y {} mm · {}	X {}  Y {} mm · {}	X {}  Y {} mm · {}	X {}  Y {} mm · {}
@@ -4079,6 +4103,7 @@ computed	berechnet	calculé	calculado
 connection point	Anschluss	point de connexion	punto de conexión
 connection point (generated)	Anschluss (erzeugt)	point de connexion (généré)	punto de conexión (generado)
 current	aktuell	à jour	actual
+description	Beschreibung	description	descripción
 device centre	Gerätemitte	centre de l'appareil	centro del equipo
 different: taking over replaces it	verschieden: Übernehmen ersetzt es	différent : la reprise le remplace	diferente: adoptar lo reemplaza
 e.g. 1.5 mm²	z. B. 1,5 mm²	p. ex. 1,5 mm²	p. ej. 1,5 mm²

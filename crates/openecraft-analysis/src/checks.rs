@@ -175,7 +175,7 @@ pub fn run_builtin(prj: &Project, an: &Analysis) -> Vec<Issue> {
             i
         })
     });
-    let mut issues = openecraft_core::checks::apply_settings(prj, found.collect());
+    let mut issues = openecraft_core::checks::apply_settings(prj, openecraft_core::frame::with_column_offsets(prj, || found.collect()));
     issues.sort_by_key(|i| i.severity);
     issues
 }

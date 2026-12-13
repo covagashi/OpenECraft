@@ -294,6 +294,7 @@ Circuit breaker 3-pole QF (GB)	Effektbrytare 3-polig QF (GB)
 Circuit breaker 3-pole QF (GOST)	Effektbrytare 3-polig QF (GOST)
 Circuit breaker 3-pole, thermal-magnetic	Effektbrytare 3-polig, termisk-magnetisk
 Circuit breaker 4-pole	Effektbrytare 4-polig
+Circuit breaker 4-pole, thermal-magnetic	Effektbrytare 4-polig, termisk-magnetisk
 Circuit breakers, fuses, disconnectors and overload relays	Dvärgbrytare, säkringar, frånskiljare och överlastreläer
 Circuit diagrams	Kretsscheman
 Circuits, protective devices, switches and terminals labelled	Kretsar, skyddsanordningar, brytare och plintar märkta
@@ -522,6 +523,8 @@ Disconnector 3-pole DS (JIS)	Frånskiljare 3-polig DS (JIS)
 Disconnector 3-pole QS (GB)	Frånskiljare 3-polig QS (GB)
 Disconnector 3-pole QS (GOST)	Frånskiljare 3-polig QS (GOST)
 Disconnector 3-pole, lockable	Frånskiljare 3-polig, låsbar
+Disconnector 4-pole	Frånskiljare 4-polig
+Disconnector 4-pole, lockable	Frånskiljare 4-polig, låsbar
 Displacement	Deplacement
 Distribution board	Fördelningscentral
 Distribution board (IEC 61439)	Fördelningscentral (IEC 61439)
@@ -686,6 +689,7 @@ Filter fan with outlet filter	Filterfläkt med utloppsfilter
 Filter rating	Filterfinhet
 Fire barriers and protection against thermal effects	Brandavskiljningar och skydd mot termisk påverkan
 Firmware version	Firmwareversion
+First column of the page (continues over the project or the structure)	Sidans första kolumn (fortsätter över projektet eller strukturen)
 First end only	Endast första änden
 First floor	Våning 1
 Fitting	Koppling
@@ -993,6 +997,7 @@ LED	LED
 Labeling scheme (default: the scheme selected in the project)	Märkningsschema (standard: det schema som valts i projektet)
 Lamp voltage	Lampspänning
 Languages and dictionary	Språk och ordlista
+Last column of the page	Sidans sista kolumn
 Last edited by	Senast redigerad av
 Last inspection	Senaste besiktning
 Last revision	Senaste revision
@@ -1073,6 +1078,7 @@ Main switch	Huvudbrytare
 Main switch 1-pole	Huvudbrytare 1-polig
 Main switch 2-pole	Huvudbrytare 2-polig
 Main switch 3-pole	Huvudbrytare 3-polig
+Main switch 4-pole	Huvudbrytare 4-polig
 Main switchboard	Huvudställverk
 Mains	Nät
 Mains and delta contactor	Nät- och triangelkontaktor
@@ -1302,6 +1308,7 @@ Nothing required	Inget krävs
 Number of NC contacts	Antal brytande kontakter
 Number of NO contacts	Antal slutande kontakter
 Number of changeover contacts	Antal växlande kontakter
+Number of columns of the plot frame	Antal kolumner i ritningsramen
 Number of cores	Antal ledare
 Number of devices	Antal apparater
 Number of functions	Antal funktioner
@@ -1310,6 +1317,7 @@ Number of pages	Antal sidor
 Number of parts	Antal artiklar
 Number of phases	Antal faser
 Number of poles	Poltal
+Number of rows of the plot frame	Antal rader i ritningsramen
 Number of sheets	Antal blad
 Number of switch positions	Antal kopplingslägen
 Number of symbols	Antal symboler
@@ -1364,6 +1372,8 @@ Outputs to	Utgångar till
 Outside	Utanför
 Outside of wall {}	Utsidan av vägg {}
 Outside wall	Yttervägg
+Over the project	Över projektet
+Over the structure: {}	Över strukturen: {}
 Overcast sky	Mulen himmel
 Overload aux contact NC	Överlast hjälpkontakt brytande
 Overload auxiliary contact	Hjälpkontakt överlastskydd
@@ -1455,6 +1465,8 @@ Panel layout in 3D (glTF)	Skåplayout i 3D (glTF)
 Panel layout in 3D for FreeCAD (macro)	Skåplayout i 3D för FreeCAD (makro)
 Panel layout settings	Inställningar för skåplayout
 Panel legend	Teckenförklaring för skåp
+Paper format of the plot frame	Ritningsramens pappersformat
+Paper format, orientation and size of the plot frame	Ritningsramens pappersformat, orientering och storlek
 Paper size	Pappersformat
 Parallel to the roof on roof hooks	Parallellt med taket på takkrokar
 Parking garage	Parkeringsgarage
@@ -1505,6 +1517,7 @@ Plant structure after IEC 81346 (functions and locations), page sections, single
 Plastic	Plast
 Plastic enclosure	Plastkapsling
 Plate {}	Plåt {}
+Plot frame of the page	Sidans ritningsram
 Plot frame {} comes from standard {}, further down the list than {}	Ritningsramen {} kommer från standarden {}, längre ner i listan än {}
 Plug connectors with their parts: a sensor on M12 and a valve on M8, a fan and its thermostat on GX16 and GX12 aviation connectors, a buzzer on a D-sub 9 and an operator panel on a ribbon cable between two IDC sockets; the plugs window shows the pin-out of each plug on its mating faces with the wire and core colours.	Kontaktdon med sina artiklar: en givare på M12 och en ventil på M8, en fläkt och dess termostat på GX16- och GX12-kontakter, en summer på en D-sub 9 och en manöverpanel på en flatkabel mellan två IDC-hylsor; kontaktfönstret visar stiftbeläggningen för varje kontakt på dess anslutningssidor med ledarnas färger.
 Plug data of {} without pins	Kontaktdonsdata för {} utan stift
@@ -1721,6 +1734,10 @@ Report form	Rapportformulär
 Report kind	Rapporttyp
 Report pages	Rapportsidor
 Report {} is not available: the plugin that provides it is not loaded	Rapporten {} är inte tillgänglig: insticksprogrammet som tillhandahåller den är inte inläst
+Residual current circuit breaker 1-pole + N (RCBO)	Personskyddsautomat 1-polig + N (RCBO)
+Residual current circuit breaker 2-pole (RCBO)	Personskyddsautomat 2-polig (RCBO)
+Residual current circuit breaker 3-pole + N (RCBO)	Personskyddsautomat 3-polig + N (RCBO)
+Residual current circuit breaker 4-pole (RCBO)	Personskyddsautomat 4-polig (RCBO)
 Residual current device	Jordfelsbrytare
 Residual current device 1-pole	Jordfelsbrytare 1-polig
 Residual current device 2-pole	Jordfelsbrytare 2-polig
@@ -1956,6 +1973,7 @@ Star	Stjärna
 Star contactor	Stjärnkontaktor
 Star time	Tid i stjärnkoppling
 Start / stop circuit with a relay: coil and contacts form one device with cross references and contact image, terminal strip, wire numbers, terminal diagram and connection list.	Start-/stoppkrets med ett relä: spole och kontakter bildar en apparat med korsreferenser och kontaktbild, plint, ledningsnummer, plintschema och förbindningslista.
+Start again on every page	Börja om på varje sida
 Start date	Startdatum
 Starting current ratio	Startströmsförhållande
 Starting torque	Startmoment
@@ -2027,10 +2045,16 @@ Switch, 1-pole (installation)	Strömställare, 1-polig (installation)
 Switch-disconnector (single-line)	Lastfrånskiljare (enlinje)
 Switch-disconnector 1-pole	Lastfrånskiljare 1-polig
 Switch-disconnector 1-pole, automatic tripping	Lastfrånskiljare 1-polig, automatisk utlösning
+Switch-disconnector 1-pole, rotary operated	Lastfrånskiljare 1-polig, vridmanövrerad
 Switch-disconnector 2-pole	Lastfrånskiljare 2-polig
 Switch-disconnector 2-pole, automatic tripping	Lastfrånskiljare 2-polig, automatisk utlösning
+Switch-disconnector 2-pole, rotary operated	Lastfrånskiljare 2-polig, vridmanövrerad
 Switch-disconnector 3-pole	Lastfrånskiljare 3-polig
 Switch-disconnector 3-pole, automatic tripping	Lastfrånskiljare 3-polig, automatisk utlösning
+Switch-disconnector 3-pole, rotary operated	Lastfrånskiljare 3-polig, vridmanövrerad
+Switch-disconnector 4-pole	Lastfrånskiljare 4-polig
+Switch-disconnector 4-pole, automatic tripping	Lastfrånskiljare 4-polig, automatisk utlösning
+Switch-disconnector 4-pole, rotary operated	Lastfrånskiljare 4-polig, vridmanövrerad
 Switches / Sensors	Brytare / givare
 Switches, pushbuttons	Brytare, tryckknappar
 Switching frequency	Kopplingsfrekvens
@@ -2261,7 +2285,6 @@ Tonne	Ton
 Total length (m)	Total längd (m)
 Total length (mm)	Total längd (mm)
 Total price	Totalpris
-Total weight	Total vikt
 Touch sensor, 2-wire	Beröringsgivare, 2-tråds
 Touch sensor, 3-wire	Beröringsgivare, 3-tråds
 Trade	Fackområde

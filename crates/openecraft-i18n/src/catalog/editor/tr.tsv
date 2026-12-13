@@ -174,6 +174,7 @@ Adds new parts and updates existing ones in the local parts database	Yerel parç
 Adds parts that only exist in the project to the database	Yalnızca projede bulunan parçaları veritabanına ekler
 Adds the identifiers used on pages and in device tags	Sayfalarda ve cihaz etiketlerinde kullanılan tanımlayıcıları ekler
 Adds the project files and archives of a folder and its subfolders	Bir klasörün ve alt klasörlerinin proje dosyalarını ve arşivlerini ekler
+Adds the workspaces of a file exported on this or another computer; a name in use gets a number	Bu veya başka bir bilgisayarda dışa aktarılan bir dosyanın çalışma alanlarını ekler; kullanılan bir ad numara alır
 Adds up the prices per currency in the total row below the last row of the report	Fiyatları para birimine göre raporun son satırının altındaki toplam satırında toplar
 Adds user defined properties, function definitions and schemes of a property library file	Bir özellik kütüphanesi dosyasının kullanıcı tanımlı özelliklerini, fonksiyon tanımlarını ve şemalarını ekler
 Affected pages ({})	Etkilenen sayfalar ({})
@@ -348,6 +349,7 @@ Boundary	Sınır
 Boxes	Kutular
 Breaking capacity against the short-circuit current at each protective device of the mains, disconnection at the lowest fault current at the end of its circuit, short-circuit withstand of the cables and selectivity with the device upstream.	Şebekenin her koruma cihazında kısa devre akımına karşı kesme kapasitesi, devresinin sonundaki en düşük arıza akımında açma, kabloların kısa devre dayanımı ve üst kademedeki cihazla seçicilik.
 Bridge: four wires; the connection comes in at one side and goes to the three others, the opposite side first	Köprü: dört tel; bağlantı bir taraftan gelir ve diğer üçüne gider, önce karşı tarafa
+Bring to front	Öne getir
 Brings the windows of the panes onto the monitor of the main window (after a monitor was disconnected)	Panel pencerelerini ana pencerenin monitörüne getirir (bir monitörün bağlantısı kesildikten sonra)
 Build {}	Derleme {}
 Building {} added with a level at ground level	{} binası zemin seviyesinde bir katla eklendi
@@ -546,6 +548,7 @@ Colours	Renkler
 Column	Sütun
 Column / row strips	Sütun / satır şeritleri
 Column labels	Sütun yazıları
+Column numbering	Sütun numaralandırması
 Column {}  Row {}	Sütun {}  Satır {}
 Columns	Sütunlar
 Columns / rows	Sütunlar / satırlar
@@ -613,6 +616,7 @@ Copies	Kopya sayısı
 Copies function texts between both representations where one is empty	Birinin boş olduğu yerlerde fonksiyon metinlerini iki gösterim arasında kopyalar
 Copies in rows and columns	Satır ve sütunlar halinde kopyalar
 Copies the report pages as fixed pages into another project file; pages output from this project before are replaced	Rapor sayfalarını sabit sayfalar olarak başka bir proje dosyasına kopyalar; bu projeden daha önce çıktısı alınan sayfalar değiştirilir
+Copies the saved workspaces, describes them, exports them one by one or puts a built-in workspace in their place	Kaydedilen çalışma alanlarını kopyalar, açıklar, tek tek dışa aktarır veya yerlerine yerleşik bir çalışma alanı koyar
 Copies the selected projects into a folder, each stored as its original	Seçili projeleri bir klasöre kopyalar, her biri orijinali gibi saklanır
 Copies the selection of the page, or the current page without one, into another open project with new ids, drawn in that project's standard; the selection goes onto the page shown in the other project's window (a schematic, overview or graphics page), where it was on its own page; a page can also be dragged from the page list onto the window of the other project. Needs a second project in a window of its own (View › Windows › Open project in new window…)	Sayfanın seçimini, seçim yoksa geçerli sayfayı, yeni kimliklerle başka bir açık projeye o projenin standardında çizerek kopyalar; seçim, diğer projenin penceresinde gösterilen sayfaya (şema, genel bakış veya grafik sayfası) kendi sayfasındaki yerine konur; bir sayfa, sayfa listesinden diğer projenin penceresine de sürüklenebilir. Kendi penceresinde açık ikinci bir proje gerektirir (Görünüm › Pencereler › Projeyi yeni pencerede aç…)
 Copies the selection several times; devices get new tags, terminals new numbers.	Seçimi birkaç kez kopyalar; cihazlar yeni etiketler, klemensler yeni numaralar alır.
@@ -626,6 +630,7 @@ Copy of	Şunun kopyası
 Copy project	Projeyi kopyala
 Copy project…	Projeyi kopyala…
 Copy selected…	Seçilenleri kopyala…
+Copy this workspace	Bu çalışma alanını kopyala
 Copy to project	Projeye kopyala
 Copying failed: {}	Kopyalama başarısız oldu: {}
 Copy…	Kopyala…
@@ -634,6 +639,8 @@ Core labels placed by hand	Damar etiketleri elle yerleştirildi
 Cores 1, 2, 3 … for the wires crossed, plus GNYE	Kesişen teller için 1, 2, 3 … damarları, artı GNYE
 Corner: two wires at a right angle; with Auto-connect on, connection points facing its arms are wired to it	Köşe: dik açılı iki tel; otomatik bağlama açıkken kollarına bakan bağlantı noktaları ona bağlanır
 Correct the element in its field, or switch to the Text tab to drop it.	Öğeyi alanında düzeltin veya atmak için Metin sekmesine geçin.
+Counted as 0 kg, no part: {}	0 kg sayıldı, parçası yok: {}
+Counted as 0 kg, no weight: {}	0 kg sayıldı, ağırlığı yok: {}
 Counter-clockwise, e.g. 90 for texts running upwards	Saat yönünün tersine, ör. yukarı doğru giden metinler için 90
 Cover sheet, overview, graphics, report, mounting layout or a page template	Kapak sayfası, genel bakış, grafik, rapor, montaj yerleşimi veya bir sayfa şablonu
 Covers	Kapsar
@@ -887,6 +894,8 @@ Drawing area {} x {} mm, column width {} mm	Çizim alanı {} x {} mm, sütun gen
 Drawing as new page	Yeni sayfa olarak çizim
 Drawn as a connection dot; the routing stays	Bağlantı noktası olarak çizilir; yönlendirme kalır
 Drawn form	Çizilmiş form
+Draws the selected symbols, texts, pictures and shapes over the others of their kind	Seçili sembolleri, metinleri, resimleri ve şekilleri kendi türündeki diğerlerinin üzerine çizer
+Draws the selected symbols, texts, pictures and shapes under the others of their kind	Seçili sembolleri, metinleri, resimleri ve şekilleri kendi türündeki diğerlerinin altına çizer
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	Tablo yerine şeridi klemensleri ve köprüleriyle, kabloları damarlarıyla veya bakır baraları atölye için çizer; formun sütunları kullanılmaz
 Draws the symbol larger or smaller; its texts keep their size and connected wires follow	Sembolü daha büyük veya küçük çizer; metinleri boyutunu korur ve bağlı teller onu izler
 Drilling list (CSV)	Delik listesi (CSV)
@@ -948,6 +957,7 @@ Emergency unit	Acil durum ünitesi
 Enclosure system	Pano sistemi
 Enclosure {} added	Pano {} eklendi
 Enclosure {} added in room {}	Pano {} {} odasına eklendi
+Enclosure {} kg, mounted parts {} kg	Pano {} kg, monte edilen parçalar {} kg
 Enclosures (+CAB1), devices (-M1) and machine locations (+M1) at the nodes	Düğümlerdeki panolar (+CAB1), cihazlar (-M1) ve makine konumları (+M1)
 Enclosures and rooms	Muhafazalar ve odalar
 Enclosures, devices to place and placed devices	Kabinler, yerleştirilecek ve yerleştirilmiş cihazlar
@@ -1000,6 +1010,8 @@ Export marking (Excel)…	Etiketlemeyi dışa aktar (Excel)…
 Export settings…	Ayarları dışa aktar…
 Export symbol table (CSV)…	Sembol tablosunu dışa aktar (CSV)…
 Export the messages as CSV	Mesajları CSV olarak dışa aktar
+Export this workspace	Bu çalışma alanını dışa aktar
+Export workspaces…	Çalışma alanlarını dışa aktar…
 Exported {}	{} dışa aktarıldı
 Exporting {}	{} dışa aktarılıyor
 Export…	Dışa aktar…
@@ -1271,6 +1283,7 @@ Import project of another program…	Başka bir programın projesini içe aktar�
 Import settings…	Ayarları içe aktar…
 Import symbol library…	Sembol kütüphanesini içe aktar…
 Import symbol table…	Sembol tablosunu içe aktar…
+Import workspaces…	Çalışma alanlarını içe aktar…
 Imported	İçe aktarılan
 Imported {}	{} içe aktarıldı
 Imported {} entries of the property library	Özellik kütüphanesinin {} girişi içe aktarıldı
@@ -1511,6 +1524,8 @@ Makes a year up for the place of the plot of clear, partly cloudy and overcast d
 Makes the current page content of the option	Geçerli sayfayı seçeneğin içeriği yapar
 Makes the text of the user interface lighter in the dark theme and darker in the light theme	Arayüz metnini koyu temada daha açık, açık temada daha koyu yapar
 Manage plugins	Eklentileri yönet
+Manage workspaces	Çalışma alanlarını yönet
+Manage workspaces…	Çalışma alanlarını yönet…
 Management	Yönetim
 Manufacturer's coordination tables	Üreticinin koordinasyon tabloları
 Mark as mounted	Monte edildi olarak işaretle
@@ -1621,7 +1636,6 @@ NC data of this face (DWG)	Bu yüzeyin NC verileri (DWG)
 NC data of this face (DXF)	Bu yüzeyin NC verileri (DXF)
 Nailboard (SVG)…	Çivili tahta (SVG)…
 Name and cross reference	Ad ve çapraz referans
-Name of the copy	Kopyanın adı
 Name on the server	Sunucudaki ad
 Name the inspector in the report data first.	Önce rapor verilerinde denetçiyi belirtin.
 Name, parameters, formulas and page conditions of the project as a template	Projenin şablon olarak adı, parametreleri, formülleri ve sayfa koşulları
@@ -1935,6 +1949,9 @@ Outputs	Çıkışlar
 Outside the plot boundary: {}	Arsa sınırının dışında: {}
 Overall dimensions	Toplam ölçüler
 Overhang	Taşma
+Overwrite	Üzerine yaz
+Overwrite from the template: the panes of the built-in workspace at their default places	Şablondan üzerine yaz: yerleşik çalışma alanının bölmeleri varsayılan yerlerinde
+Overwrite the workspace {} with the panes of the built-in workspace {}?	{} çalışma alanının üzerine yerleşik {} çalışma alanının bölmeleri yazılsın mı?
 Own colour	Özel renk
 Own drawn form	Kendi çizilmiş form
 Own groups	Kendi gruplar
@@ -2537,6 +2554,7 @@ Selective up to (kA)	Seçicilik sınırı (kA)
 Selectivity and back-up protection of device pairs as tested by the manufacturer, by part number. They replace the estimate from the time-current curves.	Üretici tarafından test edildiği şekliyle cihaz çiftlerinin seçicilik ve yedek koruması, parça numarasına göre. Bunlar zaman-akım eğrilerinden yapılan tahminin yerini alır.
 Semicolon	Noktalı virgül
 Send	Gönder
+Send to back	Arkaya gönder
 Separator	Ayırıcı
 Separator text	Ayırıcı metin
 Server URL	Sunucu URL'si
@@ -3049,6 +3067,8 @@ The wire tool routes around symbols and other wires	Tel aracı sembollerin ve di
 The wires after its poles (1 to 2, 3 to 4, N to N') take the potential before them, with its colour and cross-section: the wire after a circuit breaker is still L1	Kutuplarından sonraki teller (1 ile 2, 3 ile 4, N ile N') önlerindeki potansiyeli rengi ve kesitiyle alır: devre kesiciden sonraki tel yine L1 olur
 The wires get the free cores of the cable in order (left to right)	Teller kablonun boş damarlarını sırayla (soldan sağa) alır
 The wires of the connection take these values again	Bağlantının telleri bu değerleri yeniden alır
+The workspace file holds no workspace	Çalışma alanı dosyasında çalışma alanı yok
+The workspace of the command line could not be opened: {}	Komut satırının çalışma alanı açılamadı: {}
 The year of the room is calculated sky patch by sky patch	Odanın yılı gökyüzü parçası parçası hesaplanır
 The year of weather of the plot: read from a weather file (EPW), made up of typical days for its place, or taken away again	Arsanın hava durumu yılı: bir hava durumu dosyasından (EPW) okunur, yeri için tipik günlerden oluşturulur veya yeniden kaldırılır
 Their places, sizes and busbars are set in the Buildings pane.	Yerleri, ölçüleri ve baraları Binalar bölmesinde ayarlanır.
@@ -3242,6 +3262,7 @@ Where the point is in the plant; y: its height above the ground level of the pla
 Where the roof was clicked in the 3D view	3B görünümde çatıya tıklanan yer
 Where the structure of the device comes from: aspects equal to the structure around the symbol are inherited and follow when it moves into or out of a structure box; other aspects are the device's own and stay.	Cihazın yapısının kaynağı: sembolün çevresindeki yapıya eşit olan yönler devralınır ve sembol bir yapı kutusuna girdiğinde veya çıktığında değişir; diğer yönler cihazın kendisine aittir ve korunur.
 Where the wire starts and ends: a connection point from the part data, one generated from the function template, or the device centre if no connection point matches	Telin başladığı ve bittiği yer: parça verilerinden bir bağlantı noktası, fonksiyon şablonundan oluşturulan bir nokta veya eşleşen bağlantı noktası yoksa cihaz merkezi
+Whether the columns start again on every page or continue over the pages of the project or of the same structure	Sütunların her sayfada yeniden mi başladığı yoksa projenin veya aynı yapının sayfaları boyunca mı devam ettiği
 While a tool waits for a point: type it in mm as x y from the base point, @dx dy or @length<angle from the last point, or !x y on the page; it acts like a click	Bir araç nokta beklerken: mm cinsinden temel noktadan x y, son noktadan @dx dy veya @uzunluk<açı ya da sayfada !x y yazın; tıklama gibi davranır
 Who created the project on the project server and when; not the drawing author below	Projeyi proje sunucusunda kimin ne zaman oluşturduğu; aşağıdaki çizim yazarı değildir
 Whole building	Tüm bina
@@ -3306,10 +3327,13 @@ Workbench	Tezgâh
 Working	Çalışıyor
 Working plane with it in half of the hours	Saatlerin yarısında buna sahip çalışma düzlemi
 Workspaces	Çalışma alanları
+Workspaces (JSON)	Çalışma alanları (JSON)
 Workspaces for the schematic, the panel layout, the wiring and mounting assistants, the review and the pre-planning.	Şema, pano yerleşimi, kablolama ve montaj asistanları, inceleme ve ön planlama için çalışma alanları.
+Workspaces imported: {}	İçe aktarılan çalışma alanları: {}
 Wrap width (mm)	Kaydırma genişliği (mm)
 Write the file for the other system; later imports detect conflicts against this export	Diğer sistem için dosyayı yaz; sonraki içe aktarımlar bu dışa aktarıma göre çakışmaları algılar
 Writes the program into the project; a running simulation starts at rest with it	Programı projeye yazar; çalışan bir simülasyon bu programla durağan durumda yeniden başlar
+Writes the saved workspaces to a file for another computer	Kaydedilen çalışma alanlarını başka bir bilgisayar için bir dosyaya yazar
 Writing…	Yazıyor…
 X {}  Y {} mm · {}	X {}  Y {} mm · {}
 YYYY-MM-DD	YYYY-AA-GG
@@ -3342,6 +3366,7 @@ computed	hesaplanan
 connection point	bağlantı noktası
 connection point (generated)	bağlantı noktası (oluşturulan)
 current	güncel
+description	açıklama
 device centre	cihaz merkezi
 different: taking over replaces it	farklı: aktarmak onu değiştirir
 e.g. 1.5 mm²	ör. 1,5 mm²

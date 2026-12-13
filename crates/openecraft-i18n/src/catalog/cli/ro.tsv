@@ -1,6 +1,7 @@
 # English<TAB>Română – the command line and MCP server (texts without a line are shown in English). Sorted by the English text: cargo run -p openecraft-i18n --example tidy
 (MCP server only)	(doar serverul MCP)
 A merge, rebase or cherry-pick is under way: abort it first (git merge --abort, git rebase --abort or git cherry-pick --abort), then run resolve_client_clash	O îmbinare, un rebase sau un cherry-pick este în curs: anulați-l mai întâi (git merge --abort, git rebase --abort sau git cherry-pick --abort), apoi rulați resolve_client_clash
+A name in use: refuse (default, nothing is imported) or rename (the next free name, Name (2))	Un nume folosit: refuse (implicit, nu se importă nimic) sau rename (următorul nume liber, Nume (2))
 A name is given to the copy of one project only	Un nume se dă doar copiei unui singur proiect
 A save of the project was stopped: the next open finishes it, check the files after that	O salvare a proiectului a fost întreruptă: următoarea deschidere o termină, verificați fișierele după aceea
 A squash merge, a revert or files not merged yet are under way: undo it first (git reset --merge, or git revert --abort), then run resolve_client_clash	O îmbinare squash, un revert sau fișiere încă neîmbinate sunt în curs: anulați-le mai întâi (git reset --merge sau git revert --abort), apoi rulați resolve_client_clash
@@ -9,6 +10,7 @@ Access token for changes	Token de acces pentru modificări
 Access token of a Vault session or an Autodesk account instead of user and password	Tokenul de acces al unei sesiuni Vault sau al unui cont Autodesk în locul utilizatorului și parolei
 Address of the Vault server, e.g. https://vault.example.com	Adresa serverului Vault, de ex. https://vault.example.com
 Adds the definitions and schemes of a property library file to the project	Adaugă în proiect definițiile și schemele unui fișier de bibliotecă de proprietăți
+Adds the workspaces of another workspace file to a workspace file (created if missing)	Adaugă spațiile de lucru dintr-un alt fișier de spații de lucru la un fișier de spații de lucru (creat dacă lipsește)
 Agree that a project of an older file format is written over in the current one; the original is kept beside it	Acceptați ca un proiect cu un format de fișier mai vechi să fie suprascris în cel actual; originalul se păstrează alături
 Agree to write over a project of an older file format at path; the original is kept beside it	Acceptați suprascrierea unui proiect cu un format de fișier mai vechi la path; originalul se păstrează alături
 All project files of a folder	Toate fișierele de proiect ale unui folder
@@ -24,6 +26,7 @@ Archive file (.oecz)	Fișier arhivă (.oecz)
 Author of comments without one (default: the user name)	Autorul comentariilor fără autor (implicit: numele de utilizator)
 AutomationML file	Fișier AutomationML
 Before a merge of a project folder or split project in git, after git fetch or after a pull that stopped on the client file and was aborted: when the other side took the client number of this working copy too (two copies that took it before either pushed), this copy takes a new number and renumbers its objects that were not pushed (that the merge base with the revision given does not have: objects pushed only to another branch are renumbered too), with every reference to them; commit the changed files, then merge (git pull --no-rebase: a rebase replays the commits from before the renumbering)	Înainte de o îmbinare a unui dosar de proiect sau a unui proiect divizat în git, după git fetch sau după un pull oprit la fișierul de client și anulat: dacă cealaltă parte a luat și ea numărul de client al acestei copii de lucru (două copii care l-au luat înainte ca vreuna să trimită), copia ia un număr nou și renumerotează obiectele netrimise (pe care baza de îmbinare cu revizia dată nu le are: obiectele trimise doar pe altă ramură sunt și ele renumerotate), cu toate referințele la ele; faceți commit fișierelor modificate, apoi îmbinați (git pull --no-rebase: un rebase reia commit-urile de dinainte de renumerotare)
+Built-in workspace: schematic, panel, wiring, mounting, review, preplanning, simulation or lighting	Spațiu de lucru integrat: schematic, panel, wiring, mounting, review, preplanning, simulation sau lighting
 CSV content instead of a file	Conținut CSV în locul unui fișier
 CSV file	Fișier CSV
 CSV or Excel file	Fișier CSV sau Excel
@@ -46,6 +49,7 @@ Connector export instead: erp, pdm, plm, ecad, mcad, procurement, wiring_machine
 Connects to Autodesk Vault (Vault Data API, Vault Professional 2025.2 or newer): signs in with a Vault account or uses an access token, and shows the connection	Se conectează la Autodesk Vault (Vault Data API, Vault Professional 2025.2 sau mai nou): se autentifică cu un cont Vault sau folosește un token de acces și afișează conexiunea
 Convert the archive with convert_project first	Convertiți mai întâi arhiva cu convert_project
 Converts a project to the current file format, or to another way of storing it: project file, split project (a folder for version control) or archive	Convertește un proiect în formatul de fișier curent sau în altă formă de stocare: fișier de proiect, proiect divizat (un dosar pentru controlul versiunilor) sau arhivă
+Copies a workspace of a workspace file under a new name	Copiază un spațiu de lucru dintr-un fișier de spații de lucru sub un nume nou
 Copies pages of another project file into this project with new ids, drawn in this project's standard: symbols, parts, plot frames, title blocks, report schemes and layers of the same name stay this project's; only those it lacks are copied. Pages of the panel layout and of buildings chosen by structure are skipped	Copiază pagini dintr-un alt fișier de proiect în acest proiect, cu ID-uri noi, desenate după standardul acestui proiect: simbolurile, piesele, chenarele, cartușele, schemele de rapoarte și straturile cu același nume rămân cele ale acestui proiect; se copiază doar cele care lipsesc. Paginile amplasării în tablou și ale clădirilor alese după structură sunt omise
 Copies projects into a folder, the whole project or a part of it (scope); without files the open project is copied	Copiază proiecte într-un dosar, întregul proiect sau o parte din el (scope); fără files se copiază proiectul deschis
 Creates a new project (optionally the demo project) and saves it if a path is given	Creează un proiect nou (opțional proiectul demonstrativ) și îl salvează dacă se indică o cale
@@ -67,6 +71,8 @@ Deletes a template of the user from the templates folder (a bundled one of the s
 Deletes a user of the parts server (administrators only)	Șterge un utilizator al serverului de articole (numai administratori)
 Descending order	Ordine descrescătoare
 Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dictionary.csv in the data folder)	Fișier de dicționar în locul celui al dicționarului de sistem (OPENECRAFT_DICTIONARY sau dictionary.csv în folderul de date)
+Description (default: the one the workspace has)	Descriere (implicit: cea a spațiului de lucru)
+Description of the copy (default: the one of the workspace)	Descrierea copiei (implicit: cea a spațiului de lucru)
 Discard unsaved changes of the open project	Renunță la modificările nesalvate ale proiectului deschis
 Downloads a file of a part from the parts server	Descarcă un fișier al unui articol de pe serverul de articole
 Downloads a file version from the vault	Descarcă o versiune de fișier din vault
@@ -113,6 +119,7 @@ Gives a part of the project the light distribution of its manufacturer from an E
 Gives a user or group a role on a manufacturer (scope) of the parts server, with deny takes its rights away, with revoke removes grants (administrators only)	Acordă unui utilizator sau grup un rol pentru un producător (domeniu) al serverului de articole, cu deny îi retrage drepturile, cu revoke elimină atribuiri (numai administratori)
 Gives the plot the year of weather of a weather file (EPW) for the daylight of the rooms over a year (calculate_daylight_year); gives the daylight of the plot as set_weather does	Atribuie terenului anul meteorologic al unui fișier meteo (EPW) pentru lumina naturală a încăperilor pe parcursul unui an (calculate_daylight_year); furnizează lumina naturală a terenului ca set_weather
 Groups to generate, wildcards allowed (-X*, -W1); empty: all	Grupe de generat, caractere joker permise (-X*, -W1); gol: toate
+Hands a workspace of a workspace file to the editor of this computer, which opens it at its next start and keeps it as a saved workspace	Predă un spațiu de lucru dintr-un fișier de spații de lucru editorului de pe acest calculator, care îl deschide la următoarea pornire și îl păstrează ca spațiu de lucru salvat
 History entries kept per part (default: the setting of the server)	Intrări de istoric păstrate pentru fiecare articol (implicit: setarea serverului)
 Id of a file (file_id of vault_browse) that gets a new version	ID-ul unui fișier (file_id din vault_browse) care primește o versiune nouă
 Id of the file version (version_id of vault_browse)	ID-ul versiunii de fișier (version_id din vault_browse)
@@ -145,6 +152,7 @@ Lists the macros of a macro library file with their item number, kind, variants 
 Lists the project templates (the bundled ones and those of the templates folder: --templates / OPENECRAFT_TEMPLATES) with their parameters, formulas and the pages a condition leaves out	Listează șabloanele de proiect (cele integrate și cele din folderul de șabloane: --templates / OPENECRAFT_TEMPLATES) cu parametrii, formulele lor și paginile pe care le omite o condiție
 Lists the schemes of letter codes for device tags (IEC 81346-2 and those of plugins) and the one of the project; with scheme, chooses the one new devices get and the check compares the tags with	Listează schemele de coduri literale pentru identificatorii de dispozitiv (IEC 81346-2 și cele ale pluginurilor) și schema proiectului; cu scheme alege schema pe care o primesc dispozitivele noi și cu care verificarea compară identificatorii
 Lists the users of the parts server (administrators only)	Listează utilizatorii serverului de articole (numai administratori)
+Lists the workspaces of a workspace file with their built-in workspace and description	Listează spațiile de lucru ale unui fișier de spații de lucru cu spațiul de lucru integrat și descrierea lor
 Loaded plugins (built-in and from the plugin folders of --plugins / OPENECRAFT_PLUGINS) with their commands, checks, reports and exports; enables or disables one for this session	Pluginuri încărcate (integrate și din folderele de pluginuri din --plugins / OPENECRAFT_PLUGINS) cu comenzile, verificările, rapoartele și exporturile lor; activează sau dezactivează unul pentru această sesiune
 Local file to put into the vault	Fișierul local de plasat în vault
 Local groups of the user, separated by commas	Grupurile locale ale utilizatorului, separate prin virgule
@@ -164,6 +172,8 @@ Name of the importer (default: chosen by the extension)	Numele importatorului (i
 Name of the knowledge vault (default Vault)	Numele seifului de cunoștințe (implicit Vault)
 Name of the scheme to choose; none = the letters of the symbols, unchecked	Numele schemei de ales; none = literele simbolurilor, fără verificare
 Name of the template (default: its template name, otherwise the project name)	Numele șablonului (implicit: numele său de șablon, altfel numele proiectului)
+Name of the workspace	Numele spațiului de lucru
+Names of the workspaces, separated by commas (default: all)	Numele spațiilor de lucru, separate prin virgule (implicit: toate)
 New accounts wait for the approval of an administrator (true) or sign in at once (false)	Conturile noi așteaptă aprobarea unui administrator (true) sau se conectează imediat (false)
 New file name (save as)	Nume de fișier nou (salvare ca)
 New pages for every value of the group column (default true)	Pagini noi pentru fiecare valoare a coloanei de grupare (implicit true)
@@ -209,6 +219,7 @@ Parameters of the importer as name=value, separated by commas, e.g. fit=true	Par
 Part number to add	Numărul articolului de adăugat
 Part number to remove	Numărul articolului de eliminat
 Part {} has no version {}	Articolul {} nu are versiunea {}
+Pass either steps or a script	Indicați steps sau un script
 Pass files or a folder	Indicați fișiere sau un folder
 Password (needed for new users; empty keeps the current one)	Parolă (necesară pentru utilizatorii noi; goală păstrează parola actuală)
 Password of the Vault user	Parola utilizatorului Vault
@@ -243,6 +254,7 @@ Remove history entries older than this many days; the newest entry of a part sta
 Remove the grants of the user or group (only of this role and scope, if given)	Eliminarea atribuirilor utilizatorului sau grupului (numai pentru acest rol și domeniu, dacă sunt indicate)
 Removes a file from a part on the parts server	Elimină un fișier al unui articol de pe serverul de articole
 Removes a macro, or one of its further variants, from a macro library file	Elimină un macro sau una dintre variantele sale suplimentare dintr-un fișier de bibliotecă de macro-uri
+Removes a workspace from a workspace file	Elimină un spațiu de lucru dintr-un fișier de spații de lucru
 Removes the sign-in with Cloudflare Access saved for the parts server	Elimină autentificarea cu Cloudflare Access salvată pentru serverul de piese
 Replace a template of the same name	Înlocuiește un șablon cu același nume
 Replace the file at path if it exists	Înlocuiește fișierul din path dacă există
@@ -259,6 +271,7 @@ Rights separated by commas: read, edit_parts, delete_parts, edit_catalogs, admin
 Role name	Nume rol
 Role of requests without sign-in; none: sign-in needed for reading	Rolul cererilor fără conectare; none: citirea necesită conectare
 Role: reader, manufacturer, editor, admin or a defined role	Rol: reader, manufacturer, editor, admin sau un rol definit
+Saves a workspace in a workspace file (created if missing): a new one, or one of the file overwritten, in the arrangement of a built-in workspace as its template	Salvează un spațiu de lucru într-un fișier de spații de lucru (creat dacă lipsește): unul nou sau unul din fișier suprascris, în aranjamentul unui spațiu de lucru integrat ca șablon
 Saves items of a page (window macro) or the whole page (page macro) with the project data they use as a macro or a variant of one in a macro library file	Salvează elemente ale unei pagini (macro de fereastră) sau întreaga pagină (macro de pagină), cu datele de proiect pe care le folosesc, ca macro sau ca variantă a unui macro într-un fișier de bibliotecă de macro-uri
 Saves the project as a template in the templates folder, with its parameters, formulas and page conditions; a template of the user with the name of a bundled one takes its place	Salvează proiectul ca șablon în folderul de șabloane, cu parametrii, formulele și condițiile sale de pagină; un șablon al utilizatorului cu numele unuia integrat îi ia locul
 Saves the project to its file or to a new path	Salvează proiectul în fișierul său sau într-o cale nouă
@@ -284,6 +297,7 @@ Start from a project template (list_project_templates: the bundled ones such as 
 Start from a project template: a built-in one (Machine, Distribution board (IEC 61439), Empty (IEC 60204-1)) or a project file	Pornire de la un șablon de proiect: unul integrat (Machine, Distribution board (IEC 61439), Empty (IEC 60204-1)) sau un fișier de proiect
 Start from an example project (names: list_examples)	Pornește de la un proiect exemplu (nume: list_examples)
 Start from the demo project	Pornire de la proiectul demonstrativ
+Step {}: unknown command {}	Pasul {}: comandă necunoscută {}
 Stores a file (datasheet, image, model, macro …) with a part on the parts server	Stochează un fișier (fișă tehnică, imagine, model, macro …) împreună cu un articol pe serverul de articole
 Stores the project's own title blocks, report schemes and plot frames as the company's form library on the parts server (editors)	Salvează cartușele, schemele de rapoarte și chenarele proprii ale proiectului ca bibliotecă de formulare a firmei pe serverul de piese (editori)
 Subproject file (.oec)	Fișier de subproiect (.oec)
@@ -334,6 +348,8 @@ What to write: oec (project file), oecp (split project in a folder of its own) o
 What to write: oec (project file), oecproj (project folder in a folder of its own), oecp (split project in a folder of its own) or oecz (archive); default: by the extension of the output	Ce se scrie: oec (fișier de proiect), oecproj (dosar de proiect într-un dosar propriu), oecp (proiect divizat într-un dosar propriu) sau oecz (arhivă); implicit: după extensia ieșirii
 Who creates the project (Created by)	Cine creează proiectul (Creat de)
 Works out the values of a project template for the given parameters (rated current, setting ranges, parts) without starting a project	Calculează valorile unui șablon de proiect pentru parametrii dați (curent nominal, domenii de reglaj, articole) fără a porni un proiect
+Workspace file (JSON, exported by the editor)	Fișier de spații de lucru (JSON, exportat de editor)
+Workspace file to take the workspaces of	Fișierul de spații de lucru din care se preiau spațiile de lucru
 Writes nothing: lists the files that are not in the canonical form and fails if there are any	Nu scrie nimic: listează fișierele care nu sunt în forma canonică și eșuează dacă există
 Writes the check scheme of the project (checks switched off, message levels) to a file	Scrie schema de verificare a proiectului (verificări dezactivate, niveluri de mesaj) într-un fișier
 Writes the embedded file of a document page	Scrie fișierul încorporat al unei pagini de document
@@ -342,12 +358,14 @@ Writes the project into an archive (.oecz: project, manifest, embedded files, op
 Writes the project's property definitions, function definitions and schemes as a library file	Scrie definițiile de proprietăți, definițiile de funcție și schemele proiectului ca fișier bibliotecă
 Writes the settings of the project (wire numbering, potentials, wire defaults and colours, marking, hose defaults, cross references, check scheme) to a file	Scrie setările proiectului (numerotarea conductoarelor, potențiale, valori implicite și culori ale conductoarelor, marcare, valori implicite ale furtunurilor, referințe încrucișate, schemă de verificare) într-un fișier
 Writes the structure management (aspects, identifiers, codes of the page aspects, page tree, work areas) as a template file	Scrie gestionarea structurii (aspecte, identificatori, coduri ale aspectelor de pagină, arborele paginilor, zone de lucru) ca fișier de șablon
+Writes workspaces of a workspace file to another workspace file	Scrie spații de lucru dintr-un fișier de spații de lucru în alt fișier de spații de lucru
 csv (default) or eplan_xml	csv (implicit) sau eplan_xml
 erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad or freecad	erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad sau freecad
 erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad, freecad or exchange	erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad, freecad sau exchange
 git {} failed: {}	git {} a eșuat: {}
 mcp --attach needs the address and the token of the editor (AI assistant settings): --attach <url> --token <token> or OPENECRAFT_EDITOR_URL and OPENECRAFT_EDITOR_TOKEN	mcp --attach are nevoie de adresa și tokenul editorului (setările asistentului IA): --attach <url> --token <token> sau OPENECRAFT_EDITOR_URL și OPENECRAFT_EDITOR_TOKEN
 on page {}	pe pagina {}
+on_error is stop or continue, not {}	on_error este stop sau continue, nu {}
 openecraft-cli mcp --attach <url> --token <token>\n\nPasses the messages on to the MCP server of the running editor (address and token in its AI assistant settings, also OPENECRAFT_EDITOR_URL and OPENECRAFT_EDITOR_TOKEN): the agent works on the project open in the editor.\n	openecraft-cli mcp --attach <url> --token <token>\n\nTransmite mesajele serverului MCP al editorului în execuție (adresa și tokenul în setările asistentului său IA, de asemenea OPENECRAFT_EDITOR_URL și OPENECRAFT_EDITOR_TOKEN): agentul lucrează la proiectul deschis în editor.\n
 openecraft-cli version\n\nShows the version of the command line (also --version or -V)\n	openecraft-cli version\n\nAfișează versiunea liniei de comandă (și --version sau -V)\n
 section {}	secțiunea {}
@@ -363,6 +381,7 @@ wire {} on page {}	conductorul {} pe pagina {}
 {} is no file of a project folder or split project	{} nu este un fișier al unui dosar de proiect sau al unui proiect divizat
 {} is no project folder or split project	{} nu este un dosar de proiect și nici un proiect divizat
 {} is not a device of the circuit	{} nu este un dispozitiv al circuitului
+{} of {} projects failed	{} din {} proiecte au eșuat
 {} on page {}	{} pe pagina {}
 {} was written by an older version: open it with the editor or the command line and save it once, then check its files	{} a fost scris de o versiune mai veche: deschideți-l cu editorul sau cu linia de comandă, salvați-l o dată, apoi verificați-i fișierele
 {} was written by an older version: open it with the editor or the command line and save it once, then run fmt	{} a fost scris de o versiune mai veche: deschideți-l cu editorul sau cu linia de comandă și salvați-l o dată, apoi rulați fmt

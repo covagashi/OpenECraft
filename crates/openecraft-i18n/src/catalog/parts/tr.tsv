@@ -14,6 +14,8 @@ A project names who changed it last.	Bir proje, kendisini en son kimin değişti
 A role is a set of rights. Grants give a user or a group a role on projects (* and ? as wildcards, * for all); a deny grant takes the rights of the role away, whatever other grants give.	Rol, bir haklar kümesidir. Yetki atamaları bir kullanıcıya veya gruba projeler üzerinde bir rol verir (joker karakter olarak * ve ?, tümü için *); reddeden bir atama, diğer atamalar ne verirse versin rolün haklarını geri alır.
 A role is a set of rights. Grants give a user or a group a role on the parts of a manufacturer (* and ? as wildcards, * for all); a deny grant takes the rights of the role away, whatever other grants give.	Rol, bir haklar kümesidir. Yetki atamaları bir kullanıcıya veya gruba bir üreticinin parçaları üzerinde bir rol verir (joker karakter olarak * ve ?, tümü için *); reddeden bir atama, diğer atamalar ne verirse versin rolün haklarını geri alır.
 A user name must not be empty or contain blanks	Kullanıcı adı boş olamaz veya boşluk içeremez
+A workspace named {} exists already	{} adlı bir çalışma alanı zaten var
+A workspace needs a name	Bir çalışma alanının adı olmalıdır
 Accept any certificate (test installations only)	Her sertifikayı kabul et (yalnızca test kurulumları)
 Access rights	Erişim hakları
 Access settings saved	Erişim ayarları kaydedildi
@@ -320,6 +322,7 @@ No users	Kullanıcı yok
 Nobody works on a project	Hiç kimse bir proje üzerinde çalışmıyor
 Non-return valves	Çek valfler
 None (only grants)	Yok (yalnızca yetki atamaları)
+Not a workspace file: {}	Çalışma alanı dosyası değil: {}
 Not mounted	Monte edilmez
 Not saved	Kaydedilmedi
 Nothing to save	Kaydedilecek bir şey yok
@@ -602,7 +605,9 @@ Transmitter	Transmiter
 Transporter	Taşıyıcı
 Undefined	Tanımsız
 Under the part (base)	Parçanın altında (taban)
+Unknown conflict rule: {} (refuse or rename)	Bilinmeyen çakışma kuralı: {} (refuse veya rename)
 Unknown format	Bilinmeyen biçim
+Unknown workspace template: {} ({})	Bilinmeyen çalışma alanı şablonu: {} ({})
 Uploading {} to Vault ({} %)…	{} Vault'a yükleniyor ({} %)…
 Uploading {} to Vault…	{} Vault'a yükleniyor…
 User account	Kullanıcı hesabı

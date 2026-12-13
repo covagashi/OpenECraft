@@ -837,6 +837,13 @@ Artwork belongs to the reusable frame and is not selectable circuit content. Pri
 The shared `set_frame` command accepts optional JSON `artwork: {"items": [...]}`; an empty items array
 restores the generated frame. `list_frames` includes the artwork. Canvas, frame
 preview and exports use the same renderer. Older project files keep generated frames.
+Texts of the artwork fill the title block placeholders and `{frame.column}` /
+`{frame.row}` (the column and row at the text). Hosts advertising `plot_frame_numbering`
+accept `forms.frames[].column_numbering`:
+`"page"` (left out), `"project"` or `{"structure": "Function"}` (an aspect: the columns
+count on over the pages with the same identifiers of it and the aspects above it);
+`set_frame` and `list_frames` take and give it as `page`, `project` or the key of an
+aspect (`function`, `location` …). The field is optional; `API_VERSION` is unchanged.
 
 ### Title block images and text styles
 

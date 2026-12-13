@@ -901,6 +901,14 @@ Der gemeinsame Befehl `set_frame` nimmt optionales JSON `artwork: {"items": [...
 stellt den erzeugten Rahmen wieder her. `list_frames` enthält die Grafik. Zeichenfläche,
 Rahmenvorschau und Exporte verwenden denselben Renderer. Ältere Projektdateien behalten
 erzeugte Rahmen.
+Texte der Grafik füllen die Platzhalter der Schriftfelder und `{frame.column}` /
+`{frame.row}` (Spalte und Zeile am Text). Hosts, die `plot_frame_numbering` bekannt geben,
+nehmen `forms.frames[].column_numbering` an: `"page"`
+(weggelassen), `"project"` oder `{"structure": "Function"}` (ein Aspekt: Die Spalten zählen
+über die Seiten mit denselben Kennzeichen dieses Aspekts und der Aspekte darüber weiter);
+`set_frame` und `list_frames` nehmen und geben es als `page`, `project` oder den Schlüssel
+eines Aspekts (`function`, `location` …). Das Feld ist optional; `API_VERSION` bleibt
+unverändert.
 
 ### Schriftfeldbilder und Textstile
 

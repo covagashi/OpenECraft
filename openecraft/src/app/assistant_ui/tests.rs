@@ -306,3 +306,87 @@ fn a_change_and_a_restore_on_a_page_with_a_nan_lose_nothing() {
         assert_eq!((app.assistant.agent.messages.len(), app.assistant.checkpoints.len()), (1, 1), "not restored: the chat stays");
     }
 }
+
+#[test]
+fn an_agent_opens_a_page_selects_a_device_and_gets_the_preview_with_each_option() {
+    let plugins = Plugins::new(Vec::<String>::new());
+    let mut prj = demo_project();
+    let index = openecraft_core::index::Index::build(&prj);
+    let (tag, main) = index.devices.iter().find_map(|(tag, d)| d.mains.first().filter(|_| !d.auxs.is_empty()).map(|m| (tag.clone(), m.page))).unwrap();
+    // A note the print leaves out.
+    prj.layers.push(openecraft_core::model::graphics::Layer { print: false, ..openecraft_core::model::graphics::Layer::new("Notes") });
+    let note = prj.new_id();
+    prj.pages[main].texts.push(openecraft_core::model::TextItem { id: note, pos: openecraft_core::geom::p(40., 40.), text: "hidden note".into(), layer: "Notes".into(), ..Default::default() });
+    let mut session = Session::new(prj, None);
+    let marked = marks(&session);
+    let mut work = Tools(&mut session, false);
+    let mut host = EditorHost::new(&plugins, &mut work, 0, Vec::new());
+    let mut call = |name: &str, a: Value| {
+        let msg = json!({ "jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": { "name": name, "arguments": a } });
+        let reply = mcp::handle(&mut host, &editor_offer(), &msg).unwrap();
+        assert_eq!(reply["result"]["isError"], json!(false), "{name}: {reply}");
+        reply["result"]["content"][0]["text"].as_str().unwrap().to_string()
+    };
+    call("open_page", json!({ "device": tag }));
+    let selected: Value = serde_json::from_str(&call("set_selection", json!({ "tag": tag }))).unwrap();
+    assert_eq!(selected["selected"][0]["tag"], json!(tag));
+    let plain = call("preview", json!({}));
+    assert!(plain.starts_with("<svg") && plain.contains("viewBox=\"0 0 420 297\"") && plain.contains("#1a3d8f") && !plain.contains("hidden note"));
+    let black = call("preview", json!({ "black_white": true }));
+    assert!(black != plain && !black.contains("#1a3d8f"), "black and white");
+    let centred = call("preview", json!({ "centre_view": true }));
+    assert!(!centred.contains("viewBox=\"0 0 420 297\""), "centred on the device");
+    assert!(call("preview", json!({ "invisible_objects": true })).contains("hidden note"), "invisible objects");
+    let no_refs = call("preview", json!({ "cross_references": false }));
+    assert!(no_refs != plain && !no_refs.contains("#1a3d8f"), "without cross references");
+    assert_eq!(host.show.as_ref().map(|s| s.0), Some(main), "the editor shows the page and the device");
+    drop(host);
+    assert_eq!(marks(&session), marked, "steering and previews change nothing");
+}
+
+/// A change after a call that opened a page in the same frame keeps that page, where it is
+/// now, and the items still on it; a page gone falls back to the page of the panes.
+#[test]
+fn a_change_keeps_the_page_an_agent_opened_in_the_same_frame() {
+    let ctx = egui::Context::default();
+    let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
+    let mut prj = demo_project();
+    let (opened, id) = (prj.pages[2].id, *openecraft_core::ops::all_ids(&prj.pages[2]).first().unwrap());
+    // The change deleted the page before the one opened.
+    prj.pages.remove(1);
+    app.session = Session::new(prj, None);
+    app.closed = false;
+    app.goto_page(0, 0);
+    let changed = Changed { project: true, undone: false };
+    let mut view = (2, vec![id, 999_999]);
+    app.follow_view(&mut view, Some(opened), changed, None);
+    assert_eq!(view, (1, vec![id]), "the page opened, one place up");
+    app.follow_view(&mut view, Some(opened), Changed { project: false, undone: false }, None);
+    assert_eq!(view, (1, vec![id]), "nothing changed");
+    app.follow_view(&mut view, Some(u64::MAX), changed, None);
+    assert_eq!(view, app.agent_view(), "the page is gone");
+}
+
+/// A frozen page pane keeps its page: the page an agent opened goes to another page pane,
+/// and the agent's next calls work on that one, not on the frozen page.
+#[test]
+fn an_agent_works_in_the_page_pane_its_page_opened_in_when_the_page_is_frozen() {
+    let ctx = egui::Context::default();
+    let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
+    app.session = Session::new(demo_project(), None);
+    app.closed = false;
+    app.goto_page(0, 0);
+    app.run(&ctx, crate::commands::Cmd::FreezePage);
+    let id = *openecraft_core::ops::all_ids(&app.session.prj.pages[2]).first().unwrap();
+    app.assistant_changed(&ctx, Changed { project: false, undone: false }, Some((2, vec![id])));
+    app.run_deferred(&ctx);
+    assert_eq!(app.session.page, 0, "the frozen page stays");
+    assert_eq!(app.agent_view(), (2, vec![id]), "the page pane the page opened in");
+    app.run(&ctx, crate::commands::Cmd::FreezePage);
+    assert_eq!(app.agent_view().0, 0, "unfrozen: the page pane worked in");
+    // Items and pages no longer there are left out.
+    app.editor.selection.insert(999_999);
+    assert!(!app.agent_view().1.contains(&999_999));
+    app.session.page = app.session.prj.pages.len() + 3;
+    assert_eq!(app.agent_view().0, app.session.prj.pages.len() - 1);
+}

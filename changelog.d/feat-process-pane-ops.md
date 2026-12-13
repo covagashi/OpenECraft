@@ -1,1 +1,0 @@
-- **Process pane as operations:** *Synchronize* runs the process plugin's `sync_electro_fluid` command and says so when that plugin is switched off; every edit of the pane is one undo step.

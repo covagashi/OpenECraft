@@ -174,6 +174,7 @@ Adds new parts and updates existing ones in the local parts database	Voegt nieuw
 Adds parts that only exist in the project to the database	Voegt artikelen die alleen in het project bestaan toe aan de database
 Adds the identifiers used on pages and in device tags	Voegt de aanduidingen toe die op pagina's en in apparaataanduidingen worden gebruikt
 Adds the project files and archives of a folder and its subfolders	Voegt de projectbestanden en archieven van een map en de submappen ervan toe
+Adds the workspaces of a file exported on this or another computer; a name in use gets a number	Voegt de werkruimten toe van een bestand dat op deze of een andere computer is geëxporteerd; een bezette naam krijgt een nummer
 Adds up the prices per currency in the total row below the last row of the report	Telt de prijzen per valuta op in de totaalregel onder de laatste regel van het rapport
 Adds user defined properties, function definitions and schemes of a property library file	Voegt door de gebruiker gedefinieerde eigenschappen, functiedefinities en schema's van een eigenschappenbibliotheekbestand toe
 Affected pages ({})	Betrokken pagina's ({})
@@ -348,6 +349,7 @@ Boundary	Grens
 Boxes	Dozen
 Breaking capacity against the short-circuit current at each protective device of the mains, disconnection at the lowest fault current at the end of its circuit, short-circuit withstand of the cables and selectivity with the device upstream.	Uitschakelvermogen ten opzichte van de kortsluitstroom bij elk beveiligingsapparaat van het net, uitschakeling bij de laagste foutstroom aan het einde van de stroomkring, kortsluitvastheid van de kabels en selectiviteit met het voorgeschakelde apparaat.
 Bridge: four wires; the connection comes in at one side and goes to the three others, the opposite side first	Brug: vier draden; de verbinding komt aan één zijde binnen en gaat naar de drie andere, eerst de tegenoverliggende
+Bring to front	Naar voorgrond
 Brings the windows of the panes onto the monitor of the main window (after a monitor was disconnected)	Haalt de vensters van de deelvensters naar de monitor van het hoofdvenster (nadat een monitor is losgekoppeld)
 Build {}	Build {}
 Building {} added with a level at ground level	Gebouw {} toegevoegd met een verdieping op maaiveldhoogte
@@ -546,6 +548,7 @@ Colours	Kleuren
 Column	Kolom
 Column / row strips	Kolom- / rijstroken
 Column labels	Kolomlabels
+Column numbering	Kolomnummering
 Column {}  Row {}	Kolom {}  Rij {}
 Columns	Kolommen
 Columns / rows	Kolommen / rijen
@@ -613,6 +616,7 @@ Copies	Kopieën
 Copies function texts between both representations where one is empty	Kopieert functieteksten tussen beide weergaven waar één leeg is
 Copies in rows and columns	Kopieën in rijen en kolommen
 Copies the report pages as fixed pages into another project file; pages output from this project before are replaced	Kopieert de rapportpagina's als vaste pagina's naar een ander projectbestand; pagina's die eerder vanuit dit project zijn uitgevoerd, worden vervangen
+Copies the saved workspaces, describes them, exports them one by one or puts a built-in workspace in their place	Kopieert de opgeslagen werkruimten, beschrijft ze, exporteert ze een voor een of zet er een ingebouwde werkruimte voor in de plaats
 Copies the selected projects into a folder, each stored as its original	Kopieert de geselecteerde projecten naar een map, elk opgeslagen zoals het origineel
 Copies the selection of the page, or the current page without one, into another open project with new ids, drawn in that project's standard; the selection goes onto the page shown in the other project's window (a schematic, overview or graphics page), where it was on its own page; a page can also be dragged from the page list onto the window of the other project. Needs a second project in a window of its own (View › Windows › Open project in new window…)	Kopieert de selectie van de pagina, of zonder selectie de huidige pagina, met nieuwe ID's naar een ander geopend project, getekend volgens de norm van dat project; de selectie komt op de pagina die in het venster van het andere project wordt getoond (een schema-, overzichts- of grafiekpagina), op dezelfde plaats als op haar eigen pagina; een pagina kan ook vanuit de paginalijst naar het venster van het andere project worden gesleept. Vereist een tweede project in een eigen venster (Beeld › Vensters › Project openen in nieuw venster…)
 Copies the selection several times; devices get new tags, terminals new numbers.	Kopieert de selectie meerdere keren; apparaten krijgen nieuwe aanduidingen, klemmen nieuwe nummers.
@@ -626,6 +630,7 @@ Copy of	Kopie van
 Copy project	Project kopiëren
 Copy project…	Project kopiëren…
 Copy selected…	Selectie kopiëren…
+Copy this workspace	Deze werkruimte kopiëren
 Copy to project	Naar project kopiëren
 Copying failed: {}	Kopiëren mislukt: {}
 Copy…	Kopiëren…
@@ -634,6 +639,8 @@ Core labels placed by hand	Aderopschriften handmatig geplaatst
 Cores 1, 2, 3 … for the wires crossed, plus GNYE	Aders 1, 2, 3 … voor de gekruiste draden, plus GNYE
 Corner: two wires at a right angle; with Auto-connect on, connection points facing its arms are wired to it	Hoek: twee draden in een rechte hoek; met Auto-connect aan worden aansluitpunten tegenover zijn armen ermee verbonden
 Correct the element in its field, or switch to the Text tab to drop it.	Corrigeer het element in zijn veld of ga naar het tabblad Tekst om het te verwerpen.
+Counted as 0 kg, no part: {}	Geteld als 0 kg, zonder onderdeel: {}
+Counted as 0 kg, no weight: {}	Geteld als 0 kg, zonder gewicht: {}
 Counter-clockwise, e.g. 90 for texts running upwards	Tegen de klok in, bijv. 90 voor teksten die omhoog lopen
 Cover sheet, overview, graphics, report, mounting layout or a page template	Voorblad, overzicht, grafiek, rapport, montagelay-out of een paginasjabloon
 Covers	Bedekt
@@ -887,6 +894,8 @@ Drawing area {} x {} mm, column width {} mm	Tekengebied {} x {} mm, kolombreedte
 Drawing as new page	Tekening als nieuwe pagina
 Drawn as a connection dot; the routing stays	Getekend als verbindingspunt; de routering blijft
 Drawn form	Getekend formulier
+Draws the selected symbols, texts, pictures and shapes over the others of their kind	Tekent de geselecteerde symbolen, teksten, afbeeldingen en vormen boven de andere van hun soort
+Draws the selected symbols, texts, pictures and shapes under the others of their kind	Tekent de geselecteerde symbolen, teksten, afbeeldingen en vormen onder de andere van hun soort
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	Tekent de strook met de klemmen en bruggen, de kabels met hun aders, of de koperrails voor de werkplaats, in plaats van een tabel; de kolommen van het formulier worden niet gebruikt
 Draws the symbol larger or smaller; its texts keep their size and connected wires follow	Tekent het symbool groter of kleiner; de teksten behouden hun grootte en aangesloten draden volgen
 Drilling list (CSV)	Boorlijst (CSV)
@@ -948,6 +957,7 @@ Emergency unit	Noodunit
 Enclosure system	Behuizingssysteem
 Enclosure {} added	Behuizing {} toegevoegd
 Enclosure {} added in room {}	Behuizing {} toegevoegd in ruimte {}
+Enclosure {} kg, mounted parts {} kg	Behuizing {} kg, ingebouwde onderdelen {} kg
 Enclosures (+CAB1), devices (-M1) and machine locations (+M1) at the nodes	Behuizingen (+CAB1), apparaten (-M1) en machineplaatsen (+M1) bij de knooppunten
 Enclosures and rooms	Behuizingen en ruimten
 Enclosures, devices to place and placed devices	Kasten, te plaatsen en geplaatste apparaten
@@ -1000,6 +1010,8 @@ Export marking (Excel)…	Markering exporteren (Excel)…
 Export settings…	Instellingen exporteren…
 Export symbol table (CSV)…	Symbooltabel exporteren (CSV)…
 Export the messages as CSV	De meldingen exporteren als CSV
+Export this workspace	Deze werkruimte exporteren
+Export workspaces…	Werkruimten exporteren…
 Exported {}	{} geëxporteerd
 Exporting {}	{} exporteren
 Export…	Exporteren…
@@ -1271,6 +1283,7 @@ Import project of another program…	Project van een ander programma importeren�
 Import settings…	Instellingen importeren…
 Import symbol library…	Symboolbibliotheek importeren…
 Import symbol table…	Symbooltabel importeren…
+Import workspaces…	Werkruimten importeren…
 Imported	Geïmporteerd
 Imported {}	{} geïmporteerd
 Imported {} entries of the property library	{} items van de eigenschappenbibliotheek geïmporteerd
@@ -1511,6 +1524,8 @@ Makes a year up for the place of the plot of clear, partly cloudy and overcast d
 Makes the current page content of the option	Maakt de huidige pagina tot inhoud van de optie
 Makes the text of the user interface lighter in the dark theme and darker in the light theme	Maakt de tekst van de gebruikersinterface lichter in het donkere thema en donkerder in het lichte thema
 Manage plugins	Plugins beheren
+Manage workspaces	Werkruimten beheren
+Manage workspaces…	Werkruimten beheren…
 Management	Beheer
 Manufacturer's coordination tables	Coördinatietabellen van de fabrikanten
 Mark as mounted	Markeren als gemonteerd
@@ -1621,7 +1636,6 @@ NC data of this face (DWG)	NC-gegevens van dit vlak (DWG)
 NC data of this face (DXF)	NC-gegevens van dit vlak (DXF)
 Nailboard (SVG)…	Spijkerbord (SVG)…
 Name and cross reference	Naam en kruisverwijzing
-Name of the copy	Naam van de kopie
 Name on the server	Naam op de server
 Name the inspector in the report data first.	Vul eerst de inspecteur in bij de rapportgegevens.
 Name, parameters, formulas and page conditions of the project as a template	Naam, parameters, formules en paginavoorwaarden van het project als sjabloon
@@ -1935,6 +1949,9 @@ Outputs	Uitgangen
 Outside the plot boundary: {}	Buiten de perceelgrens: {}
 Overall dimensions	Buitenmaten
 Overhang	Overstek
+Overwrite	Overschrijven
+Overwrite from the template: the panes of the built-in workspace at their default places	Overschrijven vanuit het sjabloon: de deelvensters van de ingebouwde werkruimte op hun standaardplaatsen
+Overwrite the workspace {} with the panes of the built-in workspace {}?	De werkruimte {} overschrijven met de deelvensters van de ingebouwde werkruimte {}?
 Own colour	Eigen kleur
 Own drawn form	Zelf getekend formulier
 Own groups	Eigen groepen
@@ -2537,6 +2554,7 @@ Selective up to (kA)	Selectief tot (kA)
 Selectivity and back-up protection of device pairs as tested by the manufacturer, by part number. They replace the estimate from the time-current curves.	Selectiviteit en back-upbeveiliging van apparaatparen zoals getest door de fabrikant, op artikelnummer. Ze vervangen de schatting uit de tijd-stroomkarakteristieken.
 Semicolon	Puntkomma
 Send	Verzenden
+Send to back	Naar achtergrond
 Separator	Afscheider
 Separator text	Scheidingstekst
 Server URL	Server-URL
@@ -3049,6 +3067,8 @@ The wire tool routes around symbols and other wires	Het draadgereedschap routeer
 The wires after its poles (1 to 2, 3 to 4, N to N') take the potential before them, with its colour and cross-section: the wire after a circuit breaker is still L1	De draden na zijn polen (1 naar 2, 3 naar 4, N naar N') krijgen het potentiaal ervoor, met zijn kleur en doorsnede: de draad na een installatieautomaat blijft L1
 The wires get the free cores of the cable in order (left to right)	De draden krijgen op volgorde (van links naar rechts) de vrije aders van de kabel
 The wires of the connection take these values again	De draden van de verbinding nemen deze waarden opnieuw over
+The workspace file holds no workspace	Het werkruimtebestand bevat geen werkruimte
+The workspace of the command line could not be opened: {}	De werkruimte van de opdrachtregel kon niet worden geopend: {}
 The year of the room is calculated sky patch by sky patch	Het jaar van de ruimte wordt hemelvlak voor hemelvlak berekend
 The year of weather of the plot: read from a weather file (EPW), made up of typical days for its place, or taken away again	Het weerjaar van het perceel: gelezen uit een weerbestand (EPW), samengesteld uit typische dagen voor zijn plaats, of weer weggehaald
 Their places, sizes and busbars are set in the Buildings pane.	Hun plaatsen, maten en rails worden in het deelvenster Gebouwen ingesteld.
@@ -3242,6 +3262,7 @@ Where the point is in the plant; y: its height above the ground level of the pla
 Where the roof was clicked in the 3D view	Waar in de 3D-weergave op het dak is geklikt
 Where the structure of the device comes from: aspects equal to the structure around the symbol are inherited and follow when it moves into or out of a structure box; other aspects are the device's own and stay.	Waar de structuur van het apparaat vandaan komt: aspecten die gelijk zijn aan de structuur rond het symbool zijn geërfd en volgen wanneer het in of uit een structuurkader wordt verplaatst; andere aspecten zijn van het apparaat zelf en blijven.
 Where the wire starts and ends: a connection point from the part data, one generated from the function template, or the device centre if no connection point matches	Waar de draad begint en eindigt: een aansluitpunt uit de artikelgegevens, een aansluitpunt gegenereerd uit de functiesjabloon, of het midden van het apparaat als geen aansluitpunt overeenkomt
+Whether the columns start again on every page or continue over the pages of the project or of the same structure	Of de kolommen op elke pagina opnieuw beginnen of doorlopen over de pagina's van het project of van dezelfde structuur
 While a tool waits for a point: type it in mm as x y from the base point, @dx dy or @length<angle from the last point, or !x y on the page; it acts like a click	Terwijl een gereedschap op een punt wacht: typ het in mm als x y vanaf het basispunt, @dx dy of @lengte<hoek vanaf het laatste punt, of !x y op de pagina; werkt als een klik
 Who created the project on the project server and when; not the drawing author below	Wie het project op de projectserver heeft aangemaakt en wanneer; niet de auteur van de tekening hieronder
 Whole building	Heel gebouw
@@ -3306,10 +3327,13 @@ Workbench	Werkbank
 Working	In bedrijf
 Working plane with it in half of the hours	Werkvlak ermee in de helft van de uren
 Workspaces	Werkruimten
+Workspaces (JSON)	Werkruimten (JSON)
 Workspaces for the schematic, the panel layout, the wiring and mounting assistants, the review and the pre-planning.	Werkruimten voor het schema, de kastlay-out, de bedradings- en montageassistenten, de review en de voorplanning.
+Workspaces imported: {}	Werkruimten geïmporteerd: {}
 Wrap width (mm)	Afbreekbreedte (mm)
 Write the file for the other system; later imports detect conflicts against this export	Het bestand voor het andere systeem schrijven; latere imports detecteren conflicten ten opzichte van deze export
 Writes the program into the project; a running simulation starts at rest with it	Schrijft het programma naar het project; een lopende simulatie begint daarmee weer in rust
+Writes the saved workspaces to a file for another computer	Schrijft de opgeslagen werkruimten naar een bestand voor een andere computer
 Writing…	Schrijven…
 X {}  Y {} mm · {}	X {}  Y {} mm · {}
 YYYY-MM-DD	JJJJ-MM-DD
@@ -3342,6 +3366,7 @@ computed	berekend
 connection point	aansluitpunt
 connection point (generated)	aansluitpunt (gegenereerd)
 current	actueel
+description	beschrijving
 device centre	midden van het apparaat
 different: taking over replaces it	verschillend: overnemen vervangt het
 e.g. 1.5 mm²	bijv. 1,5 mm²

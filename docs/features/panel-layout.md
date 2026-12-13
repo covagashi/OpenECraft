@@ -341,6 +341,21 @@ gathers below them), fans and cooling units weaken them.
 
 ![Heat map of a mounting plate beside the climate calculation of the enclosure](../images/heat-map.png)
 
+## Weight
+
+In the enclosure properties, *Total weight*: the weight of the enclosure's own parts
+(body, side panels, rear wall and plinth of its system; none for an open mounting
+assembly) and of what is mounted in it, in kg as the parts store their weight. A device
+counts once with the parts the bill of materials gives it, however many items show it:
+a terminal strip each of its terminals, end plates, end brackets and jumpers;
+accessories and mounting plates count their part; rails, ducts and busbars their cut
+length (by the metre for a part sold by the metre, otherwise in pieces of the part's
+length). Parts without a weight and items without a part count as 0 kg and are listed
+below the figure, as is an enclosure without a part. The weight is worked out again when a part of a device in the
+enclosure changes. The command `enclosure_weight` gives the same figure. Fastening
+hardware, rail standoffs, busbar holders and the wires and cables inside are not
+counted, and a device placed in several enclosures counts in full in each.
+
 ## Line-ups
 
 Enclosures bayed side by side with cable passages between them (cutouts in the facing

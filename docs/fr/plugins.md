@@ -903,6 +903,13 @@ La commande commune `set_frame` accepte un `artwork: {"items": [...]}` JSON facu
 rétablit le cadre généré. `list_frames` comprend le dessin. Le canevas, l'aperçu du cadre
 et les exports utilisent le même moteur de rendu. Les fichiers de projet plus anciens
 gardent les cadres générés.
+Les textes du dessin remplissent les champs des cartouches et `{frame.column}` /
+`{frame.row}` (la colonne et la ligne au niveau du texte). Les hôtes qui annoncent
+`plot_frame_numbering` acceptent `forms.frames[].column_numbering` : `"page"` (omis), `"project"` ou `{"structure": "Function"}` (un aspect : les colonnes
+se suivent sur les pages qui ont les mêmes identifiants de cet aspect et des aspects
+au-dessus) ; `set_frame` et `list_frames` le prennent et le donnent sous la forme `page`,
+`project` ou la clé d'un aspect (`function`, `location` …). Le champ est facultatif ;
+`API_VERSION` ne change pas.
 
 ### Images de cartouche et styles de texte
 

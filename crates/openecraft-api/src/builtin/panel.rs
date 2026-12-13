@@ -44,6 +44,12 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         run: |c, a| list_enclosures(c.project(), a),
     },
     CtxSpec {
+        name: "enclosure_weight",
+        help: tr_const!("Total weight of the enclosures in kg: their own parts (body, walls, plinth) and the devices, rails, ducts, busbars and accessories mounted in them; parts without a weight and items without a part count as 0 kg and are listed"),
+        params: &[optional("enclosure", Kind::Str, ENCLOSURE)],
+        run: |c, a| enclosure_weight(c.project(), a),
+    },
+    CtxSpec {
         name: "list_compartments",
         help: tr_const!("Lists the compartments the partitions and barriers divide a cabinet into, with the busbar systems, the devices of the functional units and the terminals in each, and what its form of internal separation (IEC 61439-2) finds"),
         params: &[optional("enclosure", Kind::Str, ENCLOSURE)],
@@ -967,6 +973,35 @@ fn place_panel_device(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         prj.layout.enclosures[ei].items.push(item);
         Ok(item_json(prj,prj.layout.enclosures[ei].items.last().unwrap()))
     })
+}
+
+/// The enclosures a command names: the one of `enclosure`, else every one that is no room.
+fn named_or_all(prj: &Project, a: &Args) -> Result<Vec<usize>, String> {
+    match a.str("enclosure") {
+        Some(name) => Ok(vec![enclosure_index(prj, name)?]),
+        None => Ok((0..prj.layout.enclosures.len()).filter(|&ei| !prj.layout.enclosures[ei].is_room()).collect()),
+    }
+}
+
+fn enclosure_weight(prj: &Project, a: &Args) -> Result<Value, String> {
+    let kg = |v: f32| (v as f64 * 1000.0).round() / 1000.0;
+    let out: Vec<Value> = named_or_all(prj, a)?
+        .into_iter()
+        .map(|ei| {
+            let e = &prj.layout.enclosures[ei];
+            let w = panel::enclosure_weight(prj, e);
+            json!({
+                "enclosure": e.name,
+                "unit": "kg",
+                "total": kg(w.total()),
+                "own": kg(w.own),
+                "mounted": kg(w.mounted),
+                "parts_without_weight": w.without_weight,
+                "without_part": w.without_part,
+            })
+        })
+        .collect();
+    Ok(Value::Array(out))
 }
 
 fn set_auto_glands(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {

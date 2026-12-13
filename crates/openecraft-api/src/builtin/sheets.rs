@@ -8,7 +8,7 @@ use crate::{Ctx, Info, Plugin, Registry};
 use super::{add_ctx_commands, info, CtxSpec};
 use openecraft_dxf::dxf_import::title_block;
 use openecraft_core::forms::{self, Form};
-use openecraft_core::frame::{self, Labels, Paper, PlotFrame};
+use openecraft_core::frame::{self, ColumnNumbering, Labels, Paper, PlotFrame};
 use openecraft_core::issue::{Issue, Severity};
 use openecraft_core::model::Project;
 use openecraft_core::page_templates;
@@ -89,6 +89,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("rows", Kind::Int, tr_const!("Number of rows")),
             optional("column_labels", Kind::Str, tr_const!("numbers or letters")),
             optional("row_labels", Kind::Str, tr_const!("numbers or letters")),
+            optional("column_numbering", Kind::Str, tr_const!("Columns per page (page), continued over the project (project) or over the pages of the same structure (the key of an aspect: function, location …)")),
             optional("strips", Kind::Bool, tr_const!("Column and row strips")),
             optional("right_strip", Kind::Bool, tr_const!("Row labels also on the right of the drawing area")),
             optional("bottom_strip", Kind::Bool, tr_const!("Column labels also below the drawing area")),
@@ -270,6 +271,7 @@ fn frame_json(f: &PlotFrame) -> Value {
         "rows": f.rows,
         "column_labels": snake(f.column_labels),
         "row_labels": snake(f.row_labels),
+        "column_numbering": f.column_numbering.key(),
         "strips": f.strips,
         "right_strip": f.right_strip,
         "bottom_strip": f.bottom_strip,
@@ -337,6 +339,9 @@ fn set_frame(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         }
         if let Some(l) = a.str("row_labels") {
             f.row_labels = labels(l)?;
+        }
+        if let Some(n) = a.str("column_numbering") {
+            f.column_numbering = ColumnNumbering::from_key(n).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown column numbering: {}", n)))?;
         }
         if let Some(st) = a.value("strips").and_then(Value::as_bool) {
             f.strips = st;

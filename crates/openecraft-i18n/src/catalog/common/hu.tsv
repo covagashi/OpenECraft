@@ -406,6 +406,7 @@ NO contact	Záróérintkező
 Name	Név
 Name (default: the name of the file)	Név (alapértelmezés: a fájl neve)
 Name of the block	A blokk neve
+Name of the copy	A másolat neve
 Name of the plot, e.g. the cadastral parcel	A telek neve, pl. a helyrajzi szám
 Name of the point, e.g. a survey point	A pont neve, pl. egy geodéziai pont
 Name of the scheme	A séma neve
@@ -470,6 +471,7 @@ No title block named {}	Nincs {} nevű szövegmező
 No title block of the project named {}	A projektben nincs {} nevű szövegmező
 No user defined property {}	Nincs ilyen felhasználói tulajdonság: {}
 No wire with id {}	Nincs {} azonosítójú vezeték
+No workspace named {}	Nincs ilyen nevű munkaterület: {}
 Nominal size	Névleges méret
 None	Nincs
 Not OK	Nem OK
@@ -839,6 +841,7 @@ To check	Ellenőrizendő
 Tools	Szerszámok
 Top	Fent
 Total	Összesen
+Total weight	Össztömeg
 Transformer	Transzformátor
 Tutorial	Oktatóanyag
 Type	Típus
