@@ -83,5 +83,37 @@ impl Clients {
     }
 }
 
+/// The globally unique identifier of an object in exchange files (a UUID of version 8,
+/// RFC 9562): derived from the ID of the project and the id of the object, so nothing is
+/// stored and the same object always gets the same one. The object's id is kept in it,
+/// so that [`object_of_guid`] finds it again, also when the object was deleted since.
+pub fn guid(project: &str, id: u64) -> String {
+    let (hi, lo) = (project_bits(project) | ((id >> 62) & 1), (2 << 62) | (id & ((1 << 62) - 1)));
+    format!("{:08x}-{:04x}-{:04x}-{:04x}-{:012x}", hi >> 32, (hi >> 16) & 0xffff, hi & 0xffff, lo >> 48, lo & 0xffff_ffff_ffff)
+}
+
+/// The id of the object a [`guid`] of the project `project` names; `None` for another
+/// text, also a GUID of another project, and for every text when the project has no ID
+/// (a file of an older version: the GUIDs of all of them are alike).
+pub fn object_of_guid(project: &str, guid: &str) -> Option<u64> {
+    if project.is_empty() {
+        return None;
+    }
+    let hex: String = guid.trim().chars().filter(|c| *c != '-').collect();
+    if hex.len() != 32 || guid.trim().len() != 36 {
+        return None;
+    }
+    let hi = u64::from_str_radix(&hex[..16], 16).ok()?;
+    let lo = u64::from_str_radix(&hex[16..], 16).ok()?;
+    (hi & !1 == project_bits(project) && lo >> 62 == 2).then_some(((hi & 1) << 62) | (lo & ((1 << 62) - 1)))
+}
+
+/// The high half of the GUIDs of a project: a hash of its ID with the version 8, the
+/// lowest bit left for the object id.
+fn project_bits(project: &str) -> u64 {
+    let h = project.bytes().fold(0xcbf2_9ce4_8422_2325u64, |h, b| (h ^ u64::from(b)).wrapping_mul(0x100_0000_01b3));
+    (h & !0xf000 & !1) | 0x8000
+}
+
 #[cfg(test)]
 mod tests;

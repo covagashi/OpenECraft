@@ -1,0 +1,1 @@
+- **KiCad symbols keep their line styles:** dashed and coloured lines and coloured texts of a KiCad symbol library stay dashed and coloured when it is imported; line patterns the symbols do not have (dotted, dash dot) are drawn dashed and listed under the problems of `import_kicad_symbols`, whose result also names the scale it used (#859).

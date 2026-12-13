@@ -211,6 +211,26 @@ pub fn device_csv(text: &str, system: &str) -> Result<Incoming, String> {
     Ok(Incoming { system: system.to_string(), records, left_out: Vec::new() })
 }
 
+/// The devices of the project as a device list (`tag;id;description;part`, the columns
+/// [`device_csv`] reads): the ID is the key of `system`, or the GUID of the device for
+/// OpenECraft's own system ([`OWN`], also when `system` is empty; none in a project without
+/// an ID), so that the list can be edited elsewhere and imported again by it.
+pub fn device_list_csv(prj: &Project, system: &str) -> String {
+    let system = Some(system.trim()).filter(|s| !s.is_empty()).unwrap_or(OWN);
+    let esc = |s: &str| if s.contains([';', '"', '\n', '\r', ',']) { format!("\"{}\"", s.replace('"', "\"\"")) } else { s.to_string() };
+    // Every device, also one drawn without data of its own (no row in `devices`).
+    let mut tags: Vec<&str> = prj.device_tags().into_iter().collect();
+    tags.sort_by(|a, b| crate::model::natural_cmp(a, b));
+    let mut out = String::from("tag;id;description;part\n");
+    for tag in tags {
+        let d = prj.devices.get(tag);
+        let id = prj.device_id(tag).map(|id| if system == OWN { if prj.info.id.is_empty() { String::new() } else { prj.guid(id) } } else { prj.foreign_keys.foreign(system, id).unwrap_or_default().to_string() }).unwrap_or_default();
+        out.push_str(&[esc(tag), esc(&id), esc(&device_field(d, "description")), esc(&device_field(d, "part"))].join(";"));
+        out.push('\n');
+    }
+    out
+}
+
 /// Converts a value of the file by the steps of `expr`, separated by `|`: `trim`, `upper`,
 /// `lower`, `prefix:<text>` and `suffix:<text>` (added unless the value has it already),
 /// `strip:<text>` (removed from the start), `replace:<old>=<new>`. An empty value stays
@@ -440,8 +460,16 @@ fn missing_rows(prj: &Project, incoming: &Incoming, rule: Missing, out: &mut Pro
     let tags: BTreeSet<&str> = incoming.records.iter().map(|r| r.key.trim()).collect();
     let tag_of: std::collections::HashMap<u64, &str> = prj.names.iter().map(|(t, id)| (*id, t.as_str())).collect();
     let used = used_beside_device_list(prj);
-    for k in prj.foreign_keys.of_system(&out.system) {
-        let (foreign, object) = (k.foreign, k.object);
+    // OpenECraft's own IDs are stored nowhere: every device of a project with an ID has one.
+    let keys: Vec<(String, u64)> = if out.system != OWN {
+        prj.foreign_keys.of_system(&out.system).map(|k| (k.foreign.to_string(), k.object)).collect()
+    } else if prj.info.id.is_empty() {
+        Vec::new()
+    } else {
+        prj.names.values().map(|id| (prj.guid(*id), *id)).collect()
+    };
+    for (foreign, object) in &keys {
+        let (foreign, object) = (foreign.as_str(), *object);
         let Some(tag) = tag_of.get(&object).copied() else { continue };
         if named.contains(&object) || foreigns.contains(foreign) || tags.contains(tag) || !prj.devices.contains_key(tag) {
             continue;
@@ -481,6 +509,10 @@ fn used_beside_device_list(prj: &Project) -> BTreeSet<&str> {
         .collect()
 }
 
+/// The system of OpenECraft's own IDs: the GUIDs of the objects of a project
+/// ([`Project::guid`]); an import by them finds the object itself and records no key.
+pub const OWN: &str = "openecraft";
+
 fn propose_records(prj: &Project, incoming: &Incoming) -> Result<Proposal, String> {
     let system = incoming.system.trim();
     if system.is_empty() {
@@ -495,7 +527,12 @@ fn propose_records(prj: &Project, incoming: &Incoming) -> Result<Proposal, Strin
         let (key, foreign) = (r.key.trim(), r.foreign.trim());
         out.ignored.extend(r.fields.keys().filter(|f| !DEVICE_FIELDS.contains(&f.as_str())).cloned());
         let mut row = Row { kind: r.kind, key: key.to_string(), foreign: foreign.to_string(), action: Action::Ambiguous, object: None, matched: None, changes: Vec::new(), reason: String::new(), records_key: false };
-        let by_foreign = if foreign.is_empty() { None } else { keys.object(system, foreign) };
+        // OpenECraft's own IDs (an export of this project edited elsewhere) name the object itself.
+        let by_foreign = match foreign {
+            "" => None,
+            f if system == OWN => openecraft_model::objectid::object_of_guid(&prj.info.id, f),
+            f => keys.object(system, f),
+        };
         let by_key = if key.is_empty() { None } else { prj.device_id(key) };
         let ambiguous = |row: &mut Row, reason: String| {
             row.reason = reason;
@@ -521,6 +558,7 @@ fn propose_records(prj: &Project, incoming: &Incoming) -> Result<Proposal, Strin
                 }
                 // A key of a deleted object: the object was deleted here.
                 (Some(_), _) => ambiguous(&mut row, openecraft_i18n::tr_fmt!("The device with the ID {} was deleted in the project", foreign)),
+                (None, _) if system == OWN && !foreign.is_empty() => ambiguous(&mut row, openecraft_i18n::tr_fmt!("{} is no ID of this project", foreign)),
                 (None, Some(b)) => match keys.foreign(system, b) {
                     Some(other) if !foreign.is_empty() => ambiguous(&mut row, openecraft_i18n::tr_fmt!("The device {} has the ID {} of this system already", key, other)),
                     _ => {
@@ -566,7 +604,8 @@ pub fn apply(prj: &mut Project, proposal: &Proposal) {
     for row in proposal.rows.iter().filter(|r| r.action == Action::Delete) {
         prj.devices.remove(&row.key);
     }
-    for row in proposal.rows.iter().filter(|r| matches!(r.action, Action::Add | Action::Change | Action::Unchanged)) {
+    // An unchanged row adds no empty data to a device drawn without any.
+    for row in proposal.rows.iter().filter(|r| matches!(r.action, Action::Add | Action::Change)) {
         let d = prj.devices.entry(row.key.clone()).or_default();
         for c in &row.changes {
             match c.field.as_str() {
@@ -580,7 +619,7 @@ pub fn apply(prj: &mut Project, proposal: &Proposal) {
         }
     }
     prj.sync_device_ids();
-    for row in proposal.rows.iter().filter(|r| r.records_key && matches!(r.action, Action::Add | Action::Change | Action::Unchanged)) {
+    for row in proposal.rows.iter().filter(|r| r.records_key && proposal.system != OWN && matches!(r.action, Action::Add | Action::Change | Action::Unchanged)) {
         if let Some(id) = prj.device_id(&row.key) {
             prj.foreign_keys.put(&proposal.system, &row.foreign, Some(id));
         }

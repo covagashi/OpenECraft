@@ -221,8 +221,49 @@ fn function_definitions_are_defined_and_assigned() {
     .unwrap();
     assert_eq!(d["defaults"]["device.rated_power"], "7.5");
     assert_eq!(d["letter"], "M");
+    let e = run(&mut s, "define_function", json!({ "key": "user.pump_motor", "through": "1:2" })).unwrap_err();
+    assert!(e.contains("Only meters"), "{e}");
     assert!(run(&mut s, "define_function", json!({ "key": "user.x", "scheme": "Nope" })).is_err());
     assert!(run(&mut s, "define_function", json!({ "key": "user.x", "defaults": { "device.ip": "IP99" } })).is_err());
+    let m = run(&mut s, "define_function", json!({ "key": "user.meter", "from": "fn.energy_meter", "through": "1:2, 3:4;N:N'" })).unwrap();
+    assert_eq!(m["through"], "1:2 3:4 N:N'");
+    assert!(run(&mut s, "define_function", json!({ "key": "user.meter", "through": "1:2:3" })).is_err());
+    // Another symbol without pairs passed: those of its built-in definition it has, stored as its own.
+    let sl = run(&mut s, "define_function", json!({ "key": "user.sl", "from": "fn.energy_meter", "symbol": "sl_meter" })).unwrap();
+    assert_eq!((sl["through"].as_str(), sl["through_inherited"].as_bool()), (Some(""), Some(false)), "{sl}");
+    let wh = run(&mut s, "define_function", json!({ "key": "user.wh", "from": "fn.energy_meter", "symbol": "wh_meter" })).unwrap();
+    assert_eq!((wh["through"].as_str(), wh["through_inherited"].as_bool()), (Some("1:2"), Some(false)), "{wh}");
+    let wh = run(&mut s, "define_function", json!({ "key": "user.wh_generic", "name": "Watt-hour meter", "symbol": "wh_meter" })).unwrap();
+    assert_eq!((wh["through"].as_str(), wh["through_inherited"].as_bool()), (Some("1:2"), Some(true)), "{wh}");
+    let ct = run(&mut s, "define_function", json!({ "key": "user.ct", "from": "fn.energy_meter", "symbol": "kwh3_ct" })).unwrap();
+    assert_eq!((ct["through"].as_str(), ct["through_inherited"].as_bool()), (Some(""), Some(false)), "{ct}");
+    assert!(run(&mut s, "define_function", json!({ "key": "user.ct", "through": "1:2" })).is_err(), "kwh3_ct has no 1 and 2");
+    // A new definition without a base inherits those of the symbol it is placed on.
+    let fresh = run(&mut s, "define_function", json!({ "key": "user.fresh", "name": "Fresh" })).unwrap();
+    assert_eq!((fresh["through"].as_str(), fresh["through_inherited"].as_bool()), (Some(""), Some(true)), "{fresh}");
+    // Pairs of a project definition stay with another symbol: none too, refused where they no longer fit.
+    run(&mut s, "define_function", json!({ "key": "user.none", "from": "fn.energy_meter", "through": "" })).unwrap();
+    let none = run(&mut s, "define_function", json!({ "key": "user.none", "symbol": "kwh3_ct" })).unwrap();
+    assert_eq!((none["through"].as_str(), none["through_inherited"].as_bool()), (Some(""), Some(false)), "{none}");
+    // Pairs that stop fitting another symbol or other connection points are dropped; pairs
+    // given that do not fit are refused.
+    let moved = run(&mut s, "define_function", json!({ "key": "user.moved", "from": "user.meter", "symbol": "kwh3_ct" })).unwrap();
+    assert_eq!(moved["through"], "", "{moved}");
+    let e = run(&mut s, "define_function", json!({ "key": "user.moved", "symbol": "kwh3", "through": "1:9" })).unwrap_err();
+    assert!(e.contains("passes through") && e.contains("connection point 9"), "{e}");
+    let em = run(&mut s, "define_function", json!({ "key": "user.em", "from": "fn.energy_meter", "pins": "L1 L1' N N'" })).unwrap();
+    assert_eq!(em["through"], "", "{em}");
+    let prj = s.project_mut().unwrap();
+    let mut lamp = openecraft_core::symlib::from_def(&prj.symbol("lamp").unwrap(), &prj.symbols);
+    lamp.key = "user:my_meter".into();
+    prj.symbols.push(lamp);
+    let em = run(&mut s, "define_function", json!({ "key": "user.em2", "from": "fn.energy_meter", "symbol": "user:my_meter" })).unwrap();
+    assert_eq!(em["through"], "", "{em}");
+    // Pairs stored before that no longer fit stay through other edits and a copy.
+    s.project_mut().unwrap().property_db.functions.iter_mut().find(|d| d.key == "user.meter").unwrap().pins = "L1 L1' N N'".into();
+    run(&mut s, "define_function", json!({ "key": "user.meter", "description": "x" })).unwrap();
+    let copy = run(&mut s, "define_function", json!({ "key": "user.meter_copy", "from": "user.meter" })).unwrap();
+    assert_eq!(copy["through"], "1:2 3:4 N:N'");
 
     let a = run(&mut s, "assign_function_definition", json!({ "id": id, "function": "user.pump_motor" })).unwrap();
     assert_eq!((a["function"].as_str(), a["scheme"].as_str()), (Some("user.pump_motor"), Some("Motor data")));
@@ -576,6 +617,9 @@ fn the_property_commands_make_typed_steps_that_undo() {
     c.step("assign_function_definition", json!({ "id": id, "function": "user.pump_motor" }));
     c.step("remove_function_definition", json!({ "key": "user.pump_motor" }));
     c.step("place_property", json!({ "id": id, "key": "device.rated_power", "name": true }));
+    c.step("place_property", json!({ "id": id, "key": "device.speed", "dx": 8, "dy": 0 }));
+    c.step("place_property", json!({ "id": id, "key": "device.speed", "dx": 12, "dy": 4, "size": 3 }));
+    c.step("remove_placed_property", json!({ "id": id, "key": "device.speed" }));
     c.step("arrange_symbol_text", json!({ "id": id, "target": "pin_labels", "settings": { "bold": true, "dx": 1.5 } }));
     c.step("save_property_scheme", json!({ "name": "Plate", "id": id }));
     let m2 = c.prepare("place_symbol", json!({ "page": "1", "symbol": "motor3", "x": 200, "y": 100 }))["id"].clone();
@@ -766,4 +810,87 @@ fn kept_defaults_of_locked_properties_and_read_only_properties_stay_changeable_o
     assert_eq!(property_row(&mut s, "device:-M1", "user.code")["editable"], true);
     run(&mut s, "define_property", json!({ "key": "user.code", "name": "Code", "class": "device", "protection": "locked" })).unwrap();
     assert_eq!(property_row(&mut s, "device:-M1", "user.code")["editable"], false);
+}
+
+/// The texts placed at a symbol (key, offset, size), as `get_page` lists them.
+fn placed_on_page(s: &mut Session, id: u64) -> Vec<(String, f64, f64, f64)> {
+    let page = run(s, "get_page", json!({ "page": "1" })).unwrap();
+    let sym = page["symbols"].as_array().unwrap().iter().find(|x| x["id"] == id).unwrap().clone();
+    let row = |v: &Value| (v["key"].as_str().unwrap().to_string(), v["dx"].as_f64().unwrap(), v["dy"].as_f64().unwrap(), v["size"].as_f64().unwrap());
+    sym["placed_properties"].as_array().unwrap().iter().map(row).collect()
+}
+
+/// #861: placing a key again moves the text placed, `get_page` lists it, `remove_placed_property` removes it.
+#[test]
+fn a_placed_property_is_moved_listed_and_removed() {
+    let (mut s, id) = motor_session();
+    let start = placed_on_page(&mut s, id);
+    let first = run(&mut s, "place_property", json!({ "id": id, "key": "device.speed", "dx": 8, "dy": 0 })).unwrap();
+    let again = run(&mut s, "place_property", json!({ "id": id, "key": " device.speed ", "dx": 12, "dy": 4, "size": 3, "bold": true })).unwrap();
+    assert_eq!(first["placed"], again["placed"]);
+    assert_eq!(again["placed"].as_u64().unwrap() as usize, start.len() + 1);
+    let placed = placed_on_page(&mut s, id);
+    assert_eq!(placed.iter().filter(|p| p.0 == "device.speed").collect::<Vec<_>>(), [&("device.speed".to_string(), 12.0, 4.0, 3.0)]);
+    let sym = s.project().unwrap().pages[0].symbols.iter().find(|x| x.id == id).unwrap();
+    assert!(sym.props.iter().find(|p| p.key == "device.speed").unwrap().text.bold);
+
+    let r = run(&mut s, "remove_placed_property", json!({ "id": id, "key": "device.speed" })).unwrap();
+    assert_eq!((r["removed"].as_u64(), r["placed"].as_u64()), (Some(1), Some(start.len() as u64)));
+    assert_eq!(placed_on_page(&mut s, id), start);
+}
+
+#[test]
+fn removing_a_placed_property_removes_every_copy_and_refuses_what_it_cannot_reach() {
+    use crate::builtin::step_testing::refused;
+    let (mut s, id) = motor_session();
+    run(&mut s, "place_property", json!({ "id": id, "key": "device.rated_power" })).unwrap();
+    run(&mut s, "place_property", json!({ "id": id, "key": "device.speed", "dock_to": "device.rated_power" })).unwrap();
+    let p = &s.plugins;
+    let prj = s.project().unwrap().clone();
+    // An unknown symbol, a key not placed, a text docked to the one removed: no change, no step.
+    assert!(refused(p, &prj, "remove_placed_property", json!({ "id": 999_999, "key": "device.speed" })).contains("999999"));
+    assert!(refused(p, &prj, "remove_placed_property", json!({ "id": id, "key": "device.nothing" })).contains("device.nothing"));
+    assert!(refused(p, &prj, "remove_placed_property", json!({ "id": id, "key": "device.rated_power" })).contains("device.speed"));
+    assert!(refused(p, &prj, "place_property", json!({ "id": id, "key": "device.nothing", "dx": 1 })).contains("device.nothing"));
+    assert!(refused(p, &prj, "place_property", json!({ "id": 999_999, "key": "device.speed", "dx": 1 })).contains("999999"));
+    // Copies of a key (files of older versions) all go.
+    let mut prj = prj;
+    let sym = prj.pages[0].symbols.iter_mut().find(|x| x.id == id).unwrap();
+    let copy = sym.props.iter().find(|q| q.key == "device.rated_power").unwrap().clone();
+    sym.props.retain(|q| q.key != "device.speed");
+    sym.props.push(copy);
+    let n = sym.props.len();
+    let after = crate::builtin::step_testing::step(p, &prj, "remove_placed_property", json!({ "id": id, "key": "device.rated_power" }), true, &[]);
+    assert_eq!(after.pages[0].symbols.iter().find(|x| x.id == id).unwrap().props.len(), n - 2);
+}
+
+/// A page whose symbols all have id 0 (old files): get_page lists the placed properties of each symbol.
+#[test]
+fn get_page_lists_the_placed_properties_of_each_symbol_when_all_ids_are_0() {
+    let (mut s, id) = motor_session();
+    run(&mut s, "place_property", json!({ "id": id, "key": "device.speed", "dx": 5, "dy": 6 })).unwrap();
+    run(&mut s, "place_symbol", json!({ "page": "1", "symbol": "motor3", "x": 200, "y": 100 })).unwrap();
+    let mut prj = s.project().unwrap().clone();
+    prj.pages[0].symbols.iter_mut().for_each(|x| x.id = 0);
+    let page = crate::builtin::step_testing::attempt(&s.plugins, &prj, "get_page", json!({ "page": "1" })).0.unwrap();
+    let symbols = page["symbols"].as_array().unwrap();
+    assert_eq!(symbols.len(), 2);
+    let speed = symbols[0]["placed_properties"].as_array().unwrap().iter().find(|v| v["key"] == "device.speed").unwrap();
+    assert_eq!((speed["dx"].as_f64(), speed["dy"].as_f64(), speed["hidden"].as_bool()), (Some(5.0), Some(6.0), Some(false)));
+    assert!(symbols[1]["placed_properties"].is_array());
+}
+
+#[test]
+fn function_definitions_say_whether_the_potential_continues_through_their_poles() {
+    let (mut s, _) = motor_session();
+    let list = run(&mut s, "list_function_definitions", json!({ "filter": "fn." })).unwrap();
+    let passes = |key: &str| list.as_array().unwrap().iter().find(|d| d["key"] == key).unwrap()["pass_potential"].as_bool();
+    assert_eq!((passes("fn.cb1"), passes("fn.fuse"), passes("fn.motor3"), passes("fn.no")), (Some(true), Some(true), Some(false), Some(false)));
+    let d = run(&mut s, "define_function", json!({ "key": "user.cb", "from": "fn.cb1" })).unwrap();
+    assert_eq!(d["pass_potential"], true, "from its kind");
+    let d = run(&mut s, "define_function", json!({ "key": "user.cb", "pass_potential": false })).unwrap();
+    assert_eq!(d["pass_potential"], false);
+    assert_eq!(s.project().unwrap().property_db.functions[0].pass_potential, Some(false));
+    let d = run(&mut s, "define_function", json!({ "key": "user.cb", "name": "Breaker" })).unwrap();
+    assert_eq!(d["pass_potential"], false, "kept by another change");
 }

@@ -110,17 +110,10 @@ fn delete_completely_takes_the_device_out_of_the_pages_too() {
 }
 
 #[test]
-fn a_host_without_undo_steps_runs_the_delete_the_menu_asked_for_once() {
-    let mut prj = sample::demo_project();
-    let an = openecraft_analysis::checked_analysis(&prj);
-    let item = placed(&prj);
+fn the_delete_the_menu_asked_for_is_taken_once() {
     let mut ui = PanelUi::default();
-    assert!(ui.cross_select(&prj, &an, &LayoutPick { items: vec![item], ..Default::default() }));
-    assert_eq!(ui.run_delete_request(&mut prj), None, "nothing asked");
-    assert!(prj.layout.enclosures[item.0].item(item.1).is_some());
+    assert!(!ui.take_delete_request(), "nothing asked");
     ui.request_delete();
-    assert_eq!(ui.run_delete_request(&mut prj).map(|d| d.items), Some(1));
-    assert!(prj.layout.enclosures[item.0].item(item.1).is_none());
-    assert!(ui.selection.is_empty());
-    assert_eq!(ui.run_delete_request(&mut prj), None, "a request is run once");
+    assert!(ui.take_delete_request());
+    assert!(!ui.take_delete_request(), "a request is taken once");
 }

@@ -159,6 +159,10 @@ pub struct ReportForm {
     /// Columns summed in a total row below the last row (header names).
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub totals: Vec<String>,
+    /// Leaves out the sums the report makes itself (the prices of the parts list per
+    /// currency); otherwise they are summed in the total row with the columns of `totals`.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub hide_sums: bool,
     /// Every second row shaded.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub shade_rows: bool,

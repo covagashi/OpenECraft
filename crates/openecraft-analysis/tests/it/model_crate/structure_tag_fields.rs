@@ -32,6 +32,7 @@ const NOT_VISITED: &[(&str, &str)] = &[
     ("UserSymbol.letter", "letters of new tags, not a tag"),
     ("Feedback.item", "record of the workshop as it came in"),
     ("PageTable.tag_pages", "pages of the devices a report graphic names, made again with the report and never stored"),
+    ("PageTable.mains", "main functions of the devices a report table links, made again with the report and never stored"),
     ("Bond.a", "bonding point by name (earth terminal, enclosure, outline, carrier), not a device"),
     ("Bond.b", "bonding point by name (earth terminal, enclosure, outline, carrier), not a device"),
     ("PlannedDevice.tag", "tag within the structure of a planned segment, not a device of the project (roadmap 2.2a PR 4)"),
@@ -240,7 +241,7 @@ fn rename_and_undo_restore_every_field() {
     let original = prj.clone();
     let mut history = History::new(&prj);
     openecraft_core::ops::rename_device(&mut prj, "-K1", "-K10");
-    assert!(history.track(&prj, true));
+    assert!(super::commit(&mut history, &prj));
     assert!(naming(&prj, "-K1").is_empty());
     history.undo(&mut prj);
     assert_eq!(texts(&prj), texts(&original));

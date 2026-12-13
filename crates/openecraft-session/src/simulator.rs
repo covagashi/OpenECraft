@@ -102,8 +102,9 @@ pub struct Simulator {
     /// The live pages of the state `shown` (analysis, changes of the run).
     pages: HashMap<usize, Live>,
     shown: (u64, u64),
-    /// The trips of protective devices already told.
+    /// The trips of protective devices and the short circuits already told.
     told: usize,
+    told_shorts: usize,
 }
 
 fn circuit(prj: &Project, an: &Analysis, plugins: &Plugins) -> Circuit {
@@ -145,6 +146,7 @@ impl Simulator {
         self.played = None;
         self.paused = false;
         self.told = 0;
+        self.told_shorts = 0;
     }
 
     pub fn stop(&mut self) {
@@ -234,6 +236,14 @@ impl Simulator {
         let new = run.trips().get(self.told..).unwrap_or_default();
         self.told = run.trips().len();
         new.iter().map(|t| (run.circuit().devices[t.device].tag.clone(), t.time, t.current)).collect()
+    }
+
+    /// The short circuits that began since this was asked last, in words.
+    pub fn shorted(&mut self) -> Vec<String> {
+        let Some(run) = &self.run else { return Vec::new() };
+        let new = run.shorts().get(self.told_shorts..).unwrap_or_default();
+        self.told_shorts = run.shorts().len();
+        new.iter().map(|s| s.message(run.circuit())).collect()
     }
 
     /// The devices with a tag, in the order of the circuit.

@@ -7,6 +7,7 @@
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use crate::geom::{p, P};
 use crate::symbols::{Anchor, SymbolRef};
+pub use crate::symbols::LabelSide;
 pub use panel::Layout;
 pub use openecraft_parts::natural_cmp;
 pub use openecraft_parts::{Part, PartRef};
@@ -17,6 +18,7 @@ use std::sync::{Mutex, OnceLock};
 
 /// Version of the project file format written by this program (see
 /// [`crate::archive::convert`]).
+pub mod allocation;
 pub mod translation;
 pub mod wiring;
 pub mod marking;
@@ -75,6 +77,7 @@ pub mod electrofluid;
 pub mod frame;
 pub mod manufacturing;
 pub mod climate;
+pub mod lighting;
 pub mod props;
 pub mod arrangement;
 pub mod standards;
@@ -143,12 +146,21 @@ pub struct Project {
     pub layout: Layout,
     pub cables: Vec<Cable>,
     pub wire_numbering: WireNumbering,
+    /// How the tags of new devices are made (roadmap 2.31, F25.7).
+    #[serde(skip_serializing_if = "allocation::DeviceTags::is_default")]
+    pub device_tags: allocation::DeviceTags,
+    /// The counters of automatic values (roadmap 2.31).
+    #[serde(skip_serializing_if = "allocation::Numbering::is_empty")]
+    pub numbering: allocation::Numbering,
     /// Potential definitions (kind, voltage, wire colour and cross-section).
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub potentials: Vec<potentials::PotentialDef>,
     /// Wire colour and cross-section of nets without a defined potential.
     #[serde(skip_serializing_if = "potentials::WireDefaults::is_default")]
     pub wire_defaults: potentials::WireDefaults,
+    /// Connection classes: colour, cross-section and wire type that wires refer to by name.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub connection_classes: Vec<potentials::ConnectionClass>,
     /// Wires are drawn in their colour (schematic, PDF, SVG).
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub wire_colors: bool,
@@ -320,7 +332,7 @@ impl Project {
     /// A copy without its pages, for the queries of the analysis that hold the pages apart.
     /// Lists every field, so a new one is a compile error here until it is copied.
     pub fn without_pages(&self) -> Project {
-        let Project { format, info, pages: _, sections, parts, import_sources, foreign_keys, devices, layout, cables, wire_numbering, potentials, wire_defaults, wire_colors, wire_settings, strips, plugs, plc_cards, plc, revisions, harnesses, symbols, forms, report_blocks, configuration, template, marking, fluid, pct_loops, languages, wiring_marks, mounting_marks, preplanning, structures, page_templates, layers, default_layers, plot_table, workflow, baselines, review, inspection, electrical, grid, property_db, accept_properties_from_macros, field, subprojects, model_options, xref, check_settings, protection, integration, clients, names, stored_names: _, library_ids, standards, property_rows, simulation, next_id, client, id_floor, symbol_cache, extra } = self;
+        let Project { format, info, pages: _, sections, parts, import_sources, foreign_keys, devices, layout, cables, wire_numbering, device_tags, numbering, potentials, wire_defaults, connection_classes, wire_colors, wire_settings, strips, plugs, plc_cards, plc, revisions, harnesses, symbols, forms, report_blocks, configuration, template, marking, fluid, pct_loops, languages, wiring_marks, mounting_marks, preplanning, structures, page_templates, layers, default_layers, plot_table, workflow, baselines, review, inspection, electrical, grid, property_db, accept_properties_from_macros, field, subprojects, model_options, xref, check_settings, protection, integration, clients, names, stored_names: _, library_ids, standards, property_rows, simulation, next_id, client, id_floor, symbol_cache, extra } = self;
         Project {
             format: *format,
             info: info.clone(),
@@ -333,8 +345,11 @@ impl Project {
             layout: layout.clone(),
             cables: cables.clone(),
             wire_numbering: wire_numbering.clone(),
+            device_tags: device_tags.clone(),
+            numbering: numbering.clone(),
             potentials: potentials.clone(),
             wire_defaults: wire_defaults.clone(),
+            connection_classes: connection_classes.clone(),
             wire_colors: *wire_colors,
             wire_settings: wire_settings.clone(),
             strips: strips.clone(),
@@ -405,8 +420,11 @@ impl Default for Project {
             layout: Layout::default(),
             cables: Vec::new(),
             wire_numbering: WireNumbering::default(),
+            device_tags: Default::default(),
+            numbering: Default::default(),
             potentials: Vec::new(),
             wire_defaults: Default::default(),
+            connection_classes: Vec::new(),
             wire_colors: false,
             wire_settings: Default::default(),
             strips: ByDevice::new(),
@@ -469,6 +487,11 @@ impl Default for Project {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct ProjectInfo {
+    /// The permanent ID of the project (a UUID, given when it is created; empty in older
+    /// files): with the id of an object it makes the GUID of the object in exchange files
+    /// ([`crate::objectid::guid`]).
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub id: String,
     pub name: String,
     pub description: String,
     pub company: String,
@@ -502,6 +525,7 @@ pub struct CoverLogo {
 impl Default for ProjectInfo {
     fn default() -> Self {
         ProjectInfo {
+            id: String::new(),
             name: "New project".into(),
             description: String::new(),
             company: String::new(),
@@ -628,6 +652,8 @@ pub enum ReportKind {
     RackElevation,
     PvStrings,
     InstallationCircuits,
+    /// The rooms with the light they ask for and the light their luminaires give.
+    Lighting,
     /// The identifiers and codes of the structure with their descriptions.
     StructureOverview,
     /// Cable lengths summed per cable type.
@@ -644,7 +670,7 @@ pub enum ReportKind {
 }
 
 impl ReportKind {
-    pub const ALL: [ReportKind; 55] = [
+    pub const ALL: [ReportKind; 56] = [
         ReportKind::TableOfContents,
         ReportKind::StructureOverview,
         ReportKind::DeviceList,
@@ -698,6 +724,7 @@ impl ReportKind {
         ReportKind::RackElevation,
         ReportKind::PvStrings,
         ReportKind::InstallationCircuits,
+        ReportKind::Lighting,
         ReportKind::BoardOverview,
         ReportKind::AssemblyRatings,
     ];
@@ -754,6 +781,7 @@ impl ReportKind {
             ReportKind::RackElevation => tr_const!("19-inch rack elevation"),
             ReportKind::PvStrings => tr_const!("PV strings"),
             ReportKind::InstallationCircuits => tr_const!("Installation circuits (cable lengths, voltage drop)"),
+            ReportKind::Lighting => tr_const!("Lighting of the rooms (illuminance)"),
             ReportKind::StructureOverview => tr_const!("Structure overview"),
             ReportKind::CableTotals => tr_const!("Cable totals per type"),
             ReportKind::DuctsRailsTotals => tr_const!("Duct and rail totals (stock bars)"),
@@ -820,6 +848,7 @@ impl ReportKind {
             ReportKind::RackElevation => "rack_elevation",
             ReportKind::PvStrings => "pv_strings",
             ReportKind::InstallationCircuits => "installation_circuits",
+            ReportKind::Lighting => "lighting",
             ReportKind::StructureOverview => "structure_overview",
             ReportKind::CableTotals => "cable_totals",
             ReportKind::DuctsRailsTotals => "ducts_rails_totals",
@@ -1602,6 +1631,10 @@ pub struct SymbolInst {
     /// such as device connection points); None: beside the connection point.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub pin_label: Option<PinLabel>,
+    /// Connection points that preset the end of their connections, by pin index; it
+    /// wins over [`WireSettings::source_by`].
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub pin_ends: BTreeMap<usize, ConnectionEnd>,
     /// What a device box does for the device of its tag (see [`crate::device_boxes`]).
     #[serde(skip_serializing_if = "DeviceBoxRole::is_device")]
     pub box_role: DeviceBoxRole,
@@ -1793,6 +1826,7 @@ impl Default for SymbolInst {
             plc_bindings: BTreeMap::new(),
             size: None,
             pin_label: None,
+            pin_ends: BTreeMap::new(),
             box_role: DeviceBoxRole::Device,
             extra: Default::default(),
         }
@@ -1920,62 +1954,6 @@ pub struct TextPlace {
     pub angle: f32,
 }
 
-/// Side of a connection point designation, in the symbol's own orientation (before
-/// rotation and mirroring), so that it turns with the symbol.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum LabelSide {
-    Left,
-    Right,
-    Above,
-    Below,
-}
-
-impl LabelSide {
-    pub const ALL: [LabelSide; 4] = [LabelSide::Left, LabelSide::Right, LabelSide::Above, LabelSide::Below];
-
-    pub fn name(self) -> &'static str {
-        match self {
-            LabelSide::Left => "left",
-            LabelSide::Right => "right",
-            LabelSide::Above => "above",
-            LabelSide::Below => "below",
-        }
-    }
-
-    pub fn from_name(name: &str) -> Option<LabelSide> {
-        LabelSide::ALL.into_iter().find(|s| s.name() == name)
-    }
-
-    pub fn dir(self) -> P {
-        match self {
-            LabelSide::Left => P { x: -1.0, y: 0.0 },
-            LabelSide::Right => P { x: 1.0, y: 0.0 },
-            LabelSide::Above => P { x: 0.0, y: -1.0 },
-            LabelSide::Below => P { x: 0.0, y: 1.0 },
-        }
-    }
-
-    fn of_dir(d: P) -> LabelSide {
-        match (d.x.round() as i32, d.y.round() as i32) {
-            (x, _) if x < 0 => LabelSide::Left,
-            (x, _) if x > 0 => LabelSide::Right,
-            (_, y) if y < 0 => LabelSide::Above,
-            _ => LabelSide::Below,
-        }
-    }
-
-    /// The side on the page of a symbol turned by `rot` and mirrored.
-    pub fn on_page(self, rot: u8, mirror: bool) -> LabelSide {
-        LabelSide::of_dir(self.dir().transform(rot, mirror))
-    }
-
-    /// The symbol's own side of a side on the page.
-    pub fn in_symbol(self, rot: u8, mirror: bool) -> LabelSide {
-        LabelSide::of_dir(self.dir().untransform(rot, mirror))
-    }
-}
-
 /// Placement of a connection point designation set by hand. Side and offset are in
 /// the symbol's own orientation; the default is automatic placement.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -2087,6 +2065,9 @@ pub struct Wire {
     /// Conductor construction/type, e.g. H07V-K or MKEM; empty = unspecified.
     #[serde(skip_serializing_if = "String::is_empty")]
     pub wire_type: String,
+    /// Name of the connection class whose values the wire takes unless set on it; empty = none.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub class: String,
     /// Medium of a hose / pipe; None = the project's default.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub medium: Option<fluid::Medium>,
@@ -2198,7 +2179,7 @@ impl Wire {
     }
 
     pub fn same_properties(&self,other:&Self)->bool {
-        self.bend.is_none() && other.bend.is_none() && self.color==other.color && self.cross_section==other.cross_section && self.wire_type==other.wire_type
+        self.bend.is_none() && other.bend.is_none() && self.color==other.color && self.cross_section==other.cross_section && self.wire_type==other.wire_type && self.class==other.class
             && self.medium==other.medium && self.length==other.length && self.hose==other.hose
             && self.number_fixed==other.number_fixed && (!self.number_fixed || self.number==other.number) && self.hide_labels==other.hide_labels
             && self.cable==other.cable && self.core==other.core && self.explicit_junctions==other.explicit_junctions
@@ -2517,9 +2498,10 @@ pub enum InterruptionMode {
     Star,
     /// In schematic order, the 1st and 2nd, 3rd and 4th … refer to each other.
     Pairs,
-    /// From page to page: an outgoing point (arrow to the right or down) refers to the
-    /// incoming points of the next page with the name, an incoming point to the
-    /// outgoing points of the previous one (`+24V` running over many pages).
+    /// From page to page: an outgoing point (arrow to the right or down, or the property
+    /// `function.interruption_direction` `Outgoing`) refers to the incoming points of the
+    /// next page with the name, an incoming point to the outgoing points of the previous
+    /// one (`+24V` running over many pages).
     Chain,
 }
 
@@ -2558,6 +2540,10 @@ pub struct CrossRefs {
     /// How contact images are drawn: rows of contacts or a cross of references.
     #[serde(skip_serializing_if = "is_zero")]
     pub contact_image_form: ContactImageForm,
+    /// A function lists only the first cross reference to the functions of each
+    /// representation type (the first main function, device box), not all.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub first_only: bool,
 }
 
 impl Default for CrossRefs {
@@ -2574,6 +2560,7 @@ impl Default for CrossRefs {
             contact_image_devices: false,
             contact_image_place: ContactImagePlace::Symbol,
             contact_image_form: ContactImageForm::Mirror,
+            first_only: false,
         }
     }
 }
@@ -2698,6 +2685,29 @@ pub struct WireSettings {
     /// to review ([`crate::checks`]) instead of reconnecting them with corners.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub warn_moved: bool,
+    /// Which end of a connection is its source where neither an exchange, a preset on a
+    /// connection point nor the drawing (directed T-junctions, drawn wire targets, cable
+    /// sources) decides: the drawing overrides it (`netlist::ends`).
+    #[serde(skip_serializing_if = "is_zero")]
+    pub source_by: SourceBy,
+}
+
+/// How the source of a connection is chosen.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
+pub enum SourceBy {
+    /// The end placed first (page, then left to right, top to bottom), as the
+    /// connections are chained.
+    #[default]
+    Placement,
+    /// The end whose device tag (with its structure identifiers) comes first.
+    TagOrder,
+}
+
+/// The end of a connection a connection point presets.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ConnectionEnd {
+    Source,
+    Target,
 }
 
 impl WireSettings {
@@ -2726,6 +2736,8 @@ macro_rules! keyed {
 keyed!(JumpStyle { None => "none", Arc => "arc", Bridge => "bridge", Gap => "gap" });
 keyed!(JumpWire { Vertical => "vertical", Horizontal => "horizontal" });
 keyed!(TeeStyle { Dot => "dot", LargeDot => "large_dot", None => "none" });
+keyed!(SourceBy { Placement => "placement", TagOrder => "tag_order" });
+keyed!(ConnectionEnd { Source => "source", Target => "target" });
 
 /// Settings of the automatic wire numbering.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -3110,6 +3122,9 @@ pub struct ConnDef {
     pub color: String,
     #[serde(skip_serializing_if = "String::is_empty")]
     pub cross_section: String,
+    /// Connection class the wires of the connection take.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub class: String,
     /// Cable and core of the wire it sits on.
     #[serde(skip_serializing_if = "String::is_empty")]
     pub cable: String,
@@ -3677,26 +3692,6 @@ impl Project {
             .chain(self.layout.enclosures.iter().map(|e|e.device_tag.as_str()))
             .chain(parked)
             .filter(|t| !t.is_empty())
-    }
-
-    /// Next free device tag for an identifying letter within a structure, e.g.
-    /// `=A1-K3` (counted per structure, as `=A1-K1` and `=A2-K1` are different devices).
-    pub fn next_tag(&self, structure: &str, letter: &str) -> String {
-        self.next_tag_reserved(structure,letter,&Default::default())
-    }
-
-    pub fn next_tag_reserved(&self,structure:&str,letter:&str,reserved:&std::collections::BTreeSet<String>)->String {
-        let prefix = format!("{structure}-{letter}");
-        let tags = self.pages.iter().flat_map(|pg| pg.symbols.iter().map(|s| s.tag.as_str()));
-        let max = tags
-            .chain(self.cables.iter().map(|c| c.tag.as_str()))
-            .chain(self.harnesses.iter().map(|h| h.tag.as_str()))
-            .chain(self.unplaced_tags())
-            .chain(reserved.iter().map(String::as_str))
-            .filter_map(|t| t.strip_prefix(&prefix)?.parse::<u32>().ok())
-            .max()
-            .unwrap_or(0);
-        format!("{prefix}{}", max + 1)
     }
 
     pub fn cable(&self, tag: &str) -> Option<&Cable> {

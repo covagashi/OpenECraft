@@ -33,6 +33,8 @@ fn assert_queries(q: &mut PanelQueries, prj: &Project, what: &str) {
     assert!(q.ends(prj, &conns) == Ends::new(prj, &conns), "{what}: ends");
     assert!(q.field(prj, &conns) == field::plan(prj, &conns), "{what}: field plan");
     assert!(q.changes(prj) == crate::revision::pending(prj), "{what}: revision changes");
+    let weights: Vec<_> = prj.layout.enclosures.iter().map(|e| panel::enclosure_weight(prj, e)).collect();
+    assert!(q.weights(prj) == weights, "{what}: weights");
 }
 
 /// The ducts as the analysis gives them, after the 3D routing changed the wires (slow).
@@ -129,6 +131,28 @@ fn moving_an_item_runs_the_wiring_and_ducts_of_its_line_up_only() {
     assert!(moved_wiring >= 1, "the wiring of the enclosure runs again");
     assert_eq!(moved_wiring, 1, "{moved_wiring} of {wiring}: the wiring of its line-up only");
     assert!(moved_ducts <= 1, "{moved_ducts} of {ducts}: the ducts of its enclosure only");
+}
+
+#[test]
+fn swapping_a_part_weighs_its_enclosure_again() {
+    let mut prj = example("cabinet_lineup");
+    let mut q = PanelQueries::default();
+    assert_queries(&mut q, &prj, "before");
+    let (ei, tag) = prj.layout.enclosures.iter().enumerate().find_map(|(ei, e)| e.items.iter().find(|i| i.kind == ItemKind::Device && prj.devices.get(&i.tag).is_some_and(|d| d.parts.len() == 1)).map(|i| (ei, i.tag.clone()))).unwrap();
+    let before = q.weights(&prj)[ei].total();
+    let runs = q.recomputed("enclosure_weight");
+
+    prj.pages[0].name.push_str(" (edited)");
+    assert_queries(&mut q, &prj, "renamed page");
+    assert_eq!(q.recomputed("enclosure_weight"), runs, "nothing weighed again");
+
+    let old = panel::part_by_number(&prj, &prj.devices[&tag].parts[0].number).map_or(0.0, |p| p.weight);
+    prj.parts.push(crate::parts::Part { number: "HEAVY".into(), weight: old + 25.0, ..Default::default() });
+    prj.devices.get_mut(&tag).unwrap().parts[0].number = "HEAVY".into();
+    assert_queries(&mut q, &prj, "swapped part");
+    assert!(q.recomputed("enclosure_weight") > runs, "weighed again");
+    let after = q.weights(&prj)[ei].total();
+    assert!((after - before - 25.0).abs() < 1e-3, "{before} kg, then {after} kg");
 }
 
 #[test]
