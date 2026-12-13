@@ -2581,7 +2581,7 @@ fn a_commit_under_a_lease_is_staged_in_its_fence_and_stops_after_a_takeover() {
     assert_eq!(first_page_name(&fs, &dir), "Staged");
     let fence = lease::fence(&dir, 1);
     assert!(fs.is_dir(&fence) && fs.list(&fence).unwrap().is_empty(), "staged in the fence, which stays");
-    assert!(!fs.exists(&dir.join(fold::JOURNAL)));
+    assert!(!fs.exists(&dir.join(fold::STAGED)));
     assert!(walk(&*fs, &dir).iter().all(|p| !p.to_string_lossy().ends_with(".tmp")), "nothing written beside its place");
     // Another program takes over (this host's heartbeat stopped): this one writes nothing more.
     let lease::Claim::Host(_) = lease::claim(fs.clone(), &dir, lease::SessionFile::default(), 10 * 60_000, lease::Times::default()).unwrap() else { panic!("takes over") };
@@ -2599,7 +2599,7 @@ fn a_host_whose_renewal_is_older_than_half_the_lease_starts_no_save() {
     clock.store(half, std::sync::atomic::Ordering::Relaxed);
     assert_eq!(renamed(&mut store, "Late").unwrap_err(), lease::LeaseError::Stale.to_string());
     assert_ne!(first_page_name(&fs, &dir), "Late");
-    assert!(!fs.exists(&dir.join(fold::JOURNAL)) && fs.list(&lease::fence(&dir, 1)).unwrap().is_empty(), "nothing begun");
+    assert!(!fs.exists(&dir.join(fold::STAGED)) && fs.list(&lease::fence(&dir, 1)).unwrap().is_empty(), "nothing begun");
     // Renewed, it saves again.
     assert!(store.lease().unwrap().renew_if_due(0).unwrap());
     renamed(&mut store, "Renewed").unwrap();
@@ -2694,4 +2694,102 @@ fn a_new_host_removes_the_fences_and_sessions_of_the_hosts_before_after_its_firs
     assert!(!fs.exists(&dir.join(".save/stale")), "the fence of session 1 goes");
     assert_eq!(lease::numbers(&*fs, &dir).unwrap(), [2], "and its session file");
     assert!(fs.is_dir(&lease::fence(&dir, 2)));
+}
+
+/// A memory file system whose renames fail once `renames_left` is used up (a crash in the
+/// middle of a step).
+#[derive(Debug)]
+struct Crashing {
+    fs: Fs,
+    renames_left: std::sync::Mutex<Option<usize>>,
+}
+
+impl FileSystem for Crashing {
+    fn read(&self, path: &Path) -> std::io::Result<Vec<u8>> {
+        self.fs.read(path)
+    }
+    fn write(&self, path: &Path, bytes: &[u8]) -> std::io::Result<()> {
+        self.fs.write(path, bytes)
+    }
+    fn create_new(&self, path: &Path, bytes: &[u8]) -> std::io::Result<()> {
+        self.fs.create_new(path, bytes)
+    }
+    fn rename(&self, from: &Path, to: &Path) -> std::io::Result<()> {
+        if let Some(left) = self.renames_left.lock().unwrap().as_mut() {
+            if *left == 0 {
+                return Err(std::io::Error::other("the program was killed"));
+            }
+            *left -= 1;
+        }
+        self.fs.rename(from, to)
+    }
+    fn remove_file(&self, path: &Path) -> std::io::Result<()> {
+        self.fs.remove_file(path)
+    }
+    fn remove_dir(&self, path: &Path) -> std::io::Result<()> {
+        self.fs.remove_dir(path)
+    }
+    fn create_dir_all(&self, path: &Path) -> std::io::Result<()> {
+        self.fs.create_dir_all(path)
+    }
+    fn list(&self, dir: &Path) -> std::io::Result<Vec<fsys::Entry>> {
+        self.fs.list(dir)
+    }
+    fn stat(&self, path: &Path) -> std::io::Result<Stat> {
+        self.fs.stat(path)
+    }
+    fn flush(&self, path: &Path) -> std::io::Result<()> {
+        self.fs.flush(path)
+    }
+    fn canonicalize(&self, path: &Path) -> std::io::Result<PathBuf> {
+        self.fs.canonicalize(path)
+    }
+    fn id(&self) -> u64 {
+        self.fs.id()
+    }
+    fn link_target(&self, path: &Path) -> Option<PathBuf> {
+        self.fs.link_target(path)
+    }
+}
+
+/// A folder hosted under a lease whose commit dies once its save journal took its place.
+fn crashed_commit(name: &str) -> (Fs, PathBuf, ProjectFolderStore, Project) {
+    let crashing = std::sync::Arc::new(Crashing { fs: fsys::MemoryFs::shared(), renames_left: std::sync::Mutex::new(None) });
+    let (fs, dir, mut store, _clock) = leased_folder_in(crashing.clone(), name);
+    let loaded = store.load().unwrap().project;
+    let mut edited = loaded.clone();
+    edited.pages[0].name = "Crashed".into();
+    *crashing.renames_left.lock().unwrap() = Some(1);
+    assert!(store.commit_folded(&Changeset::between(Some(&loaded), &edited).unwrap(), Some(7), &fold::Retry::default()).is_err());
+    *crashing.renames_left.lock().unwrap() = None;
+    (fs, dir, store, loaded)
+}
+
+#[test]
+fn a_new_host_finishes_the_step_the_host_before_left_before_it_opens_the_folder() {
+    use super::super::lease;
+    let (fs, dir, _store, _) = crashed_commit("takeover-repair");
+    let lease::Claim::Host(_) = lease::claim(fs.clone(), &dir, lease::SessionFile::default(), 10 * 60_000, lease::Times::default()).unwrap() else { panic!("takes over") };
+    assert!(!fs.exists(&dir.join(fold::STAGED)), "finished by the takeover");
+    // Readers see the whole step, and the new host's open finds the files as their record has them.
+    assert_eq!(first_page_name(&fs, &dir), "Crashed");
+    let manifest = walk(&*fs, &dir).into_iter().find(|p| is_manifest(p)).unwrap();
+    let store = ProjectFolderStore::open_in(&fs, &manifest).unwrap();
+    assert_eq!(store.load().unwrap().project.pages[0].name, "Crashed");
+    assert_eq!(store.changed_since_fold(), Some(Vec::new()));
+}
+
+#[test]
+fn a_commit_that_finishes_a_step_of_its_own_records_the_files_the_step_put_in_place() {
+    let (fs, dir, mut store, loaded) = crashed_commit("own-repair");
+    // The next commit of the same host, of another page, finishes the step first.
+    let mut edited = loaded.clone();
+    edited.pages[1].name = "Next".into();
+    let saved = store.commit_folded(&Changeset::between(Some(&loaded), &edited).unwrap(), Some(8), &fold::Retry::default()).unwrap();
+    assert_eq!(saved.foreign, 0, "the files of its own step are no other program's");
+    let manifest = walk(&*fs, &dir).into_iter().find(|p| is_manifest(p)).unwrap();
+    let reopened = ProjectFolderStore::open_in(&fs, &manifest).unwrap();
+    let project = reopened.load().unwrap().project;
+    assert_eq!((project.pages[0].name.as_str(), project.pages[1].name.as_str()), ("Crashed", "Next"));
+    assert_eq!(reopened.changed_since_fold(), Some(Vec::new()), "the record holds the files as they are");
 }

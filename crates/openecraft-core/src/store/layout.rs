@@ -1043,8 +1043,9 @@ impl ProjectFolder {
         let (dir, fs) = (self.dir(), &*self.fs);
         let under = self.lease.as_ref().map(lease::Held::may_save).transpose().map_err(|e| e.to_string())?;
         // A step a crash stopped is finished first; a file whose staged bytes lost their hash
-        // stays as it was, counted as another program's.
-        let damaged = fold::recover_as(fs, dir, under, retry)?.map_or(0, |files| files.len());
+        // stays as it was, counted as another program's, as one the takeover left.
+        let repaired = fold::recover_as(fs, dir, under, retry)?;
+        let damaged = repaired.as_ref().map_or(0, |done| done.damaged.len()) + self.lease.as_ref().map_or(0, lease::Held::take_damaged);
         storage::refuse_newer_index(self.fs.read(&dir.join(INDEX_FILE)).ok().as_deref())?;
         // Under a lease nothing is written outside the fence: the backup of the day, the
         // manifest and the own files of git are files of the staged step.
@@ -1062,6 +1063,11 @@ impl ProjectFolder {
                 .unwrap_or(false),
         };
         let mut seen = SEEN.lock().ok().and_then(|all| all.get(&self.key()).cloned()).unwrap_or_else(|| hash_disk(fs, dir));
+        // The files the repair put in place or removed are seen as they are now: they are no
+        // other program's, and the record of this commit names their hashes.
+        if let Some(done) = &repaired {
+            see_again(fs, dir, &mut seen, &done.changed);
+        }
         let mut saved = Saved { foreign: damaged, ..Saved::default() };
         // The items of the library go to their own files; their record files in `data/`
         // (a folder written before) go with them.
@@ -1789,6 +1795,25 @@ fn hash_disk(fs: &dyn FileSystem, dir: &Path) -> Seen {
     seen
 }
 
+/// `seen` with the files `rels` of the folder as they are now, of those [`hash_disk`] reads.
+fn see_again(fs: &dyn FileSystem, dir: &Path, seen: &mut Seen, rels: &[String]) {
+    let library = format!("{LIBRARY}/");
+    for rel in rels {
+        let hashed = rel == INDEX_FILE || rel.starts_with("pages/") || rel.starts_with("data/") || (rel.starts_with(&library) && library::is_file(rel));
+        if !hashed {
+            continue;
+        }
+        let path = dir.join(rel);
+        match fs.stat(&path).and_then(|stat| fs.read(&path).map(|content| (stat, content))) {
+            Ok((stat, content)) => seen.insert(rel.clone(), stamps::stamp(fs, &path, &stat, stamps::hash(&content), None), &content, None),
+            Err(_) => {
+                seen.stamps.remove(rel);
+                seen.sha256.remove(rel);
+            }
+        }
+    }
+}
+
 /// All files below `dir`, without the temporary files of a save.
 fn walk(fs: &dyn FileSystem, dir: &Path) -> Vec<PathBuf> {
     walk_listed(fs, dir).into_iter().map(|(path, _)| path).collect()
@@ -1808,8 +1833,6 @@ pub(super) fn walk_listed(fs: &dyn FileSystem, dir: &Path) -> Vec<(PathBuf, Stat
     found
 }
 
-/// Writes `path` through a temporary file and a rename; a link keeps its place, its target
-/// is written.
 /// Where a file of the folder goes: written at once, or into the staged step of a commit.
 type Put<'a> = dyn FnMut(&Path, &[u8]) -> Result<(), String> + 'a;
 
@@ -1818,6 +1841,8 @@ fn manifest_json(manifest: &Manifest) -> Result<String, String> {
     Ok(serde_json::to_string_pretty(manifest).map_err(|e| e.to_string())? + "\n")
 }
 
+/// Writes `path` through a temporary file and a rename; a link keeps its place, its target
+/// is written.
 fn write_atomic(fs: &dyn FileSystem, path: &Path, content: &[u8]) -> Result<(), String> {
     let path = &fsys::written_path(fs, path);
     if let Some(parent) = path.parent() {

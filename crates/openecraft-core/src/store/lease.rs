@@ -12,7 +12,8 @@
 //! A save under the lease is staged in the fence ([`super::fold::apply_staged`]): its files
 //! are written into `.save/<n>/` and renamed into place from there, so that the renames of a
 //! host whose fence was moved aside find no source; the new host finishes a step stopped
-//! that way from `.save/stale/<n>/` ([`super::fold::recover_as`]). [`Held`] shares the lease
+//! that way from `.save/stale/<n>/` when it takes over, before anyone reads the files
+//! ([`super::fold::recover_as`]). [`Held`] shares the lease
 //! between the saves of the folder and the heartbeat of its host.
 //!
 //! What is to come with the shared sessions (roadmap 5.11): the guests over the network,
@@ -186,7 +187,10 @@ fn take(fs: Fs, project_dir: &Path, n: u64, me: SessionFile, now: u64, times: Ti
         }
     }
     fs.create_dir_all(&fence(project_dir, n))?;
-    Ok(Claim::Host(Lease { fs, dir: project_dir.to_path_buf(), file, renewed: now, times }))
+    // The step a host before left half done is finished before this host or anyone reads the
+    // files; a failure leaves it to the first save.
+    let damaged = super::fold::recover_as(&*fs, project_dir, Some(n), &super::fold::Retry::default()).ok().flatten().map_or(0, |done| done.damaged.len());
+    Ok(Claim::Host(Lease { fs, dir: project_dir.to_path_buf(), file, renewed: now, times, damaged }))
 }
 
 /// The lease of the host of a project folder on a share: see the module.
@@ -198,6 +202,9 @@ pub struct Lease {
     /// The last renewal.
     renewed: u64,
     times: Times,
+    /// The files whose staged bytes lost their hash in the step the takeover finished, not yet
+    /// counted by a save ([`Held::take_damaged`]).
+    damaged: usize,
 }
 
 impl Lease {
@@ -265,7 +272,7 @@ impl Lease {
                 _ = self.fs.remove_file(&session_path(&self.dir, n));
             }
         }
-        if self.fs.exists(&self.dir.join(super::fold::JOURNAL)) {
+        if [super::fold::JOURNAL, super::fold::STAGED].iter().any(|journal| self.fs.exists(&self.dir.join(journal))) {
             return;
         }
         let stale = self.dir.join(SAVE_DIR).join(STALE_DIR);
@@ -329,6 +336,13 @@ impl Held {
     /// Whether this program still hosts the folder ([`Lease::check`]).
     pub fn check(&self) -> Result<(), LeaseError> {
         self.lease().check()
+    }
+
+    /// The files the takeover left as they were because their staged bytes lost their hash
+    /// ([`super::fold::recover_as`]), once: counted by the first save with the files another
+    /// program changed.
+    pub fn take_damaged(&self) -> usize {
+        std::mem::take(&mut self.lease().damaged)
     }
 
     /// [`Lease::clean`] once for this lease: after its first save, which finished a step a host

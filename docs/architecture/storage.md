@@ -690,15 +690,20 @@ done before it is, a bad text merge, or a project copied while it is open. Again
   Built (3.26 PR 5c, staged saves): a folder written under a lease (`ProjectFolderStore::stage_under`,
   `Session::host_under_lease`, `lease::Held`: the lease shared by the saves and the heartbeat) stages every commit
   in the fence of its session (`fold::apply_staged`): the files are written into `.save/<n>/` as `w0`, `w1`, …,
-  the save journal is written there and renamed to `.save/fold.json` (naming the session and the BLAKE3 hash of
+  the save journal is written there and renamed to `.save/staged.json` (naming the session and the BLAKE3 hash of
   every file), the files are renamed into place from the fence, a file to remove is moved into the fence and
   removed there, and the journal is moved back into the fence at the end. Every rename needs the fence, which the
   host never makes again: a host that stalled while a new host moved its fence to `.save/stale/` changes no file
   more and fails with the reason (`LeaseError::Lost`). A commit starts only while the last renewal is younger than
   half the lease (`Held::may_save`); the session's folds renew it first when the heartbeat is due. A step stopped
   by a crash is finished by its own host at its next commit, or by the new host from `.save/stale/<n>/` with the
-  files that still hold the journal's hashes (`fold::recover_as`); a file whose staged bytes lost their hash stays
-  as it was and is counted with the files another program changed (`Saved::foreign`). A program that only reads
+  files that still hold the journal's hashes (`fold::recover_as`) when it takes over (`lease::claim`), before it or
+  anyone reads the files; a file whose staged bytes lost their hash stays as it was and is counted with the files
+  another program changed (`Saved::foreign`). The repair needs the fence of the host that repairs as its own steps
+  do: a file to remove and the journal are moved into the fence and removed there, so a host that lost the lease in
+  the middle of a repair removes nothing of the host after it. A commit that finishes a step of its own host sees
+  the files the step put in place as they are now, and its record of hashes names them. The journal has another
+  name than `.save/fold.json`, which programs before staged saves finish as a step beside its places. A program that only reads
   (`fold::recover`: every load, peek or page read, a guest, a tool, an old host that lost the lease) never
   finishes a staged step, whether its fence is there or moved aside. The daily backup, the manifest (a raised
   layout, a change of format) and the `.gitattributes` and `.gitignore` a commit writes are files of the staged

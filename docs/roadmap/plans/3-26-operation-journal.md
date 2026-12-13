@@ -342,6 +342,18 @@ creation that never makes the fence again, which the file system interface lacks
 meanwhile leaves at most an empty folder (its renames find no source). Tests: a reader leaves a step of a fence
 moved aside, damaged staged files named, a commit under a lease writes only in the fence, the hosts before cleaned
 after the first commit, a lost host cleans nothing, a fence held open moved after the wait.
+Amended after the second review of PR 5c: the repair of a staged step needs the fence of the host that repairs, as
+a step of its own does: a file to remove and the journal are moved into its fence and removed there (a staged file
+renamed into place is gone from where a later host would look), so a host that lost the lease in the middle of a
+repair removes no file and no journal of the host after it. The takeover finishes the step the host before left
+(`lease::claim`) before the new host or anyone reads the files, so that its open replays the old host's journal
+over the files of the whole step and readers never keep seeing half of it; a file whose staged bytes lost their
+hash there is counted by the first save (`Held::take_damaged`). A commit that finishes a step of its own host sees
+the files the step put in place as they are now, so that its record of hashes names them. The journal of a staged
+step is `.save/staged.json`: a program before staged saves finishes `.save/fold.json` as a step beside its places
+and would remove the files of a staged step and its journal. Tests: a host stalled in a repair removes nothing of
+the next host, a staged journal never at `.save/fold.json`, a takeover finishes the step before the open, a commit
+that finishes its own step records its files.
 
 **PR 6 (S). Benchmark.** Save cost at 500, 2,000 and 5,000 pages before and after; results into
 [storage.md](../../architecture/storage.md#speed-of-the-storage-layer). Done-when 3.
