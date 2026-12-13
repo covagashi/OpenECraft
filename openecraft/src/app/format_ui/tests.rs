@@ -290,7 +290,7 @@ fn the_sizes_of_the_sets_are_taken_once_per_state() {
     let state = app.session.history.state();
     draft.checked(&app.session.prj, state, &def);
     // A stand-in for the sizes shows they are not taken again while the state stays.
-    let fake = SetSizes { functions: 1000, connection_points: 1, target: 1 };
+    let fake = SetSizes { functions: 1000, connection_points: 1, target: 1, device_parts: 1 };
     draft.sizes = Some((state, fake));
     draft.text = "count(device_functions)".into();
     let kept = draft.checked(&app.session.prj, state, &def).cost;
