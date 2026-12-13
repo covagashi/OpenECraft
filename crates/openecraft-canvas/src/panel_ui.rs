@@ -1681,25 +1681,32 @@ impl PanelUi {
         self.track_dragged_part(ui.ctx(), prj, db);
         // An enclosure dragged (or a part only the parts server has) can be dropped here.
         let enclosure_dragged = self.dragged.as_ref().is_some_and(|(_, part)| part.as_ref().is_none_or(parts::is_enclosure));
+        let tree_max_h = (ui.available_height() * 0.5).max(140.0);
         // Right-clicked or dropped onto outside the rows: the background of the tree.
-        let r = ui
-            .scope_builder(egui::UiBuilder::new().sense(Sense::click()), |ui| {
+        let r = panel_card(ui, |ui| {
+            ui.scope_builder(egui::UiBuilder::new().sense(Sense::click()), |ui| {
                 ui.horizontal_wrapped(|ui| {
                     // Not selectable: a right click on it opens the menu of the tree.
-                    ui.add(egui::Label::new(RichText::new(tr("Enclosures and rooms")).heading()).selectable(false));
-                    if icons::button(ui, Icon::Plus, tr("New enclosure")).clicked() {
-                        tree.new_enclosure = Some(None);
-                    }
-                    if icons::button(ui, Icon::Wall, tr("New room")).clicked() {
-                        tree.new_room = true;
-                    }
+                    ui.add(egui::Label::new(RichText::new(tr("Enclosures and rooms")).strong()).selectable(false));
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        if icons::button(ui, Icon::Wall, tr("New room")).clicked() {
+                            tree.new_room = true;
+                        }
+                        if icons::button(ui, Icon::Plus, tr("New enclosure")).clicked() {
+                            tree.new_enclosure = Some(None);
+                        }
+                    });
                 });
-                self.enclosure_tree(ui, prj, &mut tree);
+                egui::ScrollArea::vertical().id_salt("enclosure_tree_scroll").max_height(tree_max_h).auto_shrink([false, true]).show(ui, |ui| {
+                    self.enclosure_tree(ui, prj, &mut tree);
+                });
                 if enclosure_dragged {
                     Self::part_drop_zone(ui, &mut tree);
                 }
             })
-            .response;
+            .response
+        });
+        ui.add_space(6.0);
         let (on, off) = panel::fit::covers(prj, None);
         r.context_menu(|ui| {
             if icons::text_button(ui, Icon::Enclosure, tr("New enclosure…")).on_hover_text(tr("Search the enclosures of the parts database and the catalogs for a new one")).clicked() {
@@ -1740,7 +1747,7 @@ impl PanelUi {
         if let Some((number, room)) = tree.dropped {
             self.part_dropped(prj, db, &number, room);
         }
-        self.navigator_devices(ui, prj, db);
+        panel_card(ui, |ui| self.navigator_devices(ui, prj, db));
     }
 
     /// While an enclosure is dragged: the place at the end of the navigator's tree where
@@ -1968,29 +1975,30 @@ impl PanelUi {
 
     #[allow(clippy::too_many_lines)]
     pub fn properties(&mut self, ui: &mut egui::Ui, prj: &mut Project, an: &Analysis, db: &PartsDb) {
-        ui.heading(tr("Properties"));
         let Some(ei) = self.enclosure_index(prj) else { return };
         if let Some(wi) = self.wire_index(an) {
-            self.wire_properties(ui, prj, an, wi);
+            panel_card(ui, |ui| self.wire_properties(ui, prj, an, wi));
             return;
         }
         if self.selected_route.as_ref().is_some_and(|k| an.routing.item(k).is_some()) {
-            self.route_properties(ui, prj, an);
+            panel_card(ui, |ui| self.route_properties(ui, prj, an));
             return;
         }
         let sel: Vec<u64> = self.selection.iter().copied().collect();
         if sel.len() > 1 {
-            ui.label(tr_fmt!("{} items selected", sel.len()));
-            ui.horizontal(|ui| {
-                if icons::text_button(ui, Icon::Rotate, tr("Rotate")).clicked() {
-                    rotate(&mut prj.layout.enclosures[ei], &self.selection);
-                }
-                if icons::text_button(ui, Icon::Delete, tr("Delete")).clicked() {
-                    panel::remove_items(&mut prj.layout.enclosures[ei],&self.selection.iter().copied().collect::<Vec<_>>());
-                    self.selection.clear();
-                }
+            panel_card(ui, |ui| {
+                ui.label(RichText::new(tr_fmt!("{} items selected", sel.len())).strong());
+                ui.horizontal_wrapped(|ui| {
+                    if icons::text_button(ui, Icon::Rotate, tr("Rotate")).clicked() {
+                        rotate(&mut prj.layout.enclosures[ei], &self.selection);
+                    }
+                    if icons::text_button(ui, Icon::Delete, tr("Delete")).clicked() {
+                        panel::remove_items(&mut prj.layout.enclosures[ei], &self.selection.iter().copied().collect::<Vec<_>>());
+                        self.selection.clear();
+                    }
+                });
+                self.selection_tools(ui, prj, ei, &sel);
             });
-            self.selection_tools(ui, prj, ei, &sel);
             return;
         }
         if let Some(id) = sel.first().copied() {
@@ -2348,7 +2356,7 @@ impl PanelUi {
             return;
         }
         if prj.layout.enclosures[ei].is_room() {
-            self.room_properties(ui, prj, ei, an);
+            panel_card(ui, |ui| self.room_properties(ui, prj, ei, an));
             return;
         }
         // Enclosure properties
@@ -5301,6 +5309,22 @@ pub struct Cut {
     pub clip: panel::PanelClip,
     /// The devices among the items cut: back to the devices to place.
     pub devices: usize,
+}
+
+/// Elevated tonal card matching `openecraft_panes::ui_kit::card`.
+fn panel_card<R>(ui: &mut egui::Ui, body: impl FnOnce(&mut egui::Ui) -> R) -> R {
+    let s = openecraft_shell::style::surface(ui.visuals());
+    egui::Frame::new()
+        .fill(s.card)
+        .stroke(Stroke::new(1.0, s.card_border))
+        .corner_radius(egui::CornerRadius::same(8))
+        .inner_margin(egui::Margin::symmetric(10, 8))
+        .show(ui, |ui| {
+            ui.set_min_width(ui.available_width());
+            ui.spacing_mut().item_spacing.y = 6.0;
+            body(ui)
+        })
+        .inner
 }
 
 #[cfg(test)]

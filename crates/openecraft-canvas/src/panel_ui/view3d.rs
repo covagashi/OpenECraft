@@ -572,10 +572,15 @@ impl PanelUi {
         let gap = 2.0;
         let pad = 4.0;
         let width = cmds.len() as f32 * (size + gap) - gap + 2.0 * pad;
-        let at = Rect::from_center_size(Pos2::new(rect.center().x, rect.top() + 8.0 + size / 2.0 + pad), vec2(width, size + 2.0 * pad));
+        let cube_right_margin = ViewCube::full().size().x + 14.0;
+        let max_right = (rect.right() - cube_right_margin).max(rect.left() + 8.0 + width.min(rect.width() - 16.0));
+        let bar_w = width.min((max_right - rect.left() - 8.0).max(size + 2.0 * pad));
+        let cx = rect.center().x.clamp(rect.left() + 8.0 + bar_w / 2.0, (max_right - bar_w / 2.0).max(rect.left() + 8.0 + bar_w / 2.0));
+        let at = Rect::from_center_size(Pos2::new(cx, rect.top() + 8.0 + size / 2.0 + pad), vec2(bar_w, size + 2.0 * pad));
         let visuals = ui.visuals();
-        ui.painter().rect(at, 6.0, visuals.window_fill.gamma_multiply(0.85), visuals.window_stroke, egui::StrokeKind::Inside);
+        ui.painter().rect(at, 6.0, visuals.window_fill.gamma_multiply(0.88), visuals.window_stroke, egui::StrokeKind::Inside);
         let mut bar = ui.new_child(egui::UiBuilder::new().max_rect(at.shrink(pad)).layout(egui::Layout::left_to_right(egui::Align::Center)));
+        bar.set_clip_rect(at.shrink(pad));
         bar.spacing_mut().item_spacing.x = gap;
         for &cmd in cmds {
             let def = crate::commands::def(cmd);
