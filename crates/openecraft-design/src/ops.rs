@@ -713,10 +713,11 @@ pub fn delete(page: &mut Page, sel: &BTreeSet<u64>) {
 /// order of their list. Returns how many moved.
 pub fn restack(page: &mut Page, sel: &BTreeSet<u64>, front: bool) -> usize {
     fn order<T>(items: &mut Vec<T>, id: impl Fn(&T) -> u64, sel: &BTreeSet<u64>, front: bool) -> usize {
+        let before: Vec<u64> = items.iter().map(&id).collect();
         let (picked, rest): (Vec<T>, Vec<T>) = std::mem::take(items).into_iter().partition(|t| sel.contains(&id(t)));
-        let n = picked.len();
         *items = if front { rest.into_iter().chain(picked).collect() } else { picked.into_iter().chain(rest).collect() };
-        n
+        // The selected items that changed their place.
+        before.iter().zip(items.iter()).filter(|(was, t)| sel.contains(&id(t)) && **was != id(t)).count()
     }
     let mut n = order(&mut page.symbols, |s| s.id, sel, front) + order(&mut page.texts, |t| t.id, sel, front);
     if selects_drawn(page, sel) {

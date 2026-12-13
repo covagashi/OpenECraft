@@ -110,6 +110,9 @@ pub struct Opts {
     /// Wires in their own inks, without the colours of their potentials (which are worked
     /// out on the whole project).
     pub plain_wires: bool,
+    /// Leave out the cross references: those of tag blocks and fields, of interruption
+    /// points and the contact images.
+    pub hide_cross_references: bool,
 }
 
 /// Draws a complete page including frame and title block.
@@ -251,7 +254,7 @@ pub fn draw_sheet(d: &mut dyn Draw, prj: &Project, idx: &Index, (nets, open): (&
     for s in &page.symbols {
         let Some(def) = prj.symbol(&s.sym) else { continue };
         let ink = if opts.selected.contains(&s.id) { Ink::Selected } else { opts.symbol_inks.get(&s.id).copied().unwrap_or(Ink::Line) };
-        draw_page_symbol(d, prj, idx, page_i, structured, !opts.screen, &def, s, ink);
+        draw_page_symbol(d, prj, idx, page_i, structured, !opts.screen, !opts.hide_cross_references, &def, s, ink);
         if opts.show_pins {
             for i in 0..def.pins.len() {
                 d.circle(def.pin_world(i, s.pos, s.rot, s.mirror), 0.6, 0.15, Ink::Pin, false);
@@ -611,9 +614,9 @@ pub fn cable_def_text_bounds(prj: &Project, page: &Page, cd: &CableDef) -> Vec<R
     }).collect()
 }
 
-/// A symbol of a page with its fields, references and annotations.
+/// A symbol of a page with its fields, references (`xrefs`) and annotations.
 #[allow(clippy::too_many_arguments)]
-fn draw_page_symbol(d: &mut dyn Draw, prj: &Project, idx: &Index, page_i: usize, structured: bool, export: bool, def: &SymbolDef, s: &SymbolInst, ink: Ink) {
+fn draw_page_symbol(d: &mut dyn Draw, prj: &Project, idx: &Index, page_i: usize, structured: bool, export: bool, xrefs: bool, def: &SymbolDef, s: &SymbolInst, ink: Ink) {
     let page = &prj.pages[page_i];
     let tag = if hides_tag(prj, page_i, def, s) {
         String::new()
@@ -622,7 +625,7 @@ fn draw_page_symbol(d: &mut dyn Draw, prj: &Project, idx: &Index, page_i: usize,
     } else {
         s.tag.clone()
     };
-    let reference_lines = if references::has_field(def, s) { references::shown(prj, idx, page_i, def, s) } else { Vec::new() };
+    let reference_lines = if xrefs && references::has_field(def, s) { references::shown(prj, idx, page_i, def, s) } else { Vec::new() };
     let property = |key: &str| if key == references::PROPERTY { references::text(&reference_lines) }
         else { crate::props::symbol_property_text(prj, page_i, s, key) };
     let picture = |source| part_picture::of(prj, s, source);
@@ -632,7 +635,7 @@ fn draw_page_symbol(d: &mut dyn Draw, prj: &Project, idx: &Index, page_i: usize,
     } else {
         draw_symbol_resolved(d, def, s, ink, &property, &reference_lines, Some(&picture));
     }
-    draw_annotations(d, prj, idx, page_i, export, def, s, ink);
+    draw_annotations(d, prj, idx, page_i, export, xrefs, def, s, ink);
     d.end_symbol();
 }
 
@@ -651,7 +654,7 @@ pub fn symbol_links(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, 
     let page = &prj.pages[page_i];
     let structured = !structure::page_structure(page).is_empty() || structure::has_givers(page);
     let mut links = Links(Vec::new());
-    draw_page_symbol(&mut links, prj, idx, page_i, structured, false, def, s, Ink::Line);
+    draw_page_symbol(&mut links, prj, idx, page_i, structured, false, true, def, s, Ink::Line);
     links.0
 }
 
@@ -1260,9 +1263,9 @@ fn draw_placed_references(d: &mut dyn Draw, prj: &Project, idx: &Index, page_i: 
     }
 }
 
-/// Device tag, function text, connection point designations and cross references.
+/// Device tag, function text, connection point designations and cross references (`xrefs`).
 #[allow(clippy::too_many_arguments)]
-pub fn draw_annotations(d: &mut dyn Draw, prj: &Project, idx: &Index, page_i: usize, export: bool, def: &SymbolDef, s: &SymbolInst, ink: Ink) {
+pub fn draw_annotations(d: &mut dyn Draw, prj: &Project, idx: &Index, page_i: usize, export: bool, xrefs: bool, def: &SymbolDef, s: &SymbolInst, ink: Ink) {
     let text_ink = if ink == Ink::Line { Ink::Text } else { ink };
     // Connection point designations
     for l in pin_labels::pin_label_places(prj, idx, page_i, def, s) {
@@ -1270,7 +1273,7 @@ pub fn draw_annotations(d: &mut dyn Draw, prj: &Project, idx: &Index, page_i: us
     }
 
     // Cross reference of an interruption point, beside it
-    if def.func == Func::Interruption {
+    if xrefs && def.func == Func::Interruption {
         interruption::draw_xref(d, prj, idx, page_i, def, s);
     }
 
@@ -1278,7 +1281,7 @@ pub fn draw_annotations(d: &mut dyn Draw, prj: &Project, idx: &Index, page_i: us
     if def.show_tag {
         let (lines, side) = tag_block_layout(prj, idx, page_i, def, s);
         let (x, mut y, anchor) = tag_block_origin(def, s, &lines.iter().map(|l| l.size).collect::<Vec<_>>(), side);
-        for l in &lines {
+        for l in lines.iter().filter(|l| xrefs || !l.reference) {
             let q = p(x, y + l.size * 0.675);
             let ink = match (l.reference, l.text.as_str()) {
                 (false, _) => text_ink,
@@ -1298,13 +1301,14 @@ pub fn draw_annotations(d: &mut dyn Draw, prj: &Project, idx: &Index, page_i: us
     let placed = crate::props::layout::layout(prj, page_i, s, Some(def));
     for (pp, pl) in s.props.iter().zip(&placed) {
         match pl {
-            None => draw_placed_references(d, prj, idx, page_i, def, s, pp),
+            None if xrefs => draw_placed_references(d, prj, idx, page_i, def, s, pp),
+            None => {}
             Some(pl) => with_field(d, &pp.key, |d| draw_placed_prop(d, prj, export, def, s, pp, pl, text_ink)),
         }
     }
 
     // Contact image (mirror) of coils and other main functions
-    if let Some(image) = contact_image(prj, idx, page_i, def, s) {
+    if let Some(image) = contact_image(prj, idx, page_i, def, s).filter(|_| xrefs) {
         draw_contact_image(d, prj, export, s.contact_text.as_ref(), &image, text_ink);
     }
 }

@@ -68,4 +68,6 @@ fn restack_brings_placements_to_the_front_or_back_of_their_kind() {
     assert_eq!(order(&page), (vec![3, 2, 1], vec![5, 4], vec![6, 7]));
     assert_eq!(restack(&mut page, &BTreeSet::from([99]), true), 0, "no such item, nothing moves");
     assert_eq!(order(&page), (vec![3, 2, 1], vec![5, 4], vec![6, 7]));
+    assert_eq!(restack(&mut page, &BTreeSet::from([1]), true), 0, "already in front, nothing moves");
+    assert_eq!(order(&page), (vec![3, 2, 1], vec![5, 4], vec![6, 7]));
 }

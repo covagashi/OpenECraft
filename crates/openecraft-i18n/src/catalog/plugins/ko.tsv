@@ -321,7 +321,7 @@ Draw wires in their colour	전선을 해당 색상으로 그리기
 Draw wires to the connection points facing its free arms	비어 있는 가지를 마주하는 접속점까지 연결선을 그립니다
 Drawing scale: real length per millimetre on the page, e.g. 50 for 1 : 50 (sizes of shapes, new dimensions)	도면 배율: 페이지의 밀리미터당 실제 길이(예: 1 : 50은 50, 도형 크기와 새 치수)
 Draws a circuit from a description on a new page	설명에 따라 새 페이지에 회로를 그립니다
-Draws a page as SVG as its preview shows it: in black and white, centred on items, with the items of layers that are not printed, without cross references	미리 보기에 표시되는 대로 페이지를 SVG로 그립니다: 단색, 항목 중심, 인쇄되지 않는 레이어의 항목 포함, 상호 참조 없음
+Draws a page as SVG as its preview shows it; options: in black and white, centred on items, with the items of layers that are not printed, without cross references (each off by default)	미리 보기에 표시되는 대로 페이지를 SVG로 그립니다; 옵션: 단색, 항목 중심, 인쇄되지 않는 레이어의 항목 포함, 상호 참조 없음 (모두 기본값은 꺼짐)
 Draws a region with an outline of any shape: the devices whose main function lies in it take its structure identifiers instead of the page's	임의 모양의 윤곽을 가진 영역을 그립니다. 주 기능이 그 안에 있는 장치는 페이지 대신 그 구조 식별자를 받습니다
 Draws a wire between two connection points, e.g. -K1:A1 to -S1:14 (#id:pin for ambiguous ones, the name for potentials, 1, 2… for points without designation)	두 연결 지점 사이에 전선을 그립니다(예: -K1:A1에서 -S1:14로). 모호한 경우 #id:pin, 전위는 이름, 명칭 없는 지점은 1, 2…
 Draws a wire through two or more points	두 개 이상의 점을 지나는 전선을 그립니다

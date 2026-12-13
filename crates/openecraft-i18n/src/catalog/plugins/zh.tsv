@@ -321,7 +321,7 @@ Draw wires in their colour	按导线颜色绘制导线
 Draw wires to the connection points facing its free arms	向正对其空闲分支的连接点绘制连接线
 Drawing scale: real length per millimetre on the page, e.g. 50 for 1 : 50 (sizes of shapes, new dimensions)	图纸比例：页上每毫米对应的实际长度，例如 1 : 50 为 50（形状尺寸、新尺寸标注）
 Draws a circuit from a description on a new page	根据描述在新页上绘制回路
-Draws a page as SVG as its preview shows it: in black and white, centred on items, with the items of layers that are not printed, without cross references	按预览显示的方式将页面绘制为 SVG：黑白、以对象为中心、包含不打印图层的对象、不含交叉引用
+Draws a page as SVG as its preview shows it; options: in black and white, centred on items, with the items of layers that are not printed, without cross references (each off by default)	按预览显示的方式将页面绘制为 SVG；选项：黑白、以对象为中心、包含不打印图层的对象、不含交叉引用（默认均关闭）
 Draws a region with an outline of any shape: the devices whose main function lies in it take its structure identifiers instead of the page's	绘制任意形状轮廓的区域：主功能位于其中的设备获得它的结构标识，而不是页的
 Draws a wire between two connection points, e.g. -K1:A1 to -S1:14 (#id:pin for ambiguous ones, the name for potentials, 1, 2… for points without designation)	在两个连接点之间绘制导线，例如从 -K1:A1 到 -S1:14（不明确的使用 #id:pin，电位使用名称，无标识的连接点使用 1、2…）
 Draws a wire through two or more points	绘制经过两个或多个点的导线

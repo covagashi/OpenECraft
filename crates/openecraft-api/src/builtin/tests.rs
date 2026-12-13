@@ -712,6 +712,7 @@ fn bring_to_front_and_send_to_back_order_the_placements_and_keep_their_order() {
     let run = |prj: &mut openecraft_core::model::Project, cmd: &str, id: u64| p.run(p.command(cmd).unwrap(), prj, serde_json::json!({ "page": name, "ids": [id] }).as_object().unwrap());
     assert_eq!(run(&mut prj, "bring_to_front", first).unwrap()["moved"], 1);
     assert_eq!(ids(&prj).last(), Some(&first));
+    assert_eq!(run(&mut prj, "bring_to_front", first).unwrap()["moved"], 0, "already in front");
     assert_eq!(run(&mut prj, "send_to_back", last).unwrap()["moved"], 1);
     assert_eq!(ids(&prj).first(), Some(&last));
     assert!(run(&mut prj, "send_to_back", 999_999).is_err(), "no such item");

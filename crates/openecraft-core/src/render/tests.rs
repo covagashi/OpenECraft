@@ -122,11 +122,11 @@ fn an_explicit_reference_field_suppresses_only_duplicate_automatic_references() 
         SymbolInst {id:2,sym:"no".into(),tag:"-K1".into(),pos:p(80.,40.),..Default::default()}];
     let symbol=&prj.pages[0].symbols[1];let idx=Index::build(&prj);
     let mut def=(*prj.symbol("no").unwrap()).clone();
-    let mut automatic=Rec::default();draw_annotations(&mut automatic,&prj,&idx,0,false,&def,symbol,Ink::Line);
+    let mut automatic=Rec::default();draw_annotations(&mut automatic,&prj,&idx,0,false,true,&def,symbol,Ink::Line);
     assert_eq!(automatic.page_links.len(),1);
     def.prims.push(Prim::PropertyBlock(PropertyBlock {rows:vec![BlockRow::Property(references::PROPERTY.into())],
         pos:p(0.,0.),step:p(0.,3.),size:2.,anchor:Anchor::Left,angle:0.,align:BlockAlign::Start,color:None}));
-    let mut explicit=Rec::default();draw_annotations(&mut explicit,&prj,&idx,0,false,&def,symbol,Ink::Line);
+    let mut explicit=Rec::default();draw_annotations(&mut explicit,&prj,&idx,0,false,true,&def,symbol,Ink::Line);
     assert!(explicit.page_links.is_empty());
     assert!(explicit.texts.iter().any(|(_,t,_,_)|t=="-K1"));
 }

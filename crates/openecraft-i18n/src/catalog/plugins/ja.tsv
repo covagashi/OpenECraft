@@ -321,7 +321,7 @@ Draw wires in their colour	電線を色付きで描画
 Draw wires to the connection points facing its free arms	空いている側に向き合う接続点へ接続線を描きます
 Drawing scale: real length per millimetre on the page, e.g. 50 for 1 : 50 (sizes of shapes, new dimensions)	図面の尺度: ページ上の 1 mm あたりの実長 (例: 1 : 50 では 50、図形のサイズと新しい寸法)
 Draws a circuit from a description on a new page	説明から新しいページに回路を描きます
-Draws a page as SVG as its preview shows it: in black and white, centred on items, with the items of layers that are not printed, without cross references	ページをプレビューの表示どおりに SVG として描画します：白黒、要素を中央に、印刷されないレイヤーの要素も含め、相互参照なし
+Draws a page as SVG as its preview shows it; options: in black and white, centred on items, with the items of layers that are not printed, without cross references (each off by default)	ページをプレビューの表示どおりに SVG として描画します。オプション：白黒、要素を中央に、印刷されないレイヤーの要素も含め、相互参照なし（いずれも既定ではオフ）
 Draws a region with an outline of any shape: the devices whose main function lies in it take its structure identifiers instead of the page's	任意の形の輪郭を持つ領域を描きます。主機能がその中にあるデバイスは、ページの代わりにその構造識別子を受け取ります
 Draws a wire between two connection points, e.g. -K1:A1 to -S1:14 (#id:pin for ambiguous ones, the name for potentials, 1, 2… for points without designation)	2 つの接続ポイント間に電線を描画します。例: -K1:A1 から -S1:14 へ (あいまいな場合は #id:pin、電位の場合は名前、名称のない点の場合は 1、2…)
 Draws a wire through two or more points	2 つ以上の点を通る電線を描画します

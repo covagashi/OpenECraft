@@ -120,7 +120,7 @@ pub static TOOLS: &[Tool] = &[
     },
     Tool {
         name: "preview",
-        help: tr_const!("Draws a page as SVG as its preview shows it: in black and white, centred on items, with the items of layers that are not printed, without cross references"),
+        help: tr_const!("Draws a page as SVG as its preview shows it; options: in black and white, centred on items, with the items of layers that are not printed, without cross references (each off by default)"),
         params: &[
             optional("page", Kind::Str, tr_const!("Page (in the editor: default the page shown)")),
             optional("ids", Kind::Ids, tr_const!("Items drawn selected, which centre_view shows (in the editor: default the selection)")),
@@ -618,11 +618,15 @@ pub fn split_options(text: &str) -> Result<Vec<(String, String)>, String> {
     Ok(out.into_iter().map(|(k, v)| (k, v.trim().to_string())).collect())
 }
 
-/// Runs an exporter of the registry: `page` and the file name of `path` are passed
-/// on if the exporter takes them; the texts are generated in `language`.
 fn preview(plugins: &Plugins, prj: Option<&mut Project>, a: &Args, _: &mut dyn Files) -> Result<Value, String> {
     let prj = need(prj)?;
     let page = page_index(prj, a.str("page").ok_or_else(|| tr_fmt!("Missing parameter: {}", "page"))?)?;
+    Ok(preview_page(plugins, prj, page, a))
+}
+
+/// The page `page` as SVG as the `preview` tool draws it with the options of `a`; a host
+/// that knows the page shown gives it by its index.
+pub fn preview_page(plugins: &Plugins, prj: &Project, page: usize, a: &Args) -> Value {
     let shown = openecraft_core::svg::Preview {
         black_white: a.flag("black_white"),
         centre_view: a.flag("centre_view"),
@@ -632,9 +636,11 @@ fn preview(plugins: &Plugins, prj: Option<&mut Project>, a: &Args, _: &mut dyn F
     };
     let mut an = Analysis::build(prj);
     an.set_reports(plugins.reports().cloned());
-    Ok(Value::String(openecraft_core::svg::page_preview(prj, &an, page, &shown)))
+    Value::String(openecraft_core::svg::page_preview(prj, &an, page, &shown))
 }
 
+/// Runs an exporter of the registry: `page` and the file name of `path` are passed
+/// on if the exporter takes them; the texts are generated in `language`.
 fn export(plugins: &Plugins, prj: Option<&mut Project>, a: &Args, files: &mut dyn Files) -> Result<Value, String> {
     let out = export_content(plugins, need(prj)?, a, a.str("path"))?;
     let changed = serde_json::to_value(&out.changed).unwrap_or_default();

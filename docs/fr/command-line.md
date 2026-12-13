@@ -516,7 +516,7 @@ projet et du catalogue intégré), `table_get`, `project_info`, `set_project_inf
 `add_title_block_image` et `batch`, une étape d'annulation de l'agent qui attend que ses commandes soient autorisées ; il ne lit et n'écrit aucun fichier pour l'agent. Il pilote aussi
 l'éditeur : `open_page` ouvre une page par nom, par appareil (la page de sa fonction principale)
 ou par position, `set_selection` sélectionne des éléments ou les fonctions d'un appareil sur
-celle-ci, `get_selection` et `show_items` disent et montrent ce que l'utilisateur regarde, et
+celle-ci à la place de la sélection (rien : aucun), `get_selection` et `show_items` disent et montrent ce que l'utilisateur regarde, et
 `preview` dessine la page en SVG avec les options `black_white`, `centre_view` (autour de la
 sélection), `invisible_objects` (calques non imprimés) et `cross_references` (`false` les
 omet) ; le serveur sur un fichier de projet offre aussi `preview`, avec `page`. Les outils qu'il laisse

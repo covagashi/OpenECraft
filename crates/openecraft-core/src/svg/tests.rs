@@ -56,6 +56,23 @@ fn a_preview_shows_each_option() {
 }
 
 #[test]
+fn a_preview_without_cross_references_keeps_cable_data_and_centres_within_the_page() {
+    let (mut prj, page, _) = page_with_cross_references();
+    let wire = prj.pages[page].wires.iter_mut().find(|w| w.cable.is_empty()).expect("a wire");
+    wire.cable = "-W9".into();
+    wire.hide_labels = false;
+    let corner = prj.new_id();
+    prj.pages[page].texts.push(TextItem { id: corner, pos: p(2., 2.), text: "corner".into(), ..Default::default() });
+    let an = crate::analysis::Analysis::build(&prj);
+    let no_refs = page_preview(&prj, &an, page, &Preview { selected: vec![corner], ..Preview::default() });
+    assert!(no_refs.contains("-W9"), "the cable data stays");
+    let centred = page_preview(&prj, &an, page, &Preview { centre_view: true, cross_references: true, selected: vec![corner], ..Preview::default() });
+    let view = centred.split("viewBox=\"").nth(1).and_then(|v| v.split('"').next()).unwrap();
+    let [x, y, w, h]: [f32; 4] = view.split(' ').map(|n| n.parse().unwrap()).collect::<Vec<_>>().try_into().unwrap();
+    assert!(x >= 0.0 && y >= 0.0 && w > 0.0 && h > 0.0 && x + w <= 420.0 && y + h <= 297.0, "within the page: {view}");
+}
+
+#[test]
 fn designations_on_the_preferred_side_are_written_where_the_editor_draws_them() {
     use crate::symbols::{LabelSide, Prim};
     use crate::symlib::{UserPin, UserSymbol};

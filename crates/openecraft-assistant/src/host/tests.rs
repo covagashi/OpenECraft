@@ -137,7 +137,39 @@ fn the_editor_host_opens_pages_selects_and_previews() {
     assert!(host.selection.is_empty(), "neither ids nor tag clears the selection");
     let whole = host.call("preview", &args(json!({ "centre_view": true }))).unwrap();
     assert!(whole.as_str().unwrap().contains("viewBox=\"0 0 420 297\""), "nothing selected: the whole page");
+    host.call("set_selection", &args(json!({ "tag": tag, "ids": null }))).unwrap();
+    assert_eq!(host.selection, functions, "a null is left out");
     assert!(host.instructions().contains("open_page"));
+}
+
+/// The preview of the page open in the editor goes by its place, not its name: a page
+/// named like another (or like it but for a trailing space) is still the one drawn.
+#[test]
+fn the_editor_preview_draws_the_open_page_even_when_others_share_its_name() {
+    use openecraft_core::model::{Page, TextItem};
+    let plugins = Plugins::new(Vec::<String>::new());
+    let mut prj = demo_project();
+    prj.pages.truncate(1);
+    for name in ["1 ", "1", "2", "2"] {
+        let id = prj.new_id();
+        let text = prj.new_id();
+        let mut page = Page { id, name: name.into(), ..prj.pages[0].clone() };
+        page.symbols.clear();
+        page.wires.clear();
+        page.texts = vec![TextItem { id: text, text: format!("marker {}", prj.pages.len()), ..Default::default() }];
+        prj.pages.push(page);
+    }
+    let marker = |prj: &openecraft_core::model::Project, i: usize| prj.pages[i].texts[0].id;
+    for open in [1, 2, 3, 4] {
+        let selected = marker(&prj, open);
+        let mut host = EditorHost::new(&plugins, &mut prj, open, vec![selected]);
+        for given in [json!({}), json!({ "page": null, "ids": null })] {
+            let svg = host.call("preview", &args(given.clone())).unwrap();
+            let svg = svg.as_str().unwrap();
+            assert!(svg.contains(&format!(">marker {open}<")), "page {open} with {given}");
+            assert!((1..=4).filter(|i| *i != open).all(|i| !svg.contains(&format!(">marker {i}<"))), "only page {open}");
+        }
+    }
 }
 
 /// The editor reads no check scheme file: it offers the scheme as JSON and refuses a file name.

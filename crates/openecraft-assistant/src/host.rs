@@ -37,8 +37,8 @@ pub const EDITOR_INSTRUCTIONS: &str = concat!(
     "You are the AI assistant of OpenECraft, an electrical CAE (schematic) editor. The user has a project open in \
 the editor and sees every change of the tools at once; get_selection tells which page the user looks at and what is \
 selected there, show_items shows pages and items to the user, open_page opens a page by name, device or position, \
-set_selection selects items or a device on it and preview draws it as SVG (black and white, centred, with invisible \
-objects, without cross references). ",
+set_selection selects items or a device on it and preview draws it as SVG (by default in colour, the whole page, \
+without the layers that are not printed and with cross references; options change each). ",
     drawing!()
 );
 
@@ -571,7 +571,7 @@ const EDITOR_TOOLS: [(&str, &str, &[Param]); 4] = [
     ),
     (
         "set_selection",
-        "Selects items on the page open in the editor: by ids, or every function of a device there; neither clears the selection",
+        "Replaces the selection on the page open in the editor: by ids, or every function of a device there; without either it clears the selection",
         &[optional("ids", Kind::Ids, "Items to select (ids of get_page)"), optional("tag", Kind::Str, "Device tag (e.g. -K1)")],
     ),
 ];
@@ -610,6 +610,11 @@ fn editor_params(name: &str) -> &'static [Param] {
     EDITOR_TOOLS.iter().find(|(n, ..)| *n == name).map_or(&[], |t| t.2)
 }
 
+/// The argument `key` unless it is left out or null, as `params::check` takes it.
+fn given<'v>(args: &'v Map<String, Value>, key: &str) -> Option<&'v Value> {
+    args.get(key).filter(|v| !v.is_null())
+}
+
 /// The page `open_page` opens: by name, by the main function of a device or by position.
 fn page_to_open(prj: &Project, a: &Args) -> Result<usize, String> {
     match (a.str("page"), a.str("device"), a.int("position")) {
@@ -628,7 +633,7 @@ fn page_to_open(prj: &Project, a: &Args) -> Result<usize, String> {
 fn items_to_select(prj: &Project, page: usize, a: &Args) -> Result<Vec<u64>, String> {
     let pg = prj.pages.get(page).ok_or_else(|| coded(ErrorKind::NotFound, "No page is open".into()))?;
     match a.str("tag") {
-        Some(_) if a.0.contains_key("ids") => Err("set_selection takes ids or tag, not both".into()),
+        Some(_) if given(a.0, "ids").is_some() => Err("set_selection takes ids or tag, not both".into()),
         Some(tag) => {
             let ids: Vec<u64> = pg.symbols.iter().filter(|s| s.tag == tag).map(|s| s.id).collect();
             if ids.is_empty() {
@@ -705,16 +710,21 @@ impl Host for EditorHost<'_> {
                 Ok(self.show(self.page, ids))
             }
             // The page shown and its selection unless others are named.
+            // The page shown (by its index, not its name) and its selection unless others are named.
             "preview" => {
+                let tool = output::find(name).ok_or_else(|| missing(self, name))?;
+                params::check(tool.params, args)?;
+                let prj = self.project.work.project();
+                let page = match given(args, "page") {
+                    Some(p) => openecraft_api::builtin::common::page_index(prj, p.as_str().unwrap_or_default())?,
+                    None if self.page < prj.pages.len() => self.page,
+                    None => return Err(coded(ErrorKind::NotFound, "No page is open".into())),
+                };
                 let mut args = args.clone();
-                if !args.contains_key("page") {
-                    let pg = self.project.work.project().pages.get(self.page).ok_or_else(|| coded(ErrorKind::NotFound, "No page is open".into()))?;
-                    args.insert("page".into(), openecraft_core::structure::page_full_name(pg).into());
+                if given(&args, "ids").is_none() {
+                    args.insert("ids".into(), json!(if page == self.page { self.selection.clone() } else { Vec::new() }));
                 }
-                if !args.contains_key("ids") && args.get("page").and_then(Value::as_str).is_some_and(|p| openecraft_api::builtin::common::page_index(self.project.work.project(), p) == Ok(self.page)) {
-                    args.insert("ids".into(), json!(self.selection));
-                }
-                self.project.call(name, &args)
+                Ok(output::preview_page(self.project.plugins, prj, page, &Args(&args)))
             }
             _ if !self.tools().iter().any(|t| t.name == name) => Err(missing(self, name)),
             _ => self.project.call(name, args),

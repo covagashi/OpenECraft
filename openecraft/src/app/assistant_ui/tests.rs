@@ -343,3 +343,27 @@ fn an_agent_opens_a_page_selects_a_device_and_gets_the_preview_with_each_option(
     drop(host);
     assert_eq!(marks(&session), marked, "steering and previews change nothing");
 }
+
+/// A frozen page pane keeps its page: the page an agent opened goes to another page pane,
+/// and the agent's next calls work on that one, not on the frozen page.
+#[test]
+fn an_agent_works_in_the_page_pane_its_page_opened_in_when_the_page_is_frozen() {
+    let ctx = egui::Context::default();
+    let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
+    app.session = Session::new(demo_project(), None);
+    app.closed = false;
+    app.goto_page(0, 0);
+    app.run(&ctx, crate::commands::Cmd::FreezePage);
+    let id = *openecraft_core::ops::all_ids(&app.session.prj.pages[2]).first().unwrap();
+    app.assistant_changed(&ctx, Changed { project: false, undone: false }, Some((2, vec![id])));
+    app.run_deferred(&ctx);
+    assert_eq!(app.session.page, 0, "the frozen page stays");
+    assert_eq!(app.agent_view(), (2, vec![id]), "the page pane the page opened in");
+    app.run(&ctx, crate::commands::Cmd::FreezePage);
+    assert_eq!(app.agent_view().0, 0, "unfrozen: the page pane worked in");
+    // Items and pages no longer there are left out.
+    app.editor.selection.insert(999_999);
+    assert!(!app.agent_view().1.contains(&999_999));
+    app.session.page = app.session.prj.pages.len() + 3;
+    assert_eq!(app.agent_view().0, app.session.prj.pages.len() - 1);
+}

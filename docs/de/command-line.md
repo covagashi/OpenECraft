@@ -517,7 +517,7 @@ Bearbeitung hinweg), `assign_part` (Artikel des Projekts
 und des eingebauten Katalogs), `table_get`, `project_info`, `set_project_info` und
 `add_title_block_image` und `batch`, ein Rückgängig-Schritt des Agenten, der wartet, bis die Befehle darin erlaubt sind; er liest und schreibt für den Agenten keine Dateien. Er steuert auch den
 Editor: `open_page` öffnet eine Seite nach Name, nach Gerät (die Seite seiner Hauptfunktion) oder
-nach Position, `set_selection` wählt Elemente oder die Funktionen eines Geräts darauf aus,
+nach Position, `set_selection` wählt Elemente oder die Funktionen eines Geräts darauf statt der Auswahl aus (nichts: keine),
 `get_selection` und `show_items` sagen und zeigen, was der Benutzer ansieht, und `preview` zeichnet
 die Seite als SVG mit den Optionen `black_white`, `centre_view` (um die Auswahl),
 `invisible_objects` (Ebenen, die nicht gedruckt werden) und `cross_references` (`false` lässt sie

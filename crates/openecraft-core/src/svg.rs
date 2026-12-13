@@ -170,12 +170,12 @@ pub fn page_svg_with(prj: &Project, an: &Analysis, page_i: usize) -> String {
 
 /// One page as SVG in the output mode, through the plot style table of the project.
 pub fn page_svg_mode(prj: &Project, an: &Analysis, page_i: usize, mode: OutputMode) -> String {
-    page_svg_in(prj, an, page_i, mode, &Opts::default(), &|_| {}, None, true)
+    page_svg_in(prj, an, page_i, mode, &Opts::default(), &|_| {}, None)
 }
 
 /// One page as SVG, drawn with `opts` and with what `over` draws on top of it.
 pub fn page_svg_drawn(prj: &Project, an: &Analysis, page_i: usize, opts: &Opts, over: &dyn Fn(&mut dyn Draw)) -> String {
-    page_svg_in(prj, an, page_i, OutputMode::Colour, opts, over, None, true)
+    page_svg_in(prj, an, page_i, OutputMode::Colour, opts, over, None)
 }
 
 /// What a preview of a page shows ([`page_preview`]).
@@ -199,118 +199,46 @@ const CENTRE_MARGIN: f32 = 20.0;
 /// One page as SVG as a preview shows it.
 pub fn page_preview(prj: &Project, an: &Analysis, page_i: usize, preview: &Preview) -> String {
     let mode = if preview.black_white { OutputMode::BlackWhite } else { OutputMode::Colour };
-    let opts = Opts { selected: preview.selected.iter().copied().collect(), screen: preview.invisible_objects, ..Opts::default() };
-    let view = preview.centre_view.then(|| {
-        let symbols = prj.symbol_table();
-        let page = &prj.pages[page_i];
-        preview.selected.iter().filter_map(|id| crate::ops::item_bounds(&symbols, page, *id)).reduce(|mut a, b| {
-            a.union(b);
-            a
-        })
+    let opts = Opts {
+        selected: preview.selected.iter().copied().collect(),
+        screen: preview.invisible_objects,
+        hide_cross_references: !preview.cross_references,
+        ..Opts::default()
+    };
+    let page = &prj.pages[page_i];
+    let symbols = prj.symbol_table();
+    let around = preview.selected.iter().filter_map(|id| crate::ops::item_bounds(&symbols, page, *id)).reduce(|mut a, b| {
+        a.union(b);
+        a
     });
-    let view = view.flatten().map(|r| r.expand(CENTRE_MARGIN));
-    if preview.cross_references {
-        return page_svg_in(prj, an, page_i, mode, &opts, &|_| {}, view, true);
-    }
-    let mut plain = prj.clone();
-    plain.xref.hide_contact_image = true;
-    page_svg_in(&plain, an, page_i, mode, &opts, &|_| {}, view, false)
+    // The area around the selection, within the page.
+    let (w, h) = crate::frame::of_page(prj, page_i).size();
+    let view = around.filter(|_| preview.centre_view).map(|r| r.expand(CENTRE_MARGIN)).map(|r| {
+        R::from_points(P { x: r.min.x.clamp(0.0, w), y: r.min.y.clamp(0.0, h) }, P { x: r.max.x.clamp(0.0, w), y: r.max.y.clamp(0.0, h) })
+    });
+    page_svg_in(prj, an, page_i, mode, &opts, &|_| {}, view.filter(|r| r.width() > 0.0 && r.height() > 0.0))
 }
 
-/// `xrefs`: the cross references are drawn.
-#[allow(clippy::too_many_arguments)]
-fn page_svg_in(prj: &Project, an: &Analysis, page_i: usize, mode: OutputMode, opts: &Opts, over: &dyn Fn(&mut dyn Draw), view: Option<R>, xrefs: bool) -> String {
+fn page_svg_in(prj: &Project, an: &Analysis, page_i: usize, mode: OutputMode, opts: &Opts, over: &dyn Fn(&mut dyn Draw), view: Option<R>) -> String {
     let idx = &an.index;
-    let mut svg = SvgDraw { out: String::new() };
+    let mut d = SvgDraw { out: String::new() };
     let (w, h) = crate::frame::of_page(prj, page_i).size();
     let (x, y, vw, vh) = view.map_or((0.0, 0.0, w, h), |r| (r.min.x, r.min.y, r.width(), r.height()));
     let _ = writeln!(
-        svg.out,
+        d.out,
         "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{vw}mm\" height=\"{vh}mm\" viewBox=\"{x} {y} {vw} {vh}\" font-family=\"Arial, Helvetica, sans-serif\">"
     );
-    let _ = writeln!(svg.out, "<rect x=\"0\" y=\"0\" width=\"{w}\" height=\"{h}\" fill=\"#fff\"/>");
-    {
-        let mut plot;
-        let base: &mut dyn Draw = if PlotDraw::needed(prj, mode) {
-            plot = PlotDraw::new(&mut svg, prj, mode);
-            &mut plot
-        } else {
-            &mut svg
-        };
-        let mut filtered = NoCrossRefs(base);
-        let d: &mut dyn Draw = if xrefs { filtered.0 } else { &mut filtered };
-        draw_page(d, prj, idx, an, page_i, opts);
-        over(d);
+    let _ = writeln!(d.out, "<rect x=\"0\" y=\"0\" width=\"{w}\" height=\"{h}\" fill=\"#fff\"/>");
+    if PlotDraw::needed(prj, mode) {
+        let mut plot = PlotDraw::new(&mut d, prj, mode);
+        draw_page(&mut plot, prj, idx, an, page_i, opts);
+        over(&mut plot);
+    } else {
+        draw_page(&mut d, prj, idx, an, page_i, opts);
+        over(&mut d);
     }
-    svg.out.push_str("</svg>\n");
-    svg.out
-}
-
-/// Draws through to the drawing it holds without the texts of cross references. It sits
-/// above a plot style, which changes their ink.
-struct NoCrossRefs<'a>(&'a mut dyn Draw);
-
-impl Draw for NoCrossRefs<'_> {
-    fn line(&mut self, a: P, b: P, width: f32, ink: Ink, dashed: bool) {
-        self.0.line(a, b, width, ink, dashed);
-    }
-    fn poly(&mut self, pts: &[P], closed: bool, width: f32, ink: Ink, fill: bool) {
-        self.0.poly(pts, closed, width, ink, fill);
-    }
-    fn circle(&mut self, c: P, r: f32, width: f32, ink: Ink, fill: bool) {
-        self.0.circle(c, r, width, ink, fill);
-    }
-    fn text(&mut self, pos: P, text: &str, size: f32, h: Anchor, v: VAnchor, ink: Ink) {
-        if ink != Ink::CrossRef {
-            self.0.text(pos, text, size, h, v, ink);
-        }
-    }
-    fn styled_text(&mut self, pos: P, text: &str, style: &TextStyle, ink: Ink) {
-        if ink != Ink::CrossRef {
-            self.0.styled_text(pos, text, style, ink);
-        }
-    }
-    fn fan(&mut self, c: P, pts: &[P], ink: Ink) {
-        self.0.fan(c, pts, ink);
-    }
-    fn rect(&mut self, a: P, b: P, width: f32, ink: Ink, fill: bool) {
-        self.0.rect(a, b, width, ink, fill);
-    }
-    fn view(&self) -> Option<(R, f32)> {
-        self.0.view()
-    }
-    fn link(&mut self, _min: P, _max: P, _page: usize) {}
-    fn link_at(&mut self, _min: P, _max: P, _page: usize, _at: P) {}
-    fn measure(&self, part: &str, text: &str, size: f32) -> f32 {
-        self.0.measure(part, text, size)
-    }
-    fn link_url(&mut self, min: P, max: P, url: &str) {
-        self.0.link_url(min, max, url);
-    }
-    fn image(&mut self, img: &crate::model::ImageItem) {
-        self.0.image(img);
-    }
-    fn image_quad(&mut self, img: &crate::model::ImageItem, corners: &[P; 4]) {
-        self.0.image_quad(img, corners);
-    }
-    fn group(&mut self, ink: Ink) {
-        self.0.group(ink);
-    }
-    fn layer(&mut self, name: Option<&str>) {
-        self.0.layer(name);
-    }
-    fn begin_symbol(&mut self, def: &crate::symbols::SymbolDef, s: &crate::model::SymbolInst) {
-        self.0.begin_symbol(def, s);
-    }
-    fn end_symbol(&mut self) {
-        self.0.end_symbol();
-    }
-    fn item(&mut self, id: Option<u64>) {
-        self.0.item(id);
-    }
-    fn field(&mut self, name: Option<&str>) {
-        self.0.field(name);
-    }
+    d.out.push_str("</svg>\n");
+    d.out
 }
 
 /// All pages as HTML, drawn with the host's analysis.

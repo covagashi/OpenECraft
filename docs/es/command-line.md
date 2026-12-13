@@ -507,7 +507,7 @@ edición aún abierta), `assign_part` (artículos
 del proyecto y del catálogo integrado), `table_get`, `project_info`, `set_project_info` y
 `add_title_block_image` y `batch`, un paso de deshacer del agente que espera hasta que se permitan los comandos que contiene; no lee ni escribe archivos para el agente. También dirige el editor:
 `open_page` abre una página por nombre, por equipo (la página de su función principal) o por
-posición, `set_selection` selecciona elementos o las funciones de un equipo en ella,
+posición, `set_selection` selecciona elementos o las funciones de un equipo en ella en lugar de la selección (nada: ninguno),
 `get_selection` y `show_items` dicen y muestran lo que mira el usuario, y `preview` dibuja la
 página como SVG con las opciones `black_white`, `centre_view` (alrededor de la selección),
 `invisible_objects` (capas que no se imprimen) y `cross_references` (`false` las omite); el

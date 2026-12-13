@@ -128,12 +128,12 @@ impl App {
         self.assistant.follow_project(ctx, &key);
         self.assistant.poll();
         self.assistant.follow_endpoint(ctx);
-        let selection: Vec<u64> = self.editor.selection.iter().copied().collect();
+        let (page, selection) = self.agent_view();
         let busy = self.input_busy(ctx);
-        let (a, page) = (&mut self.assistant, self.session.page);
+        let a = &mut self.assistant;
         let (changed, show) = {
             let mut work = Tools(&mut self.session, busy);
-            let mut host = EditorHost::new(&self.plugins, &mut work, page, selection.clone());
+            let mut host = EditorHost::new(&self.plugins, &mut work, page, selection);
             let offer = editor_offer();
             a.agent.advance(&mut host, &offer, &a.settings.approvals);
             if a.agent.busy() && !a.agent.streaming() && a.agent.waiting().is_none() {
@@ -163,8 +163,9 @@ impl App {
             (Changed { project: host.project.changed, undone: host.project.undone }, host.show.take())
         };
         // What the tools showed is applied after this frame: the next calls see it already.
-        let mut view = show.clone().unwrap_or((page, selection));
+        let shown = show.clone();
         self.assistant_changed(ctx, changed, show);
+        let mut view = shown.unwrap_or_else(|| self.agent_view());
         let busy = self.assistant.agent.busy();
         if !busy && self.assistant.running {
             self.assistant.running = false;
@@ -266,10 +267,27 @@ impl App {
             (reply, Changed { project: host.project.changed, undone: host.project.undone }, host.show.take())
         };
         inc.answer(reply);
-        if let Some(shown) = &show {
-            *view = shown.clone();
-        }
+        let shown = show.clone();
         self.assistant_changed(ctx, changed, show);
+        match shown {
+            Some(shown) => *view = shown,
+            // A step taken back or a page deleted: the page and the items as they are now.
+            None if changed.project || changed.undone => *view = self.agent_view(),
+            None => {}
+        }
+    }
+
+    /// The page and the selection the tools of agents work on: those of the page pane worked
+    /// in or, when it is frozen, those of the page pane that took its last jump (where
+    /// open_page and show_items opened a page); only items still on the page.
+    pub(super) fn agent_view(&self) -> (usize, Vec<u64>) {
+        let jumped = self.stepped_view().filter(|_| self.page_frozen()).and_then(|n| self.views.slots.iter().find(|s| s.view == n));
+        let (page, selection) = jumped
+            .and_then(|s| self.session.prj.pages.iter().position(|p| p.id == s.page).map(|i| (i, &s.editor.selection)))
+            .unwrap_or((self.session.page, &self.editor.selection));
+        let page = page.min(self.session.prj.pages.len().saturating_sub(1));
+        let on = self.session.prj.pages.get(page).map(openecraft_core::ops::all_ids).unwrap_or_default();
+        (page, selection.iter().copied().filter(|id| on.contains(id)).collect())
     }
 
     /// Sends the request typed (or `text`); `/name` runs a prompt of the plugins.
@@ -419,9 +437,9 @@ impl App {
             self.restore_checkpoint(at);
         }
         if let Some(allow) = decision {
-            let selection: Vec<u64> = self.editor.selection.iter().copied().collect();
+            let (page, selection) = self.agent_view();
             let busy = self.input_busy(ui.ctx());
-            let (a, page) = (&mut self.assistant, self.session.page);
+            let a = &mut self.assistant;
             let (changed, show) = {
                 let mut work = Tools(&mut self.session, busy);
                 let mut host = EditorHost::new(&self.plugins, &mut work, page, selection);
@@ -624,7 +642,7 @@ impl App {
             }
             Allow::Once => {}
         }
-        let mut view = (self.session.page, self.editor.selection.iter().copied().collect());
+        let mut view = self.agent_view();
         self.answer_external(ctx, e.incoming, &mut view);
     }
 
@@ -645,7 +663,7 @@ impl App {
             }
             Allow::Once => {}
         }
-        let mut view = (self.session.page, self.editor.selection.iter().copied().collect());
+        let mut view = self.agent_view();
         self.answer_external(ctx, e.incoming, &mut view);
     }
 

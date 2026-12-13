@@ -465,7 +465,7 @@ own steps in the editor's history (never over a step of the user or an edit stil
 and the built-in catalog), `table_get`, `project_info`, `set_project_info` and
 `add_title_block_image`, and `batch`, one undo step of the agent that waits until the commands in it are allowed; it reads and writes no files for the agent. It also steers the editor:
 `open_page` opens a page by name, by device (the page of its main function) or by position,
-`set_selection` selects items or the functions of a device on it, `get_selection` and `show_items`
+`set_selection` selects items or the functions of a device on it instead of the selection (nothing: none), `get_selection` and `show_items`
 tell and show what the user looks at, and `preview` draws the page as SVG with the options
 `black_white`, `centre_view` (around the selection), `invisible_objects` (layers that are not
 printed) and `cross_references` (`false` leaves them out); the server on a project file offers
