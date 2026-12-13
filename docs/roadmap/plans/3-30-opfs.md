@@ -338,9 +338,30 @@ autosaved project in a project folder on OPFS and moves the project autosaved in
   folder moved are each dated later; another worker reads the times recorded; the clock set back dates a
   write after the times read; a line cut short does not cost the next (seen failing without the guard); the
   record is in no load, also not of the root; a load folds a record of 1,100 lines.
+- **The fold** (second review): the folded record is written to `/.openecraft-times.folding`, flushed and
+  moved over the record, never written in place, where a write cut short could leave the folded line of a
+  path over its old ones and neither readable (Node.js: a fold cut short inside that line keeps the path's
+  time, seen failing with the fold in place). The folding file left by a fold cut short is in no load.
+- **Writers that record nothing** (second review): the record dates only the writes of workers that keep
+  it. A write of a worker before it (a tab of an earlier build left open across a deploy, a site rolled
+  back) leaves the older line of the file, and where a browser does not move `lastModified` on a write of
+  the same length, the file keeps the time of a stamp taken before the write: that stamp holds and the open
+  cache serves the content before it. A page of a build with a build ID (the only one with an open cache)
+  asks for `opfs.js?build=<ID>`, so no cache in between hands it the worker of another build
+  (`openecraft_ui::io::opfs_script`). The case left needs both an unrecording writer and an engine that does
+  not move `lastModified`: before the web editor's cache context is turned on, check in a browser that
+  `lastModified` moves on a write, a truncate and a `move` of OPFS (all of Chromium, Firefox and Safari keep
+  OPFS files in files of the disk). Neither the time of a line no older than `lastModified` (that is the
+  stale case itself) nor the length (a write of the same length) tells such a write apart; only a hash of
+  the content in the record would, at the cost of hashing every file at every load.
+- **Close clocks** (second review): the safety of the stamps with the worker's times as close to the
+  page's as in a browser (`store::cache::tests::a_stamp_on_the_mirror_fails_for_a_file_the_worker_wrote_after_it`):
+  the worker dates a batch in the millisecond of the page's writes, every stamp holds after a load, and a
+  page written again with the same length after the stamps, the clock set back to their time meanwhile, is
+  dated after them (seen failing with a worker that dates by the clock alone).
 - **Not run in a browser**: `File.lastModified` of OPFS after a write, a truncate and a `move` (no longer
-  relied on, see above), the flush of the record before the batch's changes, and the whole open from the
-  cache in the web editor.
+  relied on for the worker's own writes, see above; still for writers that record nothing), the flush of
+  the record before the batch's changes, and the whole open from the cache in the web editor.
 - **The web editor's autosave folder** gets the open cache when the editor has a cache context (a build ID
   and a kept record of the computer, `Context::installed_as`): each save then writes the cache file through
   the mirror too, as a save on the desktop does until 3.27 PR 4 writes it in the background.

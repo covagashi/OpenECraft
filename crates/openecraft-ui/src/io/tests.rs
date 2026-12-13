@@ -315,7 +315,7 @@ fn the_page_ships_the_worker_of_the_private_file_system() {
     let read = |path: &str| std::fs::read_to_string(dir.join(path)).unwrap_or_else(|e| panic!("{path}: {e}"));
     assert!(read("index.html").contains("rel=\"copy-file\" href=\"opfs.js\""));
     let worker = read("opfs.js");
-    assert!(worker.contains("load(message.mirror, message.load, message.handed)"));
+    assert!(worker.contains("load(message.mirror, message.load, message.handed, message.timed === true)"));
     assert!(worker.contains("else if (message.end) self.close();"), "the glue ends the worker with a message");
     assert!(std::fs::read_to_string(dir.join("../installer/docker/check-editor-web.sh")).unwrap().contains("worker.js opfs.js"));
 }
@@ -353,4 +353,13 @@ fn a_load_after_the_worker_stopped_is_refused() {
     assert!(state.lock().unwrap().load(&mirror, Path::new("/p")).is_err());
     assert_eq!(mirror.failure().as_deref(), Some("the worker stopped"));
     assert_eq!(mirror.confirmed(), 0);
+}
+
+#[test]
+fn the_worker_of_the_private_file_system_is_asked_for_by_the_build() {
+    // A cache in between keeps no worker of another build for a page with a build ID.
+    assert_eq!(opfs_script(Some("4f2a9c1")), "opfs.js?build=4f2a9c1");
+    assert_eq!(opfs_script(Some(" v1.2 +local/x ")), "opfs.js?build=v1.2%20%2Blocal%2Fx");
+    assert_eq!(opfs_script(Some(" ")), "opfs.js");
+    assert_eq!(opfs_script(None), "opfs.js");
 }

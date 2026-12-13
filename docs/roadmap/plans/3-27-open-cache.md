@@ -334,7 +334,13 @@ first open hashes every file once, keeps the cache and takes the new stamps
 of a file is the later of `lastModified` and the time it recorded before it last wrote or moved the file
 (`/.openecraft-times`), so a stamp never holds for content written later even where a browser does not move
 `lastModified` on a write of an access handle; with the files' times ahead of the page's clock, the stamps stay
-racy (hashed, never stale) until the clock catches up (plan 3.30, "The worker's own times"). Left of PR 12: the graphics
+racy (hashed, never stale) until the clock catches up (plan 3.30, "The worker's own times"). A worker that records
+nothing (a tab of an earlier build across a deploy, a site rolled back) can still leave a stamp holding for content it
+wrote with the same length where a browser does not move `lastModified`: the check of `lastModified` in a browser
+comes before the web editor's cache context (plan 3.30, "Writers that record nothing"); a page with a build ID asks
+for the worker of its build (`opfs.js?build=<ID>`). The stamps' safety with the worker's clock as close to the
+page's as in a browser is tested
+(`store::cache::tests::a_stamp_on_the_mirror_fails_for_a_file_the_worker_wrote_after_it`). Left of PR 12: the graphics
 source and `graphics_ready` in the OPFS worker (after PR 8 and 3.3; the mirror holds every file in memory today,
 pages on demand need the worker to keep size and time of a file not read and fetch its content), the cache context
 of the web editor checked in a browser (a build ID and the kept record of the computer, whose ID is the secret),

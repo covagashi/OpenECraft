@@ -1869,6 +1869,20 @@ impl Opfs {
     }
 }
 
+/// The address of `opfs.js` of the build `build` (`OPENECRAFT_BUILD_ID`): the build in the
+/// query, so that no cache in between hands the page the worker of another build (`opfs.js` is
+/// not content-hashed; a worker before the record of its write times would leave the times of
+/// the open cache's stamps unmoved, plan 3.30). A build without an ID keeps no open cache.
+fn opfs_script(build: Option<&str>) -> String {
+    match build.map(str::trim).filter(|id| !id.is_empty()) {
+        Some(id) => {
+            let id: String = id.bytes().map(|b| if b.is_ascii_alphanumeric() || b"-._~".contains(&b) { (b as char).to_string() } else { format!("%{b:02X}") }).collect();
+            format!("opfs.js?build={id}")
+        }
+        None => "opfs.js".to_string(),
+    }
+}
+
 /// The worker of the browser's private file system (`opfs.js` beside the page; roadmap
 /// 3.30, `docs/roadmap/plans/3-30-opfs.md`): it makes the changes of a [`MirrorFs`] on the
 /// disk of the page's origin, reads a folder back for [`MirrorFs::load`] and holds the
@@ -1886,7 +1900,7 @@ pub struct OpfsWorker {
 impl OpfsWorker {
     /// Starts `opfs.js` beside the page; a repaint follows each answer.
     pub fn start(ctx: &egui::Context) -> Option<OpfsWorker> {
-        OpfsWorker::start_at(ctx, "opfs.js")
+        OpfsWorker::start_at(ctx, &opfs_script(option_env!("OPENECRAFT_BUILD_ID")))
     }
 
     /// Starts the worker of the script at `url`.
