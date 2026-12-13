@@ -1,11 +1,13 @@
 //! Speed budgets of `docs/architecture.md` ("Benchmarks"): measures opening (also of a project
 //! folder with the open cache), an edit with
 //! the analysis refresh, drawing and switching a page and the full checks on the benchmark projects of
-//! `sample::bench_project` and fails when one is over its budget.
+//! `sample::bench_project` and fails when one is over its budget; before them an own edit on 500 pages
+//! (with `all` and `scaling` also on 2,000, which fails when its time grows with the project).
 //!
 //!     cargo bench -p openecraft-analysis --bench speed               # 1,000 pages
 //!     cargo bench -p openecraft-analysis --bench speed -- all        # 1,000 and 5,000 pages
 //!     cargo bench -p openecraft-analysis --bench speed -- 5000       # one size
+//!     cargo bench -p openecraft-analysis --bench speed -- scaling    # the own edit on 500 and 2,000 pages only
 //!
 //! No benchmark crate: each measurement is the median of a few runs of a closure (one run
 //! at 5,000 pages).
@@ -46,6 +48,11 @@ const EDIT_FRAME_WORKER: Budget = Budget { name: "edit frame, analysis on worker
 const EDIT_FRAME_INLINE: Budget = Budget { name: "edit frame, analysis inline", target_ms: None, limit_ms: [60_000.0, 400_000.0] };
 const SNAPSHOT: Budget = Budget { name: "snapshot (project + queries)", target_ms: Some(10.0), limit_ms: [5_000.0, 50_000.0] };
 const COMMIT: Budget = Budget { name: "commit one edit (tracked)", target_ms: Some(10.0), limit_ms: [1_000.0, 10_000.0] };
+const OWN_EDIT: Budget = Budget { name: "own edit (session commit)", target_ms: Some(10.0), limit_ms: [3.0, 10.0] };
+/// How many times the time of the own edit may grow for four times the pages: 4 would be in proportion to the project.
+const OWN_EDIT_GROWTH: f64 = 4.5;
+/// Below this time on 2,000 pages the growth is not judged: the median of a tenth of a millisecond is mostly noise.
+const OWN_EDIT_GROWTH_FLOOR_MS: f64 = 1.0;
 const COMMIT_WHOLE: Budget = Budget { name: "commit one edit (whole compare)", target_ms: None, limit_ms: [5_000.0, 50_000.0] };
 const PAGE: Budget = Budget { name: "page to Draw", target_ms: Some(16.0), limit_ms: [100.0, 100.0] };
 const SWITCH: Budget = Budget { name: "switch page (cold)", target_ms: Some(50.0), limit_ms: [250.0, 250.0] };
@@ -151,14 +158,48 @@ fn longest_frame(s: &mut Session, plugins: &Plugins, edits: usize, checks_on_wor
     longest
 }
 
+/// The sizes of [`own_edit_budgets`]: four times the pages.
+const SCALING_SIZES: [usize; 2] = [500, 2000];
+
+/// The time of an own edit as the editor makes it (one symbol moved by a typed op and committed with its fixups by the
+/// session, without the analysis after it) on the benchmark project of `pages` pages.
+fn own_edit_ms(pages: usize) -> f64 {
+    let mut s = Session::new(bench_project(pages, BENCH_SEED), None);
+    let sym = s.prj.pages[10..].iter().find(|pg| !pg.symbols.is_empty()).expect("a page with symbols").symbols[0].id;
+    let mut x = 0.0;
+    median_ms(9, || {
+        x += 2.0;
+        let op = Op::Typed(TypedOp::set(&s.prj, sym, PropRef::SymbolPos, Value::Pos(P { x, y: 7.0 })).expect("symbol"));
+        s.edit_ops(openecraft_core::engine::Origin::default(), "move", vec![op]).expect("op");
+    })
+}
+
+/// The own edit on 500 pages and, with `scaling`, on 2,000 pages too: tracked changes (roadmap 1.2) make it cost about
+/// the same on both, where a walk of the project would cost four times as much on the larger one, which fails.
+fn own_edit_budgets(scaling: bool) -> bool {
+    let small = own_edit_ms(SCALING_SIZES[0]);
+    let mut ok = report(SCALING_SIZES[0], 0, &OWN_EDIT, small);
+    if !scaling {
+        return ok;
+    }
+    let large = own_edit_ms(SCALING_SIZES[1]);
+    ok &= report(SCALING_SIZES[1], 1, &OWN_EDIT, large);
+    let growth = large / small.max(1e-6);
+    let judged = large >= OWN_EDIT_GROWTH_FLOOR_MS;
+    let note = if !judged { "not judged" } else if growth > OWN_EDIT_GROWTH { "OVER LIMIT" } else { "ok" };
+    println!("{}x the pages  own edit {growth:.2}x the time   CI limit {OWN_EDIT_GROWTH:.1}x (4.0: in proportion to the project)   {note}", SCALING_SIZES[1] / SCALING_SIZES[0]);
+    ok && !(judged && growth > OWN_EDIT_GROWTH)
+}
+
 fn main() {
     let arg = std::env::args().skip(1).find(|a| !a.starts_with('-')).unwrap_or_default();
     let sizes: Vec<(usize, usize)> = BENCH_SIZES.iter().copied().enumerate().filter(|(_, n)| arg == "all" || arg.is_empty() && *n == BENCH_SIZES[0] || arg == n.to_string()).collect();
-    if sizes.is_empty() {
-        eprintln!("unknown size '{arg}': all, {:?}", BENCH_SIZES);
+    if sizes.is_empty() && arg != "scaling" {
+        eprintln!("unknown size '{arg}': all, scaling, {:?}", BENCH_SIZES);
         std::process::exit(2);
     }
-    let mut ok = true;
+    // The 2,000-page project runs nightly (D-R8): with `all`, or alone with `scaling`.
+    let mut ok = own_edit_budgets(arg == "all" || arg == "scaling");
     for (size, pages) in sizes {
         // The large project takes minutes per run: one run each, the small ones a median.
         let runs = |n: usize| if pages > 2000 { 1 } else { n };

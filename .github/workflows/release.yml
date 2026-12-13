@@ -69,6 +69,24 @@ jobs:
           (cd release-files && sha256sum -- * > SHA256SUMS && cp SHA256SUMS SHA256SUMS.txt)
           # The section of this version in the changelog, without its heading.
           awk -v v="$version" '/^## \[/ { on = index($0, "## [" v "]") == 1; next } on' CHANGELOG.md > notes.md
+          # GitHub takes at most 125,000 characters of notes: a longer section is listed by
+          # the titles of its entries (an entry without one by its first words), with a
+          # link to the whole section.
+          if [ "$(wc -c < notes.md)" -gt 120000 ]; then
+            anchor="$(grep -F "## [$version]" CHANGELOG.md | head -n 1 | sed 's/^## //' | tr 'A-Z' 'a-z' | sed 's/[^a-z0-9 -]//g; s/ /-/g')"
+            {
+              echo "The changes of this version by their titles; what each one does is in [CHANGELOG.md](https://github.com/${{ github.repository }}/blob/$GITHUB_REF_NAME/CHANGELOG.md#$anchor)."
+              echo
+              awk '/^- / {
+                t = substr($0, 3)
+                if (t ~ /^\*\*/ && (e = index(substr(t, 3), "**")) > 0) t = substr(t, 3, e - 1)
+                else if (length(t) > 100) { t = substr(t, 1, 100); sub(/ [^ ]*$/, "", t); t = t " …" }
+                sub(/:$/, "", t)
+                print "- " t
+              }' notes.md
+            } > notes-titles.md
+            mv notes-titles.md notes.md
+          fi
           {
             echo
             echo '### Downloads'

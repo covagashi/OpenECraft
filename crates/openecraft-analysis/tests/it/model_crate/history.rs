@@ -534,6 +534,57 @@ fn a_joined_step_is_undone_with_the_step_before() {
 }
 
 #[test]
+fn steps_joined_one_by_one_keep_what_they_changed_as_one_revision_and_are_taken_back_for_good() {
+    let mut prj = Project::default();
+    let mut h = History::new(&prj);
+    for name in ["first", "second"] {
+        prj.info.name = name.into();
+        super::commit(&mut h, &prj);
+    }
+    h.undo(&mut prj);
+    h.undo(&mut prj);
+    let (before, rev, mark) = (prj.clone(), h.rev, h.batch_mark());
+    // More steps than the undo history holds, joined as they come (a batch).
+    for i in 0..MAX_STEPS + 50 {
+        prj.info.description = format!("{i}");
+        super::commit(&mut h, &prj);
+        if i > 0 {
+            h.join_batch();
+        }
+    }
+    h.name_last("batch");
+    assert_eq!((h.undo_steps(), h.next_undo().map(|t| t.command.as_str())), (1, Some("batch")));
+    let changed = h.changes_since(rev);
+    assert!(!changed.is_empty() && changed != ChangeSet::all(), "the change set of the batch, not everything");
+    assert!(h.take_back_batch(&mut prj, mark));
+    assert_eq!(prj, before);
+    assert_eq!((h.undo_steps(), h.redo_steps()), (0, 2), "the redo steps before the batch are back, the batch is not one of them");
+    h.redo(&mut prj);
+    assert_eq!(prj.info.name, "first");
+}
+
+#[test]
+fn the_first_batch_of_a_new_history_keeps_what_it_changed_and_not_everything() {
+    let mut prj = Project::default();
+    let mut h = History::new(&prj);
+    let rev = h.rev;
+    for i in 0..3 {
+        prj.info.description = format!("{i}");
+        super::commit(&mut h, &prj);
+        if i > 0 {
+            h.join_batch();
+        }
+    }
+    let changed = h.changes_since(rev);
+    assert!(!changed.is_empty() && changed != ChangeSet::all(), "the change set of the batch, not everything");
+    assert!(h.changes_since(h.rev).is_empty());
+    // A step after the batch is seen alone from the batch's end.
+    prj.info.name = "after".into();
+    super::commit(&mut h, &prj);
+    assert!(h.changes_since(h.rev - 1) != ChangeSet::all());
+}
+
+#[test]
 fn a_step_that_swaps_two_device_tags_is_undone_and_redone() {
     let mut prj = openecraft_core::sample::demo_project();
     prj.sync_device_ids();

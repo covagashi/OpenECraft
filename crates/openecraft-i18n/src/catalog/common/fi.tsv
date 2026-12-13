@@ -8,6 +8,7 @@
 3D model	3D-malli
 3D routing	3D-reititys
 3D view	3D-näkymä
+A connection class needs a name	Yhteysluokalla on oltava nimi
 A luminaire is calculated from its luminous flux alone: give its part a light distribution	Valaisin lasketaan pelkästä valovirrastaan: anna sen osalle valonjako
 A motion named {} already exists	Liike nimeltä {} on jo olemassa
 A routing path needs {} points at least	Reitityspolku tarvitsee vähintään {} pistettä
@@ -116,6 +117,8 @@ Configurator	Konfiguraattori
 Connect	Yhdistä
 Connected to	Yhdistetty kohteeseen
 Connecting…	Yhdistetään…
+Connection class	Yhteysluokka
+Connection class {} already exists	Yhteysluokka {} on jo olemassa
 Connection point	Liitäntäpiste
 Connection points	Liitäntäpisteet
 Connections	Yhteydet
@@ -401,6 +404,7 @@ NO contact	Sulkeutuva kosketin
 Name	Nimi
 Name (default: the name of the file)	Nimi (oletus: tiedoston nimi)
 Name of the block	Lohkon nimi
+Name of the copy	Kopion nimi
 Name of the plot, e.g. the cadastral parcel	Tontin nimi, esim. kiinteistötunnus
 Name of the point, e.g. a survey point	Pisteen nimi, esim. mittapiste
 Name of the scheme	Mallin nimi
@@ -466,9 +470,11 @@ No title block named {}	Nimiötä {} ei ole
 No title block of the project named {}	Projektissa ei ole nimiötä {}
 No user defined property {}	Käyttäjän määrittämää ominaisuutta {} ei ole
 No wire with id {}	Ei johtoa tunnisteella {}
+No workspace named {}	Työtilaa nimeltä {} ei ole
 Nominal size	Nimelliskoko
 None	Ei mitään
 Not OK	Ei OK
+Not a check scheme: {}	Ei tarkistusskeema: {}
 Not a language code: {}	Ei kielikoodi: {}
 Not a macro file: {}	Ei makrotiedosto: {}
 Not a settings file: {}	Ei asetustiedosto: {}
@@ -757,6 +763,7 @@ Start page	Aloitussivu
 Started	Aloitettu
 State	Tila
 Status	Tila
+Step {} of the batch ({}) failed, the batch was taken back: {}	Erän vaihe {} ({}) epäonnistui, erä peruttiin: {}
 Stop	Seis
 String	Merkkijono
 Strip	Riviliitin
@@ -778,6 +785,7 @@ T-junction	T-haara
 Table of contents	Sisällysluettelo
 Tables	Taulukot
 Tag	Tunnus
+Target	Kohde
 Task area	Tehtäväalue
 Technical data	Tekniset tiedot
 Temperature-rise verification (IEC 61439-1)	Lämpenemän todentaminen (IEC 61439-1)
@@ -831,6 +839,7 @@ To check	Tarkistettava
 Tools	Työkalut
 Top	Ylhäällä
 Total	Yhteensä
+Total weight	Kokonaispaino
 Transformer	Muuntaja
 Tutorial	Opetusohjelma
 Type	Tyyppi

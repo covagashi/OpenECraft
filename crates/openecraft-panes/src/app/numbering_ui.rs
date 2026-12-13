@@ -1,7 +1,10 @@
-//! Numbering dialogs: device tags (format, start, scope, preview) and pages.
+//! Numbering dialogs: device tags (format, start, scope, preview) and pages; the settings of the
+//! tags new devices get.
 
 use crate::session::Session;
 use openecraft_api::Plugins;
+use openecraft_core::allocation::{DeviceTags, TagFormat};
+use openecraft_core::engine::{FieldValue, Op, TypedOp};
 use openecraft_core::model::Project;
 use openecraft_core::numbering::{DeviceNumbering, PageNumbering};
 use openecraft_core::structure;
@@ -18,6 +21,53 @@ pub struct NumberingUi {
     pub current_page: bool,
     /// Letters filter as typed (`K, Q`).
     pub letters: String,
+    /// The settings of new device tags as edited.
+    pub tags: Option<TagsDraft>,
+}
+
+/// The settings of new device tags being edited: a format being typed may not be readable yet, so the draft is
+/// written to the project only when it is.
+#[derive(Clone, Debug, PartialEq)]
+pub struct TagsDraft {
+    pub draft: DeviceTags,
+    /// The project's settings the draft was last equal to: when they change (undo), the draft follows.
+    pub synced: DeviceTags,
+    /// Identifying letters and format of a letter to add.
+    pub letter: String,
+    pub letter_format: String,
+}
+
+impl TagsDraft {
+    /// The draft of the project's settings `now`, kept while they did not change.
+    pub fn follow(draft: Option<TagsDraft>, now: &DeviceTags) -> TagsDraft {
+        match draft {
+            Some(d) if d.synced == *now => d,
+            Some(d) => TagsDraft { draft: now.clone(), synced: now.clone(), ..d },
+            None => TagsDraft { draft: now.clone(), synced: now.clone(), letter: String::new(), letter_format: String::new() },
+        }
+    }
+}
+
+/// What a device of the letter `K` gets by `format` on page 3 in column 4, row B, counted first: `-K03.4B` for
+/// `{letter}{page:2}.{column}{row}`; the reason when the format cannot be read.
+pub fn tag_example(format: &str) -> Result<String, String> {
+    let filled = TagFormat::parse(format)?.fill("K", "3", "4", "B");
+    Ok(match filled.counter {
+        Some((digits, after)) => format!("-{}{:0digits$}{after}", filled.head, 1),
+        None => format!("-{}", filled.head),
+    })
+}
+
+/// Writes the settings of new device tags `after` as an edit open until the gesture ends (one undo step); settings
+/// that cannot be read are refused with the reason.
+pub fn open_device_tags(session: &mut Session, after: DeviceTags) -> Result<(), String> {
+    if after == session.prj.device_tags {
+        return Ok(());
+    }
+    after.check()?;
+    // Made from the project's own field: the op fits.
+    let op = TypedOp::set_field(FieldValue::device_tags(session.prj.device_tags.clone()), FieldValue::device_tags(after));
+    session.apply_ops(vec![Op::Typed(op)]).map_err(|e| e.to_string())
 }
 
 /// The name the commands find the page at row `i` by (its full name). A row the project no longer has is an error, so is

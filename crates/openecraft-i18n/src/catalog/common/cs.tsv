@@ -8,6 +8,7 @@
 3D model	3D model
 3D routing	3D vedení
 3D view	3D pohled
+A connection class needs a name	Třída spojení potřebuje název
 A luminaire is calculated from its luminous flux alone: give its part a light distribution	Svítidlo se počítá pouze z jeho světelného toku: zadejte jeho artiklu rozložení svítivosti
 A motion named {} already exists	Pohyb s názvem {} již existuje
 A routing path needs {} points at least	Trasa vedení potřebuje alespoň {} bodů
@@ -116,6 +117,8 @@ Configurator	Konfigurátor
 Connect	Připojit
 Connected to	Připojeno k
 Connecting…	Připojování…
+Connection class	Třída spojení
+Connection class {} already exists	Třída spojení {} již existuje
 Connection point	Přípojný bod
 Connection points	Přípojné body
 Connections	Spojení
@@ -401,6 +404,7 @@ NO contact	Spínací kontakt
 Name	Název
 Name (default: the name of the file)	Název (výchozí: název souboru)
 Name of the block	Název bloku
+Name of the copy	Název kopie
 Name of the plot, e.g. the cadastral parcel	Název pozemku, např. katastrální parcela
 Name of the point, e.g. a survey point	Název bodu, např. geodetický bod
 Name of the scheme	Název schématu
@@ -466,9 +470,11 @@ No title block named {}	Žádné rohové razítko s názvem {}
 No title block of the project named {}	Žádné rohové razítko projektu s názvem {}
 No user defined property {}	Žádná uživatelsky definovaná vlastnost {}
 No wire with id {}	Žádný vodič s ID {}
+No workspace named {}	Žádný pracovní prostor s názvem {}
 Nominal size	Jmenovitá světlost
 None	Žádné
 Not OK	Nevyhovuje
+Not a check scheme: {}	Není schéma kontroly: {}
 Not a language code: {}	Nejde o kód jazyka: {}
 Not a macro file: {}	Nejde o soubor maker: {}
 Not a settings file: {}	Není soubor nastavení: {}
@@ -757,6 +763,7 @@ Start page	Úvodní stránka
 Started	Zahájeno
 State	Stav
 Status	Stav
+Step {} of the batch ({}) failed, the batch was taken back: {}	Krok {} dávky ({}) selhal, dávka byla vrácena zpět: {}
 Stop	Stop
 String	String
 Strip	Svorkovnice
@@ -778,6 +785,7 @@ T-junction	T-kus
 Table of contents	Obsah
 Tables	Tabulky
 Tag	Označení
+Target	Cíl
 Task area	Oblast zrakového úkolu
 Technical data	Technické údaje
 Temperature-rise verification (IEC 61439-1)	Ověření oteplení (IEC 61439-1)
@@ -831,6 +839,7 @@ To check	Zkontrolovat
 Tools	Nástroje
 Top	Nahoře
 Total	Celkem
+Total weight	Celková hmotnost
 Transformer	Transformátor
 Tutorial	Výukový kurz
 Type	Typ

@@ -3,6 +3,7 @@
 //! between the ports of fluid power and process symbols form fluid nets (hoses,
 //! pipes) that are kept apart from the electrical ones.
 
+pub mod ends;
 pub mod junctions;
 pub mod paths;
 pub use paths::LocalRoutes;
@@ -564,7 +565,9 @@ impl Netlist {
 pub struct Connection {
     /// Potential (from the netlist with bridged terminals).
     pub net: String,
+    /// The source of the connection ([`ends`]).
     pub a: PinRef,
+    /// The target of the connection ([`ends`]).
     pub b: PinRef,
     pub color: String,
     pub cross_section: String,
@@ -611,6 +614,9 @@ pub fn connections(prj: &Project, nl: &Netlist, open: &Netlist) -> Vec<Connectio
         if pairs.is_empty() {
             continue;
         }
+        // Traced routes, directed T-junctions and the cables of a page with a cable per
+        // connection state the source of their pairs.
+        let stated = traced.is_some() || sourced.is_some() || !on.is_empty();
         let first = pairs[0][0];
         let potential = nl
             .pin_net
@@ -645,13 +651,14 @@ pub fn connections(prj: &Project, nl: &Netlist, open: &Netlist) -> Vec<Connectio
                 crate::wirenum::number_of(prj, part.unwrap_or(physical))
             });
             let harness = crate::harness::of(prj, &pin_designation(prj, pair[0]), &pin_designation(prj, pair[1]));
+            let [a, b] = ends::orient(prj, *pair, stated);
             out.push(Connection {
                 net: potential.clone(),
-                a: pair[0],
-                b: pair[1],
+                a,
+                b,
                 color: color.clone(),
                 cross_section: [pair[0], pair[1]].into_iter().filter_map(at_pin).min_by(|a, b| crate::harness::outer_diameter(a).total_cmp(&crate::harness::outer_diameter(b))).unwrap_or_else(|| cross_section.clone()),
-                wire_type: core_wire.filter(|w|!w.wire_type.is_empty()).or_else(||wires.iter().copied().find(|w|!w.wire_type.is_empty())).map(|w|w.wire_type.clone()).unwrap_or_default(),
+                wire_type: core_wire.filter(|w|!w.wire_type.is_empty()).map(|w|w.wire_type.as_str()).unwrap_or_else(||crate::potentials::wire_type_of(prj,&wires)).to_string(),
                 number: number.clone(),
                 cable: cable.clone(),
                 core: core.clone(),

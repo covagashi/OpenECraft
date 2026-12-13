@@ -1057,7 +1057,7 @@ fn calculate_with_daylight(prj: &Project, a: &Args) -> Result<Value, String> {
 fn set_luminaire(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         let item = int_in(a, "item", 1, NO_LIMIT)?.unwrap_or(0) as u64;
-        let ri = lighting::room_of_luminaire(prj, item).ok_or_else(|| tr_fmt!("No luminaire is item {}", item))?;
+        let ri = lighting::room_of_luminaire(prj, item).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No luminaire is item {}", item)))?;
         if let Some(drop) = num_in(a, "suspension", 0.0, NO_MAX)? {
             lighting::set_suspension(prj, ri, item, drop)?;
         }
@@ -1151,7 +1151,7 @@ fn set_furniture(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         let id = id_of(a)?;
         let found = furniture::room_of(prj, id).and_then(|ri| prj.layout.enclosures[ri].obstructions.iter().find(|o| o.id == id).cloned().map(|o| (ri, o)));
-        let (ri, o) = found.ok_or_else(|| tr_fmt!("No furniture {}", id))?;
+        let (ri, o) = found.ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No furniture {}", id)))?;
         let o = furniture_values(a, o)?;
         furniture::set_obstruction(prj, ri, id, |slot| *slot = o)?;
         Ok(room_json(prj, ri))
@@ -1177,7 +1177,7 @@ fn set_task_area(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         let id = id_of(a)?;
         let found = furniture::room_of(prj, id).and_then(|ri| prj.layout.enclosures[ri].task_areas.iter().find(|t| t.id == id).cloned().map(|t| (ri, t)));
-        let (ri, t) = found.ok_or_else(|| tr_fmt!("No task area {}", id))?;
+        let (ri, t) = found.ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No task area {}", id)))?;
         let t = task_values(a, t)?;
         furniture::set_task_area(prj, ri, id, |slot| *slot = t)?;
         Ok(room_json(prj, ri))
@@ -1188,7 +1188,7 @@ fn set_task_area(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
 fn delete(ctx: &mut Ctx, a: &Args, task: bool) -> Result<Value, String> {
     ctx.edit(|prj| {
         let id = id_of(a)?;
-        let missing = || if task { tr_fmt!("No task area {}", id) } else { tr_fmt!("No furniture {}", id) };
+        let missing = || if task { crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No task area {}", id)) } else { crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No furniture {}", id)) };
         let ri = furniture::room_of(prj, id).ok_or_else(missing)?;
         let e = &prj.layout.enclosures[ri];
         if task != e.task_areas.iter().any(|t| t.id == id) {
@@ -1230,7 +1230,7 @@ fn set_observer(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         let id = id_of(a)?;
         let found = glare::room_of_observer(prj, id).and_then(|ri| prj.layout.enclosures[ri].observers.iter().find(|o| o.id == id).cloned().map(|o| (ri, o)));
-        let (ri, o) = found.ok_or_else(|| tr_fmt!("No observer {}", id))?;
+        let (ri, o) = found.ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No observer {}", id)))?;
         let o = observer_values(a, o)?;
         glare::set_observer(prj, ri, id, |slot| *slot = o)?;
         Ok(room_json(prj, ri))
@@ -1240,7 +1240,7 @@ fn set_observer(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
 fn delete_observer(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         let id = id_of(a)?;
-        let ri = glare::room_of_observer(prj, id).ok_or_else(|| tr_fmt!("No observer {}", id))?;
+        let ri = glare::room_of_observer(prj, id).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No observer {}", id)))?;
         glare::remove_observer(prj, ri, id)?;
         Ok(room_json(prj, ri))
     })
@@ -1360,7 +1360,7 @@ fn route_values(a: &Args, mut r: EscapeRoute) -> Result<EscapeRoute, String> {
 fn set_escape_route(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         let id = id_of(a)?;
-        let now = emergency::route(prj, id).cloned().ok_or_else(|| tr_fmt!("No escape route {}", id))?;
+        let now = emergency::route(prj, id).cloned().ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No escape route {}", id)))?;
         let r = route_values(a, now)?;
         emergency::set_route(prj, id, |slot| *slot = r)?;
         Ok(route_json(prj, id))
