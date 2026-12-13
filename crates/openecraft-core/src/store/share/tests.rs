@@ -190,7 +190,7 @@ fn a_guest_that_does_not_hold_the_key_is_refused_and_nothing_reaches_the_host() 
     // An old copy of the session file, or a guess.
     file.key = wire::Secret::random().unwrap().to_hex();
     let stranger = Client::on_share(&*fs, &dir, &file).unwrap();
-    let Err(Failed::Refused(why)) = stranger.apply(&txn("rename_page")) else { panic!("refused") };
+    let Err(Failed::OtherKey(why)) = stranger.apply(&txn("rename_page")) else { panic!("refused") };
     assert!(!why.is_empty());
     std::thread::sleep(Duration::from_millis(50));
     assert!(host.poll().is_empty(), "the host passes nothing on");
@@ -502,11 +502,12 @@ fn slow_handshakes_of_a_machine_without_the_key_do_not_keep_a_guest_out() {
     let file = lease::current(&*fs, &dir).unwrap().unwrap().1.unwrap();
     let writer = Client::on_share(&*fs, &dir, &file).unwrap();
     let port: u16 = file.address.rsplit_once(':').unwrap().1.parse().unwrap();
-    // Peers that open the handshake and then wait, as many as the host ever counts.
+    // Peers that open the handshake and then wait, as many as the host ever counts (of one
+    // address: it closes those beyond its share at once).
     let slow: Vec<std::net::TcpStream> = (0..local::MAX_HANDSHAKES)
         .filter_map(|_| {
             let mut peer = std::net::TcpStream::connect(("127.0.0.1", port)).ok()?;
-            peer.write_all(wire::MAGIC).ok()?;
+            _ = peer.write_all(wire::MAGIC);
             Some(peer)
         })
         .collect();
@@ -534,8 +535,110 @@ fn a_program_keeps_its_admission_for_the_joins_of_one_session_and_a_removed_one_
     // The host reads an admission again after a moment: one removed from the folder admits no more.
     let admission = Admission::write_in(&*fs, &guests_dir(&dir, 1)).unwrap();
     let admit = Admit { ttl: Duration::ZERO, ..Admit::new(fs.clone(), &dir, 1) };
-    assert!(admit.admits(&admission.token()));
+    assert_eq!(admit.admits(&admission.token()), Some(true));
     fs.remove_file(&guests_dir(&dir, 1).join(&admission.id)).unwrap();
-    assert!(!admit.admits(&admission.token()), "revoked at once, not at the next host");
+    assert_eq!(admit.admits(&admission.token()), Some(false), "revoked at once, not at the next host");
+    drop(host);
+}
+
+/// A share whose reads fail while `failing` is set, other than with `NotFound` (a reconnect of SMB).
+#[derive(Debug)]
+struct Hiccup {
+    fs: Arc<MemoryFs>,
+    failing: AtomicBool,
+}
+
+impl FileSystem for Hiccup {
+    fn read(&self, path: &Path) -> io::Result<Vec<u8>> {
+        if self.failing.load(Ordering::SeqCst) {
+            return Err(io::Error::new(io::ErrorKind::TimedOut, "the share does not answer"));
+        }
+        self.fs.read(path)
+    }
+    fn write(&self, path: &Path, bytes: &[u8]) -> io::Result<()> {
+        self.fs.write(path, bytes)
+    }
+    fn create_new(&self, path: &Path, bytes: &[u8]) -> io::Result<()> {
+        self.fs.create_new(path, bytes)
+    }
+    fn rename(&self, from: &Path, to: &Path) -> io::Result<()> {
+        self.fs.rename(from, to)
+    }
+    fn remove_file(&self, path: &Path) -> io::Result<()> {
+        self.fs.remove_file(path)
+    }
+    fn remove_dir(&self, path: &Path) -> io::Result<()> {
+        self.fs.remove_dir(path)
+    }
+    fn create_dir_all(&self, path: &Path) -> io::Result<()> {
+        self.fs.create_dir_all(path)
+    }
+    fn list(&self, dir: &Path) -> io::Result<Vec<crate::fsys::Entry>> {
+        self.fs.list(dir)
+    }
+    fn stat(&self, path: &Path) -> io::Result<crate::fsys::Stat> {
+        self.fs.stat(path)
+    }
+    fn flush(&self, path: &Path) -> io::Result<()> {
+        self.fs.flush(path)
+    }
+    fn canonicalize(&self, path: &Path) -> io::Result<PathBuf> {
+        self.fs.canonicalize(path)
+    }
+}
+
+#[test]
+fn an_admission_the_share_cannot_read_for_a_moment_is_not_taken_for_a_removed_one() {
+    let memory = MemoryFs::shared();
+    let hiccup = Arc::new(Hiccup { fs: Arc::clone(&memory), failing: AtomicBool::new(false) });
+    let fs: Fs = hiccup.clone();
+    let dir = plant(&fs);
+    let admission = Admission::write_in(&*fs, &guests_dir(&dir, 1)).unwrap();
+    let admit = Admit { ttl: Duration::ZERO, ..Admit::new(fs.clone(), &dir, 1) };
+    assert_eq!(admit.admits(&admission.token()), Some(true));
+    hiccup.failing.store(true, Ordering::SeqCst);
+    assert_eq!(admit.admits(&admission.token()), Some(true), "what the host read before holds while the share does not answer");
+    hiccup.failing.store(false, Ordering::SeqCst);
+    memory.remove_file(&guests_dir(&dir, 1).join(&admission.id)).unwrap();
+    assert_eq!(admit.admits(&admission.token()), Some(false), "one removed admits no more");
+}
+
+#[test]
+fn connections_of_one_address_that_reconnect_fast_take_few_places_of_the_listener() {
+    use std::io::Write;
+    let fs: Fs = MemoryFs::shared();
+    let dir = plant(&fs);
+    let (_, time) = clock(0);
+    let host = host_of(open_at(&fs, &dir, 3, "a1b2", &time));
+    let file = lease::current(&*fs, &dir).unwrap().unwrap().1.unwrap();
+    let port: u16 = file.address.rsplit_once(':').unwrap().1.parse().unwrap();
+    let stop = Arc::new(AtomicBool::new(false));
+    // A machine without the key opens connections as fast as it can and keeps them open.
+    let flooding: Vec<JoinHandle<()>> = (0..4)
+        .map(|_| {
+            let stop = Arc::clone(&stop);
+            std::thread::spawn(move || {
+                let mut open = Vec::new();
+                while !stop.load(Ordering::SeqCst) && open.len() < 1500 {
+                    if let Ok(mut peer) = std::net::TcpStream::connect(("127.0.0.1", port)) {
+                        _ = peer.write_all(wire::MAGIC);
+                        open.push(peer);
+                    }
+                }
+                while !stop.load(Ordering::SeqCst) {
+                    std::thread::sleep(Duration::from_millis(5));
+                }
+            })
+        })
+        .collect();
+    let start = Instant::now();
+    let mut most = 0;
+    while start.elapsed() < Duration::from_millis(1500) {
+        most = most.max(host.connections());
+        std::thread::sleep(Duration::from_millis(1));
+    }
+    stop.store(true, Ordering::SeqCst);
+    flooding.into_iter().for_each(|t| t.join().unwrap());
+    assert!(most <= 2 * local::HANDSHAKES_PER_ADDRESS, "one address held {most} places of the listener");
     drop(host);
 }

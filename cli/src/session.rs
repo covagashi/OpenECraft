@@ -631,7 +631,7 @@ impl Session {
     /// from the folder after its fold, so the next tool works on what the host has; when
     /// it does not answer, the steps stay unsaved.
     fn forward(&mut self) -> Result<(), String> {
-        let client = match &self.host {
+        let client = match &mut self.host {
             None => return Ok(()),
             Some(Err(why)) => return Err(why.clone()),
             Some(Ok(client)) => client,
@@ -641,6 +641,10 @@ impl Session {
         // The log starts anew with a replacement.
         let after = if entries.last().map_or(0, |e| e.seq) < self.sent { 0 } else { self.sent };
         let steps: Vec<(u64, engine::Txn)> = entries.iter().filter(|e| e.seq > after).map(|e| (e.seq, step_txn(e))).collect();
+        // A run that changes the project shows its admission; one that only reads leaves none in the folder.
+        if !steps.is_empty() {
+            client.admit(&openecraft_core::fsys::Native);
+        }
         let mut sent = after;
         let mut refused = None;
         for (seq, txn) in &steps {
@@ -659,7 +663,7 @@ impl Session {
         };
         // Not answered: nothing taken, tried again with the next write. Refused: the host has the steps before it, and its own changes.
         let (e, path) = match (e, self.path.clone()) {
-            (local::Failed::Unanswered(why), _) if sent == after => return self.rejoin(why),
+            (local::Failed::Unanswered(why) | local::Failed::OtherKey(why), _) if sent == after => return self.rejoin(why),
             (e, None) => return Err(e.to_string()),
             (e, Some(path)) => (e.to_string(), path),
         };
@@ -1056,7 +1060,7 @@ fn step_txn(e: &engine::log::Entry) -> engine::Txn {
 /// when its session file cannot be read.
 fn join_host(manifest: &Path) -> Result<Option<Result<local::Client, String>>, String> {
     let Some(dir) = manifest.parent() else { return Ok(None) };
-    match local::Client::join(&openecraft_core::fsys::Native, dir)? {
+    match local::Client::join_to_read(&openecraft_core::fsys::Native, dir)? {
         local::Join::Alone => Ok(None),
         local::Join::Joined(client) => Ok(Some(match client.fold() {
             Ok(_) => Ok(client),

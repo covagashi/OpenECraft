@@ -507,6 +507,24 @@ host that cuts the handshake off is no refusal, a guest without an admission (th
 files, follows the host and is told its changes are not taken, a program of this computer without an admission
 cannot apply, one admission for the joins of a session and a removed one admits no more.
 
+Amended after the fourth review of PR 5d: **the handshakes are counted before a place, and nothing young is cut.**
+The places of the listener were taken before the handshake was counted, and a handshake cut off kept its place until
+its thread noticed: one address reconnecting fast filled all 64 and kept every guest out. Now `Shaking::start` runs
+first and may close a new connection at once; one cut off counts until its thread ends (an address at most 4, all at
+most 32); a handshake younger than `HANDSHAKE_GRACE` (500 ms) is never cut off, a new one when all are younger is
+closed, and IPv6 addresses count by their network of 64 bits. A flood of more than 8 addresses still keeps new
+connections out while it lasts (a limit in `collaboration.md`): what it no longer does is cut off a handshake that
+began. The host's check of an admission takes only a file that is gone (or holds another hash) for no admission: a
+read that fails otherwise keeps what it read before, or answers nothing, so a share that reconnects no longer throws
+a guest's edits away (`Admit::admits` is `Option<bool>`). A wrong key at the handshake is `Failed::OtherKey`, not a
+refusal: the sender takes the host for gone at once, keeping the transaction, and the follower and the fold of a
+reload after three in a row, so a guest whose host's port was taken by another rejoins instead of waiting forever.
+A join writes its admission only for a program that changes the project (`Client::join_to_read`, `Client::admit`): a
+commit of git and a command line run that only reads leave none. Tests: one address reconnecting as fast as it can
+holds at most 4 places, the bounds of one address and of all with the grace and those cut off, a guest's handshake
+not cut off by nine reconnecting addresses, an admission the share cannot read for a moment still admits, a guest
+whose host's address answers with another key hears Gone and keeps its transaction, a commit leaves no admission.
+
 **PR 6 (S). Benchmark.** Save cost at 500, 2,000 and 5,000 pages before and after; results into
 [storage.md](../../architecture/storage.md#speed-of-the-storage-layer). Done-when 3.
 

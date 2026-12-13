@@ -99,8 +99,11 @@ project through the host.
   key with anything keyed by it, so a scanner gets no hash of the key to guess against. Proofs and keys are keyed
   BLAKE3 hashes of the transcript (protocol and version, both random numbers), so a changed version or a recorded
   handshake fails. The whole handshake has one deadline of 3 seconds, not one per read. A host that refuses a
-  guest's proof answers with random bytes where its proof would be, so the guest tells a wrong key (refused) from a
+  guest's proof answers with random bytes where its proof would be, so the guest tells a wrong key from a
   connection the host cut off or closed (tried again a few times, waiting longer each time: nothing was sent yet).
+  A wrong key means that the program at the host's address is not the host the guest joined (a new host at its
+  port): the guest keeps its transactions, takes the host for gone after a few tries in a row and reads the session
+  file again to join the one that is.
 - **The messages**: per direction a cipher key and a hash key derived from the key and the transcript; each message
   is encrypted with the BLAKE3 output of its number and carries a keyed hash of its number, length and bytes. Its
   length is checked by a hash of its own before the message is read, and the message is read as it arrives: a
@@ -108,16 +111,22 @@ project through the host.
 - **Writing needs more than reading.** The key lies in a file of the share, which everyone who may read the folder
   reads. A guest therefore also writes an admission into `.session/guests-<n>/` (a random name, the hash of a secret
   of its own) and sends the name and the secret with every transaction; the host checks them against the file, read
-  again after 5 seconds, so that an admission removed from the folder admits nothing more from then on. A program
-  keeps its admission for every join of one session instead of writing a new one each time. A fold needs none (it
+  again after 5 seconds, so that an admission removed from the folder admits nothing more from then on; only one that
+  is gone or holds another hash admits no more: while the share cannot give the file (a reconnect), the host keeps
+  what it read before, or answers nothing when it never read it, and the guest sends the transaction again. A program
+  keeps its admission for every join of one session instead of writing a new one each time, and writes it only once it
+  changes the project: a commit of git or a command line run that only reads leaves none. A fold needs none (it
   writes only what the host journaled), nor following the host: who may only read the folder follows the host and
   reads the files after a fold, and its changes are answered as not admitted, told once and taken back by reading the
   files again, never sent again. One computer does the same in `.session/guests-local/`, emptied by every host that
   starts and removed with it: a user of a terminal server who may only read the folder reads `local.json` too.
-- **The connections that have not proved the key** take at most 2 of one address and 16 in all of the 64 the host
-  serves; a new one beyond either cuts off the oldest instead of being refused, so that slow handshakes of machines
-  without the key do not keep out a guest, whose handshake takes a moment. The host listens on the address it names
-  in the session file only, not on every network of its computer.
+- **The connections that have not proved the key** take at most 2 of one address (an IPv6 network of 64 bits counts
+  as one) and 16 in all of the 64 the host serves, counted before a place is taken. A new one beyond either cuts off
+  the oldest that is older than half a second instead of being refused, so that slow handshakes of machines without
+  the key do not keep out a guest; when all are younger it is closed at once, so that peers that reconnect fast cut
+  off no guest whose handshake began. A connection cut off counts until its thread ends: an address holds at most 4
+  places however fast it reconnects, all of them at most 32. The host listens on the address it names in the session
+  file only, not on every network of its computer.
 - **Handing over** empties the key of the session file. **One computer** uses the same handshake on 127.0.0.1 with
   the key of `.session/local.json`, which names its computer: a program never sends the key to whoever listens at a
   port, and a session file of another computer (whose lock a share shows) is not joined.
@@ -136,9 +145,15 @@ Limits, accepted until a crate for an exchange of keys or a certificate builds f
 - The key stays in memory as text in some places (session files, announcements) and may end up in a crash dump; the
   key itself is overwritten when it goes, and the requests a host has not answered are counted by a name of the key.
 - A connection that proved the key waits a minute per read; only holders of the key can keep one open.
+- The handshakes are not authenticated before they end: a machine with more than 8 addresses (or IPv6 networks of
+  64 bits) that opens new handshakes faster than every half second on each of 16 places keeps a guest's new
+  connections out while it does (the guest finds no host and joins again, its transactions kept); so does a machine
+  that floods from the address a guest shares with it (the same computer, the same NAT). A guest whose handshake
+  began is not cut off by it.
 - Who may only read the folder can still make the host fold (it writes only what the host journaled, at the cost of
   the share's time) and follow it. An admission removed from the folder admits nothing more after at most 5 seconds;
-  one left by a program that ended stays until the next host removes its session's folder.
+  one left by a program that ended stays until the next host removes its session's folder (one per program that
+  changed the project, not per run that only read).
 - One computer: a program on a computer without a name (macOS) cannot tell a session file of another such computer
   from its own; it connects to its own 127.0.0.1, where only a holder of the key is believed.
 
@@ -159,8 +174,8 @@ nothing fences a write, so an editor that can neither host nor join the folder (
 writes nothing to it and tries again every 2 seconds; a check of the lease that fails for a moment answers a guest
 nothing, so it sends its edit again instead of losing it. The session file names the lease of its host, which
 every program waits for. A guest waits seconds, not minutes, for a host whose computer went without a word (no
-reset comes over a network), and a closing window at most 5 seconds; a machine without the key holds at most 2
-connections of the host in the handshake. Left for later: the guests that cannot reach the
+reset comes over a network), and a closing window at most 5 seconds; a machine without the key holds at most 4
+connections of the host in the handshake, 2 of them going. Left for later: the guests that cannot reach the
 host opening read-only, the permanent owner, the check-out, an MCP server or command line run that hosts a share,
 and the tests of 5.11 on Windows Server, Samba and a NAS.
 

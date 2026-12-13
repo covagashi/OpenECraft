@@ -188,3 +188,24 @@ fn a_guest_that_cannot_write_to_the_folder_reads_the_files_follows_the_host_and_
     drop(guest);
     _ = std::fs::remove_dir_all(dir);
 }
+
+#[test]
+fn a_guest_whose_hosts_address_answers_with_another_key_hears_that_the_host_is_gone() {
+    use crate::store::{lease, share};
+    let (dir, manifest) = project_folder("other-key");
+    let folder = manifest.parent().unwrap().to_path_buf();
+    let me = share::Me { client: 3, session: "a1b2", seq: 0, app: "editor" };
+    let Ok(share::Opened::Host(host)) = share::open(crate::fsys::native(), &folder, &me, &share::Options::loopback(), Arc::new(crate::uuid::now_ms), Arc::new(|| {})) else { panic!("hosts") };
+    // The session file the guest read names a key the program at its address does not hold
+    // (a new host at the port of the one before): no try ever gets through.
+    let file = lease::current(&crate::fsys::Native, &folder).unwrap().unwrap().1.unwrap();
+    let stale = lease::SessionFile { key: share::wire::Secret::random().unwrap().to_hex(), ..file };
+    let client = Client::on_share_at(&stale, "", None).unwrap();
+    let guest = Guest::start(client, &manifest, Vec::new(), Arc::new(|| {})).unwrap();
+    guest.send(1, txn("rename_page"));
+    let seen = events_until(&guest, |e| e.iter().filter(|e| matches!(e, Event::Gone(_))).count() >= 2);
+    assert!(!seen.iter().any(|e| matches!(e, Event::Refused { .. } | Event::NotAdmitted { .. })), "the transaction is kept for the host it rejoins: {seen:?}");
+    drop(guest);
+    drop(host);
+    _ = std::fs::remove_dir_all(dir);
+}

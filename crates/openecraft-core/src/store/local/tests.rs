@@ -10,15 +10,19 @@ fn folder(tag: &str) -> PathBuf {
     dir
 }
 
+/// How long [`answering`] waits for the requests of a test.
+const ANSWERING: Duration = Duration::from_secs(60);
+
 fn host(dir: &Path) -> Host {
     Host::start(crate::fsys::native(), dir, 3, "a1b2", 0, "editor", Arc::new(|| {})).unwrap().expect("nobody hosts it")
 }
 
-/// Answers the requests of `host` on another thread by `answer`, until `n` are answered.
+/// Answers the requests of `host` on another thread by `answer`, until `n` are answered or
+/// [`ANSWERING`] passed (the test then sees fewer).
 fn answering(host: Host, n: usize, answer: impl Fn(&Request) -> Answer + Send + 'static) -> JoinHandle<(Host, Vec<Request>)> {
     std::thread::spawn(move || {
-        let mut seen = Vec::new();
-        while seen.len() < n {
+        let (mut seen, start) = (Vec::new(), Instant::now());
+        while seen.len() < n && start.elapsed() < ANSWERING {
             for incoming in host.poll() {
                 let a = answer(&incoming.request);
                 seen.push(incoming.request.clone());
@@ -64,7 +68,7 @@ fn a_request_without_the_key_is_refused() {
     let first = host(&dir);
     let Ok(Join::Joined(mut client)) = Client::join(&Native, &dir) else { panic!("joins the host") };
     client.via = Via::Local { secret: share::wire::Secret::random().unwrap(), admission: None };
-    assert!(matches!(client.fold(), Err(Failed::Refused(why)) if why.contains("key")));
+    assert!(matches!(client.fold(), Err(Failed::OtherKey(why)) if why.contains("key")));
     assert!(first.poll().is_empty(), "the host never sees it");
     // A program that speaks lines of JSON with the key (the protocol before) gets nothing either.
     let announced: Announcement = serde_json::from_slice(&std::fs::read(dir.join(SESSION_DIR).join(LOCAL_FILE)).unwrap()).unwrap();
@@ -240,25 +244,65 @@ fn connections_that_have_not_proved_the_key_take_a_bounded_share_of_the_listener
     let handshakes: Handshakes = Arc::default();
     let address = |n: u8| IpAddr::V4(Ipv4Addr::new(10, 0, 0, n));
     let cut: Arc<Mutex<Vec<(u8, usize)>>> = Arc::default();
-    let start = |n: u8, i: usize| {
+    let t0 = Instant::now();
+    let grace = HANDSHAKE_GRACE;
+    let start = |handshakes: &Handshakes, n: u8, i: usize, at: Duration| {
         let cut = Arc::clone(&cut);
-        Shaking::start(&handshakes, address(n), move || cut.lock().unwrap().push((n, i)))
+        Shaking::start(handshakes, address(n), t0 + at, move || cut.lock().unwrap().push((n, i)))
     };
-    let first: Vec<Shaking> = (0..HANDSHAKES_PER_ADDRESS).map(|i| start(1, i)).collect();
+    let first: Vec<Shaking> = (0..HANDSHAKES_PER_ADDRESS).map(|i| start(&handshakes, 1, i, Duration::ZERO).unwrap()).collect();
+    // A new one of an address that holds its share is closed at once while they are young.
+    assert!(start(&handshakes, 1, 98, grace / 5).is_none());
     assert!(cut.lock().unwrap().is_empty());
-    // A new one of an address that holds its share cuts off that address's oldest.
-    let newest = start(1, 99);
+    // Past the grace it cuts off that address's oldest.
+    let newest = start(&handshakes, 1, 99, grace).unwrap();
     assert_eq!(*cut.lock().unwrap(), [(1, 0)], "one address holds no more, and the newest stays");
-    // When all of them hold the rest, a new one cuts off the oldest of all.
-    let others: Vec<Shaking> = (2..).take(MAX_HANDSHAKES / HANDSHAKES_PER_ADDRESS - 1).flat_map(|n| (0..HANDSHAKES_PER_ADDRESS).map(move |i| (n, i))).map(|(n, i)| start(n, i)).collect();
-    assert_eq!(cut.lock().unwrap().len(), 1);
-    assert_eq!(handshakes.lock().unwrap().shaking.len(), MAX_HANDSHAKES);
-    let guest = start(200, 0);
-    assert_eq!(cut.lock().unwrap()[1], (1, 1), "the slowest gives way to a guest, which is not refused");
-    assert_eq!(handshakes.lock().unwrap().shaking.len(), MAX_HANDSHAKES);
-    const { assert!(MAX_HANDSHAKES < MAX_CONNECTIONS) };
-    drop((first, newest, others, guest));
+    let again = start(&handshakes, 1, 100, grace).unwrap();
+    assert_eq!(cut.lock().unwrap()[1], (1, 1));
+    // Those cut off count until their threads end: an address that reconnects ever so fast
+    // holds no more than twice its share of the listener.
+    assert!(start(&handshakes, 1, 101, grace * 10).is_none());
+    drop(first);
+    let last = start(&handshakes, 1, 102, grace * 10).unwrap();
+    assert_eq!(cut.lock().unwrap()[2], (1, 99));
+    drop((newest, again, last));
     assert!(handshakes.lock().unwrap().shaking.is_empty(), "a handshake that ended counts no more");
+
+    // When all of them hold the rest, a new one cuts off the oldest of all past the grace.
+    let all: Handshakes = Arc::default();
+    cut.lock().unwrap().clear();
+    let others: Vec<Shaking> = (1..=(MAX_HANDSHAKES / HANDSHAKES_PER_ADDRESS) as u8).flat_map(|n| (0..HANDSHAKES_PER_ADDRESS).map(move |i| (n, i))).map(|(n, i)| start(&all, n, i, Duration::ZERO).unwrap()).collect();
+    assert!(start(&all, 200, 0, grace / 5).is_none(), "no young one is cut off");
+    let guest = start(&all, 200, 1, grace).unwrap();
+    assert_eq!(*cut.lock().unwrap(), [(1, 0)], "the slowest gives way to a guest, which is not refused");
+    // An IPv6 network of 64 bits is one address.
+    let v6 = |last: u16| IpAddr::V6(Ipv6Addr::new(0x2001, 0xdb8, 0, 1, 0, 0, 0, last));
+    let near: Vec<Shaking> = (1..=2).map(|last| Shaking::start(&all, v6(last), t0 + grace, || {}).unwrap()).collect();
+    assert!(Shaking::start(&all, v6(3), t0 + grace, || {}).is_none());
+    const { assert!(2 * MAX_HANDSHAKES < MAX_CONNECTIONS) };
+    drop((others, guest, near));
+    assert!(all.lock().unwrap().shaking.is_empty());
+}
+
+#[test]
+fn a_handshake_is_not_cut_off_by_peers_of_other_addresses_that_reconnect_while_it_is_young() {
+    let handshakes: Handshakes = Arc::default();
+    let address = |n: u8| IpAddr::V4(Ipv4Addr::new(10, 0, 0, n));
+    let t0 = Instant::now();
+    let guest_cut = Arc::new(AtomicBool::new(false));
+    let cutting = Arc::clone(&guest_cut);
+    let guest = Shaking::start(&handshakes, address(200), t0, move || cutting.store(true, Ordering::SeqCst)).unwrap();
+    // Nine machines without the key, each reconnecting again and again within the grace.
+    let mut flood = Vec::new();
+    for round in 0..50 {
+        let now = t0 + HANDSHAKE_GRACE * round / 50;
+        flood.extend((1..=9).filter_map(|n| Shaking::start(&handshakes, address(n), now, || {})));
+    }
+    assert!(!guest_cut.load(Ordering::SeqCst), "the guest's handshake is cut off by a flood");
+    // One that takes longer than the grace gives way.
+    flood.extend(Shaking::start(&handshakes, address(10), t0 + HANDSHAKE_GRACE, || {}));
+    assert!(guest_cut.load(Ordering::SeqCst));
+    drop((guest, flood));
 }
 
 #[test]
@@ -278,6 +322,22 @@ fn a_program_of_this_computer_that_wrote_no_admission_cannot_change_the_project(
     assert_eq!(admitted.apply(&txn), Ok(1));
     let (first, seen) = serving.join().unwrap();
     assert_eq!(seen.iter().filter(|r| matches!(r, Request::Apply(_))).count(), 1, "the reader's transaction never reaches the host: {seen:?}");
+    drop(first);
+    _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn a_commit_of_git_leaves_no_admission_in_the_folder() {
+    let dir = folder("commit-admission");
+    let first = host(&dir);
+    let serving = answering(first, 2, |_| Answer::Folded { seq: 0 });
+    for _ in 0..2 {
+        assert_eq!(fold_before_commit(&Native, &dir), Ok(0), "the host folds");
+    }
+    let (first, seen) = serving.join().unwrap();
+    assert_eq!(seen.len(), 2);
+    let left = std::fs::read_dir(dir.join(SESSION_DIR).join(LOCAL_GUESTS)).map_or(0, |d| d.count());
+    assert_eq!(left, 0, "a fold needs no admission");
     drop(first);
     _ = std::fs::remove_dir_all(dir);
 }

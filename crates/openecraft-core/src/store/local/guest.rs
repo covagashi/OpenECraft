@@ -25,6 +25,9 @@ use std::time::Duration;
 const RETRY: Duration = Duration::from_secs(1);
 /// The longest wait of the follower before it asks a host again that refused it.
 const FOLLOW_BACKOFF: Duration = Duration::from_secs(5);
+/// How many tries in a row the program at the host's address may answer with another key
+/// ([`Failed::OtherKey`]) before the guest takes the host it joined for gone.
+const OTHER_KEY_TRIES: u32 = 3;
 /// How long a guest that goes waits for its sender to hand over what waits ([`Guest`]'s drop).
 const CLOSE_WAIT: Duration = Duration::from_secs(5);
 
@@ -81,8 +84,10 @@ impl Link {
     }
 
     /// Asks the host to fold and reads the files: the number they hold and the project. The
-    /// host's fold may fail for a while (a file held by another program): asked again then.
+    /// host's fold may fail for a while (a file held by another program): asked again then. A
+    /// host that is not at its address ([`Failed::OtherKey`], a few times in a row) is gone.
     fn reload(&self, stop: &AtomicBool) -> Result<(u64, Box<Project>), String> {
+        let mut other_key = 0;
         loop {
             match self.client.fold() {
                 Ok(seq) => {
@@ -90,7 +95,15 @@ impl Link {
                     return Ok((seq, Box::new(loaded.project)));
                 }
                 Err(Failed::Unanswered(why)) => return Err(why),
-                Err(_) if !stop.load(Ordering::SeqCst) => std::thread::sleep(RETRY),
+                Err(Failed::OtherKey(why)) if other_key + 1 >= OTHER_KEY_TRIES => return Err(why),
+                Err(Failed::OtherKey(_)) if !stop.load(Ordering::SeqCst) => {
+                    other_key += 1;
+                    std::thread::sleep(RETRY / 10);
+                }
+                Err(_) if !stop.load(Ordering::SeqCst) => {
+                    other_key = 0;
+                    std::thread::sleep(RETRY);
+                }
                 Err(failed) => return Err(failed.to_string()),
             }
         }
@@ -172,14 +185,15 @@ fn send(link: &Link, todo: &Receiver<Job>, stop: &AtomicBool) {
                 link.tell(Event::Applied { id, seq });
                 continue;
             }
-            Err(Failed::Unanswered(why)) => return link.tell(Event::Gone(why)),
+            // Nothing was sent to a program with another key: the transaction waits for the host that is.
+            Err(Failed::Unanswered(why) | Failed::OtherKey(why)) => return link.tell(Event::Gone(why)),
             Err(failed) => failed,
         };
         // Those sent after it were made on what the host did not take.
         let ids = std::iter::once(id).chain(todo.try_iter().map(|(id, ..)| id)).collect();
         link.tell(match failed {
             Failed::NotAdmitted(why) => Event::NotAdmitted { ids, why },
-            Failed::Refused(why) | Failed::Unanswered(why) => Event::Refused { ids, why },
+            Failed::Refused(why) | Failed::Unanswered(why) | Failed::OtherKey(why) => Event::Refused { ids, why },
         });
         if link.tell_reload(stop).is_none() {
             return;
@@ -188,13 +202,18 @@ fn send(link: &Link, todo: &Receiver<Job>, stop: &AtomicBool) {
 }
 
 /// The follower: asks the host for what it journaled, until the guest goes or the host does.
-/// A host that refuses for a while (a connection whose key it did not take) is asked again,
-/// waiting longer each time up to [`FOLLOW_BACKOFF`]: the guest follows again when it answers.
+/// A host that refuses for a while is asked again, waiting longer each time up to
+/// [`FOLLOW_BACKOFF`]: the guest follows again when it answers. A program at the host's address
+/// that does not hold its key ([`Failed::OtherKey`], [`OTHER_KEY_TRIES`] times in a row) is no
+/// host of the guest's: the host it joined is gone.
 fn follow(link: &Link, stop: &AtomicBool) {
     let (mut after, mut epoch) = (0, 0);
     let mut backoff = Duration::ZERO;
+    let mut other_key = 0;
     while !stop.load(Ordering::SeqCst) {
-        match link.client.since(after, epoch) {
+        let asked = link.client.since(after, epoch);
+        other_key = if matches!(asked, Err(Failed::OtherKey(_))) { other_key + 1 } else { 0 };
+        match asked {
             Ok(Answer::Since { txns, .. }) => {
                 backoff = Duration::ZERO;
                 for (seq, txn) in txns {
@@ -214,7 +233,13 @@ fn follow(link: &Link, stop: &AtomicBool) {
                 }
                 return;
             }
-            Err(Failed::Refused(_) | Failed::NotAdmitted(_)) => {
+            Err(Failed::OtherKey(why)) if other_key >= OTHER_KEY_TRIES => {
+                if !stop.load(Ordering::SeqCst) {
+                    link.tell(Event::Gone(why));
+                }
+                return;
+            }
+            Err(Failed::Refused(_) | Failed::NotAdmitted(_) | Failed::OtherKey(_)) => {
                 backoff = (backoff * 2).clamp(RETRY / 10, FOLLOW_BACKOFF);
                 std::thread::sleep(backoff);
             }

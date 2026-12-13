@@ -274,27 +274,38 @@ impl Admit {
         Admit { fs, dir, known: Arc::default(), ttl: ADMIT_CACHE }
     }
 
-    /// Whether `token` ([`Admission::token`]) is the admission of a guest of the session.
-    pub(crate) fn admits(&self, token: &str) -> bool {
-        let Some((id, secret)) = token.split_once(':') else { return false };
+    /// Whether `token` ([`Admission::token`]) is the admission of a guest of the session; none
+    /// when its file cannot be read now other than because it is not there (the share fails for
+    /// a moment) and was not read before: neither, the host answers nothing and the guest asks
+    /// again. One read before holds while its file cannot be read: only one that is gone, or
+    /// holds another hash, admits no more.
+    pub(crate) fn admits(&self, token: &str) -> Option<bool> {
+        let Some((id, secret)) = token.split_once(':') else { return Some(false) };
         // The id names a file: 16 hexadecimal digits, nothing else.
         if id.len() != 16 || !id.bytes().all(|b| b.is_ascii_hexdigit()) {
-            return false;
+            return Some(false);
         }
-        let Some(secret) = wire::Secret::from_hex(secret) else { return false };
+        let Some(secret) = wire::Secret::from_hex(secret) else { return Some(false) };
         let shown = commitment(&secret);
-        let Ok(mut known) = self.known.lock() else { return false };
+        let mut known = self.known.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         if let Some((held, _)) = known.get(id).filter(|(_, read)| read.elapsed() < self.ttl) {
-            return *held == shown;
+            return Some(*held == shown);
         }
-        known.remove(id);
-        let Ok(bytes) = self.fs.read(&self.dir.join(id)) else { return false };
-        let held = String::from_utf8_lossy(&bytes).trim().to_string();
+        let held = match self.fs.read(&self.dir.join(id)) {
+            Ok(bytes) => String::from_utf8_lossy(&bytes).trim().to_string(),
+            Err(e) if e.kind() == io::ErrorKind::NotFound => {
+                known.remove(id);
+                return Some(false);
+            }
+            Err(_) => return known.get(id).map(|(held, _)| *held == shown),
+        };
         let admitted = held == shown;
         if admitted {
             known.insert(id.to_string(), (held, Instant::now()));
+        } else {
+            known.remove(id);
         }
-        admitted
+        Some(admitted)
     }
 }
 
