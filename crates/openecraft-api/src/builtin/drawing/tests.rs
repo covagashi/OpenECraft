@@ -35,6 +35,8 @@ fn drawing_commands_make_only_typed_ops() {
     let text = prj.pages[0].texts.last().unwrap().id;
     go(&mut prj, "update_text", json!({"page": pg, "id": text, "text": "Bye", "bold": true}));
     go(&mut prj, "align_items", json!({"page": pg, "ids": [sym, text], "align": "left"}));
+    go(&mut prj, "bring_to_front", json!({"page": pg, "ids": [sym]}));
+    go(&mut prj, "send_to_back", json!({"page": pg, "ids": [sym]}));
     go(&mut prj, "add_cable_definition", json!({"page": pg, "points": [[50, 0], [50, 20]]}));
     go(&mut prj, "add_connection_definition", json!({"page": pg, "x": 70, "y": 10}));
     go(&mut prj, "add_t_junction", json!({"page": pg, "x": 40, "y": 10, "direction": "down"}));
@@ -1015,9 +1017,9 @@ fn cable_core_texts_are_placed_and_reset() {
 fn wire_settings_are_shown_and_changed() {
     let mut s = new_session();
     let shown = run(&mut s, "wire_settings", json!({})).unwrap();
-    assert_eq!(shown, json!({ "jump": "none", "jump_wire": "vertical", "tee": "dot", "reroute": false, "warn_moved": false }));
+    assert_eq!(shown, json!({ "jump": "none", "jump_wire": "vertical", "tee": "dot", "reroute": false, "warn_moved": false, "source_by": "placement" }));
     let changed = run(&mut s, "wire_settings", json!({ "jump": "Arc", "jump_wire": "horizontal", "tee": "large_dot", "reroute": true, "warn_moved": true })).unwrap();
-    assert_eq!(changed, json!({ "jump": "arc", "jump_wire": "horizontal", "tee": "large_dot", "reroute": true, "warn_moved": true }));
+    assert_eq!(changed, json!({ "jump": "arc", "jump_wire": "horizontal", "tee": "large_dot", "reroute": true, "warn_moved": true, "source_by": "placement" }));
     let w = &s.project().unwrap().wire_settings;
     assert_eq!((w.jump, w.jump_wire, w.tee, w.reroute), (JumpStyle::Arc, JumpWire::Horizontal, TeeStyle::LargeDot, true));
     assert!(run(&mut s, "wire_settings", json!({ "jump": "loop" })).is_err());
@@ -1372,10 +1374,11 @@ fn the_symbol_table_and_cable_commands_make_only_typed_ops() {
     let pg = prj.pages[0].name.clone();
     prj.symbols.push(UserSymbol { key: "user:paths".into(), func: Func::Junction, pins: vec![UserPin::default(); 3], ..Default::default() });
     prj.symbols.push(UserSymbol { key: "user:port".into(), pins: vec![UserPin::default()], ..Default::default() });
-    for (name, area) in [("merge_symbol_definitions", "symbols"), ("set_pin_connection_directions", "symbols"), ("set_symbol_junction_paths", "symbols"), ("wire_settings", "wire_settings")] {
+    for (name, area) in [("merge_symbol_definitions", "symbols"), ("set_pin_connection_directions", "symbols"), ("set_pin_designation_side", "symbols"), ("set_symbol_junction_paths", "symbols"), ("wire_settings", "wire_settings")] {
         let args = match name {
             "merge_symbol_definitions" => json!({"definitions": {"items": [{"key": "user:new", "name": "New", "pins": [{"label": "1"}]}]}}),
             "set_pin_connection_directions" => json!({"symbol": "user:port", "pin": 0, "directions": "up,right"}),
+            "set_pin_designation_side" => json!({"symbol": "user:port", "pin": 0, "side": "above"}),
             "set_symbol_junction_paths" => json!({"symbol": "user:paths", "paths": {"links": [[0, 1], [0, 2]]}}),
             _ => json!({"jump": "bridge", "tee": "large_dot"}),
         };
@@ -1384,6 +1387,7 @@ fn the_symbol_table_and_cable_commands_make_only_typed_ops() {
     let def = json!({"key": "user:new", "name": "New", "pins": [{"label": "1"}]});
     let prj = step(&p, &prj, "merge_symbol_definitions", json!({"definitions": {"items": [def]}}), true, &[]);
     let prj = step(&p, &prj, "set_pin_connection_directions", json!({"symbol": "user:port", "pin": 0, "directions": "up,right"}), true, &[]);
+    let prj = step(&p, &prj, "set_pin_designation_side", json!({"symbol": "user:port", "pin": 0, "side": "above"}), true, &[]);
     let prj = step(&p, &prj, "set_symbol_junction_paths", json!({"symbol": "user:paths", "paths": {"links": [[0, 1], [0, 2]]}}), true, &[]);
     let prj = step(&p, &prj, "wire_settings", json!({"jump": "bridge", "tee": "large_dot"}), true, &[]);
     let contact = r#"<O17 A1="17/1" A1261="0" A1262="13" A1263="0" A185="1"><P150 P20013="Q"/><P11 P20406="X1"/><S40x1201 A762="0/0"/><S61x183 A1061="0" A1063="0"><S16x1062 A161="1" A163=""/></S61x183></O17>"#;
@@ -2139,4 +2143,47 @@ fn update_wire_refuses_label_kinds_it_does_not_know() {
     }
     assert_eq!(s.project().unwrap().pages[0].wires[0].labels, before, "nothing stored");
     run(&mut s, "update_wire", json!({"page":"1","id":id,"labels":label("CrossSection")})).unwrap();
+}
+
+#[test]
+fn user_pin_designation_sides_are_editable_and_invalid_changes_are_atomic() {
+    use openecraft_core::symlib::{UserPin, UserSymbol};
+    let mut s = new_session();
+    s.project_mut().unwrap().symbols.push(UserSymbol { key: "user:port".into(), pins: vec![UserPin::default(); 2], ..Default::default() });
+    let set = run(&mut s, "set_pin_designation_side", json!({ "symbol": "user:port", "pin": 1, "side": "right" })).unwrap();
+    assert_eq!(set["side"], "right");
+    assert_eq!(s.project().unwrap().symbols[0].pin_label_sides, [(1, LabelSide::Right)].into());
+    let definitions = run(&mut s, "list_symbols", json!({ "query": "user:port" })).unwrap();
+    assert_eq!(definitions[0]["pin_label_sides"]["1"], "right");
+    let before = s.project().unwrap().symbols[0].clone();
+    for (symbol, pin, side) in [("user:port", 2, "right"), ("user:port", 0, "up"), ("user:port", -1, "left"), ("user:none", 0, "left")] {
+        assert!(run(&mut s, "set_pin_designation_side", json!({ "symbol": symbol, "pin": pin, "side": side })).is_err());
+        assert_eq!(s.project().unwrap().symbols[0], before);
+    }
+    run(&mut s, "set_pin_designation_side", json!({ "symbol": "user:port", "pin": 1, "side": "auto" })).unwrap();
+    assert!(s.project().unwrap().symbols[0].pin_label_sides.is_empty());
+}
+
+#[test]
+fn macros_carry_the_preferred_designation_sides_of_their_symbols() {
+    let mut s = new_session();
+    let x = [0.0, 5.0, 10.0, 15.0];
+    let m = json!({"name": "Breaker", "clip": {
+        "symbol_defs": [{
+            "key": "user:four_pole", "name": "Four-pole breaker",
+            "prims": x.iter().map(|x| json!({"Line": {"a": {"x": x, "y": 0.0}, "b": {"x": x, "y": 5.0}, "dashed": false}})).collect::<Vec<_>>(),
+            "pins": x.iter().enumerate().map(|(k, x)| json!({"pos": {"x": x, "y": 0.0}, "label": (2 * k + 1).to_string()})).collect::<Vec<_>>(),
+            "pin_label_sides": {"0": "right", "1": "right", "2": "right", "3": "right"}
+        }],
+        "symbols": [{"id": 1, "sym": "user:four_pole", "pos": {"x": 0, "y": 0}, "rot": 1, "pins": ["1", "3", "5", "7"]}]
+    }});
+    run(&mut s, "insert_macro", json!({ "page": "1", "macro": m.to_string(), "x": 40, "y": 40 })).unwrap();
+    let prj = s.project().unwrap();
+    assert_eq!(prj.symbols[0].pin_label_sides.len(), 4);
+    let id = prj.pages[0].symbols.iter().find(|x| x.sym == "user:four_pole").unwrap().id;
+    for pin in ["1", "3", "5", "7"] {
+        let place = run(&mut s, "place_pin_label", json!({ "page": "1", "id": id, "pin": pin })).unwrap();
+        // Right of the symbol turned a quarter clockwise is below on the page.
+        assert_eq!(place["side"], "below", "{place}");
+    }
 }

@@ -439,6 +439,7 @@ impl App {
             ui.add(egui::TextEdit::singleline(&mut cd.number).hint_text(tr("not numbered")).desired_width(90.0));
             ui.end_row();
             super::potentials_ui::wire_fields(ui, openecraft_core::potentials::Palette::of(&self.session.prj), &mut cd.color, &mut cd.cross_section, &auto);
+            super::potentials_ui::class_field(ui, &mut cd.class, &self.session.prj.connection_classes);
             ui.label(tr("Cable"));
             let shown = if cd.cable.is_empty() { "(none)".to_string() } else { cd.cable.clone() };
             egui::ComboBox::from_id_salt("cdcable").selected_text(shown).show_ui(ui, |ui| {
@@ -697,7 +698,7 @@ impl App {
         let stacks = symbols.get(&s.sym).filter(|_| pins > 1).map_or_else(Vec::new, |d| render::pin_label_stacks(&d, s));
         let contact_image = symbols.get(&s.sym).is_some_and(|d| render::shows_contact_image(&self.session.prj, &d, s));
         let unused: Vec<String> = props::unused_schemes(&self.session.prj).into_iter().map(|x| x.name.clone()).collect();
-        let open = !s.props.is_empty() || s.tag_offset.is_some() || !s.pin_placements.is_empty() || s.contact_image_offset.is_some() || s.contact_image_place.is_some();
+        let open = !s.props.is_empty() || s.tag_offset.is_some() || !s.pin_placements.is_empty() || s.contact_image_offset.is_some() || s.contact_image_place.is_some() || s.values.contains_key(openecraft_core::references::DISPLAY_PROPERTY);
         let before = s.clone();
         let mut drawn = before.clone();
         let (mut steps, mut click) = (Vec::new(), None);
@@ -717,6 +718,17 @@ impl App {
             });
             if contact_image {
                 contact_image_placement(ui, s);
+            }
+            if !s.tag.is_empty() {
+                use openecraft_core::references::DISPLAY_PROPERTY;
+                let own = s.values.get(DISPLAY_PROPERTY).cloned().unwrap_or_default();
+                if let Some(value) = super::xref_ui::display_row(ui, "symxref", &own, tr("As set for the device")) {
+                    if value.is_empty() {
+                        s.values.remove(DISPLAY_PROPERTY);
+                    } else {
+                        s.values.insert(DISPLAY_PROPERTY.into(), value);
+                    }
+                }
             }
             // A single connection point is placed freely (device connection points).
             if pins > 1 {
@@ -1057,7 +1069,7 @@ impl App {
                 let total = c.core_list().len();
                 let head = format!("{}   {}/{}  {}", c.tag, used.len(), total, c.cable_type);
                 let target = self.editor.cable_target == c.tag;
-                let header = egui::CollapsingHeader::new(RichText::new(head).monospace().strong()).id_salt(("cable", &c.tag)).show(ui, |ui| {
+                let header = openecraft_ui::tree::node(ui, egui::CollapsingHeader::new(RichText::new(head).monospace().strong()), ("cable", &c.tag), |ui| {
                     if ui.selectable_label(target, tr("Draw cable definition")).on_hover_text(tr("Draw a line across the wires that are cores of this cable")).clicked() {
                         draw = Some(c.tag.clone());
                     }
@@ -1192,6 +1204,7 @@ impl App {
         if let Some((old, new, released)) = asked {
             self.ask_next_revision("rename_device", released, move |prj| {
                 ops::rename_device(prj, &old, &new);
+                openecraft_core::netlist::ends::align_routes(prj);
                 Ok(())
             });
         }

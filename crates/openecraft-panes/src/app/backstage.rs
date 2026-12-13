@@ -5,7 +5,9 @@
 
 use super::*;
 
-pub fn backstage_entry(ui: &mut egui::Ui, icon: Icon, title: &str, selected: bool) -> egui::Response {
+/// An entry of the backstage's left column: `selected` is the page shown, `highlighted`
+/// the entry Up and Down moved to (Enter opens it); its access character `key` at the right.
+pub fn backstage_entry(ui: &mut egui::Ui, icon: Icon, title: &str, key: char, selected: bool, highlighted: bool) -> egui::Response {
     let h = 30.0;
     let (rect, resp) = ui.allocate_exact_size(egui::vec2(ui.available_width(), h), egui::Sense::click());
     let enabled = ui.is_enabled();
@@ -13,12 +15,17 @@ pub fn backstage_entry(ui: &mut egui::Ui, icon: Icon, title: &str, selected: boo
     let v = ui.visuals();
     if selected {
         ui.painter().rect_filled(rect, 3.0, v.selection.bg_fill);
-    } else if resp.hovered() {
+    } else if resp.hovered() || highlighted {
         ui.painter().rect_filled(rect, 3.0, v.widgets.hovered.weak_bg_fill);
+    }
+    if highlighted || resp.has_focus() {
+        ui.painter().rect_stroke(rect.shrink(1.0), 3.0, v.selection.stroke, egui::StrokeKind::Inside);
     }
     let color = if enabled { v.text_color() } else { v.weak_text_color() };
     icons::paint(ui.painter(), egui::Rect::from_min_size(rect.min + egui::vec2(8.0, 6.0), egui::Vec2::splat(18.0)), icon, color);
-    ui.painter().text(egui::pos2(rect.min.x + 34.0, rect.center().y), egui::Align2::LEFT_CENTER, title, egui::TextStyle::Button.resolve(ui.style()), color);
+    let font = egui::TextStyle::Button.resolve(ui.style());
+    ui.painter().text(egui::pos2(rect.min.x + 34.0, rect.center().y), egui::Align2::LEFT_CENTER, title, font.clone(), color);
+    ui.painter().text(egui::pos2(rect.max.x - 10.0, rect.center().y), egui::Align2::RIGHT_CENTER, key, font, v.weak_text_color());
     resp
 }
 

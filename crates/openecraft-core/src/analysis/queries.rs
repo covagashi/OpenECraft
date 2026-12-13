@@ -21,6 +21,9 @@
 //!   a released revision.
 //! - `duct_fill(enclosure)`: the fill of the ducts of one enclosure from the wires and
 //!   cables running through them ([`PanelQueries::duct_fill`]).
+//! - `enclosure_weight(enclosure)`: [`panel::enclosure_weight`] of one enclosure from it,
+//!   the devices and parts of `rest`, the symbols (terminal strips) and the stubs of the
+//!   other enclosures; a part swapped in a device runs it again.
 //!
 //! The legacy functions stay beside them as the oracle of the equality tests.
 
@@ -29,7 +32,7 @@ use crate::field::{self, Field, Plan};
 use crate::model::panel::{Enclosure, ItemKind, PanelItem};
 use crate::model::{Page, Project, SymbolInst};
 use crate::netlist::Connection;
-use crate::panel::{self, DuctContent, DuctFill, DuctRuns, OpenWire, RoutedWire, Wired};
+use crate::panel::{self, DuctContent, DuctFill, DuctRuns, OpenWire, RoutedWire, Weight, Wired};
 use crate::production::Ends;
 use crate::revision::{PageChanges, Revision, State};
 use openecraft_query::{Db, Durability, Error, Query};
@@ -51,6 +54,7 @@ const ENDS: Query<(), Ends> = Query { name: "ends", run: ends };
 const FIELD: Query<(), Plan> = Query { name: "field_plan", run: field_plan };
 const PENDING: Query<(), Vec<PageChanges>> = Query { name: "pending", run: pending };
 const DUCT_FILL: Query<u64, Vec<DuctFill>> = Query { name: "duct_fill", run: duct_fill };
+const WEIGHT: Query<u64, Weight> = Query { name: "enclosure_weight", run: weight };
 
 /// The first pass of the wiring of one line-up and whether a duct is overfull in it.
 #[derive(Clone, Debug, PartialEq)]
@@ -218,8 +222,15 @@ fn duct_fill(db: &Db, ei: u64) -> Result<Vec<DuctFill>, Error> {
     Ok(panel::duct_fill_of(ei as usize, &ducts, &runs))
 }
 
-/// The wiring, ends, field plan, revision changes and duct fill of a project, brought up
-/// to date by what changed since the last call of [`PanelQueries::sync`].
+fn weight(db: &Db, ei: u64) -> Result<Weight, Error> {
+    // The symbols tell terminal strips and their terminals; the other enclosures their placed terminals.
+    let pages = (0..count(db, "pages")?).collect();
+    let prj = project(db, &pages, Some(&|e| e == ei as usize))?;
+    Ok(panel::enclosure_weight(&prj, &prj.layout.enclosures[ei as usize]))
+}
+
+/// The wiring, ends, field plan, revision changes, duct fill and enclosure weights of a
+/// project, brought up to date by what changed since the last call of [`PanelQueries::sync`].
 #[derive(Default, Clone)]
 pub struct PanelQueries {
     db: Db,
@@ -352,6 +363,12 @@ impl PanelQueries {
             Ok(c) => (*c).clone(),
             Err(_) => crate::revision::pending(prj),
         }
+    }
+
+    /// [`panel::enclosure_weight`] of every enclosure of the project last synced, by index.
+    pub fn weights(&self, prj: &Project) -> Vec<Weight> {
+        let all = &prj.layout.enclosures;
+        (0..all.len()).map(|ei| self.db.get(&WEIGHT, ei as u64).map(|w| (*w).clone()).unwrap_or_else(|_| panel::enclosure_weight(prj, &all[ei]))).collect()
     }
 
     /// [`panel::duct_fill`] of the project last synced for these wires and these cables

@@ -237,7 +237,7 @@ fn set_plc_channel(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         let id=int_in(a,"symbol",1,NO_LIMIT)?.unwrap_or(0) as u64;
         let index=int_in(a,"channel",0,NO_LIMIT)?.unwrap_or(0) as usize;
-        if index>=openecraft_core::plc::channels::definitions(prj,id).len() {return Err(tr_fmt!("No connection point {}",format!("{id}:{index}")));}
+        if index>=openecraft_core::plc::channels::definitions(prj,id).len() {return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No connection point {}",format!("{id}:{index}"))));}
         let mut changed=false;
         for (param,field) in [("address","address"),("symbolic","symbol"),("comment","comment"),("data_type","data_type")] {
             if let Some(value)=a.str(param) {changed|=openecraft_core::plc::channels::set(prj,id,index,field,value)?;}
@@ -263,16 +263,16 @@ fn set_station(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         if name.is_empty() && prj.plc.station(&name).is_none() {
             return Err(tr_fmt!("Missing parameter: {}", "name"));
         }
-        let kind = a.str("kind").map(|k| StationKind::parse(k).ok_or_else(|| tr_fmt!("Unknown station kind: {}", k))).transpose()?;
-        let scheme = a.str("scheme").map(|k| Scheme::parse(k).ok_or_else(|| tr_fmt!("Unknown address scheme: {}", k))).transpose()?;
+        let kind = a.str("kind").map(|k| StationKind::parse(k).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown station kind: {}", k)))).transpose()?;
+        let scheme = a.str("scheme").map(|k| Scheme::parse(k).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown address scheme: {}", k)))).transpose()?;
         if let Some(d) = a.str("device").filter(|d| !d.is_empty()) {
             if plc_hw::find_description(prj, d).is_none() {
-                return Err(tr_fmt!("No device description {}", d));
+                return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No device description {}", d)));
             }
         }
         let new_name = a.str("new_name").map(str::trim).filter(|n| !n.is_empty() && *n != name);
         if let Some(new) = new_name.filter(|n| prj.plc.station(n).is_some()) {
-            return Err(tr_fmt!("Station {} exists already", new));
+            return Err(crate::coded(crate::ErrorKind::NameConflict, tr_fmt!("Station {} exists already", new)));
         }
         if prj.plc.station(&name).is_none() {
             prj.plc.stations.push(Station { name: name.clone(), ..Default::default() });
@@ -313,7 +313,7 @@ fn remove_station(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         let name = a.req("name");
         if prj.plc.station(name).is_none() {
-            return Err(tr_fmt!("No station {}", name));
+            return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No station {}", name)));
         }
         plc_hw::remove_station(prj, name);
         Ok(hardware_json(prj))
@@ -325,12 +325,12 @@ fn set_plc_card(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         let card = a.req("card").to_string();
         if let Some(st) = a.str("station").filter(|st| !st.is_empty()) {
             if prj.plc.station(st).is_none() {
-                return Err(tr_fmt!("No station {}", st));
+                return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No station {}", st)));
             }
         }
         if let Some(d) = a.str("device").filter(|d| !d.is_empty()) {
             if plc_hw::find_description(prj, d).is_none() {
-                return Err(tr_fmt!("No device description {}", d));
+                return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No device description {}", d)));
             }
         }
         let c = prj.plc_cards.entry(card.clone()).or_default();
@@ -370,12 +370,12 @@ fn set_bus_system(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         }
         if a.flag("remove") {
             if prj.plc.network(&name).is_none() {
-                return Err(tr_fmt!("No bus system {}", name));
+                return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No bus system {}", name)));
             }
             plc_hw::remove_network(prj, &name);
             return Ok(hardware_json(prj));
         }
-        let kind = a.str("kind").map(|k| BusKind::parse(k).ok_or_else(|| tr_fmt!("Unknown bus system: {}", k))).transpose()?;
+        let kind = a.str("kind").map(|k| BusKind::parse(k).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown bus system: {}", k)))).transpose()?;
         if prj.plc.network(&name).is_none() {
             let kind = kind.unwrap_or_default();
             let subnet = if kind.ethernet() { "192.168.0.0".to_string() } else { String::new() };

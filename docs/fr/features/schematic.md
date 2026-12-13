@@ -220,6 +220,25 @@ API ou la boîte noire portant le même repère (`/2.1`), et cette fonction prin
 liste, comme une fonction principale liste ses contacts ; les points sans un tel boîtier
 ne renvoient à rien.
 
+Une fonction principale liste ses contacts auxiliaires, et son image de contacts les
+montre, dans l'ordre de la définition d'appareil : d'abord les contacts que définissent
+les modèles de fonctions de ses articles, dans leur ordre, puis les autres par
+désignation de point de connexion, les numériques d'abord (`13` avant `43`), puis les
+autres (moins de caractères d'abord : `A1` avant `11a`), puis ceux sans ; les égaux
+dans l'ordre du schéma. *N'afficher que le premier renvoi par type de représentation*
+fait qu'un contact ne nomme que la première de plusieurs fonctions principales de son
+appareil, et une fonction principale que sa première boîte d'appareil, au lieu de la
+liste. Une fonction placée hors du cadre de plan n'est nommée que par sa page (`/3`) ;
+les renvois qu'elle porte montrent toujours page et colonne des fonctions à
+l'intérieur. *Renvois* dans *Placement des propriétés* d'une fonction et dans l'onglet
+*Appareil* d'un appareil règle les renvois : *Automatique* comme dessiné jusqu'ici,
+*Jamais* aucun, *Toujours* aussi ceux que montre déjà une fonction du même appareil
+juste à côté ; une fonction sans valeur propre prend celle de son appareil (les
+propriétés `function.xref_display` et `device.xref_display`, qui prennent aussi une
+valeur de la définition de fonction ou du projet). *Jamais* omet aussi l'image de
+contacts d'une fonction principale et le renvoi d'un point d'interruption.
+Commandes : `set_cross_references --first_only`, `set_properties`.
+
 Les bobines et les relais thermiques dessinent leur image de contacts sous le symbole, à
 droite de ses points de connexion, de sorte qu'elle laisse libres les conducteurs de tous
 les pôles. *Image de contacts des bobines et des relais thermiques* la désactive ; *Aussi
@@ -352,7 +371,9 @@ ou centres), *Répartir* (régulièrement, horizontalement ou verticalement), *D
 sélection de…* et *Copie multiple…* (n copies à une distance fixe, nouveaux repères et
 numéros de bornes) ;
 les extrémités de fil attachées suivent. Commandes : `align_items`, `distribute_items`,
-`copy_items`.
+`copy_items`. *Accueil › Mettre au premier plan* et *Mettre à l'arrière-plan* dessinent
+les symboles, textes, images et formes sélectionnés au-dessus ou en dessous des autres de
+leur type (commandes `bring_to_front`, `send_to_back`).
 
 **Coordonnées** (*Édition › Coordonnées*) : *Saisir des coordonnées…* (F8) ouvre une
 petite fenêtre pendant qu'un outil de placement ou de dessin, ou *Définir le point de
@@ -459,7 +480,9 @@ un croisement. *Liaisons › Croisements de fils…* règle les deux avec un ape
 réglage est enregistré avec le projet et dans les schémas de paramètres et s'applique de
 la même façon à la zone de dessin et à l'export PDF, SVG et DXF. Ligne de commande / MCP :
 `wire_settings` (`jump` : none, arc, bridge, gap ; `jump_wire` : vertical, horizontal ;
-`tee` : dot, large_dot, none ; `reroute`).
+`tee` : dot, large_dot, none ; `reroute` ; `source_by` : placement, tag_order). La même
+boîte de dialogue fixe l'extrémité d'une liaison qui en est la source ([Source et
+cible](connections.md#source-et-cible)).
 
 Un fil qui se termine sur le point de raccordement d'un appareil appartient à ce point :
 un fil qui passe sur ce point n'y est pas connecté (pas de connexion en T, pas de point),
@@ -490,6 +513,14 @@ propriétés* ; *Réinitialiser* la ramène au placement automatique. Le placeme
 se reflète avec le symbole et ne déplace jamais le point de connexion. Commande :
 `place_pin_label`. La désignation d'un symbole à un seul point de connexion (tel qu'un
 point de connexion d'appareil) se glisse librement et garde son alignement.
+
+Un symbole personnel peut indiquer le côté où chaque désignation est essayée d'abord :
+sélectionnez un point de connexion dans l'éditeur de symboles et choisissez *Côté de la
+désignation*. Donnez le même côté aux points de connexion supérieurs d'un disjoncteur
+tétrapolaire, et 1, 3, 5 et 7 restent sur une ligne là où quelque chose en écarterait
+sinon une. Le côté tourne et se reflète avec chaque symbole placé ; des textes ou des fils
+gênants déplacent toujours une désignation, et un côté choisi sur un symbole placé passe
+en premier. Commande : `set_pin_designation_side`.
 
 Placé automatiquement, le bloc de repère se trouve à gauche d'un symbole vertical et
 au-dessus d'un symbole horizontal. Là où il heurterait un symbole voisin, il passe de

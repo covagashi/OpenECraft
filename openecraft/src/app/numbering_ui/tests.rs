@@ -175,3 +175,40 @@ fn a_blank_format_is_the_default_in_the_preview_and_in_the_command() {
         assert!(session.prj.devices.contains_key(new.as_str()) || session.prj.pages.iter().flat_map(|p| &p.symbols).any(|s| s.tag == new), "{old} -> {new}");
     }
 }
+
+#[test]
+fn the_device_tag_settings_are_written_once_they_can_be_read_and_follow_undo() {
+    let (ctx, mut app) = app();
+    let frame = |app: &mut App| {
+        ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1200., 900.))), ..Default::default() }, |ui| {
+            app.device_tags_body(ui);
+        })
+        .drop_without_applying_deltas();
+    };
+    // Drawn as they are: nothing is written.
+    frame(&mut app);
+    assert!(!app.session.has_open_ops());
+    let was = app.session.prj.device_tags.clone();
+    // A format being typed that cannot be read yet stays in the draft.
+    let t = app.numbering_ui.tags.as_mut().unwrap();
+    t.draft.by_format = true;
+    t.draft.format = "{letter}{page:2}.{column".into();
+    frame(&mut app);
+    assert_eq!(app.session.prj.device_tags, was);
+    app.numbering_ui.tags.as_mut().unwrap().draft.format = "{letter}{page:2}.{column}{row}".into();
+    frame(&mut app);
+    assert!(app.session.prj.device_tags.by_format && app.session.has_open_ops());
+    assert!(app.session.commit(true));
+    // Undo takes the settings back, and the draft follows.
+    app.session.undo();
+    frame(&mut app);
+    assert_eq!(app.session.prj.device_tags, was);
+    assert_eq!(app.numbering_ui.tags.as_ref().unwrap().draft, was);
+}
+
+#[test]
+fn examples_of_tag_formats() {
+    assert_eq!(tag_example("{letter}{page:2}.{column}{row}").as_deref(), Ok("-K03.4B"));
+    assert_eq!(tag_example("{letter}{n:3}").as_deref(), Ok("-K001"));
+    assert!(tag_example("{page}").is_err());
+}

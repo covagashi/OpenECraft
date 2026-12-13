@@ -1,1 +1,0 @@
-- **More checks stay while you edit something else:** the checks of cables and wire numbers, terminal strips and PLC addresses and the letter codes of the device tags are no longer made again after a change they do not read (project info, revisions, report blocks) ([#710](https://github.com/nilres/OpenECraft/issues/710)).

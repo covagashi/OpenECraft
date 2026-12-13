@@ -84,7 +84,7 @@ impl Plugin for Preplanning {
                         let before = s.devices.len();
                         s.devices.retain(|d| d.tag != a.req("tag"));
                         if s.devices.len() == before {
-                            return Err(tr_fmt!("No planned device {}", a.req("tag")));
+                            return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No planned device {}", a.req("tag"))));
                         }
                         Ok(json!({ "devices": s.devices.len() }))
                     })
@@ -120,7 +120,7 @@ impl Plugin for Preplanning {
 /// The segment of a path.
 pub fn find(prj: &Project, path: &str) -> Result<u64, String> {
     let want = path.trim().trim_matches(pp::PATH_SEP);
-    prj.preplanning.segments.iter().map(|s| s.id).find(|id| pp::path(prj, *id) == want).ok_or_else(|| tr_fmt!("No segment {}", path))
+    prj.preplanning.segments.iter().map(|s| s.id).find(|id| pp::path(prj, *id) == want).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No segment {}", path)))
 }
 
 fn report(prj: &Project, idx: &Index) -> Table {
@@ -169,7 +169,7 @@ fn add_segment(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
             return Err(tr_fmt!("Invalid segment name: {}", name));
         }
         if prj.preplanning.segments.iter().any(|s| s.parent == parent && s.name == name) {
-            return Err(tr_fmt!("Segment {} already exists", name));
+            return Err(crate::coded(crate::ErrorKind::NameConflict, tr_fmt!("Segment {} already exists", name)));
         }
         let id = pp::add_segment(prj, parent, name);
         Ok(json!({ "path": pp::path(prj, id) }))

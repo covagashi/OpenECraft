@@ -87,6 +87,12 @@ pub fn kind_of_symbol(key: &str) -> Option<FnKind> {
     })
 }
 
+/// A symbol with a residual current release: a residual current device or a circuit
+/// breaker with one (RCBO, whose function kind is that of the circuit breaker).
+pub fn residual_release(key: &str) -> bool {
+    kind_of_symbol(key) == Some(FnKind::ResidualCurrent) || symbols::iec::rcbo(symbols::iec_equivalent(key).unwrap_or(key))
+}
+
 // ---------------------------------------------------------------------- project
 
 /// Takes a part imported again into the project's copy of it: what the import brings
