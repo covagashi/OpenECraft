@@ -13,6 +13,5 @@ openecraft-parts = { path = "../openecraft-parts" }
 openecraft-base = { path = "../openecraft-base" }
 openecraft-i18n = { path = "../openecraft-i18n" }
 openecraft-query = { path = "../openecraft-query" }
-rstar = "0.12"
 miniz_oxide = "0.8"
 sha2 = "0.10"
