@@ -112,6 +112,10 @@ const STORE_MODULES: &[&str] = &[
     "crates/openecraft-core/src/storage/folder.rs",
     "crates/openecraft-core/src/storage/stamps.rs",
     "crates/openecraft-core/src/working_copy.rs",
+    // The session opens, saves and journals a project folder on the file system it is given
+    // (the browser's mirror; roadmap 3.30 slice 3).
+    "crates/openecraft-session/src/session.rs",
+    "crates/openecraft-session/src/copies.rs",
 ];
 
 /// The file calls of the standard library a store module must not make: `std::fs` (named

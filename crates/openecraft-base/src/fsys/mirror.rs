@@ -724,6 +724,24 @@ impl FileSystem for MirrorFs {
         }
     }
 
+    /// The number of the last change logged.
+    fn barrier(&self) -> u64 {
+        self.logged()
+    }
+
+    /// The worker confirmed the changes up to `mark`: with a barrier among them, what came
+    /// before it is durable. Refused for good once the worker could not make a change.
+    fn durable(&self, mark: u64) -> io::Result<bool> {
+        let log = self.log();
+        if log.confirmed >= mark {
+            return Ok(true);
+        }
+        match &log.failed {
+            Some(message) => Err(io::Error::other(message.clone())),
+            None => Ok(false),
+        }
+    }
+
     /// Logs the bytes added ([`Change::Append`]), not the whole file.
     fn append(&self, path: &Path, bytes: &[u8]) -> io::Result<()> {
         self.change_at(&[path], |m, at| dated(m, path, at, m.append(path, bytes)), || Change::Append { path: path.to_path_buf(), bytes: bytes.to_vec() })

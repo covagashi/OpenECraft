@@ -753,6 +753,8 @@ fn the_journal_tests_pass_on_the_mirror_of_the_browser() {
         "the_journal_tests_pass_on_the_mirror_of_the_browser",
         "every_prefix_of_the_log_of_a_journal_on_the_mirror_is_a_journal",
         "a_failure_of_the_worker_turns_the_journal_read_only_and_keeps_its_lines",
+        "a_line_on_the_mirror_is_durable_once_the_worker_confirmed_its_flush",
+        "an_inline_journal_of_a_folder_goes_on_after_its_numbers",
     ];
     let source = include_str!("tests.rs").replace("\r\n", "\n");
     let mut all: Vec<&str> = source.split("#[test]\nfn ").skip(1).filter_map(|rest| rest.split('(').next()).collect();
@@ -827,11 +829,47 @@ fn a_failure_of_the_worker_turns_the_journal_read_only_and_keeps_its_lines() {
     let (mirror, _dir, mut journal) = journal_on_a_mirror();
     let batch = mirror.take();
     assert!(mirror.fail(batch.mirror, batch.last(), "QuotaExceededError"));
-    assert!(!journal.is_read_only());
+    // The barrier of the last flush was the change that failed: the fifth line never became durable.
+    assert!(journal.is_read_only());
+    assert_eq!(journal.status().durable, 4, "each line was flushed: the barriers before were made");
     journal.record(&txn("six")).unwrap();
     assert!(journal.is_read_only());
     assert_eq!(journal.status().unwritten, 1, "the line waits in memory");
     journal.retry();
     assert!(journal.is_read_only(), "the mirror refuses for good");
     assert!(journal.flush().unwrap_err().message().contains("QuotaExceededError"));
+}
+
+/// A line flushed on the mirror is handed to the worker, not yet on the disk: it is durable
+/// only once the worker confirmed the barrier of its flush (plan 3.26: the browser's
+/// journal waits for the worker). In memory or on the desktop a flush waits for the disk.
+#[test]
+fn a_line_on_the_mirror_is_durable_once_the_worker_confirmed_its_flush() {
+    let (mirror, _dir, journal) = journal_on_a_mirror();
+    let status = journal.status();
+    assert_eq!((status.synced, status.durable), (5, 0), "flushed on the mirror, not yet made by the worker");
+    assert!(!journal.is_read_only());
+    let batch = mirror.take();
+    assert!(mirror.confirm(batch.mirror, batch.last() - 1));
+    assert_eq!(journal.status().durable, 4, "the barrier of the last line is not confirmed yet");
+    assert!(mirror.confirm(batch.mirror, batch.last()));
+    assert_eq!(journal.status().durable, 5);
+    let (fs, dir) = (MemoryFs::shared(), PathBuf::from("/Plant B"));
+    fs.create_dir_all(&dir).unwrap();
+    let mut journal = Journal::inline(FolderSink::new(fs, &dir), 1, "s", 0);
+    journal.record(&txn("one")).unwrap();
+    assert_eq!(journal.status().durable, 1, "in memory a flush waits for nothing");
+}
+
+/// The journal of a folder on the caller's thread (the browser has no threads): its numbers
+/// go on after those of the folder, as [`Journal::open`]'s do.
+#[test]
+fn an_inline_journal_of_a_folder_goes_on_after_its_numbers() {
+    let (mirror, dir, journal) = journal_on_a_mirror();
+    drop(journal);
+    let fs: Fs = mirror.clone();
+    let mut again = Journal::open_inline(fs, &dir, 1).unwrap();
+    assert_eq!(again.record(&txn("six")).unwrap(), 6);
+    assert_eq!(again.status().synced, 6, "written and flushed before it returned");
+    assert_eq!(commands(&*mirror, &dir).last().map(|(seq, _)| *seq), Some(6));
 }

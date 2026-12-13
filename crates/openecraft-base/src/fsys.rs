@@ -117,6 +117,20 @@ pub trait FileSystem: Send + Sync + fmt::Debug {
         SystemTime::now()
     }
 
+    /// A mark of the changes made so far, for [`FileSystem::durable`]. A file system whose
+    /// [`FileSystem::flush`] returns before the disk has the changes (the browser's mirror,
+    /// whose worker confirms them later) counts its changes; one whose flush waits gives 0.
+    fn barrier(&self) -> u64 {
+        0
+    }
+
+    /// Whether the changes up to `mark` ([`FileSystem::barrier`]) and the flushes among them
+    /// are on the disk: true at once where a flush waits for the disk. An error when they
+    /// never will be (the worker of the mirror could not make a change).
+    fn durable(&self, _mark: u64) -> io::Result<bool> {
+        Ok(true)
+    }
+
     fn is_file(&self, path: &Path) -> bool {
         self.stat(path).is_ok_and(|s| !s.is_dir)
     }

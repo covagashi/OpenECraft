@@ -2261,6 +2261,7 @@ One level up	Eine Ebene höher	Un niveau plus haut	Un nivel más arriba
 One row per label	Eine Zeile je Schild	Une ligne par repère	Una fila por etiqueta
 Only a join has separators	Nur ein join hat Trenntexte	Seul un join a des séparateurs	Solo un join tiene separadores
 Only a project folder (.oecproj) has a project ID	Nur ein Projektordner (.oecproj) hat eine Projekt-ID	Seul un dossier de projet (.oecproj) a un ID de projet	Solo una carpeta de proyecto (.oecproj) tiene un ID de proyecto
+Only a project folder (.oecproj) has an operation journal	Nur ein Projektordner (.oecproj) hat ein Operationsjournal	Seul un dossier de projet (.oecproj) a un journal des transactions	Solo una carpeta de proyecto (.oecproj) tiene un diario de operaciones
 Only devices on the current page	Nur Betriebsmittel auf der aktuellen Seite	Seulement les appareils de la page courante	Solo los dispositivos de la página actual
 Only frames no page uses can be deleted	Nur Rahmen, die keine Seite verwendet, sind löschbar	Seuls les cadres qu'aucune page n'utilise peuvent être supprimés	Solo se pueden eliminar marcos que ninguna página usa
 Only messages of the current page	Nur Meldungen der aktuellen Seite	Seulement les messages de la page courante	Solo los mensajes de la página actual
@@ -3627,6 +3628,7 @@ The project could not be restored to before this request: {}	Das Projekt konnte 
 The project data is locked by {}: the properties cannot be changed now.	Die Projektdaten sind von {} gesperrt: Die Eigenschaften können jetzt nicht geändert werden.	Les données du projet sont verrouillées par {} : les propriétés ne peuvent pas être modifiées pour l'instant.	Los datos del proyecto están bloqueados por {}: las propiedades no se pueden cambiar ahora.
 The project data of {} is locked by {}: nothing can be copied into it.	Die Projektdaten von {} sind von {} gesperrt: Es kann nichts hineinkopiert werden.	Les données du projet {} sont verrouillées par {} : rien ne peut y être copié.	Los datos del proyecto {} están bloqueados por {}: no se puede copiar nada en él.
 The project database needs the desktop version: the browser cannot search folders.	Die Projektdatenbank braucht die Desktop-Version: Der Browser kann keine Ordner durchsuchen.	La base de données de projets nécessite la version de bureau : le navigateur ne peut pas parcourir les dossiers.	La base de datos de proyectos necesita la versión de escritorio: el navegador no puede buscar en carpetas.
+The project folder could not be written: {}	Der Projektordner konnte nicht geschrieben werden: {}	Le dossier de projet n'a pas pu être écrit : {}	No se pudo escribir la carpeta del proyecto: {}
 The project folder has a new project ID	Der Projektordner hat eine neue Projekt-ID	Le dossier de projet a un nouvel ID de projet	La carpeta del proyecto tiene un nuevo ID de proyecto
 The project has no reference drawings	Das Projekt hat keine Referenzzeichnungen	Le projet n'a pas de dessins de référence	El proyecto no tiene dibujos de referencia
 The project has no rooms	Das Projekt hat keine Räume	Le projet n'a pas de salles	El proyecto no tiene salas

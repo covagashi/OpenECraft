@@ -737,3 +737,28 @@ fn a_mirror_tells_the_time_the_page_gives() {
     let system = MirrorFs::new(1).now();
     assert!(system > std::time::UNIX_EPOCH + std::time::Duration::from_secs(1_700_000_000), "without one, the system's (native tests)");
 }
+
+#[test]
+fn a_barrier_is_durable_once_the_worker_confirmed_it_and_never_after_a_failure() {
+    let mirror = MirrorFs::new(1);
+    let root = Path::new("/p");
+    load(&mirror, vec![(root.to_path_buf(), None)]).unwrap();
+    assert!(MemoryFs::new().durable(MemoryFs::new().barrier()).unwrap(), "a flush in memory waits for nothing");
+    mirror.write(&root.join("a"), b"a").unwrap();
+    mirror.flush(&root.join("a")).unwrap();
+    let mark = mirror.barrier();
+    assert_eq!(mark, 2, "the write and its barrier");
+    assert!(!mirror.durable(mark).unwrap(), "logged, not yet made by the worker");
+    let batch = mirror.take();
+    assert!(!mirror.durable(mark).unwrap(), "handed out, not yet confirmed");
+    assert!(mirror.confirm(batch.mirror, batch.last()));
+    assert!(mirror.durable(mark).unwrap());
+    // A change the worker could not make: the barrier after it is never reached.
+    mirror.write(&root.join("b"), b"b").unwrap();
+    mirror.flush(&root.join("b")).unwrap();
+    let later = mirror.barrier();
+    let batch = mirror.take();
+    assert!(mirror.fail(batch.mirror, batch.first, "quota"));
+    assert!(mirror.durable(mark).unwrap(), "what was confirmed before stays durable");
+    assert_eq!(mirror.durable(later).unwrap_err().to_string(), "quota");
+}

@@ -153,7 +153,12 @@ pub fn is_manifest(path: &Path) -> bool {
 /// names no ID (nor does a folder whose manifest cannot be read, as in the browser):
 /// all of them share one key, so two clones of one on a computer never give an id twice.
 pub fn project_key(path: &Path) -> Option<String> {
-    let id = is_manifest(path).then(|| ProjectFolder::open(path).ok().map(|f| f.manifest.id)).flatten().filter(|id| !id.is_empty());
+    project_key_in(&fsys::native(), path)
+}
+
+/// [`project_key`] of a folder on the file system `fs` (the browser's private one).
+pub fn project_key_in(fs: &Fs, path: &Path) -> Option<String> {
+    let id = is_manifest(path).then(|| ProjectFolder::open_in(fs, path).ok().map(|f| f.manifest.id)).flatten().filter(|id| !id.is_empty());
     id.or_else(|| (is_manifest(path) || super::split_folder::is_index(path)).then(|| SHARED_KEY.to_string()))
 }
 
