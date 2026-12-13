@@ -384,6 +384,23 @@ function check(what, ok, detail) { console.log(`${ok ? "ok  " : "FAIL"} ${what}$
     const folded = await load(tabE, J, "/z", 1101n);
     const again2 = await load(tabE, J + 1n, "/z", 0n);
     check("worker's times: a load folds the record", grown > 1100 && lines() < 100 && again2.get("/z/a").time === folded.get("/z/a").time, `${grown} lines, then ${lines()}`);
+    // A fold cut short keeps every time: the folded line of /f/p over its old one would
+    // leave neither readable (a line of a path gone before it, 1,100 lines after it).
+    const K = (1n << 62n) + 110n;
+    tabE.send({ batch: batch(K, 1, [[5, "/f"], [1, "/f/p", "p"], [1, "/f/q", "q"]]) });
+    await idle();
+    node("/f/p").modified = 1;
+    const recorded = 1765000009999;
+    const crafted = [["/g", 1765000000000], ["/f/p", recorded], ...Array.from({ length: 1100 }, (_, i) => ["/f/q", 1765000000000 + i])];
+    record().data = new TextEncoder().encode(crafted.map(line => JSON.stringify(line) + "\n").join(""));
+    datesWrites = false;
+    quota = 22;
+    await load(startWorker(), K, "/f", 0n);
+    quota = Infinity;
+    const afterCut = await load(startWorker(), K + 1n, "/f", 0n);
+    datesWrites = true;
+    check("worker's times: a fold cut short keeps the times", afterCut.get("/f/p").time === BigInt(recorded), show([afterCut.get("/f/p"), text(record().data).slice(0, 60)]));
+    check("worker's times: the folder's file of a fold is in no load", ![...(await load(tabE, K + 2n, "/", 0n)).keys()].some(p => p.includes("openecraft-times")), "listed");
     console.log(failures ? `${failures} failed` : "all passed");
     process.exit(failures ? 1 : 0);
 })();

@@ -40,6 +40,8 @@ const locks = new Map();
 // load holds it. A load folds it to a line per path once it grew.
 const TIMES = ".openecraft-times";
 const FOLD = 1000;
+// The record folded, before it is moved over TIMES; a fold cut short leaves it, unread.
+const FOLDING = ".openecraft-times.folding";
 // The latest time recorded or read here; a new one is after it, also when the clock goes back.
 let latest = null;
 
@@ -240,14 +242,18 @@ async function exists(path) {
     }
 }
 
-// Writes the record again with a line per path that exists, once it holds many more lines.
-// In place: a write cut short leaves new lines before older ones, which count less.
+// Writes the record again with a line per path that exists, once it holds many more lines:
+// into FOLDING, flushed, then moved over the record in one step. Never in place, where a
+// write cut short could leave the folded line of a path over its old ones, neither readable.
 async function foldTimes(times, lines) {
     if (lines <= 2 * times.size + FOLD) return;
     const kept = [];
     for (const [path, time] of times) if (await exists(path)) kept.push(JSON.stringify([path, time]) + "\n");
     const bytes = new TextEncoder().encode(kept.join(""));
-    const handle = await (await (await navigator.storage.getDirectory()).getFileHandle(TIMES, { create: true })).createSyncAccessHandle();
+    const root = await navigator.storage.getDirectory();
+    const file = await root.getFileHandle(FOLDING, { create: true });
+    if (typeof file.move !== "function") return;
+    const handle = await file.createSyncAccessHandle();
     try {
         writeAll(handle, bytes, 0);
         handle.truncate(bytes.length);
@@ -255,6 +261,7 @@ async function foldTimes(times, lines) {
     } finally {
         handle.close();
     }
+    await file.move(root, TIMES);
 }
 
 // Flushes and closes the files written. A file open for writing is locked, so it is
@@ -402,7 +409,7 @@ async function load(mirror, path, handed, timed) {
             for await (const [name, handle] of dir.entries()) found.push([name, handle]);
             found.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
             for (const [name, handle] of found) {
-                if (at === "/" && name === TIMES) continue;
+                if (at === "/" && (name === TIMES || name === FOLDING)) continue;
                 const below = at === "/" ? "/" + name : at + "/" + name;
                 if (handle.kind === "directory") {
                     entries.push([below, null]);
