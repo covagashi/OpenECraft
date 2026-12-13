@@ -137,7 +137,7 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   archivo 9, que las versiones anteriores rechazan.
 - Una **carpeta de proyecto** `Name.oecproj` guarda el proyecto como archivos legibles: el
   archivo `Name.oecproj` (nombre, formato de archivo, ID del proyecto, normas),
-  `project.json` y las carpetas `pages`, `data`, `documents`, `models` y `library` (un archivo por artículo, símbolo, cajetín, marco, esquema de informe, macro, disposición de propiedades, definición de función, definición de propiedad, tabla de sustitución global, plantilla de página, capa, formulario de informe, conjunto de reglas y esquema de marcado, y uno para la tabla de estilos de trazado y otro para el diccionario, en `library/general/<kind>/`; un artículo en la carpeta de su prefijo de fabricante, con el nombre de su número de artículo, `library/general/part/SIE/3RT2015-1BB41.json`). Indique un
+  `project.json` y las carpetas `pages`, `data`, `documents`, `models` y `library` (un archivo por artículo, símbolo, cajetín, marco, esquema de informe, macro, disposición de propiedades, definición de función, definición de propiedad, tabla de sustitución global, plantilla de página, capa, formulario de informe, conjunto de reglas, esquema de marcado y definición de informe, y uno para la tabla de estilos de trazado y otro para el diccionario, en `library/general/<kind>/`; un artículo en la carpeta de su prefijo de fabricante, con el nombre de su número de artículo, `library/general/part/SIE/3RT2015-1BB41.json`). Indique un
   archivo `.oecproj` como `--project` o `path`: cada comando que cambia el proyecto escribe
   de inmediato los archivos modificados, así que no hay nada que guardar.
   `convert_project --format oecproj` escribe una, `--format oecz` la empaqueta con sus
@@ -151,7 +151,7 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   versiones, o uno que no es JSON válido, se nombra y el proyecto no se abre. Lo mismo
   ocurre con un elemento que una fusión con una rama de una versión anterior dejó en dos
   lugares con contenido distinto: un esquema de marcado en `project.json`, un conjunto de
-  reglas en `data/electrical.json` o un formulario de informe en `data/forms.json`, junto
+  reglas en `data/electrical.json` o un formulario de informe o una definición de informe en `data/forms.json`, junto
   a su archivo en `library/general/<kind>/`. El mensaje nombra ambos archivos; elimine la
   copia del registro o hágala igual al archivo y haga un commit. Si hay
   archivos cambiados desde que esta aplicación escribió la carpeta por última vez (una

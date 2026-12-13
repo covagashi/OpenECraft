@@ -278,10 +278,10 @@ Layers, bottom up (a module may use its own layer and the layers below):
    the folder of its prefix, `library/general/part/SIE/3RT2015-1BB41.json`)
    for parts, symbols, title blocks, plot frames, report schemes, macros, property arrangements, function and
    property definitions, global replacement tables, page templates, layers, the forms of the report kinds (keyed
-   by their report), rule sets, the plot style table and the dictionary (one item each, keyed `project`) and labeling schemes, each
-   with its hidden UUIDv7 (`Project::library_ids`), `FOLDER_LAYOUT` 11, the files of `storage::canonical`, with or without library
+   by their report), rule sets, the plot style table and the dictionary (one item each, keyed `project`) labeling schemes and report definitions, each
+   with its hidden UUIDv7 (`Project::library_ids`), `FOLDER_LAYOUT` 12, the files of `storage::canonical`, with or without library
    files; it saves every committed change, only the files that changed, and packs the
-   folder as an `.oecz` archive of version 6, versions 1 to 5 still read; the files of
+   folder as an `.oecz` archive of version 7, versions 1 to 6 still read; the files of
    one save are not journaled across files, unlike the split project's `.oecp-save`;
    there is no database store: the files are the project, ADR 0015; `store/journal` is the
    writer of the operation journal, roadmap 3.26: a thread appends every transaction as a

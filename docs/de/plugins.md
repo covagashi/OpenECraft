@@ -1014,7 +1014,7 @@ Das eingebaute Plugin `standards` hat die Befehle `list_standards`, `set_standar
 `list_library_items` (Plugin `library`, nur lesend) listet die Bibliothekselemente des
 Projekts (Artikel, Symbole, Schriftfelder, Plotrahmen, Makros, Auswertungsschemata und die
 übrigen Arten, die ein Projektordner als Dateien von `library/` schreibt), jedes mit `kind`,
-`key`, `id` und `hash`. `kind` listet nur die Elemente einer Art: `part`, `symbol`, `title_block`, `plot_frame`, `macro`, `report_scheme`, `property_scheme`, `function_definition`, `property`, `table`, `page_template`, `layer`, `report_form`, `rule_set`, `plot_style_table`, `dictionary`, `labeling_scheme`; ein
+`key`, `id` und `hash`. `kind` listet nur die Elemente einer Art: `part`, `symbol`, `title_block`, `plot_frame`, `macro`, `report_scheme`, `property_scheme`, `function_definition`, `property`, `table`, `page_template`, `layer`, `report_form`, `rule_set`, `plot_style_table`, `dictionary`, `labeling_scheme`, `report_definition`; ein
 anderer Name ist ein Fehler, der diese aufzählt.
 
 Der Hash ist der BLAKE3-Hash, in 64 Hexadezimalziffern, des Inhalts des Elements in einer

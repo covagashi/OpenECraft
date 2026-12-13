@@ -127,7 +127,7 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   hold items is written in file format 9, which older versions refuse.
 - A **project folder** `Name.oecproj` keeps the project as readable files: the file
   `Name.oecproj` (name, file format, project ID, standards), `project.json`, and the
-  folders `pages`, `data`, `documents`, `models` and `library` (one file per part, symbol, title block, plot frame, report scheme, macro, property arrangement, function definition, property definition, global replacement table, page template, layer, report form, rule set and labeling scheme, and one each for the plot style table and the dictionary, in `library/general/<kind>/`; a part in the folder of its manufacturer prefix, named by its part number, `library/general/part/SIE/3RT2015-1BB41.json`). Give a `.oecproj` file as
+  folders `pages`, `data`, `documents`, `models` and `library` (one file per part, symbol, title block, plot frame, report scheme, macro, property arrangement, function definition, property definition, global replacement table, page template, layer, report form, rule set, labeling scheme and report definition, and one each for the plot style table and the dictionary, in `library/general/<kind>/`; a part in the folder of its manufacturer prefix, named by its part number, `library/general/part/SIE/3RT2015-1BB41.json`). Give a `.oecproj` file as
   `--project` or `path`: every command that changes the project writes the changed files
   at once, so there is nothing to save. `convert_project --format oecproj` writes one,
   `--format oecz` packs it with its `library` files, `--format oec` exports it. A
@@ -139,7 +139,7 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   differ from them: a file git merged as text with both versions in it, or one that is
   no valid JSON, is named and the project is not opened. So is an item a merge with a
   branch of an earlier version left in two places with different content: a labeling
-  scheme in `project.json`, a rule set in `data/electrical.json` or a report form in
+  scheme in `project.json`, a rule set in `data/electrical.json`, a report form or a report definition in
   `data/forms.json`, beside its file in `library/general/<kind>/`. The message names both
   files; remove the copy in the record or make it match the file, then commit. When files changed since this
   app last wrote the folder (a merge, a pull), the answer of `open_project`, of

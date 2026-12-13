@@ -137,7 +137,7 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   ältere Versionen ablehnen.
 - Ein **Projektordner** `Name.oecproj` hält das Projekt als lesbare Dateien: die Datei
   `Name.oecproj` (Name, Dateiformat, Projekt-ID, Normen), `project.json` und die Ordner
-  `pages`, `data`, `documents`, `models` und `library` (eine Datei je Artikel, Symbol, Schriftfeld, Plotrahmen, Auswertungsschema, Makro, Eigenschaftsanordnung, Funktionsdefinition, Eigenschaftsdefinition, globale Ersetzungstabelle, Seitenvorlage, Ebene, Berichtsformular, Regelwerk und Beschriftungsschema sowie je eine für die Plotstiltabelle und das Wörterbuch in `library/general/<kind>/`; ein Artikel im Ordner seines Herstellerpräfixes, benannt nach seiner Artikelnummer, `library/general/part/SIE/3RT2015-1BB41.json`). Geben Sie eine
+  `pages`, `data`, `documents`, `models` und `library` (eine Datei je Artikel, Symbol, Schriftfeld, Plotrahmen, Auswertungsschema, Makro, Eigenschaftsanordnung, Funktionsdefinition, Eigenschaftsdefinition, globale Ersetzungstabelle, Seitenvorlage, Ebene, Berichtsformular, Regelwerk, Beschriftungsschema und Auswertungsdefinition sowie je eine für die Plotstiltabelle und das Wörterbuch in `library/general/<kind>/`; ein Artikel im Ordner seines Herstellerpräfixes, benannt nach seiner Artikelnummer, `library/general/part/SIE/3RT2015-1BB41.json`). Geben Sie eine
   `.oecproj`-Datei als `--project` oder `path` an: Jeder Befehl, der das Projekt ändert,
   schreibt die geänderten Dateien sofort, es gibt also nichts zu speichern.
   `convert_project --format oecproj` schreibt einen, `--format oecz` packt ihn mit seinen
@@ -151,7 +151,7 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   eine ohne gültiges JSON wird genannt und das Projekt nicht geöffnet. Ebenso ein Element,
   das ein Merge mit einem Zweig einer früheren Version an zwei Stellen mit verschiedenem
   Inhalt hinterlassen hat: ein Beschriftungsschema in `project.json`, ein Regelwerk in
-  `data/electrical.json` oder ein Berichtsformular in `data/forms.json` neben seiner
+  `data/electrical.json` oder ein Berichtsformular oder eine Auswertungsdefinition in `data/forms.json` neben seiner
   Datei in `library/general/<kind>/`. Die Meldung nennt beide Dateien; entfernen Sie die
   Kopie im Datensatz oder gleichen Sie sie an die Datei an und committen Sie. Haben sich Dateien
   geändert, seit diese App den Ordner zuletzt geschrieben hat (ein Merge, ein Pull), nennt

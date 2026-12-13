@@ -137,7 +137,7 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   format de fichier 9, que les versions plus anciennes refusent.
 - Un **dossier de projet** `Name.oecproj` conserve le projet sous forme de fichiers lisibles :
   le fichier `Name.oecproj` (nom, format de fichier, ID du projet, normes), `project.json`
-  et les dossiers `pages`, `data`, `documents`, `models` et `library` (un fichier par article, symbole, cartouche, cadre, schéma de rapport, macro, disposition de propriétés, définition de fonction, définition de propriété, table de remplacement globale, modèle de page, calque, formulaire de rapport, jeu de règles et schéma de repérage, et un pour la table de styles de tracé et un pour le dictionnaire, dans `library/general/<kind>/` ; un article dans le dossier de son préfixe de fabricant, nommé d'après sa référence, `library/general/part/SIE/3RT2015-1BB41.json`). Indiquez un
+  et les dossiers `pages`, `data`, `documents`, `models` et `library` (un fichier par article, symbole, cartouche, cadre, schéma de rapport, macro, disposition de propriétés, définition de fonction, définition de propriété, table de remplacement globale, modèle de page, calque, formulaire de rapport, jeu de règles, schéma de repérage et définition de rapport, et un pour la table de styles de tracé et un pour le dictionnaire, dans `library/general/<kind>/` ; un article dans le dossier de son préfixe de fabricant, nommé d'après sa référence, `library/general/part/SIE/3RT2015-1BB41.json`). Indiquez un
   fichier `.oecproj` comme `--project` ou `path` : chaque commande qui modifie le projet
   écrit aussitôt les fichiers modifiés, il n'y a donc rien à enregistrer.
   `convert_project --format oecproj` en écrit un, `--format oecz` l'emballe avec ses
@@ -151,7 +151,7 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   fichier qui n'est pas du JSON valide, est nommé et le projet n'est pas ouvert. De même
   pour un élément qu'une fusion avec une branche d'une version antérieure a laissé à deux
   endroits avec un contenu différent : un schéma de repérage dans `project.json`, un jeu de
-  règles dans `data/electrical.json` ou un formulaire de rapport dans `data/forms.json`, à
+  règles dans `data/electrical.json` ou un formulaire de rapport ou une définition de rapport dans `data/forms.json`, à
   côté de son fichier dans `library/general/<kind>/`. Le message nomme les deux fichiers ;
   supprimez la copie de l'enregistrement ou rendez-la identique au fichier, puis faites un
   commit. Si des

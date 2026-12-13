@@ -35,7 +35,7 @@ projects (`.oecp`) and the project server, which have no `history/` (section 7).
 
 ## Current state (`master`)
 
-- **Item files** `crates/openecraft-core/src/storage/library.rs` (3.4 slices 1 to 3, #544, #604 and #686): the 17 kinds of
+- **Item files** `crates/openecraft-core/src/storage/library.rs` (3.4 slices 1 to 3, #544, #604 and #686): the 18 kinds of
   `KINDS` are written as `library/general/<kind>/<stem>.json` (the folder names of the code are the singular kind
   names, not the plural ones of storage.md's tree), the order as `library/general/<kind>.order.json`. The file is an
   `Envelope { format, id, kind, standard, key, name, item }` written by `storage::canonical`. `extract_kinds` puts the
@@ -43,7 +43,7 @@ projects (`.oecp`) and the project server, which have no `history/` (section 7).
   `List` and `Whole` sources, while `Map` (`report_form`) and `One` (`plot_style_table`, `dictionary`) keep their key
   in the envelope only. `restore` puts the items back before `storage::join`. No hash, revision or date anywhere.
 - **IDs** `crates/openecraft-model/src/identity.rs` (model types moved there by #592): `Project::library_ids` holds the
-  UUIDv7 by kind and key, `library_keys` lists the keys of the 17 kinds, `library_id` falls back to
+  UUIDv7 by kind and key, `library_keys` lists the keys of the 18 kinds, `library_id` falls back to
   `derived_library_id`, `sync_library_ids` / `follow_library_ids` keep an ID through a rename.
 - **Folder store** `crates/openecraft-core/src/store/layout.rs`: `ProjectFolder::read` reads every
   `library::is_file` file and hashes it with SHA-256 into `Seen`; `save` and `commit` write the library files first
@@ -51,7 +51,7 @@ projects (`.oecp`) and the project server, which have no `history/` (section 7).
   `create_at_in` refuses a folder that is not empty and saves `prj.as_new_project()` ("a project of its own"); it
   serves Save as into a new folder and `import`. `ProjectFolderStore::save_to` opens a new store for every save
   (`openecraft-panes/src/io.rs`, `cli/src/session.rs`), so nothing of one open lives in the store between saves.
-  `FOLDER_LAYOUT` is 11.
+  `FOLDER_LAYOUT` is 12.
 - **File system** `crates/openecraft-base/src/fsys.rs`: no append; `write_atomic` always writes `<path>.tmp` and
   renames it, so two writers of one path share the temporary file; `Lock::take` is an exclusive lock file made with
   `create_new` and a nonce of the file system (works in the browser). A lock left by a killed program stays until
@@ -115,7 +115,7 @@ Plant A/
   | Source (`storage::library::Source`) | Kinds | Naming field, inside the hashed item |
   | --- | --- | --- |
   | `List` | `part`, `symbol` | `number`, `key` |
-  | `Whole` | `title_block`, `plot_frame`, `macro`, `report_scheme`, `property_scheme`, `table`, `page_template`, `layer`, `rule_set`, `labeling_scheme` | `name` (`labeling_scheme`: items of the nested field `marking/schemes` of `project.json`) |
+  | `Whole` | `title_block`, `plot_frame`, `macro`, `report_scheme`, `property_scheme`, `table`, `page_template`, `layer`, `rule_set`, `labeling_scheme`, `report_definition` | `name` (`labeling_scheme`: items of the nested field `marking/schemes` of `project.json`) |
   | `Whole` | `function_definition`, `property` | `key` |
   | `Map` | `report_form` | none: the key (the report) is the envelope's only, so not hashed |
   | `One` | `plot_style_table`, `dictionary` | none: the key is always `project` |
@@ -291,8 +291,8 @@ together") with the removals added:
   `working_copy`; the command in `openecraft-api`; the host access in `openecraft-assistant`; the pane and dialog in
   `openecraft-panes` and the shell. No `CORE_RULES` change. `forms` and `openecraft-model`'s `properties` stay
   untouched (PR 6). docs/architecture.md's paragraph on `storage` and `store` names the new modules.
-- **No layout raised:** the item files, `project.json` and the order files are unchanged; `FOLDER_LAYOUT` stays 11
-  and `ARCHIVE_VERSION` 6; `folded.json` is unchanged. A build before this one opens the folder, ignores `history/`
+- **No layout raised:** the item files, `project.json` and the order files are unchanged; `FOLDER_LAYOUT` stays 12
+  and `ARCHIVE_VERSION` 7; `folded.json` is unchanged. A build before this one opens the folder, ignores `history/`
   and carries it in its archives and backups (it already does); its saves make no revision lines, which shows as a
   gap (section 4).
 - **Split projects and the project server** (`.oecp`, `storage::folder`) have no `history/`: their items show
@@ -327,7 +327,7 @@ the editor, the session crate and the command line keep one per open project; `c
 - Save as and an import from `.oec` write no history and no entries, and the first change of an item there names
   the hash it came with;
 - the item files of every example are byte for byte unchanged; after a save with a writer every file outside
-  `history/` (item, order and record files, `project.json`, the manifest with layout 11) equals that of a save
+  `history/` (item, order and record files, `project.json`, the manifest with layout 12) equals that of a save
   without one, so a build before, which already carries `history/`, reads the folder as today.
 
 **PR 3 (M). Revisions shown.** `store::history::library` (section 4) with the order, gaps and skipped lines; the
