@@ -208,6 +208,7 @@ Parameters of the importer as name=value, separated by commas, e.g. fit=true	П�
 Part number to add	Номер виробу для додавання
 Part number to remove	Номер виробу для вилучення
 Part {} has no version {}	Виріб {} не має версії {}
+Pass either steps or a script	Вкажіть steps або скрипт
 Pass files or a folder	Укажіть файли або папку
 Password (needed for new users; empty keeps the current one)	Пароль (потрібен для нових користувачів; якщо порожньо, поточний зберігається)
 Password of the Vault user	Пароль користувача Vault
@@ -281,6 +282,7 @@ Start from a project template (list_project_templates: the bundled ones such as 
 Start from a project template: a built-in one (Machine, Distribution board (IEC 61439), Empty (IEC 60204-1)) or a project file	Почати із шаблону проєкту: вбудованого (Machine, Distribution board (IEC 61439), Empty (IEC 60204-1)) або файлу проєкту
 Start from an example project (names: list_examples)	Почати з прикладу проєкту (імена: list_examples)
 Start from the demo project	Почати з демонстраційного проєкту
+Step {}: unknown command {}	Крок {}: невідома команда {}
 Stores a file (datasheet, image, model, macro …) with a part on the parts server	Зберігає файл (технічний паспорт, зображення, модель, макрос …) з виробом на сервері виробів
 Stores the project's own title blocks, report schemes and plot frames as the company's form library on the parts server (editors)	Зберігає власні основні написи, схеми звітів і рамки проєкту як бібліотеку форм компанії на сервері виробів (редактори)
 Subproject file (.oec)	Файл підпроєкту (.oec)
@@ -345,6 +347,7 @@ erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad, freecad or exchan
 git {} failed: {}	git {} завершився з помилкою: {}
 mcp --attach needs the address and the token of the editor (AI assistant settings): --attach <url> --token <token> or OPENECRAFT_EDITOR_URL and OPENECRAFT_EDITOR_TOKEN	Для mcp --attach потрібні адреса й токен редактора (параметри ШІ-помічника): --attach <url> --token <token> або OPENECRAFT_EDITOR_URL і OPENECRAFT_EDITOR_TOKEN
 on page {}	на сторінці {}
+on_error is stop or continue, not {}	on_error — це stop або continue, а не {}
 openecraft-cli mcp --attach <url> --token <token>\n\nPasses the messages on to the MCP server of the running editor (address and token in its AI assistant settings, also OPENECRAFT_EDITOR_URL and OPENECRAFT_EDITOR_TOKEN): the agent works on the project open in the editor.\n	openecraft-cli mcp --attach <url> --token <token>\n\nПередає повідомлення серверу MCP запущеного редактора (адреса й токен у параметрах його ШІ-помічника, також OPENECRAFT_EDITOR_URL і OPENECRAFT_EDITOR_TOKEN): агент працює з проєктом, відкритим у редакторі.\n
 openecraft-cli version\n\nShows the version of the command line (also --version or -V)\n	openecraft-cli version\n\nПоказує версію командного рядка (також --version або -V)\n
 section {}	розділ {}
@@ -360,6 +363,7 @@ wire {} on page {}	провід {} на сторінці {}
 {} is no file of a project folder or split project	{} не є файлом папки проєкту або розділеного проєкту
 {} is no project folder or split project	{} не є папкою проєкту або розділеним проєктом
 {} is not a device of the circuit	{} не є пристроєм схеми
+{} of {} projects failed	Не виконано проєктів: {} з {}
 {} on page {}	{} на сторінці {}
 {} was written by an older version: open it with the editor or the command line and save it once, then check its files	{} записано старішою версією: відкрийте його в редакторі або командному рядку, збережіть один раз, потім перевірте його файли
 {} was written by an older version: open it with the editor or the command line and save it once, then run fmt	{} записано старішою версією: відкрийте його в редакторі або в командному рядку й збережіть один раз, потім запустіть fmt

@@ -208,6 +208,7 @@ Parameters of the importer as name=value, separated by commas, e.g. fit=true	Par
 Part number to add	Číslo artiklu k přidání
 Part number to remove	Číslo artiklu k odebrání
 Part {} has no version {}	Artikl {} nemá verzi {}
+Pass either steps or a script	Zadejte steps nebo skript
 Pass files or a folder	Zadejte soubory nebo složku
 Password (needed for new users; empty keeps the current one)	Heslo (nutné pro nové uživatele; prázdné ponechá stávající)
 Password of the Vault user	Heslo uživatele Vault
@@ -281,6 +282,7 @@ Start from a project template (list_project_templates: the bundled ones such as 
 Start from a project template: a built-in one (Machine, Distribution board (IEC 61439), Empty (IEC 60204-1)) or a project file	Začít ze šablony projektu: vestavěné (Machine, Distribution board (IEC 61439), Empty (IEC 60204-1)) nebo projektového souboru
 Start from an example project (names: list_examples)	Začít z ukázkového projektu (názvy: list_examples)
 Start from the demo project	Začít z ukázkového projektu
+Step {}: unknown command {}	Krok {}: neznámý příkaz {}
 Stores a file (datasheet, image, model, macro …) with a part on the parts server	Uloží soubor (katalogový list, obrázek, model, makro …) k artiklu na serveru artiklů
 Stores the project's own title blocks, report schemes and plot frames as the company's form library on the parts server (editors)	Uloží vlastní razítka, schémata sestav a rámečky projektu jako knihovnu formulářů firmy na serveru dílů (editoři)
 Subproject file (.oec)	Soubor podprojektu (.oec)
@@ -345,6 +347,7 @@ erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad, freecad or exchan
 git {} failed: {}	git {} selhal: {}
 mcp --attach needs the address and the token of the editor (AI assistant settings): --attach <url> --token <token> or OPENECRAFT_EDITOR_URL and OPENECRAFT_EDITOR_TOKEN	mcp --attach potřebuje adresu a token editoru (nastavení asistenta AI): --attach <url> --token <token> nebo OPENECRAFT_EDITOR_URL a OPENECRAFT_EDITOR_TOKEN
 on page {}	na stránce {}
+on_error is stop or continue, not {}	on_error je stop nebo continue, ne {}
 openecraft-cli mcp --attach <url> --token <token>\n\nPasses the messages on to the MCP server of the running editor (address and token in its AI assistant settings, also OPENECRAFT_EDITOR_URL and OPENECRAFT_EDITOR_TOKEN): the agent works on the project open in the editor.\n	openecraft-cli mcp --attach <url> --token <token>\n\nPředává zprávy serveru MCP běžícího editoru (adresa a token v nastavení jeho asistenta AI, také OPENECRAFT_EDITOR_URL a OPENECRAFT_EDITOR_TOKEN): agent pracuje na projektu otevřeném v editoru.\n
 openecraft-cli version\n\nShows the version of the command line (also --version or -V)\n	openecraft-cli version\n\nZobrazí verzi příkazového řádku (také --version nebo -V)\n
 section {}	oddíl {}
@@ -360,6 +363,7 @@ wire {} on page {}	vodič {} na stránce {}
 {} is no file of a project folder or split project	{} není soubor složky projektu ani rozděleného projektu
 {} is no project folder or split project	{} není složka projektu ani rozdělený projekt
 {} is not a device of the circuit	{} není přístrojem obvodu
+{} of {} projects failed	Selhalo {} z {} projektů
 {} on page {}	{} na stránce {}
 {} was written by an older version: open it with the editor or the command line and save it once, then check its files	{} byl zapsán starší verzí: otevřete jej v editoru nebo z příkazové řádky, jednou jej uložte a pak zkontrolujte jeho soubory
 {} was written by an older version: open it with the editor or the command line and save it once, then run fmt	{} byl zapsán starší verzí: otevřete jej v editoru nebo z příkazové řádky, jednou jej uložte a pak spusťte fmt

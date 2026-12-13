@@ -163,3 +163,79 @@ fn a_failing_command_gives_the_kind_of_its_error_and_its_exit_status() {
     let e = cli(&["-p", &file, "undo"]).unwrap_err();
     assert_eq!(kind(e).exit_code(), 1);
 }
+
+/// The answer of a `run_script` that a project failed in: the line that counts them and the report.
+fn failed_run(e: &str) -> (&str, serde_json::Value) {
+    let (summary, report) = e.split_once('\n').unwrap();
+    (summary, serde_json::from_str(report).unwrap())
+}
+
+fn company(file: &str) -> String {
+    let info: serde_json::Value = serde_json::from_str(&cli(&["-p", file, "project_info"]).unwrap()).unwrap();
+    info["company"].as_str().unwrap().to_string()
+}
+
+#[test]
+fn a_script_runs_on_three_projects_past_a_damaged_one_and_exits_non_zero() {
+    let dir = temp_dir("cli-run-script");
+    let projects = dir.join("projects");
+    std::fs::create_dir_all(&projects).unwrap();
+    let file = |name: &str| projects.join(name).display().to_string();
+    for name in ["a.oec", "c.oec"] {
+        cli(&["new_project", "--path", &file(name)]).unwrap();
+    }
+    // Sorted between the two others, so that what comes after it shows whether the run went on.
+    std::fs::write(projects.join("b.oec"), "no project").unwrap();
+    let folder = projects.display().to_string();
+    let logs = dir.join("logs");
+    let steps = r#"[{"command": "set_project_info", "args": {"company": "ACME {project}"}}, {"command": "project_info"}]"#;
+    let e = cli(&["run_script", "--folder", &folder, "--steps", steps, "--on_error", "continue", "--output", &logs.display().to_string()]).unwrap_err();
+    // Exit status 1, also when an error of a project has a code of its own.
+    assert_eq!(openecraft_api::kind_of(&e).exit_code(), 1);
+    let (summary, report) = failed_run(&e);
+    assert_eq!(summary, "1 of 3 projects failed");
+    let results = report["results"].as_array().unwrap();
+    assert_eq!(results.iter().map(|r| r["ok"].as_bool()).collect::<Vec<_>>(), [Some(true), Some(false), Some(true)]);
+    assert!(results[1]["step"].is_null(), "the damaged project did not open: {}", results[1]);
+    assert_eq!(results[1]["code"], "failed");
+    assert_eq!(results[2]["results"][1]["company"], "ACME c");
+    assert_eq!((company(&file("a.oec")), company(&file("c.oec"))), ("ACME a".into(), "ACME c".into()));
+    let log = std::fs::read_to_string(logs.join("b.oec.log")).unwrap();
+    assert!(log.starts_with("open ") && log.contains("failed (failed)"), "{log}");
+    assert!(std::fs::read_to_string(logs.join("c.oec.log")).unwrap().contains("set_project_info: ok\nproject_info: ok\nwritten"));
+
+    // Without on_error continue the run stops at the damaged project: the one after it is skipped and stays.
+    let steps = r#"[{"command": "set_project_info", "args": {"company": "Stopped"}}]"#;
+    let e = cli(&["run_script", "--folder", &folder, "--steps", steps]).unwrap_err();
+    let (summary, report) = failed_run(&e);
+    assert_eq!(summary, "1 of 3 projects failed");
+    assert_eq!(report["results"][2]["skipped"], true);
+    assert_eq!((company(&file("a.oec")), company(&file("c.oec"))), ("Stopped".into(), "ACME c".into()));
+}
+
+#[test]
+fn a_script_file_runs_and_a_failing_step_writes_nothing() {
+    let dir = temp_dir("cli-run-script-file");
+    let (a, b) = (dir.join("a.oec").display().to_string(), dir.join("b.oec").display().to_string());
+    for f in [&a, &b] {
+        cli(&["new_project", "--path", f]).unwrap();
+    }
+    let script = dir.join("script.json");
+    std::fs::write(&script, r#"{"steps": [{"command": "set_project_info", "args": {"creator": "NS"}}]}"#).unwrap();
+    let files = format!("{a};{b}");
+    let out: serde_json::Value = serde_json::from_str(&cli(&["run_script", "--files", &files, "--script", &script.display().to_string()]).unwrap()).unwrap();
+    assert_eq!((out["projects"].as_u64(), out["failed"].as_u64()), (Some(2), Some(0)));
+    assert!(out["results"].as_array().unwrap().iter().all(|r| r["ok"] == true && r["log"][2] == "written"));
+    // A step that fails leaves the project as it was, though a step before it changed it; the error names the step.
+    let steps = r#"[{"command": "set_project_info", "args": {"company": "Half"}}, {"command": "rename_device", "args": {"tag": "-NOPE", "new_tag": "-K1"}}]"#;
+    let e = cli(&["run_script", "--files", &a, "--steps", steps]).unwrap_err();
+    let (_, report) = failed_run(&e);
+    assert_eq!((report["results"][0]["step"].as_u64(), report["results"][0]["code"].as_str()), (Some(1), Some("not_found")));
+    assert_eq!(company(&a), "");
+    // Steps are checked before any project is opened.
+    let e = cli(&["run_script", "--files", &a, "--steps", r#"[{"command": "no_such_command"}]"#]).unwrap_err();
+    assert_eq!(openecraft_api::kind_of(&e), openecraft_api::ErrorKind::NotFound);
+    assert!(cli(&["run_script", "--files", &a, "--steps", r#"[{"command": "run_script"}]"#]).is_err());
+    assert!(cli(&["run_script", "--files", &a]).is_err());
+    assert!(cli(&["run_script", "--steps", r#"[{"command": "project_info"}]"#]).is_err());
+}

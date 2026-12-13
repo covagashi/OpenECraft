@@ -129,6 +129,26 @@ impl Session {
         }
     }
 
+    /// A session of its own for one project of `run_script`: it has the parts server, the vault and the plugins of
+    /// this one until [`Session::give_back`] returns them, and the project open here stays as it is.
+    pub fn lend(&mut self) -> Session {
+        let none = Server::from_settings(&crate::args::Options::default(), |_| None);
+        let mut run = Session::new(std::mem::replace(&mut self.server, none));
+        std::mem::swap(&mut run.vault, &mut self.vault);
+        std::mem::swap(&mut run.plugins, &mut self.plugins);
+        run.templates = self.templates.clone();
+        run.mcp_root = self.mcp_root.clone();
+        run.origin = self.origin;
+        run
+    }
+
+    /// Takes back what [`Session::lend`] lent `run`.
+    pub fn give_back(&mut self, run: Session) {
+        self.server = run.server;
+        self.vault = run.vault;
+        self.plugins = run.plugins;
+    }
+
     pub fn project(&self) -> Result<&Project, String> {
         self.project.as_ref().ok_or_else(no_project)
     }

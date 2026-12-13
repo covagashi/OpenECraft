@@ -41,6 +41,21 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   y lo que sigue a un cambio (las páginas de informe que siguen al proyecto, los archivos de una
   carpeta de proyecto, en el editor el análisis y el dibujo) sigue una vez, tras el último comando.
   Si un comando falla, se revierte todo el lote y el error indica el paso, contado desde 0.
+- **Ejecuciones sin supervisión:** `run_script` ejecuta los mismos pasos en varios proyectos
+  uno tras otro: `--files "a.oec;b.oecproj"` o `--folder <carpeta>` (con sus subcarpetas) los
+  elige, `--steps '[{"command": "set_project_info", "args": {"company": "ACME"}}, {"command": "check"}]'`
+  o `--script <archivo>.json` (una lista de pasos, o un objeto con `steps`) da los pasos. Un
+  paso puede ser cualquier comando o herramienta de esta lista, también `save_project` y
+  `export`; `{project}` en un valor es el nombre de archivo del proyecto sin su extensión
+  (`"path": "out/{project}.pdf"`). Cada proyecto se abre en una sesión propia, los pasos se
+  ejecutan en él y se vuelve a escribir (no con `--dry_run`); la respuesta tiene un resultado por
+  proyecto (`ok`, las respuestas de los pasos y, en caso de fallo, el error, su `code` y el
+  `step`, contado desde 0, o ninguno si el proyecto no se abrió) y su registro, que
+  `--output <carpeta>` también escribe como `<archivo de proyecto>.log`. Un paso que falla deja
+  su proyecto como estaba. La ejecución se detiene en el primer proyecto que falla y lista los
+  demás como `skipped`, salvo con `--on_error continue`. Si un proyecto falló, la línea de
+  comandos termina con el código de salida 1 y escribe la respuesta, tras una línea que cuenta
+  los fallos, en stderr.
 - **Formatos de archivo anteriores:** un proyecto de un formato de archivo anterior se
   abre y se lee como cualquier otro, convertido en memoria; no se escribe nada. Solo se
   sobrescribe con consentimiento: `open_project --upgrade`, o `save_project --upgrade`,

@@ -208,6 +208,7 @@ Parameters of the importer as name=value, separated by commas, e.g. fit=true	Par
 Part number to add	Numărul articolului de adăugat
 Part number to remove	Numărul articolului de eliminat
 Part {} has no version {}	Articolul {} nu are versiunea {}
+Pass either steps or a script	Indicați steps sau un script
 Pass files or a folder	Indicați fișiere sau un folder
 Password (needed for new users; empty keeps the current one)	Parolă (necesară pentru utilizatorii noi; goală păstrează parola actuală)
 Password of the Vault user	Parola utilizatorului Vault
@@ -281,6 +282,7 @@ Start from a project template (list_project_templates: the bundled ones such as 
 Start from a project template: a built-in one (Machine, Distribution board (IEC 61439), Empty (IEC 60204-1)) or a project file	Pornire de la un șablon de proiect: unul integrat (Machine, Distribution board (IEC 61439), Empty (IEC 60204-1)) sau un fișier de proiect
 Start from an example project (names: list_examples)	Pornește de la un proiect exemplu (nume: list_examples)
 Start from the demo project	Pornire de la proiectul demonstrativ
+Step {}: unknown command {}	Pasul {}: comandă necunoscută {}
 Stores a file (datasheet, image, model, macro …) with a part on the parts server	Stochează un fișier (fișă tehnică, imagine, model, macro …) împreună cu un articol pe serverul de articole
 Stores the project's own title blocks, report schemes and plot frames as the company's form library on the parts server (editors)	Salvează cartușele, schemele de rapoarte și chenarele proprii ale proiectului ca bibliotecă de formulare a firmei pe serverul de piese (editori)
 Subproject file (.oec)	Fișier de subproiect (.oec)
@@ -345,6 +347,7 @@ erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad, freecad or exchan
 git {} failed: {}	git {} a eșuat: {}
 mcp --attach needs the address and the token of the editor (AI assistant settings): --attach <url> --token <token> or OPENECRAFT_EDITOR_URL and OPENECRAFT_EDITOR_TOKEN	mcp --attach are nevoie de adresa și tokenul editorului (setările asistentului IA): --attach <url> --token <token> sau OPENECRAFT_EDITOR_URL și OPENECRAFT_EDITOR_TOKEN
 on page {}	pe pagina {}
+on_error is stop or continue, not {}	on_error este stop sau continue, nu {}
 openecraft-cli mcp --attach <url> --token <token>\n\nPasses the messages on to the MCP server of the running editor (address and token in its AI assistant settings, also OPENECRAFT_EDITOR_URL and OPENECRAFT_EDITOR_TOKEN): the agent works on the project open in the editor.\n	openecraft-cli mcp --attach <url> --token <token>\n\nTransmite mesajele serverului MCP al editorului în execuție (adresa și tokenul în setările asistentului său IA, de asemenea OPENECRAFT_EDITOR_URL și OPENECRAFT_EDITOR_TOKEN): agentul lucrează la proiectul deschis în editor.\n
 openecraft-cli version\n\nShows the version of the command line (also --version or -V)\n	openecraft-cli version\n\nAfișează versiunea liniei de comandă (și --version sau -V)\n
 section {}	secțiunea {}
@@ -360,6 +363,7 @@ wire {} on page {}	conductorul {} pe pagina {}
 {} is no file of a project folder or split project	{} nu este un fișier al unui dosar de proiect sau al unui proiect divizat
 {} is no project folder or split project	{} nu este un dosar de proiect și nici un proiect divizat
 {} is not a device of the circuit	{} nu este un dispozitiv al circuitului
+{} of {} projects failed	{} din {} proiecte au eșuat
 {} on page {}	{} pe pagina {}
 {} was written by an older version: open it with the editor or the command line and save it once, then check its files	{} a fost scris de o versiune mai veche: deschideți-l cu editorul sau cu linia de comandă, salvați-l o dată, apoi verificați-i fișierele
 {} was written by an older version: open it with the editor or the command line and save it once, then run fmt	{} a fost scris de o versiune mai veche: deschideți-l cu editorul sau cu linia de comandă și salvați-l o dată, apoi rulați fmt

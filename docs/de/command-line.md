@@ -43,6 +43,21 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   Projektordners, im Editor die Auswertung und die Zeichnung), folgt einmal, nach dem letzten
   Befehl. Schlägt ein Befehl fehl, wird der ganze Stapel zurückgenommen und der Fehler nennt den
   Schritt, ab 0 gezählt.
+- **Unbeaufsichtigte Läufe:** `run_script` führt dieselben Schritte nacheinander auf mehreren
+  Projekten aus: `--files "a.oec;b.oecproj"` oder `--folder <Ordner>` (mit seinen Unterordnern)
+  wählt sie, `--steps '[{"command": "set_project_info", "args": {"company": "ACME"}}, {"command": "check"}]'`
+  oder `--script <Datei>.json` (eine Liste von Schritten oder ein Objekt mit `steps`) gibt die
+  Schritte an. Ein Schritt kann jeder Befehl und jedes Werkzeug dieser Liste sein, auch
+  `save_project` und `export`; `{project}` in einem Wert ist der Dateiname des Projekts ohne
+  Endung (`"path": "out/{project}.pdf"`). Jedes Projekt wird in einer eigenen Sitzung geöffnet,
+  die Schritte laufen darauf und es wird zurückgeschrieben (nicht mit `--dry_run`); die Antwort
+  hat ein Ergebnis je Projekt (`ok`, die Antworten der Schritte und bei einem Fehler den Fehler,
+  seinen `code` und den `step`, ab 0 gezählt, oder keinen, wenn sich das Projekt nicht öffnete)
+  und sein Protokoll, das `--output <Ordner>` auch als `<Projektdatei>.log` schreibt. Ein
+  fehlgeschlagener Schritt lässt sein Projekt, wie es war. Der Lauf hält beim ersten Projekt an,
+  das fehlschlägt, und führt die übrigen als `skipped` auf, außer mit `--on_error continue`.
+  Schlug ein Projekt fehl, endet die Kommandozeile mit dem Exit-Status 1 und schreibt die
+  Antwort nach einer Zeile, die die Fehlschläge zählt, auf stderr.
 - **Ältere Dateiformate:** Ein Projekt eines älteren Dateiformats öffnet sich und wird
   gelesen wie jedes andere, im Speicher konvertiert; nichts wird geschrieben. Überschrieben
   wird es nur mit Zustimmung: `open_project --upgrade` oder `save_project --upgrade`, das

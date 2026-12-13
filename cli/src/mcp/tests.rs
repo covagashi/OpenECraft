@@ -148,6 +148,15 @@ fn files_stay_in_the_root_folder() {
     let r = call_tool(&mut s, "batch", json!({ "steps": [step] }));
     assert_eq!(r["isError"], true, "{r}");
     assert!(r["content"][0]["text"].as_str().unwrap().contains("OPENECRAFT_MCP_ROOT"), "{r}");
+    // And those of the steps of a run over several projects, before any project is opened; the project open here stays.
+    let step = json!({ "command": "save_project", "args": { "path": std::env::temp_dir().join("oec-run-elsewhere.oec").display().to_string() } });
+    let r = call_tool(&mut s, "run_script", json!({ "files": inside.display().to_string(), "steps": [step] }));
+    assert_eq!(r["isError"], true, "{r}");
+    assert!(r["content"][0]["text"].as_str().unwrap().contains("OPENECRAFT_MCP_ROOT"), "{r}");
+    let r = call_tool(&mut s, "run_script", json!({ "files": "plan.oec", "steps": [{ "command": "set_project_info", "args": { "company": "Run" } }] }));
+    let report: serde_json::Value = serde_json::from_str(r["content"][0]["text"].as_str().unwrap()).unwrap();
+    assert_eq!((r["isError"].as_bool(), report["failed"].as_u64(), report["results"][0]["ok"].as_bool()), (Some(false), Some(0), Some(true)), "{r}");
+    assert!(s.project().is_ok());
     let _ = std::fs::remove_dir_all(&root);
 }
 

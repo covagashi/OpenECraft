@@ -11,7 +11,7 @@ use openecraft_core::store::{layout, is_split_index, FolderStore, ProjectFolder,
 use openecraft_core::{subproject, transfer};
 use openecraft_core::working_copy;
 use openecraft_i18n::{tr, tr_const, tr_fmt};
-use serde_json::{json, Value};
+use serde_json::{json, Map, Value};
 use std::path::{Path, PathBuf};
 use openecraft_api::builtin::management::{page_list};
 
@@ -55,6 +55,21 @@ pub static TOOLS: &[Tool] = &[
         ],
         needs_project: false,
         run: batch_project_properties,
+    },
+    Tool {
+        name: "run_script",
+        help: tr_const!("Runs the same steps on several projects one after another, unattended: opens each project, runs the steps on it and writes it back, with a result and a log for each project. A failed project stops the run unless on_error is continue; the command line then ends with a non-zero exit status"),
+        params: &[
+            optional("steps", Kind::List, tr_const!("The commands in their order, tools such as check, export and save_project too: [{\"command\": \"set_project_info\", \"args\": {\"company\": \"ACME\"}}, …]; {project} in a value is the file name of the project without its extension")),
+            optional("script", Kind::Str, tr_const!("Script file with the steps as JSON: a list of steps or an object with steps")),
+            optional("files", Kind::Str, tr_const!("Project files, separated by ';'")),
+            optional("folder", Kind::Str, tr_const!("All project files of a folder")),
+            optional("on_error", Kind::Str, tr_const!("What a failed project does to the run: stop (default; the projects after it are skipped) or continue")),
+            optional("dry_run", Kind::Bool, tr_const!("Write no project: the changes of the steps are dropped")),
+            optional("output", Kind::Str, tr_const!("Folder for the log of each project (<project file>.log)")),
+        ],
+        needs_project: false,
+        run: run_script,
     },
     Tool {
         name: "copy_project",
@@ -272,6 +287,139 @@ fn batch_project_properties(_: &mut Session, a: &Args) -> Result<Value, String> 
         }
     }
     Ok(json!(out))
+}
+
+/// A step of `run_script`: the tool or command and its parameters.
+type Step = (String, Map<String, Value>);
+
+/// The steps of `run_script` from `steps` or the file `script`, checked before any project is opened.
+fn script_steps(s: &Session, a: &Args) -> Result<Vec<Step>, String> {
+    // Empty values, as MCP clients send for those not given, are none.
+    let steps = a.value("steps").filter(|v| !v.is_null() && v.as_array().is_none_or(|l| !l.is_empty()));
+    let script = a.str("script").map(str::trim).filter(|p| !p.is_empty());
+    let listed = match (steps, script) {
+        (Some(steps), None) => steps.clone(),
+        (None, Some(path)) => {
+            let text = read(Path::new(path))?;
+            match serde_json::from_slice::<Value>(&text).map_err(|e| tr_fmt!("{} is no script of steps as JSON: {}", path, e))? {
+                Value::Object(mut o) => o.remove("steps").unwrap_or_default(),
+                v => v,
+            }
+        }
+        _ => return Err(tr("Pass either steps or a script").into()),
+    };
+    let Value::Array(list) = listed else { return Err(tr("The steps are a list: [{\"command\": …, \"args\": {…}}, …]").into()) };
+    let mut out = Vec::new();
+    for (i, step) in list.iter().enumerate() {
+        let name = step.get("command").and_then(Value::as_str).unwrap_or_default();
+        let mut args = match step.get("args") {
+            None | Some(Value::Null) => Map::new(),
+            Some(Value::Object(args)) => args.clone(),
+            Some(_) => return Err(tr_fmt!("Step {}: args is an object", i)),
+        };
+        if name == "run_script" {
+            return Err(tr_fmt!("Step {}: a script does not run run_script", i));
+        }
+        let entry = super::lookup(s, name).ok_or_else(|| openecraft_api::coded(openecraft_api::ErrorKind::NotFound, tr_fmt!("Step {}: unknown command {}", i, name)))?;
+        openecraft_api::params::check(entry.params(), &openecraft_api::builtin::current_names(name, &args)).map_err(|e| openecraft_api::coded(openecraft_api::kind_of(&e), tr_fmt!("Step {} ({}): {}", i, name, e)))?;
+        // The steps name their files as they would alone.
+        if let Some(root) = &s.mcp_root {
+            crate::mcp::confine_call(root, name, &mut args)?;
+        }
+        out.push((name.to_string(), args));
+    }
+    Ok(out)
+}
+
+/// `run_script`: the steps on each project in a session of its own, so that the project open in this one stays.
+fn run_script(s: &mut Session, a: &Args) -> Result<Value, String> {
+    let steps = script_steps(s, a)?;
+    let mut files: Vec<PathBuf> = a.str("files").unwrap_or_default().split(';').map(str::trim).filter(|f| !f.is_empty()).map(PathBuf::from).collect();
+    if let Some(folder) = a.str("folder").filter(|f| !f.trim().is_empty()) {
+        files.extend(project_files(Path::new(folder))?);
+    }
+    if files.is_empty() {
+        return Err(tr("Pass files or a folder").into());
+    }
+    let keep_going = match a.str("on_error").map(str::trim).filter(|v| !v.is_empty()).unwrap_or("stop") {
+        "stop" => false,
+        "continue" => true,
+        other => return Err(openecraft_api::coded(openecraft_api::ErrorKind::NotFound, tr_fmt!("on_error is stop or continue, not {}", other))),
+    };
+    let logs = a.str("output").filter(|o| !o.trim().is_empty()).map(PathBuf::from);
+    if let Some(dir) = &logs {
+        std::fs::create_dir_all(dir).map_err(|e| tr_fmt!("Cannot write {}: {}", dir.display(), openecraft_i18n::io_error(&e)))?;
+    }
+    let (mut results, mut failed, mut stopped) = (Vec::new(), 0, false);
+    for file in files {
+        let name = file.display().to_string();
+        if stopped {
+            results.push(json!({ "file": name, "skipped": true }));
+            continue;
+        }
+        let mut run = s.lend();
+        let result = run_on_project(&mut run, &file, &steps, !a.flag("dry_run"));
+        s.give_back(run);
+        if result["ok"] == false {
+            failed += 1;
+            stopped = !keep_going;
+        }
+        if let Some(dir) = &logs {
+            let lines: Vec<&str> = result["log"].as_array().into_iter().flatten().filter_map(Value::as_str).collect();
+            let log = dir.join(format!("{}.log", file.file_name().unwrap_or_default().to_string_lossy()));
+            write(&log, format!("{}\n", lines.join("\n")).as_bytes())?;
+        }
+        results.push(result);
+    }
+    Ok(json!({ "projects": results.len(), "failed": failed, "results": results }))
+}
+
+/// One project of `run_script`: its result with the answers of the steps and its log (lines for people and
+/// scripts, not translated); a failure names the step (counted from 0) and the code of its error.
+fn run_on_project(run: &mut Session, file: &Path, steps: &[Step], write: bool) -> Value {
+    let (mut answers, mut log) = (Vec::new(), vec![format!("open {}", file.display())]);
+    let project = file.file_stem().unwrap_or_default().to_string_lossy().to_string();
+    let mut step = None;
+    let mut ran = || -> Result<(), String> {
+        run.open(&file.display().to_string())?;
+        for (i, (name, args)) in steps.iter().enumerate() {
+            step = Some(i);
+            let entry = super::lookup(run, name).ok_or_else(|| tr_fmt!("Unknown command: {}. Run openecraft-cli help for a list.", name))?;
+            let args = args.iter().map(|(k, v)| (k.clone(), with_project(v, &project))).collect();
+            answers.push(super::call(run, entry, &args)?);
+            log.push(format!("{name}: ok"));
+        }
+        step = None;
+        if write && run.unsaved() {
+            run.write_back()?;
+            log.push("written".into());
+        }
+        Ok(())
+    };
+    let outcome = ran();
+    let mut out = json!({ "file": file.display().to_string(), "ok": outcome.is_ok(), "results": answers });
+    if let Err(e) = outcome {
+        let code = openecraft_api::kind_of(&e).code();
+        log.push(match step.and_then(|i| steps.get(i)) {
+            Some((name, _)) => format!("{name}: failed ({code}): {e}"),
+            None => format!("failed ({code}): {e}"),
+        });
+        out["error"] = json!(e);
+        out["code"] = json!(code);
+        out["step"] = json!(step);
+    }
+    out["log"] = json!(log);
+    out
+}
+
+/// `{project}` in the texts of `value` replaced by `project`.
+fn with_project(value: &Value, project: &str) -> Value {
+    match value {
+        Value::String(text) => Value::String(text.replace("{project}", project)),
+        Value::Array(list) => Value::Array(list.iter().map(|v| with_project(v, project)).collect()),
+        Value::Object(map) => Value::Object(map.iter().map(|(k, v)| (k.clone(), with_project(v, project))).collect()),
+        other => other.clone(),
+    }
 }
 
 fn copy_project(s: &mut Session, a: &Args) -> Result<Value, String> {
