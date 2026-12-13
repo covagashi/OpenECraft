@@ -7,7 +7,7 @@ use openecraft_ui::icons::{self, Icon};
 use openecraft_core::model::Project;
 use openecraft_core::panel::RoutedWire;
 use crate::panel_ui::PanelUi;
-use openecraft_core::potentials::color_parts;
+use openecraft_core::potentials::Palette;
 use openecraft_core::analysis::Analysis;
 use openecraft_core::wiring::{self, Mark, Order, Status, Step};
 use crate::session::Session;
@@ -108,9 +108,9 @@ fn icon(s: Status) -> (&'static str, Color32) {
 }
 
 /// Colour swatch of a wire colour code (two halves for two-colour codes).
-fn swatch(ui: &mut egui::Ui, code: &str, size: f32) {
+fn swatch(ui: &mut egui::Ui, palette: Palette, code: &str, size: f32) {
     let (rect, _) = ui.allocate_exact_size(vec2(size, size), egui::Sense::hover());
-    let parts = color_parts(code);
+    let parts = palette.parts(code);
     let painter = ui.painter();
     match parts.as_slice() {
         [c] => {
@@ -264,7 +264,7 @@ impl WiringUi {
                     if ui.add_sized([44.0, 44.0], egui::Button::new(RichText::new(sym).size(22.0).color(color))).on_hover_text(tip).clicked() {
                         toggled = Some(s.wire);
                     }
-                    swatch(ui, &w.color, 14.0);
+                    swatch(ui, Palette::of(prj), &w.color, 14.0);
                     let mut text = egui::text::LayoutJob::default();
                     let strong = egui::TextFormat { font_id: egui::FontId::proportional(16.0), color: ui.visuals().strong_text_color(), ..Default::default() };
                     let weak = egui::TextFormat { font_id: egui::FontId::proportional(13.0), color: ui.visuals().weak_text_color(), ..Default::default() };
@@ -311,7 +311,7 @@ pub fn details_toggle(ui: &mut egui::Ui, hidden: &mut bool) {
 }
 
 impl WiringUi {
-    /// The current wire in large print with its actions, above the 3D view; gives the clicks
+    /// The current wire under a heading with its actions, above the 3D view; gives the clicks
     /// that change the project.
     pub fn workbench(&mut self, ui: &mut egui::Ui, prj: &Project, an: &Analysis, panel: &mut PanelUi) -> Vec<Action> {
         touch_spacing(ui);
@@ -332,38 +332,37 @@ impl WiringUi {
         egui::Frame::group(ui.style()).inner_margin(12.0).show(ui, |ui| {
             ui.set_width(ui.available_width());
             ui.horizontal(|ui| {
-                swatch(ui, &w.color, 28.0);
-                ui.label(RichText::new(format!("{}  –  {}", w.from, w.to)).size(26.0).strong());
+                swatch(ui, Palette::of(prj), &w.color, ui.text_style_height(&egui::TextStyle::Heading));
+                ui.label(RichText::new(format!("{}  –  {}", w.from, w.to)).heading().strong());
                 let (sym, color) = icon(status);
-                ui.label(RichText::new(format!("{sym} {}", status.title())).size(18.0).color(color));
+                ui.label(RichText::new(format!("{sym} {}", status.title())).color(color));
                 details_toggle(ui, &mut self.details_hidden);
             });
             if self.details_hidden {
                 return;
             }
             ui.horizontal_wrapped(|ui| {
-                let big = |t: String| RichText::new(t).size(18.0);
                 if !w.number.is_empty() {
-                    ui.label(big(tr_fmt!("Wire no. {}", w.number)));
+                    ui.label(tr_fmt!("Wire no. {}", w.number));
                     ui.separator();
                 }
-                ui.label(big(format!("{} · {}", w.color, w.cross_section)));
+                ui.label(format!("{} · {}", w.color, w.cross_section));
                 ui.separator();
-                ui.label(big(tr_fmt!("Length {} mm", format!("{:.0}", w.length))));
+                ui.label(tr_fmt!("Length {} mm", format!("{:.0}", w.length)));
                 ui.separator();
                 // What the ends get: once where both get the same.
                 let what = |e: &openecraft_core::production::EndTreatment| if e.part().is_empty() { e.describe() } else { format!("{} ({})", e.describe(), e.part()) };
                 match ends {
                     [Some(a), Some(b)] if a == b => {
-                        ui.label(big(tr_fmt!("Strip {} mm", format!("{:.0}", a.strip))));
+                        ui.label(tr_fmt!("Strip {} mm", format!("{:.0}", a.strip)));
                         ui.separator();
-                        ui.label(big(what(&a)));
+                        ui.label(what(&a));
                         ui.separator();
                     }
                     _ => {
                         for (at, e) in [(&w.from, ends[0]), (&w.to, ends[1])] {
                             if let Some(e) = e {
-                                ui.label(big(tr_fmt!("{}: strip {} mm, {}", at, format!("{:.0}", e.strip), what(&e))));
+                                ui.label(tr_fmt!("{}: strip {} mm, {}", at, format!("{:.0}", e.strip), what(&e)));
                                 ui.separator();
                             }
                         }
@@ -372,14 +371,14 @@ impl WiringUi {
                 // Wires sharing a twin ferrule are crimped together.
                 for (at, t) in [&w.from, &w.to].into_iter().zip(&twins) {
                     if let Some(t) = t {
-                        ui.label(big(tr_fmt!("{}: crimp together with the wire to {}", at, t.with)).strong());
+                        ui.label(RichText::new(tr_fmt!("{}: crimp together with the wire to {}", at, t.with)).strong());
                         ui.separator();
                     }
                 }
-                ui.label(big(w.routing().to_string()));
+                ui.label(w.routing().to_string());
                 if w.net != w.number && !w.net.is_empty() {
                     ui.separator();
-                    ui.label(big(tr_fmt!("Potential {}", w.net)));
+                    ui.label(tr_fmt!("Potential {}", w.net));
                 }
             });
             if status == Status::Changed {
@@ -391,28 +390,27 @@ impl WiringUi {
                 }
             }
             ui.horizontal_wrapped(|ui| {
-                let big = |t: &str| RichText::new(t).size(20.0);
                 let mark = |mark: Option<Mark>, note: &str, advance: bool| Action::Mark { wire: wi, key: w.key(), mark, note: note.to_string(), advance };
-                if ui.add(egui::Button::new(big(tr("✔ Wired"))).fill(crate::style::ok()).min_size(vec2(160.0, 52.0))).clicked() {
+                if ui.add(egui::Button::new(tr("✔ Wired")).fill(crate::style::ok())).clicked() {
                     actions.push(mark(Some(Mark::Done), &self.note, true));
                 }
-                if ui.add(egui::Button::new(big(tr("⚠ Problem"))).min_size(vec2(130.0, 52.0))).on_hover_text(tr("Mark as not wirable; describe the problem in the note")).clicked() {
+                if ui.add(egui::Button::new(tr("⚠ Problem"))).on_hover_text(tr("Mark as not wirable; describe the problem in the note")).clicked() {
                     actions.push(mark(Some(Mark::Problem), &self.note, true));
                 }
-                if status != Status::Open && ui.add(egui::Button::new(big(tr("Reset"))).min_size(vec2(100.0, 52.0))).on_hover_text(tr("Mark as open")).clicked() {
+                if status != Status::Open && ui.add(egui::Button::new(tr("Reset"))).on_hover_text(tr("Mark as open")).clicked() {
                     actions.push(mark(None, "", false));
                 }
                 let steps = self.steps(prj, an);
                 let at = steps.iter().position(|s| s.wire == wi);
                 let n = steps.len();
                 if let Some(at) = at.filter(|_| n > 1) {
-                    if ui.add(egui::Button::new(big("◀")).min_size(vec2(60.0, 52.0))).on_hover_text(tr("Previous wire")).clicked() {
+                    if ui.add(egui::Button::new("◀")).on_hover_text(tr("Previous wire")).clicked() {
                         self.select(prj, panel, &an.wiring[steps[(at + n - 1) % n].wire]);
                     }
-                    if ui.add(egui::Button::new(big("▶")).min_size(vec2(60.0, 52.0))).on_hover_text(tr("Next wire")).clicked() {
+                    if ui.add(egui::Button::new("▶")).on_hover_text(tr("Next wire")).clicked() {
                         self.select(prj, panel, &an.wiring[steps[(at + 1) % n].wire]);
                     }
-                    ui.label(RichText::new(format!("{} / {n}", at + 1)).size(18.0));
+                    ui.label(format!("{} / {n}", at + 1));
                 }
             });
             ui.horizontal(|ui| {

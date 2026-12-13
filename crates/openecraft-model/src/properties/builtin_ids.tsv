@@ -479,4 +479,7 @@
 479	project.warn_moved
 480	project.reopen_last_project
 481	project.reopen_last_page
-482	project.revision_author
+482	function.interruption_direction
+483	function.xref_display
+484	device.xref_display
+485	project.revision_author

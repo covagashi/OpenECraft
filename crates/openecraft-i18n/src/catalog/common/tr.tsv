@@ -4,9 +4,12 @@
 (no structure)	(yapı yok)
 (optional)	(isteğe bağlı)
 --json needs a JSON object	--json bir JSON nesnesi gerektirir
+3D	3D
 3D model	3D model
 3D routing	3D yönlendirme
 3D view	3B görünüm
+A connection class needs a name	Bir bağlantı sınıfının adı olmalıdır
+A luminaire is calculated from its luminous flux alone: give its part a light distribution	Bir armatür yalnızca ışık akısından hesaplanır: parçasına bir ışık dağılımı verin
 A motion named {} already exists	{} adlı bir hareket zaten var
 A routing path needs {} points at least	Bir yönlendirme yolu en az {} nokta gerektirir
 A scenario named {} already exists	{} adlı bir senaryo zaten var
@@ -31,6 +34,7 @@ Angle	Açı
 Apply	Uygula
 Approve	Onayla
 Approvers	Onaylayıcılar
+Archive	Arşiv
 Area	Alan
 As with every website, the server that delivers this page receives the IP address of your device in order to answer.	Her web sitesinde olduğu gibi, bu sayfayı sunan sunucu yanıt verebilmek için cihazınızın IP adresini alır.
 Aspect	Yön
@@ -38,6 +42,7 @@ At rest	Durağan durumda
 Automatic	Otomatik
 Automation	Otomasyon
 Aux	Yrd.
+Average illuminance	Ortalama aydınlık şiddeti
 Barrier	Bariyer
 Below	Altta
 Bill of materials	Malzeme listesi
@@ -62,6 +67,8 @@ Cable overview	Kablo genel bakışı
 Cable tag	Kablo etiketi
 Cable tag, e.g. -W20	Kablo etiketi, ör. -W20
 Cables	Kablolar
+Calculate	Hesapla
+Calculating …	Hesaplanıyor …
 Cancel	İptal
 Cannot read {}: {}	{} okunamıyor: {}
 Cannot start {}: {}	{} başlatılamıyor: {}
@@ -110,6 +117,8 @@ Configurator	Yapılandırıcı
 Connect	Bağlan
 Connected to	Şuna bağlı
 Connecting…	Bağlanıyor…
+Connection class	Bağlantı sınıfı
+Connection class {} already exists	{} bağlantı sınıfı zaten var
 Connection point	Bağlantı noktası
 Connection points	Bağlantı noktaları
 Connections	Bağlantılar
@@ -149,6 +158,7 @@ Data portal	Veri portalı
 Data type	Veri tipi
 Datasheet	Veri sayfası
 Date	Tarih
+Daylight factor	Gün ışığı faktörü
 Default value	Varsayılan değer
 Degree of protection	Koruma derecesi
 Delete	Sil
@@ -206,6 +216,7 @@ Enterprise integration	Kurumsal entegrasyon
 Equipotential bonding	Eş potansiyel kuşaklama
 Error	Hata
 Errors	Hatalar
+Escape route	Kaçış yolu
 Export as CSV…	CSV olarak dışa aktar…
 Export as JSON…	JSON olarak dışa aktar…
 Export failed: {}	Dışa aktarma başarısız oldu: {}
@@ -250,6 +261,7 @@ General	Genel
 Generator junction box (device) the strings run to, from there a DC main cable to each inverter; empty: none	Dizilerin gittiği jeneratör bağlantı kutusu (cihaz), oradan her invertere bir DC ana kablo; boş: yok
 Gives up a subproject: its pages are unlocked again	Bir alt projeden vazgeçer: sayfalarının kilidi yeniden açılır
 Gland plate	Rakor plakası
+Glare rating	Kamaşma değerlendirmesi
 Graphics	Grafik
 Group	Grup
 Group the pages by structure	Sayfaları yapıya göre grupla
@@ -269,6 +281,8 @@ How faint it is drawn, per cent towards the paper (0: in its own colours)	Ne kad
 IT system	IT sistemi
 Identifier	Tanımlayıcı
 Identifying letter	Tanıtıcı harf
+Illuminance of the ceiling	Tavanın aydınlık şiddeti
+Illuminance of the walls	Duvarların aydınlık şiddeti
 Image	Görüntü
 Import	İçe aktar
 Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA Portal): stations, modules, addresses, subnets, port connections and tag comments	AutomationML'den (ör. TIA Portal'dan dışa aktarılmış) bir PLC donanım yapılandırmasını içe aktarır: istasyonlar, modüller, adresler, alt ağlar, port bağlantıları ve değişken açıklamaları
@@ -306,6 +320,8 @@ Key of the setting, e.g. project.warn_moved or warn_moved	Ayarın anahtarı, ör
 Kind	Tür
 Language	Dil
 Languages	Diller
+Largest glare rating (UGR) allowed, 10 to 40; 0: that of the use	İzin verilen en büyük kamaşma değerlendirmesi (UGR), 10 ila 40; 0: kullanımınki
+Largest illuminance	En büyük aydınlık şiddeti
 Last change	Son değişiklik
 Last changed	Son değişiklik
 Last changed by	Son değiştiren
@@ -324,7 +340,10 @@ Level	Seviye
 Library items	Kütüphane öğeleri
 Lifecycle	Yaşam döngüsü
 Light	Açık
+Light distribution	Işık dağılımı
+Lighting	Aydınlatma
 Limit (%)	Sınır (%)
+Limit of the glare rating	Kamaşma değerlendirmesinin sınırı
 Limits	Sınırlar
 Line	Çizgi
 Linear motor	Lineer motor
@@ -342,6 +361,9 @@ Locked	Kilitli
 Locked by {}	{} tarafından kilitlendi
 Logo	Logo
 Loop impedance Zs (Ω)	Çevrim empedansı Zs (Ω)
+Luminaires	Armatürler
+Luminaires without a light distribution and without a luminous flux stay dark: {}	Işık dağılımı ve ışık akısı olmayan armatürler karanlık kalır: {}
+Luminous flux	Işık akısı
 MTTFd (years)	MTTFd (yıl)
 Machine	Makine
 Macro name	Makro adı
@@ -350,6 +372,7 @@ Main	Ana
 Main earthing busbar (device) it is connected to; empty: none	Bağlı olduğu ana topraklama barası (cihaz); boş: yok
 Main earthing terminal	Ana topraklama barası
 Main equipotential bonding (Ω)	Ana eş potansiyel kuşaklama (Ω)
+Maintenance factor	Bakım faktörü
 Manufacturer	Üretici
 Manufacturers	Üreticiler
 Manufacturing	Üretim
@@ -357,6 +380,7 @@ Marking	İşaretleme
 Match case	Büyük/küçük harf eşleştir
 Material	Malzeme
 Measured at the origin	Besleme noktasında ölçüldü
+Median {} %	Medyan {} %
 Medium	Ortam
 Metal carriers meeting at a node are connected	Bir düğümde birleşen metal taşıyıcılar birbirine bağlıdır
 Minimum digits of the counter (leading zeros)	Sayacın en az basamak sayısı (baştaki sıfırlar)
@@ -381,6 +405,7 @@ NO contact	NA kontak
 Name	Ad
 Name (default: the name of the file)	Ad (varsayılan: dosyanın adı)
 Name of the block	Bloğun adı
+Name of the copy	Kopyanın adı
 Name of the plot, e.g. the cadastral parcel	Arsanın adı, ör. kadastro parseli
 Name of the point, e.g. a survey point	Noktanın adı, ör. bir ölçüm noktası
 Name of the scheme	Düzenin adı
@@ -401,12 +426,16 @@ No circuits found	Devre bulunamadı
 No connection point {}	{} bağlantı noktası yok
 No device {}	{} cihazı yok
 No enclosure {}	{} panosu yok
+No escape route {}	Kaçış yolu {} yok
 No fixing {}	Sabitleme {} yok
+No furniture {}	Mobilya {} yok
 No item with id {}	{} kimlikli öğe yok
+No item {}	{} öğesi yok
 No items to save in {}	{} içinde kaydedilecek öğe yok
 No labeling scheme named {}	{} adlı etiketleme şeması yok
 No machine {}	{} makinesi yok
 No macro named {}	{} adlı makro yok
+No observer {}	Gözlemci {} yok
 No page named {}	{} adlı sayfa yok
 No page with id {}	{} kimlikli sayfa yok
 No page {}	{} sayfası yok
@@ -420,6 +449,7 @@ No protection {}	Koruma {} yok
 No protective measure of its own	Kendi koruma önlemi yok
 No report block named {}	{} adlı rapor bloğu yok
 No report block {}	{} rapor bloğu yok
+No room named {}	{} adında oda yok
 No routed wire {} – {}	Yönlendirilmiş tel yok {} – {}
 No rule {}	{} kuralı yok
 No scenario named {}	{} adlı senaryo yok
@@ -433,15 +463,18 @@ No such page	Böyle bir sayfa yok
 No such roof	Böyle bir çatı yok
 No such section	Böyle bir bölüm yok
 No symbol with id {}	{} kimlikli sembol yok
+No task area {}	Görev alanı {} yok
 No terminal strip {}	{} klemens şeridi yok
 No terminal {} on strip {}	{1} şeridinde {0} klemensi yok
 No title block named {}	{} adında antet yok
 No title block of the project named {}	Projede {} adında antet yok
 No user defined property {}	{} kullanıcı tanımlı özelliği yok
 No wire with id {}	{} kimlikli tel yok
+No workspace named {}	{} adında bir çalışma alanı yok
 Nominal size	Nominal çap
 None	Yok
 Not OK	Tamam değil
+Not a check scheme: {}	Kontrol şeması değil: {}
 Not a language code: {}	Dil kodu değil: {}
 Not a macro file: {}	Makro dosyası değil: {}
 Not a settings file: {}	Ayar dosyası değil: {}
@@ -451,6 +484,7 @@ Not a valid rule set file: {}	Geçerli bir kural seti dosyası değil: {}
 Not applicable	Uygulanamaz
 Not in the schematic	Şemada değil
 Not passed	Geçmedi
+Not rated	Değerlendirilmedi
 Not signed	İmzalanmadı
 Not tested	Test edilmedi
 Note	Not
@@ -505,6 +539,7 @@ Page {} of {}	Sayfa {} / {}
 Page {}: {}	Sayfa {}: {}
 Pages	Sayfalar
 Pages: names and ranges, e.g. 1-3, 5 (default: all pages)	Sayfalar: adlar ve aralıklar, ör. 1-3, 5 (varsayılan: tüm sayfalar)
+Pairs of connection points the current passes through, e.g. 1:2 3:4 5:6 N:N' (a direct energy meter); empty: none	Akımın geçtiği bağlantı noktası çiftleri, örn. 1:2 3:4 5:6 N:N' (doğrudan bağlı enerji sayacı); boş: yok
 Panel layout	Pano yerleşimi
 Parameter {} has the wrong type	{} parametresinin tipi yanlış
 Part	Parça
@@ -512,6 +547,7 @@ Part data	Parça verileri
 Part data is maintained in the parts management	Parça verileri parça yönetiminde tutulur
 Part number	Parça numarası
 Part number already exists	Parça numarası zaten var
+Part number of the luminaire	Armatürün parça numarası
 Part picture	Parça resmi
 Part {}	Parça {}
 Partition	Ayırma plakası
@@ -585,7 +621,6 @@ Protective measure	Koruma önlemi
 Pump	Pompa
 Push button, switch	Buton, şalter
 Quantity	Miktar
-Quantity (default 1)	Miktar (varsayılan 1)
 Quantity unit	Miktar birimi
 RCD	Kaçak akım rölesi
 RCD trip current (mA)	Kaçak akım rölesi açma akımı (mA)
@@ -607,6 +642,9 @@ Rectangular	Dikdörtgen
 Redo	Yinele
 Reference drawings	Referans çizimleri
 References (J1) or reference prefixes (J) of the components whose pins become connection points, separated by commas (default: the connectors)	Pinleri bağlantı noktasına dönüşen bileşenlerin referansları (J1) veya referans önekleri (J), virgülle ayrılmış (varsayılan: konnektörler)
+Reflectance of the ceiling	Tavanın yansıtma oranı
+Reflectance of the floor	Tabanın yansıtma oranı
+Reflectance of the walls	Duvarların yansıtma oranı
 Refresh	Yenile
 Register entry	Sicil kaydı
 Reject	Reddet
@@ -632,6 +670,8 @@ Report: {}	Rapor: {}
 Reports	Raporlar
 Represented by	Temsilci
 Required	Gerekli
+Required illuminance	Gerekli aydınlık şiddeti
+Required uniformity	Gerekli düzgünlük
 Reserve	Yedek
 Resistor	Direnç
 Resolution	Çözünürlük
@@ -645,6 +685,8 @@ Right	Sağ
 Right side	Sağ taraf
 Role	Rol
 Roof	Üst
+Room	Oda
+Room (location, e.g. +ROOM1); without: every room	Oda (konum, örn. +ROOM1); verilmezse: her oda
 Rooms	Odalar
 Rotation	Dönüş
 Round	Yuvarlak
@@ -707,10 +749,12 @@ Single-line diagram	Tek hat şeması
 Site	Arsa
 Site plan	Vaziyet planı
 Size	Boyut
+Smallest illuminance	En küçük aydınlık şiddeti
 Socket side	Soket tarafı
 Solenoid not linked	Solenoid ilişkilendirilmemiş
 Sort by	Sıralama ölçütü
 Source	Kaynak
+Stairs	Merdivenler
 Stand-offs	Mesafe parçaları
 Standard	Standart
 Standards	Standartlar
@@ -719,6 +763,7 @@ Start page	Başlangıç sayfası
 Started	Başladı
 State	Durum
 Status	Durum
+Step {} of the batch ({}) failed, the batch was taken back: {}	Toplu işin {}. adımı ({}) başarısız oldu, toplu iş geri alındı: {}
 Stop	Dur
 String	Dizi
 Strip	Klemens dizisi
@@ -740,6 +785,8 @@ T-junction	T parçası
 Table of contents	İçindekiler
 Tables	Tablolar
 Tag	Etiket
+Target	Hedef
+Task area	Görev alanı
 Technical data	Teknik veriler
 Temperature-rise verification (IEC 61439-1)	Sıcaklık artışı doğrulaması (IEC 61439-1)
 Terminal	Klemens
@@ -757,18 +804,27 @@ Text	Metin
 Text to find	Aranacak metin
 Texts	Metinler
 The PLC plugin is switched off	PLC eklentisi kapalı
+The change could not be made an undo step and was not made	Değişiklik bir geri alma adımı yapılamadı ve uygulanmadı
 The doors shown closed (otherwise they are left out and the inside shows)	Kapılar kapalı gösterilir (aksi halde çıkarılır ve iç kısım görünür)
 The freestanding PV array {} stands outside the plot boundary	Arazi tipi PV dizisi {} arsa sınırının dışında duruyor
+The glare is rated at assumed seats: on a grid, seated, looking along both axes of the room	Kamaşma varsayılan oturma yerlerinde değerlendirilir: ızgara üzerinde, oturarak, odanın her iki ekseni boyunca bakarak
+The glare rating UGR {} is above its limit of {}	Kamaşma değerlendirmesi UGR {}, {} sınırının üzerinde
 The identifier must not be empty	Tanımlayıcı boş olamaz
 The long side of the modules along the rows	Modüllerin uzun kenarı sıralar boyunca
 The macro needs a name	Makronun bir ada ihtiyacı var
+The month is 1 to 12 and the day one of that month	Ay 1 ila 12'dir ve gün o ayın bir günüdür
 The overall width and height dimensioned (the depth in a top view; not in an isometric view)	Toplam genişlik ve yükseklik ölçülendirilir (üstten görünüşte derinlik; izometrik görünüşte değil)
 The plugin Project management is switched off	Proje yönetimi eklentisi kapalı
 The plugin Sheets is switched off	Paftalar eklentisi kapalı
+The plugin of the lighting calculation is switched off	Aydınlatma hesaplamasının eklentisi kapalı
 The project changed: the simulation starts at rest again	Proje değişti: simülasyon yeniden durağan durumda başlıyor
 The project has no circuits fed from the mains	Projede şebekeden beslenen devre yok
 The project name is empty	Proje adı boş
 The reference drawing {} has no linked file	{} referans çiziminin ilişkilendirilmiş dosyası yok
+The reference point of the plot has no latitude and longitude: the sun cannot be placed	Arsanın referans noktasının enlemi ve boylamı yok: güneş konumlandırılamaz
+The required values are not reached	Gerekli değerlere ulaşılmadı
+The required values are reached	Gerekli değerlere ulaşıldı
+The scheme names columns the report does not have: {}	Düzen, raporda olmayan sütunları adlandırıyor: {}
 The scheme needs a name	Şema için bir ad gerekli
 The sign-in was cancelled	Oturum açma iptal edildi
 The template has no parameter {}	Şablonda {} parametresi yok
@@ -783,13 +839,17 @@ To check	Kontrol edilecek
 Tools	Takımlar
 Top	Üst
 Total	Genel toplam
+Total weight	Toplam ağırlık
 Transformer	Transformatör
 Tutorial	Eğitim
 Type	Tip
 Type number	Tip numarası
+UGR	UGR
+UGR {}	UGR {}
 Underline	Altı çizili
 Undo	Geri al
 Unexpected argument: {}	Beklenmeyen bağımsız değişken: {}
+Uniformity	Düzgünlük
 Unit	Birim
 Unknown column: {}	Bilinmeyen sütun: {}
 Unknown command: {}	Bilinmeyen komut: {}
@@ -802,6 +862,7 @@ Unknown format: {}	Bilinmeyen biçim: {}
 Unknown function definition: {}	Bilinmeyen fonksiyon tanımı: {}
 Unknown kind of library item: {} (kinds: {})	Bilinmeyen kütüphane öğesi türü: {} (türler: {})
 Unknown language: {}	Bilinmeyen dil: {}
+Unknown macro box	Bilinmeyen makro kutusu
 Unknown node: {}	Bilinmeyen düğüm: {}
 Unknown option {}	Bilinmeyen seçenek {}
 Unknown parameter: {}	Bilinmeyen parametre: {}
@@ -817,6 +878,7 @@ Unknown symbol {}	Bilinmeyen sembol {}
 Unknown symbol: {}	Bilinmeyen sembol: {}
 Update	Güncelle
 Uploading {}…	{} karşıya yükleniyor…
+Use	Kullanım
 User	Kullanıcı
 User name	Kullanıcı adı
 Users	Kullanıcılar
@@ -832,20 +894,24 @@ Voltage (V)	Gerilim (V)
 Voltage drop	Gerilim düşümü
 Voltage drop (%)	Gerilim düşümü (%)
 Wall	Duvar
+Wall zone	Duvar bölgesi
 Warning	Uyarı
 Warnings	Uyarılar
+Weather file (EPW)	Hava durumu dosyası (EPW)
 Weight	Ağırlık
 Width	Genişlik
 Width and height must be greater than 0	Genişlik ve yükseklik 0'dan büyük olmalıdır
-Width in mm	mm cinsinden genişlik
 Window	Pencere
 Wire	Tel
+Wire colour code {} is used {} times (wires, potentials, wire default)	{} tel renk kodu {} kez kullanılıyor (teller, potansiyeller, varsayılan)
 Wire colours	Tel renkleri
 Wire number	Tel numarası
 Wire numbering	Tel numaralandırma
 Wired	Kablolandı
 Wires	Teller
 Wiring	Kablolama
+Work that is dangerous in the dark is done there: the area keeps a tenth of its illuminance, at least 15 lx, in emergency operation	Orada karanlıkta tehlikeli olan bir iş yapılır: alan acil durum işletiminde aydınlık şiddetinin onda birini, en az 15 lx'i korur
+Working plane	Çalışma düzlemi
 X position in mm (window macros)	mm cinsinden X konumu (pencere makroları)
 Y position in mm, downwards (window macros)	mm cinsinden Y konumu, aşağı doğru (pencere makroları)
 Yes	Evet
@@ -875,6 +941,7 @@ the disk is full	disk dolu
 the file exists already	dosya zaten var
 this is a folder	bu bir klasör
 yes	evet
+{} %	{} %
 {} ({})	{} ({})
 {} already has a mounting plane {}	{} içinde zaten bir {} montaj düzlemi var
 {} cannot be operated by hand	{} elle kumanda edilemez
@@ -885,12 +952,16 @@ yes	evet
 {} is missing at this revision	{} bu revizyonda yok
 {} is not a PNG or JPEG image	{} bir PNG veya JPEG görüntüsü değil
 {} is not defined	{} tanımlı değil
+{} lx	{} lx
+{} lx, uniformity {}	{} lx, düzgünlük {}
 {} mm	{} mm
 {} must not be negative	{} negatif olamaz
 {} parts	{} parça
 {} symbols	{} sembol
 {} users	{} kullanıcı
 {} wires	{} tel
+{} × {} × {} mm	{} × {} × {} mm
 {}, together with the wire to {}	{}, {} yönündeki telle birlikte
+{}: {}	{}: {}
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {} zemine konmaz, zemine konan bir parça seçin
 ➕ Add accessory	➕ Aksesuar ekle

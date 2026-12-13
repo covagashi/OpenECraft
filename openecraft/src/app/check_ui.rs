@@ -45,6 +45,40 @@ impl App {
                 export = ui.add_enabled_ui(!self.session.issues_outdated(), |ui| icons::button(ui, Icon::Download, tr("Export the messages as CSV"))).inner.on_disabled_hover_text(tr("The messages are those of an earlier state: check the project again before exporting them")).clicked();
             });
         }
+        // A run of a part of the project (roadmap F15.3): after the checks were cancelled or while they run, the
+        // messages of the part are found in the project as it is now, the others stay as they were.
+        let mut scoped = None;
+        {
+            let (page, selection) = (self.session.page, &self.editor.selection);
+            let can = self.session.can_check_scoped();
+            let why = tr("Only while the messages are of an earlier state and the project as it is now is analysed");
+            ui.menu_button(tr("Check part of the project"), |ui| {
+                let run = |scope| openecraft_api::CheckRun { scope, ..Default::default() };
+                if ui.add_enabled(can, egui::Button::new(tr("Check this page"))).on_disabled_hover_text(why).clicked() {
+                    scoped = Some(run(openecraft_api::RunScope::Pages(vec![page])));
+                }
+                let picked = ui.add_enabled(can && !selection.is_empty(), egui::Button::new(tr("Check the selection")));
+                let picked = if can { picked.on_disabled_hover_text(tr("Select objects on the page first")) } else { picked.on_disabled_hover_text(why) };
+                if picked.clicked() {
+                    scoped = Some(run(openecraft_api::RunScope::Items(selection.iter().map(|id| (page, *id)).collect())));
+                }
+                let accepted = ui.add_enabled(can, egui::Button::new(tr("Check only the accepted messages")));
+                if accepted.on_hover_text(tr("Accepted messages that are no longer found disappear; the other messages stay as they are")).on_disabled_hover_text(why).clicked() {
+                    scoped = Some(openecraft_api::CheckRun { completed_only: true, ..Default::default() });
+                }
+                if ui.button(tr("Check the entire project")).clicked() {
+                    scoped = Some(run(openecraft_api::RunScope::Project));
+                }
+            });
+        }
+        match scoped {
+            // The whole project is checked beside the window, like "Check again".
+            Some(run) if run.scope == openecraft_api::RunScope::Project && !run.completed_only => self.session.plugins_changed(),
+            Some(run) => {
+                self.session.check_scoped(&self.plugins, &run);
+            }
+            None => {}
+        }
         if settings {
             self.check_ui.show_settings = true;
         }

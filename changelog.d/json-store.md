@@ -1,1 +1,0 @@
-- **Git files in a new project folder:** a new project folder `Name.oecproj` gets a `.gitignore` that leaves out `/journal/`, `/.cache/`, `/.session/`, `/.save/`, `.lock`, `*.tmp`, `/output/` and `/backup.oecz` (`history/` is committed) and a `.gitattributes` that keeps the line ends of `history/` and of `*.jsonl` files unchanged.

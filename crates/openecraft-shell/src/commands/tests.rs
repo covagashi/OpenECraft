@@ -152,3 +152,14 @@ fn synchronize_library_is_a_dialog_beside_the_library_items() {
     assert_eq!(ribbon::places(Cmd::SyncLibrary), vec!["master_data/library".to_string()]);
     assert!(ribbon::places(Cmd::LibraryItems).contains(&"master_data/library".to_string()));
 }
+
+#[test]
+fn former_ids_still_name_their_command() {
+    assert_eq!(by_id("save_workspace").map(|d| d.cmd), Some(Cmd::SaveWorkspace));
+    assert_eq!(by_id("saved_workspaces").map(|d| d.cmd), Some(Cmd::SavedWorkspaces));
+    assert_eq!(def(Cmd::SaveWorkspace).id, "workspace_save");
+    assert_eq!(def(Cmd::SavedWorkspaces).id, "workspace_open");
+    for (former, _) in FORMER_IDS {
+        assert!(ALL.iter().all(|d| d.id != *former), "{former} is the id of a command");
+    }
+}

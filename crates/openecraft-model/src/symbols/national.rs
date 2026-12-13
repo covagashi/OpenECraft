@@ -6,8 +6,15 @@
 //! `SB`, `HL` …) and JIS C 0401 (`MC`, `MCCB`, `PBS`, `PL`, `THR` …). The GOST set
 //! uses the same graphics; the proportions of the ESKD drawings (GOST 2.755, 2.756)
 //! are not reproduced.
+//!
+//! The Swiss set (`CH`) keeps the IEC device letters and differs only in the drawing of
+//! its terminals: a square outline of the same size instead of the circle of the IEC
+//! terminal, as Swiss distribution-board documentation draws them; pins, bridges, fields
+//! and numbering are those of the IEC terminal. Which item of a standard defines the
+//! square outline is not confirmed (`docs/architecture/standards.md`).
 
-use super::{Category, SymbolDef};
+use super::{Category, Prim, SymbolDef};
+use crate::geom::{p, P};
 
 /// (key, IEC symbol it is drawn like, device letter, name)
 type Entry = (&'static str, &'static str, &'static str, &'static str);
@@ -99,17 +106,67 @@ pub const JIS: &[Entry] = &[
     ("jis_term", "term", "TB", "Terminal block TB (JIS)"),
 ];
 
-/// Adds the national sets, drawn like the IEC symbols already in `v`.
+/// The Swiss set: the IEC terminals with a square outline.
+pub const CH: &[Entry] = &[
+    ("ch_term", "term", "X", "Terminal, square (CH)"),
+    ("ch_term_pe", "term_pe", "X", "PE terminal, square (CH)"),
+    ("ch_term_n", "term_n", "X", "N terminal, square (CH)"),
+    ("ch_term_4", "term_4", "X", "Terminal with four connection points, square (CH)"),
+];
+
+/// Adds the national sets, drawn like the IEC symbols already in `v` (the Swiss set
+/// with square terminals).
 pub(super) fn add(v: &mut Vec<SymbolDef>) {
-    for (category, entries) in [(Category::Gb, GB), (Category::Gost, GOST), (Category::Jis, JIS)] {
+    for (category, entries) in [(Category::Gb, GB), (Category::Gost, GOST), (Category::Jis, JIS), (Category::Ch, CH)] {
         for &(key, iec, letter, name) in entries {
             let Some(base) = v.iter().find(|d| d.key == iec) else { continue };
-            v.push(SymbolDef { key, name, category, letter, ..base.clone() });
+            let prims = if category == Category::Ch { squared(&base.prims) } else { base.prims.clone() };
+            v.push(SymbolDef { key, name, category, letter, prims, ..base.clone() });
         }
     }
 }
 
+/// The primitives of a terminal with its circle drawn as a square of the same size: the
+/// circle's side lengths are its diameter, and a line from outside that ended on the circle
+/// is cut at the square (the strokes of the PE terminal), so nothing reaches into it.
+fn squared(prims: &[Prim]) -> Vec<Prim> {
+    let Some((c, r)) = prims.iter().find_map(|q| match q {
+        Prim::Circle { c, r, fill: false, color: None } => Some((*c, *r)),
+        _ => None,
+    }) else {
+        return prims.to_vec();
+    };
+    let inside = |q: P| (q.x - c.x).abs() < r - 1e-4 && (q.y - c.y).abs() < r - 1e-4;
+    // The point where the segment from `out` to `inn` enters the square.
+    let enter = |out: P, inn: P| {
+        let (dx, dy) = (inn.x - out.x, inn.y - out.y);
+        let mut t: f32 = 0.0;
+        for (o, d, lo, hi) in [(out.x, dx, c.x - r, c.x + r), (out.y, dy, c.y - r, c.y + r)] {
+            if d.abs() > 1e-6 {
+                let edge = if o < lo { lo } else if o > hi { hi } else { continue };
+                t = t.max((edge - o) / d);
+            }
+        }
+        p(out.x + dx * t, out.y + dy * t)
+    };
+    prims
+        .iter()
+        .map(|q| match q {
+            Prim::Circle { c: cc, r: rr, fill: false, color: None } if (*cc, *rr) == (c, r) => Prim::Poly {
+                pts: vec![p(c.x - r, c.y - r), p(c.x + r, c.y - r), p(c.x + r, c.y + r), p(c.x - r, c.y + r)],
+                closed: true,
+                fill: false,
+            },
+            Prim::Line { a, b, dashed } if inside(*a) != inside(*b) => {
+                let (a, b) = if inside(*b) { (*a, enter(*a, *b)) } else { (enter(*b, *a), *b) };
+                Prim::Line { a, b, dashed: *dashed }
+            }
+            other => other.clone(),
+        })
+        .collect()
+}
+
 /// The IEC symbol a symbol of a national set is drawn like.
 pub fn iec_equivalent(key: &str) -> Option<&'static str> {
-    [GB, GOST, JIS].into_iter().flatten().find(|e| e.0 == key).map(|e| e.1)
+    [GB, GOST, JIS, CH].into_iter().flatten().find(|e| e.0 == key).map(|e| e.1)
 }

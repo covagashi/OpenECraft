@@ -5,24 +5,31 @@ Roadmap item [2.3](../phase-2-object-model.md#2-3). Depends on 0.2 ([ADR 0002](.
 [operations.md](../../architecture/operations.md), [ids-and-names.md](../../architecture/ids-and-names.md),
 [object-model.md](../../architecture/object-model.md). Not repeated here.
 
-**State 2026-12-03.** `Op::Legacy` is gone (PR 16, `da7c3509`): `engine::diff` turns every step into typed operations,
-objects by ID, and `Ctx::edit` runs the core helpers that still take `&mut Project` on a copy and records what they
-changed as typed operations; it refuses a change that would set pages, device rows or parts whole (ids that repeat).
-What remains of the last PR follows [D-R3](../decisions.md#d-r3): the writes of `legacy_writes.txt` that bypass an
-engine step become explicit edits, helpers inside `Ctx::edit` are not bypasses, and the ratchet is frozen. Questions
-2 and 4 below are answered by that; a project with repeated ids is refused at load (with repair) or tested to edit
-through `Ctx::edit`, a test still to be added. Since 2026-12-05 the write
-guard counts only real bypasses, writes to the open project outside an engine step that are
-found only by comparing the whole project: `legacy_mut()`, `Session::edit` and `edit_in_next_revision`,
-`plugins_and_project()` of the command line, commands without a context body (`Spec` entries, `Registry::command`,
-external plugins) and the comparisons themselves (`track`, `track_as`, `amend`); `&mut Project` parameters are
-plumbing and no longer counted. Since 2026-12-06 the built-in commands that only read take the project from their
-context (`ctx.project()`, `&Project`) in all areas but those open pull requests change (field, harnesses, panel, grid,
-management, properties, drawing, simulation, terminals). 519 real bypasses in 93 files are left (582 in 115 files
-before that, 1,266 sites in 252 files at first): 380 in the editor (`openecraft/src`, mostly `legacy_mut()` and
-`Session::edit`; the canvas is written through them), 76 in the built-in plugins (commands without a context body),
-48 in the command line, 9 in the session, 3 in the host and external plugins, 2 in the website, 1 in core
-(`History::track`).
+**State 2026-12-12: done.** The last PR removed `Prj::legacy_mut`, `History::track`, `track_as` and `amend`, the
+allowlist `legacy_writes.txt` and `Session::edit_in_next_revision` (no front end used it; released pages take their
+next revision inside a command, `Plugins::run_txn`). The write guard (`no_write_bypasses_an_operation` in
+`openecraft/src/conventions/tests.rs`) fails any real bypass; `Ctx::edit` is none ([D-R3](../decisions.md#d-r3)). Every
+remaining writer of derived state is placed (the "Hidden derived state" risk below):
+
+- `Project::normalize` and the working copy of a project folder (`Project::work_here`) run on the project before
+  `History::new` / `History::replace`, so they are no step and undo never reaches before them.
+- A project that becomes a working copy later (`Session::work_on_copy`, after a save into a folder) takes its client
+  number through `History::rebase`: the committed project and every undo step take it too.
+- The fixups of a commit (device ids, library ids, structure boxes, cable glands) run on the project after the ops and
+  join their transaction (`History::track_ops`, `Engine::apply_over`): undo takes them back with the edit.
+- The pages of report blocks that follow the project are typed ops: joined to the step that moved their rows
+  (`History::join_last`) when nothing is pending, else kept open for the next commit.
+- An open edit that a rebase lands under (changes of others, `Session::sync` and `take_over`) is made again of the
+  ops between the new committed project and the project, so it still fits. Ops that still do not fit at a commit (a
+  value that is not equal to itself, a NaN, makes every op on it stale) are not compared whole any more: the change
+  and its fixups are taken back and the user is told, as on the command line. An object holding a NaN therefore
+  cannot be edited until the value is a number again; project files cannot hold one (JSON has no NaN).
+
+Tests set up a project before the session is made, write through ops, or use `Prj::test_edit()` and `Session::edit`
+(feature `test-support` of `openecraft-session`, module `session/test_support.rs`, enabled only by dev-dependencies): a guard that records what it
+changed as typed ops (`engine::diff` against a copy), the `Ctx::edit` pattern. The tests of `History` make their steps
+with the ops of `engine::diff`. The external plugin protocol is unchanged: a returned project is diffed into one
+transaction (`Plugins::run_txn`).
 
 ## Goal and done-when
 

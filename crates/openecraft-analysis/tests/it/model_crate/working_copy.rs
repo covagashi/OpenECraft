@@ -161,7 +161,7 @@ fn no_id_is_reused_after_a_branch_switch_or_an_undo() {
     // Undo takes an object away, not its id.
     let mut history = History::new(&on_b);
     let undone = add(&mut on_b, "C", 0)[0];
-    history.track(&on_b, true);
+    super::commit(&mut history, &on_b);
     history.undo(&mut on_b);
     assert!(!on_b.object_ids().contains(&undone));
     assert_eq!(on_b.new_id(), undone + 1);
@@ -574,7 +574,7 @@ fn a_resolve_undone_is_found_and_resolved_again_under_the_same_number() {
     add(&mut b, "B", 1);
     let mut history = History::new(&a);
     let first = resolve(&mut a, &b, Some(&base), &computer(1)).unwrap().unwrap();
-    history.track(&a, true);
+    super::commit(&mut history, &a);
     history.undo(&mut a);
     // The old ids and the registration of the number given up are back.
     assert!(a.object_ids().iter().any(|id| openecraft_core::objectid::client_of(*id) == number));

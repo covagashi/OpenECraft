@@ -4,7 +4,7 @@
 //! order and vocabulary; the groups hold the commands of `crate::commands`.
 
 use crate::commands::{self, Cmd};
-use openecraft_i18n::tr_const;
+use openecraft_i18n::{tr, tr_const};
 use serde::{Deserialize, Serialize};
 
 /// Storage key of the ribbon customisation.
@@ -29,6 +29,8 @@ pub enum TabId {
     Wiring,
     /// Context tab of the simulation.
     Simulation,
+    /// Context tab of the lighting calculation.
+    Lighting,
 }
 
 /// An entry of a group.
@@ -93,9 +95,9 @@ pub static TABS: &[Tab] = &[
             g(
                 "page",
                 tr_const!("Page"),
-                &[L(C::NewSchematicPage), S(C::NewPage), S(C::NewSubPage), S(C::NewSection), S(C::PageProperties), S(C::RenumberPages), S(C::SortPages), S(C::DeletePage), S(C::MovePageUp), S(C::MovePageDown)],
+                &[L(C::NewSchematicPage), S(C::NewPage), S(C::NewSubPage), S(C::NewSection), S(C::PageProperties), S(C::RenumberPages), S(C::SortPages), S(C::DuplicatePage), S(C::CopyPages), S(C::PastePages), S(C::DeletePage), S(C::MovePageUp), S(C::MovePageDown)],
             ),
-            g("edit", tr_const!("Edit"), &[L(C::SelectTool), S(C::Undo), S(C::Redo), S(C::Delete), S(C::DeleteCompletely), S(C::Rotate), S(C::Mirror), S(C::Align), S(C::Distribute), S(C::MoveBy)]),
+            g("edit", tr_const!("Edit"), &[L(C::SelectTool), S(C::Undo), S(C::Redo), S(C::Delete), S(C::DeleteCompletely), S(C::Rotate), S(C::Mirror), S(C::BringToFront), S(C::SendToBack), S(C::Align), S(C::Distribute), S(C::MoveBy)]),
             g("find", tr_const!("Find"), &[L(C::Find), S(C::CommandSearch), S(C::CommandLine), S(C::SelectAll)]),
             g("navigators", tr_const!("Navigators"), &[S(C::PagesPane), S(C::DevicesPane), S(C::MessagesPane)]),
         ],
@@ -184,7 +186,7 @@ pub static TABS: &[Tab] = &[
         context: false,
         groups: &[
             g("navigators", tr_const!("Navigators"), &[S(C::DevicesPane), S(C::StripsPane), S(C::PlcPane)]),
-            g("numbering", tr_const!("Numbering"), &[L(C::DeviceNumbering), S(C::RenameDevice)]),
+            g("numbering", tr_const!("Numbering"), &[L(C::DeviceNumbering), S(C::DeviceTags), S(C::RenameDevice)]),
             g("terminals", tr_const!("Terminals"), &[L(C::TerminalStrips), S(C::NewTerminalStrip)]),
             g("plugs", tr_const!("Plugs"), &[L(C::Plugs)]),
             g("plc", tr_const!("PLC"), &[L(C::PlcOverview), S(C::PlcHardware)]),
@@ -203,8 +205,9 @@ pub static TABS: &[Tab] = &[
         groups: &[
             g("navigators", tr_const!("Navigators"), &[S(C::ConnectionsPane), S(C::CablesPane)]),
             g("numbering", tr_const!("Numbering"), &[L(C::WireNumbering)]),
+            g("ends", tr_const!("Source and target"), &[L(C::ExchangeConnectionEnds)]),
             g("cables", tr_const!("Cables"), &[L(C::CableEditor), S(C::RenameCable), S(C::AlignCoreLabels)]),
-            g("potentials", tr_const!("Potentials"), &[L(C::Potentials)]),
+            g("potentials", tr_const!("Potentials"), &[L(C::Potentials), L(C::ConnectionClasses)]),
             g("harnesses", tr_const!("Harnesses"), &[L(C::Harnesses)]),
             g("field", tr_const!("Field wiring"), &[L(C::FieldWiring)]),
             g("marking", tr_const!("Marking"), &[L(C::Marking)]),
@@ -242,6 +245,7 @@ pub static TABS: &[Tab] = &[
         groups: &[
             g("calculations", tr_const!("Calculations"), &[L(C::Electrical), L(C::Inspection)]),
             g("simulation", tr_const!("Simulation"), &[L(C::WorkspaceSimulation)]),
+            g("lighting", tr_const!("Lighting"), &[L(C::WorkspaceLighting)]),
             g("fluid", tr_const!("Fluid and process"), &[L(C::Process)]),
             g("integration", tr_const!("Integration"), &[L(C::Integration)]),
             g("collaboration", tr_const!("Collaboration"), &[L(C::ProjectServer), S(C::Vault), S(C::CheckInVault)]),
@@ -326,6 +330,25 @@ pub static TABS: &[Tab] = &[
             g("run", tr_const!("Run"), &[L(C::SimulationRun), S(C::SimulationPause), S(C::SimulationStep), S(C::SimulationReset), S(C::SimulationSpeed)]),
             g("panes", tr_const!("Panes"), &[S(C::SimulationPane), S(C::SimulationTiming), S(C::SimulationPlc)]),
             g("output", tr_const!("Export"), &[L(C::SimulationExport)]),
+        ],
+    },
+    Tab {
+        id: TabId::Lighting,
+        key: "lighting",
+        title: tr_const!("Lighting"),
+        // L is the layout space.
+        key_tip: 'U',
+        context: true,
+        groups: &[
+            g("calculation", tr_const!("Calculation"), &[L(C::LightingCalculate)]),
+            g("luminaires", tr_const!("Luminaires"), &[L(C::LightingArrange)]),
+            g("furniture", tr_const!("Furniture"), &[L(C::LightingFurniture), L(C::LightingTaskArea), L(C::LightingObserver)]),
+            g("emergency", tr_const!("Emergency lighting"), &[L(C::LightingEscapeRoute), L(C::LightingEmergency)]),
+            g("daylight", tr_const!("Daylight"), &[L(C::LightingDaylight), L(C::LightingWithDaylight), L(C::LightingMoment), S(C::LightingMomentSet), S(C::LightingBlinds)]),
+            g("year", tr_const!("Year"), &[L(C::LightingAutonomy), L(C::LightingSunHours), S(C::LightingWeather), S(C::LightingYear)]),
+            g("view", tr_const!("View"), &[L(C::LightingLevel), S(C::LightingFit), S(C::Lighting3d)]),
+            g("show", tr_const!("Show"), &[S(C::LightingColours), S(C::LightingIsolines), S(C::LightingValues), S(C::LightingGlare)]).icon(openecraft_ui::icons::Icon::Eye),
+            g("panes", tr_const!("Panes"), &[S(C::LightingView), S(C::LightingPane), S(C::LightingResults)]),
         ],
     },
 ];
@@ -453,11 +476,11 @@ impl Page {
             Page::Start => &[C::NewProject, C::ProjectWizard, C::Open, C::OpenDemo, C::NewFromTemplateFile, C::OpenExample, C::StartPage],
             Page::New => &[C::NewProject, C::ProjectWizard, C::NewFromTemplateFile, C::OpenDemo, C::OpenExample],
             Page::Open => &[C::Open, C::OpenInNewWindow, C::ProjectServer, C::Vault, C::ProjectManagement],
-            Page::Import => &[C::ImportProject, C::ImportInto, C::ImportDrawing, C::ImportKicadBoard, C::NewDocumentPage, C::ImportSettings, C::ImportPlotStyles, C::ImportParts, C::ImportMacros, C::ImportSymbols, C::ImportPageTemplates],
-            Page::Export => &[C::ExportSettings, C::PdfInLanguage, C::CheckInVault],
+            Page::Import => &[C::ImportProject, C::ImportInto, C::ImportDrawing, C::ImportKicadBoard, C::NewDocumentPage, C::ImportSettings, C::ImportPlotStyles, C::ImportParts, C::ImportMacros, C::ImportSymbols, C::ImportPageTemplates, C::ImportWorkspaces],
+            Page::Export => &[C::ExportSettings, C::PdfInLanguage, C::CheckInVault, C::ExportWorkspaces],
             Page::Print => &[C::PrintAll, C::PrintPage],
             Page::Info => &[C::ProjectProperties, C::ProjectMaintenance, C::ProjectManagement, C::MessagesPane, C::Revisions, C::NewProjectId],
-            Page::Help => &[C::Help, C::Tutorial, C::Shortcuts, C::CommandSearch, C::CustomizeRibbon, C::About, C::VersionHistory, C::Legal, C::ReportBug, C::CheckForUpdates, C::InstallUpdate, C::DownloadUpdate, C::SkipUpdate, C::PostponeUpdate],
+            Page::Help => &[C::Help, C::Tutorial, C::Shortcuts, C::CommandSearch, C::CustomizeRibbon, C::ManageWorkspaces, C::About, C::VersionHistory, C::Legal, C::ReportBug, C::CheckForUpdates, C::InstallUpdate, C::DownloadUpdate, C::SkipUpdate, C::PostponeUpdate],
         }
     }
 
@@ -521,6 +544,34 @@ pub fn key_tips(titles: &[String], taken: &[char]) -> Vec<char> {
     out
 }
 
+/// The entries of the backstage's left column that can be chosen: all but the separators.
+pub fn backstage_entries() -> Vec<Entry> {
+    BACKSTAGE.iter().copied().filter(|e| *e != Entry::Separator).collect()
+}
+
+/// The access characters of [`backstage_entries`], from their titles in the language
+/// of the UI: unique, and the same while the language stays (the title of Save, which
+/// names where the project goes, does not change them).
+pub fn backstage_keys() -> Vec<char> {
+    let titles: Vec<String> = backstage_entries()
+        .iter()
+        .map(|e| match e {
+            Entry::Page(p) => tr(p.title()).to_string(),
+            Entry::Command(c) => tr(commands::def(*c).title).to_string(),
+            Entry::Separator => String::new(),
+        })
+        .collect();
+    key_tips(&titles, &[])
+}
+
+/// The entry of the backstage Up (`step` -1) or Down (+1) highlights from `from` (the
+/// entry of the page shown when none is highlighted), skipping the disabled ones and
+/// going round at the ends; `None` while all are disabled.
+pub fn backstage_step(enabled: &[bool], from: usize, step: i32) -> Option<usize> {
+    let n = enabled.len() as i32;
+    (1..=n).map(|k| (from as i32 + step.signum() * k).rem_euclid(n) as usize).find(|&i| enabled[i])
+}
+
 // ------------------------------------------------------------------ customisation
 
 /// The user's changes of the ribbon: hidden groups and own groups of commands.
@@ -574,7 +625,8 @@ impl Custom {
         let mut c: Custom = serde_json::from_str(text).map_err(|e| e.to_string())?;
         c.groups.retain(|g| TABS.iter().any(|t| t.key == g.tab));
         for g in &mut c.groups {
-            g.commands.retain(|id| commands::by_id(id).is_some());
+            // A former id of a command is kept under its current one.
+            g.commands = g.commands.iter().filter_map(|id| commands::by_id(id)).map(|d| d.id.to_string()).collect();
         }
         c.hidden.retain(|h| TABS.iter().any(|t| t.groups.iter().any(|g| *h == format!("{}/{}", t.key, g.id))));
         Ok(c)

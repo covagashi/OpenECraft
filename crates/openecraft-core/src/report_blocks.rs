@@ -8,6 +8,8 @@ use crate::forms::{self, ReportForm};
 use crate::model::*;
 use crate::table::Table;
 use crate::analysis::Analysis;
+use crate::sections;
+use crate::model::structure::Aspect;
 use std::collections::VecDeque;
 pub use crate::model::report_blocks::{LineupBox, PageTable, ReportBlock, ReportPart};
 
@@ -17,12 +19,15 @@ pub const ROWS_PER_PAGE: usize = 40;
 pub const LINEUP_ROWS_PER_PAGE: usize = 24;
 
 pub fn column(table: &Table, name: &str) -> Option<usize> {
-    table.column(name)
+    forms::find_column(&table.headers, name)
 }
 
-/// The rows of a report filtered and sorted by a form (a sorted table loses its tree).
+/// The rows of a report filtered and sorted by a form (a sorted table loses its tree),
+/// without the report's own total rows ([`Table::sum_rows`]).
 pub fn scheme_table(table: &Table, form: Option<&ReportForm>) -> Table {
     let Some(form) = form else { return table.clone() };
+    // The report's own total rows give way to those of the form (`totals`).
+    let data = table.rows.len().saturating_sub(table.sum_rows);
     let filters: Vec<(usize, &forms::RowFilter)> = form.filters.iter().filter_map(|f| Some((column(table, &f.column)?, f))).collect();
     // (cells, jump target, depth)
     type Row = (Vec<String>, Option<(usize, u64)>, u8);
@@ -30,6 +35,7 @@ pub fn scheme_table(table: &Table, form: Option<&ReportForm>) -> Table {
         .rows
         .iter()
         .zip(&table.targets)
+        .take(data)
         .enumerate()
         .filter(|(_, (r, _))| filters.iter().all(|(c, f)| f.passes(r.get(*c).map(String::as_str).unwrap_or(""))))
         .map(|(i, (r, t))| (r.clone(), *t, table.depth.get(i).copied().unwrap_or(0)))
@@ -229,8 +235,8 @@ pub fn page_table(prj: &Project, an: &Analysis, page_i: usize) -> Option<PageTab
         return Some(frozen);
     }
     let form = forms::report_form(prj, kind, &part.scheme);
-    let table = an.report(prj, kind)?;
-    let table = view_table(&scheme_table(&table, form), &part.view);
+    let report = an.report(prj, kind)?;
+    let table = view_table(&scheme_table(&report, form), &part.view);
     let gc = group_column(&table, form);
     let in_group = |i: usize| {
         let g = table.rows[i].get(gc).map(String::as_str).unwrap_or("");
@@ -246,7 +252,7 @@ pub fn page_table(prj: &Project, an: &Analysis, page_i: usize) -> Option<PageTab
     let cols: Vec<usize> = if graphic || layout.is_some() {
         (0..table.headers.len()).collect()
     } else {
-        forms::report_columns(form, &table.headers).into_iter().filter(|&c| !part.view.hidden.iter().any(|h| crate::table::header_matches(&table.headers[c], h))).collect()
+        forms::report_columns(form, &table).into_iter().filter(|&c| !part.view.hidden.iter().any(|h| crate::table::header_matches(&table.headers[c], h))).collect()
     };
     let width = |c: usize| form.and_then(|f| forms::header_value(&f.widths, &table.headers[c])).copied().filter(|w| *w > 0.0).unwrap_or(table.widths[c]);
     let mut out_rows: Vec<Vec<String>> = shown.iter().map(|&i| cols.iter().map(|&c| table.rows[i].get(c).cloned().unwrap_or_default()).collect()).collect();
@@ -270,7 +276,7 @@ pub fn page_table(prj: &Project, an: &Analysis, page_i: usize) -> Option<PageTab
     let (cols, mut out_rows) = if graphic || layout.is_some() {
         (cols, out_rows)
     } else {
-        let named = |c: usize| form.is_some_and(|f| f.columns.iter().any(|n| crate::table::header_matches(&table.headers[c], n)));
+        let named = |c: usize| form.is_some_and(|f| f.columns.iter().any(|n| forms::find_column(&table.headers, n) == Some(c)));
         let keep: Vec<usize> = (0..cols.len()).filter(|&i| named(cols[i]) || !helper_columns(kind).iter().any(|h| *table.headers[cols[i]] == **h)).collect();
         // A jumper kind named by the form is shown in the language of the page.
         let kind_col = keep.iter().position(|&i| *table.headers[cols[i]] == *"Jumper kind");
@@ -330,13 +336,21 @@ pub fn page_table(prj: &Project, an: &Analysis, page_i: usize) -> Option<PageTab
     let lineup = if kind == ReportId::from(ReportKind::TerminalLineup) { lineup_boxes(&table, &shown) } else { Vec::new() };
     let table_form = form.filter(|_| !graphic && layout.is_none());
     let totals = match table_form {
-        Some(f) if !f.totals.is_empty() && more == 0 => total_row(&table, &rows, &cols, &f.totals),
+        Some(f) if more == 0 => total_row(&table, &rows, &cols, &form_totals(&report, f)),
         _ => Vec::new(),
     };
+    // No total row when no summed column is shown.
+    let totals = if totals.iter().any(|c| !c.is_empty()) { totals } else { Vec::new() };
     let align = table_form
         .filter(|f| !f.align.is_empty())
         .map(|f| cols.iter().map(|&c| forms::header_value(&f.align, &table.headers[c]).copied().unwrap_or(crate::symbols::Anchor::Left)).collect())
         .unwrap_or_default();
+    // The device tags of a table form link to their main functions.
+    let device_links: Vec<usize> = if !graphic && layout.is_none() {
+        table.device_link_columns.iter().filter_map(|dc| cols.iter().position(|c| c == dc)).collect()
+    } else {
+        Vec::new()
+    };
     Some(PageTable {
         title,
         // A column the graphic leaves out has no header either.
@@ -363,6 +377,8 @@ pub fn page_table(prj: &Project, an: &Analysis, page_i: usize) -> Option<PageTab
         jumper_numbers: !part.view.hide_jumper_numbers,
         link_column: table.tag_columns.iter().find_map(|tc| cols.iter().position(|&c| c == *tc)).filter(|_| !graphic),
         tag_pages: if graphic { tag_pages(prj, part.view.tag_parts.filter(|t| !t.is_all())) } else { Default::default() },
+        mains: if device_links.is_empty() { Default::default() } else { an.index.devices.iter().filter_map(|(tag, d)| d.mains.first().map(|l| (tag.clone(), (l.page, l.pos)))).collect() },
+        device_links,
     })
 }
 
@@ -398,29 +414,105 @@ pub fn cell_number(cell: &str) -> Option<(f64, &str)> {
 }
 
 /// Total row of the rows `rows` of `table` for the shown columns `cols`: the sums
-/// of the columns named in `summed` (with the unit of their first value), "Total"
-/// in the first column when it is not summed.
+/// of the columns named in `summed` with the unit of their values, values of different
+/// units (of [`Table::units`] too: currencies) apart and side by side, "Total" in the
+/// first column when it is not summed. A value not known (`?`, `2.5 + ?`) makes the sum
+/// `… + ?`.
 pub fn total_row(table: &Table, rows: &[usize], cols: &[usize], summed: &[String]) -> Vec<String> {
     let mut out: Vec<String> = cols
         .iter()
         .map(|&c| {
-            if !summed.iter().any(|s| crate::table::header_matches(&table.headers[c], s)) {
+            if !summed.iter().any(|s| forms::find_column(&table.headers, s) == Some(c)) {
                 return String::new();
             }
-            let values: Vec<(f64, &str)> = rows.iter().filter_map(|&i| cell_number(table.rows[i].get(c)?)).collect();
-            let sum: f64 = values.iter().map(|v| v.0).sum();
-            let unit = values.first().map(|v| v.1).unwrap_or("");
-            let mut s = format!("{:.3}", sum).trim_end_matches('0').trim_end_matches('.').to_string();
-            if s == "-0" {
-                s = "0".into();
+            let unit_column = table.units.iter().find(|u| u.0 == c).map(|u| u.1);
+            // (unit, sum, decimal places, a value, a value not known) in the order of the rows
+            let mut sums: Vec<(&str, f64, usize, bool, bool)> = Vec::new();
+            for &i in rows {
+                let Some(cell) = table.rows[i].get(c).map(|s| s.trim()) else { continue };
+                let (value, rest) = match cell_number(cell) {
+                    Some((n, rest)) => (Some((n, decimals(cell))), rest),
+                    None if cell == "?" => (None, ""),
+                    None => continue,
+                };
+                let unknown = rest.ends_with('?');
+                let own = rest.trim_end_matches('?').trim_end().trim_end_matches('+').trim_end();
+                let unit = match unit_column {
+                    Some(u) => table.rows[i].get(u).and_then(|cell| cell_number(cell)).and_then(|(_, rest)| rest.split_whitespace().last()).filter(|w| !w.starts_with('/')).unwrap_or(""),
+                    None => own,
+                };
+                let at = match sums.iter().position(|s| s.0 == unit) {
+                    Some(at) => at,
+                    None => {
+                        sums.push((unit, 0.0, 0, false, false));
+                        sums.len() - 1
+                    }
+                };
+                let s = &mut sums[at];
+                if let Some((n, places)) = value {
+                    s.1 += n;
+                    s.2 = s.2.max(places);
+                    s.3 = true;
+                }
+                s.4 |= unknown || value.is_none();
             }
-            if unit.is_empty() { s } else { format!("{s} {unit}") }
+            if sums.is_empty() {
+                return "0".into();
+            }
+            // Values not known without a unit beside values with one: their sums are not known.
+            let loose = sums.len() > 1 && sums.iter().any(|s| s.0.is_empty() && !s.3);
+            if loose {
+                sums.retain(|s| !s.0.is_empty() || s.3);
+                if let Some(last) = sums.last_mut() {
+                    last.4 = true;
+                }
+            }
+            let several = sums.len() > 1;
+            let texts: Vec<String> = sums
+                .into_iter()
+                .map(|(unit, sum, places, known, unknown)| {
+                    let mut s = if known || !unknown { format!("{sum:.places$}") } else { "?".into() };
+                    if s.starts_with('-') && s.chars().all(|c| matches!(c, '-' | '0' | '.')) {
+                        s.remove(0);
+                    }
+                    // A currency is named by the column of the unit price unless there are several.
+                    if !unit.is_empty() && (unit_column.is_none() || several) {
+                        s = format!("{s} {unit}");
+                    }
+                    if known && unknown { format!("{s} + ?") } else { s }
+                })
+                .collect();
+            texts.join(", ")
         })
         .collect();
     if out.iter().any(|c| !c.is_empty()) && out.first().is_some_and(String::is_empty) {
         out[0] = tr("Total").into();
     }
     out
+}
+
+/// The columns a form sums: those of its `totals` and, unless it hides them
+/// ([`ReportForm::hide_sums`]), those the report sums itself in its total rows
+/// ([`Table::sum_rows`]).
+pub fn form_totals(report: &Table, form: &ReportForm) -> Vec<String> {
+    let mut out = form.totals.clone();
+    if !form.hide_sums {
+        let sums = &report.rows[report.rows.len().saturating_sub(report.sum_rows)..];
+        for (c, header) in report.headers.iter().enumerate() {
+            let summed = sums.iter().any(|r| r.get(c).is_some_and(|v| v.trim() == "?" || cell_number(v).is_some()));
+            if summed && !out.iter().any(|t| forms::find_column(std::slice::from_ref(header), t).is_some()) {
+                out.push(header.to_string());
+            }
+        }
+    }
+    out
+}
+
+/// Decimal places of the leading number of a cell (at most 3).
+fn decimals(cell: &str) -> usize {
+    let digits = cell.trim().trim_start_matches(['-', '+']);
+    let number = &digits[..digits.find(|c: char| !(c.is_ascii_digit() || c == '.' || c == ',')).unwrap_or(digits.len())];
+    number.find(['.', ',']).map(|i| number.len() - i - 1).unwrap_or(0).min(3)
 }
 
 /// Drawing elements of the terminal line-up rows (all columns of the report).
@@ -484,11 +576,22 @@ fn take_pages(prj: &mut Project, mine: impl Fn(&Page) -> bool) -> Result<(usize,
     Ok((at, names))
 }
 
+/// The groups of the report of a block in the order of its rows (none: the report is
+/// not there).
+fn block_groups(prj: &Project, an: &Analysis, b: &ReportBlock) -> Vec<String> {
+    let Some(table) = an.report(prj, b.kind) else { return Vec::new() };
+    let form = forms::report_form(prj, b.kind, &b.scheme);
+    let table = scheme_table(&table, form);
+    groups(&table, group_column(&table, form))
+}
+
 /// Generates the pages of a report block: the pages it generated before stay where they
-/// are (also after the user moved them, e.g. into another section) with their names and
-/// views, pages no longer needed go, new ones come after the page before them in the
-/// block (of the same group first), with the view of a page of their group. Returns the
-/// number of pages.
+/// are in their section (also after the user moved them) with their names and views,
+/// pages no longer needed go, new ones come after the page before them in the block (of
+/// the same group first), with the view of a page of their group. The pages of a block
+/// are kept in one section: the block's [`ReportBlock::section`], else the section of
+/// its first page (a first page moved into another section takes the others with it).
+/// Returns the number of pages.
 pub fn generate(prj: &mut Project, an: &Analysis, block: usize) -> Result<usize, String> {
     let b = prj.report_blocks.get(block).cloned().ok_or_else(|| tr_fmt!("No report block {}", block + 1))?;
     let mine = |p: &Page| p.report.as_ref().is_some_and(|r| r.frozen.is_none() && r.block == b.name);
@@ -507,25 +610,37 @@ pub fn generate(prj: &mut Project, an: &Analysis, block: usize) -> Result<usize,
         Some(g) if !g.is_empty() => format!("{title} {g}"),
         _ => title.clone(),
     };
-    // Pages no longer wanted take the place of the wanted ones that have none (in order,
-    // keeping their names and places); the rest go.
     let key_of = |p: &Page| p.report.as_ref().map(|r| (r.group.clone(), r.first));
+    // The order of the pages in the block: by the groups of the report, then by row.
+    let order = if prj.pages.iter().any(mine) { block_groups(prj, an, &b) } else { Vec::new() };
+    let rank = |p: &Page| key_of(p).map(|(g, first)| (g.map_or(0, |g| order.iter().position(|o| *o == g).unwrap_or(order.len())), first));
+    let first_page = (0..prj.pages.len()).filter(|&i| mine(&prj.pages[i])).min_by_key(|&i| (rank(&prj.pages[i]), i));
+    let section = match sections::get(prj, b.section) {
+        Some(s) => Some(s.id),
+        None => first_page.map(|i| sections::of_page(prj, i)),
+    };
+    // Pages no longer wanted take the place of the wanted ones that have none (in the
+    // order of the block, those in its section first, keeping their names and places);
+    // the rest go.
     let have: Vec<(Option<String>, usize)> = prj.pages.iter().filter(|p| mine(p)).filter_map(key_of).collect();
     let mut missing = want.iter().filter(|w| !have.contains(w));
+    let mut spare: Vec<usize> = (0..prj.pages.len()).filter(|&i| mine(&prj.pages[i]) && !key_of(&prj.pages[i]).is_some_and(|k| want.contains(&k))).collect();
+    spare.sort_by_key(|&i| (section.is_some_and(|s| sections::of_page(prj, i) != s), rank(&prj.pages[i]), i));
     let mut gone = Vec::new();
-    for (i, p) in prj.pages.iter_mut().enumerate() {
-        if !mine(p) || key_of(p).is_some_and(|k| want.contains(&k)) {
-            continue;
-        }
-        match (missing.next(), p.report.as_mut()) {
-            (Some((group, first)), Some(r)) => {
-                r.group = group.clone();
-                r.first = *first;
+    for i in spare {
+        match missing.next() {
+            Some((group, first)) => {
+                let p = &mut prj.pages[i];
+                if let Some(r) = p.report.as_mut() {
+                    r.group = group.clone();
+                    r.first = *first;
+                }
                 p.description = describe(group);
             }
-            _ => gone.push(i),
+            None => gone.push(i),
         }
     }
+    gone.sort_unstable();
     for i in gone.into_iter().rev() {
         prj.pages.remove(i);
     }
@@ -534,13 +649,24 @@ pub fn generate(prj: &mut Project, an: &Analysis, block: usize) -> Result<usize,
         if find(prj, key).is_some() {
             continue;
         }
-        // After the page before it in the block, else where the block's pages were.
-        let at = want[..k].iter().rev().find_map(|w| find(prj, w)).map(|i| i + 1).unwrap_or(at_first.min(prj.pages.len()));
+        // After the page before it in the block, else where the block's pages were (at the
+        // end of the block's section when that is elsewhere).
+        let before = want[..k].iter().rev().find_map(|w| find(prj, w));
+        let at = match (before, section) {
+            (Some(i), _) => i + 1,
+            (None, Some(s)) if sections::section_at(prj, at_first.min(prj.pages.len())) != s => {
+                (0..prj.pages.len()).rev().find(|&i| sections::of_page(prj, i) == s).map_or(at_first.min(prj.pages.len()), |i| i + 1)
+            }
+            _ => at_first.min(prj.pages.len()),
+        };
         let view = prj.pages.iter().filter(|p| mine(p)).filter_map(|p| p.report.as_ref()).find(|r| r.group == key.0).map(|r| r.view.clone()).unwrap_or_else(|| b.view.clone());
         // A page after the first of the block is named after it: S3, S3.1, S3.2 …
         let name = match want[..k].iter().find_map(|w| find(prj, w)).map(|i| prj.pages[i].name.clone()) {
             Some(base) => (k..).map(|n| format!("{base}.{n}")).find(|n| !prj.pages.iter().any(|p| &p.name == n)).unwrap_or(base),
-            None => crate::ops::next_page_name(prj, at),
+            None => match section {
+                Some(s) => sections::next_page_name(prj, s),
+                None => crate::ops::next_page_name(prj, at),
+            },
         };
         let description = describe(&key.0);
         let id = prj.new_id();
@@ -548,7 +674,20 @@ pub fn generate(prj: &mut Project, an: &Analysis, block: usize) -> Result<usize,
         page.function = b.function.clone();
         page.location = b.location.clone();
         page.report = Some(ReportPart { block: b.name.clone(), scheme: b.scheme.clone(), group: key.0.clone(), first: key.1, view, groups: if b.per_group { String::new() } else { b.groups.clone() }, ..Default::default() });
-        crate::ops::insert_page(prj, at, page);
+        let i = crate::ops::insert_page(prj, at, page);
+        // The first page of the block in a section that has no pages yet.
+        if let Some(s) = section.filter(|&s| before.is_none() && sections::of_page(prj, i) != s) {
+            prj.pages[i].section = s;
+            sections::sort_pages(prj);
+        }
+    }
+    // Pages of the block in another section join it, after the page before them.
+    if let Some(s) = section {
+        for (k, key) in want.iter().enumerate() {
+            let Some(i) = find(prj, key).filter(|&i| sections::of_page(prj, i) != s) else { continue };
+            let before = want[..k].iter().rev().find_map(|w| find(prj, w)).filter(|&j| sections::of_page(prj, j) == s).map(|j| j + 1);
+            sections::move_page_to(prj, i, s, before).map_err(|e| tr(e).to_string())?;
+        }
     }
     // The kept pages take the block's scheme and groups.
     for r in prj.pages.iter_mut().filter_map(|p| p.report.as_mut()).filter(|r| r.frozen.is_none() && r.block == b.name) {
@@ -572,19 +711,33 @@ pub fn follow(prj: &mut Project, an: &Analysis) -> usize {
     let mut n = 0;
     for i in 0..prj.report_blocks.len() {
         let b = prj.report_blocks[i].clone();
-        if !b.auto || an.report(prj, b.kind).is_none() {
-            continue;
-        }
-        let want = block_pages(prj, an, &b);
-        let mut have: Vec<(Option<String>, usize)> = prj.pages.iter().filter_map(|p| p.report.as_ref()).filter(|r| r.frozen.is_none() && r.block == b.name).map(|r| (r.group.clone(), r.first)).collect();
-        let mut sorted = want.clone();
-        sorted.sort();
-        have.sort();
-        if sorted != have && generate(prj, an, i).is_ok() {
+        if !fits(prj, an, &b) && generate(prj, an, i).is_ok() {
             n += 1;
         }
     }
     n
+}
+
+/// [`follow`] would generate a block again: one that follows the project no longer fits its rows. It only reads the
+/// project, so that a caller copies the project for [`follow`] only when there is something to do.
+pub fn outdated(prj: &Project, an: &Analysis) -> bool {
+    if !prj.report_blocks.iter().any(|b| b.auto) {
+        return false;
+    }
+    tables_first(prj, an, |b| b.auto);
+    prj.report_blocks.iter().any(|b| !fits(prj, an, b))
+}
+
+/// Block `b` needs no new pages: it does not follow the project, its report is not there, or its pages fit its rows.
+fn fits(prj: &Project, an: &Analysis, b: &ReportBlock) -> bool {
+    if !b.auto || an.report(prj, b.kind).is_none() {
+        return true;
+    }
+    let mut want = block_pages(prj, an, b);
+    let mut have: Vec<(Option<String>, usize)> = prj.pages.iter().filter_map(|p| p.report.as_ref()).filter(|r| r.frozen.is_none() && r.block == b.name).map(|r| (r.group.clone(), r.first)).collect();
+    want.sort();
+    have.sort();
+    want == have
 }
 
 /// Makes the tables of the blocks `which` takes before the first block changes the pages: a table is of the
@@ -644,6 +797,7 @@ pub fn continue_page(prj: &mut Project, an: &Analysis, page_i: usize, per_group:
         groups,
         function: pg.function.clone(),
         location: pg.location.clone(),
+        section: 0,
         view: part.view.clone(),
         auto: true,
     };
@@ -706,6 +860,9 @@ pub fn output_to_project(src: &Project, an: &Analysis, pages: &[usize], target: 
         // The rows of another project lead nowhere here.
         table.targets.clear();
         table.links.clear();
+        table.device_links.clear();
+        table.mains.clear();
+        table.tag_pages.clear();
         table.continued = table.continued || table.more > 0;
         let sp = &src.pages[pi];
         let name = names.pop_front().unwrap_or_else(|| crate::ops::next_page_name(target, at + n));
@@ -727,6 +884,194 @@ pub fn output_to_file(src: &Project, an: &Analysis, pages: &[usize], target: &st
     let mut prj = Project::read_json(target)?;
     let n = output_to_project(src, an, pages, &mut prj)?;
     Ok((prj.to_json(), n))
+}
+
+/// A structure level of the report blocks: a function (`=`) and a location (`+`)
+/// identifier, the aspects a block gives its pages; an empty one: any (a node of
+/// [`block_tree`] acts on the blocks it shows instead, [`BlockNode::subtree`]). Both empty:
+/// the whole project.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct BlockLevel {
+    pub function: String,
+    pub location: String,
+}
+
+impl BlockLevel {
+    /// The level of `function` and `location`, with or without their signs (`=A1`, `+CAB1`).
+    pub fn new(function: &str, location: &str) -> BlockLevel {
+        BlockLevel { function: stored(function, '=').to_string(), location: stored(location, '+').to_string() }
+    }
+
+    /// Whether the block `b` lies at this level or below it (`=A1.P2` lies below `=A1`, `=A10` does not).
+    pub fn holds(&self, b: &ReportBlock) -> bool {
+        self.holds_ids(&b.function, &b.location)
+    }
+
+    fn holds_ids(&self, function: &str, location: &str) -> bool {
+        use crate::model::structure_levels::at_or_below;
+        let (function, location) = (stored(function, '='), stored(location, '+'));
+        (self.function.is_empty() || at_or_below(Aspect::Function, function, &self.function)) && (self.location.is_empty() || at_or_below(Aspect::Location, location, &self.location))
+    }
+
+    /// `=A1+CAB1` (empty: the whole project).
+    pub fn designation(&self) -> String {
+        crate::model::structure::Dt { function: self.function.clone(), location: self.location.clone(), ..Default::default() }.structure()
+    }
+}
+
+/// An identifier as a block or page may hold it, without spaces and its sign (` =A1` is `A1`).
+fn stored(id: &str, sign: char) -> &str {
+    id.trim().trim_start_matches(sign).trim()
+}
+
+/// The report blocks at and below `level` (indices).
+pub fn blocks_at(prj: &Project, level: &BlockLevel) -> Vec<usize> {
+    (0..prj.report_blocks.len()).filter(|&i| level.holds(&prj.report_blocks[i])).collect()
+}
+
+/// What [`generate_at`] did.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Generated {
+    /// The blocks generated, with their number of pages.
+    pub blocks: Vec<(String, usize)>,
+    /// The blocks of a report the analysis does not know (a plugin's): their pages stay.
+    pub skipped: Vec<String>,
+}
+
+/// The names of the report blocks at and below `level`; a level without any is refused.
+fn names_at(prj: &Project, level: &BlockLevel) -> Result<Vec<String>, String> {
+    let names: Vec<String> = blocks_at(prj, level).into_iter().map(|i| prj.report_blocks[i].name.clone()).collect();
+    if names.is_empty() {
+        let d = level.designation();
+        return Err(if d.is_empty() { tr("The project has no report blocks").to_string() } else { tr_fmt!("No report block at or below {}", d) });
+    }
+    Ok(names)
+}
+
+/// Generates the pages of the report blocks at and below `level` again ([`generate`]); the
+/// other blocks and the fixed pages output from another project stay as they are. A level
+/// without blocks is refused.
+pub fn generate_at(prj: &mut Project, an: &Analysis, level: &BlockLevel) -> Result<Generated, String> {
+    let names = names_at(prj, level)?;
+    generate_blocks(prj, an, &names)
+}
+
+/// Generates the pages of the report blocks named `names` again (as [`generate_at`]).
+pub fn generate_blocks(prj: &mut Project, an: &Analysis, names: &[String]) -> Result<Generated, String> {
+    tables_first(prj, an, |b| names.contains(&b.name));
+    let mut out = Generated::default();
+    for name in names {
+        let Some(i) = prj.report_blocks.iter().position(|b| &b.name == name) else { continue };
+        if an.report(prj, prj.report_blocks[i].kind).is_none() {
+            out.skipped.push(name.clone());
+            continue;
+        }
+        let n = generate(prj, an, i)?;
+        out.blocks.push((name.clone(), n));
+    }
+    Ok(out)
+}
+
+/// Deletes the report blocks at and below `level` with the pages they generated; fixed
+/// pages output from another project stay. Fails, changing nothing, for a level without
+/// blocks, a locked or protected page and when no page would be left. Returns the names
+/// of the blocks and of the pages deleted.
+pub fn delete_at(prj: &mut Project, level: &BlockLevel) -> Result<(Vec<String>, Vec<String>), String> {
+    let names = names_at(prj, level)?;
+    delete_blocks(prj, &names)
+}
+
+/// Deletes the report blocks named `names` with the pages they generated (as [`delete_at`]).
+pub fn delete_blocks(prj: &mut Project, names: &[String]) -> Result<(Vec<String>, Vec<String>), String> {
+    let names: Vec<String> = names.iter().filter(|n| prj.report_blocks.iter().any(|b| &b.name == *n)).cloned().collect();
+    let mine = |p: &Page| p.report.as_ref().is_some_and(|r| r.frozen.is_none() && !r.block.is_empty() && names.contains(&r.block));
+    if !prj.pages.is_empty() && prj.pages.iter().all(mine) {
+        return Err(tr("The last page cannot be deleted").into());
+    }
+    let (_, pages) = take_pages(prj, mine)?;
+    prj.report_blocks.retain(|b| !names.contains(&b.name));
+    prj.integration.drop_deleted_pages(&prj.pages);
+    Ok((names, pages.into()))
+}
+
+/// A level of the tree of the report blocks ([`block_tree`]).
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct BlockNode {
+    /// Empty at the top: the blocks without structure.
+    pub level: BlockLevel,
+    /// The blocks of the level (indices).
+    pub blocks: Vec<usize>,
+    /// Fixed pages output from another project whose block is none of this project, at the
+    /// level of their own structure (indices).
+    pub fixed: Vec<usize>,
+    pub children: Vec<BlockNode>,
+}
+
+impl BlockNode {
+    /// The blocks the node shows: its own and those of the levels below it (indices).
+    pub fn subtree(&self) -> Vec<usize> {
+        self.blocks.iter().copied().chain(self.children.iter().flat_map(BlockNode::subtree)).collect()
+    }
+}
+
+/// The levels from the top down to `id` (`A1`, `A1.P2`).
+fn level_chain(aspect: Aspect, id: &str) -> Vec<String> {
+    let mut out = vec![id.to_string()];
+    let mut at = id;
+    while let Some((up, _, _)) = crate::model::structure::split_level(aspect, at) {
+        out.push(up.to_string());
+        at = up;
+    }
+    out.reverse();
+    out
+}
+
+/// The node of the level `function` / `location` below `root`, made with the levels above it when missing.
+fn node_mut<'a>(root: &'a mut BlockNode, function: &str, location: &str) -> &'a mut BlockNode {
+    let (function, location) = (stored(function, '='), stored(location, '+'));
+    let mut steps = Vec::new();
+    if !function.is_empty() {
+        steps.extend(level_chain(Aspect::Function, function).into_iter().map(|f| BlockLevel { function: f, location: String::new() }));
+    }
+    if !location.is_empty() {
+        steps.extend(level_chain(Aspect::Location, location).into_iter().map(|l| BlockLevel { function: function.to_string(), location: l }));
+    }
+    let mut node = root;
+    for level in steps {
+        let i = match node.children.iter().position(|c| c.level == level) {
+            Some(i) => i,
+            None => {
+                node.children.push(BlockNode { level, ..Default::default() });
+                node.children.len() - 1
+            }
+        };
+        node = &mut node.children[i];
+    }
+    node
+}
+
+/// The report blocks at and below `level` as a tree by their structure: function levels,
+/// then location levels (below a function its lower functions first, then its locations),
+/// in the order of the structure management. Fixed pages of a block
+/// this project does not have are placed by their own structure.
+pub fn block_tree(prj: &Project, level: &BlockLevel) -> BlockNode {
+    let mut root = BlockNode::default();
+    for i in blocks_at(prj, level) {
+        let b = &prj.report_blocks[i];
+        node_mut(&mut root, &b.function, &b.location).blocks.push(i);
+    }
+    for (i, p) in prj.pages.iter().enumerate() {
+        let Some(r) = p.report.as_ref().filter(|r| r.frozen.is_some()) else { continue };
+        if !prj.report_blocks.iter().any(|b| b.name == r.block) && level.holds_ids(&p.function, &p.location) {
+            node_mut(&mut root, &p.function, &p.location).fixed.push(i);
+        }
+    }
+    fn sort(order: &crate::model::structure::IdentifierOrder, node: &mut BlockNode) {
+        node.children.sort_by_cached_key(|c| (!c.level.location.is_empty(), order.rank(Aspect::Function, &c.level.function), order.rank(Aspect::Location, &c.level.location)));
+        node.children.iter_mut().for_each(|c| sort(order, c));
+    }
+    sort(&prj.structures.identifier_order(), &mut root);
+    root
 }
 
 #[cfg(test)]

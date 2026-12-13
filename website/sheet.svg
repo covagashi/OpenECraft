@@ -100,13 +100,13 @@
 <line x1="188.00" y1="96.00" x2="188.00" y2="104.00" stroke="#000" stroke-width="0.35" stroke-linecap="round"/>
 <line x1="188.00" y1="104.00" x2="204.00" y2="104.00" stroke="#000" stroke-width="0.35" stroke-linecap="round"/>
 <line x1="204.00" y1="104.00" x2="204.00" y2="112.00" stroke="#000" stroke-width="0.35" stroke-linecap="round"/>
+<circle cx="180.00" cy="24.00" r="0.70" fill="#000" />
+<circle cx="196.00" cy="56.00" r="0.70" fill="#000" />
+<circle cx="68.00" cy="32.00" r="0.70" fill="#000" />
 <circle cx="60.00" cy="24.00" r="0.70" fill="#000" />
+<circle cx="84.00" cy="56.00" r="0.70" fill="#000" />
 <circle cx="188.00" cy="48.00" r="0.70" fill="#000" />
 <circle cx="76.00" cy="40.00" r="0.70" fill="#000" />
-<circle cx="196.00" cy="56.00" r="0.70" fill="#000" />
-<circle cx="180.00" cy="24.00" r="0.70" fill="#000" />
-<circle cx="68.00" cy="32.00" r="0.70" fill="#000" />
-<circle cx="84.00" cy="56.00" r="0.70" fill="#000" />
 <text x="212.00" y="23.22" font-size="2.25" text-anchor="middle" fill="#000">1</text>
 <text x="212.00" y="31.22" font-size="2.25" text-anchor="middle" fill="#000">2</text>
 <text x="212.00" y="39.22" font-size="2.25" text-anchor="middle" fill="#000">3</text>
@@ -136,19 +136,19 @@
 <text x="85.20" y="151.83" font-size="2.25" text-anchor="start" fill="#1a3d8f">GNYE</text>
 <line x1="20.00" y1="24.00" x2="24.00" y2="24.00" stroke="#000" stroke-width="0.25" stroke-linecap="round"/>
 <polygon points="20.00,25.20 20.00,22.80 22.00,24.00" fill="#000" stroke="#000" stroke-width="0.25" stroke-linecap="round"/>
-<text x="18.40" y="24.88" font-size="3.12" text-anchor="middle" fill="#000">L1</text>
+<text x="22.73" y="23.27" font-size="3.12" text-anchor="start" fill="#000">L1</text>
 <line x1="20.00" y1="32.00" x2="24.00" y2="32.00" stroke="#000" stroke-width="0.25" stroke-linecap="round"/>
 <polygon points="20.00,33.20 20.00,30.80 22.00,32.00" fill="#000" stroke="#000" stroke-width="0.25" stroke-linecap="round"/>
-<text x="18.40" y="32.88" font-size="3.12" text-anchor="middle" fill="#000">L2</text>
+<text x="22.73" y="31.27" font-size="3.12" text-anchor="start" fill="#000">L2</text>
 <line x1="20.00" y1="40.00" x2="24.00" y2="40.00" stroke="#000" stroke-width="0.25" stroke-linecap="round"/>
 <polygon points="20.00,41.20 20.00,38.80 22.00,40.00" fill="#000" stroke="#000" stroke-width="0.25" stroke-linecap="round"/>
-<text x="18.40" y="40.88" font-size="3.12" text-anchor="middle" fill="#000">L3</text>
+<text x="22.73" y="39.28" font-size="3.12" text-anchor="start" fill="#000">L3</text>
 <line x1="20.00" y1="48.00" x2="24.00" y2="48.00" stroke="#000" stroke-width="0.25" stroke-linecap="round"/>
 <polygon points="20.00,49.20 20.00,46.80 22.00,48.00" fill="#000" stroke="#000" stroke-width="0.25" stroke-linecap="round"/>
-<text x="18.40" y="48.88" font-size="3.12" text-anchor="middle" fill="#000">N</text>
+<text x="22.73" y="47.28" font-size="3.12" text-anchor="start" fill="#000">N</text>
 <line x1="20.00" y1="56.00" x2="24.00" y2="56.00" stroke="#000" stroke-width="0.25" stroke-linecap="round"/>
 <polygon points="20.00,57.20 20.00,54.80 22.00,56.00" fill="#000" stroke="#000" stroke-width="0.25" stroke-linecap="round"/>
-<text x="18.40" y="56.88" font-size="3.12" text-anchor="middle" fill="#000">PE</text>
+<text x="22.73" y="55.28" font-size="3.12" text-anchor="start" fill="#000">PE</text>
 <line x1="60.00" y1="76.00" x2="60.00" y2="78.00" stroke="#000" stroke-width="0.25" stroke-linecap="round"/>
 <line x1="60.00" y1="82.00" x2="60.00" y2="84.00" stroke="#000" stroke-width="0.25" stroke-linecap="round"/>
 <line x1="60.00" y1="82.00" x2="58.00" y2="77.60" stroke="#000" stroke-width="0.25" stroke-linecap="round"/>

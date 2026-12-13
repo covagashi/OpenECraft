@@ -20,7 +20,8 @@ impl Loc {
         format!("{}{}", structure::page_designation(page), crate::frame::reference(prj, self.page, self.pos))
     }
 
-    /// Cross reference as shown on page `from`: the designation is left out if both
+    /// Cross reference as shown on page `from` (without column outside the plot frame,
+    /// [`crate::frame::cross_reference_named`]): the designation is left out if both
     /// pages have the same; with [`XrefPage::LocalInSection`] the page is named by its
     /// number within the section if both pages are in the same section and no page
     /// has that number as its full name (a top-level page `19` beside `1.4.19`).
@@ -35,7 +36,7 @@ impl Loc {
             .then(|| crate::sections::local_name(prj, self.page))
             .filter(|n| !prj.pages.iter().any(|p| p.name == *n));
         let name = local.unwrap_or(page.name.as_str());
-        let reference = crate::frame::reference_named(prj, self.page, name, self.pos);
+        let reference = crate::frame::cross_reference_named(prj, self.page, name, self.pos);
         if full {
             format!("{}{reference}", structure::page_designation(page))
         } else {
@@ -44,7 +45,7 @@ impl Loc {
     }
 
     /// Schematic order: page, column, top to bottom, left to right.
-    fn order(&self, prj: &Project) -> (usize, usize, i64, i64) {
+    pub fn order(&self, prj: &Project) -> (usize, usize, i64, i64) {
         let col = crate::frame::of_page(prj, self.page).column_index(self.pos);
         (self.page, col, (self.pos.y * 10.0) as i64, (self.pos.x * 10.0) as i64)
     }
@@ -168,26 +169,7 @@ impl Index {
                 let partner = if at % 2 == 0 { at + 1 } else { at - 1 };
                 all.get(partner).copied().into_iter().collect()
             }
-            InterruptionMode::Chain => {
-                let here = all[at].page;
-                let mut pages: Vec<usize> = all.iter().map(|l| l.page).collect();
-                pages.dedup();
-                let Some(k) = pages.iter().position(|p| *p == here) else { return Vec::new() };
-                let (prev, next) = (k.checked_sub(1).map(|i| pages[i]), pages.get(k + 1).copied());
-                // The first page goes on, the last one comes from before.
-                let forward = match (prev, next) {
-                    (None, _) => true,
-                    (_, None) => false,
-                    _ => outgoing(prj, &all[at]),
-                };
-                let Some(page) = (if forward { next } else { prev }) else {
-                    // All on one page: they refer to each other.
-                    return all.into_iter().filter(|l| l.sym_id != me).collect();
-                };
-                let there: Vec<Loc> = all.into_iter().filter(|l| l.page == page).collect();
-                let ends: Vec<Loc> = there.iter().filter(|l| outgoing(prj, l) != forward).copied().collect();
-                if ends.is_empty() { there } else { ends }
-            }
+            InterruptionMode::Chain => chain_targets(prj, &all, at).0,
         }
     }
 
@@ -199,10 +181,35 @@ impl Index {
     }
 }
 
-/// Does the arrow of an interruption point run to the right or down, so that the
-/// conductor goes on at a later page?
-fn outgoing(prj: &Project, l: &Loc) -> bool {
+/// From page to page ([`InterruptionMode::Chain`]): the points of one name `all`, in schematic order, that the
+/// point `at` refers to, and whether they run the other way. The points of the first page go on and those of the
+/// last page come from before, whatever their arrows; the others go as [`outgoing`] says. A point goes on to the
+/// next page of the name (comes from the previous one) and refers to the points there that come in (go out), or to
+/// all points there when none does (`false`). On one page the points refer to each other.
+pub fn chain_targets(prj: &Project, all: &[Loc], at: usize) -> (Vec<Loc>, bool) {
+    let mut pages: Vec<usize> = all.iter().map(|l| l.page).collect();
+    pages.dedup();
+    let (first, last) = (pages[0], pages[pages.len() - 1]);
+    if first == last {
+        return (all.iter().filter(|l| l.sym_id != all[at].sym_id).copied().collect(), true);
+    }
+    let goes_on = |l: &Loc| if l.page == first { true } else if l.page == last { false } else { outgoing(prj, l) };
+    let forward = goes_on(&all[at]);
+    let k = pages.iter().position(|p| *p == all[at].page).unwrap_or_default();
+    let page = if forward { pages[k + 1] } else { pages[k - 1] };
+    let there: Vec<Loc> = all.iter().filter(|l| l.page == page).copied().collect();
+    let ends: Vec<Loc> = there.iter().filter(|l| goes_on(l) != forward).copied().collect();
+    if ends.is_empty() { (there, false) } else { (ends, true) }
+}
+
+/// Does the conductor of an interruption point go on at a later page? As its property
+/// [`crate::references::DIRECTION_PROPERTY`] says, else when its arrow runs to the right
+/// or down.
+pub fn outgoing(prj: &Project, l: &Loc) -> bool {
     let Some(s) = prj.pages[l.page].symbols.iter().find(|s| s.id == l.sym_id) else { return true };
+    if let Some(out) = crate::references::chain_direction(s) {
+        return out;
+    }
     let Some(def) = prj.symbol(&s.sym) else { return true };
     let (_, dir) = def.arrow(s.pos, s.rot, s.mirror);
     if dir.x.abs() > dir.y.abs() { dir.x > 0.0 } else { dir.y > 0.0 }
