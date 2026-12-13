@@ -316,6 +316,7 @@ Coils and contacts	Cívky a kontakty
 Coils, valves, lamps, heaters and motors	Cívky, ventily, kontrolky, topná tělesa a motory
 Collision	Kolize
 Column Segment is missing	Chybí sloupec Segment
+Column of the main function	Sloupec hlavní funkce
 Column {} cannot be changed	Sloupec {} nelze změnit
 Commercial kitchen	Profesionální kuchyně
 Commissioning date	Datum uvedení do provozu
@@ -744,6 +745,7 @@ Fullest stretch (mm)	Nejplnější úsek (mm)
 Function and location	Funkce a umístění
 Function category	Kategorie funkce
 Function of the page	Funkce stránky
+Function text shown	Zobrazený text funkce
 Function, installation site and location	Funkce, místo instalace a umístění
 Functional assignment	Funkční přiřazení
 Functional assignment (==)	Funkční přiřazení (==)
@@ -1307,6 +1309,7 @@ Not reached	Nedosaženo
 Nothing required	Nic nepožadováno
 Number of NC contacts	Počet rozpínacích kontaktů
 Number of NO contacts	Počet spínacích kontaktů
+Number of auxiliary functions	Počet pomocných funkcí
 Number of changeover contacts	Počet přepínacích kontaktů
 Number of columns of the plot frame	Počet sloupců rámečku
 Number of cores	Počet žil

@@ -316,6 +316,7 @@ Coils and contacts	Катушки и контакты
 Coils, valves, lamps, heaters and motors	Катушки, клапаны, лампы, нагреватели и двигатели
 Collision	Коллизия
 Column Segment is missing	Отсутствует столбец Segment
+Column of the main function	Столбец главной функции
 Column {} cannot be changed	Столбец {} нельзя изменить
 Commercial kitchen	Профессиональная кухня
 Commissioning date	Дата ввода в эксплуатацию
@@ -744,6 +745,7 @@ Fullest stretch (mm)	Наиболее заполненный участок (м�
 Function and location	Функциональное назначение и место установки
 Function category	Категория функции
 Function of the page	Функциональное назначение листа
+Function text shown	Отображаемый текст функции
 Function, installation site and location	Функциональное назначение, объект установки и место установки
 Functional assignment	Функциональная принадлежность
 Functional assignment (==)	Функциональная принадлежность (==)
@@ -1307,6 +1309,7 @@ Not reached	Не достигнуто
 Nothing required	Ничего не требуется
 Number of NC contacts	Число размыкающих контактов
 Number of NO contacts	Число замыкающих контактов
+Number of auxiliary functions	Число вспомогательных функций
 Number of changeover contacts	Число переключающих контактов
 Number of columns of the plot frame	Число столбцов рамки
 Number of cores	Число жил

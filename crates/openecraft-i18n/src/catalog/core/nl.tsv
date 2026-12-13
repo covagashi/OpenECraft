@@ -316,6 +316,7 @@ Coils and contacts	Spoelen en contacten
 Coils, valves, lamps, heaters and motors	Spoelen, ventielen, lampen, verwarmingselementen en motoren
 Collision	Botsing
 Column Segment is missing	Kolom Segment ontbreekt
+Column of the main function	Kolom van de hoofdfunctie
 Column {} cannot be changed	Kolom {} kan niet worden gewijzigd
 Commercial kitchen	Grootkeuken
 Commissioning date	Inbedrijfstellingsdatum
@@ -744,6 +745,7 @@ Fullest stretch (mm)	Volste gedeelte (mm)
 Function and location	Functie en locatie
 Function category	Functiecategorie
 Function of the page	Functie van de pagina
+Function text shown	Getoonde functietekst
 Function, installation site and location	Functie, installatieplaats en locatie
 Functional assignment	Functionele toewijzing
 Functional assignment (==)	Functionele toewijzing (==)
@@ -1308,6 +1310,7 @@ Not reached	Niet gehaald
 Nothing required	Niets vereist
 Number of NC contacts	Aantal verbreekcontacten
 Number of NO contacts	Aantal maakcontacten
+Number of auxiliary functions	Aantal hulpfuncties
 Number of changeover contacts	Aantal wisselcontacten
 Number of columns of the plot frame	Aantal kolommen van het plotkader
 Number of cores	Aantal aders

@@ -319,6 +319,7 @@ Coils and contacts	Cewki i styki
 Coils, valves, lamps, heaters and motors	Cewki, zawory, lampki, grzałki i silniki
 Collision	Kolizja
 Column Segment is missing	Brak kolumny Segment
+Column of the main function	Kolumna funkcji głównej
 Column {} cannot be changed	Nie można zmienić kolumny {}
 Commercial kitchen	Kuchnia gastronomiczna
 Commissioning date	Data uruchomienia
@@ -751,6 +752,7 @@ Fullest stretch (mm)	Najbardziej wypełniony odcinek (mm)
 Function and location	Funkcja i miejsce montażu
 Function category	Kategoria funkcji
 Function of the page	Funkcja strony
+Function text shown	Wyświetlany tekst funkcji
 Function, installation site and location	Funkcja, miejsce instalacji i miejsce montażu
 Functional assignment	Przyporządkowanie funkcjonalne
 Functional assignment (==)	Przyporządkowanie funkcjonalne (==)
@@ -1318,6 +1320,7 @@ Not reached	Nieosiągnięte
 Nothing required	Nic nie jest wymagane
 Number of NC contacts	Liczba styków rozwiernych
 Number of NO contacts	Liczba styków zwiernych
+Number of auxiliary functions	Liczba funkcji pomocniczych
 Number of changeover contacts	Liczba styków przełącznych
 Number of columns of the plot frame	Liczba kolumn ramki
 Number of cores	Liczba żył

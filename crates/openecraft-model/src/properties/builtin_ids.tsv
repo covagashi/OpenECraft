@@ -482,3 +482,7 @@
 482	function.interruption_direction
 483	function.xref_display
 484	device.xref_display
+485	device.main_function
+486	device.shown_function_text
+487	device.main_reference
+488	device.aux_functions

@@ -316,6 +316,7 @@ Coils and contacts	Spolar och kontakter
 Coils, valves, lamps, heaters and motors	Spolar, ventiler, lampor, värmare och motorer
 Collision	Kollision
 Column Segment is missing	Kolumnen Segment saknas
+Column of the main function	Kolumn för huvudfunktionen
 Column {} cannot be changed	Kolumnen {} kan inte ändras
 Commercial kitchen	Storkök
 Commissioning date	Driftsättningsdatum
@@ -744,6 +745,7 @@ Fullest stretch (mm)	Fullaste sträcka (mm)
 Function and location	Funktion och placering
 Function category	Funktionskategori
 Function of the page	Sidans funktion
+Function text shown	Visad funktionstext
 Function, installation site and location	Funktion, uppställningsplats och placering
 Functional assignment	Funktionell tillordning
 Functional assignment (==)	Funktionell tillordning (==)
@@ -1307,6 +1309,7 @@ Not reached	Ej uppnådd
 Nothing required	Inget krävs
 Number of NC contacts	Antal brytande kontakter
 Number of NO contacts	Antal slutande kontakter
+Number of auxiliary functions	Antal hjälpfunktioner
 Number of changeover contacts	Antal växlande kontakter
 Number of columns of the plot frame	Antal kolumner i ritningsramen
 Number of cores	Antal ledare
