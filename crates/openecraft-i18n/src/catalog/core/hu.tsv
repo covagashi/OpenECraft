@@ -207,6 +207,7 @@ By cross-section (thickest first)	Keresztmetszet szerint (először a legvastaga
 By device	Készülék szerint
 By position (top left first)	Pozíció szerint (először bal felül)
 By wire number	Vezetékszám szerint
+CH (Switzerland)	CH (Svájc)
 CPU	CPU
 Cable bridge	Kábelhíd
 Cable connection diagram	Kábelbekötési terv
@@ -410,6 +411,7 @@ Cover sheet, single-line overview, schematic pages, bill of materials, enclosure
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	Fedlap, tartalomjegyzék, kapcsolásirajz-oldalak funkcióval és szerelési hellyel, készüléklista, anyagjegyzék, sorkapocs- és kábeltervek
 Create projects	Projektek létrehozása
 Creation date	Létrehozás dátuma
+Cross reference display	Kereszthivatkozások megjelenítése
 Cross-section of the motor circuit	A motoráramkör keresztmetszete
 Cross-section {} carries {} A, less than the {} A of {}	A(z) {} keresztmetszet {} A-t visel el, kevesebbet, mint a(z) {} A ({})
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	A(z) {}. lapon lévő kereszteződés nem illik a vezetékeihez: mind a négy irányban vezeték kell, és nem lehet ott csatlakozási pont
@@ -507,6 +509,7 @@ Digital output module	Digitális kimeneti modul
 Dimmer (installation)	Fényerő-szabályozó (installációs)
 Diodes and LEDs	Diódák és LED-ek
 Directional valve	Útszelep
+Directions of interruption points	A megszakítási pontok irányai
 Disconnect switch 3-pole (NFPA)	Szakaszolókapcsoló, 3 pólusú (NFPA)
 Disconnect terminal	Bontható sorkapocs
 Disconnection (s)	Lekapcsolás (s)
@@ -939,7 +942,12 @@ Intermediate switch, manually operated	Keresztkapcsoló, kézi működtetésű
 Internal	Belső
 Internal target	Belső cél
 International foot	Nemzetközi láb
+Interruption direction	Megszakítás iránya
+Interruption point '{}' comes from page {}, where no point of its name goes out	A(z) '{}' megszakítási pont a(z) {} oldalról jön, ahonnan nem megy ki ilyen nevű pont
+Interruption point '{}' goes on at page {}, where no point of its name comes in	A(z) '{}' megszakítási pont a(z) {} oldalon folytatódik, ahol nem jön be ilyen nevű pont
 Interruption point '{}' has no counterpart	A(z) '{}' megszakítási pontnak nincs párja
+Interruption point '{}' is set to incoming, but no earlier page has a point of its name	A(z) '{}' megszakítási pont bejövőként van beállítva, de egyetlen korábbi oldalon sincs ilyen nevű pont
+Interruption point '{}' is set to outgoing, but no later page has a point of its name	A(z) '{}' megszakítási pont kimenőként van beállítva, de egyetlen későbbi oldalon sincs ilyen nevű pont
 Invalid bend {}	Érvénytelen hajlítás: {}
 Invalid configuration: {}	Érvénytelen konfiguráció: {}
 Invalid feedback: {}	Érvénytelen visszajelzés: {}
@@ -1184,6 +1192,7 @@ Mounting site	Beépítés helye
 Mounting type	Rögzítés módja
 Multi-line text	Többsoros szöveg
 N terminal	N-sorkapocs
+N terminal, square (CH)	N-sorkapocs, négyzetes (CH)
 NC contact (NFPA)	Nyitóérintkező (NFPA)
 NC contact K (GOST)	Nyitóérintkező K (GOST)
 NC contact KA (GB)	Nyitóérintkező KA (GB)
@@ -1226,6 +1235,7 @@ New own item of the visual inspection	A szemrevételezés új saját pontja
 Nibbling	Nibbelés
 No blind is \"{}\": {}	Nincs ilyen árnyékoló: \"{}\": {}
 No client number is left for this working copy	Ennek a munkapéldánynak nem maradt szabad kliensszám
+No connection between {} and {}	Nincs kapcsolat {} és {} között
 No connection {}	Nincs {} összeköttetés
 No core {} on cable {}	Nincs {} ér a(z) {} kábelen
 No devices to add to the single-line diagram	Nincs az egyvonalas rajzhoz hozzáadandó készülék
@@ -1245,6 +1255,7 @@ No page or page item with id {}	Nincs {} azonosítójú oldal vagy oldalelem
 No pin {} on plug {}	Nincs {} láb a(z) {} csatlakozódugón
 No plugs	Nincsenek csatlakozók
 No reference drawing {} on the page	Nincs {} referenciarajz az oldalon
+No report block at or below {}	Nincs kimutatásblokk a(z) {} szinten vagy alatta
 No room has luminaires or asks for light	Egyetlen helyiségnek sincs lámpatestje, és egyik sem kér fényt
 No routed wire, cable or tube {}	Nincs fektetett vezeték, kábel vagy cső: {}
 No segment template named {}	Nincs ilyen nevű szegmenssablon: {}
@@ -1269,7 +1280,6 @@ Not a PDF file	Nem PDF-fájl
 Not a SolidCraft design (.sc)	Nem SolidCraft-terv (.sc)
 Not a change request file: the column \"Number\" is missing	Nem módosításikérelem-fájl: hiányzik a \"Number\" oszlop
 Not a change request file: {}	Nem módosításikérelem-fájl: {}
-Not a check scheme: {}	Nem ellenőrzési séma: {}
 Not a number: {}	Nem szám: {}
 Not a packed project	Nem csomagolt projekt
 Not a project database: {}	Nem projektadatbázis: {}
@@ -1281,6 +1291,7 @@ Not a valid JSON file: {}	Nem érvényes JSON-fájl: {}
 Not a valid KiCad file (line {})	Nem érvényes KiCad-fájl ({}. sor)
 Not a valid project file: {}	Nem érvényes projektfájl: {}
 Not a valid property library: {}	Nem érvényes tulajdonságkönyvtár: {}
+Not a wire colour code: {} (one to six letters, e.g. LBU)	Nem érszínkód: {} (egy–hat betű, pl. LBU)
 Not actuated	Nincs működtetve
 Not an Excel workbook (.xlsx)	Nem Excel-munkafüzet (.xlsx)
 Not connected	Nincs bekötve
@@ -1381,6 +1392,7 @@ PDM	PDM
 PDM documents and metadata (JSON)	PDM-dokumentumok és metaadatok (JSON)
 PE	PE
 PE terminal	PE-sorkapocs
+PE terminal, square (CH)	PE-sorkapocs, négyzetes (CH)
 PFHd	PFHd
 PFHd (1/h)	PFHd (1/h)
 PLC analog input	PLC analóg bemenet
@@ -1415,6 +1427,7 @@ Page designation	Oldaljelölés
 Page designation (=A1+CAB1&EFS)	Oldaljelölés (=A1+CAB1&EFS)
 Page name	Oldalnév
 Page number	Oldalszám
+Page numbers used more than once	Többször használt oldalszámok
 Page order	Oldalsorrend
 Page property of the property database (by key)	Oldal tulajdonsága a tulajdonság-adatbázisból (kulcs alapján)
 Page structure (=A1+CAB1)	Oldalstruktúra (=A1+CAB1)
@@ -2032,7 +2045,6 @@ Tanks	Tartályok
 Tap	Menetfúró
 Tapped hole	Menetes furat
 Tapping	Menetfúrás
-Target	Cél
 Task area {}	Látási feladat területe {}
 Task areas	Látási feladatok területei
 Task areas that do not reach their values: {}	Látási feladatok területei, amelyek nem érik el az értékeiket: {}
@@ -2059,6 +2071,7 @@ Terminal parts	Végződések cikkszámai
 Terminal strip data of {} without terminals	{} sorkapocsléc-adatai sorkapcsok nélkül
 Terminal strip overview	Sorkapocsléc-áttekintés
 Terminal strips and PLC addresses	Sorkapocslécek és PLC-címek
+Terminal, square (CH)	Sorkapocs, négyzetes (CH)
 Termination (from)	Lezárás (honnan)
 Termination (to)	Lezárás (hová)
 Text file	Szövegfájl
@@ -2162,6 +2175,7 @@ The project file {} is missing	A(z) {} projektfájl hiányzik
 The project folder holds a backup of {}: {}	A projektmappában van egy {} napi biztonsági mentés: {}
 The project folder is too large for the daily backup (more than {} MB)	A projektmappa túl nagy a napi biztonsági mentéshez (több mint {} MB)
 The project has no panel layout	A projektnek nincs szekrényelrendezése
+The project has no report blocks	A projektnek nincsenek kimutatásblokkjai
 The project is in file format {}, written by a newer version of OpenECraft; this version ({}) opens file formats up to {}. Update OpenECraft to open it.	A projekt {} fájlformátumú, az OpenECraft egy újabb verziója írta; ez a verzió ({}) legfeljebb a(z) {} fájlformátumot nyitja meg. Frissítse az OpenECraftot a megnyitásához.
 The project is in the older file format {}: upgrade it first	A projekt a régebbi {} fájlformátumú: előbb frissítse
 The project name must not contain these characters: {}	A projekt neve nem tartalmazhatja ezeket a karaktereket: {}
@@ -2407,6 +2421,7 @@ Wire list (panel routing)	Vezetéklista (szekrényen belüli nyomvonal)
 Wire marker	Vezetékjelölő
 Wire no.	Vezetékszám
 Wire number {} is used for {} different potentials	A(z) {} vezetékszámot {} különböző potenciálhoz használják
+Wire refers to unknown connection class {}	Az összeköttetés ismeretlen összeköttetési osztályra hivatkozik: {}
 Wire {} – {} changed after it was wired	A(z) {} – {} vezeték a bekötése után módosult
 Wires at connection points	Vezetékek a csatlakozási pontokon
 Wires, cable symbols, connection definitions and cable definitions bound to the cable of their tag	Vezetékek, kábelszimbólumok, összeköttetés-definíciók és kábeldefiníciók az azonosítójuk kábeléhez kötve
@@ -2437,6 +2452,7 @@ added	hozzáadva
 and {} more parts	és még {} alkatrész
 and {} more task areas	és még {} látási feladat területe
 auto: {} (cable {})	auto: {} ({} kábel)
+auto: {} (connection class {})	auto: {} ({} összeköttetési osztály)
 auto: {} (potential {})	auto: {} ({} potenciál)
 auto: {} (project default)	auto: {} (projekt alapértelmezése)
 back-up {}	tartalékvédelem: {}
@@ -2547,6 +2563,7 @@ yellow	sárga
 {} (set on another wire of this connection)	{} (az összeköttetés egy másik vezetékén beállítva)
 {} ({}) is not connected to the equipotential bonding	{} ({}) nincs bekötve a potenciálkiegyenlítésbe
 {} and {} are not selective	{} és {} nem szelektív
+{} and {} join more than one connection	{} és {} több kapcsolatot is összeköt
 {} busbar systems have no short-circuit withstand data	{} gyűjtősínrendszernek nincs zárlatállósági adata
 {} cannot be changed	{} nem módosítható
 {} cannot be removed	{} nem távolítható el
@@ -2581,6 +2598,7 @@ yellow	sárga
 {} is a built-in property	{} beépített tulajdonság
 {} is a built-in scheme	{} beépített séma
 {} is a busbar machine and makes no sheets	{} sínmegmunkáló gép, lemezeket nem gyárt
+{} is a colour code of IEC 60757	A(z) {} az IEC 60757 színkódja
 {} is a name the file system keeps for a device	{} olyan név, amelyet a fájlrendszer egy eszköznek tart fenn
 {} is a setting of this computer: set it in Settings › On startup or with set_setting_level	A(z) {} ennek a számítógépnek a beállítása: a Beállítások › Indításkor helyen vagy a set_setting_level paranccsal állítható be
 {} is above the last step	A(z) {} az utolsó lépcső fölött van
@@ -2597,6 +2615,7 @@ yellow	sárga
 {} is not a busbar machine	{} nem sínmegmunkáló gép
 {} is not a column of the report	{} nem oszlopa a jelentésnek
 {} is not a column of the scheme	{} nem oszlopa a sémának
+{} is not a connection point, e.g. -K1:13	{} nem csatlakozási pont, pl. -K1:13
 {} is not a name	{} nem név
 {} is not a number	A(z) {} nem szám
 {} is not a property of {}	{} nem tulajdonsága ennek: {}

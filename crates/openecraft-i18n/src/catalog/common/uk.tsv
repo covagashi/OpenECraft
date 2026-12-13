@@ -8,6 +8,7 @@
 3D model	3D-модель
 3D routing	3D-прокладання
 3D view	3D-вигляд
+A connection class needs a name	Класу з’єднання потрібна назва
 A luminaire is calculated from its luminous flux alone: give its part a light distribution	Світильник розраховується лише за його світловим потоком: задайте його виробу світлорозподіл
 A motion named {} already exists	Рух із назвою {} вже існує
 A routing path needs {} points at least	Траса прокладання потребує щонайменше {} точок
@@ -116,6 +117,8 @@ Configurator	Конфігуратор
 Connect	Підключитися
 Connected to	Підключено до
 Connecting…	Підключення…
+Connection class	Клас з’єднання
+Connection class {} already exists	Клас з’єднання {} уже існує
 Connection point	Точка підключення
 Connection points	Точки підключення
 Connections	З’єднання
@@ -468,6 +471,7 @@ No wire with id {}	Немає проводу з ідентифікатором {
 Nominal size	Номінальний розмір
 None	Немає
 Not OK	Не OK
+Not a check scheme: {}	Не є схемою перевірки: {}
 Not a language code: {}	Не код мови: {}
 Not a macro file: {}	Не файл макросів: {}
 Not a settings file: {}	Не файл налаштувань: {}
@@ -614,7 +618,6 @@ Protective measure	Захід захисту
 Pump	Насос
 Push button, switch	Кнопка, вимикач
 Quantity	Кількість
-Quantity (default 1)	Кількість (за замовчуванням 1)
 Quantity unit	Одиниця кількості
 RCD	ПЗВ
 RCD trip current (mA)	Струм спрацювання ПЗВ (мА)
@@ -757,6 +760,7 @@ Start page	Початкова сторінка
 Started	Розпочато
 State	Стан
 Status	Стан
+Step {} of the batch ({}) failed, the batch was taken back: {}	Крок {} пакета ({}) не виконано, пакет скасовано: {}
 Stop	Стоп
 String	Ланцюжок
 Strip	Клемник
@@ -778,6 +782,7 @@ T-junction	Т-подібний вузол
 Table of contents	Зміст
 Tables	Таблиці
 Tag	Позначення
+Target	Ціль
 Task area	Зона зорової задачі
 Technical data	Технічні дані
 Temperature-rise verification (IEC 61439-1)	Перевірка перевищення температури (IEC 61439-1)
@@ -891,9 +896,9 @@ Weather file (EPW)	Файл погоди (EPW)
 Weight	Маса
 Width	Ширина
 Width and height must be greater than 0	Ширина і висота мають бути більшими за 0
-Width in mm	Ширина в мм
 Window	Вікно
 Wire	Провід
+Wire colour code {} is used {} times (wires, potentials, wire default)	Код кольору проводу {} використано {} разів (проводи, потенціали, типовий)
 Wire colours	Кольори проводів
 Wire number	Номер проводу
 Wire numbering	Нумерація проводів

@@ -4,9 +4,11 @@
 //! `find_tools`, `describe_tool` and `call_tool`, since the list of all of them is too
 //! long for its context. Texts for agents are English.
 
-use openecraft_api::output::{self, NoFiles};
+use openecraft_api::output::{self, Hosted, NoFiles};
 use openecraft_api::params::{self, optional, param, Args, Kind, Param};
-use openecraft_api::{Command, Effect, Origin, Plugins};
+use openecraft_api::{Batch, Command, Effect, Origin, Plugins};
+use openecraft_api::builtin::devices;
+use openecraft_core::analysis::Analysis;
 use openecraft_core::model::Project;
 use serde_json::{json, Map, Value};
 
@@ -19,7 +21,8 @@ between connection points (TAG:PIN, e.g. -K1:A1), check to find errors and repor
 tags follow IEC 81346 (-K1 contactor, -S1 switch, -X1 terminal strip). Cables: add_cable_definition draws a line \
 across wires, which become cores of the cable it names (created when new); apply_cable_part takes type and cores \
 from a cable part, set_cable sets length and description. Parts come from the project, the built-in catalog or the \
-parts server (parts_search, parts_get; without a server they search the project and the built-in catalog)."
+parts server (parts_search, parts_get; without a server they search the project and the built-in catalog). batch \
+runs many commands as one change: one undo step, checked once at the end."
     };
 }
 
@@ -40,7 +43,7 @@ selected there, show_items shows pages and items to the user. ",
 /// The tools offered by default: what an agent needs to draw, check and export
 /// schematics. The others stay reachable through the meta tools.
 pub const CORE: &[&str] = &[
-    "new_project", "list_project_templates", "template_values", "open_project", "import_project", "save_project", "convert_project", "list_examples", "project_info", "set_project_info", "undo", "redo",
+    "new_project", "list_project_templates", "template_values", "open_project", "import_project", "save_project", "convert_project", "list_examples", "project_info", "set_project_info", "undo", "redo", "batch",
     "list_pages", "get_page", "add_page", "set_page", "renumber_pages",
     "list_symbols", "place_symbol", "place_part", "update_symbol", "move_items", "delete_items",
     "add_wire", "connect", "route", "update_wire", "add_text", "list_potentials", "set_wire_colors", "set_wire_numbering", "renumber_wires",
@@ -82,7 +85,11 @@ pub struct ToolInfo {
 
 impl ToolInfo {
     pub fn schema(&self) -> Value {
-        params::schema(&self.params)
+        let mut schema = params::schema(&self.params);
+        if self.name == output::BATCH.name {
+            schema["properties"]["steps"]["items"] = output::batch_step_schema();
+        }
+        schema
     }
 
     /// The tool as MCP lists it. The title and the annotations tell the client what to
@@ -115,6 +122,12 @@ pub trait Host {
     /// What a call does; by default what its tool may do.
     fn effect(&self, name: &str, _args: &Map<String, Value>) -> Option<Effect> {
         self.tools().into_iter().find(|t| t.name == name).map(|t| t.effect)
+    }
+
+    /// Tools the host leaves to another server: names or prefixes ending in `*`, each
+    /// with why ([`HEADLESS_ONLY`] for the editor).
+    fn elsewhere(&self) -> &'static [(&'static str, &'static str)] {
+        &[]
     }
 
     /// What an agent should know about the host.
@@ -199,9 +212,17 @@ pub fn meta(host: &dyn Host, offer: &Offer, name: &str, args: &Map<String, Value
         "find_tools" => {
             let words: Vec<String> = text("query").split_whitespace().map(|w| w.to_lowercase().replace('_', " ")).collect();
             let tools = host.tools();
+            // Tools of another server are named with why, so that an agent does not look for them.
+            let elsewhere: Vec<Value> = host
+                .elsewhere()
+                .iter()
+                .filter(|(name, _)| words.iter().all(|w| name.replace('_', " ").contains(w.as_str())))
+                .map(|(name, why)| json!({ "name": name, "why": why }))
+                .collect();
+            let elsewhere = (!elsewhere.is_empty()).then(|| json!(elsewhere));
             if words.is_empty() {
                 let names: Vec<&str> = tools.iter().map(|t| t.name.as_str()).collect();
-                return Some(Ok(json!({ "total": names.len(), "tools": names })));
+                return Some(Ok(with_elsewhere(json!({ "total": names.len(), "tools": names }), elsewhere)));
             }
             let hits: Vec<Value> = tools
                 .iter()
@@ -211,15 +232,68 @@ pub fn meta(host: &dyn Host, offer: &Offer, name: &str, args: &Map<String, Value
                 })
                 .map(|t| json!({ "name": t.name, "description": t.help, "offered": offer.offers(&t.name) }))
                 .collect();
-            Some(Ok(json!({ "total": hits.len(), "tools": hits })))
+            Some(Ok(with_elsewhere(json!({ "total": hits.len(), "tools": hits }), elsewhere)))
         }
         "describe_tool" => {
             let tool = text("name");
-            Some(host.tools().into_iter().find(|t| t.name == tool).map(|t| t.describe()).ok_or_else(|| format!("unknown tool: {tool}")))
+            Some(host.tools().into_iter().find(|t| t.name == tool).map(|t| t.describe()).ok_or_else(|| missing(host, &tool)))
         }
         _ => None,
     }
 }
+
+fn with_elsewhere(mut found: Value, elsewhere: Option<Value>) -> Value {
+    if let Some(list) = elsewhere {
+        found["headless_only"] = list;
+    }
+    found
+}
+
+/// Why the host has no tool `name`: one of another server ([`Host::elsewhere`]), or an unknown one.
+pub fn missing(host: &dyn Host, name: &str) -> String {
+    let text = match elsewhere(host.elsewhere(), name) {
+        Some(why) => format!("{name} is a tool of the headless MCP server (openecraft-cli mcp) only: {why}"),
+        None => format!("unknown tool: {name}"),
+    };
+    openecraft_api::coded(openecraft_api::ErrorKind::NotFound, text)
+}
+
+/// Why `name` is one of the tools `list` leaves to another server.
+pub fn elsewhere(list: &[(&str, &'static str)], name: &str) -> Option<&'static str> {
+    list.iter().find(|(n, _)| n.strip_suffix('*').map_or(*n == name, |prefix| name.starts_with(prefix))).map(|(_, why)| *why)
+}
+
+const PROJECT_FILES: &str = "the editor opens, creates and saves its project itself (the user does it in the File menu), so that no agent \
+closes the open project or writes over a file; the headless server works on project files";
+const MACHINE: &str = "it reads or writes files of the computer or needs the session of the command line, which the editor's MCP \
+server does not give agents; the headless server runs it on a project file";
+const PARTS_SERVER: &str = "it works on the parts server, which the editor's MCP server does not reach for agents; assign_part takes \
+parts of the project and the built-in catalog";
+const VAULT: &str = "it works on Autodesk Vault, which the editor's MCP server does not reach for agents";
+
+/// The tools of the headless MCP server the editor leaves out, with why.
+pub const HEADLESS_ONLY: &[(&str, &str)] = &[
+    ("new_project", PROJECT_FILES), ("open_project", PROJECT_FILES), ("import_project", PROJECT_FILES), ("save_project", PROJECT_FILES),
+    ("new_project_id", PROJECT_FILES), ("convert_project", PROJECT_FILES), ("copy_project", PROJECT_FILES), ("archive_project", PROJECT_FILES),
+    ("reorganize_project", PROJECT_FILES), ("merge_project_file", PROJECT_FILES), ("resolve_client_clash", PROJECT_FILES),
+    ("parts_*", PARTS_SERVER), ("vault_*", VAULT),
+    ("list_examples", MACHINE), ("import_into", MACHINE), ("generate_pages", MACHINE), ("export_settings", MACHINE), ("import_settings", MACHINE),
+    ("set_setting_level", MACHINE), ("import_plot_styles", MACHINE), ("export_check_scheme", MACHINE), ("import_check_scheme", MACHINE),
+    ("update_macro_boxes", MACHINE), ("save_macro", MACHINE), ("list_macros", MACHINE), ("delete_macro", MACHINE), ("insert_library_macro", MACHINE),
+    ("import_preplanning", MACHINE), ("generate_preplanning_pages", MACHINE), ("fmt", MACHINE), ("check_files", MACHINE), ("show_file", MACHINE),
+    ("find_device", MACHINE), ("integration_connectors", MACHINE), ("integration_export", MACHINE), ("integration_import", MACHINE),
+    ("import_kicad", MACHINE), ("import_dictionary", MACHINE), ("index_projects", MACHINE), ("search_projects", MACHINE),
+    ("batch_project_properties", MACHINE), ("archive_info", MACHINE), ("extract_subproject", MACHINE), ("insert_subproject", MACHINE),
+    ("copy_pages_from_project", MACHINE), ("import_dxf", MACHINE), ("import_dwg", MACHINE), ("add_reference_drawing", MACHINE),
+    ("reload_reference_drawings", MACHINE), ("import_pdf_comments", MACHINE), ("enclosure_systems", MACHINE), ("import_floor_plan", MACHINE),
+    ("import_eplan_symbols", MACHINE), ("import_device_descriptions", MACHINE), ("import_aml", MACHINE), ("plugins", MACHINE),
+    ("export_property_library", MACHINE), ("import_property_library", MACHINE), ("set_report_block", MACHINE), ("generate_report_blocks", MACHINE),
+    ("set_report_scheme", MACHINE), ("output_reports", MACHINE), ("add_document_page", MACHINE), ("export_document", MACHINE),
+    ("title_block_from_file", MACHINE), ("simulation_step", MACHINE), ("get_simulation_state", MACHINE), ("stop_simulation", MACHINE),
+    ("letter_schemes", MACHINE), ("list_structure_templates", MACHINE), ("apply_structure_template", MACHINE), ("export_structure_template", MACHINE),
+    ("table_import", MACHINE), ("list_project_templates", MACHINE), ("template_values", MACHINE), ("save_project_template", MACHINE),
+    ("delete_project_template", MACHINE), ("import_photometry", MACHINE), ("import_weather", MACHINE),
+];
 
 /// The project the tools of a [`ProjectHost`] work on and how their changes are kept: a
 /// project of its own, or the open project of an application, where each change is an
@@ -233,9 +307,29 @@ pub trait Workspace {
     /// Runs a command of `plugins` that changes the project; when it fails nothing changed.
     fn run_command(&mut self, plugins: &Plugins, command: &Command, args: &Map<String, Value>) -> Result<Value, String>;
 
+    /// Runs the commands of `batch` as one change (`batch`, [`Plugins::run_batch`]); when one fails nothing changed.
+    fn run_batch(&mut self, plugins: &Plugins, batch: &Batch) -> Result<Vec<Value>, String>;
+
     /// Runs the tool `name`, no command, that changes the project by `f`; when it fails nothing changed.
     fn change(&mut self, name: &str, f: &mut dyn FnMut(&mut Project) -> Result<Value, String>) -> Result<Value, String>;
+
+    /// Takes back the last step of the undo history: `undo` with whether there was one.
+    fn undo(&mut self) -> Result<Value, String> {
+        Err(NO_HISTORY.into())
+    }
+
+    /// Applies the step taken back last again: `redo`.
+    fn redo(&mut self) -> Result<Value, String> {
+        Err(NO_HISTORY.into())
+    }
+
+    /// What `project_info` tells beside the project: its file, unsaved changes and undo history.
+    fn about(&self) -> Map<String, Value> {
+        Map::new()
+    }
 }
+
+const NO_HISTORY: &str = "This project has no undo history";
 
 impl Workspace for Project {
     fn project(&self) -> &Project {
@@ -248,6 +342,15 @@ impl Workspace for Project {
 
     fn run_command(&mut self, plugins: &Plugins, command: &Command, args: &Map<String, Value>) -> Result<Value, String> {
         plugins.run(command, self, args)
+    }
+
+    fn run_batch(&mut self, plugins: &Plugins, batch: &Batch) -> Result<Vec<Value>, String> {
+        let before = self.clone();
+        let ran = batch.iter().enumerate().map(|(i, (command, args))| plugins.run(command, self, args).map_err(|e| (i, command, e))).collect::<Result<Vec<_>, _>>();
+        ran.map_err(|(i, command, e)| {
+            *self = before;
+            openecraft_api::coded(openecraft_api::kind_of(&e), openecraft_i18n::tr_fmt!("Step {} of the batch ({}) failed, the batch was taken back: {}", i, command.name, e))
+        })
     }
 
     fn change(&mut self, _: &str, f: &mut dyn FnMut(&mut Project) -> Result<Value, String>) -> Result<Value, String> {
@@ -268,27 +371,136 @@ pub struct ProjectHost<'a> {
     pub work: &'a mut dyn Workspace,
     /// A tool changed the project.
     pub changed: bool,
+    /// A tool moved in the undo history (`undo`, `redo`).
+    pub undone: bool,
 }
 
 impl<'a> ProjectHost<'a> {
     pub fn new(plugins: &'a Plugins, work: &'a mut dyn Workspace) -> ProjectHost<'a> {
-        ProjectHost { plugins, work, changed: false }
+        ProjectHost { plugins, work, changed: false, undone: false }
+    }
+
+    /// The tools of [`output::HOSTED`] on the workspace.
+    fn hosted(&mut self, tool: &Hosted, args: &Map<String, Value>) -> Result<Value, String> {
+        params::check(tool.params, args)?;
+        let a = Args(args);
+        let result = match tool.name {
+            "undo" | "redo" => {
+                let result = if tool.name == "undo" { self.work.undo() } else { self.work.redo() };
+                self.undone |= result.is_ok();
+                result
+            }
+            "project_info" => return Ok(self.project_info()),
+            "set_project_info" => {
+                let logo = a.str("logo").map(|_| None);
+                self.work.change(tool.name, &mut |prj| output::set_project_info(prj, &a, logo.clone()).map(|_| Value::Null)).map(|_| self.project_info())
+            }
+            "assign_part" => {
+                let (prj, number) = (self.work.project(), a.req("number"));
+                devices::check_tag(prj, a.req("tag"))?;
+                let part = devices::find_part(prj, number).ok_or_else(|| devices::unknown_part(Some(prj), number, None))?;
+                self.work.change(tool.name, &mut |prj| devices::assign_part(prj, part.clone(), &a))
+            }
+            "add_title_block_image" => {
+                self.work.change(tool.name, &mut |prj| openecraft_api::builtin::sheets::add_title_block_image(prj, &a, None))
+            }
+            "batch" => {
+                let batch = output::batch_steps(self.plugins, args)?;
+                self.work.run_batch(self.plugins, &batch).map(output::batch_json)
+            }
+            other => Err(openecraft_api::coded(openecraft_api::ErrorKind::NotFound, format!("unknown tool: {other}"))),
+        };
+        self.changed |= result.is_ok();
+        result
+    }
+
+    fn project_info(&self) -> Value {
+        let prj = self.work.project();
+        let mut an = Analysis::build(prj);
+        an.issues = self.plugins.check(prj, &an);
+        let mut out = output::project_json(prj, &an.issues);
+        out.extend(self.work.about());
+        Value::Object(out)
     }
 }
 
 /// The tools of a project with the commands of `plugins` ([`ProjectHost`]).
 pub fn project_tools(plugins: &Plugins) -> Vec<ToolInfo> {
     let external: Vec<&str> = plugins.list().iter().filter(|l| l.origin != Origin::BuiltIn).flat_map(|l| l.registry.commands.iter().map(|c| c.name.as_str())).collect();
-    let outputs = output::TOOLS.iter().map(|t| ToolInfo { name: t.name.into(), help: t.help.into(), params: t.params.to_vec(), effect: t.effect, open_world: false });
+    let outputs = output::TOOLS.iter().map(|t| ToolInfo { name: t.name.into(), help: t.help.into(), params: host_params(t.name, t.params), effect: t.effect, open_world: false });
+    // A batch runs the commands of external plugins too.
+    let hosted = output::HOSTED.iter().map(|t| ToolInfo { name: t.name.into(), help: hosted_help(t).into(), params: host_params(t.name, t.params), effect: t.effect, open_world: t.name == output::BATCH.name && !external.is_empty() });
     let commands = plugins.commands().map(|c| ToolInfo { name: c.name.clone(), help: c.help.to_string(), params: c.params.clone(), effect: c.effect, open_world: external.contains(&c.name.as_str()) });
-    outputs.chain(commands).collect()
+    outputs.chain(hosted).chain(commands).collect()
+}
+
+/// The help of a tool of [`output::HOSTED`] as this host runs it.
+fn hosted_help(tool: &Hosted) -> &'static str {
+    match tool.name {
+        "assign_part" => "Assigns a part to a device (from the project or the built-in catalog)",
+        "add_title_block_image" => "Adds the project logo to a title block of the project (files are read by the headless server only)",
+        _ => tool.help,
+    }
+}
+
+/// The parameters of a tool as this host runs it: it reads and writes no files.
+fn host_params(tool: &str, params: &[Param]) -> Vec<Param> {
+    let help = |name: &str| match (tool, name) {
+        ("set_project_info", "logo") => Some("Only empty, which removes the project logo: files are read by the headless server only"),
+        ("add_title_block_image", "path") => Some("Leave out: the image is the project logo (files are read by the headless server only)"),
+        (_, "path") if output::find(tool).is_some() => Some("Leave out: files are written by the headless server only"),
+        ("check", "scheme") => Some("The JSON of a check scheme: files are read by the headless server only"),
+        _ => None,
+    };
+    params.iter().map(|p| Param { help: help(&p.name).map_or_else(|| p.help.clone(), Into::into), ..p.clone() }).collect()
+}
+
+/// A call that names a file, which a host without files refuses (and so changes nothing): the `path` of a tool of
+/// [`output::TOOLS`] that writes it, a picture of a tool of [`output::HOSTED`], a check scheme that is no JSON. An empty
+/// logo removes the logo.
+pub fn names_file(name: &str, args: &Map<String, Value>) -> bool {
+    let given = |key: &str| args.get(key).and_then(Value::as_str).is_some_and(|v| !v.is_empty());
+    match name {
+        "set_project_info" => given("logo"),
+        "add_title_block_image" => given("path"),
+        // A check scheme as JSON is content; anything else names a file.
+        "check" => args.get("scheme").and_then(Value::as_str).is_some_and(|v| !v.trim().is_empty() && !v.trim_start().starts_with('{')),
+        _ => output::find(name).is_some_and(|t| t.params.iter().any(|p| p.name == "path")) && given("path"),
+    }
+}
+
+/// The names an approval of a call of `tool` covers, `effect` telling what a tool does: the tool itself, or for
+/// `batch` the commands of its steps that change the project, so that allowing one batch never allows another with
+/// other commands. `batch` itself is never one of them; none: nothing to allow.
+pub fn approval_names(tool: &str, args: &Map<String, Value>, effect: impl Fn(&str, &Map<String, Value>) -> Option<Effect>) -> Vec<String> {
+    if tool != output::BATCH.name {
+        return vec![tool.to_string()];
+    }
+    let mut names: Vec<String> = Vec::new();
+    for step in args.get("steps").and_then(Value::as_array).into_iter().flatten() {
+        let name = step.get("command").and_then(Value::as_str).unwrap_or_default();
+        let step_args = step.get("args").and_then(Value::as_object).cloned().unwrap_or_default();
+        if name != tool && effect(name, &step_args) != Some(Effect::Read) && !names.iter().any(|n| n == name) {
+            names.push(name.to_string());
+        }
+    }
+    names
 }
 
 /// What a call of a tool of [`project_tools`] does.
 pub fn project_effect(plugins: &Plugins, name: &str, args: &Map<String, Value>) -> Option<Effect> {
+    // Refused at once without changing anything: nothing for the user to allow.
+    if names_file(name, args) {
+        return Some(Effect::Read);
+    }
+    // A batch reads when all its commands read.
+    if name == output::BATCH.name {
+        let changes = !approval_names(name, args, |n, a| project_effect(plugins, n, a)).is_empty();
+        return Some(if changes { Effect::Change } else { Effect::Read });
+    }
     match output::find(name) {
         Some(t) => Some(output::effect_of(t, args)),
-        None => plugins.command(name).map(|c| c.effect),
+        None => output::HOSTED.iter().find(|t| t.name == name).map(|t| t.effect).or_else(|| plugins.command(name).map(|c| c.effect)),
     }
 }
 
@@ -303,6 +515,10 @@ impl Host for ProjectHost<'_> {
 
     fn call(&mut self, name: &str, args: &Map<String, Value>) -> Result<Value, String> {
         let plugins = self.plugins;
+        // Files of the computer are the headless server's: an agent cannot reach them through the editor.
+        if names_file(name, args) {
+            return Err(format!("{name} reads and writes no files here: leave out the file or use the headless MCP server (openecraft-cli mcp)"));
+        }
         if let Some(t) = output::find(name) {
             params::check(t.params, args)?;
             let mut run = |prj: &mut Project| (t.run)(plugins, Some(prj), &Args(args), &mut NoFiles);
@@ -312,6 +528,9 @@ impl Host for ProjectHost<'_> {
             let result = self.work.change(t.name, &mut run);
             self.changed |= result.is_ok();
             return result;
+        }
+        if let Some(t) = output::HOSTED.iter().find(|t| t.name == name) {
+            return self.hosted(t, args);
         }
         let command = plugins.command(name).ok_or_else(|| format!("unknown tool: {name}"))?;
         if command.effect == Effect::Read {
@@ -414,8 +633,13 @@ impl Host for EditorHost<'_> {
                 self.show = Some((page, ids));
                 Ok(result)
             }
+            _ if !self.tools().iter().any(|t| t.name == name) => Err(missing(self, name)),
             _ => self.project.call(name, args),
         }
+    }
+
+    fn elsewhere(&self) -> &'static [(&'static str, &'static str)] {
+        HEADLESS_ONLY
     }
 
     fn instructions(&self) -> String {

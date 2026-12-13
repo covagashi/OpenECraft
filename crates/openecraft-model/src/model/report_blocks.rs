@@ -135,6 +135,13 @@ pub struct PageTable {
     /// graphic names in its texts (the targets of a terminal diagram).
     #[serde(skip)]
     pub tag_pages: std::collections::BTreeMap<String, usize>,
+    /// Columns whose device tags link to the main function of their device
+    /// (`Table::device_link_columns`); the rows then have no link of their own.
+    #[serde(skip)]
+    pub device_links: Vec<usize>,
+    /// Page and position of the main function of each device tag of `device_links`.
+    #[serde(skip)]
+    pub mains: std::collections::BTreeMap<String, (usize, P)>,
 }
 
 /// One element of the terminal line-up drawing.

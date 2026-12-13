@@ -122,7 +122,7 @@ impl Simulation {
         let m = self.models.clone();
         reg.exporter_with("simulation_svg", tr_const!("Simulation: page in the simulated state (SVG)"), "svg", false, with(PAGE), move |prj, an, a| {
             let name = a.req("page");
-            let page = openecraft_core::page_select::find_page(prj, name)?.ok_or_else(|| tr_fmt!("No page named {}", name))?;
+            let page = openecraft_core::page_select::find_page(prj, name)?.ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No page named {}", name)))?;
             let (run, _) = recorded(prj, an, a, &current(&m))?;
             Ok(Export::Text(snapshot::page_svg(&run, prj, an, page)))
         });
@@ -153,7 +153,7 @@ fn changed(rec: Recorder) -> Recorder {
 /// The steps the parameters ask for: a scenario of the project or steps as text.
 fn steps_of(prj: &Project, a: &Args) -> Result<Vec<Step>, String> {
     Ok(match (a.str("scenario"), a.str("steps")) {
-        (Some(name), _) => prj.simulation.scenario(name).ok_or_else(|| tr_fmt!("No scenario named {}", name))?.steps.clone(),
+        (Some(name), _) => prj.simulation.scenario(name).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No scenario named {}", name)))?.steps.clone(),
         (None, Some(text)) => scenario::parse(text)?,
         (None, None) => Vec::new(),
     })
@@ -259,7 +259,7 @@ fn set_motion(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let list = &mut prj.simulation.motions;
     let new = a.str("new_name").map(str::trim).filter(|n| !n.is_empty() && *n != name);
     if let Some(new) = new.filter(|new| list.iter().any(|m| m.name == *new)) {
-        return Err(tr_fmt!("A motion named {} already exists", new));
+        return Err(crate::coded(crate::ErrorKind::NameConflict, tr_fmt!("A motion named {} already exists", new)));
     }
     let i = list.iter().position(|m| m.name == name).unwrap_or_else(|| {
         list.push(Motion { name: name.into(), ..Default::default() });
@@ -289,7 +289,7 @@ fn set_motion(prj: &mut Project, a: &Args) -> Result<Value, String> {
 fn delete_motion(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let name = a.req("name");
     let list = &mut prj.simulation.motions;
-    let i = list.iter().position(|m| m.name == name).ok_or_else(|| tr_fmt!("No motion named {}", name))?;
+    let i = list.iter().position(|m| m.name == name).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No motion named {}", name)))?;
     list.remove(i);
     Ok(json!({ "deleted": name }))
 }
@@ -355,7 +355,7 @@ fn set_scenario(prj: &mut Project, a: &Args) -> Result<Value, String> {
     }
     if let Some(new) = a.str("new_name").map(str::trim).filter(|n| !n.is_empty() && *n != name) {
         if list.iter().any(|s| s.name == new) {
-            return Err(tr_fmt!("A scenario named {} already exists", new));
+            return Err(crate::coded(crate::ErrorKind::NameConflict, tr_fmt!("A scenario named {} already exists", new)));
         }
         list[i].name = new.into();
     }
@@ -365,7 +365,7 @@ fn set_scenario(prj: &mut Project, a: &Args) -> Result<Value, String> {
 fn delete_scenario(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let name = a.req("name");
     let list = &mut prj.simulation.scenarios;
-    let i = list.iter().position(|s| s.name == name).ok_or_else(|| tr_fmt!("No scenario named {}", name))?;
+    let i = list.iter().position(|s| s.name == name).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No scenario named {}", name)))?;
     list.remove(i);
     Ok(json!({ "deleted": name }))
 }

@@ -207,6 +207,7 @@ By cross-section (thickest first)	Efter tvärsnitt (grövsta först)
 By device	Efter apparat
 By position (top left first)	Efter position (överst till vänster först)
 By wire number	Efter ledningsnummer
+CH (Switzerland)	CH (Schweiz)
 CPU	CPU
 Cable bridge	Kabelbrygga
 Cable connection diagram	Kabelanslutningsschema
@@ -410,6 +411,7 @@ Cover sheet, single-line overview, schematic pages, bill of materials, enclosure
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	Försättsblad, innehållsförteckning, schemasidor med funktion och placering, apparatlista, stycklista, plint- och kabelscheman
 Create projects	Skapa projekt
 Creation date	Skapandedatum
+Cross reference display	Visning av korsreferenser
 Cross-section of the motor circuit	Motorkretsens tvärsnitt
 Cross-section {} carries {} A, less than the {} A of {}	Tvärsnitt {} klarar {} A, mindre än {} A för {}
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	Korsningen på sida {} passar inte sina ledare: den behöver en ledare i alla fyra riktningar och ingen anslutningspunkt där
@@ -507,6 +509,7 @@ Digital output module	Digital utgångsmodul
 Dimmer (installation)	Dimmer (installation)
 Diodes and LEDs	Dioder och lysdioder
 Directional valve	Riktningsventil
+Directions of interruption points	Riktningar för avbrottspunkter
 Disconnect switch 3-pole (NFPA)	Frånskiljare 3-polig (NFPA)
 Disconnect terminal	Frånskiljbar plint
 Disconnection (s)	Frånkoppling (s)
@@ -939,7 +942,12 @@ Intermediate switch, manually operated	Korskopplare, handmanövrerad
 Internal	Intern
 Internal target	Internt mål
 International foot	Internationell fot
+Interruption direction	Avbrottsriktning
+Interruption point '{}' comes from page {}, where no point of its name goes out	Avbrottspunkt '{}' kommer från sida {}, där ingen punkt med dess namn går ut
+Interruption point '{}' goes on at page {}, where no point of its name comes in	Avbrottspunkt '{}' fortsätter på sida {}, där ingen punkt med dess namn kommer in
 Interruption point '{}' has no counterpart	Avbrottspunkt '{}' saknar motsvarighet
+Interruption point '{}' is set to incoming, but no earlier page has a point of its name	Avbrottspunkt '{}' är inställd som inkommande, men ingen tidigare sida har en punkt med dess namn
+Interruption point '{}' is set to outgoing, but no later page has a point of its name	Avbrottspunkt '{}' är inställd som utgående, men ingen senare sida har en punkt med dess namn
 Invalid bend {}	Ogiltig bockning {}
 Invalid configuration: {}	Ogiltig konfiguration: {}
 Invalid feedback: {}	Ogiltig återkoppling: {}
@@ -1184,6 +1192,7 @@ Mounting site	Monteringsplats
 Mounting type	Fästsätt
 Multi-line text	Flerradig text
 N terminal	N-plint
+N terminal, square (CH)	N-plint, kvadratisk (CH)
 NC contact (NFPA)	Brytande kontakt (NFPA)
 NC contact K (GOST)	Brytande kontakt K (GOST)
 NC contact KA (GB)	Brytande kontakt KA (GB)
@@ -1226,6 +1235,7 @@ New own item of the visual inspection	Ny egen punkt i den okulära besiktningen
 Nibbling	Nibbling
 No blind is \"{}\": {}	Inget solskydd är \"{}\": {}
 No client number is left for this working copy	Inget klientnummer finns kvar för denna arbetskopia
+No connection between {} and {}	Ingen förbindelse mellan {} och {}
 No connection {}	Ingen förbindelse {}
 No core {} on cable {}	Ingen ledare {} i kabeln {}
 No devices to add to the single-line diagram	Inga apparater att lägga till i enlinjeschemat
@@ -1245,6 +1255,7 @@ No page or page item with id {}	Ingen sida och inget sidobjekt med ID {}
 No pin {} on plug {}	Inget stift {} i kontaktdonet {}
 No plugs	Inga kontakter
 No reference drawing {} on the page	Ingen referensritning {} på sidan
+No report block at or below {}	Inget rapportblock på eller under {}
 No room has luminaires or asks for light	Inget rum har armaturer eller kräver ljus
 No routed wire, cable or tube {}	Ingen dragen ledning, kabel eller rör {}
 No segment template named {}	Ingen segmentmall med namnet {}
@@ -1269,7 +1280,6 @@ Not a PDF file	Inte en PDF-fil
 Not a SolidCraft design (.sc)	Inte en SolidCraft-design (.sc)
 Not a change request file: the column \"Number\" is missing	Inte en fil med ändringsbegäranden: kolumnen \"Number\" saknas
 Not a change request file: {}	Inte en fil med ändringsbegäranden: {}
-Not a check scheme: {}	Inte ett kontrollschema: {}
 Not a number: {}	Inte ett tal: {}
 Not a packed project	Inte ett packat projekt
 Not a project database: {}	Ingen projektdatabas: {}
@@ -1281,6 +1291,7 @@ Not a valid JSON file: {}	Ingen giltig JSON-fil: {}
 Not a valid KiCad file (line {})	Inte en giltig KiCad-fil (rad {})
 Not a valid project file: {}	Inte en giltig projektfil: {}
 Not a valid property library: {}	Inget giltigt egenskapsbibliotek: {}
+Not a wire colour code: {} (one to six letters, e.g. LBU)	Ingen ledarfärgskod: {} (en till sex bokstäver, t.ex. LBU)
 Not actuated	Opåverkad
 Not an Excel workbook (.xlsx)	Inte en Excel-arbetsbok (.xlsx)
 Not connected	Inte ansluten
@@ -1381,6 +1392,7 @@ PDM	PDM
 PDM documents and metadata (JSON)	PDM-dokument och metadata (JSON)
 PE	PE
 PE terminal	PE-plint
+PE terminal, square (CH)	PE-plint, kvadratisk (CH)
 PFHd	PFHd
 PFHd (1/h)	PFHd (1/h)
 PLC analog input	PLC analog ingång
@@ -1415,6 +1427,7 @@ Page designation	Sidbeteckning
 Page designation (=A1+CAB1&EFS)	Sidbeteckning (=A1+CAB1&EFS)
 Page name	Sidnamn
 Page number	Sidnummer
+Page numbers used more than once	Sidnummer som används mer än en gång
 Page order	Sidordning
 Page property of the property database (by key)	Sidegenskap i egenskapsdatabasen (via nyckeln)
 Page structure (=A1+CAB1)	Sidstruktur (=A1+CAB1)
@@ -2032,7 +2045,6 @@ Tanks	Tankar
 Tap	Gängtapp
 Tapped hole	Gängat hål
 Tapping	Gängning
-Target	Mål
 Task area {}	Synuppgiftsområde {}
 Task areas	Synuppgiftsområden
 Task areas that do not reach their values: {}	Synuppgiftsområden som inte når sina värden: {}
@@ -2059,6 +2071,7 @@ Terminal parts	Artiklar för ändar
 Terminal strip data of {} without terminals	Plintradsdata för {} utan plintar
 Terminal strip overview	Plintradsöversikt
 Terminal strips and PLC addresses	Plintrader och PLC-adresser
+Terminal, square (CH)	Plint, kvadratisk (CH)
 Termination (from)	Avslutning (från)
 Termination (to)	Avslutning (till)
 Text file	Textfil
@@ -2162,6 +2175,7 @@ The project file {} is missing	Projektfilen {} saknas
 The project folder holds a backup of {}: {}	Projektmappen innehåller en säkerhetskopia från {}: {}
 The project folder is too large for the daily backup (more than {} MB)	Projektmappen är för stor för den dagliga säkerhetskopian (mer än {} MB)
 The project has no panel layout	Projektet har ingen skåplayout
+The project has no report blocks	Projektet har inga rapportblock
 The project is in file format {}, written by a newer version of OpenECraft; this version ({}) opens file formats up to {}. Update OpenECraft to open it.	Projektet har filformat {}, skrivet av en nyare version av OpenECraft; den här versionen ({}) öppnar filformat upp till {}. Uppdatera OpenECraft för att öppna det.
 The project is in the older file format {}: upgrade it first	Projektet har det äldre filformatet {}: uppgradera det först
 The project name must not contain these characters: {}	Projektnamnet får inte innehålla dessa tecken: {}
@@ -2407,6 +2421,7 @@ Wire list (panel routing)	Ledningslista (skåpdragning)
 Wire marker	Ledningsmärkning
 Wire no.	Ledn.nr
 Wire number {} is used for {} different potentials	Ledningsnummer {} används för {} olika potentialer
+Wire refers to unknown connection class {}	Förbindelsen hänvisar till den okända förbindelseklassen {}
 Wire {} – {} changed after it was wired	Ledning {} – {} ändrades efter att den kopplats in
 Wires at connection points	Ledningar vid anslutningspunkter
 Wires, cable symbols, connection definitions and cable definitions bound to the cable of their tag	Ledningar, kabelsymboler, förbindelsedefinitioner och kabeldefinitioner bundna till kabeln för sin beteckning
@@ -2437,6 +2452,7 @@ added	tillagd
 and {} more parts	och {} artiklar till
 and {} more task areas	och {} synuppgiftsområden till
 auto: {} (cable {})	auto: {} (kabel {})
+auto: {} (connection class {})	auto: {} (förbindelseklass {})
 auto: {} (potential {})	auto: {} (potential {})
 auto: {} (project default)	auto: {} (projektstandard)
 back-up {}	back-up {}
@@ -2547,6 +2563,7 @@ yellow	gul
 {} (set on another wire of this connection)	{} (angiven på en annan ledning i den här förbindelsen)
 {} ({}) is not connected to the equipotential bonding	{} ({}) är inte ansluten till potentialutjämningen
 {} and {} are not selective	{} och {} är inte selektiva
+{} and {} join more than one connection	{} och {} förenar mer än en förbindelse
 {} busbar systems have no short-circuit withstand data	{} samlingsskensystem saknar uppgifter om kortslutningshållfasthet
 {} cannot be changed	{} kan inte ändras
 {} cannot be removed	{} kan inte tas bort
@@ -2581,6 +2598,7 @@ yellow	gul
 {} is a built-in property	{} är en inbyggd egenskap
 {} is a built-in scheme	{} är ett inbyggt schema
 {} is a busbar machine and makes no sheets	{} är en skenbearbetningsmaskin och tillverkar inga plåtar
+{} is a colour code of IEC 60757	{} är en färgkod enligt IEC 60757
 {} is a name the file system keeps for a device	{} är ett namn som filsystemet reserverar för en enhet
 {} is a setting of this computer: set it in Settings › On startup or with set_setting_level	{} är en inställning för den här datorn: ange den under Inställningar › Vid start eller med set_setting_level
 {} is above the last step	{} ligger över det sista steget
@@ -2597,6 +2615,7 @@ yellow	gul
 {} is not a busbar machine	{} är inte en skenbearbetningsmaskin
 {} is not a column of the report	{} är ingen kolumn i rapporten
 {} is not a column of the scheme	{} är ingen kolumn i schemat
+{} is not a connection point, e.g. -K1:13	{} är ingen anslutningspunkt, t.ex. -K1:13
 {} is not a name	{} är inget namn
 {} is not a number	{} är inget tal
 {} is not a property of {}	{} är inte en egenskap för {}

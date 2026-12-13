@@ -8,7 +8,6 @@ A template needs a name	Šablona potřebuje název
 Access token for changes	Přístupový token pro změny
 Access token of a Vault session or an Autodesk account instead of user and password	Přístupový token relace Vault nebo účtu Autodesk místo uživatele a hesla
 Address of the Vault server, e.g. https://vault.example.com	Adresa serveru Vault, např. https://vault.example.com
-Adds an image (e.g. the company logo) to a title block of the project; without a file it shows the project logo	Přidá obrázek (např. logo firmy) do rohového razítka projektu; bez souboru zobrazí logo projektu
 Adds the definitions and schemes of a property library file to the project	Přidá do projektu definice a schémata ze souboru knihovny vlastností
 Agree that a project of an older file format is written over in the current one; the original is kept beside it	Souhlas s přepsáním projektu ve starším formátu souboru na aktuální; originál zůstane zachován vedle
 Agree to write over a project of an older file format at path; the original is kept beside it	Souhlas s přepsáním projektu ve starším formátu souboru v path; originál zůstane zachován vedle
@@ -22,7 +21,6 @@ Applies a CSV exported with table_get (and changed in a spreadsheet): the change
 Applies a structure template: the aspects of the pages, its identifiers and the codes of its page aspects (document kinds)	Použije šablonu struktury: aspekty stránek, její identifikátory a kódy jejích aspektů stránek (druhy dokumentů)
 Approves a user who registered on the parts server, so that they can sign in (administrators only)	Schválí uživatele registrovaného na serveru artiklů, aby se mohl přihlásit (jen správci)
 Archive file (.oecz)	Soubor archivu (.oecz)
-Assigns a part to a device (from the project, the built-in catalog or the parts server)	Přiřadí artikl k přístroji (z projektu, vestavěného katalogu nebo serveru artiklů)
 Author of comments without one (default: the user name)	Autor komentářů bez autora (výchozí: uživatelské jméno)
 AutomationML file	Soubor AutomationML
 Before a merge of a project folder or split project in git, after git fetch or after a pull that stopped on the client file and was aborted: when the other side took the client number of this working copy too (two copies that took it before either pushed), this copy takes a new number and renumbers its objects that were not pushed (that the merge base with the revision given does not have: objects pushed only to another branch are renumbered too), with every reference to them; commit the changed files, then merge (git pull --no-rebase: a rebase replays the commits from before the renumbering)	Před sloučením složky projektu nebo děleného projektu v gitu, po git fetch nebo po pull, který se zastavil na souboru klienta a byl přerušen: pokud druhá strana vzala také číslo klienta této pracovní kopie (dvě kopie, které je vzaly dřív, než některá odeslala), tato kopie vezme nové číslo a přečísluje své neodeslané objekty (které báze sloučení s danou revizí nemá: objekty odeslané jen do jiné větve se přečíslují také) se všemi odkazy na ně; proveďte commit změněných souborů, pak slučte (git pull --no-rebase: rebase přehraje commity z doby před přečíslováním)
@@ -34,7 +32,6 @@ CSV, JSON, BMEcat, EPLAN XML or EDZ file	Soubor CSV, JSON, BMEcat, EPLAN XML neb
 CSV, JSON, BMEcat, EPLAN XML, EDZ or ZIP file	Soubor CSV, JSON, BMEcat, EPLAN XML, EDZ nebo ZIP
 Cannot run git: {}	Nelze spustit git: {}
 Catalog data; without id it is derived from the name	Data katalogu; bez ID se odvodí z názvu
-Changes project properties	Změní vlastnosti projektu
 Changes project properties in many project files at once (fields name, description, company, creator, date, revision or project properties)	Změní vlastnosti projektu v mnoha projektových souborech najednou (pole name, description, company, creator, date, revision nebo vlastnosti projektu)
 Changes the number of a part on the parts server	Změní číslo artiklu na serveru artiklů
 Check scheme file (JSON)	Soubor schématu kontroly (JSON)
@@ -57,7 +54,6 @@ Creates or changes a report block (report pages generated together, e.g. one ter
 Creates or changes a user of the parts server (administrators only)	Vytvoří nebo změní uživatele serveru artiklů (pouze správci)
 Creates or replaces a part on the parts server (same JSON as parts_get; missing fields are empty)	Vytvoří nebo nahradí artikl na serveru artiklů (stejný JSON jako parts_get; chybějící pole jsou prázdná)
 Creates or replaces a report scheme	Vytvoří nebo nahradí schéma výkazu
-Creator	Autor
 DWG file	Soubor DWG
 DXF file	Soubor DXF
 Datasheet, Image, Manual, Certificate, Drawing, Model3d, Photometry, Macro or Other (default: by file name)	Datasheet, Image, Manual, Certificate, Drawing, Model3d, Photometry, Macro nebo Other (výchozí: podle názvu souboru)
@@ -116,7 +112,6 @@ Gives a part of the project the light distribution of its manufacturer from an E
 Gives a user or group a role on a manufacturer (scope) of the parts server, with deny takes its rights away, with revoke removes grants (administrators only)	Přidělí uživateli nebo skupině roli pro výrobce (rozsah) na serveru artiklů, s deny odebere její práva, s revoke odebere přidělení (pouze správci)
 Gives the plot the year of weather of a weather file (EPW) for the daylight of the rooms over a year (calculate_daylight_year); gives the daylight of the plot as set_weather does	Přiřadí pozemku meteorologický rok ze souboru počasí (EPW) pro denní světlo místností za rok (calculate_daylight_year); vrátí denní světlo pozemku jako set_weather
 Groups to generate, wildcards allowed (-X*, -W1); empty: all	Skupiny k vytvoření, zástupné znaky povoleny (-X*, -W1); prázdné: všechny
-Height in mm; the image keeps its aspect ratio inside	Výška v mm; obrázek si v ní zachová poměr stran
 History entries kept per part (default: the setting of the server)	Počet záznamů historie na artikl (výchozí: nastavení serveru)
 Id of a file (file_id of vault_browse) that gets a new version	ID souboru (file_id z vault_browse), který dostane novou verzi
 Id of the file version (version_id of vault_browse)	ID verze souboru (version_id z vault_browse)
@@ -137,7 +132,6 @@ Keep the file checked out after the check-in	Ponechat soubor po vrácení se zm�
 Kind of server: OpenECraft (parts server) or Eplan (EPLAN Data Portal: searching and reading only, the token is the personal access token of the EPLAN account)	Druh serveru: OpenECraft (server artiklů) nebo Eplan (EPLAN Data Portal: pouze vyhledávání a čtení, token je osobní přístupový token účtu EPLAN)
 LDT or IES file	Soubor LDT nebo IES
 Language of the export (a project language)	Jazyk exportu (jazyk projektu)
-Left edge in mm from the left of the title block area	Levý okraj v mm od levé strany oblasti razítka
 Library file	Soubor knihovny
 Lifecycle: Active, PhaseOut or Discontinued	Životní cyklus: Active, PhaseOut nebo Discontinued
 Lists the built-in structure templates	Vypíše vestavěné šablony struktury
@@ -206,8 +200,6 @@ Output file	Výstupní soubor
 Output file (JSON)	Výstupní soubor (JSON)
 Outputs report pages as fixed pages into another project file; pages output from this project before are replaced	Vydá stránky výkazů jako pevné stránky do jiného souboru projektu; stránky dříve vydané z tohoto projektu se nahradí
 PDF file with comments	Soubor PDF s komentáři
-PNG or JPEG file kept in the title block (default: the project logo)	Soubor PNG nebo JPEG uložený v razítku (výchozí: logo projektu)
-PNG or JPEG file of the project logo (cover page, title blocks); empty removes it	Soubor PNG nebo JPEG s logem projektu (titulní list, razítka); prázdný ho odstraní
 Page after which the copies are inserted (default: at the end)	Stránka, za kterou se kopie vloží (výchozí: na konec)
 Page of the export	Stránka exportu
 Page {} has no embedded document	Stránka {} nemá vložený dokument
@@ -237,7 +229,6 @@ Project folder, its .oecproj file or the index of a split project (.oecp)	Složk
 Project folder, its .oecproj file or the index of a split project (.oecp): all its files	Složka projektu, její soubor .oecproj nebo index rozděleného projektu (.oecp): všechny jeho soubory
 Properties to remove, separated by ','	Vlastnosti k odebrání oddělené ','
 Properties to rename (old name: new name)	Vlastnosti k přejmenování (starý název: nový název)
-Property {} needs a text or a number	Vlastnost {} vyžaduje text nebo číslo
 Puts a DXF or DWG drawing of another trade under a page or a level as a reference drawing: linked to the file, kept as an embedded copy, placed by the drawing's origin at the page's scale	Umístí výkres DXF nebo DWG jiné profese pod stránku nebo hladinu jako referenční výkres: propojený se souborem, uložený jako vložená kopie, umístěný podle původu výkresu v měřítku stránky
 Puts the project, an export, a connector export or a local file into the vault; a file of the same name in the folder gets a new version (checked out and in), otherwise the file is added	Uloží projekt, export, export konektoru nebo místní soubor do trezoru Vault; soubor se stejným názvem ve složce dostane novou verzi (rezervace a vrácení se změnami), jinak se soubor přidá
 Reader, Manufacturer, Editor or Admin	Reader, Manufacturer, Editor nebo Admin
@@ -245,11 +236,9 @@ Reads a file of another system (CSV, JSON, a KiCad netlist or a FreeCAD document
 Reads the linked files of reference drawings again: their drawing is replaced, the placement and the layers switched stay	Znovu načte propojené soubory referenčních výkresů: jejich výkres se nahradí, umístění a přepnuté vrstvy zůstanou
 Reads the project files and archives of a folder (and its subfolders) into the project database	Načte projektové soubory a archivy složky (a jejích podsložek) do databáze projektů
 Reads translations from CSV: first column the source line, one column per language code	Načte překlady z CSV: první sloupec zdrojový řádek, jeden sloupec na kód jazyka
-Redoes the last undone change	Znovu provede poslední vrácenou změnu
 Reference drawing: its id, or its name if no other has it (default: all)	Referenční výkres: jeho id, nebo jeho název, pokud jej nemá žádný jiný (výchozí: všechny)
 Remove history entries older than this many days; the newest entry of a part stays (default: the setting of the server)	Odstranit záznamy historie starší než tento počet dní; nejnovější záznam artiklu zůstane (výchozí: nastavení serveru)
 Remove the grants of the user or group (only of this role and scope, if given)	Odebrat přidělení uživatele nebo skupiny (pouze této role a rozsahu, jsou-li zadány)
-Remove the parts assigned so far	Odebrat dosud přiřazené artikly
 Removes a file from a part on the parts server	Odebere soubor z artiklu na serveru artiklů
 Removes a macro, or one of its further variants, from a macro library file	Odstraní makro nebo jednu z jeho dalších variant ze souboru knihovny maker
 Removes the sign-in with Cloudflare Access saved for the parts server	Odstraní přihlášení přes Cloudflare Access uložené pro server dílů
@@ -280,11 +269,9 @@ Sets a setting for every project on this computer: in the settings file of the u
 Sets the parts server (URL and access token, or user and password) and shows its state	Nastaví server artiklů (URL a přístupový token nebo uživatele a heslo) a zobrazí jeho stav
 Settings scheme file (JSON)	Soubor schématu nastavení (JSON)
 Shows a file of a project folder or split project with the name of every object ID after it (device and cable tag, page name, wire number, structure identifier)	Zobrazí soubor složky projektu nebo rozděleného projektu s názvem za každým ID objektu (označení přístroje a kabelu, název stránky, číslo vodiče, označení struktury)
-Shows a table (devices, connections, terminals, cables, plugs, PLC, pages or parts) with its rows; the key of a row is used to change it	Zobrazí tabulku (přístroje, spojení, svorky, kabely, konektory, PLC, stránky nebo artikly) s jejími řádky; řádek se mění pomocí jeho klíče
 Shows the changes of a part on the parts server, or the part as of one change	Zobrazí změny artiklu na serveru artiklů nebo artikl ve stavu jedné změny
 Shows the favorites of the signed in user, optionally adding or removing a part	Zobrazí oblíbené položky přihlášeného uživatele, volitelně přidá nebo odebere artikl
 Shows the manifest of a project archive	Zobrazí manifest archivu projektu
-Shows the project properties, file, number of pages and devices and the check result	Zobrazí vlastnosti projektu, soubor, počet stránek a přístrojů a výsledek kontroly
 Shows the roles, grants and directories of the parts server, optionally setting the role of anonymous requests (administrators only)	Zobrazí role, přidělení a adresářové služby serveru artiklů, volitelně nastaví roli anonymních požadavků (pouze správci)
 Shows whether users may register themselves on the parts server (as readers), optionally opening or closing the registration (administrators only)	Ukazuje, zda se uživatelé mohou sami registrovat na serveru artiklů (jako čtenáři), a volitelně registraci otevře nebo uzavře (jen správci)
 Sign in in the web browser: {}	Přihlaste se ve webovém prohlížeči: {}
@@ -321,22 +308,17 @@ The state of the running simulation: devices with voltage, current and power, po
 The value; empty removes the value of the level	Hodnota; prázdná odstraní hodnotu úrovně
 This command needs a project: --project <file>	Tento příkaz vyžaduje projekt: --project <soubor>
 This computer keeps no record of its working copies	Tento počítač nevede záznam svých pracovních kopií
-Title block of the project (list_title_blocks)	Rohové razítko projektu (list_title_blocks)
-Top edge in mm from the top of the title block area	Horní okraj v mm od horní strany oblasti razítka
 Trims the history of all parts on the parts server, removes the files nothing uses any more and compacts the database (administrators only)	Zkrátí historii všech artiklů na serveru artiklů, odstraní již nepoužívané soubory a zkomprimuje databázi (jen správci)
-Undoes the last change	Vrátí zpět poslední změnu
 Unknown command: {}. Run openecraft-cli help for a list.	Neznámý příkaz: {}. Seznam zobrazí openecraft-cli help.
 Unknown example {}: see list_examples	Neznámý příklad {}: viz list_examples
 Unknown format {}: give oec, oecp or oecz	Neznámý formát {}: zadejte oec, oecp nebo oecz
 Unknown letter code scheme: {}	Neznámý systém písmenných kódů: {}
-Unknown part {} (parts server: {})	Neznámý artikl {} (server artiklů: {})
 Unknown plugin: {}	Neznámý plugin: {}
 Unknown structure template: {}	Neznámá šablona struktury: {}
 Unknown template {}: give a built-in one ({}) or a project file	Neznámá šablona {}: zadejte vestavěnou ({}) nebo projektový soubor
 Unknown {}: {} (possible: {})	Neznámá hodnota pro {}: {} (možné: {})
 Upgrade a project of an older file format to the current one; the original is kept as <file>.format<N>.bak	Převést projekt ve starším formátu souboru na aktuální; originál zůstane zachován jako <file>.format<N>.bak
 Usage: openecraft-cli [--project <file>] [--server <url>] [--token <token>] [--lang <code>] [--plugins <folder>] <command> [--<parameter> <value>]…\n\nopenecraft-cli mcp        runs a Model Context Protocol server on stdin / stdout\nopenecraft-cli <command> --help   shows the parameters of a command\n\nCommands:\n	Použití: openecraft-cli [--project <soubor>] [--server <url>] [--token <token>] [--lang <kód>] [--plugins <složka>] <příkaz> [--<parametr> <hodnota>]…\n\nopenecraft-cli mcp        spustí server Model Context Protocol na stdin / stdout\nopenecraft-cli <příkaz> --help   zobrazí parametry příkazu\n\nPříkazy:\n
-User defined properties (name: value; an empty value removes it)	Uživatelské vlastnosti (název: hodnota; prázdná hodnota vlastnost odebere)
 User name to sign in with	Uživatelské jméno pro přihlášení
 User or group name (wildcards; directory groups as directory:group)	Název uživatele nebo skupiny (zástupné znaky; skupiny adresářové služby jako adresář:skupina)
 Values of the parameters (name: value); the others keep their default	Hodnoty parametrů (název: hodnota); ostatní si ponechají výchozí hodnotu
@@ -349,7 +331,6 @@ What to write: oec (project file), oecp (split project in a folder of its own) o
 What to write: oec (project file), oecproj (project folder in a folder of its own), oecp (split project in a folder of its own) or oecz (archive); default: by the extension of the output	Co se zapisuje: oec (soubor projektu), oecproj (složka projektu ve vlastní složce), oecp (rozdělený projekt ve vlastní složce) nebo oecz (archiv); výchozí: podle přípony výstupu
 Who creates the project (Created by)	Kdo projekt vytváří (Vytvořil)
 Works out the values of a project template for the given parameters (rated current, setting ranges, parts) without starting a project	Vypočítá hodnoty šablony projektu pro zadané parametry (jmenovitý proud, rozsahy nastavení, artikly), aniž by založil projekt
-Write the table as CSV to this file	Zapsat tabulku jako CSV do tohoto souboru
 Writes nothing: lists the files that are not in the canonical form and fails if there are any	Nic nezapisuje: vypíše soubory, které nejsou v kanonickém tvaru, a selže, pokud nějaké jsou
 Writes the check scheme of the project (checks switched off, message levels) to a file	Zapíše schéma kontroly projektu (vypnuté kontroly, úrovně hlášení) do souboru
 Writes the embedded file of a document page	Zapíše vložený soubor stránky dokumentu

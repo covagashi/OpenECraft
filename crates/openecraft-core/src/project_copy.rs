@@ -101,7 +101,7 @@ pub fn copy(prj: &Project, scope: Scope) -> Project {
 /// field, so a new one is a compile error here until it is placed.
 fn header(prj: &Project) -> Project {
     let Project {
-        format, info, pages: _, sections: _, parts, import_sources: _, foreign_keys: _, devices: _, layout: _, cables: _, wire_numbering, potentials, wire_defaults, wire_colors, wire_settings,
+        format, info, pages: _, sections: _, parts, import_sources: _, foreign_keys: _, devices: _, layout: _, cables: _, wire_numbering, device_tags, numbering: _, potentials, wire_defaults, connection_classes, wire_colors, wire_settings,
         strips: _, plugs: _, plc_cards: _, plc: _, revisions: _, harnesses: _, symbols, forms, report_blocks, configuration, template, marking, fluid, pct_loops: _, languages,
         wiring_marks: _, mounting_marks: _, preplanning: _, structures, page_templates, page_types, layers, default_layers, plot_table, workflow, baselines: _, review: _, inspection: _,
         electrical, grid, property_db, accept_properties_from_macros, field: _, subprojects: _, model_options, xref, check_settings, protection: _, integration, clients, names: _,
@@ -113,8 +113,10 @@ fn header(prj: &Project) -> Project {
         pages: Vec::new(),
         parts: parts.clone(),
         wire_numbering: wire_numbering.clone(),
+        device_tags: device_tags.clone(),
         potentials: potentials.clone(),
         wire_defaults: wire_defaults.clone(),
+        connection_classes: connection_classes.clone(),
         wire_colors: *wire_colors,
         wire_settings: wire_settings.clone(),
         symbols: symbols.clone(),

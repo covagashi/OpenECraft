@@ -8,6 +8,7 @@
 3D model	3D-modell
 3D routing	3D-dragning
 3D view	3D-vy
+A connection class needs a name	En förbindelseklass behöver ett namn
 A luminaire is calculated from its luminous flux alone: give its part a light distribution	En armatur beräknas enbart utifrån sitt ljusflöde: ge dess artikel en ljusfördelning
 A motion named {} already exists	En rörelse med namnet {} finns redan
 A routing path needs {} points at least	En dragningsväg kräver minst {} punkter
@@ -116,6 +117,8 @@ Configurator	Konfigurator
 Connect	Anslut
 Connected to	Ansluten till
 Connecting…	Ansluter…
+Connection class	Förbindelseklass
+Connection class {} already exists	Förbindelseklassen {} finns redan
 Connection point	Anslutningspunkt
 Connection points	Anslutningspunkter
 Connections	Förbindelser
@@ -468,6 +471,7 @@ No wire with id {}	Ingen ledning med ID {}
 Nominal size	Nominell storlek
 None	Inga
 Not OK	Inte OK
+Not a check scheme: {}	Inte ett kontrollschema: {}
 Not a language code: {}	Inte en språkkod: {}
 Not a macro file: {}	Inte en makrofil: {}
 Not a settings file: {}	Ingen inställningsfil: {}
@@ -614,7 +618,6 @@ Protective measure	Skyddsåtgärd
 Pump	Pump
 Push button, switch	Tryckknapp, brytare
 Quantity	Mängd
-Quantity (default 1)	Antal (standard 1)
 Quantity unit	Mängdenhet
 RCD	Jordfelsbrytare
 RCD trip current (mA)	Jordfelsbrytarens utlösningsström (mA)
@@ -757,6 +760,7 @@ Start page	Startsida
 Started	Påbörjad
 State	Tillstånd
 Status	Status
+Step {} of the batch ({}) failed, the batch was taken back: {}	Steg {} i batchen ({}) misslyckades, batchen togs tillbaka: {}
 Stop	Stopp
 String	Sträng
 Strip	Plint
@@ -778,6 +782,7 @@ T-junction	T-stycke
 Table of contents	Innehållsförteckning
 Tables	Tabeller
 Tag	Beteckning
+Target	Mål
 Task area	Synuppgiftsområde
 Technical data	Tekniska data
 Temperature-rise verification (IEC 61439-1)	Verifiering av temperaturstegring (IEC 61439-1)
@@ -891,9 +896,9 @@ Weather file (EPW)	Väderfil (EPW)
 Weight	Vikt
 Width	Bredd
 Width and height must be greater than 0	Bredd och höjd måste vara större än 0
-Width in mm	Bredd i mm
 Window	Fönster
 Wire	Ledning
+Wire colour code {} is used {} times (wires, potentials, wire default)	Ledarfärgskoden {} används {} gånger (ledare, potentialer, standard)
 Wire colours	Ledarfärger
 Wire number	Ledningsnummer
 Wire numbering	Ledningsnumrering

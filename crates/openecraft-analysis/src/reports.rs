@@ -587,6 +587,7 @@ fn device_list(prj: &Project, idx: &Index, units: &openecraft_core::tables::View
     }
     cols.push((tr_const!("Description"), 3.0));
     let mut t = Table::with_widths(&cols);
+    t.device_link_columns = vec![0];
     // A column per property defined for devices, a quantity in the unit asked for.
     let props = openecraft_core::tables::property_columns(prj, openecraft_core::tables::TableKind::Devices, units);
     for c in &props {
@@ -767,6 +768,7 @@ fn bom(prj: &Project, idx: &Index, wiring: &[RoutedWire], conns: &[Connection]) 
         (tr_const!("Unit price"), 0.9),
         (tr_const!("Total"), 0.9),
     ]);
+    t.device_link_columns = vec![7];
     let extra = bom_part_columns(prj, &t.headers);
     for d in &extra {
         t.on_demand.push(t.headers.len());

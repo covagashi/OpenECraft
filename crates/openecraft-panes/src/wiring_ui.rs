@@ -7,7 +7,7 @@ use openecraft_ui::icons::{self, Icon};
 use openecraft_core::model::Project;
 use openecraft_core::panel::RoutedWire;
 use crate::panel_ui::PanelUi;
-use openecraft_core::potentials::color_parts;
+use openecraft_core::potentials::Palette;
 use openecraft_core::analysis::Analysis;
 use openecraft_core::wiring::{self, Mark, Order, Status, Step};
 use crate::session::Session;
@@ -108,9 +108,9 @@ fn icon(s: Status) -> (&'static str, Color32) {
 }
 
 /// Colour swatch of a wire colour code (two halves for two-colour codes).
-fn swatch(ui: &mut egui::Ui, code: &str, size: f32) {
+fn swatch(ui: &mut egui::Ui, palette: Palette, code: &str, size: f32) {
     let (rect, _) = ui.allocate_exact_size(vec2(size, size), egui::Sense::hover());
-    let parts = color_parts(code);
+    let parts = palette.parts(code);
     let painter = ui.painter();
     match parts.as_slice() {
         [c] => {
@@ -264,7 +264,7 @@ impl WiringUi {
                     if ui.add_sized([44.0, 44.0], egui::Button::new(RichText::new(sym).size(22.0).color(color))).on_hover_text(tip).clicked() {
                         toggled = Some(s.wire);
                     }
-                    swatch(ui, &w.color, 14.0);
+                    swatch(ui, Palette::of(prj), &w.color, 14.0);
                     let mut text = egui::text::LayoutJob::default();
                     let strong = egui::TextFormat { font_id: egui::FontId::proportional(16.0), color: ui.visuals().strong_text_color(), ..Default::default() };
                     let weak = egui::TextFormat { font_id: egui::FontId::proportional(13.0), color: ui.visuals().weak_text_color(), ..Default::default() };
@@ -332,7 +332,7 @@ impl WiringUi {
         egui::Frame::group(ui.style()).inner_margin(12.0).show(ui, |ui| {
             ui.set_width(ui.available_width());
             ui.horizontal(|ui| {
-                swatch(ui, &w.color, ui.text_style_height(&egui::TextStyle::Heading));
+                swatch(ui, Palette::of(prj), &w.color, ui.text_style_height(&egui::TextStyle::Heading));
                 ui.label(RichText::new(format!("{}  –  {}", w.from, w.to)).heading().strong());
                 let (sym, color) = icon(status);
                 ui.label(RichText::new(format!("{sym} {}", status.title())).color(color));

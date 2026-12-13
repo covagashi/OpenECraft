@@ -21,12 +21,14 @@ pub(super) fn pid(prj: &mut Project, section: u64) {
     g.sym("pid_instrument", 156.0, 116.0, 0, "-BL1", "LIT 1", "");
     g.sym("pid_instrument", 156.0, 140.0, 0, "-BL2", "LSL 2", "");
     g.path(&[(180.0, 136.0), (180.0, 152.0), (188.0, 152.0)]);
-    g.sym("pid_valve", 196.0, 152.0, 0, "-QM3", "", "");
-    g.w(204.0, 152.0, 220.0, 152.0).w(220.0, 136.0, 220.0, 168.0);
+    // The tags of the valves and pumps above them, clear of the pipes.
+    g.sym("pid_valve", 196.0, 152.0, 0, "-QM3", "", "").tag_at(-4.0, -10.0);
+    // The header in two at the tee, so that its number is not on the branch.
+    g.w(204.0, 152.0, 220.0, 152.0).w(220.0, 136.0, 220.0, 152.0).w(220.0, 152.0, 220.0, 168.0);
     for (k, y) in [136.0, 168.0].into_iter().enumerate() {
         let n = k + 1;
         g.w(220.0, y, 228.0, y);
-        g.sym("pid_pump", 236.0, y, 0, &format!("-GP{n}"), "", &format!("Booster pump {n}"));
+        g.sym("pid_pump", 236.0, y, 0, &format!("-GP{n}"), "", &format!("Booster pump {n}")).tag_at(-6.0, -16.0);
         g.w(244.0, y - 4.0, 252.0, y - 4.0);
         g.sym("pid_check_valve", 260.0, y - 4.0, 0, &format!("-RM{}", n + 1), "", "");
         g.w(268.0, y - 4.0, 284.0, y - 4.0);
@@ -35,7 +37,7 @@ pub(super) fn pid(prj: &mut Project, section: u64) {
     g.sym("pid_vessel", 316.0, 132.0, 0, "-CM2", "", "Pressure vessel 100 l");
     g.sym("pid_instrument", 296.0, 112.0, 0, "-BP1", "PIT 3", "");
     g.path(&[(316.0, 116.0), (316.0, 100.0), (332.0, 100.0)]);
-    g.sym("pid_valve", 340.0, 100.0, 0, "-QM4", "", "");
+    g.sym("pid_valve", 340.0, 100.0, 0, "-QM4", "", "").tag_at(-4.0, -10.0);
     g.w(348.0, 100.0, 356.0, 100.0);
     g.sym("pid_connection", 364.0, 100.0, 0, "-UM2", "", "To the house").pins(&["IN"]).mirror();
     for w in &mut g.prj.pages[page].wires {

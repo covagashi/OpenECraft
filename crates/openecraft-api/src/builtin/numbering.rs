@@ -60,7 +60,7 @@ fn schemes() -> Value {
 fn items(a: &Args) -> Result<Value, String> {
     let kind = a.req("kind");
     let Some(scheme) = item_schemes::scheme(kind) else {
-        return Err(tr_fmt!("Unknown kind of library item: {}", kind));
+        return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown kind of library item: {}", kind)));
     };
     let prefix = match a.str("prefix").map(str::trim).filter(|p| !p.is_empty()) {
         Some(p) => {

@@ -2665,7 +2665,9 @@ impl Editor {
         let rotations: Vec<bool> = presses.into_iter().map(|m| self.gestures.held(Role::RotateBack, m)).collect();
         for counter_clockwise in rotations {
             if let Drag::Move { start, applied, moving, items, points, lines } = &mut self.drag {
-                for _ in 0..if counter_clockwise { 3 } else { 1 } {
+                if counter_clockwise {
+                    routing::rotate_back(prj.write(), page_i, items);
+                } else {
                     routing::rotate(prj.write(), page_i, items);
                 }
                 let mut next = routing::Moving::keeping(prj, page_i, items, moving.keeps());

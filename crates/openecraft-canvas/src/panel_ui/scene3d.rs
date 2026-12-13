@@ -1748,7 +1748,7 @@ impl PanelUi {
                 if !self.show_wires && !selected && !done {
                     continue;
                 }
-                let (color, stripe, width) = super::wire_look(&wire.color, selected, done, selected_wire.is_some());
+                let (color, stripe, width) = super::wire_look(super::WireColors::of(prj), &wire.color, selected, done, selected_wire.is_some());
                 let diameter = openecraft_core::harness::outer_diameter(&wire.cross_section);
                 // Door ends run along the door and over the hinge loop; the part on the
                 // door swings with it (and how far each point turns with the door).

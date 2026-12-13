@@ -3,7 +3,7 @@
 use crate::index::{Index, Loc};
 use crate::model::{Project, SymbolInst, DEFAULT_INTERRUPTION_TEXT};
 use crate::netlist::PinRef;
-use crate::symbols::{BlockRow, Func, Prim, SymbolDef};
+use crate::symbols::{BlockRow, ContactKind, Func, Prim, SymbolDef};
 use std::cell::OnceCell;
 
 pub const PROPERTY: &str = crate::properties::CROSS_REFERENCES;
@@ -11,6 +11,168 @@ pub const PROPERTY: &str = crate::properties::CROSS_REFERENCES;
 /// The cross reference text of an interruption point that differs from the project's
 /// ([`crate::model::CrossRefs::interruption_text`]).
 pub const TEXT_PROPERTY: &str = "function.cross_reference_text";
+
+/// Whether an interruption point is incoming or outgoing in the chain of
+/// [`crate::model::InterruptionMode::Chain`]: `Incoming`, `Outgoing`, or none to take it from
+/// the direction of its arrow.
+pub const DIRECTION_PROPERTY: &str = "function.interruption_direction";
+
+/// The direction an interruption point is given by [`DIRECTION_PROPERTY`]: `Some(true)`
+/// outgoing, `Some(false)` incoming, `None` from its arrow.
+pub fn chain_direction(symbol: &SymbolInst) -> Option<bool> {
+    let value = symbol.values.get(DIRECTION_PROPERTY)?.trim();
+    if value.eq_ignore_ascii_case("outgoing") {
+        Some(true)
+    } else if value.eq_ignore_ascii_case("incoming") {
+        Some(false)
+    } else {
+        None
+    }
+}
+
+/// Whether a function shows its cross references: `Automatic`, `Never` or `Always`
+/// (see [`Display`]); a function without a value takes its device's
+/// ([`DEVICE_DISPLAY_PROPERTY`]).
+pub const DISPLAY_PROPERTY: &str = "function.xref_display";
+
+/// The [`DISPLAY_PROPERTY`] of every function of a device without a value of its own.
+pub const DEVICE_DISPLAY_PROPERTY: &str = "device.xref_display";
+
+/// The display switch of the cross references of a function.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Display {
+    /// As the drawing decides: a function beside another one of its device leaves out
+    /// the references that one shows.
+    #[default]
+    Automatic,
+    /// No cross references.
+    Never,
+    /// Every cross reference, also those the function beside it shows.
+    Always,
+}
+
+impl Display {
+    pub const ALL: [Display; 3] = [Display::Automatic, Display::Never, Display::Always];
+
+    /// The stored value.
+    pub fn code(self) -> &'static str {
+        match self {
+            Display::Automatic => "Automatic",
+            Display::Never => "Never",
+            Display::Always => "Always",
+        }
+    }
+
+    pub fn from_code(code: &str) -> Option<Display> {
+        Display::ALL.into_iter().find(|d| d.code().eq_ignore_ascii_case(code.trim()))
+    }
+}
+
+/// The display switch in effect at a function, as the property chain gives it: the value
+/// of the function (its own, its function definition's, the project's), else the value of
+/// its device (its own, the project's), else automatic.
+pub fn display(prj: &Project, symbol: &SymbolInst) -> Display {
+    let defaults = &prj.property_db.project_defaults;
+    let code = |v: Option<&String>| v.and_then(|v| Display::from_code(v));
+    code(symbol.values.get(DISPLAY_PROPERTY))
+        .or_else(|| crate::functions::of_symbol(prj, symbol).and_then(|f| code(f.defaults.get(DISPLAY_PROPERTY))))
+        .or_else(|| code(defaults.get(DISPLAY_PROPERTY)))
+        .or_else(|| code(prj.devices.get(&symbol.tag).and_then(|d| d.values.get(DEVICE_DISPLAY_PROPERTY))))
+        .or_else(|| code(defaults.get(DEVICE_DISPLAY_PROPERTY)))
+        .unwrap_or_default()
+}
+
+/// The references to functions of one representation type a function lists: with
+/// [`crate::model::CrossRefs::first_only`] the first in schematic order, else all in
+/// their order.
+pub fn per_type<'a>(prj: &Project, locs: impl Iterator<Item = &'a Loc>) -> Vec<&'a Loc> {
+    if prj.xref.first_only {
+        locs.min_by_key(|l| l.order(prj)).into_iter().collect()
+    } else {
+        locs.collect()
+    }
+}
+
+/// The cross references a function shows ([`of_symbol`]), none where its display switch
+/// says never; what the drawing, the reference fields and `list_cross_references` show.
+pub fn shown(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, symbol: &SymbolInst) -> Vec<Reference> {
+    if display(prj, symbol) == Display::Never {
+        return Vec::new();
+    }
+    of_symbol(prj, idx, page_i, def, symbol)
+}
+
+/// The auxiliary functions `auxs` of device `tag` in the order of its cross references
+/// and contact image: first those its device definition has (the function templates of
+/// its parts, matched by kind and designations, then by kind), in the order of the
+/// definition; then the others by connection point designation, numeric ones first,
+/// then alphanumeric ones (shorter first), then those without; equal ones keep their
+/// order in `auxs` (schematic order).
+pub fn aux_order(prj: &Project, tag: &str, auxs: &[Loc]) -> Vec<Loc> {
+    let symbols: Vec<Option<&SymbolInst>> = auxs.iter().map(|l| prj.pages.get(l.page).and_then(|p| p.symbols.iter().find(|s| s.id == l.sym_id))).collect();
+    let defined = definition_places(prj, tag, &symbols);
+    let mut order: Vec<usize> = (0..auxs.len()).collect();
+    order.sort_by_cached_key(|&i| (defined[i].unwrap_or(usize::MAX), designation_key(symbols[i].map(|s| s.pins.as_slice()).unwrap_or_default()), i));
+    order.into_iter().map(|i| auxs[i]).collect()
+}
+
+/// The place in the device definition of each of the auxiliary functions `symbols`, if it
+/// has one.
+fn definition_places(prj: &Project, tag: &str, symbols: &[Option<&SymbolInst>]) -> Vec<Option<usize>> {
+    let mut places = vec![None; symbols.len()];
+    let Some(device) = prj.devices.get(tag).filter(|d| !d.parts.is_empty() && symbols.len() > 1) else { return places };
+    // The contacts the function templates of its parts define, as often as each part is
+    // there, but no more often than there are functions to match.
+    let most = u32::try_from(symbols.len()).unwrap_or(u32::MAX);
+    let templates: Vec<(ContactKind, Vec<String>)> = device
+        .parts
+        .iter()
+        .filter_map(|r| prj.parts.iter().find(|p| p.number == r.number).map(|p| (p, r.quantity().min(most))))
+        .flat_map(|(p, n)| (0..n).flat_map(move |_| p.functions.iter()))
+        .filter_map(|f| Some((template_contact(f.kind)?, f.pin_list())))
+        .take(symbols.len().saturating_mul(64))
+        .collect();
+    let functions: Vec<Option<(ContactKind, &[String])>> =
+        symbols.iter().map(|s| s.and_then(|s| Some((prj.symbol(&s.sym)?.contact_kind()?, s.pins.as_slice())))).collect();
+    let mut used = vec![false; templates.len()];
+    for same_pins in [true, false] {
+        for (i, f) in functions.iter().enumerate() {
+            let (Some((kind, pins)), None) = (f, places[i]) else { continue };
+            let found = templates.iter().enumerate().position(|(t, (k, p))| !used[t] && k == kind && (!same_pins || p.as_slice() == *pins));
+            if let Some(t) = found {
+                used[t] = true;
+                places[i] = Some(t);
+            }
+        }
+    }
+    places
+}
+
+/// The contact a function template of a part defines.
+fn template_contact(kind: openecraft_parts::FnKind) -> Option<ContactKind> {
+    use openecraft_parts::FnKind;
+    Some(match kind {
+        FnKind::No => ContactKind::No,
+        FnKind::Nc => ContactKind::Nc,
+        FnKind::Changeover => ContactKind::Changeover,
+        FnKind::NoOnDelay => ContactKind::NoOnDelay,
+        FnKind::NcOnDelay => ContactKind::NcOnDelay,
+        FnKind::NoOffDelay => ContactKind::NoOffDelay,
+        FnKind::NcOffDelay => ContactKind::NcOffDelay,
+        FnKind::MainContacts3 | FnKind::MainContacts4 | FnKind::MainContact => ContactKind::MainNo,
+        _ => return None,
+    })
+}
+
+/// Sort key of the connection point designations of a function: its first one, numeric
+/// before alphanumeric (by length, then text) before none.
+fn designation_key(pins: &[String]) -> (u8, u64, usize, String) {
+    match pins.iter().map(|p| p.trim()).find(|p| !p.is_empty()) {
+        Some(d) if d.bytes().all(|b| b.is_ascii_digit()) => (0, d.parse().unwrap_or(u64::MAX), 0, String::new()),
+        Some(d) => (1, 0, d.chars().count(), d.to_string()),
+        None => (2, 0, 0, String::new()),
+    }
+}
 
 /// The placeholders of the cross reference text of interruption points.
 pub const PLACEHOLDERS: [&str; 7] = ["ref", "page", "column", "device", "device.short", "pin", "label"];
@@ -37,17 +199,17 @@ pub fn of_symbol(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, sym
     match def.func {
         Func::Aux(_) | Func::Auxiliary => {
             if let Some(device) = device.filter(|d| !d.mains.is_empty()) {
-                for loc in &device.mains { add(loc); }
+                for loc in per_type(prj, device.mains.iter()) { add(loc); }
             } else { refs.push(Reference { text: "?".into(), page: None }); }
         }
         Func::Overview | Func::Plc => {
-            if let Some(device) = device { for loc in &device.mains { add(loc); } }
+            if let Some(device) = device { for loc in per_type(prj, device.mains.iter()) { add(loc); } }
         }
         Func::Main { .. } if !symbol.box_role.is_device() => {
-            if let Some(device) = device { for loc in device.mains.iter().filter(|l| l.page != page_i) { add(loc); } }
+            if let Some(device) = device { for loc in per_type(prj, device.mains.iter().filter(|l| l.page != page_i)) { add(loc); } }
         }
         Func::Main { .. } => {
-            if let Some(device) = device { for loc in device.auxs.iter().chain(&device.plc_points).chain(device.boxes.iter().filter(|l| l.page != page_i)) { add(loc); } }
+            if let Some(device) = device { for loc in aux_order(prj, &symbol.tag, &device.auxs).iter().chain(&device.plc_points).chain(per_type(prj, device.boxes.iter().filter(|l| l.page != page_i))) { add(loc); } }
         }
         Func::Interruption => {
             let others = idx.interruption_targets(prj, &symbol.interruption_key(), symbol.id);
@@ -105,7 +267,7 @@ pub fn interruption_text(prj: &Project, idx: &Index, page_i: usize, symbol: &Sym
         Some(match name {
             "ref" => reference(),
             "page" => prj.pages[loc.page].name.clone(),
-            "column" => crate::frame::of_page(prj, loc.page).column_of(loc.pos),
+            "column" => crate::frame::of_page(prj, loc.page).column_at(loc.pos).unwrap_or_default(),
             "label" => prj.pages[loc.page].symbols.iter().find(|s| s.id == loc.sym_id).map(|s| s.label.clone()).unwrap_or_default(),
             "device" => device().unwrap_or_default(),
             "device.short" => device().map(|tag| crate::structure::relative_at(&prj.pages[page_i], symbol.pos, &tag)).unwrap_or_default(),

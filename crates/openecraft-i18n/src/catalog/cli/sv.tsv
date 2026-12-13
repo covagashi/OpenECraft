@@ -8,7 +8,6 @@ A template needs a name	En mall behöver ett namn
 Access token for changes	Åtkomsttoken för ändringar
 Access token of a Vault session or an Autodesk account instead of user and password	Åtkomsttoken för en Vault-session eller ett Autodesk-konto i stället för användare och lösenord
 Address of the Vault server, e.g. https://vault.example.com	Vault-serverns adress, t.ex. https://vault.example.com
-Adds an image (e.g. the company logo) to a title block of the project; without a file it shows the project logo	Lägger till en bild (t.ex. företagets logotyp) i en namnruta i projektet; utan fil visas projektets logotyp
 Adds the definitions and schemes of a property library file to the project	Lägger till definitionerna och schemana från en egenskapsbiblioteksfil i projektet
 Agree that a project of an older file format is written over in the current one; the original is kept beside it	Godkänn att ett projekt i ett äldre filformat skrivs över i det aktuella; originalet behålls bredvid
 Agree to write over a project of an older file format at path; the original is kept beside it	Godkänn att ett projekt i ett äldre filformat på path skrivs över; originalet behålls bredvid
@@ -22,7 +21,6 @@ Applies a CSV exported with table_get (and changed in a spreadsheet): the change
 Applies a structure template: the aspects of the pages, its identifiers and the codes of its page aspects (document kinds)	Tillämpar en strukturmall: sidornas aspekter, dess beteckningar och koderna för dess sidaspekter (dokumentslag)
 Approves a user who registered on the parts server, so that they can sign in (administrators only)	Godkänner en användare som har registrerat sig på artikelservern så att den kan logga in (endast administratörer)
 Archive file (.oecz)	Arkivfil (.oecz)
-Assigns a part to a device (from the project, the built-in catalog or the parts server)	Tilldelar en apparat en artikel (från projektet, den inbyggda katalogen eller artikelservern)
 Author of comments without one (default: the user name)	Författare till kommentarer som saknar en (standard: användarnamnet)
 AutomationML file	AutomationML-fil
 Before a merge of a project folder or split project in git, after git fetch or after a pull that stopped on the client file and was aborted: when the other side took the client number of this working copy too (two copies that took it before either pushed), this copy takes a new number and renumbers its objects that were not pushed (that the merge base with the revision given does not have: objects pushed only to another branch are renumbered too), with every reference to them; commit the changed files, then merge (git pull --no-rebase: a rebase replays the commits from before the renumbering)	Före en sammanslagning av en projektmapp eller ett delat projekt i git, efter git fetch eller efter en pull som stannade på klientfilen och avbröts: om den andra sidan också tog den här arbetskopians klientnummer (två kopior som tog det innan någon pushade) tar kopian ett nytt nummer och numrerar om sina opushade objekt (som sammanslagningsbasen med den angivna revisionen inte har: objekt som bara pushats till en annan gren numreras också om), med alla referenser till dem; checka in de ändrade filerna och slå sedan samman (git pull --no-rebase: en rebase spelar upp incheckningarna från före omnumreringen igen)
@@ -34,7 +32,6 @@ CSV, JSON, BMEcat, EPLAN XML or EDZ file	CSV-, JSON-, BMEcat-, EPLAN XML- eller 
 CSV, JSON, BMEcat, EPLAN XML, EDZ or ZIP file	CSV-, JSON-, BMEcat-, EPLAN XML-, EDZ- eller ZIP-fil
 Cannot run git: {}	Kan inte köra git: {}
 Catalog data; without id it is derived from the name	Katalogdata; utan ID härleds det från namnet
-Changes project properties	Ändrar projektegenskaper
 Changes project properties in many project files at once (fields name, description, company, creator, date, revision or project properties)	Ändrar projektegenskaper i många projektfiler samtidigt (fälten name, description, company, creator, date, revision eller projektegenskaper)
 Changes the number of a part on the parts server	Ändrar numret för en artikel på artikelservern
 Check scheme file (JSON)	Kontrollschemafil (JSON)
@@ -57,7 +54,6 @@ Creates or changes a report block (report pages generated together, e.g. one ter
 Creates or changes a user of the parts server (administrators only)	Skapar eller ändrar en användare på artikelservern (endast administratörer)
 Creates or replaces a part on the parts server (same JSON as parts_get; missing fields are empty)	Skapar eller ersätter en artikel på artikelservern (samma JSON som parts_get; saknade fält är tomma)
 Creates or replaces a report scheme	Skapar eller ersätter ett rapportschema
-Creator	Skapare
 DWG file	DWG-fil
 DXF file	DXF-fil
 Datasheet, Image, Manual, Certificate, Drawing, Model3d, Photometry, Macro or Other (default: by file name)	Datasheet, Image, Manual, Certificate, Drawing, Model3d, Photometry, Macro eller Other (standard: efter filnamn)
@@ -116,7 +112,6 @@ Gives a part of the project the light distribution of its manufacturer from an E
 Gives a user or group a role on a manufacturer (scope) of the parts server, with deny takes its rights away, with revoke removes grants (administrators only)	Ger en användare eller grupp en roll för en tillverkare (omfång) på artikelservern, tar med deny bort dess behörigheter, tar med revoke bort tilldelningar (endast administratörer)
 Gives the plot the year of weather of a weather file (EPW) for the daylight of the rooms over a year (calculate_daylight_year); gives the daylight of the plot as set_weather does	Ger tomten väderåret i en väderfil (EPW) för rummens dagsljus över ett år (calculate_daylight_year); ger tomtens dagsljus som set_weather gör
 Groups to generate, wildcards allowed (-X*, -W1); empty: all	Grupper att generera, jokertecken tillåtna (-X*, -W1); tomt: alla
-Height in mm; the image keeps its aspect ratio inside	Höjd i mm; bilden behåller sitt bildförhållande inuti
 History entries kept per part (default: the setting of the server)	Historikposter som behålls per artikel (standard: serverns inställning)
 Id of a file (file_id of vault_browse) that gets a new version	ID för en fil (file_id från vault_browse) som får en ny version
 Id of the file version (version_id of vault_browse)	Filversionens ID (version_id från vault_browse)
@@ -137,7 +132,6 @@ Keep the file checked out after the check-in	Behåll filen utcheckad efter inche
 Kind of server: OpenECraft (parts server) or Eplan (EPLAN Data Portal: searching and reading only, the token is the personal access token of the EPLAN account)	Typ av server: OpenECraft (artikelserver) eller Eplan (EPLAN Data Portal: endast sökning och läsning, token är EPLAN-kontots personliga åtkomsttoken)
 LDT or IES file	LDT- eller IES-fil
 Language of the export (a project language)	Språk för exporten (ett projektspråk)
-Left edge in mm from the left of the title block area	Vänsterkant i mm från namnrutans vänstra kant
 Library file	Biblioteksfil
 Lifecycle: Active, PhaseOut or Discontinued	Livscykel: Active, PhaseOut eller Discontinued
 Lists the built-in structure templates	Listar de inbyggda strukturmallarna
@@ -206,8 +200,6 @@ Output file	Utdatafil
 Output file (JSON)	Utdatafil (JSON)
 Outputs report pages as fixed pages into another project file; pages output from this project before are replaced	Matar ut rapportsidor som fasta sidor till en annan projektfil; sidor som tidigare matats ut från det här projektet ersätts
 PDF file with comments	PDF-fil med kommentarer
-PNG or JPEG file kept in the title block (default: the project logo)	PNG- eller JPEG-fil som sparas i namnrutan (standard: projektets logotyp)
-PNG or JPEG file of the project logo (cover page, title blocks); empty removes it	PNG- eller JPEG-fil med projektets logotyp (försättsblad, namnrutor); tomt tar bort den
 Page after which the copies are inserted (default: at the end)	Sida som kopiorna infogas efter (standard: i slutet)
 Page of the export	Sida för exporten
 Page {} has no embedded document	Sida {} har inget inbäddat dokument
@@ -237,7 +229,6 @@ Project folder, its .oecproj file or the index of a split project (.oecp)	Projek
 Project folder, its .oecproj file or the index of a split project (.oecp): all its files	Projektmapp, dess .oecproj-fil eller index för ett delat projekt (.oecp): alla dess filer
 Properties to remove, separated by ','	Egenskaper som ska tas bort, åtskilda med ','
 Properties to rename (old name: new name)	Egenskaper som ska byta namn (gammalt namn: nytt namn)
-Property {} needs a text or a number	Egenskapen {} kräver en text eller ett tal
 Puts a DXF or DWG drawing of another trade under a page or a level as a reference drawing: linked to the file, kept as an embedded copy, placed by the drawing's origin at the page's scale	Lägger en DXF- eller DWG-ritning från en annan disciplin under en sida eller en våning som referensritning: länkad till filen, sparad som en inbäddad kopia, placerad efter ritningens ursprung i sidans skala
 Puts the project, an export, a connector export or a local file into the vault; a file of the same name in the folder gets a new version (checked out and in), otherwise the file is added	Lägger projektet, en export, en anslutningsexport eller en lokal fil i valvet; en fil med samma namn i mappen får en ny version (utcheckad och incheckad), annars läggs filen till
 Reader, Manufacturer, Editor or Admin	Reader, Manufacturer, Editor eller Admin
@@ -245,11 +236,9 @@ Reads a file of another system (CSV, JSON, a KiCad netlist or a FreeCAD document
 Reads the linked files of reference drawings again: their drawing is replaced, the placement and the layers switched stay	Läser referensritningarnas länkade filer igen: deras ritning ersätts, placeringen och de växlade lagren finns kvar
 Reads the project files and archives of a folder (and its subfolders) into the project database	Läser in projektfilerna och arkiven i en mapp (och dess undermappar) i projektdatabasen
 Reads translations from CSV: first column the source line, one column per language code	Läser översättningar från CSV: första kolumnen är källraden, en kolumn per språkkod
-Redoes the last undone change	Gör om den senast ångrade ändringen
 Reference drawing: its id, or its name if no other has it (default: all)	Referensritning: dess id, eller dess namn om ingen annan har det (standard: alla)
 Remove history entries older than this many days; the newest entry of a part stays (default: the setting of the server)	Ta bort historikposter som är äldre än så många dagar; den senaste posten för en artikel finns kvar (standard: serverns inställning)
 Remove the grants of the user or group (only of this role and scope, if given)	Ta bort användarens eller gruppens tilldelningar (endast för den här rollen och det här omfånget, om de anges)
-Remove the parts assigned so far	Ta bort de artiklar som tilldelats hittills
 Removes a file from a part on the parts server	Tar bort en fil från en artikel på artikelservern
 Removes a macro, or one of its further variants, from a macro library file	Tar bort ett makro, eller en av dess ytterligare varianter, från en makrobiblioteksfil
 Removes the sign-in with Cloudflare Access saved for the parts server	Tar bort inloggningen med Cloudflare Access som sparats för artikelservern
@@ -280,11 +269,9 @@ Sets a setting for every project on this computer: in the settings file of the u
 Sets the parts server (URL and access token, or user and password) and shows its state	Anger artikelservern (URL och åtkomsttoken, eller användare och lösenord) och visar dess status
 Settings scheme file (JSON)	Inställningsschemafil (JSON)
 Shows a file of a project folder or split project with the name of every object ID after it (device and cable tag, page name, wire number, structure identifier)	Visar en fil i en projektmapp eller ett delat projekt med namnet efter varje objekt-ID (apparat- och kabelbeteckning, sidnamn, ledningsnummer, strukturbeteckning)
-Shows a table (devices, connections, terminals, cables, plugs, PLC, pages or parts) with its rows; the key of a row is used to change it	Visar en tabell (apparater, förbindelser, plintar, kablar, kontaktdon, PLC, sidor eller artiklar) med dess rader; en rads nyckel används för att ändra den
 Shows the changes of a part on the parts server, or the part as of one change	Visar ändringarna av en artikel på artikelservern, eller artikeln som den var vid en ändring
 Shows the favorites of the signed in user, optionally adding or removing a part	Visar den inloggade användarens favoriter och lägger valfritt till eller tar bort en artikel
 Shows the manifest of a project archive	Visar manifestet för ett projektarkiv
-Shows the project properties, file, number of pages and devices and the check result	Visar projektegenskaperna, filen, antal sidor och apparater samt kontrollresultatet
 Shows the roles, grants and directories of the parts server, optionally setting the role of anonymous requests (administrators only)	Visar artikelserverns roller, tilldelningar och katalogtjänster och anger valfritt rollen för anonyma begäranden (endast administratörer)
 Shows whether users may register themselves on the parts server (as readers), optionally opening or closing the registration (administrators only)	Visar om användare får registrera sig själva på artikelservern (som läsare) och öppnar eller stänger valfritt registreringen (endast administratörer)
 Sign in in the web browser: {}	Logga in i webbläsaren: {}
@@ -321,22 +308,17 @@ The state of the running simulation: devices with voltage, current and power, po
 The value; empty removes the value of the level	Värdet; tomt tar bort nivåns värde
 This command needs a project: --project <file>	Det här kommandot kräver ett projekt: --project <fil>
 This computer keeps no record of its working copies	Den här datorn för inget register över sina arbetskopior
-Title block of the project (list_title_blocks)	Namnruta i projektet (list_title_blocks)
-Top edge in mm from the top of the title block area	Överkant i mm från namnrutans överkant
 Trims the history of all parts on the parts server, removes the files nothing uses any more and compacts the database (administrators only)	Kortar historiken för alla artiklar på artikelservern, tar bort filer som inte längre används och komprimerar databasen (endast administratörer)
-Undoes the last change	Ångrar den senaste ändringen
 Unknown command: {}. Run openecraft-cli help for a list.	Okänt kommando: {}. Kör openecraft-cli help för att få en lista.
 Unknown example {}: see list_examples	Okänt exempel {}: se list_examples
 Unknown format {}: give oec, oecp or oecz	Okänt format {}: ange oec, oecp eller oecz
 Unknown letter code scheme: {}	Okänt schema för bokstavskoder: {}
-Unknown part {} (parts server: {})	Okänd artikel {} (artikelserver: {})
 Unknown plugin: {}	Okänt plugin: {}
 Unknown structure template: {}	Okänd strukturmall: {}
 Unknown template {}: give a built-in one ({}) or a project file	Okänd mall {}: ange en inbyggd ({}) eller en projektfil
 Unknown {}: {} (possible: {})	Okänt värde för {}: {} (möjliga: {})
 Upgrade a project of an older file format to the current one; the original is kept as <file>.format<N>.bak	Uppgradera ett projekt i ett äldre filformat till det aktuella; originalet behålls som <file>.format<N>.bak
 Usage: openecraft-cli [--project <file>] [--server <url>] [--token <token>] [--lang <code>] [--plugins <folder>] <command> [--<parameter> <value>]…\n\nopenecraft-cli mcp        runs a Model Context Protocol server on stdin / stdout\nopenecraft-cli <command> --help   shows the parameters of a command\n\nCommands:\n	Användning: openecraft-cli [--project <fil>] [--server <url>] [--token <token>] [--lang <kod>] [--plugins <mapp>] <kommando> [--<parameter> <värde>]…\n\nopenecraft-cli mcp        kör en Model Context Protocol-server på stdin / stdout\nopenecraft-cli <kommando> --help   visar parametrarna för ett kommando\n\nKommandon:\n
-User defined properties (name: value; an empty value removes it)	Användardefinierade egenskaper (namn: värde; ett tomt värde tar bort den)
 User name to sign in with	Användarnamn för inloggning
 User or group name (wildcards; directory groups as directory:group)	Användar- eller gruppnamn (jokertecken; grupper i en katalogtjänst som katalogtjänst:grupp)
 Values of the parameters (name: value); the others keep their default	Parametrarnas värden (namn: värde); de övriga behåller sitt standardvärde
@@ -349,7 +331,6 @@ What to write: oec (project file), oecp (split project in a folder of its own) o
 What to write: oec (project file), oecproj (project folder in a folder of its own), oecp (split project in a folder of its own) or oecz (archive); default: by the extension of the output	Vad som skrivs: oec (projektfil), oecproj (projektmapp i en egen mapp), oecp (delat projekt i en egen mapp) eller oecz (arkiv); standard: enligt utdatafilens filändelse
 Who creates the project (Created by)	Vem som skapar projektet (Skapad av)
 Works out the values of a project template for the given parameters (rated current, setting ranges, parts) without starting a project	Beräknar värdena i en projektmall för de angivna parametrarna (märkström, inställningsområden, artiklar) utan att starta ett projekt
-Write the table as CSV to this file	Skriv tabellen som CSV till den här filen
 Writes nothing: lists the files that are not in the canonical form and fails if there are any	Skriver ingenting: listar filerna som inte är i kanonisk form och misslyckas om det finns några
 Writes the check scheme of the project (checks switched off, message levels) to a file	Skriver projektets kontrollschema (avstängda kontroller, meddelandenivåer) till en fil
 Writes the embedded file of a document page	Skriver den inbäddade filen för en dokumentsida

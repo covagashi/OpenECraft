@@ -214,6 +214,9 @@ fn rgb(ink: Ink) -> (f32, f32, f32) {
     }
 }
 
+/// Room in mm left of and above the point a link leads to.
+const LINK_ROOM: f32 = 40.0;
+
 fn x(v: f32) -> f32 {
     v * K
 }
@@ -296,8 +299,8 @@ pub struct PdfDraw {
     /// Paper height in mm (PDF y runs upwards).
     h: f32,
     ops: String,
-    /// (x0, y0, x1, y1 in PDF units, target page index)
-    links: Vec<([f32; 4], usize)>,
+    /// (x0, y0, x1, y1 in PDF units, target page index, point of the target page in mm)
+    links: Vec<([f32; 4], usize, Option<P>)>,
     /// (rectangle in PDF units, URL) of the hyperlinks.
     urls: Vec<([f32; 4], String)>,
     /// Bitmaps used by the page (`/Im0`, `/Im1` …).
@@ -323,6 +326,32 @@ pub struct PdfDraw {
 impl PdfDraw {
     fn y(&self, v: f32) -> f32 {
         (self.h - v) * K
+    }
+
+    /// The embedded font a text is set in (PDF/A, letters beyond WinAnsi); none: Helvetica.
+    fn font_for(&self, text: &str) -> Option<&'static Font<'static>> {
+        unicode_font().filter(|_| self.pdfa || needs_unicode(text))
+    }
+
+    /// Width in mm of `text` set in `font` (none: the standard fonts) with the style `st`.
+    fn width(&self, text: &str, st: &TextStyle, font: Option<&'static Font<'static>>, mono: bool) -> f32 {
+        let fs = st.size * 1.25 * K;
+        let w = match font {
+            Some(f) => {
+                let fallbacks = fallbacks();
+                text.chars()
+                    .map(|c| {
+                        let (_, ff) = font_of(f, c, &fallbacks);
+                        ff.advance(ff.glyph(c)) as f32 / ff.units_per_em as f32
+                    })
+                    .sum::<f32>()
+                    * fs
+                    / K
+            }
+            None if mono => text.chars().count() as f32 * 0.6 * fs / K,
+            None => openecraft_core::text::drawn_width(text, st.size * K, st.bold) / K,
+        };
+        w * st.width
     }
 
     /// Continues in the layer of the element (`ink` if the drawing names none).
@@ -442,25 +471,12 @@ impl Draw for PdfDraw {
         }
         // Same metrics as the SVG export.
         let fs = st.size * 1.25 * K;
-        let font = unicode_font().filter(|_| self.pdfa || needs_unicode(text));
+        let font = self.font_for(text);
         // Courier (FM1 ..) for the mono font where no embedded font is used.
         let mono = st.font == openecraft_core::model::PropFont::Mono && font.is_none();
         let family = if mono { "FM" } else { "F" };
         let fallbacks = if font.is_some() { fallbacks() } else { Vec::new() };
-        let w = match font {
-            Some(f) => {
-                text.chars()
-                    .map(|c| {
-                        let (_, ff) = font_of(f, c, &fallbacks);
-                        ff.advance(ff.glyph(c)) as f32 / ff.units_per_em as f32
-                    })
-                    .sum::<f32>()
-                    * fs
-                    / K
-            }
-            None if mono => text.chars().count() as f32 * 0.6 * fs / K,
-            None => openecraft_core::text::drawn_width(text, st.size * K, st.bold) / K,
-        } * st.width;
+        let w = self.width(text, st, font, mono);
         // Narrow or wide letters: the horizontal scaling of the text state.
         let tz = if st.width != 1.0 { format!("{:.1} Tz ", st.width * 100.0) } else { String::new() };
         let dx = match st.h {
@@ -468,11 +484,7 @@ impl Draw for PdfDraw {
             Anchor::Center => -w / 2.0,
             Anchor::Right => -w,
         };
-        let dy = match st.v {
-            VAnchor::Top => st.size * 0.95,
-            VAnchor::Middle => st.size * 0.35,
-            VAnchor::Bottom => -st.size * 0.1,
-        };
+        let dy = st.size * openecraft_core::render::baseline(st.v);
         self.enter(Some(ink));
         // Start of the baseline, turned with the text around its anchor.
         let start = pos + openecraft_core::text::rotate(p(dx, dy), st.angle);
@@ -534,7 +546,15 @@ impl Draw for PdfDraw {
     }
 
     fn link(&mut self, min: P, max: P, page: usize) {
-        self.links.push(([x(min.x), self.y(max.y), x(max.x), self.y(min.y)], page));
+        self.links.push(([x(min.x), self.y(max.y), x(max.x), self.y(min.y)], page, None));
+    }
+
+    fn measure(&self, part: &str, text: &str, size: f32) -> f32 {
+        self.width(part, &TextStyle::plain(size, Anchor::Left, VAnchor::Middle), self.font_for(text), false)
+    }
+
+    fn link_at(&mut self, min: P, max: P, page: usize, at: P) {
+        self.links.push(([x(min.x), self.y(max.y), x(max.x), self.y(min.y)], page, Some(at)));
     }
 
     fn link_url(&mut self, min: P, max: P, url: &str) {
@@ -1017,10 +1037,15 @@ fn assemble(pages: Vec<PdfDraw>, sheets: Sheets, pdfa: bool, layers: bool) -> St
             attachments.push(format!("{name} {spec} 0 R"));
             files.push(format!("{spec} 0 R"));
         });
-        for (rect, target) in &d.links {
+        for (rect, target, at) in &d.links {
             let Some(target) = place(*target).filter(|t| *t != k) else { continue };
+            // A point of the page in the upper left corner of the window, some room around it.
+            let view = match at {
+                Some(at) => format!("/XYZ {:.2} {:.2} null", x((at.x - LINK_ROOM).max(0.0)), (sizes[target].1 - (at.y - LINK_ROOM).max(0.0)) * K),
+                None => "/Fit".to_string(),
+            };
             let body = format!(
-                "<< /Type /Annot /Subtype /Link /Rect [{:.2} {:.2} {:.2} {:.2}] /Border [0 0 0]{flags} /Dest [{} 0 R /Fit] >>",
+                "<< /Type /Annot /Subtype /Link /Rect [{:.2} {:.2} {:.2} {:.2}] /Border [0 0 0]{flags} /Dest [{} 0 R {view}] >>",
                 rect[0], rect[1], rect[2], rect[3], page_obj(target)
             );
             w.obj(next, &body);

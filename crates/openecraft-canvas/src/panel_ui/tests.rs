@@ -1001,13 +1001,19 @@ fn walls_in_front_and_the_ceiling_can_be_left_out() {
 fn wires_take_their_own_colours() {
     let rgb = |c: [u8; 3]| Color32::from_rgb(c[0], c[1], c[2]);
     let blue = rgb(openecraft_core::potentials::color_rgb("BU").unwrap());
-    assert_eq!(wire_look("BU", false, false, false), (blue, None, 1.5));
+    assert_eq!(wire_look(WireColors::IEC, "BU", false, false, false), (blue, None, 1.5));
     let (green, yellow) = (rgb(openecraft_core::potentials::color_rgb("GN").unwrap()), rgb(openecraft_core::potentials::color_rgb("YE").unwrap()));
-    assert_eq!(wire_look("gn/ye", false, false, false), (green, Some(yellow), 1.5), "two colours: a stripe");
-    assert_eq!(wire_look("", false, false, false).0, WIRE_COLOR, "no colour code");
-    assert_eq!(wire_look("BU", true, false, false).0, WIRE_HIGHLIGHT);
-    assert_eq!(wire_look("BU", false, true, false).0, WIRE_DONE);
-    assert_eq!(wire_look("BU", false, false, true).0, blue.gamma_multiply(0.3), "dimmed while another is selected");
+    assert_eq!(wire_look(WireColors::IEC, "gn/ye", false, false, false), (green, Some(yellow), 1.5), "two colours: a stripe");
+    assert_eq!(wire_look(WireColors::IEC, "", false, false, false).0, WIRE_COLOR, "no colour code");
+    assert_eq!(wire_look(WireColors::IEC, "BU", true, false, false).0, WIRE_HIGHLIGHT);
+    assert_eq!(wire_look(WireColors::IEC, "BU", false, true, false).0, WIRE_DONE);
+    assert_eq!(wire_look(WireColors::IEC, "BU", false, false, true).0, blue.gamma_multiply(0.3), "dimmed while another is selected");
+    // A colour code of the project (issue #889), also as the stripe of two colours.
+    let own = [openecraft_core::potentials::ColorCode { code: "LBU".into(), name: "light blue".into(), rgb: [120, 190, 240] }];
+    let light = rgb([120, 190, 240]);
+    assert_eq!(wire_look(WireColors::new(&own), "LBU", false, false, false), (light, None, 1.5));
+    assert_eq!(wire_look(WireColors::new(&own), "WH/LBU", false, false, false).1, Some(light));
+    assert_eq!(wire_look(WireColors::IEC, "LBU", false, false, false).0, WIRE_COLOR, "unknown without the project");
 }
 
 #[test]

@@ -24,6 +24,29 @@ conductors and PE in other colours, manual values that differ from the definitio
 and potentials without definition. *View › Wire colours* (saved with the project)
 draws the wires in their colour on the schematic and in PDF / SVG export; two-colour
 wires such as GNYE are drawn dashed in their second colour.
+*Colour codes of the project* (in the same window, or `set_wire_color_code`) add codes
+beside those of IEC 60757, each with its name and the colour it is drawn in, such as
+`LBU` light blue for the neutral and `DBU` dark blue for DC control circuits; they are
+accepted wherever a wire colour is (wires, potentials, the default, two colours such
+as `WH/LBU`) and the wire lists, wire labels and marking show them as written. A code
+that wires or potentials use cannot be deleted.
+
+## Connection classes
+
+**Connection classes** (*Connections › Connection classes*) give wires that are
+electrically separate but follow one standard – control 24 V, safety, analog signals –
+a shared colour, cross-section and wire type, without joining their nets. The pane
+lists the classes with the number of wires of each; a class is renamed in its field
+(Escape keeps the old name) and its wires follow. A wire, several wires or a
+connection definition point pick their class in the field *Connection class* of the
+properties; a definition point gives its class to the wires of its connection.
+A wire takes a colour or cross-section set on it or on a wire drawn joined to it, else
+that of its class or of the class of a wire joined to it, else that of its potential,
+otherwise the project default: changing a class changes every wire of it that has no
+value of its own. Removing a class gives its wires the values of their potential back;
+renaming or removing a class whose wires lie on released pages asks for the next
+revision. Pages copied into another project bring the classes the target lacks. The
+check names wires of a class the project does not have.
 
 ## Cables
 
@@ -199,6 +222,28 @@ with `autoconnect` to draw the wires to facing connection points, `update_connec
 `list_connection_symbols` (kind, routing, links and the wires of each). `autoconnect`
 takes the ids of connection symbols too.
 
+## Source and target
+
+Every connection runs from a source to a target: the *From* and *To* of the
+connection list, the production wire list with its terminations of both ends, and
+`list_connections`. The first rule that decides wins:
+
+1. **Exchange:** *Exchange source and target* on a wire (its context menu or
+   *Connections › Source and target*, `exchange_connection_ends --from -K1:13 --to -X1:3`)
+   turns that one connection round in one undo step. The terminations and the other data
+   of each end stay at their connection point, so they change columns with it.
+2. **Preset:** a connection point of a placed function can be set as *Source* or *Target*
+   (*Source or target* in its properties, `set_connection_point_end`); two ends with the
+   same preset leave the decision to the next rule.
+3. **The drawing:** directed T-junctions, drawn wire targets and the cables of a page with
+   a cable per connection name their source.
+4. **Project option** (*Connections › Wire crossings…*, *Source and target of
+   connections*, `wire_settings --source_by`): *By placement* (the default, the end placed
+   first: page, then left to right, top to bottom) or *By tag order* (the end whose device
+   tag with its structure identifiers comes first, then the connection point, so that two
+   functions give the same source wherever and whenever they are drawn). Ends without a tag
+   keep the placement.
+
 ## Wire numbers
 
 One number per connection (all its wire segments; the two sides of a
@@ -235,3 +280,16 @@ numbering gets a *Format* scheme with placeholders (`{page}`, `{column}`, `{row}
 `{potential}`, `{kind}`, `{color}`, `{cross_section}`, counter `{n}` counted per
 value of the rest), counter digits and step, and potential kinds that get no number
 (e.g. PE). Commands: `renumber_devices`, `renumber_pages`, `set_wire_numbering`.
+
+**Tags of new devices**: *Devices › Device tags…* sets how a device gets its tag when
+it is placed. By default it gets its identifying letters and the next number of its
+structure (`-K1`, `-K2`). With *Tag new devices by format* the tag follows a format
+that may name where the device is placed: `{letter}{page:2}.{column}{row}` gives
+`-Q09.2B` to a breaker on page 9 in column 2, row B (`{page:2}` writes at least two
+digits). A format can be set per identifying letter, a second device in the same
+place gets `.2`, and with `{n}` the counter counts per place. Contacts and other
+functions of a device keep its tag; moving a device never changes it, *Device
+numbering…* starts from the same format and brings the tags in line with their places
+again. Numbers once given are not given again unless *Fill the gaps of deleted devices*
+is chosen; every tag given automatically is marked in the history. Commands:
+`device_tags`, `next_device_tag`.

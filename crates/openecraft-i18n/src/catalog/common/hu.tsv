@@ -9,6 +9,7 @@
 3D model	3D-modell
 3D routing	3D nyomvonalvezetés
 3D view	3D nézet
+A connection class needs a name	Az összeköttetési osztálynak név kell
 A luminaire is calculated from its luminous flux alone: give its part a light distribution	A lámpatest csak a fényáramából számítódik: adjon fényeloszlást az alkatrészének
 A motion named {} already exists	Már létezik {} nevű mozgás
 A routing path needs {} points at least	A fektetési úthoz legalább {} pont szükséges
@@ -117,6 +118,8 @@ Configurator	Konfigurátor
 Connect	Csatlakozás
 Connected to	Csatlakoztatva ehhez
 Connecting…	Csatlakozás…
+Connection class	Összeköttetési osztály
+Connection class {} already exists	A(z) {} összeköttetési osztály már létezik
 Connection point	Csatlakozási pont
 Connection points	Csatlakozási pontok
 Connections	Összeköttetések
@@ -470,6 +473,7 @@ No wire with id {}	Nincs {} azonosítójú vezeték
 Nominal size	Névleges méret
 None	Nincs
 Not OK	Nem OK
+Not a check scheme: {}	Nem ellenőrzési séma: {}
 Not a language code: {}	Nem nyelvkód: {}
 Not a macro file: {}	Nem makrófájl: {}
 Not a settings file: {}	Nem beállításfájl: {}
@@ -616,7 +620,6 @@ Protective measure	Védelmi intézkedés
 Pump	Szivattyú
 Push button, switch	Nyomógomb, kapcsoló
 Quantity	Mennyiség
-Quantity (default 1)	Mennyiség (alapértelmezés: 1)
 Quantity unit	Mennyiségi egység
 RCD	Áram-védőkapcsoló
 RCD trip current (mA)	Áram-védőkapcsoló kioldóárama (mA)
@@ -760,6 +763,7 @@ Start page	Kezdőlap
 Started	Elkezdve
 State	Állapot
 Status	Állapot
+Step {} of the batch ({}) failed, the batch was taken back: {}	A köteg {}. lépése ({}) sikertelen, a köteg vissza lett vonva: {}
 Stop	Leállítás
 String	String
 Strip	Sorkapocs
@@ -781,6 +785,7 @@ T-junction	T-elem
 Table of contents	Tartalomjegyzék
 Tables	Táblázatok
 Tag	Azonosító
+Target	Cél
 Task area	Látási feladat területe
 Technical data	Műszaki adatok
 Temperature-rise verification (IEC 61439-1)	Melegedés igazolása (IEC 61439-1)
@@ -894,9 +899,9 @@ Weather file (EPW)	Időjárási fájl (EPW)
 Weight	Tömeg
 Width	Szélesség
 Width and height must be greater than 0	A szélességnek és a magasságnak 0-nál nagyobbnak kell lennie
-Width in mm	Szélesség mm-ben
 Window	Ablak
 Wire	Vezeték
+Wire colour code {} is used {} times (wires, potentials, wire default)	A(z) {} érszínkód {} alkalommal használt (vezetékek, potenciálok, alapértelmezés)
 Wire colours	Érszínek
 Wire number	Vezetékszám
 Wire numbering	Vezetékszámozás

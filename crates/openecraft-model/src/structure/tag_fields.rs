@@ -116,6 +116,10 @@ pub fn visit(prj: &mut Project, f: &mut dyn FnMut(Kind, &mut String)) {
         f(Kind::Pin, &mut t.at);
         f(Kind::Pin, &mut t.to);
     }
+    for c in &mut prj.layout.connection_sources {
+        f(Kind::Pin, &mut c.source);
+        f(Kind::Pin, &mut c.target);
+    }
     for r in &mut prj.layout.frozen {
         f(Kind::Route, &mut r.key);
     }

@@ -199,6 +199,7 @@ By cross-section (thickest first)	단면적별(굵은 것부터)
 By device	장치별
 By position (top left first)	위치별(왼쪽 위부터)
 By wire number	전선 번호별
+CH (Switzerland)	CH(스위스)
 CPU	CPU
 Cable connection diagram	케이블 연결 다이어그램
 Cable definition on page {} refers to the unknown cable {}	페이지 {0}의 케이블 정의가 알 수 없는 케이블 {1}을(를) 참조합니다
@@ -396,6 +397,7 @@ Cover sheet, single-line overview, schematic pages, bill of materials, enclosure
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	표지, 목차, 기능 및 위치가 있는 회로도 페이지, 장치 목록, 부품 목록, 단자 및 케이블 다이어그램
 Create projects	프로젝트 만들기
 Creation date	작성 날짜
+Cross reference display	상호 참조 표시
 Cross-section of the motor circuit	모터 회로의 단면적
 Cross-section {} carries {} A, less than the {} A of {}	단면적 {0}의 허용 전류 {1} A가 {3}의 {2} A보다 작습니다
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	페이지 {}의 교차가 연결선과 맞지 않습니다: 네 방향 모두에 연결선이 필요하며 그 지점에 접속점이 없어야 합니다
@@ -489,6 +491,7 @@ Digital output module	디지털 출력 모듈
 Dimmer (installation)	디머(옥내 배선)
 Diodes and LEDs	다이오드 및 LED
 Directional valve	방향 밸브
+Directions of interruption points	중단점의 방향
 Disconnect switch 3-pole (NFPA)	단로 스위치 3극(NFPA)
 Disconnect terminal	단로 단자
 Disconnection (s)	차단(s)
@@ -913,7 +916,12 @@ Intermediate switch, manually operated	중간 스위치, 수동 작동
 Internal	내부
 Internal target	내부 대상
 International foot	피트
+Interruption direction	중단 방향
+Interruption point '{}' comes from page {}, where no point of its name goes out	중단점 '{}'이(가) {} 페이지에서 오지만 그곳에 같은 이름의 나가는 점이 없습니다
+Interruption point '{}' goes on at page {}, where no point of its name comes in	중단점 '{}'이(가) {} 페이지로 이어지지만 그곳에 같은 이름의 들어오는 점이 없습니다
 Interruption point '{}' has no counterpart	중단점 '{}'에 대응 항목이 없습니다
+Interruption point '{}' is set to incoming, but no earlier page has a point of its name	중단점 '{}'이(가) 들어오는 것으로 설정되었지만 이전 페이지에 같은 이름의 점이 없습니다
+Interruption point '{}' is set to outgoing, but no later page has a point of its name	중단점 '{}'이(가) 나가는 것으로 설정되었지만 이후 페이지에 같은 이름의 점이 없습니다
 Invalid bend {}	잘못된 굽힘 {}
 Invalid configuration: {}	잘못된 구성: {}
 Invalid feedback: {}	잘못된 피드백: {}
@@ -1140,6 +1148,7 @@ Mounting site	장착 장소
 Mounting type	고정 방식
 Multi-line text	여러 줄 텍스트
 N terminal	N 단자
+N terminal, square (CH)	사각 N 단자(CH)
 NC contact (NFPA)	b접점(NFPA)
 NC contact K (GOST)	b접점 K(GOST)
 NC contact KA (GB)	b접점 KA(GB)
@@ -1181,6 +1190,7 @@ Neutral conductors must be light blue (IEC 60204-1, 13.2.3)	중성선은 하늘�
 New own item of the visual inspection	외관 검사의 새 자체 항목
 Nibbling	니블링
 No blind is \"{}\": {}	\"{}\"은(는) 블라인드가 아닙니다: {}
+No connection between {} and {}	{}와 {} 사이에 연결이 없습니다
 No connection {}	연결 {} 없음
 No core {} on cable {}	케이블 {1}에 심선 {0}이(가) 없습니다
 No devices to add to the single-line diagram	단선도에 추가할 장치가 없습니다
@@ -1200,6 +1210,7 @@ No page or page item with id {}	ID가 {}인 페이지 또는 페이지 항목이
 No pin {} on plug {}	플러그 {1}에 핀 {0}이(가) 없습니다
 No plugs	플러그 없음
 No reference drawing {} on the page	페이지에 참조 도면 {}이(가) 없습니다
+No report block at or below {}	{} 이하에 보고서 블록이 없습니다
 No room has luminaires or asks for light	조명기구가 있거나 빛이 요구되는 방이 없습니다
 No routed wire, cable or tube {}	배선된 전선, 케이블 또는 튜브 {} 없음
 No segment template named {}	이름이 {}인 세그먼트 템플릿이 없습니다
@@ -1219,7 +1230,6 @@ Not a DXF file (binary DXF is not supported)	DXF 파일이 아님(바이너리 D
 Not a PDF file	PDF 파일이 아닙니다
 Not a change request file: the column \"Number\" is missing	변경 요청 파일이 아님: \"Number\" 열이 없습니다
 Not a change request file: {}	변경 요청 파일이 아님: {}
-Not a check scheme: {}	검사 스키마가 아닙니다: {}
 Not a number: {}	숫자가 아님: {}
 Not a packed project	패키지된 프로젝트가 아닙니다
 Not a project database: {}	프로젝트 데이터베이스가 아닙니다: {}
@@ -1230,6 +1240,7 @@ Not a terminal key: {} (the level after @ is 2 to 9)	단자 키가 아닙니다:
 Not a valid JSON file: {}	유효한 JSON 파일이 아닙니다: {}
 Not a valid project file: {}	유효한 프로젝트 파일이 아님: {}
 Not a valid property library: {}	유효한 속성 라이브러리가 아닙니다: {}
+Not a wire colour code: {} (one to six letters, e.g. LBU)	전선 색상 코드가 아닙니다: {} (1~6개 문자, 예: LBU)
 Not actuated	작동 안 됨
 Not an Excel workbook (.xlsx)	Excel 통합 문서(.xlsx)가 아닙니다
 Not connected	연결되지 않음
@@ -1328,6 +1339,7 @@ PDM	PDM
 PDM documents and metadata (JSON)	PDM 문서 및 메타데이터(JSON)
 PE	PE
 PE terminal	PE 단자
+PE terminal, square (CH)	사각 PE 단자(CH)
 PFHd	PFHd
 PFHd (1/h)	PFHd(1/h)
 PLC analog input	PLC 아날로그 입력
@@ -1362,6 +1374,7 @@ Page designation	페이지 식별자
 Page designation (=A1+CAB1&EFS)	페이지 식별자(=A1+CAB1&EFS)
 Page name	페이지 이름
 Page number	페이지 번호
+Page numbers used more than once	두 번 이상 사용된 페이지 번호
 Page order	페이지 순서
 Page property of the property database (by key)	속성 데이터베이스의 페이지 속성(키 기준)
 Page structure (=A1+CAB1)	페이지 구조(=A1+CAB1)
@@ -1970,7 +1983,6 @@ Tanks	탱크
 Tap	탭
 Tapped hole	탭 구멍
 Tapping	탭핑
-Target	대상
 Task area {}	작업 영역 {}
 Task areas	작업 영역
 Task areas that do not reach their values: {}	값에 도달하지 못한 작업 영역: {}
@@ -1997,6 +2009,7 @@ Terminal parts	단말 부품
 Terminal strip data of {} without terminals	단자가 없는 {}의 단자대 데이터
 Terminal strip overview	단자대 개요
 Terminal strips and PLC addresses	단자대 및 PLC 주소
+Terminal, square (CH)	사각 단자(CH)
 Termination (from)	마감(시작)
 Termination (to)	마감(끝)
 Text file	텍스트 파일
@@ -2087,6 +2100,7 @@ The project does not open: {}	프로젝트를 열 수 없습니다: {}
 The project folder holds a backup of {}: {}	프로젝트 폴더에 {}의 백업이 있습니다: {}
 The project folder is too large for the daily backup (more than {} MB)	프로젝트 폴더가 너무 커서 일일 백업을 만들 수 없습니다({} MB 초과)
 The project has no panel layout	프로젝트에 패널 레이아웃이 없습니다
+The project has no report blocks	프로젝트에 보고서 블록이 없습니다
 The project is in file format {}, written by a newer version of OpenECraft; this version ({}) opens file formats up to {}. Update OpenECraft to open it.	이 프로젝트는 파일 형식 {}이며 더 새로운 버전의 OpenECraft로 작성되었습니다. 이 버전({})은 파일 형식 {}까지 열 수 있습니다. 열려면 OpenECraft를 업데이트하세요.
 The project is in the older file format {}: upgrade it first	프로젝트가 이전 파일 형식 {}입니다: 먼저 업그레이드하세요
 The project name must not contain these characters: {}	프로젝트 이름에는 다음 문자를 사용할 수 없습니다: {}
@@ -2329,6 +2343,7 @@ Wire list (panel routing)	전선 목록(패널 배선 경로)
 Wire marker	전선 마커
 Wire no.	전선 번호
 Wire number {} is used for {} different potentials	전선 번호 {}이(가) 서로 다른 전위 {}개에 사용됨
+Wire refers to unknown connection class {}	연결이 알 수 없는 연결 클래스 {}을(를) 참조합니다
 Wire {} – {} changed after it was wired	전선 {} – {}이(가) 배선 후 변경되었습니다
 Wires at connection points	연결 지점의 전선
 Wires, cable symbols, connection definitions and cable definitions bound to the cable of their tag	전선, 케이블 심볼, 연결 정의, 케이블 정의를 태그의 케이블에 연결했습니다
@@ -2359,6 +2374,7 @@ added	추가됨
 and {} more parts	외 부품 {}개
 and {} more task areas	외 작업 영역 {}개
 auto: {} (cable {})	자동: {}(케이블 {})
+auto: {} (connection class {})	자동: {} (연결 클래스 {})
 auto: {} (potential {})	자동: {}(전위 {})
 auto: {} (project default)	자동: {}(프로젝트 기본값)
 back-up {}	백업 {}
@@ -2468,6 +2484,7 @@ yellow	노랑
 {} (set on another wire of this connection)	{}(이 연결의 다른 전선에 설정됨)
 {} ({}) is not connected to the equipotential bonding	{}({})이(가) 등전위 본딩에 연결되어 있지 않습니다
 {} and {} are not selective	{}와(과) {}이(가) 선택 차단되지 않습니다
+{} and {} join more than one connection	{}와 {}은(는) 둘 이상의 연결에 해당합니다
 {} cannot be changed	{}은(는) 변경할 수 없습니다
 {} cannot be removed	{}을(를) 제거할 수 없습니다
 {} cannot be renamed	{}의 이름을 바꿀 수 없습니다
@@ -2499,6 +2516,7 @@ yellow	노랑
 {} is a built-in property	{}은(는) 기본 제공 속성입니다
 {} is a built-in scheme	{}은(는) 기본 제공 스키마입니다
 {} is a busbar machine and makes no sheets	{}은(는) 부스바 가공기이므로 판금을 가공하지 않습니다
+{} is a colour code of IEC 60757	{}은(는) IEC 60757의 색상 코드입니다
 {} is a name the file system keeps for a device	{}은(는) 파일 시스템이 장치용으로 예약한 이름입니다
 {} is a setting of this computer: set it in Settings › On startup or with set_setting_level	{}은(는) 이 컴퓨터의 설정입니다. 설정 › 시작할 때 또는 set_setting_level로 설정하십시오
 {} is above the last step	{}이(가) 마지막 단계보다 큽니다
@@ -2515,6 +2533,7 @@ yellow	노랑
 {} is not a busbar machine	{}은(는) 부스바 가공기가 아닙니다
 {} is not a column of the report	{}은(는) 보고서의 열이 아닙니다
 {} is not a column of the scheme	{}은(는) 스키마의 열이 아닙니다
+{} is not a connection point, e.g. -K1:13	{}은(는) 연결점이 아닙니다. 예: -K1:13
 {} is not a name	{}은(는) 이름이 아닙니다
 {} is not a number	{}은(는) 숫자가 아닙니다
 {} is not a property of {}	{}은(는) {}의 속성이 아닙니다

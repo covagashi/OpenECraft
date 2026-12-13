@@ -23,6 +23,7 @@ use openecraft_core::parts::vec3::Orbit;
 use openecraft_core::render::{self, Draw, Ink};
 use openecraft_core::analysis::Analysis;
 use openecraft_core::routing3d;
+use openecraft_core::potentials::Palette as WireColors;
 use egui::{vec2, Color32, Key, PointerButton, Pos2, Rect, RichText, Sense, Shape, Stroke, Vec2};
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::sync::Arc;
@@ -1044,13 +1045,13 @@ impl Default for PanelUi {
     }
 }
 
-/// How a wire is drawn in the 3D view: in its own colour (IEC 60757 code, the second
-/// colour of a two-colour code as a stripe), in the colour of the selection or of a
+/// How a wire is drawn in the 3D view: in its own colour (IEC 60757 code or one of the
+/// project's `palette`, the second colour of a two-colour code as a stripe), in the colour of the selection or of a
 /// wired wire, dimmed while another wire is selected; with a least width in pixels
 /// (otherwise its outer diameter in perspective).
-pub(super) fn wire_look(code: &str, selected: bool, done: bool, other_selected: bool) -> (Color32, Option<Color32>, f32) {
+pub(super) fn wire_look(palette: WireColors, code: &str, selected: bool, done: bool, other_selected: bool) -> (Color32, Option<Color32>, f32) {
     let rgb = |c: [u8; 3]| Color32::from_rgb(c[0], c[1], c[2]);
-    let (own, stripe) = match openecraft_core::potentials::color_parts(code).as_slice() {
+    let (own, stripe) = match palette.parts(code).as_slice() {
         [a] => (rgb(*a), None),
         [a, b] => (rgb(*a), Some(rgb(*b))),
         _ => (WIRE_COLOR, None),

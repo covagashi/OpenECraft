@@ -574,7 +574,7 @@ impl PanelUi {
                 }
                 let (color, width) = match wire {
                     Some((_, w)) => {
-                        let (color, _, width) = super::wire_look(&w.color, selected, false, selected_wire.is_some());
+                        let (color, _, width) = super::wire_look(super::WireColors::of(prj), &w.color, selected, false, selected_wire.is_some());
                         (color, width)
                     }
                     None if selected => (WIRE_HIGHLIGHT, 3.0),
@@ -891,7 +891,7 @@ impl PanelUi {
                         continue;
                     }
                     let wire = &an.wiring[wi];
-                    let (color, stripe, width) = super::wire_look(&wire.color, selected, done, selected_wire.is_some());
+                    let (color, stripe, width) = super::wire_look(super::WireColors::of(prj), &wire.color, selected, done, selected_wire.is_some());
                     (color, stripe, width, openecraft_core::harness::outer_diameter(&wire.cross_section), selected, RouteRef::Wire(wi))
                 }
                 (RouteKind::Wire, _) => continue,

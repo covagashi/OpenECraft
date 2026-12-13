@@ -71,6 +71,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("contact_image_devices", Kind::Bool, tr_const!("Other main functions (motor protection switches, circuit breakers …) draw a contact image of their auxiliary contacts too (default false)")),
             optional("contact_image_place", Kind::Str, tr_const!("Where contact images are drawn: symbol (below the symbol, default) or bottom (at the bottom of the page)")),
             optional("contact_image_form", Kind::Str, tr_const!("How contact images are drawn: mirror (the contacts with their connection points, default) or cross (the cross references below a normally open and a normally closed contact)")),
+            optional("first_only", Kind::Bool, tr_const!("Show only the first cross reference to each representation type: the first main function, device box (default false)")),
         ],
         run: set_cross_references,
     },
@@ -306,7 +307,7 @@ fn set_section(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
             Some(m) if m == "up" || m == "down" => {
                 sections::move_section(prj, id, m == "up");
             }
-            Some(m) => return Err(tr_fmt!("Unknown setting: {}", m)),
+            Some(m) => return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown setting: {}", m))),
             None => {}
         }
         Ok(section_json(prj, id))
@@ -334,7 +335,7 @@ fn set_section_separator(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
 
 fn list_pages(prj: &Project, a: &Args) -> Result<Value, String> {
     let area = match a.str("work_area") {
-        Some(name) => Some(prj.structures.work_area(name).ok_or_else(|| tr_fmt!("No work area named {}", name))?),
+        Some(name) => Some(prj.structures.work_area(name).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No work area named {}", name)))?),
         None => None,
     };
     let pages = prj.pages.iter().enumerate().filter(|(_, pg)| area.is_none_or(|w| w.shows_page(pg))).map(|(i, pg)| {
@@ -374,6 +375,7 @@ fn get_page(prj: &Project, a: &Args) -> Result<Value, String> {
                 "number": w.number,
                 "color": w.color,
                 "cross_section": w.cross_section,
+                "class": w.class,
                 "cable": w.cable,
                 "core": w.core,
                 "bezier_offsets": w.bend.map(|b| b.map(xy)),
@@ -415,7 +417,7 @@ fn plan_of(prj: &Project, i: usize, a: &Args) -> Result<Option<PlanView>, String
         }
     }
     if let Some(at) = a.str("legend_at") {
-        plan.legend_at = openecraft_core::model::LegendAt::ALL.into_iter().find(|l| l.key().eq_ignore_ascii_case(at.trim())).ok_or_else(|| tr_fmt!("Unknown legend position: {} (right, left, top or bottom)", at))?;
+        plan.legend_at = openecraft_core::model::LegendAt::ALL.into_iter().find(|l| l.key().eq_ignore_ascii_case(at.trim())).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown legend position: {} (right, left, top or bottom)", at)))?;
     }
     for (key, v, lo, hi) in [("tag_size", &mut plan.tag_size, 2.0, 72.0), ("room_size", &mut plan.room_size, 2.0, 72.0), ("legend_size", &mut plan.legend_size, 2.0, 72.0), ("symbol_scale", &mut plan.symbol_scale, 10.0, 1000.0), ("cabinet_scale", &mut plan.cabinet_scale, 10.0, 1000.0)] {
         if let Some(x) = num_in(a, key, lo, hi)? {
@@ -429,7 +431,7 @@ fn plan_of(prj: &Project, i: usize, a: &Args) -> Result<Option<PlanView>, String
             parts = openecraft_core::model::TagParts::default();
         } else {
             for k in t.split(',').map(str::trim).filter(|k| !k.is_empty()) {
-                *parts.get_mut(Aspect::from_key(k).ok_or_else(|| tr_fmt!("Unknown aspect: {}", k))?) = true;
+                *parts.get_mut(Aspect::from_key(k).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown aspect: {}", k)))?) = true;
             }
         }
         plan.tag_parts = parts;
@@ -438,7 +440,7 @@ fn plan_of(prj: &Project, i: usize, a: &Args) -> Result<Option<PlanView>, String
         let names: Vec<String> = t.split(',').map(str::trim).filter(|n| !n.is_empty()).map(String::from).collect();
         let on_level = openecraft_core::panel::buildings::rooms_on(&prj.layout, level);
         if let Some(n) = names.iter().find(|n| !on_level.iter().any(|&ri| prj.layout.enclosures[ri].name == **n)) {
-            return Err(tr_fmt!("No room named {} on the level of the page", n));
+            return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No room named {} on the level of the page", n)));
         }
         plan.rooms = names;
     }
@@ -449,7 +451,7 @@ fn plan_of(prj: &Project, i: usize, a: &Args) -> Result<Option<PlanView>, String
 const MODEL_KEYS: [&str; 8] = ["view", "section_axis", "section_at", "section_flip", "explode", "explode_axis", "dimension", "lineup"];
 
 fn axis(t: &str) -> Result<Axis3, String> {
-    Axis3::ALL.into_iter().find(|x| x.key().eq_ignore_ascii_case(t.trim())).ok_or_else(|| tr_fmt!("Unknown axis: {} (x, y or z)", t))
+    Axis3::ALL.into_iter().find(|x| x.key().eq_ignore_ascii_case(t.trim())).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown axis: {} (x, y or z)", t)))
 }
 
 /// The options of a model view page with the values given, checked: `None` when none is given.
@@ -508,7 +510,7 @@ fn model_of(prj: &Project, i: usize, a: &Args) -> Result<Option<ModelView>, Stri
 }
 
 fn view_dir(t: &str) -> Result<ViewDir, String> {
-    ViewDir::of_key(t).ok_or_else(|| tr_fmt!("Unknown view: {} (front, back, left, right, top or iso)", t))
+    ViewDir::of_key(t).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown view: {} (front, back, left, right, top or iso)", t)))
 }
 
 fn set_model_view(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
@@ -575,7 +577,7 @@ fn set_page(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
             return Err(tr("A page needs a name").to_string());
         }
         if structure::name_taken(prj, Some(i), name, &structure::page_designation(&prj.pages[i])) {
-            return Err(tr_fmt!("A page named {} already exists", name));
+            return Err(crate::coded(crate::ErrorKind::NameConflict, tr_fmt!("A page named {} already exists", name)));
         }
         ctx.set(id, PropRef::PageName, Prop::Text(name.into()))?;
     }
@@ -591,13 +593,13 @@ fn set_page(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     }
     if let Some(f) = a.str("frame") {
         if !f.is_empty() && !frame::names(ctx.project()).iter().any(|n| n == f) {
-            return Err(tr_fmt!("No plot frame named {}", f));
+            return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No plot frame named {}", f)));
         }
         ctx.set(id, PropRef::PageFrame, Prop::Text(f.into()))?;
     }
     if let Some(t) = a.str("title_block") {
         if !t.is_empty() && !openecraft_core::forms::names(ctx.project()).iter().any(|n| n == t) {
-            return Err(tr_fmt!("No title block named {}", t));
+            return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No title block named {}", t)));
         }
         ctx.set(id, PropRef::PageTitleBlock, Prop::Text(t.into()))?;
     }
@@ -689,25 +691,28 @@ fn set_cross_references(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         if let Some(v) = a.value("contact_image_devices").and_then(Value::as_bool) {
             x.contact_image_devices = v;
         }
+        if let Some(v) = a.value("first_only").and_then(Value::as_bool) {
+            x.first_only = v;
+        }
         if let Some(v) = a.str("contact_image_place") {
-            x.contact_image_place = ContactImagePlace::from_code(v.trim()).ok_or_else(|| tr_fmt!("Unknown setting: {}", v))?;
+            x.contact_image_place = ContactImagePlace::from_code(v.trim()).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown setting: {}", v)))?;
         }
         if let Some(v) = a.str("contact_image_form") {
-            x.contact_image_form = ContactImageForm::from_code(v.trim()).ok_or_else(|| tr_fmt!("Unknown setting: {}", v))?;
+            x.contact_image_form = ContactImageForm::from_code(v.trim()).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown setting: {}", v)))?;
         }
         if let Some(v) = a.str("structure") {
             x.structure = match v.trim().to_ascii_lowercase().as_str() {
                 "different" => XrefStructure::Different,
                 "always" => XrefStructure::Always,
                 "never" => XrefStructure::Never,
-                other => return Err(tr_fmt!("Unknown setting: {}", other)),
+                other => return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown setting: {}", other))),
             };
         }
         if let Some(v) = a.str("page") {
             x.page = match v.trim().to_ascii_lowercase().as_str() {
                 "full" => XrefPage::Full,
                 "local" => XrefPage::LocalInSection,
-                other => return Err(tr_fmt!("Unknown setting: {}", other)),
+                other => return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown setting: {}", other))),
             };
         }
         if let Some(v) = a.str("interruptions") {
@@ -716,7 +721,7 @@ fn set_cross_references(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
                 "star" => InterruptionMode::Star,
                 "pairs" => InterruptionMode::Pairs,
                 "chain" => InterruptionMode::Chain,
-                other => return Err(tr_fmt!("Unknown setting: {}", other)),
+                other => return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown setting: {}", other))),
             };
         }
         if let Some(v) = a.str("interruption_text") {
@@ -737,7 +742,7 @@ fn set_cross_references(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
             InterruptionMode::Pairs => "pairs",
             InterruptionMode::Chain => "chain",
         };
-        Ok(json!({ "prefix": x.prefix, "separator": x.separator, "row": x.row, "structure": structure, "page": page, "interruptions": interruptions, "interruption_text": x.interruption_text, "contact_image": !x.hide_contact_image, "contact_image_devices": x.contact_image_devices, "contact_image_place": x.contact_image_place.code(), "contact_image_form": x.contact_image_form.code() }))
+        Ok(json!({ "prefix": x.prefix, "separator": x.separator, "row": x.row, "structure": structure, "page": page, "interruptions": interruptions, "interruption_text": x.interruption_text, "contact_image": !x.hide_contact_image, "contact_image_devices": x.contact_image_devices, "contact_image_place": x.contact_image_place.code(), "contact_image_form": x.contact_image_form.code(), "first_only": x.first_only }))
     })
 }
 
@@ -749,7 +754,7 @@ fn list_cross_references(prj: &Project, a: &Args) -> Result<Value, String> {
     for (pi, page) in prj.pages.iter().enumerate().filter(|(pi, _)| selected_page.is_none_or(|p| p == *pi)) {
         for symbol in page.symbols.iter().filter(|s| selected_id.is_none_or(|id| id == s.id)) {
             let Some(def) = prj.symbol(&symbol.sym) else { continue };
-            let refs = openecraft_core::references::of_symbol(prj, &idx, pi, &def, symbol);
+            let refs = openecraft_core::references::shown(prj, &idx, pi, &def, symbol);
             rows.push(json!({"id":symbol.id,"page":page.name,"tag":symbol.tag,
                 "text":openecraft_core::references::text(&refs),
                 "references":refs.iter().map(|r|json!({"text":r.text,"page":r.page.map(|p|prj.pages[p].name.as_str())})).collect::<Vec<_>>() }));
@@ -763,10 +768,10 @@ fn renumber_pages(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     let start = a.int("start").unwrap_or(defaults.start.into());
     let step = a.int("step").unwrap_or(defaults.step.into());
     if !(0..=u32::MAX as i64).contains(&start) {
-        return Err(tr("The first page number must not be negative").to_string());
+        return Err(crate::coded(crate::ErrorKind::OutOfRange, tr("The first page number must not be negative").to_string()));
     }
     if !(1..=u32::MAX as i64).contains(&step) {
-        return Err(tr("The counting step must be at least 1").to_string());
+        return Err(crate::coded(crate::ErrorKind::OutOfRange, tr("The counting step must be at least 1").to_string()));
     }
     let opts = PageNumbering {
         start: start as u32,

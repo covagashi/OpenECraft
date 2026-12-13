@@ -207,6 +207,7 @@ By cross-section (thickest first)	Per sezione (prima la più grande)
 By device	Per dispositivo
 By position (top left first)	Per posizione (prima in alto a sinistra)
 By wire number	Per numero conduttore
+CH (Switzerland)	CH (Svizzera)
 CPU	CPU
 Cable bridge	Ponte portacavi
 Cable connection diagram	Schema di collegamento cavi
@@ -410,6 +411,7 @@ Cover sheet, single-line overview, schematic pages, bill of materials, enclosure
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	Copertina, indice, pagine di schema con funzione e luogo, elenco dispositivi, distinta base, schemi di morsettiere e cavi
 Create projects	Crea progetti
 Creation date	Data di creazione
+Cross reference display	Visualizzazione dei riferimenti incrociati
 Cross-section of the motor circuit	Sezione del circuito motore
 Cross-section {} carries {} A, less than the {} A of {}	La sezione {} porta {} A, meno dei {} A di {}
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	L'incrocio a pagina {} non corrisponde ai suoi conduttori: serve un conduttore nelle quattro direzioni e nessun punto di collegamento lì
@@ -507,6 +509,7 @@ Digital output module	Modulo di uscite digitali
 Dimmer (installation)	Dimmer (installazione)
 Diodes and LEDs	Diodi e LED
 Directional valve	Valvola distributrice
+Directions of interruption points	Direzioni dei punti di interruzione
 Disconnect switch 3-pole (NFPA)	Sezionatore 3 poli (NFPA)
 Disconnect terminal	Morsetto sezionabile
 Disconnection (s)	Interruzione (s)
@@ -939,7 +942,12 @@ Intermediate switch, manually operated	Invertitore, azionato manualmente
 Internal	Interno
 Internal target	Destinazione interna
 International foot	Piede internazionale
+Interruption direction	Direzione dell'interruzione
+Interruption point '{}' comes from page {}, where no point of its name goes out	Il punto di interruzione '{}' proviene da pagina {}, da cui non esce nessun punto con il suo nome
+Interruption point '{}' goes on at page {}, where no point of its name comes in	Il punto di interruzione '{}' prosegue a pagina {}, dove non entra nessun punto con il suo nome
 Interruption point '{}' has no counterpart	Il punto di interruzione '{}' non ha una controparte
+Interruption point '{}' is set to incoming, but no earlier page has a point of its name	Il punto di interruzione '{}' è impostato come entrante, ma nessuna pagina precedente ha un punto con il suo nome
+Interruption point '{}' is set to outgoing, but no later page has a point of its name	Il punto di interruzione '{}' è impostato come uscente, ma nessuna pagina successiva ha un punto con il suo nome
 Invalid bend {}	Piegatura non valida {}
 Invalid configuration: {}	Configurazione non valida: {}
 Invalid feedback: {}	Riscontro non valido: {}
@@ -1184,6 +1192,7 @@ Mounting site	Sito di montaggio
 Mounting type	Tipo di fissaggio
 Multi-line text	Testo su più righe
 N terminal	Morsetto N
+N terminal, square (CH)	Morsetto N, quadrato (CH)
 NC contact (NFPA)	Contatto NC (NFPA)
 NC contact K (GOST)	Contatto NC K (GOST)
 NC contact KA (GB)	Contatto NC KA (GB)
@@ -1226,6 +1235,7 @@ New own item of the visual inspection	Nuova voce propria dell'esame a vista
 Nibbling	Roditura
 No blind is \"{}\": {}	Nessuna schermatura solare è \"{}\": {}
 No client number is left for this working copy	Non resta alcun numero client per questa copia di lavoro
+No connection between {} and {}	Nessuna connessione tra {} e {}
 No connection {}	Nessun collegamento {}
 No core {} on cable {}	Nessuna anima {} sul cavo {}
 No devices to add to the single-line diagram	Nessun dispositivo da aggiungere allo schema unifilare
@@ -1245,6 +1255,7 @@ No page or page item with id {}	Nessuna pagina o elemento di pagina con ID {}
 No pin {} on plug {}	Nessun pin {} sul connettore {}
 No plugs	Nessun connettore
 No reference drawing {} on the page	Nessun disegno di riferimento {} nella pagina
+No report block at or below {}	Nessun blocco di report in o sotto {}
 No room has luminaires or asks for light	Nessun locale ha apparecchi di illuminazione o richiede luce
 No routed wire, cable or tube {}	Nessun conduttore, cavo o tubo posato {}
 No segment template named {}	Nessun modello di segmento denominato {}
@@ -1269,7 +1280,6 @@ Not a PDF file	Non è un file PDF
 Not a SolidCraft design (.sc)	Non è un progetto SolidCraft (.sc)
 Not a change request file: the column \"Number\" is missing	Non è un file di richieste di modifica: manca la colonna \"Number\"
 Not a change request file: {}	Non è un file di richieste di modifica: {}
-Not a check scheme: {}	Non è uno schema di verifica: {}
 Not a number: {}	Non è un numero: {}
 Not a packed project	Non è un progetto compresso
 Not a project database: {}	Non è un database di progetti: {}
@@ -1281,6 +1291,7 @@ Not a valid JSON file: {}	Non è un file JSON valido: {}
 Not a valid KiCad file (line {})	Non è un file KiCad valido (riga {})
 Not a valid project file: {}	Non è un file di progetto valido: {}
 Not a valid property library: {}	Non è una libreria di proprietà valida: {}
+Not a wire colour code: {} (one to six letters, e.g. LBU)	Non è un codice colore del conduttore: {} (da una a sei lettere, ad es. LBU)
 Not actuated	Non azionato
 Not an Excel workbook (.xlsx)	Non è una cartella di lavoro Excel (.xlsx)
 Not connected	Non collegato
@@ -1381,6 +1392,7 @@ PDM	PDM
 PDM documents and metadata (JSON)	Documenti e metadati PDM (JSON)
 PE	PE
 PE terminal	Morsetto PE
+PE terminal, square (CH)	Morsetto PE, quadrato (CH)
 PFHd	PFHd
 PFHd (1/h)	PFHd (1/h)
 PLC analog input	Ingresso analogico PLC
@@ -1415,6 +1427,7 @@ Page designation	Designazione della pagina
 Page designation (=A1+CAB1&EFS)	Designazione della pagina (=A1+CAB1&EFS)
 Page name	Nome della pagina
 Page number	Numero pagina
+Page numbers used more than once	Numeri di pagina usati più volte
 Page order	Ordine delle pagine
 Page property of the property database (by key)	Proprietà di pagina del database delle proprietà (tramite la chiave)
 Page structure (=A1+CAB1)	Struttura pagina (=A1+CAB1)
@@ -2032,7 +2045,6 @@ Tanks	Serbatoi
 Tap	Maschio
 Tapped hole	Foro filettato
 Tapping	Filettatura
-Target	Destinazione
 Task area {}	Area del compito visivo {}
 Task areas	Aree del compito visivo
 Task areas that do not reach their values: {}	Aree del compito visivo che non raggiungono i propri valori: {}
@@ -2059,6 +2071,7 @@ Terminal parts	Articoli delle estremità
 Terminal strip data of {} without terminals	Dati della morsettiera di {} senza morsetti
 Terminal strip overview	Panoramica morsettiere
 Terminal strips and PLC addresses	Morsettiere e indirizzi PLC
+Terminal, square (CH)	Morsetto, quadrato (CH)
 Termination (from)	Terminazione (da)
 Termination (to)	Terminazione (a)
 Text file	File di testo
@@ -2162,6 +2175,7 @@ The project file {} is missing	Il file di progetto {} è mancante
 The project folder holds a backup of {}: {}	La cartella del progetto contiene un backup del {}: {}
 The project folder is too large for the daily backup (more than {} MB)	La cartella del progetto è troppo grande per il backup giornaliero (più di {} MB)
 The project has no panel layout	Il progetto non ha un layout del quadro
+The project has no report blocks	Il progetto non ha blocchi di report
 The project is in file format {}, written by a newer version of OpenECraft; this version ({}) opens file formats up to {}. Update OpenECraft to open it.	Il progetto è nel formato di file {}, scritto da una versione più recente di OpenECraft; questa versione ({}) apre i formati di file fino a {}. Aggiorna OpenECraft per aprirlo.
 The project is in the older file format {}: upgrade it first	Il progetto è nel vecchio formato di file {}: convertilo prima
 The project name must not contain these characters: {}	Il nome del progetto non deve contenere questi caratteri: {}
@@ -2407,6 +2421,7 @@ Wire list (panel routing)	Lista conduttori (instradamento nel quadro)
 Wire marker	Marcatore conduttore
 Wire no.	N. conduttore
 Wire number {} is used for {} different potentials	Il numero conduttore {} è usato per {} potenziali diversi
+Wire refers to unknown connection class {}	Il collegamento fa riferimento alla classe di collegamento sconosciuta {}
 Wire {} – {} changed after it was wired	Il conduttore {} – {} è stato modificato dopo la cablatura
 Wires at connection points	Conduttori ai punti di connessione
 Wires, cable symbols, connection definitions and cable definitions bound to the cable of their tag	Conduttori, simboli di cavo, definizioni di collegamento e definizioni di cavo collegati al cavo della loro sigla
@@ -2437,6 +2452,7 @@ added	aggiunto
 and {} more parts	e altri {} articoli
 and {} more task areas	e altre {} aree del compito visivo
 auto: {} (cable {})	auto: {} (cavo {})
+auto: {} (connection class {})	auto: {} (classe di collegamento {})
 auto: {} (potential {})	auto: {} (potenziale {})
 auto: {} (project default)	auto: {} (predefinito del progetto)
 back-up {}	back-up {}
@@ -2547,6 +2563,7 @@ yellow	giallo
 {} (set on another wire of this connection)	{} (impostato su un altro conduttore di questo collegamento)
 {} ({}) is not connected to the equipotential bonding	{} ({}) non è collegato al collegamento equipotenziale
 {} and {} are not selective	{} e {} non sono selettivi
+{} and {} join more than one connection	{} e {} uniscono più di una connessione
 {} busbar systems have no short-circuit withstand data	{} sistemi di sbarre non hanno dati di tenuta al cortocircuito
 {} cannot be changed	{} non può essere modificato
 {} cannot be removed	{} non può essere rimosso
@@ -2581,6 +2598,7 @@ yellow	giallo
 {} is a built-in property	{} è una proprietà predefinita
 {} is a built-in scheme	{} è uno schema predefinito
 {} is a busbar machine and makes no sheets	{} è una macchina per la lavorazione delle barre e non produce lamiere
+{} is a colour code of IEC 60757	{} è un codice colore della IEC 60757
 {} is a name the file system keeps for a device	{} è un nome che il file system riserva a un dispositivo
 {} is a setting of this computer: set it in Settings › On startup or with set_setting_level	{} è un'impostazione di questo computer: impostala in Impostazioni › All'avvio o con set_setting_level
 {} is above the last step	{} è oltre l'ultimo gradino
@@ -2597,6 +2615,7 @@ yellow	giallo
 {} is not a busbar machine	{} non è una macchina per la lavorazione delle barre
 {} is not a column of the report	{} non è una colonna del report
 {} is not a column of the scheme	{} non è una colonna dello schema
+{} is not a connection point, e.g. -K1:13	{} non è un punto di connessione, ad es. -K1:13
 {} is not a name	{} non è un nome
 {} is not a number	{} non è un numero
 {} is not a property of {}	{} non è una proprietà di {}

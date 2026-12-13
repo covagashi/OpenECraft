@@ -6,7 +6,6 @@ A template needs a name	テンプレートには名前が必要です
 Access token for changes	変更用のアクセストークン
 Access token of a Vault session or an Autodesk account instead of user and password	ユーザーとパスワードの代わりに使用する、Vault セッションまたは Autodesk アカウントのアクセストークン
 Address of the Vault server, e.g. https://vault.example.com	Vault サーバーのアドレス (例: https://vault.example.com)
-Adds an image (e.g. the company logo) to a title block of the project; without a file it shows the project logo	プロジェクトの表題欄に画像（例: 会社のロゴ）を追加します。ファイルがない場合はプロジェクトのロゴを表示します
 Adds the definitions and schemes of a property library file to the project	プロパティライブラリファイルの定義とスキームをプロジェクトに追加します
 Agree that a project of an older file format is written over in the current one; the original is kept beside it	古いファイル形式のプロジェクトを現在の形式で上書きすることに同意。元のファイルは横に保持
 Agree to write over a project of an older file format at path; the original is kept beside it	path にある古いファイル形式のプロジェクトの上書きに同意。元のファイルは横に保持
@@ -20,7 +19,6 @@ Applies a CSV exported with table_get (and changed in a spreadsheet): the change
 Applies a structure template: the aspects of the pages, its identifiers and the codes of its page aspects (document kinds)	構造テンプレートを適用します: ページのアスペクト、テンプレートの識別子、ページアスペクトのコード (文書種別)
 Approves a user who registered on the parts server, so that they can sign in (administrators only)	部品サーバーに登録したユーザーを承認し、サインインできるようにします (管理者のみ)
 Archive file (.oecz)	アーカイブファイル (.oecz)
-Assigns a part to a device (from the project, the built-in catalog or the parts server)	デバイスに部品を割り当てます (プロジェクト、組み込みカタログ、または部品サーバーから)
 Author of comments without one (default: the user name)	作成者のないコメントの作成者 (既定: ユーザー名)
 AutomationML file	AutomationML ファイル
 CSV content instead of a file	ファイルの代わりの CSV の内容
@@ -29,7 +27,6 @@ CSV or Excel file	CSV または Excel ファイル
 CSV, JSON, BMEcat, EPLAN XML or EDZ file	CSV、JSON、BMEcat、EPLAN XML または EDZ ファイル
 CSV, JSON, BMEcat, EPLAN XML, EDZ or ZIP file	CSV、JSON、BMEcat、EPLAN XML、EDZ または ZIP ファイル
 Catalog data; without id it is derived from the name	カタログデータ。ID を省略すると名前から生成されます
-Changes project properties	プロジェクトプロパティを変更します
 Changes project properties in many project files at once (fields name, description, company, creator, date, revision or project properties)	多数のプロジェクトファイルのプロジェクトプロパティを一括で変更します (フィールド name、description、company、creator、date、revision またはプロジェクトプロパティ)
 Changes the number of a part on the parts server	部品サーバー上の部品の番号を変更します
 Check scheme file (JSON)	チェックスキームファイル (JSON)
@@ -51,7 +48,6 @@ Creates or changes a report block (report pages generated together, e.g. one ter
 Creates or changes a user of the parts server (administrators only)	部品サーバーのユーザーを作成または変更します (管理者のみ)
 Creates or replaces a part on the parts server (same JSON as parts_get; missing fields are empty)	部品サーバー上の部品を作成または置換します (parts_get と同じ JSON。不足しているフィールドは空になります)
 Creates or replaces a report scheme	レポートスキームを作成または置換します
-Creator	作成者
 DWG file	DWG ファイル
 DXF file	DXF ファイル
 Datasheet, Image, Manual, Certificate, Drawing, Model3d, Photometry, Macro or Other (default: by file name)	Datasheet、Image、Manual、Certificate、Drawing、Model3d、Photometry、Macro または Other (既定: ファイル名から判断)
@@ -106,7 +102,6 @@ Gives a part of the project the light distribution of its manufacturer from an E
 Gives a user or group a role on a manufacturer (scope) of the parts server, with deny takes its rights away, with revoke removes grants (administrators only)	ユーザーまたはグループに部品サーバーのメーカー (スコープ) に対するロールを付与します。deny で権限を取り消し、revoke で付与を削除します (管理者のみ)
 Gives the plot the year of weather of a weather file (EPW) for the daylight of the rooms over a year (calculate_daylight_year); gives the daylight of the plot as set_weather does	部屋の年間の昼光(calculate_daylight_year)のため、気象ファイル(EPW)の年間気象を敷地に与えます。敷地の昼光は set_weather と同様に与えられます
 Groups to generate, wildcards allowed (-X*, -W1); empty: all	生成するグループ。ワイルドカード使用可 (-X*、-W1)。空: すべて
-Height in mm; the image keeps its aspect ratio inside	高さ（mm）。画像はその中で縦横比を保ちます
 History entries kept per part (default: the setting of the server)	部品ごとに保持する履歴の件数 (既定: サーバーの設定)
 Id of a file (file_id of vault_browse) that gets a new version	新しいバージョンにするファイルの ID (vault_browse の file_id)
 Id of the file version (version_id of vault_browse)	ファイルバージョンの ID (vault_browse の version_id)
@@ -127,7 +122,6 @@ Keep the file checked out after the check-in	チェックイン後もファイ�
 Kind of server: OpenECraft (parts server) or Eplan (EPLAN Data Portal: searching and reading only, the token is the personal access token of the EPLAN account)	サーバーの種類: OpenECraft (部品サーバー) または Eplan (EPLAN Data Portal: 検索と読み取りのみ。トークンは EPLAN アカウントの個人用アクセストークン)
 LDT or IES file	LDT または IES ファイル
 Language of the export (a project language)	エクスポートの言語 (プロジェクト言語のいずれか)
-Left edge in mm from the left of the title block area	左端。表題欄領域の左端からの mm
 Library file	ライブラリファイル
 Lifecycle: Active, PhaseOut or Discontinued	ライフサイクル: Active、PhaseOut または Discontinued
 Lists the built-in structure templates	組み込みの構造テンプレートを一覧表示します
@@ -194,8 +188,6 @@ Output file	出力ファイル
 Output file (JSON)	出力ファイル (JSON)
 Outputs report pages as fixed pages into another project file; pages output from this project before are replaced	レポートページを固定ページとして別のプロジェクトファイルに出力します。以前にこのプロジェクトから出力したページは置き換えられます
 PDF file with comments	コメント付き PDF ファイル
-PNG or JPEG file kept in the title block (default: the project logo)	表題欄に保存される PNG または JPEG ファイル（既定: プロジェクトのロゴ）
-PNG or JPEG file of the project logo (cover page, title blocks); empty removes it	プロジェクトのロゴの PNG または JPEG ファイル（表紙、表題欄）。空にすると削除します
 Page after which the copies are inserted (default: at the end)	コピーを挿入する位置の直前のページ（既定: 末尾）
 Page of the export	エクスポートのページ
 Page {} has no embedded document	ページ {} に埋め込みドキュメントがありません
@@ -224,18 +216,15 @@ Project folder, its .oecproj file or the index of a split project (.oecp)	プロ
 Project folder, its .oecproj file or the index of a split project (.oecp): all its files	プロジェクトフォルダー、その .oecproj ファイル、または分割プロジェクトのインデックス (.oecp): そのすべてのファイル
 Properties to remove, separated by ','	削除するプロパティ (',' 区切り)
 Properties to rename (old name: new name)	名前を変更するプロパティ (旧名: 新名)
-Property {} needs a text or a number	プロパティ {} にはテキストまたは数値が必要です
 Puts a DXF or DWG drawing of another trade under a page or a level as a reference drawing: linked to the file, kept as an embedded copy, placed by the drawing's origin at the page's scale	他の工種の DXF または DWG 図面を、ページまたはレベルの下に参照図面として置きます：ファイルにリンクし、埋め込みコピーとして保存し、図面の原点でページの尺度で配置
 Puts the project, an export, a connector export or a local file into the vault; a file of the same name in the folder gets a new version (checked out and in), otherwise the file is added	プロジェクト、エクスポート、コネクターのエクスポート、またはローカルファイルを Vault に格納します。フォルダー内に同名のファイルがある場合は新しいバージョンになり (チェックアウトとチェックイン)、ない場合はファイルが追加されます
 Reader, Manufacturer, Editor or Admin	Reader、Manufacturer、Editor または Admin
 Reads the linked files of reference drawings again: their drawing is replaced, the placement and the layers switched stay	参照図面のリンクされたファイルを再読み込みします：図面は置き換えられ、配置と切り替えたレイヤーは維持されます
 Reads the project files and archives of a folder (and its subfolders) into the project database	フォルダー (およびサブフォルダー) のプロジェクトファイルとアーカイブをプロジェクトデータベースに読み込みます
 Reads translations from CSV: first column the source line, one column per language code	CSV から翻訳を読み込みます: 最初の列はソース行、言語コードごとに 1 列
-Redoes the last undone change	最後に元に戻した変更をやり直します
 Reference drawing: its id, or its name if no other has it (default: all)	参照図面：その ID、または他に同じ名前がなければ名前（既定：すべて）
 Remove history entries older than this many days; the newest entry of a part stays (default: the setting of the server)	この日数より古い履歴を削除します。部品の最新の履歴は残ります (既定: サーバーの設定)
 Remove the grants of the user or group (only of this role and scope, if given)	ユーザーまたはグループの付与を削除 (指定した場合はこのロールとスコープのみ)
-Remove the parts assigned so far	これまでに割り当てた部品を削除
 Removes a file from a part on the parts server	部品サーバー上の部品からファイルを削除します
 Removes a macro, or one of its further variants, from a macro library file	マクロ、またはその追加バリアントの 1 つをマクロライブラリファイルから削除します
 Removes the sign-in with Cloudflare Access saved for the parts server	部品サーバー用に保存された Cloudflare Access サインインを削除します
@@ -266,11 +255,9 @@ Sets a setting for every project on this computer: in the settings file of the u
 Sets the parts server (URL and access token, or user and password) and shows its state	部品サーバー (URL とアクセストークン、またはユーザーとパスワード) を設定し、その状態を表示します
 Settings scheme file (JSON)	設定スキームファイル (JSON)
 Shows a file of a project folder or split project with the name of every object ID after it (device and cable tag, page name, wire number, structure identifier)	プロジェクトフォルダーまたは分割プロジェクトのファイルを、各オブジェクト ID の後にその名前を付けて表示します (デバイスとケーブルのタグ、ページ名、電線番号、構造の識別子)
-Shows a table (devices, connections, terminals, cables, plugs, PLC, pages or parts) with its rows; the key of a row is used to change it	表 (デバイス、接続、端子、ケーブル、プラグ、PLC、ページ、部品) を行とともに表示します。行のキーで変更します
 Shows the changes of a part on the parts server, or the part as of one change	部品サーバー上の部品の変更履歴、またはある変更時点の部品を表示します
 Shows the favorites of the signed in user, optionally adding or removing a part	サインインしているユーザーのお気に入りを表示し、必要に応じて部品を追加または削除します
 Shows the manifest of a project archive	プロジェクトアーカイブのマニフェストを表示します
-Shows the project properties, file, number of pages and devices and the check result	プロジェクトプロパティ、ファイル、ページ数、デバイス数、チェック結果を表示します
 Shows the roles, grants and directories of the parts server, optionally setting the role of anonymous requests (administrators only)	部品サーバーのロール、付与、ディレクトリを表示し、必要に応じて匿名リクエストのロールを設定します (管理者のみ)
 Shows whether users may register themselves on the parts server (as readers), optionally opening or closing the registration (administrators only)	ユーザーが部品サーバーに自分で登録できるか (閲覧者として) を表示し、必要に応じて登録の受け付けを開始または停止します (管理者のみ)
 Sign in in the web browser: {}	Web ブラウザーでサインインしてください: {}
@@ -304,22 +291,17 @@ The project has no title blocks, report schemes or plot frames of its own	プロ
 The state of the running simulation: devices with voltage, current and power, potentials and the changes of state so far	実行中のシミュレーションの状態: デバイス (電圧、電流、電力)、電位、これまでの状態変化
 The value; empty removes the value of the level	値。空にするとレベルの値を削除します
 This command needs a project: --project <file>	このコマンドにはプロジェクトが必要です: --project <ファイル>
-Title block of the project (list_title_blocks)	プロジェクトの表題欄（list_title_blocks）
-Top edge in mm from the top of the title block area	上端。表題欄領域の上端からの mm
 Trims the history of all parts on the parts server, removes the files nothing uses any more and compacts the database (administrators only)	部品サーバーのすべての部品の履歴を削減し、使われなくなったファイルを削除して、データベースを圧縮します (管理者のみ)
-Undoes the last change	最後の変更を元に戻します
 Unknown command: {}. Run openecraft-cli help for a list.	不明なコマンド: {}。一覧は openecraft-cli help で表示できます。
 Unknown example {}: see list_examples	不明なサンプル {}：list_examples を参照
 Unknown format {}: give oec, oecp or oecz	不明な形式 {}: oec、oecp、oecz のいずれかを指定してください
 Unknown letter code scheme: {}	不明な英字コードスキーム: {}
-Unknown part {} (parts server: {})	不明な部品 {} (部品サーバー: {})
 Unknown plugin: {}	不明なプラグイン: {}
 Unknown structure template: {}	不明な構造テンプレート: {}
 Unknown template {}: give a built-in one ({}) or a project file	不明なテンプレート {}: 組み込みのもの ({}) かプロジェクトファイルを指定してください
 Unknown {}: {} (possible: {})	不明な {}: {} (使用可能: {})
 Upgrade a project of an older file format to the current one; the original is kept as <file>.format<N>.bak	古いファイル形式のプロジェクトを現在の形式にアップグレード。元のファイルは <file>.format<N>.bak として保持
 Usage: openecraft-cli [--project <file>] [--server <url>] [--token <token>] [--lang <code>] [--plugins <folder>] <command> [--<parameter> <value>]…\n\nopenecraft-cli mcp        runs a Model Context Protocol server on stdin / stdout\nopenecraft-cli <command> --help   shows the parameters of a command\n\nCommands:\n	使い方: openecraft-cli [--project <ファイル>] [--server <URL>] [--token <トークン>] [--lang <コード>] [--plugins <フォルダー>] <コマンド> [--<パラメーター> <値>]…\n\nopenecraft-cli mcp        stdin / stdout で Model Context Protocol サーバーを実行します\nopenecraft-cli <コマンド> --help   コマンドのパラメーターを表示します\n\nコマンド:\n
-User defined properties (name: value; an empty value removes it)	ユーザー定義プロパティ (名前: 値。空の値を指定すると削除されます)
 User name to sign in with	サインインに使用するユーザー名
 User or group name (wildcards; directory groups as directory:group)	ユーザー名またはグループ名 (ワイルドカード可。ディレクトリのグループは ディレクトリ:グループ)
 Values of the parameters (name: value); the others keep their default	パラメーターの値 (名前: 値)。その他は既定値のままです
@@ -332,7 +314,6 @@ What to write: oec (project file), oecp (split project in a folder of its own) o
 What to write: oec (project file), oecproj (project folder in a folder of its own), oecp (split project in a folder of its own) or oecz (archive); default: by the extension of the output	書き込む形式: oec（プロジェクトファイル）、oecproj（専用フォルダー内のプロジェクトフォルダー）、oecp（専用フォルダー内の分割プロジェクト）、oecz（アーカイブ）。既定: 出力の拡張子による
 Who creates the project (Created by)	プロジェクトの作成者 (作成者)
 Works out the values of a project template for the given parameters (rated current, setting ranges, parts) without starting a project	プロジェクトを開始せずに、指定したパラメーターでのプロジェクトテンプレートの値 (定格電流、設定範囲、部品) を計算します
-Write the table as CSV to this file	表を CSV としてこのファイルに書き込む
 Writes nothing: lists the files that are not in the canonical form and fails if there are any	何も書き込みません: 正規の形式でないファイルを一覧表示し、ある場合は失敗します
 Writes the check scheme of the project (checks switched off, message levels) to a file	プロジェクトのチェックスキーム (オフにしたチェック、メッセージレベル) をファイルに書き込みます
 Writes the embedded file of a document page	ドキュメントページの埋め込みファイルを書き出します

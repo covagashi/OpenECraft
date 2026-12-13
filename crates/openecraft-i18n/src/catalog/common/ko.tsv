@@ -8,6 +8,7 @@
 3D model	3D 모델
 3D routing	3D 배선 경로
 3D view	3D 보기
+A connection class needs a name	연결 클래스에는 이름이 필요합니다
 A luminaire is calculated from its luminous flux alone: give its part a light distribution	조명기구는 광속만으로 계산됩니다. 해당 부품에 배광을 지정하세요
 A motion named {} already exists	이름이 {}인 모션이 이미 있습니다
 A routing path needs {} points at least	배선 경로에는 점이 {}개 이상 필요합니다
@@ -113,6 +114,8 @@ Configurator	컨피규레이터
 Connect	연결
 Connected to	연결 대상
 Connecting…	연결 중…
+Connection class	연결 클래스
+Connection class {} already exists	연결 클래스 {}이(가) 이미 있습니다
 Connection point	연결 지점
 Connection points	연결 지점
 Connections	연결
@@ -463,6 +466,7 @@ No wire with id {}	ID가 {}인 전선 없음
 Nominal size	호칭경
 None	없음
 Not OK	OK 아님
+Not a check scheme: {}	검사 스키마가 아닙니다: {}
 Not a language code: {}	언어 코드가 아님: {}
 Not a macro file: {}	매크로 파일이 아님: {}
 Not a settings file: {}	설정 파일이 아님: {}
@@ -609,7 +613,6 @@ Protective measure	보호 조치
 Pump	펌프
 Push button, switch	푸시 버튼, 스위치
 Quantity	수량
-Quantity (default 1)	수량(기본값 1)
 Quantity unit	수량 단위
 RCD	RCD
 RCD trip current (mA)	RCD 동작 전류 (mA)
@@ -751,6 +754,7 @@ Start page	시작 페이지
 Started	시작됨
 State	상태
 Status	상태
+Step {} of the batch ({}) failed, the batch was taken back: {}	배치의 단계 {} ({})이(가) 실패하여 배치 전체를 취소했습니다: {}
 Stop	정지
 String	스트링
 Strip	피복 제거
@@ -772,6 +776,7 @@ T-junction	T분기점
 Table of contents	목차
 Tables	테이블
 Tag	태그
+Target	대상
 Task area	작업 영역
 Technical data	기술 데이터
 Temperature-rise verification (IEC 61439-1)	온도 상승 검증 (IEC 61439-1)
@@ -885,9 +890,9 @@ Weather file (EPW)	기상 파일 (EPW)
 Weight	무게
 Width	너비
 Width and height must be greater than 0	너비와 높이는 0보다 커야 합니다
-Width in mm	너비(mm)
 Window	창문
 Wire	전선
+Wire colour code {} is used {} times (wires, potentials, wire default)	전선 색상 코드 {}이(가) {}번 사용됨 (전선, 전위, 기본값)
 Wire colours	전선 색상
 Wire number	전선 번호
 Wire numbering	전선 번호 지정

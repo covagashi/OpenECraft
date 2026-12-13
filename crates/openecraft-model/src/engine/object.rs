@@ -466,6 +466,12 @@ pub enum TypedOp {
     /// object. Stale when the key is not at `before`, Invalid when the object of `after`
     /// has another key of the system already.
     ForeignKey { system: String, foreign: String, before: Option<u64>, after: Option<u64> },
+    /// Gives `value` automatically from the counter of `scope` in `group` (roadmap 2.31): the counter moves from `before`
+    /// to `after` (`None`: it gave nothing yet). The op is the mark of the value in the history ([D-R1]); an empty
+    /// `value` sets the counter alone. Stale when the counter is not at `before`.
+    ///
+    /// [D-R1]: https://github.com/nilres/OpenECraft/blob/master/docs/roadmap/decisions.md#d-r1
+    Allocate { group: String, scope: String, value: String, before: Option<u64>, after: Option<u64> },
 }
 
 impl TypedOp {
@@ -516,6 +522,7 @@ impl TypedOp {
             TypedOp::SetField { before, after } => TypedOp::SetField { before: after.clone(), after: before.clone() },
             TypedOp::RenameSegment { id, before, after } => TypedOp::RenameSegment { id: *id, before: after.clone(), after: before.clone() },
             TypedOp::ForeignKey { system, foreign, before, after } => TypedOp::ForeignKey { system: system.clone(), foreign: foreign.clone(), before: *after, after: *before },
+            TypedOp::Allocate { group, scope, value, before, after } => TypedOp::Allocate { group: group.clone(), scope: scope.clone(), value: value.clone(), before: *after, after: *before },
         }
     }
 
@@ -570,6 +577,13 @@ impl TypedOp {
             TypedOp::Device { tag, before, after } => super::tables::set_device(p, tag, before, after),
             TypedOp::DeviceId { tag, before, after } => super::tables::set_device_id(&mut p.names, tag, *before, *after).map(|()| p.adopt_device_id(tag)),
             TypedOp::ForeignKey { system, foreign, before, after } => super::tables::set_foreign_key(&mut p.foreign_keys, system, foreign, *before, *after),
+            TypedOp::Allocate { group, scope, before, after, .. } => {
+                if p.numbering.counter(group, scope) != *before {
+                    return Err(EngineError::Stale(format!("counter {scope} of {group}")));
+                }
+                p.numbering.set_counter(group, scope, *after);
+                Ok(())
+            }
             TypedOp::RenameDevice { id, before, after } => super::tables::rename_device(&mut p.devices, &mut p.names, *id, before, after).map(|()| p.adopt_device_id(after)),
             TypedOp::PartRow { at, before, after } => super::tables::set_part(p, *at, before, after),
             TypedOp::SetField { before, after } => {
@@ -616,7 +630,7 @@ impl TypedOp {
             TypedOp::Update { object, page, .. } => vec![*object, *page],
             TypedOp::Move { object, from, to } => vec![*object, from.parent, to.parent],
             TypedOp::Reorder { object, parent, .. } => vec![*object, *parent],
-            TypedOp::Device { .. } | TypedOp::DeviceId { .. } | TypedOp::RenameDevice { .. } | TypedOp::PartRow { .. } | TypedOp::SetField { .. } | TypedOp::RenameSegment { .. } | TypedOp::ForeignKey { .. } => Vec::new(),
+            TypedOp::Device { .. } | TypedOp::DeviceId { .. } | TypedOp::RenameDevice { .. } | TypedOp::PartRow { .. } | TypedOp::SetField { .. } | TypedOp::RenameSegment { .. } | TypedOp::ForeignKey { .. } | TypedOp::Allocate { .. } => Vec::new(),
         }
     }
 }

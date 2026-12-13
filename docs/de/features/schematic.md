@@ -220,6 +220,25 @@ Black Box mit demselben Kennzeichen (`/2.1`), und diese Hauptfunktion listet sie
 wie eine Hauptfunktion ihre Kontakte; Punkte ohne eine solche Box verweisen auf
 nichts.
 
+Eine Hauptfunktion führt ihre Hilfskontakte, und ihr Kontaktspiegel zeigt sie, in der
+Reihenfolge der Gerätedefinition auf: zuerst die Kontakte, die die Funktionsschablonen
+ihrer Artikel festlegen, in deren Reihenfolge, dann die übrigen nach
+Anschlussbezeichnung, numerische zuerst (`13` vor `43`), dann die anderen (weniger
+Zeichen zuerst: `A1` vor `11a`), dann die ohne; gleiche in Schaltplanreihenfolge. *Nur
+den ersten Querverweis je Darstellungsart anzeigen* lässt einen Kontakt nur die erste
+von mehreren Hauptfunktionen seines Geräts nennen und eine Hauptfunktion nur ihre
+erste Gerätebox, statt der Liste. Eine Funktion außerhalb des Plotrahmens wird nur mit
+ihrer Seite genannt (`/3`); die Querverweise an ihr zeigen weiter Seite und Spalte der
+Funktionen innerhalb. *Querverweise* in der *Eigenschaftsplatzierung* einer Funktion
+und im Reiter *Betriebsmittel* eines Geräts schaltet die Querverweise: *Automatisch*
+wie bisher gezeichnet, *Nie* keine, *Immer* auch die, die eine Funktion desselben
+Geräts direkt daneben schon zeigt; eine Funktion ohne eigenen Wert übernimmt den ihres
+Geräts (die Eigenschaften `function.xref_display` und
+`device.xref_display`, die auch einen Wert der Funktionsdefinition oder des Projekts
+übernehmen). *Nie* lässt auch den Kontaktspiegel einer Hauptfunktion und den
+Querverweis eines Unterbrechungspunkts weg. Befehle: `set_cross_references --first_only`,
+`set_properties`.
+
 Spulen und Motorschutzrelais zeichnen ihren Kontaktspiegel unter dem Symbol, rechts
 seiner Anschlusspunkte, so dass er die Leiter aller Pole frei lässt. *Kontaktspiegel von
 Spulen und Motorschutzrelais* schaltet ihn ab; *Auch für andere Geräte mit
@@ -272,7 +291,7 @@ Die Texte können aufrecht stehen, wie auf Zeichnungen, in denen die Punkte an d
 senkrechter Leiter entlang des Leiters beschriftet sind. *An senkrechtem Leiter entlang
 drehen* in den Eigenschaften macht das bei einem senkrechten Punkt (bei waagerechten
 Punkten ist das Feld abgeschaltet, ihre Texte laufen schon entlang des Leiters): Name und
-Querverweis in einer Zeile links des Leiters, von unten nach oben gelesen und vom
+Querverweis in einer Zeile rechts des Leiters, von unten nach oben gelesen und vom
 Anschlusspunkt aus zurücklaufend. Das Drehen stellt die Lage auf automatisch und verwirft
 von Hand platzierte Texte; wer danach eine andere Lage wählt, nimmt die Drehung zurück.
 Ein von Hand platzierter Text hat einen eigenen Winkel in Grad, gegen den Uhrzeigersinn
@@ -447,7 +466,9 @@ mehr Leitungen behält ihren Punkt immer, damit sie nie wie eine Kreuzung aussie
 Einstellung wird mit dem Projekt und in Einstellungsschemata gespeichert und gilt für die
 Zeichenfläche und den PDF-, SVG- und DXF-Export gleichermaßen. Befehlszeile / MCP:
 `wire_settings` (`jump`: none, arc, bridge, gap; `jump_wire`: vertical, horizontal;
-`tee`: dot, large_dot, none; `reroute`).
+`tee`: dot, large_dot, none; `reroute`; `source_by`: placement, tag_order). Derselbe
+Dialog legt fest, welches Ende einer Verbindung ihre Quelle ist ([Quelle und
+Ziel](connections.md#quelle-und-ziel)).
 
 Eine Leitung, die am Anschluss eines Betriebsmittels endet, gehört zu diesem Anschluss:
 Eine Leitung, die über den Anschluss hinwegläuft, ist dort nicht verbunden (keine
@@ -481,6 +502,14 @@ dreht und spiegelt sich mit dem Symbol und verschiebt nie den Anschlusspunkt. Be
 `place_pin_label`. Die Bezeichnung eines Symbols mit einem einzigen Anschlusspunkt (wie
 eines Geräteanschlusspunkts) wird frei gezogen und behält ihre Ausrichtung.
 
+Ein eigenes Symbol kann die Seite nennen, auf der jede Bezeichnung zuerst versucht wird:
+im Symboleditor einen Anschlusspunkt auswählen und *Seite der Bezeichnung* wählen. Erhalten
+die oberen Anschlusspunkte eines vierpoligen Leitungsschutzschalters dieselbe Seite, bleiben
+1, 3, 5 und 7 in einer Reihe, wo sonst etwas eine von ihnen zur Seite schieben würde. Die
+Seite dreht und spiegelt sich mit jedem platzierten Symbol; Texte oder Leitungen im Weg
+verschieben eine Bezeichnung weiterhin, und eine an einem platzierten Symbol gewählte Seite
+geht vor. Befehl: `set_pin_designation_side`.
+
 Automatisch platziert sitzt der Kennzeichenblock links von einem senkrechten Symbol und
 über einem waagerechten. Wo er dort in ein benachbartes Symbol laufen würde, geht er auf
 die andere Seite, nach oben oder unten, je nachdem, wo er zuerst mit allen seinen Zeilen,
@@ -489,7 +518,9 @@ einer Funktion direkt neben einer desselben Betriebsmittels in derselben Zeile (
 Überspannungsableiter, die Pol für Pol gezeichnet sind) wird einmal gezeigt, an der
 ersten von ihnen, wie das Leistenkennzeichen
 einer Reihe von Klemmen und das Steckerkennzeichen einer Reihe von Steckerstiften und
--buchsen. Ein von Hand platzierter Kennzeichenblock bleibt, wo er ist.
+-buchsen; ebenso die Querverweise, die die erste auch zeigt (ein Hauptkontakt neben
+einem Hilfskontakt behält seine eigenen). Ein von Hand platzierter Kennzeichenblock
+bleibt, wo er ist.
 
 SPS-Ein- und -Ausgänge schreiben ihr Kartenkennzeichen und ihre Adresse in eigene
 Felder; ihr Kennzeichenblock enthält ihren Funktionstext und wird wie der der anderen

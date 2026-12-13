@@ -458,6 +458,7 @@ mod released_pages {
         let e = rename(&p, &mut h, &mut prj, &tag, false).unwrap_err();
         assert_eq!(e, ops::rename_released(&before, &tag).command_message());
         assert!(e.contains("start_revision") && on.iter().all(|n| e.contains(n.as_str())), "{e}");
+        assert_eq!(crate::kind_of(&e), crate::ErrorKind::Locked);
         assert_eq!(ops::rename_released(&before, &tag).names, on);
         assert_eq!(prj, before);
         assert_eq!(h.undo_steps(), 0);
@@ -683,6 +684,28 @@ fn only_a_command_that_reads_runs_without_a_project() {
     assert!(!p.command("stamp_title").unwrap().needs_project);
 }
 
+/// The readability check is offered by the plugins: two free texts on each other on a page of
+/// the demo give one warning naming both, the demo itself none.
+#[test]
+fn the_readability_check_runs_through_the_plugins() {
+    let p = Plugins::new(Vec::<String>::new());
+    let readability = |prj: &openecraft_core::model::Project| -> Vec<Issue> {
+        let an = Analysis::build(prj);
+        run_checks(p.checks(), prj, &an).into_iter().filter(|i| i.check == "readability").collect()
+    };
+    let mut prj = demo_project();
+    assert_eq!(readability(&prj), Vec::<Issue>::new());
+    let page = prj.pages.iter().position(|pg| pg.kind == openecraft_core::model::PageKind::Schematic).unwrap();
+    for (dx, text) in [(0.0, "First note"), (4.0, "Second note")] {
+        let id = prj.new_id();
+        prj.pages[page].texts.push(openecraft_core::model::TextItem { id, pos: openecraft_core::geom::P { x: 150.0 + dx, y: 240.0 }, text: text.into(), ..Default::default() });
+    }
+    let found = readability(&prj);
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert_eq!(found[0].severity, Severity::Warning);
+    assert_eq!(found[0].message(), "A text of \"Second note\" overlaps a text of \"First note\"");
+}
+
 /// Commands of a plugin that change pages in place (`Registry::command`) and through a context.
 struct PageCommands;
 
@@ -791,4 +814,266 @@ fn a_command_whose_ops_do_not_fit_the_committed_project_is_taken_back() {
     let e = p.run_txn(p.command("delete_last_page").unwrap(), &mut h, &mut prj, EngineOrigin::Cli, false, &Map::new()).unwrap_err();
     assert!(e.contains("undo step"), "{e}");
     assert!(prj == pending && h.undo_steps() == 0, "the command is taken back, no step");
+}
+
+/// The errors of built-in commands carry their kind (roadmap F24.5); one that fails for another reason is `failed`.
+#[test]
+fn command_errors_carry_their_kind() {
+    let p = Plugins::new(Vec::<String>::new());
+    let mut prj = demo_project();
+    let (first, second) = (prj.pages[0].name.clone(), prj.pages[1].name.clone());
+    let mut kind = |name: &str, a: Value| {
+        let e = p.run(p.command(name).unwrap(), &mut prj, &args(a)).unwrap_err();
+        crate::kind_of(&e)
+    };
+    assert_eq!(kind("rename_device", json!({ "tag": "-NOPE", "new_tag": "-K99" })), crate::ErrorKind::NotFound);
+    assert_eq!(kind("set_page", json!({ "page": first, "name": second })), crate::ErrorKind::NameConflict);
+    assert_eq!(kind("set_page", json!({ "page": first, "scale": 0.0 })), crate::ErrorKind::OutOfRange);
+    assert_eq!(kind("set_page", json!({ "page": first, "name": "" })), crate::ErrorKind::Failed);
+    assert_eq!(kind("set_page", json!({ "page": first, "nonsense": 1 })), crate::ErrorKind::NotFound, "an unknown parameter");
+}
+
+/// A local check with an entry per page that writes down the pages it is asked about, and a global
+/// check: one message per page with a description, and one without a target.
+struct Scoped(std::sync::Arc<std::sync::Mutex<Vec<usize>>>, std::sync::Arc<std::sync::atomic::AtomicUsize>);
+
+impl Plugin for Scoped {
+    fn info(&self) -> Info {
+        Info { id: "scoped".into(), name: Text::Borrowed("Scoped"), version: "1".into(), description: Text::Borrowed("") }
+    }
+
+    fn register(&self, reg: &mut Registry) -> Result<(), String> {
+        let on_page = |prj: &openecraft_core::model::Project, page: usize| {
+            let pg = &prj.pages[page];
+            if pg.description.is_empty() { Vec::new() } else { vec![Issue::plain(Severity::Warning, pg.description.clone(), Some((page, pg.id)))] }
+        };
+        let asked = self.0.clone();
+        reg.check("local_one", "Local", move |prj, _| Ok((0..prj.pages.len()).flat_map(|p| on_page(prj, p)).collect())).check_pages(move |prj, _, pages| {
+            asked.lock().unwrap().extend_from_slice(pages);
+            Ok(pages.iter().flat_map(|p| on_page(prj, *p)).collect())
+        });
+        let ran = self.1.clone();
+        reg.check("global_one", "Global", move |prj, _| {
+            ran.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+            let mut v: Vec<Issue> = prj.pages.iter().enumerate().map(|(i, pg)| Issue::plain(Severity::Info, format!("page {}", pg.name), Some((i, pg.id)))).collect();
+            v.push(Issue::plain(Severity::Info, "project", None));
+            Ok(v)
+        });
+        Ok(())
+    }
+}
+
+fn scoped() -> (Plugins, std::sync::Arc<std::sync::Mutex<Vec<usize>>>, std::sync::Arc<std::sync::atomic::AtomicUsize>) {
+    let (asked, ran): (std::sync::Arc<std::sync::Mutex<Vec<usize>>>, std::sync::Arc<std::sync::atomic::AtomicUsize>) = Default::default();
+    let mut p = Plugins::default();
+    p.add(&Scoped(asked.clone(), ran.clone()), Origin::BuiltIn).unwrap();
+    (p, asked, ran)
+}
+
+fn three_pages() -> openecraft_core::model::Project {
+    let mut prj = openecraft_core::model::Project::default();
+    prj.pages.clear();
+    for (i, d) in ["a", "b", "c"].iter().enumerate() {
+        let id = prj.new_id();
+        prj.pages.push(openecraft_core::model::Page { id, name: (i + 1).to_string(), description: (*d).into(), ..Default::default() });
+    }
+    prj
+}
+
+/// Roadmap F15.3: a run on one page asks the local check about that page only, and keeps of the
+/// global check what lies on the page; "apply to the entire project" checks every page.
+#[test]
+fn a_run_on_one_page_evaluates_no_local_check_of_other_pages() {
+    let (p, asked, _) = scoped();
+    let prj = three_pages();
+    let an = Analysis::build(&prj);
+    let run = CheckRun { scope: crate::RunScope::Pages(vec![1]), ..Default::default() };
+    let found = p.check_run(&prj, &an, &run, &[]);
+    assert_eq!(*asked.lock().unwrap(), vec![1], "the local check was asked about page 2 only");
+    let mut messages: Vec<String> = found.iter().map(Issue::message).collect();
+    messages.sort();
+    assert_eq!(messages, ["b", "page 2"], "the global check's messages of other pages and without a target are left out");
+
+    asked.lock().unwrap().clear();
+    let whole = p.check_run(&prj, &an, &CheckRun { entire_project: true, ..run.clone() }, &[]);
+    assert_eq!(whole.len(), 3 + 4);
+    assert!(asked.lock().unwrap().is_empty(), "a run of the whole project runs the check whole");
+
+    // What lies outside the scope stays as the run before found it; inside it is found again.
+    let mut changed = prj.clone();
+    changed.pages[0].description = "a2".into();
+    changed.pages[1].description = "b2".into();
+    let after = p.check_run(&changed, &Analysis::build(&changed), &run, &whole);
+    let mut messages: Vec<String> = after.iter().filter(|i| i.check == "local_one").map(Issue::message).collect();
+    messages.sort();
+    assert_eq!(messages, ["a", "b2", "c"]);
+    assert_eq!(after.len(), whole.len());
+}
+
+/// Roadmap F15.3: a completed-only run checks again the accepted messages and nothing else. Of
+/// accepted a (still there), accepted b (fixed), c not accepted (fixed) and d (new), it keeps a,
+/// drops b, leaves c as it was and does not add d; a check without accepted messages does not run.
+#[test]
+fn a_completed_only_run_rechecks_exactly_the_completed_findings() {
+    let (p, _, ran) = scoped();
+    let mut prj = three_pages();
+    let an = Analysis::build(&prj);
+    let before = p.check_run(&prj, &an, &CheckRun::default(), &[]);
+    for d in ["a", "b"] {
+        let issue = before.iter().find(|i| i.message() == d).unwrap().clone();
+        openecraft_core::checks::accept(&mut prj, &issue, true, "", "", "");
+    }
+    let previous = p.check_run(&prj, &an, &CheckRun::default(), &[]);
+    assert_eq!(previous.iter().filter(|i| i.accepted).count(), 2);
+    prj.pages[1].description.clear();
+    prj.pages[2].description.clear();
+    let id = prj.new_id();
+    prj.pages.push(openecraft_core::model::Page { id, name: "4".into(), description: "d".into(), ..Default::default() });
+    let runs = ran.load(std::sync::atomic::Ordering::Relaxed);
+    let after = p.check_run(&prj, &Analysis::build(&prj), &CheckRun { completed_only: true, ..Default::default() }, &previous);
+    assert_eq!(ran.load(std::sync::atomic::Ordering::Relaxed), runs, "the check without accepted messages did not run");
+    let mut local: Vec<(String, bool)> = after.iter().filter(|i| i.check == "local_one").map(|i| (i.message(), i.accepted)).collect();
+    local.sort();
+    assert_eq!(local, [("a".to_string(), true), ("c".to_string(), false)]);
+    let untouched: Vec<&Issue> = previous.iter().filter(|i| !i.accepted).collect();
+    assert_eq!(after.iter().filter(|i| !i.accepted).collect::<Vec<_>>(), untouched, "the other messages stay exactly as they were");
+}
+
+/// The check of an accepted message is read from its stored id.
+#[test]
+fn the_check_of_an_accepted_message_is_named_by_its_id() {
+    assert_eq!(accepted_check("wires.3f9a1c:0000abcd:12"), "wires");
+    assert_eq!(accepted_check("plain_one:0000abcd:0"), "plain_one");
+}
+
+/// A check that fails is reported by a run on one page too (its error points at no page).
+#[test]
+fn a_scoped_run_reports_a_failed_check() {
+    let p = plugins();
+    let prj = demo_project();
+    let run = CheckRun { scope: crate::RunScope::Pages(vec![0]), ..Default::default() };
+    let first = p.check_run(&prj, &Analysis::build(&prj), &run, &[]);
+    let failed = |issues: &[Issue]| issues.iter().filter(|i| i.check == "rename_broken" && i.severity == Severity::Error).count();
+    assert_eq!(failed(&first), 1);
+    assert_eq!(failed(&p.check_run(&prj, &Analysis::build(&prj), &run, &first)), 1, "in place of the failure before");
+}
+
+/// A check whose entry for some pages fails is reported once, whatever the number of pages.
+#[test]
+fn a_failing_entry_for_some_pages_is_reported_once() {
+    struct Failing;
+    impl Plugin for Failing {
+        fn info(&self) -> Info {
+            Info { id: "failing".into(), name: Text::Borrowed("Failing"), version: "1".into(), description: Text::Borrowed("") }
+        }
+        fn register(&self, reg: &mut Registry) -> Result<(), String> {
+            reg.check("failing_pages", "Failing", |_, _| Ok(Vec::new())).check_pages(|_, _, _| Err("no".into()));
+            Ok(())
+        }
+    }
+    let mut p = Plugins::default();
+    p.add(&Failing, Origin::BuiltIn).unwrap();
+    let prj = three_pages();
+    let run = CheckRun { scope: crate::RunScope::Pages(vec![0, 1, 2]), ..Default::default() };
+    let found = p.check_run(&prj, &Analysis::build(&prj), &run, &[]);
+    assert_eq!(found.iter().filter(|i| i.check == "failing_pages").count(), 1, "{found:?}");
+}
+
+/// Roadmap F15.7: the checks of duplicate page numbers and of the directions of interruption points run through
+/// `Plugins` like every other check, named by their check.
+#[test]
+fn the_page_number_and_interruption_direction_checks_run_through_the_plugins() {
+    let p = Plugins::new(Vec::<String>::new());
+    let mut prj = openecraft_core::sample::demo_project();
+    let found = |prj: &Project| -> Vec<String> { p.check(prj, &Analysis::build(prj)).into_iter().map(|i| i.check).filter(|c| c == "page_numbers" || c == "interruption_directions").collect() };
+    assert!(found(&prj).is_empty());
+    prj.pages[2].name = prj.pages[1].name.clone();
+    prj.xref.interruptions = openecraft_core::model::InterruptionMode::Chain;
+    let first = prj.pages.iter_mut().flat_map(|p| p.symbols.iter_mut()).find(|s| s.sym == "intr").expect("an interruption point");
+    first.values.insert(openecraft_core::references::DIRECTION_PROPERTY.into(), "Incoming".into());
+    let found = found(&prj);
+    assert!(found.iter().any(|c| c == "page_numbers") && found.iter().any(|c| c == "interruption_directions"), "{found:?}");
+}
+
+mod batches {
+    use super::*;
+    use openecraft_core::engine::Origin as EngineOrigin;
+    use openecraft_core::history::History;
+
+    fn schematic(prj: &Project) -> usize {
+        prj.pages.iter().position(|p| p.kind == openecraft_core::model::PageKind::Schematic).expect("a schematic page")
+    }
+
+    fn texts(page: &str, n: usize) -> Vec<Value> {
+        (0..n).map(|i| json!({ "command": "add_text", "args": { "page": page, "x": 20 + (i % 90) * 4, "y": 20 + (i / 90) * 4, "text": format!("T{i}") } })).collect()
+    }
+
+    #[test]
+    fn a_batch_of_a_thousand_commands_is_one_undo_step() {
+        let p = Plugins::new(Vec::<String>::new());
+        let mut prj = demo_project();
+        let at = schematic(&prj);
+        let page = prj.pages[at].name.clone();
+        let mut h = History::new(&prj);
+        let (before, texts_before) = (prj.clone(), prj.pages[at].texts.len());
+        let batch = p.batch(&texts(&page, 1000)).unwrap();
+        let (values, _) = p.run_batch(&batch, &mut h, &mut prj, EngineOrigin::Mcp, false, false).unwrap();
+        assert_eq!(values.len(), 1000);
+        assert_eq!(prj.pages[at].texts.len(), texts_before + 1000);
+        assert_eq!((h.undo_steps(), h.next_undo().map(|t| t.command.as_str())), (1, Some("batch")));
+        let after = prj.clone();
+        h.undo(&mut prj);
+        assert_eq!(prj, before, "one undo takes the whole batch back");
+        assert!(!h.can_undo());
+        h.redo(&mut prj);
+        assert_eq!(prj, after, "one redo brings it again");
+    }
+
+    #[test]
+    fn a_failing_command_takes_the_batch_back_and_is_named() {
+        let p = Plugins::new(Vec::<String>::new());
+        let mut prj = demo_project();
+        let page = prj.pages[schematic(&prj)].name.clone();
+        let mut h = History::new(&prj);
+        p.run_txn(p.command("add_text").unwrap(), &mut h, &mut prj, EngineOrigin::Mcp, false, &args(json!({ "page": page, "x": 10, "y": 10, "text": "redone" }))).unwrap();
+        h.undo(&mut prj);
+        let (before, state) = (prj.clone(), h.state());
+        let mut steps = texts(&page, 10);
+        steps[6] = json!({ "command": "add_text", "args": { "page": "no such page", "x": 0, "y": 0, "text": "x" } });
+        let batch = p.batch(&steps).unwrap();
+        let e = p.run_batch(&batch, &mut h, &mut prj, EngineOrigin::Mcp, false, false).unwrap_err();
+        assert!(e.contains("Step 6 ") && e.contains("add_text"), "{e}");
+        assert_eq!(prj, before, "nothing of the batch is left");
+        assert_eq!((h.state(), h.undo_steps(), h.redo_steps()), (state, 0, 1), "the step undone before can be redone, the batch cannot");
+        h.redo(&mut prj);
+        assert!(prj.pages.iter().any(|p| p.texts.iter().any(|t| t.text == "redone")));
+        // Steps that do not fit are refused before any runs.
+        let e = p.batch(&[json!({ "command": "add_text", "args": { "page": page } })]).err().expect("refused");
+        assert!(e.contains("Step 0 "), "{e}");
+        assert!(p.batch(&[json!({ "command": "no_such_command" })]).err().expect("refused").contains("no_such_command"));
+    }
+
+    /// A batch that fails names the kind of the error of its step (roadmap F24.5), also when it is refused before any runs.
+    #[test]
+    fn a_failing_batch_has_the_kind_of_its_step() {
+        let p = Plugins::new(Vec::<String>::new());
+        let mut prj = demo_project();
+        let page = prj.pages[schematic(&prj)].name.clone();
+        let mut h = History::new(&prj);
+        let mut run = |last: Value| {
+            let mut steps = texts(&page, 3);
+            steps.push(last);
+            let batch = p.batch(&steps).unwrap();
+            let e = p.run_batch(&batch, &mut h, &mut prj, EngineOrigin::Mcp, false, false).unwrap_err();
+            assert!(e.contains("Step 3 "), "{e}");
+            crate::kind_of(&e)
+        };
+        assert_eq!(run(json!({ "command": "rename_device", "args": { "tag": "-NOPE", "new_tag": "-K99" } })), crate::ErrorKind::NotFound);
+        assert_eq!(run(json!({ "command": "set_page", "args": { "page": page, "scale": 0.0 } })), crate::ErrorKind::OutOfRange);
+        assert_eq!(run(json!({ "command": "set_page", "args": { "page": page, "name": "" } })), crate::ErrorKind::Failed);
+        let refused = |step: Value| crate::kind_of(&p.batch(&[step]).err().expect("refused"));
+        assert_eq!(refused(json!({ "command": "no_such_command" })), crate::ErrorKind::NotFound);
+        assert_eq!(refused(json!({ "command": "add_text", "args": { "page": page, "nonsense": 1 } })), crate::ErrorKind::NotFound);
+        assert_eq!(refused(json!({ "args": {} })), crate::ErrorKind::Failed);
+    }
 }

@@ -8,6 +8,7 @@
 3D model	Model 3D
 3D routing	Pozare 3D
 3D view	Vedere 3D
+A connection class needs a name	O clasă de conexiune are nevoie de un nume
 A luminaire is calculated from its luminous flux alone: give its part a light distribution	Un corp de iluminat este calculat numai după fluxul său luminos: atribuiți articolului său o distribuție luminoasă
 A motion named {} already exists	Există deja o mișcare cu numele {}
 A routing path needs {} points at least	O cale de pozare necesită cel puțin {} puncte
@@ -116,6 +117,8 @@ Configurator	Configurator
 Connect	Conectare
 Connected to	Conectat la
 Connecting…	Se conectează…
+Connection class	Clasă de conexiune
+Connection class {} already exists	Clasa de conexiune {} există deja
 Connection point	Punct de conexiune
 Connection points	Puncte de conexiune
 Connections	Conexiuni
@@ -468,6 +471,7 @@ No wire with id {}	Niciun conductor cu ID-ul {}
 Nominal size	Diametru nominal
 None	Niciuna
 Not OK	Nu este OK
+Not a check scheme: {}	Nu este o schemă de verificare: {}
 Not a language code: {}	Nu este un cod de limbă: {}
 Not a macro file: {}	Nu este un fișier de macro-uri: {}
 Not a settings file: {}	Nu este un fișier de setări: {}
@@ -614,7 +618,6 @@ Protective measure	Măsură de protecție
 Pump	Pompă
 Push button, switch	Buton, comutator
 Quantity	Cantitate
-Quantity (default 1)	Cantitate (implicit 1)
 Quantity unit	Unitate de cantitate
 RCD	DDR
 RCD trip current (mA)	Curent de declanșare DDR (mA)
@@ -757,6 +760,7 @@ Start page	Pagina de start
 Started	Început
 State	Stare
 Status	Stare
+Step {} of the batch ({}) failed, the batch was taken back: {}	Pasul {} al lotului ({}) a eșuat, lotul a fost anulat: {}
 Stop	Oprire
 String	Șir
 Strip	Șir de cleme
@@ -778,6 +782,7 @@ T-junction	Piesă T
 Table of contents	Cuprins
 Tables	Tabele
 Tag	Identificator
+Target	Destinație
 Task area	Zonă de lucru
 Technical data	Date tehnice
 Temperature-rise verification (IEC 61439-1)	Verificarea încălzirii (IEC 61439-1)
@@ -891,9 +896,9 @@ Weather file (EPW)	Fișier meteo (EPW)
 Weight	Greutate
 Width	Lățime
 Width and height must be greater than 0	Lățimea și înălțimea trebuie să fie mai mari decât 0
-Width in mm	Lățime în mm
 Window	Fereastră
 Wire	Conductor
+Wire colour code {} is used {} times (wires, potentials, wire default)	Codul de culoare a conductorului {} este folosit de {} ori (conductoare, potențiale, implicit)
 Wire colours	Culori de conductor
 Wire number	Număr de conductor
 Wire numbering	Numerotare conductoare

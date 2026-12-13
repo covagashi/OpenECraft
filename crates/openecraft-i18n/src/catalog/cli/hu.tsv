@@ -8,7 +8,6 @@ A template needs a name	A sablonnak névre van szüksége
 Access token for changes	Hozzáférési token a módosításokhoz
 Access token of a Vault session or an Autodesk account instead of user and password	Vault-munkamenet vagy Autodesk-fiók hozzáférési tokenje a felhasználó és jelszó helyett
 Address of the Vault server, e.g. https://vault.example.com	A Vault-szerver címe, pl. https://vault.example.com
-Adds an image (e.g. the company logo) to a title block of the project; without a file it shows the project logo	Képet (pl. a cég logóját) ad a projekt egyik szövegmezőjéhez; fájl nélkül a projekt logóját mutatja
 Adds the definitions and schemes of a property library file to the project	Egy tulajdonságkönyvtár-fájl definícióit és sémáit hozzáadja a projekthez
 Agree that a project of an older file format is written over in the current one; the original is kept beside it	Hozzájárulás, hogy a régebbi fájlformátumú projekt a jelenlegi formátumban felülíródjon; az eredeti mellette megmarad
 Agree to write over a project of an older file format at path; the original is kept beside it	Hozzájárulás, hogy a path helyen lévő régebbi fájlformátumú projekt felülíródjon; az eredeti mellette megmarad
@@ -22,7 +21,6 @@ Applies a CSV exported with table_get (and changed in a spreadsheet): the change
 Applies a structure template: the aspects of the pages, its identifiers and the codes of its page aspects (document kinds)	Struktúrasablont alkalmaz: az oldalak aspektusait, a sablon azonosítóit és oldalaspektusainak kódjait (dokumentumfajták)
 Approves a user who registered on the parts server, so that they can sign in (administrators only)	Jóváhagyja az alkatrészszerveren regisztrált felhasználót, hogy bejelentkezhessen (csak rendszergazdák)
 Archive file (.oecz)	Archívumfájl (.oecz)
-Assigns a part to a device (from the project, the built-in catalog or the parts server)	Alkatrészt rendel egy készülékhez (a projektből, a beépített katalógusból vagy az alkatrészszerverről)
 Author of comments without one (default: the user name)	A szerző nélküli megjegyzések szerzője (alapértelmezés: a felhasználónév)
 AutomationML file	AutomationML-fájl
 Before a merge of a project folder or split project in git, after git fetch or after a pull that stopped on the client file and was aborted: when the other side took the client number of this working copy too (two copies that took it before either pushed), this copy takes a new number and renumbers its objects that were not pushed (that the merge base with the revision given does not have: objects pushed only to another branch are renumbered too), with every reference to them; commit the changed files, then merge (git pull --no-rebase: a rebase replays the commits from before the renumbering)	Egy projektmappa vagy osztott projekt git-egyesítése előtt, git fetch után vagy egy, a kliensfájlnál megállt és megszakított pull után: ha a másik oldal is felvette ennek a munkapéldánynak a kliensszámát (két példány, amely azelőtt vette fel, hogy bármelyik feltöltött volna), ez a példány új számot vesz fel, és átszámozza fel nem töltött objektumait (amelyek a megadott revízióval vett egyesítési alapban nincsenek meg: a csak másik ágra feltöltött objektumokat is átszámozza) minden rájuk mutató hivatkozással együtt; véglegesítse a módosított fájlokat, majd egyesítsen (git pull --no-rebase: a rebase újrajátssza az átszámozás előtti commitokat)
@@ -34,7 +32,6 @@ CSV, JSON, BMEcat, EPLAN XML or EDZ file	CSV-, JSON-, BMEcat-, EPLAN XML- vagy E
 CSV, JSON, BMEcat, EPLAN XML, EDZ or ZIP file	CSV-, JSON-, BMEcat-, EPLAN XML-, EDZ- vagy ZIP-fájl
 Cannot run git: {}	A git nem futtatható: {}
 Catalog data; without id it is derived from the name	Katalógusadatok; azonosító nélkül a névből képződik
-Changes project properties	Módosítja a projekttulajdonságokat
 Changes project properties in many project files at once (fields name, description, company, creator, date, revision or project properties)	Egyszerre sok projektfájlban módosítja a projekttulajdonságokat (name, description, company, creator, date, revision mezők vagy projekttulajdonságok)
 Changes the number of a part on the parts server	Módosítja egy alkatrész számát az alkatrészszerveren
 Check scheme file (JSON)	Ellenőrzésiséma-fájl (JSON)
@@ -57,7 +54,6 @@ Creates or changes a report block (report pages generated together, e.g. one ter
 Creates or changes a user of the parts server (administrators only)	Az alkatrészszerver felhasználóját hozza létre vagy módosítja (csak rendszergazdák)
 Creates or replaces a part on the parts server (same JSON as parts_get; missing fields are empty)	Alkatrészt hoz létre vagy cserél le az alkatrészszerveren (ugyanaz a JSON, mint a parts_get esetén; a hiányzó mezők üresek)
 Creates or replaces a report scheme	Kimutatássémát hoz létre vagy cserél le
-Creator	Létrehozó
 DWG file	DWG-fájl
 DXF file	DXF-fájl
 Datasheet, Image, Manual, Certificate, Drawing, Model3d, Photometry, Macro or Other (default: by file name)	Datasheet, Image, Manual, Certificate, Drawing, Model3d, Photometry, Macro vagy Other (alapértelmezés: fájlnév szerint)
@@ -116,7 +112,6 @@ Gives a part of the project the light distribution of its manufacturer from an E
 Gives a user or group a role on a manufacturer (scope) of the parts server, with deny takes its rights away, with revoke removes grants (administrators only)	Szerepkört ad egy felhasználónak vagy csoportnak az alkatrészszerver egy gyártójára (hatókörére), deny esetén visszavonja a jogosultságait, revoke esetén eltávolítja a hozzárendeléseket (csak rendszergazdák)
 Gives the plot the year of weather of a weather file (EPW) for the daylight of the rooms over a year (calculate_daylight_year); gives the daylight of the plot as set_weather does	A telek számára megadja egy időjárási fájl (EPW) időjárási évét a helyiségek egy évnyi nappali fényéhez (calculate_daylight_year); a telek nappali fényét úgy adja meg, ahogy a set_weather
 Groups to generate, wildcards allowed (-X*, -W1); empty: all	Generálandó csoportok, helyettesítő karakterek megengedettek (-X*, -W1); üres: az összes
-Height in mm; the image keeps its aspect ratio inside	Magasság mm-ben; a kép megtartja benne a méretarányát
 History entries kept per part (default: the setting of the server)	Alkatrészenként megtartott előzménybejegyzések (alapértelmezés: a szerver beállítása)
 Id of a file (file_id of vault_browse) that gets a new version	Az új verziót kapó fájl azonosítója (a vault_browse file_id mezője)
 Id of the file version (version_id of vault_browse)	A fájlverzió azonosítója (a vault_browse version_id mezője)
@@ -137,7 +132,6 @@ Keep the file checked out after the check-in	A fájl a beadás után is kivett �
 Kind of server: OpenECraft (parts server) or Eplan (EPLAN Data Portal: searching and reading only, the token is the personal access token of the EPLAN account)	A szerver típusa: OpenECraft (alkatrészszerver) vagy Eplan (EPLAN Data Portal: csak keresés és olvasás, a token az EPLAN-fiók személyes hozzáférési tokenje)
 LDT or IES file	LDT vagy IES fájl
 Language of the export (a project language)	Az export nyelve (egy projektnyelv)
-Left edge in mm from the left of the title block area	Bal szél mm-ben a szövegmező területének bal szélétől
 Library file	Könyvtárfájl
 Lifecycle: Active, PhaseOut or Discontinued	Életciklus: Active, PhaseOut vagy Discontinued
 Lists the built-in structure templates	Felsorolja a beépített struktúrasablonokat
@@ -206,8 +200,6 @@ Output file	Kimeneti fájl
 Output file (JSON)	Kimeneti fájl (JSON)
 Outputs report pages as fixed pages into another project file; pages output from this project before are replaced	Rögzített oldalakként egy másik projektfájlba adja ki a kimutatásoldalakat; az ebből a projektből korábban kiadott oldalak lecserélődnek
 PDF file with comments	PDF-fájl megjegyzésekkel
-PNG or JPEG file kept in the title block (default: the project logo)	A szövegmezőben tárolt PNG- vagy JPEG-fájl (alapértelmezés: a projekt logója)
-PNG or JPEG file of the project logo (cover page, title blocks); empty removes it	A projekt logójának PNG- vagy JPEG-fájlja (fedlap, szövegmezők); üresen törli
 Page after which the copies are inserted (default: at the end)	Az oldal, amely után a másolatok bekerülnek (alapértelmezés: a végére)
 Page of the export	Az export oldala
 Page {} has no embedded document	A(z) {} oldalnak nincs beágyazott dokumentuma
@@ -237,7 +229,6 @@ Project folder, its .oecproj file or the index of a split project (.oecp)	Projek
 Project folder, its .oecproj file or the index of a split project (.oecp): all its files	Projektmappa, annak .oecproj fájlja vagy egy felosztott projekt indexe (.oecp): az összes fájlja
 Properties to remove, separated by ','	Eltávolítandó tulajdonságok, ',' karakterrel elválasztva
 Properties to rename (old name: new name)	Átnevezendő tulajdonságok (régi név: új név)
-Property {} needs a text or a number	A(z) {} tulajdonsághoz szöveg vagy szám kell
 Puts a DXF or DWG drawing of another trade under a page or a level as a reference drawing: linked to the file, kept as an embedded copy, placed by the drawing's origin at the page's scale	Egy más szakág DXF- vagy DWG-rajzát referenciarajzként egy oldal vagy szint alá helyezi: a fájlhoz kapcsolva, beágyazott másolatként tárolva, a rajz eredeténél fogva, az oldal léptékében elhelyezve
 Puts the project, an export, a connector export or a local file into the vault; a file of the same name in the folder gets a new version (checked out and in), otherwise the file is added	A projektet, egy exportot, egy összekötő-exportot vagy egy helyi fájlt helyez a vaultba; a mappában lévő azonos nevű fájl új verziót kap (kivétel és beadás), különben a fájl hozzáadódik
 Reader, Manufacturer, Editor or Admin	Reader, Manufacturer, Editor vagy Admin
@@ -245,11 +236,9 @@ Reads a file of another system (CSV, JSON, a KiCad netlist or a FreeCAD document
 Reads the linked files of reference drawings again: their drawing is replaced, the placement and the layers switched stay	Újra beolvassa a referenciarajzok kapcsolt fájljait: a rajzuk lecserélődik, az elhelyezés és az átkapcsolt rétegek megmaradnak
 Reads the project files and archives of a folder (and its subfolders) into the project database	Beolvassa egy mappa (és almappái) projektfájljait és archívumait a projektadatbázisba
 Reads translations from CSV: first column the source line, one column per language code	Fordításokat olvas be CSV-ből: az első oszlop a forrássor, nyelvkódonként egy oszlop
-Redoes the last undone change	Újra végrehajtja az utoljára visszavont módosítást
 Reference drawing: its id, or its name if no other has it (default: all)	Referenciarajz: az azonosítója, vagy a neve, ha másnak nincs ilyen (alapértelmezés: mind)
 Remove history entries older than this many days; the newest entry of a part stays (default: the setting of the server)	Az ennyi napnál régebbi előzménybejegyzések eltávolítása; egy alkatrész legújabb bejegyzése megmarad (alapértelmezés: a szerver beállítása)
 Remove the grants of the user or group (only of this role and scope, if given)	A felhasználó vagy csoport hozzárendeléseinek eltávolítása (ha meg van adva, csak ennek a szerepkörnek és hatókörnek a hozzárendeléseié)
-Remove the parts assigned so far	Az eddig hozzárendelt alkatrészek eltávolítása
 Removes a file from a part on the parts server	Eltávolít egy fájlt egy alkatrészből az alkatrészszerveren
 Removes a macro, or one of its further variants, from a macro library file	Eltávolít egy makrót vagy annak egyik további változatát egy makrókönyvtár-fájlból
 Removes the sign-in with Cloudflare Access saved for the parts server	Eltávolítja az alkatrészkiszolgálóhoz mentett Cloudflare Access-bejelentkezést
@@ -280,11 +269,9 @@ Sets a setting for every project on this computer: in the settings file of the u
 Sets the parts server (URL and access token, or user and password) and shows its state	Beállítja az alkatrészszervert (URL és hozzáférési token, vagy felhasználó és jelszó), és megjeleníti az állapotát
 Settings scheme file (JSON)	Beállításséma-fájl (JSON)
 Shows a file of a project folder or split project with the name of every object ID after it (device and cable tag, page name, wire number, structure identifier)	Megjeleníti egy projektmappa vagy felosztott projekt fájlját, minden objektumazonosító után a nevével (készülék- és kábelazonosító, oldalnév, vezetékszám, struktúraazonosító)
-Shows a table (devices, connections, terminals, cables, plugs, PLC, pages or parts) with its rows; the key of a row is used to change it	Megjelenít egy táblázatot (készülékek, összeköttetések, sorkapcsok, kábelek, dugók, PLC, oldalak vagy alkatrészek) a soraival; egy sor a kulcsa alapján módosítható
 Shows the changes of a part on the parts server, or the part as of one change	Megjeleníti egy alkatrész módosításait az alkatrészszerveren, vagy az alkatrészt egy adott módosításkori állapotában
 Shows the favorites of the signed in user, optionally adding or removing a part	Megjeleníti a bejelentkezett felhasználó kedvenceit, és igény szerint hozzáad vagy eltávolít egy alkatrészt
 Shows the manifest of a project archive	Megjeleníti egy projektarchívum manifestjét
-Shows the project properties, file, number of pages and devices and the check result	Megjeleníti a projekttulajdonságokat, a fájlt, az oldalak és készülékek számát, valamint az ellenőrzés eredményét
 Shows the roles, grants and directories of the parts server, optionally setting the role of anonymous requests (administrators only)	Megjeleníti az alkatrészszerver szerepköreit, hozzárendeléseit és címtárait, és igény szerint beállítja a névtelen kérések szerepkörét (csak rendszergazdák)
 Shows whether users may register themselves on the parts server (as readers), optionally opening or closing the registration (administrators only)	Megmutatja, hogy a felhasználók maguk regisztrálhatnak-e az alkatrészszerveren (olvasóként), és igény szerint megnyitja vagy lezárja a regisztrációt (csak rendszergazdák)
 Sign in in the web browser: {}	Jelentkezzen be a webböngészőben: {}
@@ -321,22 +308,17 @@ The state of the running simulation: devices with voltage, current and power, po
 The value; empty removes the value of the level	Az érték; üresen a szint értékét eltávolítja
 This command needs a project: --project <file>	Ehhez a parancshoz projekt szükséges: --project <fájl>
 This computer keeps no record of its working copies	Ez a számítógép nem tart nyilván munkapéldányokat
-Title block of the project (list_title_blocks)	A projekt szövegmezője (list_title_blocks)
-Top edge in mm from the top of the title block area	Felső szél mm-ben a szövegmező területének tetejétől
 Trims the history of all parts on the parts server, removes the files nothing uses any more and compacts the database (administrators only)	Lerövidíti az alkatrészszerver összes alkatrészének előzményeit, eltávolítja a már nem használt fájlokat, és tömöríti az adatbázist (csak rendszergazdák)
-Undoes the last change	Visszavonja az utolsó módosítást
 Unknown command: {}. Run openecraft-cli help for a list.	Ismeretlen parancs: {}. A listát az openecraft-cli help parancs jeleníti meg.
 Unknown example {}: see list_examples	Ismeretlen példa: {}; lásd list_examples
 Unknown format {}: give oec, oecp or oecz	Ismeretlen formátum: {}; adjon meg oec, oecp vagy oecz értéket
 Unknown letter code scheme: {}	Ismeretlen betűkódséma: {}
-Unknown part {} (parts server: {})	Ismeretlen alkatrész: {} (alkatrészszerver: {})
 Unknown plugin: {}	Ismeretlen bővítmény: {}
 Unknown structure template: {}	Ismeretlen struktúrasablon: {}
 Unknown template {}: give a built-in one ({}) or a project file	Ismeretlen sablon: {}; adjon meg egy beépítettet ({}) vagy egy projektfájlt
 Unknown {}: {} (possible: {})	Ismeretlen {}: {} (lehetséges: {})
 Upgrade a project of an older file format to the current one; the original is kept as <file>.format<N>.bak	Régebbi fájlformátumú projekt frissítése a jelenlegire; az eredeti <file>.format<N>.bak néven megmarad
 Usage: openecraft-cli [--project <file>] [--server <url>] [--token <token>] [--lang <code>] [--plugins <folder>] <command> [--<parameter> <value>]…\n\nopenecraft-cli mcp        runs a Model Context Protocol server on stdin / stdout\nopenecraft-cli <command> --help   shows the parameters of a command\n\nCommands:\n	Használat: openecraft-cli [--project <fájl>] [--server <url>] [--token <token>] [--lang <kód>] [--plugins <mappa>] <parancs> [--<paraméter> <érték>]…\n\nopenecraft-cli mcp        Model Context Protocol szervert futtat az stdin / stdout csatornán\nopenecraft-cli <parancs> --help   megjeleníti egy parancs paramétereit\n\nParancsok:\n
-User defined properties (name: value; an empty value removes it)	Felhasználó által definiált tulajdonságok (név: érték; üres érték eltávolítja)
 User name to sign in with	Bejelentkezési felhasználónév
 User or group name (wildcards; directory groups as directory:group)	Felhasználó- vagy csoportnév (helyettesítő karakterek; címtárcsoportok címtár:csoport formában)
 Values of the parameters (name: value); the others keep their default	A paraméterek értékei (név: érték); a többi megtartja alapértelmezett értékét
@@ -349,7 +331,6 @@ What to write: oec (project file), oecp (split project in a folder of its own) o
 What to write: oec (project file), oecproj (project folder in a folder of its own), oecp (split project in a folder of its own) or oecz (archive); default: by the extension of the output	Mi kerül kiírásra: oec (projektfájl), oecproj (projektmappa saját mappában), oecp (felosztott projekt saját mappában) vagy oecz (archívum); alapértelmezés: a kimenet kiterjesztése szerint
 Who creates the project (Created by)	Ki hozza létre a projektet (Létrehozta)
 Works out the values of a project template for the given parameters (rated current, setting ranges, parts) without starting a project	Kiszámítja egy projektsablon értékeit a megadott paraméterekhez (névleges áram, beállítási tartományok, cikkek) projekt indítása nélkül
-Write the table as CSV to this file	A táblázat írása CSV-ként ebbe a fájlba
 Writes nothing: lists the files that are not in the canonical form and fails if there are any	Nem ír semmit: felsorolja a nem kanonikus formájú fájlokat, és hibával áll le, ha van ilyen
 Writes the check scheme of the project (checks switched off, message levels) to a file	Fájlba írja a projekt ellenőrzési sémáját (kikapcsolt ellenőrzések, üzenetszintek)
 Writes the embedded file of a document page	Kiírja egy dokumentumoldal beágyazott fájlját

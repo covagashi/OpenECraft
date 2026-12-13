@@ -8,7 +8,6 @@ A template needs a name	Bir şablonun adı olmalıdır
 Access token for changes	Değişiklikler için erişim belirteci
 Access token of a Vault session or an Autodesk account instead of user and password	Kullanıcı ve parola yerine bir Vault oturumunun veya Autodesk hesabının erişim belirteci
 Address of the Vault server, e.g. https://vault.example.com	Vault sunucusunun adresi, ör. https://vault.example.com
-Adds an image (e.g. the company logo) to a title block of the project; without a file it shows the project logo	Projenin bir antedine bir görüntü (ör. şirket logosu) ekler; dosya olmadan proje logosunu gösterir
 Adds the definitions and schemes of a property library file to the project	Bir özellik kütüphanesi dosyasının tanımlarını ve şemalarını projeye ekler
 Agree that a project of an older file format is written over in the current one; the original is kept beside it	Eski dosya biçimindeki bir projenin güncel biçimde üzerine yazılmasını kabul et; orijinal yanında korunur
 Agree to write over a project of an older file format at path; the original is kept beside it	path konumundaki eski dosya biçimindeki bir projenin üzerine yazılmasını kabul et; orijinal yanında korunur
@@ -22,7 +21,6 @@ Applies a CSV exported with table_get (and changed in a spreadsheet): the change
 Applies a structure template: the aspects of the pages, its identifiers and the codes of its page aspects (document kinds)	Bir yapı şablonunu uygular: sayfaların yönleri, şablonun tanımlayıcıları ve sayfa yönlerinin kodları (belge türleri)
 Approves a user who registered on the parts server, so that they can sign in (administrators only)	Parça sunucusuna kayıt olan bir kullanıcıyı oturum açabilmesi için onaylar (yalnızca yöneticiler)
 Archive file (.oecz)	Arşiv dosyası (.oecz)
-Assigns a part to a device (from the project, the built-in catalog or the parts server)	Bir cihaza parça atar (projeden, yerleşik katalogdan veya parça sunucusundan)
 Author of comments without one (default: the user name)	Yazarı olmayan yorumların yazarı (varsayılan: kullanıcı adı)
 AutomationML file	AutomationML dosyası
 Before a merge of a project folder or split project in git, after git fetch or after a pull that stopped on the client file and was aborted: when the other side took the client number of this working copy too (two copies that took it before either pushed), this copy takes a new number and renumbers its objects that were not pushed (that the merge base with the revision given does not have: objects pushed only to another branch are renumbered too), with every reference to them; commit the changed files, then merge (git pull --no-rebase: a rebase replays the commits from before the renumbering)	Git'te bir proje klasörünün veya bölünmüş projenin birleştirilmesinden önce, git fetch'ten sonra ya da istemci dosyasında durup iptal edilen bir pull'dan sonra: diğer taraf da bu çalışma kopyasının istemci numarasını aldıysa (ikisi de push etmeden önce onu alan iki kopya), bu kopya yeni bir numara alır ve gönderilmemiş nesnelerini (verilen revizyonla birleştirme tabanında olmayanları: yalnızca başka bir dala gönderilen nesneler de yeniden numaralandırılır) onlara yapılan tüm başvurularla birlikte yeniden numaralandırır; değişen dosyaları commit edin, sonra birleştirin (git pull --no-rebase: rebase, yeniden numaralandırmadan önceki commit'leri yeniden oynatır)
@@ -34,7 +32,6 @@ CSV, JSON, BMEcat, EPLAN XML or EDZ file	CSV, JSON, BMEcat, EPLAN XML veya EDZ d
 CSV, JSON, BMEcat, EPLAN XML, EDZ or ZIP file	CSV, JSON, BMEcat, EPLAN XML, EDZ veya ZIP dosyası
 Cannot run git: {}	git çalıştırılamıyor: {}
 Catalog data; without id it is derived from the name	Katalog verileri; kimlik verilmezse addan türetilir
-Changes project properties	Proje özelliklerini değiştirir
 Changes project properties in many project files at once (fields name, description, company, creator, date, revision or project properties)	Birçok proje dosyasındaki proje özelliklerini tek seferde değiştirir (name, description, company, creator, date, revision alanları veya proje özellikleri)
 Changes the number of a part on the parts server	Parça sunucusundaki bir parçanın numarasını değiştirir
 Check scheme file (JSON)	Kontrol şeması dosyası (JSON)
@@ -57,7 +54,6 @@ Creates or changes a report block (report pages generated together, e.g. one ter
 Creates or changes a user of the parts server (administrators only)	Parça sunucusunun bir kullanıcısını oluşturur veya değiştirir (yalnızca yöneticiler)
 Creates or replaces a part on the parts server (same JSON as parts_get; missing fields are empty)	Parça sunucusunda bir parça oluşturur veya değiştirir (parts_get ile aynı JSON; eksik alanlar boş kalır)
 Creates or replaces a report scheme	Bir rapor düzeni oluşturur veya değiştirir
-Creator	Oluşturan
 DWG file	DWG dosyası
 DXF file	DXF dosyası
 Datasheet, Image, Manual, Certificate, Drawing, Model3d, Photometry, Macro or Other (default: by file name)	Datasheet, Image, Manual, Certificate, Drawing, Model3d, Photometry, Macro veya Other (varsayılan: dosya adına göre)
@@ -116,7 +112,6 @@ Gives a part of the project the light distribution of its manufacturer from an E
 Gives a user or group a role on a manufacturer (scope) of the parts server, with deny takes its rights away, with revoke removes grants (administrators only)	Bir kullanıcıya veya gruba parça sunucusunun bir üreticisi (kapsam) için bir rol verir, deny ile haklarını geri alır, revoke ile yetki atamalarını kaldırır (yalnızca yöneticiler)
 Gives the plot the year of weather of a weather file (EPW) for the daylight of the rooms over a year (calculate_daylight_year); gives the daylight of the plot as set_weather does	Arsaya odaların bir yıl boyunca gün ışığı için bir hava durumu dosyasının (EPW) hava durumu yılını verir (calculate_daylight_year); arsanın gün ışığını set_weather gibi verir
 Groups to generate, wildcards allowed (-X*, -W1); empty: all	Oluşturulacak gruplar, joker karakterlere izin verilir (-X*, -W1); boş: tümü
-Height in mm; the image keeps its aspect ratio inside	mm cinsinden yükseklik; görüntü içinde en boy oranını korur
 History entries kept per part (default: the setting of the server)	Parça başına tutulan geçmiş kaydı sayısı (varsayılan: sunucunun ayarı)
 Id of a file (file_id of vault_browse) that gets a new version	Yeni sürüm alan bir dosyanın kimliği (vault_browse çıktısındaki file_id)
 Id of the file version (version_id of vault_browse)	Dosya sürümünün kimliği (vault_browse çıktısındaki version_id)
@@ -137,7 +132,6 @@ Keep the file checked out after the check-in	İadeden sonra dosyayı kullanımda
 Kind of server: OpenECraft (parts server) or Eplan (EPLAN Data Portal: searching and reading only, the token is the personal access token of the EPLAN account)	Sunucu türü: OpenECraft (parça sunucusu) veya Eplan (EPLAN Data Portal: yalnızca arama ve okuma, belirteç EPLAN hesabının kişisel erişim belirtecidir)
 LDT or IES file	LDT veya IES dosyası
 Language of the export (a project language)	Dışa aktarımın dili (bir proje dili)
-Left edge in mm from the left of the title block area	Antet alanının solundan mm cinsinden sol kenar
 Library file	Kütüphane dosyası
 Lifecycle: Active, PhaseOut or Discontinued	Yaşam döngüsü: Active, PhaseOut veya Discontinued
 Lists the built-in structure templates	Yerleşik yapı şablonlarını listeler
@@ -206,8 +200,6 @@ Output file	Çıktı dosyası
 Output file (JSON)	Çıktı dosyası (JSON)
 Outputs report pages as fixed pages into another project file; pages output from this project before are replaced	Rapor sayfalarını sabit sayfalar olarak başka bir proje dosyasına çıktı olarak verir; bu projeden daha önce çıktısı alınan sayfalar değiştirilir
 PDF file with comments	Yorumlu PDF dosyası
-PNG or JPEG file kept in the title block (default: the project logo)	Antette saklanan PNG veya JPEG dosyası (varsayılan: proje logosu)
-PNG or JPEG file of the project logo (cover page, title blocks); empty removes it	Proje logosunun PNG veya JPEG dosyası (kapak sayfası, antetler); boş bırakmak onu kaldırır
 Page after which the copies are inserted (default: at the end)	Kopyaların arkasına ekleneceği sayfa (varsayılan: sonda)
 Page of the export	Dışa aktarımın sayfası
 Page {} has no embedded document	Sayfa {} içinde gömülü belge yok
@@ -237,7 +229,6 @@ Project folder, its .oecproj file or the index of a split project (.oecp)	Proje 
 Project folder, its .oecproj file or the index of a split project (.oecp): all its files	Proje klasörü, onun .oecproj dosyası veya bölünmüş bir projenin dizini (.oecp): tüm dosyaları
 Properties to remove, separated by ','	Kaldırılacak özellikler, ',' ile ayrılmış
 Properties to rename (old name: new name)	Yeniden adlandırılacak özellikler (eski ad: yeni ad)
-Property {} needs a text or a number	{} özelliği bir metin veya sayı gerektirir
 Puts a DXF or DWG drawing of another trade under a page or a level as a reference drawing: linked to the file, kept as an embedded copy, placed by the drawing's origin at the page's scale	Başka bir disiplinin DXF veya DWG çizimini referans çizimi olarak bir sayfanın veya seviyenin altına koyar: dosyaya bağlı, gömülü kopya olarak saklanır, çizimin kökenine göre sayfanın ölçeğinde yerleştirilir
 Puts the project, an export, a connector export or a local file into the vault; a file of the same name in the folder gets a new version (checked out and in), otherwise the file is added	Projeyi, bir dışa aktarımı, bir bağlayıcı dışa aktarımını veya yerel bir dosyayı kasaya koyar; klasörde aynı adlı bir dosya varsa yeni bir sürüm alır (kullanıma alınıp iade edilir), aksi halde dosya eklenir
 Reader, Manufacturer, Editor or Admin	Reader, Manufacturer, Editor veya Admin
@@ -245,11 +236,9 @@ Reads a file of another system (CSV, JSON, a KiCad netlist or a FreeCAD document
 Reads the linked files of reference drawings again: their drawing is replaced, the placement and the layers switched stay	Referans çizimlerinin ilişkilendirilmiş dosyalarını yeniden okur: çizimleri değiştirilir, yerleşim ve değiştirilen katmanlar kalır
 Reads the project files and archives of a folder (and its subfolders) into the project database	Bir klasörün (ve alt klasörlerinin) proje dosyalarını ve arşivlerini proje veritabanına okur
 Reads translations from CSV: first column the source line, one column per language code	Çevirileri CSV'den okur: ilk sütun kaynak satır, dil kodu başına bir sütun
-Redoes the last undone change	Son geri alınan değişikliği yineler
 Reference drawing: its id, or its name if no other has it (default: all)	Referans çizimi: kimliği veya başka hiçbirinde yoksa adı (varsayılan: tümü)
 Remove history entries older than this many days; the newest entry of a part stays (default: the setting of the server)	Bu kadar günden eski geçmiş kayıtlarını kaldır; bir parçanın en yeni kaydı kalır (varsayılan: sunucunun ayarı)
 Remove the grants of the user or group (only of this role and scope, if given)	Kullanıcının veya grubun yetki atamalarını kaldır (belirtilmişse yalnızca bu rol ve kapsama ait olanları)
-Remove the parts assigned so far	Şimdiye kadar atanan parçaları kaldır
 Removes a file from a part on the parts server	Parça sunucusundaki bir parçadan dosyayı kaldırır
 Removes a macro, or one of its further variants, from a macro library file	Bir makroyu veya ek varyantlarından birini bir makro kütüphanesi dosyasından kaldırır
 Removes the sign-in with Cloudflare Access saved for the parts server	Parça sunucusu için kaydedilen Cloudflare Access oturumunu kaldırır
@@ -280,11 +269,9 @@ Sets a setting for every project on this computer: in the settings file of the u
 Sets the parts server (URL and access token, or user and password) and shows its state	Parça sunucusunu ayarlar (URL ve erişim belirteci ya da kullanıcı ve parola) ve durumunu gösterir
 Settings scheme file (JSON)	Ayar şeması dosyası (JSON)
 Shows a file of a project folder or split project with the name of every object ID after it (device and cable tag, page name, wire number, structure identifier)	Bir proje klasörünün veya bölünmüş projenin dosyasını her nesne kimliğinin ardından adıyla gösterir (cihaz ve kablo etiketi, sayfa adı, tel numarası, yapı tanımlayıcısı)
-Shows a table (devices, connections, terminals, cables, plugs, PLC, pages or parts) with its rows; the key of a row is used to change it	Bir tabloyu (cihazlar, bağlantılar, klemensler, kablolar, fişler, PLC, sayfalar veya parçalar) satırlarıyla gösterir; bir satırın anahtarı onu değiştirmek için kullanılır
 Shows the changes of a part on the parts server, or the part as of one change	Parça sunucusundaki bir parçanın değişikliklerini veya parçayı bir değişiklik anındaki haliyle gösterir
 Shows the favorites of the signed in user, optionally adding or removing a part	Oturum açmış kullanıcının sık kullanılanlarını gösterir, isteğe bağlı olarak bir parça ekler veya kaldırır
 Shows the manifest of a project archive	Bir proje arşivinin manifestosunu gösterir
-Shows the project properties, file, number of pages and devices and the check result	Proje özelliklerini, dosyayı, sayfa ve cihaz sayısını ve kontrol sonucunu gösterir
 Shows the roles, grants and directories of the parts server, optionally setting the role of anonymous requests (administrators only)	Parça sunucusunun rollerini, yetki atamalarını ve dizin hizmetlerini gösterir, isteğe bağlı olarak anonim isteklerin rolünü ayarlar (yalnızca yöneticiler)
 Shows whether users may register themselves on the parts server (as readers), optionally opening or closing the registration (administrators only)	Kullanıcıların parça sunucusuna kendilerinin kayıt olup olamayacağını (okuyucu olarak) gösterir, isteğe bağlı olarak kaydı açar veya kapatır (yalnızca yöneticiler)
 Sign in in the web browser: {}	Web tarayıcısında oturum açın: {}
@@ -321,22 +308,17 @@ The state of the running simulation: devices with voltage, current and power, po
 The value; empty removes the value of the level	Değer; boş bırakılırsa düzeyin değeri kaldırılır
 This command needs a project: --project <file>	Bu komut bir proje gerektirir: --project <dosya>
 This computer keeps no record of its working copies	Bu bilgisayar çalışma kopyalarının kaydını tutmuyor
-Title block of the project (list_title_blocks)	Projenin antedi (list_title_blocks)
-Top edge in mm from the top of the title block area	Antet alanının üstünden mm cinsinden üst kenar
 Trims the history of all parts on the parts server, removes the files nothing uses any more and compacts the database (administrators only)	Parça sunucusundaki tüm parçaların geçmişini kısaltır, artık kullanılmayan dosyaları kaldırır ve veritabanını sıkıştırır (yalnızca yöneticiler)
-Undoes the last change	Son değişikliği geri alır
 Unknown command: {}. Run openecraft-cli help for a list.	Bilinmeyen komut: {}. Liste için openecraft-cli help komutunu çalıştırın.
 Unknown example {}: see list_examples	Bilinmeyen örnek {}: bkz. list_examples
 Unknown format {}: give oec, oecp or oecz	Bilinmeyen biçim {}: oec, oecp veya oecz verin
 Unknown letter code scheme: {}	Bilinmeyen harf kodu düzeni: {}
-Unknown part {} (parts server: {})	Bilinmeyen parça {} (parça sunucusu: {})
 Unknown plugin: {}	Bilinmeyen eklenti: {}
 Unknown structure template: {}	Bilinmeyen yapı şablonu: {}
 Unknown template {}: give a built-in one ({}) or a project file	Bilinmeyen şablon {}: yerleşik bir şablon ({}) veya bir proje dosyası belirtin
 Unknown {}: {} (possible: {})	Bilinmeyen {}: {} (olası: {})
 Upgrade a project of an older file format to the current one; the original is kept as <file>.format<N>.bak	Eski dosya biçimindeki bir projeyi güncel biçime yükselt; orijinal <file>.format<N>.bak olarak korunur
 Usage: openecraft-cli [--project <file>] [--server <url>] [--token <token>] [--lang <code>] [--plugins <folder>] <command> [--<parameter> <value>]…\n\nopenecraft-cli mcp        runs a Model Context Protocol server on stdin / stdout\nopenecraft-cli <command> --help   shows the parameters of a command\n\nCommands:\n	Kullanım: openecraft-cli [--project <dosya>] [--server <url>] [--token <belirteç>] [--lang <kod>] [--plugins <klasör>] <komut> [--<parametre> <değer>]…\n\nopenecraft-cli mcp        stdin / stdout üzerinde bir Model Context Protocol sunucusu çalıştırır\nopenecraft-cli <komut> --help   bir komutun parametrelerini gösterir\n\nKomutlar:\n
-User defined properties (name: value; an empty value removes it)	Kullanıcı tanımlı özellikler (ad: değer; boş değer özelliği kaldırır)
 User name to sign in with	Oturum açmak için kullanıcı adı
 User or group name (wildcards; directory groups as directory:group)	Kullanıcı veya grup adı (joker karakterler; dizin hizmeti grupları dizin:grup olarak)
 Values of the parameters (name: value); the others keep their default	Parametrelerin değerleri (ad: değer); diğerleri varsayılan değerlerini korur
@@ -349,7 +331,6 @@ What to write: oec (project file), oecp (split project in a folder of its own) o
 What to write: oec (project file), oecproj (project folder in a folder of its own), oecp (split project in a folder of its own) or oecz (archive); default: by the extension of the output	Ne yazılacağı: oec (proje dosyası), oecproj (kendi klasöründe proje klasörü), oecp (kendi klasöründe bölünmüş proje) veya oecz (arşiv); varsayılan: çıktının uzantısına göre
 Who creates the project (Created by)	Projeyi kimin oluşturduğu (Oluşturan)
 Works out the values of a project template for the given parameters (rated current, setting ranges, parts) without starting a project	Bir proje başlatmadan, verilen parametreler için bir proje şablonunun değerlerini (anma akımı, ayar aralıkları, parçalar) hesaplar
-Write the table as CSV to this file	Tabloyu CSV olarak bu dosyaya yaz
 Writes nothing: lists the files that are not in the canonical form and fails if there are any	Hiçbir şey yazmaz: kanonik biçimde olmayan dosyaları listeler ve varsa başarısız olur
 Writes the check scheme of the project (checks switched off, message levels) to a file	Projenin kontrol şemasını (kapatılan kontroller, mesaj seviyeleri) bir dosyaya yazar
 Writes the embedded file of a document page	Bir belge sayfasının gömülü dosyasını yazar

@@ -61,6 +61,9 @@ pub struct Session {
     history: Option<History>,
     /// The query databases of the analysis: a tool takes what the edits since the last one did not change.
     queries: QueryDb,
+    /// The analyses built ([`Session::analysis`], [`Session::checked`]): the tests count them.
+    #[cfg(test)]
+    pub analyses: u64,
     /// The file the project was read from when opening converted it from an older format:
     /// it is written over only with consent, after a backup of it (D-R5).
     older: Option<Older>,
@@ -109,6 +112,8 @@ impl Session {
             rows_checked: false,
             history: None,
             queries: QueryDb::default(),
+            #[cfg(test)]
+            analyses: 0,
             older: None,
             changed: Vec::new(),
             warnings: Vec::new(),
@@ -131,12 +136,20 @@ impl Session {
     /// The analysis of the open project with the reports of the plugins, built on the
     /// query databases of the session like the editor's (no checks: [`Session::checked`]).
     pub fn analysis(&mut self) -> Result<Analysis, String> {
+        #[cfg(test)]
+        {
+            self.analyses += 1;
+        }
         let prj = self.project.as_ref().ok_or_else(no_project)?;
         Ok(openecraft_session::session::analyse(prj, &mut self.queries, None, self.plugins.reports().cloned(), |_, _, _| Vec::new(), &|_| {}))
     }
 
     /// Like [`Session::analysis`], with the issues of the checks of the plugins.
     pub fn checked(&mut self) -> Result<Analysis, String> {
+        #[cfg(test)]
+        {
+            self.analyses += 1;
+        }
         let prj = self.project.as_ref().ok_or_else(no_project)?;
         let plugins = &self.plugins;
         Ok(openecraft_session::session::analyse(prj, &mut self.queries, None, plugins.reports().cloned(), |p, a, q| plugins.check_in(q, p, a), &|_| {}))
@@ -243,6 +256,7 @@ impl Session {
     /// Opens a project file or archive for `--project`: one of an older file format is
     /// read, but not written ([`Upgrade::Convert`]).
     pub fn open(&mut self, path: &str) -> Result<Conversion, String> {
+        log::debug!("open {path}");
         self.open_as(path, Upgrade::Convert)
     }
 
@@ -606,6 +620,24 @@ impl Session {
         Ok(value)
     }
 
+    /// Runs the commands of `batch` as one transaction of the history (see [`Plugins::run_batch`]): one undo step, a
+    /// failure of any of them changes nothing and names it. Report blocks that follow the project get their pages once,
+    /// after the last command, in the same undo step.
+    pub fn run_batch(&mut self, batch: &openecraft_api::Batch) -> Result<Vec<serde_json::Value>, String> {
+        let sync_ids = self.is_folder();
+        let (Some(prj), Some(h)) = (&mut self.project, &mut self.history) else { return Err(no_project()) };
+        let before = h.state();
+        let (values, _) = self.plugins.run_batch(batch, h, prj, self.origin, sync_ids, false)?;
+        let after = self.history.as_ref().map(History::state);
+        if let Err(e) = self.follow_report_blocks() {
+            self.warnings.push(e);
+        }
+        if let Some(h) = self.history.as_mut().filter(|h| after != Some(before) && Some(h.state()) != after) {
+            h.join_last();
+        }
+        Ok(values)
+    }
+
     /// Report blocks that follow the project get pages for the rows added or removed: a step of their own, which
     /// [`Session::run_command`] joins to the command's.
     fn follow_report_blocks(&mut self) -> Result<(), String> {
@@ -613,7 +645,12 @@ impl Session {
             return Ok(());
         }
         let an = self.analysis()?;
+        // Read first: the project is copied and compared only when a block gets pages, not after every command.
+        if !openecraft_core::report_blocks::outdated(self.project()?, &an) {
+            return Ok(());
+        }
         self.edit_typed("follow_report_blocks", |prj| {
+            engine::stats::cloned_project();
             let mut next = prj.clone();
             openecraft_core::report_blocks::follow(&mut next, &an);
             Ok((next, ()))

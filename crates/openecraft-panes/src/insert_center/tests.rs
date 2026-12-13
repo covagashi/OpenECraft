@@ -310,7 +310,7 @@ fn unplaced_results_are_reused_and_invalidated_by_edits_undo_replacement_and_cat
     let allocation = cache.entries.as_ptr();
     assert_eq!(cache.get(&prj, &db, history.rev).as_ptr(), allocation);
     prj.potentials.push(PotentialDef { name: "+48V".into(), ..Default::default() });
-    history.track(&prj, true);
+    commit(&mut history, &prj);
     assert!(cache.get(&prj, &db, history.rev).iter().any(|u| u.label == "+48V"));
     history.undo(&mut prj);
     assert_eq!(cache.get(&prj, &db, history.rev), original);
@@ -322,7 +322,7 @@ fn unplaced_results_are_reused_and_invalidated_by_edits_undo_replacement_and_cat
         parts: vec![openecraft_core::parts::PartRef { number: "catalog-relay".into(), ..Default::default() }],
         ..Default::default()
     });
-    history.track(&prj, true);
+    commit(&mut history, &prj);
     assert!(!cache.get(&prj, &db, history.rev).iter().any(|u| u.tag == "-K99"));
     db.parts.push(openecraft_core::parts::Part {
         number: "catalog-relay".into(),
@@ -490,4 +490,10 @@ fn favorites_step_over_the_shown_ones_and_the_hidden_ones_keep_their_place() {
     assert!(ic.move_favorite(&key, before.as_deref()));
     assert_eq!(shown(&ic), ["symbol:A", "symbol:B"]);
     assert!(ic.favorites.contains(&"symbol:X".to_string()));
+}
+
+/// Makes what `prj` changed since the committed project one step of `h`, as the typed ops of the change.
+fn commit(h: &mut openecraft_core::history::History, prj: &Project) -> bool {
+    let ops = openecraft_core::engine::diff(h.committed(), prj).into_iter().map(openecraft_core::engine::Op::Typed).collect();
+    h.track_ops(prj, ops, "")
 }
