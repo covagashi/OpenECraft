@@ -689,3 +689,35 @@ fn the_statistics_run_through_a_context_and_change_nothing() {
     assert_eq!(keys.len(), 8, "{keys:?}");
     assert_eq!((out["pages"].as_u64(), out["errors"].as_u64()), (Some(prj.pages.len() as u64), Some(0)));
 }
+
+#[test]
+fn bring_to_front_and_send_to_back_order_the_placements_and_keep_their_order() {
+    let p = Plugins::new(Vec::<String>::new());
+    let mut prj = demo_project();
+    let page = prj.pages.iter().position(|pg| pg.symbols.len() >= 3).unwrap();
+    let name = openecraft_core::structure::page_full_name(&prj.pages[page]);
+    let ids = |prj: &openecraft_core::model::Project| prj.pages[page].symbols.iter().map(|s| s.id).collect::<Vec<u64>>();
+    let report = |prj: &mut openecraft_core::model::Project| {
+        let tool = crate::output::find("report").unwrap();
+        let a = serde_json::json!({ "kind": "device_list" });
+        (tool.run)(&p, Some(prj), &Args(a.as_object().unwrap()), &mut crate::output::NoFiles).unwrap()
+    };
+    let messages = |prj: &openecraft_core::model::Project| {
+        let mut m: Vec<String> = p.check(prj, &Analysis::build(prj)).into_iter().map(|i| i.message()).collect();
+        m.sort();
+        m
+    };
+    let (first, last) = (ids(&prj)[0], *ids(&prj).last().unwrap());
+    let (devices, issues) = (report(&mut prj), messages(&prj));
+    let run = |prj: &mut openecraft_core::model::Project, cmd: &str, id: u64| p.run(p.command(cmd).unwrap(), prj, serde_json::json!({ "page": name, "ids": [id] }).as_object().unwrap());
+    assert_eq!(run(&mut prj, "bring_to_front", first).unwrap()["moved"], 1);
+    assert_eq!(ids(&prj).last(), Some(&first));
+    assert_eq!(run(&mut prj, "bring_to_front", first).unwrap()["moved"], 0, "already in front");
+    assert_eq!(run(&mut prj, "send_to_back", last).unwrap()["moved"], 1);
+    assert_eq!(ids(&prj).first(), Some(&last));
+    assert!(run(&mut prj, "send_to_back", 999_999).is_err(), "no such item");
+    assert_eq!(p.command("bring_to_front").map(|c| c.effect), Some(Effect::Change));
+    let saved = openecraft_core::model::Project::from_json(&prj.to_json()).unwrap();
+    assert_eq!(ids(&saved), ids(&prj), "the order is saved");
+    assert_eq!((report(&mut prj), messages(&prj)), (devices, issues), "the order of drawing changes no report and no check");
+}

@@ -399,6 +399,7 @@ NO contact	a接点
 Name	名前
 Name (default: the name of the file)	名前（既定：ファイル名）
 Name of the block	ブロックの名前
+Name of the copy	コピーの名前
 Name of the plot, e.g. the cadastral parcel	敷地の名前（例：地番）
 Name of the point, e.g. a survey point	点の名前（例：測量点）
 Name of the scheme	スキームの名前
@@ -463,6 +464,7 @@ No title block named {}	{} という名前の表題欄はありません
 No title block of the project named {}	プロジェクトに {} という名前の表題欄はありません
 No user defined property {}	ユーザー定義プロパティ {} がありません
 No wire with id {}	ID {} の電線はありません
+No workspace named {}	{} という名前のワークスペースはありません
 Nominal size	呼び径
 None	なし
 Not OK	NG
@@ -830,6 +832,7 @@ To check	要確認
 Tools	工具
 Top	上
 Total	合計
+Total weight	総重量
 Transformer	変圧器
 Tutorial	チュートリアル
 Type	タイプ

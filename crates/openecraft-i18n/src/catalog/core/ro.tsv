@@ -294,6 +294,7 @@ Circuit breaker 3-pole QF (GB)	Întrerupător automat tripolar QF (GB)
 Circuit breaker 3-pole QF (GOST)	Întrerupător automat tripolar QF (GOST)
 Circuit breaker 3-pole, thermal-magnetic	Întrerupător automat tripolar, termomagnetic
 Circuit breaker 4-pole	Întrerupător automat tetrapolar
+Circuit breaker 4-pole, thermal-magnetic	Întrerupător automat tetrapolar, termomagnetic
 Circuit breakers, fuses, disconnectors and overload relays	Întrerupătoare automate, siguranțe, separatoare și relee de suprasarcină
 Circuit diagrams	Scheme electrice
 Circuits, protective devices, switches and terminals labelled	Circuite, dispozitive de protecție, întrerupătoare și borne marcate
@@ -522,6 +523,8 @@ Disconnector 3-pole DS (JIS)	Separator tripolar DS (JIS)
 Disconnector 3-pole QS (GB)	Separator tripolar QS (GB)
 Disconnector 3-pole QS (GOST)	Separator tripolar QS (GOST)
 Disconnector 3-pole, lockable	Separator tripolar, blocabil
+Disconnector 4-pole	Separator tetrapolar
+Disconnector 4-pole, lockable	Separator tetrapolar, blocabil
 Displacement	Cilindree
 Distribution board	Tablou de distribuție
 Distribution board (IEC 61439)	Tablou de distribuție (IEC 61439)
@@ -686,6 +689,7 @@ Filter fan with outlet filter	Ventilator cu filtru și filtru de evacuare
 Filter rating	Finețe de filtrare
 Fire barriers and protection against thermal effects	Bariere antifoc și protecție împotriva efectelor termice
 Firmware version	Versiune firmware
+First column of the page (continues over the project or the structure)	Prima coloană a paginii (continuă pe proiect sau pe structură)
 First end only	Doar primul capăt
 First floor	Etajul 1
 Fitting	Racord
@@ -993,6 +997,7 @@ LED	LED
 Labeling scheme (default: the scheme selected in the project)	Schemă de marcare (implicit: schema selectată în proiect)
 Lamp voltage	Tensiunea lămpii
 Languages and dictionary	Limbi și dicționar
+Last column of the page	Ultima coloană a paginii
 Last edited by	Ultima editare de
 Last inspection	Ultima inspecție
 Last revision	Ultima revizie
@@ -1073,6 +1078,7 @@ Main switch	Întrerupător principal
 Main switch 1-pole	Întrerupător principal monopolar
 Main switch 2-pole	Întrerupător principal bipolar
 Main switch 3-pole	Separator principal tripolar
+Main switch 4-pole	Separator principal tetrapolar
 Main switchboard	Tablou general
 Mains	Rețea
 Mains and delta contactor	Contactor de rețea și de triunghi
@@ -1302,6 +1308,7 @@ Nothing required	Nimic necesar
 Number of NC contacts	Număr de contacte NÎ
 Number of NO contacts	Număr de contacte ND
 Number of changeover contacts	Număr de contacte comutatoare
+Number of columns of the plot frame	Numărul de coloane al chenarului
 Number of cores	Număr de fire
 Number of devices	Număr de dispozitive
 Number of functions	Număr de funcții
@@ -1310,6 +1317,7 @@ Number of pages	Număr de pagini
 Number of parts	Număr de articole
 Number of phases	Număr de faze
 Number of poles	Număr de poli
+Number of rows of the plot frame	Numărul de rânduri al chenarului
 Number of sheets	Număr de foi
 Number of switch positions	Număr de poziții de comutare
 Number of symbols	Număr de simboluri
@@ -1364,6 +1372,8 @@ Outputs to	Ieșiri către
 Outside	În afară
 Outside of wall {}	Exteriorul peretelui {}
 Outside wall	Perete exterior
+Over the project	În tot proiectul
+Over the structure: {}	După structură: {}
 Overcast sky	Cer înnorat
 Overload aux contact NC	Contact auxiliar de suprasarcină NÎ
 Overload auxiliary contact	Contact auxiliar al releului de suprasarcină
@@ -1455,6 +1465,8 @@ Panel layout in 3D (glTF)	Amplasare în tablou în 3D (glTF)
 Panel layout in 3D for FreeCAD (macro)	Amplasare în tablou în 3D pentru FreeCAD (macro)
 Panel layout settings	Setări amplasare în tablou
 Panel legend	Legendă tablou
+Paper format of the plot frame	Formatul de hârtie al chenarului
+Paper format, orientation and size of the plot frame	Formatul de hârtie, orientarea și dimensiunea chenarului
 Paper size	Format hârtie
 Parallel to the roof on roof hooks	Paralel cu acoperișul pe cârlige de acoperiș
 Parking garage	Parcare, garaj subteran
@@ -1505,6 +1517,7 @@ Plant structure after IEC 81346 (functions and locations), page sections, single
 Plastic	Plastic
 Plastic enclosure	Carcasă din plastic
 Plate {}	Placă {}
+Plot frame of the page	Chenarul paginii
 Plot frame {} comes from standard {}, further down the list than {}	Chenarul {} provine din standardul {}, mai jos în listă decât {}
 Plug connectors with their parts: a sensor on M12 and a valve on M8, a fan and its thermostat on GX16 and GX12 aviation connectors, a buzzer on a D-sub 9 and an operator panel on a ribbon cable between two IDC sockets; the plugs window shows the pin-out of each plug on its mating faces with the wire and core colours.	Conectori cu piesele lor: un senzor pe M12 și o supapă pe M8, un ventilator și termostatul său pe conectori GX16 și GX12, un buzzer pe un D-sub 9 și un panou de operare pe un cablu panglică între două mufe IDC; fereastra conectorilor arată configurația pinilor fiecărui conector pe fețele de cuplare cu culorile firelor și conductorilor.
 Plug data of {} without pins	Date de conector pentru {} fără pini
@@ -1721,6 +1734,10 @@ Report form	Formular de raport
 Report kind	Tip de raport
 Report pages	Pagini de raport
 Report {} is not available: the plugin that provides it is not loaded	Raportul {} nu este disponibil: pluginul care îl furnizează nu este încărcat
+Residual current circuit breaker 1-pole + N (RCBO)	Întrerupător automat diferențial monopolar + N (RCBO)
+Residual current circuit breaker 2-pole (RCBO)	Întrerupător automat diferențial bipolar (RCBO)
+Residual current circuit breaker 3-pole + N (RCBO)	Întrerupător automat diferențial tripolar + N (RCBO)
+Residual current circuit breaker 4-pole (RCBO)	Întrerupător automat diferențial tetrapolar (RCBO)
 Residual current device	Dispozitiv diferențial rezidual
 Residual current device 1-pole	Dispozitiv diferențial rezidual monopolar
 Residual current device 2-pole	Dispozitiv diferențial rezidual bipolar
@@ -1956,6 +1973,7 @@ Star	Stea
 Star contactor	Contactor de stea
 Star time	Durata în stea
 Start / stop circuit with a relay: coil and contacts form one device with cross references and contact image, terminal strip, wire numbers, terminal diagram and connection list.	Circuit pornire / oprire cu un releu: bobina și contactele formează un aparat cu referințe încrucișate și imaginea contactelor, șir de cleme, numere de fire, schema șirului de cleme și lista conexiunilor.
+Start again on every page	Reîncepe pe fiecare pagină
 Start date	Data de început
 Starting current ratio	Raportul curentului de pornire
 Starting torque	Cuplu de pornire
@@ -2027,10 +2045,16 @@ Switch, 1-pole (installation)	Întrerupător, monopolar (instalații)
 Switch-disconnector (single-line)	Separator de sarcină (monofilar)
 Switch-disconnector 1-pole	Separator de sarcină monopolar
 Switch-disconnector 1-pole, automatic tripping	Separator de sarcină monopolar, declanșare automată
+Switch-disconnector 1-pole, rotary operated	Separator de sarcină monopolar, cu acționare rotativă
 Switch-disconnector 2-pole	Separator de sarcină bipolar
 Switch-disconnector 2-pole, automatic tripping	Separator de sarcină bipolar, declanșare automată
+Switch-disconnector 2-pole, rotary operated	Separator de sarcină bipolar, cu acționare rotativă
 Switch-disconnector 3-pole	Separator de sarcină tripolar
 Switch-disconnector 3-pole, automatic tripping	Separator de sarcină tripolar, declanșare automată
+Switch-disconnector 3-pole, rotary operated	Separator de sarcină tripolar, cu acționare rotativă
+Switch-disconnector 4-pole	Separator de sarcină tetrapolar
+Switch-disconnector 4-pole, automatic tripping	Separator de sarcină tetrapolar, declanșare automată
+Switch-disconnector 4-pole, rotary operated	Separator de sarcină tetrapolar, cu acționare rotativă
 Switches / Sensors	Comutatoare / senzori
 Switches, pushbuttons	Comutatoare, butoane
 Switching frequency	Frecvență de comutare
@@ -2261,7 +2285,6 @@ Tonne	Tonă
 Total length (m)	Lungime totală (m)
 Total length (mm)	Lungime totală (mm)
 Total price	Preț total
-Total weight	Greutate totală
 Touch sensor, 2-wire	Senzor tactil, 2 fire
 Touch sensor, 3-wire	Senzor tactil, 3 fire
 Trade	Domeniu

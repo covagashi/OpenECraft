@@ -43,6 +43,25 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   Projektordners, im Editor die Auswertung und die Zeichnung), folgt einmal, nach dem letzten
   Befehl. Schlägt ein Befehl fehl, wird der ganze Stapel zurückgenommen und der Fehler nennt den
   Schritt, ab 0 gezählt.
+- **Unbeaufsichtigte Läufe:** `run_script` führt dieselben Schritte nacheinander auf mehreren
+  Projekten aus: `--files "a.oec;b.oecproj"` oder `--folder <Ordner>` (mit seinen Unterordnern)
+  wählt sie, `--steps '[{"command": "set_project_info", "args": {"company": "ACME"}}, {"command": "check"}]'`
+  oder `--script <Datei>.json` (eine Liste von Schritten oder ein Objekt mit `steps`) gibt die
+  Schritte an. Ein Schritt kann jeder Befehl und jedes Werkzeug dieser Liste sein, auch
+  `save_project` und `export`; `{project}` in einem Wert ist der Dateiname des Projekts ohne
+  Endung (`"path": "out/{project}.pdf"`). Jedes Projekt wird in einer eigenen Sitzung geöffnet,
+  die Schritte laufen darauf und es wird zurückgeschrieben; `--dry_run` schreibt kein Projekt
+  (auch keinen Projektordner) und lehnt `save_project` ab. Die Antwort hat ein Ergebnis je
+  Projekt (`ok`, die Antworten der Schritte und bei einem Fehler den Fehler, seinen `code` und
+  den `step`, ab 0 gezählt, `write` für das Zurückschreiben, oder keinen, wenn sich das Projekt
+  nicht öffnete) und sein Protokoll, das `--output <Ordner>` auch als `<Projektdatei>.log`
+  schreibt, unter seinem Pfad in `--folder`. Nach einem fehlgeschlagenen Schritt wird das
+  Projekt nicht zurückgeschrieben; was ein Schritt davor selbst schrieb, etwa `save_project`,
+  bleibt. Ein Ordner lässt Archive, versteckte Ordner und die aufbewahrten Originale
+  aktualisierter Projekte (`.bak`) aus. Der Lauf hält beim ersten Projekt an,
+  das fehlschlägt, und führt die übrigen als `skipped` auf, außer mit `--on_error continue`.
+  Schlug ein Projekt fehl, endet die Kommandozeile mit dem Exit-Status 1 und schreibt die
+  Antwort nach einer Zeile, die die Fehlschläge zählt, auf stderr.
 - **Ältere Dateiformate:** Ein Projekt eines älteren Dateiformats öffnet sich und wird
   gelesen wie jedes andere, im Speicher konvertiert; nichts wird geschrieben. Überschrieben
   wird es nur mit Zustimmung: `open_project --upgrade` oder `save_project --upgrade`, das
@@ -108,6 +127,20 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   Projekt geöffnet, und `set_setting` lehnt sie ab); weitere des Einstellungsdialogs
   sollen folgen. Im Browser zählen nur
   Programmvorgabe und Projekt.
+- **Arbeitsbereiche**: Die gespeicherten Arbeitsbereiche des Editors kommen mit
+  *Ansicht › Arbeitsbereiche › Arbeitsbereiche exportieren…* in eine Datei und auf einem
+  anderen Computer mit *Arbeitsbereiche importieren…* zurück (ein vergebener Name erhält
+  eine Nummer). Die Kommandozeile arbeitet ohne Projekt auf einer solchen Datei:
+  `list_workspaces --path ws.json` listet sie mit ihrem eingebauten Arbeitsbereich und
+  ihrer Beschreibung, `workspace_save --path ws.json --name PLC --builtin panel
+  --description "PLC work"` speichert einen Arbeitsbereich in der Anordnung eines
+  eingebauten (auch über einen der Datei, dessen Beschreibung bleibt), `copy_workspace`,
+  `delete_workspace`, `import_workspaces --workspaces other.json --conflict refuse|rename` und
+  `export_workspaces --output out.json --names "PLC, Review"` kopieren, entfernen, führen
+  zusammen und wählen aus, und `workspace_open --path ws.json --name PLC` übergibt einen
+  dem Editor dieses Computers, der ihn beim nächsten Start öffnet und als gespeicherten
+  Arbeitsbereich behält. Im Editor sind `workspace_open` und `workspace_save` auch
+  Befehle der Kommandozeile in der Statusleiste.
 - **Elementnummern**: Jedes mitgelieferte Bibliothekselement hat eine Nummer nach dem
   Nummerierungsschema seiner Art (Gewerk, Bereich, Kategorie, Gruppe, Anschlusspunkte, Definition,
   Symbol und Variante bei einem Symbol, `1.10.20.10.2.0.1.A` für den Schließer).
@@ -515,7 +548,13 @@ Projekts, hier und seinem eingebauten *KI-Assistenten*, auch `undo` und `redo` d
 des Agenten in der Historie des Editors (nie über einen Schritt des Benutzers oder eine noch offene
 Bearbeitung hinweg), `assign_part` (Artikel des Projekts
 und des eingebauten Katalogs), `table_get`, `project_info`, `set_project_info` und
-`add_title_block_image` und `batch`, ein Rückgängig-Schritt des Agenten, der wartet, bis die Befehle darin erlaubt sind; er liest und schreibt für den Agenten keine Dateien. Die Werkzeuge, die
+`add_title_block_image` und `batch`, ein Rückgängig-Schritt des Agenten, der wartet, bis die Befehle darin erlaubt sind; er liest und schreibt für den Agenten keine Dateien. Er steuert auch den
+Editor: `open_page` öffnet eine Seite nach Name, nach Gerät (die Seite seiner Hauptfunktion) oder
+nach Position, `set_selection` wählt Elemente oder die Funktionen eines Geräts darauf statt der Auswahl aus (nichts: keine),
+`get_selection` und `show_items` sagen und zeigen, was der Benutzer ansieht, und `preview` zeichnet
+die Seite als SVG mit den Optionen `black_white`, `centre_view` (um die Auswahl),
+`invisible_objects` (Ebenen, die nicht gedruckt werden) und `cross_references` (`false` lässt sie
+weg); der Server an einer Projektdatei bietet `preview` auch, mit `page`. Die Werkzeuge, die
 er dem Server an einer Projektdatei überlässt (`new_project`, `open_project`, `save_project`, die
 Werkzeuge `parts_…` und `vault_…` und die, die Dateien lesen), nennen `find_tools` und
 `describe_tool` mit dem Grund: Das Projekt wird im Editor geöffnet und gespeichert. `mcp --attach` gibt die Nachrichten eines Agenten, der ein

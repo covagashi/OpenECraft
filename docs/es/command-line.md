@@ -41,6 +41,25 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   y lo que sigue a un cambio (las páginas de informe que siguen al proyecto, los archivos de una
   carpeta de proyecto, en el editor el análisis y el dibujo) sigue una vez, tras el último comando.
   Si un comando falla, se revierte todo el lote y el error indica el paso, contado desde 0.
+- **Ejecuciones sin supervisión:** `run_script` ejecuta los mismos pasos en varios proyectos
+  uno tras otro: `--files "a.oec;b.oecproj"` o `--folder <carpeta>` (con sus subcarpetas) los
+  elige, `--steps '[{"command": "set_project_info", "args": {"company": "ACME"}}, {"command": "check"}]'`
+  o `--script <archivo>.json` (una lista de pasos, o un objeto con `steps`) da los pasos. Un
+  paso puede ser cualquier comando o herramienta de esta lista, también `save_project` y
+  `export`; `{project}` en un valor es el nombre de archivo del proyecto sin su extensión
+  (`"path": "out/{project}.pdf"`). Cada proyecto se abre en una sesión propia, los pasos se
+  ejecutan en él y se vuelve a escribir; `--dry_run` no escribe ningún proyecto (tampoco una
+  carpeta de proyecto) y rechaza `save_project`. La respuesta tiene un resultado por proyecto
+  (`ok`, las respuestas de los pasos y, en caso de fallo, el error, su `code` y el `step`,
+  contado desde 0, `write` para la escritura del proyecto, o ninguno si el proyecto no se abrió)
+  y su registro, que `--output <carpeta>` también escribe como `<archivo de proyecto>.log`, bajo
+  su ruta en `--folder`. Tras un paso que falla el proyecto no se vuelve a escribir; lo que un
+  paso anterior escribió por sí mismo, como `save_project`, se queda. Una carpeta omite los
+  archivos comprimidos, las carpetas ocultas y los originales conservados de proyectos
+  actualizados (`.bak`). La ejecución se detiene en el primer proyecto que falla y lista los
+  demás como `skipped`, salvo con `--on_error continue`. Si un proyecto falló, la línea de
+  comandos termina con el código de salida 1 y escribe la respuesta, tras una línea que cuenta
+  los fallos, en stderr.
 - **Formatos de archivo anteriores:** un proyecto de un formato de archivo anterior se
   abre y se lee como cualquier otro, convertido en memoria; no se escribe nada. Solo se
   sobrescribe con consentimiento: `open_project --upgrade`, o `save_project --upgrade`,
@@ -108,6 +127,20 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   abierto, y `set_setting` los rechaza); otros del cuadro de ajustes
   seguirán. En el navegador solo cuentan el valor predeterminado del programa y
   el proyecto.
+- **Espacios de trabajo**: los espacios de trabajo guardados del editor van a un archivo
+  con *Ver › Espacios de trabajo › Exportar espacios de trabajo…* y vuelven en otro
+  equipo con *Importar espacios de trabajo…* (un nombre en uso recibe un número). La
+  línea de comandos trabaja sobre un archivo así sin proyecto: `list_workspaces --path
+  ws.json` los lista con su espacio de trabajo integrado y su descripción,
+  `workspace_save --path ws.json --name PLC --builtin panel --description "PLC work"`
+  guarda un espacio de trabajo con la disposición de uno integrado (también sobre uno
+  del archivo, cuya descripción se conserva), `copy_workspace`, `delete_workspace`,
+  `import_workspaces --workspaces other.json --conflict refuse|rename` y `export_workspaces
+  --output out.json --names "PLC, Review"` los copian, quitan, combinan y eligen, y
+  `workspace_open --path ws.json --name PLC` entrega uno al editor de este equipo, que lo
+  abre en su próximo inicio y lo conserva como espacio de trabajo guardado. En el
+  editor, `workspace_open` y `workspace_save` también son comandos de la línea de
+  comandos de la barra de estado.
 - **Números de elemento**: cada elemento de biblioteca suministrado tiene un número según
   el esquema de numeración de su tipo (disciplina, zona, categoría, grupo, puntos de conexión,
   definición, símbolo y variante en un símbolo, `1.10.20.10.2.0.1.A` para el contacto
@@ -505,7 +538,13 @@ herramientas del proyecto, aquí y a su *Asistente de IA* integrado, también `u
 propios pasos del agente en el historial del editor (nunca por encima de un paso del usuario o de una
 edición aún abierta), `assign_part` (artículos
 del proyecto y del catálogo integrado), `table_get`, `project_info`, `set_project_info` y
-`add_title_block_image` y `batch`, un paso de deshacer del agente que espera hasta que se permitan los comandos que contiene; no lee ni escribe archivos para el agente. Las herramientas que deja al
+`add_title_block_image` y `batch`, un paso de deshacer del agente que espera hasta que se permitan los comandos que contiene; no lee ni escribe archivos para el agente. También dirige el editor:
+`open_page` abre una página por nombre, por equipo (la página de su función principal) o por
+posición, `set_selection` selecciona elementos o las funciones de un equipo en ella en lugar de la selección (nada: ninguno),
+`get_selection` y `show_items` dicen y muestran lo que mira el usuario, y `preview` dibuja la
+página como SVG con las opciones `black_white`, `centre_view` (alrededor de la selección),
+`invisible_objects` (capas que no se imprimen) y `cross_references` (`false` las omite); el
+servidor sobre un archivo de proyecto también ofrece `preview`, con `page`. Las herramientas que deja al
 servidor sobre un archivo de proyecto (`new_project`, `open_project`, `save_project`, las
 herramientas `parts_…` y `vault_…` y las que leen archivos) las nombran `find_tools` y
 `describe_tool` con el motivo: el proyecto se abre y se guarda en el editor.

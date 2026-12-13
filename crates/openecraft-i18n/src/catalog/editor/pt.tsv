@@ -174,6 +174,7 @@ Adds new parts and updates existing ones in the local parts database	Adiciona no
 Adds parts that only exist in the project to the database	Adiciona ao banco de dados as peças que existem apenas no projeto
 Adds the identifiers used on pages and in device tags	Adiciona os identificadores usados nas páginas e nos identificadores de dispositivo
 Adds the project files and archives of a folder and its subfolders	Adiciona os arquivos de projeto e arquivos compactados de uma pasta e de suas subpastas
+Adds the workspaces of a file exported on this or another computer; a name in use gets a number	Adiciona os espaços de trabalho de um arquivo exportado neste ou em outro computador; um nome em uso recebe um número
 Adds up the prices per currency in the total row below the last row of the report	Soma os preços por moeda na linha de total abaixo da última linha do relatório
 Adds user defined properties, function definitions and schemes of a property library file	Adiciona propriedades definidas pelo usuário, definições de função e esquemas de um arquivo de biblioteca de propriedades
 Affected pages ({})	Páginas afetadas ({})
@@ -348,6 +349,7 @@ Boundary	Limite
 Boxes	Caixas
 Breaking capacity against the short-circuit current at each protective device of the mains, disconnection at the lowest fault current at the end of its circuit, short-circuit withstand of the cables and selectivity with the device upstream.	Capacidade de interrupção em relação à corrente de curto-circuito em cada dispositivo de proteção da rede, seccionamento com a menor corrente de falta no fim de seu circuito, suportabilidade a curto-circuito dos cabos e seletividade com o dispositivo a montante.
 Bridge: four wires; the connection comes in at one side and goes to the three others, the opposite side first	Ponte: quatro fios; a conexão entra por um lado e vai para os outros três, primeiro para o lado oposto
+Bring to front	Trazer para a frente
 Brings the windows of the panes onto the monitor of the main window (after a monitor was disconnected)	Traz as janelas dos painéis para o monitor da janela principal (depois de um monitor ser desligado)
 Build {}	Compilação {}
 Building {} added with a level at ground level	Edifício {} adicionado com um piso ao nível do solo
@@ -546,6 +548,7 @@ Colours	Cores
 Column	Coluna
 Column / row strips	Faixas de colunas / linhas
 Column labels	Rótulos de colunas
+Column numbering	Numeração das colunas
 Column {}  Row {}	Coluna {}  Linha {}
 Columns	Colunas
 Columns / rows	Colunas / linhas
@@ -613,6 +616,7 @@ Copies	Cópias
 Copies function texts between both representations where one is empty	Copia textos de função entre as duas representações onde uma está vazia
 Copies in rows and columns	Cópias em linhas e colunas
 Copies the report pages as fixed pages into another project file; pages output from this project before are replaced	Copia as páginas de relatório como páginas fixas para outro arquivo de projeto; as páginas emitidas anteriormente a partir deste projeto são substituídas
+Copies the saved workspaces, describes them, exports them one by one or puts a built-in workspace in their place	Copia os espaços de trabalho salvos, descreve-os, exporta-os um a um ou coloca um espaço de trabalho integrado no lugar deles
 Copies the selected projects into a folder, each stored as its original	Copia os projetos selecionados para uma pasta, cada um armazenado como o seu original
 Copies the selection of the page, or the current page without one, into another open project with new ids, drawn in that project's standard; the selection goes onto the page shown in the other project's window (a schematic, overview or graphics page), where it was on its own page; a page can also be dragged from the page list onto the window of the other project. Needs a second project in a window of its own (View › Windows › Open project in new window…)	Copia a seleção da página, ou sem seleção a página atual, para outro projeto aberto com novos IDs, desenhada no padrão desse projeto; a seleção vai para a página exibida na janela do outro projeto (uma página de esquema elétrico, visão geral ou gráficos), no mesmo lugar em que estava em sua página; uma página também pode ser arrastada da lista de páginas para a janela do outro projeto. Requer um segundo projeto em uma janela própria (Exibir › Janelas › Abrir projeto em nova janela…)
 Copies the selection several times; devices get new tags, terminals new numbers.	Copia a seleção várias vezes; os dispositivos recebem novos identificadores, os bornes, novos números.
@@ -626,6 +630,7 @@ Copy of	Cópia de
 Copy project	Copiar projeto
 Copy project…	Copiar projeto…
 Copy selected…	Copiar selecionados…
+Copy this workspace	Copiar este espaço de trabalho
 Copy to project	Copiar para projeto
 Copying failed: {}	Falha ao copiar: {}
 Copy…	Copiar…
@@ -634,6 +639,8 @@ Core labels placed by hand	Rótulos das veias posicionados manualmente
 Cores 1, 2, 3 … for the wires crossed, plus GNYE	Veias 1, 2, 3 … para os fios cruzados, mais GNYE
 Corner: two wires at a right angle; with Auto-connect on, connection points facing its arms are wired to it	Canto: dois fios em ângulo reto; com a autoconexão ativa, os pontos de conexão voltados para os seus braços são ligados a ele
 Correct the element in its field, or switch to the Text tab to drop it.	Corrija o elemento no seu campo ou mude para a guia Texto para descartá-lo.
+Counted as 0 kg, no part: {}	Contados como 0 kg, sem peça: {}
+Counted as 0 kg, no weight: {}	Contadas como 0 kg, sem peso: {}
 Counter-clockwise, e.g. 90 for texts running upwards	Sentido anti-horário, p. ex. 90 para textos que sobem
 Cover sheet, overview, graphics, report, mounting layout or a page template	Capa, visão geral, gráfico, relatório, layout de montagem ou um modelo de página
 Covers	Cobre
@@ -887,6 +894,8 @@ Drawing area {} x {} mm, column width {} mm	Área de desenho {} x {} mm, largura
 Drawing as new page	Desenho como nova página
 Drawn as a connection dot; the routing stays	Desenhada como ponto de conexão; o encaminhamento permanece
 Drawn form	Formulário desenhado
+Draws the selected symbols, texts, pictures and shapes over the others of their kind	Desenha os símbolos, textos, imagens e formas selecionados sobre os outros do mesmo tipo
+Draws the selected symbols, texts, pictures and shapes under the others of their kind	Desenha os símbolos, textos, imagens e formas selecionados sob os outros do mesmo tipo
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	Desenha a régua com seus bornes e pontes, os cabos com suas veias, ou as barras de cobre para a oficina, em vez de uma tabela; as colunas do formulário não são usadas
 Draws the symbol larger or smaller; its texts keep their size and connected wires follow	Desenha o símbolo maior ou menor; seus textos mantêm o tamanho e os fios conectados acompanham
 Drilling list (CSV)	Lista de furação (CSV)
@@ -948,6 +957,7 @@ Emergency unit	Unidade de emergência
 Enclosure system	Sistema de gabinete
 Enclosure {} added	Gabinete {} adicionado
 Enclosure {} added in room {}	Gabinete {} adicionado na sala {}
+Enclosure {} kg, mounted parts {} kg	Gabinete {} kg, peças montadas {} kg
 Enclosures (+CAB1), devices (-M1) and machine locations (+M1) at the nodes	Gabinetes (+CAB1), dispositivos (-M1) e localizações de máquina (+M1) nos nós
 Enclosures and rooms	Gabinetes e salas
 Enclosures, devices to place and placed devices	Invólucros, dispositivos a posicionar e dispositivos posicionados
@@ -1000,6 +1010,8 @@ Export marking (Excel)…	Exportar marcação (Excel)…
 Export settings…	Exportar configurações…
 Export symbol table (CSV)…	Exportar tabela de símbolos (CSV)…
 Export the messages as CSV	Exportar as mensagens como CSV
+Export this workspace	Exportar este espaço de trabalho
+Export workspaces…	Exportar espaços de trabalho…
 Exported {}	{} exportado
 Exporting {}	Exportando {}
 Export…	Exportar…
@@ -1271,6 +1283,7 @@ Import project of another program…	Importar projeto de outro programa…
 Import settings…	Importar configurações…
 Import symbol library…	Importar biblioteca de símbolos…
 Import symbol table…	Importar tabela de símbolos…
+Import workspaces…	Importar espaços de trabalho…
 Imported	Importado
 Imported {}	{} importado
 Imported {} entries of the property library	{} entradas da biblioteca de propriedades importadas
@@ -1511,6 +1524,8 @@ Makes a year up for the place of the plot of clear, partly cloudy and overcast d
 Makes the current page content of the option	Torna a página atual conteúdo da opção
 Makes the text of the user interface lighter in the dark theme and darker in the light theme	Deixa o texto da interface mais claro no tema escuro e mais escuro no tema claro
 Manage plugins	Gerenciar plug-ins
+Manage workspaces	Gerenciar espaços de trabalho
+Manage workspaces…	Gerenciar espaços de trabalho…
 Management	Gerenciamento
 Manufacturer's coordination tables	Tabelas de coordenação dos fabricantes
 Mark as mounted	Marcar como montado
@@ -1621,7 +1636,6 @@ NC data of this face (DWG)	Dados CN desta face (DWG)
 NC data of this face (DXF)	Dados CN desta face (DXF)
 Nailboard (SVG)…	Gabarito de montagem (SVG)…
 Name and cross reference	Nome e referência cruzada
-Name of the copy	Nome da cópia
 Name on the server	Nome no servidor
 Name the inspector in the report data first.	Indique primeiro o inspetor nos dados do relatório.
 Name, parameters, formulas and page conditions of the project as a template	Nome, parâmetros, fórmulas e condições de página do projeto como modelo
@@ -1935,6 +1949,9 @@ Outputs	Saídas
 Outside the plot boundary: {}	Fora do limite do terreno: {}
 Overall dimensions	Dimensões totais
 Overhang	Beiral saliente
+Overwrite	Sobrescrever
+Overwrite from the template: the panes of the built-in workspace at their default places	Sobrescrever a partir do modelo: os painéis do espaço de trabalho integrado em seus lugares padrão
+Overwrite the workspace {} with the panes of the built-in workspace {}?	Sobrescrever o espaço de trabalho {} com os painéis do espaço de trabalho integrado {}?
 Own colour	Cor própria
 Own drawn form	Formulário desenhado próprio
 Own groups	Grupos próprios
@@ -2537,6 +2554,7 @@ Selective up to (kA)	Seletivo até (kA)
 Selectivity and back-up protection of device pairs as tested by the manufacturer, by part number. They replace the estimate from the time-current curves.	Seletividade e proteção back-up de pares de dispositivos conforme testado pelo fabricante, por número de peça. Elas substituem a estimativa a partir das curvas tempo-corrente.
 Semicolon	Ponto e vírgula
 Send	Enviar
+Send to back	Enviar para trás
 Separator	Separador
 Separator text	Texto separador
 Server URL	URL do servidor
@@ -3048,6 +3066,8 @@ The wire tool routes around symbols and other wires	A ferramenta de fio roteia e
 The wires after its poles (1 to 2, 3 to 4, N to N') take the potential before them, with its colour and cross-section: the wire after a circuit breaker is still L1	Os fios após os seus polos (1 a 2, 3 a 4, N a N') recebem o potencial anterior, com a sua cor e seção transversal: o fio após um disjuntor continua sendo L1
 The wires get the free cores of the cable in order (left to right)	Os fios recebem as veias livres do cabo em ordem (da esquerda para a direita)
 The wires of the connection take these values again	Os fios da conexão recebem esses valores novamente
+The workspace file holds no workspace	O arquivo de espaços de trabalho não contém nenhum espaço de trabalho
+The workspace of the command line could not be opened: {}	Não foi possível abrir o espaço de trabalho da linha de comando: {}
 The year of the room is calculated sky patch by sky patch	O ano da sala é calculado porção de céu por porção de céu
 The year of weather of the plot: read from a weather file (EPW), made up of typical days for its place, or taken away again	O ano de clima do terreno: lido de um arquivo de clima (EPW), composto de dias típicos para seu local, ou removido novamente
 Their places, sizes and busbars are set in the Buildings pane.	Os seus lugares, medidas e barramentos são definidos no painel Edifícios.
@@ -3239,6 +3259,7 @@ Where the point is in the plant; y: its height above the ground level of the pla
 Where the roof was clicked in the 3D view	Onde o telhado foi clicado na vista 3D
 Where the structure of the device comes from: aspects equal to the structure around the symbol are inherited and follow when it moves into or out of a structure box; other aspects are the device's own and stay.	De onde vem a estrutura do dispositivo: aspectos iguais à estrutura em torno do símbolo são herdados e acompanham quando ele entra ou sai de uma caixa de estrutura; os outros aspectos são do próprio dispositivo e permanecem.
 Where the wire starts and ends: a connection point from the part data, one generated from the function template, or the device centre if no connection point matches	Onde o fio começa e termina: um ponto de conexão dos dados da peça, um gerado a partir do modelo de função ou o centro do dispositivo, se nenhum ponto de conexão corresponder
+Whether the columns start again on every page or continue over the pages of the project or of the same structure	Se as colunas recomeçam em cada página ou continuam pelas páginas do projeto ou da mesma estrutura
 While a tool waits for a point: type it in mm as x y from the base point, @dx dy or @length<angle from the last point, or !x y on the page; it acts like a click	Enquanto uma ferramenta espera um ponto: digite-o em mm como x y a partir do ponto base, @dx dy ou @comprimento<ângulo a partir do último ponto, ou !x y na página; atua como um clique
 Who created the project on the project server and when; not the drawing author below	Quem criou o projeto no servidor de projetos e quando; não é o autor do desenho abaixo
 Whole building	Edifício inteiro
@@ -3303,10 +3324,13 @@ Workbench	Bancada
 Working	Em funcionamento
 Working plane with it in half of the hours	Plano de trabalho com ela em metade das horas
 Workspaces	Espaços de trabalho
+Workspaces (JSON)	Espaços de trabalho (JSON)
 Workspaces for the schematic, the panel layout, the wiring and mounting assistants, the review and the pre-planning.	Espaços de trabalho para o esquema, o layout do painel, os assistentes de fiação e montagem, a revisão e o pré-planejamento.
+Workspaces imported: {}	Espaços de trabalho importados: {}
 Wrap width (mm)	Largura de quebra (mm)
 Write the file for the other system; later imports detect conflicts against this export	Gravar o arquivo para o outro sistema; importações posteriores detectam conflitos em relação a esta exportação
 Writes the program into the project; a running simulation starts at rest with it	Grava o programa no projeto; uma simulação em andamento recomeça em repouso com ele
+Writes the saved workspaces to a file for another computer	Grava os espaços de trabalho salvos em um arquivo para outro computador
 Writing…	Escrevendo…
 X {}  Y {} mm · {}	X {}  Y {} mm · {}
 YYYY-MM-DD	AAAA-MM-DD
@@ -3339,6 +3363,7 @@ computed	calculado
 connection point	ponto de conexão
 connection point (generated)	ponto de conexão (gerado)
 current	atual
+description	descrição
 device centre	centro do dispositivo
 different: taking over replaces it	diferente: aplicar o substitui
 e.g. 1.5 mm²	ex.: 1,5 mm²

@@ -1,2 +1,0 @@
-- **EPLAN part data (EDZ):** a price, size or weight of `NaN` or `inf` reads as 0 instead of making later edits fail.
-- **Placing a symbol:** a part or PLC card that cannot be assigned to the placed symbol is told; the symbol stays placed.

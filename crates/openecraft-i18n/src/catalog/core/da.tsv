@@ -294,6 +294,7 @@ Circuit breaker 3-pole QF (GB)	Maksimalafbryder 3-polet QF (GB)
 Circuit breaker 3-pole QF (GOST)	Maksimalafbryder 3-polet QF (GOST)
 Circuit breaker 3-pole, thermal-magnetic	Maksimalafbryder 3-polet, termisk-magnetisk
 Circuit breaker 4-pole	Effektafbryder 4-polet
+Circuit breaker 4-pole, thermal-magnetic	Maksimalafbryder 4-polet, termisk-magnetisk
 Circuit breakers, fuses, disconnectors and overload relays	Automatsikringer, sikringer, adskillere og overbelastningsrelæer
 Circuit diagrams	Strømskemaer
 Circuits, protective devices, switches and terminals labelled	Kredse, beskyttelsesudstyr, afbrydere og klemmer mærket
@@ -522,6 +523,8 @@ Disconnector 3-pole DS (JIS)	Adskiller 3-polet DS (JIS)
 Disconnector 3-pole QS (GB)	Adskiller 3-polet QS (GB)
 Disconnector 3-pole QS (GOST)	Adskiller 3-polet QS (GOST)
 Disconnector 3-pole, lockable	Adskiller 3-polet, aflåselig
+Disconnector 4-pole	Adskiller 4-polet
+Disconnector 4-pole, lockable	Adskiller 4-polet, aflåselig
 Displacement	Slagvolumen
 Distribution board	Fordelingstavle
 Distribution board (IEC 61439)	Fordelingstavle (IEC 61439)
@@ -686,6 +689,7 @@ Filter fan with outlet filter	Filterventilator med udgangsfilter
 Filter rating	Filterfinhed
 Fire barriers and protection against thermal effects	Brandadskillelser og beskyttelse mod termiske påvirkninger
 Firmware version	Firmwareversion
+First column of the page (continues over the project or the structure)	Sidens første kolonne (fortsætter over projektet eller strukturen)
 First end only	Kun første ende
 First floor	1. sal
 Fitting	Fitting
@@ -993,6 +997,7 @@ LED	LED
 Labeling scheme (default: the scheme selected in the project)	Mærkningsskema (standard: det skema, der er valgt i projektet)
 Lamp voltage	Lampespænding
 Languages and dictionary	Sprog og ordbog
+Last column of the page	Sidens sidste kolonne
 Last edited by	Senest redigeret af
 Last inspection	Seneste inspektion
 Last revision	Seneste revision
@@ -1073,6 +1078,7 @@ Main switch	Hovedafbryder
 Main switch 1-pole	Hovedafbryder 1-polet
 Main switch 2-pole	Hovedafbryder 2-polet
 Main switch 3-pole	Hovedafbryder 3-polet
+Main switch 4-pole	Hovedafbryder 4-polet
 Main switchboard	Hovedfordelingsanlæg
 Mains	Net
 Mains and delta contactor	Net- og trekantkontaktor
@@ -1302,6 +1308,7 @@ Nothing required	Intet krævet
 Number of NC contacts	Antal brydekontakter
 Number of NO contacts	Antal sluttekontakter
 Number of changeover contacts	Antal skiftekontakter
+Number of columns of the plot frame	Antal kolonner i plotrammen
 Number of cores	Antal ledere
 Number of devices	Antal enheder
 Number of functions	Antal funktioner
@@ -1310,6 +1317,7 @@ Number of pages	Antal sider
 Number of parts	Antal artikler
 Number of phases	Antal faser
 Number of poles	Poltal
+Number of rows of the plot frame	Antal rækker i plotrammen
 Number of sheets	Antal ark
 Number of switch positions	Antal koblingsstillinger
 Number of symbols	Antal symboler
@@ -1364,6 +1372,8 @@ Outputs to	Udgange til
 Outside	Udenfor
 Outside of wall {}	Ydersiden af væg {}
 Outside wall	Ydervæg
+Over the project	Over projektet
+Over the structure: {}	Over strukturen: {}
 Overcast sky	Overskyet himmel
 Overload aux contact NC	Overbelastningshjælpekontakt brydekontakt
 Overload auxiliary contact	Hjælpekontakt for overbelastningsrelæ
@@ -1455,6 +1465,8 @@ Panel layout in 3D (glTF)	Tavlelayout i 3D (glTF)
 Panel layout in 3D for FreeCAD (macro)	Tavlelayout i 3D til FreeCAD (makro)
 Panel layout settings	Indstillinger for tavlelayout
 Panel legend	Tavlelegende
+Paper format of the plot frame	Plotrammens papirformat
+Paper format, orientation and size of the plot frame	Plotrammens papirformat, retning og størrelse
 Paper size	Papirformat
 Parallel to the roof on roof hooks	Parallelt med taget på tagkroge
 Parking garage	Parkeringshus, kælderparkering
@@ -1505,6 +1517,7 @@ Plant structure after IEC 81346 (functions and locations), page sections, single
 Plastic	Plast
 Plastic enclosure	Plastkapsling
 Plate {}	Plade {}
+Plot frame of the page	Sidens plotramme
 Plot frame {} comes from standard {}, further down the list than {}	Plotrammen {} kommer fra standarden {}, længere nede i listen end {}
 Plug connectors with their parts: a sensor on M12 and a valve on M8, a fan and its thermostat on GX16 and GX12 aviation connectors, a buzzer on a D-sub 9 and an operator panel on a ribbon cable between two IDC sockets; the plugs window shows the pin-out of each plug on its mating faces with the wire and core colours.	Stik med deres artikler: en sensor på M12 og en ventil på M8, en ventilator og dens termostat på GX16- og GX12-stik, en summer på et D-sub 9 og et betjeningspanel på et fladkabel mellem to IDC-bøsninger; stikvinduet viser benforbindelsen for hvert stik på dets stiksider med ledernes farver.
 Plug data of {} without pins	Stikdata for {} uden ben
@@ -1721,6 +1734,10 @@ Report form	Rapportformular
 Report kind	Rapporttype
 Report pages	Rapportsider
 Report {} is not available: the plugin that provides it is not loaded	Rapporten {} er ikke tilgængelig: plugin'et, der leverer den, er ikke indlæst
+Residual current circuit breaker 1-pole + N (RCBO)	Fejlstrømsafbryder med overstrømsbeskyttelse 1-polet + N (RCBO)
+Residual current circuit breaker 2-pole (RCBO)	Fejlstrømsafbryder med overstrømsbeskyttelse 2-polet (RCBO)
+Residual current circuit breaker 3-pole + N (RCBO)	Fejlstrømsafbryder med overstrømsbeskyttelse 3-polet + N (RCBO)
+Residual current circuit breaker 4-pole (RCBO)	Fejlstrømsafbryder med overstrømsbeskyttelse 4-polet (RCBO)
 Residual current device	Fejlstrømsafbryder
 Residual current device 1-pole	Fejlstrømsafbryder 1-polet
 Residual current device 2-pole	Fejlstrømsafbryder 2-polet
@@ -1956,6 +1973,7 @@ Star	Stjerne
 Star contactor	Stjernekontaktor
 Star time	Tid i stjernekobling
 Start / stop circuit with a relay: coil and contacts form one device with cross references and contact image, terminal strip, wire numbers, terminal diagram and connection list.	Start-/stopkreds med et relæ: spole og kontakter udgør én komponent med krydshenvisninger og kontaktbillede, klemrække, ledningsnumre, klemplan og forbindelsesliste.
+Start again on every page	Start forfra på hver side
 Start date	Startdato
 Starting current ratio	Startstrømsforhold
 Starting torque	Startmoment
@@ -2027,10 +2045,16 @@ Switch, 1-pole (installation)	Afbryder, 1-polet (installation)
 Switch-disconnector (single-line)	Lastadskiller (enstreget)
 Switch-disconnector 1-pole	Lastadskiller 1-polet
 Switch-disconnector 1-pole, automatic tripping	Lastadskiller 1-polet, automatisk udløsning
+Switch-disconnector 1-pole, rotary operated	Lastadskiller 1-polet, drejebetjent
 Switch-disconnector 2-pole	Lastadskiller 2-polet
 Switch-disconnector 2-pole, automatic tripping	Lastadskiller 2-polet, automatisk udløsning
+Switch-disconnector 2-pole, rotary operated	Lastadskiller 2-polet, drejebetjent
 Switch-disconnector 3-pole	Lastadskiller 3-polet
 Switch-disconnector 3-pole, automatic tripping	Lastadskiller 3-polet, automatisk udløsning
+Switch-disconnector 3-pole, rotary operated	Lastadskiller 3-polet, drejebetjent
+Switch-disconnector 4-pole	Lastadskiller 4-polet
+Switch-disconnector 4-pole, automatic tripping	Lastadskiller 4-polet, automatisk udløsning
+Switch-disconnector 4-pole, rotary operated	Lastadskiller 4-polet, drejebetjent
 Switches / Sensors	Afbrydere / sensorer
 Switches, pushbuttons	Afbrydere, trykknapper
 Switching frequency	Koblingshyppighed
@@ -2261,7 +2285,6 @@ Tonne	Ton
 Total length (m)	Samlet længde (m)
 Total length (mm)	Samlet længde (mm)
 Total price	Samlet pris
-Total weight	Samlet vægt
 Touch sensor, 2-wire	Berøringssensor, 2-leder
 Touch sensor, 3-wire	Berøringssensor, 3-leder
 Trade	Fagområde

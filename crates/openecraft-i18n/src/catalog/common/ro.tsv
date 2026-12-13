@@ -404,6 +404,7 @@ NO contact	Contact normal deschis
 Name	Nume
 Name (default: the name of the file)	Nume (implicit: numele fișierului)
 Name of the block	Numele blocului
+Name of the copy	Numele copiei
 Name of the plot, e.g. the cadastral parcel	Numele terenului, de ex. parcela cadastrală
 Name of the point, e.g. a survey point	Numele punctului, de ex. un punct geodezic
 Name of the scheme	Numele schemei
@@ -468,6 +469,7 @@ No title block named {}	Niciun cartuș numit {}
 No title block of the project named {}	Niciun cartuș al proiectului numit {}
 No user defined property {}	Nu există proprietatea definită de utilizator {}
 No wire with id {}	Niciun conductor cu ID-ul {}
+No workspace named {}	Niciun spațiu de lucru numit {}
 Nominal size	Diametru nominal
 None	Niciuna
 Not OK	Nu este OK
@@ -836,6 +838,7 @@ To check	De verificat
 Tools	Scule
 Top	Sus
 Total	Total
+Total weight	Greutate totală
 Transformer	Transformator
 Tutorial	Tutorial
 Type	Tip

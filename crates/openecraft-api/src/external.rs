@@ -336,6 +336,7 @@ pub const PROJECT_FEATURES: &[&str] = &[
     "simulation_scenarios",
     "library_standards",
     "connection_source_target",
+    "plot_frame_numbering",
 ];
 
 /// Sends a request; `{"error": …}` becomes an error, of the kind its optional `code` names

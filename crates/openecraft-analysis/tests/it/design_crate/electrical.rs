@@ -104,6 +104,40 @@ fn residual_current_devices_protect_the_circuits_behind_them() {
     assert_eq!(by("-F2").residual, None);
 }
 
+/// An RCBO (1P+N, its neutral switched, not protected) is the residual current device
+/// of its own circuit and of the circuits behind it; the 4-pole breaker before it and
+/// the breaker beside it are not protected by it.
+#[test]
+fn an_rcbo_protects_its_own_circuit() {
+    let mut k = Kit::new();
+    let l1 = k.sym("pot_l1", 100.0, 20.0, "", "L1");
+    let q1 = k.sym("cb4_tm", 100.0, 40.0, "-Q1", "");
+    let f1 = k.sym("rcbo1n", 100.0, 80.0, "-F1", "");
+    let f2 = k.sym("cb1", 100.0, 120.0, "-F2", "");
+    let f3 = k.sym("cb1", 160.0, 80.0, "-F3", "");
+    k.wire((l1, ""), (q1, "1"));
+    k.wire((q1, "2"), (f1, "1"));
+    k.wire((f1, "2"), (f2, "1"));
+    k.wire((q1, "2"), (f3, "1"));
+    k.part("-Q1", FnKind::Breaker4, "1 3 5 7 2 4 6 8", |p| p.current = "63 A".into());
+    k.part("-F1", FnKind::Breaker2, "1 N 2 N'", |p| {
+        p.current = "16 A".into();
+        p.tech_data = "Rated residual current: 100 mA".into();
+    });
+    for t in ["-F2", "-F3"] {
+        k.part(t, FnKind::Breaker1, "1 2", |p| p.current = "10 A".into());
+    }
+    let cs = circuits(&k.prj, &Netlist::build(&k.prj, true));
+    let by = |t: &str| cs.iter().find(|c| c.device == t).unwrap_or_else(|| panic!("{t}"));
+    assert_eq!(by("-F1").residual, Some(100.0));
+    assert_eq!(by("-F1").protection.rated, 16.0);
+    assert_eq!(by("-F2").residual, Some(100.0));
+    assert_eq!(by("-Q1").residual, None);
+    assert_eq!(by("-F3").residual, None);
+    assert!(openecraft_core::parts::residual_release("rcbo1n") && openecraft_core::parts::residual_release("rcd4"));
+    assert!(!openecraft_core::parts::residual_release("cb4_tm"));
+}
+
 /// A fuse feeding a breaker directly and another through a residual current device:
 /// only the one behind the residual current device is protected by it, not the fuse
 /// nor the breaker beside it. An RCD right after a breaker that takes all its load

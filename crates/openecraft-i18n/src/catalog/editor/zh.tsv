@@ -173,6 +173,7 @@ Adds new parts and updates existing ones in the local parts database	在本地�
 Adds parts that only exist in the project to the database	将仅存在于项目中的部件添加到数据库
 Adds the identifiers used on pages and in device tags	添加页和设备标识符中使用的标识符
 Adds the project files and archives of a folder and its subfolders	添加文件夹及其子文件夹中的项目文件和归档
+Adds the workspaces of a file exported on this or another computer; a name in use gets a number	添加在本机或其他计算机上导出的文件中的工作区；已使用的名称会加上编号
 Adds up the prices per currency in the total row below the last row of the report	在报表最后一行下方的合计行中按币种汇总价格
 Adds user defined properties, function definitions and schemes of a property library file	添加属性库文件中的用户定义属性、功能定义和方案
 Affected pages ({})	受影响的页（{}）
@@ -345,6 +346,7 @@ Boundary	边界
 Boxes	接线盒
 Breaking capacity against the short-circuit current at each protective device of the mains, disconnection at the lowest fault current at the end of its circuit, short-circuit withstand of the cables and selectivity with the device upstream.	电网中每个保护设备的分断能力与短路电流的对比、其电路末端最小故障电流时的切断、电缆的短路耐受能力以及与上级设备的选择性。
 Bridge: four wires; the connection comes in at one side and goes to the three others, the opposite side first	桥接：四条连接线；连接从一侧进入并通往另外三侧，先到对侧
+Bring to front	置于顶层
 Brings the windows of the panes onto the monitor of the main window (after a monitor was disconnected)	将窗格的窗口移到主窗口所在的显示器上（在断开某台显示器之后）
 Build {}	构建 {}
 Building {} added with a level at ground level	已添加建筑物 {}，含一个地面层
@@ -540,6 +542,7 @@ Colours	颜色
 Column	列
 Column / row strips	列 / 行条
 Column labels	列标签
+Column numbering	列编号
 Column {}  Row {}	列 {}  行 {}
 Columns	列
 Columns / rows	列 / 行
@@ -606,6 +609,7 @@ Copies	副本数
 Copies function texts between both representations where one is empty	在两种表示之间复制功能文本（仅当一方为空时）
 Copies in rows and columns	按行和列复制
 Copies the report pages as fixed pages into another project file; pages output from this project before are replaced	将报表页作为固定页复制到另一个项目文件中；之前从此项目输出的页将被替换
+Copies the saved workspaces, describes them, exports them one by one or puts a built-in workspace in their place	复制已保存的工作区、为其添加说明、逐个导出，或用内置工作区替换
 Copies the selected projects into a folder, each stored as its original	将所选项目复制到一个文件夹，每个项目按其原始形式存储
 Copies the selection of the page, or the current page without one, into another open project with new ids, drawn in that project's standard; the selection goes onto the page shown in the other project's window (a schematic, overview or graphics page), where it was on its own page; a page can also be dragged from the page list onto the window of the other project. Needs a second project in a window of its own (View › Windows › Open project in new window…)	将页的选择（无选择时为当前页）以新 ID 复制到另一个已打开的项目，并按该项目的标准绘制；选择内容放到另一个项目窗口中显示的页（原理图页、概览页或图形页）上，位置与原页相同；也可以将页从页列表拖到另一个项目的窗口上。需要在单独的窗口中打开第二个项目（视图 › 窗口 › 在新窗口中打开项目…）
 Copies the selection several times; devices get new tags, terminals new numbers.	多次复制所选内容；设备获得新标识符，端子获得新编号。
@@ -619,6 +623,7 @@ Copy of	复制自
 Copy project	复制项目
 Copy project…	复制项目…
 Copy selected…	复制所选项…
+Copy this workspace	复制此工作区
 Copy to project	复制到项目
 Copying failed: {}	复制失败：{}
 Copy…	复制…
@@ -627,6 +632,8 @@ Core labels placed by hand	手动放置的芯线标注
 Cores 1, 2, 3 … for the wires crossed, plus GNYE	穿过的导线使用芯线 1、2、3 …，另加 GNYE
 Corner: two wires at a right angle; with Auto-connect on, connection points facing its arms are wired to it	拐角：两条直角相交的连接线；开启自动连接时，正对其分支的连接点会接到它上
 Correct the element in its field, or switch to the Text tab to drop it.	请在字段中更正该元素，或切换到“文本”选项卡以放弃它。
+Counted as 0 kg, no part: {}	按 0 kg 计，无部件：{}
+Counted as 0 kg, no weight: {}	按 0 kg 计，无重量：{}
 Counter-clockwise, e.g. 90 for texts running upwards	逆时针，例如 90 表示向上书写的文字
 Cover sheet, overview, graphics, report, mounting layout or a page template	封面、概览、图形、报表、安装布局或页模板
 Covers	覆盖
@@ -876,6 +883,8 @@ Drawing area {} x {} mm, column width {} mm	绘图区域 {} x {} mm，列宽 {} 
 Drawing as new page	图纸作为新页
 Drawn as a connection dot; the routing stays	绘制为连接点；走向保持不变
 Drawn form	绘制的表格
+Draws the selected symbols, texts, pictures and shapes over the others of their kind	将选中的符号、文本、图片和形状绘制在同类其他对象之上
+Draws the selected symbols, texts, pictures and shapes under the others of their kind	将选中的符号、文本、图片和形状绘制在同类其他对象之下
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	以图形方式绘制端子排及其端子和跳线、电缆及其芯线，或供车间使用的铜排，而不是绘制成表；不使用表格的列
 Draws the symbol larger or smaller; its texts keep their size and connected wires follow	放大或缩小符号；其文字保持大小，连接的导线随之移动
 Drilling list (CSV)	钻孔列表 (CSV)
@@ -937,6 +946,7 @@ Emergency unit	应急装置
 Enclosure system	机柜系统
 Enclosure {} added	已添加机柜 {}
 Enclosure {} added in room {}	已在房间 {1} 中添加机柜 {0}
+Enclosure {} kg, mounted parts {} kg	机柜 {} kg，安装的部件 {} kg
 Enclosures (+CAB1), devices (-M1) and machine locations (+M1) at the nodes	节点上的机柜 (+CAB1)、设备 (-M1) 和机器位置 (+M1)
 Enclosures and rooms	机柜和房间
 Enclosures, devices to place and placed devices	机柜、待放置和已放置的设备
@@ -989,6 +999,8 @@ Export marking (Excel)…	导出标记 (Excel)…
 Export settings…	导出设置…
 Export symbol table (CSV)…	导出符号表 (CSV)…
 Export the messages as CSV	将消息导出为 CSV
+Export this workspace	导出此工作区
+Export workspaces…	导出工作区…
 Exported {}	已导出 {}
 Export…	导出…
 Expression	表达式
@@ -1256,6 +1268,7 @@ Import project of another program…	导入其他程序的项目…
 Import settings…	导入设置…
 Import symbol library…	导入符号库…
 Import symbol table…	导入符号表…
+Import workspaces…	导入工作区…
 Imported	已导入
 Imported {}	已导入 {}
 Imported {} entries of the property library	已导入属性库的 {} 个条目
@@ -1488,6 +1501,8 @@ Makes a year up for the place of the plot of clear, partly cloudy and overcast d
 Makes the current page content of the option	将当前页设为该选项的内容
 Makes the text of the user interface lighter in the dark theme and darker in the light theme	在深色主题中使界面文字更浅，在浅色主题中使其更深
 Manage plugins	管理插件
+Manage workspaces	管理工作区
+Manage workspaces…	管理工作区…
 Management	管理
 Manufacturer's coordination tables	制造商配合表
 Mark as mounted	标记为已安装
@@ -1598,7 +1613,6 @@ NC data of this face (DWG)	此面的 NC 数据 (DWG)
 NC data of this face (DXF)	此面的 NC 数据 (DXF)
 Nailboard (SVG)…	钉板图 (SVG)…
 Name and cross reference	名称和交叉引用
-Name of the copy	副本名称
 Name on the server	服务器上的名称
 Name the inspector in the report data first.	请先在报告数据中填写检验员。
 Name, parameters, formulas and page conditions of the project as a template	项目作为模板的名称、参数、公式和页条件
@@ -1907,6 +1921,9 @@ Outputs	输出
 Outside the plot boundary: {}	场地边界之外：{}
 Overall dimensions	外形尺寸
 Overhang	挑檐
+Overwrite	覆盖
+Overwrite from the template: the panes of the built-in workspace at their default places	从模板覆盖：内置工作区的窗格位于默认位置
+Overwrite the workspace {} with the panes of the built-in workspace {}?	用内置工作区 {1} 的窗格覆盖工作区 {0}？
 Own colour	自定义颜色
 Own drawn form	自绘表格
 Own groups	自定义组
@@ -2499,6 +2516,7 @@ Selective up to (kA)	选择性至 (kA)
 Selectivity and back-up protection of device pairs as tested by the manufacturer, by part number. They replace the estimate from the time-current curves.	经制造商测试的设备对选择性和后备保护，按部件编号。它们将替代根据时间-电流曲线所作的估算。
 Semicolon	分号
 Send	发送
+Send to back	置于底层
 Separator	分离器
 Separator text	分隔文本
 Server URL	服务器 URL
@@ -3004,6 +3022,8 @@ The wire tool routes around symbols and other wires	导线工具绕开符号和�
 The wires after its poles (1 to 2, 3 to 4, N to N') take the potential before them, with its colour and cross-section: the wire after a circuit breaker is still L1	其极之后的导线（1 到 2、3 到 4、N 到 N'）采用之前的电位及其颜色和截面积：断路器之后的导线仍为 L1
 The wires get the free cores of the cable in order (left to right)	导线按顺序（从左到右）获得电缆的空闲芯线
 The wires of the connection take these values again	连接的导线重新采用这些值
+The workspace file holds no workspace	工作区文件中没有工作区
+The workspace of the command line could not be opened: {}	无法打开命令行的工作区：{}
 The year of the room is calculated sky patch by sky patch	房间的一年按天空分块逐块计算
 The year of weather of the plot: read from a weather file (EPW), made up of typical days for its place, or taken away again	场地的气象年：从气象文件 (EPW) 读取、由其所在地的典型日合成，或再次移除
 Their places, sizes and busbars are set in the Buildings pane.	其位置、尺寸和母线在“建筑物”窗格中设置。
@@ -3192,6 +3212,7 @@ Where the point is in the plant; y: its height above the ground level of the pla
 Where the roof was clicked in the 3D view	在 3D 视图中单击屋顶的位置
 Where the structure of the device comes from: aspects equal to the structure around the symbol are inherited and follow when it moves into or out of a structure box; other aspects are the device's own and stay.	设备结构的来源：与符号周围结构相同的结构部分为继承，符号移入或移出结构框时随之改变；其他结构部分属于设备本身，保持不变。
 Where the wire starts and ends: a connection point from the part data, one generated from the function template, or the device centre if no connection point matches	导线的起点和终点：部件数据中的连接点、由功能模板生成的连接点，或在没有匹配的连接点时使用设备中心
+Whether the columns start again on every page or continue over the pages of the project or of the same structure	列是在每页重新开始，还是在项目或同一结构的页面上连续编号
 While a tool waits for a point: type it in mm as x y from the base point, @dx dy or @length<angle from the last point, or !x y on the page; it acts like a click	工具等待点时：以 mm 输入相对基点的 x y、相对上一点的 @dx dy 或 @长度<角度，或页面上的 !x y；效果同单击
 Who created the project on the project server and when; not the drawing author below	谁在何时在项目服务器上创建了该项目；不是下方的图纸作者
 Whole building	整个建筑
@@ -3256,10 +3277,13 @@ Workbench	工作台
 Working	工作中
 Working plane with it in half of the hours	工作面，其在一半的小时内具备
 Workspaces	工作区
+Workspaces (JSON)	工作区 (JSON)
 Workspaces for the schematic, the panel layout, the wiring and mounting assistants, the review and the pre-planning.	用于原理图、安装板布局、接线和安装助手、审阅以及预规划的工作区。
+Workspaces imported: {}	已导入工作区：{}
 Wrap width (mm)	换行宽度 (mm)
 Write the file for the other system; later imports detect conflicts against this export	为其他系统写入文件；之后的导入将检测与此导出的冲突
 Writes the program into the project; a running simulation starts at rest with it	将程序写入项目；正在运行的仿真会使用该程序从初始状态重新开始
+Writes the saved workspaces to a file for another computer	将已保存的工作区写入文件，供其他计算机使用
 Writing…	正在编写…
 X {}  Y {} mm · {}	X {}  Y {} mm · {}
 YYYY-MM-DD	YYYY-MM-DD
@@ -3292,6 +3316,7 @@ computed	计算值
 connection point	连接点
 connection point (generated)	连接点（生成）
 current	最新
+description	说明
 device centre	设备中心
 different: taking over replaces it	不同：采用后将替换
 e.g. 1.5 mm²	例如 1.5 mm²

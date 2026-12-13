@@ -1,4 +1,0 @@
-- **Harnesses and cable accessories name their devices by hidden id:** the connectors at the nodes of a harness, its end treatments, the devices of its connection points and the end of a field cable accessory now follow the device, so a renamed device shows its new tag there without a text edit (a connection keeps its pin), and a tag entered there that names a device joins it. Files and exchange formats are unchanged.
-- **Project check and repair for harnesses and cable accessories:** the check warns when one shows a tag other than the name of its device, and the repair binds it to the device of its tag.
-- **Equipotential bonds keep their ends when a device is renamed:** the ends of a bond name bonding points, not devices, so renaming a device with the same text no longer changes them.
-- **A device tag can no longer hold a colon:** a `:` separates the pin of a connection point (`-K1:13`), so a tag such as `-A1:B` would name the wrong device in a harness.

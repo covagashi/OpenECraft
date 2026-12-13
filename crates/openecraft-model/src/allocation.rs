@@ -39,7 +39,7 @@ impl Project {
         let filled = match at {
             Some((page, pos)) => {
                 let frame = crate::frame::of_page(self, page);
-                format.fill(letter, &self.pages[page].name, &frame.column_of(pos), &frame.row_of(pos))
+                format.fill(letter, &self.pages[page].name, &crate::frame::column_of(self, page, pos), &frame.row_of(pos))
             }
             None => format.fill(letter, "", "", ""),
         };

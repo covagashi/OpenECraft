@@ -404,6 +404,7 @@ NO contact	NA kontak
 Name	Ad
 Name (default: the name of the file)	Ad (varsayılan: dosyanın adı)
 Name of the block	Bloğun adı
+Name of the copy	Kopyanın adı
 Name of the plot, e.g. the cadastral parcel	Arsanın adı, ör. kadastro parseli
 Name of the point, e.g. a survey point	Noktanın adı, ör. bir ölçüm noktası
 Name of the scheme	Düzenin adı
@@ -468,6 +469,7 @@ No title block named {}	{} adında antet yok
 No title block of the project named {}	Projede {} adında antet yok
 No user defined property {}	{} kullanıcı tanımlı özelliği yok
 No wire with id {}	{} kimlikli tel yok
+No workspace named {}	{} adında bir çalışma alanı yok
 Nominal size	Nominal çap
 None	Yok
 Not OK	Tamam değil
@@ -836,6 +838,7 @@ To check	Kontrol edilecek
 Tools	Takımlar
 Top	Üst
 Total	Genel toplam
+Total weight	Toplam ağırlık
 Transformer	Transformatör
 Tutorial	Eğitim
 Type	Tip
