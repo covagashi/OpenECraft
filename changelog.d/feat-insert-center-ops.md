@@ -1,1 +1,0 @@
-- **Insert center and macro list:** inserting a page macro takes the property definitions it brings along over in the same undo step as the new page, whichever way the project setting takes them (always, or after the question); before, they were a step of their own.

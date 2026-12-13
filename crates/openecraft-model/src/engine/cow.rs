@@ -94,7 +94,11 @@ impl<'a> CopyOnWrite<'a> {
 
     /// The copy, to read the next frame with ([`CopyOnWrite::with_copy`]) once the ops are applied.
     pub fn into_copy(self) -> Option<Box<Project>> {
-        self.copy
+        // The values given automatically are marks of the ops now: the next frame gives its own.
+        self.copy.map(|mut copy| {
+            copy.numbering.given.clear();
+            copy
+        })
     }
 }
 

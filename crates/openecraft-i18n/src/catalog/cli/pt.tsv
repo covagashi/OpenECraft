@@ -1,6 +1,7 @@
 # English<TAB>Português – the command line and MCP server (texts without a line are shown in English). Sorted by the English text: cargo run -p openecraft-i18n --example tidy
 (MCP server only)	(somente servidor MCP)
 A merge, rebase or cherry-pick is under way: abort it first (git merge --abort, git rebase --abort or git cherry-pick --abort), then run resolve_client_clash	Uma mesclagem, rebase ou cherry-pick está em andamento: cancele primeiro (git merge --abort, git rebase --abort ou git cherry-pick --abort) e depois execute resolve_client_clash
+A name in use: refuse (default, nothing is imported) or rename (the next free name, Name (2))	Um nome em uso: refuse (padrão, nada é importado) ou rename (o próximo nome livre, Nome (2))
 A name is given to the copy of one project only	Um nome só é dado à cópia de um único projeto
 A save of the project was stopped: the next open finishes it, check the files after that	Um salvamento do projeto foi interrompido: a próxima abertura o conclui, verifique os arquivos depois
 A squash merge, a revert or files not merged yet are under way: undo it first (git reset --merge, or git revert --abort), then run resolve_client_clash	Uma mesclagem squash, um revert ou arquivos ainda não mesclados estão em andamento: desfaça primeiro (git reset --merge ou git revert --abort) e depois execute resolve_client_clash
@@ -9,6 +10,7 @@ Access token for changes	Token de acesso para alterações
 Access token of a Vault session or an Autodesk account instead of user and password	Token de acesso de uma sessão do Vault ou de uma conta Autodesk em vez de usuário e senha
 Address of the Vault server, e.g. https://vault.example.com	Endereço do servidor Vault, por exemplo, https://vault.example.com
 Adds the definitions and schemes of a property library file to the project	Adiciona ao projeto as definições e esquemas de um arquivo de biblioteca de propriedades
+Adds the workspaces of another workspace file to a workspace file (created if missing)	Adiciona os espaços de trabalho de outro arquivo de espaços de trabalho a um arquivo de espaços de trabalho (criado se não existir)
 Agree that a project of an older file format is written over in the current one; the original is kept beside it	Concordar que um projeto de formato de arquivo antigo seja sobrescrito no atual; o original é mantido ao lado
 Agree to write over a project of an older file format at path; the original is kept beside it	Concordar em sobrescrever um projeto de formato de arquivo antigo em path; o original é mantido ao lado
 All project files of a folder	Todos os arquivos de projeto de uma pasta
@@ -24,6 +26,7 @@ Archive file (.oecz)	Arquivo compactado (.oecz)
 Author of comments without one (default: the user name)	Autor dos comentários sem autor (padrão: o nome de usuário)
 AutomationML file	Arquivo AutomationML
 Before a merge of a project folder or split project in git, after git fetch or after a pull that stopped on the client file and was aborted: when the other side took the client number of this working copy too (two copies that took it before either pushed), this copy takes a new number and renumbers its objects that were not pushed (that the merge base with the revision given does not have: objects pushed only to another branch are renumbered too), with every reference to them; commit the changed files, then merge (git pull --no-rebase: a rebase replays the commits from before the renumbering)	Antes de uma mesclagem de uma pasta de projeto ou projeto dividido no git, após git fetch ou após um pull que parou no arquivo de cliente e foi cancelado: se o outro lado também pegou o número de cliente desta cópia de trabalho (duas cópias que o pegaram antes de qualquer push), esta cópia pega um novo número e renumera seus objetos não enviados (que a base de mesclagem com a revisão indicada não tem: objetos enviados só para outro ramo também são renumerados), com todas as referências a eles; faça commit dos arquivos alterados e depois mescle (git pull --no-rebase: um rebase reaplica os commits de antes da renumeração)
+Built-in workspace: schematic, panel, wiring, mounting, review, preplanning, simulation or lighting	Espaço de trabalho integrado: schematic, panel, wiring, mounting, review, preplanning, simulation ou lighting
 CSV content instead of a file	Conteúdo CSV em vez de um arquivo
 CSV file	Arquivo CSV
 CSV or Excel file	Arquivo CSV ou Excel
@@ -46,6 +49,7 @@ Connector export instead: erp, pdm, plm, ecad, mcad, procurement, wiring_machine
 Connects to Autodesk Vault (Vault Data API, Vault Professional 2025.2 or newer): signs in with a Vault account or uses an access token, and shows the connection	Conecta-se ao Autodesk Vault (Vault Data API, Vault Professional 2025.2 ou mais recente): entra com uma conta do Vault ou usa um token de acesso e mostra a conexão
 Convert the archive with convert_project first	Converta primeiro o arquivo compactado com convert_project
 Converts a project to the current file format, or to another way of storing it: project file, split project (a folder for version control) or archive	Converte um projeto para o formato de arquivo atual ou para outra forma de armazenamento: arquivo de projeto, projeto dividido (uma pasta para controle de versão) ou arquivo compactado
+Copies a workspace of a workspace file under a new name	Copia um espaço de trabalho de um arquivo de espaços de trabalho com um novo nome
 Copies pages of another project file into this project with new ids, drawn in this project's standard: symbols, parts, plot frames, title blocks, report schemes and layers of the same name stay this project's; only those it lacks are copied. Pages of the panel layout and of buildings chosen by structure are skipped	Copia páginas de outro arquivo de projeto para este projeto com novos IDs, desenhadas no padrão deste projeto: símbolos, peças, molduras de plotagem, carimbos, esquemas de relatório e camadas de mesmo nome continuam sendo os deste projeto; só os que faltam são copiados. As páginas do layout do painel e de edifícios escolhidas por estrutura são ignoradas
 Copies projects into a folder, the whole project or a part of it (scope); without files the open project is copied	Copia projetos para uma pasta, o projeto inteiro ou uma parte dele (scope); sem files, é copiado o projeto aberto
 Creates a new project (optionally the demo project) and saves it if a path is given	Cria um novo projeto (opcionalmente o projeto de demonstração) e o salva se um caminho for informado
@@ -66,6 +70,8 @@ Deletes a part from the parts server	Exclui uma peça do servidor de peças
 Deletes a template of the user from the templates folder (a bundled one of the same name comes back)	Exclui um modelo do usuário da pasta de modelos (um incluído com o mesmo nome volta a aparecer)
 Deletes a user of the parts server (administrators only)	Exclui um usuário do servidor de peças (somente administradores)
 Descending order	Ordem decrescente
+Description (default: the one the workspace has)	Descrição (padrão: a do espaço de trabalho)
+Description of the copy (default: the one of the workspace)	Descrição da cópia (padrão: a do espaço de trabalho)
 Discard unsaved changes of the open project	Descartar as alterações não salvas do projeto aberto
 Downloads a file of a part from the parts server	Baixa um arquivo de uma peça do servidor de peças
 Downloads a file version from the vault	Baixa uma versão de arquivo do vault
@@ -112,6 +118,7 @@ Gives a part of the project the light distribution of its manufacturer from an E
 Gives a user or group a role on a manufacturer (scope) of the parts server, with deny takes its rights away, with revoke removes grants (administrators only)	Atribui a um usuário ou grupo uma função em um fabricante (escopo) do servidor de peças; com deny retira seus direitos, com revoke remove concessões (somente administradores)
 Gives the plot the year of weather of a weather file (EPW) for the daylight of the rooms over a year (calculate_daylight_year); gives the daylight of the plot as set_weather does	Dá ao terreno o ano de clima de um arquivo de clima (EPW) para a luz do dia das salas ao longo de um ano (calculate_daylight_year); fornece a luz do dia do terreno como set_weather faz
 Groups to generate, wildcards allowed (-X*, -W1); empty: all	Grupos a gerar, curingas permitidos (-X*, -W1); vazio: todos
+Hands a workspace of a workspace file to the editor of this computer, which opens it at its next start and keeps it as a saved workspace	Entrega um espaço de trabalho de um arquivo de espaços de trabalho ao editor deste computador, que o abre na próxima inicialização e o mantém como espaço de trabalho salvo
 History entries kept per part (default: the setting of the server)	Entradas de histórico mantidas por peça (padrão: a configuração do servidor)
 Id of a file (file_id of vault_browse) that gets a new version	ID de um arquivo (file_id de vault_browse) que recebe uma nova versão
 Id of the file version (version_id of vault_browse)	ID da versão do arquivo (version_id de vault_browse)
@@ -144,6 +151,7 @@ Lists the macros of a macro library file with their item number, kind, variants 
 Lists the project templates (the bundled ones and those of the templates folder: --templates / OPENECRAFT_TEMPLATES) with their parameters, formulas and the pages a condition leaves out	Lista os modelos de projeto (os incluídos e os da pasta de modelos: --templates / OPENECRAFT_TEMPLATES) com seus parâmetros, fórmulas e as páginas que uma condição omite
 Lists the schemes of letter codes for device tags (IEC 81346-2 and those of plugins) and the one of the project; with scheme, chooses the one new devices get and the check compares the tags with	Lista os esquemas de códigos de letras para identificadores de dispositivo (IEC 81346-2 e os de plugins) e o do projeto; com scheme, escolhe o que os novos dispositivos recebem e com o qual a verificação compara os identificadores
 Lists the users of the parts server (administrators only)	Lista os usuários do servidor de peças (somente administradores)
+Lists the workspaces of a workspace file with their built-in workspace and description	Lista os espaços de trabalho de um arquivo de espaços de trabalho com seu espaço de trabalho integrado e sua descrição
 Loaded plugins (built-in and from the plugin folders of --plugins / OPENECRAFT_PLUGINS) with their commands, checks, reports and exports; enables or disables one for this session	Plug-ins carregados (integrados e das pastas de plug-ins de --plugins / OPENECRAFT_PLUGINS) com seus comandos, verificações, relatórios e exportações; ativa ou desativa um para esta sessão
 Local file to put into the vault	Arquivo local a colocar no vault
 Local groups of the user, separated by commas	Grupos locais do usuário, separados por vírgulas
@@ -163,6 +171,8 @@ Name of the importer (default: chosen by the extension)	Nome do importador (padr
 Name of the knowledge vault (default Vault)	Nome do vault (padrão Vault)
 Name of the scheme to choose; none = the letters of the symbols, unchecked	Nome do esquema a escolher; none = as letras dos símbolos, sem verificação
 Name of the template (default: its template name, otherwise the project name)	Nome do modelo (padrão: seu nome de modelo, caso contrário o nome do projeto)
+Name of the workspace	Nome do espaço de trabalho
+Names of the workspaces, separated by commas (default: all)	Nomes dos espaços de trabalho, separados por vírgulas (padrão: todos)
 New accounts wait for the approval of an administrator (true) or sign in at once (false)	Novas contas aguardam a aprovação de um administrador (true) ou entram na hora (false)
 New file name (save as)	Novo nome de arquivo (salvar como)
 New pages for every value of the group column (default true)	Novas páginas para cada valor da coluna de agrupamento (padrão true)
@@ -208,6 +218,7 @@ Parameters of the importer as name=value, separated by commas, e.g. fit=true	Par
 Part number to add	Número da peça a adicionar
 Part number to remove	Número da peça a remover
 Part {} has no version {}	A peça {} não tem a versão {}
+Pass either steps or a script	Indique steps ou um script
 Pass files or a folder	Informe arquivos ou uma pasta
 Password (needed for new users; empty keeps the current one)	Senha (necessária para novos usuários; vazio mantém a atual)
 Password of the Vault user	Senha do usuário do Vault
@@ -241,6 +252,7 @@ Remove history entries older than this many days; the newest entry of a part sta
 Remove the grants of the user or group (only of this role and scope, if given)	Remover as concessões do usuário ou grupo (somente desta função e escopo, se informados)
 Removes a file from a part on the parts server	Remove um arquivo de uma peça no servidor de peças
 Removes a macro, or one of its further variants, from a macro library file	Remove uma macro, ou uma de suas outras variantes, de um arquivo de biblioteca de macros
+Removes a workspace from a workspace file	Remove um espaço de trabalho de um arquivo de espaços de trabalho
 Removes the sign-in with Cloudflare Access saved for the parts server	Remove o login com Cloudflare Access salvo para o servidor de peças
 Replace a template of the same name	Substituir um modelo com o mesmo nome
 Replace the file at path if it exists	Substituir o arquivo em path se existir
@@ -257,6 +269,7 @@ Rights separated by commas: read, edit_parts, delete_parts, edit_catalogs, admin
 Role name	Nome da função
 Role of requests without sign-in; none: sign-in needed for reading	Função das solicitações sem entrada; none: é preciso entrar para ler
 Role: reader, manufacturer, editor, admin or a defined role	Função: reader, manufacturer, editor, admin ou uma função definida
+Saves a workspace in a workspace file (created if missing): a new one, or one of the file overwritten, in the arrangement of a built-in workspace as its template	Salva um espaço de trabalho em um arquivo de espaços de trabalho (criado se não existir): um novo, ou um do arquivo sobrescrito, na disposição de um espaço de trabalho integrado como modelo
 Saves items of a page (window macro) or the whole page (page macro) with the project data they use as a macro or a variant of one in a macro library file	Salva itens de uma página (macro de janela) ou a página inteira (macro de página), com os dados do projeto que usam, como macro ou como variante de uma macro em um arquivo de biblioteca de macros
 Saves the project as a template in the templates folder, with its parameters, formulas and page conditions; a template of the user with the name of a bundled one takes its place	Salva o projeto como modelo na pasta de modelos, com seus parâmetros, fórmulas e condições de página; um modelo do usuário com o nome de um incluído toma o lugar dele
 Saves the project to its file or to a new path	Salva o projeto em seu arquivo ou em um novo caminho
@@ -281,6 +294,7 @@ Start from a project template (list_project_templates: the bundled ones such as 
 Start from a project template: a built-in one (Machine, Distribution board (IEC 61439), Empty (IEC 60204-1)) or a project file	Começar a partir de um modelo de projeto: um integrado (Machine, Distribution board (IEC 61439), Empty (IEC 60204-1)) ou um arquivo de projeto
 Start from an example project (names: list_examples)	Começar a partir de um projeto de exemplo (nomes: list_examples)
 Start from the demo project	Começar a partir do projeto de demonstração
+Step {}: unknown command {}	Passo {}: comando desconhecido {}
 Stores a file (datasheet, image, model, macro …) with a part on the parts server	Armazena um arquivo (folha de dados, imagem, modelo, macro …) com uma peça no servidor de peças
 Stores the project's own title blocks, report schemes and plot frames as the company's form library on the parts server (editors)	Armazena os selos, esquemas de relatório e molduras do projeto como biblioteca de formulários da empresa no servidor de peças (editores)
 Subproject file (.oec)	Arquivo de subprojeto (.oec)
@@ -331,6 +345,8 @@ What to write: oec (project file), oecp (split project in a folder of its own) o
 What to write: oec (project file), oecproj (project folder in a folder of its own), oecp (split project in a folder of its own) or oecz (archive); default: by the extension of the output	O que é gravado: oec (arquivo de projeto), oecproj (pasta de projeto em uma pasta própria), oecp (projeto dividido em uma pasta própria) ou oecz (arquivo compactado); padrão: pela extensão da saída
 Who creates the project (Created by)	Quem cria o projeto (Criado por)
 Works out the values of a project template for the given parameters (rated current, setting ranges, parts) without starting a project	Calcula os valores de um modelo de projeto para os parâmetros informados (corrente nominal, faixas de ajuste, peças) sem iniciar um projeto
+Workspace file (JSON, exported by the editor)	Arquivo de espaços de trabalho (JSON, exportado pelo editor)
+Workspace file to take the workspaces of	Arquivo de espaços de trabalho cujos espaços de trabalho são usados
 Writes nothing: lists the files that are not in the canonical form and fails if there are any	Não grava nada: lista os arquivos que não estão na forma canônica e falha se houver algum
 Writes the check scheme of the project (checks switched off, message levels) to a file	Grava o esquema de verificação do projeto (verificações desativadas, níveis de mensagem) em um arquivo
 Writes the embedded file of a document page	Grava o arquivo incorporado de uma página de documento
@@ -339,12 +355,14 @@ Writes the project into an archive (.oecz: project, manifest, embedded files, op
 Writes the project's property definitions, function definitions and schemes as a library file	Grava as definições de propriedade, definições de função e esquemas do projeto como arquivo de biblioteca
 Writes the settings of the project (wire numbering, potentials, wire defaults and colours, marking, hose defaults, cross references, check scheme) to a file	Grava as configurações do projeto (numeração de fios, potenciais, padrões e cores de fios, marcação, padrões de mangueira, referências cruzadas, esquema de verificação) em um arquivo
 Writes the structure management (aspects, identifiers, codes of the page aspects, page tree, work areas) as a template file	Grava o gerenciamento de estruturas (aspectos, identificadores, códigos dos aspectos de página, árvore de páginas, áreas de trabalho) como arquivo de modelo
+Writes workspaces of a workspace file to another workspace file	Grava espaços de trabalho de um arquivo de espaços de trabalho em outro arquivo de espaços de trabalho
 csv (default) or eplan_xml	csv (padrão) ou eplan_xml
 erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad or freecad	erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad ou freecad
 erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad, freecad or exchange	erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad, freecad ou exchange
 git {} failed: {}	git {} falhou: {}
 mcp --attach needs the address and the token of the editor (AI assistant settings): --attach <url> --token <token> or OPENECRAFT_EDITOR_URL and OPENECRAFT_EDITOR_TOKEN	mcp --attach precisa do endereço e do token do editor (configurações do assistente de IA): --attach <url> --token <token> ou OPENECRAFT_EDITOR_URL e OPENECRAFT_EDITOR_TOKEN
 on page {}	na página {}
+on_error is stop or continue, not {}	on_error é stop ou continue, não {}
 openecraft-cli mcp --attach <url> --token <token>\n\nPasses the messages on to the MCP server of the running editor (address and token in its AI assistant settings, also OPENECRAFT_EDITOR_URL and OPENECRAFT_EDITOR_TOKEN): the agent works on the project open in the editor.\n	openecraft-cli mcp --attach <url> --token <token>\n\nRepassa as mensagens ao servidor MCP do editor em execução (endereço e token nas configurações do seu assistente de IA, também OPENECRAFT_EDITOR_URL e OPENECRAFT_EDITOR_TOKEN): o agente trabalha no projeto aberto no editor.\n
 openecraft-cli version\n\nShows the version of the command line (also --version or -V)\n	openecraft-cli version\n\nMostra a versão da linha de comando (também --version ou -V)\n
 section {}	seção {}
@@ -360,6 +378,7 @@ wire {} on page {}	fio {} na página {}
 {} is no file of a project folder or split project	{} não é um arquivo de uma pasta de projeto nem de um projeto dividido
 {} is no project folder or split project	{} não é uma pasta de projeto nem um projeto dividido
 {} is not a device of the circuit	{} não é um dispositivo do circuito
+{} of {} projects failed	{} de {} projetos falharam
 {} on page {}	{} na página {}
 {} was written by an older version: open it with the editor or the command line and save it once, then check its files	{} foi gravado por uma versão mais antiga: abra-o com o editor ou a linha de comando, salve-o uma vez e depois verifique seus arquivos
 {} was written by an older version: open it with the editor or the command line and save it once, then run fmt	{} foi gravado por uma versão mais antiga: abra-o com o editor ou a linha de comando e salve-o uma vez, depois execute fmt

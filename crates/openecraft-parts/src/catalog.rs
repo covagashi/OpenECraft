@@ -95,6 +95,21 @@ fn room_installation(c: &mut C) {
         p.current = "16 A".into();
         wall(p, 300.0, extra);
     }
+    // Swiss socket outlets of SN 441011: types 13 and 23 single-phase, types 15 and 25
+    // three-phase (ratings of the public information sheet of ESTI, the Swiss
+    // inspectorate). They stand on the generic socket outlet symbols like the others.
+    for (number, desc, pins, current, (w, d), height, price) in [
+        ("GEN.SOCKET-T13-UP", "Socket outlet type 13 (T13) 10 A 250 V L+N+PE, SN 441011, flush-mounted, with cover plate", "L N PE", "10 A", (80.0, 12.0), 300.0, 8.5),
+        ("GEN.SOCKET-T13-3X-UP", "Triple socket outlet 3 x type 13 (T13) 10 A 250 V L+N+PE, SN 441011, flush-mounted, with cover plate", "L N PE", "10 A", (80.0, 14.0), 300.0, 15.0),
+        ("GEN.SOCKET-T23-UP", "Socket outlet type 23 (T23) 16 A 250 V L+N+PE, SN 441011, flush-mounted, with cover plate", "L N PE", "16 A", (80.0, 12.0), 300.0, 11.0),
+        ("GEN.SOCKET-T15-5P-UP", "Socket outlet type 15 (T15) 10 A 400 V 3L+N+PE, SN 441011, flush-mounted, with cover plate", "L1 L2 L3 N PE", "10 A", (80.0, 20.0), 1050.0, 26.0),
+        ("GEN.SOCKET-T25-5P-UP", "Socket outlet type 25 (T25) 16 A 400 V 3L+N+PE, SN 441011, flush-mounted, with cover plate", "L1 L2 L3 N PE", "16 A", (80.0, 20.0), 1050.0, 29.0),
+    ] {
+        let p = c.add(number, desc, inst, "Socket outlet", "XD", price, (w, 80.0, d, 0.08), &[(SocketOutlet, pins)]);
+        p.voltage = if pins.contains("L2") { "400 V AC" } else { "250 V AC" }.into();
+        p.current = current.into();
+        wall(p, height, "Standard: SN 441011");
+    }
     let p = c.add("GEN.DATA-RJ45-2X-UP", "Data outlet 2 x RJ45 Cat 6A, shielded, flush-mounted, with central plate and frame 80 x 80 mm", inst, "Data outlet", "XF", 24.0, (80.0, 80.0, 14.0, 0.07), &[(Generic, "P1 P2")]);
     wall(p, 300.0, "Category: 6A (10 Gbit Ethernet)");
     let p = c.add("GEN.TV-SAT-UP", "Antenna outlet TV / radio / SAT, end outlet, flush-mounted, with central plate and frame 80 x 80 mm", inst, "Antenna outlet", "XF", 14.0, (80.0, 80.0, 14.0, 0.07), &[(Generic, "TV R SAT")]);
@@ -776,6 +791,17 @@ Breaking capacity: 100 kA".into();
 
     let p = c.add("GEN.SOCKET-DIN-16A", "Socket outlet type F for mounting rail, 16 A 250 V", "Installation devices", "Socket outlet", "X", 14.0, (45.0, 90.0, 60.0, 0.1), &[(SocketOutlet, "L N PE")]);
     p.current = "16 A".into();
+    // Service outlets of Swiss distribution boards: types 13 and 23 of SN 441011 for the
+    // mounting rail, 3.5 modules wide.
+    for (number, desc, current, price) in [
+        ("GEN.SOCKET-DIN-T13", "Socket outlet type 13 (T13) for mounting rail, 10 A 250 V L+N+PE, SN 441011, 3.5 modules", "10 A", 16.0),
+        ("GEN.SOCKET-DIN-T23", "Socket outlet type 23 (T23) for mounting rail, 16 A 250 V L+N+PE, SN 441011, 3.5 modules", "16 A", 19.0),
+    ] {
+        let p = c.add(number, desc, "Installation devices", "Socket outlet", "X", price, (63.0, 90.0, 60.0, 0.12), &[(SocketOutlet, "L N PE")]);
+        p.voltage = "250 V AC".into();
+        p.current = current.into();
+        p.tech_data = "Standard: SN 441011".into();
+    }
     // Made for direct wall mounting in a room (Layout space › Insert › Wall-mounted part).
     let p = c.add("GEN.LIGHT-EM-3W", "Emergency light LED 3 W, 3 h, IP65, for wall mounting", "Installation devices", "Emergency light", "E", 89.0, (350.0, 120.0, 60.0, 0.9), &[(Signal, "L N")]);
     p.voltage = "230 V AC".into();
