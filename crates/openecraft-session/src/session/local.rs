@@ -15,7 +15,6 @@ use super::Session;
 use openecraft_core::engine::journal::Line;
 use openecraft_core::engine::{self, log, replay as engine_replay, Txn};
 use openecraft_core::model::Project;
-use openecraft_core::store::lease::LeaseError;
 use openecraft_core::store::local::guest::{Event, Guest};
 use openecraft_core::store::{journal, layout, local, replay, share, ProjectFolderStore, ProjectStore};
 use openecraft_i18n::{tr, tr_fmt};
@@ -77,6 +76,38 @@ impl Joined {
         }
     }
 }
+
+/// A session whose folder lies on a share that could neither host it under the lease nor join
+/// its host ([`Session::host_or_join_share`]: the share failed for a moment, the old host's
+/// journal could not be read at a takeover): without a lease nothing fences a write, so it
+/// writes nothing to the folder, neither journal nor fold, and tries again
+/// ([`Session::retry_hosting`]), sending or journaling what it holds then.
+pub(crate) struct Unhosted {
+    /// The transactions no host confirmed, by step.
+    resend: Vec<(u64, Txn)>,
+    /// The highest number of a host's journal the session saw.
+    seen: u64,
+    /// The last step of the log then: those after it go along.
+    step: u64,
+    /// When it tries again (milliseconds of the session's clock).
+    at: u64,
+    /// Why, in the language of the moment.
+    why: String,
+}
+
+impl Unhosted {
+    pub(crate) fn retry_at(&self) -> u64 {
+        self.at
+    }
+
+    /// Why no fold writes the folder.
+    pub(crate) fn why(&self) -> String {
+        self.why.clone()
+    }
+}
+
+/// How long a session waits before it tries a folder on a share again that it could neither host nor join (milliseconds).
+const UNHOSTED_RETRY: u64 = 2_000;
 
 /// The host's transactions a guest keeps for files read again ([`Joined::recent`]).
 const RECENT: usize = 4096;
@@ -157,6 +188,13 @@ impl Session {
     /// the lease runs out (2 minutes), then takes over
     /// shortcut: the claim and the connection run on the thread of the session (a job of `openecraft-jobs` is to come)
     fn host_or_join_share(&mut self, manifest: &Path, dir: &Path, resend: Vec<(u64, Txn)>, options: &share::Options) -> Option<Joined> {
+        if self.journal.is_none() {
+            match journal::Journal::open(openecraft_core::fsys::native(), dir, self.prj.client) {
+                Ok(journal) => self.journal = Some(journal),
+                Err(e) => return self.unhost(resend, openecraft_i18n::io_error(&e)),
+            }
+        }
+        let mut why = String::new();
         for _ in 0..ANNOUNCE_TRIES {
             let journal = self.journal.as_ref()?;
             let me = share::Me { client: journal.client(), session: journal.session(), seq: journal.seq(), app: "editor" };
@@ -167,16 +205,68 @@ impl Session {
                     self.host = Some(*host);
                     return None;
                 }
-                Ok(share::Opened::Guest(client)) => {
-                    let guest = Guest::start(client, manifest, resend.clone(), self.wake_fn()).ok()?;
-                    return Some(Joined { guest, unconfirmed: resend, received: 0, seen: 0, own: 0, mine: BTreeMap::new(), held: VecDeque::new(), recent: VecDeque::new(), waiting: Vec::new() });
-                }
+                Ok(share::Opened::Guest(client)) => match Guest::start(client, manifest, resend.clone(), self.wake_fn()) {
+                    Ok(guest) => {
+                        self.unhosted = None;
+                        return Some(Joined { guest, unconfirmed: resend, received: 0, seen: 0, own: 0, mine: BTreeMap::new(), held: VecDeque::new(), recent: VecDeque::new(), waiting: Vec::new() });
+                    }
+                    Err(e) => return self.unhost(resend, openecraft_i18n::io_error(&e)),
+                },
                 // The host has not written where it is reached yet.
-                Err(share::Unopened::NotAnnounced(_)) => std::thread::sleep(ANNOUNCE_WAIT),
-                Err(share::Unopened::Failed(_)) => return None,
+                Err(share::Unopened::NotAnnounced(not)) => {
+                    why = not;
+                    std::thread::sleep(ANNOUNCE_WAIT);
+                }
+                Err(share::Unopened::Failed(failed)) => return self.unhost(resend, failed),
             }
         }
+        self.unhost(resend, why)
+    }
+
+    /// This session could neither host its folder on a share nor join its host, for `why`: it
+    /// drops its journal and writes nothing to the folder until it tries again ([`Unhosted`]),
+    /// told once, not at every try. Never a guest (none).
+    fn unhost(&mut self, resend: Vec<(u64, Txn)>, why: String) -> Option<Joined> {
+        let why = tr_fmt!("This window can neither host the project on the share nor reach the program that hosts it ({}): it writes nothing to the project folder and tries again", why);
+        if self.unhosted.is_none() {
+            self.replay_notes.push(why.clone());
+        }
+        let seen = self.unhosted.as_ref().map_or(0, |u| u.seen);
+        let step = self.history.log().entries().last().map_or(0, |e| e.seq);
+        self.journal = None;
+        self.unhosted = Some(Unhosted { resend, seen, step, at: (self.clock)().saturating_add(UNHOSTED_RETRY), why });
         None
+    }
+
+    /// A session that could neither host nor join its folder on a share tries again when it is
+    /// time ([`Unhosted`]): it hosts and journals what no host confirmed and the steps made
+    /// meanwhile (the next fold writes them), or follows the host and sends them. It stays
+    /// unhosted until either is done.
+    fn retry_hosting(&mut self) -> bool {
+        let now = (self.clock)();
+        let Some(u) = self.unhosted.as_mut().filter(|u| now >= u.at) else { return false };
+        u.at = u64::MAX;
+        let (mut resend, seen, step) = (u.resend.clone(), u.seen, u.step);
+        let entries = self.history.log().entries();
+        // The log starts anew with a replacement: all of it is after.
+        let restarted = entries.last().is_some_and(|last| last.seq < step);
+        resend.extend(entries.iter().filter(|e| restarted || e.seq > step).map(|e| (e.seq, step_txn(e))).filter(|(_, txn)| sent(txn)));
+        self.host_or_follow_after(resend, seen);
+        true
+    }
+
+    /// A new host on a share that could not read the journal of the host before or record how
+    /// far it read it ([`share::taken_over_lines`]): it does not host (its next fold would count
+    /// the old host's lines it did not read as folded) and hands the lease back.
+    fn give_up_share(&mut self, resend: Vec<(u64, Txn)>, seen: u64, why: String) {
+        self.requests.clear();
+        self.host = None;
+        self.lease = None;
+        self.replayed.clear();
+        self.unhost(resend, why);
+        if let Some(u) = &mut self.unhosted {
+            u.seen = u.seen.max(seen);
+        }
     }
 
     /// Calls the wake of the front end, when it is set ([`Session::set_wake`]).
@@ -368,27 +458,45 @@ impl Session {
     pub(super) fn take_over_host(&mut self, joined: Joined) {
         let Joined { guest, unconfirmed, seen, .. } = joined;
         drop(guest);
-        self.host_or_follow_after(unconfirmed, seen);
+        if self.host_or_follow_after(unconfirmed, seen) {
+            self.replay_notes.push(tr("The program that had the project open closed: this window writes the project folder now").to_string());
+        }
     }
 
     /// [`Session::take_over_host`] with the transactions `unconfirmed` (by step) no host
-    /// confirmed, after the highest number `seen` of the journal of the host before.
-    fn host_or_follow_after(&mut self, unconfirmed: Vec<(u64, Txn)>, seen: u64) {
-        let Some(manifest) = self.stored_at.clone() else { return };
-        let Some(dir) = manifest.parent().map(Path::to_path_buf) else { return };
+    /// confirmed, after the highest number `seen` of the journal of the host before. Whether
+    /// this session hosts the folder now; on a share neither host nor guest when the share
+    /// fails ([`Unhosted`]).
+    fn host_or_follow_after(&mut self, unconfirmed: Vec<(u64, Txn)>, seen: u64) -> bool {
+        let Some(manifest) = self.stored_at.clone() else { return false };
+        let Some(dir) = manifest.parent().map(Path::to_path_buf) else { return false };
         let fs = openecraft_core::fsys::Native;
         self.journal = journal::Journal::open(openecraft_core::fsys::native(), &dir, self.prj.client).ok();
         if let Some(joined) = self.host_or_join(&manifest, unconfirmed.clone()) {
             self.journal = None;
             self.guest = Some(joined);
-            return;
+            return false;
+        }
+        if self.host.is_none() {
+            if let Some(u) = &mut self.unhosted {
+                u.seen = u.seen.max(seen);
+                return false;
+            }
         }
         // The lines the old host left (a crash; on a share also a host asleep that still holds
-        // them), and what it never confirmed.
+        // them), and what it never confirmed. A new host on a share that cannot read them, or
+        // record how far it did, does not host.
         let pending = match &self.host {
-            Some(host) if host.on_share() => share::taken_over_lines(&fs, &dir, host).ok(),
+            Some(host) if host.on_share() => match share::taken_over_lines(&fs, &dir, host) {
+                Ok(pending) => Some(pending),
+                Err(e) => {
+                    self.give_up_share(unconfirmed, seen, openecraft_i18n::io_error(&e));
+                    return false;
+                }
+            },
             _ => replay::pending(&fs, &dir).ok(),
         };
+        self.unhosted = None;
         let own: Vec<Line> = unconfirmed.iter().map(|(_, txn)| Line::at(0, 0, "", txn, txn.time_ms)).collect();
         let report = pending.as_ref().map(|pending| self.replay_pending(pending)).unwrap_or_default();
         // Its own, steps of the history already: only what the old host's lines put over them
@@ -421,7 +529,7 @@ impl Session {
         if report.changed() {
             self.replay_notes.push(tr_fmt!("{} changes of the operation journal were not in the files yet: they were replayed", report.applied + report.merged));
         }
-        self.replay_notes.push(tr("The program that had the project open closed: this window writes the project folder now").to_string());
+        true
     }
 
     /// Replays the lines of `pending` over the project and every undo state; their segments go
@@ -444,11 +552,15 @@ impl Session {
     /// A session that opened a folder on a share and took it over from a host whose lease ran
     /// out (asleep on another computer, its program still holds its journal) replays that host's
     /// lines, which the replay on opening left to it, and records how far it read them
-    /// ([`share::taken_over_lines`]): the old host sends what it writes later to this one.
+    /// ([`share::taken_over_lines`]): the old host sends what it writes later to this one. One
+    /// that cannot read them, or record how far it did, does not host ([`Unhosted`]).
     pub(super) fn replay_taken_over(&mut self) {
         let Some(dir) = self.stored_at.as_deref().and_then(Path::parent).map(Path::to_path_buf) else { return };
         let Some(host) = self.host.as_ref().filter(|h| h.on_share() && h.taken_over().is_some()) else { return };
-        let Ok(pending) = share::taken_over_lines(&openecraft_core::fsys::Native, &dir, host) else { return };
+        let pending = match share::taken_over_lines(&openecraft_core::fsys::Native, &dir, host) {
+            Ok(pending) => pending,
+            Err(e) => return self.give_up_share(Vec::new(), 0, openecraft_i18n::io_error(&e)),
+        };
         let report = self.replay_pending(&pending);
         if let Some(journal) = &mut self.journal {
             journal.go_on_after(pending.max_seq());
@@ -490,7 +602,8 @@ impl Session {
     /// withdrawn and not done. A session that follows a host takes what it answered and
     /// published ([`Session::follows_host`]). Returns whether the project changed.
     pub fn serve_clients(&mut self, can_commit: bool) -> bool {
-        let followed = self.follow(can_commit);
+        let retried = self.retry_hosting();
+        let followed = self.follow(can_commit) || retried;
         if followed {
             self.clamp_page();
         }
@@ -542,8 +655,10 @@ impl Session {
     /// holds go unanswered and its listener closes, so that its guests take their transactions
     /// to the new host. It follows the new host too ([`Session::host_or_follow_after`]) and sends it its
     /// own steps that host did not read from its journal: those after the point it recorded
-    /// ([`journal::write_cut`]); without that point the new host has not read the journal
-    /// yet and reads them all. Its journal goes: its lines after that point are never read.
+    /// ([`journal::write_cut`]). Without that point it sends all those the files lack: the new
+    /// host has not read the journal yet (it reads them too, and those sent again are refused
+    /// as stale), or took over without the session file of this one, whose lines it leaves to
+    /// this program. Its journal goes: its lines after that point are never read.
     fn leave_lost_host(&mut self) {
         self.requests.clear();
         let Some(host) = self.host.take() else { return };
@@ -554,9 +669,10 @@ impl Session {
         if let (Some(mut journal), Some(dir)) = (self.journal.take(), dir) {
             _ = journal.flush();
             seen = journal.seq();
-            if let Some(cut) = journal::cut(&openecraft_core::fsys::Native, &dir, journal.client(), journal.session()) {
-                own = self.own_lines.iter().filter(|(seq, _, txn)| *seq > cut && sent(txn)).map(|(_, step, txn)| (*step, txn.clone())).collect();
-            }
+            let fs = openecraft_core::fsys::Native;
+            // A folded number that cannot be read sends all it kept.
+            let after = journal::cut(&fs, &dir, journal.client(), journal.session()).unwrap_or_else(|| journal::folded_seq(&fs, &dir).unwrap_or(0));
+            own = self.own_lines.iter().filter(|(seq, _, txn)| *seq > after && sent(txn)).map(|(_, step, txn)| (*step, txn.clone())).collect();
         }
         self.own_lines.clear();
         self.replay_notes.push(tr("Another program took over the project on the share while this one did not renew its session: this window follows it now").to_string());
@@ -609,32 +725,31 @@ impl Session {
 
     /// Applies a transaction of another program as one step, journaled and flushed before
     /// it is confirmed (others act on it). An op whose value changed here meanwhile refuses it
-    /// whole. On a share only while this session holds the lease: one that lost it answers
-    /// nothing (none), and the guest sends it to the new host. A check of the lease that fails
-    /// after the line is written answers nothing either: whether the new host read the line is
-    /// not known, and a transaction sent again that is in the project already is refused as
-    /// stale, after which the guest reads the files.
+    /// whole. On a share only while this session holds the lease (`share::confirmed`): one that
+    /// lost it, or cannot check it for a moment (the share), answers nothing (none), and the
+    /// guest sends it again, to this host or the new one. A check of the lease that fails after
+    /// the line is written answers nothing either: whether the new host read the line is not
+    /// known, and a transaction sent again that is in the project already is refused as stale,
+    /// after which the guest reads the files.
     fn apply_for_client(&mut self, txn: openecraft_core::engine::Txn) -> Option<local::Answer> {
         let lease = |s: &Self| s.host.as_ref().map_or(Ok(()), local::Host::confirm);
-        match lease(self) {
-            Ok(()) => {}
-            Err(LeaseError::Lost { .. }) => return None,
-            Err(e) => return Some(local::Answer::Refused(e.to_string())),
+        let apply = |s: &mut Self| {
+            let command = if txn.command.is_empty() { "client" } else { txn.command.as_str() };
+            s.edit_ops(txn.origin, command, txn.ops).map_err(|e| e.to_string())?;
+            // The guest's step, not this session's own ([`Session::leave_lost_host`]).
+            let step = s.history.log().entries().last().map_or(0, |e| e.seq);
+            s.own_lines.retain(|(_, own, _)| *own != step);
+            // A journal that cannot write keeps the line in memory and the folds write the change: applied all the same.
+            Ok(s.journal.as_mut().map_or(0, |j| {
+                _ = j.flush();
+                j.seq()
+            }))
+        };
+        match share::confirmed(self, lease, apply) {
+            share::Confirmed::Applied(seq) => Some(local::Answer::Applied { seq }),
+            share::Confirmed::Refused(why) => Some(local::Answer::Refused(why)),
+            share::Confirmed::Unanswered => None,
         }
-        let command = if txn.command.is_empty() { "client" } else { txn.command.as_str() };
-        if let Err(e) = self.edit_ops(txn.origin, command, txn.ops) {
-            return Some(local::Answer::Refused(e.to_string()));
-        }
-        // The guest's step, not this session's own ([`Session::leave_lost_host`]).
-        let step = self.history.log().entries().last().map_or(0, |e| e.seq);
-        self.own_lines.retain(|(_, own, _)| *own != step);
-        // A journal that cannot write keeps the line in memory and the folds write the change: applied all the same.
-        let seq = self.journal.as_mut().map_or(0, |j| {
-            _ = j.flush();
-            j.seq()
-        });
-        lease(self).ok()?;
-        Some(local::Answer::Applied { seq })
     }
 
     /// The window has the focus (`focused`) in this frame. When it loses it (another program

@@ -167,6 +167,9 @@ pub struct Session {
     /// The host this session follows when another program hosts its folder ([`local`]): it
     /// sends its transactions there instead of journaling them.
     guest: Option<local::Joined>,
+    /// The folder lies on a share, and this session could neither host it under the lease nor
+    /// join its host: it writes nothing to the folder and tries again ([`local::Unhosted`]).
+    unhosted: Option<local::Unhosted>,
     /// Wakes the front end for a request of another program ([`Session::set_wake`]).
     wake: Arc<Mutex<Option<openecraft_core::store::local::Wake>>>,
     /// The window had the focus in the last frame ([`Session::window_focused`]).
@@ -457,6 +460,7 @@ impl Session {
             requests: Vec::new(),
             own_lines: std::collections::VecDeque::new(),
             guest: None,
+            unhosted: None,
             wake: Arc::default(),
             focused: false,
             clock: Arc::new(openecraft_core::uuid::now_ms),
@@ -705,6 +709,7 @@ impl Session {
         // The journal before writes what waits before the new one counts on.
         self.leave_host();
         self.guest = None;
+        self.unhosted = None;
         self.journal = None;
         self.journal = manifest.as_deref().and_then(|m| m.parent()).and_then(|dir| Journal::open(openecraft_core::fsys::native(), dir, self.prj.client).ok());
         // Another program hosts the folder: this session follows it instead of journaling beside it.
@@ -854,17 +859,20 @@ impl Session {
     }
 
     /// How long until the next fold is due, for a front end that sleeps between events: none
-    /// when the folder lacks nothing.
+    /// when the folder lacks nothing. A session that could neither host nor join its folder on
+    /// a share tries again then too ([`Session::serve_clients`]).
     pub fn fold_due_in(&self) -> Option<std::time::Duration> {
-        if !self.unfolded() {
-            return None;
-        }
         let now = (self.clock)();
+        let retry = self.unhosted.as_ref().map(local::Unhosted::retry_at);
+        if !self.unfolded() {
+            return retry.map(|at| std::time::Duration::from_millis(at.saturating_sub(now)));
+        }
         let at = match (self.fold_retry, self.unfolded_since) {
             (Some((at, _)), _) => at,
             (None, Some(since)) if self.journal.as_ref().is_some_and(|j| !j.is_read_only()) => (self.last_edit + ms(self.fold_times.idle)).min(since + ms(self.fold_times.longest)),
             _ => now,
         };
+        let at = retry.map_or(at, |retry| retry.min(at));
         Some(std::time::Duration::from_millis(at.saturating_sub(now)))
     }
 
@@ -929,8 +937,12 @@ impl Session {
             let floor = manifest.parent().and_then(|dir| journal::live_floor(&openecraft_core::fsys::Native, dir, Some((j.client(), j.session()))));
             floor.map_or(j.seq(), |first| j.seq().min(first - 1))
         });
-        // The record of the counter before the files that hold the new ids: without it they are not written.
-        let mut folder = self.keep_counter().and_then(|()| ProjectFolderStore::open(&manifest));
+        let mut folder = match self.unhosted.as_ref().map(local::Unhosted::why) {
+            // Neither host nor guest of a folder on a share: no lease fences a write.
+            Some(why) => Err(why),
+            // The record of the counter before the files that hold the new ids: without it they are not written.
+            None => self.keep_counter().and_then(|()| ProjectFolderStore::open(&manifest)),
+        };
         if let (Some(lease), Ok(store)) = (&self.lease, &mut folder) {
             // Before a save, and when it is due: the renewal checks the lease too.
             if let Err(e) = lease.renew_if_due(self.lease_folded) {

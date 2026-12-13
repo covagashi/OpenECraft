@@ -175,16 +175,13 @@ pub fn drop_replayed(fs: &dyn FileSystem, project_dir: &Path, names: &[String], 
     }
     let gone: Vec<&String> = folded.iter().map(|(name, _)| name).filter(|name| !fs.exists(&dir.join(name))).collect();
     for name in &gone {
-        // The lock file a killed program left: no other holder has it.
+        // The lock file a killed program left: no other holder has it. The cut of a session
+        // (a host that lost the folder of a share) stays: a share is not trusted to show the
+        // lock of a program asleep on another computer, which may still write.
         let (other, client, _, session, _, _) = journal::segment_key(name);
         let live = dir.join(journal::live_name(client, &session));
         if !other && !fs.is_held(&live) {
             _ = fs.remove_file(&live);
-            // The cut goes with the last segment of its session, whose program writes no more.
-            let left = journal::segments(fs, project_dir).is_ok_and(|read| read.segments.iter().any(|s| journal::segment_key(&s.name).3 == session && journal::segment_key(&s.name).1 == client));
-            if !left {
-                _ = fs.remove_file(&dir.join(journal::cut_name(client, &session)));
-            }
         }
     }
     gone.len()

@@ -18,11 +18,12 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, Receiver, Sender};
 use std::sync::Arc;
-use std::thread::JoinHandle;
 use std::time::Duration;
 
 /// How long a guest waits before it asks again after a fold of the host that failed.
 const RETRY: Duration = Duration::from_secs(1);
+/// How long a guest that goes waits for its sender to hand over what waits ([`Guest`]'s drop).
+const CLOSE_WAIT: Duration = Duration::from_secs(5);
 
 /// What the guest heard from the host, in order.
 #[derive(Debug)]
@@ -46,7 +47,8 @@ pub struct Guest {
     jobs: Option<Sender<Job>>,
     events: Receiver<Event>,
     stop: Arc<AtomicBool>,
-    sender: Option<JoinHandle<()>>,
+    /// Closed when the sender ends (it hands over what waits first).
+    sent: Option<Receiver<()>>,
     /// The key of the host when it is a session of this program (a folder open in two of
     /// its windows): it answers on the thread that drops the guest, which must not wait for
     /// it then; the host answers what the guest sent before it closes ([`Awaited`]).
@@ -116,10 +118,14 @@ impl Guest {
         }
         let link = Link { client, manifest: manifest.to_path_buf(), tell, wake };
         let (sending, stopped) = (link.clone(), Arc::clone(&stop));
-        let sender = std::thread::Builder::new().name("local-guest-send".into()).spawn(move || send(&sending, &todo, &stopped))?;
+        let (done, sent) = mpsc::channel::<()>();
+        std::thread::Builder::new().name("local-guest-send".into()).spawn(move || {
+            let _done = done;
+            send(&sending, &todo, &stopped);
+        })?;
         let stopped = Arc::clone(&stop);
         std::thread::Builder::new().name("local-guest-follow".into()).spawn(move || follow(&link, &stopped))?;
-        Ok(Guest { jobs: Some(jobs), events, stop, sender: Some(sender), in_process })
+        Ok(Guest { jobs: Some(jobs), events, stop, sent: Some(sent), in_process })
     }
 
     /// Sends the transaction `id` to the host after those sent before.
@@ -136,14 +142,17 @@ impl Guest {
 }
 
 impl Drop for Guest {
-    /// Sends what waits, then ends; the follower ends after its wait for the host. A host
-    /// of this program may answer on this very thread: the sender then goes on alone, and
-    /// the host takes what waits when it answers next, at the latest before it closes.
+    /// Sends what waits, then ends; the follower ends after its wait for the host. It waits
+    /// for the sender up to [`CLOSE_WAIT`] (the thread that drops it is a window's): a host
+    /// that answers does in a moment, one whose computer went over a network not for minutes;
+    /// the sender then goes on alone while the program runs. A host of this program may answer
+    /// on this very thread: the sender then goes on alone at once, and the host takes what
+    /// waits when it answers next, at the latest before it closes.
     fn drop(&mut self) {
         self.stop.store(true, Ordering::SeqCst);
         drop(self.jobs.take());
-        if let Some(sender) = self.sender.take().filter(|_| self.in_process.is_none()) {
-            _ = sender.join();
+        if let Some(sent) = self.sent.take().filter(|_| self.in_process.is_none()) {
+            _ = sent.recv_timeout(CLOSE_WAIT);
         }
     }
 }

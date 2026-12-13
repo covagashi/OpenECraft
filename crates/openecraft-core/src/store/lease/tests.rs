@@ -108,10 +108,17 @@ fn a_held_lease_renews_when_due_and_gives_its_number_to_a_save_while_fresh() {
 struct Busy {
     fs: Arc<MemoryFs>,
     refusals: Mutex<u32>,
+    /// Reads of session files that fail as the share does for a moment.
+    unreadable: Mutex<u32>,
 }
 
 impl FileSystem for Busy {
     fn read(&self, path: &Path) -> io::Result<Vec<u8>> {
+        let mut unreadable = self.unreadable.lock().unwrap();
+        if *unreadable > 0 && path.parent().is_some_and(|dir| dir.ends_with(SESSION_DIR)) {
+            *unreadable -= 1;
+            return Err(io::Error::new(io::ErrorKind::TimedOut, "the share does not answer"));
+        }
         self.fs.read(path)
     }
     fn write(&self, path: &Path, bytes: &[u8]) -> io::Result<()> {
@@ -154,7 +161,7 @@ impl FileSystem for Busy {
 #[test]
 fn a_fence_held_open_for_a_moment_is_moved_aside_when_it_is_free_again() {
     let memory = MemoryFs::shared();
-    let busy = Arc::new(Busy { fs: memory.clone(), refusals: Mutex::new(0) });
+    let busy = Arc::new(Busy { fs: memory.clone(), refusals: Mutex::new(0), unreadable: Mutex::new(0) });
     let fs: Fs = busy.clone();
     let dir = plant(&fs);
     let Claim::Host(first) = claim(fs.clone(), &dir, me("pc-1"), 0, Times::default()).unwrap() else { panic!("hosts") };
@@ -220,4 +227,35 @@ fn the_holder_of_the_lease_is_the_host_that_renewed_within_it_and_did_not_hand_o
     assert!(holder(&*fs, &dir, 3 * MINUTE, times).is_none(), "after the lease");
     first.release(0).unwrap();
     assert!(holder(&*fs, &dir, MINUTE, times).is_none(), "handed over");
+}
+
+#[test]
+fn a_session_file_the_share_does_not_give_for_a_moment_is_not_taken_over_without_its_host() {
+    let memory = MemoryFs::shared();
+    let busy = Arc::new(Busy { fs: memory.clone(), refusals: Mutex::new(0), unreadable: Mutex::new(0) });
+    let fs: Fs = busy.clone();
+    let dir = plant(&fs);
+    let Claim::Host(_first) = claim(fs.clone(), &dir, me("pc-1"), 0, Times::default()).unwrap() else { panic!("hosts") };
+    // After the lease the file of the host before cannot be read twice: the takeover would not
+    // know whose journal it takes over.
+    *busy.unreadable.lock().unwrap() = 2;
+    assert!(claim(fs.clone(), &dir, me("pc-2"), 3 * MINUTE, Times::default()).is_err(), "no host without the one before");
+    assert_eq!(numbers(&*fs, &dir).unwrap(), [1]);
+    // Read once more after the first failure: the file was there all along.
+    *busy.unreadable.lock().unwrap() = 1;
+    let Claim::Host(second) = claim(fs.clone(), &dir, me("pc-2"), 3 * MINUTE, Times::default()).unwrap() else { panic!("takes over") };
+    assert_eq!(second.previous().map(|f| (f.n, f.computer.as_str())), Some((1, "pc-1")));
+}
+
+#[test]
+fn a_program_with_a_shorter_lease_waits_for_the_lease_of_the_host() {
+    let fs: Fs = MemoryFs::shared();
+    let dir = plant(&fs);
+    let long = Times { lease: 10 * MINUTE, heartbeat: 3 * MINUTE };
+    let Claim::Host(_host) = claim(fs.clone(), &dir, me("pc-1"), 0, long).unwrap() else { panic!("hosts") };
+    // Two and a half minutes after its last renewal: within its lease, past the default one.
+    let now = 5 * MINUTE / 2;
+    assert_eq!(holder(&*fs, &dir, now, Times::default()).map(|f| f.n), Some(1), "a program under the lock joins it");
+    assert!(matches!(claim(fs.clone(), &dir, me("pc-2"), now, Times::default()).unwrap(), Claim::Held(_)), "nor does a program on the share take it over");
+    assert!(holder(&*fs, &dir, 11 * MINUTE, Times::default()).is_none(), "after its lease");
 }

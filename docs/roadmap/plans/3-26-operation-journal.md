@@ -370,7 +370,7 @@ then encrypted with a BLAKE3 key stream and carries a keyed hash of its number (
 ADR: only who reads the share joins, and no other machine poses as the host). Unlike a certificate it gives no
 forward secrecy; the random numbers come from the hash seeds of std (`uuid::random`), as the keys of one computer
 do. Per transaction the host checks the lease before it applies a guest's transaction, flushes the line to the
-share, and checks again before it confirms or publishes it (`Host::confirm`, `share::record`), and so before it publishes a line to a guest; a host
+share, and checks again before it confirms or publishes it (`Host::confirm`, `share::confirmed`), and so before it publishes a line to a guest; a host
 that finds a higher number refuses and writes nothing more (`Host::lost`). The takeover is `lease::claim` once the
 heartbeat is older than the lease (at once after a hand-over): the next number, the old fence to `.save/stale/`,
 and the old host's lines replayed up to its last complete one though its program may still hold them as live
@@ -418,6 +418,39 @@ core the cut, the fold past the lines taken over, both guards joining each other
 name of the computer, the previous host and the hidden key. Still left for later: the claim and the connection on a
 job thread instead of the session's; the moment between the new host reading the old host's journal and writing the
 cut (a line written then is neither read nor sent again).
+
+Amended after the second review of PR 5d: **no write without the lease, and no line left behind.** An editor whose
+folder lies on a share and that can neither host nor join it (`share::open` fails, the retries for a host that has
+not announced itself run out, the journal cannot be opened) no longer goes on alone, which wrote the files without
+a lease or a fence beside the host: it drops its journal, refuses its folds with the reason, says so once and tries
+again every 2 s from `serve_clients` (`session::local::Unhosted`; `fold_due_in` wakes the window for it), then hosts
+and journals, or joins and sends, what no host confirmed and the steps made meanwhile. A new host that cannot read
+the old host's journal or write the cut no longer hosts (`share::taken_over_lines` fails on a cut not written,
+`Session::give_up_share` hands the lease back and becomes unhosted), and `lease::claim` reads an expired session
+file the share did not give once more and fails on an error of the share instead of taking over without the host
+before (`Lease::previous` none only for a file that does not parse). The lost host without a cut sends all its
+steps journaled after the folded number (a new host that read them refuses them as stale). **Decided: the cut
+stays.** `replay::drop_replayed` no longer removes a cut with the last segment of its session: whether the program
+of a session still runs is told by the lock of the operating system, which ADR 0008 does not trust on a share, and
+a removed cut would let its later lines be replayed; a cut is a few bytes per takeover. The check, write and check
+of a guest's transaction is one function the session uses (`share::confirmed`, which replaces the test-only
+`share::record`), and a check that fails for a moment (`LeaseError::Stale`, `Io`) answers nothing instead of
+refusing, so the guest sends it again instead of losing it. A guest on a share bounds its waits (handshake 10 s,
+`Since` 6 s, `Apply` 80 s, a fold as on one computer) and a guest that closes waits for its sender at most 5 s, since
+over a network a host whose computer went sends no reset (no TCP keepalive in std). The listener takes at most 8
+connections of one address before they prove the key (`local::HANDSHAKES_PER_ADDRESS`). The session file names the
+lease of its host (`SessionFile::lease`), which `lease::claim` and `lease::holder` wait for when it is longer than
+their own. The debug form of `local::Announcement` hides its key. **Not changed: the random numbers of the key.**
+`uuid::random` hashes with keys std seeds from the random numbers of the operating system per thread, and the key is
+a BLAKE3 hash of eight of them; a fixed `uuid::set_source` is mixed in by XOR, which takes nothing from them, and
+the targets without random numbers of the system (the browser) have no sockets; `getrandom` would be a dependency of
+core with a branch per target. Tests: in core a session file the share fails to give is not taken over, a shorter
+lease waits for the host's, the cut stays and the old host's lines after it stay unread when its segment is written
+again, the outcomes of `confirmed` (a check that fails for a moment, a takeover while the line is written), a guest
+whose host goes silent hears it within seconds and closes at once, a flood of one address holds 8 connections, the
+hidden key of an announcement; in the session a folder that can be neither hosted nor joined is not written until it
+can, a new host that cannot write the cut does not host and the old host sends its steps, and a lease check that
+fails for a moment answers a guest nothing.
 
 **PR 6 (S). Benchmark.** Save cost at 500, 2,000 and 5,000 pages before and after; results into
 [storage.md](../../architecture/storage.md#speed-of-the-storage-layer). Done-when 3.

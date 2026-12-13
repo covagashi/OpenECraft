@@ -180,3 +180,12 @@ fn the_listener_serves_a_bounded_number_of_connections_at_once() {
     drop(first);
     _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn the_debug_form_of_a_client_on_a_share_hides_the_key_of_its_host() {
+    let secret = share::wire::Secret::random();
+    let file = SessionFile { key: secret.to_hex(), address: "10.0.0.7:40123".into(), computer: "PC-1".into(), ..SessionFile::default() };
+    let client = Client::on_share_at(&file, "pc-2").unwrap();
+    let shown = format!("{:?}", client.host);
+    assert!(!shown.contains(&secret.to_hex()) && shown.contains("40123"), "{shown}");
+}

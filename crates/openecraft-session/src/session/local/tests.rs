@@ -788,3 +788,76 @@ fn a_folder_on_a_share_that_cannot_be_read_is_not_asked_for_again_and_again() {
     assert!(s.host_or_join(&missing, Vec::new()).is_none());
     assert!(start.elapsed() < std::time::Duration::from_secs(2), "asked again: {:?}", start.elapsed());
 }
+
+#[test]
+fn a_folder_on_a_share_that_can_be_neither_hosted_nor_joined_is_not_written_until_it_can() {
+    use std::sync::atomic::{AtomicU64, Ordering};
+    let (_dir, manifest) = project_folder("share-unhosted");
+    let dir = manifest.parent().unwrap().to_path_buf();
+    let before = stored_page_name(&manifest);
+    // The share fails for a moment: the folder of the sessions cannot be listed.
+    let sessions = dir.join(openecraft_core::store::local::SESSION_DIR);
+    _ = std::fs::remove_dir_all(&sessions);
+    std::fs::write(&sessions, b"").unwrap();
+    let time = std::sync::Arc::new(AtomicU64::new(openecraft_core::uuid::now_ms()));
+    let clock = std::sync::Arc::clone(&time);
+    let mut s = open_on_share_with(&manifest, move || clock.load(Ordering::SeqCst));
+    assert!(!s.is_host() && !s.follows_host());
+    s.edit(Origin::Editor, "rename", |p| p.pages[0].name = "Held back".into());
+    s.fold_now();
+    assert_eq!(stored_page_name(&manifest), before, "no lease fences a write: nothing is written");
+    assert!(s.journal.is_none() && s.take_save_error().is_some());
+    // The share is back: it hosts and writes what it held back.
+    std::fs::remove_file(&sessions).unwrap();
+    time.fetch_add(60_000, Ordering::SeqCst);
+    s.serve_clients(true);
+    assert!(s.is_host() && s.lease.is_some());
+    s.fold_now();
+    assert_eq!(stored_page_name(&manifest), "Held back");
+}
+
+#[test]
+fn a_new_host_on_a_share_that_cannot_record_how_far_it_read_does_not_host_and_the_old_host_sends_its_steps() {
+    use std::sync::atomic::{AtomicU64, Ordering};
+    let (_dir, manifest) = project_folder("share-uncut");
+    let dir = manifest.parent().unwrap().to_path_buf();
+    let time = std::sync::Arc::new(AtomicU64::new(openecraft_core::uuid::now_ms()));
+    let clock = std::sync::Arc::clone(&time);
+    let mut first = open_on_share_with(&manifest, move || clock.load(Ordering::SeqCst));
+    first.edit(Origin::Editor, "rename", |p| p.pages[0].name = "Before the sleep".into());
+    first.journal.as_mut().unwrap().flush().unwrap();
+    let journal = first.journal.as_ref().unwrap();
+    // While the first sleeps another computer takes the folder over but cannot record how far
+    // it read the first one's journal.
+    let cut = dir.join(openecraft_core::store::journal::DIR).join(openecraft_core::store::journal::cut_name(journal.client(), journal.session()));
+    std::fs::create_dir_all(&cut).unwrap();
+    let mut third = open_on_share_with(&manifest, after_the_lease);
+    assert!(!third.is_host() && !third.follows_host(), "it does not host what it could not take over");
+    std::fs::remove_dir(&cut).unwrap();
+    // The first wakes and edits before its heartbeat notices.
+    first.edit(Origin::Editor, "rename", |p| p.pages[1].name = "After the wake".into());
+    first.journal.as_mut().unwrap().flush().unwrap();
+    // It wakes as late as the other computer.
+    time.store(after_the_lease(), Ordering::SeqCst);
+    serve_until(&mut [&mut first, &mut third], |s| {
+        s.iter().all(|s| s.prj.pages[0].name == "Before the sleep" && s.prj.pages[1].name == "After the wake") && s.iter().any(|s| s.is_host()) && s.iter().any(|s| s.follows_host())
+    });
+}
+
+#[test]
+fn a_host_on_a_share_that_cannot_check_its_lease_for_a_moment_does_not_refuse_the_guests_transaction() {
+    let (_dir, manifest) = project_folder("share-io");
+    let dir = manifest.parent().unwrap().to_path_buf();
+    let mut first = open_on_share(&manifest);
+    let name = first.prj.pages[0].name.clone();
+    let sessions = dir.join(openecraft_core::store::local::SESSION_DIR);
+    let away = dir.join("sessions-away");
+    std::fs::rename(&sessions, &away).unwrap();
+    std::fs::write(&sessions, b"").unwrap();
+    // No answer: the guest sends it again instead of taking its step back.
+    assert_eq!(first.apply_for_client(rename_page(&first.prj, &name, "Sent again")), None);
+    assert_eq!(first.prj.pages[0].name, name, "nothing applied");
+    std::fs::remove_file(&sessions).unwrap();
+    std::fs::rename(&away, &sessions).unwrap();
+    assert!(matches!(first.apply_for_client(rename_page(&first.prj, &name, "Sent again")), Some(Answer::Applied { .. })));
+}

@@ -35,6 +35,41 @@ fn txn(command: &str) -> Txn {
     Txn::new(ClientId(3), Origin::Editor, command, 7, Vec::new())
 }
 
+/// A guest's transaction written to the journal of `host` and confirmed as the session does it ([`confirmed`]).
+fn record(host: &Host, journal: &mut Journal, txn: &Txn) -> Confirmed {
+    confirmed(journal, |_| host.confirm(), |journal| {
+        let seq = journal.record(txn).map_err(|e| e.message())?;
+        journal.flush().map_err(|e| e.message())?;
+        Ok(seq)
+    })
+}
+
+#[test]
+fn a_guests_transaction_is_answered_only_while_the_lease_holds_before_and_after_it_is_written() {
+    let fs: Fs = MemoryFs::shared();
+    let dir = plant(&fs);
+    let (_, a_clock) = clock(0);
+    let a = host_of(open_at(&fs, &dir, 3, "a1b2", &a_clock));
+    let mut journal = Journal::open(fs.clone(), &dir, 3).unwrap();
+    assert_eq!(record(&a, &mut journal, &txn("held")), Confirmed::Applied(1));
+    // A check that fails for a moment (the share) is no refusal: the guest sends it again.
+    let mut checks = 0;
+    let hiccup = confirmed(&mut checks, |_| Err(LeaseError::Io("the share does not answer".into())), |_| Ok(2));
+    assert_eq!(hiccup, Confirmed::Unanswered);
+    assert_eq!(confirmed(&mut checks, |_| Err(LeaseError::Stale), |_| Ok(2)), Confirmed::Unanswered);
+    assert_eq!(confirmed(&mut checks, |_| Ok(()), |_| Err("changed meanwhile".to_string())), Confirmed::Refused("changed meanwhile".into()));
+    // Taken over while the line was written: written, but not confirmed.
+    let (_, later) = clock(3 * MINUTE);
+    let taken = confirmed(&mut journal, |_| a.confirm(), |journal| {
+        let seq = journal.record(&txn("during the takeover")).map_err(|e| e.message())?;
+        journal.flush().map_err(|e| e.message())?;
+        drop(host_of(open_at(&fs, &dir, 4, "c3d4", &later)));
+        Ok(seq)
+    });
+    assert_eq!(taken, Confirmed::Unanswered);
+    assert!(a.lost());
+}
+
 /// A program that hosts on the share: answers the requests of its guests on a thread of its
 /// own with its journal, as the session does, until it is stopped.
 struct Program {
@@ -54,16 +89,19 @@ impl Program {
                     }
                     let answer = match &incoming.request {
                         Request::Apply(txn) => match record(&host, &mut journal, txn) {
-                            Ok(seq) => {
+                            Confirmed::Applied(seq) => {
                                 host.publish(seq, txn);
-                                Answer::Applied { seq }
+                                Some(Answer::Applied { seq })
                             }
-                            Err(why) => Answer::Refused(why),
+                            Confirmed::Refused(why) => Some(Answer::Refused(why)),
+                            Confirmed::Unanswered => None,
                         },
-                        Request::Fold => Answer::Folded { seq: journal.seq() },
-                        Request::Since { .. } => Answer::Refused(String::new()),
+                        Request::Fold => Some(Answer::Folded { seq: journal.seq() }),
+                        Request::Since { .. } => Some(Answer::Refused(String::new())),
                     };
-                    incoming.answer(answer);
+                    if let Some(answer) = answer {
+                        incoming.answer(answer);
+                    }
                 }
                 std::thread::sleep(Duration::from_millis(2));
             }
@@ -172,8 +210,8 @@ fn a_guest_takes_over_after_the_heartbeat_stopped_and_the_old_host_rejoins_it() 
     let (a_time, a_clock) = clock(0);
     let a = host_of(open_at(&fs, &dir, 3, "a1b2", &a_clock));
     let mut a_journal = Journal::open(fs.clone(), &dir, 3).unwrap();
-    assert_eq!(record(&a, &mut a_journal, &txn("first")), Ok(1));
-    assert_eq!(record(&a, &mut a_journal, &txn("second")), Ok(2));
+    assert_eq!(record(&a, &mut a_journal, &txn("first")), Confirmed::Applied(1));
+    assert_eq!(record(&a, &mut a_journal, &txn("second")), Confirmed::Applied(2));
     // Within the lease another program joins.
     let (b_time, b_clock) = clock(MINUTE);
     assert!(matches!(open_at(&fs, &dir, 4, "c3d4", &b_clock), Opened::Guest(_)));
@@ -197,7 +235,7 @@ fn a_guest_takes_over_after_the_heartbeat_stopped_and_the_old_host_rejoins_it() 
     a_time.store(3 * MINUTE + 1_000, Ordering::SeqCst);
     assert!(matches!(a.confirm(), Err(LeaseError::Lost { by: 2 })));
     assert!(a.lost());
-    assert!(record(&a, &mut a_journal, &txn("late")).is_err());
+    assert_eq!(record(&a, &mut a_journal, &txn("late")), Confirmed::Unanswered);
     assert!(lines(&fs, &dir).iter().all(|(_, command)| command != "late"), "nothing written after the takeover");
     // It rejoins as a guest and sends its unconfirmed transaction again.
     drop(a);
@@ -305,7 +343,7 @@ fn lines_the_old_host_writes_after_the_takeover_are_never_replayed() {
     let session = a_journal.session().to_string();
     let (_, a_clock) = clock(0);
     let a = host_of(open_at(&fs, &dir, 3, &session, &a_clock));
-    assert_eq!(record(&a, &mut a_journal, &txn("before the sleep")), Ok(1));
+    assert_eq!(record(&a, &mut a_journal, &txn("before the sleep")), Confirmed::Applied(1));
     // Another program takes over after the lease and reads the old host's lines.
     let (_, b_clock) = clock(3 * MINUTE);
     let b = host_of(open_at(&fs, &dir, 4, "c3d4", &b_clock));
@@ -319,9 +357,15 @@ fn lines_the_old_host_writes_after_the_takeover_are_never_replayed() {
     let pending = replay::pending(&*fs, &dir).unwrap();
     assert_eq!(pending.max_seq(), 1, "the line after the takeover is not read");
     assert!(lines(&fs, &dir).iter().all(|(_, command)| command != "after the wake"));
-    // Once a fold holds what was read, the segment goes, and its cut with it.
+    // Once a fold holds what was read, the segment goes; its cut stays.
+    let segment = journal::segments(&*fs, &dir).unwrap().segments.into_iter().map(|s| s.name).find(|name| journal::segment_key(name).3 == session).unwrap();
+    let written = fs.read(&dir.join(journal::DIR).join(&segment)).unwrap();
+    journal::write_seq(&*fs, &dir, 1).unwrap();
     assert_eq!(replay::drop_replayed(&*fs, &dir, pending.segments(), 1), 1);
-    assert_eq!(journal::cut(&*fs, &dir, 3, &session), None);
+    assert_eq!(journal::cut(&*fs, &dir, 3, &session), Some(1));
+    // The old host's program still runs (its lock is not seen across the share) and writes its segment again.
+    fs.write(&dir.join(journal::DIR).join(&segment), &written).unwrap();
+    assert_eq!(replay::pending(&*fs, &dir).unwrap().max_seq(), 0, "its lines after the cut are never read");
     drop(b);
 }
 
@@ -380,7 +424,7 @@ fn the_new_host_folds_past_the_lines_it_took_over_while_the_old_hosts_program_st
     let session = old.session().to_string();
     let (_, asleep) = clock(crate::uuid::now_ms());
     let a = host_of(open(fs.clone(), &dir, &me(3, &session), &Options::loopback(), asleep, Arc::new(|| {})).unwrap());
-    assert_eq!(record(&a, &mut old, &txn("before the sleep")), Ok(1));
+    assert_eq!(record(&a, &mut old, &txn("before the sleep")), Confirmed::Applied(1));
     let (_, later) = clock(crate::uuid::now_ms() + 10 * MINUTE);
     let b = host_of(open(fs.clone(), &dir, &me(4, "c3d4"), &Options::loopback(), later, Arc::new(|| {})).unwrap());
     assert_eq!(journal::live_floor(&*fs, &dir, Some((4, "c3d4"))), Some(1), "before the takeover the line is the old host's to fold");
@@ -390,4 +434,25 @@ fn the_new_host_folds_past_the_lines_it_took_over_while_the_old_hosts_program_st
     drop(a);
     drop(old);
     _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_machine_without_the_key_holds_only_a_few_connections_of_the_host() {
+    let fs: Fs = MemoryFs::shared();
+    let dir = plant(&fs);
+    let (_, a_clock) = clock(0);
+    let host = host_of(open_at(&fs, &dir, 3, "a1b2", &a_clock));
+    // Connections that never prove the key, opened again as each is closed.
+    let flood: Vec<std::net::TcpStream> = (0..40).filter_map(|_| std::net::TcpStream::connect(("127.0.0.1", host.port())).ok()).collect();
+    let start = Instant::now();
+    while host.connections() < local::HANDSHAKES_PER_ADDRESS && start.elapsed() < Duration::from_secs(10) {
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    std::thread::sleep(Duration::from_millis(200));
+    assert_eq!(host.connections(), local::HANDSHAKES_PER_ADDRESS, "the rest stays for the guests of other computers");
+    drop(flood);
+    wait_for(|| host.connections() == 0);
+    let file = lease::current(&*fs, &dir).unwrap().unwrap().1.unwrap();
+    let guest = Client::on_share(&file).unwrap();
+    assert!(matches!(guest.since(0, 0), Ok(Answer::Gap { .. })), "a guest with the key is served again");
 }

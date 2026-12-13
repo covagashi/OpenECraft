@@ -84,6 +84,10 @@ pub struct SessionFile {
     pub app: String,
     #[serde(default)]
     pub pid: u32,
+    /// The lease the host renews within, in milliseconds (its settings): a program with a
+    /// shorter one of its own waits this long all the same ([`claim`], [`holder`]).
+    #[serde(default)]
+    pub lease: u64,
 }
 
 impl std::fmt::Debug for SessionFile {
@@ -105,6 +109,7 @@ impl std::fmt::Debug for SessionFile {
             .field("key", &key)
             .field("app", &self.app)
             .field("pid", &self.pid)
+            .field("lease", &self.lease)
             .finish()
     }
 }
@@ -176,15 +181,17 @@ pub fn current(fs: &dyn FileSystem, project_dir: &Path) -> io::Result<Option<(u6
 /// within `times.lease`. The next number is made with an exclusive create; the fences of the
 /// hosts before go to `.save/stale/`, and the new host's is made.
 pub fn claim(fs: Fs, project_dir: &Path, me: SessionFile, now: u64, times: Times) -> io::Result<Claim> {
-    let current = current(&*fs, project_dir)?;
-    if let Some((n, file)) = &current {
+    let mut current = current(&*fs, project_dir)?;
+    if let Some((n, file)) = &mut current {
         match file {
-            Some(file) if file.released || now.saturating_sub(file.heartbeat) >= times.lease => {}
+            Some(file) if file.released || now.saturating_sub(file.heartbeat) >= lease_of(times, file) => {}
             Some(file) => return Ok(Claim::Held(file.clone())),
             // Just made or being renewed, unless it was last written before the lease: a
             // program that lost power between making the file and writing it.
             None if !unreadable_expired(&*fs, &session_path(project_dir, *n), now, times) => return Ok(Claim::Held(SessionFile { n: *n, ..Default::default() })),
-            None => {}
+            // Read again: a file the share does not give for a moment is no file lost, and
+            // without it the new host would not know whose journal it takes over.
+            None => *file = reread(&*fs, &session_path(project_dir, *n))?,
         }
     }
     // The host before is exactly the one read: had another program taken a number since, this
@@ -200,8 +207,23 @@ pub fn claim(fs: Fs, project_dir: &Path, me: SessionFile, now: u64, times: Times
 pub fn holder(fs: &dyn FileSystem, project_dir: &Path, now: u64, times: Times) -> Option<SessionFile> {
     let (n, file) = current(fs, project_dir).ok()??;
     match file {
-        Some(file) => (!file.released && now.saturating_sub(file.heartbeat) < times.lease).then_some(file),
+        Some(file) => (!file.released && now.saturating_sub(file.heartbeat) < lease_of(times, &file)).then_some(file),
         None => (!unreadable_expired(fs, &session_path(project_dir, n), now, times)).then(|| SessionFile { n, ..Default::default() }),
+    }
+}
+
+/// The lease of the host of the session file `file` for a program whose own times are `times`: the longer of both.
+fn lease_of(times: Times, file: &SessionFile) -> u64 {
+    times.lease.max(file.lease)
+}
+
+/// The session file `path` read again: none when it is gone or does not parse (a write the
+/// power cut off), an error when the share does not give it.
+fn reread(fs: &dyn FileSystem, path: &Path) -> io::Result<Option<SessionFile>> {
+    match fs.read(path) {
+        Ok(bytes) => Ok(serde_json::from_slice(&bytes).ok()),
+        Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(None),
+        Err(e) => Err(e),
     }
 }
 
@@ -215,7 +237,7 @@ fn unreadable_expired(fs: &dyn FileSystem, path: &Path, now: u64, times: Times) 
 
 /// Makes the session file `n`: [`Claim::Lost`] when another program made it first.
 fn take(fs: Fs, project_dir: &Path, n: u64, me: SessionFile, previous: Option<SessionFile>, now: u64, times: Times) -> io::Result<Claim> {
-    let file = SessionFile { v: VERSION, n, heartbeat: now, released: false, ..me };
+    let file = SessionFile { v: VERSION, n, heartbeat: now, released: false, lease: times.lease, ..me };
     fs.create_dir_all(&project_dir.join(SESSION_DIR))?;
     match fs.create_new(&session_path(project_dir, n), &serde_json::to_vec_pretty(&file).map_err(io::Error::other)?) {
         Ok(()) => {}
@@ -262,7 +284,7 @@ impl Lease {
     }
 
     /// The session file of the host this one took over from: the number before its own, read
-    /// by [`claim`] just before it made its own; none for the first host or a file that could not be read.
+    /// by [`claim`] just before it made its own; none for the first host or a file that does not parse.
     pub fn previous(&self) -> Option<&SessionFile> {
         self.previous.as_deref()
     }

@@ -93,7 +93,15 @@ closes hands over at once; a guest, or the next program that opens the folder, t
 older than the lease, replays the old host's journal up to its last complete line and records that point
 (`journal/<client>-<session>.cut`): lines the old host writes later are never read. The old host, once it notices,
 answers its guests nothing (they take their transactions to the new host), closes its listener and follows the new
-host by itself, sending it the steps it journaled after that point. Left for later: the guests that cannot reach the
+host by itself, sending it the steps it journaled after that point, or, when there is none, all those the files lack.
+A new host that cannot read the old host's journal or record that point does not host; the record stays when the
+old host's journal goes, since the share is not trusted to show whether its program still runs. Without the lease
+nothing fences a write, so an editor that can neither host nor join the folder (the share fails for a moment)
+writes nothing to it and tries again every 2 seconds; a check of the lease that fails for a moment answers a guest
+nothing, so it sends its edit again instead of losing it. The session file names the lease of its host, which
+every program waits for. A guest waits seconds, not minutes, for a host whose computer went without a word (no
+reset comes over a network), and a closing window at most 5 seconds; a machine without the key holds at most 8
+connections of the host. Left for later: the guests that cannot reach the
 host opening read-only, the permanent owner, the check-out, an MCP server or command line run that hosts a share,
 and the tests of 5.11 on Windows Server, Samba and a NAS.
 

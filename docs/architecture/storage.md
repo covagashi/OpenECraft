@@ -725,22 +725,37 @@ done before it is, a bad text merge, or a project copied while it is open. Again
   (`share::wire`: both sides prove the key with a keyed BLAKE3 hash of two random numbers, then every message is
   encrypted with a key stream of BLAKE3 and carries a keyed hash; the key never crosses the network). The host
   flushes every transaction to the share before it publishes it to a guest or confirms it, and checks the lease
-  before it applies a guest's transaction and after the flush (`Host::confirm`, `share::record`). A guest whose
+  before it applies a guest's transaction and after the flush (`Host::confirm`, `share::confirmed`, which the
+  session's `apply_for_client` uses): a check that fails, also for a moment (the share), answers nothing, so the
+  guest sends the transaction again instead of taking its step back. A guest whose
   host closed takes over at once (the lease is handed over); one whose host stopped answering takes over once the
   heartbeat is older than the lease, replaying the old host's lines though its program may still hold them as live
   (`replay::pending_taken_over`); so does a program that opens the folder and takes it over
   (`Session::replay_taken_over`). The new host records how far it read them in `journal/<client>-<session>.cut`
   (`journal::write_cut`): `journal::segments` reads no line of that session after the cut, `replay::drop_replayed`
-  drops its segments once a fold holds the cut (the cut goes with the last of them) and `journal::live_floor` leaves
-  the session to the new host. The old host, once its heartbeat or a check of the lease finds the higher number,
-  answers the requests it holds nothing (the guests send them to the new host), closes its listener, drops its
-  journal and follows the new host, sending it its steps journaled after the cut (`Session::leave_lost_host`). The
-  guards exclude each other: `Host::start` hosts no folder whose lease a host holds (`lease::holder`), which
-  `Client::join` joins instead, and `share::open` joins a program that holds `.lock`; each looks again after it took
-  its own. Limits: a key in the session file instead of the certificate of ADR 0008 (no crate of the workspace makes
-  one; the connection has no forward secrecy); the claim and the connection run on the session's thread (only a
-  host that has not written its address yet is asked again, `share::Unopened`); a line the old host writes between
-  the new host's read of its journal and the cut is neither replayed nor sent again.
+  drops its segments once a fold holds the cut and `journal::live_floor` leaves the session to the new host. The
+  cut stays when its segments go (a few bytes per takeover): a share is not trusted to show the lock of a program
+  asleep on another computer, which may still write its segment again. A new host that cannot read the old host's
+  journal or write the cut does not host (`Session::give_up_share`), and `lease::claim` takes over no host whose
+  session file the share fails to give (read again; only one that does not parse counts as gone). The old host,
+  once its heartbeat or a check of the lease finds the higher number, answers the requests it holds nothing (the
+  guests send them to the new host), closes its listener, drops its journal and follows the new host, sending it
+  its steps journaled after the cut, or without a cut all those after the folded number
+  (`Session::leave_lost_host`; sent again, one the new host read is refused as stale). An editor that can neither
+  host nor join a folder on a share (the share fails for a moment) writes nothing to it, neither journal nor fold,
+  says so and tries again every 2 s (`session::local::Unhosted`): without a lease nothing fences its writes. The
+  session file names the lease of its host (`SessionFile::lease`), and `lease::claim` and `lease::holder` wait for
+  the longer of it and their own. A guest on a share waits for the handshake 10 s and for an answer what the host
+  may take for it and a margin (6 s for `Since`, 80 s for `Apply`), and a closing window waits for its guest's
+  sender at most 5 s (`Guest`), since a host whose computer went sends no reset over a network. The listener of a
+  share takes at most 8 connections of one address that have not proved the key yet
+  (`local::HANDSHAKES_PER_ADDRESS`). The guards exclude each other: `Host::start` hosts no folder whose lease a host
+  holds (`lease::holder`), which `Client::join` joins instead, and `share::open` joins a program that holds `.lock`;
+  each looks again after it took its own. Limits: a key in the session file instead of the certificate of ADR 0008
+  (no crate of the workspace makes one; the connection has no forward secrecy); the claim and the connection run on
+  the session's thread (only a host that has not written its address yet is asked again, `share::Unopened`); a line
+  the old host writes between the new host's read of its journal and the cut is neither replayed nor sent again; no
+  TCP keepalive (std has none, so the timeouts above bound the waits).
   Limits: only the editor hosts a share (a long-lived MCP server hosts on a local disk only); the hook installed for
   the user (3.29) and the browser's tabs come later.
 

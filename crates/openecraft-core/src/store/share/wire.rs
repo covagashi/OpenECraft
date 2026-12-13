@@ -23,8 +23,8 @@ use std::time::Duration;
 pub const MAGIC: &[u8; 12] = b"OECSHARE/1\r\n";
 /// The longest message (a transaction that sets whole fields), as on one computer.
 const MAX_MESSAGE: usize = 512 << 20;
-/// How long the host waits for the guest's part of the handshake.
-const HANDSHAKE: Duration = Duration::from_secs(10);
+/// How long the host waits for the guest's part of the handshake, and a guest for the host's.
+pub(crate) const HANDSHAKE: Duration = Duration::from_secs(10);
 /// How long the host waits for the next message of a guest that proved the key, also in the
 /// middle of one: a guest sends one request per connection and waits for its answer.
 pub const IDLE: Duration = Duration::from_secs(60);

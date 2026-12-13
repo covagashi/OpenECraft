@@ -109,3 +109,37 @@ fn a_change_of_whole_fields_or_a_guest_too_far_behind_reads_the_files() {
     drop(host);
     _ = std::fs::remove_dir_all(dir);
 }
+
+#[test]
+fn a_guest_whose_host_on_a_share_went_without_a_word_hears_it_soon_and_closes_at_once() {
+    use crate::store::lease::SessionFile;
+    use crate::store::local::Client;
+    use crate::store::share::wire;
+    let (dir, manifest) = project_folder("silent");
+    // A host that proves the key and then says nothing more: its computer went to sleep, and
+    // over a network no reset comes.
+    let secret = wire::Secret::random();
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = listener.local_addr().unwrap().port();
+    let key = secret.clone();
+    std::thread::spawn(move || {
+        let mut held = Vec::new();
+        for stream in listener.incoming().flatten() {
+            held.extend(wire::accept(stream, &key).ok());
+        }
+    });
+    let file = SessionFile { key: secret.to_hex(), address: format!("127.0.0.1:{port}"), ..SessionFile::default() };
+    let client = Client::on_share_at(&file, "").unwrap();
+    let start = Instant::now();
+    let guest = Guest::start(client, &manifest, vec![(1, txn("sent before the sleep"))], Arc::new(|| {})).unwrap();
+    events_until(&guest, |seen| seen.iter().any(|e| matches!(e, Event::Gone(_))));
+    assert!(start.elapsed() < Duration::from_secs(15), "the follower waited {:?}", start.elapsed());
+    // The sender still waits for the answer to its transaction: the window that closes does not.
+    let (closed, done) = mpsc::channel();
+    std::thread::spawn(move || {
+        drop(guest);
+        _ = closed.send(());
+    });
+    assert!(done.recv_timeout(Duration::from_secs(10)).is_ok(), "the close waited for the host");
+    _ = std::fs::remove_dir_all(&dir);
+}

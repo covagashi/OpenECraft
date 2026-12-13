@@ -9,7 +9,7 @@
 //! before a request passes ([`wire`]); then the requests and answers of one computer
 //! ([`super::local`]) go sealed. A heartbeat renews the lease while the host runs, also when
 //! nobody edits ([`Hosting`]). The host puts every transaction on the share before it
-//! confirms it, and checks the lease before and after ([`record`]), so that a host that woke
+//! confirms it, and checks the lease before and after ([`confirmed`]), so that a host that woke
 //! after a takeover writes and confirms nothing the new host does not replay. When the
 //! heartbeat is older than the lease, the next program that opens the folder takes it over
 //! with the next number ([`lease::claim`]): it moves the old host's fence aside, replays the
@@ -21,9 +21,8 @@ pub mod wire;
 
 use super::lease::{self, Claim, Held, LeaseError, SessionFile, Times};
 use super::local::{self, Client, Guard, Host, Join, Listening, Wake, ANSWER_TIMEOUT};
-use super::journal::{self, Journal};
+use super::journal;
 use super::replay;
-use crate::engine::Txn;
 use crate::fsys::{FileSystem, Fs};
 use openecraft_i18n::{io_error, tr};
 use std::io;
@@ -192,27 +191,49 @@ fn advertised(bind: IpAddr) -> String {
 /// while its program still holds them (asleep on another computer): what a new host replays.
 /// How far it read that host's lines is recorded ([`journal::write_cut`]): what that host
 /// writes later, before it notices that it lost the folder, is never read; it sends that to
-/// the new host instead. A cut that cannot be written leaves those lines to the next replay;
-/// a host that handed the folder over writes nothing more and gets none.
+/// the new host instead; a host that handed the folder over writes nothing more and gets none.
+/// An error when the journal cannot be read or the cut cannot be written: a new host must not
+/// host then (`Session::host_or_follow_after`): without the cut the old host sends all its lines not folded.
 pub fn taken_over_lines(fs: &dyn FileSystem, project_dir: &Path, host: &Host) -> io::Result<replay::Pending> {
     let before = host.taken_over();
     let pending = replay::pending_taken_over(fs, project_dir, before.map(|f| (f.client, f.session.as_str())))?;
     if let Some(before) = before.filter(|f| !f.released) {
-        _ = journal::write_cut(fs, project_dir, before.client, &before.session, pending.taken_over_seq());
+        journal::write_cut(fs, project_dir, before.client, &before.session, pending.taken_over_seq())?;
     }
     Ok(pending)
 }
 
-/// Writes `txn` as the next line of the journal of `host` and confirms it: the lease is
-/// checked before the line is written, the line is on the share before the answer, and the
-/// lease is checked again then. Its number; why not, when another program took the folder
-/// over (nothing written, or nothing confirmed) or the journal cannot write.
-pub fn record(host: &Host, journal: &mut Journal, txn: &Txn) -> Result<u64, String> {
-    host.confirm().map_err(|e| e.to_string())?;
-    let seq = journal.record(txn).map_err(|e| e.message())?;
-    journal.flush().map_err(|e| e.message())?;
-    host.confirm().map_err(|e| e.to_string())?;
-    Ok(seq)
+/// What a host answers the transaction of a guest ([`confirmed`]).
+#[derive(Clone, Debug, PartialEq)]
+pub enum Confirmed {
+    /// Applied and on the share under this number, the lease held before and after.
+    Applied(u64),
+    /// Not applied (a value the host changed meanwhile), and why: the guest takes its step back.
+    Refused(String),
+    /// No answer ([`local::Failed::Unanswered`]): the lease was lost, or could not be checked
+    /// (the share), before the line was written or after it (whether a new host read the line
+    /// is not known then). The guest sends the transaction again, to this host or the next; one
+    /// that is in the project already is refused as stale, after which the guest reads the files.
+    Unanswered,
+}
+
+/// Applies the transaction of a guest with `apply` (the step and the line of the journal on
+/// the share; its number, or why it is refused) between two checks of the lease of the host
+/// (`lease` on `state`): what the guest is answered. A check that fails, also for a moment, is
+/// no refusal: a refused step is gone for the guest, while the share may come back with the
+/// lease still held.
+pub fn confirmed<S>(state: &mut S, lease: impl Fn(&S) -> Result<(), LeaseError>, apply: impl FnOnce(&mut S) -> Result<u64, String>) -> Confirmed {
+    if lease(state).is_err() {
+        return Confirmed::Unanswered;
+    }
+    let seq = match apply(state) {
+        Ok(seq) => seq,
+        Err(why) => return Confirmed::Refused(why),
+    };
+    match lease(state) {
+        Ok(()) => Confirmed::Applied(seq),
+        Err(_) => Confirmed::Unanswered,
+    }
 }
 
 /// The lease of a host on a share and its heartbeat: a thread renews the lease when it is due

@@ -33,7 +33,7 @@ use crate::uuid;
 use openecraft_i18n::{io_error, tr, tr_fmt};
 use serde::{Deserialize, Serialize};
 use std::io::{self, BufRead, BufReader, Read, Write};
-use std::net::{Ipv4Addr, SocketAddr, TcpListener, TcpStream, ToSocketAddrs};
+use std::net::{IpAddr, Ipv4Addr, SocketAddr, TcpListener, TcpStream, ToSocketAddrs};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU8, AtomicUsize, Ordering};
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
@@ -73,12 +73,16 @@ const KEPT: usize = 4096;
 /// one more is closed at once, before its handshake, so that a flood of them on the network
 /// does not start a thread each.
 pub(crate) const MAX_CONNECTIONS: usize = 64;
+/// The connections of one address of the network that have not proved the key of a share yet
+/// ([`Listening::Sealed`]): a machine that does not hold it takes no more of [`MAX_CONNECTIONS`],
+/// so that the guests of the other computers are still served.
+pub(crate) const HANDSHAKES_PER_ADDRESS: usize = 8;
 
 /// Called by the listener for every request: the owner of the host answers it on its thread (a repaint).
 pub type Wake = Arc<dyn Fn() + Send + Sync>;
 
 /// The content of the session file of a host ([`LOCAL_FILE`]).
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, PartialEq, Serialize, Deserialize)]
 pub struct Announcement {
     pub v: u32,
     pub port: u16,
@@ -90,6 +94,22 @@ pub struct Announcement {
     /// The program (`editor`).
     pub app: String,
     pub pid: u32,
+}
+
+impl std::fmt::Debug for Announcement {
+    /// Without the key: it lets whoever reads it into the host, and a log is read by more than the folder.
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let key = if self.key.is_empty() { "" } else { "<hidden>" };
+        f.debug_struct("Announcement")
+            .field("v", &self.v)
+            .field("port", &self.port)
+            .field("key", &key)
+            .field("client", &self.client)
+            .field("session", &self.session)
+            .field("app", &self.app)
+            .field("pid", &self.pid)
+            .finish()
+    }
 }
 
 /// What a client asks the host.
@@ -495,15 +515,24 @@ impl Drop for Host {
 }
 
 /// The listener: one thread per connection, each passing its requests on, at most
-/// [`MAX_CONNECTIONS`] at once (`serving` counts them); a connection idle for
-/// [`wire::IDLE`], also in the middle of a message, is closed.
+/// [`MAX_CONNECTIONS`] at once (`serving` counts them), of which at most
+/// [`HANDSHAKES_PER_ADDRESS`] of one address before they proved the key of a share; a
+/// connection idle for [`wire::IDLE`], also in the middle of a message, is closed.
 #[allow(clippy::too_many_arguments)]
 fn listen(listener: &TcpListener, mode: &Listening, tx: &Sender<Incoming>, wake: &Wake, stop: &AtomicBool, published: &Shared, wait: Duration, serving: &Arc<AtomicUsize>) {
+    let handshakes: Handshakes = Arc::default();
     for stream in listener.incoming() {
         if stop.load(Ordering::SeqCst) {
             return;
         }
         let Ok(stream) = stream else { continue };
+        let shaking = match mode {
+            Listening::Sealed(_) => match Shaking::start(&handshakes, &stream) {
+                Some(shaking) => Some(shaking),
+                None => continue,
+            },
+            Listening::Plain(_) => None,
+        };
         if serving.try_update(Ordering::SeqCst, Ordering::SeqCst, |n| (n < MAX_CONNECTIONS).then_some(n + 1)).is_err() {
             continue;
         }
@@ -519,12 +548,50 @@ fn listen(listener: &TcpListener, mode: &Listening, tx: &Sender<Incoming>, wake:
                 }
                 // A guest that does not prove the key gets nothing passed on.
                 Listening::Sealed(secret) => {
-                    if let Ok(mut sealed) = wire::accept(stream, &secret) {
+                    let accepted = wire::accept(stream, &secret);
+                    drop(shaking);
+                    if let Ok(mut sealed) = accepted {
                         serve(&mut sealed, None, &tx, &wake, &published, wait);
                     }
                 }
             }
         });
+    }
+}
+
+/// The connections in the handshake of a share, by the address they come from.
+type Handshakes = Arc<Mutex<BTreeMap<IpAddr, usize>>>;
+
+/// A connection in the handshake of a share ([`HANDSHAKES_PER_ADDRESS`]): counted for its
+/// address until the handshake ends.
+struct Shaking {
+    handshakes: Handshakes,
+    from: IpAddr,
+}
+
+impl Shaking {
+    /// Counts `stream` for its address; none when that address has [`HANDSHAKES_PER_ADDRESS`] already.
+    fn start(handshakes: &Handshakes, stream: &TcpStream) -> Option<Shaking> {
+        let from = stream.peer_addr().ok()?.ip();
+        let mut counts = handshakes.lock().ok()?;
+        let n = counts.entry(from).or_default();
+        if *n >= HANDSHAKES_PER_ADDRESS {
+            return None;
+        }
+        *n += 1;
+        Some(Shaking { handshakes: Arc::clone(handshakes), from })
+    }
+}
+
+impl Drop for Shaking {
+    fn drop(&mut self) {
+        let Ok(mut counts) = self.handshakes.lock() else { return };
+        if let Some(n) = counts.get_mut(&self.from) {
+            *n = n.saturating_sub(1);
+            if *n == 0 {
+                counts.remove(&self.from);
+            }
+        }
     }
 }
 
@@ -689,11 +756,15 @@ impl Client {
             }
             Via::Share { address, secret } => {
                 let stream = connect_any(address).map_err(no_answer)?;
-                stream.set_read_timeout(Some(CLIENT_TIMEOUT)).map_err(no_answer)?;
+                // A host whose computer went (asleep, unplugged, cut off) sends no reset over a
+                // network: every wait is bounded by what the host may take.
+                stream.set_read_timeout(Some(wire::HANDSHAKE)).map_err(no_answer)?;
+                stream.set_write_timeout(Some(wire::HANDSHAKE)).map_err(no_answer)?;
                 let sealed = wire::connect(stream, secret).map_err(|e| match e.kind() {
                     io::ErrorKind::PermissionDenied => Failed::Refused(tr("The program that has the project open on the share does not hold the key of its session file that this one read: the connection is refused").to_string()),
                     _ => no_answer(e),
                 })?;
+                sealed.stream().set_read_timeout(Some(share_wait(&request))).map_err(no_answer)?;
                 // The connection proved the key: it is not sent.
                 (Box::new(sealed), String::new())
             }
@@ -704,6 +775,16 @@ impl Client {
             return Err(no_answer(io::Error::from(io::ErrorKind::UnexpectedEof)));
         };
         serde_json::from_slice(&line).map_err(|e| no_answer(io::Error::new(io::ErrorKind::InvalidData, e)))
+    }
+}
+
+/// How long a guest of a share waits for the answer to `request`: what its host may take for
+/// it, and a margin for the network and the share. A fold may take as long as on one computer.
+fn share_wait(request: &Request) -> Duration {
+    match request {
+        Request::Since { .. } => SINCE_WAIT + Duration::from_secs(5),
+        Request::Apply(_) => ANSWER_TIMEOUT + Duration::from_secs(20),
+        Request::Fold => CLIENT_TIMEOUT,
     }
 }
 
