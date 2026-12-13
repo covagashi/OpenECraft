@@ -4,9 +4,12 @@
 (no structure)	(構造なし)
 (optional)	(省略可能)
 --json needs a JSON object	--json には JSON オブジェクトが必要です
+3D	3D
 3D model	3D モデル
 3D routing	3D 配線ルート
 3D view	3D ビュー
+A connection class needs a name	接続クラスには名前が必要です
+A luminaire is calculated from its luminous flux alone: give its part a light distribution	照明器具は光束だけから計算されます。その部品に配光を指定してください
 A motion named {} already exists	{} という名前のモーションは既に存在します
 A routing path needs {} points at least	配線経路には少なくとも {} 個の点が必要です
 A scenario named {} already exists	{} という名前のシナリオは既に存在します
@@ -31,6 +34,7 @@ Angle	角度
 Apply	適用
 Approve	承認
 Approvers	承認者
+Archive	アーカイブ
 Area	領域
 As with every website, the server that delivers this page receives the IP address of your device in order to answer.	すべてのウェブサイトと同様に、このページを配信するサーバーは、応答するためにお使いのデバイスの IP アドレスを受け取ります。
 Aspect	アスペクト
@@ -38,6 +42,7 @@ At rest	初期状態
 Automatic	自動
 Automation	自動化
 Aux	補助
+Average illuminance	平均照度
 Below	下
 Bill of materials	部品表
 Bold	太字
@@ -60,6 +65,8 @@ Cable overview	ケーブル概要
 Cable tag	ケーブルタグ
 Cable tag, e.g. -W20	ケーブルのタグ、例: -W20
 Cables	ケーブル
+Calculate	計算
+Calculating …	計算中 …
 Cancel	キャンセル
 Cannot read {}: {}	{} を読み取れません: {}
 Cannot start {}: {}	{} を起動できません: {}
@@ -107,6 +114,8 @@ Configurator	コンフィギュレーター
 Connect	接続
 Connected to	接続先
 Connecting…	接続中…
+Connection class	接続クラス
+Connection class {} already exists	接続クラス {} は既に存在します
 Connection point	接続ポイント
 Connection points	接続ポイント
 Connections	接続
@@ -146,6 +155,7 @@ Data portal	データポータル
 Data type	データ型
 Datasheet	データシート
 Date	日付
+Daylight factor	昼光率
 Default value	既定値
 Degree of protection	保護等級
 Delete	削除
@@ -202,6 +212,7 @@ Enterprise integration	エンタープライズ統合
 Equipotential bonding	等電位ボンディング
 Error	エラー
 Errors	エラー
+Escape route	避難経路
 Export as CSV…	CSV としてエクスポート…
 Export as JSON…	JSON としてエクスポート…
 Export failed: {}	エクスポートに失敗しました: {}
@@ -246,6 +257,7 @@ General	全般
 Generator junction box (device) the strings run to, from there a DC main cable to each inverter; empty: none	ストリングの接続先の接続箱 (デバイス)。そこから各インバーターへ直流幹線が通ります。空欄: なし
 Gives up a subproject: its pages are unlocked again	サブプロジェクトを破棄します。そのページのロックが再び解除されます
 Gland plate	グランドプレート
+Glare rating	グレア評価
 Graphics	図形
 Group	グループ
 Group the pages by structure	ページを構造でグループ化
@@ -265,6 +277,8 @@ How faint it is drawn, per cent towards the paper (0: in its own colours)	描画
 IT system	IT 系統
 Identifier	識別子
 Identifying letter	識別文字
+Illuminance of the ceiling	天井の照度
+Illuminance of the walls	壁の照度
 Image	画像
 Import	インポート
 Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA Portal): stations, modules, addresses, subnets, port connections and tag comments	AutomationML (例: TIA Portal からエクスポートしたもの) から PLC ハードウェア構成をインポートします: ステーション、モジュール、アドレス、サブネット、ポート接続、タグコメント
@@ -301,6 +315,8 @@ Key of the setting, e.g. project.warn_moved or warn_moved	設定のキー（例:
 Kind	種類
 Language	言語
 Languages	言語
+Largest glare rating (UGR) allowed, 10 to 40; 0: that of the use	許容される最大のグレア評価(UGR)、10～40。0: 用途の値
+Largest illuminance	最大照度
 Last change	最終変更
 Last changed	最終変更
 Last changed by	最終変更者
@@ -319,7 +335,10 @@ Level	レベル
 Library items	ライブラリ項目
 Lifecycle	ライフサイクル
 Light	ライト
+Light distribution	配光
+Lighting	照明
 Limit (%)	上限 (%)
+Limit of the glare rating	グレア評価の上限
 Limits	制限値
 Line	線
 Linear motor	リニアモーター
@@ -337,6 +356,9 @@ Locked	ロック
 Locked by {}	{} がロック中
 Logo	ロゴ
 Loop impedance Zs (Ω)	ループインピーダンス Zs (Ω)
+Luminaires	照明器具
+Luminaires without a light distribution and without a luminous flux stay dark: {}	配光も光束もない照明器具は消灯のままです: {}
+Luminous flux	光束
 MTTFd (years)	MTTFd (年)
 Machine	機械
 Macro name	マクロ名
@@ -345,6 +367,7 @@ Main	メイン
 Main earthing busbar (device) it is connected to; empty: none	接続先の主接地ブスバー (デバイス)。空欄: なし
 Main earthing terminal	主接地端子
 Main equipotential bonding (Ω)	主等電位ボンディング (Ω)
+Maintenance factor	保守率
 Manufacturer	メーカー
 Manufacturers	メーカー
 Manufacturing	製造
@@ -352,6 +375,7 @@ Marking	マーキング
 Match case	大文字と小文字を区別する
 Material	材質
 Measured at the origin	引込口で測定
+Median {} %	中央値 {} %
 Medium	媒体
 Metal carriers meeting at a node are connected	ノードで接する金属製支持材は接続されているとみなす
 Minimum digits of the counter (leading zeros)	カウンターの最小桁数 (先頭のゼロ)
@@ -376,6 +400,7 @@ NO contact	a接点
 Name	名前
 Name (default: the name of the file)	名前（既定：ファイル名）
 Name of the block	ブロックの名前
+Name of the copy	コピーの名前
 Name of the plot, e.g. the cadastral parcel	敷地の名前（例：地番）
 Name of the point, e.g. a survey point	点の名前（例：測量点）
 Name of the scheme	スキームの名前
@@ -396,12 +421,16 @@ No circuits found	回路が見つかりません
 No connection point {}	接続点 {} がありません
 No device {}	デバイス {} はありません
 No enclosure {}	エンクロージャー {} はありません
+No escape route {}	避難経路 {} はありません
 No fixing {}	固定具 {} がありません
+No furniture {}	家具 {} はありません
 No item with id {}	ID {} のアイテムはありません
+No item {}	アイテム {} はありません
 No items to save in {}	{} に保存するアイテムがありません
 No labeling scheme named {}	{} という名前のラベリングスキームはありません
 No machine {}	機械 {} がありません
 No macro named {}	{} という名前のマクロはありません
+No observer {}	観測者 {} はありません
 No page named {}	{} という名前のページはありません
 No page with id {}	ID {} のページがありません
 No page {}	ページ {} がありません
@@ -415,6 +444,7 @@ No protection {}	保護 {} がありません
 No protective measure of its own	独自の保護方式なし
 No report block named {}	{} という名前のレポートブロックはありません
 No report block {}	レポートブロック {} はありません
+No room named {}	{} という名前の部屋はありません
 No routed wire {} – {}	配線ルートが設定された電線 {} – {} はありません
 No rule {}	ルール {} はありません
 No scenario named {}	{} という名前のシナリオはありません
@@ -428,15 +458,18 @@ No such page	該当するページはありません
 No such roof	その屋根はありません
 No such section	そのセクションはありません
 No symbol with id {}	ID {} のシンボルはありません
+No task area {}	作業領域 {} はありません
 No terminal strip {}	端子台 {} がありません
 No terminal {} on strip {}	端子台 {1} に端子 {0} がありません
 No title block named {}	{} という名前の表題欄はありません
 No title block of the project named {}	プロジェクトに {} という名前の表題欄はありません
 No user defined property {}	ユーザー定義プロパティ {} がありません
 No wire with id {}	ID {} の電線はありません
+No workspace named {}	{} という名前のワークスペースはありません
 Nominal size	呼び径
 None	なし
 Not OK	NG
+Not a check scheme: {}	チェックスキームではありません: {}
 Not a language code: {}	言語コードではありません: {}
 Not a macro file: {}	マクロファイルではありません: {}
 Not a settings file: {}	設定ファイルではありません: {}
@@ -446,6 +479,7 @@ Not a valid rule set file: {}	有効なルールセットファイルではあ�
 Not applicable	該当なし
 Not in the schematic	回路図にありません
 Not passed	不合格
+Not rated	評価なし
 Not signed	未サイン
 Not tested	未試験
 Note	注記
@@ -501,6 +535,7 @@ Page {} of {}	{} / {} ページ
 Page {}: {}	ページ {}: {}
 Pages	ページ
 Pages: names and ranges, e.g. 1-3, 5 (default: all pages)	ページ: 名前と範囲 (例: 1-3, 5) (既定: すべてのページ)
+Pairs of connection points the current passes through, e.g. 1:2 3:4 5:6 N:N' (a direct energy meter); empty: none	電流が通過する接続ポイントのペア。例: 1:2 3:4 5:6 N:N' (直接接続の電力量計)。空欄: なし
 Panel layout	盤レイアウト
 Parameter {} has the wrong type	パラメーター {} の型が正しくありません
 Part	部品
@@ -508,6 +543,7 @@ Part data	部品データ
 Part data is maintained in the parts management	部品データは部品管理で管理されます
 Part number	部品番号
 Part number already exists	部品番号は既に存在します
+Part number of the luminaire	照明器具の部品番号
 Part picture	部品画像
 Part {}	部品 {}
 Partition	仕切り板
@@ -581,7 +617,6 @@ Protective measure	保護方式
 Pump	ポンプ
 Push button, switch	押しボタン、スイッチ
 Quantity	量
-Quantity (default 1)	数量 (既定値 1)
 Quantity unit	数量単位
 RCD	RCD
 RCD trip current (mA)	RCD 動作電流 (mA)
@@ -602,6 +637,9 @@ Rectangle	四角形
 Rectangular	四角形
 Redo	やり直し
 Reference drawings	参照図面
+Reflectance of the ceiling	天井の反射率
+Reflectance of the floor	床の反射率
+Reflectance of the walls	壁の反射率
 Refresh	最新の情報に更新
 Register entry	登記
 Reject	却下
@@ -627,6 +665,8 @@ Report: {}	レポート: {}
 Reports	レポート
 Represented by	代表者
 Required	必要
+Required illuminance	必要照度
+Required uniformity	必要均斉度
 Reserve	予備
 Resistor	抵抗器
 Resolution	分解能
@@ -640,6 +680,8 @@ Right	右
 Right side	右側
 Role	ロール
 Roof	天板
+Room	部屋
+Room (location, e.g. +ROOM1); without: every room	部屋(ロケーション、例: +ROOM1)。省略時: すべての部屋
 Rooms	部屋
 Rotation	回転
 Round	円形
@@ -702,10 +744,12 @@ Single-line diagram	単線結線図
 Site	敷地
 Site plan	敷地図
 Size	サイズ
+Smallest illuminance	最小照度
 Socket side	ソケット側
 Solenoid not linked	ソレノイド未リンク
 Sort by	並べ替え
 Source	ソース
+Stairs	階段
 Stand-offs	スペーサー
 Standard	規格
 Standards	規格
@@ -714,6 +758,7 @@ Start page	スタートページ
 Started	開始済み
 State	状態
 Status	ステータス
+Step {} of the batch ({}) failed, the batch was taken back: {}	バッチの手順 {} ({}) が失敗したため、バッチ全体を取り消しました: {}
 Stop	停止
 String	ストリング
 Strip	被覆剥き
@@ -735,6 +780,8 @@ T-junction	T分岐
 Table of contents	目次
 Tables	テーブル
 Tag	タグ
+Target	接続先
+Task area	作業領域
 Technical data	技術データ
 Temperature-rise verification (IEC 61439-1)	温度上昇の検証 (IEC 61439-1)
 Terminal	端子
@@ -752,18 +799,27 @@ Text	テキスト
 Text to find	検索するテキスト
 Texts	テキスト
 The PLC plugin is switched off	PLCのプラグインがオフになっています
+The change could not be made an undo step and was not made	この変更は元に戻すステップにできなかったため、実行されませんでした
 The doors shown closed (otherwise they are left out and the inside shows)	扉を閉じた状態で表示（そうでない場合は省略され内部が見えます）
 The freestanding PV array {} stands outside the plot boundary	野立てPVアレイ {} は敷地境界の外にあります
+The glare is rated at assumed seats: on a grid, seated, looking along both axes of the room	グレアは想定した席で評価されます: グリッド上で、座位で、部屋の両軸方向を向いて
+The glare rating UGR {} is above its limit of {}	グレア評価 UGR {} が上限 {} を超えています
 The identifier must not be empty	識別子は空にできません
 The long side of the modules along the rows	モジュールの長辺を列に沿わせる
 The macro needs a name	マクロには名前が必要です
+The month is 1 to 12 and the day one of that month	月は1～12で、日はその月の日です
 The overall width and height dimensioned (the depth in a top view; not in an isometric view)	全幅と全高を寸法表示（上面図では奥行き。等角図では表示しません）
 The plugin Project management is switched off	プラグイン プロジェクト管理はオフです
 The plugin Sheets is switched off	プラグイン シートはオフです
+The plugin of the lighting calculation is switched off	照明計算のプラグインがオフになっています
 The project changed: the simulation starts at rest again	プロジェクトが変更されました: シミュレーションは初期状態から再開します
 The project has no circuits fed from the mains	プロジェクトに電源から給電される回路がありません
 The project name is empty	プロジェクト名が空です
 The reference drawing {} has no linked file	参照図面 {} にリンクされたファイルがありません
+The reference point of the plot has no latitude and longitude: the sun cannot be placed	敷地の基準点に緯度と経度がありません: 太陽の位置を決められません
+The required values are not reached	求められた値に達していません
+The required values are reached	求められた値に達しています
+The scheme names columns the report does not have: {}	スキームにレポートにない列が指定されています: {}
 The scheme needs a name	スキームには名前が必要です
 The sign-in was cancelled	サインインはキャンセルされました
 The template has no parameter {}	テンプレートにパラメーター {} はありません
@@ -778,13 +834,17 @@ To check	要確認
 Tools	工具
 Top	上
 Total	合計
+Total weight	総重量
 Transformer	変圧器
 Tutorial	チュートリアル
 Type	タイプ
 Type number	型番
+UGR	UGR
+UGR {}	UGR {}
 Underline	下線
 Undo	元に戻す
 Unexpected argument: {}	予期しない引数: {}
+Uniformity	均斉度
 Unit	単位
 Unknown column: {}	不明な列: {}
 Unknown command: {}	不明なコマンド：{}
@@ -797,6 +857,7 @@ Unknown format: {}	不明な形式: {}
 Unknown function definition: {}	不明な機能定義: {}
 Unknown kind of library item: {} (kinds: {})	不明なライブラリ項目の種類: {}（種類: {}）
 Unknown language: {}	不明な言語: {}
+Unknown macro box	不明なマクロボックス
 Unknown node: {}	不明なノード: {}
 Unknown option {}	不明なオプション {}
 Unknown parameter: {}	不明なパラメーター: {}
@@ -812,6 +873,7 @@ Unknown symbol {}	不明なシンボル {}
 Unknown symbol: {}	不明なシンボル: {}
 Update	更新
 Uploading {}…	{} をアップロードしています…
+Use	用途
 User	ユーザー
 User name	ユーザー名
 Users	ユーザー
@@ -827,19 +889,23 @@ Voltage (V)	電圧 (V)
 Voltage drop	電圧降下
 Voltage drop (%)	電圧降下 (%)
 Wall	壁
+Wall zone	壁際帯
 Warning	警告
 Warnings	警告
+Weather file (EPW)	気象ファイル (EPW)
 Weight	重量
 Width	幅
 Width and height must be greater than 0	幅と高さは 0 より大きくなければなりません
-Width in mm	幅 (mm)
 Wire	電線
+Wire colour code {} is used {} times (wires, potentials, wire default)	電線色コード {} は {} 回使われています (電線、電位、既定値)
 Wire colours	電線色
 Wire number	電線番号
 Wire numbering	電線番号付け
 Wired	配線済み
 Wires	電線
 Wiring	配線作業
+Work that is dangerous in the dark is done there: the area keeps a tenth of its illuminance, at least 15 lx, in emergency operation	暗い場所で危険な作業が行われます: 非常時、この領域はその照度の10分の1、少なくとも 15 lx を保ちます
+Working plane	作業面
 X position in mm (window macros)	X 位置 (mm、ウィンドウマクロ)
 Y position in mm, downwards (window macros)	Y 位置 (mm、下向き、ウィンドウマクロ)
 Yes	はい
@@ -868,6 +934,7 @@ the disk is full	ディスクがいっぱいです
 the file exists already	ファイルは既に存在します
 this is a folder	これはフォルダーです
 yes	はい
+{} %	{} %
 {} ({})	{} ({})
 {} already has a mounting plane {}	{} にはすでに取付面 {} があります
 {} cannot be operated by hand	{} は手動で操作できません
@@ -877,12 +944,16 @@ yes	はい
 {} exists already: pass overwrite to replace it	{} は既に存在します。置き換えるには overwrite を指定してください
 {} is not a PNG or JPEG image	{} は PNG または JPEG 画像ではありません
 {} is not defined	{} は定義されていません
+{} lx	{} lx
+{} lx, uniformity {}	{} lx、均斉度 {}
 {} mm	{} mm
 {} must not be negative	{} に負の値は指定できません
 {} parts	{} 個の部品
 {} symbols	{} 個のシンボル
 {} users	ユーザー {} 人
 {} wires	{} 本の電線
+{} × {} × {} mm	{} × {} × {} mm
 {}, together with the wire to {}	{}、{} への電線と共用
+{}: {}	{}: {}
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {} は床置きではありません。床置き部品を選択してください
 ➕ Add accessory	➕ 付属品を追加

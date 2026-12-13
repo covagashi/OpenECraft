@@ -1,5 +1,5 @@
 use super::*;
-use crate::host::ProjectHost;
+use crate::host::{project_effect, ProjectHost};
 use crate::provider::Kind;
 use openecraft_api::Plugins;
 use openecraft_core::sample::demo_project;
@@ -194,4 +194,32 @@ fn a_program_turn_fills_the_chat_and_keeps_its_session() {
     assert!(input.contains("Earlier in this chat:\nUser: List the pages\n\nAssistant: Looking.\n\nThree."));
     agent.stop();
     assert!(!agent.busy());
+}
+
+#[test]
+fn allowing_a_batch_allows_its_commands_not_the_next_batch() {
+    let plugins = Plugins::new(Vec::<String>::new());
+    let mut prj = demo_project();
+    let page = prj.pages.iter().find(|p| p.kind == openecraft_core::model::PageKind::Schematic).unwrap().name.clone();
+    let provider = Provider::new(Kind::Anthropic, "a");
+    let offer = Offer::core();
+    let mut approvals = Approvals::default();
+    let mut agent = Agent::new(Mode::Agent);
+    let mut host = ProjectHost::new(&plugins, &mut prj);
+    let set = json!({ "steps": [{ "command": "set_page", "args": { "page": page, "description": "Power" } }, { "command": "list_pages" }] });
+    agent.ask(None, "Describe the page".into());
+    round(&mut agent, &provider, &mut host, &offer, &answer("", &[("t1", "batch", set.clone())]));
+    agent.advance(&mut host, &offer, &approvals);
+    let waiting = agent.waiting().unwrap().clone();
+    assert_eq!((waiting.effect, waiting.needs.clone()), (Effect::Change, vec!["set_page".to_string()]), "a command that reads needs no approval");
+    assert!(agent.decide(Allow::Chat, &mut host, &offer, &mut approvals));
+    assert!(agent.allowed("set_page") && !agent.allowed("batch"));
+    agent.advance(&mut host, &offer, &approvals);
+    round(&mut agent, &provider, &mut host, &offer, &answer("", &[("t2", "batch", set), ("t3", "batch", json!({ "steps": [{ "command": "delete_items", "args": { "page": page, "ids": [1] } }] }))]));
+    agent.advance(&mut host, &offer, &approvals);
+    assert!(agent.result("t2").is_some_and(|(_, error)| !error), "a batch of allowed commands runs");
+    let waiting = agent.waiting().expect("a batch with another command waits");
+    assert_eq!((waiting.id.as_str(), waiting.needs.clone()), ("t3", vec!["delete_items".to_string()]));
+    // A batch of commands that only read reads.
+    assert_eq!(project_effect(&plugins, "batch", &json!({ "steps": [{ "command": "list_pages" }] }).as_object().unwrap().clone()), Some(Effect::Read));
 }

@@ -59,6 +59,8 @@ pub enum Purpose {
     OutputTarget,
     /// PLC hardware configuration (AutomationML).
     Aml,
+    /// A year of weather (EPW) for the daylight of the rooms.
+    Weather,
     /// Device descriptions of PLC hardware (GSDML, ESI).
     DeviceDescription,
     /// Structure template (JSON) to apply to the project.
@@ -103,6 +105,8 @@ pub enum Purpose {
     Ribbon,
     /// Favorites of the Insert center (JSON) exported before.
     Favorites,
+    /// Saved workspaces (JSON) exported before, here or on another computer.
+    Workspaces,
 }
 
 /// What a drawing file is read for as a reference drawing.
@@ -153,10 +157,12 @@ impl FileKind for Purpose {
             Purpose::KicadBoard => (tr("KiCad netlist"), &["net"]),
             Purpose::FloorPlan(_) => (tr("Floor plan (PDF, PNG, JPEG, TIFF)"), &["pdf", "png", "jpg", "jpeg", "tif", "tiff", "gif", "webp", "bmp"]),
             Purpose::Aml => ("AutomationML", &["aml", "xml"]),
+            Purpose::Weather => (tr("Weather file (EPW)"), &["epw"]),
             Purpose::Integration => (tr("Files of other systems (CSV, JSON, KiCad, FreeCAD)"), &["csv", "json", "txt", "net", "FCStd", "fcstd"]),
             Purpose::DeviceDescription => (tr("Device description (GSDML, ESI)"), &["xml"]),
             Purpose::Ribbon => (tr("Ribbon (JSON)"), &["json"]),
             Purpose::Favorites => (tr("Favorites (JSON)"), &["json"]),
+            Purpose::Workspaces => (tr("Workspaces (JSON)"), &["json"]),
         }
     }
 }

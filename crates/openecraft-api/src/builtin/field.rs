@@ -5,7 +5,7 @@
 use crate::builtin::common::{int_in, num_in, NO_MAX};
 use crate::params::{optional, param, Args, Kind};
 use crate::{Ctx, Info, Plugin, Registry};
-use super::{add_commands, add_ctx_commands, info, CtxSpec, Spec};
+use super::{add_ctx_commands, info, CtxSpec};
 use openecraft_core::analysis::Analysis;
 use openecraft_core::field::{self, Accessory, AccessoryKind, Bond, BondKind, Field, Node, Outline, Place, Segment, SegmentKind};
 use openecraft_core::routing3d::Class;
@@ -20,13 +20,9 @@ impl Plugin for FieldWiring {
     }
 
     fn register(&self, reg: &mut Registry) -> Result<(), String> {
-        add_commands(reg, COMMANDS)?;
         add_ctx_commands(reg, CTX_COMMANDS)
     }
 }
-
-pub static COMMANDS: &[Spec] = &[
-];
 
 /// The commands that change the project, through a [`Ctx`].
 pub static CTX_COMMANDS: &[CtxSpec] = &[
@@ -155,7 +151,7 @@ pub fn node_id(f: &Field, key: &str) -> Result<u64, String> {
         .iter()
         .find(|n| n.name == key || format!("N{}", n.id) == key || n.id.to_string() == key)
         .map(|n| n.id)
-        .ok_or_else(|| tr_fmt!("Unknown node: {}", key))
+        .ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown node: {}", key)))
 }
 
 /// Segment by name, `S<id>` or id.
@@ -165,7 +161,7 @@ pub fn segment_id(f: &Field, key: &str) -> Result<u64, String> {
         .iter()
         .find(|s| f.segment_name(s.id) == key || s.id.to_string() == key)
         .map(|s| s.id)
-        .ok_or_else(|| tr_fmt!("Unknown segment: {}", key))
+        .ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown segment: {}", key)))
 }
 
 fn list(a: &Args, name: &str) -> Vec<String> {
@@ -177,7 +173,7 @@ fn add_node(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         let id = prj.new_id();
         let name = a.str("name").map(String::from).unwrap_or_default();
         if !name.is_empty() && prj.field.nodes.iter().any(|n| n.name == name) {
-            return Err(tr_fmt!("Node {} exists already", name));
+            return Err(crate::coded(crate::ErrorKind::NameConflict, tr_fmt!("Node {} exists already", name)));
         }
         let n = Node { id, name, x: a.num("x").unwrap_or(0.0), y: a.num("y").unwrap_or(0.0), z: a.num("z").unwrap_or(0.0) };
         let out = serde_json::to_value(&n).unwrap_or(Value::Null);
@@ -194,12 +190,12 @@ fn add_segment(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
             return Err(tr_fmt!("A segment needs two different nodes"));
         }
         let kind = match a.str("kind") {
-            Some(k) => SegmentKind::from_key(k).ok_or_else(|| tr_fmt!("Unknown segment kind: {}", k))?,
+            Some(k) => SegmentKind::from_key(k).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown segment kind: {}", k)))?,
             None => SegmentKind::Tray,
         };
         let mut classes = 0;
         for c in list(a, "classes") {
-            classes |= Class::from_key(&c).ok_or_else(|| tr_fmt!("Unknown class: {}", c))?.bit();
+            classes |= Class::from_key(&c).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown class: {}", c)))?.bit();
         }
         let id = prj.new_id();
         let seg = Segment {
@@ -254,7 +250,7 @@ fn route(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         let cable = a.req("cable").trim().to_string();
         if prj.cable(&cable).is_none() {
-            return Err(tr_fmt!("Unknown cable: {}", cable));
+            return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown cable: {}", cable)));
         }
         let via = list(a, "via").iter().map(|n| node_id(&prj.field, n)).collect::<Result<Vec<_>, _>>()?;
         let avoid = list(a, "avoid").iter().map(|n| segment_id(&prj.field, n)).collect::<Result<Vec<_>, _>>()?;
@@ -270,13 +266,13 @@ fn route(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
 fn add_bond(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         let kind = match a.str("kind") {
-            Some(k) => BondKind::from_key(k).ok_or_else(|| tr_fmt!("Unknown bonding kind: {}", k))?,
+            Some(k) => BondKind::from_key(k).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown bonding kind: {}", k)))?,
             None => BondKind::Main,
         };
         let known = field::bonding::names(prj);
         for end in [a.req("a"), a.req("b")] {
             if !known.iter().any(|(n, _)| n == end.trim()) {
-                return Err(tr_fmt!("Unknown bonding point: {}", end));
+                return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown bonding point: {}", end)));
             }
         }
         let id = prj.new_id();
@@ -299,9 +295,9 @@ fn add_accessory(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         let cable = a.req("cable").trim().to_string();
         if prj.cable(&cable).is_none() {
-            return Err(tr_fmt!("Unknown cable: {}", cable));
+            return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown cable: {}", cable)));
         }
-        let kind = AccessoryKind::from_key(a.req("kind")).ok_or_else(|| tr_fmt!("Unknown accessory kind: {}", a.req("kind")))?;
+        let kind = AccessoryKind::from_key(a.req("kind")).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown accessory kind: {}", a.req("kind"))))?;
         let id = prj.new_id();
         let acc = Accessory {
             id,
@@ -359,7 +355,7 @@ fn remove(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
                 f.accessories.retain(|x| x.id != id);
                 f.accessories.len() != n
             }
-            _ => return Err(tr_fmt!("Unknown field object: {}", what)),
+            _ => return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown field object: {}", what))),
         };
         if !done {
             return Err(tr_fmt!("Nothing to remove: {} {}", what, key));

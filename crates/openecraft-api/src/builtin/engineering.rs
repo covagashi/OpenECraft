@@ -102,13 +102,13 @@ const MATERIALS: [(&str, Material); 4] =
 fn enclosure_climate(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         if let Some(name) = a.str("enclosure") {
-            let e = prj.layout.enclosures.iter_mut().find(|e| e.name == name).ok_or_else(|| tr_fmt!("No enclosure {}", name))?;
+            let e = prj.layout.enclosures.iter_mut().find(|e| e.name == name).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No enclosure {}", name)))?;
             let c = &mut e.climate;
             if let Some(v) = a.str("installation") {
-                c.installation = INSTALLATIONS.iter().find(|x| x.0 == v).map(|x| x.1).ok_or_else(|| tr_fmt!("Unknown installation: {}", v))?;
+                c.installation = INSTALLATIONS.iter().find(|x| x.0 == v).map(|x| x.1).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown installation: {}", v)))?;
             }
             if let Some(v) = a.str("material") {
-                c.material = MATERIALS.iter().find(|x| x.0 == v).map(|x| x.1).ok_or_else(|| tr_fmt!("Unknown material: {}", v))?;
+                c.material = MATERIALS.iter().find(|x| x.0 == v).map(|x| x.1).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown material: {}", v)))?;
             }
             num_in(a, "humidity", 0.0, 100.0)?;
             num_in(a, "extra_loss", 0.0, NO_MAX)?;
@@ -220,7 +220,7 @@ fn temperature_rise(prj: &Project, _: &Args) -> Result<Value, String> {
 fn assembly_ratings(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         if let Some(name) = a.str("enclosure") {
-            let ei = prj.layout.enclosures.iter().position(|e| e.name == name && !e.is_room()).ok_or_else(|| tr_fmt!("No enclosure {}", name))?;
+            let ei = prj.layout.enclosures.iter().position(|e| e.name == name && !e.is_room()).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No enclosure {}", name)))?;
             for key in ["current", "diversity", "icw", "icw_time", "ipk", "icc", "icc_protection"] {
                 num_in(a, key, 0.0, if key == "diversity" { 1.0 } else { NO_MAX })?;
             }

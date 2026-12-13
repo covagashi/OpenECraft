@@ -1,1 +1,0 @@
-- **Text contrast:** a slider next to the theme and the UI scale (*View › Appearance*, *File › Settings › Appearance*) makes the text of the user interface lighter in the dark theme and darker in the light one, up to about 10 : 1; at its left end the colours stay as before.

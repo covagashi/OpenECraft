@@ -1,7 +1,6 @@
 # English<TAB>한국어 – the website (website/): the page and its demos (texts without a line are shown in English). Sorted by the English text: cargo run -p openecraft-i18n --example tidy
 2009, one letter	2009, 한 글자
 2009, two letters	2009, 두 글자
-3D	3D
 3D models	3D 모델
 A code has up to three letters: the main class, a subclass and a class below it, as in B, BG and BGB for a position switch. A tag may use the level that is precise enough.	코드는 최대 세 글자입니다. 주 클래스, 하위 클래스, 그 아래 클래스로, 위치 스위치는 B, BG, BGB입니다. 태그는 충분히 정확한 레벨을 사용할 수 있습니다.
 A command line, an MCP server for AI agents and plugins in any language add checks, reports, exports and commands.	명령줄, AI 에이전트용 MCP 서버, 어떤 언어로든 작성할 수 있는 플러그인으로 검사, 보고서, 내보내기, 명령을 추가합니다.
@@ -30,7 +29,6 @@ Both are free and open source. QElectroTech is a long-standing program for drawi
 Browse the symbols	심볼 둘러보기
 Built for scripts and AI agents	스크립트와 AI 에이전트를 위해 설계
 Cable diagrams	케이블 다이어그램
-Calculate	계산
 Calculate the voltage drop	전압 강하 계산
 Can OpenECraft open EPLAN projects?	OpenECraft에서 EPLAN 프로젝트를 열 수 있습니까?
 Can scripts and AI agents work with OpenECraft?	스크립트와 AI 에이전트가 OpenECraft로 작업할 수 있습니까?

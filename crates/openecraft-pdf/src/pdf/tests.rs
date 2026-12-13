@@ -564,3 +564,119 @@ fn bold_texts_are_aligned_by_the_widths_of_the_bold_font() {
     assert!((start(true) - (100.0 - 5.14)).abs() < 0.01, "{}", start(true));
     assert!((start(false) - (100.0 - 4.445)).abs() < 0.01, "{}", start(false));
 }
+
+/// The lamp circuit (schematic page 2, bill of materials page 3) with a device list on page 4,
+/// a terminal -X1 (no main function) and a device -X9 with a part but no symbol.
+fn linked_reports() -> Project {
+    use openecraft_core::model::{DeviceData, PartRef, ReportKind, SymbolInst};
+    let mut prj = openecraft_core::sample::example("lamp_circuit").unwrap();
+    let id = prj.new_id();
+    prj.pages[1].symbols.push(SymbolInst { id, sym: "term".into(), pos: p(300.0, 200.0), tag: "-X1".into(), label: "1".into(), pins: vec!["1".into(), "2".into()], ..Default::default() });
+    let part = |n: &str| DeviceData { parts: vec![PartRef { number: n.into(), count: 1, total: false }], ..Default::default() };
+    prj.devices.insert("-X1".into(), part("GEN.LMP-RD-24"));
+    prj.devices.insert("-X9".into(), DeviceData { parts: vec![PartRef { number: "GEN.LMP-GN-24".into(), count: 1, total: true }], ..Default::default() });
+    let mut list = prj.pages[2].clone();
+    list.id = prj.new_id();
+    list.kind = PageKind::Report(ReportKind::DeviceList.into());
+    prj.pages.push(list);
+    prj
+}
+
+/// The link annotations of a PDF whose destination is a position (not a whole page).
+fn positioned_links(pdf: &str) -> Vec<&str> {
+    pdf.split("/Subtype /Link").skip(1).filter_map(|a| a.split(">>").next()).filter(|a| a.contains("/XYZ")).collect()
+}
+
+#[test]
+fn bill_of_materials_tags_link_to_their_main_functions() {
+    let prj = linked_reports();
+    let an = openecraft_analysis::checked_analysis(&prj);
+    let bom = openecraft_core::report_blocks::page_table(&prj, &an, 2).unwrap();
+    let devices = bom.rows.iter().map(|r| r.join(" ")).collect::<Vec<_>>().join(" ");
+    assert!(devices.contains("-X1") && devices.contains("-X9"), "{devices}");
+    let pdf = document_pages(&prj, &an, &[1, 2]);
+    let links = positioned_links(&pdf);
+    // -F1, -S1, -S2, -P1 and -P2; neither the terminal nor the device without a symbol.
+    assert_eq!(links.len(), 5, "{links:?}");
+    // -P1 at (60, 180) of page 2 (the first page of the file): 40 mm of room left and above.
+    let main = an.index.devices["-P1"].mains[0];
+    assert_eq!((main.page, main.pos), (1, p(60.0, 180.0)));
+    let h = openecraft_core::frame::of_page(&prj, 1).height();
+    let dest = format!("/Dest [6 0 R /XYZ {:.2} {:.2} null]", 20.0 * K, (h - 140.0) * K);
+    assert!(links.iter().any(|l| l.contains(&dest)), "{dest} in {links:?}");
+    // Without the schematic page the links are left out.
+    assert!(positioned_links(&document_pages(&prj, &an, &[2])).is_empty());
+}
+
+#[test]
+fn device_list_tags_link_to_their_main_functions() {
+    let prj = linked_reports();
+    let an = openecraft_analysis::checked_analysis(&prj);
+    let list = openecraft_core::report_blocks::page_table(&prj, &an, 3).unwrap();
+    assert!(list.rows.iter().any(|r| r[0] == "-X1"), "the terminal is listed");
+    assert!(list.targets.iter().all(Option::is_some), "the rows still jump to their devices in the editor");
+    let pdf = document_pages(&prj, &an, &[1, 3]);
+    assert_eq!(positioned_links(&pdf).len(), 5);
+    // The terminal has no main function: its row links to its page as before.
+    assert_eq!(pdf.matches("/Subtype /Link").count(), 6);
+    assert_eq!(pdf.split("/Subtype /Link").skip(1).filter(|a| a.split(">>").next().unwrap().contains("/Fit]")).count(), 1);
+}
+
+/// The x of the link annotation leading to the position `at` of the first page of the file.
+fn link_x(pdf: &str, prj: &Project, at: P) -> f32 {
+    let h = openecraft_core::frame::of_page(prj, 1).height();
+    let dest = format!("/Dest [6 0 R /XYZ {:.2} {:.2} null]", (at.x - 40.0).max(0.0) * K, (h - (at.y - 40.0).max(0.0)) * K);
+    let annot = pdf.split("/Subtype /Link").skip(1).find(|a| a.split(">>").next().unwrap().contains(&dest)).expect("a link to the position");
+    annot.split("/Rect [").nth(1).unwrap().split(' ').next().unwrap().parse().unwrap()
+}
+
+#[test]
+fn a_later_tag_of_a_cell_links_where_the_pdf_draws_it() {
+    use openecraft_core::model::PartRef;
+    let mut prj = linked_reports();
+    // -P2, -S1 and -X1 share a part: one cell lists the three.
+    prj.devices.get_mut("-S1").unwrap().parts.push(PartRef { number: "GEN.LMP-RD-24".into(), count: 1, total: false });
+    let an = openecraft_analysis::checked_analysis(&prj);
+    let pdf = document_pages(&prj, &an, &[1, 2]);
+    let shown = pdf.split(" Tj").filter_map(|s| s.rsplit_once(" Td (")).find(|(_, t)| t.contains("-S1") && t.starts_with('-') && !t.starts_with("-S1")).expect("a cell with -S1 after another tag");
+    let (op, text) = shown;
+    let words: Vec<&str> = op.rsplit("BT ").next().unwrap().split(' ').collect();
+    let (fs, x0): (f32, f32) = (words[words.len() - 4].parse().unwrap(), words[words.len() - 2].parse().unwrap());
+    let prefix = &text[..text.find("-S1").unwrap()];
+    // Helvetica: the drawn width at 1.25 times the size.
+    let expected = x0 + openecraft_core::text::drawn_width(prefix, fs / 1.25, false);
+    let at = an.index.devices["-S1"].mains[0].pos;
+    assert!((link_x(&pdf, &prj, at) - expected).abs() < 0.1, "{} != {expected} for {text}", link_x(&pdf, &prj, at));
+}
+
+#[test]
+fn report_pages_output_into_another_project_link_nowhere() {
+    let prj = linked_reports();
+    let an = openecraft_analysis::checked_analysis(&prj);
+    let mut target = Project::default();
+    openecraft_core::report_blocks::output_to_project(&prj, &an, &[2, 3], &mut target).unwrap();
+    for page in &target.pages {
+        if let Some(t) = page.report.as_ref().and_then(|r| r.frozen.as_ref()) {
+            assert!(t.device_links.is_empty() && t.mains.is_empty() && t.tag_pages.is_empty());
+        }
+    }
+    let all: Vec<usize> = (0..target.pages.len()).collect();
+    assert!(positioned_links(&document_pages(&target, &openecraft_analysis::checked_analysis(&target), &all)).is_empty());
+}
+
+#[test]
+fn free_drawings_are_pages_with_their_size_and_bookmark() {
+    let draw = |d: &mut dyn Draw| {
+        d.line(p(10.0, 10.0), p(100.0, 10.0), 0.25, Ink::Line, false);
+        d.text(p(10.0, 20.0), "500 lx", 3.0, Anchor::Left, VAnchor::Top, Ink::Text);
+    };
+    let pdf = drawings("Lighting", &[Drawing { title: "Room 1".into(), size: (210.0, 297.0), draw: &draw }, Drawing { title: "Room 2".into(), size: (297.0, 210.0), draw: &draw }]);
+    assert!(pdf.starts_with("%PDF-1.4") && pdf.trim_end().ends_with("%%EOF"));
+    assert_eq!(pdf.matches("/Type /Page ").count(), 2);
+    assert!(pdf.contains("/MediaBox [0 0 595.28 841.89]") && pdf.contains("/MediaBox [0 0 841.89 595.28]"));
+    assert!(pdf.contains("/Title (Lighting)") && pdf.contains("/Title (Room 1)") && pdf.contains("/Title (Room 2)"));
+    assert_eq!(pdf.matches("(500 lx) Tj").count(), 2, "what the pages draw");
+    // No page: a document without pages and bookmarks.
+    let none = drawings("Lighting", &[]);
+    assert!(none.contains("/Type /Pages /Kids [] /Count 0") && none.contains("/Type /Outlines /Count 0"));
+}

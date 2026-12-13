@@ -171,7 +171,7 @@ fn the_program_of_the_plc_is_set_and_runs_in_the_simulation() {
 }
 
 #[test]
-fn faults_trips_and_the_direction_of_motors_are_part_of_the_steps_and_the_state() {
+fn faults_trips_short_circuits_and_the_direction_of_motors_are_part_of_the_steps_and_the_state() {
     let mut s = relay();
     let v = run(&mut s, "simulate", json!({ "steps": "fault -K1 short; wait 0.1; expect -F1 off" })).unwrap();
     assert_eq!(v["passed"], true, "{v}");
@@ -181,8 +181,14 @@ fn faults_trips_and_the_direction_of_motors_are_part_of_the_steps_and_the_state(
     assert_eq!(trips.len(), 1);
     assert!(trips[0]["device"].as_str().unwrap().ends_with("-F1") && trips[0]["current"].as_f64().unwrap() > 60.0, "{trips:?}");
     assert_eq!(trips[0]["time"], 0.01);
+    // The short circuit began with the fault and ended with the trip.
+    let shorts = v["state"]["shorts"].as_array().unwrap();
+    assert_eq!(shorts.len(), 1, "{shorts:?}");
+    assert!(shorts[0]["through"].as_array().unwrap().iter().any(|t| t.as_str().unwrap().ends_with("-K1")), "{shorts:?}");
+    assert_eq!((shorts[0]["time"].clone(), shorts[0]["present"].clone()), (json!(0.0), json!(false)));
     // At rest nothing has tripped.
-    assert!(run(&mut s, "simulate", json!({})).unwrap()["state"].get("trips").is_none());
+    let rest = run(&mut s, "simulate", json!({})).unwrap();
+    assert!(rest["state"].get("trips").is_none() && rest["state"].get("shorts").is_none());
     // A motor that runs says how it turns.
     let mut s = with_project(sample::demo_project());
     let v = run(&mut s, "simulate", json!({ "steps": "press -S3; wait 0.2; release -S3; wait 0.5; expect -M1 forward" })).unwrap();

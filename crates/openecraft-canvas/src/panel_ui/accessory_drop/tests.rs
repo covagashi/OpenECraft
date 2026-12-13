@@ -38,7 +38,7 @@ fn a_distribution_panel_dragged_over_the_cabinet_drops_into_a_free_field() {
         ctx.run_ui(input, |ui_| {
             ui.track_dragged_part(ui_.ctx(), prj, &db);
             let resp = ui_.allocate_rect(Rect::from_min_size(pos2(0.0, 0.0), vec2(800.0, 600.0)), Sense::click_and_drag());
-            ui.accessory_drop_2d(ui_, &resp, prj, 0, at, &to_screen);
+            ui.accessory_drop_2d(ui_, &resp, &mut openecraft_core::engine::CopyOnWrite::direct(prj), 0, at, &to_screen);
         })
         .textures_delta
         .clear();

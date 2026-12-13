@@ -35,20 +35,13 @@ fn project(session: &Session) -> Project {
     Project::clone(&session.prj)
 }
 
-/// Runs `f`, checks that it wrote one undo step that takes the project back exactly through operations, and redoes it.
+/// Runs `f`, checks that it wrote one undo step that takes the project back exactly, and redoes it.
 fn one_step<R>(session: &mut Session, f: impl FnOnce(&mut Session) -> R) -> R {
-    one_step_with(session, 0, f)
-}
-
-/// [`one_step`] with `legacy` writes allowed: the take-over still counts one (its ops change fields beside the pages),
-/// so its test passes 1; every other step has none.
-fn one_step_with<R>(session: &mut Session, legacy: u64, f: impl FnOnce(&mut Session) -> R) -> R {
     let (before, rev) = (project(session), session.history.rev);
     let r = f(session);
     let after = project(session);
     assert_ne!(after, before, "the step changed the project");
     assert_eq!(session.history.rev, rev + 1, "one undo step");
-    assert_eq!(session.prj.legacy_writes(), legacy, "written through operations");
     session.undo();
     assert_eq!(project(session), before);
     session.redo();
@@ -94,7 +87,6 @@ fn a_refused_baseline_step_changes_nothing_and_keeps_the_fields() {
     let mut session = Session::new(openecraft_core::sample::demo_project(), None);
     let mut st = CompareUi::default();
     compare_step(&mut session, &mut st, add("B1")).unwrap();
-    assert_eq!(session.prj.legacy_writes(), 0, "written through operations");
     (st.baseline_name, st.baseline_description) = (" ".into(), "first".into());
     let (before, rev) = (project(&session), session.history.rev);
     for step in [add(" "), Step::DeleteBaseline(0, "other".into(), "2026-12-07".into()), Step::DeleteBaseline(3, "B1".into(), "2026-12-07".into())] {
@@ -118,7 +110,7 @@ fn taking_differences_over_is_one_step_with_the_message_of_the_take_over() {
     st.checked.insert(items[0].clone());
     let n = items.len();
     let rev = st.diff_rev;
-    let notice = one_step_with(&mut session, 1, |s| compare_step(s, &mut st, Step::TakeOver(rev, items))).unwrap();
+    let notice = one_step(&mut session, |s| compare_step(s, &mut st, Step::TakeOver(rev, items))).unwrap();
     assert_eq!(notice, Some(tr_fmt!("{} differences taken over", n)));
     assert!(st.checked.is_empty());
     assert!(session.prj.pages.iter().all(|p| p.id != page.id));

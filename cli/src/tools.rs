@@ -13,6 +13,7 @@ mod files;
 mod integration;
 mod languages;
 mod library;
+mod lighting;
 mod management;
 pub(crate) use management::today;
 mod output;
@@ -30,6 +31,7 @@ mod structure;
 mod tables;
 mod templates;
 mod vault;
+mod workspaces;
 #[cfg(test)]
 mod workflows;
 
@@ -53,7 +55,7 @@ pub struct Tool {
 }
 
 pub fn all() -> impl Iterator<Item = &'static Tool> {
-    [project::TOOLS, management::TOOLS, pages::TOOLS, sheets::TOOLS, devices::TOOLS, plc::TOOLS, tables::TOOLS, panel::TOOLS, integration::TOOLS, languages::TOOLS, library::TOOLS, structure::TOOLS, templates::TOOLS, properties::TOOLS, files::TOOLS, config::TOOLS, reports::TOOLS, simulation::TOOLS, parts::TOOLS, vault::TOOLS, plugins::TOOLS].into_iter().flatten()
+    [project::TOOLS, management::TOOLS, pages::TOOLS, sheets::TOOLS, devices::TOOLS, plc::TOOLS, tables::TOOLS, panel::TOOLS, lighting::TOOLS, integration::TOOLS, languages::TOOLS, library::TOOLS, structure::TOOLS, templates::TOOLS, properties::TOOLS, files::TOOLS, config::TOOLS, reports::TOOLS, simulation::TOOLS, parts::TOOLS, vault::TOOLS, plugins::TOOLS, workspaces::TOOLS].into_iter().flatten()
 }
 
 /// Names of the tools of the command line, which plugins must not take.
@@ -148,6 +150,8 @@ impl Entry {
     /// an external plugin.
     pub fn open_world(&self, session: &Session) -> bool {
         match self {
+            // A batch runs the commands of external plugins too.
+            Entry::Tool(t) if t.name == openecraft_api::output::BATCH.name => session.plugins.list().iter().any(|l| l.origin != Origin::BuiltIn),
             Entry::Tool(t) => t.name.starts_with("parts_") || t.name.starts_with("vault_") || SERVER.contains(&t.name),
             Entry::Output(_) => false,
             Entry::Plugin(c) => !session.plugins.list().iter().any(|l| l.origin == Origin::BuiltIn && l.registry.commands.iter().any(|b| b.name == c.name)),
@@ -177,14 +181,25 @@ pub fn lookup(session: &Session, name: &str) -> Option<Entry> {
 }
 
 /// Checks the parameters against the tool and runs it. Changes of the project become
-/// one undo step.
+/// one undo step. The trace of this module in the log file (`log_file`) has the call with
+/// the names of its parameters (not their values: tokens).
 pub fn call(session: &mut Session, entry: impl Into<Entry>, values: &Map<String, Value>) -> Result<Value, String> {
     let entry = entry.into();
+    let name = entry.name().to_string();
+    log::debug!("call {name} ({})", values.keys().map(String::as_str).collect::<Vec<_>>().join(", "));
+    let result = run_entry(session, entry, values);
+    if result.is_ok() {
+        log::debug!("{name} done");
+    }
+    result
+}
+
+fn run_entry(session: &mut Session, entry: Entry, values: &Map<String, Value>) -> Result<Value, String> {
     let values = &openecraft_api::builtin::current_names(entry.name(), values);
     params::check(entry.params(), values)?;
     session.take_warnings();
     let before = match &entry {
-        Entry::Tool(t) if t.needs_project => Some(session.project()?.clone()),
+        Entry::Tool(t) if t.needs_project => Some((session.state(), session.project()?.clone())),
         _ => None,
     };
     let result = match &entry {
@@ -193,11 +208,11 @@ pub fn call(session: &mut Session, entry: impl Into<Entry>, values: &Map<String,
         // A transaction of the history: undone together with the fixups after it.
         Entry::Plugin(c) => session.run_command(c, values),
     };
-    // A tool that fails leaves the project as it was, also halfway through.
-    if let (Err(_), Some(prj)) = (&result, before) {
-        session.restore(prj);
+    // A tool that fails leaves the project as it was, also halfway through: the steps it made are undone.
+    if let (Err(_), Some((state, prj))) = (&result, before) {
+        session.take_back(state, prj);
     }
-    session.commit(entry.name())?;
+    session.commit();
     // The check of a project folder reads its history too: lines skipped, library items changed outside it.
     if entry.name() == "check" && result.is_ok() {
         for note in session.history_check() {

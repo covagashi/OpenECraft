@@ -65,6 +65,7 @@ Generate from function template	Generare din șablonul de funcție
 Group by	Grupare după
 Hides this form and takes a screenshot of the window as it is now	Ascunde acest formular și face o captură a ferestrei așa cum este acum
 Identifying letter of devices using this part (K, Q, S …)	Litera de identificare a dispozitivelor care folosesc acest articol (K, Q, S …)
+Import LDT / IES…	Importă LDT / IES…
 Import STL / OBJ / STEP / IGES / IFC / JT…	Import STL / OBJ / STEP / IGES / IFC / JT…
 Import SVG…	Import SVG…
 Import its model…	Importă modelul ei…
@@ -75,6 +76,7 @@ Isometric view, everything shown	Vedere izometrică, totul vizibil
 It connects only to the parts server you name, which receives your requests, your sign-in and the parts you save. Its operator has a privacy notice of their own.	Se conectează numai la serverul de articole pe care îl indicați, care primește cererile dumneavoastră, datele de conectare și articolele pe care le salvați. Operatorul acestuia are propria notificare de confidențialitate.
 It only works attached to one of the parts it fits; the project check reports it on a device without such a part	Funcționează doar montat pe unul dintre articolele cu care se potrivește; verificarea proiectului îl semnalează la un aparat fără un astfel de articol
 Largest conductor the clamp takes (0: not known)	Cel mai mare conductor pe care îl primește clema (0: necunoscut)
+Light distribution (LDT, IES)	Distribuția luminoasă (LDT, IES)
 Links of the catalog {}	Linkurile catalogului {}
 Loaded the library {}	Biblioteca {} a fost încărcată
 Loaded {} parts (revision {})	S-au încărcat {} articole (revizia {})
@@ -155,6 +157,7 @@ Technical details	Detalii tehnice
 The 2D front view is used in the panel front view and on mounting layout pages, the 3D model in the 3D panel view. Both are fitted to the mounting data (width × height × depth).	Vederea frontală 2D se folosește în vederea frontală a tabloului și pe paginile de plan de montaj, modelul 3D în vederea 3D a tabloului. Ambele se ajustează la datele de montaj (lățime × înălțime × adâncime).
 The address of the server and your settings are kept in your user folder on this computer; the access token and your password are not stored.	Adresa serverului și setările dumneavoastră sunt păstrate în dosarul dumneavoastră de utilizator de pe acest computer; tokenul de acces și parola dumneavoastră nu sunt stocate.
 The editor connects only to the servers you set up: parts servers, project servers, the EPLAN Data Portal and Autodesk Vault receive your requests, your sign-in and what you save to them. Their operators have privacy notices of their own.	Editorul se conectează numai la serverele pe care le configurați: serverele de articole, serverele de proiecte, EPLAN Data Portal și Autodesk Vault primesc cererile dumneavoastră, datele de conectare și ceea ce salvați pe ele. Operatorii lor au propriile notificări de confidențialitate.
+The file of the manufacturer with the light a luminaire sends in every direction; the lighting calculation uses it	Fișierul producătorului cu lumina pe care un corp de iluminat o emite în fiecare direcție; calculul de iluminat îl folosește
 The model ({} × {} × {}) differs from the mounting data ({} × {} × {}); it is stretched to the mounting data.	Modelul ({} × {} × {}) diferă de datele de montaj ({} × {} × {}); este întins la datele de montaj.
 The one exception is the preset parts server: the public parts server of the OpenECraft project, https://parts-server.openecraft.org, receives your requests and the IP address of your device when the program connects to it. Enter the address of another parts server to use that one instead.	Singura excepție este serverul de piese presetat: serverul de piese public al proiectului OpenECraft, https://parts-server.openecraft.org, primește solicitările dvs. și adresa IP a dispozitivului dvs. atunci când programul se conectează la el. Introduceți adresa altui server de piese pentru a-l folosi pe acela.
 The parts manager sets no cookies. It keeps the address of the server and your settings in the storage of your browser; clearing the site data of the browser removes them. The access token and your password are not stored.	Gestionarul de articole nu setează cookie-uri. Păstrează adresa serverului și setările dumneavoastră în spațiul de stocare al browserului; ștergerea datelor site-ului din browser le elimină. Tokenul de acces și parola dumneavoastră nu sunt stocate.
@@ -202,6 +205,7 @@ no 2D model	fără model 2D
 no mounting data	fără date de montaj
 no size given – the plate keeps 25 mm from the edges	nicio dimensiune dată – placa păstrează 25 mm față de margini
 none – a box of the mounting dimensions is drawn	niciunul – se desenează un paralelipiped cu dimensiunile de montaj
+none – a luminaire is calculated from its luminous flux, shining evenly downwards	niciuna – un corp de iluminat se calculează din fluxul său luminos, luminând uniform în jos
 none – a plain rectangle is drawn	niciunul – se desenează un dreptunghi simplu
 none – the enclosure has no mounting plate	niciuna – carcasa nu are placă de montaj
 only needed for uploads	necesar doar pentru încărcări
@@ -215,6 +219,7 @@ up to {} mm²	până la {} mm²
 {} changes of part {}	{} modificări ale articolului {}
 {} connection points	{} puncte de conexiune
 {} favorites	{} favorite
+{} lm, up to {} cd, {} planes × {} angles	{} lm, până la {} cd, {} plane × {} unghiuri
 {} mm above	{} mm deasupra
 {} mm below	{} mm dedesubt
 {} mm in front	{} mm în față
@@ -225,11 +230,11 @@ up to {} mm²	până la {} mm²
 {} wires per connection point	{} conductoare pe punct de conexiune
 {} × {} mm, {} elements	{} × {} mm, {} elemente
 {} × {} mm, {} elements, from the EPLAN macro of the part	{} × {} mm, {} elemente, din macroul EPLAN al articolului
-{} × {} × {} mm	{} × {} × {} mm
 {} × {} × {} mm, {} triangles	{} × {} × {} mm, {} triunghiuri
 {}, {} wires per connection point	{}, {} conductoare pe punct de conexiune
 {}: 2D front view with {} elements assigned to {}	{}: vedere frontală 2D cu {} elemente atribuită lui {}
 {}: 3D model with {} triangles ({} × {} × {} mm) assigned to {}	{}: model 3D cu {} triunghiuri ({} × {} × {} mm) atribuit lui {}
+{}: light distribution with {} lm assigned to {}	{}: distribuție luminoasă cu {} lm atribuită la {}
 {}: mounting plate of {} × {} mm for {}	{}: placă de montaj de {} × {} mm pentru {}
 {}: the model ({} × {} × {} mm) does not fit into {} as its mounting plate	{}: modelul ({} × {} × {} mm) nu încape în {} ca placă de montaj
 ★ Favorites	★ Favorite
