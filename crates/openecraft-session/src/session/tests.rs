@@ -3283,3 +3283,45 @@ fn a_folder_saved_as_a_file_elsewhere_leaves_its_file_system_and_journal() {
     assert_eq!(lines, 1, "no line for a step the folder never gets");
     assert_eq!(name_on(&fs, &manifest), "Changed");
 }
+
+/// A write to the folder made before the session is told to wait for an earlier mark (the links
+/// made on opening a folder copied in): the project counts as saved only once the worker
+/// confirmed the later write too.
+#[test]
+fn an_earlier_mark_awaited_after_a_later_write_keeps_waiting_for_the_later_one() {
+    use openecraft_core::fsys::mirror::MirrorFs;
+    use openecraft_core::fsys::FileSystem;
+    let mirror = std::sync::Arc::new(MirrorFs::new(1));
+    mirror.load(FileSystem::id(&*mirror), 0, vec![(std::path::PathBuf::from("/projects"), None)]).unwrap();
+    let fs: openecraft_core::fsys::Fs = mirror.clone();
+    let (mut s, _manifest) = folder_on(&fs);
+    let copied = FileSystem::barrier(&*mirror);
+    s.prj.test_edit().info.name = "Linked".into();
+    s.commit(true);
+    s.await_disk(copied);
+    let batch = mirror.take();
+    mirror.confirm(batch.mirror, copied);
+    s.poll_disk();
+    assert!(s.dirty() && s.awaiting_disk(), "the later write is not on the disk yet");
+    mirror.confirm(batch.mirror, batch.last());
+    assert!(s.poll_disk() && !s.dirty());
+}
+
+/// Writes of the folder awaited after the project was marked saved (a copy, a folder opened
+/// again) that never reach the disk: the project is unsaved and the failure is told.
+#[test]
+fn an_awaited_write_that_fails_leaves_the_project_unsaved() {
+    use openecraft_core::fsys::mirror::MirrorFs;
+    use openecraft_core::fsys::FileSystem;
+    let mirror = std::sync::Arc::new(MirrorFs::new(1));
+    mirror.load(FileSystem::id(&*mirror), 0, vec![(std::path::PathBuf::from("/projects"), None)]).unwrap();
+    let fs: openecraft_core::fsys::Fs = mirror.clone();
+    let (mut s, _manifest) = folder_on(&fs);
+    s.await_disk(FileSystem::barrier(&*mirror));
+    assert!(s.dirty() && s.awaiting_disk());
+    let batch = mirror.take();
+    mirror.fail(batch.mirror, batch.first, "QuotaExceededError");
+    assert!(s.poll_disk());
+    assert!(s.dirty() && !s.awaiting_disk(), "the folder lacks the write");
+    assert!(s.take_save_error().is_some_and(|e| e.contains("QuotaExceededError")));
+}

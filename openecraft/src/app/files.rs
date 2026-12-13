@@ -789,36 +789,40 @@ impl App {
     /// as saved once its worker made them. Never waits for the worker.
     pub(super) fn poll_browser_projects(&mut self, ctx: &egui::Context) {
         use crate::browser_projects::Event;
-        let Some(event) = self.browser.as_mut().map(|b| b.pump()) else { return };
+        let Some((event, failures)) = self.browser.as_mut().map(|b| (b.pump(), b.take_failures())) else { return };
+        // The changes of a folder closed meanwhile that never reached the disk.
+        for failure in failures {
+            self.notify_error(ctx, failure);
+        }
         self.with_main(|app| {
             if app.session.poll_disk() {
                 ctx.request_repaint();
             }
             match event {
-                Some(Event::Opened(opened)) => {
-                    let name = io::short_name(&opened.manifest.display().to_string()).to_string();
-                    let opened = *opened;
-                    app.replace_project_in(Some(opened.fs), opened.project, Some(opened.manifest.display().to_string()));
-                    app.browser_read_only = opened.read_only;
-                    if opened.read_only {
-                        app.session.detach_store();
-                        app.notify_warning(ctx, tr_fmt!("{} is edited in another tab of the browser: it is shown read only here.", name));
-                    } else {
-                        // A copy is saved once the worker made its files.
-                        if let Some(mark) = opened.copied {
-                            app.session.await_disk(mark);
-                        }
-                        // The browser has no threads: the journal writes on this one.
-                        if let Err(e) = app.session.journal(true) {
-                            app.notify_warning(ctx, e);
-                        }
-                        app.notify_ok(ctx, tr_fmt!("Opened {}", name));
-                    }
-                }
+                Some(Event::Opened(opened)) => app.browser_opened(ctx, *opened),
                 Some(Event::Failed(why)) => app.notify_failure(ctx, tr("The project folder could not be opened in the browser."), why),
                 None => {}
             }
         });
+    }
+
+    /// A folder of the browser's file system was read: it replaces the main project (in front).
+    pub(super) fn browser_opened(&mut self, ctx: &egui::Context, opened: crate::browser_projects::Opened) {
+        let name = io::short_name(&opened.manifest.display().to_string()).to_string();
+        self.replace_project_in(Some(opened.fs), opened.read_only, opened.project, Some(opened.manifest.display().to_string()));
+        if opened.read_only {
+            self.notify_warning(ctx, tr_fmt!("{} is edited in another tab of the browser: it is shown read only here.", name));
+        } else {
+            // A copy, or changes of the folder open before, are saved once the worker made them.
+            if let Some(mark) = opened.written {
+                self.session.await_disk(mark);
+            }
+            // The browser has no threads: the journal writes on this one.
+            if let Err(e) = self.session.journal(true) {
+                self.notify_warning(ctx, e);
+            }
+            self.notify_ok(ctx, tr_fmt!("Opened {}", name));
+        }
     }
 
     /// A file read for `loaded.purpose`: opened, or imported into the open project as one undo step.

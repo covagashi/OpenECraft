@@ -774,6 +774,8 @@ impl Session {
     /// as saved once the file system confirmed it ([`Session::poll_disk`]).
     pub fn await_disk(&mut self, mark: u64) {
         if self.stored.is_some() {
+            // A write of the session after the mark (the links made on opening) is waited for too.
+            let mark = self.unconfirmed.map_or(mark, |(_, written)| written.max(mark));
             self.unconfirmed = Some((self.history.state(), mark));
             self.poll_disk();
         }
@@ -793,6 +795,8 @@ impl Session {
             }
             Err(e) => {
                 self.unconfirmed = None;
+                // The folder lacks a write marked saved before it (a copy, a folder opened again): unsaved at any state.
+                self.saved = None;
                 self.store_failed = Some(self.history.state());
                 self.save_error = Some(openecraft_i18n::tr_fmt!("The project folder could not be written: {}", openecraft_i18n::io_error(&e)));
                 true

@@ -548,7 +548,7 @@ impl App {
         self.editor.read_only_reason = match locked_by {
             Some(user) => tr_fmt!("Locked by {} on the project server – read only", user),
             None if self.remote.viewer() => tr("You may only view this project.").to_string(),
-            None if self.browser_read_only => tr("Another tab of the browser edits this project – read only").to_string(),
+            None if self.edited_in_another_tab() => tr("Another tab of the browser edits this project – read only").to_string(),
             None => String::new(),
         };
         self.editor.review_selected = self.review_ui.selected;

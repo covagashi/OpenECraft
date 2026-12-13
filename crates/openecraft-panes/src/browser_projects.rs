@@ -56,9 +56,10 @@ pub struct Opened {
     pub fs: Fs,
     /// Another tab holds the folder's lock: shown, not saved.
     pub read_only: bool,
-    /// A folder copied in: the mark of its files in the mirror ([`FileSystem::barrier`]); the
-    /// copy is on the disk once the worker confirmed it (`Session::await_disk`).
-    pub copied: Option<u64>,
+    /// The mark of the changes of the folder in the mirror ([`FileSystem::barrier`]) its worker may
+    /// not have made yet (the files of a copy, the changes of the folder open before): the folder
+    /// is on the disk once the worker confirmed them (`Session::await_disk`).
+    pub written: Option<u64>,
 }
 
 /// The line of the list of a folder copied in, written once the folder is on the disk: a
@@ -95,12 +96,15 @@ struct Folder {
     asked: SystemTime,
     /// Why the lock or the load could not even be asked for, to be told once.
     refused: Option<String>,
+    /// The folder's lock was asked for: without it the folder is another tab's, and nothing of
+    /// its mirror is handed to the worker.
+    locked: bool,
 }
 
 impl Folder {
     fn start((mirror, worker): Started, dir: PathBuf, lock: bool) -> Folder {
         let asked = mirror.now();
-        let mut folder = Folder { mirror, worker, dir, stage: Stage::Locking, asked, refused: None };
+        let mut folder = Folder { mirror, worker, dir, stage: Stage::Locking, asked, refused: None, locked: lock };
         if !lock {
             folder.load(false);
         } else if let Err(e) = folder.worker.lock(&folder.dir) {
@@ -167,9 +171,25 @@ impl Folder {
         Err(why)
     }
 
-    /// Hands the changes to the worker and takes its answers.
+    /// The folder takes writes: it needs no lock (the list), or this tab holds it.
+    fn writes(&self) -> bool {
+        !self.locked || matches!(self.stage, Stage::Loading { held: true } | Stage::Ready { held: true })
+    }
+
+    /// The changes the worker has not confirmed yet: none, or why they never reach the disk.
+    fn unconfirmed(&self) -> Result<bool, String> {
+        match self.mirror.durable(self.mirror.logged()) {
+            Ok(true) => Ok(false),
+            Ok(false) => self.worker.stopped().map_or(Ok(true), Err),
+            Err(e) => Err(openecraft_i18n::io_error(&e)),
+        }
+    }
+
+    /// Hands the changes to the worker (those of a folder this tab may write) and takes its answers.
     fn sync(&self) {
-        self.worker.send(&self.mirror);
+        if self.writes() {
+            self.worker.send(&self.mirror);
+        }
         self.worker.poll(&self.mirror);
     }
 }
@@ -201,6 +221,11 @@ pub struct BrowserProjects {
     /// The open folder asked for again (its manifest): read from its mirror under the lock
     /// this tab holds, not locked anew.
     again: Option<PathBuf>,
+    /// Folders closed while their worker had not made all their changes: kept, with their lock,
+    /// until it did.
+    closing: Vec<Folder>,
+    /// Why changes of folders closed never reached the disk, to be told once.
+    failures: Vec<String>,
     /// The lines of the list of folders copied in, waiting for their folder to be on the disk.
     listing: Vec<Listing>,
     /// The list was asked for once more after it could not be read.
@@ -223,7 +248,7 @@ impl BrowserProjects {
     /// The projects with the workers `start` gives; the list is asked for at once.
     pub fn with_workers(mut start: Starter) -> Option<BrowserProjects> {
         let list = Folder::start(start()?, PathBuf::from(LIST), false);
-        Some(BrowserProjects { start, list: Some(list), opening: None, open: None, again: None, listing: Vec::new(), relisted: false })
+        Some(BrowserProjects { start, list: Some(list), opening: None, open: None, again: None, closing: Vec::new(), failures: Vec::new(), listing: Vec::new(), relisted: false })
     }
 
     /// The list of kept projects was read.
@@ -262,6 +287,11 @@ impl BrowserProjects {
     /// tab holds it.
     pub fn open(&mut self, manifest: &Path) -> Result<(), String> {
         let dir = manifest.parent().filter(|dir| dir.starts_with(ROOT)).ok_or_else(|| tr_fmt!("{} is not a project kept in the browser", manifest.display()))?;
+        // Closed while its worker makes its last changes: still this tab's, with its lock.
+        if let Some(at) = self.closing.iter().position(|c| c.dir == dir) {
+            let folder = self.closing.remove(at);
+            self.keep_open(folder);
+        }
         // The folder open here with its lock: a new worker would wait for the lock this tab holds.
         if self.open.as_ref().is_some_and(|open| open.dir == dir && open.stage == (Stage::Ready { held: true })) {
             self.opening = None;
@@ -290,12 +320,15 @@ impl BrowserProjects {
         if let Some(open) = &self.open {
             open.sync();
         }
+        self.close_made();
         self.write_listing();
         if let Some(manifest) = self.again.take() {
             let open = self.open.as_ref()?;
             let fs: Fs = open.mirror.clone();
+            // The changes of the session before that the worker has not made yet are waited for anew.
+            let written = Some(FileSystem::barrier(&*open.mirror));
             return Some(match ProjectFolderStore::open_in(&fs, &manifest).and_then(|store| store.load()) {
-                Ok(loaded) => Event::Opened(Box::new(Opened { project: loaded.project, manifest, fs, read_only: false, copied: None })),
+                Ok(loaded) => Event::Opened(Box::new(Opened { project: loaded.project, manifest, fs, read_only: false, written })),
                 Err(why) => Event::Failed(why),
             });
         }
@@ -317,9 +350,9 @@ impl BrowserProjects {
         .and_then(|copied| Ok((copied, ProjectFolderStore::open_in(&fs, &manifest).and_then(|store| store.load())?)));
         folder.sync();
         Some(match read {
-            Ok((copied, loaded)) => {
-                self.open = Some(folder);
-                Event::Opened(Box::new(Opened { project: loaded.project, manifest, fs, read_only: !held, copied }))
+            Ok((written, loaded)) => {
+                self.keep_open(folder);
+                Event::Opened(Box::new(Opened { project: loaded.project, manifest, fs, read_only: !held, written }))
             }
             Err(why) => Event::Failed(why),
         })
@@ -377,17 +410,58 @@ impl BrowserProjects {
         if let Some(list) = &self.list {
             list.sync();
         }
+        for folder in &self.closing {
+            folder.sync();
+        }
     }
 
     /// The project of the open folder was replaced: its worker makes what it was handed and
-    /// lets the folder's lock go.
+    /// lets the folder's lock go once it did ([`BrowserProjects::take_failures`]).
     pub fn close(&mut self) {
-        self.open = None;
+        if let Some(open) = self.open.take() {
+            self.retire(open);
+        }
+    }
+
+    /// `folder` is the open one; the one open before is closed.
+    fn keep_open(&mut self, folder: Folder) {
+        if let Some(before) = self.open.replace(folder) {
+            self.retire(before);
+        }
+    }
+
+    /// A folder no longer open: kept until its worker made its changes, a failure of them told.
+    fn retire(&mut self, folder: Folder) {
+        folder.sync();
+        if folder.locked && folder.writes() {
+            self.closing.push(folder);
+            self.close_made();
+        }
+    }
+
+    /// Lets the folders closed go whose worker made their changes or never will.
+    fn close_made(&mut self) {
+        let failures = &mut self.failures;
+        self.closing.retain(|folder| {
+            folder.sync();
+            match folder.unconfirmed() {
+                Ok(waiting) => waiting,
+                Err(why) => {
+                    failures.push(tr_fmt!("The project folder could not be written: {}", why));
+                    false
+                }
+            }
+        });
     }
 
     /// A folder is open in the session.
     pub fn is_open(&self) -> bool {
         self.open.is_some()
+    }
+
+    /// Why changes of folders closed meanwhile never reached the disk, each told once.
+    pub fn take_failures(&mut self) -> Vec<String> {
+        std::mem::take(&mut self.failures)
     }
 }
 

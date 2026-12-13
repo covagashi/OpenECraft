@@ -459,6 +459,33 @@ autosaved project in a project folder on OPFS and moves the project autosaved in
   journal; Save on a kept folder; the commands of a read-only tab. **Not run in a browser**: all of it,
   as above, and the *Saving…* of the status bar.
 
+### As built (the second review of the editor's project folders)
+
+- **A read-only tab writes nothing**: `App::replace_project_in` takes `read_only` and detaches the
+  folder's saves before any edit; the links of PLC parts made on opening are not made there (a view
+  takes no edit, and the project opens saved). A folder opened without its lock never hands its mirror
+  to the worker either, not even when it is closed (`Folder::writes`).
+- **The folder open in the tab, opened again**, waits for the changes of the session before that its
+  worker has not confirmed (`Opened::written`, the mirror's barrier; was `Opened::copied`), so a slow or
+  failing write is not shown as saved.
+- **A folder closed or replaced** while its worker has not made its last changes is kept, with its lock,
+  until the worker did (`BrowserProjects::closing`); a failure of them is told once
+  (`BrowserProjects::take_failures`, *The changes could not be saved*). Opened again meanwhile, it is
+  open once more under the lock it still holds.
+- **A write awaited that fails** leaves the project unsaved at any state (`Session::poll_disk` drops
+  the saved state): the folder lacks a write that was marked saved before it.
+- **`Session::await_disk` keeps the later mark** of a write the session made before (the links made on
+  opening a folder copied in).
+- **The read-only flag belongs to the main project**: `App::view_only` is about the project in front, so
+  the project of another window stays editable; copying into the main project and editing its formats
+  check `App::main_view_only`.
+- **Save in the unsaved-changes question** waits for the worker of a kept folder
+  (`App::saves_under_way`), then runs the action.
+- **Tests** (natively, as before): the read-only opening without a step or a write; another window
+  editable; the question waiting for the worker; the earlier mark; a failed awaited write; a read-only
+  mirror never sent; the folder opened again waiting for its worker and told its failure; a folder
+  replaced keeping its lock and telling its failure. **Not run in a browser**: all of it.
+
 ### Left after the editor's project folders
 
 - **Reopening at the start**: a project of OPFS restored by the autosave keeps its file name but is not

@@ -260,3 +260,19 @@ fn the_locks_of_the_shared_project_stay_off_the_pages_of_another_project() {
     app.activate(n);
     assert!(!app.page_held_by_other(0) && app.page_locked_by().is_none(), "its page stays editable");
 }
+
+/// The main project is a folder another tab of the browser edits: it is read only, the project
+/// of another window is not.
+#[test]
+fn a_main_folder_another_tab_edits_leaves_the_project_of_another_window_editable() {
+    let (mut app, _ctx) = app();
+    app.browser_read_only = true;
+    assert!(app.view_only());
+    let n = second(&mut app, "Second");
+    app.activate(n);
+    assert!(!app.view_only(), "another project");
+    assert!(app.cmd_enabled(crate::commands::Cmd::NewTerminalStrip));
+    assert!(app.copy_refused(MAIN, None).is_some(), "the main project still takes nothing");
+    app.activate(MAIN);
+    assert!(app.view_only());
+}

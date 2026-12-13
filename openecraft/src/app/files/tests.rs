@@ -773,7 +773,7 @@ fn app_on_own_file_system() -> (App, egui::Context, openecraft_core::fsys::Fs) {
     let manifest = std::path::PathBuf::from("/openecraft/projects/plant-1/plant.oecproj");
     openecraft_core::store::ProjectFolderStore::create_in(&fs, &manifest, &openecraft_core::sample::demo_project()).unwrap();
     let loaded = openecraft_core::store::ProjectFolderStore::open_in(&fs, &manifest).unwrap().load().unwrap();
-    app.replace_project_in(Some(fs.clone()), loaded.project, Some(manifest.display().to_string()));
+    app.replace_project_in(Some(fs.clone()), false, loaded.project, Some(manifest.display().to_string()));
     assert!(app.session.saves_per_operation() && app.session.on_own_file_system());
     (app, ctx, fs)
 }
@@ -798,4 +798,36 @@ fn a_folder_kept_in_the_browser_saved_elsewhere_leaves_it() {
     app.saved(&ctx, Ok(Some(("plant.oecp".into(), 0))));
     assert!(!app.session.on_own_file_system() && !app.session.saves_per_operation());
     assert!(!app.browser_read_only && !app.view_only());
+}
+
+/// The unsaved-changes question on a folder kept in the browser whose last change its worker
+/// has not confirmed yet: Save waits for the worker, then the action runs.
+#[test]
+fn save_in_the_question_waits_for_the_worker_of_a_folder_kept_in_the_browser() {
+    use openecraft_core::fsys::mirror::MirrorFs;
+    let (mut app, ctx) = app();
+    let mirror = std::sync::Arc::new(MirrorFs::new(1));
+    mirror.load(openecraft_core::fsys::FileSystem::id(&*mirror), 0, vec![(std::path::PathBuf::from("/projects"), None)]).unwrap();
+    let fs: openecraft_core::fsys::Fs = mirror.clone();
+    let manifest = std::path::PathBuf::from("/projects/plant/plant.oecproj");
+    openecraft_core::store::ProjectFolderStore::create_in(&fs, &manifest, &openecraft_core::sample::demo_project()).unwrap();
+    let loaded = openecraft_core::store::ProjectFolderStore::open_in(&fs, &manifest).unwrap().load().unwrap();
+    app.replace_project_in(Some(fs.clone()), false, loaded.project, Some(manifest.display().to_string()));
+    let batch = mirror.take();
+    mirror.confirm(batch.mirror, batch.last());
+    app.session.prj.test_edit().info.name = "Edited".into();
+    app.session.commit(true);
+    assert!(app.session.awaiting_disk());
+    app.request_replace(&ctx, crate::app::Replace::Project(Box::new(openecraft_core::model::Project::new_default()), None));
+    assert!(app.discard.pending().is_some());
+    app.discard.save();
+    app.save(&ctx, false);
+    assert!(app.discard.after_save(!app.unsaved_projects(false).is_empty(), app.saves_under_way()).is_none());
+    assert!(app.discard.saving() && !app.discard.not_saved, "the question waits for the worker");
+    let batch = mirror.take();
+    mirror.confirm(batch.mirror, batch.last());
+    assert!(app.session.poll_disk() && !app.session.dirty());
+    let r = app.discard.after_save(!app.unsaved_projects(false).is_empty(), app.saves_under_way()).expect("the action runs once saved");
+    app.perform(&ctx, r);
+    assert_eq!(app.session.prj.info.name, openecraft_core::model::Project::new_default().info.name);
 }

@@ -147,10 +147,21 @@ impl App {
         }
     }
 
-    /// The main project may only be viewed here: a viewer of a shared project, or a folder of the
-    /// browser another tab edits.
+    /// The project in front may only be viewed here: a viewer of a shared project, or a folder of
+    /// the browser another tab edits.
     pub(super) fn view_only(&self) -> bool {
+        self.remote.viewer() || self.edited_in_another_tab()
+    }
+
+    /// The main project is a folder of the browser another tab edits.
+    pub(super) fn main_view_only(&self) -> bool {
         self.remote.viewer() || self.browser_read_only
+    }
+
+    /// The project in front is the main one, a folder of the browser another tab edits; the project
+    /// of another window is not.
+    pub(super) fn edited_in_another_tab(&self) -> bool {
+        self.browser_read_only && self.current == crate::projects::MAIN
     }
 
     /// Whether the current page can be edited by this user (no page while the

@@ -1219,13 +1219,22 @@ impl App {
         self.remote.list();
     }
 
+    /// A save of the main project is under way: the unsaved-changes question waits for it
+    /// ([`crate::session::Guard::after_save`]).
+    pub(super) fn saves_under_way(&self) -> bool {
+        // A folder kept in the browser is saved once its worker confirmed the last write.
+        self.remote.busy() || self.vault.busy() || self.session_of(crate::projects::MAIN).is_some_and(crate::session::Session::awaiting_disk)
+    }
+
     fn replace_project(&mut self, prj: Project, file_name: Option<String>) {
-        self.replace_project_in(None, prj, file_name);
+        self.replace_project_in(None, false, prj, file_name);
     }
 
     /// [`App::replace_project`] with a project file on the file system `fs` (none: the computer's
     /// disk): a folder kept on the browser's private file system ([`crate::browser_projects`]).
-    fn replace_project_in(&mut self, fs: Option<openecraft_core::fsys::Fs>, prj: Project, file_name: Option<String>) {
+    /// `read_only`: another tab of the browser edits the folder; it is shown, never written, and
+    /// takes no edit on opening.
+    fn replace_project_in(&mut self, fs: Option<openecraft_core::fsys::Fs>, read_only: bool, prj: Project, file_name: Option<String>) {
         self.rename_cable = None;
         self.forms_ui.forget_typed(self.current);
         self.review_ui.forget_project();
@@ -1256,9 +1265,13 @@ impl App {
         }
         let own = fs.is_some();
         if self.current == crate::projects::MAIN {
-            self.browser_read_only = false;
+            self.browser_read_only = read_only;
         }
         self.session.replace_in(fs, prj, file_name, tracked);
+        if read_only {
+            // Before any edit: its step would be written to the folder the other tab holds.
+            self.session.detach_store();
+        }
         if !own && self.current == crate::projects::MAIN {
             if let Some(browser) = &mut self.browser {
                 browser.close();
@@ -1272,7 +1285,7 @@ impl App {
         self.find_ui.clear_results();
         // One step when it links something (then the project is unsaved and a project folder writes the links): `can_undo` tells callers that mark it saved afterwards.
         // Looked for first, so that opening a project with nothing to link copies and compares nothing.
-        if !parts::unassigned_plc_links(&self.session.prj, &self.parts_db, None).is_empty() {
+        if !read_only && !parts::unassigned_plc_links(&self.session.prj, &self.parts_db, None).is_empty() {
             let parts_db = &self.parts_db;
             // A file the engine refuses to diff (a number that is no number, written by hand) opens as it is.
             let _ = edit_copy(&mut self.session, "link_unassigned_plc_parts", |prj| {
@@ -1908,7 +1921,7 @@ impl eframe::App for App {
             self.notify_warning(&ctx, tr_fmt!("Another program changed files of the project meanwhile ({}): they were kept and your changes to them are not written; open the project again to see them", foreign));
         }
         let close = matches!(self.discard.pending(), Some(Replace::Close { .. }));
-        if let Some(r) = self.discard.after_save(!self.unsaved_projects(close).is_empty(), self.remote.busy() || self.vault.busy()) {
+        if let Some(r) = self.discard.after_save(!self.unsaved_projects(close).is_empty(), self.saves_under_way()) {
             self.perform(&ctx, r);
         }
         self.with_main(|app| {

@@ -248,7 +248,7 @@ fn a_folder_copied_in_is_saved_and_listed_once_the_worker_made_it() {
     control.slow.set(true);
     p.copy_in("Plant.oecproj", picked_folder("Plant")).unwrap();
     let Event::Opened(opened) = pumped(&mut p) else { panic!("not opened") };
-    let mark = opened.copied.expect("a copy has a mark");
+    let mark = opened.written.expect("a copy has a mark");
     let mut s = openecraft_session::session::Session::new(Project::default(), None);
     s.replace_in(Some(opened.fs.clone()), opened.project, Some(opened.manifest.display().to_string()), None);
     s.await_disk(mark);
@@ -267,4 +267,88 @@ fn a_folder_copied_in_is_saved_and_listed_once_the_worker_made_it() {
     let mut next = tab(&disk, &locks, &control, false);
     pumped_list(&mut next);
     assert_eq!(next.kept().len(), 1);
+}
+
+/// A tab without the lock of a folder never hands what its mirror holds to the worker: the
+/// folder is the other tab's.
+#[test]
+fn a_folder_opened_read_only_never_hands_its_mirror_to_the_worker() {
+    let (disk, locks, control) = (Arc::new(MemoryFs::new()), Rc::default(), Rc::default());
+    let mut first = tab(&disk, &locks, &control, false);
+    first.copy_in("Plant.oecproj", picked_folder("Plant")).unwrap();
+    let Event::Opened(opened) = pumped(&mut first) else { panic!("not opened") };
+    first.sync();
+    let mut other = tab(&disk, &locks, &control, false);
+    other.open(&opened.manifest).unwrap();
+    let Event::Opened(read) = pumped(&mut other) else { panic!("not opened") };
+    assert!(read.read_only);
+    let before = disk.read(&opened.manifest).unwrap();
+    read.fs.write(&opened.manifest, b"changed").unwrap();
+    for _ in 0..4 {
+        other.pump();
+    }
+    other.sync();
+    assert_eq!(disk.read(&opened.manifest).unwrap(), before);
+    drop(other);
+    assert_eq!(disk.read(&opened.manifest).unwrap(), before, "not on closing either");
+}
+
+/// The project this tab has open, opened again while its worker has not made the last change:
+/// the project is saved only once the worker made it, and a failure of it is told.
+#[test]
+fn the_open_folder_opened_again_waits_for_the_change_its_worker_has_not_made() {
+    let (disk, locks, control) = (Arc::new(MemoryFs::new()), Rc::default(), Rc::<crate::autosave::folder::disk::Control>::default());
+    let mut p = tab(&disk, &locks, &control, false);
+    pumped_list(&mut p);
+    p.copy_in("Plant.oecproj", picked_folder("Plant")).unwrap();
+    let Event::Opened(opened) = pumped(&mut p) else { panic!("not opened") };
+    p.sync();
+    let mut s = openecraft_session::session::Session::new(Project::default(), None);
+    s.replace_in(Some(opened.fs.clone()), opened.project, Some(opened.manifest.display().to_string()), None);
+    control.slow.set(true);
+    s.prj.test_edit().info.name = "Edited".into();
+    s.commit(true);
+    p.sync();
+    assert!(s.awaiting_disk());
+    p.open(&opened.manifest).unwrap();
+    let Event::Opened(again) = pumped(&mut p) else { panic!("not opened again") };
+    assert_eq!(again.project.info.name, "Edited");
+    s.replace_in(Some(again.fs.clone()), again.project, Some(again.manifest.display().to_string()), None);
+    if let Some(mark) = again.written {
+        s.await_disk(mark);
+    }
+    assert!(s.dirty() && s.awaiting_disk(), "the edit is not on the disk yet");
+    *control.failing.borrow_mut() = Some("QuotaExceededError".into());
+    control.slow.set(false);
+    p.sync();
+    assert!(s.poll_disk());
+    assert!(s.dirty());
+    assert!(s.take_save_error().is_some_and(|e| e.contains("QuotaExceededError")));
+}
+
+/// The open folder replaced (by another project) before its worker made its last change: the
+/// lock stays until the worker made it, and a failure of it is told.
+#[test]
+fn a_folder_replaced_before_its_worker_made_its_change_tells_its_failure() {
+    let (disk, locks, control) = (Arc::new(MemoryFs::new()), Rc::default(), Rc::<crate::autosave::folder::disk::Control>::default());
+    let mut p = tab(&disk, &locks, &control, false);
+    pumped_list(&mut p);
+    p.copy_in("Plant.oecproj", picked_folder("Plant")).unwrap();
+    let Event::Opened(opened) = pumped(&mut p) else { panic!("not opened") };
+    p.sync();
+    let dir = opened.manifest.parent().unwrap().to_path_buf();
+    control.slow.set(true);
+    opened.fs.write(&opened.manifest, b"changed").unwrap();
+    p.close();
+    assert!(!p.is_open());
+    assert!(locks.borrow().contains(&dir), "the lock stays until the worker made the change");
+    *control.failing.borrow_mut() = Some("QuotaExceededError".into());
+    control.slow.set(false);
+    for _ in 0..4 {
+        p.pump();
+    }
+    let failures = p.take_failures();
+    assert!(failures.iter().any(|f| f.contains("QuotaExceededError")), "{failures:?}");
+    assert!(!locks.borrow().contains(&dir), "then the lock goes");
+    assert!(p.take_failures().is_empty(), "told once");
 }
