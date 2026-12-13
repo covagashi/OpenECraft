@@ -14,6 +14,8 @@ A project names who changed it last.	Projekti kertoo, kuka muutti sitä viimeksi
 A role is a set of rights. Grants give a user or a group a role on projects (* and ? as wildcards, * for all); a deny grant takes the rights of the role away, whatever other grants give.	Rooli on joukko oikeuksia. Myönnöt antavat käyttäjälle tai ryhmälle roolin projekteihin (* ja ? jokerimerkkeinä, * kaikille); estävä myöntö poistaa roolin oikeudet riippumatta muista myönnöistä.
 A role is a set of rights. Grants give a user or a group a role on the parts of a manufacturer (* and ? as wildcards, * for all); a deny grant takes the rights of the role away, whatever other grants give.	Rooli on joukko oikeuksia. Myönnöt antavat käyttäjälle tai ryhmälle roolin valmistajan osiin (* ja ? jokerimerkkeinä, * kaikille); estävä myöntö poistaa roolin oikeudet riippumatta muista myönnöistä.
 A user name must not be empty or contain blanks	Käyttäjänimi ei saa olla tyhjä eikä sisältää välilyöntejä
+A workspace named {} exists already	Työtila nimeltä {} on jo olemassa
+A workspace needs a name	Työtila tarvitsee nimen
 Accept any certificate (test installations only)	Hyväksy mikä tahansa varmenne (vain testiasennukset)
 Access rights	Käyttöoikeudet
 Access settings saved	Käyttöoikeusasetukset tallennettu
@@ -311,6 +313,7 @@ No 2D front view: a plain rectangle is drawn	Ei 2D-etunäkymää: piirretään p
 No 3D model: a box of the mounting dimensions is drawn	Ei 3D-mallia: piirretään asennusmittojen mukainen laatikko
 No devices found	Laitteita ei löytynyt
 No ended sessions	Ei päättyneitä istuntoja
+No file for the system dictionary: set {}	Järjestelmäsanastolle ei ole tiedostoa: aseta {}
 No grants: the rights by manufacturer apply	Ei myöntöjä: valmistajakohtaiset oikeudet ovat voimassa
 No grants: the roles of the users apply	Ei myöntöjä: käyttäjien roolit ovat voimassa
 No grants: users have the rights of their role	Ei myöntöjä: käyttäjillä on roolinsa oikeudet
@@ -322,6 +325,7 @@ No users	Ei käyttäjiä
 Nobody works on a project	Kukaan ei työskentele minkään projektin parissa
 Non-return valves	Takaiskuventtiilit
 None (only grants)	Ei mitään (vain myönnöt)
+Not a workspace file: {}	Ei työtilatiedosto: {}
 Not mounted	Ei asennettu
 Not saved	Ei tallennettu
 Nothing to save	Ei tallennettavaa
@@ -605,7 +609,9 @@ Transporter	Siirtolaite
 Undefined	Määrittelemätön
 Under the part (base)	Osan alla (alusta)
 Unexpected Data Portal response	Odottamaton Data Portal -vastaus
+Unknown conflict rule: {} (refuse or rename)	Tuntematon ristiriitasääntö: {} (refuse tai rename)
 Unknown format	Tuntematon muoto
+Unknown workspace template: {} ({})	Tuntematon työtilan malli: {} ({})
 Uploading {} to Vault ({} %)…	Ladataan {} Vaultiin ({} %)…
 Uploading {} to Vault…	Ladataan {} Vaultiin…
 User account	Käyttäjätili

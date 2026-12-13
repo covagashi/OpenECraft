@@ -294,6 +294,7 @@ Circuit breaker 3-pole QF (GB)	Devre kesici 3 kutuplu QF (GB)
 Circuit breaker 3-pole QF (GOST)	Devre kesici 3 kutuplu QF (GOST)
 Circuit breaker 3-pole, thermal-magnetic	Devre kesici 3 kutuplu, termik-manyetik
 Circuit breaker 4-pole	Devre kesici 4 kutuplu
+Circuit breaker 4-pole, thermal-magnetic	Devre kesici 4 kutuplu, termik-manyetik
 Circuit breakers, fuses, disconnectors and overload relays	Devre kesiciler, sigortalar, ayırıcılar ve aşırı yük röleleri
 Circuit diagrams	Devre şemaları
 Circuits, protective devices, switches and terminals labelled	Devreler, koruma cihazları, anahtarlar ve klemensler etiketli
@@ -522,6 +523,8 @@ Disconnector 3-pole DS (JIS)	Ayırıcı 3 kutuplu DS (JIS)
 Disconnector 3-pole QS (GB)	Ayırıcı 3 kutuplu QS (GB)
 Disconnector 3-pole QS (GOST)	Ayırıcı 3 kutuplu QS (GOST)
 Disconnector 3-pole, lockable	Ayırıcı 3 kutuplu, kilitlenebilir
+Disconnector 4-pole	Ayırıcı 4 kutuplu
+Disconnector 4-pole, lockable	Ayırıcı 4 kutuplu, kilitlenebilir
 Displacement	Deplasman hacmi
 Distribution board	Dağıtım panosu
 Distribution board (IEC 61439)	Dağıtım panosu (IEC 61439)
@@ -686,6 +689,7 @@ Filter fan with outlet filter	Çıkış filtreli filtreli fan
 Filter rating	Filtre inceliği
 Fire barriers and protection against thermal effects	Yangın bariyerleri ve termal etkilere karşı koruma
 Firmware version	Donanım yazılımı sürümü
+First column of the page (continues over the project or the structure)	Sayfanın ilk sütunu (proje veya yapı boyunca devam eder)
 First end only	Yalnızca ilk uç
 First floor	Birinci kat
 Fitting	Rakor
@@ -993,6 +997,7 @@ LED	LED
 Labeling scheme (default: the scheme selected in the project)	Etiketleme şeması (varsayılan: projede seçili şema)
 Lamp voltage	Lamba gerilimi
 Languages and dictionary	Diller ve sözlük
+Last column of the page	Sayfanın son sütunu
 Last edited by	Son düzenleyen
 Last inspection	Son muayene
 Last revision	Son revizyon
@@ -1073,6 +1078,7 @@ Main switch	Ana şalter
 Main switch 1-pole	Ana şalter 1 kutuplu
 Main switch 2-pole	Ana şalter 2 kutuplu
 Main switch 3-pole	Ana şalter 3 kutuplu
+Main switch 4-pole	Ana şalter 4 kutuplu
 Main switchboard	Ana şalt panosu
 Mains	Şebeke
 Mains and delta contactor	Şebeke ve üçgen kontaktörü
@@ -1302,6 +1308,7 @@ Nothing required	Gerekli bir şey yok
 Number of NC contacts	NK kontak sayısı
 Number of NO contacts	NA kontak sayısı
 Number of changeover contacts	Değiştirici kontak sayısı
+Number of columns of the plot frame	Çizim çerçevesinin sütun sayısı
 Number of cores	Damar sayısı
 Number of devices	Cihaz sayısı
 Number of functions	Fonksiyon sayısı
@@ -1310,6 +1317,7 @@ Number of pages	Sayfa sayısı
 Number of parts	Parça sayısı
 Number of phases	Faz sayısı
 Number of poles	Kutup sayısı
+Number of rows of the plot frame	Çizim çerçevesinin satır sayısı
 Number of sheets	Pafta sayısı
 Number of switch positions	Şalter konumu sayısı
 Number of symbols	Sembol sayısı
@@ -1364,6 +1372,8 @@ Outputs to	Çıkışlar şuraya
 Outside	Dışarıda
 Outside of wall {}	Duvar {} dış yüzü
 Outside wall	Dış duvar
+Over the project	Tüm projede
+Over the structure: {}	Yapıya göre: {}
 Overcast sky	Kapalı gökyüzü
 Overload aux contact NC	Aşırı yük yardımcı kontağı NK
 Overload auxiliary contact	Aşırı yük rölesi yardımcı kontağı
@@ -1455,6 +1465,8 @@ Panel layout in 3D (glTF)	3D pano yerleşimi (glTF)
 Panel layout in 3D for FreeCAD (macro)	FreeCAD için 3D pano yerleşimi (makro)
 Panel layout settings	Pano yerleşimi ayarları
 Panel legend	Pano lejantı
+Paper format of the plot frame	Çizim çerçevesinin kağıt formatı
+Paper format, orientation and size of the plot frame	Çizim çerçevesinin kağıt formatı, yönü ve boyutu
 Paper size	Kağıt boyutu
 Parallel to the roof on roof hooks	Çatı kancaları üzerinde çatıya paralel
 Parking garage	Otopark
@@ -1505,6 +1517,7 @@ Plant structure after IEC 81346 (functions and locations), page sections, single
 Plastic	Plastik
 Plastic enclosure	Plastik pano
 Plate {}	Plaka {}
+Plot frame of the page	Sayfanın çizim çerçevesi
 Plot frame {} comes from standard {}, further down the list than {}	Çizim çerçevesi {0}, listede {2} standardından daha aşağıdaki {1} standardından geliyor
 Plug connectors with their parts: a sensor on M12 and a valve on M8, a fan and its thermostat on GX16 and GX12 aviation connectors, a buzzer on a D-sub 9 and an operator panel on a ribbon cable between two IDC sockets; the plugs window shows the pin-out of each plug on its mating faces with the wire and core colours.	Parçalarıyla konnektörler: M12 üzerinde bir sensör ve M8 üzerinde bir valf, GX16 ve GX12 havacılık konnektörlerinde bir fan ve termostatı, D-sub 9 üzerinde bir buzzer ve iki IDC soket arasındaki şerit kablo üzerinde bir operatör paneli; konnektör penceresi her konnektörün pin dizilimini eşleşme yüzlerinde tel ve damar renkleriyle gösterir.
 Plug data of {} without pins	Pini olmayan {} fiş verileri
@@ -1721,6 +1734,10 @@ Report form	Rapor formu
 Report kind	Rapor türü
 Report pages	Rapor sayfaları
 Report {} is not available: the plugin that provides it is not loaded	{} raporu kullanılamıyor: onu sağlayan eklenti yüklü değil
+Residual current circuit breaker 1-pole + N (RCBO)	Aşırı akım korumalı kaçak akım devre kesici 1 kutuplu + N (RCBO)
+Residual current circuit breaker 2-pole (RCBO)	Aşırı akım korumalı kaçak akım devre kesici 2 kutuplu (RCBO)
+Residual current circuit breaker 3-pole + N (RCBO)	Aşırı akım korumalı kaçak akım devre kesici 3 kutuplu + N (RCBO)
+Residual current circuit breaker 4-pole (RCBO)	Aşırı akım korumalı kaçak akım devre kesici 4 kutuplu (RCBO)
 Residual current device	Kaçak akım koruma cihazı
 Residual current device 1-pole	Kaçak akım koruma cihazı 1 kutuplu
 Residual current device 2-pole	Kaçak akım koruma cihazı 2 kutuplu
@@ -1955,6 +1972,7 @@ Star	Yıldız
 Star contactor	Yıldız kontaktörü
 Star time	Yıldız süresi
 Start / stop circuit with a relay: coil and contacts form one device with cross references and contact image, terminal strip, wire numbers, terminal diagram and connection list.	Röleli başlat / durdur devresi: bobin ve kontaklar çapraz referanslar ve kontak görüntüsüyle tek bir cihaz oluşturur; klemens dizisi, kablo numaraları, klemens şeması ve bağlantı listesi.
+Start again on every page	Her sayfada yeniden başla
 Start date	Başlangıç tarihi
 Starting current ratio	Kalkış akımı oranı
 Starting torque	Kalkış momenti
@@ -2026,10 +2044,16 @@ Switch, 1-pole (installation)	Anahtar, tek kutuplu (tesisat)
 Switch-disconnector (single-line)	Yük ayırıcı (tek hatlı)
 Switch-disconnector 1-pole	Yük ayırıcı 1 kutuplu
 Switch-disconnector 1-pole, automatic tripping	Yük ayırıcı 1 kutuplu, otomatik açmalı
+Switch-disconnector 1-pole, rotary operated	Yük ayırıcı 1 kutuplu, döner kollu
 Switch-disconnector 2-pole	Yük ayırıcı 2 kutuplu
 Switch-disconnector 2-pole, automatic tripping	Yük ayırıcı 2 kutuplu, otomatik açmalı
+Switch-disconnector 2-pole, rotary operated	Yük ayırıcı 2 kutuplu, döner kollu
 Switch-disconnector 3-pole	Yük ayırıcı 3 kutuplu
 Switch-disconnector 3-pole, automatic tripping	Yük ayırıcı 3 kutuplu, otomatik açmalı
+Switch-disconnector 3-pole, rotary operated	Yük ayırıcı 3 kutuplu, döner kollu
+Switch-disconnector 4-pole	Yük ayırıcı 4 kutuplu
+Switch-disconnector 4-pole, automatic tripping	Yük ayırıcı 4 kutuplu, otomatik açmalı
+Switch-disconnector 4-pole, rotary operated	Yük ayırıcı 4 kutuplu, döner kollu
 Switches / Sensors	Anahtarlar / Sensörler
 Switches, pushbuttons	Şalterler, butonlar
 Switching frequency	Anahtarlama frekansı
@@ -2260,7 +2284,6 @@ Tonne	Ton
 Total length (m)	Toplam uzunluk (m)
 Total length (mm)	Toplam uzunluk (mm)
 Total price	Toplam fiyat
-Total weight	Toplam ağırlık
 Touch sensor, 2-wire	Dokunmatik sensör, 2 telli
 Touch sensor, 3-wire	Dokunmatik sensör, 3 telli
 Trade	Disiplin

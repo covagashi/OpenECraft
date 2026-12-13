@@ -404,6 +404,7 @@ NO contact	Maakcontact
 Name	Naam
 Name (default: the name of the file)	Naam (standaard: de naam van het bestand)
 Name of the block	Naam van het blok
+Name of the copy	Naam van de kopie
 Name of the plot, e.g. the cadastral parcel	Naam van het perceel, bijv. het kadastrale perceel
 Name of the point, e.g. a survey point	Naam van het punt, bijv. een meetpunt
 Name of the scheme	Naam van het schema
@@ -468,6 +469,7 @@ No title block named {}	Geen titelblok met de naam {}
 No title block of the project named {}	Geen titelblok van het project met de naam {}
 No user defined property {}	Geen door de gebruiker gedefinieerde eigenschap {}
 No wire with id {}	Geen draad met id {}
+No workspace named {}	Geen werkruimte met de naam {}
 Nominal size	Nominale diameter
 None	Geen
 Not OK	Niet OK
@@ -835,6 +837,7 @@ To check	Te controleren
 Tools	Gereedschappen
 Top	Boven
 Total	Totaal
+Total weight	Totaal gewicht
 Transformer	Transformator
 Tutorial	Tutorial
 Type	Type

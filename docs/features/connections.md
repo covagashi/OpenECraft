@@ -286,7 +286,8 @@ it is placed. By default it gets its identifying letters and the next number of 
 structure (`-K1`, `-K2`). With *Tag new devices by format* the tag follows a format
 that may name where the device is placed: `{letter}{page:2}.{column}{row}` gives
 `-Q09.2B` to a breaker on page 9 in column 2, row B (`{page:2}` writes at least two
-digits). A format can be set per identifying letter, a second device in the same
+digits; `{column}` is the column the strip shows, continued over the project or the
+structure when the plot frame numbers its columns so). A format can be set per identifying letter, a second device in the same
 place gets `.2`, and with `{n}` the counter counts per place. Contacts and other
 functions of a device keep its tag; moving a device never changes it, *Device
 numbering…* starts from the same format and brings the tags in line with their places

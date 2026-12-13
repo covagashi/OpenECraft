@@ -1,6 +1,7 @@
 # English<TAB>Українська – the command line and MCP server (texts without a line are shown in English). Sorted by the English text: cargo run -p openecraft-i18n --example tidy
 (MCP server only)	(лише сервер MCP)
 A merge, rebase or cherry-pick is under way: abort it first (git merge --abort, git rebase --abort or git cherry-pick --abort), then run resolve_client_clash	Триває злиття, rebase або cherry-pick: спершу перервіть його (git merge --abort, git rebase --abort або git cherry-pick --abort), потім виконайте resolve_client_clash
+A name in use: refuse (default, nothing is imported) or rename (the next free name, Name (2))	Зайнята назва: refuse (типово, нічого не імпортується) або rename (наступна вільна назва, Назва (2))
 A name is given to the copy of one project only	Назву задають лише копії одного проєкту
 A save of the project was stopped: the next open finishes it, check the files after that	Збереження проєкту було перервано: наступне відкриття завершить його, перевірте файли після цього
 A squash merge, a revert or files not merged yet are under way: undo it first (git reset --merge, or git revert --abort), then run resolve_client_clash	Триває squash-злиття, revert або є ще не злиті файли: спершу скасуйте це (git reset --merge або git revert --abort), потім виконайте resolve_client_clash
@@ -9,6 +10,7 @@ Access token for changes	Токен доступу для змін
 Access token of a Vault session or an Autodesk account instead of user and password	Маркер доступу сеансу Vault або облікового запису Autodesk замість користувача й пароля
 Address of the Vault server, e.g. https://vault.example.com	Адреса сервера Vault, напр. https://vault.example.com
 Adds the definitions and schemes of a property library file to the project	Додає до проєкту визначення та схеми з файлу бібліотеки властивостей
+Adds the workspaces of another workspace file to a workspace file (created if missing)	Додає робочі простори з іншого файлу робочих просторів до файлу робочих просторів (створюється, якщо його немає)
 Agree that a project of an older file format is written over in the current one; the original is kept beside it	Погодитися на перезапис проєкту застарілого формату файлу в поточному форматі; оригінал зберігається поруч
 Agree to write over a project of an older file format at path; the original is kept beside it	Погодитися на перезапис проєкту застарілого формату файлу в path; оригінал зберігається поруч
 All project files of a folder	Усі файли проєктів із папки
@@ -24,6 +26,7 @@ Archive file (.oecz)	Файл архіву (.oecz)
 Author of comments without one (default: the user name)	Автор коментарів без автора (за замовчуванням: ім’я користувача)
 AutomationML file	Файл AutomationML
 Before a merge of a project folder or split project in git, after git fetch or after a pull that stopped on the client file and was aborted: when the other side took the client number of this working copy too (two copies that took it before either pushed), this copy takes a new number and renumbers its objects that were not pushed (that the merge base with the revision given does not have: objects pushed only to another branch are renumbered too), with every reference to them; commit the changed files, then merge (git pull --no-rebase: a rebase replays the commits from before the renumbering)	Перед злиттям теки проєкту або розділеного проєкту в git, після git fetch або після pull, що зупинився на файлі клієнта й був перерваний: якщо інша сторона теж узяла номер клієнта цієї робочої копії (дві копії взяли його до будь-якого push), ця копія бере новий номер і перенумеровує свої ненадіслані об'єкти (яких немає в базі злиття з указаною ревізією: об'єкти, надіслані лише в іншу гілку, теж перенумеровуються) з усіма посиланнями на них; зробіть коміт змінених файлів, потім злиття (git pull --no-rebase: rebase повторює коміти, зроблені до перенумерації)
+Built-in workspace: schematic, panel, wiring, mounting, review, preplanning, simulation or lighting	Вбудований робочий простір: schematic, panel, wiring, mounting, review, preplanning, simulation або lighting
 CSV content instead of a file	Вміст CSV замість файлу
 CSV file	Файл CSV
 CSV or Excel file	Файл CSV або Excel
@@ -46,6 +49,7 @@ Connector export instead: erp, pdm, plm, ecad, mcad, procurement, wiring_machine
 Connects to Autodesk Vault (Vault Data API, Vault Professional 2025.2 or newer): signs in with a Vault account or uses an access token, and shows the connection	Підключається до Autodesk Vault (Vault Data API, Vault Professional 2025.2 або новіший): входить з обліковим записом Vault або використовує маркер доступу й показує підключення
 Convert the archive with convert_project first	Спочатку перетворіть архів за допомогою convert_project
 Converts a project to the current file format, or to another way of storing it: project file, split project (a folder for version control) or archive	Перетворює проєкт у поточний формат файлу або в іншу форму зберігання: файл проєкту, розділений проєкт (папка для системи керування версіями) або архів
+Copies a workspace of a workspace file under a new name	Копіює робочий простір із файлу робочих просторів під новою назвою
 Copies pages of another project file into this project with new ids, drawn in this project's standard: symbols, parts, plot frames, title blocks, report schemes and layers of the same name stay this project's; only those it lacks are copied. Pages of the panel layout and of buildings chosen by structure are skipped	Копіює сторінки іншого файлу проєкту до цього проєкту з новими ідентифікаторами, відображаючи їх за стандартом цього проєкту: символи, вироби, рамки, основні написи, схеми звітів і шари з тією самою назвою залишаються цього проєкту; копіюються лише відсутні. Сторінки компонування шафи та будівель, вибрані за структурою, пропускаються
 Copies projects into a folder, the whole project or a part of it (scope); without files the open project is copied	Копіює проєкти до папки, увесь проєкт або його частину (scope); без files копіюється відкритий проєкт
 Creates a new project (optionally the demo project) and saves it if a path is given	Створює новий проєкт (за бажанням демонстраційний проєкт) і зберігає його, якщо вказано шлях
@@ -66,6 +70,9 @@ Deletes a part from the parts server	Видаляє виріб із сервер
 Deletes a template of the user from the templates folder (a bundled one of the same name comes back)	Видаляє шаблон користувача з папки шаблонів (вбудований шаблон із тією самою назвою повертається)
 Deletes a user of the parts server (administrators only)	Видаляє користувача сервера виробів (лише адміністратори)
 Descending order	У порядку спадання
+Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dictionary.csv in the data folder)	Файл словника замість файлу системного словника (OPENECRAFT_DICTIONARY або dictionary.csv у теці даних)
+Description (default: the one the workspace has)	Опис (типово: опис робочого простору)
+Description of the copy (default: the one of the workspace)	Опис копії (типово: опис робочого простору)
 Discard unsaved changes of the open project	Відхилити незбережені зміни відкритого проєкту
 Downloads a file of a part from the parts server	Завантажує файл виробу із сервера виробів
 Downloads a file version from the vault	Завантажує версію файлу зі сховища
@@ -112,6 +119,7 @@ Gives a part of the project the light distribution of its manufacturer from an E
 Gives a user or group a role on a manufacturer (scope) of the parts server, with deny takes its rights away, with revoke removes grants (administrators only)	Надає користувачу або групі роль для виробника (області) сервера виробів, з deny позбавляє її прав, з revoke вилучає призначення (лише адміністратори)
 Gives the plot the year of weather of a weather file (EPW) for the daylight of the rooms over a year (calculate_daylight_year); gives the daylight of the plot as set_weather does	Задає ділянці рік погоди з файлу погоди (EPW) для денного світла приміщень протягом року (calculate_daylight_year); виводить денне світло ділянки, як set_weather
 Groups to generate, wildcards allowed (-X*, -W1); empty: all	Групи для генерування, символи підстановки дозволено (-X*, -W1); порожньо: усі
+Hands a workspace of a workspace file to the editor of this computer, which opens it at its next start and keeps it as a saved workspace	Передає робочий простір із файлу робочих просторів редактору цього комп'ютера, який відкриває його під час наступного запуску та зберігає як збережений робочий простір
 History entries kept per part (default: the setting of the server)	Кількість записів журналу, що зберігаються для виробу (типово: налаштування сервера)
 Id of a file (file_id of vault_browse) that gets a new version	Ідентифікатор файлу (file_id з vault_browse), що отримає нову версію
 Id of the file version (version_id of vault_browse)	Ідентифікатор версії файлу (version_id з vault_browse)
@@ -144,6 +152,7 @@ Lists the macros of a macro library file with their item number, kind, variants 
 Lists the project templates (the bundled ones and those of the templates folder: --templates / OPENECRAFT_TEMPLATES) with their parameters, formulas and the pages a condition leaves out	Виводить шаблони проєктів (вбудовані та з папки шаблонів: --templates / OPENECRAFT_TEMPLATES) з їхніми параметрами, формулами та сторінками, які виключає умова
 Lists the schemes of letter codes for device tags (IEC 81346-2 and those of plugins) and the one of the project; with scheme, chooses the one new devices get and the check compares the tags with	Виводить системи літерних кодів для позначень пристроїв (IEC 81346-2 і з плагінів) та систему проєкту; із scheme вибирає ту, яку отримують нові пристрої і з якою перевірка порівнює позначення
 Lists the users of the parts server (administrators only)	Перелічує користувачів сервера виробів (лише адміністратори)
+Lists the workspaces of a workspace file with their built-in workspace and description	Перелічує робочі простори файлу робочих просторів з їхнім вбудованим робочим простором та описом
 Loaded plugins (built-in and from the plugin folders of --plugins / OPENECRAFT_PLUGINS) with their commands, checks, reports and exports; enables or disables one for this session	Завантажені плагіни (вбудовані та з папок плагінів --plugins / OPENECRAFT_PLUGINS) з їхніми командами, перевірками, звітами та експортами; вмикає або вимикає один із них для цього сеансу
 Local file to put into the vault	Локальний файл для поміщення у сховище
 Local groups of the user, separated by commas	Локальні групи користувача через кому
@@ -163,6 +172,8 @@ Name of the importer (default: chosen by the extension)	Назва імпорт�
 Name of the knowledge vault (default Vault)	Назва сховища (за замовчуванням Vault)
 Name of the scheme to choose; none = the letters of the symbols, unchecked	Назва системи для вибору; none = літери символів, без перевірки
 Name of the template (default: its template name, otherwise the project name)	Назва шаблону (за замовчуванням: його назва шаблону, інакше назва проєкту)
+Name of the workspace	Назва робочого простору
+Names of the workspaces, separated by commas (default: all)	Назви робочих просторів через кому (типово: усі)
 New accounts wait for the approval of an administrator (true) or sign in at once (false)	Нові облікові записи чекають схвалення адміністратора (true) або входять одразу (false)
 New file name (save as)	Нове ім’я файлу (зберегти як)
 New pages for every value of the group column (default true)	Нові сторінки для кожного значення стовпця групування (за замовчуванням true)
@@ -208,6 +219,7 @@ Parameters of the importer as name=value, separated by commas, e.g. fit=true	П�
 Part number to add	Номер виробу для додавання
 Part number to remove	Номер виробу для вилучення
 Part {} has no version {}	Виріб {} не має версії {}
+Pass either steps or a script	Вкажіть steps або скрипт
 Pass files or a folder	Укажіть файли або папку
 Password (needed for new users; empty keeps the current one)	Пароль (потрібен для нових користувачів; якщо порожньо, поточний зберігається)
 Password of the Vault user	Пароль користувача Vault
@@ -235,12 +247,14 @@ Reader, Manufacturer, Editor or Admin	Reader, Manufacturer, Editor або Admin
 Reads a file of another system (CSV, JSON, a KiCad netlist or a FreeCAD document) with a connector and lists the changes; with apply they are taken over (conflicts only with overwrite)	Зчитує файл іншої системи (CSV, JSON, список з’єднань KiCad або документ FreeCAD) за допомогою конектора та перелічує зміни; з apply їх буде перенесено (конфлікти лише з overwrite)
 Reads the linked files of reference drawings again: their drawing is replaced, the placement and the layers switched stay	Знову читає пов’язані файли опорних креслень: їхнє креслення замінюється, розміщення та перемкнені шари зберігаються
 Reads the project files and archives of a folder (and its subfolders) into the project database	Зчитує файли й архіви проєктів із папки (та її вкладених папок) у базу даних проєктів
+Reads translations from CSV into the system dictionary that all projects share: first column the source line, one column per language code, separated by semicolons or tabs	Зчитує переклади з CSV до системного словника, спільного для всіх проєктів: перший стовпець — вихідний рядок, по одному стовпцю на код мови, через крапку з комою або табуляцію
 Reads translations from CSV: first column the source line, one column per language code	Зчитує переклади з CSV: перший стовпець – рядок оригіналу, по одному стовпцю на код мови
 Reference drawing: its id, or its name if no other has it (default: all)	Опорне креслення: його id або його назва, якщо її немає в іншого (типово: усі)
 Remove history entries older than this many days; the newest entry of a part stays (default: the setting of the server)	Видалити записи журналу, старші за цю кількість днів; останній запис виробу залишається (типово: налаштування сервера)
 Remove the grants of the user or group (only of this role and scope, if given)	Вилучити призначення користувача або групи (лише для цієї ролі та області, якщо їх задано)
 Removes a file from a part on the parts server	Вилучає файл виробу на сервері виробів
 Removes a macro, or one of its further variants, from a macro library file	Видаляє макрос або один із його додаткових варіантів із файлу бібліотеки макросів
+Removes a workspace from a workspace file	Вилучає робочий простір із файлу робочих просторів
 Removes the sign-in with Cloudflare Access saved for the parts server	Видаляє вхід через Cloudflare Access, збережений для сервера деталей
 Replace a template of the same name	Замінити шаблон із тією самою назвою
 Replace the file at path if it exists	Замінити файл path, якщо він існує
@@ -257,6 +271,7 @@ Rights separated by commas: read, edit_parts, delete_parts, edit_catalogs, admin
 Role name	Назва ролі
 Role of requests without sign-in; none: sign-in needed for reading	Роль запитів без входу; none: для читання потрібен вхід
 Role: reader, manufacturer, editor, admin or a defined role	Роль: reader, manufacturer, editor, admin або визначена роль
+Saves a workspace in a workspace file (created if missing): a new one, or one of the file overwritten, in the arrangement of a built-in workspace as its template	Зберігає робочий простір у файлі робочих просторів (створюється, якщо його немає): новий або перезаписаний з файлу, у розташуванні вбудованого робочого простору як шаблону
 Saves items of a page (window macro) or the whole page (page macro) with the project data they use as a macro or a variant of one in a macro library file	Зберігає елементи сторінки (макрос вікна) або всю сторінку (макрос сторінки) разом із даними проєкту, які вони використовують, як макрос або варіант макросу у файлі бібліотеки макросів
 Saves the project as a template in the templates folder, with its parameters, formulas and page conditions; a template of the user with the name of a bundled one takes its place	Зберігає проєкт як шаблон у папці шаблонів разом з його параметрами, формулами та умовами сторінок; шаблон користувача з назвою вбудованого займає його місце
 Saves the project to its file or to a new path	Зберігає проєкт у його файл або за новим шляхом
@@ -273,6 +288,7 @@ Shows the changes of a part on the parts server, or the part as of one change	П
 Shows the favorites of the signed in user, optionally adding or removing a part	Показує вибране користувача, що ввійшов, і за потреби додає або вилучає виріб
 Shows the manifest of a project archive	Показує маніфест архіву проєкту
 Shows the roles, grants and directories of the parts server, optionally setting the role of anonymous requests (administrators only)	Показує ролі, призначення та служби каталогів сервера виробів і за потреби задає роль анонімних запитів (лише адміністратори)
+Shows the system dictionary that all projects share: its file, number of entries and languages	Показує системний словник, спільний для всіх проєктів: його файл, кількість записів і мови
 Shows whether users may register themselves on the parts server (as readers), optionally opening or closing the registration (administrators only)	Показує, чи можуть користувачі самі реєструватися на сервері виробів (як читачі), і за потреби відкриває або закриває реєстрацію (лише адміністратори)
 Sign in in the web browser: {}	Увійдіть у веббраузері: {}
 Signs in to the parts server behind Cloudflare Access in the web browser (managed OAuth) and saves the sign-in for this Windows user; OpenECraft, the command line and MCP use it	Виконує вхід на сервер деталей за Cloudflare Access у веббраузері (керований OAuth) і зберігає вхід для цього користувача Windows; його використовують OpenECraft, командний рядок і MCP
@@ -281,6 +297,7 @@ Start from a project template (list_project_templates: the bundled ones such as 
 Start from a project template: a built-in one (Machine, Distribution board (IEC 61439), Empty (IEC 60204-1)) or a project file	Почати із шаблону проєкту: вбудованого (Machine, Distribution board (IEC 61439), Empty (IEC 60204-1)) або файлу проєкту
 Start from an example project (names: list_examples)	Почати з прикладу проєкту (імена: list_examples)
 Start from the demo project	Почати з демонстраційного проєкту
+Step {}: unknown command {}	Крок {}: невідома команда {}
 Stores a file (datasheet, image, model, macro …) with a part on the parts server	Зберігає файл (технічний паспорт, зображення, модель, макрос …) з виробом на сервері виробів
 Stores the project's own title blocks, report schemes and plot frames as the company's form library on the parts server (editors)	Зберігає власні основні написи, схеми звітів і рамки проєкту як бібліотеку форм компанії на сервері виробів (редактори)
 Subproject file (.oec)	Файл підпроєкту (.oec)
@@ -331,6 +348,8 @@ What to write: oec (project file), oecp (split project in a folder of its own) o
 What to write: oec (project file), oecproj (project folder in a folder of its own), oecp (split project in a folder of its own) or oecz (archive); default: by the extension of the output	Що записується: oec (файл проєкту), oecproj (папка проєкту у власній папці), oecp (розділений проєкт у власній папці) або oecz (архів); типово: за розширенням вихідного файлу
 Who creates the project (Created by)	Хто створює проєкт (Створено)
 Works out the values of a project template for the given parameters (rated current, setting ranges, parts) without starting a project	Обчислює значення шаблону проєкту для заданих параметрів (номінальний струм, діапазони налаштування, вироби), не створюючи проєкт
+Workspace file (JSON, exported by the editor)	Файл робочих просторів (JSON, експортований редактором)
+Workspace file to take the workspaces of	Файл робочих просторів, з якого беруться робочі простори
 Writes nothing: lists the files that are not in the canonical form and fails if there are any	Нічого не записує: перелічує файли не в канонічній формі й завершується помилкою, якщо вони є
 Writes the check scheme of the project (checks switched off, message levels) to a file	Записує схему перевірки проєкту (вимкнені перевірки, рівні повідомлень) у файл
 Writes the embedded file of a document page	Записує вбудований файл сторінки документа
@@ -339,12 +358,14 @@ Writes the project into an archive (.oecz: project, manifest, embedded files, op
 Writes the project's property definitions, function definitions and schemes as a library file	Записує визначення властивостей, визначення функцій і схеми проєкту у файл бібліотеки
 Writes the settings of the project (wire numbering, potentials, wire defaults and colours, marking, hose defaults, cross references, check scheme) to a file	Записує параметри проєкту (нумерація проводів, потенціали, параметри й кольори проводів за замовчуванням, маркування, параметри шлангів за замовчуванням, перехресні посилання, схема перевірки) у файл
 Writes the structure management (aspects, identifiers, codes of the page aspects, page tree, work areas) as a template file	Записує керування структурою (аспекти, позначення, коди аспектів сторінки, дерево сторінок, робочі області) як файл шаблону
+Writes workspaces of a workspace file to another workspace file	Записує робочі простори з файлу робочих просторів в інший файл робочих просторів
 csv (default) or eplan_xml	csv (за замовчуванням) або eplan_xml
 erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad or freecad	erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad або freecad
 erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad, freecad or exchange	erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad, freecad або exchange
 git {} failed: {}	git {} завершився з помилкою: {}
 mcp --attach needs the address and the token of the editor (AI assistant settings): --attach <url> --token <token> or OPENECRAFT_EDITOR_URL and OPENECRAFT_EDITOR_TOKEN	Для mcp --attach потрібні адреса й токен редактора (параметри ШІ-помічника): --attach <url> --token <token> або OPENECRAFT_EDITOR_URL і OPENECRAFT_EDITOR_TOKEN
 on page {}	на сторінці {}
+on_error is stop or continue, not {}	on_error — це stop або continue, а не {}
 openecraft-cli mcp --attach <url> --token <token>\n\nPasses the messages on to the MCP server of the running editor (address and token in its AI assistant settings, also OPENECRAFT_EDITOR_URL and OPENECRAFT_EDITOR_TOKEN): the agent works on the project open in the editor.\n	openecraft-cli mcp --attach <url> --token <token>\n\nПередає повідомлення серверу MCP запущеного редактора (адреса й токен у параметрах його ШІ-помічника, також OPENECRAFT_EDITOR_URL і OPENECRAFT_EDITOR_TOKEN): агент працює з проєктом, відкритим у редакторі.\n
 openecraft-cli version\n\nShows the version of the command line (also --version or -V)\n	openecraft-cli version\n\nПоказує версію командного рядка (також --version або -V)\n
 section {}	розділ {}
@@ -360,6 +381,7 @@ wire {} on page {}	провід {} на сторінці {}
 {} is no file of a project folder or split project	{} не є файлом папки проєкту або розділеного проєкту
 {} is no project folder or split project	{} не є папкою проєкту або розділеним проєктом
 {} is not a device of the circuit	{} не є пристроєм схеми
+{} of {} projects failed	Не виконано проєктів: {} з {}
 {} on page {}	{} на сторінці {}
 {} was written by an older version: open it with the editor or the command line and save it once, then check its files	{} записано старішою версією: відкрийте його в редакторі або командному рядку, збережіть один раз, потім перевірте його файли
 {} was written by an older version: open it with the editor or the command line and save it once, then run fmt	{} записано старішою версією: відкрийте його в редакторі або в командному рядку й збережіть один раз, потім запустіть fmt

@@ -66,6 +66,7 @@ Also properties without a value	値のないプロパティも含める
 Also remove entries the project no longer uses	プロジェクトで使用されなくなったエントリも削除する
 Also renumber terminal strips, plugs and PLC cards	端子台、プラグ、PLC カードも再番号付けする
 Also renumber wires with a fixed number	固定番号の電線も番号を振り直す
+Also the items of layers that are not printed	印刷されないレイヤーの要素も
 Altitude of the site in m	設置場所の標高 (m)
 Ambient temperature of the conductors in °C	導体の周囲温度 (°C)
 An object without a value of its own takes the value of the innermost region that contains it and has one	自身の値を持たないオブジェクトは、それを含み値を持つ最も内側の領域の値を受け取ります
@@ -98,9 +99,11 @@ Bend radius of tubes as a multiple of the diameter	チューブの曲げ半径 (
 Bend radius of wires as a multiple of the diameter	電線の曲げ半径 (直径の倍数)
 Bends between the segments: angle, e for edgewise, r<radius>, e.g. 90; -90 e; 45 r10	区間間の曲げ: 角度、エッジワイズは e、r<半径> (例: 90; -90 e; 45 r10)
 Between page and column (default .)	ページと列の間 (既定 .)
+Black on white, as printed in black and white	白地に黒、白黒印刷のように
 Bonding point	ボンディング点
 Border around the text	テキストの外枠
 Both classes are needed	両方のクラスが必要です
+Brings symbols, texts, pictures and shapes to the front of the others of their kind	シンボル、テキスト、画像、図形を同じ種類の他のものより前面に移動します
 Building (location, e.g. +B1); without building and roof: a freestanding array on the plot	建物 (場所、例 +B1)。建物と屋根がなければ敷地上の野立てアレイ
 Building (location, e.g. +B1); without it: all buildings	建物 (場所、例: +B1)。指定なし: すべての建物
 Buildings of the plant with levels, shafts, stairs and roofs with PV arrays, earth electrodes and lightning protection, rooms on the levels and links between buildings	施設の建物: 階、シャフト、階段、PVアレイ付きの屋根、接地極と雷保護、階の部屋、建物間の接続
@@ -173,6 +176,7 @@ Column to move: Material, Category, Text, Count, Enclosure, Group, No	移動す�
 Column to put it before; without it: at the end	その前に置く列。省略時: 末尾
 Column {} is listed twice	列 {} が2回指定されています
 Columns of the pattern	パターンの列数
+Columns per page (page), continued over the project (project) or over the pages of the same structure (the key of an aspect: function, location …)	ページごとの列 (page)、プロジェクト全体で続く列 (project)、または同じ構造のページにわたって続く列 (アスペクトのキー: function、location …)
 Columns, comma separated: Material, Category, Text, Count, Enclosure, Group, No	列 (カンマ区切り): Material、Category、Text、Count、Enclosure、Group、No
 Conductive frame that needs equipotential bonding	等電位ボンディングが必要な導電性フレーム
 Configuration of an enclosure for the configurator of the enclosure maker: system, size, components, accessories and machining	エンクロージャーメーカーのコンフィギュレーター用のエンクロージャー構成: システム、サイズ、コンポーネント、付属品、加工
@@ -191,6 +195,7 @@ Copies a library item into a standard other than General, as the project resolve
 Copies function texts between the single-line diagram and the schematic where one side is empty	単線結線図と回路図の間で、一方が空の機能テキストをコピーします
 Copies items several times at a fixed distance with the data of their devices (parts, cables, terminal strips, PLC cards); devices get new tags, terminals new numbers	アイテムをデバイスのデータ（部品、ケーブル、端子台、PLC カード）とともに一定の間隔で複数回コピーします。デバイスには新しいタグ、端子には新しい番号が付きます
 Copies items with the items mounted on them to x / y on a face, also of another enclosure; devices are left out (a device is placed once)	要素をその上に取り付けられた要素と一緒に面上の x / y へコピーします (別のエンクロージャーにも可)。デバイスは除外されます (デバイスは一度だけ配置されます)
+Copies the translations of the system dictionary into the project dictionary for the lines missing in a target language	システム辞書の翻訳を、ターゲット言語で不足している行についてプロジェクト辞書にコピーします
 Copper bar cutting list	銅バー切断リスト
 Core designation	心線の名称
 Core designation to put it before; without it: at the end	その前に置く心線の名称。省略時: 末尾
@@ -318,6 +323,7 @@ Draw wires in their colour	電線を色付きで描画
 Draw wires to the connection points facing its free arms	空いている側に向き合う接続点へ接続線を描きます
 Drawing scale: real length per millimetre on the page, e.g. 50 for 1 : 50 (sizes of shapes, new dimensions)	図面の尺度: ページ上の 1 mm あたりの実長 (例: 1 : 50 では 50、図形のサイズと新しい寸法)
 Draws a circuit from a description on a new page	説明から新しいページに回路を描きます
+Draws a page as SVG as its preview shows it; options: in black and white, centred on items, with the items of layers that are not printed, without cross references (each off by default)	ページをプレビューの表示どおりに SVG として描画します。オプション：白黒、要素を中央に、印刷されないレイヤーの要素も含め、相互参照なし（いずれも既定ではオフ）
 Draws a region with an outline of any shape: the devices whose main function lies in it take its structure identifiers instead of the page's	任意の形の輪郭を持つ領域を描きます。主機能がその中にあるデバイスは、ページの代わりにその構造識別子を受け取ります
 Draws a wire between two connection points, e.g. -K1:A1 to -S1:14 (#id:pin for ambiguous ones, the name for potentials, 1, 2… for points without designation)	2 つの接続ポイント間に電線を描画します。例: -K1:A1 から -S1:14 へ (あいまいな場合は #id:pin、電位の場合は名前、名称のない点の場合は 1、2…)
 Draws a wire through two or more points	2 つ以上の点を通る電線を描画します
@@ -517,6 +523,7 @@ Item id	アイテム ID
 Item id of the frame	フレームの要素 ID
 Item ids	アイテム ID
 Item numbers	項目番号
+Items drawn selected, which centre_view shows (in the editor: default the selection)	選択状態で描画される要素。centre_view はこれを表示します（エディターでは既定で選択範囲）
 Its name	その名前
 Jumper number	ジャンパー番号
 Jumper number (terminals with the same number are bridged); 0 removes it	ジャンパー番号 (同じ番号の端子が橋絡されます)。0 で削除
@@ -605,6 +612,7 @@ Lists the items of the panel layout in mounting order with place, size, part and
 Lists the labeling schemes for marking programs (built-in and of the project) and the selected one	マーキングプログラム用のラベリングスキーム (組み込みおよびプロジェクト) と選択中のスキームを一覧表示します
 Lists the letter-code classes with the letters of their symbols and their code in the project's scheme	英字コードのクラスを、シンボルの文字とプロジェクトのスキームでのコードとともに一覧表示します
 Lists the library items of the project with kind, key, ID and content hash; the hash changes with every change of the item, a rename included where the item holds its name	プロジェクトのライブラリ項目を種類、キー、ID、コンテンツハッシュとともに一覧表示します。ハッシュは、項目が名前を持つ場合は名前の変更を含め、項目が変更されるたびに変わります
+Lists the lines of the project texts without a translation, for each target language, with the places they are used	プロジェクトテキストのうち翻訳のない行を、ターゲット言語ごとに使用箇所とともに一覧表示します
 Lists the mounting planes of the cabinets with their faces, sheets and stand-offs	エンクロージャーの取付面を、その面、板、スペーサーとともに一覧表示します
 Lists the numbering schemes of the library items: kind, segments and the levels of the tree	ライブラリ項目の番号体系を一覧表示します: 種類、セグメント、ツリーのレベル
 Lists the page templates (built-in and the project's own)	ページテンプレート (組み込みとプロジェクト独自のもの) を一覧表示します
@@ -850,6 +858,7 @@ Only meters and generic functions declare pairs of connection points the current
 Only schematic, overview and graphics pages keep a grid size	グリッドサイズを保持するのは回路図ページ、概要ページ、図形ページのみです
 Only shows the package, no job is recorded	パッケージを表示するだけで、ジョブは記録しません
 Only shows what would change	変更内容の表示のみ
+Only the area around the items, in the middle	要素の周りの領域のみ、中央に
 Only the items of this kind, e.g. part, symbol or title_block	この種類の項目のみ（例: part、symbol、title_block）
 Only the items whose number starts with these segments, e.g. 1.10	番号がこれらのセグメントで始まる項目のみ。例: 1.10
 Only the pages of this structure node, e.g. =A1, +L1 or =A1+L1	この構造ノードのページのみ (例: =A1、+L1 または =A1+L1)
@@ -891,6 +900,7 @@ PLC program of the simulation	シミュレーションの PLC プログラム
 PNG or JPEG file kept in the title block (default: the project logo)	表題欄に保存される PNG または JPEG ファイル（既定: プロジェクトのロゴ）
 PNG or JPEG file of the project logo (cover page, title blocks); empty removes it	プロジェクトのロゴの PNG または JPEG ファイル（表紙、表題欄）。空にすると削除します
 PV arrays on roofs are mounted parallel, tilted or east_west	屋根上のPVアレイは parallel、tilted または east_west で取り付けます
+Page (in the editor: default the page shown)	ページ（エディターでは既定で表示中のページ）
 Page (svg: required, dxf, dwg: default all pages)	ページ (svg: 必須、dxf、dwg: 既定はすべてのページ)
 Page macro name	ページマクロ名
 Page macro that generates its schematic	回路図を生成するページマクロ
@@ -1125,6 +1135,7 @@ Segment {} already exists	セグメント {} はすでに存在します
 Segments not to use, comma separated	使用しない区間 (カンマ区切り)
 Selective up to this short-circuit current in kA (0: not given)	この短絡電流 (kA) まで選択遮断 (0: 指定なし)
 Selectivity and back-up protection of device pairs from the manufacturers' tables, by part number; adds, replaces or removes an entry	メーカーの表に基づくデバイスペアの選択遮断とバックアップ保護 (部品番号ごと)。エントリを追加、置換、または削除します
+Sends symbols, texts, pictures and shapes to the back of the others of their kind	シンボル、テキスト、画像、図形を同じ種類の他のものより背面に移動します
 Separator: semicolon, comma or tab	区切り文字: semicolon、comma または tab
 Sets a setting for the project; the project level wins over user, workstation and company (settings of this computer such as project.reopen_last_project excepted)	プロジェクトの設定を指定します。プロジェクトのレベルはユーザー、ワークステーション、会社より優先されます（project.reopen_last_project などこのコンピューターの設定を除く）
 Sets how cross references are shown (only the given settings) and shows the settings	相互参照の表示方法を設定 (指定した設定のみ) し、設定を表示します
@@ -1317,6 +1328,7 @@ The configuration (JSON)	構成 (JSON)
 The connection points of symbol {} ({}) are not those of a function of part {} ({})	シンボル {} の接続点 ({}) は部品 {} のどの機能の接続点とも一致しません ({})
 The copies would leave the page	コピーがページの外に出てしまいます
 The counting step must be at least 1	カウントの増分は 1 以上である必要があります
+The cross references (default: shown)	相互参照（既定：表示）
 The cycle time has to be between 1 and 10000 ms	サイクルタイムは 1 から 10000 ms の範囲である必要があります
 The devices do not fit onto rail {}	デバイスがレール {} に収まりません
 The drawing as DXF text	DXF テキストとしての図面
@@ -1367,6 +1379,7 @@ The two arms of a corner, vertical and horizontal, e.g. down left (default: from
 The value must be a number	値は数値である必要があります
 The value of {} must be a text, a number or true/false	{} の値はテキスト、数値、または true/false である必要があります
 The value; empty removes the project's value	値。空にするとプロジェクトの値を削除します
+The values are texts in the source language: the dictionary translates them and missing_words lists them (text properties only; left out, a redefinition keeps the flag)	値はソース言語のテキストです：辞書が翻訳し、missing_words が一覧表示します（テキストプロパティのみ。省略すると再定義でフラグが保持されます）
 The width factor must be from 0.1 to 10	幅係数は 0.1 から 10 の間でなければなりません
 The wire has no length	接続に長さがありません
 The wire that jumps: vertical or horizontal	ジャンプする配線: vertical または horizontal
@@ -1390,6 +1403,7 @@ Top edge in mm from the top of the title block area	上端。表題欄領域の�
 Top edge in the coordinates of the face it is parallel to, mm	平行になる面の座標での上端、mm
 Top edge on the face in mm	面上の上端の位置 (mm)
 Top edge on the mounting plate in mm	取付板上の上端の位置 (mm)
+Total weight of the enclosures in kg: their own parts (body, walls, plinth) and the devices, rails, ducts, busbars and accessories mounted in them; parts without a weight and items without a part count as 0 kg and are listed	エンクロージャーの総重量 (kg): 自身の部品 (本体、側板、台座) と、内部に取り付けた機器、レール、ダクト、ブスバー、付属品。重量のない部品と部品のない要素は 0 kg として数え、一覧にします
 Translated line	翻訳された行
 Turn about the origin in degrees, counter-clockwise	原点を中心とした回転角（度）、反時計回り
 Turn about the vertical in degrees, clockwise on the plan	鉛直軸まわりの回転(度)、平面図で時計回り
@@ -1413,6 +1427,7 @@ Unknown bus system: {}	不明なバスシステム: {}
 Unknown cable: {}	不明なケーブル: {}
 Unknown check: {}	不明なチェック: {}
 Unknown class: {}	不明なクラス: {}
+Unknown column numbering: {}	不明な列の番号付け: {}
 Unknown connection end: {}	不明な接続端：{}
 Unknown data type: {}	不明なデータ型: {}
 Unknown direction {}: left, right, up or down	不明な方向 {}：left、right、up または down
@@ -1594,6 +1609,7 @@ z of the foot of the rod in the floor plan of the building, mm	建物の平面�
 {} and {} are needed together	{} と {} は同時に指定する必要があります
 {} cannot be bayed to itself	{} は自分自身に連結できません
 {} cannot be mounted on the {}	{} は {} に取り付けできません
+{} cannot be translated: only the values of text properties can	{} は翻訳できません：翻訳できるのはテキストプロパティの値だけです
 {} cannot take the value of a region: only properties of devices, functions, terminals and PLC points without a format that allow a value per object can	{} は領域の値を受け取れません: 受け取れるのは、書式がなくオブジェクトごとの値を許すデバイス、機能、端子、PLC 接続点のプロパティだけです
 {} exists already: pass merge to make both one identifier	{} は既に存在します: 両方を 1 つの識別子にまとめるには merge を指定してください
 {} has no enclosure bayed to its right side	{} の右側に連結されたエンクロージャーはありません

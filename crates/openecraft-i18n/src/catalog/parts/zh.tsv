@@ -14,6 +14,8 @@ A project names who changed it last.	项目会注明最后更改它的人。
 A role is a set of rights. Grants give a user or a group a role on projects (* and ? as wildcards, * for all); a deny grant takes the rights of the role away, whatever other grants give.	角色是一组权限。授权为用户或组授予项目上的角色（* 和 ? 为通配符，* 表示全部）；拒绝授权会收回该角色的权限，无论其他授权给予什么。
 A role is a set of rights. Grants give a user or a group a role on the parts of a manufacturer (* and ? as wildcards, * for all); a deny grant takes the rights of the role away, whatever other grants give.	角色是一组权限。授权为用户或组授予某个制造商的部件上的角色（* 和 ? 为通配符，* 表示全部）；拒绝授权会收回该角色的权限，无论其他授权给予什么。
 A user name must not be empty or contain blanks	用户名不能为空，也不能包含空格
+A workspace named {} exists already	名为 {} 的工作区已存在
+A workspace needs a name	工作区需要一个名称
 Accept any certificate (test installations only)	接受任何证书（仅限测试安装）
 Access rights	访问权限
 Access settings saved	访问设置已保存
@@ -307,6 +309,7 @@ No 2D front view: a plain rectangle is drawn	无 2D 正视图：绘制一个简�
 No 3D model: a box of the mounting dimensions is drawn	无 3D 模型：绘制一个安装尺寸的长方体
 No devices found	未找到设备
 No ended sessions	没有已结束的会话
+No file for the system dictionary: set {}	系统词典没有文件：请设置 {}
 No grants: the rights by manufacturer apply	没有授权：按制造商的权限生效
 No grants: the roles of the users apply	没有授权：适用用户的角色
 No grants: users have the rights of their role	没有授权：用户具有其角色的权限
@@ -318,6 +321,7 @@ No users	没有用户
 Nobody works on a project	没有人在处理项目
 Non-return valves	单向阀
 None (only grants)	无（仅授权）
+Not a workspace file: {}	不是工作区文件：{}
 Not mounted	不安装
 Not saved	未保存
 Nothing to save	没有要保存的内容
@@ -598,7 +602,9 @@ Transmission paths	传输路径
 Transmitter	变送器
 Transporter	运输机
 Undefined	未定义
+Unknown conflict rule: {} (refuse or rename)	未知的冲突规则：{}（refuse 或 rename）
 Unknown format	未知格式
+Unknown workspace template: {} ({})	未知的工作区模板：{}（{}）
 Uploading {} to Vault ({} %)…	正在将 {} 上传到 Vault ({} %)…
 Uploading {} to Vault…	正在将 {} 上传到 Vault…
 User account	用户帐户

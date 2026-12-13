@@ -174,6 +174,7 @@ Adds new parts and updates existing ones in the local parts database	Добав�
 Adds parts that only exist in the project to the database	Добавляет в базу данных изделия, которые есть только в проекте
 Adds the identifiers used on pages and in device tags	Добавляет идентификаторы, используемые на листах и в обозначениях устройств
 Adds the project files and archives of a folder and its subfolders	Добавляет файлы проектов и архивы папки и её вложенных папок
+Adds the workspaces of a file exported on this or another computer; a name in use gets a number	Добавляет рабочие пространства из файла, экспортированного на этом или другом компьютере; занятое имя получает номер
 Adds up the prices per currency in the total row below the last row of the report	Суммирует цены по валютам в итоговой строке под последней строкой отчёта
 Adds user defined properties, function definitions and schemes of a property library file	Добавляет пользовательские свойства, определения функций и схемы из файла библиотеки свойств
 Affected pages ({})	Затронутые листы ({})
@@ -348,6 +349,7 @@ Boundary	Граница
 Boxes	Коробки
 Breaking capacity against the short-circuit current at each protective device of the mains, disconnection at the lowest fault current at the end of its circuit, short-circuit withstand of the cables and selectivity with the device upstream.	Отключающая способность по отношению к току короткого замыкания на каждом защитном устройстве сети, отключение при наименьшем токе замыкания в конце его цепи, стойкость кабелей к короткому замыканию и селективность с вышестоящим устройством.
 Bridge: four wires; the connection comes in at one side and goes to the three others, the opposite side first	Мост: четыре провода; соединение приходит с одной стороны и идёт к трём другим, сначала к противоположной
+Bring to front	На передний план
 Brings the windows of the panes onto the monitor of the main window (after a monitor was disconnected)	Переносит окна панелей на монитор главного окна (после отключения монитора)
 Build {}	Сборка {}
 Building {} added with a level at ground level	Здание {} добавлено с этажом на уровне земли
@@ -546,6 +548,7 @@ Colours	Цвета
 Column	Столбец
 Column / row strips	Полосы столбцов / строк
 Column labels	Подписи столбцов
+Column numbering	Нумерация столбцов
 Columns	Столбцы
 Columns / rows	Столбцы / строки
 Columns × rows	Столбцы × строки
@@ -612,6 +615,7 @@ Copies	Копии
 Copies function texts between both representations where one is empty	Копирует тексты функций между обоими представлениями, если одно из них пусто
 Copies in rows and columns	Копии в строках и столбцах
 Copies the report pages as fixed pages into another project file; pages output from this project before are replaced	Копирует листы отчётов как постоянные листы в другой файл проекта; листы, ранее выведенные из этого проекта, заменяются
+Copies the saved workspaces, describes them, exports them one by one or puts a built-in workspace in their place	Копирует сохранённые рабочие пространства, описывает их, экспортирует по одному или заменяет встроенным рабочим пространством
 Copies the selected projects into a folder, each stored as its original	Копирует выбранные проекты в папку, каждый в том виде, в каком хранится оригинал
 Copies the selection of the page, or the current page without one, into another open project with new ids, drawn in that project's standard; the selection goes onto the page shown in the other project's window (a schematic, overview or graphics page), where it was on its own page; a page can also be dragged from the page list onto the window of the other project. Needs a second project in a window of its own (View › Windows › Open project in new window…)	Копирует выделение листа, а без выделения — текущий лист, в другой открытый проект с новыми идентификаторами, отрисовывая его по стандарту этого проекта; выделение помещается на лист, показанный в окне другого проекта (лист схемы, обзора или графики), на то же место, что и на своём листе; лист также можно перетащить из списка листов в окно другого проекта. Требуется второй проект в отдельном окне (Вид › Окна › Открыть проект в новом окне…)
 Copies the selection several times; devices get new tags, terminals new numbers.	Копирует выделенное несколько раз; устройства получают новые обозначения, клеммы – новые номера.
@@ -625,6 +629,7 @@ Copy of	Копия проекта
 Copy project	Копировать проект
 Copy project…	Копировать проект…
 Copy selected…	Копировать выбранные…
+Copy this workspace	Копировать это рабочее пространство
 Copy to project	Копировать в проект
 Copying failed: {}	Не удалось скопировать: {}
 Copy…	Копировать…
@@ -633,6 +638,8 @@ Core labels placed by hand	Надписи жил размещены вручну
 Cores 1, 2, 3 … for the wires crossed, plus GNYE	Жилы 1, 2, 3 … для пересекаемых проводов, плюс GNYE
 Corner: two wires at a right angle; with Auto-connect on, connection points facing its arms are wired to it	Угол: два провода под прямым углом; при включённом автосоединении точки подключения напротив его плеч соединяются с ним
 Correct the element in its field, or switch to the Text tab to drop it.	Исправьте элемент в его поле или перейдите на вкладку «Текст», чтобы отбросить его.
+Counted as 0 kg, no part: {}	Учтены как 0 кг, без изделия: {}
+Counted as 0 kg, no weight: {}	Учтены как 0 кг, без массы: {}
 Counter-clockwise, e.g. 90 for texts running upwards	Против часовой стрелки, например 90 для текстов, идущих вверх
 Cover sheet, overview, graphics, report, mounting layout or a page template	Титульный лист, обзор, графика, отчёт, монтажная компоновка или шаблон листа
 Covers	Покрывает
@@ -886,6 +893,8 @@ Drawing area {} x {} mm, column width {} mm	Область чертежа {} x {
 Drawing as new page	Чертёж как новый лист
 Drawn as a connection dot; the routing stays	Рисуется как точка соединения; маршрут сохраняется
 Drawn form	Нарисованная форма
+Draws the selected symbols, texts, pictures and shapes over the others of their kind	Рисует выделенные символы, тексты, изображения и фигуры поверх других того же вида
+Draws the selected symbols, texts, pictures and shapes under the others of their kind	Рисует выделенные символы, тексты, изображения и фигуры под другими того же вида
 Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used	Рисует клеммную колодку с клеммами и перемычками, кабели с их жилами или медные шины для цеха вместо таблицы; столбцы формы не используются
 Draws the symbol larger or smaller; its texts keep their size and connected wires follow	Рисует символ крупнее или мельче; его тексты сохраняют размер, подключенные провода следуют за ним
 Drilling list (CSV)	Список отверстий (CSV)
@@ -947,6 +956,7 @@ Emergency unit	Аварийный блок
 Enclosure system	Система корпусов
 Enclosure {} added	Корпус {} добавлен
 Enclosure {} added in room {}	Корпус {} добавлен в помещение {}
+Enclosure {} kg, mounted parts {} kg	Корпус {} кг, установленные изделия {} кг
 Enclosures (+CAB1), devices (-M1) and machine locations (+M1) at the nodes	Корпуса (+CAB1), устройства (-M1) и места на машине (+M1) в узлах
 Enclosures and rooms	Шкафы и помещения
 Enclosures, devices to place and placed devices	Шкафы, устройства для размещения и размещённые устройства
@@ -999,6 +1009,8 @@ Export marking (Excel)…	Экспортировать маркировку (Exc
 Export settings…	Экспортировать настройки…
 Export symbol table (CSV)…	Экспортировать таблицу символов (CSV)…
 Export the messages as CSV	Экспортировать сообщения в CSV
+Export this workspace	Экспортировать это рабочее пространство
+Export workspaces…	Экспорт рабочих пространств…
 Exported {}	Экспортировано: {}
 Exporting {}	Экспорт {}
 Export…	Экспортировать…
@@ -1270,6 +1282,7 @@ Import project of another program…	Импортировать проект д�
 Import settings…	Импортировать настройки…
 Import symbol library…	Импорт библиотеки символов…
 Import symbol table…	Импортировать таблицу символов…
+Import workspaces…	Импорт рабочих пространств…
 Imported	Импортировано
 Imported {}	Импортировано: {}
 Imported {} entries of the property library	Импортировано записей библиотеки свойств: {}
@@ -1510,6 +1523,8 @@ Makes a year up for the place of the plot of clear, partly cloudy and overcast d
 Makes the current page content of the option	Делает текущий лист содержимым опции
 Makes the text of the user interface lighter in the dark theme and darker in the light theme	Делает текст интерфейса светлее в тёмной теме и темнее в светлой
 Manage plugins	Управление плагинами
+Manage workspaces	Управление рабочими пространствами
+Manage workspaces…	Управление рабочими пространствами…
 Management	Управление
 Manufacturer's coordination tables	Таблицы координации производителей
 Mark as mounted	Отметить как смонтированное
@@ -1620,7 +1635,6 @@ NC data of this face (DWG)	Данные ЧПУ этой поверхности (
 NC data of this face (DXF)	Данные ЧПУ этой поверхности (DXF)
 Nailboard (SVG)…	Плаз (SVG)…
 Name and cross reference	Имя и перекрёстная ссылка
-Name of the copy	Имя копии
 Name on the server	Имя на сервере
 Name the inspector in the report data first.	Сначала укажите проверяющего в данных протокола.
 Name, parameters, formulas and page conditions of the project as a template	Имя, параметры, формулы и условия листов проекта как шаблона
@@ -1934,6 +1948,9 @@ Outputs	Выходы
 Outside the plot boundary: {}	За границей участка: {}
 Overall dimensions	Габаритные размеры
 Overhang	Свес
+Overwrite	Перезаписать
+Overwrite from the template: the panes of the built-in workspace at their default places	Перезаписать из шаблона: панели встроенного рабочего пространства на их местах по умолчанию
+Overwrite the workspace {} with the panes of the built-in workspace {}?	Перезаписать рабочее пространство {} панелями встроенного рабочего пространства {}?
 Own colour	Собственный цвет
 Own drawn form	Собственная нарисованная форма
 Own groups	Собственные группы
@@ -2536,6 +2553,7 @@ Selective up to (kA)	Селективно до (kA)
 Selectivity and back-up protection of device pairs as tested by the manufacturer, by part number. They replace the estimate from the time-current curves.	Селективность и резервная защита пар устройств, проверенные производителем, по номеру изделия. Они заменяют оценку по время-токовым характеристикам.
 Semicolon	Точка с запятой
 Send	Отправить
+Send to back	На задний план
 Separator	Сепаратор
 Separator text	Текст-разделитель
 Server URL	URL сервера
@@ -3042,12 +3060,15 @@ The timing diagram follows this value now	Временная диаграмма 
 The unified glare rating (UGR) of the luminaires at the seat where they glare most	Унифицированная оценка блескости (UGR) светильников на месте, где они слепят сильнее всего
 The unified glare rating (UGR) of the luminaires the observer sees, as new	Унифицированная оценка блескости (UGR) светильников, которые видит наблюдатель, как новая
 The update failed	Не удалось выполнить обновление
+The values are texts in the source language: the dictionary translates them and the missing words list them	Значения — тексты на исходном языке: словарь переводит их, а список недостающих слов показывает их
 The vertical wire	Вертикальный провод
 The web version is updated on its server.	Веб-версия обновляется на своём сервере.
 The wire tool routes around symbols and other wires	Инструмент «Провод» обходит символы и другие провода
 The wires after its poles (1 to 2, 3 to 4, N to N') take the potential before them, with its colour and cross-section: the wire after a circuit breaker is still L1	Провода после его полюсов (1 к 2, 3 к 4, N к N') получают потенциал перед ними, с его цветом и сечением: провод после автоматического выключателя остаётся L1
 The wires get the free cores of the cable in order (left to right)	Провода по порядку (слева направо) получают свободные жилы кабеля
 The wires of the connection take these values again	Провода соединения снова получают эти значения
+The workspace file holds no workspace	Файл рабочих пространств не содержит ни одного рабочего пространства
+The workspace of the command line could not be opened: {}	Не удалось открыть рабочее пространство из командной строки: {}
 The year of the room is calculated sky patch by sky patch	Год помещения рассчитывается по сегментам неба
 The year of weather of the plot: read from a weather file (EPW), made up of typical days for its place, or taken away again	Год погоды участка: прочитан из файла погоды (EPW), составлен из типовых дней его места или снова убран
 Their places, sizes and busbars are set in the Buildings pane.	Их места, размеры и шины задаются на панели «Здания».
@@ -3099,6 +3120,8 @@ Total selectivity	Полная селективность
 Touch screen	Сенсорный экран
 Transfer project parts to database	Передать изделия проекта в базу данных
 Translate the project texts; documentation per language	Перевод текстов проекта; документация на каждом языке
+Translate the values	Переводить значения
+Translation	Перевод
 Transmittance	Коэффициент пропускания
 Try again	Повторить
 Turn about the vertical, counter-clockwise seen from above (90 °: the fronts face to the right)	Поворот вокруг вертикальной оси, против часовой стрелки при виде сверху (90 °: лицевые стороны обращены вправо)
@@ -3239,6 +3262,7 @@ Where the point is in the plant; y: its height above the ground level of the pla
 Where the roof was clicked in the 3D view	Где в 3D-виде щёлкнули по крыше
 Where the structure of the device comes from: aspects equal to the structure around the symbol are inherited and follow when it moves into or out of a structure box; other aspects are the device's own and stay.	Откуда берётся структура устройства: аспекты, равные структуре вокруг символа, наследуются и меняются при перемещении в рамку структуры или из неё; остальные аспекты принадлежат устройству и сохраняются.
 Where the wire starts and ends: a connection point from the part data, one generated from the function template, or the device centre if no connection point matches	Где провод начинается и заканчивается: точка подключения из данных изделия, точка, созданная из шаблона функций, или центр устройства, если ни одна точка подключения не подходит
+Whether the columns start again on every page or continue over the pages of the project or of the same structure	Начинаются ли столбцы заново на каждой странице или продолжаются по страницам проекта или одной структуры
 While a tool waits for a point: type it in mm as x y from the base point, @dx dy or @length<angle from the last point, or !x y on the page; it acts like a click	Пока инструмент ждёт точку: введите её в мм как x y от базовой точки, @dx dy или @длина<угол от последней точки либо !x y на странице; действует как щелчок
 Who created the project on the project server and when; not the drawing author below	Кто и когда создал проект на сервере проектов; это не автор чертежа ниже
 Whole building	Всё здание
@@ -3303,10 +3327,13 @@ Workbench	Рабочее место
 Working	Работает
 Working plane with it in half of the hours	Рабочая плоскость с ним в половине часов
 Workspaces	Рабочие пространства
+Workspaces (JSON)	Рабочие пространства (JSON)
 Workspaces for the schematic, the panel layout, the wiring and mounting assistants, the review and the pre-planning.	Рабочие пространства для схемы, компоновки шкафа, помощников монтажа проводов и сборки, рецензирования и предварительного планирования.
+Workspaces imported: {}	Импортированы рабочие пространства: {}
 Wrap width (mm)	Ширина переноса (мм)
 Write the file for the other system; later imports detect conflicts against this export	Записать файл для другой системы; последующие импорты выявляют конфликты относительно этого экспорта
 Writes the program into the project; a running simulation starts at rest with it	Записывает программу в проект; запущенная симуляция начинается с ней заново из состояния покоя
+Writes the saved workspaces to a file for another computer	Записывает сохранённые рабочие пространства в файл для другого компьютера
 Writing…	Пишет…
 X {}  Y {} mm · {}	X {}  Y {} mm · {}
 YYYY-MM-DD	ГГГГ-ММ-ДД
@@ -3339,6 +3366,7 @@ computed	вычислено
 connection point	точка подключения
 connection point (generated)	точка подключения (создана)
 current	актуален
+description	описание
 device centre	центр устройства
 different: taking over replaces it	различается: при переносе заменяется
 e.g. 1.5 mm²	например, 1,5 мм²

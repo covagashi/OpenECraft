@@ -88,7 +88,7 @@ fn interruption_points_name_the_device_their_conductor_lands_on() {
     assert_eq!(shown(&prj), format!("=SUP+C1-XD1:1:a {reference}"));
     prj.xref.interruption_text = "{device.short}:{pin}".into();
     assert_eq!(shown(&prj), "-XD1:1:a");
-    let column = crate::frame::of_page(&prj, 1).column_of(p(20., 100.));
+    let column = crate::frame::column_of(&prj, 1, p(20., 100.));
     prj.pages[0].symbols[0].values.insert(TEXT_PROPERTY.into(), "{label} {page}.{column}".into());
     assert_eq!(shown(&prj), format!("L+ 3.{column}"));
     prj.pages[0].symbols[0].values.clear();
@@ -242,7 +242,7 @@ fn an_interruption_point_outside_the_plot_frame_has_no_column() {
     prj.xref.interruption_text = "{page}.{column}".into();
     assert_eq!(shown(&prj), "3");
     prj.pages[1].symbols[0].pos = p(20., 100.);
-    let column = crate::frame::of_page(&prj, 1).column_at(p(20., 100.)).unwrap();
+    let column = crate::frame::column_at(&prj, 1, p(20., 100.)).unwrap();
     assert_eq!(shown(&prj), format!("3.{column}"));
 }
 
@@ -315,4 +315,17 @@ fn projects_saved_before_load_with_every_reference_shown() {
     assert_eq!(display(&old, &old.pages[1].symbols[0]), Display::Automatic);
     prj.xref.first_only = true;
     assert!(Project::from_json(&prj.to_json()).unwrap().xref.first_only);
+}
+
+#[test]
+fn the_column_of_an_interruption_point_follows_the_column_numbering_of_its_frame() {
+    use crate::frame::{ColumnNumbering, PlotFrame};
+    let mut prj = interrupted();
+    crate::frame::set(&mut prj, PlotFrame { name: "Paths".into(), column_numbering: ColumnNumbering::Project, ..Default::default() }).unwrap();
+    prj.forms.default_frame = "Paths".into();
+    prj.xref.interruption_text = "{page}.{column}".into();
+    // The counterpart in the first column of the second page: the strip there shows 11.
+    assert_eq!(shown(&prj), "3.11");
+    prj.xref.interruption_text = "{ref}".into();
+    assert!(shown(&prj).ends_with(&format!("3{}11", prj.xref.separator)), "{}", shown(&prj));
 }

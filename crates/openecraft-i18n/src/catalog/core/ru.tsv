@@ -294,6 +294,7 @@ Circuit breaker 3-pole QF (GB)	Автоматический выключател
 Circuit breaker 3-pole QF (GOST)	Автоматический выключатель 3-полюсный QF (ГОСТ)
 Circuit breaker 3-pole, thermal-magnetic	Автоматический выключатель 3-полюсный, термомагнитный
 Circuit breaker 4-pole	Силовой выключатель 4-полюсный
+Circuit breaker 4-pole, thermal-magnetic	Автоматический выключатель 4-полюсный, термомагнитный
 Circuit breakers, fuses, disconnectors and overload relays	Автоматические выключатели, предохранители, разъединители и реле перегрузки
 Circuit diagrams	Принципиальные схемы
 Circuits, protective devices, switches and terminals labelled	Цепи, защитные устройства, выключатели и клеммы промаркированы
@@ -522,6 +523,8 @@ Disconnector 3-pole DS (JIS)	Разъединитель 3-полюсный DS (J
 Disconnector 3-pole QS (GB)	Разъединитель 3-полюсный QS (GB)
 Disconnector 3-pole QS (GOST)	Разъединитель 3-полюсный QS (ГОСТ)
 Disconnector 3-pole, lockable	Разъединитель 3-полюсный, с запиранием
+Disconnector 4-pole	Разъединитель 4-полюсный
+Disconnector 4-pole, lockable	Разъединитель 4-полюсный, с запиранием
 Displacement	Рабочий объём
 Distribution board	Распределительный щит
 Distribution board (IEC 61439)	Распределительный щит (IEC 61439)
@@ -686,6 +689,7 @@ Filter fan with outlet filter	Фильтрующий вентилятор с в�
 Filter rating	Тонкость фильтрации
 Fire barriers and protection against thermal effects	Противопожарные перегородки и защита от тепловых воздействий
 Firmware version	Версия микропрограммы
+First column of the page (continues over the project or the structure)	Первый столбец страницы (продолжается по проекту или структуре)
 First end only	Только первый конец
 First floor	Второй этаж
 Fitting	Фитинг
@@ -993,6 +997,7 @@ LED	Светодиод
 Labeling scheme (default: the scheme selected in the project)	Схема маркировки (по умолчанию: схема, выбранная в проекте)
 Lamp voltage	Напряжение лампы
 Languages and dictionary	Языки и словарь
+Last column of the page	Последний столбец страницы
 Last edited by	Последнее изменение
 Last inspection	Последняя проверка
 Last revision	Последняя ревизия
@@ -1073,6 +1078,7 @@ Main switch	Главный выключатель
 Main switch 1-pole	Главный выключатель 1-полюсный
 Main switch 2-pole	Главный выключатель 2-полюсный
 Main switch 3-pole	Главный выключатель 3-полюсный
+Main switch 4-pole	Главный выключатель 4-полюсный
 Main switchboard	Главное распределительное устройство
 Mains	Сеть
 Mains and delta contactor	Сетевой контактор и контактор треугольника
@@ -1302,6 +1308,7 @@ Nothing required	Ничего не требуется
 Number of NC contacts	Число размыкающих контактов
 Number of NO contacts	Число замыкающих контактов
 Number of changeover contacts	Число переключающих контактов
+Number of columns of the plot frame	Число столбцов рамки
 Number of cores	Число жил
 Number of devices	Число устройств
 Number of functions	Число функций
@@ -1310,6 +1317,7 @@ Number of pages	Число листов
 Number of parts	Число изделий
 Number of phases	Число фаз
 Number of poles	Число полюсов
+Number of rows of the plot frame	Число строк рамки
 Number of sheets	Количество листов
 Number of switch positions	Число положений переключателя
 Number of symbols	Число символов
@@ -1364,6 +1372,8 @@ Outputs to	Выходы на
 Outside	За пределами
 Outside of wall {}	Наружная сторона стены {}
 Outside wall	Наружная стена
+Over the project	По всему проекту
+Over the structure: {}	По структуре: {}
 Overcast sky	Пасмурное небо
 Overload aux contact NC	Вспомогательный контакт перегрузки, размыкающий
 Overload auxiliary contact	Вспомогательный контакт реле перегрузки
@@ -1455,6 +1465,8 @@ Panel layout in 3D (glTF)	Компоновка шкафа в 3D (glTF)
 Panel layout in 3D for FreeCAD (macro)	Компоновка шкафа в 3D для FreeCAD (макрос)
 Panel layout settings	Настройки компоновки шкафа
 Panel legend	Легенда шкафа
+Paper format of the plot frame	Формат бумаги рамки
+Paper format, orientation and size of the plot frame	Формат бумаги, ориентация и размер рамки листа
 Paper size	Формат бумаги
 Parallel to the roof on roof hooks	Параллельно крыше на кровельных крюках
 Parking garage	Парковка
@@ -1505,6 +1517,7 @@ Plant structure after IEC 81346 (functions and locations), page sections, single
 Plastic	Пластик
 Plastic enclosure	Пластиковый корпус
 Plate {}	Панель {}
+Plot frame of the page	Рамка листа страницы
 Plot frame {} comes from standard {}, further down the list than {}	Рамка листа {} взята из стандарта {}, ниже по списку, чем {}
 Plug connectors with their parts: a sensor on M12 and a valve on M8, a fan and its thermostat on GX16 and GX12 aviation connectors, a buzzer on a D-sub 9 and an operator panel on a ribbon cable between two IDC sockets; the plugs window shows the pin-out of each plug on its mating faces with the wire and core colours.	Разъёмы с их изделиями: датчик на M12 и клапан на M8, вентилятор и его термостат на авиационных разъёмах GX16 и GX12, зуммер на D-sub 9 и пульт оператора на плоском шлейфе между двумя разъёмами IDC; окно разъёмов показывает распиновку каждого разъёма на его сторонах сочленения с цветами проводов и жил.
 Plug data of {} without pins	Данные штекера {} без контактов
@@ -1721,6 +1734,10 @@ Report form	Форма отчёта
 Report kind	Вид отчёта
 Report pages	Листы отчётов
 Report {} is not available: the plugin that provides it is not loaded	Отчёт {} недоступен: плагин, который его предоставляет, не загружен
+Residual current circuit breaker 1-pole + N (RCBO)	Автоматический выключатель дифференциального тока 1-полюсный + N (RCBO)
+Residual current circuit breaker 2-pole (RCBO)	Автоматический выключатель дифференциального тока 2-полюсный (RCBO)
+Residual current circuit breaker 3-pole + N (RCBO)	Автоматический выключатель дифференциального тока 3-полюсный + N (RCBO)
+Residual current circuit breaker 4-pole (RCBO)	Автоматический выключатель дифференциального тока 4-полюсный (RCBO)
 Residual current device	Устройство защитного отключения
 Residual current device 1-pole	Устройство защитного отключения 1-полюсное
 Residual current device 2-pole	Устройство защитного отключения 2-полюсное
@@ -1956,6 +1973,7 @@ Star	Звезда
 Star contactor	Контактор звезды
 Star time	Время работы в звезде
 Start / stop circuit with a relay: coil and contacts form one device with cross references and contact image, terminal strip, wire numbers, terminal diagram and connection list.	Схема пуска / останова с реле: катушка и контакты образуют одно устройство с перекрёстными ссылками и зеркалом контактов, клеммник, номера проводов, схема клеммника и перечень соединений.
+Start again on every page	Начинать заново на каждой странице
 Start date	Дата начала
 Starting current ratio	Кратность пускового тока
 Starting torque	Пусковой момент
@@ -2027,10 +2045,16 @@ Switch, 1-pole (installation)	Выключатель однополюсный (�
 Switch-disconnector (single-line)	Выключатель-разъединитель (однолинейный)
 Switch-disconnector 1-pole	Выключатель-разъединитель 1-полюсный
 Switch-disconnector 1-pole, automatic tripping	Выключатель-разъединитель 1-полюсный, с автоматическим отключением
+Switch-disconnector 1-pole, rotary operated	Выключатель-разъединитель 1-полюсный, с поворотным приводом
 Switch-disconnector 2-pole	Выключатель-разъединитель 2-полюсный
 Switch-disconnector 2-pole, automatic tripping	Выключатель-разъединитель 2-полюсный, с автоматическим отключением
+Switch-disconnector 2-pole, rotary operated	Выключатель-разъединитель 2-полюсный, с поворотным приводом
 Switch-disconnector 3-pole	Выключатель-разъединитель 3-полюсный
 Switch-disconnector 3-pole, automatic tripping	Выключатель-разъединитель 3-полюсный, с автоматическим отключением
+Switch-disconnector 3-pole, rotary operated	Выключатель-разъединитель 3-полюсный, с поворотным приводом
+Switch-disconnector 4-pole	Выключатель-разъединитель 4-полюсный
+Switch-disconnector 4-pole, automatic tripping	Выключатель-разъединитель 4-полюсный, с автоматическим отключением
+Switch-disconnector 4-pole, rotary operated	Выключатель-разъединитель 4-полюсный, с поворотным приводом
 Switches / Sensors	Выключатели / датчики
 Switches, pushbuttons	Выключатели, кнопки
 Switching frequency	Частота коммутаций
@@ -2261,7 +2285,6 @@ Tonne	Тонна
 Total length (m)	Общая длина (м)
 Total length (mm)	Общая длина (мм)
 Total price	Общая стоимость
-Total weight	Общая масса
 Touch sensor, 2-wire	Датчик касания, 2-проводный
 Touch sensor, 3-wire	Датчик касания, 3-проводный
 Trade	Раздел

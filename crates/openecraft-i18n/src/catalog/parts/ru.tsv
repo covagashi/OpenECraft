@@ -14,6 +14,8 @@ A project names who changed it last.	В проекте указано, кто и
 A role is a set of rights. Grants give a user or a group a role on projects (* and ? as wildcards, * for all); a deny grant takes the rights of the role away, whatever other grants give.	Роль — это набор прав. Назначения дают пользователю или группе роль для проектов (* и ? как подстановочные знаки, * для всех); запрещающее назначение отнимает права роли, что бы ни давали другие назначения.
 A role is a set of rights. Grants give a user or a group a role on the parts of a manufacturer (* and ? as wildcards, * for all); a deny grant takes the rights of the role away, whatever other grants give.	Роль — это набор прав. Назначения дают пользователю или группе роль для изделий производителя (* и ? как подстановочные знаки, * для всех); запрещающее назначение отнимает права роли, что бы ни давали другие назначения.
 A user name must not be empty or contain blanks	Имя пользователя не может быть пустым или содержать пробелы
+A workspace named {} exists already	Рабочее пространство с именем {} уже существует
+A workspace needs a name	Рабочему пространству нужно имя
 Accept any certificate (test installations only)	Принимать любой сертификат (только тестовые установки)
 Access rights	Права доступа
 Access settings saved	Настройки доступа сохранены
@@ -308,6 +310,7 @@ No 2D front view: a plain rectangle is drawn	Нет вида спереди 2D: 
 No 3D model: a box of the mounting dimensions is drawn	Нет 3D-модели: рисуется параллелепипед по монтажным размерам
 No devices found	Устройства не найдены
 No ended sessions	Нет завершённых сеансов
+No file for the system dictionary: set {}	Нет файла системного словаря: задайте {}
 No grants: the rights by manufacturer apply	Нет назначений: действуют права по производителю
 No grants: the roles of the users apply	Нет назначений: действуют роли пользователей
 No grants: users have the rights of their role	Нет назначений: у пользователей права их роли
@@ -319,6 +322,7 @@ No users	Нет пользователей
 Nobody works on a project	Никто не работает над проектами
 Non-return valves	Обратные клапаны
 None (only grants)	Нет (только назначения)
+Not a workspace file: {}	Не файл рабочих пространств: {}
 Not mounted	Не монтируется
 Not saved	Не сохранено
 Nothing to save	Нечего сохранять
@@ -601,7 +605,9 @@ Transmitter	Измерительный преобразователь
 Transporter	Транспортер
 Undefined	Не определено
 Under the part (base)	Под изделием (основание)
+Unknown conflict rule: {} (refuse or rename)	Неизвестное правило конфликта: {} (refuse или rename)
 Unknown format	Неизвестный формат
+Unknown workspace template: {} ({})	Неизвестный шаблон рабочего пространства: {} ({})
 Uploading {} to Vault ({} %)…	Выгрузка {} в Vault ({} %)…
 Uploading {} to Vault…	Выгрузка {} в Vault…
 User account	Учётная запись

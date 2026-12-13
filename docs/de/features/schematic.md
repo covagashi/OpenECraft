@@ -372,6 +372,9 @@ Ausrichten* (Kanten oder Mitten), *Verteilen* (gleichmäßig, horizontal oder ve
 *Auswahl verschieben um…* und *Mehrfach kopieren…* (n Kopien in festem Abstand, neue
 Kennzeichen und Klemmennummern);
 angehängte Leitungsenden folgen. Befehle: `align_items`, `distribute_items`, `copy_items`.
+*Start › In den Vordergrund* und *In den Hintergrund* zeichnen die ausgewählten Symbole,
+Texte, Bilder und Formen über oder unter die anderen ihrer Art (Befehle `bring_to_front`,
+`send_to_back`).
 
 **Koordinaten** (*Bearbeiten › Koordinaten*): *Koordinaten eingeben…* (F8) öffnet ein
 kleines Fenster, während ein Werkzeug zum Platzieren oder Zeichnen oder *Basispunkt

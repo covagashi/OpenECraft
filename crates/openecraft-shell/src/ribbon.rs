@@ -4,7 +4,7 @@
 //! order and vocabulary; the groups hold the commands of `crate::commands`.
 
 use crate::commands::{self, Cmd};
-use openecraft_i18n::tr_const;
+use openecraft_i18n::{tr, tr_const};
 use serde::{Deserialize, Serialize};
 
 /// Storage key of the ribbon customisation.
@@ -97,7 +97,7 @@ pub static TABS: &[Tab] = &[
                 tr_const!("Page"),
                 &[L(C::NewSchematicPage), S(C::NewPage), S(C::NewSubPage), S(C::NewSection), S(C::PageProperties), S(C::RenumberPages), S(C::SortPages), S(C::DuplicatePage), S(C::CopyPages), S(C::PastePages), S(C::DeletePage), S(C::MovePageUp), S(C::MovePageDown)],
             ),
-            g("edit", tr_const!("Edit"), &[L(C::SelectTool), S(C::Undo), S(C::Redo), S(C::Delete), S(C::DeleteCompletely), S(C::Rotate), S(C::Mirror), S(C::Align), S(C::Distribute), S(C::MoveBy)]),
+            g("edit", tr_const!("Edit"), &[L(C::SelectTool), S(C::Undo), S(C::Redo), S(C::Delete), S(C::DeleteCompletely), S(C::Rotate), S(C::Mirror), S(C::BringToFront), S(C::SendToBack), S(C::Align), S(C::Distribute), S(C::MoveBy)]),
             g("find", tr_const!("Find"), &[L(C::Find), S(C::CommandSearch), S(C::CommandLine), S(C::SelectAll)]),
             g("navigators", tr_const!("Navigators"), &[S(C::PagesPane), S(C::DevicesPane), S(C::MessagesPane)]),
         ],
@@ -475,11 +475,11 @@ impl Page {
             Page::Start => &[C::NewProject, C::ProjectWizard, C::Open, C::OpenDemo, C::NewFromTemplateFile, C::OpenExample, C::StartPage],
             Page::New => &[C::NewProject, C::ProjectWizard, C::NewFromTemplateFile, C::OpenDemo, C::OpenExample],
             Page::Open => &[C::Open, C::OpenInNewWindow, C::ProjectServer, C::Vault, C::ProjectManagement],
-            Page::Import => &[C::ImportProject, C::ImportInto, C::ImportDrawing, C::ImportKicadBoard, C::NewDocumentPage, C::ImportSettings, C::ImportPlotStyles, C::ImportParts, C::ImportMacros, C::ImportSymbols, C::ImportPageTemplates],
-            Page::Export => &[C::ExportSettings, C::PdfInLanguage, C::CheckInVault],
+            Page::Import => &[C::ImportProject, C::ImportInto, C::ImportDrawing, C::ImportKicadBoard, C::NewDocumentPage, C::ImportSettings, C::ImportPlotStyles, C::ImportParts, C::ImportMacros, C::ImportSymbols, C::ImportPageTemplates, C::ImportWorkspaces],
+            Page::Export => &[C::ExportSettings, C::PdfInLanguage, C::CheckInVault, C::ExportWorkspaces],
             Page::Print => &[C::PrintAll, C::PrintPage],
             Page::Info => &[C::ProjectProperties, C::ProjectMaintenance, C::ProjectManagement, C::MessagesPane, C::Revisions, C::NewProjectId],
-            Page::Help => &[C::Help, C::Tutorial, C::Shortcuts, C::CommandSearch, C::CustomizeRibbon, C::About, C::VersionHistory, C::Legal, C::ReportBug, C::CheckForUpdates, C::InstallUpdate, C::DownloadUpdate, C::SkipUpdate, C::PostponeUpdate],
+            Page::Help => &[C::Help, C::Tutorial, C::Shortcuts, C::CommandSearch, C::CustomizeRibbon, C::ManageWorkspaces, C::About, C::VersionHistory, C::Legal, C::ReportBug, C::CheckForUpdates, C::InstallUpdate, C::DownloadUpdate, C::SkipUpdate, C::PostponeUpdate],
         }
     }
 
@@ -543,6 +543,34 @@ pub fn key_tips(titles: &[String], taken: &[char]) -> Vec<char> {
     out
 }
 
+/// The entries of the backstage's left column that can be chosen: all but the separators.
+pub fn backstage_entries() -> Vec<Entry> {
+    BACKSTAGE.iter().copied().filter(|e| *e != Entry::Separator).collect()
+}
+
+/// The access characters of [`backstage_entries`], from their titles in the language
+/// of the UI: unique, and the same while the language stays (the title of Save, which
+/// names where the project goes, does not change them).
+pub fn backstage_keys() -> Vec<char> {
+    let titles: Vec<String> = backstage_entries()
+        .iter()
+        .map(|e| match e {
+            Entry::Page(p) => tr(p.title()).to_string(),
+            Entry::Command(c) => tr(commands::def(*c).title).to_string(),
+            Entry::Separator => String::new(),
+        })
+        .collect();
+    key_tips(&titles, &[])
+}
+
+/// The entry of the backstage Up (`step` -1) or Down (+1) highlights from `from` (the
+/// entry of the page shown when none is highlighted), skipping the disabled ones and
+/// going round at the ends; `None` while all are disabled.
+pub fn backstage_step(enabled: &[bool], from: usize, step: i32) -> Option<usize> {
+    let n = enabled.len() as i32;
+    (1..=n).map(|k| (from as i32 + step.signum() * k).rem_euclid(n) as usize).find(|&i| enabled[i])
+}
+
 // ------------------------------------------------------------------ customisation
 
 /// The user's changes of the ribbon: hidden groups and own groups of commands.
@@ -596,7 +624,8 @@ impl Custom {
         let mut c: Custom = serde_json::from_str(text).map_err(|e| e.to_string())?;
         c.groups.retain(|g| TABS.iter().any(|t| t.key == g.tab));
         for g in &mut c.groups {
-            g.commands.retain(|id| commands::by_id(id).is_some());
+            // A former id of a command is kept under its current one.
+            g.commands = g.commands.iter().filter_map(|id| commands::by_id(id)).map(|d| d.id.to_string()).collect();
         }
         c.hidden.retain(|h| TABS.iter().any(|t| t.groups.iter().any(|g| *h == format!("{}/{}", t.key, g.id))));
         Ok(c)

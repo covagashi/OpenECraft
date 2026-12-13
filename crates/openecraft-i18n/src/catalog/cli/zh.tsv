@@ -1,5 +1,6 @@
 # English<TAB>简体中文 – the command line and MCP server (texts without a line are shown in English). Sorted by the English text: cargo run -p openecraft-i18n --example tidy
 (MCP server only)	（仅限 MCP 服务器）
+A name in use: refuse (default, nothing is imported) or rename (the next free name, Name (2))	名称已被使用：refuse（默认，不导入任何内容）或 rename（下一个可用名称，名称 (2)）
 A name is given to the copy of one project only	仅在复制单个项目时才能为副本指定名称
 A save of the project was stopped: the next open finishes it, check the files after that	项目的一次保存被中断：下次打开时会完成它，之后再检查文件
 A template needs a name	模板需要名称
@@ -7,6 +8,7 @@ Access token for changes	用于更改的访问令牌
 Access token of a Vault session or an Autodesk account instead of user and password	Vault 会话或 Autodesk 帐户的访问令牌，代替用户和密码
 Address of the Vault server, e.g. https://vault.example.com	Vault 服务器地址，例如 https://vault.example.com
 Adds the definitions and schemes of a property library file to the project	将属性库文件的定义和方案添加到项目中
+Adds the workspaces of another workspace file to a workspace file (created if missing)	将另一个工作区文件中的工作区添加到工作区文件（不存在时创建）
 Agree that a project of an older file format is written over in the current one; the original is kept beside it	同意以当前格式覆盖较旧文件格式的项目；原文件会保留在旁边
 Agree to write over a project of an older file format at path; the original is kept beside it	同意覆盖 path 处较旧文件格式的项目；原文件会保留在旁边
 All project files of a folder	文件夹中的所有项目文件
@@ -21,6 +23,7 @@ Approves a user who registered on the parts server, so that they can sign in (ad
 Archive file (.oecz)	归档文件 (.oecz)
 Author of comments without one (default: the user name)	无作者批注的作者（默认：用户名）
 AutomationML file	AutomationML 文件
+Built-in workspace: schematic, panel, wiring, mounting, review, preplanning, simulation or lighting	内置工作区：schematic、panel、wiring、mounting、review、preplanning、simulation 或 lighting
 CSV content instead of a file	CSV 内容（代替文件）
 CSV file	CSV 文件
 CSV or Excel file	CSV 或 Excel 文件
@@ -40,6 +43,7 @@ Connector export instead: erp, pdm, plm, ecad, mcad, procurement, wiring_machine
 Connects to Autodesk Vault (Vault Data API, Vault Professional 2025.2 or newer): signs in with a Vault account or uses an access token, and shows the connection	连接到 Autodesk Vault（Vault Data API，Vault Professional 2025.2 或更高版本）：使用 Vault 帐户登录或使用访问令牌，并显示连接
 Convert the archive with convert_project first	请先使用 convert_project 转换归档
 Converts a project to the current file format, or to another way of storing it: project file, split project (a folder for version control) or archive	将项目转换为当前文件格式，或转换为另一种存储方式：项目文件、拆分项目（用于版本控制的文件夹）或归档
+Copies a workspace of a workspace file under a new name	以新名称复制工作区文件中的工作区
 Copies pages of another project file into this project with new ids, drawn in this project's standard: symbols, parts, plot frames, title blocks, report schemes and layers of the same name stay this project's; only those it lacks are copied. Pages of the panel layout and of buildings chosen by structure are skipped	将另一个项目文件的页以新 ID 复制到本项目，并按本项目的标准绘制：同名的符号、部件、图框、标题栏、报表方案和图层保持本项目的；只复制本项目缺少的。按结构选择的安装板布局页和建筑页会被跳过
 Copies projects into a folder, the whole project or a part of it (scope); without files the open project is copied	将项目复制到一个文件夹，可复制整个项目或其一部分 (scope)；未指定 files 时复制已打开的项目
 Creates a new project (optionally the demo project) and saves it if a path is given	新建项目（也可以是演示项目），如果指定了路径则保存
@@ -60,6 +64,9 @@ Deletes a part from the parts server	从部件服务器删除部件
 Deletes a template of the user from the templates folder (a bundled one of the same name comes back)	从模板文件夹中删除用户模板（同名的内置模板会恢复）
 Deletes a user of the parts server (administrators only)	删除部件服务器的用户（仅限管理员）
 Descending order	降序
+Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dictionary.csv in the data folder)	使用此词典文件而不是系统词典的文件（OPENECRAFT_DICTIONARY 或数据文件夹中的 dictionary.csv）
+Description (default: the one the workspace has)	说明（默认：工作区原有的说明）
+Description of the copy (default: the one of the workspace)	副本说明（默认：工作区的说明）
 Discard unsaved changes of the open project	放弃已打开项目中未保存的更改
 Downloads a file of a part from the parts server	从部件服务器下载部件的文件
 Downloads a file version from the vault	从 Vault 下载文件版本
@@ -102,6 +109,7 @@ Gives a part of the project the light distribution of its manufacturer from an E
 Gives a user or group a role on a manufacturer (scope) of the parts server, with deny takes its rights away, with revoke removes grants (administrators only)	为用户或组授予部件服务器某制造商（范围）上的角色，使用 deny 时收回其权限，使用 revoke 时删除授权（仅限管理员）
 Gives the plot the year of weather of a weather file (EPW) for the daylight of the rooms over a year (calculate_daylight_year); gives the daylight of the plot as set_weather does	为场地指定气象文件 (EPW) 的一年气象，用于房间全年日光（calculate_daylight_year）；与 set_weather 一样给出场地的日光
 Groups to generate, wildcards allowed (-X*, -W1); empty: all	要生成的组，允许使用通配符（-X*、-W1）；空：全部
+Hands a workspace of a workspace file to the editor of this computer, which opens it at its next start and keeps it as a saved workspace	将工作区文件中的工作区交给本机的编辑器，编辑器在下次启动时打开它并将其保存为已保存的工作区
 History entries kept per part (default: the setting of the server)	每个部件保留的历史记录条数（默认：服务器的设置）
 Id of a file (file_id of vault_browse) that gets a new version	要获得新版本的文件的 ID（vault_browse 的 file_id）
 Id of the file version (version_id of vault_browse)	文件版本的 ID（vault_browse 的 version_id）
@@ -134,6 +142,7 @@ Lists the macros of a macro library file with their item number, kind, variants 
 Lists the project templates (the bundled ones and those of the templates folder: --templates / OPENECRAFT_TEMPLATES) with their parameters, formulas and the pages a condition leaves out	列出项目模板（内置模板和模板文件夹中的模板：--templates / OPENECRAFT_TEMPLATES）及其参数、公式和被条件省略的页
 Lists the schemes of letter codes for device tags (IEC 81346-2 and those of plugins) and the one of the project; with scheme, chooses the one new devices get and the check compares the tags with	列出设备标识符的字母代码方案（IEC 81346-2 及插件提供的方案）和项目的方案；使用 scheme 时选择新设备使用、检查用来比较标识符的方案
 Lists the users of the parts server (administrators only)	列出部件服务器的用户（仅限管理员）
+Lists the workspaces of a workspace file with their built-in workspace and description	列出工作区文件中的工作区及其内置工作区和说明
 Loaded plugins (built-in and from the plugin folders of --plugins / OPENECRAFT_PLUGINS) with their commands, checks, reports and exports; enables or disables one for this session	已加载的插件（内置插件以及来自 --plugins / OPENECRAFT_PLUGINS 插件文件夹的插件）及其命令、检查、报表和导出；为本会话启用或禁用插件
 Local file to put into the vault	要放入 Vault 的本地文件
 Local groups of the user, separated by commas	用户的本地组，以逗号分隔
@@ -152,6 +161,8 @@ Name of the importer (default: chosen by the extension)	导入器的名称（默
 Name of the knowledge vault (default Vault)	知识库名称（默认 Vault）
 Name of the scheme to choose; none = the letters of the symbols, unchecked	要选择的方案名称；none = 使用符号的字母，不检查
 Name of the template (default: its template name, otherwise the project name)	模板名称（默认：其模板名称，否则为项目名称）
+Name of the workspace	工作区名称
+Names of the workspaces, separated by commas (default: all)	工作区名称，用逗号分隔（默认：全部）
 New accounts wait for the approval of an administrator (true) or sign in at once (false)	新帐户等待管理员批准 (true) 或立即登录 (false)
 New file name (save as)	新文件名（另存为）
 New pages for every value of the group column (default true)	为分组列的每个值新建页（默认 true）
@@ -221,12 +232,14 @@ Puts the project, an export, a connector export or a local file into the vault; 
 Reader, Manufacturer, Editor or Admin	Reader, Manufacturer, Editor 或 Admin
 Reads the linked files of reference drawings again: their drawing is replaced, the placement and the layers switched stay	重新读取参考图纸的关联文件：其图纸被替换，放置和已切换的图层保持不变
 Reads the project files and archives of a folder (and its subfolders) into the project database	将文件夹（及其子文件夹）中的项目文件和归档读入项目数据库
+Reads translations from CSV into the system dictionary that all projects share: first column the source line, one column per language code, separated by semicolons or tabs	从 CSV 读取翻译到所有项目共享的系统词典：第一列为源行，每个语言代码一列，用分号或制表符分隔
 Reads translations from CSV: first column the source line, one column per language code	从 CSV 读取翻译：第一列为源行，每个语言代码一列
 Reference drawing: its id, or its name if no other has it (default: all)	参考图纸：其 ID，若无其他同名则为其名称（默认：全部）
 Remove history entries older than this many days; the newest entry of a part stays (default: the setting of the server)	删除超过此天数的历史记录；部件的最新记录始终保留（默认：服务器的设置）
 Remove the grants of the user or group (only of this role and scope, if given)	删除用户或组的授权（如已指定，则仅删除该角色和范围的授权）
 Removes a file from a part on the parts server	从部件服务器上的部件中删除文件
 Removes a macro, or one of its further variants, from a macro library file	从宏库文件中删除宏或其某个附加变体
+Removes a workspace from a workspace file	从工作区文件中删除工作区
 Removes the sign-in with Cloudflare Access saved for the parts server	删除为部件服务器保存的 Cloudflare Access 登录
 Replace a template of the same name	替换同名模板
 Replace the file at path if it exists	如果 path 处的文件已存在则替换
@@ -243,6 +256,7 @@ Rights separated by commas: read, edit_parts, delete_parts, edit_catalogs, admin
 Role name	角色名称
 Role of requests without sign-in; none: sign-in needed for reading	未登录请求的角色；none：读取需要登录
 Role: reader, manufacturer, editor, admin or a defined role	角色：reader, manufacturer, editor, admin 或已定义的角色
+Saves a workspace in a workspace file (created if missing): a new one, or one of the file overwritten, in the arrangement of a built-in workspace as its template	将工作区保存到工作区文件（不存在时创建）：新建或覆盖文件中的工作区，以内置工作区的布局为模板
 Saves items of a page (window macro) or the whole page (page macro) with the project data they use as a macro or a variant of one in a macro library file	将页上的元素（窗口宏）或整页（页宏）连同其使用的项目数据作为宏或宏的变体保存到宏库文件中
 Saves the project as a template in the templates folder, with its parameters, formulas and page conditions; a template of the user with the name of a bundled one takes its place	将项目作为模板保存到模板文件夹中，包括其参数、公式和页条件；与内置模板同名的用户模板将取代该内置模板
 Saves the project to its file or to a new path	将项目保存到其文件或新路径
@@ -259,6 +273,7 @@ Shows the changes of a part on the parts server, or the part as of one change	�
 Shows the favorites of the signed in user, optionally adding or removing a part	显示已登录用户的收藏夹，可选择添加或删除部件
 Shows the manifest of a project archive	显示项目归档的清单
 Shows the roles, grants and directories of the parts server, optionally setting the role of anonymous requests (administrators only)	显示部件服务器的角色、授权和目录服务，可选择设置匿名请求的角色（仅限管理员）
+Shows the system dictionary that all projects share: its file, number of entries and languages	显示所有项目共享的系统词典：其文件、条目数和语言
 Shows whether users may register themselves on the parts server (as readers), optionally opening or closing the registration (administrators only)	显示用户是否可以在部件服务器上自行注册（作为读者），并可选择开放或关闭注册（仅限管理员）
 Sign in in the web browser: {}	在网页浏览器中登录：{}
 Signs in to the parts server behind Cloudflare Access in the web browser (managed OAuth) and saves the sign-in for this Windows user; OpenECraft, the command line and MCP use it	在网页浏览器中登录 Cloudflare Access 后面的部件服务器（托管 OAuth），并为此 Windows 用户保存登录；OpenECraft、命令行和 MCP 会使用它
@@ -314,6 +329,8 @@ What to write: oec (project file), oecp (split project in a folder of its own) o
 What to write: oec (project file), oecproj (project folder in a folder of its own), oecp (split project in a folder of its own) or oecz (archive); default: by the extension of the output	写入的内容：oec（项目文件）、oecproj（单独文件夹中的项目文件夹）、oecp（单独文件夹中的拆分项目）或 oecz（归档）；默认：按输出的扩展名
 Who creates the project (Created by)	项目的创建者 (创建者)
 Works out the values of a project template for the given parameters (rated current, setting ranges, parts) without starting a project	计算项目模板在给定参数下的值（额定电流、设定范围、部件），无需新建项目
+Workspace file (JSON, exported by the editor)	工作区文件（JSON，由编辑器导出）
+Workspace file to take the workspaces of	要从中获取工作区的工作区文件
 Writes nothing: lists the files that are not in the canonical form and fails if there are any	不写入任何内容：列出不是规范格式的文件，如有则失败
 Writes the check scheme of the project (checks switched off, message levels) to a file	将项目的检查方案（已关闭的检查、消息级别）写入文件
 Writes the embedded file of a document page	写出文档页的嵌入文件
@@ -322,6 +339,7 @@ Writes the project into an archive (.oecz: project, manifest, embedded files, op
 Writes the project's property definitions, function definitions and schemes as a library file	将项目的属性定义、功能定义和方案写入库文件
 Writes the settings of the project (wire numbering, potentials, wire defaults and colours, marking, hose defaults, cross references, check scheme) to a file	将项目的设置（导线编号、电位、导线默认值和颜色、标记、软管默认值、交叉引用、检查方案）写入文件
 Writes the structure management (aspects, identifiers, codes of the page aspects, page tree, work areas) as a template file	将结构标识符管理（方面、标识符、页方面的代码、页树、工作区）写入模板文件
+Writes workspaces of a workspace file to another workspace file	将工作区文件中的工作区写入另一个工作区文件
 csv (default) or eplan_xml	csv（默认）或 eplan_xml
 erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad or freecad	erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad 或 freecad
 erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad, freecad or exchange	erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad, freecad 或 exchange

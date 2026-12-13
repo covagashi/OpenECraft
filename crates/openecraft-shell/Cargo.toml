@@ -13,3 +13,4 @@ serde = { version = "1", features = ["derive", "rc"] }
 serde_json = "1"
 openecraft-i18n = { path = "../openecraft-i18n" }
 openecraft-ui = { path = "../openecraft-ui" }
+openecraft-client = { path = "../openecraft-client" }

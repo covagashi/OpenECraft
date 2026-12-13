@@ -69,6 +69,7 @@ Also properties without a value	Также свойства без значен�
 Also remove entries the project no longer uses	Также удалить записи, которые проект больше не использует
 Also renumber terminal strips, plugs and PLC cards	Также перенумеровать клеммные колодки, штекеры и платы ПЛК
 Also renumber wires with a fixed number	Перенумеровать также провода с фиксированным номером
+Also the items of layers that are not printed	Также элементы непечатаемых слоёв
 Altitude of the site in m	Высота места установки над уровнем моря в м
 Ambient temperature of the conductors in °C	Температура окружающей среды проводников в °C
 An object without a value of its own takes the value of the innermost region that contains it and has one	Объект без собственного значения получает значение самой внутренней содержащей его области, у которой оно есть
@@ -101,9 +102,11 @@ Bend radius of tubes as a multiple of the diameter	Радиус изгиба т�
 Bend radius of wires as a multiple of the diameter	Радиус изгиба проводов в диаметрах
 Bends between the segments: angle, e for edgewise, r<radius>, e.g. 90; -90 e; 45 r10	Гибы между участками: угол, e – на ребро, r<радиус>, например 90; -90 e; 45 r10
 Between page and column (default .)	Между листом и столбцом (по умолчанию .)
+Black on white, as printed in black and white	Чёрное на белом, как при чёрно-белой печати
 Bonding point	Точка подключения уравнивания потенциалов
 Border around the text	Граница вокруг текста
 Both classes are needed	Требуются оба класса
+Brings symbols, texts, pictures and shapes to the front of the others of their kind	Перемещает символы, тексты, изображения и фигуры на передний план относительно других того же вида
 Building (location, e.g. +B1); without building and roof: a freestanding array on the plot	Здание (место, напр. +B1); без здания и крыши: наземное поле на участке
 Building (location, e.g. +B1); without it: all buildings	Здание (место, например +B1); без него: все здания
 Buildings of the plant with levels, shafts, stairs and roofs with PV arrays, earth electrodes and lightning protection, rooms on the levels and links between buildings	Здания установки с уровнями, шахтами, лестницами и крышами с фотоэлектрическими полями, заземлителями и молниезащитой, помещениями на уровнях и связями между зданиями
@@ -176,6 +179,7 @@ Column to move: Material, Category, Text, Count, Enclosure, Group, No	Перем
 Column to put it before; without it: at the end	Столбец, перед которым его поставить; без него: в конец
 Column {} is listed twice	Столбец {} указан дважды
 Columns of the pattern	Столбцы массива
+Columns per page (page), continued over the project (project) or over the pages of the same structure (the key of an aspect: function, location …)	Столбцы по страницам (page), продолжаемые по проекту (project) или по страницам одной структуры (ключ аспекта: function, location …)
 Columns, comma separated: Material, Category, Text, Count, Enclosure, Group, No	Столбцы через запятую: Material, Category, Text, Count, Enclosure, Group, No
 Conductive frame that needs equipotential bonding	Проводящая конструкция, требующая уравнивания потенциалов
 Configuration of an enclosure for the configurator of the enclosure maker: system, size, components, accessories and machining	Конфигурация корпуса для конфигуратора производителя корпусов: система, размер, компоненты, принадлежности и обработка
@@ -194,6 +198,7 @@ Copies a library item into a standard other than General, as the project resolve
 Copies function texts between the single-line diagram and the schematic where one side is empty	Копирует тексты функций между однолинейной схемой и схемой, если на одной из них текст пуст
 Copies items several times at a fixed distance with the data of their devices (parts, cables, terminal strips, PLC cards); devices get new tags, terminals new numbers	Копирует элементы несколько раз с фиксированным шагом вместе с данными их устройств (изделия, кабели, клеммники, платы ПЛК); устройства получают новые обозначения, клеммы – новые номера
 Copies items with the items mounted on them to x / y on a face, also of another enclosure; devices are left out (a device is placed once)	Копирует элементы вместе с установленными на них элементами в x / y на поверхности, также другого корпуса; устройства пропускаются (устройство размещается только один раз)
+Copies the translations of the system dictionary into the project dictionary for the lines missing in a target language	Копирует переводы из системного словаря в словарь проекта для строк, которых нет в целевом языке
 Copper bar cutting list	Карта раскроя медных шин
 Core designation	Обозначение жилы
 Core designation to put it before; without it: at the end	Обозначение жилы, перед которой её поставить; без него: в конец
@@ -321,6 +326,7 @@ Draw wires in their colour	Рисовать провода их цветом
 Draw wires to the connection points facing its free arms	Провести провода к точкам подключения напротив его свободных плеч
 Drawing scale: real length per millimetre on the page, e.g. 50 for 1 : 50 (sizes of shapes, new dimensions)	Масштаб чертежа: реальная длина на миллиметр листа, например 50 для 1 : 50 (размеры фигур, новые размерные линии)
 Draws a circuit from a description on a new page	Рисует цепь по описанию на новом листе
+Draws a page as SVG as its preview shows it; options: in black and white, centred on items, with the items of layers that are not printed, without cross references (each off by default)	Рисует страницу в SVG так, как её показывает предварительный просмотр; параметры: в чёрно-белом виде, с центром на элементах, с элементами непечатаемых слоёв, без перекрёстных ссылок (каждый по умолчанию выключен)
 Draws a region with an outline of any shape: the devices whose main function lies in it take its structure identifiers instead of the page's	Рисует область с контуром любой формы: устройства, главная функция которых лежит в ней, получают её обозначения структуры вместо обозначений листа
 Draws a wire between two connection points, e.g. -K1:A1 to -S1:14 (#id:pin for ambiguous ones, the name for potentials, 1, 2… for points without designation)	Рисует провод между двумя точками подключения, например от -K1:A1 к -S1:14 (#id:pin для неоднозначных, имя для потенциалов, 1, 2… для точек без обозначения)
 Draws a wire through two or more points	Рисует провод через две или более точек
@@ -521,6 +527,7 @@ Item id	ID элемента
 Item id of the frame	Идентификатор элемента рамки
 Item ids	ID элементов
 Item numbers	Номера элементов
+Items drawn selected, which centre_view shows (in the editor: default the selection)	Элементы, отрисованные выделенными, которые показывает centre_view (в редакторе: по умолчанию выделение)
 Its name	Его имя
 Jumper number	Номер перемычки
 Jumper number (terminals with the same number are bridged); 0 removes it	Номер перемычки (клеммы с одинаковым номером соединены перемычкой); 0 удаляет его
@@ -613,6 +620,7 @@ Lists the items of the panel layout in mounting order with place, size, part and
 Lists the labeling schemes for marking programs (built-in and of the project) and the selected one	Выводит список схем маркировки для программ маркировки (встроенных и проекта) и выбранную схему
 Lists the letter-code classes with the letters of their symbols and their code in the project's scheme	Выводит классы буквенных кодов с буквами их символов и их кодом в системе проекта
 Lists the library items of the project with kind, key, ID and content hash; the hash changes with every change of the item, a rename included where the item holds its name	Выводит элементы библиотеки проекта с видом, ключом, ID и хешем содержимого; хеш меняется при каждом изменении элемента, включая переименование, если элемент содержит своё имя
+Lists the lines of the project texts without a translation, for each target language, with the places they are used	Выводит строки текстов проекта без перевода для каждого целевого языка с местами, где они встречаются
 Lists the mounting planes of the cabinets with their faces, sheets and stand-offs	Перечисляет монтажные плоскости шкафов с их поверхностями, листами и стойками
 Lists the numbering schemes of the library items: kind, segments and the levels of the tree	Выводит схемы нумерации элементов библиотеки: вид, сегменты и уровни дерева
 Lists the page templates (built-in and the project's own)	Выводит список шаблонов листов (встроенных и собственных шаблонов проекта)
@@ -858,6 +866,7 @@ Only meters and generic functions declare pairs of connection points the current
 Only schematic, overview and graphics pages keep a grid size	Шаг сетки сохраняют только листы схем, обзорные и графические листы
 Only shows the package, no job is recorded	Только показывает пакет, задание не создаётся
 Only shows what would change	Только показывает, что изменится
+Only the area around the items, in the middle	Только область вокруг элементов, по центру
 Only the items of this kind, e.g. part, symbol or title_block	Только элементы этого вида, например part, symbol или title_block
 Only the items whose number starts with these segments, e.g. 1.10	Только элементы, номер которых начинается с этих сегментов, например, 1.10
 Only the pages of this structure node, e.g. =A1, +L1 or =A1+L1	Только листы этого узла структуры, например =A1, +L1 или =A1+L1
@@ -899,6 +908,7 @@ PLC program of the simulation	Программа ПЛК для симуляци�
 PNG or JPEG file kept in the title block (default: the project logo)	Файл PNG или JPEG, хранящийся в основной надписи (по умолчанию: логотип проекта)
 PNG or JPEG file of the project logo (cover page, title blocks); empty removes it	Файл PNG или JPEG логотипа проекта (титульный лист, основные надписи); пустое значение удаляет его
 PV arrays on roofs are mounted parallel, tilted or east_west	Фотоэлектрические поля на крышах монтируются parallel, tilted или east_west
+Page (in the editor: default the page shown)	Страница (в редакторе: по умолчанию показанная страница)
 Page (svg: required, dxf, dwg: default all pages)	Лист (svg: обязательно, dxf, dwg: по умолчанию все листы)
 Page macro name	Имя макроса листа
 Page macro that generates its schematic	Макрос листа, создающий его схему
@@ -1135,6 +1145,7 @@ Segment {} already exists	Сегмент {} уже существует
 Segments not to use, comma separated	Участки, которые нельзя использовать, через запятую
 Selective up to this short-circuit current in kA (0: not given)	Селективно до этого тока короткого замыкания в kA (0: не указано)
 Selectivity and back-up protection of device pairs from the manufacturers' tables, by part number; adds, replaces or removes an entry	Селективность и резервная защита пар устройств по таблицам производителей, по номеру изделия; добавляет, заменяет или удаляет запись
+Sends symbols, texts, pictures and shapes to the back of the others of their kind	Перемещает символы, тексты, изображения и фигуры на задний план относительно других того же вида
 Separator: semicolon, comma or tab	Разделитель: semicolon, comma или tab
 Sets a setting for the project; the project level wins over user, workstation and company (settings of this computer such as project.reopen_last_project excepted)	Задаёт настройку для проекта; уровень проекта важнее уровней пользователя, рабочего места и компании (кроме настроек этого компьютера, например project.reopen_last_project)
 Sets how cross references are shown (only the given settings) and shows the settings	Задаёт способ отображения перекрёстных ссылок (только указанные настройки) и показывает настройки
@@ -1329,6 +1340,7 @@ The connection points of symbol {} ({}) are not those of a function of part {} (
 The copies would leave the page	Копии вышли бы за пределы листа
 The counters this computer kept for the project, by client number	Счётчики, которые этот компьютер сохранил для проекта, по номерам клиентов
 The counting step must be at least 1	Шаг счёта должен быть не меньше 1
+The cross references (default: shown)	Перекрёстные ссылки (по умолчанию: показаны)
 The cycle time has to be between 1 and 10000 ms	Время цикла должно быть от 1 до 10000 ms
 The devices do not fit onto rail {}	Устройства не помещаются на рейку {}
 The drawing as DXF text	Чертёж как текст DXF
@@ -1382,6 +1394,7 @@ The two arms of a corner, vertical and horizontal, e.g. down left (default: from
 The value must be a number	Значение должно быть числом
 The value of {} must be a text, a number or true/false	Значение {} должно быть текстом, числом или true/false
 The value; empty removes the project's value	Значение; пустое удаляет значение проекта
+The values are texts in the source language: the dictionary translates them and missing_words lists them (text properties only; left out, a redefinition keeps the flag)	Значения — тексты на исходном языке: словарь переводит их, а missing_words выводит их (только текстовые свойства; если не указано, переопределение сохраняет признак)
 The width factor must be from 0.1 to 10	Коэффициент ширины должен быть от 0,1 до 10
 The wire has no length	У соединения нет длины
 The wire that jumps: vertical or horizontal	Провод, который перескакивает: vertical или horizontal
@@ -1405,6 +1418,7 @@ Top edge in mm from the top of the title block area	Верхний край в �
 Top edge in the coordinates of the face it is parallel to, mm	Верхний край в координатах поверхности, которой она параллельна, мм
 Top edge on the face in mm	Верхний край на поверхности в мм
 Top edge on the mounting plate in mm	Верхний край на монтажной панели в мм
+Total weight of the enclosures in kg: their own parts (body, walls, plinth) and the devices, rails, ducts, busbars and accessories mounted in them; parts without a weight and items without a part count as 0 kg and are listed	Общая масса корпусов в кг: их собственные изделия (корпус, стенки, цоколь) и установленные в них устройства, рейки, кабельные каналы, шины и принадлежности; изделия без массы и элементы без изделия учитываются как 0 кг и перечисляются
 Translated line	Переведённая строка
 Turn about the origin in degrees, counter-clockwise	Поворот вокруг начала координат в градусах, против часовой стрелки
 Turn about the vertical in degrees, clockwise on the plan	Поворот вокруг вертикали в градусах, по часовой стрелке на плане
@@ -1428,6 +1442,7 @@ Unknown bus system: {}	Неизвестная шинная система: {}
 Unknown cable: {}	Неизвестный кабель: {}
 Unknown check: {}	Неизвестная проверка: {}
 Unknown class: {}	Неизвестный класс: {}
+Unknown column numbering: {}	Неизвестная нумерация столбцов: {}
 Unknown connection end: {}	Неизвестный конец соединения: {}
 Unknown data type: {}	Неизвестный тип данных: {}
 Unknown direction {}: left, right, up or down	Неизвестное направление {}: left, right, up или down
@@ -1609,6 +1624,7 @@ z of the foot of the rod in the floor plan of the building, mm	z основан�
 {} and {} are needed together	{} и {} требуются вместе
 {} cannot be bayed to itself	{} нельзя пристыковать к самому себе
 {} cannot be mounted on the {}	{} нельзя установить на: {}
+{} cannot be translated: only the values of text properties can	{} нельзя перевести: переводить можно только значения текстовых свойств
 {} cannot take the value of a region: only properties of devices, functions, terminals and PLC points without a format that allow a value per object can	{} не может получать значение области: это могут только свойства устройств, функций, клемм и точек подключения ПЛК без формата, допускающие значение для объекта
 {} exists already: pass merge to make both one identifier	{} уже существует: укажите merge, чтобы объединить оба в один идентификатор
 {} has no enclosure bayed to its right side	К {} справа не пристыкован ни один шкаф

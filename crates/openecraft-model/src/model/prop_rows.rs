@@ -76,6 +76,14 @@ impl PropRows {
         })
     }
 
+    /// The rows of a property with a value this version understands: object, index and value.
+    pub fn of_prop(&self, prop: PropId) -> impl Iterator<Item = (ObjectId, u16, &PropValue)> {
+        self.rows.iter().filter(move |(k, _)| k.1 == prop).filter_map(|(k, c)| match c {
+            Cell::Value(v) => Some((k.0, k.2, v)),
+            Cell::Raw(_) => None,
+        })
+    }
+
     pub fn has_object(&self, object: ObjectId) -> bool {
         self.rows.range(object_range(object)).next().is_some()
     }

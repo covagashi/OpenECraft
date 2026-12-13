@@ -294,6 +294,7 @@ Circuit breaker 3-pole QF (GB)	Johdonsuojakatkaisija, 3-napainen QF (GB)
 Circuit breaker 3-pole QF (GOST)	Johdonsuojakatkaisija, 3-napainen QF (GOST)
 Circuit breaker 3-pole, thermal-magnetic	Johdonsuojakatkaisija, 3-napainen, termis-magneettinen
 Circuit breaker 4-pole	Katkaisija 4-napainen
+Circuit breaker 4-pole, thermal-magnetic	Johdonsuojakatkaisija, 4-napainen, termis-magneettinen
 Circuit breakers, fuses, disconnectors and overload relays	Johdonsuojakatkaisijat, sulakkeet, erottimet ja ylikuormitusreleet
 Circuit diagrams	Piirikaaviot
 Circuits, protective devices, switches and terminals labelled	Virtapiirit, suojalaitteet, kytkimet ja liittimet merkitty
@@ -522,6 +523,8 @@ Disconnector 3-pole DS (JIS)	Erotin, 3-napainen DS (JIS)
 Disconnector 3-pole QS (GB)	Erotin, 3-napainen QS (GB)
 Disconnector 3-pole QS (GOST)	Erotin, 3-napainen QS (GOST)
 Disconnector 3-pole, lockable	Erotin, 3-napainen, lukittava
+Disconnector 4-pole	Erotin, 4-napainen
+Disconnector 4-pole, lockable	Erotin, 4-napainen, lukittava
 Displacement	Kierrostilavuus
 Distribution board	Jakokeskus
 Distribution board (IEC 61439)	Jakokeskus (IEC 61439)
@@ -686,6 +689,7 @@ Filter fan with outlet filter	Suodatintuuletin poistosuodattimella
 Filter rating	Suodatustarkkuus
 Fire barriers and protection against thermal effects	Palokatkot ja suojaus lämpövaikutuksilta
 Firmware version	Laiteohjelmistoversio
+First column of the page (continues over the project or the structure)	Sivun ensimmäinen sarake (jatkuu projektissa tai rakenteessa)
 First end only	Vain ensimmäinen pää
 First floor	2. kerros
 Fitting	Putkiliitin
@@ -993,6 +997,7 @@ LED	LED
 Labeling scheme (default: the scheme selected in the project)	Merkintäskeema (oletus: projektissa valittu skeema)
 Lamp voltage	Lampun jännite
 Languages and dictionary	Kielet ja sanakirja
+Last column of the page	Sivun viimeinen sarake
 Last edited by	Viimeksi muokannut
 Last inspection	Viimeisin tarkastus
 Last revision	Viimeisin revisio
@@ -1073,6 +1078,7 @@ Main switch	Pääkytkin
 Main switch 1-pole	Pääkytkin, 1-napainen
 Main switch 2-pole	Pääkytkin, 2-napainen
 Main switch 3-pole	Pääkytkin 3-napainen
+Main switch 4-pole	Pääkytkin, 4-napainen
 Main switchboard	Pääjakokeskus
 Mains	Verkko
 Mains and delta contactor	Verkko- ja kolmiokontaktori
@@ -1302,6 +1308,7 @@ Nothing required	Ei vaadittu
 Number of NC contacts	Avautuvien koskettimien määrä
 Number of NO contacts	Sulkeutuvien koskettimien määrä
 Number of changeover contacts	Vaihtokoskettimien määrä
+Number of columns of the plot frame	Piirustuskehyksen sarakkeiden määrä
 Number of cores	Johdinten määrä
 Number of devices	Laitteiden määrä
 Number of functions	Toimintojen määrä
@@ -1310,6 +1317,7 @@ Number of pages	Sivujen määrä
 Number of parts	Osien määrä
 Number of phases	Vaiheiden määrä
 Number of poles	Napaluku
+Number of rows of the plot frame	Piirustuskehyksen rivien määrä
 Number of sheets	Arkkien määrä
 Number of switch positions	Kytkinasentojen määrä
 Number of symbols	Symbolien määrä
@@ -1364,6 +1372,8 @@ Outputs to	Lähdöt kohteeseen
 Outside	Ulkopuolella
 Outside of wall {}	Seinän {} ulkopuoli
 Outside wall	Ulkoseinä
+Over the project	Koko projektissa
+Over the structure: {}	Rakenteen mukaan: {}
 Overcast sky	Pilvinen taivas
 Overload aux contact NC	Ylikuormituksen apukosketin avautuva
 Overload auxiliary contact	Ylikuormareleen apukosketin
@@ -1455,6 +1465,8 @@ Panel layout in 3D (glTF)	Kaappiasennus 3D-muodossa (glTF)
 Panel layout in 3D for FreeCAD (macro)	Kaappiasennus 3D-muodossa FreeCADille (makro)
 Panel layout settings	Kaappiasennuksen asetukset
 Panel legend	Kaapin selite
+Paper format of the plot frame	Piirustuskehyksen paperikoko
+Paper format, orientation and size of the plot frame	Piirustuskehyksen paperikoko, suunta ja mitat
 Paper size	Paperikoko
 Parallel to the roof on roof hooks	Katon suuntaisesti kattokoukuilla
 Parking garage	Pysäköintihalli
@@ -1505,6 +1517,7 @@ Plant structure after IEC 81346 (functions and locations), page sections, single
 Plastic	Muovi
 Plastic enclosure	Muovikotelo
 Plate {}	Levy {}
+Plot frame of the page	Sivun piirustuskehys
 Plot frame {} comes from standard {}, further down the list than {}	Piirustuskehys {} tulee standardista {}, listassa alempana kuin {}
 Plug connectors with their parts: a sensor on M12 and a valve on M8, a fan and its thermostat on GX16 and GX12 aviation connectors, a buzzer on a D-sub 9 and an operator panel on a ribbon cable between two IDC sockets; the plugs window shows the pin-out of each plug on its mating faces with the wire and core colours.	Liittimet osineen: anturi M12-liittimessä ja venttiili M8-liittimessä, tuuletin ja sen termostaatti GX16- ja GX12-liittimissä, summeri D-sub 9 -liittimessä ja ohjauspaneeli lattakaapelissa kahden IDC-liittimen välissä; liitinikkuna näyttää kunkin liittimen nastajärjestyksen liitinpinnoilla johtimien väreineen.
 Plug data of {} without pins	Pistoliittimen {} tiedot ilman nastoja
@@ -1721,6 +1734,10 @@ Report form	Raporttilomake
 Report kind	Raportin laji
 Report pages	Raporttisivut
 Report {} is not available: the plugin that provides it is not loaded	Raportti {} ei ole käytettävissä: sen tarjoavaa laajennusta ei ole ladattu
+Residual current circuit breaker 1-pole + N (RCBO)	Vikavirtasuojakatkaisija, 1-napainen + N (RCBO)
+Residual current circuit breaker 2-pole (RCBO)	Vikavirtasuojakatkaisija, 2-napainen (RCBO)
+Residual current circuit breaker 3-pole + N (RCBO)	Vikavirtasuojakatkaisija, 3-napainen + N (RCBO)
+Residual current circuit breaker 4-pole (RCBO)	Vikavirtasuojakatkaisija, 4-napainen (RCBO)
 Residual current device	Vikavirtasuojakytkin
 Residual current device 1-pole	Vikavirtasuoja, 1-napainen
 Residual current device 2-pole	Vikavirtasuoja, 2-napainen
@@ -1956,6 +1973,7 @@ Star	Tähti
 Star contactor	Tähtikontaktori
 Star time	Tähtikytkennän aika
 Start / stop circuit with a relay: coil and contacts form one device with cross references and contact image, terminal strip, wire numbers, terminal diagram and connection list.	Käynnistys- / pysäytyspiiri releellä: kela ja koskettimet muodostavat yhden laitteen ristiviittauksineen ja kosketinkuvineen, riviliitin, johdinnumerot, riviliitinkaavio ja kytkentäluettelo.
+Start again on every page	Aloita alusta jokaisella sivulla
 Start date	Aloituspäivä
 Starting current ratio	Käynnistysvirtasuhde
 Starting torque	Käynnistysmomentti
@@ -2027,10 +2045,16 @@ Switch, 1-pole (installation)	Kytkin, 1-napainen (asennus)
 Switch-disconnector (single-line)	Kuormanerotin (yksinapainen)
 Switch-disconnector 1-pole	Kuormanerotin, 1-napainen
 Switch-disconnector 1-pole, automatic tripping	Kuormanerotin, 1-napainen, automaattinen laukaisu
+Switch-disconnector 1-pole, rotary operated	Kuormanerotin, 1-napainen, kiertokäyttöinen
 Switch-disconnector 2-pole	Kuormanerotin, 2-napainen
 Switch-disconnector 2-pole, automatic tripping	Kuormanerotin, 2-napainen, automaattinen laukaisu
+Switch-disconnector 2-pole, rotary operated	Kuormanerotin, 2-napainen, kiertokäyttöinen
 Switch-disconnector 3-pole	Kuormanerotin, 3-napainen
 Switch-disconnector 3-pole, automatic tripping	Kuormanerotin, 3-napainen, automaattinen laukaisu
+Switch-disconnector 3-pole, rotary operated	Kuormanerotin, 3-napainen, kiertokäyttöinen
+Switch-disconnector 4-pole	Kuormanerotin, 4-napainen
+Switch-disconnector 4-pole, automatic tripping	Kuormanerotin, 4-napainen, automaattinen laukaisu
+Switch-disconnector 4-pole, rotary operated	Kuormanerotin, 4-napainen, kiertokäyttöinen
 Switches / Sensors	Kytkimet / anturit
 Switches, pushbuttons	Kytkimet, painikkeet
 Switching frequency	Kytkentätaajuus
@@ -2263,7 +2287,6 @@ Tonne	Tonni
 Total length (m)	Kokonaispituus (m)
 Total length (mm)	Kokonaispituus (mm)
 Total price	Kokonaishinta
-Total weight	Kokonaispaino
 Touch sensor, 2-wire	Kosketusanturi, 2-johtiminen
 Touch sensor, 3-wire	Kosketusanturi, 3-johtiminen
 Trade	Ala

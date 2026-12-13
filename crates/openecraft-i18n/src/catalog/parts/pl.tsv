@@ -14,6 +14,8 @@ A project names who changed it last.	Projekt wskazuje, kto zmienił go jako osta
 A role is a set of rights. Grants give a user or a group a role on projects (* and ? as wildcards, * for all); a deny grant takes the rights of the role away, whatever other grants give.	Rola to zestaw praw. Przydziały nadają użytkownikowi lub grupie rolę dla projektów (* i ? jako symbole wieloznaczne, * dla wszystkich); przydział odmowy odbiera prawa roli niezależnie od innych przydziałów.
 A role is a set of rights. Grants give a user or a group a role on the parts of a manufacturer (* and ? as wildcards, * for all); a deny grant takes the rights of the role away, whatever other grants give.	Rola to zestaw praw. Przydziały nadają użytkownikowi lub grupie rolę dla artykułów producenta (* i ? jako symbole wieloznaczne, * dla wszystkich); przydział odmowy odbiera prawa roli niezależnie od innych przydziałów.
 A user name must not be empty or contain blanks	Nazwa użytkownika nie może być pusta ani zawierać spacji
+A workspace named {} exists already	Obszar roboczy o nazwie {} już istnieje
+A workspace needs a name	Obszar roboczy musi mieć nazwę
 Accept any certificate (test installations only)	Akceptuj każdy certyfikat (tylko instalacje testowe)
 Access rights	Prawa dostępu
 Access settings saved	Zapisano ustawienia dostępu
@@ -308,6 +310,7 @@ No 2D front view: a plain rectangle is drawn	Brak widoku 2D z przodu: rysowany j
 No 3D model: a box of the mounting dimensions is drawn	Brak modelu 3D: rysowany jest prostopadłościan o wymiarach montażowych
 No devices found	Nie znaleziono urządzeń
 No ended sessions	Brak zakończonych sesji
+No file for the system dictionary: set {}	Brak pliku słownika systemowego: ustaw {}
 No grants: the rights by manufacturer apply	Brak przydziałów: obowiązują prawa według producenta
 No grants: the roles of the users apply	Brak przydziałów: obowiązują role użytkowników
 No grants: users have the rights of their role	Brak przydziałów: użytkownicy mają prawa swojej roli
@@ -319,6 +322,7 @@ No users	Brak użytkowników
 Nobody works on a project	Nikt nie pracuje nad żadnym projektem
 Non-return valves	Zawory zwrotne
 None (only grants)	Brak (tylko przydziały)
+Not a workspace file: {}	To nie jest plik obszarów roboczych: {}
 Not mounted	Niezamontowane
 Not saved	Nie zapisano
 Nothing to save	Nic do zapisania
@@ -601,7 +605,9 @@ Transmitter	Przetwornik pomiarowy
 Transporter	Transporter
 Undefined	Niezdefiniowane
 Under the part (base)	Pod artykułem (podstawa)
+Unknown conflict rule: {} (refuse or rename)	Nieznana reguła konfliktu: {} (refuse lub rename)
 Unknown format	Nieznany format
+Unknown workspace template: {} ({})	Nieznany szablon obszaru roboczego: {} ({})
 Uploading {} to Vault ({} %)…	Przekazywanie {} do Vault ({} %)…
 Uploading {} to Vault…	Przekazywanie {} do Vault…
 User account	Konto użytkownika

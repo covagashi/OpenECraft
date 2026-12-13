@@ -712,3 +712,47 @@ fn pages_pasted_into_a_project_of_another_folder_rebase_their_reference_drawings
     assert_ne!(path, "plans/floor.dxf");
     assert!(path.replace('\\', "/").ends_with("a/plans/floor.dxf"), "{path}");
 }
+
+#[test]
+fn ctrl_tab_switches_the_tabs_of_the_dialog_in_front_before_the_page_tabs() {
+    let ctx = egui::Context::default();
+    let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
+    app.closed = false;
+    app.settings.open();
+    let ctrl_tab = |shift: bool| egui::Event::Key {
+        key: Key::Tab,
+        physical_key: None,
+        pressed: true,
+        repeat: false,
+        modifiers: if shift { egui::Modifiers::CTRL | egui::Modifiers::COMMAND | egui::Modifiers::SHIFT } else { egui::Modifiers::CTRL | egui::Modifiers::COMMAND },
+    };
+    let frame = |app: &mut App, events: Vec<egui::Event>| -> bool {
+        let raw = egui::RawInput { events, ..Default::default() };
+        let mut left = false;
+        ctx.run_ui(raw, |ui| {
+            app.command_keys(ui.ctx());
+            left = ui.input(|i| i.events.iter().any(|e| openecraft_ui::tabs::ctrl_tab(e).is_some()));
+            app.settings_window(ui.ctx());
+        })
+        .textures_delta
+        .clear();
+        left
+    };
+    frame(&mut app, vec![]);
+    let first = app.settings.node;
+    assert!(!frame(&mut app, vec![ctrl_tab(false)]), "taken from Next page tab");
+    assert_ne!(app.settings.node, first);
+    frame(&mut app, vec![ctrl_tab(true)]);
+    assert_eq!(app.settings.node, first, "Ctrl+Shift+Tab goes back");
+    // The docked Properties pane worked in, with no dialog open, takes it too.
+    app.settings.open = false;
+    frame(&mut app, vec![]);
+    frame(&mut app, vec![]);
+    app.active_pane = Some(Pane::Properties);
+    assert_eq!(app.tabbed_front(), Some(Tabbed::Properties));
+    app.dialogs.top = Some(dialog::dialog_id("format"));
+    assert_eq!(app.tabbed_front(), Some(Tabbed::Format), "the dialog on top before the pane");
+    app.active_pane = Some(Pane::Navigator(LeftTab::Pages));
+    app.dialogs.top = None;
+    assert_eq!(app.tabbed_front(), None, "Ctrl+Tab stays with the page tabs");
+}

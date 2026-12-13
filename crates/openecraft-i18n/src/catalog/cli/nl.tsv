@@ -1,6 +1,7 @@
 # English<TAB>Nederlands – the command line and MCP server (texts without a line are shown in English). Sorted by the English text: cargo run -p openecraft-i18n --example tidy
 (MCP server only)	(alleen MCP-server)
 A merge, rebase or cherry-pick is under way: abort it first (git merge --abort, git rebase --abort or git cherry-pick --abort), then run resolve_client_clash	Er is een merge, rebase of cherry-pick bezig: breek die eerst af (git merge --abort, git rebase --abort of git cherry-pick --abort) en voer dan resolve_client_clash uit
+A name in use: refuse (default, nothing is imported) or rename (the next free name, Name (2))	Een bezette naam: refuse (standaard, er wordt niets geïmporteerd) of rename (de volgende vrije naam, Naam (2))
 A name is given to the copy of one project only	Een naam wordt alleen aan de kopie van één project gegeven
 A save of the project was stopped: the next open finishes it, check the files after that	Een opslag van het project is afgebroken: de volgende keer openen maakt hem af, controleer de bestanden daarna
 A squash merge, a revert or files not merged yet are under way: undo it first (git reset --merge, or git revert --abort), then run resolve_client_clash	Er is een squash-merge, een revert of nog niet gemergede bestanden bezig: maak dat eerst ongedaan (git reset --merge of git revert --abort) en voer dan resolve_client_clash uit
@@ -9,6 +10,7 @@ Access token for changes	Toegangstoken voor wijzigingen
 Access token of a Vault session or an Autodesk account instead of user and password	Toegangstoken van een Vault-sessie of een Autodesk-account in plaats van gebruiker en wachtwoord
 Address of the Vault server, e.g. https://vault.example.com	Adres van de Vault-server, bijv. https://vault.example.com
 Adds the definitions and schemes of a property library file to the project	Voegt de definities en schema's van een eigenschappenbibliotheekbestand toe aan het project
+Adds the workspaces of another workspace file to a workspace file (created if missing)	Voegt de werkruimten van een ander werkruimtebestand toe aan een werkruimtebestand (aangemaakt als het ontbreekt)
 Agree that a project of an older file format is written over in the current one; the original is kept beside it	Ermee instemmen dat een project van een ouder bestandsformaat in het huidige wordt overschreven; het origineel blijft ernaast bewaard
 Agree to write over a project of an older file format at path; the original is kept beside it	Ermee instemmen dat een project van een ouder bestandsformaat op path wordt overschreven; het origineel blijft ernaast bewaard
 All project files of a folder	Alle projectbestanden van een map
@@ -24,6 +26,7 @@ Archive file (.oecz)	Archiefbestand (.oecz)
 Author of comments without one (default: the user name)	Auteur van opmerkingen zonder auteur (standaard: de gebruikersnaam)
 AutomationML file	AutomationML-bestand
 Before a merge of a project folder or split project in git, after git fetch or after a pull that stopped on the client file and was aborted: when the other side took the client number of this working copy too (two copies that took it before either pushed), this copy takes a new number and renumbers its objects that were not pushed (that the merge base with the revision given does not have: objects pushed only to another branch are renumbered too), with every reference to them; commit the changed files, then merge (git pull --no-rebase: a rebase replays the commits from before the renumbering)	Vóór een merge van een projectmap of gesplitst project in git, na git fetch of na een pull die op het clientbestand stopte en werd afgebroken: als de andere kant het clientnummer van deze werkkopie ook nam (twee kopieën die het namen voordat een van beide pushte), neemt deze kopie een nieuw nummer en hernummert haar niet-gepushte objecten (die de mergebasis met de opgegeven revisie niet heeft: objecten die alleen naar een andere branch zijn gepusht, worden ook hernummerd), met alle verwijzingen ernaar; commit de gewijzigde bestanden en merge dan (git pull --no-rebase: een rebase speelt de commits van vóór de hernummering opnieuw af)
+Built-in workspace: schematic, panel, wiring, mounting, review, preplanning, simulation or lighting	Ingebouwde werkruimte: schematic, panel, wiring, mounting, review, preplanning, simulation of lighting
 CSV content instead of a file	CSV-inhoud in plaats van een bestand
 CSV file	CSV-bestand
 CSV or Excel file	CSV- of Excel-bestand
@@ -46,6 +49,7 @@ Connector export instead: erp, pdm, plm, ecad, mcad, procurement, wiring_machine
 Connects to Autodesk Vault (Vault Data API, Vault Professional 2025.2 or newer): signs in with a Vault account or uses an access token, and shows the connection	Maakt verbinding met Autodesk Vault (Vault Data API, Vault Professional 2025.2 of nieuwer): meldt zich aan met een Vault-account of gebruikt een toegangstoken, en toont de verbinding
 Convert the archive with convert_project first	Converteer het archief eerst met convert_project
 Converts a project to the current file format, or to another way of storing it: project file, split project (a folder for version control) or archive	Converteert een project naar de huidige bestandsindeling of naar een andere opslagvorm: projectbestand, gesplitst project (een map voor versiebeheer) of archief
+Copies a workspace of a workspace file under a new name	Kopieert een werkruimte van een werkruimtebestand onder een nieuwe naam
 Copies pages of another project file into this project with new ids, drawn in this project's standard: symbols, parts, plot frames, title blocks, report schemes and layers of the same name stay this project's; only those it lacks are copied. Pages of the panel layout and of buildings chosen by structure are skipped	Kopieert pagina's van een ander projectbestand met nieuwe ID's naar dit project, getekend volgens de norm van dit project: symbolen, artikelen, plotkaders, titelblokken, rapportschema's en lagen met dezelfde naam blijven die van dit project; alleen ontbrekende worden gekopieerd. Op structuur gekozen pagina's van de kastlay-out en van gebouwen worden overgeslagen
 Copies projects into a folder, the whole project or a part of it (scope); without files the open project is copied	Kopieert projecten naar een map, het volledige project of een deel ervan (scope); zonder files wordt het geopende project gekopieerd
 Creates a new project (optionally the demo project) and saves it if a path is given	Maakt een nieuw project (optioneel het demoproject) en slaat het op als een pad is opgegeven
@@ -66,6 +70,9 @@ Deletes a part from the parts server	Verwijdert een artikel van de artikelserver
 Deletes a template of the user from the templates folder (a bundled one of the same name comes back)	Verwijdert een sjabloon van de gebruiker uit de sjablonenmap (een meegeleverde met dezelfde naam komt terug)
 Deletes a user of the parts server (administrators only)	Verwijdert een gebruiker van de artikelserver (alleen beheerders)
 Descending order	Aflopende volgorde
+Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dictionary.csv in the data folder)	Woordenboekbestand in plaats van dat van het systeemwoordenboek (OPENECRAFT_DICTIONARY of dictionary.csv in de gegevensmap)
+Description (default: the one the workspace has)	Beschrijving (standaard: die van de werkruimte)
+Description of the copy (default: the one of the workspace)	Beschrijving van de kopie (standaard: die van de werkruimte)
 Discard unsaved changes of the open project	Niet-opgeslagen wijzigingen van het geopende project negeren
 Downloads a file of a part from the parts server	Downloadt een bestand van een artikel van de artikelserver
 Downloads a file version from the vault	Downloadt een bestandsversie uit de vault
@@ -112,6 +119,7 @@ Gives a part of the project the light distribution of its manufacturer from an E
 Gives a user or group a role on a manufacturer (scope) of the parts server, with deny takes its rights away, with revoke removes grants (administrators only)	Geeft een gebruiker of groep een rol voor een fabrikant (bereik) van de artikelserver, ontneemt met deny de rechten ervan, verwijdert met revoke toekenningen (alleen beheerders)
 Gives the plot the year of weather of a weather file (EPW) for the daylight of the rooms over a year (calculate_daylight_year); gives the daylight of the plot as set_weather does	Geeft het perceel het weerjaar van een weerbestand (EPW) voor het daglicht van de ruimtes over een jaar (calculate_daylight_year); geeft het daglicht van het perceel zoals set_weather dat doet
 Groups to generate, wildcards allowed (-X*, -W1); empty: all	Te genereren groepen, jokertekens toegestaan (-X*, -W1); leeg: alle
+Hands a workspace of a workspace file to the editor of this computer, which opens it at its next start and keeps it as a saved workspace	Geeft een werkruimte van een werkruimtebestand aan de editor van deze computer, die haar bij de volgende start opent en als opgeslagen werkruimte bewaart
 History entries kept per part (default: the setting of the server)	Geschiedenisitems die per artikel worden bewaard (standaard: de instelling van de server)
 Id of a file (file_id of vault_browse) that gets a new version	ID van een bestand (file_id van vault_browse) dat een nieuwe versie krijgt
 Id of the file version (version_id of vault_browse)	ID van de bestandsversie (version_id van vault_browse)
@@ -144,6 +152,7 @@ Lists the macros of a macro library file with their item number, kind, variants 
 Lists the project templates (the bundled ones and those of the templates folder: --templates / OPENECRAFT_TEMPLATES) with their parameters, formulas and the pages a condition leaves out	Toont de projectsjablonen (de meegeleverde en die van de sjablonenmap: --templates / OPENECRAFT_TEMPLATES) met hun parameters, formules en de pagina's die een voorwaarde weglaat
 Lists the schemes of letter codes for device tags (IEC 81346-2 and those of plugins) and the one of the project; with scheme, chooses the one new devices get and the check compares the tags with	Toont de schema's van lettercodes voor apparaataanduidingen (IEC 81346-2 en die van plug-ins) en dat van het project; met scheme kiest het het schema dat nieuwe apparaten krijgen en waarmee de controle de aanduidingen vergelijkt
 Lists the users of the parts server (administrators only)	Toont de gebruikers van de artikelserver (alleen beheerders)
+Lists the workspaces of a workspace file with their built-in workspace and description	Toont de werkruimten van een werkruimtebestand met hun ingebouwde werkruimte en beschrijving
 Loaded plugins (built-in and from the plugin folders of --plugins / OPENECRAFT_PLUGINS) with their commands, checks, reports and exports; enables or disables one for this session	Geladen plugins (ingebouwd en uit de pluginmappen van --plugins / OPENECRAFT_PLUGINS) met hun opdrachten, controles, rapporten en exports; schakelt er een in of uit voor deze sessie
 Local file to put into the vault	Lokaal bestand dat in de vault wordt geplaatst
 Local groups of the user, separated by commas	Lokale groepen van de gebruiker, gescheiden door komma's
@@ -163,6 +172,8 @@ Name of the importer (default: chosen by the extension)	Naam van de importeerder
 Name of the knowledge vault (default Vault)	Naam van de knowledge vault (standaard Vault)
 Name of the scheme to choose; none = the letters of the symbols, unchecked	Naam van het te kiezen schema; none = de letters van de symbolen, ongecontroleerd
 Name of the template (default: its template name, otherwise the project name)	Naam van de sjabloon (standaard: de sjabloonnaam, anders de projectnaam)
+Name of the workspace	Naam van de werkruimte
+Names of the workspaces, separated by commas (default: all)	Namen van de werkruimten, gescheiden door komma's (standaard: alle)
 New accounts wait for the approval of an administrator (true) or sign in at once (false)	Nieuwe accounts wachten op goedkeuring door een beheerder (true) of melden zich meteen aan (false)
 New file name (save as)	Nieuwe bestandsnaam (opslaan als)
 New pages for every value of the group column (default true)	Nieuwe pagina's voor elke waarde van de groeperingskolom (standaard true)
@@ -208,6 +219,7 @@ Parameters of the importer as name=value, separated by commas, e.g. fit=true	Par
 Part number to add	Toe te voegen artikelnummer
 Part number to remove	Te verwijderen artikelnummer
 Part {} has no version {}	Artikel {} heeft geen versie {}
+Pass either steps or a script	Geef steps of een script op
 Pass files or a folder	Geef bestanden of een map op
 Password (needed for new users; empty keeps the current one)	Wachtwoord (vereist voor nieuwe gebruikers; leeg behoudt het huidige)
 Password of the Vault user	Wachtwoord van de Vault-gebruiker
@@ -235,12 +247,14 @@ Reader, Manufacturer, Editor or Admin	Reader, Manufacturer, Editor of Admin
 Reads a file of another system (CSV, JSON, a KiCad netlist or a FreeCAD document) with a connector and lists the changes; with apply they are taken over (conflicts only with overwrite)	Leest een bestand van een ander systeem (CSV, JSON, een KiCad-netlijst of een FreeCAD-document) met een connector en toont de wijzigingen; met apply worden ze overgenomen (conflicten alleen met overwrite)
 Reads the linked files of reference drawings again: their drawing is replaced, the placement and the layers switched stay	Leest de gekoppelde bestanden van referentietekeningen opnieuw in: hun tekening wordt vervangen, plaatsing en geschakelde lagen blijven behouden
 Reads the project files and archives of a folder (and its subfolders) into the project database	Leest de projectbestanden en archieven van een map (en de submappen) in de projectdatabase in
+Reads translations from CSV into the system dictionary that all projects share: first column the source line, one column per language code, separated by semicolons or tabs	Leest vertalingen uit CSV in het systeemwoordenboek dat alle projecten delen: eerste kolom de bronregel, één kolom per taalcode, gescheiden door puntkomma's of tabs
 Reads translations from CSV: first column the source line, one column per language code	Leest vertalingen uit CSV: eerste kolom de bronregel, één kolom per taalcode
 Reference drawing: its id, or its name if no other has it (default: all)	Referentietekening: zijn id, of zijn naam als geen andere die heeft (standaard: alle)
 Remove history entries older than this many days; the newest entry of a part stays (default: the setting of the server)	Geschiedenisitems ouder dan zoveel dagen verwijderen; het nieuwste item van een artikel blijft (standaard: de instelling van de server)
 Remove the grants of the user or group (only of this role and scope, if given)	De toekenningen van de gebruiker of groep verwijderen (alleen van deze rol en dit bereik, indien opgegeven)
 Removes a file from a part on the parts server	Verwijdert een bestand van een artikel op de artikelserver
 Removes a macro, or one of its further variants, from a macro library file	Verwijdert een macro, of een van zijn verdere varianten, uit een macrobibliotheekbestand
+Removes a workspace from a workspace file	Verwijdert een werkruimte uit een werkruimtebestand
 Removes the sign-in with Cloudflare Access saved for the parts server	Verwijdert de voor de artikelserver opgeslagen aanmelding met Cloudflare Access
 Replace a template of the same name	Een sjabloon met dezelfde naam vervangen
 Replace the file at path if it exists	Het bestand op path vervangen als het bestaat
@@ -257,6 +271,7 @@ Rights separated by commas: read, edit_parts, delete_parts, edit_catalogs, admin
 Role name	Rolnaam
 Role of requests without sign-in; none: sign-in needed for reading	Rol van aanvragen zonder aanmelding; none: aanmelden vereist om te lezen
 Role: reader, manufacturer, editor, admin or a defined role	Rol: reader, manufacturer, editor, admin of een gedefinieerde rol
+Saves a workspace in a workspace file (created if missing): a new one, or one of the file overwritten, in the arrangement of a built-in workspace as its template	Slaat een werkruimte op in een werkruimtebestand (aangemaakt als het ontbreekt): een nieuwe, of een van het bestand overschreven, in de indeling van een ingebouwde werkruimte als sjabloon
 Saves items of a page (window macro) or the whole page (page macro) with the project data they use as a macro or a variant of one in a macro library file	Slaat elementen van een pagina (venstermacro) of de hele pagina (paginamacro) met de projectgegevens die ze gebruiken op als macro of als variant van een macro in een macrobibliotheekbestand
 Saves the project as a template in the templates folder, with its parameters, formulas and page conditions; a template of the user with the name of a bundled one takes its place	Slaat het project op als sjabloon in de sjablonenmap, met de parameters, formules en paginavoorwaarden; een sjabloon van de gebruiker met de naam van een meegeleverde neemt de plaats daarvan in
 Saves the project to its file or to a new path	Slaat het project op in zijn bestand of op een nieuw pad
@@ -273,6 +288,7 @@ Shows the changes of a part on the parts server, or the part as of one change	To
 Shows the favorites of the signed in user, optionally adding or removing a part	Toont de favorieten van de aangemelde gebruiker en voegt optioneel een artikel toe of verwijdert het
 Shows the manifest of a project archive	Toont het manifest van een projectarchief
 Shows the roles, grants and directories of the parts server, optionally setting the role of anonymous requests (administrators only)	Toont de rollen, toekenningen en directoryservices van de artikelserver en stelt optioneel de rol van anonieme aanvragen in (alleen beheerders)
+Shows the system dictionary that all projects share: its file, number of entries and languages	Toont het systeemwoordenboek dat alle projecten delen: het bestand, het aantal items en de talen
 Shows whether users may register themselves on the parts server (as readers), optionally opening or closing the registration (administrators only)	Toont of gebruikers zich zelf op de artikelserver mogen registreren (als lezer) en opent of sluit desgewenst de registratie (alleen beheerders)
 Sign in in the web browser: {}	Meld u aan in de webbrowser: {}
 Signs in to the parts server behind Cloudflare Access in the web browser (managed OAuth) and saves the sign-in for this Windows user; OpenECraft, the command line and MCP use it	Meldt aan bij de artikelserver achter Cloudflare Access in de webbrowser (managed OAuth) en slaat de aanmelding op voor deze Windows-gebruiker; OpenECraft, de opdrachtregel en MCP gebruiken haar
@@ -281,6 +297,7 @@ Start from a project template (list_project_templates: the bundled ones such as 
 Start from a project template: a built-in one (Machine, Distribution board (IEC 61439), Empty (IEC 60204-1)) or a project file	Beginnen met een projectsjabloon: een ingebouwde (Machine, Distribution board (IEC 61439), Empty (IEC 60204-1)) of een projectbestand
 Start from an example project (names: list_examples)	Beginnen met een voorbeeldproject (namen: list_examples)
 Start from the demo project	Beginnen met het demoproject
+Step {}: unknown command {}	Stap {}: onbekende opdracht {}
 Stores a file (datasheet, image, model, macro …) with a part on the parts server	Slaat een bestand (gegevensblad, afbeelding, model, macro …) op bij een artikel op de artikelserver
 Stores the project's own title blocks, report schemes and plot frames as the company's form library on the parts server (editors)	Slaat de eigen titelblokken, rapportschema's en plotkaders van het project op als formulierbibliotheek van het bedrijf op de onderdelenserver (bewerkers)
 Subproject file (.oec)	Deelprojectbestand (.oec)
@@ -331,6 +348,8 @@ What to write: oec (project file), oecp (split project in a folder of its own) o
 What to write: oec (project file), oecproj (project folder in a folder of its own), oecp (split project in a folder of its own) or oecz (archive); default: by the extension of the output	Wat er wordt geschreven: oec (projectbestand), oecproj (projectmap in een eigen map), oecp (gesplitst project in een eigen map) of oecz (archief); standaard: volgens de extensie van de uitvoer
 Who creates the project (Created by)	Wie het project maakt (Gemaakt door)
 Works out the values of a project template for the given parameters (rated current, setting ranges, parts) without starting a project	Berekent de waarden van een projectsjabloon voor de opgegeven parameters (nominale stroom, instelbereiken, artikelen) zonder een project te starten
+Workspace file (JSON, exported by the editor)	Werkruimtebestand (JSON, geëxporteerd door de editor)
+Workspace file to take the workspaces of	Werkruimtebestand waarvan de werkruimten worden overgenomen
 Writes nothing: lists the files that are not in the canonical form and fails if there are any	Schrijft niets: somt de bestanden op die niet in de canonieke vorm zijn en mislukt als er zijn
 Writes the check scheme of the project (checks switched off, message levels) to a file	Schrijft het controleschema van het project (uitgeschakelde controles, meldingsniveaus) naar een bestand
 Writes the embedded file of a document page	Schrijft het ingesloten bestand van een documentpagina
@@ -339,12 +358,14 @@ Writes the project into an archive (.oecz: project, manifest, embedded files, op
 Writes the project's property definitions, function definitions and schemes as a library file	Schrijft de eigenschapsdefinities, functiedefinities en schema's van het project naar een bibliotheekbestand
 Writes the settings of the project (wire numbering, potentials, wire defaults and colours, marking, hose defaults, cross references, check scheme) to a file	Schrijft de instellingen van het project (draadnummering, potentialen, standaardwaarden en kleuren van draden, markering, standaardwaarden voor slangen, kruisverwijzingen, controleschema) naar een bestand
 Writes the structure management (aspects, identifiers, codes of the page aspects, page tree, work areas) as a template file	Schrijft het structuurbeheer (aspecten, aanduidingen, codes van de pagina-aspecten, paginaboom, werkgebieden) als sjabloonbestand
+Writes workspaces of a workspace file to another workspace file	Schrijft werkruimten van een werkruimtebestand naar een ander werkruimtebestand
 csv (default) or eplan_xml	csv (standaard) of eplan_xml
 erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad or freecad	erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad of freecad
 erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad, freecad or exchange	erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad, freecad of exchange
 git {} failed: {}	git {} mislukt: {}
 mcp --attach needs the address and the token of the editor (AI assistant settings): --attach <url> --token <token> or OPENECRAFT_EDITOR_URL and OPENECRAFT_EDITOR_TOKEN	mcp --attach heeft het adres en het token van de editor nodig (instellingen van de AI-assistent): --attach <url> --token <token> of OPENECRAFT_EDITOR_URL en OPENECRAFT_EDITOR_TOKEN
 on page {}	op pagina {}
+on_error is stop or continue, not {}	on_error is stop of continue, niet {}
 openecraft-cli mcp --attach <url> --token <token>\n\nPasses the messages on to the MCP server of the running editor (address and token in its AI assistant settings, also OPENECRAFT_EDITOR_URL and OPENECRAFT_EDITOR_TOKEN): the agent works on the project open in the editor.\n	openecraft-cli mcp --attach <url> --token <token>\n\nGeeft de berichten door aan de MCP-server van de draaiende editor (adres en token in de instellingen van zijn AI-assistent, ook OPENECRAFT_EDITOR_URL en OPENECRAFT_EDITOR_TOKEN): de agent werkt aan het in de editor geopende project.\n
 openecraft-cli version\n\nShows the version of the command line (also --version or -V)\n	openecraft-cli version\n\nToont de versie van de opdrachtregel (ook --version of -V)\n
 section {}	sectie {}
@@ -360,6 +381,7 @@ wire {} on page {}	draad {} op pagina {}
 {} is no file of a project folder or split project	{} is geen bestand van een projectmap of gesplitst project
 {} is no project folder or split project	{} is geen projectmap en geen gesplitst project
 {} is not a device of the circuit	{} is geen apparaat van de schakeling
+{} of {} projects failed	{} van {} projecten mislukt
 {} on page {}	{} op pagina {}
 {} was written by an older version: open it with the editor or the command line and save it once, then check its files	{} is geschreven door een oudere versie: open het met de editor of de opdrachtregel, sla het één keer op en controleer daarna de bestanden
 {} was written by an older version: open it with the editor or the command line and save it once, then run fmt	{} is geschreven door een oudere versie: open het met de editor of de opdrachtregel en sla het eenmaal op, voer daarna fmt uit

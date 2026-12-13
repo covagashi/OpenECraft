@@ -14,6 +14,8 @@ A project names who changed it last.	Et projekt angiver, hvem der sidst har ænd
 A role is a set of rights. Grants give a user or a group a role on projects (* and ? as wildcards, * for all); a deny grant takes the rights of the role away, whatever other grants give.	En rolle er et sæt rettigheder. Tildelinger giver en bruger eller gruppe en rolle for projekter (* og ? som jokertegn, * for alle); en afvisende tildeling fjerner rollens rettigheder, uanset hvad andre tildelinger giver.
 A role is a set of rights. Grants give a user or a group a role on the parts of a manufacturer (* and ? as wildcards, * for all); a deny grant takes the rights of the role away, whatever other grants give.	En rolle er et sæt rettigheder. Tildelinger giver en bruger eller gruppe en rolle for en producents artikler (* og ? som jokertegn, * for alle); en afvisende tildeling fjerner rollens rettigheder, uanset hvad andre tildelinger giver.
 A user name must not be empty or contain blanks	Et brugernavn må ikke være tomt eller indeholde mellemrum
+A workspace named {} exists already	Der findes allerede et arbejdsområde med navnet {}
+A workspace needs a name	Et arbejdsområde skal have et navn
 Accept any certificate (test installations only)	Accepter ethvert certifikat (kun testinstallationer)
 Access rights	Adgangsrettigheder
 Access settings saved	Adgangsindstillingerne er gemt
@@ -308,6 +310,7 @@ No 2D front view: a plain rectangle is drawn	Ingen 2D-frontvisning: der tegnes e
 No 3D model: a box of the mounting dimensions is drawn	Ingen 3D-model: der tegnes en kasse med monteringsdimensionerne
 No devices found	Ingen enheder fundet
 No ended sessions	Ingen afsluttede sessioner
+No file for the system dictionary: set {}	Ingen fil til systemordbogen: angiv {}
 No grants: the rights by manufacturer apply	Ingen tildelinger: rettighederne pr. producent gælder
 No grants: the roles of the users apply	Ingen tildelinger: brugernes roller gælder
 No grants: users have the rights of their role	Ingen tildelinger: brugerne har deres rolles rettigheder
@@ -319,6 +322,7 @@ No users	Ingen brugere
 Nobody works on a project	Ingen arbejder på et projekt
 Non-return valves	Kontraventiler
 None (only grants)	Ingen (kun tildelinger)
+Not a workspace file: {}	Ikke en fil med arbejdsområder: {}
 Not mounted	Ikke monteret
 Not saved	Ikke gemt
 Nothing to save	Intet at gemme
@@ -601,7 +605,9 @@ Transmitter	Transmitter
 Transporter	Transporter
 Undefined	Udefineret
 Under the part (base)	Under artiklen (sokkel)
+Unknown conflict rule: {} (refuse or rename)	Ukendt konfliktregel: {} (refuse eller rename)
 Unknown format	Ukendt format
+Unknown workspace template: {} ({})	Ukendt skabelon for arbejdsområde: {} ({})
 Uploading {} to Vault ({} %)…	Uploader {} til Vault ({} %)…
 Uploading {} to Vault…	Uploader {} til Vault…
 User account	Brugerkonto

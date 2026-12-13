@@ -294,6 +294,7 @@ Circuit breaker 3-pole QF (GB)	Interruttore automatico tripolare QF (GB)
 Circuit breaker 3-pole QF (GOST)	Interruttore automatico tripolare QF (GOST)
 Circuit breaker 3-pole, thermal-magnetic	Interruttore automatico tripolare, magnetotermico
 Circuit breaker 4-pole	Interruttore automatico 4 poli
+Circuit breaker 4-pole, thermal-magnetic	Interruttore automatico 4 poli, magnetotermico
 Circuit breakers, fuses, disconnectors and overload relays	Interruttori automatici, fusibili, sezionatori e relè di sovraccarico
 Circuit diagrams	Schemi elettrici
 Circuits, protective devices, switches and terminals labelled	Circuiti, dispositivi di protezione, interruttori e morsetti identificati
@@ -522,6 +523,8 @@ Disconnector 3-pole DS (JIS)	Sezionatore tripolare DS (JIS)
 Disconnector 3-pole QS (GB)	Sezionatore tripolare QS (GB)
 Disconnector 3-pole QS (GOST)	Sezionatore tripolare QS (GOST)
 Disconnector 3-pole, lockable	Sezionatore tripolare, lucchettabile
+Disconnector 4-pole	Sezionatore 4 poli
+Disconnector 4-pole, lockable	Sezionatore 4 poli, lucchettabile
 Displacement	Cilindrata
 Distribution board	Quadro di distribuzione
 Distribution board (IEC 61439)	Quadro di distribuzione (IEC 61439)
@@ -686,6 +689,7 @@ Filter fan with outlet filter	Ventilatore con filtro e filtro di uscita
 Filter rating	Grado di filtrazione
 Fire barriers and protection against thermal effects	Barriere tagliafuoco e protezione contro gli effetti termici
 Firmware version	Versione firmware
+First column of the page (continues over the project or the structure)	Prima colonna della pagina (prosegue sul progetto o sulla struttura)
 First end only	Solo prima estremità
 First floor	Primo piano
 Fitting	Raccordo
@@ -993,6 +997,7 @@ LED	LED
 Labeling scheme (default: the scheme selected in the project)	Schema di marcatura (predefinito: lo schema selezionato nel progetto)
 Lamp voltage	Tensione della lampada
 Languages and dictionary	Lingue e dizionario
+Last column of the page	Ultima colonna della pagina
 Last edited by	Ultima modifica di
 Last inspection	Ultima ispezione
 Last revision	Ultima revisione
@@ -1073,6 +1078,7 @@ Main switch	Interruttore generale
 Main switch 1-pole	Interruttore generale unipolare
 Main switch 2-pole	Interruttore generale bipolare
 Main switch 3-pole	Interruttore generale 3 poli
+Main switch 4-pole	Interruttore generale 4 poli
 Main switchboard	Quadro elettrico generale
 Mains	Rete
 Mains and delta contactor	Contattore di rete e di triangolo
@@ -1302,6 +1308,7 @@ Nothing required	Nulla di richiesto
 Number of NC contacts	Numero di contatti NC
 Number of NO contacts	Numero di contatti NA
 Number of changeover contacts	Numero di contatti di scambio
+Number of columns of the plot frame	Numero di colonne della cornice
 Number of cores	Numero di anime
 Number of devices	Numero di dispositivi
 Number of functions	Numero di funzioni
@@ -1310,6 +1317,7 @@ Number of pages	Numero di pagine
 Number of parts	Numero di articoli
 Number of phases	Numero di fasi
 Number of poles	Numero di poli
+Number of rows of the plot frame	Numero di righe della cornice
 Number of sheets	Numero di fogli
 Number of switch positions	Numero di posizioni di commutazione
 Number of symbols	Numero di simboli
@@ -1364,6 +1372,8 @@ Outputs to	Uscite verso
 Outside	All'esterno
 Outside of wall {}	Lato esterno della parete {}
 Outside wall	Parete esterna
+Over the project	Su tutto il progetto
+Over the structure: {}	Per la struttura: {}
 Overcast sky	Cielo coperto
 Overload aux contact NC	Contatto ausiliario NC relè termico
 Overload auxiliary contact	Contatto ausiliario del relè di sovraccarico
@@ -1455,6 +1465,8 @@ Panel layout in 3D (glTF)	Layout del quadro in 3D (glTF)
 Panel layout in 3D for FreeCAD (macro)	Layout del quadro in 3D per FreeCAD (macro)
 Panel layout settings	Impostazioni layout quadro
 Panel legend	Legenda quadro
+Paper format of the plot frame	Formato carta della cornice
+Paper format, orientation and size of the plot frame	Formato carta, orientamento e dimensioni della cornice
 Paper size	Formato carta
 Parallel to the roof on roof hooks	Parallelo al tetto su ganci da tetto
 Parking garage	Parcheggio coperto
@@ -1505,6 +1517,7 @@ Plant structure after IEC 81346 (functions and locations), page sections, single
 Plastic	Plastica
 Plastic enclosure	Custodia in plastica
 Plate {}	Piastra {}
+Plot frame of the page	Cornice della pagina
 Plot frame {} comes from standard {}, further down the list than {}	La cornice di stampa {} viene dalla norma {}, più in basso nell'elenco di {}
 Plug connectors with their parts: a sensor on M12 and a valve on M8, a fan and its thermostat on GX16 and GX12 aviation connectors, a buzzer on a D-sub 9 and an operator panel on a ribbon cable between two IDC sockets; the plugs window shows the pin-out of each plug on its mating faces with the wire and core colours.	Connettori con i loro articoli: un sensore su M12 e una valvola su M8, un ventilatore e il suo termostato su connettori aviazione GX16 e GX12, un cicalino su un D-sub 9 e un pannello operatore su un cavo piatto tra due connettori IDC; la finestra dei connettori mostra la piedinatura di ogni connettore sulle sue facce di accoppiamento con i colori dei fili e dei conduttori.
 Plug data of {} without pins	Dati del connettore di {} senza pin
@@ -1721,6 +1734,10 @@ Report form	Modulo di report
 Report kind	Tipo di report
 Report pages	Pagine di report
 Report {} is not available: the plugin that provides it is not loaded	Il report {} non è disponibile: il plugin che lo fornisce non è caricato
+Residual current circuit breaker 1-pole + N (RCBO)	Interruttore magnetotermico differenziale unipolare + N (RCBO)
+Residual current circuit breaker 2-pole (RCBO)	Interruttore magnetotermico differenziale bipolare (RCBO)
+Residual current circuit breaker 3-pole + N (RCBO)	Interruttore magnetotermico differenziale tripolare + N (RCBO)
+Residual current circuit breaker 4-pole (RCBO)	Interruttore magnetotermico differenziale 4 poli (RCBO)
 Residual current device	Interruttore differenziale
 Residual current device 1-pole	Interruttore differenziale unipolare
 Residual current device 2-pole	Interruttore differenziale bipolare
@@ -1956,6 +1973,7 @@ Star	Stella
 Star contactor	Contattore di stella
 Star time	Tempo di stella
 Start / stop circuit with a relay: coil and contacts form one device with cross references and contact image, terminal strip, wire numbers, terminal diagram and connection list.	Circuito marcia / arresto con un relè: bobina e contatti formano un dispositivo con riferimenti incrociati e immagine dei contatti, morsettiera, numeri dei fili, schema morsettiera ed elenco collegamenti.
+Start again on every page	Ricominciare a ogni pagina
 Start date	Data di inizio
 Starting current ratio	Rapporto della corrente di avviamento
 Starting torque	Coppia di avviamento
@@ -2027,10 +2045,16 @@ Switch, 1-pole (installation)	Interruttore unipolare (installazione)
 Switch-disconnector (single-line)	Interruttore di manovra-sezionatore (unifilare)
 Switch-disconnector 1-pole	Interruttore di manovra-sezionatore unipolare
 Switch-disconnector 1-pole, automatic tripping	Interruttore di manovra-sezionatore unipolare, sgancio automatico
+Switch-disconnector 1-pole, rotary operated	Interruttore di manovra-sezionatore unipolare, con comando rotativo
 Switch-disconnector 2-pole	Interruttore di manovra-sezionatore bipolare
 Switch-disconnector 2-pole, automatic tripping	Interruttore di manovra-sezionatore bipolare, sgancio automatico
+Switch-disconnector 2-pole, rotary operated	Interruttore di manovra-sezionatore bipolare, con comando rotativo
 Switch-disconnector 3-pole	Interruttore di manovra-sezionatore tripolare
 Switch-disconnector 3-pole, automatic tripping	Interruttore di manovra-sezionatore tripolare, sgancio automatico
+Switch-disconnector 3-pole, rotary operated	Interruttore di manovra-sezionatore tripolare, con comando rotativo
+Switch-disconnector 4-pole	Interruttore di manovra-sezionatore 4 poli
+Switch-disconnector 4-pole, automatic tripping	Interruttore di manovra-sezionatore 4 poli, sgancio automatico
+Switch-disconnector 4-pole, rotary operated	Interruttore di manovra-sezionatore 4 poli, con comando rotativo
 Switches / Sensors	Interruttori / sensori
 Switches, pushbuttons	Interruttori, pulsanti
 Switching frequency	Frequenza di manovra
@@ -2261,7 +2285,6 @@ Tonne	Tonnellata
 Total length (m)	Lunghezza totale (m)
 Total length (mm)	Lunghezza totale (mm)
 Total price	Prezzo totale
-Total weight	Peso totale
 Touch sensor, 2-wire	Sensore a sfioramento, 2 fili
 Touch sensor, 3-wire	Sensore a sfioramento, 3 fili
 Trade	Disciplina

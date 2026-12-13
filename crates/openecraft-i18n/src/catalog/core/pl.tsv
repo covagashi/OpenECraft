@@ -297,6 +297,7 @@ Circuit breaker 3-pole QF (GB)	Wyłącznik nadprądowy 3-biegunowy QF (GB)
 Circuit breaker 3-pole QF (GOST)	Wyłącznik nadprądowy 3-biegunowy QF (GOST)
 Circuit breaker 3-pole, thermal-magnetic	Wyłącznik nadprądowy 3-biegunowy, termiczno-elektromagnetyczny
 Circuit breaker 4-pole	Wyłącznik nadprądowy 4-biegunowy
+Circuit breaker 4-pole, thermal-magnetic	Wyłącznik nadprądowy 4-biegunowy, termiczno-elektromagnetyczny
 Circuit breakers, fuses, disconnectors and overload relays	Wyłączniki nadprądowe, bezpieczniki, odłączniki i przekaźniki przeciążeniowe
 Circuit diagrams	Schematy obwodów
 Circuits, protective devices, switches and terminals labelled	Obwody, zabezpieczenia, łączniki i zaciski oznaczone
@@ -529,6 +530,8 @@ Disconnector 3-pole DS (JIS)	Odłącznik 3-biegunowy DS (JIS)
 Disconnector 3-pole QS (GB)	Odłącznik 3-biegunowy QS (GB)
 Disconnector 3-pole QS (GOST)	Odłącznik 3-biegunowy QS (GOST)
 Disconnector 3-pole, lockable	Odłącznik 3-biegunowy, z możliwością zamknięcia na kłódkę
+Disconnector 4-pole	Odłącznik 4-biegunowy
+Disconnector 4-pole, lockable	Odłącznik 4-biegunowy, z możliwością zamknięcia na kłódkę
 Displacement	Objętość robocza
 Distribution board	Rozdzielnica
 Distribution board (IEC 61439)	Rozdzielnica (IEC 61439)
@@ -693,6 +696,7 @@ Filter fan with outlet filter	Wentylator z filtrem i filtrem wylotowym
 Filter rating	Dokładność filtracji
 Fire barriers and protection against thermal effects	Przegrody ogniowe i ochrona przed skutkami cieplnymi
 Firmware version	Wersja oprogramowania układowego
+First column of the page (continues over the project or the structure)	Pierwsza kolumna strony (kontynuowana w projekcie lub strukturze)
 First end only	Tylko pierwszy koniec
 First floor	Pierwsze piętro
 Fitting	Złączka
@@ -1003,6 +1007,7 @@ LED	LED
 Labeling scheme (default: the scheme selected in the project)	Schemat oznaczania (domyślnie: schemat wybrany w projekcie)
 Lamp voltage	Napięcie lampki
 Languages and dictionary	Języki i słownik
+Last column of the page	Ostatnia kolumna strony
 Last edited by	Ostatnio edytowane przez
 Last inspection	Ostatnia kontrola
 Last revision	Ostatnia rewizja
@@ -1083,6 +1088,7 @@ Main switch	Wyłącznik główny
 Main switch 1-pole	Wyłącznik główny 1-biegunowy
 Main switch 2-pole	Wyłącznik główny 2-biegunowy
 Main switch 3-pole	Wyłącznik główny 3-biegunowy
+Main switch 4-pole	Wyłącznik główny 4-biegunowy
 Main switchboard	Główna tablica rozdzielcza
 Mains	Sieć
 Mains and delta contactor	Stycznik sieciowy i stycznik trójkąta
@@ -1313,6 +1319,7 @@ Nothing required	Nic nie jest wymagane
 Number of NC contacts	Liczba styków rozwiernych
 Number of NO contacts	Liczba styków zwiernych
 Number of changeover contacts	Liczba styków przełącznych
+Number of columns of the plot frame	Liczba kolumn ramki
 Number of cores	Liczba żył
 Number of devices	Liczba urządzeń
 Number of functions	Liczba funkcji
@@ -1321,6 +1328,7 @@ Number of pages	Liczba stron
 Number of parts	Liczba artykułów
 Number of phases	Liczba faz
 Number of poles	Liczba biegunów
+Number of rows of the plot frame	Liczba wierszy ramki
 Number of sheets	Liczba arkuszy
 Number of switch positions	Liczba położeń łącznika
 Number of symbols	Liczba symboli
@@ -1375,6 +1383,8 @@ Outputs to	Wyjścia do
 Outside	Na zewnątrz
 Outside of wall {}	Zewnętrzna strona ściany {}
 Outside wall	Ściana zewnętrzna
+Over the project	W całym projekcie
+Over the structure: {}	Według struktury: {}
 Overcast sky	Niebo pochmurne
 Overload aux contact NC	Pomocniczy styk przeciążeniowy NC
 Overload auxiliary contact	Styk pomocniczy przekaźnika przeciążeniowego
@@ -1467,6 +1477,8 @@ Panel layout in 3D (glTF)	Zabudowa szafy w 3D (glTF)
 Panel layout in 3D for FreeCAD (macro)	Zabudowa szafy w 3D dla FreeCAD (makro)
 Panel layout settings	Ustawienia zabudowy szafy
 Panel legend	Legenda szafy
+Paper format of the plot frame	Format papieru ramki
+Paper format, orientation and size of the plot frame	Format papieru, orientacja i rozmiar ramki rysunku
 Paper size	Format papieru
 Parallel to the roof on roof hooks	Równolegle do dachu na hakach dachowych
 Parking garage	Garaż wielopoziomowy, garaż podziemny
@@ -1517,6 +1529,7 @@ Plant structure after IEC 81346 (functions and locations), page sections, single
 Plastic	Tworzywo sztuczne
 Plastic enclosure	Obudowa z tworzywa sztucznego
 Plate {}	Płyta {}
+Plot frame of the page	Ramka rysunku strony
 Plot frame {} comes from standard {}, further down the list than {}	Ramka rysunku {} pochodzi z normy {}, niżej na liście niż {}
 Plug connectors with their parts: a sensor on M12 and a valve on M8, a fan and its thermostat on GX16 and GX12 aviation connectors, a buzzer on a D-sub 9 and an operator panel on a ribbon cable between two IDC sockets; the plugs window shows the pin-out of each plug on its mating faces with the wire and core colours.	Złącza z ich częściami: czujnik na M12 i zawór na M8, wentylator i jego termostat na złączach lotniczych GX16 i GX12, brzęczyk na D-sub 9 oraz panel operatora na taśmie między dwoma złączami IDC; okno złączy pokazuje rozkład pinów każdego złącza na jego stronach styku z kolorami przewodów i żył.
 Plug data of {} without pins	Dane wtyku {} bez pinów
@@ -1733,6 +1746,10 @@ Report form	Formularz raportu
 Report kind	Rodzaj raportu
 Report pages	Strony raportów
 Report {} is not available: the plugin that provides it is not loaded	Raport {} jest niedostępny: wtyczka, która go dostarcza, nie jest załadowana
+Residual current circuit breaker 1-pole + N (RCBO)	Wyłącznik różnicowonadprądowy 1-biegunowy + N (RCBO)
+Residual current circuit breaker 2-pole (RCBO)	Wyłącznik różnicowonadprądowy 2-biegunowy (RCBO)
+Residual current circuit breaker 3-pole + N (RCBO)	Wyłącznik różnicowonadprądowy 3-biegunowy + N (RCBO)
+Residual current circuit breaker 4-pole (RCBO)	Wyłącznik różnicowonadprądowy 4-biegunowy (RCBO)
 Residual current device	Wyłącznik różnicowoprądowy
 Residual current device 1-pole	Wyłącznik różnicowoprądowy 1-biegunowy
 Residual current device 2-pole	Wyłącznik różnicowoprądowy 2-biegunowy
@@ -1971,6 +1988,7 @@ Star	Gwiazda
 Star contactor	Stycznik gwiazdy
 Star time	Czas gwiazdy
 Start / stop circuit with a relay: coil and contacts form one device with cross references and contact image, terminal strip, wire numbers, terminal diagram and connection list.	Obwód start / stop z przekaźnikiem: cewka i styki tworzą jedno urządzenie z odsyłaczami i obrazem styków, listwa zaciskowa, numery przewodów, schemat listwy i lista połączeń.
+Start again on every page	Zaczynaj od nowa na każdej stronie
 Start date	Data rozpoczęcia
 Starting current ratio	Krotność prądu rozruchowego
 Starting torque	Moment rozruchowy
@@ -2042,10 +2060,16 @@ Switch, 1-pole (installation)	Łącznik jednobiegunowy (instalacyjny)
 Switch-disconnector (single-line)	Rozłącznik (jednokreskowy)
 Switch-disconnector 1-pole	Rozłącznik 1-biegunowy
 Switch-disconnector 1-pole, automatic tripping	Rozłącznik 1-biegunowy, wyzwalanie samoczynne
+Switch-disconnector 1-pole, rotary operated	Rozłącznik 1-biegunowy, z napędem obrotowym
 Switch-disconnector 2-pole	Rozłącznik 2-biegunowy
 Switch-disconnector 2-pole, automatic tripping	Rozłącznik 2-biegunowy, wyzwalanie samoczynne
+Switch-disconnector 2-pole, rotary operated	Rozłącznik 2-biegunowy, z napędem obrotowym
 Switch-disconnector 3-pole	Rozłącznik 3-biegunowy
 Switch-disconnector 3-pole, automatic tripping	Rozłącznik 3-biegunowy, wyzwalanie samoczynne
+Switch-disconnector 3-pole, rotary operated	Rozłącznik 3-biegunowy, z napędem obrotowym
+Switch-disconnector 4-pole	Rozłącznik 4-biegunowy
+Switch-disconnector 4-pole, automatic tripping	Rozłącznik 4-biegunowy, wyzwalanie samoczynne
+Switch-disconnector 4-pole, rotary operated	Rozłącznik 4-biegunowy, z napędem obrotowym
 Switches / Sensors	Łączniki / czujniki
 Switches, pushbuttons	Łączniki, przyciski
 Switching frequency	Częstość łączeń
@@ -2279,7 +2303,6 @@ Tonne	Tona
 Total length (m)	Długość całkowita (m)
 Total length (mm)	Długość całkowita (mm)
 Total price	Cena całkowita
-Total weight	Masa całkowita
 Touch sensor, 2-wire	Czujnik dotykowy, 2-przewodowy
 Touch sensor, 3-wire	Czujnik dotykowy, 3-przewodowy
 Trade	Branża

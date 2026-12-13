@@ -7,8 +7,11 @@
 //! language, too, if the UI knows it.
 
 use openecraft_i18n::{tr, Lang};
+use crate::model::prop_value::PropValue;
 use crate::model::Project;
+use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::RwLock;
 pub use crate::model::translation::Languages;
 
 impl Default for Languages {
@@ -79,30 +82,131 @@ pub fn language_name(code: &str) -> String {
     }
 }
 
-/// Calls `f` for every translatable text of the project.
-fn visit(prj: &mut Project, f: &mut dyn FnMut(&mut String)) {
-    f(&mut prj.info.description);
-    for pg in &mut prj.pages {
-        f(&mut pg.description);
-        pg.symbols.iter_mut().for_each(|s| f(&mut s.function_text));
-        pg.texts.iter_mut().for_each(|t| f(&mut t.text));
+/// Where a translatable text of the project is: the kind of its object (`project`, `page`, `symbol`, `text`,
+/// `device`, `cable`, `plc_card`, `harness`, `potential`, `pct_loop`, `revision`), its page, its id or tag and the
+/// field (`description`, `function_text`, `text` or the key of a property with the Translate flag).
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub struct Place {
+    pub kind: &'static str,
+    pub page: Option<u64>,
+    pub object: String,
+    pub field: String,
+}
+
+fn place(kind: &'static str, page: Option<u64>, object: impl ToString, field: &str) -> Place {
+    Place { kind, page, object: object.to_string(), field: field.to_string() }
+}
+
+/// The definitions whose values are translated (the Translate flag): the project's own, the built-in ones have none.
+fn flagged(prj: &Project) -> impl Iterator<Item = &crate::model::properties::PropDef> {
+    prj.property_db.properties.iter().filter(|d| d.translate)
+}
+
+/// The key of a value without its index (`key[2]` → `key`).
+fn base_key(key: &str) -> &str {
+    key.split_once('[').map_or(key, |(base, _)| base)
+}
+
+/// The kind, page and name of the objects whose property rows can hold texts, by their hidden id.
+fn owners(prj: &Project) -> BTreeMap<u64, (&'static str, Option<u64>, String)> {
+    let mut out = BTreeMap::from([(0, ("project", None, String::new()))]);
+    for pg in &prj.pages {
+        out.insert(pg.id, ("page", Some(pg.id), pg.id.to_string()));
+        out.extend(pg.symbols.iter().map(|s| (s.id, ("symbol", Some(pg.id), s.id.to_string()))));
     }
-    prj.devices.values_mut().for_each(|d| f(&mut d.description));
-    prj.cables.iter_mut().for_each(|c| f(&mut c.description));
-    prj.plc_cards.values_mut().for_each(|c| f(&mut c.description));
-    prj.harnesses.iter_mut().for_each(|h| f(&mut h.description));
-    prj.potentials.iter_mut().for_each(|p| f(&mut p.description));
-    prj.pct_loops.iter_mut().for_each(|l| f(&mut l.description));
-    prj.revisions.iter_mut().for_each(|r| f(&mut r.description));
+    out.extend(prj.devices.keys().filter_map(|tag| Some((prj.device_id(tag)?, ("device", None, tag.clone())))));
+    out.extend(prj.cables.iter().map(|c| (c.id, ("cable", None, c.id.to_string()))));
+    out
+}
+
+/// Calls `f` for every translatable text of the project with its place.
+fn visit(prj: &mut Project, f: &mut dyn FnMut(&mut String, Place)) {
+    let keys: BTreeSet<String> = flagged(prj).map(|d| d.key.clone()).collect();
+    let rows: Vec<(crate::model::properties::PropId, String)> = flagged(prj).filter(|d| !d.id.is_none()).map(|d| (d.id, d.key.clone())).collect();
+    if !rows.is_empty() {
+        let owners = owners(prj);
+        for (prop, key) in rows {
+            let texts: Vec<(u64, u16, String)> = prj.property_rows.of_prop(prop).filter_map(|(o, i, v)| match v {
+                PropValue::Text(t) => Some((o, i, t.clone())),
+                _ => None,
+            }).collect();
+            for (object, index, mut text) in texts {
+                let (kind, page, name) = owners.get(&object).cloned().unwrap_or(("object", None, object.to_string()));
+                let field = if index > 0 { format!("{key}[{index}]") } else { key.clone() };
+                let before = text.clone();
+                f(&mut text, Place { kind, page, object: name, field });
+                if text != before {
+                    prj.property_rows.set(object, prop, index, Some(PropValue::Text(text)));
+                }
+            }
+        }
+    }
+    let values = |values: &mut crate::model::properties::Values, kind: &'static str, page: Option<u64>, object: &str, f: &mut dyn FnMut(&mut String, Place)| {
+        for (k, v) in values.iter_mut().filter(|(k, _)| keys.contains(base_key(k))) {
+            f(v, place(kind, page, object, k));
+        }
+    };
+    f(&mut prj.info.description, place("project", None, "", "description"));
+    values(&mut prj.info.properties, "project", None, "", f);
+    for pg in &mut prj.pages {
+        let page = Some(pg.id);
+        f(&mut pg.description, place("page", page, pg.id, "description"));
+        values(&mut pg.values, "page", page, &pg.id.to_string(), f);
+        for s in &mut pg.symbols {
+            f(&mut s.function_text, place("symbol", page, s.id, "function_text"));
+            values(&mut s.values, "symbol", page, &s.id.to_string(), f);
+        }
+        pg.texts.iter_mut().for_each(|t| f(&mut t.text, place("text", page, t.id, "text")));
+    }
+    for (tag, d) in prj.devices.iter_mut() {
+        f(&mut d.description, place("device", None, tag, "description"));
+        values(&mut d.values, "device", None, tag, f);
+    }
+    for c in &mut prj.cables {
+        f(&mut c.description, place("cable", None, c.id, "description"));
+        values(&mut c.values, "cable", None, &c.id.to_string(), f);
+    }
+    prj.plc_cards.iter_mut().for_each(|(tag, c)| f(&mut c.description, place("plc_card", None, tag, "description")));
+    prj.harnesses.iter_mut().for_each(|h| f(&mut h.description, place("harness", None, h.id, "description")));
+    prj.potentials.iter_mut().for_each(|p| f(&mut p.description, place("potential", None, &p.name, "description")));
+    prj.pct_loops.iter_mut().for_each(|l| f(&mut l.description, place("pct_loop", None, &l.name, "description")));
+    prj.revisions.iter_mut().for_each(|r| f(&mut r.description, place("revision", None, &r.name, "description")));
+}
+
+/// The translated lines of a text: those with letters, trimmed.
+fn lines(text: &str) -> impl Iterator<Item = &str> {
+    text.split('\n').map(str::trim).filter(|l| l.chars().any(char::is_alphabetic))
 }
 
 /// The lines of the project texts that are translated (with letters), sorted.
 pub fn source_lines(prj: &Project) -> BTreeSet<String> {
     let mut out = BTreeSet::new();
-    visit(&mut prj.clone(), &mut |t| {
-        out.extend(t.split('\n').map(str::trim).filter(|l| l.chars().any(char::is_alphabetic)).map(String::from));
-    });
+    visit(&mut prj.clone(), &mut |t, _| out.extend(lines(t).map(String::from)));
     out
+}
+
+/// A line of the project texts without a translation into a language, with the places it is used
+/// and the translation the system dictionary has for it.
+#[derive(Clone, Debug, PartialEq)]
+pub struct MissingWord {
+    pub text: String,
+    pub places: Vec<Place>,
+    pub system: Option<String>,
+}
+
+/// The missing-word query: the distinct lines of the project texts that have no translation into `lang`,
+/// sorted, each with its places. Nothing for the source language.
+pub fn missing_words(prj: &Project, lang: &str) -> Vec<MissingWord> {
+    if lang == prj.languages.source {
+        return Vec::new();
+    }
+    let mut out: BTreeMap<String, Vec<Place>> = BTreeMap::new();
+    visit(&mut prj.clone(), &mut |t, at| {
+        for l in lines(t).filter(|l| prj.languages.lookup(l, lang).is_none()) {
+            out.entry(l.to_string()).or_default().push(at.clone());
+        }
+    });
+    with_system(|dict| out.into_iter().map(|(text, places)| MissingWord { system: suggestion(dict, &text, &prj.languages.source, lang), text, places }).collect())
 }
 
 /// The project with its texts in `lang`.
@@ -110,7 +214,7 @@ pub fn translated(prj: &Project, lang: &str) -> Project {
     let mut out = prj.clone();
     if lang != prj.languages.source {
         let langs = prj.languages.clone();
-        visit(&mut out, &mut |t| *t = langs.translate(t, lang));
+        visit(&mut out, &mut |t, _| *t = langs.translate(t, lang));
     }
     out
 }
@@ -131,6 +235,117 @@ pub fn missing(prj: &Project, lang: &str) -> Vec<String> {
         return Vec::new();
     }
     source_lines(prj).into_iter().filter(|l| prj.languages.lookup(l, lang).is_none()).collect()
+}
+
+/// Source line → language code → translation.
+pub type Dictionary = BTreeMap<String, BTreeMap<String, String>>;
+
+/// The dictionary shared by all projects of this computer (roadmap 3.11): read by the front end from its file
+/// (`openecraft_client::places`), consulted by [`missing_words`]. It never changes the output of a project by
+/// itself; [`take_system`] copies its translations into the project.
+static SYSTEM: RwLock<Dictionary> = RwLock::new(BTreeMap::new());
+
+thread_local! {
+    /// The dictionary of [`with_system_dictionary`], which wins over the installed one on this thread.
+    static SYSTEM_OVERRIDE: RefCell<Option<Dictionary>> = const { RefCell::new(None) };
+}
+
+/// Puts the system dictionary in place for every project of the program.
+pub fn install_system(dict: Dictionary) {
+    *SYSTEM.write().unwrap_or_else(|e| e.into_inner()) = dict;
+}
+
+/// Runs `f` with the system dictionary in place.
+pub fn with_system<R>(f: impl FnOnce(&Dictionary) -> R) -> R {
+    SYSTEM_OVERRIDE.with(|o| match &*o.borrow() {
+        Some(d) => f(d),
+        None => f(&SYSTEM.read().unwrap_or_else(|e| e.into_inner())),
+    })
+}
+
+/// Runs `f` with `dict` as the system dictionary on this thread alone (tests: the installed one is shared by
+/// every thread).
+#[doc(hidden)]
+pub fn with_system_dictionary<R>(dict: Dictionary, f: impl FnOnce() -> R) -> R {
+    let before = SYSTEM_OVERRIDE.with(|o| o.replace(Some(dict)));
+    let out = f();
+    SYSTEM_OVERRIDE.with(|o| *o.borrow_mut() = before);
+    out
+}
+
+/// The translation of `line`, a text in the language `source`, into `lang` a dictionary has: of that code, else
+/// of a code of the same language (`de` finds `de-de` and the reverse). An entry that has the line as a text of
+/// other languages and not of `source` (the language of the first column of its CSV) has none: its line is a
+/// word of another language spelt alike.
+pub fn suggestion(dict: &Dictionary, line: &str, source: &str, lang: &str) -> Option<String> {
+    let line = line.trim();
+    let entry = dict.get(line)?;
+    let primary = |c: &str| c.split('-').next().unwrap_or(c).to_string();
+    let of_line: Vec<&String> = entry.iter().filter(|(_, t)| t.trim() == line).map(|(c, _)| c).collect();
+    if !of_line.is_empty() && !of_line.iter().any(|c| primary(c) == primary(source)) {
+        return None;
+    }
+    let usable = |t: &&String| !t.trim().is_empty();
+    entry.get(lang).filter(usable).or_else(|| entry.iter().find(|(c, t)| primary(c) == primary(lang) && usable(t)).map(|(_, t)| t)).cloned()
+}
+
+/// Copies the translations of the system dictionary into the project dictionary for the lines of the project
+/// texts that miss one in a target language. Returns how many.
+pub fn take_system(prj: &mut Project) -> usize {
+    let mut found = Vec::new();
+    for lang in prj.languages.targets.clone() {
+        found.extend(missing_words(prj, &lang).into_iter().filter_map(|m| Some((m.text, lang.clone(), m.system?))));
+    }
+    for (line, lang, t) in &found {
+        set(prj, line, lang, t);
+    }
+    found.len()
+}
+
+/// Puts the non-empty translations of `other` into `dict` (they win). Returns the number of lines that had one.
+pub fn merge(dict: &mut Dictionary, other: Dictionary) -> usize {
+    let mut n = 0;
+    for (line, tr) in other {
+        let tr: Vec<(String, String)> = tr.into_iter().filter(|(_, t)| !t.trim().is_empty()).collect();
+        if tr.is_empty() {
+            continue;
+        }
+        let entry = dict.entry(line.trim().to_string()).or_default();
+        for (code, t) in tr {
+            entry.insert(code, t.trim().to_string());
+        }
+        n += 1;
+    }
+    n
+}
+
+/// A dictionary read from the CSV of [`from_csv`] (the first column the source line, one column per language
+/// code; semicolons or tabs): the file of the system dictionary and the dictionaries imported into it. A language
+/// code heading the first column is kept as a column of every line, so that [`suggestion`] knows the language of
+/// the lines.
+pub fn dictionary_from_csv(text: &str) -> Result<Dictionary, String> {
+    let mut prj = Project { pages: Vec::new(), ..Project::default() };
+    prj.languages.source = String::new();
+    from_csv(&mut prj, text)?;
+    let mut dict = prj.languages.dictionary;
+    let first = text.lines().find(|l| !l.trim().is_empty()).and_then(|l| csv_fields(l).into_iter().next());
+    if let Some(source) = first.and_then(|h| normalize_code(h.trim_start_matches('\u{feff}'))) {
+        for (line, tr) in &mut dict {
+            tr.entry(source.clone()).or_insert_with(|| line.clone());
+        }
+    }
+    Ok(dict)
+}
+
+/// A dictionary as the CSV of [`to_csv`], its languages in the order of their codes; the first column is headed
+/// by `source`.
+pub fn dictionary_to_csv(dict: &Dictionary, source: &str) -> String {
+    let codes: BTreeSet<&String> = dict.values().flat_map(|t| t.keys()).filter(|c| *c != source).collect();
+    let mut prj = Project { pages: Vec::new(), ..Project::default() };
+    prj.languages.source = source.to_string();
+    prj.languages.targets = codes.into_iter().cloned().collect();
+    prj.languages.dictionary = dict.clone();
+    to_csv(&prj)
 }
 
 /// Adds the lines of the project texts to the dictionary. Returns how many are new.
@@ -227,3 +442,6 @@ pub fn from_csv(prj: &mut Project, text: &str) -> Result<usize, String> {
     }
     Ok(n)
 }
+
+#[cfg(test)]
+mod tests;
