@@ -2,10 +2,11 @@
 //! one item (a part, a symbol, a title block, a plot frame, a macro, a report scheme, a
 //! property arrangement, a function definition, a property definition, a replacement
 //! table, a page template, a layer, the form of a report kind, a rule set, the plot style
-//! table, the dictionary, a labeling scheme) in a minimal envelope (format version, ID, kind, standard, key,
+//! table, the dictionary, a labeling scheme, a report definition) in a minimal envelope (format version, ID, kind, standard, key,
 //! name, the item). The form of a report kind is keyed by its report (`parts_list`); the
 //! plot style table and the dictionary are one item each, keyed `project`; a labeling scheme,
-//! keyed by its name, is taken out of the marking settings of the index (`marking/schemes`). The
+//! keyed by its name, is taken out of the marking settings of the index (`marking/schemes`); a
+//! report definition is keyed by its name. The
 //! file is written by `storage::canonical`, as the split files are: one property per
 //! line, the keys of the item in its own order, so that it is the same bytes under
 //! every save and merges as text. The order of the items
@@ -50,10 +51,11 @@ pub const STANDARD: &str = "general";
 pub const VERSION: u32 = 1;
 
 /// The version of the library files the index of a project folder names (its field `library`): 1
-/// from folder layout 11, whose labeling schemes are files; none before. Reading takes a record item
+/// from folder layout 11, whose labeling schemes are files; 2 from layout 12, whose report
+/// definitions are files; none before. Reading takes a record item
 /// that differs from the file of its key for a conflict only beside such an index: beside an older one
 /// the record is that of an upgrade save that stopped after the library files, and the files win.
-pub const INDEX_LIBRARY: u32 = 1;
+pub const INDEX_LIBRARY: u32 = 2;
 
 /// The field of the index that holds the IDs of the items (`Project::library_ids`).
 const IDS: &str = "library_ids";
@@ -102,7 +104,7 @@ const PROPERTY_DB: &str = "data/property_db.json";
 const ONE: &str = "project";
 
 /// The kinds, with the names of `Project::library_keys`.
-const KINDS: [Kind; 17] = [
+const KINDS: [Kind; 18] = [
     Kind { name: "part", source: Source::List { folder: "parts", key: "number", nested: true }, read: None, traced: false },
     Kind { name: "symbol", source: Source::List { folder: "symbols", key: "key", nested: false }, read: None, traced: false },
     Kind { name: "title_block", source: Source::Whole { file: FORMS, field: "title_blocks", key: "name" }, read: Some(read::<crate::model::forms::Form> as Read), traced: false },
@@ -120,6 +122,7 @@ const KINDS: [Kind; 17] = [
     Kind { name: "plot_style_table", source: Source::One { file: INDEX, field: "plot_table", key: ONE }, read: None, traced: false },
     Kind { name: "dictionary", source: Source::One { file: "data/languages.json", field: "dictionary", key: ONE }, read: None, traced: false },
     Kind { name: "labeling_scheme", source: Source::Whole { file: INDEX, field: "marking/schemes", key: "name" }, read: Some(read::<crate::model::marking::Scheme> as Read), traced: true },
+    Kind { name: "report_definition", source: Source::Whole { file: FORMS, field: "report_defs", key: "name" }, read: Some(read::<crate::model::forms::ReportDef> as Read), traced: false },
 ];
 
 /// The kinds of a folder of layout 9 and before (the first slice of 3.4).
@@ -128,6 +131,9 @@ const FIRST_KINDS: usize = 12;
 /// The kinds of a folder of layout 10 (the second slice of 3.4).
 #[cfg(test)]
 const LAYOUT_10_KINDS: usize = 16;
+/// The kinds of a folder of layout 11 (the third slice of 3.4).
+#[cfg(test)]
+const LAYOUT_11_KINDS: usize = 17;
 
 /// The IDs of the items by kind and key.
 type Ids = BTreeMap<String, BTreeMap<String, String>>;
@@ -1026,6 +1032,15 @@ pub(crate) fn layout_9_files(prj: &Project) -> Files {
 pub(crate) fn layout_10_files(prj: &Project) -> Files {
     let mut files = crate::storage::split(prj).unwrap();
     extract_kinds(&mut files, &KINDS[..LAYOUT_10_KINDS], |_| true, &mut Filed::new()).unwrap();
+    files
+}
+
+/// The files of the project as a folder of layout 11 held them: the report definitions in
+/// `data/forms.json`, without IDs.
+#[cfg(test)]
+pub(crate) fn layout_11_files(prj: &Project) -> Files {
+    let mut files = crate::storage::split(prj).unwrap();
+    extract_kinds(&mut files, &KINDS[..LAYOUT_11_KINDS], |_| true, &mut Filed::new()).unwrap();
     files
 }
 

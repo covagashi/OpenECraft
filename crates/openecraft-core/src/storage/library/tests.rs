@@ -88,6 +88,7 @@ fn with_every_kind() -> Project {
     prj.layers.push(serde_json::from_str(r#"{"name": "LY1"}"#).unwrap());
     with_further_kinds(&mut prj);
     with_labeling_schemes(&mut prj);
+    with_report_definitions(&mut prj);
     prj.normalize();
     prj.sync_library_ids(&Project::default());
     prj
@@ -101,6 +102,22 @@ fn with_further_kinds(prj: &mut Project) {
     let thin = graphics::PlotStyle { name: "Thin".into(), color: None, weight: Some(0.18), screen: 100 };
     prj.plot_table = Some(graphics::PlotTable { color_dependent: false, styles: vec![thin] });
     prj.languages.dictionary.insert("Motor".into(), BTreeMap::from([("de".to_string(), "Motor".to_string())]));
+}
+
+/// Gives `prj` two report definitions, the kind of folder layout 12 (roadmap 3.20).
+fn with_report_definitions(prj: &mut Project) {
+    use crate::model::forms::{Aggregate, ReportColumn, ReportDef, ReportRoot};
+    let col = |header: &str, format: &str| ReportColumn { header: header.into(), format: format.into(), ..Default::default() };
+    prj.forms.report_defs.push(ReportDef { name: "page_names".into(), columns: vec![col("Page", "page.name")], ..Default::default() });
+    prj.forms.report_defs.push(ReportDef {
+        name: "parts_by_number".into(),
+        title: "Parts".into(),
+        root: ReportRoot::Device,
+        groups: vec!["device.parts".into()],
+        columns: vec![col("Part", "device.parts"), ReportColumn { aggregate: Some(Aggregate::Count), ..col("Qty", "device.parts") }],
+        total: true,
+        ..Default::default()
+    });
 }
 
 /// Gives `prj` two labeling schemes, the kind the third slice of 3.4 added.
@@ -710,6 +727,27 @@ fn no_schemes_in_the_index(files: &Files) -> bool {
 }
 
 #[test]
+fn a_report_definition_is_a_file_of_its_own_that_leaves_the_forms() {
+    let prj = with_every_kind();
+    let mut files = storage::split(&prj).unwrap();
+    extract(&mut files).unwrap();
+    for (key, holds) in [("page_names", "page.name"), ("parts_by_number", "\"count\"")] {
+        let envelope: Envelope = serde_json::from_slice(&files[&item_path("report_definition", key)]).unwrap();
+        assert_eq!((envelope.kind.as_str(), envelope.key.as_str()), ("report_definition", key));
+        assert_eq!(envelope.id, prj.library_id("report_definition", key));
+        assert!(envelope.item.get().contains(holds), "{}", envelope.item.get());
+    }
+    let order: Vec<String> = serde_json::from_slice(&files["library/general/report_definition.order.json"]).unwrap();
+    assert_eq!(order, ["page_names", "parts_by_number"].map(storage::file_stem));
+    let forms = String::from_utf8_lossy(&files["data/forms.json"]);
+    assert!(!forms.contains("report_defs"), "{forms}");
+    // The files of layout 11 kept them in the forms, without IDs; they read the same.
+    let old = layout_11_files(&prj);
+    assert!(!old.keys().any(|p| p.starts_with("library/general/report_definition")));
+    assert!(String::from_utf8_lossy(&old["data/forms.json"]).contains("parts_by_number"));
+}
+
+#[test]
 fn a_labeling_scheme_is_a_file_of_its_own_that_leaves_the_marking_settings() {
     let mut prj = with_every_kind();
     prj.marking.device_material = "OWN.MARK".into();
@@ -807,7 +845,9 @@ fn the_files_of_layout_10_hold_the_labeling_schemes_in_the_marking_settings() {
     restore(&mut back, &library_of(&old)).unwrap();
     let read = storage::join(&back).unwrap().0;
     let mut without = prj.clone();
+    // The report definitions of layout 12 are in the forms of these files, without IDs too.
     without.library_ids.remove("labeling_scheme");
+    without.library_ids.remove("report_definition");
     assert!(read == without);
     let mut new = storage::split(&read).unwrap();
     extract(&mut new).unwrap();

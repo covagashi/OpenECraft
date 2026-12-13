@@ -2476,6 +2476,133 @@ fn an_archive_of_a_folder_with_labeling_schemes_needs_archive_version_6() {
     let _ = std::fs::remove_dir_all(&base);
 }
 
+/// The demo with two report definitions, which a folder of layout 11 kept in `data/forms.json`.
+fn with_report_definitions() -> Project {
+    use crate::model::forms::{Aggregate, ReportColumn, ReportDef, ReportRoot};
+    let mut prj = demo_project();
+    let col = |header: &str, format: &str| ReportColumn { header: header.into(), format: format.into(), ..Default::default() };
+    prj.forms.report_defs.push(ReportDef { name: "page_names".into(), title: "Page names".into(), columns: vec![col("Page", "page.name")], ..Default::default() });
+    prj.forms.report_defs.push(ReportDef {
+        name: "parts_by_number".into(),
+        root: ReportRoot::Device,
+        groups: vec!["device.parts".into()],
+        columns: vec![col("Part", "device.parts"), ReportColumn { aggregate: Some(Aggregate::Count), ..col("Qty", "device.parts") }],
+        total: true,
+        ..Default::default()
+    });
+    prj
+}
+
+/// The library files of the kind folder layout 12 added.
+fn report_definition_files(files: &BTreeMap<String, Vec<u8>>) -> Vec<&String> {
+    files.keys().filter(|rel| rel.starts_with("library/general/report_definition")).collect()
+}
+
+/// A folder of layout 11 of `prj` in `dir`: the report definitions in `data/forms.json`.
+/// Returns its manifest and the files this layout writes of `prj`.
+fn layout_11_folder(dir: &Path, prj: &Project) -> (PathBuf, BTreeMap<String, Vec<u8>>) {
+    let manifest = ProjectFolder::create(dir, prj).unwrap().manifest_path;
+    let new = disk(dir);
+    for rel in report_definition_files(&new) {
+        std::fs::remove_file(dir.join(rel)).unwrap();
+    }
+    let old = library::layout_11_files(prj);
+    for rel in [storage::INDEX, "data/forms.json"] {
+        std::fs::write(dir.join(disk_name(rel)), &old[rel]).unwrap();
+    }
+    std::fs::write(&manifest, r#"{"layout": 11}"#).unwrap();
+    (manifest, new)
+}
+
+#[test]
+fn a_folder_of_layout_11_loads_and_its_first_save_or_commit_writes_the_library_files_of_layout_12() {
+    use crate::store::ProjectStore;
+    let prj = with_report_definitions();
+    // A save moves the definitions into their library files.
+    let dir = temp_dir("layout-11-save").join("plant");
+    let (manifest, new) = layout_11_folder(&dir, &prj);
+    assert_eq!(report_definition_files(&new).len(), 3, "{:?}", report_definition_files(&new));
+    assert!(report_definition_files(&disk(&dir)).is_empty());
+    let folder = ProjectFolder::open(&manifest).unwrap();
+    assert_eq!(folder.manifest.layout, 11);
+    assert!(folder.load().unwrap().project == prj);
+    folder.save(&prj).unwrap();
+    assert_eq!(ProjectFolder::open(&manifest).unwrap().manifest.layout, FOLDER_LAYOUT);
+    assert_eq!(json_files(&disk(&dir)), json_files(&new));
+    assert!(ProjectFolder::open(&manifest).unwrap().load().unwrap().project == prj);
+    let _ = std::fs::remove_dir_all(dir.parent().unwrap());
+    // So does the first commit, as the editor and the command line make it.
+    let dir = temp_dir("layout-11-commit").join("plant");
+    let (manifest, new) = layout_11_folder(&dir, &prj);
+    let mut store = ProjectFolderStore::open(&manifest).unwrap();
+    let base = store.load().unwrap().project;
+    assert!(base == prj);
+    let stale = store.pages_stale(&base).unwrap();
+    assert!(stale, "files of an older layout");
+    let mut edited = base.clone();
+    edited.pages[1].description = "Changed".into();
+    let set = store.changes(Some(&base), &edited, stale).unwrap();
+    store.commit(&set).unwrap();
+    assert_eq!(ProjectFolder::open(&manifest).unwrap().manifest.layout, FOLDER_LAYOUT);
+    let files = disk(&dir);
+    let page = format!("pages/{}.json", edited.pages[1].id);
+    for (rel, content) in json_files(&files) {
+        assert!(*rel == page || new.get(rel) == Some(content), "{rel}");
+    }
+    assert!(json_files(&new).iter().all(|(rel, _)| files.contains_key(*rel)));
+    assert!(store.load().unwrap().project == edited);
+    // A renamed definition keeps its ID; the last one removed takes its file and the order along.
+    let mut renamed = edited.clone();
+    renamed.forms.report_defs[0].name = "sheet_names".into();
+    renamed.sync_library_ids(&edited);
+    let id = edited.library_id("report_definition", "page_names").to_string();
+    let set = store.changes(Some(&edited), &renamed, false).unwrap();
+    store.commit(&set).unwrap();
+    let read = store.load().unwrap().project;
+    assert!(read == renamed);
+    assert_eq!(read.library_id("report_definition", "sheet_names"), id);
+    let mut fewer = renamed.clone();
+    fewer.forms.report_defs.clear();
+    fewer.sync_library_ids(&renamed);
+    let set = store.changes(Some(&renamed), &fewer, false).unwrap();
+    store.commit(&set).unwrap();
+    assert!(report_definition_files(&disk(&dir)).is_empty(), "{:?}", report_definition_files(&disk(&dir)));
+    assert!(store.load().unwrap().project == fewer);
+    let _ = std::fs::remove_dir_all(dir.parent().unwrap());
+}
+
+#[test]
+fn a_saved_folder_with_report_definitions_gives_the_same_files_under_a_second_save() {
+    let prj = with_report_definitions();
+    let dir = temp_dir("report-definitions-resave").join("plant");
+    let manifest = ProjectFolder::create(&dir, &prj).unwrap().manifest_path;
+    let first = disk(&dir);
+    assert_eq!(report_definition_files(&first).len(), 3);
+    let forms = String::from_utf8(first[&disk_name("data/forms.json")].clone()).unwrap_or_default();
+    assert!(!forms.contains("report_defs"), "the definitions leave data/forms.json: {forms}");
+    let folder = ProjectFolder::open(&manifest).unwrap();
+    let read = folder.load().unwrap().project;
+    assert!(read == prj);
+    folder.save(&read).unwrap();
+    assert_eq!(json_files(&disk(&dir)), json_files(&first));
+    let _ = std::fs::remove_dir_all(dir.parent().unwrap());
+}
+
+#[test]
+fn an_archive_of_a_folder_with_report_definitions_needs_archive_version_7() {
+    // Builds of folder layout 11 read archives up to version 6, and would read this one without the definitions.
+    const { assert!(archive::ARCHIVE_VERSION >= 7) };
+    let base = temp_dir("layout-12-oecz");
+    let prj = with_report_definitions();
+    let folder = ProjectFolder::create(&base.join("plant"), &prj).unwrap();
+    let bytes = folder.archive_with(&prj, &ArchiveOptions::default(), Vec::new()).unwrap();
+    assert_eq!(archive::manifest(&bytes).unwrap().version, archive::ARCHIVE_VERSION);
+    let names: Vec<String> = zip::read_zip(&bytes).unwrap().into_iter().map(|(n, _)| n).collect();
+    assert!(names.iter().any(|n| n.starts_with("library/general/report_definition/")), "{names:?}");
+    assert!(archive::restore(&bytes).unwrap().0 == prj);
+    let _ = std::fs::remove_dir_all(&base);
+}
+
 /// The hash of the `item` of every library file of the folder at `dir`, by kind and key.
 fn item_hashes(fs: &Fs, files: &[PathBuf], dir: &Path) -> BTreeMap<(String, String), (String, String)> {
     let mut out = BTreeMap::new();
