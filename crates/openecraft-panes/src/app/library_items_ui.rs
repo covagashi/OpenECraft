@@ -126,7 +126,7 @@ pub struct LibraryItemsUi {
 impl LibraryItemsUi {
     /// The rows for the project as it is now: made again after a change or a save.
     pub fn listing(&mut self, session: &Session) -> &Listing {
-        let state = (session.prj.writes(), session.prj.legacy_writes(), session.dirty(), session.file_name.clone());
+        let state = (session.prj.writes(), session.prj.generation(), session.dirty(), session.file_name.clone());
         if self.listing.as_ref().is_none_or(|(s, _)| *s != state) {
             self.listing = Some((state, Listing::of(&session.prj, read_history(session))));
         }

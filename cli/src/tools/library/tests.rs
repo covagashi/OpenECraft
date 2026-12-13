@@ -20,7 +20,7 @@ fn library_history_lists_the_revisions_of_an_item_with_the_author_given() {
     s.set_author(Some("Ann Smith".into()));
     for name in ["X 1", "X 2"] {
         s.edit("rename_symbol", |p| p.symbols.iter_mut().find(|u| u.key == "user:x").unwrap().name = name.into()).unwrap();
-        s.commit("rename_symbol").unwrap();
+        s.commit();
     }
     let one = run(&mut s, "library_history", json!({ "kind": "symbol", "key": "user:x" })).unwrap();
     let revisions = one["revisions"].as_array().unwrap();
