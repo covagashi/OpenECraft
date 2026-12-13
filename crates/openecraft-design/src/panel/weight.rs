@@ -8,10 +8,11 @@
 //! (`quantity_unit` "m") or else by pieces of the part's width (its length), fractions
 //! included. Every item counts, also those left out of the bill of materials: they weigh
 //! all the same. A part without a weight (0) or not found counts as 0 and is listed, so
-//! is an item without a part. Not counted: fastening hardware, rail standoffs and busbar
-//! holders; a device placed in several enclosures counts in full in each.
+//! is an item without a part and an enclosure whose body has no part. Not counted:
+//! fastening hardware, rail standoffs, busbar holders and the wires and cables inside;
+//! a device placed in several enclosures counts in full in each.
 
-use super::{components, item_name, part_by_number, Enclosure, ItemKind};
+use super::{components, item_name, part_by_number, Enclosure, ItemKind, Role};
 use crate::model::Project;
 use crate::strips;
 use std::collections::BTreeSet;
@@ -55,12 +56,13 @@ pub fn enclosure_weight(prj: &Project, e: &Enclosure) -> Weight {
         }
     };
     if !e.is_assembly() && !e.is_room() {
-        let own: Vec<(String, u32)> = components(e).into_iter().map(|c| (c.part, c.count)).filter(|(p, _)| !p.is_empty()).collect();
-        if own.is_empty() && !e.part.is_empty() {
-            add(&mut w, true, &e.part, 1.0);
+        let own = components(e);
+        // A body without a part weighs nothing: the enclosure is named like an item without a part.
+        if !own.iter().any(|c| c.role == Role::Body && !c.part.is_empty()) {
+            once(&mut w.without_part, &e.name);
         }
-        for (part, n) in own {
-            add(&mut w, true, &part, n as f32);
+        for c in own.iter().filter(|c| !c.part.is_empty()) {
+            add(&mut w, true, &c.part, c.count as f32);
         }
     }
     // The parts an item or the enclosure itself stands for are weighed there, not again with the device.

@@ -115,6 +115,20 @@ fn devices_and_items_without_a_part_are_listed() {
 }
 
 #[test]
+fn an_enclosure_without_a_part_is_listed() {
+    let mut prj = project();
+    let e = &mut prj.layout.enclosures[0];
+    (e.name, e.part) = ("+CAB9".into(), String::new());
+    let w = weight(&prj);
+    assert_eq!(w.own, 0.0);
+    assert_eq!(w.mounted, 7.5);
+    assert_eq!(w.without_part, ["+CAB9"]);
+    // An open assembly has no body to miss.
+    prj.layout.enclosures[0].kind = crate::panel::EnclosureKind::Assembly;
+    assert!(weight(&prj).without_part.is_empty());
+}
+
+#[test]
 fn a_part_an_item_stands_for_is_not_weighed_again_with_its_device() {
     let mut prj = project();
     prj.parts.push(part("PLATE", 6.0));

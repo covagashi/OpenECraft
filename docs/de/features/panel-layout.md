@@ -406,10 +406,10 @@ Abschlussdeckel, Endhalter und Brücken; Zubehör und Montageplatten zählen ihr
 Artikel; Tragschienen, Kabelkanäle und Sammelschienen ihre Schnittlänge (nach Metern bei
 einem Artikel, der nach Metern verkauft wird, sonst in Stücken der Länge des Artikels).
 Artikel ohne Gewicht und Elemente ohne Artikel zählen mit 0 kg und werden unter dem Wert
-aufgeführt. Das Gewicht wird neu berechnet, wenn sich ein Artikel eines Betriebsmittels
+aufgeführt, ebenso ein Gehäuse ohne Artikel. Das Gewicht wird neu berechnet, wenn sich ein Artikel eines Betriebsmittels
 im Gehäuse ändert. Der Befehl `enclosure_weight` liefert denselben Wert.
-Befestigungsmaterial, Abstandshalter der Tragschienen und Sammelschienenhalter werden
-nicht gezählt, und ein Betriebsmittel in mehreren Gehäusen zählt in jedem ganz.
+Befestigungsmaterial, Abstandshalter der Tragschienen, Sammelschienenhalter sowie die
+Drähte und Kabel darin werden nicht gezählt, und ein Betriebsmittel in mehreren Gehäusen zählt in jedem ganz.
 
 ## Anreihungen
 
