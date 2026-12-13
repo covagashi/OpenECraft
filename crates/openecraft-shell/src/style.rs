@@ -152,13 +152,78 @@ pub fn text_ratio(dark: bool, amount: f32) -> f32 {
     contrast(v.text_color(), v.panel_fill)
 }
 
-/// Spacing of the shell (applied once at start).
+/// Spacing and accordion guide lines of the shell (applied once at start).
 pub fn apply(ctx: &egui::Context) {
     ctx.all_styles_mut(|s| {
         s.spacing.item_spacing = egui::vec2(6.0, 4.0);
         s.spacing.button_padding = egui::vec2(6.0, 3.0);
         s.spacing.interact_size.y = 20.0;
+        s.spacing.indent = 16.0;
     });
+    for theme in [egui::Theme::Light, egui::Theme::Dark] {
+        ctx.style_mut_of(theme, |s| apply_indent_guides(&mut s.visuals));
+    }
+}
+
+/// Enables subtle vertical guide lines inside every collapsing tree / accordion.
+pub fn apply_indent_guides(v: &mut egui::Visuals) {
+    v.indent_has_left_vline = true;
+    let guide = if v.dark_mode { egui::Color32::from_gray(58) } else { egui::Color32::from_gray(204) };
+    v.widgets.noninteractive.bg_stroke = egui::Stroke::new(1.0, guide);
+}
+
+/// Tonal card, chip, segmented-tab and soft status tokens for both dark and light themes.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Surface {
+    pub card: Color32,
+    pub card_border: Color32,
+    pub row_alt: Color32,
+    pub pill_bg: Color32,
+    pub tab_active_bg: Color32,
+    pub tab_active_fg: Color32,
+    pub chip_bg: Color32,
+    pub chip_text: Color32,
+    pub accent_soft: Color32,
+    pub accent_fg: Color32,
+    pub error_bg: Color32,
+    pub warning_bg: Color32,
+    pub ok_bg: Color32,
+}
+
+pub fn surface(v: &egui::Visuals) -> Surface {
+    if v.dark_mode {
+        Surface {
+            card: Color32::from_gray(35),
+            card_border: Color32::from_gray(52),
+            row_alt: Color32::from_gray(32),
+            pill_bg: Color32::from_gray(38),
+            tab_active_bg: Color32::from_rgb(34, 121, 189),
+            tab_active_fg: Color32::WHITE,
+            chip_bg: Color32::from_rgb(28, 52, 74),
+            chip_text: Color32::from_rgb(125, 195, 248),
+            accent_soft: Color32::from_rgba_unmultiplied(59, 150, 221, 44),
+            accent_fg: Color32::from_rgb(105, 185, 248),
+            error_bg: Color32::from_rgba_unmultiplied(240, 110, 105, 42),
+            warning_bg: Color32::from_rgba_unmultiplied(235, 175, 60, 42),
+            ok_bg: Color32::from_rgba_unmultiplied(110, 200, 130, 42),
+        }
+    } else {
+        Surface {
+            card: Color32::WHITE,
+            card_border: Color32::from_gray(220),
+            row_alt: Color32::from_rgb(240, 241, 243),
+            pill_bg: Color32::from_gray(232),
+            tab_active_bg: Color32::from_rgb(23, 105, 170),
+            tab_active_fg: Color32::WHITE,
+            chip_bg: Color32::from_rgb(218, 236, 250),
+            chip_text: Color32::from_rgb(18, 82, 135),
+            accent_soft: Color32::from_rgba_unmultiplied(23, 105, 170, 28),
+            accent_fg: Color32::from_rgb(20, 96, 160),
+            error_bg: Color32::from_rgba_unmultiplied(190, 30, 30, 28),
+            warning_bg: Color32::from_rgba_unmultiplied(150, 95, 0, 30),
+            ok_bg: Color32::from_rgba_unmultiplied(30, 120, 55, 30),
+        }
+    }
 }
 
 /// Touch sizes (tablet mode at the workbench): larger buttons and rows, no smaller

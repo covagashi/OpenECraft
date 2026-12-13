@@ -95,3 +95,19 @@ fn text_contrast_is_applied_to_both_themes() {
     assert_eq!(dark, Color32::from_gray(STRONG_TEXT[0]));
     assert_eq!(light, Color32::from_gray(STRONG_TEXT[1]));
 }
+
+/// Tonal cards, chips, active segmented tabs and accordion guide lines keep contrast in both themes.
+#[test]
+fn tonal_surfaces_and_indent_guides_keep_contrast() {
+    for base in [egui::Visuals::light(), egui::Visuals::dark()] {
+        let mut v = base.clone();
+        apply_indent_guides(&mut v);
+        assert!(v.indent_has_left_vline, "indent guide enabled, dark {}", v.dark_mode);
+        assert!(v.widgets.noninteractive.bg_stroke.width >= 1.0);
+        let s = surface(&v);
+        assert_ne!(s.card, v.panel_fill, "card surface distinct from panel, dark {}", v.dark_mode);
+        assert!(contrast(v.text_color(), s.card) >= 4.5, "body text on card, dark {}", v.dark_mode);
+        assert!(contrast(s.tab_active_fg, s.tab_active_bg) >= 4.5, "active tab contrast, dark {}", v.dark_mode);
+        assert!(contrast(s.chip_text, s.chip_bg) >= 4.5, "chip contrast, dark {}", v.dark_mode);
+    }
+}
