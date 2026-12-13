@@ -686,6 +686,7 @@ Filter fan with outlet filter	Filterfläkt med utloppsfilter
 Filter rating	Filterfinhet
 Fire barriers and protection against thermal effects	Brandavskiljningar och skydd mot termisk påverkan
 Firmware version	Firmwareversion
+First column of the page (continues over the project or the structure)	Sidans första kolumn (fortsätter över projektet eller strukturen)
 First end only	Endast första änden
 First floor	Våning 1
 Fitting	Koppling
@@ -1461,6 +1462,7 @@ Panel layout in 3D for FreeCAD (macro)	Skåplayout i 3D för FreeCAD (makro)
 Panel layout settings	Inställningar för skåplayout
 Panel legend	Teckenförklaring för skåp
 Paper format of the plot frame	Ritningsramens pappersformat
+Paper format, orientation and size of the plot frame	Ritningsramens pappersformat, orientering och storlek
 Paper size	Pappersformat
 Parallel to the roof on roof hooks	Parallellt med taket på takkrokar
 Parking garage	Parkeringsgarage
@@ -1963,6 +1965,7 @@ Star	Stjärna
 Star contactor	Stjärnkontaktor
 Star time	Tid i stjärnkoppling
 Start / stop circuit with a relay: coil and contacts form one device with cross references and contact image, terminal strip, wire numbers, terminal diagram and connection list.	Start-/stoppkrets med ett relä: spole och kontakter bildar en apparat med korsreferenser och kontaktbild, plint, ledningsnummer, plintschema och förbindningslista.
+Start again on every page	Börja om på varje sida
 Start date	Startdatum
 Starting current ratio	Startströmsförhållande
 Starting torque	Startmoment

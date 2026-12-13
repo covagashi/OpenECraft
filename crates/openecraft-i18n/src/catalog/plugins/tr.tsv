@@ -176,6 +176,7 @@ Column to move: Material, Category, Text, Count, Enclosure, Group, No	Taşınaca
 Column to put it before; without it: at the end	Önüne konacağı sütun; olmadan: sona
 Column {} is listed twice	{} sütunu iki kez listelenmiş
 Columns of the pattern	Desenin sütunları
+Columns per page (page), continued over the project (project) or over the pages of the same structure (the key of an aspect: function, location …)	Sayfa başına sütunlar (page), proje boyunca (project) veya aynı yapının sayfaları boyunca devam eden (bir yönün anahtarı: function, location …)
 Columns, comma separated: Material, Category, Text, Count, Enclosure, Group, No	Sütunlar, virgülle ayrılmış: Material, Category, Text, Count, Enclosure, Group, No
 Conductive frame that needs equipotential bonding	Eş potansiyel kuşaklama gerektiren iletken şasi
 Configuration of an enclosure for the configurator of the enclosure maker: system, size, components, accessories and machining	Pano üreticisinin yapılandırıcısı için bir pano yapılandırması: sistem, boyut, bileşenler, aksesuarlar ve işleme

@@ -173,6 +173,7 @@ Column to move: Material, Category, Text, Count, Enclosure, Group, No	移動す�
 Column to put it before; without it: at the end	その前に置く列。省略時: 末尾
 Column {} is listed twice	列 {} が2回指定されています
 Columns of the pattern	パターンの列数
+Columns per page (page), continued over the project (project) or over the pages of the same structure (the key of an aspect: function, location …)	ページごとの列 (page)、プロジェクト全体で続く列 (project)、または同じ構造のページにわたって続く列 (アスペクトのキー: function、location …)
 Columns, comma separated: Material, Category, Text, Count, Enclosure, Group, No	列 (カンマ区切り): Material、Category、Text、Count、Enclosure、Group、No
 Conductive frame that needs equipotential bonding	等電位ボンディングが必要な導電性フレーム
 Configuration of an enclosure for the configurator of the enclosure maker: system, size, components, accessories and machining	エンクロージャーメーカーのコンフィギュレーター用のエンクロージャー構成: システム、サイズ、コンポーネント、付属品、加工
@@ -1413,7 +1414,7 @@ Unknown bus system: {}	不明なバスシステム: {}
 Unknown cable: {}	不明なケーブル: {}
 Unknown check: {}	不明なチェック: {}
 Unknown class: {}	不明なクラス: {}
-Unknown column numbering: {}	不明な列番号: {}
+Unknown column numbering: {}	不明な列の番号付け: {}
 Unknown connection end: {}	不明な接続端：{}
 Unknown data type: {}	不明なデータ型: {}
 Unknown direction {}: left, right, up or down	不明な方向 {}：left、right、up または down

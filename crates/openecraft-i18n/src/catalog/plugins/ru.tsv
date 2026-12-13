@@ -176,6 +176,7 @@ Column to move: Material, Category, Text, Count, Enclosure, Group, No	Перем
 Column to put it before; without it: at the end	Столбец, перед которым его поставить; без него: в конец
 Column {} is listed twice	Столбец {} указан дважды
 Columns of the pattern	Столбцы массива
+Columns per page (page), continued over the project (project) or over the pages of the same structure (the key of an aspect: function, location …)	Столбцы по страницам (page), продолжаемые по проекту (project) или по страницам одной структуры (ключ аспекта: function, location …)
 Columns, comma separated: Material, Category, Text, Count, Enclosure, Group, No	Столбцы через запятую: Material, Category, Text, Count, Enclosure, Group, No
 Conductive frame that needs equipotential bonding	Проводящая конструкция, требующая уравнивания потенциалов
 Configuration of an enclosure for the configurator of the enclosure maker: system, size, components, accessories and machining	Конфигурация корпуса для конфигуратора производителя корпусов: система, размер, компоненты, принадлежности и обработка

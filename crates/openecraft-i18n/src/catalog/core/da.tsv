@@ -686,6 +686,7 @@ Filter fan with outlet filter	Filterventilator med udgangsfilter
 Filter rating	Filterfinhed
 Fire barriers and protection against thermal effects	Brandadskillelser og beskyttelse mod termiske påvirkninger
 Firmware version	Firmwareversion
+First column of the page (continues over the project or the structure)	Sidens første kolonne (fortsætter over projektet eller strukturen)
 First end only	Kun første ende
 First floor	1. sal
 Fitting	Fitting
@@ -1461,6 +1462,7 @@ Panel layout in 3D for FreeCAD (macro)	Tavlelayout i 3D til FreeCAD (makro)
 Panel layout settings	Indstillinger for tavlelayout
 Panel legend	Tavlelegende
 Paper format of the plot frame	Plotrammens papirformat
+Paper format, orientation and size of the plot frame	Plotrammens papirformat, retning og størrelse
 Paper size	Papirformat
 Parallel to the roof on roof hooks	Parallelt med taget på tagkroge
 Parking garage	Parkeringshus, kælderparkering
@@ -1963,6 +1965,7 @@ Star	Stjerne
 Star contactor	Stjernekontaktor
 Star time	Tid i stjernekobling
 Start / stop circuit with a relay: coil and contacts form one device with cross references and contact image, terminal strip, wire numbers, terminal diagram and connection list.	Start-/stopkreds med et relæ: spole og kontakter udgør én komponent med krydshenvisninger og kontaktbillede, klemrække, ledningsnumre, klemplan og forbindelsesliste.
+Start again on every page	Start forfra på hver side
 Start date	Startdato
 Starting current ratio	Startstrømsforhold
 Starting torque	Startmoment

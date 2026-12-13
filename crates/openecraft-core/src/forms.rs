@@ -565,6 +565,11 @@ pub const PLACEHOLDERS: [(&str, &str); 48] = [
 
 /// Replaces the placeholders of a text; unknown ones stay as they are.
 pub fn fill(text: &str, prj: &Project, page_i: usize) -> String {
+    fill_with(text, prj, page_i, &|_| None)
+}
+
+/// [`fill`] with further placeholders: `extra` is asked first.
+fn fill_with(text: &str, prj: &Project, page_i: usize, extra: &dyn Fn(&str) -> Option<String>) -> String {
     let mut out = String::new();
     let mut i = 0;
     while i < text.len() {
@@ -575,7 +580,8 @@ pub fn fill(text: &str, prj: &Project, page_i: usize) -> String {
             continue;
         }
         if let (true, Some(end)) = (rest.starts_with('{'), rest.find('}')) {
-            match placeholder(prj, page_i, rest[1..end].trim()) {
+            let name = rest[1..end].trim();
+            match extra(name).or_else(|| placeholder(prj, page_i, name)) {
                 Some(v) => out.push_str(&v),
                 None => out.push_str(&rest[..=end]),
             }
@@ -590,11 +596,15 @@ pub fn fill(text: &str, prj: &Project, page_i: usize) -> String {
 }
 
 /// A text of the drawing of a frame `f` at `pos`: `{frame.column}` and `{frame.row}` give the
-/// column and row there (the columns of the page start after `offset` others), the other
-/// placeholders are filled as in title blocks.
+/// column and row there (the columns of the page start after `offset` others; empty on
+/// pages without strips), the other placeholders are filled as in title blocks.
 pub fn fill_frame_text(text: &str, prj: &Project, page_i: usize, f: &crate::frame::PlotFrame, offset: usize, pos: P) -> String {
-    let text = text.replace("{frame.column}", &f.column_label(f.column_index(pos), offset)).replace("{frame.row}", &f.row_of(pos));
-    fill(&text, prj, page_i)
+    let strips = crate::frame::has_strips(prj.pages[page_i].kind);
+    fill_with(text, prj, page_i, &|name| match name {
+        "frame.column" => Some(if strips { f.column_label(f.column_index(pos), offset) } else { String::new() }),
+        "frame.row" => Some(if strips { f.row_of(pos) } else { String::new() }),
+        _ => None,
+    })
 }
 
 /// Width of a text as the exports draw it ([`crate::text::drawn_width`]).

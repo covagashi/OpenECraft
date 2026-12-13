@@ -206,3 +206,15 @@ fn the_numbering_has_keys_and_a_frame_without_one_numbers_per_page() {
     assert_eq!(ColumnNumbering::from_key("="), Some(ColumnNumbering::Structure(Aspect::Function)));
     assert_eq!(ColumnNumbering::from_key("sheet"), None);
 }
+
+#[test]
+fn the_offsets_of_all_pages_at_once_match_the_offset_of_each() {
+    let numberings = [ColumnNumbering::Page, ColumnNumbering::Project, ColumnNumbering::Structure(Aspect::Function), ColumnNumbering::Structure(Aspect::Location)];
+    for numbering in numberings {
+        let mut prj = numbered(numbering);
+        prj.pages[2].location = "CAB1".into();
+        prj.pages[0].frame = "A4 landscape".into();
+        let each: Vec<usize> = (0..prj.pages.len()).map(|i| column_offset(&prj, i, of_page(&prj, i).column_numbering)).collect();
+        assert_eq!(column_offsets(&prj), each, "{numbering:?}");
+    }
+}

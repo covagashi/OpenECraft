@@ -686,6 +686,7 @@ Filter fan with outlet filter	Çıkış filtreli filtreli fan
 Filter rating	Filtre inceliği
 Fire barriers and protection against thermal effects	Yangın bariyerleri ve termal etkilere karşı koruma
 Firmware version	Donanım yazılımı sürümü
+First column of the page (continues over the project or the structure)	Sayfanın ilk sütunu (proje veya yapı boyunca devam eder)
 First end only	Yalnızca ilk uç
 First floor	Birinci kat
 Fitting	Rakor
@@ -1461,6 +1462,7 @@ Panel layout in 3D for FreeCAD (macro)	FreeCAD için 3D pano yerleşimi (makro)
 Panel layout settings	Pano yerleşimi ayarları
 Panel legend	Pano lejantı
 Paper format of the plot frame	Çizim çerçevesinin kağıt formatı
+Paper format, orientation and size of the plot frame	Çizim çerçevesinin kağıt formatı, yönü ve boyutu
 Paper size	Kağıt boyutu
 Parallel to the roof on roof hooks	Çatı kancaları üzerinde çatıya paralel
 Parking garage	Otopark
@@ -1962,6 +1964,7 @@ Star	Yıldız
 Star contactor	Yıldız kontaktörü
 Star time	Yıldız süresi
 Start / stop circuit with a relay: coil and contacts form one device with cross references and contact image, terminal strip, wire numbers, terminal diagram and connection list.	Röleli başlat / durdur devresi: bobin ve kontaklar çapraz referanslar ve kontak görüntüsüyle tek bir cihaz oluşturur; klemens dizisi, kablo numaraları, klemens şeması ve bağlantı listesi.
+Start again on every page	Her sayfada yeniden başla
 Start date	Başlangıç tarihi
 Starting current ratio	Kalkış akımı oranı
 Starting torque	Kalkış momenti

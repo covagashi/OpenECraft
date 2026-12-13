@@ -538,7 +538,7 @@ Colours	색상
 Column	열
 Column / row strips	열 / 행 눈금
 Column labels	열 레이블
-Column numbering	열 번호
+Column numbering	열 번호 매기기
 Column {}  Row {}	열 {}  행 {}
 Columns	열
 Columns / rows	열 / 행
@@ -3190,6 +3190,7 @@ Where the point is in the plant; y: its height above the ground level of the pla
 Where the roof was clicked in the 3D view	3D 보기에서 지붕을 클릭한 위치
 Where the structure of the device comes from: aspects equal to the structure around the symbol are inherited and follow when it moves into or out of a structure box; other aspects are the device's own and stay.	장치 구조의 출처: 기호 주변 구조와 같은 측면은 상속되며 기호를 구조 박스 안으로 또는 밖으로 이동하면 함께 변경됩니다. 다른 측면은 장치 고유의 것으로 유지됩니다.
 Where the wire starts and ends: a connection point from the part data, one generated from the function template, or the device centre if no connection point matches	전선이 시작하고 끝나는 곳: 부품 데이터의 연결 지점, 기능 템플릿에서 생성된 연결 지점 또는 일치하는 연결 지점이 없으면 장치 중심
+Whether the columns start again on every page or continue over the pages of the project or of the same structure	열을 페이지마다 다시 시작할지, 프로젝트 또는 같은 구조의 페이지에 걸쳐 이어갈지 여부
 While a tool waits for a point: type it in mm as x y from the base point, @dx dy or @length<angle from the last point, or !x y on the page; it acts like a click	도구가 점을 기다리는 동안: mm 로 기준점에서 x y, 마지막 점에서 @dx dy 또는 @길이<각도, 페이지에서 !x y 를 입력; 클릭처럼 작동
 Who created the project on the project server and when; not the drawing author below	프로젝트 서버에서 프로젝트를 만든 사람과 시간입니다. 아래의 도면 작성자가 아닙니다
 Whole building	건물 전체

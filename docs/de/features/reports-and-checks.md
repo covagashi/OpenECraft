@@ -190,7 +190,7 @@ auch rechts*, *Spaltenbeschriftung auch unten*; `set_frame` mit `margin_y`,
 wird mit seiner Norm aufgeführt und kann nicht bearbeitet werden: Kopieren Sie ihn, um ihn
 zu ändern.
 *Spaltennummerierung* (`set_frame` mit `column_numbering`) beginnt die Spalten auf jeder
-Seite neu (*Pro Seite*), zählt sie über die Seiten des Projekts weiter (*Über das Projekt*)
+Seite neu (*Auf jeder Seite neu beginnen*), zählt sie über die Seiten des Projekts weiter (*Über das Projekt*)
 oder über die Seiten derselben Struktur (z. B. *Über die Struktur: Funktion*: Die Seiten von
 `=A1` zählen gemeinsam weiter, `=A2` beginnt wieder bei 1). Seiten ohne Leisten wie das
 Deckblatt fügen keine Spalten hinzu, und Querverweise nennen die Spalten, die die Leisten

@@ -663,6 +663,7 @@ Fill level (%)	填充率 (%)
 Filter fan with outlet filter	带出风过滤器的过滤风扇
 Filter rating	过滤精度
 Firmware version	固件版本
+First column of the page (continues over the project or the structure)	页面的第一列（在项目或结构中连续）
 First end only	仅第一端
 First floor	二层
 Fitting	接头
@@ -1399,6 +1400,7 @@ Panel layout in 3D (glTF)	3D 安装板布局 (glTF)
 Panel layout settings	安装板布局设置
 Panel legend	机柜图例
 Paper format of the plot frame	图框的纸张格式
+Paper format, orientation and size of the plot frame	图框的纸张格式、方向和尺寸
 Paper size	纸张尺寸
 Parallel to the roof on roof hooks	平行于屋面，安装在屋面挂钩上
 Parking garage	停车库
@@ -1895,6 +1897,7 @@ Star	星形
 Star contactor	星形接触器
 Star time	星形运行时间
 Start / stop circuit with a relay: coil and contacts form one device with cross references and contact image, terminal strip, wire numbers, terminal diagram and connection list.	带继电器的启动 / 停止电路：线圈和触点组成一个设备，带交叉引用和触点映像；端子排、导线编号、端子图和连接列表。
+Start again on every page	每页重新开始
 Start date	开始日期
 Starting current ratio	启动电流比
 Starting torque	启动转矩

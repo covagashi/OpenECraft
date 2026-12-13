@@ -686,6 +686,7 @@ Filter fan with outlet filter	Filterventilator met uitblaasfilter
 Filter rating	Filterfijnheid
 Fire barriers and protection against thermal effects	Brandscheidingen en bescherming tegen thermische effecten
 Firmware version	Firmwareversie
+First column of the page (continues over the project or the structure)	Eerste kolom van de pagina (loopt door over het project of de structuur)
 First end only	Alleen eerste uiteinde
 First floor	Eerste verdieping
 Fitting	Fitting
@@ -1462,6 +1463,7 @@ Panel layout in 3D for FreeCAD (macro)	Kastlay-out in 3D voor FreeCAD (macro)
 Panel layout settings	Instellingen kastlay-out
 Panel legend	Kastlegenda
 Paper format of the plot frame	Papierformaat van het plotkader
+Paper format, orientation and size of the plot frame	Papierformaat, oriëntatie en grootte van het plotkader
 Paper size	Papierformaat
 Parallel to the roof on roof hooks	Parallel aan het dak op dakhaken
 Parking garage	Parkeergarage
@@ -1964,6 +1966,7 @@ Star	Ster
 Star contactor	Stermagneetschakelaar
 Star time	Stertijd
 Start / stop circuit with a relay: coil and contacts form one device with cross references and contact image, terminal strip, wire numbers, terminal diagram and connection list.	Start-/stopschakeling met een relais: spoel en contacten vormen één apparaat met kruisverwijzingen en contactbeeld, klemmenstrook, draadnummers, klemmenschema en verbindingslijst.
+Start again on every page	Op elke pagina opnieuw beginnen
 Start date	Begindatum
 Starting current ratio	Verhouding aanloopstroom
 Starting torque	Aanloopkoppel

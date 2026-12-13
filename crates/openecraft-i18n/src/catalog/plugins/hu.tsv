@@ -176,6 +176,7 @@ Column to move: Material, Category, Text, Count, Enclosure, Group, No	Az áthely
 Column to put it before; without it: at the end	Az az oszlop, amely elé kerül; nélküle: a végére
 Column {} is listed twice	A(z) {} oszlop kétszer szerepel
 Columns of the pattern	A minta oszlopai
+Columns per page (page), continued over the project (project) or over the pages of the same structure (the key of an aspect: function, location …)	Oszlopok oldalanként (page), a projekten át folytatva (project) vagy ugyanazon struktúra oldalain (egy aspektus kulcsa: function, location …)
 Columns, comma separated: Material, Category, Text, Count, Enclosure, Group, No	Oszlopok, vesszővel elválasztva: Material, Category, Text, Count, Enclosure, Group, No
 Conductive frame that needs equipotential bonding	Vezetőképes váz, amelyet be kell kötni a potenciálkiegyenlítésbe
 Configuration of an enclosure for the configurator of the enclosure maker: system, size, components, accessories and machining	Egy szekrény konfigurációja a szekrénygyártó konfigurátorához: rendszer, méret, komponensek, tartozékok és megmunkálás

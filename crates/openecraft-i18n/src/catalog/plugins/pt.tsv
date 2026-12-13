@@ -176,6 +176,7 @@ Column to move: Material, Category, Text, Count, Enclosure, Group, No	Coluna a m
 Column to put it before; without it: at the end	Coluna antes da qual colocá-la; sem ela: no final
 Column {} is listed twice	A coluna {} aparece duas vezes
 Columns of the pattern	Colunas do padrão
+Columns per page (page), continued over the project (project) or over the pages of the same structure (the key of an aspect: function, location …)	Colunas por página (page), continuadas pelo projeto (project) ou pelas páginas da mesma estrutura (a chave de um aspecto: function, location …)
 Columns, comma separated: Material, Category, Text, Count, Enclosure, Group, No	Colunas, separadas por vírgula: Material, Category, Text, Count, Enclosure, Group, No
 Conductive frame that needs equipotential bonding	Estrutura condutora que precisa de equipotencialização
 Configuration of an enclosure for the configurator of the enclosure maker: system, size, components, accessories and machining	Configuração de um gabinete para o configurador do fabricante de gabinetes: sistema, tamanho, componentes, acessórios e usinagem

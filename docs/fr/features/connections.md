@@ -322,7 +322,8 @@ comment un appareil reçoit son repère quand il est placé. Par défaut, il re�
 lettres repères et le numéro suivant de sa structure (`-K1`, `-K2`). Avec *Repérer les
 nouveaux appareils selon un format*, le repère suit un format qui peut nommer
 l'emplacement de l'appareil : `{letter}{page:2}.{column}{row}` donne `-Q09.2B` à un
-disjoncteur en page 9, colonne 2, ligne B (`{page:2}` écrit au moins deux chiffres).
+disjoncteur en page 9, colonne 2, ligne B (`{page:2}` écrit au moins deux chiffres ; `{column}` est la colonne que montre la bande,
+poursuivie sur le projet ou la structure quand le cadre numérote ainsi ses colonnes).
 Un format peut être fixé par lettre repère, un deuxième appareil au même emplacement
 reçoit `.2`, et avec `{n}` le compteur compte par emplacement. Les contacts et autres
 fonctions d'un appareil gardent son repère ; déplacer un appareil ne le change jamais,

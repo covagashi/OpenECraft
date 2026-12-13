@@ -176,6 +176,7 @@ Column to move: Material, Category, Text, Count, Enclosure, Group, No	Sloupec k 
 Column to put it before; without it: at the end	Sloupec, před který ho umístit; bez něj: na konec
 Column {} is listed twice	Sloupec {} je uveden dvakrát
 Columns of the pattern	Sloupce vzoru
+Columns per page (page), continued over the project (project) or over the pages of the same structure (the key of an aspect: function, location …)	Sloupce na stránku (page), pokračující přes projekt (project) nebo přes stránky stejné struktury (klíč aspektu: function, location …)
 Columns, comma separated: Material, Category, Text, Count, Enclosure, Group, No	Sloupce oddělené čárkou: Material, Category, Text, Count, Enclosure, Group, No
 Conductive frame that needs equipotential bonding	Vodivý rám, který vyžaduje ochranné pospojování
 Configuration of an enclosure for the configurator of the enclosure maker: system, size, components, accessories and machining	Konfigurace skříně pro konfigurátor výrobce skříní: systém, velikost, komponenty, příslušenství a obrábění

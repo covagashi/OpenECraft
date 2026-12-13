@@ -184,7 +184,7 @@ abajo*; `set_frame` con `margin_y`, `right_strip`, `bottom_strip`). Un marco tom
 norma del proyecto (*Normas* abajo) se lista con su norma y no se puede editar: cópielo para
 cambiarlo.
 *Numeración de columnas* (`set_frame` con `column_numbering`) empieza las columnas de nuevo
-en cada página (*Por página*), las continúa por las páginas del proyecto (*En todo el
+en cada página (*Empezar de nuevo en cada página*), las continúa por las páginas del proyecto (*En todo el
 proyecto*) o por las páginas de la misma estructura (p. ej. *Por la estructura: Función*:
 las páginas de `=A1` siguen contando juntas, `=A2` vuelve a empezar en 1). Las páginas sin
 franjas, como la portada, no añaden columnas, y las referencias cruzadas nombran las

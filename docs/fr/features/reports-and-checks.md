@@ -183,10 +183,10 @@ des renvois et leurs bandes, aussi répétées à droite de la zone de dessin et
 (*Normes* ci-dessous) est listé avec sa norme et ne peut pas être modifié : copiez-le pour
 le modifier.
 *Numérotation des colonnes* (`set_frame` avec `column_numbering`) recommence les colonnes
-à chaque page (*Par page*), les poursuit sur les pages du projet (*Sur tout le projet*) ou
+à chaque page (*Recommencer à chaque page*), les poursuit sur les pages du projet (*Sur tout le projet*) ou
 sur les pages de la même structure (p. ex. *Sur la structure : Fonction* : les pages de
-`=A1` se suivent, `=A2` recommence à 1). Les pages sans bandeaux, comme la page de garde,
-n'ajoutent pas de colonnes, et les renvois nomment les colonnes que montrent les bandeaux.
+`=A1` se suivent, `=A2` recommence à 1). Les pages sans bandes, comme la page de garde,
+n'ajoutent pas de colonnes, et les renvois nomment les colonnes que montrent les bandes.
 Textes spéciaux du cadre : `{frame}`, `{frame.paper}`, `{frame.size}`, `{frame.columns}`,
 `{frame.rows}`, `{frame.column.first}` et `{frame.column.last}` dans les cartouches ; les
 textes d'un dessin de cadre remplissent tous les champs des cartouches et prennent aussi

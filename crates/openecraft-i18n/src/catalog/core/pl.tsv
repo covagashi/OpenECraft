@@ -693,6 +693,7 @@ Filter fan with outlet filter	Wentylator z filtrem i filtrem wylotowym
 Filter rating	Dokładność filtracji
 Fire barriers and protection against thermal effects	Przegrody ogniowe i ochrona przed skutkami cieplnymi
 Firmware version	Wersja oprogramowania układowego
+First column of the page (continues over the project or the structure)	Pierwsza kolumna strony (kontynuowana w projekcie lub strukturze)
 First end only	Tylko pierwszy koniec
 First floor	Pierwsze piętro
 Fitting	Złączka
@@ -1473,6 +1474,7 @@ Panel layout in 3D for FreeCAD (macro)	Zabudowa szafy w 3D dla FreeCAD (makro)
 Panel layout settings	Ustawienia zabudowy szafy
 Panel legend	Legenda szafy
 Paper format of the plot frame	Format papieru ramki
+Paper format, orientation and size of the plot frame	Format papieru, orientacja i rozmiar ramki rysunku
 Paper size	Format papieru
 Parallel to the roof on roof hooks	Równolegle do dachu na hakach dachowych
 Parking garage	Garaż wielopoziomowy, garaż podziemny
@@ -1978,6 +1980,7 @@ Star	Gwiazda
 Star contactor	Stycznik gwiazdy
 Star time	Czas gwiazdy
 Start / stop circuit with a relay: coil and contacts form one device with cross references and contact image, terminal strip, wire numbers, terminal diagram and connection list.	Obwód start / stop z przekaźnikiem: cewka i styki tworzą jedno urządzenie z odsyłaczami i obrazem styków, listwa zaciskowa, numery przewodów, schemat listwy i lista połączeń.
+Start again on every page	Zaczynaj od nowa na każdej stronie
 Start date	Data rozpoczęcia
 Starting current ratio	Krotność prądu rozruchowego
 Starting torque	Moment rozruchowy

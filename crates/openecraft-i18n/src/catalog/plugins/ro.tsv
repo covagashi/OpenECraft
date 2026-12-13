@@ -176,6 +176,7 @@ Column to move: Material, Category, Text, Count, Enclosure, Group, No	Coloana de
 Column to put it before; without it: at the end	Coloana înaintea căreia să fie plasată; fără: la sfârșit
 Column {} is listed twice	Coloana {} este listată de două ori
 Columns of the pattern	Coloanele modelului
+Columns per page (page), continued over the project (project) or over the pages of the same structure (the key of an aspect: function, location …)	Coloane pe pagină (page), continuate pe proiect (project) sau pe paginile aceleiași structuri (cheia unui aspect: function, location …)
 Columns, comma separated: Material, Category, Text, Count, Enclosure, Group, No	Coloane, separate prin virgulă: Material, Category, Text, Count, Enclosure, Group, No
 Conductive frame that needs equipotential bonding	Cadru conductor care necesită legătură echipotențială
 Configuration of an enclosure for the configurator of the enclosure maker: system, size, components, accessories and machining	Configurația unei carcase pentru configuratorul producătorului de carcase: sistem, mărime, componente, accesorii și prelucrare

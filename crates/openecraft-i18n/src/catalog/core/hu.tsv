@@ -686,6 +686,7 @@ Filter fan with outlet filter	Szűrős ventilátor kilépő szűrővel
 Filter rating	Szűrési finomság
 Fire barriers and protection against thermal effects	Tűzgátak és védelem a hőhatások ellen
 Firmware version	Firmware-verzió
+First column of the page (continues over the project or the structure)	Az oldal első oszlopa (a projekten vagy a struktúrán át folytatódik)
 First end only	Csak az első vég
 First floor	Első emelet
 Fitting	Csatlakozószerelvény
@@ -1461,6 +1462,7 @@ Panel layout in 3D for FreeCAD (macro)	Szekrényelrendezés 3D-ben FreeCAD-hez (
 Panel layout settings	Szekrényelrendezés beállításai
 Panel legend	Szekrényjelmagyarázat
 Paper format of the plot frame	A rajzkeret papírmérete
+Paper format, orientation and size of the plot frame	A rajzkeret papírmérete, tájolása és mérete
 Paper size	Papírméret
 Parallel to the roof on roof hooks	A tetővel párhuzamosan tetőkampókon
 Parking garage	Parkolóház, mélygarázs
@@ -1963,6 +1965,7 @@ Star	Csillag
 Star contactor	Csillag mágneskapcsoló
 Star time	Csillagkapcsolási idő
 Start / stop circuit with a relay: coil and contacts form one device with cross references and contact image, terminal strip, wire numbers, terminal diagram and connection list.	Start / stop áramkör relével: a tekercs és az érintkezők egy eszközt alkotnak kereszthivatkozásokkal és érintkezőképpel; sorkapocs, vezetékszámok, sorkapocsrajz és kapcsolatlista.
+Start again on every page	Újrakezdés minden oldalon
 Start date	Kezdés dátuma
 Starting current ratio	Indítási áramviszony
 Starting torque	Indítónyomaték

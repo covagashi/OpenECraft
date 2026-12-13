@@ -176,6 +176,7 @@ Column to move: Material, Category, Text, Count, Enclosure, Group, No	Siirrettä
 Column to put it before; without it: at the end	Sarake, jonka eteen se sijoitetaan; ilman: loppuun
 Column {} is listed twice	Sarake {} on lueteltu kahdesti
 Columns of the pattern	Kuvion sarakkeet
+Columns per page (page), continued over the project (project) or over the pages of the same structure (the key of an aspect: function, location …)	Sarakkeet sivuittain (page), jatkuen projektissa (project) tai saman rakenteen sivuilla (aspektin avain: function, location …)
 Columns, comma separated: Material, Category, Text, Count, Enclosure, Group, No	Sarakkeet pilkuilla erotettuina: Material, Category, Text, Count, Enclosure, Group, No
 Conductive frame that needs equipotential bonding	Johtava runko, joka on liitettävä potentiaalintasaukseen
 Configuration of an enclosure for the configurator of the enclosure maker: system, size, components, accessories and machining	Kotelon konfiguraatio kotelovalmistajan konfiguraattoria varten: järjestelmä, koko, komponentit, tarvikkeet ja työstö

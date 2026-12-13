@@ -686,6 +686,7 @@ Filter fan with outlet filter	Filtrační ventilátor s výstupním filtrem
 Filter rating	Jemnost filtrace
 Fire barriers and protection against thermal effects	Protipožární přepážky a ochrana před tepelnými účinky
 Firmware version	Verze firmwaru
+First column of the page (continues over the project or the structure)	První sloupec stránky (pokračuje přes projekt nebo strukturu)
 First end only	Jen první konec
 First floor	1. patro
 Fitting	Šroubení
@@ -1461,6 +1462,7 @@ Panel layout in 3D for FreeCAD (macro)	Rozvržení rozváděče ve 3D pro FreeCA
 Panel layout settings	Nastavení rozvržení rozváděče
 Panel legend	Legenda rozváděče
 Paper format of the plot frame	Formát papíru rámečku výkresu
+Paper format, orientation and size of the plot frame	Formát papíru, orientace a velikost rámečku výkresu
 Paper size	Formát papíru
 Parallel to the roof on roof hooks	Rovnoběžně se střechou na střešních hácích
 Parking garage	Parkovací dům, podzemní garáž
@@ -1963,6 +1965,7 @@ Star	Hvězda
 Star contactor	Stykač hvězdy
 Star time	Doba chodu do hvězdy
 Start / stop circuit with a relay: coil and contacts form one device with cross references and contact image, terminal strip, wire numbers, terminal diagram and connection list.	Obvod start / stop s relé: cívka a kontakty tvoří jedno zařízení s křížovými odkazy a obrazem kontaktů, svorkovnice, čísla vodičů, schéma svorkovnice a seznam spojení.
+Start again on every page	Začít znovu na každé stránce
 Start date	Datum zahájení
 Starting current ratio	Poměr záběrného proudu
 Starting torque	Záběrný moment

@@ -686,6 +686,7 @@ Filter fan with outlet filter	Вентилятор із фільтром і ви
 Filter rating	Тонкість фільтрації
 Fire barriers and protection against thermal effects	Протипожежні перегородки та захист від теплових впливів
 Firmware version	Версія мікропрограми
+First column of the page (continues over the project or the structure)	Перший стовпець сторінки (продовжується по проєкту або структурі)
 First end only	Лише перший кінець
 First floor	Другий поверх
 Fitting	Фітинг
@@ -1461,6 +1462,7 @@ Panel layout in 3D for FreeCAD (macro)	Компонування шафи в 3D �
 Panel layout settings	Параметри компонування шафи
 Panel legend	Легенда шафи
 Paper format of the plot frame	Формат паперу рамки
+Paper format, orientation and size of the plot frame	Формат паперу, орієнтація та розмір рамки аркуша
 Paper size	Формат паперу
 Parallel to the roof on roof hooks	Паралельно даху на покрівельних гаках
 Parking garage	Паркінг, підземний гараж
@@ -1963,6 +1965,7 @@ Star	Зірка
 Star contactor	Контактор зірки
 Star time	Час роботи в зірці
 Start / stop circuit with a relay: coil and contacts form one device with cross references and contact image, terminal strip, wire numbers, terminal diagram and connection list.	Схема пуску / зупинки з реле: котушка та контакти утворюють один пристрій із перехресними посиланнями та дзеркалом контактів, клемник, номери проводів, схема клемника та перелік з'єднань.
+Start again on every page	Починати заново на кожній сторінці
 Start date	Дата початку
 Starting current ratio	Кратність пускового струму
 Starting torque	Пусковий момент

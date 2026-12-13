@@ -686,6 +686,7 @@ Filter fan with outlet filter	Suodatintuuletin poistosuodattimella
 Filter rating	Suodatustarkkuus
 Fire barriers and protection against thermal effects	Palokatkot ja suojaus lämpövaikutuksilta
 Firmware version	Laiteohjelmistoversio
+First column of the page (continues over the project or the structure)	Sivun ensimmäinen sarake (jatkuu projektissa tai rakenteessa)
 First end only	Vain ensimmäinen pää
 First floor	2. kerros
 Fitting	Putkiliitin
@@ -1461,6 +1462,7 @@ Panel layout in 3D for FreeCAD (macro)	Kaappiasennus 3D-muodossa FreeCADille (ma
 Panel layout settings	Kaappiasennuksen asetukset
 Panel legend	Kaapin selite
 Paper format of the plot frame	Piirustuskehyksen paperikoko
+Paper format, orientation and size of the plot frame	Piirustuskehyksen paperikoko, suunta ja mitat
 Paper size	Paperikoko
 Parallel to the roof on roof hooks	Katon suuntaisesti kattokoukuilla
 Parking garage	Pysäköintihalli
@@ -1963,6 +1965,7 @@ Star	Tähti
 Star contactor	Tähtikontaktori
 Star time	Tähtikytkennän aika
 Start / stop circuit with a relay: coil and contacts form one device with cross references and contact image, terminal strip, wire numbers, terminal diagram and connection list.	Käynnistys- / pysäytyspiiri releellä: kela ja koskettimet muodostavat yhden laitteen ristiviittauksineen ja kosketinkuvineen, riviliitin, johdinnumerot, riviliitinkaavio ja kytkentäluettelo.
+Start again on every page	Aloita alusta jokaisella sivulla
 Start date	Aloituspäivä
 Starting current ratio	Käynnistysvirtasuhde
 Starting torque	Käynnistysmomentti

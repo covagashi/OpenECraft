@@ -93,6 +93,27 @@ fn a_frame_numbers_its_columns_over_a_structure_level_and_shows_its_special_text
     assert_eq!(texts, ["Plant =A1/2", "Paths A3 10x6", "11-20", "11B"]);
 }
 
+#[test]
+fn frame_texts_escape_and_trim_like_title_blocks_and_stay_empty_on_pages_without_strips() {
+    use crate::frame::{ColumnNumbering, PlotFrame};
+    let mut prj = Project::default();
+    let at = prj.pages.len();
+    crate::ops::add_page(&mut prj, PageKind::Report(ReportId::new("plugin_contents")), at);
+    let text = |pos: P, text: &str| Prim::Text { pos, text: text.into(), size: 2.5, anchor: Anchor::Left, angle: None, color: None };
+    let artwork = vec![text(p(16., 60.), "{{frame.column}} { frame.row }"), text(p(16., 290.), "[{frame.column}|{frame.column.first}]")];
+    crate::frame::set(&mut prj, PlotFrame { name: "Paths".into(), column_numbering: ColumnNumbering::Project, artwork, ..Default::default() }).unwrap();
+    prj.forms.default_frame = "Paths".into();
+    let drawn = |page: usize| {
+        let mut d = Rec::default();
+        draw_frame(&mut d, &prj, page);
+        d.texts.into_iter().map(|t| t.1).collect::<Vec<_>>()
+    };
+    assert_eq!(drawn(0), ["{frame.column} B", "[1|1]"]);
+    // A report page has no columns: neither its own nor a range of the next page's.
+    assert_eq!(drawn(at), ["{frame.column} ", "[|]"]);
+    assert_eq!(crate::frame::column_range(&prj, at), (String::new(), String::new()));
+}
+
 /// The frame editor's preview draws the title block in the edited frame, also when the
 /// page uses another one.
 #[test]

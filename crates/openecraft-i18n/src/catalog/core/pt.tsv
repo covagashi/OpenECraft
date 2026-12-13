@@ -686,6 +686,7 @@ Filter fan with outlet filter	Ventilador com filtro e filtro de saída
 Filter rating	Grau de filtragem
 Fire barriers and protection against thermal effects	Barreiras corta-fogo e proteção contra efeitos térmicos
 Firmware version	Versão de firmware
+First column of the page (continues over the project or the structure)	Primeira coluna da página (continua pelo projeto ou pela estrutura)
 First end only	Somente a primeira extremidade
 First floor	Primeiro andar
 Fitting	Engate
@@ -1461,6 +1462,7 @@ Panel layout in 3D for FreeCAD (macro)	Layout do painel em 3D para FreeCAD (macr
 Panel layout settings	Configurações do layout do painel
 Panel legend	Legenda do painel
 Paper format of the plot frame	Formato de papel da moldura
+Paper format, orientation and size of the plot frame	Formato de papel, orientação e tamanho da moldura de plotagem
 Paper size	Tamanho do papel
 Parallel to the roof on roof hooks	Paralelo ao telhado sobre ganchos
 Parking garage	Garagem
@@ -1963,6 +1965,7 @@ Star	Estrela
 Star contactor	Contator de estrela
 Star time	Tempo em estrela
 Start / stop circuit with a relay: coil and contacts form one device with cross references and contact image, terminal strip, wire numbers, terminal diagram and connection list.	Circuito liga / desliga com um relé: bobina e contatos formam um dispositivo com referências cruzadas e imagem de contatos, régua de bornes, números de fios, diagrama de bornes e lista de conexões.
+Start again on every page	Recomeçar em cada página
 Start date	Data de início
 Starting current ratio	Relação de corrente de partida
 Starting torque	Torque de partida

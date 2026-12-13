@@ -351,7 +351,9 @@ Standardmäßig erhält es seine Kennbuchstaben und die nächste Nummer seiner S
 (`-K1`, `-K2`). Mit *Neue Betriebsmittel nach Format kennzeichnen* folgt das
 Kennzeichen einem Format, das den Platz des Betriebsmittels nennen kann:
 `{letter}{page:2}.{column}{row}` ergibt `-Q09.2B` für einen Schutzschalter auf Seite 9
-in Spalte 2, Zeile B (`{page:2}` schreibt mindestens zwei Stellen). Ein Format lässt
+in Spalte 2, Zeile B (`{page:2}` schreibt mindestens zwei Stellen; `{column}` ist die Spalte, die die Leiste
+zeigt, über das Projekt oder die Struktur weitergezählt, wenn der Plotrahmen seine
+Spalten so nummeriert). Ein Format lässt
 sich je Kennbuchstabe festlegen, ein zweites Betriebsmittel am selben Ort erhält `.2`,
 und mit `{n}` zählt der Zähler je Ort. Kontakte und andere Funktionen eines
 Betriebsmittels behalten sein Kennzeichen; das Verschieben eines Betriebsmittels ändert

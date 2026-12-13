@@ -686,6 +686,7 @@ Filter fan with outlet filter	Ventilator cu filtru și filtru de evacuare
 Filter rating	Finețe de filtrare
 Fire barriers and protection against thermal effects	Bariere antifoc și protecție împotriva efectelor termice
 Firmware version	Versiune firmware
+First column of the page (continues over the project or the structure)	Prima coloană a paginii (continuă pe proiect sau pe structură)
 First end only	Doar primul capăt
 First floor	Etajul 1
 Fitting	Racord
@@ -1461,6 +1462,7 @@ Panel layout in 3D for FreeCAD (macro)	Amplasare în tablou în 3D pentru FreeCA
 Panel layout settings	Setări amplasare în tablou
 Panel legend	Legendă tablou
 Paper format of the plot frame	Formatul de hârtie al chenarului
+Paper format, orientation and size of the plot frame	Formatul de hârtie, orientarea și dimensiunea chenarului
 Paper size	Format hârtie
 Parallel to the roof on roof hooks	Paralel cu acoperișul pe cârlige de acoperiș
 Parking garage	Parcare, garaj subteran
@@ -1963,6 +1965,7 @@ Star	Stea
 Star contactor	Contactor de stea
 Star time	Durata în stea
 Start / stop circuit with a relay: coil and contacts form one device with cross references and contact image, terminal strip, wire numbers, terminal diagram and connection list.	Circuit pornire / oprire cu un releu: bobina și contactele formează un aparat cu referințe încrucișate și imaginea contactelor, șir de cleme, numere de fire, schema șirului de cleme și lista conexiunilor.
+Start again on every page	Reîncepe pe fiecare pagină
 Start date	Data de început
 Starting current ratio	Raportul curentului de pornire
 Starting torque	Cuplu de pornire

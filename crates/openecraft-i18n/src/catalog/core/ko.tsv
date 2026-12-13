@@ -666,6 +666,7 @@ Filter fan with outlet filter	배출 필터가 있는 필터 팬
 Filter rating	여과 등급
 Fire barriers and protection against thermal effects	방화 구획 및 열적 영향에 대한 보호
 Firmware version	펌웨어 버전
+First column of the page (continues over the project or the structure)	페이지의 첫 번째 열(프로젝트 또는 구조에 걸쳐 이어짐)
 First end only	첫 번째 끝만
 First floor	2층
 Fitting	피팅
@@ -1407,6 +1408,7 @@ Panel layout in 3D (glTF)	3D 패널 레이아웃(glTF)
 Panel layout settings	패널 레이아웃 설정
 Panel legend	패널 범례
 Paper format of the plot frame	플롯 프레임의 용지 형식
+Paper format, orientation and size of the plot frame	플롯 프레임의 용지 형식, 방향 및 크기
 Paper size	용지 크기
 Parallel to the roof on roof hooks	지붕 후크 위에 지붕과 평행
 Parking garage	주차장
@@ -1902,6 +1904,7 @@ Star	스타
 Star contactor	스타 접촉기
 Star time	스타 시간
 Start / stop circuit with a relay: coil and contacts form one device with cross references and contact image, terminal strip, wire numbers, terminal diagram and connection list.	릴레이를 이용한 시작 / 정지 회로: 코일과 접점이 상호 참조 및 접점 이미지와 함께 하나의 장치를 구성; 단자대, 전선 번호, 단자도 및 연결 목록.
+Start again on every page	페이지마다 다시 시작
 Start date	시작일
 Starting current ratio	기동 전류비
 Starting torque	기동 토크

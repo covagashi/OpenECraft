@@ -669,6 +669,7 @@ Fill level (%)	充填率 (%)
 Filter fan with outlet filter	排気フィルター付きフィルターファン
 Filter rating	ろ過精度
 Firmware version	ファームウェアバージョン
+First column of the page (continues over the project or the structure)	ページの最初の列 (プロジェクトまたは構造にわたって続く)
 First end only	第 1 端のみ
 First floor	2 階
 Fitting	継手
@@ -1422,6 +1423,7 @@ Panel layout in 3D (glTF)	盤レイアウト 3D (glTF)
 Panel layout settings	盤レイアウトの設定
 Panel legend	盤凡例
 Paper format of the plot frame	図枠の用紙サイズ
+Paper format, orientation and size of the plot frame	図枠の用紙サイズ、向き、寸法
 Paper size	用紙サイズ
 Parallel to the roof on roof hooks	屋根フックで屋根と平行
 Parking garage	駐車場
@@ -1922,6 +1924,7 @@ Star	スター
 Star contactor	スター電磁接触器
 Star time	スター時間
 Start / stop circuit with a relay: coil and contacts form one device with cross references and contact image, terminal strip, wire numbers, terminal diagram and connection list.	リレーによる起動 / 停止回路：コイルと接点は相互参照と接点イメージを持つ1つの機器を構成します。端子台、線番号、端子図、接続リスト。
+Start again on every page	ページごとに最初から
 Start date	開始日
 Starting current ratio	始動電流比
 Starting torque	始動トルク

@@ -162,7 +162,7 @@ references and their strips, also repeated right of the drawing area and below i
 `margin_y`, `right_strip`, `bottom_strip`). A frame taken from a standard of the project
 (*Standards* below) is listed with its standard and cannot be edited: copy it to change it.
 *Column numbering* (`set_frame` with `column_numbering`) starts the columns again on every
-page (*Per page*), continues them over the pages of the project (*Over the project*) or over
+page (*Start again on every page*), continues them over the pages of the project (*Over the project*) or over
 the pages of the same structure (e.g. *Over the structure: Function*: the pages of `=A1`
 count on together, `=A2` starts at 1 again). Pages without strips, such as the cover, add
 no columns, and cross references name the columns the strips show. Special texts of the
