@@ -686,7 +686,23 @@ done before it is, a bad text merge, or a project copied while it is open. Again
   the old host left, numbers its lines after every number it saw (`Journal::go_on_after`) and journals what
   the old host never confirmed; a run of the command line whose host was killed replays those lines too before
   it writes alone. `store::lease` holds the lease of a host on a network share (`.session/<n>.json` made by an
-  exclusive create, heartbeat, the fences `.save/<n>/`), not used yet.
+  exclusive create, heartbeat, the fences `.save/<n>/`).
+  Built (3.26 PR 5c, staged saves): a folder written under a lease (`ProjectFolderStore::stage_under`,
+  `Session::host_under_lease`, `lease::Held`: the lease shared by the saves and the heartbeat) stages every commit
+  in the fence of its session (`fold::apply_staged`): the files are written into `.save/<n>/` as `w0`, `w1`, …,
+  the save journal is written there and renamed to `.save/fold.json` (naming the session and the BLAKE3 hash of
+  every file), the files are renamed into place from the fence, a file to remove is moved into the fence and
+  removed there, and the journal is moved back into the fence at the end. Every rename needs the fence, which the
+  host never makes again: a host that stalled while a new host moved its fence to `.save/stale/` changes no file
+  more and fails with the reason (`LeaseError::Lost`). A commit starts only while the last renewal is younger than
+  half the lease (`Held::may_save`); the session's folds renew it first when the heartbeat is due. A step stopped
+  by a crash is finished by its own host at its next commit, or by the new host from `.save/stale/<n>/` with the
+  files that still hold the journal's hashes (`fold::recover_as`); a program without the lease leaves a step whose
+  fence is still there to its host. On a local disk, under the lock of the operating system, the steps stay
+  beside their places: staging needs the session number of a lease and adds a rename per removed file.
+  Limits: nothing claims a lease yet (that comes with the guests on a share, 5.11), the heartbeat runs only with
+  the folds, a whole save (`ProjectFolder::save`) checks the lease but is not staged, and the manifest written
+  after a change of format is checked, not staged.
   Limits: only the editor hosts (a long-lived MCP server or command line run joins, never hosts); the guests on
   a network share, the hook installed for the user (3.29) and the browser's tabs come later.
 

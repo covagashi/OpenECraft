@@ -2542,3 +2542,62 @@ fn a_folder_is_read_from_its_files_as_a_commit_holds_them() {
     assert_eq!(read.pages.len(), prj.pages.len());
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// A folder in memory hosted under the lease of a share by session 1, with the clock of the lease.
+fn leased_folder(name: &str) -> (Fs, PathBuf, ProjectFolderStore, std::sync::Arc<std::sync::atomic::AtomicU64>) {
+    use super::super::lease;
+    let fs: Fs = fsys::MemoryFs::shared();
+    let manifest = PathBuf::from(format!("/share/{name}/plant/Plant.oecproj"));
+    let mut store = ProjectFolderStore::create_in(&fs, &manifest, &demo_project()).unwrap();
+    let dir = manifest.parent().unwrap().to_path_buf();
+    let lease::Claim::Host(lease) = lease::claim(fs.clone(), &dir, lease::SessionFile::default(), 0, lease::Times::default()).unwrap() else { panic!("hosts") };
+    let clock = std::sync::Arc::new(std::sync::atomic::AtomicU64::new(1_000));
+    let time = clock.clone();
+    store.stage_under(lease::Held::with_clock(lease, move || time.load(std::sync::atomic::Ordering::Relaxed)));
+    (fs, dir, store, clock)
+}
+
+fn renamed(store: &mut ProjectFolderStore, name: &str) -> Result<Saved, String> {
+    let loaded = store.load().unwrap().project;
+    let mut edited = loaded.clone();
+    edited.pages[0].name = name.into();
+    store.commit_folded(&Changeset::between(Some(&loaded), &edited).unwrap(), Some(7), &fold::Retry::default())
+}
+
+fn first_page_name(fs: &Fs, dir: &Path) -> String {
+    let manifest = walk(&**fs, dir).into_iter().find(|p| is_manifest(p)).unwrap();
+    ProjectFolder::open_in(fs, &manifest).unwrap().peek().unwrap().project.pages[0].name.clone()
+}
+
+#[test]
+fn a_commit_under_a_lease_is_staged_in_its_fence_and_stops_after_a_takeover() {
+    use super::super::lease;
+    let (fs, dir, mut store, clock) = leased_folder("staged");
+    renamed(&mut store, "Staged").unwrap();
+    assert_eq!(first_page_name(&fs, &dir), "Staged");
+    let fence = lease::fence(&dir, 1);
+    assert!(fs.is_dir(&fence) && fs.list(&fence).unwrap().is_empty(), "staged in the fence, which stays");
+    assert!(!fs.exists(&dir.join(fold::JOURNAL)));
+    assert!(walk(&*fs, &dir).iter().all(|p| !p.to_string_lossy().ends_with(".tmp")), "nothing written beside its place");
+    // Another program takes over (this host's heartbeat stopped): this one writes nothing more.
+    let lease::Claim::Host(_) = lease::claim(fs.clone(), &dir, lease::SessionFile::default(), 10 * 60_000, lease::Times::default()).unwrap() else { panic!("takes over") };
+    clock.store(2_000, std::sync::atomic::Ordering::Relaxed);
+    assert_eq!(renamed(&mut store, "Too late").unwrap_err(), lease::LeaseError::Lost { by: 2 }.to_string());
+    assert_eq!(first_page_name(&fs, &dir), "Staged");
+    assert!(!fs.exists(&fence), "no fence is made again");
+}
+
+#[test]
+fn a_host_whose_renewal_is_older_than_half_the_lease_starts_no_save() {
+    use super::super::lease;
+    let (fs, dir, mut store, clock) = leased_folder("stale-renewal");
+    let half = lease::Times::default().lease / 2;
+    clock.store(half, std::sync::atomic::Ordering::Relaxed);
+    assert_eq!(renamed(&mut store, "Late").unwrap_err(), lease::LeaseError::Stale.to_string());
+    assert_ne!(first_page_name(&fs, &dir), "Late");
+    assert!(!fs.exists(&dir.join(fold::JOURNAL)) && fs.list(&lease::fence(&dir, 1)).unwrap().is_empty(), "nothing begun");
+    // Renewed, it saves again.
+    assert!(store.lease().unwrap().renew_if_due(0).unwrap());
+    renamed(&mut store, "Renewed").unwrap();
+    assert_eq!(first_page_name(&fs, &dir), "Renewed");
+}

@@ -13,7 +13,7 @@
 //! shortcut: no journal over several files and no `.lock` yet, the operation journal (roadmap 3.26) takes over the crash safety
 
 use super::cache::{self, Context};
-use super::fold;
+use super::{fold, lease};
 use super::integrity::{self, Folded, BACKUP};
 use super::split_folder::{self, Saved};
 use super::parts_index::{self, PartsIndex};
@@ -401,6 +401,9 @@ pub struct ProjectFolder {
     pub manifest: Manifest,
     /// Who the open cache is for (`store::cache`).
     pub(crate) cache: CacheFor,
+    /// The lease of a share this program hosts the folder under: its commits are staged in
+    /// the fence of the lease and start only while it is fresh ([`fold::apply_staged`]).
+    lease: Option<lease::Held>,
 }
 
 thread_local! {
@@ -496,7 +499,7 @@ impl ProjectFolder {
         make_dir(&**fs, dir)?;
         // A project of its own: a new ID, and nothing of the working copy it was.
         let manifest = Manifest { id: new_id(dir, &prj.info.name), standards: vec!["general".into()], ..Default::default() };
-        let folder = ProjectFolder { fs: fs.clone(), manifest_path: manifest_path.to_path_buf(), manifest, cache: CacheFor::None };
+        let folder = ProjectFolder { fs: fs.clone(), manifest_path: manifest_path.to_path_buf(), manifest, cache: CacheFor::None, lease: None };
         folder.save(&prj.as_new_project())?;
         ProjectFolder::open_in(fs, manifest_path)
     }
@@ -521,7 +524,7 @@ impl ProjectFolder {
         if data.layout > FOLDER_LAYOUT || data.layout == DB_LAYOUT {
             return Err(tr_fmt!("The project was written by a newer version (file layout {})", data.layout));
         }
-        Ok(ProjectFolder { fs: fs.clone(), manifest_path: manifest.to_path_buf(), manifest: data, cache: CacheFor::opened() })
+        Ok(ProjectFolder { fs: fs.clone(), manifest_path: manifest.to_path_buf(), manifest: data, cache: CacheFor::opened(), lease: None })
     }
 
     /// The manifest on disk: none when there is none, an error when it is damaged or
@@ -603,6 +606,12 @@ impl ProjectFolder {
     /// its next save).
     pub fn is_current(&self) -> bool {
         self.manifest.layout >= FOLDER_LAYOUT
+    }
+
+    /// Writes the folder as the host of the lease `lease` of a share (ADR 0008): every commit
+    /// is staged in its fence ([`fold::apply_staged`]) and starts only while it is fresh.
+    pub fn stage_under(&mut self, lease: lease::Held) {
+        self.lease = Some(lease);
     }
 
     /// The files that differ from the record of the last fold or save (`journal/folded.json`),
@@ -891,8 +900,12 @@ impl ProjectFolder {
 
     /// Makes the folder hold `prj`. A file another program changed since the project
     /// was read stays as it is (counted in `foreign`): the project lacks its changes
-    /// until it is read again.
+    /// until it is read again. Under a lease it starts only while the lease is fresh.
+    /// shortcut: the files of a whole save are not staged in the fence of the lease (a commit's are)
     pub fn save(&self, prj: &Project) -> Result<Saved, String> {
+        if let Some(lease) = &self.lease {
+            lease.may_save().map_err(|e| e.to_string())?;
+        }
         storage::refuse_newer_index(self.fs.read(&self.dir().join(INDEX_FILE)).ok().as_deref())?;
         let mut prj = prj.clone();
         prj.sync_device_ids();
@@ -1012,10 +1025,13 @@ impl ProjectFolder {
 
     /// [`ProjectFolder::commit`] of a fold of the operation journal: with `seq`, the last
     /// folded sequence number goes into `journal/seq.json` in the same step, after the files.
+    /// Under a lease ([`ProjectFolder::stage_under`]) the step is staged in its fence, and
+    /// none starts when the lease was lost or not renewed within half of it.
     pub fn commit_folded(&self, changes: &Changeset, seq: Option<u64>, retry: &fold::Retry) -> Result<Saved, String> {
         let (dir, fs) = (self.dir(), &*self.fs);
+        let under = self.lease.as_ref().map(lease::Held::may_save).transpose().map_err(|e| e.to_string())?;
         // A step a crash stopped is finished first.
-        fold::recover(fs, dir, retry)?;
+        fold::recover_as(fs, dir, under, retry)?;
         storage::refuse_newer_index(self.fs.read(&dir.join(INDEX_FILE)).ok().as_deref())?;
         let _ = self.backup_at(now());
         let mut seen = SEEN.lock().ok().and_then(|all| all.get(&self.key()).cloned()).unwrap_or_else(|| hash_disk(fs, dir));
@@ -1086,12 +1102,20 @@ impl ProjectFolder {
         if let Some(seq) = seq {
             staged.writes.push((format!("{}/{}", super::journal::DIR, super::journal::SEQ_FILE), super::journal::seq_json(seq)));
         }
-        fold::apply(fs, dir, &staged.writes, &gone, retry)?;
+        match under {
+            Some(n) => fold::apply_staged(fs, dir, n, &staged.writes, &gone, retry)?,
+            None => fold::apply(fs, dir, &staged.writes, &gone, retry)?,
+        }
         saved.changed += gone.len();
         // A change of the file format (standards that gained or lost their items) goes to the
         // manifest too, which older versions read before the project.
         // A manifest left damaged or half-merged is kept for the user to resolve, as by `save`.
-        if let Some(format) = changes.records.get(storage::INDEX).and_then(|index| storage::index_format(index)) {
+        // shortcut: the manifest is written after the staged step, checked again under a lease, not staged
+        let format = changes.records.get(storage::INDEX).and_then(|index| storage::index_format(index));
+        if let Some(lease) = self.lease.as_ref().filter(|_| format.is_some()) {
+            lease.check().map_err(|e| e.to_string())?;
+        }
+        if let Some(format) = format {
             match self.disk_manifest() {
                 Err(_) => saved.foreign += 1,
                 Ok(base) => {
@@ -1834,6 +1858,16 @@ impl ProjectFolderStore {
     /// Whether the folder is of the layout this version writes.
     pub fn is_current(&self) -> bool {
         self.folder.is_current()
+    }
+
+    /// [`ProjectFolder::stage_under`].
+    pub fn stage_under(&mut self, lease: lease::Held) {
+        self.folder.stage_under(lease);
+    }
+
+    /// The lease the folder is written under, if any.
+    pub fn lease(&self) -> Option<&lease::Held> {
+        self.folder.lease.as_ref()
     }
 
     /// [`ProjectFolder::changed_since_fold`].

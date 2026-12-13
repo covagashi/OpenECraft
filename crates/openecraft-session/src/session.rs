@@ -170,6 +170,10 @@ pub struct Session {
     /// Milliseconds since 1970 (`openecraft_core::uuid::now_ms`; tests set their own).
     clock: Box<dyn Fn() -> u64 + Send + Sync>,
     save_error: Option<String>,
+    /// The lease of a share this session hosts its folder under ([`Session::host_under_lease`]).
+    lease: Option<openecraft_core::store::lease::Held>,
+    /// The last folded sequence number, for the heartbeat of the lease.
+    lease_folded: u64,
     /// Files of the folder another program changed that a write would have replaced.
     store_foreign: usize,
     /// The project is new to the session (at its start or replaced) and has no analysis
@@ -450,6 +454,8 @@ impl Session {
             clock: Box::new(openecraft_core::uuid::now_ms),
             stored_checked: false,
             save_error: None,
+            lease: None,
+            lease_folded: 0,
             store_foreign: 0,
             replaced: true,
             opening: None,
@@ -726,6 +732,20 @@ impl Session {
         self.save_error.take()
     }
 
+    /// Hosts the folder under the lease `lease` of a share (ADR 0008; none: under the lock
+    /// of the operating system): the folds renew it when its heartbeat is due and are staged
+    /// in its fence; once another program took over, they write nothing more and fail with
+    /// the reason ([`Session::take_save_error`]).
+    /// shortcut: renewed only by the folds; a heartbeat of its own comes with the guests on a share (roadmap 5.11)
+    pub fn host_under_lease(&mut self, lease: Option<openecraft_core::store::lease::Held>) {
+        self.lease = lease;
+    }
+
+    /// Whether another program took over the folder this session hosted under a lease.
+    pub fn lease_lost(&self) -> bool {
+        self.lease.as_ref().is_some_and(|lease| matches!(lease.check(), Err(openecraft_core::store::lease::LeaseError::Lost { .. })))
+    }
+
     /// Files another program changed that the last writes did not replace, once.
     pub fn take_store_foreign(&mut self) -> usize {
         std::mem::take(&mut self.store_foreign)
@@ -885,7 +905,15 @@ impl Session {
             floor.map_or(j.seq(), |first| j.seq().min(first - 1))
         });
         // The record of the counter before the files that hold the new ids: without it they are not written.
-        let folder = self.keep_counter().and_then(|()| ProjectFolderStore::open(&manifest));
+        let mut folder = self.keep_counter().and_then(|()| ProjectFolderStore::open(&manifest));
+        if let (Some(lease), Ok(store)) = (&self.lease, &mut folder) {
+            // Before a save, and when it is due: the renewal checks the lease too.
+            if let Err(e) = lease.renew_if_due(self.lease_folded) {
+                folder = Err(e.to_string());
+            } else {
+                store.stage_under(lease.clone());
+            }
+        }
         let (checked, committed) = (self.stored_checked, self.history.committed());
         let touched = self.folded_rev.map(|rev| self.history.changes_since(rev));
         // The folder as read may name other rows than the project has (an older format, rows that loading joined): the first write puts them right.
@@ -907,6 +935,7 @@ impl Session {
                 }
                 self.fold_retry = None;
                 self.unfolded_since = None;
+                self.lease_folded = seq.unwrap_or(self.lease_folded);
                 self.store_foreign += saved.foreign;
                 self.mark_saved();
                 if let (Some(journal), Some(seq), Some(dir)) = (&self.journal, seq, manifest.parent()) {

@@ -79,3 +79,25 @@ fn a_session_file_left_unreadable_by_a_lost_power_is_taken_over_after_the_lease(
     assert_eq!(lease.file().n, 3, "the unreadable number stays taken");
     assert_eq!(lease.check(), Ok(()));
 }
+
+#[test]
+fn a_held_lease_renews_when_due_and_gives_its_number_to_a_save_while_fresh() {
+    let fs: Fs = MemoryFs::shared();
+    let dir = plant(&fs);
+    let Claim::Host(lease) = claim(fs.clone(), &dir, me("pc-1"), 0, Times::default()).unwrap() else { panic!("hosts") };
+    let clock = std::sync::Arc::new(std::sync::atomic::AtomicU64::new(0));
+    let time = clock.clone();
+    let held = Held::with_clock(lease, move || time.load(std::sync::atomic::Ordering::Relaxed));
+    assert_eq!(held.may_save(), Ok(1));
+    assert!(!held.renew_if_due(3).unwrap(), "not due yet");
+    clock.store(MINUTE, std::sync::atomic::Ordering::Relaxed);
+    assert_eq!(held.may_save(), Err(LeaseError::Stale), "half the lease since the last renewal");
+    assert!(held.renew_if_due(3).unwrap());
+    assert_eq!(current(&*fs, &dir).unwrap().and_then(|(_, f)| f).map(|f| (f.heartbeat, f.folded)), Some((MINUTE, 3)));
+    assert_eq!(held.clone().may_save(), Ok(1), "a clone shares the lease");
+    // Taken over: the renewal and the save are refused.
+    let Claim::Host(_) = claim(fs.clone(), &dir, me("pc-2"), 4 * MINUTE, Times::default()).unwrap() else { panic!("takes over") };
+    clock.store(MINUTE + 20_000, std::sync::atomic::Ordering::Relaxed);
+    assert_eq!(held.may_save(), Err(LeaseError::Lost { by: 2 }));
+    assert_eq!(held.renew_if_due(4), Err(LeaseError::Lost { by: 2 }));
+}

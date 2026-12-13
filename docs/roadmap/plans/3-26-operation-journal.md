@@ -308,6 +308,27 @@ when an open or a save elsewhere fails, so that it never writes the files beside
 the journal before the tool answers, also without a guest (once per tool call; the editor still does not wait per
 edit). Kept as decided: a fold that keeps foreign files drops the run's changes to them, guests' steps included
 (their lines go to the history), as the editor host does; tools name a project folder, not a folder above it.
+Amended with PR 5c, **staged saves** (left for later by PR 5b): a fold or commit of a folder written under the
+lease of a share (`ProjectFolderStore::stage_under`, `Session::host_under_lease`; `lease::Held` shares the lease
+between the saves and the heartbeat) is staged in the fence `.save/<n>/` of its session (`fold::apply_staged`):
+the files go there as `w<i>`, the save journal is written there and renamed to `.save/fold.json` (with the session
+and the BLAKE3 hash of every file), the files are renamed into place from the fence, a file to remove is moved into
+the fence and removed there, and the journal moves back into the fence at the end, so every rename needs the fence.
+A host whose fence a new host moved to `.save/stale/` changes no file more and fails with `LeaseError::Lost`; a
+commit starts only while the last renewal is younger than half the lease, and the folds of the session renew it
+first when the heartbeat is due. A step a crash stopped is finished by its host at its next commit, or by the new
+host from `.save/stale/<n>/` with the files that hold the journal's hashes (`fold::recover_as`); a program without
+the lease leaves a step whose fence is still there to its host. **Decided: staging only under the lease.** The ADR
+names the lock of the operating system as the guard on a local disk and the lease as the only one on a share, and
+staging needs the session number of a lease (there is none under `.lock`) and costs a rename more per removed file
+and a journal moved twice; on a local disk the steps stay beside their places as in PR 2. Tests (in memory): a step
+staged and renamed into place, a host stalled in a save whose fence a takeover moved aside changes no file
+afterwards, a crash between two renames repaired by the host and by a new host, a staged file without its hash left
+out, a host whose renewal is older than half the lease starts no save, a commit after a takeover refused, the
+session's folds staged, renewed and refused after a takeover. Still left for later: claiming the lease when a
+folder lies on a share and the heartbeat of a host that does not edit (with the guests on a share, 5.11); a whole
+save (`ProjectFolder::save`) is checked against the lease but not staged, and the manifest written after a change
+of format is checked again, not staged.
 
 **PR 6 (S). Benchmark.** Save cost at 500, 2,000 and 5,000 pages before and after; results into
 [storage.md](../../architecture/storage.md#speed-of-the-storage-layer). Done-when 3.

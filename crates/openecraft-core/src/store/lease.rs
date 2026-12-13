@@ -9,11 +9,17 @@
 //! ([`Lease::may_write`]): a new host moves the fences of the hosts before it to
 //! `.save/stale/`, so an old host that wakes in the middle of a save stops.
 //!
+//! A save under the lease is staged in the fence ([`super::fold::apply_staged`]): its files
+//! are written into `.save/<n>/` and renamed into place from there, so that the renames of a
+//! host whose fence was moved aside find no source; the new host finishes a step stopped
+//! that way from `.save/stale/<n>/` ([`super::fold::recover_as`]). [`Held`] shares the lease
+//! between the saves of the folder and the heartbeat of its host.
+//!
 //! What is to come with the shared sessions (roadmap 5.11): the guests over the network,
-//! the saves staged in the fence, and the tests on Windows Server, Samba and a NAS that a
-//! reader on another computer sees the current listing. The takeover itself works as on one
-//! computer ([`super::local`]): the new host replays the old host's journal and numbers
-//! its lines after every number a guest saw ([`super::journal::Journal::go_on_after`]).
+//! the heartbeat of a host that does not edit, and the tests on Windows Server, Samba and a
+//! NAS that a reader on another computer sees the current listing. The takeover itself works
+//! as on one computer ([`super::local`]): the new host replays the old host's journal and
+//! numbers its lines after every number a guest saw ([`super::journal::Journal::go_on_after`]).
 
 use super::local::SESSION_DIR;
 use crate::fsys::{FileSystem, Fs};
@@ -21,6 +27,7 @@ use openecraft_i18n::{io_error, tr, tr_fmt};
 use serde::{Deserialize, Serialize};
 use std::io;
 use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex, MutexGuard};
 
 /// The version of the session file.
 pub const VERSION: u32 = 1;
@@ -264,6 +271,70 @@ impl Lease {
         let bytes = serde_json::to_vec_pretty(file).map_err(|e| LeaseError::Io(e.to_string()))?;
         self.fs.write_atomic(&session_path(&self.dir, self.file.n), &bytes).map_err(|e| LeaseError::Io(io_error(&e)))
     }
+}
+
+/// The lease of a host shared by the saves of its folder and its heartbeat, with the clock
+/// both take the time from ([`super::layout::ProjectFolderStore::stage_under`]).
+#[derive(Clone)]
+pub struct Held {
+    lease: Arc<Mutex<Lease>>,
+    clock: Arc<dyn Fn() -> u64 + Send + Sync>,
+}
+
+impl std::fmt::Debug for Held {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Held").field("lease", &self.lease).finish_non_exhaustive()
+    }
+}
+
+impl Held {
+    /// The lease on the clock of the system (milliseconds since 1970).
+    pub fn new(lease: Lease) -> Held {
+        Held::with_clock(lease, crate::uuid::now_ms)
+    }
+
+    /// The lease on the clock `clock` (milliseconds; tests).
+    pub fn with_clock(lease: Lease, clock: impl Fn() -> u64 + Send + Sync + 'static) -> Held {
+        Held { lease: Arc::new(Mutex::new(lease)), clock: Arc::new(clock) }
+    }
+
+    fn lease(&self) -> MutexGuard<'_, Lease> {
+        self.lease.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
+    }
+
+    /// The session number: the name of the fence of the saves.
+    pub fn n(&self) -> u64 {
+        self.lease().file.n
+    }
+
+    /// Whether a save may start now ([`Lease::may_write`]): the session number when it may.
+    pub fn may_save(&self) -> Result<u64, LeaseError> {
+        let lease = self.lease();
+        lease.may_write((self.clock)())?;
+        Ok(lease.file.n)
+    }
+
+    /// Whether this program still hosts the folder ([`Lease::check`]).
+    pub fn check(&self) -> Result<(), LeaseError> {
+        self.lease().check()
+    }
+
+    /// Renews the heartbeat when it is due, with the number of the last folded transaction;
+    /// whether it renewed.
+    pub fn renew_if_due(&self, folded: u64) -> Result<bool, LeaseError> {
+        let now = (self.clock)();
+        let mut lease = self.lease();
+        if !lease.due(now) {
+            return Ok(false);
+        }
+        lease.renew(now, folded).map(|()| true)
+    }
+}
+
+/// Why the host of session `n` of `project_dir` cannot write: the session that took over.
+pub fn lost(fs: &dyn FileSystem, project_dir: &Path, n: u64) -> LeaseError {
+    let by = numbers(fs, project_dir).ok().and_then(|numbers| numbers.last().copied()).filter(|&m| m > n).unwrap_or(n + 1);
+    LeaseError::Lost { by }
 }
 
 /// Removes the folder `dir` with what it holds; best effort.

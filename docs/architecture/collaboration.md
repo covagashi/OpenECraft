@@ -67,7 +67,9 @@ session, as the team server would; the others join it.
    - Checking the number is not enough on its own: a host that stalls after its check (a paused virtual machine, a
      long garbage collection of the file server) can still finish a write after the takeover, and an atomic rename
      does not stop it. Saves are therefore staged in `.save/<n>/`, and a new host first moves the old host's staging
-     folder aside, so a host that wakes in the middle of a save has nothing left to rename. Item
+     folder aside, so a host that wakes in the middle of a save has nothing left to rename; the new host finishes
+     the save from the folder moved aside, by the save journal and the hashes of the files (built with 3.26 PR 5c,
+     `store::fold::apply_staged`, [storage.md](storage.md#storage)). Item
      [5.11](../roadmap/phase-5-co-authoring.md#5-11) proves it by failure tests on Windows Server, Samba and a NAS: a host
      stalled in the middle of a save, or a laptop that sleeps and wakes, cannot change a file after a guest took over.
 7. **Permanent owner.** A project can name one machine that hosts whenever it runs, such as the lead engineer's
