@@ -266,7 +266,8 @@ fn edited(old: &Project, edit: impl FnOnce(&mut Project)) -> (Project, ChangeSet
     let rev = history.rev;
     let mut new = old.clone();
     edit(&mut new);
-    assert!(history.track(&new, true), "the edit changes the project");
+    let ops = crate::engine::diff(history.committed(), &new).into_iter().map(crate::engine::Op::Typed).collect();
+    assert!(history.track_ops(&new, ops, ""), "the edit changes the project");
     (history.committed().clone(), history.changes_since(rev))
 }
 

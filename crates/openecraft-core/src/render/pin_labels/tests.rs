@@ -194,3 +194,104 @@ fn terminals_show_their_connection_point_designations() {
     sym(&mut kit, x4).pins = ["a", "b", "c", "d"].map(String::from).to_vec();
     assert_eq!(places(&kit, x4).len(), 4);
 }
+
+/// A four-pole breaker drawn by a user: the poles 5 mm apart, 1/3/5/7 at the top,
+/// 2/4/6/8 at the bottom, each lead 5 mm long (issue #744).
+fn four_pole(kit: &mut Kit) -> u64 {
+    use crate::symlib::{UserPin, UserSymbol};
+    let x = [0.0, 5.0, 10.0, 15.0];
+    let mut prims = Vec::new();
+    let mut pins = Vec::new();
+    for (k, x) in x.iter().enumerate() {
+        prims.push(Prim::Line { a: p(*x, 0.0), b: p(*x, 5.0), dashed: false });
+        prims.push(Prim::Line { a: p(*x, 10.0), b: p(*x, 15.0), dashed: false });
+        pins.push(UserPin { pos: p(*x, 0.0), label: (2 * k + 1).to_string(), internal: false });
+    }
+    for (k, x) in x.iter().enumerate() {
+        pins.push(UserPin { pos: p(*x, 15.0), label: (2 * k + 2).to_string(), internal: false });
+    }
+    kit.prj.symbols.push(UserSymbol { key: "user:four_pole".into(), prims, pins, ..Default::default() });
+    kit.sym("user:four_pole", 100.0, 100.0, "-Q1", "")
+}
+
+fn prefer(kit: &mut Kit, pins: impl IntoIterator<Item = usize>, side: LabelSide) {
+    let u = kit.prj.symbols.iter_mut().find(|u| u.key == "user:four_pole").unwrap();
+    u.pin_label_sides.extend(pins.into_iter().map(|i| (i, side)));
+}
+
+/// Sides of the designations of the top poles (1, 3, 5, 7), in the symbol's orientation.
+fn top_sides(kit: &Kit, id: u64) -> Vec<LabelSide> {
+    places(kit, id).iter().filter(|l| l.pin < 4).map(|l| l.side).collect()
+}
+
+#[test]
+fn a_preferred_side_keeps_the_designations_of_a_multipole_symbol_aligned() {
+    let mut kit = Kit::new();
+    let q = four_pole(&mut kit);
+    // A wire passing left of pole 3 pushes its designation to the other side.
+    let id = kit.prj.new_id();
+    kit.prj.pages[0].wires.push(Wire { id, a: p(103.9, 95.0), b: p(103.9, 104.0), ..Default::default() });
+    let scattered = top_sides(&kit, q);
+    assert!(scattered.iter().any(|s| *s != scattered[0]), "{scattered:?}");
+
+    prefer(&mut kit, 0..4, LabelSide::Right);
+    assert_eq!(top_sides(&kit, q), [LabelSide::Right; 4]);
+    let top: Vec<_> = places(&kit, q).into_iter().filter(|l| l.pin < 4).collect();
+    assert!(top.iter().all(|l| (l.pos.y - top[0].pos.y).abs() < 1e-4 && l.shift == P::default()), "one row: {top:?}");
+    assert!(top.iter().all(|l| l.anchor == Anchor::Left));
+    // The bottom poles keep the usual order.
+    assert!(places(&kit, q).iter().filter(|l| l.pin >= 4).all(|l| l.side == LabelSide::Left));
+}
+
+#[test]
+fn a_preferred_side_turns_and_mirrors_with_the_symbol() {
+    let mut kit = Kit::new();
+    let q = four_pole(&mut kit);
+    prefer(&mut kit, 0..4, LabelSide::Right);
+    for (rot, mirror) in [(1, false), (2, false), (3, false), (0, true), (1, true)] {
+        let s = sym(&mut kit, q);
+        (s.rot, s.mirror) = (rot, mirror);
+        assert_eq!(top_sides(&kit, q), [LabelSide::Right; 4], "rot {rot} mirror {mirror}");
+        let on_page = LabelSide::Right.on_page(rot, mirror);
+        let def = kit.prj.symbol("user:four_pole").unwrap();
+        for l in places(&kit, q).iter().filter(|l| l.pin < 4) {
+            let pin = def.pin_world(l.pin, p(100.0, 100.0), rot, mirror);
+            let away = l.bounds.center() - pin;
+            assert!(away.x * on_page.dir().x + away.y * on_page.dir().y > 0.0, "{l:?} not {on_page:?} of {pin:?}");
+        }
+    }
+}
+
+#[test]
+fn a_blocked_preferred_side_still_gives_way_and_a_hand_placed_side_wins() {
+    let mut kit = Kit::new();
+    let q = four_pole(&mut kit);
+    prefer(&mut kit, 0..4, LabelSide::Right);
+    // A wire right of pole 7 takes its preferred place.
+    let id = kit.prj.new_id();
+    kit.prj.pages[0].wires.push(Wire { id, a: p(116.1, 95.0), b: p(116.1, 104.0), ..Default::default() });
+    let l = places(&kit, q);
+    assert_eq!(l[3].side, LabelSide::Left, "{:?}", l[3]);
+    assert!(!l[3].bounds.expand(CLEARANCE).crosses(p(116.1, 95.0), p(116.1, 104.0)));
+    assert_eq!(top_sides(&kit, q)[..3], [LabelSide::Right; 3]);
+    // A side chosen on the placed symbol comes before the one of its definition.
+    sym(&mut kit, q).set_pin_placement(0, PinPlacement { side: Some(LabelSide::Above), offset: P::default() });
+    assert_eq!(places(&kit, q)[0].side, LabelSide::Above);
+}
+
+#[test]
+fn hidden_designations_keep_their_connection_points() {
+    let mut kit = Kit::new();
+    let q = four_pole(&mut kit);
+    prefer(&mut kit, 0..4, LabelSide::Right);
+    kit.prj.symbols.iter_mut().find(|u| u.key == "user:four_pole").unwrap().show_pin_labels = false;
+    assert!(places(&kit, q).is_empty());
+    // The connection point stays: a wire to pole 3 joins -Q1:3 and -K1:13 in one net.
+    let k = kit.sym("no", 140.0, 90.0, "-K1", "");
+    let w = kit.wire((q, "3"), (k, "13"));
+    let nl = crate::netlist::Netlist::build(&kit.prj, true);
+    let net = nl.net_of_wire(w).unwrap();
+    let mut names: Vec<_> = net.pins.iter().map(|x| crate::netlist::pin_designation(&kit.prj, *x)).collect();
+    names.sort();
+    assert_eq!(names, ["-K1:13", "-Q1:3"]);
+}

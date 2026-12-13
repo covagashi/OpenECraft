@@ -552,6 +552,15 @@ impl Layouts {
 
 static NEXT_SCENE: AtomicU64 = AtomicU64::new(1);
 
+impl Scene3d {
+    /// A scene of nothing but `faces`, with no layout behind it (see [`super::faces3d`]).
+    pub(super) fn of_faces(faces: Vec<SceneFace>) -> Scene3d {
+        let pts: Vec<V3> = faces.iter().flat_map(|f| f.pts[..f.n as usize].to_vec()).collect();
+        let bounds = if pts.is_empty() { ([0.0; 3], [0.0; 3]) } else { bounds(&pts) };
+        Scene3d { id: NEXT_SCENE.fetch_add(1, Ordering::Relaxed), bounds, faces, ..Default::default() }
+    }
+}
+
 /// Hash of a set whatever the order of its elements.
 fn unordered<T: Hash>(items: impl Iterator<Item = T>) -> u64 {
     items
@@ -1739,7 +1748,7 @@ impl PanelUi {
                 if !self.show_wires && !selected && !done {
                     continue;
                 }
-                let (color, stripe, width) = super::wire_look(&wire.color, selected, done, selected_wire.is_some());
+                let (color, stripe, width) = super::wire_look(super::WireColors::of(prj), &wire.color, selected, done, selected_wire.is_some());
                 let diameter = openecraft_core::harness::outer_diameter(&wire.cross_section);
                 // Door ends run along the door and over the hinge loop; the part on the
                 // door swings with it (and how far each point turns with the door).

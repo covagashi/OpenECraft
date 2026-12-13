@@ -13,6 +13,24 @@ use std::collections::{HashMap, HashSet};
 /// Between the numbers of the levels.
 pub const SEPARATOR: char = '.';
 
+/// Between the number of a page's section and its number: `.` (`C.1`) unless the
+/// project sets another one, or none (`C1`).
+pub fn page_separator(prj: &Project) -> &str {
+    prj.structures.page_separator.as_deref().unwrap_or(".")
+}
+
+/// Whether `sep` can stand between a section and a page number: none, or one
+/// character that is no letter, digit or blank and not `/` (which ends the
+/// designation in a full page name, `=A1/3`).
+pub fn valid_page_separator(sep: &str) -> bool {
+    let mut chars = sep.chars();
+    match (chars.next(), chars.next()) {
+        (None, _) => true,
+        (Some(c), None) => !c.is_alphanumeric() && !c.is_whitespace() && !c.is_control() && c != '/',
+        _ => false,
+    }
+}
+
 pub fn get(prj: &Project, id: u64) -> Option<&Section> {
     if id == 0 {
         return None;
@@ -46,11 +64,15 @@ pub fn full_number(prj: &Project, id: u64) -> String {
     numbers.join(&SEPARATOR.to_string())
 }
 
-/// What the names of the section's pages start with, e.g. `2.3.`; empty for the top
-/// level.
+/// What the names of the section's pages start with, e.g. `2.3.` (`2.3` without a
+/// [`page_separator`]); empty for the top level.
 pub fn prefix(prj: &Project, id: u64) -> String {
-    let n = full_number(prj, id);
-    if n.is_empty() { n } else { format!("{n}{SEPARATOR}") }
+    prefix_of(prj, &full_number(prj, id))
+}
+
+/// What the names of the pages of a section with the full number `full` start with.
+pub fn prefix_of(prj: &Project, full: &str) -> String {
+    if full.is_empty() { String::new() } else { format!("{full}{}", page_separator(prj)) }
 }
 
 /// `2.3  Main supply`.
@@ -169,7 +191,7 @@ fn rename_pages(prj: &mut Project, ids: &[u64], old: &str, new: &str) {
     if old == new {
         return;
     }
-    let (old, new) = (format!("{old}{SEPARATOR}"), format!("{new}{SEPARATOR}"));
+    let (old, new) = (prefix_of(prj, old), prefix_of(prj, new));
     for pg in prj.pages.iter_mut().filter(|p| ids.contains(&p.section) && !p.locked) {
         if let Some(rest) = pg.name.strip_prefix(old.as_str()) {
             pg.name = format!("{new}{rest}");
@@ -293,6 +315,23 @@ pub fn move_section_to(prj: &mut Project, id: u64, parent: u64, before: Option<u
     Ok(())
 }
 
+/// Moves a section into `parent` (0: top level) before its subsection `before`
+/// (`None`: after them) and keeps its number, unless that is taken there
+/// ([`set_parent`]); the numbers of the other sections stay too. The pages follow.
+pub fn place_section(prj: &mut Project, id: u64, parent: u64, before: Option<u64>) -> Result<(), &'static str> {
+    set_parent(prj, id, parent)?;
+    if before == Some(id) {
+        return Ok(());
+    }
+    let Some(at) = prj.sections.iter().position(|s| s.id == id) else { return Ok(()) };
+    let s = prj.sections.remove(at);
+    let before = before.filter(|b| children(prj, parent).contains(b));
+    let at = before.and_then(|b| prj.sections.iter().position(|s| s.id == b)).unwrap_or(prj.sections.len());
+    prj.sections.insert(at, s);
+    sort_pages(prj);
+    Ok(())
+}
+
 /// The full number a section gets from [`move_section_to`].
 pub fn number_after_move(prj: &Project, id: u64, parent: u64, before: Option<u64>) -> Result<String, &'static str> {
     let mut sim = Project { sections: prj.sections.clone(), pages: Vec::new(), ..Project::default() };
@@ -313,14 +352,19 @@ pub fn move_page(prj: &mut Project, page: usize, section: u64) -> Result<usize, 
 
 /// The name a page gets when it moves into a section (0: top level): its number
 /// within its section if that is free there, otherwise the next one; within its own
-/// section it keeps its name.
+/// section it keeps its name. A page of the top level whose name already starts with
+/// the section's prefix (`C3` into section `C` without a separator) keeps it.
 pub fn moved_name(prj: &Project, page: usize, section: u64) -> String {
     let section = if get(prj, section).is_some() { section } else { 0 };
     if of_page(prj, page) == section {
         return prj.pages[page].name.clone();
     }
-    let local = local_name(prj, page);
-    let name = format!("{}{local}", prefix(prj, section));
+    let prefix = prefix(prj, section);
+    let local = match prj.pages[page].name.strip_prefix(prefix.as_str()) {
+        Some(rest) if of_page(prj, page) == 0 && !prefix.is_empty() && !rest.is_empty() => rest,
+        _ => local_name(prj, page),
+    };
+    let name = format!("{prefix}{local}");
     let per = prj.structures.page_numbers == PageNumbers::PerDesignation;
     let taken = local.is_empty() || prj.pages.iter().enumerate().any(|(i, p)| i != page && p.name == name && (!per || same_designation(p, &prj.pages[page])));
     if taken { next_name_in(prj, section, Some(page), &prj.pages[page]) } else { name }
@@ -388,6 +432,47 @@ pub fn delete(prj: &mut Project, id: u64) -> Result<(), &'static str> {
         rename_pages(prj, &ids, &old, &full_number(prj, c));
     }
     sort_pages(prj);
+    Ok(())
+}
+
+/// Sets the [`page_separator`] (`.` the default); the pages of the sections whose
+/// names start with their section's prefix follow (`C.3` becomes `C3`), released pages
+/// keep their name. Refuses what [`valid_page_separator`] refuses and a name another
+/// page has.
+pub fn set_page_separator(prj: &mut Project, sep: &str) -> Result<(), &'static str> {
+    if !valid_page_separator(sep) {
+        return Err(tr_const!("Between section and page number: nothing or one character that is no letter, digit, blank or /"));
+    }
+    let old: HashMap<u64, String> = prj.sections.iter().map(|s| (s.id, prefix(prj, s.id))).collect();
+    let before = std::mem::replace(&mut prj.structures.page_separator, (sep != ".").then(|| sep.to_string()));
+    let new: HashMap<u64, String> = prj.sections.iter().map(|s| (s.id, prefix(prj, s.id))).collect();
+    let mut names: Vec<String> = prj.pages.iter().map(|p| p.name.clone()).collect();
+    for (i, pg) in prj.pages.iter().enumerate().filter(|(_, p)| !p.locked) {
+        let section = of_page(prj, i);
+        let (Some(old), Some(new)) = (old.get(&section), new.get(&section)) else { continue };
+        // `C.1` stays when the separator `.` follows none.
+        if new.starts_with(old.as_str()) && pg.name.starts_with(new.as_str()) {
+            continue;
+        }
+        if let Some(rest) = pg.name.strip_prefix(old.as_str()).filter(|r| !r.is_empty()) {
+            names[i] = format!("{new}{rest}");
+        }
+    }
+    // Names two pages had before do not count: only a renamed page that meets another.
+    let per = prj.structures.page_numbers == PageNumbers::PerDesignation;
+    let mut seen = HashMap::new();
+    let clash = prj.pages.iter().zip(&names).any(|(pg, name)| {
+        let designation = per.then_some((&pg.function, &pg.installation, &pg.location, &pg.product, &pg.designation));
+        let renamed = *name != pg.name;
+        seen.insert((name.as_str(), designation), renamed).is_some_and(|other| other || renamed)
+    });
+    if clash {
+        prj.structures.page_separator = before;
+        return Err(tr_const!("Two pages would get the same name"));
+    }
+    for (pg, name) in prj.pages.iter_mut().zip(names) {
+        pg.name = name;
+    }
     Ok(())
 }
 

@@ -195,7 +195,7 @@ fn picture(s: &mut Shown, page: usize, view: View) -> Picture {
         let viewports = std::iter::once((ViewportId::ROOT, ViewportInfo { native_pixels_per_point: Some(view.ppp), ..Default::default() })).collect();
         let input = RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, SCREEN)), viewports, time: Some(frame as f64), ..Default::default() };
         let mut out = ctx.run_ui(input, |ui| {
-            ed.ui(ui, prj, page, idx, an);
+            ed.ui(ui, &mut openecraft_core::engine::CopyOnWrite::direct(prj), page, idx, an);
         });
         // The first frame fits the page; the view is set after it.
         (ed.zoom, ed.offset, ed.fit_pending) = (view.zoom, view.origin, false);

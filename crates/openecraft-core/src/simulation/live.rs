@@ -21,7 +21,7 @@ pub const DEAD: [u8; 3] = [150, 150, 150];
 pub const WORKING: [u8; 3] = [232, 150, 0];
 /// Contact or switch that left its rest position.
 pub const ACTUATED: [u8; 3] = [30, 150, 70];
-/// Device with a fault put into it.
+/// Device with a fault put into it, or on the path of a short circuit.
 pub const FAULT: [u8; 3] = [190, 40, 200];
 
 /// Below this voltage a wire counts as the return path (V).
@@ -79,6 +79,7 @@ pub fn page(run: &Run, prj: &Project, nl: &Netlist, page_i: usize) -> Live {
             live.symbols.insert(valve.symbol, Ink::Color(ACTUATED));
         }
     }
+    let shorted: Vec<usize> = run.shorted().iter().flat_map(|s| s.devices.iter().copied()).collect();
     for (i, e) in c.elements.iter().enumerate().filter(|(_, e)| e.page == page_i) {
         let Some(s) = page.symbols.iter().find(|s| s.id == e.id) else { continue };
         let Some(def) = prj.symbol(&s.sym) else { continue };
@@ -99,7 +100,7 @@ pub fn page(run: &Run, prj: &Project, nl: &Netlist, page_i: usize) -> Live {
                 }
             }
         }
-        if run.fault(e.device).is_some() {
+        if run.fault(e.device).is_some() || shorted.contains(&e.device) {
             live.symbols.insert(e.id, Ink::Color(FAULT));
         } else if driven || loads && run.works(i) {
             live.symbols.insert(e.id, Ink::Color(WORKING));

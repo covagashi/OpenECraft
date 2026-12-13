@@ -2,7 +2,6 @@
 20 languages, switched while working: menus, generated reports and check messages follow at once.	20 jazyků přepínaných během práce: nabídky, generované výkazy a hlášení kontrol se změní okamžitě.
 2009, one letter	2009, jedno písmeno
 2009, two letters	2009, dvě písmena
-3D	3D
 3D models	3D modely
 A click in a room puts them on the nearest wall at their mounting height or on the ceiling, drawn with the symbols of installation plans after IEC 60617-11.	Kliknutím do místnosti se umístí na nejbližší stěnu v montážní výšce nebo na strop a nakreslí se symboly instalačních plánů podle IEC 60617-11.
 A code has up to three letters: the main class, a subclass and a class below it, as in B, BG and BGB for a position switch. A tag may use the level that is precise enough.	Kód má až tři písmena: hlavní třídu, podtřídu a třídu pod ní, jako B, BG a BGB pro polohový spínač. Označení může použít tu úroveň, která je dostatečně přesná.
@@ -41,7 +40,6 @@ Building installation	Elektroinstalace budov
 Built for scripts and AI agents	Stvořeno pro skripty a agenty AI
 Cable diagrams	Schémata kabelů
 Cable length and voltage drop	Délka kabelu a úbytek napětí
-Calculate	Vypočítat
 Calculate the voltage drop	Vypočítat úbytek napětí
 Can OpenECraft open EPLAN projects?	Umí OpenECraft otevřít projekty EPLAN?
 Can scripts and AI agents work with OpenECraft?	Mohou s OpenECraft pracovat skripty a agenti AI?

@@ -110,7 +110,7 @@ fn set_option(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
 fn delete_option(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         let cfg = &mut prj.configuration;
-        let i = cfg.options.iter().position(|o| o.name == a.req("name")).ok_or_else(|| tr_fmt!("Unknown option {}", a.req("name")))?;
+        let i = cfg.options.iter().position(|o| o.name == a.req("name")).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown option {}", a.req("name"))))?;
         cfg.options.remove(i);
         configuration(prj)
     })
@@ -139,7 +139,7 @@ fn delete_rule(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         let cfg = &mut prj.configuration;
         let n = a.int("number").unwrap_or(0);
         if n < 1 || n as usize > cfg.rules.len() {
-            return Err(tr_fmt!("No rule {}", n));
+            return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No rule {}", n)));
         }
         cfg.rules.remove(n as usize - 1);
         configuration(prj)

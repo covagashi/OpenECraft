@@ -22,3 +22,16 @@ fn the_properties_widen_only_as_far_as_the_list_and_the_canvas_leave() {
     // Narrow pane: never below the least width.
     assert_eq!(props_max(300.0, 8.0), min);
 }
+
+#[test]
+fn a_measure_that_is_not_a_number_is_the_same_but_not_an_infinite_one() {
+    let line = |x: f32| {
+        let mut u = UserSymbol::default();
+        u.prims.push(Prim::Line { a: openecraft_core::geom::p(x, 0.0), b: openecraft_core::geom::p(1.0, 1.0), dashed: false });
+        u
+    };
+    assert!(same_symbol(&line(f32::NAN), &line(f32::NAN)));
+    for (a, b) in [(f32::NAN, f32::INFINITY), (f32::INFINITY, f32::NEG_INFINITY), (f32::NAN, f32::NEG_INFINITY), (0.0, 1.0)] {
+        assert!(!same_symbol(&line(a), &line(b)), "{a} and {b}");
+    }
+}

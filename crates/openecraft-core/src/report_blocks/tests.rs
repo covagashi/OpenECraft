@@ -45,6 +45,31 @@ fn totals_sum_numbers_with_their_unit() {
 }
 
 #[test]
+fn totals_keep_units_and_unknown_values_apart() {
+    let cells = |rows: &[[&str; 3]]| rows.iter().map(|r| r.map(String::from).to_vec()).collect::<Vec<_>>();
+    let mut table = Table {
+        headers: ["Unit price", "Total", "Length"].map(crate::params::Text::Borrowed).to_vec(),
+        widths: vec![1.0; 3],
+        rows: cells(&[["8.70 EUR", "8.70", "1 m"], ["0.08/100 EUR", "0.16 + ?", "?"], ["", "incl.", "200 mm"], ["10.00 USD", "10.00", "2.5 m"]]),
+        targets: vec![None; 4],
+        units: vec![(1, 0)],
+        ..Default::default()
+    };
+    let summed = ["Total".to_string(), "Length".to_string()];
+    // Prices in their currencies, named only when there are several.
+    assert_eq!(total_row(&table, &[0, 1, 2, 3], &[1, 2], &summed), vec!["8.86 EUR + ?, 10.00 USD", "3.5 m, 200 mm + ?"]);
+    assert_eq!(total_row(&table, &[0, 2], &[0, 1], &summed), vec!["Total", "8.70"]);
+    assert_eq!(total_row(&table, &[1], &[2], &summed), vec!["?"]);
+    // The report's own total rows give way to those of a form.
+    table.rows.push(vec![String::new(), "18.86".into(), String::new()]);
+    table.targets.push(None);
+    table.sum_rows = 1;
+    assert_eq!(scheme_table(&table, None).rows.len(), 5);
+    let t = scheme_table(&table, Some(&ReportForm::default()));
+    assert_eq!((t.rows.len(), t.targets.len(), t.sum_rows, t.units.as_slice()), (4, 4, 0, [(1, 0)].as_slice()));
+}
+
+#[test]
 fn frozen_tables_keep_where_their_rows_lead() {
     let mut prj = demo_project();
     let (cover, last) = (prj.pages[0].id, prj.pages.last().unwrap().id);
@@ -68,4 +93,77 @@ fn frozen_tables_keep_where_their_rows_lead() {
     let mut target = Project::default();
     output_to_project(&prj, &Analysis::default(), &[prj.pages.len() - 1], &mut target).unwrap();
     assert!(target.pages[1].report.as_ref().and_then(|r| r.frozen.as_ref()).is_some_and(|f| f.links.is_empty()));
+}
+
+#[test]
+fn a_level_holds_the_blocks_at_and_below_it() {
+    let block = |function: &str, location: &str| ReportBlock { function: function.into(), location: location.into(), ..Default::default() };
+    let a1 = BlockLevel::new("=A1", "");
+    assert!(a1.holds(&block("A1", "")) && a1.holds(&block("A1.P2", "CAB1")));
+    assert!(!a1.holds(&block("A10", "")) && !a1.holds(&block("", "")));
+    let cab = BlockLevel::new("A1", "+CAB1");
+    assert!(cab.holds(&block("A1", "CAB1.F1")) && !cab.holds(&block("A1", "CAB2")));
+    assert!(BlockLevel::default().holds(&block("", "")));
+    assert_eq!((cab.designation(), BlockLevel::default().designation()), ("=A1+CAB1".to_string(), String::new()));
+}
+
+#[test]
+fn the_tree_nests_function_then_location_levels() {
+    let mut prj = Project::default();
+    for (name, function, location) in [("C", "A1.P2", ""), ("D", "A1", "CAB1"), ("A", "", ""), ("B", "A1", "")] {
+        prj.report_blocks.push(ReportBlock { name: name.into(), function: function.into(), location: location.into(), ..Default::default() });
+    }
+    let tree = block_tree(&prj, &BlockLevel::default());
+    assert_eq!(tree.blocks, vec![2]);
+    let a1 = &tree.children[0];
+    assert_eq!((a1.level.designation(), a1.blocks.clone()), ("=A1".to_string(), vec![3]));
+    let below: Vec<String> = a1.children.iter().map(|c| c.level.designation()).collect();
+    assert_eq!(below, ["=A1.P2", "=A1+CAB1"]);
+}
+
+#[test]
+fn deleting_a_level_keeps_fixed_pages_and_refuses_to_leave_no_page() {
+    let mut prj = Project::default();
+    prj.report_blocks.push(ReportBlock { name: "B".into(), function: "A1".into(), ..Default::default() });
+    let page = |id: u64, frozen: bool| {
+        let mut p = Page::new(id, &id.to_string(), "", PageKind::Report(ReportKind::TerminalDiagram.into()));
+        p.report = Some(ReportPart { block: "B".into(), frozen: frozen.then(PageTable::default), ..Default::default() });
+        p
+    };
+    prj.pages = vec![page(1, false), page(2, false)];
+    let before = prj.clone();
+    assert!(delete_at(&mut prj, &BlockLevel::new("A1", "")).is_err());
+    assert_eq!(prj, before);
+    prj.pages.push(page(3, true));
+    let (blocks, pages) = delete_at(&mut prj, &BlockLevel::new("A1", "")).unwrap();
+    assert_eq!((blocks, pages), (vec!["B".to_string()], vec!["1".to_string(), "2".to_string()]));
+    assert_eq!(prj.pages.iter().map(|p| p.id).collect::<Vec<_>>(), [3]);
+    assert!(prj.report_blocks.is_empty());
+}
+
+#[test]
+fn stored_identifiers_with_signs_or_spaces_are_found() {
+    let b = ReportBlock { name: "B".into(), function: " =A1.P2".into(), location: "+CAB1 ".into(), ..Default::default() };
+    assert!(BlockLevel::new("A1", "").holds(&b) && BlockLevel::new("=A1.P2", "+CAB1").holds(&b));
+    let mut prj = Project::default();
+    prj.report_blocks.push(b);
+    let tree = block_tree(&prj, &BlockLevel::default());
+    assert_eq!(tree.children[0].level.designation(), "=A1");
+    assert_eq!(tree.children[0].children[0].children[0].level.designation(), "=A1.P2+CAB1");
+    assert_eq!(tree.subtree(), [0]);
+}
+
+#[test]
+fn a_node_shows_only_the_blocks_of_its_own_level_and_below() {
+    let mut prj = Project::default();
+    for (name, function, location) in [("P", "", "CAB1"), ("Q", "A1", "CAB1"), ("R", "A1.P2", "CAB1")] {
+        prj.report_blocks.push(ReportBlock { name: name.into(), function: function.into(), location: location.into(), ..Default::default() });
+    }
+    let tree = block_tree(&prj, &BlockLevel::default());
+    let by: Vec<(String, Vec<usize>)> = flatten_nodes(&tree).into_iter().map(|n| (n.level.designation(), n.subtree())).collect();
+    assert_eq!(by, [("".into(), vec![2, 1, 0]), ("=A1".into(), vec![2, 1]), ("=A1.P2".into(), vec![2]), ("=A1.P2+CAB1".into(), vec![2]), ("=A1+CAB1".into(), vec![1]), ("+CAB1".into(), vec![0])]);
+}
+
+fn flatten_nodes(node: &BlockNode) -> Vec<&BlockNode> {
+    std::iter::once(node).chain(node.children.iter().flat_map(flatten_nodes)).collect()
 }

@@ -6,15 +6,16 @@
 //! 1.27 mm of a library of KiCad are 4 mm here ([`KICAD_SCALE`]). Texts keep a
 //! readable size instead: the usual 2.5 mm here are the usual 1.27 mm there.
 
+use crate::draw::SYMBOL_W;
 use crate::geom::{p, P};
 use crate::model::symlib::{UserPin, UserSymbol};
 use crate::model::Project;
 use crate::sexpr::{self, number, quote, Sexpr};
 use crate::symbols::{self, Anchor, FieldKind, Func, Prim, SymbolDef, SymbolRef};
 use crate::symlib;
-use openecraft_i18n::tr;
+use openecraft_i18n::{tr, tr_fmt};
 use serde_json::json;
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write;
 
 /// Millimetres in a library written for KiCad for a millimetre here: the 4 mm grid is
@@ -37,15 +38,16 @@ fn xy(q: P) -> String {
     format!("{} {}", number(q.x * SCALE), number(-q.y * SCALE))
 }
 
-fn stroke(width: f32, dashed: bool) -> String {
-    format!("(stroke (width {}) (type {}))", number(width * SCALE), if dashed { "dash" } else { "default" })
+fn stroke(width: f32, dashed: bool, color: Option<[u8; 3]>) -> String {
+    let color = color.map(|[r, g, b]| format!(" (color {r} {g} {b} 1)")).unwrap_or_default();
+    format!("(stroke (width {}) (type {}){color})", number(width * SCALE), if dashed { "dash" } else { "default" })
 }
 
 fn fill(filled: bool) -> &'static str {
     if filled { "(fill (type outline))" } else { "(fill (type none))" }
 }
 
-fn polyline(out: &mut String, pts: &[P], closed: bool, filled: bool, width: f32, dashed: bool) {
+fn polyline(out: &mut String, pts: &[P], closed: bool, filled: bool, width: f32, dashed: bool, color: Option<[u8; 3]>) {
     if pts.len() < 2 {
         return;
     }
@@ -53,7 +55,7 @@ fn polyline(out: &mut String, pts: &[P], closed: bool, filled: bool, width: f32,
     for q in pts.iter().chain(pts.first().filter(|_| closed)) {
         let _ = write!(out, " (xy {})", xy(*q));
     }
-    let _ = writeln!(out, ") {} {})", stroke(width, dashed), fill(filled));
+    let _ = writeln!(out, ") {} {})", stroke(width, dashed, color), fill(filled));
 }
 
 fn font(size: f32) -> String {
@@ -102,11 +104,11 @@ fn symbol(out: &mut String, def: &SymbolDef, name: &str) {
     let _ = writeln!(out, "    (symbol {}", quote(&format!("{name}_0_1")));
     for prim in &def.prims {
         match prim {
-            Prim::Line { a, b, dashed } => polyline(out, &[*a, *b], false, false, 0.0, *dashed),
-            Prim::Poly { pts, closed, fill } => polyline(out, pts, *closed, *fill, 0.0, false),
-            Prim::Path { pts, closed, fill, width, dashed, .. } => polyline(out, pts, *closed, *fill, *width, *dashed),
-            Prim::Circle { c, r, fill: filled, .. } => {
-                let _ = writeln!(out, "      (circle (center {}) (radius {}) {} {})", xy(*c), number(r * SCALE), stroke(0.0, false), fill(*filled));
+            Prim::Line { a, b, dashed } => polyline(out, &[*a, *b], false, false, 0.0, *dashed, None),
+            Prim::Poly { pts, closed, fill } => polyline(out, pts, *closed, *fill, 0.0, false, None),
+            Prim::Path { pts, closed, fill, width, dashed, color } => polyline(out, pts, *closed, *fill, *width, *dashed, *color),
+            Prim::Circle { c, r, fill: filled, color } => {
+                let _ = writeln!(out, "      (circle (center {}) (radius {}) {} {})", xy(*c), number(r * SCALE), stroke(0.0, false, *color), fill(*filled));
             }
             Prim::Text { pos, text, size, anchor, angle, .. } if !text.trim().is_empty() => {
                 // Libraries of this version give the angle in tenths of a degree.
@@ -248,10 +250,54 @@ fn text_size(e: &Sexpr) -> f32 {
     (size / FONT * TEXT * 100.0).round() / 100.0
 }
 
-fn graphic(k: f32, g: &Sexpr) -> Option<Prim> {
+/// A colour of KiCad (`(color 255 0 0 1)`) in the item `e`; none for KiCad's default
+/// colour, which has no opacity (`(color 0 0 0 0)`).
+fn color(e: Option<&Sexpr>) -> Option<[u8; 3]> {
+    let c = e?.child("color")?;
+    let v = |i| c.num(i).map(|v| v.round().clamp(0.0, 255.0) as u8);
+    (c.num(3).unwrap_or(1.0) > 0.0).then_some([v(0)?, v(1)?, v(2)?])
+}
+
+/// The line of a graphic: dashed or not, and its own colour. A pattern the symbols here
+/// do not have (dots, dash dot) is drawn dashed and named in `notes`.
+fn line_style(g: &Sexpr, notes: &mut BTreeSet<String>) -> (bool, Option<[u8; 3]>) {
+    let stroke = g.child("stroke");
+    let kind = stroke.and_then(|s| s.value("type")).unwrap_or("default");
+    let dashed = !matches!(kind, "default" | "solid");
+    if dashed && kind != "dash" {
+        notes.insert(tr_fmt!("Lines of the type {} are drawn dashed.", kind));
+    }
+    (dashed, color(stroke))
+}
+
+/// The graphic `prim` drawn dashed and in the colour of its own, where it has them.
+fn styled(prim: Prim, dashed: bool, color: Option<[u8; 3]>) -> Prim {
+    if !dashed && color.is_none() {
+        return prim;
+    }
+    let path = |pts, closed, fill| Prim::Path { pts, closed, fill, color, width: SYMBOL_W, dashed };
+    match prim {
+        Prim::Line { a, b, .. } if color.is_none() => Prim::Line { a, b, dashed },
+        Prim::Line { a, b, .. } => path(vec![a, b], false, false),
+        Prim::Poly { pts, closed, fill } => path(pts, closed, fill),
+        Prim::Circle { c, r, fill, .. } if !dashed => Prim::Circle { c, r, fill, color },
+        Prim::Circle { c, r, fill, .. } => {
+            let n = SEGMENTS as usize;
+            let at = |i: usize| std::f32::consts::TAU * i as f32 / n as f32;
+            path((0..n).map(|i| c + p(r * at(i).cos(), r * at(i).sin())).collect(), true, fill)
+        }
+        other => other,
+    }
+}
+
+fn graphic(k: f32, g: &Sexpr, notes: &mut BTreeSet<String>) -> Option<Prim> {
     let point = |e: &Sexpr| point(k, e);
-    let filled = g.child("fill").and_then(|f| f.value("type")).is_some_and(|t| t != "none");
-    match g.name() {
+    let fill_kind = g.child("fill").and_then(|f| f.value("type"));
+    let filled = fill_kind.is_some_and(|t| t != "none");
+    if g.name() == "text" {
+        return text(k, g);
+    }
+    let prim = match g.name() {
         "polyline" => poly(g.child("pts")?.children("xy").filter_map(point).collect(), filled),
         "rectangle" => {
             let (a, b) = (point(g.child("start")?)?, point(g.child("end")?)?);
@@ -263,20 +309,27 @@ fn graphic(k: f32, g: &Sexpr) -> Option<Prim> {
             let c: Vec<P> = g.child("pts")?.children("xy").filter_map(point).collect();
             (c.len() == 4).then(|| Prim::Poly { pts: bezier(&c), closed: false, fill: false })
         }
-        "text" => {
-            let at = g.child("at")?;
-            // Older libraries give the angle in tenths of a degree.
-            let angle = at.num(2).map(|a| if a.abs() > 360.0 { a / 10.0 } else { a }).filter(|a| *a != 0.0);
-            let justify = g.child("effects").and_then(|x| x.child("justify"));
-            let anchor = match justify {
-                Some(j) if j.flag("left") => Anchor::Left,
-                Some(j) if j.flag("right") => Anchor::Right,
-                _ => Anchor::Center,
-            };
-            Some(Prim::Text { pos: point(at)?, text: g.arg(0)?.to_string(), size: text_size(g), anchor, angle, color: None })
-        }
         _ => None,
+    }?;
+    let (dashed, line_color) = line_style(g, notes);
+    if fill_kind == Some("color") && color(g.child("fill")).is_some() {
+        notes.insert(tr("Areas filled with a colour of their own are filled in the colour of their line.").to_string());
     }
+    Some(styled(prim, dashed, line_color))
+}
+
+fn text(k: f32, g: &Sexpr) -> Option<Prim> {
+    let at = g.child("at")?;
+    // Older libraries give the angle in tenths of a degree.
+    let angle = at.num(2).map(|a| if a.abs() > 360.0 { a / 10.0 } else { a }).filter(|a| *a != 0.0);
+    let effects = g.child("effects");
+    let anchor = match effects.and_then(|x| x.child("justify")) {
+        Some(j) if j.flag("left") => Anchor::Left,
+        Some(j) if j.flag("right") => Anchor::Right,
+        _ => Anchor::Center,
+    };
+    let color = color(effects.and_then(|x| x.child("font")));
+    Some(Prim::Text { pos: point(k, at)?, text: g.arg(0)?.to_string(), size: text_size(g), anchor, angle, color })
 }
 
 /// Unit and body style of a sub-symbol from its name (`LM358_2_1`: unit 2, style 1).
@@ -288,7 +341,7 @@ fn unit_of(sub: &str) -> (u32, u32) {
 }
 
 /// Graphics and pins of one unit of a symbol: its own and the shared ones (unit 0).
-fn unit(u: &mut UserSymbol, sym: &Sexpr, wanted: u32, names_shown: bool, name_offset: f32, k: f32) {
+fn unit(u: &mut UserSymbol, sym: &Sexpr, wanted: u32, names_shown: bool, name_offset: f32, k: f32, notes: &mut BTreeSet<String>) {
     for sub in sym.children("symbol") {
         let (n, style) = unit_of(sub.arg(0).unwrap_or_default());
         if (n != 0 && n != wanted) || style > 1 {
@@ -296,7 +349,7 @@ fn unit(u: &mut UserSymbol, sym: &Sexpr, wanted: u32, names_shown: bool, name_of
         }
         for g in sub.args() {
             if g.name() != "pin" {
-                u.prims.extend(graphic(k, g));
+                u.prims.extend(graphic(k, g, notes));
                 continue;
             }
             let Some(at) = g.child("at") else { continue };
@@ -357,10 +410,26 @@ fn unique(key: String, used: &mut std::collections::HashSet<String>) -> String {
 }
 
 /// The symbols of a KiCad symbol library as user symbols of the library `library`
+/// (empty: `KiCad`), see [`read`].
+pub fn import(text: &str, library: &str) -> Result<Vec<UserSymbol>, String> {
+    read(text, library).map(|r| r.symbols)
+}
+
+/// A KiCad symbol library as read by [`read`].
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Imported {
+    pub symbols: Vec<UserSymbol>,
+    /// What the symbols here do not keep of a symbol of KiCad, by the key of the symbol.
+    pub lost: BTreeMap<String, Vec<String>>,
+    /// Millimetres here for a millimetre of the library.
+    pub scale: f32,
+}
+
+/// The symbols of a KiCad symbol library as user symbols of the library `library`
 /// (empty: `KiCad`). A symbol of several units gives a symbol per unit (`LM358 A`,
 /// `LM358 B`), a power symbol a potential. The keys are made from the names, so that
 /// reading the library again replaces the symbols instead of adding them twice.
-pub fn import(text: &str, library: &str) -> Result<Vec<UserSymbol>, String> {
+pub fn read(text: &str, library: &str) -> Result<Imported, String> {
     let root = sexpr::parse(text)?;
     if root.name() != "kicad_symbol_lib" {
         return Err(tr("Not a KiCad symbol library (.kicad_sym)").into());
@@ -370,6 +439,7 @@ pub fn import(text: &str, library: &str) -> Result<Vec<UserSymbol>, String> {
     let all: Vec<&Sexpr> = root.children("symbol").collect();
     let property = |sym: &Sexpr, key: &str| sym.children("property").find(|x| x.arg(0) == Some(key)).and_then(|x| x.arg(1)).unwrap_or_default().to_string();
     let mut out = Vec::new();
+    let mut lost = BTreeMap::new();
     let mut used = std::collections::HashSet::new();
     for sym in &all {
         let Some(name) = sym.arg(0) else { continue };
@@ -406,9 +476,13 @@ pub fn import(text: &str, library: &str) -> Result<Vec<UserSymbol>, String> {
                 } }))),
                 ..Default::default()
             };
-            unit(&mut u, body, n, names_shown, name_offset, k);
+            let mut notes = BTreeSet::new();
+            unit(&mut u, body, n, names_shown, name_offset, k, &mut notes);
             if u.prims.is_empty() && u.pins.is_empty() {
                 continue;
+            }
+            if !notes.is_empty() {
+                lost.insert(u.key.clone(), notes.into_iter().collect());
             }
             if power && u.pins.len() == 1 {
                 u.func = Func::Potential;
@@ -428,5 +502,5 @@ pub fn import(text: &str, library: &str) -> Result<Vec<UserSymbol>, String> {
     if out.is_empty() {
         return Err(tr("The KiCad symbol library has no symbols").into());
     }
-    Ok(out)
+    Ok(Imported { symbols: out, lost, scale: 1.0 / k })
 }
