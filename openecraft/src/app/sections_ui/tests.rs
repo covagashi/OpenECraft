@@ -53,6 +53,9 @@ fn every_section_action_is_one_named_step_with_exact_undo_and_redo() {
     assert!(session.prj.pages.iter().filter(|p| p.section == a).count() >= 2);
     let page = session.prj.pages.iter().position(|p| p.section == a).unwrap();
     section_named_step(&mut session, "move_page_to_section", |s| section_step(s, &SectionAction::MovePageTo(page, b, None)).unwrap());
+    section_named_step(&mut session, "set_section_separator", |s| section_step(s, &SectionAction::Separator(String::new())).unwrap());
+    assert_eq!(sections::prefix(&session.prj, b), "7");
+    assert!(section_step(&mut session, &SectionAction::Separator("x".into())).is_err());
     section_named_step(&mut session, "remove_section", |s| section_step(s, &SectionAction::Delete(c)).unwrap());
     assert!(sections::get(&session.prj, c).is_none());
     let made = section_named_step(&mut session, "new_section", |s| new_section_step(s, 0).unwrap());
@@ -147,4 +150,23 @@ fn a_new_section_without_a_page_to_go_beside_is_one_at_the_top_level() {
     let id = made.section.unwrap();
     assert_eq!(sections::get(&session.prj, id).unwrap().parent, 0);
     assert_eq!(session.prj.pages[made.page.unwrap()].section, id);
+}
+
+#[test]
+fn undoing_a_new_section_from_the_ribbon_keeps_the_current_page_inside_the_project() {
+    // Issue 785: the demo, New section, Undo: the new page was the current one, one past the last after the undo.
+    let ctx = egui::Context::default();
+    let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
+    app.replace_project(openecraft_core::sample::demo_project(), None);
+    let pages = app.session.prj.pages.len();
+    app.new_section(&ctx);
+    assert_eq!((app.session.prj.pages.len(), app.session.page), (pages + 1, pages), "the new page is shown");
+    app.run(&ctx, Cmd::Undo);
+    assert_eq!(app.session.prj.pages.len(), pages);
+    assert!(app.session.page < pages);
+    let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1000., 700.))), ..Default::default() };
+    ctx.run_ui(input, |ui| app.section_properties_window(ui.ctx())).drop_without_applying_deltas();
+    assert_eq!(app.section_props, None, "the properties of the section that is gone close");
+    app.run(&ctx, Cmd::Redo);
+    assert_eq!(app.session.prj.pages.len(), pages + 1);
 }

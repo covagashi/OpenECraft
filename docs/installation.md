@@ -305,8 +305,9 @@ to browsers that ask for it, which they do over HTTPS only, 12 MB with gzip othe
 A server of your own should send such copies as well instead of compressing the file
 for every visitor. Put a TLS reverse
 proxy in front of it for other machines, as for the servers. Beside the page are
-`worker.js`, a worker that searches the 3D routing of an opened project so the page
-stays responsive meanwhile, `routing/`, the routings of the examples from the
+`worker.js`, workers that search the 3D routing of an opened project and check the
+project after it was opened, edited or shown in another language, so the page stays
+responsive meanwhile (*Cancel* in the status bar stops a check), `routing/`, the routings of the examples from the
 build, so that an example opens at once, and `i18n/`, the texts of the languages
 other than English, German, French and Spanish (`<code>.tsv`): the page fetches the
 file of a language when it is used instead of carrying all of them, and shows the

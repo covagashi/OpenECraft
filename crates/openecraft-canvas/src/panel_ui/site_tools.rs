@@ -4,6 +4,7 @@
 //! buildings are dragged to their places and turned. The points snap to the corners of
 //! the boundary, the rooms and the shafts and to the reference point.
 
+use openecraft_core::engine::CopyOnWrite;
 use super::site_plan::{self, Frame};
 use super::{PanelUi, View};
 use egui::{vec2, Key, Pos2, Rect, Response, Stroke};
@@ -169,7 +170,7 @@ impl PanelUi {
 
     /// What the tools of the site plan do with the pointer in `rect`; gives whether a
     /// corner of the boundary is dragged (the view is then not moved).
-    pub(super) fn site_tools(&mut self, ui: &egui::Ui, rect: Rect, resp: &Response, prj: &mut Project) -> bool {
+    pub(super) fn site_tools(&mut self, ui: &egui::Ui, rect: Rect, resp: &Response, prj: &mut CopyOnWrite<'_>) -> bool {
         let frame = site_plan::frame(rect, prj, &self.site_plan);
         if self.site_tool == SiteTool::Move {
             return self.move_buildings(ui, resp, prj, &frame);
@@ -180,14 +181,17 @@ impl PanelUi {
                     self.site_drag = Some((k, prj.layout.plot.outline.clone()));
                 }
             }
-            if let (Some((k, _)), Some(p)) = (&self.site_drag, resp.interact_pointer_pos()) {
+            // The corner goes where the pointer is: a frame it did not move in writes nothing.
+            let moved = ui.input(|i| i.pointer.delta() != egui::Vec2::ZERO);
+            if let (Some((k, _)), Some(p)) = (&self.site_drag, resp.interact_pointer_pos().filter(|_| moved)) {
                 let (q, _) = site_plan::snap(&site_plan::snap_points(prj, Some(*k)), &frame, p);
-                if let Some(c) = prj.layout.plot.outline.get_mut(*k) {
+                if let Some(c) = prj.write().layout.plot.outline.get_mut(*k) {
                     *c = q;
                 }
             }
             if resp.drag_stopped() {
                 if let Some((_, old)) = self.site_drag.take() {
+                    let prj = prj.write();
                     let moved = prj.layout.plot.outline.clone();
                     if let Err(e) = plot::set_outline(prj, moved) {
                         prj.layout.plot.outline = old;
@@ -206,12 +210,12 @@ impl PanelUi {
         if let Some(p) = resp.hover_pos().filter(|_| resp.clicked()) {
             let (q, _) = site_plan::snap(&site_plan::snap_points(prj, None), &frame, p);
             let close = self.site_tool == SiteTool::Boundary && self.site_points.first().is_some_and(|&f| frame.at(f).distance(p) <= 8.0);
-            self.site_click(prj, q, close);
+            self.site_click(prj.write(), q, close);
         }
         let gestures = crate::gestures::get(ui.ctx());
         let finish = gestures.double_clicked(crate::gestures::MouseAction::FinishByDoubleClick, resp, ui.input(|i| i.modifiers));
         if finish && self.site_tool == SiteTool::Boundary && self.site_points.len() >= 3 {
-            self.finish_boundary(prj);
+            self.finish_boundary(prj.write());
         }
         if (resp.hovered() || !self.site_points.is_empty()) && !ui.ctx().egui_wants_keyboard_input() {
             let sc = crate::shortcuts::get(ui.ctx());
@@ -224,7 +228,7 @@ impl PanelUi {
             });
             for (pressed, key) in keys {
                 if pressed {
-                    self.site_key(prj, key);
+                    self.site_key(prj.write(), key);
                 }
             }
         }
@@ -234,7 +238,7 @@ impl PanelUi {
     /// The edit mode of the site plan: a building is dragged to its new place, R turns
     /// the one under the pointer (or dragged) by 90° about its middle, Escape stops.
     /// Gives whether a building is dragged (the view is then not moved).
-    fn move_buildings(&mut self, ui: &egui::Ui, resp: &Response, prj: &mut Project, frame: &Frame) -> bool {
+    fn move_buildings(&mut self, ui: &egui::Ui, resp: &Response, prj: &mut CopyOnWrite<'_>, frame: &Frame) -> bool {
         let poses = panel::site_poses(prj);
         let hover = resp.hover_pos().and_then(|p| site_plan::building_at(prj, &poses, frame, p));
         if resp.drag_started() {
@@ -242,10 +246,12 @@ impl PanelUi {
                 self.site_move = Some((bi, frame.plant(p), prj.layout.buildings[bi].site));
             }
         }
-        if let (Some((bi, from, place)), Some(p)) = (self.site_move, resp.interact_pointer_pos()) {
+        // The building goes where the pointer is: a frame it did not move in writes nothing.
+        let moved = ui.input(|i| i.pointer.delta() != egui::Vec2::ZERO);
+        if let (Some((bi, from, place)), Some(p)) = (self.site_move, resp.interact_pointer_pos().filter(|_| moved)) {
             let q = frame.plant(p);
             let site = panel::SitePlace { x: ((place.x + q[0] - from[0]) / 10.0).round() * 10.0, z: ((place.z + q[1] - from[1]) / 10.0).round() * 10.0, ..place };
-            if panel::buildings::place_building(prj, bi, site).is_ok() {
+            if panel::buildings::place_building(prj.write(), bi, site).is_ok() {
                 let b = &prj.layout.buildings[bi];
                 self.status = tr_fmt!("Building {} at x {} m, z {} m", b.name, format!("{:.2}", b.site.x / 1000.0), format!("{:.2}", b.site.z / 1000.0));
             }
@@ -259,7 +265,7 @@ impl PanelUi {
         if !ui.ctx().egui_wants_keyboard_input() && (resp.hovered() || self.site_move.is_some()) {
             let (turn, escape) = ui.input(|i| (i.key_pressed(Key::R), i.key_pressed(Key::Escape)));
             if let (true, Some(bi)) = (turn, target) {
-                match panel::buildings::move_building(prj, bi, [0.0, 0.0], 90.0) {
+                match panel::buildings::move_building(prj.write(), bi, [0.0, 0.0], 90.0) {
                     Ok(()) => {
                         if let Some(m) = self.site_move.as_mut() {
                             // Dragged on from where it is now.

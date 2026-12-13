@@ -118,6 +118,22 @@ actualiza tras cada cambio, los demás bloques de informes con *Sigue el proyect
 también. Sus páginas se quedan donde se han movido (p. ej. la página de un cuadro en la
 sección de su planta); las páginas nuevas siguen a la página anterior.
 
+**Bloques de informes por nivel de estructura**: la función (`=`) y la ubicación (`+`)
+que un bloque de informes da a sus páginas lo sitúan en la estructura.
+`list_report_tree` lista los bloques como árbol por estos niveles (primero los niveles
+de función, `=A1` encima de `=A1.P2`, luego las ubicaciones, en el orden de la gestión
+de estructura) con sus páginas; las páginas fijas de otro proyecto se marcan `frozen`,
+las de un bloque que este proyecto no tiene se sitúan en el nivel de su propia
+estructura. `update_report_level` genera de nuevo las páginas de los bloques de un
+nivel y de los niveles inferiores (`--function A1`: `=A1` y `=A1.P2`, no `=A10`;
+`--location` lo acota, ninguno de los dos: todo el proyecto); los demás bloques
+conservan sus páginas y las páginas fijas se quedan como están. `delete_report_level`
+elimina los bloques de un nivel con las páginas que generaron (`remove_report_block`
+quita un bloque y conserva sus páginas); una página bloqueada o protegida lo impide.
+Cada uno es un paso de deshacer. El panel *Bloques de informes* muestra el mismo árbol,
+un bloque con el número de sus páginas y de las congeladas, y cada nivel tiene botones
+para generar de nuevo sus bloques y para eliminarlos.
+
 ## Formularios
 
 Los cajetines son listas de líneas, rectángulos, textos con marcadores de posición
@@ -167,6 +183,16 @@ y debajo de ella (*Rótulos de filas también a la derecha*, *Rótulos de column
 abajo*; `set_frame` con `margin_y`, `right_strip`, `bottom_strip`). Un marco tomado de una
 norma del proyecto (*Normas* abajo) se lista con su norma y no se puede editar: cópielo para
 cambiarlo.
+*Numeración de columnas* (`set_frame` con `column_numbering`) empieza las columnas de nuevo
+en cada página (*Empezar de nuevo en cada página*), las continúa por las páginas del proyecto (*En todo el
+proyecto*) o por las páginas de la misma estructura (p. ej. *Por la estructura: Función*:
+las páginas de `=A1` siguen contando juntas, `=A2` vuelve a empezar en 1). Las páginas sin
+franjas, como la portada, no añaden columnas, y las referencias cruzadas nombran las
+columnas que muestran las franjas. Textos especiales del marco: `{frame}`, `{frame.paper}`,
+`{frame.size}`, `{frame.columns}`, `{frame.rows}`, `{frame.column.first}` y
+`{frame.column.last}` en los cajetines; los textos de un dibujo de marco rellenan todos los
+marcadores de los cajetines y admiten además `{frame.column}` y `{frame.row}`, la columna y
+la fila en el texto.
 **Sello**: un texto grande que cruza cada página y sigue el flujo de trabajo de
 revisiones, p. ej. BORRADOR mientras se prepara una revisión, PARA APROBACIÓN en
 revisión, nada (o SEGÚN CONSTRUCCIÓN) cuando está liberada (*Formularios › Cajetines ›
@@ -223,6 +249,42 @@ proyectos. Comandos:
 herramientas `export_check_scheme`, `import_check_scheme`; `check` muestra los códigos y
 las huellas.
 
+**En el editor web** la comprobación se ejecuta en un worker junto a la página, que así sigue
+respondiendo mientras tanto; *Cancelar* junto a *Comprobando el proyecto* en la barra de estado
+la detiene al instante. Los resultados mostrados son entonces los de un estado anterior: los
+contadores de la barra de estado y el título del panel Mensajes llevan un "?", el panel no los
+exporta y *Comprobar de nuevo* comprueba el proyecto en su estado actual. Tras añadir o eliminar
+páginas, aparatos o hilos, los mensajes que señalan un lugar se ocultan hasta la siguiente
+comprobación. En todas las plataformas, mientras se ejecuta una comprobación o después de
+cancelarla, los ajustes de comprobación no indican si un mensaje aceptado se sigue notificando.
+
+**Comprobaciones con alcance**: *Comprobar parte del proyecto* en el panel *Mensajes* vuelve a
+comprobar todo el proyecto y, mientras los mensajes son de un estado anterior (la comprobación
+se canceló o aún se ejecuta), también esta página, la selección o solo los mensajes aceptados:
+los mensajes de esa parte son los del proyecto tal como está ahora, los demás quedan como
+estaban hasta la próxima comprobación de todo el proyecto. La herramienta `check` toma el mismo
+alcance: `pages`, `structure` (las páginas de un nodo de estructura como `=A1+L1` o `==PRD`),
+`device` (los símbolos de un dispositivo o las definiciones de cable de un cable) o `ids`
+(objetos), `entire_project` (todo el proyecto sea cual sea el alcance), `completed_only` (solo
+los mensajes aceptados: los que se siguen encontrando quedan, los del alcance que ya no se
+encuentran se listan en `resolved`) y `scheme` (un archivo de esquema de comprobación o su JSON
+solo para esta ejecución). Una comprobación local con una entrada para algunas páginas
+(`readability`) solo se calcula para las páginas del alcance; cualquier otra comprobación se
+ejecuta entera y guarda sus mensajes en las páginas u objetos del alcance, así que un mensaje
+sin página solo forma parte de una comprobación de todo el proyecto.
+
+**Números de página y puntos de interrupción.** La comprobación *Números de página usados
+más de una vez* (`page_numbers`) avisa de una página cuyo nombre completo, su designación y su
+número, tiene una página anterior: las referencias cruzadas no pueden distinguir las páginas.
+Páginas de designaciones distintas pueden compartir un número (`&EFS/1`, `&EMA/1`). La
+comprobación *Sentidos de los puntos de interrupción*
+(`interruption_directions`) avisa, cuando los puntos de interrupción van de página en página,
+de un punto definido como entrante en la primera página de su nombre o como saliente en la
+última, y de uno cuya página siguiente (o anterior) del nombre no tiene ningún punto que entre
+(salga) allí; los puntos de la primera página cuentan como salientes y los de la última como
+entrantes, sea cual sea su flecha. Los puntos de interrupción sin contraparte y los símbolos no definidos los
+notifica la comprobación *Dispositivos y puntos de conexión*.
+
 **Normas** (comprobación `standards`): un proyecto puede buscar sus marcos, macros 3D,
 plantillas de página y su tabla de estilos de trazado en una lista ordenada de normas
 delante de General (`set_standards`). La comprobación avisa cuando un marco que usan las
@@ -230,3 +292,14 @@ páginas viene de una norma más abajo en la lista que la
 primera que tiene elementos de su tipo, para que no se tome por error un marco de una norma
 inferior; un elemento fijado a una norma (`pin_library_item`), también a General, es
 intencionado y no se notifica.
+
+**Legibilidad** (comprobación `readability`, *Legibilidad de las páginas*): las páginas
+de esquema, de vista general y de gráficos se dibujan como se imprimen, una a una, y la
+comprobación avisa donde un texto de un elemento se superpone a un texto de otro (dos
+bloques de identificador) o está sobre una conexión, una línea o el gráfico de otro
+símbolo. Los textos se miden con los anchos de la exportación PDF, de la línea base a la
+altura de las mayúsculas. Los textos y las líneas de un mismo elemento nunca cuentan
+unos contra otros: un símbolo dibuja las designaciones de sus puntos de conexión junto a
+sus conexiones y sus textos dentro de él a propósito. El mensaje nombra el elemento (su
+identificador o su texto) y aquello con lo que choca: un texto, un símbolo, un cable
+por su número o una línea por su posición; un clic selecciona el elemento.

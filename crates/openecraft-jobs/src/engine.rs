@@ -227,7 +227,7 @@ impl<K: Hash + Eq + Clone, T: Send + 'static, P: Send + 'static> Slots<K, T, P> 
 }
 
 /// The message of a panic.
-fn panic_text(e: &(dyn Any + Send)) -> String {
+pub(crate) fn panic_text(e: &(dyn Any + Send)) -> String {
     e.downcast_ref::<&str>().map(|s| s.to_string()).or_else(|| e.downcast_ref::<String>().cloned()).unwrap_or_default()
 }
 

@@ -105,6 +105,20 @@ fn the_worker_of_the_web_page_searches_with_the_module() {
 }
 
 #[test]
+fn the_worker_of_the_web_page_runs_jobs_with_the_module() {
+    let dir = &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../openecraft");
+    let read = |path: &str| std::fs::read_to_string(dir.join(path)).unwrap_or_else(|e| panic!("{path}: {e}")).replace("\r\n", "\n");
+    // `openecraft_ui::io::JobWorker` sends a job of a kind with its language and input and
+    // takes the output or the error back under the number of the job.
+    let worker = read("worker.js");
+    assert!(worker.contains("await language(api, job.lang);\n            postMessage({ job: job.job, output: api.run_job(job.kind, job.input) });"));
+    assert!(worker.contains("postMessage({ job: job.job, error: String(error), trap: typeof error !== \"string\" });"));
+    let module = read("src/main.rs");
+    assert!(module.contains("#[wasm_bindgen::prelude::wasm_bindgen]\npub fn run_job(kind: &str, input: &str)"));
+    assert!(module.contains("openecraft_session::worker::run(kind, input)"));
+}
+
+#[test]
 fn project_folders_are_opened_and_saved_through_their_manifest() {
     for purpose in [Purpose::Project, Purpose::ProjectTemplate, Purpose::Compare, Purpose::Subproject] {
         assert!(purpose.filter().1.contains(&layout::EXT), "{purpose:?}");

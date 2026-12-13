@@ -4,7 +4,7 @@ use openecraft_core::index::{DeviceEntry, Index, Loc};
 use openecraft_core::model::{PageKind, Project};
 use openecraft_core::sections;
 use openecraft_core::structure::{self, Aspect, Dt, Structures};
-use openecraft_i18n::{tr_const, translate, Lang};
+use openecraft_i18n::{tr_const, tr_fmt, translate, Lang};
 use serde::{Deserialize, Serialize};
 
 /// The icon of a page kind in page lists.
@@ -18,6 +18,53 @@ pub fn page_icon(kind: PageKind) -> &'static str {
         PageKind::Graphic => "✏",
         PageKind::Document => "📎",
         PageKind::InstallationPlan(_) => "🗺",
+    }
+}
+
+/// A row of a page list: a page, or the pages of the panel layout (mounting layout,
+/// drilling pattern and model view pages) of the list, at the place of the first one.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum PageRow {
+    Page(usize),
+    /// By enclosure, in the order their first page occurs.
+    Panels(Vec<PanelPages>),
+}
+
+/// The pages of the panel layout of one enclosure.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct PanelPages {
+    pub enclosure: u64,
+    pub pages: Vec<usize>,
+}
+
+/// The pages `shown` (indices) as rows: the pages of the panel layout gathered by
+/// enclosure, the other pages as they are.
+pub fn page_rows(prj: &Project, shown: &[usize]) -> Vec<PageRow> {
+    let mut panels: Vec<PanelPages> = Vec::new();
+    for &i in shown {
+        let Some(enclosure) = prj.pages[i].kind.enclosure() else { continue };
+        match panels.iter_mut().find(|p| p.enclosure == enclosure) {
+            Some(p) => p.pages.push(i),
+            None => panels.push(PanelPages { enclosure, pages: vec![i] }),
+        }
+    }
+    let mut panels = Some(panels);
+    let mut rows = Vec::new();
+    for &i in shown {
+        if prj.pages[i].kind.enclosure().is_none() {
+            rows.push(PageRow::Page(i));
+        } else if let Some(p) = panels.take() {
+            rows.push(PageRow::Panels(p));
+        }
+    }
+    rows
+}
+
+/// The title of the pages of an enclosure: its name, which may change.
+pub fn panel_title(prj: &Project, enclosure: u64) -> String {
+    match prj.layout.enclosures.iter().find(|e| e.id == enclosure) {
+        Some(e) => e.name.clone(),
+        None => tr_fmt!("No enclosure {}", enclosure),
     }
 }
 

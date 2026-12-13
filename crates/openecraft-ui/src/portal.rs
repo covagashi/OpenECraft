@@ -10,7 +10,7 @@ use egui::{Color32, RichText};
 use openecraft_i18n::{tr, tr_fmt};
 use crate::icons::{self, Icon};
 use openecraft_parts::api::{Accessories, PartQuery};
-use openecraft_parts::portal::{check_updates, lifecycle_from_key, top_group_from_key, Catalog, Facet, HistoryEntry, Lifecycle, PartUpdate, SearchResult, Sort};
+use openecraft_parts::portal::{check_updates, lifecycle_from_key, top_group_from_key, Attachment, Catalog, Facet, HistoryEntry, Lifecycle, PartUpdate, SearchResult, Sort};
 use openecraft_parts::{date_from_unix, productgroups, Part, PRODUCT_GROUPS};
 use std::collections::BTreeSet;
 
@@ -671,7 +671,7 @@ pub fn browser(ui: &mut egui::Ui, b: &mut Browser, client: &mut ServerClient, lo
                             if ui.link(RichText::new(&a.number).monospace()).clicked() {
                                 b.show_part(&a.number);
                             }
-                            ui.label(RichText::new(&a.description).weak());
+                            ui.add(egui::Label::new(RichText::new(&a.description).weak()).truncate());
                         });
                     }
                 }
@@ -692,25 +692,11 @@ pub fn browser(ui: &mut egui::Ui, b: &mut Browser, client: &mut ServerClient, lo
                 if !p.attachments.is_empty() {
                     ui.add_space(6.0);
                     ui.strong(tr("Files"));
-                    for a in &p.attachments {
-                        ui.horizontal(|ui| {
-                            ui.label(RichText::new(tr(a.kind.title())).weak());
-                            ui.label(&a.name);
-                            if a.size > 0 {
-                                ui.label(RichText::new(size_text(a.size)).weak());
-                            }
-                            if ui.add_enabled_ui(!busy, |ui| icons::button(ui, Icon::Save, tr("Save the file"))).inner.clicked() {
-                                client.download_file(&ctx, &a.id, &a.name, FileUse::Save);
-                            }
-                            if a.kind == openecraft_parts::portal::AttachmentKind::Macro
-                                && ui.add_enabled(!busy, egui::Button::new(tr("Use macros")).small()).on_hover_text(tr("Adds the macros of the file to the macro library")).clicked()
-                            {
-                                client.download_file(&ctx, &a.id, &a.name, FileUse::Macros);
-                            }
-                            if let Some(link) = client.file_link(&a.id).filter(|l| openecraft_parts::api::is_web_link(l)) {
-                                ui.hyperlink_to("🔗", link).on_hover_text(tr("Open in the browser"));
-                            }
-                        });
+                    for (i, a) in p.attachments.iter().enumerate() {
+                        let link = client.file_link(&a.id).filter(|l| openecraft_parts::api::is_web_link(l));
+                        if let Some(usage) = file_row(ui, i, a, link, busy) {
+                            client.download_file(&ctx, &a.id, &a.name, usage);
+                        }
                     }
                 }
                 ui.add_space(6.0);
@@ -740,6 +726,37 @@ pub fn browser(ui: &mut egui::Ui, b: &mut Browser, client: &mut ServerClient, lo
         client.catalogs(&ctx);
     }
     event
+}
+
+/// A file of a part: its kind and name, then its size, Save, Use macros and link at the
+/// right ([`crate::part_editor::row_with_buttons`]); `index` is its row.
+fn file_row(ui: &mut egui::Ui, index: usize, a: &Attachment, link: Option<String>, busy: bool) -> Option<FileUse> {
+    crate::part_editor::row_with_buttons(
+        ui,
+        (index, &a.id),
+        |ui| {
+            ui.label(RichText::new(tr(a.kind.title())).weak());
+            ui.label(&a.name);
+        },
+        |ui| {
+            let mut usage = None;
+            if a.size > 0 {
+                ui.label(RichText::new(size_text(a.size)).weak());
+            }
+            if ui.add_enabled_ui(!busy, |ui| icons::button(ui, Icon::Save, tr("Save the file"))).inner.clicked() {
+                usage = Some(FileUse::Save);
+            }
+            if a.kind == openecraft_parts::portal::AttachmentKind::Macro
+                && ui.add_enabled(!busy, egui::Button::new(tr("Use macros")).small()).on_hover_text(tr("Adds the macros of the file to the macro library")).clicked()
+            {
+                usage = Some(FileUse::Macros);
+            }
+            if let Some(link) = link {
+                ui.hyperlink_to("🔗", link).on_hover_text(tr("Open in the browser"));
+            }
+            usage
+        },
+    )
 }
 
 #[cfg(test)]

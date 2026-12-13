@@ -8,10 +8,19 @@ use crate::model::*;
 use crate::netlist::Netlist;
 use crate::plc_hw::{self, BusKind, BusSystem, DescPort, DeviceDescription, ModuleKind, PortRef, Scheme, Station, StationKind};
 use crate::xml::{self, Element, Writer};
+use openecraft_core::interchange::{Action, FieldChange, Kind, Matched, Proposal, Row};
 use std::collections::{BTreeSet, HashMap};
+
+/// The system of the foreign keys of AutomationML: the IDs of the elements of the file.
+pub const SYSTEM: &str = "automationml";
 
 const ROLES: &str = "AutomationProjectConfigurationRoleClassLib";
 const INTERFACES: &str = "AutomationProjectConfigurationInterfaceClassLib";
+
+/// The object an ID of this project's own export names ([`Project::guid`]).
+fn own(prj: &Project, id: &str) -> Option<u64> {
+    openecraft_core::objectid::object_of_guid(&prj.info.id, id)
+}
 
 /// Deterministic GUID formatted id from a path.
 fn guid(path: &str) -> String {
@@ -131,7 +140,10 @@ pub fn export(prj: &Project, nl: &Netlist) -> String {
                 w.close("InternalElement");
             }
             for m in modules.iter().filter(|m| m.rack == rack) {
-                w.open("InternalElement", &[("ID", &guid(&format!("{}/{}", st.name, m.card))), ("Name", &m.card)]);
+                // A card is a device: its GUID stays when it or its station is renamed. A project
+                // without an ID keeps the name based one: its GUIDs would be those of every such project.
+                let id = prj.device_id(&m.card).filter(|_| !prj.info.id.is_empty()).map_or_else(|| guid(&format!("{}/{}", st.name, m.card)), |id| prj.guid(id));
+                w.open("InternalElement", &[("ID", &id), ("Name", &m.card)]);
                 attribute(&mut w, "PositionNumber", "xs:int", &m.slot.to_string());
                 if let Some(t) = type_identifier(m.description.as_ref()) {
                     attribute(&mut w, "TypeIdentifier", "xs:string", &t);
@@ -219,6 +231,8 @@ pub struct ImportResult {
     pub addresses: usize,
     /// Changed function texts (from the tag tables).
     pub texts: usize,
+    /// Cards found by the ID of their element although their device tag changed.
+    pub recognized: usize,
 }
 
 fn role_of(el: &Element) -> String {
@@ -274,6 +288,8 @@ enum End {
 }
 
 struct ParsedModule {
+    /// The ID of the element in the file.
+    id: String,
     tag: String,
     station: String,
     rack: u32,
@@ -347,7 +363,7 @@ impl Parsed {
                 self.device_items(item, st, Some(n), ports);
             } else if !ranges.is_empty() {
                 let tag = value(item, "DeviceTag").unwrap_or_else(|| item.attr("Name").unwrap_or("").to_string());
-                self.modules.push(ParsedModule { tag, station: st.name.clone(), rack: rack.unwrap_or(0), slot: pos.unwrap_or(0), order: order_number(item), ranges });
+                self.modules.push(ParsedModule { id: item.attr("ID").unwrap_or("").to_string(), tag, station: st.name.clone(), rack: rack.unwrap_or(0), slot: pos.unwrap_or(0), order: order_number(item), ranges });
             } else if let Some(order) = order_number(item).filter(|_| !self.heads.contains_key(&st.name)) {
                 if let Some(t) = value(item, "DeviceTag") {
                     st.tag = t;
@@ -521,8 +537,25 @@ pub fn import(prj: &mut Project, text: &str) -> Result<ImportResult, String> {
         }
     }
 
+    // Cards the file names by an element ID the project knows: the tag they have here now.
+    prj.sync_device_ids();
+    let tag_of: HashMap<u64, String> = prj.names.iter().map(|(t, id)| (*id, t.clone())).collect();
+    p.modules = std::mem::take(&mut p.modules)
+        .into_iter()
+        .map(|m| {
+            let here = (!m.id.is_empty()).then(|| prj.foreign_keys.object(SYSTEM, &m.id).or_else(|| own(prj, &m.id))).flatten().and_then(|o| tag_of.get(&o));
+            match here.filter(|t| **t != m.tag && prj.plc_cards.contains_key(t.as_str())) {
+                Some(tag) => {
+                    res.recognized += 1;
+                    ParsedModule { tag: tag.clone(), ..m }
+                }
+                None => m,
+            }
+        })
+        .collect();
+
     // Modules.
-    for ParsedModule { tag, station, rack, slot, order, ranges } in &p.modules {
+    for ParsedModule { tag, station, rack, slot, order, ranges, .. } in &p.modules {
         let range = |input: bool| ranges.iter().find(|r| r.0 == input).copied();
         let (ri, ro) = (range(true), range(false));
         let device = order.as_ref().map(|order| {
@@ -576,12 +609,88 @@ pub fn import(prj: &mut Project, text: &str) -> Result<ImportResult, String> {
     for m in &p.modules {
         res.addresses += crate::plc::readdress(prj, &m.tag);
     }
+    // Every card remembers the ID of its element, so that a later import finds it renamed.
+    prj.sync_device_ids();
+    // The GUIDs of this project's own export name the card already.
+    let project = prj.info.id.clone();
+    for m in p.modules.iter().filter(|m| !m.id.is_empty() && openecraft_core::objectid::object_of_guid(&project, &m.id).is_none()) {
+        let Some(object) = prj.device_id(&m.tag) else { continue };
+        if let Some(old) = prj.foreign_keys.foreign(SYSTEM, object).map(str::to_string).filter(|o| *o != m.id) {
+            prj.foreign_keys.put(SYSTEM, &old, None);
+        }
+        prj.foreign_keys.put(SYSTEM, &m.id, Some(object));
+    }
     for (station, texts) in &p.texts {
         let Some(st) = prj.plc.station(station).cloned() else { continue };
         let dom = plc_hw::domain(prj, &st);
         res.texts += crate::plc::apply_texts(prj, Some(&dom), texts);
     }
     Ok(res)
+}
+
+/// What [`import`] would change, row by row: the stations, bus systems and cards it adds or
+/// changes, with the fields and their old and new value. The import is applied as a whole.
+pub fn propose(prj: &Project, text: &str) -> Result<Proposal, String> {
+    let mut after = prj.clone();
+    let res = import(&mut after, text)?;
+    let mut out = Proposal { system: SYSTEM.to_string(), whole: true, ..Default::default() };
+    for st in &after.plc.stations {
+        let old = prj.plc.stations.iter().find(|s| s.name == st.name);
+        out.rows.push(row(Kind::PlcStation, &st.name, "", old.map(json), json(st)));
+    }
+    for net in &after.plc.networks {
+        let old = prj.plc.networks.iter().find(|n| n.name == net.name);
+        out.rows.push(row(Kind::PlcNetwork, &net.name, "", old.map(json), json(net)));
+    }
+    for (tag, card) in after.plc_cards.iter() {
+        let old = prj.plc_cards.get(tag.as_str());
+        let foreign = after.device_id(tag).and_then(|id| after.foreign_keys.foreign(SYSTEM, id)).unwrap_or("").to_string();
+        let mut r = row(Kind::PlcModule, tag, &foreign, old.map(json), json(card));
+        r.object = prj.device_id(tag);
+        // Recorded unless the project has this key on this card already.
+        r.records_key = !foreign.is_empty() && (r.object.is_none() || prj.foreign_keys.object(SYSTEM, &foreign) != r.object);
+        if r.object.is_some() && prj.foreign_keys.object(SYSTEM, &foreign) == r.object && !foreign.is_empty() {
+            r.matched = Some(Matched::ForeignKey);
+        }
+        out.rows.push(r);
+    }
+    out.rows.retain(|r| r.action != Action::Unchanged || r.records_key);
+    if res.recognized > 0 {
+        out.notes.push(openecraft_i18n::tr_fmt!("{} cards were found by their ID although their device tag changed", res.recognized));
+    }
+    Ok(out)
+}
+
+/// A row of `kind` and `key`: added without an old value, changed in the fields whose value differs.
+fn row(kind: Kind, key: &str, foreign: &str, old: Option<serde_json::Value>, new: serde_json::Value) -> Row {
+    let text = |v: Option<&serde_json::Value>| match v {
+        None | Some(serde_json::Value::Null) => String::new(),
+        Some(serde_json::Value::String(s)) => s.clone(),
+        Some(v) => v.to_string(),
+    };
+    let mut changes = Vec::new();
+    if let serde_json::Value::Object(n) = &new {
+        let o = old.as_ref().and_then(|o| o.as_object());
+        let mut fields: BTreeSet<&String> = n.keys().collect();
+        fields.extend(o.into_iter().flat_map(|o| o.keys()));
+        for f in fields {
+            let (a, b) = (text(o.and_then(|o| o.get(f))), text(n.get(f)));
+            if a != b {
+                changes.push(FieldChange { field: f.clone(), old: a, new: b, conflict: false });
+            }
+        }
+    }
+    let action = match (&old, changes.is_empty()) {
+        (None, _) => Action::Add,
+        (Some(_), true) => Action::Unchanged,
+        (Some(_), false) => Action::Change,
+    };
+    Row { kind, key: key.to_string(), foreign: foreign.to_string(), action, object: None, matched: None, changes, reason: String::new(), records_key: false }
+}
+
+/// A value of the hardware as JSON, for [`row`].
+fn json<T: serde::Serialize>(v: &T) -> serde_json::Value {
+    serde_json::to_value(v).unwrap_or_default()
 }
 
 #[cfg(test)]

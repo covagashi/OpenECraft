@@ -23,7 +23,7 @@ line with `import_project --inspect`. The built-in plugin `project_imports` read
 projects of Elektroplanung (`.epr`) and the project exports of EPLAN (`.epj`); for `.epr` it
 also names the sheets that do not fit their page.
 
-A merger (`Registry::merger`) reads a file of another system into records (`interchange::Incoming`: the system, and per record its foreign ID, its key and its fields) and never writes. The host matches each record to an object of the open project, first by the foreign key of the system, then by its key (the device tag), else it is new; a record that matches in more than one way is listed as ambiguous, never guessed. `import_into` shows the proposal (added, changed with the old and the new value, unchanged, ambiguous) and with `dry_run` false makes it one undo step that also records the foreign keys of the new objects. The built-in plugin `project_imports` has `device_list`, a device list as CSV (columns `tag`, `id`, `description`, `part`).
+A merger (`Registry::merger`) reads a file of another system into records (`interchange::Incoming`: the system, and per record its foreign ID, its key and its fields) and never writes. The host matches each record to an object of the open project, first by the foreign key of the system, then by its key (the device tag), else it is new; a record that matches in more than one way is listed as ambiguous, never guessed. `import_into` shows the proposal (added, changed with the old and the new value, unchanged, ambiguous) and with `dry_run` false makes it one undo step that also records the foreign keys of the new objects. The built-in plugin `project_imports` has `device_list`, a device list as CSV (columns `tag`, `id`, `description`, `part`). An import scheme of the project (`set_import_scheme`, `list_import_schemes`, `remove_import_scheme`; *Import scheme* in the preview) reads a file whose columns have other names: the column of the key, of the foreign ID and of each field, each with a conversion (steps separated by `|`: `trim`, `upper`, `lower`, `prefix:`, `suffix:`, `strip:`, `replace:old=new`), and what happens to an object with a key of the system that the file no longer names (`leave`; `mark`: listed; `delete`: proposed for deletion, done only when chosen); `import_into` takes it as `scheme`. A merger keeps every column of a record as the file names it in `source`, which a scheme reads. The same rows describe two built-in imports that are no mergers: `import_integration` (ERP, PDM, PLM) answers with them in `rows` (a record that matches nothing is ambiguous) and remembers the document numbers of the pages it changes as foreign keys of the connector, so that a page renamed since is found by its number; `import_automationml` with `dry_run` answers with a proposal whose `whole` is true (it is applied as a whole: stations, bus systems, modules) and remembers the ID of each module as foreign key of the system `automationml`, so that a card whose device tag changed is found again. A project has an ID of its own (`ProjectInfo::id`, given to every new project; a project of an older version has none): the GUID of an object in exchange files is derived from it and the object's id (`objectid::guid`, `Project::guid`), so it stays when the object is renamed, and the import finds the object by it without storing a key (`objectid::object_of_guid`), also when it was deleted since (listed as ambiguous). The system of these IDs is `openecraft` (`interchange::OWN`): the exporter `device_list` writes the device list with them by default (`system` names another system whose keys the file gets, also in an export profile), so that a list edited elsewhere comes back through the merger `device_list` with the system `openecraft`; the AutomationML export gives each module the GUID of its device.
 
 A prompt (`Registry::prompt`) is a frequent task for an AI assistant: its text, for the
 model and in English, is written from the project and the parameters the user gives.
@@ -36,14 +36,21 @@ front end runs a command as a transaction of the project's operation log (with t
 command's name and the front end), a command that fails changes nothing, and the
 fixups that follow it (devices following structure boxes and regions, cable glands) are part of
 the same step. An external plugin's returned project is recorded as the difference to
-the project it was given.
+the project it was given. A change that cannot be made one undo step (it does not fit the
+project as last committed) is refused: the command fails and the project stays as it was. Commands of any plugin can
+run as a batch (the tool `batch`, `Plugins::run_batch`): one step for all of them, with the analysis,
+the report pages that follow and the writing of a project folder once at the end; when one fails
+the whole batch is taken back and the error names its step, counted from 0.
 
 A Rust plugin can register a command with `reg.command_ctx(name, help, params, body)`
 instead of `reg.command(…)`: the body gets a `Ctx` (`project`, `set`, `create`,
 `delete`, `edit`) instead of a `&mut Project`, and what it changes is recorded as typed
 operations, so undo and redo keep the ids of what the command created, deleted and moved.
-`Command` has a new public field `ctx` (`None` for the other commands) and is
+`Command` has a new public field `ctx` (`None` for commands registered by `reg.command`; the
+commands of external plugins have one) and is
 constructed by the registry; code that builds a `Command { … }` literal must add it.
+The table type `builtin::Spec` and `builtin::add_commands` of `openecraft-api` are removed: a
+built-in command is a `CtxSpec` entry (`add_ctx_commands`).
 `openecraft-cli plugins` lists the loaded plugins, *Tools › Manage plugins* in the
 editor enables and disables them (remembered by the editor).
 
@@ -60,11 +67,16 @@ are compiled into every front end (also the web version): the project checks, re
 and exports of `openecraft-core`, project statistics, panel layout checks, panel
 manufacturing, part lifecycle, and one plugin per area of project commands (pages,
 sheets, drawing, device boxes, devices, plugs, PLC, potentials, process engineering, single-line
-diagrams, tables, engineering, electrical engineering, panel layout, rooms, buildings, 19-inch racks, routing, field
+diagrams, tables, engineering, electrical engineering, panel layout, rooms, buildings, lighting, 19-inch racks, routing, field
 wiring, wiring, harnesses, integration, languages, library items, structure, regions, properties, configurator, report
 blocks, project management). An area lists its commands in a `CTX_COMMANDS` table of
 `CtxSpec`s (`builtin/<area>.rs`), bodies that run through a `Ctx`; the command line and the MCP server offer them as tools
-next to the session tools of `cli/`. The project checks themselves are registry
+next to the session tools of `cli/`. The tools a front end with an open
+project runs itself, since they need its undo history, its file or the machine (`undo`, `redo`,
+`project_info`, `set_project_info`, `assign_part`, `add_title_block_image`, `batch`), are defined once in
+`openecraft_api::output::HOSTED`, and what they change in the project is shared; the MCP server
+and the AI assistant of the editor run them on the open project, each change one undo step there, and its
+`find_tools` and `describe_tool` name the tools of the headless server it leaves out, with why. The project checks themselves are registry
 entries of `openecraft_core::checks` (one `Check` per area, with a snake_case name),
 and the registry kinds, parameters and tables are defined in
 `openecraft_core::{ext, params, table}`. A plugin implements `Plugin`:
@@ -102,6 +114,14 @@ with the file as `Exported { content, changed }`; the editor shows the changed n
 the export, `export` of the command line and MCP lists them under `changed`, and
 `list_exports` names the `accepts` of every exporter.
 
+An export profile of the project (`set_export_profile`, `list_export_profiles`,
+`remove_export_profile`; under *Export profiles of the project* in File › Export) is an
+export with its settings for one target: the exporter, the language, the values of its
+parameters as text and the characters the target accepts. `export` takes it as `profile`
+(the other parameters given win); an exporter with `accepts` then gets those characters
+as the parameter `charset` (the JSON of `accepts`; `interchange::charset_of`) and writes
+its names in them instead of its own.
+
 `keywords` are further search terms of the report added last, not translated: the
 standards it follows and other names. The *Reports* pane, `list_reports` (`search`)
 and the website find a report by every word of the search in its title as shown, its
@@ -123,7 +143,7 @@ everything and runs for every analysis; `reg.check(…).check_reads(&[Area::Page
 (or `Check::reading` of a built-in one) finds the issues through the same `Reader`, and
 `Check::declared` compares a slice of the project instead; their issues are kept in the
 `CheckQueries` of the session's `QueryDb` while what they read and the language do not
-change. `Area::Ends` (the wire ends of the analysis), `Area::Forms`, `Area::Template` and `Area::Info` (the project information) serve
+change. `Area::Ends` (the wire ends of the analysis), `Area::Forms`, `Area::Template`, `Area::Info` (the project information) and `Area::Printing` (the layers and revisions a page is printed with) serve
 reports and checks alike. A read of an area a check did not declare is named by
 `CheckQueries::undeclared`. A registry
 entry is the unit of the query; no front end keeps its own cache beside it. A report of an external plugin declares its reads with `reads` in its entry of `describe`: a list of
@@ -227,7 +247,7 @@ one JSON object to its stdin and reads one JSON object from its stdout, both in 
 (Python is started with `PYTHONUTF8=1` and `PYTHONIOENCODING=utf-8`; where `python3` is
 not installed, as on Windows, `python` is started instead). Every request
 has `"api": 1`, a `method` and `lang`, the code of the language the host writes its texts in (`en`, `de`, `fr`, …), for texts a plugin writes in the language of the user. An answer `{"error": "message"}` (or a non-zero exit
-code, with the message on stderr) is an error. `project` is the project as in a
+code, with the message on stderr) is an error. An error answer may name its kind with an optional `code`, one of the codes of the [command line](command-line.md#error-codes-and-the-log-file) (`{"error": "No pump P9", "code": "not_found"}`); the host passes it on to the command line, the MCP server and the editor, and an unknown or missing code is `failed`. A Rust plugin names it with `openecraft_api::coded(ErrorKind::NotFound, message)`, a front end reads it with `openecraft_api::kind_of`; `API_VERSION` stays the same. `project` is the project as in a
 `.oec` file. A program that has not answered after 5 minutes is stopped and the request
 fails. Plugins run with the rights of the user: load only plugin folders you trust.
 
@@ -241,18 +261,19 @@ project; using a separate updated CLI does not give an older editor these featur
 
 | Request | Answer |
 | --- | --- |
-| `{"method": "describe"}` | `{"commands": [{"name", "help", "params": [{"name", "kind", "required", "help"}], "effect", "needs_project"}], "checks": [{"name", "title", "scope", "reads": ["…"]}], "reports": [{"name", "title", "keywords": ["…"], "reads": ["…"]}], "exporters": [{"name", "title", "extension", "params", "accepts"}], "importers": [{"name", "title", "extensions": ["…"], "params", "notes"}], "mergers": [{"name", "title", "extensions": ["…"], "params"}], "letter_schemes": [{"name", "title", "description", "codes": {"<class>": "QA\|FC"}, "classes": {"<class>": "<title>"}, "one_letter"}], "prompts": [{"name", "title", "help", "params"}], "device_models": [{"name", "title", "symbols": ["…"], "kind", "drive", "latching", "paths": [{"type", "a", "b"}], "power", "voltage"}]}` (all lists optional, `params` of exporters, `keywords` of reports and `scope` of checks too: `"local"` when the findings depend only on the objects asked about and their neighbours, `"global"` (default) when they depend on the whole project, as duplicate names do; a host that does not know `scope` ignores it; `notes` of an importer is `true` when the plugin answers `import_notes`; letter schemes are data only, no request follows) |
+| `{"method": "describe"}` | `{"commands": [{"name", "help", "params": [{"name", "kind", "required", "help"}], "effect", "needs_project"}], "checks": [{"name", "title", "scope", "pages", "reads": ["…"]}], "reports": [{"name", "title", "keywords": ["…"], "reads": ["…"]}], "exporters": [{"name", "title", "extension", "params", "accepts"}], "importers": [{"name", "title", "extensions": ["…"], "params", "notes"}], "mergers": [{"name", "title", "extensions": ["…"], "params"}], "letter_schemes": [{"name", "title", "description", "codes": {"<class>": "QA\|FC"}, "classes": {"<class>": "<title>"}, "one_letter"}], "prompts": [{"name", "title", "help", "params"}], "device_models": [{"name", "title", "symbols": ["…"], "kind", "drive", "latching", "paths": [{"type", "a", "b"}], "power", "voltage"}]}` (all lists optional, `params` of exporters, `keywords` of reports and `scope` of checks too: `"local"` when the findings depend only on the objects asked about and their neighbours, `"global"` (default) when they depend on the whole project, as duplicate names do; a host that does not know `scope` ignores it; `notes` of an importer is `true` when the plugin answers `import_notes`; letter schemes are data only, no request follows) |
 | `{"method": "command", "name", "params": {…}, "project": {…}}` | `{"result": <any JSON>, "project": {…}}` – `project` only if the command changed it |
-| `{"method": "check", "name", "project"}` | `{"issues": [{"severity": "error" \| "warning" \| "info", "message", "page": <page index>, "item": <item id>}]}` – `page` / `item` optional; `page` alone points at the page, a page the project does not have at nothing |
+| `{"method": "check", "name", "project"}` | `{"issues": [{"severity": "error" \| "warning" \| "info", "message", "page": <page index>, "item": <item id>}]}` – `page` / `item` optional; `page` alone points at the page, a page the project does not have at nothing. A check that declares `"pages": true` in `describe` is local and is asked with `"pages": [<page index>, …]` by a run on some pages, in one request: it answers with the issues on those pages (the host keeps only those) |
 | `{"method": "report", "name", "project"}` | `{"headers": ["…"], "rows": [["…"]], "targets": [{"page": <page index>, "item": <item id>}]}` – `targets` optional, one per row (`null`: none): where the row leads, a link on the report page and in the PDF; `item` optional, a page the project does not have leads nowhere |
-| `{"method": "export", "name", "params": {…}, "project"}` | `{"content": "file content", "changed": [{"from", "to"}]}` (text; `changed` optional: the names the plugin changed because the target does not take them, as declared by `accepts` of `describe` (`{"extra": "_", "replacement": "_", "unicode", "max_len", "no_leading_digit", "collapse"}`); the front ends show them; `params` holds what the front end passed: by convention `page`, the name of one page, and `file`, the file name) |
+| `{"method": "export", "name", "params": {…}, "project"}` | `{"content": "file content", "changed": [{"from", "to"}]}` (text; `changed` optional: the names the plugin changed because the target does not take them, as declared by `accepts` of `describe` (`{"extra": "_", "replacement": "_", "unicode", "max_len", "no_leading_digit", "collapse"}`); the front ends show them; `params` holds what the front end passed: by convention `page`, the name of one page, and `file`, the file name; `charset`, the characters of an export profile, to an exporter with `accepts`) |
 | `{"method": "import", "name", "params": {…}, "data": "<base64>"}` | `{"project": {…}, "left_out": ["…"]}` – `data` is the content of the file, base64 encoded; `left_out` (optional) says in sentences what the file holds and the project does not |
 | `{"method": "import_notes", "name", "data": "<base64>"}` | `{"notes": ["…"]}` – only asked of an importer described with `"notes": true`: what to know about the file before it is imported, in sentences; a sentence may be followed by lines of details (after `\n`), which the editor lists below it |
-| `{"method": "merge", "name", "params": {…}, "data": "<base64>"}` | `{"system": "…", "records": [{"kind": "device", "foreign": "…", "key": "…", "fields": {"description": "…", "part": "…"}}], "left_out": ["…"]}` – only asked of a merger listed under `mergers`; `left_out` (optional) as for `import` |
+| `{"method": "merge", "name", "params": {…}, "data": "<base64>"}` | `{"system": "…", "records": [{"kind": "device", "foreign": "…", "key": "…", "fields": {"description": "…", "part": "…"}, "source": {"<column>": "…"}}], "left_out": ["…"]}` – only asked of a merger listed under `mergers`; `source` (optional): the columns of the record as the file names them, read by an import scheme; `left_out` (optional) as for `import` |
 | `{"method": "prompt", "name", "params": {…}, "project"}` | `{"text": "the request for the model"}` – only asked of a prompt of `describe` |
 
 Parameter kinds: `str`, `int`, `num`, `bool`, `ids` (list of item ids), `points`
-(list of `[x, y]` in mm), `object` (JSON object). `required` defaults to `true`.
+(list of `[x, y]` in mm), `object` (JSON object), `list` (JSON array; a host before it
+does not know it). `required` defaults to `true`.
 
 A device model of `device_models` is data: the `symbols` (keys) it stands for, the
 `kind` of function as in the parts (`Coil`, `Signal`, `No`, …), the `drive` (`none`,
@@ -313,6 +334,13 @@ description of the command): when the change would edit released pages, the host
 those pages and runs the command again, in the same undo step; without it the command fails with an error that names the
 pages and the parameter. A command refuses released pages with `openecraft_core::model::released::Refusal` (its `refuse()`
 is the error text); a plugin in Rust or an external plugin gets the parameter only when it declares it itself.
+
+Scoped check runs (a page, the selection, a structure node, a device, only the accepted
+messages; tool `check`) run a local check with an entry for some pages only on the pages of the
+scope, in one call: `Check::on_pages(run)` or `.check_pages(|prj, analysis, pages| …)` after `reg.check(…)`
+give that entry, `Plugins::check_run(prj, analysis, &CheckRun { … }, previous)` runs a scope.
+Every other check runs whole, and only its issues on the pages or objects of the scope are
+kept; an issue without a page lies in no scope but the whole project.
 
 `describe` is asked once when the plugin is loaded; checks run after every change of
 the project in the editor, so they should answer quickly. The project's check settings
@@ -376,6 +404,11 @@ zero disables automatic side contacts. Directions follow instance rotation and
 mirroring. Saved wire endpoints always connect. `set_pin_connection_directions`
 accepts `symbol`, `pin` and `directions` (`"up,right"`, `"all"` or `"none"`); the
 symbol editor exposes the same directions. New automatic wires use these directions.
+User symbols can also supply `pin_label_sides`, a map from zero-based pin indices to the
+side (`left`, `right`, `above`, `below`, in the symbol's own orientation) that the
+automatic placement tries first for the designation of that connection point; other
+sides follow where it is taken. `set_pin_designation_side` accepts `symbol`, `pin` and
+`side` (one of these or `auto`); the symbol editor exposes the same sides.
 The page property `page.explicit_wire_junctions` makes endpoint-to-interior crossings
 nonconductive unless a junction connects them, and device ports connect only to
 authored wire endpoints. Internal rail attachments and junction ports retain side
@@ -447,7 +480,7 @@ and parameter defaults remain unchanged.
 
 ### EPLAN window macros
 
-The drawing plugin accepts PXF window macro XML with `import_ema` (parameter `xml`). Its result lists native symbol definitions, function types, variant IDs, multi-device macros, and unresolved references. Reimport preserves locally edited definitions. The `place_part` command accepts an optional `variant` symbol key. The CLI and MCP file tool `import_eplan_symbols` reads an EMA, an EDZ, a companion article XML, or a vendor folder with a selected part number; without a part number it imports every window macro below the folder, with one report per file. The symbol library holds no 3D models: a 3D window macro on its own gives its model to the project part named with `part`, otherwise its size is only reported. A 2D window macro does not use `part`.
+The drawing plugin accepts PXF window macro XML with `import_ema` (parameter `xml`). Its result lists native symbol definitions, function types, variant IDs, multi-device macros, and unresolved references. Reimport preserves locally edited definitions. The `place_part` command accepts an optional `variant` symbol key: an imported variant of the part, or any symbol of the project (one drawn or imported from KiCad) whose connection points are those of a function of the part. The CLI and MCP file tool `import_eplan_symbols` reads an EMA, an EDZ, a companion article XML, or a vendor folder with a selected part number; without a part number it imports every window macro below the folder, with one report per file. The symbol library holds no 3D models: a 3D window macro on its own gives its model to the project part named with `part`, otherwise its size is only reported. A 2D window macro does not use `part`.
 
 `import_eplan_symbol_definitions` (drawing plugin) reads the symbol definitions `user:eplan-lib:LIBRARY:NUMBER:VARIANT` of an EPLAN project export (parameter `xml`, the PXF text). `symbols` names them (`IEC_symbol/20/0`, `IEC_symbol/20` for all variants); without it the command reads the masters the project's parts' macros could not map that have no definition yet, and with `refresh` also the project's definitions. Its result lists the `keys` read, the `added` count, the `replaced` keys and the symbols `not_found`. `import_eplan_symbols` passes a project export file to it.
 
@@ -463,6 +496,24 @@ The `wire_type` project feature preserves conductor construction on `Wire.wire_t
 `update_wire` accepts `wire_type`; `list_connections` returns it for each physical
 connection. The editable connections table appends Wire type after its original
 nine columns; connection reports include the same value. Empty means unspecified.
+
+Connection classes (`Project.connection_classes`: `name`, `color`, `cross_section`,
+`wire_type`, `description`) give wires shared values without joining their nets. A wire
+refers to a class by name (`Wire.class`), a connection definition point gives its
+connection the class it holds (`ConnDef.class`); both are empty and left out of the
+file when no class is used. A wire's colour and cross-section come from the project
+default, then the potential, then the class (the wire's own, else that of a wire joined
+to it), then what is set on the wire, a wire joined to it or its definition point, the
+nearest winning; renaming or removing a class whose wires lie on released pages is
+refused unless `start_revision` is given; `get_page` (`resulting_color`,
+`resulting_cross_section`), the wire list, the wire colours on the pages and the colour and cross-section wire labels read them the same way,
+and `list_connections` takes the class's `wire_type` where the wire has none. Cable cores
+keep the values of their cable. `list_connection_classes` lists the classes with their
+number of wires, `set_connection_class` creates or changes one (`new_name` renames it
+and its wires), `remove_connection_class` removes one: its wires and definition points
+lose the class and take their values from the potential or the default again
+(`wires_released`). `update_wire` and `add_connection_definition` take `class` (empty:
+none; an unknown name is refused).
 
 The `physical_wire_routes` feature advertises contact-aware conductor tracing.
 `list_connections` includes `route_traced` and `wires` (native page ID and wire ID).
@@ -705,9 +756,17 @@ including the current linked cable article and non-primary device assignments.
 
 Hosts advertising `placed_wire_labels` retain `Wire.labels` even when
 `hide_labels` suppresses automatic labels. Each layout contains `kind` (`Core`,
-`Cable`, `Number` or `Color`), attachment fraction `along` (0..1 from a to b),
+`Cable`, `Number`, `Color` or `CrossSection`), attachment fraction `along` (0..1 from a to b),
 `offset` in drawing mm, `size`, `anchor`, `angle` and optional RGB `color`.
-Text comes from the current owning wire. `update_wire` accepts
+Text comes from the current owning wire; `Color` and `CrossSection` show the
+resulting value, the `resulting_color` and `resulting_cross_section` of `get_page`:
+the wire's own, else one set on another wire of its run, else a cable core's from its
+cable and core designation, else the potential's, else the wire defaults (PE never
+takes the default colour, and a defined potential without a colour does not fall back
+to the defaults). Hosts advertising `wire_cross_section_labels` know the kind
+`CrossSection` and draw these resulting values; hosts without it cannot load a project
+with that kind. A kind the host does not know otherwise loads as `Unknown` and draws
+nothing. `update_wire` accepts
 `labels: {"items": [...]}` to replace the layouts, or an empty items array to
 remove them. Invalid layouts reject the entire command. Labels follow their
 wire during editing and are redistributed once when routing creates new legs.
@@ -778,6 +837,13 @@ Artwork belongs to the reusable frame and is not selectable circuit content. Pri
 The shared `set_frame` command accepts optional JSON `artwork: {"items": [...]}`; an empty items array
 restores the generated frame. `list_frames` includes the artwork. Canvas, frame
 preview and exports use the same renderer. Older project files keep generated frames.
+Texts of the artwork fill the title block placeholders and `{frame.column}` /
+`{frame.row}` (the column and row at the text). Hosts advertising `plot_frame_numbering`
+accept `forms.frames[].column_numbering`:
+`"page"` (left out), `"project"` or `{"structure": "Function"}` (an aspect: the columns
+count on over the pages with the same identifiers of it and the aspects above it);
+`set_frame` and `list_frames` take and give it as `page`, `project` or the key of an
+aspect (`function`, `location` …). The field is optional; `API_VERSION` is unchanged.
 
 ### Title block images and text styles
 
@@ -825,8 +891,10 @@ Hosts advertising `form_customization` accept these further fields of
   is a text drawn across every page by the state of the revision workflow; placeholders
   `{rev.status}`, `{rev.approved_by}`, `{rev.approved_date}` and
   `{rev.N.approved_by|approved_date}` give the state and who approved a revision.
-- Report forms take `totals` (columns summed below the last row), `shade_rows` and
-  `align` (`{column: "Left" | "Center" | "Right"}`); frozen report pages keep them in
+- Report forms take `totals` (columns summed below the last row), `hide_sums` (leaves
+  out the sums the report makes itself, the prices of the parts list per currency; a
+  form otherwise adds them to its total row in place of the report's own sum rows),
+  `shade_rows` and `align` (`{column: "Left" | "Center" | "Right"}`); frozen report pages keep them in
   `totals`, `shade_rows` and `align` of their table.
 
 Commands: `set_stamp`, `set_default_title_block` (`page_type`), `set_frame`
@@ -862,9 +930,11 @@ A property path names a property of an object: `device.rated_power` (full name),
 {"path": "device.drive_power", "compare": "> 5 kW", "kind": "device"}
 ```
 
-Each result has `object` (as `get_properties` reads it), `title` and `value`. `define_property` also takes `id` (change that property), `kinds` (object classes separated by commas), `unit_group` (e.g. `power`), `bounds` (`min..max`) and `pattern`, and the type `quantity`; `list_property_definitions` shows `id`, `kinds` and `unit_group`; `rename_property` gives a user property a new key and keeps its `id`, values and placements. The additions are backwards compatible; `API_VERSION` is unchanged. A later addition: `define_property` takes `overrides` (the levels at which a value may be set, separated by commas: `project`, `function`, `object`; all by default, `library` for none), `set_properties` and `define_function` refuse a value at a level the definition does not allow, `set_project_defaults` sets values for the whole project (the level between the part and the definition default; `get_properties` shows `origin` `project` and `overridden`), and `reset_property` removes the value of an object so that the inherited one shows again. Block properties: `define_property` takes `format` (the text of a format that computes the value, in the format language; a redefinition without `format` keeps the format, an empty one removes it), `list_property_definitions` shows it, `get_properties` shows `error` where a format fails (the value is then `#ERR`), and the command `eval_format` (`object`, `text`) gives the value as `text`, its `type`, the `steps` taken, the properties it `reads` and the `errors`. The command `check_format` (`text`, `class` of the property, `device` by default) checks the text of a format without evaluating it: `ok`, the `errors` (a syntax error with its place, a name no property has), the properties it `reads` and its `cost`, the steps it is estimated to take (the longest way through the compiled format, a path that goes through a set weighted by the size the set may have in the project); `expensive` says that the cost is above the `limit` of 2000 steps, which the check `expensive_formats` reports for the formats of the property definitions. Every format runs compiled and its program is kept by the bound text. A value set at an override level the definition allows wins over the format; without one (`overrides` `library`) `set_properties` refuses it. Formats that read each other share one budget of 10000 steps and nest at most 16 deep; a cycle gives every property in it an error. Regular expressions and replacement tables: formats have `regex_match`, `regex_find`, `regex_find_all`, `regex_replace`, `regex_split` and `regex_captures` (patterns with backreferences and look-arounds included; a pattern that backtracks beyond the steps left gives the error of a format over its budget) and `replace(value, table)`. The commands `define_replacement_table` (`name`, `entries` as an object of values and the texts that replace them, `level` `project` or `global`, `fallback`) and `remove_replacement_table` (`name`, `level`) keep the tables: the global ones are exported and imported with the property library, the project's own are not. A table a format names cannot be removed while it is the last of its name, and `check_format` reports a format that names a table no level has. The additions are backwards compatible. Format additions: address functions `address_byte`, `address_bit`, `address_add(a, bits[, startbit, bitsize])`, `address_byte_add`, `address_word_add` and `address_next_even_byte` work on PLC addresses written `byte.bit` (`2.3`, also after an operand such as `I0.6` or `%IX1.7`, which the result keeps; a number only when it is whole; the result is an address as text), `error(text)` ends a format with an error value (`#ERR`, the text as the error of the property: its tooltip in the property panel and `error` in `get_properties`; `on_error` catches it), and the command `freeze_property` (`object`, `keys`) writes the value a property's format computes as the object's own value in one undo step, where the definition allows a value of its own at an object and no value of the object or the project wins over the format (`reset_property` lets the format apply again). The additions are backwards compatible. Validation: `set_properties` and `set_project_defaults` refuse a value outside the `bounds` of its definition (a quantity compared in SI) and one that does not match all of its `pattern`; `define_property` refuses a `pattern` that is no regular expression and takes `protection` (`none`, `read_only`: only imports, scripts and plugins change the values, the editor shows them as not editable; `locked`: every change of a value is refused; a redefinition without it keeps the protection), which `list_property_definitions` shows. The additions are backwards compatible. Protection: the command `set_protection` (`object`: `page:<name>`, `function:<id>` or `device:<tag>`; `off`; `source` `manual` or `automatic`) protects a page, a function or a device, or removes its protection; a command or an edit that changes or deletes a protected page (with what it holds) or function, changes the parts of a protected device or deletes one of its functions, is refused with the reason and changes nothing; only `set_protection` changes the protections, and an `automatic` one never removes a `manual` protection. The addition is backwards compatible.
+Each result has `object` (as `get_properties` reads it), `title` and `value`. `define_property` also takes `id` (change that property), `kinds` (object classes separated by commas), `unit_group` (e.g. `power`), `bounds` (`min..max`) and `pattern`, and the type `quantity`; `list_property_definitions` shows `id`, `kinds` and `unit_group`; `rename_property` gives a user property a new key and keeps its `id`, values and placements. The additions are backwards compatible; `API_VERSION` is unchanged. A later addition: `define_property` takes `overrides` (the levels at which a value may be set, separated by commas: `project`, `function`, `object`; all by default, `library` for none), `set_properties` and `define_function` refuse a value at a level the definition does not allow, `set_project_defaults` sets values for the whole project (the level between the part and the definition default; `get_properties` shows `origin` `project` and `overridden`), and `reset_property` removes the value of an object so that the inherited one shows again. Block properties: `define_property` takes `format` (the text of a format that computes the value, in the format language; a redefinition without `format` keeps the format, an empty one removes it), `list_property_definitions` shows it, `get_properties` shows `error` where a format fails (the value is then `#ERR`), and the command `eval_format` (`object`, `text`) gives the value as `text`, its `type`, the `steps` taken, the properties it `reads` and the `errors`. The command `check_format` (`text`, `class` of the property, `device` by default) checks the text of a format without evaluating it: `ok`, the `errors` (a syntax error with its place, a name no property has), the properties it `reads` and its `cost`, the steps it is estimated to take (the longest way through the compiled format, a path that goes through a set weighted by the size the set may have in the project); `expensive` says that the cost is above the `limit` of 2000 steps, which the check `expensive_formats` reports for the formats of the property definitions. Every format runs compiled and its program is kept by the bound text. A value set at an override level the definition allows wins over the format; without one (`overrides` `library`) `set_properties` refuses it. Formats that read each other share one budget of 10000 steps and nest at most 16 deep; a cycle gives every property in it an error. Regular expressions and replacement tables: formats have `regex_match`, `regex_find`, `regex_find_all`, `regex_replace`, `regex_split` and `regex_captures` (patterns with backreferences and look-arounds included; a pattern that backtracks beyond the steps left gives the error of a format over its budget) and `replace(value, table)`. The commands `define_replacement_table` (`name`, `entries` as an object of values and the texts that replace them, `level` `project` or `global`, `fallback`) and `remove_replacement_table` (`name`, `level`) keep the tables: the global ones are exported and imported with the property library, the project's own are not. A table a format names cannot be removed while it is the last of its name, and `check_format` reports a format that names a table no level has. The additions are backwards compatible. Format additions: address functions `address_byte`, `address_bit`, `address_add(a, bits[, startbit, bitsize])`, `address_byte_add`, `address_word_add` and `address_next_even_byte` work on PLC addresses written `byte.bit` (`2.3`, also after an operand such as `I0.6` or `%IX1.7`, which the result keeps; a number only when it is whole; the result is an address as text), `error(text)` ends a format with an error value (`#ERR`, the text as the error of the property: its tooltip in the property panel and `error` in `get_properties`; `on_error` catches it), and the command `freeze_property` (`object`, `keys`) writes the value a property's format computes as the object's own value in one undo step, where the definition allows a value of its own at an object and no value of the object or the project wins over the format (`reset_property` lets the format apply again). The additions are backwards compatible. `define_function` takes `through`, the pairs of connection points the current passes through (`1:2 3:4 5:6 N:N'`, separated by blanks, commas or semicolons; a pair that is not two designations joined by one `:` is refused), and the function definitions `list_function_definitions` lists and `define_function` returns show it; an empty value declares none. A pair naming a connection point the definition's designations, else its symbol, lack is refused (a connection point without a designation cannot be named: the definition needs designations of its own then), and so are a pair of one point, a point in two pairs and pairs of a definition whose function template is not a meter or a generic function (pairs it already has stay, unused, until its template passes the current again). Without `through` a definition keeps the pairs of its base, also pairs that no longer fit; a call that sets `symbol` or `pins` drops those (declares none), and refuses pairs given in `through` that do not fit; pairs that are the built-in ones of the base's symbol follow a new symbol with built-in pairs of its own or new connection points. `through_inherited` is `true` for a meter or generic definition without pairs of its own (a built-in one other than the energy meters `fn.energy_meter` and `fn.energy_meter_ct`, which have pairs of their own, a copy of one, or one stored before it declared pairs; it keeps inheriting when its symbol or connection points change): it takes those of the built-in definition of the symbol it is placed on, which name the connection points by the labels of that symbol whatever designations the definition has, and `through` shows those of its own symbol. Pairs of its own name the definition's designations: after the designations are written in another order, the pairs need to be written again. Transformer-operated meters (`kwh3_ct`) have a built-in definition of their own, `fn.energy_meter_ct`. The additions are backwards compatible. Validation: `set_properties` and `set_project_defaults` refuse a value outside the `bounds` of its definition (a quantity compared in SI) and one that does not match all of its `pattern`; `define_property` refuses a `pattern` that is no regular expression and takes `protection` (`none`, `read_only`: only imports, scripts and plugins change the values, the editor shows them as not editable; `locked`: every change of a value is refused; a redefinition without it keeps the protection), which `list_property_definitions` shows. The additions are backwards compatible. Protection: the command `set_protection` (`object`: `page:<name>`, `function:<id>` or `device:<tag>`; `off`; `source` `manual` or `automatic`) protects a page, a function or a device, or removes its protection; a command or an edit that changes or deletes a protected page (with what it holds) or function, changes the parts of a protected device or deletes one of its functions, is refused with the reason and changes nothing; only `set_protection` changes the protections, and an `automatic` one never removes a `manual` protection. The addition is backwards compatible.
 
 Regions (roadmap 2.37): the built-in plugin `regions` has the commands `add_region` (`page`, `points`, `name`, `kind`, the six aspects, `values`), `update_region`, `delete_region`, `list_regions` and `get_regions_at` (`x` and `y` or `symbol`). `define_property` takes `inherit_from_region`: an object without a value of its own takes the value of the innermost region around it that has one. Left out, a redefinition keeps the flag; asking for it is refused for classes other than device, function, terminal and PLC point, for a format and for a definition that allows no value per object, and a redefinition that keeps it where it can no longer apply drops it. `list_property_definitions` shows `inherit_from_region`, `get_properties` shows `origin` `region`, and `get_page` lists the page's `regions`. An empty value in `values` always removes the value; an array or object as a value is refused. `points` may repeat the first corner at the end (it is left out); a corner more than 1000000 mm from the origin is refused. `assign_model_option` leaves regions out (they follow their page) and answers `skipped_regions` with a `note`. The additions are backwards compatible; `API_VERSION` is unchanged.
+
+Placed property texts: the command `remove_placed_property` (`id`, `key`) of the built-in plugin `properties` removes the text of the key, every copy of it, and answers `removed` and `placed`; a key not placed at the symbol and a key another text of the symbol is docked to are refused. `get_page` lists the `placed_properties` of each symbol: `key`, `dx`, `dy`, `size`, `hidden` and `dock_to`. `place_property` and `remove_placed_property` ignore blanks around `key`. The additions are backwards compatible; `API_VERSION` is unchanged.
 
 ### Ordered standards
 
@@ -909,4 +979,26 @@ their own file would have. The addition is backwards compatible; `API_VERSION` i
 
 ```json
 {"items": [{"kind": "symbol", "key": "user:x", "id": "0193a4c2-…", "hash": "9f2c…"}], "skipped": [{"kind": "title_block", "key": "A3", "reason": "repeated_key"}, {"kind": "title_block", "key": "A3", "reason": "repeated_key"}]}
+```
+
+### Source and target of connections
+
+Hosts advertising `connection_source_target` give each connection of `list_connections` its
+source as `from` and its target as `to`. The first rule that decides wins: an exchange of
+the ends (`layout.connection_sources`, pairs of `source` and `target` connection points such
+as `-K1:13`), a preset on a connection point of a placed function (`pin_ends` of the symbol,
+pin index to `Source` or `Target`; two ends with the same preset decide nothing), the source
+a drawing states (directed T-junctions, drawn wire targets, the cables of a page with a
+cable per connection), then the project option `wire_settings.source_by`: `Placement`
+(default, the end placed first: page, then left to right, top to bottom) or `TagOrder` (the
+end whose device tag with its structure identifiers comes first, then the connection point;
+ends without a tag keep the placement). `wire_settings` takes `source_by` (`placement` or
+`tag_order`). `exchange_connection_ends` (plugin `wiring`, `from`, `to`) exchanges the ends
+of one connection as one step; terminations and the other data of each end are stored by
+connection point, so they change roles with it. `set_connection_point_end` (`id`, `pin`,
+`end`: `source`, `target` or `none`) sets the preset. Old files load unchanged; the
+additions are backwards compatible and `API_VERSION` is unchanged.
+
+```json
+{"source": "-K2:A1", "target": "-K1:A1"}
 ```

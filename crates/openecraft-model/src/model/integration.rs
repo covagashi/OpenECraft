@@ -31,6 +31,93 @@ pub struct Integration {
     pub baseline: BTreeMap<String, BTreeMap<String, String>>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub log: Vec<SyncEntry>,
+    /// How files of other systems are read into the open project (roadmap 3.22), by name.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub import_schemes: Vec<ImportScheme>,
+    /// Exports with their settings for one target (roadmap 3.22), by name.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub export_profiles: Vec<ExportProfile>,
+}
+
+/// An export with its settings for one target: the exporter, the language of the texts,
+/// the values of its parameters and the characters the target accepts in names (4.16;
+/// none: those the exporter declares). The host passes the characters to the exporter
+/// as the parameter `charset`.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct ExportProfile {
+    pub name: String,
+    /// The name of the exporter (`list_exports`).
+    pub exporter: String,
+    /// A language of the project; empty: the source language.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub language: String,
+    /// The values of parameters of the exporter as text, by parameter name.
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub options: BTreeMap<String, String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub charset: Option<openecraft_base::charset::Charset>,
+}
+
+/// How the records of a file of another system become devices of the project: which
+/// column holds the device tag and which the ID of the other system, which column fills
+/// which field, each with a conversion, and what happens to a device of that system the
+/// file no longer names. An empty value never clears a filled one.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct ImportScheme {
+    pub name: String,
+    /// The system the IDs of the file belong to; empty: the one the import is given.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub system: String,
+    /// The column of the device tag (the key of a record).
+    pub key: ColumnMap,
+    /// The column of the ID of the other system; no column: the file has none.
+    #[serde(skip_serializing_if = "ColumnMap::is_empty")]
+    pub id: ColumnMap,
+    /// The fields of the device filled from columns.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub fields: Vec<FieldMap>,
+    pub missing: Missing,
+}
+
+/// A column of the file and the conversion of its values (steps separated by `|`, see
+/// `openecraft_design::interchange::convert`).
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct ColumnMap {
+    pub column: String,
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub convert: String,
+}
+
+impl ColumnMap {
+    pub fn is_empty(&self) -> bool {
+        self.column.trim().is_empty()
+    }
+}
+
+/// A field of the device and the column that fills it.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct FieldMap {
+    pub field: String,
+    #[serde(flatten)]
+    pub from: ColumnMap,
+}
+
+/// What an import does with a device that has an ID of the system and that the file no
+/// longer names.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Missing {
+    /// Nothing: it is not listed.
+    #[default]
+    Leave,
+    /// It is listed in the proposal, nothing changes.
+    Mark,
+    /// It is proposed for deletion (a row to tick), unless it is used beside the device list.
+    Delete,
 }
 
 /// Why a link an older file keeps by page name belongs to no page.

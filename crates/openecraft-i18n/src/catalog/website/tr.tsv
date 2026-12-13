@@ -2,7 +2,6 @@
 20 languages, switched while working: menus, generated reports and check messages follow at once.	Çalışırken değiştirilebilen 20 dil: menüler, üretilen raporlar ve kontrol mesajları hemen değişir.
 2009, one letter	2009, tek harf
 2009, two letters	2009, iki harf
-3D	3D
 3D models	3B modeller
 A click in a room puts them on the nearest wall at their mounting height or on the ceiling, drawn with the symbols of installation plans after IEC 60617-11.	Bir odaya tıklamak onları en yakın duvara montaj yüksekliklerinde veya tavana yerleştirir; IEC 60617-11'e göre tesisat planı sembolleriyle çizilirler.
 A code has up to three letters: the main class, a subclass and a class below it, as in B, BG and BGB for a position switch. A tag may use the level that is precise enough.	Bir kod en fazla üç harften oluşur: ana sınıf, alt sınıf ve onun altındaki sınıf; örneğin bir konum şalteri için B, BG ve BGB. Bir etiket yeterince kesin olan seviyeyi kullanabilir.
@@ -41,7 +40,6 @@ Building installation	Bina tesisatı
 Built for scripts and AI agents	Betikler ve yapay zeka ajanları için tasarlandı
 Cable diagrams	Kablo şemaları
 Cable length and voltage drop	Kablo uzunluğu ve gerilim düşümü
-Calculate	Hesapla
 Calculate the voltage drop	Gerilim düşümünü hesapla
 Can OpenECraft open EPLAN projects?	OpenECraft, EPLAN projelerini açabilir mi?
 Can scripts and AI agents work with OpenECraft?	Betikler ve yapay zeka ajanları OpenECraft ile çalışabilir mi?

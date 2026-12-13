@@ -2,7 +2,7 @@
 //! import (XT text and binary transmit files) and SolidCraft import (`.sc` designs):
 //! the solids and surface models of a file, placed by its assembly structure and
 //! tessellated into a part mesh in millimetres. Reading and tessellating the B-rep is
-//! done by `monstertruck` (STEP and IGES decoding by its `cadmpeg` backend; Parasolid
+//! done by `monstertruck` (native STEP, `cadmpeg` for STEP representation maps and IGES; Parasolid
 //! files are parsed by `parasolid-core`, SolidCraft designs by `openecraft-core`, and
 //! converted to the `cadmpeg` model).
 

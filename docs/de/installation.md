@@ -330,8 +330,9 @@ an Browser, die danach fragen, was sie nur über HTTPS tun, sonst 12 MB mit gzip
 Ein eigener Server sollte solche Kopien ebenfalls senden, statt die Datei für jeden
 Besucher zu komprimieren. Für andere Rechner gehört ein
 TLS-Reverse-Proxy davor, wie bei den Servern. Neben der Seite liegen
-`worker.js`, ein Worker, der die 3D-Verlegung eines geöffneten Projekts sucht, damit die
-Seite währenddessen bedienbar bleibt, `routing/`, die Verlegungen der Beispiele aus dem
+`worker.js`, Worker, die die 3D-Verlegung eines geöffneten Projekts suchen und das Projekt
+prüfen, nachdem es geöffnet, bearbeitet oder in einer anderen Sprache gezeigt wurde, damit
+die Seite währenddessen bedienbar bleibt (*Abbrechen* in der Statusleiste hält eine Prüfung an), `routing/`, die Verlegungen der Beispiele aus dem
 Build, damit ein Beispiel sofort öffnet, und `i18n/`, die Texte der anderen Sprachen
 als Englisch, Deutsch, Französisch und Spanisch (`<code>.tsv`): Die Seite holt die
 Datei einer Sprache, wenn sie verwendet wird, statt alle mitzuführen, und zeigt die

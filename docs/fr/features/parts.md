@@ -88,8 +88,9 @@ enregistrée dans le stockage de l'application (bureau) / le stockage local (nav
 Vue de face 2D (SVG) et modèle 3D par article :
 
 - **STL**, **OBJ** ;
-- **STEP** : solides et modèles surfaciques des fichiers AP203 / AP214 / AP242, placés
-  selon leur structure d'assemblage (aussi lorsque les corps d'une pièce dépendent d'une
+- **STEP** : solides et modèles surfaciques des fichiers AP203 / AP214 / AP242, y
+  compris les arêtes elliptiques et les polylignes, avec les couleurs de leurs surfaces,
+  placés selon leur structure d'assemblage (aussi lorsque les corps d'une pièce dépendent d'une
   autre représentation, comme dans les modèles CAO de CADENAS, par exemple ceux de
   Rittal), tessellés et convertis en mm ;
 - **IGES 5.3** : solides et surfaces limitées ;
@@ -125,8 +126,8 @@ bornes, les interrupteurs-sectionneurs à fusibles, compteurs et appareils modul
 Hager, les parafoudres DEHN avec leurs modules enfichables, les bornes EtherCAT
 Beckhoff, les alimentations Phoenix Contact, les disjoncteurs-moteurs et contacteurs
 Siemens. Les modèles générés sont peints (une couleur
-par triangle, `colors` du maillage) ; les modèles importés prennent la couleur que la vue
-3D donne à l'appareil. Les articles posés au sol se tiennent debout sur le sol d'une
+par triangle, `colors` du maillage), comme les modèles STEP avec des couleurs de
+surface ; les autres modèles importés prennent la couleur que la vue 3D donne à l'appareil. Les articles posés au sol se tiennent debout sur le sol d'une
 pièce.
 
 ## Articles dans le projet

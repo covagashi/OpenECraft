@@ -82,3 +82,89 @@ fn pages_of_report_kinds_are_added() {
     assert_eq!(prj.pages.len(), pages + 1);
     assert!(run("add_page", Some(&mut prj), json!({ "kind": "bogus" }), &mut NoFiles).unwrap_err().starts_with("Unknown page type: bogus"));
 }
+
+#[test]
+fn an_export_profile_gives_the_export_its_language_parameters_and_characters() {
+    let mut prj = demo_project();
+    let net = openecraft_core::netlist::Netlist::build(&prj, true);
+    let first = openecraft_core::plc::points(&prj, &net).remove(0);
+    assert!(openecraft_core::plc::edit_point(&mut prj, &first, &first.address, "Motor_running", &first.function_text).unwrap());
+    let plain = run("export", Some(&mut prj), json!({ "format": "plc_table" }), &mut NoFiles).unwrap();
+    let plain = plain.as_str().map(str::to_string).unwrap_or_else(|| plain["content"].as_str().unwrap().to_string());
+    let longest = plain.lines().skip(1).map(|l| l.split(';').next().unwrap().len()).max().unwrap();
+    assert!(longest > 4, "{plain}");
+    let charset = openecraft_core::charset::Charset { max_len: Some(4), ..openecraft_core::plc::identifier() };
+    let profile = openecraft_core::model::integration::ExportProfile { name: "Short".into(), exporter: "plc_table".into(), charset: Some(charset), ..Default::default() };
+    openecraft_core::interchange::put_profile(&mut prj, profile).unwrap();
+    let short = run("export", Some(&mut prj), json!({ "profile": "Short" }), &mut NoFiles).unwrap();
+    assert!(short["content"].as_str().unwrap().lines().skip(1).all(|l| l.split(';').next().unwrap().chars().count() <= 4), "{short}");
+    assert!(!short["changed"].as_array().unwrap().is_empty(), "the names it cut are listed");
+    // The parameters given win over the profile's.
+    let svg = run("export", Some(&mut prj), json!({ "profile": "Short", "format": "svg", "page": "1" }), &mut NoFiles).unwrap();
+    assert!(svg.as_str().unwrap().contains("<svg"));
+    assert!(run("export", Some(&mut prj), json!({ "profile": "Long" }), &mut NoFiles).unwrap_err().contains("Long"));
+    assert!(run("export", Some(&mut prj), json!({}), &mut NoFiles).is_err(), "neither a format nor a profile");
+    let bad = openecraft_core::model::integration::ExportProfile { name: "Bad".into(), exporter: "svg".into(), options: [("colour".to_string(), "x".to_string())].into(), ..Default::default() };
+    openecraft_core::interchange::put_profile(&mut prj, bad).unwrap();
+    assert!(run("export", Some(&mut prj), json!({ "profile": "Bad", "page": "1" }), &mut NoFiles).unwrap_err().contains("colour"));
+}
+
+/// A structure node holds the pages whose identifiers it names, also those of a level below; each
+/// aspect is read by its prefix (`==` the assignment, `++` the installation, `-` the product).
+#[test]
+fn a_structure_node_holds_the_pages_of_its_identifiers() {
+    let page = |s: &str| structure::Dt::parse_structure(s);
+    let full = page("==PRD=A1++P1+CAB1-U1");
+    for node in ["=A1", "+CAB1", "=A1+CAB1", "++P1", "==PRD", "==PRD=A1", "-U1", "+CAB1-U1"] {
+        assert!(in_structure_node(&full, node), "{node}");
+    }
+    for node in ["=PRD", "+P1", "=A1+CAB2", "-U2", "==A1"] {
+        assert!(!in_structure_node(&full, node), "{node}");
+    }
+    assert!(in_structure_node(&page("=A1.2+L1"), "=A1"));
+    assert!(in_structure_node(&page("+L1-U1-A2"), "-U1"));
+    assert!(!in_structure_node(&page("=A10+L1"), "=A1"));
+    assert!(!in_structure_node(&page(""), "=A1"));
+    assert!(!in_structure_node(&full, ""));
+}
+
+/// The scope of a device is its symbols on every page; an issue of one of them is in it, one of
+/// another object is not.
+#[test]
+fn a_device_scope_holds_the_symbols_of_the_tag() {
+    let prj = demo_project();
+    let tag = prj.pages.iter().flat_map(|pg| &pg.symbols).find(|s| !s.tag.is_empty()).unwrap().tag.clone();
+    let mine: Vec<(usize, u64)> = prj.pages.iter().enumerate().flat_map(|(i, pg)| pg.symbols.iter().filter(|s| s.tag == tag).map(move |s| (i, s.id))).collect();
+    let args = json!({ "device": tag }).as_object().unwrap().clone();
+    let run = check_run_of(&prj, &Args(&args)).unwrap();
+    assert_eq!(run.scope, RunScope::Items(mine.clone()));
+    let other = prj.pages.iter().enumerate().flat_map(|(i, pg)| pg.symbols.iter().filter(|s| s.tag != tag).map(move |s| (i, s.id))).next().unwrap();
+    let issue = |target| openecraft_core::issue::Issue::plain(Severity::Warning, "x", Some(target));
+    assert!(run.covers(&issue(mine[0])));
+    assert!(!run.covers(&issue(other)));
+    let none = json!({ "device": "-NOPE" }).as_object().unwrap().clone();
+    assert!(check_run_of(&prj, &Args(&none)).is_err());
+}
+
+/// A completed-only run lists no accepted message of a check that failed as resolved: the check
+/// found nothing, so it cannot tell; its failure is reported instead.
+#[test]
+fn a_failed_check_resolves_none_of_its_accepted_messages() {
+    struct Broken;
+    impl crate::Plugin for Broken {
+        fn info(&self) -> crate::Info {
+            crate::Info { id: "broken".into(), name: crate::Text::Borrowed("Broken"), version: "1".into(), description: crate::Text::Borrowed("") }
+        }
+        fn register(&self, reg: &mut crate::Registry) -> Result<(), String> {
+            reg.check("broken_one", "Broken", |_, _| Err("no".into()));
+            Ok(())
+        }
+    }
+    let mut p = Plugins::default();
+    p.add(&Broken, crate::Origin::BuiltIn).unwrap();
+    let mut prj = demo_project();
+    prj.check_settings.accepted.push(openecraft_core::model::checks::Accepted { id: "broken_one:0000abcd:0".into(), message: "x".into(), ..Default::default() });
+    let found = check_run_json(&p, &prj, &CheckRun { completed_only: true, ..Default::default() });
+    assert_eq!(found["resolved"], json!([]), "{found}");
+    assert_eq!(found["errors"], json!(1), "the failure is reported: {found}");
+}

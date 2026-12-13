@@ -24,6 +24,16 @@ impl Severity {
             Severity::Info => "info",
         }
     }
+
+    /// The severity of a [`Severity::key`]; none for another text.
+    pub fn from_key(key: &str) -> Option<Severity> {
+        match key {
+            "error" => Some(Severity::Error),
+            "warning" => Some(Severity::Warning),
+            "info" => Some(Severity::Info),
+            _ => None,
+        }
+    }
 }
 
 /// The text of an issue.

@@ -98,6 +98,7 @@ mod window_frame_ui;
 mod process_ui;
 mod typed_text;
 mod simulation_ui;
+mod lighting_ui;
 mod singleline_ui;
 mod remote_ui;
 mod requests_ui;
@@ -124,6 +125,8 @@ pub struct App {
     /// project (`replace_project`).
     opened: Option<openecraft_core::store::split_folder::Tracked>,
     editor: Editor,
+    /// The copy of the project a drag on the page writes, kept between its frames.
+    page_copy: crate::session::HeldCopy,
     io: FileIo,
     /// Arrangement of the panes of the current workspace.
     dock: egui_tiles::Tree<Pane>,
@@ -196,16 +199,24 @@ pub struct App {
     parts_ui: PartsUi,
     workspace: Workspace,
     panel_ui: PanelUi,
+    /// The copy of the project the panel layout views and the parts management draw on.
+    view_copy: openecraft_panes::app::ViewCopy,
     wiring_ui: WiringUi,
     mounting_ui: MountingUi,
     /// The running simulation and the form of its pane.
     simulation: simulation_ui::SimulationUi,
+    /// The lighting area: its view, the results of the rooms and the form of its pane.
+    lighting: lighting_ui::LightingPanes,
     show_help: bool,
     show_shortcuts: bool,
     /// Saved workspaces (View › Workspaces) and the name typed for a new one.
     layouts: Vec<crate::workspaces::Layout>,
     /// Name of the workspace being saved (the window is open while it is set).
     layout_name: Option<String>,
+    /// Description typed for the workspace being saved.
+    layout_description: String,
+    /// View › Workspaces › Manage workspaces, while open.
+    manage_layouts: Option<workspaces_ui::ManageLayouts>,
     /// What waits for the user to keep or drop the unsaved changes.
     discard: crate::session::Guard<Replace>,
     /// A project of an older file format that waits for the user to agree to upgrade it.
@@ -237,6 +248,9 @@ pub struct App {
     /// (none on the desktop, which has threads), and the number of the last search.
     routing_worker: Option<openecraft_ui::io::RoutingWorker>,
     routing_search: u64,
+    /// The worker of the web page that runs the checks of the project (none on the
+    /// desktop, which runs them on its threads, and once it failed).
+    job_worker: Option<openecraft_ui::io::JobWorker>,
     /// The docked panes are being drawn (their tree is taken out of `dock`): commands
     /// and device jumps wait in `deferred` until it is back.
     in_dock: bool,
@@ -294,6 +308,12 @@ pub struct App {
     /// Wire numbering: also renumber / remove manually set numbers.
     numbering_overwrite: bool,
     page_props: Option<usize>,
+    /// The pages marked in the page list with the current one.
+    page_marks: navigator::PageMarks,
+    /// The pages of the page list in the order of its rows, as last drawn (Shift+click).
+    page_rows_shown: std::cell::RefCell<Vec<usize>>,
+    /// The pages copied in the page list (Ctrl+C there).
+    page_clip: Option<transfer_ui::PageClip>,
     /// Section whose properties are shown.
     section_props: Option<u64>,
     message: Option<(Message, f64)>,
@@ -333,6 +353,10 @@ pub struct App {
     ribbon: ribbon_ui::RibbonUi,
     /// Open page of the backstage (File tab).
     backstage: Option<crate::ribbon::Page>,
+    /// The entry of the backstage Up and Down moved to (index of `ribbon::backstage_entries`).
+    backstage_cursor: Option<usize>,
+    /// Ctrl+Tab (false) or Ctrl+Shift+Tab (true) of this frame for the tabs in front.
+    tab_step: Option<(commands_ui::Tabbed, bool)>,
     /// Project files opened or saved lately (desktop), pinned ones first.
     recent: Vec<crate::recent::Recent>,
     /// File › Copy project: the number of the project it copies and the dialog.
@@ -373,6 +397,7 @@ pub struct App {
     last_selection: (usize, Vec<u64>),
     /// The touch sizes of the tablet mode are applied (or not).
     tablet_applied: Option<bool>,
+    contrast_applied: Option<f32>,
     /// A part dropped onto a page that is being downloaded from the parts server.
     pending_drop: Option<crate::parts_ui::PendingDrop>,
     /// A part dropped into the enclosures of the panel layout that is being downloaded
@@ -392,6 +417,25 @@ pub struct App {
 }
 
 impl App {
+    /// After the panes: what they asked for while they were drawn.
+    fn run_deferred(&mut self, ctx: &egui::Context) {
+        for d in std::mem::take(&mut self.deferred) {
+            match d {
+                Deferred::Cmd(cmd) => self.run(ctx, cmd),
+                Deferred::Focus(tag, three_d) => self.focus_device(&tag, three_d),
+                Deferred::Goto(page, id) => self.goto(page, id),
+                Deferred::GotoPage(page, id, opened) => self.show_page(page, id, opened),
+                Deferred::SecondPage(place, page) => {
+                    self.open_second_page(place, page);
+                }
+                Deferred::Select(page, ids) => self.goto_items(page, ids),
+                Deferred::Show(pane) => self.show_pane(pane),
+                Deferred::Window(pane) => self.open_in_window(pane),
+                Deferred::Workspace(w) => self.set_workspace(w),
+            }
+        }
+    }
+
     #[allow(clippy::too_many_lines)]
     pub fn new(cc: &eframe::CreationContext<'_>) -> App {
         // System fonts for scripts the bundled fonts lack, on screen and in PDF exports.
@@ -524,8 +568,7 @@ impl App {
         let docks: HashMap<Workspace, egui_tiles::Tree<Pane>> =
             shell.docks.iter().filter_map(|(k, json)| Some((Workspace::from_key(k)?, crate::dock::from_json(json)?))).filter(|(w, _)| *w != workspace).collect();
         // The tools of the AI assistant beside the commands keep their names.
-        let mut plugins = openecraft_api::Plugins::new(openecraft_api::output::TOOLS.iter().map(|t| t.name));
-        plugins.today = Some(openecraft_ui::io::today);
+        let mut plugins = openecraft_session::worker::plugins(Some(openecraft_ui::io::today));
         plugins.load_env();
         for folder in &plugin_folders {
             plugins.load_dir(std::path::Path::new(folder));
@@ -547,6 +590,7 @@ impl App {
                 editor.gestures = gestures;
                 editor
             },
+            page_copy: Default::default(),
             io: FileIo::default(),
             dock,
             docks,
@@ -591,13 +635,17 @@ impl App {
             parts_ui,
             workspace,
             panel_ui: PanelUi::default(),
+            view_copy: Default::default(),
             wiring_ui: WiringUi::default(),
             simulation: Default::default(),
+            lighting: Default::default(),
             mounting_ui: MountingUi::default(),
             show_help: false,
             show_shortcuts: false,
             layouts,
             layout_name: None,
+            layout_description: String::new(),
+            manage_layouts: None,
             discard: Default::default(),
             upgrade: Default::default(),
             closing: false,
@@ -613,6 +661,7 @@ impl App {
             example: None,
             routing_worker: openecraft_ui::io::RoutingWorker::start(&cc.egui_ctx),
             routing_search: 0,
+            job_worker: openecraft_ui::io::JobWorker::new(&cc.egui_ctx),
             in_dock: false,
             windows_busy: false,
             ribbon_window: false,
@@ -655,6 +704,9 @@ impl App {
             wizard_ui: Default::default(),
             numbering_overwrite: false,
             page_props: None,
+            page_marks: Default::default(),
+            page_rows_shown: Default::default(),
+            page_clip: None,
             section_props: None,
             message: None,
             messages: Vec::new(),
@@ -678,6 +730,8 @@ impl App {
             server_auto: crate::server_save::Auto::default(),
             ribbon,
             backstage: None,
+            backstage_cursor: None,
+            tab_step: None,
             recent,
             copy_project: None,
             window_drops: Vec::new(),
@@ -700,6 +754,7 @@ impl App {
             scroll_nav: false,
             last_selection: (0, Vec::new()),
             tablet_applied: None,
+            contrast_applied: None,
             pending_drop: None,
             pending_enclosure: None,
             updater: crate::updater::Updater::default(),
@@ -1140,7 +1195,7 @@ impl App {
 
     /// An empty project with the user's defaults for new projects.
     fn new_project(&self) -> Project {
-        let mut prj = Project::new_default();
+        let mut prj = Project::new_with_id();
         prj.xref.page = self.shell.xref_page;
         prj
     }
@@ -1213,6 +1268,7 @@ impl App {
         self.page_tabs.clear();
         self.backstage = None;
         self.simulation_follows_project();
+        self.lighting.clear();
     }
 
     /// The checks of the project run on a thread beside the window (where there are threads),
@@ -1221,6 +1277,59 @@ impl App {
         if !self.session.has_runner() && openecraft_core::analysis::threads() >= 2 {
             self.session.set_runner(Some(crate::jobs::runner(ctx)));
         }
+    }
+
+    /// In the browser the checks of the project run in the worker of the page
+    /// ([`openecraft_ui::io::JobWorker`]), so that the page goes on while they run and
+    /// Cancel stops them at once; without a worker (or once it failed) and where the
+    /// checks run on threads they run as before ([`App::checks_beside`], first).
+    fn check_elsewhere(&mut self, ctx: &egui::Context) {
+        self.checks_beside(ctx);
+        let Some(worker) = &mut self.job_worker else { return };
+        if worker.failed() || self.session.has_runner() {
+            self.session.check_elsewhere(false);
+            self.job_worker = None;
+            return;
+        }
+        self.session.check_elsewhere(true);
+        if let Some(job) = self.session.checks_asked() {
+            match worker.take(job) {
+                Some(answer) => self.session.checks_found(job, answer, &self.plugins),
+                None if !worker.knows(job) => self.session.checks_lost(),
+                None => {}
+            }
+        }
+        worker.keep_only(self.session.checks_asked());
+        if let Some((job, input)) = self.session.check_request(&self.plugins) {
+            let replaced = self.session.checks_of_another_project();
+            worker.run(job, openecraft_session::worker::CHECK, openecraft_i18n::lang().code(), &input, replaced);
+        }
+        // A job that waited for the one before goes once the worker answered it.
+        worker.poll();
+        if worker.waiting() {
+            ctx.request_repaint_after(std::time::Duration::from_millis(100));
+        }
+    }
+
+    /// Builds what the edits changed: the routing and the checks go to the workers of the
+    /// page where there are, the rest is built here.
+    fn refresh_session(&mut self, ctx: &egui::Context, editing: bool) {
+        self.route_elsewhere();
+        self.check_elsewhere(ctx);
+        self.session.refresh(&self.plugins, editing);
+        // The routes searched in the background show as soon as they are ready; checks waiting for the worker are sent.
+        if self.session.routing() || (self.session.checks_in_worker() && self.session.checks_asked().is_none()) {
+            ctx.request_repaint_after(std::time::Duration::from_millis(100));
+        }
+    }
+
+    /// Cancels the checks running in the worker of the page: it is stopped at once.
+    pub(super) fn cancel_checks(&mut self, ctx: &egui::Context) {
+        self.session.cancel_checks();
+        if let Some(worker) = &mut self.job_worker {
+            worker.cancel();
+        }
+        self.notify_warning(ctx, tr("Check cancelled: the results shown are those of an earlier state"));
     }
 
     /// In the browser the 3D routing of a project being opened, edited or shown in
@@ -1607,7 +1716,12 @@ impl App {
         }
     }
 
-    /// UI scale and theme of the shell (tablet mode enlarges everything).
+    /// The page tabs as they are shown and stepped through: in the order of the pages.
+    fn ordered_page_tabs(&self) -> Vec<u64> {
+        ordered_page_tabs(&self.session.prj, &self.page_tabs)
+    }
+
+    /// UI scale, text contrast and theme of the shell (tablet mode enlarges everything).
     fn apply_scale(&mut self, ctx: &egui::Context) {
         let tablet = self.shell.tablet();
         let scale = if tablet { self.shell.ui_scale.max(1.4) } else { self.shell.ui_scale }.clamp(0.75, 2.0);
@@ -1617,6 +1731,10 @@ impl App {
         if self.tablet_applied != Some(tablet) {
             crate::style::touch(ctx, tablet);
             self.tablet_applied = Some(tablet);
+        }
+        if self.contrast_applied != Some(self.shell.text_contrast) {
+            crate::style::text_contrast(ctx, self.shell.text_contrast);
+            self.contrast_applied = Some(self.shell.text_contrast);
         }
     }
 }
@@ -1653,6 +1771,7 @@ impl eframe::App for App {
         self.panel_ui.wall_opacity = self.shell.wall_opacity;
         self.panel_ui.double_click_other = self.shell.double_click_other;
         self.panel_ui.gpu_3d = self.shell.gpu_3d && frame.gl().is_some();
+        self.lighting.view.gpu_3d = self.panel_ui.gpu_3d;
         openecraft_ui::nav::set(&ctx, self.editor.gestures.nav(self.shell.nav));
         crate::shortcuts::set(&ctx, &self.editor.shortcuts);
         crate::gestures::set(&ctx, &self.editor.gestures);
@@ -1693,14 +1812,8 @@ impl eframe::App for App {
         // The device index follows every committed change; while an edit may be in
         // progress (mouse down, text field focused, drag) it is rebuilt every frame.
         let editing = self.input_busy(&ctx) || windows_were_busy;
-        self.route_elsewhere();
-        self.checks_beside(&ctx);
-        self.session.refresh(&self.plugins, editing);
+        self.refresh_session(&ctx, editing);
         self.simulation_frame(&ctx);
-        // The routes searched in the background show as soon as they are ready.
-        if self.session.routing() {
-            ctx.request_repaint_after(std::time::Duration::from_millis(100));
-        }
         // A project just opened shows once it is analysed; until then only what is
         // being done.
         if let Some(progress) = self.session.opening() {
@@ -1746,21 +1859,7 @@ impl eframe::App for App {
         }
         self.resize_edges(&ctx);
         self.forms_typed_left(&ctx);
-        for d in std::mem::take(&mut self.deferred) {
-            match d {
-                Deferred::Cmd(cmd) => self.run(&ctx, cmd),
-                Deferred::Focus(tag, three_d) => self.focus_device(&tag, three_d),
-                Deferred::Goto(page, id) => self.goto(page, id),
-                Deferred::GotoPage(page, id, opened) => self.show_page(page, id, opened),
-                Deferred::SecondPage(place, page) => {
-                    self.open_second_page(place, page);
-                }
-                Deferred::Select(page, ids) => self.goto_items(page, ids),
-                Deferred::Show(pane) => self.show_pane(pane),
-                Deferred::Window(pane) => self.open_in_window(pane),
-                Deferred::Workspace(w) => self.set_workspace(w),
-            }
-        }
+        self.run_deferred(&ctx);
         self.open_requests(false);
         self.layout_requests(&ctx, &idx);
         self.run_delete_request(&ctx);
@@ -1948,6 +2047,12 @@ fn older_file(path: &str) -> Result<Option<(openecraft_core::archive::Conversion
         return Ok(None);
     }
     archive::read_project(&bytes).map(|(_, conv)| Some((conv, bytes)))
+}
+
+/// The pages of `opened` in the order of the project's pages (the order Move page up /
+/// down sets); `opened` keeps the order of opening, which decides the tab closed first.
+fn ordered_page_tabs(prj: &Project, opened: &[u64]) -> Vec<u64> {
+    prj.pages.iter().map(|p| p.id).filter(|id| opened.contains(id)).collect()
 }
 
 #[cfg(test)]

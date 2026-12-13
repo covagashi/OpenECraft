@@ -185,7 +185,7 @@ pub fn with_levels<R>(levels: Levels, f: impl FnOnce() -> R) -> R {
 /// The value of the most specific level of this computer that has one, and that level.
 pub fn outer(key: &str) -> Option<(String, SettingLevel)> {
     let find = |l: &Levels| SettingLevel::OUTER.into_iter().find_map(|level| Some((l.of(level)?.get(key)?.clone(), level)));
-    match OVERRIDE.with(|o| o.borrow().as_ref().map(&find)) {
+    match OVERRIDE.with(|o| o.borrow().as_ref().map(find)) {
         Some(found) => found,
         None => find(&LEVELS.read().unwrap_or_else(|e| e.into_inner())),
     }

@@ -53,7 +53,7 @@ impl App {
 
     /// Plugins whose checks, reports or menu entries changed: the analysis is rebuilt.
     fn plugins_changed(&mut self) {
-        self.session.invalidate();
+        self.session.plugins_changed();
     }
 
     pub(super) fn plugins_windows(&mut self, ctx: &egui::Context) {

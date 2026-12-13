@@ -28,3 +28,11 @@ fn codes_and_fingerprints() {
     let plain = Issue::plain(Severity::Info, "free text", None);
     assert_eq!(plain.code(), "project");
 }
+
+#[test]
+fn a_severity_is_read_back_from_its_key() {
+    for s in [Severity::Error, Severity::Warning, Severity::Info] {
+        assert_eq!(Severity::from_key(s.key()), Some(s));
+    }
+    assert_eq!(Severity::from_key("fatal"), None);
+}

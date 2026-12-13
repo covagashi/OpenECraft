@@ -11,6 +11,7 @@ impl App {
         // Without an open project (File › Close project) no document is worked in.
         let on_page = self.active_doc.is_page() && !self.closed;
         let in_layout = self.active_doc == Pane::LayoutView && !self.closed;
+        let in_lighting = self.active_doc == Pane::LightingView && !self.closed;
         // The hint fills the space between the left and the right segments; a tool
         // other than Select keeps its hint before what is under the pointer.
         let hint = if in_layout {
@@ -21,6 +22,9 @@ impl App {
                 (false, true) => tool.to_string(),
                 (false, false) => format!("{}   |   {}", tool, self.panel_ui.status),
             }
+        } else if in_lighting {
+            // The illuminance under the pointer, the place of a luminaire being moved.
+            self.lighting.view.status.clone()
         } else if !on_page {
             self.panel_ui.status.clone()
         } else if self.editor.status.is_empty() {
@@ -164,8 +168,32 @@ impl App {
                     ui.separator();
                 }
                 if self.session.checking() {
-                    ui.label(RichText::new(tr("Checking the project")).small()).on_hover_text(tr("The project is analysed and checked in the background; the results shown are those of an earlier state until that ends. After pages, devices or wires were added or deleted, the views that need the analysis stay empty until it is done."));
+                    let why = if self.session.checks_in_worker() {
+                        tr("The project is checked in a worker beside the page; the results shown are those of an earlier state until it ends. After pages, devices or wires were added or deleted, messages that point at a place are hidden until the project is checked again.")
+                    } else {
+                        tr("The project is analysed and checked in the background; the results shown are those of an earlier state until that ends. After pages, devices or wires were added or deleted, the views that need the analysis stay empty until it is done.")
+                    };
+                    ui.label(RichText::new(tr("Checking the project")).small()).on_hover_text(why);
                     ui.add(egui::Spinner::new().size(12.0));
+                    if self.session.checks_in_worker() && ui.add(egui::Button::new(RichText::new(tr("Cancel")).small()).frame(false)).on_hover_text(tr("Stop the check at once; the results shown stay those of an earlier state until the next change")).clicked() {
+                        self.cancel_checks(&ctx);
+                    }
+                    ui.separator();
+                }
+                if let Some(label) = self.lighting.results.label() {
+                    ui.label(RichText::new(label).small()).on_hover_text(tr("The light of the rooms is calculated in the background; until then the lighting view shows their earlier results."));
+                    ui.add(egui::Spinner::new().size(12.0));
+                    if ui.add(egui::Button::new(RichText::new(tr("Cancel")).small()).frame(false)).on_hover_text(tr("Stops the calculation of the lighting; Calculate in the Lighting tab starts it again")).clicked() {
+                        self.lighting.results.stop();
+                    }
+                    ui.separator();
+                }
+                if let Some(done) = self.lighting.years.progress_of_all() {
+                    ui.label(RichText::new(tr("Calculating the daylight of a year")).small()).on_hover_text(tr("The daylight of the rooms over the year of weather of the plot is calculated sky patch by sky patch; the lighting view and the pane of the year show it when it is done."));
+                    ui.add(egui::ProgressBar::new(done).desired_width(60.0).desired_height(8.0));
+                    if ui.add(egui::Button::new(RichText::new(tr("Cancel")).small()).frame(false)).on_hover_text(tr("Stops the calculation of the lighting; Calculate in the Lighting tab starts it again")).clicked() {
+                        self.lighting.years.stop();
+                    }
                     ui.separator();
                 }
                 if self.session.routing() {
@@ -177,9 +205,16 @@ impl App {
                 let n = self.session.analysis.issues.iter().filter(|i| i.severity == Severity::Error && !i.accepted).count();
                 let w = self.session.analysis.issues.iter().filter(|i| i.severity == Severity::Warning && !i.accepted).count();
                 let c = crate::style::colors(self.dark);
-                let r = ui.add(egui::Button::new(RichText::new(super::errors_warnings(n, w)).color(if n > 0 { c.error } else if w > 0 { c.warning } else { ui.visuals().weak_text_color() })).frame(false));
-                if r.on_hover_text(tr("Results of the project check")).clicked() {
+                // After a cancelled check the counts are of an earlier state, or of fewer messages.
+                let outdated = self.session.issues_outdated();
+                let (text, color) = if outdated { (format!("{} ?", super::errors_warnings(n, w)), ui.visuals().weak_text_color()) } else { (super::errors_warnings(n, w), if n > 0 { c.error } else if w > 0 { c.warning } else { ui.visuals().weak_text_color() }) };
+                let r = ui.add(egui::Button::new(RichText::new(text).color(color)).frame(false));
+                let why = if outdated { tr("Results of an earlier state: the project changed since it was last checked") } else { tr("Results of the project check") };
+                if r.on_hover_text(why).clicked() {
                     self.show_tab(LeftTab::Check);
+                }
+                if outdated && ui.add(egui::Button::new(RichText::new(tr("Check again")).small()).frame(false)).on_hover_text(tr("Check the project as it is now")).clicked() {
+                    self.session.plugins_changed();
                 }
                 ui.separator();
                 if on_page {

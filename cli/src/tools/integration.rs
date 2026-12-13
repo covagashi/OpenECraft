@@ -148,6 +148,7 @@ fn import(s: &mut Session, a: &Args) -> Result<Value, String> {
             "changes": preview.changes.iter().map(change_json).collect::<Vec<_>>(),
             "conflicts": preview.conflicts(),
             "unmatched": preview.unmatched,
+            "rows": integration::proposal(c, preview).rows,
             "applied": applied,
         })
     };

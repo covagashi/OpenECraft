@@ -7,16 +7,49 @@ Cómo reciben las conexiones su cable, su color, su sección y su número, y có
 **Definiciones de potencial** (*Conexiones › Potenciales…*): tipo (L, N, PE, CC +/−,
 señal), tensión, color de hilo (códigos IEC 60757) y sección por potencial; los ajustes
 predefinidos IEC 60204-1 (maquinaria, proyectos nuevos) e IEC 60445 (colores de fase).
-Los hilos sin color / sección propios los toman del potencial de su conexión (también
+Los hilos sin color / sección propios los toman de un hilo dibujado unido a ellos (o
+continuado por un punto de interrupción), y si no del potencial de su conexión (también
 detrás de bornes), y si no del valor predeterminado del proyecto para conexiones sin
-potencial definido; los conductores de cable conservan los valores del cable. Las
-propiedades del hilo muestran el valor automático y de dónde viene; lo usan las listas
+potencial definido; los conductores de cable conservan los valores del cable.
+Una conexión sin potencial propio toma el anterior a los polos de un aparato (nunca un conductor de protección) cuya
+definición de función lo transmite (*El potencial continúa a través de los polos*: por
+defecto interruptores automáticos, fusibles, interruptores diferenciales, guardamotores,
+relés de sobrecarga, interruptores principales y contactos principales, un contador por
+los pares que atraviesa la corriente), de modo que el hilo después de un interruptor
+automático sigue siendo L1; los valores puestos a mano allí son los de la derivación y
+no se notifican como diferencias.
+Las propiedades del hilo muestran el valor automático y de dónde viene; lo usan las listas
 de hilos, el cableado del armario, el llenado de canaletas, las punteras, los mazos y
 el marcado. La comprobación notifica GNYE fuera de los conductores de protección y PE
 en otros colores, valores manuales que difieren de la definición y potenciales sin
 definición. *Ver › Colores de los hilos* (se guarda con el proyecto) dibuja los hilos en
 su color en el esquema y en la exportación PDF / SVG; los hilos bicolores como GNYE se
 dibujan discontinuos en su segundo color.
+Los *códigos de color del proyecto* (en la misma ventana, o `set_wire_color_code`)
+completan los de IEC 60757, cada uno con su nombre y el color con el que se dibuja, por
+ejemplo `LBU` azul claro para el neutro y `DBU` azul oscuro para los circuitos de mando
+DC; se aceptan allí donde se indica un color de hilo (hilos, potenciales, valor por
+defecto, dos colores como `WH/LBU`) y las listas de hilos, las etiquetas de hilos y el
+marcado los muestran tal como están escritos. Un código que usan hilos o potenciales no
+se puede eliminar.
+
+## Clases de conexión
+
+Las **clases de conexión** (*Conexiones › Clases de conexión*) dan a los cables que
+están separados eléctricamente pero siguen un mismo estándar – mando 24 V, seguridad,
+señales analógicas – un color, una sección y un tipo de conductor comunes, sin unir sus
+redes. El panel lista las clases con el número de cables de cada una; una clase se
+renombra en su campo (Escape conserva el nombre anterior) y sus cables la siguen. Un
+cable, varios cables o un punto de definición de conexión eligen su clase en el campo
+*Clase de conexión* de las propiedades; un punto de definición da su clase a los cables
+de su conexión. Un cable toma el color o la sección definidos en él o en un cable
+dibujado unido a él, si no los de su clase o de la clase de un cable unido a él, si no
+los de su potencial y, en último caso, el valor por defecto del proyecto: cambiar una
+clase cambia todos sus cables sin valor propio. Eliminar una clase devuelve a sus
+cables los valores de su potencial; renombrar o eliminar una clase cuyos cables están
+en páginas publicadas pide la siguiente revisión. Las páginas copiadas a otro proyecto
+traen las clases que le faltan al destino. La comprobación señala los cables de una
+clase que el proyecto no tiene.
 
 ## Cables
 
@@ -217,6 +250,29 @@ hilos hacia los puntos de conexión enfrentados, `update_connection_symbol`,
 `list_connection_symbols` (tipo, encaminamiento, vínculos y los hilos de cada uno).
 `autoconnect` admite también los identificadores de símbolos de conexión.
 
+## Origen y destino
+
+Cada conexión va de un origen a un destino: el *De* y el *A* de la lista de
+conexiones, la lista de hilos de fabricación con las terminaciones de ambos extremos y
+`list_connections`. Gana la primera regla que decide:
+
+1. **Intercambio:** *Intercambiar origen y destino* en un hilo (su menú contextual o
+   *Conexiones › Origen y destino*, `exchange_connection_ends --from -K1:13 --to -X1:3`)
+   invierte esa única conexión en un paso de deshacer. Las terminaciones y los demás datos
+   de cada extremo se quedan en su punto de conexión y cambian así de columna con él.
+2. **Preselección:** un punto de conexión de una función colocada puede fijarse como
+   *Origen* o *Destino* (*Origen o destino* en sus propiedades, `set_connection_point_end`);
+   dos extremos con la misma preselección dejan la decisión a la regla siguiente.
+3. **El dibujo:** las uniones en T orientadas, los destinos de hilos dibujados y los cables
+   de una página con un cable por conexión nombran su origen.
+4. **Opción del proyecto** (*Conexiones › Cruces de cables…*, *Origen y destino de las
+   conexiones*, `wire_settings --source_by`): *Por colocación* (por defecto, el extremo
+   colocado primero: página, luego de izquierda a derecha, de arriba abajo) o *Por orden de
+   identificación* (el extremo cuya identificación con sus identificadores de estructura va
+   primero, después el punto de conexión, de modo que dos funciones den el mismo origen
+   dondequiera y cuandoquiera que se dibujen). Los extremos sin identificación conservan la
+   colocación.
+
 ## Números de hilo
 
 Un número por conexión (todos sus segmentos de hilo; los dos lados de un
@@ -253,9 +309,25 @@ con inicio y paso, reiniciando por estructura y conservando las subpáginas (`3.
 actual). Las secciones de páginas contienen páginas y subsecciones como directorios
 (*Inicio › Nueva sección*, arrastre páginas sobre ellas en el navegador *Páginas*); los
 nombres de las páginas llevan los números de sección (`2.3.1`), siguen cuando una
-sección se renumera o se mueve, y la renumeración cuenta por sección. La numeración de
+sección se renumera o se mueve, y la renumeración cuenta por sección. *Propiedades de la sección* define lo que hay entre la sección y el número de página en los nombres de todas las secciones: `.` (`C.1`, el predeterminado), nada (`C1`) u otro carácter (`C-1`); una página movida a otra sección conserva su número (`C3` pasa a ser `D3`; `set_section_separator`). La numeración de
 hilos recibe un esquema de *Formato* con marcadores de posición (`{page}`, `{column}`,
 `{row}`, `{potential}`, `{kind}`, `{color}`, `{cross_section}`, el contador `{n}`
 contado por cada valor del resto), dígitos y paso del contador, y tipos de potencial que
 no reciben número (p. ej. PE). Comandos: `renumber_devices`, `renumber_pages`,
 `set_wire_numbering`.
+
+**Identificadores de los equipos nuevos**: *Dispositivos › Identificadores de los
+equipos…* define cómo recibe su designación un dispositivo al colocarlo. Por defecto
+recibe sus letras de código y el número siguiente de su estructura (`-K1`, `-K2`). Con
+*Designar los nuevos dispositivos según un formato*, la designación sigue un formato
+que puede nombrar el lugar del dispositivo: `{letter}{page:2}.{column}{row}` da
+`-Q09.2B` a un interruptor automático en la página 9, columna 2, fila B (`{page:2}`
+escribe al menos dos dígitos; `{column}` es la columna que muestra la franja, continuada
+por el proyecto o la estructura cuando el marco numera así sus columnas). Se puede fijar un formato por letra de código, un
+segundo dispositivo en el mismo lugar recibe `.2`, y con `{n}` el contador cuenta por
+lugar. Los contactos y demás funciones de un dispositivo conservan su designación;
+mover un dispositivo nunca la cambia, *Numeración de dispositivos…* parte del mismo
+formato y vuelve a ajustar las designaciones a sus lugares. Un número ya asignado no se
+vuelve a asignar, salvo que se elija *Rellenar los huecos de dispositivos borrados*;
+cada designación asignada automáticamente queda marcada en el historial. Comandos:
+`device_tags`, `next_device_tag`.

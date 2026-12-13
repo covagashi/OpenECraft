@@ -210,3 +210,12 @@ fn file_errors_in_the_language_of_the_program() {
     assert_eq!(with_lang(Lang::En, || io_error(&e)), "file or folder not found");
     assert_eq!(with_lang(Lang::De, || io_error(&e)), "Datei oder Ordner nicht gefunden");
 }
+
+#[test]
+fn a_text_that_came_as_data_is_found_in_the_catalog() {
+    let en = catalog_entries()[0][0];
+    let copy = en.to_string();
+    assert_eq!(catalog_key(&copy), Some(en));
+    assert_eq!(catalog_key("Not a text of the catalog {}"), None);
+    assert_eq!(fill("Gone {} from {}", &[&"-K1", &2]), "Gone -K1 from 2");
+}

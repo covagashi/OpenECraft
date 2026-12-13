@@ -2,6 +2,7 @@ use openecraft_core::plc_hw::HardwareExt;
 use openecraft_ui::icons::{self, Icon};
 use openecraft_i18n::{tr, tr_fmt};
 use super::App;
+use crate::dock::{Pane, ToolPane};
 use crate::io::Purpose;
 use openecraft_core::engine::{FieldValue, Op, Origin, TypedOp};
 use openecraft_core::model::{ByDevice, PlcCard};
@@ -503,14 +504,12 @@ impl App {
     /// Loaded AutomationML or device description file.
     pub(super) fn plc_file_loaded(&mut self, ctx: &egui::Context, purpose: Purpose, name: &str, text: &str) {
         match purpose {
-            Purpose::Aml => match self.plc_command("import_automationml", json!({ "text": text })) {
-                Ok(v) => {
-                    let r = &v["imported"];
-                    let n = |key: &str| r[key].as_u64().unwrap_or(0);
-                    self.notify(ctx, tr_fmt!("Imported {} stations, {} modules, {} bus systems, {} connections; {} addresses and {} texts changed", n("stations"), n("modules"), n("bus_systems"), n("connections"), n("addresses_changed"), n("texts_changed")));
-                }
-                Err(e) => self.notify_error(ctx, tr_fmt!("Import failed: {}", e)),
-            },
+            // What the file changes is shown first; the preview imports it as one step.
+            Purpose::Aml if self.plugins.command("import_automationml").is_none() => self.notify_error(ctx, tr("The PLC plugin is switched off")),
+            Purpose::Aml => {
+                self.import_preview.set_automationml(crate::io::short_name(name), text.as_bytes().to_vec());
+                self.show_pane(Pane::Tool(ToolPane::ImportPreview));
+            }
             _ => match openecraft_core::devdesc::import(text, crate::io::short_name(name)) {
                 Ok(list) => {
                     let n = list.len();

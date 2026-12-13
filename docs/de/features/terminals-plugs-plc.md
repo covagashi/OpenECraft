@@ -65,7 +65,7 @@ Blocks (Artikel haben keine Punkte je Etage), und ein Draht zwischen zwei Etagen
 Bezeichnung wird wie einer zwischen zwei Klemmen der Leiste behandelt. **Brückenarten**: Steckbrücken
 (technische Daten `Jumper`), Sattelbrücken (`Saddle jumper`) und Drahtbrücken (jede
 Etage, kein Artikel); Steck- und Sattelbrücken müssen auf einer Etage bleiben. Befehle:
-`list_strips`, `get_strip`, `set_terminal`, `set_jumper_kind`, `set_strip`,
+`list_strips`, `add_strip`, `add_spare_terminal`, `get_strip`, `set_terminal`, `set_jumper_kind`, `set_strip`,
 `move_terminal`, `renumber_strip`, `renumber_jumpers`.
 
 **Klemmenplan: Verdrahtung, Sammelschienen, Farben.** Neben allen Betriebsmitteln seines
@@ -102,6 +102,11 @@ Klemmstellen sagt (gebraucht wird eine Klemme mit mehr Anschlusspunkten, eine Br
 oder eine Zwillingsaderendhülse). Das Symbol *Klemme mit vier Anschlusspunkten* hat zwei
 Klemmstellen auf jeder Seite: an jeder ein Leiter, der Klemmenplan nennt beide Leiter
 einer Seite.
+
+**Anschlussbezeichnungen** einer Klemme (z. B. `a` / `b`, `a` … `d` an der Klemme mit
+vier Anschlusspunkten) werden in *Eigenschaften › Anschlusspunkte* eingetragen und an den
+Enden ihrer Zuleitungen gezeichnet, platziert wie die anderer Symbole; in den Berichten
+bleibt die Klemmennummer die Bezeichnung (#796).
 
 ## Stecker
 
@@ -178,7 +183,11 @@ ihren Klemmen in Schienenreihenfolge (Etagen von Etagenklemmenblöcken) und Rese
 Stecker mit
 ihren Pins und Zielen sowie die unbenutzten Pins der Steckerartikel; ein Klick zeigt
 ein platziertes
-Element, Reserven und unbenutzte Pins werden in die Seite gezogen.
+Element, Reserven und unbenutzte Pins werden in die Seite gezogen. Die Schaltfläche neben
+*Klemmenleisten* (oder **Neue Klemmleiste…** unter Betriebsmittel › Klemmen und in der
+Leistenliste des Fensters Klemmenleisten) legt eine Leiste ohne Klemmen an;
+**Reserveklemme hinzufügen** im Menü einer Leiste fügt an ihrem Ende eine hinzu, die
+sich in die Seite ziehen lässt.
 
 ## SPS-Navigator
 

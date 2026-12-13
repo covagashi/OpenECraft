@@ -75,7 +75,8 @@ in the app storage (desktop) / local storage (browser).
 2D front view (SVG) and 3D model per part:
 
 - **STL**, **OBJ**;
-- **STEP**: solids and surface models of AP203 / AP214 / AP242 files, placed by their
+- **STEP**: solids and surface models of AP203 / AP214 / AP242 files, including
+  elliptical and polyline edges, with their surface colours, placed by their
   assembly structure (also where a part's solids hang on a further representation, as
   in the CAD models of CADENAS such as Rittal's), tessellated and converted to mm;
 - **IGES 5.3**: solids and trimmed surfaces;
@@ -108,8 +109,8 @@ batteries with handles and terminals, Hager fuse switch disconnectors, meters an
 modular devices, DEHN arresters with their plug-in modules, Beckhoff EtherCAT
 terminals, Phoenix Contact power supplies, Siemens motor protection switches and
 contactors. Generated models are painted (a colour
-per triangle, `colors` of the mesh); imported ones take the colour the 3D view gives
-the device. Floor-standing parts stand upright on the floor of a room.
+per triangle, `colors` of the mesh), and so are STEP models with surface colours;
+other imported ones take the colour the 3D view gives the device. Floor-standing parts stand upright on the floor of a room.
 
 ## Parts in the project
 

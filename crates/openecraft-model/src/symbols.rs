@@ -108,6 +108,11 @@ impl Func {
         !matches!(self, Func::Potential | Func::Interruption | Func::Junction | Func::Graphic)
     }
 
+    /// Interruption points: the wire continues at the points of the same name.
+    pub fn is_interruption(self) -> bool {
+        matches!(self, Func::Interruption)
+    }
+
     /// Terminals and plug pins: their sides are separate connections that the
     /// potential passes through.
     pub fn is_feedthrough(self) -> bool {
@@ -201,13 +206,15 @@ pub enum Category {
     Gost,
     /// Japan (JIS C 0617, device letters of JIS C 0401).
     Jis,
+    /// Switzerland: the IEC terminals with a square outline.
+    Ch,
     /// Symbols of the project symbol library (symbol editor).
     User,
 }
 
 impl Category {
     /// Categories of the built-in libraries.
-    pub const ALL: [Category; 23] = [
+    pub const ALL: [Category; 24] = [
         Category::Coils,
         Category::Contacts,
         Category::Switches,
@@ -231,6 +238,7 @@ impl Category {
         Category::Gb,
         Category::Gost,
         Category::Jis,
+        Category::Ch,
     ];
 
     pub fn title(self) -> &'static str {
@@ -258,6 +266,7 @@ impl Category {
             Category::Gb => tr("GB (GB/T 4728)"),
             Category::Gost => tr("GOST (ESKD)"),
             Category::Jis => tr("JIS (JIS C 0617)"),
+            Category::Ch => tr("CH (Switzerland)"),
             Category::User => tr("User symbols"),
         }
     }
@@ -469,6 +478,62 @@ pub struct PlcChannelDef {
     pub signal_pin: Option<usize>,
 }
 
+/// Side of a connection point designation, in the symbol's own orientation (before
+/// rotation and mirroring), so that it turns with the symbol.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum LabelSide {
+    Left,
+    Right,
+    Above,
+    Below,
+}
+
+impl LabelSide {
+    pub const ALL: [LabelSide; 4] = [LabelSide::Left, LabelSide::Right, LabelSide::Above, LabelSide::Below];
+
+    pub fn name(self) -> &'static str {
+        match self {
+            LabelSide::Left => "left",
+            LabelSide::Right => "right",
+            LabelSide::Above => "above",
+            LabelSide::Below => "below",
+        }
+    }
+
+    pub fn from_name(name: &str) -> Option<LabelSide> {
+        LabelSide::ALL.into_iter().find(|s| s.name() == name)
+    }
+
+    pub fn dir(self) -> P {
+        match self {
+            LabelSide::Left => P { x: -1.0, y: 0.0 },
+            LabelSide::Right => P { x: 1.0, y: 0.0 },
+            LabelSide::Above => P { x: 0.0, y: -1.0 },
+            LabelSide::Below => P { x: 0.0, y: 1.0 },
+        }
+    }
+
+    fn of_dir(d: P) -> LabelSide {
+        match (d.x.round() as i32, d.y.round() as i32) {
+            (x, _) if x < 0 => LabelSide::Left,
+            (x, _) if x > 0 => LabelSide::Right,
+            (_, y) if y < 0 => LabelSide::Above,
+            _ => LabelSide::Below,
+        }
+    }
+
+    /// The side on the page of a symbol turned by `rot` and mirrored.
+    pub fn on_page(self, rot: u8, mirror: bool) -> LabelSide {
+        LabelSide::of_dir(self.dir().transform(rot, mirror))
+    }
+
+    /// The symbol's own side of a side on the page.
+    pub fn in_symbol(self, rot: u8, mirror: bool) -> LabelSide {
+        LabelSide::of_dir(self.dir().untransform(rot, mirror))
+    }
+}
+
 #[derive(Clone, Debug)]
 pub struct SymbolDef {
     pub key: &'static str,
@@ -486,6 +551,9 @@ pub struct SymbolDef {
     pub pins: Vec<PinDef>,
     pub fluid_ports: std::collections::BTreeMap<usize, PortKind>,
     pub pin_directions: std::collections::BTreeMap<usize, u8>,
+    /// Side the automatic placement tries first for the designation of a connection
+    /// point, in the symbol's own orientation; absent: the usual order.
+    pub pin_label_sides: std::collections::BTreeMap<usize, LabelSide>,
     /// Junction bridges define physical target paths as well as electrical continuity.
     pub directed_junction: bool,
     /// Pins that are internally connected (terminals).
@@ -740,7 +808,7 @@ fn def(key: &'static str, name: &'static str, category: Category, letter: &'stat
         label: "",
         auto_number: false,
         show_tag: func.has_tag(),
-        show_pin_labels: matches!(func, Func::Main { .. } | Func::Aux(_) | Func::Connection),
+        show_pin_labels: matches!(func, Func::Main { .. } | Func::Aux(_) | Func::Connection | Func::Terminal),
         bridges: Vec::new(),
     }
 }
@@ -774,6 +842,7 @@ impl Def {
             pins: std::mem::take(&mut b.pins),
             fluid_ports: Default::default(),
             pin_directions: Default::default(),
+            pin_label_sides: Default::default(),
             directed_junction: false,
             bridges: self.bridges,
             default_label: self.label,

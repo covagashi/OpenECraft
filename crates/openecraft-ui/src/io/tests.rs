@@ -152,3 +152,62 @@ fn a_web_page_starts_with_the_servers_of_its_operator_unless_the_user_chose_othe
     assert_eq!(site_or_stored(None, Some(default.into()), default).as_deref(), Some(default), "without a site setting nothing changes");
     assert_eq!(site_or_stored(None, None, default), None);
 }
+
+fn job(id: u64) -> Job {
+    Job { id, kind: "check".into(), lang: "en".into(), input: String::new() }
+}
+
+#[test]
+fn a_job_sent_while_the_worker_runs_waits_and_a_newer_one_takes_its_place() {
+    let mut jobs = Jobs::default();
+    jobs.submit(job(1), false);
+    assert_eq!(jobs.next().map(|(j, stop)| (j.id, stop)), Some((1, false)), "a free worker runs it at once");
+    jobs.submit(job(2), false);
+    assert!(jobs.next().is_none() && jobs.waiting(), "it waits while the worker runs job 1");
+    jobs.submit(job(3), false);
+    assert!(jobs.knows(1) && !jobs.knows(2) && jobs.knows(3), "the newer job took the place of the one that waited");
+    jobs.answer(1, Ok("old".into()));
+    assert_eq!(jobs.next().map(|(j, stop)| (j.id, stop)), Some((3, false)), "the worker is free: no new worker");
+    assert!(jobs.next().is_none() && !jobs.waiting());
+    jobs.answer(7, Ok("of a worker stopped since".into()));
+    assert!(!jobs.knows(7));
+    jobs.answer(3, Err("failed".into()));
+    assert!(jobs.knows(1) && jobs.knows(3));
+    jobs.clear();
+    assert!(!jobs.knows(3));
+    jobs.submit(job(4), false);
+    assert!(jobs.next().is_some_and(|(j, stop)| j.id == 4 && !stop), "cancelled: the next job runs at once");
+}
+
+#[test]
+fn edits_quicker_than_a_check_never_stop_it_and_every_check_ends() {
+    let mut jobs = Jobs::default();
+    jobs.submit(job(1), false);
+    jobs.next();
+    // A check takes three edits; each edit sends a newer job.
+    let mut answered = Vec::new();
+    for id in 2..20 {
+        jobs.submit(job(id), false);
+        assert!(jobs.next().is_none(), "the job running is never stopped for a newer one");
+        if id % 3 == 0 {
+            let running = jobs.running.unwrap();
+            jobs.answer(running, Ok(String::new()));
+            answered.push(running);
+            assert_eq!(jobs.next().map(|(j, stop)| (j.id, stop)), Some((id, false)), "the newest waiting runs next");
+        }
+    }
+    assert!(answered.len() > 4, "checks end while the edits go on: {answered:?}");
+}
+
+#[test]
+fn a_job_of_another_project_stops_the_one_running() {
+    let mut jobs = Jobs::default();
+    jobs.submit(job(1), false);
+    jobs.next();
+    jobs.submit(job(2), true);
+    assert_eq!(jobs.next().map(|(j, stop)| (j.id, stop)), Some((2, true)), "the worker is stopped at once");
+    jobs.answer(1, Ok("of the stopped worker".into()));
+    assert!(!jobs.knows(1));
+    jobs.submit(job(3), false);
+    assert!(jobs.next().is_none(), "then jobs wait again");
+}

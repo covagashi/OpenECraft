@@ -2,6 +2,40 @@ use super::*;
 use crate::builtin::testing::*;
 
 #[test]
+fn a_new_strip_takes_spare_terminals_and_is_saved() {
+    let mut s = new_session();
+    assert_eq!(run(&mut s, "add_strip", json!({ "strip": " -X1 " })).unwrap()["strip"], "-X1");
+    assert_eq!(run(&mut s, "list_strips", json!({})).unwrap()[0]["strip"], "-X1");
+    for label in ["1", "2"] {
+        let added = run(&mut s, "add_spare_terminal", json!({ "strip": "-X1" })).unwrap();
+        assert_eq!(added["terminal"], label);
+    }
+    let strip = run(&mut s, "get_strip", json!({ "strip": "-X1" })).unwrap();
+    let terminals = strip["terminals"].as_array().unwrap();
+    assert_eq!(terminals.len(), 2);
+    assert!(terminals.iter().all(|t| t["spare"] == true));
+    let (saved, _) = openecraft_core::storage::join(&openecraft_core::storage::split(s.project().unwrap()).unwrap()).unwrap();
+    assert_eq!(strips::strip_tags(&saved), ["-X1"]);
+    assert_eq!(saved.strips["-X1"].spares, 2);
+    // An empty strip is kept too.
+    run(&mut s, "add_strip", json!({ "strip": "-X2" })).unwrap();
+    let (saved, _) = openecraft_core::storage::join(&openecraft_core::storage::split(s.project().unwrap()).unwrap()).unwrap();
+    assert_eq!(strips::strip_tags(&saved), ["-X1", "-X2"]);
+}
+
+#[test]
+fn strips_are_added_only_with_free_tags() {
+    let mut s = demo_session();
+    let before = serde_json::to_value(s.project().unwrap()).unwrap();
+    for tag in ["", "X2", "-X 2", "-X1", "-K1"] {
+        assert!(run(&mut s, "add_strip", json!({ "strip": tag })).is_err(), "{tag}");
+    }
+    assert!(run(&mut s, "add_spare_terminal", json!({ "strip": "-X404" })).is_err());
+    assert_eq!(serde_json::to_value(s.project().unwrap()).unwrap(), before);
+    assert!(run(&mut s, "set_strip", json!({ "strip": "-X1", "spares": strips::MAX_SPARES + 1 })).is_err());
+}
+
+#[test]
 fn strips_levels_jumpers_and_order() {
     let mut s = demo_session();
     let list = run(&mut s, "list_strips", json!({})).unwrap();

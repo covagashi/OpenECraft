@@ -85,13 +85,39 @@ parameters, an edit of the project only matches again. Left for later: a dropped
 opening the preview, and a choice between two imports of one extension (the pane takes the first, `import_into` has
 `merger`).
 
-**PR 4 (M). Import schemes and the first users.** Schemes with key, field assignment, conversion and the rules of
-AG-22, stored in the project until 3.4 makes them library items. ERP/PLM import (`integration`) moves onto
-`Proposal` (its `Preview` and conflicts become rows), AutomationML import too; both record foreign keys.
+**PR 4 (M). Import schemes and the first users**, in two pull requests:
 
-**PR 5 (M). Export profiles.** A profile as parameters of an exporter, the characters of 4.16 in it, the system to
-write; derived GUIDs replace `aml::guid` names; the PLC exporters (1.10) take a profile. External editing: an export
-with ObjectIds as keys of the system `openecraft`, then an import by that key, deleted objects reported.
+- **4a (done). Import schemes.** `ImportScheme` (`Integration::import_schemes`, in the project until 3.4 makes
+  them library items): the columns of the device tag, the foreign ID and each field, each with a conversion (steps
+  `trim`, `upper`, `lower`, `prefix:`, `suffix:`, `strip:`, `replace:old=new`; the format language of 2.7 later),
+  and the rule for a device with a key of the system that the file no longer names: leave, mark (listed) or delete
+  (proposed, done only when chosen; a device used beside the device list is only listed, and its key stays, so that
+  a later import says it was deleted). An empty value keeps the filled one. `interchange::map` and `propose_with`,
+  the column status (found, missing, ignored) in the proposal; a merger keeps the columns as the file names them
+  (`Record::source`). Commands `set_import_scheme`, `list_import_schemes`, `remove_import_scheme`; `import_into`
+  takes `scheme` and deletes only what `only` names; the preview chooses and edits schemes.
+- **4b (done). The first users.** ERP/PLM import (`integration`) moves onto `Proposal` (its `Preview` and conflicts
+  become rows of the kinds part, placement, wire, document and project, `FieldChange::conflict`) and finds a renamed
+  page by its document number, a foreign key of the connector recorded at the export and the import. AutomationML
+  import too: `aml::propose` (rows of stations, bus systems and modules, `Proposal::whole`: applied as a whole),
+  `import_automationml` takes `dry_run`, the editor shows an AutomationML file in the import preview first, and the
+  ID of each module is a foreign key of the system `automationml`, so a card renamed since is found again.
+
+**PR 5 (M). Export profiles**, in two pull requests:
+
+- **5a (done). Profiles.** `ExportProfile` (`Integration::export_profiles`, in the project until 3.4 makes them
+  library items): the exporter, the language, the values of its parameters as text and the characters of 4.16.
+  Commands `set_export_profile`, `list_export_profiles`, `remove_export_profile`; `export` takes `profile` (the
+  parameters given win, `format` is optional then); an exporter with `accepts` gets the characters as the argument
+  `charset` (`interchange::charset_of`), and the PLC exporters (1.10) write their tags in them. File › Export lists
+  the profiles of the project.
+- **5b (done). IDs.** `ProjectInfo::id` (a v7 UUID for every new project, also one made from a template; none in a
+  file of an older version). `objectid::guid` derives the GUID of an object from it and the object's id (UUIDv8),
+  `object_of_guid` reads the id back, so an object deleted since is reported, and refuses GUIDs of another project or
+  of a project without an ID. The system `openecraft` (`interchange::OWN`) matches by these GUIDs and records no
+  keys; the exporter `device_list` writes them (or the keys of `system`, which a profile can hold), the merger
+  `device_list` reads the edited list back. The AutomationML modules get the GUID of their device instead of an
+  `aml::guid` name, and an import finds a renamed card by it.
 
 1.11 and 1.13 move onto this model in their own pull requests afterwards.
 
@@ -113,6 +139,7 @@ after PR 1. 4.1 can record EPLAN object IDs as soon as PR 1 is merged.
 
 1. Name of the new extension kind (`Merger`, `ImportInto`, or `Importer` with a mode). Answered by PR 2: `Merger`
    (`Registry::merger`, the request `merge`), the command `import_into`.
-2. Whether schemes wait for 3.4 or live in the project first (proposed: in the project, moved by 3.4).
+2. Whether schemes wait for 3.4 or live in the project first (proposed: in the project, moved by 3.4). Answered
+   by PR 4a: in the project, `Integration::import_schemes`.
 3. Whether `import_sources` gets a link to the object whose record it keeps (useful for 4.17), or stays keyed by
    the importer.

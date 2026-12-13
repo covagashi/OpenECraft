@@ -1,7 +1,7 @@
 use super::*;
 
 /// A cuboid of 10 × 20 × 30 mm from the origin, written by monstertruck.
-const CUBOID_MM: &str = include_str!("cuboid_mm.step");
+pub(super) const CUBOID_MM: &str = include_str!("cuboid_mm.step");
 /// The same cuboid in metres (`SI_UNIT($,.METRE.)`).
 const CUBOID_M: &str = include_str!("cuboid_m.step");
 
@@ -29,7 +29,7 @@ fn lengths_are_converted_to_millimetres() {
 /// The cuboid file plus a top product that uses its part (`#5`, shape
 /// representation `#10`) once per offset: the AP214 assembly structure with
 /// `NEXT_ASSEMBLY_USAGE_OCCURRENCE` and `ITEM_DEFINED_TRANSFORMATION`.
-fn assembly_file(part: &str, offsets: &[f64]) -> String {
+pub(super) fn assembly_file(part: &str, offsets: &[f64]) -> String {
     let mut entities = vec![
         "#1000 = PRODUCT('top','top','',(#8));".to_string(),
         "#1001 = PRODUCT_DEFINITION_FORMATION('','',#1000);".into(),
@@ -75,7 +75,7 @@ fn assemblies_place_their_parts() {
 
 /// The second use of the part turned a quarter about z (its x along y) and moved 50 mm
 /// along x: the part of 10 × 20 from the origin then lies at x 30 … 50 and y 0 … 10.
-fn turned_assembly() -> String {
+pub(super) fn turned_assembly() -> String {
     assembly_file(CUBOID_MM, &[0.0, 50.0]).replacen("#1111 = AXIS2_PLACEMENT_3D('',#1110,#1007,#1008);", "#1111 = AXIS2_PLACEMENT_3D('',#1110,#1007,#1012);\n#1012 = DIRECTION('',(0.,1.,0.));", 1)
 }
 
@@ -96,9 +96,6 @@ fn placements_written_from_the_assembly_to_the_part_are_read() {
         file = file.replacen(&format!("ITEM_DEFINED_TRANSFORMATION('','',#1009,#{placement});"), &format!("ITEM_DEFINED_TRANSFORMATION('','',#{placement},#980);"), 1);
     }
     assert!(file.contains("#980);") && !file.contains("'',#1009,#11"), "{file}");
-    let found = entities(&file);
-    assert_eq!(reversed_placements(&found), HashSet::from([1102, 1112]));
-    assert!(reversed_placements(&entities(&turned_assembly())).is_empty());
     // Read the other way round the second part would lie along y.
     assert_size(&parse_step(file.as_bytes()).unwrap(), [50.0, 20.0, 30.0]);
 }
@@ -121,37 +118,6 @@ fn skipped_products_are_left_out() {
     assert_size(&parse_step(file.as_bytes()).unwrap(), [60.0, 20.0, 30.0]);
     // Skipping the assembly leaves out everything below it.
     assert!(parse_step_without(file.as_bytes(), &|name| name == "top").map_or(true, |m| m.triangles.is_empty()));
-}
-
-/// Parameter ranges of circular edges from their vertices: a unit circle about z with
-/// vertices at 0°, 90° and 180°.
-#[test]
-fn arcs_get_their_range_from_their_vertices() {
-    use cadmpeg_ir::geometry::Curve;
-    use cadmpeg_ir::ids::{CurveId, EdgeId, PointId, VertexId};
-    use cadmpeg_ir::topology::{Edge, Point, Vertex};
-    use std::f64::consts::{FRAC_PI_2, PI, TAU};
-    let mut ir = CadIr::empty(Default::default());
-    for (k, (x, y)) in [(1.0, 0.0), (0.0, 1.0), (-1.0, 0.0)].into_iter().enumerate() {
-        ir.model.points.push(Point { id: PointId(format!("p{k}")), position: IrPoint::new(x, y, 0.0), source_object: None });
-        ir.model.vertices.push(Vertex { id: VertexId(format!("v{k}")), point: PointId(format!("p{k}")), tolerance: None });
-    }
-    ir.model.curves.push(Curve {
-        id: CurveId("c".into()),
-        geometry: CurveGeometry::Circle { center: IrPoint::new(0.0, 0.0, 0.0), axis: IrVector::new(0.0, 0.0, 2.0), ref_direction: IrVector::new(3.0, 0.0, 0.0), radius: 1.0 },
-        source_object: None,
-    });
-    let edges = [(0, 1), (1, 0), (2, 2), (1, 2)];
-    for (k, (start, end)) in edges.into_iter().enumerate() {
-        let id = EdgeId(format!("e{k}"));
-        ir.model.edges.push(Edge { id, curve: Some(CurveId("c".into())), start: VertexId(format!("v{start}")), end: VertexId(format!("v{end}")), param_range: None, tolerance: None });
-    }
-    fill_arc_ranges(&mut ir);
-    let ranges: Vec<[f64; 2]> = ir.model.edges.iter().map(|e| e.param_range.unwrap()).collect();
-    // Counter-clockwise from start to end; a closed edge once round.
-    for (got, want) in ranges.iter().zip([[0.0, FRAC_PI_2], [FRAC_PI_2, TAU], [PI, PI + TAU], [FRAC_PI_2, PI]]) {
-        assert!((got[0] - want[0]).abs() < 1e-9 && (got[1] - want[1]).abs() < 1e-9, "{got:?} != {want:?}");
-    }
 }
 
 /// The STEP model of a Rittal configurator package without its restricted areas; the
@@ -183,8 +149,6 @@ fn products_linked_through_a_further_representation_are_placed() {
         1,
     );
     assert_ne!(indirect, CUBOID_MM);
-    let links = representation_links(&entities(&indirect));
-    assert_eq!(links.get(&7), Some(&vec![990, 16]));
     assert_size(&parse_step(assembly_file(&indirect, &[0.0, 50.0]).as_bytes()).unwrap(), [60.0, 20.0, 30.0]);
 }
 
@@ -225,4 +189,21 @@ fn rittal_models_have_the_size_of_their_enclosure() {
             assert!(w > expected[0] - 150.0 && h > expected[1] - 150.0, "{part}: plate {w} x {h}");
         }
     }
+}
+
+#[test]
+fn assembly_placements_in_metres_are_converted_to_mm() {
+    let source = assembly_file(CUBOID_M, &[0.0, 0.1]);
+    assert_size(&parse_step(source.as_bytes()).unwrap(), [110., 20., 30.]);
+}
+
+#[test]
+fn cyclic_assembly_is_refused_even_beside_a_valid_root() {
+    let source = assembly_file(CUBOID_MM, &[0.0]).replace(
+        "#1005 = SHAPE_DEFINITION_REPRESENTATION(#1003,#1004);",
+        "#1005 = SHAPE_DEFINITION_REPRESENTATION(#1003,#1004);\n#1200 = NEXT_ASSEMBLY_USAGE_OCCURRENCE('cycle','cycle','',#5,#5,$);",
+    );
+    // The native reader refuses it; the file then goes to the cadmpeg reader, as before.
+    let error = native::read_native(source.as_bytes(), &|_| false).err().unwrap();
+    assert!(error.contains("cyclic STEP assembly"), "{error}");
 }

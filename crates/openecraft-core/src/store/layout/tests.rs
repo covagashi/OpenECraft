@@ -2126,7 +2126,9 @@ fn a_commit_leaves_a_linked_page_whose_target_is_gone_and_makes_no_target() {
     memory.link(&path, &target).unwrap();
     let mut edited = loaded.clone();
     edited.pages[0].name.push_str(" (edited)");
-    store.commit(&Changeset::between(Some(&loaded), &edited).unwrap()).unwrap();
+    // The link is kept and counted as a file of another program, which refuses the commit as `ProjectStore` says.
+    assert!(store.commit(&Changeset::between(Some(&loaded), &edited).unwrap()).is_err());
+    assert_eq!(store.last.foreign, 1, "the linked page is kept");
     assert!(!fs.exists(Path::new("/mem/gone-link/share")), "no folder of the target is made");
     assert!(fs.list(path.parent().unwrap()).unwrap().into_iter().any(|e| e.path == path && e.stat.is_link), "the link stays");
 }

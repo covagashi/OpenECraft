@@ -9,8 +9,9 @@ use openecraft_core::structure::page_full_name;
 /// Errors and warnings named, at most.
 const ISSUES: usize = 8;
 
-/// The context of a request; empty when nothing goes along.
-pub fn context(prj: &Project, page: Option<usize>, selection: &[u64], issues: Option<&[Issue]>) -> String {
+/// The context of a request; empty when nothing goes along. `issues`: the messages of the
+/// check and whether they are current (false: of an earlier state, the check was cancelled).
+pub fn context(prj: &Project, page: Option<usize>, selection: &[u64], issues: Option<(&[Issue], bool)>) -> String {
     let mut out = Vec::new();
     let pg = page.and_then(|p| prj.pages.get(p));
     if let Some(pg) = pg {
@@ -29,10 +30,13 @@ pub fn context(prj: &Project, page: Option<usize>, selection: &[u64], issues: Op
         }
         out.push(text + ".");
     }
-    if let Some(issues) = issues {
+    if let Some((issues, current)) = issues {
         let open: Vec<&Issue> = issues.iter().filter(|i| !i.accepted && i.severity != Severity::Info).collect();
         let count = |s| open.iter().filter(|i| i.severity == s).count();
         let mut text = format!("Project check: {} errors, {} warnings.", count(Severity::Error), count(Severity::Warning));
+        if !current {
+            text += " These are the messages of an earlier state: the project changed since it was last checked.";
+        }
         for i in open.iter().take(ISSUES) {
             let place = i.target.and_then(|(p, _)| prj.pages.get(p)).map(|p| format!(" (page {})", page_full_name(p))).unwrap_or_default();
             text += &format!("\n- {}: {}{place}", i.severity.key(), i.message());

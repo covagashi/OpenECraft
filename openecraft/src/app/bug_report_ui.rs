@@ -34,6 +34,7 @@ impl App {
             ("Last pane used", self.active_pane.map(|p| format!("{p:?}")).unwrap_or_else(|| "none".into())),
             ("Tool", tool),
             ("UI scale", format!("{:.2}", self.shell.ui_scale)),
+            ("Text contrast", format!("{:.2}", self.shell.text_contrast)),
             ("Graphics", self.graphics.clone().unwrap_or_else(|| "unknown".into())),
             ("Title bar", if self.own_title_bar() { "app" } else if self.driver_frame { "system (graphics driver)" } else if self.title_bar_choice() { "system (setting)" } else { "system" }.to_string()),
         ];

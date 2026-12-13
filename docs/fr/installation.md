@@ -336,8 +336,9 @@ aux navigateurs qui le demandent, ce qu'ils ne font qu'en HTTPS, 12 Mo avec gzip
 Un serveur à vous devrait aussi envoyer de telles copies au lieu de compresser le fichier
 pour chaque visiteur. Placez un proxy inverse TLS devant lui pour les autres machines,
 comme pour les serveurs. À côté de la page se trouvent
-`worker.js`, un worker qui cherche le routage 3D d'un projet ouvert pour que la page
-reste réactive pendant ce temps, `routing/`, les routages des exemples issus de la
+`worker.js`, des workers qui cherchent le routage 3D d'un projet ouvert et vérifient le
+projet après son ouverture, une modification ou un changement de langue, pour que la page
+reste réactive pendant ce temps (*Annuler* dans la barre d'état arrête une vérification), `routing/`, les routages des exemples issus de la
 construction, afin qu'un exemple s'ouvre immédiatement, et `i18n/`, les textes des
 langues autres que l'anglais, l'allemand, le français et l'espagnol (`<code>.tsv`) : la
 page récupère le fichier d'une langue quand elle est utilisée au lieu de les embarquer

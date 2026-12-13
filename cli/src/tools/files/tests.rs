@@ -9,7 +9,11 @@ fn demo_folder(name: &str) -> PathBuf {
 
 /// The same project written as `file` (a project folder or a split project) in a folder.
 fn demo_as(name: &str, file: &str) -> PathBuf {
-    let dir = temp_dir(name);
+    demo_into(temp_dir(name), file)
+}
+
+/// The same project written as `file` into the empty folder `dir`.
+fn demo_into(dir: PathBuf, file: &str) -> PathBuf {
     let mut s = session();
     run(&mut s, "new_project", json!({ "demo": true })).unwrap();
     for page in ["2", "3"] {
@@ -112,13 +116,16 @@ fn find_device_finds_a_full_tag_and_a_plain_tag() {
     assert_eq!(found["devices"][0]["places"].as_array().unwrap().len(), places.len(), "{found}");
 }
 
-/// `path` relative to the folder the tests run in.
-fn relative(path: &Path) -> PathBuf {
+/// `path` relative to the folder the tests run in; none when it is on another drive (Windows).
+fn relative(path: &Path) -> Option<PathBuf> {
     let cwd = std::env::current_dir().unwrap();
+    if cwd.components().next() != path.components().next() {
+        return None;
+    }
     let common = cwd.components().zip(path.components()).take_while(|(a, b)| a == b).count();
     let mut rel: PathBuf = cwd.components().skip(common).map(|_| "..").collect();
     rel.extend(path.components().skip(common));
-    rel
+    Some(rel)
 }
 
 /// The file on one line with `locked` written at its default: not canonical. Returns the file
@@ -133,16 +140,24 @@ fn edit(file: &Path) -> Vec<u8> {
 
 #[test]
 fn fmt_names_and_types_files_given_by_a_relative_path() {
-    let dir = demo_folder("files-relative");
+    let mut dir = demo_folder("files-relative");
+    if relative(&dir).is_none() {
+        // The temporary folder is on another drive than the tests: the project goes beside the test program.
+        let near = std::env::current_exe().unwrap().with_file_name(format!("openecraft-cli-{}-files-relative", std::process::id()));
+        let _ = std::fs::remove_dir_all(&near);
+        std::fs::create_dir_all(&near).unwrap();
+        dir = demo_into(near, "demo.oecproj");
+    }
+    let base = relative(&dir).expect("the test program is on the drive the tests run in");
     let mut s = session();
     let page = dir.join("pages").join("3.json");
     let original = edit(&page);
-    let rel = relative(&dir).join("pages").join("..").join("pages").join("3.json");
+    let rel = base.join("pages").join("..").join("pages").join("3.json");
     assert!(rel.is_relative(), "{}", rel.display());
     let out = run(&mut s, "fmt", json!({ "files": rel.to_str().unwrap() })).unwrap();
     assert_eq!(out["changed"], json!(["pages/3.json"]), "{out}");
     assert_eq!(std::fs::read(&page).unwrap(), original);
-    let out = run(&mut s, "fmt", json!({ "path": relative(&dir).to_str().unwrap(), "check": true })).unwrap();
+    let out = run(&mut s, "fmt", json!({ "path": base.to_str().unwrap(), "check": true })).unwrap();
     assert!(out["files"].as_u64().unwrap() > 10, "{out}");
 }
 

@@ -11,7 +11,7 @@ use openecraft_core::model::SymbolInst;
 use openecraft_core::model::Project;
 use openecraft_core::properties::{self, ObjectClass};
 use openecraft_core::render::{self, Draw, Ink, VAnchor};
-use openecraft_core::symbols::{self, Anchor, BlockAlign, BlockRow, FieldKind, Func, PictureSource, PlcPoint, Prim, PropertyBlock};
+use openecraft_core::symbols::{self, Anchor, BlockAlign, BlockRow, FieldKind, Func, LabelSide, PictureSource, PlcPoint, Prim, PropertyBlock};
 use openecraft_core::symlib::{self, Hit, UserPin, UserSymbol, DRAW_SNAP};
 use crate::handles::{Handle, Handles, Turn};
 use egui::{pos2, vec2, Key, PointerButton, Pos2, RichText, Sense, Stroke};
@@ -67,23 +67,54 @@ pub struct SymbolEditor {
     pub zoom: f32,
     /// Where the symbol origin lies from the middle of the canvas, in pixels.
     pub pan: egui::Vec2,
+    /// Where the canvas was drawn last: the room the symbol list, the properties, the tools and the
+    /// hint leave (`CANVAS` at the origin before the first frame).
+    pub view: egui::Rect,
+    /// Where the symbol list was drawn last.
+    pub list: egui::Rect,
+    /// Where the properties column was drawn last.
+    pub props: egui::Rect,
+    /// The selected symbol is fitted to the canvas when it is drawn next (its size is known then).
+    pub fit_pending: bool,
 }
 
 impl Default for SymbolEditor {
     fn default() -> Self {
-        SymbolEditor { open: false, sel: None, tool: SymTool::Select, start: None, hit: None, drag: None, grip: None, turning: None, text: "Text".into(), picture_target: None, zoom: 12.0, pan: egui::Vec2::ZERO }
+        SymbolEditor { open: false, sel: None, tool: SymTool::Select, start: None, hit: None, drag: None, grip: None, turning: None, text: "Text".into(), picture_target: None, zoom: 12.0, pan: egui::Vec2::ZERO, view: egui::Rect::from_min_size(egui::Pos2::ZERO, CANVAS), list: egui::Rect::NOTHING, props: egui::Rect::NOTHING, fit_pending: false }
     }
 }
 
-/// Size of the drawing canvas in pixels.
+/// Size of the drawing canvas in pixels before it has been drawn.
 pub const CANVAS: egui::Vec2 = vec2(400.0, 340.0);
+
+/// The size of the canvas in the room `available` leaves, `reserve` pixels of height kept for what
+/// stands below it: all of it (never more, so that it does not cover the properties in a narrow pane).
+pub fn canvas_size(available: egui::Vec2, reserve: f32) -> egui::Vec2 {
+    vec2(available.x, available.y - reserve).max(egui::Vec2::splat(1.0))
+}
+
+/// The width range of the properties column and the width it starts with, in pixels.
+pub const PROPS_WIDTH: (f32, f32, f32) = (200.0, 270.0, 600.0);
+
+/// The width of the symbol list.
+pub const LIST_WIDTH: f32 = 180.0;
+/// The least width the canvas keeps before the properties take more.
+const CANVAS_USABLE: f32 = 120.0;
+
+/// The widest the properties column becomes in a pane `available` pixels wide: what the symbol list and
+/// a usable canvas leave, but not less than its own least width.
+pub fn props_max(available: f32, spacing: f32) -> f32 {
+    let (min, _, max) = PROPS_WIDTH;
+    (available - LIST_WIDTH - 2.0 * spacing - CANVAS_USABLE).clamp(min, max)
+}
 
 impl SymbolEditor {
     /// Zooms and pans the canvas so that the symbol `u` fills most of it.
     pub fn fit(&mut self, u: &UserSymbol) {
         let b = symbols::bounds_of(&u.prims, u.pins.iter().map(|pin| pin.pos));
         let (w, h) = (b.max.x - b.min.x, b.max.y - b.min.y);
-        self.zoom = (CANVAS.x * 0.8 / w.max(1.0)).min(CANVAS.y * 0.8 / h.max(1.0)).clamp(3.0, 60.0);
+        let view = self.view.size();
+        self.zoom = (view.x * 0.8 / w.max(1.0)).min(view.y * 0.8 / h.max(1.0)).clamp(3.0, 60.0);
         self.pan = -vec2(b.min.x + b.max.x, b.min.y + b.max.y) * 0.5 * self.zoom;
     }
 
@@ -173,6 +204,27 @@ pub fn run_step(session: &mut crate::session::Session, step: Step) -> Result<Opt
         })?,
     }
     Ok(shown)
+}
+
+/// Whether `a` and `b` are the same symbol, a measure that is not a number too (`==` never finds such a
+/// value equal to itself, so that a symbol holding one would be written every frame).
+pub fn same_symbol(a: &UserSymbol, b: &UserSymbol) -> bool {
+    // Debug writes every float as its own text (NaN, inf, -inf, -0 apart): one that is not a number equals itself there.
+    a == b || format!("{a:?}") == format!("{b:?}")
+}
+
+/// The symbol at `index` with the key of `after` becomes `after`, as an edit that stays open while the user
+/// drags or types: one undo step at the commit after the gesture. A symbol no longer there is refused.
+pub fn open_symbol(session: &mut crate::session::Session, index: usize, after: UserSymbol) -> Result<(), String> {
+    let prj: &Project = &session.prj;
+    let now = symbol_at(prj, index, &after.key)?;
+    if same_symbol(now, &after) {
+        return Ok(());
+    }
+    let mut symbols = prj.symbols.clone();
+    symbols[index] = after;
+    let op = openecraft_core::engine::TypedOp::set_field(openecraft_core::engine::FieldValue::symbols(prj.symbols.clone()), openecraft_core::engine::FieldValue::symbols(symbols));
+    session.apply_ops(vec![openecraft_core::engine::Op::Typed(op)]).map_err(|e| e.to_string())
 }
 
 pub enum Action {
@@ -305,6 +357,27 @@ pub fn pin_contact_directions(ui:&mut egui::Ui,u:&mut UserSymbol,i:usize) {
     if mask==15 {u.pin_directions.remove(&i);} else {u.pin_directions.insert(i,mask);}
 }
 
+/// The side the automatic placement tries first for the designation of connection
+/// point `i`, in the symbol's own orientation as the editor draws it.
+pub fn pin_label_side(ui: &mut egui::Ui, u: &mut UserSymbol, i: usize) {
+    use super::drawing_ui::side_title;
+    let mut side = u.pin_label_sides.get(&i).copied();
+    ui.horizontal(|ui| {
+        ui.label(tr("Designation side"))
+            .on_hover_text(tr("Side of the connection point designation that the automatic placement tries first; it turns with the symbol, and other texts or wires there still push the designation aside"));
+        egui::ComboBox::from_id_salt(("pin_label_side", i)).selected_text(side_title(side)).show_ui(ui, |ui| {
+            ui.selectable_value(&mut side, None, side_title(None));
+            for x in LabelSide::ALL {
+                ui.selectable_value(&mut side, Some(x), side_title(Some(x)));
+            }
+        });
+    });
+    match side {
+        Some(side) => { u.pin_label_sides.insert(i, side); }
+        None => { u.pin_label_sides.remove(&i); }
+    }
+}
+
 /// The properties of an attribute block; gives the key of a property whose format is to be edited.
 pub fn block_properties(ui: &mut egui::Ui, prj: &Project, block: &mut PropertyBlock) -> Option<String> {
     let mut format = None;
@@ -381,6 +454,7 @@ pub fn element_properties(ui: &mut egui::Ui, prj: &Project, se: &mut SymbolEdito
                 }
             }
             pin_contact_directions(ui,u,i);
+            pin_label_side(ui, u, i);
             if u.domain != openecraft_core::symbols::SymbolDomain::Electrical {
                 let mut kind = u.fluid_ports.get(&i).copied();
                 egui::ComboBox::from_label(tr("Port function")).selected_text(kind.map_or_else(|| tr("Automatic"), |k| k.title())).show_ui(ui, |ui| {
@@ -668,9 +742,13 @@ pub fn handles(se: &SymbolEditor, u: &UserSymbol, to_screen: impl Fn(P) -> Pos2)
     Handles::new(symbol_grips::grips(prim), turn, symbol_grips::frame(prim).map_or(0.0, |f| f.angle), to_screen)
 }
 
-pub fn canvas(ui: &mut egui::Ui, se: &mut SymbolEditor, u: &mut UserSymbol) {
+pub fn canvas(ui: &mut egui::Ui, se: &mut SymbolEditor, u: &mut UserSymbol, size: egui::Vec2) {
     let pal = Palette::new(ui.visuals().dark_mode);
-    let (resp, painter) = ui.allocate_painter(CANVAS, Sense::click_and_drag());
+    let (resp, painter) = ui.allocate_painter(size, Sense::click_and_drag());
+    se.view = resp.rect;
+    if std::mem::take(&mut se.fit_pending) {
+        se.fit(u);
+    }
     let rect = resp.rect;
     painter.rect_filled(rect, 4.0, pal.paper);
     let navigating = navigate(ui, se, &resp);
@@ -876,3 +954,6 @@ pub fn add_pin(se: &mut SymbolEditor, u: &mut UserSymbol, pos: P) {
         se.hit = Some(Hit::Pin(u.pins.len() - 1));
     }
 }
+
+#[cfg(test)]
+mod tests;

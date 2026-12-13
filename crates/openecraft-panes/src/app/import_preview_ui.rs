@@ -9,16 +9,45 @@ use crate::session::Session;
 use egui::{Color32, RichText};
 use openecraft_api::params::text;
 use openecraft_api::{Args, Merger};
-use openecraft_core::interchange::{self, Action, Incoming, Proposal, Row};
+use openecraft_core::interchange::{self, Action, Incoming, Kind, Proposal, Row, Status};
+use openecraft_core::model::integration::{ColumnMap, FieldMap, ImportScheme, Missing};
 use openecraft_i18n::{tr, tr_fmt};
 use openecraft_ui::icons::{self, Icon};
 use std::collections::BTreeSet;
 
+/// How a file is read.
+pub enum Reader {
+    /// An import of the registry: the records of the file, matched with the devices.
+    Merger(Merger),
+    /// The PLC hardware of an AutomationML file, imported as a whole (`openecraft_aml::aml`).
+    AutomationMl,
+}
+
 /// The file being imported and the import that reads it.
 pub struct Source {
-    pub merger: Merger,
+    pub reader: Reader,
     pub name: String,
     pub bytes: Vec<u8>,
+}
+
+impl Source {
+    fn params(&self) -> &[openecraft_api::params::Param] {
+        match &self.reader {
+            Reader::Merger(m) => &m.params,
+            Reader::AutomationMl => &[],
+        }
+    }
+
+    fn title(&self) -> String {
+        match &self.reader {
+            Reader::Merger(m) => text(&m.title).to_string(),
+            Reader::AutomationMl => tr("AutomationML (PLC hardware)").to_string(),
+        }
+    }
+
+    fn text(&self) -> String {
+        String::from_utf8_lossy(&self.bytes).into_owned()
+    }
 }
 
 #[derive(Default)]
@@ -45,11 +74,20 @@ pub struct ImportPreviewUi {
     pub show_unchanged: bool,
     /// Only the rows whose tag or ID contains this.
     pub filter: String,
+    /// The import scheme of the project the file is read with; empty: none.
+    pub scheme: String,
+    /// The scheme being edited, shown below the parameters.
+    pub draft: Option<ImportScheme>,
 }
 
-/// Whether a row can be ticked: it adds or changes something.
+/// Whether a row can be ticked: it adds, changes or deletes something.
 pub fn selectable(r: &Row) -> bool {
-    matches!(r.action, Action::Add | Action::Change) || (r.records_key && r.action != Action::Ambiguous)
+    matches!(r.action, Action::Add | Action::Change | Action::Delete) || (r.records_key && matches!(r.action, Action::Unchanged))
+}
+
+/// Whether a row is ticked when the file is shown: all that can be, but a deletion.
+pub fn ticked_first(r: &Row) -> bool {
+    selectable(r) && r.action != Action::Delete
 }
 
 pub fn action_title(a: Action) -> &'static str {
@@ -58,6 +96,41 @@ pub fn action_title(a: Action) -> &'static str {
         Action::Change => tr("Changed"),
         Action::Unchanged => tr("Unchanged"),
         Action::Ambiguous => tr("Ambiguous"),
+        Action::Missing => tr("Not in the file"),
+        Action::Delete => tr("Delete"),
+    }
+}
+
+pub fn field_title(f: &str) -> &str {
+    match f {
+        "description" => tr("Description"),
+        "part" => tr("Part"),
+        "tag" => tr("Device tag"),
+        "id" => tr("ID of the other system"),
+        f => f,
+    }
+}
+
+/// What a row of an import is about.
+pub fn kind_title(k: Kind) -> &'static str {
+    match k {
+        Kind::Device => tr("Device"),
+        Kind::Part => tr("Part"),
+        Kind::Placement => tr("Placement"),
+        Kind::Wire => tr("Wire"),
+        Kind::Document => tr("Document"),
+        Kind::Project => tr("Project"),
+        Kind::PlcStation => tr("Station"),
+        Kind::PlcNetwork => tr("Bus system"),
+        Kind::PlcModule => tr("Module"),
+    }
+}
+
+fn missing_title(m: Missing) -> &'static str {
+    match m {
+        Missing::Leave => tr("Leave it"),
+        Missing::Mark => tr("List it"),
+        Missing::Delete => tr("Propose to delete it"),
     }
 }
 
@@ -66,8 +139,10 @@ fn group(a: Action) -> u8 {
     match a {
         Action::Add => 0,
         Action::Change => 1,
-        Action::Ambiguous => 2,
-        Action::Unchanged => 3,
+        Action::Delete => 2,
+        Action::Ambiguous => 3,
+        Action::Missing => 4,
+        Action::Unchanged => 5,
     }
 }
 
@@ -76,15 +151,27 @@ fn action_color(a: Action) -> Color32 {
         Action::Add => crate::style::ok(),
         Action::Change => Color32::from_rgb(70, 130, 220),
         Action::Unchanged => Color32::GRAY,
-        Action::Ambiguous => crate::style::warning(),
+        Action::Ambiguous | Action::Missing => crate::style::warning(),
+        Action::Delete => crate::style::error(),
     }
 }
 
 impl ImportPreviewUi {
     /// Shows the proposal of a file that finished loading.
     pub fn set_file(&mut self, merger: Merger, name: &str, bytes: Vec<u8>) {
-        self.texts = merger.params.iter().map(|_| String::new()).collect();
-        self.source = Some(Source { merger, name: name.to_string(), bytes });
+        self.set_source(Source { reader: Reader::Merger(merger), name: name.to_string(), bytes });
+    }
+
+    /// Shows what importing an AutomationML file would change in the PLC hardware.
+    pub fn set_automationml(&mut self, name: &str, bytes: Vec<u8>) {
+        self.set_source(Source { reader: Reader::AutomationMl, name: name.to_string(), bytes });
+    }
+
+    fn set_source(&mut self, src: Source) {
+        self.texts = src.params().iter().map(|_| String::new()).collect();
+        self.scheme.clear();
+        self.draft = None;
+        self.source = Some(src);
         self.read = None;
         self.proposal = None;
         self.dirty = true;
@@ -103,7 +190,10 @@ impl ImportPreviewUi {
     pub fn refresh(&mut self, session: &Session) {
         let Some(src) = &self.source else { return };
         if self.read.is_none() || (self.dirty && self.texts != self.read_with) {
-            self.read = Some(super::plugins_ui::form_args(&src.merger.params, &self.texts).and_then(|args| (src.merger.run)(&src.bytes, &Args(&args))));
+            self.read = Some(match &src.reader {
+                Reader::Merger(m) => super::plugins_ui::form_args(&m.params, &self.texts).and_then(|args| (m.run)(&src.bytes, &Args(&args))),
+                Reader::AutomationMl => Ok(Incoming::default()),
+            });
             self.read_with = self.texts.clone();
             self.proposal = None;
         }
@@ -112,15 +202,19 @@ impl ImportPreviewUi {
             return;
         }
         let proposal = match &self.read {
-            Some(Ok(incoming)) => interchange::propose(&session.prj, incoming),
+            Some(Ok(_)) if matches!(src.reader, Reader::AutomationMl) => openecraft_aml::aml::propose(&session.prj, &src.text()),
+            Some(Ok(incoming)) if self.scheme.is_empty() => interchange::propose(&session.prj, incoming),
+            Some(Ok(incoming)) => interchange::scheme(&session.prj, &self.scheme).and_then(|s| interchange::propose_with(&session.prj, incoming, Some(s))),
             Some(Err(e)) => Err(e.clone()),
             None => return,
         };
         if let Ok(p) = &proposal {
-            let ticks: BTreeSet<String> = p.rows.iter().filter(|r| selectable(r)).map(|r| r.key.clone()).collect();
-            if self.fresh {
-                self.checked = ticks;
+            if p.whole {
+                self.checked = p.rows.iter().filter(|r| selectable(r)).map(|r| r.key.clone()).collect();
+            } else if self.fresh {
+                self.checked = p.rows.iter().filter(|r| ticked_first(r)).map(|r| r.key.clone()).collect();
             } else {
+                let ticks: BTreeSet<&String> = p.rows.iter().filter(|r| selectable(r)).map(|r| &r.key).collect();
                 self.checked.retain(|k| ticks.contains(k));
             }
             self.fresh = false;
@@ -129,11 +223,82 @@ impl ImportPreviewUi {
         self.rev = session.history.rev;
     }
 
-    /// Applies the ticked rows as one undo step named `import_into`; gives the message.
+    /// Reads the file with the import scheme of the name (empty: none); the rows are ticked
+    /// as proposed again.
+    pub fn choose_scheme(&mut self, name: &str) {
+        self.scheme = name.to_string();
+        self.proposal = None;
+        self.fresh = true;
+    }
+
+    /// Saves the scheme being edited in the project as one undo step named
+    /// `set_import_scheme` and reads the file with it.
+    pub fn save_draft(&mut self, session: &mut Session) -> Result<String, String> {
+        let Some(draft) = self.draft.clone() else { return Err(tr("There is nothing to save").to_string()) };
+        let mut s = draft;
+        s.name = s.name.trim().to_string();
+        s.fields.retain(|f| !f.from.is_empty());
+        let name = s.name.clone();
+        edit_copy(session, "set_import_scheme", |prj| interchange::put_scheme(prj, s))?;
+        self.choose_scheme(&name);
+        Ok(tr_fmt!("Import scheme {} saved", name))
+    }
+
+    /// Removes the scheme of the name from the project as one undo step named `remove_import_scheme`.
+    pub fn remove_scheme(&mut self, session: &mut Session, name: &str) -> Result<String, String> {
+        edit_copy(session, "remove_import_scheme", |prj| if interchange::remove_scheme(prj, name) { Ok(()) } else { Err(tr_fmt!("No import scheme named {}", name)) })?;
+        if self.scheme == name {
+            self.choose_scheme("");
+        }
+        self.draft = None;
+        Ok(tr_fmt!("Import scheme {} removed", name))
+    }
+
+    /// Starts editing the chosen scheme, or a new one with the columns of the file.
+    pub fn edit_scheme(&mut self, session: &Session) {
+        let found = interchange::scheme(&session.prj, &self.scheme).ok().cloned();
+        let new = || {
+            let fields = interchange::DEVICE_FIELDS.iter().map(|f| FieldMap { field: f.to_string(), from: ColumnMap::default() }).collect();
+            ImportScheme { name: tr("New scheme").to_string(), fields, ..Default::default() }
+        };
+        let mut s = found.unwrap_or_else(new);
+        for f in interchange::DEVICE_FIELDS {
+            if !s.fields.iter().any(|m| m.field == f) {
+                s.fields.push(FieldMap { field: f.to_string(), from: ColumnMap::default() });
+            }
+        }
+        self.draft = Some(s);
+    }
+
+    /// The columns of the file read, for the choices of the scheme editor.
+    pub fn file_columns(&self) -> Vec<String> {
+        match &self.read {
+            Some(Ok(incoming)) if !self.whole() => interchange::file_columns(incoming),
+            _ => Vec::new(),
+        }
+    }
+
+    /// The file is imported as a whole (no ticks, no import scheme).
+    pub fn whole(&self) -> bool {
+        self.source.as_ref().is_some_and(|s| matches!(s.reader, Reader::AutomationMl))
+    }
+
+    /// Applies the ticked rows as one undo step named `import_into` (a file imported as a
+    /// whole: all of it as one step named after its import); gives the message.
     pub fn apply(&mut self, session: &mut Session) -> Result<String, String> {
         let (Some(src), Some(Ok(p))) = (&self.source, &self.proposal) else { return Err(tr("There is nothing to import").to_string()) };
         if self.dirty || self.texts != self.read_with || self.rev != session.history.rev {
             return Err(tr("The project changed meanwhile; check the preview again").to_string());
+        }
+        if p.whole {
+            if !p.changes_anything() {
+                return Err(tr("The file changes nothing").to_string());
+            }
+            let text = src.text();
+            let name = src.name.clone();
+            edit_copy(session, "import_automationml", |prj| openecraft_aml::aml::import(prj, &text).map(|_| ()))?;
+            self.checked.clear();
+            return Ok(tr_fmt!("PLC hardware of {} imported", name));
         }
         let chosen = p.only(&self.checked);
         if !chosen.changes_anything() {
@@ -170,23 +335,29 @@ pub fn import_preview_pane(session: &mut Session, st: &mut ImportPreviewUi, ui: 
         }
         if let Some(src) = &st.source {
             ui.label(RichText::new(&src.name).strong());
-            ui.weak(text(&src.merger.title));
+            ui.weak(src.title());
         }
     });
     let Some(src) = &st.source else {
         ui.weak(tr("Choose a file of another system, e.g. a device list, to see what importing it into the open project would change."));
         return out;
     };
-    for (p, t) in src.merger.params.iter().zip(st.texts.iter_mut()) {
+    let file_name = src.name.clone();
+    let whole = st.whole();
+    let params = src.params().to_vec();
+    for (p, t) in params.iter().zip(st.texts.iter_mut()) {
         if super::plugins_ui::param_row(ui, p, t) {
             st.dirty = true;
         }
+    }
+    if !whole {
+        scheme_bar(session, st, ui, &mut out);
     }
     ui.separator();
     match &st.proposal {
         None => {}
         Some(Err(e)) => {
-            ui.colored_label(crate::style::error(), tr_fmt!("{} cannot be read: {}", src.name, e));
+            ui.colored_label(crate::style::error(), tr_fmt!("{} cannot be read: {}", file_name, e));
         }
         Some(Ok(p)) => {
             ui.label(tr_fmt!(
@@ -197,17 +368,41 @@ pub fn import_preview_pane(session: &mut Session, st: &mut ImportPreviewUi, ui: 
                 p.count(Action::Unchanged),
                 p.count(Action::Ambiguous)
             ));
+            if !p.columns.is_empty() {
+                ui.horizontal_wrapped(|ui| {
+                    for c in p.columns.iter().filter(|c| c.status != Status::Ignored) {
+                        let (color, hover) = match c.status {
+                            Status::Found => (crate::style::ok(), tr("Found in the file")),
+                            _ => (crate::style::warning(), tr("The file has no column of this name")),
+                        };
+                        ui.label(RichText::new(tr_fmt!("{} from {}", field_title(&c.field), c.column)).color(color)).on_hover_text(hover);
+                    }
+                });
+                let ignored: Vec<&str> = p.columns.iter().filter(|c| c.status == Status::Ignored).map(|c| c.column.as_str()).collect();
+                if !ignored.is_empty() {
+                    ui.weak(tr_fmt!("Columns not imported: {}", ignored.join(", ")));
+                }
+            }
+            if p.count(Action::Missing) + p.count(Action::Delete) > 0 {
+                ui.label(tr_fmt!("{} devices of the system are no longer in the file", p.count(Action::Missing) + p.count(Action::Delete)));
+            }
             if !p.ignored.is_empty() {
                 ui.weak(tr_fmt!("Columns not imported: {}", p.ignored.iter().cloned().collect::<Vec<_>>().join(", ")));
             }
             for note in &p.left_out {
                 ui.weak(tr_fmt!("Not imported: {}", note));
             }
+            for note in &p.notes {
+                ui.weak(note);
+            }
+            if p.whole {
+                ui.weak(tr("The file is imported as a whole: the rows show what changes."));
+            }
             ui.horizontal(|ui| {
-                if ui.small_button(tr("All")).clicked() {
+                if !p.whole && ui.small_button(tr("All")).clicked() {
                     st.checked = p.rows.iter().filter(|r| selectable(r)).map(|r| r.key.clone()).collect();
                 }
-                if ui.small_button(tr("None")).clicked() {
+                if !p.whole && ui.small_button(tr("None")).clicked() {
                     st.checked.clear();
                 }
                 ui.checkbox(&mut st.show_unchanged, tr("Show unchanged"));
@@ -226,7 +421,7 @@ pub fn import_preview_pane(session: &mut Session, st: &mut ImportPreviewUi, ui: 
                 egui::Grid::new("import_preview_rows").striped(true).num_columns(4).show(ui, |ui| {
                     for r in rows {
                         let mut on = st.checked.contains(&r.key);
-                        if ui.add_enabled(selectable(r), egui::Checkbox::without_text(&mut on)).changed() {
+                        if ui.add_enabled(selectable(r) && !p.whole, egui::Checkbox::without_text(&mut on)).changed() {
                             if on {
                                 st.checked.insert(r.key.clone());
                             } else {
@@ -234,16 +429,12 @@ pub fn import_preview_pane(session: &mut Session, st: &mut ImportPreviewUi, ui: 
                             }
                         }
                         ui.label(RichText::new(action_title(r.action)).color(action_color(r.action)));
-                        ui.label(&r.key).on_hover_text(if r.foreign.is_empty() { String::new() } else { tr_fmt!("ID {}", r.foreign) });
+                        let key = if p.whole { format!("{} {}", kind_title(r.kind), r.key) } else { r.key.clone() };
+                        ui.label(key).on_hover_text(if r.foreign.is_empty() { String::new() } else { tr_fmt!("ID {}", r.foreign) });
                         ui.vertical(|ui| {
                             for c in &r.changes {
                                 let old = if c.old.is_empty() { "-" } else { c.old.as_str() };
-                                let field = match c.field.as_str() {
-                                    "description" => tr("Description"),
-                                    "part" => tr("Part"),
-                                    f => f,
-                                };
-                                ui.label(tr_fmt!("{}: {} becomes {}", field, old, c.new));
+                                ui.label(tr_fmt!("{}: {} becomes {}", field_title(&c.field), old, c.new));
                             }
                             if !r.reason.is_empty() {
                                 ui.weak(&r.reason);
@@ -259,10 +450,13 @@ pub fn import_preview_pane(session: &mut Session, st: &mut ImportPreviewUi, ui: 
     }
     ui.horizontal(|ui| {
         let n = st.checked.len();
-        apply = ui
-            .add_enabled(n > 0, egui::Button::new(tr_fmt!("Import selected ({})", n)))
-            .on_hover_text(tr("Imports the ticked rows into the open project as one step that can be undone"))
-            .clicked();
+        apply = if whole {
+            ui.add_enabled(n > 0, egui::Button::new(tr_fmt!("Import all ({})", n))).on_hover_text(tr("Imports the file into the open project as one step that can be undone")).clicked()
+        } else {
+            ui.add_enabled(n > 0, egui::Button::new(tr_fmt!("Import selected ({})", n)))
+                .on_hover_text(tr("Imports the ticked rows into the open project as one step that can be undone"))
+                .clicked()
+        };
         discard = ui.button(tr("Discard")).clicked();
     });
     if apply {
@@ -275,6 +469,133 @@ pub fn import_preview_pane(session: &mut Session, st: &mut ImportPreviewUi, ui: 
         st.discard();
     }
     out
+}
+
+/// The choice of the import scheme and its editor; saves and removals go to `out`.
+fn scheme_bar(session: &mut Session, st: &mut ImportPreviewUi, ui: &mut egui::Ui, out: &mut ImportPreviewOut) {
+    let mut chosen = None;
+    let mut edit = false;
+    ui.horizontal(|ui| {
+        ui.label(tr("Import scheme"));
+        let shown = if st.scheme.is_empty() { tr("(none: columns tag, id, description, part)").to_string() } else { st.scheme.clone() };
+        egui::ComboBox::from_id_salt("import_scheme").selected_text(shown).width(220.0).show_ui(ui, |ui| {
+            if ui.selectable_label(st.scheme.is_empty(), tr("(none: columns tag, id, description, part)")).clicked() {
+                chosen = Some(String::new());
+            }
+            for s in &session.prj.integration.import_schemes {
+                if ui.selectable_label(st.scheme == s.name, &s.name).clicked() {
+                    chosen = Some(s.name.clone());
+                }
+            }
+        });
+        let label = if st.scheme.is_empty() { tr("New scheme…") } else { tr("Edit scheme…") };
+        edit = st.draft.is_none() && ui.button(label).on_hover_text(tr("Which columns of the file hold the device tag, the ID and the fields, and what happens to devices the file no longer names")).clicked();
+    });
+    let chose = chosen.is_some();
+    if let Some(name) = chosen {
+        st.choose_scheme(&name);
+        st.draft = None;
+    }
+    if edit {
+        st.edit_scheme(session);
+    }
+    let columns = st.file_columns();
+    let mut save = false;
+    let mut remove = None;
+    if let Some(draft) = &mut st.draft {
+        match scheme_editor(ui, draft, &columns, session.prj.integration.import_schemes.iter().any(|s| s.name == draft.name)) {
+            Some(SchemeClick::Save) => save = true,
+            Some(SchemeClick::Remove) => remove = Some(draft.name.clone()),
+            Some(SchemeClick::Close) => st.draft = None,
+            None => {}
+        }
+    }
+    if save {
+        match st.save_draft(session) {
+            Ok(msg) => {
+                st.draft = None;
+                out.notice = Some(msg);
+            }
+            Err(e) => out.errors.push(e),
+        }
+    }
+    let removed = remove.is_some();
+    if let Some(name) = remove {
+        match st.remove_scheme(session, &name) {
+            Ok(msg) => out.notice = Some(msg),
+            Err(e) => out.errors.push(e),
+        }
+    }
+    if chose || save || removed {
+        st.refresh(session);
+    }
+}
+
+/// A click of the scheme editor.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum SchemeClick {
+    Save,
+    Remove,
+    Close,
+}
+
+/// A column of the file chosen for `c`, and its conversion.
+fn column_row(ui: &mut egui::Ui, id: &str, title: &str, c: &mut ColumnMap, columns: &[String]) {
+    ui.label(title);
+    let shown = if c.is_empty() { tr("(none)").to_string() } else { c.column.clone() };
+    egui::ComboBox::from_id_salt(("scheme_column", id)).selected_text(shown).width(160.0).show_ui(ui, |ui| {
+        if ui.selectable_label(c.is_empty(), tr("(none)")).clicked() {
+            c.column.clear();
+        }
+        for col in columns {
+            if ui.selectable_label(c.column == *col, col).clicked() {
+                c.column = col.clone();
+            }
+        }
+    });
+    ui.add(egui::TextEdit::singleline(&mut c.convert).hint_text(tr("Conversion, e.g. trim|prefix:-")).desired_width(180.0))
+        .on_hover_text(tr("Steps separated by |: trim, upper, lower, prefix:text, suffix:text, strip:text, replace:old=new"));
+    ui.end_row();
+}
+
+/// The editor of an import scheme; `stored`: the project has a scheme of its name.
+fn scheme_editor(ui: &mut egui::Ui, s: &mut ImportScheme, columns: &[String], stored: bool) -> Option<SchemeClick> {
+    let mut click = None;
+    egui::Frame::group(ui.style()).show(ui, |ui| {
+        egui::Grid::new("import_scheme_editor").num_columns(3).show(ui, |ui| {
+            ui.label(tr("Name"));
+            ui.add(egui::TextEdit::singleline(&mut s.name).desired_width(160.0));
+            ui.end_row();
+            ui.label(tr("System"));
+            ui.add(egui::TextEdit::singleline(&mut s.system).hint_text(tr("e.g. erp; empty: as the import says")).desired_width(160.0));
+            ui.end_row();
+            column_row(ui, "tag", field_title("tag"), &mut s.key, columns);
+            column_row(ui, "id", field_title("id"), &mut s.id, columns);
+            for f in &mut s.fields {
+                let title = field_title(&f.field).to_string();
+                column_row(ui, &f.field.clone(), &title, &mut f.from, columns);
+            }
+            ui.label(tr("Device of the system not in the file"));
+            egui::ComboBox::from_id_salt("scheme_missing").selected_text(missing_title(s.missing)).show_ui(ui, |ui| {
+                for m in [Missing::Leave, Missing::Mark, Missing::Delete] {
+                    ui.selectable_value(&mut s.missing, m, missing_title(m));
+                }
+            });
+            ui.end_row();
+        });
+        ui.horizontal(|ui| {
+            if ui.button(tr("Save scheme")).clicked() {
+                click = Some(SchemeClick::Save);
+            }
+            if stored && ui.button(tr("Delete scheme")).clicked() {
+                click = Some(SchemeClick::Remove);
+            }
+            if ui.button(tr("Close")).clicked() {
+                click = Some(SchemeClick::Close);
+            }
+        });
+    });
+    click
 }
 
 #[cfg(test)]

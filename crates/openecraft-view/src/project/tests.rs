@@ -1,5 +1,37 @@
 use super::*;
 use openecraft_core::sample;
+use openecraft_core::model::Page;
+
+#[test]
+fn panel_layout_pages_are_gathered_by_enclosure_where_the_first_one_is() {
+    let prj = Project {
+        pages: vec![
+            Page::new(1, "1", "", PageKind::Cover),
+            Page::new(2, "8", "", PageKind::Mounting(10)),
+            Page::new(3, "2", "", PageKind::Schematic),
+            Page::new(4, "9", "", PageKind::Drilling(20)),
+            Page::new(5, "8.1", "", PageKind::Model(10)),
+        ],
+        ..Default::default()
+    };
+    let panels = |list: &[(u64, &[usize])]| PageRow::Panels(list.iter().map(|(e, p)| PanelPages { enclosure: *e, pages: p.to_vec() }).collect());
+    assert_eq!(page_rows(&prj, &[0, 1, 2, 3, 4]), [PageRow::Page(0), panels(&[(10, &[1, 4]), (20, &[3])]), PageRow::Page(2)]);
+    // No group without a page of the panel layout, and only the pages shown.
+    assert_eq!(page_rows(&prj, &[0, 2]), [PageRow::Page(0), PageRow::Page(2)]);
+    assert_eq!(page_rows(&prj, &[2, 3]), [PageRow::Page(2), panels(&[(20, &[3])])]);
+    assert!(page_rows(&prj, &[]).is_empty());
+}
+
+#[test]
+fn panel_pages_are_titled_by_their_enclosure_even_when_it_is_gone() {
+    let mut prj = Project::default();
+    prj.layout.enclosures.push(openecraft_core::panel::Enclosure { id: 10, name: "+CAB1".into(), ..Default::default() });
+    assert_eq!(panel_title(&prj, 10), "+CAB1");
+    prj.layout.enclosures[0].name = "+MAIN".into();
+    assert_eq!(panel_title(&prj, 10), "+MAIN");
+    prj.layout.enclosures.clear();
+    assert!(panel_title(&prj, 10).contains("10"));
+}
 
 #[test]
 fn pages_are_grouped_by_structure_in_their_order() {

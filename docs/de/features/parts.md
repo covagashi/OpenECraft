@@ -83,7 +83,8 @@ im App-Speicher (Desktop) / lokalen Speicher (Browser) gespeichert.
 2D-Frontansicht (SVG) und 3D-Modell je Artikel:
 
 - **STL**, **OBJ**;
-- **STEP**: Volumen- und Flächenmodelle aus AP203- / AP214- / AP242-Dateien, nach ihrer
+- **STEP**: Volumen- und Flächenmodelle aus AP203- / AP214- / AP242-Dateien,
+  einschließlich elliptischer Kanten und Polylinien, mit ihren Flächenfarben, nach ihrer
   Baugruppenstruktur platziert (auch wo die Körper eines Teils an einer weiteren
   Darstellung hängen, wie in den CAD-Modellen von CADENAS, etwa denen von Rittal),
   tesselliert und in mm umgerechnet;
@@ -121,8 +122,8 @@ mit Griffen und Klemmen, Hager-Sicherungslasttrennschalter, Zähler und
 Reiheneinbaugeräte, DEHN-Ableiter mit ihren Steckmodulen, Beckhoff-EtherCAT-Klemmen,
  Netzteile von Phoenix Contact, Motorschutzschalter und
 Schütze von Siemens. Erzeugte Modelle sind eingefärbt (eine Farbe
-je Dreieck, `colors` des Netzes); importierte nehmen die Farbe, die die 3D-Ansicht
-dem Betriebsmittel gibt. Bodenstehende Artikel stehen aufrecht auf dem Boden eines Raums.
+je Dreieck, `colors` des Netzes), ebenso STEP-Modelle mit Flächenfarben; andere
+importierte nehmen die Farbe, die die 3D-Ansicht dem Betriebsmittel gibt. Bodenstehende Artikel stehen aufrecht auf dem Boden eines Raums.
 
 ## Artikel im Projekt
 

@@ -65,7 +65,7 @@ deux étages d'une désignation est traité comme un fil entre deux bornes du bo
 ponts enfichables (données techniques `Jumper`), ponts à cavalier (`Saddle jumper`) et
 ponts filaires (n'importe quel étage, sans article) ; les ponts enfichables et à cavalier
 doivent rester sur un seul étage. Commandes :
-`list_strips`, `get_strip`, `set_terminal`, `set_jumper_kind`, `set_strip`,
+`list_strips`, `add_strip`, `add_spare_terminal`, `get_strip`, `set_terminal`, `set_jumper_kind`, `set_strip`,
 `move_terminal`, `renumber_strip`, `renumber_jumpers`.
 
 **Plan de bornes : câblage, barres, couleurs.** À côté de tous les appareils de son
@@ -101,6 +101,11 @@ d'une borne dont l'article ne dit rien de ses points de serrage (il faut une bor
 plus de points de raccordement, un pont ou un embout double). Le symbole *Borne à quatre
 points de raccordement* a deux points de serrage de chaque côté : un conducteur à chacun,
 le plan de bornes nomme les deux conducteurs d'un côté.
+
+Les **désignations des points de connexion** d'une borne (p. ex. `a` / `b`, `a` … `d` sur la
+borne à quatre points de connexion) se saisissent dans *Propriétés › Points de connexion*
+et sont dessinées aux extrémités de ses conducteurs, placées comme celles des autres
+symboles ; dans les rapports, le numéro de borne reste la désignation (#796).
 
 ## Connecteurs
 
@@ -168,7 +173,11 @@ de conducteurs diffère du nombre de broches du connecteur IDC.
 connecteurs*) : les borniers avec leurs bornes dans l'ordre du rail (étages des blocs à
 étages) et leurs réserves, les connecteurs avec leurs broches et leurs cibles et les
 broches inutilisées des articles de connecteur ; un clic montre un élément placé, les
-réserves et les broches inutilisées se glissent dans la page.
+réserves et les broches inutilisées se glissent dans la page. Le bouton à côté de
+*Borniers* (ou **Nouveau bornier…** dans Appareils › Bornes et dans la liste des
+borniers de la fenêtre des borniers) crée un bornier sans bornes ; **Ajouter une borne
+de réserve** dans le menu d'un bornier en ajoute une à sa fin, prête à être glissée
+dans la page.
 
 ## Navigateur API
 

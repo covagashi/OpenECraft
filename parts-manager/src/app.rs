@@ -444,15 +444,11 @@ impl ManagerApp {
             let can_change = self.client.info.as_ref().is_some_and(|i| i.may_edit(&d.part.manufacturer)) && !self.client.busy() && !dirty;
             egui::CollapsingHeader::new(tr_fmt!("Files and history ({} files)", d.part.attachments.len())).id_salt("files").show(ui, |ui| {
                 let mut remove = None;
-                for a in &d.part.attachments {
-                    ui.horizontal(|ui| {
-                        ui.label(RichText::new(tr(a.kind.title())).weak());
-                        ui.hyperlink_to(&a.name, self.client.endpoint().file_url(&a.id));
-                        ui.label(RichText::new(pe::size_text(a.size)).weak());
-                        if ui.add_enabled(can_change, egui::Button::new("🗑").small()).on_hover_text(tr("Remove the file from the part")).clicked() {
-                            remove = Some(a.id.clone());
-                        }
-                    });
+                for (i, a) in d.part.attachments.iter().enumerate() {
+                    let url = self.client.endpoint().file_url(&a.id);
+                    if file_row(ui, i, a, url, can_change) {
+                        remove = Some(a.id.clone());
+                    }
                 }
                 if let Some(id) = remove {
                     self.client.detach(&ctx, &original, &id);
@@ -814,3 +810,24 @@ impl eframe::App for ManagerApp {
         eframe::set_value(storage, openecraft_ui::language::STORAGE_KEY, &openecraft_i18n::lang().code());
     }
 }
+
+/// A file of a saved part: its kind and its name as a link, then its size and the button
+/// that removes it ([`pe::row_with_buttons`]); `index` is its row. True if that button
+/// was clicked.
+fn file_row(ui: &mut egui::Ui, index: usize, a: &openecraft_parts::portal::Attachment, url: String, can_change: bool) -> bool {
+    pe::row_with_buttons(
+        ui,
+        (index, &a.id),
+        |ui| {
+            ui.label(RichText::new(tr(a.kind.title())).weak());
+            ui.hyperlink_to(&a.name, url).on_hover_text(&a.name);
+        },
+        |ui| {
+            ui.label(RichText::new(pe::size_text(a.size)).weak());
+            ui.add_enabled(can_change, egui::Button::new("🗑").small()).on_hover_text(tr("Remove the file from the part")).clicked()
+        },
+    )
+}
+
+#[cfg(test)]
+mod tests;

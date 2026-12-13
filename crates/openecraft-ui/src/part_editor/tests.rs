@@ -181,3 +181,56 @@ fn the_preview_shows_the_front_cutouts() {
     assert_eq!(front.0, part.mounting_data.front_cutouts);
     assert_ne!(FRONT_CUTOUT, DOOR_CUTOUT);
 }
+
+#[test]
+fn a_light_distribution_is_assigned_to_the_part() {
+    let ies = "IESNA:LM-63-2002\n[LUMINAIRE] Test downlight\nTILT=NONE\n1 1000 1 3 1 1 2 0.1 0.1 0\n1 1 10\n0 45 90\n0\n300 200 0\n";
+    let mut part = Part { number: "NEW.LAMP".into(), ..Default::default() };
+    let msg = with_lang(Lang::En, || apply_model(&mut part, ModelKind::Photometry, "C:\\light\\lamp.ies", ies.as_bytes())).unwrap();
+    assert!(msg.starts_with("lamp.ies: light distribution with ") && msg.ends_with(" lm assigned to NEW.LAMP"), "{msg}");
+    let light = part.photometry.as_ref().unwrap();
+    assert_eq!((light.name.as_str(), light.max_intensity(), light.power), ("Test downlight", 300.0, 10.0));
+    assert_eq!((part.width, part.model_3d.is_none()), (0.0, true), "the part itself stays as it is");
+    // Another kind of file is refused, the part keeps its light distribution.
+    assert!(apply_model(&mut part, ModelKind::Photometry, "lamp.obj", ies.as_bytes()).is_err());
+    assert!(apply_model(&mut part, ModelKind::Photometry, "lamp.ldt", b"garbage").is_err());
+    assert!(part.photometry.is_some());
+    assert_eq!(ModelKind::Photometry.filter().1, &["ldt", "ies"]);
+}
+
+#[test]
+fn a_summary_wraps_long_values_to_its_width() {
+    // Values in the grid were laid out on one line and widened every window showing
+    // the summary (data portal, part selection) beyond the screen (#774).
+    let long = "Contactor, 3 main contacts, 1 auxiliary contact, coil 24 V DC, screw terminals, AC-3".repeat(4);
+    let part = Part { number: "SIE.3RT2015".into(), mounting: long.clone(), accessories: vec![long], ..Default::default() };
+    let ctx = egui::Context::default();
+    let mut width = 0.0;
+    for _ in 0..3 {
+        let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1600.0, 900.0))), ..Default::default() };
+        let mut out = ctx.run_ui(input, |ui| {
+            ui.allocate_ui(egui::vec2(400.0, 800.0), |ui| part_summary(ui, &part));
+            width = ui.min_rect().width();
+        });
+        out.textures_delta.clear();
+    }
+    assert!(width <= 401.0, "the summary is {width} wide");
+}
+
+#[test]
+fn a_long_file_name_is_shortened_in_the_list_of_files() {
+    // The file list of the part editor's Data portal tab listed a name on one line, as
+    // wide as it is (#774).
+    let name = format!("{}.pdf", "Operating_instructions_contactor_3RT2015_all_variants_".repeat(4));
+    let files = [Attachment { id: "f1".into(), name, kind: openecraft_parts::portal::AttachmentKind::Manual, size: 2_345_678 }];
+    let ctx = egui::Context::default();
+    let mut width = 0.0;
+    for _ in 0..3 {
+        let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1600.0, 900.0))), ..Default::default() };
+        let mut out = ctx.run_ui(input, |ui| {
+            width = ui.allocate_ui(egui::vec2(400.0, 200.0), |ui| attachment_list(ui, &files)).response.rect.width();
+        });
+        out.textures_delta.clear();
+    }
+    assert!(width <= 401.0, "the list is {width} wide");
+}

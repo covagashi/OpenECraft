@@ -1,6 +1,6 @@
 use super::*;
 use openecraft_parts::api::Session;
-use openecraft_parts::portal::{FacetValue, UpdateKind, User};
+use openecraft_parts::portal::{Attachment, AttachmentKind, FacetValue, UpdateKind, User};
 use openecraft_parts::TopGroup;
 
 fn result(total: usize, numbers: &[&str]) -> SearchResult {
@@ -167,6 +167,55 @@ fn the_browser_fits_its_window_instead_of_growing_it() {
 }
 
 #[test]
+fn long_details_wrap_instead_of_widening_the_window() {
+    // An EPLAN contactor: long values, many accessories with long descriptions and a
+    // failed connection. Laid out without wrapping, they widened the window frame by
+    // frame up to the screen (#774).
+    let ctx = egui::Context::default();
+    let long = "Contactor, 3 main contacts, 1 auxiliary contact, coil 24 V DC, screw terminals, 4 kW at 400 V, AC-3, suppressor diode, for mounting rail".repeat(2);
+    let mut b = Browser { result: Some(result(2, &["SIE.3RT2015", "A.2"])), ..Default::default() };
+    b.selected = Some("SIE.3RT2015".into());
+    let name = format!("{}.edz", long.replace([',', ' '], "_"));
+    let attachments = vec![
+        Attachment { id: "f1".into(), name: name.clone(), kind: AttachmentKind::Macro, size: 123_456 },
+        Attachment { id: "f2".into(), name, kind: AttachmentKind::Datasheet, size: 0 },
+    ];
+    let part = Part { number: "SIE.3RT2015".into(), description: long.clone(), mounting: long.clone(), accessories: vec![long.clone()], attachments, ..Default::default() };
+    assert_eq!(b.detail_due().as_deref(), Some("SIE.3RT2015"));
+    b.apply(&Reply::Detail(part.number.clone(), Ok(Some(Box::new(part.clone())))), &[]);
+    assert!(b.selected_detail().is_some_and(|p| p.attachments.len() == 2));
+    let accessories = (0..20).map(|i| Part { number: format!("SIE.3RT29{i:02}"), description: long.clone(), ..Default::default() }).collect();
+    b.apply(&Reply::Accessories(part.number.clone(), Ok(Accessories { accessories, fits: Vec::new() })), &[]);
+    let mut client = ServerClient::default();
+    client.status = format!("Parts server: connection error: server name unknown {long}");
+    let mut widths = Vec::new();
+    let mut window = egui::Rect::NOTHING;
+    // Keeps the widgets' texts, to find the Save buttons below.
+    ctx.all_styles_mut(|s| s.debug.show_interactive_widgets = true);
+    for _ in 0..6 {
+        let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1706.0, 928.0))), ..Default::default() };
+        let mut out = ctx.run_ui(input, |ui| {
+            let r = egui::Window::new("portal").default_size([900.0, 420.0]).max_size([1500.0, 1100.0]).show(ui.ctx(), |ui| {
+                browser(ui, &mut b, &mut client, &[]);
+            });
+            window = r.map_or(egui::Rect::NOTHING, |r| r.response.rect);
+            widths.push(window.width());
+        });
+        out.textures_delta.clear();
+    }
+    let (first, last) = (widths[1], *widths.last().unwrap());
+    assert!(last <= first + 1.0 && last < 1200.0, "the window grew: {widths:?}");
+    // The buttons beside a long file name stay inside the window's width (the details
+    // scroll, so they may be below it).
+    let saves: Vec<egui::Rect> = ctx.viewport(|v| {
+        let w = &v.this_pass.widgets;
+        w.layers().flat_map(|(_, list)| list.iter()).filter(|r| w.info(r.id).and_then(|i| i.label.as_deref()) == Some(tr("Save the file"))).map(|r| r.rect).collect()
+    });
+    assert_eq!(saves.len(), 2, "a Save button per file");
+    assert!(saves.iter().all(|r| window.x_range().contains(r.left()) && window.x_range().contains(r.right())), "a Save button left the window {window:?}: {saves:?}");
+}
+
+#[test]
 fn catalogs_and_logos_load_while_logos_are_shown() {
     use openecraft_parts::portal::{Attachment, Catalog};
     let mut b = Browser::new();
@@ -185,4 +234,66 @@ fn catalogs_and_logos_load_while_logos_are_shown() {
     assert!(!b.take_catalogs(), "nothing is loaded while logos are hidden");
     b.show_logos = true;
     assert!(b.take_catalogs());
+}
+
+#[test]
+fn a_file_row_keeps_its_buttons_off_the_kind_in_a_narrow_column() {
+    // A column narrower than the buttons and the kind together (the details column at
+    // its narrowest, less its scroll bar), in French: "Utiliser les macros" ran over the
+    // kind of the file.
+    openecraft_i18n::with_lang(openecraft_i18n::Lang::Fr, || {
+        let ctx = egui::Context::default();
+        ctx.all_styles_mut(|s| s.debug.show_interactive_widgets = true);
+        let file = Attachment { id: "f1".into(), name: "SIE.3RT2015_macros_for_all_variants.edz".into(), kind: AttachmentKind::Macro, size: 123_456 };
+        let mut column = egui::Rect::NOTHING;
+        for _ in 0..3 {
+            let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(800.0, 600.0))), ..Default::default() };
+            let mut out = ctx.run_ui(input, |ui| {
+                column = ui.allocate_ui(egui::vec2(190.0, 40.0), |ui| file_row(ui, 0, &file, Some("https://example.com/f1".into()), false)).response.rect;
+            });
+            out.textures_delta.clear();
+        }
+        let rects = |label: &str| ctx.viewport(|v| {
+            let w = &v.this_pass.widgets;
+            w.layers().flat_map(|(_, l)| l.iter()).filter(|r| w.info(r.id).and_then(|i| i.label.as_deref()).is_some_and(|t| t.starts_with(label))).map(|r| r.rect).collect::<Vec<_>>()
+        });
+        let kind = rects(tr("Macro"));
+        let buttons: Vec<egui::Rect> = [tr("Save the file"), tr("Use macros")].iter().flat_map(|t| rects(t)).collect();
+        assert_eq!((kind.len(), buttons.len()), (1, 2), "{kind:?} {buttons:?}");
+        // Made left to right, as shown: Tab and screen readers meet them in that order.
+        let order = |label: &str| ctx.viewport(|v| {
+            let w = &v.this_pass.widgets;
+            w.layers().flat_map(|(_, l)| l.iter()).find(|r| w.info(r.id).and_then(|i| i.label.as_deref()) == Some(label)).and_then(|r| w.order(r.id)).map(|(_, i)| i)
+        });
+        let (save, macros, link) = (order(tr("Save the file")), order(tr("Use macros")), order("🔗"));
+        assert!(save.is_some() && save < macros && macros < link, "{save:?} {macros:?} {link:?}");
+        for b in &buttons {
+            assert!(!b.intersects(kind[0]) || b.intersect(kind[0]).area() <= 0.0, "{b:?} covers the kind {:?}", kind[0]);
+            assert!(b.right() <= column.right() + 1.0, "{b:?} is outside the column {column:?}");
+        }
+    });
+}
+
+#[test]
+fn two_files_of_the_same_content_keep_the_widths_of_their_own_buttons() {
+    // A file's id is the hash of its content: the same file attached as macros and as a
+    // data sheet shared the remembered width of its buttons, so that every frame measured
+    // it again and was discarded.
+    let ctx = egui::Context::default();
+    let files = [
+        Attachment { id: "same".into(), name: "contactor.edz".into(), kind: AttachmentKind::Macro, size: 123_456 },
+        Attachment { id: "same".into(), name: "contactor.zip".into(), kind: AttachmentKind::Datasheet, size: 123_456 },
+    ];
+    let mut passes = Vec::new();
+    for _ in 0..4 {
+        let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(800.0, 600.0))), ..Default::default() };
+        let mut out = ctx.run_ui(input, |ui| {
+            for (i, f) in files.iter().enumerate() {
+                file_row(ui, i, f, None, false);
+            }
+        });
+        passes.push(out.platform_output.num_completed_passes);
+        out.textures_delta.clear();
+    }
+    assert_eq!(passes.last(), Some(&1), "passes per frame: {passes:?}");
 }

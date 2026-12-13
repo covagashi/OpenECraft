@@ -327,3 +327,25 @@ fn dragging_a_factor_keeps_few_scaled_symbols() {
     }
     assert!(table.scaled.lock().unwrap().len() <= MAX_SCALED);
 }
+
+#[test]
+fn preferred_designation_sides_are_saved_copied_and_follow_removed_pins() {
+    use openecraft_core::symbols::LabelSide;
+    let mut u = box_symbol("user:sides");
+    u.pins.push(UserPin { pos: p(8.0, 8.0), label: "3".into(), internal: false });
+    assert!(!serde_json::to_string(&u).unwrap().contains("pin_label_sides"), "older readers see nothing new");
+    let before = fingerprint(std::slice::from_ref(&u));
+    u.pin_label_sides = [(1, LabelSide::Right), (2, LabelSide::Above)].into();
+    assert_ne!(fingerprint(std::slice::from_ref(&u)), before, "the symbol table is built again");
+    let json = serde_json::to_string(&u).unwrap();
+    assert!(json.contains(r#""pin_label_sides":{"1":"right","2":"above"}"#), "{json}");
+    let lib = SymbolLibrary::from_json(&serde_json::to_string(&SymbolLibrary { symbols: vec![u.clone()] }).unwrap()).unwrap();
+    assert_eq!(lib.symbols[0].pin_label_sides, u.pin_label_sides);
+    let def = to_def(&u);
+    assert_eq!(def.pin_label_sides, u.pin_label_sides);
+    assert_eq!(from_def(&def, &[]).pin_label_sides, u.pin_label_sides, "a copy of the symbol keeps them");
+    remove_pin(&mut u, 0);
+    assert_eq!(u.pin_label_sides, [(0, LabelSide::Right), (1, LabelSide::Above)].into());
+    remove_pin(&mut u, 1);
+    assert_eq!(u.pin_label_sides, [(0, LabelSide::Right)].into());
+}

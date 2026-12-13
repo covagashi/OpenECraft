@@ -2,10 +2,9 @@
 
 use super::{edit_copy, optional, param, Args, Kind, Param, Tool};
 use crate::session::{Session, Upgrade};
-use openecraft_core::index::Index;
 use openecraft_core::model::*;
-use openecraft_core::issue::Severity;
 use openecraft_core::sample;
+use openecraft_api::output::{BATCH, PROJECT_INFO, REDO, SET_PROJECT_INFO, UNDO};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Value};
 
@@ -68,7 +67,8 @@ pub static TOOLS: &[Tool] = &[
             optional("merger", Kind::Str, tr_const!("Name of the import (default: chosen by the extension)")),
             optional("options", Kind::Str, tr_const!("Parameters of the import as name=value, separated by commas, e.g. system=erp")),
             optional("dry_run", Kind::Bool, tr_const!("Only list what the import would change (default: true)")),
-            optional("only", Kind::Str, tr_const!("Imports only the records of these device tags, separated by commas (default: all)")),
+            optional("only", Kind::Str, tr_const!("Imports only the records of these device tags, separated by commas (default: all but deletions; a device is deleted only when its tag is named here)")),
+            optional("scheme", Kind::Str, tr_const!("Import scheme of the project that says which columns hold the tag, the ID and the fields (list_import_schemes)")),
         ],
         needs_project: true,
         run: import_into,
@@ -87,31 +87,11 @@ pub static TOOLS: &[Tool] = &[
         needs_project: true,
         run: new_project_id,
     },
-    Tool {
-        name: "project_info",
-        help: tr_const!("Shows the project properties, file, number of pages and devices and the check result"),
-        params: &[],
-        needs_project: true,
-        run: project_info,
-    },
-    Tool {
-        name: "set_project_info",
-        help: tr_const!("Changes project properties"),
-        params: &[
-            optional("name", Kind::Str, tr_const!("Project name")),
-            optional("description", Kind::Str, tr_const!("Description")),
-            optional("company", Kind::Str, tr_const!("Company")),
-            optional("creator", Kind::Str, tr_const!("Creator")),
-            optional("date", Kind::Str, tr_const!("Date")),
-            optional("revision", Kind::Str, tr_const!("Revision")),
-            optional("properties", Kind::Object, tr_const!("User defined properties (name: value; an empty value removes it)")),
-            optional("logo", Kind::Str, tr_const!("PNG or JPEG file of the project logo (cover page, title blocks); empty removes it")),
-        ],
-        needs_project: true,
-        run: set_project_info,
-    },
-    Tool { name: "undo", help: tr_const!("Undoes the last change"), params: &[], needs_project: true, run: undo },
-    Tool { name: "redo", help: tr_const!("Redoes the last undone change"), params: &[], needs_project: true, run: redo },
+    Tool { name: PROJECT_INFO.name, help: PROJECT_INFO.help, params: PROJECT_INFO.params, needs_project: true, run: project_info },
+    Tool { name: SET_PROJECT_INFO.name, help: SET_PROJECT_INFO.help, params: SET_PROJECT_INFO.params, needs_project: true, run: set_project_info },
+    Tool { name: UNDO.name, help: UNDO.help, params: UNDO.params, needs_project: true, run: undo },
+    Tool { name: REDO.name, help: REDO.help, params: REDO.params, needs_project: true, run: redo },
+    Tool { name: BATCH.name, help: BATCH.help, params: BATCH.params, needs_project: true, run: batch },
 ];
 
 fn ensure_unsaved_ok(s: &Session, a: &Args) -> Result<(), String> {
@@ -121,30 +101,16 @@ fn ensure_unsaved_ok(s: &Session, a: &Args) -> Result<(), String> {
     Ok(())
 }
 
+/// `project_info`: the project (`openecraft_api::output::project_json`, shared with the
+/// editor) with its file and undo history.
 fn summary(s: &mut Session) -> Result<Value, String> {
     let an = s.checked()?;
-    let prj = s.project()?;
-    let count = |sev| an.issues.iter().filter(|i| i.severity == sev && !i.accepted).count();
-    let i = &prj.info;
-    Ok(json!({
-        "name": i.name,
-        "description": i.description,
-        "company": i.company,
-        "creator": i.creator,
-        "date": i.date,
-        "revision": i.revision,
-        "properties": i.properties,
-        "logo": i.logo.as_ref().map(|l| json!({ "name": l.file.name, "px": l.px })),
-        "file": s.path.as_ref().map(|p| p.display().to_string()),
-        "unsaved": s.unsaved(),
-        "pages": prj.pages.len(),
-        "devices": Index::build(prj).devices.len(),
-        "unknown_property_rows": openecraft_core::properties::unknown_rows(prj),
-        "errors": count(Severity::Error),
-        "warnings": count(Severity::Warning),
-        "can_undo": s.can_undo(),
-        "can_redo": s.can_redo(),
-    }))
+    let mut out = openecraft_api::output::project_json(s.project()?, &an.issues);
+    out.insert("file".into(), json!(s.path.as_ref().map(|p| p.display().to_string())));
+    out.insert("unsaved".into(), json!(s.unsaved()));
+    out.insert("can_undo".into(), json!(s.can_undo()));
+    out.insert("can_redo".into(), json!(s.can_redo()));
+    Ok(Value::Object(out))
 }
 
 fn new_project(s: &mut Session, a: &Args) -> Result<Value, String> {
@@ -165,10 +131,10 @@ fn new_project(s: &mut Session, a: &Args) -> Result<Value, String> {
         if a.flag("edit") {
             openecraft_core::project_templates::from_template(&template, "", "")
         } else {
-            openecraft_core::project_templates::instantiate(&template, a.str("name").unwrap_or_default(), "", &super::templates::given(a))?
+            openecraft_core::project_templates::instantiate(&template, a.str("name").unwrap_or_default(), &super::today(), &super::templates::given(a))?
         }
     } else {
-        Project::new_default()
+        Project::new_with_id()
     };
     if let Some(name) = a.str("name") {
         prj.info.name = name.into();
@@ -313,15 +279,23 @@ fn import_into(s: &mut Session, a: &Args) -> Result<Value, String> {
         options.insert(k, value);
     }
     let incoming = (merger.run)(&bytes, &openecraft_api::Args(&options))?;
-    let mut proposal = interchange::propose(s.project()?, &incoming)?;
-    if let Some(only) = a.str("only") {
-        proposal = proposal.only(&only.split(',').map(|t| t.trim().to_string()).filter(|t| !t.is_empty()).collect());
+    let prj = s.project()?;
+    let scheme = a.str("scheme").filter(|n| !n.trim().is_empty()).map(|n| interchange::scheme(prj, n.trim())).transpose()?;
+    let mut proposal = interchange::propose_with(prj, &incoming, scheme)?;
+    // A deletion only when its tag is named.
+    let chosen = match a.str("only") {
+        Some(only) => only.split(',').map(|t| t.trim().to_string()).filter(|t| !t.is_empty()).collect(),
+        None => proposal.rows.iter().filter(|r| r.action != Action::Delete).map(|r| r.key.clone()).collect(),
+    };
+    let apply = proposal.only(&chosen);
+    if a.str("only").is_some() {
+        proposal = apply.clone();
     }
     let dry_run = a.value("dry_run").and_then(Value::as_bool).unwrap_or(true);
-    let applied = !dry_run && proposal.changes_anything();
+    let applied = !dry_run && apply.changes_anything();
     if applied {
         edit_copy(s, "import_into", |prj| {
-            interchange::apply(prj, &proposal);
+            interchange::apply(prj, &apply);
             Ok(())
         })?;
     }
@@ -333,6 +307,11 @@ fn import_into(s: &mut Session, a: &Args) -> Result<Value, String> {
         "changed": proposal.count(Action::Change),
         "unchanged": proposal.count(Action::Unchanged),
         "ambiguous": proposal.count(Action::Ambiguous),
+        "not_in_file": proposal.count(Action::Missing),
+        "to_delete": proposal.count(Action::Delete),
+        "deleted": if applied { apply.count(Action::Delete) } else { 0 },
+        "scheme": proposal.scheme,
+        "columns": proposal.columns,
         "rows": proposal.rows,
         "ignored_fields": proposal.ignored,
         "not_imported": proposal.left_out,
@@ -369,54 +348,7 @@ fn set_project_info(s: &mut Session, a: &Args) -> Result<Value, String> {
         Some(path) => Some(Some(super::sheets::read_picture(path)?)),
         None => None,
     };
-    edit_copy(s, "set_project_info", |prj| {
-        let info = &mut prj.info;
-        for (name, field) in [
-            ("name", &mut info.name),
-            ("description", &mut info.description),
-            ("company", &mut info.company),
-            ("creator", &mut info.creator),
-            ("date", &mut info.date),
-            ("revision", &mut info.revision),
-        ] {
-            if let Some(v) = a.str(name) {
-                *field = v.into();
-            }
-        }
-        if let Some(Value::Object(props)) = a.value("properties") {
-            let mut values = Vec::new();
-            for (k, v) in props {
-                let text = match v {
-                    Value::String(s) => s.clone(),
-                    Value::Number(n) => n.to_string(),
-                    Value::Bool(b) => b.to_string(),
-                    Value::Null => String::new(),
-                    _ => return Err(tr_fmt!("Property {} needs a text or a number", k)),
-                };
-                // A setting is checked as `set_setting` checks it, before a property is written.
-                if let Some(d) = openecraft_core::settings::defs().find(|d| d.key == *k) {
-                    openecraft_core::settings::check_project(&d.key, &text)?;
-                    d.check(&text)?;
-                }
-                values.push((k.clone(), text));
-            }
-            for (k, v) in values {
-                if openecraft_core::settings::defs().any(|d| d.key == k) {
-                    openecraft_core::settings::set(prj, &k, &v)?;
-                    continue;
-                }
-                let info = &mut prj.info;
-                match v.trim() {
-                    "" => info.properties.remove(&k),
-                    _ => info.properties.insert(k, v),
-                };
-            }
-        }
-        if let Some(logo) = logo {
-            prj.info.logo = logo;
-        }
-        Ok(())
-    })?;
+    edit_copy(s, "set_project_info", |prj| openecraft_api::output::set_project_info(prj, a, logo))?;
     summary(s)
 }
 
@@ -428,6 +360,11 @@ fn undo(s: &mut Session, _: &Args) -> Result<Value, String> {
 fn redo(s: &mut Session, _: &Args) -> Result<Value, String> {
     let done = s.redo()?;
     Ok(json!({ "redone": done, "can_undo": s.can_undo(), "can_redo": s.can_redo() }))
+}
+
+fn batch(s: &mut Session, a: &Args) -> Result<Value, String> {
+    let batch = openecraft_api::output::batch_steps(&s.plugins, a.0)?;
+    s.run_batch(&batch).map(openecraft_api::output::batch_json)
 }
 
 #[cfg(test)]

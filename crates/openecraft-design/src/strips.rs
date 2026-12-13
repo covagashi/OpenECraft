@@ -27,6 +27,27 @@ fn is_terminal(prj: &Project, s: &SymbolInst) -> bool {
     prj.symbol(&s.sym).map(|d| d.func) == Some(Func::Terminal)
 }
 
+/// The most spare terminals a strip can have.
+pub const MAX_SPARES: u32 = 1000;
+
+/// Adds a spare terminal (not in the schematic) at the end of `strip` and returns its
+/// designation; the navigator places it into a page like the others.
+pub fn add_spare(prj: &mut Project, strip: &str) -> Result<String, String> {
+    if !strip_tags(prj).iter().any(|t| t == strip) {
+        return Err(tr_fmt!("No terminal strip {}", strip));
+    }
+    let data = prj.strips.entry(strip.to_string()).or_default();
+    if data.spares >= MAX_SPARES {
+        return Err(tr_fmt!("Strip {} already has {} spare terminals", strip, MAX_SPARES));
+    }
+    data.spares += 1;
+    let last = strip_layout(prj, strip).into_iter().rev().find_map(|e| match e.kind {
+        ElementKind::Spare(label) => Some(label),
+        _ => None,
+    });
+    Ok(last.unwrap_or_default())
+}
+
 /// Tags of all terminal strips.
 pub fn strip_tags(prj: &Project) -> Vec<String> {
     let mut v: Vec<String> =
@@ -594,6 +615,12 @@ pub const END_PLATE_WIDTH: f32 = 1.5;
 /// Symbol of protective earth terminals.
 pub const PE_SYMBOL: &str = "term_pe";
 
+/// A symbol of protective earth terminals: [`PE_SYMBOL`] or a symbol of a national set
+/// drawn like it (the square PE terminal of the Swiss set).
+pub fn is_pe_symbol(sym: &str) -> bool {
+    crate::symbols::iec_equivalent(sym).unwrap_or(sym) == PE_SYMBOL
+}
+
 /// A protective earth terminal part (tech data `Terminal type: PE`).
 pub fn is_pe_part(part: &Part) -> bool {
     part.data_value("Terminal type").is_some_and(|t| t.eq_ignore_ascii_case("PE"))
@@ -745,7 +772,7 @@ fn terminal_elements(prj: &Project, strip: &str) -> Vec<Element> {
     let mut out: Vec<Element> = Vec::new();
     let mut max = 0u32;
     for t in terminals(prj, strip) {
-        let pe = prj.pages[t.page].symbols[t.sym].sym == PE_SYMBOL;
+        let pe = is_pe_symbol(&prj.pages[t.page].symbols[t.sym].sym);
         max = max.max(t.label.parse().unwrap_or(0));
         let lv = t.level;
         // A level set on the symbol keeps the terminal on the block of its designation,
@@ -1039,7 +1066,7 @@ pub fn rail_groups(prj: &Project) -> Vec<Vec<(String, String)>> {
     let mut boards: std::collections::BTreeMap<String, Vec<(String, String)>> = std::collections::BTreeMap::new();
     for strip in prj.strips.iter().filter(|(_, d)| d.pe_rail).map(|(s, _)| s) {
         for t in terminals(prj, strip) {
-            if prj.pages[t.page].symbols[t.sym].sym == PE_SYMBOL {
+            if is_pe_symbol(&prj.pages[t.page].symbols[t.sym].sym) {
                 boards.entry(rail_board(prj, strip)).or_default().push((strip.clone(), t.key));
             }
         }
@@ -1049,7 +1076,7 @@ pub fn rail_groups(prj: &Project) -> Vec<Vec<(String, String)>> {
 
 /// The PE terminal `key` of `strip` lies on the mounting rail of its board.
 pub fn on_rail(prj: &Project, strip: &str, key: &str) -> bool {
-    prj.strips.get(strip).is_some_and(|d| d.pe_rail) && terminals(prj, strip).iter().any(|t| t.key == key && prj.pages[t.page].symbols[t.sym].sym == PE_SYMBOL)
+    prj.strips.get(strip).is_some_and(|d| d.pe_rail) && terminals(prj, strip).iter().any(|t| t.key == key && is_pe_symbol(&prj.pages[t.page].symbols[t.sym].sym))
 }
 
 /// Jumper groups of all strips: (strip, jumper number) -> terminal designations.
@@ -1067,4 +1094,56 @@ pub fn jumper_groups(prj: &Project) -> Vec<(String, Vec<String>)> {
         }
     }
     v
+}
+
+/// A device is a terminal strip: it has terminals and no main function.
+pub fn is_strip(prj: &Project, tag: &str) -> bool {
+    let funcs = || prj.pages.iter().flat_map(|p| &p.symbols).filter(|s| s.tag == tag).filter_map(|s| prj.symbol(&s.sym).map(|d| (d.func, s.box_role)));
+    !funcs().any(|(f, role)| matches!(f, Func::Main { .. }) && role == DeviceBoxRole::Device) && funcs().any(|(f, _)| matches!(f, Func::Terminal))
+}
+
+/// Terminals of `number` placed one by one in the panel layout that the strip layout does not draw.
+fn undrawn_panel_terminals(prj: &Project, tag: &str, number: &str, layout: &[Element]) -> usize {
+    // A terminal placed by hand is named by its block, also one without a terminal on level 1.
+    let blocks = layout.iter().filter_map(|e| match &e.kind {
+        ElementKind::Terminal(l) | ElementKind::Spare(l) => Some(l.as_str()),
+        _ => None,
+    });
+    let drawn: std::collections::BTreeSet<_> = layout.iter().flat_map(|e| e.designations()).chain(blocks).collect();
+    prj.layout.enclosures.iter().flat_map(|e| &e.items)
+        .filter(|i| i.kind == crate::model::panel::ItemKind::Device && i.tag == tag && i.part == number && !i.terminal.is_empty() && !drawn.contains(i.terminal.as_str()))
+        .map(|i| i.terminal.as_str())
+        .collect::<std::collections::BTreeSet<_>>()
+        .len()
+}
+
+/// The parts a device is made of and how many of each, as the bill of materials counts
+/// them: a terminal strip (`strip`, see [`is_strip`]) its terminal parts as often as its
+/// layout uses them, its end brackets, end plates and jumpers (busbars in metres), other
+/// devices each part once, times its count. `physical` names the parts an item or an
+/// enclosure stands for already (left out unless the count is for the whole device).
+pub fn device_parts(prj: &Project, tag: &str, strip: bool, physical: &dyn Fn(&str) -> bool) -> Vec<(String, f32)> {
+    let Some(data) = prj.devices.get(tag) else { return Vec::new() };
+    let mut out: Vec<(String, f32)> = Vec::new();
+    let layout = if strip { strip_layout(prj, tag) } else { Vec::new() };
+    let jumpers = if strip { strip_jumpers(prj, tag) } else { Vec::new() };
+    let mut accessories: Vec<&str> = layout.iter().filter(|e| matches!(e.kind, ElementKind::EndBracket | ElementKind::EndPlate)).map(|e| e.part.as_str()).collect();
+    accessories.extend(jumpers.iter().filter(|j| !j.part.is_empty() && j.kind != JumperKind::Busbar).map(|j| j.part.as_str()));
+    for j in jumpers.iter().filter(|j| !j.part.is_empty() && j.kind == JumperKind::Busbar) {
+        out.push((j.part.clone(), j.length / 1000.0));
+    }
+    out.extend(accessories.iter().map(|p| (p.to_string(), 1.0)));
+    for r in data.parts.iter().filter(|r| r.quantity() > 0 && (r.total || !accessories.contains(&r.number.as_str()))) {
+        if !r.total && physical(&r.number) {
+            continue;
+        }
+        // Terminal parts as often as the strip layout uses them (PE terminals their own part), other parts once.
+        let used = layout.iter().filter(|e| matches!(e.kind, ElementKind::Terminal(_) | ElementKind::Spare(_)) && e.part == r.number).count() + undrawn_panel_terminals(prj, tag, &r.number, &layout);
+        let terminal_part = !layout.is_empty() && part_by_number(prj, &r.number).is_some_and(is_terminal_part);
+        let per_device = if r.total { 1 } else if used > 0 || terminal_part { used } else { 1 };
+        if per_device > 0 {
+            out.push((r.number.clone(), (per_device * r.quantity() as usize) as f32));
+        }
+    }
+    out
 }

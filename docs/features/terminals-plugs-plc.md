@@ -61,7 +61,7 @@ have no points per level), and a wire between two levels of one designation is t
 like one between two terminals of the strip. **Jumper kinds**: plug-in
 jumpers (tech data `Jumper`), saddle jumpers (`Saddle jumper`) and wire jumpers (any
 level, no part); plug-in and saddle jumpers must stay on one level. Commands:
-`list_strips`, `get_strip`, `set_terminal`, `set_jumper_kind`, `set_strip`,
+`list_strips`, `add_strip`, `add_spare_terminal`, `get_strip`, `set_terminal`, `set_jumper_kind`, `set_strip`,
 `move_terminal`, `renumber_strip`, `renumber_jumpers`.
 
 **Terminal diagram: wiring, busbars, colours.** Beside every device of its potential the
@@ -94,6 +94,11 @@ than one wire ends at one clamp of a terminal whose part tells nothing about its
 (a terminal with more connection points, a jumper or a twin ferrule is wanted). The
 symbol *Terminal with four connection points* has two clamps on each side: one wire at
 each, the terminal diagram names both wires of a side.
+
+**Connection point designations** of a terminal (e.g. `a` / `b`, `a` … `d` on the
+terminal with four connection points) are entered in *Properties › Connection points*
+and drawn at the ends of its leads, placed like those of other symbols; the terminal
+number stays the designation in the reports (#796).
 
 ## Plugs
 
@@ -152,7 +157,10 @@ with another core count than the IDC connector has pins.
 **Strip and plug navigator** (navigator tab *Strips / plugs*): the terminal strips with
 their terminals in rail order (levels of multi-level blocks) and spares, the plugs with
 their pins and targets and the unused pins of the plug parts; a click shows a placed
-one, spares and unused pins are dragged into the page.
+one, spares and unused pins are dragged into the page. The button beside *Terminal
+strips* (or **New terminal strip…** in Devices › Terminals and in the strip list of the
+terminal strip window) makes a strip without terminals; **Add a spare terminal** in the
+menu of a strip adds one at its end, ready to be dragged into the page.
 
 ## PLC navigator
 

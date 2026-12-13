@@ -10,6 +10,7 @@ use crate::model::{natural_cmp, PartRef, Project};
 use crate::analysis::Analysis;
 use crate::issue::{Issue, Severity};
 use crate::wiring::{self, Mark};
+use openecraft_core::interchange::{Action, FieldChange, Kind, Matched, Proposal, Row};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -535,7 +536,10 @@ pub fn export(prj: &mut Project, an: &Analysis, c: &Connector, date: &str) -> St
                 base.insert(page_id_key(k), id.to_string());
             }
         }
-        docs.len()
+        let n = docs.len();
+        let all: Vec<usize> = (0..prj.pages.len()).collect();
+        remember_documents(prj, c, &all);
+        n
     } else {
         let ks = keys(prj, an, c.target);
         for k in &ks {
@@ -647,12 +651,19 @@ pub fn import(prj: &Project, an: &Analysis, c: &Connector, text: &str, mapping: 
     for r in &recs {
         let Some(key) = record_key(prj, an, c.target, r) else { continue };
         let target = if documents { document_target(&key) } else { c.target };
-        // The page of a document: by name, otherwise the page the key named at the export.
+        // The page of a document: by name, otherwise the page the key named at the export,
+        // otherwise the page that has the document number as its foreign key (renamed since).
         let page = index.as_ref().filter(|_| target == Target::Document).and_then(|ix| {
-            ix.find(&key).or_else(|| {
-                let id: u64 = base?.get(&page_id_key(&key))?.parse().ok()?;
-                prj.pages.iter().position(|p| p.id == id)
-            })
+            ix.find(&key)
+                .or_else(|| {
+                    let id: u64 = base?.get(&page_id_key(&key))?.parse().ok()?;
+                    prj.pages.iter().position(|p| p.id == id)
+                })
+                .or_else(|| {
+                    let number = r.get(&Field::DocumentNumber).map(|n| n.trim()).filter(|n| !n.is_empty())?;
+                    let id = prj.foreign_keys.object(c.id, number)?;
+                    prj.pages.iter().position(|p| p.id == id)
+                })
         });
         let value = |f: Field| match (target, page) {
             (Target::Document, Some(i)) => doc_field(links[i], f),
@@ -795,11 +806,53 @@ fn set(prj: &mut Project, an: &Analysis, ch: &Change) -> bool {
     }
 }
 
+/// The pages with a document number of the connector remember it as their foreign key of
+/// the system `c.id`, so that an import finds a page renamed since by its number.
+fn remember_documents(prj: &mut Project, c: &Connector, pages: &[usize]) {
+    let links = prj.integration.links_of_pages(&prj.pages);
+    let keys: Vec<(String, u64)> =
+        pages.iter().filter_map(|&i| Some((links.get(i).copied().flatten()?.number.trim().to_string(), prj.pages.get(i)?.id))).filter(|(n, _)| !n.is_empty()).collect();
+    for (number, page) in keys {
+        if let Some(old) = prj.foreign_keys.foreign(c.id, page).map(str::to_string).filter(|o| *o != number) {
+            prj.foreign_keys.put(c.id, &old, None);
+        }
+        prj.foreign_keys.put(c.id, &number, Some(page));
+    }
+}
+
+/// What an import would change as the rows of a proposal (`interchange`): one row per
+/// object with its changed fields, conflicts marked, and a row for each record that
+/// matches nothing in the project. Applied by [`apply`].
+pub fn proposal(c: &Connector, preview: &Preview) -> Proposal {
+    let kind = |t: Target| match t {
+        Target::Part => Kind::Part,
+        Target::Device => Kind::Device,
+        Target::Placement => Kind::Placement,
+        Target::Wire => Kind::Wire,
+        Target::Document => Kind::Document,
+        Target::Project => Kind::Project,
+    };
+    let mut out = Proposal { system: c.id.to_string(), ..Default::default() };
+    for ch in &preview.changes {
+        let change = FieldChange { field: ch.field.code().to_string(), old: ch.old.clone(), new: ch.new.clone(), conflict: ch.conflict };
+        match out.rows.iter_mut().find(|r| r.kind == kind(ch.target) && r.key == ch.key) {
+            Some(r) => r.changes.push(change),
+            None => out.rows.push(Row { kind: kind(ch.target), key: ch.key.clone(), foreign: String::new(), action: Action::Change, object: None, matched: Some(Matched::Key), changes: vec![change], reason: String::new(), records_key: false }),
+        }
+    }
+    for key in &preview.unmatched {
+        out.rows.push(Row { kind: kind(c.target), key: key.clone(), foreign: String::new(), action: Action::Ambiguous, object: None, matched: None, changes: Vec::new(), reason: tr("Matches nothing in the project").to_string(), records_key: false });
+    }
+    out
+}
+
 /// Applies the changes of an import (conflicts only with `overwrite`), logs the
-/// import and returns the number of changed values.
+/// import and returns the number of changed values. The pages of the documents it
+/// changes remember their document number as foreign key of the connector.
 pub fn apply(prj: &mut Project, an: &Analysis, c: &Connector, changes: &[Change], overwrite: bool, date: &str) -> usize {
     let mut n = 0;
     let mut conflicts = 0;
+    let mut pages = Vec::new();
     for ch in changes {
         if ch.conflict && !overwrite {
             conflicts += 1;
@@ -807,12 +860,18 @@ pub fn apply(prj: &mut Project, an: &Analysis, c: &Connector, changes: &[Change]
         }
         if set(prj, an, ch) {
             n += 1;
+            if ch.target == Target::Document {
+                if let Ok(Some(i)) = crate::structure::find_page(prj, &ch.key) {
+                    pages.push(i);
+                }
+            }
             // The applied value is the common state of both systems now.
             if let Some(b) = prj.integration.baseline.get_mut(c.id) {
                 b.insert(baseline_key(ch.target, &ch.key, ch.field), ch.new.clone());
             }
         }
     }
+    remember_documents(prj, c, &pages);
     record(&mut prj.integration, SyncEntry { date: date.to_string(), connector: c.id.to_string(), direction: Direction::Import, count: n, conflicts });
     n
 }

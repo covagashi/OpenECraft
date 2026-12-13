@@ -329,8 +329,9 @@ cuarto de hora); la compilación de la imagen lo comprime una vez
 navegadores que lo piden, lo que solo hacen por HTTPS, y 12 MB con gzip en los demás
 casos. Un servidor propio debería enviar también tales copias en lugar de comprimir el
 archivo para cada visitante. Ponga delante un proxy inverso TLS para otras máquinas,
-como para los servidores. Junto a la página están `worker.js`, un worker que busca el
-tendido 3D de un proyecto abierto para que la página siga respondiendo mientras tanto,
+como para los servidores. Junto a la página están `worker.js`, workers que buscan el
+tendido 3D de un proyecto abierto y comprueban el proyecto después de abrirlo, editarlo o
+mostrarlo en otro idioma, para que la página siga respondiendo mientras tanto (*Cancelar* en la barra de estado detiene una comprobación),
 `routing/`, los tendidos de los ejemplos procedentes de la compilación, para que un
 ejemplo se abra de inmediato, e `i18n/`, los textos de los idiomas distintos del inglés,
 el alemán, el francés y el español (`<code>.tsv`): la página obtiene el archivo de un

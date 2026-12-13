@@ -229,6 +229,19 @@ impl MeshBuilder {
         let t = [self.vertex(a), self.vertex(b), self.vertex(c)];
         if t[0] != t[1] && t[1] != t[2] && t[0] != t[2] {
             self.mesh.triangles.push(t);
+            if !self.mesh.colors.is_empty() {
+                self.mesh.colors.push(UNPAINTED);
+            }
+        }
+        Ok(())
+    }
+
+    /// Adds a painted triangle, retaining colour alignment when vertices merge.
+    pub fn painted_triangle(&mut self, a: [f32; 3], b: [f32; 3], c: [f32; 3], color: [u8; 3]) -> Result<(), String> {
+        let from = self.mesh.triangles.len();
+        self.triangle(a, b, c)?;
+        if self.mesh.triangles.len() > from {
+            self.mesh.paint(from, color);
         }
         Ok(())
     }

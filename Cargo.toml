@@ -5,7 +5,7 @@ resolver = "2"
 
 # The version of every crate and of the installers (installer/*/build.*).
 [workspace.package]
-version = "0.1.5"
+version = "0.1.6"
 
 [profile.release]
 opt-level = 2
@@ -29,3 +29,8 @@ debug = "line-tables-only"
 
 [profile.dev.package."*"]
 opt-level = 2
+
+# Patched dependency without the future incompatibility of the released version,
+# see vendor/proc-macro-error2/PATCHED.md.
+[patch.crates-io]
+proc-macro-error2 = { path = "vendor/proc-macro-error2" }

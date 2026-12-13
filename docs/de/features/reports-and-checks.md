@@ -119,6 +119,22 @@ Block wird nach jeder Änderung nachgeführt, andere Berichtsblöcke mit *Folgt 
 ebenso. Seine Seiten bleiben, wo sie sind, wenn sie verschoben werden (z. B. die Seite
 eines Verteilers in den Abschnitt seiner Etage); neue Seiten kommen nach der Seite davor.
 
+**Berichtsblöcke nach Strukturebene**: Funktion (`=`) und Ort (`+`), die ein
+Berichtsblock seinen Seiten gibt, stellen ihn in die Struktur. `list_report_tree` listet
+die Blöcke als Baum nach diesen Ebenen (zuerst die Funktionsebenen, `=A1` über `=A1.P2`,
+dann die Orte, in der Reihenfolge der Strukturverwaltung) mit ihren Seiten; feste Seiten
+aus einem anderen Projekt sind als `frozen` markiert, die eines Blocks, den dieses
+Projekt nicht hat, stehen auf der Ebene ihrer eigenen Struktur. `update_report_level`
+erzeugt die Seiten der Blöcke auf einer Ebene und darunter neu (`--function A1`: `=A1`
+und `=A1.P2`, nicht `=A10`; `--location` grenzt sie ein, keins von beiden: das ganze
+Projekt); die anderen Blöcke behalten ihre Seiten, und feste Seiten bleiben, wie sie
+sind. `delete_report_level` löscht die Blöcke einer Ebene mit den Seiten, die sie erzeugt
+haben (`remove_report_block` entfernt einen Block und behält seine Seiten); eine
+gesperrte oder geschützte Seite verhindert es. Jeder Befehl ist ein Rückgängig-Schritt.
+Der Bereich *Auswertungsblöcke* zeigt denselben Baum, einen Block mit der Zahl seiner
+Seiten und seiner eingefrorenen, und jede Ebene hat Schaltflächen, um ihre Blöcke neu zu
+erzeugen und um sie zu löschen.
+
 ## Formulare
 
 Schriftfelder sind Listen aus Linien, Rechtecken, Texten mit Platzhaltern
@@ -173,6 +189,15 @@ auch rechts*, *Spaltenbeschriftung auch unten*; `set_frame` mit `margin_y`,
 `right_strip`, `bottom_strip`). Ein Rahmen aus einer Norm des Projekts (*Normen* unten)
 wird mit seiner Norm aufgeführt und kann nicht bearbeitet werden: Kopieren Sie ihn, um ihn
 zu ändern.
+*Spaltennummerierung* (`set_frame` mit `column_numbering`) beginnt die Spalten auf jeder
+Seite neu (*Auf jeder Seite neu beginnen*), zählt sie über die Seiten des Projekts weiter (*Über das Projekt*)
+oder über die Seiten derselben Struktur (z. B. *Über die Struktur: Funktion*: Die Seiten von
+`=A1` zählen gemeinsam weiter, `=A2` beginnt wieder bei 1). Seiten ohne Leisten wie das
+Deckblatt fügen keine Spalten hinzu, und Querverweise nennen die Spalten, die die Leisten
+zeigen. Sondertexte des Rahmens: `{frame}`, `{frame.paper}`, `{frame.size}`,
+`{frame.columns}`, `{frame.rows}`, `{frame.column.first}` und `{frame.column.last}` in
+Schriftfeldern; Texte einer Rahmenzeichnung füllen alle Platzhalter der Schriftfelder und
+nehmen außerdem `{frame.column}` und `{frame.row}`, die Spalte und Zeile am Text.
 **Stempel**: ein großer Text quer über jede Seite, der dem Revisionsablauf folgt, z. B.
 ENTWURF, während eine Revision vorbereitet wird, ZUR FREIGABE in der Prüfung, nichts
 (oder WIE GEBAUT) nach der
@@ -240,6 +265,43 @@ Stufen werden als **Prüfschema**-Datei (JSON) zwischen Projekten ausgetauscht. 
 Werkzeuge `export_check_scheme`, `import_check_scheme`; `check` zeigt Codes und
 Fingerabdrücke.
 
+**Im Web-Editor** läuft die Prüfung in einem Worker neben der Seite, so dass die Seite
+währenddessen bedienbar bleibt; *Abbrechen* neben *Projekt wird geprüft* in der Statusleiste
+beendet sie sofort. Die angezeigten Ergebnisse sind dann die eines früheren Stands: Die Zahlen in
+der Statusleiste und der Titel des Bereichs Meldungen tragen ein "?", der Bereich exportiert sie
+nicht, und *Erneut prüfen* prüft das Projekt im jetzigen Stand. Nach dem Hinzufügen oder Löschen
+von Seiten, Geräten oder Leitungen sind Meldungen, die auf eine Stelle zeigen, bis zur nächsten
+Prüfung ausgeblendet. Auf jeder Plattform zeigen die Prüfeinstellungen, solange eine Prüfung läuft
+oder nachdem sie abgebrochen wurde, nicht an, ob eine akzeptierte Meldung noch gemeldet wird.
+
+**Prüfläufe mit Umfang**: *Teil des Projekts prüfen* im Fenster *Meldungen* prüft das gesamte
+Projekt erneut und, solange die Meldungen von einem früheren Stand sind (die Prüfung wurde
+abgebrochen oder läuft noch), auch diese Seite, die Auswahl oder nur die akzeptierten Meldungen:
+Die Meldungen dieses Teils sind die des Projekts, wie es jetzt ist, die anderen bleiben bis zur
+nächsten Prüfung des ganzen Projekts, wie sie waren. Das Werkzeug `check` nimmt denselben
+Umfang: `pages`, `structure` (die Seiten eines Strukturknotens wie `=A1+L1` oder `==PRD`),
+`device` (die Symbole eines Geräts oder die Kabeldefinitionen eines Kabels) oder `ids`
+(Objekte), `entire_project` (das ganze Projekt unabhängig vom Umfang), `completed_only` (nur die
+akzeptierten Meldungen: die noch gefundenen bleiben, die nicht mehr gefundenen des Umfangs
+stehen unter `resolved`) und `scheme` (eine Prüfschemadatei oder ihr JSON nur für diesen Lauf).
+Eine lokale Prüfung mit einem Einstieg für einige Seiten (`readability`) wird nur für die Seiten
+des Umfangs berechnet; jede andere Prüfung läuft ganz und behält ihre Meldungen auf den Seiten
+oder Objekten des Umfangs, eine Meldung ohne Seite gehört also nur zu einem Lauf über das ganze
+Projekt.
+
+**Seitennummern und Unterbrechungspunkte.** Die Prüfung *Mehrfach vergebene Seitennummern*
+(`page_numbers`) warnt vor einer Seite, deren vollständigen Namen, Kennzeichnung und Nummer,
+eine frühere Seite hat: Querverweise können die Seiten nicht unterscheiden. Seiten
+verschiedener Kennzeichnungen dürfen eine Nummer teilen (`&EFS/1`, `&EMA/1`). Die
+Prüfung *Richtungen der Unterbrechungspunkte* (`interruption_directions`) warnt, wenn
+Unterbrechungspunkte von Seite zu Seite laufen, vor einem Punkt, der auf der ersten Seite
+seines Namens als eingehend oder auf der letzten als ausgehend gesetzt ist, und vor einem,
+dessen nächste (oder vorige) Seite des Namens keinen Punkt hat, der dort eingeht (ausgeht);
+die Punkte der ersten Seite gelten als ausgehend und die der letzten als eingehend, wie auch
+immer ihre Pfeile zeigen.
+Unterbrechungspunkte ohne Gegenstelle und nicht definierte Symbole meldet die Prüfung
+*Geräte und Anschlüsse*.
+
 **Normen** (Prüfung `standards`): Ein Projekt kann seine Plotrahmen, 3D-Makros,
 Seitenvorlagen und die Plotstiltabelle in einer geordneten Liste von Normen vor General
 suchen (`set_standards`). Die Prüfung warnt, wenn ein Plotrahmen, den die Seiten verwenden,
@@ -247,3 +309,15 @@ aus einer Norm weiter unten in der Liste kommt als die erste, die
 Elemente ihrer Art hat, damit kein Rahmen einer tieferen Norm aus Versehen genommen wird; ein
 an eine Norm angeheftetes Element (`pin_library_item`), auch an General, ist gewollt und wird
 nicht gemeldet.
+
+**Lesbarkeit** (Prüfung `readability`, *Lesbarkeit der Seiten*): Die Schaltplan-,
+Übersichts- und Grafikseiten werden gezeichnet, wie sie gedruckt werden, eine nach der
+anderen, und die Prüfung warnt, wo ein Text eines Elements einen Text eines anderen
+überdeckt (zwei Kennzeichenblöcke) oder auf einer Verbindung, einer Linie oder der Grafik
+eines anderen Symbols liegt. Die Texte werden mit den Breiten des PDF-Exports gemessen,
+von der Grundlinie bis zur Höhe der Großbuchstaben. Texte und Linien eines Elements
+zählen nie gegeneinander: Ein Symbol zeichnet seine Anschlussbezeichnungen an seinen
+Anschlüssen und seine Texte in sich mit Absicht. Die Meldung nennt das Element (sein
+Kennzeichen oder seinen Text) und worauf es trifft: einen Text, ein Symbol, eine
+Verbindung mit ihrer Nummer oder eine Linie mit ihrer Lage; ein Klick wählt das Element
+aus.

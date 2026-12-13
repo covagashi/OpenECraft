@@ -13,31 +13,30 @@ impl App {
                 self.backstage = None;
             }
             ui.add_space(8.0);
+            let keys = crate::ribbon::backstage_keys();
+            let mut at = 0;
             for e in BACKSTAGE {
-                match *e {
-                    Entry::Page(p) => {
-                        let enabled = !(self.closed && p.needs_project());
-                        let r = ui.add_enabled_ui(enabled, |ui| backstage_entry(ui, p.icon(), tr(p.title()), p == page)).inner;
-                        if r.clicked() {
-                            self.backstage = Some(p);
-                            // Templates saved meanwhile (also by the command line) show.
-                            self.templates_ui.reload();
-                        }
-                    }
+                if *e == Entry::Separator {
+                    ui.separator();
+                    continue;
+                }
+                let (key, highlighted) = (keys[at], self.backstage_cursor == Some(at));
+                at += 1;
+                let enabled = self.backstage_enabled(*e);
+                let r = match *e {
+                    Entry::Page(p) => ui.add_enabled_ui(enabled, |ui| backstage_entry(ui, p.icon(), tr(p.title()), key, p == page, highlighted)).inner,
                     Entry::Command(c) => {
-                        let d = commands::def(c);
-                        let enabled = self.cmd_enabled(c);
                         let title = self.save_title(c);
-                        let r = ui.add_enabled_ui(enabled, |ui| backstage_entry(ui, d.icon, &title, false)).inner;
+                        let r = ui.add_enabled_ui(enabled, |ui| backstage_entry(ui, commands::def(c).icon, &title, key, false, highlighted)).inner;
                         let tip = self.cmd_tip(c);
-                        let r = if tip.is_empty() { r } else { r.on_hover_text(tip) };
-                        if r.clicked() {
-                            self.run(&ctx, c);
-                        }
+                        if tip.is_empty() { r } else { r.on_hover_text(tip) }
                     }
-                    Entry::Separator => {
-                        ui.separator();
-                    }
+                    Entry::Separator => continue,
+                };
+                if r.clicked() {
+                    // The mouse takes over from the highlight of the keys.
+                    self.backstage_cursor = None;
+                    self.open_backstage_entry(&ctx, *e);
                 }
             }
         });
@@ -62,6 +61,84 @@ impl App {
                 }
             });
         });
+    }
+
+    /// An entry of the backstage can be chosen: a page that shows the project not while
+    /// none is open, a command while it is enabled.
+    fn backstage_enabled(&self, e: Entry) -> bool {
+        match e {
+            Entry::Page(p) => !(self.closed && p.needs_project()),
+            Entry::Command(c) => self.cmd_enabled(c),
+            Entry::Separator => false,
+        }
+    }
+
+    /// Opens the page of an entry of the backstage or runs its command.
+    fn open_backstage_entry(&mut self, ctx: &egui::Context, e: Entry) {
+        match e {
+            Entry::Page(p) => {
+                self.backstage = Some(p);
+                // Templates saved meanwhile (also by the command line) show.
+                self.templates_ui.reload();
+            }
+            Entry::Command(c) => self.run(ctx, c),
+            Entry::Separator => {}
+        }
+    }
+
+    /// The keys of the backstage: the access character of an entry (with Alt, or alone
+    /// while no text field has the keyboard) opens it; Up and Down move the highlight
+    /// and Enter opens the highlighted entry while no widget has the keyboard focus. Not
+    /// while a dialog or a question is in front of the backstage: the keys are theirs.
+    pub(super) fn backstage_keys(&mut self, ctx: &egui::Context) {
+        let Some(page) = self.backstage_page() else {
+            self.backstage_cursor = None;
+            return;
+        };
+        if self.dialogs.top.is_some() || ctx.memory(|m| m.top_modal_layer().is_some()) {
+            return;
+        }
+        let entries = crate::ribbon::backstage_entries();
+        let keys = crate::ribbon::backstage_keys();
+        let enabled: Vec<bool> = entries.iter().map(|e| self.backstage_enabled(*e)).collect();
+        let text = ctx.text_edit_focused();
+        let free = ctx.memory(|m| m.focused().is_none());
+        let (mut chosen, mut step, mut alt) = (None, 0, false);
+        ctx.input_mut(|i| {
+            i.events.retain(|e| {
+                let egui::Event::Key { key, pressed: true, modifiers, .. } = e else { return true };
+                if modifiers.command || modifiers.ctrl || chosen.is_some() {
+                    return true;
+                }
+                match key {
+                    Key::ArrowUp | Key::ArrowDown if free && modifiers.is_none() => step += if *key == Key::ArrowUp { -1 } else { 1 },
+                    Key::Enter if free && modifiers.is_none() && self.backstage_cursor.is_some_and(|at| enabled[at]) => chosen = self.backstage_cursor,
+                    k => match openecraft_panes::app::ribbon_ui::key_char(*k).and_then(|c| keys.iter().position(|x| *x == c)) {
+                        // The key of a disabled entry stays for others.
+                        Some(at) if (modifiers.alt || !text) && enabled[at] => {
+                            chosen = Some(at);
+                            alt = modifiers.alt;
+                        }
+                        _ => return true,
+                    },
+                }
+                false
+            })
+        });
+        if step != 0 {
+            let from = self.backstage_cursor.or_else(|| entries.iter().position(|e| *e == Entry::Page(page))).unwrap_or(0);
+            self.backstage_cursor = crate::ribbon::backstage_step(&enabled, from, step);
+            // Not moved again by egui's own arrow keys.
+            ctx.memory_mut(|m| m.move_focus(egui::FocusDirection::None));
+        }
+        if alt {
+            // Alt+letter types a character on macOS: not into a field of the page.
+            ctx.input_mut(|i| i.events.retain(|e| !matches!(e, egui::Event::Text(_))));
+        }
+        if let Some(at) = chosen {
+            self.backstage_cursor = Some(at);
+            self.open_backstage_entry(ctx, entries[at]);
+        }
     }
 
     /// Tooltip of a command; the one of Save says where the project goes.
@@ -181,6 +258,36 @@ impl App {
                 }
             }
         });
+        // The export profiles of the project: an export with its settings for one target.
+        let profiles = self.session.prj.integration.export_profiles.clone();
+        if profiles.is_empty() {
+            return;
+        }
+        ui.add_space(12.0);
+        ui.label(egui::RichText::new(tr("Export profiles of the project")).strong());
+        let mut chosen = None;
+        ui.horizontal_wrapped(|ui| {
+            for p in profiles {
+                let e = self.plugins.exporter(&p.exporter).cloned();
+                let (icon, extension) = e.as_ref().map_or((Icon::Download, String::new()), |e| (export_icon(e), e.extension.clone()));
+                if export_entry(ui, icon, &tr_fmt!("{} (profile)", p.name), &extension).clicked() {
+                    chosen = Some((p, e));
+                }
+            }
+        });
+        if let Some((p, e)) = chosen {
+            let ctx = ui.ctx().clone();
+            self.run_profile(&ctx, &p, e.as_ref());
+        }
+    }
+
+    /// Runs the export of a profile with its language, parameters and characters.
+    pub(super) fn run_profile(&mut self, ctx: &egui::Context, p: &openecraft_core::model::integration::ExportProfile, e: Option<&openecraft_api::Exporter>) {
+        let Some(e) = e else { return self.notify_error(ctx, tr_fmt!("Unknown format: {}", p.exporter)) };
+        match profile_run(p, e) {
+            Ok((lang, args)) => self.run_exporter_with(ctx, e, lang, args),
+            Err(err) => self.notify_error(ctx, err),
+        }
     }
 
     fn backstage_info(&mut self, ui: &mut egui::Ui) {
@@ -198,7 +305,7 @@ impl App {
                 (tr("Revision"), prj.info.revision.clone()),
                 (tr("Pages"), prj.pages.len().to_string()),
                 (tr("Devices"), self.session.index.devices.len().to_string()),
-                (tr("Messages"), super::errors_warnings(errors, warnings)),
+                (tr("Messages"), if !self.session.issues_outdated() { super::errors_warnings(errors, warnings) } else { format!("{} ?", super::errors_warnings(errors, warnings)) }),
                 (tr("File"), self.session.file_name.clone().unwrap_or_else(|| tr("unsaved").to_string())),
                 (tr("Saved to"), source.clone()),
             ] {
@@ -214,6 +321,21 @@ impl App {
             }
         });
     }
+}
+
+/// The language and the arguments an export runs with by a profile: its parameters, and
+/// its characters if the export writes names in those of its target. A parameter the
+/// export needs comes from the profile, except the page and the file name, which the
+/// editor gives.
+pub(super) fn profile_run<'a>(p: &'a openecraft_core::model::integration::ExportProfile, e: &openecraft_api::Exporter) -> Result<(Option<&'a str>, Map<String, serde_json::Value>), String> {
+    let mut args = openecraft_core::interchange::profile_args(p, &e.params)?;
+    if e.accepts.is_none() {
+        args.remove(openecraft_core::interchange::CHARSET);
+    }
+    if let Some(q) = e.params.iter().find(|q| q.required && q.name != "page" && q.name != "file" && !args.contains_key(q.name.as_ref())) {
+        return Err(tr_fmt!("Missing parameter: {}", q.name));
+    }
+    Ok((Some(p.language.as_str()).filter(|l| !l.is_empty()), args))
 }
 
 #[cfg(test)]

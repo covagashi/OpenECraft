@@ -21,6 +21,10 @@ impl App {
         let mut open = !esc;
         self.settings.node = self.settings.node.shown(!self.closed);
         window.open(&mut open).fixed_size(size).show(ctx, |ui| {
+            let nodes: Vec<Node> = if self.closed { Node::USER.to_vec() } else { Node::PROJECT.iter().chain(Node::USER.iter()).copied().collect() };
+            if let Some(back) = self.tab_step(super::commands_ui::Tabbed::Settings) {
+                self.settings.node = openecraft_ui::tabs::cycle(&nodes, self.settings.node, back);
+            }
             egui::Panel::left("settings_tree").resizable(true).default_size(200.0).show(ui, |ui| {
                 ui.label(RichText::new(tr("Project")).strong());
                 for n in Node::PROJECT {
@@ -42,6 +46,7 @@ impl App {
                 ui.separator();
                 egui::ScrollArea::vertical().id_salt("settings_body").auto_shrink([false, false]).show(ui, |ui| match self.settings.node {
                     Node::WireNumbering => self.wire_numbering_body(ui),
+                    Node::DeviceTags => self.device_tags_body(ui),
                     Node::CrossReferences => self.xref_body(ui),
                     Node::Wires => self.wires_body(ui),
                     Node::Checks => self.check_settings_body(ui),
@@ -279,6 +284,9 @@ impl App {
                     ui.selectable_value(&mut self.shell.ui_scale, s, format!("{:.0} %", s * 100.0));
                 }
             });
+            ui.end_row();
+            ui.label(tr("Text contrast"));
+            ui.horizontal(|ui| self.cmd_menu(ui, Cmd::TextContrast));
             ui.end_row();
             ui.label(tr("Tablet mode"));
             let mut tablet = self.shell.tablet();

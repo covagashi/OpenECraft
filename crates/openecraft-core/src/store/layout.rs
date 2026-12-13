@@ -519,7 +519,7 @@ impl ProjectFolder {
             return Err(tr_fmt!("{} holds its project in project.oecdb, which this version no longer reads. The JSON files from before the conversion are in {}.", dir.display(), PathBuf::from(bak).display()));
         }
         if data.layout > FOLDER_LAYOUT || data.layout == DB_LAYOUT {
-            return Err(tr_fmt!("The project was written by a newer version (file layout {})", data.layout));
+            return Err(crate::error_kind::coded(crate::error_kind::ErrorKind::NeedsUpgrade, tr_fmt!("The project was written by a newer version (file layout {})", data.layout)));
         }
         Ok(ProjectFolder { fs: fs.clone(), manifest_path: manifest.to_path_buf(), manifest: data, cache: CacheFor::opened() })
     }
@@ -1295,7 +1295,7 @@ impl ProjectFolder {
     pub(crate) fn unpack_in(fs: &Fs, bytes: &[u8], dir: &Path) -> Result<(ProjectFolder, Conversion), String> {
         let version = archive::manifest(bytes).map_or(0, |m| m.version);
         if version > archive::ARCHIVE_VERSION {
-            return Err(tr_fmt!("The archive was written by a newer version (archive version {})", version));
+            return Err(crate::error_kind::coded(crate::error_kind::ErrorKind::NeedsUpgrade, tr_fmt!("The archive was written by a newer version (archive version {})", version)));
         }
         let entries = zip::read_zip(bytes)?;
         let (manifest, files) = archive::folder_files(&entries)?.ok_or_else(|| tr("The archive contains no project folder").to_string())?;

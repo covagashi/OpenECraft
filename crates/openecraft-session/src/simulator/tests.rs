@@ -94,7 +94,7 @@ fn the_page_shows_the_state_and_a_changed_project_starts_at_rest_again() {
     let symbol = s.prj.pages[s.page].symbols.iter().find(|x| x.tag.ends_with("-S2")).unwrap().id;
     assert_eq!(sim.device_of(symbol), Some(start));
     assert!(!sim.follow(&s.prj, &s.analysis, &plugins), "nothing changed");
-    s.prj.legacy_mut().info.name = "Changed".into();
+    s.prj.test_edit().info.name = "Changed".into();
     s.commit(true);
     s.refresh(&plugins, false);
     assert!(sim.follow(&s.prj, &s.analysis, &plugins));
@@ -105,7 +105,7 @@ fn the_page_shows_the_state_and_a_changed_project_starts_at_rest_again() {
 fn a_scenario_is_played_from_rest_and_its_end_stays_shown() {
     let (mut s, plugins) = relay();
     let steps = openecraft_core::simulation::scenario::parse("press -S2; wait 0.2; release -S2; wait 0.5; expect -K1 on; expect -P2 works").unwrap();
-    s.prj.legacy_mut().simulation.scenarios.push(Scenario { name: "Start".into(), steps, ..Default::default() });
+    s.prj.test_edit().simulation.scenarios.push(Scenario { name: "Start".into(), steps, ..Default::default() });
     let mut sim = Simulator::default();
     assert!(!sim.play(&s.prj, &s.analysis, &plugins, "Stop"));
     assert!(sim.play(&s.prj, &s.analysis, &plugins, "Start"));
@@ -142,7 +142,7 @@ fn the_states_of_the_devices_are_recorded_at_the_time_they_change() {
 fn probes_follow_voltages_and_currents_and_survive_a_scenario() {
     let (mut s, plugins) = relay();
     let steps = openecraft_core::simulation::scenario::parse("press -S2; wait 0.5; release -S2; wait 0.5").unwrap();
-    s.prj.legacy_mut().simulation.scenarios.push(Scenario { name: "Start".into(), steps, ..Default::default() });
+    s.prj.test_edit().simulation.scenarios.push(Scenario { name: "Start".into(), steps, ..Default::default() });
     let mut sim = Simulator::default();
     let coil = s.prj.pages[s.page].symbols.iter().find(|x| x.tag.ends_with("-K1")).unwrap().id;
     assert_eq!(sim.probe(&s.analysis, coil), None, "not running");
@@ -250,7 +250,7 @@ fn the_points_of_the_plc_are_forced_by_clicks_and_from_the_watch_table() {
 }
 
 #[test]
-fn a_fault_is_put_into_a_device_and_the_trip_of_the_breaker_is_told_once() {
+fn a_fault_is_put_into_a_device_and_the_short_circuit_and_the_trip_of_the_breaker_are_told_once() {
     let (s, plugins) = relay();
     let mut sim = Simulator::default();
     sim.set_fault(0, Some(Fault::Short));
@@ -270,6 +270,10 @@ fn a_fault_is_put_into_a_device_and_the_trip_of_the_breaker_is_told_once() {
     assert_eq!(trips.len(), 1);
     assert!(trips[0].0.ends_with("-F1") && trips[0].2 > 60.0, "{trips:?}");
     assert!(sim.tripped().is_empty(), "told once");
+    // The short circuit is told once too, with the device that makes it.
+    let shorts = sim.shorted();
+    assert!(shorts.len() == 1 && shorts[0].contains("-K1"), "{shorts:?}");
+    assert!(sim.shorted().is_empty(), "told once");
     // The trip is in the timing diagram: the breaker went off.
     let f1 = row(&sim, "-F1").device;
     assert!(sim.recorder().traces.iter().any(|t| t.signal == Signal::State(f1) && t.points.last().is_some_and(|p| p.1 == 0.0)));
@@ -277,7 +281,7 @@ fn a_fault_is_put_into_a_device_and_the_trip_of_the_breaker_is_told_once() {
     assert_eq!(row(&sim, "-K1").fault, None);
     // From rest again nothing has tripped.
     sim.start(&s.prj, &s.analysis, &plugins);
-    assert!(sim.tripped().is_empty() && row(&sim, "-F1").on);
+    assert!(sim.tripped().is_empty() && sim.shorted().is_empty() && row(&sim, "-F1").on);
 }
 
 #[test]

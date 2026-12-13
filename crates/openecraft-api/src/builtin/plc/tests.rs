@@ -132,6 +132,10 @@ fn automationml_is_imported_as_a_typed_step_that_undoes() {
     let after = step(&p, &prj, "import_automationml", json!({ "text": aml }), true, &[]);
     assert_eq!(after.plc.stations.len(), 1);
     let mut s = with_project(prj);
+    let dry = run(&mut s, "import_automationml", json!({ "text": aml, "dry_run": true })).unwrap();
+    assert_eq!((dry["system"].as_str(), dry["whole"].as_bool()), (Some("automationml"), Some(true)), "{dry}");
+    assert!(dry["rows"].as_array().is_some_and(|r| !r.is_empty()));
+    assert!(s.project().unwrap().plc.stations.is_empty(), "a dry run changes nothing");
     let hw = run(&mut s, "import_automationml", json!({ "text": aml })).unwrap();
     assert_eq!((hw["imported"]["stations"].as_u64(), hw["stations"][0]["modules"].as_array().map(Vec::len)), (Some(1), Some(2)));
     assert!(run(&mut s, "import_automationml", json!({ "text": "<x/>" })).is_err());

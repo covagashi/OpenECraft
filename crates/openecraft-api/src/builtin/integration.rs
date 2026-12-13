@@ -92,11 +92,75 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         params: &[param("system", Kind::Str, tr_const!("Name of the other system, e.g. eplan")), param("foreign", Kind::Str, tr_const!("ID of the object in the other system"))],
         run: remove_foreign_key,
     },
+    CtxSpec {
+        name: "list_import_schemes",
+        help: tr_const!("Lists the import schemes of the project: how the columns of a file of another system become devices (import_into scheme)"),
+        params: &[],
+        run: |c, _| Ok(json!({ "schemes": c.project().integration.import_schemes })),
+    },
+    CtxSpec {
+        name: "set_import_scheme",
+        help: tr_const!("Adds an import scheme to the project, or replaces the one of its name: the columns of the device tag, the ID and the fields, each with a conversion, and what happens to a device of the system the file no longer names"),
+        params: &[param(
+            "scheme",
+            Kind::Object,
+            tr_const!("The scheme as JSON: name, system, key and id (each column and convert), fields (each field description or part, column and convert), missing (leave, mark or delete); conversion steps separated by |: trim, upper, lower, prefix:text, suffix:text, strip:text, replace:old=new"),
+        )],
+        run: set_import_scheme,
+    },
+    CtxSpec {
+        name: "remove_import_scheme",
+        help: tr_const!("Removes an import scheme from the project"),
+        params: &[param("name", Kind::Str, tr_const!("Name of the import scheme"))],
+        run: |c, a| {
+            let name = a.req("name").to_string();
+            c.edit(|prj| if openecraft_core::interchange::remove_scheme(prj, &name) { Ok(json!({ "removed": name })) } else { Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No import scheme named {}", name))) })
+        },
+    },
+    CtxSpec {
+        name: "list_export_profiles",
+        help: tr_const!("Lists the export profiles of the project: an export with its language, parameters and the characters its target accepts (export profile)"),
+        params: &[],
+        run: |c, _| Ok(json!({ "profiles": c.project().integration.export_profiles })),
+    },
+    CtxSpec {
+        name: "set_export_profile",
+        help: tr_const!("Adds an export profile to the project, or replaces the one of its name"),
+        params: &[param(
+            "profile",
+            Kind::Object,
+            tr_const!("The profile as JSON: name, exporter (list_exports), language, options (parameter names and values as text), charset (extra, replacement, unicode, max_len, no_leading_digit, collapse)"),
+        )],
+        run: set_export_profile,
+    },
+    CtxSpec {
+        name: "remove_export_profile",
+        help: tr_const!("Removes an export profile from the project"),
+        params: &[param("name", Kind::Str, tr_const!("Name of the export profile"))],
+        run: |c, a| {
+            let name = a.req("name").to_string();
+            c.edit(|prj| if openecraft_core::interchange::remove_profile(prj, &name) { Ok(json!({ "removed": name })) } else { Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No export profile named {}", name))) })
+        },
+    },
 ];
+
+fn set_export_profile(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    let value = a.value("profile").cloned().unwrap_or_default();
+    let profile: openecraft_core::model::integration::ExportProfile = serde_json::from_value(value).map_err(|e| tr_fmt!("Parameter {} has the wrong type", format!("profile: {e}")))?;
+    let name = profile.name.trim().to_string();
+    ctx.edit(|prj| openecraft_core::interchange::put_profile(prj, profile).map(|()| json!({ "profile": name, "profiles": prj.integration.export_profiles.len() })))
+}
+
+fn set_import_scheme(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    let value = a.value("scheme").cloned().unwrap_or_default();
+    let scheme: openecraft_core::model::integration::ImportScheme = serde_json::from_value(value).map_err(|e| tr_fmt!("Parameter {} has the wrong type", format!("scheme: {e}")))?;
+    let name = scheme.name.clone();
+    ctx.edit(|prj| openecraft_core::interchange::put_scheme(prj, scheme).map(|()| json!({ "scheme": name, "schemes": prj.integration.import_schemes.len() })))
+}
 
 pub fn connector(a: &Args) -> Result<&'static integration::Connector, String> {
     let id = a.req("connector");
-    integration::connector(id).ok_or_else(|| tr_fmt!("Unknown connector: {}", id))
+    integration::connector(id).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown connector: {}", id)))
 }
 
 pub fn mapping(a: &Args) -> BTreeMap<String, String> {
@@ -113,10 +177,10 @@ fn set_profile(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
             return Ok(json!({ "removed": before - profiles.len() }));
         }
         let id = a.str("connector").ok_or_else(|| tr_fmt!("Missing parameter: {}", "connector"))?;
-        integration::connector(id).ok_or_else(|| tr_fmt!("Unknown connector: {}", id))?;
+        integration::connector(id).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown connector: {}", id)))?;
         let map = mapping(a);
         if let Some(bad) = map.keys().find(|k| integration::Field::from_code(k).is_none()) {
-            return Err(tr_fmt!("Unknown field: {}", bad));
+            return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown field: {}", bad)));
         }
         let p = Profile { name: name.clone(), connector: id.to_string(), mapping: map };
         match profiles.iter_mut().find(|p| p.name == name) {
@@ -157,7 +221,7 @@ fn set_foreign_key(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         return Ok(json!({ "changed": false }));
     }
     if !ctx.project().object_ids().contains(&object) {
-        return Err(tr_fmt!("No object has the id {}", object));
+        return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No object has the id {}", object)));
     }
     let op = |foreign: &str, before, after| TypedOp::ForeignKey { system: system.clone(), foreign: foreign.to_string(), before, after };
     if let Some(old) = &old {
@@ -222,12 +286,20 @@ pub fn import_kicad_board(prj: &mut Project, a: &Args) -> Result<Value, String> 
 }
 
 pub fn import_kicad_symbols(prj: &mut Project, a: &Args) -> Result<Value, String> {
-    let symbols = kicad::sym::import(a.req("symbols"), a.str("library").unwrap_or_default())?;
+    let kicad::sym::Imported { symbols, mut lost, scale } = kicad::sym::read(a.req("symbols"), a.str("library").unwrap_or_default())?;
     let keys: Vec<String> = symbols.iter().map(|u| u.key.clone()).collect();
-    // What the symbol editor would report: a symbol with a problem needs a look there.
-    let problems: Vec<Value> = symbols.iter().map(|u| (u, openecraft_core::symlib::problems(u))).filter(|(_, p)| !p.is_empty()).map(|(u, p)| json!({ "key": u.key, "problems": p })).collect();
+    // What the symbol editor would report: a symbol with a problem needs a look there;
+    // and what the symbol does not keep of the one of KiCad (a dotted line).
+    let problems: Vec<Value> = symbols
+        .iter()
+        .map(|u| (u, [openecraft_core::symlib::problems(u), lost.remove(&u.key).unwrap_or_default()].concat()))
+        .filter(|(_, p)| !p.is_empty())
+        .map(|(u, p)| json!({ "key": u.key, "problems": p }))
+        .collect();
     let (added, replaced) = openecraft_core::symlib::merge(&mut prj.symbols, openecraft_core::symlib::SymbolLibrary { symbols });
-    Ok(json!({ "added": added, "replaced": replaced, "keys": keys, "problems": problems }))
+    // Millimetres here for a millimetre of the library: pins on KiCad's 1.27 mm grid land on the 4 mm grid.
+    let scale = (f64::from(scale) * 1e4).round() / 1e4;
+    Ok(json!({ "added": added, "replaced": replaced, "keys": keys, "problems": problems, "scale": scale }))
 }
 
 #[cfg(test)]

@@ -8,8 +8,8 @@ use egui::{vec2, Color32, Pos2, RichText, Sense, Shape, Stroke};
 use crate::view_cube::{Action, ViewCube};
 use openecraft_parts::vec3::{cross, dot, norm, quarter_turn, sub, view_from, Orbit};
 use openecraft_parts::{
-    default_connection_points, distinct_values, parse_mesh, parse_svg, natural_cmp, ConnectionPoint, Exit, FnKind, FunctionTemplate, Grouping,
-    Component, Cutout, LinkKind, Mesh3d, Model2d, MountingData, Part, PartFilter, PartLink, PlacedCutout, Prim2d, RestrictedArea, Restriction, Shared, TopGroup, ENCLOSURE_FACES, MOUNTING_KEYS, PRODUCT_GROUPS,
+    default_connection_points, distinct_values, parse_mesh, parse_photometry, parse_svg, natural_cmp, ConnectionPoint, Exit, FnKind, FunctionTemplate, Grouping,
+    Component, Cutout, LinkKind, Mesh3d, Model2d, MountingData, Part, PartFilter, PartLink, Photometry, PlacedCutout, Prim2d, RestrictedArea, Restriction, Shared, TopGroup, ENCLOSURE_FACES, MOUNTING_KEYS, PRODUCT_GROUPS,
 };
 use openecraft_parts::portal::{Attachment, Lifecycle};
 use openecraft_parts::{date_from_unix, productgroups};
@@ -47,6 +47,8 @@ pub enum ModelKind {
     Mesh3d,
     /// 3D model of the mounting plate of an enclosure: the size of its plate.
     MountingPlate,
+    /// Light distribution of a luminaire (LDT, IES).
+    Photometry,
 }
 
 impl FileKind for ModelKind {
@@ -54,6 +56,7 @@ impl FileKind for ModelKind {
         match self {
             ModelKind::Front2d => (tr("2D front view (SVG)"), &["svg"]),
             ModelKind::Mesh3d | ModelKind::MountingPlate => (tr("3D model (STL, OBJ, STEP, IGES, Parasolid, IFC, JT, SolidCraft)"), &["stl", "obj", "step", "stp", "igs", "iges", "x_t", "x_b", "xmt_txt", "xmt_bin", "ifc", "jt", "sc"]),
+            ModelKind::Photometry => (tr("Light distribution (LDT, IES)"), &["ldt", "ies"]),
         }
     }
 }
@@ -903,14 +906,47 @@ fn portal_tab(ui: &mut egui::Ui, part: &mut Part, all_numbers: &[String]) {
 
 /// Files of a part: kind, name and size.
 pub fn attachment_list(ui: &mut egui::Ui, attachments: &[Attachment]) {
-    egui::Grid::new(ui.next_auto_id()).num_columns(3).striped(true).show(ui, |ui| {
+    // A bounded column: a long file name is shortened instead of widening the window.
+    let names = (ui.available_width() * 0.6).max(80.0);
+    egui::Grid::new(ui.next_auto_id()).num_columns(3).striped(true).max_col_width(names).show(ui, |ui| {
         for a in attachments {
             ui.label(tr(a.kind.title()));
-            ui.label(&a.name);
+            // A shortened name shows the full one on hover (egui's tooltip of elided text).
+            ui.add(egui::Label::new(&a.name).truncate());
             ui.label(RichText::new(size_text(a.size)).weak());
             ui.end_row();
         }
     });
+}
+
+/// A row of a file or similar: `lead` (kind and name) takes the width the `buttons` at
+/// the right leave, its texts shortened, so that a long name neither widens the window
+/// nor runs under a button. The widgets are made left to right, as shown, so that Tab
+/// and screen readers meet them in that order; the width of the buttons is that of the
+/// last frame (kept by `id_salt`, unique among the rows: a file's id is the hash of its
+/// content, the same file can be attached twice), a frame that measures it first is
+/// discarded.
+pub fn row_with_buttons<R>(ui: &mut egui::Ui, id_salt: impl std::hash::Hash + std::fmt::Debug, lead: impl FnOnce(&mut egui::Ui), buttons: impl FnOnce(&mut egui::Ui) -> R) -> R {
+    let id = ui.make_persistent_id(("buttons_width", id_salt));
+    ui.horizontal(|ui| {
+        let known: Option<f32> = ui.data(|d| d.get_temp(id));
+        let gap = ui.spacing().item_spacing.x;
+        let width = known.map_or(0.0, |w| (ui.available_width() - w - gap).max(0.0));
+        let height = ui.spacing().interact_size.y;
+        ui.allocate_ui_with_layout(vec2(width, height), egui::Layout::left_to_right(egui::Align::Center), |ui| {
+            ui.set_min_width(width);
+            ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Truncate);
+            lead(ui);
+        });
+        let r = ui.horizontal(buttons);
+        let measured = r.response.rect.width();
+        if known.is_none_or(|w| (w - measured).abs() > 0.5) {
+            ui.data_mut(|d| d.insert_temp(id, measured));
+            ui.ctx().request_discard("width of the buttons of a row");
+        }
+        r.inner
+    })
+    .inner
 }
 
 /// File size as "12 kB" / "3.4 MB".
@@ -1147,6 +1183,35 @@ fn graphics_tab(ui: &mut egui::Ui, part: &mut Part, model_scale: &mut f32, front
             }
         }
     }
+    ui.separator();
+    ui.label(RichText::new(tr("Light distribution")).strong());
+    ui.horizontal(|ui| {
+        match &part.photometry {
+            Some(p) => photometry_preview(ui, p, vec2(180.0, 160.0)),
+            None => {
+                ui.allocate_space(vec2(180.0, 40.0));
+            }
+        }
+        ui.vertical(|ui| {
+            match &part.photometry {
+                Some(p) => {
+                    if !p.name.is_empty() {
+                        ui.label(p.name.as_str());
+                    }
+                    ui.label(tr_fmt!("{} lm, up to {} cd, {} planes × {} angles", format!("{:.0}", p.flux()), format!("{:.0}", p.max_intensity()), p.c.len(), p.gamma.len()));
+                }
+                None => {
+                    ui.weak(tr("none – a luminaire is calculated from its luminous flux, shining evenly downwards"));
+                }
+            }
+            if ui.button(tr("Import LDT / IES…")).on_hover_text(tr("The file of the manufacturer with the light a luminaire sends in every direction; the lighting calculation uses it")).clicked() {
+                request = Some(ModelKind::Photometry);
+            }
+            if part.photometry.is_some() && icons::text_button(ui, Icon::Delete, tr("Remove")).clicked() {
+                part.photometry = None;
+            }
+        });
+    });
     if openecraft_parts::is_enclosure_body(part) {
         ui.separator();
         ui.label(RichText::new(tr("Mounting plate")).strong());
@@ -1169,11 +1234,13 @@ pub fn apply_model(part: &mut Part, kind: ModelKind, name: &str, bytes: &[u8]) -
     Ok(assign_model(part, name, read_model(kind, name, bytes)?))
 }
 
-/// A model read from a file: a 2D front view, a 3D model or that of a mounting plate.
+/// A model read from a file: a 2D front view, a 3D model, that of a mounting plate or
+/// a light distribution.
 pub enum Model {
     Front2d(Model2d),
     Mesh3d(Mesh3d),
     MountingPlate(Mesh3d),
+    Photometry(Photometry),
 }
 
 /// Parses the model file `name` (STEP, IGES and Parasolid files are tessellated, which
@@ -1183,6 +1250,7 @@ pub fn read_model(kind: ModelKind, name: &str, bytes: &[u8]) -> Result<Model, St
         ModelKind::Front2d => Ok(Model::Front2d(parse_svg(&String::from_utf8_lossy(bytes))?)),
         ModelKind::Mesh3d => Ok(Model::Mesh3d(parse_model_3d(short_name(name), bytes)?)),
         ModelKind::MountingPlate => Ok(Model::MountingPlate(parse_model_3d(short_name(name), bytes)?)),
+        ModelKind::Photometry => Ok(Model::Photometry(parse_photometry(short_name(name), bytes)?)),
     }
 }
 
@@ -1214,6 +1282,11 @@ pub fn assign_model(part: &mut Part, name: &str, model: Model) -> String {
                 Some([w, h]) => tr_fmt!("{}: mounting plate of {} × {} mm for {}", file, w, h, number),
                 None => tr_fmt!("{}: the model ({} × {} × {} mm) does not fit into {} as its mounting plate", file, format!("{:.1}", s[0]), format!("{:.1}", s[1]), format!("{:.1}", s[2]), number),
             }
+        }
+        Model::Photometry(p) => {
+            let msg = tr_fmt!("{}: light distribution with {} lm assigned to {}", file, format!("{:.0}", p.flux()), number);
+            part.photometry = Some(p.into());
+            msg
         }
     }
 }
@@ -1628,47 +1701,71 @@ pub fn links_list(ui: &mut egui::Ui, links: &[PartLink]) {
     }
 }
 
-/// Read only summary of a part.
+/// Read only summary of a part, top down whatever the layout of `ui` (in a row, its
+/// texts would not wrap and widen the window).
 pub fn part_summary(ui: &mut egui::Ui, p: &Part) {
-    ui.label(RichText::new(&p.number).monospace().strong());
-    ui.label(&p.description);
-    part_picture(ui, p, 200.0);
-    egui::Grid::new("sum").num_columns(2).show(ui, |ui| {
-        for (k, v) in [
-            (tr("Manufacturer"), p.manufacturer.clone()),
-            (tr("Type number"), p.type_number.clone()),
-            (tr("Order number"), p.order_number.clone()),
-            (tr("Product group"), format!("{} / {}", crate::portal::group_text(&p.group), crate::portal::group_text(&p.subgroup))),
-            (tr("Voltage / current"), format!("{} {}", p.voltage, p.current)),
-            (tr("Price"), if p.price > 0.0 { format!("{} {} / {} {}", openecraft_i18n::decimal(p.price.into(), 2), p.currency, p.price_unit, quantity_unit(&p.quantity_unit)) } else { String::new() }),
-            (tr("Dimensions"), if p.width > 0.0 || p.height > 0.0 || p.depth > 0.0 { tr_fmt!("{} × {} × {} mm", p.width, p.height, p.depth) } else { String::new() }),
-            (tr("Functions"), p.template_summary()),
-            (tr("Accessories"), p.accessories.join(", ")),
-            (tr("Fits"), p.fits.join(", ")),
-            (tr("Lifecycle"), if p.lifecycle.is_active() { String::new() } else { tr(p.lifecycle.title()).to_string() }),
-            (tr("Successor"), p.successor.clone()),
-            (tr("Wall mounting"), if p.wall_mountable() { tr("yes").to_string() } else { String::new() }),
-            (tr("Floor mounting"), if p.floor_standing() { tr("yes").to_string() } else { String::new() }),
-            (tr("Mounting"), p.mounting.clone()),
-            (tr("Mounting holes"), p.data_value("Mounting holes").unwrap_or_default()),
-            (tr("Cutout"), p.data_value("Cutout").unwrap_or_default()),
-            (tr("Door cutout"), p.data_value("Door cutout").unwrap_or_default()),
-            (tr("Front cutout"), p.data_value("Front cutout").unwrap_or_default()),
-            (tr("Clearances"), clearance_summary(&p.mounting_data)),
-            (tr("Wire connection"), wire_summary(p)),
-        ] {
-            if !v.trim().is_empty() && v.trim() != "/" {
-                ui.label(RichText::new(k).weak());
-                ui.label(v);
-                ui.end_row();
+    ui.vertical(|ui| {
+        ui.label(RichText::new(&p.number).monospace().strong());
+        ui.label(&p.description);
+        part_picture(ui, p, 200.0);
+        egui::Grid::new("sum").num_columns(2).show(ui, |ui| {
+            for (k, v) in [
+                (tr("Manufacturer"), p.manufacturer.clone()),
+                (tr("Type number"), p.type_number.clone()),
+                (tr("Order number"), p.order_number.clone()),
+                (tr("Product group"), format!("{} / {}", crate::portal::group_text(&p.group), crate::portal::group_text(&p.subgroup))),
+                (tr("Voltage / current"), format!("{} {}", p.voltage, p.current)),
+                (tr("Price"), if p.price > 0.0 { format!("{} {} / {} {}", openecraft_i18n::decimal(p.price.into(), 2), p.currency, p.price_unit, quantity_unit(&p.quantity_unit)) } else { String::new() }),
+                (tr("Dimensions"), if p.width > 0.0 || p.height > 0.0 || p.depth > 0.0 { tr_fmt!("{} × {} × {} mm", p.width, p.height, p.depth) } else { String::new() }),
+                (tr("Functions"), p.template_summary()),
+                (tr("Accessories"), p.accessories.join(", ")),
+                (tr("Fits"), p.fits.join(", ")),
+                (tr("Lifecycle"), if p.lifecycle.is_active() { String::new() } else { tr(p.lifecycle.title()).to_string() }),
+                (tr("Successor"), p.successor.clone()),
+                (tr("Wall mounting"), if p.wall_mountable() { tr("yes").to_string() } else { String::new() }),
+                (tr("Floor mounting"), if p.floor_standing() { tr("yes").to_string() } else { String::new() }),
+                (tr("Mounting"), p.mounting.clone()),
+                (tr("Mounting holes"), p.data_value("Mounting holes").unwrap_or_default()),
+                (tr("Cutout"), p.data_value("Cutout").unwrap_or_default()),
+                (tr("Door cutout"), p.data_value("Door cutout").unwrap_or_default()),
+                (tr("Front cutout"), p.data_value("Front cutout").unwrap_or_default()),
+                (tr("Clearances"), clearance_summary(&p.mounting_data)),
+                (tr("Wire connection"), wire_summary(p)),
+            ] {
+                if !v.trim().is_empty() && v.trim() != "/" {
+                    ui.label(RichText::new(k).weak());
+                    // A grid lays text out on one line: long values widened the window (#774).
+                    ui.add(egui::Label::new(v).wrap());
+                    ui.end_row();
+                }
             }
+        });
+        let links = p.all_links();
+        if links.iter().any(PartLink::is_web) {
+            ui.add_space(4.0);
+            ui.strong(tr("Links"));
+            links_list(ui, &links);
         }
     });
-    let links = p.all_links();
-    if links.iter().any(PartLink::is_web) {
-        ui.add_space(4.0);
-        ui.strong(tr("Links"));
-        links_list(ui, &links);
+}
+
+/// Polar diagram of a light distribution: the light in the plane C0-C180 (strong line)
+/// and in the plane C90-C270 (thin line) around the luminaire, straight down at the
+/// bottom, the largest intensity on the outer circle.
+pub fn photometry_preview(ui: &mut egui::Ui, p: &Photometry, size: egui::Vec2) {
+    let (resp, painter) = ui.allocate_painter(size, Sense::hover());
+    let visuals = ui.visuals();
+    painter.rect_filled(resp.rect, 4.0, visuals.extreme_bg_color);
+    let centre = resp.rect.center();
+    let radius = size.x.min(size.y) / 2.0 - 8.0;
+    let grid = Stroke::new(1.0, visuals.weak_text_color().gamma_multiply(0.5));
+    painter.circle_stroke(centre, radius, grid);
+    painter.circle_stroke(centre, radius / 2.0, grid);
+    painter.line_segment([centre - vec2(radius, 0.0), centre + vec2(radius, 0.0)], grid);
+    painter.line_segment([centre - vec2(0.0, radius), centre + vec2(0.0, radius)], grid);
+    for (c, stroke) in [(90.0, Stroke::new(1.0, visuals.text_color())), (0.0, Stroke::new(2.0, visuals.strong_text_color()))] {
+        let outline: Vec<Pos2> = p.polar(c).into_iter().map(|q| centre + vec2(q[0], q[1]) * radius).collect();
+        painter.add(Shape::closed_line(outline, stroke));
     }
 }
 

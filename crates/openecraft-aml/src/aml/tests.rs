@@ -142,3 +142,56 @@ fn function_texts_of_a_macro_card_survive_automationml() {
     assert_eq!(prj.pages[0].symbols[0].function_text, "Temperature");
     assert_eq!(prj.pages[0].symbols[1].function_text, "Pressure");
 }
+
+#[test]
+fn an_import_is_proposed_first_and_finds_renamed_cards_by_their_id() {
+    let prj = configured();
+    let text = export(&prj, &Netlist::build(&prj, true));
+    let mut copy = demo_project();
+    let p = propose(&copy, &text).unwrap();
+    assert!(p.whole && p.system == SYSTEM);
+    let keys = |k: Kind| p.rows.iter().filter(|r| r.kind == k).map(|r| (r.key.as_str(), r.action)).collect::<Vec<_>>();
+    assert_eq!(keys(Kind::PlcStation), [("CPU", Action::Add), ("ET1", Action::Add)]);
+    assert_eq!(keys(Kind::PlcModule), [("-A1", Action::Add), ("-A2", Action::Add)]);
+    assert!(p.rows.iter().filter(|r| r.kind == Kind::PlcModule).all(|r| r.records_key && !r.foreign.is_empty()), "{p:?}");
+    assert!(copy.plc.stations.is_empty() && copy.plc_cards.is_empty(), "a proposal changes nothing");
+
+    import(&mut copy, &text).unwrap();
+    let a1 = copy.device_id("-A1").unwrap();
+    assert!(copy.foreign_keys.foreign(SYSTEM, a1).is_some(), "the card remembers its element");
+    assert!(propose(&copy, &text).unwrap().rows.iter().all(|r| r.action == Action::Unchanged || r.kind != Kind::PlcModule), "nothing new the second time");
+
+    // Renamed here: the next import finds the card by its ID instead of adding -A1 again.
+    openecraft_core::ops::rename_device(&mut copy, "-A1", "-A9");
+    copy.sync_device_ids();
+    let res = import(&mut copy, &text).unwrap();
+    assert_eq!(res.recognized, 1);
+    assert!(copy.plc_cards.contains_key("-A9") && !copy.plc_cards.contains_key("-A1"));
+}
+
+#[test]
+fn the_own_export_of_a_project_finds_its_renamed_cards_without_stored_keys() {
+    let mut prj = configured();
+    prj.info.id = "0190c5d2-1111-7000-8000-000000000001".into();
+    prj.sync_device_ids();
+    let text = export(&prj, &Netlist::build(&prj, true));
+    let a1 = prj.device_id("-A1").unwrap();
+    assert!(text.contains(&format!("ID=\"{}\" Name=\"-A1\"", prj.guid(a1))), "the card's ID is the GUID of its device");
+    let mut renamed = configured();
+    renamed.info.id = "0190c5d2-1111-7000-8000-000000000002".into();
+    renamed.sync_device_ids();
+    assert_ne!(export(&renamed, &Netlist::build(&renamed, true)), text, "another project, other IDs");
+    // Without an ID the GUIDs would be those of every such project: the name based ones stay.
+    let mut plain = configured();
+    plain.sync_device_ids();
+    let plain_a1 = plain.device_id("-A1").unwrap();
+    assert!(!export(&plain, &Netlist::build(&plain, true)).contains(&plain.guid(plain_a1)));
+
+    openecraft_core::ops::rename_device(&mut prj, "-A1", "-A9");
+    prj.sync_device_ids();
+    let keys = prj.foreign_keys.clone();
+    let res = import(&mut prj, &text).unwrap();
+    assert_eq!(res.recognized, 1);
+    assert!(prj.plc_cards.contains_key("-A9") && !prj.plc_cards.contains_key("-A1"));
+    assert_eq!(prj.foreign_keys, keys, "its own IDs are no keys to store");
+}

@@ -206,3 +206,17 @@ fn svg_curves_are_drawn_with_short_lines() {
     assert_eq!(quadratic.len(), 2 + 2 * CURVE_STEPS);
     assert!(close_2d(quadratic[CURVE_STEPS / 2], [5.0, 5.0]) && close_2d(quadratic[CURVE_STEPS + CURVE_STEPS / 2], [15.0, -5.0]), "{quadratic:?}");
 }
+
+#[test]
+fn painted_builder_keeps_colors_aligned_after_degenerate_and_unpainted_triangles() {
+    let mut b = MeshBuilder::new();
+    let (a, c, d) = ([0., 0., 0.], [1., 0., 0.], [0., 1., 0.]);
+    b.triangle(a, c, d).unwrap();
+    b.painted_triangle(a, c, d, [255, 0, 0]).unwrap();
+    b.painted_triangle(a, a, d, [0, 255, 0]).unwrap();
+    b.triangle(a, c, d).unwrap();
+    b.painted_triangle(a, c, d, [0, 0, 255]).unwrap();
+    let mesh = b.finish().unwrap();
+    assert_eq!(mesh.triangles.len(), 4);
+    assert_eq!(mesh.colors, [UNPAINTED, [255, 0, 0], UNPAINTED, [0, 0, 255]]);
+}

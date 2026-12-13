@@ -5,22 +5,43 @@ use openecraft_core::symbols::{self, PictureSource};
 use openecraft_core::symlib;
 use egui::vec2;
 
-#[test]
-fn a_symbol_made_from_a_picture_is_shown_whole() {
-    let ctx = egui::Context::default();
-    let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
+const BOARD: &str = r#"<svg viewBox="0 0 20 10"><rect x="0" y="0" width="20" height="10" fill="none" stroke="black"/></svg>"#;
+
+/// Loads `BOARD` as a symbol, draws the pane at `width` x `height` and checks the symbol fills most of the canvas.
+fn picture_is_fitted(ctx: &egui::Context, app: &mut App, width: f32, height: f32) {
     // The canvas was zoomed in and panned elsewhere before.
     (app.symed.zoom, app.symed.pan) = (40.0, vec2(300.0, -200.0));
-    let svg = r#"<svg viewBox="0 0 20 10"><rect x="0" y="0" width="20" height="10" fill="none" stroke="black"/></svg>"#;
-    app.symbol_image_loaded(&ctx, "board.svg", svg.as_bytes());
+    app.symbol_image_loaded(ctx, "board.svg", BOARD.as_bytes());
+    ctx.run_ui(screen(width, height), |ui| app.symbol_editor_pane(ui)).drop_without_applying_deltas();
     let se = &app.symed;
     let u = app.session.prj.symbols.iter().find(|u| se.sel.as_ref() == Some(&u.key)).expect("selected");
     let b = symbols::bounds_of(&u.prims, u.pins.iter().map(|pin| pin.pos));
+    let view = se.view.size();
     for q in [b.min, b.max] {
-        let s = CANVAS / 2.0 + se.pan + vec2(q.x, q.y) * se.zoom;
-        assert!((0.0..=CANVAS.x).contains(&s.x) && (0.0..=CANVAS.y).contains(&s.y), "{q:?} at {s:?}");
+        let s = view / 2.0 + se.pan + vec2(q.x, q.y) * se.zoom;
+        assert!((0.0..=view.x).contains(&s.x) && (0.0..=view.y).contains(&s.y), "{q:?} at {s:?} in {view:?}");
     }
-    assert!((b.max.x - b.min.x) * se.zoom > CANVAS.x / 2.0);
+    let (w, h) = ((b.max.x - b.min.x) * se.zoom, (b.max.y - b.min.y) * se.zoom);
+    assert!(w > view.x / 2.0 || h > view.y / 2.0, "{w}x{h} in {view:?}");
+}
+
+#[test]
+fn a_symbol_made_from_a_picture_is_shown_whole() {
+    let (ctx, mut app) = app_with_symbols();
+    picture_is_fitted(&ctx, &mut app, 1400.0, 1000.0);
+}
+
+#[test]
+fn the_first_symbol_of_a_project_is_fitted_to_the_canvas_drawn_after_it() {
+    let ctx = egui::Context::default();
+    let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
+    let mut prj = openecraft_core::sample::demo_project();
+    prj.symbols.clear();
+    app.replace_project(prj, None);
+    app.session.commit(true);
+    // No canvas was drawn yet: it is the large one of the window that counts, not the default.
+    picture_is_fitted(&ctx, &mut app, 1800.0, 1200.0);
+    assert!(app.symed.view.size().x > CANVAS.x * 2.0);
 }
 
 fn app_with_symbols() -> (egui::Context, App) {
@@ -155,4 +176,102 @@ fn a_stale_target_is_refused_and_changes_nothing() {
         assert_eq!(app.messages.len(), told + 1, "an error is told");
         assert_eq!((app.session.prj.clone(), app.session.history.rev), (prj, rev));
     }
+}
+
+fn screen(width: f32, height: f32) -> egui::RawInput {
+    egui::RawInput { time: Some(0.0), screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(width, height))), ..Default::default() }
+}
+
+fn canvas_after_frame(width: f32, height: f32) -> egui::Rect {
+    let (ctx, mut app) = app_with_symbols();
+    ctx.run_ui(screen(width, height), |ui| app.symbol_editor_pane(ui)).drop_without_applying_deltas();
+    app.symed.view
+}
+
+#[test]
+fn the_canvas_grows_with_the_window() {
+    let (small, large) = (canvas_after_frame(900.0, 600.0).size(), canvas_after_frame(1800.0, 1200.0).size());
+    assert!(large.x > small.x + 500.0 && large.y > small.y + 300.0, "{small:?} -> {large:?}");
+    assert!(large.x > CANVAS.x && large.y > CANVAS.y);
+}
+
+#[test]
+fn the_canvas_leaves_the_properties_alone_in_a_narrow_pane() {
+    for width in [400.0, 435.0, 550.0, 700.0] {
+        let (ctx, mut app) = app_with_symbols();
+        ctx.run_ui(screen(width, 700.0), |ui| app.symbol_editor_pane(ui)).drop_without_applying_deltas();
+        let se = &app.symed;
+        assert!(se.list.max.x <= se.props.min.x + 0.5, "{width}: list {:?} over properties {:?}", se.list, se.props);
+        assert!(se.view.max.x <= se.props.min.x + 0.5, "{width}: canvas {:?} over properties {:?}", se.view, se.props);
+        assert!(se.view.width() > 20.0 || width < 500.0, "{width}: canvas {:?}", se.view);
+    }
+}
+
+#[test]
+fn a_floating_window_does_not_grow_by_itself() {
+    let (ctx, mut app) = app_with_symbols();
+    let mut sizes = Vec::new();
+    for i in 0..6 {
+        let mut input = screen(1400.0, 1000.0);
+        input.time = Some(f64::from(i) * 0.1);
+        let mut size = egui::Vec2::ZERO;
+        ctx.run_ui(input, |ui| {
+            let r = egui::Window::new("symbols").default_size([960.0, 640.0]).max_size([1300.0, 900.0]).show(ui.ctx(), |ui| app.symbol_editor_pane(ui));
+            size = r.map(|r| r.response.rect.size()).unwrap_or_default();
+        })
+        .drop_without_applying_deltas();
+        sizes.push(size);
+    }
+    assert!(sizes.windows(2).all(|w| (w[1] - w[0]).abs().max_elem() < 1.0), "{sizes:?}");
+}
+
+#[test]
+fn an_edit_in_the_symbol_stays_open_and_is_one_step_when_the_gesture_ends() {
+    let (ctx, mut app) = app_with_symbols();
+    let (before, rev) = (app.session.prj.clone(), app.session.history.rev);
+    // Two frames of typing the name: one open edit.
+    for name in ["M", "Motor"] {
+        let mut u = app.session.prj.symbols[0].clone();
+        u.name = name.into();
+        open_symbol(&mut app.session, 0, u).unwrap();
+        frame(&mut app, &ctx);
+    }
+    assert!(app.session.has_open_ops());
+    assert_eq!(app.session.history.rev, rev, "nothing committed while typing");
+    assert!(app.session.commit(true));
+    assert_eq!(app.session.history.rev, rev + 1);
+    let after = app.session.prj.clone();
+    assert_eq!(after.symbols[0].name, "Motor");
+    app.session.undo();
+    assert_eq!(app.session.prj, before);
+    app.session.redo();
+    assert_eq!(app.session.prj, after);
+}
+
+#[test]
+fn an_edit_of_a_symbol_no_longer_there_is_refused_and_changes_nothing() {
+    let (_, mut app) = app_with_symbols();
+    let before = app.session.prj.clone();
+    let mut u = app.session.prj.symbols[0].clone();
+    u.key = "gone".into();
+    assert!(open_symbol(&mut app.session, 0, u).is_err());
+    let first = app.session.prj.symbols[0].clone();
+    assert!(open_symbol(&mut app.session, 7, first).is_err());
+    assert!(!app.session.has_open_ops());
+    assert_eq!(app.session.prj, before);
+}
+
+#[test]
+fn a_symbol_with_a_measure_that_is_not_a_number_is_drawn_without_writing() {
+    let (ctx, mut app) = app_with_symbols();
+    let mut prj = openecraft_core::model::Project::clone(&app.session.prj);
+    prj.symbols[0].prims.push(Prim::Line { a: p(f32::NAN, 0.0), b: p(1.0, 1.0), dashed: false });
+    app.replace_project(prj, None);
+    app.session.commit(true);
+    app.symed.sel = Some(app.session.prj.symbols[0].key.clone());
+    let (writes, rev) = (app.session.prj.writes(), app.session.history.rev);
+    frame(&mut app, &ctx);
+    frame(&mut app, &ctx);
+    assert!(!app.session.has_open_ops());
+    assert_eq!((app.session.prj.writes(), app.session.history.rev), (writes, rev));
 }

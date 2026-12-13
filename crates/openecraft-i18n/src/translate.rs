@@ -271,6 +271,12 @@ pub fn translate(en: &'static str, lang: Lang) -> &'static str {
     }
 }
 
+/// The English text of the catalog that is `en`, as the program has it: a text that came
+/// as data (from a worker, a file) is a catalog text again, which [`tr`] takes.
+pub fn catalog_key(en: &str) -> Option<&'static str> {
+    table().get_key_value(en).map(|(key, _)| *key)
+}
+
 /// The translation of an English text that is not a literal of the program (read from
 /// a file, for example), if the catalog of `lang` has it.
 pub fn translation(en: &str, lang: Lang) -> Option<&'static str> {
@@ -330,7 +336,9 @@ macro_rules! tr_const {
     };
 }
 
-fn fill(text: &str, args: &[&dyn Display]) -> String {
+/// `text` with its placeholders filled as [`tr_args`] fills a translation: for a text that
+/// is not in the catalog.
+pub fn fill(text: &str, args: &[&dyn Display]) -> String {
     let mut out = String::with_capacity(text.len() + 16);
     let mut next = 0;
     let mut rest = text;

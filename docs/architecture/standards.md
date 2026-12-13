@@ -166,6 +166,7 @@ Public descriptions only; the exact content of each is **not confirmed**.
 | GB (China) | National standards that adopt the IEC graphics, with letter codes of their own | National device letters; drawing frame | [E-05-110](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/05-symbols.md), [E-01-072](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/01-project.md) |
 | GOST / ESKD (Russia, CIS) | National standards and the unified system of design documentation | Device letters, drawing frames and proportions (ESKD proportions are not drawn) | [E-01-072](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/01-project.md) (GOST sample project) |
 | JIS (Japan) | Japanese industrial standards that adopt the IEC graphics; older symbols remain in use | Device letters; older symbols | [E-05-004](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/05-symbols.md) |
+| CH (Switzerland) | Low-voltage installations (SN 411000) and the Swiss plug and socket system (SN 441011) | Terminals drawn with a square outline (symbol set `ch`), which item of a standard defines it: not confirmed; socket outlets of types 13, 23, 15 and 25 as generic parts with the ratings of the public ESTI information sheet on SN 441011; no meter cabinets of Swiss rules | – |
 
 ### What exists in the code on this branch
 
@@ -176,7 +177,7 @@ Public descriptions only; the exact content of each is **not confirmed**.
   example `=`, `location`, `document`); `crates/openecraft-core/src/page_tree.rs` builds the tree and sorts pages from
   it, the command `set_page_tree` in `crates/openecraft-api/src/builtin/structure.rs` sets it, and PDF bookmarks follow
   it (`pdf.rs`).
-- **Symbol sets.** `crates/openecraft-model/src/symbols.rs` holds IEC, NFPA, GB / GOST / JIS, fluid power, P&ID and
+- **Symbol sets.** `crates/openecraft-model/src/symbols.rs` holds IEC, NFPA, GB / GOST / JIS / CH, fluid power, P&ID and
   single-line sets as built-in libraries. The ordered list of standards and its resolving, described above, is built
   for plot frames, 3D macros, page templates and the plot style table (`crates/openecraft-model/src/model/standards.rs`);
   the symbol sets are not yet items of standards.

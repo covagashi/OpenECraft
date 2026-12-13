@@ -18,9 +18,9 @@ fn tabs_and_groups_have_unique_keys_and_tips() {
 }
 
 #[test]
-fn context_tabs_are_the_layout_space_the_wiring_and_the_simulation() {
+fn context_tabs_are_the_layout_space_the_wiring_the_simulation_and_the_lighting() {
     let ctx: Vec<TabId> = TABS.iter().filter(|t| t.context).map(|t| t.id).collect();
-    assert_eq!(ctx, vec![TabId::LayoutSpace, TabId::Wiring, TabId::Simulation]);
+    assert_eq!(ctx, vec![TabId::LayoutSpace, TabId::Wiring, TabId::Simulation, TabId::Lighting]);
 }
 
 #[test]
@@ -118,6 +118,8 @@ fn a_command_has_one_place_in_the_ribbon() {
         assert!(places(c).contains(&"view/zoom".to_string()), "{c:?}");
     }
     assert!(places(Cmd::DevicesPane).contains(&"devices/navigators".to_string()));
+    // The status bar and the Messages pane offer it after a cancelled check too (1.6).
+    assert!(places(Cmd::CheckAgain).contains(&"project_data/check".to_string()));
 }
 
 #[test]
@@ -145,8 +147,8 @@ fn arrow_keys_reach_every_tab_and_wrap() {
     assert_eq!(step_tab(&[], TabId::Home, 1), None);
 }
 
-/// The key tips of the View tab before View back and View forward came, in tab order
-/// (English titles).
+/// The key tips of the View tab before View back, View forward and Text contrast came, in
+/// tab order (English titles).
 const VIEW_TIPS: &str = "FZOMPNECSDARGITVBWHJXUKLQY1234567890000000000000000";
 
 #[test]
@@ -157,7 +159,48 @@ fn view_back_and_forward_leave_the_key_tips_of_the_view_tab_as_they_were() {
     assert_eq!(last.items.iter().map(|i| i.cmd()).collect::<Vec<_>>(), [Cmd::ViewBack, Cmd::ViewForward]);
     let titles: Vec<String> = view.groups.iter().flat_map(|g| g.items.iter().map(|i| commands::def(i.cmd()).title.to_string())).collect();
     let tips: String = key_tips(&titles, &[]).into_iter().collect();
-    assert_eq!(tips.len(), VIEW_TIPS.len() + 2);
+    assert_eq!(tips.len(), VIEW_TIPS.len() + 3);
     assert_eq!(&tips[..VIEW_TIPS.len()], VIEW_TIPS);
-    assert_eq!(&tips[VIEW_TIPS.len()..], "00", "no letter or digit is left for them");
+    assert_eq!(&tips[VIEW_TIPS.len()..], "000", "no letter or digit is left for them");
+}
+
+#[test]
+fn own_groups_keep_commands_stored_under_a_former_id() {
+    let c = Custom::from_json(r#"{"groups":[{"tab":"view","title":"Mine","commands":["saved_workspaces","save_workspace","gone"]}]}"#).unwrap();
+    assert_eq!(c.groups[0].commands, ["workspace_open", "workspace_save"]);
+    let (_, _, cmds) = c.groups_of(tab(TabId::View)).remove(0);
+    assert_eq!(cmds, [Cmd::SavedWorkspaces, Cmd::SaveWorkspace]);
+}
+
+#[test]
+fn every_backstage_entry_has_its_own_access_character_in_every_language() {
+    let entries = backstage_entries();
+    assert!(!entries.contains(&Entry::Separator));
+    for lang in openecraft_i18n::Lang::ALL {
+        let keys = openecraft_i18n::with_lang(lang, backstage_keys);
+        assert_eq!(keys.len(), entries.len(), "{lang:?}");
+        let unique: std::collections::BTreeSet<char> = keys.iter().copied().collect();
+        assert_eq!(unique.len(), keys.len(), "{lang:?}: {keys:?}");
+        // A key reaches them all: letters and digits only.
+        assert!(keys.iter().all(|c| c.is_ascii_uppercase() || c.is_ascii_digit()), "{lang:?}: {keys:?}");
+        assert_eq!(openecraft_i18n::with_lang(lang, backstage_keys), keys, "{lang:?}: the same every time");
+    }
+    let keys = openecraft_i18n::with_lang(openecraft_i18n::Lang::En, backstage_keys);
+    let of = |e: Entry| keys[entries.iter().position(|x| *x == e).unwrap()];
+    assert_eq!(of(Entry::Page(Page::Start)), 'S');
+    assert_eq!(of(Entry::Page(Page::New)), 'N');
+    assert_eq!(of(Entry::Page(Page::Open)), 'O');
+    assert_eq!(of(Entry::Command(Cmd::Save)), 'A', "S is taken by Start");
+}
+
+#[test]
+fn up_and_down_in_the_backstage_skip_disabled_entries_and_go_round() {
+    let enabled = [true, false, true, true, false];
+    assert_eq!(backstage_step(&enabled, 0, 1), Some(2));
+    assert_eq!(backstage_step(&enabled, 2, -1), Some(0));
+    assert_eq!(backstage_step(&enabled, 3, 1), Some(0), "past the last to the first");
+    assert_eq!(backstage_step(&enabled, 0, -1), Some(3), "before the first to the last");
+    assert_eq!(backstage_step(&enabled, 1, 1), Some(2), "from a disabled entry");
+    assert_eq!(backstage_step(&[false, false], 0, 1), None);
+    assert_eq!(backstage_step(&[true], 0, 1), Some(0));
 }
