@@ -792,7 +792,10 @@ impl Session {
         self.journal_steps();
         let Some(base) = &self.stored else { return };
         let state = self.history.state();
-        if !self.dirty() || self.store_failed == Some(state) || self.unconfirmed.is_some_and(|(at, _)| at == state) {
+        // The folder holds the last write, confirmed or not: an undo back to the saved state while an edit
+        // after it waits for the disk is written too.
+        let in_folder = self.unconfirmed.map(|(at, _)| at).or(self.saved);
+        if in_folder == Some(state) || self.store_failed == Some(state) {
             return;
         }
         let fs = self.file_system();
@@ -915,9 +918,10 @@ impl Session {
         self.parts_narrowing.as_ref().map(|(_, _, narrowing)| narrowing.clone())
     }
 
-    /// Changes since the last save (undo back to the saved state leaves none).
+    /// Changes since the last save (undo back to the saved state leaves none), or a write its file
+    /// system has not confirmed yet ([`Session::awaiting_disk`]).
     pub fn dirty(&self) -> bool {
-        self.saved != Some(self.history.state())
+        self.saved != Some(self.history.state()) || self.unconfirmed.is_some()
     }
 
     pub fn mark_saved(&mut self) {

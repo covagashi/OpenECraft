@@ -3234,3 +3234,29 @@ fn a_detached_folder_is_not_written() {
     assert!(s.dirty());
     assert_ne!(name_on(&fs, &manifest), "Changed");
 }
+
+/// An undo back to the saved state while the write of the edit is not confirmed yet: the folder
+/// holds the edit, so the undo is written too, and the project shows as unsaved until the worker
+/// confirmed it.
+#[test]
+fn an_undo_to_the_saved_state_before_the_worker_confirmed_the_edit_is_written() {
+    use openecraft_core::fsys::mirror::MirrorFs;
+    let mirror = std::sync::Arc::new(MirrorFs::new(1));
+    mirror.load(openecraft_core::fsys::FileSystem::id(&*mirror), 0, vec![(std::path::PathBuf::from("/projects"), None)]).unwrap();
+    let fs: openecraft_core::fsys::Fs = mirror.clone();
+    let (mut s, manifest) = folder_on(&fs);
+    let batch = mirror.take();
+    mirror.confirm(batch.mirror, batch.last());
+    let before = name_on(&fs, &manifest);
+    s.prj.test_edit().info.name = "Changed".into();
+    s.commit(true);
+    assert_eq!(name_on(&fs, &manifest), "Changed");
+    s.undo();
+    s.commit(true);
+    assert_eq!(name_on(&fs, &manifest), before, "the undo is written to the folder");
+    assert!(s.dirty() && s.awaiting_disk(), "unsaved until the worker confirmed the undo");
+    let batch = mirror.take();
+    mirror.confirm(batch.mirror, batch.last());
+    assert!(s.poll_disk());
+    assert!(!s.dirty() && !s.awaiting_disk());
+}
