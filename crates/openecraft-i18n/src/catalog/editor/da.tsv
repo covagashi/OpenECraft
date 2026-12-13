@@ -81,6 +81,7 @@ A drag to the side turns the 3D view the other way round	Et træk til siden drej
 A drag up or down tilts the 3D view the other way round	Et træk op eller ned vipper 3D-visningen den anden vej
 A file of the same name in the folder gets a new version (checked out and in), otherwise the file is added	En fil med samme navn i mappen får en ny version (tjekket ud og ind), ellers tilføjes filen
 A folder with one small file per page, device and part instead of one project file, for version control such as git	En mappe med en lille fil pr. side, komponent og artikel i stedet for en projektfil, til versionsstyring som git
+A format that gives true for the objects listed; empty: all of them	Et format, der giver sand for de anførte objekter; tomt: alle
 A frame behind the door that swings out on its hinges: click the cabinet in the 3D view (or the face shown) to put it in, then drag its grips to move it	Ramme bag døren, der svinger ud på sine hængsler: klik på skabet i 3D-visningen (eller på den viste flade) for at sætte den ind, og træk derefter i håndtagene for at flytte den
 A further view of the model beside the others, at the same scale	Endnu en visning af modellen ved siden af de andre, i samme målestok
 A grid size the page keeps as its own; (your grid size): the page uses yours	En gitterstørrelse, som siden beholder som sin egen; (din gitterstørrelse): siden bruger din
@@ -107,12 +108,16 @@ A project folder is a folder of files: the browser cannot open it. Convert it to
 A rectangle where the light is calculated on its own and has to reach values of its own	Et rektangel, hvor lyset beregnes for sig og skal nå sine egne værdier
 A reference point at the origin of the plant	Et referencepunkt i anlæggets origo
 A report block generates the pages of a report, e.g. one terminal diagram per strip, and updates them.	En rapportblok genererer siderne i en rapport, f.eks. ét klemdiagram pr. klemrække, og opdaterer dem.
+A row for	En række for
+A row per element of	En række pr. element i
 A scenario operates devices, lets time pass and says what is expected; the project check plays every scenario.	Et scenarie betjener enheder, lader tiden gå og angiver, hvad der forventes; projektkontrollen afspiller hvert scenarie.
 A schematic page 3.1, 3.2, … after the current page, kept as sub-page when renumbering	En diagramside 3.1, 3.2, … efter den aktuelle side, som bevares som underside ved omnummerering
 A schematic page per planned device with a page macro that is not in the schematic yet (selected segment, otherwise all)	En diagramside pr. planlagt enhed med en sidemakro, der endnu ikke er i diagrammet (valgt segment, ellers alle)
+A set of each object, such as connection_points or device_parts; empty: a row per object	Et sæt af hvert objekt, f.eks. connection_points eller device_parts; tomt: en række pr. objekt
 A sheet that divides the cabinet: click a wall, the roof or the bottom in the 3D view (or the face shown) to put it parallel to it, then drag its grips to move it	Plade, der deler skabet: klik på en væg, taget eller bunden i 3D-visningen (eller på den viste flade) for at placere den parallelt med den, og træk derefter i håndtagene for at flytte den
 A split project (.oecp) is a folder with one small file per page, device, part and embedded file, for version control such as git: File › Save as split project.	Et opdelt projekt (.oecp) er en mappe med en lille fil pr. side, komponent, artikel og indlejret fil, til versionsstyring som git: Filer › Gem som opdelt projekt.
 A split project is a folder of files: the browser cannot open it. Convert it to a project file (.oec) or an archive (.oecz) first.	Et opdelt projekt er en mappe med filer: browseren kan ikke åbne det. Konverter det først til en projektfil (.oec) eller et arkiv (.oecz).
+A step of a plugin that changes the table (list_report_steps); empty: none	Et trin i et plugin, der ændrer tabellen (list_report_steps); tomt: ingen
 A template file to pass on; New › From a template file… starts projects from it	En skabelonfil til videregivelse; Ny › Fra en skabelonfil… starter projekter ud fra den
 A template of this name is replaced.	En skabelon med dette navn erstattes.
 A template sets the page type, plot frame, title block, structure and description of a new page and places its content.	En skabelon angiver sidetype, plotramme, tegningshoved, struktur og beskrivelse for en ny side og placerer dens indhold.
@@ -180,6 +185,7 @@ Affected pages ({})	Berørte sider ({})
 Agent	Agent
 Agents set up with the old token lose access	Agenter, der er sat op med det gamle token, mister adgangen
 Agents that start a program (Claude Desktop)	Agenter, der starter et program (Claude Desktop)
+Aggregate	Aggregat
 Air at devices at most	Luft ved enheder højst
 Air temperature	Lufttemperatur
 Air temperature at the devices	Lufttemperatur ved enhederne
@@ -531,6 +537,7 @@ Closed {} on the project server	{} er lukket på projektserveren
 Closes OpenECraft, installs the downloaded update and starts it again	Lukker OpenECraft, installerer den hentede opdatering og starter det igen
 Closes the project, asking to save unsaved changes, and shows the start page	Lukker projektet, spørger om ikke-gemte ændringer skal gemmes, og viser startsiden
 Cloudflare Access: {}	Cloudflare Access: {}
+Code step	Kodetrin
 Codes of the classes	Klassernes koder
 Codes of the structure management	Strukturstyringens koder
 Collaboration	Samarbejde
@@ -725,6 +732,7 @@ Delete loop	Slet sløjfe
 Delete macro	Slet makro
 Delete node	Slet knude
 Delete page	Slet side
+Delete report definition	Slet rapportdefinition
 Delete request	Slet anmodning
 Delete roof	Slet tag
 Delete roof window	Slet ovenlysvindue
@@ -1046,6 +1054,7 @@ Finish a wire, polyline, polygon or wall	Afslut en leder, polylinje, polygon ell
 Finish or cancel the drawing, then back to selecting	Afslut eller annullér tegningen, derefter tilbage til valg
 Finished changes of a project opened from the project server are saved to it by themselves; input under way is saved once it is finished. Locks are kept. Save (Ctrl+S) still saves at once.	Afsluttede ændringer i et projekt, der er åbnet fra projektserveren, gemmes der af sig selv; igangværende indtastning gemmes, når den er afsluttet. Låse bevares. Gem (Ctrl+S) gemmer stadig med det samme.
 First row	Første række
+First value	Første værdi
 Fit all plastic covers	Monter alle plastafdækninger
 Fit level	Tilpas niveau
 Fit page	Tilpas side
@@ -1177,6 +1186,7 @@ Hardware configuration and PLC tags for TIA Portal and other PLC tools	Hardwarek
 Harness {} cannot be told from another one by its tag: rename it	Ledningsnettet {} kan ikke kendes fra et andet på sin mærkning: omdøb det
 Harness {} has blanks around its tag: remove them	Ledningsnettet {} har mellemrum omkring sin mærkning: fjern dem
 Head (CPU / coupler)	Hoved (CPU / kobler)
+Header	Overskrift
 Header row	Overskriftsrække
 Heat map	Varmekort
 Heated to {} % of what trips it	Opvarmet til {} % af udløsegrænsen
@@ -1415,6 +1425,7 @@ Left / top edge	Venstre / øverste kant
 Left button	Venstre knap
 Left edges	Venstre kanter
 Left leaf	Venstre fløj
+Left out when it is empty in every row	Udelades, når den er tom i hver række
 Legend plates (door devices)	Betegnelsesskilte (dørenheder)
 Length from the node to the device	Længde fra knuden til enheden
 Length inside an enclosure	Længde inde i en kapsling
@@ -1454,6 +1465,7 @@ Linked file	Tilknyttet fil
 Linked to this request	Knyttet til denne anmodning
 Links between buildings	Forbindelser mellem bygninger
 Links solenoid valves with the coil of the same number (-QM3 › -MB3) and copies function texts	Tilknytter magnetventiler til spolen med samme nummer (-QM3 › -MB3) og kopierer funktionstekster
+List of values	Liste med værdier
 List projects	Vis projekter
 Listening on {}	Lytter på {}
 Live	Spændingsførende
@@ -1505,6 +1517,7 @@ Macro…	Makro…
 Main earthing busbar	Hovedjordskinne
 Main part of the device	Enhedens hovedartikel
 Main working window	Hovedarbejdsvindue
+Make reports of your own from formats: the objects, filter, groups, sorts and columns, with a preview	Opret egne rapporter ud fra formater: objekterne, filter, grupper, sorteringer og kolonner, med forhåndsvisning
 Make the selected elements of this project equal to the compared ones	Gør de valgte elementer i dette projekt lig med de sammenlignede
 Maker	Producent
 Makes a year up for the place of the plot of clear, partly cloudy and overcast days: enough to compare rooms, not the weather of the place	Sammensætter et år for grundens sted af klare, delvist skyede og overskyede dage: nok til at sammenligne rum, ikke stedets vejr
@@ -1531,6 +1544,7 @@ Master data	Stamdata
 Max. pressure	Maks. tryk
 Max. width	Maks. bredde
 Maximize	Maksimer
+Maximum	Maksimum
 Maximum fill of a carrier	Maksimal fyldning af en kabelbærer
 Mean: typical operation	Middel: typisk drift
 Measure	Mål
@@ -1553,6 +1567,7 @@ Millimetres of the drawing per millimetre of the page	Millimeter af tegningen pr
 Min. bend radius	Min. bøjningsradius
 Minimize	Minimer
 Minimize the ribbon	Minimér båndet
+Minimum	Minimum
 Mirror	Spejl
 Mirror (selection or symbol being placed)	Spejlvend (markering eller symbol, der placeres)
 Mixed	Blandet
@@ -1668,6 +1683,7 @@ New project from {}	Nyt projekt fra {}
 New project in new window	Nyt projekt i nyt vindue
 New project scheme from the selected one	Nyt projektskema ud fra det valgte
 New project, not saved yet	Nyt projekt, ikke gemt endnu
+New report definition	Ny rapportdefinition
 New report page	Ny rapportside
 New request	Ny anmodning
 New revision	Ny revision
@@ -1824,6 +1840,7 @@ On half of the working plane	På halvdelen af arbejdsplanet
 On startup	Ved start
 On the centre line, straight from the luminaires that shine in emergency operation	På midterlinjen, direkte fra de armaturer, der lyser i nøddrift
 On the roof, joined to the air-termination conductors; move it to its place	På taget, forbundet med fanglederne; flyt den på plads
+One format per line: objects equal in all of them share a row	Ét format pr. linje: objekter, der er ens i alle, deler en række
 One leaf	Én fløj
 One level down	Ét niveau ned
 One level up	Ét niveau op
@@ -1906,6 +1923,7 @@ Open…	Åbn…
 Operate	Betjen
 Operations / year	Koblinger / år
 Option	Indstilling
+Optional	Valgfri
 Options	Indstillinger
 Orbit direction	Rotationsretning
 Orbit the 3D view	Rotér 3D-visningen
@@ -2313,6 +2331,7 @@ Report blocks at {}: {} pages generated; {} kept their pages, their report is no
 Report blocks start new pages for every value of this column	Rapportblokke starter nye sider for hver værdi i denne kolonne
 Report blocks updated: {} pages	Rapportblokke opdateret: {} sider
 Report blocks…	Rapportblokke…
+Report designer	Rapportdesigner
 Report forms	Rapportformularer
 Report name (page heading)	Rapportnavn (sideoverskrift)
 Report with all harness wires	Rapport med alle ledninger i ledningsnettet
@@ -2676,6 +2695,7 @@ Solid	Fuldt optrukket
 Some of your changes were not taken by the project server. Your version stays in the Project server pane, also after discarding.	Nogle af dine ændringer blev ikke overtaget af projektserveren. Din version bliver i ruden Projektserver, også efter kassering.
 Some wires have no length: place their devices in the panel layout or set the field length.	Nogle ledninger har ingen længde: Placer deres enheder i tavlelayoutet, eller angiv feltlængden.
 Someone at a place who looks one way: the glare of the luminaires is rated there, and no longer at assumed seats	En person på et sted, der ser i én retning: armaturernes blænding vurderes der og ikke længere på antagne siddepladser
+Sort	Sortering
 Sort by designation	Sortér efter betegnelse
 Sort order	Sorteringsrækkefølge
 Sort pages by designation	Sortér sider efter betegnelse
@@ -2723,6 +2743,7 @@ Stop the check at once; the results shown stay those of an earlier state until t
 Stopped	Stoppet
 Stopped after {} requests to the model. Send a message to go on.	Stoppet efter {} anmodninger til modellen. Send en besked for at fortsætte.
 Stops the calculation of the lighting; Calculate in the Lighting tab starts it again	Stopper belysningsberegningen; Beregn i fanen Belysning starter den igen
+Stores the definition in the project: a report of its name beside the built-in ones	Gemmer definitionen i projektet: en rapport med dens navn ved siden af de indbyggede
 Stratification (factor c)	Lagdeling (faktor c)
 Strings	Strenge
 Strings of this kind in parallel	Strenge af denne slags parallelt
@@ -2849,6 +2870,7 @@ The change request is gone	Ændringsanmodningen findes ikke mere
 The changes are written in English.	Ændringerne er skrevet på engelsk.
 The check warns about cable ducts filled above this level	Kontrollen advarer om kabelkanaler, der er fyldt over dette niveau
 The checks keep the distances between classes and let classes overlap as set in Layout checks	Kontrollerne overholder afstandene mellem klasser og lader klasser overlappe som angivet i Layoutkontroller
+The column holds device tags	Kolonnen indeholder enhedsmærkninger
 The commands of all plugins by plugin, with a search; the star pins a command to the Plugins tab	Kommandoerne fra alle plugins efter plugin, med søgning; stjernen fastgør en kommando til fanen Plugins
 The comment or markup is no longer in the project	Kommentaren eller markeringen er ikke længere i projektet
 The connection runs from {} to {} now	Forbindelsen går nu fra {} til {}
@@ -3095,6 +3117,7 @@ Too dark	For mørkt
 Top edges	Øverste kanter
 Top left	Øverst til venstre
 Top right	Øverst til højre
+Total row	Sumrække
 Total selectivity	Total selektivitet
 Touch screen	Berøringsskærm
 Transfer project parts to database	Overfør projektartikler til databasen

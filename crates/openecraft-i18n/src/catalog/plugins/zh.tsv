@@ -9,6 +9,7 @@ A mounting plane cannot be parallel to {}	安装平面不能与 {} 平行
 A new formula {} needs its formula	新公式 {} 需要公式内容
 A page named {} already exists	名为 {} 的页已存在
 A page needs a name	页面需要名称
+A report definition named {} exists already	已存在名为 {} 的报表定义
 A segment cannot be moved below itself	规划段不能移动到其自身下方
 A segment needs two different nodes	布线段需要两个不同的节点
 A standard cannot hold {} yet: only {}	标准目前还不能包含 {}：仅限 {}
@@ -792,7 +793,6 @@ No potential definition {}	没有电位定义 {}
 No project function definition {}	项目功能定义 {} 不存在
 No reference drawing {}	没有参考图纸 {}
 No region with id {}	没有 id 为 {} 的区域
-No report definition named {}	没有名为 {} 的报表定义
 No routed item {}	没有已布线的元素 {}
 No routing path or reservation {}	没有布线路径或预留 {}
 No rule for {} and {}	没有 {} 和 {} 的规则

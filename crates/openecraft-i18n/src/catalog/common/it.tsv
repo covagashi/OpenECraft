@@ -447,6 +447,7 @@ No protection {}	Nessuna protezione {}
 No protective measure of its own	Nessuna misura di protezione propria
 No report block named {}	Nessun blocco di report denominato {}
 No report block {}	Nessun blocco di report {}
+No report definition named {}	Nessuna definizione di report con il nome {}
 No room named {}	Nessun locale denominato {}
 No routed wire {} – {}	Nessun conduttore instradato {} – {}
 No rule {}	Nessuna regola {}
@@ -768,6 +769,7 @@ Structure	Struttura
 Subproject name	Nome del sottoprogetto
 Subsystem	Sottosistema
 Successor	Successore
+Sum	Somma
 Summary	Riepilogo
 Supplier	Fornitore
 Supply	Approvvigionamento

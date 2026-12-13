@@ -110,6 +110,8 @@ pub enum ToolPane {
     SymbolEditor,
     Forms,
     ReportBlocks,
+    /// The report designer: report definitions of the project (roadmap 3.20).
+    ReportDesigner,
     Parts,
     DataPortal,
     ProjectServer,
@@ -133,7 +135,7 @@ pub enum ToolPane {
 
 impl ToolPane {
     #[cfg(test)]
-    pub const ALL: [ToolPane; 48] = [
+    pub const ALL: [ToolPane; 49] = [
         ToolPane::Help,
         ToolPane::Reports,
         ToolPane::Tables,
@@ -169,6 +171,7 @@ impl ToolPane {
         ToolPane::SymbolEditor,
         ToolPane::Forms,
         ToolPane::ReportBlocks,
+        ToolPane::ReportDesigner,
         ToolPane::Parts,
         ToolPane::DataPortal,
         ToolPane::ProjectServer,
@@ -613,7 +616,7 @@ pub fn menu_groups() -> Vec<(&'static str, Vec<Pane>)> {
         (tr_const!("Connections"), tools(&[T::Cables, T::Potentials, T::ConnectionClasses, T::Harnesses, T::FieldWiring])),
         (
             tr_const!("Project data"),
-            tools(&[T::Reports, T::ReportBlocks, T::Tables, T::Revisions, T::Compare, T::ImportPreview, T::ChangeRequests, T::Languages, T::Configurator, T::ProjectTemplate, T::Projects]),
+            tools(&[T::Reports, T::ReportBlocks, T::ReportDesigner, T::Tables, T::Revisions, T::Compare, T::ImportPreview, T::ChangeRequests, T::Languages, T::Configurator, T::ProjectTemplate, T::Projects]),
         ),
         (tr_const!("Tools"), tools(&[T::Assistant, T::Electrical, T::Simulation, T::Timing, T::PlcProgram, T::Inspection, T::Process, T::Integration, T::ProjectServer, T::Vault])),
         (tr_const!("Master data"), tools(&[T::SymbolEditor, T::Forms, T::Macros, T::Parts, T::DataPortal, T::PropertyDatabase])),

@@ -9,6 +9,7 @@ A mounting plane cannot be parallel to {}	Un plan de montaj nu poate fi paralel 
 A new formula {} needs its formula	O formulă nouă {} are nevoie de formula sa
 A page named {} already exists	Există deja o pagină cu numele {}
 A page needs a name	O pagină are nevoie de un nume
+A report definition named {} exists already	Există deja o definiție de raport numită {}
 A segment cannot be moved below itself	Un segment nu poate fi mutat sub el însuși
 A segment needs two different nodes	Un segment necesită două noduri diferite
 A standard cannot hold {} yet: only {}	Un standard nu poate conține încă {}: doar {}
@@ -800,7 +801,6 @@ No potential definition {}	Nicio definiție de potențial {}
 No project function definition {}	Nu există definiția de funcție a proiectului {}
 No reference drawing {}	Niciun desen de referință {}
 No region with id {}	Nicio regiune cu id-ul {}
-No report definition named {}	Nicio definiție de raport cu numele {}
 No routed item {}	Niciun element pozat {}
 No routing path or reservation {}	Nicio cale de pozare sau rezervare {}
 No rule for {} and {}	Nicio regulă pentru {} și {}

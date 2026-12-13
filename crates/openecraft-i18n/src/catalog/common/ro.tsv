@@ -447,6 +447,7 @@ No protection {}	Nicio protecție {}
 No protective measure of its own	Fără măsură de protecție proprie
 No report block named {}	Niciun bloc de raport cu numele {}
 No report block {}	Niciun bloc de raport {}
+No report definition named {}	Nicio definiție de raport cu numele {}
 No room named {}	Nicio încăpere cu numele {}
 No routed wire {} – {}	Niciun conductor pozat {} – {}
 No rule {}	Nicio regulă {}
@@ -768,6 +769,7 @@ Structure	Structură
 Subproject name	Nume subproiect
 Subsystem	Subsistem
 Successor	Succesor
+Sum	Sumă
 Summary	Rezumat
 Supplier	Furnizor
 Supply	Alimentare

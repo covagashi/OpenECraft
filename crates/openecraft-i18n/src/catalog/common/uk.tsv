@@ -447,6 +447,7 @@ No protection {}	Немає захисту {}
 No protective measure of its own	Без власного заходу захисту
 No report block named {}	Немає блоку звітів з назвою {}
 No report block {}	Немає блоку звітів {}
+No report definition named {}	Немає визначення звіту з назвою {}
 No room named {}	Немає приміщення з назвою {}
 No routed wire {} – {}	Немає прокладеного проводу {} – {}
 No rule {}	Немає правила {}
@@ -768,6 +769,7 @@ Structure	Структура
 Subproject name	Назва підпроєкту
 Subsystem	Підсистема
 Successor	Наступник
+Sum	Сума
 Summary	Короткий опис
 Supplier	Постачальник
 Supply	Постачання

@@ -137,21 +137,38 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
 /// unknown property is refused before it is kept.
 fn define_report(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     let def: ReportDef = serde_json::from_str(a.req("definition")).map_err(|e| tr_fmt!("Invalid report definition: {}", e))?;
+    check_definition(ctx.project(), &def)?;
+    ctx.edit(|prj| {
+        let name = def.name.clone();
+        store_definition(prj, &name, def.clone())?;
+        Ok(json!({ "name": def.name, "definitions": prj.forms.report_defs.len() }))
+    })
+}
+
+/// Whether `def` may be stored: a snake_case name that no built-in report has, formats that parse.
+pub fn check_definition(prj: &Project, def: &ReportDef) -> Result<(), String> {
     if !crate::is_snake_case(&def.name) {
         return Err(tr_fmt!("The name of a report definition must be snake_case: {}", def.name));
     }
     if openecraft_core::model::ReportId::new(&def.name).builtin().is_some() {
         return Err(tr_fmt!("{} is the name of a built-in report", def.name));
     }
-    openecraft_analysis::report_def::run(ctx.project(), &def)?;
-    ctx.edit(|prj| {
-        let defs = &mut prj.forms.report_defs;
-        match defs.iter_mut().find(|d| d.name == def.name) {
-            Some(d) => *d = def.clone(),
-            None => defs.push(def.clone()),
-        }
-        Ok(json!({ "name": def.name, "definitions": defs.len() }))
-    })
+    openecraft_analysis::report_def::run(prj, def).map(|_| ())
+}
+
+/// Stores a checked definition in the place of the one named `replacing` (`define_report`, the report designer):
+/// that one renamed and changed, else a definition of the same name, else a new one at the end. Another
+/// definition of the new name is refused.
+pub fn store_definition(prj: &mut Project, replacing: &str, def: ReportDef) -> Result<(), String> {
+    let defs = &mut prj.forms.report_defs;
+    if def.name != replacing && defs.iter().any(|d| d.name == def.name) {
+        return Err(tr_fmt!("A report definition named {} exists already", def.name));
+    }
+    match defs.iter().position(|d| d.name == replacing).or_else(|| defs.iter().position(|d| d.name == def.name)) {
+        Some(i) => defs[i] = def,
+        None => defs.push(def),
+    }
+    Ok(())
 }
 
 fn delete_report(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {

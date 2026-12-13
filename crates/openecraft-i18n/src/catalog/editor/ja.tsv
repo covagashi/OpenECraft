@@ -80,6 +80,7 @@ A drag to the side turns the 3D view the other way round	横にドラッグす�
 A drag up or down tilts the 3D view the other way round	上下にドラッグすると 3D ビューが逆向きに傾きます
 A file of the same name in the folder gets a new version (checked out and in), otherwise the file is added	フォルダー内に同名のファイルがある場合は新しいバージョンになり (チェックアウトとチェックイン)、ない場合はファイルが追加されます
 A folder with one small file per page, device and part instead of one project file, for version control such as git	1 つのプロジェクトファイルの代わりに、ページ、機器、部品ごとに小さなファイルを持つフォルダー。git などのバージョン管理用
+A format that gives true for the objects listed; empty: all of them	挙げたオブジェクトに対して真となる書式。空: すべて
 A frame behind the door that swings out on its hinges: click the cabinet in the 3D view (or the face shown) to put it in, then drag its grips to move it	扉の後ろでヒンジを軸に開くフレーム: 3D ビューでキャビネット（または表示中の面）をクリックして取り付け、グリップをドラッグして移動します
 A further view of the model beside the others, at the same scale	他のビューの横に同じ縮尺でモデルのビューをもう一つ追加
 A grid size the page keeps as its own; (your grid size): the page uses yours	ページが独自に保持するグリッドサイズ。（あなたのグリッドサイズ）：ページはあなたのグリッドサイズを使用します
@@ -106,12 +107,16 @@ A project folder is a folder of files: the browser cannot open it. Convert it to
 A rectangle where the light is calculated on its own and has to reach values of its own	光を単独で計算し、独自の値に達する必要がある矩形
 A reference point at the origin of the plant	設備の原点にある基準点
 A report block generates the pages of a report, e.g. one terminal diagram per strip, and updates them.	レポートブロックはレポートのページ (例: 端子台ごとに 1 つの端子図) を生成し、更新します。
+A row for	次のための行
+A row per element of	次の要素ごとに 1 行
 A scenario operates devices, lets time pass and says what is expected; the project check plays every scenario.	シナリオはデバイスを操作し、時間を進め、期待する結果を指定します。プロジェクトチェックはすべてのシナリオを実行します。
 A schematic page 3.1, 3.2, … after the current page, kept as sub-page when renumbering	現在のページの後に作成される回路図ページ 3.1、3.2、…。再番号付け時もサブページとして維持されます
 A schematic page per planned device with a page macro that is not in the schematic yet (selected segment, otherwise all)	ページマクロを持ち、まだ回路図にない計画済みデバイスごとの回路図ページ (選択したセグメント、選択がない場合はすべて)
+A set of each object, such as connection_points or device_parts; empty: a row per object	各オブジェクトの集合（connection_points や device_parts など）。空: オブジェクトごとに 1 行
 A sheet that divides the cabinet: click a wall, the roof or the bottom in the 3D view (or the face shown) to put it parallel to it, then drag its grips to move it	キャビネットを仕切る板: 3D ビューで壁、天板または底板（または表示中の面）をクリックして平行に配置し、グリップをドラッグして移動します
 A split project (.oecp) is a folder with one small file per page, device, part and embedded file, for version control such as git: File › Save as split project.	分割プロジェクト（.oecp）は、ページ、機器、部品、埋め込みファイルごとに小さなファイルを持つフォルダーで、git などのバージョン管理用です: ファイル › 分割プロジェクトとして保存。
 A split project is a folder of files: the browser cannot open it. Convert it to a project file (.oec) or an archive (.oecz) first.	分割プロジェクトはファイルのフォルダーです。ブラウザーでは開けません。先にプロジェクトファイル（.oec）またはアーカイブ（.oecz）に変換してください。
+A step of a plugin that changes the table (list_report_steps); empty: none	表を変更するプラグインのステップ（list_report_steps）。空: なし
 A template file to pass on; New › From a template file… starts projects from it	受け渡し用のテンプレートファイル。「新規 › テンプレートファイルから…」でそこからプロジェクトを開始できます
 A template of this name is replaced.	この名前のテンプレートは置き換えられます。
 A template sets the page type, plot frame, title block, structure and description of a new page and places its content.	テンプレートは、新しいページのページタイプ、図枠、表題欄、構造、説明を設定し、その内容を配置します。
@@ -179,6 +184,7 @@ Affected pages ({})	影響を受けるページ ({})
 Agent	エージェント
 Agents set up with the old token lose access	古いトークンで設定したエージェントはアクセスできなくなります
 Agents that start a program (Claude Desktop)	プログラムを起動するエージェント (Claude Desktop)
+Aggregate	集計
 Air at devices at most	デバイス周囲の最高温度
 Air temperature	空気温度
 Air temperature at the devices	デバイス周囲の空気温度
@@ -525,6 +531,7 @@ Closed / filled	閉じた図形 / 塗りつぶし
 Closed {} on the project server	プロジェクトサーバーで {} を閉じました
 Closes OpenECraft, installs the downloaded update and starts it again	OpenECraft を閉じ、ダウンロードした更新をインストールして再起動します
 Closes the project, asking to save unsaved changes, and shows the start page	プロジェクトを閉じます。未保存の変更があれば保存するか確認し、スタートページを表示します
+Code step	コードステップ
 Codes of the classes	クラスのコード
 Codes of the structure management	構造管理のコード
 Collaboration	共同作業
@@ -715,6 +722,7 @@ Delete loop	ループを削除
 Delete macro	マクロを削除
 Delete node	ノードを削除
 Delete page	ページを削除
+Delete report definition	レポート定義を削除
 Delete request	依頼を削除
 Delete roof	屋根を削除
 Delete roof window	天窓を削除
@@ -1033,6 +1041,7 @@ Finish a wire, polyline, polygon or wall	配線、ポリライン、多角形、
 Finish or cancel the drawing, then back to selecting	描画を終了またはキャンセルし、選択に戻る
 Finished changes of a project opened from the project server are saved to it by themselves; input under way is saved once it is finished. Locks are kept. Save (Ctrl+S) still saves at once.	プロジェクトサーバーから開いたプロジェクトの完了した変更は、自動的にサーバーに保存されます。入力中の内容は完了後に保存されます。ロックは保持されます。保存 (Ctrl+S) は引き続きただちに保存します。
 First row	最初の行
+First value	最初の値
 Fit all plastic covers	すべての樹脂カバーを取り付ける
 Fit level	レベルに合わせる
 Fit page	ページに合わせる
@@ -1162,6 +1171,7 @@ Hardware configuration and PLC tags for TIA Portal and other PLC tools	TIA Porta
 Harness {} cannot be told from another one by its tag: rename it	ハーネス {} はタグでほかのハーネスと区別できません。名前を変更してください
 Harness {} has blanks around its tag: remove them	ハーネス {} のタグの前後に空白があります。削除してください
 Head (CPU / coupler)	ヘッド (CPU / カプラー)
+Header	見出し
 Header row	ヘッダー行
 Heat map	ヒートマップ
 Heated to {} % of what trips it	トリップレベルの {} % まで加熱
@@ -1394,6 +1404,7 @@ Left / top edge	左 / 上の端
 Left button	左ボタン
 Left edges	左端
 Left leaf	左扉
+Left out when it is empty in every row	すべての行で空の場合は省略
 Legend plates (door devices)	銘板 (扉取付機器)
 Length from the node to the device	ノードからデバイスまでの長さ
 Length inside an enclosure	エンクロージャー内の長さ
@@ -1430,6 +1441,7 @@ Linked data	リンクされたデータ
 Linked file	リンクされたファイル
 Linked to this request	この依頼にリンク
 Links solenoid valves with the coil of the same number (-QM3 › -MB3) and copies function texts	電磁弁を同じ番号のコイル (-QM3 › -MB3) とリンクし、機能テキストをコピーします
+List of values	値のリスト
 List projects	プロジェクトを一覧表示
 Listening on {}	{} で待機中
 Live	通電中
@@ -1481,6 +1493,7 @@ Macro…	マクロ…
 Main earthing busbar	主接地ブスバー
 Main part of the device	機器の主部品
 Main working window	メイン作業ウィンドウ
+Make reports of your own from formats: the objects, filter, groups, sorts and columns, with a preview	書式から独自のレポートを作成: オブジェクト、フィルター、グループ、並べ替え、列、プレビュー付き
 Make the selected elements of this project equal to the compared ones	このプロジェクトの選択した要素を比較対象と同じにします
 Maker	メーカー
 Makes a year up for the place of the plot of clear, partly cloudy and overcast days: enough to compare rooms, not the weather of the place	敷地の場所について、晴れ、薄曇り、曇りの日で年を作ります: 部屋の比較には十分ですが、その場所の気象ではありません
@@ -1507,6 +1520,7 @@ Master data	マスターデータ
 Max. pressure	最大圧力
 Max. width	最大幅
 Maximize	最大化
+Maximum	最大
 Maximum fill of a carrier	支持材の最大占有率
 Mean: typical operation	平均：通常運転
 Measure	測定
@@ -1529,6 +1543,7 @@ Millimetres of the drawing per millimetre of the page	ページの 1 ミリメ�
 Min. bend radius	最小曲げ半径
 Minimize	最小化
 Minimize the ribbon	リボンを最小化
+Minimum	最小
 Mirror	反転
 Mirror (selection or symbol being placed)	反転 (選択内容または配置中のシンボル)
 Mixed	混在
@@ -1642,6 +1657,7 @@ New project from {}	{} から新規プロジェクト
 New project in new window	新しいウィンドウで新しいプロジェクト
 New project scheme from the selected one	選択したスキームから新しいプロジェクトスキームを作成
 New project, not saved yet	新しいプロジェクト、未保存
+New report definition	新しいレポート定義
 New report page	新しいレポートページ
 New request	新しい依頼
 New revision	新しいリビジョン
@@ -1795,6 +1811,7 @@ On half of the working plane	作業面の半分で
 On startup	起動時
 On the centre line, straight from the luminaires that shine in emergency operation	中心線上、非常時に点灯する照明器具から直接
 On the roof, joined to the air-termination conductors; move it to its place	屋根の上で受雷導体に接続されます。位置まで移動してください
+One format per line: objects equal in all of them share a row	1 行に 1 つの書式: すべてで等しいオブジェクトは 1 行を共有します
 One leaf	片開き
 One level down	1 レベル下へ
 One level up	1 レベル上へ
@@ -1877,6 +1894,7 @@ Open…	開く…
 Operate	操作
 Operations / year	動作回数 / 年
 Option	オプション
+Optional	任意
 Options	オプション
 Orbit direction	回転方向
 Orbit the 3D view	3D ビューを回転
@@ -2278,6 +2296,7 @@ Report blocks at {}: {} pages generated; {} kept their pages, their report is no
 Report blocks start new pages for every value of this column	レポートブロックは、この列の値ごとに新しいページを開始します
 Report blocks updated: {} pages	レポートブロックを更新しました: {} ページ
 Report blocks…	レポートブロック…
+Report designer	レポートデザイナー
 Report forms	レポートフォーム
 Report name (page heading)	レポート名 (ページ見出し)
 Report with all harness wires	すべてのハーネス電線を含むレポート
@@ -2634,6 +2653,7 @@ Solid	実線
 Some of your changes were not taken by the project server. Your version stays in the Project server pane, also after discarding.	一部の変更はプロジェクトサーバーに取り込まれませんでした。破棄した後も、あなたの版はプロジェクトサーバーのペインに残ります。
 Some wires have no length: place their devices in the panel layout or set the field length.	一部の電線に長さがありません: 盤レイアウトでそのデバイスを配置するか、フィールド長を設定してください。
 Someone at a place who looks one way: the glare of the luminaires is rated there, and no longer at assumed seats	ある場所で一方向を見る人: 照明器具のグレアは、想定した席ではなくそこで評価されます
+Sort	並べ替え
 Sort by designation	名称で並べ替え
 Sort order	並べ替え順
 Sort pages by designation	ページを識別子順に並べ替え
@@ -2681,6 +2701,7 @@ Stop the check at once; the results shown stay those of an earlier state until t
 Stopped	停止
 Stopped after {} requests to the model. Send a message to go on.	モデルへの {} 回のリクエスト後に停止しました。続けるにはメッセージを送信してください。
 Stops the calculation of the lighting; Calculate in the Lighting tab starts it again	照明の計算を停止します。照明タブの「計算」で再開します
+Stores the definition in the project: a report of its name beside the built-in ones	定義をプロジェクトに保存: 組み込みのレポートと並んで、その名前のレポートになります
 Stratification (factor c)	温度成層 (係数 c)
 Strings	ストリング
 Strings of this kind in parallel	この種類のストリングの並列数
@@ -2806,6 +2827,7 @@ The change request is gone	変更依頼はもうありません
 The changes are written in English.	変更内容は英語で書かれています。
 The check warns about cable ducts filled above this level	この充填率を超えた配線ダクトについてチェックで警告します
 The checks keep the distances between classes and let classes overlap as set in Layout checks	チェックでは、レイアウトチェックの設定に従ってクラス間の距離を確保し、クラスの重なりを許可します
+The column holds device tags	この列にはデバイスタグが入ります
 The commands of all plugins by plugin, with a search; the star pins a command to the Plugins tab	すべてのプラグインのコマンドをプラグインごとに検索付きで表示します。星を付けるとコマンドがプラグインタブに固定されます
 The comment or markup is no longer in the project	コメントまたはマークアップはもうプロジェクトにありません
 The connection runs from {} to {} now	接続は {} から {} になりました
@@ -3051,6 +3073,7 @@ Too dark	暗すぎる
 Top edges	上端
 Top left	左上
 Top right	右上
+Total row	合計行
 Total selectivity	完全選択遮断
 Touch screen	タッチスクリーン
 Transfer project parts to database	プロジェクト部品をデータベースに転送

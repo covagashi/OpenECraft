@@ -447,6 +447,7 @@ No protection {}	Geen beveiliging {}
 No protective measure of its own	Geen eigen beschermingsmaatregel
 No report block named {}	Geen rapportblok met de naam {}
 No report block {}	Geen rapportblok {}
+No report definition named {}	Geen rapportdefinitie met de naam {}
 No room named {}	Geen ruimte met de naam {}
 No routed wire {} – {}	Geen gerouteerde draad {} – {}
 No rule {}	Geen regel {}
@@ -768,6 +769,7 @@ Structure	Structuur
 Subproject name	Naam van het deelproject
 Subsystem	Subsysteem
 Successor	Opvolger
+Sum	Som
 Summary	Samenvatting
 Supplier	Leverancier
 Supply	Voorziening

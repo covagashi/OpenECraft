@@ -262,6 +262,7 @@ pub enum Cmd {
     SymbolEditor,
     Forms,
     ReportBlocks,
+    ReportDesigner,
     PartsManagement,
     DataPortal,
     ProjectServer,
@@ -948,6 +949,7 @@ pub static ALL: &[Def] = &[
     d(C::SymbolEditor, "symbol_editor", tr_const!("Symbol editor"), I::SymbolEditor).tool(ToolPane::SymbolEditor),
     d(C::Forms, "forms", tr_const!("Forms and frames"), I::Forms).tool(ToolPane::Forms).tip(tr_const!("Title blocks, plot frames and page templates")),
     d(C::ReportBlocks, "report_blocks", tr_const!("Report blocks"), I::Report).tool(ToolPane::ReportBlocks).tip(tr_const!("Generate report pages per strip, plug, cable or device")),
+    d(C::ReportDesigner, "report_designer", tr_const!("Report designer"), I::Table).tool(ToolPane::ReportDesigner).tip(tr_const!("Make reports of your own from formats: the objects, filter, groups, sorts and columns, with a preview")),
     d(C::PartsManagement, "parts_management", tr_const!("Parts management"), I::Parts).tool(ToolPane::Parts),
     d(C::DataPortal, "data_portal", tr_const!("Data portal"), I::Database)
         .tool(ToolPane::DataPortal)

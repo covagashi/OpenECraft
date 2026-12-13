@@ -447,6 +447,7 @@ No protection {}	Inget skydd {}
 No protective measure of its own	Ingen egen skyddsåtgärd
 No report block named {}	Inget rapportblock med namnet {}
 No report block {}	Inget rapportblock {}
+No report definition named {}	Ingen rapportdefinition med namnet {}
 No room named {}	Inget rum med namnet {}
 No routed wire {} – {}	Ingen dragen ledning {} – {}
 No rule {}	Ingen regel {}
@@ -768,6 +769,7 @@ Structure	Struktur
 Subproject name	Delprojektets namn
 Subsystem	Delsystem
 Successor	Efterföljare
+Sum	Summa
 Summary	Sammanfattning
 Supplier	Leverantör
 Supply	Försörjning

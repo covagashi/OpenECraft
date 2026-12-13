@@ -9,6 +9,7 @@ A mounting plane cannot be parallel to {}	Монтажная плоскость 
 A new formula {} needs its formula	Новой формуле {} нужно выражение
 A page named {} already exists	Лист с именем {} уже существует
 A page needs a name	Странице нужно имя
+A report definition named {} exists already	Определение отчёта с именем {} уже существует
 A segment cannot be moved below itself	Сегмент нельзя переместить под самого себя
 A segment needs two different nodes	Для участка требуются два разных узла
 A standard cannot hold {} yet: only {}	Стандарт пока не может содержать {}: только {}
@@ -800,7 +801,6 @@ No potential definition {}	Нет определения потенциала {}
 No project function definition {}	Нет определения функции проекта {}
 No reference drawing {}	Нет опорного чертежа {}
 No region with id {}	Нет области с id {}
-No report definition named {}	Нет определения отчёта с именем {}
 No routed item {}	Нет проложенного элемента {}
 No routing path or reservation {}	Нет пути прокладки или резервирования {}
 No rule for {} and {}	Нет правила для {} и {}

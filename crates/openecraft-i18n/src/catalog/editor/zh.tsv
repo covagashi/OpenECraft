@@ -80,6 +80,7 @@ A drag to the side turns the 3D view the other way round	向侧面拖动时 3D �
 A drag up or down tilts the 3D view the other way round	向上或向下拖动时 3D 视图反向倾斜
 A file of the same name in the folder gets a new version (checked out and in), otherwise the file is added	文件夹中的同名文件将获得新版本（签出后签入），否则添加该文件
 A folder with one small file per page, device and part instead of one project file, for version control such as git	一个文件夹，每个页面、设备和部件各有一个小文件，而不是单个项目文件，用于 git 等版本控制
+A format that gives true for the objects listed; empty: all of them	对所列对象求值为真的格式；留空：全部对象
 A frame behind the door that swings out on its hinges: click the cabinet in the 3D view (or the face shown) to put it in, then drag its grips to move it	门后可绕铰链转出的框架：在 3D 视图中单击机柜（或当前显示的面）将其装入，然后拖动夹点移动
 A further view of the model beside the others, at the same scale	在其他视图旁边以相同比例添加模型的另一个视图
 A grid size the page keeps as its own; (your grid size): the page uses yours	页面作为自身保留的栅格大小；（您的栅格大小）：页面使用您的栅格大小
@@ -106,12 +107,16 @@ A project folder is a folder of files: the browser cannot open it. Convert it to
 A rectangle where the light is calculated on its own and has to reach values of its own	一个单独计算光线并须达到自身数值的矩形
 A reference point at the origin of the plant	位于设施原点的参考点
 A report block generates the pages of a report, e.g. one terminal diagram per strip, and updates them.	报表块生成报表的页（例如每个端子排一个端子图）并更新这些页。
+A row for	一行对应
+A row per element of	每个元素一行，元素来自
 A scenario operates devices, lets time pass and says what is expected; the project check plays every scenario.	场景会操作设备、等待时间经过并说明预期结果；项目检查会运行每个场景。
 A schematic page 3.1, 3.2, … after the current page, kept as sub-page when renumbering	当前页之后的原理图页 3.1、3.2 …，重新编号时保持为子页
 A schematic page per planned device with a page macro that is not in the schematic yet (selected segment, otherwise all)	为每个具有页宏且尚未在原理图中的已规划设备生成一个原理图页（所选规划段，否则全部）
+A set of each object, such as connection_points or device_parts; empty: a row per object	每个对象的集合，如 connection_points 或 device_parts；留空：每个对象一行
 A sheet that divides the cabinet: click a wall, the roof or the bottom in the 3D view (or the face shown) to put it parallel to it, then drag its grips to move it	分隔机柜的板：在 3D 视图中单击侧壁、顶板或底板（或当前显示的面），将其平行放置，然后拖动夹点移动
 A split project (.oecp) is a folder with one small file per page, device, part and embedded file, for version control such as git: File › Save as split project.	拆分项目（.oecp）是一个文件夹，每个页面、设备、部件和嵌入文件各有一个小文件，用于 git 等版本控制：文件 › 另存为拆分项目。
 A split project is a folder of files: the browser cannot open it. Convert it to a project file (.oec) or an archive (.oecz) first.	拆分项目是一个包含多个文件的文件夹：浏览器无法打开。请先将其转换为项目文件（.oec）或归档（.oecz）。
+A step of a plugin that changes the table (list_report_steps); empty: none	更改表格的插件步骤（list_report_steps）；留空：无
 A template file to pass on; New › From a template file… starts projects from it	用于传递的模板文件；“新建 › 来自模板文件…”可从中新建项目
 A template of this name is replaced.	将替换同名模板。
 A template sets the page type, plot frame, title block, structure and description of a new page and places its content.	模板设置新页的页类型、图框、标题栏、结构和描述，并放置其内容。
@@ -179,6 +184,7 @@ Affected pages ({})	受影响的页（{}）
 Agent	智能体
 Agents set up with the old token lose access	使用旧令牌设置的智能体将失去访问权限
 Agents that start a program (Claude Desktop)	启动程序的智能体（Claude Desktop）
+Aggregate	聚合
 Air at devices at most	设备处空气温度最高
 Air temperature	空气温度
 Air temperature at the devices	设备处的空气温度
@@ -525,6 +531,7 @@ Closed / filled	闭合 / 填充
 Closed {} on the project server	已在项目服务器上关闭 {}
 Closes OpenECraft, installs the downloaded update and starts it again	关闭 OpenECraft，安装已下载的更新并重新启动
 Closes the project, asking to save unsaved changes, and shows the start page	关闭项目，询问是否保存未保存的更改，并显示起始页
+Code step	代码步骤
 Codes of the classes	各类别的代码
 Codes of the structure management	结构标识符管理的代码
 Collaboration	协作
@@ -716,6 +723,7 @@ Delete loop	删除回路
 Delete macro	删除宏
 Delete node	删除节点
 Delete page	删除页
+Delete report definition	删除报表定义
 Delete request	删除请求
 Delete roof	删除屋顶
 Delete roof window	删除屋顶窗
@@ -1034,6 +1042,7 @@ Finish a wire, polyline, polygon or wall	完成导线、多段线、多边形或
 Finish or cancel the drawing, then back to selecting	完成或取消绘制，然后返回选择
 Finished changes of a project opened from the project server are saved to it by themselves; input under way is saved once it is finished. Locks are kept. Save (Ctrl+S) still saves at once.	从项目服务器打开的项目，其已完成的更改会自动保存到服务器；正在进行的输入在完成后保存。锁定保持不变。保存 (Ctrl+S) 仍会立即保存。
 First row	第一行
+First value	第一个值
 Fit all plastic covers	安装所有塑料盖板
 Fit level	适应楼层
 Fit page	适合页面
@@ -1163,6 +1172,7 @@ Hardware configuration and PLC tags for TIA Portal and other PLC tools	用于 TI
 Harness {} cannot be told from another one by its tag: rename it	线束 {} 无法通过标记与另一个线束区分：请重命名
 Harness {} has blanks around its tag: remove them	线束 {} 的标记前后有空格：请删除
 Head (CPU / coupler)	头模块（CPU / 耦合器）
+Header	标题
 Header row	标题行
 Heat map	热分布图
 Heated to {} % of what trips it	已发热至脱扣值的 {} %
@@ -1395,6 +1405,7 @@ Left / top edge	左 / 上边缘
 Left button	左键
 Left edges	左边缘
 Left leaf	左门扇
+Left out when it is empty in every row	若在每一行中均为空则省略
 Legend plates (door devices)	铭牌（柜门设备）
 Length from the node to the device	节点到设备的长度
 Length inside an enclosure	机柜内长度
@@ -1431,6 +1442,7 @@ Linked data	链接的数据
 Linked file	关联文件
 Linked to this request	已关联到此请求
 Links solenoid valves with the coil of the same number (-QM3 › -MB3) and copies function texts	将电磁阀与编号相同的线圈关联 (-QM3 › -MB3) 并复制功能文本
+List of values	值列表
 List projects	列出项目
 Listening on {}	运行于 {}
 Live	带电
@@ -1482,6 +1494,7 @@ Macro…	宏…
 Main earthing busbar	总接地母线
 Main part of the device	设备的主部件
 Main working window	主工作窗口
+Make reports of your own from formats: the objects, filter, groups, sorts and columns, with a preview	用格式创建自己的报表：对象、筛选、组、排序和列，并可预览
 Make the selected elements of this project equal to the compared ones	使此项目中的所选元素与比较对象一致
 Maker	制造商
 Makes a year up for the place of the plot of clear, partly cloudy and overcast days: enough to compare rooms, not the weather of the place	为场地所在地合成一年，由晴天、多云和阴天组成：足以比较房间，但不代表当地的气象
@@ -1508,6 +1521,7 @@ Master data	主数据
 Max. pressure	最大压力
 Max. width	最大宽度
 Maximize	最大化
+Maximum	最大值
 Maximum fill of a carrier	电缆桥架的最大填充率
 Mean: typical operation	平均：典型运行
 Measure	测量
@@ -1530,6 +1544,7 @@ Millimetres of the drawing per millimetre of the page	图纸的毫米数，对�
 Min. bend radius	最小弯曲半径
 Minimize	最小化
 Minimize the ribbon	最小化功能区
+Minimum	最小值
 Mirror	镜像
 Mirror (selection or symbol being placed)	镜像（所选内容或正在放置的符号）
 Mixed	混合
@@ -1643,6 +1658,7 @@ New project from {}	从 {} 新建项目
 New project in new window	在新窗口中新建项目
 New project scheme from the selected one	根据所选方案新建项目方案
 New project, not saved yet	新项目，尚未保存
+New report definition	新建报表定义
 New report page	新建报表页
 New request	新建请求
 New revision	新建修订
@@ -1796,6 +1812,7 @@ On half of the working plane	工作面一半
 On startup	启动时
 On the centre line, straight from the luminaires that shine in emergency operation	在中心线上，直接来自应急运行时发光的灯具
 On the roof, joined to the air-termination conductors; move it to its place	在屋顶上，连接到接闪导体；将其移到所需位置
+One format per line: objects equal in all of them share a row	每行一个格式：在所有格式中都相同的对象共用一行
 One leaf	单扇
 One level down	下移一级
 One level up	上移一级
@@ -1878,6 +1895,7 @@ Open…	打开…
 Operate	操作
 Operations / year	操作次数 / 年
 Option	选项
+Optional	可选
 Options	选项
 Orbit direction	旋转方向
 Orbit the 3D view	旋转 3D 视图
@@ -2279,6 +2297,7 @@ Report blocks at {}: {} pages generated; {} kept their pages, their report is no
 Report blocks start new pages for every value of this column	报表块为此列的每个值开始新页
 Report blocks updated: {} pages	已更新报表块：{} 页
 Report blocks…	报表块…
+Report designer	报表设计器
 Report forms	报表表单
 Report name (page heading)	报表名称（页标题）
 Report with all harness wires	包含所有线束导线的报表
@@ -2634,6 +2653,7 @@ Solid	实线
 Some of your changes were not taken by the project server. Your version stays in the Project server pane, also after discarding.	项目服务器未接受你的部分更改。即使丢弃后，你的版本仍保留在项目服务器窗格中。
 Some wires have no length: place their devices in the panel layout or set the field length.	部分导线没有长度：请在安装板布局中放置其设备或设置字段长度。
 Someone at a place who looks one way: the glare of the luminaires is rated there, and no longer at assumed seats	在某处朝一个方向看的人：在此评定灯具眩光，不再在假定座位处评定
+Sort	排序
 Sort by designation	按标识排序
 Sort order	排序顺序
 Sort pages by designation	按标识对页排序
@@ -2681,6 +2701,7 @@ Stop the check at once; the results shown stay those of an earlier state until t
 Stopped	已停止
 Stopped after {} requests to the model. Send a message to go on.	向模型发出 {} 个请求后已停止。发送消息以继续。
 Stops the calculation of the lighting; Calculate in the Lighting tab starts it again	停止照明计算；在“照明”选项卡中点击“计算”可重新开始
+Stores the definition in the project: a report of its name beside the built-in ones	将定义存储在项目中：一个以其名称命名的报表，与内置报表并列
 Stratification (factor c)	温度分层（系数 c）
 Strings	组串
 Strings of this kind in parallel	此类组串并联数
@@ -2806,6 +2827,7 @@ The change request is gone	变更请求已不存在
 The changes are written in English.	更改内容用英文编写。
 The check warns about cable ducts filled above this level	线槽填充率超过此值时检查会发出警告
 The checks keep the distances between classes and let classes overlap as set in Layout checks	检查会保持类别之间的距离，并按“布局检查”中的设置允许类别重叠
+The column holds device tags	该列包含设备标识符
 The commands of all plugins by plugin, with a search; the star pins a command to the Plugins tab	按插件列出所有插件的命令并可搜索；点击星标可将命令固定到插件选项卡
 The comment or markup is no longer in the project	批注或标记已不在项目中
 The connection runs from {} to {} now	连接现在从 {} 到 {}
@@ -3051,6 +3073,7 @@ Too dark	过暗
 Top edges	上边缘
 Top left	左上
 Top right	右上
+Total row	合计行
 Total selectivity	完全选择性
 Touch screen	触摸屏
 Transfer project parts to database	将项目部件传输到数据库

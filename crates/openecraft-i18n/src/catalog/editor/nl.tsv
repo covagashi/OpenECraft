@@ -81,6 +81,7 @@ A drag to the side turns the 3D view the other way round	Slepen opzij draait de 
 A drag up or down tilts the 3D view the other way round	Slepen omhoog of omlaag kantelt de 3D-weergave de andere kant op
 A file of the same name in the folder gets a new version (checked out and in), otherwise the file is added	Een bestand met dezelfde naam in de map krijgt een nieuwe versie (uit- en ingecheckt), anders wordt het bestand toegevoegd
 A folder with one small file per page, device and part instead of one project file, for version control such as git	Een map met één klein bestand per pagina, apparaat en artikel in plaats van één projectbestand, voor versiebeheer zoals git
+A format that gives true for the objects listed; empty: all of them	Een indeling die waar geeft voor de opgesomde objecten; leeg: alle
 A frame behind the door that swings out on its hinges: click the cabinet in the 3D view (or the face shown) to put it in, then drag its grips to move it	Frame achter de deur dat op zijn scharnieren uitzwenkt: klik in de 3D-weergave op de kast (of op het getoonde vlak) om het te plaatsen en sleep daarna de grepen om het te verplaatsen
 A further view of the model beside the others, at the same scale	Nog een aanzicht van het model naast de andere, op dezelfde schaal
 A grid size the page keeps as its own; (your grid size): the page uses yours	Een rastergrootte die de pagina als eigen bewaart; (je rastergrootte): de pagina gebruikt die van jou
@@ -107,12 +108,16 @@ A project folder is a folder of files: the browser cannot open it. Convert it to
 A rectangle where the light is calculated on its own and has to reach values of its own	Een rechthoek waar het licht apart wordt berekend en eigen waarden moet halen
 A reference point at the origin of the plant	Een referentiepunt in de oorsprong van de installatie
 A report block generates the pages of a report, e.g. one terminal diagram per strip, and updates them.	Een rapportblok genereert de pagina's van een rapport, bijv. één klemmenplan per klemmenstrook, en werkt ze bij.
+A row for	Een rij voor
+A row per element of	Een rij per element van
 A scenario operates devices, lets time pass and says what is expected; the project check plays every scenario.	Een scenario bedient apparaten, laat tijd verstrijken en zegt wat er wordt verwacht; de projectcontrole speelt elk scenario af.
 A schematic page 3.1, 3.2, … after the current page, kept as sub-page when renumbering	Een schemapagina 3.1, 3.2, … na de huidige pagina, die bij het opnieuw nummeren een subpagina blijft
 A schematic page per planned device with a page macro that is not in the schematic yet (selected segment, otherwise all)	Een schemapagina per gepland apparaat met een paginamacro dat nog niet in het schema staat (geselecteerd segment, anders alle)
+A set of each object, such as connection_points or device_parts; empty: a row per object	Een verzameling van elk object, zoals connection_points of device_parts; leeg: een rij per object
 A sheet that divides the cabinet: click a wall, the roof or the bottom in the 3D view (or the face shown) to put it parallel to it, then drag its grips to move it	Plaat die de kast verdeelt: klik in de 3D-weergave op een wand, het dak of de bodem (of op het getoonde vlak) om ze evenwijdig daaraan te plaatsen en sleep daarna de grepen om ze te verplaatsen
 A split project (.oecp) is a folder with one small file per page, device, part and embedded file, for version control such as git: File › Save as split project.	Een gesplitst project (.oecp) is een map met één klein bestand per pagina, apparaat, artikel en ingesloten bestand, voor versiebeheer zoals git: Bestand › Opslaan als gesplitst project.
 A split project is a folder of files: the browser cannot open it. Convert it to a project file (.oec) or an archive (.oecz) first.	Een gesplitst project is een map met bestanden: de browser kan het niet openen. Converteer het eerst naar een projectbestand (.oec) of een archief (.oecz).
+A step of a plugin that changes the table (list_report_steps); empty: none	Een stap van een plugin die de tabel wijzigt (list_report_steps); leeg: geen
 A template file to pass on; New › From a template file… starts projects from it	Een sjabloonbestand om door te geven; Nieuw › Uit een sjabloonbestand… start er projecten mee
 A template of this name is replaced.	Een sjabloon met deze naam wordt vervangen.
 A template sets the page type, plot frame, title block, structure and description of a new page and places its content.	Een sjabloon bepaalt het paginatype, het plotkader, het titelblok, de structuur en de beschrijving van een nieuwe pagina en plaatst de inhoud ervan.
@@ -180,6 +185,7 @@ Affected pages ({})	Betrokken pagina's ({})
 Agent	Agent
 Agents set up with the old token lose access	Agents die met het oude token zijn ingesteld, verliezen de toegang
 Agents that start a program (Claude Desktop)	Agents die een programma starten (Claude Desktop)
+Aggregate	Aggregatie
 Air at devices at most	Lucht bij apparaten maximaal
 Air temperature	Luchttemperatuur
 Air temperature at the devices	Luchttemperatuur bij de apparaten
@@ -531,6 +537,7 @@ Closed {} on the project server	{} gesloten op de projectserver
 Closes OpenECraft, installs the downloaded update and starts it again	Sluit OpenECraft, installeert de gedownloade update en start het opnieuw
 Closes the project, asking to save unsaved changes, and shows the start page	Sluit het project, vraagt om niet-opgeslagen wijzigingen op te slaan en toont de startpagina
 Cloudflare Access: {}	Cloudflare Access: {}
+Code step	Codestap
 Codes of the classes	Codes van de klassen
 Codes of the structure management	Codes van het structuurbeheer
 Collaboration	Samenwerking
@@ -725,6 +732,7 @@ Delete loop	Lus verwijderen
 Delete macro	Macro verwijderen
 Delete node	Knooppunt verwijderen
 Delete page	Pagina verwijderen
+Delete report definition	Rapportdefinitie verwijderen
 Delete request	Verzoek verwijderen
 Delete roof	Dak verwijderen
 Delete roof window	Dakraam verwijderen
@@ -1046,6 +1054,7 @@ Finish a wire, polyline, polygon or wall	Een draad, polylijn, veelhoek of wand a
 Finish or cancel the drawing, then back to selecting	Tekenen afronden of annuleren, daarna terug naar selecteren
 Finished changes of a project opened from the project server are saved to it by themselves; input under way is saved once it is finished. Locks are kept. Save (Ctrl+S) still saves at once.	Voltooide wijzigingen van een project dat van de projectserver is geopend, worden daar vanzelf opgeslagen; lopende invoer wordt opgeslagen zodra die is voltooid. Vergrendelingen blijven behouden. Opslaan (Ctrl+S) slaat nog steeds direct op.
 First row	Eerste rij
+First value	Eerste waarde
 Fit all plastic covers	Alle kunststof afdekkingen aanbrengen
 Fit level	Niveau passend maken
 Fit page	Pagina passend maken
@@ -1177,6 +1186,7 @@ Hardware configuration and PLC tags for TIA Portal and other PLC tools	Hardwarec
 Harness {} cannot be told from another one by its tag: rename it	Kabelboom {} is aan zijn tag niet van een andere te onderscheiden: hernoem hem
 Harness {} has blanks around its tag: remove them	Kabelboom {} heeft spaties rond zijn tag: verwijder ze
 Head (CPU / coupler)	Kop (CPU / koppelaar)
+Header	Kop
 Header row	Koprij
 Heat map	Warmtekaart
 Heated to {} % of what trips it	Opgewarmd tot {} % van de uitschakelgrens
@@ -1415,6 +1425,7 @@ Left / top edge	Linker- / bovenrand
 Left button	Linkerknop
 Left edges	Linkerranden
 Left leaf	Linkervleugel
+Left out when it is empty in every row	Weggelaten als ze in elke rij leeg is
 Legend plates (door devices)	Tekstplaatjes (deurapparaten)
 Length from the node to the device	Lengte van het knooppunt tot het apparaat
 Length inside an enclosure	Lengte in de behuizing
@@ -1454,6 +1465,7 @@ Linked file	Gekoppeld bestand
 Linked to this request	Gekoppeld aan dit verzoek
 Links between buildings	Verbindingen tussen gebouwen
 Links solenoid valves with the coil of the same number (-QM3 › -MB3) and copies function texts	Koppelt magneetventielen aan de spoel met hetzelfde nummer (-QM3 › -MB3) en kopieert functieteksten
+List of values	Lijst met waarden
 List projects	Projecten weergeven
 Listening on {}	Luistert op {}
 Live	Onder spanning
@@ -1505,6 +1517,7 @@ Macro…	Macro…
 Main earthing busbar	Hoofdaardrail
 Main part of the device	Hoofdartikel van het apparaat
 Main working window	Hoofdwerkvenster
+Make reports of your own from formats: the objects, filter, groups, sorts and columns, with a preview	Maak eigen rapporten van indelingen: de objecten, filter, groepen, sorteringen en kolommen, met voorbeeld
 Make the selected elements of this project equal to the compared ones	De geselecteerde elementen van dit project gelijkmaken aan de vergeleken elementen
 Maker	Fabrikant
 Makes a year up for the place of the plot of clear, partly cloudy and overcast days: enough to compare rooms, not the weather of the place	Stelt een jaar samen voor de plaats van het perceel uit heldere, half bewolkte en bewolkte dagen: genoeg om ruimtes te vergelijken, niet het weer van de plaats
@@ -1531,6 +1544,7 @@ Master data	Stamgegevens
 Max. pressure	Max. druk
 Max. width	Max. breedte
 Maximize	Maximaliseren
+Maximum	Maximum
 Maximum fill of a carrier	Maximale vulling van een kabeldrager
 Mean: typical operation	Gemiddeld: typisch bedrijf
 Measure	Meten
@@ -1553,6 +1567,7 @@ Millimetres of the drawing per millimetre of the page	Millimeter van de tekening
 Min. bend radius	Min. buigradius
 Minimize	Minimaliseren
 Minimize the ribbon	Het lint minimaliseren
+Minimum	Minimum
 Mirror	Spiegelen
 Mirror (selection or symbol being placed)	Spiegelen (selectie of symbool dat wordt geplaatst)
 Mixed	Gemengd
@@ -1668,6 +1683,7 @@ New project from {}	Nieuw project uit {}
 New project in new window	Nieuw project in nieuw venster
 New project scheme from the selected one	Nieuw projectschema op basis van het geselecteerde
 New project, not saved yet	Nieuw project, nog niet opgeslagen
+New report definition	Nieuwe rapportdefinitie
 New report page	Nieuwe rapportpagina
 New request	Nieuw verzoek
 New revision	Nieuwe revisie
@@ -1824,6 +1840,7 @@ On half of the working plane	Op de helft van het werkvlak
 On startup	Bij het starten
 On the centre line, straight from the luminaires that shine in emergency operation	Op de hartlijn, rechtstreeks van de armaturen die in noodbedrijf branden
 On the roof, joined to the air-termination conductors; move it to its place	Op het dak, verbonden met de opvanggeleiders; verplaats hem naar zijn plaats
+One format per line: objects equal in all of them share a row	Eén indeling per regel: objecten die in alle gelijk zijn, delen een rij
 One leaf	Eén vleugel
 One level down	Eén niveau omlaag
 One level up	Eén niveau omhoog
@@ -1906,6 +1923,7 @@ Open…	Openen…
 Operate	Bedienen
 Operations / year	Schakelcycli / jaar
 Option	Optie
+Optional	Optioneel
 Options	Opties
 Orbit direction	Draairichting
 Orbit the 3D view	De 3D-weergave draaien
@@ -2313,6 +2331,7 @@ Report blocks at {}: {} pages generated; {} kept their pages, their report is no
 Report blocks start new pages for every value of this column	Rapportblokken beginnen voor elke waarde van deze kolom nieuwe pagina's
 Report blocks updated: {} pages	Rapportblokken bijgewerkt: {} pagina's
 Report blocks…	Rapportblokken…
+Report designer	Rapportontwerper
 Report forms	Rapportformulieren
 Report name (page heading)	Rapportnaam (paginakop)
 Report with all harness wires	Rapport met alle draden van de kabelboom
@@ -2676,6 +2695,7 @@ Solid	Doorgetrokken
 Some of your changes were not taken by the project server. Your version stays in the Project server pane, also after discarding.	Sommige van je wijzigingen zijn niet door de projectserver overgenomen. Je versie blijft in het deelvenster Projectserver, ook na verwerpen.
 Some wires have no length: place their devices in the panel layout or set the field length.	Sommige draden hebben geen lengte: plaats hun apparaten in de kastlay-out of stel de veldlengte in.
 Someone at a place who looks one way: the glare of the luminaires is rated there, and no longer at assumed seats	Iemand op een plaats die één kant op kijkt: de verblinding door de armaturen wordt daar beoordeeld, en niet meer op aangenomen zitplaatsen
+Sort	Sortering
 Sort by designation	Sorteren op benaming
 Sort order	Sorteervolgorde
 Sort pages by designation	Pagina's sorteren op aanduiding
@@ -2723,6 +2743,7 @@ Stop the check at once; the results shown stay those of an earlier state until t
 Stopped	Gestopt
 Stopped after {} requests to the model. Send a message to go on.	Gestopt na {} aanvragen aan het model. Stuur een bericht om verder te gaan.
 Stops the calculation of the lighting; Calculate in the Lighting tab starts it again	Stopt de verlichtingsberekening; Berekenen op het tabblad Verlichting start die opnieuw
+Stores the definition in the project: a report of its name beside the built-in ones	Slaat de definitie op in het project: een rapport met haar naam naast de ingebouwde
 Stratification (factor c)	Stratificatie (factor c)
 Strings	Strings
 Strings of this kind in parallel	Strings van deze soort parallel
@@ -2849,6 +2870,7 @@ The change request is gone	Het wijzigingsverzoek bestaat niet meer
 The changes are written in English.	De wijzigingen zijn in het Engels geschreven.
 The check warns about cable ducts filled above this level	De controle waarschuwt voor kabelgoten die boven deze waarde gevuld zijn
 The checks keep the distances between classes and let classes overlap as set in Layout checks	De controles houden de afstanden tussen klassen aan en laten klassen overlappen zoals ingesteld in Lay-outcontroles
+The column holds device tags	De kolom bevat apparaataanduidingen
 The commands of all plugins by plugin, with a search; the star pins a command to the Plugins tab	De opdrachten van alle plugins per plugin, met zoeken; de ster zet een opdracht vast op het tabblad Plugins
 The comment or markup is no longer in the project	De opmerking of markering staat niet meer in het project
 The connection runs from {} to {} now	De verbinding loopt nu van {} naar {}
@@ -3095,6 +3117,7 @@ Too dark	Te donker
 Top edges	Bovenranden
 Top left	Linksboven
 Top right	Rechtsboven
+Total row	Totaalrij
 Total selectivity	Volledige selectiviteit
 Touch screen	Touchscreen
 Transfer project parts to database	Projectartikelen overnemen in de database

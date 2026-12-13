@@ -97,6 +97,7 @@ pub mod requests_ui;
 pub mod review_ui;
 pub mod revisions_ui;
 pub mod report_blocks_ui;
+pub mod report_designer_ui;
 pub mod report_page_ui;
 pub mod symbol_editor;
 pub mod update_ui;

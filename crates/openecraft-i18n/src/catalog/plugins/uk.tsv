@@ -9,6 +9,7 @@ A mounting plane cannot be parallel to {}	Монтажна площина не �
 A new formula {} needs its formula	Новій формулі {} потрібен вираз
 A page named {} already exists	Сторінка з назвою {} вже існує
 A page needs a name	Сторінці потрібна назва
+A report definition named {} exists already	Визначення звіту з назвою {} уже існує
 A segment cannot be moved below itself	Сегмент не можна перемістити під самого себе
 A segment needs two different nodes	Ділянці потрібні два різні вузли
 A standard cannot hold {} yet: only {}	Стандарт поки не може містити {}: лише {}
@@ -800,7 +801,6 @@ No potential definition {}	Немає визначення потенціалу 
 No project function definition {}	Немає визначення функції проєкту {}
 No reference drawing {}	Немає опорного креслення {}
 No region with id {}	Немає області з id {}
-No report definition named {}	Немає визначення звіту з назвою {}
 No routed item {}	Немає прокладеного елемента {}
 No routing path or reservation {}	Немає траси прокладання або резервування {}
 No rule for {} and {}	Немає правила для {} і {}

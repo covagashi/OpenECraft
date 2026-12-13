@@ -495,6 +495,7 @@ No protection {}	Kein Schutz {}	Aucune protection {}	Ninguna protección {}
 No protective measure of its own	Keine eigene Schutzmaßnahme	Pas de mesure de protection propre	Sin medida de protección propia
 No report block named {}	Kein Auswertungsblock namens {}	Aucun bloc de rapports nommé {}	Ningún bloque de informes llamado {}
 No report block {}	Kein Auswertungsblock {}	Aucun bloc de rapports {}	Ningún bloque de informes {}
+No report definition named {}	Keine Auswertungsdefinition namens {}	Aucune définition de rapport nommée {}	No hay ninguna definición de informe llamada {}
 No room named {}	Kein Raum namens {}	Aucune pièce nommée {}	Ninguna sala llamada {}
 No routed wire {} – {}	Kein verlegter Draht {} – {}	Aucun fil acheminé {} – {}	Ningún cable enrutado {} – {}
 No rule {}	Keine Regel {}	Aucune règle {}	No hay regla {}
@@ -830,6 +831,7 @@ Structure	Struktur	Structure	Estructura
 Subproject name	Name des Teilprojekts	Nom du sous-projet	Nombre del subproyecto
 Subsystem	Teilsystem	Sous-système	Subsistema
 Successor	Nachfolger	Successeur	Sucesor
+Sum	Summe	Somme	Suma
 Summary	Zusammenfassung	Résumé	Resumen
 Supplier	Lieferant	Fournisseur	Proveedor
 Supply	Versorgung	Approvisionnement	Suministro

@@ -23,6 +23,7 @@ A page needs a name	Eine Seite braucht einen Namen	Une page doit avoir un nom	Un
 A polygon needs at least three points	Ein Polygon braucht mindestens drei Punkte	Un polygone a besoin d'au moins trois points	Un polígono necesita al menos tres puntos
 A polyline needs at least two points	Eine Polylinie braucht mindestens zwei Punkte	Une polyligne a besoin d'au moins deux points	Una polilínea necesita al menos dos puntos
 A project table asks the global table of the same name for the values it does not list; without it a value it lacks stays as it is	Eine Projekttabelle fragt für Werte, die sie nicht aufführt, die globale Tabelle gleichen Namens; ohne das bleibt ein fehlender Wert unverändert	Une table du projet interroge la table globale du même nom pour les valeurs qu'elle ne liste pas ; sinon une valeur absente reste telle quelle	Una tabla del proyecto consulta la tabla global del mismo nombre para los valores que no recoge; sin ello un valor ausente queda como está
+A report definition named {} exists already	Eine Auswertungsdefinition namens {} gibt es schon	Une définition de rapport nommée {} existe déjà	Ya existe una definición de informe llamada {}
 A segment cannot be moved below itself	Ein Segment kann nicht unter sich selbst verschoben werden	Un segment ne peut pas être déplacé sous lui-même	Un segmento no se puede mover debajo de sí mismo
 A segment needs two different nodes	Ein Abschnitt braucht zwei verschiedene Knoten	Un tronçon nécessite deux nœuds différents	Un tramo necesita dos nodos distintos
 A shape draws dash-dot through its layer: put it on a layer with the line type dash-dot	Eine Form zeichnet strichpunktiert über ihre Ebene: Legen Sie sie auf eine Ebene mit der Linienart Strichpunkt	Une forme est dessinée en trait mixte par son calque : placez-la sur un calque au type de trait mixte	Una forma se dibuja en trazo y punto mediante su capa: colóquela en una capa con el tipo de línea trazo y punto
@@ -1207,7 +1208,6 @@ No potential definition {}	Keine Potenzialdefinition {}	Aucune définition de po
 No project function definition {}	Keine Projekt-Funktionsdefinition {}	Aucune définition de fonction de projet {}	No hay definición de función de proyecto {}
 No reference drawing {}	Keine Referenzzeichnung {}	Aucun dessin de référence {}	Ningún dibujo de referencia {}
 No region with id {}	Keine Region mit der Id {}	Aucune région avec l'id {}	Ninguna región con el id {}
-No report definition named {}	Keine Auswertungsdefinition namens {}	Aucune définition de rapport nommée {}	No hay ninguna definición de informe llamada {}
 No roof {} in {}	Kein Dach {} in {}	Pas de toit {} dans {}	No hay cubierta {} en {}
 No room named {} on the level of the page	Kein Raum namens {} auf der Ebene der Seite	Aucune pièce nommée {} au niveau de la page	Ninguna sala llamada {} en el nivel de la página
 No routed item {}	Kein verlegtes Element {}	Aucun élément routé {}	Ningún elemento tendido {}

@@ -9,6 +9,7 @@ A mounting plane cannot be parallel to {}	Bir montaj düzlemi şuna paralel olam
 A new formula {} needs its formula	Yeni {} formülünün bir ifadesi olmalıdır
 A page named {} already exists	{} adlı bir sayfa zaten var
 A page needs a name	Bir sayfanın adı olmalı
+A report definition named {} exists already	{} adlı bir rapor tanımı zaten var
 A segment cannot be moved below itself	Bir segment kendi altına taşınamaz
 A segment needs two different nodes	Bir segment için iki farklı düğüm gerekli
 A standard cannot hold {} yet: only {}	Bir standart henüz {} içeremez: yalnızca {}
@@ -800,7 +801,6 @@ No potential definition {}	{} potansiyel tanımı yok
 No project function definition {}	{} proje fonksiyon tanımı yok
 No reference drawing {}	{} referans çizimi yok
 No region with id {}	{} kimlikli bölge yok
-No report definition named {}	{} adlı rapor tanımı yok
 No routed item {}	{} yönlendirilmiş öğesi yok
 No routing path or reservation {}	{} yönlendirme yolu veya ayrılmış alanı yok
 No rule for {} and {}	{} ve {} için kural yok

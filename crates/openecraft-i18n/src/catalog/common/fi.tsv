@@ -447,6 +447,7 @@ No protection {}	Ei suojausta {}
 No protective measure of its own	Ei omaa suojausta
 No report block named {}	Ei raporttilohkoa nimeltä {}
 No report block {}	Ei raporttilohkoa {}
+No report definition named {}	Raporttimääritystä nimeltä {} ei ole
 No room named {}	Ei tilaa nimeltä {}
 No routed wire {} – {}	Ei reititettyä johtoa {} – {}
 No rule {}	Ei sääntöä {}
@@ -768,6 +769,7 @@ Structure	Rakenne
 Subproject name	Aliprojektin nimi
 Subsystem	Osajärjestelmä
 Successor	Seuraaja
+Sum	Summa
 Summary	Yhteenveto
 Supplier	Toimittaja
 Supply	Syöttö

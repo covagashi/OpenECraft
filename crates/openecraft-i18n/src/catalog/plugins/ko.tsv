@@ -9,6 +9,7 @@ A mounting plane cannot be parallel to {}	장착면은 {}와(과) 평행할 수 
 A new formula {} needs its formula	새 수식 {}에는 수식이 필요합니다
 A page named {} already exists	이름이 {}인 페이지가 이미 있습니다
 A page needs a name	페이지에는 이름이 필요합니다
+A report definition named {} exists already	{}라는 이름의 보고서 정의가 이미 있습니다
 A segment cannot be moved below itself	세그먼트를 자기 자신 아래로 이동할 수 없습니다
 A segment needs two different nodes	구간에는 서로 다른 두 노드가 필요합니다
 A standard cannot hold {} yet: only {}	표준에는 아직 {}을(를) 넣을 수 없습니다: {}만 가능
@@ -792,7 +793,6 @@ No potential definition {}	전위 정의 {} 없음
 No project function definition {}	프로젝트 기능 정의 {}이(가) 없습니다
 No reference drawing {}	참조 도면 {}이(가) 없습니다
 No region with id {}	id가 {}인 영역이 없습니다
-No report definition named {}	{}이라는 이름의 보고서 정의가 없습니다
 No routed item {}	배선 경로가 지정된 항목 {} 없음
 No routing path or reservation {}	배선 경로 또는 예약 {} 없음
 No rule for {} and {}	{}과(와) {}에 대한 규칙이 없습니다

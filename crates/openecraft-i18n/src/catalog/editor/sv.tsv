@@ -81,6 +81,7 @@ A drag to the side turns the 3D view the other way round	En dragning åt sidan v
 A drag up or down tilts the 3D view the other way round	En dragning uppåt eller nedåt lutar 3D-vyn åt andra hållet
 A file of the same name in the folder gets a new version (checked out and in), otherwise the file is added	En fil med samma namn i mappen får en ny version (utcheckad och incheckad), annars läggs filen till
 A folder with one small file per page, device and part instead of one project file, for version control such as git	En mapp med en liten fil per sida, apparat och artikel i stället för en projektfil, för versionshantering som git
+A format that gives true for the objects listed; empty: all of them	Ett format som ger sant för de angivna objekten; tomt: alla
 A frame behind the door that swings out on its hinges: click the cabinet in the 3D view (or the face shown) to put it in, then drag its grips to move it	Ram bakom dörren som svängs ut på sina gångjärn: klicka på skåpet i 3D-vyn (eller på den visade ytan) för att sätta in den och dra sedan i greppen för att flytta den
 A further view of the model beside the others, at the same scale	Ytterligare en vy av modellen bredvid de andra, i samma skala
 A grid size the page keeps as its own; (your grid size): the page uses yours	En rutnätsstorlek som sidan behåller som sin egen; (din rutnätsstorlek): sidan använder din
@@ -107,12 +108,16 @@ A project folder is a folder of files: the browser cannot open it. Convert it to
 A rectangle where the light is calculated on its own and has to reach values of its own	En rektangel där ljuset beräknas för sig och måste nå egna värden
 A reference point at the origin of the plant	En referenspunkt i anläggningens origo
 A report block generates the pages of a report, e.g. one terminal diagram per strip, and updates them.	Ett rapportblock genererar sidorna i en rapport, t.ex. ett plintschema per plintrad, och uppdaterar dem.
+A row for	En rad för
+A row per element of	En rad per element i
 A scenario operates devices, lets time pass and says what is expected; the project check plays every scenario.	Ett scenario manövrerar apparater, låter tid gå och anger vad som förväntas; projektkontrollen spelar upp varje scenario.
 A schematic page 3.1, 3.2, … after the current page, kept as sub-page when renumbering	En schemasida 3.1, 3.2, … efter den aktuella sidan, som förblir undersida vid omnumrering
 A schematic page per planned device with a page macro that is not in the schematic yet (selected segment, otherwise all)	En schemasida för varje planerad apparat med ett sidmakro som ännu inte finns i kretsschemat (markerat segment, annars alla)
+A set of each object, such as connection_points or device_parts; empty: a row per object	En mängd av varje objekt, till exempel connection_points eller device_parts; tomt: en rad per objekt
 A sheet that divides the cabinet: click a wall, the roof or the bottom in the 3D view (or the face shown) to put it parallel to it, then drag its grips to move it	Plåt som delar skåpet: klicka på en vägg, taket eller botten i 3D-vyn (eller på den visade ytan) för att placera den parallellt med den och dra sedan i greppen för att flytta den
 A split project (.oecp) is a folder with one small file per page, device, part and embedded file, for version control such as git: File › Save as split project.	Ett delat projekt (.oecp) är en mapp med en liten fil per sida, apparat, artikel och inbäddad fil, för versionshantering som git: Arkiv › Spara som delat projekt.
 A split project is a folder of files: the browser cannot open it. Convert it to a project file (.oec) or an archive (.oecz) first.	Ett delat projekt är en mapp med filer: webbläsaren kan inte öppna det. Konvertera det först till en projektfil (.oec) eller ett arkiv (.oecz).
+A step of a plugin that changes the table (list_report_steps); empty: none	Ett steg i ett plugin som ändrar tabellen (list_report_steps); tomt: inget
 A template file to pass on; New › From a template file… starts projects from it	En mallfil att lämna vidare; Ny › Från en mallfil… startar projekt från den
 A template of this name is replaced.	En mall med det här namnet ersätts.
 A template sets the page type, plot frame, title block, structure and description of a new page and places its content.	En mall anger sidtyp, ritningsram, namnruta, struktur och beskrivning för en ny sida och placerar dess innehåll.
@@ -180,6 +185,7 @@ Affected pages ({})	Berörda sidor ({})
 Agent	Agent
 Agents set up with the old token lose access	Agenter som konfigurerats med den gamla token förlorar åtkomsten
 Agents that start a program (Claude Desktop)	Agenter som startar ett program (Claude Desktop)
+Aggregate	Aggregat
 Air at devices at most	Luft vid apparater högst
 Air temperature	Lufttemperatur
 Air temperature at the devices	Lufttemperatur vid apparaterna
@@ -531,6 +537,7 @@ Closed {} on the project server	{} stängd på projektservern
 Closes OpenECraft, installs the downloaded update and starts it again	Stänger OpenECraft, installerar den nedladdade uppdateringen och startar det igen
 Closes the project, asking to save unsaved changes, and shows the start page	Stänger projektet, frågar om osparade ändringar ska sparas och visar startsidan
 Cloudflare Access: {}	Cloudflare Access: {}
+Code step	Kodsteg
 Codes of the classes	Klassernas koder
 Codes of the structure management	Strukturhanteringens koder
 Collaboration	Samarbete
@@ -725,6 +732,7 @@ Delete loop	Ta bort slinga
 Delete macro	Ta bort makro
 Delete node	Ta bort nod
 Delete page	Ta bort sida
+Delete report definition	Ta bort rapportdefinition
 Delete request	Ta bort begäran
 Delete roof	Ta bort tak
 Delete roof window	Ta bort takfönster
@@ -1046,6 +1054,7 @@ Finish a wire, polyline, polygon or wall	Avsluta en ledning, polylinje, polygon 
 Finish or cancel the drawing, then back to selecting	Avsluta eller avbryt ritandet, sedan tillbaka till markering
 Finished changes of a project opened from the project server are saved to it by themselves; input under way is saved once it is finished. Locks are kept. Save (Ctrl+S) still saves at once.	Avslutade ändringar i ett projekt som öppnats från projektservern sparas dit av sig själva; pågående inmatning sparas när den är avslutad. Lås behålls. Spara (Ctrl+S) sparar fortfarande direkt.
 First row	Första raden
+First value	Första värde
 Fit all plastic covers	Montera alla plastkåpor
 Fit level	Anpassa nivå
 Fit page	Anpassa sida
@@ -1177,6 +1186,7 @@ Hardware configuration and PLC tags for TIA Portal and other PLC tools	Hårdvaru
 Harness {} cannot be told from another one by its tag: rename it	Kabelstammen {} går inte att skilja från en annan på sin beteckning: byt namn på den
 Harness {} has blanks around its tag: remove them	Kabelstammen {} har blanksteg runt sin beteckning: ta bort dem
 Head (CPU / coupler)	Huvudenhet (CPU / kopplare)
+Header	Rubrik
 Header row	Rubrikrad
 Heat map	Värmekarta
 Heated to {} % of what trips it	Uppvärmd till {} % av utlösningsgränsen
@@ -1415,6 +1425,7 @@ Left / top edge	Vänster / övre kant
 Left button	Vänster knapp
 Left edges	Vänsterkanter
 Left leaf	Vänster blad
+Left out when it is empty in every row	Utelämnas när den är tom i varje rad
 Legend plates (door devices)	Märkskyltar (dörrapparater)
 Length from the node to the device	Längd från noden till apparaten
 Length inside an enclosure	Längd inne i en kapsling
@@ -1454,6 +1465,7 @@ Linked file	Länkad fil
 Linked to this request	Länkad till den här begäran
 Links between buildings	Förbindelser mellan byggnader
 Links solenoid valves with the coil of the same number (-QM3 › -MB3) and copies function texts	Länkar magnetventiler med spolen med samma nummer (-QM3 › -MB3) och kopierar funktionstexter
+List of values	Lista med värden
 List projects	Lista projekt
 Listening on {}	Lyssnar på {}
 Live	Spänningsförande
@@ -1505,6 +1517,7 @@ Macro…	Makro…
 Main earthing busbar	Huvudjordningsskena
 Main part of the device	Enhetens huvudartikel
 Main working window	Huvudarbetsfönster
+Make reports of your own from formats: the objects, filter, groups, sorts and columns, with a preview	Skapa egna rapporter av format: objekten, filter, grupper, sorteringar och kolumner, med förhandsgranskning
 Make the selected elements of this project equal to the compared ones	Gör de markerade elementen i det här projektet lika med de jämförda
 Maker	Tillverkare
 Makes a year up for the place of the plot of clear, partly cloudy and overcast days: enough to compare rooms, not the weather of the place	Sätter ihop ett år för tomtens plats av klara, delvis molniga och mulna dagar: tillräckligt för att jämföra rum, inte platsens väder
@@ -1531,6 +1544,7 @@ Master data	Grunddata
 Max. pressure	Max. tryck
 Max. width	Max. bredd
 Maximize	Maximera
+Maximum	Maximum
 Maximum fill of a carrier	Högsta fyllnadsgrad för en kabelbärare
 Mean: typical operation	Medel: typisk drift
 Measure	Mät
@@ -1553,6 +1567,7 @@ Millimetres of the drawing per millimetre of the page	Millimeter av ritningen pe
 Min. bend radius	Min. böjradie
 Minimize	Minimera
 Minimize the ribbon	Minimera menyfliksområdet
+Minimum	Minimum
 Mirror	Spegelvänd
 Mirror (selection or symbol being placed)	Spegla (markering eller symbol som placeras)
 Mixed	Blandat
@@ -1668,6 +1683,7 @@ New project from {}	Nytt projekt från {}
 New project in new window	Nytt projekt i nytt fönster
 New project scheme from the selected one	Nytt projektschema från det markerade
 New project, not saved yet	Nytt projekt, inte sparat än
+New report definition	Ny rapportdefinition
 New report page	Ny rapportsida
 New request	Ny begäran
 New revision	Ny revision
@@ -1824,6 +1840,7 @@ On half of the working plane	På hälften av arbetsplanet
 On startup	Vid start
 On the centre line, straight from the luminaires that shine in emergency operation	På mittlinjen, direkt från de armaturer som lyser vid nöddrift
 On the roof, joined to the air-termination conductors; move it to its place	På taket, förbunden med uppfångningsledarna; flytta den till sin plats
+One format per line: objects equal in all of them share a row	Ett format per rad: objekt som är lika i alla delar en rad
 One leaf	Ett blad
 One level down	En nivå ned
 One level up	En nivå upp
@@ -1906,6 +1923,7 @@ Open…	Öppna…
 Operate	Manövrera
 Operations / year	Manövrer / år
 Option	Alternativ
+Optional	Valfri
 Options	Alternativ
 Orbit direction	Rotationsriktning
 Orbit the 3D view	Rotera 3D-vyn
@@ -2313,6 +2331,7 @@ Report blocks at {}: {} pages generated; {} kept their pages, their report is no
 Report blocks start new pages for every value of this column	Rapportblock börjar nya sidor för varje värde i den här kolumnen
 Report blocks updated: {} pages	Rapportblock uppdaterade: {} sidor
 Report blocks…	Rapportblock…
+Report designer	Rapportdesigner
 Report forms	Rapportformulären
 Report name (page heading)	Rapportnamn (sidrubrik)
 Report with all harness wires	Rapport med alla kabelstamsledningar
@@ -2676,6 +2695,7 @@ Solid	Heldragen
 Some of your changes were not taken by the project server. Your version stays in the Project server pane, also after discarding.	Några av dina ändringar togs inte emot av projektservern. Din version finns kvar i fönstret Projektserver, även efter kassering.
 Some wires have no length: place their devices in the panel layout or set the field length.	Vissa ledningar saknar längd: placera deras apparater i skåplayouten eller ange fältlängden.
 Someone at a place who looks one way: the glare of the luminaires is rated there, and no longer at assumed seats	Någon på en plats som tittar åt ett håll: armaturernas bländning värderas där, och inte längre vid antagna sittplatser
+Sort	Sortering
 Sort by designation	Sortera efter beteckning
 Sort order	Sorteringsordning
 Sort pages by designation	Sortera sidor efter beteckning
@@ -2723,6 +2743,7 @@ Stop the check at once; the results shown stay those of an earlier state until t
 Stopped	Stoppad
 Stopped after {} requests to the model. Send a message to go on.	Stoppade efter {} förfrågningar till modellen. Skicka ett meddelande för att fortsätta.
 Stops the calculation of the lighting; Calculate in the Lighting tab starts it again	Stoppar beräkningen av belysningen; Beräkna i fliken Belysning startar den igen
+Stores the definition in the project: a report of its name beside the built-in ones	Sparar definitionen i projektet: en rapport med dess namn bredvid de inbyggda
 Stratification (factor c)	Skiktning (faktor c)
 Strings	Strängar
 Strings of this kind in parallel	Strängar av detta slag parallellt
@@ -2849,6 +2870,7 @@ The change request is gone	Ändringsbegäran finns inte längre
 The changes are written in English.	Ändringarna är skrivna på engelska.
 The check warns about cable ducts filled above this level	Kontrollen varnar för kabelkanaler som är fyllda över den här nivån
 The checks keep the distances between classes and let classes overlap as set in Layout checks	Kontrollerna håller avstånden mellan klasser och låter klasser överlappa enligt inställningarna i Layoutkontroller
+The column holds device tags	Kolumnen innehåller apparatbeteckningar
 The commands of all plugins by plugin, with a search; the star pins a command to the Plugins tab	Kommandona för alla plugins per plugin, med sökning; stjärnan fäster ett kommando på fliken Plugins
 The comment or markup is no longer in the project	Kommentaren eller markeringen finns inte längre i projektet
 The connection runs from {} to {} now	Förbindelsen går nu från {} till {}
@@ -3095,6 +3117,7 @@ Too dark	För mörkt
 Top edges	Överkanter
 Top left	Övre vänster
 Top right	Övre höger
+Total row	Summarad
 Total selectivity	Total selektivitet
 Touch screen	Pekskärm
 Transfer project parts to database	Överför projektartiklar till databasen

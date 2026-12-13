@@ -9,6 +9,7 @@ A mounting plane cannot be parallel to {}	Asennustaso ei voi olla yhdensuuntaine
 A new formula {} needs its formula	Uusi kaava {} tarvitsee kaavalausekkeen
 A page named {} already exists	Sivu nimeltä {} on jo olemassa
 A page needs a name	Sivulla on oltava nimi
+A report definition named {} exists already	Raporttimääritys nimeltä {} on jo olemassa
 A segment cannot be moved below itself	Segmenttiä ei voi siirtää itsensä alle
 A segment needs two different nodes	Osuus tarvitsee kaksi eri solmua
 A standard cannot hold {} yet: only {}	Standardi ei vielä voi sisältää kohdetta {}: vain {}
@@ -800,7 +801,6 @@ No potential definition {}	Ei potentiaalin määritystä {}
 No project function definition {}	Projektin toimintomäärittelyä {} ei ole
 No reference drawing {}	Ei viitepiirustusta {}
 No region with id {}	Ei aluetta tunnuksella {}
-No report definition named {}	Raporttimääritystä nimeltä {} ei ole
 No routed item {}	Ei reititettyä kohdetta {}
 No routing path or reservation {}	Ei reitityspolkua tai varausta {}
 No rule for {} and {}	Ei sääntöä luokille {} ja {}

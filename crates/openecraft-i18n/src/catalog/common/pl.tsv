@@ -451,6 +451,7 @@ No protection {}	Brak ochrony {}
 No protective measure of its own	Brak własnego środka ochrony
 No report block named {}	Brak bloku raportu o nazwie {}
 No report block {}	Brak bloku raportu {}
+No report definition named {}	Brak definicji raportu o nazwie {}
 No room named {}	Brak pomieszczenia o nazwie {}
 No routed wire {} – {}	Brak poprowadzonego przewodu {} – {}
 No rule {}	Brak reguły {}
@@ -772,6 +773,7 @@ Structure	Struktura
 Subproject name	Nazwa podprojektu
 Subsystem	Podsystem
 Successor	Następca
+Sum	Suma
 Summary	Podsumowanie
 Supplier	Dostawca
 Supply	Zasilanie mediami

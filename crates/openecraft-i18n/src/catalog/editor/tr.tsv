@@ -81,6 +81,7 @@ A drag to the side turns the 3D view the other way round	Yana sürükleme 3B gö
 A drag up or down tilts the 3D view the other way round	Yukarı veya aşağı sürükleme 3B görünümü ters yönde eğer
 A file of the same name in the folder gets a new version (checked out and in), otherwise the file is added	Klasörde aynı adlı bir dosya varsa yeni bir sürüm alır (kullanıma alınıp iade edilir), aksi halde dosya eklenir
 A folder with one small file per page, device and part instead of one project file, for version control such as git	Tek bir proje dosyası yerine her sayfa, cihaz ve parça başına küçük bir dosya içeren klasör, git gibi sürüm denetimi için
+A format that gives true for the objects listed; empty: all of them	Listelenen nesneler için doğru veren bir format; boş: hepsi
 A frame behind the door that swings out on its hinges: click the cabinet in the 3D view (or the face shown) to put it in, then drag its grips to move it	Kapının arkasında menteşeleri üzerinde dışa dönen çerçeve: yerleştirmek için 3B görünümde panoya (ya da gösterilen yüze) tıklayın, sonra taşımak için tutamaçlarını sürükleyin
 A further view of the model beside the others, at the same scale	Modelin diğerlerinin yanında, aynı ölçekte bir görünüşü daha
 A grid size the page keeps as its own; (your grid size): the page uses yours	Sayfanın kendine ait olarak tuttuğu ızgara boyutu; (ızgara boyutunuz): sayfa sizinkini kullanır
@@ -107,12 +108,16 @@ A project folder is a folder of files: the browser cannot open it. Convert it to
 A rectangle where the light is calculated on its own and has to reach values of its own	Işığın ayrıca hesaplandığı ve kendi değerlerine ulaşması gereken bir dikdörtgen
 A reference point at the origin of the plant	Tesisin orijininde bir referans noktası
 A report block generates the pages of a report, e.g. one terminal diagram per strip, and updates them.	Rapor bloğu, bir raporun sayfalarını oluşturur (ör. şerit başına bir klemens şeması) ve bunları günceller.
+A row for	Şunun için bir satır
+A row per element of	Şunun her öğesi için bir satır
 A scenario operates devices, lets time pass and says what is expected; the project check plays every scenario.	Senaryo cihazlara kumanda eder, zamanın geçmesini sağlar ve ne beklendiğini belirtir; proje kontrolü her senaryoyu oynatır.
 A schematic page 3.1, 3.2, … after the current page, kept as sub-page when renumbering	Geçerli sayfadan sonra 3.1, 3.2, … şeklinde bir şema sayfası; yeniden numaralandırmada alt sayfa olarak kalır
 A schematic page per planned device with a page macro that is not in the schematic yet (selected segment, otherwise all)	Sayfa makrosu olan ve henüz şemada bulunmayan her planlanmış cihaz için bir şema sayfası (seçili segment, aksi halde tümü)
+A set of each object, such as connection_points or device_parts; empty: a row per object	Her nesnenin bir kümesi, örneğin connection_points veya device_parts; boş: nesne başına bir satır
 A sheet that divides the cabinet: click a wall, the roof or the bottom in the 3D view (or the face shown) to put it parallel to it, then drag its grips to move it	Panoyu bölen sac: paralel yerleştirmek için 3B görünümde bir duvara, üste veya tabana (ya da gösterilen yüze) tıklayın, sonra taşımak için tutamaçlarını sürükleyin
 A split project (.oecp) is a folder with one small file per page, device, part and embedded file, for version control such as git: File › Save as split project.	Bölünmüş proje (.oecp), git gibi sürüm denetimi için her sayfa, cihaz, parça ve gömülü dosya başına küçük bir dosya içeren bir klasördür: Dosya › Bölünmüş proje olarak kaydet.
 A split project is a folder of files: the browser cannot open it. Convert it to a project file (.oec) or an archive (.oecz) first.	Bölünmüş proje bir dosya klasörüdür: tarayıcı onu açamaz. Önce bir proje dosyasına (.oec) veya arşive (.oecz) dönüştürün.
+A step of a plugin that changes the table (list_report_steps); empty: none	Tabloyu değiştiren bir eklenti adımı (list_report_steps); boş: yok
 A template file to pass on; New › From a template file… starts projects from it	Başkalarına vermek için bir şablon dosyası; Yeni › Bir şablon dosyasından… bununla projeler başlatır
 A template of this name is replaced.	Bu ada sahip bir şablon değiştirilir.
 A template sets the page type, plot frame, title block, structure and description of a new page and places its content.	Şablon, yeni bir sayfanın sayfa tipini, çizim çerçevesini, antetini, yapısını ve açıklamasını belirler ve içeriğini yerleştirir.
@@ -180,6 +185,7 @@ Affected pages ({})	Etkilenen sayfalar ({})
 Agent	Ajan
 Agents set up with the old token lose access	Eski belirteçle kurulan ajanlar erişimi kaybeder
 Agents that start a program (Claude Desktop)	Bir program başlatan ajanlar (Claude Desktop)
+Aggregate	Toplama
 Air at devices at most	Cihazlarda hava en fazla
 Air temperature	Hava sıcaklığı
 Air temperature at the devices	Cihazlardaki hava sıcaklığı
@@ -531,6 +537,7 @@ Closed {} on the project server	{} proje sunucusunda kapatıldı
 Closes OpenECraft, installs the downloaded update and starts it again	OpenECraft'ı kapatır, indirilen güncellemeyi yükler ve yeniden başlatır
 Closes the project, asking to save unsaved changes, and shows the start page	Projeyi kapatır, kaydedilmemiş değişiklikleri kaydetmeyi sorar ve başlangıç sayfasını gösterir
 Cloudflare Access: {}	Cloudflare Access: {}
+Code step	Kod adımı
 Codes of the classes	Sınıfların kodları
 Codes of the structure management	Yapı yönetiminin kodları
 Collaboration	İş birliği
@@ -725,6 +732,7 @@ Delete loop	Döngüyü sil
 Delete macro	Makroyu sil
 Delete node	Düğümü sil
 Delete page	Sayfayı sil
+Delete report definition	Rapor tanımını sil
 Delete request	Talebi sil
 Delete roof	Çatıyı sil
 Delete roof window	Çatı penceresini sil
@@ -1046,6 +1054,7 @@ Finish a wire, polyline, polygon or wall	Kablo, çoklu çizgi, çokgen veya duva
 Finish or cancel the drawing, then back to selecting	Çizimi bitir veya iptal et, sonra seçime dön
 Finished changes of a project opened from the project server are saved to it by themselves; input under way is saved once it is finished. Locks are kept. Save (Ctrl+S) still saves at once.	Proje sunucusundan açılan bir projenin tamamlanan değişiklikleri kendiliğinden sunucuya kaydedilir; süren giriş tamamlanınca kaydedilir. Kilitler korunur. Kaydet (Ctrl+S) yine hemen kaydeder.
 First row	İlk satır
+First value	İlk değer
 Fit all plastic covers	Tüm plastik kapakları tak
 Fit level	Seviyeye sığdır
 Fit page	Sayfaya sığdır
@@ -1177,6 +1186,7 @@ Hardware configuration and PLC tags for TIA Portal and other PLC tools	TIA Porta
 Harness {} cannot be told from another one by its tag: rename it	Kablo demeti {} etiketiyle başka bir demetten ayırt edilemiyor: yeniden adlandırın
 Harness {} has blanks around its tag: remove them	Kablo demeti {} etiketinin çevresinde boşluk var: bunları kaldırın
 Head (CPU / coupler)	Kafa modülü (CPU / kuplör)
+Header	Başlık
 Header row	Başlık satırı
 Heat map	Isı haritası
 Heated to {} % of what trips it	Açma eşiğinin %{} düzeyine kadar ısındı
@@ -1415,6 +1425,7 @@ Left / top edge	Sol / üst kenar
 Left button	Sol düğme
 Left edges	Sol kenarlar
 Left leaf	Sol kanat
+Left out when it is empty in every row	Her satırda boşsa atlanır
 Legend plates (door devices)	Tanıtım plakaları (kapı cihazları)
 Length from the node to the device	Düğümden cihaza uzunluk
 Length inside an enclosure	Pano içi uzunluk
@@ -1454,6 +1465,7 @@ Linked file	İlişkilendirilmiş dosya
 Linked to this request	Bu taleple bağlantılı
 Links between buildings	Binalar arası bağlantılar
 Links solenoid valves with the coil of the same number (-QM3 › -MB3) and copies function texts	Solenoid valfleri aynı numaralı bobinle (-QM3 › -MB3) ilişkilendirir ve fonksiyon metinlerini kopyalar
+List of values	Değer listesi
 List projects	Projeleri listele
 Listening on {}	{} üzerinde dinleniyor
 Live	Gerilim altında
@@ -1505,6 +1517,7 @@ Macro…	Makro…
 Main earthing busbar	Ana topraklama barası
 Main part of the device	Cihazın ana parçası
 Main working window	Ana çalışma penceresi
+Make reports of your own from formats: the objects, filter, groups, sorts and columns, with a preview	Formatlardan kendi raporlarınızı oluşturun: nesneler, filtre, gruplar, sıralamalar ve sütunlar, önizlemeyle
 Make the selected elements of this project equal to the compared ones	Bu projenin seçili öğelerini karşılaştırılanlarla aynı yap
 Maker	Üretici
 Makes a year up for the place of the plot of clear, partly cloudy and overcast days: enough to compare rooms, not the weather of the place	Arsanın yeri için açık, parçalı bulutlu ve kapalı günlerden bir yıl oluşturur: odaları karşılaştırmaya yeter, yerin hava durumu değildir
@@ -1531,6 +1544,7 @@ Master data	Ana veriler
 Max. pressure	Maks. basınç
 Max. width	Maks. genişlik
 Maximize	Ekranı kapla
+Maximum	Maksimum
 Maximum fill of a carrier	Bir taşıyıcının maksimum doluluğu
 Mean: typical operation	Ortalama: tipik çalışma
 Measure	Ölç
@@ -1553,6 +1567,7 @@ Millimetres of the drawing per millimetre of the page	Çizimin milimetresi, sayf
 Min. bend radius	Min. bükme yarıçapı
 Minimize	Simge durumuna küçült
 Minimize the ribbon	Şeridi küçült
+Minimum	Minimum
 Mirror	Yansıt
 Mirror (selection or symbol being placed)	Yansıt (seçim veya yerleştirilen sembol)
 Mixed	Karışık
@@ -1668,6 +1683,7 @@ New project from {}	{} şablonundan yeni proje
 New project in new window	Yeni pencerede yeni proje
 New project scheme from the selected one	Seçili şemadan yeni proje şeması
 New project, not saved yet	Yeni proje, henüz kaydedilmedi
+New report definition	Yeni rapor tanımı
 New report page	Yeni rapor sayfası
 New request	Yeni talep
 New revision	Yeni revizyon
@@ -1824,6 +1840,7 @@ On half of the working plane	Çalışma düzleminin yarısında
 On startup	Başlangıçta
 On the centre line, straight from the luminaires that shine in emergency operation	Orta çizgide, doğrudan acil durum işletiminde yanan armatürlerden
 On the roof, joined to the air-termination conductors; move it to its place	Çatıda, yakalama iletkenlerine bağlı; yerine taşıyın
+One format per line: objects equal in all of them share a row	Satır başına bir format: hepsinde eşit olan nesneler bir satırı paylaşır
 One leaf	Tek kanat
 One level down	Bir seviye aşağı
 One level up	Bir seviye yukarı
@@ -1906,6 +1923,7 @@ Open…	Aç…
 Operate	Kumanda et
 Operations / year	Çalışma / yıl
 Option	Seçenek
+Optional	İsteğe bağlı
 Options	Seçenekler
 Orbit direction	Döndürme yönü
 Orbit the 3D view	3B görünümü döndür
@@ -2313,6 +2331,7 @@ Report blocks at {}: {} pages generated; {} kept their pages, their report is no
 Report blocks start new pages for every value of this column	Rapor blokları bu sütunun her değeri için yeni sayfa başlatır
 Report blocks updated: {} pages	Rapor blokları güncellendi: {} sayfa
 Report blocks…	Rapor blokları…
+Report designer	Rapor tasarımcısı
 Report forms	Rapor formları
 Report name (page heading)	Rapor adı (sayfa başlığı)
 Report with all harness wires	Tüm kablo demeti tellerini içeren rapor
@@ -2676,6 +2695,7 @@ Solid	Düz
 Some of your changes were not taken by the project server. Your version stays in the Project server pane, also after discarding.	Değişikliklerinizin bir kısmı proje sunucusu tarafından alınmadı. Sürümünüz, attıktan sonra da Proje sunucusu bölmesinde kalır.
 Some wires have no length: place their devices in the panel layout or set the field length.	Bazı tellerin uzunluğu yok: cihazlarını pano yerleşimine yerleştirin veya alan uzunluğunu ayarlayın.
 Someone at a place who looks one way: the glare of the luminaires is rated there, and no longer at assumed seats	Bir yerde duran ve tek yöne bakan biri: armatürlerin kamaşması artık varsayılan oturma yerlerinde değil, orada değerlendirilir
+Sort	Sıralama
 Sort by designation	Tanıma göre sırala
 Sort order	Sıralama
 Sort pages by designation	Sayfaları tanıma göre sırala
@@ -2723,6 +2743,7 @@ Stop the check at once; the results shown stay those of an earlier state until t
 Stopped	Durduruldu
 Stopped after {} requests to the model. Send a message to go on.	Modele yapılan {} istekten sonra durduruldu. Devam etmek için bir mesaj gönderin.
 Stops the calculation of the lighting; Calculate in the Lighting tab starts it again	Aydınlatma hesaplamasını durdurur; Aydınlatma sekmesinde Hesapla onu yeniden başlatır
+Stores the definition in the project: a report of its name beside the built-in ones	Tanımı projede saklar: yerleşik olanların yanında adını taşıyan bir rapor
 Stratification (factor c)	Tabakalaşma (c faktörü)
 Strings	Diziler
 Strings of this kind in parallel	Bu türdeki paralel diziler
@@ -2849,6 +2870,7 @@ The change request is gone	Değişiklik talebi artık yok
 The changes are written in English.	Değişiklikler İngilizce yazılmıştır.
 The check warns about cable ducts filled above this level	Kontrol, bu düzeyin üzerinde dolu kablo kanalları için uyarır
 The checks keep the distances between classes and let classes overlap as set in Layout checks	Kontroller, Yerleşim kontrollerinde ayarlandığı gibi sınıflar arasındaki mesafeleri korur ve sınıfların üst üste binmesine izin verir
+The column holds device tags	Sütun cihaz etiketlerini içerir
 The commands of all plugins by plugin, with a search; the star pins a command to the Plugins tab	Tüm eklentilerin komutları eklentiye göre, aramayla; yıldız bir komutu Eklentiler sekmesine sabitler
 The comment or markup is no longer in the project	Yorum veya işaret artık projede yok
 The connection runs from {} to {} now	Bağlantı artık {} noktasından {} noktasına gidiyor
@@ -3095,6 +3117,7 @@ Too dark	Çok karanlık
 Top edges	Üst kenarlar
 Top left	Sol üst
 Top right	Sağ üst
+Total row	Toplam satırı
 Total selectivity	Tam seçicilik
 Touch screen	Dokunmatik ekran
 Transfer project parts to database	Proje parçalarını veritabanına aktar

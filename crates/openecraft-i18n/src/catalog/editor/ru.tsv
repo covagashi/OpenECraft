@@ -81,6 +81,7 @@ A drag to the side turns the 3D view the other way round	Перетаскива�
 A drag up or down tilts the 3D view the other way round	Перетаскивание вверх или вниз наклоняет 3D-вид в обратную сторону
 A file of the same name in the folder gets a new version (checked out and in), otherwise the file is added	Одноимённый файл в папке получает новую версию (извлекается и возвращается), иначе файл добавляется
 A folder with one small file per page, device and part instead of one project file, for version control such as git	Папка с одним небольшим файлом на каждую страницу, устройство и изделие вместо одного файла проекта, для систем контроля версий, таких как git
+A format that gives true for the objects listed; empty: all of them	Формат, дающий истину для перечисленных объектов; пусто: все
 A frame behind the door that swings out on its hinges: click the cabinet in the 3D view (or the face shown) to put it in, then drag its grips to move it	Рама за дверью, поворачивающаяся на петлях: щёлкните по шкафу в 3D-виде (или по показанной поверхности), чтобы установить её, затем перетащите маркеры, чтобы переместить
 A further view of the model beside the others, at the same scale	Ещё один вид модели рядом с остальными, в том же масштабе
 A grid size the page keeps as its own; (your grid size): the page uses yours	Шаг сетки, который лист оставляет за собой; (ваш шаг сетки): лист использует ваш
@@ -107,12 +108,16 @@ A project folder is a folder of files: the browser cannot open it. Convert it to
 A rectangle where the light is calculated on its own and has to reach values of its own	Прямоугольник, в котором свет рассчитывается отдельно и который должен достигать собственных значений
 A reference point at the origin of the plant	Опорная точка в начале координат установки
 A report block generates the pages of a report, e.g. one terminal diagram per strip, and updates them.	Блок отчёта создаёт листы отчёта, например одну схему клемм на колодку, и обновляет их.
+A row for	Строка для
+A row per element of	Строка на элемент множества
 A scenario operates devices, lets time pass and says what is expected; the project check plays every scenario.	Сценарий приводит устройства в действие, выжидает время и задаёт, что ожидается; проверка проекта воспроизводит каждый сценарий.
 A schematic page 3.1, 3.2, … after the current page, kept as sub-page when renumbering	Лист схемы 3.1, 3.2, … после текущего листа, при перенумерации остаётся подлистом
 A schematic page per planned device with a page macro that is not in the schematic yet (selected segment, otherwise all)	Лист схемы для каждого запланированного устройства с макросом листа, которого ещё нет на схеме (выбранный сегмент, иначе все)
+A set of each object, such as connection_points or device_parts; empty: a row per object	Множество каждого объекта, например connection_points или device_parts; пусто: строка на объект
 A sheet that divides the cabinet: click a wall, the roof or the bottom in the 3D view (or the face shown) to put it parallel to it, then drag its grips to move it	Лист, разделяющий шкаф: щёлкните в 3D-виде по стенке, крыше или дну (или по показанной поверхности), чтобы разместить его параллельно ей, затем перетащите маркеры, чтобы переместить
 A split project (.oecp) is a folder with one small file per page, device, part and embedded file, for version control such as git: File › Save as split project.	Разделённый проект (.oecp) — это папка с одним небольшим файлом на каждую страницу, устройство, изделие и встроенный файл, для систем контроля версий, таких как git: Файл › Сохранить как разделённый проект.
 A split project is a folder of files: the browser cannot open it. Convert it to a project file (.oec) or an archive (.oecz) first.	Разделённый проект — это папка с файлами: браузер не может её открыть. Сначала преобразуйте его в файл проекта (.oec) или архив (.oecz).
+A step of a plugin that changes the table (list_report_steps); empty: none	Шаг плагина, изменяющий таблицу (list_report_steps); пусто: нет
 A template file to pass on; New › From a template file… starts projects from it	Файл шаблона для передачи другим; Создать › Из файла шаблона… создаёт из него проекты
 A template of this name is replaced.	Шаблон с этим именем будет заменён.
 A template sets the page type, plot frame, title block, structure and description of a new page and places its content.	Шаблон задаёт тип листа, рамку, основную надпись, структуру и описание нового листа и размещает его содержимое.
@@ -180,6 +185,7 @@ Affected pages ({})	Затронутые листы ({})
 Agent	Агент
 Agents set up with the old token lose access	Агенты, настроенные со старым маркером, теряют доступ
 Agents that start a program (Claude Desktop)	Агенты, запускающие программу (Claude Desktop)
+Aggregate	Агрегат
 Air at devices at most	Воздух у устройств не более
 Air temperature	Температура воздуха
 Air temperature at the devices	Температура воздуха у устройств
@@ -531,6 +537,7 @@ Closed {} on the project server	{} закрыт на сервере проект
 Closes OpenECraft, installs the downloaded update and starts it again	Закрывает OpenECraft, устанавливает загруженное обновление и снова запускает программу
 Closes the project, asking to save unsaved changes, and shows the start page	Закрывает проект, предлагая сохранить несохранённые изменения, и показывает начальную страницу
 Cloudflare Access: {}	Cloudflare Access: {}
+Code step	Шаг кода
 Codes of the classes	Коды классов
 Codes of the structure management	Коды управления структурой
 Collaboration	Совместная работа
@@ -724,6 +731,7 @@ Delete loop	Удалить контур
 Delete macro	Удалить макрос
 Delete node	Удалить узел
 Delete page	Удалить лист
+Delete report definition	Удалить определение отчёта
 Delete request	Удалить запрос
 Delete roof	Удалить крышу
 Delete roof window	Удалить мансардное окно
@@ -1045,6 +1053,7 @@ Finish a wire, polyline, polygon or wall	Завершить провод, пол
 Finish or cancel the drawing, then back to selecting	Завершить или отменить рисование и вернуться к выбору
 Finished changes of a project opened from the project server are saved to it by themselves; input under way is saved once it is finished. Locks are kept. Save (Ctrl+S) still saves at once.	Завершённые изменения проекта, открытого с сервера проектов, сохраняются на нём сами; незавершённый ввод сохраняется после его завершения. Блокировки остаются. Сохранить (Ctrl+S) по-прежнему сохраняет сразу.
 First row	Первая строка
+First value	Первое значение
 Fit all plastic covers	Установить все пластиковые крышки
 Fit level	Вписать по уровню
 Fit page	По размеру листа
@@ -1176,6 +1185,7 @@ Hardware configuration and PLC tags for TIA Portal and other PLC tools	Аппа�
 Harness {} cannot be told from another one by its tag: rename it	Жгут {} нельзя отличить от другого по обозначению: переименуйте его
 Harness {} has blanks around its tag: remove them	Вокруг обозначения жгута {} есть пробелы: удалите их
 Head (CPU / coupler)	Головной модуль (CPU / соединитель)
+Header	Заголовок
 Header row	Строка заголовка
 Heat map	Тепловая карта
 Heated to {} % of what trips it	Нагрев: {} % от порога срабатывания
@@ -1414,6 +1424,7 @@ Left / top edge	Левый / верхний край
 Left button	Левая кнопка
 Left edges	По левому краю
 Left leaf	Левая створка
+Left out when it is empty in every row	Опускается, если пуст во всех строках
 Legend plates (door devices)	Шильдики (устройства на двери)
 Length from the node to the device	Длина от узла до устройства
 Length inside an enclosure	Длина внутри корпуса
@@ -1453,6 +1464,7 @@ Linked file	Связанный файл
 Linked to this request	Связано с этим запросом
 Links between buildings	Связи между зданиями
 Links solenoid valves with the coil of the same number (-QM3 › -MB3) and copies function texts	Связывает электромагнитные клапаны с катушкой с тем же номером (-QM3 › -MB3) и копирует тексты функций
+List of values	Список значений
 List projects	Список проектов
 Listening on {}	Прослушивание {}
 Live	Под напряжением
@@ -1504,6 +1516,7 @@ Macro…	Макрос…
 Main earthing busbar	Главная заземляющая шина
 Main part of the device	Основное изделие устройства
 Main working window	Главное рабочее окно
+Make reports of your own from formats: the objects, filter, groups, sorts and columns, with a preview	Создавайте собственные отчёты из форматов: объекты, фильтр, группы, сортировки и столбцы, с предпросмотром
 Make the selected elements of this project equal to the compared ones	Сделать выбранные элементы этого проекта такими же, как сравниваемые
 Maker	Производитель
 Makes a year up for the place of the plot of clear, partly cloudy and overcast days: enough to compare rooms, not the weather of the place	Составляет для места участка год из ясных, переменно облачных и пасмурных дней: достаточно для сравнения помещений, но не погода места
@@ -1530,6 +1543,7 @@ Master data	Основные данные
 Max. pressure	Макс. давление
 Max. width	Макс. ширина
 Maximize	Развернуть
+Maximum	Максимум
 Maximum fill of a carrier	Максимальное заполнение кабельной конструкции
 Mean: typical operation	Средняя: типичная работа
 Measure	Измерить
@@ -1552,6 +1566,7 @@ Millimetres of the drawing per millimetre of the page	Миллиметры че�
 Min. bend radius	Мин. радиус изгиба
 Minimize	Свернуть
 Minimize the ribbon	Свернуть ленту
+Minimum	Минимум
 Mirror	Отразить
 Mirror (selection or symbol being placed)	Отразить (выделенное или размещаемый символ)
 Mixed	Разные
@@ -1667,6 +1682,7 @@ New project from {}	Новый проект из {}
 New project in new window	Новый проект в новом окне
 New project scheme from the selected one	Новая схема проекта на основе выбранной
 New project, not saved yet	Новый проект, ещё не сохранён
+New report definition	Новое определение отчёта
 New report page	Новый лист отчёта
 New request	Новый запрос
 New revision	Новая ревизия
@@ -1823,6 +1839,7 @@ On half of the working plane	На половине рабочей плоскос
 On startup	При запуске
 On the centre line, straight from the luminaires that shine in emergency operation	На осевой линии, прямо от светильников, горящих в аварийном режиме
 On the roof, joined to the air-termination conductors; move it to its place	На крыше, соединён с молниеприёмными проводниками; переместите его на место
+One format per line: objects equal in all of them share a row	Один формат на строку: объекты, равные во всех, делят строку
 One leaf	Одна створка
 One level down	На уровень ниже
 One level up	На уровень выше
@@ -1905,6 +1922,7 @@ Open…	Открыть…
 Operate	Привести в действие
 Operations / year	Срабатываний / год
 Option	Параметр
+Optional	Необязательный
 Options	Параметры
 Orbit direction	Направление вращения
 Orbit the 3D view	Вращать 3D-вид
@@ -2312,6 +2330,7 @@ Report blocks at {}: {} pages generated; {} kept their pages, their report is no
 Report blocks start new pages for every value of this column	Блоки отчётов начинают новые листы для каждого значения этого столбца
 Report blocks updated: {} pages	Блоки отчётов обновлены: листов – {}
 Report blocks…	Блоки отчётов…
+Report designer	Конструктор отчётов
 Report forms	Формы отчётов
 Report name (page heading)	Имя отчёта (заголовок листа)
 Report with all harness wires	Отчёт со всеми проводами жгута
@@ -2675,6 +2694,7 @@ Solid	Сплошная
 Some of your changes were not taken by the project server. Your version stays in the Project server pane, also after discarding.	Сервер проектов принял не все ваши изменения. Ваша версия остаётся на панели «Сервер проектов», даже после отказа.
 Some wires have no length: place their devices in the panel layout or set the field length.	У некоторых проводов нет длины: разместите их устройства в компоновке шкафа или задайте длину поля.
 Someone at a place who looks one way: the glare of the luminaires is rated there, and no longer at assumed seats	Кто-то в некотором месте смотрит в одну сторону: блескость светильников оценивается там, а не на предполагаемых местах
+Sort	Сортировка
 Sort by designation	Сортировать по обозначению
 Sort order	Порядок сортировки
 Sort pages by designation	Сортировать листы по обозначению
@@ -2722,6 +2742,7 @@ Stop the check at once; the results shown stay those of an earlier state until t
 Stopped	Остановлено
 Stopped after {} requests to the model. Send a message to go on.	Остановлено после запросов к модели: {}. Отправьте сообщение, чтобы продолжить.
 Stops the calculation of the lighting; Calculate in the Lighting tab starts it again	Останавливает расчёт освещения; «Рассчитать» на вкладке «Освещение» запускает его снова
+Stores the definition in the project: a report of its name beside the built-in ones	Сохраняет определение в проекте: отчёт с его именем рядом со встроенными
 Stratification (factor c)	Стратификация (коэффициент c)
 Strings	Цепочки
 Strings of this kind in parallel	Цепочки этого вида параллельно
@@ -2848,6 +2869,7 @@ The change request is gone	Запроса на изменение больше �
 The changes are written in English.	Изменения описаны на английском языке.
 The check warns about cable ducts filled above this level	Проверка предупреждает о кабельных каналах, заполненных сверх этого уровня
 The checks keep the distances between classes and let classes overlap as set in Layout checks	Проверки соблюдают расстояния между классами и допускают перекрытие классов, как задано в «Проверках компоновки»
+The column holds device tags	Столбец содержит обозначения устройств
 The commands of all plugins by plugin, with a search; the star pins a command to the Plugins tab	Команды всех плагинов по плагинам, с поиском; звёздочка закрепляет команду на вкладке «Плагины»
 The comment or markup is no longer in the project	Комментария или пометки больше нет в проекте
 The connection runs from {} to {} now	Соединение теперь идёт от {} к {}
@@ -3094,6 +3116,7 @@ Too dark	Слишком темно
 Top edges	По верхнему краю
 Top left	Слева сверху
 Top right	Справа сверху
+Total row	Строка итога
 Total selectivity	Полная селективность
 Touch screen	Сенсорный экран
 Transfer project parts to database	Передать изделия проекта в базу данных

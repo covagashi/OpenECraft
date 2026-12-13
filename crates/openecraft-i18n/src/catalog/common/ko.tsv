@@ -442,6 +442,7 @@ No protection {}	보호 {} 없음
 No protective measure of its own	자체 보호 조치 없음
 No report block named {}	이름이 {}인 보고서 블록 없음
 No report block {}	보고서 블록 {} 없음
+No report definition named {}	{}이라는 이름의 보고서 정의가 없습니다
 No room named {}	이름이 {}인 방이 없습니다
 No routed wire {} – {}	배선 경로가 지정된 전선 {} – {} 없음
 No rule {}	규칙 {} 없음
@@ -762,6 +763,7 @@ Structure	구조
 Subproject name	하위 프로젝트 이름
 Subsystem	하위 시스템
 Successor	후속 제품
+Sum	합계
 Summary	요약
 Supplier	공급업체
 Supply	공급

@@ -9,6 +9,7 @@ A mounting plane cannot be parallel to {}	Montážní rovina nemůže být rovno
 A new formula {} needs its formula	Nový vzorec {} potřebuje svůj výraz
 A page named {} already exists	Stránka s názvem {} již existuje
 A page needs a name	Stránka musí mít název
+A report definition named {} exists already	Definice výkazu s názvem {} již existuje
 A segment cannot be moved below itself	Segment nelze přesunout pod sebe sama
 A segment needs two different nodes	Úsek potřebuje dva různé uzly
 A standard cannot hold {} yet: only {}	Norma zatím nemůže obsahovat {}: pouze {}
@@ -800,7 +801,6 @@ No potential definition {}	Žádná definice potenciálu {}
 No project function definition {}	Žádná projektová definice funkce {}
 No reference drawing {}	Žádný referenční výkres {}
 No region with id {}	Žádná oblast s id {}
-No report definition named {}	Žádná definice výkazu s názvem {}
 No routed item {}	Žádný vedený prvek {}
 No routing path or reservation {}	Žádná trasa vedení ani rezervace {}
 No rule for {} and {}	Žádné pravidlo pro {} a {}

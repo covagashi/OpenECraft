@@ -80,6 +80,7 @@ A drag to the side turns the 3D view the other way round	옆으로 끌면 3D 보
 A drag up or down tilts the 3D view the other way round	위아래로 끌면 3D 보기가 반대 방향으로 기울어집니다
 A file of the same name in the folder gets a new version (checked out and in), otherwise the file is added	폴더에 같은 이름의 파일이 있으면 새 버전이 생성되고(체크 아웃 후 체크 인), 그렇지 않으면 파일이 추가됩니다
 A folder with one small file per page, device and part instead of one project file, for version control such as git	하나의 프로젝트 파일 대신 페이지, 장치 및 부품마다 작은 파일이 하나 있는 폴더, git과 같은 버전 관리용
+A format that gives true for the objects listed; empty: all of them	나열한 객체에 대해 참이 되는 형식. 비어 있음: 모두
 A frame behind the door that swings out on its hinges: click the cabinet in the 3D view (or the face shown) to put it in, then drag its grips to move it	문 뒤에서 경첩으로 회전하는 프레임: 3D 보기에서 캐비닛(또는 표시된 면)을 클릭하여 넣은 다음 그립을 끌어 이동하십시오
 A further view of the model beside the others, at the same scale	다른 뷰 옆에 같은 축척으로 모델의 뷰 하나 더
 A grid size the page keeps as its own; (your grid size): the page uses yours	페이지가 자체적으로 유지하는 그리드 크기. (사용자 그리드 크기): 페이지는 사용자의 크기를 사용합니다
@@ -106,12 +107,16 @@ A project folder is a folder of files: the browser cannot open it. Convert it to
 A rectangle where the light is calculated on its own and has to reach values of its own	빛이 따로 계산되며 자체 값에 도달해야 하는 직사각형
 A reference point at the origin of the plant	설비 원점의 기준점
 A report block generates the pages of a report, e.g. one terminal diagram per strip, and updates them.	보고서 블록은 보고서의 페이지(예: 단자대별 단자 다이어그램 하나)를 생성하고 업데이트합니다.
+A row for	다음을 위한 행
+A row per element of	다음의 요소마다 한 행
 A scenario operates devices, lets time pass and says what is expected; the project check plays every scenario.	시나리오는 장치를 조작하고, 시간을 경과시키며, 예상 결과를 지정합니다. 프로젝트 검사는 모든 시나리오를 실행합니다.
 A schematic page 3.1, 3.2, … after the current page, kept as sub-page when renumbering	현재 페이지 다음의 회로도 페이지 3.1, 3.2, …(번호를 다시 매길 때 하위 페이지로 유지됨)
 A schematic page per planned device with a page macro that is not in the schematic yet (selected segment, otherwise all)	페이지 매크로가 있고 아직 회로도에 없는 계획된 장치마다 회로도 페이지 한 개(선택한 세그먼트, 없으면 모두)
+A set of each object, such as connection_points or device_parts; empty: a row per object	각 객체의 집합(예: connection_points 또는 device_parts). 비어 있음: 객체마다 한 행
 A sheet that divides the cabinet: click a wall, the roof or the bottom in the 3D view (or the face shown) to put it parallel to it, then drag its grips to move it	캐비닛을 나누는 판: 3D 보기에서 벽, 지붕 또는 바닥(또는 표시된 면)을 클릭하여 평행하게 배치한 다음 그립을 끌어 이동하십시오
 A split project (.oecp) is a folder with one small file per page, device, part and embedded file, for version control such as git: File › Save as split project.	분할 프로젝트(.oecp)는 페이지, 장치, 부품 및 포함된 파일마다 작은 파일이 하나 있는 폴더로, git과 같은 버전 관리용입니다: 파일 › 분할 프로젝트로 저장.
 A split project is a folder of files: the browser cannot open it. Convert it to a project file (.oec) or an archive (.oecz) first.	분할 프로젝트는 파일이 들어 있는 폴더입니다. 브라우저에서는 열 수 없습니다. 먼저 프로젝트 파일(.oec) 또는 아카이브(.oecz)로 변환하세요.
+A step of a plugin that changes the table (list_report_steps); empty: none	표를 변경하는 플러그인 단계(list_report_steps). 비어 있음: 없음
 A template file to pass on; New › From a template file… starts projects from it	전달용 템플릿 파일. 새로 만들기 › 템플릿 파일에서…로 이 파일에서 프로젝트를 시작합니다
 A template of this name is replaced.	이 이름의 템플릿이 교체됩니다.
 A template sets the page type, plot frame, title block, structure and description of a new page and places its content.	템플릿은 새 페이지의 페이지 유형, 플롯 프레임, 표제란, 구조 및 설명을 설정하고 내용을 배치합니다.
@@ -179,6 +184,7 @@ Affected pages ({})	영향을 받는 페이지({})
 Agent	에이전트
 Agents set up with the old token lose access	이전 토큰으로 설정한 에이전트는 더 이상 액세스할 수 없습니다
 Agents that start a program (Claude Desktop)	프로그램을 시작하는 에이전트(Claude Desktop)
+Aggregate	집계
 Air at devices at most	장치 주변 공기 최대 온도
 Air temperature	공기 온도
 Air temperature at the devices	장치 주변 공기 온도
@@ -523,6 +529,7 @@ Closed / filled	닫힘 / 채움
 Closed {} on the project server	프로젝트 서버에서 {} 닫힘
 Closes OpenECraft, installs the downloaded update and starts it again	OpenECraft를 닫고 다운로드한 업데이트를 설치한 후 다시 시작합니다
 Closes the project, asking to save unsaved changes, and shows the start page	프로젝트를 닫고, 저장하지 않은 변경 사항을 저장할지 묻고, 시작 페이지를 표시합니다
+Code step	코드 단계
 Codes of the classes	클래스의 코드
 Codes of the structure management	구조 관리의 코드
 Collaboration	협업
@@ -714,6 +721,7 @@ Delete loop	루프 삭제
 Delete macro	매크로 삭제
 Delete node	노드 삭제
 Delete page	페이지 삭제
+Delete report definition	보고서 정의 삭제
 Delete request	요청 삭제
 Delete roof	지붕 삭제
 Delete roof window	천창 삭제
@@ -1031,6 +1039,7 @@ Finish a wire, polyline, polygon or wall	전선, 폴리선, 다각형 또는 벽
 Finish or cancel the drawing, then back to selecting	그리기를 끝내거나 취소한 뒤 선택으로 돌아가기
 Finished changes of a project opened from the project server are saved to it by themselves; input under way is saved once it is finished. Locks are kept. Save (Ctrl+S) still saves at once.	프로젝트 서버에서 연 프로젝트의 완료된 변경 내용은 자동으로 서버에 저장됩니다. 진행 중인 입력은 완료된 후 저장됩니다. 잠금은 유지됩니다. 저장 (Ctrl+S)은 계속 바로 저장합니다.
 First row	첫 행
+First value	첫 번째 값
 Fit all plastic covers	모든 플라스틱 커버 장착
 Fit level	레벨에 맞춤
 Fit page	페이지 맞춤
@@ -1160,6 +1169,7 @@ Hardware configuration and PLC tags for TIA Portal and other PLC tools	TIA Porta
 Harness {} cannot be told from another one by its tag: rename it	하네스 {}은(는) 태그로 다른 하네스와 구별할 수 없습니다. 이름을 바꾸세요
 Harness {} has blanks around its tag: remove them	하네스 {}의 태그 앞뒤에 공백이 있습니다. 공백을 제거하세요
 Head (CPU / coupler)	헤드(CPU / 커플러)
+Header	머리글
 Header row	머리글 행
 Heat map	열 지도
 Heated to {} % of what trips it	트립 수준의 {} %까지 가열됨
@@ -1392,6 +1402,7 @@ Left / top edge	왼쪽 / 위쪽 가장자리
 Left button	왼쪽 단추
 Left edges	왼쪽 가장자리
 Left leaf	왼쪽 날개
+Left out when it is empty in every row	모든 행에서 비어 있으면 생략
 Legend plates (door devices)	명판(도어 장치)
 Length from the node to the device	노드에서 장치까지의 길이
 Length inside an enclosure	외함 내부 길이
@@ -1428,6 +1439,7 @@ Linked data	연결된 데이터
 Linked file	연결된 파일
 Linked to this request	이 요청에 연결됨
 Links solenoid valves with the coil of the same number (-QM3 › -MB3) and copies function texts	솔레노이드 밸브를 번호가 같은 코일과 연결하고(-QM3 › -MB3) 기능 텍스트를 복사합니다
+List of values	값 목록
 List projects	프로젝트 나열
 Listening on {}	{}에서 수신 대기 중
 Live	통전 중
@@ -1479,6 +1491,7 @@ Macro…	매크로…
 Main earthing busbar	주 접지 부스바
 Main part of the device	장치의 주 부품
 Main working window	주 작업 창
+Make reports of your own from formats: the objects, filter, groups, sorts and columns, with a preview	형식에서 나만의 보고서 만들기: 객체, 필터, 그룹, 정렬, 열, 미리 보기 포함
 Make the selected elements of this project equal to the compared ones	이 프로젝트의 선택한 요소를 비교 대상과 같게 만듭니다
 Maker	제조업체
 Makes a year up for the place of the plot of clear, partly cloudy and overcast days: enough to compare rooms, not the weather of the place	장소 위치에 맞춰 맑은 날, 부분적으로 흐린 날, 흐린 날로 한 해를 구성합니다: 방을 비교하기에는 충분하지만 그 장소의 실제 기상은 아닙니다
@@ -1505,6 +1518,7 @@ Master data	마스터 데이터
 Max. pressure	최대 압력
 Max. width	최대 너비
 Maximize	최대화
+Maximum	최대
 Maximum fill of a carrier	케이블 지지대의 최대 충전율
 Mean: typical operation	평균: 일반 운전
 Measure	측정
@@ -1527,6 +1541,7 @@ Millimetres of the drawing per millimetre of the page	페이지 1밀리미터당
 Min. bend radius	최소 굽힘 반경
 Minimize	최소화
 Minimize the ribbon	리본 최소화
+Minimum	최소
 Mirror	대칭
 Mirror (selection or symbol being placed)	대칭(선택 항목 또는 배치 중인 심볼)
 Mixed	혼합
@@ -1640,6 +1655,7 @@ New project from {}	{}에서 새 프로젝트
 New project in new window	새 창에서 새 프로젝트
 New project scheme from the selected one	선택한 스키마에서 새 프로젝트 스키마
 New project, not saved yet	새 프로젝트, 아직 저장되지 않음
+New report definition	새 보고서 정의
 New report page	새 보고서 페이지
 New request	새 요청
 New revision	새 개정
@@ -1793,6 +1809,7 @@ On half of the working plane	작업면의 절반에서
 On startup	시작할 때
 On the centre line, straight from the luminaires that shine in emergency operation	중심선에서, 비상 운전 시 빛을 내는 조명기구로부터 직접
 On the roof, joined to the air-termination conductors; move it to its place	지붕 위에서 수뢰 도체에 연결됩니다. 제자리로 옮기세요
+One format per line: objects equal in all of them share a row	한 줄에 형식 하나: 모두에서 같은 객체는 한 행을 공유
 One leaf	한 날개
 One level down	한 레벨 아래로
 One level up	한 레벨 위로
@@ -1875,6 +1892,7 @@ Open…	열기…
 Operate	조작
 Operations / year	동작 횟수 / 년
 Option	옵션
+Optional	선택 사항
 Options	옵션
 Orbit direction	회전 방향
 Orbit the 3D view	3D 보기 회전
@@ -2275,6 +2293,7 @@ Report blocks at {}: {} pages generated; {} kept their pages, their report is no
 Report blocks start new pages for every value of this column	보고서 블록은 이 열의 각 값마다 새 페이지를 시작합니다
 Report blocks updated: {} pages	보고서 블록 업데이트됨: 페이지 {}개
 Report blocks…	보고서 블록…
+Report designer	보고서 디자이너
 Report forms	보고서 양식
 Report name (page heading)	보고서 이름(페이지 제목)
 Report with all harness wires	모든 하네스 전선이 포함된 보고서
@@ -2631,6 +2650,7 @@ Solid	실선
 Some of your changes were not taken by the project server. Your version stays in the Project server pane, also after discarding.	일부 변경 내용이 프로젝트 서버에 반영되지 않았습니다. 버린 후에도 내 버전은 프로젝트 서버 창에 남습니다.
 Some wires have no length: place their devices in the panel layout or set the field length.	일부 전선에 길이가 없습니다. 패널 레이아웃에 해당 장치를 배치하거나 필드 길이를 설정하세요.
 Someone at a place who looks one way: the glare of the luminaires is rated there, and no longer at assumed seats	한 곳에서 한 방향을 바라보는 사람: 조명기구의 눈부심은 이제 가정한 좌석이 아니라 여기서 평가됩니다
+Sort	정렬
 Sort by designation	명칭순 정렬
 Sort order	정렬 순서
 Sort pages by designation	식별자순으로 페이지 정렬
@@ -2678,6 +2698,7 @@ Stop the check at once; the results shown stay those of an earlier state until t
 Stopped	중지됨
 Stopped after {} requests to the model. Send a message to go on.	모델에 {}번 요청한 후 중지했습니다. 계속하려면 메시지를 보내십시오.
 Stops the calculation of the lighting; Calculate in the Lighting tab starts it again	조명 계산을 중지합니다. 조명 탭에서 계산을 누르면 다시 시작됩니다
+Stores the definition in the project: a report of its name beside the built-in ones	정의를 프로젝트에 저장합니다: 내장 보고서 옆에 그 이름의 보고서가 생깁니다
 Stratification (factor c)	온도 성층(계수 c)
 Strings	스트링
 Strings of this kind in parallel	이 종류의 병렬 스트링
@@ -2803,6 +2824,7 @@ The change request is gone	변경 요청이 더 이상 없습니다
 The changes are written in English.	변경 내용은 영어로 작성되어 있습니다.
 The check warns about cable ducts filled above this level	이 한계를 초과하여 채워진 케이블 덕트에 대해 검사가 경고합니다
 The checks keep the distances between classes and let classes overlap as set in Layout checks	검사는 레이아웃 검사에 설정된 대로 클래스 간 거리를 유지하고 클래스 간 겹침을 허용합니다
+The column holds device tags	이 열에는 장치 태그가 들어 있습니다
 The commands of all plugins by plugin, with a search; the star pins a command to the Plugins tab	모든 플러그인의 명령을 플러그인별로 검색과 함께 표시합니다. 별표를 누르면 명령이 플러그인 탭에 고정됩니다
 The comment or markup is no longer in the project	주석 또는 마크업이 더 이상 프로젝트에 없습니다
 The connection runs from {} to {} now	이제 연결이 {}에서 {}(으)로 갑니다
@@ -3047,6 +3069,7 @@ Too dark	너무 어두움
 Top edges	위쪽 가장자리
 Top left	왼쪽 위
 Top right	오른쪽 위
+Total row	합계 행
 Total selectivity	완전 선택 차단
 Touch screen	터치스크린
 Transfer project parts to database	프로젝트 부품을 데이터베이스로 전송

@@ -9,6 +9,7 @@ A mounting plane cannot be parallel to {}	Un piano di montaggio non può essere 
 A new formula {} needs its formula	Una nuova formula {} richiede la sua formula
 A page named {} already exists	Esiste già una pagina denominata {}
 A page needs a name	Una pagina ha bisogno di un nome
+A report definition named {} exists already	Esiste già una definizione di report chiamata {}
 A segment cannot be moved below itself	Un segmento non può essere spostato sotto se stesso
 A segment needs two different nodes	Un tratto richiede due nodi diversi
 A standard cannot hold {} yet: only {}	Una norma non può ancora contenere {}: solo {}
@@ -800,7 +801,6 @@ No potential definition {}	Nessuna definizione di potenziale {}
 No project function definition {}	Nessuna definizione di funzione di progetto {}
 No reference drawing {}	Nessun disegno di riferimento {}
 No region with id {}	Nessuna regione con id {}
-No report definition named {}	Nessuna definizione di report con il nome {}
 No routed item {}	Nessun elemento instradato {}
 No routing path or reservation {}	Nessun percorso di instradamento o spazio riservato {}
 No rule for {} and {}	Nessuna regola per {} e {}

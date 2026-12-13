@@ -449,6 +449,7 @@ No protection {}	Nincs védelem: {}
 No protective measure of its own	Nincs saját védelmi intézkedés
 No report block named {}	Nincs {} nevű kimutatásblokk
 No report block {}	Nincs {} kimutatásblokk
+No report definition named {}	Nincs {} nevű kimutatásdefiníció
 No room named {}	Nincs {} nevű helyiség
 No routed wire {} – {}	Nincs fektetett vezeték: {} – {}
 No rule {}	Nincs {} szabály
@@ -771,6 +772,7 @@ Structure	Struktúra
 Subproject name	Alprojekt neve
 Subsystem	Alrendszer
 Successor	Utód
+Sum	Összeg
 Summary	Összefoglalás
 Supplier	Szállító
 Supply	Ellátás

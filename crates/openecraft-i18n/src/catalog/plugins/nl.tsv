@@ -9,6 +9,7 @@ A mounting plane cannot be parallel to {}	Een montagevlak kan niet evenwijdig zi
 A new formula {} needs its formula	Een nieuwe formule {} heeft een formule nodig
 A page named {} already exists	Er bestaat al een pagina met de naam {}
 A page needs a name	Een pagina heeft een naam nodig
+A report definition named {} exists already	Er bestaat al een rapportdefinitie met de naam {}
 A segment cannot be moved below itself	Een segment kan niet onder zichzelf worden verplaatst
 A segment needs two different nodes	Een segment heeft twee verschillende knooppunten nodig
 A standard cannot hold {} yet: only {}	Een norm kan {} nog niet bevatten: alleen {}
@@ -800,7 +801,6 @@ No potential definition {}	Geen potentiaaldefinitie {}
 No project function definition {}	Geen projectfunctiedefinitie {}
 No reference drawing {}	Geen referentietekening {}
 No region with id {}	Geen gebied met id {}
-No report definition named {}	Geen rapportdefinitie met de naam {}
 No routed item {}	Geen gerouteerd element {}
 No routing path or reservation {}	Geen routeringspad of reservering {}
 No rule for {} and {}	Geen regel voor {} en {}

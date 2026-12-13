@@ -9,6 +9,7 @@ A mounting plane cannot be parallel to {}	Szerelősík nem lehet párhuzamos ezz
 A new formula {} needs its formula	Az új {} képlethez meg kell adni a képletet
 A page named {} already exists	Már létezik {} nevű oldal
 A page needs a name	Az oldalnak nevet kell adni
+A report definition named {} exists already	Már létezik {} nevű kimutatásdefiníció
 A segment cannot be moved below itself	Egy szegmens nem helyezhető át önmaga alá
 A segment needs two different nodes	A szakaszhoz két különböző csomópont szükséges
 A standard cannot hold {} yet: only {}	Egy szabvány még nem tartalmazhat {} elemet: csak {}
@@ -800,7 +801,6 @@ No potential definition {}	Nincs {} potenciáldefiníció
 No project function definition {}	Nincs ilyen projektfunkció-definíció: {}
 No reference drawing {}	Nincs {} referenciarajz
 No region with id {}	Nincs tartomány ezzel az azonosítóval: {}
-No report definition named {}	Nincs {} nevű kimutatásdefiníció
 No routed item {}	Nincs {} fektetett elem
 No routing path or reservation {}	Nincs {} fektetési út vagy foglalás
 No rule for {} and {}	Nincs szabály ehhez: {} és {}

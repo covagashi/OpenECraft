@@ -9,6 +9,7 @@ A mounting plane cannot be parallel to {}	取付面は {} と平行にできま�
 A new formula {} needs its formula	新しい数式 {} には式が必要です
 A page named {} already exists	{} という名前のページは既に存在します
 A page needs a name	ページには名前が必要です
+A report definition named {} exists already	{} という名前のレポート定義は既に存在します
 A segment cannot be moved below itself	セグメントをそれ自身の下に移動することはできません
 A segment needs two different nodes	区間には異なる 2 つのノードが必要です
 A standard cannot hold {} yet: only {}	規格にはまだ {} を含められません: {} のみ
@@ -792,7 +793,6 @@ No potential definition {}	電位定義 {} はありません
 No project function definition {}	プロジェクト機能定義 {} がありません
 No reference drawing {}	参照図面 {} はありません
 No region with id {}	id {} の領域はありません
-No report definition named {}	{} という名前のレポート定義はありません
 No routed item {}	配線済みのアイテム {} はありません
 No routing path or reservation {}	配線経路または予約領域 {} はありません
 No rule for {} and {}	{} と {} のルールがありません

@@ -9,6 +9,7 @@ A mounting plane cannot be parallel to {}	Ett monteringsplan kan inte vara paral
 A new formula {} needs its formula	En ny formel {} behöver sin formel
 A page named {} already exists	Det finns redan en sida med namnet {}
 A page needs a name	En sida behöver ett namn
+A report definition named {} exists already	Det finns redan en rapportdefinition med namnet {}
 A segment cannot be moved below itself	Ett segment kan inte flyttas under sig självt
 A segment needs two different nodes	Ett avsnitt behöver två olika noder
 A standard cannot hold {} yet: only {}	En standard kan inte innehålla {} ännu: bara {}
@@ -800,7 +801,6 @@ No potential definition {}	Ingen potentialdefinition {}
 No project function definition {}	Ingen funktionsdefinition {} i projektet
 No reference drawing {}	Ingen referensritning {}
 No region with id {}	Inget område med id {}
-No report definition named {}	Ingen rapportdefinition med namnet {}
 No routed item {}	Inget draget objekt {}
 No routing path or reservation {}	Ingen dragningsväg eller reservation {}
 No rule for {} and {}	Ingen regel för {} och {}

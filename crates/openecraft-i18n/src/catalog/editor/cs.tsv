@@ -81,6 +81,7 @@ A drag to the side turns the 3D view the other way round	Tažení do strany otá
 A drag up or down tilts the 3D view the other way round	Tažení nahoru nebo dolů naklání 3D pohled opačně
 A file of the same name in the folder gets a new version (checked out and in), otherwise the file is added	Soubor se stejným názvem ve složce dostane novou verzi (rezervace a vrácení se změnami), jinak se soubor přidá
 A folder with one small file per page, device and part instead of one project file, for version control such as git	Složka s jedním malým souborem pro každou stránku, přístroj a artikl místo jednoho souboru projektu, pro správu verzí jako git
+A format that gives true for the objects listed; empty: all of them	Formát, který dává pravdu pro vyjmenované objekty; prázdné: všechny
 A frame behind the door that swings out on its hinges: click the cabinet in the 3D view (or the face shown) to put it in, then drag its grips to move it	Rám za dveřmi, který se vyklápí na závěsech: klikněte ve 3D pohledu na skříň (nebo na zobrazenou plochu), tím jej vložíte; pak jej přesunete tažením za úchyty
 A further view of the model beside the others, at the same scale	Další pohled na model vedle ostatních, ve stejném měřítku
 A grid size the page keeps as its own; (your grid size): the page uses yours	Velikost mřížky, kterou si stránka ponechá jako vlastní; (vaše velikost mřížky): stránka používá vaši
@@ -107,12 +108,16 @@ A project folder is a folder of files: the browser cannot open it. Convert it to
 A rectangle where the light is calculated on its own and has to reach values of its own	Obdélník, na kterém se světlo počítá samostatně a který musí dosáhnout vlastních hodnot
 A reference point at the origin of the plant	Referenční bod v počátku zařízení
 A report block generates the pages of a report, e.g. one terminal diagram per strip, and updates them.	Blok výkazů vytváří stránky výkazu, např. jedno schéma svorkovnice na každou svorkovnici, a aktualizuje je.
+A row for	Řádek pro
+A row per element of	Řádek na prvek množiny
 A scenario operates devices, lets time pass and says what is expected; the project check plays every scenario.	Scénář ovládá přístroje, nechává plynout čas a říká, co se očekává; kontrola projektu přehraje každý scénář.
 A schematic page 3.1, 3.2, … after the current page, kept as sub-page when renumbering	Stránka schématu 3.1, 3.2, … za aktuální stránkou, která při přečíslování zůstane podstránkou
 A schematic page per planned device with a page macro that is not in the schematic yet (selected segment, otherwise all)	Stránka schématu pro každý plánovaný přístroj s makrem stránky, který ještě není ve schématu (vybraný segment, jinak všechny)
+A set of each object, such as connection_points or device_parts; empty: a row per object	Množina každého objektu, například connection_points nebo device_parts; prázdné: řádek na objekt
 A sheet that divides the cabinet: click a wall, the roof or the bottom in the 3D view (or the face shown) to put it parallel to it, then drag its grips to move it	Plech, který dělí skříň: klikněte ve 3D pohledu na stěnu, střechu nebo dno (nebo na zobrazenou plochu), tím jej umístíte rovnoběžně s ní; pak jej přesunete tažením za úchyty
 A split project (.oecp) is a folder with one small file per page, device, part and embedded file, for version control such as git: File › Save as split project.	Rozdělený projekt (.oecp) je složka s jedním malým souborem pro každou stránku, přístroj, artikl a vložený soubor, pro správu verzí jako git: Soubor › Uložit jako rozdělený projekt.
 A split project is a folder of files: the browser cannot open it. Convert it to a project file (.oec) or an archive (.oecz) first.	Rozdělený projekt je složka souborů: prohlížeč ji nemůže otevřít. Nejprve jej převeďte na soubor projektu (.oec) nebo archiv (.oecz).
+A step of a plugin that changes the table (list_report_steps); empty: none	Krok zásuvného modulu, který mění tabulku (list_report_steps); prázdné: žádný
 A template file to pass on; New › From a template file… starts projects from it	Soubor šablony k předání dál; Nový › Ze souboru šablony… z něj zakládá projekty
 A template of this name is replaced.	Šablona s tímto názvem bude nahrazena.
 A template sets the page type, plot frame, title block, structure and description of a new page and places its content.	Šablona určuje typ stránky, rámeček výkresu, rohové razítko, strukturu a popis nové stránky a umístí její obsah.
@@ -180,6 +185,7 @@ Affected pages ({})	Dotčené stránky ({})
 Agent	Agent
 Agents set up with the old token lose access	Agenti nastavení se starým tokenem ztratí přístup
 Agents that start a program (Claude Desktop)	Agenti, kteří spouštějí program (Claude Desktop)
+Aggregate	Agregace
 Air at devices at most	Vzduch u přístrojů nejvýše
 Air temperature	Teplota vzduchu
 Air temperature at the devices	Teplota vzduchu u přístrojů
@@ -531,6 +537,7 @@ Closed {} on the project server	{} na projektovém serveru zavřen
 Closes OpenECraft, installs the downloaded update and starts it again	Zavře OpenECraft, nainstaluje staženou aktualizaci a znovu jej spustí
 Closes the project, asking to save unsaved changes, and shows the start page	Zavře projekt, zeptá se na uložení neuložených změn a zobrazí úvodní stránku
 Cloudflare Access: {}	Cloudflare Access: {}
+Code step	Krok kódu
 Codes of the classes	Kódy tříd
 Codes of the structure management	Kódy správy struktury
 Collaboration	Spolupráce
@@ -725,6 +732,7 @@ Delete loop	Odstranit smyčku
 Delete macro	Odstranit makro
 Delete node	Odstranit uzel
 Delete page	Odstranit stránku
+Delete report definition	Smazat definici výkazu
 Delete request	Odstranit požadavek
 Delete roof	Smazat střechu
 Delete roof window	Smazat střešní okno
@@ -1046,6 +1054,7 @@ Finish a wire, polyline, polygon or wall	Dokončit vodič, lomenou čáru, mnoho
 Finish or cancel the drawing, then back to selecting	Dokončit nebo zrušit kreslení, pak zpět k výběru
 Finished changes of a project opened from the project server are saved to it by themselves; input under way is saved once it is finished. Locks are kept. Save (Ctrl+S) still saves at once.	Dokončené změny projektu otevřeného z projektového serveru se na něj ukládají samy; probíhající zadávání se uloží, jakmile je dokončeno. Zámky zůstávají. Uložit (Ctrl+S) nadále ukládá ihned.
 First row	První řádek
+First value	První hodnota
 Fit all plastic covers	Nasadit všechny plastové kryty
 Fit level	Přizpůsobit podlaží
 Fit page	Přizpůsobit stránku
@@ -1177,6 +1186,7 @@ Hardware configuration and PLC tags for TIA Portal and other PLC tools	Konfigura
 Harness {} cannot be told from another one by its tag: rename it	Svazek {} nelze podle značky rozlišit od jiného: přejmenujte ho
 Harness {} has blanks around its tag: remove them	Svazek {} má kolem značky mezery: odstraňte je
 Head (CPU / coupler)	Hlavní modul (CPU / sběrnicový modul)
+Header	Záhlaví
 Header row	Řádek záhlaví
 Heat map	Tepelná mapa
 Heated to {} % of what trips it	Zahřátí na {} % hodnoty vybavení
@@ -1415,6 +1425,7 @@ Left / top edge	Levý / horní okraj
 Left button	Levé tlačítko
 Left edges	Levé hrany
 Left leaf	Levé křídlo
+Left out when it is empty in every row	Vynechán, je-li prázdný v každém řádku
 Legend plates (door devices)	Popisné štítky (přístroje ve dveřích)
 Length from the node to the device	Délka od uzlu k přístroji
 Length inside an enclosure	Délka uvnitř skříně
@@ -1454,6 +1465,7 @@ Linked file	Propojený soubor
 Linked to this request	Propojeno s tímto požadavkem
 Links between buildings	Propojení mezi budovami
 Links solenoid valves with the coil of the same number (-QM3 › -MB3) and copies function texts	Propojí elektromagnetické ventily s cívkou stejného čísla (-QM3 › -MB3) a zkopíruje texty funkcí
+List of values	Seznam hodnot
 List projects	Vypsat projekty
 Listening on {}	Naslouchá na {}
 Live	Pod napětím
@@ -1505,6 +1517,7 @@ Macro…	Makro…
 Main earthing busbar	Hlavní uzemňovací přípojnice
 Main part of the device	Hlavní artikl zařízení
 Main working window	Hlavní pracovní okno
+Make reports of your own from formats: the objects, filter, groups, sorts and columns, with a preview	Vytvářejte vlastní výkazy z formátů: objekty, filtr, skupiny, řazení a sloupce, s náhledem
 Make the selected elements of this project equal to the compared ones	Sladit vybrané prvky tohoto projektu s porovnávanými
 Maker	Výrobce
 Makes a year up for the place of the plot of clear, partly cloudy and overcast days: enough to compare rooms, not the weather of the place	Sestaví pro místo pozemku rok z jasných, polojasných a zatažených dnů: dostačuje k porovnání místností, není to počasí daného místa
@@ -1531,6 +1544,7 @@ Master data	Kmenová data
 Max. pressure	Max. tlak
 Max. width	Max. šířka
 Maximize	Maximalizovat
+Maximum	Maximum
 Maximum fill of a carrier	Maximální zaplnění nosné konstrukce
 Mean: typical operation	Střední: typický provoz
 Measure	Měřit
@@ -1553,6 +1567,7 @@ Millimetres of the drawing per millimetre of the page	Milimetry výkresu na mili
 Min. bend radius	Min. poloměr ohybu
 Minimize	Minimalizovat
 Minimize the ribbon	Minimalizovat pás karet
+Minimum	Minimum
 Mirror	Zrcadlit
 Mirror (selection or symbol being placed)	Zrcadlit (výběr nebo umísťovaný symbol)
 Mixed	Smíšené
@@ -1668,6 +1683,7 @@ New project from {}	Nový projekt z {}
 New project in new window	Nový projekt v novém okně
 New project scheme from the selected one	Nové projektové schéma z vybraného
 New project, not saved yet	Nový projekt, zatím neuložený
+New report definition	Nová definice výkazu
 New report page	Nová stránka výkazu
 New request	Nový požadavek
 New revision	Nová revize
@@ -1824,6 +1840,7 @@ On half of the working plane	Na polovině pracovní roviny
 On startup	Při spuštění
 On the centre line, straight from the luminaires that shine in emergency operation	Na ose, přímo ze svítidel svítících v nouzovém provozu
 On the roof, joined to the air-termination conductors; move it to its place	Na střeše, spojená s jímacím vedením; přesuňte ji na její místo
+One format per line: objects equal in all of them share a row	Jeden formát na řádek: objekty shodné ve všech sdílejí řádek
 One leaf	Jedno křídlo
 One level down	O úroveň níž
 One level up	O úroveň výš
@@ -1906,6 +1923,7 @@ Open…	Otevřít…
 Operate	Ovládat
 Operations / year	Operace / rok
 Option	Volba
+Optional	Volitelný
 Options	Volby
 Orbit direction	Směr otáčení
 Orbit the 3D view	Otáčet 3D pohled
@@ -2313,6 +2331,7 @@ Report blocks at {}: {} pages generated; {} kept their pages, their report is no
 Report blocks start new pages for every value of this column	Bloky výkazů začínají nové stránky pro každou hodnotu tohoto sloupce
 Report blocks updated: {} pages	Bloky výkazů aktualizovány: stránky: {}
 Report blocks…	Bloky výkazů…
+Report designer	Návrhář výkazů
 Report forms	Formuláře výkazů
 Report name (page heading)	Název výkazu (nadpis stránky)
 Report with all harness wires	Výkaz se všemi vodiči kabelového svazku
@@ -2676,6 +2695,7 @@ Solid	Plná
 Some of your changes were not taken by the project server. Your version stays in the Project server pane, also after discarding.	Některé vaše změny projektový server nepřevzal. Vaše verze zůstane v podokně Projektový server i po zahození.
 Some wires have no length: place their devices in the panel layout or set the field length.	Některé vodiče nemají délku: umístěte jejich přístroje v rozvržení rozváděče nebo nastavte délku pole.
 Someone at a place who looks one way: the glare of the luminaires is rated there, and no longer at assumed seats	Někdo na určitém místě, kdo se dívá jedním směrem: oslnění od svítidel se hodnotí tam, a už ne na předpokládaných místech k sezení
+Sort	Řazení
 Sort by designation	Seřadit podle označení
 Sort order	Řazení
 Sort pages by designation	Seřadit stránky podle označení
@@ -2723,6 +2743,7 @@ Stop the check at once; the results shown stay those of an earlier state until t
 Stopped	Zastaveno
 Stopped after {} requests to the model. Send a message to go on.	Zastaveno po požadavcích na model: {}. Pokračujte odesláním zprávy.
 Stops the calculation of the lighting; Calculate in the Lighting tab starts it again	Zastaví výpočet osvětlení; Vypočítat na kartě Osvětlení ho spustí znovu
+Stores the definition in the project: a report of its name beside the built-in ones	Uloží definici v projektu: výkaz jejího názvu vedle vestavěných
 Stratification (factor c)	Teplotní vrstvení (součinitel c)
 Strings	Stringy
 Strings of this kind in parallel	Stringy tohoto druhu paralelně
@@ -2849,6 +2870,7 @@ The change request is gone	Požadavek na změnu už neexistuje
 The changes are written in English.	Změny jsou popsány anglicky.
 The check warns about cable ducts filled above this level	Kontrola upozorní na kabelové kanály zaplněné nad tuto mez
 The checks keep the distances between classes and let classes overlap as set in Layout checks	Kontroly dodržují vzdálenosti mezi třídami a nechávají třídy překrývat podle nastavení v Kontrolách rozvržení
+The column holds device tags	Sloupec obsahuje označení přístrojů
 The commands of all plugins by plugin, with a search; the star pins a command to the Plugins tab	Příkazy všech pluginů podle pluginu, s vyhledáváním; hvězdička připne příkaz na kartu Pluginy
 The comment or markup is no longer in the project	Komentář nebo značka už v projektu není
 The connection runs from {} to {} now	Spojení nyní vede z {} do {}
@@ -3095,6 +3117,7 @@ Too dark	Příliš tmavé
 Top edges	Horní hrany
 Top left	Vlevo nahoře
 Top right	Vpravo nahoře
+Total row	Řádek součtu
 Total selectivity	Úplná selektivita
 Touch screen	Dotyková obrazovka
 Transfer project parts to database	Převzít artikly projektu do databáze
