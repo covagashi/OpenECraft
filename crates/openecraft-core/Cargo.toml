@@ -13,6 +13,7 @@ openecraft-parts = { path = "../openecraft-parts" }
 openecraft-base = { path = "../openecraft-base" }
 openecraft-i18n = { path = "../openecraft-i18n" }
 openecraft-query = { path = "../openecraft-query" }
+openecraft-jobs = { path = "../openecraft-jobs" }
 openecraft-model = { path = "../openecraft-model" }
 openecraft-design = { path = "../openecraft-design" }
 rstar = "0.12"

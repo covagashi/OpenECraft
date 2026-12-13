@@ -145,7 +145,7 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   files, `backup.oecz`, replaced at the first change of a later day; the backup taken when
   another version (an upgrade or a step back) or the first version with backups changes
   the project is kept for seven days. A folder larger than 1 GB gets no backup. It opens
-  like any archive (`open_project`). The published builds (built with a build ID, `OPENECRAFT_BUILD_ID`) also keep the project as read in `.cache/` (a file per user) when they open a folder to edit it and when they write it whole (`save_project` of the command line, a conversion in place), so that the next open of a folder left unchanged since is faster. A change made in the editor does not update it yet: the first open after a change reads the files and keeps them again. The open of an older format and a tool that only reads a folder (the project management, `show_file`, `find_device`, a project read from a folder for a comparison, a project template or a subproject, a conversion into another file) keep none; an export runs on the open project, whose open keeps one. The cache files of other users not written for 30 days are removed. That folder may be deleted at any time and never goes into an archive or backup.
+  like any archive (`open_project`). The published builds (built with a build ID, `OPENECRAFT_BUILD_ID`) also keep the project as read in `.cache/` (a file per user) when they open a folder to edit it and when they write it whole (`save_project` of the command line, a conversion in place), so that the next open of a folder left unchanged since is faster. The editor keeps it beside its window, so that neither the open nor a change waits for it: after the changes written to the folder at most once a minute and when it closes, always the project as the files hold it, never a change not written yet; it also reads a folder beside its window. The first open after a git checkout or pull, or after changes the editor did not keep, reads only the files changed since (all files but the pages when one of the other files changed) and keeps them again. The open of an older format and a tool that only reads a folder (the project management, `show_file`, `find_device`, a project read from a folder for a comparison, a project template or a subproject, a conversion into another file) keep none; an export runs on the open project, whose open keeps one. The cache files of other users not written for 30 days are removed. That folder may be deleted at any time and never goes into an archive or backup.
 - **Project maintenance:** `compress_project` lists what the project no longer uses:
   parts nothing names, structure identifiers and page codes nothing uses, dictionary
   entries of texts that are gone, property arrangements nothing takes and property values
@@ -446,7 +446,14 @@ AI assistant › Let AI agents use the open project* starts an MCP endpoint of t
 on this computer (`http://127.0.0.1:8767/mcp`, only for requests with its token; the
 settings show the lines below with the address and the token filled in). Changes of the
 agent wait in the *AI assistant* pane until you allow them, unless *Changes of agents
-run without asking* is on; each is one undo step. `mcp --attach` passes the messages of
+run without asking* is on; each is one undo step. The editor offers the tools
+of the project, here and to its built-in *AI assistant*, also `undo` and `redo` of the agent's
+own steps in the editor's history (never over a step of the user or an edit still open), `assign_part` (parts of the project
+and the built-in catalog), `table_get`, `project_info`, `set_project_info` and
+`add_title_block_image`; it reads and writes no files for the agent. The tools it leaves to the
+server on a project file (`new_project`, `open_project`, `save_project`, the `parts_…` and
+`vault_…` tools and those that read files) are named by `find_tools` and `describe_tool` with
+why: the project is opened and saved in the editor. `mcp --attach` passes the messages of
 an agent that starts a program (Claude Desktop) on to the editor;
 `OPENECRAFT_EDITOR_URL` and `OPENECRAFT_EDITOR_TOKEN` can replace its options.
 

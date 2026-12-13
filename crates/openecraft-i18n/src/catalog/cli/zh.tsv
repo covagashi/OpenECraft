@@ -6,7 +6,6 @@ A template needs a name	模板需要名称
 Access token for changes	用于更改的访问令牌
 Access token of a Vault session or an Autodesk account instead of user and password	Vault 会话或 Autodesk 帐户的访问令牌，代替用户和密码
 Address of the Vault server, e.g. https://vault.example.com	Vault 服务器地址，例如 https://vault.example.com
-Adds an image (e.g. the company logo) to a title block of the project; without a file it shows the project logo	向项目的标题栏添加图像（例如公司标志）；没有文件时显示项目标志
 Adds the definitions and schemes of a property library file to the project	将属性库文件的定义和方案添加到项目中
 Agree that a project of an older file format is written over in the current one; the original is kept beside it	同意以当前格式覆盖较旧文件格式的项目；原文件会保留在旁边
 Agree to write over a project of an older file format at path; the original is kept beside it	同意覆盖 path 处较旧文件格式的项目；原文件会保留在旁边
@@ -20,7 +19,6 @@ Applies a CSV exported with table_get (and changed in a spreadsheet): the change
 Applies a structure template: the aspects of the pages, its identifiers and the codes of its page aspects (document kinds)	应用结构模板：页的方面、其标识符及其页方面的代码（文档类型）
 Approves a user who registered on the parts server, so that they can sign in (administrators only)	批准在部件服务器上注册的用户，使其可以登录（仅限管理员）
 Archive file (.oecz)	归档文件 (.oecz)
-Assigns a part to a device (from the project, the built-in catalog or the parts server)	将部件分配给设备（来自项目、内置目录或部件服务器）
 Author of comments without one (default: the user name)	无作者批注的作者（默认：用户名）
 AutomationML file	AutomationML 文件
 CSV content instead of a file	CSV 内容（代替文件）
@@ -29,7 +27,6 @@ CSV or Excel file	CSV 或 Excel 文件
 CSV, JSON, BMEcat, EPLAN XML or EDZ file	CSV、JSON、BMEcat、EPLAN XML 或 EDZ 文件
 CSV, JSON, BMEcat, EPLAN XML, EDZ or ZIP file	CSV、JSON、BMEcat、EPLAN XML、EDZ 或 ZIP 文件
 Catalog data; without id it is derived from the name	目录数据；未指定 ID 时根据名称生成
-Changes project properties	更改项目属性
 Changes project properties in many project files at once (fields name, description, company, creator, date, revision or project properties)	一次更改多个项目文件中的项目属性（字段 name、description、company、creator、date、revision 或项目属性）
 Changes the number of a part on the parts server	更改部件服务器上部件的编号
 Check scheme file (JSON)	检查方案文件 (JSON)
@@ -51,7 +48,6 @@ Creates or changes a report block (report pages generated together, e.g. one ter
 Creates or changes a user of the parts server (administrators only)	创建或更改部件服务器的用户（仅限管理员）
 Creates or replaces a part on the parts server (same JSON as parts_get; missing fields are empty)	在部件服务器上创建或替换部件（JSON 与 parts_get 相同；缺少的字段为空）
 Creates or replaces a report scheme	创建或替换报表方案
-Creator	创建者
 DWG file	DWG 文件
 DXF file	DXF 文件
 Datasheet, Image, Manual, Certificate, Drawing, Model3d, Photometry, Macro or Other (default: by file name)	Datasheet, Image, Manual, Certificate, Drawing, Model3d, Photometry, Macro 或 Other（默认：按文件名）
@@ -106,7 +102,6 @@ Gives a part of the project the light distribution of its manufacturer from an E
 Gives a user or group a role on a manufacturer (scope) of the parts server, with deny takes its rights away, with revoke removes grants (administrators only)	为用户或组授予部件服务器某制造商（范围）上的角色，使用 deny 时收回其权限，使用 revoke 时删除授权（仅限管理员）
 Gives the plot the year of weather of a weather file (EPW) for the daylight of the rooms over a year (calculate_daylight_year); gives the daylight of the plot as set_weather does	为场地指定气象文件 (EPW) 的一年气象，用于房间全年日光（calculate_daylight_year）；与 set_weather 一样给出场地的日光
 Groups to generate, wildcards allowed (-X*, -W1); empty: all	要生成的组，允许使用通配符（-X*、-W1）；空：全部
-Height in mm; the image keeps its aspect ratio inside	高度（毫米）；图像在其中保持原比例
 History entries kept per part (default: the setting of the server)	每个部件保留的历史记录条数（默认：服务器的设置）
 Id of a file (file_id of vault_browse) that gets a new version	要获得新版本的文件的 ID（vault_browse 的 file_id）
 Id of the file version (version_id of vault_browse)	文件版本的 ID（vault_browse 的 version_id）
@@ -127,7 +122,6 @@ Keep the file checked out after the check-in	签入后保持文件签出
 Kind of server: OpenECraft (parts server) or Eplan (EPLAN Data Portal: searching and reading only, the token is the personal access token of the EPLAN account)	服务器类型：OpenECraft（部件服务器）或 Eplan（EPLAN Data Portal：仅搜索和读取，令牌为 EPLAN 帐户的个人访问令牌）
 LDT or IES file	LDT 或 IES 文件
 Language of the export (a project language)	导出的语言（项目语言之一）
-Left edge in mm from the left of the title block area	左边缘，从标题栏区域左侧起（毫米）
 Library file	库文件
 Lifecycle: Active, PhaseOut or Discontinued	生命周期：Active, PhaseOut 或 Discontinued
 Lists the built-in structure templates	列出内置结构模板
@@ -194,8 +188,6 @@ Output file	输出文件
 Output file (JSON)	输出文件 (JSON)
 Outputs report pages as fixed pages into another project file; pages output from this project before are replaced	将报表页作为固定页输出到另一个项目文件中；之前从此项目输出的页将被替换
 PDF file with comments	带批注的 PDF 文件
-PNG or JPEG file kept in the title block (default: the project logo)	保存在标题栏中的 PNG 或 JPEG 文件（默认：项目标志）
-PNG or JPEG file of the project logo (cover page, title blocks); empty removes it	项目标志的 PNG 或 JPEG 文件（封面、标题栏）；留空则删除
 Page after which the copies are inserted (default: at the end)	副本插入在其后的页（默认：末尾）
 Page of the export	导出的页
 Page {} has no embedded document	页 {} 没有嵌入的文档
@@ -224,18 +216,15 @@ Project folder, its .oecproj file or the index of a split project (.oecp)	项目
 Project folder, its .oecproj file or the index of a split project (.oecp): all its files	项目文件夹、其 .oecproj 文件或拆分项目的索引（.oecp）：其所有文件
 Properties to remove, separated by ','	要删除的属性，以 ',' 分隔
 Properties to rename (old name: new name)	要重命名的属性（旧名称: 新名称）
-Property {} needs a text or a number	属性 {} 需要文本或数字
 Puts a DXF or DWG drawing of another trade under a page or a level as a reference drawing: linked to the file, kept as an embedded copy, placed by the drawing's origin at the page's scale	将其他专业的 DXF 或 DWG 图纸作为参考图纸放在页或楼层下方：与文件关联，保存为嵌入副本，按图纸原点以页的比例放置
 Puts the project, an export, a connector export or a local file into the vault; a file of the same name in the folder gets a new version (checked out and in), otherwise the file is added	将项目、导出、接口导出或本地文件放入 Vault；文件夹中的同名文件将获得新版本（签出后签入），否则添加该文件
 Reader, Manufacturer, Editor or Admin	Reader, Manufacturer, Editor 或 Admin
 Reads the linked files of reference drawings again: their drawing is replaced, the placement and the layers switched stay	重新读取参考图纸的关联文件：其图纸被替换，放置和已切换的图层保持不变
 Reads the project files and archives of a folder (and its subfolders) into the project database	将文件夹（及其子文件夹）中的项目文件和归档读入项目数据库
 Reads translations from CSV: first column the source line, one column per language code	从 CSV 读取翻译：第一列为源行，每个语言代码一列
-Redoes the last undone change	恢复上次撤消的更改
 Reference drawing: its id, or its name if no other has it (default: all)	参考图纸：其 ID，若无其他同名则为其名称（默认：全部）
 Remove history entries older than this many days; the newest entry of a part stays (default: the setting of the server)	删除超过此天数的历史记录；部件的最新记录始终保留（默认：服务器的设置）
 Remove the grants of the user or group (only of this role and scope, if given)	删除用户或组的授权（如已指定，则仅删除该角色和范围的授权）
-Remove the parts assigned so far	移除迄今已分配的部件
 Removes a file from a part on the parts server	从部件服务器上的部件中删除文件
 Removes a macro, or one of its further variants, from a macro library file	从宏库文件中删除宏或其某个附加变体
 Removes the sign-in with Cloudflare Access saved for the parts server	删除为部件服务器保存的 Cloudflare Access 登录
@@ -266,11 +255,9 @@ Sets a setting for every project on this computer: in the settings file of the u
 Sets the parts server (URL and access token, or user and password) and shows its state	设置部件服务器（URL 和访问令牌，或用户和密码）并显示其状态
 Settings scheme file (JSON)	设置方案文件 (JSON)
 Shows a file of a project folder or split project with the name of every object ID after it (device and cable tag, page name, wire number, structure identifier)	显示项目文件夹或拆分项目的文件，并在每个对象 ID 后显示其名称（设备和电缆标识符、页名称、导线编号、结构标识符）
-Shows a table (devices, connections, terminals, cables, plugs, PLC, pages or parts) with its rows; the key of a row is used to change it	显示表格（设备、连接、端子、电缆、插头、PLC、页或部件）及其各行；通过行的键对其进行更改
 Shows the changes of a part on the parts server, or the part as of one change	显示部件服务器上部件的更改，或某次更改时的部件
 Shows the favorites of the signed in user, optionally adding or removing a part	显示已登录用户的收藏夹，可选择添加或删除部件
 Shows the manifest of a project archive	显示项目归档的清单
-Shows the project properties, file, number of pages and devices and the check result	显示项目属性、文件、页数和设备数以及检查结果
 Shows the roles, grants and directories of the parts server, optionally setting the role of anonymous requests (administrators only)	显示部件服务器的角色、授权和目录服务，可选择设置匿名请求的角色（仅限管理员）
 Shows whether users may register themselves on the parts server (as readers), optionally opening or closing the registration (administrators only)	显示用户是否可以在部件服务器上自行注册（作为读者），并可选择开放或关闭注册（仅限管理员）
 Sign in in the web browser: {}	在网页浏览器中登录：{}
@@ -304,22 +291,17 @@ The project has no title blocks, report schemes or plot frames of its own	项目
 The state of the running simulation: devices with voltage, current and power, potentials and the changes of state so far	正在运行的仿真的状态：设备及其电压、电流和功率，电位以及到目前为止的状态变化
 The value; empty removes the value of the level	值；留空则删除该级别的值
 This command needs a project: --project <file>	此命令需要一个项目：--project <文件>
-Title block of the project (list_title_blocks)	项目的标题栏（list_title_blocks）
-Top edge in mm from the top of the title block area	上边缘，从标题栏区域顶部起（毫米）
 Trims the history of all parts on the parts server, removes the files nothing uses any more and compacts the database (administrators only)	精简部件服务器上所有部件的历史记录，删除不再使用的文件并压缩数据库（仅限管理员）
-Undoes the last change	撤消上次更改
 Unknown command: {}. Run openecraft-cli help for a list.	未知命令：{}。运行 openecraft-cli help 查看列表。
 Unknown example {}: see list_examples	未知示例 {}：请参阅 list_examples
 Unknown format {}: give oec, oecp or oecz	未知格式 {}：请指定 oec、oecp 或 oecz
 Unknown letter code scheme: {}	未知字母代码方案：{}
-Unknown part {} (parts server: {})	未知部件 {}（部件服务器：{}）
 Unknown plugin: {}	未知插件：{}
 Unknown structure template: {}	未知结构模板：{}
 Unknown template {}: give a built-in one ({}) or a project file	未知模板 {}：请指定内置模板（{}）或项目文件
 Unknown {}: {} (possible: {})	未知的 {}：{}（可能的值：{}）
 Upgrade a project of an older file format to the current one; the original is kept as <file>.format<N>.bak	将较旧文件格式的项目升级为当前格式；原文件保留为 <file>.format<N>.bak
 Usage: openecraft-cli [--project <file>] [--server <url>] [--token <token>] [--lang <code>] [--plugins <folder>] <command> [--<parameter> <value>]…\n\nopenecraft-cli mcp        runs a Model Context Protocol server on stdin / stdout\nopenecraft-cli <command> --help   shows the parameters of a command\n\nCommands:\n	用法：openecraft-cli [--project <文件>] [--server <url>] [--token <令牌>] [--lang <代码>] [--plugins <文件夹>] <命令> [--<参数> <值>]…\n\nopenecraft-cli mcp        在 stdin / stdout 上运行 Model Context Protocol 服务器\nopenecraft-cli <命令> --help   显示命令的参数\n\n命令：\n
-User defined properties (name: value; an empty value removes it)	用户定义的属性（名称: 值；值为空时将其移除）
 User name to sign in with	用于登录的用户名
 User or group name (wildcards; directory groups as directory:group)	用户名或组名（可用通配符；目录服务组写作 directory:group）
 Values of the parameters (name: value); the others keep their default	参数值（名称: 值）；其余参数保持默认值
@@ -332,7 +314,6 @@ What to write: oec (project file), oecp (split project in a folder of its own) o
 What to write: oec (project file), oecproj (project folder in a folder of its own), oecp (split project in a folder of its own) or oecz (archive); default: by the extension of the output	写入的内容：oec（项目文件）、oecproj（单独文件夹中的项目文件夹）、oecp（单独文件夹中的拆分项目）或 oecz（归档）；默认：按输出的扩展名
 Who creates the project (Created by)	项目的创建者 (创建者)
 Works out the values of a project template for the given parameters (rated current, setting ranges, parts) without starting a project	计算项目模板在给定参数下的值（额定电流、设定范围、部件），无需新建项目
-Write the table as CSV to this file	将表格以 CSV 格式写入此文件
 Writes nothing: lists the files that are not in the canonical form and fails if there are any	不写入任何内容：列出不是规范格式的文件，如有则失败
 Writes the check scheme of the project (checks switched off, message levels) to a file	将项目的检查方案（已关闭的检查、消息级别）写入文件
 Writes the embedded file of a document page	写出文档页的嵌入文件

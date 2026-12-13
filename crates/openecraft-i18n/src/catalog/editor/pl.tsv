@@ -2176,6 +2176,7 @@ Read a file of the other system (CSV or JSON) and review the changes	Odczytaj pl
 Readdress card	Zmień adresację karty
 Reading the folder…	Odczytywanie folderu…
 Reading the parts file	Odczyt pliku części
+Reading the project folder	Odczytywanie folderu projektu
 Reading the reference drawing failed: {}	Wczytanie rysunku referencyjnego nie powiodło się: {}
 Reading the reference drawings	Wczytywanie rysunków referencyjnych
 Reading {}	Odczyt {}
@@ -3274,6 +3275,7 @@ Workspaces for the schematic, the panel layout, the wiring and mounting assistan
 Wrap width (mm)	Szerokość zawijania (mm)
 Write the file for the other system; later imports detect conflicts against this export	Zapisz plik dla innego systemu; późniejsze importy wykrywają konflikty względem tego eksportu
 Writes the program into the project; a running simulation starts at rest with it	Zapisuje program w projekcie; działająca symulacja zaczyna z nim od stanu spoczynku
+Writing the cache of the project folder	Zapisywanie pamięci podręcznej folderu projektu
 Writing…	Pisanie…
 X {}  Y {} mm · {}	X {}  Y {} mm · {}
 YYYY-MM-DD	RRRR-MM-DD

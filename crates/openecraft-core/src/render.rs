@@ -74,6 +74,7 @@ mod part_picture;
 mod pin_labels;
 mod potential;
 pub mod bar_drawing;
+pub mod readability;
 mod report_graphics;
 
 pub use interruption::{interruption_places, interruption_text_bounds, interruption_xref, is_vertical_point, side_places, turned_places, IntrText};
@@ -106,6 +107,9 @@ pub struct Opts {
     pub hide_ref_drawings: bool,
     /// Leave out the plot frame and the title block (the page's own elements alone).
     pub hide_frame: bool,
+    /// Wires in their own inks, without the colours of their potentials (which are worked
+    /// out on the whole project).
+    pub plain_wires: bool,
 }
 
 /// Draws a complete page including frame and title block.
@@ -146,94 +150,7 @@ pub fn draw_page_with_core_labels(d: &mut dyn Draw, prj: &Project, idx: &Index, 
         PageKind::Document => crate::document::draw(d, &frame, page.graphics().document()),
         PageKind::Schematic | PageKind::Overview | PageKind::Graphic => {}
     }
-    let shown = |layer: &str| graphics::shown(prj, layer, !opts.screen);
-    let item_ink = |id: u64, own: Option<[u8; 3]>, layer: &str, normal: Ink| {
-        if opts.selected.contains(&id) {
-            return Ink::Selected;
-        }
-        let look = graphics::Look::of(prj, layer);
-        let rgb = own.or_else(|| graphics::color(prj, layer));
-        match (rgb, normal) {
-            (Some(c), _) => Ink::Color(look.blend(c)),
-            (None, Ink::Line | Ink::Text) if look.transparent() && !opts.screen => Ink::Color(look.blend([0, 0, 0])),
-            _ => normal,
-        }
-    };
-    for img in page.graphics().images().iter().filter(|i| shown(&i.layer)) {
-        d.layer(Some(&img.layer));
-        if img.angle == 0.0 {
-            d.image(img);
-        } else {
-            d.image_quad(img, &graphics::image_corners(img));
-        }
-        if opts.selected.contains(&img.id) {
-            d.poly(&graphics::image_corners(img), true, SYMBOL_W, Ink::Selected, false);
-        }
-    }
-    for s in page.graphics().shapes().iter().filter(|s| shown(&s.layer)) {
-        d.layer(Some(&s.layer));
-        let look = graphics::Look::of(prj, &s.layer);
-        draw_shape_on_layer(d, s, item_ink(s.id, s.color, &s.layer, Ink::Line), look);
-    }
-    for dm in page.graphics().dimensions().iter().filter(|x| shown(&x.layer)) {
-        d.layer(Some(&dm.layer));
-        let look = graphics::Look::of(prj, &dm.layer);
-        draw_dimension_on_layer(d, dm, item_ink(dm.id, None, &dm.layer, Ink::Line), look);
-    }
-    d.layer(None);
-    for b in &page.structure_boxes {
-        let ink = if opts.selected.contains(&b.id) { Ink::Selected } else { b.color.map(Ink::Color).unwrap_or(Ink::Line) };
-        draw_structure_box(d, b, ink);
-    }
-    for r in &page.regions {
-        draw_region(d, r, if opts.selected.contains(&r.id) { Ink::Selected } else { Ink::Line });
-    }
-    let dots = netlist::junctions(prj, page);
-    let bent = draw_sheet_wires(d, prj, an, page, opts, &dots);
-    let style = &prj.wire_settings;
-    // A directed T-junction replaces the dot where it fits its wires.
-    let directed: Vec<P> = page.junctions.iter().filter(|j| !j.dot && !j.is_corner() && netlist::junctions::fits(prj, page, j)).map(|j| j.pos).collect();
-    for j in dots {
-        if directed.iter().any(|q| q.same(j)) {
-            continue;
-        }
-        if let Some(r) = jumps::dot_radius(page, j, style.tee) {
-            d.circle(j, r, 0.0, Ink::Wire, true);
-        }
-    }
-    for (ji, j) in page.junctions.iter().enumerate() {
-        let ink = if opts.selected.contains(&j.id) { Ink::Selected } else { Ink::Wire };
-        // Diagonals the wires bend into are drawn by them, the others in the ink of
-        // their wire; a selected junction draws all of them on top.
-        let links: Vec<(usize, Option<Ink>)> = if ink == Ink::Selected { Vec::new() } else { bent.iter().filter(|b| b.junction == ji).map(|b| (b.link, b.ink)).collect() };
-        draw_junction_with(d, prj, page, j, ink, &links);
-    }
-    draw_wire_labels(d, prj, an, page_i, labels);
-    let structured = !structure::page_structure(page).is_empty() || structure::has_givers(page);
-    for s in &page.symbols {
-        let Some(def) = prj.symbol(&s.sym) else { continue };
-        let ink = if opts.selected.contains(&s.id) { Ink::Selected } else { opts.symbol_inks.get(&s.id).copied().unwrap_or(Ink::Line) };
-        draw_page_symbol(d, prj, idx, page_i, structured, !opts.screen, &def, s, ink);
-        if opts.show_pins {
-            for i in 0..def.pins.len() {
-                d.circle(def.pin_world(i, s.pos, s.rot, s.mirror), 0.6, 0.15, Ink::Pin, false);
-            }
-        }
-    }
-    for cd in &page.cable_defs {
-        let ink = if opts.selected.contains(&cd.id) { Ink::Selected } else { Ink::Line };
-        draw_cable_def(d, prj, page, cd, ink);
-    }
-    for cd in &page.conn_defs {
-        let ink = if opts.selected.contains(&cd.id) { Ink::Selected } else { Ink::Line };
-        draw_conn_def(d, page, cd, ink);
-    }
-    for t in page.texts.iter().filter(|t| shown(&t.layer)) {
-        d.layer(Some(&t.layer));
-        let styled = graphics::Look::of(prj, &t.layer).text(t);
-        draw_text_item(d, prj, page_i, &styled, item_ink(t.id, t.color, &t.layer, Ink::Text));
-    }
-    d.layer(None);
+    draw_sheet(d, prj, idx, (&an.netlist, &an.open), page_i, opts, labels);
     if !opts.hide_revision_marks {
         draw_revision_marks(d, prj, an, page_i);
     }
@@ -250,6 +167,115 @@ pub fn draw_page_with_core_labels(d: &mut dyn Draw, prj: &Project, idx: &Index, 
             }
         }
     }
+}
+
+/// The items of a page (pictures, shapes, wires with their numbers, symbols, free texts, …)
+/// without its frame, the content its kind generates, the revision marks and the review;
+/// each item announced with [`Draw::item`] or [`Draw::begin_symbol`]. Needs of the analysis
+/// only the two netlists (`nets`, `open`: wire colours and numbers).
+pub fn draw_sheet(d: &mut dyn Draw, prj: &Project, idx: &Index, (nets, open): (&netlist::Netlist, &netlist::Netlist), page_i: usize, opts: &Opts, labels: &[CoreLabel]) {
+    let page = &prj.pages[page_i];
+    let shown = |layer: &str| graphics::shown(prj, layer, !opts.screen);
+    let item_ink = |id: u64, own: Option<[u8; 3]>, layer: &str, normal: Ink| {
+        if opts.selected.contains(&id) {
+            return Ink::Selected;
+        }
+        let look = graphics::Look::of(prj, layer);
+        let rgb = own.or_else(|| graphics::color(prj, layer));
+        match (rgb, normal) {
+            (Some(c), _) => Ink::Color(look.blend(c)),
+            (None, Ink::Line | Ink::Text) if look.transparent() && !opts.screen => Ink::Color(look.blend([0, 0, 0])),
+            _ => normal,
+        }
+    };
+    for img in page.graphics().images().iter().filter(|i| shown(&i.layer)) {
+        d.layer(Some(&img.layer));
+        d.item(Some(img.id));
+        if img.angle == 0.0 {
+            d.image(img);
+        } else {
+            d.image_quad(img, &graphics::image_corners(img));
+        }
+        if opts.selected.contains(&img.id) {
+            d.poly(&graphics::image_corners(img), true, SYMBOL_W, Ink::Selected, false);
+        }
+    }
+    for s in page.graphics().shapes().iter().filter(|s| shown(&s.layer)) {
+        d.layer(Some(&s.layer));
+        d.item(Some(s.id));
+        let look = graphics::Look::of(prj, &s.layer);
+        draw_shape_on_layer(d, s, item_ink(s.id, s.color, &s.layer, Ink::Line), look);
+    }
+    for dm in page.graphics().dimensions().iter().filter(|x| shown(&x.layer)) {
+        d.layer(Some(&dm.layer));
+        d.item(Some(dm.id));
+        let look = graphics::Look::of(prj, &dm.layer);
+        draw_dimension_on_layer(d, dm, item_ink(dm.id, None, &dm.layer, Ink::Line), look);
+    }
+    d.layer(None);
+    for b in &page.structure_boxes {
+        d.item(Some(b.id));
+        let ink = if opts.selected.contains(&b.id) { Ink::Selected } else { b.color.map(Ink::Color).unwrap_or(Ink::Line) };
+        draw_structure_box(d, b, ink);
+    }
+    for r in &page.regions {
+        d.item(Some(r.id));
+        draw_region(d, r, if opts.selected.contains(&r.id) { Ink::Selected } else { Ink::Line });
+    }
+    d.item(None);
+    let dots = netlist::junctions(prj, page);
+    let bent = draw_sheet_wires(d, prj, (nets, open), page, opts, &dots);
+    d.item(None);
+    let style = &prj.wire_settings;
+    // A directed T-junction replaces the dot where it fits its wires.
+    let directed: Vec<P> = page.junctions.iter().filter(|j| !j.dot && !j.is_corner() && netlist::junctions::fits(prj, page, j)).map(|j| j.pos).collect();
+    for j in dots {
+        if directed.iter().any(|q| q.same(j)) {
+            continue;
+        }
+        if let Some(r) = jumps::dot_radius(page, j, style.tee) {
+            d.circle(j, r, 0.0, Ink::Wire, true);
+        }
+    }
+    for (ji, j) in page.junctions.iter().enumerate() {
+        d.item(Some(j.id));
+        let ink = if opts.selected.contains(&j.id) { Ink::Selected } else { Ink::Wire };
+        // Diagonals the wires bend into are drawn by them, the others in the ink of
+        // their wire; a selected junction draws all of them on top.
+        let links: Vec<(usize, Option<Ink>)> = if ink == Ink::Selected { Vec::new() } else { bent.iter().filter(|b| b.junction == ji).map(|b| (b.link, b.ink)).collect() };
+        draw_junction_with(d, prj, page, j, ink, &links);
+    }
+    draw_wire_labels(d, prj, (nets, open), page_i, labels);
+    d.item(None);
+    let structured = !structure::page_structure(page).is_empty() || structure::has_givers(page);
+    for s in &page.symbols {
+        let Some(def) = prj.symbol(&s.sym) else { continue };
+        let ink = if opts.selected.contains(&s.id) { Ink::Selected } else { opts.symbol_inks.get(&s.id).copied().unwrap_or(Ink::Line) };
+        draw_page_symbol(d, prj, idx, page_i, structured, !opts.screen, &def, s, ink);
+        if opts.show_pins {
+            for i in 0..def.pins.len() {
+                d.circle(def.pin_world(i, s.pos, s.rot, s.mirror), 0.6, 0.15, Ink::Pin, false);
+            }
+        }
+    }
+    for cd in &page.cable_defs {
+        d.item(Some(cd.id));
+        let ink = if opts.selected.contains(&cd.id) { Ink::Selected } else { Ink::Line };
+        draw_cable_def(d, prj, page, cd, ink);
+    }
+    for cd in &page.conn_defs {
+        d.item(Some(cd.id));
+        let ink = if opts.selected.contains(&cd.id) { Ink::Selected } else { Ink::Line };
+        draw_conn_def(d, page, cd, ink);
+    }
+    for t in page.texts.iter().filter(|t| shown(&t.layer)) {
+        d.layer(Some(&t.layer));
+        d.item(Some(t.id));
+        let styled = graphics::Look::of(prj, &t.layer).text(t);
+        draw_text_item(d, prj, page_i, &styled, item_ink(t.id, t.color, &t.layer, Ink::Text));
+    }
+    d.item(None);
+    d.layer(None);
 }
 
 /// The text of a free text as shown: placeholders such as `{page}` or `{prop:Name}`
@@ -887,9 +913,9 @@ struct BranchInk {
 /// Draws the wires of a sheet. A wire that leaves a directed T-junction towards a
 /// target reached by its diagonal bends into that diagonal instead of starting at the
 /// junction's point, so that the branch reads at a glance.
-fn draw_sheet_wires(d: &mut dyn Draw, prj: &Project, an: &Analysis, page: &Page, opts: &Opts, dots: &[P]) -> Vec<BranchInk> {
-    let colors = if prj.wire_colors && page.kind == PageKind::Schematic {
-        crate::potentials::wire_colors(prj, &an.netlist, &an.open)
+fn draw_sheet_wires(d: &mut dyn Draw, prj: &Project, (nets, open): (&netlist::Netlist, &netlist::Netlist), page: &Page, opts: &Opts, dots: &[P]) -> Vec<BranchInk> {
+    let colors = if prj.wire_colors && !opts.plain_wires && page.kind == PageKind::Schematic {
+        crate::potentials::wire_colors(prj, nets, open)
     } else {
         Default::default()
     };
@@ -899,6 +925,7 @@ fn draw_sheet_wires(d: &mut dyn Draw, prj: &Project, an: &Analysis, page: &Page,
     let branches = branches(prj, page);
     let mut bent = Vec::new();
     for w in &page.wires {
+        d.item(Some(w.id));
         let ink = if opts.selected.contains(&w.id) {
             Ink::Selected
         } else if opts.highlight_wires.contains(&w.id) {
@@ -1164,10 +1191,11 @@ fn cabled_wires(page: &Page) -> Vec<(&Wire, bool)> {
 /// Wire numbers (once per connection, or per wire when numbered per wire, and page,
 /// on its longest wire) and cable cores (a stroke across the wire, the core and once
 /// per page the cable tag).
-fn draw_wire_labels(d: &mut dyn Draw, prj: &Project, an: &Analysis, page_i: usize, labels: &[CoreLabel]) {
+fn draw_wire_labels(d: &mut dyn Draw, prj: &Project, (nets, open): (&netlist::Netlist, &netlist::Netlist), page_i: usize, labels: &[CoreLabel]) {
     let page = &prj.pages[page_i];
     for w in &page.wires {
-        let resulting = w.labels.iter().any(WireLabel::is_resulting).then(|| crate::potentials::props_of_wire(prj, &an.netlist, &an.open, w.id));
+        d.item(Some(w.id));
+        let resulting = w.labels.iter().any(WireLabel::is_resulting).then(|| crate::potentials::props_of_wire(prj, nets, open, w.id));
         for label in w.labels.iter().filter(|l| l.is_valid()) {
             let text = match (label.kind, &resulting) {
                 (WireLabelKind::Color, Some(r)) if !r.color.is_empty() => &r.color,
@@ -1181,9 +1209,10 @@ fn draw_wire_labels(d: &mut dyn Draw, prj: &Project, an: &Analysis, page_i: usiz
             }
         }
     }
-    let on_page = an.open.nets.iter().filter(|n| n.wires.iter().any(|w| w.0 == page_i));
+    let on_page = open.nets.iter().filter(|n| n.wires.iter().any(|w| w.0 == page_i));
     for net in on_page.flat_map(|n| wirenum::units_of(prj, n)) {
         let Some(w) = wirenum::label_wire(page, page_i, &net) else { continue };
+        d.item(Some(w.id));
         let number = wirenum::number_of(prj, &net);
         if !number.is_empty() {
             // The number goes into the middle of the longer part of the wire beside
@@ -1211,11 +1240,13 @@ fn draw_wire_labels(d: &mut dyn Draw, prj: &Project, an: &Analysis, page_i: usiz
         }
     }
     for (w, _) in cabled_wires(page) {
+        d.item(Some(w.id));
         let t = crate::cabledef::core_position(page, w);
         let q = w.point_at(t);
         d.line(q + p(-1.0, 0.8), q + p(1.0, -0.8), SYMBOL_W, Ink::Line, false);
     }
     for label in labels {
+        d.item(Some(label.wire));
         d.text(label.pos, &label.text, SMALL_SIZE, label.anchor, label.v, Ink::CrossRef);
     }
 }
@@ -1473,10 +1504,11 @@ fn tag_field_boxes(def: &SymbolDef, s: &SymbolInst) -> Vec<R> {
 ///
 /// The tag of a function right beside one before it of the same device (same row
 /// and turn) is left out where it would run into that function, so that it is shown
-/// once at the first of them, like the strip tag of a row of terminals. A block that
-/// runs into another symbol or a tag field of its own on its usual side goes on the
-/// first other side that is clear of them and of wires, else it stays. Blocks placed
-/// by hand stay where they are.
+/// once at the first of them, like the strip tag of a row of terminals; so are the
+/// cross references that function shows too. A block that runs into another symbol
+/// or a tag field of its own on its usual side goes on the first other side that is
+/// clear of them and of wires, else it stays. Blocks placed by hand stay where they
+/// are.
 fn tag_block_layout(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, s: &SymbolInst) -> (Vec<TagLine>, TagSide) {
     let mut lines: Vec<TagLine> = if def.has_function_text_field() { Vec::new() } else { s.function_text.lines().map(|l| TagLine::text(l.to_string(), 2.0, "FUNCTION_TEXT")).collect() };
     lines.extend(block_references(prj, idx, page_i, def, s).into_iter().map(|(text, page)| TagLine { text, size: 2.0, reference: true, page, field: None }));
@@ -1495,11 +1527,15 @@ fn tag_block_layout(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, 
         lines.insert(0, tag);
         let r = place(&lines, usual);
         let is_terminal = |d: &SymbolDef| matches!(d.func, Func::Terminal);
-        let repeats = s.rot.is_multiple_of(2)
-            && !is_terminal(def)
-            && near.iter().any(|(o, od, ob)| o.tag == s.tag && o.rot == s.rot && (o.pos.y - s.pos.y).abs() < 0.1 && o.pos.x < s.pos.x && od.show_tag && !is_terminal(od) && r.overlaps(ob));
-        if repeats {
+        let before = (s.rot.is_multiple_of(2) && !is_terminal(def))
+            .then(|| near.iter().find(|(o, od, ob)| o.tag == s.tag && o.rot == s.rot && (o.pos.y - s.pos.y).abs() < 0.1 && o.pos.x < s.pos.x && od.show_tag && !is_terminal(od) && r.overlaps(ob)))
+            .flatten();
+        if let Some((o, od, _)) = before {
             lines.remove(0);
+            // The cross references that function shows too; another kind of function
+            // (a main contact beside an auxiliary one) keeps its own.
+            let shown = block_references(prj, idx, page_i, od, o);
+            lines.retain(|l| !l.reference || !shown.iter().any(|(t, _)| *t == l.text));
         }
     }
     let fields = tag_field_boxes(def, s);

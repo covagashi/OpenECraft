@@ -766,7 +766,7 @@ A new run fills the *gc* column and corrects these numbers:
 | Batched folds | The changed files are written after 2 s without an edit, at most every 10 s, and at once on Save, close, a branch switch and before a commit, all in one save; a burst of edits writes each file once |
 | Only changed files | The writer knows which pages and records an operation touched, so a save writes those files and compares nothing else |
 | Bulk operations in one save | Inserting a macro or renaming a thousand devices is one journal entry and one save |
-| Open cache | Planned: the cache holds the model, checked against the size and change time of each file from the folder listing (no file is read when they match) and the hash of any file whose size or time changed; changed files are read in parallel and the cache is updated. A file whose change time is within the file system's time resolution of the moment the cache was written (2 s on FAT and some shares) is hashed anyway, as git does, so an edit of the same size right after the cache was written is not missed. Built so far (3.27 PR 1): the stamps, one table for the split project's tracking (`Tracked`) and the project folder (`storage::stamps`): size, change time (on Unix also the inode's change time and number), BLAKE3 hash and the time of the file system at which the stamp was taken: the change time of the file a save wrote or of the file `.oecclock.tmp` a save writes into the folder and removes before it lists it, never the clock; reading a project writes nothing, so the stamps of a read have no time and the next check hashes their files. The racily clean rule is per stamp: a file whose change time is not older than its stamp's time minus the resolution (2 s when every listed time is a whole second, otherwise the coarsest of 100, 10 and 1 ms the times show) is hashed at every check until a later stamp of it is older, so a table written later cannot make it look clean. A link is stat'ed through to its target and hashed at every check (its target may lie on another file system, with another clock and resolution); one whose target is gone gets the hash `gone`, so a save counts it as changed by another program and keeps it; saves write into the target of a link. A `Tracked` keeps its stamps under `stamps`: those of a version before (SHA-256, under `files`) are compared once by SHA-256 at the next save, and a version before finds no `files` in the new form, so to it every file is unknown, never falsely its own. The project folder records its stamps in the same table. Built in 3.27 PR 2 (see "The open cache" below): JSON sections of the store form in `.cache/open-<key>.bin`; an open with every file at its stamp decodes them and still reads the graphics files and the embedded files; one changed file still reads every file (patching its section alone is PR 3), and the cache is written synchronously (in the background is PR 4), not after a commit. Left open: Windows lists no inode, so a file restored with the size and time of its stamp is missed until its next change |
+| Open cache | Planned: the cache holds the model, checked against the size and change time of each file from the folder listing (no file is read when they match) and the hash of any file whose size or time changed; changed files are read in parallel and the cache is updated. A file whose change time is within the file system's time resolution of the moment the cache was written (2 s on FAT and some shares) is hashed anyway, as git does, so an edit of the same size right after the cache was written is not missed. Built so far (3.27 PR 1): the stamps, one table for the split project's tracking (`Tracked`) and the project folder (`storage::stamps`): size, change time (on Unix also the inode's change time and number), BLAKE3 hash and the time of the file system at which the stamp was taken: the change time of the file a save wrote or of the file `.oecclock.tmp` a save writes into the folder and removes before it lists it, never the clock; reading a project writes nothing, so the stamps of a read have no time and the next check hashes their files. The racily clean rule is per stamp: a file whose change time is not older than its stamp's time minus the resolution (2 s when every listed time is a whole second, otherwise the coarsest of 100, 10 and 1 ms the times show) is hashed at every check until a later stamp of it is older, so a table written later cannot make it look clean. A link is stat'ed through to its target and hashed at every check (its target may lie on another file system, with another clock and resolution); one whose target is gone gets the hash `gone`, so a save counts it as changed by another program and keeps it; saves write into the target of a link. A `Tracked` keeps its stamps under `stamps`: those of a version before (SHA-256, under `files`) are compared once by SHA-256 at the next save, and a version before finds no `files` in the new form, so to it every file is unknown, never falsely its own. The project folder records its stamps in the same table. Built in 3.27 PR 2 (see "The open cache" below): JSON sections of the store form in `.cache/open-<key>.bin`; an open with every file at its stamp decodes them and still reads the graphics files and the embedded files; since 3.27 PR 3 the files changed since are read alone and replace their sections (a changed file other than a page's reads all of those files, never the pages), and since PR 4 the cache is written beside the window, also after the editor's commits (see "The open cache" below). Left open: Windows lists no inode, so a file restored with the size and time of its stamp is missed until its next change |
 | Results cache | The same cache layer as the open cache, with the same staleness check: per-page results (the page's scan, its index entries, the findings of local checks) keyed by the BLAKE3 hashes of every input the query read (the page's engineering file and the records, parts, library items and standards it looked up, as the incremental queries record them), the engine version and the language, in `.cache/results/`; a reopen recomputes only changed pages, and project-wide results are rebuilt from the cached per-page ones |
 | Indexes at open | The in-memory indexes the engine needs are named and kept in the open cache with the model, so an open does not scan every record: links back to their source, objects made by a generator, finding states by key, library keys, and the last change of each object and page (revision, author, time), derived from `history/` and the journal rather than stored in the files |
 | Pages on demand | Opening reads the index, the records and the engineering file of every page (analysis needs them, from the open cache when valid); a page's graphics file is read when the page is shown or exported. On tablets and phones this is required, not only faster: memory, not time, is the limit there |
@@ -783,7 +783,7 @@ A new run fills the *gc* column and corrects these numbers:
 - Files are decoded once into the in-memory model, so an edit is one update in memory and one journal line.
 - Children are objects of their own, not arrays inside a line; geometry is separate; CI warns when a value exceeds its size budget.
 
-### The open cache (plan 3.27 PR 2)
+### The open cache (plan 3.27 PR 2 to 4)
 
 A project folder keeps the project it read in `.cache/open-<key>.bin` (`store/cache`), so the next open skips reading
 and converting its files:
@@ -799,19 +799,44 @@ and converting its files:
   system (the change time of the cache just written), so the caches of co-workers who open the folder stay.
 - An open lists the folder and checks every file against its stamp (`storage::stamps`); when all match and the header
   is that of this build, user and folder, the sections are decoded on all threads and the project is resolved and
-  normalised as an open of the files does. Anything else, a cut or changed byte included, is a miss: the files are
-  read as before and the cache is written anew, with the listing and the time the check took (the folder is listed
-  once). A miss is never an error. A file hashed again with its hash unchanged gets its new stamp in the cache when
+  normalised as an open of the files does. When files were added, changed or removed since (a checkout, a merge,
+  another program, a commit of the editor), they are read alone and their sections taken from them (PR 3): a page
+  file is the section of its page as it stands (the files and the sections share the store form in JSON), a graphics
+  file the drawing of its page, the index gives the order of the pages, and any other file (the index, `data/`, the
+  library) gives the section of the rest, read from all of those files (`storage::join_rest`) but never from the
+  pages, since the rest is one section; the identifiers are resolved on the assembled project, so a structure row
+  renamed in its file reaches every page without reading one. The changed files are checked for merge markers as the
+  open of the files checks them. The cache is then written anew with the sections taken (not by a read-only open).
+  A file that cannot be taken alone (an index of another layout or format or holding the pages, a page file with its
+  graphics or not named after its page, an embedded file under another name than its content gives) reads every
+  file, as a miss does. Anything else, a cut or changed byte included, is a miss: the files are read as before and
+  the cache is written anew, with the listing and the time the check took (the folder is listed once). A miss is never an error. A file hashed again with its hash unchanged gets its new stamp in the cache when
   that spares the next open the hash: its size or times changed, or it holds now and did not before. A stamp that
   differs only in its time (a file dated after the time taken, or without a time, hashed at every open) does not
   write the cache again.
-- Written after an open of the files to edit and after a full save (`save`: the command line's `save_project`, a
-  conversion in place), synchronously, through the file system layer (a temporary file of its own and a rename);
-  errors are ignored (`OPENECRAFT_CACHE_LOG` prints them). Not after a commit, the editor's write of every change:
-  the first open after a change in the editor is a miss and writes the cache again (PR 4). A save stamps the files it wrote again with a
-  time of the file system taken after the writes (a racily clean file is hashed again first: another program may
-  have written it in the time step of the save), and writes no cache when a file of another program stayed or a file
-  of the project could not be removed. A read-only open (`peek`: the project management, `ProjectFolder::export`, the
+- Written after an open of the files to edit, after a full save (`save`: the command line's `save_project`, a
+  conversion in place) and, in the editor, after its commits (PR 4), through the file system layer (a temporary file
+  of its own and a rename); errors are ignored (`OPENECRAFT_CACHE_LOG` prints them). An open or save hands a
+  `cache::Write` of what the files held to the writer of the process (`cache::write_in_background`): the editor's
+  jobs, one per folder, beside the window, so that neither an open nor a save waits for the disk; without one (the
+  command line) it runs at once. The write takes the time of the file system when it runs and stamps the files again
+  with it (a racily clean file is hashed again first: another program may have written it in the time step), so a
+  file changed between the save and the write keeps the stamp of the save and is read by the next open; it writes
+  no cache when a file of another program stayed or a file of the project could not be removed. It appends section by
+  section to its temporary file and stops at the next section once it is cancelled or a newer write of the folder
+  was handed out (the newest number per folder), removing its temporary file: the cache before stays valid, and only
+  the newest write renames. A commit of the editor writes only the files that changed, so the project in memory
+  is not what the cache takes: after the commits, at most once a minute, when another project replaces the one of
+  the folder or Save as takes it to another folder, when the window of its project closes, and at the close for the
+  project of every window (a step of the closing window, which waits for them at most three seconds and then
+  asks them to stop), the editor hands over `ProjectFolder::refresh_cache`, which reads the files changed since the
+  cache into their sections as an open does and writes the cache anew; an edit not committed is never in it. The
+  write of that read runs inside the refresh, under its number and with its cancellation, so a save handed out
+  while the refresh reads still wins; a write that stopped leaves `.cache/` it made to the newer one. The editor
+  installs its writer before its window opens (`App::write_caches_beside`), never in `App::new`, so the writes of
+  the editor's tests stay at once. It also
+  reads a project folder as a job (`App::read_folder`), showing that it reads instead of the project until it is
+  read. A read-only open (`peek`: the project management, `ProjectFolder::export`, the
   command line's `show_file`, `find_device`, `insert_subproject`, its templates and `convert_project` into another
   file, the editor's comparison, project template and subproject) reads a cache but never writes one, nor does a read
   for a save that follows at once (`load_to_save`: `convert_project` in place, `vault_open`; the save writes it), a

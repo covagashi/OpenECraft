@@ -609,7 +609,6 @@ Protective measure	保護方式
 Pump	ポンプ
 Push button, switch	押しボタン、スイッチ
 Quantity	量
-Quantity (default 1)	数量 (既定値 1)
 Quantity unit	数量単位
 RCD	RCD
 RCD trip current (mA)	RCD 動作電流 (mA)
@@ -885,7 +884,6 @@ Weather file (EPW)	気象ファイル (EPW)
 Weight	重量
 Width	幅
 Width and height must be greater than 0	幅と高さは 0 より大きくなければなりません
-Width in mm	幅 (mm)
 Wire	電線
 Wire colour code {} is used {} times (wires, potentials, wire default)	電線色コード {} は {} 回使われています (電線、電位、既定値)
 Wire colours	電線色

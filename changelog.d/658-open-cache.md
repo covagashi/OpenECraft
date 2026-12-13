@@ -2,11 +2,12 @@
   after opening a project folder to edit it, or writing it whole (`save_project` of the
   command line, a conversion in place), the published builds (built with a build ID) keep
   the project they read in `.cache/` inside the folder. The next open takes the project
-  from there when no file changed since, instead of reading and converting every file; a
-  file changed by git, another program, another user or an edit in the editor, a cache of
-  another version or build, a copied or damaged cache are all noticed, and the files are
-  read as before. A change made in the editor does not update the cache yet, so the first
-  open after a change reads the files and keeps them again. An older format and a tool
+  from there when no file changed since, instead of reading and converting every file. A
+  file changed by git, another program, another user or an edit in the editor is noticed,
+  and the open reads only the changed files (see the entry of
+  [#609](https://github.com/nilres/OpenECraft/issues/609)); a cache of another version or
+  build, a copied or damaged cache are noticed too, and the files are read as before. An
+  older format and a tool
   that only reads a folder (a comparison, a project template, a subproject, a conversion
   into another file) keep no cache. The cache can always be deleted, is ignored by git
   (`.cache/` holds a `.gitignore` of its own; no tracked file is changed for it), keeps a

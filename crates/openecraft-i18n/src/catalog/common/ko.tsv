@@ -609,7 +609,6 @@ Protective measure	보호 조치
 Pump	펌프
 Push button, switch	푸시 버튼, 스위치
 Quantity	수량
-Quantity (default 1)	수량(기본값 1)
 Quantity unit	수량 단위
 RCD	RCD
 RCD trip current (mA)	RCD 동작 전류 (mA)
@@ -885,7 +884,6 @@ Weather file (EPW)	기상 파일 (EPW)
 Weight	무게
 Width	너비
 Width and height must be greater than 0	너비와 높이는 0보다 커야 합니다
-Width in mm	너비(mm)
 Window	창문
 Wire	전선
 Wire colour code {} is used {} times (wires, potentials, wire default)	전선 색상 코드 {}이(가) {}번 사용됨 (전선, 전위, 기본값)

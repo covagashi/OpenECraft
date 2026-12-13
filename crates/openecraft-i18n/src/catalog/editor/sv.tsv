@@ -2175,6 +2175,7 @@ Read a file of the other system (CSV or JSON) and review the changes	Läs en fil
 Readdress card	Adressera om kort
 Reading the folder…	Läser mappen…
 Reading the parts file	Läser artikelfilen
+Reading the project folder	Läser projektmappen
 Reading the reference drawing failed: {}	Det gick inte att läsa referensritningen: {}
 Reading the reference drawings	Läser referensritningarna
 Reading {}	Läser {}
@@ -3272,6 +3273,7 @@ Workspaces for the schematic, the panel layout, the wiring and mounting assistan
 Wrap width (mm)	Radbrytningsbredd (mm)
 Write the file for the other system; later imports detect conflicts against this export	Skriv filen för det andra systemet; senare importer upptäcker konflikter mot den här exporten
 Writes the program into the project; a running simulation starts at rest with it	Skriver programmet till projektet; en pågående simulering börjar om i vila med det
+Writing the cache of the project folder	Skriver projektmappens cache
 Writing…	Skriver…
 X {}  Y {} mm · {}	X {}  Y {} mm · {}
 YYYY-MM-DD	ÅÅÅÅ-MM-DD

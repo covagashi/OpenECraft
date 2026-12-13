@@ -2175,6 +2175,7 @@ Read a file of the other system (CSV or JSON) and review the changes	Citiți un 
 Readdress card	Readresare card
 Reading the folder…	Se citește folderul…
 Reading the parts file	Se citește fișierul de piese
+Reading the project folder	Se citește dosarul proiectului
 Reading the reference drawing failed: {}	Citirea desenului de referință a eșuat: {}
 Reading the reference drawings	Se citesc desenele de referință
 Reading {}	Se citește {}
@@ -3271,6 +3272,7 @@ Workspaces for the schematic, the panel layout, the wiring and mounting assistan
 Wrap width (mm)	Lățime de rupere a rândurilor (mm)
 Write the file for the other system; later imports detect conflicts against this export	Scrieți fișierul pentru celălalt sistem; importurile ulterioare detectează conflictele față de acest export
 Writes the program into the project; a running simulation starts at rest with it	Scrie programul în proiect; o simulare în curs pornește din nou din repaus cu el
+Writing the cache of the project folder	Se scrie memoria cache a dosarului proiectului
 Writing…	Se scrie…
 X {}  Y {} mm · {}	X {}  Y {} mm · {}
 YYYY-MM-DD	AAAA-LL-ZZ

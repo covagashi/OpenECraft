@@ -2175,6 +2175,7 @@ Read a file of the other system (CSV or JSON) and review the changes	Læs en fil
 Readdress card	Genadressér kort
 Reading the folder…	Læser mappen…
 Reading the parts file	Læser varefilen
+Reading the project folder	Læser projektmappen
 Reading the reference drawing failed: {}	Referencetegningen kunne ikke læses: {}
 Reading the reference drawings	Læser referencetegningerne
 Reading {}	Læser {}
@@ -3272,6 +3273,7 @@ Workspaces for the schematic, the panel layout, the wiring and mounting assistan
 Wrap width (mm)	Ombrydningsbredde (mm)
 Write the file for the other system; later imports detect conflicts against this export	Skriv filen til det andet system; senere importer registrerer konflikter i forhold til denne eksport
 Writes the program into the project; a running simulation starts at rest with it	Skriver programmet til projektet; en kørende simulering starter i hvile igen med det
+Writing the cache of the project folder	Skriver projektmappens cache
 Writing…	Skriver…
 X {}  Y {} mm · {}	X {}  Y {} mm · {}
 YYYY-MM-DD	ÅÅÅÅ-MM-DD

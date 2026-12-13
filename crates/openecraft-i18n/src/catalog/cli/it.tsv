@@ -8,7 +8,6 @@ A template needs a name	Un modello richiede un nome
 Access token for changes	Token di accesso per le modifiche
 Access token of a Vault session or an Autodesk account instead of user and password	Token di accesso di una sessione Vault o di un account Autodesk invece di utente e password
 Address of the Vault server, e.g. https://vault.example.com	Indirizzo del server Vault, ad es. https://vault.example.com
-Adds an image (e.g. the company logo) to a title block of the project; without a file it shows the project logo	Aggiunge un'immagine (ad es. il logo dell'azienda) a un cartiglio del progetto; senza file mostra il logo del progetto
 Adds the definitions and schemes of a property library file to the project	Aggiunge al progetto le definizioni e gli schemi di un file di libreria di proprietà
 Agree that a project of an older file format is written over in the current one; the original is kept beside it	Accettare che un progetto di un vecchio formato di file venga sovrascritto in quello attuale; l'originale viene conservato accanto
 Agree to write over a project of an older file format at path; the original is kept beside it	Accettare che un progetto di un vecchio formato di file in path venga sovrascritto; l'originale viene conservato accanto
@@ -22,7 +21,6 @@ Applies a CSV exported with table_get (and changed in a spreadsheet): the change
 Applies a structure template: the aspects of the pages, its identifiers and the codes of its page aspects (document kinds)	Applica un modello di struttura: gli aspetti delle pagine, i suoi identificatori e i codici dei suoi aspetti di pagina (tipi di documento)
 Approves a user who registered on the parts server, so that they can sign in (administrators only)	Approva un utente registrato sul server degli articoli, così che possa accedere (solo amministratori)
 Archive file (.oecz)	File di archivio (.oecz)
-Assigns a part to a device (from the project, the built-in catalog or the parts server)	Assegna un articolo a un dispositivo (dal progetto, dal catalogo integrato o dal server articoli)
 Author of comments without one (default: the user name)	Autore dei commenti senza autore (predefinito: il nome utente)
 AutomationML file	File AutomationML
 Before a merge of a project folder or split project in git, after git fetch or after a pull that stopped on the client file and was aborted: when the other side took the client number of this working copy too (two copies that took it before either pushed), this copy takes a new number and renumbers its objects that were not pushed (that the merge base with the revision given does not have: objects pushed only to another branch are renumbered too), with every reference to them; commit the changed files, then merge (git pull --no-rebase: a rebase replays the commits from before the renumbering)	Prima di un merge di una cartella di progetto o di un progetto suddiviso in git, dopo git fetch o dopo un pull fermatosi sul file client e interrotto: se l'altro lato ha preso anch'esso il numero client di questa copia di lavoro (due copie che lo hanno preso prima di qualsiasi push), questa copia prende un nuovo numero e rinumera i suoi oggetti non inviati (che la base di merge con la revisione indicata non ha: anche gli oggetti inviati solo a un altro ramo vengono rinumerati), con tutti i riferimenti a essi; fare commit dei file modificati, poi il merge (git pull --no-rebase: un rebase riapplica i commit precedenti alla rinumerazione)
@@ -34,7 +32,6 @@ CSV, JSON, BMEcat, EPLAN XML or EDZ file	File CSV, JSON, BMEcat, EPLAN XML o EDZ
 CSV, JSON, BMEcat, EPLAN XML, EDZ or ZIP file	File CSV, JSON, BMEcat, EPLAN XML, EDZ o ZIP
 Cannot run git: {}	Impossibile eseguire git: {}
 Catalog data; without id it is derived from the name	Dati del catalogo; senza ID viene derivato dal nome
-Changes project properties	Modifica le proprietà del progetto
 Changes project properties in many project files at once (fields name, description, company, creator, date, revision or project properties)	Modifica le proprietà di progetto in molti file di progetto contemporaneamente (campi name, description, company, creator, date, revision o proprietà di progetto)
 Changes the number of a part on the parts server	Modifica il codice di un articolo sul server articoli
 Check scheme file (JSON)	File dello schema di verifica (JSON)
@@ -57,7 +54,6 @@ Creates or changes a report block (report pages generated together, e.g. one ter
 Creates or changes a user of the parts server (administrators only)	Crea o modifica un utente del server articoli (solo amministratori)
 Creates or replaces a part on the parts server (same JSON as parts_get; missing fields are empty)	Crea o sostituisce un articolo sul server articoli (stesso JSON di parts_get; i campi mancanti sono vuoti)
 Creates or replaces a report scheme	Crea o sostituisce uno schema di report
-Creator	Creatore
 DWG file	File DWG
 DXF file	File DXF
 Datasheet, Image, Manual, Certificate, Drawing, Model3d, Photometry, Macro or Other (default: by file name)	Datasheet, Image, Manual, Certificate, Drawing, Model3d, Photometry, Macro o Other (predefinito: per nome file)
@@ -116,7 +112,6 @@ Gives a part of the project the light distribution of its manufacturer from an E
 Gives a user or group a role on a manufacturer (scope) of the parts server, with deny takes its rights away, with revoke removes grants (administrators only)	Assegna a un utente o gruppo un ruolo su un produttore (ambito) del server articoli, con deny ne revoca i diritti, con revoke rimuove le assegnazioni (solo amministratori)
 Gives the plot the year of weather of a weather file (EPW) for the daylight of the rooms over a year (calculate_daylight_year); gives the daylight of the plot as set_weather does	Assegna al lotto l'anno meteorologico di un file meteo (EPW) per la luce diurna dei locali nell'arco di un anno (calculate_daylight_year); fornisce la luce diurna del lotto come fa set_weather
 Groups to generate, wildcards allowed (-X*, -W1); empty: all	Gruppi da generare, caratteri jolly consentiti (-X*, -W1); vuoto: tutti
-Height in mm; the image keeps its aspect ratio inside	Altezza in mm; l'immagine vi mantiene le proporzioni
 History entries kept per part (default: the setting of the server)	Voci di cronologia conservate per articolo (predefinito: l'impostazione del server)
 Id of a file (file_id of vault_browse) that gets a new version	ID di un file (file_id di vault_browse) che riceve una nuova versione
 Id of the file version (version_id of vault_browse)	ID della versione del file (version_id di vault_browse)
@@ -137,7 +132,6 @@ Keep the file checked out after the check-in	Mantieni il check-out del file dopo
 Kind of server: OpenECraft (parts server) or Eplan (EPLAN Data Portal: searching and reading only, the token is the personal access token of the EPLAN account)	Tipo di server: OpenECraft (server articoli) o Eplan (EPLAN Data Portal: solo ricerca e lettura, il token è il token di accesso personale dell'account EPLAN)
 LDT or IES file	File LDT o IES
 Language of the export (a project language)	Lingua dell'esportazione (una lingua del progetto)
-Left edge in mm from the left of the title block area	Bordo sinistro in mm dalla sinistra dell'area del cartiglio
 Library file	File di libreria
 Lifecycle: Active, PhaseOut or Discontinued	Ciclo di vita: Active, PhaseOut o Discontinued
 Lists the built-in structure templates	Elenca i modelli di struttura integrati
@@ -206,8 +200,6 @@ Output file	File di output
 Output file (JSON)	File di output (JSON)
 Outputs report pages as fixed pages into another project file; pages output from this project before are replaced	Emette le pagine di report come pagine fisse in un altro file di progetto; le pagine emesse in precedenza da questo progetto vengono sostituite
 PDF file with comments	File PDF con commenti
-PNG or JPEG file kept in the title block (default: the project logo)	File PNG o JPEG salvato nel cartiglio (predefinito: il logo del progetto)
-PNG or JPEG file of the project logo (cover page, title blocks); empty removes it	File PNG o JPEG del logo del progetto (frontespizio, cartigli); vuoto lo rimuove
 Page after which the copies are inserted (default: at the end)	Pagina dopo la quale vengono inserite le copie (predefinito: alla fine)
 Page of the export	Pagina dell'esportazione
 Page {} has no embedded document	La pagina {} non ha un documento incorporato
@@ -237,7 +229,6 @@ Project folder, its .oecproj file or the index of a split project (.oecp)	Cartel
 Project folder, its .oecproj file or the index of a split project (.oecp): all its files	Cartella di progetto, il suo file .oecproj o l'indice di un progetto suddiviso (.oecp): tutti i suoi file
 Properties to remove, separated by ','	Proprietà da rimuovere, separate da ','
 Properties to rename (old name: new name)	Proprietà da rinominare (vecchio nome: nuovo nome)
-Property {} needs a text or a number	La proprietà {} richiede un testo o un numero
 Puts a DXF or DWG drawing of another trade under a page or a level as a reference drawing: linked to the file, kept as an embedded copy, placed by the drawing's origin at the page's scale	Posiziona un disegno DXF o DWG di un altro settore sotto una pagina o un piano come disegno di riferimento: collegato al file, conservato come copia incorporata, posizionato dall'origine del disegno nella scala della pagina
 Puts the project, an export, a connector export or a local file into the vault; a file of the same name in the folder gets a new version (checked out and in), otherwise the file is added	Inserisce nel vault il progetto, un'esportazione, un'esportazione tramite connettore o un file locale; un file con lo stesso nome nella cartella riceve una nuova versione (check-out e check-in), altrimenti il file viene aggiunto
 Reader, Manufacturer, Editor or Admin	Reader, Manufacturer, Editor o Admin
@@ -245,11 +236,9 @@ Reads a file of another system (CSV, JSON, a KiCad netlist or a FreeCAD document
 Reads the linked files of reference drawings again: their drawing is replaced, the placement and the layers switched stay	Rilegge i file collegati dei disegni di riferimento: il loro disegno viene sostituito, posizionamento e livelli commutati restano
 Reads the project files and archives of a folder (and its subfolders) into the project database	Legge i file di progetto e gli archivi di una cartella (e delle sue sottocartelle) nel database dei progetti
 Reads translations from CSV: first column the source line, one column per language code	Legge le traduzioni da CSV: prima colonna la riga di origine, una colonna per codice lingua
-Redoes the last undone change	Ripete l'ultima modifica annullata
 Reference drawing: its id, or its name if no other has it (default: all)	Disegno di riferimento: il suo id, o il suo nome se nessun altro lo ha (predefinito: tutti)
 Remove history entries older than this many days; the newest entry of a part stays (default: the setting of the server)	Rimuovi le voci di cronologia più vecchie di questo numero di giorni; la voce più recente di un articolo resta (predefinito: l'impostazione del server)
 Remove the grants of the user or group (only of this role and scope, if given)	Rimuovi le assegnazioni dell'utente o del gruppo (solo di questo ruolo e ambito, se indicati)
-Remove the parts assigned so far	Rimuovi gli articoli assegnati finora
 Removes a file from a part on the parts server	Rimuove un file da un articolo sul server articoli
 Removes a macro, or one of its further variants, from a macro library file	Rimuove una macro, o una delle sue altre varianti, da un file di libreria delle macro
 Removes the sign-in with Cloudflare Access saved for the parts server	Rimuove l'accesso con Cloudflare Access salvato per il server dei componenti
@@ -280,11 +269,9 @@ Sets a setting for every project on this computer: in the settings file of the u
 Sets the parts server (URL and access token, or user and password) and shows its state	Imposta il server articoli (URL e token di accesso, o utente e password) e ne mostra lo stato
 Settings scheme file (JSON)	File dello schema delle impostazioni (JSON)
 Shows a file of a project folder or split project with the name of every object ID after it (device and cable tag, page name, wire number, structure identifier)	Mostra un file di una cartella di progetto o di un progetto suddiviso con il nome dopo ogni ID di oggetto (sigla di dispositivo e di cavo, nome della pagina, numero del conduttore, identificativo di struttura)
-Shows a table (devices, connections, terminals, cables, plugs, PLC, pages or parts) with its rows; the key of a row is used to change it	Mostra una tabella (dispositivi, collegamenti, morsetti, cavi, connettori, PLC, pagine o articoli) con le sue righe; la chiave di una riga serve a modificarla
 Shows the changes of a part on the parts server, or the part as of one change	Mostra le modifiche di un articolo sul server articoli o l'articolo allo stato di una modifica
 Shows the favorites of the signed in user, optionally adding or removing a part	Mostra i preferiti dell'utente connesso, aggiungendo o rimuovendo facoltativamente un articolo
 Shows the manifest of a project archive	Mostra il manifest di un archivio di progetto
-Shows the project properties, file, number of pages and devices and the check result	Mostra le proprietà del progetto, il file, il numero di pagine e di dispositivi e il risultato della verifica
 Shows the roles, grants and directories of the parts server, optionally setting the role of anonymous requests (administrators only)	Mostra i ruoli, le assegnazioni e i servizi di directory del server articoli, impostando facoltativamente il ruolo delle richieste anonime (solo amministratori)
 Shows whether users may register themselves on the parts server (as readers), optionally opening or closing the registration (administrators only)	Mostra se gli utenti possono registrarsi da soli sul server degli articoli (come lettori), aprendo o chiudendo facoltativamente la registrazione (solo amministratori)
 Sign in in the web browser: {}	Accedi nel browser web: {}
@@ -321,22 +308,17 @@ The state of the running simulation: devices with voltage, current and power, po
 The value; empty removes the value of the level	Il valore; vuoto rimuove il valore del livello
 This command needs a project: --project <file>	Questo comando richiede un progetto: --project <file>
 This computer keeps no record of its working copies	Questo computer non tiene un registro delle sue copie di lavoro
-Title block of the project (list_title_blocks)	Cartiglio del progetto (list_title_blocks)
-Top edge in mm from the top of the title block area	Bordo superiore in mm dall'alto dell'area del cartiglio
 Trims the history of all parts on the parts server, removes the files nothing uses any more and compacts the database (administrators only)	Riduce la cronologia di tutti gli articoli sul server degli articoli, rimuove i file non più usati e compatta il database (solo amministratori)
-Undoes the last change	Annulla l'ultima modifica
 Unknown command: {}. Run openecraft-cli help for a list.	Comando sconosciuto: {}. Esegui openecraft-cli help per un elenco.
 Unknown example {}: see list_examples	Esempio sconosciuto {}: vedere list_examples
 Unknown format {}: give oec, oecp or oecz	Formato {} sconosciuto: indicare oec, oecp o oecz
 Unknown letter code scheme: {}	Schema di codici letterali sconosciuto: {}
-Unknown part {} (parts server: {})	Articolo sconosciuto {} (server articoli: {})
 Unknown plugin: {}	Plugin sconosciuto: {}
 Unknown structure template: {}	Modello di struttura sconosciuto: {}
 Unknown template {}: give a built-in one ({}) or a project file	Modello sconosciuto {}: indica uno integrato ({}) o un file di progetto
 Unknown {}: {} (possible: {})	{} sconosciuto: {} (possibili: {})
 Upgrade a project of an older file format to the current one; the original is kept as <file>.format<N>.bak	Convertire un progetto di un vecchio formato di file in quello attuale; l'originale viene conservato come <file>.format<N>.bak
 Usage: openecraft-cli [--project <file>] [--server <url>] [--token <token>] [--lang <code>] [--plugins <folder>] <command> [--<parameter> <value>]…\n\nopenecraft-cli mcp        runs a Model Context Protocol server on stdin / stdout\nopenecraft-cli <command> --help   shows the parameters of a command\n\nCommands:\n	Uso: openecraft-cli [--project <file>] [--server <url>] [--token <token>] [--lang <codice>] [--plugins <cartella>] <comando> [--<parametro> <valore>]…\n\nopenecraft-cli mcp        avvia un server Model Context Protocol su stdin / stdout\nopenecraft-cli <comando> --help   mostra i parametri di un comando\n\nComandi:\n
-User defined properties (name: value; an empty value removes it)	Proprietà definite dall'utente (nome: valore; un valore vuoto la rimuove)
 User name to sign in with	Nome utente per l'accesso
 User or group name (wildcards; directory groups as directory:group)	Nome utente o gruppo (caratteri jolly; gruppi di directory come directory:gruppo)
 Values of the parameters (name: value); the others keep their default	Valori dei parametri (nome: valore); gli altri mantengono il valore predefinito
@@ -349,7 +331,6 @@ What to write: oec (project file), oecp (split project in a folder of its own) o
 What to write: oec (project file), oecproj (project folder in a folder of its own), oecp (split project in a folder of its own) or oecz (archive); default: by the extension of the output	Che cosa viene scritto: oec (file di progetto), oecproj (cartella di progetto in una cartella propria), oecp (progetto suddiviso in una cartella propria) o oecz (archivio); predefinito: in base all'estensione dell'output
 Who creates the project (Created by)	Chi crea il progetto (Creato da)
 Works out the values of a project template for the given parameters (rated current, setting ranges, parts) without starting a project	Calcola i valori di un modello di progetto per i parametri indicati (corrente nominale, campi di regolazione, articoli) senza avviare un progetto
-Write the table as CSV to this file	Scrivi la tabella come CSV in questo file
 Writes nothing: lists the files that are not in the canonical form and fails if there are any	Non scrive nulla: elenca i file che non sono nella forma canonica e fallisce se ce ne sono
 Writes the check scheme of the project (checks switched off, message levels) to a file	Scrive lo schema di verifica del progetto (verifiche disattivate, livelli dei messaggi) in un file
 Writes the embedded file of a document page	Scrive il file incorporato di una pagina documento

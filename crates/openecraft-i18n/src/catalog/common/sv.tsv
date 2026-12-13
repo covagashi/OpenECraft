@@ -614,7 +614,6 @@ Protective measure	Skyddsåtgärd
 Pump	Pump
 Push button, switch	Tryckknapp, brytare
 Quantity	Mängd
-Quantity (default 1)	Antal (standard 1)
 Quantity unit	Mängdenhet
 RCD	Jordfelsbrytare
 RCD trip current (mA)	Jordfelsbrytarens utlösningsström (mA)
@@ -891,7 +890,6 @@ Weather file (EPW)	Väderfil (EPW)
 Weight	Vikt
 Width	Bredd
 Width and height must be greater than 0	Bredd och höjd måste vara större än 0
-Width in mm	Bredd i mm
 Window	Fönster
 Wire	Ledning
 Wire colour code {} is used {} times (wires, potentials, wire default)	Ledarfärgskoden {} används {} gånger (ledare, potentialer, standard)

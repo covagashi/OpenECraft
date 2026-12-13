@@ -2175,6 +2175,7 @@ Read a file of the other system (CSV or JSON) and review the changes	Diğer sist
 Readdress card	Kartı yeniden adresle
 Reading the folder…	Klasör okunuyor…
 Reading the parts file	Parça dosyası okunuyor
+Reading the project folder	Proje klasörü okunuyor
 Reading the reference drawing failed: {}	Referans çiziminin okunması başarısız oldu: {}
 Reading the reference drawings	Referans çizimleri okunuyor
 Reading {}	{} okunuyor
@@ -3272,6 +3273,7 @@ Workspaces for the schematic, the panel layout, the wiring and mounting assistan
 Wrap width (mm)	Kaydırma genişliği (mm)
 Write the file for the other system; later imports detect conflicts against this export	Diğer sistem için dosyayı yaz; sonraki içe aktarımlar bu dışa aktarıma göre çakışmaları algılar
 Writes the program into the project; a running simulation starts at rest with it	Programı projeye yazar; çalışan bir simülasyon bu programla durağan durumda yeniden başlar
+Writing the cache of the project folder	Proje klasörünün önbelleği yazılıyor
 Writing…	Yazıyor…
 X {}  Y {} mm · {}	X {}  Y {} mm · {}
 YYYY-MM-DD	YYYY-AA-GG

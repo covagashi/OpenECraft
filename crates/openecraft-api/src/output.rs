@@ -5,12 +5,14 @@
 //! front end writes it ([`Files`]): the command line to disk, the editor not at all.
 
 use crate::builtin::common::{enclosure_index, page_index, page_json, report_id, section_id};
+use crate::builtin::tables::{kind, KIND};
 use crate::params::{self, optional, param, text, Args, Kind, Param};
 use crate::{Effect, Exported, Plugins};
 use openecraft_core::analysis::Analysis;
 use openecraft_core::issue::Severity;
 use openecraft_core::model::{Page, PageKind, Project, ReportKind};
-use openecraft_core::{frame, interchange, ops, page_templates, sections, structure};
+use openecraft_core::netlist::Netlist;
+use openecraft_core::{frame, interchange, ops, page_templates, sections, structure, tables};
 use openecraft_core::translation;
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Map, Value};
@@ -116,6 +118,16 @@ pub static TOOLS: &[Tool] = &[
         effect: Effect::Change,
         run: add_page,
     },
+    Tool {
+        name: "table_get",
+        help: tr_const!("Shows a table (devices, connections, terminals, cables, plugs, PLC, pages or parts) with its rows; the key of a row is used to change it"),
+        params: &[KIND, optional("filter", Kind::Str, tr_const!("Only rows containing this text, or rows whose property satisfies a comparison such as power > 2 kW")), optional("path", Kind::Str, tr_const!("Write the table as CSV to this file")),
+            optional("units", Kind::Object, tr_const!("Units of the quantity columns of defined properties, e.g. {\"user.drive_power\": \"W\"}")),
+        ],
+        needs_project: true,
+        effect: Effect::Change,
+        run: table_get,
+    },
     Tool { name: "list_prompts", help: tr_const!("Lists the prompts of the plugins: tasks for an AI assistant with their parameters"), params: &[], needs_project: false, effect: Effect::Read, run: list_prompts },
     Tool {
         name: "get_prompt",
@@ -126,6 +138,141 @@ pub static TOOLS: &[Tool] = &[
         run: get_prompt,
     },
 ];
+
+/// A tool every front end with an open project offers but runs itself, since it needs
+/// what only the front end has: its undo history, its file, the files and servers of
+/// the machine. The front end reads files and asks servers first; what follows is
+/// shared ([`project_json`], [`set_project_info`], `builtin::devices::assign_part`,
+/// `builtin::sheets::add_title_block_image`).
+pub struct Hosted {
+    pub name: &'static str,
+    pub help: &'static str,
+    pub params: &'static [Param],
+    pub effect: Effect,
+}
+
+pub const UNDO: Hosted = Hosted { name: "undo", help: tr_const!("Undoes the last change"), params: &[], effect: Effect::Change };
+pub const REDO: Hosted = Hosted { name: "redo", help: tr_const!("Redoes the last undone change"), params: &[], effect: Effect::Change };
+pub const PROJECT_INFO: Hosted = Hosted { name: "project_info", help: tr_const!("Shows the project properties, file, number of pages and devices and the check result"), params: &[], effect: Effect::Read };
+pub const SET_PROJECT_INFO: Hosted = Hosted {
+    name: "set_project_info",
+    help: tr_const!("Changes project properties"),
+    params: &[
+        optional("name", Kind::Str, tr_const!("Project name")),
+        optional("description", Kind::Str, tr_const!("Description")),
+        optional("company", Kind::Str, tr_const!("Company")),
+        optional("creator", Kind::Str, tr_const!("Creator")),
+        optional("date", Kind::Str, tr_const!("Date")),
+        optional("revision", Kind::Str, tr_const!("Revision")),
+        optional("properties", Kind::Object, tr_const!("User defined properties (name: value; an empty value removes it)")),
+        optional("logo", Kind::Str, tr_const!("PNG or JPEG file of the project logo (cover page, title blocks); empty removes it")),
+    ],
+    effect: Effect::Change,
+};
+pub const ASSIGN_PART: Hosted = Hosted {
+    name: "assign_part",
+    help: tr_const!("Assigns a part to a device (from the project, the built-in catalog or the parts server)"),
+    params: &[
+        param("tag", Kind::Str, tr_const!("Device tag")),
+        param("number", Kind::Str, tr_const!("Part number")),
+        optional("count", Kind::Int, tr_const!("Quantity (default 1)")),
+        optional("replace", Kind::Bool, tr_const!("Remove the parts assigned so far")),
+    ],
+    effect: Effect::Change,
+};
+pub const ADD_TITLE_BLOCK_IMAGE: Hosted = Hosted {
+    name: "add_title_block_image",
+    help: tr_const!("Adds an image (e.g. the company logo) to a title block of the project; without a file it shows the project logo"),
+    params: &[
+        param("title_block", Kind::Str, tr_const!("Title block of the project (list_title_blocks)")),
+        optional("path", Kind::Str, tr_const!("PNG or JPEG file kept in the title block (default: the project logo)")),
+        param("x", Kind::Num, tr_const!("Left edge in mm from the left of the title block area")),
+        param("y", Kind::Num, tr_const!("Top edge in mm from the top of the title block area")),
+        param("width", Kind::Num, tr_const!("Width in mm")),
+        param("height", Kind::Num, tr_const!("Height in mm; the image keeps its aspect ratio inside")),
+    ],
+    effect: Effect::Change,
+};
+
+/// The tools of [`Hosted`].
+pub static HOSTED: &[Hosted] = &[UNDO, REDO, PROJECT_INFO, SET_PROJECT_INFO, ASSIGN_PART, ADD_TITLE_BLOCK_IMAGE];
+
+/// The project of `project_info` with the counts of `issues` (its check); the front end
+/// adds its file and undo history.
+pub fn project_json(prj: &Project, issues: &[openecraft_core::issue::Issue]) -> Map<String, Value> {
+    let count = |sev| issues.iter().filter(|i| i.severity == sev && !i.accepted).count();
+    let i = &prj.info;
+    let value = json!({
+        "name": i.name,
+        "description": i.description,
+        "company": i.company,
+        "creator": i.creator,
+        "date": i.date,
+        "revision": i.revision,
+        "properties": i.properties,
+        "logo": i.logo.as_ref().map(|l| json!({ "name": l.file.name, "px": l.px })),
+        "pages": prj.pages.len(),
+        "devices": openecraft_core::index::Index::build(prj).devices.len(),
+        "unknown_property_rows": openecraft_core::properties::unknown_rows(prj),
+        "errors": count(Severity::Error),
+        "warnings": count(Severity::Warning),
+    });
+    match value {
+        Value::Object(map) => map,
+        _ => Map::new(),
+    }
+}
+
+/// `set_project_info` on `prj`; `logo` is the picture the front end read (`Some(None)`
+/// removes the logo, `None` keeps it).
+pub fn set_project_info(prj: &mut Project, a: &Args, logo: Option<Option<openecraft_core::forms::Picture>>) -> Result<(), String> {
+    let info = &mut prj.info;
+    for (name, field) in [
+        ("name", &mut info.name),
+        ("description", &mut info.description),
+        ("company", &mut info.company),
+        ("creator", &mut info.creator),
+        ("date", &mut info.date),
+        ("revision", &mut info.revision),
+    ] {
+        if let Some(v) = a.str(name) {
+            *field = v.into();
+        }
+    }
+    if let Some(Value::Object(props)) = a.value("properties") {
+        let mut values = Vec::new();
+        for (k, v) in props {
+            let text = match v {
+                Value::String(s) => s.clone(),
+                Value::Number(n) => n.to_string(),
+                Value::Bool(b) => b.to_string(),
+                Value::Null => String::new(),
+                _ => return Err(tr_fmt!("Property {} needs a text or a number", k)),
+            };
+            // A setting is checked as `set_setting` checks it, before a property is written.
+            if let Some(d) = openecraft_core::settings::defs().find(|d| d.key == *k) {
+                openecraft_core::settings::check_project(&d.key, &text)?;
+                d.check(&text)?;
+            }
+            values.push((k.clone(), text));
+        }
+        for (k, v) in values {
+            if openecraft_core::settings::defs().any(|d| d.key == k) {
+                openecraft_core::settings::set(prj, &k, &v)?;
+                continue;
+            }
+            let info = &mut prj.info;
+            match v.trim() {
+                "" => info.properties.remove(&k),
+                _ => info.properties.insert(k, v),
+            };
+        }
+    }
+    if let Some(logo) = logo {
+        prj.info.logo = logo;
+    }
+    Ok(())
+}
 
 pub fn find(name: &str) -> Option<&'static Tool> {
     TOOLS.iter().find(|t| t.name == name)
@@ -249,6 +396,36 @@ fn report(plugins: &Plugins, prj: Option<&mut Project>, a: &Args, files: &mut dy
         }
         other => Err(tr_fmt!("Unknown format: {}", other)),
     }
+}
+
+fn table_get(_: &Plugins, prj: Option<&mut Project>, a: &Args, files: &mut dyn Files) -> Result<Value, String> {
+    let prj = need(prj)?;
+    let kind = kind(a)?;
+    let units: tables::ViewUnits = a.value("units").and_then(Value::as_object).map(|m| m.iter().filter_map(|(k, v)| Some((k.clone(), v.as_str()?.to_string()))).collect()).unwrap_or_default();
+    let all = tables::rows_in(prj, &Netlist::build(prj, true), &Netlist::build(prj, false), kind, &units);
+    let rows: Vec<tables::Row> = tables::filter_rows(prj, kind, &all, a.str("filter").unwrap_or(""))?.into_iter().cloned().collect();
+    if let Some(path) = a.str("path").filter(|p| !p.trim().is_empty()) {
+        files.write(path, tables::to_csv(prj, kind, &rows).as_bytes())?;
+        return Ok(json!({ "path": path, "rows": rows.len() }));
+    }
+    let columns = kind.columns();
+    let extra = tables::property_columns(prj, kind, &units);
+    let names: Vec<&str> = columns.iter().map(|c| c.name).chain(extra.iter().map(|c| c.name.as_str())).collect();
+    let rows: Vec<Value> = rows
+        .iter()
+        .map(|r| {
+            let mut m = Map::new();
+            m.insert("key".into(), json!(r.key));
+            for (name, cell) in names.iter().zip(&r.cells) {
+                m.insert((*name).into(), json!(cell));
+            }
+            if r.locked {
+                m.insert("locked".into(), json!(true));
+            }
+            Value::Object(m)
+        })
+        .collect();
+    Ok(json!({ "columns": columns.iter().map(|c| json!({ "name": c.name, "editable": c.editable })).chain(extra.iter().map(|c| json!({ "name": c.name, "editable": true, "property": c.key, "unit": c.unit }))).collect::<Vec<_>>(), "rows": rows }))
 }
 
 fn list_exports(plugins: &Plugins, _: Option<&mut Project>, _: &Args, _: &mut dyn Files) -> Result<Value, String> {

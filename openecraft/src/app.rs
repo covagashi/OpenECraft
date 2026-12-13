@@ -1,4 +1,3 @@
-use openecraft_core::store::ProjectStore as _;
 use openecraft_i18n::{tr, tr_fmt};
 use crate::commands::Cmd;
 use crate::editor::{symbol_icon, Editor, Tool};
@@ -258,6 +257,11 @@ pub struct App {
     deferred: Vec<Deferred>,
     /// Exports and imports running on another thread.
     jobs: Vec<crate::jobs::Job<files::Done>>,
+    /// A project folder being read beside the window (its files or its open cache).
+    reading: Option<files::Reading>,
+    /// The folder of the last session whose read again a close stopped, and whether the
+    /// project has unsaved changes ([`App::stop_reading`]).
+    stopped_reopen: Option<(String, bool)>,
     /// Frame time and frames per second for the title bar.
     frame_stats: crate::frame_stats::FrameStats,
     /// Export whose parameters are being entered: exporter, language, text per parameter.
@@ -353,8 +357,9 @@ pub struct App {
     recent: Vec<crate::recent::Recent>,
     /// File › Copy project: the number of the project it copies and the dialog.
     copy_project: Option<(u32, files::CopyProject)>,
-    /// Files dropped onto a window of panes, opened after the frame (`App::open_dropped`).
-    window_drops: Vec<(u32, Vec<egui::DroppedFileHandle>)>,
+    /// Files dropped onto a window of panes (none: the main window), opened after the frame
+    /// (`App::open_dropped`), or once the project folder being read is read.
+    window_drops: Vec<(Option<u32>, Vec<egui::DroppedFileHandle>)>,
     settings: settings_ui::SettingsUi,
     search: command_search::SearchUi,
     insert_center: crate::insert_center::InsertCenter,
@@ -426,6 +431,13 @@ impl App {
                 Deferred::Workspace(w) => self.set_workspace(w),
             }
         }
+    }
+
+    /// Has the open caches of project folders written beside the window (plan 3.27), as jobs
+    /// of `ctx`: once for the process, by the program before its window opens. Never in
+    /// [`App::new`]: the tests build many, and their writes stay at once.
+    pub fn write_caches_beside(ctx: &egui::Context) {
+        openecraft_core::store::cache::write_in_background(Some(openecraft_core::store::cache::Writer::jobs(crate::jobs::runner(ctx))));
     }
 
     #[allow(clippy::too_many_lines)]
@@ -657,6 +669,8 @@ impl App {
             ribbon_window: false,
             deferred: Vec::new(),
             jobs: Vec::new(),
+            reading: None,
+            stopped_reopen: None,
             frame_stats: crate::frame_stats::FrameStats::default(),
             export_form: None,
             import_form: None,
@@ -1003,6 +1017,9 @@ impl App {
         match target {
             crate::startup::Target::File(path) => {
                 if let Some(Replace::Path(path)) = self.discard.request(self.session.dirty(), Replace::Path(path)) {
+                    // The start's choice does not wait for the folder of the last session
+                    // read again, which a share that stopped answering holds up for ever.
+                    self.let_go_reopen();
                     // As before the frame: a file that cannot be read is logged.
                     if let Err(e) = self.io.open_path(&path, Purpose::Project) {
                         log::error!("Could not read {path}: {e}");
@@ -1053,8 +1070,14 @@ impl App {
     /// fails to open (a damaged or half-merged file) is named and the project is detached
     /// from it: it holds the folder as it was before, so a Save would write the stale copy
     /// over what the merge brought; Save asks for a new place.
+    /// Read beside the window ([`App::read_folder`]), then [`App::reopened_folder`].
     fn reopen_folder(&mut self, ctx: &egui::Context, path: String, unsaved: bool) {
-        match openecraft_core::store::ProjectFolderStore::open(std::path::Path::new(&path)).and_then(|f| f.load()) {
+        self.read_folder(ctx, path, files::AfterReading::Reopened { unsaved });
+    }
+
+    /// The project folder `path` of [`App::reopen_folder`] was read: `result`.
+    pub(super) fn reopened_folder(&mut self, ctx: &egui::Context, path: String, unsaved: bool, result: Result<io::Opened, String>) {
+        match result {
             Ok(loaded) => {
                 let merged = io::changed_note(&loaded.project, &loaded.changed);
                 let (conv, project, name, keep) = (loaded.conversion, loaded.project, path.clone(), files::Keep::Backup(path.clone(), Vec::new()));
@@ -1139,9 +1162,13 @@ impl App {
             self.projects.focus(&self.shell.windows, None);
             self.activate(crate::projects::MAIN);
         }
-        let dirty = self.session.dirty() || (matches!(r, Replace::Close { .. }) && self.parked.iter().any(|p| p.session.dirty()));
+        let close = matches!(r, Replace::Close { .. });
+        let dirty = self.session.dirty() || (close && self.parked.iter().any(|p| p.session.dirty()));
         if let Some(r) = self.discard.request(dirty, r) {
             self.perform(ctx, r);
+        } else if close {
+            // The question is drawn in place of the window of a read, which may never end.
+            self.stop_reading(ctx);
         }
     }
 
@@ -1172,10 +1199,13 @@ impl App {
             Replace::Close { restart } => {
                 self.activate(crate::projects::MAIN);
                 self.updater.restart = restart;
+                self.keep_reopen_folder();
                 if self.shutdown.is_none() {
                     // Unsaved changes here were discarded in the dialog.
                     self.shell.discarded = self.session.dirty();
-                    self.shutdown = Some(crate::shutdown::Shutdown::start(&mut self.autosave, &self.session, &self.parts_db, &self.macro_lib, ctx));
+                    // The open caches of the projects of the other windows are written too.
+                    let others: Vec<&crate::session::Session> = self.parked.iter().map(|p| &p.session).collect();
+                    self.shutdown = Some(crate::shutdown::Shutdown::start(&mut self.autosave, &self.session, &others, &self.parts_db, &self.macro_lib, ctx));
                 }
             }
         }
@@ -1218,6 +1248,7 @@ impl App {
             self.remote.close();
             // Another project must not be checked in as a version of the vault's file.
             self.vault.origin = None;
+            self.forget_reopen();
         }
         if let Some(path) = &file_name {
             self.remember_recent(path);
@@ -1748,7 +1779,8 @@ impl eframe::App for App {
 
     fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
         let ctx = ui.ctx().clone();
-        if self.pending_page.is_some() && self.reconnect.is_none() && self.upgrade.pending().is_none() {
+        // The page waits for its project while it is reconnected, upgraded or read again.
+        if self.pending_page.is_some() && self.reconnect.is_none() && self.upgrade.pending().is_none() && self.reading.is_none() {
             self.pending_page = None;
         }
         self.frame_stats.record(ctx.input(|i| i.time), frame.info().cpu_usage);
@@ -1782,13 +1814,14 @@ impl eframe::App for App {
         self.follow_focused_window(&ctx);
         self.follow_front_window(&ctx);
         let dropped = ctx.input(|i| i.raw.dropped_files.clone());
-        self.open_dropped(&ctx, dropped, None);
-        for (window, dropped) in std::mem::take(&mut self.window_drops) {
-            self.open_dropped(&ctx, dropped, Some(window));
-        }
-        self.poll_loaded(&ctx);
+        self.take_opens(&ctx, dropped);
         self.poll_written(&ctx);
-        self.poll_jobs(&ctx);
+        // While a project folder is read nothing changes the project it is to replace: the
+        // question about unsaved changes was asked before the read. Jobs and agents wait.
+        if self.reading.is_none() {
+            self.poll_jobs(&ctx);
+        }
+        self.poll_reading(&ctx);
         self.with_main(|app| {
             app.poll_remote(&ctx);
             app.poll_vault(&ctx);
@@ -1798,7 +1831,9 @@ impl eframe::App for App {
         self.tell_refused_copy(&ctx);
         let actions = self.parts_ui.poll_server(&ctx, &mut self.parts_db);
         self.parts_actions(&ctx, actions);
-        self.assistant_frame(&ctx);
+        if self.reading.is_none() {
+            self.assistant_frame(&ctx);
+        }
 
         // The device index follows every committed change; while an edit may be in
         // progress (mouse down, text field focused, drag) it is rebuilt every frame.
@@ -1809,6 +1844,11 @@ impl eframe::App for App {
         // being done.
         if let Some(progress) = self.session.opening() {
             self.opening_window(ui, progress);
+            return;
+        }
+        // A project folder being read: no edit of the project it replaces meanwhile.
+        if let Some(name) = self.reading.as_ref().map(|r| r.name.clone()) {
+            self.reading_window(ui, &name);
             return;
         }
         self.finish_part_drop(&ctx);

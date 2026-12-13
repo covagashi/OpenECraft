@@ -609,7 +609,6 @@ Protective measure	保护措施
 Pump	泵
 Push button, switch	按钮、开关
 Quantity	数量
-Quantity (default 1)	数量（默认 1）
 Quantity unit	数量单位
 RCD	RCD
 RCD trip current (mA)	RCD 动作电流 (mA)
@@ -885,7 +884,6 @@ Weather file (EPW)	气象文件 (EPW)
 Weight	重量
 Width	宽度
 Width and height must be greater than 0	宽度和高度必须大于 0
-Width in mm	宽度 (mm)
 Window	窗
 Wire	导线
 Wire colour code {} is used {} times (wires, potentials, wire default)	导线颜色代码 {} 被使用 {} 次（导线、电位、默认值）

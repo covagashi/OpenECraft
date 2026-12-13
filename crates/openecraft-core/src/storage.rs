@@ -846,35 +846,7 @@ pub fn join(files: &Files) -> Result<(Project, Conversion), String> {
     if !project.contains_key(PAGES) {
         project.insert(PAGES.into(), raw(&join_pages(files, &index.pages)?));
     }
-    for (field, rule) in RULES {
-        let folder = format!("data/{field}");
-        let whole = format!("{folder}.json");
-        let value = if files.contains_key(&whole) {
-            Some(parse::<Raw>(files, &whole)?)
-        } else {
-            match rule {
-                Rule::Map => {
-                    let mut entries = Fields::new();
-                    for path in records(files, &folder) {
-                        entries.extend(parse::<Fields>(files, path)?);
-                    }
-                    (!entries.is_empty()).then(|| raw(&entries))
-                }
-                Rule::List(_) | Rule::Part => {
-                    let order_file = format!("{folder}/{ORDER}.json");
-                    let order: Vec<String> = if files.contains_key(&order_file) { parse(files, &order_file)? } else { Vec::new() };
-                    let list = if *rule == Rule::Part { join_parts(files, &order)? } else { join_list(files, &folder, &order, true)? };
-                    (!list.is_empty()).then(|| raw(&list))
-                }
-                Rule::Numbered(key) => join_numbered(files, &folder, key)?,
-                Rule::Group => join_group(files, &folder)?,
-                Rule::Whole => None,
-            }
-        };
-        if let Some(value) = value {
-            project.insert((*field).into(), value);
-        }
-    }
+    join_data(files, &mut project)?;
     // Embedded files are read wherever the project holds one; a file used several
     // times is decoded once and shared.
     let embedded: Rc<RefCell<BTreeMap<String, Shared<String>>>> = Rc::default();
@@ -906,6 +878,66 @@ pub fn join(files: &Files) -> Result<(Project, Conversion), String> {
         Some(path) => Err(missing_file(&path)),
         None => Ok((prj, conv)),
     }
+}
+
+/// The fields of the project stored apart in `data/` put into `project`, the fields of the index.
+fn join_data(files: &Files, project: &mut Fields) -> Result<(), String> {
+    for (field, rule) in RULES {
+        let folder = format!("data/{field}");
+        let whole = format!("{folder}.json");
+        let value = if files.contains_key(&whole) {
+            Some(parse::<Raw>(files, &whole)?)
+        } else {
+            match rule {
+                Rule::Map => {
+                    let mut entries = Fields::new();
+                    for path in records(files, &folder) {
+                        entries.extend(parse::<Fields>(files, path)?);
+                    }
+                    (!entries.is_empty()).then(|| raw(&entries))
+                }
+                Rule::List(_) | Rule::Part => {
+                    let order_file = format!("{folder}/{ORDER}.json");
+                    let order: Vec<String> = if files.contains_key(&order_file) { parse(files, &order_file)? } else { Vec::new() };
+                    let list = if *rule == Rule::Part { join_parts(files, &order)? } else { join_list(files, &folder, &order, true)? };
+                    (!list.is_empty()).then(|| raw(&list))
+                }
+                Rule::Numbered(key) => join_numbered(files, &folder, key)?,
+                Rule::Group => join_group(files, &folder)?,
+                Rule::Whole => None,
+            }
+        };
+        if let Some(value) = value {
+            project.insert((*field).into(), value);
+        }
+    }
+    Ok(())
+}
+
+/// The index `content` when its files can be taken one by one (the open cache, plan 3.27,
+/// section 3): of this layout and format, its pages in files of their own.
+fn current_index(content: &[u8]) -> Option<Index> {
+    let index: Index = serde_json::from_slice(content).ok()?;
+    (is_current(content) == Ok(true) && !index.project.contains_key(PAGES)).then_some(index)
+}
+
+/// The page files of the files below `pages/` named `names` in the order of the pages, as
+/// [`join`] takes them: those of the index `index` first. None when the index is not one
+/// whose files can be taken one by one ([`current_index`]).
+pub(crate) fn page_order<'a>(index: &[u8], names: impl IntoIterator<Item = &'a String>) -> Option<Vec<String>> {
+    let index = current_index(index)?;
+    Some(list_paths_of(names, PAGES, &index.pages, false))
+}
+
+/// The project of `files` without its pages, as one JSON text in the store form that
+/// [`join`] would read with the pages: the index and `data/` (library items restored into
+/// them, `library::restore`). None when the index is not one whose files can be taken one
+/// by one ([`current_index`]). For the open cache, whose pages stay as they were.
+pub(crate) fn join_rest(files: &Files) -> Result<Option<Vec<u8>>, String> {
+    let Some(index) = files.get(INDEX).and_then(|content| current_index(content)) else { return Ok(None) };
+    let mut project = index.project;
+    join_data(files, &mut project)?;
+    serde_json::to_vec(&project).map(Some).map_err(unwritable)
 }
 
 /// The layout version of an index must be one this version knows. An index that
@@ -1050,10 +1082,14 @@ fn raw<T: Serialize>(value: &T) -> Raw {
 /// has the hash where the number has a lower-case letter).
 fn records<'a>(files: &'a Files, folder: &str) -> impl Iterator<Item = &'a String> {
     let prefix = format!("{folder}/");
-    let order = format!("{prefix}{ORDER}.json");
-    files.range(prefix.clone()..).map_while(move |(path, _)| Some((path, path.strip_prefix(&prefix)?))).filter_map(move |(path, name)| {
-        (name.ends_with(".json") && !name.ends_with(graphics::EXT) && name.matches('/').count() <= 1 && *path != order).then_some(path)
-    })
+    let folder = folder.to_string();
+    files.range(prefix.clone()..).map(|(path, _)| path).take_while(move |path| path.starts_with(&prefix)).filter(move |path| is_record(&folder, path))
+}
+
+/// Whether `path` is a record file of `folder` ([`records`]).
+fn is_record(folder: &str, path: &str) -> bool {
+    let Some(name) = path.strip_prefix(folder).and_then(|rest| rest.strip_prefix('/')) else { return false };
+    name.ends_with(".json") && !name.ends_with(graphics::EXT) && name.matches('/').count() <= 1 && name != format!("{ORDER}.json")
 }
 
 /// File name (without extension) of the record with this key. Keys are device tags and
@@ -1204,10 +1240,16 @@ fn part_number(content: &[u8]) -> Option<String> {
 
 /// The paths of the records of [`join_list`].
 fn list_paths(files: &Files, folder: &str, order: &[String], spread: bool) -> Vec<String> {
+    list_paths_of(files.keys(), folder, order, spread)
+}
+
+/// [`list_paths`] of the files named `names`: the paths of `order`, then the other record
+/// files of the folder among `names` ([`is_record`]) in the order of their names.
+fn list_paths_of<'a>(names: impl IntoIterator<Item = &'a String>, folder: &str, order: &[String], spread: bool) -> Vec<String> {
     let ordered: Vec<String> = order.iter().map(|stem| list_path(folder, stem, spread)).collect();
     let listed: BTreeSet<&String> = ordered.iter().collect();
-    let other: Vec<String> = records(files, folder).filter(|path| !listed.contains(path)).cloned().collect();
-    ordered.into_iter().chain(other).collect()
+    let other: BTreeSet<&String> = names.into_iter().filter(|path| is_record(folder, path) && !listed.contains(path)).collect();
+    ordered.iter().cloned().chain(other.into_iter().cloned()).collect()
 }
 
 /// The text of an id in the files: `client.counter` (`"3.17"`).

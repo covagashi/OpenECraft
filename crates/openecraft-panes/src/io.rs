@@ -248,6 +248,13 @@ pub fn open_project(name: &str, bytes: &[u8]) -> Result<Opened, String> {
     open_as(name, bytes, true)
 }
 
+/// The project `name` is a project folder the editor reads beside its window
+/// ([`open_project`] on a job): its files, or its open cache, can take long on a slow disk
+/// or share. In the browser, which has no folders, it is refused at once.
+pub fn reads_beside(name: &str) -> bool {
+    layout::is_manifest(Path::new(name)) && openecraft_ui::io::has_file_system()
+}
+
 /// [`open_project`] (`edit`: a project folder is loaded for its saves) or [`read_project`].
 fn open_as(name: &str, bytes: &[u8], edit: bool) -> Result<Opened, String> {
     if layout::is_manifest(Path::new(name)) {

@@ -2671,6 +2671,7 @@ Read only: only imports, scripts and plugins change the values; locked: nothing 
 Readdress card	Karte neu adressieren	Réadresser la carte	Redireccionar tarjeta
 Reading the folder…	Ordner wird gelesen…	Lecture du dossier…	Leyendo la carpeta…
 Reading the parts file	Lese die Artikeldatei	Lecture du fichier d'articles	Leyendo el archivo de artículos
+Reading the project folder	Projektordner wird gelesen	Lecture du dossier de projet	Leyendo la carpeta del proyecto
 Reading the reference drawing failed: {}	Einlesen der Referenzzeichnung fehlgeschlagen: {}	La lecture du dessin de référence a échoué : {}	Error al leer el dibujo de referencia: {}
 Reading the reference drawings	Referenzzeichnungen werden gelesen	Lecture des dessins de référence	Leyendo los dibujos de referencia
 Reading {}	Lese {}	Lecture de {}	Leyendo {}
@@ -3990,6 +3991,7 @@ Write cable lengths	Kabellängen schreiben	Écrire les longueurs de câble	Escri
 Write the file for the other system; later imports detect conflicts against this export	Datei für das andere System schreiben; spätere Importe erkennen Konflikte gegenüber diesem Export	Écrire le fichier pour l'autre système ; les importations ultérieures détectent les conflits par rapport à cet export	Escribir el archivo para el otro sistema; las importaciones posteriores detectan conflictos respecto a esta exportación
 Writes the lengths of the cables of the circuits (of their 3D routes, estimated where not routed yet) into the cable list	Schreibt die Längen der Kabel der Stromkreise (ihrer 3D-Wege, geschätzt, wo noch nicht verlegt) in die Kabelliste	Écrit les longueurs des câbles des circuits (de leurs tracés 3D, estimées là où ils ne sont pas encore tracés) dans la liste des câbles	Escribe las longitudes de los cables de los circuitos (de sus recorridos 3D, estimadas donde aún no están trazados) en la lista de cables
 Writes the program into the project; a running simulation starts at rest with it	Schreibt das Programm ins Projekt; eine laufende Simulation beginnt damit wieder im Ruhezustand	Écrit le programme dans le projet ; une simulation en cours repart du repos avec lui	Escribe el programa en el proyecto; una simulación en curso vuelve a empezar en reposo con él
+Writing the cache of the project folder	Cache des Projektordners wird geschrieben	Écriture du cache du dossier de projet	Escribiendo la caché de la carpeta del proyecto
 Writing…	Schreibt…	Rédaction…	Escribiendo…
 X from the column of the page path	X aus der Spalte des Seitenpfads	X depuis la colonne du chemin de page	X de la columna de la ruta de página
 X {}  Y {} mm · {}	X {}  Y {} mm · {}	X {}  Y {} mm · {}	X {}  Y {} mm · {}
@@ -4402,6 +4404,8 @@ x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm
 {} was changed on the project server meanwhile. Your entries are kept; create the copy again to copy the current saved state.	{} wurde inzwischen auf dem Projektserver geändert. Ihre Eingaben bleiben erhalten; legen Sie die Kopie erneut an, um den aktuell gespeicherten Stand zu kopieren.	{} a été modifié entre-temps sur le serveur de projets. Vos saisies sont conservées ; créez de nouveau la copie pour copier l'état actuellement enregistré.	{} se ha cambiado entretanto en el servidor de proyectos. Sus entradas se conservan; cree de nuevo la copia para copiar el estado guardado actual.
 {} was imported into the parts database; its page no longer exists	{} wurde in die Artikeldatenbank übernommen; seine Seite gibt es nicht mehr	{} a été importé dans la base d'articles ; sa page n'existe plus	{} se importó a la base de datos de artículos; su página ya no existe
 {} was not opened: the original could not be kept.	{} wurde nicht geöffnet: das Original konnte nicht gesichert werden.	{} n'a pas été ouvert : l'original n'a pas pu être conservé.	{} no se abrió: no se pudo guardar el original.
+{} was not opened: the read was stopped to close the window.	{} wurde nicht geöffnet: das Lesen wurde angehalten, um das Fenster zu schließen.	{} n'a pas été ouvert : la lecture a été arrêtée pour fermer la fenêtre.	{} no se abrió: la lectura se detuvo para cerrar la ventana.
+{} was not read again; Save asks where to keep the project.	{} wurde nicht erneut gelesen; Speichern fragt, wo das Projekt abgelegt werden soll.	{} n'a pas été relu ; Enregistrer demande où conserver le projet.	{} no se volvió a leer; Guardar pregunta dónde guardar el proyecto.
 {} was taken there and is now {}.	{} war dort schon vergeben und heißt jetzt {}.	{} y était déjà pris et devient {}.	{} ya estaba en uso allí y ahora es {}.
 {} windows	{} Fenster	{} fenêtres	{} ventanas
 {} wire pieces joined	{} Verbindungsstücke zusammengefasst	{} segments de fil fusionnés	{} tramos de cable unidos

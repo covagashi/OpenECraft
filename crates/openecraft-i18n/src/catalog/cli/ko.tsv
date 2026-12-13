@@ -6,7 +6,6 @@ A template needs a name	템플릿에는 이름이 필요합니다
 Access token for changes	변경용 액세스 토큰
 Access token of a Vault session or an Autodesk account instead of user and password	사용자 및 암호 대신 사용할 Vault 세션 또는 Autodesk 계정의 액세스 토큰
 Address of the Vault server, e.g. https://vault.example.com	Vault 서버 주소(예: https://vault.example.com)
-Adds an image (e.g. the company logo) to a title block of the project; without a file it shows the project logo	프로젝트의 표제란에 이미지(예: 회사 로고)를 추가합니다. 파일이 없으면 프로젝트 로고를 표시합니다
 Adds the definitions and schemes of a property library file to the project	속성 라이브러리 파일의 정의와 스키마를 프로젝트에 추가합니다
 Agree that a project of an older file format is written over in the current one; the original is kept beside it	이전 파일 형식의 프로젝트를 현재 형식으로 덮어쓰는 것에 동의합니다. 원본은 옆에 유지됩니다
 Agree to write over a project of an older file format at path; the original is kept beside it	path에 있는 이전 파일 형식의 프로젝트를 덮어쓰는 것에 동의합니다. 원본은 옆에 유지됩니다
@@ -20,7 +19,6 @@ Applies a CSV exported with table_get (and changed in a spreadsheet): the change
 Applies a structure template: the aspects of the pages, its identifiers and the codes of its page aspects (document kinds)	구조 템플릿을 적용합니다: 페이지의 측면, 템플릿의 식별자 및 페이지 측면의 코드(문서 종류)
 Approves a user who registered on the parts server, so that they can sign in (administrators only)	부품 서버에 가입한 사용자를 승인하여 로그인할 수 있게 합니다(관리자만)
 Archive file (.oecz)	아카이브 파일(.oecz)
-Assigns a part to a device (from the project, the built-in catalog or the parts server)	장치에 부품을 지정합니다(프로젝트, 기본 제공 카탈로그 또는 부품 서버에서)
 Author of comments without one (default: the user name)	작성자가 없는 주석의 작성자(기본값: 사용자 이름)
 AutomationML file	AutomationML 파일
 CSV content instead of a file	파일 대신 CSV 내용
@@ -29,7 +27,6 @@ CSV or Excel file	CSV 또는 Excel 파일
 CSV, JSON, BMEcat, EPLAN XML or EDZ file	CSV, JSON, BMEcat, EPLAN XML 또는 EDZ 파일
 CSV, JSON, BMEcat, EPLAN XML, EDZ or ZIP file	CSV, JSON, BMEcat, EPLAN XML, EDZ 또는 ZIP 파일
 Catalog data; without id it is derived from the name	카탈로그 데이터. ID가 없으면 이름에서 생성됩니다
-Changes project properties	프로젝트 속성을 변경합니다
 Changes project properties in many project files at once (fields name, description, company, creator, date, revision or project properties)	여러 프로젝트 파일의 프로젝트 속성을 한 번에 변경합니다(필드 name, description, company, creator, date, revision 또는 프로젝트 속성)
 Changes the number of a part on the parts server	부품 서버에서 부품의 번호를 변경합니다
 Check scheme file (JSON)	검사 스키마 파일(JSON)
@@ -51,7 +48,6 @@ Creates or changes a report block (report pages generated together, e.g. one ter
 Creates or changes a user of the parts server (administrators only)	부품 서버의 사용자를 만들거나 변경합니다(관리자 전용)
 Creates or replaces a part on the parts server (same JSON as parts_get; missing fields are empty)	부품 서버에서 부품을 만들거나 교체합니다(parts_get과 같은 JSON, 누락된 필드는 비어 있음)
 Creates or replaces a report scheme	보고서 스키마를 만들거나 교체합니다
-Creator	작성자
 DWG file	DWG 파일
 DXF file	DXF 파일
 Datasheet, Image, Manual, Certificate, Drawing, Model3d, Photometry, Macro or Other (default: by file name)	Datasheet, Image, Manual, Certificate, Drawing, Model3d, Photometry, Macro 또는 Other(기본값: 파일 이름 기준)
@@ -106,7 +102,6 @@ Gives a part of the project the light distribution of its manufacturer from an E
 Gives a user or group a role on a manufacturer (scope) of the parts server, with deny takes its rights away, with revoke removes grants (administrators only)	사용자 또는 그룹에 부품 서버 제조업체(범위)에 대한 역할을 부여하고, deny를 사용하면 권한을 박탈하며, revoke를 사용하면 권한 부여를 제거합니다(관리자 전용)
 Gives the plot the year of weather of a weather file (EPW) for the daylight of the rooms over a year (calculate_daylight_year); gives the daylight of the plot as set_weather does	방의 연간 주광을 위해 부지에 기상 파일(EPW)의 한 해 기상을 지정합니다(calculate_daylight_year). set_weather와 같이 부지의 주광을 제공합니다
 Groups to generate, wildcards allowed (-X*, -W1); empty: all	생성할 그룹, 와일드카드 허용(-X*, -W1). 비우면 모두
-Height in mm; the image keeps its aspect ratio inside	높이(mm). 이미지는 그 안에서 가로세로 비율을 유지합니다
 History entries kept per part (default: the setting of the server)	부품별로 유지할 기록 항목 수(기본값: 서버 설정)
 Id of a file (file_id of vault_browse) that gets a new version	새 버전을 받을 파일의 ID(vault_browse의 file_id)
 Id of the file version (version_id of vault_browse)	파일 버전의 ID(vault_browse의 version_id)
@@ -127,7 +122,6 @@ Keep the file checked out after the check-in	체크 인 후에도 파일을 체�
 Kind of server: OpenECraft (parts server) or Eplan (EPLAN Data Portal: searching and reading only, the token is the personal access token of the EPLAN account)	서버 종류: OpenECraft(부품 서버) 또는 Eplan(EPLAN Data Portal: 검색 및 읽기 전용, 토큰은 EPLAN 계정의 개인 액세스 토큰)
 LDT or IES file	LDT 또는 IES 파일
 Language of the export (a project language)	내보내기 언어(프로젝트 언어)
-Left edge in mm from the left of the title block area	왼쪽 가장자리, 표제란 영역 왼쪽부터 mm
 Library file	라이브러리 파일
 Lifecycle: Active, PhaseOut or Discontinued	수명 주기: Active, PhaseOut 또는 Discontinued
 Lists the built-in structure templates	기본 제공 구조 템플릿을 나열합니다
@@ -194,8 +188,6 @@ Output file	출력 파일
 Output file (JSON)	출력 파일(JSON)
 Outputs report pages as fixed pages into another project file; pages output from this project before are replaced	보고서 페이지를 고정 페이지로 다른 프로젝트 파일에 출력합니다. 이전에 이 프로젝트에서 출력된 페이지는 교체됩니다
 PDF file with comments	주석이 있는 PDF 파일
-PNG or JPEG file kept in the title block (default: the project logo)	표제란에 저장되는 PNG 또는 JPEG 파일(기본값: 프로젝트 로고)
-PNG or JPEG file of the project logo (cover page, title blocks); empty removes it	프로젝트 로고의 PNG 또는 JPEG 파일(표지, 표제란). 비워 두면 제거됩니다
 Page after which the copies are inserted (default: at the end)	복사본을 삽입할 위치 앞의 페이지(기본값: 끝)
 Page of the export	내보낼 페이지
 Page {} has no embedded document	페이지 {}에 포함된 문서가 없습니다
@@ -224,18 +216,15 @@ Project folder, its .oecproj file or the index of a split project (.oecp)	프로
 Project folder, its .oecproj file or the index of a split project (.oecp): all its files	프로젝트 폴더, 그 .oecproj 파일 또는 분할 프로젝트의 인덱스(.oecp): 그 모든 파일
 Properties to remove, separated by ','	제거할 속성(','로 구분)
 Properties to rename (old name: new name)	이름을 바꿀 속성(이전 이름: 새 이름)
-Property {} needs a text or a number	속성 {}에는 텍스트나 숫자가 필요합니다
 Puts a DXF or DWG drawing of another trade under a page or a level as a reference drawing: linked to the file, kept as an embedded copy, placed by the drawing's origin at the page's scale	다른 공종의 DXF 또는 DWG 도면을 페이지 또는 층 아래에 참조 도면으로 놓습니다: 파일에 연결하고, 포함된 사본으로 저장하며, 도면의 원점 기준으로 페이지의 배율에 맞춰 배치
 Puts the project, an export, a connector export or a local file into the vault; a file of the same name in the folder gets a new version (checked out and in), otherwise the file is added	프로젝트, 내보내기, 커넥터 내보내기 또는 로컬 파일을 Vault에 넣습니다. 폴더에 같은 이름의 파일이 있으면 새 버전이 생성되고(체크 아웃 후 체크 인), 그렇지 않으면 파일이 추가됩니다
 Reader, Manufacturer, Editor or Admin	Reader, Manufacturer, Editor 또는 Admin
 Reads the linked files of reference drawings again: their drawing is replaced, the placement and the layers switched stay	참조 도면의 연결된 파일을 다시 읽습니다: 도면은 교체되고, 배치와 전환한 레이어는 유지됩니다
 Reads the project files and archives of a folder (and its subfolders) into the project database	폴더(및 하위 폴더)의 프로젝트 파일과 아카이브를 프로젝트 데이터베이스로 읽어 들입니다
 Reads translations from CSV: first column the source line, one column per language code	CSV에서 번역을 읽습니다: 첫 번째 열은 원본 줄, 언어 코드별 열 하나
-Redoes the last undone change	마지막으로 실행 취소한 변경을 다시 실행합니다
 Reference drawing: its id, or its name if no other has it (default: all)	참조 도면: 해당 ID, 같은 이름이 다른 곳에 없으면 이름(기본값: 모두)
 Remove history entries older than this many days; the newest entry of a part stays (default: the setting of the server)	이 일수보다 오래된 기록 항목을 제거합니다. 부품의 최신 항목은 유지됩니다(기본값: 서버 설정)
 Remove the grants of the user or group (only of this role and scope, if given)	사용자 또는 그룹의 권한 부여 제거(지정한 경우 이 역할 및 범위만)
-Remove the parts assigned so far	지금까지 지정된 부품 제거
 Removes a file from a part on the parts server	부품 서버의 부품에서 파일을 제거합니다
 Removes a macro, or one of its further variants, from a macro library file	매크로 라이브러리 파일에서 매크로 또는 그 추가 변형 중 하나를 제거합니다
 Removes the sign-in with Cloudflare Access saved for the parts server	부품 서버용으로 저장된 Cloudflare Access 로그인을 삭제합니다
@@ -266,11 +255,9 @@ Sets a setting for every project on this computer: in the settings file of the u
 Sets the parts server (URL and access token, or user and password) and shows its state	부품 서버(URL 및 액세스 토큰 또는 사용자 및 암호)를 설정하고 상태를 표시합니다
 Settings scheme file (JSON)	설정 스키마 파일(JSON)
 Shows a file of a project folder or split project with the name of every object ID after it (device and cable tag, page name, wire number, structure identifier)	프로젝트 폴더 또는 분할 프로젝트의 파일을 각 개체 ID 뒤에 그 이름을 붙여 표시합니다(장치 및 케이블 태그, 페이지 이름, 전선 번호, 구조 식별자)
-Shows a table (devices, connections, terminals, cables, plugs, PLC, pages or parts) with its rows; the key of a row is used to change it	표 (장치, 연결, 단자, 케이블, 플러그, PLC, 페이지 또는 부품)를 행과 함께 표시합니다. 행의 키로 변경합니다
 Shows the changes of a part on the parts server, or the part as of one change	부품 서버에서 부품의 변경 내용 또는 특정 변경 시점의 부품을 표시합니다
 Shows the favorites of the signed in user, optionally adding or removing a part	로그인한 사용자의 즐겨찾기를 표시하고, 선택적으로 부품을 추가하거나 제거합니다
 Shows the manifest of a project archive	프로젝트 아카이브의 매니페스트를 표시합니다
-Shows the project properties, file, number of pages and devices and the check result	프로젝트 속성, 파일, 페이지 및 장치 수와 검사 결과를 표시합니다
 Shows the roles, grants and directories of the parts server, optionally setting the role of anonymous requests (administrators only)	부품 서버의 역할, 권한 부여 및 디렉터리 서비스를 표시하고, 선택적으로 익명 요청의 역할을 설정합니다(관리자 전용)
 Shows whether users may register themselves on the parts server (as readers), optionally opening or closing the registration (administrators only)	사용자가 부품 서버에 직접 가입할 수 있는지(읽기 사용자로) 표시하고 필요하면 가입을 열거나 닫습니다(관리자만)
 Sign in in the web browser: {}	웹 브라우저에서 로그인하세요: {}
@@ -304,22 +291,17 @@ The project has no title blocks, report schemes or plot frames of its own	프로
 The state of the running simulation: devices with voltage, current and power, potentials and the changes of state so far	실행 중인 시뮬레이션의 상태: 장치(전압, 전류, 전력), 전위 및 지금까지의 상태 변화
 The value; empty removes the value of the level	값. 비워 두면 수준의 값을 제거합니다
 This command needs a project: --project <file>	이 명령에는 프로젝트가 필요합니다: --project <파일>
-Title block of the project (list_title_blocks)	프로젝트의 표제란(list_title_blocks)
-Top edge in mm from the top of the title block area	위쪽 가장자리, 표제란 영역 위쪽부터 mm
 Trims the history of all parts on the parts server, removes the files nothing uses any more and compacts the database (administrators only)	부품 서버의 모든 부품 기록을 줄이고, 더 이상 사용하지 않는 파일을 제거하고, 데이터베이스를 압축합니다(관리자만)
-Undoes the last change	마지막 변경을 실행 취소합니다
 Unknown command: {}. Run openecraft-cli help for a list.	알 수 없는 명령: {}. 목록을 보려면 openecraft-cli help를 실행하세요.
 Unknown example {}: see list_examples	알 수 없는 예제 {}: list_examples 참조
 Unknown format {}: give oec, oecp or oecz	알 수 없는 형식 {}: oec, oecp 또는 oecz를 지정하세요
 Unknown letter code scheme: {}	알 수 없는 문자 코드 스키마: {}
-Unknown part {} (parts server: {})	알 수 없는 부품 {}(부품 서버: {})
 Unknown plugin: {}	알 수 없는 플러그인: {}
 Unknown structure template: {}	알 수 없는 구조 템플릿: {}
 Unknown template {}: give a built-in one ({}) or a project file	알 수 없는 템플릿 {}: 기본 제공 템플릿({}) 또는 프로젝트 파일을 지정하십시오
 Unknown {}: {} (possible: {})	알 수 없는 {}: {}(가능한 값: {})
 Upgrade a project of an older file format to the current one; the original is kept as <file>.format<N>.bak	이전 파일 형식의 프로젝트를 현재 형식으로 업그레이드합니다. 원본은 <file>.format<N>.bak(으)로 유지됩니다
 Usage: openecraft-cli [--project <file>] [--server <url>] [--token <token>] [--lang <code>] [--plugins <folder>] <command> [--<parameter> <value>]…\n\nopenecraft-cli mcp        runs a Model Context Protocol server on stdin / stdout\nopenecraft-cli <command> --help   shows the parameters of a command\n\nCommands:\n	사용법: openecraft-cli [--project <파일>] [--server <URL>] [--token <토큰>] [--lang <코드>] [--plugins <폴더>] <명령> [--<매개 변수> <값>]…\n\nopenecraft-cli mcp        stdin / stdout에서 Model Context Protocol 서버를 실행합니다\nopenecraft-cli <명령> --help   명령의 매개 변수를 표시합니다\n\n명령:\n
-User defined properties (name: value; an empty value removes it)	사용자 정의 속성(이름: 값, 빈 값은 속성을 제거함)
 User name to sign in with	로그인할 사용자 이름
 User or group name (wildcards; directory groups as directory:group)	사용자 또는 그룹 이름(와일드카드, 디렉터리 서비스 그룹은 디렉터리:그룹)
 Values of the parameters (name: value); the others keep their default	매개 변수 값(이름: 값). 나머지는 기본값을 유지합니다
@@ -332,7 +314,6 @@ What to write: oec (project file), oecp (split project in a folder of its own) o
 What to write: oec (project file), oecproj (project folder in a folder of its own), oecp (split project in a folder of its own) or oecz (archive); default: by the extension of the output	기록할 형식: oec(프로젝트 파일), oecproj(전용 폴더의 프로젝트 폴더), oecp(전용 폴더의 분할 프로젝트) 또는 oecz(아카이브). 기본값: 출력의 확장자에 따름
 Who creates the project (Created by)	프로젝트를 만드는 사람(작성자)
 Works out the values of a project template for the given parameters (rated current, setting ranges, parts) without starting a project	프로젝트를 시작하지 않고 주어진 매개 변수에 대한 프로젝트 템플릿의 값(정격 전류, 설정 범위, 부품)을 계산합니다
-Write the table as CSV to this file	이 파일에 표를 CSV로 쓰기
 Writes nothing: lists the files that are not in the canonical form and fails if there are any	아무것도 쓰지 않습니다: 정규 형식이 아닌 파일을 나열하고 있으면 실패합니다
 Writes the check scheme of the project (checks switched off, message levels) to a file	프로젝트의 검사 스키마(꺼진 검사, 메시지 수준)를 파일에 씁니다
 Writes the embedded file of a document page	문서 페이지의 포함된 파일을 씁니다

@@ -257,12 +257,14 @@ fn a_project_file_or_folder_dropped_onto_the_window_opens() {
     // A dropped folder opens the project folder in it.
     app.open_dropped(&ctx, vec![dropped(dir.join("folder"))], None);
     app.poll_loaded(&ctx);
+    assert!(app.reading.is_some(), "a project folder is read beside the window");
+    app.finish_reading(&ctx);
     assert_eq!(app.session.prj.info.name, "Dropped folder");
     assert_eq!(app.session.file_name.as_deref(), Some(manifest.display().to_string().as_str()));
 
     // With unsaved changes the question comes first.
     let (mut app, ctx) = self::app();
-    app.session.prj.legacy_mut().info.company = "Changed".into();
+    app.session.prj.test_edit().info.company = "Changed".into();
     app.session.commit(true);
     assert!(app.session.dirty());
     app.open_dropped(&ctx, vec![dropped(file.clone())], None);
@@ -348,7 +350,7 @@ fn a_question_about_a_drop_onto_a_window_is_about_the_project_of_that_window() {
     let n = *app.projects.ids().last().unwrap();
     let window = app.shell.windows.of_project(n).unwrap();
     app.bring_to_front(n);
-    app.session.prj.legacy_mut().info.company = "Unsaved".into();
+    app.session.prj.test_edit().info.company = "Unsaved".into();
     app.session.commit(true);
     app.open_dropped(&ctx, vec![dropped(file.clone())], Some(window));
     assert!(matches!(app.discard.pending(), Some(Replace::Dropped(p, ..)) if *p == n));
@@ -375,7 +377,7 @@ fn a_drop_never_replaces_an_action_waiting_for_its_answer() {
     let (mut app, ctx) = app();
     let file = std::env::temp_dir().join(format!("openecraft-drop-close-{}.oec", std::process::id()));
     std::fs::write(&file, Project::new_default().to_json()).unwrap();
-    app.session.prj.legacy_mut().info.company = "Unsaved".into();
+    app.session.prj.test_edit().info.company = "Unsaved".into();
     app.session.commit(true);
     app.request_replace(&ctx, Replace::Close { restart: false });
     let (current, front) = (app.current, app.projects.front);
@@ -485,12 +487,12 @@ fn the_copy_dialog_copies_the_project_it_was_opened_for_and_closes_with_it() {
 fn files_named_after_a_project_with_dots_keep_them() {
     use crate::app::vault_ui::What;
     let (mut app, _) = app();
-    app.session.prj.legacy_mut().info.name = "Plant 1.2".into();
+    app.session.prj.test_edit().info.name = "Plant 1.2".into();
     let erp = openecraft_integration::integration::CONNECTORS.iter().position(|c| c.id == "erp").unwrap();
     assert_eq!(app.vault_name_for(&What::Connector(erp)), "Plant 1.2_erp.csv");
     assert_eq!(app.vault_name_for(&What::Project), "Plant 1.2.oec");
     // An export keeps a name ending in what looks like an extension.
-    app.session.prj.legacy_mut().info.name = "Cabinet.x.x".into();
+    app.session.prj.test_edit().info.name = "Cabinet.x.x".into();
     let e = app.plugins.exporter("dxf").cloned().unwrap();
     let (name, _) = app.export_args(&e, None, Map::new(), false);
     assert_eq!(name, "Cabinet.x.x.dxf");
@@ -763,4 +765,69 @@ fn parts_the_project_refuses_leave_the_database_as_it_was_and_report_the_failure
     assert!(!errors(&app).is_empty(), "the failure is told");
     assert!(app.parts_db.parts == db, "the database keeps the parts the project has");
     assert!(app.parts_import.as_ref().unwrap().report.outcome.is_err(), "the report tells the failure");
+}
+
+#[test]
+fn a_folder_opened_in_a_project_window_replaces_that_project_after_the_read() {
+    use crate::projects::MAIN;
+    let dir = std::env::temp_dir().join(format!("openecraft-open-window-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let mut prj = openecraft_core::sample::demo_project();
+    prj.info.name = "Opened folder".into();
+    let manifest = dir.join("folder").join("Opened.oecproj");
+    openecraft_core::store::ProjectFolderStore::create(&manifest, &prj).unwrap();
+
+    let (mut app, ctx) = app();
+    app.own_windows = true;
+    app.session.prj.test_edit().info.company = "Unsaved in the main window".into();
+    app.session.commit(true);
+    let main = app.session.prj.info.name.clone();
+    let mut second = Project::new_default();
+    second.info.name = "Second".into();
+    app.open_project_window(second, None);
+    let n = *app.projects.ids().last().unwrap();
+    app.bring_to_front(n);
+    // File › Open in the window of the second project, which has no unsaved changes.
+    let loaded = Loaded { purpose: Purpose::Project, name: manifest.display().to_string(), bytes: Vec::new(), folder: None, handle: None };
+    app.file_loaded(&ctx, loaded);
+    assert!(app.reading.is_some(), "the folder is read beside the window");
+    // The main window comes to the front while the folder is read.
+    app.bring_to_front(MAIN);
+    app.finish_reading(&ctx);
+    assert_eq!(app.current, n);
+    assert_eq!(app.project_label(n), "Opened folder");
+    assert_eq!(app.project_label(MAIN), format!("{main} *"));
+    app.bring_to_front(MAIN);
+    assert_eq!(app.session.prj.info.company, "Unsaved in the main window", "the main project keeps its changes");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_project_dropped_while_a_folder_is_read_opens_after_it() {
+    let dir = std::env::temp_dir().join(format!("openecraft-drop-reading-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let mut prj = openecraft_core::sample::demo_project();
+    prj.info.name = "Read folder".into();
+    let manifest = dir.join("folder").join("Read.oecproj");
+    openecraft_core::store::ProjectFolderStore::create(&manifest, &prj).unwrap();
+    prj.info.name = "Dropped later".into();
+    let file = dir.join("later.oec");
+    std::fs::write(&file, prj.to_json()).unwrap();
+
+    let (mut app, ctx) = app();
+    app.take_opens(&ctx, vec![dropped(dir.join("folder"))]);
+    assert!(app.reading.is_some(), "the folder is read beside the window");
+    // A project dropped meanwhile waits: the read must not replace it afterwards.
+    let before = app.session.prj.info.name.clone();
+    app.take_opens(&ctx, vec![dropped(file.clone())]);
+    assert_eq!(app.session.prj.info.name, before);
+    assert!(app.reading.is_some());
+    app.finish_reading(&ctx);
+    assert_eq!(app.session.prj.info.name, "Read folder");
+    // The last choice wins.
+    app.take_opens(&ctx, Vec::new());
+    assert_eq!(app.session.prj.info.name, "Dropped later");
+    assert_eq!(app.session.file_name.as_deref(), Some(file.display().to_string().as_str()));
+    let _ = std::fs::remove_dir_all(&dir);
 }

@@ -96,6 +96,10 @@ pub fn builtin() -> Vec<Check> {
         entry("translations", tr_const!("Project languages"), |prj, _| check_translations(prj)),
         entry("harnesses", tr_const!("Harnesses"), check_harnesses),
         reading("open_wire_ends", tr_const!("Open wire ends"), &[Area::Pages, Area::Rest], |prj, _| check_open_wire_ends(prj)),
+        reading("readability", tr_const!("Readability of the pages"), &[Area::Pages, Area::Parts, Area::Rest, Area::Forms, Area::Template, Area::Info, Area::Printing, Area::Index, Area::Netlist, Area::Open], |prj, rd| {
+            check_readability(prj, rd.index(), rd.netlist(), rd.open())
+        })
+        .local(),
         entry("moved_lines", tr_const!("Lines left by a move"), |prj, _| check_moved_lines(prj)),
         Check::declared("expensive_formats", tr_const!("Expensive formats"), |prj| prj.property_db.clone(), check_expensive_formats),
         Check::declared("standards", tr_const!("Items from standards further down the list"), |prj| (prj.standards.clone(), used_library_keys(prj)), |(standards, used)| check_standards(&Project { standards: standards.clone(), ..Project::default() }, used)),
@@ -123,6 +127,69 @@ pub fn run_builtin(prj: &Project, an: &Analysis) -> Vec<Issue> {
 /// standard holding it is the one it comes from.
 fn used_library_keys(prj: &Project) -> std::collections::BTreeSet<(&'static str, String)> {
     (0..prj.pages.len()).map(|i| ("plot_frame", openecraft_core::frame::page_frame_name(prj, i).to_string())).collect()
+}
+
+/// Texts that cannot be read on the pages of the items (schematics, overviews, graphics), one
+/// page at a time: a text of one item on a text of another, or on a wire, a line or the
+/// graphics of another symbol ([`openecraft_core::render::readability`]). Warnings only, one
+/// per item and the item it runs into.
+fn check_readability(prj: &Project, idx: &Index, nets: &Netlist, open: &Netlist) -> Vec<Issue> {
+    use openecraft_core::issue;
+    use openecraft_core::geom::P;
+    use openecraft_core::render::readability::{drawn, findings, Clash};
+    let mut v: Vec<Issue> = Vec::new();
+    for (page_i, page) in prj.pages.iter().enumerate().filter(|(_, pg)| matches!(pg.kind, PageKind::Schematic | PageKind::Overview | PageKind::Graphic)) {
+        let d = drawn(prj, idx, nets, open, page_i);
+        let found = findings(&d);
+        if found.is_empty() {
+            continue;
+        }
+        // Looked up once per page, not once per finding: a crowded page has many of both. The
+        // first of items sharing an id is the one named (collected backwards, it is kept).
+        let symbols: HashMap<u64, &SymbolInst> = page.symbols.iter().rev().map(|s| (s.id, s)).collect();
+        let wires: HashMap<u64, &Wire> = page.wires.iter().rev().map(|w| (w.id, w)).collect();
+        let first_text: HashMap<(u64, bool), usize> = d.texts.iter().enumerate().rev().map(|(i, t)| ((t.owner, t.symbol), i)).collect();
+        let wire = |(owner, symbol): (u64, bool)| if symbol { None } else { wires.get(&owner).copied() };
+        // A symbol by its tag (an interruption point by its name), a wire by its number, any
+        // other item by the text it draws; one without any by where the text is.
+        let name = |(owner, symbol): (u64, bool), text: Option<usize>, at: P| {
+            let tag = symbols.get(&owner).filter(|_| symbol).map(|s| if s.tag.is_empty() { s.label.clone() } else { s.tag.clone() });
+            let number = wire((owner, symbol)).map(|w| w.number.clone());
+            let drawn_text = text.or_else(|| first_text.get(&(owner, symbol)).copied()).map(|i| quoted(&d.texts[i].text));
+            tag.into_iter().chain(number).chain(drawn_text).find(|n| !n.is_empty()).unwrap_or_else(|| openecraft_core::frame::reference(prj, page_i, at))
+        };
+        // The target holds the page: the same warning can only come twice on one page.
+        let mut seen: BTreeSet<(u64, String)> = BTreeSet::new();
+        for f in found {
+            let (at, t) = (Some((page_i, f.item.0)), &d.texts[f.text]);
+            let this = name(f.item, Some(f.text), t.at);
+            let place = openecraft_core::frame::reference(prj, page_i, t.at);
+            let i = match f.clash {
+                Clash::Text => issue!(Severity::Warning, at, "A text of {} overlaps a text of {}", this, name(f.other, f.other_text, t.at)),
+                Clash::Symbol => issue!(Severity::Warning, at, "A text of {} lies on the symbol {}", this, name(f.other, None, t.at)),
+                Clash::Line => match wire(f.other).map(|w| w.number.as_str()) {
+                    Some("") => issue!(Severity::Warning, at, "A text of {} lies on a wire at {}", this, place),
+                    Some(number) => issue!(Severity::Warning, at, "A text of {} lies on wire {}", this, number),
+                    None => issue!(Severity::Warning, at, "A text of {} lies on a line at {}", this, place),
+                },
+            };
+            if seen.insert((f.item.0, format!("{:?}", i.text))) {
+                v.push(i);
+            }
+        }
+    }
+    v
+}
+
+/// The first line of a text in quotes, shortened.
+fn quoted(text: &str) -> String {
+    const MAX: usize = 24;
+    let line = text.lines().next().unwrap_or_default().trim();
+    if line.chars().count() > MAX {
+        format!("\"{}...\"", line.chars().take(MAX).collect::<String>())
+    } else {
+        format!("\"{line}\"")
+    }
 }
 
 /// Library items the project uses (`used`) taken from a standard further down the list than

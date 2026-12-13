@@ -1,6 +1,7 @@
 use super::*;
 // uses of the module
 use eframe::Storage as _;
+use openecraft_core::store::ProjectStore as _;
 
 #[test]
 fn page_tabs_follow_the_order_of_the_pages() {
@@ -368,6 +369,7 @@ fn a_folder_that_fails_to_open_at_the_start_is_detached() {
         let (mut app, ctx) = demo_app();
         app.session.file_name = Some(manifest.display().to_string());
         app.reopen_folder(&ctx, manifest.display().to_string(), unsaved);
+        app.finish_reading(&ctx);
         assert_eq!(app.session.file_name, None, "Save asks for a new place");
         assert!(app.messages.last().is_some_and(|m| m.level == crate::style::Level::Error));
     }
@@ -433,7 +435,7 @@ fn a_stored_copy_that_cannot_be_read_and_its_file_are_kept_until_the_project_cha
     eframe::App::save(&mut app, &mut storage);
     assert_eq!((storage.get_string("project_packed"), storage.get_string("file_name")), (Some(packed.clone()), Some(file_name.clone())));
     // An edit makes the project the user's.
-    app.session.prj.legacy_mut().info.name = "edited".into();
+    app.session.prj.test_edit().info.name = "edited".into();
     app.session.commit(true);
     eframe::App::save(&mut app, &mut storage);
     assert_ne!(storage.get_string("project_packed"), Some(packed));
@@ -496,6 +498,7 @@ fn a_folder_of_an_older_format_reopened_at_the_start_asks_first() {
     let (mut app, ctx) = demo_app();
     app.session.file_name = Some(current.clone());
     app.reopen_folder(&ctx, current.clone(), false);
+    app.finish_reading(&ctx);
     assert!(app.upgrade.pending().is_none() && app.messages.is_empty(), "{:?}", app.messages.iter().map(|m| &m.text).collect::<Vec<_>>());
     assert_eq!(app.session.file_name.as_deref(), Some(current.as_str()));
     for unsaved in [false, true] {
@@ -503,6 +506,7 @@ fn a_folder_of_an_older_format_reopened_at_the_start_asks_first() {
         let (mut app, ctx) = demo_app();
         app.session.file_name = Some(manifest.clone());
         app.reopen_folder(&ctx, manifest.clone(), unsaved);
+        app.finish_reading(&ctx);
         let up = app.upgrade.discard().expect("the question waits");
         (up.decline)(&mut app);
         assert_eq!(app.session.file_name, None, "Save asks for a new place");
@@ -512,6 +516,7 @@ fn a_folder_of_an_older_format_reopened_at_the_start_asks_first() {
         // Upgrade: the folder is kept beside it first.
         app.session.file_name = Some(manifest.clone());
         app.reopen_folder(&ctx, manifest.clone(), unsaved);
+        app.finish_reading(&ctx);
         let up = app.upgrade.discard().unwrap();
         app.agree_upgrade(&ctx, up);
         assert_eq!(app.session.file_name.as_deref(), Some(manifest.as_str()));
@@ -662,7 +667,7 @@ fn placing_a_plc_channel_links_its_card_in_the_undo_step_of_the_placing() {
     let (mut app, channel, _) = placing_app();
     let before = (*app.session.prj).clone();
     // The page editor's write of the frame, not committed yet.
-    app.session.prj.legacy_mut().pages[0].symbols.push(channel.clone());
+    app.session.prj.test_edit().pages[0].symbols.push(channel.clone());
     dock_ui::link_placed_channel(&mut app.session, &app.parts_db, 0, channel.id).unwrap();
     assert!(app.session.commit(true));
     assert_eq!(app.session.prj.devices["-A3"].parts[0].number, "BEC.EL3174");
@@ -674,7 +679,7 @@ fn placing_a_plc_channel_links_its_card_in_the_undo_step_of_the_placing() {
 fn placing_with_a_part_assigns_it_in_the_undo_step_of_the_placing() {
     let (mut app, _, relay) = placing_app();
     let before = (*app.session.prj).clone();
-    app.session.prj.legacy_mut().pages[0].symbols.push(relay.clone());
+    app.session.prj.test_edit().pages[0].symbols.push(relay.clone());
     app.placed(&egui::Context::default(), 0, relay.id, "REL.1");
     assert!(app.session.commit(true));
     let placed = app.session.prj.pages[0].symbols.iter().find(|s| s.id == relay.id).unwrap();
@@ -688,7 +693,8 @@ fn placing_with_a_part_assigns_it_in_the_undo_step_of_the_placing() {
 fn a_refused_follow_up_of_a_placing_changes_nothing() {
     let (mut app, channel, relay) = placing_app();
     let before = (*app.session.prj).clone();
-    app.session.prj.legacy_mut().pages[0].symbols.push(relay.clone());
+    app.session.prj.test_edit().pages[0].symbols.push(relay.clone());
+    assert!(app.session.commit(true));
     let placed = (*app.session.prj).clone();
     // A stale symbol or page, a channel not placed: no ops, the placing stays as it was.
     app.placed(&egui::Context::default(), 0, relay.id + 50, "REL.1");
@@ -696,7 +702,7 @@ fn a_refused_follow_up_of_a_placing_changes_nothing() {
     dock_ui::link_placed_channel(&mut app.session, &app.parts_db, 0, channel.id).unwrap();
     assert!(!app.session.has_open_ops());
     assert!(app.session.prj == placed);
-    assert!(app.session.commit(true));
+    assert!(!app.session.commit(true));
     assert!(app.session.prj.pages[0].symbols.iter().any(|s| s.id == relay.id));
     app.session.undo();
     assert!(app.session.prj == before);
@@ -709,9 +715,10 @@ fn a_part_that_cannot_be_assigned_is_told_and_the_symbol_stays_placed() {
     // the history takes no step while it is there; the follow-up is refused and told, the symbol stays placed.
     let mut prj = (*app.session.prj).clone();
     prj.parts.push(openecraft_core::parts::Part { number: "ODD.1".into(), price: f32::NAN, ..Default::default() });
+    let symbols = prj.pages[0].symbols.clone();
+    // Placed before the session is made: no step could record it.
+    prj.pages[0].symbols.push(relay.clone());
     app.session = crate::session::Session::new(prj, None);
-    let symbols = app.session.prj.pages[0].symbols.clone();
-    app.session.prj.legacy_mut().pages[0].symbols.push(relay.clone());
     app.placed(&egui::Context::default(), 0, relay.id, "REL.1");
     assert!(!app.session.has_open_ops());
     assert!(app.messages.last().is_some_and(|m| m.level == crate::style::Level::Error), "the user is told");
@@ -749,10 +756,10 @@ fn adding_plan_pages_is_one_named_step_and_an_unknown_building_changes_nothing()
     let (mut app, ctx) = demo_app();
     let at = {
         let prj = &mut app.session.prj;
-        let b = openecraft_core::panel::buildings::add_building(prj.legacy_mut(), "+H1").unwrap();
+        let b = openecraft_core::panel::buildings::add_building(&mut prj.test_edit(), "+H1").unwrap();
         let level = prj.layout.buildings[b].levels[0].id;
-        let id = prj.legacy_mut().new_id();
-        prj.legacy_mut().layout.enclosures.push(openecraft_core::model::panel::Enclosure { id, name: "+ROOM1".into(), kind: openecraft_core::model::panel::EnclosureKind::Room, level, ..Default::default() });
+        let id = prj.test_edit().new_id();
+        prj.test_edit().layout.enclosures.push(openecraft_core::model::panel::Enclosure { id, name: "+ROOM1".into(), kind: openecraft_core::model::panel::EnclosureKind::Room, level, ..Default::default() });
         prj.pages.len()
     };
     app.session.commit(true);
@@ -819,5 +826,215 @@ fn the_links_made_on_opening_a_project_folder_are_written_to_it() {
     app.session.commit(true);
     let stored = openecraft_core::store::ProjectFolderStore::open(&index).unwrap().load().unwrap().project;
     assert_eq!(stored.devices["-A3"].parts[0].number, "BEC.EL3174", "the folder holds the link");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn building_an_app_leaves_the_writes_of_the_open_cache_where_they_were() {
+    // The program installs the writer before its window opens; an App of a test never does,
+    // so the caches its folders write stay written at once, whatever test ran before.
+    let _ = demo_app();
+    assert!(!openecraft_core::store::cache::writes_in_background());
+}
+
+/// A project folder of `tag` of the demo project named `name`, and its manifest.
+fn demo_folder(tag: &str, name: &str) -> (std::path::PathBuf, String) {
+    let dir = std::env::temp_dir().join(format!("openecraft-app-{}-{tag}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let mut prj = openecraft_core::sample::demo_project();
+    prj.info.name = name.into();
+    let manifest = dir.join("plant").join("Plant.oecproj");
+    openecraft_core::store::ProjectFolderStore::create(&manifest, &prj).unwrap();
+    (dir, manifest.display().to_string())
+}
+
+#[test]
+fn a_project_chosen_while_the_last_folder_is_read_at_the_start_stays() {
+    let (dir, manifest) = demo_folder("reopen-replaced", "Last session");
+    // Settings › On startup shows File › Start: the folder read meanwhile is not opened.
+    let (mut app, ctx) = demo_app();
+    app.session.file_name = Some(manifest.clone());
+    app.reopen_folder(&ctx, manifest.clone(), false);
+    app.close_project();
+    app.finish_reading(&ctx);
+    assert!(app.closed);
+    assert_eq!(app.session.file_name, None);
+    assert_ne!(app.session.prj.info.name, "Last session");
+    // The project of a share link opened at the start.
+    let (mut app, ctx) = demo_app();
+    app.session.file_name = Some(manifest.clone());
+    app.reopen_folder(&ctx, manifest.clone(), false);
+    let mut linked = Project::new_with_id();
+    linked.info.name = "Linked".into();
+    let mut app = app.open_shared(&ctx, Some(&openecraft_core::share::code(&linked)));
+    app.finish_reading(&ctx);
+    assert_eq!(app.session.prj.info.name, "Linked");
+    assert_eq!(app.session.file_name, None);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn the_folder_read_again_at_the_start_shows_the_page_of_the_last_session_after_frames() {
+    use crate::startup::{PendingPage, Target};
+    let (dir, manifest) = demo_folder("reopen-page", "Last page");
+    for unsaved in [false, true] {
+        let (mut app, ctx) = demo_app();
+        app.session.file_name = Some(manifest.clone());
+        if unsaved {
+            app.session.mark_unsaved();
+        }
+        let last = app.session.prj.pages.len() - 1;
+        // As the start sets it (`apply_startup`) for the folder it reads again.
+        app.pending_page = Some(PendingPage { of: Target::File(manifest.clone()), page: app.session.prj.pages[last].id });
+        app.show_last_page(app.session.prj.pages[last].id);
+        app.reopen_folder(&ctx, manifest.clone(), unsaved);
+        // A frame drawn while the folder is read keeps the page waiting for it.
+        let mut frame = eframe::Frame::_new_kittest();
+        let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1400., 900.))), ..Default::default() };
+        ctx.run_ui(input, |ui| eframe::App::ui(&mut app, ui, &mut frame)).drop_without_applying_deltas();
+        app.finish_reading(&ctx);
+        // Unsaved changes keep the restored project, attached to the folder read.
+        assert_eq!(app.session.prj.info.name != "Last page", unsaved);
+        assert_eq!(app.session.page, last, "unsaved: {unsaved}");
+    }
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn closing_with_unsaved_changes_while_a_folder_is_read_asks_at_once() {
+    let (dir, manifest) = demo_folder("reading-close", "Being read");
+    for unsaved in [false, true] {
+        let (mut app, ctx) = demo_app();
+        app.session.prj.test_edit().info.company = "Unsaved".into();
+        app.session.commit(true);
+        if unsaved {
+            // The folder of the last session, read again under its unsaved changes.
+            app.session.file_name = Some(manifest.clone());
+            app.reopen_folder(&ctx, manifest.clone(), true);
+        } else {
+            app.read_folder(&ctx, manifest.clone(), files::AfterReading::Loaded { handle: None, bytes: Vec::new(), new_window: false, target: None });
+        }
+        app.request_replace(&ctx, Replace::Close { restart: false });
+        assert!(matches!(app.discard.pending(), Some(Replace::Close { .. })));
+        // The question is drawn in place of the window of the read, which may never end.
+        assert!(app.reading.is_none(), "the read is no longer waited for");
+        assert_eq!(app.session.prj.info.company, "Unsaved");
+        if unsaved {
+            assert_eq!(app.session.file_name, None, "Save asks for a new place");
+        } else {
+            // A close cancelled in the question leaves the open undone: it is told.
+            assert!(app.messages.last().is_some_and(|m| m.text.contains("was not opened: the read was stopped")));
+        }
+    }
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// Draws a frame of the main window.
+fn draw_frame(app: &mut App, ctx: &egui::Context) {
+    let mut frame = eframe::Frame::_new_kittest();
+    let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1400., 900.))), ..Default::default() };
+    ctx.run_ui(input, |ui| eframe::App::ui(app, ui, &mut frame)).drop_without_applying_deltas();
+}
+
+#[test]
+fn an_agent_changes_nothing_while_a_folder_is_read_to_replace_the_project() {
+    use openecraft_assistant::agent::{Agent, Mode};
+    use openecraft_assistant::provider::{Kind, Provider};
+    let (dir, manifest) = demo_folder("reading-agent", "Being read");
+    let (mut app, ctx) = demo_app();
+    let pages = app.session.prj.pages.len();
+    // The project was unchanged when the open began: nothing asked about it.
+    assert!(!app.session.dirty());
+    // The assistant follows the open project first: a frame.
+    draw_frame(&mut app, &ctx);
+    let release = app.read_folder_held(&ctx, manifest.clone(), files::AfterReading::Loaded { handle: None, bytes: Vec::new(), new_window: false, target: None });
+    // The answer of the agent adds a page, every change allowed.
+    app.assistant.settings.approvals.everything = true;
+    let mut agent = Agent::new(Mode::Agent);
+    agent.ask(None, "Add a page".into());
+    agent.request(&Provider::new(Kind::Anthropic, "a"), "key", "sys", &[]).expect("a request is due");
+    let call = serde_json::json!({ "type": "content_block_start", "index": 0, "content_block": { "type": "tool_use", "id": "t1", "name": "add_page", "input": {} } });
+    let input = serde_json::json!({ "type": "content_block_delta", "index": 0, "delta": { "type": "input_json_delta", "partial_json": "{\"name\": \"99\"}" } });
+    let stop = serde_json::json!({ "type": "message_delta", "delta": { "stop_reason": "tool_use" } });
+    for e in [serde_json::json!({ "type": "message_start", "message": {} }), call, input, serde_json::json!({ "type": "content_block_stop", "index": 0 }), stop, serde_json::json!({ "type": "message_stop" })] {
+        agent.feed(format!("event: {}\ndata: {e}\n\n", e["type"].as_str().unwrap()).as_bytes());
+    }
+    agent.end();
+    app.assistant.agent = agent;
+    draw_frame(&mut app, &ctx);
+    assert!(!app.session.dirty(), "no change of the project the read replaces without a question");
+    assert_eq!(app.session.prj.pages.len(), pages);
+    release.send(()).unwrap();
+    app.finish_reading(&ctx);
+    assert_eq!(app.session.prj.info.name, "Being read");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_file_given_at_the_start_does_not_wait_for_the_folder_of_the_last_session() {
+    let (dir, manifest) = demo_folder("reopen-file", "Last session");
+    let mut chosen = openecraft_core::sample::demo_project();
+    chosen.info.name = "Chosen".into();
+    let file = dir.join("chosen.oec");
+    std::fs::write(&file, chosen.to_json()).unwrap();
+    let (mut app, ctx) = demo_app();
+    app.session.file_name = Some(manifest.clone());
+    // A share that stopped answering: the read of the last session's folder never ends.
+    let _held = app.read_folder_held(&ctx, manifest.clone(), files::AfterReading::Reopened { unsaved: false });
+    app.open_first(Some(file.display().to_string()), false);
+    assert!(app.reading.is_none(), "the start's choice does not wait for the read");
+    app.take_opens(&ctx, Vec::new());
+    assert_eq!(app.session.prj.info.name, "Chosen");
+    assert_eq!(app.session.file_name.as_deref(), Some(file.display().to_string().as_str()));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_close_cancelled_reads_the_folder_of_the_last_session_again() {
+    let (dir, manifest) = demo_folder("reading-cancel-close", "Being read");
+    let (mut app, ctx) = demo_app();
+    app.session.prj.test_edit().info.company = "Unsaved".into();
+    app.session.commit(true);
+    app.session.file_name = Some(manifest.clone());
+    let _held = app.read_folder_held(&ctx, manifest.clone(), files::AfterReading::Reopened { unsaved: true });
+    let errors = app.messages.len();
+    app.request_replace(&ctx, Replace::Close { restart: false });
+    assert!(app.reading.is_none());
+    // Cancel: the folder is the project's again and read again, nothing told as failed.
+    app.discard_cancelled(&ctx);
+    assert_eq!(app.session.file_name.as_deref(), Some(manifest.as_str()));
+    assert_eq!(app.messages.len(), errors, "no read failed");
+    app.finish_reading(&ctx);
+    assert_eq!(app.session.prj.info.company, "Unsaved");
+    assert_eq!(app.session.file_name.as_deref(), Some(manifest.as_str()));
+    // Discard: the next start reads the folder again, it keeps it.
+    let (mut app, ctx) = demo_app();
+    app.session.prj.test_edit().info.company = "Unsaved".into();
+    app.session.commit(true);
+    app.session.file_name = Some(manifest.clone());
+    let _held = app.read_folder_held(&ctx, manifest.clone(), files::AfterReading::Reopened { unsaved: true });
+    app.request_replace(&ctx, Replace::Close { restart: false });
+    let r = app.discard.discard().expect("the close");
+    app.perform(&ctx, r);
+    assert_eq!(app.session.file_name.as_deref(), Some(manifest.as_str()));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn cancel_in_the_window_of_a_read_keeps_the_open_project() {
+    let (dir, manifest) = demo_folder("reading-cancel", "Being read");
+    let (mut app, ctx) = demo_app();
+    let _held = app.read_folder_held(&ctx, manifest.clone(), files::AfterReading::Loaded { handle: None, bytes: Vec::new(), new_window: false, target: None });
+    app.cancel_reading(&ctx);
+    assert!(app.reading.is_none());
+    assert_ne!(app.session.prj.info.name, "Being read");
+    // The folder of the last session: let go of, Save asks for a new place.
+    let (mut app, ctx) = demo_app();
+    app.session.file_name = Some(manifest.clone());
+    let _held = app.read_folder_held(&ctx, manifest.clone(), files::AfterReading::Reopened { unsaved: false });
+    app.cancel_reading(&ctx);
+    assert!(app.reading.is_none());
+    assert_eq!(app.session.file_name, None);
+    assert!(app.messages.last().is_some_and(|m| m.text.contains("was not read again")));
     let _ = std::fs::remove_dir_all(&dir);
 }

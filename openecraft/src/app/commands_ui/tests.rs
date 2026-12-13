@@ -85,12 +85,14 @@ fn undo_analyses_the_project_before_the_panes_read_it() {
     }
     // A socket outlet put into a room and into the schematic of a circuit.
     let breaker = inst::breakers(&app.session.prj, &app.session.analysis.netlist).into_iter().next().expect("breaker").tag;
-    let prj = app.session.prj.legacy_mut();
-    let ri = prj.layout.enclosures.iter().position(|e| e.is_room()).expect("room");
-    let (lo, _) = openecraft_core::panel::bounds(&openecraft_core::panel::outline(&prj.layout.enclosures[ri]));
-    let q = openecraft_core::panel::site_poses(prj)[ri].apply([lo[0] + 10.0, 0.0, lo[1] + 1000.0]);
-    let id = inst::place_at(prj, ri, "GEN.SOCKET-F-UP", [q[0], q[2]], None).expect("placed");
-    inst::into_schematic(prj, &breaker, id, &inst::Options::default()).expect("in the schematic");
+    {
+        let mut prj = app.session.prj.test_edit();
+        let ri = prj.layout.enclosures.iter().position(|e| e.is_room()).expect("room");
+        let (lo, _) = openecraft_core::panel::bounds(&openecraft_core::panel::outline(&prj.layout.enclosures[ri]));
+        let q = openecraft_core::panel::site_poses(&prj)[ri].apply([lo[0] + 10.0, 0.0, lo[1] + 1000.0]);
+        let id = inst::place_at(&mut prj, ri, "GEN.SOCKET-F-UP", [q[0], q[2]], None).expect("placed");
+        inst::into_schematic(&mut prj, &breaker, id, &inst::Options::default()).expect("in the schematic");
+    }
     app.session.commit(true);
     app.session.refresh(&app.plugins, false);
     app.run(&ctx, Cmd::Undo);
@@ -115,12 +117,14 @@ fn undo_from_the_ribbon_leaves_the_device_index_to_the_next_frame() {
     let devices = |app: &App| app.session.index.devices.keys().cloned().collect::<Vec<String>>();
     let before = devices(&app);
     let breaker = inst::breakers(&app.session.prj, &app.session.analysis.netlist).into_iter().next().expect("breaker").tag;
-    let prj = app.session.prj.legacy_mut();
-    let ri = prj.layout.enclosures.iter().position(|e| e.is_room()).expect("room");
-    let (lo, _) = openecraft_core::panel::bounds(&openecraft_core::panel::outline(&prj.layout.enclosures[ri]));
-    let q = openecraft_core::panel::site_poses(prj)[ri].apply([lo[0] + 10.0, 0.0, lo[1] + 1000.0]);
-    let id = inst::place_at(prj, ri, "GEN.SOCKET-F-UP", [q[0], q[2]], None).expect("placed");
-    inst::into_schematic(prj, &breaker, id, &inst::Options::default()).expect("in the schematic");
+    {
+        let mut prj = app.session.prj.test_edit();
+        let ri = prj.layout.enclosures.iter().position(|e| e.is_room()).expect("room");
+        let (lo, _) = openecraft_core::panel::bounds(&openecraft_core::panel::outline(&prj.layout.enclosures[ri]));
+        let q = openecraft_core::panel::site_poses(&prj)[ri].apply([lo[0] + 10.0, 0.0, lo[1] + 1000.0]);
+        let id = inst::place_at(&mut prj, ri, "GEN.SOCKET-F-UP", [q[0], q[2]], None).expect("placed");
+        inst::into_schematic(&mut prj, &breaker, id, &inst::Options::default()).expect("in the schematic");
+    }
     app.session.commit(true);
     app.session.refresh(&app.plugins, false);
     let placed = devices(&app);
@@ -410,7 +414,7 @@ fn the_page_commands_are_one_named_step_each() {
 fn a_refused_page_command_changes_nothing() {
     let (mut app, ctx) = app_with(openecraft_core::sample::demo_project());
     // A released page.
-    app.session.prj.legacy_mut().pages[1].locked = true;
+    app.session.prj.test_edit().pages[1].locked = true;
     app.session = crate::session::Session::new(snapshot(&app), None);
     changes_nothing(&mut app, "deleting a released page", |app| app.delete_page(&ctx, 1));
     // The last page.
@@ -484,7 +488,7 @@ fn the_drawing_commands_are_one_named_step_each() {
     // The symbols of a page of the demo with its wires taken away: connected again.
     let (mut app, ctx) = app_with(openecraft_core::sample::demo_project());
     let page = app.session.prj.pages.iter().position(|pg| !pg.symbols.is_empty() && !pg.wires.is_empty()).unwrap();
-    app.session.prj.legacy_mut().pages[page].wires.clear();
+    app.session.prj.test_edit().pages[page].wires.clear();
     app.session = crate::session::Session::new(snapshot(&app), None);
     app.session.page = page;
     app.editor.selection = app.session.prj.pages[page].symbols.iter().map(|s| s.id).collect();

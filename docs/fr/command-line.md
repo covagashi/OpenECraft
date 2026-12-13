@@ -159,7 +159,7 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   d'un jour suivant ; la sauvegarde prise quand une autre version (une mise à niveau ou un
   retour en arrière) ou la première version avec sauvegardes modifie le projet est gardée
   sept jours. Un dossier de plus de 1 Go n'a pas de sauvegarde. Elle s'ouvre comme toute
-  archive (`open_project`). Les versions publiées (compilées avec un ID de build, `OPENECRAFT_BUILD_ID`) gardent aussi le projet lu dans `.cache/` (un fichier par utilisateur) quand elles ouvrent un dossier pour le modifier et quand elles l'écrivent en entier (`save_project` de la ligne de commande, une conversion sur place), pour que l'ouverture suivante d'un dossier resté inchangé depuis soit plus rapide. Une modification faite dans l'éditeur ne le met pas encore à jour : la première ouverture après une modification lit les fichiers et les garde de nouveau. L'ouverture d'un format plus ancien et un outil qui ne fait que lire un dossier (la gestion de projets, `show_file`, `find_device`, un projet lu dans un dossier pour une comparaison, un modèle de projet ou un sous-projet, une conversion en un autre fichier) n'en gardent pas ; un export s'exécute sur le projet ouvert, dont l'ouverture en garde un. Les fichiers de cache d'autres utilisateurs non écrits depuis 30 jours sont supprimés. Ce dossier peut être supprimé à tout moment et n'entre jamais dans une archive ni une sauvegarde.
+  archive (`open_project`). Les versions publiées (compilées avec un ID de build, `OPENECRAFT_BUILD_ID`) gardent aussi le projet lu dans `.cache/` (un fichier par utilisateur) quand elles ouvrent un dossier pour le modifier et quand elles l'écrivent en entier (`save_project` de la ligne de commande, une conversion sur place), pour que l'ouverture suivante d'un dossier resté inchangé depuis soit plus rapide. L'éditeur le garde à côté de sa fenêtre, si bien que ni l'ouverture ni une modification ne l'attendent : après les modifications écrites dans le dossier au plus une fois par minute et à sa fermeture, toujours le projet tel que les fichiers le contiennent, jamais une modification pas encore écrite ; il lit aussi un dossier à côté de sa fenêtre. La première ouverture après un git checkout ou pull, ou après des modifications que l'éditeur n'a pas gardées, ne lit que les fichiers modifiés depuis (tous les fichiers sauf les pages quand l'un des autres fichiers a changé) et les garde de nouveau. L'ouverture d'un format plus ancien et un outil qui ne fait que lire un dossier (la gestion de projets, `show_file`, `find_device`, un projet lu dans un dossier pour une comparaison, un modèle de projet ou un sous-projet, une conversion en un autre fichier) n'en gardent pas ; un export s'exécute sur le projet ouvert, dont l'ouverture en garde un. Les fichiers de cache d'autres utilisateurs non écrits depuis 30 jours sont supprimés. Ce dossier peut être supprimé à tout moment et n'entre jamais dans une archive ni une sauvegarde.
 - **Maintenance du projet :** `compress_project` liste ce que le projet n'utilise plus :
   articles que rien ne nomme, identifiants de structure et codes de page que rien
   n'utilise, entrées du dictionnaire de textes disparus, dispositions des propriétés que
@@ -494,7 +494,15 @@ point d'accès MCP de l'éditeur sur cet ordinateur (`http://127.0.0.1:8767/mcp`
 pour les requêtes avec son jeton ; les paramètres affichent les lignes ci-dessous avec
 l'adresse et le jeton renseignés). Les modifications de l'agent attendent dans le volet
 *Assistant IA* que vous les autorisiez, sauf si *Exécuter les modifications des agents
-sans demander* est activé ; chacune est une étape d'annulation. `mcp --attach` transmet
+sans demander* est activé ; chacune est une étape d'annulation. L'éditeur propose
+les outils du projet, ici et à son *Assistant IA* intégré, aussi `undo` et `redo` des propres étapes
+de l'agent dans l'historique de l'éditeur (jamais par-dessus une étape de l'utilisateur ou une
+modification encore ouverte), `assign_part` (articles du
+projet et du catalogue intégré), `table_get`, `project_info`, `set_project_info` et
+`add_title_block_image` ; il ne lit et n'écrit aucun fichier pour l'agent. Les outils qu'il laisse
+au serveur sur un fichier de projet (`new_project`, `open_project`, `save_project`, les outils
+`parts_…` et `vault_…` et ceux qui lisent des fichiers) sont nommés par `find_tools` et
+`describe_tool` avec la raison : le projet s'ouvre et s'enregistre dans l'éditeur. `mcp --attach` transmet
 les messages d'un agent qui lance un programme (Claude Desktop) à l'éditeur ;
 `OPENECRAFT_EDITOR_URL` et `OPENECRAFT_EDITOR_TOKEN` peuvent remplacer ses options.
 

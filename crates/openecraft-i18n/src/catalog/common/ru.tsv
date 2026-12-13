@@ -614,7 +614,6 @@ Protective measure	Мера защиты
 Pump	Насос
 Push button, switch	Кнопка, выключатель
 Quantity	Количество
-Quantity (default 1)	Количество (по умолчанию 1)
 Quantity unit	Единица количества
 RCD	УЗО
 RCD trip current (mA)	Ток срабатывания УЗО (мА)
@@ -891,7 +890,6 @@ Weather file (EPW)	Файл погоды (EPW)
 Weight	Масса
 Width	Ширина
 Width and height must be greater than 0	Ширина и высота должны быть больше 0
-Width in mm	Ширина в мм
 Window	Окно
 Wire	Провод
 Wire colour code {} is used {} times (wires, potentials, wire default)	Код цвета провода {} используется {} раз (провода, потенциалы, по умолчанию)

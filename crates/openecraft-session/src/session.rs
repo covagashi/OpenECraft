@@ -4,7 +4,7 @@
 
 use openecraft_core::store::split_folder::Tracked;
 use openecraft_core::store::parts_index::{Narrowing, PartsIndex};
-use openecraft_core::store::{layout, ProjectFolderStore, ProjectStore};
+use openecraft_core::store::{cache, layout, ProjectFolderStore, ProjectStore};
 use openecraft_api::{Check, Plugins, Report};
 use openecraft_core::analysis::{self, Analysis, QueryDb, Issue, Progress, Step};
 use openecraft_core::engine::{EngineError, Object, Op, TypedOp};
@@ -22,14 +22,16 @@ use openecraft_jobs::{Ctx, Outcome, Runner, Slots};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 
-/// The open project: readable through `Deref`, writable only through [`Prj::legacy_mut`]
-/// or [`Session::edit`]. A field of its own, so that a borrow of it leaves the rest of the
+/// The open project: readable through `Deref`, written only by typed ops ([`Session::apply_ops`],
+/// a command, the history). A field of its own, so that a borrow of it leaves the rest of the
 /// session (page, analysis, probe) free. It counts the writes, so that a frame without
 /// one compares nothing (roadmap 1.2).
 pub struct Prj {
     project: Project,
     writes: u64,
-    legacy_writes: u64,
+    /// Typed ops applied to the project since the last commit: one transaction, whatever
+    /// number of frames a drag took ([`Session::apply_ops`]).
+    open: Vec<Op>,
     generation: u64,
 }
 
@@ -60,19 +62,8 @@ impl PartialEq<Project> for Prj {
 }
 
 impl Prj {
-    /// Writes to the project without naming the change: it is found by comparison at the
-    /// next [`Session::commit`]. The conventions test counts the calls (`legacy_writes.txt`).
-    pub fn legacy_mut(&mut self) -> &mut Project {
-        self.changed();
-        self.writes += 1;
-        self.legacy_writes += 1;
-        &mut self.project
-    }
-
-    /// How many times the project was handed out for writing without saying what changes
-    /// ([`Prj::legacy_mut`]): the writes the history finds by comparing.
-    pub fn legacy_writes(&self) -> u64 {
-        self.legacy_writes
+    fn new(project: Project, writes: u64) -> Prj {
+        Prj { project, writes, open: Vec::new(), generation: next_generation() }
     }
 
     /// A number that changes with every change of the project, by any route (edits, undo, redo, the
@@ -86,7 +77,7 @@ impl Prj {
         self.generation = next_generation();
     }
 
-    /// How many times the project was handed out for writing ([`Prj::legacy_mut`], typed ops).
+    /// How many times the project was written (typed ops).
     pub fn writes(&self) -> u64 {
         self.writes
     }
@@ -95,6 +86,56 @@ impl Prj {
     /// (`Project::unload_graphics`): no change of the project, which stays equal.
     pub fn unload_graphics(&mut self, of: &Arc<dyn GraphicsSource>, keep: impl Fn(u64) -> bool) -> usize {
         self.project.unload_graphics(of, keep)
+    }
+
+    /// Adds `op`, applied to the project already, to the open ones; setting a property or a field or replacing an
+    /// object twice (every frame of a drag, every keystroke) leaves one op.
+    fn open_op(&mut self, op: Op) {
+        let open = &mut self.open;
+        if let Op::Typed(TypedOp::SetField { before: field, after }) = &op {
+            let found = open.iter().rposition(|o| !matches!(o, Op::Typed(TypedOp::SetField { .. }))).map_or(0, |i| i + 1);
+            let same = open[found..].iter().rposition(|o| matches!(o, Op::Typed(TypedOp::SetField { before: x, .. }) if x.name() == field.name()));
+            if let Some(i) = same {
+                let Op::Typed(TypedOp::SetField { before, after: now }) = &mut open[found + i] else { return };
+                *now = after.clone();
+                if before.same(now) {
+                    open.remove(found + i);
+                }
+                return;
+            }
+        }
+        // An object replaced whole every frame (typing into a field with no property): one op per object.
+        // Not a page: its update holds its objects, so neither moves past an update of the other.
+        let replaced = |o: &Op| match o {
+            Op::Typed(TypedOp::Update { object, page, after, .. }) if !matches!(after, Object::Page(_)) => Some((*object, *page)),
+            _ => None,
+        };
+        if let (Some(key), Op::Typed(TypedOp::Update { after, .. })) = (replaced(&op), &op) {
+            let found = open.iter().rposition(|o| replaced(o).is_none()).map_or(0, |i| i + 1);
+            let same = open[found..].iter().position(|o| replaced(o) == Some(key));
+            if let Some(i) = same {
+                let Op::Typed(TypedOp::Update { before, after: now, .. }) = &mut open[found + i] else { return };
+                *now = after.clone();
+                if before == now {
+                    open.remove(found + i);
+                }
+                return;
+            }
+        }
+        // shortcut: scans back over the open property ops, upgrade to an index when a drag of thousands of objects shows in a profile.
+        if let Op::Typed(TypedOp::SetProp { object, prop, after, .. }) = &op {
+            let found = open.iter().rposition(|o| !matches!(o, Op::Typed(TypedOp::SetProp { .. }))).map_or(0, |i| i + 1);
+            let same = open[found..].iter().position(|o| matches!(o, Op::Typed(TypedOp::SetProp { object: x, prop: y, .. }) if x == object && y == prop));
+            if let Some(i) = same {
+                let Op::Typed(TypedOp::SetProp { before, after: now, .. }) = &mut open[found + i] else { return };
+                *now = after.clone();
+                if before == now {
+                    open.remove(found + i);
+                }
+                return;
+            }
+        }
+        open.push(op);
     }
 }
 
@@ -125,9 +166,6 @@ pub struct Session {
     /// The pages shown beside the page worked in ([`Session::show_also`]).
     shown_also: Vec<u64>,
     pub history: History,
-    /// Typed ops applied to the project since the last commit: one transaction, whatever
-    /// number of frames a drag took ([`Session::apply_ops`]).
-    open: Vec<Op>,
     pub analysis: Analysis,
     /// Page scans of the last analysis: only changed pages are scanned again.
     cache: QueryDb,
@@ -149,8 +187,6 @@ pub struct Session {
     index_writes: Option<u64>,
     /// The count of writes at the last commit: a commit without a write since compares nothing.
     committed_writes: u64,
-    /// The count of writes that name nothing ([`Prj::legacy_writes`]) at the last commit.
-    committed_legacy: u64,
     /// History state of the last save; none: the project differs from every file.
     saved: Option<u64>,
     /// File the project was opened from or saved to.
@@ -185,6 +221,16 @@ pub struct Session {
     save_error: Option<String>,
     /// Files of the folder another program changed that a write would have replaced.
     store_foreign: usize,
+    /// When the open cache of the folder was last handed over (milliseconds of
+    /// `uuid::now_ms`): after a commit at most once a minute.
+    cache_written: Option<u64>,
+    /// The folder a commit wrote since its open cache was last handed over: its write is
+    /// handed over by a later commit, when the project goes to another file or is closed,
+    /// or at the close; with the file name of the folder.
+    cache_due: Option<(String, layout::CacheRefresh)>,
+    /// Who writes the open cache of the folder: none, the writer of the process (tests: a
+    /// held one).
+    pub cache_writer: Option<cache::Writer>,
     /// The project is new to the session (at its start or replaced) and has no analysis
     /// yet: the next one is built in the background (`opening`).
     replaced: bool,
@@ -263,7 +309,8 @@ pub struct Session {
     /// Devices that could not follow the structure box they were moved into (see
     /// `openecraft_core::structure_boxes::follow`), to be shown once.
     pub structure_kept: Vec<String>,
-    /// Edits taken back because they changed a protected object or device (roadmap 2.36), to be shown once.
+    /// Edits taken back, with their reason, to be shown once: they changed a protected object or device (roadmap 2.36),
+    /// or their ops did not fit the committed project.
     pub refused: Vec<String>,
     /// The device probed in the views (schematic, layout, 3D, bill of materials, PLC).
     pub probe: openecraft_core::cross_select::probe::Probe,
@@ -332,6 +379,9 @@ type Routed = Arc<Mutex<Option<Result<QueryDb, ()>>>>;
 /// Where a build in the background starts.
 const STARTED: Progress = Progress { step: Step::Netlists, done: 0, total: 0 };
 
+/// Milliseconds between two writes of the open cache of a project folder after commits.
+const CACHE_EVERY: u64 = 60_000;
+
 struct Built {
     progress: Progress,
     result: Option<Result<(Analysis, QueryDb), ()>>,
@@ -358,7 +408,8 @@ fn work(prj: &mut Project, file_name: Option<&str>) -> Option<(String, bool)> {
 impl Session {
     /// Opens `prj` (normalised) on its first schematic page; it counts as saved. Its
     /// analysis is built in the background like that of a project opened later (the
-    /// project at the start of the app, restored from the last session).
+    /// project at the start of the app, restored from the last session). The normalisation
+    /// and the working copy are written before the history starts: no step undoes them.
     pub fn new(mut prj: Project, file_name: Option<String>) -> Session {
         prj.normalize();
         let tracked = track(file_name.as_deref());
@@ -371,10 +422,9 @@ impl Session {
         Session {
             shown_pages: Default::default(),
             shown_also: Vec::new(),
-            prj: Prj { project: prj, writes: 0, legacy_writes: 0, generation: next_generation() },
+            prj: Prj::new(prj, 0),
             page,
             history,
-            open: Vec::new(),
             analysis: Analysis::default(),
             cache: QueryDb::default(),
             analysis_rev: 0,
@@ -386,7 +436,6 @@ impl Session {
             index_rev: 0,
             index_writes: None,
             committed_writes: 0,
-            committed_legacy: 0,
             saved,
             file_name,
             tracked,
@@ -399,6 +448,9 @@ impl Session {
             stored_checked: false,
             save_error: None,
             store_foreign: 0,
+            cache_written: None,
+            cache_due: None,
+            cache_writer: None,
             replaced: true,
             opening: None,
             waiting: None,
@@ -438,14 +490,15 @@ impl Session {
     /// anew: undo must not bring back the project before (whose changes may have been
     /// discarded) under the file name of this one.
     /// `tracked`: the files of a split project as it was read (none: they are looked
-    /// at now).
-    pub fn replace(&mut self, prj: Project, file_name: Option<String>, tracked: Option<Tracked>) {
-        // The write of the normalisation gives the new project its generation.
-        self.prj = Prj { project: prj, writes: self.prj.writes + 1, legacy_writes: self.prj.legacy_writes + 1, generation: 0 };
-        self.prj.legacy_mut().normalize();
+    /// at now). As in [`Session::new`], the normalisation and the working copy are written
+    /// before the history starts again.
+    pub fn replace(&mut self, mut prj: Project, file_name: Option<String>, tracked: Option<Tracked>) {
+        prj.normalize();
         let read = tracked.filter(|t| file_name.as_deref().is_some_and(|f| openecraft_core::store::split_folder::is_index(std::path::Path::new(f)) && t.is_for(std::path::Path::new(f))));
         self.tracked = read.or_else(|| track(file_name.as_deref()));
-        self.working = work(self.prj.legacy_mut(), file_name.as_deref());
+        self.working = work(&mut prj, file_name.as_deref());
+        // A write: the new project has a generation of its own, and the views that kept a copy drop it.
+        self.prj = Prj::new(prj, self.prj.writes + 1);
         self.copies.check(file_name.as_deref().map(std::path::Path::new));
         self.file_name = file_name;
         self.attach_store();
@@ -453,7 +506,6 @@ impl Session {
         // A new revision, so that the analysis and the index are built again.
         self.history.replace(&self.prj, "replace_project");
         self.committed_writes = self.prj.writes();
-        self.committed_legacy = self.prj.legacy_writes();
         self.mark_saved();
         self.replaced = true;
         self.cache_rev = None;
@@ -470,7 +522,6 @@ impl Session {
         self.rebuilding_for = None;
         self.build_here = false;
         self.reports = Mutex::default();
-        self.open.clear();
         self.waiting = None;
         self.awaiting = false;
         self.searched = false;
@@ -574,9 +625,7 @@ impl Session {
     /// the project read again, into the project and its undo and redo steps: undo
     /// must not take back the changes of others. The result counts as saved.
     pub fn take_over(&mut self, from: &Project, names: &std::collections::BTreeSet<String>, tracked: Tracked) {
-        self.open.clear();
-        self.prj.changed();
-        self.history.rebase(&mut self.prj.project, |p| openecraft_core::storage::take_over(p, from, names));
+        self.rebase(|p| openecraft_core::storage::take_over(p, from, names));
         self.tracked = Some(tracked);
         self.page = self.page.min(self.prj.pages.len().saturating_sub(1));
         self.mark_saved();
@@ -587,9 +636,19 @@ impl Session {
     /// logged as one `Op::Rebase`), the route the server's newer states take. It is no undo step of its
     /// own, so undo never brings back an edit the server refused. An edit still open stays open.
     pub fn sync(&mut self, f: impl Fn(&Project) -> Project) {
+        self.rebase(f);
+        self.clamp_page();
+    }
+
+    /// Changes the project and its undo and redo steps by `f` (`History::rebase`). An edit still open
+    /// is made again of the typed ops between the new committed project and the project, so that it
+    /// fits the committed project it is committed onto.
+    fn rebase(&mut self, f: impl Fn(&Project) -> Project) {
         self.prj.changed();
         self.history.rebase(&mut self.prj.project, f);
-        self.clamp_page();
+        if !self.prj.open.is_empty() {
+            self.prj.open = openecraft_core::engine::diff(self.history.committed(), &self.prj).into_iter().map(Op::Typed).collect();
+        }
     }
 
     /// The project was just read from, or saved to, its folder (`.oecproj`): from now on
@@ -608,6 +667,7 @@ impl Session {
         });
         self.stored_checked = false;
         self.store_failed = None;
+        self.settle_cache();
     }
 
     /// Like [`Session::attach_store`] for a project restored with unsaved changes: `base`
@@ -618,6 +678,56 @@ impl Session {
         self.stored = Some(base);
         self.stored_checked = false;
         self.store_failed = None;
+        self.settle_cache();
+    }
+
+    /// The project was attached to its file anew: the commits of another folder before
+    /// (replaced, File › Save as) still reach its cache; those of the same folder, read or
+    /// saved again, are in the cache that read or save writes.
+    fn settle_cache(&mut self) {
+        if self.cache_due.as_ref().is_some_and(|(of, _)| self.file_name.as_deref() != Some(of.as_str())) {
+            self.hand_over_cache();
+        }
+        self.cache_written = None;
+        self.cache_due = None;
+    }
+
+    /// Hands the write of the open cache of the folder (`store::cache`) to the writer of the
+    /// process: the folder as the commits left it, never an edit not written
+    /// (`ProjectFolder::refresh_cache`), at most once a minute ([`CACHE_EVERY`]; a clock set
+    /// back since the last does not hold it back); a commit within the minute is written by
+    /// a later one, when the project goes to another file or is closed
+    /// ([`Session::close_cache`]), or at the close ([`Session::closing_cache_write`]).
+    fn write_open_cache(&mut self, store: &ProjectFolderStore) {
+        let now = openecraft_core::uuid::now_ms();
+        let Some(file) = self.file_name.clone() else { return };
+        self.cache_due = Some((file, store.cache_refresh()));
+        if self.cache_written.is_some_and(|at| now.checked_sub(at).is_some_and(|since| since < CACHE_EVERY)) {
+            return;
+        }
+        self.hand_over_cache();
+        self.cache_written = Some(now);
+    }
+
+    /// The project is closed (its window, the session dropped): the write of the open cache
+    /// its commits left due is handed to the writer.
+    pub fn close_cache(&mut self) {
+        self.hand_over_cache();
+    }
+
+    /// Hands the write of the open cache a commit left due to the writer.
+    fn hand_over_cache(&mut self) {
+        if let Some(write) = self.cache_due.take().and_then(|(_, due)| due.write()) {
+            cache::submit_to(self.cache_writer.as_ref(), write);
+        }
+    }
+
+    /// The write of the open cache of the folder at the close of the project, when a commit
+    /// wrote the folder since its cache was last handed over; none without a folder. Reads
+    /// no file: the folder is the one of the commit. Run it beside the window
+    /// ([`cache::Write::run`]): it is the last, and stops the writes before it.
+    pub fn closing_cache_write(&self) -> Option<cache::Write> {
+        self.cache_due.as_ref()?.1.write()
     }
 
     /// The project is saved per operation: it has a folder.
@@ -650,10 +760,10 @@ impl Session {
         let write = |mut store: ProjectFolderStore| {
             let stale = !checked && store.pages_stale(base)?;
             let changes = store.changes(Some(base), &self.prj, stale)?;
-            store.commit_counted(&changes)
+            store.commit_counted(&changes).map(|saved| (store, saved))
         };
         match folder.and_then(write) {
-            Ok(saved) => {
+            Ok((store, saved)) => {
                 self.stored = Some(self.prj.clone());
                 self.stored_checked = true;
                 if let Some((_, registered)) = &mut self.working {
@@ -662,6 +772,7 @@ impl Session {
                 self.store_failed = None;
                 self.store_foreign += saved.foreign;
                 self.mark_saved();
+                self.write_open_cache(&store);
             }
             Err(e) => {
                 self.store_failed = Some(self.history.state());
@@ -672,15 +783,17 @@ impl Session {
 
     /// The project became a working copy of the folder it was saved to or opened from
     /// (`file_name`): it creates its objects as this computer's client number. The number
-    /// is no change of the project: the committed project and the undo steps take it too.
+    /// is no change of the project but derived state of the computer: written in place, then
+    /// the committed project and the undo steps take it too (`History::rebase`), so that
+    /// undo never takes it back. What else it sets (`id_floor`) is never compared.
     pub fn work_on_copy(&mut self) {
-        self.working = work(self.prj.legacy_mut(), self.file_name.as_deref());
+        self.prj.changed();
+        self.working = work(&mut self.prj.project, self.file_name.as_deref());
         self.copies.check(self.file_name.as_deref().map(std::path::Path::new));
         let committed = self.history.committed();
         if (committed.client, &committed.clients) != (self.prj.client, &self.prj.clients) {
             let copy = self.prj.working_copy();
-            self.prj.changed();
-            self.history.rebase(&mut self.prj.project, |p| {
+            self.rebase(|p| {
                 let mut p = p.clone();
                 p.go_on_as(&copy);
                 p
@@ -788,37 +901,6 @@ impl Session {
         self.page = self.page.min(self.prj.pages.len().saturating_sub(1));
     }
 
-    /// Changes the project by `f` and commits it at once as one undo step named
-    /// `command`, recorded as coming from `origin`.
-    pub fn edit<R>(&mut self, origin: openecraft_core::engine::Origin, command: &str, f: impl FnOnce(&mut Project) -> R) -> R {
-        let r = f(self.prj.legacy_mut());
-        let before = std::mem::replace(&mut self.history.origin, origin);
-        self.commit_as(true, command);
-        self.history.origin = before;
-        r
-    }
-
-    /// Like [`Session::edit`] for an edit that `refusal` named the released pages of: in the same undo step the next
-    /// revision is started for them (`openecraft_core::revision::start_next`) and `f` runs on the unlocked pages.
-    /// When `f` fails nothing changed. Gives the name of the revision with `f`'s answer.
-    pub fn edit_in_next_revision<R>(&mut self, origin: openecraft_core::engine::Origin, command: &str, refusal: &openecraft_core::model::released::Refusal, date: &str, f: impl FnOnce(&mut Project) -> Result<R, String>) -> Result<(String, R), String> {
-        let shown = self.refused.len();
-        let result = self.edit(origin, command, |prj| {
-            let before = prj.clone();
-            let author = prj.info.creator.clone();
-            let result = openecraft_core::revision::start_next(prj, &refusal.pages, date, &author).and_then(|name| f(prj).map(|r| (name, r)));
-            if result.is_err() {
-                *prj = before;
-            }
-            result
-        });
-        // An edit of a protected object was taken back: its reason is the answer, not a note.
-        match self.refused.len() > shown {
-            true => Err(self.refused.pop().unwrap_or_default()),
-            false => result,
-        }
-    }
-
     /// Applies typed ops to the project and keeps them open: they become one undo step at
     /// the next [`Session::commit`] that may commit, however many calls came before (the
     /// frames of a drag). A failing op changes nothing, the earlier ones of the call are
@@ -827,7 +909,7 @@ impl Session {
         self.prj.writes += ops.len() as u64;
         self.prj.changed();
         self.prj.project.apply_step(&ops)?;
-        ops.into_iter().for_each(|op| self.open_op(op));
+        ops.into_iter().for_each(|op| self.prj.open_op(op));
         Ok(())
     }
 
@@ -871,56 +953,7 @@ impl Session {
 
     /// Whether ops wait for the end of the gesture.
     pub fn has_open_ops(&self) -> bool {
-        !self.open.is_empty()
-    }
-
-    /// Adds `op` to the open ones; setting a property or a field or replacing an object twice (every
-    /// frame of a drag, every keystroke) leaves one op.
-    fn open_op(&mut self, op: Op) {
-        if let Op::Typed(TypedOp::SetField { before: field, after }) = &op {
-            let found = self.open.iter().rposition(|o| !matches!(o, Op::Typed(TypedOp::SetField { .. }))).map_or(0, |i| i + 1);
-            let same = self.open[found..].iter().rposition(|o| matches!(o, Op::Typed(TypedOp::SetField { before: x, .. }) if x.name() == field.name()));
-            if let Some(i) = same {
-                let Op::Typed(TypedOp::SetField { before, after: now }) = &mut self.open[found + i] else { return };
-                *now = after.clone();
-                if before.same(now) {
-                    self.open.remove(found + i);
-                }
-                return;
-            }
-        }
-        // An object replaced whole every frame (typing into a field with no property): one op per object.
-        // Not a page: its update holds its objects, so neither moves past an update of the other.
-        let replaced = |o: &Op| match o {
-            Op::Typed(TypedOp::Update { object, page, after, .. }) if !matches!(after, Object::Page(_)) => Some((*object, *page)),
-            _ => None,
-        };
-        if let (Some(key), Op::Typed(TypedOp::Update { after, .. })) = (replaced(&op), &op) {
-            let found = self.open.iter().rposition(|o| replaced(o).is_none()).map_or(0, |i| i + 1);
-            let same = self.open[found..].iter().position(|o| replaced(o) == Some(key));
-            if let Some(i) = same {
-                let Op::Typed(TypedOp::Update { before, after: now, .. }) = &mut self.open[found + i] else { return };
-                *now = after.clone();
-                if before == now {
-                    self.open.remove(found + i);
-                }
-                return;
-            }
-        }
-        // shortcut: scans back over the open property ops, upgrade to an index when a drag of thousands of objects shows in a profile.
-        if let Op::Typed(TypedOp::SetProp { object, prop, after, .. }) = &op {
-            let found = self.open.iter().rposition(|o| !matches!(o, Op::Typed(TypedOp::SetProp { .. }))).map_or(0, |i| i + 1);
-            let same = self.open[found..].iter().position(|o| matches!(o, Op::Typed(TypedOp::SetProp { object: x, prop: y, .. }) if x == object && y == prop));
-            if let Some(i) = same {
-                let Op::Typed(TypedOp::SetProp { before, after: now, .. }) = &mut self.open[found + i] else { return };
-                *now = after.clone();
-                if before == now {
-                    self.open.remove(found + i);
-                }
-                return;
-            }
-        }
-        self.open.push(op);
+        !self.prj.open.is_empty()
     }
 
     /// Runs a command of `plugins` as one transaction (see `Plugins::run_txn`): when it fails
@@ -931,7 +964,7 @@ impl Session {
         // Nothing written since the last commit compares nothing.
         self.commit(true);
         // Nothing written beyond the last commit: the step compares the pages its ops name, not the project.
-        self.history.set_known(self.open.is_empty() && self.prj.legacy_writes() == self.committed_legacy);
+        self.history.set_known(self.prj.open.is_empty());
         self.prj.changed();
         let ran = plugins.run_txn(command, &mut self.history, &mut self.prj.project, origin, true, args);
         self.history.set_known(false);
@@ -941,7 +974,7 @@ impl Session {
         Ok(value)
     }
 
-    /// The warnings to show once: devices kept out of structure boxes, edits of protected objects taken back.
+    /// The warnings to show once: devices kept out of structure boxes, edits taken back ([`Session::refused`]).
     pub fn take_notes(&mut self) -> Vec<String> {
         let mut notes = std::mem::take(&mut self.structure_kept);
         notes.append(&mut self.refused);
@@ -965,36 +998,40 @@ impl Session {
         })
     }
 
-    /// Commits as [`Session::commit`]; an edit of a protected object or device (roadmap 2.36) is taken
-    /// back and its reason given.
+    /// Commits as [`Session::commit`]; an edit of a protected object or device (roadmap 2.36), or one whose ops do
+    /// not fit the committed project, is taken back with its fixups and its reason given.
     fn commit_checked(&mut self, can_commit: bool, command: &str) -> Result<bool, String> {
         // Nothing written since the last commit: no comparison of the project (an idle frame).
         if !can_commit {
             return Ok(false);
         }
-        if self.prj.writes() == self.committed_writes && self.open.is_empty() {
+        // Every write is an open op: without one nothing changed (ops that took each other back).
+        if self.prj.open.is_empty() {
+            self.committed_writes = self.prj.writes();
             // An undo, or a project still unsaved in its folder, goes to the files.
             self.flush_store();
             return Ok(false);
         }
-        // Typed ops alone since the last commit: they name the pages they changed, so the commit
-        // compares those and the fields beside the pages, not the project (roadmap 1.2). Structure boxes and regions that give
-        // identifiers rename devices on other pages: with them the whole project is compared.
+        // The ops name the pages they changed, so the commit compares those and the fields beside the pages, not the
+        // project (roadmap 1.2). Structure boxes and regions that give identifiers rename devices on other pages: with
+        // them the whole project is compared for what the fixups did.
         let boxes = |p: &Project| p.pages.iter().any(openecraft_core::structure::has_givers);
-        let named = (!self.open.is_empty() && self.prj.legacy_writes() == self.committed_legacy && !boxes(&self.prj) && !boxes(self.history.committed()))
-            .then(|| openecraft_core::changes::ChangeSet::of_ops_in(&self.open, &self.prj).only_pages())
+        let named = (!boxes(&self.prj) && !boxes(self.history.committed()))
+            .then(|| openecraft_core::changes::ChangeSet::of_ops_in(&self.prj.open, &self.prj).only_pages())
             .flatten();
+        // The fixups: derived state that joins the step of the ops it follows (`History::track_ops`), so that undo takes
+        // it back with them.
+        // Ops beside the pages (a layer, a part) may add, remove or rename library items.
+        let beside = !self.prj.open.iter().all(openecraft_core::engine::op::on_page);
         let kept = {
             // Devices placed in any way get their hidden id now, so it stays the same in every save.
             let committed = self.history.committed();
-            // The fixups change the fields beside the pages when the ops name their pages: that is no write that names nothing.
             self.prj.writes += 1;
-            self.prj.legacy_writes += u64::from(named.is_none());
             self.prj.changed();
             let (prj, pages) = (&mut self.prj.project, named.as_deref());
             prj.sync_device_ids();
-            // Library items added, removed or renamed get and keep their ids; ops that name pages only touch none.
-            if pages.is_none() {
+            // Library items added, removed or renamed get and keep their ids; ops on what pages hold touch none.
+            if pages.is_none() || beside {
                 prj.follow_library_ids(committed);
             }
             let kept = openecraft_core::structure_boxes::follow(prj, committed);
@@ -1005,27 +1042,30 @@ impl Session {
             kept
         };
         if let Some(reason) = openecraft_core::model::protection::refused(self.history.committed(), &self.prj, command) {
-            self.open.clear();
-            self.prj.changed();
-            self.history.drop_uncommitted(&mut self.prj.project);
-            self.committed_writes = self.prj.writes();
-            self.committed_legacy = self.prj.legacy_writes();
+            self.drop_open();
             return Err(reason);
         }
+        let ops = std::mem::take(&mut self.prj.open);
+        self.history.set_known(named.is_some());
+        let Ok(changed) = self.history.try_track_ops(&self.prj, ops, command) else {
+            // The ops do not fit the committed project (a value that is not equal to itself, a NaN, makes every op on
+            // it stale): an edit kept without a step would be lost by the next undo and never saved, so it is taken back.
+            self.drop_open();
+            return Err(openecraft_i18n::tr("The change could not be made an undo step and was not made").to_string());
+        };
         // Devices kept out of their structure box are shown for a step that stands only.
         self.structure_kept.extend(kept);
-        let changed = if !self.open.is_empty() {
-            let ops = std::mem::take(&mut self.open);
-            // The ops do not fit the committed project when an edit is still pending: commit the working copy whole, so nothing is lost.
-            self.history.set_known(named.is_some());
-            self.history.track_ops(&self.prj, ops, command) || self.history.track_as(&self.prj, true, command)
-        } else {
-            self.history.track_as(&self.prj, true, command)
-        };
         self.committed_writes = self.prj.writes();
-        self.committed_legacy = self.prj.legacy_writes();
         self.flush_store();
         Ok(changed)
+    }
+
+    /// Takes the edit still open back: the project as last committed.
+    fn drop_open(&mut self) {
+        self.prj.open.clear();
+        self.prj.changed();
+        self.history.drop_uncommitted(&mut self.prj.project);
+        self.committed_writes = self.prj.writes();
     }
 
     /// Rebuilds the analysis after a committed change or a change of the language
@@ -1046,7 +1086,7 @@ impl Session {
             return;
         }
         // Committed changes are known by the history; writes not yet committed (a drag) are not: their pages are compared.
-        let changes = (self.index_writes.is_some() && writes == self.committed_writes && self.open.is_empty()).then(|| self.history.changes_since(self.index_rev));
+        let changes = (self.index_writes.is_some() && writes == self.committed_writes && self.prj.open.is_empty()).then(|| self.history.changes_since(self.index_rev));
         self.index = self.index_db.build_changed(&self.prj, changes.as_ref());
         self.index_rev = self.history.rev;
         self.index_writes = Some(writes);
@@ -1414,18 +1454,35 @@ impl Session {
 
     /// Report blocks that follow the project get pages for the rows added or removed, in the undo step of
     /// the change (or the undo) that moved the rows: a step of their own would come back after every undo.
+    /// The pages are typed ops (the ops of what `report_blocks::follow` did to a copy): joined to the last step when no
+    /// edit is pending, otherwise kept open for the commit of that edit.
     fn follow_report_blocks(&mut self) {
-        if self.prj.report_blocks.iter().any(|b| b.auto) {
-            let clean = self.prj == *self.history.committed();
-            // A write is counted only for pages added or removed: one that changes nothing would hold back
-            // the checks in a worker until a commit ([`Session::check_request`]).
-            self.prj.changed();
-            if openecraft_core::report_blocks::follow(&mut self.prj.project, &self.analysis) > 0 {
-                self.prj.legacy_mut();
-                if clean {
-                    self.history.amend(&self.prj);
-                }
-            }
+        if !self.prj.report_blocks.iter().any(|b| b.auto) {
+            return;
+        }
+        let mut next = Project::clone(&self.prj);
+        // A write is counted only for pages added or removed: one that changes nothing would hold back
+        // the checks in a worker until a commit ([`Session::check_request`]).
+        if openecraft_core::report_blocks::follow(&mut next, &self.analysis) == 0 {
+            return;
+        }
+        let ops: Vec<Op> = openecraft_core::engine::diff(&self.prj, &next).into_iter().map(Op::Typed).collect();
+        if ops.is_empty() {
+            return;
+        }
+        if !self.prj.open.is_empty() || self.prj.writes() != self.committed_writes {
+            _ = self.apply_ops(ops);
+            return;
+        }
+        self.prj.changed();
+        if self.prj.project.apply_step(&ops).is_err() {
+            return;
+        }
+        match self.history.try_track_ops(&self.prj, ops, "follow_report_blocks") {
+            Ok(true) => self.history.join_last(),
+            Ok(false) => {}
+            // No step holds the pages: they are taken back, the project stays as committed.
+            Err(_) => self.history.drop_uncommitted(&mut self.prj.project),
         }
     }
 
@@ -1483,7 +1540,7 @@ impl Session {
         if !self.checks_elsewhere || self.awaiting || (self.elsewhere && (self.analysis.routes_pending || self.asked.is_some())) {
             return None;
         }
-        if self.prj.writes() != self.committed_writes || !self.open.is_empty() {
+        if self.prj.writes() != self.committed_writes || !self.prj.open.is_empty() {
             return None;
         }
         self.checks_wanted = None;
@@ -1867,12 +1924,10 @@ impl Session {
     /// edit alone is dropped: the project goes back to the committed one. The current page stays
     /// inside the project: the panes drawn later in the frame read it (a page added by the step is gone).
     pub fn undo(&mut self) {
-        if !self.open.is_empty() && !self.history.can_undo() {
-            self.open.clear();
-            self.prj.changed();
-            self.history.drop_uncommitted(&mut self.prj.project);
+        if !self.prj.open.is_empty() && !self.history.can_undo() {
+            self.drop_open();
         } else {
-            self.open.clear();
+            self.prj.open.clear();
             // The history applies the step: not a write to compare at the next commit.
             self.prj.changed();
             self.refused.extend(self.history.undo(&mut self.prj.project));
@@ -1882,7 +1937,7 @@ impl Session {
 
     /// Applies the step taken back last again; the current page stays inside the project as in [`Self::undo`].
     pub fn redo(&mut self) {
-        self.open.clear();
+        self.prj.open.clear();
         self.prj.changed();
         self.refused.extend(self.history.redo(&mut self.prj.project));
         self.clamp_page();
@@ -2058,6 +2113,11 @@ impl<A> Guard<A> {
 fn first_schematic(prj: &Project) -> usize {
     prj.pages.iter().position(|p| p.kind == PageKind::Schematic).unwrap_or(0)
 }
+
+#[cfg(any(test, feature = "test-support"))]
+mod test_support;
+#[cfg(any(test, feature = "test-support"))]
+pub use test_support::TestEdit;
 
 #[cfg(test)]
 mod tests;

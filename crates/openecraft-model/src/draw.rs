@@ -105,6 +105,10 @@ pub trait Draw {
     /// with its texts (DXF / DWG: a block reference).
     fn begin_symbol(&mut self, _def: &SymbolDef, _s: &SymbolInst) {}
     fn end_symbol(&mut self) {}
+    /// The following elements draw the item `id` of the page (a wire, a free text, a
+    /// shape, …); None: no item of the page (frame, reports). Placed symbols say so with
+    /// [`Draw::begin_symbol`].
+    fn item(&mut self, _id: Option<u64>) {}
     /// The following texts show the field `name` of the symbol, such as `TAG` or
     /// `PIN_1` (DXF / DWG: attributes); None = plain texts.
     fn field(&mut self, _name: Option<&str>) {}

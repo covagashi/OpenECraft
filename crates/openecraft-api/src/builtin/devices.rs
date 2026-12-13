@@ -296,5 +296,45 @@ fn rename_symbol_device(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     })
 }
 
+/// The part `number` of the project or the built-in catalog, for `assign_part`; the
+/// front end may ask a parts server for one not found.
+pub fn find_part(prj: &Project, number: &str) -> Option<parts::Part> {
+    parts::lookup(prj, Some(&PartsDb::default()), number).cloned()
+}
+
+/// Why `assign_part` found no part `number`; `server`: the error of the parts server asked.
+pub fn unknown_part(prj: Option<&Project>, number: &str, server: Option<String>) -> String {
+    let similar: Vec<&str> = parts::similar(prj, number, 8).into_iter().map(|p| p.number.as_str()).collect();
+    match (server, similar.is_empty()) {
+        (_, false) => tr_fmt!("Unknown part: {}; similar parts of the project and the built-in catalog: {}", number, similar.join(", ")),
+        (Some(e), true) => tr_fmt!("Unknown part {} (parts server: {})", number, e),
+        (None, true) => tr_fmt!("Unknown part: {}", number),
+    }
+}
+
+/// That `tag` is a device of the project: `assign_part` asks before it looks for the part.
+pub fn check_tag(prj: &Project, tag: &str) -> Result<(), String> {
+    match prj.all_tags().iter().any(|t| t == tag) {
+        true => Ok(()),
+        false => Err(tr_fmt!("No device {}", tag)),
+    }
+}
+
+/// `assign_part` of the device `tag` in `a` with `part`, found by the front end.
+pub fn assign_part(prj: &mut Project, part: parts::Part, a: &Args) -> Result<Value, String> {
+    let (tag, number) = (a.req("tag"), a.req("number"));
+    check_tag(prj, tag)?;
+    let count = u32::try_from(a.int("count").unwrap_or(1).max(1)).map_err(|_| crate::builtin::common::too_large("count", a.value("count")))?;
+    let mut db = PartsDb::default();
+    db.upsert(part);
+    if a.flag("replace") {
+        prj.devices.entry(tag.to_string()).or_default().parts.clear();
+    }
+    parts::add_to_device(prj, &db, tag, number, count);
+    let assigned: Vec<Value> = prj.devices[tag].parts.iter().map(|r| json!({ "number": r.number, "count": r.count })).collect();
+    let designated = parts::apply_designations(prj, Some(&db), tag);
+    Ok(json!({ "tag": tag, "parts": assigned, "designations_applied": designated }))
+}
+
 #[cfg(test)]
 mod tests;

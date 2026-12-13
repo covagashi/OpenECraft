@@ -91,6 +91,32 @@ impl App {
         ctx.request_repaint_after(std::time::Duration::from_millis(50));
     }
 
+    /// Shown while the project folder `name` is read beside the window
+    /// ([`App::read_folder`]): the window stays responsive. Cancel keeps the open project,
+    /// as a read on a share that stopped answering may never end.
+    pub(super) fn reading_window(&mut self, ui: &mut egui::Ui, name: &str) {
+        let ctx = ui.ctx().clone();
+        self.bare_title_bar(ui);
+        egui::CentralPanel::default().show(ui, |_| {});
+        let mut cancel = false;
+        egui::Area::new(egui::Id::unique("reading_project_folder")).anchor(egui::Align2::CENTER_CENTER, egui::Vec2::ZERO).order(egui::Order::Foreground).show(&ctx, |ui| {
+            egui::Frame::popup(ui.style()).show(ui, |ui| {
+                ui.set_width(420.0);
+                ui.heading(tr("Opening the project"));
+                ui.weak(openecraft_ui::io::short_name(name));
+                ui.add_space(8.0);
+                ui.label(tr("Reading the project folder"));
+                ui.add(egui::ProgressBar::new(0.0).animate(true));
+                ui.add_space(8.0);
+                cancel = ui.button(tr("Cancel")).clicked();
+            })
+        });
+        if cancel {
+            self.cancel_reading(&ctx);
+        }
+        ctx.request_repaint_after(std::time::Duration::from_millis(50));
+    }
+
     /// Asks before a new or opened project replaces one with unsaved changes or the
     /// window closes. After Save the action runs once the project is saved.
     fn discard_window(&mut self, ctx: &egui::Context) {
@@ -148,15 +174,20 @@ impl App {
                     self.perform(ctx, r);
                 }
             }
-            Some(None) => {
-                self.discard.cancel();
-                // What was read for the cancelled open belongs to no project.
-                self.opened = None;
-                // The start's project is not opened: its page waits no more.
-                self.pending_page = None;
-            }
+            Some(None) => self.discard_cancelled(ctx),
             None => {}
         }
+    }
+
+    /// Cancel in the question about unsaved changes.
+    pub(super) fn discard_cancelled(&mut self, ctx: &egui::Context) {
+        self.discard.cancel();
+        // What was read for the cancelled open belongs to no project.
+        self.opened = None;
+        // The start's project is not opened: its page waits no more.
+        self.pending_page = None;
+        // A close that stopped reading the folder of the last session again: it is read again.
+        self.resume_reopen(ctx);
     }
 
     /// Asks before a project of an older file format is upgraded as it opens (D-R5);

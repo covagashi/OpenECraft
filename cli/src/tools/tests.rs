@@ -240,3 +240,18 @@ fn a_typed_edit_that_fails_or_changes_nothing_changes_nothing() {
     edit_copy(&mut s, "import_plot_styles", |_| Ok(())).unwrap();
     assert_eq!(s.steps(), steps, "no change, no step");
 }
+
+#[test]
+fn the_editor_offers_every_tool_or_says_why_not() {
+    use openecraft_assistant::host::{editor_tools, elsewhere, HEADLESS_ONLY};
+    let s = session();
+    let editor: Vec<String> = editor_tools(&s.plugins).into_iter().map(|t| t.name).collect();
+    for name in names() {
+        let offered = editor.iter().any(|n| n == name);
+        let why = elsewhere(HEADLESS_ONLY, name);
+        assert!(offered != why.is_some(), "{name}: the editor's MCP server offers it or HEADLESS_ONLY says why not, not both");
+    }
+    for (name, _) in HEADLESS_ONLY {
+        assert!(name.ends_with('*') || find(name).is_some(), "{name} is no tool of the headless server");
+    }
+}

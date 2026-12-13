@@ -614,7 +614,6 @@ Protective measure	Beskyttelsesforanstaltning
 Pump	Pumpe
 Push button, switch	Trykknap, afbryder
 Quantity	Mængde
-Quantity (default 1)	Antal (standard 1)
 Quantity unit	Mængdeenhed
 RCD	HPFI
 RCD trip current (mA)	HPFI-udløsestrøm (mA)
@@ -890,7 +889,6 @@ Weather file (EPW)	Vejrfil (EPW)
 Weight	Vægt
 Width	Bredde
 Width and height must be greater than 0	Bredde og højde skal være større end 0
-Width in mm	Bredde i mm
 Window	Vindue
 Wire	Ledning
 Wire colour code {} is used {} times (wires, potentials, wire default)	Ledningsfarvekoden {} bruges {} gange (ledninger, potentialer, standard)

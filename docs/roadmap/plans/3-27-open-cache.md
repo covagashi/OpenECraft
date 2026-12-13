@@ -158,7 +158,11 @@ Plant A/
 3. Unchanged files: their sections. Changed, added or removed files: read and parsed alone into their section (a
    page into a `Page`, a group file into its records, an area into its field, the index into page order and the
    small fields) and checked for merge markers (`integrity::check_markers`), as today only for changed files.
-   `Loaded::changed` names them as today.
+   `Loaded::changed` names them as today. *As built (PR 3):* PR 2 keeps everything but the pages in one section
+   (`sections::REST`), so a changed file other than a page or graphics file reads all files but the pages into that
+   section (`storage::join_rest`); a changed page file is its section as it stands (the files and the sections share
+   the store form in JSON), and the index always gives the page order. A section per record, area or library file
+   is left for later.
 4. A changed file that cannot be applied alone (an older layout, one that needs `archive::convert`) reads every file.
 5. The model is assembled and its identifiers resolved; the indexes of unchanged inputs are taken and the others
    rebuilt (first version: all of them when any file changed); the save's tracking is filled from the stamps.
@@ -270,13 +274,52 @@ with a flipped bit are rebuilt without an error, a folder with the `.gitignore` 
 **PR 3 (M). Changed files patch the cache.** Section 3 steps 3 and 4. Tests: a checkout that changes three pages
 reads three files, a page added and one removed, the page order changed through the index, a group file changed by a
 merge, a structure row renamed in its file only changes the identifiers on every page, a file of an older layout
-reads every file, a file with merge markers is refused as today.
+reads every file, a file with merge markers is refused as today. As built: "reads three files" counts the page files
+(the index is read for the order at every patched open); a changed file outside `pages/` reads all files outside
+`pages/` (step 3).
 
 **PR 4 (M). Written in the background.** Section 5: the saved state, the job, the times, the writing program only,
 cancellation; the editor's open of a folder moves to a job too. Tests: the UI thread never waits on a slow file
 system (a `MemoryFs` that sleeps), a write cancelled halfway leaves the old cache valid, a read-only client never
 writes the cache, an edit after a save then a cache write and a kill reopens with the files' project (with 3.26: the
 operation applied once), a save followed by an open reads no file.
+*As built:* an open or save hands a `cache::Write` of what the files held (the project and the stamps it read or
+wrote) to the writer of the process (`cache::write_in_background`; the editor installs one on its jobs runner, a
+`Slots` entry per folder; without one, the command line, the write runs at once). The save's write takes the time of
+the file system and stamps the files again when it runs, so a file changed in between keeps the save's stamp. A write
+appends section by section to its temporary file and stops at the next section when cancelled or when a newer write
+of the folder was handed out (a number per folder, checked again under a lock before the rename), removing its
+temporary file. Deviation: the editor's commits write only the files that changed, and the project in memory is not
+always what they leave (a normalised open, a file of another program kept, a group file merged), so the cache after
+commits is not encoded from the project but refreshed from the files (`ProjectFolder::refresh_cache`: the files changed
+since the cache are read into their sections as section 3 reads them), at most once a minute after a commit and as a
+step of the closing window; a full save still hands over the project it wrote. The writer of the folder is the process
+that read it to edit (`load`); a read (`peek`) never hands a write over. The editor reads a project folder as a job and
+shows that it reads it instead of the project until it is read. Tests: a `MemoryFs` on a share that sleeps and stops
+for `.cache/` (the save returns, the old cache stays until the write ends), a write cancelled after its temporary file
+was begun, an older write stopped by a newer one, a read-only client, a save, a commit, its write and a kill, a save
+followed by an open that reads no project file, a commit that kept a file of another program, and in the session one
+cache write per minute and the last at the close. With 3.26 (not on this branch): the cache records the folded
+sequence number and the journal is replayed after it, so the operation after the save is applied once; here the
+commit's files give it. After review: "on close" is best effort as well: the closing window waits for the last refresh
+at most three seconds, then asks it to stop and closes (a write stuck on a share ends with the process; the old cache
+stays). A refresh runs the write of its read inside itself, under its own number and cancellation (`Writer::within`),
+so a save handed out while it reads wins and a cancel of its job stops it; a stopped write never removes `.cache/`,
+which a newer write may have begun in. A commit left due when another project replaces the folder's is handed over
+then, and the close uses the folder of the last commit (no manifest read on the UI thread). Opens dropped onto the
+window or read while a folder is read wait for it, so the last choice wins. The editor installs the writer before
+its window opens (`App::write_caches_beside`), not in `App::new`, so the editor's tests keep writing at once. Tests
+added: a hung last write does not hold the close, a save during a refresh's read stops the refresh, a refresh
+cancelled while it writes leaves the old cache, an open write stopped by a save leaves `.cache/` to it, a commit
+hands its write to the session's writer and a replaced project hands over the due one, a project dropped while a
+folder is read opens after it, and building an `App` installs no writer. After the third review: the close also waits,
+within the same three seconds, for the writes already handed to the process writer (the first commit of a minute, an
+open that read files, a save: `cache::background_writer`, `Writer::busy`); a refresh takes the cache context of its
+commit to the thread it runs on; a folder opened with File › Open replaces the project in front when it was chosen,
+not the one in front when its read ends; the page of the last session waits for the folder read again at the start;
+an open stopped by the close question is told. Tests: the closing writes are written (the caches of both project
+windows), the close waits for the writes handed over and not longer than its limit, a frame during the read keeps the
+last page, File › Open in a project window replaces that project.
 
 **PR 5 (M). Open-time indexes.** The open measured in phases; `normalize`'s results and the symbol table first, as
 named and versioned sections; the indexes of 3.14 and 3.15 join as they are built. Tests: the indexes from the cache

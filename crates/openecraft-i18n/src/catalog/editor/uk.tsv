@@ -2174,6 +2174,7 @@ Read a file of the other system (CSV or JSON) and review the changes	Прочи�
 Readdress card	Переадресувати плату
 Reading the folder…	Читання папки…
 Reading the parts file	Читання файлу виробів
+Reading the project folder	Читання папки проєкту
 Reading the reference drawing failed: {}	Не вдалося прочитати опорне креслення: {}
 Reading the reference drawings	Читання опорних креслень
 Reading {}	Читання {}
@@ -3271,6 +3272,7 @@ Workspaces for the schematic, the panel layout, the wiring and mounting assistan
 Wrap width (mm)	Ширина перенесення (мм)
 Write the file for the other system; later imports detect conflicts against this export	Записати файл для іншої системи; подальші імпорти виявлятимуть конфлікти щодо цього експорту
 Writes the program into the project; a running simulation starts at rest with it	Записує програму в проєкт; запущена симуляція починається з нею заново зі стану спокою
+Writing the cache of the project folder	Запис кешу папки проєкту
 Writing…	Пише…
 X {}  Y {} mm · {}	X {}  Y {} mm · {}
 YYYY-MM-DD	РРРР-ММ-ДД

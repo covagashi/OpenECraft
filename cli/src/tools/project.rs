@@ -2,10 +2,9 @@
 
 use super::{edit_copy, optional, param, Args, Kind, Param, Tool};
 use crate::session::{Session, Upgrade};
-use openecraft_core::index::Index;
 use openecraft_core::model::*;
-use openecraft_core::issue::Severity;
 use openecraft_core::sample;
+use openecraft_api::output::{PROJECT_INFO, REDO, SET_PROJECT_INFO, UNDO};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Value};
 
@@ -88,31 +87,10 @@ pub static TOOLS: &[Tool] = &[
         needs_project: true,
         run: new_project_id,
     },
-    Tool {
-        name: "project_info",
-        help: tr_const!("Shows the project properties, file, number of pages and devices and the check result"),
-        params: &[],
-        needs_project: true,
-        run: project_info,
-    },
-    Tool {
-        name: "set_project_info",
-        help: tr_const!("Changes project properties"),
-        params: &[
-            optional("name", Kind::Str, tr_const!("Project name")),
-            optional("description", Kind::Str, tr_const!("Description")),
-            optional("company", Kind::Str, tr_const!("Company")),
-            optional("creator", Kind::Str, tr_const!("Creator")),
-            optional("date", Kind::Str, tr_const!("Date")),
-            optional("revision", Kind::Str, tr_const!("Revision")),
-            optional("properties", Kind::Object, tr_const!("User defined properties (name: value; an empty value removes it)")),
-            optional("logo", Kind::Str, tr_const!("PNG or JPEG file of the project logo (cover page, title blocks); empty removes it")),
-        ],
-        needs_project: true,
-        run: set_project_info,
-    },
-    Tool { name: "undo", help: tr_const!("Undoes the last change"), params: &[], needs_project: true, run: undo },
-    Tool { name: "redo", help: tr_const!("Redoes the last undone change"), params: &[], needs_project: true, run: redo },
+    Tool { name: PROJECT_INFO.name, help: PROJECT_INFO.help, params: PROJECT_INFO.params, needs_project: true, run: project_info },
+    Tool { name: SET_PROJECT_INFO.name, help: SET_PROJECT_INFO.help, params: SET_PROJECT_INFO.params, needs_project: true, run: set_project_info },
+    Tool { name: UNDO.name, help: UNDO.help, params: UNDO.params, needs_project: true, run: undo },
+    Tool { name: REDO.name, help: REDO.help, params: REDO.params, needs_project: true, run: redo },
 ];
 
 fn ensure_unsaved_ok(s: &Session, a: &Args) -> Result<(), String> {
@@ -122,30 +100,16 @@ fn ensure_unsaved_ok(s: &Session, a: &Args) -> Result<(), String> {
     Ok(())
 }
 
+/// `project_info`: the project (`openecraft_api::output::project_json`, shared with the
+/// editor) with its file and undo history.
 fn summary(s: &mut Session) -> Result<Value, String> {
     let an = s.checked()?;
-    let prj = s.project()?;
-    let count = |sev| an.issues.iter().filter(|i| i.severity == sev && !i.accepted).count();
-    let i = &prj.info;
-    Ok(json!({
-        "name": i.name,
-        "description": i.description,
-        "company": i.company,
-        "creator": i.creator,
-        "date": i.date,
-        "revision": i.revision,
-        "properties": i.properties,
-        "logo": i.logo.as_ref().map(|l| json!({ "name": l.file.name, "px": l.px })),
-        "file": s.path.as_ref().map(|p| p.display().to_string()),
-        "unsaved": s.unsaved(),
-        "pages": prj.pages.len(),
-        "devices": Index::build(prj).devices.len(),
-        "unknown_property_rows": openecraft_core::properties::unknown_rows(prj),
-        "errors": count(Severity::Error),
-        "warnings": count(Severity::Warning),
-        "can_undo": s.can_undo(),
-        "can_redo": s.can_redo(),
-    }))
+    let mut out = openecraft_api::output::project_json(s.project()?, &an.issues);
+    out.insert("file".into(), json!(s.path.as_ref().map(|p| p.display().to_string())));
+    out.insert("unsaved".into(), json!(s.unsaved()));
+    out.insert("can_undo".into(), json!(s.can_undo()));
+    out.insert("can_redo".into(), json!(s.can_redo()));
+    Ok(Value::Object(out))
 }
 
 fn new_project(s: &mut Session, a: &Args) -> Result<Value, String> {
@@ -383,54 +347,7 @@ fn set_project_info(s: &mut Session, a: &Args) -> Result<Value, String> {
         Some(path) => Some(Some(super::sheets::read_picture(path)?)),
         None => None,
     };
-    edit_copy(s, "set_project_info", |prj| {
-        let info = &mut prj.info;
-        for (name, field) in [
-            ("name", &mut info.name),
-            ("description", &mut info.description),
-            ("company", &mut info.company),
-            ("creator", &mut info.creator),
-            ("date", &mut info.date),
-            ("revision", &mut info.revision),
-        ] {
-            if let Some(v) = a.str(name) {
-                *field = v.into();
-            }
-        }
-        if let Some(Value::Object(props)) = a.value("properties") {
-            let mut values = Vec::new();
-            for (k, v) in props {
-                let text = match v {
-                    Value::String(s) => s.clone(),
-                    Value::Number(n) => n.to_string(),
-                    Value::Bool(b) => b.to_string(),
-                    Value::Null => String::new(),
-                    _ => return Err(tr_fmt!("Property {} needs a text or a number", k)),
-                };
-                // A setting is checked as `set_setting` checks it, before a property is written.
-                if let Some(d) = openecraft_core::settings::defs().find(|d| d.key == *k) {
-                    openecraft_core::settings::check_project(&d.key, &text)?;
-                    d.check(&text)?;
-                }
-                values.push((k.clone(), text));
-            }
-            for (k, v) in values {
-                if openecraft_core::settings::defs().any(|d| d.key == k) {
-                    openecraft_core::settings::set(prj, &k, &v)?;
-                    continue;
-                }
-                let info = &mut prj.info;
-                match v.trim() {
-                    "" => info.properties.remove(&k),
-                    _ => info.properties.insert(k, v),
-                };
-            }
-        }
-        if let Some(logo) = logo {
-            prj.info.logo = logo;
-        }
-        Ok(())
-    })?;
+    edit_copy(s, "set_project_info", |prj| openecraft_api::output::set_project_info(prj, a, logo))?;
     summary(s)
 }
 

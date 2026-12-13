@@ -43,6 +43,7 @@ Adds an air-termination rod on the roofs of a building, joined to its air-termin
 Adds an earth electrode to a building: a foundation earth electrode in the foundation slab of its lowest level along the outer walls in meshes, a ring earth electrode in the soil round its walls, or an earth rod; its material goes into the bill of materials	为建筑物添加接地极：在最低楼层基础底板内沿外墙成网格敷设的基础接地极、在墙体周围土壤中的环形接地极或垂直接地极；其材料计入材料清单
 Adds an enclosure: of a system in one of its sizes (or a custom size), or from an enclosure part	添加机柜：某一系统的某个尺寸（或自定义尺寸），或来自机柜部件
 Adds an equipotential bonding conductor between two bonding points (main earthing terminal, enclosures, conductive outlines, metal carriers)	在两个联结点之间添加等电位联结导体（总接地端子、机柜、导电轮廓、金属电缆桥架）
+Adds an image (e.g. the company logo) to a title block of the project; without a file it shows the project logo	向项目的标题栏添加图像（例如公司标志）；没有文件时显示项目标志
 Adds an escape route to the level of a room for the emergency lighting: its centre line from its start to the exit, through rooms and doors; calculate_emergency_lighting gives its light in emergency operation	为应急照明在房间所在楼层添加疏散路线：其中心线从起点经房间和门到出口；calculate_emergency_lighting 给出其应急运行时的光线
 Adds an installation plan page for every level with rooms that has none yet; the pages are drawn from the rooms, and what is dragged on them moves in the layout	为每个有房间且还没有页的楼层添加安装平面图页；页由房间绘制，在页上拖动的内容会在布局空间中移动
 Adds or changes a labeling scheme of the project, removes it, or selects the scheme used for the marking export	添加、更改或删除项目的标记方案，或选择用于标记导出的方案
@@ -75,6 +76,7 @@ Aspects separated by commas, e.g. function,location	方面，以逗号分隔，�
 Aspects separated by commas, e.g. function,location,document (document: the document kind & of the page designation; leaving it out removes its codes)	方面，以逗号分隔，例如 function,location,document（document：页标识中的文档类型 &；省略它会删除其代码）
 Aspects separated by commas, e.g. function,location,document; empty: one level per page designation	方面，以逗号分隔，例如 function,location,document；留空：每个页标识一个层级
 Assigns a function definition to a placed symbol (designations and scheme are taken over)	将功能定义分配给已放置的符号（采用标识和方案）
+Assigns a part to a device (from the project, the built-in catalog or the parts server)	将部件分配给设备（来自项目、内置目录或部件服务器）
 Asynchronous motors add to the short-circuit current	异步电机会增大短路电流
 Automatic hardware configuration: stations for CPUs and bus couplers, bus systems, cards to stations, slots, start addresses, point addresses, IP addresses and a line topology	自动硬件组态：CPU 和总线耦合器的站、总线系统、卡件到站的分配、插槽、起始地址、点地址、IP 地址和线形拓扑
 AutomationML content	AutomationML 内容
@@ -136,6 +138,7 @@ Changes devices with phased out or discontinued parts over to the successor part
 Changes name, description or structure of a page	更改页的名称、描述或结构
 Changes name, description, function, location or parent of a segment	更改规划段的名称、描述、功能、位置或上级规划段
 Changes position, face, fastening or anchors of a panel item	更改布局元件的位置、面、紧固方式或锚定
+Changes project properties	更改项目属性
 Changes the device, connection and terminal tables	更改设备表、连接表和端子表
 Changes the level of a kind of message (code as shown by check)	更改某类消息的级别（代码如 check 所示）
 Changes the name and description of the open project as a template (save_project_template saves it)	更改已打开项目作为模板的名称和描述（由 save_project_template 保存）
@@ -208,6 +211,7 @@ Creates or changes a simulation scenario: steps that operate devices, let time p
 Creates or changes a title block of the project (built-in ones are copied under a new name)	创建或修改项目的标题栏（内置标题栏以新名称复制）
 Creates or changes a wire colour code of the project beside those of IEC 60757, e.g. LBU light blue; accepted wherever a wire colour is	在 IEC 60757 代码之外创建或更改项目的导线颜色代码，例如 LBU 浅蓝色；凡可填写导线颜色之处均可使用
 Creates or changes a work area: only the pages and devices of its structure are shown	创建或更改工作区：只显示其结构中的页和设备
+Creator	创建者
 Cross reference placed by hand: X offset from the insertion point in mm	手动放置的交叉引用：相对于插入点的 X 偏移（mm）
 Cross reference placed by hand: Y offset from the insertion point in mm	手动放置的交叉引用：相对于插入点的 Y 偏移（mm）
 Cross reference text of interruption points with placeholders: {ref} (default), {page}, {column}, {device}, {device.short}, {pin}, {label}	中断点的交叉引用文本, 占位符: {ref} (默认), {page}, {column}, {device}, {device.short}, {pin}, {label}
@@ -430,6 +434,7 @@ Height above the floor in mm	距地面高度，单位 mm
 Height above the mounting plate in mm (default 50)	安装板以上高度 (mm)（默认 50）
 Height in mm	高度 (mm)
 Height in mm without plinth; negative: unknown (wall mounted)	高度，单位 mm，不含底座；负值：未知（壁挂安装）
+Height in mm; the image keeps its aspect ratio inside	高度（毫米）；图像在其中保持原比例
 Height in mm; the logo keeps its aspect ratio inside	高度（毫米）；标志在其中保持原比例
 Height of its lower edge above the floor in mm (0: it stands on the floor)	其下缘距地面的高度，单位 mm（0：立于地面）
 Height of the eyes above the floor in mm: 1200 seated (the default), 1700 standing	眼睛距地面的高度，单位 mm：坐姿 1200（默认），站姿 1700
@@ -534,6 +539,7 @@ Layers to show, separated by commas (* for all)	要显示的图层，以逗号�
 Leaves of a double door: their widths from the left, e.g. 275 + 525 (with left or right after a width for its hinge), or their number for leaves of equal width; empty or 1 for one leaf	双开门的门扇：从左起的宽度，例如 275 + 525（宽度后加 left 或 right 指定铰链），或等宽门扇的数量；空或 1 表示单扇
 Left edge from the left end of the wall (seen from inside) in mm	左边缘距墙左端的距离（从内侧看），mm
 Left edge in mm	左边缘（毫米）
+Left edge in mm from the left of the title block area	左边缘，从标题栏区域左侧起（毫米）
 Left edge in the coordinates of the face it is parallel to, mm	左边缘，按其所平行的面的坐标，mm
 Left edge on the face in mm	面上的左边缘 (mm)
 Left edge on the mounting plate in mm	安装板上的左边缘 (mm)
@@ -857,6 +863,8 @@ Overlap of nibbling hits (0 … 0.9)	步冲冲程的重叠率 (0 … 0.9)
 PCT loop {} already exists	PCT 回路 {} 已存在
 PLC hardware: stations, cards, bus systems and port connections	PLC 硬件：站、卡件、总线系统和端口连接
 PLC program of the simulation	仿真的 PLC 程序
+PNG or JPEG file kept in the title block (default: the project logo)	保存在标题栏中的 PNG 或 JPEG 文件（默认：项目标志）
+PNG or JPEG file of the project logo (cover page, title blocks); empty removes it	项目标志的 PNG 或 JPEG 文件（封面、标题栏）；留空则删除
 PV arrays on roofs are mounted parallel, tilted or east_west	屋顶上的光伏阵列以 parallel、tilted 或 east_west 方式安装
 Page (svg: required, dxf, dwg: default all pages)	页（svg：必需；dxf、dwg：默认所有页）
 Page macro name	页宏名称
@@ -973,11 +981,13 @@ Property key	属性键
 Property keys and values, e.g. {\"device.rated_power\": \"5.5\"}	属性键和值，例如 {\"device.rated_power\": \"5.5\"}
 Property values the objects inside take while they have none of their own (properties defined with inherit_from_region), e.g. {\"user.zone\": \"Z1\"}; an empty value removes one	其中的对象在没有自身值时取的属性值（用 inherit_from_region 定义的属性），例如 {\"user.zone\": \"Z1\"}；空值将删除一个值
 Property {} is not inherited from regions	属性 {} 不从区域继承
+Property {} needs a text or a number	属性 {} 需要文本或数字
 Put in front of the numbers, e.g. W	放在编号前面，例如 W
 Puts a device of the schematic into an enclosure (on the mounting plate, on a rail there, or on the door): its size from its part, snapped onto a rail it fits; placed elsewhere before, it moves	将原理图中的设备放入机柜（安装板上、其导轨上或柜门上）：尺寸取自其部件，卡装到合适的导轨上；若之前放在别处，则会被移动
 Puts a drawing of another trade, given as DXF text, under a page or a level as a reference drawing (the tool add_reference_drawing reads it from a DXF or DWG file)	将其他专业的图纸（以 DXF 文本给出）作为参考图纸放在页或楼层下方（工具 add_reference_drawing 从 DXF 或 DWG 文件读取）
 Puts a piece of furniture into a room for the lighting calculation: a box that shades the light and reflects it (desk, shelf, partition, machine), with the size of its kind unless another is given; list_lighting shows the furniture of a room	为照明计算在房间中放置家具：一个遮挡并反射光线的长方体（办公桌、搁板、隔断、机器），除非另行给出，否则采用其类型的尺寸；list_lighting 显示房间的家具
 Puts a socket outlet, switch, light, heating element, junction box or device connection box for a protective device into a room at a point of the plant (a ceiling light on the ceiling there, anything else on the nearest wall at its mounting height; outside the room on the outside of its nearest wall) and into the schematic: a new device on the installation page of the circuit with a cable from the device before it or from the device given; without a protective device only into the room (data and antenna outlets, smoke alarms)	为保护设备在设施某点的房间中放置插座、开关、灯具、加热元件、接线盒或设备接线盒（吸顶灯放在该处顶部，其他放在最近墙面的安装高度处；在房间外则放在最近墙面的外侧），并加入原理图：在回路的安装页上新增设备，电缆来自前一个设备或指定设备；不指定保护设备时只放入房间（数据和天线插座、烟雾报警器）
+Quantity (default 1)	数量（默认 1）
 Puts an observer into a room: someone whose glare from the luminaires is rated (UGR), at a place, with the height of the eyes and a direction of view; a room without observers is rated at assumed seats on a grid that look along both axes of the room	在房间中放置观察者：在某处、具有眼睛高度和视线方向、其灯具眩光被评级 (UGR) 的人；没有观察者的房间按网格上的假定座位评级，座位沿房间两轴方向看
 Puts the smallest regular field of luminaires of a part that reaches the illuminance asked for (see estimate_luminaires) on the ceiling of a room, in place of the luminaires that hang there; gives the field and the items placed	在房间天花板上放置某部件达到所要求照度的最小规则灯具阵列（见 estimate_luminaires），取代原来悬挂在那里的灯具；给出该阵列和所放置的项目
 Quantity per end (default 1)	每端数量（默认 1）
@@ -989,6 +999,7 @@ Rated current of the supply in A (0: not limited)	电源进线的额定电流 (A
 Rated power of the transformer feeding the supply in kVA (0: none, the short-circuit currents are given)	供电变压器的额定功率，单位 kVA（0：无，短路电流已给定）
 Rear left corner of the line-up in mm, to the right	柜排左后角，单位 mm，向右
 Rear left corner of the line-up in mm, towards the front	柜排左后角，单位 mm，向前
+Redoes the last undone change	恢复上次撤消的更改
 Reference drawing: its id, or its name if no other has it	参考图纸：其 ID，若无其他同名则为其名称
 Reflectance of its surfaces, 0 to 1	其表面的反射率，0 到 1
 Reflectance of the ceiling, 0 to 1 (default 0.7)	天花板反射率，0 到 1（默认 0.7）
@@ -1003,6 +1014,7 @@ Remote I/O: station of the controller	分布式 I/O：控制器所在的站
 Remove the air-termination rod	删除接闪杆
 Remove the earth electrode	删除接地极
 Remove the entry of upstream and downstream	删除 upstream 和 downstream 的条目
+Remove the parts assigned so far	移除迄今已分配的部件
 Remove the profile	删除配置文件
 Remove the scheme from the project	从项目中删除该方案
 Remove unused definitions (default: false)	移除未使用的定义（默认：false）
@@ -1135,6 +1147,7 @@ Show as \"Name: value\"	以 \"名称：值\" 形式显示
 Show the content	显示内容
 Shows a property as a text beside a symbol	将属性以文本形式显示在符号旁
 Shows a setting, the level it resolves from and the value at each level	显示一项设置、其来源级别以及各级别的值
+Shows a table (devices, connections, terminals, cables, plugs, PLC, pages or parts) with its rows; the key of a row is used to change it	显示表格（设备、连接、端子、电缆、插头、PLC、页或部件）及其各行；通过行的键对其进行更改
 Shows a terminal strip: terminals in strip order with level, jumper and targets, the blocks on the rail and the jumpers	显示端子排：按端子排顺序列出端子（含层、跳线和目标）、导轨上的端子块和跳线
 Shows how wires cross and connect on the pages and whether moving items routes their connections anew, and changes those given	显示页面上导线如何交叉和连接，以及移动项目时是否重新布线其连接，并更改给定的值
 Shows or changes the machining strategy and which machine makes which face	显示或更改加工策略以及哪台机器加工哪个面
@@ -1147,6 +1160,7 @@ Shows the mating face of a plug: pin layout of its part, the position of each pi
 Shows the open project as a template: name, parameters, formulas with their values at the defaults, the pages with a condition and the mistakes	将已打开项目显示为模板：名称、参数、公式及其在默认值下的结果、带条件的页以及错误
 Shows the options and rules of the configurator	显示配置器的选项和规则
 Shows the pins of a plug in plug order: what is connected on the socket side and on the pin side, potential, unused pins	按插头顺序显示插头的插针：插孔侧和插针侧连接的内容、电位、未使用的插针
+Shows the project properties, file, number of pages and devices and the check result	显示项目属性、文件、页数和设备数以及检查结果
 Shows the rules of the 3D routing and changes those given: grid, clearance, free air factor, segregation, bend radii, cut lengths, reserves	显示 3D 布线的规则并更改指定的规则：栅格、间距、自由布线系数、隔离、弯曲半径、下料长度、余量
 Shows the rules of the field cable planning and changes those given	显示现场电缆规划规则并更改给定的规则
 Shows the settings of the project check: checks switched off, changed message levels and accepted messages	显示项目检查的设置：已关闭的检查、已更改的消息级别和已接受的消息
@@ -1332,9 +1346,11 @@ Time per drilling, punching or bending operation, s	每次钻孔、冲孔或折�
 Time per tool change, s	每次换刀时间，s
 Title block (list_title_blocks); empty = the project default	标题栏（list_title_blocks）；空 = 项目默认
 Title block of the pages with this frame that do not choose one; empty: the project default	使用此图框且未选择标题栏的页的标题栏；空 = 项目默认
+Title block of the project (list_title_blocks)	项目的标题栏（list_title_blocks）
 Title block to start from when it is new (default: Standard)	新建时作为起点的标题栏（默认：Standard）
 Tools, e.g. D4.2 T1; M5 T21; F10 T30; R22.5 T101; Q92x92 T120	刀具，例如 D4.2 T1; M5 T21; F10 T30; R22.5 T101; Q92x92 T120
 Top edge in mm	上边缘（毫米）
+Top edge in mm from the top of the title block area	上边缘，从标题栏区域顶部起（毫米）
 Top edge in the coordinates of the face it is parallel to, mm	上边缘，按其所平行的面的坐标，mm
 Top edge on the face in mm	面上的上边缘 (mm)
 Top edge on the mounting plate in mm	安装板上的上边缘 (mm)
@@ -1344,6 +1360,7 @@ Turn about the vertical in degrees, clockwise on the plan	绕垂直轴旋转的�
 Turn about the vertical in degrees, counter-clockwise seen from above (90: the fronts face to the right)	绕垂直轴旋转的角度（度），从上方看为逆时针（90：正面朝右）
 Turn about the vertical in degrees: 0, 90, 180 or 270	绕垂直轴旋转的角度，单位为度：0、90、180 或 270
 Two wires at a connection point share a twin ferrule	同一连接点的两根导线共用一个双线管型端子
+Undoes the last change	撤消上次更改
 Unit, e.g. A	单位，例如 A
 Unit, e.g. kW	单位，例如 kW
 Unknown T-connection style: {}	未知的 T 形连接样式：{}
@@ -1394,6 +1411,7 @@ Unknown order: {}	未知顺序：{}
 Unknown page type: {}	未知的页类型：{}
 Unknown page type: {} (schematic, overview, graphic, cover, mounting, drilling, installation_plan or a report of list_reports)	未知页面类型：{}（schematic、overview、graphic、cover、installation_plan 或 list_reports 中的报表）
 Unknown paper format: {}	未知纸张格式：{}
+Unknown part {} (parts server: {})	未知部件 {}（部件服务器：{}）
 Unknown path kind: {}	未知路径类型：{}
 Unknown placeholder {}: possible are {}	未知占位符 {}：可用的有 {}
 Unknown potential kind: {}	未知电位类型：{}
@@ -1419,6 +1437,7 @@ Unknown wire end: {} (from or to)	未知的导线端：{}（from 或 to）
 Use of the room: a key of list_lighting_uses (office, corridor, living, …); empty: none	房间用途：list_lighting_uses 的键（office、corridor、living…）；空：无
 Use this scheme for the marking export	将此方案用于标记导出
 Used (mm)	已用 (mm)
+User defined properties (name: value; an empty value removes it)	用户定义的属性（名称: 值；值为空时将其移除）
 Value while none is set	未设置时的值
 Values of a selection list separated by commas	选择列表的值，以逗号分隔
 Variant (empty: the first)	变体（空：第一个）
@@ -1447,6 +1466,7 @@ Which line the position is on: top (first), middle or bottom (last)	位置所在
 Who accepted it	接受者
 Whole words only	仅全字匹配
 Why the message is accepted	接受该消息的原因
+Width in mm	宽度 (mm)
 Width of the letters to their usual width, 0.1 … 10 (0.8: narrow lettering; default 1)	字母宽度与常规宽度之比，0.1 … 10（0.8：紧凑字体；默认 1）
 Width of the path in mm (default 50)	路径宽度 (mm)（默认 50）
 Width of the route in mm, 500 to 2000 (default 1000)	路线宽度，单位 mm，500 到 2000（默认 1000）
@@ -1467,6 +1487,7 @@ Words to find in the titles, names and search terms (standards such as VDE 0100-
 Working area in x, mm	x 方向加工区域，mm
 Working area in y, mm	y 方向加工区域，mm
 Wrap width in mm (0: no wrapping)	换行宽度，单位 mm（0：不换行）
+Write the table as CSV to this file	将表格以 CSV 格式写入此文件
 Writes the text of a prompt of list_prompts for the project	为项目写出 list_prompts 中某个提示词的文本
 X of the point in mm from the left of the enclosure	点的 X，单位 mm，从机柜左侧起
 X position in mm	X 位置 (mm)

@@ -24,6 +24,22 @@ pub(super) struct Upgrade {
     pub(super) decline: fn(&mut App),
 }
 
+/// A project folder being read beside the window ([`App::read_folder`]).
+pub(super) struct Reading {
+    job: Job<Result<io::Opened, String>>,
+    /// The manifest.
+    pub(super) name: String,
+    then: AfterReading,
+}
+
+/// What follows the read of a project folder.
+pub(super) enum AfterReading {
+    /// Opened by the user (a file chosen or dropped): as [`App::open_loaded_project`] goes on.
+    Loaded { handle: Option<openecraft_ui::io::Handle>, bytes: Vec<u8>, new_window: bool, target: Option<u32> },
+    /// Read again at the start ([`App::reopen_folder`]).
+    Reopened { unsaved: bool },
+}
+
 use super::edit_step as step;
 
 impl App {
@@ -767,6 +783,22 @@ impl App {
         }
     }
 
+    /// Opens what was dropped onto the main window (`dropped`) or a window of panes, and the
+    /// files read. While a project folder is read they wait for it, so that the last choice
+    /// wins: an older read would replace what opened meanwhile.
+    pub(super) fn take_opens(&mut self, ctx: &egui::Context, dropped: Vec<egui::DroppedFileHandle>) {
+        if !dropped.is_empty() {
+            self.window_drops.push((None, dropped));
+        }
+        if self.reading.is_some() {
+            return;
+        }
+        for (window, dropped) in std::mem::take(&mut self.window_drops) {
+            self.open_dropped(ctx, dropped, window);
+        }
+        self.poll_loaded(ctx);
+    }
+
     pub(super) fn poll_loaded(&mut self, ctx: &egui::Context) {
         let Some(loaded) = self.io.poll() else { return };
         self.file_loaded(ctx, loaded);
@@ -1025,9 +1057,12 @@ impl App {
     pub(super) fn open_loaded_project(&mut self, ctx: &egui::Context, loaded: &mut Loaded, new_window: bool) {
         // A dropped project replaces the project of the window it landed on, also when an
         // upgrade is agreed to later in the main window; only the load of the dropped file
-        // knows that project, so no other load (nor a failed read) takes it.
+        // knows that project, so no other load (nor a failed read) takes it. A project chosen
+        // in File › Open replaces the project in front now, also when another one comes to
+        // the front while its folder is read.
         let target = match loaded.purpose {
             Purpose::Dropped(p) if !new_window => self.session_of(p).is_some().then_some(p),
+            Purpose::Project => Some(self.current),
             _ => None,
         };
         if let Some(p) = target {
@@ -1070,18 +1105,147 @@ impl App {
             self.pick_folder = Some((loaded.name.clone(), loaded.handle));
             return;
         }
-        match io::open_project(&loaded.name, &loaded.bytes) {
+        let then = AfterReading::Loaded { handle: loaded.handle, bytes: std::mem::take(&mut loaded.bytes), new_window, target };
+        // A project folder is read beside the window: its files or its open cache.
+        if io::reads_beside(&loaded.name) {
+            return self.read_folder(ctx, loaded.name.clone(), then);
+        }
+        let AfterReading::Loaded { bytes, .. } = &then else { return };
+        let result = io::open_project(&loaded.name, bytes);
+        self.opened_project(ctx, loaded.name.clone(), then, result);
+    }
+
+    /// Reads the project folder of the manifest `name` beside the window (plan 3.27): the
+    /// window shows that it is being read ([`App::reading_window`]) until
+    /// [`App::poll_reading`] goes on as `then` says.
+    pub(super) fn read_folder(&mut self, ctx: &egui::Context, name: String, then: AfterReading) {
+        let path = name.clone();
+        let job = Job::start(tr("Reading the project folder").to_string(), ctx, move || io::open_project(&path, &[]));
+        self.reading = Some(Reading { job, name, then });
+    }
+
+    /// The project folder read beside the window, once it is read.
+    pub(super) fn poll_reading(&mut self, ctx: &egui::Context) {
+        let Some(result) = self.reading.as_ref().and_then(|reading| reading.job.take()) else { return };
+        let Some(Reading { name, then, .. }) = self.reading.take() else { return };
+        let result = result.and_then(|opened| opened);
+        match then {
+            AfterReading::Reopened { unsaved } => self.reopened_folder(ctx, name, unsaved, result),
+            then => self.opened_project(ctx, name, then, result),
+        }
+    }
+
+    /// Another project replaced the main one: the folder of the last session still being
+    /// read again ([`App::reopen_folder`]) is not opened over it, so that the later choice
+    /// of the start (File › Start, the project server, a share link) wins.
+    pub(super) fn forget_reopen(&mut self) {
+        if self.reading.as_ref().is_some_and(|r| matches!(r.then, AfterReading::Reopened { .. })) {
+            self.reading = None;
+        }
+    }
+
+    /// The folder of the last session is no longer read again: the copy restored from it
+    /// is detached (Save asks for a new place), so that nothing writes it over the folder
+    /// it was not compared with. Returns the folder and whether the copy has unsaved changes.
+    fn drop_reopen(&mut self) -> Option<(String, bool)> {
+        if !self.reading.as_ref().is_some_and(|r| matches!(r.then, AfterReading::Reopened { .. })) {
+            return None;
+        }
+        let Some(Reading { name, then: AfterReading::Reopened { unsaved }, .. }) = self.reading.take() else { return None };
+        self.session.file_name = None;
+        self.session.attach_store();
+        Some((name, unsaved))
+    }
+
+    /// The start opens another project ([`App::open_at_start`]): it does not wait for the
+    /// folder of the last session read again ([`App::drop_reopen`]).
+    pub(super) fn let_go_reopen(&mut self) {
+        self.drop_reopen();
+    }
+
+    /// Stops waiting for the project folder being read (the window is to close and asks
+    /// first, which a read on a share that stopped answering would hold up for ever): its
+    /// result is not taken. The folder of the last session is let go of until the question
+    /// is answered: a Cancel reads it again ([`App::resume_reopen`]), a close keeps it as the
+    /// folder of the project for the next start ([`App::keep_reopen_folder`]).
+    pub(super) fn stop_reading(&mut self, ctx: &egui::Context) {
+        if let Some(reopen) = self.drop_reopen() {
+            self.stopped_reopen = Some(reopen);
+            return;
+        }
+        let Some(Reading { name, .. }) = self.reading.take() else { return };
+        // Told, so that a close cancelled in the question leaves no open silently undone.
+        self.notify_warning(ctx, tr_fmt!("{} was not opened: the read was stopped to close the window.", io::short_name(&name)));
+    }
+
+    /// The close that stopped reading the folder of the last session again was cancelled:
+    /// it is read again.
+    pub(super) fn resume_reopen(&mut self, ctx: &egui::Context) {
+        let Some((path, unsaved)) = self.stopped_reopen.take() else { return };
+        if self.session.file_name.is_none() {
+            self.session.file_name = Some(path.clone());
+            self.reopen_folder(ctx, path, unsaved);
+        }
+    }
+
+    /// The window closes after reading the folder of the last session again was stopped:
+    /// the project keeps the folder, so that the next start reads it again.
+    pub(super) fn keep_reopen_folder(&mut self) {
+        let Some((path, _)) = self.stopped_reopen.take() else { return };
+        if self.session.file_name.is_none() {
+            self.session.file_name = Some(path);
+        }
+    }
+
+    /// Cancel in the window of the read: the open project stays. The folder of the last
+    /// session read again is let go of, Save asks for a new place.
+    pub(super) fn cancel_reading(&mut self, ctx: &egui::Context) {
+        if let Some((path, _)) = self.drop_reopen() {
+            self.notify_warning(ctx, tr_fmt!("{} was not read again; Save asks where to keep the project.", io::short_name(&path)));
+        }
+        self.reading = None;
+    }
+
+    /// As [`App::read_folder`], the read held until the sender returned sends (tests).
+    #[cfg(test)]
+    pub(super) fn read_folder_held(&mut self, ctx: &egui::Context, name: String, then: AfterReading) -> std::sync::mpsc::Sender<()> {
+        let (release, held) = std::sync::mpsc::channel::<()>();
+        let path = name.clone();
+        let job = Job::start("held".to_string(), ctx, move || {
+            let _ = held.recv();
+            io::open_project(&path, &[])
+        });
+        self.reading = Some(Reading { job, name, then });
+        release
+    }
+
+    /// Waits for the project folder being read and goes on with it (tests).
+    #[cfg(test)]
+    pub(super) fn finish_reading(&mut self, ctx: &egui::Context) {
+        let end = std::time::Instant::now() + std::time::Duration::from_secs(60);
+        while self.reading.is_some() {
+            assert!(std::time::Instant::now() < end, "the project folder is not read");
+            std::thread::sleep(std::time::Duration::from_millis(2));
+            self.poll_reading(ctx);
+        }
+    }
+
+    /// The project `name` was read (`result`) to open as `then` ([`AfterReading::Loaded`]) says.
+    fn opened_project(&mut self, ctx: &egui::Context, name: String, then: AfterReading, result: Result<io::Opened, String>) {
+        let AfterReading::Loaded { handle, bytes, new_window, target } = then else { return };
+        let loaded_name = name;
+        match result {
             Ok(io::Opened { project: prj, conversion: conv, archive: is_archive, tracked, changed }) => {
                 let merged = io::changed_note(&prj, &changed);
-                let keep = match loaded.handle {
+                let keep = match handle {
                     Some(_) => Keep::Overwrites,
                     None if is_archive || !openecraft_ui::io::has_file_system() => Keep::Stays,
-                    None => Keep::Backup(loaded.name.clone(), std::mem::take(&mut loaded.bytes)),
+                    None => Keep::Backup(loaded_name.clone(), bytes),
                 };
                 // An archive is opened like a new project: saving writes a project file.
                 // Opened in the browser with a handle, saving writes it back.
-                let file = (!is_archive).then(|| loaded.name.clone());
-                let (name, handle) = (loaded.name.clone(), loaded.handle);
+                let file = (!is_archive).then(|| loaded_name.clone());
+                let name = loaded_name.clone();
                 let open = Box::new(move |app: &mut App, ctx: &egui::Context| {
                     if let Some(p) = target {
                         app.bring_to_front(p);
@@ -1100,10 +1264,10 @@ impl App {
                         app.notify_warning(ctx, merged);
                     }
                 });
-                let note = Some(tr_fmt!("Opened {}", io::short_name(&loaded.name)));
-                self.ask_upgrade(ctx, Upgrade { name: loaded.name.clone(), conv, keep, question: String::new(), note, handle, open, decline: |_| {} });
+                let note = Some(tr_fmt!("Opened {}", io::short_name(&loaded_name)));
+                self.ask_upgrade(ctx, Upgrade { name: loaded_name.clone(), conv, keep, question: String::new(), note, handle, open, decline: |_| {} });
             }
-            Err(e) => self.notify_failure(ctx, tr_fmt!("{} could not be opened as an OpenECraft project.", io::short_name(&loaded.name)), e),
+            Err(e) => self.notify_failure(ctx, tr_fmt!("{} could not be opened as an OpenECraft project.", io::short_name(&loaded_name)), e),
         }
     }
 

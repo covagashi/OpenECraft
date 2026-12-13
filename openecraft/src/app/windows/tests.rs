@@ -184,7 +184,7 @@ fn every_click_and_choice_of_the_project_properties_is_one_named_step() {
     assert!(session.prj.info.logo.is_none());
     // A rename onto a name that is taken and a title block that is not there are refused.
     let taken = session.prj.info.properties.keys().next().unwrap().clone();
-    session.prj.legacy_mut().info.properties.insert("Other".into(), String::new());
+    session.prj.test_edit().info.properties.insert("Other".into(), String::new());
     session.commit(true);
     refused(&mut session, |s| project_step(s, ProjectStep::Property(PropertyAction::Rename("Other".into(), taken.clone()))));
     refused(&mut session, |s| project_step(s, ProjectStep::TitleBlock("No such title block".into())));
@@ -315,7 +315,7 @@ fn typing_in_the_page_properties_is_one_undo_step_and_keeps_what_was_not_typed()
     }
     assert_eq!(session.history.rev, rev, "nothing committed while typing");
     // A field the user did not touch keeps what the page has meanwhile: drawn before the scale changed.
-    session.prj.legacy_mut().pages[1].scale = 20.0;
+    session.prj.test_edit().pages[1].scale = 20.0;
     let typed = PageFields { name: "2a".into(), ..drawn.clone() };
     open_page(&mut session, page, &drawn, &typed).unwrap();
     assert!(session.commit(true));

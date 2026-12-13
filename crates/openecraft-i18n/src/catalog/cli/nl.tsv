@@ -8,7 +8,6 @@ A template needs a name	Een sjabloon heeft een naam nodig
 Access token for changes	Toegangstoken voor wijzigingen
 Access token of a Vault session or an Autodesk account instead of user and password	Toegangstoken van een Vault-sessie of een Autodesk-account in plaats van gebruiker en wachtwoord
 Address of the Vault server, e.g. https://vault.example.com	Adres van de Vault-server, bijv. https://vault.example.com
-Adds an image (e.g. the company logo) to a title block of the project; without a file it shows the project logo	Voegt een afbeelding (bijv. het bedrijfslogo) toe aan een titelblok van het project; zonder bestand toont het het projectlogo
 Adds the definitions and schemes of a property library file to the project	Voegt de definities en schema's van een eigenschappenbibliotheekbestand toe aan het project
 Agree that a project of an older file format is written over in the current one; the original is kept beside it	Ermee instemmen dat een project van een ouder bestandsformaat in het huidige wordt overschreven; het origineel blijft ernaast bewaard
 Agree to write over a project of an older file format at path; the original is kept beside it	Ermee instemmen dat een project van een ouder bestandsformaat op path wordt overschreven; het origineel blijft ernaast bewaard
@@ -22,7 +21,6 @@ Applies a CSV exported with table_get (and changed in a spreadsheet): the change
 Applies a structure template: the aspects of the pages, its identifiers and the codes of its page aspects (document kinds)	Past een structuursjabloon toe: de aspecten van de pagina's, de aanduidingen ervan en de codes van de pagina-aspecten (documentsoorten)
 Approves a user who registered on the parts server, so that they can sign in (administrators only)	Keurt een gebruiker goed die zich op de artikelserver heeft geregistreerd, zodat die zich kan aanmelden (alleen beheerders)
 Archive file (.oecz)	Archiefbestand (.oecz)
-Assigns a part to a device (from the project, the built-in catalog or the parts server)	Wijst een artikel toe aan een apparaat (uit het project, de ingebouwde catalogus of de artikelserver)
 Author of comments without one (default: the user name)	Auteur van opmerkingen zonder auteur (standaard: de gebruikersnaam)
 AutomationML file	AutomationML-bestand
 Before a merge of a project folder or split project in git, after git fetch or after a pull that stopped on the client file and was aborted: when the other side took the client number of this working copy too (two copies that took it before either pushed), this copy takes a new number and renumbers its objects that were not pushed (that the merge base with the revision given does not have: objects pushed only to another branch are renumbered too), with every reference to them; commit the changed files, then merge (git pull --no-rebase: a rebase replays the commits from before the renumbering)	Vóór een merge van een projectmap of gesplitst project in git, na git fetch of na een pull die op het clientbestand stopte en werd afgebroken: als de andere kant het clientnummer van deze werkkopie ook nam (twee kopieën die het namen voordat een van beide pushte), neemt deze kopie een nieuw nummer en hernummert haar niet-gepushte objecten (die de mergebasis met de opgegeven revisie niet heeft: objecten die alleen naar een andere branch zijn gepusht, worden ook hernummerd), met alle verwijzingen ernaar; commit de gewijzigde bestanden en merge dan (git pull --no-rebase: een rebase speelt de commits van vóór de hernummering opnieuw af)
@@ -34,7 +32,6 @@ CSV, JSON, BMEcat, EPLAN XML or EDZ file	CSV-, JSON-, BMEcat-, EPLAN XML- of EDZ
 CSV, JSON, BMEcat, EPLAN XML, EDZ or ZIP file	CSV-, JSON-, BMEcat-, EPLAN XML-, EDZ- of ZIP-bestand
 Cannot run git: {}	Kan git niet uitvoeren: {}
 Catalog data; without id it is derived from the name	Catalogusgegevens; zonder ID wordt deze afgeleid van de naam
-Changes project properties	Wijzigt projecteigenschappen
 Changes project properties in many project files at once (fields name, description, company, creator, date, revision or project properties)	Wijzigt projecteigenschappen in veel projectbestanden tegelijk (velden name, description, company, creator, date, revision of projecteigenschappen)
 Changes the number of a part on the parts server	Wijzigt het nummer van een artikel op de artikelserver
 Check scheme file (JSON)	Controleschemabestand (JSON)
@@ -57,7 +54,6 @@ Creates or changes a report block (report pages generated together, e.g. one ter
 Creates or changes a user of the parts server (administrators only)	Maakt een gebruiker van de artikelserver of wijzigt deze (alleen beheerders)
 Creates or replaces a part on the parts server (same JSON as parts_get; missing fields are empty)	Maakt of vervangt een artikel op de artikelserver (dezelfde JSON als parts_get; ontbrekende velden zijn leeg)
 Creates or replaces a report scheme	Maakt of vervangt een rapportschema
-Creator	Maker
 DWG file	DWG-bestand
 DXF file	DXF-bestand
 Datasheet, Image, Manual, Certificate, Drawing, Model3d, Photometry, Macro or Other (default: by file name)	Datasheet, Image, Manual, Certificate, Drawing, Model3d, Photometry, Macro of Other (standaard: op bestandsnaam)
@@ -116,7 +112,6 @@ Gives a part of the project the light distribution of its manufacturer from an E
 Gives a user or group a role on a manufacturer (scope) of the parts server, with deny takes its rights away, with revoke removes grants (administrators only)	Geeft een gebruiker of groep een rol voor een fabrikant (bereik) van de artikelserver, ontneemt met deny de rechten ervan, verwijdert met revoke toekenningen (alleen beheerders)
 Gives the plot the year of weather of a weather file (EPW) for the daylight of the rooms over a year (calculate_daylight_year); gives the daylight of the plot as set_weather does	Geeft het perceel het weerjaar van een weerbestand (EPW) voor het daglicht van de ruimtes over een jaar (calculate_daylight_year); geeft het daglicht van het perceel zoals set_weather dat doet
 Groups to generate, wildcards allowed (-X*, -W1); empty: all	Te genereren groepen, jokertekens toegestaan (-X*, -W1); leeg: alle
-Height in mm; the image keeps its aspect ratio inside	Hoogte in mm; de afbeelding behoudt daarbinnen haar beeldverhouding
 History entries kept per part (default: the setting of the server)	Geschiedenisitems die per artikel worden bewaard (standaard: de instelling van de server)
 Id of a file (file_id of vault_browse) that gets a new version	ID van een bestand (file_id van vault_browse) dat een nieuwe versie krijgt
 Id of the file version (version_id of vault_browse)	ID van de bestandsversie (version_id van vault_browse)
@@ -137,7 +132,6 @@ Keep the file checked out after the check-in	Het bestand na het inchecken uitgec
 Kind of server: OpenECraft (parts server) or Eplan (EPLAN Data Portal: searching and reading only, the token is the personal access token of the EPLAN account)	Soort server: OpenECraft (artikelserver) of Eplan (EPLAN Data Portal: alleen zoeken en lezen, het token is het persoonlijke toegangstoken van het EPLAN-account)
 LDT or IES file	LDT- of IES-bestand
 Language of the export (a project language)	Taal van de export (een projecttaal)
-Left edge in mm from the left of the title block area	Linkerrand in mm vanaf de linkerkant van het titelblokgebied
 Library file	Bibliotheekbestand
 Lifecycle: Active, PhaseOut or Discontinued	Levenscyclus: Active, PhaseOut of Discontinued
 Lists the built-in structure templates	Geeft een lijst van de ingebouwde structuursjablonen
@@ -206,8 +200,6 @@ Output file	Uitvoerbestand
 Output file (JSON)	Uitvoerbestand (JSON)
 Outputs report pages as fixed pages into another project file; pages output from this project before are replaced	Voert rapportpagina's als vaste pagina's uit naar een ander projectbestand; pagina's die eerder vanuit dit project zijn uitgevoerd, worden vervangen
 PDF file with comments	PDF-bestand met opmerkingen
-PNG or JPEG file kept in the title block (default: the project logo)	PNG- of JPEG-bestand dat in het titelblok wordt bewaard (standaard: het projectlogo)
-PNG or JPEG file of the project logo (cover page, title blocks); empty removes it	PNG- of JPEG-bestand van het projectlogo (voorblad, titelblokken); leeg verwijdert het
 Page after which the copies are inserted (default: at the end)	Pagina waarna de kopieën worden ingevoegd (standaard: aan het einde)
 Page of the export	Pagina van de export
 Page {} has no embedded document	Pagina {} heeft geen ingesloten document
@@ -237,7 +229,6 @@ Project folder, its .oecproj file or the index of a split project (.oecp)	Projec
 Project folder, its .oecproj file or the index of a split project (.oecp): all its files	Projectmap, het .oecproj-bestand ervan of de index van een gesplitst project (.oecp): al zijn bestanden
 Properties to remove, separated by ','	Te verwijderen eigenschappen, gescheiden door ','
 Properties to rename (old name: new name)	Te hernoemen eigenschappen (oude naam: nieuwe naam)
-Property {} needs a text or a number	Eigenschap {} vereist een tekst of een getal
 Puts a DXF or DWG drawing of another trade under a page or a level as a reference drawing: linked to the file, kept as an embedded copy, placed by the drawing's origin at the page's scale	Plaatst een DXF- of DWG-tekening van een ander vakgebied onder een pagina of een niveau als referentietekening: gekoppeld aan het bestand, bewaard als ingesloten kopie, geplaatst op de oorsprong van de tekening op de schaal van de pagina
 Puts the project, an export, a connector export or a local file into the vault; a file of the same name in the folder gets a new version (checked out and in), otherwise the file is added	Plaatst het project, een export, een connectorexport of een lokaal bestand in de vault; een bestand met dezelfde naam in de map krijgt een nieuwe versie (uit- en ingecheckt), anders wordt het bestand toegevoegd
 Reader, Manufacturer, Editor or Admin	Reader, Manufacturer, Editor of Admin
@@ -245,11 +236,9 @@ Reads a file of another system (CSV, JSON, a KiCad netlist or a FreeCAD document
 Reads the linked files of reference drawings again: their drawing is replaced, the placement and the layers switched stay	Leest de gekoppelde bestanden van referentietekeningen opnieuw in: hun tekening wordt vervangen, plaatsing en geschakelde lagen blijven behouden
 Reads the project files and archives of a folder (and its subfolders) into the project database	Leest de projectbestanden en archieven van een map (en de submappen) in de projectdatabase in
 Reads translations from CSV: first column the source line, one column per language code	Leest vertalingen uit CSV: eerste kolom de bronregel, één kolom per taalcode
-Redoes the last undone change	Voert de laatst ongedaan gemaakte wijziging opnieuw uit
 Reference drawing: its id, or its name if no other has it (default: all)	Referentietekening: zijn id, of zijn naam als geen andere die heeft (standaard: alle)
 Remove history entries older than this many days; the newest entry of a part stays (default: the setting of the server)	Geschiedenisitems ouder dan zoveel dagen verwijderen; het nieuwste item van een artikel blijft (standaard: de instelling van de server)
 Remove the grants of the user or group (only of this role and scope, if given)	De toekenningen van de gebruiker of groep verwijderen (alleen van deze rol en dit bereik, indien opgegeven)
-Remove the parts assigned so far	De tot nu toe toegewezen artikelen verwijderen
 Removes a file from a part on the parts server	Verwijdert een bestand van een artikel op de artikelserver
 Removes a macro, or one of its further variants, from a macro library file	Verwijdert een macro, of een van zijn verdere varianten, uit een macrobibliotheekbestand
 Removes the sign-in with Cloudflare Access saved for the parts server	Verwijdert de voor de artikelserver opgeslagen aanmelding met Cloudflare Access
@@ -280,11 +269,9 @@ Sets a setting for every project on this computer: in the settings file of the u
 Sets the parts server (URL and access token, or user and password) and shows its state	Stelt de artikelserver in (URL en toegangstoken, of gebruiker en wachtwoord) en toont de status ervan
 Settings scheme file (JSON)	Instellingenschemabestand (JSON)
 Shows a file of a project folder or split project with the name of every object ID after it (device and cable tag, page name, wire number, structure identifier)	Toont een bestand van een projectmap of gesplitst project met de naam achter elke object-ID (apparaat- en kabelaanduiding, paginanaam, draadnummer, structuuraanduiding)
-Shows a table (devices, connections, terminals, cables, plugs, PLC, pages or parts) with its rows; the key of a row is used to change it	Toont een tabel (apparaten, verbindingen, klemmen, kabels, stekkers, PLC, pagina's of artikelen) met de rijen; de sleutel van een rij dient om deze te wijzigen
 Shows the changes of a part on the parts server, or the part as of one change	Toont de wijzigingen van een artikel op de artikelserver, of het artikel zoals het was bij een wijziging
 Shows the favorites of the signed in user, optionally adding or removing a part	Toont de favorieten van de aangemelde gebruiker en voegt optioneel een artikel toe of verwijdert het
 Shows the manifest of a project archive	Toont het manifest van een projectarchief
-Shows the project properties, file, number of pages and devices and the check result	Toont de projecteigenschappen, het bestand, het aantal pagina's en apparaten en het controleresultaat
 Shows the roles, grants and directories of the parts server, optionally setting the role of anonymous requests (administrators only)	Toont de rollen, toekenningen en directoryservices van de artikelserver en stelt optioneel de rol van anonieme aanvragen in (alleen beheerders)
 Shows whether users may register themselves on the parts server (as readers), optionally opening or closing the registration (administrators only)	Toont of gebruikers zich zelf op de artikelserver mogen registreren (als lezer) en opent of sluit desgewenst de registratie (alleen beheerders)
 Sign in in the web browser: {}	Meld u aan in de webbrowser: {}
@@ -321,22 +308,17 @@ The state of the running simulation: devices with voltage, current and power, po
 The value; empty removes the value of the level	De waarde; leeg verwijdert de waarde van het niveau
 This command needs a project: --project <file>	Deze opdracht heeft een project nodig: --project <bestand>
 This computer keeps no record of its working copies	Deze computer houdt geen register van zijn werkkopieën bij
-Title block of the project (list_title_blocks)	Titelblok van het project (list_title_blocks)
-Top edge in mm from the top of the title block area	Bovenrand in mm vanaf de bovenkant van het titelblokgebied
 Trims the history of all parts on the parts server, removes the files nothing uses any more and compacts the database (administrators only)	Kort de geschiedenis van alle artikelen op de artikelserver in, verwijdert bestanden die niet meer worden gebruikt en comprimeert de database (alleen beheerders)
-Undoes the last change	Maakt de laatste wijziging ongedaan
 Unknown command: {}. Run openecraft-cli help for a list.	Onbekende opdracht: {}. Voer openecraft-cli help uit voor een lijst.
 Unknown example {}: see list_examples	Onbekend voorbeeld {}: zie list_examples
 Unknown format {}: give oec, oecp or oecz	Onbekende indeling {}: geef oec, oecp of oecz op
 Unknown letter code scheme: {}	Onbekend lettercodeschema: {}
-Unknown part {} (parts server: {})	Onbekend artikel {} (artikelserver: {})
 Unknown plugin: {}	Onbekende plugin: {}
 Unknown structure template: {}	Onbekende structuursjabloon: {}
 Unknown template {}: give a built-in one ({}) or a project file	Onbekende sjabloon {}: geef een ingebouwde ({}) of een projectbestand op
 Unknown {}: {} (possible: {})	Onbekend voor {}: {} (mogelijk: {})
 Upgrade a project of an older file format to the current one; the original is kept as <file>.format<N>.bak	Een project van een ouder bestandsformaat naar het huidige converteren; het origineel blijft bewaard als <file>.format<N>.bak
 Usage: openecraft-cli [--project <file>] [--server <url>] [--token <token>] [--lang <code>] [--plugins <folder>] <command> [--<parameter> <value>]…\n\nopenecraft-cli mcp        runs a Model Context Protocol server on stdin / stdout\nopenecraft-cli <command> --help   shows the parameters of a command\n\nCommands:\n	Gebruik: openecraft-cli [--project <bestand>] [--server <url>] [--token <token>] [--lang <code>] [--plugins <map>] <opdracht> [--<parameter> <waarde>]…\n\nopenecraft-cli mcp        start een Model Context Protocol-server op stdin / stdout\nopenecraft-cli <opdracht> --help   toont de parameters van een opdracht\n\nOpdrachten:\n
-User defined properties (name: value; an empty value removes it)	Door de gebruiker gedefinieerde eigenschappen (naam: waarde; een lege waarde verwijdert de eigenschap)
 User name to sign in with	Gebruikersnaam voor het aanmelden
 User or group name (wildcards; directory groups as directory:group)	Gebruikers- of groepsnaam (jokertekens; groepen van een directoryservice als directory:groep)
 Values of the parameters (name: value); the others keep their default	Waarden van de parameters (naam: waarde); de overige behouden hun standaardwaarde
@@ -349,7 +331,6 @@ What to write: oec (project file), oecp (split project in a folder of its own) o
 What to write: oec (project file), oecproj (project folder in a folder of its own), oecp (split project in a folder of its own) or oecz (archive); default: by the extension of the output	Wat er wordt geschreven: oec (projectbestand), oecproj (projectmap in een eigen map), oecp (gesplitst project in een eigen map) of oecz (archief); standaard: volgens de extensie van de uitvoer
 Who creates the project (Created by)	Wie het project maakt (Gemaakt door)
 Works out the values of a project template for the given parameters (rated current, setting ranges, parts) without starting a project	Berekent de waarden van een projectsjabloon voor de opgegeven parameters (nominale stroom, instelbereiken, artikelen) zonder een project te starten
-Write the table as CSV to this file	De tabel als CSV naar dit bestand schrijven
 Writes nothing: lists the files that are not in the canonical form and fails if there are any	Schrijft niets: somt de bestanden op die niet in de canonieke vorm zijn en mislukt als er zijn
 Writes the check scheme of the project (checks switched off, message levels) to a file	Schrijft het controleschema van het project (uitgeschakelde controles, meldingsniveaus) naar een bestand
 Writes the embedded file of a document page	Schrijft het ingesloten bestand van een documentpagina

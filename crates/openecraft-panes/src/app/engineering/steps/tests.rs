@@ -102,7 +102,7 @@ fn jumpers_are_renumbered_by_their_command() {
     let mut session = session();
     let keys: Vec<String> = strips::terminals(&session.prj, "-X1").into_iter().map(|t| t.key).take(2).collect();
     for key in &keys {
-        strips::set_jumper(session.prj.legacy_mut(), "-X1", key, 7);
+        strips::set_jumper(&mut session.prj.test_edit(), "-X1", key, 7);
     }
     session.commit(true);
     let message = one_step(&mut session, "renumber_jumpers", |s| step(s, Step::RenumberJumpers("-X1".into()))).unwrap();
@@ -215,7 +215,7 @@ fn plc_points_are_typed_and_the_card_readdressed_by_its_command() {
     let mut data = session.prj.plc_cards.get(&card).cloned().unwrap_or_default();
     data.start_byte += 10;
     // The start byte without readdressing: the step readdresses the card.
-    session.prj.legacy_mut().plc_cards.insert(card.clone(), data);
+    session.prj.test_edit().plc_cards.insert(card.clone(), data);
     session.commit(true);
     let message = one_step(&mut session, "set_plc_card", |s| step(s, Step::Readdress(card.clone()))).unwrap().unwrap();
     assert!(message.starts_with(&format!("{card}: ")), "{message}");
@@ -370,7 +370,7 @@ fn renumbering_and_readdressing_work_in_an_old_project_whose_page_ids_repeat() {
     let point = plc::points(&session.prj, &openecraft_core::analysis::Analysis::build(&session.prj).netlist).into_iter().next().expect("a PLC point");
     let mut data = session.prj.plc_cards.get(&point.card).cloned().unwrap_or_default();
     data.start_byte += 10;
-    session.prj.legacy_mut().plc_cards.insert(point.card.clone(), data);
+    session.prj.test_edit().plc_cards.insert(point.card.clone(), data);
     session.commit(true);
     let message = one_step(&mut session, "readdress_plc_card", |s| step(s, Step::Readdress(point.card.clone()))).unwrap().unwrap();
     assert!(message.starts_with(&format!("{}: ", point.card)), "{message}");

@@ -239,7 +239,7 @@ Command: `place_interruption_texts`.
 The texts can stand upright, as on drawings where the points at the ends of vertical
 conductors are lettered along the conductor. *Turn along a vertical conductor* in the
 properties does that for a vertical point (the box is off for horizontal points, whose
-texts already run along the conductor): the name and the cross reference in one line left
+texts already run along the conductor): the name and the cross reference in one line right
 of the conductor, reading from bottom to top and running back from the connection point.
 Turning puts the side on automatic and drops the texts placed by hand; choosing another
 side afterwards takes the turn back. A text placed by hand has an angle of its own in
@@ -430,8 +430,9 @@ other side, above or below, whichever is first clear of symbols and wires with a
 lines, the cross references included. The tag of
 a function right beside one of the same device in the same row (such as surge
 arresters drawn pole by pole) is shown once, at the first of them, like the strip tag
-of a row of terminals and the plug tag of a row of plug pins and sockets. A tag block
-placed by hand stays where it is.
+of a row of terminals and the plug tag of a row of plug pins and sockets; so are the
+cross references the first one shows too (a main contact beside an auxiliary contact
+keeps its own). A tag block placed by hand stays where it is.
 
 PLC inputs and outputs write their card tag and their address in fields of their own;
 their tag block holds their function text and is placed, dragged and set in *Property
