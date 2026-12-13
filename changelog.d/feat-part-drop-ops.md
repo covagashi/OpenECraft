@@ -1,2 +1,0 @@
-- **Dropping a part onto a page:** a part that could not be placed no longer leaves its symbol in the project's library.
-- **Parts CSV:** a price, size or weight of `NaN` or `inf` reads as 0 instead of making later edits fail.

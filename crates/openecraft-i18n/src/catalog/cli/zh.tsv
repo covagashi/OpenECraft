@@ -64,6 +64,7 @@ Deletes a part from the parts server	从部件服务器删除部件
 Deletes a template of the user from the templates folder (a bundled one of the same name comes back)	从模板文件夹中删除用户模板（同名的内置模板会恢复）
 Deletes a user of the parts server (administrators only)	删除部件服务器的用户（仅限管理员）
 Descending order	降序
+Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dictionary.csv in the data folder)	使用此词典文件而不是系统词典的文件（OPENECRAFT_DICTIONARY 或数据文件夹中的 dictionary.csv）
 Description (default: the one the workspace has)	说明（默认：工作区原有的说明）
 Description of the copy (default: the one of the workspace)	副本说明（默认：工作区的说明）
 Discard unsaved changes of the open project	放弃已打开项目中未保存的更改
@@ -231,6 +232,7 @@ Puts the project, an export, a connector export or a local file into the vault; 
 Reader, Manufacturer, Editor or Admin	Reader, Manufacturer, Editor 或 Admin
 Reads the linked files of reference drawings again: their drawing is replaced, the placement and the layers switched stay	重新读取参考图纸的关联文件：其图纸被替换，放置和已切换的图层保持不变
 Reads the project files and archives of a folder (and its subfolders) into the project database	将文件夹（及其子文件夹）中的项目文件和归档读入项目数据库
+Reads translations from CSV into the system dictionary that all projects share: first column the source line, one column per language code, separated by semicolons or tabs	从 CSV 读取翻译到所有项目共享的系统词典：第一列为源行，每个语言代码一列，用分号或制表符分隔
 Reads translations from CSV: first column the source line, one column per language code	从 CSV 读取翻译：第一列为源行，每个语言代码一列
 Reference drawing: its id, or its name if no other has it (default: all)	参考图纸：其 ID，若无其他同名则为其名称（默认：全部）
 Remove history entries older than this many days; the newest entry of a part stays (default: the setting of the server)	删除超过此天数的历史记录；部件的最新记录始终保留（默认：服务器的设置）
@@ -271,6 +273,7 @@ Shows the changes of a part on the parts server, or the part as of one change	�
 Shows the favorites of the signed in user, optionally adding or removing a part	显示已登录用户的收藏夹，可选择添加或删除部件
 Shows the manifest of a project archive	显示项目归档的清单
 Shows the roles, grants and directories of the parts server, optionally setting the role of anonymous requests (administrators only)	显示部件服务器的角色、授权和目录服务，可选择设置匿名请求的角色（仅限管理员）
+Shows the system dictionary that all projects share: its file, number of entries and languages	显示所有项目共享的系统词典：其文件、条目数和语言
 Shows whether users may register themselves on the parts server (as readers), optionally opening or closing the registration (administrators only)	显示用户是否可以在部件服务器上自行注册（作为读者），并可选择开放或关闭注册（仅限管理员）
 Sign in in the web browser: {}	在网页浏览器中登录：{}
 Signs in to the parts server behind Cloudflare Access in the web browser (managed OAuth) and saves the sign-in for this Windows user; OpenECraft, the command line and MCP use it	在网页浏览器中登录 Cloudflare Access 后面的部件服务器（托管 OAuth），并为此 Windows 用户保存登录；OpenECraft、命令行和 MCP 会使用它

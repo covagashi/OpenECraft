@@ -1389,8 +1389,12 @@ impl App {
             ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, Key::Escape));
         }
         self.dialogs.tab(ctx);
-        // Ctrl+Tab goes to the tabs in front before Next page tab.
-        self.tab_step = self.tabbed_front().and_then(|front| openecraft_ui::tabs::take(ctx).map(|back| (front, back)));
+        // Ctrl+Tab goes to the tabs in front before Next page tab: taken only when there
+        // are some (not `zip`, which would take it always).
+        self.tab_step = match self.tabbed_front() {
+            Some(front) => openecraft_ui::tabs::take(ctx).map(|back| (front, back)),
+            None => None,
+        };
         if self.recording.is_some() {
             self.record_shortcut(ctx);
             return;

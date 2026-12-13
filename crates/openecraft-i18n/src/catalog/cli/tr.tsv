@@ -70,6 +70,7 @@ Deletes a part from the parts server	Parça sunucusundan bir parçayı siler
 Deletes a template of the user from the templates folder (a bundled one of the same name comes back)	Kullanıcının bir şablonunu şablon klasöründen siler (aynı adlı birlikte gelen şablon geri gelir)
 Deletes a user of the parts server (administrators only)	Parça sunucusunun bir kullanıcısını siler (yalnızca yöneticiler)
 Descending order	Azalan sıra
+Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dictionary.csv in the data folder)	Sistem sözlüğününki yerine sözlük dosyası (OPENECRAFT_DICTIONARY veya veri klasöründe dictionary.csv)
 Description (default: the one the workspace has)	Açıklama (varsayılan: çalışma alanının açıklaması)
 Description of the copy (default: the one of the workspace)	Kopyanın açıklaması (varsayılan: çalışma alanının açıklaması)
 Discard unsaved changes of the open project	Açık projenin kaydedilmemiş değişikliklerini at
@@ -246,6 +247,7 @@ Reader, Manufacturer, Editor or Admin	Reader, Manufacturer, Editor veya Admin
 Reads a file of another system (CSV, JSON, a KiCad netlist or a FreeCAD document) with a connector and lists the changes; with apply they are taken over (conflicts only with overwrite)	Başka bir sistemin dosyasını (CSV, JSON, bir KiCad net listesi veya bir FreeCAD belgesi) bir bağlayıcıyla okur ve değişiklikleri listeler; apply ile devralınır (çakışmalar yalnızca overwrite ile)
 Reads the linked files of reference drawings again: their drawing is replaced, the placement and the layers switched stay	Referans çizimlerinin ilişkilendirilmiş dosyalarını yeniden okur: çizimleri değiştirilir, yerleşim ve değiştirilen katmanlar kalır
 Reads the project files and archives of a folder (and its subfolders) into the project database	Bir klasörün (ve alt klasörlerinin) proje dosyalarını ve arşivlerini proje veritabanına okur
+Reads translations from CSV into the system dictionary that all projects share: first column the source line, one column per language code, separated by semicolons or tabs	Çevirileri CSV'den tüm projelerin paylaştığı sistem sözlüğüne okur: ilk sütun kaynak satır, dil kodu başına bir sütun, noktalı virgül veya sekmeyle ayrılmış
 Reads translations from CSV: first column the source line, one column per language code	Çevirileri CSV'den okur: ilk sütun kaynak satır, dil kodu başına bir sütun
 Reference drawing: its id, or its name if no other has it (default: all)	Referans çizimi: kimliği veya başka hiçbirinde yoksa adı (varsayılan: tümü)
 Remove history entries older than this many days; the newest entry of a part stays (default: the setting of the server)	Bu kadar günden eski geçmiş kayıtlarını kaldır; bir parçanın en yeni kaydı kalır (varsayılan: sunucunun ayarı)
@@ -286,6 +288,7 @@ Shows the changes of a part on the parts server, or the part as of one change	Pa
 Shows the favorites of the signed in user, optionally adding or removing a part	Oturum açmış kullanıcının sık kullanılanlarını gösterir, isteğe bağlı olarak bir parça ekler veya kaldırır
 Shows the manifest of a project archive	Bir proje arşivinin manifestosunu gösterir
 Shows the roles, grants and directories of the parts server, optionally setting the role of anonymous requests (administrators only)	Parça sunucusunun rollerini, yetki atamalarını ve dizin hizmetlerini gösterir, isteğe bağlı olarak anonim isteklerin rolünü ayarlar (yalnızca yöneticiler)
+Shows the system dictionary that all projects share: its file, number of entries and languages	Tüm projelerin paylaştığı sistem sözlüğünü gösterir: dosyası, kayıt sayısı ve dilleri
 Shows whether users may register themselves on the parts server (as readers), optionally opening or closing the registration (administrators only)	Kullanıcıların parça sunucusuna kendilerinin kayıt olup olamayacağını (okuyucu olarak) gösterir, isteğe bağlı olarak kaydı açar veya kapatır (yalnızca yöneticiler)
 Sign in in the web browser: {}	Web tarayıcısında oturum açın: {}
 Signs in to the parts server behind Cloudflare Access in the web browser (managed OAuth) and saves the sign-in for this Windows user; OpenECraft, the command line and MCP use it	Web tarayıcısında Cloudflare Access arkasındaki parça sunucusunda oturum açar (yönetilen OAuth) ve oturumu bu Windows kullanıcısı için kaydeder; OpenECraft, komut satırı ve MCP bunu kullanır
