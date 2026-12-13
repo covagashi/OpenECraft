@@ -282,6 +282,7 @@ Circuit breaker 3-pole QF (GB)	遮断器 3 極 QF (GB)
 Circuit breaker 3-pole QF (GOST)	遮断器 3 極 QF (GOST)
 Circuit breaker 3-pole, thermal-magnetic	遮断器 3 極 (熱動電磁式)
 Circuit breaker 4-pole	遮断器 4 極
+Circuit breaker 4-pole, thermal-magnetic	遮断器 4 極 (熱動電磁式)
 Circuit breakers, fuses, disconnectors and overload relays	遮断器、ヒューズ、断路器、過負荷リレー
 Circuit diagrams	回路図
 Circuits, protective devices, switches and terminals labelled	回路、保護装置、スイッチ、端子に表示あり
@@ -508,6 +509,8 @@ Disconnector 3-pole DS (JIS)	断路器 3 極 DS (JIS)
 Disconnector 3-pole QS (GB)	断路器 3 極 QS (GB)
 Disconnector 3-pole QS (GOST)	断路器 3 極 QS (GOST)
 Disconnector 3-pole, lockable	断路器 3 極 (施錠可能)
+Disconnector 4-pole	断路器 4 極
+Disconnector 4-pole, lockable	断路器 4 極 (施錠可能)
 Displacement	押しのけ容積
 Distribution board	分電盤
 Distribution board (IEC 61439)	分電盤 (IEC 61439)
@@ -1049,6 +1052,7 @@ Main switch	主開閉器
 Main switch 1-pole	主開閉器 1 極
 Main switch 2-pole	主開閉器 2 極
 Main switch 3-pole	主開閉器 3 極
+Main switch 4-pole	主開閉器 4 極
 Main switchboard	主配電盤
 Mains	電源
 Mains and delta contactor	主電磁接触器とデルタ電磁接触器
@@ -1690,6 +1694,10 @@ Report form	レポートフォーム
 Report kind	レポートの種類
 Report pages	レポートページ
 Report {} is not available: the plugin that provides it is not loaded	レポート {} は使用できません：提供するプラグインが読み込まれていません
+Residual current circuit breaker 1-pole + N (RCBO)	過電流保護付漏電遮断器 1 極 + N (RCBO)
+Residual current circuit breaker 2-pole (RCBO)	過電流保護付漏電遮断器 2 極 (RCBO)
+Residual current circuit breaker 3-pole + N (RCBO)	過電流保護付漏電遮断器 3 極 + N (RCBO)
+Residual current circuit breaker 4-pole (RCBO)	過電流保護付漏電遮断器 4 極 (RCBO)
 Residual current device	漏電遮断器
 Residual current device 1-pole	漏電遮断器 1 極
 Residual current device 2-pole	漏電遮断器 2 極
@@ -1995,10 +2003,16 @@ Switch, 1-pole (installation)	片切スイッチ (屋内配線)
 Switch-disconnector (single-line)	負荷開閉器 (単線)
 Switch-disconnector 1-pole	負荷開閉器 1 極
 Switch-disconnector 1-pole, automatic tripping	負荷開閉器 1 極 (自動引き外し)
+Switch-disconnector 1-pole, rotary operated	負荷開閉器 1 極 (回転操作)
 Switch-disconnector 2-pole	負荷開閉器 2 極
 Switch-disconnector 2-pole, automatic tripping	負荷開閉器 2 極 (自動引き外し)
+Switch-disconnector 2-pole, rotary operated	負荷開閉器 2 極 (回転操作)
 Switch-disconnector 3-pole	負荷開閉器 3 極
 Switch-disconnector 3-pole, automatic tripping	負荷開閉器 3 極 (自動引き外し)
+Switch-disconnector 3-pole, rotary operated	負荷開閉器 3 極 (回転操作)
+Switch-disconnector 4-pole	負荷開閉器 4 極
+Switch-disconnector 4-pole, automatic tripping	負荷開閉器 4 極 (自動引き外し)
+Switch-disconnector 4-pole, rotary operated	負荷開閉器 4 極 (回転操作)
 Switches / Sensors	スイッチ / センサー
 Switches, pushbuttons	スイッチ、押しボタン
 Switching frequency	開閉頻度

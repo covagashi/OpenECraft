@@ -348,6 +348,11 @@ fn run_script(s: &mut Session, a: &Args) -> Result<Value, String> {
     if files.is_empty() {
         return Err(tr("Pass files or a folder").into());
     }
+    // The folder this MCP server hosts: the run would ask this server, busy with the run, to fold it, and files
+    // written beside the host would be lost to its next fold.
+    if let Some((file, _)) = files.iter().find(|(f, _)| s.hosts_path(f)) {
+        return Err(tr_fmt!("{} is the project folder open here: change it with the tools, or open another project first", file.display()));
+    }
     let keep_going = match a.str("on_error").map(str::trim).filter(|v| !v.is_empty()).unwrap_or("stop") {
         "stop" => false,
         "continue" => true,

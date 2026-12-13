@@ -296,6 +296,7 @@ Circuit breaker 3-pole QF (GB)	Întrerupător automat tripolar QF (GB)
 Circuit breaker 3-pole QF (GOST)	Întrerupător automat tripolar QF (GOST)
 Circuit breaker 3-pole, thermal-magnetic	Întrerupător automat tripolar, termomagnetic
 Circuit breaker 4-pole	Întrerupător automat tetrapolar
+Circuit breaker 4-pole, thermal-magnetic	Întrerupător automat tetrapolar, termomagnetic
 Circuit breakers, fuses, disconnectors and overload relays	Întrerupătoare automate, siguranțe, separatoare și relee de suprasarcină
 Circuit diagrams	Scheme electrice
 Circuits, protective devices, switches and terminals labelled	Circuite, dispozitive de protecție, întrerupătoare și borne marcate
@@ -524,6 +525,8 @@ Disconnector 3-pole DS (JIS)	Separator tripolar DS (JIS)
 Disconnector 3-pole QS (GB)	Separator tripolar QS (GB)
 Disconnector 3-pole QS (GOST)	Separator tripolar QS (GOST)
 Disconnector 3-pole, lockable	Separator tripolar, blocabil
+Disconnector 4-pole	Separator tetrapolar
+Disconnector 4-pole, lockable	Separator tetrapolar, blocabil
 Displacement	Cilindree
 Distribution board	Tablou de distribuție
 Distribution board (IEC 61439)	Tablou de distribuție (IEC 61439)
@@ -1077,6 +1080,7 @@ Main switch	Întrerupător principal
 Main switch 1-pole	Întrerupător principal monopolar
 Main switch 2-pole	Întrerupător principal bipolar
 Main switch 3-pole	Separator principal tripolar
+Main switch 4-pole	Separator principal tetrapolar
 Main switchboard	Tablou general
 Mains	Rețea
 Mains and delta contactor	Contactor de rețea și de triunghi
@@ -1732,6 +1736,10 @@ Report form	Formular de raport
 Report kind	Tip de raport
 Report pages	Pagini de raport
 Report {} is not available: the plugin that provides it is not loaded	Raportul {} nu este disponibil: pluginul care îl furnizează nu este încărcat
+Residual current circuit breaker 1-pole + N (RCBO)	Întrerupător automat diferențial monopolar + N (RCBO)
+Residual current circuit breaker 2-pole (RCBO)	Întrerupător automat diferențial bipolar (RCBO)
+Residual current circuit breaker 3-pole + N (RCBO)	Întrerupător automat diferențial tripolar + N (RCBO)
+Residual current circuit breaker 4-pole (RCBO)	Întrerupător automat diferențial tetrapolar (RCBO)
 Residual current device	Dispozitiv diferențial rezidual
 Residual current device 1-pole	Dispozitiv diferențial rezidual monopolar
 Residual current device 2-pole	Dispozitiv diferențial rezidual bipolar
@@ -2039,10 +2047,16 @@ Switch, 1-pole (installation)	Întrerupător, monopolar (instalații)
 Switch-disconnector (single-line)	Separator de sarcină (monofilar)
 Switch-disconnector 1-pole	Separator de sarcină monopolar
 Switch-disconnector 1-pole, automatic tripping	Separator de sarcină monopolar, declanșare automată
+Switch-disconnector 1-pole, rotary operated	Separator de sarcină monopolar, cu acționare rotativă
 Switch-disconnector 2-pole	Separator de sarcină bipolar
 Switch-disconnector 2-pole, automatic tripping	Separator de sarcină bipolar, declanșare automată
+Switch-disconnector 2-pole, rotary operated	Separator de sarcină bipolar, cu acționare rotativă
 Switch-disconnector 3-pole	Separator de sarcină tripolar
 Switch-disconnector 3-pole, automatic tripping	Separator de sarcină tripolar, declanșare automată
+Switch-disconnector 3-pole, rotary operated	Separator de sarcină tripolar, cu acționare rotativă
+Switch-disconnector 4-pole	Separator de sarcină tetrapolar
+Switch-disconnector 4-pole, automatic tripping	Separator de sarcină tetrapolar, declanșare automată
+Switch-disconnector 4-pole, rotary operated	Separator de sarcină tetrapolar, cu acționare rotativă
 Switches / Sensors	Comutatoare / senzori
 Switches, pushbuttons	Comutatoare, butoane
 Switching frequency	Frecvență de comutare

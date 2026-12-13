@@ -544,3 +544,29 @@ fn a_hosted_folder_converted_in_place_takes_the_next_step_of_a_guest() {
     let files = stored(&file);
     assert_eq!((files.info.name.as_str(), files.pages[0].name.as_str()), ("Before the conversion", "From the editor"));
 }
+
+#[test]
+fn a_run_over_projects_refuses_the_folder_the_mcp_server_hosts_and_runs_on_others() {
+    let dir = temp_dir("hosting-run-script");
+    let file = demo_folder(&dir);
+    let other = demo_folder(&temp_dir("hosting-run-script-other"));
+    let mut s = mcp_on(&file);
+    assert!(s.hosts_path(&file));
+    rename_in_run(&mut s, "Hosted").unwrap();
+    let step = serde_json::json!({ "command": "set_project_info", "args": { "company": "Run" } });
+    // Without the refusal the run would join this server as a guest and wait for its own answer.
+    let start = Instant::now();
+    for files in [file.display().to_string(), format!("{};{}", other.display(), dir.join("plant").display())] {
+        let refused = crate::testing::run(&mut s, "run_script", serde_json::json!({ "files": files, "steps": [step.clone()] })).unwrap_err();
+        assert!(refused.contains("open here"), "{refused}");
+    }
+    let refused = crate::testing::run(&mut s, "run_script", serde_json::json!({ "folder": dir.display().to_string(), "steps": [step.clone()] })).unwrap_err();
+    assert!(refused.contains("open here"), "{refused}");
+    assert!(start.elapsed() < Duration::from_secs(10), "refused at once");
+    assert_ne!(stored(&other).info.company, "Run", "a refused run changes no project");
+    let out = crate::testing::run(&mut s, "run_script", serde_json::json!({ "files": other.display().to_string(), "steps": [step] })).unwrap();
+    assert_eq!(out["failed"], 0, "{out}");
+    assert_eq!(stored(&other).info.company, "Run");
+    assert!(s.hosts_path(&file), "the server still hosts its folder");
+    assert_eq!(s.project().unwrap().info.name, "Hosted");
+}
