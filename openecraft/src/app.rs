@@ -1038,14 +1038,15 @@ impl App {
     }
 
     /// The reports of the registry (built-in and of plugins) and of the project: id and title.
-    /// The reports a search finds (all for an empty one), with their titles.
+    /// The reports a search finds (all for an empty one), with their titles. They are those of
+    /// the analysis, which took them from `Plugins::reports_of` once: this is called every frame.
     fn report_list(&self, query: &str) -> Vec<(ReportId, String)> {
-        self.plugins.reports_of(&self.session.prj).iter().map(|r| (r, text(&r.title).to_string())).filter(|(r, t)| r.matches(t, query)).map(|(r, t)| (ReportId::new(&r.name), t)).collect()
+        self.session.analysis.reports().iter().map(|r| (r, text(&r.title).to_string())).filter(|(r, t)| r.matches(t, query)).map(|(r, t)| (ReportId::new(&r.name), t)).collect()
     }
 
     /// Title of a report: from the registry, otherwise of the built-in kind or the name.
     pub(super) fn report_title(&self, id: ReportId) -> String {
-        self.plugins.report_of(&self.session.prj, id.as_str()).map(|r| text(&r.title).to_string()).unwrap_or_else(|| id.title())
+        self.session.analysis.reports().iter().find(|r| r.name == id.as_str()).or_else(|| self.plugins.report(id.as_str())).map(|r| text(&r.title).to_string()).unwrap_or_else(|| id.title())
     }
 
     /// The project folder of the last run read again at the start; `unsaved`: the project

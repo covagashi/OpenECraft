@@ -133,3 +133,16 @@ fn quantities_add_up_in_the_unit_of_the_first_and_other_texts_are_errors() {
     assert_eq!(combine(Aggregate::Min, Vec::new()), Value::Empty);
     assert!(matches!(combine(Aggregate::Sum, vec![Value::Num(1.0), Value::Text("x".into())]), Value::Error(_)));
 }
+
+#[test]
+fn the_built_in_analysis_has_the_definitions_of_the_project_but_none_named_as_a_built_in_report() {
+    use openecraft_core::model::ReportId;
+    let mut prj = demo_project();
+    let def = |name: &str| ReportDef { name: name.into(), columns: vec![col("Page", "page.name", 1.0)], ..ReportDef::default() };
+    prj.forms.report_defs = vec![def("page_names"), def("device_list")];
+    let an = crate::builtin_analysis(&prj);
+    let table = an.report(&prj, ReportId::new("page_names")).expect("the project's report");
+    assert_eq!(table.rows.len(), prj.pages.len());
+    assert_eq!(an.reports().iter().filter(|r| r.name == "device_list").count(), 1, "the built-in report stays the only one of its name");
+    assert_ne!(an.report(&prj, ReportId::new("device_list")).unwrap().headers, table.headers);
+}

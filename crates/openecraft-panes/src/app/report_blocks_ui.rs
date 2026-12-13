@@ -347,7 +347,7 @@ pub fn level_notice(designation: &str, done: &report_blocks::Generated) -> Strin
 pub fn generate_all(session: &mut Session) -> Result<usize, String> {
     let mut n = 0;
     edit_copy(session, "generate_report_blocks", |prj| {
-        n = report_blocks::generate_all_with(prj, openecraft_analysis::reports::builtin())?;
+        n = report_blocks::generate_all_with(prj, openecraft_analysis::builtin_reports(prj))?;
         Ok(())
     })?;
     Ok(n)

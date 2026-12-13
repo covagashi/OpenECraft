@@ -302,7 +302,7 @@ impl App {
                 }
                 continue;
             }
-            match b.apply_on_disk(&path, &date, true, Some((openecraft_pdf::pdf::document_with, openecraft_analysis::reports::builtin()))) {
+            match b.apply_on_disk(&path, &date, true, Some((openecraft_pdf::pdf::document_with, &|p: &openecraft_core::model::Project| self.plugins.reports_of(p)))) {
                 Ok((c, Some(entry))) => {
                     log.push(tr_fmt!("{}: {} changes saved", name, c.len()));
                     self.projects_ui.db.upsert(entry);

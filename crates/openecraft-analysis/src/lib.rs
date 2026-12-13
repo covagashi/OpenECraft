@@ -12,11 +12,23 @@ use openecraft_core::archive::ArchiveOptions;
 use openecraft_core::model::Project;
 use openecraft_core::verify::Verification;
 
-/// The analysis with the built-in reports.
+/// The analysis with the built-in reports and the report definitions of the project.
 pub fn builtin_analysis(prj: &Project) -> Analysis {
     let mut an = Analysis::build(prj);
-    an.set_reports(reports::builtin());
+    an.set_reports(builtin_reports(prj));
     an
+}
+
+/// The built-in reports and, after them, the report definitions of the project, but one
+/// that has the name of a built-in report.
+pub fn builtin_reports(prj: &Project) -> Vec<openecraft_core::ext::Report> {
+    let mut out = reports::builtin();
+    for r in report_def::reports(prj) {
+        if !out.iter().any(|o| o.name == r.name) {
+            out.push(r);
+        }
+    }
+    out
 }
 
 /// The analysis with the built-in reports and the issues of the built-in checks.
@@ -24,11 +36,6 @@ pub fn checked_analysis(prj: &Project) -> Analysis {
     let mut an = builtin_analysis(prj);
     an.issues = checks::run_builtin(prj, &an);
     an
-}
-
-/// The built-in reports.
-pub fn builtin_reports() -> Vec<openecraft_core::ext::Report> {
-    reports::builtin()
 }
 
 /// One page as SVG, drawn with the built-in analysis.
@@ -43,7 +50,7 @@ pub fn pages_dxf(prj: &Project, pages: &[usize]) -> String {
 
 /// The archive of a project with the PDF drawn with the built-in reports.
 pub fn archive(prj: &Project, opts: &ArchiveOptions) -> Vec<u8> {
-    openecraft_core::archive::archive_with(prj, opts, builtin_reports())
+    openecraft_core::archive::archive_with(prj, opts, builtin_reports(prj))
 }
 
 /// Checks a project against the analysis with the built-in checks.

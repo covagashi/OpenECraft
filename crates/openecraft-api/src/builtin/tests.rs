@@ -499,7 +499,8 @@ fn report_pages_show_groups_columns_tags_and_continue() {
     // The groups of a block page are the block's, kept by the next generate.
     run(&mut prj, "set_report_page", serde_json::json!({ "page": "K9", "groups": "-X2" })).unwrap();
     assert_eq!(prj.report_blocks.iter().find(|b| b.name == "K9").unwrap().groups, "-X2");
-    openecraft_core::report_blocks::generate_all_with(&mut prj, openecraft_analysis::builtin_reports()).unwrap();
+    let reports = openecraft_analysis::builtin_reports(&prj);
+    openecraft_core::report_blocks::generate_all_with(&mut prj, reports).unwrap();
     let i = prj.pages.iter().position(|pg| pg.name == "K9").unwrap();
     assert_eq!(prj.pages[i].report.as_ref().unwrap().groups, "-X2");
     // A report of a plugin: its columns are not known here, their names are kept.

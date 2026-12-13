@@ -222,7 +222,7 @@ fn search_projects(_: &mut Session, a: &Args) -> Result<Value, String> {
     Ok(json!(db.search(a.str("query").unwrap_or_default())))
 }
 
-fn batch_project_properties(_: &mut Session, a: &Args) -> Result<Value, String> {
+fn batch_project_properties(s: &mut Session, a: &Args) -> Result<Value, String> {
     let mut b = Batch::default();
     if let Some(Value::Object(set)) = a.value("set") {
         for (k, v) in set {
@@ -258,7 +258,7 @@ fn batch_project_properties(_: &mut Session, a: &Args) -> Result<Value, String> 
         if !query.is_empty() && !Entry::load(&name, None).matches(query) {
             continue;
         }
-        match b.apply_on_disk(&name, &date, !dry, Some((openecraft_pdf::pdf::document_with, openecraft_analysis::reports::builtin()))) {
+        match b.apply_on_disk(&name, &date, !dry, Some((openecraft_pdf::pdf::document_with, &|p: &openecraft_core::model::Project| s.plugins.reports_of(p)))) {
             Ok((changes, written)) => out.push(json!({ "file": name, "changes": changes, "written": written.is_some() })),
             Err(e) => {
                 let mut item = json!({ "file": name, "error": e });
@@ -384,7 +384,7 @@ fn convert_project(s: &mut Session, a: &Args) -> Result<Value, String> {
         }
         ARCHIVE_EXT => {
             let opts = ArchiveOptions { date: today(), ..Default::default() };
-            let bytes = if layout::is_manifest(path) { ProjectFolder::open(path)?.archive_with(&prj, &opts, openecraft_analysis::reports::builtin())? } else { archive::archive_with(&prj, &opts, openecraft_analysis::reports::builtin()) };
+            let bytes = if layout::is_manifest(path) { ProjectFolder::open(path)?.archive_with(&prj, &opts, openecraft_analysis::builtin_reports(&prj))? } else { archive::archive_with(&prj, &opts, openecraft_analysis::builtin_reports(&prj)) };
             write(&output, &bytes)?
         }
         _ => write(&output, prj.to_json().as_bytes())?,
