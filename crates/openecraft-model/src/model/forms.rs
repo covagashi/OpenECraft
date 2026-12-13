@@ -512,6 +512,13 @@ pub struct ReportColumn {
     pub optional: bool,
     /// How the values of the objects of a row are combined; none: the first object's.
     pub aggregate: Option<Aggregate>,
+    /// The column holds device tags: report pages may show only some of their aspects.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub tags: bool,
+    /// The column lists device tags, each linking to the main function of its device on a
+    /// report page.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub device_links: bool,
 }
 
 /// How a [`ReportColumn`] combines the values of the objects of a group or total row.

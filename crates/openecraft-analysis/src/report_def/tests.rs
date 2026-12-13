@@ -6,7 +6,7 @@ use openecraft_core::model::ReportKind;
 use openecraft_core::sample::{demo_project, EXAMPLES};
 
 fn col(header: &'static str, format: &str, width: f32) -> ReportColumn {
-    ReportColumn { header: header.into(), format: format.into(), width, optional: false, aggregate: None }
+    ReportColumn { header: header.into(), format: format.into(), width, ..ReportColumn::default() }
 }
 
 /// The table of contents as a definition.
@@ -45,6 +45,7 @@ fn assert_same(def: &ReportDef, kind: ReportKind) {
                 }
                 assert_eq!(new.rows.len(), old.rows.len(), "{name}: rows");
                 assert_eq!(new.targets, old.targets, "{name}: targets");
+                assert_eq!((&new.tag_columns, &new.device_link_columns, new.sum_rows), (&old.tag_columns, &old.device_link_columns, old.sum_rows), "{name}: tag and link columns, sum rows");
             }
         });
     }
@@ -153,4 +154,37 @@ fn the_built_in_analysis_has_the_definitions_of_the_project_but_none_named_as_a_
     assert_eq!(table.rows.len(), prj.pages.len());
     assert_eq!(an.reports().iter().filter(|r| r.name == "device_list").count(), 1, "the built-in report stays the only one of its name");
     assert_ne!(an.report(&prj, ReportId::new("device_list")).unwrap().headers, table.headers);
+}
+
+#[test]
+fn device_and_cable_rows_lead_to_their_main_function_and_definition_line_and_columns_mark_tags() {
+    let prj = demo_project();
+    let def = ReportDef {
+        root: ReportRoot::Device,
+        columns: vec![ReportColumn { tags: true, device_links: true, ..col("Device", "device.tag", 1.0) }, col("Text", "device.description", 1.0)],
+        ..ReportDef::default()
+    };
+    let t = run(&prj, &def).unwrap();
+    assert_eq!((t.tag_columns.clone(), t.device_link_columns.clone()), (vec![0], vec![0]));
+    for (row, target) in t.rows.iter().zip(&t.targets) {
+        let (page, id) = target.unwrap_or_else(|| panic!("{} has a target", row[0]));
+        let s = prj.pages[page].symbols.iter().find(|s| s.id == id).expect("a symbol");
+        assert_eq!(s.tag, row[0]);
+        let main = |s: &openecraft_core::model::SymbolInst| matches!(prj.symbol(&s.sym).map(|d| d.func), Some(openecraft_core::symbols::Func::Main { .. }));
+        let has_main = prj.pages.iter().flat_map(|p| &p.symbols).any(|x| x.tag == row[0] && main(x));
+        assert_eq!(main(s), has_main, "{}: the main function when there is one", row[0]);
+    }
+    let mut prj = prj;
+    let tag = prj.cables[0].tag.clone();
+    let (id, last) = (prj.new_id(), prj.pages.len() - 1);
+    let mut line = openecraft_core::model::CableDef { id, ..Default::default() };
+    line.set_cable(tag);
+    prj.pages[last].cable_defs.push(line);
+    let cables = run(&prj, &ReportDef { root: ReportRoot::Cable, columns: vec![col("Cable", "cable.tag", 1.0)], ..ReportDef::default() }).unwrap();
+    assert!(!cables.rows.is_empty());
+    for (row, target) in cables.rows.iter().zip(&cables.targets) {
+        let defined = prj.pages.iter().enumerate().find_map(|(i, p)| p.cable_defs.iter().find(|d| d.cable == row[0]).map(|d| (i, d.id)));
+        assert_eq!(*target, defined, "{}", row[0]);
+    }
+    assert!(cables.targets.contains(&Some((last, id))));
 }

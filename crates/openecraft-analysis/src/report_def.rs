@@ -131,6 +131,8 @@ pub fn run(prj: &Project, def: &ReportDef) -> Result<Table, String> {
     for (target, row) in targets.into_iter().zip(cells) {
         t.push(shown.iter().map(|&i| row[i].clone()).collect(), target);
     }
+    t.tag_columns = shown.iter().enumerate().filter(|(_, &i)| def.columns[i].tags).map(|(k, _)| k).collect();
+    t.device_link_columns = shown.iter().enumerate().filter(|(_, &i)| def.columns[i].device_links).map(|(k, _)| k).collect();
     t.sum_rows = usize::from(def.total);
     Ok(t)
 }
@@ -168,8 +170,23 @@ fn objects(prj: &Project, root: ReportRoot) -> Vec<(Object, Option<(usize, u64)>
     match root {
         ReportRoot::Page => prj.pages.iter().enumerate().map(|(i, p)| (Object::Page(p.id), Some((i, 0)))).collect(),
         ReportRoot::Function => prj.pages.iter().enumerate().flat_map(|(i, p)| p.symbols.iter().map(move |s| (Object::Function(s.id), Some((i, s.id))))).collect(),
-        ReportRoot::Device => prj.all_tags().into_iter().map(|t| (Object::Device(t), None)).collect(),
-        ReportRoot::Cable => prj.cables.iter().map(|c| (Object::Cable(c.tag.clone()), None)).collect(),
+        // A device leads to its main function, else to its first symbol; a cable to its first definition line.
+        ReportRoot::Device => prj
+            .all_tags()
+            .into_iter()
+            .map(|t| {
+                let target = openecraft_core::properties::device_symbols(prj, &t).first().map(|(i, s)| (*i, s.id));
+                (Object::Device(t), target)
+            })
+            .collect(),
+        ReportRoot::Cable => prj
+            .cables
+            .iter()
+            .map(|c| {
+                let target = prj.pages.iter().enumerate().find_map(|(i, p)| p.cable_defs.iter().find(|d| d.cable == c.tag).map(|d| (i, d.id)));
+                (Object::Cable(c.tag.clone()), target)
+            })
+            .collect(),
         ReportRoot::Part => prj.parts.iter().map(|p| (Object::Part(p.number.clone()), None)).collect(),
     }
 }
