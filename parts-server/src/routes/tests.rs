@@ -568,7 +568,7 @@ async fn part_numbers_and_successors_are_checked() {
     assert_eq!(put("TEST-1", r#"{"manufacturer": "ACME"}"#).await.0, StatusCode::CREATED);
     // Only the case differs from an existing part.
     let (status, text) = put("test-1", r#"{"manufacturer": "ACME"}"#).await;
-    assert_eq!((status, text.as_str()), (StatusCode::CONFLICT, r#"{"error":"part 'TEST-1' already exists"}"#));
+    assert_eq!((status, text.as_str()), (StatusCode::CONFLICT, r#"{"error":"part 'TEST-1' already exists","code":"name_conflict"}"#));
     assert_eq!(put("TEST-1", r#"{"successor": "NOPE"}"#).await.0, StatusCode::BAD_REQUEST);
     assert_eq!(put("TEST-2", r#"{"manufacturer": "ACME"}"#).await.0, StatusCode::CREATED);
     assert_eq!(put("TEST-1", r#"{"successor": "TEST-2"}"#).await.0, StatusCode::OK);

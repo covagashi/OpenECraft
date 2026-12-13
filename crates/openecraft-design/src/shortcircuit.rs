@@ -264,8 +264,8 @@ fn longest<'a>(cables: &[(&'a Cable, f32)]) -> Option<(&'a Cable, f32)> {
 }
 
 /// The nets from `line` up through pass-through devices (isolating strips with solid
-/// links, the primaries of current transformers, main contacts) within `within`, the
-/// nets of the circuit upstream.
+/// links, the primaries of current transformers, direct energy meters, main contacts)
+/// within `within`, the nets of the circuit upstream.
 fn way_up(prj: &Project, nl: &Netlist, line: &BTreeSet<usize>, within: &BTreeSet<usize>) -> BTreeSet<usize> {
     let mut seen = BTreeSet::new();
     let mut todo: Vec<usize> = line.iter().copied().collect();
@@ -275,10 +275,10 @@ fn way_up(prj: &Project, nl: &Netlist, line: &BTreeSet<usize>, within: &BTreeSet
         }
         for p in &nl.nets[n].pins {
             let s = &prj.pages[p.page].symbols[p.sym];
-            if !crate::sizing::passes_current(prj, s) && crate::sizing::primary_partner(s, p.pin).is_none() {
+            if !crate::sizing::passes_current(prj, s) && crate::sizing::conductor_partner(prj, s, p.pin).is_none() {
                 continue;
             }
-            if let Some(&m) = crate::electrical::partner_pin(s, p.pin).and_then(|j| nl.pin_net.get(&(s.id, j))).filter(|m| within.contains(m)) {
+            if let Some(&m) = crate::sizing::through_partner(prj, s, p.pin).and_then(|j| nl.pin_net.get(&(s.id, j))).filter(|m| within.contains(m)) {
                 todo.push(m);
             }
         }
@@ -771,6 +771,14 @@ pub fn problems(prj: &Project, nl: &Netlist, conns: &[Connection]) -> Vec<Issue>
     let mut out = Vec::new();
     let faults = faults(prj, nl, conns);
     let mut without = 0;
+    // Pairs that do not fit the definition are not followed (`functions::fitting_pairs`).
+    for (pi, page) in prj.pages.iter().enumerate() {
+        for s in &page.symbols {
+            if crate::sizing::unfitting_pairs(prj, s) {
+                out.push(crate::issue!(Severity::Warning, Some((pi, s.id)), "{}: the pairs the current passes through do not fit the connection points of its function definition, the calculations stop there", s.tag));
+            }
+        }
+    }
     for f in &faults {
         match f.breaks() {
             Some(false) => out.push(crate::issue!(Severity::Error, Some(f.target), "{}: breaking capacity {} kA below the short-circuit current {} kA", f.device, format!("{}", f.protection.breaking.unwrap_or(0.0)), ka(f.ik_max))),

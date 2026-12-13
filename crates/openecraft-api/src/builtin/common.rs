@@ -28,7 +28,7 @@ pub fn snake(debug: impl std::fmt::Debug) -> String {
 /// A report of the registry (built-in or of a plugin) by name.
 pub fn report_id(plugins: &Plugins, name: &str) -> Result<ReportId, String> {
     let name = name.trim().to_ascii_lowercase().replace('-', "_");
-    plugins.report(&name).map(|r| ReportId::new(&r.name)).ok_or_else(|| tr_fmt!("Unknown report: {}", name))
+    plugins.report(&name).map(|r| ReportId::new(&r.name)).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown report: {}", name)))
 }
 
 pub fn kind_name(kind: PageKind) -> String {
@@ -48,7 +48,7 @@ pub fn kind_name(kind: PageKind) -> String {
 
 /// A page by its full name (`=A1&EFS/3`) or its number.
 pub fn page_index(prj: &Project, name: &str) -> Result<usize, String> {
-    openecraft_core::structure::find_page(prj, name)?.ok_or_else(|| tr_fmt!("No page named {}", name))
+    openecraft_core::structure::find_page(prj, name)?.ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No page named {}", name)))
 }
 
 /// Section by its full number (`2.3`); empty = the top level (0).
@@ -57,7 +57,7 @@ pub fn section_id(prj: &Project, number: &str) -> Result<u64, String> {
     if number.is_empty() {
         return Ok(0);
     }
-    prj.sections.iter().map(|s| s.id).find(|&id| openecraft_core::sections::full_number(prj, id) == number).ok_or_else(|| tr_fmt!("No section numbered {}", number))
+    prj.sections.iter().map(|s| s.id).find(|&id| openecraft_core::sections::full_number(prj, id) == number).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No section numbered {}", number)))
 }
 
 /// The subproject page `i` is taken out in (it is locked here meanwhile).
@@ -81,15 +81,21 @@ pub fn words(text: &str) -> Vec<&str> {
     text.split(|c: char| c == ',' || c == ';' || c.is_whitespace()).filter(|w| !w.is_empty()).collect()
 }
 
-/// A wire colour of IEC 60757 (`BK`, also two colours such as `GNYE` or `WH/BU`);
-/// empty stays empty (the default).
-pub fn wire_color(v: &str) -> Result<String, String> {
+/// A wire colour of IEC 60757 or of the project (`BK`, `LBU`, also two colours such as
+/// `GNYE` or `WH/BU`); empty stays empty (the default).
+pub fn wire_color(prj: &Project, v: &str) -> Result<String, String> {
+    use openecraft_core::potentials::{normalize_color, Palette, COLORS};
     let v = v.trim();
-    if v.is_empty() || !openecraft_core::potentials::color_parts(v).is_empty() {
-        Ok(v.to_string())
+    let palette = Palette::of(prj);
+    if v.is_empty() || palette.knows(v) {
+        return Ok(v.to_string());
+    }
+    let iec: Vec<&str> = COLORS.iter().map(|c| c.0).collect();
+    let own: Vec<String> = palette.own().iter().filter(|c| !c.code.is_empty()).map(|c| normalize_color(&c.code)).collect();
+    if own.is_empty() {
+        Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown wire colour {} (IEC 60757: {})", v, iec.join(", "))))
     } else {
-        let codes: Vec<&str> = openecraft_core::potentials::COLORS.iter().map(|c| c.0).collect();
-        Err(tr_fmt!("Unknown wire colour {} (IEC 60757: {})", v, codes.join(", ")))
+        Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown wire colour {} (IEC 60757: {}; project: {})", v, iec.join(", "), own.join(", "))))
     }
 }
 
@@ -111,7 +117,7 @@ pub fn check_placeholders(format: &str, known: &[&str]) -> Result<(), String> {
         let name = &rest[start + 1..start + len];
         if !known.contains(&name) {
             let list: Vec<String> = known.iter().map(|k| format!("{{{k}}}")).collect();
-            return Err(tr_fmt!("Unknown placeholder {}: possible are {}", format!("{{{name}}}"), list.join(", ")));
+            return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown placeholder {}: possible are {}", format!("{{{name}}}"), list.join(", "))));
         }
         rest = &rest[start + len + 1..];
     }
@@ -123,9 +129,19 @@ pub fn check_placeholders(format: &str, known: &[&str]) -> Result<(), String> {
 pub fn editable(prj: &Project, name: &str) -> Result<usize, String> {
     let i = unlocked(prj, name)?;
     if !prj.pages[i].is_editable() {
-        return Err(tr_fmt!("Page {} is generated and cannot be edited", name));
+        return Err(crate::coded(crate::ErrorKind::Locked, tr_fmt!("Page {} is generated and cannot be edited", name)));
     }
     Ok(i)
+}
+
+/// A colour written `#RRGGBB` (the `#` may be left out).
+pub fn hex_color(s: &str) -> Result<[u8; 3], String> {
+    let h = s.trim().trim_start_matches('#');
+    let byte = |i: usize| h.get(i..i + 2).and_then(|b| u8::from_str_radix(b, 16).ok());
+    match (h.len(), byte(0), byte(2), byte(4)) {
+        (6, Some(r), Some(g), Some(b)) => Ok([r, g, b]),
+        _ => Err(tr_fmt!("Not a colour (#RRGGBB): {}", s)),
+    }
 }
 
 pub fn xy(q: P) -> Value {
@@ -226,11 +242,12 @@ pub const NO_MAX: f32 = f32::MAX;
 pub const NO_LIMIT: i64 = i64::MAX;
 
 fn range_error(name: &str, min: f64, max: f64, unbounded: bool) -> String {
-    match (unbounded, min == 0.0) {
+    let message = match (unbounded, min == 0.0) {
         (true, true) => tr_fmt!("{} must not be negative", name),
         (true, false) => tr_fmt!("{} must be at least {}", name, min),
         (false, _) => tr_fmt!("{} must be between {} and {}", name, min, max),
-    }
+    };
+    crate::coded(crate::ErrorKind::OutOfRange, message)
 }
 
 /// A number parameter from `min` to `max` ([`NO_MAX`]: no upper bound); a value out
@@ -247,7 +264,7 @@ pub fn num_in(a: &Args, name: &str, min: f32, max: f32) -> Result<Option<f32>, S
 /// The refusal of a number `value` of parameter `name` that is finite as JSON but too large to be kept (an
 /// infinite `f32`).
 pub fn too_large(name: &str, value: Option<&Value>) -> String {
-    tr_fmt!("{}: {} is too large", name, value.map(Value::to_string).unwrap_or_default())
+    crate::coded(crate::ErrorKind::OutOfRange, tr_fmt!("{}: {} is too large", name, value.map(Value::to_string).unwrap_or_default()))
 }
 
 /// An integer parameter from `min` to `max` ([`NO_LIMIT`] or the largest `u32`: no
@@ -260,5 +277,5 @@ pub fn int_in(a: &Args, name: &str, min: i64, max: i64) -> Result<Option<i64>, S
 }
 
 pub fn enclosure_index(prj: &Project, name: &str) -> Result<usize, String> {
-    prj.layout.enclosures.iter().position(|e| e.name == name).ok_or_else(|| tr_fmt!("No enclosure named {}", name))
+    prj.layout.enclosures.iter().position(|e| e.name == name).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No enclosure named {}", name)))
 }

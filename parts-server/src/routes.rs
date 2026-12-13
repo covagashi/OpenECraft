@@ -17,6 +17,7 @@ use openecraft_auth::admin::{self, DirectoryEntry, DirectoryTestRequest};
 use openecraft_auth::cloudflare::Verifier;
 use openecraft_auth::{AccessConfig, AccessFile, ClientIp, Directory, SignInError, Throttle, TrustedProxies};
 use openecraft_parts::access::{groups_of, with_groups, Access, Grant, Group, Policy, Right, Settings, Subject, SERVER};
+use openecraft_parts::api::error_codes;
 use openecraft_parts::api::{
     bearer_token, token_matches, Accessories, ApiError, BundledCatalog, DashboardSettings, DirectoryTest, ExportInfo, ImportResult, Installed, Login, PartList,
     PartQuery, PartsExport, Registration, ServerInfo, Session, UserEntry, UserUpdate, API_PREFIX, SERVER_VERSION_HEADER, Compact, Compacted, HistoryRetention,
@@ -118,31 +119,49 @@ pub fn default_access() -> openecraft_auth::AccessConfig<PartsRight> {
     openecraft_auth::AccessConfig { policy: Policy { anonymous: Role::Reader.name().into(), ..Default::default() }, ..Default::default() }
 }
 
-pub struct AppError(pub StatusCode, pub String);
+/// An error answer: status, message and the kind of the error where the status does not tell it (`code` of
+/// [`ApiError`]).
+pub struct AppError {
+    pub status: StatusCode,
+    pub message: String,
+    code: Option<&'static str>,
+}
+
+impl AppError {
+    pub fn new(status: StatusCode, message: String) -> AppError {
+        AppError { status, message, code: None }
+    }
+
+    /// The error of the kind `code` (`openecraft_parts::api::error_codes`).
+    fn code(mut self, code: &'static str) -> AppError {
+        self.code = Some(code);
+        self
+    }
+}
 
 impl IntoResponse for AppError {
     fn into_response(self) -> Response {
-        (self.0, Json(ApiError { error: self.1 })).into_response()
+        (self.status, Json(ApiError { error: self.message, code: self.code.map(String::from) })).into_response()
     }
 }
 
 impl From<std::io::Error> for AppError {
     fn from(e: std::io::Error) -> Self {
         log::error!("storage error: {e}");
-        AppError(StatusCode::INTERNAL_SERVER_ERROR, format!("storage error: {e}"))
+        AppError::new(StatusCode::INTERNAL_SERVER_ERROR, format!("storage error: {e}"))
     }
 }
 
 fn bad(msg: impl Into<String>) -> AppError {
-    AppError(StatusCode::BAD_REQUEST, msg.into())
+    AppError::new(StatusCode::BAD_REQUEST, msg.into())
 }
 
 fn not_found(msg: impl Into<String>) -> AppError {
-    AppError(StatusCode::NOT_FOUND, msg.into())
+    AppError::new(StatusCode::NOT_FOUND, msg.into())
 }
 
 fn forbidden(msg: impl Into<String>) -> AppError {
-    AppError(StatusCode::FORBIDDEN, msg.into())
+    AppError::new(StatusCode::FORBIDDEN, msg.into())
 }
 
 type Result<T> = std::result::Result<T, AppError>;
@@ -285,7 +304,7 @@ fn access_of(config: &AccessConfig<PartsRight>, user: &User) -> Access<PartsRigh
 }
 
 fn wrong_token() -> AppError {
-    AppError(StatusCode::UNAUTHORIZED, "missing or wrong access token".into())
+    AppError::new(StatusCode::UNAUTHORIZED, "missing or wrong access token".into())
 }
 
 /// True if anybody can change the database.
@@ -347,7 +366,7 @@ fn reader(state: &AppState, headers: &HeaderMap) -> Result<()> {
     if c.access.allows(SERVER, PartsRight::Read) {
         Ok(())
     } else if c.user.is_none() {
-        Err(AppError(StatusCode::UNAUTHORIZED, "sign in to read the parts".into()))
+        Err(AppError::new(StatusCode::UNAUTHORIZED, "sign in to read the parts".into()))
     } else {
         Err(forbidden("you may not read the parts"))
     }
@@ -461,7 +480,7 @@ fn check_catalog(store: &Store, user: &User, access: &Access<PartsRight>, part: 
 fn check_new_number(store: &Store, number: &str) -> Result<()> {
     if store.get(number)?.is_none() {
         if let Some(other) = store.other_case(number)? {
-            return Err(AppError(StatusCode::CONFLICT, format!("part '{other}' already exists")));
+            return Err(AppError::new(StatusCode::CONFLICT, format!("part '{other}' already exists")).code(error_codes::NAME_CONFLICT));
         }
     }
     Ok(())
@@ -499,7 +518,7 @@ async fn put_part(
     // `If-None-Match: *`: only a new part (the web page's *New part*).
     let only_new = headers.get(header::IF_NONE_MATCH).is_some_and(|v| v.as_bytes() == b"*");
     if only_new && old.is_some() {
-        return Err(AppError(StatusCode::CONFLICT, format!("part '{number}' already exists")));
+        return Err(AppError::new(StatusCode::CONFLICT, format!("part '{number}' already exists")).code(error_codes::NAME_CONFLICT));
     }
     check_catalog(&store, &user, &access, &part, old.as_ref())?;
     need_on(&user, &access, PartsRight::EditParts, &part.manufacturer, &part.catalog)?;
@@ -682,7 +701,7 @@ async fn export_json(State(state): State<AppState>, headers: HeaderMap, Query(mu
     query.brief = false;
     let store = store(&state);
     let export = PartsExport { export: export_info(&store), parts: store.list(&query)?.1 };
-    let json = serde_json::to_vec(&export).map_err(|e| AppError(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+    let json = serde_json::to_vec(&export).map_err(|e| AppError::new(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
     Ok((export_headers("application/json", "parts.json"), json))
 }
 
@@ -696,7 +715,7 @@ const COMPACT_ATTEMPTS: usize = 3;
 async fn compact(State(state): State<AppState>, headers: HeaderMap, body: axum::body::Bytes) -> Result<Json<Compacted>> {
     let (admin, _) = with_right(&state, &headers, PartsRight::Administer, SERVER)?;
     let request: Compact = if body.iter().all(u8::is_ascii_whitespace) { Compact::default() } else { serde_json::from_slice(&body).map_err(|e| bad(e.to_string()))? };
-    let running = Compacting::start(&state.compacting).ok_or_else(|| AppError(StatusCode::CONFLICT, "a compaction is already running".into()))?;
+    let running = Compacting::start(&state.compacting).ok_or_else(|| AppError::new(StatusCode::CONFLICT, "a compaction is already running".into()))?;
     let copy = state.clone();
     let result = tokio::task::spawn_blocking(move || -> std::io::Result<Compacted> {
         let _running = running;
@@ -733,7 +752,7 @@ async fn compact(State(state): State<AppState>, headers: HeaderMap, body: axum::
         Ok(result)
     })
     .await
-    .map_err(|e| AppError(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))??;
+    .map_err(|e| AppError::new(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))??;
     log::info!(
         "history trimmed (keep {}, max. {} days): {} entries and {} files removed, {} MB -> {} MB ({})",
         result.retention.keep,
@@ -772,7 +791,7 @@ async fn backup(State(state): State<AppState>, headers: HeaderMap) -> Result<Res
         store.backup(&export_info(&store)).map(|data| (store.revision, data))
     })
     .await
-    .map_err(|e| AppError(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))??;
+    .map_err(|e| AppError::new(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))??;
     log::info!("database backup of revision {revision} downloaded ({})", admin.name);
     Ok((export_headers("application/vnd.sqlite3", &format!("parts-db-backup-r{revision}.sqlite")), data).into_response())
 }
@@ -838,7 +857,7 @@ async fn delete_catalog(State(state): State<AppState>, headers: HeaderMap, Path(
     let old = store.catalog(&id)?.ok_or_else(|| not_found(format!("catalog '{id}' not found")))?;
     need_on(&user, &access, PartsRight::EditCatalogs, &old.manufacturer, &old.id)?;
     if old.parts > 0 {
-        return Err(AppError(StatusCode::CONFLICT, format!("catalog '{id}' still has {} parts", old.parts)));
+        return Err(AppError::new(StatusCode::CONFLICT, format!("catalog '{id}' still has {} parts", old.parts)));
     }
     store.delete_catalog(&old.id)?;
     log::info!("deleted catalog {id} ({})", user.name);
@@ -884,7 +903,7 @@ async fn put_catalog_logo(State(state): State<AppState>, headers: HeaderMap, Pat
         return Err(bad("the file is empty"));
     }
     if body.len() > MAX_LOGO_SIZE {
-        return Err(AppError(StatusCode::PAYLOAD_TOO_LARGE, format!("a logo has at most {} kB", MAX_LOGO_SIZE / 1024)));
+        return Err(AppError::new(StatusCode::PAYLOAD_TOO_LARGE, format!("a logo has at most {} kB", MAX_LOGO_SIZE / 1024)));
     }
     if logo_type(name, &body).is_none() {
         return Err(bad("a logo is a PNG, JPEG, GIF, WebP or SVG image"));
@@ -932,11 +951,11 @@ async fn set_catalog_grants(State(state): State<AppState>, headers: HeaderMap, P
 /// first sign-in.
 async fn login(State(state): State<AppState>, ClientIp(client): ClientIp, Json(login): Json<Login>) -> Result<Json<Session>> {
     if let Some(wait) = throttle(&state).wait(&login.name, client, Instant::now()) {
-        return Err(AppError(StatusCode::TOO_MANY_REQUESTS, format!("too many failed sign-ins, try again in {wait} s")));
+        return Err(AppError::new(StatusCode::TOO_MANY_REQUESTS, format!("too many failed sign-ins, try again in {wait} s")));
     }
     let refused = || {
         throttle(&state).failed(&login.name, client, Instant::now());
-        AppError(StatusCode::UNAUTHORIZED, "wrong user name or password".into())
+        AppError::new(StatusCode::UNAUTHORIZED, "wrong user name or password".into())
     };
     let local = store(&state).account(login.name.trim()).filter(|a| a.user.provider.is_empty() && login.provider.trim().is_empty()).cloned();
     let directories = !access_file(&state).config.directories.is_empty();
@@ -956,7 +975,7 @@ async fn login(State(state): State<AppState>, ClientIp(client): ClientIp, Json(l
             let directories = access_file(&state).config.directories.clone();
             let identity = match openecraft_auth::sign_in(&directories, &login.provider, &login.name, &login.password).await {
                 Ok(identity) => identity,
-                Err(SignInError::Unavailable(e)) => return Err(AppError(StatusCode::SERVICE_UNAVAILABLE, e)),
+                Err(SignInError::Unavailable(e)) => return Err(AppError::new(StatusCode::SERVICE_UNAVAILABLE, e)),
                 Err(_) => {
                     log::warn!("failed login of '{}'", login.name);
                     return Err(refused());
@@ -964,7 +983,7 @@ async fn login(State(state): State<AppState>, ClientIp(client): ClientIp, Json(l
             };
             let mut account = match store(&state).account(&identity.name).cloned() {
                 Some(a) if a.user.provider.eq_ignore_ascii_case(&identity.provider) => a,
-                Some(_) => return Err(AppError(StatusCode::CONFLICT, format!("the name '{}' belongs to another account", identity.name))),
+                Some(_) => return Err(AppError::new(StatusCode::CONFLICT, format!("the name '{}' belongs to another account", identity.name)).code(error_codes::NAME_CONFLICT)),
                 None => Account { user: User { name: identity.name.clone(), provider: identity.provider.clone(), ..Default::default() }, ..Default::default() },
             };
             account.user.groups = identity.groups;
@@ -1035,10 +1054,10 @@ async fn register(State(state): State<AppState>, ClientIp(client): ClientIp, Jso
     openecraft_auth::check_password(&login.password).map_err(bad)?;
     let throttle = || state.registrations.lock().unwrap_or_else(|e| e.into_inner());
     if let Some(wait) = throttle().wait(REGISTRATIONS, client, Instant::now()) {
-        return Err(AppError(StatusCode::TOO_MANY_REQUESTS, format!("too many registrations, try again in {wait} s")));
+        return Err(AppError::new(StatusCode::TOO_MANY_REQUESTS, format!("too many registrations, try again in {wait} s")));
     }
     throttle().failed(REGISTRATIONS, client, Instant::now());
-    let taken = || AppError(StatusCode::CONFLICT, format!("the name '{name}' is taken"));
+    let taken = || AppError::new(StatusCode::CONFLICT, format!("the name '{name}' is taken")).code(error_codes::NAME_CONFLICT);
     let identity = openecraft_parts::access::Identity { name: name.clone(), ..Default::default() };
     let promised = {
         let file = access_file(&state);
@@ -1053,8 +1072,8 @@ async fn register(State(state): State<AppState>, ClientIp(client): ClientIp, Jso
     let password = login.password.clone();
     let hash = tokio::task::spawn_blocking(move || hash_password(&password))
         .await
-        .map_err(|e| AppError(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?
-        .map_err(|e| AppError(StatusCode::INTERNAL_SERVER_ERROR, e))?;
+        .map_err(|e| AppError::new(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?
+        .map_err(|e| AppError::new(StatusCode::INTERNAL_SERVER_ERROR, e))?;
     let pending = access_file(&state).config.registration_approval;
     let mut account = Account { user: User { name: name.clone(), role: Role::Reader, pending, ..Default::default() }, password: hash, ..Default::default() };
     let token = if pending { String::new() } else { account.start_session() };
@@ -1102,13 +1121,13 @@ fn registration_settings(state: &AppState) -> Registration {
 async fn set_registration(State(state): State<AppState>, headers: HeaderMap, Json(r): Json<Registration>) -> Result<Json<Registration>> {
     let (admin, _) = with_right(&state, &headers, PartsRight::Administer, SERVER)?;
     if state.registration.is_some_and(|fixed| fixed != r.enabled) {
-        return Err(AppError(StatusCode::CONFLICT, "the registration is set by the start options of the server (--registration)".into()));
+        return Err(AppError::new(StatusCode::CONFLICT, "the registration is set by the start options of the server (--registration)".into()));
     }
     {
         let mut file = access_file(&state);
         // Fixed by the start options: the stored switch stays as it was.
         let open = if state.registration.is_some() { file.config.registration } else { r.enabled };
-        file.set_registration(open, r.approval).map_err(|e| AppError(StatusCode::INTERNAL_SERVER_ERROR, e))?;
+        file.set_registration(open, r.approval).map_err(|e| AppError::new(StatusCode::INTERNAL_SERVER_ERROR, e))?;
     }
     log::info!("registration {}, {} approval ({})", if r.enabled { "open" } else { "closed" }, if r.approval { "with" } else { "without" }, admin.name);
     Ok(Json(registration_settings(&state)))
@@ -1216,11 +1235,11 @@ async fn put_user(State(state): State<AppState>, headers: HeaderMap, Path(name):
     let mut after: Vec<User> = user_list(&store).into_iter().filter(|u| !u.name.eq_ignore_ascii_case(&name)).collect();
     after.push(account.user.clone());
     if loses_admin(&state, &store, &policy, &defined, &after) {
-        return Err(AppError(StatusCode::CONFLICT, "the last administrator cannot be demoted".into()));
+        return Err(AppError::new(StatusCode::CONFLICT, "the last administrator cannot be demoted".into()));
     }
     if !update.password.is_empty() {
         openecraft_auth::check_password(&update.password).map_err(bad)?;
-        account.password = hash_password(&update.password).map_err(|e| AppError(StatusCode::INTERNAL_SERVER_ERROR, e))?;
+        account.password = hash_password(&update.password).map_err(|e| AppError::new(StatusCode::INTERNAL_SERVER_ERROR, e))?;
         account.sessions.clear();
     }
     let user = account.user.clone();
@@ -1242,7 +1261,7 @@ async fn delete_user(State(state): State<AppState>, headers: HeaderMap, Path(nam
         (file.config.policy.clone(), file.config.groups.clone())
     };
     if loses_admin(&state, &store, &policy, &defined, &after) {
-        return Err(AppError(StatusCode::CONFLICT, "the last administrator cannot be deleted".into()));
+        return Err(AppError::new(StatusCode::CONFLICT, "the last administrator cannot be deleted".into()));
     }
     store.delete_account(&account.user.name)?;
     // A new user of the name does not inherit the memberships.
@@ -1268,7 +1287,7 @@ async fn end_sessions(State(state): State<AppState>, headers: HeaderMap, Path(na
 /// The catalogs shipped with the server and the version of each on the server.
 async fn bundled_catalogs(State(state): State<AppState>, headers: HeaderMap) -> Result<Json<Vec<BundledCatalog>>> {
     with_right(&state, &headers, PartsRight::Administer, SERVER)?;
-    let bundles = bundled::all().map_err(|e| AppError(StatusCode::INTERNAL_SERVER_ERROR, e))?;
+    let bundles = bundled::all().map_err(|e| AppError::new(StatusCode::INTERNAL_SERVER_ERROR, e))?;
     let store = store(&state);
     let mut list = Vec::new();
     for b in bundles {
@@ -1286,7 +1305,7 @@ async fn install_bundled(State(state): State<AppState>, headers: HeaderMap, Path
     if !bundled::ids().iter().any(|i| i.eq_ignore_ascii_case(id.trim())) {
         return Err(not_found(format!("no bundled catalog '{id}'")));
     }
-    let bundle = bundled::load(id.trim()).map_err(|e| AppError(StatusCode::INTERNAL_SERVER_ERROR, e))?;
+    let bundle = bundled::load(id.trim()).map_err(|e| AppError::new(StatusCode::INTERNAL_SERVER_ERROR, e))?;
     let name = bundle.catalog.name.clone();
     let result = store(&state).install(bundle)?;
     log::info!("installed catalog {name}: {} parts added, {} updated, {} kept ({})", result.added, result.updated, result.kept.len(), admin.name);
@@ -1303,7 +1322,7 @@ async fn save_access(State(state): State<AppState>, headers: HeaderMap, Json(pol
     {
         let store = store(&state);
         if loses_admin(&state, &store, &policy, &defined_groups(&state), &user_list(&store)) {
-            return Err(AppError(StatusCode::CONFLICT, "the access settings would leave nobody who manages users".into()));
+            return Err(AppError::new(StatusCode::CONFLICT, "the access settings would leave nobody who manages users".into()));
         }
     }
     let mut file = access_file(&state);
@@ -1323,7 +1342,7 @@ fn save_groups(state: &AppState, defined: Vec<Group>) -> Result<()> {
         let store = store(state);
         let policy = access_file(state).config.policy.clone();
         if loses_admin(state, &store, &policy, &defined, &user_list(&store)) {
-            return Err(AppError(StatusCode::CONFLICT, "the groups would leave nobody who manages users".into()));
+            return Err(AppError::new(StatusCode::CONFLICT, "the groups would leave nobody who manages users".into()));
         }
     }
     access_file(state).set_groups(defined).map_err(bad)
@@ -1365,7 +1384,7 @@ async fn delete_group(State(state): State<AppState>, headers: HeaderMap, Path(na
     {
         let store = store(&state);
         if loses_admin(&state, &store, &policy, &defined, &user_list(&store)) {
-            return Err(AppError(StatusCode::CONFLICT, "the groups would leave nobody who manages users".into()));
+            return Err(AppError::new(StatusCode::CONFLICT, "the groups would leave nobody who manages users".into()));
         }
     }
     let mut file = access_file(&state);
@@ -1439,10 +1458,10 @@ async fn dashboard_settings(State(state): State<AppState>, headers: HeaderMap) -
 async fn set_dashboard_settings(State(state): State<AppState>, headers: HeaderMap, Json(s): Json<DashboardSettings>) -> Result<Json<DashboardSettings>> {
     let (admin, _) = with_right(&state, &headers, PartsRight::Administer, SERVER)?;
     if state.dashboard.is_some_and(|fixed| fixed != s.enabled) {
-        return Err(AppError(StatusCode::CONFLICT, "the dashboard is set by the start options of the server (--dashboard)".into()));
+        return Err(AppError::new(StatusCode::CONFLICT, "the dashboard is set by the start options of the server (--dashboard)".into()));
     }
     if state.dashboard.is_none() {
-        access_file(&state).set_dashboard(s.enabled).map_err(|e| AppError(StatusCode::INTERNAL_SERVER_ERROR, e))?;
+        access_file(&state).set_dashboard(s.enabled).map_err(|e| AppError::new(StatusCode::INTERNAL_SERVER_ERROR, e))?;
     }
     log::info!("dashboard {} ({})", if s.enabled { "shown" } else { "hidden" }, admin.name);
     Ok(Json(dashboard_state(&state)))

@@ -19,7 +19,10 @@ le sectionnement avant et après les transformateurs d'un comptage) ne fait que
 sectionner : il ne protège rien, n'a pas de sélectivité propre et le courant le
 traverse ; la charge d'un câble est le courant assigné de l'article qui assure la
 fonction à son extrémité (la commande motorisée d'un disjoncteur, non le
-disjoncteur). Le courant traverse le primaire des transformateurs de courant. Le côté
+disjoncteur). Le courant traverse le primaire des transformateurs de courant ; il
+traverse les appareils de mesure et les fonctions génériques par les paires de
+points de connexion que leur définition de fonction indique (*Courant traversant*,
+`1:2 3:4 5:6 N:N'`) ; un compteur sur transformateurs n'en indique aucune. Le côté
 réseau d'un appareil est celui tourné vers l'alimentation : les repères impairs
 (1, 3, 5), les pairs (2, 4, 6) d'un appareil alimenté par ceux-ci, comme un
 interrupteur-sectionneur à fusibles monté à l'envers. Un
@@ -39,7 +42,8 @@ jeu de barres vers un disjoncteur – est protégé contre les surcharges par ce
   uk, pertes en charge, facteur de correction KT) et le réseau amont (S''kQ) ; les
   câbles de l'alimentation jusqu'à chaque appareil de protection, puis jusqu'à
   l'extrémité de son circuit (à travers les interrupteurs-sectionneurs à fusibles et le
-  primaire des transformateurs de courant) ; les moteurs asynchrones sur le réseau ajoutent
+  primaire des transformateurs de courant et les compteurs d'énergie
+  directs) ; les moteurs asynchrones sur le réseau ajoutent
   ILR / IrM = 5 (ou `Locked rotor current`) lorsqu'ils dépassent 1 % du courant de
   l'alimentation. Les appareils de protection du réseau avec leurs bandes
   temps-courant (IEC 60898-1 B / C / D / K / Z, protection moteur classe 10, fusibles
@@ -120,8 +124,12 @@ jeu de barres vers un disjoncteur – est protégé contre les surcharges par ce
   appareil est trop élevé, la commande `temperature_rise` donne les facteurs ;
 - *Bilan de puissance* : moteurs, variateurs, chauffages, alimentations et
   transformateurs du réseau avec puissance active / apparente et courant (`Power`,
-  `Current`, `Power factor`, `Efficiency`), la charge de chaque appareil de
-  protection, la demande avec le facteur de diversité assigné de l'IEC 61439-1
+  `Current`, `Power factor`, `Efficiency` ; une alimentation dont la puissance est
+  donnée en VA comme puissance apparente), la charge (sa phase la plus chargée,
+  chaque phase avec le facteur de diversité de ses propres charges ; une charge
+  entre deux phases compte sur les deux, à la tension entre phases, aussi dans les
+  courants de phase et le déséquilibre) de chaque appareil de protection, la
+  demande avec le facteur de diversité assigné de l'IEC 61439-1
   (tableau 101) ou un facteur fixé, les courants de phase et le déséquilibre, et le
   bilan de charge de chaque alimentation 24 V (`Coil power`, `Current consumption`) ;
   rapports *Bilan de puissance*, *Bilan de charge des alimentations* ;

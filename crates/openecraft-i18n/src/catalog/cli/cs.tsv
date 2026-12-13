@@ -1,6 +1,7 @@
 # English<TAB>Čeština – the command line and MCP server (texts without a line are shown in English). Sorted by the English text: cargo run -p openecraft-i18n --example tidy
 (MCP server only)	(jen server MCP)
 A merge, rebase or cherry-pick is under way: abort it first (git merge --abort, git rebase --abort or git cherry-pick --abort), then run resolve_client_clash	Probíhá sloučení, rebase nebo cherry-pick: nejprve jej přerušte (git merge --abort, git rebase --abort nebo git cherry-pick --abort), pak spusťte resolve_client_clash
+A name in use: refuse (default, nothing is imported) or rename (the next free name, Name (2))	Použitý název: refuse (výchozí, nic se neimportuje) nebo rename (další volný název, Název (2))
 A name is given to the copy of one project only	Název se dává pouze kopii jediného projektu
 A save of the project was stopped: the next open finishes it, check the files after that	Uložení projektu bylo přerušeno: příští otevření ho dokončí, soubory zkontrolujte potom
 A squash merge, a revert or files not merged yet are under way: undo it first (git reset --merge, or git revert --abort), then run resolve_client_clash	Probíhá sloučení squash, revert nebo jsou soubory ještě nesloučené: nejprve to vraťte (git reset --merge nebo git revert --abort), pak spusťte resolve_client_clash
@@ -8,8 +9,8 @@ A template needs a name	Šablona potřebuje název
 Access token for changes	Přístupový token pro změny
 Access token of a Vault session or an Autodesk account instead of user and password	Přístupový token relace Vault nebo účtu Autodesk místo uživatele a hesla
 Address of the Vault server, e.g. https://vault.example.com	Adresa serveru Vault, např. https://vault.example.com
-Adds an image (e.g. the company logo) to a title block of the project; without a file it shows the project logo	Přidá obrázek (např. logo firmy) do rohového razítka projektu; bez souboru zobrazí logo projektu
 Adds the definitions and schemes of a property library file to the project	Přidá do projektu definice a schémata ze souboru knihovny vlastností
+Adds the workspaces of another workspace file to a workspace file (created if missing)	Přidá pracovní prostory z jiného souboru pracovních prostorů do souboru pracovních prostorů (vytvoří ho, pokud chybí)
 Agree that a project of an older file format is written over in the current one; the original is kept beside it	Souhlas s přepsáním projektu ve starším formátu souboru na aktuální; originál zůstane zachován vedle
 Agree to write over a project of an older file format at path; the original is kept beside it	Souhlas s přepsáním projektu ve starším formátu souboru v path; originál zůstane zachován vedle
 All project files of a folder	Všechny projektové soubory složky
@@ -22,10 +23,10 @@ Applies a CSV exported with table_get (and changed in a spreadsheet): the change
 Applies a structure template: the aspects of the pages, its identifiers and the codes of its page aspects (document kinds)	Použije šablonu struktury: aspekty stránek, její identifikátory a kódy jejích aspektů stránek (druhy dokumentů)
 Approves a user who registered on the parts server, so that they can sign in (administrators only)	Schválí uživatele registrovaného na serveru artiklů, aby se mohl přihlásit (jen správci)
 Archive file (.oecz)	Soubor archivu (.oecz)
-Assigns a part to a device (from the project, the built-in catalog or the parts server)	Přiřadí artikl k přístroji (z projektu, vestavěného katalogu nebo serveru artiklů)
 Author of comments without one (default: the user name)	Autor komentářů bez autora (výchozí: uživatelské jméno)
 AutomationML file	Soubor AutomationML
 Before a merge of a project folder or split project in git, after git fetch or after a pull that stopped on the client file and was aborted: when the other side took the client number of this working copy too (two copies that took it before either pushed), this copy takes a new number and renumbers its objects that were not pushed (that the merge base with the revision given does not have: objects pushed only to another branch are renumbered too), with every reference to them; commit the changed files, then merge (git pull --no-rebase: a rebase replays the commits from before the renumbering)	Před sloučením složky projektu nebo děleného projektu v gitu, po git fetch nebo po pull, který se zastavil na souboru klienta a byl přerušen: pokud druhá strana vzala také číslo klienta této pracovní kopie (dvě kopie, které je vzaly dřív, než některá odeslala), tato kopie vezme nové číslo a přečísluje své neodeslané objekty (které báze sloučení s danou revizí nemá: objekty odeslané jen do jiné větve se přečíslují také) se všemi odkazy na ně; proveďte commit změněných souborů, pak slučte (git pull --no-rebase: rebase přehraje commity z doby před přečíslováním)
+Built-in workspace: schematic, panel, wiring, mounting, review, preplanning, simulation or lighting	Vestavěný pracovní prostor: schematic, panel, wiring, mounting, review, preplanning, simulation nebo lighting
 CSV content instead of a file	Obsah CSV místo souboru
 CSV file	Soubor CSV
 CSV or Excel file	Soubor CSV nebo Excel
@@ -34,7 +35,6 @@ CSV, JSON, BMEcat, EPLAN XML or EDZ file	Soubor CSV, JSON, BMEcat, EPLAN XML neb
 CSV, JSON, BMEcat, EPLAN XML, EDZ or ZIP file	Soubor CSV, JSON, BMEcat, EPLAN XML, EDZ nebo ZIP
 Cannot run git: {}	Nelze spustit git: {}
 Catalog data; without id it is derived from the name	Data katalogu; bez ID se odvodí z názvu
-Changes project properties	Změní vlastnosti projektu
 Changes project properties in many project files at once (fields name, description, company, creator, date, revision or project properties)	Změní vlastnosti projektu v mnoha projektových souborech najednou (pole name, description, company, creator, date, revision nebo vlastnosti projektu)
 Changes the number of a part on the parts server	Změní číslo artiklu na serveru artiklů
 Check scheme file (JSON)	Soubor schématu kontroly (JSON)
@@ -49,6 +49,7 @@ Connector export instead: erp, pdm, plm, ecad, mcad, procurement, wiring_machine
 Connects to Autodesk Vault (Vault Data API, Vault Professional 2025.2 or newer): signs in with a Vault account or uses an access token, and shows the connection	Připojí se k Autodesk Vault (Vault Data API, Vault Professional 2025.2 nebo novější): přihlásí se účtem Vault nebo použije přístupový token a zobrazí připojení
 Convert the archive with convert_project first	Nejprve převeďte archiv pomocí convert_project
 Converts a project to the current file format, or to another way of storing it: project file, split project (a folder for version control) or archive	Převede projekt do aktuálního formátu souboru nebo do jiné formy uložení: soubor projektu, rozdělený projekt (složka pro správu verzí) nebo archiv
+Copies a workspace of a workspace file under a new name	Zkopíruje pracovní prostor ze souboru pracovních prostorů pod novým názvem
 Copies pages of another project file into this project with new ids, drawn in this project's standard: symbols, parts, plot frames, title blocks, report schemes and layers of the same name stay this project's; only those it lacks are copied. Pages of the panel layout and of buildings chosen by structure are skipped	Zkopíruje stránky jiného souboru projektu do tohoto projektu s novými ID, vykreslené podle normy tohoto projektu: symboly, díly, rámečky výkresu, popisová pole, schémata výkazů a hladiny stejného názvu zůstávají tohoto projektu; kopírují se jen ty, které mu chybějí. Stránky rozvržení rozváděče a budov vybrané podle struktury se přeskočí
 Copies projects into a folder, the whole project or a part of it (scope); without files the open project is copied	Zkopíruje projekty do složky, celý projekt nebo jeho část (scope); bez files se zkopíruje otevřený projekt
 Creates a new project (optionally the demo project) and saves it if a path is given	Vytvoří nový projekt (volitelně ukázkový projekt) a uloží jej, je-li zadána cesta
@@ -57,10 +58,9 @@ Creates or changes a report block (report pages generated together, e.g. one ter
 Creates or changes a user of the parts server (administrators only)	Vytvoří nebo změní uživatele serveru artiklů (pouze správci)
 Creates or replaces a part on the parts server (same JSON as parts_get; missing fields are empty)	Vytvoří nebo nahradí artikl na serveru artiklů (stejný JSON jako parts_get; chybějící pole jsou prázdná)
 Creates or replaces a report scheme	Vytvoří nebo nahradí schéma výkazu
-Creator	Autor
 DWG file	Soubor DWG
 DXF file	Soubor DXF
-Datasheet, Image, Manual, Certificate, Drawing, Model3d, Macro or Other (default: by file name)	Datasheet, Image, Manual, Certificate, Drawing, Model3d, Macro nebo Other (výchozí: podle názvu souboru)
+Datasheet, Image, Manual, Certificate, Drawing, Model3d, Photometry, Macro or Other (default: by file name)	Datasheet, Image, Manual, Certificate, Drawing, Model3d, Photometry, Macro nebo Other (výchozí: podle názvu souboru)
 Date for the exchange log	Datum pro protokol výměny
 Date of the project	Datum projektu
 Defines, changes or deletes a role of the parts server (administrators only)	Definuje, změní nebo odstraní roli serveru artiklů (pouze správci)
@@ -70,6 +70,8 @@ Deletes a part from the parts server	Odstraní artikl ze serveru artiklů
 Deletes a template of the user from the templates folder (a bundled one of the same name comes back)	Odstraní šablonu uživatele ze složky šablon (dodávaná šablona stejného názvu se vrátí)
 Deletes a user of the parts server (administrators only)	Odstraní uživatele serveru artiklů (pouze správci)
 Descending order	Sestupné pořadí
+Description (default: the one the workspace has)	Popis (výchozí: popis pracovního prostoru)
+Description of the copy (default: the one of the workspace)	Popis kopie (výchozí: popis pracovního prostoru)
 Discard unsaved changes of the open project	Zahodit neuložené změny otevřeného projektu
 Downloads a file of a part from the parts server	Stáhne soubor artiklu ze serveru artiklů
 Downloads a file version from the vault	Stáhne verzi souboru z trezoru
@@ -101,7 +103,7 @@ Folder id (default root)	ID složky (výchozí root)
 Folder the copies go into	Složka, do které jdou kopie
 Folder with project files	Složka s projektovými soubory
 Folder with project files (instead of a database; default: the current folder)	Složka s projektovými soubory (místo databáze; výchozí: aktuální složka)
-Form: title, columns, rows, filters [{column, op, value}], sort [{column, descending}], group, blank_repeats, widths, text_size, graphic (terminal and cable diagrams as drawings), totals [columns], shade_rows, align {column: Left, Center or Right}	Formulář: title, columns, rows, filters [{column, op, value}], sort [{column, descending}], group, blank_repeats, widths, text_size, graphic (schémata svorek a kabelů jako výkresy), totals [columns], shade_rows, align {column: Left, Center or Right}
+Form: title, columns, rows, filters [{column, op, value}], sort [{column, descending}], group, blank_repeats, widths, text_size, graphic (terminal and cable diagrams as drawings), totals [columns], hide_sums, shade_rows, align {column: Left, Center or Right}	Formulář: title, columns, rows, filters [{column, op, value}], sort [{column, descending}], group, blank_repeats, widths, text_size, graphic (schémata svorek a kabelů jako výkresy), totals [columns], hide_sums, shade_rows, align {column: Left, Center or Right}
 Function (=) of the generated pages	Funkce (=) vytvořených stránek
 Further parameters of the export as name=value, separated by commas	Další parametry exportu jako název=hodnota, oddělené čárkami
 GSDML or ESI file	Soubor GSDML nebo ESI
@@ -112,9 +114,11 @@ Give a device tag	Zadejte označení přístroje
 Give either template or path	Zadejte buď template, nebo path
 Give the folder the copies go into	Zadejte složku, do které jdou kopie
 Give the project (path) or its files (files)	Zadejte projekt (path) nebo jeho soubory (files)
+Gives a part of the project the light distribution of its manufacturer from an EULUMDAT (.ldt) or IES (.ies) file; the lighting calculation uses it for every luminaire with this part	Přiřadí artiklu projektu rozložení svítivosti jeho výrobce ze souboru EULUMDAT (.ldt) nebo IES (.ies); výpočet osvětlení ho použije pro každé svítidlo s tímto artiklem
 Gives a user or group a role on a manufacturer (scope) of the parts server, with deny takes its rights away, with revoke removes grants (administrators only)	Přidělí uživateli nebo skupině roli pro výrobce (rozsah) na serveru artiklů, s deny odebere její práva, s revoke odebere přidělení (pouze správci)
+Gives the plot the year of weather of a weather file (EPW) for the daylight of the rooms over a year (calculate_daylight_year); gives the daylight of the plot as set_weather does	Přiřadí pozemku meteorologický rok ze souboru počasí (EPW) pro denní světlo místností za rok (calculate_daylight_year); vrátí denní světlo pozemku jako set_weather
 Groups to generate, wildcards allowed (-X*, -W1); empty: all	Skupiny k vytvoření, zástupné znaky povoleny (-X*, -W1); prázdné: všechny
-Height in mm; the image keeps its aspect ratio inside	Výška v mm; obrázek si v ní zachová poměr stran
+Hands a workspace of a workspace file to the editor of this computer, which opens it at its next start and keeps it as a saved workspace	Předá pracovní prostor ze souboru pracovních prostorů editoru tohoto počítače, který jej otevře při příštím spuštění a ponechá jako uložený pracovní prostor
 History entries kept per part (default: the setting of the server)	Počet záznamů historie na artikl (výchozí: nastavení serveru)
 Id of a file (file_id of vault_browse) that gets a new version	ID souboru (file_id z vault_browse), který dostane novou verzi
 Id of the file version (version_id of vault_browse)	ID verze souboru (version_id z vault_browse)
@@ -133,8 +137,8 @@ Inserts an edited subproject: its pages replace the pages taken out	Vloží upra
 Invalid form: {}	Neplatný formulář: {}
 Keep the file checked out after the check-in	Ponechat soubor po vrácení se změnami rezervovaný
 Kind of server: OpenECraft (parts server) or Eplan (EPLAN Data Portal: searching and reading only, the token is the personal access token of the EPLAN account)	Druh serveru: OpenECraft (server artiklů) nebo Eplan (EPLAN Data Portal: pouze vyhledávání a čtení, token je osobní přístupový token účtu EPLAN)
+LDT or IES file	Soubor LDT nebo IES
 Language of the export (a project language)	Jazyk exportu (jazyk projektu)
-Left edge in mm from the left of the title block area	Levý okraj v mm od levé strany oblasti razítka
 Library file	Soubor knihovny
 Lifecycle: Active, PhaseOut or Discontinued	Životní cyklus: Active, PhaseOut nebo Discontinued
 Lists the built-in structure templates	Vypíše vestavěné šablony struktury
@@ -147,6 +151,7 @@ Lists the macros of a macro library file with their item number, kind, variants 
 Lists the project templates (the bundled ones and those of the templates folder: --templates / OPENECRAFT_TEMPLATES) with their parameters, formulas and the pages a condition leaves out	Vypíše šablony projektů (dodávané a ty ze složky šablon: --templates / OPENECRAFT_TEMPLATES) s jejich parametry, vzorci a stránkami, které podmínka vynechá
 Lists the schemes of letter codes for device tags (IEC 81346-2 and those of plugins) and the one of the project; with scheme, chooses the one new devices get and the check compares the tags with	Vypíše systémy písmenných kódů pro označení přístrojů (IEC 81346-2 a ty z pluginů) a systém projektu; se scheme zvolí ten, který dostanou nové přístroje a se kterým kontrola porovnává označení
 Lists the users of the parts server (administrators only)	Vypíše uživatele serveru artiklů (pouze správci)
+Lists the workspaces of a workspace file with their built-in workspace and description	Vypíše pracovní prostory souboru pracovních prostorů s jejich vestavěným pracovním prostorem a popisem
 Loaded plugins (built-in and from the plugin folders of --plugins / OPENECRAFT_PLUGINS) with their commands, checks, reports and exports; enables or disables one for this session	Načtené pluginy (vestavěné a ze složek pluginů z --plugins / OPENECRAFT_PLUGINS) s jejich příkazy, kontrolami, výkazy a exporty; povolí nebo zakáže jeden pro tuto relaci
 Local file to put into the vault	Místní soubor k uložení do trezoru Vault
 Local groups of the user, separated by commas	Místní skupiny uživatele, oddělené čárkami
@@ -166,6 +171,8 @@ Name of the importer (default: chosen by the extension)	Název importéru (vých
 Name of the knowledge vault (default Vault)	Název trezoru (výchozí Vault)
 Name of the scheme to choose; none = the letters of the symbols, unchecked	Název systému, který se má zvolit; none = písmena symbolů, bez kontroly
 Name of the template (default: its template name, otherwise the project name)	Název šablony (výchozí: její název šablony, jinak název projektu)
+Name of the workspace	Název pracovního prostoru
+Names of the workspaces, separated by commas (default: all)	Názvy pracovních prostorů oddělené čárkami (výchozí: všechny)
 New accounts wait for the approval of an administrator (true) or sign in at once (false)	Nové účty čekají na schválení správcem (true), nebo se přihlásí hned (false)
 New file name (save as)	Nový název souboru (uložit jako)
 New pages for every value of the group column (default true)	Nové stránky pro každou hodnotu sloupce seskupení (výchozí true)
@@ -203,8 +210,6 @@ Output file	Výstupní soubor
 Output file (JSON)	Výstupní soubor (JSON)
 Outputs report pages as fixed pages into another project file; pages output from this project before are replaced	Vydá stránky výkazů jako pevné stránky do jiného souboru projektu; stránky dříve vydané z tohoto projektu se nahradí
 PDF file with comments	Soubor PDF s komentáři
-PNG or JPEG file kept in the title block (default: the project logo)	Soubor PNG nebo JPEG uložený v razítku (výchozí: logo projektu)
-PNG or JPEG file of the project logo (cover page, title blocks); empty removes it	Soubor PNG nebo JPEG s logem projektu (titulní list, razítka); prázdný ho odstraní
 Page after which the copies are inserted (default: at the end)	Stránka, za kterou se kopie vloží (výchozí: na konec)
 Page of the export	Stránka exportu
 Page {} has no embedded document	Stránka {} nemá vložený dokument
@@ -213,6 +218,7 @@ Parameters of the importer as name=value, separated by commas, e.g. fit=true	Par
 Part number to add	Číslo artiklu k přidání
 Part number to remove	Číslo artiklu k odebrání
 Part {} has no version {}	Artikl {} nemá verzi {}
+Pass either steps or a script	Zadejte steps nebo skript
 Pass files or a folder	Zadejte soubory nebo složku
 Password (needed for new users; empty keeps the current one)	Heslo (nutné pro nové uživatele; prázdné ponechá stávající)
 Password of the Vault user	Heslo uživatele Vault
@@ -234,7 +240,6 @@ Project folder, its .oecproj file or the index of a split project (.oecp)	Složk
 Project folder, its .oecproj file or the index of a split project (.oecp): all its files	Složka projektu, její soubor .oecproj nebo index rozděleného projektu (.oecp): všechny jeho soubory
 Properties to remove, separated by ','	Vlastnosti k odebrání oddělené ','
 Properties to rename (old name: new name)	Vlastnosti k přejmenování (starý název: nový název)
-Property {} needs a text or a number	Vlastnost {} vyžaduje text nebo číslo
 Puts a DXF or DWG drawing of another trade under a page or a level as a reference drawing: linked to the file, kept as an embedded copy, placed by the drawing's origin at the page's scale	Umístí výkres DXF nebo DWG jiné profese pod stránku nebo hladinu jako referenční výkres: propojený se souborem, uložený jako vložená kopie, umístěný podle původu výkresu v měřítku stránky
 Puts the project, an export, a connector export or a local file into the vault; a file of the same name in the folder gets a new version (checked out and in), otherwise the file is added	Uloží projekt, export, export konektoru nebo místní soubor do trezoru Vault; soubor se stejným názvem ve složce dostane novou verzi (rezervace a vrácení se změnami), jinak se soubor přidá
 Reader, Manufacturer, Editor or Admin	Reader, Manufacturer, Editor nebo Admin
@@ -242,13 +247,12 @@ Reads a file of another system (CSV, JSON, a KiCad netlist or a FreeCAD document
 Reads the linked files of reference drawings again: their drawing is replaced, the placement and the layers switched stay	Znovu načte propojené soubory referenčních výkresů: jejich výkres se nahradí, umístění a přepnuté vrstvy zůstanou
 Reads the project files and archives of a folder (and its subfolders) into the project database	Načte projektové soubory a archivy složky (a jejích podsložek) do databáze projektů
 Reads translations from CSV: first column the source line, one column per language code	Načte překlady z CSV: první sloupec zdrojový řádek, jeden sloupec na kód jazyka
-Redoes the last undone change	Znovu provede poslední vrácenou změnu
 Reference drawing: its id, or its name if no other has it (default: all)	Referenční výkres: jeho id, nebo jeho název, pokud jej nemá žádný jiný (výchozí: všechny)
 Remove history entries older than this many days; the newest entry of a part stays (default: the setting of the server)	Odstranit záznamy historie starší než tento počet dní; nejnovější záznam artiklu zůstane (výchozí: nastavení serveru)
 Remove the grants of the user or group (only of this role and scope, if given)	Odebrat přidělení uživatele nebo skupiny (pouze této role a rozsahu, jsou-li zadány)
-Remove the parts assigned so far	Odebrat dosud přiřazené artikly
 Removes a file from a part on the parts server	Odebere soubor z artiklu na serveru artiklů
 Removes a macro, or one of its further variants, from a macro library file	Odstraní makro nebo jednu z jeho dalších variant ze souboru knihovny maker
+Removes a workspace from a workspace file	Odebere pracovní prostor ze souboru pracovních prostorů
 Removes the sign-in with Cloudflare Access saved for the parts server	Odstraní přihlášení přes Cloudflare Access uložené pro server dílů
 Replace a template of the same name	Nahradit šablonu stejného názvu
 Replace the file at path if it exists	Nahradit soubor v path, pokud existuje
@@ -265,6 +269,7 @@ Rights separated by commas: read, edit_parts, delete_parts, edit_catalogs, admin
 Role name	Název role
 Role of requests without sign-in; none: sign-in needed for reading	Role požadavků bez přihlášení; none: pro čtení je nutné přihlášení
 Role: reader, manufacturer, editor, admin or a defined role	Role: reader, manufacturer, editor, admin nebo definovaná role
+Saves a workspace in a workspace file (created if missing): a new one, or one of the file overwritten, in the arrangement of a built-in workspace as its template	Uloží pracovní prostor do souboru pracovních prostorů (vytvoří ho, pokud chybí): nový nebo přepsaný ze souboru, v uspořádání vestavěného pracovního prostoru jako šablony
 Saves items of a page (window macro) or the whole page (page macro) with the project data they use as a macro or a variant of one in a macro library file	Uloží prvky stránky (makro okna) nebo celou stránku (makro stránky) s daty projektu, která používají, jako makro nebo variantu makra do souboru knihovny maker
 Saves the project as a template in the templates folder, with its parameters, formulas and page conditions; a template of the user with the name of a bundled one takes its place	Uloží projekt jako šablonu do složky šablon, s jeho parametry, vzorci a podmínkami stránek; šablona uživatele s názvem dodávané šablony nastoupí na její místo
 Saves the project to its file or to a new path	Uloží projekt do jeho souboru nebo do nové cesty
@@ -277,11 +282,9 @@ Sets a setting for every project on this computer: in the settings file of the u
 Sets the parts server (URL and access token, or user and password) and shows its state	Nastaví server artiklů (URL a přístupový token nebo uživatele a heslo) a zobrazí jeho stav
 Settings scheme file (JSON)	Soubor schématu nastavení (JSON)
 Shows a file of a project folder or split project with the name of every object ID after it (device and cable tag, page name, wire number, structure identifier)	Zobrazí soubor složky projektu nebo rozděleného projektu s názvem za každým ID objektu (označení přístroje a kabelu, název stránky, číslo vodiče, označení struktury)
-Shows a table (devices, connections, terminals, cables, plugs, PLC, pages or parts) with its rows; the key of a row is used to change it	Zobrazí tabulku (přístroje, spojení, svorky, kabely, konektory, PLC, stránky nebo artikly) s jejími řádky; řádek se mění pomocí jeho klíče
 Shows the changes of a part on the parts server, or the part as of one change	Zobrazí změny artiklu na serveru artiklů nebo artikl ve stavu jedné změny
 Shows the favorites of the signed in user, optionally adding or removing a part	Zobrazí oblíbené položky přihlášeného uživatele, volitelně přidá nebo odebere artikl
 Shows the manifest of a project archive	Zobrazí manifest archivu projektu
-Shows the project properties, file, number of pages and devices and the check result	Zobrazí vlastnosti projektu, soubor, počet stránek a přístrojů a výsledek kontroly
 Shows the roles, grants and directories of the parts server, optionally setting the role of anonymous requests (administrators only)	Zobrazí role, přidělení a adresářové služby serveru artiklů, volitelně nastaví roli anonymních požadavků (pouze správci)
 Shows whether users may register themselves on the parts server (as readers), optionally opening or closing the registration (administrators only)	Ukazuje, zda se uživatelé mohou sami registrovat na serveru artiklů (jako čtenáři), a volitelně registraci otevře nebo uzavře (jen správci)
 Sign in in the web browser: {}	Přihlaste se ve webovém prohlížeči: {}
@@ -291,6 +294,7 @@ Start from a project template (list_project_templates: the bundled ones such as 
 Start from a project template: a built-in one (Machine, Distribution board (IEC 61439), Empty (IEC 60204-1)) or a project file	Začít ze šablony projektu: vestavěné (Machine, Distribution board (IEC 61439), Empty (IEC 60204-1)) nebo projektového souboru
 Start from an example project (names: list_examples)	Začít z ukázkového projektu (názvy: list_examples)
 Start from the demo project	Začít z ukázkového projektu
+Step {}: unknown command {}	Krok {}: neznámý příkaz {}
 Stores a file (datasheet, image, model, macro …) with a part on the parts server	Uloží soubor (katalogový list, obrázek, model, makro …) k artiklu na serveru artiklů
 Stores the project's own title blocks, report schemes and plot frames as the company's form library on the parts server (editors)	Uloží vlastní razítka, schémata sestav a rámečky projektu jako knihovnu formulářů firmy na serveru dílů (editoři)
 Subproject file (.oec)	Soubor podprojektu (.oec)
@@ -307,7 +311,6 @@ Text in number, type, manufacturer, description, groups or catalog; every word m
 Text to replace	Text k nahrazení
 Text to search for	Hledaný text
 The catalog needs a name	Katalog potřebuje název
-The change could not be made an undo step and was not made	Změna se nemohla stát krokem zpět a nebyla provedena
 The open project has unsaved changes: save it first or pass discard	Otevřený projekt obsahuje neuložené změny: nejprve jej uložte nebo zadejte discard
 The part number must not be empty	Číslo artiklu nesmí být prázdné
 The parts server has no form library yet	Server dílů zatím nemá knihovnu formulářů
@@ -319,22 +322,17 @@ The state of the running simulation: devices with voltage, current and power, po
 The value; empty removes the value of the level	Hodnota; prázdná odstraní hodnotu úrovně
 This command needs a project: --project <file>	Tento příkaz vyžaduje projekt: --project <soubor>
 This computer keeps no record of its working copies	Tento počítač nevede záznam svých pracovních kopií
-Title block of the project (list_title_blocks)	Rohové razítko projektu (list_title_blocks)
-Top edge in mm from the top of the title block area	Horní okraj v mm od horní strany oblasti razítka
 Trims the history of all parts on the parts server, removes the files nothing uses any more and compacts the database (administrators only)	Zkrátí historii všech artiklů na serveru artiklů, odstraní již nepoužívané soubory a zkomprimuje databázi (jen správci)
-Undoes the last change	Vrátí zpět poslední změnu
 Unknown command: {}. Run openecraft-cli help for a list.	Neznámý příkaz: {}. Seznam zobrazí openecraft-cli help.
 Unknown example {}: see list_examples	Neznámý příklad {}: viz list_examples
 Unknown format {}: give oec, oecp or oecz	Neznámý formát {}: zadejte oec, oecp nebo oecz
 Unknown letter code scheme: {}	Neznámý systém písmenných kódů: {}
-Unknown part {} (parts server: {})	Neznámý artikl {} (server artiklů: {})
 Unknown plugin: {}	Neznámý plugin: {}
 Unknown structure template: {}	Neznámá šablona struktury: {}
 Unknown template {}: give a built-in one ({}) or a project file	Neznámá šablona {}: zadejte vestavěnou ({}) nebo projektový soubor
 Unknown {}: {} (possible: {})	Neznámá hodnota pro {}: {} (možné: {})
 Upgrade a project of an older file format to the current one; the original is kept as <file>.format<N>.bak	Převést projekt ve starším formátu souboru na aktuální; originál zůstane zachován jako <file>.format<N>.bak
 Usage: openecraft-cli [--project <file>] [--server <url>] [--token <token>] [--lang <code>] [--plugins <folder>] <command> [--<parameter> <value>]…\n\nopenecraft-cli mcp        runs a Model Context Protocol server on stdin / stdout\nopenecraft-cli <command> --help   shows the parameters of a command\n\nCommands:\n	Použití: openecraft-cli [--project <soubor>] [--server <url>] [--token <token>] [--lang <kód>] [--plugins <složka>] <příkaz> [--<parametr> <hodnota>]…\n\nopenecraft-cli mcp        spustí server Model Context Protocol na stdin / stdout\nopenecraft-cli <příkaz> --help   zobrazí parametry příkazu\n\nPříkazy:\n
-User defined properties (name: value; an empty value removes it)	Uživatelské vlastnosti (název: hodnota; prázdná hodnota vlastnost odebere)
 User name to sign in with	Uživatelské jméno pro přihlášení
 User or group name (wildcards; directory groups as directory:group)	Název uživatele nebo skupiny (zástupné znaky; skupiny adresářové služby jako adresář:skupina)
 Values of the parameters (name: value); the others keep their default	Hodnoty parametrů (název: hodnota); ostatní si ponechají výchozí hodnotu
@@ -347,7 +345,8 @@ What to write: oec (project file), oecp (split project in a folder of its own) o
 What to write: oec (project file), oecproj (project folder in a folder of its own), oecp (split project in a folder of its own) or oecz (archive); default: by the extension of the output	Co se zapisuje: oec (soubor projektu), oecproj (složka projektu ve vlastní složce), oecp (rozdělený projekt ve vlastní složce) nebo oecz (archiv); výchozí: podle přípony výstupu
 Who creates the project (Created by)	Kdo projekt vytváří (Vytvořil)
 Works out the values of a project template for the given parameters (rated current, setting ranges, parts) without starting a project	Vypočítá hodnoty šablony projektu pro zadané parametry (jmenovitý proud, rozsahy nastavení, artikly), aniž by založil projekt
-Write the table as CSV to this file	Zapsat tabulku jako CSV do tohoto souboru
+Workspace file (JSON, exported by the editor)	Soubor pracovních prostorů (JSON, exportovaný editorem)
+Workspace file to take the workspaces of	Soubor pracovních prostorů, jehož pracovní prostory se převezmou
 Writes nothing: lists the files that are not in the canonical form and fails if there are any	Nic nezapisuje: vypíše soubory, které nejsou v kanonickém tvaru, a selže, pokud nějaké jsou
 Writes the check scheme of the project (checks switched off, message levels) to a file	Zapíše schéma kontroly projektu (vypnuté kontroly, úrovně hlášení) do souboru
 Writes the embedded file of a document page	Zapíše vložený soubor stránky dokumentu
@@ -356,12 +355,14 @@ Writes the project into an archive (.oecz: project, manifest, embedded files, op
 Writes the project's property definitions, function definitions and schemes as a library file	Zapíše definice vlastností, definice funkcí a schémata projektu jako soubor knihovny
 Writes the settings of the project (wire numbering, potentials, wire defaults and colours, marking, hose defaults, cross references, check scheme) to a file	Zapíše nastavení projektu (číslování vodičů, potenciály, výchozí hodnoty a barvy vodičů, popisování, výchozí hodnoty hadic, křížové odkazy, schéma kontroly) do souboru
 Writes the structure management (aspects, identifiers, codes of the page aspects, page tree, work areas) as a template file	Zapíše správu struktury (aspekty, identifikátory, kódy aspektů stránek, strom stránek, pracovní oblasti) jako soubor šablony
+Writes workspaces of a workspace file to another workspace file	Zapíše pracovní prostory ze souboru pracovních prostorů do jiného souboru pracovních prostorů
 csv (default) or eplan_xml	csv (výchozí) nebo eplan_xml
 erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad or freecad	erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad nebo freecad
 erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad, freecad or exchange	erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad, freecad nebo exchange
 git {} failed: {}	git {} selhal: {}
 mcp --attach needs the address and the token of the editor (AI assistant settings): --attach <url> --token <token> or OPENECRAFT_EDITOR_URL and OPENECRAFT_EDITOR_TOKEN	mcp --attach potřebuje adresu a token editoru (nastavení asistenta AI): --attach <url> --token <token> nebo OPENECRAFT_EDITOR_URL a OPENECRAFT_EDITOR_TOKEN
 on page {}	na stránce {}
+on_error is stop or continue, not {}	on_error je stop nebo continue, ne {}
 openecraft-cli mcp --attach <url> --token <token>\n\nPasses the messages on to the MCP server of the running editor (address and token in its AI assistant settings, also OPENECRAFT_EDITOR_URL and OPENECRAFT_EDITOR_TOKEN): the agent works on the project open in the editor.\n	openecraft-cli mcp --attach <url> --token <token>\n\nPředává zprávy serveru MCP běžícího editoru (adresa a token v nastavení jeho asistenta AI, také OPENECRAFT_EDITOR_URL a OPENECRAFT_EDITOR_TOKEN): agent pracuje na projektu otevřeném v editoru.\n
 openecraft-cli version\n\nShows the version of the command line (also --version or -V)\n	openecraft-cli version\n\nZobrazí verzi příkazového řádku (také --version nebo -V)\n
 section {}	oddíl {}
@@ -377,6 +378,7 @@ wire {} on page {}	vodič {} na stránce {}
 {} is no file of a project folder or split project	{} není soubor složky projektu ani rozděleného projektu
 {} is no project folder or split project	{} není složka projektu ani rozdělený projekt
 {} is not a device of the circuit	{} není přístrojem obvodu
+{} of {} projects failed	Selhalo {} z {} projektů
 {} on page {}	{} na stránce {}
 {} was written by an older version: open it with the editor or the command line and save it once, then check its files	{} byl zapsán starší verzí: otevřete jej v editoru nebo z příkazové řádky, jednou jej uložte a pak zkontrolujte jeho soubory
 {} was written by an older version: open it with the editor or the command line and save it once, then run fmt	{} byl zapsán starší verzí: otevřete jej v editoru nebo z příkazové řádky, jednou jej uložte a pak spusťte fmt

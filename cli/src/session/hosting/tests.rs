@@ -43,7 +43,8 @@ fn follow_first(s: &mut Session, editor: &mut Editor) {
         Ok((next, ()))
     })
     .unwrap();
-    s.commit("describe").unwrap();
+    s.commit();
+    s.host_refused().unwrap();
     serve_until(s, editor, |_, e| e.prj.info.description == "Followed");
 }
 
@@ -58,7 +59,8 @@ fn rename_in_run(s: &mut Session, name: &str) -> Result<(), String> {
         next.info.name = name.into();
         Ok((next, ()))
     })?;
-    s.commit("rename")
+    s.commit();
+    s.host_refused()
 }
 
 /// Serves both programs in turn, as each would between its own work, until `done` holds (at most 30 s).
