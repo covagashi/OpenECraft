@@ -596,6 +596,7 @@ Lists the PCT loops of the pre-planning and of the P&ID instruments with their d
 Lists the T-junctions, corners, crossings and bridges with their routing and the wires of their connection	Viser T-stykker, hjørner, krydsninger og broer med deres føring og forbindelsens ledere
 Lists the accessories that fit a part or the parts of a device, and the parts an accessory fits (project parts, built-in and bundled catalogs)	Viser tilbehør, der passer til en artikel eller en enheds artikler, og de artikler, et tilbehør passer til (projektartikler, indbyggede og medfølgende kataloger)
 Lists the checks of the project check (built-in and of plugins) and whether they run	Viser projektkontrollens kontroller (indbyggede og fra plugins), og om de køres
+Lists the code steps of plugins a report definition can name (code): name and title	Viser kodetrinnene i plugins, som en rapportdefinition kan nævne (code): navn og titel
 Lists the connection classes with the number of wires that refer to each	Viser forbindelsesklasserne med antallet af ledninger, der henviser til hver
 Lists the copper bars developed flat: length, bends in their order, holes, problems, and the cutting from stock lengths	Viser kobberskinnerne udfoldet: længde, bukninger i rækkefølge, huller, problemer og tilskæringen fra lagerlængder
 Lists the device descriptions of PLC hardware: imported ones, from the project parts and the built-in generic ones	Viser enhedsbeskrivelserne for PLC-hardware: importerede, fra projektets artikler og de indbyggede generiske
@@ -1337,7 +1338,7 @@ The copies would leave the page	Kopierne ville komme uden for siden
 The counters this computer kept for the project, by client number	Tællerne, som denne computer gemte for projektet, efter klientnummer
 The counting step must be at least 1	Tællesteget skal være mindst 1
 The cycle time has to be between 1 and 10000 ms	Cyklustiden skal være mellem 1 og 10000 ms
-The definition as JSON with its name (snake_case) and title: root (page, device, function, cable or part), filter, sorts (format, descending) and columns (header, format, width, optional, aggregate), groups, total	Definitionen som JSON med dens navn (snake_case) og titel: root (page, device, function, cable eller part), filter, sorts (format, descending) og columns (header, format, width, optional, aggregate), groups, total
+The definition as JSON with its name (snake_case) and title: root (page, device, function, cable or part), filter, sorts (format, descending) and columns (header, format, width, optional, aggregate), groups, total, code (a step of list_report_steps)	Definitionen som JSON med dens navn (snake_case) og titel: root (page, device, function, cable eller part), filter, sorts (format, descending) og columns (header, format, width, optional, aggregate), groups, total, code (et trin fra list_report_steps)
 The definition as JSON: root (page, device, function, cable or part), filter, sorts (format, descending) and columns (header, format, width, optional, aggregate), groups, total	Definitionen som JSON: root (page, device, function, cable eller part), filter, sorts (format, descending) og columns (header, format, width, optional, aggregate), groups, total
 The devices do not fit onto rail {}	Enhederne passer ikke på skinnen {}
 The drawing as DXF text	Tegningen som DXF-tekst

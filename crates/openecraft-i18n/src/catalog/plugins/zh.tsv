@@ -588,6 +588,7 @@ Lists the PCT loops of the pre-planning and of the P&ID instruments with their d
 Lists the T-junctions, corners, crossings and bridges with their routing and the wires of their connection	列出T型节点、拐角、交叉和桥接及其走向和所属连接的导线
 Lists the accessories that fit a part or the parts of a device, and the parts an accessory fits (project parts, built-in and bundled catalogs)	列出适配某部件或某设备部件的附件，以及某附件适配的部件（项目部件、内置和随附目录）
 Lists the checks of the project check (built-in and of plugins) and whether they run	列出项目检查的各项检查（内置和插件的）及其是否运行
+Lists the code steps of plugins a report definition can name (code): name and title	列出报表定义可指定的插件代码步骤 (code)：名称和标题
 Lists the connection classes with the number of wires that refer to each	列出连接类别及引用每个类别的导线数量
 Lists the copper bars developed flat: length, bends in their order, holes, problems, and the cutting from stock lengths	列出展开的铜排：长度、按顺序排列的折弯、孔、问题以及从库存长度下料
 Lists the device descriptions of PLC hardware: imported ones, from the project parts and the built-in generic ones	列出 PLC 硬件的设备描述：导入的、来自项目部件的以及内置的通用设备描述
@@ -1325,7 +1326,7 @@ The connection points of symbol {} ({}) are not those of a function of part {} (
 The copies would leave the page	副本将移出页面
 The counting step must be at least 1	计数步长必须至少为 1
 The cycle time has to be between 1 and 10000 ms	周期时间必须在 1 到 10000 ms 之间
-The definition as JSON with its name (snake_case) and title: root (page, device, function, cable or part), filter, sorts (format, descending) and columns (header, format, width, optional, aggregate), groups, total	JSON 格式的定义，含名称 (snake_case) 和标题：root (page, device, function, cable 或 part), filter, sorts (format, descending) 和 columns (header, format, width, optional, aggregate), groups, total
+The definition as JSON with its name (snake_case) and title: root (page, device, function, cable or part), filter, sorts (format, descending) and columns (header, format, width, optional, aggregate), groups, total, code (a step of list_report_steps)	JSON 格式的定义，含名称 (snake_case) 和标题：root (page, device, function, cable 或 part), filter, sorts (format, descending) 和 columns (header, format, width, optional, aggregate), groups, total，code (list_report_steps 的步骤)
 The definition as JSON: root (page, device, function, cable or part), filter, sorts (format, descending) and columns (header, format, width, optional, aggregate), groups, total	JSON 格式的定义：root (page, device, function, cable 或 part), filter, sorts (format, descending) 和 columns (header, format, width, optional, aggregate), groups, total
 The devices do not fit onto rail {}	设备无法放入导轨 {}
 The drawing as DXF text	DXF 文本形式的图纸

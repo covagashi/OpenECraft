@@ -357,11 +357,15 @@ fn a_code_step_of_a_plugin_changes_the_table_of_a_definition_everywhere_it_runs(
     assert_eq!(table.rows.last().unwrap(), &vec!["Rows".to_string(), plain.rows.len().to_string()]);
     let r = p.report_of(&stored, "parts_by_number").unwrap();
     assert_eq!((r.run)(&stored, &an).unwrap().rows, table.rows);
-    // Without the plugin, and in the analysis without plugins, the step is missing: an error, never the table without it.
+    // Without the plugin, and in the analysis without plugins, the report is not available: never the table without the step.
     let (bare, _) = setup();
-    let err = (bare.report_of(&stored, "parts_by_number").unwrap().run)(&stored, &an).unwrap_err();
-    assert!(err.contains("count_rows"), "{err}");
-    let without = openecraft_analysis::builtin_reports(&stored);
-    let r = without.iter().find(|r| r.name == "parts_by_number").unwrap();
-    assert!((r.run)(&stored, &an).is_err());
+    assert!(bare.report_of(&stored, "parts_by_number").is_none() && bare.reports_of(&stored).iter().all(|r| r.name != "parts_by_number"));
+    assert!(openecraft_analysis::builtin_reports(&stored).iter().all(|r| r.name != "parts_by_number"));
+    // A command that generates report blocks without the plugins keeps the pages of such a block.
+    let mut placed = stored.clone();
+    placed.report_blocks.push(ReportBlock { name: "Parts".into(), kind: ReportId::new("parts_by_number"), ..Default::default() });
+    let reports = p.reports_of(&placed);
+    report_blocks::generate_all_with(&mut placed, reports).unwrap();
+    let done = read_answer(&p, &placed, "update_report_level", json!({}));
+    assert_eq!(done["skipped"], json!(["Parts"]), "{done}");
 }

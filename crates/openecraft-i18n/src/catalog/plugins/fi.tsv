@@ -596,6 +596,7 @@ Lists the PCT loops of the pre-planning and of the P&ID instruments with their d
 Lists the T-junctions, corners, crossings and bridges with their routing and the wires of their connection	Luettelee T-haarat, kulmat, risteykset ja sillat reitityksineen ja niiden liitoksen johtimet
 Lists the accessories that fit a part or the parts of a device, and the parts an accessory fits (project parts, built-in and bundled catalogs)	Luettelee lisävarusteet, jotka sopivat osaan tai laitteen osiin, ja osat, joihin lisävaruste sopii (projektin osat, sisäänrakennetut ja mukana toimitetut luettelot)
 Lists the checks of the project check (built-in and of plugins) and whether they run	Luettelee projektin tarkistuksen tarkistukset (sisäiset ja laajennusten) ja sen, suoritetaanko ne
+Lists the code steps of plugins a report definition can name (code): name and title	Luettelee lisäosien koodivaiheet, jotka raporttimääritys voi nimetä (code): nimi ja otsikko
 Lists the connection classes with the number of wires that refer to each	Luettelee yhteysluokat ja kuhunkin viittaavien johtojen määrän
 Lists the copper bars developed flat: length, bends in their order, holes, problems, and the cutting from stock lengths	Luettelee kuparikiskot oikaistuina: pituus, taivutukset järjestyksessä, reiät, ongelmat sekä leikkaus varastopituuksista
 Lists the device descriptions of PLC hardware: imported ones, from the project parts and the built-in generic ones	Luettelee PLC-laitteiston laitekuvaukset: tuodut, projektin osista saadut ja sisäiset yleiset
@@ -1337,7 +1338,7 @@ The copies would leave the page	Kopiot joutuisivat sivun ulkopuolelle
 The counters this computer kept for the project, by client number	Laskurit, jotka tämä tietokone tallensi projektille, asiakasnumeroittain
 The counting step must be at least 1	Laskennan askeleen on oltava vähintään 1
 The cycle time has to be between 1 and 10000 ms	Kiertoajan on oltava välillä 1–10000 ms
-The definition as JSON with its name (snake_case) and title: root (page, device, function, cable or part), filter, sorts (format, descending) and columns (header, format, width, optional, aggregate), groups, total	Määritys JSON-muodossa nimineen (snake_case) ja otsikkoineen: root (page, device, function, cable tai part), filter, sorts (format, descending) ja columns (header, format, width, optional, aggregate), groups, total
+The definition as JSON with its name (snake_case) and title: root (page, device, function, cable or part), filter, sorts (format, descending) and columns (header, format, width, optional, aggregate), groups, total, code (a step of list_report_steps)	Määritys JSON-muodossa nimineen (snake_case) ja otsikkoineen: root (page, device, function, cable tai part), filter, sorts (format, descending) ja columns (header, format, width, optional, aggregate), groups, total, code (list_report_steps-komennon vaihe)
 The definition as JSON: root (page, device, function, cable or part), filter, sorts (format, descending) and columns (header, format, width, optional, aggregate), groups, total	Määritys JSON-muodossa: root (page, device, function, cable tai part), filter, sorts (format, descending) ja columns (header, format, width, optional, aggregate), groups, total
 The devices do not fit onto rail {}	Laitteet eivät mahdu kiskolle {}
 The drawing as DXF text	Piirustus DXF-tekstinä

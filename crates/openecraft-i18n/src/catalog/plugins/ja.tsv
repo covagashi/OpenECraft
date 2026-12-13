@@ -588,6 +588,7 @@ Lists the PCT loops of the pre-planning and of the P&ID instruments with their d
 Lists the T-junctions, corners, crossings and bridges with their routing and the wires of their connection	T分岐、コーナー、交差、ブリッジをその経路と接続の電線とともに一覧表示します
 Lists the accessories that fit a part or the parts of a device, and the parts an accessory fits (project parts, built-in and bundled catalogs)	部品または機器の部品に適合するアクセサリと、アクセサリが適合する部品を一覧表示します（プロジェクト部品、内蔵および同梱カタログ）
 Lists the checks of the project check (built-in and of plugins) and whether they run	プロジェクトチェックのチェック (組み込みおよびプラグイン) と、その実行有無を一覧表示します
+Lists the code steps of plugins a report definition can name (code): name and title	レポート定義が指定できるプラグインのコードステップを一覧表示します (code): 名前とタイトル
 Lists the connection classes with the number of wires that refer to each	接続クラスと、それぞれを参照する電線の数を一覧表示します
 Lists the copper bars developed flat: length, bends in their order, holes, problems, and the cutting from stock lengths	展開した銅バーを一覧表示します: 長さ、順序どおりの曲げ、穴、問題、定尺材からの切断
 Lists the device descriptions of PLC hardware: imported ones, from the project parts and the built-in generic ones	PLC ハードウェアのデバイス記述を一覧表示します: インポートしたもの、プロジェクト部品からのもの、組み込みの汎用のもの
@@ -1325,7 +1326,7 @@ The connection points of symbol {} ({}) are not those of a function of part {} (
 The copies would leave the page	コピーがページの外に出てしまいます
 The counting step must be at least 1	カウントの増分は 1 以上である必要があります
 The cycle time has to be between 1 and 10000 ms	サイクルタイムは 1 から 10000 ms の範囲である必要があります
-The definition as JSON with its name (snake_case) and title: root (page, device, function, cable or part), filter, sorts (format, descending) and columns (header, format, width, optional, aggregate), groups, total	名前 (snake_case) とタイトルを持つ JSON での定義: root (page, device, function, cable または part), filter, sorts (format, descending) と columns (header, format, width, optional, aggregate), groups, total
+The definition as JSON with its name (snake_case) and title: root (page, device, function, cable or part), filter, sorts (format, descending) and columns (header, format, width, optional, aggregate), groups, total, code (a step of list_report_steps)	名前 (snake_case) とタイトルを持つ JSON での定義: root (page, device, function, cable または part), filter, sorts (format, descending) と columns (header, format, width, optional, aggregate), groups, total、code (list_report_steps のステップ)
 The definition as JSON: root (page, device, function, cable or part), filter, sorts (format, descending) and columns (header, format, width, optional, aggregate), groups, total	JSON での定義: root (page, device, function, cable または part), filter, sorts (format, descending) と columns (header, format, width, optional, aggregate), groups, total
 The devices do not fit onto rail {}	デバイスがレール {} に収まりません
 The drawing as DXF text	DXF テキストとしての図面

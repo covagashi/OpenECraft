@@ -17,13 +17,14 @@ use std::sync::Arc;
 
 /// The report definitions of a project as reports named by them, for
 /// [`openecraft_core::ext::Registry::report_source`]; `steps` are the code steps they may
-/// name. A report looks its definition up by name in the project it runs on, so a later
-/// version of the project runs the later definition.
+/// name; one that names a step none of them is is left out, as a report not available. A
+/// report looks its definition up by name in the project it runs on, so a later version of
+/// the project runs the later definition.
 pub fn reports(prj: &Project, steps: &ReportSteps) -> Vec<Report> {
     prj.forms
         .report_defs
         .iter()
-        .filter(|d| !d.name.is_empty())
+        .filter(|d| !d.name.is_empty() && (d.code.is_empty() || steps.contains_key(&d.code)))
         .map(|d| {
             let (name, steps) = (d.name.clone(), steps.clone());
             let title = if d.title.is_empty() { d.name.clone() } else { d.title.clone() };

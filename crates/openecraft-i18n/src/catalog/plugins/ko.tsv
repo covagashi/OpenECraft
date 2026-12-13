@@ -588,6 +588,7 @@ Lists the PCT loops of the pre-planning and of the P&ID instruments with their d
 Lists the T-junctions, corners, crossings and bridges with their routing and the wires of their connection	T분기점, 모서리, 교차, 브리지를 경로와 연결의 전선과 함께 나열합니다
 Lists the accessories that fit a part or the parts of a device, and the parts an accessory fits (project parts, built-in and bundled catalogs)	부품 또는 장치의 부품에 맞는 액세서리와 액세서리가 맞는 부품을 나열합니다(프로젝트 부품, 내장 및 번들 카탈로그)
 Lists the checks of the project check (built-in and of plugins) and whether they run	프로젝트 검사의 검사(기본 제공 및 플러그인)와 실행 여부를 나열합니다
+Lists the code steps of plugins a report definition can name (code): name and title	보고서 정의가 지정할 수 있는 플러그인의 코드 단계를 나열합니다 (code): 이름과 제목
 Lists the connection classes with the number of wires that refer to each	연결 클래스와 각 클래스를 참조하는 전선 수를 나열합니다
 Lists the copper bars developed flat: length, bends in their order, holes, problems, and the cutting from stock lengths	펼친 동바를 나열합니다: 길이, 순서대로의 굽힘, 구멍, 문제 및 재고 길이에서의 절단
 Lists the device descriptions of PLC hardware: imported ones, from the project parts and the built-in generic ones	PLC 하드웨어의 장치 설명을 나열합니다: 가져온 설명, 프로젝트 부품의 설명 및 기본 제공 일반 설명
@@ -1325,7 +1326,7 @@ The connection points of symbol {} ({}) are not those of a function of part {} (
 The copies would leave the page	복사본이 페이지 밖으로 나갑니다
 The counting step must be at least 1	번호 증가 단계는 1 이상이어야 합니다
 The cycle time has to be between 1 and 10000 ms	사이클 타임은 1에서 10000 ms 사이여야 합니다
-The definition as JSON with its name (snake_case) and title: root (page, device, function, cable or part), filter, sorts (format, descending) and columns (header, format, width, optional, aggregate), groups, total	이름(snake_case)과 제목을 가진 JSON 형식의 정의: root (page, device, function, cable 또는 part), filter, sorts (format, descending) 및 columns (header, format, width, optional, aggregate), groups, total
+The definition as JSON with its name (snake_case) and title: root (page, device, function, cable or part), filter, sorts (format, descending) and columns (header, format, width, optional, aggregate), groups, total, code (a step of list_report_steps)	이름(snake_case)과 제목을 가진 JSON 형식의 정의: root (page, device, function, cable 또는 part), filter, sorts (format, descending) 및 columns (header, format, width, optional, aggregate), groups, total, code (list_report_steps의 단계)
 The definition as JSON: root (page, device, function, cable or part), filter, sorts (format, descending) and columns (header, format, width, optional, aggregate), groups, total	JSON 형식의 정의: root (page, device, function, cable 또는 part), filter, sorts (format, descending) 및 columns (header, format, width, optional, aggregate), groups, total
 The devices do not fit onto rail {}	장치가 레일 {}에 맞지 않습니다
 The drawing as DXF text	DXF 텍스트로서의 도면

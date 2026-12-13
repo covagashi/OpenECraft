@@ -346,8 +346,16 @@ pub fn level_notice(designation: &str, done: &report_blocks::Generated) -> Strin
 /// generated nothing changes and no step is made.
 pub fn generate_all(session: &mut Session) -> Result<usize, String> {
     let mut n = 0;
+    // The reports of the plugins (with the code steps of report definitions), then those the analysis may not know yet.
+    let known = session.analysis.reports().to_vec();
     edit_copy(session, "generate_report_blocks", |prj| {
-        n = report_blocks::generate_all_with(prj, openecraft_analysis::builtin_reports(prj))?;
+        let mut reports = known;
+        for r in openecraft_analysis::builtin_reports(prj) {
+            if !reports.iter().any(|o| o.name == r.name) {
+                reports.push(r);
+            }
+        }
+        n = report_blocks::generate_all_with(prj, reports)?;
         Ok(())
     })?;
     Ok(n)
