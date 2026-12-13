@@ -634,6 +634,7 @@ Core labels placed by hand	Ledarbeteckningar placerade manuellt
 Cores 1, 2, 3 … for the wires crossed, plus GNYE	Ledare 1, 2, 3 … för de korsade ledningarna, plus GNYE
 Corner: two wires at a right angle; with Auto-connect on, connection points facing its arms are wired to it	Hörn: två ledare i rät vinkel; med automatisk anslutning på kopplas anslutningspunkter som är vända mot dess armar till det
 Correct the element in its field, or switch to the Text tab to drop it.	Rätta elementet i dess fält eller byt till fliken Text för att kasta det.
+Counted as 0 kg, no part: {}	Räknas som 0 kg, utan del: {}
 Counted as 0 kg, no weight: {}	Räknas som 0 kg, utan vikt: {}
 Counter-clockwise, e.g. 90 for texts running upwards	Moturs, t.ex. 90 för text som löper uppåt
 Cover sheet, overview, graphics, report, mounting layout or a page template	Försättsblad, översikt, grafik, rapport, monteringslayout eller en sidmall

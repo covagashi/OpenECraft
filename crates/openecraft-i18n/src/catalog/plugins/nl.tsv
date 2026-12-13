@@ -1259,7 +1259,6 @@ Steps separated by ; or line breaks: press <tag>, release <tag>, set <tag> on|of
 Stock bar	Voorraadstaaf
 Stock length of rails, ducts and busbars	Voorraadlengte van rails, goten en stroomrails
 Stock length of the bars	Voorraadlengte van de rails
-Store the total weight in the enclosure for the reports	Totaal gewicht in de behuizing opslaan voor de rapporten
 Stores the calibrated factors	Slaat de gekalibreerde factoren op
 Strip along the walls that is no part of the working plane, in mm (default 500)	Strook langs de wanden die geen deel van het werkvlak is, in mm (standaard 500)
 Structure identifiers, aspects, work areas and letter codes	Structuuraanduidingen, aspecten, werkgebieden en lettercodes
@@ -1406,7 +1405,7 @@ Top edge in mm from the top of the title block area	Bovenrand in mm vanaf de bov
 Top edge in the coordinates of the face it is parallel to, mm	Bovenrand in de coördinaten van het vlak waaraan het evenwijdig is, mm
 Top edge on the face in mm	Bovenrand op het vlak in mm
 Top edge on the mounting plate in mm	Bovenrand op de montageplaat in mm
-Total weight of the enclosures in kg: their own parts (body, walls, plinth) and the devices, rails, ducts, busbars and accessories mounted in them; parts without a weight count as 0 kg and are listed. With write, the total is stored in the enclosure for the reports	Totaal gewicht van de behuizingen in kg: hun eigen onderdelen (kast, wanden, sokkel) en de daarin ingebouwde apparaten, rails, kabelgoten, stroomrails en accessoires; onderdelen zonder gewicht tellen als 0 kg en worden vermeld. Met write wordt het totaal voor de rapporten in de behuizing opgeslagen
+Total weight of the enclosures in kg: their own parts (body, walls, plinth) and the devices, rails, ducts, busbars and accessories mounted in them; parts without a weight and items without a part count as 0 kg and are listed	Totaal gewicht van de behuizingen in kg: hun eigen onderdelen (kast, wanden, sokkel) en de daarin ingebouwde apparaten, rails, kabelgoten, stroomrails en accessoires; onderdelen zonder gewicht en elementen zonder onderdeel tellen als 0 kg en worden vermeld
 Translated line	Vertaalde regel
 Turn about the origin in degrees, counter-clockwise	Draaiing om de oorsprong in graden, tegen de klok in
 Turn about the vertical in degrees, clockwise on the plan	Draaiing om de verticaal in graden, rechtsom op de plattegrond

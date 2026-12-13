@@ -1259,7 +1259,6 @@ Steps separated by ; or line breaks: press <tag>, release <tag>, set <tag> on|of
 Stock bar	Bară de stoc
 Stock length of rails, ducts and busbars	Lungimea de stoc a șinelor, canalelor și barelor colectoare
 Stock length of the bars	Lungimea de stoc a barelor
-Store the total weight in the enclosure for the reports	Salvează greutatea totală în carcasă pentru rapoarte
 Stores the calibrated factors	Salvează factorii calibrați
 Strip along the walls that is no part of the working plane, in mm (default 500)	Fâșie de-a lungul pereților care nu face parte din planul util, în mm (implicit 500)
 Structure identifiers, aspects, work areas and letter codes	Identificatori de structură, aspecte, zone de lucru și coduri de litere
@@ -1406,7 +1405,7 @@ Top edge in mm from the top of the title block area	Marginea de sus în mm de la
 Top edge in the coordinates of the face it is parallel to, mm	Marginea de sus în coordonatele feței cu care este paralel, mm
 Top edge on the face in mm	Marginea de sus pe față în mm
 Top edge on the mounting plate in mm	Marginea de sus pe placa de montaj în mm
-Total weight of the enclosures in kg: their own parts (body, walls, plinth) and the devices, rails, ducts, busbars and accessories mounted in them; parts without a weight count as 0 kg and are listed. With write, the total is stored in the enclosure for the reports	Greutatea totală a carcaselor în kg: piesele proprii (corp, pereți, soclu) și aparatele, șinele, canalele de cablu, barele colectoare și accesoriile montate în ele; piesele fără greutate contează cu 0 kg și sunt listate. Cu write, totalul este salvat în carcasă pentru rapoarte
+Total weight of the enclosures in kg: their own parts (body, walls, plinth) and the devices, rails, ducts, busbars and accessories mounted in them; parts without a weight and items without a part count as 0 kg and are listed	Greutatea totală a carcaselor în kg: piesele proprii (corp, pereți, soclu) și aparatele, șinele, canalele de cablu, barele colectoare și accesoriile montate în ele; piesele fără greutate și elementele fără piesă contează cu 0 kg și sunt listate
 Translated line	Rând tradus
 Turn about the origin in degrees, counter-clockwise	Rotire în jurul originii în grade, în sens antiorar
 Turn about the vertical in degrees, clockwise on the plan	Rotire în jurul verticalei în grade, în sens orar pe plan

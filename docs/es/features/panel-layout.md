@@ -394,16 +394,18 @@ los equipos de refrigeración los debilitan.
 ## Peso
 
 En las propiedades de la envolvente, *Peso total*: el peso de las piezas propias de la
-envolvente (cuerpo, paredes laterales, pared trasera y zócalo de su sistema) y de lo que
-está montado en ella, en kg tal como los artículos guardan su peso. Un dispositivo cuenta
-una vez con todos sus artículos y sus cantidades, por muchos elementos que lo muestren;
-los accesorios y las placas de montaje cuentan su artículo; los carriles, canaletas y
-barras colectoras su longitud de corte (por metros para un artículo que se vende por
-metros, si no en piezas de la longitud del artículo). Los artículos sin peso cuentan
-como 0 kg y se enumeran bajo el valor. El peso se vuelve a calcular cuando cambia un
-artículo de un dispositivo de la envolvente. El comando `enclosure_weight` da el mismo
-valor y, con `write`, lo guarda en la envolvente para los informes. La tornillería, los
-separadores de los carriles y los soportes de las barras colectoras no se cuentan.
+envolvente (cuerpo, paredes laterales, pared trasera y zócalo de su sistema; ninguna en
+un montaje abierto) y de lo que está montado en ella, en kg tal como los artículos
+guardan su peso. Un dispositivo cuenta una vez con los artículos que le da la lista de
+materiales, por muchos elementos que lo muestren: una regleta de bornes cada uno de sus bornes,
+tapas finales, soportes finales y puentes; los accesorios y las placas de montaje cuentan su
+artículo; los carriles, canaletas y barras colectoras su longitud de corte (por metros
+para un artículo que se vende por metros, si no en piezas de la longitud del artículo).
+Los artículos sin peso y los elementos sin artículo cuentan como 0 kg y se enumeran bajo
+el valor. El peso se vuelve a calcular cuando cambia un artículo de un dispositivo de la
+envolvente. El comando `enclosure_weight` da el mismo valor. La tornillería, los
+separadores de los carriles y los soportes de las barras colectoras no se cuentan, y un
+dispositivo colocado en varias envolventes cuenta entero en cada una.
 
 ## Alineaciones
 

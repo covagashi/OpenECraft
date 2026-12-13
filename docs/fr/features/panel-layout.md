@@ -396,16 +396,18 @@ ventilateurs et les climatiseurs les atténuent.
 ## Poids
 
 Dans les propriétés de l'armoire, *Poids total* : le poids des pièces propres de
-l'armoire (corps, parois latérales, paroi arrière et socle de son système) et de ce qui
-y est monté, en kg tel que les articles stockent leur poids. Un appareil compte une
-fois avec tous ses articles et leurs quantités, quel que soit le nombre d'éléments qui
-le montrent ; les accessoires et les plaques de montage comptent leur article ; les
-rails, goulottes et jeux de barres leur longueur coupée (au mètre pour un article vendu
-au mètre, sinon en pièces de la longueur de l'article). Les articles sans poids comptent
-pour 0 kg et sont listés sous la valeur. Le poids est recalculé quand un article d'un
-appareil de l'armoire change. La commande `enclosure_weight` donne la même valeur et,
-avec `write`, l'enregistre dans l'armoire pour les rapports. La visserie, les entretoises
-des rails et les supports de jeux de barres ne sont pas comptés.
+l'armoire (corps, parois latérales, paroi arrière et socle de son système ; aucune pour
+un montage ouvert) et de ce qui y est monté, en kg tel que les articles stockent leur
+poids. Un appareil compte une fois avec les articles que lui donne la nomenclature, quel
+que soit le nombre d'éléments qui le montrent : un bornier chacune de ses bornes, ses
+flasques d'extrémité, butées d'arrêt et ponts ; les accessoires et les plaques de montage comptent leur
+article ; les rails, goulottes et jeux de barres leur longueur coupée (au mètre pour un
+article vendu au mètre, sinon en pièces de la longueur de l'article). Les articles sans
+poids et les éléments sans article comptent pour 0 kg et sont listés sous la valeur. Le
+poids est recalculé quand un article d'un appareil de l'armoire change. La commande
+`enclosure_weight` donne la même valeur. La visserie, les entretoises des rails et les
+supports de jeux de barres ne sont pas comptés, et un appareil placé dans plusieurs
+armoires compte entièrement dans chacune.
 
 ## Armoires juxtaposées
 

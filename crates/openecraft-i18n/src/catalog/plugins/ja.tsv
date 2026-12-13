@@ -1249,7 +1249,6 @@ Steps separated by ; or line breaks: press <tag>, release <tag>, set <tag> on|of
 Stock bar	定尺バー
 Stock length of rails, ducts and busbars	レール、ダクト、ブスバーの定尺長
 Stock length of the bars	バーの定尺長
-Store the total weight in the enclosure for the reports	総重量をレポート用にエンクロージャーに保存
 Stores the calibrated factors	補正係数を保存
 Strip along the walls that is no part of the working plane, in mm (default 500)	壁沿いの、作業面に含まれない帯(mm)(初期値 500)
 Structure identifiers, aspects, work areas and letter codes	構造識別子、アスペクト、作業領域、英字コード
@@ -1391,7 +1390,7 @@ Top edge in mm from the top of the title block area	上端。表題欄領域の�
 Top edge in the coordinates of the face it is parallel to, mm	平行になる面の座標での上端、mm
 Top edge on the face in mm	面上の上端の位置 (mm)
 Top edge on the mounting plate in mm	取付板上の上端の位置 (mm)
-Total weight of the enclosures in kg: their own parts (body, walls, plinth) and the devices, rails, ducts, busbars and accessories mounted in them; parts without a weight count as 0 kg and are listed. With write, the total is stored in the enclosure for the reports	エンクロージャーの総重量 (kg): 自身の部品 (本体、側板、台座) と、内部に取り付けた機器、レール、ダクト、ブスバー、付属品。重量のない部品は 0 kg として数え、一覧にします。write を指定すると、合計をレポート用にエンクロージャーに保存します
+Total weight of the enclosures in kg: their own parts (body, walls, plinth) and the devices, rails, ducts, busbars and accessories mounted in them; parts without a weight and items without a part count as 0 kg and are listed	エンクロージャーの総重量 (kg): 自身の部品 (本体、側板、台座) と、内部に取り付けた機器、レール、ダクト、ブスバー、付属品。重量のない部品と部品のない要素は 0 kg として数え、一覧にします
 Translated line	翻訳された行
 Turn about the origin in degrees, counter-clockwise	原点を中心とした回転角（度）、反時計回り
 Turn about the vertical in degrees, clockwise on the plan	鉛直軸まわりの回転(度)、平面図で時計回り

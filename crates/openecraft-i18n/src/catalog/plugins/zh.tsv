@@ -1249,7 +1249,6 @@ Steps separated by ; or line breaks: press <tag>, release <tag>, set <tag> on|of
 Stock bar	原料铜排
 Stock length of rails, ducts and busbars	导轨、线槽和母线的库存长度
 Stock length of the bars	铜排的库存长度
-Store the total weight in the enclosure for the reports	将总重量保存到机柜中供报表使用
 Stores the calibrated factors	存储校准系数
 Strip along the walls that is no part of the working plane, in mm (default 500)	沿墙的、不属于工作面的带，单位 mm（默认 500）
 Structure identifiers, aspects, work areas and letter codes	结构标识符、方面、工作区和字母代码
@@ -1391,7 +1390,7 @@ Top edge in mm from the top of the title block area	上边缘，从标题栏区�
 Top edge in the coordinates of the face it is parallel to, mm	上边缘，按其所平行的面的坐标，mm
 Top edge on the face in mm	面上的上边缘 (mm)
 Top edge on the mounting plate in mm	安装板上的上边缘 (mm)
-Total weight of the enclosures in kg: their own parts (body, walls, plinth) and the devices, rails, ducts, busbars and accessories mounted in them; parts without a weight count as 0 kg and are listed. With write, the total is stored in the enclosure for the reports	机柜的总重量（kg）：机柜自身的部件（柜体、侧板、底座）以及安装在其中的设备、导轨、线槽、母线和附件；没有重量的部件按 0 kg 计并列出。使用 write 时，总重量保存到机柜中供报表使用
+Total weight of the enclosures in kg: their own parts (body, walls, plinth) and the devices, rails, ducts, busbars and accessories mounted in them; parts without a weight and items without a part count as 0 kg and are listed	机柜的总重量（kg）：机柜自身的部件（柜体、侧板、底座）以及安装在其中的设备、导轨、线槽、母线和附件；没有重量的部件和没有部件的元素按 0 kg 计并列出
 Translated line	翻译后的行
 Turn about the origin in degrees, counter-clockwise	绕原点旋转的角度（度），逆时针
 Turn about the vertical in degrees, clockwise on the plan	绕垂直轴旋转的角度，单位为度，在平面图上顺时针

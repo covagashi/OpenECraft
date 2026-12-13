@@ -91,12 +91,34 @@ fn a_device_without_parts_counts_the_part_of_its_item() {
 }
 
 #[test]
-fn the_stored_weight_is_optional_in_the_file() {
-    let old: Enclosure = serde_json::from_str(r#"{"id":3,"name":"+A1","part":"BODY","width":600,"height":800,"depth":250}"#).unwrap();
-    assert_eq!(old.total_weight, None);
-    assert!(!serde_json::to_string(&old).unwrap().contains("total_weight"));
-    let stored = Enclosure { total_weight: Some(19.5), ..old };
-    let text = serde_json::to_string(&stored).unwrap();
-    assert!(text.contains(r#""total_weight":19.5"#), "{text}");
-    assert_eq!(serde_json::from_str::<Enclosure>(&text).unwrap(), stored);
+fn an_open_assembly_and_a_room_have_no_parts_of_their_own() {
+    let mut prj = project();
+    // Converted from a cabinet: the body part stays behind.
+    prj.layout.enclosures[0].kind = crate::panel::EnclosureKind::Assembly;
+    assert_eq!(weight(&prj).own, 0.0);
+    assert_eq!(weight(&prj).total(), 7.5);
+    prj.layout.enclosures[0].kind = crate::panel::EnclosureKind::Room;
+    assert_eq!(weight(&prj).own, 0.0);
+}
+
+#[test]
+fn devices_and_items_without_a_part_are_listed() {
+    let mut prj = project();
+    prj.devices.get_mut("-K5").unwrap().parts.clear();
+    let e = &mut prj.layout.enclosures[0];
+    e.items.push(device(8, "-K8"));
+    e.items.push(PanelItem { id: 9, kind: ItemKind::Rail, w: 300.0, h: 35.0, ..Default::default() });
+    let w = weight(&prj);
+    assert_eq!(w.mounted, 5.0);
+    assert_eq!(w.without_part, ["-K5".to_string(), "-K8".into(), ItemKind::Rail.title().into()]);
+    assert!(w.without_weight.is_empty());
+}
+
+#[test]
+fn a_part_an_item_stands_for_is_not_weighed_again_with_its_device() {
+    let mut prj = project();
+    prj.parts.push(part("PLATE", 6.0));
+    prj.devices.get_mut("-K1").unwrap().parts.push(PartRef { number: "PLATE".into(), count: 1, total: false });
+    prj.layout.enclosures[0].items.push(PanelItem { id: 20, kind: ItemKind::MountingPlate, tag: "-K1".into(), part: "PLATE".into(), w: 100.0, h: 100.0, ..Default::default() });
+    assert_eq!(weight(&prj).mounted, 7.5 + 6.0);
 }

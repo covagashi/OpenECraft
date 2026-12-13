@@ -21,8 +21,9 @@
 //!   a released revision.
 //! - `duct_fill(enclosure)`: the fill of the ducts of one enclosure from the wires and
 //!   cables running through them ([`PanelQueries::duct_fill`]).
-//! - `enclosure_weight(enclosure)`: [`panel::enclosure_weight`] of one enclosure from it
-//!   and the devices and parts of `rest`; a part swapped in a device runs it again.
+//! - `enclosure_weight(enclosure)`: [`panel::enclosure_weight`] of one enclosure from it,
+//!   the devices and parts of `rest`, the symbols (terminal strips) and the stubs of the
+//!   other enclosures; a part swapped in a device runs it again.
 //!
 //! The legacy functions stay beside them as the oracle of the equality tests.
 
@@ -222,13 +223,14 @@ fn duct_fill(db: &Db, ei: u64) -> Result<Vec<DuctFill>, Error> {
 }
 
 fn weight(db: &Db, ei: u64) -> Result<Weight, Error> {
-    let e = db.input::<u64, Held>("enclosure", &ei)?;
-    let rest = db.input::<(), Project>("rest", &())?;
-    Ok(panel::enclosure_weight(&rest, &e))
+    // The symbols tell terminal strips and their terminals; the other enclosures their placed terminals.
+    let pages = (0..count(db, "pages")?).collect();
+    let prj = project(db, &pages, Some(&|e| e == ei as usize))?;
+    Ok(panel::enclosure_weight(&prj, &prj.layout.enclosures[ei as usize]))
 }
 
-/// The wiring, ends, field plan, revision changes and duct fill of a project, brought up
-/// to date by what changed since the last call of [`PanelQueries::sync`].
+/// The wiring, ends, field plan, revision changes, duct fill and enclosure weights of a
+/// project, brought up to date by what changed since the last call of [`PanelQueries::sync`].
 #[derive(Default, Clone)]
 pub struct PanelQueries {
     db: Db,

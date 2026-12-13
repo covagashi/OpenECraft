@@ -1259,7 +1259,6 @@ Steps separated by ; or line breaks: press <tag>, release <tag>, set <tag> on|of
 Stock bar	Lagerstang
 Stock length of rails, ducts and busbars	Lagerlængde for skinner, kanaler og samleskinner
 Stock length of the bars	Skinnernes lagerlængde
-Store the total weight in the enclosure for the reports	Gem den samlede vægt i kapslingen til rapporterne
 Stores the calibrated factors	Gemmer de kalibrerede faktorer
 Strip along the walls that is no part of the working plane, in mm (default 500)	Strimmel langs væggene, der ikke er en del af arbejdsplanet, i mm (standard 500)
 Structure identifiers, aspects, work areas and letter codes	Strukturbetegnelser, aspekter, arbejdsområder og bogstavkoder
@@ -1406,7 +1405,7 @@ Top edge in mm from the top of the title block area	Øverste kant i mm fra tegni
 Top edge in the coordinates of the face it is parallel to, mm	Øverste kant i koordinaterne for den flade, det er parallelt med, mm
 Top edge on the face in mm	Øverste kant på fladen i mm
 Top edge on the mounting plate in mm	Øverste kant på monteringspladen i mm
-Total weight of the enclosures in kg: their own parts (body, walls, plinth) and the devices, rails, ducts, busbars and accessories mounted in them; parts without a weight count as 0 kg and are listed. With write, the total is stored in the enclosure for the reports	Kapslingernes samlede vægt i kg: deres egne dele (korpus, vægge, sokkel) og de apparater, skinner, kabelkanaler, samleskinner og tilbehør, der er monteret i dem; dele uden vægt tælles som 0 kg og vises. Med write gemmes summen i kapslingen til rapporterne
+Total weight of the enclosures in kg: their own parts (body, walls, plinth) and the devices, rails, ducts, busbars and accessories mounted in them; parts without a weight and items without a part count as 0 kg and are listed	Kapslingernes samlede vægt i kg: deres egne dele (korpus, vægge, sokkel) og de apparater, skinner, kabelkanaler, samleskinner og tilbehør, der er monteret i dem; dele uden vægt og elementer uden del tælles som 0 kg og vises
 Translated line	Oversat linje
 Turn about the origin in degrees, counter-clockwise	Drejning om oprindelsen i grader, mod uret
 Turn about the vertical in degrees, clockwise on the plan	Drejning om lodret i grader, med uret på planen

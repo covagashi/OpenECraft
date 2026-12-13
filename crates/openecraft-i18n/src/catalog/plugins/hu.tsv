@@ -1259,7 +1259,6 @@ Steps separated by ; or line breaks: press <tag>, release <tag>, set <tag> on|of
 Stock bar	Készletrúd
 Stock length of rails, ducts and busbars	Sínek, csatornák és gyűjtősínek szálhossza
 Stock length of the bars	A sínek szálhossza
-Store the total weight in the enclosure for the reports	Az össztömeg mentése a szekrénybe a jelentésekhez
 Stores the calibrated factors	Tárolja a kalibrált tényezőket
 Strip along the walls that is no part of the working plane, in mm (default 500)	A falak mentén futó sáv, amely nem része a munkasíknak, mm-ben (alapérték 500)
 Structure identifiers, aspects, work areas and letter codes	Struktúraazonosítók, aspektusok, munkaterületek és betűkódok
@@ -1406,7 +1405,7 @@ Top edge in mm from the top of the title block area	Felső szél mm-ben a szöve
 Top edge in the coordinates of the face it is parallel to, mm	Felső él annak a felületnek a koordinátáiban, amellyel párhuzamos, mm
 Top edge on the face in mm	Felső él a felületen, mm-ben
 Top edge on the mounting plate in mm	Felső él a szerelőlapon mm-ben
-Total weight of the enclosures in kg: their own parts (body, walls, plinth) and the devices, rails, ducts, busbars and accessories mounted in them; parts without a weight count as 0 kg and are listed. With write, the total is stored in the enclosure for the reports	A szekrények össztömege kg-ban: saját alkatrészeik (test, falak, lábazat) és a beléjük szerelt készülékek, sínek, kábelcsatornák, gyűjtősínek és tartozékok; a tömeg nélküli alkatrészek 0 kg-mal számítanak és fel vannak sorolva. A write megadásával az összeg a jelentésekhez a szekrénybe kerül
+Total weight of the enclosures in kg: their own parts (body, walls, plinth) and the devices, rails, ducts, busbars and accessories mounted in them; parts without a weight and items without a part count as 0 kg and are listed	A szekrények össztömege kg-ban: saját alkatrészeik (test, falak, lábazat) és a beléjük szerelt készülékek, sínek, kábelcsatornák, gyűjtősínek és tartozékok; a tömeg nélküli alkatrészek és az alkatrész nélküli elemek 0 kg-mal számítanak és fel vannak sorolva
 Translated line	Lefordított sor
 Turn about the origin in degrees, counter-clockwise	Elforgatás az eredet körül fokban, az óramutató járásával ellentétesen
 Turn about the vertical in degrees, clockwise on the plan	Elforgatás a függőleges körül fokban, az alaprajzon az óramutató járásával megegyezően

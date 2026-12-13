@@ -398,16 +398,18 @@ schwächen sie ab.
 ## Gewicht
 
 In den Gehäuseeigenschaften, *Gesamtgewicht*: das Gewicht der eigenen Teile des Gehäuses
-(Korpus, Seitenwände, Rückwand und Sockel seines Systems) und dessen, was darin eingebaut
-ist, in kg, wie die Artikel ihr Gewicht speichern. Ein Betriebsmittel zählt einmal mit
-allen seinen Artikeln und deren Anzahl, wie viele Elemente es auch zeigen; Zubehör und
-Montageplatten zählen ihren Artikel; Tragschienen, Kabelkanäle und Sammelschienen ihre
-Schnittlänge (nach Metern bei einem Artikel, der nach Metern verkauft wird, sonst in
-Stücken der Länge des Artikels). Artikel ohne Gewicht zählen mit 0 kg und werden unter
-dem Wert aufgeführt. Das Gewicht wird neu berechnet, wenn sich ein Artikel eines
-Betriebsmittels im Gehäuse ändert. Der Befehl `enclosure_weight` liefert denselben Wert
-und speichert ihn mit `write` für die Berichte im Gehäuse. Befestigungsmaterial,
-Abstandshalter der Tragschienen und Sammelschienenhalter werden nicht gezählt.
+(Korpus, Seitenwände, Rückwand und Sockel seines Systems; keine bei einem offenen
+Montageaufbau) und dessen, was darin eingebaut ist, in kg, wie die Artikel ihr Gewicht
+speichern. Ein Betriebsmittel zählt einmal mit den Artikeln, die ihm die Stückliste
+gibt, wie viele Elemente es auch zeigen: eine Klemmenleiste jede ihrer Klemmen,
+Abschlussdeckel, Endhalter und Brücken; Zubehör und Montageplatten zählen ihren
+Artikel; Tragschienen, Kabelkanäle und Sammelschienen ihre Schnittlänge (nach Metern bei
+einem Artikel, der nach Metern verkauft wird, sonst in Stücken der Länge des Artikels).
+Artikel ohne Gewicht und Elemente ohne Artikel zählen mit 0 kg und werden unter dem Wert
+aufgeführt. Das Gewicht wird neu berechnet, wenn sich ein Artikel eines Betriebsmittels
+im Gehäuse ändert. Der Befehl `enclosure_weight` liefert denselben Wert.
+Befestigungsmaterial, Abstandshalter der Tragschienen und Sammelschienenhalter werden
+nicht gezählt, und ein Betriebsmittel in mehreren Gehäusen zählt in jedem ganz.
 
 ## Anreihungen
 

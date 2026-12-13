@@ -1260,7 +1260,6 @@ Steps separated by ; or line breaks: press <tag>, release <tag>, set <tag> on|of
 Stock bar	Pręt handlowy
 Stock length of rails, ducts and busbars	Długość handlowa szyn, kanałów i szyn zbiorczych
 Stock length of the bars	Długość handlowa szyn
-Store the total weight in the enclosure for the reports	Zapisz masę całkowitą w obudowie dla raportów
 Stores the calibrated factors	Zapisuje skalibrowane współczynniki
 Strip along the walls that is no part of the working plane, in mm (default 500)	Pas wzdłuż ścian, który nie należy do płaszczyzny roboczej, w mm (domyślnie 500)
 Structure identifiers, aspects, work areas and letter codes	Identyfikatory struktury, aspekty, obszary robocze i kody literowe
@@ -1409,7 +1408,7 @@ Top edge in mm from the top of the title block area	Górna krawędź w mm od gó
 Top edge in the coordinates of the face it is parallel to, mm	Górna krawędź we współrzędnych powierzchni, do której jest równoległa, mm
 Top edge on the face in mm	Górna krawędź na ścianie w mm
 Top edge on the mounting plate in mm	Górna krawędź na płycie montażowej w mm
-Total weight of the enclosures in kg: their own parts (body, walls, plinth) and the devices, rails, ducts, busbars and accessories mounted in them; parts without a weight count as 0 kg and are listed. With write, the total is stored in the enclosure for the reports	Masa całkowita obudów w kg: ich własne części (korpus, ściany, cokół) oraz zamontowane w nich aparaty, szyny, korytka kablowe, szyny zbiorcze i akcesoria; części bez masy liczą się jako 0 kg i są wymienione. Z write suma jest zapisywana w obudowie dla raportów
+Total weight of the enclosures in kg: their own parts (body, walls, plinth) and the devices, rails, ducts, busbars and accessories mounted in them; parts without a weight and items without a part count as 0 kg and are listed	Masa całkowita obudów w kg: ich własne części (korpus, ściany, cokół) oraz zamontowane w nich aparaty, szyny, korytka kablowe, szyny zbiorcze i akcesoria; części bez masy i elementy bez części liczą się jako 0 kg i są wymienione
 Translated line	Przetłumaczony wiersz
 Turn about the origin in degrees, counter-clockwise	Obrót wokół początku w stopniach, przeciwnie do ruchu wskazówek zegara
 Turn about the vertical in degrees, clockwise on the plan	Obrót wokół pionu w stopniach, na planie zgodnie z ruchem wskazówek zegara

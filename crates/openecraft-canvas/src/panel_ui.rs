@@ -2472,12 +2472,13 @@ impl PanelUi {
             let (own, mounted) = (format!("{:.1}", weight.own), format!("{:.1}", weight.mounted));
             ui.label(format!("{:.1} kg", weight.total())).on_hover_text(tr_fmt!("Enclosure {} kg, mounted parts {} kg", own, mounted));
             ui.end_row();
-            if !weight.without_weight.is_empty() {
-                ui.label("");
-                ui.label(RichText::new(tr_fmt!("Counted as 0 kg, no weight: {}", weight.without_weight.join(", "))).small().weak());
-                ui.end_row();
-            }
         });
+        if !weight.without_weight.is_empty() {
+            ui.weak(tr_fmt!("Counted as 0 kg, no weight: {}", weight.without_weight.join(", ")));
+        }
+        if !weight.without_part.is_empty() {
+            ui.weak(tr_fmt!("Counted as 0 kg, no part: {}", weight.without_part.join(", ")));
+        }
         if (e.width, e.height, e.depth) != size_before {
             panel::sync_part(e);
             panel::apply_anchors(e);

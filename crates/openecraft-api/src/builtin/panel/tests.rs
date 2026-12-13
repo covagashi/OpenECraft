@@ -346,11 +346,10 @@ fn the_panel_commands_make_typed_steps_that_undo() {
     c.step("add_mounting_plane", json!({ "enclosure": "+CAB2", "name": "Chain plane", "width": 200, "height": 200, "distance": 50 }));
     c.step("set_mounting_plane", json!({ "enclosure": "+CAB2", "plane": "Chain plane", "distance": 80 }));
     c.step("remove_mounting_plane", json!({ "enclosure": "+CAB2", "plane": "Chain plane" }));
-    // The weight stored for the reports.
-    c.step("enclosure_weight", json!({ "enclosure": "+CAB1", "write": true }));
     let reads = [
         ("get_panel_points", json!({ "enclosure": "+CAB1" })),
         ("list_enclosures", json!({})),
+        ("enclosure_weight", json!({})),
         ("list_compartments", json!({ "enclosure": "+CAB1" })),
         ("fitting_places", json!({ "enclosure": "+CAB1", "part": "GEN.GLAND-M25" })),
         ("list_panel_macros", json!({})),
@@ -470,26 +469,24 @@ fn the_panel_reads_answer_as_before_and_a_failing_one_changes_nothing() {
 }
 
 #[test]
-fn enclosure_weight_gives_the_figure_of_the_analysis_and_stores_it_when_asked() {
+fn enclosure_weight_gives_the_figure_of_the_analysis_and_changes_nothing() {
     let mut s = demo();
     let prj = s.project_mut().unwrap();
     prj.parts.push(openecraft_core::parts::Part { number: "WEIGHED".into(), weight: 3.25, ..Default::default() });
     let e = &mut prj.layout.enclosures[0];
     let name = e.name.clone();
     e.items.push(PanelItem { id: 900_001, kind: panel::ItemKind::Accessory, part: "WEIGHED".into(), w: 50.0, h: 50.0, ..Default::default() });
-    let expected = openecraft_core::analysis::Analysis::build(s.project().unwrap()).weights[0].total();
+    e.items.push(PanelItem { id: 900_002, kind: panel::ItemKind::Device, tag: "-NOPART".into(), w: 50.0, h: 50.0, ..Default::default() });
+    let expected = openecraft_core::analysis::Analysis::build(s.project().unwrap()).weights[0].clone();
     let kg = |v: f32| (v as f64 * 1000.0).round() / 1000.0;
+    let before = s.project().unwrap().to_json();
 
     let read = run(&mut s, "enclosure_weight", json!({ "enclosure": name })).unwrap();
     assert_eq!(read[0]["unit"], "kg");
-    assert_eq!(read[0]["total"], kg(expected));
-    assert!(expected >= 3.25, "{expected} kg");
-    assert!(read[0]["stored"].is_null());
-    assert_eq!(s.project().unwrap().layout.enclosures[0].total_weight, None, "reading stores nothing");
-
-    let written = run(&mut s, "enclosure_weight", json!({ "enclosure": name, "write": true })).unwrap();
-    assert_eq!(written[0]["stored"], written[0]["total"]);
-    assert_eq!(s.project().unwrap().layout.enclosures[0].total_weight, Some(expected));
+    assert_eq!(read[0]["total"], kg(expected.total()));
+    assert!(expected.total() >= 3.25, "{} kg", expected.total());
+    assert!(read[0]["without_part"].as_array().unwrap().contains(&json!("-NOPART")), "{}", read[0]);
+    assert_eq!(s.project().unwrap().to_json(), before, "reading changes nothing");
     let unknown = run(&mut s, "enclosure_weight", json!({ "enclosure": "+NONE" })).unwrap_err();
     assert_eq!(crate::kind_of(&unknown), crate::ErrorKind::NotFound);
 }
