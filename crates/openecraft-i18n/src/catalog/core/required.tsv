@@ -1451,6 +1451,7 @@ Names panel item {}, which the files do not have	Nennt das Aufbauelement {}, das
 Names section {}, which the files do not have	Nennt den Abschnitt {}, den die Dateien nicht haben	Nomme la section {}, que les fichiers n'ont pas	Nombra la sección {}, que los archivos no tienen
 Names structure identifier row {}, which the files do not have	Nennt die Zeile {} der Strukturkennzeichen, die die Dateien nicht haben	Nomme la ligne {} des identifiants de structure, que les fichiers n'ont pas	Nombra la fila {} de los identificadores de estructura, que los archivos no tienen
 Names {}, which the files do not have	Nennt {}, das die Dateien nicht haben	Nomme {}, que les fichiers n'ont pas	Nombra {}, que los archivos no tienen
+Net {}	Netz {}	Réseau {}	Red {}
 Network (m)	Netz (m)	Réseau (m)	Red (m)
 Neutral (N)	Neutralleiter (N)	Neutre (N)	Neutro (N)
 Neutral and protective conductors identified	Neutral- und Schutzleiter gekennzeichnet	Conducteurs neutre et de protection repérés	Conductores neutro y de protección identificados

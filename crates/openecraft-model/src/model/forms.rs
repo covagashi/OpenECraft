@@ -494,6 +494,15 @@ pub enum ReportRoot {
     Function,
     Cable,
     Part,
+    /// The nets of the analysis.
+    Net,
+}
+
+impl ReportRoot {
+    /// The rows come from an analysis of the project, not from the project alone.
+    pub fn analysed(self) -> bool {
+        matches!(self, ReportRoot::Net)
+    }
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]

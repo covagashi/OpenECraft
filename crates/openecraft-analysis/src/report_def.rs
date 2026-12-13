@@ -1,11 +1,12 @@
 //! Reports built from formats (roadmap 3.20, `docs/roadmap/plans/3-20-report-definitions.md`):
 //! a [`ReportDef`] gives the same [`Table`] as a report function.
 
-use openecraft_core::block_format::{self, describe, evaluate_text};
+use openecraft_core::block_format::{self, describe, evaluate_text_in, Derived};
 use openecraft_core::format_lang::Value;
 use openecraft_core::forms::{Aggregate, ReportColumn, ReportDef, ReportRoot};
 use openecraft_core::model::{natural_cmp, Project};
-use openecraft_core::properties::Object;
+use openecraft_core::netlist::Netlist;
+use openecraft_core::properties::{DerivedKind, Object};
 use openecraft_core::table::Table;
 use std::cmp::Ordering;
 use openecraft_core::analysis::Analysis;
@@ -52,7 +53,7 @@ type At = (Object, Option<usize>);
 
 /// The table of a report definition after its code step (`ReportDef::code`), one of `steps`.
 pub fn run_with(prj: &Project, an: &Analysis, def: &ReportDef, steps: &ReportSteps) -> Result<Table, String> {
-    let table = run(prj, def)?;
+    let table = run(prj, an, def)?;
     if def.code.is_empty() {
         return Ok(table);
     }
@@ -62,14 +63,25 @@ pub fn run_with(prj: &Project, an: &Analysis, def: &ReportDef, steps: &ReportSte
     }
 }
 
-/// The table of a report definition without its code step; a format that does not parse is refused.
-pub fn run(prj: &Project, def: &ReportDef) -> Result<Table, String> {
+/// [`run`] on a project without its analysis: it is built only when the root needs it.
+pub fn run_alone(prj: &Project, def: &ReportDef) -> Result<Table, String> {
+    let an = if def.root.analysed() { Analysis::build(prj) } else { Analysis::default() };
+    run(prj, &an, def)
+}
+
+/// The table of a report definition without its code step; a format that does not parse is
+/// refused. `an` is the analysis of `prj`, read by roots that are [`ReportRoot::analysed`].
+pub fn run(prj: &Project, an: &Analysis, def: &ReportDef) -> Result<Table, String> {
     let formats = [&def.filter, &def.each].into_iter().chain(def.sorts.iter().map(|s| &s.format)).chain(&def.groups).chain(def.columns.iter().map(|c| &c.format));
     for f in formats.filter(|f| !f.trim().is_empty()) {
         block_format::parse(f).map_err(|e| describe(f, &e))?;
     }
+    let derived = match def.root {
+        ReportRoot::Net => Some(DerivedRows::nets(prj, &an.netlist)),
+        _ => None,
+    };
     let eval = |obj: &Object, text: &str| -> Value {
-        match evaluate_text(prj, obj, text) {
+        match evaluate_text_in(prj, derived.as_ref().map(|d| d as &dyn Derived), obj, text) {
             Ok(c) => c.value,
             Err(e) => Value::Error(describe(text, &e)),
         }
@@ -88,7 +100,7 @@ pub fn run(prj: &Project, def: &ReportDef) -> Result<Table, String> {
             },
         }
     };
-    let mut rows = objects(prj, def.root)
+    let mut rows = objects(prj, def.root, derived.as_ref())
         .into_iter()
         .filter(|(obj, _)| def.filter.trim().is_empty() || eval(obj, &def.filter).truth())
         .flat_map(|(obj, target)| {
@@ -186,8 +198,9 @@ fn combine(a: Aggregate, values: Vec<Value>) -> Value {
     }
 }
 
-/// The objects of a kind in the order of the project, each with the place a row jumps to.
-fn objects(prj: &Project, root: ReportRoot) -> Vec<(Object, Option<(usize, u64)>)> {
+/// The objects of a kind in the order of the project, each with the place a row jumps to;
+/// `derived` are the rows of an analysed root.
+fn objects(prj: &Project, root: ReportRoot, derived: Option<&DerivedRows>) -> Vec<(Object, Option<(usize, u64)>)> {
     match root {
         ReportRoot::Page => prj.pages.iter().enumerate().map(|(i, p)| (Object::Page(p.id), Some((i, 0)))).collect(),
         ReportRoot::Function => prj.pages.iter().enumerate().flat_map(|(i, p)| p.symbols.iter().map(move |s| (Object::Function(s.id), Some((i, s.id))))).collect(),
@@ -209,6 +222,58 @@ fn objects(prj: &Project, root: ReportRoot) -> Vec<(Object, Option<(usize, u64)>
             })
             .collect(),
         ReportRoot::Part => prj.parts.iter().map(|p| (Object::Part(p.number.clone()), None)).collect(),
+        ReportRoot::Net => derived.map(|d| (0..d.rows.len()).map(|i| (Object::Derived(d.kind, i as u32), d.rows[i].1)).collect()).unwrap_or_default(),
+    }
+}
+
+/// The rows of an analysed root, built once per run from the parts of the analysis it reads:
+/// the properties of each by name.
+pub struct DerivedRows {
+    kind: DerivedKind,
+    rows: Vec<(Vec<(&'static str, String)>, Target)>,
+}
+
+impl Derived for DerivedRows {
+    fn value(&self, obj: &Object, names: &[String]) -> Option<Value> {
+        let Object::Derived(kind, i) = obj else { return None };
+        let name = match names {
+            [k] => k,
+            [of, k] if *of == kind.key() => k,
+            _ => return None,
+        };
+        let (values, _) = self.rows.get(*i as usize).filter(|_| *kind == self.kind)?;
+        let (_, v) = values.iter().find(|(k, _)| *k == name.as_str())?;
+        Some(if v.is_empty() { Value::Empty } else { Value::Text(v.clone()) })
+    }
+}
+
+impl DerivedRows {
+    /// The nets of a netlist in the natural order of their names: `name`, `named` (`true` or
+    /// empty), `type` (of a defined potential), `voltage`, `color`, `cross_section`,
+    /// `connection_points` (the tagged pins) and `pages`.
+    pub fn nets(prj: &Project, nl: &Netlist) -> Self {
+        let mut nets: Vec<_> = nl.nets.iter().collect();
+        nets.sort_by(|a, b| natural_cmp(&a.name, &b.name));
+        let rows = nets
+            .into_iter()
+            .map(|net| {
+                let (pins, pages) = crate::reports::potential_cells(prj, net);
+                let defined = prj.potential(&net.name);
+                let def = defined.cloned().unwrap_or_default();
+                let values = vec![
+                    ("name", net.name.clone()),
+                    ("named", if net.named { "true".into() } else { String::new() }),
+                    ("type", defined.map(|_| def.kind.title().to_string()).unwrap_or_default()),
+                    ("voltage", def.voltage),
+                    ("color", def.color),
+                    ("cross_section", def.cross_section),
+                    ("connection_points", pins),
+                    ("pages", pages),
+                ];
+                (values, None)
+            })
+            .collect();
+        DerivedRows { kind: DerivedKind::Net, rows }
     }
 }
 

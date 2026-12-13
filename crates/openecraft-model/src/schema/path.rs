@@ -478,6 +478,7 @@ pub fn reference(prj: &Project, obj: &Object) -> String {
         Object::Function(id) => format!("function:{id}"),
         Object::Cable(tag) => format!("cable:{tag}"),
         Object::Part(number) => format!("part:{number}"),
+        Object::Derived(kind, i) => format!("{}:{i}", kind.key()),
     }
 }
 

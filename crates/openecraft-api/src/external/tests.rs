@@ -800,7 +800,7 @@ fn a_report_step_of_a_plugin_gets_the_table_of_a_definition_and_answers_the_tabl
         code: "upper".into(),
         ..Default::default()
     });
-    let plain = openecraft_analysis::report_def::run(&prj, &prj.forms.report_defs[0]).unwrap();
+    let plain = openecraft_analysis::report_def::run_alone(&prj, &prj.forms.report_defs[0]).unwrap();
     let r = p.report_of(&prj, "pages_upper").unwrap();
     let table = (r.run)(&prj, &Analysis::build(&prj)).unwrap();
     assert_eq!(table.rows.len(), plain.rows.len());

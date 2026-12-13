@@ -10,7 +10,7 @@ use openecraft_core::report_queries::{Area, Reader};
 use openecraft_core::index::Index;
 use openecraft_core::panel::{self, OpenWire, RoutedWire};
 use openecraft_core::model::*;
-use openecraft_core::netlist::{pin_designation, Connection, Netlist, PinRef};
+use openecraft_core::netlist::{pin_designation, Connection, Net, Netlist, PinRef};
 use openecraft_core::params::Text;
 use openecraft_core::symbols::Func;
 use std::collections::{BTreeMap, BTreeSet};
@@ -1341,24 +1341,30 @@ fn potential_list(prj: &Project, nl: &Netlist) -> Table {
     let mut nets: Vec<_> = nl.nets.iter().filter(|n| n.named).collect();
     nets.sort_by(|a, b| natural_cmp(&a.name, &b.name));
     for net in nets {
-        let mut pins: Vec<String> = net
-            .pins
-            .iter()
-            .filter(|p| {
-                let s = &prj.pages[p.page].symbols[p.sym];
-                prj.symbol(&s.sym).map(|d| d.func.has_tag()).unwrap_or(false)
-            })
-            .map(|p| pin_designation(prj, *p))
-            .collect();
-        pins.sort_by(|a, b| natural_cmp(a, b));
-        pins.dedup();
-        let pages: BTreeSet<usize> = net.pins.iter().map(|p| p.page).chain(net.wires.iter().map(|w| w.0)).collect();
-        let pages: Vec<String> = pages.iter().map(|&p| prj.pages[p].name.clone()).collect();
+        let (pins, pages) = potential_cells(prj, net);
         let def = prj.potential(&net.name).cloned().unwrap_or_default();
         let kind = if prj.potential(&net.name).is_some() { def.kind.title().to_string() } else { String::new() };
-        t.push(vec![net.name.clone(), kind, def.voltage, def.color, def.cross_section, pins.join(", "), pages.join(", ")], None);
+        t.push(vec![net.name.clone(), kind, def.voltage, def.color, def.cross_section, pins, pages], None);
     }
     t
+}
+
+/// The connection points (tagged pins) and the pages of a net, as the potential list shows them.
+pub(crate) fn potential_cells(prj: &Project, net: &Net) -> (String, String) {
+    let mut pins: Vec<String> = net
+        .pins
+        .iter()
+        .filter(|p| {
+            let s = &prj.pages[p.page].symbols[p.sym];
+            prj.symbol(&s.sym).map(|d| d.func.has_tag()).unwrap_or(false)
+        })
+        .map(|p| pin_designation(prj, *p))
+        .collect();
+    pins.sort_by(|a, b| natural_cmp(a, b));
+    pins.dedup();
+    let pages: BTreeSet<usize> = net.pins.iter().map(|p| p.page).chain(net.wires.iter().map(|w| w.0)).collect();
+    let pages: Vec<String> = pages.iter().map(|&p| prj.pages[p].name.clone()).collect();
+    (pins.join(", "), pages.join(", "))
 }
 
 fn cable_sizing(prj: &Project, conns: &[Connection]) -> Table {

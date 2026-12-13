@@ -127,6 +127,16 @@ fn run_report_definition_lists_the_objects_a_definition_keeps_without_storing_it
     assert!(p.run(p.command("run_report_definition").unwrap(), &mut after, bad.as_object().unwrap()).is_err());
 }
 
+#[test]
+fn run_report_definition_lists_the_nets_of_the_analysis() {
+    let (p, prj) = setup();
+    let def = json!({ "root": "net", "filter": "named", "columns": [{ "header": "Potential", "format": "name" }, { "header": "Pages", "format": "pages" }] }).to_string();
+    let out = read_answer(&p, &prj, "run_report_definition", json!({ "definition": def }));
+    let rows = out["rows"].as_array().unwrap();
+    assert!(!rows.is_empty());
+    assert!(rows.iter().all(|r| !r[0].as_str().unwrap().is_empty() && !r[1].as_str().unwrap().is_empty()), "{rows:?}");
+}
+
 /// The demo project with terminal diagram blocks at =A1, =A1.P2, =A10 and =B1+CAB1, their pages
 /// generated (one step, undone exactly).
 fn blocks_at_levels() -> (crate::Plugins, Project) {
@@ -349,7 +359,7 @@ fn a_code_step_of_a_plugin_changes_the_table_of_a_definition_everywhere_it_runs(
     def["code"] = json!("count_rows");
     let stored = step(&p, &prj, "define_report", json!({ "definition": def.to_string() }), true, &[]);
     assert_eq!(stored.forms.report_defs[0].code, "count_rows");
-    let plain = openecraft_analysis::report_def::run(&stored, &stored.forms.report_defs[0]).unwrap();
+    let plain = openecraft_analysis::report_def::run_alone(&stored, &stored.forms.report_defs[0]).unwrap();
     let mut an = openecraft_core::analysis::Analysis::build(&stored);
     an.set_reports(p.reports_of(&stored));
     let table = an.report(&stored, ReportId::new("parts_by_number")).expect("a table");

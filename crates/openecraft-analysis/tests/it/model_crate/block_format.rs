@@ -1023,7 +1023,7 @@ fn pin_symbol(node: &path::Node) -> u64 {
 }
 
 fn reader<'a>(prj: &'a Project, obj: &'a Object) -> Reader<'a> {
-    Reader { prj, obj, bindings: &[], reads: Vec::new(), pending: 0, nodes: Vec::new(), handles: HashMap::new() }
+    Reader { prj, obj, derived: None, bindings: &[], reads: Vec::new(), pending: 0, nodes: Vec::new(), handles: HashMap::new() }
 }
 
 #[test]
@@ -1042,4 +1042,24 @@ fn the_parts_of_a_device_are_a_set_of_one_part_per_reference() {
     assert_eq!(text(&prj, &Object::Function(function), "count(device_parts)"), refs.len().to_string());
     prj.devices.get_mut(&tag).unwrap().parts.clear();
     assert_eq!(text(&prj, &device, "count(device_parts)"), "0");
+}
+
+/// Serves `voltage` at the first net.
+struct OneNet;
+
+impl Derived for OneNet {
+    fn value(&self, obj: &Object, names: &[String]) -> Option<Value> {
+        (*obj == Object::Derived(properties::DerivedKind::Net, 0) && names == ["voltage"]).then(|| Value::Text("24 V".into()))
+    }
+}
+
+#[test]
+fn a_derived_object_is_read_through_the_properties_a_run_passes_in() {
+    let prj = project();
+    let net = Object::Derived(properties::DerivedKind::Net, 0);
+    let c = evaluate_text_in(&prj, Some(&OneNet), &net, "voltage").unwrap();
+    assert_eq!(c.value, Value::Text("24 V".into()));
+    assert_eq!(c.reads, vec![Read { object: "net:0".into(), key: "voltage".into() }]);
+    assert!(matches!(evaluate_text_in(&prj, Some(&OneNet), &net, "current").unwrap().value, Value::Error(_)), "an unknown name");
+    assert!(matches!(evaluate_text(&prj, &net, "voltage").unwrap().value, Value::Error(_)), "no properties without a run");
 }

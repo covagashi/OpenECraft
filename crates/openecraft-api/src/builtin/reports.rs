@@ -110,13 +110,13 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     CtxSpec {
         name: "run_report_definition",
         help: tr_const!("Runs a report definition without storing it: the objects of one kind that a filter keeps, sorted, with a column per format"),
-        params: &[param("definition", Kind::Str, tr_const!("The definition as JSON: root (page, device, function, cable or part), filter, each, sorts (format, descending) and columns (header, format, width, optional, aggregate, tags, device_links), groups, total"))],
+        params: &[param("definition", Kind::Str, tr_const!("The definition as JSON: root (page, device, function, cable, part or net), filter, each, sorts (format, descending) and columns (header, format, width, optional, aggregate, tags, device_links), groups, total"))],
         run: |c, a| run_report_definition(c.project(), a),
     },
     CtxSpec {
         name: "define_report",
         help: tr_const!("Stores a report definition in the project, a report of its name beside the built-in ones; a definition of the same name is replaced"),
-        params: &[param("definition", Kind::Str, tr_const!("The definition as JSON with its name (snake_case) and title: root (page, device, function, cable or part), filter, each, sorts (format, descending) and columns (header, format, width, optional, aggregate, tags, device_links), groups, total, code (a step of list_report_steps)"))],
+        params: &[param("definition", Kind::Str, tr_const!("The definition as JSON with its name (snake_case) and title: root (page, device, function, cable, part or net), filter, each, sorts (format, descending) and columns (header, format, width, optional, aggregate, tags, device_links), groups, total, code (a step of list_report_steps)"))],
         run: define_report,
     },
     CtxSpec {
@@ -143,7 +143,7 @@ fn define_report(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     if openecraft_core::model::ReportId::new(&def.name).builtin().is_some() {
         return Err(tr_fmt!("{} is the name of a built-in report", def.name));
     }
-    openecraft_analysis::report_def::run(ctx.project(), &def)?;
+    openecraft_analysis::report_def::run_alone(ctx.project(), &def)?;
     ctx.edit(|prj| {
         let defs = &mut prj.forms.report_defs;
         match defs.iter_mut().find(|d| d.name == def.name) {
@@ -165,7 +165,7 @@ fn delete_report(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
 
 fn run_report_definition(prj: &Project, a: &Args) -> Result<Value, String> {
     let def: ReportDef = serde_json::from_str(a.req("definition")).map_err(|e| tr_fmt!("Invalid report definition: {}", e))?;
-    let t = openecraft_analysis::report_def::run(prj, &def)?;
+    let t = openecraft_analysis::report_def::run_alone(prj, &def)?;
     Ok(json!({ "headers": t.headers, "rows": t.rows }))
 }
 

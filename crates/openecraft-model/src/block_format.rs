@@ -646,24 +646,39 @@ fn failed(message: String) -> Computed {
 /// Evaluates the format of a definition for an object: `key` is the value key of the
 /// property at `obj` (the one the format belongs to).
 pub fn compute(prj: &Project, obj: &Object, d: &PropDef, key: &str) -> Computed {
+    compute_in(prj, None, obj, d, key)
+}
+
+fn compute_in(prj: &Project, derived: Option<&dyn Derived>, obj: &Object, d: &PropDef, key: &str) -> Computed {
     match program(&d.format.text, &d.format.bindings) {
-        Ok(p) => run(prj, obj, Some(key), &p, &d.format.bindings),
+        Ok(p) => run(prj, derived, obj, Some(key), &p, &d.format.bindings),
         Err(e) => failed(describe(&d.format.text, &e)),
     }
 }
 
-/// Evaluates a text as a format in the context of an object without a property of its own.
-pub fn evaluate_text(prj: &Project, obj: &Object, text: &str) -> Result<Computed, FormatError> {
-    let program = program(text, &[])?;
-    Ok(run(prj, obj, None, &program, &[]))
+/// Properties of the objects an analysis gives ([`Object::Derived`]); a report run passes them in.
+pub trait Derived {
+    /// The value of property `names` (as written: `name` or `net.name`) of a derived object; None: unknown name.
+    fn value(&self, obj: &Object, names: &[String]) -> Option<Value>;
 }
 
-fn run(prj: &Project, obj: &Object, key: Option<&str>, program: &Program, bindings: &[Binding]) -> Computed {
+/// Evaluates a text as a format in the context of an object without a property of its own.
+pub fn evaluate_text(prj: &Project, obj: &Object, text: &str) -> Result<Computed, FormatError> {
+    evaluate_text_in(prj, None, obj, text)
+}
+
+/// [`evaluate_text`] with the properties of derived objects.
+pub fn evaluate_text_in(prj: &Project, derived: Option<&dyn Derived>, obj: &Object, text: &str) -> Result<Computed, FormatError> {
+    let program = program(text, &[])?;
+    Ok(run(prj, derived, obj, None, &program, &[]))
+}
+
+fn run(prj: &Project, derived: Option<&dyn Derived>, obj: &Object, key: Option<&str>, program: &Program, bindings: &[Binding]) -> Computed {
     let (_guard, budget) = match enter(key.map(|k| (obj, k)), program.depth()) {
         Ok(g) => g,
         Err(message) => return failed(message),
     };
-    let mut reader = Reader { prj, obj, bindings, reads: Vec::new(), pending: 0, nodes: Vec::new(), handles: HashMap::new() };
+    let mut reader = Reader { prj, obj, derived, bindings, reads: Vec::new(), pending: 0, nodes: Vec::new(), handles: HashMap::new() };
     let outcome = program.run(&mut reader, budget);
     let mut value = outcome.value;
     // A nested evaluation runs out of what is left of the whole budget: say so in its terms.
@@ -720,6 +735,8 @@ enum Found {
 pub struct Reader<'a> {
     pub prj: &'a Project,
     pub obj: &'a Object,
+    /// The properties of derived objects, in a report run.
+    pub derived: Option<&'a dyn Derived>,
     /// The names of the format that are bound to a property.
     pub bindings: &'a [Binding],
     pub reads: Vec<Read>,
@@ -803,6 +820,12 @@ impl<'a> Reader<'a> {
             let located = path::locate_def(prj, o, &[], def, index).map_err(ResolveError::Message)?.ok_or(ResolveError::Unknown)?;
             self.note(Read { object: path::reference(prj, &located.object), key: located.key.clone() });
             return Ok(Found::Value(self.value_of(&located)));
+        }
+        if let Node::Object(o @ Object::Derived(..)) = node {
+            let names: Vec<String> = steps.iter().map(|s| s.name.clone()).collect();
+            let v = self.derived.and_then(|d| d.value(o, &names)).ok_or(ResolveError::Unknown)?;
+            self.note(Read { object: path::reference(prj, o), key: names.join(".") });
+            return Ok(Found::Value(v));
         }
         // A relation that leads to a set wins over a property of the same name.
         let set_first = path::SET_HOPS.contains(&first.name.as_str()) && path::hop(prj, node, &first.name).is_some();
@@ -893,7 +916,7 @@ impl<'a> Reader<'a> {
         let prj = self.prj;
         let def = at.def;
         if !def.format.is_empty() && properties::block_own(prj, &at.object, def, &at.key).is_none() {
-            let c = compute(prj, &at.object, def, &at.key);
+            let c = compute_in(prj, self.derived, &at.object, def, &at.key);
             self.pending = self.pending.saturating_add(c.steps);
             for r in c.reads {
                 self.note(r);
