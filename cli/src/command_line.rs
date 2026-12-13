@@ -10,8 +10,20 @@ use serde_json::json;
 /// Tools that only make sense in an MCP session, which keeps the project in memory.
 const SESSION_ONLY: [&str; 2] = ["undo", "redo"];
 
-/// Runs the command line `argv` (without the program name); returns what it prints.
+/// Runs the command line `argv` (without the program name); returns what it prints. A
+/// failure is written to the log file (`log_file`) with its kind.
 pub fn run(argv: &[String]) -> Result<String, String> {
+    openecraft_core::error_kind::clear();
+    let mut name = None;
+    let result = run_named(argv, &mut name);
+    if let Err(e) = &result {
+        crate::log_file::failed(name.as_deref().unwrap_or("openecraft-cli"), e);
+    }
+    result
+}
+
+/// [`run`]; `name` is the command, once it is known.
+fn run_named(argv: &[String], name: &mut Option<String>) -> Result<String, String> {
     let mut inv = args::parse(argv)?;
     let lang = inv.options.lang.clone();
     let lang = lang.as_deref();
@@ -23,6 +35,7 @@ pub fn run(argv: &[String]) -> Result<String, String> {
         return Ok(version());
     }
     let command = inv.command.clone().unwrap_or_else(|| "help".to_string());
+    *name = Some(command.clone());
     let command = command.as_str();
     if lang.is_none() && command != "mcp" {
         openecraft_i18n::init(None);
@@ -122,7 +135,7 @@ fn read_json_argument(value: Option<&str>) -> Result<Option<String>, String> {
 }
 
 fn unknown(name: &str) -> String {
-    tr_fmt!("Unknown command: {}. Run openecraft-cli help for a list.", name)
+    openecraft_api::coded(openecraft_api::ErrorKind::NotFound, tr_fmt!("Unknown command: {}. Run openecraft-cli help for a list.", name))
 }
 
 fn usage(session: &Session) -> String {

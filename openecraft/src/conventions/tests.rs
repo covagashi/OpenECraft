@@ -356,11 +356,12 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("sections", &["model"]),
     ("engine", &["geom", "model", "objectid"]),
     ("page_tree", &["model", "sections", "structure"]),
+    ("allocation", &["frame", "geom", "model"]),
     ("frame", &["geom", "model"]),
     ("draw", &["geom", "model", "symbols", "text"]),
     ("dxf_header", &[]),
     ("text", &["frame", "geom", "model", "symbols"]),
-    ("numbering", &["frame", "index", "model", "ops", "sections", "structure"]),
+    ("numbering", &["allocation", "frame", "index", "model", "ops", "sections", "structure"]),
     ("arrange", &["geom", "model", "ops", "routing", "symlib"]),
     ("search", &["model", "properties", "schema", "symbols"]),
     ("unplaced", &["model", "parts", "plc", "plc_hw", "symbols"]),
@@ -397,7 +398,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("nailboard", &["analysis", "geom", "harness", "model", "render", "svg", "symbols"]),
     ("marking", &["index", "model", "netlist", "panel", "strips", "structure", "xlsx"]),
     ("fluid", &["issue", "model", "netlist", "panel", "symbols", "wirenum"]),
-    ("references", &["frame", "index", "model", "netlist", "properties", "structure", "symbols"]),
+    ("references", &["frame", "functions", "index", "model", "netlist", "properties", "structure", "symbols"]),
     ("electrofluid", &["fluid", "index", "issue", "model", "references", "structure", "symbols"]),
     ("process", &["index", "model", "symbols"]),
     ("plc", &["charset", "frame", "model", "netlist", "plc_hw", "symbols", "symlib", "text"]),
@@ -482,9 +483,9 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("integration", &["analysis", "cross_select", "freecad", "interchange", "issue", "kicad", "model", "netlist", "panel", "parts", "structure", "wiring"]),
     // 8 project files, sharing, verification
     ("collab", &["inspection", "model", "report_blocks", "review"]),
-    ("archive", &["analysis", "document", "ext", "fsys", "model", "pdf", "storage", "zip"]),
-    ("storage", &["archive", "document", "fsys", "model", "objectid", "parallel"]),
-    ("store", &["archive", "engine", "fsys", "model", "parallel", "storage", "uuid", "working_copy", "zip"]),
+    ("archive", &["analysis", "document", "error_kind", "ext", "fsys", "model", "pdf", "storage", "zip"]),
+    ("storage", &["archive", "document", "error_kind", "fsys", "model", "objectid", "parallel"]),
+    ("store", &["archive", "engine", "error_kind", "fsys", "model", "parallel", "storage", "uuid", "working_copy", "zip"]),
     ("projects", &["archive", "index", "issue", "model", "properties", "storage", "store", "verify"]),
     ("project_copy", &["archive", "model", "projects", "store"]),
     ("share", &["archive", "model", "parts"]),
@@ -518,7 +519,7 @@ fn core_modules_respect_the_layer_rules() {
 /// The rules among the modules of `openecraft-base`, which the compiler does not enforce
 /// (it only keeps them from referring to core): each refers to the modules listed, nothing
 /// else. Modules without an entry refer to none.
-const BASE_RULES: &[(&str, &[&str])] = &[("format_lang", &["units"]), ("formula", &["format_lang"]), ("table", &["params"]), ("wallscan", &["raster"]), ("xlsx", &["xml", "zip"])];
+const BASE_RULES: &[(&str, &[&str])] = &[("format_lang", &["units"]), ("formula", &["format_lang"]), ("params", &["error_kind"]), ("table", &["params"]), ("wallscan", &["raster"]), ("xlsx", &["xml", "zip"])];
 
 #[test]
 fn base_modules_respect_their_rules() {

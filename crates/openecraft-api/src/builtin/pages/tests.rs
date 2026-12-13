@@ -327,3 +327,31 @@ fn set_section_before_moves_to_the_front_and_back_keeping_the_numbers() {
     c.step("set_section", json!({ "section": "E", "move": "down" }));
     assert_eq!(section_rows(&c.prj).iter().map(|r| (r.0.as_str(), r.1.as_str())).collect::<Vec<_>>(), [("A", "Section A"), ("E", "Section B"), ("B", "Section E"), ("C", "Section C"), ("F", "Section F")]);
 }
+
+#[test]
+fn the_reference_rules_are_set_by_commands() {
+    use crate::builtin::testing::{new_session, run};
+    use openecraft_core::model::SymbolInst;
+    use openecraft_core::references::{self, Display};
+    let mut s = new_session();
+    let prj = s.project_mut().unwrap();
+    prj.pages[0].symbols.push(SymbolInst { id: 11, sym: "coil".into(), tag: "-K1".into(), ..Default::default() });
+    prj.devices.entry("-K1".into()).or_default();
+    let shown = run(&mut s, "set_cross_references", json!({ "first_only": true })).unwrap();
+    assert_eq!(shown["first_only"], true);
+    assert!(s.project().unwrap().xref.first_only);
+    run(&mut s, "set_properties", json!({ "object": "device:-K1", "values": { (references::DEVICE_DISPLAY_PROPERTY): "Never" } })).unwrap();
+    let prj = s.project().unwrap();
+    assert_eq!(references::display(prj, &prj.pages[0].symbols[0]), Display::Never);
+    run(&mut s, "set_properties", json!({ "object": "function:11", "values": { (references::DISPLAY_PROPERTY): "Always" } })).unwrap();
+    let prj = s.project().unwrap();
+    assert_eq!(references::display(prj, &prj.pages[0].symbols[0]), Display::Always);
+    // The listed references follow the switch as the drawing does.
+    let prj = s.project_mut().unwrap();
+    prj.pages[0].symbols.push(SymbolInst { id: 12, sym: "no".into(), tag: "-K1".into(), pins: vec!["13".into(), "14".into()], ..Default::default() });
+    run(&mut s, "set_properties", json!({ "object": "device:-K1", "values": { (references::DEVICE_DISPLAY_PROPERTY): "" } })).unwrap();
+    let listed = |s: &mut crate::builtin::testing::Session| run(s, "list_cross_references", json!({ "id": 12 })).unwrap()[0]["references"].as_array().unwrap().len();
+    assert_eq!(listed(&mut s), 1);
+    run(&mut s, "set_properties", json!({ "object": "function:12", "values": { (references::DISPLAY_PROPERTY): "Never" } })).unwrap();
+    assert_eq!(listed(&mut s), 0);
+}

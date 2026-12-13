@@ -8,6 +8,7 @@
 3D model	3D model
 3D routing	3D vedení
 3D view	3D pohled
+A connection class needs a name	Třída spojení potřebuje název
 A luminaire is calculated from its luminous flux alone: give its part a light distribution	Svítidlo se počítá pouze z jeho světelného toku: zadejte jeho artiklu rozložení svítivosti
 A motion named {} already exists	Pohyb s názvem {} již existuje
 A routing path needs {} points at least	Trasa vedení potřebuje alespoň {} bodů
@@ -116,6 +117,8 @@ Configurator	Konfigurátor
 Connect	Připojit
 Connected to	Připojeno k
 Connecting…	Připojování…
+Connection class	Třída spojení
+Connection class {} already exists	Třída spojení {} již existuje
 Connection point	Přípojný bod
 Connection points	Přípojné body
 Connections	Spojení
@@ -470,6 +473,7 @@ No workspace named {}	Žádný pracovní prostor s názvem {}
 Nominal size	Jmenovitá světlost
 None	Žádné
 Not OK	Nevyhovuje
+Not a check scheme: {}	Není schéma kontroly: {}
 Not a language code: {}	Nejde o kód jazyka: {}
 Not a macro file: {}	Nejde o soubor maker: {}
 Not a settings file: {}	Není soubor nastavení: {}
@@ -758,6 +762,7 @@ Start page	Úvodní stránka
 Started	Zahájeno
 State	Stav
 Status	Stav
+Step {} of the batch ({}) failed, the batch was taken back: {}	Krok {} dávky ({}) selhal, dávka byla vrácena zpět: {}
 Stop	Stop
 String	String
 Strip	Svorkovnice
@@ -779,6 +784,7 @@ T-junction	T-kus
 Table of contents	Obsah
 Tables	Tabulky
 Tag	Označení
+Target	Cíl
 Task area	Oblast zrakového úkolu
 Technical data	Technické údaje
 Temperature-rise verification (IEC 61439-1)	Ověření oteplení (IEC 61439-1)

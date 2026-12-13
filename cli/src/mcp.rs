@@ -42,6 +42,10 @@ pub fn root_from_env() -> Option<PathBuf> {
 /// Parameters of the tools that name files or folders.
 const PATH_PARAMS: [&str; 13] = ["path", "output", "folder", "database", "target", "template", "macros", "logo", "base", "ours", "theirs", "board", "workspaces"];
 
+/// Parameters of one tool that name a file unless they hold its content (JSON, starting with `{`), where the
+/// same name is no file in other tools (the check scheme of `check`, the report scheme of `report`).
+const TOOL_PATH_PARAMS: [(&str, &str); 1] = [("check", "scheme")];
+
 /// Parameters of the tools that name several files, separated by `;`.
 const PATH_LIST_PARAMS: [&str; 1] = ["files"];
 
@@ -62,7 +66,8 @@ fn path_values<'a>(tool: &str, args: &'a Map<String, Value>) -> Vec<(&'a str, &'
         .filter_map(|(name, value)| Some((name.as_str(), value.as_str()?)))
         .flat_map(|(name, value)| {
             let list = PATH_LIST_PARAMS.contains(&name);
-            let values: Vec<&str> = if list { value.split(';').collect() } else if PATH_PARAMS.contains(&name) { vec![value] } else { Vec::new() };
+            let own = TOOL_PATH_PARAMS.contains(&(tool, name)) && !value.trim_start().starts_with('{');
+            let values: Vec<&str> = if list { value.split(';').collect() } else if PATH_PARAMS.contains(&name) || own { vec![value] } else { Vec::new() };
             values.into_iter().map(move |v| (name, v.trim()))
         })
         // Built-in templates are names, not files.
@@ -116,7 +121,7 @@ fn confine(root: &Path, tool: &str, args: &Map<String, Value>) -> Result<(), Str
     let root = resolve(root);
     for (_, path) in path_values(tool, args) {
         if !resolve(Path::new(path)).starts_with(&root) {
-            return Err(format!("{} is outside {}, the folder this MCP server may use (OPENECRAFT_MCP_ROOT)", shown(Path::new(path)), shown(&root)));
+            return Err(openecraft_api::coded(openecraft_api::ErrorKind::Refused, format!("{} is outside {}, the folder this MCP server may use (OPENECRAFT_MCP_ROOT)", shown(Path::new(path)), shown(&root))));
         }
     }
     Ok(())
@@ -125,6 +130,28 @@ fn confine(root: &Path, tool: &str, args: &Map<String, Value>) -> Result<(), Str
 /// The tools of the session for the protocol: relative files are in the root folder,
 /// files outside it are refused.
 struct Cli<'a>(&'a mut Session);
+
+impl Cli<'_> {
+    fn run(&mut self, name: &str, args: &Map<String, Value>) -> Result<Value, String> {
+        let tool = tools::lookup(self.0, name).ok_or_else(|| openecraft_api::coded(openecraft_api::ErrorKind::NotFound, format!("unknown tool: {name}")))?;
+        let mut args = args.clone();
+        if let Some(root) = self.0.mcp_root.clone() {
+            anchor(&root, name, &mut args);
+            confine(&root, name, &args)?;
+            // The commands of a batch name their files as they would alone.
+            if name == openecraft_api::output::BATCH.name {
+                for step in args.get_mut("steps").and_then(Value::as_array_mut).into_iter().flatten() {
+                    let command = step.get("command").and_then(Value::as_str).unwrap_or_default().to_string();
+                    if let Some(step_args) = step.get_mut("args").and_then(Value::as_object_mut) {
+                        anchor(&root, &command, step_args);
+                        confine(&root, &command, step_args)?;
+                    }
+                }
+            }
+        }
+        tools::call(self.0, tool, &args)
+    }
+}
 
 impl Host for Cli<'_> {
     fn tools(&self) -> Vec<ToolInfo> {
@@ -137,13 +164,11 @@ impl Host for Cli<'_> {
     }
 
     fn call(&mut self, name: &str, args: &Map<String, Value>) -> Result<Value, String> {
-        let tool = tools::lookup(self.0, name).ok_or_else(|| format!("unknown tool: {name}"))?;
-        let mut args = args.clone();
-        if let Some(root) = self.0.mcp_root.clone() {
-            anchor(&root, name, &mut args);
-            confine(&root, name, &args)?;
+        let result = self.run(name, args);
+        if let Err(e) = &result {
+            crate::log_file::failed(name, e);
         }
-        tools::call(self.0, tool, &args)
+        result
     }
 
     fn instructions(&self) -> String {
@@ -184,6 +209,7 @@ pub fn serve(session: &mut Session, input: impl BufRead, mut output: impl Write)
 /// Answer to one message; `None` for notifications and responses.
 pub fn handle(session: &mut Session, msg: &Value) -> Option<Value> {
     let offer = Offer::new(session.mcp_tools.clone());
+    log::trace!("{}", mcp::method(msg).unwrap_or("response"));
     mcp::handle(&mut Cli(session), &offer, msg)
 }
 

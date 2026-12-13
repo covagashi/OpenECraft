@@ -44,7 +44,7 @@ Meldungen der Sitzung.
 | Makros | Elemente auswählen, Rechtsklick › *Auswahl als Makro speichern…*; aus dem Einfügezentrum oder mit *Einfügen › Makro…* platzieren; das Einfügezentrum zeigt sie als Baum ihrer Kategorien, deren Ebenen ` / ` mit Leerzeichen trennt (`Motoren / Stern-Dreieck`; eine Kategorie wie `E/A-Module` bleibt eine Ebene); der Bereich *Makros* zeigt denselben Baum und findet Makros mit derselben Suche |
 | Konfigurator | *Projektdaten › Konfigurator*: Optionen, Regeln mit Seitenmakros, *Seiten erzeugen* |
 | Massenänderungen | *Projektdaten › In Tabelle bearbeiten* (oder die Tabellenschaltfläche eines Navigators): Betriebsmittel, Verbindungen, Klemmen, Kabel, Steckerpins, SPS-Punkte, Seiten, Artikel und die Ergebnisse der Prüfung; filtern, bearbeiten, füllen, suchen und ersetzen, CSV |
-| Projektprüfung | Fenster *Meldungen* (`F4`): sortierbare Tabelle der Meldungen; ein Klick zeigt das Objekt, ein Rechtsklick akzeptiert, ändert die Stufe oder schaltet die Prüfung ab |
+| Projektprüfung | Fenster *Meldungen* (`F4`): sortierbare Tabelle der Meldungen; ein Klick zeigt das Objekt, ein Rechtsklick akzeptiert, ändert die Stufe oder schaltet die Prüfung ab; *Teil des Projekts prüfen* prüft das Projekt, diese Seite, die Auswahl oder nur die akzeptierten Meldungen erneut |
 | Gehäuseklimatisierung | Schaltschrankaufbau: das Gehäuse auswählen › *Kühlungsabschätzung (IEC 60890)* |
 | Erwärmungsnachweis | Schaltschrankaufbau: das Gehäuse auswählen › *Erwärmungsnachweis (IEC 61439-1)*; die gleichnamige Auswertung für alle Gehäuse |
 | Klemmenleisten / SPS | *Betriebsmittel › Klemmenleisten* / *Betriebsmittel › SPS-Übersicht* |

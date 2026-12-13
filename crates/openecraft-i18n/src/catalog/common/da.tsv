@@ -8,6 +8,7 @@
 3D model	3D-model
 3D routing	3D-føring
 3D view	3D-visning
+A connection class needs a name	En forbindelsesklasse skal have et navn
 A luminaire is calculated from its luminous flux alone: give its part a light distribution	En armatur beregnes kun ud fra sin lysstrøm: giv dens artikel en lysfordeling
 A motion named {} already exists	En bevægelse med navnet {} findes allerede
 A routing path needs {} points at least	En føringsvej kræver mindst {} punkter
@@ -116,6 +117,8 @@ Configurator	Konfigurator
 Connect	Forbind
 Connected to	Forbundet med
 Connecting…	Opretter forbindelse…
+Connection class	Forbindelsesklasse
+Connection class {} already exists	Forbindelsesklassen {} findes allerede
 Connection point	Tilslutningspunkt
 Connection points	Tilslutningspunkter
 Connections	Forbindelser
@@ -470,6 +473,7 @@ No workspace named {}	Der er intet arbejdsområde med navnet {}
 Nominal size	Nominel størrelse
 None	Ingen
 Not OK	Ikke OK
+Not a check scheme: {}	Ikke et kontrolskema: {}
 Not a language code: {}	Ikke en sprogkode: {}
 Not a macro file: {}	Ikke en makrofil: {}
 Not a settings file: {}	Ikke en indstillingsfil: {}
@@ -758,6 +762,7 @@ Start page	Startside
 Started	Startet
 State	Tilstand
 Status	Status
+Step {} of the batch ({}) failed, the batch was taken back: {}	Trin {} i batchen ({}) mislykkedes, batchen blev taget tilbage: {}
 Stop	Stop
 String	Streng
 Strip	Klemrække
@@ -779,6 +784,7 @@ T-junction	T-stykke
 Table of contents	Indholdsfortegnelse
 Tables	Tabeller
 Tag	Betegnelse
+Target	Mål
 Task area	Synsopgaveområde
 Technical data	Tekniske data
 Temperature-rise verification (IEC 61439-1)	Eftervisning af temperaturstigning (IEC 61439-1)

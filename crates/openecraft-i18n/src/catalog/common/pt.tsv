@@ -8,6 +8,7 @@
 3D model	Modelo 3D
 3D routing	Roteamento 3D
 3D view	Vista 3D
+A connection class needs a name	Uma classe de conexão precisa de um nome
 A luminaire is calculated from its luminous flux alone: give its part a light distribution	Uma luminária é calculada apenas pelo seu fluxo luminoso: dê uma distribuição luminosa à sua peça
 A motion named {} already exists	Já existe um movimento chamado {}
 A routing path needs {} points at least	Um caminho de roteamento requer pelo menos {} pontos
@@ -116,6 +117,8 @@ Configurator	Configurador
 Connect	Conectar
 Connected to	Conectado a
 Connecting…	Conectando…
+Connection class	Classe de conexão
+Connection class {} already exists	A classe de conexão {} já existe
 Connection point	Ponto de conexão
 Connection points	Pontos de conexão
 Connections	Conexões
@@ -470,6 +473,7 @@ No workspace named {}	Nenhum espaço de trabalho chamado {}
 Nominal size	Diâmetro nominal
 None	Nenhum
 Not OK	Não OK
+Not a check scheme: {}	Não é um esquema de verificação: {}
 Not a language code: {}	Não é um código de idioma: {}
 Not a macro file: {}	Não é um arquivo de macro: {}
 Not a settings file: {}	Não é um arquivo de configurações: {}
@@ -758,6 +762,7 @@ Start page	Página inicial
 Started	Iniciado
 State	Estado
 Status	Status
+Step {} of the batch ({}) failed, the batch was taken back: {}	A etapa {} do lote ({}) falhou, o lote foi desfeito: {}
 Stop	Desligar
 String	String
 Strip	Régua de bornes
@@ -779,6 +784,7 @@ T-junction	Peça em T
 Table of contents	Sumário
 Tables	Tabelas
 Tag	Identificador
+Target	Destino
 Task area	Área de tarefa
 Technical data	Dados técnicos
 Temperature-rise verification (IEC 61439-1)	Verificação da elevação de temperatura (IEC 61439-1)

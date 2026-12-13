@@ -8,6 +8,7 @@
 3D model	Model 3D
 3D routing	Prowadzenie 3D
 3D view	Widok 3D
+A connection class needs a name	Klasa połączenia musi mieć nazwę
 A luminaire is calculated from its luminous flux alone: give its part a light distribution	Oprawa jest obliczana tylko na podstawie swojego strumienia świetlnego: podaj rozsył światła dla jej artykułu
 A motion named {} already exists	Ruch o nazwie {} już istnieje
 A routing path needs {} points at least	Ścieżka prowadzenia wymaga co najmniej {} punktów
@@ -116,6 +117,8 @@ Configurator	Konfigurator
 Connect	Połącz
 Connected to	Połączono z
 Connecting…	Łączenie…
+Connection class	Klasa połączenia
+Connection class {} already exists	Klasa połączenia {} już istnieje
 Connection point	Punkt połączenia
 Connection points	Punkty połączeń
 Connections	Połączenia
@@ -474,6 +477,7 @@ No workspace named {}	Nie ma obszaru roboczego o nazwie {}
 Nominal size	Średnica nominalna
 None	Brak
 Not OK	Nie OK
+Not a check scheme: {}	To nie jest schemat kontroli: {}
 Not a language code: {}	To nie jest kod języka: {}
 Not a macro file: {}	To nie jest plik makr: {}
 Not a settings file: {}	To nie jest plik ustawień: {}
@@ -762,6 +766,7 @@ Start page	Strona startowa
 Started	Rozpoczęto
 State	Stan
 Status	Stan
+Step {} of the batch ({}) failed, the batch was taken back: {}	Krok {} partii ({}) nie powiódł się, partia została cofnięta: {}
 Stop	Stop
 String	Łańcuch
 Strip	Listwa zaciskowa
@@ -783,6 +788,7 @@ T-junction	Trójnik
 Table of contents	Spis treści
 Tables	Tabele
 Tag	Oznaczenie
+Target	Cel
 Task area	Obszar zadania wzrokowego
 Technical data	Dane techniczne
 Temperature-rise verification (IEC 61439-1)	Weryfikacja przyrostu temperatury (IEC 61439-1)

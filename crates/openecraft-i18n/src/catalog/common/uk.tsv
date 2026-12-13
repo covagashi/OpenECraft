@@ -8,6 +8,7 @@
 3D model	3D-модель
 3D routing	3D-прокладання
 3D view	3D-вигляд
+A connection class needs a name	Класу з’єднання потрібна назва
 A luminaire is calculated from its luminous flux alone: give its part a light distribution	Світильник розраховується лише за його світловим потоком: задайте його виробу світлорозподіл
 A motion named {} already exists	Рух із назвою {} вже існує
 A routing path needs {} points at least	Траса прокладання потребує щонайменше {} точок
@@ -116,6 +117,8 @@ Configurator	Конфігуратор
 Connect	Підключитися
 Connected to	Підключено до
 Connecting…	Підключення…
+Connection class	Клас з’єднання
+Connection class {} already exists	Клас з’єднання {} уже існує
 Connection point	Точка підключення
 Connection points	Точки підключення
 Connections	З’єднання
@@ -470,6 +473,7 @@ No workspace named {}	Немає робочого простору з назво
 Nominal size	Номінальний розмір
 None	Немає
 Not OK	Не OK
+Not a check scheme: {}	Не є схемою перевірки: {}
 Not a language code: {}	Не код мови: {}
 Not a macro file: {}	Не файл макросів: {}
 Not a settings file: {}	Не файл налаштувань: {}
@@ -758,6 +762,7 @@ Start page	Початкова сторінка
 Started	Розпочато
 State	Стан
 Status	Стан
+Step {} of the batch ({}) failed, the batch was taken back: {}	Крок {} пакета ({}) не виконано, пакет скасовано: {}
 Stop	Стоп
 String	Ланцюжок
 Strip	Клемник
@@ -779,6 +784,7 @@ T-junction	Т-подібний вузол
 Table of contents	Зміст
 Tables	Таблиці
 Tag	Позначення
+Target	Ціль
 Task area	Зона зорової задачі
 Technical data	Технічні дані
 Temperature-rise verification (IEC 61439-1)	Перевірка перевищення температури (IEC 61439-1)

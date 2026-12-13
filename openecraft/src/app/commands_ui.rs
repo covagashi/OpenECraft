@@ -32,6 +32,15 @@ fn command_step(session: &mut Session, plugins: &openecraft_api::Plugins, name: 
 }
 
 impl App {
+    /// The ends of the connection of the selected wire on the current page, as (source, target).
+    pub(super) fn selected_connection(&self) -> Option<[String; 2]> {
+        let prj = &self.session.prj;
+        let page = self.session.page;
+        let wire = self.editor.selection.iter().find(|id| prj.pages.get(page).is_some_and(|p| p.wires.iter().any(|w| w.id == **id)))?;
+        let c = openecraft_core::netlist::ends::of_wire(prj, self.session.analysis.connections.as_slice(), page, *wire)?;
+        Some([openecraft_core::netlist::pin_designation(prj, c.a), openecraft_core::netlist::pin_designation(prj, c.b)])
+    }
+
     /// Whether a command can run now.
     pub(super) fn cmd_enabled(&self, cmd: Cmd) -> bool {
         let has_sel = !self.editor.selection.is_empty();
@@ -73,6 +82,7 @@ impl App {
             Cmd::PdfInLanguage => !self.session.prj.languages.targets.is_empty(),
             Cmd::UpdateReportBlocks => !self.session.prj.report_blocks.is_empty(),
             Cmd::RenameDevice | Cmd::PartSelection => self.selected_tag().is_some(),
+            Cmd::ExchangeConnectionEnds => !self.remote.viewer() && self.plugins.command("exchange_connection_ends").is_some() && self.selected_connection().is_some(),
             Cmd::RenameCable => self.selected_cable().is_some() && self.page_editable() && !self.remote.viewer() && self.can_rename_cable(),
             Cmd::NewTerminalStrip => !self.remote.viewer(),
             Cmd::EditFormat => !self.remote.viewer() && format_ui::formattable(&self.session.prj).next().is_some(),
@@ -631,6 +641,17 @@ impl App {
                 Ok(n) => self.notify(ctx, tr_fmt!("{} wires changed", n)),
                 Err(e) => self.notify_error(ctx, e),
             },
+            Cmd::ExchangeConnectionEnds => {
+                if let Some([from, to]) = self.selected_connection() {
+                    match command_step(&mut self.session, &self.plugins, "exchange_connection_ends", json!({ "from": from, "to": to })) {
+                        Ok(v) => {
+                            let end = |k: &str| v[k].as_str().unwrap_or_default().to_string();
+                            self.notify(ctx, tr_fmt!("The connection runs from {} to {} now", end("source"), end("target")));
+                        }
+                        Err(e) => self.notify_error(ctx, e),
+                    }
+                }
+            }
             Cmd::Properties => self.open_properties(ctx),
             Cmd::EditFormat => self.open_format_any(),
             Cmd::RenameCable => {
@@ -746,7 +767,14 @@ impl App {
             Cmd::FullScreen => self.toggle_full_screen(ctx),
             Cmd::MinimizeRibbon => self.shell.ribbon_minimized = !self.shell.ribbon_minimized,
             // ------------------------------------------------------------ engineering
-            Cmd::DeviceNumbering => self.numbering_ui.show_devices = true,
+            Cmd::DeviceNumbering => {
+                // The run starts from the format new devices get their tags by.
+                if self.session.prj.device_tags.by_format {
+                    self.numbering_ui.devices.format = self.session.prj.device_tags.format.clone();
+                }
+                self.numbering_ui.show_devices = true;
+            }
+            Cmd::DeviceTags => self.settings.open_at(settings_ui::Node::DeviceTags),
             Cmd::WireNumbering => self.settings.open_at(settings_ui::Node::WireNumbering),
             Cmd::UpdateReportBlocks => self.generate_report_blocks(ctx),
             Cmd::CheckSettings => self.settings.open_at(settings_ui::Node::Checks),

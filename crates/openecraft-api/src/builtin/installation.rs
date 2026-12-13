@@ -157,12 +157,12 @@ fn circuit_json(prj: &Project, supply: &inst::Supply, c: &inst::Circuit, unplace
 
 fn room_arg(prj: &Project, a: &Args) -> Result<usize, String> {
     let room = a.str("room").map(str::trim).unwrap_or("");
-    prj.layout.enclosures.iter().position(|e| e.is_room() && e.name == room).ok_or_else(|| tr_fmt!("No room named {}", room))
+    prj.layout.enclosures.iter().position(|e| e.is_room() && e.name == room).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No room named {}", room)))
 }
 
 /// Where device `tag` is placed: its item.
 fn placed_json(prj: &Project, tag: &str) -> Result<Value, String> {
-    let (ri, it) = prj.layout.find_device(tag).ok_or_else(|| tr_fmt!("No socket outlet, switch or light {}", tag))?;
+    let (ri, it) = prj.layout.find_device(tag).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No socket outlet, switch or light {}", tag)))?;
     let e = &prj.layout.enclosures[ri];
     Ok(json!({ "id": it.id, "device": tag, "part": it.part, "room": e.name, "face": panel::room_face_key(e, it.face), "x": it.x, "y": it.y }))
 }
@@ -195,7 +195,7 @@ fn place_installation(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
                 inst::name_item(prj, id, tag).inspect_err(|_| prj.layout.enclosures[ri].items.retain(|i| i.id != id))?;
             }
             let e = &prj.layout.enclosures[ri];
-            let it = e.item(id).ok_or_else(|| tr_fmt!("No socket outlet, switch or light {}", id))?;
+            let it = e.item(id).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No socket outlet, switch or light {}", id)))?;
             let device = if it.tag.is_empty() { Value::Null } else { json!(it.tag) };
             return Ok(json!({ "id": id, "device": device, "part": it.part, "room": e.name, "face": panel::room_face_key(e, it.face), "x": it.x, "y": it.y }));
         };
@@ -235,7 +235,7 @@ fn list_circuits(prj: &Project, a: &Args) -> Result<Value, String> {
     let supply = inst::Supply::of(prj, &nl, &openecraft_core::netlist::connections(prj, &nl, &open));
     let out: Vec<Value> = list.iter().filter(|c| only.is_none_or(|b| c.breaker == b)).map(|c| circuit_json(prj, &supply, c, a.flag("unplaced"))).collect();
     if let (Some(b), true) = (only, out.is_empty()) {
-        return Err(tr_fmt!("No socket outlet, switch, light or heating element behind {} in the schematic", b));
+        return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No socket outlet, switch, light or heating element behind {} in the schematic", b)));
     }
     Ok(Value::Array(out))
 }
@@ -277,10 +277,10 @@ fn set_plan_symbol(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         let number = a.req("part");
         let symbol = a.str("symbol").unwrap_or_default().trim().to_string();
         if !symbol.is_empty() && prj.symbol(&symbol).is_none() {
-            return Err(tr_fmt!("Unknown symbol: {}", symbol));
+            return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown symbol: {}", symbol)));
         }
-        inst::take_part(prj, number).ok_or_else(|| tr_fmt!("Unknown part: {}", number))?;
-        let part = prj.parts.iter_mut().find(|p| p.number == number).ok_or_else(|| tr_fmt!("Unknown part: {}", number))?;
+        inst::take_part(prj, number).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown part: {}", number)))?;
+        let part = prj.parts.iter_mut().find(|p| p.number == number).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown part: {}", number)))?;
         part.plan_symbol = symbol;
         let part = part.clone();
         let shown = inst::kind_of(&part).map(|k| inst::plan_symbol(prj, &part, k));

@@ -8,6 +8,7 @@
 3D model	3D モデル
 3D routing	3D 配線ルート
 3D view	3D ビュー
+A connection class needs a name	接続クラスには名前が必要です
 A luminaire is calculated from its luminous flux alone: give its part a light distribution	照明器具は光束だけから計算されます。その部品に配光を指定してください
 A motion named {} already exists	{} という名前のモーションは既に存在します
 A routing path needs {} points at least	配線経路には少なくとも {} 個の点が必要です
@@ -113,6 +114,8 @@ Configurator	コンフィギュレーター
 Connect	接続
 Connected to	接続先
 Connecting…	接続中…
+Connection class	接続クラス
+Connection class {} already exists	接続クラス {} は既に存在します
 Connection point	接続ポイント
 Connection points	接続ポイント
 Connections	接続
@@ -465,6 +468,7 @@ No workspace named {}	{} という名前のワークスペースはありませ�
 Nominal size	呼び径
 None	なし
 Not OK	NG
+Not a check scheme: {}	チェックスキームではありません: {}
 Not a language code: {}	言語コードではありません: {}
 Not a macro file: {}	マクロファイルではありません: {}
 Not a settings file: {}	設定ファイルではありません: {}
@@ -752,6 +756,7 @@ Start page	スタートページ
 Started	開始済み
 State	状態
 Status	ステータス
+Step {} of the batch ({}) failed, the batch was taken back: {}	バッチの手順 {} ({}) が失敗したため、バッチ全体を取り消しました: {}
 Stop	停止
 String	ストリング
 Strip	被覆剥き
@@ -773,6 +778,7 @@ T-junction	T分岐
 Table of contents	目次
 Tables	テーブル
 Tag	タグ
+Target	接続先
 Task area	作業領域
 Technical data	技術データ
 Temperature-rise verification (IEC 61439-1)	温度上昇の検証 (IEC 61439-1)
