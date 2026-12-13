@@ -175,3 +175,135 @@ fn the_editor_host_offers_the_library_tools_with_a_folder_and_answers_as_the_sha
     assert!(work.prj.symbols.iter().any(|s| s.key == "user:new"));
     assert_eq!(work.notes.len(), 1, "the notes for the save are left before the take");
 }
+
+#[test]
+fn the_editor_host_opens_pages_selects_and_previews() {
+    let plugins = Plugins::new(Vec::<String>::new());
+    let mut prj = demo_project();
+    let index = openecraft_core::index::Index::build(&prj);
+    let (tag, main) = index.devices.iter().find_map(|(tag, d)| d.mains.first().map(|m| (tag.clone(), *m))).unwrap();
+    let functions: Vec<u64> = prj.pages[main.page].symbols.iter().filter(|s| s.tag == tag).map(|s| s.id).collect();
+    let name = openecraft_core::structure::page_full_name(&prj.pages[1]);
+    let pages = prj.pages.len();
+    let mut host = EditorHost::new(&plugins, &mut prj, 0, Vec::new());
+    for tool in ["open_page", "set_selection", "preview"] {
+        assert_eq!(host.effect(tool, &Map::new()), Some(Effect::Read), "{tool}");
+        assert!(editor_offer().offers(tool), "{tool}");
+    }
+    host.call("open_page", &args(json!({ "page": name }))).unwrap();
+    assert_eq!((host.page, host.show.clone()), (1, Some((1, Vec::new()))));
+    host.call("open_page", &args(json!({ "position": pages }))).unwrap();
+    assert_eq!(host.page, pages - 1);
+    let past = host.call("open_page", &args(json!({ "position": 0 }))).unwrap_err();
+    assert_eq!(openecraft_api::kind_of(&past), openecraft_api::ErrorKind::OutOfRange);
+    assert!(host.call("open_page", &args(json!({ "page": name, "position": 1 }))).is_err(), "one of them");
+    assert!(host.call("open_page", &Map::new()).is_err());
+    let unknown = host.call("open_page", &args(json!({ "device": "-NOPE9" }))).unwrap_err();
+    assert_eq!(openecraft_api::kind_of(&unknown), openecraft_api::ErrorKind::NotFound);
+    let opened = host.call("open_page", &args(json!({ "device": tag }))).unwrap();
+    assert_eq!(host.page, main.page, "the page of its main function");
+    assert_eq!(opened["selected"], json!([]));
+    let selected = host.call("set_selection", &args(json!({ "tag": tag }))).unwrap();
+    assert_eq!(host.selection, functions);
+    assert_eq!(host.show, Some((main.page, functions.clone())));
+    assert_eq!(selected["selected"][0]["tag"], json!(tag));
+    let missing = host.call("set_selection", &args(json!({ "ids": [999_999] }))).unwrap_err();
+    assert_eq!(openecraft_api::kind_of(&missing), openecraft_api::ErrorKind::NotFound);
+    assert!(host.call("set_selection", &args(json!({ "tag": tag, "ids": [] }))).is_err(), "ids or tag");
+    // The preview of the open page draws its selection: centred on it.
+    let centred = host.call("preview", &args(json!({ "centre_view": true }))).unwrap();
+    assert!(centred.as_str().unwrap().starts_with("<svg") && !centred.as_str().unwrap().contains("viewBox=\"0 0 420 297\""));
+    host.call("set_selection", &Map::new()).unwrap();
+    assert!(host.selection.is_empty(), "neither ids nor tag clears the selection");
+    let whole = host.call("preview", &args(json!({ "centre_view": true }))).unwrap();
+    assert!(whole.as_str().unwrap().contains("viewBox=\"0 0 420 297\""), "nothing selected: the whole page");
+    host.call("set_selection", &args(json!({ "tag": tag, "ids": null }))).unwrap();
+    assert_eq!(host.selection, functions, "a null is left out");
+    assert!(host.instructions().contains("open_page"));
+}
+
+/// A project the user is in the middle of editing in the editor.
+struct Editing(Project);
+
+impl Workspace for Editing {
+    fn project(&self) -> &Project {
+        &self.0
+    }
+
+    fn read(&mut self, f: &mut dyn FnMut(&mut Project) -> Result<Value, String>) -> Result<Value, String> {
+        Workspace::read(&mut self.0, f)
+    }
+
+    fn run_command(&mut self, plugins: &Plugins, command: &Command, args: &Map<String, Value>) -> Result<Value, String> {
+        Workspace::run_command(&mut self.0, plugins, command, args)
+    }
+
+    fn run_batch(&mut self, plugins: &Plugins, batch: &Batch) -> Result<Vec<Value>, String> {
+        Workspace::run_batch(&mut self.0, plugins, batch)
+    }
+
+    fn change(&mut self, name: &str, f: &mut dyn FnMut(&mut Project) -> Result<Value, String>) -> Result<Value, String> {
+        Workspace::change(&mut self.0, name, f)
+    }
+
+    fn editing(&self) -> bool {
+        true
+    }
+}
+
+/// While the user drags or types in the editor, no agent opens a page or selects items (the
+/// editor would cancel the edit for it); reading goes on.
+#[test]
+fn the_editor_host_shows_nothing_while_the_user_is_editing() {
+    let plugins = Plugins::new(Vec::<String>::new());
+    let mut work = Editing(demo_project());
+    let name = openecraft_core::structure::page_full_name(&work.0.pages[1]);
+    let mut host = EditorHost::new(&plugins, &mut work, 0, Vec::new());
+    for (tool, a) in [("open_page", json!({ "page": name })), ("show_items", json!({ "page": name })), ("set_selection", json!({}))] {
+        assert!(host.call(tool, &args(a)).unwrap_err().contains("editing"), "{tool}");
+    }
+    assert_eq!((host.page, host.show.clone()), (0, None));
+    assert!(host.call("preview", &Map::new()).unwrap().as_str().unwrap().starts_with("<svg"), "reading goes on");
+}
+
+/// The preview of the page open in the editor goes by its place, not its name: a page
+/// named like another (or like it but for a trailing space) is still the one drawn.
+#[test]
+fn the_editor_preview_draws_the_open_page_even_when_others_share_its_name() {
+    use openecraft_core::model::{Page, TextItem};
+    let plugins = Plugins::new(Vec::<String>::new());
+    let mut prj = demo_project();
+    prj.pages.truncate(1);
+    for name in ["1 ", "1", "2", "2"] {
+        let id = prj.new_id();
+        let text = prj.new_id();
+        let mut page = Page { id, name: name.into(), ..prj.pages[0].clone() };
+        page.symbols.clear();
+        page.wires.clear();
+        page.texts = vec![TextItem { id: text, text: format!("marker {}", prj.pages.len()), ..Default::default() }];
+        prj.pages.push(page);
+    }
+    let marker = |prj: &openecraft_core::model::Project, i: usize| prj.pages[i].texts[0].id;
+    for open in [1, 2, 3, 4] {
+        let selected = marker(&prj, open);
+        let mut host = EditorHost::new(&plugins, &mut prj, open, vec![selected]);
+        for given in [json!({}), json!({ "page": null, "ids": null })] {
+            let svg = host.call("preview", &args(given.clone())).unwrap();
+            let svg = svg.as_str().unwrap();
+            assert!(svg.contains(&format!(">marker {open}<")), "page {open} with {given}");
+            assert!((1..=4).filter(|i| *i != open).all(|i| !svg.contains(&format!(">marker {i}<"))), "only page {open}");
+        }
+    }
+}
+
+/// The editor reads no check scheme file: it offers the scheme as JSON and refuses a file name.
+#[test]
+fn the_check_scheme_is_json_in_the_editor() {
+    let args = |v: Value| v.as_object().unwrap().clone();
+    assert!(names_file("check", &args(serde_json::json!({ "scheme": "strict.json" }))));
+    assert!(!names_file("check", &args(serde_json::json!({ "scheme": "{\"disabled\": []}" }))));
+    assert!(!names_file("check", &args(serde_json::json!({ "pages": "1" }))));
+    let check = output::find("check").unwrap();
+    let scheme = host_params("check", check.params).into_iter().find(|p| p.name == "scheme").unwrap();
+    assert!(scheme.help.contains("headless server"));
+}

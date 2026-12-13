@@ -36,7 +36,7 @@ fn list(prj: &Project, a: &Args) -> Result<Value, String> {
     let kind = a.str("kind").filter(|k| !k.is_empty());
     let kinds = library::kinds();
     if let Some(kind) = kind.filter(|k| !kinds.contains(k)) {
-        return Err(tr_fmt!("Unknown kind of library item: {} (kinds: {})", kind, kinds.join(", ")));
+        return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown kind of library item: {} (kinds: {})", kind, kinds.join(", "))));
     }
     let listed = library::items(prj)?;
     let items: Vec<Value> = listed.items.into_iter().filter(|i| kind.is_none_or(|k| i.kind == k)).map(|i| json!(i)).collect();

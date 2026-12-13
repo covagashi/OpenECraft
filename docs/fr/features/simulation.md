@@ -19,6 +19,10 @@ fonctions des appareils et les données de leurs articles. Il n'y a rien à pré
   tournent en marche avant ou arrière, les bobines de distributeurs commutent. Un
   moteur absorbe son courant de démarrage jusqu'à ce qu'il ait atteint sa vitesse.
   Les diodes et les LED ne conduisent que dans un sens.
+- **Appareils de mesure et fonctions génériques** : le courant traverse un appareil de
+  mesure ou une fonction générique par les paires de points de connexion que déclare
+  sa définition de fonction (un compteur d'énergie direct : 1:2 3:4 5:6 N:N') ; les
+  appareils qui le suivent sont ainsi alimentés aussi.
 - **Câbles** : un conducteur d'un câble avec une longueur et une section perd de la
   tension : ce qu'il alimente en reçoit moins que ce qui l'alimente
   ([câbles, moteurs et contacts](#câbles-moteurs-et-contacts)).
@@ -46,7 +50,7 @@ simulation. Tant qu'elle tourne, la page montre le circuit en couleurs :
 | Gris | Hors tension : aucune source n'atteint le fil |
 | Orange | En service : un voyant allumé, un moteur qui tourne, une bobine activée |
 | Vert | Actionné : un contact avec le chemin qu'il ferme, un distributeur qui a commuté, un vérin qui a quitté son départ |
-| Magenta | Un appareil avec un défaut |
+| Magenta | Un appareil avec un défaut, ou sur le chemin d'un court-circuit |
 
 - Un clic sur un bouton-poussoir l'enfonce un instant, **Maj+clic** le garde enfoncé.
   Un clic sur un interrupteur, un appareil de protection ou un capteur le bascule.
@@ -153,6 +157,14 @@ Un défaut se met dans un appareil avec le bouton droit de la souris dans le pan
 **coupure** ou un **défaut à la terre** ; un moteur peut aussi être **bloqué**. La
 page montre l'appareil en magenta, et l'éditeur indique quel appareil de protection a
 déclenché à quel courant.
+
+Un chemin sans résistance entre deux potentiels de tension différente, ou aux bornes
+d'une alimentation ou d'un transformateur, est un court-circuit : un bouton-poussoir
+entre deux phases, un contact qui relie +24V et 0V, un appareil avec un défaut.
+L'éditeur le signale avec les potentiels qu'il relie et les appareils qui le forment,
+et la page montre ces appareils en magenta tant qu'il dure. Un appareil de protection
+sur le chemin déclenche ; sans lui le court-circuit dure jusqu'à ce que le chemin
+s'ouvre.
 
 ## Câbles, moteurs et contacts
 

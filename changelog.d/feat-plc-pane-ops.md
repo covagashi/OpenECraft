@@ -1,1 +1,0 @@
-- **AutomationML import as a command:** `import_automationml` imports PLC hardware from AutomationML text as one undoable step in the Plugins tab, the command line and MCP; the `import_aml` tool now runs it on its file and no longer takes `text` (pass the text to `import_automationml` instead). `set_bus_system` refuses an empty name.

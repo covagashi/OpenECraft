@@ -1,1 +1,0 @@
-- **Revisions pane:** the note of a refused decision stays in its field for another try; a value still being typed (approvers, approvals needed) when a revision button is clicked becomes an undo step of its own, so undoing the revision action no longer takes it back.

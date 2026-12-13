@@ -11,7 +11,7 @@ use openecraft_core::model::SymbolInst;
 use openecraft_core::model::Project;
 use openecraft_core::properties::{self, ObjectClass};
 use openecraft_core::render::{self, Draw, Ink, VAnchor};
-use openecraft_core::symbols::{self, Anchor, BlockAlign, BlockRow, FieldKind, Func, PictureSource, PlcPoint, Prim, PropertyBlock};
+use openecraft_core::symbols::{self, Anchor, BlockAlign, BlockRow, FieldKind, Func, LabelSide, PictureSource, PlcPoint, Prim, PropertyBlock};
 use openecraft_core::symlib::{self, Hit, UserPin, UserSymbol, DRAW_SNAP};
 use crate::handles::{Handle, Handles, Turn};
 use egui::{pos2, vec2, Key, PointerButton, Pos2, RichText, Sense, Stroke};
@@ -206,6 +206,27 @@ pub fn run_step(session: &mut crate::session::Session, step: Step) -> Result<Opt
     Ok(shown)
 }
 
+/// Whether `a` and `b` are the same symbol, a measure that is not a number too (`==` never finds such a
+/// value equal to itself, so that a symbol holding one would be written every frame).
+pub fn same_symbol(a: &UserSymbol, b: &UserSymbol) -> bool {
+    // Debug writes every float as its own text (NaN, inf, -inf, -0 apart): one that is not a number equals itself there.
+    a == b || format!("{a:?}") == format!("{b:?}")
+}
+
+/// The symbol at `index` with the key of `after` becomes `after`, as an edit that stays open while the user
+/// drags or types: one undo step at the commit after the gesture. A symbol no longer there is refused.
+pub fn open_symbol(session: &mut crate::session::Session, index: usize, after: UserSymbol) -> Result<(), String> {
+    let prj: &Project = &session.prj;
+    let now = symbol_at(prj, index, &after.key)?;
+    if same_symbol(now, &after) {
+        return Ok(());
+    }
+    let mut symbols = prj.symbols.clone();
+    symbols[index] = after;
+    let op = openecraft_core::engine::TypedOp::set_field(openecraft_core::engine::FieldValue::symbols(prj.symbols.clone()), openecraft_core::engine::FieldValue::symbols(symbols));
+    session.apply_ops(vec![openecraft_core::engine::Op::Typed(op)]).map_err(|e| e.to_string())
+}
+
 pub enum Action {
     Import,
     Export,
@@ -336,6 +357,27 @@ pub fn pin_contact_directions(ui:&mut egui::Ui,u:&mut UserSymbol,i:usize) {
     if mask==15 {u.pin_directions.remove(&i);} else {u.pin_directions.insert(i,mask);}
 }
 
+/// The side the automatic placement tries first for the designation of connection
+/// point `i`, in the symbol's own orientation as the editor draws it.
+pub fn pin_label_side(ui: &mut egui::Ui, u: &mut UserSymbol, i: usize) {
+    use super::drawing_ui::side_title;
+    let mut side = u.pin_label_sides.get(&i).copied();
+    ui.horizontal(|ui| {
+        ui.label(tr("Designation side"))
+            .on_hover_text(tr("Side of the connection point designation that the automatic placement tries first; it turns with the symbol, and other texts or wires there still push the designation aside"));
+        egui::ComboBox::from_id_salt(("pin_label_side", i)).selected_text(side_title(side)).show_ui(ui, |ui| {
+            ui.selectable_value(&mut side, None, side_title(None));
+            for x in LabelSide::ALL {
+                ui.selectable_value(&mut side, Some(x), side_title(Some(x)));
+            }
+        });
+    });
+    match side {
+        Some(side) => { u.pin_label_sides.insert(i, side); }
+        None => { u.pin_label_sides.remove(&i); }
+    }
+}
+
 /// The properties of an attribute block; gives the key of a property whose format is to be edited.
 pub fn block_properties(ui: &mut egui::Ui, prj: &Project, block: &mut PropertyBlock) -> Option<String> {
     let mut format = None;
@@ -412,6 +454,7 @@ pub fn element_properties(ui: &mut egui::Ui, prj: &Project, se: &mut SymbolEdito
                 }
             }
             pin_contact_directions(ui,u,i);
+            pin_label_side(ui, u, i);
             if u.domain != openecraft_core::symbols::SymbolDomain::Electrical {
                 let mut kind = u.fluid_ports.get(&i).copied();
                 egui::ComboBox::from_label(tr("Port function")).selected_text(kind.map_or_else(|| tr("Automatic"), |k| k.title())).show_ui(ui, |ui| {

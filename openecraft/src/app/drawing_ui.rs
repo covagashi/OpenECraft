@@ -9,7 +9,7 @@ use openecraft_core::model::*;
 use openecraft_core::netlist::{junctions, pin_designation};
 use openecraft_core::render;
 use openecraft_core::engine::Object;
-use openecraft_core::{cabledef, conndef, properties, props, structure, wirenum};
+use openecraft_core::{cabledef, conndef, properties, props, references, structure, wirenum};
 use egui::RichText;
 pub(crate) use openecraft_panes::app::drawing_ui::*;
 mod steps;
@@ -436,7 +436,8 @@ impl App {
             ui.label(tr("Wire number"));
             ui.add(egui::TextEdit::singleline(&mut cd.number).hint_text(tr("not numbered")).desired_width(90.0));
             ui.end_row();
-            super::potentials_ui::wire_fields(ui, &mut cd.color, &mut cd.cross_section, &auto);
+            super::potentials_ui::wire_fields(ui, openecraft_core::potentials::Palette::of(&self.session.prj), &mut cd.color, &mut cd.cross_section, &auto);
+            super::potentials_ui::class_field(ui, &mut cd.class, &self.session.prj.connection_classes);
             ui.label(tr("Cable"));
             let shown = if cd.cable.is_empty() { "(none)".to_string() } else { cd.cable.clone() };
             egui::ComboBox::from_id_salt("cdcable").selected_text(shown).show_ui(ui, |ui| {
@@ -607,6 +608,9 @@ impl App {
         let mut reset = false;
         let mut turned = syms.iter().all(|&i| page.symbols[i].text_along);
         let mut turn = false;
+        let directions: Vec<Option<bool>> = syms.iter().map(|&i| references::chain_direction(&page.symbols[i])).collect();
+        let one_direction = directions.iter().all(|d| *d == directions[0]);
+        let mut direction = None;
         let can = self.plugins.command("place_interruption_texts").is_some();
         ui.separator();
         ui.add_enabled_ui(can, |ui| {
@@ -637,13 +641,38 @@ impl App {
         } else if syms.len() == 1 {
             ui.weak(tr("Drag the name or the cross reference of the selected point to place it."));
         }
+        ui.horizontal(|ui| {
+            ui.label(tr("Direction in a chain")).on_hover_text(tr(
+                "In a chain an incoming point refers to the previous page, an outgoing one to the next. From the arrow: to the right or down is outgoing.",
+            ));
+            let title = |d: Option<bool>| match d {
+                None => tr("From the arrow"),
+                Some(false) => tr("Incoming point"),
+                Some(true) => tr("Outgoing point"),
+            };
+            egui::ComboBox::from_id_salt("intr_direction").selected_text(if one_direction { title(directions[0]) } else { tr("(several)") }).show_ui(ui, |ui| {
+                for d in [None, Some(false), Some(true)] {
+                    if ui.selectable_label(one_direction && directions[0] == d, title(d)).clicked() {
+                        direction = Some(d);
+                    }
+                }
+            });
+        });
         let rows: Vec<(usize, u64)> = syms.iter().map(|&i| (i, page.symbols[i].id)).collect();
         let mut steps = Vec::new();
         if let Some(side) = chosen {
             steps.push(Step::InterruptionSide(pi, rows.clone(), side, reset));
         }
         if turn {
-            steps.push(Step::InterruptionAlong(pi, rows, turned));
+            steps.push(Step::InterruptionAlong(pi, rows.clone(), turned));
+        }
+        if let Some(d) = direction {
+            let value = match d {
+                None => "",
+                Some(false) => "Incoming",
+                Some(true) => "Outgoing",
+            };
+            steps.push(Step::InterruptionDirection(pi, rows, value.into()));
         }
         let ctx = ui.ctx().clone();
         self.drawing_steps(&ctx, steps);
@@ -667,7 +696,7 @@ impl App {
         let stacks = symbols.get(&s.sym).filter(|_| pins > 1).map_or_else(Vec::new, |d| render::pin_label_stacks(&d, s));
         let contact_image = symbols.get(&s.sym).is_some_and(|d| render::shows_contact_image(&self.session.prj, &d, s));
         let unused: Vec<String> = props::unused_schemes(&self.session.prj).into_iter().map(|x| x.name.clone()).collect();
-        let open = !s.props.is_empty() || s.tag_offset.is_some() || !s.pin_placements.is_empty() || s.contact_image_offset.is_some() || s.contact_image_place.is_some();
+        let open = !s.props.is_empty() || s.tag_offset.is_some() || !s.pin_placements.is_empty() || s.contact_image_offset.is_some() || s.contact_image_place.is_some() || s.values.contains_key(openecraft_core::references::DISPLAY_PROPERTY);
         let before = s.clone();
         let mut drawn = before.clone();
         let (mut steps, mut click) = (Vec::new(), None);
@@ -687,6 +716,17 @@ impl App {
             });
             if contact_image {
                 contact_image_placement(ui, s);
+            }
+            if !s.tag.is_empty() {
+                use openecraft_core::references::DISPLAY_PROPERTY;
+                let own = s.values.get(DISPLAY_PROPERTY).cloned().unwrap_or_default();
+                if let Some(value) = super::xref_ui::display_row(ui, "symxref", &own, tr("As set for the device")) {
+                    if value.is_empty() {
+                        s.values.remove(DISPLAY_PROPERTY);
+                    } else {
+                        s.values.insert(DISPLAY_PROPERTY.into(), value);
+                    }
+                }
             }
             // A single connection point is placed freely (device connection points).
             if pins > 1 {
@@ -1027,7 +1067,7 @@ impl App {
                 let total = c.core_list().len();
                 let head = format!("{}   {}/{}  {}", c.tag, used.len(), total, c.cable_type);
                 let target = self.editor.cable_target == c.tag;
-                let header = egui::CollapsingHeader::new(RichText::new(head).monospace().strong()).id_salt(("cable", &c.tag)).show(ui, |ui| {
+                let header = openecraft_ui::tree::node(ui, egui::CollapsingHeader::new(RichText::new(head).monospace().strong()), ("cable", &c.tag), |ui| {
                     if ui.selectable_label(target, tr("Draw cable definition")).on_hover_text(tr("Draw a line across the wires that are cores of this cable")).clicked() {
                         draw = Some(c.tag.clone());
                     }
@@ -1162,6 +1202,7 @@ impl App {
         if let Some((old, new, released)) = asked {
             self.ask_next_revision("rename_device", released, move |prj| {
                 ops::rename_device(prj, &old, &new);
+                openecraft_core::netlist::ends::align_routes(prj);
                 Ok(())
             });
         }

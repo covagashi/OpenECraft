@@ -65,6 +65,7 @@ Generate from function template	Vytvořit ze šablony funkce
 Group by	Seskupit podle
 Hides this form and takes a screenshot of the window as it is now	Skryje tento formulář a pořídí snímek okna v jeho nynějším stavu
 Identifying letter of devices using this part (K, Q, S …)	Kódové písmeno přístrojů s tímto artiklem (K, Q, S …)
+Import LDT / IES…	Importovat LDT / IES…
 Import STL / OBJ / STEP / IGES / IFC / JT…	Importovat STL / OBJ / STEP / IGES / IFC / JT…
 Import SVG…	Importovat SVG…
 Import its model…	Importovat její model…
@@ -75,6 +76,7 @@ Isometric view, everything shown	Izometrický pohled, vše viditelné
 It connects only to the parts server you name, which receives your requests, your sign-in and the parts you save. Its operator has a privacy notice of their own.	Připojuje se pouze k serveru artiklů, který zadáte; ten obdrží vaše požadavky, vaše přihlášení a artikly, které uložíte. Jeho provozovatel má vlastní zásady ochrany osobních údajů.
 It only works attached to one of the parts it fits; the project check reports it on a device without such a part	Funguje jen připevněné k jednomu z dílů, ke kterým se hodí; kontrola projektu je hlásí u přístroje bez takového dílu
 Largest conductor the clamp takes (0: not known)	Největší vodič, který svorka pojme (0: neznámý)
+Light distribution (LDT, IES)	Rozložení svítivosti (LDT, IES)
 Links of the catalog {}	Odkazy katalogu {}
 Loaded the library {}	Knihovna {} načtena
 Loaded {} parts (revision {})	Načteno artiklů: {} (revize {})
@@ -155,6 +157,7 @@ Technical details	Technické údaje
 The 2D front view is used in the panel front view and on mounting layout pages, the 3D model in the 3D panel view. Both are fitted to the mounting data (width × height × depth).	2D čelní pohled se používá v čelním pohledu rozváděče a na stránkách montážního plánu, 3D model ve 3D pohledu rozváděče. Oba se přizpůsobí montážním datům (šířka × výška × hloubka).
 The address of the server and your settings are kept in your user folder on this computer; the access token and your password are not stored.	Adresa serveru a vaše nastavení jsou uloženy ve vaší uživatelské složce v tomto počítači; přístupový token a vaše heslo se neukládají.
 The editor connects only to the servers you set up: parts servers, project servers, the EPLAN Data Portal and Autodesk Vault receive your requests, your sign-in and what you save to them. Their operators have privacy notices of their own.	Editor se připojuje pouze k serverům, které nastavíte: servery artiklů, projektové servery, EPLAN Data Portal a Autodesk Vault obdrží vaše požadavky, vaše přihlášení a to, co na ně uložíte. Jejich provozovatelé mají vlastní zásady ochrany osobních údajů.
+The file of the manufacturer with the light a luminaire sends in every direction; the lighting calculation uses it	Soubor výrobce se světlem, které svítidlo vyzařuje do každého směru; používá jej výpočet osvětlení
 The model ({} × {} × {}) differs from the mounting data ({} × {} × {}); it is stretched to the mounting data.	Model ({} × {} × {}) se liší od montážních dat ({} × {} × {}); bude roztažen podle montážních dat.
 The one exception is the preset parts server: the public parts server of the OpenECraft project, https://parts-server.openecraft.org, receives your requests and the IP address of your device when the program connects to it. Enter the address of another parts server to use that one instead.	Jedinou výjimkou je přednastavený server dílů: veřejný server dílů projektu OpenECraft, https://parts-server.openecraft.org, přijímá vaše požadavky a IP adresu vašeho zařízení, když se k němu program připojí. Chcete-li místo něj použít jiný server dílů, zadejte jeho adresu.
 The parts manager sets no cookies. It keeps the address of the server and your settings in the storage of your browser; clearing the site data of the browser removes them. The access token and your password are not stored.	Správce artiklů neukládá žádné soubory cookie. Adresu serveru a vaše nastavení uchovává v úložišti vašeho prohlížeče; vymazáním dat webu v prohlížeči je odstraníte. Přístupový token a vaše heslo se neukládají.
@@ -202,6 +205,7 @@ no 2D model	žádný 2D model
 no mounting data	žádná montážní data
 no size given – the plate keeps 25 mm from the edges	velikost neuvedena – deska má od okrajů odstup 25 mm
 none – a box of the mounting dimensions is drawn	žádný – vykreslí se kvádr s montážními rozměry
+none – a luminaire is calculated from its luminous flux, shining evenly downwards	žádné – svítidlo se počítá z jeho světelného toku a svítí rovnoměrně dolů
 none – a plain rectangle is drawn	žádný – vykreslí se prostý obdélník
 none – the enclosure has no mounting plate	žádná – skříň nemá montážní desku
 only needed for uploads	potřebné jen pro nahrávání
@@ -215,6 +219,7 @@ up to {} mm²	do {} mm²
 {} changes of part {}	Změny artiklu {1}: {0}
 {} connection points	Přípojné body: {}
 {} favorites	Oblíbené: {}
+{} lm, up to {} cd, {} planes × {} angles	{} lm, až {} cd, {} rovin × {} úhlů
 {} mm above	{} mm nahoře
 {} mm below	{} mm dole
 {} mm in front	{} mm vpředu
@@ -225,11 +230,11 @@ up to {} mm²	do {} mm²
 {} wires per connection point	{} vodičů na přípojný bod
 {} × {} mm, {} elements	{} × {} mm, prvky: {}
 {} × {} mm, {} elements, from the EPLAN macro of the part	{} × {} mm, prvky: {}, z makra EPLAN artiklu
-{} × {} × {} mm	{} × {} × {} mm
 {} × {} × {} mm, {} triangles	{} × {} × {} mm, trojúhelníky: {}
 {}, {} wires per connection point	{}, {} vodičů na přípojný bod
 {}: 2D front view with {} elements assigned to {}	{}: 2D čelní pohled s prvky ({}) přiřazen k {}
 {}: 3D model with {} triangles ({} × {} × {} mm) assigned to {}	{}: 3D model s trojúhelníky ({}, {} × {} × {} mm) přiřazen k {}
+{}: light distribution with {} lm assigned to {}	{}: rozložení svítivosti s {} lm přiřazeno k {}
 {}: mounting plate of {} × {} mm for {}	{}: montážní deska {} × {} mm pro {}
 {}: the model ({} × {} × {} mm) does not fit into {} as its mounting plate	{}: model ({} × {} × {} mm) se nevejde do {} jako jeho montážní deska
 ★ Favorites	★ Oblíbené

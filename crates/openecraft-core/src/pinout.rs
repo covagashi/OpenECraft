@@ -36,8 +36,10 @@ impl Side {
 pub struct End {
     /// Connection points at the other end of the connection.
     pub targets: String,
-    /// Colour code of the wire or cable core at the pin (`BN`, `GNYE` …).
+    /// Colour code of the wire or cable core at the pin (`BN`, `GNYE`, a code of the project …).
     pub color: String,
+    /// Display colours of `color`: one, two for two-colour codes, none for an unknown code.
+    pub rgb: Vec<[u8; 3]>,
     /// Cable and core of the wire at the pin (`-W1:3`).
     pub core: String,
 }
@@ -135,7 +137,7 @@ fn end(prj: &Project, nl: &Netlist, open: &Netlist, pins: &[Pin], side: Side, ta
     let Some(w) = side_points(pins, side).into_iter().find_map(|(p, conn)| wire_at(prj, p.page, p.sym, conn)) else { return e };
     if let Some(c) = prj.cable(&w.cable).filter(|_| !w.core.is_empty()) {
         e.core = format!("{}:{}", crate::structure::relative(&prj.pages[pins[0].page], &c.tag), w.core);
-        if crate::potentials::color_rgb(&w.core).is_some() || !crate::potentials::color_parts(&w.core).is_empty() {
+        if crate::potentials::Palette::of(prj).knows(&w.core) {
             e.color = crate::potentials::normalize_color(&w.core);
         } else if is_ribbon(prj, c) {
             e.color = if w.core == "1" { "RD".into() } else { "GY".into() };
@@ -144,6 +146,7 @@ fn end(prj: &Project, nl: &Netlist, open: &Netlist, pins: &[Pin], side: Side, ta
     if e.color.is_empty() {
         e.color = crate::potentials::props_of_wire(prj, nl, open, w.id).color;
     }
+    e.rgb = crate::potentials::Palette::of(prj).parts(&e.color);
     e
 }
 
@@ -333,7 +336,7 @@ pub fn draw_face(d: &mut dyn Draw, po: &Pinout, side: Side, centre: P, scale: f3
     for (i, c, r) in pin_points(po, side, centre, scale) {
         let fp = &po.pins[i];
         let end = fp.end(side);
-        let colors = crate::potentials::color_parts(&end.color);
+        let colors = &end.rgb;
         let text_ink = match colors.first() {
             Some([r, g, b]) if (*r as u32 * 3 + *g as u32 * 6 + *b as u32) / 10 < 110 => Ink::Color([255, 255, 255]),
             Some(_) => Ink::Color([70, 70, 70]),

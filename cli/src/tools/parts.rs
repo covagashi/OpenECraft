@@ -90,7 +90,7 @@ pub static TOOLS: &[Tool] = &[
         params: &[
             NUMBER,
             param("path", Kind::Str, tr_const!("File to upload")),
-            optional("kind", Kind::Str, tr_const!("Datasheet, Image, Manual, Certificate, Drawing, Model3d, Macro or Other (default: by file name)")),
+            optional("kind", Kind::Str, tr_const!("Datasheet, Image, Manual, Certificate, Drawing, Model3d, Photometry, Macro or Other (default: by file name)")),
         ],
         needs_project: false,
         run: attach,

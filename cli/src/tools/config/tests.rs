@@ -57,10 +57,14 @@ fn macro_boxes_are_updated_from_a_library_file() {
     let mut s = session();
     run(&mut s, "new_project", json!({ "demo": true })).unwrap();
     let dir = temp_dir("macro-boxes");
-    let prj = s.legacy_mut().unwrap();
-    let sel: std::collections::BTreeSet<u64> = [prj.pages[1].symbols[0].id].into();
-    let m = openecraft_core::macros::from_selection(&prj.pages[1], &sel, "One");
-    openecraft_core::macro_boxes::place(prj, 1, &m, &Default::default(), openecraft_core::geom::p(200.0, 150.0));
+    let m = s
+        .edit("", |prj| {
+            let sel: std::collections::BTreeSet<u64> = [prj.pages[1].symbols[0].id].into();
+            let m = openecraft_core::macros::from_selection(&prj.pages[1], &sel, "One");
+            openecraft_core::macro_boxes::place(prj, 1, &m, &Default::default(), openecraft_core::geom::p(200.0, 150.0));
+            m
+        })
+        .unwrap();
     let mut changed = m.clone();
     changed.clip.texts.push(openecraft_core::model::TextItem { id: 1, text: "NEW".into(), size: 3.0, ..Default::default() });
     let lib = dir.join("macros.json");
@@ -74,10 +78,10 @@ fn macro_boxes_are_updated_from_a_library_file() {
 fn check_schemes_are_written_and_read() {
     let mut s = session();
     run(&mut s, "new_project", json!({ "demo": true })).unwrap();
-    s.legacy_mut().unwrap().check_settings.disabled.push("cables".into());
+    s.edit("", |p| { p.check_settings.disabled.push("cables".into()); }).unwrap();
     let file = temp_dir("check-scheme").join("scheme.json");
     run(&mut s, "export_check_scheme", json!({ "path": file.to_str().unwrap() })).unwrap();
-    s.legacy_mut().unwrap().check_settings.disabled.clear();
+    s.edit("", |p| { p.check_settings.disabled.clear(); }).unwrap();
     let r = run(&mut s, "import_check_scheme", json!({ "path": file.to_str().unwrap() })).unwrap();
     assert_eq!(r["disabled"], json!(["cables"]));
 }

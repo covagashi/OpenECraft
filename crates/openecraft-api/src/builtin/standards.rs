@@ -98,7 +98,7 @@ fn kind_of(a: &Args, name: &str) -> Result<&'static str, String> {
     if KINDS.contains(&kind) && !Standards::holds_kind(kind) {
         return Err(tr_fmt!("A standard cannot hold {} yet: only {}", kind, HELD.join(", ")));
     }
-    HELD.iter().copied().find(|k| *k == kind).ok_or_else(|| tr_fmt!("Unknown kind of library item: {} (one of {})", kind, HELD.join(", ")))
+    HELD.iter().copied().find(|k| *k == kind).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown kind of library item: {} (one of {})", kind, HELD.join(", "))))
 }
 
 fn standard_of(text: &str) -> Result<String, String> {
@@ -177,7 +177,7 @@ fn pin(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let standard = a.req("standard");
     if standard.trim().is_empty() {
         if prj.standards.pins.get(kind).is_none_or(|p| !p.contains_key(&key)) {
-            return Err(tr_fmt!("No {} {} is pinned", kind, key));
+            return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No {} {} is pinned", kind, key)));
         }
         unpin(prj, kind, &key);
         return Ok(show(prj));
@@ -250,7 +250,7 @@ fn copy(prj: &mut Project, a: &Args) -> Result<Value, String> {
     }
     let from = match a.str("from").filter(|f| !f.trim().is_empty()) {
         Some(from) => standard_of(from)?,
-        None => prj.resolve(kind, key).map(|r| r.standard.to_string()).ok_or_else(|| tr_fmt!("No standard of the project has {} {}", kind, key))?,
+        None => prj.resolve(kind, key).map(|r| r.standard.to_string()).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No standard of the project has {} {}", kind, key)))?,
     };
     let item = item_json(prj, kind, key, &from)?.ok_or_else(|| tr_fmt!("The standard {} has no {} {}", from, kind, key))?;
     put(prj.standards.libraries.entry(standard).or_default(), kind, key, Some(item))?;

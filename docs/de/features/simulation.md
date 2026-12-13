@@ -19,6 +19,10 @@ Vorzubereiten ist nichts.
   oder Linkslauf drehen, Ventilspulen schalten. Ein Motor nimmt seinen Anlaufstrom
   auf, bis er seine Drehzahl erreicht hat. Dioden und LEDs leiten nur in einer
   Richtung.
+- **Messgeräte und generische Funktionen**: Der Strom fließt durch ein Messgerät oder
+  eine generische Funktion über die Paare von Anschlusspunkten, die ihre
+  Funktionsdefinition angibt (ein direkter Energiezähler: 1:2 3:4 5:6 N:N'); so werden
+  auch die Betriebsmittel dahinter gespeist.
 - **Kabel**: Die Ader eines Kabels mit Länge und Querschnitt verliert Spannung: Was
   sie versorgt, bekommt weniger, als eingespeist wird
   ([Kabel, Motoren und Kontakte](#kabel-motoren-und-kontakte)).
@@ -45,7 +49,7 @@ Simulation. Solange sie läuft, zeigt die Seite die Schaltung in Farben:
 | Grau | Spannungsfrei: Keine Quelle erreicht den Draht |
 | Orange | In Betrieb: eine Leuchte, die leuchtet, ein Motor, der läuft, eine Spule, die ein ist |
 | Grün | Betätigt: ein Kontakt mit dem Weg, den er schließt, ein Ventil, das geschaltet hat, ein Zylinder, der seinen Anfang verlassen hat |
-| Magenta | Ein Betriebsmittel mit einem Fehler |
+| Magenta | Ein Betriebsmittel mit einem Fehler oder auf dem Weg eines Kurzschlusses |
 
 - Ein Klick auf einen Taster drückt ihn kurz, **Umschalt+Klick** hält ihn gedrückt.
   Ein Klick auf einen Schalter, ein Schutzgerät oder einen Sensor schaltet ihn um.
@@ -154,6 +158,14 @@ Betriebsmittel eingebaut, oder durch den Schritt eines Szenarios: ein
 **Kurzschluss**, eine **Unterbrechung** oder ein **Erdschluss**; ein Motor kann
 außerdem **blockiert** sein. Die Seite zeigt das Betriebsmittel in Magenta, und der
 Editor meldet, welches Schutzgerät bei welchem Strom ausgelöst hat.
+
+Ein Weg ohne Widerstand zwischen zwei Potentialen verschiedener Spannung oder über ein
+Netzteil oder einen Transformator ist ein Kurzschluss: ein Taster zwischen zwei
+Phasen, ein Kontakt, der +24V und 0V verbindet, ein Betriebsmittel mit einem Fehler.
+Der Editor meldet ihn mit den Potentialen, die er verbindet, und den Betriebsmitteln,
+die ihn bilden, und die Seite zeigt diese Betriebsmittel in Magenta, solange er
+besteht. Ein Schutzgerät auf dem Weg löst aus; ohne eines besteht der Kurzschluss,
+bis der Weg sich öffnet.
 
 ## Kabel, Motoren und Kontakte
 

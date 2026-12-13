@@ -200,6 +200,7 @@ impl Structures {
             && self.page_aspects == other.page_aspects
             && self.page_tree == other.page_tree
             && self.page_numbers == other.page_numbers
+            && self.page_separator == other.page_separator
             && defined(self, other) == defined(other, self)
     }
 

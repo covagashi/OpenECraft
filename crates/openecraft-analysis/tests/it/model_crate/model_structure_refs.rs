@@ -388,7 +388,7 @@ fn rename_undo_redo_then_save_and_reload() {
     let before = prj.clone();
     rename(&mut prj, Aspect::Function, "A1", "C1").unwrap();
     prj.sync_device_ids();
-    assert!(h.track(&prj, true));
+    assert!(super::commit(&mut h, &prj));
     let after = prj.clone();
     h.undo(&mut prj);
     assert_eq!(Project::from_json(&prj.to_json()).unwrap().pages[0].function, "A1.P2");
