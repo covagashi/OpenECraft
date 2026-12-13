@@ -140,7 +140,7 @@ fn an_edit_not_committed_yet_is_a_step_of_its_own_before_the_transaction_of_anot
     let mut s = open_folder(&manifest);
     let name = s.prj.pages[0].name.clone();
     // Served from `logic` before the frame committed the user's edit.
-    s.prj.legacy_mut().info.name = "Typed here".into();
+    s.prj.test_edit().info.name = "Typed here".into();
     let txn = rename_page(&s.prj, &name, "From the command line");
     let Answer::Applied { .. } = ask(&mut s, Request::Apply(txn)) else { panic!("applied") };
     s.undo();
