@@ -735,6 +735,8 @@ pub fn define(prj: &mut Project, d: PropDef) -> Result<(), String> {
     // A definition that can no longer take region values drops the flag instead of being refused,
     // so that a draft carrying it along (the editor shows no control for it) still saves.
     d.inherit_from_region &= inherits_from_regions(&d) && format_text.trim().is_empty();
+    // Only texts are translated; a definition changed to another type drops the flag.
+    d.translate &= matches!(d.ty, DataType::Text | DataType::MultiLine);
     // The default is stored like a value: a quantity in SI, so the text API never mixes units.
     // The stored default itself is not read again (a re-save would take SI as the display unit).
     let old = prj.property_db.properties.iter().find(|x| x.key == d.key);

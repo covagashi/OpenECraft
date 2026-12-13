@@ -70,6 +70,7 @@ Deletes a part from the parts server	Verwijdert een artikel van de artikelserver
 Deletes a template of the user from the templates folder (a bundled one of the same name comes back)	Verwijdert een sjabloon van de gebruiker uit de sjablonenmap (een meegeleverde met dezelfde naam komt terug)
 Deletes a user of the parts server (administrators only)	Verwijdert een gebruiker van de artikelserver (alleen beheerders)
 Descending order	Aflopende volgorde
+Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dictionary.csv in the data folder)	Woordenboekbestand in plaats van dat van het systeemwoordenboek (OPENECRAFT_DICTIONARY of dictionary.csv in de gegevensmap)
 Description (default: the one the workspace has)	Beschrijving (standaard: die van de werkruimte)
 Description of the copy (default: the one of the workspace)	Beschrijving van de kopie (standaard: die van de werkruimte)
 Discard unsaved changes of the open project	Niet-opgeslagen wijzigingen van het geopende project negeren
@@ -246,6 +247,7 @@ Reader, Manufacturer, Editor or Admin	Reader, Manufacturer, Editor of Admin
 Reads a file of another system (CSV, JSON, a KiCad netlist or a FreeCAD document) with a connector and lists the changes; with apply they are taken over (conflicts only with overwrite)	Leest een bestand van een ander systeem (CSV, JSON, een KiCad-netlijst of een FreeCAD-document) met een connector en toont de wijzigingen; met apply worden ze overgenomen (conflicten alleen met overwrite)
 Reads the linked files of reference drawings again: their drawing is replaced, the placement and the layers switched stay	Leest de gekoppelde bestanden van referentietekeningen opnieuw in: hun tekening wordt vervangen, plaatsing en geschakelde lagen blijven behouden
 Reads the project files and archives of a folder (and its subfolders) into the project database	Leest de projectbestanden en archieven van een map (en de submappen) in de projectdatabase in
+Reads translations from CSV into the system dictionary that all projects share: first column the source line, one column per language code, separated by semicolons or tabs	Leest vertalingen uit CSV in het systeemwoordenboek dat alle projecten delen: eerste kolom de bronregel, één kolom per taalcode, gescheiden door puntkomma's of tabs
 Reads translations from CSV: first column the source line, one column per language code	Leest vertalingen uit CSV: eerste kolom de bronregel, één kolom per taalcode
 Reference drawing: its id, or its name if no other has it (default: all)	Referentietekening: zijn id, of zijn naam als geen andere die heeft (standaard: alle)
 Remove history entries older than this many days; the newest entry of a part stays (default: the setting of the server)	Geschiedenisitems ouder dan zoveel dagen verwijderen; het nieuwste item van een artikel blijft (standaard: de instelling van de server)
@@ -286,6 +288,7 @@ Shows the changes of a part on the parts server, or the part as of one change	To
 Shows the favorites of the signed in user, optionally adding or removing a part	Toont de favorieten van de aangemelde gebruiker en voegt optioneel een artikel toe of verwijdert het
 Shows the manifest of a project archive	Toont het manifest van een projectarchief
 Shows the roles, grants and directories of the parts server, optionally setting the role of anonymous requests (administrators only)	Toont de rollen, toekenningen en directoryservices van de artikelserver en stelt optioneel de rol van anonieme aanvragen in (alleen beheerders)
+Shows the system dictionary that all projects share: its file, number of entries and languages	Toont het systeemwoordenboek dat alle projecten delen: het bestand, het aantal items en de talen
 Shows whether users may register themselves on the parts server (as readers), optionally opening or closing the registration (administrators only)	Toont of gebruikers zich zelf op de artikelserver mogen registreren (als lezer) en opent of sluit desgewenst de registratie (alleen beheerders)
 Sign in in the web browser: {}	Meld u aan in de webbrowser: {}
 Signs in to the parts server behind Cloudflare Access in the web browser (managed OAuth) and saves the sign-in for this Windows user; OpenECraft, the command line and MCP use it	Meldt aan bij de artikelserver achter Cloudflare Access in de webbrowser (managed OAuth) en slaat de aanmelding op voor deze Windows-gebruiker; OpenECraft, de opdrachtregel en MCP gebruiken haar

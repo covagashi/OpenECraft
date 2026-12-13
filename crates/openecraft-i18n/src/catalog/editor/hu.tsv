@@ -3067,6 +3067,7 @@ The timing diagram follows this value now	Az idődiagram mostantól ezt az ért�
 The unified glare rating (UGR) of the luminaires at the seat where they glare most	A lámpatestek egységes káprázási értéke (UGR) azon az ülésen, ahol a legjobban kápráztatnak
 The unified glare rating (UGR) of the luminaires the observer sees, as new	A megfigyelő által látott lámpatestek egységes káprázási értéke (UGR), újállapotban
 The update failed	A frissítés nem sikerült
+The values are texts in the source language: the dictionary translates them and the missing words list them	Az értékek forrásnyelvű szövegek: a szótár lefordítja őket, a hiányzó szavak listája megjeleníti őket
 The vertical wire	A függőleges vezeték
 The web version is updated on its server.	A webes verzió a saját szerverén frissül.
 The wire tool routes around symbols and other wires	A vezetékeszköz kikerüli a szimbólumokat és más vezetékeket
@@ -3126,6 +3127,8 @@ Total selectivity	Teljes szelektivitás
 Touch screen	Érintőképernyő
 Transfer project parts to database	Projektalkatrészek átvitele az adatbázisba
 Translate the project texts; documentation per language	A projektszövegek fordítása; dokumentáció nyelvenként
+Translate the values	Értékek fordítása
+Translation	Fordítás
 Transmittance	Áteresztési tényező
 Try again	Újra
 Turn about the vertical, counter-clockwise seen from above (90 °: the fronts face to the right)	Elforgatás a függőleges tengely körül, felülről nézve az óramutató járásával ellentétesen (90 °: az előlapok jobbra néznek)

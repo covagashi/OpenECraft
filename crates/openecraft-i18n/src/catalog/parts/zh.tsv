@@ -309,6 +309,7 @@ No 2D front view: a plain rectangle is drawn	无 2D 正视图：绘制一个简�
 No 3D model: a box of the mounting dimensions is drawn	无 3D 模型：绘制一个安装尺寸的长方体
 No devices found	未找到设备
 No ended sessions	没有已结束的会话
+No file for the system dictionary: set {}	系统词典没有文件：请设置 {}
 No grants: the rights by manufacturer apply	没有授权：按制造商的权限生效
 No grants: the roles of the users apply	没有授权：适用用户的角色
 No grants: users have the rights of their role	没有授权：用户具有其角色的权限

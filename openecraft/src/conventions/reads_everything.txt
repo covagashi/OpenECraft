@@ -85,7 +85,6 @@ check ferrule_sizes 0.0
 check field_wiring 0.0
 check routing_3d 0.0
 check safety 0.0
-check translations 0.0
 report duct_fill 0.0
 report harness_data 0.0
 check climate 0.0

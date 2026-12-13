@@ -3107,6 +3107,7 @@ The timing diagram follows this value now	Ajoituskaavio seuraa nyt tätä arvoa
 The unified glare rating (UGR) of the luminaires at the seat where they glare most	Valaisimien yhtenäinen häikäisyluku (UGR) paikalla, jossa ne häikäisevät eniten
 The unified glare rating (UGR) of the luminaires the observer sees, as new	Valaisimien yhtenäinen häikäisyluku (UGR), jotka tarkkailija näkee, uutena
 The update failed	Päivitys epäonnistui
+The values are texts in the source language: the dictionary translates them and the missing words list them	Arvot ovat lähdekielisiä tekstejä: sanasto kääntää ne ja puuttuvien sanojen luettelo näyttää ne
 The vertical wire	Pystysuora johdin
 The web version is updated on its server.	Verkkoversio päivitetään sen palvelimella.
 The wire tool routes around symbols and other wires	Johtotyökalu reitittää symbolien ja muiden johtojen ympäri
@@ -3167,6 +3168,8 @@ Total selectivity	Täydellinen selektiivisyys
 Touch screen	Kosketusnäyttö
 Transfer project parts to database	Siirrä projektin osat tietokantaan
 Translate the project texts; documentation per language	Käännä projektin tekstit; dokumentaatio kielittäin
+Translate the values	Käännä arvot
+Translation	Käännös
 Transmittance	Läpäisykerroin
 Try again	Yritä uudelleen
 Try again now	Yritä nyt uudelleen

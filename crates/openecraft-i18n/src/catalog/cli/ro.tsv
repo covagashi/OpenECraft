@@ -70,6 +70,7 @@ Deletes a part from the parts server	Șterge un articol de pe serverul de artico
 Deletes a template of the user from the templates folder (a bundled one of the same name comes back)	Șterge un șablon al utilizatorului din folderul de șabloane (unul integrat cu același nume revine)
 Deletes a user of the parts server (administrators only)	Șterge un utilizator al serverului de articole (numai administratori)
 Descending order	Ordine descrescătoare
+Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dictionary.csv in the data folder)	Fișier de dicționar în locul celui al dicționarului de sistem (OPENECRAFT_DICTIONARY sau dictionary.csv în folderul de date)
 Description (default: the one the workspace has)	Descriere (implicit: cea a spațiului de lucru)
 Description of the copy (default: the one of the workspace)	Descrierea copiei (implicit: cea a spațiului de lucru)
 Discard unsaved changes of the open project	Renunță la modificările nesalvate ale proiectului deschis
@@ -246,6 +247,7 @@ Reader, Manufacturer, Editor or Admin	Reader, Manufacturer, Editor sau Admin
 Reads a file of another system (CSV, JSON, a KiCad netlist or a FreeCAD document) with a connector and lists the changes; with apply they are taken over (conflicts only with overwrite)	Citește un fișier al altui sistem (CSV, JSON, o listă de conexiuni KiCad sau un document FreeCAD) cu un conector și listează modificările; cu apply sunt preluate (conflictele numai cu overwrite)
 Reads the linked files of reference drawings again: their drawing is replaced, the placement and the layers switched stay	Citește din nou fișierele legate ale desenelor de referință: desenul lor este înlocuit, plasarea și straturile comutate rămân
 Reads the project files and archives of a folder (and its subfolders) into the project database	Citește fișierele de proiect și arhivele unui folder (și ale subfolderelor sale) în baza de date de proiecte
+Reads translations from CSV into the system dictionary that all projects share: first column the source line, one column per language code, separated by semicolons or tabs	Citește traduceri dintr-un CSV în dicționarul de sistem comun tuturor proiectelor: prima coloană linia sursă, câte o coloană pe cod de limbă, separate prin punct și virgulă sau tabulatori
 Reads translations from CSV: first column the source line, one column per language code	Citește traduceri din CSV: prima coloană este rândul sursă, câte o coloană pentru fiecare cod de limbă
 Reference drawing: its id, or its name if no other has it (default: all)	Desen de referință: id-ul său sau numele său, dacă niciun altul nu îl are (implicit: toate)
 Remove history entries older than this many days; the newest entry of a part stays (default: the setting of the server)	Elimină intrările de istoric mai vechi de atâtea zile; cea mai nouă intrare a unui articol rămâne (implicit: setarea serverului)
@@ -286,6 +288,7 @@ Shows the changes of a part on the parts server, or the part as of one change	Af
 Shows the favorites of the signed in user, optionally adding or removing a part	Afișează favoritele utilizatorului conectat, cu opțiunea de a adăuga sau elimina un articol
 Shows the manifest of a project archive	Afișează manifestul unei arhive de proiect
 Shows the roles, grants and directories of the parts server, optionally setting the role of anonymous requests (administrators only)	Afișează rolurile, atribuirile și serviciile de director ale serverului de articole și, opțional, setează rolul cererilor anonime (numai administratori)
+Shows the system dictionary that all projects share: its file, number of entries and languages	Afișează dicționarul de sistem comun tuturor proiectelor: fișierul, numărul de intrări și limbile
 Shows whether users may register themselves on the parts server (as readers), optionally opening or closing the registration (administrators only)	Arată dacă utilizatorii se pot înregistra singuri pe serverul de articole (ca cititori) și, opțional, deschide sau închide înregistrarea (doar administratori)
 Sign in in the web browser: {}	Autentificați-vă în browserul web: {}
 Signs in to the parts server behind Cloudflare Access in the web browser (managed OAuth) and saves the sign-in for this Windows user; OpenECraft, the command line and MCP use it	Se autentifică la serverul de piese din spatele Cloudflare Access în browserul web (OAuth gestionat) și salvează autentificarea pentru acest utilizator Windows; OpenECraft, linia de comandă și MCP o folosesc
