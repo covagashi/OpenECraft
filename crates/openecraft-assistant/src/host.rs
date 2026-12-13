@@ -277,7 +277,7 @@ const VAULT: &str = "it works on Autodesk Vault, which the editor's MCP server d
 pub const HEADLESS_ONLY: &[(&str, &str)] = &[
     ("new_project", PROJECT_FILES), ("open_project", PROJECT_FILES), ("import_project", PROJECT_FILES), ("save_project", PROJECT_FILES),
     ("new_project_id", PROJECT_FILES), ("convert_project", PROJECT_FILES), ("copy_project", PROJECT_FILES), ("archive_project", PROJECT_FILES),
-    ("reorganize_project", PROJECT_FILES), ("merge_project_file", PROJECT_FILES), ("resolve_client_clash", PROJECT_FILES),
+    ("reorganize_project", PROJECT_FILES), ("merge_project_file", PROJECT_FILES), ("resolve_client_clash", PROJECT_FILES), ("fold_journal", PROJECT_FILES),
     ("parts_*", PARTS_SERVER), ("vault_*", VAULT),
     ("list_examples", MACHINE), ("import_into", MACHINE), ("generate_pages", MACHINE), ("export_settings", MACHINE), ("import_settings", MACHINE),
     ("set_setting_level", MACHINE), ("import_plot_styles", MACHINE), ("export_check_scheme", MACHINE), ("import_check_scheme", MACHINE),

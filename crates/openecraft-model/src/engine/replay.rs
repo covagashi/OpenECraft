@@ -304,16 +304,19 @@ fn replay_op(p: &mut Project, op: &TypedOp) -> Outcome {
                 now => Outcome::Conflict(target, "object".into(), Some(TypedOp::ForeignKey { system: system.clone(), foreign: foreign.clone(), before: now, after: *after })),
             }
         }
-        TypedOp::Allocate { group, scope, value, before, after } => {
-            let target = format!("counter:{group}/{scope}");
-            match p.numbering.counter(group, scope) {
-                now if now == *after => Outcome::Already,
-                now if now == *before => put(p, op, &target),
-                // A counter never goes back: one the files moved past the line's value has given its numbers already.
-                now if now >= *after => Outcome::Already,
-                now => merged_put(p, &TypedOp::Allocate { group: group.clone(), scope: scope.clone(), value: value.clone(), before: now, after: *after }, &target),
-            }
-        }
+        TypedOp::Allocate { group, scope, value, before, after } => replay_allocate(p, op, (group, scope, value), *before, *after),
+    }
+}
+
+/// [`replay_op`] of a [`TypedOp::Allocate`] of the counter `group` / `scope`.
+fn replay_allocate(p: &mut Project, op: &TypedOp, (group, scope, value): (&String, &String, &String), before: Option<u64>, after: Option<u64>) -> Outcome {
+    let target = format!("counter:{group}/{scope}");
+    match p.numbering.counter(group, scope) {
+        now if now == after => Outcome::Already,
+        now if now == before => put(p, op, &target),
+        // A counter never goes back: one the files moved past the line's value has given its numbers already.
+        now if now >= after => Outcome::Already,
+        now => merged_put(p, &TypedOp::Allocate { group: group.clone(), scope: scope.clone(), value: value.clone(), before: now, after }, &target),
     }
 }
 
