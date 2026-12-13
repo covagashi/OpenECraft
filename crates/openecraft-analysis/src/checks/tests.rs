@@ -728,7 +728,7 @@ fn chain(pages: &[&[bool]]) -> Project {
     for (i, dirs) in pages.iter().enumerate() {
         if i > 0 {
             let id = prj.new_id();
-            prj.pages.push(Page { id, ..Default::default() });
+            prj.pages.push(Page::new(id, "1", "", openecraft_core::model::PageKind::Schematic));
         }
         prj.pages[i].name = (i + 1).to_string();
         for (j, out) in dirs.iter().enumerate() {

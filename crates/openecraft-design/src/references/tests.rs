@@ -159,8 +159,11 @@ fn plc_points_and_the_main_function_of_their_card_refer_to_each_other() {
 
 /// Main function `-K1` on page 1, its contacts (symbol key, designations, x) on page 2.
 fn contactor(contacts: &[(&str, &[&str], f32)]) -> Project {
-    let pages = vec![Page { name: "1".into(), symbols: vec![SymbolInst { id: 1, sym: "coil".into(), tag: "-K1".into(), pos: p(40., 60.), ..Default::default() }], ..Default::default() },
-        Page { name: "2".into(), ..Default::default() }];
+    // A page has private drawn fields: set the rest on a default one.
+    let (mut first, mut second) = (Page::default(), Page::default());
+    (first.name, second.name) = ("1".into(), "2".into());
+    first.symbols = vec![SymbolInst { id: 1, sym: "coil".into(), tag: "-K1".into(), pos: p(40., 60.), ..Default::default() }];
+    let pages = vec![first, second];
     let mut prj = Project { pages, ..Default::default() };
     for (i, (sym, pins, x)) in contacts.iter().enumerate() {
         prj.pages[1].symbols.push(SymbolInst { id: 10 + i as u64, sym: (*sym).into(), tag: "-K1".into(), pos: p(*x, 60.), pins: pins.iter().map(|p| p.to_string()).collect(), ..Default::default() });

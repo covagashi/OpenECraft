@@ -874,7 +874,7 @@ fn three_pages() -> openecraft_core::model::Project {
     prj.pages.clear();
     for (i, d) in ["a", "b", "c"].iter().enumerate() {
         let id = prj.new_id();
-        prj.pages.push(openecraft_core::model::Page { id, name: (i + 1).to_string(), description: (*d).into(), ..Default::default() });
+        prj.pages.push(openecraft_core::model::Page::new(id, &(i + 1).to_string(), d, openecraft_core::model::PageKind::Schematic));
     }
     prj
 }
@@ -927,7 +927,7 @@ fn a_completed_only_run_rechecks_exactly_the_completed_findings() {
     prj.pages[1].description.clear();
     prj.pages[2].description.clear();
     let id = prj.new_id();
-    prj.pages.push(openecraft_core::model::Page { id, name: "4".into(), description: "d".into(), ..Default::default() });
+    prj.pages.push(openecraft_core::model::Page::new(id, "4", "d", openecraft_core::model::PageKind::Schematic));
     let runs = ran.load(std::sync::atomic::Ordering::Relaxed);
     let after = p.check_run(&prj, &Analysis::build(&prj), &CheckRun { completed_only: true, ..Default::default() }, &previous);
     assert_eq!(ran.load(std::sync::atomic::Ordering::Relaxed), runs, "the check without accepted messages did not run");
