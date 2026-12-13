@@ -1378,6 +1378,9 @@ impl App {
         if self.dialogs.begin(esc && !peek, &order) {
             ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, Key::Escape));
         }
+        self.dialogs.tab(ctx);
+        // Ctrl+Tab goes to the tabs in front before Next page tab.
+        self.tab_step = self.tabbed_front().and_then(|front| openecraft_ui::tabs::take(ctx).map(|back| (front, back)));
         if self.recording.is_some() {
             self.record_shortcut(ctx);
             return;
@@ -1385,6 +1388,7 @@ impl App {
         if self.ribbon.tips.is_some() {
             return;
         }
+        self.backstage_keys(ctx);
         let page_active = self.active_doc.is_page() && self.backstage.is_none();
         self.editor.keys_active = page_active && !self.search.is_open();
         self.panel_ui.keys_active = self.active_doc == Pane::LayoutView;
@@ -1396,6 +1400,30 @@ impl App {
         if self.backstage.is_some() && ctx.input(|i| i.key_pressed(Key::Escape)) {
             self.backstage = None;
         }
+    }
+
+    /// The tabs Ctrl+Tab switches: those of the dialog on top, or of the Properties pane
+    /// worked in while no dialog is open.
+    fn tabbed_front(&self) -> Option<Tabbed> {
+        let top = |source: &str| self.dialogs.top == Some(dialog::dialog_id(source));
+        if top("settings") {
+            Some(Tabbed::Settings)
+        } else if top("properties") || (self.dialogs.top.is_none() && self.active_pane == Some(Pane::Properties)) {
+            Some(Tabbed::Properties)
+        } else if top("format") {
+            Some(Tabbed::Format)
+        } else {
+            None
+        }
+    }
+
+    /// Ctrl+Tab for the tabs `t`: whether it goes back. Taken once.
+    pub(super) fn tab_step(&mut self, t: Tabbed) -> Option<bool> {
+        let (front, back) = self.tab_step?;
+        (front == t).then(|| {
+            self.tab_step = None;
+            back
+        })
     }
 
     /// The page list is the pane clicked last and is shown in the main window (docked or
@@ -1560,6 +1588,14 @@ impl App {
             }
         }
     }
+}
+
+/// The tabs Ctrl+Tab switches in the editor.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Tabbed {
+    Settings,
+    Properties,
+    Format,
 }
 
 #[cfg(test)]

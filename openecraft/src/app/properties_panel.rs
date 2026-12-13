@@ -72,6 +72,9 @@ impl App {
         if !tabs.contains(&self.props_tab) {
             self.props_tab = PropTab::Device;
         }
+        if let Some(back) = self.tab_step(super::commands_ui::Tabbed::Properties) {
+            self.props_tab = openecraft_ui::tabs::cycle(&tabs, self.props_tab, back);
+        }
         // Compact tabs in one row; a narrow pane scrolls them instead of wrapping.
         egui::ScrollArea::horizontal().id_salt("prop_tabs").scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden).show(ui, |ui| {
             ui.horizontal(|ui| {

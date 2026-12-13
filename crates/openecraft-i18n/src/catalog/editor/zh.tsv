@@ -630,6 +630,8 @@ Core labels placed by hand	手动放置的芯线标注
 Cores 1, 2, 3 … for the wires crossed, plus GNYE	穿过的导线使用芯线 1、2、3 …，另加 GNYE
 Corner: two wires at a right angle; with Auto-connect on, connection points facing its arms are wired to it	拐角：两条直角相交的连接线；开启自动连接时，正对其分支的连接点会接到它上
 Correct the element in its field, or switch to the Text tab to drop it.	请在字段中更正该元素，或切换到“文本”选项卡以放弃它。
+Counted as 0 kg, no part: {}	按 0 kg 计，无部件：{}
+Counted as 0 kg, no weight: {}	按 0 kg 计，无重量：{}
 Counter-clockwise, e.g. 90 for texts running upwards	逆时针，例如 90 表示向上书写的文字
 Cover sheet, overview, graphics, report, mounting layout or a page template	封面、概览、图形、报表、安装布局或页模板
 Covers	覆盖
@@ -940,6 +942,7 @@ Emergency unit	应急装置
 Enclosure system	机柜系统
 Enclosure {} added	已添加机柜 {}
 Enclosure {} added in room {}	已在房间 {1} 中添加机柜 {0}
+Enclosure {} kg, mounted parts {} kg	机柜 {} kg，安装的部件 {} kg
 Enclosures (+CAB1), devices (-M1) and machine locations (+M1) at the nodes	节点上的机柜 (+CAB1)、设备 (-M1) 和机器位置 (+M1)
 Enclosures and rooms	机柜和房间
 Enclosures, devices to place and placed devices	机柜、待放置和已放置的设备

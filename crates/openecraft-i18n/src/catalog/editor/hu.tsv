@@ -637,6 +637,8 @@ Core labels placed by hand	Kézzel elhelyezett érfeliratok
 Cores 1, 2, 3 … for the wires crossed, plus GNYE	1, 2, 3 … erek a keresztezett vezetékekhez, továbbá GNYE
 Corner: two wires at a right angle; with Auto-connect on, connection points facing its arms are wired to it	Sarok: két vezeték derékszögben; bekapcsolt automatikus csatlakoztatással a karjaival szemközti csatlakozási pontok hozzá vezetékeződnek
 Correct the element in its field, or switch to the Text tab to drop it.	Javítsa az elemet a mezőjében, vagy váltson a Szöveg lapra az elvetéséhez.
+Counted as 0 kg, no part: {}	0 kg-mal számolva, alkatrész nélkül: {}
+Counted as 0 kg, no weight: {}	0 kg-mal számolva, tömeg nélkül: {}
 Counter-clockwise, e.g. 90 for texts running upwards	Az óramutató járásával ellentétesen, pl. 90 a felfelé futó szövegekhez
 Cover sheet, overview, graphics, report, mounting layout or a page template	Fedőlap, áttekintés, grafika, kimutatás, szerelési elrendezés vagy oldalsablon
 Covers	Lefed
@@ -951,6 +953,7 @@ Emergency unit	Biztonsági egység
 Enclosure system	Szekrényrendszer
 Enclosure {} added	{} szekrény hozzáadva
 Enclosure {} added in room {}	{} szekrény hozzáadva a(z) {} helyiségben
+Enclosure {} kg, mounted parts {} kg	Szekrény {} kg, beépített alkatrészek {} kg
 Enclosures (+CAB1), devices (-M1) and machine locations (+M1) at the nodes	Szekrények (+CAB1), készülékek (-M1) és géphelyek (+M1) a csomópontokon
 Enclosures and rooms	Szekrények és helyiségek
 Enclosures, devices to place and placed devices	Szekrények, elhelyezendő és elhelyezett készülékek

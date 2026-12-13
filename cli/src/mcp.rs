@@ -44,7 +44,7 @@ const PATH_PARAMS: [&str; 13] = ["path", "output", "folder", "database", "target
 
 /// Parameters of one tool that name a file unless they hold its content (JSON, starting with `{`), where the
 /// same name is no file in other tools (the check scheme of `check`, the report scheme of `report`).
-const TOOL_PATH_PARAMS: [(&str, &str); 1] = [("check", "scheme")];
+const TOOL_PATH_PARAMS: [(&str, &str); 2] = [("check", "scheme"), ("run_script", "script")];
 
 /// Parameters of the tools that name several files, separated by `;`.
 const PATH_LIST_PARAMS: [&str; 1] = ["files"];
@@ -127,6 +127,13 @@ fn confine(root: &Path, tool: &str, args: &Map<String, Value>) -> Result<(), Str
     Ok(())
 }
 
+/// Relative file and folder parameters of a call of `tool` in `root` ([`anchor`]), files outside it refused
+/// ([`confine`]): for the steps of `batch` and `run_script`, which name their files as they would alone.
+pub(crate) fn confine_call(root: &Path, tool: &str, args: &mut Map<String, Value>) -> Result<(), String> {
+    anchor(root, tool, args);
+    confine(root, tool, args)
+}
+
 /// The tools of the session for the protocol: relative files are in the root folder,
 /// files outside it are refused.
 struct Cli<'a>(&'a mut Session);
@@ -143,8 +150,7 @@ impl Cli<'_> {
                 for step in args.get_mut("steps").and_then(Value::as_array_mut).into_iter().flatten() {
                     let command = step.get("command").and_then(Value::as_str).unwrap_or_default().to_string();
                     if let Some(step_args) = step.get_mut("args").and_then(Value::as_object_mut) {
-                        anchor(&root, &command, step_args);
-                        confine(&root, &command, step_args)?;
+                        confine_call(&root, &command, step_args)?;
                     }
                 }
             }

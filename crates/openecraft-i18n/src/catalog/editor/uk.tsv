@@ -636,6 +636,8 @@ Core labels placed by hand	Написи жил розміщено вручну
 Cores 1, 2, 3 … for the wires crossed, plus GNYE	Жили 1, 2, 3 … для перетнутих проводів, плюс GNYE
 Corner: two wires at a right angle; with Auto-connect on, connection points facing its arms are wired to it	Кут: два проводи під прямим кутом; за ввімкненого автоз'єднання точки підключення навпроти його плечей з'єднуються з ним
 Correct the element in its field, or switch to the Text tab to drop it.	Виправте елемент у його полі або перейдіть на вкладку «Текст», щоб відкинути його.
+Counted as 0 kg, no part: {}	Враховано як 0 кг, без виробу: {}
+Counted as 0 kg, no weight: {}	Враховано як 0 кг, без маси: {}
 Counter-clockwise, e.g. 90 for texts running upwards	Проти годинникової стрілки, наприклад 90 для текстів, що йдуть угору
 Cover sheet, overview, graphics, report, mounting layout or a page template	Титульна сторінка, огляд, графіка, звіт, монтажне компонування або шаблон сторінки
 Covers	Накриває
@@ -950,6 +952,7 @@ Emergency unit	Аварійний модуль
 Enclosure system	Система корпусів
 Enclosure {} added	Корпус {} додано
 Enclosure {} added in room {}	Корпус {} додано до приміщення {}
+Enclosure {} kg, mounted parts {} kg	Корпус {} кг, встановлені вироби {} кг
 Enclosures (+CAB1), devices (-M1) and machine locations (+M1) at the nodes	Шафи (+CAB1), пристрої (-M1) і місця на машині (+M1) у вузлах
 Enclosures and rooms	Шафи та приміщення
 Enclosures, devices to place and placed devices	Шафи, пристрої для розміщення та розміщені пристрої

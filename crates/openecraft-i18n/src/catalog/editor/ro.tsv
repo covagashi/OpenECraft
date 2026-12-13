@@ -637,6 +637,8 @@ Core labels placed by hand	Etichetele firelor plasate manual
 Cores 1, 2, 3 … for the wires crossed, plus GNYE	Fire 1, 2, 3 … pentru conductoarele intersectate, plus GNYE
 Corner: two wires at a right angle; with Auto-connect on, connection points facing its arms are wired to it	Colț: două fire în unghi drept; cu conectarea automată activă, punctele de conexiune aflate în fața brațelor sale sunt cablate la el
 Correct the element in its field, or switch to the Text tab to drop it.	Corectați elementul în câmpul său sau treceți la fila Text pentru a-l abandona.
+Counted as 0 kg, no part: {}	Socotite 0 kg, fără piesă: {}
+Counted as 0 kg, no weight: {}	Socotite 0 kg, fără greutate: {}
 Counter-clockwise, e.g. 90 for texts running upwards	În sens antiorar, de ex. 90 pentru texte orientate în sus
 Cover sheet, overview, graphics, report, mounting layout or a page template	Copertă, prezentare generală, grafică, raport, amplasare de montaj sau un șablon de pagină
 Covers	Acoperă
@@ -951,6 +953,7 @@ Emergency unit	Modul de siguranță
 Enclosure system	Sistem de carcase
 Enclosure {} added	Carcasa {} a fost adăugată
 Enclosure {} added in room {}	Carcasa {} a fost adăugată în încăperea {}
+Enclosure {} kg, mounted parts {} kg	Carcasă {} kg, piese montate {} kg
 Enclosures (+CAB1), devices (-M1) and machine locations (+M1) at the nodes	Carcase (+CAB1), dispozitive (-M1) și locuri ale mașinilor (+M1) la noduri
 Enclosures and rooms	Carcase și încăperi
 Enclosures, devices to place and placed devices	Dulapuri, dispozitive de plasat și dispozitive plasate

@@ -218,6 +218,7 @@ Parameters of the importer as name=value, separated by commas, e.g. fit=true	Tuo
 Part number to add	Lisättävä osanumero
 Part number to remove	Poistettava osanumero
 Part {} has no version {}	Osalla {} ei ole versiota {}
+Pass either steps or a script	Anna steps tai skripti
 Pass files or a folder	Anna tiedostot tai kansio
 Password (needed for new users; empty keeps the current one)	Salasana (pakollinen uusille käyttäjille; tyhjä säilyttää nykyisen)
 Password of the Vault user	Vault-käyttäjän salasana
@@ -293,6 +294,7 @@ Start from a project template (list_project_templates: the bundled ones such as 
 Start from a project template: a built-in one (Machine, Distribution board (IEC 61439), Empty (IEC 60204-1)) or a project file	Aloita projektimallista: sisäisestä (Machine, Distribution board (IEC 61439), Empty (IEC 60204-1)) tai projektitiedostosta
 Start from an example project (names: list_examples)	Aloita esimerkkiprojektista (nimet: list_examples)
 Start from the demo project	Aloita esittelyprojektista
+Step {}: unknown command {}	Vaihe {}: tuntematon komento {}
 Stores a file (datasheet, image, model, macro …) with a part on the parts server	Tallentaa tiedoston (tietolehti, kuva, malli, makro …) osan yhteyteen osapalvelimelle
 Stores the project's own title blocks, report schemes and plot frames as the company's form library on the parts server (editors)	Tallentaa projektin omat nimiöt, raporttimallit ja piirustuskehykset yrityksen lomakekirjastoksi osapalvelimelle (muokkaajat)
 Subproject file (.oec)	Aliprojektitiedosto (.oec)
@@ -361,6 +363,7 @@ erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad, freecad or exchan
 git {} failed: {}	git {} epäonnistui: {}
 mcp --attach needs the address and the token of the editor (AI assistant settings): --attach <url> --token <token> or OPENECRAFT_EDITOR_URL and OPENECRAFT_EDITOR_TOKEN	mcp --attach tarvitsee editorin osoitteen ja tokenin (tekoälyavustajan asetukset): --attach <url> --token <token> tai OPENECRAFT_EDITOR_URL ja OPENECRAFT_EDITOR_TOKEN
 on page {}	sivulla {}
+on_error is stop or continue, not {}	on_error on stop tai continue, ei {}
 openecraft-cli mcp --attach <url> --token <token>\n\nPasses the messages on to the MCP server of the running editor (address and token in its AI assistant settings, also OPENECRAFT_EDITOR_URL and OPENECRAFT_EDITOR_TOKEN): the agent works on the project open in the editor.\n	openecraft-cli mcp --attach <url> --token <token>\n\nVälittää viestit käynnissä olevan editorin MCP-palvelimelle (osoite ja tokeni sen tekoälyavustajan asetuksissa, myös OPENECRAFT_EDITOR_URL ja OPENECRAFT_EDITOR_TOKEN): agentti työskentelee editorissa avoinna olevan projektin parissa.\n
 openecraft-cli version\n\nShows the version of the command line (also --version or -V)\n	openecraft-cli version\n\nNäyttää komentorivin version (myös --version tai -V)\n
 section {}	osio {}
@@ -376,6 +379,7 @@ wire {} on page {}	johto {} sivulla {}
 {} is no file of a project folder or split project	{} ei ole projektikansion tai jaetun projektin tiedosto
 {} is no project folder or split project	{} ei ole projektikansio eikä jaettu projekti
 {} is not a device of the circuit	{} ei ole virtapiirin laite
+{} of {} projects failed	{}/{} projektia epäonnistui
 {} on page {}	{} sivulla {}
 {} was written by an older version: open it with the editor or the command line and save it once, then check its files	{} on kirjoitettu vanhemmalla versiolla: avaa se editorilla tai komentorivillä, tallenna kerran ja tarkista sitten sen tiedostot
 {} was written by an older version: open it with the editor or the command line and save it once, then run fmt	{} on kirjoitettu vanhemmalla versiolla: avaa se editorilla tai komentorivillä ja tallenna se kerran, suorita sitten fmt

@@ -171,3 +171,36 @@ fn own_groups_keep_commands_stored_under_a_former_id() {
     let (_, _, cmds) = c.groups_of(tab(TabId::View)).remove(0);
     assert_eq!(cmds, [Cmd::SavedWorkspaces, Cmd::SaveWorkspace]);
 }
+
+#[test]
+fn every_backstage_entry_has_its_own_access_character_in_every_language() {
+    let entries = backstage_entries();
+    assert!(!entries.contains(&Entry::Separator));
+    for lang in openecraft_i18n::Lang::ALL {
+        let keys = openecraft_i18n::with_lang(lang, backstage_keys);
+        assert_eq!(keys.len(), entries.len(), "{lang:?}");
+        let unique: std::collections::BTreeSet<char> = keys.iter().copied().collect();
+        assert_eq!(unique.len(), keys.len(), "{lang:?}: {keys:?}");
+        // A key reaches them all: letters and digits only.
+        assert!(keys.iter().all(|c| c.is_ascii_uppercase() || c.is_ascii_digit()), "{lang:?}: {keys:?}");
+        assert_eq!(openecraft_i18n::with_lang(lang, backstage_keys), keys, "{lang:?}: the same every time");
+    }
+    let keys = openecraft_i18n::with_lang(openecraft_i18n::Lang::En, backstage_keys);
+    let of = |e: Entry| keys[entries.iter().position(|x| *x == e).unwrap()];
+    assert_eq!(of(Entry::Page(Page::Start)), 'S');
+    assert_eq!(of(Entry::Page(Page::New)), 'N');
+    assert_eq!(of(Entry::Page(Page::Open)), 'O');
+    assert_eq!(of(Entry::Command(Cmd::Save)), 'A', "S is taken by Start");
+}
+
+#[test]
+fn up_and_down_in_the_backstage_skip_disabled_entries_and_go_round() {
+    let enabled = [true, false, true, true, false];
+    assert_eq!(backstage_step(&enabled, 0, 1), Some(2));
+    assert_eq!(backstage_step(&enabled, 2, -1), Some(0));
+    assert_eq!(backstage_step(&enabled, 3, 1), Some(0), "past the last to the first");
+    assert_eq!(backstage_step(&enabled, 0, -1), Some(3), "before the first to the last");
+    assert_eq!(backstage_step(&enabled, 1, 1), Some(2), "from a disabled entry");
+    assert_eq!(backstage_step(&[false, false], 0, 1), None);
+    assert_eq!(backstage_step(&[true], 0, 1), Some(0));
+}

@@ -42,6 +42,23 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   projet, les fichiers d'un dossier de projet, dans l'éditeur l'analyse et le dessin) suit une fois,
   après la dernière commande. Si une commande échoue, tout le lot est annulé et l'erreur indique
   l'étape, comptée à partir de 0.
+- **Exécutions sans surveillance :** `run_script` exécute les mêmes étapes sur plusieurs projets
+  l'un après l'autre : `--files "a.oec;b.oecproj"` ou `--folder <dossier>` (avec ses
+  sous-dossiers) les choisit, `--steps '[{"command": "set_project_info", "args": {"company": "ACME"}}, {"command": "check"}]'`
+  ou `--script <fichier>.json` (une liste d'étapes, ou un objet avec `steps`) donne les étapes.
+  Une étape peut être toute commande ou tout outil de cette liste, `save_project` et `export`
+  compris ; `{project}` dans une valeur est le nom du fichier du projet sans son extension
+  (`"path": "out/{project}.pdf"`). Chaque projet est ouvert dans une session à lui, les étapes
+  s'y exécutent et il est réécrit ; `--dry_run` n'écrit aucun projet (pas non plus un dossier de
+  projet) et refuse `save_project`. La réponse a un résultat par projet (`ok`, les réponses des
+  étapes et, en cas d'échec, l'erreur, son `code` et le `step`, compté à partir de 0, `write`
+  pour la réécriture du projet, ou aucun si le projet ne s'est pas ouvert) et son journal, que
+  `--output <dossier>` écrit aussi en `<fichier de projet>.log`, sous son chemin dans
+  `--folder`. Après une étape en échec le projet n'est pas réécrit ; ce qu'une étape précédente
+  a écrit elle-même, comme `save_project`, reste. Un dossier laisse de côté les archives, les
+  dossiers cachés et les originaux conservés des projets mis à niveau (`.bak`). L'exécution s'arrête au premier projet en échec et liste les autres comme `skipped`,
+  sauf avec `--on_error continue`. Si un projet a échoué, la ligne de commande se termine avec
+  le code de sortie 1 et écrit la réponse, après une ligne qui compte les échecs, sur stderr.
 - **Anciens formats de fichier :** un projet d'un ancien format de fichier s'ouvre et se
   lit comme les autres, converti en mémoire ; rien n'est écrit. Il n'est écrasé qu'avec
   accord : `open_project --upgrade`, ou `save_project --upgrade`, qui garde les

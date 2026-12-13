@@ -218,6 +218,7 @@ Parameters of the importer as name=value, separated by commas, e.g. fit=true	İ�
 Part number to add	Eklenecek parça numarası
 Part number to remove	Kaldırılacak parça numarası
 Part {} has no version {}	{} parçasının {} sürümü yok
+Pass either steps or a script	steps veya bir betik verin
 Pass files or a folder	Dosyalar veya bir klasör belirtin
 Password (needed for new users; empty keeps the current one)	Parola (yeni kullanıcılar için gerekli; boş bırakılırsa mevcut parola korunur)
 Password of the Vault user	Vault kullanıcısının parolası
@@ -293,6 +294,7 @@ Start from a project template (list_project_templates: the bundled ones such as 
 Start from a project template: a built-in one (Machine, Distribution board (IEC 61439), Empty (IEC 60204-1)) or a project file	Bir proje şablonuyla başlayın: yerleşik bir şablon (Machine, Distribution board (IEC 61439), Empty (IEC 60204-1)) veya bir proje dosyası
 Start from an example project (names: list_examples)	Bir örnek projeden başla (adlar: list_examples)
 Start from the demo project	Demo projeyle başla
+Step {}: unknown command {}	Adım {}: bilinmeyen komut {}
 Stores a file (datasheet, image, model, macro …) with a part on the parts server	Parça sunucusunda bir parçayla birlikte bir dosya (veri sayfası, görüntü, model, makro …) saklar
 Stores the project's own title blocks, report schemes and plot frames as the company's form library on the parts server (editors)	Projenin kendi antetlerini, rapor şemalarını ve çizim çerçevelerini parça sunucusunda şirket form kütüphanesi olarak kaydeder (düzenleyiciler)
 Subproject file (.oec)	Alt proje dosyası (.oec)
@@ -360,6 +362,7 @@ erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad, freecad or exchan
 git {} failed: {}	git {} başarısız oldu: {}
 mcp --attach needs the address and the token of the editor (AI assistant settings): --attach <url> --token <token> or OPENECRAFT_EDITOR_URL and OPENECRAFT_EDITOR_TOKEN	mcp --attach, düzenleyicinin adresine ve belirtecine ihtiyaç duyar (yapay zeka asistanı ayarları): --attach <url> --token <token> veya OPENECRAFT_EDITOR_URL ve OPENECRAFT_EDITOR_TOKEN
 on page {}	{} sayfasında
+on_error is stop or continue, not {}	on_error stop veya continue olur, {} değil
 openecraft-cli mcp --attach <url> --token <token>\n\nPasses the messages on to the MCP server of the running editor (address and token in its AI assistant settings, also OPENECRAFT_EDITOR_URL and OPENECRAFT_EDITOR_TOKEN): the agent works on the project open in the editor.\n	openecraft-cli mcp --attach <url> --token <token>\n\nMesajları çalışan düzenleyicinin MCP sunucusuna iletir (adres ve belirteç onun yapay zeka asistanı ayarlarında, ayrıca OPENECRAFT_EDITOR_URL ve OPENECRAFT_EDITOR_TOKEN): ajan, düzenleyicide açık olan proje üzerinde çalışır.\n
 openecraft-cli version\n\nShows the version of the command line (also --version or -V)\n	openecraft-cli version\n\nKomut satırının sürümünü gösterir (ayrıca --version veya -V)\n
 section {}	bölüm {}
@@ -375,6 +378,7 @@ wire {} on page {}	{} teli, {} sayfasında
 {} is no file of a project folder or split project	{} bir proje klasörünün veya bölünmüş projenin dosyası değil
 {} is no project folder or split project	{} bir proje klasörü veya bölünmüş proje değil
 {} is not a device of the circuit	{} devrenin bir cihazı değil
+{} of {} projects failed	{} / {} proje başarısız oldu
 {} on page {}	{}, {} sayfasında
 {} was written by an older version: open it with the editor or the command line and save it once, then check its files	{} daha eski bir sürüm tarafından yazıldı: düzenleyici veya komut satırıyla açıp bir kez kaydedin, ardından dosyalarını denetleyin
 {} was written by an older version: open it with the editor or the command line and save it once, then run fmt	{} daha eski bir sürüm tarafından yazıldı: düzenleyici veya komut satırıyla açıp bir kez kaydedin, ardından fmt çalıştırın

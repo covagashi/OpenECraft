@@ -218,6 +218,7 @@ Parameters of the importer as name=value, separated by commas, e.g. fit=true	Az 
 Part number to add	Hozzáadandó cikkszám
 Part number to remove	Eltávolítandó cikkszám
 Part {} has no version {}	A(z) {} alkatrésznek nincs {} verziója
+Pass either steps or a script	Adja meg a steps paramétert vagy egy szkriptet
 Pass files or a folder	Adjon meg fájlokat vagy egy mappát
 Password (needed for new users; empty keeps the current one)	Jelszó (új felhasználóknál kötelező; üresen hagyva a jelenlegi marad)
 Password of the Vault user	A Vault-felhasználó jelszava
@@ -293,6 +294,7 @@ Start from a project template (list_project_templates: the bundled ones such as 
 Start from a project template: a built-in one (Machine, Distribution board (IEC 61439), Empty (IEC 60204-1)) or a project file	Indítás projektsablonból: beépítettből (Machine, Distribution board (IEC 61439), Empty (IEC 60204-1)) vagy projektfájlból
 Start from an example project (names: list_examples)	Indulás egy mintaprojektből (nevek: list_examples)
 Start from the demo project	Kezdés a bemutatóprojektből
+Step {}: unknown command {}	{}. lépés: ismeretlen parancs: {}
 Stores a file (datasheet, image, model, macro …) with a part on the parts server	Fájlt (adatlap, kép, modell, makró …) tárol egy alkatrészhez az alkatrészszerveren
 Stores the project's own title blocks, report schemes and plot frames as the company's form library on the parts server (editors)	A projekt saját szövegmezőit, jelentéssémáit és rajzkereteit a cég űrlapkönyvtáraként menti az alkatrészkiszolgálóra (szerkesztők)
 Subproject file (.oec)	Alprojektfájl (.oec)
@@ -360,6 +362,7 @@ erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad, freecad or exchan
 git {} failed: {}	A git {} sikertelen: {}
 mcp --attach needs the address and the token of the editor (AI assistant settings): --attach <url> --token <token> or OPENECRAFT_EDITOR_URL and OPENECRAFT_EDITOR_TOKEN	Az mcp --attach a szerkesztő címét és tokenjét igényli (MI-asszisztens beállításai): --attach <url> --token <token> vagy OPENECRAFT_EDITOR_URL és OPENECRAFT_EDITOR_TOKEN
 on page {}	a(z) {}. oldalon
+on_error is stop or continue, not {}	Az on_error értéke stop vagy continue, nem {}
 openecraft-cli mcp --attach <url> --token <token>\n\nPasses the messages on to the MCP server of the running editor (address and token in its AI assistant settings, also OPENECRAFT_EDITOR_URL and OPENECRAFT_EDITOR_TOKEN): the agent works on the project open in the editor.\n	openecraft-cli mcp --attach <url> --token <token>\n\nTovábbítja az üzeneteket a futó szerkesztő MCP-szerverének (cím és token az MI-asszisztens beállításaiban, továbbá OPENECRAFT_EDITOR_URL és OPENECRAFT_EDITOR_TOKEN): az ügynök a szerkesztőben megnyitott projekten dolgozik.\n
 openecraft-cli version\n\nShows the version of the command line (also --version or -V)\n	openecraft-cli version\n\nMegjeleníti a parancssor verzióját (--version vagy -V is)\n
 section {}	{}. szakasz
@@ -375,6 +378,7 @@ wire {} on page {}	{} vezeték a(z) {}. oldalon
 {} is no file of a project folder or split project	A(z) {} nem projektmappa vagy felosztott projekt fájlja
 {} is no project folder or split project	A(z) {} nem projektmappa és nem felosztott projekt
 {} is not a device of the circuit	A(z) {} nem az áramkör készüléke
+{} of {} projects failed	{}/{} projekt sikertelen
 {} on page {}	{}, a(z) {}. oldalon
 {} was written by an older version: open it with the editor or the command line and save it once, then check its files	A(z) {} egy régebbi verzióval készült: nyissa meg a szerkesztővel vagy a parancssorral, mentse egyszer, majd ellenőrizze a fájljait
 {} was written by an older version: open it with the editor or the command line and save it once, then run fmt	A(z) {} egy régebbi verzióval készült: nyissa meg a szerkesztővel vagy a parancssorral, mentse egyszer, majd futtassa az fmt parancsot

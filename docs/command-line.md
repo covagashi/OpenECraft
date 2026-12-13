@@ -41,6 +41,23 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   follows a change (report pages that follow the project, the files of a project folder, in
   the editor the analysis and the drawing) follows once, after the last command. When a
   command fails, the whole batch is taken back and the error names the step, counted from 0.
+- **Unattended runs:** `run_script` runs the same steps on several projects one after
+  another: `--files "a.oec;b.oecproj"` or `--folder <folder>` (with its subfolders) chooses
+  them, `--steps '[{"command": "set_project_info", "args": {"company": "ACME"}}, {"command": "check"}]'`
+  or `--script <file>.json` (a list of steps, or an object with `steps`) gives the steps. A
+  step may be any command or tool of this list, `save_project` and `export` too; `{project}`
+  in a value is the file name of the project without its extension (`"path": "out/{project}.pdf"`).
+  Each project is opened in a session of its own, the steps run on it and it is written back;
+  `--dry_run` writes no project (not a project folder either) and refuses `save_project`. The
+  answer has a result for each project (`ok`, the answers of the steps, and for a failure the
+  error, its `code` and the `step`, counted from 0, `write` for writing the project back, or
+  none when the project did not open) and its log, which `--output <folder>` also writes as
+  `<project file>.log`, under its path in `--folder`. After a step that fails the project is
+  not written back; what a step before it wrote itself, such as `save_project`, stays. A folder
+  leaves out archives, hidden folders and the kept originals of upgraded projects (`.bak`). The run stops at the
+  first project that fails and lists the others as `skipped`, unless `--on_error continue`.
+  When a project failed, the command line ends with exit status 1 and writes the answer,
+  after a line that counts the failures, to stderr.
 - **Older file formats:** a project of an older file format opens and is read like any
   other, converted in memory; nothing is written. It is written over only with consent:
   `open_project --upgrade`, or `save_project --upgrade`, which keeps the changes made

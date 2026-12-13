@@ -218,6 +218,7 @@ Parameters of the importer as name=value, separated by commas, e.g. fit=true	Imp
 Part number to add	Artikelnummer, der skal tilføjes
 Part number to remove	Artikelnummer, der skal fjernes
 Part {} has no version {}	Artikel {} har ingen version {}
+Pass either steps or a script	Angiv steps eller et script
 Pass files or a folder	Angiv filer eller en mappe
 Password (needed for new users; empty keeps the current one)	Adgangskode (påkrævet for nye brugere; tom bevarer den nuværende)
 Password of the Vault user	Vault-brugerens adgangskode
@@ -293,6 +294,7 @@ Start from a project template (list_project_templates: the bundled ones such as 
 Start from a project template: a built-in one (Machine, Distribution board (IEC 61439), Empty (IEC 60204-1)) or a project file	Start fra en projektskabelon: en indbygget (Machine, Distribution board (IEC 61439), Empty (IEC 60204-1)) eller en projektfil
 Start from an example project (names: list_examples)	Start fra et eksempelprojekt (navne: list_examples)
 Start from the demo project	Start fra demoprojektet
+Step {}: unknown command {}	Trin {}: ukendt kommando {}
 Stores a file (datasheet, image, model, macro …) with a part on the parts server	Gemmer en fil (datablad, billede, model, makro …) med en artikel på artikelserveren
 Stores the project's own title blocks, report schemes and plot frames as the company's form library on the parts server (editors)	Gemmer projektets egne tegningshoveder, rapportskemaer og tegningsrammer som firmaets formularbibliotek på komponentserveren (redaktører)
 Subproject file (.oec)	Delprojektfil (.oec)
@@ -360,6 +362,7 @@ erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad, freecad or exchan
 git {} failed: {}	git {} mislykkedes: {}
 mcp --attach needs the address and the token of the editor (AI assistant settings): --attach <url> --token <token> or OPENECRAFT_EDITOR_URL and OPENECRAFT_EDITOR_TOKEN	mcp --attach kræver editorens adresse og token (AI-assistentens indstillinger): --attach <url> --token <token> eller OPENECRAFT_EDITOR_URL og OPENECRAFT_EDITOR_TOKEN
 on page {}	på side {}
+on_error is stop or continue, not {}	on_error er stop eller continue, ikke {}
 openecraft-cli mcp --attach <url> --token <token>\n\nPasses the messages on to the MCP server of the running editor (address and token in its AI assistant settings, also OPENECRAFT_EDITOR_URL and OPENECRAFT_EDITOR_TOKEN): the agent works on the project open in the editor.\n	openecraft-cli mcp --attach <url> --token <token>\n\nVideresender meddelelserne til MCP-serveren i den kørende editor (adresse og token i dens AI-assistents indstillinger, også OPENECRAFT_EDITOR_URL og OPENECRAFT_EDITOR_TOKEN): agenten arbejder på projektet, der er åbent i editoren.\n
 openecraft-cli version\n\nShows the version of the command line (also --version or -V)\n	openecraft-cli version\n\nViser kommandolinjens version (også --version eller -V)\n
 section {}	afsnit {}
@@ -375,6 +378,7 @@ wire {} on page {}	ledning {} på side {}
 {} is no file of a project folder or split project	{} er ikke en fil i en projektmappe eller et opdelt projekt
 {} is no project folder or split project	{} er hverken en projektmappe eller et opdelt projekt
 {} is not a device of the circuit	{} er ikke en enhed i kredsløbet
+{} of {} projects failed	{} af {} projekter mislykkedes
 {} on page {}	{} på side {}
 {} was written by an older version: open it with the editor or the command line and save it once, then check its files	{} blev skrevet af en ældre version: åbn det med editoren eller kommandolinjen, gem det én gang og kontroller derefter dets filer
 {} was written by an older version: open it with the editor or the command line and save it once, then run fmt	{} blev skrevet af en ældre version: åbn det med editoren eller kommandolinjen og gem det én gang, kør derefter fmt

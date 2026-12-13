@@ -110,6 +110,13 @@ fn run_named(argv: &[String], name: &mut Option<String>) -> Result<String, Strin
             if name == "export" {
                 result = file_content(result);
             }
+            // An unattended run that a project failed in ends with a non-zero exit status: 1, whatever the errors of
+            // its projects (their codes are in the answer, which goes along on stderr).
+            if name == "run_script" && result["failed"].as_u64().is_some_and(|n| n > 0) {
+                openecraft_core::error_kind::clear();
+                let summary = tr_fmt!("{} of {} projects failed", result["failed"], result["projects"]);
+                return Err(format!("{summary}\n{}", serde_json::to_string_pretty(&result).unwrap_or_default()));
+            }
             // A folder copied by hand, unless the command gave it an ID or kept it.
             tools::project::add_copy(&session, &mut changed);
             session.write_back()?;

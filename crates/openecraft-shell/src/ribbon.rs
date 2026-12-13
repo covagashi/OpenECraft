@@ -4,7 +4,7 @@
 //! order and vocabulary; the groups hold the commands of `crate::commands`.
 
 use crate::commands::{self, Cmd};
-use openecraft_i18n::tr_const;
+use openecraft_i18n::{tr, tr_const};
 use serde::{Deserialize, Serialize};
 
 /// Storage key of the ribbon customisation.
@@ -541,6 +541,34 @@ pub fn key_tips(titles: &[String], taken: &[char]) -> Vec<char> {
         out.push(pick);
     }
     out
+}
+
+/// The entries of the backstage's left column that can be chosen: all but the separators.
+pub fn backstage_entries() -> Vec<Entry> {
+    BACKSTAGE.iter().copied().filter(|e| *e != Entry::Separator).collect()
+}
+
+/// The access characters of [`backstage_entries`], from their titles in the language
+/// of the UI: unique, and the same while the language stays (the title of Save, which
+/// names where the project goes, does not change them).
+pub fn backstage_keys() -> Vec<char> {
+    let titles: Vec<String> = backstage_entries()
+        .iter()
+        .map(|e| match e {
+            Entry::Page(p) => tr(p.title()).to_string(),
+            Entry::Command(c) => tr(commands::def(*c).title).to_string(),
+            Entry::Separator => String::new(),
+        })
+        .collect();
+    key_tips(&titles, &[])
+}
+
+/// The entry of the backstage Up (`step` -1) or Down (+1) highlights from `from` (the
+/// entry of the page shown when none is highlighted), skipping the disabled ones and
+/// going round at the ends; `None` while all are disabled.
+pub fn backstage_step(enabled: &[bool], from: usize, step: i32) -> Option<usize> {
+    let n = enabled.len() as i32;
+    (1..=n).map(|k| (from as i32 + step.signum() * k).rem_euclid(n) as usize).find(|&i| enabled[i])
 }
 
 // ------------------------------------------------------------------ customisation

@@ -10,6 +10,8 @@
 //! - [`nav`] – zoom and pan of the views by mouse wheel, trackpad and touch screen
 //! - [`pictures`] – bitmaps as textures, shrunk to what the graphics card takes
 //! - [`theme`] – light or dark theme of the desktop where the window system does not report it
+//! - [`tabs`] – Ctrl+Tab and Ctrl+Shift+Tab switch the tabs of the dialog in front
+//! - [`tree`] – keys of the trees: the numeric keypad and the arrow keys open and close nodes
 
 pub mod bug_report;
 pub mod client;
@@ -24,5 +26,7 @@ pub mod nav;
 pub mod part_editor;
 pub mod pictures;
 pub mod portal;
+pub mod tabs;
 pub mod theme;
+pub mod tree;
 pub mod view_cube;

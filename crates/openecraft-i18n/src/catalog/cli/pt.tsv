@@ -218,6 +218,7 @@ Parameters of the importer as name=value, separated by commas, e.g. fit=true	Par
 Part number to add	Número da peça a adicionar
 Part number to remove	Número da peça a remover
 Part {} has no version {}	A peça {} não tem a versão {}
+Pass either steps or a script	Indique steps ou um script
 Pass files or a folder	Informe arquivos ou uma pasta
 Password (needed for new users; empty keeps the current one)	Senha (necessária para novos usuários; vazio mantém a atual)
 Password of the Vault user	Senha do usuário do Vault
@@ -293,6 +294,7 @@ Start from a project template (list_project_templates: the bundled ones such as 
 Start from a project template: a built-in one (Machine, Distribution board (IEC 61439), Empty (IEC 60204-1)) or a project file	Começar a partir de um modelo de projeto: um integrado (Machine, Distribution board (IEC 61439), Empty (IEC 60204-1)) ou um arquivo de projeto
 Start from an example project (names: list_examples)	Começar a partir de um projeto de exemplo (nomes: list_examples)
 Start from the demo project	Começar a partir do projeto de demonstração
+Step {}: unknown command {}	Passo {}: comando desconhecido {}
 Stores a file (datasheet, image, model, macro …) with a part on the parts server	Armazena um arquivo (folha de dados, imagem, modelo, macro …) com uma peça no servidor de peças
 Stores the project's own title blocks, report schemes and plot frames as the company's form library on the parts server (editors)	Armazena os selos, esquemas de relatório e molduras do projeto como biblioteca de formulários da empresa no servidor de peças (editores)
 Subproject file (.oec)	Arquivo de subprojeto (.oec)
@@ -360,6 +362,7 @@ erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad, freecad or exchan
 git {} failed: {}	git {} falhou: {}
 mcp --attach needs the address and the token of the editor (AI assistant settings): --attach <url> --token <token> or OPENECRAFT_EDITOR_URL and OPENECRAFT_EDITOR_TOKEN	mcp --attach precisa do endereço e do token do editor (configurações do assistente de IA): --attach <url> --token <token> ou OPENECRAFT_EDITOR_URL e OPENECRAFT_EDITOR_TOKEN
 on page {}	na página {}
+on_error is stop or continue, not {}	on_error é stop ou continue, não {}
 openecraft-cli mcp --attach <url> --token <token>\n\nPasses the messages on to the MCP server of the running editor (address and token in its AI assistant settings, also OPENECRAFT_EDITOR_URL and OPENECRAFT_EDITOR_TOKEN): the agent works on the project open in the editor.\n	openecraft-cli mcp --attach <url> --token <token>\n\nRepassa as mensagens ao servidor MCP do editor em execução (endereço e token nas configurações do seu assistente de IA, também OPENECRAFT_EDITOR_URL e OPENECRAFT_EDITOR_TOKEN): o agente trabalha no projeto aberto no editor.\n
 openecraft-cli version\n\nShows the version of the command line (also --version or -V)\n	openecraft-cli version\n\nMostra a versão da linha de comando (também --version ou -V)\n
 section {}	seção {}
@@ -375,6 +378,7 @@ wire {} on page {}	fio {} na página {}
 {} is no file of a project folder or split project	{} não é um arquivo de uma pasta de projeto nem de um projeto dividido
 {} is no project folder or split project	{} não é uma pasta de projeto nem um projeto dividido
 {} is not a device of the circuit	{} não é um dispositivo do circuito
+{} of {} projects failed	{} de {} projetos falharam
 {} on page {}	{} na página {}
 {} was written by an older version: open it with the editor or the command line and save it once, then check its files	{} foi gravado por uma versão mais antiga: abra-o com o editor ou a linha de comando, salve-o uma vez e depois verifique seus arquivos
 {} was written by an older version: open it with the editor or the command line and save it once, then run fmt	{} foi gravado por uma versão mais antiga: abra-o com o editor ou a linha de comando e salve-o uma vez, depois execute fmt
