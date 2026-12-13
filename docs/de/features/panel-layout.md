@@ -395,6 +395,22 @@ schwächen sie ab.
 
 ![Wärmekarte einer Montageplatte neben der Klimaberechnung des Gehäuses](../../images/heat-map.png)
 
+## Gewicht
+
+In den Gehäuseeigenschaften, *Gesamtgewicht*: das Gewicht der eigenen Teile des Gehäuses
+(Korpus, Seitenwände, Rückwand und Sockel seines Systems; keine bei einem offenen
+Montageaufbau) und dessen, was darin eingebaut ist, in kg, wie die Artikel ihr Gewicht
+speichern. Ein Betriebsmittel zählt einmal mit den Artikeln, die ihm die Stückliste
+gibt, wie viele Elemente es auch zeigen: eine Klemmenleiste jede ihrer Klemmen,
+Abschlussdeckel, Endhalter und Brücken; Zubehör und Montageplatten zählen ihren
+Artikel; Tragschienen, Kabelkanäle und Sammelschienen ihre Schnittlänge (nach Metern bei
+einem Artikel, der nach Metern verkauft wird, sonst in Stücken der Länge des Artikels).
+Artikel ohne Gewicht und Elemente ohne Artikel zählen mit 0 kg und werden unter dem Wert
+aufgeführt, ebenso ein Gehäuse ohne Artikel. Das Gewicht wird neu berechnet, wenn sich ein Artikel eines Betriebsmittels
+im Gehäuse ändert. Der Befehl `enclosure_weight` liefert denselben Wert.
+Befestigungsmaterial, Abstandshalter der Tragschienen, Sammelschienenhalter sowie die
+Drähte und Kabel darin werden nicht gezählt, und ein Betriebsmittel in mehreren Gehäusen zählt in jedem ganz.
+
 ## Anreihungen
 
 Gehäuse, nebeneinander angereiht, mit Kabeldurchführungen dazwischen (Ausschnitte in den
@@ -470,7 +486,8 @@ Eigenschaften des Raums (Befehle `set_room_outline`, `set_room_wall`).
   ihn). Es listet
   die generischen Artikel des Katalogs (`GEN.SOCKET-F-UP`, `GEN.SW-2WAY-UP`, …,
   Verteiler `GEN.HCM-2` … `GEN.HCM-12`, die Anzahl der Kreise im Menü gewählt,
-  `GEN.RTL-BOX`) und die der Artikeldatenbank und der mitgelieferten Kataloge `gira`
+  `GEN.RTL-BOX`, die Schweizer Steckdosen nach SN 441011 `GEN.SOCKET-T13-UP` …
+  `GEN.SOCKET-T25-5P-UP`) und die der Artikeldatenbank und der mitgelieferten Kataloge `gira`
   (System 55), `mdt` (KNX-Taster, Glastaster, Raumtemperaturregler) und `cosmo`
   (Verteiler Standard und Balance, Regelboxen); ein Artikel eines mitgelieferten
   Katalogs kommt in das Projekt, wenn er gewählt wird. Ein Artikel mit einer

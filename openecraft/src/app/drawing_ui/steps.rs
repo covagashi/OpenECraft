@@ -327,6 +327,7 @@ pub(in crate::app) fn drawing_step(session: &mut Session, plugins: &Plugins, ste
             // A tag stored with spaces is not one the command finds.
             edit_copy(session, "rename_device", |prj| {
                 ops::rename_device(prj, &old, &new);
+                openecraft_core::netlist::ends::align_routes(prj);
                 Ok(())
             })?;
             Ok(Done::Nothing)

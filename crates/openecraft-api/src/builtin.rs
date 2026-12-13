@@ -101,7 +101,7 @@ const READ: &[&str] = &[
     "plot", "locate", "measure", "check_settings", "preview_core_labels", "preview_cable_definition",
     "short_circuit", "load_calculation", "emc_check", "electrical_sizing", "verify_project", "harness_data", "harness_topology",
     "integration_status", "preplanning", "find", "wiring_list", "harness_nailboard", "marking_schemes", "mounting_list", "terminations",
-    "fitting_places", "make_macro", "simulate", "temperature_rise", "plan_symbols", "trace_wire_routes",
+    "fitting_places", "enclosure_weight", "make_macro", "simulate", "temperature_rise", "plan_symbols", "trace_wire_routes",
     "grid_operators", "grid_requirements", "export_grid_profiles", "module_fill", "plan_meter_cabinet", "cnc_program", "copper_bar_program", "export_enclosure_configuration",
     "eval_format", "check_format", "query_property", "library_items", "resolve_library_item",
 ];
@@ -292,15 +292,15 @@ pub const TYPED: &[&str] = &[
     // wiring
     "renumber_wires", "set_wire_numbering", "mark_wire", "set_marking_scheme", "move_marking_column", "mark_mounted", "remove_old_mounting_marks", "remove_old_wiring_marks",
     // drawing
-    "merge_symbol_definitions", "set_pin_connection_directions", "import_ema", "set_symbol_junction_paths", "wire_settings",
+    "merge_symbol_definitions", "set_pin_connection_directions", "set_pin_designation_side", "import_ema", "set_symbol_junction_paths", "wire_settings",
     "insert_macro", "create_symbol_from_image", "import_eplan_symbol_definitions", "make_macro", "list_symbols", "place_symbol", "place_part", "update_symbol", "place_pin_label", "place_contact_image", "add_wire", "connect", "update_wire",
-    "add_text", "update_text", "set_shape_arrows", "set_shape_line_type", "get_shape_segments", "set_shape_point", "set_shape_segment", "set_arc_angles", "insert_shape_point", "remove_shape_point", "list_line_types", "set_line_type", "remove_line_type", "set_layer_line_type", "add_shape", "update_shape", "move_layer", "rename_layer", "remove_layer", "move_items", "move_wire_end", "align_items", "distribute_items", "place_interruption_texts", "copy_items", "delete_items",
+    "add_text", "update_text", "set_shape_arrows", "set_shape_line_type", "get_shape_segments", "set_shape_point", "set_shape_segment", "set_arc_angles", "insert_shape_point", "remove_shape_point", "list_line_types", "set_line_type", "remove_line_type", "set_layer_line_type", "add_shape", "update_shape", "move_layer", "rename_layer", "remove_layer", "move_items", "move_wire_end", "align_items", "distribute_items", "bring_to_front", "send_to_back", "place_interruption_texts", "copy_items", "delete_items",
     "route", "autoconnect", "preview_core_labels", "align_core_labels", "preview_cable_definition", "apply_cable_definition", "add_cable_definition",
     "add_connection_definition", "add_t_junction", "add_corner", "add_crossing", "add_bridge", "update_connection_symbol", "list_connection_symbols",
     // plugs, potentials, single line, languages, templates, check settings, integration, racks, pre-planning, engineering, reports, lifecycle
     "check_settings", "electrical_sizing", "temperature_rise", "integration_status", "list_project_languages", "list_dictionary", "list_plugs", "get_plug", "get_pinout", "list_potentials", "list_racks", "list_report_blocks", "list_report_schemes", "list_single_line", "get_template",
     "connect_flat_cable", "move_plug_pin", "sort_plug_pins",
-    "set_potential", "delete_potential", "set_wire_defaults", "set_wire_colors", "set_wire_color_code", "delete_wire_color_code", "load_potential_preset",
+    "set_potential", "delete_potential", "set_wire_defaults", "set_wire_colors", "set_wire_color_code", "delete_wire_color_code", "load_potential_preset", "list_connection_classes", "set_connection_class", "remove_connection_class",
     "single_line_to_schematic", "schematic_to_single_line", "sync_single_line",
     "set_project_languages", "set_translation", "collect_texts",
     "set_template", "set_template_parameter", "set_template_formula", "remove_template_parameter",
@@ -311,7 +311,7 @@ pub const TYPED: &[&str] = &[
     "add_rack", "mount_in_rack",
     "preplanning", "add_segment", "set_segment", "remove_segment", "plan_device", "remove_planned_device", "save_segment_template", "apply_segment_template",
     "enclosure_climate", "size_wires",
-    "remove_report_block", "move_report_column", "set_report_page", "continue_report_page",
+    "remove_report_block", "move_report_column", "set_report_page", "continue_report_page", "list_report_tree", "update_report_level", "delete_report_level",
     "use_successor_parts",
     // numbering
     "list_numbering_schemes", "library_items",
@@ -323,7 +323,7 @@ pub const TYPED: &[&str] = &[
     "set_earth_electrode", "set_lightning_protection", "add_air_rod", "set_air_rod",
     "place_panel_device", "place_cabinet_device", "set_auto_glands", "add_cable_glands", "add_enclosure", "set_enclosure", "bay_enclosure", "move_enclosure",
     "attach_enclosure", "set_covers", "add_cable_passage", "place_accessory", "place_mounting_plate", "add_mounting_plane", "set_mounting_plane", "remove_mounting_plane", "set_panel_item", "arrange_panel_items",
-    "copy_panel_items", "group_panel_items", "save_panel_macro", "insert_panel_macro",
+    "copy_panel_items", "group_panel_items", "save_panel_macro", "insert_panel_macro", "enclosure_weight",
     "get_panel_points", "list_enclosures", "list_compartments", "fitting_places", "list_panel_macros", "list_mounting_planes",
     "apply_cable_part", "routing_rules", "set_laying", "installation_zones", "add_routing_path", "add_routing_reservation", "remove_routing_object",
     "freeze_routes", "add_control_point", "move_control_point", "remove_control_point", "set_cable_shield", "add_cable", "set_cable", "move_cable_core",
@@ -346,7 +346,7 @@ pub const TYPED: &[&str] = &[
     // config, device boxes, devices
     "list_macro_boxes", "get_configuration", "list_device_boxes", "list_devices", "list_accessories", "list_unplaced",
     "set_option", "delete_option", "add_rule", "delete_rule", "add_device_box", "update_device_box", "show_device_pins", "add_device_connections", "update_device_connection",
-    "rename_device", "delete_device", "rename_symbol_device", "renumber_devices",
+    "rename_device", "delete_device", "rename_symbol_device", "renumber_devices", "device_tags", "next_device_tag",
     // electrical, field, grid, installation
     "short_circuit", "load_calculation", "emc_check", "verify_project", "plan_symbols", "list_breakers", "list_circuits",
     "electrical_settings", "coordination_table", "inspection_report", "safety_functions", "rule_sets", "field_add_node", "field_add_segment", "field_place", "field_add_outline", "field_route",
@@ -379,6 +379,7 @@ pub const TYPED: &[&str] = &[
     // structure, tables, wiring
     "list_structure", "list_structure_boxes", "list_type_designations", "list_letter_classes", "list_letter_codes", "trace_wire_routes", "list_connections", "list_nets", "find", "wiring_list", "harness_nailboard", "marking_schemes", "mounting_list", "terminations",
     "rename_structure", "set_letter_code", "add_structure_box", "update_structure_box", "replace_text", "table_set", "table_replace", "set_termination", "set_ferrules",
+    "exchange_connection_ends", "set_connection_point_end",
     // statistics
     "project_statistics",
 ];

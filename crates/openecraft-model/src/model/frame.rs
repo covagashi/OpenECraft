@@ -28,6 +28,9 @@ pub struct PlotFrame {
     pub rows: usize,
     pub column_labels: Labels,
     pub row_labels: Labels,
+    /// Over which pages the column designations count on.
+    #[serde(skip_serializing_if = "super::is_zero")]
+    pub column_numbering: ColumnNumbering,
     /// Column / row strips (cross references) on schematic and overview pages.
     pub strips: bool,
     /// The row strip also right of the drawing area.
@@ -68,4 +71,18 @@ pub enum Labels {
     ZeroBasedNumbers,
     /// A, B, … Z, AA, AB …
     Letters,
+}
+
+/// Over which pages the column designations of a frame count on (path numbering).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ColumnNumbering {
+    /// Every page starts at its first column.
+    #[default]
+    Page,
+    /// The columns continue over the pages of the project.
+    Project,
+    /// The columns continue over the pages with the same identifier of an aspect (and
+    /// of the aspects above it); a new identifier starts again.
+    Structure(super::structure::Aspect),
 }

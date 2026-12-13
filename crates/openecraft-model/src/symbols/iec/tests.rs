@@ -79,6 +79,59 @@ fn multi_pole_symbols_number_their_poles() {
     assert_eq!(builtin("trafo3_yyd").unwrap().pins.len(), 9);
 }
 
+/// Distribution board devices (#746): the 4-pole thermal-magnetic breaker, RCBOs with
+/// protected or switched neutral and 4-pole and rotary switch-disconnectors.
+#[test]
+fn distribution_board_devices_tell_protected_from_switched_poles() {
+    let labels = |key: &str| builtin(key).unwrap().pins.iter().map(|p| p.label).collect::<Vec<_>>();
+    // Poles with the breaker cross (its stroke from the lower left to the upper right).
+    let crosses = |key: &str| {
+        let mut x: Vec<f32> = builtin(key)
+            .unwrap()
+            .prims
+            .iter()
+            .filter_map(|prim| match prim {
+                Prim::Line { a, b, dashed: false } if a.y == -1.3 && b.y == -2.7 && (b.x - a.x - 1.4).abs() < 1e-4 => Some((a.x + 0.7).round()),
+                _ => None,
+            })
+            .collect();
+        x.sort_by(f32::total_cmp);
+        x
+    };
+    let eight = ["1", "3", "5", "7", "2", "4", "6", "8"];
+    let neutral = ["1", "3", "5", "N", "2", "4", "6", "N'"];
+    assert_eq!(labels("cb4_tm"), eight);
+    assert_eq!(crosses("cb4_tm"), [0.0, 8.0, 16.0, 24.0]);
+    assert_eq!(kind("cb4_tm"), Some(FnKind::Breaker4));
+    // RCBOs: the switched neutral has no breaker cross and no designation number.
+    assert_eq!(labels("rcbo1n"), ["1", "N", "2", "N'"]);
+    assert_eq!(crosses("rcbo1n"), [0.0]);
+    assert_eq!(labels("rcbo2"), ["1", "3", "2", "4"]);
+    assert_eq!(crosses("rcbo2"), [0.0, 8.0]);
+    assert_eq!(labels("rcbo3n"), neutral);
+    assert_eq!(crosses("rcbo3n"), [0.0, 8.0, 16.0]);
+    assert_eq!(labels("rcbo4"), eight);
+    assert_eq!(crosses("rcbo4"), [0.0, 8.0, 16.0, 24.0]);
+    for (key, k, f) in [("rcbo1n", FnKind::Breaker2, "fn.rcbo2"), ("rcbo2", FnKind::Breaker2, "fn.rcbo2"), ("rcbo3n", FnKind::Breaker4, "fn.rcbo4"), ("rcbo4", FnKind::Breaker4, "fn.rcbo4")] {
+        assert_eq!(kind(key), Some(k), "{key}");
+        assert!(rcbo(key) && crate::parts::residual_release(key), "{key}");
+        let text = |t: &str| builtin(key).unwrap().prims.iter().any(|prim| matches!(prim, Prim::Text { text, .. } if text == t));
+        assert!(text("IΔ") && text("I>"), "{key}: residual current and overcurrent releases");
+        assert_eq!(crate::functions::default_for_symbol(&crate::model::Project::default(), key).key, f);
+    }
+    assert!(!rcbo("rcd1") && !rcbo("cb2_tm"));
+    // 4-pole switches switch the neutral with the phases; rotary ones turn.
+    for key in ["isol4", "isol4_lock", "swdisc4", "swdisc4_trip", "swdisc4_turn"] {
+        assert_eq!(labels(key), neutral, "{key}");
+        assert_eq!(kind(key), Some(FnKind::Disconnector3), "{key}");
+        assert_eq!(crate::functions::default_for_symbol(&crate::model::Project::default(), key).key, "fn.main_switch4");
+    }
+    assert_eq!(labels("swdisc2_turn"), ["1", "3", "2", "4"]);
+    assert_eq!(kind("swdisc2_turn"), Some(FnKind::SwitchNo));
+    let turns = |key: &str| builtin(key).unwrap().prims.iter().any(|prim| matches!(prim, Prim::Line { a, b, dashed: false } if (a.x, a.y, b.x, b.y) == (-5.0, -1.5, -4.0, -1.5)));
+    assert!(turns("swdisc2_turn") && turns("swdisc4_turn") && !turns("swdisc4") && !turns("isol4_lock"));
+}
+
 #[test]
 fn push_and_pull_operators_differ() {
     // Pushing: the bracket opens towards the contact (its back at x = -6); pulling:

@@ -157,7 +157,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             ctx.edit(|prj| {
                 let id = a.int("id").unwrap_or(0) as u64;
                 let bars = &mut prj.layout.manufacturing.bars;
-                let i = bars.iter().position(|b| b.id == id).ok_or_else(|| tr_fmt!("No copper bar {}", id))?;
+                let i = bars.iter().position(|b| b.id == id).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No copper bar {}", id)))?;
                 bars.remove(i);
                 Ok(json!({ "removed": id }))
             })
@@ -251,7 +251,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
 
 fn enclosure(prj: &Project, a: &Args) -> Result<usize, String> {
     let name = a.req("enclosure");
-    mf::enclosure_index(prj, name).ok_or_else(|| tr_fmt!("No enclosure named {}", name))
+    mf::enclosure_index(prj, name).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No enclosure named {}", name)))
 }
 
 fn r1(v: f32) -> f32 {
@@ -316,7 +316,7 @@ fn set_machine(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
                 return Err(tr_fmt!("Machine {} is in use", id));
             }
             let own = &mut prj.layout.manufacturing.machines;
-            let i = own.iter().position(|m| m.id == id).ok_or_else(|| tr_fmt!("No machine {}", id))?;
+            let i = own.iter().position(|m| m.id == id).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No machine {}", id)))?;
             own.remove(i);
             return Ok(machines_json(prj));
         }
@@ -325,10 +325,10 @@ fn set_machine(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
             m.name = v.to_string();
         }
         if let Some(v) = a.str("kind") {
-            m.kind = machines::MachineKind::from_key(v).ok_or_else(|| tr_fmt!("Unknown machine kind {}", v))?;
+            m.kind = machines::MachineKind::from_key(v).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown machine kind {}", v)))?;
         }
         if let Some(v) = a.str("dialect") {
-            m.dialect = machines::Dialect::from_key(v).ok_or_else(|| tr_fmt!("Unknown program format {}", v))?;
+            m.dialect = machines::Dialect::from_key(v).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown program format {}", v)))?;
         }
         if let Some(v) = a.str("tools") {
             m.tools = machines::parse_tools(v)?;
@@ -379,7 +379,7 @@ fn set_strategy(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
                 machines::get(prj, id)?;
             }
         }
-        let face = a.str("face").map(|k| Face::from_key(k).ok_or_else(|| tr_fmt!("Unknown face {}", k))).transpose()?;
+        let face = a.str("face").map(|k| Face::from_key(k).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown face {}", k)))).transpose()?;
         if let Some(id) = a.str("machine").filter(|s| !s.is_empty()) {
             machines::get(prj, id)?;
         }
@@ -405,7 +405,7 @@ fn set_strategy(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         }
         let s = &mut m.strategy;
         if let Some(v) = a.str("cutouts") {
-            s.cutouts = Method::from_key(v).ok_or_else(|| tr_fmt!("Unknown method {}", v))?;
+            s.cutouts = Method::from_key(v).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown method {}", v)))?;
         }
         if a.value("tap").is_some() {
             s.tap = a.flag("tap");
@@ -429,7 +429,7 @@ fn set_strategy(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
 fn plan_json(prj: &Project, a: &Args, with_program: bool) -> Result<Value, String> {
     let enc = enclosure(prj, a)?;
     let key = a.req("face");
-    let sheet = production::sheet_from_key(&prj.layout.enclosures[enc], key).ok_or_else(|| tr_fmt!("Unknown face {}", key))?;
+    let sheet = production::sheet_from_key(&prj.layout.enclosures[enc], key).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown face {}", key)))?;
     let id = a.str("machine").unwrap_or(prj.layout.manufacturing.machine_of(sheet.face)).to_string();
     let m = machines::get(prj, &id)?;
     let plan = strategy::plan(prj, enc, sheet, &m, &prj.layout.manufacturing.strategy);
@@ -536,13 +536,13 @@ fn direction(s: &str, zero: bool) -> Result<[f32; 3], String> {
 
 fn place_bar(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let id = a.int("id").unwrap_or(0) as u64;
-    let bi = prj.layout.manufacturing.bars.iter().position(|b| b.id == id).ok_or_else(|| tr_fmt!("No copper bar {}", id))?;
+    let bi = prj.layout.manufacturing.bars.iter().position(|b| b.id == id).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No copper bar {}", id)))?;
     if a.flag("clear") {
         prj.layout.manufacturing.bars[bi].place = None;
         return Ok(bar_json(prj, &prj.layout.manufacturing.bars[bi]));
     }
     let bar = &prj.layout.manufacturing.bars[bi];
-    let e = &prj.layout.enclosures[mf::enclosure_index(prj, &bar.enclosure).ok_or_else(|| tr_fmt!("No enclosure named {}", bar.enclosure))?];
+    let e = &prj.layout.enclosures[mf::enclosure_index(prj, &bar.enclosure).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No enclosure named {}", bar.enclosure)))?];
     let along = direction(a.str("along").unwrap_or("x"), false)?;
     let pitch = a.str("pitch").map(|s| direction(s, true)).transpose()?;
     if bar.count > 1 && pitch.is_some_and(|p| p.iter().all(|c| c.abs() < 1e-3)) {
@@ -552,17 +552,17 @@ fn place_bar(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let (face, at) = match a.str("to") {
         // Snapped to a connection point of a device: on the device's face, joined to it.
         Some(to) => {
-            let (tag, pin) = to.rsplit_once(':').ok_or_else(|| tr_fmt!("No connection point {}", to))?;
+            let (tag, pin) = to.rsplit_once(':').ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No connection point {}", to)))?;
             start_joint = tag.trim().to_string();
             e.items
                 .iter()
                 .filter(|i| i.kind == panel::ItemKind::Device && i.tag == tag.trim())
                 .find_map(|it| panel::device_points(prj, it).into_iter().find(|q| q.pin == pin.trim()).map(|q| (it.face, q.pos)))
-                .ok_or_else(|| tr_fmt!("No connection point {}", to))?
+                .ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No connection point {}", to)))?
         }
         None => {
             let face = match a.str("face") {
-                Some(f) => e.face_from_key(f).ok_or_else(|| tr_fmt!("Unknown face: {}", f))?,
+                Some(f) => e.face_from_key(f).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown face: {}", f)))?,
                 None => Face::Plate,
             };
             let (Some(x), Some(y)) = (num_in(a, "x", f32::MIN, NO_MAX)?, num_in(a, "y", f32::MIN, NO_MAX)?) else { return Err(tr("Give x and y or a connection point (to)").to_string()) };
@@ -659,7 +659,7 @@ fn bar_program(prj: &Project, a: &Args) -> Result<Value, String> {
     let m = machines::get(prj, &id)?;
     let enc = a.str("enclosure").filter(|s| !s.is_empty());
     if let Some(name) = enc {
-        mf::enclosure_index(prj, name).ok_or_else(|| tr_fmt!("No enclosure named {}", name))?;
+        mf::enclosure_index(prj, name).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No enclosure named {}", name)))?;
     }
     let (content, problems) = bars::program(prj, &m, enc);
     let file = format!("{}_bars.{}", mf::file_stem(enc.unwrap_or(&prj.info.name)), m.dialect.extension());
@@ -687,7 +687,7 @@ fn configure(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
             return Err(tr_fmt!("{} has no enclosure system; give one", e.name));
         }
         if panel::SYSTEMS.iter().all(|s| s.id() != system) {
-            return Err(tr_fmt!("Unknown enclosure system: {}", system));
+            return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown enclosure system: {}", system)));
         }
         let need = configurator::needed(e);
         let size = configurator::suggest(e, &system).ok_or_else(|| tr_fmt!("No standard size of {} holds the layout of {}", system, e.name))?;

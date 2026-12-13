@@ -1,4 +1,0 @@
-- **Command line tools in the history log:** the undo step of `add_document_page`, `add_title_block_image`, `set_report_block`, `set_report_scheme`, `generate_report_blocks`, `set_project_info`, `apply_structure_template`, `integration_export`, `integration_import`, `import_kicad`, `vault_upload`, `vault_sync_items`, `import_dxf`, `import_dwg`, `import_pdf_comments`, `table_import`, `import_property_library`, `import_floor_plan`, `import_dictionary` and `assign_part` now carries the name of the tool in the project's history log and is recorded as made by the command line or the MCP server
-  ([#693](https://github.com/nilres/OpenECraft/issues/693)).
-- **Table import with `nan` or `inf`:** a number that is not finite in a CSV file of `table_import` (such as a price in the parts table) is reported as a problem and not stored; before, such a value could stop the command line or MCP server
-  ([#693](https://github.com/nilres/OpenECraft/issues/693)).
