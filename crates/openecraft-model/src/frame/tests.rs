@@ -218,3 +218,29 @@ fn the_offsets_of_all_pages_at_once_match_the_offset_of_each() {
         assert_eq!(column_offsets(&prj), each, "{numbering:?}");
     }
 }
+
+#[test]
+fn many_columns_named_at_once_take_the_offsets_computed_once() {
+    let first = p(16.0, 50.0);
+    let prj = numbered(ColumnNumbering::Structure(Aspect::Function));
+    let each: Vec<String> = (0..4).map(|i| column_of(&prj, i, first)).collect();
+    let scoped = with_column_offsets(&prj, || {
+        // Not computed until a column needs them, then kept and seen by other threads.
+        assert!(scoped_offsets(&prj).unwrap().get().is_none());
+        let here: Vec<String> = (0..4).map(|i| column_of(&prj, i, first)).collect();
+        assert!(scoped_offsets(&prj).unwrap().get().is_some());
+        let there = std::thread::scope(|s| s.spawn(|| (0..4).map(|i| column_of(&prj, i, first)).collect::<Vec<_>>()).join().unwrap());
+        assert_eq!(here, there);
+        // Another numbering than the page's own is still counted.
+        assert_eq!(column_offset(&prj, 3, ColumnNumbering::Project), 20);
+        here
+    });
+    assert_eq!(scoped, each);
+    assert!(scoped_offsets(&prj).is_none());
+    // A project numbering per page never computes them.
+    let page = numbered(ColumnNumbering::Page);
+    with_column_offsets(&page, || {
+        assert_eq!(column_of(&page, 3, first), "1");
+        assert!(scoped_offsets(&page).unwrap().get().is_none());
+    });
+}

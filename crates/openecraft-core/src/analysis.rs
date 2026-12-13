@@ -291,7 +291,7 @@ impl Analysis {
     pub fn report(&self, prj: &Project, id: impl Into<ReportId>) -> Option<Arc<Table>> {
         let id = id.into();
         let r = self.reports.iter().find(|r| r.name == id.as_str())?;
-        Some(self.report_db.table(prj, self, r).unwrap_or_else(|| Arc::new((r.run)(prj, self).unwrap_or_default())))
+        crate::frame::with_column_offsets(prj, || Some(self.report_db.table(prj, self, r).unwrap_or_else(|| Arc::new((r.run)(prj, self).unwrap_or_default())))))
     }
 
     /// How many report tables the queries computed so far, for tests.

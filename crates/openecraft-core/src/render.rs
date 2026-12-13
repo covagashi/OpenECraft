@@ -120,6 +120,11 @@ pub fn draw_page(d: &mut dyn Draw, prj: &Project, idx: &Index, an: &Analysis, pa
 
 /// The editor shares one page layout between drawing, hit testing and dragging.
 pub fn draw_page_with_core_labels(d: &mut dyn Draw, prj: &Project, idx: &Index, an: &Analysis, page_i: usize, opts: &Opts, labels: &[CoreLabel]) {
+    crate::frame::with_column_offsets(prj, || draw_page_in(d, prj, idx, an, page_i, opts, labels));
+}
+
+/// [`draw_page_with_core_labels`] with the column offsets of the pages computed once.
+fn draw_page_in(d: &mut dyn Draw, prj: &Project, idx: &Index, an: &Analysis, page_i: usize, opts: &Opts, labels: &[CoreLabel]) {
     let page = &prj.pages[page_i];
     if !opts.hide_ref_drawings {
         for r in page.graphics().ref_drawings() {

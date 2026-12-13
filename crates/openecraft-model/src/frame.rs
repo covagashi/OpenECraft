@@ -365,6 +365,12 @@ pub fn column_offset(prj: &Project, page_i: usize, numbering: ColumnNumbering) -
     if numbering == ColumnNumbering::Page || page_i >= prj.pages.len() {
         return 0;
     }
+    if let Some(scoped) = scoped_offsets(prj) {
+        let (offset, own) = scoped.get_or_init(|| offsets_and_numberings(prj))[page_i];
+        if own == numbering {
+            return offset;
+        }
+    }
     let own = &prj.pages[page_i];
     let mut frames = FrameColumns(Vec::new());
     let mut sum = 0;
@@ -382,6 +388,11 @@ pub fn column_offset(prj: &Project, page_i: usize, numbering: ColumnNumbering) -
 
 /// [`column_offset`] of every page under the numbering of its own frame, in one pass.
 pub fn column_offsets(prj: &Project) -> Vec<usize> {
+    offsets_and_numberings(prj).into_iter().map(|(offset, _)| offset).collect()
+}
+
+/// [`column_offsets`] with the numbering of each page's frame.
+fn offsets_and_numberings(prj: &Project) -> Vec<(usize, ColumnNumbering)> {
     let mut frames = FrameColumns(Vec::new());
     let mut project = 0;
     // Columns so far per aspect and identifiers of it and the aspects above.
@@ -392,11 +403,12 @@ pub fn column_offsets(prj: &Project) -> Vec<usize> {
     let mut out = Vec::with_capacity(prj.pages.len());
     for (i, page) in prj.pages.iter().enumerate() {
         let (columns, numbering) = frames.of(prj, i);
-        out.push(match numbering {
+        let offset = match numbering {
             ColumnNumbering::Page => 0,
             ColumnNumbering::Project => project,
             ColumnNumbering::Structure(a) => groups.get(&(a, key(page, a))).copied().unwrap_or(0),
-        });
+        };
+        out.push((offset, numbering));
         if has_strips(page.kind) {
             project += columns;
             for a in Aspect::ALL {
@@ -405,6 +417,40 @@ pub fn column_offsets(prj: &Project) -> Vec<usize> {
         }
     }
     out
+}
+
+/// The offsets of all pages and the numbering of their frames, computed at their first use.
+type Scoped = std::sync::Arc<std::sync::OnceLock<Vec<(usize, ColumnNumbering)>>>;
+/// The offsets of the projects of the running [`with_column_offsets`] calls, by the
+/// address of the project.
+static SCOPES: std::sync::RwLock<Vec<(usize, Scoped)>> = std::sync::RwLock::new(Vec::new());
+
+/// Runs `f` with the column offsets of all pages of `prj` computed once, at the first
+/// [`column_offset`] that needs them, instead of in every call (each walks the earlier
+/// pages): for code that names many columns (reports, checks, drawing a page). Also seen
+/// by the threads `f` starts; `prj` is borrowed meanwhile, so it cannot change and no other
+/// project takes its address.
+pub fn with_column_offsets<T>(prj: &Project, f: impl FnOnce() -> T) -> T {
+    struct Leave(Scoped);
+    impl Drop for Leave {
+        fn drop(&mut self) {
+            SCOPES.write().unwrap_or_else(std::sync::PoisonError::into_inner).retain(|(_, s)| !std::sync::Arc::ptr_eq(s, &self.0));
+        }
+    }
+    let scoped = Scoped::default();
+    SCOPES.write().unwrap_or_else(std::sync::PoisonError::into_inner).push((project_key(prj), scoped.clone()));
+    let _leave = Leave(scoped);
+    f()
+}
+
+fn project_key(prj: &Project) -> usize {
+    prj as *const Project as usize
+}
+
+/// The offsets of a [`with_column_offsets`] call running for `prj`.
+fn scoped_offsets(prj: &Project) -> Option<Scoped> {
+    let key = project_key(prj);
+    SCOPES.read().unwrap_or_else(std::sync::PoisonError::into_inner).iter().find(|(k, _)| *k == key).map(|(_, s)| s.clone())
 }
 
 /// Column designation of a position on a page, counted after the numbering of its frame.
