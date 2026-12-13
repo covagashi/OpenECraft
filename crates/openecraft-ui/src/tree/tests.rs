@@ -152,6 +152,9 @@ fn keys_typed_into_a_text_field_or_over_a_window_stay_there() {
     assert!(is_open(&ctx, a), "the node does not close");
     // A window in front of the tree takes the keypad too.
     ctx.memory_mut(|m| m.surrender_focus(field));
+    // A new area is invisible in its first frame (egui sizes it) and the tree, drawn before it,
+    // sees the layers of the frame before: the window counts from its third frame on.
+    frame_beside(&ctx, &mut text, true, vec![]);
     frame_beside(&ctx, &mut text, true, vec![]);
     frame_beside(&ctx, &mut text, true, vec![key(Key::Minus)]);
     assert!(is_open(&ctx, a), "Minus pressed over the window in front");
