@@ -118,6 +118,10 @@ impl Workspace for Folder {
         plugins.run(command, &mut self.prj, args)
     }
 
+    fn run_batch(&mut self, plugins: &Plugins, batch: &Batch) -> Result<Vec<Value>, String> {
+        Workspace::run_batch(&mut self.prj, plugins, batch)
+    }
+
     fn change(&mut self, name: &str, f: &mut dyn FnMut(&mut Project) -> Result<Value, String>) -> Result<Value, String> {
         self.prj.change(name, f)
     }

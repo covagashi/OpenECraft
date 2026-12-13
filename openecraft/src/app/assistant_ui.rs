@@ -55,6 +55,7 @@ impl Workspace for Tools<'_> {
     fn note_sync(&mut self, notes: Vec<openecraft_core::store::history::Synced>) {
         self.0.writer.note_sync(notes);
     }
+
     fn undo(&mut self) -> Result<Value, String> {
         self.settle()?;
         let next = self.0.history.next_undo().map(|t| (t.origin, t.command.clone()));
