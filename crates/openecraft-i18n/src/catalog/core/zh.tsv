@@ -297,6 +297,7 @@ Coils and contacts	线圈和触点
 Coils, valves, lamps, heaters and motors	线圈、阀、指示灯、加热器和电机
 Collision	碰撞
 Column Segment is missing	缺少 Segment 列
+Column of the main function	主功能的列
 Column {} cannot be changed	列 {} 无法更改
 Commercial kitchen	商用厨房
 Commissioning date	调试日期
@@ -716,6 +717,7 @@ Fullest stretch (mm)	最满段 (mm)
 Function and location	功能和位置
 Function category	功能类别
 Function of the page	页的功能
+Function text shown	显示的功能文本
 Function, installation site and location	功能、安装地点和位置
 Functional assignment	功能分配
 Functional assignment (==)	功能分配 (==)
@@ -1244,6 +1246,7 @@ Not reached	未达到
 Nothing required	无要求
 Number of NC contacts	常闭触点数
 Number of NO contacts	常开触点数
+Number of auxiliary functions	辅助功能数
 Number of changeover contacts	转换触点数
 Number of columns of the plot frame	图框的列数
 Number of cores	芯线数

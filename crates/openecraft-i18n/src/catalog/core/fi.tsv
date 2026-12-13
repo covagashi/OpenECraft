@@ -315,6 +315,7 @@ Coils and contacts	Kelat ja koskettimet
 Coils, valves, lamps, heaters and motors	Kelat, venttiilit, merkkivalot, lämmittimet ja moottorit
 Collision	Törmäys
 Column Segment is missing	Sarake Segment puuttuu
+Column of the main function	Päätoiminnon sarake
 Column {} cannot be changed	Saraketta {} ei voi muuttaa
 Commercial kitchen	Suurkeittiö
 Commissioning date	Käyttöönottopäivä
@@ -741,6 +742,7 @@ Fullest stretch (mm)	Eniten täytetty osuus (mm)
 Function and location	Toiminto ja sijainti
 Function category	Toimintoluokka
 Function of the page	Sivun toiminto
+Function text shown	Näytetty toimintoteksti
 Function, installation site and location	Toiminto, asennuspaikka ja sijainti
 Functional assignment	Toiminnallinen kohdistus
 Functional assignment (==)	Toiminnallinen kohdistus (==)
@@ -1303,6 +1305,7 @@ Not reached	Ei saavutettu
 Nothing required	Ei vaadittu
 Number of NC contacts	Avautuvien koskettimien määrä
 Number of NO contacts	Sulkeutuvien koskettimien määrä
+Number of auxiliary functions	Aputoimintojen määrä
 Number of changeover contacts	Vaihtokoskettimien määrä
 Number of columns of the plot frame	Piirustuskehyksen sarakkeiden määrä
 Number of cores	Johdinten määrä

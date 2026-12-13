@@ -576,4 +576,9 @@ pub(super) const ROWS: &[Row] = &[
     r("function.interruption_direction", tr_const!("Interruption direction"), Function, General, Choice, "").of(&["Incoming", "Outgoing"]),
     r("function.xref_display", tr_const!("Cross reference display"), Function, General, Choice, "").of(&["Automatic", "Never", "Always"]),
     r("device.xref_display", tr_const!("Cross reference display"), Device, General, Choice, "").of(&["Automatic", "Never", "Always"]),
+    // What the device list shows of a device (roadmap 3.20, E6).
+    r("device.main_function", tr_const!("Main function"), Device, General, Text, "").ro(),
+    r("device.shown_function_text", tr_const!("Function text shown"), Device, General, Text, "").ro(),
+    r("device.main_reference", tr_const!("Column of the main function"), Device, General, Text, "").ro(),
+    r("device.aux_functions", tr_const!("Number of auxiliary functions"), Device, General, Integer, "").ro(),
 ];

@@ -315,6 +315,7 @@ Coils and contacts	Bobinler ve kontaklar
 Coils, valves, lamps, heaters and motors	Bobinler, valfler, lambalar, ısıtıcılar ve motorlar
 Collision	Çakışma
 Column Segment is missing	Segment sütunu eksik
+Column of the main function	Ana işlevin sütunu
 Column {} cannot be changed	{} sütunu değiştirilemez
 Commercial kitchen	Ticari mutfak
 Commissioning date	Devreye alma tarihi
@@ -741,6 +742,7 @@ Fullest stretch (mm)	En dolu bölüm (mm)
 Function and location	Fonksiyon ve konum
 Function category	Fonksiyon kategorisi
 Function of the page	Sayfanın fonksiyonu
+Function text shown	Gösterilen işlev metni
 Function, installation site and location	Fonksiyon, kurulum yeri ve konum
 Functional assignment	Fonksiyonel atama
 Functional assignment (==)	Fonksiyonel atama (==)
@@ -1303,6 +1305,7 @@ Not reached	Ulaşılmadı
 Nothing required	Gerekli bir şey yok
 Number of NC contacts	NK kontak sayısı
 Number of NO contacts	NA kontak sayısı
+Number of auxiliary functions	Yardımcı işlev sayısı
 Number of changeover contacts	Değiştirici kontak sayısı
 Number of columns of the plot frame	Çizim çerçevesinin sütun sayısı
 Number of cores	Damar sayısı
