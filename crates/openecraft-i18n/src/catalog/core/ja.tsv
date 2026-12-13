@@ -835,6 +835,7 @@ Hose	ホース
 Hose configuration	ホース構成
 Hose defaults	ホースの既定値
 Hose list	ホースリスト
+Hose {}	ホース {}
 Hose {} – {} without length	ホース {} – {} に長さがありません
 Hose {} – {}: length {} m shorter than the routed {} m	ホース {} – {}: 長さ {} m が配線ルートの {} m より短くなっています
 Hose {}: different media on its wires ({})	ホース {}: 電線ごとに媒体が異なります ({})
@@ -2239,6 +2240,7 @@ Trunking	配線ダクト
 Tube	チューブ
 Tubes	チューブ
 Tubing / piping list	チューブ / 配管リスト
+Tubing {}	チューブ {}
 Turned once (quarter landing)	1 回曲がり (踊り場)
 Turned twice (two quarter landings)	2 回曲がり (2 つの踊り場)
 Twin ferrule	ツインフェルール

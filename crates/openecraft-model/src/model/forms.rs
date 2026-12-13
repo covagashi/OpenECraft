@@ -498,12 +498,16 @@ pub enum ReportRoot {
     Net,
     /// The PLC channels of the analysis, as the PLC assignment lists them.
     PlcChannel,
+    /// The hoses of the analysis, as the hose list lists them.
+    Hose,
+    /// The rows of the tubing list: the hoses of one line type, size, part and medium.
+    Tubing,
 }
 
 impl ReportRoot {
     /// The rows come from an analysis of the project, not from the project alone.
     pub fn analysed(self) -> bool {
-        matches!(self, ReportRoot::Net | ReportRoot::PlcChannel)
+        matches!(self, ReportRoot::Net | ReportRoot::PlcChannel | ReportRoot::Hose | ReportRoot::Tubing)
     }
 }
 

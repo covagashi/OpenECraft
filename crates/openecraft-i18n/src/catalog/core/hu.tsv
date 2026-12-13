@@ -857,6 +857,7 @@ Hose	Tömlő
 Hose configuration	Tömlőkonfiguráció
 Hose defaults	Tömlő-alapértékek
 Hose list	Tömlőlista
+Hose {}	{}. tömlő
 Hose {} – {} without length	{} – {} tömlő hossz nélkül
 Hose {} – {}: length {} m shorter than the routed {} m	{} – {} tömlő: a(z) {} m hossz rövidebb a fektetett {} m-nél
 Hose {}: different media on its wires ({})	{} tömlő: különböző közegek a vezetékein ({})
@@ -2297,6 +2298,7 @@ Trunking	Kábelcsatorna
 Tube	Cső
 Tubes	Csövek
 Tubing / piping list	Cső- / tömlőanyag-lista
+Tubing {}	{}. cső
 Turned once (quarter landing)	Egyszer forduló (negyedpihenő)
 Turned twice (two quarter landings)	Kétszer forduló (két negyedpihenő)
 Twin ferrule	Iker érvéghüvely

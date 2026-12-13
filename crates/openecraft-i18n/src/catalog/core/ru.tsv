@@ -857,6 +857,7 @@ Hose	Шланг
 Hose configuration	Конфигурация шлангов
 Hose defaults	Параметры шлангов по умолчанию
 Hose list	Список шлангов
+Hose {}	Шланг {}
 Hose {} – {} without length	Шланг {} – {} без длины
 Hose {} – {}: length {} m shorter than the routed {} m	Шланг {} – {}: длина {} м меньше проложенной ({} м)
 Hose {}: different media on its wires ({})	Шланг {}: разные среды на его проводах ({})
@@ -2297,6 +2298,7 @@ Trunking	Кабельный короб
 Tube	Трубка
 Tubes	Трубки
 Tubing / piping list	Список труб / трубок
+Tubing {}	Труба {}
 Turned once (quarter landing)	С одним поворотом (угловая площадка)
 Turned twice (two quarter landings)	С двумя поворотами (две угловые площадки)
 Twin ferrule	Двойной наконечник-гильза

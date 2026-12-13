@@ -832,6 +832,7 @@ Hose	호스
 Hose configuration	호스 구성
 Hose defaults	호스 기본값
 Hose list	호스 목록
+Hose {}	호스 {}
 Hose {} – {} without length	길이 없는 호스 {} – {}
 Hose {} – {}: length {} m shorter than the routed {} m	호스 {0} – {1}: 길이 {2} m가 배선 경로 {3} m보다 짧음
 Hose {}: different media on its wires ({})	호스 {}: 전선마다 매체가 다름({})
@@ -2219,6 +2220,7 @@ Trunking	케이블 덕트
 Tube	튜브
 Tubes	튜브
 Tubing / piping list	튜브 / 배관 목록
+Tubing {}	튜브 {}
 Turned once (quarter landing)	한 번 꺾임 (모서리 참)
 Turned twice (two quarter landings)	두 번 꺾임 (모서리 참 두 개)
 Twin ferrule	이중 페룰

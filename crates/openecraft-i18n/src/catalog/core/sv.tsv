@@ -857,6 +857,7 @@ Hose	Slang
 Hose configuration	Slangkonfiguration
 Hose defaults	Standardvärden för slangar
 Hose list	Slanglista
+Hose {}	Slang {}
 Hose {} – {} without length	Slang {} – {} utan längd
 Hose {} – {}: length {} m shorter than the routed {} m	Slang {} – {}: längden {} m är kortare än de dragna {} m
 Hose {}: different media on its wires ({})	Slang {}: olika medier på dess ledningar ({})
@@ -2297,6 +2298,7 @@ Trunking	Kabelkanal
 Tube	Rör
 Tubes	Slangar
 Tubing / piping list	Rör- / slanglista
+Tubing {}	Rör {}
 Turned once (quarter landing)	Svängd en gång (kvartsvilplan)
 Turned twice (two quarter landings)	Svängd två gånger (två kvartsvilplan)
 Twin ferrule	Dubbel ändhylsa

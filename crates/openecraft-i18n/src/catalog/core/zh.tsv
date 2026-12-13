@@ -829,6 +829,7 @@ Hose	软管
 Hose configuration	软管配置
 Hose defaults	软管默认值
 Hose list	软管列表
+Hose {}	软管 {}
 Hose {} – {} without length	软管 {} – {} 没有长度
 Hose {} – {}: length {} m shorter than the routed {} m	软管 {} – {}：长度 {} m 短于布线长度 {} m
 Hose {}: different media on its wires ({})	软管 {}：其导线上的介质不同（{}）
@@ -2211,6 +2212,7 @@ Trunking	线槽
 Tube	管子
 Tubes	管子
 Tubing / piping list	管材 / 管道列表
+Tubing {}	管材 {}
 Turned once (quarter landing)	单转（转角平台）
 Turned twice (two quarter landings)	双转（两个转角平台）
 Twin ferrule	双线管型端子

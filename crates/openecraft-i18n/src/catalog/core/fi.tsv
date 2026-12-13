@@ -857,6 +857,7 @@ Hose	Letku
 Hose configuration	Letkukokoonpano
 Hose defaults	Letkujen oletukset
 Hose list	Letkuluettelo
+Hose {}	Letku {}
 Hose {} – {} without length	Letku {} – {} ilman pituutta
 Hose {} – {}: length {} m shorter than the routed {} m	Letku {} – {}: pituus {} m lyhyempi kuin reititetty {} m
 Hose {}: different media on its wires ({})	Letku {}: eri väliaineita sen johdoissa ({})
@@ -2299,6 +2300,7 @@ Trunking	Johtokouru
 Tube	Putki (letku)
 Tubes	Putket
 Tubing / piping list	Putki- / putkistoluettelo
+Tubing {}	Putki {}
 Turned once (quarter landing)	Kerran kääntyvät (kulmatasanne)
 Turned twice (two quarter landings)	Kahdesti kääntyvät (kaksi kulmatasannetta)
 Twin ferrule	Kaksoispääteholkki

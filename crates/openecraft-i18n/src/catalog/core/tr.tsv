@@ -857,6 +857,7 @@ Hose	Hortum
 Hose configuration	Hortum yapılandırması
 Hose defaults	Hortum varsayılanları
 Hose list	Hortum listesi
+Hose {}	Hortum {}
 Hose {} – {} without length	Uzunluğu olmayan hortum {} – {}
 Hose {} – {}: length {} m shorter than the routed {} m	Hortum {} – {}: {} m uzunluk, yönlendirilen {} m'den kısa
 Hose {}: different media on its wires ({})	Hortum {}: tellerinde farklı ortamlar ({})
@@ -2296,6 +2297,7 @@ Trunking	Kablo kanalı
 Tube	Tüp
 Tubes	Tüpler
 Tubing / piping list	Tüp / boru listesi
+Tubing {}	Tüp {}
 Turned once (quarter landing)	Bir kez dönen (köşe sahanlığı)
 Turned twice (two quarter landings)	İki kez dönen (iki köşe sahanlığı)
 Twin ferrule	İkiz yüksük

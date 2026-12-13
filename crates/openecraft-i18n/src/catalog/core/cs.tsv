@@ -857,6 +857,7 @@ Hose	Hadice
 Hose configuration	Konfigurace hadic
 Hose defaults	Výchozí hodnoty hadic
 Hose list	Seznam hadic
+Hose {}	Hadice {}
 Hose {} – {} without length	Hadice {} – {} bez délky
 Hose {} – {}: length {} m shorter than the routed {} m	Hadice {} – {}: délka {} m je kratší než vedených {} m
 Hose {}: different media on its wires ({})	Hadice {}: různá média na jejích vodičích ({})
@@ -2297,6 +2298,7 @@ Trunking	Elektroinstalační kanál
 Tube	Trubka
 Tubes	Trubky
 Tubing / piping list	Seznam trubek / potrubí
+Tubing {}	Trubka {}
 Turned once (quarter landing)	Jednou zalomené (čtvrtinová podesta)
 Turned twice (two quarter landings)	Dvakrát zalomené (dvě čtvrtinové podesty)
 Twin ferrule	Dvojitá dutinka

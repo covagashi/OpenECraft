@@ -16,6 +16,10 @@ use openecraft_core::symbols::Func;
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
+pub(crate) use fluid_reports::tubing_cells;
+use crate::report_def::text_value;
+use openecraft_core::format_lang::Value;
+
 mod diagrams;
 mod electrical_reports;
 mod fluid_reports;
@@ -264,11 +268,8 @@ fn hose_list(prj: &Project, open: &Netlist) -> Table {
     for h in openecraft_core::fluid::hoses(prj, open) {
         let length = h.effective_length();
         total += length;
-        let s = &prj.pages[h.a.page].symbols[h.a.sym];
-        t.push(
-            vec![h.number, h.from, h.to, h.medium.title().into(), h.size, h.color, openecraft_core::fluid::length_text(length), loc_str(prj, h.a.page, s.pos)],
-            Some((h.a.page, s.id)),
-        );
+        let cells = hose_cells(prj, &h).map(|(k, v)| if k == "length" { openecraft_core::fluid::length_text(length) } else { v.text() });
+        t.push(cells.into(), Some((h.a.page, prj.pages[h.a.page].symbols[h.a.sym].id)));
     }
     if total > 0.0 {
         let mut last = vec![String::new(); 8];
@@ -277,6 +278,23 @@ fn hose_list(prj: &Project, open: &Netlist) -> Table {
         t.push(last, None);
     }
     t
+}
+
+/// The cells of a hose in the hose list, each with its property name in a report definition;
+/// `length` is a number in metres, empty when it is not set.
+pub(crate) fn hose_cells(prj: &Project, h: &openecraft_core::fluid::Hose) -> [(&'static str, Value); 8] {
+    let length = h.effective_length();
+    let s = &prj.pages[h.a.page].symbols[h.a.sym];
+    [
+        ("number", text_value(&h.number)),
+        ("from", text_value(&h.from)),
+        ("to", text_value(&h.to)),
+        ("medium", text_value(h.medium.title())),
+        ("size", text_value(&h.size)),
+        ("color", text_value(&h.color)),
+        ("length", if length > 0.0 { Value::Num(f64::from(length)) } else { Value::Empty }),
+        ("page", text_value(&loc_str(prj, h.a.page, s.pos))),
+    ]
 }
 
 /// Routing list: every routed wire, cable and tube with its ends, class, enclosures,

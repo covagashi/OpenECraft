@@ -79,6 +79,8 @@ pub fn run(prj: &Project, an: &Analysis, def: &ReportDef) -> Result<Table, Strin
     let derived = match def.root {
         ReportRoot::Net => Some(DerivedRows::nets(prj, &an.netlist)),
         ReportRoot::PlcChannel => Some(DerivedRows::plc(prj, &an.netlist)),
+        ReportRoot::Hose => Some(DerivedRows::hoses(prj, &an.open)),
+        ReportRoot::Tubing => Some(DerivedRows::tubing(prj, &an.open)),
         _ => None,
     };
     let eval = |obj: &Object, text: &str| -> Value {
@@ -223,7 +225,7 @@ fn objects(prj: &Project, root: ReportRoot, derived: Option<&DerivedRows>) -> Ve
             })
             .collect(),
         ReportRoot::Part => prj.parts.iter().map(|p| (Object::Part(p.number.clone()), None)).collect(),
-        ReportRoot::Net | ReportRoot::PlcChannel => derived.map(|d| (0..d.rows.len()).map(|i| (Object::Derived(d.kind, i as u32), d.rows[i].1)).collect()).unwrap_or_default(),
+        ReportRoot::Net | ReportRoot::PlcChannel | ReportRoot::Hose | ReportRoot::Tubing => derived.map(|d| (0..d.rows.len()).map(|i| (Object::Derived(d.kind, i as u32), d.rows[i].1)).collect()).unwrap_or_default(),
     }
 }
 
@@ -231,7 +233,7 @@ fn objects(prj: &Project, root: ReportRoot, derived: Option<&DerivedRows>) -> Ve
 /// the properties of each by name.
 pub struct DerivedRows {
     kind: DerivedKind,
-    rows: Vec<(Vec<(&'static str, String)>, Target)>,
+    rows: Vec<(Vec<(&'static str, Value)>, Target)>,
 }
 
 impl Derived for DerivedRows {
@@ -243,8 +245,7 @@ impl Derived for DerivedRows {
             _ => return None,
         };
         let (values, _) = self.rows.get(*i as usize).filter(|_| *kind == self.kind)?;
-        let (_, v) = values.iter().find(|(k, _)| *k == name.as_str())?;
-        Some(if v.is_empty() { Value::Empty } else { Value::Text(v.clone()) })
+        values.iter().find(|(k, _)| *k == name.as_str()).map(|(_, v)| v.clone())
     }
 }
 
@@ -261,7 +262,7 @@ impl DerivedRows {
                 let (pins, pages) = crate::reports::potential_cells(prj, net);
                 let defined = prj.potential(&net.name);
                 let def = defined.cloned().unwrap_or_default();
-                let values = vec![
+                let values = [
                     ("name", net.name.clone()),
                     ("named", if net.named { "true".into() } else { String::new() }),
                     ("type", defined.map(|_| def.kind.title().to_string()).unwrap_or_default()),
@@ -271,7 +272,7 @@ impl DerivedRows {
                     ("connection_points", pins),
                     ("pages", pages),
                 ];
-                (values, None)
+                (values.into_iter().map(|(k, v)| (k, text_value(&v))).collect(), None)
             })
             .collect();
         DerivedRows { kind: DerivedKind::Net, rows }
@@ -286,11 +287,35 @@ impl DerivedRows {
             .map(|p| {
                 let mut values = crate::reports::plc_cells(&p).to_vec();
                 values.push(("symbolic", p.symbolic.clone()));
-                (values, Some((p.page, p.id)))
+                (values.into_iter().map(|(k, v)| (k, text_value(&v))).collect(), Some((p.page, p.id)))
             })
             .collect();
         DerivedRows { kind: DerivedKind::PlcChannel, rows }
     }
+
+    /// The hoses of the open netlist in the order of the hose list, each leading to the symbol
+    /// at its first end: its cells there (`number`, `from`, `to`, `medium`, `size`, `color`,
+    /// `length`, `page`).
+    pub fn hoses(prj: &Project, open: &Netlist) -> Self {
+        let rows = openecraft_core::fluid::hoses(prj, open)
+            .iter()
+            .map(|h| (crate::reports::hose_cells(prj, h).to_vec(), Some((h.a.page, prj.pages[h.a.page].symbols[h.a.sym].id))))
+            .collect();
+        DerivedRows { kind: DerivedKind::Hose, rows }
+    }
+
+    /// The rows of the tubing list from the hoses of the open netlist, in its order: `type`,
+    /// `size`, `medium`, `part`, `pieces`, `length`, `bends` and `fittings`.
+    pub fn tubing(prj: &Project, open: &Netlist) -> Self {
+        let hoses = openecraft_core::fluid::hoses(prj, open);
+        let rows = openecraft_core::fluid::tubing(prj, &hoses).iter().map(|m| (crate::reports::tubing_cells(m).to_vec(), None)).collect();
+        DerivedRows { kind: DerivedKind::Tubing, rows }
+    }
+}
+
+/// A text as the value of a property: empty when it is.
+pub(crate) fn text_value(s: &str) -> Value {
+    if s.is_empty() { Value::Empty } else { Value::Text(s.to_string()) }
 }
 
 /// Numbers by value, everything else by its text in natural order.

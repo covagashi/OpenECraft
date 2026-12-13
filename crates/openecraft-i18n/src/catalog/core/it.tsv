@@ -857,6 +857,7 @@ Hose	Tubo flessibile
 Hose configuration	Configurazione tubi flessibili
 Hose defaults	Valori predefiniti dei tubi flessibili
 Hose list	Lista tubi flessibili
+Hose {}	Tubo flessibile {}
 Hose {} – {} without length	Tubo flessibile {} – {} senza lunghezza
 Hose {} – {}: length {} m shorter than the routed {} m	Tubo flessibile {} – {}: lunghezza {} m inferiore ai {} m instradati
 Hose {}: different media on its wires ({})	Tubo flessibile {}: fluidi diversi sui suoi conduttori ({})
@@ -2297,6 +2298,7 @@ Trunking	Canalina
 Tube	Tubo
 Tubes	Tubi
 Tubing / piping list	Lista tubi / tubazioni
+Tubing {}	Tubo {}
 Turned once (quarter landing)	Con una svolta (pianerottolo d'angolo)
 Turned twice (two quarter landings)	Con due svolte (due pianerottoli d'angolo)
 Twin ferrule	Puntalino doppio

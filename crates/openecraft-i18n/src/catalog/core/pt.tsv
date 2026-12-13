@@ -857,6 +857,7 @@ Hose	Mangueira
 Hose configuration	Configuração de mangueiras
 Hose defaults	Padrões de mangueira
 Hose list	Lista de mangueiras
+Hose {}	Mangueira {}
 Hose {} – {} without length	Mangueira {} – {} sem comprimento
 Hose {} – {}: length {} m shorter than the routed {} m	Mangueira {} – {}: comprimento {} m menor que os {} m roteados
 Hose {}: different media on its wires ({})	Mangueira {}: meios diferentes em seus fios ({})
@@ -2297,6 +2298,7 @@ Trunking	Canaleta
 Tube	Tubo
 Tubes	Tubos
 Tubing / piping list	Lista de tubos / tubulações
+Tubing {}	Tubo {}
 Turned once (quarter landing)	Com um giro (patamar de canto)
 Turned twice (two quarter landings)	Com dois giros (dois patamares de canto)
 Twin ferrule	Terminal tubular duplo

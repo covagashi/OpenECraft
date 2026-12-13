@@ -857,6 +857,7 @@ Hose	Furtun
 Hose configuration	Configurație furtunuri
 Hose defaults	Valori implicite ale furtunurilor
 Hose list	Listă de furtunuri
+Hose {}	Furtunul {}
 Hose {} – {} without length	Furtunul {} – {} nu are lungime
 Hose {} – {}: length {} m shorter than the routed {} m	Furtunul {} – {}: lungimea de {} m este mai mică decât cei {} m pozați
 Hose {}: different media on its wires ({})	Furtunul {}: medii diferite pe conductoarele sale ({})
@@ -2297,6 +2298,7 @@ Trunking	Canal de cablu
 Tube	Tub
 Tubes	Tuburi
 Tubing / piping list	Listă de tuburi / conducte
+Tubing {}	Tubul {}
 Turned once (quarter landing)	Cu o întoarcere (podest de colț)
 Turned twice (two quarter landings)	Cu două întoarceri (două podeste de colț)
 Twin ferrule	Manșon dublu
