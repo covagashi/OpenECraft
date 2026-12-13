@@ -53,9 +53,7 @@ fn a_session_registers_its_client_number_with_the_first_write_and_keeps_its_coun
     assert!(!file.exists() && written().is_none_or(|(c, _)| c.counters.is_empty()), "opening writes no counter");
     assert!(!s.dirty(), "opening changes nothing");
     // The first change takes the client file along, and the record is written before.
-    let id = s.prj.legacy_mut().new_id();
-    s.prj.legacy_mut().pages.push(Page::new(id, "9", "New", PageKind::Schematic));
-    s.commit(true);
+    let id = add_page(&mut s);
     assert!(!s.dirty());
     assert_eq!(client_of(id), client);
     assert!(std::fs::read_to_string(&file).unwrap().contains(&format!("\"number\": {client}")));
@@ -64,9 +62,9 @@ fn a_session_registers_its_client_number_with_the_first_write_and_keeps_its_coun
     assert_eq!(record.next(&key, client), counter_of(id) + 1);
     assert_eq!(seen, ["0.json"], "the record was written before the client file");
     // The next session on the folder is the same client and goes on after that id.
-    let mut again = open(&manifest);
+    let again = open(&manifest);
     assert_eq!(again.prj.client, client);
-    assert_eq!(again.prj.legacy_mut().new_id(), id + 1);
+    assert_eq!(Project::clone(&again.prj).new_id(), id + 1);
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -83,4 +81,17 @@ fn a_project_saved_as_a_split_project_takes_its_number_without_an_undo_step() {
     assert!(!s.commit(true), "the number taken is no change");
     assert!(!s.dirty());
     assert_eq!(s.history.undo_steps(), steps);
+}
+
+/// Adds a schematic page as one step of typed ops (the ops of what a copy changed); gives its id.
+fn add_page(s: &mut Session) -> u64 {
+    let mut id = 0;
+    s.edit_typed(openecraft_core::engine::Origin::Editor, "add_page", |p| {
+        let mut next = p.clone();
+        id = next.new_id();
+        next.pages.push(Page::new(id, "9", "New", PageKind::Schematic));
+        Ok(openecraft_core::engine::diff(p, &next))
+    })
+    .unwrap();
+    id
 }

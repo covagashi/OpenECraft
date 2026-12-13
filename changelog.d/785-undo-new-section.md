@@ -1,1 +1,0 @@
-- **Undo after a new section:** undoing *New section* (or anything else that removed the page on screen) from the ribbon no longer crashes the editor; the page shown moves to the last page that is left.

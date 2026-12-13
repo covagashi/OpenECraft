@@ -24,9 +24,10 @@ pub(super) fn pv(prj: &mut Project, section: u64) {
         let spd = format!("-F{}", n + 2);
         g.path(&[(x0 + 60.0, 80.0), (x0 + 100.0, 80.0), (x0 + 100.0, 92.0)]);
         g.path(&[(x0 + 76.0, 88.0), (x0 + 116.0, 88.0), (x0 + 116.0, 92.0)]);
-        g.sym("spd", x0 + 100.0, 96.0, 0, &spd, "", "Surge protection type 2").pins(&["L+", "PE"]);
+        g.sym("spd", x0 + 100.0, 96.0, 0, &spd, "", "Surge protection\ntype 2").pins(&["L+", "PE"]);
         g.sym("spd", x0 + 116.0, 96.0, 0, &spd, "", "").pins(&["L-", "PE"]);
-        g.path(&[(x0 + 100.0, 100.0), (x0 + 100.0, 108.0), (x0 + 132.0, 108.0)]).w(x0 + 116.0, 100.0, x0 + 116.0, 108.0);
+        // In two at the second pole, so that the wire number is not on its conductor.
+        g.path(&[(x0 + 100.0, 100.0), (x0 + 100.0, 108.0), (x0 + 116.0, 108.0), (x0 + 132.0, 108.0)]).w(x0 + 116.0, 100.0, x0 + 116.0, 108.0);
         g.sym("pot_pe", x0 + 132.0, 104.0, 0, "", "", "");
         let base = 2 * k;
         g.sym("term", x0 + 60.0, 120.0, 0, "-X1", &(base + 1).to_string(), "");
@@ -40,9 +41,10 @@ pub(super) fn pv(prj: &mut Project, section: u64) {
         g.w(x0 + 92.0, 156.0, x0 + 92.0, 148.0).link(x0 + 92.0, 148.0, &format!("RS{n}-"));
         // AC output to the generator distribution.
         let cable = format!("=PV-W5{}", n + 4);
-        g.core(x0 + 60.0, 176.0, x0 + 60.0, 200.0, &cable, "BN").link(x0 + 60.0, 200.0, &format!("RS{n}-L"));
-        g.path(&[(x0 + 68.0, 176.0), (x0 + 68.0, 184.0), (x0 + 84.0, 184.0)]).core(x0 + 84.0, 184.0, x0 + 84.0, 200.0, &cable, "BU").link(x0 + 84.0, 200.0, &format!("RS{n}-N"));
-        g.path(&[(x0 + 76.0, 176.0), (x0 + 76.0, 180.0), (x0 + 108.0, 180.0)]).core(x0 + 108.0, 180.0, x0 + 108.0, 200.0, &cable, "GNYE").link(x0 + 108.0, 200.0, &format!("RS{n}-PE"));
+        // 24 mm apart: their texts fit beside them.
+        g.core(x0 + 60.0, 176.0, x0 + 60.0, 200.0, &cable, "BN").link(x0 + 60.0, 200.0, &format!("RS{n}-L")).flat();
+        g.path(&[(x0 + 68.0, 176.0), (x0 + 68.0, 184.0), (x0 + 84.0, 184.0)]).core(x0 + 84.0, 184.0, x0 + 84.0, 200.0, &cable, "BU").link(x0 + 84.0, 200.0, &format!("RS{n}-N")).flat();
+        g.path(&[(x0 + 76.0, 176.0), (x0 + 76.0, 180.0), (x0 + 108.0, 180.0)]).core(x0 + 108.0, 180.0, x0 + 108.0, 200.0, &cable, "GNYE").link(x0 + 108.0, 200.0, &format!("RS{n}-PE")).flat();
     }
     g.text(40.0, 224.0, "PV strings on the roof +ROOF, generator junction box +GAK and Inverter RS on the wall of +TR", 2.5);
 }
@@ -123,7 +125,8 @@ pub(super) fn backup(prj: &mut Project, section: u64) {
     let page = sec_page(prj, section, "3", "Backup distribution", PageKind::Schematic, "ESS", "ACD");
     let mut g = Pg { prj, page };
     g.link(60.0, 24.0, "MP1-L").w(60.0, 24.0, 60.0, 56.0);
-    g.link(100.0, 24.0, "MP2-L").path(&[(100.0, 24.0), (100.0, 40.0), (68.0, 40.0), (68.0, 56.0)]);
+    // In two at x 76, so that the wire number is not on the N crossing at x 84.
+    g.link(100.0, 24.0, "MP2-L").path(&[(100.0, 24.0), (100.0, 40.0), (76.0, 40.0), (68.0, 40.0), (68.0, 56.0)]);
     g.link(140.0, 24.0, "MP3-L").path(&[(140.0, 24.0), (140.0, 48.0), (76.0, 48.0), (76.0, 56.0)]);
     g.w(84.0, 32.0, 220.0, 32.0).w(84.0, 32.0, 84.0, 56.0);
     for (k, x) in [180.0, 200.0, 220.0].into_iter().enumerate() {
@@ -148,7 +151,12 @@ pub(super) fn backup(prj: &mut Project, section: u64) {
         let x = 170.0 + 8.0 * i as f32;
         g.core(x, 160.0, x, 196.0, "=ESS-W22", core);
         let x = 230.0 + 8.0 * i as f32;
-        g.core(x, 160.0, x, 184.0, "=ESS-W23", core).link(x, 184.0, ["W23-L", "W23-N", "W23-PE"][i]);
+        // Long enough for the texts of the points along them.
+        g.core(x, 160.0, x, 208.0, "=ESS-W23", core).link(x, 208.0, ["W23-L", "W23-N", "W23-PE"][i]);
+        // GNYE is too wide for the 8 mm left of it: it stays right, above the texts.
+        if i == 2 {
+            g.prj.pages[g.page].wires.iter_mut().rev().find(|w| w.core == "GNYE").expect("core").core_offset = None;
+        }
     }
     g.sym("socket", 170.0, 200.0, 0, "+RACK-X3", "", "PDU 19-inch rack");
     // Outputs of the Inverter RS.
@@ -157,7 +165,8 @@ pub(super) fn backup(prj: &mut Project, section: u64) {
         for (i, (key, label, name)) in [("term", "1", "L"), ("term_n", "N1", "N"), ("term_pe", "PE1", "PE")].into_iter().enumerate() {
             let xi = x + 8.0 * i as f32;
             let label = label.replace('1', &n.to_string());
-            g.link(xi, 136.0, &format!("RS{n}-{name}")).w(xi, 136.0, xi, 148.0);
+            // The cross references beside the group, clear of the rails above.
+            g.link(xi, 136.0, &format!("RS{n}-{name}")).xref_at(x + 22.0 - xi, -16.0 + 4.0 * i as f32).w(xi, 136.0, xi, 148.0);
             g.sym(key, xi, 152.0, 0, "-X2", &label, "");
         }
         g.w(x, 156.0, x, 164.0).sym("cb1", x, 168.0, 0, &format!("-F2{n}"), "", &format!("Inverter RS {n}")).w(x, 172.0, x, 196.0);

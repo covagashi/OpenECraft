@@ -39,6 +39,9 @@ siguen los marcos de estructura y las regiones, prensaestopas) forman parte del 
 que devuelve un plugin externo se registra como la diferencia con el proyecto recibido.
 Un cambio que no puede ser un paso de deshacer (no encaja con el proyecto tal como se
 confirmó por última vez) se rechaza: el comando falla y el proyecto queda como estaba.
+Los comandos de cualquier plugin pueden ejecutarse en lote (la herramienta `batch`, `Plugins::run_batch`):
+un solo paso para todos, con el análisis, las páginas de informe que siguen y la escritura de una
+carpeta de proyecto una vez al final; si uno falla, se revierte todo el lote y el error indica su paso, contado desde 0.
 
 Un plugin de Rust puede registrar un comando con `reg.command_ctx(name, help, params, body)`
 en lugar de `reg.command(…)`: el cuerpo recibe un `Ctx` (`project`, `set`, `create`,
@@ -71,7 +74,13 @@ unifilares, tablas, ingeniería, electrotecnia, diseño del armario, salas, edif
 de campo, cableado, mazos, integración, idiomas, elementos de biblioteca, estructura, regiones, propiedades, configurador,
 bloques de informes, gestión del proyecto). Un área lista sus comandos en una tabla
 `CTX_COMMANDS` de `CtxSpec` (`builtin/<area>.rs`), cuerpos que pasan por un `Ctx`; la línea de comandos y el servidor MCP los
-ofrecen como herramientas junto a las herramientas de sesión de `cli/`. Las propias
+ofrecen como herramientas junto a las herramientas de sesión de `cli/`. Las herramientas que una interfaz con
+un proyecto abierto ejecuta ella misma, porque necesitan su historial de deshacer, su archivo o el
+equipo (`undo`, `redo`, `project_info`, `set_project_info`, `assign_part`,
+`add_title_block_image`, `batch`), se definen una sola vez en `openecraft_api::output::HOSTED`, y lo que
+cambian en el proyecto es compartido; el servidor MCP y el asistente de IA del editor las ejecutan en el proyecto
+abierto, cada cambio un paso de deshacer allí, y sus `find_tools` y `describe_tool` nombran las
+herramientas del servidor sin interfaz que deja fuera, con el motivo. Las propias
 comprobaciones del proyecto son entradas del registro de `openecraft_core::checks` (un
 `Check` por área, con un nombre en snake_case), y las clases del registro, los parámetros y
 las tablas se definen en
@@ -125,7 +134,7 @@ título tal como se muestra, en su nombre o en una palabra clave, sin distinguir
 espacios ni puntuación (`Report::matches`), de modo que `VDE 0100 600` encuentra el informe
 de inspección y ensayo por `DIN VDE 0100-600`.
 
-Las tablas de los informes son consultas (`openecraft_core::report_queries`): se conservan mientras el proyecto y el idioma no cambien. Un informe añadido con `reg.report(…)` lee todo, por lo que su tabla se recalcula con cada análisis, como antes. Un informe puede declarar lo que lee: `reg.report(…).reads(&[Area::Pages, Area::Rest, Area::Netlist], stamp, |rd| …)` (o `Report::reads` y `Report::areas` de uno integrado) da una función de un `Reader`, cuyo `view(&[Area::Pages, Area::Rest])` entrega el proyecto con solo esas áreas (el resto está vacío) y cuyos `netlist()`, `open()`, `connections()`, `index()` y `ends()` entregan lo que el análisis derivó; su tabla se conserva entonces mientras esas áreas, el idioma y el `stamp` opcional (un número para lo que el informe lee además, como los modelos de dispositivos de la simulación) no cambien. La lectura de un área no declarada la nombra `Analysis::reports_undeclared`; las pruebas de los informes comprueban que no hay ninguna. Las comprobaciones son consultas de la misma manera: `reg.check(…)` lee todo y se ejecuta con cada análisis; `reg.check(…).check_reads(&[Area::Pages, Area::Rest, Area::Netlist], |rd| …)` (o `Check::reading` de una integrada) encuentra las incidencias mediante el mismo `Reader`, y `Check::declared` compara en su lugar una parte del proyecto; sus incidencias se conservan en las `CheckQueries` de la `QueryDb` de la sesión mientras lo que leen y el idioma no cambien. `Area::Ends` (los extremos de hilos del análisis), `Area::Forms`, `Area::Template` y `Area::Info` (la información del proyecto) sirven a informes y comprobaciones por igual. La lectura de un área que una comprobación no declaró la nombra `CheckQueries::undeclared`. Una entrada del registro es la unidad de la consulta; ningún front end guarda su propia caché al lado. Un informe de un plugin externo declara lo que lee con `reads` en su entrada de `describe`: una lista de `layout`, `parts`, `pages` y `rest`. La solicitud `report` lleva entonces el proyecto con solo esas áreas, y la tabla se conserva mientras no cambien; sin `reads`, o con un nombre que el host no conoce, el informe lo lee todo. Un plugin externo no tiene `stamp`. Una comprobación de un plugin externo declara lo que lee de la misma manera, con `reads` en su entrada de `describe`: la solicitud `check` lleva entonces el proyecto con solo esas áreas, y sus incidencias se conservan mientras no cambien.
+Las tablas de los informes son consultas (`openecraft_core::report_queries`): se conservan mientras el proyecto y el idioma no cambien. Un informe añadido con `reg.report(…)` lee todo, por lo que su tabla se recalcula con cada análisis, como antes. Un informe puede declarar lo que lee: `reg.report(…).reads(&[Area::Pages, Area::Rest, Area::Netlist], stamp, |rd| …)` (o `Report::reads` y `Report::areas` de uno integrado) da una función de un `Reader`, cuyo `view(&[Area::Pages, Area::Rest])` entrega el proyecto con solo esas áreas (el resto está vacío) y cuyos `netlist()`, `open()`, `connections()`, `index()` y `ends()` entregan lo que el análisis derivó; su tabla se conserva entonces mientras esas áreas, el idioma y el `stamp` opcional (un número para lo que el informe lee además, como los modelos de dispositivos de la simulación) no cambien. La lectura de un área no declarada la nombra `Analysis::reports_undeclared`; las pruebas de los informes comprueban que no hay ninguna. Las comprobaciones son consultas de la misma manera: `reg.check(…)` lee todo y se ejecuta con cada análisis; `reg.check(…).check_reads(&[Area::Pages, Area::Rest, Area::Netlist], |rd| …)` (o `Check::reading` de una integrada) encuentra las incidencias mediante el mismo `Reader`, y `Check::declared` compara en su lugar una parte del proyecto; sus incidencias se conservan en las `CheckQueries` de la `QueryDb` de la sesión mientras lo que leen y el idioma no cambien. `Area::Ends` (los extremos de hilos del análisis), `Area::Forms`, `Area::Template`, `Area::Info` (la información del proyecto) y `Area::Printing` (las capas y las revisiones con las que se imprime una página) sirven a informes y comprobaciones por igual. La lectura de un área que una comprobación no declaró la nombra `CheckQueries::undeclared`. Una entrada del registro es la unidad de la consulta; ningún front end guarda su propia caché al lado. Un informe de un plugin externo declara lo que lee con `reads` en su entrada de `describe`: una lista de `layout`, `parts`, `pages` y `rest`. La solicitud `report` lleva entonces el proyecto con solo esas áreas, y la tabla se conserva mientras no cambien; sin `reads`, o con un nombre que el host no conoce, el informe lo lee todo. Un plugin externo no tiene `stamp`. Una comprobación de un plugin externo declara lo que lee de la misma manera, con `reads` en su entrada de `describe`: la solicitud `check` lleva entonces el proyecto con solo esas áreas, y sus incidencias se conservan mientras no cambien.
 
 Los textos dados como `&'static str` son entradas del catálogo en inglés (`tr_const!`,
 véase AGENTS.md) y se muestran traducidos. Las incidencias de una comprobación llevan o
@@ -229,7 +238,7 @@ un objeto JSON en su stdin y lee un objeto JSON de su stdout, ambos en UTF-8
 (Python se inicia con `PYTHONUTF8=1` y `PYTHONIOENCODING=utf-8`; donde `python3` no está
 instalado, como en Windows, se inicia `python` en su lugar). Cada petición
 tiene `"api": 1`, un `method` y `lang`, el código del idioma en el que el host escribe sus textos (`en`, `de`, `fr`, …), para los textos que un plugin escribe en el idioma del usuario. Una respuesta `{"error": "message"}` (o un código de salida
-distinto de cero, con el mensaje en stderr) es un error. `project` es el proyecto como en
+distinto de cero, con el mensaje en stderr) es un error. Una respuesta de error puede nombrar el tipo del error con un `code` opcional, uno de los códigos de la [línea de comandos](command-line.md#códigos-de-error-y-archivo-de-registro) (`{"error": "No pump P9", "code": "not_found"}`); el host lo pasa a la línea de comandos, al servidor MCP y al editor, y un código desconocido o ausente es `failed`. Un plugin en Rust lo nombra con `openecraft_api::coded(ErrorKind::NotFound, message)`, una interfaz lo lee con `openecraft_api::kind_of`; `API_VERSION` no cambia. `project` es el proyecto como en
 un archivo `.oec`. Un programa que no ha respondido al cabo de 5 minutos se detiene y la
 petición falla. Los plugins se ejecutan con los derechos del usuario: cargue solo carpetas
 de plugins en las que confíe.
@@ -246,9 +255,9 @@ editor más antiguo.
 
 | Petición | Respuesta |
 | --- | --- |
-| `{"method": "describe"}` | `{"commands": [{"name", "help", "params": [{"name", "kind", "required", "help"}], "effect", "needs_project", "graphics"}], "checks": [{"name", "title", "scope", "reads": ["…"], "graphics"}], "reports": [{"name", "title", "keywords": ["…"], "reads": ["…"], "graphics"}], "exporters": [{"name", "title", "extension", "params", "accepts", "graphics"}], "importers": [{"name", "title", "extensions": ["…"], "params", "notes"}], "mergers": [{"name", "title", "extensions": ["…"], "params"}], "letter_schemes": [{"name", "title", "description", "codes": {"<class>": "QA\|FC"}, "classes": {"<class>": "<title>"}, "one_letter"}], "prompts": [{"name", "title", "help", "params", "graphics"}], "device_models": [{"name", "title", "symbols": ["…"], "kind", "drive", "latching", "paths": [{"type", "a", "b"}], "power", "voltage"}]}` (todas las listas son opcionales, también `params` de los exportadores, `keywords` de los informes y `scope` de las comprobaciones: `"local"` cuando los hallazgos dependen solo de los objetos consultados y sus vecinos, `"global"` (por defecto) cuando dependen de todo el proyecto, como los nombres duplicados; un host que no conoce `scope` lo ignora; `notes` de un importador es `true` cuando el plugin responde a `import_notes`; los esquemas de códigos de letras son solo datos, no sigue ninguna petición; `graphics` de un comando, una comprobación, un informe, un exportador o un prompt es `false` para uno que no lee ningún dibujo, ver más abajo) |
+| `{"method": "describe"}` | `{"commands": [{"name", "help", "params": [{"name", "kind", "required", "help"}], "effect", "needs_project", "graphics"}], "checks": [{"name", "title", "scope", "pages", "reads": ["…"], "graphics"}], "reports": [{"name", "title", "keywords": ["…"], "reads": ["…"], "graphics"}], "exporters": [{"name", "title", "extension", "params", "accepts", "graphics"}], "importers": [{"name", "title", "extensions": ["…"], "params", "notes"}], "mergers": [{"name", "title", "extensions": ["…"], "params"}], "letter_schemes": [{"name", "title", "description", "codes": {"<class>": "QA\|FC"}, "classes": {"<class>": "<title>"}, "one_letter"}], "prompts": [{"name", "title", "help", "params", "graphics"}], "device_models": [{"name", "title", "symbols": ["…"], "kind", "drive", "latching", "paths": [{"type", "a", "b"}], "power", "voltage"}]}` (todas las listas son opcionales, también `params` de los exportadores, `keywords` de los informes y `scope` de las comprobaciones: `"local"` cuando los hallazgos dependen solo de los objetos consultados y sus vecinos, `"global"` (por defecto) cuando dependen de todo el proyecto, como los nombres duplicados; un host que no conoce `scope` lo ignora; `notes` de un importador es `true` cuando el plugin responde a `import_notes`; los esquemas de códigos de letras son solo datos, no sigue ninguna petición; `graphics` de un comando, una comprobación, un informe, un exportador o un prompt es `false` para uno que no lee ningún dibujo, ver más abajo) |
 | `{"method": "command", "name", "params": {…}, "project": {…}}` | `{"result": <any JSON>, "project": {…}}` – `project` solo si el comando lo modificó |
-| `{"method": "check", "name", "project"}` | `{"issues": [{"severity": "error" \| "warning" \| "info", "message", "page": <page index>, "item": <item id>}]}` – `page` / `item` opcionales; `page` sola señala la página, una página que el proyecto no tiene no señala nada |
+| `{"method": "check", "name", "project"}` | `{"issues": [{"severity": "error" \| "warning" \| "info", "message", "page": <page index>, "item": <item id>}]}` – `page` / `item` opcionales; `page` sola señala la página, una página que el proyecto no tiene no señala nada. Una comprobación que declara `"pages": true` en `describe` es local y una ejecución sobre algunas páginas la consulta en una petición con `"pages": [<page index>, …]`: responde con los mensajes de esas páginas (el host solo guarda esos) |
 | `{"method": "report", "name", "project"}` | `{"headers": ["…"], "rows": [["…"]], "targets": [{"page": <page index>, "item": <item id>}]}` – `targets` opcional, uno por fila (`null`: ninguno): adónde lleva la fila, un enlace en la página de informe y en el PDF; `item` opcional, una página que el proyecto no tiene no lleva a ninguna parte |
 | `{"method": "export", "name", "params": {…}, "project"}` | `{"content": "file content", "changed": [{"from", "to"}]}` (texto; `changed` opcional: los nombres que el plugin cambió porque el destino no los acepta, según declara `accepts` de `describe` (`{"extra": "_", "replacement": "_", "unicode", "max_len", "no_leading_digit", "collapse"}`); las interfaces los muestran; `params` contiene lo que pasó la interfaz: por convención `page`, el nombre de una página, y `file`, el nombre del archivo; `charset`, los caracteres de un perfil de exportación, a un exportador con `accepts`) |
 | `{"method": "import", "name", "params": {…}, "data": "<base64>"}` | `{"project": {…}, "left_out": ["…"]}` – `data` es el contenido del archivo, codificado en base64; `left_out` (opcional) dice en frases lo que el archivo contiene y el proyecto no |
@@ -257,7 +266,8 @@ editor más antiguo.
 | `{"method": "prompt", "name", "params": {…}, "project"}` | `{"text": "la solicitud para el modelo"}` – solo se pide para una instrucción de `describe` |
 
 Clases de parámetros: `str`, `int`, `num`, `bool`, `ids` (lista de identificadores de
-elemento), `points` (lista de `[x, y]` en mm), `object` (objeto JSON). `required` es `true`
+elemento), `points` (lista de `[x, y]` en mm), `object` (objeto JSON), `list` (arreglo JSON;
+un anfitrión anterior no lo conoce). `required` es `true`
 por defecto.
 
 Un modelo de dispositivo de `device_models` son datos: los `symbols` (claves) que
@@ -344,6 +354,13 @@ esas páginas y ejecuta el comando otra vez, en el mismo paso de deshacer; sin �
 las páginas y el parámetro. Un comando rechaza páginas liberadas con `openecraft_core::model::released::Refusal`
 (`refuse()` es el texto del error); un plugin en Rust o externo solo tiene el parámetro si lo declara él mismo.
 
+Las ejecuciones de comprobación con alcance (una página, la selección, un nodo de estructura, un dispositivo,
+solo los mensajes aceptados; herramienta `check`) ejecutan una comprobación local con una entrada para algunas páginas
+solo en las páginas del alcance, en una llamada: `Check::on_pages(run)` o `.check_pages(|prj, analysis, pages| …)` después de
+`reg.check(…)` dan esa entrada, `Plugins::check_run(prj, analysis, &CheckRun { … }, previous)` comprueba un alcance.
+Cualquier otra comprobación se ejecuta entera, y solo se guardan sus mensajes en las páginas u objetos del
+alcance; un mensaje sin página no pertenece a ningún alcance salvo al proyecto entero.
+
 `describe` se pide una vez cuando se carga el plugin; las comprobaciones se ejecutan tras
 cada cambio del proyecto en el editor, por lo que deben responder con rapidez. Los ajustes
 de comprobación del proyecto se aplican también a las incidencias de los plugins: una
@@ -419,6 +436,12 @@ hilo guardados siempre conectan. `set_pin_connection_directions`
 acepta `symbol`, `pin` y `directions` (`"up,right"`, `"all"` o `"none"`); el
 editor de símbolos expone las mismas direcciones. Los hilos automáticos nuevos usan estas
 direcciones.
+Los símbolos de usuario también pueden suministrar `pin_label_sides`, un mapa de índices de
+pin basados en cero al lado (`left`, `right`, `above`, `below`, en la orientación propia
+del símbolo) que la colocación automática prueba primero para la designación de ese punto
+de conexión; si está ocupado, siguen los demás lados. `set_pin_designation_side` acepta
+`symbol`, `pin` y `side` (uno de ellos o `auto`); el editor de símbolos expone los mismos
+lados.
 La propiedad de página `page.explicit_wire_junctions` hace que los cruces de un extremo con
 el interior de un hilo no conduzcan salvo que un nodo de conexión los una, y los puertos de
 dispositivo conectan solo con extremos de hilo dibujados. Las fijaciones internas de
@@ -515,6 +538,25 @@ La característica de proyecto `wire_type` conserva la construcción del conduct
 física. La tabla de conexiones editable añade Tipo de conductor después de sus nueve
 columnas originales; los informes de conexiones incluyen el mismo valor. Vacío significa
 sin especificar.
+
+Las clases de conexión (`Project.connection_classes`: `name`, `color`, `cross_section`,
+`wire_type`, `description`) dan a los cables valores comunes sin unir sus redes. Un cable
+se refiere a una clase por su nombre (`Wire.class`), un punto de definición de conexión
+da a su conexión la clase que lleva (`ConnDef.class`); ambos están vacíos y no aparecen en
+el archivo mientras no se use ninguna clase. El color y la sección de un cable vienen del
+valor por defecto del proyecto, luego del potencial, luego de la clase (la suya, si no la
+de un cable unido a él) y luego de lo definido en el cable, en un cable unido a él o en
+su punto de definición, ganando el más cercano; renombrar o eliminar una clase cuyos
+cables están en páginas publicadas se rechaza sin `start_revision`; `get_page`
+(`resulting_color`, `resulting_cross_section`), la lista de cables y las etiquetas de color y
+sección de los cables los leen igual, y `list_connections` toma el `wire_type` de la clase donde el cable
+no tiene ninguno. Los conductores de un cable mantienen los valores de su cable.
+`list_connection_classes` lista las clases con su número de cables, `set_connection_class`
+crea o cambia una (`new_name` la renombra junto con sus cables), `remove_connection_class`
+elimina una: sus cables y puntos de definición pierden la clase y vuelven a tomar sus
+valores del potencial o del valor por defecto (`wires_released`). `update_wire` y
+`add_connection_definition` aceptan `class` (vacío: ninguna; un nombre desconocido se
+rechaza).
 
 La característica `physical_wire_routes` anuncia el seguimiento de conductores con
 conocimiento de los contactos.
@@ -893,6 +935,14 @@ El comando compartido `set_frame` acepta el JSON opcional `artwork: {"items": [.
 restaura el marco generado. `list_frames` incluye el dibujo. El lienzo, la vista previa del
 marco y las exportaciones usan el mismo representador. Los archivos de proyecto más
 antiguos mantienen los marcos generados.
+Los textos del dibujo rellenan los marcadores de los cajetines y `{frame.column}` /
+`{frame.row}` (la columna y la fila en el texto). Los anfitriones que anuncian
+`plot_frame_numbering` aceptan `forms.frames[].column_numbering`:
+`"page"` (omitido), `"project"` o `{"structure": "Function"}` (un aspecto: las columnas
+siguen contando por las páginas con los mismos identificadores de ese aspecto y de los
+aspectos superiores); `set_frame` y `list_frames` lo admiten y lo dan como `page`, `project`
+o la clave de un aspecto (`function`, `location` …). El campo es opcional; `API_VERSION` no
+cambia.
 
 ### Imágenes y estilos de texto de los cajetines
 
@@ -1041,4 +1091,28 @@ versiones anteriores; `API_VERSION` no cambia.
 
 ```json
 {"items": [{"kind": "symbol", "key": "user:x", "id": "0193a4c2-…", "hash": "9f2c…"}], "skipped": [{"kind": "title_block", "key": "A3", "reason": "repeated_key"}, {"kind": "title_block", "key": "A3", "reason": "repeated_key"}]}
+```
+
+### Origen y destino de las conexiones
+
+Los anfitriones que anuncian `connection_source_target` dan a cada conexión de
+`list_connections` su origen como `from` y su destino como `to`. Gana la primera regla que
+decide: un intercambio de los extremos (`layout.connection_sources`, pares de `source` y
+`target` como puntos de conexión del tipo `-K1:13`), una preselección en un punto de conexión
+de una función colocada (`pin_ends` del símbolo, índice del punto a `Source` o `Target`; dos
+extremos con la misma preselección no deciden nada), el origen que indica un dibujo
+(uniones en T orientadas, destinos de hilos dibujados, los cables de una página con un cable
+por conexión) y después la opción del proyecto `wire_settings.source_by`: `Placement` (por
+defecto, el extremo colocado primero: página, luego de izquierda a derecha, de arriba abajo)
+o `TagOrder` (el extremo cuya identificación con sus identificadores de estructura va
+primero, después el punto de conexión; los extremos sin identificación conservan la
+colocación). `wire_settings` acepta `source_by` (`placement` o `tag_order`).
+`exchange_connection_ends` (plugin `wiring`, `from`, `to`) intercambia los extremos de una
+conexión en un solo paso; las terminaciones y los demás datos de cada extremo se guardan por
+punto de conexión, así que cambian de papel con él. `set_connection_point_end` (`id`, `pin`,
+`end`: `source`, `target` o `none`) fija la preselección. Los archivos antiguos se cargan sin
+cambios; las ampliaciones son compatibles con versiones anteriores y `API_VERSION` no cambia.
+
+```json
+{"source": "-K2:A1", "target": "-K1:A1"}
 ```

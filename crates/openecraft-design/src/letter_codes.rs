@@ -113,7 +113,7 @@ pub static SYMBOLS: &[(&str, &[&str])] = &[
     ("relay", &["coil", "coil_on", "coil_off", "coil_on_off", "coil_clock", "counter_preset", "counter_pulse", "counter_reset", "nfpa_coil", "nfpa_tr_coil", "relay_grid_protection", "temp_controller"]),
     ("contactor", &["sl_contactor"]),
     ("circuit_breaker", &["cb3", "cb4", "nfpa_cb1", "nfpa_cb3", "sl_cb", "coil_motor_operator"]),
-    ("miniature_circuit_breaker", &["cb1", "cb2"]),
+    ("miniature_circuit_breaker", &["cb1", "cb2", "rcbo1n", "rcbo2", "rcbo3n", "rcbo4"]),
     ("motor_protection", &["mps3", "sl_mps"]),
     ("overload_relay", &["ol3", "sl_ol", "nfpa_ol"]),
     ("fuse", &["fuse", "fuse2", "fuse3", "nfpa_fuse", "sl_fuse"]),
@@ -445,13 +445,15 @@ fn national(def: &SymbolDef) -> bool {
     matches!(def.category, Category::Gb | Category::Gost | Category::Jis)
 }
 
-/// The class of a symbol: by its key, otherwise by its function kind; None for symbols
-/// of no class (contacts, graphics, fluid and process components, user symbols).
+/// The class of a symbol: by its key (the Swiss terminals by the IEC terminals they are
+/// drawn like), otherwise by its function kind; None for symbols of no class (contacts,
+/// graphics, fluid and process components, user symbols).
 pub fn class_of_symbol(def: &SymbolDef) -> Option<&'static str> {
     if national(def) || !def.library.is_empty() {
         return None;
     }
-    if let Some((class, _)) = SYMBOLS.iter().find(|(_, keys)| keys.contains(&def.key)) {
+    let key = crate::symbols::iec_equivalent(def.key).unwrap_or(def.key);
+    if let Some((class, _)) = SYMBOLS.iter().find(|(_, keys)| keys.contains(&key)) {
         return Some(class);
     }
     let letter = def.letter;

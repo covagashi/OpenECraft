@@ -44,10 +44,16 @@ fn copy_dir(from: &Path, to: &Path) {
     }
 }
 
+/// Adds a schematic page as one step of typed ops (the ops of what a copy changed); gives its id.
 fn add_page(s: &mut Session) -> u64 {
-    let id = s.prj.legacy_mut().new_id();
-    s.prj.legacy_mut().pages.push(Page::new(id, "9", "New", PageKind::Schematic));
-    s.commit(true);
+    let mut id = 0;
+    s.edit_typed(openecraft_core::engine::Origin::Editor, "add_page", |p| {
+        let mut next = p.clone();
+        id = next.new_id();
+        next.pages.push(Page::new(id, "9", "New", PageKind::Schematic));
+        Ok(openecraft_core::engine::diff(p, &next))
+    })
+    .unwrap();
     id
 }
 

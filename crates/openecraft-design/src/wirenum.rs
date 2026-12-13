@@ -132,7 +132,10 @@ type Order = (usize, usize, i64, i64);
 struct Start {
     net: usize,
     page: usize,
+    /// Column (1-based) on its page: the numbers count per page and column.
     col: usize,
+    /// The column as the numbers show it, continued after the numbering of the frame.
+    shown_col: usize,
     row: String,
 }
 
@@ -140,6 +143,7 @@ struct Start {
 /// schematic order (page, column, top to bottom), with the place where they start.
 fn connections_in_order(prj: &Project, nets: &[Cow<Net>]) -> Vec<Start> {
     let mut v: Vec<(Order, usize, String)> = Vec::new();
+    let offsets = crate::frame::column_offsets(prj);
     for (ni, net) in nets.iter().enumerate() {
         if net.wires.is_empty() || net.pins.is_empty() {
             continue;
@@ -158,7 +162,7 @@ fn connections_in_order(prj: &Project, nets: &[Cow<Net>]) -> Vec<Start> {
         }
     }
     v.sort_by_key(|a| a.0);
-    v.into_iter().map(|((page, col, _, _), net, row)| Start { net, page, col, row }).collect()
+    v.into_iter().map(|((page, col, _, _), net, row)| Start { net, page, col, shown_col: col + offsets[page], row }).collect()
 }
 
 /// The potential (bridged net) a connection belongs to.
@@ -237,7 +241,7 @@ pub fn renumber(prj: &mut Project, open: &Netlist, bridged: &Netlist, overwrite_
             NumberScheme::PageColumn => loop {
                 let k = per_column.entry((st.page, st.col)).or_insert(0);
                 *k += 1;
-                let n = format!("{}{}.{}.{k}", settings.prefix, prj.pages[st.page].name, st.col);
+                let n = format!("{}{}.{}.{k}", settings.prefix, prj.pages[st.page].name, st.shown_col);
                 if !used.contains(&n) {
                     break n;
                 }
@@ -256,7 +260,7 @@ pub fn renumber(prj: &mut Project, open: &Netlist, bridged: &Netlist, overwrite_
                 let format = if settings.format.trim().is_empty() { "{n}" } else { settings.format.as_str() };
                 let base = format
                     .replace("{page}", &prj.pages[st.page].name)
-                    .replace("{column}", &st.col.to_string())
+                    .replace("{column}", &st.shown_col.to_string())
                     .replace("{row}", &st.row)
                     .replace("{potential}", pot.map(|p| p.name.as_str()).unwrap_or(""))
                     .replace("{kind}", def.map(|d| kind_code(d.kind)).unwrap_or(""))

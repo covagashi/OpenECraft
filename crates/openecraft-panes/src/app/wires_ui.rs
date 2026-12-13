@@ -5,7 +5,7 @@ use crate::session::Session;
 use openecraft_core::engine::{FieldValue, Op, TypedOp};
 use openecraft_i18n::tr;
 use openecraft_core::geom::{p, P};
-use openecraft_core::model::{JumpStyle, JumpWire, TeeStyle, Wire, WireSettings};
+use openecraft_core::model::{JumpStyle, JumpWire, Project, SourceBy, TeeStyle, Wire, WireSettings};
 use openecraft_core::render::jumps;
 
 /// The wire settings `after` instead of the project's, as an edit that stays open while the user clicks: one undo
@@ -13,6 +13,14 @@ use openecraft_core::render::jumps;
 pub fn open_wire_settings(session: &mut Session, after: WireSettings) -> Result<(), String> {
     if after == session.prj.wire_settings {
         return Ok(());
+    }
+    if after.source_by != session.prj.wire_settings.source_by {
+        // The connections turn round with the rule; their routes in the panel layout too.
+        let mut next = Project::clone(&session.prj);
+        next.wire_settings = after;
+        openecraft_core::netlist::ends::align_routes(&mut next);
+        let ops = openecraft_core::engine::diff(&session.prj, &next);
+        return session.apply_ops(ops.into_iter().map(Op::Typed).collect()).map_err(|e| e.to_string());
     }
     // Made from the project's own field: the op fits.
     let op = TypedOp::set_field(FieldValue::wire_settings(session.prj.wire_settings.clone()), FieldValue::wire_settings(after));
@@ -25,6 +33,13 @@ pub fn jump_title(s: JumpStyle) -> &'static str {
         JumpStyle::Arc => tr("Arc"),
         JumpStyle::Bridge => tr("Bridge"),
         JumpStyle::Gap => tr("Gap"),
+    }
+}
+
+pub fn source_by_title(s: SourceBy) -> &'static str {
+    match s {
+        SourceBy::Placement => tr("By placement: the end placed first"),
+        SourceBy::TagOrder => tr("By tag order: the end whose device tag comes first"),
     }
 }
 

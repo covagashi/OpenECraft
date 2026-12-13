@@ -241,7 +241,7 @@ fn rename_and_undo_restore_every_field() {
     let original = prj.clone();
     let mut history = History::new(&prj);
     openecraft_core::ops::rename_device(&mut prj, "-K1", "-K10");
-    assert!(history.track(&prj, true));
+    assert!(super::commit(&mut history, &prj));
     assert!(naming(&prj, "-K1").is_empty());
     history.undo(&mut prj);
     assert_eq!(texts(&prj), texts(&original));

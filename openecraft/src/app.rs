@@ -213,6 +213,10 @@ pub struct App {
     layouts: Vec<crate::workspaces::Layout>,
     /// Name of the workspace being saved (the window is open while it is set).
     layout_name: Option<String>,
+    /// Description typed for the workspace being saved.
+    layout_description: String,
+    /// View › Workspaces › Manage workspaces, while open.
+    manage_layouts: Option<workspaces_ui::ManageLayouts>,
     /// What waits for the user to keep or drop the unsaved changes.
     discard: crate::session::Guard<Replace>,
     /// A project of an older file format that waits for the user to agree to upgrade it.
@@ -349,6 +353,10 @@ pub struct App {
     ribbon: ribbon_ui::RibbonUi,
     /// Open page of the backstage (File tab).
     backstage: Option<crate::ribbon::Page>,
+    /// The entry of the backstage Up and Down moved to (index of `ribbon::backstage_entries`).
+    backstage_cursor: Option<usize>,
+    /// Ctrl+Tab (false) or Ctrl+Shift+Tab (true) of this frame for the tabs in front.
+    tab_step: Option<(commands_ui::Tabbed, bool)>,
     /// Project files opened or saved lately (desktop), pinned ones first.
     recent: Vec<crate::recent::Recent>,
     /// File › Copy project: the number of the project it copies and the dialog.
@@ -636,6 +644,8 @@ impl App {
             show_shortcuts: false,
             layouts,
             layout_name: None,
+            layout_description: String::new(),
+            manage_layouts: None,
             discard: Default::default(),
             upgrade: Default::default(),
             closing: false,
@@ -720,6 +730,8 @@ impl App {
             server_auto: crate::server_save::Auto::default(),
             ribbon,
             backstage: None,
+            backstage_cursor: None,
+            tab_step: None,
             recent,
             copy_project: None,
             window_drops: Vec::new(),

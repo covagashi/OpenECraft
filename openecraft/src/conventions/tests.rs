@@ -356,11 +356,12 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("sections", &["model"]),
     ("engine", &["geom", "model", "objectid"]),
     ("page_tree", &["model", "sections", "structure"]),
+    ("allocation", &["frame", "geom", "model"]),
     ("frame", &["geom", "model"]),
     ("draw", &["geom", "model", "symbols", "text"]),
     ("dxf_header", &[]),
     ("text", &["frame", "geom", "model", "symbols"]),
-    ("numbering", &["frame", "index", "model", "ops", "sections", "structure"]),
+    ("numbering", &["allocation", "frame", "index", "model", "ops", "sections", "structure"]),
     ("arrange", &["geom", "model", "ops", "routing", "symlib"]),
     ("search", &["model", "properties", "schema", "symbols"]),
     ("unplaced", &["model", "parts", "plc", "plc_hw", "symbols"]),
@@ -397,7 +398,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("nailboard", &["analysis", "geom", "harness", "model", "render", "svg", "symbols"]),
     ("marking", &["index", "model", "netlist", "panel", "strips", "structure", "xlsx"]),
     ("fluid", &["issue", "model", "netlist", "panel", "symbols", "wirenum"]),
-    ("references", &["frame", "index", "model", "netlist", "properties", "structure", "symbols"]),
+    ("references", &["frame", "functions", "index", "model", "netlist", "properties", "structure", "symbols"]),
     ("electrofluid", &["fluid", "index", "issue", "model", "references", "structure", "symbols"]),
     ("process", &["index", "model", "symbols"]),
     ("plc", &["charset", "frame", "model", "netlist", "plc_hw", "symbols", "symlib", "text"]),
@@ -444,7 +445,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("item_numbers", &["forms", "frame", "functions", "item_number", "item_schemes", "letter_codes", "model", "page_templates", "panel", "properties", "props", "symbols"]),
     ("testkit", &["analysis", "geom", "model", "parts", "symbols"]),
     // 6 derived data, checks, reports, registry
-    ("analysis", &["changes", "ext", "field", "harness", "index", "issue", "model", "netlist", "panel", "parallel", "production", "report_queries", "revision", "routing3d", "table"]),
+    ("analysis", &["changes", "ext", "field", "frame", "harness", "index", "issue", "model", "netlist", "panel", "parallel", "production", "report_queries", "revision", "routing3d", "table"]),
     ("cross_select", &["analysis", "integration", "model", "netlist", "panel", "plc", "symbols"]),
     ("checks", &["issue", "model"]),
     ("maintenance", &["checks", "issue", "model", "parts", "properties", "props", "structure", "translation"]),
@@ -454,7 +455,7 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     // 7 output and exchange formats
     ("render", &["analysis", "cabledef", "conndef", "device_boxes", "document", "draw", "electrofluid", "export3d", "forms", "frame", "geom", "graphics", "index", "installation", "lighting", "macro_boxes", "manufacturing", "model", "modelview", "netlist", "panel", "parts", "potentials", "production", "props", "ref_drawing", "references", "report_blocks", "review", "revision", "structure", "structure_boxes", "symbols", "text", "wirenum"]),
     ("plotstyle", &["analysis", "frame", "geom", "graphics", "model", "render", "symbols", "text"]),
-    ("svg", &["analysis", "frame", "geom", "model", "plotstyle", "render", "symbols", "text"]),
+    ("svg", &["analysis", "frame", "geom", "model", "ops", "plotstyle", "render", "symbols", "text"]),
     ("pdf_comments", &["geom", "model", "review"]),
     ("pdf", &["analysis", "document", "frame", "geom", "model", "page_tree", "plotstyle", "render", "structure", "symbols", "text", "ttf"]),
     ("dwg", &["analysis", "dxf", "dxf_import", "frame", "model", "panel", "production", "structure"]),
@@ -482,9 +483,9 @@ const CORE_RULES: &[(&str, &[&str])] = &[
     ("integration", &["analysis", "cross_select", "freecad", "interchange", "issue", "kicad", "model", "netlist", "panel", "parts", "structure", "wiring"]),
     // 8 project files, sharing, verification
     ("collab", &["inspection", "model", "report_blocks", "review"]),
-    ("archive", &["analysis", "document", "ext", "fsys", "model", "pdf", "storage", "zip"]),
-    ("storage", &["archive", "document", "fsys", "model", "objectid", "parallel"]),
-    ("store", &["archive", "engine", "fsys", "model", "parallel", "storage", "uuid", "working_copy", "zip"]),
+    ("archive", &["analysis", "document", "error_kind", "ext", "fsys", "model", "pdf", "storage", "zip"]),
+    ("storage", &["archive", "document", "error_kind", "fsys", "model", "objectid", "parallel"]),
+    ("store", &["archive", "engine", "error_kind", "fsys", "model", "parallel", "storage", "uuid", "working_copy", "zip"]),
     ("projects", &["archive", "index", "issue", "model", "properties", "storage", "store", "verify"]),
     ("project_copy", &["archive", "model", "projects", "store"]),
     ("share", &["archive", "model", "parts"]),
@@ -518,7 +519,7 @@ fn core_modules_respect_the_layer_rules() {
 /// The rules among the modules of `openecraft-base`, which the compiler does not enforce
 /// (it only keeps them from referring to core): each refers to the modules listed, nothing
 /// else. Modules without an entry refer to none.
-const BASE_RULES: &[(&str, &[&str])] = &[("format_lang", &["units"]), ("formula", &["format_lang"]), ("table", &["params"]), ("wallscan", &["raster"]), ("xlsx", &["xml", "zip"])];
+const BASE_RULES: &[(&str, &[&str])] = &[("format_lang", &["units"]), ("formula", &["format_lang"]), ("params", &["error_kind"]), ("table", &["params"]), ("wallscan", &["raster"]), ("xlsx", &["xml", "zip"])];
 
 #[test]
 fn base_modules_respect_their_rules() {
@@ -728,31 +729,24 @@ fn the_legal_notice_is_set_the_same_way_everywhere() {
     assert!(read("installer/docker/website.conf").contains("location = /editor/config.js {\n        alias /tmp/openecraft/config.js;"));
 }
 
-/// The write guard (`docs/roadmap/plans/2-3-operations.md`, PR 3 and the last PR, D-R3): every
-/// real bypass of an operation is counted per file and compared with `legacy_writes.txt`. A real
-/// bypass writes the open project outside an engine step, so that its change is found only by
-/// comparing the whole project (`History::track`, `track_as`, `amend`). Counted are the places
-/// that hand the open project out for such a write (`legacy_mut()`, `Session::edit` and
-/// `edit_in_next_revision`, `plugins_and_project()` of the command line), the built-in and
-/// external commands without a context body (`Spec` entries, `Registry::command`) and the
-/// comparisons themselves. `&mut Project` parameters
-/// are not counted: they run inside `Ctx::edit`, a command or one of the handouts counted, so
-/// they are plumbing. A site off the list fails the test; so does a count that fell (lower the
-/// number: a ratchet). Once the list is empty, no write bypasses an operation.
-const LEGACY_WRITES: &str = include_str!("legacy_writes.txt");
-
-/// Real bypasses of a source text (see [`LEGACY_WRITES`]), not counting comments and the
-/// definitions of the functions counted.
+/// Real bypasses of an operation in a source text, not counting comments and the definitions of the functions
+/// counted (the write guard, `docs/roadmap/plans/2-3-operations.md`, D-R3). A real bypass writes the open project
+/// outside an engine step, so that its change would be found only by comparing the whole project. Counted are the
+/// places that hand the open project out for such a write (`legacy_mut()`, `plugins_and_project()` of the command line,
+/// `edit_in_next_revision`), the test setup that records its write as ops (`test_edit()`, `Session::edit`: only tests may
+/// use it), the built-in and external commands without a context body (`Spec` entries, `Registry::command`) and the
+/// comparisons (`track`, `track_as`, `amend`). `&mut Project` parameters are not counted: they run inside `Ctx::edit`
+/// or a command, so they are plumbing.
 fn write_sites(text: &str) -> usize {
     let mut n = 0;
     for line in text.lines().filter(|l| !l.trim_start().starts_with("//")) {
         // The open project handed out for a write that the next commit finds by comparison.
-        for name in ["legacy_mut", "plugins_and_project", "edit_in_next_revision"] {
+        for name in ["legacy_mut", "plugins_and_project", "edit_in_next_revision", "test_edit"] {
             if !line.contains(&format!("fn {name}")) {
                 n += line.matches(&format!("{name}(")).count();
             }
         }
-        // `Session::edit` (editor, website, command line) takes the origin or the name of the step
+        // `Session::edit` (the tests of the editor and the command line) takes the origin or the name of the step
         // first. `Ctx::edit` takes the function alone and is an engine step.
         n += line.split(".edit(").skip(1).filter(|args| more_than_one_argument(args)).count();
         // The comparisons: the change of everything written before is found by them.
@@ -820,18 +814,22 @@ fn project_handouts(text: &str) -> Vec<String> {
 }
 
 /// The session crate and the command line's session hand the open project out for writing only
-/// through the handouts the write guard counts: a new one (`fn project_mut(&mut self) -> &mut
+/// through the test setup the write guard counts: a new handout (`fn project_mut(&mut self) -> &mut
 /// Project`, also `pub(crate)`, in a child module or over several lines) would bypass it.
 #[test]
 fn the_open_project_is_handed_out_only_through_counted_functions() {
     let sample = "impl S {\n    pub(crate) fn project_mut(\n        &mut self,\n    ) -> &mut Project {\n    fn helper(p: &mut Project) {}\n    // fn old(&mut self) -> &mut Project {\n    pub fn legacy_mut(&mut self) -> &mut Project {\n";
     assert_eq!(project_handouts(sample), ["project_mut", "legacy_mut"]);
-    let counted = ["legacy_mut", "edit", "edit_in_next_revision", "plugins_and_project"];
+    let counted = ["edit"];
     let files: Vec<PathBuf> = all_rust_files()
         .into_iter()
-        .filter(|p| !is_test_file(p) && (display(p).starts_with("crates/openecraft-session/src/") || display(p).starts_with("cli/src/session")))
+        .filter(|p| !is_test_file(p) && !is_test_support(p) && (display(p).starts_with("crates/openecraft-session/src/") || display(p).starts_with("cli/src/session")))
         .collect();
     assert!(files.iter().any(|p| display(p) == "cli/src/session.rs"), "the command line's session not found");
+    let support = all_rust_files().into_iter().filter(|p| is_test_support(p)).map(|p| display(&p)).collect::<Vec<_>>();
+    assert_eq!(support, ["crates/openecraft-session/src/session/test_support.rs"], "test setup lives in one module");
+    let declared = std::fs::read_to_string(root().join("crates/openecraft-session/src/session.rs")).unwrap().replace("\r\n", "\n");
+    assert!(declared.contains("#[cfg(any(test, feature = \"test-support\"))]\nmod test_support;"), "the test setup is compiled for tests only");
     for path in files {
         for name in project_handouts(&std::fs::read_to_string(&path).unwrap()) {
             assert!(counted.contains(&name.as_str()), "{}: `{name}` hands out the open project; write through an operation or count it in `write_sites`", display(&path));
@@ -852,34 +850,41 @@ fn listed_writes(list: &str, file: &str) -> BTreeMap<String, usize> {
 }
 
 /// What differs between the sites found and the list: new sites, and counts that fell.
-fn legacy_write_problems(found: &BTreeMap<String, usize>, listed: &BTreeMap<String, usize>) -> Vec<String> {
+fn ratchet_problems(found: &BTreeMap<String, usize>, listed: &BTreeMap<String, usize>) -> Vec<String> {
     let mut problems = Vec::new();
     for (path, &n) in found {
         match listed.get(path) {
             None => problems.push(format!("{path}: {n} write(s) that bypass an operation, not on the list: write through typed ops (`Session::edit_ops`) or a command with a context body (`CtxSpec`, `Ctx::edit`) instead")),
             Some(&l) if n > l => problems.push(format!("{path}: {n} write sites, {l} listed: do not add writes that bypass an operation")),
-            Some(&l) if n < l => problems.push(format!("{path}: only {n} write sites, {l} listed: lower the count in legacy_writes.txt to {n}")),
+            Some(&l) if n < l => problems.push(format!("{path}: only {n} write sites, {l} listed: lower the count in the list to {n}")),
             _ => {}
         }
     }
     for (path, &l) in listed {
         if !found.contains_key(path) {
-            problems.push(format!("{path}: no write sites left, {l} listed: remove the line from legacy_writes.txt"));
+            problems.push(format!("{path}: no write sites left, {l} listed: remove the line from the list"));
         }
     }
     problems
 }
 
+/// A module of test setup, compiled only for tests (`#[cfg(any(test, feature = "test-support"))]`): it may write the
+/// open project as tests do (`openecraft-session`'s `session/test_support.rs`).
+fn is_test_support(path: &Path) -> bool {
+    path.file_name().and_then(|n| n.to_str()) == Some("test_support.rs")
+}
+
+/// No write bypasses an operation: every change of the open project is a step of typed ops (plan 2.3).
 #[test]
-fn writes_that_bypass_an_operation_are_on_the_legacy_list() {
-    let found: BTreeMap<String, usize> = all_rust_files()
+fn no_write_bypasses_an_operation() {
+    let found: Vec<String> = all_rust_files()
         .into_iter()
-        .filter(|p| !is_test_file(p))
+        .filter(|p| !is_test_file(p) && !is_test_support(p))
         .map(|p| (display(&p), write_sites(&std::fs::read_to_string(&p).unwrap())))
         .filter(|(_, n)| *n > 0)
+        .map(|(path, n)| format!("{path}: {n} write(s) that bypass an operation: write through typed ops (`Session::edit_ops`, `edit_typed`) or a command with a context body (`CtxSpec`, `Ctx::edit`) instead"))
         .collect();
-    let problems = legacy_write_problems(&found, &listed_writes(LEGACY_WRITES, "legacy_writes.txt"));
-    assert!(problems.is_empty(), "write guard (openecraft/src/conventions/legacy_writes.txt):\n{}", problems.join("\n"));
+    assert!(found.is_empty(), "write guard:\n{}", found.join("\n"));
 }
 
 /// The scanner sees every built-in command without a context body: as many `Spec` entries and
@@ -897,11 +902,11 @@ fn the_write_guard_counts_every_command_without_a_context_body() {
 }
 
 #[test]
-fn the_write_guard_fails_a_new_site_and_a_stale_count() {
+fn the_write_guard_counts_every_bypass() {
     // Parameters, `Ctx::edit`, typed ops and lookups are no bypass.
     let plumbing = "fn a(p: &mut Project) {}\nfn e<'a>(p: &'a mut Project) {}\nctx.edit(|p| f(p, 1))?;\nctx.edit(core_fn)?;\nctx.edit(|p| {\nc.on_pages(&x).edit(move |p| g(p))?;\nsession.edit_ops(Origin::Editor, \"x\", ops)?;\npub static CTX: &[CtxSpec] = &[CtxSpec { name: \"x\" }];\nlet c = plugins.command(name);\nh.track_ops(prj, ops, \"x\");";
     assert_eq!(write_sites(plumbing), 0);
-    let definitions = "pub fn legacy_mut(&mut self) -> &mut Project {\npub fn plugins_and_project(&mut self) -> (&Plugins, Option<&mut Project>) {\npub struct Spec {\npub fn command(&mut self, name: impl Into<String>, help: Text, params: Vec<Param>, run: F) -> &mut Self {\npub fn edit_in_next_revision<R>(&mut self, origin: Origin) -> R {";
+    let definitions = "pub fn test_edit(&mut self) -> TestEdit<'_> {\npub fn legacy_mut(&mut self) -> &mut Project {\npub fn plugins_and_project(&mut self) -> (&Plugins, Option<&mut Project>) {\npub struct Spec {\npub fn command(&mut self, name: impl Into<String>, help: Text, params: Vec<Param>, run: F) -> &mut Self {\npub fn edit_in_next_revision<R>(&mut self, origin: Origin) -> R {";
     assert_eq!(write_sites(definitions), 0);
     let bypasses = [
         "self.session.prj.legacy_mut().x = 1;",
@@ -918,18 +923,24 @@ fn the_write_guard_fails_a_new_site_and_a_stale_count() {
         "h.track(prj, true);",
         "history.track_as(prj, true, &command.name);",
         "self.history.amend(&self.prj);",
+        "s.prj.test_edit().info.name = x;",
         "// s.legacy_mut()",
     ];
-    assert_eq!(bypasses.map(write_sites), [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0]);
-    let listed = listed_writes("# comment\na.rs 2\nb.rs 1\n", "legacy_writes.txt");
+    assert_eq!(bypasses.map(write_sites), [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0]);
+}
+
+/// The ratchets of the text writes below fail a site off their list and a count that fell.
+#[test]
+fn a_ratchet_fails_a_new_site_and_a_stale_count() {
+    let listed = listed_writes("# comment\na.rs 2\nb.rs 1\n", "structure_text.txt");
     let found = BTreeMap::from([("a.rs".to_string(), 3), ("b.rs".to_string(), 1), ("new.rs".to_string(), 1)]);
-    let problems = legacy_write_problems(&found, &listed);
+    let problems = ratchet_problems(&found, &listed);
     assert_eq!(problems.len(), 2, "{problems:?}");
     assert!(problems[0].starts_with("a.rs") && problems[1].starts_with("new.rs"));
-    let fallen = legacy_write_problems(&BTreeMap::from([("a.rs".to_string(), 1)]), &listed);
+    let fallen = ratchet_problems(&BTreeMap::from([("a.rs".to_string(), 1)]), &listed);
     assert_eq!(fallen.len(), 2, "{fallen:?}");
     assert!(fallen[0].contains("lower the count") && fallen[1].starts_with("b.rs"));
-    assert!(legacy_write_problems(&BTreeMap::from([("a.rs".to_string(), 2), ("b.rs".to_string(), 1)]), &listed).is_empty());
+    assert!(ratchet_problems(&BTreeMap::from([("a.rs".to_string(), 2), ("b.rs".to_string(), 1)]), &listed).is_empty());
 }
 
 /// The ratchet of the tag texts (`structure_text.txt`, plan 2.2 decision 6): the text of a
@@ -998,7 +1009,7 @@ fn tag_texts_are_set_through_setters_and_the_rest_is_on_the_list() {
         .map(|p| (display(&p), tag_text_writes(&std::fs::read_to_string(&p).unwrap())))
         .filter(|(_, n)| *n > 0)
         .collect();
-    let problems = legacy_write_problems(&found, &listed_writes(TAG_TEXT_WRITES, "structure_text.txt"));
+    let problems = ratchet_problems(&found, &listed_writes(TAG_TEXT_WRITES, "structure_text.txt"));
     assert!(problems.is_empty(), "tag text guard (openecraft/src/conventions/structure_text.txt): set a symbol's tag with `set_tag`, other holders count down as they get setters:\n{}", problems.join("\n"));
 }
 
@@ -1022,7 +1033,7 @@ fn cable_texts_are_set_through_setters_and_the_rest_is_on_the_list() {
         .map(|p| (display(&p), field_text_writes(&std::fs::read_to_string(&p).unwrap(), ".cable", true)))
         .filter(|(_, n)| *n > 0)
         .collect();
-    let problems = legacy_write_problems(&found, &listed_writes(CABLE_TEXT_WRITES, "cable_text.txt"));
+    let problems = ratchet_problems(&found, &listed_writes(CABLE_TEXT_WRITES, "cable_text.txt"));
     assert!(problems.is_empty(), "cable text guard (openecraft/src/conventions/cable_text.txt): set the cable of a wire, connection or cable definition with `set_cable`, other holders count down as they get setters:\n{}", problems.join("\n"));
 }
 
@@ -1050,7 +1061,7 @@ fn layout_device_texts_are_set_through_setters_and_the_rest_is_on_the_list() {
         })
         .filter(|(_, n)| *n > 0)
         .collect();
-    let problems = legacy_write_problems(&found, &listed_writes(LAYOUT_TEXT_WRITES, "layout_text.txt"));
+    let problems = ratchet_problems(&found, &listed_writes(LAYOUT_TEXT_WRITES, "layout_text.txt"));
     assert!(problems.is_empty(), "layout text guard (openecraft/src/conventions/layout_text.txt): set the device and owner of an enclosure or panel item with `set_device_tag` / `set_owner_device`:\n{}", problems.join("\n"));
 }
 
@@ -1098,7 +1109,7 @@ fn harness_device_texts_are_set_through_setters_and_the_rest_is_on_the_list() {
         })
         .filter(|(_, n)| *n > 0)
         .collect();
-    let problems = legacy_write_problems(&found, &listed_writes(HARNESS_TEXT_WRITES, "harness_text.txt"));
+    let problems = ratchet_problems(&found, &listed_writes(HARNESS_TEXT_WRITES, "harness_text.txt"));
     assert!(problems.is_empty(), "harness text guard (openecraft/src/conventions/harness_text.txt): set the device of a harness end or a cable accessory with `End::set_device` / `Accessory::set_at`:\n{}", problems.join("\n"));
 }
 
