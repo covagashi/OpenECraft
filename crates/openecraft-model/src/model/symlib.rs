@@ -1,7 +1,7 @@
 //! Data of `crate::symlib` that the project file holds (see `docs/architecture.md`).
 
 use crate::geom::P;
-use crate::symbols::{Func, Prim, SymbolDomain, PortKind};
+use crate::symbols::{Func, LabelSide, Prim, SymbolDomain, PortKind};
 use openecraft_parts::Shared;
 use serde::{Deserialize, Serialize};
 use std::ops::{Deref, DerefMut};
@@ -81,6 +81,10 @@ pub struct UserSymbol {
     /// Absent entries accept every direction; saved wire endpoints always attach.
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub pin_directions: BTreeMap<usize, u8>,
+    /// Side the automatic placement tries first for a connection point designation,
+    /// by zero-based pin index, in the symbol's own orientation; absent: the usual order.
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub pin_label_sides: BTreeMap<usize, LabelSide>,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub directed_junction: bool,
     /// Pins that are connected inside the symbol (terminals).

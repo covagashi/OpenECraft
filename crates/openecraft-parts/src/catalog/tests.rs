@@ -245,3 +245,44 @@ fn connectors_have_a_pin_layout_for_every_pin() {
         assert_eq!(cable.tech_value("Cores").map(|c| c.split(' ').count()), Some(n));
     }
 }
+
+#[test]
+fn the_generic_luminaires_have_a_light_distribution_with_their_flux() {
+    let parts = default_catalog();
+    for (number, flux, upwards) in [("GEN.LAMP-CEILING-LED", 2000.0, false), ("GEN.LAMP-DOWNLIGHT-LED", 600.0, false), ("GEN.LAMP-WALL-LED", 900.0, true)] {
+        let p = parts.iter().find(|p| p.number == number).unwrap();
+        let light = p.photometry.as_ref().unwrap_or_else(|| panic!("{number} has no light distribution"));
+        assert!((light.flux() - flux).abs() < 0.01 * flux, "{number}: {} lm", light.flux());
+        assert_eq!(p.tech_value("Luminous flux"), Some(format!("{flux:.0} lm").as_str()), "{number}");
+        assert_eq!(light.flux_between(90.0, 180.0) > 0.0, upwards, "{number}");
+        assert!(light.power > 0.0 && !light.name.is_empty() && light.luminous.c0 > 0.0, "{number}");
+    }
+}
+
+/// The Swiss socket outlets of SN 441011: types 13 and 23 single-phase at 250 V, types 15
+/// and 25 three-phase at 400 V, 10 A and 16 A, on the generic socket outlet function.
+#[test]
+fn swiss_socket_outlets_have_their_ratings() {
+    let parts = default_catalog();
+    let get = |n: &str| parts.iter().find(|p| p.number == n).unwrap_or_else(|| panic!("{n}"));
+    for (n, pins, voltage, current) in [
+        ("GEN.SOCKET-T13-UP", "L N PE", "250 V AC", "10 A"),
+        ("GEN.SOCKET-T13-3X-UP", "L N PE", "250 V AC", "10 A"),
+        ("GEN.SOCKET-T23-UP", "L N PE", "250 V AC", "16 A"),
+        ("GEN.SOCKET-T15-5P-UP", "L1 L2 L3 N PE", "400 V AC", "10 A"),
+        ("GEN.SOCKET-T25-5P-UP", "L1 L2 L3 N PE", "400 V AC", "16 A"),
+        ("GEN.SOCKET-DIN-T13", "L N PE", "250 V AC", "10 A"),
+        ("GEN.SOCKET-DIN-T23", "L N PE", "250 V AC", "16 A"),
+    ] {
+        let p = get(n);
+        assert_eq!(p.functions.len(), 1, "{n}");
+        assert_eq!((p.functions[0].kind, p.functions[0].pins.as_str()), (FnKind::SocketOutlet, pins), "{n}");
+        assert_eq!((p.voltage.as_str(), p.current.as_str()), (voltage, current), "{n}");
+        assert_eq!(p.data_value("Standard").as_deref(), Some("SN 441011"), "{n}");
+        assert!(p.description.contains("SN 441011") && p.subgroup == "Socket outlet", "{n}");
+    }
+    // Found by the names people search for.
+    let found = |q: &str| parts.iter().filter(|p| p.description.contains(q)).count();
+    assert_eq!(found("type 13 (T13)"), 3);
+    assert_eq!(found("type 25 (T25)"), 1);
+}

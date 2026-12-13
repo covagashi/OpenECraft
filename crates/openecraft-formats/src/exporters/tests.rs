@@ -83,6 +83,8 @@ fn the_whole_list_keeps_the_order_of_file_export() {
     assert_eq!(names.len(), openecraft_core::exporters::builtin().len() + PLACES.len());
     assert_eq!(&names[..5], ["svg", "html", "pdf", "dxf", "dwg"]);
     assert_eq!(at("harness_jt"), at("harness_gltf") + 1);
+    assert_eq!(at("lighting_report_pdf"), at("lighting_report") + 1);
+    assert_eq!((at("lighting_stf"), at("lighting_ifc")), (at("lighting_report") + 2, at("lighting_report") + 3));
     assert_eq!(at("harness_solidcraft"), at("harness_jt") + 1);
     assert_eq!(&names[at("marking_xlsx") + 1..at("marking_xlsx") + 7], ["gltf", "step", "iges", "ifc", "jt", "parasolid"]);
     assert_eq!(&names[at("parasolid") + 1..at("parasolid") + 3], ["solidcraft", "kicad_netlist"]);
@@ -123,4 +125,54 @@ fn the_exports_explode_symbols_on_request() {
         assert!(dxf(serde_json::json!({ "sheets": sheets })).contains("\nINSERT\n"));
         assert!(!dxf(serde_json::json!({ "sheets": sheets, "explode": true })).contains("\nINSERT\n"));
     }
+}
+
+/// A project with two rooms that have a ceiling light each; +R1 is an office.
+fn lit_rooms() -> Project {
+    let mut prj = Project::default();
+    prj.info.name = "Lit rooms".into();
+    for (name, x) in [("+R1", 0.0), ("+R2", 6000.0)] {
+        let mut room = openecraft_core::panel::new_room(&mut prj, name, 4000.0, 3000.0, 2800.0);
+        room.site = Some(openecraft_core::model::panel::SitePlace { x, z: 0.0, angle: 0.0 });
+        prj.layout.enclosures.push(room);
+        let ri = prj.layout.enclosures.len() - 1;
+        let q = openecraft_core::panel::site_poses(&prj)[ri].apply([2000.0, 0.0, 1500.0]);
+        openecraft_core::installation::place(&mut prj, ri, "GEN.LAMP-CEILING-LED", [q[0], q[2]]).unwrap();
+    }
+    prj.layout.enclosures[0].lighting.usage = "office".into();
+    prj
+}
+
+#[test]
+fn the_lighting_report_is_a_pdf_with_a_page_per_room() {
+    let prj = lit_rooms();
+    let an = Analysis::build(&prj);
+    let e = builtin().into_iter().find(|e| e.name == "lighting_report_pdf").unwrap();
+    let pdf = |a: Value| openecraft_i18n::with_lang(openecraft_i18n::Lang::En, || (e.run)(&prj, &an, &Args(&args(a))).map(|x| String::from_utf8_lossy(&x.content.into_bytes()).into_owned()));
+    let all = pdf(json!({})).unwrap();
+    assert!(all.starts_with("%PDF-1.4"));
+    assert_eq!(all.matches("/Type /Page ").count(), 2);
+    assert!(all.contains("/MediaBox [0 0 595.28 841.89]") && all.contains("/Title (Lit rooms)"));
+    assert!(all.contains("/Title (Lighting of +R1)") && all.contains("/Title (Lighting of +R2)"));
+    let one = pdf(json!({ "room": "+R1" })).unwrap();
+    assert_eq!(one.matches("/Type /Page ").count(), 1);
+    assert!(one.contains("(Average illuminance) Tj") && one.contains("(GEN.LAMP-CEILING-LED) Tj"));
+    assert!(pdf(json!({ "room": "+R9" })).unwrap_err().contains("+R9"));
+    // A project without lighting: one page that says so.
+    let bare = Project::default();
+    let none = (e.run)(&bare, &Analysis::build(&bare), &Args(&Map::new())).unwrap();
+    assert_eq!(String::from_utf8_lossy(&none.content.into_bytes()).matches("/Type /Page ").count(), 1);
+}
+
+#[test]
+fn rooms_and_luminaires_are_handed_over_as_ifc() {
+    let prj = (openecraft_core::sample::EXAMPLES.iter().find(|e| e.key == "office_lighting").unwrap().build)();
+    let an = Analysis::build(&prj);
+    let e = builtin().into_iter().find(|e| e.name == "lighting_ifc").unwrap();
+    assert_eq!(e.extension, "ifc");
+    let run = |a: serde_json::Value| String::from_utf8((e.run)(&prj, &an, &Args(a.as_object().unwrap())).unwrap().content.into_bytes()).unwrap();
+    let ifc = run(serde_json::json!({}));
+    assert!(ifc.contains("FILE_NAME('rooms.ifc',") && ifc.contains("FILE_SCHEMA(('IFC2X3'));"));
+    assert_eq!([ifc.matches("=IFCSPACE(").count(), ifc.matches("=IFCFLOWTERMINAL(").count(), ifc.matches("=IFCLIGHTFIXTURETYPE(").count()], [3, 20, 2]);
+    assert!(run(serde_json::json!({ "file": "office.ifc" })).contains("FILE_NAME('office.ifc',"));
 }

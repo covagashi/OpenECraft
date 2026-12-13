@@ -290,3 +290,42 @@ fn the_mounting_rail_joins_only_strips_of_one_cabinet() {
     };
     assert_ne!(pe("-X1"), pe("-X3"), "no board");
 }
+
+/// The square terminals of the Swiss set carry their conductor, lie on the mounting rail
+/// and connect what is wired to both sides, as the IEC terminals do.
+#[test]
+fn terminal_diagram_treats_swiss_terminals_like_iec_ones() {
+    use openecraft_core::testkit::Kit;
+    let mut k = Kit::new();
+    k.sym("ch_term_n", 100.0, 100.0, "=B+L-XN", "N1");
+    k.sym("ch_term_pe", 100.0, 150.0, "=B+L-XPE", "PE1");
+    k.sym("term_pe", 200.0, 150.0, "=B+L-X1", "PE");
+    for strip in ["=B+L-XPE", "=B+L-X1"] {
+        k.prj.strips.entry(strip.into()).or_default().pe_rail = true;
+    }
+    k.sym("ch_term", 300.0, 100.0, "-X2", "1");
+    for (tag, x, y) in [("-E1", 300.0, 140.0), ("-E2", 300.0, 40.0)] {
+        k.sym("lamp", x, y, tag, "");
+    }
+    let at = |prj: &Project, tag: &str, i: usize| {
+        let s = prj.pages[0].symbols.iter().find(|s| s.tag == tag).unwrap();
+        prj.symbol(&s.sym).unwrap().pin_world(i, s.pos, s.rot, s.mirror)
+    };
+    for (a, b) in [(at(&k.prj, "-X2", 1), at(&k.prj, "-E1", 0)), (at(&k.prj, "-X2", 0), at(&k.prj, "-E2", 1))] {
+        let id = k.prj.new_id();
+        k.prj.pages[0].wires.push(Wire { id, a, b, ..Default::default() });
+    }
+    let an = crate::checked_analysis(&k.prj);
+    let t = &an.report(&k.prj, ReportKind::TerminalDiagram).unwrap();
+    let cell = |strip: &str, terminal: &str, col: usize| t.rows.iter().find(|r| r[0] == strip && r[1] == terminal).map(|r| r[col].clone()).unwrap_or_else(|| panic!("{strip}:{terminal} {:?}", t.rows));
+    assert_eq!(cell("=B+L-XN", "N1", 10), "N");
+    assert_eq!(cell("=B+L-XPE", "PE1", 10), "PE");
+    assert_eq!(cell("=B+L-XPE", "PE1", 9), "rail");
+    let pe = |strip: &str, label: &str| {
+        let s = k.prj.pages[0].symbols.iter().find(|s| s.tag == strip && s.label == label).unwrap();
+        an.netlist.pin_net.get(&(s.id, 0)).copied()
+    };
+    assert!(pe("=B+L-XPE", "PE1").is_some());
+    assert_eq!(pe("=B+L-XPE", "PE1"), pe("=B+L-X1", "PE"));
+    assert!(cell("-X2", "1", 12).starts_with("-E1") && cell("-X2", "1", 11).starts_with("-E2"), "{:?}", rows(t, "-X2"));
+}

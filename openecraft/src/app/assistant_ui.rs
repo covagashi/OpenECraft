@@ -3,7 +3,7 @@ use crate::assistant::{refuse, External, DEFAULT_PORT};
 use egui::RichText;
 use openecraft_assistant::agent::{self, Allow, Mode};
 use openecraft_assistant::chat::{Block, Role};
-use openecraft_assistant::host::{editor_effect, editor_offer, EditorHost, Host, Workspace};
+use openecraft_assistant::host::{approval_names, editor_effect, editor_offer, EditorHost, Host, Workspace};
 use openecraft_assistant::provider::Kind;
 use openecraft_assistant::{context, mcp, program};
 use openecraft_api::{Command, Effect, Plugins};
@@ -12,13 +12,14 @@ use openecraft_shell::dock::{Pane, ToolPane};
 use openecraft_core::model::Project;
 use openecraft_ui::icons::{self, Icon};
 use crate::session::Session;
-use serde_json::{Map, Value};
+use serde_json::{json, Map, Value};
 pub(crate) use openecraft_panes::app::assistant_ui::*;
 
 /// The open project for the tools of the assistant and of agents: a tool that reads writes
 /// nothing, one that changes the project is one undo step named after it and made by an agent
-/// (`Origin::Mcp`), one that fails changes nothing.
-pub(super) struct Tools<'a>(pub &'a mut Session);
+/// (`Origin::Mcp`), one that fails changes nothing. The flag: the user is in the middle of an edit
+/// (a drag, a field typed in), which `undo` and `redo` of an agent must not throw away.
+pub(super) struct Tools<'a>(pub &'a mut Session, pub bool);
 
 impl Workspace for Tools<'_> {
     fn project(&self) -> &Project {
@@ -33,6 +34,10 @@ impl Workspace for Tools<'_> {
         self.0.run_command(plugins, command, openecraft_core::engine::Origin::Mcp, args)
     }
 
+    fn run_batch(&mut self, plugins: &Plugins, batch: &openecraft_api::Batch) -> Result<Vec<Value>, String> {
+        self.0.run_batch(plugins, batch, openecraft_core::engine::Origin::Mcp)
+    }
+
     fn change(&mut self, name: &str, f: &mut dyn FnMut(&mut Project) -> Result<Value, String>) -> Result<Value, String> {
         let mut value = Value::Null;
         super::edit_copy_as(self.0, openecraft_core::engine::Origin::Mcp, name, |prj| {
@@ -41,6 +46,82 @@ impl Workspace for Tools<'_> {
         })?;
         Ok(value)
     }
+
+    fn undo(&mut self) -> Result<Value, String> {
+        self.settle()?;
+        let next = self.0.history.next_undo().map(|t| (t.origin, t.command.clone()));
+        let can = agents_step(next, "take back")?;
+        let refused = self.0.refused.len();
+        if can {
+            self.0.undo();
+        }
+        self.moved("undone", can, refused)
+    }
+
+    fn redo(&mut self) -> Result<Value, String> {
+        self.settle()?;
+        let next = self.0.history.next_redo().map(|t| (t.origin, t.command.clone()));
+        let can = agents_step(next, "bring again")?;
+        let refused = self.0.refused.len();
+        if can {
+            self.0.redo();
+        }
+        self.moved("redone", can, refused)
+    }
+
+    fn editing(&self) -> bool {
+        self.1
+    }
+
+    fn about(&self) -> Map<String, Value> {
+        let s = &self.0;
+        [("file", json!(s.file_name)), ("unsaved", json!(s.dirty())), ("can_undo", json!(s.can_undo())), ("can_redo", json!(s.history.can_redo()))].into_iter().map(|(k, v)| (k.to_string(), v)).collect()
+    }
+}
+
+/// Whether there is a step for `undo` or `redo` of an agent: only one an agent made (`Origin::Mcp`); a step of
+/// the user is the user's to take back.
+fn agents_step(next: Option<(openecraft_core::engine::Origin, String)>, verb: &str) -> Result<bool, String> {
+    match next {
+        None => Ok(false),
+        Some((openecraft_core::engine::Origin::Mcp, _)) => Ok(true),
+        Some((_, command)) => {
+            let what = if command.is_empty() { "an edit".to_string() } else { command };
+            Err(format!("The next step to {verb} was made by the user in the editor ({what}): an agent takes back and brings again only its own steps"))
+        }
+    }
+}
+
+impl Tools<'_> {
+    /// Before `undo` or `redo`: no edit of the user still open; a finished one becomes its own step first.
+    fn settle(&mut self) -> Result<(), String> {
+        if self.1 || self.0.has_open_ops() {
+            return Err("The user is editing the project in the editor right now: try undo or redo again once the edit is done".into());
+        }
+        self.0.commit(true);
+        Ok(())
+    }
+
+    /// The answer of `undo` or `redo`: whether there was a step (`done`), or why the history refused it.
+    fn moved(&mut self, done: &str, can: bool, refused: usize) -> Result<Value, String> {
+        if self.0.refused.len() > refused {
+            // The refusal stays in the session too, which shows it as for the editor's own undo.
+            return Err(self.0.refused[refused..].join("\n"));
+        }
+        Ok(json!({ done: can, "can_undo": self.0.can_undo(), "can_redo": self.0.history.can_redo() }))
+    }
+}
+
+/// The chat field of the assistant: typing there is no edit of the project (`viewport_busy`).
+pub(super) fn chat_input() -> egui::Id {
+    egui::Id::unique("assistant_input")
+}
+
+/// What the tools of a host did: changed the project, moved in its undo history.
+#[derive(Clone, Copy)]
+struct Changed {
+    project: bool,
+    undone: bool,
 }
 
 impl App {
@@ -51,11 +132,12 @@ impl App {
         self.assistant.follow_project(ctx, &key);
         self.assistant.poll();
         self.assistant.follow_endpoint(ctx);
-        let selection: Vec<u64> = self.editor.selection.iter().copied().collect();
-        let (a, page) = (&mut self.assistant, self.session.page);
+        let (page, selection) = self.agent_view();
+        let busy = self.input_busy(ctx);
+        let a = &mut self.assistant;
         let (changed, show) = {
-            let mut work = Tools(&mut self.session);
-            let mut host = EditorHost::new(&self.plugins, &mut work, page, selection.clone());
+            let mut work = Tools(&mut self.session, busy);
+            let mut host = EditorHost::new(&self.plugins, &mut work, page, selection);
             let offer = editor_offer();
             a.agent.advance(&mut host, &offer, &a.settings.approvals);
             if a.agent.busy() && !a.agent.streaming() && a.agent.waiting().is_none() {
@@ -82,22 +164,30 @@ impl App {
                     }
                 }
             }
-            (host.project.changed, host.show.take())
+            (Changed { project: host.project.changed, undone: host.project.undone }, host.show.take())
         };
+        // What the tools showed is applied after this frame: the next calls see it already.
+        let shown = show.clone();
         self.assistant_changed(ctx, changed, show);
+        let mut view = shown.unwrap_or_else(|| self.agent_view());
         let busy = self.assistant.agent.busy();
         if !busy && self.assistant.running {
             self.assistant.running = false;
             self.session.commit(true);
             self.assistant.keep_chat();
         }
-        self.endpoint_frame(ctx, &selection);
-        self.program_frame(ctx, &selection);
+        self.endpoint_frame(ctx, &mut view);
+        self.program_frame(ctx, &mut view);
     }
 
     /// The tools changed the project or want to show something.
-    fn assistant_changed(&mut self, ctx: &egui::Context, changed: bool, show: Option<(usize, Vec<u64>)>) {
-        if changed {
+    fn assistant_changed(&mut self, ctx: &egui::Context, changed: Changed, show: Option<(usize, Vec<u64>)>) {
+        if changed.undone {
+            // As the undo of the editor: no gesture goes on over steps taken back, no pane reads the analysis before.
+            self.editor.cancel();
+            self.session.refresh_analysis(&self.plugins);
+        }
+        if changed.project {
             self.session.commit(true);
             self.find_ui.clear_results();
             self.unplaced_cache = Default::default();
@@ -110,13 +200,14 @@ impl App {
 
     /// The messages of agents through the endpoint: changes wait for the user unless
     /// they are allowed.
-    fn endpoint_frame(&mut self, ctx: &egui::Context, selection: &[u64]) {
+    fn endpoint_frame(&mut self, ctx: &egui::Context, view: &mut (usize, Vec<u64>)) {
         let incoming = self.assistant.endpoint.as_ref().map(|e| e.poll()).unwrap_or_default();
         for inc in incoming {
             let asks = mcp::called(&inc.message).and_then(|(tool, args)| {
                 let effect = self.tool_effect(&tool, &args);
                 let a = &self.assistant;
-                let allowed = effect == Effect::Read || a.settings.endpoint_trusted || a.settings.approvals.everything || a.settings.approvals.always.contains(&tool) || a.external_allowed.contains(&tool);
+                let approvals = &a.settings.approvals;
+                let allowed = effect == Effect::Read || a.settings.endpoint_trusted || approvals.everything || self.approval_names(&tool, &args).iter().all(|n| approvals.always.contains(n) || a.external_allowed.contains(n));
                 (!allowed).then_some((tool, args))
             });
             match asks {
@@ -125,8 +216,22 @@ impl App {
                     self.show_pane(Pane::Tool(ToolPane::Assistant));
                     self.notify(ctx, tr("An AI agent asks to change the project: see the AI assistant."));
                 }
-                None => self.answer_external(ctx, inc, selection),
+                None => self.answer_external(ctx, inc, view),
             }
+        }
+    }
+
+    /// What an approval of a call covers: the tool, or the commands of a batch that change the project.
+    fn approval_names(&self, tool: &str, args: &Map<String, Value>) -> Vec<String> {
+        approval_names(tool, args, |n, a| editor_effect(&self.plugins, n, a))
+    }
+
+    /// The title of a change waiting for the user: the tool, with the commands of a batch that change the project.
+    fn change_title(&self, tool: &str, args: &Map<String, Value>) -> String {
+        let title = openecraft_api::title(tool);
+        match self.approval_names(tool, args) {
+            names if names.len() == 1 && names[0] == tool => title,
+            names => format!("{title} ({})", names.iter().map(|n| openecraft_api::title(n)).collect::<Vec<_>>().join(", ")),
         }
     }
 
@@ -137,7 +242,7 @@ impl App {
 
     /// The calls of the agent program running a request: changes as those of the
     /// assistant (never in Ask mode, otherwise once allowed).
-    fn program_frame(&mut self, ctx: &egui::Context, selection: &[u64]) {
+    fn program_frame(&mut self, ctx: &egui::Context, view: &mut (usize, Vec<u64>)) {
         let incoming = self.assistant.program_endpoint.as_ref().map(|e| e.poll()).unwrap_or_default();
         for inc in incoming {
             let change = mcp::called(&inc.message).and_then(|(tool, args)| {
@@ -146,26 +251,64 @@ impl App {
             let a = &self.assistant;
             match change {
                 Some(_) if a.agent.mode == Mode::Ask => {
-                    refuse(inc, "This tool changes the project, which the assistant may not do in Ask mode; the user can switch to Agent mode.");
+                    refuse(inc, openecraft_api::ErrorKind::Refused, "This tool changes the project, which the assistant may not do in Ask mode; the user can switch to Agent mode.");
                 }
-                Some((tool, args)) if !(a.settings.approvals.everything || a.settings.approvals.always.contains(&tool) || a.agent.allowed(&tool)) => {
+                Some((tool, args)) if !(a.settings.approvals.everything || self.approval_names(&tool, &args).iter().all(|n| a.settings.approvals.always.contains(n) || a.agent.allowed(n))) => {
                     self.assistant.program_waiting.push_back(External { incoming: inc, tool, args });
                 }
-                _ => self.answer_external(ctx, inc, selection),
+                _ => self.answer_external(ctx, inc, view),
             }
         }
     }
 
-    fn answer_external(&mut self, ctx: &egui::Context, inc: openecraft_assistant::endpoint::Incoming, selection: &[u64]) {
+    /// Answers the call of an agent on the page and selection of `view`, which follows what the call showed.
+    fn answer_external(&mut self, ctx: &egui::Context, inc: openecraft_assistant::endpoint::Incoming, view: &mut (usize, Vec<u64>)) {
+        let busy = self.input_busy(ctx);
+        let page_id = self.session.prj.pages.get(view.0).map(|p| p.id);
         let (reply, changed, show) = {
-            let page = self.session.page;
-            let mut work = Tools(&mut self.session);
-            let mut host = EditorHost::new(&self.plugins, &mut work, page, selection.to_vec());
+            let mut work = Tools(&mut self.session, busy);
+            let mut host = EditorHost::new(&self.plugins, &mut work, view.0, view.1.clone());
             let reply = mcp::handle(&mut host, &editor_offer(), &inc.message);
-            (reply, host.project.changed, host.show.take())
+            (reply, Changed { project: host.project.changed, undone: host.project.undone }, host.show.take())
         };
         inc.answer(reply);
+        let shown = show.clone();
         self.assistant_changed(ctx, changed, show);
+        self.follow_view(view, page_id, changed, shown);
+    }
+
+    /// The page and the selection of agents after a call on `view`, whose page had the id
+    /// `page_id`: what the call showed or, after a change or a step taken back, that page where
+    /// it is now (also one a call of this frame opened, not shown yet) with the items still on
+    /// it; the page of the panes once it is gone.
+    fn follow_view(&self, view: &mut (usize, Vec<u64>), page_id: Option<u64>, changed: Changed, shown: Option<(usize, Vec<u64>)>) {
+        match shown {
+            Some(shown) => *view = shown,
+            None if changed.project || changed.undone => {
+                let prj = &self.session.prj;
+                *view = match page_id.and_then(|id| prj.pages.iter().position(|p| p.id == id)) {
+                    Some(page) => {
+                        let on = openecraft_core::ops::all_ids(&prj.pages[page]);
+                        (page, view.1.iter().copied().filter(|id| on.contains(id)).collect())
+                    }
+                    None => self.agent_view(),
+                };
+            }
+            None => {}
+        }
+    }
+
+    /// The page and the selection the tools of agents work on: those of the page pane worked
+    /// in or, when it is frozen, those of the page pane that took its last jump (where
+    /// open_page and show_items opened a page); only items still on the page.
+    pub(super) fn agent_view(&self) -> (usize, Vec<u64>) {
+        let jumped = self.stepped_view().filter(|_| self.page_frozen()).and_then(|n| self.views.slots.iter().find(|s| s.view == n));
+        let (page, selection) = jumped
+            .and_then(|s| self.session.prj.pages.iter().position(|p| p.id == s.page).map(|i| (i, &s.editor.selection)))
+            .unwrap_or((self.session.page, &self.editor.selection));
+        let page = page.min(self.session.prj.pages.len().saturating_sub(1));
+        let on = self.session.prj.pages.get(page).map(openecraft_core::ops::all_ids).unwrap_or_default();
+        (page, selection.iter().copied().filter(|id| on.contains(id)).collect())
     }
 
     /// Sends the request typed (or `text`); `/name` runs a prompt of the plugins.
@@ -315,13 +458,14 @@ impl App {
             self.restore_checkpoint(at);
         }
         if let Some(allow) = decision {
-            let selection: Vec<u64> = self.editor.selection.iter().copied().collect();
-            let (a, page) = (&mut self.assistant, self.session.page);
+            let (page, selection) = self.agent_view();
+            let busy = self.input_busy(ui.ctx());
+            let a = &mut self.assistant;
             let (changed, show) = {
-                let mut work = Tools(&mut self.session);
+                let mut work = Tools(&mut self.session, busy);
                 let mut host = EditorHost::new(&self.plugins, &mut work, page, selection);
                 a.agent.decide(allow, &mut host, &editor_offer(), &mut a.settings.approvals);
-                (host.project.changed, host.show.take())
+                (Changed { project: host.project.changed, undone: host.project.undone }, host.show.take())
             };
             self.assistant_changed(&ui.ctx().clone(), changed, show);
         }
@@ -490,61 +634,64 @@ impl App {
     /// The change waiting for the user's approval.
     fn approval_card(&self, ui: &mut egui::Ui) -> Option<Allow> {
         let call = self.assistant.agent.waiting()?;
-        change_card(ui, &tr_fmt!("The assistant wants to change the project: {}", openecraft_api::title(&call.tool)), &call.args, tr("Allow in this chat"))
+        change_card(ui, &tr_fmt!("The assistant wants to change the project: {}", self.change_title(&call.tool, &call.args)), &call.args, tr("Allow in this chat"))
     }
 
     /// The first change of the agent program of a subscription waiting for the user.
     fn program_card(&self, ui: &mut egui::Ui) -> Option<Allow> {
         let e = self.assistant.program_waiting.front()?;
-        change_card(ui, &tr_fmt!("The assistant wants to change the project: {}", openecraft_api::title(&e.tool)), &e.args, tr("Allow in this chat"))
+        change_card(ui, &tr_fmt!("The assistant wants to change the project: {}", self.change_title(&e.tool, &e.args)), &e.args, tr("Allow in this chat"))
     }
 
     /// The first change of an agent through the endpoint waiting for the user.
     fn external_card(&self, ui: &mut egui::Ui) -> Option<Allow> {
         let e = self.assistant.external.front()?;
-        change_card(ui, &tr_fmt!("An AI agent connected over MCP wants to change the project: {}", openecraft_api::title(&e.tool)), &e.args, tr("Allow until the editor closes"))
+        change_card(ui, &tr_fmt!("An AI agent connected over MCP wants to change the project: {}", self.change_title(&e.tool, &e.args)), &e.args, tr("Allow until the editor closes"))
     }
 
     fn decide_program(&mut self, ctx: &egui::Context, allow: Allow) {
         let Some(e) = self.assistant.program_waiting.pop_front() else { return };
         match allow {
             Allow::Skip => {
-                refuse(e.incoming, "The user did not allow this call.");
+                refuse(e.incoming, openecraft_api::ErrorKind::Refused, "The user did not allow this call.");
                 return;
             }
-            Allow::Chat => self.assistant.agent.allow(&e.tool),
+            Allow::Chat => self.approval_names(&e.tool, &e.args).iter().for_each(|n| self.assistant.agent.allow(n)),
             Allow::Always => {
-                self.assistant.settings.approvals.always.insert(e.tool.clone());
+                let names = self.approval_names(&e.tool, &e.args);
+                self.assistant.settings.approvals.always.extend(names);
             }
             Allow::Once => {}
         }
-        let selection: Vec<u64> = self.editor.selection.iter().copied().collect();
-        self.answer_external(ctx, e.incoming, &selection);
+        let mut view = self.agent_view();
+        self.answer_external(ctx, e.incoming, &mut view);
     }
 
     fn decide_external(&mut self, ctx: &egui::Context, allow: Allow) {
         let Some(e) = self.assistant.external.pop_front() else { return };
         match allow {
             Allow::Skip => {
-                refuse(e.incoming, "The user of the editor did not allow this call.");
+                refuse(e.incoming, openecraft_api::ErrorKind::Refused, "The user of the editor did not allow this call.");
                 return;
             }
             Allow::Chat => {
-                self.assistant.external_allowed.insert(e.tool.clone());
+                let names = self.approval_names(&e.tool, &e.args);
+                self.assistant.external_allowed.extend(names);
             }
             Allow::Always => {
-                self.assistant.settings.approvals.always.insert(e.tool.clone());
+                let names = self.approval_names(&e.tool, &e.args);
+                self.assistant.settings.approvals.always.extend(names);
             }
             Allow::Once => {}
         }
-        let selection: Vec<u64> = self.editor.selection.iter().copied().collect();
-        self.answer_external(ctx, e.incoming, &selection);
+        let mut view = self.agent_view();
+        self.answer_external(ctx, e.incoming, &mut view);
     }
 
     fn assistant_input(&mut self, ui: &mut egui::Ui) {
         self.context_chips(ui);
         let busy = self.assistant.agent.busy();
-        let id = egui::Id::unique("assistant_input");
+        let id = chat_input();
         let enter = ui.input(|i| i.key_pressed(egui::Key::Enter) && !i.modifiers.shift);
         let r = ui.add(
             egui::TextEdit::multiline(&mut self.assistant.input)

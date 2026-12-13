@@ -1,5 +1,5 @@
 //! The built-in exports as registry entries ([`Exporter`]): drawings of the pages
-//! (SVG, HTML, DXF), production and PLC lists, marking and the translation dictionary.
+//! (SVG, HTML, DXF), production and PLC lists, the lighting report, marking and the translation dictionary.
 //! PDF, DWG, the exchange files (AutomationML, KBL, the harness interface, the wire
 //! processing machines, KiCad, FreeCAD) and the panel layout and the harnesses in 3D
 //! (glTF, STEP, IGES, IFC, JT, Parasolid XT, SolidCraft) are entries of the format crates,
@@ -11,6 +11,7 @@ use crate::ext::{Export, Exported, Exporter, Registry};
 use crate::netlist::Netlist;
 use crate::model::Project;
 use crate::params::{optional, param, Args, Kind, Param};
+use crate::render::lighting_report;
 use crate::analysis::Analysis;
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 
@@ -19,9 +20,12 @@ pub const PAGE_OPT: Param = optional("page", Kind::Str, tr_const!("Page name as 
 pub const PAGES: Param = optional("pages", Kind::Str, tr_const!("Pages: names and ranges, e.g. 1-3, 5 (default: all pages)"));
 pub const OUTPUT: Param = optional("output", Kind::Str, tr_const!("Output mode: colour (default), grey or bw (black and white); the plot style table of the project applies"));
 const HARNESS: Param = param("harness", Kind::Str, tr_const!("Harness tag, e.g. -WH1"));
+const SYSTEM: Param = optional("system", Kind::Str, tr_const!("System whose IDs the file gets, e.g. erp (default: openecraft, the IDs of this project, to import the file again after it was edited elsewhere)"));
 pub const HARNESSES: Param = optional("harness", Kind::Str, tr_const!("Harness tag, e.g. -WH1 (default: all harnesses)"));
 const SCHEME: Param = optional("scheme", Kind::Str, tr_const!("Labeling scheme (default: the scheme selected in the project)"));
 const PLUGS: Param = optional("plug", Kind::Str, tr_const!("Plug tag, e.g. -X10 (default: all plugs)"));
+const HANDOVER_ROOM: Param = optional("room", Kind::Str, tr_const!("Room (location, e.g. +ROOM1); without: every room"));
+pub const ROOM: Param = optional("room", Kind::Str, tr_const!("Room (location, e.g. +ROOM1; default: all rooms with luminaires or a required illuminance)"));
 
 fn marking_scheme(prj: &Project, a: &Args) -> Result<crate::marking::Scheme, String> {
     let name = a.str("scheme").filter(|s| !s.trim().is_empty());
@@ -118,6 +122,14 @@ pub fn builtin() -> Vec<Exporter> {
         }
         Ok(crate::pinout::svg(prj, &an.netlist, &an.open, &plugs))
     }))
+    .exporter_with("lighting_report", tr_const!("Lighting report: a sheet per room with the map of its illuminance (SVG)"), "svg", false, vec![ROOM], text(|prj, _, a| {
+        let sheets = lighting_report::sheets_of(prj, a.str("room"))?;
+        let (w, h) = lighting_report::stacked(&sheets);
+        Ok(crate::svg::drawing_svg(w, h, |d| lighting_report::draw_stacked(d, prj, &sheets)))
+    }))
+    .exporter_with("lighting_stf", tr_const!("Rooms and luminaires for DIALux and Relux (STF)"), "stf", false, vec![HANDOVER_ROOM], text(|prj, _, a| {
+        crate::lighting::stf::of(prj, a.str("room"), &|ri| crate::render::installation_plan::room_description(prj, ri).unwrap_or_default().to_string())
+    }))
     .exporter_with("marking", tr_const!("Marking (CSV)"), "csv", false, vec![SCHEME], text(|prj, an, a| {
         let scheme = marking_scheme(prj, a)?;
         Ok(crate::marking::text(&crate::marking::markers(prj, &an.connections), &scheme))
@@ -126,6 +138,7 @@ pub fn builtin() -> Vec<Exporter> {
         let scheme = marking_scheme(prj, a)?;
         Ok(Export::Binary(crate::marking::xlsx(&crate::marking::markers(prj, &an.connections), &scheme)))
     })
+    .exporter_with("device_list", tr_const!("Device list (CSV): tag, ID, description, part"), "csv", false, vec![SYSTEM], text(|prj, _, a| Ok(crate::interchange::device_list_csv(prj, a.str("system").unwrap_or_default()))))
     .exporter_with("dictionary", tr_const!("Translation dictionary (CSV)"), "csv", false, vec![], text(|prj, _, _| Ok(crate::translation::to_csv(prj))));
     reg.exporters
 }

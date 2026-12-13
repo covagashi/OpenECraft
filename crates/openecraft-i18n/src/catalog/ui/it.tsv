@@ -65,6 +65,7 @@ Generate from function template	Genera dal modello di funzione
 Group by	Raggruppa per
 Hides this form and takes a screenshot of the window as it is now	Nasconde questo modulo e fa uno screenshot della finestra com'è ora
 Identifying letter of devices using this part (K, Q, S …)	Lettera identificativa dei dispositivi che usano questo articolo (K, Q, S …)
+Import LDT / IES…	Importa LDT / IES…
 Import STL / OBJ / STEP / IGES / IFC / JT…	Importa STL / OBJ / STEP / IGES / IFC / JT…
 Import SVG…	Importa SVG…
 Import its model…	Importa il suo modello…
@@ -75,6 +76,7 @@ Isometric view, everything shown	Vista isometrica, tutto visibile
 It connects only to the parts server you name, which receives your requests, your sign-in and the parts you save. Its operator has a privacy notice of their own.	Si collega solo al server articoli che Lei indica, il quale riceve le Sue richieste, il Suo accesso e gli articoli che Lei salva. Il suo gestore ha una propria informativa sulla privacy.
 It only works attached to one of the parts it fits; the project check reports it on a device without such a part	Funziona solo montato su uno degli articoli con cui è compatibile; la verifica del progetto lo segnala su un dispositivo senza tale articolo
 Largest conductor the clamp takes (0: not known)	Conduttore più grande accettato dal morsetto (0: sconosciuto)
+Light distribution (LDT, IES)	Distribuzione luminosa (LDT, IES)
 Links of the catalog {}	Link del catalogo {}
 Loaded the library {}	Libreria {} caricata
 Loaded {} parts (revision {})	{} articoli caricati (revisione {})
@@ -155,6 +157,7 @@ Technical details	Dettagli tecnici
 The 2D front view is used in the panel front view and on mounting layout pages, the 3D model in the 3D panel view. Both are fitted to the mounting data (width × height × depth).	La vista frontale 2D viene usata nella vista frontale del quadro e nelle pagine del layout di montaggio, il modello 3D nella vista 3D del quadro. Entrambi vengono adattati ai dati di montaggio (larghezza × altezza × profondità).
 The address of the server and your settings are kept in your user folder on this computer; the access token and your password are not stored.	L'indirizzo del server e le Sue impostazioni sono conservati nella Sua cartella utente su questo computer; il token di accesso e la Sua password non vengono memorizzati.
 The editor connects only to the servers you set up: parts servers, project servers, the EPLAN Data Portal and Autodesk Vault receive your requests, your sign-in and what you save to them. Their operators have privacy notices of their own.	L'editor si collega solo ai server che Lei configura: i server articoli, i server di progetto, l'EPLAN Data Portal e Autodesk Vault ricevono le Sue richieste, il Suo accesso e ciò che Lei vi salva. I rispettivi gestori hanno informative sulla privacy proprie.
+The file of the manufacturer with the light a luminaire sends in every direction; the lighting calculation uses it	Il file del produttore con la luce che un apparecchio emette in ogni direzione; il calcolo illuminotecnico lo utilizza
 The model ({} × {} × {}) differs from the mounting data ({} × {} × {}); it is stretched to the mounting data.	Il modello ({} × {} × {}) differisce dai dati di montaggio ({} × {} × {}); viene adattato ai dati di montaggio.
 The one exception is the preset parts server: the public parts server of the OpenECraft project, https://parts-server.openecraft.org, receives your requests and the IP address of your device when the program connects to it. Enter the address of another parts server to use that one instead.	L'unica eccezione è il server dei componenti preimpostato: il server dei componenti pubblico del progetto OpenECraft, https://parts-server.openecraft.org, riceve le tue richieste e l'indirizzo IP del tuo dispositivo quando il programma vi si connette. Inserisci l'indirizzo di un altro server dei componenti per usare quello.
 The parts manager sets no cookies. It keeps the address of the server and your settings in the storage of your browser; clearing the site data of the browser removes them. The access token and your password are not stored.	La gestione articoli non imposta cookie. Conserva l'indirizzo del server e le Sue impostazioni nella memoria del Suo browser; la cancellazione dei dati del sito nel browser li rimuove. Il token di accesso e la Sua password non vengono memorizzati.
@@ -202,6 +205,7 @@ no 2D model	nessun modello 2D
 no mounting data	nessun dato di montaggio
 no size given – the plate keeps 25 mm from the edges	nessuna dimensione indicata – la piastra resta a 25 mm dai bordi
 none – a box of the mounting dimensions is drawn	nessuno – viene disegnato un parallelepipedo con le dimensioni di montaggio
+none – a luminaire is calculated from its luminous flux, shining evenly downwards	nessuna – un apparecchio è calcolato dal suo flusso luminoso, con emissione uniforme verso il basso
 none – a plain rectangle is drawn	nessuno – viene disegnato un semplice rettangolo
 none – the enclosure has no mounting plate	nessuna – l'armadio non ha piastra di montaggio
 only needed for uploads	necessario solo per i caricamenti
@@ -215,6 +219,7 @@ up to {} mm²	fino a {} mm²
 {} changes of part {}	{} modifiche dell'articolo {}
 {} connection points	{} punti di connessione
 {} favorites	{} preferiti
+{} lm, up to {} cd, {} planes × {} angles	{} lm, fino a {} cd, {} piani × {} angoli
 {} mm above	{} mm sopra
 {} mm below	{} mm sotto
 {} mm in front	{} mm davanti
@@ -225,11 +230,11 @@ up to {} mm²	fino a {} mm²
 {} wires per connection point	{} conduttori per punto di connessione
 {} × {} mm, {} elements	{} × {} mm, {} elementi
 {} × {} mm, {} elements, from the EPLAN macro of the part	{} × {} mm, {} elementi, dalla macro EPLAN dell'articolo
-{} × {} × {} mm	{} × {} × {} mm
 {} × {} × {} mm, {} triangles	{} × {} × {} mm, {} triangoli
 {}, {} wires per connection point	{}, {} conduttori per punto di connessione
 {}: 2D front view with {} elements assigned to {}	{}: vista frontale 2D con {} elementi assegnata a {}
 {}: 3D model with {} triangles ({} × {} × {} mm) assigned to {}	{}: modello 3D con {} triangoli ({} × {} × {} mm) assegnato a {}
+{}: light distribution with {} lm assigned to {}	{}: distribuzione luminosa con {} lm assegnata a {}
 {}: mounting plate of {} × {} mm for {}	{}: piastra di montaggio di {} × {} mm per {}
 {}: the model ({} × {} × {} mm) does not fit into {} as its mounting plate	{}: il modello ({} × {} × {} mm) non entra in {} come sua piastra di montaggio
 ★ Favorites	★ Preferiti

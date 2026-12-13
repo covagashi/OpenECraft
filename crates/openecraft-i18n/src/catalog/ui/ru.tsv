@@ -65,6 +65,7 @@ Generate from function template	Создать из шаблона функци�
 Group by	Группировать по
 Hides this form and takes a screenshot of the window as it is now	Скрывает эту форму и делает снимок окна в его текущем виде
 Identifying letter of devices using this part (K, Q, S …)	Буквенный код устройств с этим изделием (K, Q, S …)
+Import LDT / IES…	Импорт LDT / IES…
 Import STL / OBJ / STEP / IGES / IFC / JT…	Импортировать STL / OBJ / STEP / IGES / IFC / JT…
 Import SVG…	Импортировать SVG…
 Import its model…	Импортировать её модель…
@@ -75,6 +76,7 @@ Isometric view, everything shown	Изометрический вид, всё в�
 It connects only to the parts server you name, which receives your requests, your sign-in and the parts you save. Its operator has a privacy notice of their own.	Подключение выполняется только к серверу изделий, который вы указываете; он получает ваши запросы, ваши данные для входа и изделия, которые вы сохраняете. У его оператора есть собственное уведомление о конфиденциальности.
 It only works attached to one of the parts it fits; the project check reports it on a device without such a part	Работает только на одном из изделий, к которым подходит; проверка проекта сообщает о нём в устройстве без такого изделия
 Largest conductor the clamp takes (0: not known)	Наибольший проводник, который принимает клемма (0: неизвестно)
+Light distribution (LDT, IES)	Светораспределение (LDT, IES)
 Links of the catalog {}	Ссылки каталога {}
 Loaded the library {}	Библиотека {} загружена
 Loaded {} parts (revision {})	Загружено изделий: {} (ревизия {})
@@ -155,6 +157,7 @@ Technical details	Технические данные
 The 2D front view is used in the panel front view and on mounting layout pages, the 3D model in the 3D panel view. Both are fitted to the mounting data (width × height × depth).	Вид спереди 2D используется в виде спереди шкафа и на листах монтажного плана, 3D-модель – в 3D-виде шкафа. Оба подгоняются под монтажные данные (ширина × высота × глубина).
 The address of the server and your settings are kept in your user folder on this computer; the access token and your password are not stored.	Адрес сервера и ваши настройки хранятся в вашей папке пользователя на этом компьютере; маркер доступа и ваш пароль не сохраняются.
 The editor connects only to the servers you set up: parts servers, project servers, the EPLAN Data Portal and Autodesk Vault receive your requests, your sign-in and what you save to them. Their operators have privacy notices of their own.	Редактор подключается только к серверам, которые вы настраиваете: серверы изделий, серверы проектов, EPLAN Data Portal и Autodesk Vault получают ваши запросы, ваши данные для входа и то, что вы на них сохраняете. У их операторов есть собственные уведомления о конфиденциальности.
+The file of the manufacturer with the light a luminaire sends in every direction; the lighting calculation uses it	Файл производителя со светом, который светильник излучает в каждом направлении; его использует расчёт освещения
 The model ({} × {} × {}) differs from the mounting data ({} × {} × {}); it is stretched to the mounting data.	Модель ({} × {} × {}) отличается от монтажных данных ({} × {} × {}); она растягивается до монтажных данных.
 The one exception is the preset parts server: the public parts server of the OpenECraft project, https://parts-server.openecraft.org, receives your requests and the IP address of your device when the program connects to it. Enter the address of another parts server to use that one instead.	Единственное исключение — предустановленный сервер деталей: публичный сервер деталей проекта OpenECraft, https://parts-server.openecraft.org, получает ваши запросы и IP-адрес вашего устройства, когда программа к нему подключается. Введите адрес другого сервера деталей, чтобы использовать его.
 The parts manager sets no cookies. It keeps the address of the server and your settings in the storage of your browser; clearing the site data of the browser removes them. The access token and your password are not stored.	Управление изделиями не устанавливает файлы cookie. Адрес сервера и ваши настройки хранятся в хранилище вашего браузера; очистка данных сайта в браузере удаляет их. Маркер доступа и ваш пароль не сохраняются.
@@ -202,6 +205,7 @@ no 2D model	нет 2D-модели
 no mounting data	нет монтажных данных
 no size given – the plate keeps 25 mm from the edges	размер не указан – панель отстоит от краёв на 25 мм
 none – a box of the mounting dimensions is drawn	нет – рисуется параллелепипед по монтажным размерам
+none – a luminaire is calculated from its luminous flux, shining evenly downwards	нет – светильник рассчитывается по световому потоку и светит равномерно вниз
 none – a plain rectangle is drawn	нет – рисуется простой прямоугольник
 none – the enclosure has no mounting plate	нет – у корпуса нет монтажной панели
 only needed for uploads	нужен только для выгрузки
@@ -215,6 +219,7 @@ up to {} mm²	до {} мм²
 {} changes of part {}	Изменений изделия {1}: {0}
 {} connection points	Точек подключения: {}
 {} favorites	В избранном: {}
+{} lm, up to {} cd, {} planes × {} angles	{} лм, до {} кд, {} плоскостей × {} углов
 {} mm above	{} мм сверху
 {} mm below	{} мм снизу
 {} mm in front	{} мм спереди
@@ -225,11 +230,11 @@ up to {} mm²	до {} мм²
 {} wires per connection point	{} проводов на точку подключения
 {} × {} mm, {} elements	{} × {} мм, элементов: {}
 {} × {} mm, {} elements, from the EPLAN macro of the part	{} × {} мм, элементов: {}, из макроса EPLAN изделия
-{} × {} × {} mm	{} × {} × {} мм
 {} × {} × {} mm, {} triangles	{} × {} × {} мм, треугольников: {}
 {}, {} wires per connection point	{}, {} проводов на точку подключения
 {}: 2D front view with {} elements assigned to {}	{}: вид спереди 2D с элементами ({}) назначен {}
 {}: 3D model with {} triangles ({} × {} × {} mm) assigned to {}	{}: 3D-модель с треугольниками ({}) ({} × {} × {} мм) назначена {}
+{}: light distribution with {} lm assigned to {}	{}: светораспределение с {} лм назначено {}
 {}: mounting plate of {} × {} mm for {}	{}: монтажная панель {} × {} мм для {}
 {}: the model ({} × {} × {} mm) does not fit into {} as its mounting plate	{}: модель ({} × {} × {} мм) не помещается в {} как его монтажная панель
 ★ Favorites	★ Избранное

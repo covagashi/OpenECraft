@@ -81,7 +81,8 @@ fn pneumatics(prj: &mut Project) {
     let mut g = Pg { prj, page };
     // Supply: compressed air, service unit (filter regulator) and pressure gauge.
     g.sym("fl_source", 60.0, 226.0, 2, "-GQ1", "", "Compressed air 6 bar").w(60.0, 222.0, 60.0, 208.0);
-    g.sym("fl_frl", 60.0, 196.0, 3, "-AZ1", "", "");
+    // Its tag beside the pipe coming down to it.
+    g.sym("fl_frl", 60.0, 196.0, 3, "-AZ1", "", "").tag_at(5.0, -12.0);
     g.w(60.0, 184.0, 60.0, 170.0).w(60.0, 170.0, 60.0, 150.0);
     g.sym("fl_gauge", 44.0, 166.0, 0, "-BP1", "", "").w(44.0, 170.0, 60.0, 170.0);
     g.w(60.0, 150.0, 84.0, 150.0).w(84.0, 150.0, 184.0, 150.0);

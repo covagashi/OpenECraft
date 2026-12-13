@@ -195,7 +195,7 @@ fn id_and_text_agree_after_every_step_of_a_random_run() {
             _ => _ = history.redo(&mut prj),
         }
         assert!(prj.refs_agree().0, "after step {step}");
-        history.track(&prj, true);
+        super::commit(&mut history, &prj);
     }
 }
 
@@ -292,7 +292,7 @@ fn a_snapshot_keeps_its_texts_when_the_project_renames_a_device() {
     openecraft_core::ops::rename_device(&mut prj, &old, &format!("{old}9"));
     assert!(symbols(&snapshot).any(|s| s.tag == old) && symbols(&snapshot).all(|s| s.tag != format!("{old}9")));
     assert!(snapshot.refs_agree().0);
-    history.track(&prj, true);
+    super::commit(&mut history, &prj);
     assert!(history.committed().refs_agree().0);
     assert!(symbols(history.committed()).all(|s| s.tag != old));
     history.undo(&mut prj);
@@ -522,7 +522,7 @@ fn a_cable_removed_unbinds_its_holders_and_undo_binds_them_again() {
     prj.sync_device_ids();
     assert!(prj.refs_agree().1);
     assert!(cable_holders(&prj).iter().all(|h| h.1 != "-WT1"));
-    history.track(&prj, true);
+    super::commit(&mut history, &prj);
     history.undo(&mut prj);
     assert!(prj.refs_agree().1);
     let id = cable_id(&prj, "-WT1");
@@ -648,7 +648,7 @@ fn a_snapshot_keeps_its_cable_texts_when_the_project_renames_a_cable() {
     openecraft_core::ops::rename_project_cable(&mut prj, id, "-WT1Q").unwrap();
     assert!(cable_holders(&snapshot).iter().any(|h| h.1 == "-WT1") && cable_holders(&snapshot).iter().all(|h| h.1 != "-WT1Q"));
     assert!(snapshot.refs_agree().1);
-    history.track(&prj, true);
+    super::commit(&mut history, &prj);
     assert!(history.committed().refs_agree().1);
     assert!(cable_holders(history.committed()).iter().all(|h| h.1 != "-WT1"));
     history.undo(&mut prj);
@@ -717,7 +717,7 @@ fn id_and_text_of_cables_agree_after_every_step_of_a_random_run() {
             _ => _ = history.redo(&mut prj),
         }
         assert!(all_agree(&prj), "after step {step}");
-        history.track(&prj, true);
+        super::commit(&mut history, &prj);
         assert!(all_agree(history.committed()), "committed after step {step}");
     }
 }
@@ -980,7 +980,7 @@ fn a_snapshot_keeps_its_layout_texts_when_the_project_renames_a_device() {
     openecraft_core::ops::rename_device(&mut prj, "-K1", "-K1Q");
     assert!(layout_holders(&snapshot).iter().any(|h| h.1 == "-K1") && layout_holders(&snapshot).iter().all(|h| h.1 != "-K1Q"));
     assert!(snapshot.refs_agree().2);
-    history.track(&prj, true);
+    super::commit(&mut history, &prj);
     assert!(history.committed().refs_agree().2);
     assert!(layout_holders(history.committed()).iter().all(|h| h.1 != "-K1"));
     history.undo(&mut prj);
@@ -1039,7 +1039,7 @@ fn id_and_text_of_the_layout_agree_after_every_step_of_a_random_run() {
             _ => _ = history.redo(&mut prj),
         }
         assert!(all_three_agree(&prj), "after step {step}");
-        history.track(&prj, true);
+        super::commit(&mut history, &prj);
         assert!(all_three_agree(history.committed()), "committed after step {step}");
     }
 }
@@ -1295,7 +1295,7 @@ fn a_snapshot_keeps_its_harness_texts_when_the_project_renames_a_device() {
     openecraft_core::ops::rename_device(&mut prj, "-S1", "-S1Q");
     assert!(harness_holders(&snapshot).iter().any(|h| h.1 == "-S1") && harness_holders(&snapshot).iter().all(|h| h.1 != "-S1Q"));
     assert!(snapshot.refs_agree().3);
-    history.track(&prj, true);
+    super::commit(&mut history, &prj);
     assert!(history.committed().refs_agree().3);
     assert!(harness_holders(history.committed()).iter().all(|h| h.1 != "-S1"));
     history.undo(&mut prj);
@@ -1376,7 +1376,7 @@ fn id_and_text_of_the_harnesses_agree_after_every_step_of_a_random_run() {
         }
         assert!(four_agree(&prj), "after step {step}");
         assert!(wh1(&prj).iter().all(|c| *c == openecraft_core::harness::key(&c[0], &c[1])), "key order after step {step}");
-        history.track(&prj, true);
+        super::commit(&mut history, &prj);
         assert!(four_agree(history.committed()), "committed after step {step}");
     }
 }

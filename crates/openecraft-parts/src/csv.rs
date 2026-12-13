@@ -220,6 +220,7 @@ pub fn from_csv(text: &str) -> Result<Vec<Part>, String> {
             // 2D / 3D models are only exchanged as JSON.
             model_2d: None,
             model_3d: None,
+            photometry: None,
             connection_points: points_from_text(&get(29)),
             catalog: get(30),
             lifecycle: crate::portal::lifecycle_from_key(&get(31)).unwrap_or_default(),

@@ -12,3 +12,7 @@ openecraft-jobs = { path = "../openecraft-jobs" }
 openecraft-i18n = { path = "../openecraft-i18n" }
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["raw_value"] }
+
+[features]
+# The setup of tests in other crates: `Prj::test_edit` and `Session::edit` (enabled by dev-dependencies only).
+test-support = []
