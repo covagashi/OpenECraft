@@ -467,8 +467,8 @@ fn a_guest_that_cannot_write_to_the_folder_follows_the_host_but_changes_nothing(
     // Who may only read the share reads the key too, but writes no admission into the folder.
     let reader = Client::on_share_at(&file, "", None).unwrap();
     assert!(matches!(reader.since(0, 0), Ok(Answer::Gap { .. })), "it follows the host");
-    assert!(matches!(reader.apply(&txn("delete_page")), Err(Failed::Refused(_))));
-    assert!(matches!(reader.fold(), Err(Failed::Refused(_))));
+    assert!(matches!(reader.apply(&txn("delete_page")), Err(Failed::NotAdmitted(_))));
+    assert_eq!(reader.fold(), Ok(0), "a fold writes only what the host journaled: it needs no admission");
     // A guest that can write leaves the hash of its secret in the folder, never the secret.
     let writer = Client::on_share(&*fs, &dir, &file).unwrap();
     let admissions = fs.list(&guests_dir(&dir, 1)).unwrap();
@@ -479,9 +479,9 @@ fn a_guest_that_cannot_write_to_the_folder_follows_the_host_but_changes_nothing(
     // What the reader finds in the folder lets it in no more: the hash is no secret.
     let copied = Admission { id: admissions[0].name.clone(), secret: wire::Secret::from_hex(&held).unwrap() };
     let forged = Client::on_share_at(&file, "", Some(copied)).unwrap();
-    assert!(matches!(forged.apply(&txn("delete_page")), Err(Failed::Refused(_))));
+    assert!(matches!(forged.apply(&txn("delete_page")), Err(Failed::NotAdmitted(_))));
     let named = Admission { id: "../../plant".into(), secret: wire::Secret::random().unwrap() };
-    assert!(matches!(Client::on_share_at(&file, "", Some(named)).unwrap().apply(&txn("delete_page")), Err(Failed::Refused(_))));
+    assert!(matches!(Client::on_share_at(&file, "", Some(named)).unwrap().apply(&txn("delete_page")), Err(Failed::NotAdmitted(_))));
     let (host, _journal) = program.end();
     assert_eq!(lines(&fs, &dir), [(1, "rename_page".to_string())], "only the guest that could write changed the project");
     drop(host);
@@ -490,4 +490,52 @@ fn a_guest_that_cannot_write_to_the_folder_follows_the_host_but_changes_nothing(
     assert!(released.released && released.key.is_empty());
     assert!(Client::on_share(&*fs, &dir, &released).is_none());
     assert!(Client::on_share_at(&SessionFile { key: file.key.clone(), ..released }, "", None).is_none());
+}
+
+#[test]
+fn slow_handshakes_of_a_machine_without_the_key_do_not_keep_a_guest_out() {
+    use std::io::Write;
+    let fs: Fs = MemoryFs::shared();
+    let dir = plant(&fs);
+    let (_, time) = clock(0);
+    let program = Program::serve(host_of(open_at(&fs, &dir, 3, "a1b2", &time)), Journal::open(fs.clone(), &dir, 3).unwrap());
+    let file = lease::current(&*fs, &dir).unwrap().unwrap().1.unwrap();
+    let writer = Client::on_share(&*fs, &dir, &file).unwrap();
+    let port: u16 = file.address.rsplit_once(':').unwrap().1.parse().unwrap();
+    // Peers that open the handshake and then wait, as many as the host ever counts.
+    let slow: Vec<std::net::TcpStream> = (0..local::MAX_HANDSHAKES)
+        .filter_map(|_| {
+            let mut peer = std::net::TcpStream::connect(("127.0.0.1", port)).ok()?;
+            peer.write_all(wire::MAGIC).ok()?;
+            Some(peer)
+        })
+        .collect();
+    assert_eq!(slow.len(), local::MAX_HANDSHAKES);
+    std::thread::sleep(Duration::from_millis(100));
+    assert_eq!(writer.apply(&txn("rename_page")), Ok(1), "the guest's handshake is served, not refused");
+    assert!(matches!(writer.since(0, 1), Ok(Answer::Since { .. })), "and it follows the host");
+    drop(slow);
+    let (host, _journal) = program.end();
+    drop(host);
+}
+
+#[test]
+fn a_program_keeps_its_admission_for_the_joins_of_one_session_and_a_removed_one_admits_no_more() {
+    let fs: Fs = MemoryFs::shared();
+    let dir = plant(&fs);
+    let (_, time) = clock(0);
+    let host = host_of(open_at(&fs, &dir, 3, "a1b2", &time));
+    let file = lease::current(&*fs, &dir).unwrap().unwrap().1.unwrap();
+    for _ in 0..3 {
+        assert!(Client::on_share(&*fs, &dir, &file).is_some());
+    }
+    let admissions = fs.list(&guests_dir(&dir, 1)).unwrap();
+    assert_eq!(admissions.len(), 1, "one admission for the joins of one session");
+    // The host reads an admission again after a moment: one removed from the folder admits no more.
+    let admission = Admission::write_in(&*fs, &guests_dir(&dir, 1)).unwrap();
+    let admit = Admit { ttl: Duration::ZERO, ..Admit::new(fs.clone(), &dir, 1) };
+    assert!(admit.admits(&admission.token()));
+    fs.remove_file(&guests_dir(&dir, 1).join(&admission.id)).unwrap();
+    assert!(!admit.admits(&admission.token()), "revoked at once, not at the next host");
+    drop(host);
 }

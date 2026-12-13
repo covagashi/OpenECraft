@@ -35,7 +35,7 @@ use std::sync::mpsc::{self, RecvTimeoutError, Sender};
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 /// The clock of a program in milliseconds since 1970 (`uuid::now_ms`; tests give their own).
 pub type Clock = Arc<dyn Fn() -> u64 + Send + Sync>;
@@ -143,11 +143,11 @@ pub fn open(fs: Fs, project_dir: &Path, me: &Me, options: &Options, clock: Clock
             join_locked(&*fs, project_dir)
         }
         Claim::Host(lease) => {
-            let admit = Some(Admit::new(fs.clone(), project_dir, lease.file().n));
+            let admit = Admit::new(fs.clone(), project_dir, lease.file().n);
             let previous = lease.previous().cloned();
             let held = Held::with_clock(lease, move || clock());
             let hosting = Hosting::start(held, folded, previous, options.tick, Arc::clone(&wake)).map_err(fail)?;
-            Host::listening(listener, Listening { secret, admit }, Guard::Lease(Box::new(hosting)), me.seq, wake, ANSWER_TIMEOUT).map(|host| Opened::Host(Box::new(host))).map_err(fail)
+            Host::listening(listener, Listening { secret, admit, network: true }, Guard::Lease(Box::new(hosting)), me.seq, wake, ANSWER_TIMEOUT).map(|host| Opened::Host(Box::new(host))).map_err(fail)
         }
         Claim::Held(file) => join(&*fs, project_dir, &file),
         // Another program took the next number first: it hosts now.
@@ -177,8 +177,6 @@ fn join_locked(fs: &dyn FileSystem, project_dir: &Path) -> Result<Opened, Unopen
     }
 }
 
-
-
 /// The folder of the admissions of the guests of session `n` ([`Admission`]).
 pub(crate) fn guests_dir(project_dir: &Path, n: u64) -> PathBuf {
     project_dir.join(local::SESSION_DIR).join(format!("{GUESTS}{n}"))
@@ -187,13 +185,25 @@ pub(crate) fn guests_dir(project_dir: &Path, n: u64) -> PathBuf {
 /// The start of the name of a folder of admissions ([`guests_dir`]).
 pub(crate) const GUESTS: &str = "guests-";
 const ADMISSION: &str = "OpenECraft share 2026-12-13 admission";
+/// How long a host believes an admission it read before it reads its file again: one removed
+/// from the folder admits nothing more after that, not only from the next host on.
+const ADMIT_CACHE: Duration = Duration::from_secs(5);
+/// How often a program tries to write its admission (a share that fails for a moment).
+const ADMISSION_TRIES: usize = 3;
+
+/// The admissions this program wrote, by their folder: a program that joins the hosts of one
+/// session again (after a host that did not answer, in a second window) shows the same one
+/// instead of leaving a new file each time.
+static WRITTEN: Mutex<BTreeMap<PathBuf, Admission>> = Mutex::new(BTreeMap::new());
 
 /// What a guest of a share shows that it may change the project: who reads the share reads
 /// the key of the session file, also who may only read the folder. So a guest writes a file
 /// into the folder of the session's admissions ([`guests_dir`]), named by a random id and
 /// holding the hash of a secret of its own, and sends the id and the secret with each request
-/// that changes the project or its files; the host checks them against the file ([`Admit`]).
-/// Who cannot write to the folder writes no admission: it follows the host but changes nothing.
+/// that changes the project; the host checks them against the file ([`Admit`]). Who cannot
+/// write to the folder writes no admission: it follows the host but changes nothing. A fold
+/// needs none: it writes only what the host journaled. A program on the same computer as the
+/// host does the same in the folder of that host ([`local::LOCAL_GUESTS`]).
 #[derive(Clone)]
 pub struct Admission {
     id: String,
@@ -207,15 +217,29 @@ impl std::fmt::Debug for Admission {
 }
 
 impl Admission {
-    /// Writes the admission of a new guest of session `n` into `project_dir`; none when this
+    /// Writes the admission of a new guest into the folder of admissions `dir`; none when this
     /// program cannot write there (or the operating system gives no random numbers).
-    pub(crate) fn write(fs: &dyn FileSystem, project_dir: &Path, n: u64) -> Option<Admission> {
+    fn write_in(fs: &dyn FileSystem, dir: &Path) -> Option<Admission> {
         let id = wire::Secret::random().ok()?.name();
         let secret = wire::Secret::random().ok()?;
-        let dir = guests_dir(project_dir, n);
-        fs.create_dir_all(&dir).ok()?;
+        fs.create_dir_all(dir).ok()?;
         fs.create_new(&dir.join(&id), commitment(&secret).as_bytes()).ok()?;
         Some(Admission { id, secret })
+    }
+
+    /// The admission of this program in the folder of admissions `dir`: the one it wrote there
+    /// before while its file is still there, else a new one, tried a few times; none when the
+    /// program cannot write there.
+    pub(crate) fn of(fs: &dyn FileSystem, dir: &Path) -> Option<Admission> {
+        let kept = WRITTEN.lock().ok().and_then(|written| written.get(dir).cloned());
+        if let Some(kept) = kept.filter(|kept| fs.read(&dir.join(&kept.id)).is_ok_and(|held| String::from_utf8_lossy(&held).trim() == commitment(&kept.secret))) {
+            return Some(kept);
+        }
+        let written = (0..ADMISSION_TRIES).find_map(|_| Admission::write_in(fs, dir))?;
+        if let Ok(mut all) = WRITTEN.lock() {
+            all.insert(dir.to_path_buf(), written.clone());
+        }
+        Some(written)
     }
 
     /// What a request carries: the id and the secret.
@@ -230,18 +254,24 @@ fn commitment(secret: &wire::Secret) -> String {
 }
 
 /// The host's check of the admissions of its guests ([`Admission`]): the files of the folder
-/// of its session, each read once.
+/// of its session, each read again after [`ADMIT_CACHE`].
 #[derive(Clone)]
 pub struct Admit {
     fs: Fs,
     dir: PathBuf,
-    known: Arc<Mutex<BTreeMap<String, String>>>,
+    known: Arc<Mutex<BTreeMap<String, (String, Instant)>>>,
+    ttl: Duration,
 }
 
 impl Admit {
     /// The admissions of session `n` of `project_dir`.
     pub(crate) fn new(fs: Fs, project_dir: &Path, n: u64) -> Admit {
-        Admit { fs, dir: guests_dir(project_dir, n), known: Arc::default() }
+        Admit::at(fs, guests_dir(project_dir, n))
+    }
+
+    /// The admissions of the folder `dir`.
+    pub(crate) fn at(fs: Fs, dir: PathBuf) -> Admit {
+        Admit { fs, dir, known: Arc::default(), ttl: ADMIT_CACHE }
     }
 
     /// Whether `token` ([`Admission::token`]) is the admission of a guest of the session.
@@ -254,14 +284,15 @@ impl Admit {
         let Some(secret) = wire::Secret::from_hex(secret) else { return false };
         let shown = commitment(&secret);
         let Ok(mut known) = self.known.lock() else { return false };
-        if let Some(held) = known.get(id) {
+        if let Some((held, _)) = known.get(id).filter(|(_, read)| read.elapsed() < self.ttl) {
             return *held == shown;
         }
+        known.remove(id);
         let Ok(bytes) = self.fs.read(&self.dir.join(id)) else { return false };
         let held = String::from_utf8_lossy(&bytes).trim().to_string();
         let admitted = held == shown;
         if admitted {
-            known.insert(id.to_string(), held);
+            known.insert(id.to_string(), (held, Instant::now()));
         }
         admitted
     }

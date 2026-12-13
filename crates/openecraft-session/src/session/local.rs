@@ -46,6 +46,8 @@ pub(crate) struct Joined {
     recent: VecDeque<Line>,
     /// Events kept for the end of an edit.
     waiting: Vec<Event>,
+    /// Whether the session was told that the host does not take its changes ([`Event::NotAdmitted`]): told once.
+    not_admitted: bool,
 }
 
 impl Joined {
@@ -169,7 +171,7 @@ impl Session {
             match local::Client::join(&openecraft_core::fsys::Native, dir) {
                 Ok(local::Join::Joined(client)) => {
                     let guest = Guest::start(client, manifest, resend.clone(), self.wake_fn()).ok()?;
-                    return Some(Joined { guest, unconfirmed: resend, received: 0, seen: 0, own: 0, mine: BTreeMap::new(), held: VecDeque::new(), recent: VecDeque::new(), waiting: Vec::new() });
+                    return Some(Joined { guest, unconfirmed: resend, received: 0, seen: 0, own: 0, mine: BTreeMap::new(), held: VecDeque::new(), recent: VecDeque::new(), waiting: Vec::new(), not_admitted: false });
                 }
                 // The host closed meanwhile: this session may host now.
                 Ok(local::Join::Alone) => {}
@@ -208,7 +210,7 @@ impl Session {
                 Ok(share::Opened::Guest(client)) => match Guest::start(client, manifest, resend.clone(), self.wake_fn()) {
                     Ok(guest) => {
                         self.unhosted = None;
-                        return Some(Joined { guest, unconfirmed: resend, received: 0, seen: 0, own: 0, mine: BTreeMap::new(), held: VecDeque::new(), recent: VecDeque::new(), waiting: Vec::new() });
+                        return Some(Joined { guest, unconfirmed: resend, received: 0, seen: 0, own: 0, mine: BTreeMap::new(), held: VecDeque::new(), recent: VecDeque::new(), waiting: Vec::new(), not_admitted: false });
                     }
                     Err(e) => return self.unhost(resend, openecraft_i18n::io_error(&e)),
                 },
@@ -348,6 +350,15 @@ impl Session {
                 Event::Refused { ids, why } => {
                     joined.unconfirmed.retain(|(step, _)| !ids.contains(step));
                     self.refused.push(tr_fmt!("{}: the project was read again from the program that has it open", why));
+                    joined.sort_published(&mut lines);
+                }
+                // This program cannot write to the folder: its changes are taken back by the
+                // files read again (which follow), told once, not at every edit.
+                Event::NotAdmitted { ids, why } => {
+                    joined.unconfirmed.retain(|(step, _)| !ids.contains(step));
+                    if !std::mem::replace(&mut joined.not_admitted, true) {
+                        self.refused.push(tr_fmt!("{}: the project was read again from the program that has it open", why));
+                    }
                     joined.sort_published(&mut lines);
                 }
                 // In the files read again.

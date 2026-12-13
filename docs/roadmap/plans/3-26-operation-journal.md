@@ -486,6 +486,27 @@ admission changes the project (a copied hash and a name with a path are refused)
 the key and not joined, a session file of another computer and an older program not joined, a program at the
 host's port gets no key and is not believed, a request of the protocol before refused.
 
+Amended after the third review of PR 5d: **a flood of handshakes does not keep a guest out, and a reader follows.**
+With 16 places for handshakes shared by all, a machine holding 16 slow ones (8 of each of two addresses, opened again
+at the deadline) made the host drop every guest, which took the drop for a refusal: its sender threw its
+transactions away and its follower stopped for good. Now a new handshake beyond the bound of its address (2) or of
+all (16) cuts off the oldest instead of being refused (`local::Shaking`; the cut thread ends within 50 ms, as a
+shutdown does not wake a read on every system), the deadline is 3 s, a host that refuses a guest's proof answers with
+random bytes in place of its own, so a dropped connection is no refusal (`Failed::Unanswered`, only a proof that
+fails is `PermissionDenied`), a client tries a handshake that was cut off again with a growing wait
+(`Client::handshake`), and a follower that is refused asks again later instead of stopping. Write admission had made
+a guest without one (a reader, or one whose `Admission::write` failed) loop for ever: its first reload asked a fold
+that was refused. A fold needs no admission now (it writes only what the host journaled); a transaction without one
+is answered `Answer::NotAdmitted` (`Failed::NotAdmitted`, `Event::NotAdmitted`), which the session tells once and
+takes back by reading the files, never sending it again; the admission is written up to three times. One computer
+checks the same admission (`.session/guests-local/`, emptied by each host that starts): a user of a terminal server
+who may only read the folder reads `local.json` too. A program keeps its admission for the joins of one session
+(`Admission::of`), and the host reads an admission again after 5 s, so one removed from the folder admits nothing
+more. Tests: in core 16 slow handshakes present and a guest's transaction applied, the bounds cut off the oldest, a
+host that cuts the handshake off is no refusal, a guest without an admission (through `Guest::start`) reads the
+files, follows the host and is told its changes are not taken, a program of this computer without an admission
+cannot apply, one admission for the joins of a session and a removed one admits no more.
+
 **PR 6 (S). Benchmark.** Save cost at 500, 2,000 and 5,000 pages before and after; results into
 [storage.md](../../architecture/storage.md#speed-of-the-storage-layer). Done-when 3.
 

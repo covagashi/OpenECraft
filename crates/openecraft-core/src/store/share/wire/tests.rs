@@ -95,7 +95,8 @@ fn a_message_changed_on_the_way_is_refused() {
 /// What a peer that never proves the key reads from the host: the host proves nothing to it.
 #[test]
 fn a_peer_that_does_not_prove_the_key_gets_no_proof_of_the_host() {
-    let (port, host) = echo(Secret::random().unwrap());
+    let secret = Secret::random().unwrap();
+    let (port, host) = echo(secret.clone());
     let mut peer = TcpStream::connect((Ipv4Addr::LOCALHOST, port)).unwrap();
     peer.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
     peer.write_all(MAGIC).unwrap();
@@ -103,7 +104,9 @@ fn a_peer_that_does_not_prove_the_key_gets_no_proof_of_the_host() {
     peer.write_all(&[9u8; 64]).unwrap();
     let mut answer = Vec::new();
     _ = peer.read_to_end(&mut answer);
-    assert_eq!(answer.len(), 32, "the host's number and nothing keyed by the key");
+    assert_eq!(answer.len(), 64, "the host's number and bytes in place of its proof");
+    let t = transcript(answer[..32].try_into().unwrap(), &[9u8; 32]);
+    assert_ne!(&answer[32..], secret.proof(HOST_PROOF, &[&t]).as_bytes(), "nothing keyed by the key");
     assert!(host.join().unwrap().is_err());
 }
 
@@ -154,7 +157,7 @@ fn a_peer_that_trickles_the_handshake_is_cut_off_at_its_deadline() {
     let host = std::thread::spawn(move || {
         let (stream, _) = listener.accept().unwrap();
         let start = std::time::Instant::now();
-        let accepted = accept_within(stream, &Secret::random().unwrap(), Duration::from_millis(400));
+        let accepted = accept_within(stream, &Secret::random().unwrap(), Duration::from_millis(400), &AtomicBool::new(false));
         (accepted.err().map(|e| e.kind()), start.elapsed())
     });
     let mut peer = TcpStream::connect((Ipv4Addr::LOCALHOST, port)).unwrap();
@@ -176,4 +179,22 @@ fn a_guest_of_the_first_version_is_refused() {
     let mut old = TcpStream::connect((Ipv4Addr::LOCALHOST, port)).unwrap();
     old.write_all(&[&b"OECSHARE/1\r\n"[..], &[1u8; 32]].concat()).unwrap();
     assert_eq!(host.join().unwrap().err().map(|e| e.kind()), Some(io::ErrorKind::PermissionDenied));
+}
+
+#[test]
+fn a_host_that_cuts_the_handshake_off_is_no_refusal() {
+    let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
+    let port = listener.local_addr().unwrap().port();
+    // A host that makes room for other handshakes: it closes this one after its number.
+    let host = std::thread::spawn(move || {
+        let (mut stream, _) = listener.accept().unwrap();
+        let mut hello = [0u8; 12];
+        stream.read_exact(&mut hello).unwrap();
+        stream.write_all(&[5u8; 32]).unwrap();
+        _ = stream.shutdown(std::net::Shutdown::Both);
+    });
+    let cut = connect(TcpStream::connect((Ipv4Addr::LOCALHOST, port)).unwrap(), &Secret::random().unwrap());
+    host.join().unwrap();
+    let kind = cut.err().map(|e| e.kind());
+    assert!(kind.is_some() && kind != Some(io::ErrorKind::PermissionDenied), "{kind:?}: the guest tries again");
 }

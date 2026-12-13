@@ -63,7 +63,7 @@ fn a_request_without_the_key_is_refused() {
     let dir = folder("key");
     let first = host(&dir);
     let Ok(Join::Joined(mut client)) = Client::join(&Native, &dir) else { panic!("joins the host") };
-    client.via = Via::Local { secret: share::wire::Secret::random().unwrap() };
+    client.via = Via::Local { secret: share::wire::Secret::random().unwrap(), admission: None };
     assert!(matches!(client.fold(), Err(Failed::Refused(why)) if why.contains("key")));
     assert!(first.poll().is_empty(), "the host never sees it");
     // A program that speaks lines of JSON with the key (the protocol before) gets nothing either.
@@ -239,13 +239,45 @@ fn the_session_file_of_another_computer_is_not_joined_on_this_one() {
 fn connections_that_have_not_proved_the_key_take_a_bounded_share_of_the_listener() {
     let handshakes: Handshakes = Arc::default();
     let address = |n: u8| IpAddr::V4(Ipv4Addr::new(10, 0, 0, n));
-    let first: Vec<Shaking> = (0..HANDSHAKES_PER_ADDRESS).filter_map(|_| Shaking::start(&handshakes, address(1))).collect();
-    assert_eq!(first.len(), HANDSHAKES_PER_ADDRESS);
-    assert!(Shaking::start(&handshakes, address(1)).is_none(), "one address holds no more");
-    let second: Vec<Shaking> = (0..HANDSHAKES_PER_ADDRESS).filter_map(|_| Shaking::start(&handshakes, address(2))).collect();
-    assert_eq!(first.len() + second.len(), MAX_HANDSHAKES);
-    assert!(Shaking::start(&handshakes, address(3)).is_none(), "nor all of them together: the rest stays for the guests that proved the key");
+    let cut: Arc<Mutex<Vec<(u8, usize)>>> = Arc::default();
+    let start = |n: u8, i: usize| {
+        let cut = Arc::clone(&cut);
+        Shaking::start(&handshakes, address(n), move || cut.lock().unwrap().push((n, i)))
+    };
+    let first: Vec<Shaking> = (0..HANDSHAKES_PER_ADDRESS).map(|i| start(1, i)).collect();
+    assert!(cut.lock().unwrap().is_empty());
+    // A new one of an address that holds its share cuts off that address's oldest.
+    let newest = start(1, 99);
+    assert_eq!(*cut.lock().unwrap(), [(1, 0)], "one address holds no more, and the newest stays");
+    // When all of them hold the rest, a new one cuts off the oldest of all.
+    let others: Vec<Shaking> = (2..).take(MAX_HANDSHAKES / HANDSHAKES_PER_ADDRESS - 1).flat_map(|n| (0..HANDSHAKES_PER_ADDRESS).map(move |i| (n, i))).map(|(n, i)| start(n, i)).collect();
+    assert_eq!(cut.lock().unwrap().len(), 1);
+    assert_eq!(handshakes.lock().unwrap().shaking.len(), MAX_HANDSHAKES);
+    let guest = start(200, 0);
+    assert_eq!(cut.lock().unwrap()[1], (1, 1), "the slowest gives way to a guest, which is not refused");
+    assert_eq!(handshakes.lock().unwrap().shaking.len(), MAX_HANDSHAKES);
     const { assert!(MAX_HANDSHAKES < MAX_CONNECTIONS) };
+    drop((first, newest, others, guest));
+    assert!(handshakes.lock().unwrap().shaking.is_empty(), "a handshake that ended counts no more");
+}
+
+#[test]
+fn a_program_of_this_computer_that_wrote_no_admission_cannot_change_the_project() {
+    let dir = folder("admission");
+    let first = host(&dir);
+    let serving = answering(first, 2, |request| match request {
+        Request::Apply(_) => Answer::Applied { seq: 1 },
+        _ => Answer::Folded { seq: 0 },
+    });
+    let Ok(Join::Joined(admitted)) = Client::join(&Native, &dir) else { panic!("joins the host") };
+    let txn = Txn::new(ClientId(3), Origin::Cli, "rename", 7, Vec::new());
+    // A user who may only read the folder reads the key of its session file too.
+    let reader = Client::local(admitted.host.clone(), &share::computer()).unwrap();
+    assert!(matches!(reader.apply(&txn), Err(Failed::NotAdmitted(_))));
+    assert_eq!(reader.fold(), Ok(0), "a fold writes only what the host journaled");
+    assert_eq!(admitted.apply(&txn), Ok(1));
+    let (first, seen) = serving.join().unwrap();
+    assert_eq!(seen.iter().filter(|r| matches!(r, Request::Apply(_))).count(), 1, "the reader's transaction never reaches the host: {seen:?}");
     drop(first);
-    assert!(Shaking::start(&handshakes, address(3)).is_some());
+    _ = std::fs::remove_dir_all(dir);
 }

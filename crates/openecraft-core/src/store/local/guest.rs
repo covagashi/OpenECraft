@@ -2,11 +2,12 @@
 //! it sends its transactions to the host and takes the host's in turn, on two threads of
 //! its own, so that its window never waits for the host. The sender hands the
 //! transactions over in order ([`Guest::send`]): one the host refuses (it changed the value
-//! meanwhile) drops those sent after it, and the guest reads the files again after a fold of
-//! the host ([`Event::Reload`]). The follower asks the host for the transactions it journaled
-//! ([`Request::Since`]), its own and those of the other programs; when the host cannot give
-//! them it reads the files the same way. A host that is gone ends both ([`Event::Gone`]):
-//! the program then takes over the folder or joins the program that did.
+//! meanwhile) or does not take (the program could not write to the folder, [`Event::NotAdmitted`])
+//! drops those sent after it, and the guest reads the files again after a fold of the host
+//! ([`Event::Reload`]), which needs no admission. The follower asks the host for the
+//! transactions it journaled ([`Request::Since`]), its own and those of the other programs;
+//! when the host cannot give them it reads the files the same way. A host that is gone ends
+//! both ([`Event::Gone`]): the program then takes over the folder or joins the program that did.
 //!
 //! [`Request::Since`]: super::Request::Since
 
@@ -22,6 +23,8 @@ use std::time::Duration;
 
 /// How long a guest waits before it asks again after a fold of the host that failed.
 const RETRY: Duration = Duration::from_secs(1);
+/// The longest wait of the follower before it asks a host again that refused it.
+const FOLLOW_BACKOFF: Duration = Duration::from_secs(5);
 /// How long a guest that goes waits for its sender to hand over what waits ([`Guest`]'s drop).
 const CLOSE_WAIT: Duration = Duration::from_secs(5);
 
@@ -38,6 +41,10 @@ pub enum Event {
     /// The project as the files hold it after a fold of the host, which holds every
     /// transaction up to `seq`: what the guest shows from now on.
     Reload { seq: u64, project: Box<Project> },
+    /// The host does not take the changes of this program, which could not write to the folder
+    /// ([`Failed::NotAdmitted`]): the transaction of the first id and those sent after it are
+    /// dropped, and a [`Event::Reload`] follows.
+    NotAdmitted { ids: Vec<u64>, why: String },
     /// The host does not answer (it closed or was killed): why.
     Gone(String),
 }
@@ -83,8 +90,8 @@ impl Link {
                     return Ok((seq, Box::new(loaded.project)));
                 }
                 Err(Failed::Unanswered(why)) => return Err(why),
-                Err(Failed::Refused(_)) if !stop.load(Ordering::SeqCst) => std::thread::sleep(RETRY),
-                Err(Failed::Refused(why)) => return Err(why),
+                Err(_) if !stop.load(Ordering::SeqCst) => std::thread::sleep(RETRY),
+                Err(failed) => return Err(failed.to_string()),
             }
         }
     }
@@ -160,33 +167,43 @@ impl Drop for Guest {
 /// The sender: the transactions in order, until the guest goes or the host does.
 fn send(link: &Link, todo: &Receiver<Job>, stop: &AtomicBool) {
     while let Ok((id, txn, _awaited)) = todo.recv() {
-        match link.client.apply(&txn) {
-            Ok(seq) => link.tell(Event::Applied { id, seq }),
-            Err(Failed::Unanswered(why)) => return link.tell(Event::Gone(why)),
-            Err(Failed::Refused(why)) => {
-                // Those sent after it were made on what the host refused.
-                let ids = std::iter::once(id).chain(todo.try_iter().map(|(id, ..)| id)).collect();
-                link.tell(Event::Refused { ids, why });
-                if link.tell_reload(stop).is_none() {
-                    return;
-                }
+        let failed = match link.client.apply(&txn) {
+            Ok(seq) => {
+                link.tell(Event::Applied { id, seq });
+                continue;
             }
+            Err(Failed::Unanswered(why)) => return link.tell(Event::Gone(why)),
+            Err(failed) => failed,
+        };
+        // Those sent after it were made on what the host did not take.
+        let ids = std::iter::once(id).chain(todo.try_iter().map(|(id, ..)| id)).collect();
+        link.tell(match failed {
+            Failed::NotAdmitted(why) => Event::NotAdmitted { ids, why },
+            Failed::Refused(why) | Failed::Unanswered(why) => Event::Refused { ids, why },
+        });
+        if link.tell_reload(stop).is_none() {
+            return;
         }
     }
 }
 
 /// The follower: asks the host for what it journaled, until the guest goes or the host does.
+/// A host that refuses for a while (a connection whose key it did not take) is asked again,
+/// waiting longer each time up to [`FOLLOW_BACKOFF`]: the guest follows again when it answers.
 fn follow(link: &Link, stop: &AtomicBool) {
     let (mut after, mut epoch) = (0, 0);
+    let mut backoff = Duration::ZERO;
     while !stop.load(Ordering::SeqCst) {
         match link.client.since(after, epoch) {
             Ok(Answer::Since { txns, .. }) => {
+                backoff = Duration::ZERO;
                 for (seq, txn) in txns {
                     after = after.max(seq);
                     link.tell(Event::Txn { seq, txn });
                 }
             }
             Ok(Answer::Gap { epoch: now, floor }) => {
+                backoff = Duration::ZERO;
                 let Some(seq) = link.tell_reload(stop) else { return };
                 (after, epoch) = (seq.max(floor), now);
             }
@@ -197,8 +214,10 @@ fn follow(link: &Link, stop: &AtomicBool) {
                 }
                 return;
             }
-            // A host that does not publish (an older build): the guest sends, and follows no more.
-            Err(Failed::Refused(_)) => return,
+            Err(Failed::Refused(_) | Failed::NotAdmitted(_)) => {
+                backoff = (backoff * 2).clamp(RETRY / 10, FOLLOW_BACKOFF);
+                std::thread::sleep(backoff);
+            }
         }
     }
 }

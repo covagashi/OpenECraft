@@ -143,3 +143,48 @@ fn a_guest_whose_host_on_a_share_went_without_a_word_hears_it_soon_and_closes_at
     assert!(done.recv_timeout(Duration::from_secs(10)).is_ok(), "the close waited for the host");
     _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn a_guest_that_cannot_write_to_the_folder_reads_the_files_follows_the_host_and_is_told_once_its_changes_are_not_taken() {
+    use crate::store::{lease, share};
+    let (dir, manifest) = project_folder("reader");
+    let folder = manifest.parent().unwrap().to_path_buf();
+    let me = share::Me { client: 3, session: "a1b2", seq: 0, app: "editor" };
+    let Ok(share::Opened::Host(host)) = share::open(crate::fsys::native(), &folder, &me, &share::Options::loopback(), Arc::new(crate::uuid::now_ms), Arc::new(|| {})) else { panic!("hosts") };
+    let stop = Arc::new(AtomicBool::new(false));
+    let ended = Arc::clone(&stop);
+    let answering = std::thread::spawn(move || {
+        let mut published = false;
+        while !ended.load(Ordering::SeqCst) {
+            for incoming in host.poll() {
+                let answer = match &incoming.request {
+                    Request::Fold => Answer::Folded { seq: 0 },
+                    Request::Apply(_) => Answer::Applied { seq: 1 },
+                    Request::Since { .. } => unreachable!("answered by the listener"),
+                };
+                incoming.answer(answer);
+                if !std::mem::replace(&mut published, true) {
+                    host.publish(1, &txn("of the host"));
+                }
+            }
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        host
+    });
+    // Who may only read the share joins without an admission.
+    let file = lease::current(&crate::fsys::Native, &folder).unwrap().unwrap().1.unwrap();
+    let client = Client::on_share_at(&file, "", None).unwrap();
+    let guest = Guest::start(client, &manifest, Vec::new(), Arc::new(|| {})).unwrap();
+    let seen = events_until(&guest, |e| e.iter().any(|e| matches!(e, Event::Reload { .. })) && e.iter().any(|e| matches!(e, Event::Txn { .. })));
+    assert!(seen.iter().any(|e| matches!(e, Event::Txn { seq: 1, txn } if txn.command == "of the host")), "{seen:?}");
+    // Its change is not taken: it hears so and reads the files again, instead of waiting for ever.
+    guest.send(1, txn("rename_page"));
+    guest.send(2, txn("delete_page"));
+    let seen = events_until(&guest, |e| e.iter().any(|e| matches!(e, Event::Reload { .. })));
+    assert!(seen.iter().any(|e| matches!(e, Event::NotAdmitted { ids, .. } if ids.first() == Some(&1))), "{seen:?}");
+    assert!(!seen.iter().any(|e| matches!(e, Event::Refused { .. } | Event::Gone(_))), "{seen:?}");
+    stop.store(true, Ordering::SeqCst);
+    drop(answering.join().unwrap());
+    drop(guest);
+    _ = std::fs::remove_dir_all(dir);
+}

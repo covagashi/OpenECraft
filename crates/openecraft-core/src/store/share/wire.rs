@@ -25,6 +25,7 @@
 
 use std::io::{self, Read, Write};
 use std::net::TcpStream;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
 /// What a guest sends first: the protocol and its version.
@@ -32,11 +33,15 @@ pub const MAGIC: &[u8; 12] = b"OECSHARE/2\r\n";
 /// The longest message (a transaction that sets whole fields), as on one computer.
 const MAX_MESSAGE: usize = 512 << 20;
 /// How long the whole handshake may take, on either side: a deadline, not a wait per read,
-/// so that a peer that sends a byte now and then is cut off all the same.
-pub(crate) const HANDSHAKE: Duration = Duration::from_secs(10);
+/// so that a peer that sends a byte now and then is cut off all the same. A few seconds: a guest
+/// on the network needs two round trips, and a slow peer holds one of the few places of
+/// the host's handshakes ([`super::super::local::MAX_HANDSHAKES`]) no longer than that.
+pub(crate) const HANDSHAKE: Duration = Duration::from_secs(3);
 /// How long the host waits for the next message of a guest that proved the key, also in the
 /// middle of one: a guest sends one request per connection and waits for its answer.
 pub const IDLE: Duration = Duration::from_secs(60);
+/// How often a read of the handshake looks whether the host cut the connection off.
+const CUT_CHECK: Duration = Duration::from_millis(50);
 
 const HOST_PROOF: &str = "OpenECraft share 2026-12-13 host proof";
 const GUEST_PROOF: &str = "OpenECraft share 2026-12-13 guest proof";
@@ -199,27 +204,34 @@ fn refused() -> io::Error {
 }
 
 /// Reads all of `buf` from `stream` by `deadline`: an error when it has not come by then,
-/// however it trickles in.
-fn read_by(stream: &mut TcpStream, buf: &mut [u8], deadline: Instant) -> io::Result<()> {
+/// however it trickles in, or once `cut` is set (on the host; looked at every [`CUT_CHECK`]: a read that
+/// waits is not woken by a shutdown of the connection on every system).
+fn read_by(stream: &mut TcpStream, buf: &mut [u8], deadline: Instant, cut: Option<&AtomicBool>) -> io::Result<()> {
     let mut filled = 0;
     while filled < buf.len() {
+        if cut.is_some_and(|cut| cut.load(Ordering::SeqCst)) {
+            return Err(io::Error::new(io::ErrorKind::ConnectionAborted, "the handshake was cut off"));
+        }
         let left = deadline.saturating_duration_since(Instant::now());
         if left.is_zero() {
             return Err(io::Error::new(io::ErrorKind::TimedOut, "the handshake took too long"));
         }
-        stream.set_read_timeout(Some(left))?;
+        stream.set_read_timeout(Some(if cut.is_some() { left.min(CUT_CHECK) } else { left }))?;
         match stream.read(&mut buf[filled..]) {
             Ok(0) => return Err(io::Error::from(io::ErrorKind::UnexpectedEof)),
             Ok(n) => filled += n,
-            Err(e) if e.kind() == io::ErrorKind::Interrupted => {}
+            Err(e) if matches!(e.kind(), io::ErrorKind::Interrupted | io::ErrorKind::WouldBlock | io::ErrorKind::TimedOut) => {}
             Err(e) => return Err(e),
         }
     }
     Ok(())
 }
 
-/// The guest's side of the handshake on `stream`: an error when the host does not prove that
-/// it knows `secret` (another program, an old session file) or refuses the guest's proof.
+/// The guest's side of the handshake on `stream`: [`io::ErrorKind::PermissionDenied`] when the
+/// host does not prove that it knows `secret` (another program, an old session file) or
+/// refuses the guest's proof (it answers that with bytes that are no proof); a connection the
+/// host closed or cut off before (a host that makes room for other handshakes, one that goes)
+/// is another error, worth a new try.
 pub fn connect(stream: TcpStream, secret: &Secret) -> io::Result<Sealed> {
     connect_within(stream, secret, HANDSHAKE)
 }
@@ -227,17 +239,16 @@ pub fn connect(stream: TcpStream, secret: &Secret) -> io::Result<Sealed> {
 fn connect_within(mut stream: TcpStream, secret: &Secret, limit: Duration) -> io::Result<Sealed> {
     let deadline = Instant::now() + limit;
     stream.set_write_timeout(Some(limit))?;
-    let closed = |e: io::Error| if e.kind() == io::ErrorKind::UnexpectedEof { refused() } else { e };
     stream.write_all(MAGIC)?;
     stream.flush()?;
     let mut host = [0u8; 32];
-    read_by(&mut stream, &mut host, deadline).map_err(closed)?;
+    read_by(&mut stream, &mut host, deadline, None)?;
     let guest = fresh()?;
     let t = transcript(&host, &guest);
     stream.write_all(&[&guest[..], secret.proof(GUEST_PROOF, &[&t]).as_bytes()].concat())?;
     stream.flush()?;
     let mut proof = [0u8; 32];
-    read_by(&mut stream, &mut proof, deadline).map_err(closed)?;
+    read_by(&mut stream, &mut proof, deadline, None)?;
     if !same(&proof, secret.proof(HOST_PROOF, &[&t]).as_bytes()) {
         return Err(refused());
     }
@@ -249,14 +260,19 @@ fn connect_within(mut stream: TcpStream, secret: &Secret, limit: Duration) -> io
 /// The host's side of the handshake on `stream`: an error, nothing keyed by `secret` sent and
 /// nothing passed on, when the guest does not prove that it knows `secret` within [`HANDSHAKE`].
 pub fn accept(stream: TcpStream, secret: &Secret) -> io::Result<Sealed> {
-    accept_within(stream, secret, HANDSHAKE)
+    accept_within(stream, secret, HANDSHAKE, &AtomicBool::new(false))
 }
 
-fn accept_within(mut stream: TcpStream, secret: &Secret, limit: Duration) -> io::Result<Sealed> {
+/// [`accept`] that ends as soon as `cut` is set (the host made room for another handshake).
+pub(crate) fn accept_unless(stream: TcpStream, secret: &Secret, cut: &AtomicBool) -> io::Result<Sealed> {
+    accept_within(stream, secret, HANDSHAKE, cut)
+}
+
+fn accept_within(mut stream: TcpStream, secret: &Secret, limit: Duration, cut: &AtomicBool) -> io::Result<Sealed> {
     let deadline = Instant::now() + limit;
     stream.set_write_timeout(Some(limit))?;
     let mut hello = [0u8; 12];
-    read_by(&mut stream, &mut hello, deadline)?;
+    read_by(&mut stream, &mut hello, deadline, Some(cut))?;
     if &hello != MAGIC {
         return Err(refused());
     }
@@ -264,10 +280,13 @@ fn accept_within(mut stream: TcpStream, secret: &Secret, limit: Duration) -> io:
     stream.write_all(&host)?;
     stream.flush()?;
     let mut answer = [0u8; 64];
-    read_by(&mut stream, &mut answer, deadline)?;
+    read_by(&mut stream, &mut answer, deadline, Some(cut))?;
     let guest: [u8; 32] = answer[..32].try_into().map_err(io::Error::other)?;
     let t = transcript(&host, &guest);
     if !same(&answer[32..], secret.proof(GUEST_PROOF, &[&t]).as_bytes()) {
+        // Random bytes where the proof would be: the guest learns that it was refused (not cut
+        // off, which it would try again), and nothing keyed by the key.
+        _ = fresh().and_then(|noise| stream.write_all(&noise));
         return Err(refused());
     }
     stream.write_all(secret.proof(HOST_PROOF, &[&t]).as_bytes())?;

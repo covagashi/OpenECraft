@@ -467,7 +467,7 @@ pub fn lost(fs: &dyn FileSystem, project_dir: &Path, n: u64) -> LeaseError {
 }
 
 /// Removes the folder `dir` with what it holds; best effort.
-fn remove_tree(fs: &dyn FileSystem, dir: &Path) {
+pub(crate) fn remove_tree(fs: &dyn FileSystem, dir: &Path) {
     if let Ok(entries) = fs.list(dir) {
         for e in entries {
             if e.stat.is_dir {
