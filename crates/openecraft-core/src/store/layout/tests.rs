@@ -2480,7 +2480,7 @@ fn an_archive_of_a_folder_with_labeling_schemes_needs_archive_version_6() {
 fn with_report_definitions() -> Project {
     use crate::model::forms::{Aggregate, ReportColumn, ReportDef, ReportRoot};
     let mut prj = demo_project();
-    let col = |header: &str, format: &str| ReportColumn { header: header.into(), format: format.into(), ..Default::default() };
+    let col = |header: &'static str, format: &str| ReportColumn { header: header.into(), format: format.into(), ..Default::default() };
     prj.forms.report_defs.push(ReportDef { name: "page_names".into(), title: "Page names".into(), columns: vec![col("Page", "page.name")], ..Default::default() });
     prj.forms.report_defs.push(ReportDef {
         name: "parts_by_number".into(),

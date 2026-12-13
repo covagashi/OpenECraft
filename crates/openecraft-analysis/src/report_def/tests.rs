@@ -5,7 +5,7 @@ use openecraft_core::forms::{ReportColumn, ReportSort};
 use openecraft_core::model::ReportKind;
 use openecraft_core::sample::{demo_project, EXAMPLES};
 
-fn col(header: &str, format: &str, width: f32) -> ReportColumn {
+fn col(header: &'static str, format: &str, width: f32) -> ReportColumn {
     ReportColumn { header: header.into(), format: format.into(), width, optional: false, aggregate: None }
 }
 
@@ -26,19 +26,27 @@ fn table_of_contents() -> ReportDef {
 }
 
 /// The equality harness of the plan (decision 5): a definition gives the table of the
-/// report function, cell by cell, on the demo and on every example project.
+/// report function, cell by cell, on the demo and on every example project, in English and
+/// in German (headers as shown, so that one the catalog would translate is translated).
 fn assert_same(def: &ReportDef, kind: ReportKind) {
-    let projects = std::iter::once(("demo", demo_project())).chain(EXAMPLES.iter().map(|e| (e.key, (e.build)())));
-    for (name, prj) in projects {
-        let old = table(&prj, &Analysis::build(&prj), kind);
-        let new = run(&prj, def).unwrap();
-        assert_eq!(new.headers, old.headers, "{name}: headers");
-        assert_eq!(new.widths, old.widths, "{name}: widths");
-        for (i, (a, b)) in new.rows.iter().zip(&old.rows).enumerate() {
-            assert_eq!(a, b, "{name}: row {i}");
-        }
-        assert_eq!(new.rows.len(), old.rows.len(), "{name}: rows");
-        assert_eq!(new.targets, old.targets, "{name}: targets");
+    use openecraft_core::params::text;
+    use openecraft_i18n::{with_lang, Lang};
+    let projects: Vec<(&str, Project)> = std::iter::once(("demo", demo_project())).chain(EXAMPLES.iter().map(|e| (e.key, (e.build)()))).collect();
+    for lang in [Lang::En, Lang::De] {
+        with_lang(lang, || {
+            for (name, prj) in &projects {
+                let old = table(prj, &Analysis::build(prj), kind);
+                let new = run(prj, def).unwrap();
+                let shown = |t: &Table| t.headers.iter().map(|h| text(h).to_string()).collect::<Vec<_>>();
+                assert_eq!(shown(&new), shown(&old), "{name} {lang:?}: headers");
+                assert_eq!(new.widths, old.widths, "{name}: widths");
+                for (i, (a, b)) in new.rows.iter().zip(&old.rows).enumerate() {
+                    assert_eq!(a, b, "{name} {lang:?}: row {i}");
+                }
+                assert_eq!(new.rows.len(), old.rows.len(), "{name}: rows");
+                assert_eq!(new.targets, old.targets, "{name}: targets");
+            }
+        });
     }
 }
 
@@ -77,7 +85,7 @@ fn a_format_that_does_not_parse_is_refused_and_an_empty_optional_column_left_out
 #[test]
 fn group_formats_make_one_row_of_equal_objects_with_their_aggregates_and_a_total() {
     let prj = demo_project();
-    let agg = |header: &str, format: &str, a: Aggregate| ReportColumn { aggregate: Some(a), ..col(header, format, 1.0) };
+    let agg = |header: &'static str, format: &str, a: Aggregate| ReportColumn { aggregate: Some(a), ..col(header, format, 1.0) };
     let def = ReportDef {
         groups: vec!["page.type".into()],
         columns: vec![

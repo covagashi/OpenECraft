@@ -502,7 +502,9 @@ pub struct ReportSort {
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct ReportColumn {
-    pub header: String,
+    /// Shown as it is, but a header of a shipped definition, borrowed from the catalog, is
+    /// translated where the table is shown.
+    pub header: std::borrow::Cow<'static, str>,
     pub format: String,
     /// Relative width; 0: 1.
     pub width: f32,
