@@ -40,11 +40,11 @@ pub fn root_from_env() -> Option<PathBuf> {
 }
 
 /// Parameters of the tools that name files or folders.
-const PATH_PARAMS: [&str; 13] = ["path", "output", "folder", "database", "target", "template", "macros", "logo", "base", "ours", "theirs", "board", "script"];
+const PATH_PARAMS: [&str; 12] = ["path", "output", "folder", "database", "target", "template", "macros", "logo", "base", "ours", "theirs", "board"];
 
 /// Parameters of one tool that name a file unless they hold its content (JSON, starting with `{`), where the
 /// same name is no file in other tools (the check scheme of `check`, the report scheme of `report`).
-const TOOL_PATH_PARAMS: [(&str, &str); 1] = [("check", "scheme")];
+const TOOL_PATH_PARAMS: [(&str, &str); 2] = [("check", "scheme"), ("run_script", "script")];
 
 /// Parameters of the tools that name several files, separated by `;`.
 const PATH_LIST_PARAMS: [&str; 1] = ["files"];

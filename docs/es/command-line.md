@@ -48,11 +48,15 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   paso puede ser cualquier comando o herramienta de esta lista, también `save_project` y
   `export`; `{project}` en un valor es el nombre de archivo del proyecto sin su extensión
   (`"path": "out/{project}.pdf"`). Cada proyecto se abre en una sesión propia, los pasos se
-  ejecutan en él y se vuelve a escribir (no con `--dry_run`); la respuesta tiene un resultado por
-  proyecto (`ok`, las respuestas de los pasos y, en caso de fallo, el error, su `code` y el
-  `step`, contado desde 0, o ninguno si el proyecto no se abrió) y su registro, que
-  `--output <carpeta>` también escribe como `<archivo de proyecto>.log`. Un paso que falla deja
-  su proyecto como estaba. La ejecución se detiene en el primer proyecto que falla y lista los
+  ejecutan en él y se vuelve a escribir; `--dry_run` no escribe ningún proyecto (tampoco una
+  carpeta de proyecto) y rechaza `save_project`. La respuesta tiene un resultado por proyecto
+  (`ok`, las respuestas de los pasos y, en caso de fallo, el error, su `code` y el `step`,
+  contado desde 0, `write` para la escritura del proyecto, o ninguno si el proyecto no se abrió)
+  y su registro, que `--output <carpeta>` también escribe como `<archivo de proyecto>.log`, bajo
+  su ruta en `--folder`. Tras un paso que falla el proyecto no se vuelve a escribir; lo que un
+  paso anterior escribió por sí mismo, como `save_project`, se queda. Una carpeta omite los
+  archivos comprimidos, las carpetas ocultas y los originales conservados de proyectos
+  actualizados (`.bak`). La ejecución se detiene en el primer proyecto que falla y lista los
   demás como `skipped`, salvo con `--on_error continue`. Si un proyecto falló, la línea de
   comandos termina con el código de salida 1 y escribe la respuesta, tras una línea que cuenta
   los fallos, en stderr.

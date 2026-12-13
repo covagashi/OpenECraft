@@ -47,11 +47,14 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   or `--script <file>.json` (a list of steps, or an object with `steps`) gives the steps. A
   step may be any command or tool of this list, `save_project` and `export` too; `{project}`
   in a value is the file name of the project without its extension (`"path": "out/{project}.pdf"`).
-  Each project is opened in a session of its own, the steps run on it and it is written back
-  (not with `--dry_run`); the answer has a result for each project (`ok`, the answers of the
-  steps, and for a failure the error, its `code` and the `step`, counted from 0, or none when
-  the project did not open) and its log, which `--output <folder>` also writes as
-  `<project file>.log`. A step that fails leaves its project as it was. The run stops at the
+  Each project is opened in a session of its own, the steps run on it and it is written back;
+  `--dry_run` writes no project (not a project folder either) and refuses `save_project`. The
+  answer has a result for each project (`ok`, the answers of the steps, and for a failure the
+  error, its `code` and the `step`, counted from 0, `write` for writing the project back, or
+  none when the project did not open) and its log, which `--output <folder>` also writes as
+  `<project file>.log`, under its path in `--folder`. After a step that fails the project is
+  not written back; what a step before it wrote itself, such as `save_project`, stays. A folder
+  leaves out archives, hidden folders and the kept originals of upgraded projects (`.bak`). The run stops at the
   first project that fails and lists the others as `skipped`, unless `--on_error continue`.
   When a project failed, the command line ends with exit status 1 and writes the answer,
   after a line that counts the failures, to stderr.

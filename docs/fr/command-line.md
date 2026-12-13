@@ -49,11 +49,14 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   Une étape peut être toute commande ou tout outil de cette liste, `save_project` et `export`
   compris ; `{project}` dans une valeur est le nom du fichier du projet sans son extension
   (`"path": "out/{project}.pdf"`). Chaque projet est ouvert dans une session à lui, les étapes
-  s'y exécutent et il est réécrit (pas avec `--dry_run`) ; la réponse a un résultat par projet
-  (`ok`, les réponses des étapes et, en cas d'échec, l'erreur, son `code` et le `step`, compté
-  à partir de 0, ou aucun si le projet ne s'est pas ouvert) et son journal, que `--output <dossier>`
-  écrit aussi en `<fichier de projet>.log`. Une étape en échec laisse son projet tel qu'il
-  était. L'exécution s'arrête au premier projet en échec et liste les autres comme `skipped`,
+  s'y exécutent et il est réécrit ; `--dry_run` n'écrit aucun projet (pas non plus un dossier de
+  projet) et refuse `save_project`. La réponse a un résultat par projet (`ok`, les réponses des
+  étapes et, en cas d'échec, l'erreur, son `code` et le `step`, compté à partir de 0, `write`
+  pour la réécriture du projet, ou aucun si le projet ne s'est pas ouvert) et son journal, que
+  `--output <dossier>` écrit aussi en `<fichier de projet>.log`, sous son chemin dans
+  `--folder`. Après une étape en échec le projet n'est pas réécrit ; ce qu'une étape précédente
+  a écrit elle-même, comme `save_project`, reste. Un dossier laisse de côté les archives, les
+  dossiers cachés et les originaux conservés des projets mis à niveau (`.bak`). L'exécution s'arrête au premier projet en échec et liste les autres comme `skipped`,
   sauf avec `--on_error continue`. Si un projet a échoué, la ligne de commande se termine avec
   le code de sortie 1 et écrit la réponse, après une ligne qui compte les échecs, sur stderr.
 - **Anciens formats de fichier :** un projet d'un ancien format de fichier s'ouvre et se

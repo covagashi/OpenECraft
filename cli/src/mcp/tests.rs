@@ -157,6 +157,14 @@ fn files_stay_in_the_root_folder() {
     let report: serde_json::Value = serde_json::from_str(r["content"][0]["text"].as_str().unwrap()).unwrap();
     assert_eq!((r["isError"].as_bool(), report["failed"].as_u64(), report["results"][0]["ok"].as_bool()), (Some(false), Some(0), Some(true)), "{r}");
     assert!(s.project().is_ok());
+    // A project whose file name is only dots does not lead the files named after it out of the folder.
+    let dots = root.join("...oec");
+    std::fs::copy(&inside, &dots).unwrap();
+    let step = json!({ "command": "save_project", "args": { "path": "{project}/escaped.oec" } });
+    let r = call_tool(&mut s, "run_script", json!({ "files": dots.display().to_string(), "steps": [step] }));
+    let report: serde_json::Value = serde_json::from_str(r["content"][0]["text"].as_str().unwrap()).unwrap();
+    assert_eq!((report["results"][0]["ok"].as_bool(), report["results"][0]["code"].as_str()), (Some(false), Some("refused")), "{r}");
+    assert!(!root.join("..").join("escaped.oec").exists());
     let _ = std::fs::remove_dir_all(&root);
 }
 

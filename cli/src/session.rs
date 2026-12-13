@@ -94,6 +94,8 @@ pub struct Session {
     /// The search index of the parts of the project folder as last read, by the manifest
     /// ([`Session::search_local`]); none inside: the folder cannot hold one.
     parts_index: RefCell<Option<(PathBuf, Option<PartsIndex>)>>,
+    /// Writes no project: a dry run of `run_script`; saving is refused, a project folder is not written.
+    pub dry_run: bool,
 }
 
 impl Session {
@@ -101,6 +103,10 @@ impl Session {
         let vault = Vault::new(Box::new(Http));
         let mut plugins = Plugins::new(crate::tools::names());
         plugins.today = Some(crate::tools::today);
+        Session::with(server, vault, plugins)
+    }
+
+    fn with(server: Server, vault: Vault, plugins: Plugins) -> Session {
         Session {
             project: None,
             path: None,
@@ -126,16 +132,16 @@ impl Session {
             origin: openecraft_core::engine::Origin::Cli,
             simulation: None,
             parts_index: RefCell::new(None),
+            dry_run: false,
         }
     }
 
     /// A session of its own for one project of `run_script`: it has the parts server, the vault and the plugins of
     /// this one until [`Session::give_back`] returns them, and the project open here stays as it is.
     pub fn lend(&mut self) -> Session {
-        let none = Server::from_settings(&crate::args::Options::default(), |_| None);
-        let mut run = Session::new(std::mem::replace(&mut self.server, none));
-        std::mem::swap(&mut run.vault, &mut self.vault);
-        std::mem::swap(&mut run.plugins, &mut self.plugins);
+        let server = std::mem::replace(&mut self.server, Server::from_settings(&crate::args::Options::default(), |_| None));
+        let vault = std::mem::replace(&mut self.vault, Vault::new(Box::new(Http)));
+        let mut run = Session::with(server, vault, std::mem::take(&mut self.plugins));
         run.templates = self.templates.clone();
         run.mcp_root = self.mcp_root.clone();
         run.origin = self.origin;
@@ -362,6 +368,9 @@ impl Session {
 
     /// Saves to `path`, or to the file of the project. Returns the file.
     pub fn save(&mut self, path: Option<&str>) -> Result<PathBuf, String> {
+        if self.dry_run {
+            return Err(tr("A dry run writes no project").into());
+        }
         self.forget_parts_index();
         // Devices placed in any way get their hidden id in the file: on a copy, which becomes the project once it is
         // written. A project whose devices all have their ids is written as it is.
@@ -442,6 +451,9 @@ impl Session {
     /// the last write go into the folder. A failed write leaves the project unsaved,
     /// so that `write_back` tries again with a full save and reports the error.
     fn write_folder(&mut self) {
+        if self.dry_run {
+            return;
+        }
         let (Some(path), Some(prj), Some(saved)) = (self.path.as_ref().filter(|p| layout::is_manifest(p) && p.is_file()), &self.project, &self.saved) else { return };
         if prj == saved {
             return;
@@ -604,7 +616,7 @@ impl Session {
     /// The command line has no session: changes are written back to the project file
     /// at once. An archive is not rewritten, the changes are refused instead.
     pub fn write_back(&mut self) -> Result<(), String> {
-        if !self.unsaved() {
+        if !self.unsaved() || self.dry_run {
             return Ok(());
         }
         match (&self.path, &self.archive) {

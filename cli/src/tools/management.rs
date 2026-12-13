@@ -300,8 +300,10 @@ fn script_steps(s: &Session, a: &Args) -> Result<Vec<Step>, String> {
     let listed = match (steps, script) {
         (Some(steps), None) => steps.clone(),
         (None, Some(path)) => {
-            let text = read(Path::new(path))?;
-            match serde_json::from_slice::<Value>(&text).map_err(|e| tr_fmt!("{} is no script of steps as JSON: {}", path, e))? {
+            let bytes = read(Path::new(path))?;
+            // A script saved by Windows tools may start with a byte order mark.
+            let text = String::from_utf8_lossy(&bytes);
+            match serde_json::from_str::<Value>(text.trim_start_matches('\u{feff}')).map_err(|e| tr_fmt!("{} is no script of steps as JSON: {}", path, e))? {
                 Value::Object(mut o) => o.remove("steps").unwrap_or_default(),
                 v => v,
             }
@@ -320,6 +322,9 @@ fn script_steps(s: &Session, a: &Args) -> Result<Vec<Step>, String> {
         if name == "run_script" {
             return Err(tr_fmt!("Step {}: a script does not run run_script", i));
         }
+        if name == "save_project" && a.flag("dry_run") {
+            return Err(tr_fmt!("Step {}: a dry run writes no project, not with save_project either", i));
+        }
         let entry = super::lookup(s, name).ok_or_else(|| openecraft_api::coded(openecraft_api::ErrorKind::NotFound, tr_fmt!("Step {}: unknown command {}", i, name)))?;
         openecraft_api::params::check(entry.params(), &openecraft_api::builtin::current_names(name, &args)).map_err(|e| openecraft_api::coded(openecraft_api::kind_of(&e), tr_fmt!("Step {} ({}): {}", i, name, e)))?;
         // The steps name their files as they would alone.
@@ -334,9 +339,11 @@ fn script_steps(s: &Session, a: &Args) -> Result<Vec<Step>, String> {
 /// `run_script`: the steps on each project in a session of its own, so that the project open in this one stays.
 fn run_script(s: &mut Session, a: &Args) -> Result<Value, String> {
     let steps = script_steps(s, a)?;
-    let mut files: Vec<PathBuf> = a.str("files").unwrap_or_default().split(';').map(str::trim).filter(|f| !f.is_empty()).map(PathBuf::from).collect();
+    // Each project with the name of its log: its path in the folder, so that projects of the same name in
+    // different subfolders keep their own.
+    let mut files: Vec<(PathBuf, PathBuf)> = a.str("files").unwrap_or_default().split(';').map(str::trim).filter(|f| !f.is_empty()).map(|f| (PathBuf::from(f), PathBuf::from(Path::new(f).file_name().unwrap_or_default()))).collect();
     if let Some(folder) = a.str("folder").filter(|f| !f.trim().is_empty()) {
-        files.extend(project_files(Path::new(folder))?);
+        files.extend(run_files(Path::new(folder))?);
     }
     if files.is_empty() {
         return Err(tr("Pass files or a folder").into());
@@ -347,50 +354,88 @@ fn run_script(s: &mut Session, a: &Args) -> Result<Value, String> {
         other => return Err(openecraft_api::coded(openecraft_api::ErrorKind::NotFound, tr_fmt!("on_error is stop or continue, not {}", other))),
     };
     let logs = a.str("output").filter(|o| !o.trim().is_empty()).map(PathBuf::from);
-    if let Some(dir) = &logs {
-        std::fs::create_dir_all(dir).map_err(|e| tr_fmt!("Cannot write {}: {}", dir.display(), openecraft_i18n::io_error(&e)))?;
-    }
-    let (mut results, mut failed, mut stopped) = (Vec::new(), 0, false);
-    for file in files {
+    let (mut results, mut failed, mut stopped_at) = (Vec::new(), 0, None::<String>);
+    for (file, log_name) in &files {
         let name = file.display().to_string();
-        if stopped {
-            results.push(json!({ "file": name, "skipped": true }));
-            continue;
-        }
-        let mut run = s.lend();
-        let result = run_on_project(&mut run, &file, &steps, !a.flag("dry_run"));
-        s.give_back(run);
-        if result["ok"] == false {
-            failed += 1;
-            stopped = !keep_going;
-        }
+        let result = match &stopped_at {
+            Some(at) => json!({ "file": name, "skipped": true, "log": [format!("skipped: the run stopped at {at}")] }),
+            None => {
+                let mut run = s.lend();
+                run.dry_run = a.flag("dry_run");
+                let result = run_on_project(&mut run, file, &steps);
+                s.give_back(run);
+                if result["ok"] == false {
+                    failed += 1;
+                    stopped_at = (!keep_going).then(|| name.clone());
+                }
+                result
+            }
+        };
         if let Some(dir) = &logs {
             let lines: Vec<&str> = result["log"].as_array().into_iter().flatten().filter_map(Value::as_str).collect();
-            let log = dir.join(format!("{}.log", file.file_name().unwrap_or_default().to_string_lossy()));
+            let mut log = dir.join(log_name).into_os_string();
+            log.push(".log");
+            let log = PathBuf::from(log);
+            if let Some(parent) = log.parent() {
+                std::fs::create_dir_all(parent).map_err(|e| tr_fmt!("Cannot write {}: {}", parent.display(), openecraft_i18n::io_error(&e)))?;
+            }
             write(&log, format!("{}\n", lines.join("\n")).as_bytes())?;
         }
         results.push(result);
     }
-    Ok(json!({ "projects": results.len(), "failed": failed, "results": results }))
+    let mut out = json!({ "projects": results.len(), "failed": failed, "results": results });
+    // `{project}` is the file name: projects of the same name would write the same files.
+    let mut stems: Vec<String> = files.iter().map(|(f, _)| f.file_stem().unwrap_or_default().to_string_lossy().to_lowercase()).collect();
+    stems.sort();
+    if let Some(same) = stems.windows(2).find(|w| w[0] == w[1]).filter(|_| steps.iter().any(|(_, args)| Value::Object(args.clone()).to_string().contains("{project}"))) {
+        out["warning"] = json!(tr_fmt!("Several projects have the file name {}: the files the steps name after it are the same for them", same[0]));
+    }
+    Ok(out)
+}
+
+/// The projects of `folder` and its subfolders for `run_script`, with their paths in it; not the kept originals of
+/// upgraded projects (`.bak`), hidden folders (`.git`, `.cache`) and archives, which are not written back.
+fn run_files(folder: &Path) -> Result<Vec<(PathBuf, PathBuf)>, String> {
+    let kept = |c: std::path::Component| {
+        let name = c.as_os_str().to_string_lossy();
+        name.starts_with('.') || name.to_lowercase().ends_with(".bak")
+    };
+    Ok(project_files(folder)?
+        .into_iter()
+        .filter(|f| !f.extension().is_some_and(|e| e.eq_ignore_ascii_case(ARCHIVE_EXT)))
+        .filter_map(|f| {
+            let rel = f.strip_prefix(folder).ok()?.to_path_buf();
+            (!rel.parent().is_some_and(|p| p.components().any(kept))).then_some((f, rel))
+        })
+        .collect())
 }
 
 /// One project of `run_script`: its result with the answers of the steps and its log (lines for people and
-/// scripts, not translated); a failure names the step (counted from 0) and the code of its error.
-fn run_on_project(run: &mut Session, file: &Path, steps: &[Step], write: bool) -> Value {
+/// scripts, not translated); a failure names the step (counted from 0, `write` for writing the project back, none
+/// when it did not open) and the code of its error.
+fn run_on_project(run: &mut Session, file: &Path, steps: &[Step]) -> Value {
     let (mut answers, mut log) = (Vec::new(), vec![format!("open {}", file.display())]);
     let project = file.file_stem().unwrap_or_default().to_string_lossy().to_string();
-    let mut step = None;
+    let mut step = Value::Null;
     let mut ran = || -> Result<(), String> {
         run.open(&file.display().to_string())?;
-        for (i, (name, args)) in steps.iter().enumerate() {
-            step = Some(i);
+        for (i, (name, step_args)) in steps.iter().enumerate() {
+            step = json!(i);
             let entry = super::lookup(run, name).ok_or_else(|| tr_fmt!("Unknown command: {}. Run openecraft-cli help for a list.", name))?;
-            let args = args.iter().map(|(k, v)| (k.clone(), with_project(v, &project))).collect();
+            let mut args: Map<String, Value> = step_args.iter().map(|(k, v)| (k.clone(), with_project(v, &project))).collect();
+            // A file name of dots would lead out of the folder a path names.
+            if &args != step_args && (project.contains(['/', '\\']) || project.chars().all(|c| c == '.')) {
+                return Err(openecraft_api::coded(openecraft_api::ErrorKind::Refused, tr_fmt!("The file name {} cannot name the files of the steps", project)));
+            }
+            // The files named after the project stay in the folder of the MCP server too.
+            if let Some(root) = run.mcp_root.clone() {
+                crate::mcp::confine_call(&root, name, &mut args)?;
+            }
             answers.push(super::call(run, entry, &args)?);
             log.push(format!("{name}: ok"));
         }
-        step = None;
-        if write && run.unsaved() {
+        step = json!("write");
+        if !run.dry_run && run.unsaved() {
             run.write_back()?;
             log.push("written".into());
         }
@@ -400,13 +445,18 @@ fn run_on_project(run: &mut Session, file: &Path, steps: &[Step], write: bool) -
     let mut out = json!({ "file": file.display().to_string(), "ok": outcome.is_ok(), "results": answers });
     if let Err(e) = outcome {
         let code = openecraft_api::kind_of(&e).code();
-        log.push(match step.and_then(|i| steps.get(i)) {
-            Some((name, _)) => format!("{name}: failed ({code}): {e}"),
+        let at = match &step {
+            Value::Number(i) => i.as_u64().and_then(|i| steps.get(i as usize)).map(|(name, _)| name.clone()),
+            Value::String(w) => Some(w.clone()),
+            _ => None,
+        };
+        log.push(match at {
+            Some(at) => format!("{at}: failed ({code}): {e}"),
             None => format!("failed ({code}): {e}"),
         });
         out["error"] = json!(e);
         out["code"] = json!(code);
-        out["step"] = json!(step);
+        out["step"] = step;
     }
     out["log"] = json!(log);
     out

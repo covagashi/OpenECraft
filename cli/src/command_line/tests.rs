@@ -210,6 +210,10 @@ fn a_script_runs_on_three_projects_past_a_damaged_one_and_exits_non_zero() {
     let (summary, report) = failed_run(&e);
     assert_eq!(summary, "1 of 3 projects failed");
     assert_eq!(report["results"][2]["skipped"], true);
+    let e = cli(&["run_script", "--folder", &folder, "--steps", steps, "--output", &logs.display().to_string()]).unwrap_err();
+    assert!(failed_run(&e).1["results"][2]["log"][0].as_str().unwrap().starts_with("skipped: the run stopped at "));
+    // The log of the run before does not stay as if the project had run again.
+    assert!(std::fs::read_to_string(logs.join("c.oec.log")).unwrap().starts_with("skipped"));
     assert_eq!((company(&file("a.oec")), company(&file("c.oec"))), ("Stopped".into(), "ACME c".into()));
 }
 
@@ -238,4 +242,72 @@ fn a_script_file_runs_and_a_failing_step_writes_nothing() {
     assert!(cli(&["run_script", "--files", &a, "--steps", r#"[{"command": "run_script"}]"#]).is_err());
     assert!(cli(&["run_script", "--files", &a]).is_err());
     assert!(cli(&["run_script", "--steps", r#"[{"command": "project_info"}]"#]).is_err());
+}
+
+/// The files of a folder with their content, without those of `.cache`.
+fn files_of(dir: &std::path::Path) -> std::collections::BTreeMap<std::path::PathBuf, Vec<u8>> {
+    let mut out = std::collections::BTreeMap::new();
+    for e in std::fs::read_dir(dir).unwrap().flatten() {
+        let path = e.path();
+        if path.is_dir() {
+            if e.file_name() != ".cache" {
+                out.extend(files_of(&path));
+            }
+        } else {
+            out.insert(path.clone(), std::fs::read(&path).unwrap());
+        }
+    }
+    out
+}
+
+#[test]
+fn a_dry_run_writes_no_project_folder_and_refuses_to_save() {
+    let manifest = merged_folder("cli-run-script-dry-folder");
+    let folder = manifest.parent().unwrap().to_path_buf();
+    let before = files_of(&folder);
+    let steps = r#"[{"command": "set_project_info", "args": {"company": "Dry"}}, {"command": "project_info"}]"#;
+    let out: serde_json::Value = serde_json::from_str(&cli(&["run_script", "--files", &manifest.display().to_string(), "--steps", steps, "--dry_run"]).unwrap()).unwrap();
+    assert_eq!(out["results"][0]["results"][1]["company"], "Dry", "{out}");
+    assert!(files_of(&folder) == before, "a dry run changed the files of the project folder");
+    let save = r#"[{"command": "save_project", "args": {"path": "x.oec"}}]"#;
+    assert!(cli(&["run_script", "--files", &manifest.display().to_string(), "--steps", save, "--dry_run"]).is_err());
+}
+
+#[test]
+fn a_folder_run_leaves_out_kept_originals_hidden_folders_and_archives() {
+    let dir = temp_dir("cli-run-script-folder");
+    let projects = dir.join("projects");
+    for sub in ["A", "B", "plan.format3.bak", ".git"] {
+        std::fs::create_dir_all(projects.join(sub)).unwrap();
+        cli(&["new_project", "--path", &projects.join(sub).join("plan.oec").display().to_string()]).unwrap();
+    }
+    cli(&["-p", &projects.join("A").join("plan.oec").display().to_string(), "archive_project", "--path", &projects.join("plan.oecz").display().to_string()]).unwrap();
+    let logs = dir.join("logs");
+    let steps = r#"[{"command": "set_project_info", "args": {"description": "{project}"}}]"#;
+    let out: serde_json::Value = serde_json::from_str(&cli(&["run_script", "--folder", &projects.display().to_string(), "--steps", steps, "--output", &logs.display().to_string()]).unwrap()).unwrap();
+    let files: Vec<&str> = out["results"].as_array().unwrap().iter().map(|r| r["file"].as_str().unwrap()).collect();
+    assert_eq!(files.len(), 2, "{files:?}");
+    assert!(files.iter().all(|f| !f.contains(".bak") && !f.contains(".git") && !f.ends_with(".oecz")), "{files:?}");
+    // Projects of the same name keep their own logs, and the run says that {project} is the same for them.
+    assert!(logs.join("A").join("plan.oec.log").exists() && logs.join("B").join("plan.oec.log").exists());
+    assert!(out["warning"].as_str().unwrap().contains("plan"), "{out}");
+}
+
+#[test]
+fn a_script_with_a_byte_order_mark_runs_and_a_failed_write_names_the_step() {
+    let dir = temp_dir("cli-run-script-bom");
+    let a = dir.join("a.oec").display().to_string();
+    cli(&["new_project", "--path", &a]).unwrap();
+    let script = dir.join("script.json");
+    std::fs::write(&script, "\u{feff}[{\"command\": \"project_info\"}]").unwrap();
+    let out: serde_json::Value = serde_json::from_str(&cli(&["run_script", "--files", &a, "--script", &script.display().to_string()]).unwrap()).unwrap();
+    assert_eq!(out["failed"], 0, "{out}");
+    // An archive stays unchanged: the change of a step is not written, and the step is the write.
+    let archive = dir.join("a.oecz").display().to_string();
+    cli(&["-p", &a, "archive_project", "--path", &archive]).unwrap();
+    let steps = r#"[{"command": "set_project_info", "args": {"company": "ACME"}}]"#;
+    let e = cli(&["run_script", "--files", &archive, "--steps", steps]).unwrap_err();
+    let (_, report) = failed_run(&e);
+    assert_eq!(report["results"][0]["step"], "write", "{report}");
+    assert!(report["results"][0]["log"].as_array().unwrap().last().unwrap().as_str().unwrap().starts_with("write: failed"));
 }
