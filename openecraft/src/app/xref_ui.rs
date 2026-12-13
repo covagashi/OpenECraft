@@ -23,6 +23,8 @@ impl App {
             });
             let sample = format!("{}3{}4{}", x.prefix, x.separator, if x.row { format!("{}B", x.separator) } else { String::new() });
             ui.label(RichText::new(tr_fmt!("Example: {}", sample)).monospace());
+            ui.checkbox(&mut x.first_only, tr("Show only the first cross reference to each representation type"))
+                .on_hover_text(tr("The first main function and device box, not a list of all; the auxiliary contacts of a main function are always listed"));
             ui.separator();
             ui.label(RichText::new(tr("Structure of the target page")).strong());
             for s in [XrefStructure::Different, XrefStructure::Always, XrefStructure::Never] {

@@ -8,6 +8,7 @@
 3D model	3D-model
 3D routing	3D-routering
 3D view	3D-weergave
+A connection class needs a name	Een verbindingsklasse heeft een naam nodig
 A luminaire is calculated from its luminous flux alone: give its part a light distribution	Een armatuur wordt alleen uit zijn lichtstroom berekend: geef zijn artikel een lichtverdeling
 A motion named {} already exists	Er bestaat al een beweging met de naam {}
 A routing path needs {} points at least	Een routeringspad heeft minstens {} punten nodig
@@ -117,6 +118,8 @@ Configurator	Configurator
 Connect	Verbinden
 Connected to	Verbonden met
 Connecting…	Verbinden…
+Connection class	Verbindingsklasse
+Connection class {} already exists	Verbindingsklasse {} bestaat al
 Connection point	Aansluitpunt
 Connection points	Aansluitpunten
 Connections	Verbindingen
@@ -405,6 +408,7 @@ NO contact	Maakcontact
 Name	Naam
 Name (default: the name of the file)	Naam (standaard: de naam van het bestand)
 Name of the block	Naam van het blok
+Name of the copy	Naam van de kopie
 Name of the plot, e.g. the cadastral parcel	Naam van het perceel, bijv. het kadastrale perceel
 Name of the point, e.g. a survey point	Naam van het punt, bijv. een meetpunt
 Name of the scheme	Naam van het schema
@@ -469,9 +473,11 @@ No title block named {}	Geen titelblok met de naam {}
 No title block of the project named {}	Geen titelblok van het project met de naam {}
 No user defined property {}	Geen door de gebruiker gedefinieerde eigenschap {}
 No wire with id {}	Geen draad met id {}
+No workspace named {}	Geen werkruimte met de naam {}
 Nominal size	Nominale diameter
 None	Geen
 Not OK	Niet OK
+Not a check scheme: {}	Geen controleschema: {}
 Not a language code: {}	Geen taalcode: {}
 Not a macro file: {}	Geen macrobestand: {}
 Not a settings file: {}	Geen instellingenbestand: {}
@@ -760,6 +766,7 @@ Start page	Startpagina
 Started	Gestart
 State	Status
 Status	Status
+Step {} of the batch ({}) failed, the batch was taken back: {}	Stap {} van de batch ({}) is mislukt, de batch is teruggedraaid: {}
 Stop	Stop
 String	String
 Strip	Klemmenstrook
@@ -781,6 +788,7 @@ T-junction	T-stuk
 Table of contents	Inhoudsopgave
 Tables	Tabellen
 Tag	Aanduiding
+Target	Doel
 Task area	Taakgebied
 Technical data	Technische gegevens
 Temperature-rise verification (IEC 61439-1)	Verificatie van de temperatuurstijging (IEC 61439-1)
@@ -833,6 +841,7 @@ To check	Te controleren
 Tools	Gereedschappen
 Top	Boven
 Total	Totaal
+Total weight	Totaal gewicht
 Transformer	Transformator
 Tutorial	Tutorial
 Type	Type

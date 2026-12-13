@@ -136,11 +136,11 @@ fn list_nets(prj: &Project, a: &Args) -> Result<Value, String> {
 }
 
 pub fn kind(a: &Args) -> Result<TableKind, String> {
-    TableKind::from_key(a.req("table")).ok_or_else(|| tr_fmt!("Unknown table: {}", a.req("table")))
+    TableKind::from_key(a.req("table")).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown table: {}", a.req("table"))))
 }
 
 fn column(prj: &Project, kind: TableKind, name: &str) -> Result<usize, String> {
-    tables::column_index(prj, kind, name).ok_or_else(|| tr_fmt!("Unknown column: {}", name))
+    tables::column_index(prj, kind, name).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown column: {}", name)))
 }
 
 fn table_set(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
@@ -172,7 +172,7 @@ fn table_replace(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
 fn query(a: &Args) -> Result<Query, String> {
     let mut kinds = Vec::new();
     for code in crate::builtin::common::words(a.str("kinds").unwrap_or_default()) {
-        kinds.push(search::Kind::from_code(code).ok_or_else(|| tr_fmt!("Unknown kind: {}", code))?);
+        kinds.push(search::Kind::from_code(code).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown kind: {}", code)))?);
     }
     // `find` searches `text`, `replace_text` replaces `find`.
     let text = a.str("find").or(a.str("text")).unwrap_or_default();

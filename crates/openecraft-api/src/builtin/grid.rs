@@ -128,7 +128,7 @@ fn grid_settings(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
             let o = o.trim();
             let lib = grid::library(prj);
             if !o.is_empty() && !lib.iter().any(|p| p.id == o && !grid::is_national(p)) {
-                return Err(tr_fmt!("No grid operator profile {}", o));
+                return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No grid operator profile {}", o)));
             }
             if let Some(p) = lib.iter().find(|p| p.id == o) {
                 prj.grid.country = p.country.clone();

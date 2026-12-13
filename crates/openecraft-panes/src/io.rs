@@ -103,6 +103,8 @@ pub enum Purpose {
     Ribbon,
     /// Favorites of the Insert center (JSON) exported before.
     Favorites,
+    /// Saved workspaces (JSON) exported before, here or on another computer.
+    Workspaces,
 }
 
 /// What a drawing file is read for as a reference drawing.
@@ -162,6 +164,7 @@ impl FileKind for Purpose {
             Purpose::DeviceDescription => (tr("Device description (GSDML, ESI)"), &["xml"]),
             Purpose::Ribbon => (tr("Ribbon (JSON)"), &["json"]),
             Purpose::Favorites => (tr("Favorites (JSON)"), &["json"]),
+            Purpose::Workspaces => (tr("Workspaces (JSON)"), &["json"]),
         }
     }
 }

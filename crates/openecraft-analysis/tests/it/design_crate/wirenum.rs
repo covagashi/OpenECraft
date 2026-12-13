@@ -1,9 +1,12 @@
 #![allow(unused_imports)]
 use openecraft_core::wirenum::*;
 // uses of the module
-use openecraft_core::model::*;
-use openecraft_core::netlist::{Net, Netlist, PinRef};
-use std::borrow::Cow;
+use openecraft_core::model::*;
+
+use openecraft_core::netlist::{Net, Netlist, PinRef};
+
+use std::borrow::Cow;
+
 use std::collections::{HashMap, HashSet};
 use openecraft_core::sample::demo_project;
 use openecraft_core::symbols::{Func};
@@ -205,4 +208,32 @@ fn numbered_per_wire_a_wire_over_an_interruption_point_keeps_one_number() {
     renumber(&mut prj, &open, &bridged, false);
     assert_eq!(wire_number(&prj, 23), prj.pages[1].wires[0].number);
     assert_ne!(wire_number(&prj, 23), wire_number(&prj, 20));
+}
+
+#[test]
+fn wire_numbers_by_column_follow_the_column_numbering_of_the_frame() {
+    use openecraft_core::frame::{self, ColumnNumbering};
+    let mut prj = demo_project();
+    // A schematic page in front whose columns the later pages count on from.
+    let id = prj.new_id();
+    prj.pages.insert(0, Page::new(id, "0", "", PageKind::Schematic));
+    let (open, bridged) = nets(&prj);
+    let page = prj.pages.iter().position(|p| p.symbols.iter().any(|s| s.tag == "-Q1")).unwrap();
+    let numbers = |prj: &mut Project, scheme: NumberScheme, format: &str| {
+        prj.wire_numbering = WireNumbering { scheme, format: format.into(), ..Default::default() };
+        renumber(prj, &open, &bridged, false);
+        number_at(prj, |s| s.tag == "-Q1", 0)
+    };
+    let per_page = numbers(&mut prj, NumberScheme::PageColumn, "");
+    let column: usize = per_page.split('.').nth(1).unwrap().parse().unwrap();
+    let mut continued = frame::project_default(&prj);
+    continued.name = "Paths".into();
+    continued.column_numbering = ColumnNumbering::Project;
+    frame::set(&mut prj, continued).unwrap();
+    prj.forms.default_frame = "Paths".into();
+    let offset = frame::column_offset(&prj, page, ColumnNumbering::Project);
+    assert!(offset > 0, "earlier pages have columns");
+    let name = prj.pages[page].name.clone();
+    assert_eq!(numbers(&mut prj, NumberScheme::PageColumn, ""), format!("{name}.{}.1", column + offset));
+    assert_eq!(numbers(&mut prj, NumberScheme::Format, "{page}.{column}"), format!("{name}.{}", column + offset));
 }

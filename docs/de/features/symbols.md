@@ -1,6 +1,6 @@
 # Symbole und Bibliotheken
 
-Die mitgelieferten Symbolbibliotheken (IEC, NFPA / JIC, GB, GOST, JIS, Fluidtechnik, R&I, einpolig) und der Symboleditor für eigene Symbole.
+Die mitgelieferten Symbolbibliotheken (IEC, NFPA / JIC, GB, GOST, JIS, CH, Fluidtechnik, R&I, einpolig) und der Symboleditor für eigene Symbole.
 
 ## Symbolbibliothek IEC 60617
 
@@ -51,7 +51,10 @@ die GUS (GOST) und Japan (JIS) tragen die Kennbuchstaben nach GB/T 7159 (`KM`, `
 (`MC`, `MCCB`, `PBS`, `PL`, `THR` …), sodass platzierte Betriebsmittel als `-KM1`,
 `-MCCB1` nummeriert werden; gezeichnet sind sie wie die IEC-Symbole, die GB/T 4728 und
 JIS C 0617 übernehmen
-(die ESKD-Proportionen der GOST-Zeichnungen werden nicht nachgebildet). Eigene Symbole werden im Symboleditor gezeichnet
+(die ESKD-Proportionen der GOST-Zeichnungen werden nicht nachgebildet). Der Schweizer Satz
+(CH) zeichnet die Klemme, die PE- und N-Klemme und die Klemme mit vier Anschlusspunkten
+quadratisch statt rund; sie behalten den Kennbuchstaben `X` und verhalten sich in
+Klemmenleisten, Nummerierung und Berichten wie die IEC-Klemmen. Eigene Symbole werden im Symboleditor gezeichnet
 (Linien, Rechtecke, Kreise, Texte, Kennzeichen- / Beschriftungsfelder, Anschlusspunkte im
 4-mm-Raster, Funktion wie Hauptfunktion, Kontakt, Klemme, SPS-Punkt) oder von einem
 mitgelieferten Symbol kopiert; sie werden im Projekt gespeichert und als

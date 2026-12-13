@@ -141,7 +141,7 @@ pub fn side_places(def: &SymbolDef, s: &SymbolInst, side: TextSide) -> (TextPlac
 /// field shows the references).
 pub fn interruption_xref(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, s: &SymbolInst) -> Option<(String, Ink, Option<usize>)> {
     let key = s.interruption_key();
-    if references::has_field(def, s) || !idx.interruptions.contains_key(&key) {
+    if references::has_field(def, s) || !idx.interruptions.contains_key(&key) || references::display(prj, s) == references::Display::Never {
         return None;
     }
     let others: Vec<Loc> = idx.interruption_targets(prj, &key, s.id);

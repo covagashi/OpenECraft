@@ -1,2 +1,0 @@
-- **Enclosures and panel items name their devices by hidden id:** the device of a panel item, the device an enclosure is the article of and the owners of both now follow the device, so a renamed device shows its new tag in the cabinet layout without a text edit, and a tag entered there that names a device joins it. Files and exchange formats are unchanged.
-- **Project check and repair for the cabinet layout:** the check warns when an enclosure or panel item shows a tag other than the name of its device, and the repair binds it to the device of its tag.

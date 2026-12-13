@@ -223,7 +223,7 @@ fn a_page_symbol_or_wire_that_is_gone_refuses_the_edit() {
         Open::PageDescription { page: GONE, text: "x".into() },
         Open::FunctionText { page: spage, symbols: vec![sid, 999_999], text: "x".into() },
         Open::Mirror { page: spage, symbols: vec![999_999], mirror: true },
-        Open::Wires { page, wires: vec![wires[0], 999_999], color: "RD".into(), cross_section: String::new(), wire_type: String::new() },
+        Open::Wires { page, wires: vec![wires[0], 999_999], color: Some("RD".into()), cross_section: None, wire_type: None, class: None },
         Open::Wire { page, wire: 999_999, before: Box::new(wf.clone()), after: Box::new(wf.clone()) },
         Open::WireNumber { wires: vec![(page, wires[0]), (page, 999_999)], number: "7".into() },
         Open::Symbol { page: spage, symbol: 999_999, before: Box::new(sf.clone()), after: Box::new(sf.clone()) },
@@ -330,7 +330,7 @@ fn every_kind_of_open_edit_is_one_step_with_exact_undo_and_redo() {
     let on_page: Vec<u64> = session.prj.pages[spage.index].symbols.iter().filter(|s| !s.tag.is_empty()).map(|s| s.id).take(2).collect();
     one_open(&mut session, Open::FunctionText { page: spage, symbols: on_page.clone(), text: "Both".into() });
     one_open(&mut session, Open::Mirror { page: spage, symbols: on_page, mirror: true });
-    one_open(&mut session, Open::Wires { page, wires: wires.clone(), color: "RD".into(), cross_section: "2.5 mm²".into(), wire_type: "H07".into() });
+    one_open(&mut session, Open::Wires { page, wires: wires.clone(), color: Some("RD".into()), cross_section: Some("2.5 mm²".into()), wire_type: Some("H07".into()), class: Some("Safety".into()) });
     let wf = WireFields::of(find_wire(&session, page, wires[0]));
     let after = WireFields { hide_labels: true, explicit_junctions: Some(true), core_offset: Some(openecraft_core::geom::p(1.0, 1.0)), labels: vec![WireLabel::default()], ..wf.clone() };
     one_open(&mut session, Open::Wire { page, wire: wires[0], before: Box::new(wf), after: Box::new(after) });
@@ -500,3 +500,20 @@ fn a_terminal_is_edited_on_the_page_and_the_strip_it_was_drawn_with() {
     refused(&mut session, |s| open_edit(s, Open::TerminalKey { page: GONE, symbol: term, tag: "-X1".into(), key: "7".into() }));
 }
 
+
+#[test]
+fn an_edit_of_several_wires_changes_only_the_field_edited() {
+    let mut session = session();
+    let (page, wires) = cable_wires(&session);
+    let pi = page.index;
+    for (w, class) in wires.iter().take(2).zip(["Safety", "Analog"]) {
+        let at = session.prj.pages[pi].wires.iter().position(|x| x.id == *w).unwrap();
+        session.prj.test_edit().pages[pi].wires[at].class = class.into();
+    }
+    session.commit(true);
+    let two = wires[..2].to_vec();
+    one_open(&mut session, Open::Wires { page, wires: two.clone(), color: Some("RD".into()), cross_section: None, wire_type: None, class: None });
+    let classes: Vec<&str> = two.iter().map(|&w| find_wire(&session, page, w).class.as_str()).collect();
+    assert_eq!(classes, ["Safety", "Analog"], "each wire keeps its class");
+    assert!(two.iter().all(|&w| find_wire(&session, page, w).color == "RD"));
+}

@@ -8,6 +8,7 @@
 3D model	3D 모델
 3D routing	3D 배선 경로
 3D view	3D 보기
+A connection class needs a name	연결 클래스에는 이름이 필요합니다
 A luminaire is calculated from its luminous flux alone: give its part a light distribution	조명기구는 광속만으로 계산됩니다. 해당 부품에 배광을 지정하세요
 A motion named {} already exists	이름이 {}인 모션이 이미 있습니다
 A routing path needs {} points at least	배선 경로에는 점이 {}개 이상 필요합니다
@@ -113,6 +114,8 @@ Configurator	컨피규레이터
 Connect	연결
 Connected to	연결 대상
 Connecting…	연결 중…
+Connection class	연결 클래스
+Connection class {} already exists	연결 클래스 {}이(가) 이미 있습니다
 Connection point	연결 지점
 Connection points	연결 지점
 Connections	연결
@@ -399,6 +402,7 @@ NO contact	a접점
 Name	이름
 Name (default: the name of the file)	이름(기본값: 파일 이름)
 Name of the block	블록 이름
+Name of the copy	사본 이름
 Name of the plot, e.g. the cadastral parcel	부지 이름 (예: 지번)
 Name of the point, e.g. a survey point	점 이름 (예: 측량점)
 Name of the scheme	스키마 이름
@@ -463,9 +467,11 @@ No title block named {}	이름이 {}인 표제란이 없습니다
 No title block of the project named {}	프로젝트에 이름이 {}인 표제란이 없습니다
 No user defined property {}	사용자 정의 속성 {}이(가) 없습니다
 No wire with id {}	ID가 {}인 전선 없음
+No workspace named {}	{}(이)라는 작업 공간이 없습니다
 Nominal size	호칭경
 None	없음
 Not OK	OK 아님
+Not a check scheme: {}	검사 스키마가 아닙니다: {}
 Not a language code: {}	언어 코드가 아님: {}
 Not a macro file: {}	매크로 파일이 아님: {}
 Not a settings file: {}	설정 파일이 아님: {}
@@ -753,6 +759,7 @@ Start page	시작 페이지
 Started	시작됨
 State	상태
 Status	상태
+Step {} of the batch ({}) failed, the batch was taken back: {}	배치의 단계 {} ({})이(가) 실패하여 배치 전체를 취소했습니다: {}
 Stop	정지
 String	스트링
 Strip	피복 제거
@@ -774,6 +781,7 @@ T-junction	T분기점
 Table of contents	목차
 Tables	테이블
 Tag	태그
+Target	대상
 Task area	작업 영역
 Technical data	기술 데이터
 Temperature-rise verification (IEC 61439-1)	온도 상승 검증 (IEC 61439-1)
@@ -827,6 +835,7 @@ To check	확인 필요
 Tools	공구
 Top	위쪽
 Total	총계
+Total weight	총 중량
 Transformer	변압기
 Tutorial	튜토리얼
 Type	유형

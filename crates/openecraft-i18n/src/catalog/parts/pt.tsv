@@ -14,6 +14,8 @@ A project names who changed it last.	Um projeto indica quem o alterou por últim
 A role is a set of rights. Grants give a user or a group a role on projects (* and ? as wildcards, * for all); a deny grant takes the rights of the role away, whatever other grants give.	Uma função é um conjunto de direitos. As concessões dão a um usuário ou grupo uma função sobre projetos (* e ? como curingas, * para todos); uma concessão de negação retira os direitos da função, independentemente do que outras concessões concedam.
 A role is a set of rights. Grants give a user or a group a role on the parts of a manufacturer (* and ? as wildcards, * for all); a deny grant takes the rights of the role away, whatever other grants give.	Uma função é um conjunto de direitos. As concessões dão a um usuário ou grupo uma função sobre as peças de um fabricante (* e ? como curingas, * para todos); uma concessão de negação retira os direitos da função, independentemente do que outras concessões concedam.
 A user name must not be empty or contain blanks	Um nome de usuário não pode estar vazio nem conter espaços
+A workspace named {} exists already	Já existe um espaço de trabalho chamado {}
+A workspace needs a name	Um espaço de trabalho precisa de um nome
 Accept any certificate (test installations only)	Aceitar qualquer certificado (somente instalações de teste)
 Access rights	Direitos de acesso
 Access settings saved	Configurações de acesso salvas
@@ -319,6 +321,7 @@ No users	Nenhum usuário
 Nobody works on a project	Ninguém está trabalhando em um projeto
 Non-return valves	Válvulas de retenção
 None (only grants)	Nenhuma (somente concessões)
+Not a workspace file: {}	Não é um arquivo de espaços de trabalho: {}
 Not mounted	Não montado
 Not saved	Não salvo
 Nothing to save	Nada a salvar
@@ -601,7 +604,9 @@ Transmitter	Transmissor
 Transporter	Veículo de transporte
 Undefined	Indefinido
 Under the part (base)	Sob o artigo (base)
+Unknown conflict rule: {} (refuse or rename)	Regra de conflito desconhecida: {} (refuse ou rename)
 Unknown format	Formato desconhecido
+Unknown workspace template: {} ({})	Modelo de espaço de trabalho desconhecido: {} ({})
 Uploading {} to Vault ({} %)…	Enviando {} para o Vault ({} %)…
 Uploading {} to Vault…	Enviando {} para o Vault…
 User account	Conta de usuário

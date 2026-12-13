@@ -107,7 +107,7 @@ fn a_click_in_an_open_popup_outside_the_views_compares_them() {
     draw(&ctx, &mut app, vec![button(false)], all_views);
     assert_eq!(stats::counts().pages_compared, 0);
     // The same click with a popup open (an entry of a menu that reaches past the view): the views compare.
-    egui::Popup::open_id(&ctx, egui::Id::new("a menu of a view"));
+    egui::Popup::open_id(&ctx, egui::Id::unique("a menu of a view"));
     stats::reset();
     draw(&ctx, &mut app, vec![button(true)], all_views);
     assert!(stats::counts().pages_compared >= app.session.prj.pages.len(), "{:?}", stats::counts());

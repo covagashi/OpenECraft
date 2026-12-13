@@ -36,6 +36,8 @@ enum Saved {
         ids: Vec<u64>,
         saved: Vec<Page>,
         next_id: u64,
+        /// The counters, which a step on pages may move (tags given automatically).
+        numbering: crate::model::allocation::Numbering,
         count: usize,
         #[cfg(debug_assertions)]
         full: Box<Project>,
@@ -128,7 +130,10 @@ impl<'a> Ctx<'a> {
         };
         if let Some(saved) = saved {
             let result = f(self.prj);
-            return self.finish(saved, result);
+            let result = self.finish(saved, result);
+            // The values given automatically are marks of this step's ops now.
+            self.prj.numbering.given.clear();
+            return result;
         }
         stats::cloned_project();
         let mut after = self.prj.clone();
@@ -138,6 +143,7 @@ impl<'a> Ctx<'a> {
             return Err(openecraft_i18n::tr("The change gives objects ids that repeat").into());
         }
         *self.prj = after;
+        self.prj.numbering.given.clear();
         self.ops.extend(typed.into_iter().map(Op::Typed));
         Ok(result)
     }
@@ -154,6 +160,7 @@ impl<'a> Ctx<'a> {
             ids: pages.to_vec(),
             saved,
             next_id: self.prj.next_id,
+            numbering: self.prj.numbering.clone(),
             count: self.prj.pages.len(),
             #[cfg(debug_assertions)]
             full: Box::new(self.prj.clone()),
@@ -177,7 +184,7 @@ impl<'a> Ctx<'a> {
                 self.ops.extend(typed.map(Op::Typed));
                 Ok(result)
             }
-            Saved::Pages { ids, saved, next_id, count, #[cfg(debug_assertions)] full } => {
+            Saved::Pages { ids, saved, next_id, numbering, count, #[cfg(debug_assertions)] full } => {
                 let restore = |ctx: &mut Self| {
                     for pg in &saved {
                         if let Some(slot) = ctx.prj.pages.iter_mut().find(|x| x.id == pg.id) {
@@ -185,6 +192,7 @@ impl<'a> Ctx<'a> {
                         }
                     }
                     ctx.prj.next_id = next_id;
+                    ctx.prj.numbering = numbering.clone();
                 };
                 let result = match result {
                     Ok(r) => r,
@@ -209,12 +217,13 @@ impl<'a> Ctx<'a> {
                         && self.prj.devices == full.devices
                         && self.prj.names == full.names
                         && self.prj.parts == full.parts
-                        && changed_beside_objects(&full, self.prj).iter().all(|c| c.field() == "next_id"),
-                    "a step changed more than the pages {ids:?} and the counter of ids"
+                        && changed_beside_objects(&full, self.prj).iter().all(|c| matches!(c.field(), "next_id" | "numbering")),
+                    "a step changed more than the pages {ids:?}, the counter of ids and the counters of values"
                 );
                 if self.prj.next_id != next_id {
                     ops.push(TypedOp::SetField { before: std::sync::Arc::new(FieldValue::next_id(next_id)), after: std::sync::Arc::new(FieldValue::next_id(self.prj.next_id)) });
                 }
+                ops.extend(super::tables::numbering_ops(&numbering, &self.prj.numbering));
                 self.ops.extend(ops.into_iter().map(Op::Typed));
                 Ok(result)
             }

@@ -8,6 +8,7 @@
 3D model	Model 3D
 3D routing	Pozare 3D
 3D view	Vedere 3D
+A connection class needs a name	O clasă de conexiune are nevoie de un nume
 A luminaire is calculated from its luminous flux alone: give its part a light distribution	Un corp de iluminat este calculat numai după fluxul său luminos: atribuiți articolului său o distribuție luminoasă
 A motion named {} already exists	Există deja o mișcare cu numele {}
 A routing path needs {} points at least	O cale de pozare necesită cel puțin {} puncte
@@ -117,6 +118,8 @@ Configurator	Configurator
 Connect	Conectare
 Connected to	Conectat la
 Connecting…	Se conectează…
+Connection class	Clasă de conexiune
+Connection class {} already exists	Clasa de conexiune {} există deja
 Connection point	Punct de conexiune
 Connection points	Puncte de conexiune
 Connections	Conexiuni
@@ -405,6 +408,7 @@ NO contact	Contact normal deschis
 Name	Nume
 Name (default: the name of the file)	Nume (implicit: numele fișierului)
 Name of the block	Numele blocului
+Name of the copy	Numele copiei
 Name of the plot, e.g. the cadastral parcel	Numele terenului, de ex. parcela cadastrală
 Name of the point, e.g. a survey point	Numele punctului, de ex. un punct geodezic
 Name of the scheme	Numele schemei
@@ -469,9 +473,11 @@ No title block named {}	Niciun cartuș numit {}
 No title block of the project named {}	Niciun cartuș al proiectului numit {}
 No user defined property {}	Nu există proprietatea definită de utilizator {}
 No wire with id {}	Niciun conductor cu ID-ul {}
+No workspace named {}	Niciun spațiu de lucru numit {}
 Nominal size	Diametru nominal
 None	Niciuna
 Not OK	Nu este OK
+Not a check scheme: {}	Nu este o schemă de verificare: {}
 Not a language code: {}	Nu este un cod de limbă: {}
 Not a macro file: {}	Nu este un fișier de macro-uri: {}
 Not a settings file: {}	Nu este un fișier de setări: {}
@@ -760,6 +766,7 @@ Start page	Pagina de start
 Started	Început
 State	Stare
 Status	Stare
+Step {} of the batch ({}) failed, the batch was taken back: {}	Pasul {} al lotului ({}) a eșuat, lotul a fost anulat: {}
 Stop	Oprire
 String	Șir
 Strip	Șir de cleme
@@ -781,6 +788,7 @@ T-junction	Piesă T
 Table of contents	Cuprins
 Tables	Tabele
 Tag	Identificator
+Target	Destinație
 Task area	Zonă de lucru
 Technical data	Date tehnice
 Temperature-rise verification (IEC 61439-1)	Verificarea încălzirii (IEC 61439-1)
@@ -834,6 +842,7 @@ To check	De verificat
 Tools	Scule
 Top	Sus
 Total	Total
+Total weight	Greutate totală
 Transformer	Transformator
 Tutorial	Tutorial
 Type	Tip
