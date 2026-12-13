@@ -174,6 +174,16 @@ fn run_report_definition_lists_the_pct_loops_of_the_analysis() {
     assert!(rows.iter().any(|r| r[1].as_str().unwrap().contains("TIC")), "{rows:?}");
 }
 
+#[test]
+fn run_report_definition_lists_the_markers_of_the_analysis() {
+    let (p, prj) = setup();
+    let def = json!({ "root": "marker", "filter": "category = \"Device marker\"", "columns": [{ "header": "Text", "format": "marker.text" }, { "header": "Count", "format": "count", "aggregate": "sum" }], "groups": ["category"] }).to_string();
+    let out = read_answer(&p, &prj, "run_report_definition", json!({ "definition": def }));
+    let rows = out["rows"].as_array().unwrap();
+    assert_eq!(rows.len(), 1, "{rows:?}");
+    assert!(rows[0][1].as_str().unwrap().parse::<u32>().unwrap() > 1, "{rows:?}");
+}
+
 /// The demo project with terminal diagram blocks at =A1, =A1.P2, =A10 and =B1+CAB1, their pages
 /// generated (one step, undone exactly).
 fn blocks_at_levels() -> (crate::Plugins, Project) {

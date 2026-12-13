@@ -1065,6 +1065,7 @@ Manual switch NO, latching	手動スイッチ a接点 (保持形)
 Manual work	手作業
 Manufacturer's table	メーカーの表
 Manufacturing line (stations as levels)	製造ライン (ステーションを階層として)
+Marker {}	マーカー {}
 Marking (CSV)	マーキング (CSV)
 Marking (Excel)	マーキング (Excel)
 Mass	質量

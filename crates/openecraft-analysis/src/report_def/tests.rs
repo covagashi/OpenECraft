@@ -484,3 +484,50 @@ fn a_loop_root_runs_alone_as_with_its_analysis_and_refuses_unknown_names() {
     let on_device = run_alone(&prj, &ReportDef { root: ReportRoot::Device, columns: vec![col("Loop", "loop.name", 1.0)], ..def }).unwrap();
     assert!(!on_device.rows.is_empty() && on_device.rows.iter().all(|r| !r[0].is_empty()), "every row an error message");
 }
+
+/// The marking report as a definition over the markers of the analysis.
+fn marking_list() -> ReportDef {
+    ReportDef {
+        name: "marking_list".into(),
+        root: ReportRoot::Marker,
+        columns: vec![
+            col("Material", "material", 1.2),
+            col("Category", "category", 1.0),
+            col("Text", "text", 1.6),
+            col("Count", "count", 0.5),
+            col("Enclosure", "enclosure", 0.8),
+            col("Belongs to", "group", 1.6),
+        ],
+        ..ReportDef::default()
+    }
+}
+
+#[test]
+fn the_marking_report_runs_from_a_definition_equal_to_its_function() {
+    assert!(assert_same(&marking_list(), ReportKind::Marking) > 0, "some project has markers");
+}
+
+#[test]
+fn a_marker_root_runs_alone_as_with_its_analysis_and_refuses_unknown_names() {
+    let prj = demo_project();
+    let an = Analysis::build(&prj);
+    let def = ReportDef { columns: vec![col("Text", "marker.text", 1.0), col("Count", "count", 0.5)], ..marking_list() };
+    let alone = run_alone(&prj, &def).unwrap();
+    assert!(!alone.rows.is_empty());
+    assert_eq!(alone.rows, run(&prj, &an, &def).unwrap().rows);
+    assert_eq!(alone.targets, table(&prj, &an, ReportKind::Marking).targets, "a marker leads nowhere, as in the marking report");
+    let rows = DerivedRows::markers(&prj, &an.index, &an.connections);
+    let m = Object::Derived(DerivedKind::Marker, 0);
+    let read = |obj: &Object, text: &str| evaluate_text_in(&prj, Some(&rows), obj, text).unwrap().value;
+    assert_eq!(read(&m, "marker.text"), read(&m, "text"));
+    assert!(matches!(read(&m, "count"), Value::Num(n) if n >= 1.0), "a count is a number");
+    assert!(matches!(read(&m, "nonsense"), Value::Error(_)), "an unknown name is refused");
+    assert!(matches!(read(&m, "loop.name"), Value::Error(_)), "a marker is no loop");
+    assert!(matches!(read(&Object::Derived(DerivedKind::Loop, 0), "text"), Value::Error(_)), "a loop is no marker");
+    let total = ReportDef { groups: vec!["material".into()], columns: vec![col("Material", "material", 1.0), ReportColumn { aggregate: Some(Aggregate::Sum), ..col("Count", "count", 0.5) }], ..def.clone() };
+    let pieces = run(&prj, &an, &total).unwrap();
+    let material = openecraft_core::marking::material(&openecraft_core::marking::markers(&prj, &an.index, &an.connections));
+    assert_eq!(pieces.rows.iter().filter(|r| !r[0].is_empty()).map(|r| (r[0].clone(), r[1].clone())).collect::<Vec<_>>(), material.iter().map(|(p, n)| (p.clone(), n.to_string())).collect::<Vec<_>>(), "the sum of count is the marker material");
+    let on_device = run_alone(&prj, &ReportDef { root: ReportRoot::Device, columns: vec![col("Text", "marker.text", 1.0)], ..def }).unwrap();
+    assert!(!on_device.rows.is_empty() && on_device.rows.iter().all(|r| !r[0].is_empty()), "every row an error message");
+}

@@ -1050,6 +1050,7 @@ Manual switch NO, latching	수동 스위치 a접점, 래칭
 Manual work	수작업
 Manufacturer's table	제조업체 표
 Manufacturing line (stations as levels)	제조 라인(스테이션을 레벨로)
+Marker {}	마커 {}
 Marking (CSV)	마킹(CSV)
 Marking (Excel)	마킹(Excel)
 Mass	질량

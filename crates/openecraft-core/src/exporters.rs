@@ -132,11 +132,11 @@ pub fn builtin() -> Vec<Exporter> {
     }))
     .exporter_with("marking", tr_const!("Marking (CSV)"), "csv", false, vec![SCHEME], text(|prj, an, a| {
         let scheme = marking_scheme(prj, a)?;
-        Ok(crate::marking::text(&crate::marking::markers(prj, &an.connections), &scheme))
+        Ok(crate::marking::text(&crate::marking::markers(prj, &an.index, &an.connections), &scheme))
     }))
     .exporter_with("marking_xlsx", tr_const!("Marking (Excel)"), "xlsx", true, vec![SCHEME], |prj, an, a| {
         let scheme = marking_scheme(prj, a)?;
-        Ok(Export::Binary(crate::marking::xlsx(&crate::marking::markers(prj, &an.connections), &scheme)))
+        Ok(Export::Binary(crate::marking::xlsx(&crate::marking::markers(prj, &an.index, &an.connections), &scheme)))
     })
     .exporter_with("device_list", tr_const!("Device list (CSV): tag, ID, description, part"), "csv", false, vec![SYSTEM], text(|prj, _, a| Ok(crate::interchange::device_list_csv(prj, a.str("system").unwrap_or_default()))))
     .exporter_with("dictionary", tr_const!("Translation dictionary (CSV)"), "csv", false, vec![], text(|prj, _, _| Ok(crate::translation::to_csv(prj))));

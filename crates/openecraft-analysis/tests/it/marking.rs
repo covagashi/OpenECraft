@@ -16,7 +16,7 @@ fn demo() -> (Project, Analysis) {
 #[test]
 fn marker_material_in_the_bill_of_materials_and_report() {
     let (prj, an) = demo();
-    let markers = markers(&prj, &an.connections);
+    let markers = markers(&prj, &an.index, &an.connections);
     let bom = &an.report(&prj, openecraft_core::model::ReportKind::BillOfMaterials).unwrap();
     for (part, n) in material(&markers) {
         let row = bom.rows.iter().find(|r| r[3] == part).unwrap_or_else(|| panic!("{part} in the BOM"));

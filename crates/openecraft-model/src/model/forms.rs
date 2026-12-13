@@ -504,12 +504,14 @@ pub enum ReportRoot {
     Tubing,
     /// The PCT loops of the analysis, as the PCT loop list lists them.
     PctLoop,
+    /// The markers of the analysis, as the marking report lists them.
+    Marker,
 }
 
 impl ReportRoot {
     /// The rows come from an analysis of the project, not from the project alone.
     pub fn analysed(self) -> bool {
-        matches!(self, ReportRoot::Net | ReportRoot::PlcChannel | ReportRoot::Hose | ReportRoot::Tubing | ReportRoot::PctLoop)
+        matches!(self, ReportRoot::Net | ReportRoot::PlcChannel | ReportRoot::Hose | ReportRoot::Tubing | ReportRoot::PctLoop | ReportRoot::Marker)
     }
 }
 
