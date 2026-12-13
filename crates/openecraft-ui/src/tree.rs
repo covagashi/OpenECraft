@@ -104,8 +104,10 @@ fn keys(ui: &Ui, header: &egui::Response, id: Id) {
         ctx.data_mut(|d| d.insert_temp(current_id(), header.id));
     }
     let focused = header.has_focus();
-    let hovered = ctx.pointer_hover_pos().is_some_and(|p| ui.clip_rect().contains(p));
-    if !focused && !(current(ctx) == Some(header.id) && hovered) {
+    // Over the tree itself, not over a window in front of it.
+    let hovered = ctx.pointer_hover_pos().is_some_and(|p| ui.clip_rect().contains(p) && ctx.layer_id_at(p).is_none_or(|l| l == ui.layer_id()));
+    // `+`, `-` and `*` typed into a text field (a filter, a designation) stay there.
+    if !focused && (ctx.text_edit_focused() || !(current(ctx) == Some(header.id) && hovered)) {
         return;
     }
     let mut actions = Vec::new();
