@@ -1919,7 +1919,9 @@ Outputs	Kimenetek
 Outside the plot boundary: {}	A telekhatáron kívül: {}
 Overall dimensions	Befoglaló méretek
 Overhang	Túlnyúlás
+Overwrite	Felülírás
 Overwrite from the template: the panes of the built-in workspace at their default places	Felülírás a sablonból: a beépített munkaterület panelei az alapértelmezett helyükön
+Overwrite the workspace {} with the panes of the built-in workspace {}?	Felülírja a(z) {} munkaterületet a beépített {} munkaterület paneleivel?
 Own colour	Saját szín
 Own drawn form	Saját rajzolt űrlap
 Own groups	Saját csoportok

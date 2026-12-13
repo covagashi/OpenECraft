@@ -95,9 +95,20 @@ fn read_or_new(path: &str) -> Result<Vec<Raw>, String> {
     }
 }
 
+/// Writes the file whole or not at all: through a file beside it, renamed (the editor
+/// may read it at the same time).
 fn write(path: &Path, list: &[Raw]) -> Result<(), String> {
-    let written = path.parent().filter(|p| !p.as_os_str().is_empty()).map_or(Ok(()), std::fs::create_dir_all).and_then(|()| std::fs::write(path, file::to_file(list)));
-    written.map_err(|e| tr_fmt!("Cannot write {}: {}", path.display(), openecraft_i18n::io_error(&e)))
+    let tmp = path.with_extension(format!("{}.tmp", std::process::id()));
+    let written = path
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .map_or(Ok(()), std::fs::create_dir_all)
+        .and_then(|()| std::fs::write(&tmp, file::to_file(list)))
+        .and_then(|()| std::fs::rename(&tmp, path));
+    written.map_err(|e| {
+        let _ = std::fs::remove_file(&tmp);
+        tr_fmt!("Cannot write {}: {}", path.display(), openecraft_i18n::io_error(&e))
+    })
 }
 
 fn describe(l: &Raw) -> Value {
@@ -178,8 +189,11 @@ fn import_workspaces(_: &mut Session, a: &Args) -> Result<Value, String> {
 }
 
 fn export_workspaces(_: &mut Session, a: &Args) -> Result<Value, String> {
-    let names: Vec<String> = a.str("names").unwrap_or_default().split(',').map(str::trim).filter(|n| !n.is_empty()).map(String::from).collect();
-    let list = file::pick(&read(a.req("path"))?, &names)?;
+    let all = read(a.req("path"))?;
+    let names = a.str("names").unwrap_or_default().trim();
+    // A name with a comma in it is taken whole.
+    let names: Vec<String> = if all.iter().any(|l| l.name() == names) { vec![names.to_string()] } else { names.split(',').map(str::trim).filter(|n| !n.is_empty()).map(String::from).collect() };
+    let list = file::pick(&all, &names)?;
     let to = a.req("output");
     write(Path::new(to), &list)?;
     Ok(json!({ "exported": list.iter().map(|l| l.name()).collect::<Vec<_>>(), "path": to }))

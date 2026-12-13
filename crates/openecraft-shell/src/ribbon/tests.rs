@@ -163,3 +163,11 @@ fn view_back_and_forward_leave_the_key_tips_of_the_view_tab_as_they_were() {
     assert_eq!(&tips[..VIEW_TIPS.len()], VIEW_TIPS);
     assert_eq!(&tips[VIEW_TIPS.len()..], "000", "no letter or digit is left for them");
 }
+
+#[test]
+fn own_groups_keep_commands_stored_under_a_former_id() {
+    let c = Custom::from_json(r#"{"groups":[{"tab":"view","title":"Mine","commands":["saved_workspaces","save_workspace","gone"]}]}"#).unwrap();
+    assert_eq!(c.groups[0].commands, ["workspace_open", "workspace_save"]);
+    let (_, _, cmds) = c.groups_of(tab(TabId::View)).remove(0);
+    assert_eq!(cmds, [Cmd::SavedWorkspaces, Cmd::SaveWorkspace]);
+}

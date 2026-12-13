@@ -1938,7 +1938,9 @@ Outputs	Lähdöt
 Outside the plot boundary: {}	Tontin rajan ulkopuolella: {}
 Overall dimensions	Kokonaismitat
 Overhang	Räystään ulkonema
+Overwrite	Korvaa
 Overwrite from the template: the panes of the built-in workspace at their default places	Korvaa mallista: sisäänrakennetun työtilan ruudut oletuspaikoillaan
+Overwrite the workspace {} with the panes of the built-in workspace {}?	Korvataanko työtila {} sisäänrakennetun työtilan {} ruuduilla?
 Own colour	Oma väri
 Own drawn form	Oma piirretty lomake
 Own groups	Omat ryhmät

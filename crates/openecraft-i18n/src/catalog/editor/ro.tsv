@@ -1919,7 +1919,9 @@ Outputs	Ieșiri
 Outside the plot boundary: {}	În afara limitei terenului: {}
 Overall dimensions	Dimensiuni de gabarit
 Overhang	Consolă
+Overwrite	Suprascrie
 Overwrite from the template: the panes of the built-in workspace at their default places	Suprascriere din șablon: panourile spațiului de lucru integrat la locurile lor implicite
+Overwrite the workspace {} with the panes of the built-in workspace {}?	Suprascrieți spațiul de lucru {} cu panourile spațiului de lucru integrat {}?
 Own colour	Culoare proprie
 Own drawn form	Formular desenat propriu
 Own groups	Grupuri proprii

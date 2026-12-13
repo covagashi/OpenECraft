@@ -1888,7 +1888,9 @@ Outputs	출력
 Outside the plot boundary: {}	부지 경계 밖: {}
 Overall dimensions	전체 치수
 Overhang	처마 내밀기
+Overwrite	덮어쓰기
 Overwrite from the template: the panes of the built-in workspace at their default places	템플릿으로 덮어쓰기: 기본 작업 공간의 창을 기본 위치에 배치
+Overwrite the workspace {} with the panes of the built-in workspace {}?	작업 공간 {0}을(를) 기본 작업 공간 {1}의 창으로 덮어쓸까요?
 Own colour	고유 색상
 Own drawn form	직접 그린 양식
 Own groups	자체 그룹

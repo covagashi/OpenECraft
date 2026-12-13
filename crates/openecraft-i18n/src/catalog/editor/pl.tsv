@@ -1920,7 +1920,9 @@ Outputs	Wyjścia
 Outside the plot boundary: {}	Poza granicą działki: {}
 Overall dimensions	Wymiary całkowite
 Overhang	Okap wysunięty
+Overwrite	Nadpisz
 Overwrite from the template: the panes of the built-in workspace at their default places	Nadpisz z szablonu: panele wbudowanego obszaru roboczego w domyślnych miejscach
+Overwrite the workspace {} with the panes of the built-in workspace {}?	Nadpisać obszar roboczy {} panelami wbudowanego obszaru roboczego {}?
 Own colour	Własny kolor
 Own drawn form	Własny rysowany formularz
 Own groups	Własne grupy

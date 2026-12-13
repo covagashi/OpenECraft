@@ -6,6 +6,8 @@ use openecraft_client::workspaces as file;
 /// is overwritten from.
 pub(super) struct ManageLayouts {
     template: Workspace,
+    /// The saved workspace whose overwrite from the template waits for the confirmation.
+    confirm: Option<String>,
 }
 
 impl App {
@@ -95,6 +97,7 @@ impl App {
         ui.separator();
         if ui.button(tr("Save current…")).on_hover_text(tr("Saves the workspace, the arrangement of the panels and the open windows")).clicked() {
             self.layout_name = Some(String::new());
+            self.layout_description.clear();
             ui.close();
         }
         for cmd in [Cmd::ManageWorkspaces, Cmd::ImportWorkspaces, Cmd::ExportWorkspaces] {
@@ -161,13 +164,22 @@ impl App {
         if save {
             let mut layout = self.current_layout(&name);
             layout.description = std::mem::take(&mut self.layout_description).trim().to_string();
+            // Saved again under its name without a new description: it keeps its own.
+            if layout.description.is_empty() {
+                if let Some(l) = self.layouts.iter().find(|l| l.name == name.trim()) {
+                    layout.description = l.description.clone();
+                }
+            }
             workspaces::save(&mut self.layouts, layout);
         } else if open && !cancel {
             self.layout_name = Some(name);
+        } else {
+            self.layout_description.clear();
         }
     }
 
-    /// Workspace › Export workspaces: the saved workspaces as a file.
+    /// View › Workspaces › Export workspaces (all) and Manage workspaces (one): the saved
+    /// workspaces as a file.
     pub(super) fn export_layouts(&mut self, ctx: &egui::Context, names: &[String]) {
         if self.layouts.is_empty() {
             self.notify(ctx, tr("No saved workspaces yet."));
@@ -176,7 +188,7 @@ impl App {
         match file::pick(&self.layouts, names) {
             Ok(list) => {
                 let name = match names {
-                    [one] => format!("{}.json", one.chars().map(|c| if c.is_alphanumeric() || c == '-' || c == ' ' { c } else { '_' }).collect::<String>()),
+                    [one] => openecraft_core::projects::file_name(one, "json"),
                     _ => "workspaces.json".into(),
                 };
                 self.export(ctx, name, (tr("Workspaces (JSON)"), "json"), file::to_file(&list));
@@ -274,9 +286,30 @@ impl App {
         if let Some(name) = export {
             self.export_layouts(ctx, &[name]);
         }
-        if let Some(name) = overwrite {
-            if let Err(e) = file::overwrite(&mut self.layouts, &name, manage.template.key()) {
-                self.notify_error(ctx, e);
+        if overwrite.is_some() {
+            manage.confirm = overwrite;
+        }
+        if let Some(name) = manage.confirm.clone() {
+            let mut answer = None;
+            egui::Modal::new(egui::Id::unique("confirm_overwrite_layout")).show(ctx, |ui| {
+                ui.label(tr_fmt!("Overwrite the workspace {} with the panes of the built-in workspace {}?", name, tr(manage.template.title())));
+                ui.add_space(8.0);
+                ui.horizontal(|ui| {
+                    if ui.button(tr("Overwrite")).clicked() {
+                        answer = Some(true);
+                    }
+                    if ui.button(tr("Cancel")).clicked() || ui.input(|i| i.key_pressed(egui::Key::Escape)) {
+                        answer = Some(false);
+                    }
+                });
+            });
+            if let Some(yes) = answer {
+                manage.confirm = None;
+                if yes {
+                    if let Err(e) = file::overwrite(&mut self.layouts, &name, manage.template.key()) {
+                        self.notify_error(ctx, e);
+                    }
+                }
             }
         }
         if remove.is_some() {
@@ -294,7 +327,7 @@ impl App {
     }
 
     pub(super) fn manage_layouts(&mut self) {
-        self.manage_layouts = Some(ManageLayouts { template: self.workspace });
+        self.manage_layouts = Some(ManageLayouts { template: self.workspace, confirm: None });
     }
 }
 

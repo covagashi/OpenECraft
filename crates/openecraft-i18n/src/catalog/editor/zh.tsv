@@ -1891,7 +1891,9 @@ Outputs	输出
 Outside the plot boundary: {}	场地边界之外：{}
 Overall dimensions	外形尺寸
 Overhang	挑檐
+Overwrite	覆盖
 Overwrite from the template: the panes of the built-in workspace at their default places	从模板覆盖：内置工作区的窗格位于默认位置
+Overwrite the workspace {} with the panes of the built-in workspace {}?	用内置工作区 {1} 的窗格覆盖工作区 {0}？
 Own colour	自定义颜色
 Own drawn form	自绘表格
 Own groups	自定义组

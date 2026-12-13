@@ -1919,7 +1919,9 @@ Outputs	Çıkışlar
 Outside the plot boundary: {}	Arsa sınırının dışında: {}
 Overall dimensions	Toplam ölçüler
 Overhang	Taşma
+Overwrite	Üzerine yaz
 Overwrite from the template: the panes of the built-in workspace at their default places	Şablondan üzerine yaz: yerleşik çalışma alanının bölmeleri varsayılan yerlerinde
+Overwrite the workspace {} with the panes of the built-in workspace {}?	{} çalışma alanının üzerine yerleşik {} çalışma alanının bölmeleri yazılsın mı?
 Own colour	Özel renk
 Own drawn form	Kendi çizilmiş form
 Own groups	Kendi gruplar

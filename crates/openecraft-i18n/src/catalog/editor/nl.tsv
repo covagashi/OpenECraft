@@ -1919,7 +1919,9 @@ Outputs	Uitgangen
 Outside the plot boundary: {}	Buiten de perceelgrens: {}
 Overall dimensions	Buitenmaten
 Overhang	Overstek
+Overwrite	Overschrijven
 Overwrite from the template: the panes of the built-in workspace at their default places	Overschrijven vanuit het sjabloon: de deelvensters van de ingebouwde werkruimte op hun standaardplaatsen
+Overwrite the workspace {} with the panes of the built-in workspace {}?	De werkruimte {} overschrijven met de deelvensters van de ingebouwde werkruimte {}?
 Own colour	Eigen kleur
 Own drawn form	Zelf getekend formulier
 Own groups	Eigen groepen

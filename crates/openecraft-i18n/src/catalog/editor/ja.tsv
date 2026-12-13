@@ -1890,7 +1890,9 @@ Outputs	出力
 Outside the plot boundary: {}	敷地境界の外：{}
 Overall dimensions	外形寸法
 Overhang	軒の出
+Overwrite	上書き
 Overwrite from the template: the panes of the built-in workspace at their default places	テンプレートから上書き: 組み込みワークスペースのペインを既定の位置に配置
+Overwrite the workspace {} with the panes of the built-in workspace {}?	ワークスペース {0} を組み込みワークスペース {1} のペインで上書きしますか?
 Own colour	独自の色
 Own drawn form	独自に描画したフォーム
 Own groups	独自のグループ

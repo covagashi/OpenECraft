@@ -1857,8 +1857,8 @@ Makes the current page content of the option	Macht die aktuelle Seite zum Inhalt
 Makes the text of the user interface lighter in the dark theme and darker in the light theme	Macht die Schrift der Oberfläche im dunklen Farbschema heller und im hellen dunkler	Rend le texte de l'interface plus clair dans le thème sombre et plus foncé dans le thème clair	Hace el texto de la interfaz más claro en el tema oscuro y más oscuro en el tema claro
 Making the file	Die Datei wird erstellt	Création du fichier	Creando el archivo
 Manage plugins	Plugins verwalten	Gérer les plugins	Gestionar plugins
-Manage workspaces	Arbeitsbereiche verwalten	Gérer les espaces de travail	Administrar espacios de trabajo
-Manage workspaces…	Arbeitsbereiche verwalten…	Gérer les espaces de travail…	Administrar espacios de trabajo…
+Manage workspaces	Arbeitsbereiche verwalten	Gérer les espaces de travail	Gestionar espacios de trabajo
+Manage workspaces…	Arbeitsbereiche verwalten…	Gérer les espaces de travail…	Gestionar espacios de trabajo…
 Management	Verwaltung	Gestion	Gestión
 Manufacturer's coordination tables	Koordinationstabellen der Hersteller	Tableaux de coordination des fabricants	Tablas de coordinación de los fabricantes
 Mark as mounted	Als montiert markieren	Marquer comme monté	Marcar como montado
@@ -2355,7 +2355,9 @@ Over the rooms of the building with its eaves on top of the highest level	Über 
 Overall dimensions	Gesamtmaße	Cotes hors tout	Dimensiones totales
 Overhang	Überstand	Débord	Vuelo
 Overridden: inherited value is {}	Überschrieben: geerbter Wert ist {}	Remplacé : la valeur héritée est {}	Anulado: el valor heredado es {}
+Overwrite	Überschreiben	Écraser	Sobrescribir
 Overwrite from the template: the panes of the built-in workspace at their default places	Aus der Vorlage überschreiben: die Fenster des eingebauten Arbeitsbereichs an ihren Standardplätzen	Écraser depuis le modèle : les volets de l'espace de travail intégré à leur place par défaut	Sobrescribir desde la plantilla: los paneles del espacio de trabajo integrado en sus lugares predeterminados
+Overwrite the workspace {} with the panes of the built-in workspace {}?	Den Arbeitsbereich {} mit den Fenstern des eingebauten Arbeitsbereichs {} überschreiben?	Écraser l'espace de travail {} avec les volets de l'espace de travail intégré {} ?	¿Sobrescribir el espacio de trabajo {} con los paneles del espacio de trabajo integrado {}?
 Own arrangement	Eigene Anordnung	Disposition propre	Disposición propia
 Own colour	Eigene Farbe	Couleur propre	Color propio
 Own drawn form	Eigenes gezeichnetes Formular	Formulaire dessiné personnalisé	Formulario dibujado propio

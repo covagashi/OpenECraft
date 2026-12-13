@@ -42,6 +42,10 @@ fn an_exported_workspace_imports_with_what_the_editor_saved() {
     assert_eq!(back[0].0.get("dock"), Some(&json!("{\"root\":1}")));
     assert_eq!(back[0].0.get("left_tab"), Some(&json!("devices")));
     assert!(run(&mut s, "export_workspaces", json!({ "path": path(&other), "output": path(&out), "names": "Gone" })).is_err());
+    run(&mut s, "copy_workspace", json!({ "path": path(&other), "name": "Wiring", "to": "Panel, left" })).unwrap();
+    let r = run(&mut s, "export_workspaces", json!({ "path": path(&other), "output": path(&out), "names": "Panel, left" })).unwrap();
+    assert_eq!(r["exported"], json!(["Panel, left"]));
+    assert!(std::fs::read_dir(&dir).unwrap().all(|e| !e.unwrap().file_name().to_string_lossy().ends_with(".tmp")), "no file is left behind");
     assert!(run(&mut s, "import_workspaces", json!({ "path": path(&other), "workspaces": path(&editor), "conflict": "merge" })).is_err());
 }
 

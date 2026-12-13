@@ -1919,7 +1919,9 @@ Outputs	Výstupy
 Outside the plot boundary: {}	Mimo hranici pozemku: {}
 Overall dimensions	Celkové rozměry
 Overhang	Přesah
+Overwrite	Přepsat
 Overwrite from the template: the panes of the built-in workspace at their default places	Přepsat ze šablony: panely vestavěného pracovního prostoru na jejich výchozích místech
+Overwrite the workspace {} with the panes of the built-in workspace {}?	Přepsat pracovní prostor {} panely vestavěného pracovního prostoru {}?
 Own colour	Vlastní barva
 Own drawn form	Vlastní kreslený formulář
 Own groups	Vlastní skupiny

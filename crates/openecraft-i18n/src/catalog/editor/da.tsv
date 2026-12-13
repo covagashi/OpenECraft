@@ -1919,7 +1919,9 @@ Outputs	Udgange
 Outside the plot boundary: {}	Uden for grundgrænsen: {}
 Overall dimensions	Udvendige mål
 Overhang	Udhæng
+Overwrite	Overskriv
 Overwrite from the template: the panes of the built-in workspace at their default places	Overskriv fra skabelonen: det indbyggede arbejdsområdes ruder på deres standardpladser
+Overwrite the workspace {} with the panes of the built-in workspace {}?	Overskrive arbejdsområdet {} med ruderne fra det indbyggede arbejdsområde {}?
 Own colour	Egen farve
 Own drawn form	Egen tegnet formular
 Own groups	Egne grupper

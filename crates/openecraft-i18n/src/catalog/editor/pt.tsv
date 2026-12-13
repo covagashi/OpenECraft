@@ -1919,7 +1919,9 @@ Outputs	Saídas
 Outside the plot boundary: {}	Fora do limite do terreno: {}
 Overall dimensions	Dimensões totais
 Overhang	Beiral saliente
+Overwrite	Sobrescrever
 Overwrite from the template: the panes of the built-in workspace at their default places	Sobrescrever a partir do modelo: os painéis do espaço de trabalho integrado em seus lugares padrão
+Overwrite the workspace {} with the panes of the built-in workspace {}?	Sobrescrever o espaço de trabalho {} com os painéis do espaço de trabalho integrado {}?
 Own colour	Cor própria
 Own drawn form	Formulário desenhado próprio
 Own groups	Grupos próprios

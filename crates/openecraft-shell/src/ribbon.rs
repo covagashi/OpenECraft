@@ -595,7 +595,8 @@ impl Custom {
         let mut c: Custom = serde_json::from_str(text).map_err(|e| e.to_string())?;
         c.groups.retain(|g| TABS.iter().any(|t| t.key == g.tab));
         for g in &mut c.groups {
-            g.commands.retain(|id| commands::by_id(id).is_some());
+            // A former id of a command is kept under its current one.
+            g.commands = g.commands.iter().filter_map(|id| commands::by_id(id)).map(|d| d.id.to_string()).collect();
         }
         c.hidden.retain(|h| TABS.iter().any(|t| t.groups.iter().any(|g| *h == format!("{}/{}", t.key, g.id))));
         Ok(c)

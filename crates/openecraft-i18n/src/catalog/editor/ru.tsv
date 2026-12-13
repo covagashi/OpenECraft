@@ -1918,7 +1918,9 @@ Outputs	Выходы
 Outside the plot boundary: {}	За границей участка: {}
 Overall dimensions	Габаритные размеры
 Overhang	Свес
+Overwrite	Перезаписать
 Overwrite from the template: the panes of the built-in workspace at their default places	Перезаписать из шаблона: панели встроенного рабочего пространства на их местах по умолчанию
+Overwrite the workspace {} with the panes of the built-in workspace {}?	Перезаписать рабочее пространство {} панелями встроенного рабочего пространства {}?
 Own colour	Собственный цвет
 Own drawn form	Собственная нарисованная форма
 Own groups	Собственные группы

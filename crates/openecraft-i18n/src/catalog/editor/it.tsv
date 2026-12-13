@@ -1919,7 +1919,9 @@ Outputs	Uscite
 Outside the plot boundary: {}	Fuori dal confine del lotto: {}
 Overall dimensions	Dimensioni d'ingombro
 Overhang	Sporgenza
+Overwrite	Sovrascrivi
 Overwrite from the template: the panes of the built-in workspace at their default places	Sovrascrivi dal modello: i riquadri dell'area di lavoro integrata nelle loro posizioni predefinite
+Overwrite the workspace {} with the panes of the built-in workspace {}?	Sovrascrivere l'area di lavoro {} con i riquadri dell'area di lavoro integrata {}?
 Own colour	Colore proprio
 Own drawn form	Modulo disegnato personalizzato
 Own groups	Gruppi propri

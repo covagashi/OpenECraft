@@ -1919,7 +1919,9 @@ Outputs	Utgångar
 Outside the plot boundary: {}	Utanför tomtgränsen: {}
 Overall dimensions	Totalmått
 Overhang	Takutsprång
+Overwrite	Skriv över
 Overwrite from the template: the panes of the built-in workspace at their default places	Skriv över från mallen: den inbyggda arbetsytans paneler på sina standardplatser
+Overwrite the workspace {} with the panes of the built-in workspace {}?	Skriva över arbetsytan {} med panelerna i den inbyggda arbetsytan {}?
 Own colour	Egen färg
 Own drawn form	Eget ritat formulär
 Own groups	Egna grupper
