@@ -116,7 +116,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     CtxSpec {
         name: "define_report",
         help: tr_const!("Stores a report definition in the project, a report of its name beside the built-in ones; a definition of the same name is replaced"),
-        params: &[param("definition", Kind::Str, tr_const!("The definition as JSON with its name (snake_case) and title: root (page, device, function, cable or part), filter, sorts (format, descending) and columns (header, format, width, optional, aggregate), groups, total"))],
+        params: &[param("definition", Kind::Str, tr_const!("The definition as JSON with its name (snake_case) and title: root (page, device, function, cable or part), filter, sorts (format, descending) and columns (header, format, width, optional, aggregate), groups, total, code (a step of list_report_steps)"))],
         run: define_report,
     },
     CtxSpec {

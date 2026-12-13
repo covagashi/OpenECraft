@@ -83,6 +83,14 @@ pub static TOOLS: &[Tool] = &[
         run: list_reports,
     },
     Tool {
+        name: "list_report_steps",
+        help: tr_const!("Lists the code steps of plugins a report definition can name (code): name and title"),
+        params: &[],
+        needs_project: false,
+        effect: Effect::Read,
+        run: list_report_steps,
+    },
+    Tool {
         name: "report",
         help: tr_const!("Generates a report as table"),
         params: &[
@@ -493,6 +501,10 @@ fn list_reports(plugins: &Plugins, prj: Option<&mut Project>, a: &Args, _: &mut 
             .map(|(r, t)| json!({ "name": r.name, "title": t, "keywords": r.keywords }))
             .collect(),
     ))
+}
+
+fn list_report_steps(plugins: &Plugins, _: Option<&mut Project>, _: &Args, _: &mut dyn Files) -> Result<Value, String> {
+    Ok(Value::Array(plugins.report_steps().map(|s| json!({ "name": s.name, "title": text(&s.title).to_string() })).collect()))
 }
 
 fn report(plugins: &Plugins, prj: Option<&mut Project>, a: &Args, files: &mut dyn Files) -> Result<Value, String> {

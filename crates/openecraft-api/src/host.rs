@@ -1,7 +1,7 @@
 //! The loaded plugins of a front end and the access to their extensions.
 
 use crate::params::{self, Args};
-use crate::{Check, CheckRun, Command, DeviceModel, Exporter, Importer, LetterScheme, Merger, Prompt, Registry, Report};
+use crate::{Check, CheckRun, Command, DeviceModel, Exporter, Importer, LetterScheme, Merger, Prompt, Registry, Report, ReportStep, ReportSteps};
 use crate::{external, is_snake_case, Info, Plugin};
 use openecraft_core::engine::{Ctx, Origin as EngineOrigin};
 use openecraft_core::error_kind::{self, ErrorKind};
@@ -197,7 +197,8 @@ impl Plugins {
     /// project's report never hides a fixed one.
     pub fn reports_of(&self, prj: &Project) -> Vec<Report> {
         let mut out: Vec<Report> = self.reports().cloned().collect();
-        for r in self.enabled().flat_map(|r| &r.report_sources).flat_map(|source| source(prj)) {
+        let steps = self.report_step_map();
+        for r in self.enabled().flat_map(|r| &r.report_sources).flat_map(|source| source(prj, &steps)) {
             if !out.iter().any(|o| o.name == r.name) {
                 out.push(r);
             }
@@ -209,8 +210,20 @@ impl Plugins {
     pub fn report_of(&self, prj: &Project, name: &str) -> Option<Report> {
         match self.report(name) {
             Some(r) => Some(r.clone()),
-            None => self.enabled().flat_map(|r| &r.report_sources).flat_map(|source| source(prj)).find(|r| r.name == name),
+            None => {
+                let steps = self.report_step_map();
+                self.enabled().flat_map(|r| &r.report_sources).flat_map(|source| source(prj, &steps)).find(|r| r.name == name)
+            }
         }
+    }
+
+    /// The code steps report definitions can name ([`Registry::report_step`]).
+    pub fn report_steps(&self) -> impl Iterator<Item = &ReportStep> {
+        self.enabled().flat_map(|r| &r.report_steps)
+    }
+
+    fn report_step_map(&self) -> ReportSteps {
+        self.report_steps().map(|s| (s.name.clone(), s.run.clone())).collect()
     }
 
     pub fn exporters(&self) -> impl Iterator<Item = &Exporter> {

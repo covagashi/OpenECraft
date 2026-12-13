@@ -64,6 +64,15 @@ struct Description {
     /// The plugin answers `list_reports` with the reports it offers for the project asked
     /// about ([`Registry::report_source`]).
     report_source: bool,
+    /// Code steps of report definitions: answered by `report_step` with the table.
+    report_steps: Vec<StepDesc>,
+}
+
+#[derive(Deserialize)]
+struct StepDesc {
+    name: String,
+    #[serde(default)]
+    title: String,
 }
 
 #[derive(Deserialize)]
@@ -426,6 +435,11 @@ fn text(s: String, name: &str) -> Text {
     Text::Owned(if s.is_empty() { name.to_string() } else { s })
 }
 
+/// The targets of the rows of a table as the plugin answers them (`report_table`).
+fn table_targets(table: &Table) -> Vec<Value> {
+    table.targets.iter().map(|t| t.map_or(Value::Null, |(page, item)| json!({ "page": page, "item": item }))).collect()
+}
+
 /// Where a row of a report leads: a page (index in `pages`) and an item on it.
 #[derive(Deserialize)]
 struct TargetDesc {
@@ -502,7 +516,14 @@ impl Plugin for External {
         }
         if desc.report_source {
             let t = self.transport.clone();
-            reg.report_source(move |prj| project_reports(&t, prj));
+            reg.report_source(move |prj, _| project_reports(&t, prj));
+        }
+        for s in desc.report_steps {
+            let (t, name) = (self.transport.clone(), s.name.clone());
+            reg.report_step(s.name.clone(), text(s.title, &s.name), move |prj, _, table| {
+                let headers: Vec<&str> = table.headers.iter().map(crate::params::text).collect();
+                report_table(ask(&t, json!({ "method": "report_step", "name": name, "headers": headers, "rows": table.rows, "targets": table_targets(&table), "project": project_value(prj) }))?, prj.pages.len())
+            });
         }
         for e in desc.exporters {
             let (t, name) = (self.transport.clone(), e.name.clone());

@@ -769,3 +769,43 @@ fn a_plugin_lists_reports_for_the_project_asked_about_beside_its_fixed_ones() {
     prj.info.name = "broken".into();
     assert_eq!(names(&prj), ["fixed"], "a plugin that fails to list them lists none");
 }
+
+#[test]
+fn a_report_step_of_a_plugin_gets_the_table_of_a_definition_and_answers_the_table_shown() {
+    let info = Info { id: "stepper".into(), name: Text::Owned("Stepper".into()), version: "1".into(), description: Text::Owned(String::new()) };
+    let asked = Arc::new(Mutex::new(Vec::new()));
+    let log = asked.clone();
+    let plugin = External::new(
+        info,
+        Arc::new(move |req: &Value| {
+            Ok(match req["method"].as_str().unwrap() {
+                "describe" => json!({ "report_steps": [{ "name": "upper", "title": "Upper case" }] }),
+                "report_step" => {
+                    log.lock().unwrap().push(req.clone());
+                    let rows: Vec<Vec<String>> = req["rows"].as_array().unwrap().iter().map(|r| r.as_array().unwrap().iter().map(|c| c.as_str().unwrap().to_uppercase()).collect()).collect();
+                    json!({ "headers": req["headers"], "rows": rows, "targets": req["targets"] })
+                }
+                _ => json!({}),
+            })
+        }),
+    );
+    let mut p = Plugins::new(Vec::<String>::new());
+    p.add(&plugin, Origin::External("stepper".into())).unwrap();
+    assert_eq!(p.report_steps().map(|s| s.name.as_str()).collect::<Vec<_>>(), ["upper"]);
+    let mut prj = demo_project();
+    prj.forms.report_defs.push(openecraft_core::forms::ReportDef {
+        name: "pages_upper".into(),
+        root: openecraft_core::forms::ReportRoot::Page,
+        columns: vec![openecraft_core::forms::ReportColumn { header: "Page".into(), format: "page.name".into(), ..Default::default() }],
+        code: "upper".into(),
+        ..Default::default()
+    });
+    let plain = openecraft_analysis::report_def::run(&prj, &prj.forms.report_defs[0]).unwrap();
+    let r = p.report_of(&prj, "pages_upper").unwrap();
+    let table = (r.run)(&prj, &Analysis::build(&prj)).unwrap();
+    assert_eq!(table.rows.len(), plain.rows.len());
+    assert!(table.rows.iter().zip(&plain.rows).all(|(a, b)| a[0] == b[0].to_uppercase()));
+    assert_eq!(table.targets, plain.targets, "the targets go to the plugin and back");
+    let req = asked.lock().unwrap()[0].clone();
+    assert_eq!((req["name"].as_str(), req["headers"].clone()), (Some("upper"), json!(["Page"])));
+}

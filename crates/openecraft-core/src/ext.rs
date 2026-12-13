@@ -31,7 +31,12 @@ pub type ReadsFn = dyn Fn(&Reader) -> Result<Table, String> + Send + Sync;
 /// What a report reads that is neither the project nor its analysis: a number that is another when it changed.
 pub type StampFn = dyn Fn() -> u64 + Send + Sync;
 /// The reports a plugin offers for a project, which depend on it ([`Registry::report_source`]).
-pub type ReportSourceFn = dyn Fn(&Project) -> Vec<Report> + Send + Sync;
+/// It gets the report steps of all plugins ([`Registry::report_step`]) for the reports it gives to use.
+pub type ReportSourceFn = dyn Fn(&Project, &ReportSteps) -> Vec<Report> + Send + Sync;
+/// A code step of a report definition: the table of the definition in, the table shown out.
+pub type ReportStepFn = dyn Fn(&Project, &Analysis, Table) -> Result<Table, String> + Send + Sync;
+/// The report steps of the enabled plugins by name.
+pub type ReportSteps = std::collections::BTreeMap<String, Arc<ReportStepFn>>;
 pub type ExportFn = dyn Fn(&Project, &Analysis, &Args) -> Result<Exported, String> + Send + Sync;
 pub type ImportFn = dyn Fn(&[u8], &Args) -> Result<Imported, String> + Send + Sync;
 /// What a check of [`Check::declared`] reads of the project, compared by value.
@@ -443,6 +448,14 @@ pub struct Prompt {
     pub run: Arc<PromptFn>,
 }
 
+/// A code step of report definitions ([`Registry::report_step`]).
+#[derive(Clone)]
+pub struct ReportStep {
+    pub name: String,
+    pub title: Text,
+    pub run: Arc<ReportStepFn>,
+}
+
 /// What one plugin adds. Names are snake_case and unique among all plugins (commands
 /// also among the built-in commands of the front ends), see `openecraft_api::Plugins::add`.
 #[derive(Clone, Default)]
@@ -453,6 +466,8 @@ pub struct Registry {
     /// Reports that depend on the project, such as its report definitions: listed beside
     /// [`Registry::reports`] by `openecraft_api::Plugins::reports_of`.
     pub report_sources: Vec<Arc<ReportSourceFn>>,
+    /// Code steps a report definition names (`ReportDef::code`), by name.
+    pub report_steps: Vec<ReportStep>,
     pub exporters: Vec<Exporter>,
     pub importers: Vec<Importer>,
     /// Imports into the open project.
@@ -558,8 +573,15 @@ impl Registry {
 
     /// Adds reports that depend on the project: `source` gives them for the project asked
     /// about. A report it gives under the name of a fixed report is not listed.
-    pub fn report_source(&mut self, source: impl Fn(&Project) -> Vec<Report> + Send + Sync + 'static) -> &mut Self {
+    pub fn report_source(&mut self, source: impl Fn(&Project, &ReportSteps) -> Vec<Report> + Send + Sync + 'static) -> &mut Self {
         self.report_sources.push(Arc::new(source));
+        self
+    }
+
+    /// Adds a code step a report definition can name (`ReportDef::code`): it turns the
+    /// table of the definition into the table shown.
+    pub fn report_step(&mut self, name: impl Into<String>, title: impl Into<Text>, run: impl Fn(&Project, &Analysis, Table) -> Result<Table, String> + Send + Sync + 'static) -> &mut Self {
+        self.report_steps.push(ReportStep { name: name.into(), title: title.into(), run: Arc::new(run) });
         self
     }
 
@@ -678,7 +700,8 @@ impl Registry {
         let l = self.letter_schemes.iter().map(|x| ("letter_scheme", x.name.as_str()));
         let p = self.prompts.iter().map(|x| ("prompt", x.name.as_str()));
         let m = self.device_models.iter().map(|x| ("device_model", x.name.as_str()));
-        c.chain(k).chain(r).chain(e).chain(i).chain(l).chain(p).chain(m)
+        let s = self.report_steps.iter().map(|x| ("report_step", x.name.as_str()));
+        c.chain(k).chain(r).chain(e).chain(i).chain(l).chain(p).chain(m).chain(s)
     }
 }
 

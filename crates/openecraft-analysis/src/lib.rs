@@ -20,10 +20,11 @@ pub fn builtin_analysis(prj: &Project) -> Analysis {
 }
 
 /// The built-in reports and, after them, the report definitions of the project, but one
-/// that has the name of a built-in report.
+/// that has the name of a built-in report. Without plugins there are no code steps: a
+/// definition that names one gives an error.
 pub fn builtin_reports(prj: &Project) -> Vec<openecraft_core::ext::Report> {
     let mut out = reports::builtin();
-    for r in report_def::reports(prj) {
+    for r in report_def::reports(prj, &Default::default()) {
         if !out.iter().any(|o| o.name == r.name) {
             out.push(r);
         }

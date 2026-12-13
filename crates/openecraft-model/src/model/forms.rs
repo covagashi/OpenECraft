@@ -474,6 +474,10 @@ pub struct ReportDef {
     pub columns: Vec<ReportColumn>,
     /// A last row with the aggregates of all objects ([`ReportColumn::aggregate`]).
     pub total: bool,
+    /// The name of a code step of a plugin that turns the table of the definition into the
+    /// table shown; empty: none.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub code: String,
 }
 
 /// The kind of object a [`ReportDef`] has a row for.
