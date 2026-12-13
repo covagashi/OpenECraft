@@ -55,7 +55,7 @@ pub const PARAMS: &[Param] = &[
 ];
 
 fn unknown(name: &str, value: &str) -> String {
-    tr_fmt!("Unknown value {} for {}", value, name)
+    crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown value {} for {}", value, name))
 }
 
 fn choice<T: Copy>(a: &Args, name: &str, table: &[(&str, T)]) -> Result<Option<T>, String> {

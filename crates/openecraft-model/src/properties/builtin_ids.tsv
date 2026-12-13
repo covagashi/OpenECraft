@@ -480,4 +480,6 @@
 480	project.reopen_last_project
 481	project.reopen_last_page
 482	function.interruption_direction
-483	project.reopen_dialogs
+483	function.xref_display
+484	device.xref_display
+485	project.reopen_dialogs

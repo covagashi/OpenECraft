@@ -171,6 +171,7 @@ const ROWS: &[Row] = {
         ("fn.selector_nc", tr_const!("Selector switch NC"), C::Switches, K::SwitchNc, "S", &["sel_nc"], "1.20.10.40.2.0"),
         ("fn.key_switch", tr_const!("Key switch NO"), C::Switches, K::SwitchNo, "S", &["key_no"], "1.20.10.30.2.0"),
         ("fn.main_switch", tr_const!("Main switch 3-pole"), C::Switches, K::Disconnector3, "Q", &["disc3", "nfpa_disc3"], "1.20.10.50.6.0"),
+        ("fn.main_switch4", tr_const!("Main switch 4-pole"), C::Switches, K::Disconnector3, "Q", &["isol4", "isol4_lock", "swdisc4", "swdisc4_trip", "swdisc4_turn"], "1.20.10.50.8.0"),
         ("fn.proximity", tr_const!("Proximity sensor"), C::Sensors, K::Sensor, "B", &["prox"], "1.100.10.10.n.0"),
         ("fn.position", tr_const!("Position switch NO"), C::Sensors, K::Sensor, "B", &["limit", "nfpa_ls_no"], "1.100.10.10.2.0"),
         ("fn.position_nc", tr_const!("Position switch NC"), C::Sensors, K::SensorNc, "B", &["limit_nc", "nfpa_ls_nc"], "1.100.10.20.2.0"),
@@ -188,6 +189,8 @@ const ROWS: &[Row] = {
         ("fn.cb3", tr_const!("Circuit breaker 3-pole"), C::Protection, K::Breaker3, "Q", &["cb3", "nfpa_cb3", "sl_cb"], "1.30.10.50.n.0"),
         ("fn.cb4", tr_const!("Circuit breaker 4-pole"), C::Protection, K::Breaker4, "Q", &["cb4"], "1.30.10.60.8.0"),
         ("fn.rcd", tr_const!("Residual current device"), C::Protection, K::ResidualCurrent, "F", &["rcd4"], "1.30.10.70.n.0"),
+        ("fn.rcbo2", tr_const!("Residual current circuit breaker 2-pole (RCBO)"), C::Protection, K::Breaker2, "F", &["rcbo1n", "rcbo2"], "1.30.10.75.4.0"),
+        ("fn.rcbo4", tr_const!("Residual current circuit breaker 4-pole (RCBO)"), C::Protection, K::Breaker4, "F", &["rcbo3n", "rcbo4"], "1.30.10.75.8.0"),
         ("fn.motor_protection", tr_const!("Motor protection switch"), C::Protection, K::MotorProtection, "Q", &["mps3"], "1.30.10.80.n.0"),
         ("fn.overload", tr_const!("Overload relay"), C::Protection, K::Overload, "F", &["ol3", "nfpa_ol"], "1.30.10.90.n.0"),
         ("fn.spd", tr_const!("Surge protective device"), C::Protection, K::SurgeProtection, "F", &["spd"], "1.30.10.100.2.0"),
@@ -458,9 +461,11 @@ pub fn all(prj: &Project) -> impl Iterator<Item = &FunctionDef> {
     builtin().iter().chain(prj.property_db.functions.iter())
 }
 
-/// Built-in definition a library symbol stands for.
+/// Built-in definition a library symbol stands for (a symbol of a national set the one of
+/// the IEC symbol it is drawn like).
 pub fn default_for_symbol(prj: &Project, sym: &str) -> &'static FunctionDef {
-    let by_list = ROWS.iter().position(|r| r.5.contains(&sym));
+    let iec = symbols::iec_equivalent(sym).unwrap_or(sym);
+    let by_list = ROWS.iter().position(|r| r.5.contains(&iec));
     let i = by_list.or_else(|| {
         let def = prj.symbol(sym)?;
         let key = match def.func {

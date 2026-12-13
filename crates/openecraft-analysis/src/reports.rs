@@ -651,15 +651,6 @@ pub(crate) const PART_COLUMNS: [PartColumn; 3] = [
     (tr_const!("Order number"), 1.4, |p| &p.order_number),
 ];
 
-fn undrawn_panel_terminals(prj:&Project,tag:&str,number:&str,layout:&[openecraft_core::strips::Element])->usize {
-    // A terminal placed by hand is named by its block, also one without a terminal on level 1.
-    let blocks=layout.iter().filter_map(|e|match &e.kind {openecraft_core::strips::ElementKind::Terminal(l)|openecraft_core::strips::ElementKind::Spare(l)=>Some(l.as_str()),_=>None});
-    let drawn:std::collections::BTreeSet<_>=layout.iter().flat_map(|e|e.designations()).chain(blocks).collect();
-    prj.layout.enclosures.iter().flat_map(|e|&e.items)
-        .filter(|i|i.kind==panel::ItemKind::Device && i.tag==tag && i.part==number && !i.terminal.is_empty() && !drawn.contains(i.terminal.as_str()))
-        .map(|i|i.terminal.as_str()).collect::<std::collections::BTreeSet<_>>().len()
-}
-
 fn device_material(prj:&Project,idx:&Index)->BTreeMap<String,(f32,Vec<String>)> {
     let mut groups: BTreeMap<String, (f32, Vec<String>)> = BTreeMap::new();
     let physical_parts:std::collections::BTreeSet<_>=prj.layout.enclosures.iter().flat_map(|e| {
@@ -693,43 +684,9 @@ fn device_material(prj:&Project,idx:&Index)->BTreeMap<String,(f32,Vec<String>)> 
             })
             .count();
         let strip = dev.mains.is_empty() && terminals > 0;
-        let layout = if strip { openecraft_core::strips::strip_layout(prj, tag) } else { Vec::new() };
-        let jumpers = if strip { openecraft_core::strips::strip_jumpers(prj, tag) } else { Vec::new() };
-        // End brackets, end plates and jumpers of the strip.
-        let mut accessories: Vec<&str> = layout
-            .iter()
-            .filter(|e| matches!(e.kind, openecraft_core::strips::ElementKind::EndBracket | openecraft_core::strips::ElementKind::EndPlate))
-            .map(|e| e.part.as_str())
-            .collect();
-        accessories.extend(jumpers.iter().filter(|j| !j.part.is_empty() && j.kind != openecraft_core::model::JumperKind::Busbar).map(|j| j.part.as_str()));
-        // Busbars by their length (metres).
-        for j in jumpers.iter().filter(|j| !j.part.is_empty() && j.kind == openecraft_core::model::JumperKind::Busbar) {
-            let g = groups.entry(j.part.clone()).or_default();
-            g.0 += j.length / 1000.0;
-            if !g.1.contains(tag) {
-                g.1.push(tag.clone());
-            }
-        }
-        for part in &accessories {
-            let g = groups.entry(part.to_string()).or_default();
-            g.0 += 1.0;
-            if !g.1.contains(tag) {
-                g.1.push(tag.clone());
-            }
-        }
-        for r in data.parts.iter().filter(|r| r.quantity()>0 && (r.total || !accessories.contains(&r.number.as_str()))) {
-            if !r.total && physical_parts.contains(&(tag.as_str(),r.number.as_str())) {continue;}
-            // Terminal parts as often as the strip layout uses them (PE terminals their
-            // own part), other parts once.
-            let used = layout.iter().filter(|e| matches!(e.kind, openecraft_core::strips::ElementKind::Terminal(_) | openecraft_core::strips::ElementKind::Spare(_)) && e.part == r.number).count()
-                + undrawn_panel_terminals(prj,tag,&r.number,&layout);
-            let terminal_part = !layout.is_empty() && prj.parts.iter().chain(openecraft_core::parts::catalog()).any(|p| p.number == r.number && openecraft_core::strips::is_terminal_part(p));
-            let per_device = if r.total {1} else if used > 0 || terminal_part { used } else { 1 };
-            if per_device == 0 {
-                continue;
-            }
-            let g = groups.entry(r.number.clone()).or_default();
-            g.0 += (per_device * r.quantity() as usize) as f32;
+        for (part, qty) in openecraft_core::strips::device_parts(prj, tag, strip, &|n| physical_parts.contains(&(tag.as_str(), n))) {
+            let g = groups.entry(part).or_default();
+            g.0 += qty;
             if !g.1.contains(tag) {
                 g.1.push(tag.clone());
             }

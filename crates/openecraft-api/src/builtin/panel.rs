@@ -44,6 +44,12 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         run: |c, a| list_enclosures(c.project(), a),
     },
     CtxSpec {
+        name: "enclosure_weight",
+        help: tr_const!("Total weight of the enclosures in kg: their own parts (body, walls, plinth) and the devices, rails, ducts, busbars and accessories mounted in them; parts without a weight and items without a part count as 0 kg and are listed"),
+        params: &[optional("enclosure", Kind::Str, ENCLOSURE)],
+        run: |c, a| enclosure_weight(c.project(), a),
+    },
+    CtxSpec {
         name: "list_compartments",
         help: tr_const!("Lists the compartments the partitions and barriers divide a cabinet into, with the busbar systems, the devices of the functional units and the terminals in each, and what its form of internal separation (IEC 61439-2) finds"),
         params: &[optional("enclosure", Kind::Str, ENCLOSURE)],
@@ -396,7 +402,7 @@ const ANCHOR: &str = tr_const!("Anchor along the axis: free, start:<mm>, center:
 
 fn face_arg(e: &Enclosure, a: &Args, name: &str) -> Result<Option<Face>, String> {
     let face = |f: &str| Face::from_key(f).or_else(|| panel::plane_face_from_key(e, f));
-    a.str(name).map(|f| face(f).ok_or_else(|| tr_fmt!("Unknown face: {}", f))).transpose()
+    a.str(name).map(|f| face(f).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown face: {}", f)))).transpose()
 }
 
 /// Key of the face of an item: of a side of a mounting plane its key in its cabinet.
@@ -443,13 +449,13 @@ fn plane_arg(e: &Enclosure, a: &Args) -> Result<u64, String> {
 /// Takes the parameters of a mounting plane that are given into `pl`.
 fn plane_params(pl: &mut panel::MountingPlane, a: &Args) -> Result<(), String> {
     if let Some(k) = a.str("kind") {
-        pl.kind = panel::PlaneKind::from_key(k).ok_or_else(|| tr_fmt!("Unknown kind of mounting plane: {}", k))?;
+        pl.kind = panel::PlaneKind::from_key(k).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown kind of mounting plane: {}", k)))?;
     }
     if let Some(b) = a.str("parallel_to") {
         pl.base = Face::from_key(b).filter(|f| panel::PLANE_BASES.contains(f)).ok_or_else(|| tr_fmt!("A mounting plane cannot be parallel to {}", b))?;
     }
     if let Some(h) = a.str("hinge") {
-        pl.hinge = panel::DoorHinge::from_key(h).ok_or_else(|| tr_fmt!("Unknown door hinge: {}", h))?;
+        pl.hinge = panel::DoorHinge::from_key(h).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown door hinge: {}", h)))?;
     }
     if let Some(v) = a.num("x") {pl.x = v;}
     if let Some(v) = a.num("y") {pl.y = v;}
@@ -473,7 +479,7 @@ fn add_mounting_plane(prj: &mut Project, a: &Args) -> Result<Value, String> {
     pl.name = a.str("name").unwrap_or("").trim().into();
     let id = panel::add_plane(prj, ei, pl)?;
     let e = &prj.layout.enclosures[ei];
-    Ok(plane_json(e, panel::plane(e, id).ok_or_else(|| tr_fmt!("No enclosure {}", a.req("enclosure")))?))
+    Ok(plane_json(e, panel::plane(e, id).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No enclosure {}", a.req("enclosure"))))?))
 }
 
 fn set_mounting_plane(prj: &mut Project, a: &Args) -> Result<Value, String> {
@@ -494,7 +500,7 @@ fn set_mounting_plane(prj: &mut Project, a: &Args) -> Result<Value, String> {
         *old = pl;
     }
     let e = &prj.layout.enclosures[ei];
-    Ok(plane_json(e, panel::plane(e, id).ok_or_else(|| tr_fmt!("No enclosure {}", a.req("enclosure")))?))
+    Ok(plane_json(e, panel::plane(e, id).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No enclosure {}", a.req("enclosure"))))?))
 }
 
 fn remove_mounting_plane(prj: &mut Project, a: &Args) -> Result<Value, String> {
@@ -521,11 +527,11 @@ fn list_mounting_planes(prj: &Project, a: &Args) -> Result<Value, String> {
 }
 
 fn align_arg(a: &Args, name: &str) -> Result<Option<Align>, String> {
-    a.str(name).map(|v| Align::parse(v).ok_or_else(|| tr_fmt!("Unknown anchor: {}", v))).transpose()
+    a.str(name).map(|v| Align::parse(v).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown anchor: {}", v)))).transpose()
 }
 
 fn fastening_arg(a: &Args) -> Result<Option<Fastening>, String> {
-    a.str("fastening").map(|v| Fastening::from_key(v).ok_or_else(|| tr_fmt!("Unknown fastening: {}", v))).transpose()
+    a.str("fastening").map(|v| Fastening::from_key(v).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown fastening: {}", v)))).transpose()
 }
 
 fn bool_arg(a: &Args, name: &str) -> Option<bool> {
@@ -622,13 +628,13 @@ fn add_enclosure(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         let name = a.req("name").trim().to_string();
         if let Some(e) = prj.layout.enclosures.iter().find(|e| e.name == name) {
-            return Err(if e.is_room() { tr_fmt!("{} is a room already", name) } else { tr_fmt!("Enclosure {} exists already", name) });
+            return Err(if e.is_room() { tr_fmt!("{} is a room already", name) } else { crate::coded(crate::ErrorKind::NameConflict, tr_fmt!("Enclosure {} exists already", name)) });
         }
         check_size(a)?;
         let mut e = panel::new_enclosure(prj, a.str("part").unwrap_or(""), &name);
         if let Some(system) = a.str("system") {
             if panel::SYSTEMS.iter().all(|x| x.id() != system) {
-                return Err(tr_fmt!("Unknown enclosure system: {}", system));
+                return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown enclosure system: {}", system)));
             }
             let size = e.system().filter(|x| x.id() == system).map(|_| (e.width, e.height, e.depth));
             let size = size.or_else(|| panel::SYSTEMS.iter().find(|x| x.id() == system).and_then(|x| x.data.sizes.first().copied()));
@@ -682,13 +688,13 @@ fn set_enclosure(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         let separation = separation_arg(a)?;
         let old_part=prj.layout.enclosures[ei].part.clone();let old_tag=prj.layout.enclosures[ei].device_tag.clone();
         if a.num("plinth").is_some_and(|v| !(v >= 0.0 && v.is_finite())) {
-            return Err(tr("The plinth height must not be negative").to_string());
+            return Err(crate::coded(crate::ErrorKind::OutOfRange, tr("The plinth height must not be negative").to_string()));
         }
         let e = &mut prj.layout.enclosures[ei];
         if bool_arg(a,"assembly")==Some(true) && e.items.iter().any(|i|i.face!=Face::Plate) {return Err(tr("Open assemblies support only the mounting face").into());}
         if let Some(system) = a.str("system") {
             if !system.is_empty() && panel::SYSTEMS.iter().all(|x| x.id() != system) {
-                return Err(tr_fmt!("Unknown enclosure system: {}", system));
+                return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown enclosure system: {}", system)));
             }
             panel::apply_system(e, system, None);
             if e.is_assembly() && !a.flag("assembly") {e.kind=panel::EnclosureKind::Cabinet;}
@@ -731,7 +737,7 @@ fn separation_arg(a: &Args) -> Result<Option<Option<panel::separation::Separatio
     if text.trim().is_empty() {
         return Ok(Some(None));
     }
-    panel::separation::Separation::parse(text).map(|f| Some(Some(f))).ok_or_else(|| tr_fmt!("Unknown form of internal separation: {}", text))
+    panel::separation::Separation::parse(text).map(|f| Some(Some(f))).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown form of internal separation: {}", text)))
 }
 
 /// The compartments of the cabinets (of one), what is in each and the problems of
@@ -800,13 +806,13 @@ fn door_leaves(a: &Args) -> Result<Option<String>, String> {
     if t.is_empty() || t == "1" || panel::doors::parse(t, 1000.0).is_some() {
         Ok(Some(t.to_string()))
     } else {
-        Err(tr_fmt!("Unknown door leaves: {}", text))
+        Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown door leaves: {}", text)))
     }
 }
 
 fn door_hinge(a: &Args) -> Result<Option<panel::DoorHinge>, String> {
     let Some(key) = a.str("door_hinge") else { return Ok(None) };
-    panel::DoorHinge::from_key(key).map(Some).ok_or_else(|| tr_fmt!("Unknown door hinge: {}", key))
+    panel::DoorHinge::from_key(key).map(Some).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown door hinge: {}", key)))
 }
 
 fn mounting_size(a: &Args) -> Result<Option<[f32; 2]>, String> {
@@ -897,7 +903,7 @@ fn accessory_part(prj: &Project, number: &str) -> Result<openecraft_core::parts:
         return Ok(p.clone());
     }
     let shipped = openecraft_core::parts::bundled::all().unwrap_or_default().into_iter().flat_map(|b| b.parts).find(|p| p.number == number);
-    shipped.ok_or_else(|| tr_fmt!("Unknown part: {}", number))
+    shipped.ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown part: {}", number)))
 }
 
 fn fitting_places(prj: &Project, a: &Args) -> Result<Value, String> {
@@ -969,6 +975,35 @@ fn place_panel_device(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     })
 }
 
+/// The enclosures a command names: the one of `enclosure`, else every one that is no room.
+fn named_or_all(prj: &Project, a: &Args) -> Result<Vec<usize>, String> {
+    match a.str("enclosure") {
+        Some(name) => Ok(vec![enclosure_index(prj, name)?]),
+        None => Ok((0..prj.layout.enclosures.len()).filter(|&ei| !prj.layout.enclosures[ei].is_room()).collect()),
+    }
+}
+
+fn enclosure_weight(prj: &Project, a: &Args) -> Result<Value, String> {
+    let kg = |v: f32| (v as f64 * 1000.0).round() / 1000.0;
+    let out: Vec<Value> = named_or_all(prj, a)?
+        .into_iter()
+        .map(|ei| {
+            let e = &prj.layout.enclosures[ei];
+            let w = panel::enclosure_weight(prj, e);
+            json!({
+                "enclosure": e.name,
+                "unit": "kg",
+                "total": kg(w.total()),
+                "own": kg(w.own),
+                "mounted": kg(w.mounted),
+                "parts_without_weight": w.without_weight,
+                "without_part": w.without_part,
+            })
+        })
+        .collect();
+    Ok(Value::Array(out))
+}
+
 fn set_auto_glands(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         prj.layout.auto_glands = a.value("on").and_then(Value::as_bool).unwrap_or(true);
@@ -1000,14 +1035,14 @@ fn place_cabinet_device(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         if prj.layout.enclosures[ei].is_room() {return Err(tr_fmt!("{} is a room: use mount_on_wall",prj.layout.enclosures[ei].name));}
         let tag=a.req("tag").trim().to_string();
         let known=prj.devices.contains_key(&tag)||prj.pages.iter().any(|pg|pg.symbols.iter().any(|s|s.tag==tag));
-        if !known {return Err(tr_fmt!("Unknown device or part: {}",tag));}
+        if !known {return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown device or part: {}",tag)));}
         let face=face_arg(&prj.layout.enclosures[ei],a,"face")?.unwrap_or_default();
         if !prj.layout.enclosures[ei].faces().contains(&face) {return Err(tr("Open assemblies support only the mounting face").into());}
         let old=prj.layout.find_device(&tag).map(|(e,it)|(e,it.id));
         let at=openecraft_core::geom::p(a.num("x").unwrap_or(0.),a.num("y").unwrap_or(0.));
-        let id=panel::place_device_on(prj,ei,&tag,at,face).ok_or_else(||tr_fmt!("No enclosure {}",a.req("enclosure")))?;
+        let id=panel::place_device_on(prj,ei,&tag,at,face).ok_or_else(||crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No enclosure {}",a.req("enclosure"))))?;
         if let Some((oe,oid))=old {prj.layout.enclosures[oe].items.retain(|i|i.id!=oid);}
-        let it=prj.layout.enclosures[ei].item(id).ok_or_else(||tr_fmt!("No enclosure {}",a.req("enclosure")))?;
+        let it=prj.layout.enclosures[ei].item(id).ok_or_else(||crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No enclosure {}",a.req("enclosure"))))?;
         Ok(item_json(prj,it))
     })
 }
@@ -1031,7 +1066,7 @@ fn set_panel_item(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         let id = a.int("id").unwrap_or(0) as u64;
         let (face, fastening, ax, ay) = (face_arg(&prj.layout.enclosures[ei], a, "face")?, fastening_arg(a)?, align_arg(a, "anchor_x")?, align_arg(a, "anchor_y")?);
         let e = &mut prj.layout.enclosures[ei];
-        let idx = e.items.iter().position(|i| i.id == id).ok_or_else(|| tr_fmt!("No item {}", id))?;
+        let idx = e.items.iter().position(|i| i.id == id).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No item {}", id)))?;
         let mut it = e.items[idx].clone();
         if a.flag("infer_rotation") && a.int("rotation").is_some() {
             return Err(tr("Choose explicit rotation or dimension inference").into());
@@ -1113,7 +1148,7 @@ fn arrange_panel_items(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
             "rail" => {
                 let rail = a.int("rail").unwrap_or(0) as u64;
                 if e.item(rail).is_none() {
-                    return Err(tr_fmt!("No item {}", rail));
+                    return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No item {}", rail)));
                 }
                 if !panel::arrange_on_rail(e, rail, &ids, a.num("gap").unwrap_or(0.0)) {
                     return Err(tr_fmt!("The devices do not fit onto rail {}", rail));
@@ -1124,7 +1159,7 @@ fn arrange_panel_items(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
                 created = panel::pattern_copy(prj, ei, &ids, nx, ny, a.num("pitch_x").unwrap_or(0.0), a.num("pitch_y").unwrap_or(0.0));
             }
             other => {
-                let to = AlignTo::ALL.into_iter().find(|t| t.key() == other).ok_or_else(|| tr_fmt!("Unknown action: {}", other))?;
+                let to = AlignTo::ALL.into_iter().find(|t| t.key() == other).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown action: {}", other)))?;
                 panel::align(e, &ids, to);
             }
         }
@@ -1198,7 +1233,7 @@ fn insert_panel_macro(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         let ei = enclosure_index(prj, a.req("enclosure"))?;
         let name = a.req("macro");
-        let m = panel::all_macros(prj).into_iter().find(|m| m.name == name || m.title() == name).ok_or_else(|| tr_fmt!("No macro named {}", name))?;
+        let m = panel::all_macros(prj).into_iter().find(|m| m.name == name || m.title() == name).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No macro named {}", name)))?;
         let face = face_arg(&prj.layout.enclosures[ei], a, "face")?.unwrap_or(m.face);
         let ids = panel::insert_macro(prj, ei, &m, face, p(a.num("x").unwrap_or(0.0), a.num("y").unwrap_or(0.0)));
         let e = &prj.layout.enclosures[ei];

@@ -63,6 +63,16 @@ pub struct Call {
     pub tool: String,
     pub args: Map<String, Value>,
     pub effect: Effect,
+    /// What an approval of the call covers: the tool, or the commands of a batch that change the project
+    /// ([`host::approval_names`]).
+    pub needs: Vec<String>,
+}
+
+impl Call {
+    /// Every name the call needs is allowed: by `approvals` or for this chat (`allowed`).
+    pub fn allowed_by(&self, approvals: &Approvals, allowed: impl Fn(&str) -> bool) -> bool {
+        approvals.everything || self.needs.iter().all(|n| approvals.always.contains(n) || allowed(n))
+    }
 }
 
 enum Assembler {
@@ -264,7 +274,7 @@ impl Agent {
             } else if self.mode == Mode::Ask {
                 let e = "This tool changes the project, which the assistant may not do in Ask mode; the user can switch to Agent mode.".to_string();
                 self.results.push(Block::ToolResult { id, content: e, is_error: true });
-            } else if approvals.everything || approvals.always.contains(&call.tool) || self.allowed.contains(&call.tool) {
+            } else if call.allowed_by(approvals, |n| self.allowed.contains(n)) {
                 self.run(host, offer, call);
                 ran = true;
             } else {
@@ -285,11 +295,12 @@ impl Agent {
             return Err(format!("The arguments are not a JSON object: {input}"));
         };
         if host::is_meta(offer, name) && name != "call_tool" {
-            return Ok(Call { id: id.into(), tool: name.into(), args: args.clone(), effect: Effect::Read });
+            return Ok(Call { id: id.into(), tool: name.into(), args: args.clone(), effect: Effect::Read, needs: Vec::new() });
         }
         let (tool, args) = host::target(name, args)?;
         let effect = host.effect(&tool, &args).ok_or_else(|| format!("unknown tool: {tool}"))?;
-        Ok(Call { id: id.into(), tool, args, effect })
+        let needs = host::approval_names(&tool, &args, |n, a| host.effect(n, a));
+        Ok(Call { id: id.into(), tool, args, effect, needs })
     }
 
     fn run(&mut self, host: &mut dyn Host, offer: &Offer, call: Call) {
@@ -313,12 +324,8 @@ impl Agent {
                 self.results.push(Block::ToolResult { id: call.id, content, is_error: true });
                 return false;
             }
-            Allow::Chat => {
-                self.allowed.insert(call.tool.clone());
-            }
-            Allow::Always => {
-                approvals.always.insert(call.tool.clone());
-            }
+            Allow::Chat => self.allowed.extend(call.needs.iter().cloned()),
+            Allow::Always => approvals.always.extend(call.needs.iter().cloned()),
             Allow::Once => {}
         }
         self.run(host, offer, call);
