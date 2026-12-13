@@ -209,6 +209,7 @@ By cross-section (thickest first)	Według przekroju (od najgrubszego)
 By device	Według urządzenia
 By position (top left first)	Według położenia (od lewego górnego)
 By wire number	Według numeru przewodu
+CH (Switzerland)	CH (Szwajcaria)
 CPU	CPU
 Cable bridge	Most kablowy
 Cable connection diagram	Schemat podłączeń kabli
@@ -296,6 +297,7 @@ Circuit breaker 3-pole QF (GB)	Wyłącznik nadprądowy 3-biegunowy QF (GB)
 Circuit breaker 3-pole QF (GOST)	Wyłącznik nadprądowy 3-biegunowy QF (GOST)
 Circuit breaker 3-pole, thermal-magnetic	Wyłącznik nadprądowy 3-biegunowy, termiczno-elektromagnetyczny
 Circuit breaker 4-pole	Wyłącznik nadprądowy 4-biegunowy
+Circuit breaker 4-pole, thermal-magnetic	Wyłącznik nadprądowy 4-biegunowy, termiczno-elektromagnetyczny
 Circuit breakers, fuses, disconnectors and overload relays	Wyłączniki nadprądowe, bezpieczniki, odłączniki i przekaźniki przeciążeniowe
 Circuit diagrams	Schematy obwodów
 Circuits, protective devices, switches and terminals labelled	Obwody, zabezpieczenia, łączniki i zaciski oznaczone
@@ -416,6 +418,7 @@ Cover sheet, single-line overview, schematic pages, bill of materials, enclosure
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	Strona tytułowa, spis treści, strony schematu z funkcją i miejscem montażu, lista urządzeń, zestawienie materiałów, schematy zacisków i kabli
 Create projects	Tworzenie projektów
 Creation date	Data utworzenia
+Cross reference display	Wyświetlanie odsyłaczy
 Cross-section of the motor circuit	Przekrój obwodu silnika
 Cross-section {} carries {} A, less than the {} A of {}	Przekrój {} przenosi {} A, mniej niż {} A z {}
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	Skrzyżowanie na stronie {} nie pasuje do swoich przewodów: potrzebuje przewodu we wszystkich czterech kierunkach i braku punktu przyłączenia w tym miejscu
@@ -514,6 +517,7 @@ Digital output module	Moduł wyjść cyfrowych
 Dimmer (installation)	Ściemniacz (instalacyjny)
 Diodes and LEDs	Diody i diody LED
 Directional valve	Zawór rozdzielający
+Directions of interruption points	Kierunki punktów przerwania
 Disconnect switch 3-pole (NFPA)	Rozłącznik 3-biegunowy (NFPA)
 Disconnect terminal	Zacisk rozłączalny
 Disconnection (s)	Wyłączenie (s)
@@ -526,6 +530,8 @@ Disconnector 3-pole DS (JIS)	Odłącznik 3-biegunowy DS (JIS)
 Disconnector 3-pole QS (GB)	Odłącznik 3-biegunowy QS (GB)
 Disconnector 3-pole QS (GOST)	Odłącznik 3-biegunowy QS (GOST)
 Disconnector 3-pole, lockable	Odłącznik 3-biegunowy, z możliwością zamknięcia na kłódkę
+Disconnector 4-pole	Odłącznik 4-biegunowy
+Disconnector 4-pole, lockable	Odłącznik 4-biegunowy, z możliwością zamknięcia na kłódkę
 Displacement	Objętość robocza
 Distribution board	Rozdzielnica
 Distribution board (IEC 61439)	Rozdzielnica (IEC 61439)
@@ -690,6 +696,7 @@ Filter fan with outlet filter	Wentylator z filtrem i filtrem wylotowym
 Filter rating	Dokładność filtracji
 Fire barriers and protection against thermal effects	Przegrody ogniowe i ochrona przed skutkami cieplnymi
 Firmware version	Wersja oprogramowania układowego
+First column of the page (continues over the project or the structure)	Pierwsza kolumna strony (kontynuowana w projekcie lub strukturze)
 First end only	Tylko pierwszy koniec
 First floor	Pierwsze piętro
 Fitting	Złączka
@@ -950,7 +957,11 @@ Internal	Wewnętrzny
 Internal target	Cel wewnętrzny
 International foot	Stopa międzynarodowa
 Interruption direction	Kierunek przerwania
+Interruption point '{}' comes from page {}, where no point of its name goes out	Punkt przerwania '{}' przychodzi ze strony {}, z której nie wychodzi żaden punkt o jego nazwie
+Interruption point '{}' goes on at page {}, where no point of its name comes in	Punkt przerwania '{}' biegnie dalej na stronie {}, gdzie nie wchodzi żaden punkt o jego nazwie
 Interruption point '{}' has no counterpart	Punkt przerwania '{}' nie ma odpowiednika
+Interruption point '{}' is set to incoming, but no earlier page has a point of its name	Punkt przerwania '{}' jest ustawiony jako wchodzący, ale żadna wcześniejsza strona nie ma punktu o jego nazwie
+Interruption point '{}' is set to outgoing, but no later page has a point of its name	Punkt przerwania '{}' jest ustawiony jako wychodzący, ale żadna późniejsza strona nie ma punktu o jego nazwie
 Invalid bend {}	Nieprawidłowe gięcie {}
 Invalid configuration: {}	Nieprawidłowa konfiguracja: {}
 Invalid feedback: {}	Nieprawidłowa informacja zwrotna: {}
@@ -996,6 +1007,7 @@ LED	LED
 Labeling scheme (default: the scheme selected in the project)	Schemat oznaczania (domyślnie: schemat wybrany w projekcie)
 Lamp voltage	Napięcie lampki
 Languages and dictionary	Języki i słownik
+Last column of the page	Ostatnia kolumna strony
 Last edited by	Ostatnio edytowane przez
 Last inspection	Ostatnia kontrola
 Last revision	Ostatnia rewizja
@@ -1076,6 +1088,7 @@ Main switch	Wyłącznik główny
 Main switch 1-pole	Wyłącznik główny 1-biegunowy
 Main switch 2-pole	Wyłącznik główny 2-biegunowy
 Main switch 3-pole	Wyłącznik główny 3-biegunowy
+Main switch 4-pole	Wyłącznik główny 4-biegunowy
 Main switchboard	Główna tablica rozdzielcza
 Mains	Sieć
 Mains and delta contactor	Stycznik sieciowy i stycznik trójkąta
@@ -1195,6 +1208,7 @@ Mounting site	Miejsce zamocowania
 Mounting type	Sposób mocowania
 Multi-line text	Tekst wielowierszowy
 N terminal	Zacisk N
+N terminal, square (CH)	Zacisk N, kwadratowy (CH)
 NC contact (NFPA)	Styk rozwierny (NFPA)
 NC contact K (GOST)	Styk rozwierny K (GOST)
 NC contact KA (GB)	Styk rozwierny KA (GB)
@@ -1237,6 +1251,7 @@ New own item of the visual inspection	Nowy własny punkt oględzin
 Nibbling	Nadkrawanie
 No blind is \"{}\": {}	Żadna osłona nie jest \"{}\": {}
 No client number is left for this working copy	Nie pozostał żaden numer klienta dla tej kopii roboczej
+No connection between {} and {}	Brak połączenia między {} a {}
 No connection {}	Brak połączenia {}
 No core {} on cable {}	Brak żyły {} w kablu {}
 No devices to add to the single-line diagram	Brak urządzeń do dodania do schematu jednokreskowego
@@ -1257,6 +1272,7 @@ No page or page item with id {}	Brak strony lub elementu strony o identyfikatorz
 No pin {} on plug {}	Brak pinu {} we wtyku {}
 No plugs	Brak złączy
 No reference drawing {} on the page	Brak rysunku referencyjnego {} na stronie
+No report block at or below {}	Brak bloku raportów na poziomie {} lub poniżej
 No room has luminaires or asks for light	Żadne pomieszczenie nie ma opraw ani nie wymaga światła
 No routed wire, cable or tube {}	Brak poprowadzonego przewodu, kabla lub węża {}
 No segment template named {}	Brak szablonu segmentu o nazwie {}
@@ -1281,7 +1297,6 @@ Not a PDF file	To nie jest plik PDF
 Not a SolidCraft design (.sc)	To nie jest projekt SolidCraft (.sc)
 Not a change request file: the column \"Number\" is missing	To nie jest plik wniosków o zmianę: brak kolumny \"Number\"
 Not a change request file: {}	To nie jest plik wniosków o zmianę: {}
-Not a check scheme: {}	To nie jest schemat kontroli: {}
 Not a number: {}	To nie jest liczba: {}
 Not a packed project	To nie jest spakowany projekt
 Not a project database: {}	To nie jest baza danych projektów: {}
@@ -1304,6 +1319,7 @@ Nothing required	Nic nie jest wymagane
 Number of NC contacts	Liczba styków rozwiernych
 Number of NO contacts	Liczba styków zwiernych
 Number of changeover contacts	Liczba styków przełącznych
+Number of columns of the plot frame	Liczba kolumn ramki
 Number of cores	Liczba żył
 Number of devices	Liczba urządzeń
 Number of functions	Liczba funkcji
@@ -1312,6 +1328,7 @@ Number of pages	Liczba stron
 Number of parts	Liczba artykułów
 Number of phases	Liczba faz
 Number of poles	Liczba biegunów
+Number of rows of the plot frame	Liczba wierszy ramki
 Number of sheets	Liczba arkuszy
 Number of switch positions	Liczba położeń łącznika
 Number of symbols	Liczba symboli
@@ -1366,6 +1383,8 @@ Outputs to	Wyjścia do
 Outside	Na zewnątrz
 Outside of wall {}	Zewnętrzna strona ściany {}
 Outside wall	Ściana zewnętrzna
+Over the project	W całym projekcie
+Over the structure: {}	Według struktury: {}
 Overcast sky	Niebo pochmurne
 Overload aux contact NC	Pomocniczy styk przeciążeniowy NC
 Overload auxiliary contact	Styk pomocniczy przekaźnika przeciążeniowego
@@ -1394,6 +1413,7 @@ PDM	PDM
 PDM documents and metadata (JSON)	Dokumenty i metadane PDM (JSON)
 PE	PE
 PE terminal	Zacisk PE
+PE terminal, square (CH)	Zacisk PE, kwadratowy (CH)
 PFHd	PFHd
 PFHd (1/h)	PFHd (1/h)
 PLC analog input	Wejście analogowe PLC
@@ -1428,6 +1448,7 @@ Page designation	Oznaczenie strony
 Page designation (=A1+CAB1&EFS)	Oznaczenie strony (=A1+CAB1&EFS)
 Page name	Nazwa strony
 Page number	Numer strony
+Page numbers used more than once	Numery stron użyte więcej niż raz
 Page order	Kolejność stron
 Page property of the property database (by key)	Właściwość strony z bazy danych właściwości (według klucza)
 Page structure (=A1+CAB1)	Struktura strony (=A1+CAB1)
@@ -1456,6 +1477,8 @@ Panel layout in 3D (glTF)	Zabudowa szafy w 3D (glTF)
 Panel layout in 3D for FreeCAD (macro)	Zabudowa szafy w 3D dla FreeCAD (makro)
 Panel layout settings	Ustawienia zabudowy szafy
 Panel legend	Legenda szafy
+Paper format of the plot frame	Format papieru ramki
+Paper format, orientation and size of the plot frame	Format papieru, orientacja i rozmiar ramki rysunku
 Paper size	Format papieru
 Parallel to the roof on roof hooks	Równolegle do dachu na hakach dachowych
 Parking garage	Garaż wielopoziomowy, garaż podziemny
@@ -1506,6 +1529,7 @@ Plant structure after IEC 81346 (functions and locations), page sections, single
 Plastic	Tworzywo sztuczne
 Plastic enclosure	Obudowa z tworzywa sztucznego
 Plate {}	Płyta {}
+Plot frame of the page	Ramka rysunku strony
 Plot frame {} comes from standard {}, further down the list than {}	Ramka rysunku {} pochodzi z normy {}, niżej na liście niż {}
 Plug connectors with their parts: a sensor on M12 and a valve on M8, a fan and its thermostat on GX16 and GX12 aviation connectors, a buzzer on a D-sub 9 and an operator panel on a ribbon cable between two IDC sockets; the plugs window shows the pin-out of each plug on its mating faces with the wire and core colours.	Złącza z ich częściami: czujnik na M12 i zawór na M8, wentylator i jego termostat na złączach lotniczych GX16 i GX12, brzęczyk na D-sub 9 oraz panel operatora na taśmie między dwoma złączami IDC; okno złączy pokazuje rozkład pinów każdego złącza na jego stronach styku z kolorami przewodów i żył.
 Plug data of {} without pins	Dane wtyku {} bez pinów
@@ -1721,6 +1745,10 @@ Report form	Formularz raportu
 Report kind	Rodzaj raportu
 Report pages	Strony raportów
 Report {} is not available: the plugin that provides it is not loaded	Raport {} jest niedostępny: wtyczka, która go dostarcza, nie jest załadowana
+Residual current circuit breaker 1-pole + N (RCBO)	Wyłącznik różnicowonadprądowy 1-biegunowy + N (RCBO)
+Residual current circuit breaker 2-pole (RCBO)	Wyłącznik różnicowonadprądowy 2-biegunowy (RCBO)
+Residual current circuit breaker 3-pole + N (RCBO)	Wyłącznik różnicowonadprądowy 3-biegunowy + N (RCBO)
+Residual current circuit breaker 4-pole (RCBO)	Wyłącznik różnicowonadprądowy 4-biegunowy (RCBO)
 Residual current device	Wyłącznik różnicowoprądowy
 Residual current device 1-pole	Wyłącznik różnicowoprądowy 1-biegunowy
 Residual current device 2-pole	Wyłącznik różnicowoprądowy 2-biegunowy
@@ -1959,6 +1987,7 @@ Star	Gwiazda
 Star contactor	Stycznik gwiazdy
 Star time	Czas gwiazdy
 Start / stop circuit with a relay: coil and contacts form one device with cross references and contact image, terminal strip, wire numbers, terminal diagram and connection list.	Obwód start / stop z przekaźnikiem: cewka i styki tworzą jedno urządzenie z odsyłaczami i obrazem styków, listwa zaciskowa, numery przewodów, schemat listwy i lista połączeń.
+Start again on every page	Zaczynaj od nowa na każdej stronie
 Start date	Data rozpoczęcia
 Starting current ratio	Krotność prądu rozruchowego
 Starting torque	Moment rozruchowy
@@ -2030,10 +2059,16 @@ Switch, 1-pole (installation)	Łącznik jednobiegunowy (instalacyjny)
 Switch-disconnector (single-line)	Rozłącznik (jednokreskowy)
 Switch-disconnector 1-pole	Rozłącznik 1-biegunowy
 Switch-disconnector 1-pole, automatic tripping	Rozłącznik 1-biegunowy, wyzwalanie samoczynne
+Switch-disconnector 1-pole, rotary operated	Rozłącznik 1-biegunowy, z napędem obrotowym
 Switch-disconnector 2-pole	Rozłącznik 2-biegunowy
 Switch-disconnector 2-pole, automatic tripping	Rozłącznik 2-biegunowy, wyzwalanie samoczynne
+Switch-disconnector 2-pole, rotary operated	Rozłącznik 2-biegunowy, z napędem obrotowym
 Switch-disconnector 3-pole	Rozłącznik 3-biegunowy
 Switch-disconnector 3-pole, automatic tripping	Rozłącznik 3-biegunowy, wyzwalanie samoczynne
+Switch-disconnector 3-pole, rotary operated	Rozłącznik 3-biegunowy, z napędem obrotowym
+Switch-disconnector 4-pole	Rozłącznik 4-biegunowy
+Switch-disconnector 4-pole, automatic tripping	Rozłącznik 4-biegunowy, wyzwalanie samoczynne
+Switch-disconnector 4-pole, rotary operated	Rozłącznik 4-biegunowy, z napędem obrotowym
 Switches / Sensors	Łączniki / czujniki
 Switches, pushbuttons	Łączniki, przyciski
 Switching frequency	Częstość łączeń
@@ -2048,7 +2083,6 @@ Tanks	Zbiorniki
 Tap	Gwintownik
 Tapped hole	Otwór gwintowany
 Tapping	Gwintowanie
-Target	Cel
 Task area {}	Obszar zadania wzrokowego {}
 Task areas	Obszary zadania wzrokowego
 Task areas that do not reach their values: {}	Obszary zadania wzrokowego, które nie osiągają swoich wartości: {}
@@ -2075,6 +2109,7 @@ Terminal parts	Części końcówek
 Terminal strip data of {} without terminals	Dane listwy zaciskowej {} bez zacisków
 Terminal strip overview	Przegląd listew zaciskowych
 Terminal strips and PLC addresses	Listwy zaciskowe i adresy PLC
+Terminal, square (CH)	Zacisk, kwadratowy (CH)
 Termination (from)	Zakończenie (od)
 Termination (to)	Zakończenie (do)
 Text file	Plik tekstowy
@@ -2180,6 +2215,7 @@ The project file {} is missing	Brak pliku projektu {}
 The project folder holds a backup of {}: {}	Folder projektu zawiera kopię zapasową z {}: {}
 The project folder is too large for the daily backup (more than {} MB)	Folder projektu jest za duży na codzienną kopię zapasową (ponad {} MB)
 The project has no panel layout	Projekt nie ma zabudowy szafy
+The project has no report blocks	Projekt nie ma bloków raportów
 The project is in file format {}, written by a newer version of OpenECraft; this version ({}) opens file formats up to {}. Update OpenECraft to open it.	Projekt jest w formacie pliku {}, zapisanym przez nowszą wersję OpenECraft; ta wersja ({}) otwiera formaty plików do {}. Zaktualizuj OpenECraft, aby go otworzyć.
 The project is in the older file format {}: upgrade it first	Projekt ma starszy format pliku {}: najpierw go przekonwertuj
 The project name must not contain these characters: {}	Nazwa projektu nie może zawierać tych znaków: {}
@@ -2266,7 +2302,6 @@ Tonne	Tona
 Total length (m)	Długość całkowita (m)
 Total length (mm)	Długość całkowita (mm)
 Total price	Cena całkowita
-Total weight	Masa całkowita
 Touch sensor, 2-wire	Czujnik dotykowy, 2-przewodowy
 Touch sensor, 3-wire	Czujnik dotykowy, 3-przewodowy
 Trade	Branża
@@ -2426,6 +2461,7 @@ Wire list (panel routing)	Lista przewodów (prowadzenie w szafie)
 Wire marker	Oznacznik przewodu
 Wire no.	Nr przewodu
 Wire number {} is used for {} different potentials	Numer przewodu {} jest używany dla {} różnych potencjałów
+Wire refers to unknown connection class {}	Połączenie odwołuje się do nieznanej klasy połączenia {}
 Wire {} – {} changed after it was wired	Przewód {} – {} został zmieniony po podłączeniu
 Wires at connection points	Przewody w punktach połączeń
 Wires, cable symbols, connection definitions and cable definitions bound to the cable of their tag	Przewody, symbole kabli, definicje połączeń i definicje kabli powiązane z kablem swojego oznaczenia
@@ -2456,6 +2492,7 @@ added	dodano
 and {} more parts	i {} kolejnych artykułów
 and {} more task areas	i {} kolejnych obszarów zadania wzrokowego
 auto: {} (cable {})	auto: {} (kabel {})
+auto: {} (connection class {})	auto: {} (klasa połączenia {})
 auto: {} (potential {})	auto: {} (potencjał {})
 auto: {} (project default)	auto: {} (domyślne projektu)
 back-up {}	ochrona wsteczna {}
@@ -2566,6 +2603,7 @@ yellow	żółty
 {} (set on another wire of this connection)	{} (ustawione na innym przewodzie tego połączenia)
 {} ({}) is not connected to the equipotential bonding	{} ({}) nie jest przyłączone do połączeń wyrównawczych
 {} and {} are not selective	{} i {} nie są selektywne
+{} and {} join more than one connection	{} i {} łączą więcej niż jedno połączenie
 {} busbar systems have no short-circuit withstand data	{} systemów szyn zbiorczych nie ma danych o wytrzymałości zwarciowej
 {} cannot be changed	Nie można zmienić {}
 {} cannot be removed	Nie można usunąć {}
@@ -2617,6 +2655,7 @@ yellow	żółty
 {} is not a busbar machine	{} nie jest maszyną do obróbki szyn
 {} is not a column of the report	{} nie jest kolumną raportu
 {} is not a column of the scheme	{} nie jest kolumną wzorca
+{} is not a connection point, e.g. -K1:13	{} nie jest punktem przyłączenia, np. -K1:13
 {} is not a name	{} nie jest nazwą
 {} is not a number	{} nie jest liczbą
 {} is not a property of {}	{} nie jest właściwością {}

@@ -621,16 +621,16 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
 
 pub(crate) fn building_arg(prj: &Project, a: &Args, name: &str) -> Result<usize, String> {
     let key = a.req(name);
-    bld::building_index(&prj.layout, key).ok_or_else(|| tr_fmt!("No building named {}", key))
+    bld::building_index(&prj.layout, key).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No building named {}", key)))
 }
 
 pub(crate) fn level_arg(prj: &Project, bi: usize, key: &str) -> Result<u64, String> {
     let b = &prj.layout.buildings[bi];
-    bld::level_index(b, key).map(|li| b.levels[li].id).ok_or_else(|| tr_fmt!("No level {} in {}", key, b.name))
+    bld::level_index(b, key).map(|li| b.levels[li].id).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No level {} in {}", key, b.name)))
 }
 
 fn room_arg(prj: &Project, name: &str) -> Result<usize, String> {
-    let i = prj.layout.enclosures.iter().position(|e| e.name == name.trim()).ok_or_else(|| tr_fmt!("No enclosure named {}", name))?;
+    let i = prj.layout.enclosures.iter().position(|e| e.name == name.trim()).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No enclosure named {}", name)))?;
     if !prj.layout.enclosures[i].is_room() {
         return Err(tr_fmt!("{} is not a room", name));
     }
@@ -638,7 +638,7 @@ fn room_arg(prj: &Project, name: &str) -> Result<usize, String> {
 }
 
 fn kind_arg(a: &Args) -> Result<Option<LinkKind>, String> {
-    a.str("kind").map(|k| LinkKind::from_key(k).ok_or_else(|| tr_fmt!("Unknown kind: {}", k))).transpose()
+    a.str("kind").map(|k| LinkKind::from_key(k).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown kind: {}", k)))).transpose()
 }
 
 fn level_name(prj: &Project, id: u64) -> String {
@@ -750,7 +750,7 @@ fn lightning_json(prj: &Project, poses: &[panel::SitePose], bi: usize) -> Value 
 fn electrode_arg(prj: &Project, bi: usize, a: &Args) -> Result<usize, String> {
     let key = a.req("electrode").trim();
     let b = &prj.layout.buildings[bi];
-    b.electrodes.iter().position(|e| e.name.eq_ignore_ascii_case(key)).ok_or_else(|| tr_fmt!("No earth electrode {} in building {}", key, b.name))
+    b.electrodes.iter().position(|e| e.name.eq_ignore_ascii_case(key)).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No earth electrode {} in building {}", key, b.name)))
 }
 
 /// Applies the optional arguments of an earth electrode command.
@@ -763,7 +763,7 @@ fn electrode_args(a: &Args, mut e: panel::Electrode) -> Result<panel::Electrode,
     e.mesh = num_in(a, "mesh", 2000.0, 50_000.0)?.unwrap_or(e.mesh);
     e.diameter = num_in(a, "diameter", 0.0, 60.0)?.unwrap_or(e.diameter);
     if let Some(m) = a.str("material") {
-        e.material = Some(panel::Material::from_key(m).ok_or_else(|| tr_fmt!("Unknown material: {}", m))?);
+        e.material = Some(panel::Material::from_key(m).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown material: {}", m)))?);
     }
     if let Some(p) = a.str("part") {
         e.part = p.trim().into();
@@ -781,7 +781,7 @@ fn add_earth_electrode(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         let bi = building_arg(prj, a, "building")?;
         let key = a.req("kind");
-        let kind = ElectrodeKind::from_key(key).ok_or_else(|| tr_fmt!("Unknown earth electrode: {}", key))?;
+        let kind = ElectrodeKind::from_key(key).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown earth electrode: {}", key)))?;
         let at = match (a.num("x"), a.num("z")) {
             (Some(x), Some(z)) => Some([x, z]),
             _ => None,
@@ -822,7 +822,7 @@ fn set_lightning_protection(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         }
         let class = int_in(a, "class", 1, 4)?;
         let downs = int_in(a, "down_conductors", 0, 200)?;
-        let material = a.str("material").map(|m| panel::Material::from_key(m).ok_or_else(|| tr_fmt!("Unknown material: {}", m))).transpose()?;
+        let material = a.str("material").map(|m| panel::Material::from_key(m).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown material: {}", m)))).transpose()?;
         let diameter = num_in(a, "diameter", 5.0, 20.0)?;
         let spacing = num_in(a, "holder_spacing", 300.0, 3000.0)?;
         let joint = num_in(a, "test_joint", 300.0, 2000.0)?;
@@ -857,7 +857,7 @@ fn set_lightning_protection(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
 fn rod_arg(prj: &Project, bi: usize, a: &Args) -> Result<usize, String> {
     let key = a.req("rod").trim();
     let b = &prj.layout.buildings[bi];
-    b.lightning.as_ref().and_then(|lp| lp.rods.iter().position(|r| r.name.eq_ignore_ascii_case(key))).ok_or_else(|| tr_fmt!("No air-termination rod {} on building {}", key, b.name))
+    b.lightning.as_ref().and_then(|lp| lp.rods.iter().position(|r| r.name.eq_ignore_ascii_case(key))).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No air-termination rod {} on building {}", key, b.name)))
 }
 
 /// Applies the optional arguments of an air-termination rod command.
@@ -867,13 +867,13 @@ fn rod_args(a: &Args, mut r: panel::AirRod) -> Result<panel::AirRod, String> {
     r.height = num_in(a, "height", 100.0, 20_000.0)?.unwrap_or(r.height);
     r.diameter = num_in(a, "diameter", 8.0, 40.0)?.unwrap_or(r.diameter);
     if let Some(m) = a.str("material") {
-        r.material = Some(panel::Material::from_key(m).ok_or_else(|| tr_fmt!("Unknown material: {}", m))?);
+        r.material = Some(panel::Material::from_key(m).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown material: {}", m)))?);
     }
     if let Some(b) = a.str("base") {
         r.base = match b.trim() {
             "holder" => panel::RodBase::Holder,
             "concrete_base" | "concrete-base" => panel::RodBase::ConcreteBase,
-            other => return Err(tr_fmt!("Unknown base: {}", other)),
+            other => return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown base: {}", other))),
         };
     }
     if let Some(p) = a.str("part") {
@@ -981,7 +981,7 @@ fn set_building(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         }
         if let Some(n) = a.str("name").map(str::trim).filter(|n| !n.is_empty()) {
             if prj.layout.buildings.iter().enumerate().any(|(k, b)| k != bi && b.name == n) || prj.layout.enclosures.iter().any(|e| e.name == n) {
-                return Err(tr_fmt!("{} exists already", n));
+                return Err(crate::coded(crate::ErrorKind::NameConflict, tr_fmt!("{} exists already", n)));
             }
             prj.layout.buildings[bi].name = n.into();
         }
@@ -1037,7 +1037,7 @@ fn place_on_level(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
 fn shaft_arg(prj: &Project, bi: usize, a: &Args) -> Result<usize, String> {
     let key = a.req("shaft").trim();
     let b = &prj.layout.buildings[bi];
-    b.shafts.iter().position(|s| s.name.eq_ignore_ascii_case(key)).ok_or_else(|| tr_fmt!("No shaft {} in {}", key, b.name))
+    b.shafts.iter().position(|s| s.name.eq_ignore_ascii_case(key)).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No shaft {} in {}", key, b.name)))
 }
 
 fn add_shaft(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
@@ -1083,29 +1083,29 @@ fn set_shaft(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
 }
 
 fn stair_kind_arg(a: &Args) -> Result<Option<StairKind>, String> {
-    a.str("kind").map(|k| StairKind::from_key(k).ok_or_else(|| tr_fmt!("Unknown kind: {}", k))).transpose()
+    a.str("kind").map(|k| StairKind::from_key(k).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown kind: {}", k)))).transpose()
 }
 
 fn turn_arg(a: &Args) -> Result<Option<Turn>, String> {
-    a.str("turn").map(|k| Turn::from_key(k).ok_or_else(|| tr_fmt!("Unknown turn: {}", k))).transpose()
+    a.str("turn").map(|k| Turn::from_key(k).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown turn: {}", k)))).transpose()
 }
 
 fn shape_arg(a: &Args) -> Result<Option<RoofShape>, String> {
-    a.str("shape").map(|k| RoofShape::from_key(k).ok_or_else(|| tr_fmt!("Unknown roof shape: {}", k))).transpose()
+    a.str("shape").map(|k| RoofShape::from_key(k).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown roof shape: {}", k)))).transpose()
 }
 
 /// The stair of building `bi` named by `stair`.
 fn stair_arg(prj: &Project, bi: usize, a: &Args) -> Result<usize, String> {
     let key = a.req("stair").trim();
     let b = &prj.layout.buildings[bi];
-    b.stairs.iter().position(|s| s.name.eq_ignore_ascii_case(key)).ok_or_else(|| tr_fmt!("No stair {} in {}", key, b.name))
+    b.stairs.iter().position(|s| s.name.eq_ignore_ascii_case(key)).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No stair {} in {}", key, b.name)))
 }
 
 /// The roof of building `bi` named by `roof`.
 fn roof_arg(prj: &Project, bi: usize, a: &Args) -> Result<usize, String> {
     let key = a.req("roof").trim();
     let b = &prj.layout.buildings[bi];
-    b.roofs.iter().position(|r| r.name.eq_ignore_ascii_case(key)).ok_or_else(|| tr_fmt!("No roof {} in {}", key, b.name))
+    b.roofs.iter().position(|r| r.name.eq_ignore_ascii_case(key)).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No roof {} in {}", key, b.name)))
 }
 
 /// Applies the optional arguments of a stair command.
@@ -1359,7 +1359,7 @@ fn set_pv_string(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         let at = array_args(prj, a)?;
         let key = a.req("string").trim();
         let arr = pv_at(prj, at)?;
-        let j = arr.strings.iter().position(|s| s.name.eq_ignore_ascii_case(key)).ok_or_else(|| tr_fmt!("No string {} in PV array {}", key, arr.name))?;
+        let j = arr.strings.iter().position(|s| s.name.eq_ignore_ascii_case(key)).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No string {} in PV array {}", key, arr.name)))?;
         if a.flag("remove") {
             arr.strings.remove(j);
         } else {
@@ -1403,8 +1403,8 @@ fn pv_arg(prj: &Project, roof: Option<(usize, usize)>, a: &Args) -> Result<usize
     let key = a.req("array").trim();
     let found = solar::arrays_at(&prj.layout, roof).and_then(|list| list.iter().position(|s| s.name.eq_ignore_ascii_case(key)));
     match roof {
-        Some((bi, k)) => found.ok_or_else(|| tr_fmt!("No PV array {} on roof {}", key, prj.layout.buildings[bi].roofs[k].name)),
-        None => found.ok_or_else(|| tr_fmt!("No freestanding PV array {}", key)),
+        Some((bi, k)) => found.ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No PV array {} on roof {}", key, prj.layout.buildings[bi].roofs[k].name))),
+        None => found.ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No freestanding PV array {}", key))),
     }
 }
 
@@ -1422,7 +1422,7 @@ fn pv_args(prj: &Project, a: &Args, mut s: panel::PvArray, freestanding: bool) -
         solar::set_module(prj, &mut s, m)?;
     }
     if let Some(m) = a.str("mounting") {
-        s.mounting = PvMounting::from_key(m).ok_or_else(|| tr_fmt!("Unknown mounting: {}", m))?;
+        s.mounting = PvMounting::from_key(m).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown mounting: {}", m)))?;
         if freestanding && s.mounting != PvMounting::Ground {
             return Err(tr("Freestanding PV arrays stand on posts (mounting ground)").to_string());
         }
@@ -1439,7 +1439,7 @@ fn pv_args(prj: &Project, a: &Args, mut s: panel::PvArray, freestanding: bool) -
     s.clearance = num_in(a, "clearance", 300.0, 5000.0)?.unwrap_or(s.clearance);
     if let Some(p) = a.str("system").map(str::trim) {
         if !p.is_empty() && !prj.parts.iter().chain(openecraft_core::parts::catalog()).any(|q| q.number == p) {
-            return Err(tr_fmt!("No part {} in the project", p));
+            return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No part {} in the project", p)));
         }
         s.system = p.into();
     }
@@ -1531,7 +1531,7 @@ fn add_site_link(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
 fn set_site_link(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         let key = a.req("link").trim().to_string();
-        let k = prj.layout.site_links.iter().position(|l| l.name.eq_ignore_ascii_case(&key)).ok_or_else(|| tr_fmt!("No link named {}", key))?;
+        let k = prj.layout.site_links.iter().position(|l| l.name.eq_ignore_ascii_case(&key)).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No link named {}", key)))?;
         if a.flag("remove") {
             let l = prj.layout.site_links.remove(k);
             return Ok(json!({ "removed": l.name }));

@@ -207,6 +207,7 @@ By cross-section (thickest first)	Podle průřezu (nejsilnější první)
 By device	Podle přístroje
 By position (top left first)	Podle polohy (nejdříve vlevo nahoře)
 By wire number	Podle čísla vodiče
+CH (Switzerland)	CH (Švýcarsko)
 CPU	CPU
 Cable bridge	Kabelový most
 Cable connection diagram	Schéma připojení kabelu
@@ -293,6 +294,7 @@ Circuit breaker 3-pole QF (GB)	Jistič 3pólový QF (GB)
 Circuit breaker 3-pole QF (GOST)	Jistič 3pólový QF (GOST)
 Circuit breaker 3-pole, thermal-magnetic	Jistič 3pólový, tepelně-magnetický
 Circuit breaker 4-pole	Jistič 4pólový
+Circuit breaker 4-pole, thermal-magnetic	Jistič 4pólový, tepelně-magnetický
 Circuit breakers, fuses, disconnectors and overload relays	Jističe, pojistky, odpojovače a nadproudová relé
 Circuit diagrams	Schémata zapojení
 Circuits, protective devices, switches and terminals labelled	Obvody, jisticí přístroje, spínače a svorky označeny
@@ -410,6 +412,7 @@ Cover sheet, single-line overview, schematic pages, bill of materials, enclosure
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	Titulní list, obsah, stránky schématu s funkcí a umístěním, seznam přístrojů, kusovník, schémata svorek a kabelů
 Create projects	Vytvářet projekty
 Creation date	Datum vytvoření
+Cross reference display	Zobrazení křížových odkazů
 Cross-section of the motor circuit	Průřez obvodu motoru
 Cross-section {} carries {} A, less than the {} A of {}	Průřez {} snese {} A, méně než {} A z {}
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	Křížení na straně {} neodpovídá svým vodičům: potřebuje vodič ve všech čtyřech směrech a žádný připojovací bod v místě
@@ -507,6 +510,7 @@ Digital output module	Modul digitálních výstupů
 Dimmer (installation)	Stmívač (instalace)
 Diodes and LEDs	Diody a LED
 Directional valve	Cestný ventil
+Directions of interruption points	Směry bodů přerušení
 Disconnect switch 3-pole (NFPA)	Odpojovač 3pólový (NFPA)
 Disconnect terminal	Rozpojovací svorka
 Disconnection (s)	Odpojení (s)
@@ -519,6 +523,8 @@ Disconnector 3-pole DS (JIS)	Odpojovač 3pólový DS (JIS)
 Disconnector 3-pole QS (GB)	Odpojovač 3pólový QS (GB)
 Disconnector 3-pole QS (GOST)	Odpojovač 3pólový QS (GOST)
 Disconnector 3-pole, lockable	Odpojovač 3pólový, uzamykatelný
+Disconnector 4-pole	Odpojovač 4pólový
+Disconnector 4-pole, lockable	Odpojovač 4pólový, uzamykatelný
 Displacement	Zdvihový objem
 Distribution board	Rozvodnice
 Distribution board (IEC 61439)	Rozvodnice (IEC 61439)
@@ -683,6 +689,7 @@ Filter fan with outlet filter	Filtrační ventilátor s výstupním filtrem
 Filter rating	Jemnost filtrace
 Fire barriers and protection against thermal effects	Protipožární přepážky a ochrana před tepelnými účinky
 Firmware version	Verze firmwaru
+First column of the page (continues over the project or the structure)	První sloupec stránky (pokračuje přes projekt nebo strukturu)
 First end only	Jen první konec
 First floor	1. patro
 Fitting	Šroubení
@@ -940,7 +947,11 @@ Internal	Interní
 Internal target	Interní cíl
 International foot	Mezinárodní stopa
 Interruption direction	Směr přerušení
+Interruption point '{}' comes from page {}, where no point of its name goes out	Bod přerušení '{}' přichází ze stránky {}, kde nevystupuje žádný bod jeho názvu
+Interruption point '{}' goes on at page {}, where no point of its name comes in	Bod přerušení '{}' pokračuje na stránce {}, kde nevstupuje žádný bod jeho názvu
 Interruption point '{}' has no counterpart	Bod přerušení '{}' nemá protějšek
+Interruption point '{}' is set to incoming, but no earlier page has a point of its name	Bod přerušení '{}' je nastaven jako vstupní, ale žádná dřívější stránka nemá bod jeho názvu
+Interruption point '{}' is set to outgoing, but no later page has a point of its name	Bod přerušení '{}' je nastaven jako výstupní, ale žádná pozdější stránka nemá bod jeho názvu
 Invalid bend {}	Neplatný ohyb {}
 Invalid configuration: {}	Neplatná konfigurace: {}
 Invalid feedback: {}	Neplatné zpětné hlášení: {}
@@ -986,6 +997,7 @@ LED	LED
 Labeling scheme (default: the scheme selected in the project)	Schéma popisování (výchozí: schéma vybrané v projektu)
 Lamp voltage	Napětí žárovky
 Languages and dictionary	Jazyky a slovník
+Last column of the page	Poslední sloupec stránky
 Last edited by	Naposledy upravil
 Last inspection	Poslední revize
 Last revision	Poslední revize
@@ -1066,6 +1078,7 @@ Main switch	Hlavní vypínač
 Main switch 1-pole	Hlavní vypínač 1pólový
 Main switch 2-pole	Hlavní vypínač 2pólový
 Main switch 3-pole	Hlavní vypínač 3pólový
+Main switch 4-pole	Hlavní vypínač 4pólový
 Main switchboard	Hlavní rozvodna
 Mains	Síť
 Mains and delta contactor	Síťový a trojúhelníkový stykač
@@ -1185,6 +1198,7 @@ Mounting site	Místo montáže
 Mounting type	Způsob upevnění
 Multi-line text	Víceřádkový text
 N terminal	Svorka N
+N terminal, square (CH)	Svorka N, čtvercová (CH)
 NC contact (NFPA)	Rozpínací kontakt (NFPA)
 NC contact K (GOST)	Rozpínací kontakt K (GOST)
 NC contact KA (GB)	Rozpínací kontakt KA (GB)
@@ -1227,6 +1241,7 @@ New own item of the visual inspection	Nový vlastní bod prohlídky
 Nibbling	Prostřihování
 No blind is \"{}\": {}	Žádné stínění není \"{}\": {}
 No client number is left for this working copy	Pro tuto pracovní kopii nezbývá žádné číslo klienta
+No connection between {} and {}	Žádné spojení mezi {} a {}
 No connection {}	Žádné spojení {}
 No core {} on cable {}	Žádná žíla {} na kabelu {}
 No devices to add to the single-line diagram	Žádné přístroje k přidání do jednopólového schématu
@@ -1246,6 +1261,7 @@ No page or page item with id {}	Žádná stránka ani prvek stránky s ID {}
 No pin {} on plug {}	Žádný pin {} na konektoru {}
 No plugs	Žádné konektory
 No reference drawing {} on the page	Žádný referenční výkres {} na stránce
+No report block at or below {}	Žádný blok výkazů na úrovni {} ani pod ní
 No room has luminaires or asks for light	Žádná místnost nemá svítidla ani nepožaduje světlo
 No routed wire, cable or tube {}	Žádný vedený vodič, kabel ani trubka {}
 No segment template named {}	Žádná šablona segmentu s názvem {}
@@ -1270,7 +1286,6 @@ Not a PDF file	Není soubor PDF
 Not a SolidCraft design (.sc)	Není návrh SolidCraft (.sc)
 Not a change request file: the column \"Number\" is missing	Nejde o soubor požadavků na změnu: chybí sloupec \"Number\"
 Not a change request file: {}	Nejde o soubor požadavků na změnu: {}
-Not a check scheme: {}	Není schéma kontroly: {}
 Not a number: {}	Není číslo: {}
 Not a packed project	Není zabalený projekt
 Not a project database: {}	Není databáze projektů: {}
@@ -1293,6 +1308,7 @@ Nothing required	Nic nepožadováno
 Number of NC contacts	Počet rozpínacích kontaktů
 Number of NO contacts	Počet spínacích kontaktů
 Number of changeover contacts	Počet přepínacích kontaktů
+Number of columns of the plot frame	Počet sloupců rámečku
 Number of cores	Počet žil
 Number of devices	Počet přístrojů
 Number of functions	Počet funkcí
@@ -1301,6 +1317,7 @@ Number of pages	Počet stránek
 Number of parts	Počet artiklů
 Number of phases	Počet fází
 Number of poles	Počet pólů
+Number of rows of the plot frame	Počet řádků rámečku
 Number of sheets	Počet listů
 Number of switch positions	Počet spínacích poloh
 Number of symbols	Počet symbolů
@@ -1355,6 +1372,8 @@ Outputs to	Výstupy do
 Outside	Mimo
 Outside of wall {}	Vnější strana stěny {}
 Outside wall	Vnější stěna
+Over the project	V celém projektu
+Over the structure: {}	Podle struktury: {}
 Overcast sky	Zatažená obloha
 Overload aux contact NC	Pomocný kontakt přetížení rozpínací
 Overload auxiliary contact	Pomocný kontakt nadproudového relé
@@ -1383,6 +1402,7 @@ PDM	PDM
 PDM documents and metadata (JSON)	Dokumenty a metadata PDM (JSON)
 PE	PE
 PE terminal	Svorka PE
+PE terminal, square (CH)	Svorka PE, čtvercová (CH)
 PFHd	PFHd
 PFHd (1/h)	PFHd (1/h)
 PLC analog input	Analogový vstup PLC
@@ -1417,6 +1437,7 @@ Page designation	Označení stránky
 Page designation (=A1+CAB1&EFS)	Označení stránky (=A1+CAB1&EFS)
 Page name	Název stránky
 Page number	Číslo stránky
+Page numbers used more than once	Čísla stránek použitá vícekrát
 Page order	Pořadí stránek
 Page property of the property database (by key)	Vlastnost stránky z databáze vlastností (podle klíče)
 Page structure (=A1+CAB1)	Struktura stránky (=A1+CAB1)
@@ -1444,6 +1465,8 @@ Panel layout in 3D (glTF)	Rozvržení rozváděče ve 3D (glTF)
 Panel layout in 3D for FreeCAD (macro)	Rozvržení rozváděče ve 3D pro FreeCAD (makro)
 Panel layout settings	Nastavení rozvržení rozváděče
 Panel legend	Legenda rozváděče
+Paper format of the plot frame	Formát papíru rámečku výkresu
+Paper format, orientation and size of the plot frame	Formát papíru, orientace a velikost rámečku výkresu
 Paper size	Formát papíru
 Parallel to the roof on roof hooks	Rovnoběžně se střechou na střešních hácích
 Parking garage	Parkovací dům, podzemní garáž
@@ -1494,6 +1517,7 @@ Plant structure after IEC 81346 (functions and locations), page sections, single
 Plastic	Plast
 Plastic enclosure	Plastová skříň
 Plate {}	Deska {}
+Plot frame of the page	Rámeček výkresu stránky
 Plot frame {} comes from standard {}, further down the list than {}	Rámeček výkresu {} pochází z normy {}, níže v seznamu než {}
 Plug connectors with their parts: a sensor on M12 and a valve on M8, a fan and its thermostat on GX16 and GX12 aviation connectors, a buzzer on a D-sub 9 and an operator panel on a ribbon cable between two IDC sockets; the plugs window shows the pin-out of each plug on its mating faces with the wire and core colours.	Konektory s jejich díly: senzor na M12 a ventil na M8, ventilátor a jeho termostat na leteckých konektorech GX16 a GX12, bzučák na D-sub 9 a ovládací panel na plochém kabelu mezi dvěma konektory IDC; okno konektorů ukazuje zapojení každého konektoru na jeho čelních stranách s barvami vodičů a žil.
 Plug data of {} without pins	Data konektoru {} bez kolíků
@@ -1709,6 +1733,10 @@ Report form	Formulář výkazu
 Report kind	Druh výkazu
 Report pages	Stránky výkazů
 Report {} is not available: the plugin that provides it is not loaded	Výkaz {} není k dispozici: zásuvný modul, který ho poskytuje, není načten
+Residual current circuit breaker 1-pole + N (RCBO)	Proudový chránič s nadproudovou ochranou 1pólový + N (RCBO)
+Residual current circuit breaker 2-pole (RCBO)	Proudový chránič s nadproudovou ochranou 2pólový (RCBO)
+Residual current circuit breaker 3-pole + N (RCBO)	Proudový chránič s nadproudovou ochranou 3pólový + N (RCBO)
+Residual current circuit breaker 4-pole (RCBO)	Proudový chránič s nadproudovou ochranou 4pólový (RCBO)
 Residual current device	Proudový chránič
 Residual current device 1-pole	Proudový chránič 1pólový
 Residual current device 2-pole	Proudový chránič 2pólový
@@ -1944,6 +1972,7 @@ Star	Hvězda
 Star contactor	Stykač hvězdy
 Star time	Doba chodu do hvězdy
 Start / stop circuit with a relay: coil and contacts form one device with cross references and contact image, terminal strip, wire numbers, terminal diagram and connection list.	Obvod start / stop s relé: cívka a kontakty tvoří jedno zařízení s křížovými odkazy a obrazem kontaktů, svorkovnice, čísla vodičů, schéma svorkovnice a seznam spojení.
+Start again on every page	Začít znovu na každé stránce
 Start date	Datum zahájení
 Starting current ratio	Poměr záběrného proudu
 Starting torque	Záběrný moment
@@ -2015,10 +2044,16 @@ Switch, 1-pole (installation)	Vypínač, jednopólový (instalace)
 Switch-disconnector (single-line)	Odpínač (jednopólový)
 Switch-disconnector 1-pole	Odpínač 1pólový
 Switch-disconnector 1-pole, automatic tripping	Odpínač 1pólový, samočinné vybavení
+Switch-disconnector 1-pole, rotary operated	Odpínač 1pólový, s otočným pohonem
 Switch-disconnector 2-pole	Odpínač 2pólový
 Switch-disconnector 2-pole, automatic tripping	Odpínač 2pólový, samočinné vybavení
+Switch-disconnector 2-pole, rotary operated	Odpínač 2pólový, s otočným pohonem
 Switch-disconnector 3-pole	Odpínač 3pólový
 Switch-disconnector 3-pole, automatic tripping	Odpínač 3pólový, samočinné vybavení
+Switch-disconnector 3-pole, rotary operated	Odpínač 3pólový, s otočným pohonem
+Switch-disconnector 4-pole	Odpínač 4pólový
+Switch-disconnector 4-pole, automatic tripping	Odpínač 4pólový, samočinné vybavení
+Switch-disconnector 4-pole, rotary operated	Odpínač 4pólový, s otočným pohonem
 Switches / Sensors	Spínače / snímače
 Switches, pushbuttons	Spínače, tlačítka
 Switching frequency	Četnost spínání
@@ -2033,7 +2068,6 @@ Tanks	Nádrže
 Tap	Závitník
 Tapped hole	Závitový otvor
 Tapping	Řezání závitů
-Target	Cíl
 Task area {}	Oblast zrakového úkolu {}
 Task areas	Oblasti zrakového úkolu
 Task areas that do not reach their values: {}	Oblasti zrakového úkolu, které nedosahují svých hodnot: {}
@@ -2060,6 +2094,7 @@ Terminal parts	Díly koncovek
 Terminal strip data of {} without terminals	Data svorkovnice {} bez svorek
 Terminal strip overview	Přehled svorkovnic
 Terminal strips and PLC addresses	Svorkovnice a adresy PLC
+Terminal, square (CH)	Svorka, čtvercová (CH)
 Termination (from)	Zakončení (od)
 Termination (to)	Zakončení (do)
 Text file	Textový soubor
@@ -2163,6 +2198,7 @@ The project file {} is missing	Soubor projektu {} chybí
 The project folder holds a backup of {}: {}	Složka projektu obsahuje zálohu z {}: {}
 The project folder is too large for the daily backup (more than {} MB)	Složka projektu je pro denní zálohu příliš velká (více než {} MB)
 The project has no panel layout	Projekt nemá rozvržení rozváděče
+The project has no report blocks	Projekt nemá žádné bloky výkazů
 The project is in file format {}, written by a newer version of OpenECraft; this version ({}) opens file formats up to {}. Update OpenECraft to open it.	Projekt je ve formátu souboru {}, zapsaném novější verzí OpenECraft; tato verze ({}) otevírá formáty souborů do {}. Aktualizujte OpenECraft, abyste jej mohli otevřít.
 The project is in the older file format {}: upgrade it first	Projekt je ve starším formátu souboru {}: nejprve jej převeďte
 The project name must not contain these characters: {}	Název projektu nesmí obsahovat tyto znaky: {}
@@ -2248,7 +2284,6 @@ Tonne	Tuna
 Total length (m)	Celková délka (m)
 Total length (mm)	Celková délka (mm)
 Total price	Celková cena
-Total weight	Celková hmotnost
 Touch sensor, 2-wire	Dotykový senzor, 2vodičový
 Touch sensor, 3-wire	Dotykový senzor, 3vodičový
 Trade	Obor
@@ -2408,6 +2443,7 @@ Wire list (panel routing)	Seznam vodičů (vedení v rozváděči)
 Wire marker	Štítek vodiče
 Wire no.	Č. vodiče
 Wire number {} is used for {} different potentials	Číslo vodiče {} se používá pro {} různé potenciály
+Wire refers to unknown connection class {}	Spoj odkazuje na neznámou třídu spojení {}
 Wire {} – {} changed after it was wired	Vodič {} – {} byl po zapojení změněn
 Wires at connection points	Vodiče na přípojných bodech
 Wires, cable symbols, connection definitions and cable definitions bound to the cable of their tag	Vodiče, symboly kabelů, definice spojení a definice kabelů svázány s kabelem svého označení
@@ -2438,6 +2474,7 @@ added	přidáno
 and {} more parts	a {} dalších artiklů
 and {} more task areas	a {} dalších oblastí zrakového úkolu
 auto: {} (cable {})	auto: {} (kabel {})
+auto: {} (connection class {})	auto: {} (třída spojení {})
 auto: {} (potential {})	auto: {} (potenciál {})
 auto: {} (project default)	auto: {} (výchozí nastavení projektu)
 back-up {}	záložní {}
@@ -2548,6 +2585,7 @@ yellow	žlutá
 {} (set on another wire of this connection)	{} (nastaveno na jiném vodiči tohoto spojení)
 {} ({}) is not connected to the equipotential bonding	{} ({}) není připojeno k ochrannému pospojování
 {} and {} are not selective	{} a {} nejsou selektivní
+{} and {} join more than one connection	{} a {} spojují více než jedno spojení
 {} busbar systems have no short-circuit withstand data	{} přípojnicových systémů nemá údaje o zkratové odolnosti
 {} cannot be changed	{} nelze změnit
 {} cannot be removed	{} nelze odebrat
@@ -2599,6 +2637,7 @@ yellow	žlutá
 {} is not a busbar machine	{} není stroj na zpracování přípojnic
 {} is not a column of the report	{} není sloupec sestavy
 {} is not a column of the scheme	{} není sloupec schématu
+{} is not a connection point, e.g. -K1:13	{} není přípojný bod, např. -K1:13
 {} is not a name	{} není název
 {} is not a number	{} není číslo
 {} is not a property of {}	{} není vlastností {}

@@ -405,13 +405,15 @@ impl Shortcuts {
         self.custom.iter().map(|(id, v)| (id.clone(), v.iter().map(Shortcut::text).collect())).collect()
     }
 
-    /// Unknown bindings and keys are left out.
+    /// Unknown bindings and keys are left out; a former id of a command is kept under
+    /// its current one.
     pub fn from_storage(stored: &BTreeMap<String, Vec<String>>) -> Shortcuts {
         let mut s = Shortcuts::default();
         let ids = binding_ids();
         for (id, keys) in stored {
-            if ids.contains(&id.as_str()) {
-                s.custom.insert(id.clone(), keys.iter().filter_map(|k| Shortcut::parse(k)).collect());
+            let id = commands::by_id(id).map_or(id.as_str(), |d| d.id);
+            if ids.contains(&id) {
+                s.custom.insert(id.to_string(), keys.iter().filter_map(|k| Shortcut::parse(k)).collect());
             }
         }
         s

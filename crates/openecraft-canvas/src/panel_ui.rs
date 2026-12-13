@@ -2352,6 +2352,10 @@ impl PanelUi {
             return;
         }
         // Enclosure properties
+        let weight = match an.weights.get(ei).filter(|_| an.weights.len() == prj.layout.enclosures.len()) {
+            Some(w) => w.clone(),
+            None => panel::enclosure_weight(prj, &prj.layout.enclosures[ei]),
+        };
         let e = &mut prj.layout.enclosures[ei];
         let size_before = (e.width, e.height, e.depth);
         ui.label(RichText::new(tr("Enclosure")).strong());
@@ -2464,7 +2468,17 @@ impl PanelUi {
             ui.label(tr("Mounting plate"));
             ui.label(format!("{pw:.0} × {ph:.0} mm"));
             ui.end_row();
+            ui.label(tr("Total weight"));
+            let (own, mounted) = (format!("{:.1}", weight.own), format!("{:.1}", weight.mounted));
+            ui.label(format!("{:.1} kg", weight.total())).on_hover_text(tr_fmt!("Enclosure {} kg, mounted parts {} kg", own, mounted));
+            ui.end_row();
         });
+        if !weight.without_weight.is_empty() {
+            ui.weak(tr_fmt!("Counted as 0 kg, no weight: {}", weight.without_weight.join(", ")));
+        }
+        if !weight.without_part.is_empty() {
+            ui.weak(tr_fmt!("Counted as 0 kg, no part: {}", weight.without_part.join(", ")));
+        }
         if (e.width, e.height, e.depth) != size_before {
             panel::sync_part(e);
             panel::apply_anchors(e);

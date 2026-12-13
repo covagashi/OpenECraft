@@ -198,6 +198,7 @@ By cross-section (thickest first)	断面積順 (太いものから)
 By device	デバイス順
 By position (top left first)	位置順 (左上から)
 By wire number	電線番号順
+CH (Switzerland)	CH (スイス)
 CPU	CPU
 Cable connection diagram	ケーブル接続図
 Cable definition on page {} refers to the unknown cable {}	ページ {} のケーブル定義が不明なケーブル {} を参照しています
@@ -281,6 +282,7 @@ Circuit breaker 3-pole QF (GB)	遮断器 3 極 QF (GB)
 Circuit breaker 3-pole QF (GOST)	遮断器 3 極 QF (GOST)
 Circuit breaker 3-pole, thermal-magnetic	遮断器 3 極 (熱動電磁式)
 Circuit breaker 4-pole	遮断器 4 極
+Circuit breaker 4-pole, thermal-magnetic	遮断器 4 極 (熱動電磁式)
 Circuit breakers, fuses, disconnectors and overload relays	遮断器、ヒューズ、断路器、過負荷リレー
 Circuit diagrams	回路図
 Circuits, protective devices, switches and terminals labelled	回路、保護装置、スイッチ、端子に表示あり
@@ -396,6 +398,7 @@ Cover sheet, single-line overview, schematic pages, bill of materials, enclosure
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	表紙、目次、機能と取付場所付きの回路図ページ、デバイスリスト、部品表、端子図、ケーブル図
 Create projects	プロジェクトの作成
 Creation date	作成日
+Cross reference display	相互参照の表示
 Cross-section of the motor circuit	モーター回路の断面積
 Cross-section {} carries {} A, less than the {} A of {}	断面積 {0} の許容電流は {1} A で、{3} の {2} A より小さくなっています
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	ページ {} の交差がその接続線と合いません：4方向すべてに接続線が必要で、その位置に接続点があってはなりません
@@ -493,6 +496,7 @@ Digital output module	デジタル出力モジュール
 Dimmer (installation)	調光器 (屋内配線)
 Diodes and LEDs	ダイオードと LED
 Directional valve	方向切換弁
+Directions of interruption points	中断ポイントの方向
 Disconnect switch 3-pole (NFPA)	断路器 3 極 (NFPA)
 Disconnect terminal	断路端子
 Disconnection (s)	遮断時間 (s)
@@ -505,6 +509,8 @@ Disconnector 3-pole DS (JIS)	断路器 3 極 DS (JIS)
 Disconnector 3-pole QS (GB)	断路器 3 極 QS (GB)
 Disconnector 3-pole QS (GOST)	断路器 3 極 QS (GOST)
 Disconnector 3-pole, lockable	断路器 3 極 (施錠可能)
+Disconnector 4-pole	断路器 4 極
+Disconnector 4-pole, lockable	断路器 4 極 (施錠可能)
 Displacement	押しのけ容積
 Distribution board	分電盤
 Distribution board (IEC 61439)	分電盤 (IEC 61439)
@@ -666,6 +672,7 @@ Fill level (%)	充填率 (%)
 Filter fan with outlet filter	排気フィルター付きフィルターファン
 Filter rating	ろ過精度
 Firmware version	ファームウェアバージョン
+First column of the page (continues over the project or the structure)	ページの最初の列 (プロジェクトまたは構造にわたって続く)
 First end only	第 1 端のみ
 First floor	2 階
 Fitting	継手
@@ -917,7 +924,11 @@ Internal	内部
 Internal target	内部ターゲット
 International foot	フィート
 Interruption direction	中断方向
+Interruption point '{}' comes from page {}, where no point of its name goes out	中断ポイント '{}' はページ {} から来ていますが、そこに同じ名前の出力ポイントがありません
+Interruption point '{}' goes on at page {}, where no point of its name comes in	中断ポイント '{}' はページ {} に続きますが、そこに同じ名前の入力ポイントがありません
 Interruption point '{}' has no counterpart	中断ポイント '{}' に対応する相手がありません
+Interruption point '{}' is set to incoming, but no earlier page has a point of its name	中断ポイント '{}' は入力に設定されていますが、前のページに同じ名前のポイントがありません
+Interruption point '{}' is set to outgoing, but no later page has a point of its name	中断ポイント '{}' は出力に設定されていますが、後のページに同じ名前のポイントがありません
 Invalid bend {}	無効な曲げ {}
 Invalid configuration: {}	無効な構成: {}
 Invalid feedback: {}	無効なフィードバック: {}
@@ -960,6 +971,7 @@ LED	LED
 Labeling scheme (default: the scheme selected in the project)	ラベリングスキーム (既定: プロジェクトで選択されているスキーム)
 Lamp voltage	ランプ電圧
 Languages and dictionary	言語と辞書
+Last column of the page	ページの最後の列
 Last edited by	最終編集者
 Last inspection	前回の点検
 Last revision	最終リビジョン
@@ -1040,6 +1052,7 @@ Main switch	主開閉器
 Main switch 1-pole	主開閉器 1 極
 Main switch 2-pole	主開閉器 2 極
 Main switch 3-pole	主開閉器 3 極
+Main switch 4-pole	主開閉器 4 極
 Main switchboard	主配電盤
 Mains	電源
 Mains and delta contactor	主電磁接触器とデルタ電磁接触器
@@ -1156,6 +1169,7 @@ Mounting site	取付位置
 Mounting type	固定方法
 Multi-line text	複数行テキスト
 N terminal	N 端子
+N terminal, square (CH)	角形 N 端子 (CH)
 NC contact (NFPA)	b接点 (NFPA)
 NC contact K (GOST)	b接点 K (GOST)
 NC contact KA (GB)	b接点 KA (GB)
@@ -1197,6 +1211,7 @@ Neutral conductors must be light blue (IEC 60204-1, 13.2.3)	中性線は水色�
 New own item of the visual inspection	目視点検の新しい独自項目
 Nibbling	ニブリング
 No blind is \"{}\": {}	ブラインド \"{}\" はありません: {}
+No connection between {} and {}	{} と {} の間に接続がありません
 No connection {}	接続 {} はありません
 No core {} on cable {}	ケーブル {1} に心線 {0} がありません
 No devices to add to the single-line diagram	単線結線図に追加するデバイスはありません
@@ -1216,6 +1231,7 @@ No page or page item with id {}	ID {} のページまたはページアイテム
 No pin {} on plug {}	プラグ {1} にピン {0} がありません
 No plugs	プラグがありません
 No reference drawing {} on the page	ページに参照図面 {} はありません
+No report block at or below {}	{} 以下にレポートブロックがありません
 No room has luminaires or asks for light	照明器具または求められる光のある部屋がありません
 No routed wire, cable or tube {}	配線済みの電線、ケーブル、チューブ {} はありません
 No segment template named {}	{} という名前のセグメントテンプレートはありません
@@ -1235,7 +1251,6 @@ Not a DXF file (binary DXF is not supported)	DXF ファイルではありませ�
 Not a PDF file	PDF ファイルではありません
 Not a change request file: the column \"Number\" is missing	変更依頼ファイルではありません: 列 \"Number\" がありません
 Not a change request file: {}	変更依頼ファイルではありません: {}
-Not a check scheme: {}	チェックスキームではありません: {}
 Not a number: {}	数値ではありません: {}
 Not a packed project	パックされたプロジェクトではありません
 Not a project database: {}	プロジェクトデータベースではありません: {}
@@ -1257,6 +1272,7 @@ Nothing required	必要値なし
 Number of NC contacts	b接点の数
 Number of NO contacts	a接点の数
 Number of changeover contacts	c接点の数
+Number of columns of the plot frame	図枠の列数
 Number of cores	心線数
 Number of devices	デバイス数
 Number of functions	機能数
@@ -1265,6 +1281,7 @@ Number of pages	ページ数
 Number of parts	部品数
 Number of phases	相数
 Number of poles	極数
+Number of rows of the plot frame	図枠の行数
 Number of sheets	シート数
 Number of switch positions	切替位置の数
 Number of symbols	シンボル数
@@ -1317,6 +1334,8 @@ Output signal	出力信号
 Output voltage	出力電圧
 Outputs to	出力先
 Outside	外側
+Over the project	プロジェクト全体
+Over the structure: {}	構造ごと: {}
 Overcast sky	曇天
 Overload aux contact NC	過負荷補助接点 b接点
 Overload auxiliary contact	過負荷継電器の補助接点
@@ -1345,6 +1364,7 @@ PDM	PDM
 PDM documents and metadata (JSON)	PDM ドキュメントとメタデータ (JSON)
 PE	PE
 PE terminal	PE 端子
+PE terminal, square (CH)	角形 PE 端子 (CH)
 PFHd	PFHd
 PFHd (1/h)	PFHd (1/h)
 PLC analog input	PLC アナログ入力
@@ -1379,6 +1399,7 @@ Page designation	ページ識別子
 Page designation (=A1+CAB1&EFS)	ページ識別子 (=A1+CAB1&EFS)
 Page name	ページ名
 Page number	ページ番号
+Page numbers used more than once	複数回使用されているページ番号
 Page order	ページ順序
 Page property of the property database (by key)	プロパティデータベースのページプロパティ (キーで指定)
 Page structure (=A1+CAB1)	ページ構造 (=A1+CAB1)
@@ -1405,6 +1426,8 @@ Panel layout in 3D (SolidCraft)	盤レイアウト 3D (SolidCraft)
 Panel layout in 3D (glTF)	盤レイアウト 3D (glTF)
 Panel layout settings	盤レイアウトの設定
 Panel legend	盤凡例
+Paper format of the plot frame	図枠の用紙サイズ
+Paper format, orientation and size of the plot frame	図枠の用紙サイズ、向き、寸法
 Paper size	用紙サイズ
 Parallel to the roof on roof hooks	屋根フックで屋根と平行
 Parking garage	駐車場
@@ -1455,6 +1478,7 @@ Plant structure after IEC 81346 (functions and locations), page sections, single
 Plastic	樹脂
 Plastic enclosure	樹脂製エンクロージャー
 Plate {}	板 {}
+Plot frame of the page	ページの図枠
 Plot frame {} comes from standard {}, further down the list than {}	図枠 {} は規格 {} からのもので、リストで {} より下にあります
 Plug connectors with their parts: a sensor on M12 and a valve on M8, a fan and its thermostat on GX16 and GX12 aviation connectors, a buzzer on a D-sub 9 and an operator panel on a ribbon cable between two IDC sockets; the plugs window shows the pin-out of each plug on its mating faces with the wire and core colours.	部品付きのコネクタ: M12 のセンサと M8 のバルブ、GX16 と GX12 の航空コネクタのファンとサーモスタット、D-sub 9 のブザー、2 つの IDC ソケット間のフラットケーブルの操作パネル。プラグウィンドウは各プラグのピン配置を嵌合面に電線と心線の色で示します。
 Plug data of {} without pins	ピンのない {} のプラグデータ
@@ -1669,6 +1693,10 @@ Report form	レポートフォーム
 Report kind	レポートの種類
 Report pages	レポートページ
 Report {} is not available: the plugin that provides it is not loaded	レポート {} は使用できません：提供するプラグインが読み込まれていません
+Residual current circuit breaker 1-pole + N (RCBO)	過電流保護付漏電遮断器 1 極 + N (RCBO)
+Residual current circuit breaker 2-pole (RCBO)	過電流保護付漏電遮断器 2 極 (RCBO)
+Residual current circuit breaker 3-pole + N (RCBO)	過電流保護付漏電遮断器 3 極 + N (RCBO)
+Residual current circuit breaker 4-pole (RCBO)	過電流保護付漏電遮断器 4 極 (RCBO)
 Residual current device	漏電遮断器
 Residual current device 1-pole	漏電遮断器 1 極
 Residual current device 2-pole	漏電遮断器 2 極
@@ -1903,6 +1931,7 @@ Star	スター
 Star contactor	スター電磁接触器
 Star time	スター時間
 Start / stop circuit with a relay: coil and contacts form one device with cross references and contact image, terminal strip, wire numbers, terminal diagram and connection list.	リレーによる起動 / 停止回路：コイルと接点は相互参照と接点イメージを持つ1つの機器を構成します。端子台、線番号、端子図、接続リスト。
+Start again on every page	ページごとに最初から
 Start date	開始日
 Starting current ratio	始動電流比
 Starting torque	始動トルク
@@ -1973,10 +2002,16 @@ Switch, 1-pole (installation)	片切スイッチ (屋内配線)
 Switch-disconnector (single-line)	負荷開閉器 (単線)
 Switch-disconnector 1-pole	負荷開閉器 1 極
 Switch-disconnector 1-pole, automatic tripping	負荷開閉器 1 極 (自動引き外し)
+Switch-disconnector 1-pole, rotary operated	負荷開閉器 1 極 (回転操作)
 Switch-disconnector 2-pole	負荷開閉器 2 極
 Switch-disconnector 2-pole, automatic tripping	負荷開閉器 2 極 (自動引き外し)
+Switch-disconnector 2-pole, rotary operated	負荷開閉器 2 極 (回転操作)
 Switch-disconnector 3-pole	負荷開閉器 3 極
 Switch-disconnector 3-pole, automatic tripping	負荷開閉器 3 極 (自動引き外し)
+Switch-disconnector 3-pole, rotary operated	負荷開閉器 3 極 (回転操作)
+Switch-disconnector 4-pole	負荷開閉器 4 極
+Switch-disconnector 4-pole, automatic tripping	負荷開閉器 4 極 (自動引き外し)
+Switch-disconnector 4-pole, rotary operated	負荷開閉器 4 極 (回転操作)
 Switches / Sensors	スイッチ / センサー
 Switches, pushbuttons	スイッチ、押しボタン
 Switching frequency	開閉頻度
@@ -1991,7 +2026,6 @@ Tanks	タンク
 Tap	タップ
 Tapped hole	タップ穴
 Tapping	タップ加工
-Target	接続先
 Task area {}	作業領域 {}
 Task areas	作業領域
 Task areas that do not reach their values: {}	値に達していない作業領域: {}
@@ -2018,6 +2052,7 @@ Terminal parts	端末部品
 Terminal strip data of {} without terminals	端子のない {} の端子台データ
 Terminal strip overview	端子台概要
 Terminal strips and PLC addresses	端子台と PLC アドレス
+Terminal, square (CH)	角形端子 (CH)
 Termination (from)	端末処理（始点）
 Termination (to)	端末処理（終点）
 Text file	テキストファイル
@@ -2108,6 +2143,7 @@ The project does not open: {}	プロジェクトを開けません: {}
 The project folder holds a backup of {}: {}	プロジェクト フォルダーに {} のバックアップがあります: {}
 The project folder is too large for the daily backup (more than {} MB)	プロジェクトフォルダーが大きすぎるため、日次バックアップを作成できません（{} MB を超えています）
 The project has no panel layout	プロジェクトに盤レイアウトがありません
+The project has no report blocks	プロジェクトにレポートブロックがありません
 The project is in file format {}, written by a newer version of OpenECraft; this version ({}) opens file formats up to {}. Update OpenECraft to open it.	このプロジェクトはファイル形式 {} で、より新しいバージョンの OpenECraft で書き込まれています。このバージョン（{}）が開けるのはファイル形式 {} までです。開くには OpenECraft を更新してください。
 The project is in the older file format {}: upgrade it first	プロジェクトは古いファイル形式 {} です: 先にアップグレードしてください
 The project name must not contain these characters: {}	プロジェクト名に次の文字は使用できません: {}
@@ -2190,7 +2226,6 @@ Tonne	トン
 Total length (m)	全長 (m)
 Total length (mm)	全長 (mm)
 Total price	合計価格
-Total weight	総重量
 Touch sensor, 2-wire	タッチセンサー (2 線式)
 Touch sensor, 3-wire	タッチセンサー (3 線式)
 Trade	分野
@@ -2350,6 +2385,7 @@ Wire list (panel routing)	電線リスト (盤内配線ルート)
 Wire marker	電線マーカー
 Wire no.	電線番号
 Wire number {} is used for {} different potentials	電線番号 {} が {} 個の異なる電位に使用されています
+Wire refers to unknown connection class {}	接続が不明な接続クラス {} を参照しています
 Wire {} – {} changed after it was wired	電線 {} – {} は配線後に変更されました
 Wires at connection points	接続ポイントの電線
 Wires, cable symbols, connection definitions and cable definitions bound to the cable of their tag	電線、ケーブルシンボル、接続定義、ケーブル定義をタグのケーブルに結び付けました
@@ -2380,6 +2416,7 @@ added	追加
 and {} more parts	ほか {} 個の部品
 and {} more task areas	ほか {} 個の作業領域
 auto: {} (cable {})	自動: {} (ケーブル {})
+auto: {} (connection class {})	自動: {} (接続クラス {})
 auto: {} (potential {})	自動: {} (電位 {})
 auto: {} (project default)	自動: {} (プロジェクトの既定値)
 back-up {}	バックアップ {}
@@ -2489,6 +2526,7 @@ yellow	黄
 {} (set on another wire of this connection)	{} (この接続の別の電線で設定)
 {} ({}) is not connected to the equipotential bonding	{} ({}) は等電位ボンディングに接続されていません
 {} and {} are not selective	{} と {} は選択遮断されません
+{} and {} join more than one connection	{} と {} は複数の接続を結んでいます
 {} cannot be changed	{} は変更できません
 {} cannot be removed	{} は削除できません
 {} cannot be renamed	{} の名前は変更できません
@@ -2537,6 +2575,7 @@ yellow	黄
 {} is not a busbar machine	{} はブスバー加工機ではありません
 {} is not a column of the report	{} はレポートの列ではありません
 {} is not a column of the scheme	{} はスキームの列ではありません
+{} is not a connection point, e.g. -K1:13	{} は接続点ではありません。例：-K1:13
 {} is not a name	{} は名前ではありません
 {} is not a number	{} は数値ではありません
 {} is not a property of {}	{} は {} のプロパティではありません

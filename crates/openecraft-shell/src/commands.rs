@@ -75,6 +75,8 @@ pub enum Cmd {
     DeleteCompletely,
     Rotate,
     Mirror,
+    BringToFront,
+    SendToBack,
     Align,
     Distribute,
     AlignCoreLabels,
@@ -184,6 +186,9 @@ pub enum Cmd {
     WorkspaceLighting,
     SavedWorkspaces,
     SaveWorkspace,
+    ManageWorkspaces,
+    ImportWorkspaces,
+    ExportWorkspaces,
     ResetLayout,
     View3dInWindow,
     PageInWindow,
@@ -204,6 +209,7 @@ pub enum Cmd {
     MinimizeRibbon,
     // Devices, connections, project data, tools, master data
     DeviceNumbering,
+    DeviceTags,
     WireNumbering,
     UpdateReportBlocks,
     PdfInLanguage,
@@ -211,6 +217,7 @@ pub enum Cmd {
     CheckAgain,
     CrossReferences,
     WireCrossings,
+    ExchangeConnectionEnds,
     Marking,
     Shortcuts,
     CustomizeRibbon,
@@ -232,6 +239,7 @@ pub enum Cmd {
     FindPane,
     CableEditor,
     Potentials,
+    ConnectionClasses,
     TerminalStrips,
     NewTerminalStrip,
     Plugs,
@@ -415,6 +423,9 @@ const WITHOUT_PROJECT: &[Cmd] = &[
     Cmd::MinimizeRibbon,
     Cmd::Shortcuts,
     Cmd::CustomizeRibbon,
+    Cmd::ManageWorkspaces,
+    Cmd::ImportWorkspaces,
+    Cmd::ExportWorkspaces,
     Cmd::ProjectManagement,
     Cmd::PartsManagement,
     Cmd::DataPortal,
@@ -454,6 +465,8 @@ pub fn changes_page(cmd: Cmd) -> bool {
             | Cmd::Delete
             | Cmd::Rotate
             | Cmd::Mirror
+            | Cmd::BringToFront
+            | Cmd::SendToBack
             | Cmd::MoveBy
             | Cmd::MultipleCopy
             | Cmd::Align
@@ -670,6 +683,10 @@ pub static ALL: &[Def] = &[
         .tip(tr_const!("Deletes the selected devices from the whole project: their functions on all pages, their places in the panel layout and the 3D view, their device data; a selected terminal goes alone")),
     d(C::Rotate, "rotate", tr_const!("Rotate"), I::Rotate).keys("R").canvas().tip(tr_const!("Rotate (selection or symbol being placed)")),
     d(C::Mirror, "mirror", tr_const!("Mirror"), I::Mirror).keys("M").canvas().tip(tr_const!("Mirror (selection or symbol being placed)")),
+    d(C::BringToFront, "bring_to_front", tr_const!("Bring to front"), I::ChevronUp)
+        .tip(tr_const!("Draws the selected symbols, texts, pictures and shapes over the others of their kind")),
+    d(C::SendToBack, "send_to_back", tr_const!("Send to back"), I::ChevronDown)
+        .tip(tr_const!("Draws the selected symbols, texts, pictures and shapes under the others of their kind")),
     d(C::Align, "align", tr_const!("Align"), I::Align).menu(),
     d(C::Distribute, "distribute", tr_const!("Distribute"), I::Distribute).menu(),
     d(C::AlignCoreLabels, "align_core_labels", tr_const!("Align core labels…"), I::Align),
@@ -821,9 +838,14 @@ pub static ALL: &[Def] = &[
     d(C::WorkspaceLighting, "workspace_lighting", tr_const!("Lighting"), I::Lighting)
         .toggle()
         .tip(tr_const!("Lighting calculation: the rooms of a level with their luminaires and the calculated illuminance as a map")),
-    d(C::SavedWorkspaces, "saved_workspaces", tr_const!("Workspaces"), I::Workspace).menu(),
-    d(C::SaveWorkspace, "save_workspace", tr_const!("Save workspace…"), I::Save)
+    d(C::SavedWorkspaces, "workspace_open", tr_const!("Workspaces"), I::Workspace).menu(),
+    d(C::SaveWorkspace, "workspace_save", tr_const!("Save workspace…"), I::Save)
         .tip(tr_const!("Saves the workspace, the arrangement of the panels and the open windows")),
+    d(C::ManageWorkspaces, "workspace_manage", tr_const!("Manage workspaces…"), I::Settings)
+        .tip(tr_const!("Copies the saved workspaces, describes them, exports them one by one or puts a built-in workspace in their place")),
+    d(C::ImportWorkspaces, "workspace_import", tr_const!("Import workspaces…"), I::Download)
+        .tip(tr_const!("Adds the workspaces of a file exported on this or another computer; a name in use gets a number")),
+    d(C::ExportWorkspaces, "workspace_export", tr_const!("Export workspaces…"), I::Upload).tip(tr_const!("Writes the saved workspaces to a file for another computer")),
     d(C::ResetLayout, "reset_layout", tr_const!("Reset pane layout"), I::Panes).tip(tr_const!("Puts the panes of this workspace back at their default places and closes its floating panes")),
     d(C::View3dInWindow, "view_3d_in_window", tr_const!("3D view in new window"), I::Float)
         .tip(tr_const!("Shows the 3D view of the panel layout in a window of its own, to move to another monitor and maximize")),
@@ -857,6 +879,8 @@ pub static ALL: &[Def] = &[
     // ---------------------------------------------------------------- engineering
     d(C::DeviceNumbering, "device_numbering", tr_const!("Device numbering…"), I::Numbering)
         .tip(tr_const!("Numbers the device tags per structure and identifying letter in schematic order (page, column, top to bottom)")),
+    d(C::DeviceTags, "device_tags", tr_const!("Device tags…"), I::Numbering)
+        .tip(tr_const!("How new devices get their tags: by a format with the page, column and row where they are placed, or by identifying letters and a counter")),
     d(C::WireNumbering, "wire_numbering", tr_const!("Wire numbering…"), I::Numbering),
     d(C::UpdateReportBlocks, "update_report_blocks", tr_const!("Update report blocks"), I::Report),
     d(C::PdfInLanguage, "pdf_in_language", tr_const!("Export as PDF in language"), I::Languages).menu(),
@@ -865,7 +889,9 @@ pub static ALL: &[Def] = &[
     d(C::CrossReferences, "cross_references", tr_const!("Cross references…"), I::CrossRef)
         .tip(tr_const!("Format of cross references, structure of the target page, interruption points, contact images")),
     d(C::WireCrossings, "wire_crossings", tr_const!("Wire crossings…"), I::Wire)
-        .tip(tr_const!("How wires jump over the wires they cross, how T-connections are marked and whether moved items route their connections anew")),
+        .tip(tr_const!("How wires jump over the wires they cross, how T-connections are marked, which end of a connection is its source and whether moved items route their connections anew")),
+    d(C::ExchangeConnectionEnds, "exchange_source_target", tr_const!("Exchange source and target"), I::Mirror)
+        .tip(tr_const!("Turns the connection of the selected wire round: its source becomes the target; the terminations stay at their connection points")),
     d(C::Marking, "marking", tr_const!("Marking…"), I::Marking),
     d(C::Shortcuts, "shortcuts", tr_const!("Keyboard shortcuts…"), I::Keyboard),
     d(C::CustomizeRibbon, "customize_ribbon", tr_const!("Customize the ribbon…"), I::Settings),
@@ -892,6 +918,9 @@ pub static ALL: &[Def] = &[
     d(C::FindPane, "find_results", tr_const!("Find results"), I::Find).tool(ToolPane::Find),
     d(C::CableEditor, "cables", tr_const!("Cables"), I::Cable).tool(ToolPane::Cables),
     d(C::Potentials, "potentials", tr_const!("Potentials"), I::Potential).tool(ToolPane::Potentials),
+    d(C::ConnectionClasses, "connection_classes", tr_const!("Connection classes"), I::Wire)
+        .tool(ToolPane::ConnectionClasses)
+        .tip(tr_const!("Colour, cross-section and wire type that wires take by class, without joining their nets")),
     d(C::TerminalStrips, "terminal_strips", tr_const!("Terminal strips"), I::Terminal).tool(ToolPane::TerminalStrips),
     d(C::NewTerminalStrip, "new_terminal_strip", tr_const!("New terminal strip…"), I::Terminal).tip(tr_const!("A terminal strip without terminals: add spare terminals to it, or place terminals with its tag")),
     d(C::Plugs, "plugs", tr_const!("Plugs"), I::Plug).tool(ToolPane::Plugs),
@@ -1284,8 +1313,12 @@ pub fn def(cmd: Cmd) -> &'static Def {
     ALL.iter().find(|d| d.cmd == cmd).expect("every command has a definition")
 }
 
+/// Ids commands had before, which stored shortcuts and ribbon customisations may still
+/// name.
+const FORMER_IDS: &[(&str, Cmd)] = &[("saved_workspaces", Cmd::SavedWorkspaces), ("save_workspace", Cmd::SaveWorkspace)];
+
 pub fn by_id(id: &str) -> Option<&'static Def> {
-    ALL.iter().find(|d| d.id == id)
+    ALL.iter().find(|d| d.id == id).or_else(|| FORMER_IDS.iter().find(|(f, _)| *f == id).map(|(_, c)| def(*c)))
 }
 
 /// The command that shows a pane.
