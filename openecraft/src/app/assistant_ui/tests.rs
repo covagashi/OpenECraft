@@ -311,18 +311,18 @@ fn a_change_and_a_restore_on_a_page_with_a_nan_lose_nothing() {
 fn the_tools_reach_the_project_folder_and_the_writer_of_the_session() {
     use openecraft_core::store::history::Synced;
     let mut session = Session::new(demo_project(), None);
-    assert!(Tools(&mut session).folder().is_none(), "no folder: no library tools");
+    assert!(Tools(&mut session, false).folder().is_none(), "no folder: no library tools");
     let dir = std::env::temp_dir().join(format!("oec-assistant-folder-{}", std::process::id()));
     _ = std::fs::remove_dir_all(&dir);
     openecraft_core::store::ProjectFolder::create(&dir.join("plant"), &demo_project()).unwrap();
     let manifest = std::fs::read_dir(dir.join("plant")).unwrap().flatten().map(|e| e.path()).find(|p| openecraft_core::store::layout::is_manifest(p)).unwrap();
     let mut session = Session::new(demo_project(), Some(manifest.display().to_string()));
-    let mut work = Tools(&mut session);
+    let mut work = Tools(&mut session, false);
     assert_eq!(work.folder().map(|(_, d)| d), Some(dir.join("plant")));
     work.note_sync(vec![Synced { kind: "symbol".into(), id: "i".into(), hash: None, prev: Vec::new(), copied: Vec::new() }]);
     assert_eq!(session.writer.synced().len(), 1);
     let plugins = Plugins::new(Vec::<String>::new());
-    let mut work = Tools(&mut session);
+    let mut work = Tools(&mut session, false);
     let host = EditorHost::new(&plugins, &mut work, 0, Vec::new());
     assert!(host.tools().iter().any(|t| t.name == "sync_library"));
     _ = std::fs::remove_dir_all(&dir);
