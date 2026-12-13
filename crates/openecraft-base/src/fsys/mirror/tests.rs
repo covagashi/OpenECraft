@@ -467,6 +467,28 @@ fn the_mirror_reports_the_times_of_the_snapshot_and_of_its_writes() {
 }
 
 #[test]
+fn writes_after_a_disk_ahead_of_the_page_clock_share_one_time() {
+    // The files' times an hour ahead of the page's clock (the clock corrected back after the
+    // worker wrote): every write is dated just after the newest time loaded until the clock
+    // catches up, never later, so that no stamp of the page runs ahead of the times the
+    // worker records for the same writes. The stamps stay racy meanwhile (plan 3.30).
+    fn stopped() -> u64 {
+        1_765_000_000_000
+    }
+    let root = Path::new("/d");
+    let mirror = MirrorFs::new(1).with_clock(stopped);
+    let loaded = at_ms(stopped() + 3_600_000);
+    let entries = vec![(root.to_path_buf(), None), (root.join("a"), Some(b"a".to_vec()))];
+    mirror.load_with_times(mirror.id(), 0, entries, &Times::from([(root.join("a"), loaded)])).unwrap();
+    mirror.write(&root.join("a"), b"A").unwrap();
+    mirror.write(&root.join("b"), b"B").unwrap();
+    let after = loaded + std::time::Duration::from_millis(1);
+    assert_eq!(mirror.stat(&root.join("a")).unwrap().modified, Some(after));
+    assert_eq!(mirror.stat(&root.join("b")).unwrap().modified, Some(after), "the same time, not one running ahead");
+    assert_eq!(mirror.now(), at_ms(stopped()), "the page's clock itself is not moved");
+}
+
+#[test]
 fn a_snapshot_with_times_is_of_version_3_and_one_without_stays_readable() {
     let root = Path::new("/opfs/s");
     let disk = MemoryFs::new();

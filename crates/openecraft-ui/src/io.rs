@@ -2052,9 +2052,14 @@ mod opfs_worker {
             self.worker.post_message_with_transfer(&message, &js_sys::Array::of1(&buffer))
         }
 
+        /// Asks for a snapshot with the times of its files (`timed`, version 3); a worker
+        /// before them sends version 1, which the page reads too. `opfs.js` is not
+        /// content-hashed, so a page and its worker can come from different builds: a
+        /// page of an earlier build does not ask and gets version 1 as well.
         pub fn load(&self, request: &LoadRequest) -> Result<(), JsValue> {
             let message = js_sys::Object::new();
             set(&message, "mirror", &JsValue::from(request.mirror))?;
+            set(&message, "timed", &JsValue::TRUE)?;
             set(&message, "load", &JsValue::from_str(&request.path))?;
             set(&message, "handed", &JsValue::from(request.handed))?;
             self.worker.post_message(&message)

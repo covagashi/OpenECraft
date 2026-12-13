@@ -310,10 +310,37 @@ autosaved project in a project folder on OPFS and moves the project autosaved in
   the stores and the autosave's worker without a browser (`autosave/folder/disk.rs`) load timed snapshots.
   In Node.js (`opfs-test.js`): the snapshot is of version 3, each file with its `lastModified`, a file
   without a time as in version 1, a file written again dated later.
-- **Not run in a browser**: that `File.lastModified` of a file of OPFS changes with every write of a
-  `FileSystemSyncAccessHandle` (the specification has it; the test's disk does it), that it survives a
-  `move` (if not, the next load hashes the moved files once), and the whole open from the cache in the web
-  editor.
+- **The worker's own times** (after the review): whether a browser moves `File.lastModified` with every
+  write and truncate of a `FileSystemSyncAccessHandle` is not relied on (the worker keeps a file open for the
+  rest of a batch, and an engine may date it only at the flush or the close, or not at all). Before a batch
+  changes anything the worker appends a line `[path, time]` for each file it writes or appends to and for the
+  target of each move (a folder moved dates what is below it) to `/.openecraft-times` at the root of the
+  private file system, and flushes it. A load reports the later of `lastModified` and the times recorded for
+  the file and its folders; no load holds the record, and a load folds it to a line per path that exists once
+  it holds more than twice as many lines as paths plus 1,000. The worker's times never go back: each is after
+  every time it recorded or read before (also those of a load, so after the times the page dates its writes
+  after), when the clock goes back too. A line cut short when the page was killed is ended before the next
+  one. A file written by a worker before this (no line) keeps its `lastModified` alone.
+- **Page and worker of different builds**: `opfs.js` is copied unhashed beside the content-hashed wasm, so a
+  page and its worker can come from different builds. The page asks for times (`timed: true` in the load
+  message); a worker sends version 3 only then, and version 1 otherwise, which every page reads. A page of an
+  earlier build with this worker so keeps its folder instead of failing the load and falling back to
+  IndexedDB.
+- **A disk ahead of the page's clock**: a load raises the earliest time of the mirror's writes to just after
+  the newest time loaded, and a write sets it to its own time, not after it. When the files' times are ahead
+  of `Date.now()` (the clock corrected back after the worker wrote), every write and every clock file of
+  `stamps::now` gets that same time until the page's clock catches up: each stamp then has its time equal to
+  the file's and stays racy, the folder is hashed on every open and the open cache gives nothing for that
+  while. Safe, never stale; deliberately not a clock of the page that runs ahead, whose stamps could then be
+  later than the times the worker records for the same writes.
+- **Tests (review)**: in Node.js, a load without `timed` gets version 1; with the disk's `lastModified`
+  unmoved by writes, a file written again with the same length, a file moved over another and a file in a
+  folder moved are each dated later; another worker reads the times recorded; the clock set back dates a
+  write after the times read; a line cut short does not cost the next (seen failing without the guard); the
+  record is in no load, also not of the root; a load folds a record of 1,100 lines.
+- **Not run in a browser**: `File.lastModified` of OPFS after a write, a truncate and a `move` (no longer
+  relied on, see above), the flush of the record before the batch's changes, and the whole open from the
+  cache in the web editor.
 - **The web editor's autosave folder** gets the open cache when the editor has a cache context (a build ID
   and a kept record of the computer, `Context::installed_as`): each save then writes the cache file through
   the mirror too, as a save on the desktop does until 3.27 PR 4 writes it in the background.

@@ -330,7 +330,11 @@ time loaded or written before. So `stamps::now` takes a time on a mirror, the st
 hashing and the open cache is written and read as on the desktop: a folder opened twice on a mirror is served from
 the cache the second time, and after a load of the page (the disk's times, not those of the page's writes) the
 first open hashes every file once, keeps the cache and takes the new stamps
-(`store::cache::tests::a_folder_on_the_mirror_of_the_browser_opens_from_the_cache`). Left of PR 12: the graphics
+(`store::cache::tests::a_folder_on_the_mirror_of_the_browser_opens_from_the_cache`). The time the worker reports
+of a file is the later of `lastModified` and the time it recorded before it last wrote or moved the file
+(`/.openecraft-times`), so a stamp never holds for content written later even where a browser does not move
+`lastModified` on a write of an access handle; with the files' times ahead of the page's clock, the stamps stay
+racy (hashed, never stale) until the clock catches up (plan 3.30, "The worker's own times"). Left of PR 12: the graphics
 source and `graphics_ready` in the OPFS worker (after PR 8 and 3.3; the mirror holds every file in memory today,
 pages on demand need the worker to keep size and time of a file not read and fetch its content), the cache context
 of the web editor checked in a browser (a build ID and the kept record of the computer, whose ID is the secret),
