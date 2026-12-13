@@ -425,7 +425,7 @@ impl Session {
             stored_checked: false,
             save_error: None,
             store_foreign: 0,
-            writer: { let mut w = Writer::editor(); w.author = default_author(); w },
+            writer: editor_writer(),
             replaced: true,
             opening: None,
             waiting: None,
@@ -477,7 +477,7 @@ impl Session {
         self.copies.check(file_name.as_deref().map(std::path::Path::new));
         self.file_name = file_name;
         // Another project: a writer of its own (the lines of the one before are written as it goes).
-        self.writer.replace(Writer::editor());
+        self.writer.replace(editor_writer());
         self.attach_store();
         self.page = first_schematic(&self.prj);
         // A new revision, so that the analysis and the index are built again.
@@ -2080,6 +2080,13 @@ pub fn default_author() -> String {
         .map(|(v, _)| v.trim().to_string())
         .filter(|v| !v.is_empty())
         .unwrap_or_else(openecraft_core::store::history::login_name)
+}
+
+/// The writer of the revision lines of the editor's project, naming [`default_author`].
+fn editor_writer() -> Writer {
+    let mut w = Writer::editor();
+    w.author = default_author();
+    w
 }
 
 /// Syncs the ids of the devices of the whole project ([`Project::sync_device_ids`]), counted.

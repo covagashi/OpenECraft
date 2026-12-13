@@ -333,7 +333,7 @@ fn a_command_on_a_project_folder_writes_a_revision_line_of_the_library_items_it_
     for (origin, name) in [(openecraft_core::engine::Origin::Cli, "X 1"), (openecraft_core::engine::Origin::Mcp, "X 2")] {
         s.origin = origin;
         s.edit("rename_symbol", |p| p.symbols.iter_mut().find(|u| u.key == "user:x").unwrap().name = name.into()).unwrap();
-        s.commit("rename_symbol").unwrap();
+        s.commit();
         assert!(!s.unsaved());
     }
     let found = lines();
@@ -430,7 +430,7 @@ fn a_lock_of_the_history_taken_over_is_a_warning_of_the_tool() {
     std::fs::write(&lock, b"killed").unwrap();
     std::fs::File::options().write(true).open(&lock).unwrap().set_modified(std::time::SystemTime::now() - std::time::Duration::from_secs(60)).unwrap();
     s.edit("rename_symbol", |p| p.symbols.iter_mut().find(|u| u.key == "user:x").unwrap().name = "X 1".into()).unwrap();
-    s.commit("rename_symbol").unwrap();
+    s.commit();
     let warnings = s.take_warnings();
     assert!(warnings.iter().any(|w| w.contains("history.lock")), "{warnings:?}");
     assert!(dir.join("plant/history").is_dir());
