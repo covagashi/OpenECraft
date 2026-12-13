@@ -286,7 +286,7 @@ pub const HEADLESS_ONLY: &[(&str, &str)] = &[
     ("title_block_from_file", MACHINE), ("simulation_step", MACHINE), ("get_simulation_state", MACHINE), ("stop_simulation", MACHINE),
     ("letter_schemes", MACHINE), ("list_structure_templates", MACHINE), ("apply_structure_template", MACHINE), ("export_structure_template", MACHINE),
     ("table_import", MACHINE), ("list_project_templates", MACHINE), ("template_values", MACHINE), ("save_project_template", MACHINE),
-    ("delete_project_template", MACHINE),
+    ("delete_project_template", MACHINE), ("import_photometry", MACHINE), ("import_weather", MACHINE),
 ];
 
 /// The project the tools of a [`ProjectHost`] work on and how their changes are kept: a

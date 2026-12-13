@@ -110,6 +110,9 @@ pub struct Opts {
     /// Wires in their own inks, without the colours of their potentials (which are worked
     /// out on the whole project).
     pub plain_wires: bool,
+    /// Leave out the drawing of the page (pictures, shapes, dimensions): a page on disk loads
+    /// none (what a check draws, plan 3.25: no check reads the graphics).
+    pub hide_drawing: bool,
 }
 
 /// Draws a complete page including frame and title block.
@@ -188,7 +191,8 @@ pub fn draw_sheet(d: &mut dyn Draw, prj: &Project, idx: &Index, (nets, open): (&
             _ => normal,
         }
     };
-    for img in page.graphics().images().iter().filter(|i| shown(&i.layer)) {
+    let drawing = (!opts.hide_drawing).then(|| page.graphics());
+    for img in drawing.map_or(&[][..], |g| g.images()).iter().filter(|i| shown(&i.layer)) {
         d.layer(Some(&img.layer));
         d.item(Some(img.id));
         if img.angle == 0.0 {
@@ -200,13 +204,13 @@ pub fn draw_sheet(d: &mut dyn Draw, prj: &Project, idx: &Index, (nets, open): (&
             d.poly(&graphics::image_corners(img), true, SYMBOL_W, Ink::Selected, false);
         }
     }
-    for s in page.graphics().shapes().iter().filter(|s| shown(&s.layer)) {
+    for s in drawing.map_or(&[][..], |g| g.shapes()).iter().filter(|s| shown(&s.layer)) {
         d.layer(Some(&s.layer));
         d.item(Some(s.id));
         let look = graphics::Look::of(prj, &s.layer);
         draw_shape_on_layer(d, s, item_ink(s.id, s.color, &s.layer, Ink::Line), look);
     }
-    for dm in page.graphics().dimensions().iter().filter(|x| shown(&x.layer)) {
+    for dm in drawing.map_or(&[][..], |g| g.dimensions()).iter().filter(|x| shown(&x.layer)) {
         d.layer(Some(&dm.layer));
         d.item(Some(dm.id));
         let look = graphics::Look::of(prj, &dm.layer);
