@@ -56,13 +56,13 @@ pub fn rows(p: &Project, conflicts: &[Conflict]) -> Vec<ConflictRow> {
 /// there or a conflict whose value no longer fits `p`.
 pub fn take_ops(p: &Project, conflicts: &[Conflict], picked: &[usize]) -> Result<Vec<TypedOp>, String> {
     let picked: BTreeSet<usize> = picked.iter().copied().collect();
-    let (mut next, mut check) = (p.clone(), p.clone());
+    let mut next = p.clone();
     let mut touched = HashSet::new();
     let mut ops = Vec::new();
     for i in picked {
         let c = conflicts.get(i).ok_or_else(|| tr_fmt!("There is no conflict {}", i))?;
-        // Each fits the project as it is; one of an object taken before is built over that.
-        let fits = c.ours.as_ref().is_some_and(|op| touched.contains(&c.target) || fits(&mut check, op));
+        // Each fits the project with the ones before taken; one of an object taken before is built over that.
+        let fits = c.ours.as_ref().is_some_and(|op| touched.contains(&c.target) || fits(&mut next, op));
         let taken = if fits { c.take(&mut next) } else { Retaken::Not };
         match taken {
             Retaken::Put(op) => ops.push(op),

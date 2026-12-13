@@ -329,6 +329,13 @@ line; an index given twice is taken once), and a row can be taken only while its
 on hover; it names places, device rows and whole objects in words and a place by its page and position. A command
 line run that keeps the files' values with nothing left to write drops the replayed segments at once, so the next
 opening does not bring the conflicts back.
+Amended after the second review of the dialog: the rows are built again after undo, redo and changes of others too
+(keyed by the history's revision beside the writes of the project) and when the language changes; the journal's
+value of a row that cannot be taken shows the reason and the whole value on hover; `take_ops` checks each picked
+conflict over the project with the ones before it taken, so a move onto a page another row re-creates can be taken
+with it. Left for later: the undecided conflicts are not kept on disk. The first fold of the editor writes the
+replayed project and drops the segments, so they wait only while the project stays open (Later says so), and undo
+of Apply does not offer them again.
 
 **PR 6 (S). Benchmark.** Save cost at 500, 2,000 and 5,000 pages before and after; results into
 [storage.md](../../architecture/storage.md#speed-of-the-storage-layer). Done-when 3.

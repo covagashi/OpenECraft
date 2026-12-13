@@ -332,7 +332,9 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   Werkzeug `replay_conflicts` listet sie je Objekt und Eigenschaft mit beiden Werten, und
   `take_replayed --take 0,2` übernimmt die Werte des Journals der genannten als einen Schritt
   (ohne `--take` behalten alle den Wert der Dateien); der Editor fragt dasselbe in
-  *Datei › Projektinformationen › Konflikte des Operationsjournals*. Ein zweiter Editor, der den Ordner öffnet,
+  *Datei › Projektinformationen › Konflikte des Operationsjournals*. Die Konflikte warten nur,
+  solange das Projekt geöffnet ist: sind die Dateien geschrieben (der Editor schreibt sie bald nach
+  dem Öffnen), bleiben die Werte der Dateien. Ein zweiter Editor, der den Ordner öffnet,
   tritt dem ersten auf dieselbe Weise bei und zeigt dessen Änderungen; schließt der erste,
   übernimmt der zweite den Ordner und sein Journal. `fold_journal` ist für den
   Pre-commit-Hook von git: Es bittet den Editor, sein Journal in die Dateien zu schreiben,

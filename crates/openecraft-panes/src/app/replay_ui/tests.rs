@@ -138,3 +138,49 @@ fn the_whole_value_on_hover_is_capped() {
     assert_eq!(hover(Some(&long)).map(|h| h.chars().count()), Some(MAX_HOVER));
     assert_eq!(hover(Some("short")), None, "a value shown whole needs no hover");
 }
+
+#[test]
+fn rows_follow_an_undo_while_the_dialog_is_open() {
+    let (_dir, mut s) = opened_with_conflicts("undo");
+    let kept = s.prj.pages[1].name.clone();
+    let mut st = ReplayUi::default();
+    st.notice(&s);
+    let op = TypedOp::set(&s.prj, s.prj.pages[1].id, PropRef::PageName, Value::Text("X".into())).unwrap();
+    s.edit_ops(Origin::Editor, "rename_page", vec![Op::Typed(op)]).unwrap();
+    assert_eq!({ let r = st.rows(&s)[1].clone(); (r.files, r.takes) }, ("X".to_string(), false));
+    s.undo();
+    assert_eq!({ let r = st.rows(&s)[1].clone(); (r.files, r.takes) }, (kept, true), "undo brings the files' value back");
+    st.pick(&s, 1, true);
+    assert_eq!(st.picked, BTreeSet::from([1]));
+    s.redo();
+    assert!(!st.rows(&s)[1].takes);
+    assert!(st.picked.is_empty(), "a pick that no longer fits after redo is dropped");
+}
+
+#[test]
+fn rows_follow_the_language() {
+    let (_dir, s) = opened_with_conflicts("lang");
+    let mut st = ReplayUi::default();
+    st.notice(&s);
+    let english = en(|| st.rows(&s)[0].subject.clone());
+    let german = openecraft_i18n::with_lang(openecraft_i18n::Lang::De, || st.rows(&s)[0].subject.clone());
+    assert!(english.starts_with("Page ") && german.starts_with("Seite "), "{english} / {german}");
+}
+
+#[test]
+fn a_row_that_cannot_take_the_journals_value_shows_why_and_the_whole_value() {
+    let long = "y".repeat(3 * MAX_CHARS);
+    let row = Row { index: 0, subject: String::new(), property: String::new(), files: shown(None), journal: shown(Some(&long)), files_full: None, journal_full: hover(Some(&long)), takes: false, reason: Some("why") };
+    let text = journal_hover(&row).unwrap();
+    assert!(text.starts_with("why") && text.contains(&long), "{text}");
+    let short = Row { journal_full: None, ..row.clone() };
+    assert_eq!(journal_hover(&short).as_deref(), Some("why"));
+    let takes = Row { takes: true, reason: None, ..row };
+    assert_eq!(journal_hover(&takes), Some(long));
+}
+
+#[test]
+fn later_says_the_conflicts_wait_only_while_the_project_stays_open() {
+    // The first fold writes the replayed project and drops the journal's segments: the undecided conflicts live in memory.
+    assert!(LATER.contains("while the project stays open"), "{LATER}");
+}

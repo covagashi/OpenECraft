@@ -7,7 +7,7 @@
 
 use crate::session::Session;
 use egui::RichText;
-use openecraft_i18n::{tr, tr_fmt};
+use openecraft_i18n::{tr, tr_const, tr_fmt};
 use openecraft_session::conflicts;
 use std::collections::BTreeSet;
 
@@ -15,6 +15,10 @@ use std::collections::BTreeSet;
 pub const MAX_CHARS: usize = 80;
 /// The most characters of the whole value on hover.
 pub const MAX_HOVER: usize = 2000;
+/// The hover of Later.
+pub const LATER: &str = tr_const!("Closes the dialog; the command Conflicts of the operation journal opens it again while the project stays open. Once it is closed, the files' values stay");
+
+type Key = (u64, u64, u64, openecraft_i18n::Lang);
 
 #[derive(Default)]
 pub struct ReplayUi {
@@ -24,8 +28,9 @@ pub struct ReplayUi {
     shown: Option<u64>,
     /// The rows that take the journal's value, by index; the others keep the files'.
     pub picked: BTreeSet<usize>,
-    /// The rows of the list and the project they were built for (the list, the writes of the project).
-    cache: Option<((u64, u64), Vec<Row>)>,
+    /// The rows and what they were built for: the list, the revision of the history (undo,
+    /// redo, changes of others), the writes of the project (an edit not committed yet) and the language.
+    cache: Option<(Key, Vec<Row>)>,
     /// How many times the rows were built.
     pub builds: usize,
 }
@@ -82,6 +87,16 @@ pub fn hover(v: Option<&str>) -> Option<String> {
     })
 }
 
+/// The hover of the journal's value of a row: why it cannot be taken, and the whole value where the row shortens it.
+pub fn journal_hover(r: &Row) -> Option<String> {
+    match (&r.journal_full, r.reason) {
+        (Some(full), Some(why)) => Some(format!("{why}\n\n{full}")),
+        (None, Some(why)) => Some(why.to_string()),
+        (Some(full), None) => Some(full.clone()),
+        _ => None,
+    }
+}
+
 impl ReplayUi {
     /// Opens the dialog when the session has replay conflicts it was not opened for yet;
     /// returns whether it opened. Nothing is picked: the files' values stay unless the user picks.
@@ -100,9 +115,9 @@ impl ReplayUi {
         self.picked.clear();
     }
 
-    /// The rows of the session's conflicts, built again only when the list or the project changed.
+    /// The rows of the session's conflicts, built again only when the list, the project or the language changed.
     pub fn rows(&mut self, session: &Session) -> &[Row] {
-        let key = (session.replay_list(), session.prj.writes());
+        let key = (session.replay_list(), session.history.rev, session.prj.writes(), openecraft_i18n::lang());
         if self.cache.as_ref().is_none_or(|(k, _)| *k != key) {
             self.builds += 1;
             let rows = rows(session);
@@ -198,10 +213,10 @@ pub fn replay_pane(session: &mut Session, st: &mut ReplayUi, ui: &mut egui::Ui) 
                     picked.remove(&r.index);
                 }
                 let journal = ui.add_enabled(r.takes, egui::RadioButton::new(on, r.journal.as_str()));
-                let journal = match (&r.journal_full, r.reason) {
-                    (_, Some(why)) => journal.on_disabled_hover_text(why),
-                    (Some(full), None) => journal.on_hover_text(full),
-                    _ => journal,
+                let journal = match journal_hover(r) {
+                    Some(text) if r.takes => journal.on_hover_text(text),
+                    Some(text) => journal.on_disabled_hover_text(text),
+                    None => journal,
                 };
                 if journal.clicked() {
                     picked.insert(r.index);
@@ -216,7 +231,7 @@ pub fn replay_pane(session: &mut Session, st: &mut ReplayUi, ui: &mut egui::Ui) 
             .button(tr_fmt!("Apply ({} of the journal)", n))
             .on_hover_text(tr("Takes the journal's values chosen as one step that can be undone and keeps the files' values of the others"))
             .clicked();
-        if ui.button(tr("Later")).on_hover_text(tr("Closes the dialog; the command Conflicts of the operation journal opens it again")).clicked() {
+        if ui.button(tr("Later")).on_hover_text(tr(LATER)).clicked() {
             st.open = false;
         }
         if apply {

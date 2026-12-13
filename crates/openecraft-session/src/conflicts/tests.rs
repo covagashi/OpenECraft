@@ -109,3 +109,20 @@ fn take_ops_takes_two_conflicts_of_one_object_one_after_the_other() {
     assert_eq!((p.pages[0].texts[0].text.as_str(), p.pages[0].texts[0].size), ("A", 4.0));
     assert!(en(|| take_ops(&p, &report.conflicts, &[5])).unwrap_err().contains('5'));
 }
+
+#[test]
+fn take_ops_takes_a_conflict_that_needs_one_taken_before_it() {
+    use openecraft_core::engine::object::Place;
+    let p = project();
+    let page = Object::Page(Box::new(Page { id: 200, name: "4".into(), ..Default::default() }));
+    let create = TypedOp::Create { at: Place { parent: PROJECT, index: 1 }, object: page };
+    let moved = TypedOp::Move { object: 17, from: Place { parent: 100, index: 0 }, to: Place { parent: 200, index: 0 } };
+    let conflict = |target: &str, property: &str, op: &TypedOp| Conflict { seq: 1, target: target.into(), property: property.into(), ours: Some(op.clone()), line: op.clone() };
+    let found = vec![conflict("200", "", &create), conflict("17", "place", &moved)];
+    let ops = en(|| take_ops(&p, &found, &[0, 1])).unwrap();
+    let mut next = p.clone();
+    for op in &ops {
+        op.apply(&mut next).unwrap();
+    }
+    assert_eq!((next.pages.len(), next.pages[1].texts.len()), (2, 1), "the page taken first holds the text moved onto it");
+}
