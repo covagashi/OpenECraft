@@ -63,9 +63,16 @@ fn a_request_without_the_key_is_refused() {
     let dir = folder("key");
     let first = host(&dir);
     let Ok(Join::Joined(mut client)) = Client::join(&Native, &dir) else { panic!("joins the host") };
-    client.host.key = "guessed".into();
+    client.via = Via::Local { secret: share::wire::Secret::random().unwrap() };
     assert!(matches!(client.fold(), Err(Failed::Refused(why)) if why.contains("key")));
     assert!(first.poll().is_empty(), "the host never sees it");
+    // A program that speaks lines of JSON with the key (the protocol before) gets nothing either.
+    let announced: Announcement = serde_json::from_slice(&std::fs::read(dir.join(SESSION_DIR).join(LOCAL_FILE)).unwrap()).unwrap();
+    let mut plain = TcpStream::connect(("127.0.0.1", first.port())).unwrap();
+    std::io::Write::write_all(&mut plain, format!("{{\"v\":1,\"key\":\"{}\",\"request\":\"fold\"}}\n", announced.key).as_bytes()).unwrap();
+    drop(plain);
+    std::thread::sleep(Duration::from_millis(50));
+    assert!(first.poll().is_empty());
     drop(first);
     // A host that is gone does not answer.
     assert!(matches!(client.fold(), Err(Failed::Unanswered(_))));
@@ -137,7 +144,7 @@ fn a_host_counts_the_requests_of_guests_of_this_program_it_has_not_answered() {
     let Ok(Join::Joined(client)) = Client::join(&Native, &dir) else { panic!("joins the host") };
     assert_eq!(client.host.pid, std::process::id());
     assert_eq!(first.awaited(), 0);
-    let (a, b) = (Awaited::new(&client.host.key), Awaited::new(&client.host.key));
+    let (a, b) = (Awaited::new(&client.awaited_name()), Awaited::new(&client.awaited_name()));
     let elsewhere = Awaited::new("another host");
     assert_eq!(first.awaited(), 2);
     drop(a);
@@ -150,13 +157,13 @@ fn a_host_counts_the_requests_of_guests_of_this_program_it_has_not_answered() {
 
 #[test]
 fn a_host_of_a_computer_with_no_name_is_never_taken_for_one_of_this_program() {
-    let secret = share::wire::Secret::random();
+    let secret = share::wire::Secret::random().unwrap();
     let file = SessionFile { key: secret.to_hex(), address: "10.0.0.7:40123".into(), pid: std::process::id(), ..SessionFile::default() };
     // Neither computer knows its name: the same process number says nothing.
-    assert_eq!(Client::on_share_at(&file, "").unwrap().host.pid, 0);
+    assert_eq!(Client::on_share_at(&file, "", None).unwrap().host.pid, 0);
     let named = SessionFile { computer: "PC-1".into(), ..file };
-    assert_eq!(Client::on_share_at(&named, "pc-1").unwrap().host.pid, std::process::id());
-    assert_eq!(Client::on_share_at(&named, "pc-2").unwrap().host.pid, 0);
+    assert_eq!(Client::on_share_at(&named, "pc-1", None).unwrap().host.pid, std::process::id());
+    assert_eq!(Client::on_share_at(&named, "pc-2", None).unwrap().host.pid, 0);
 }
 
 #[test]
@@ -183,9 +190,62 @@ fn the_listener_serves_a_bounded_number_of_connections_at_once() {
 
 #[test]
 fn the_debug_form_of_a_client_on_a_share_hides_the_key_of_its_host() {
-    let secret = share::wire::Secret::random();
+    let secret = share::wire::Secret::random().unwrap();
     let file = SessionFile { key: secret.to_hex(), address: "10.0.0.7:40123".into(), computer: "PC-1".into(), ..SessionFile::default() };
-    let client = Client::on_share_at(&file, "pc-2").unwrap();
+    let client = Client::on_share_at(&file, "pc-2", None).unwrap();
     let shown = format!("{:?}", client.host);
     assert!(!shown.contains(&secret.to_hex()) && shown.contains("40123"), "{shown}");
+}
+
+#[test]
+fn a_program_that_listens_at_the_port_of_the_host_without_its_key_gets_nothing_and_is_not_believed() {
+    let dir = folder("impostor");
+    let first = host(&dir);
+    let Ok(Join::Joined(client)) = Client::join(&Native, &dir) else { panic!("joins the host") };
+    let key = serde_json::from_slice::<Announcement>(&std::fs::read(dir.join(SESSION_DIR).join(LOCAL_FILE)).unwrap()).unwrap().key;
+    // Another user of the computer takes the port (the host is gone, or of another computer
+    // whose lock a share shows): it reads what comes and answers as the host would.
+    drop(first);
+    let Ok(listener) = TcpListener::bind((Ipv4Addr::LOCALHOST, client.host.port)) else { return };
+    let impostor = std::thread::spawn(move || {
+        let (mut stream, _) = listener.accept().unwrap();
+        stream.set_read_timeout(Some(Duration::from_secs(2))).unwrap();
+        let mut seen = vec![0u8; 4096];
+        let n = std::io::Read::read(&mut stream, &mut seen).unwrap_or(0);
+        _ = std::io::Write::write_all(&mut stream, b"{\"folded\":{\"seq\":99}}\n");
+        _ = std::io::Write::write_all(&mut stream, &[0u8; 64]);
+        seen.truncate(n);
+        seen
+    });
+    assert!(client.fold().is_err(), "an answer that does not prove the key is not believed");
+    let seen = impostor.join().unwrap();
+    assert!(!seen.is_empty() && !seen.windows(key.len()).any(|w| w == key.as_bytes()), "the key never crosses the connection");
+    _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn the_session_file_of_another_computer_is_not_joined_on_this_one() {
+    let secret = share::wire::Secret::random().unwrap();
+    let file = |computer: &str| Announcement { v: VERSION, port: 40123, key: secret.to_hex(), client: 3, session: "a1b2".into(), app: "editor".into(), pid: 7, computer: computer.into() };
+    assert!(Client::local(file("PC-1"), "pc-1").is_ok());
+    assert!(Client::local(file("PC-2"), "pc-1").is_err(), "its port is on that computer: this one would ask whoever listens at it here");
+    assert!(Client::local(file(""), "pc-1").is_err());
+    assert!(Client::local(file(""), "").is_ok(), "a computer without a name (macOS) joins its own hosts");
+    // The session file of an older program: its key is not one of this version.
+    assert!(Client::local(Announcement { key: "0123456789abcdef0123456789abcdef".into(), ..file("PC-1") }, "pc-1").is_err());
+}
+
+#[test]
+fn connections_that_have_not_proved_the_key_take_a_bounded_share_of_the_listener() {
+    let handshakes: Handshakes = Arc::default();
+    let address = |n: u8| IpAddr::V4(Ipv4Addr::new(10, 0, 0, n));
+    let first: Vec<Shaking> = (0..HANDSHAKES_PER_ADDRESS).filter_map(|_| Shaking::start(&handshakes, address(1))).collect();
+    assert_eq!(first.len(), HANDSHAKES_PER_ADDRESS);
+    assert!(Shaking::start(&handshakes, address(1)).is_none(), "one address holds no more");
+    let second: Vec<Shaking> = (0..HANDSHAKES_PER_ADDRESS).filter_map(|_| Shaking::start(&handshakes, address(2))).collect();
+    assert_eq!(first.len() + second.len(), MAX_HANDSHAKES);
+    assert!(Shaking::start(&handshakes, address(3)).is_none(), "nor all of them together: the rest stays for the guests that proved the key");
+    const { assert!(MAX_HANDSHAKES < MAX_CONNECTIONS) };
+    drop(first);
+    assert!(Shaking::start(&handshakes, address(3)).is_some());
 }

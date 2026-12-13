@@ -81,7 +81,55 @@ guests check the host's certificate against the fingerprint in the session file,
 the host. Built so far (3.26 PR 5d, `store::share`) with the key alone: host and guest each prove that they know
 the key of the session file before a request passes, without sending it, and every message is then encrypted and
 carries a keyed hash, so no other machine poses as the host or a guest; a certificate (and with it forward
-secrecy) needs a crate the workspace does not have yet.
+secrecy) needs a crate the workspace does not have yet. See [Security of the connections](#security-of-the-connections)
+for what this protects and what it does not.
+
+### Security of the connections
+
+The connections of a share and of one computer (`store::share::wire`, `store::local`) are built against this threat:
+a machine on the same network that cannot read the share must not read or change the operations it carries, pose
+as the host or a guest, or replay what it recorded; and a person who may only read the share must not change the
+project through the host.
+
+- **The key and the random numbers of the handshake come from the operating system** (`getrandom`, in the browser its
+  `crypto.getRandomValues`). When it gives none, nothing is hosted. The random numbers of `uuid::random` (the hash
+  seeds of std) are kept for names that are not secret.
+- **The handshake** (`OECSHARE/2`): the guest sends the protocol, the host a random number, the guest its own random
+  number and its proof of the key, and only then the host its proof: a host answers nobody who does not hold the
+  key with anything keyed by it, so a scanner gets no hash of the key to guess against. Proofs and keys are keyed
+  BLAKE3 hashes of the transcript (protocol and version, both random numbers), so a changed version or a recorded
+  handshake fails. The whole handshake has one deadline of 10 seconds, not one per read.
+- **The messages**: per direction a cipher key and a hash key derived from the key and the transcript; each message
+  is encrypted with the BLAKE3 output of its number and carries a keyed hash of its number, length and bytes. Its
+  length is checked by a hash of its own before the message is read, and the message is read as it arrives: a
+  changed length costs the host no memory and no wait.
+- **Writing needs more than reading.** The key lies in a file of the share, which everyone who may read the folder
+  reads. A guest therefore also writes an admission into `.session/guests-<n>/` (a random name, the hash of a secret
+  of its own) and sends the name and the secret with every request that changes the project or folds it; the host
+  checks them against the file. Who may only read the folder follows the host but changes nothing.
+- **The connections that have not proved the key** take at most 8 of one address and 16 in all of the 64 the host
+  serves, and the host listens on the address it names in the session file only, not on every network of its
+  computer.
+- **Handing over** empties the key of the session file. **One computer** uses the same handshake on 127.0.0.1 with
+  the key of `.session/local.json`, which names its computer: a program never sends the key to whoever listens at a
+  port, and a session file of another computer (whose lock a share shows) is not joined.
+
+Limits, accepted until a crate for an exchange of keys or a certificate builds for every target of core:
+
+- **The key is a shared secret, not a certificate.** Whoever reads the session file can decrypt the connections,
+  pose as the host to the guests, and with a copy read later decrypt what was recorded (no forward secrecy). On a
+  share whose traffic is not encrypted (SMB without encryption, NFS without `krb5p`) a machine that records the
+  network reads the file as it goes by, and with it everything: **such a share must be encrypted** (SMB 3
+  encryption, NFS with `krb5p`) where the network is not trusted. The same holds for the admission of a guest,
+  which crosses the encrypted connection.
+- A guest is any program that holds the key and could write to the folder; a guest can answer other guests as the
+  host would if it takes the host's address on the network.
+- A session file left by a host that crashed keeps its key until the next host removes it.
+- The key stays in memory as text in some places (session files, announcements) and may end up in a crash dump; the
+  key itself is overwritten when it goes, and the requests a host has not answered are counted by a name of the key.
+- A connection that proved the key waits a minute per read; only holders of the key can keep one open.
+- One computer: a program on a computer without a name (macOS) cannot tell a session file of another such computer
+  from its own; it connects to its own 127.0.0.1, where only a holder of the key is believed.
 
 **Built (3.26 PR 5d).** An editor that opens a folder on a share (a `\\server\share` path, a mapped drive, a network
 mount on Linux) claims the `.session/<n>.json` lease instead of `.lock`: the first hosts and writes its address and

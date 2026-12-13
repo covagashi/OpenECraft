@@ -19,6 +19,9 @@ rstar = "0.12"
 miniz_oxide = "0.8"
 sha2 = "0.10"
 blake3 = "1"
+# The keys and challenges of a project hosted on a share (`store::share::wire`): the random
+# numbers of the operating system; `wasm_js` takes the browser's, so that core builds there.
+getrandom = { version = "0.4", features = ["wasm_js"] }
 
 [features]
 # The test kit (`testkit`) for the tests of crates above core that build projects the way core tests do.

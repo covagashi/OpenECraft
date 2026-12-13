@@ -32,7 +32,10 @@ On a shared folder, **the app of one user hosts the session and the others join 
 - A project can name a permanent owner machine that hosts whenever it runs.
 - The connection is encrypted and guests check the host's certificate against the session file. Only people who can read
   the share can read the key. *(Built so far with the key alone, which host and guest prove to each other before the
-  connection is sealed; the certificate waits for a crate that makes one: [plan 3.26 PR 5d](../roadmap/plans/3-26-operation-journal.md).)*
+  connection is sealed, taken from the random numbers of the operating system; a guest that changes the project also
+  proves that it can write to the folder. Without a certificate the key gives no forward secrecy, and a share whose
+  traffic is not encrypted shows it to the network: [the limits](../architecture/collaboration.md#security-of-the-connections).
+  The certificate waits for a crate that makes one: [plan 3.26 PR 5d](../roadmap/plans/3-26-operation-journal.md).)*
 - Guests that cannot reach the host open read-only; a lone user can check the project out and edit a local copy.
 
 ## Consequences

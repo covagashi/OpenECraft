@@ -118,7 +118,7 @@ fn a_guest_whose_host_on_a_share_went_without_a_word_hears_it_soon_and_closes_at
     let (dir, manifest) = project_folder("silent");
     // A host that proves the key and then says nothing more: its computer went to sleep, and
     // over a network no reset comes.
-    let secret = wire::Secret::random();
+    let secret = wire::Secret::random().unwrap();
     let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
     let port = listener.local_addr().unwrap().port();
     let key = secret.clone();
@@ -129,7 +129,7 @@ fn a_guest_whose_host_on_a_share_went_without_a_word_hears_it_soon_and_closes_at
         }
     });
     let file = SessionFile { key: secret.to_hex(), address: format!("127.0.0.1:{port}"), ..SessionFile::default() };
-    let client = Client::on_share_at(&file, "").unwrap();
+    let client = Client::on_share_at(&file, "", None).unwrap();
     let start = Instant::now();
     let guest = Guest::start(client, &manifest, vec![(1, txn("sent before the sleep"))], Arc::new(|| {})).unwrap();
     events_until(&guest, |seen| seen.iter().any(|e| matches!(e, Event::Gone(_))));

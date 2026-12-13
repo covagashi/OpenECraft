@@ -76,7 +76,8 @@ pub struct SessionFile {
     #[serde(default)]
     pub released: bool,
     /// The key guests prove they know, and the host that it knows, when they connect
-    /// (hexadecimal; [`super::share::wire`]): only who can read the share joins.
+    /// (hexadecimal; [`super::share::wire`]): only who can read the share joins. Emptied when
+    /// the host hands the folder over.
     #[serde(default)]
     pub key: String,
     /// The program (`editor`, `mcp`) and its process, for a guest of the same program on this computer.
@@ -335,6 +336,8 @@ impl Lease {
     fn hand_over(&mut self, folded: u64) -> Result<(), LeaseError> {
         self.check()?;
         self.file.released = true;
+        // Nobody joins a host that went: the key leaves the share with it.
+        self.file.key = String::new();
         self.file.folded = folded;
         let file = self.file.clone();
         self.write(&file)
@@ -351,6 +354,7 @@ impl Lease {
         if let Ok(numbers) = numbers(&*self.fs, &self.dir) {
             for n in numbers.into_iter().filter(|&n| n < self.file.n) {
                 _ = self.fs.remove_file(&session_path(&self.dir, n));
+                remove_tree(&*self.fs, &super::share::guests_dir(&self.dir, n));
             }
         }
         if [super::fold::JOURNAL, super::fold::STAGED].iter().any(|journal| self.fs.exists(&self.dir.join(journal))) {

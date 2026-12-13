@@ -49,7 +49,7 @@ pub struct Guest {
     stop: Arc<AtomicBool>,
     /// Closed when the sender ends (it hands over what waits first).
     sent: Option<Receiver<()>>,
-    /// The key of the host when it is a session of this program (a folder open in two of
+    /// The name of the key of the host when it is a session of this program (a folder open in two of
     /// its windows): it answers on the thread that drops the guest, which must not wait for
     /// it then; the host answers what the guest sent before it closes ([`Awaited`]).
     in_process: Option<String>,
@@ -111,7 +111,7 @@ impl Guest {
     pub fn start(client: Client, manifest: &Path, resend: Vec<(u64, Txn)>, wake: Wake) -> std::io::Result<Guest> {
         let (jobs, todo) = mpsc::channel();
         let (tell, events) = mpsc::channel();
-        let in_process = (client.host.pid == std::process::id()).then(|| client.host.key.clone());
+        let in_process = (client.host.pid == std::process::id()).then(|| client.awaited_name());
         let stop = Arc::new(AtomicBool::new(false));
         for (id, txn) in resend {
             _ = jobs.send((id, txn, in_process.as_deref().map(Awaited::new)));

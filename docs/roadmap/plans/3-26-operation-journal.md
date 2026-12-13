@@ -452,6 +452,40 @@ hidden key of an announcement; in the session a folder that can be neither hoste
 can, a new host that cannot write the cut does not host and the old host sends its steps, and a lease check that
 fails for a moment answers a guest nothing.
 
+Amended after the security review of PR 5d: **the key from the operating system, and writing needs more than
+reading** ([collaboration.md, Security of the connections](../../architecture/collaboration.md#security-of-the-connections)).
+The decision of the second review on the random numbers is reversed: the key and the random numbers of the handshake
+come from the operating system (`getrandom` 0.4 with `wasm_js`, already in the lock file, which builds for the
+browser without a branch per target; `wire::fresh`), and nothing is hosted when it gives none; `uuid::random` (the
+hash seeds of std, not promised to be unpredictable) stays for names that are not secret. The handshake is
+`OECSHARE/2`: the host sends its random number first and proves the key last, after the guest's proof, so it gives a
+machine without the key no hash of the key to guess against; both proofs and all keys hash the transcript (protocol,
+both numbers), so a changed version fails. The handshake has one deadline (10 s) instead of a wait per read, which a
+peer sending a byte now and then stretched to minutes; at most 16 connections in all (`local::MAX_HANDSHAKES`) and 8
+of one address have not proved the key, so a few machines no longer fill the 64. A frame carries a keyed hash of
+its number and length, checked before the message is read, and the message is read as it arrives, so a changed
+length costs neither 512 MiB nor a minute. **Decided: an admission for writing.** The key lies in a file every
+reader of the share reads; a guest writes `.session/guests-<n>/<id>` (the hash of a secret of its own) and sends
+the id and the secret with an `Apply` or `Fold` (`share::Admission`, `share::Admit`); `Since` needs none, so who
+may only read follows. The host listens on the address it names (`share::reached`) instead of every network. Handing
+over empties the key of the session file, and a released file is not joined; `Lease::clean` removes the admissions
+of the hosts before. **One computer uses the same handshake** with the key of `.session/local.json` (a key of the
+operating system too), which now names its computer: a program no longer sends its key to whatever listens at the
+port (another user, or nothing of a host of another computer whose lock a share shows), believes no answer without
+the host's proof, and joins no session file of another computer (`Client::local`). The key is overwritten when it
+goes and the requests a host has not answered are counted by its name (`Secret::name`). **Not changed, with the
+reason:** a certificate or an exchange of keys (X25519, Ed25519) for forward secrecy and a host only the host can
+be: no crate of the lock file does it for every target of core; until one does, a share must be encrypted where the
+network is not trusted (written in collaboration.md). The session number is not hashed into the transcript (the key
+is new for every session); an end of the connection between two messages is not authenticated (one request and one
+answer per connection: a cut answer is no answer, and the request is sent again). Tests: in core the bytes of the
+operating system and no key without them, a peer that proves nothing gets no proof of the host, a trickled handshake
+cut off at its deadline, a guest of version 1 refused, a changed length refused before the message is read, the
+bound of handshakes in all, a reader of the share that follows but changes nothing while a guest that wrote its
+admission changes the project (a copied hash and a name with a path are refused), a handed-over session file without
+the key and not joined, a session file of another computer and an older program not joined, a program at the
+host's port gets no key and is not believed, a request of the protocol before refused.
+
 **PR 6 (S). Benchmark.** Save cost at 500, 2,000 and 5,000 pages before and after; results into
 [storage.md](../../architecture/storage.md#speed-of-the-storage-layer). Done-when 3.
 

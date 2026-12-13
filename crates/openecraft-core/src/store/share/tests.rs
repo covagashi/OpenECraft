@@ -188,8 +188,8 @@ fn a_guest_that_does_not_hold_the_key_is_refused_and_nothing_reaches_the_host() 
     let host = host_of(open_at(&fs, &dir, 3, "a1b2", &time));
     let mut file = lease::current(&*fs, &dir).unwrap().unwrap().1.unwrap();
     // An old copy of the session file, or a guess.
-    file.key = wire::Secret::random().to_hex();
-    let stranger = Client::on_share(&file).unwrap();
+    file.key = wire::Secret::random().unwrap().to_hex();
+    let stranger = Client::on_share(&*fs, &dir, &file).unwrap();
     let Err(Failed::Refused(why)) = stranger.apply(&txn("rename_page")) else { panic!("refused") };
     assert!(!why.is_empty());
     std::thread::sleep(Duration::from_millis(50));
@@ -453,6 +453,41 @@ fn a_machine_without_the_key_holds_only_a_few_connections_of_the_host() {
     drop(flood);
     wait_for(|| host.connections() == 0);
     let file = lease::current(&*fs, &dir).unwrap().unwrap().1.unwrap();
-    let guest = Client::on_share(&file).unwrap();
+    let guest = Client::on_share(&*fs, &dir, &file).unwrap();
     assert!(matches!(guest.since(0, 0), Ok(Answer::Gap { .. })), "a guest with the key is served again");
+}
+
+#[test]
+fn a_guest_that_cannot_write_to_the_folder_follows_the_host_but_changes_nothing() {
+    let fs: Fs = MemoryFs::shared();
+    let dir = plant(&fs);
+    let (_, time) = clock(0);
+    let program = Program::serve(host_of(open_at(&fs, &dir, 3, "a1b2", &time)), Journal::open(fs.clone(), &dir, 3).unwrap());
+    let file = lease::current(&*fs, &dir).unwrap().unwrap().1.unwrap();
+    // Who may only read the share reads the key too, but writes no admission into the folder.
+    let reader = Client::on_share_at(&file, "", None).unwrap();
+    assert!(matches!(reader.since(0, 0), Ok(Answer::Gap { .. })), "it follows the host");
+    assert!(matches!(reader.apply(&txn("delete_page")), Err(Failed::Refused(_))));
+    assert!(matches!(reader.fold(), Err(Failed::Refused(_))));
+    // A guest that can write leaves the hash of its secret in the folder, never the secret.
+    let writer = Client::on_share(&*fs, &dir, &file).unwrap();
+    let admissions = fs.list(&guests_dir(&dir, 1)).unwrap();
+    assert_eq!(admissions.len(), 1);
+    let held = String::from_utf8(fs.read(&admissions[0].path).unwrap()).unwrap();
+    assert_eq!(writer.apply(&txn("rename_page")), Ok(1));
+    assert_eq!(writer.fold(), Ok(1));
+    // What the reader finds in the folder lets it in no more: the hash is no secret.
+    let copied = Admission { id: admissions[0].name.clone(), secret: wire::Secret::from_hex(&held).unwrap() };
+    let forged = Client::on_share_at(&file, "", Some(copied)).unwrap();
+    assert!(matches!(forged.apply(&txn("delete_page")), Err(Failed::Refused(_))));
+    let named = Admission { id: "../../plant".into(), secret: wire::Secret::random().unwrap() };
+    assert!(matches!(Client::on_share_at(&file, "", Some(named)).unwrap().apply(&txn("delete_page")), Err(Failed::Refused(_))));
+    let (host, _journal) = program.end();
+    assert_eq!(lines(&fs, &dir), [(1, "rename_page".to_string())], "only the guest that could write changed the project");
+    drop(host);
+    // A host that handed the folder over leaves no key behind, and nobody joins it.
+    let released = lease::current(&*fs, &dir).unwrap().unwrap().1.unwrap();
+    assert!(released.released && released.key.is_empty());
+    assert!(Client::on_share(&*fs, &dir, &released).is_none());
+    assert!(Client::on_share_at(&SessionFile { key: file.key.clone(), ..released }, "", None).is_none());
 }

@@ -259,3 +259,17 @@ fn a_program_with_a_shorter_lease_waits_for_the_lease_of_the_host() {
     assert!(matches!(claim(fs.clone(), &dir, me("pc-2"), now, Times::default()).unwrap(), Claim::Held(_)), "nor does a program on the share take it over");
     assert!(holder(&*fs, &dir, 11 * MINUTE, Times::default()).is_none(), "after its lease");
 }
+
+#[test]
+fn a_host_that_hands_over_takes_its_key_off_the_share() {
+    let fs: Fs = MemoryFs::shared();
+    let dir = plant(&fs);
+    let key = "ab".repeat(32);
+    let Claim::Host(first) = claim(fs.clone(), &dir, SessionFile { key: key.clone(), ..me("pc-1") }, 0, Times::default()).unwrap() else { panic!("hosts") };
+    assert_eq!(current(&*fs, &dir).unwrap().unwrap().1.unwrap().key, key);
+    first.release(0).unwrap();
+    let file = current(&*fs, &dir).unwrap().unwrap().1.unwrap();
+    assert!(file.released && file.key.is_empty());
+    let bytes = fs.read(&dir.join(SESSION_DIR).join("1.json")).unwrap();
+    assert!(!String::from_utf8_lossy(&bytes).contains(&key));
+}

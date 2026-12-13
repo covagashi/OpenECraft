@@ -3,11 +3,13 @@
 //! it under the lease of [`super::lease`] instead of the lock of the operating system, which a
 //! share is not trusted to keep, and the next ones join it over the network ([`open`]).
 //!
-//! The host listens on every address of its computer and writes the one guests reach it at,
-//! with a new key, into its session file `.session/<n>.json`; only who can read the share
-//! reads the key. A guest connects to that address and both prove that they know the key
-//! before a request passes ([`wire`]); then the requests and answers of one computer
-//! ([`super::local`]) go sealed. A heartbeat renews the lease while the host runs, also when
+//! The host listens on the address of its computer guests reach it at ([`reached`]) and writes
+//! it, with a new key of the operating system's random numbers, into its session file
+//! `.session/<n>.json`; only who can read the share reads the key. A guest connects to that
+//! address and both prove that they know the key before a request passes ([`wire`]); then the
+//! requests and answers of one computer ([`super::local`]) go sealed. A guest that changes the
+//! project also shows that it could write to the folder ([`Admission`]): reading the key is
+//! not enough (`docs/architecture/collaboration.md`, "Security of the connections"). A heartbeat renews the lease while the host runs, also when
 //! nobody edits ([`Hosting`]). The host puts every transaction on the share before it
 //! confirms it, and checks the lease before and after ([`confirmed`]), so that a host that woke
 //! after a takeover writes and confirms nothing the new host does not replay. When the
@@ -30,7 +32,8 @@ use std::net::{IpAddr, Ipv4Addr, TcpListener, UdpSocket};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::mpsc::{self, RecvTimeoutError, Sender};
-use std::sync::Arc;
+use std::collections::BTreeMap;
+use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
 use std::time::Duration;
 
@@ -42,7 +45,8 @@ pub type Clock = Arc<dyn Fn() -> u64 + Send + Sync>;
 pub struct Options {
     /// The lease and the heartbeat (project settings).
     pub times: Times,
-    /// Where the host listens: every address of the computer (127.0.0.1 in tests).
+    /// Where the host listens: unspecified for the one address guests reach it at ([`reached`];
+    /// 127.0.0.1 in tests).
     pub bind: IpAddr,
     /// How often the heartbeat looks whether a renewal is due.
     pub tick: Duration,
@@ -112,9 +116,10 @@ pub fn open(fs: Fs, project_dir: &Path, me: &Me, options: &Options, clock: Clock
     if local::is_hosted(&*fs, project_dir) {
         return join_locked(&*fs, project_dir);
     }
-    let listener = TcpListener::bind((options.bind, 0)).map_err(fail)?;
+    let (bind, address) = reached(options.bind);
+    let listener = TcpListener::bind((bind, 0)).map_err(fail)?;
     let port = listener.local_addr().map_err(fail)?.port();
-    let secret = wire::Secret::random();
+    let secret = wire::Secret::random().map_err(fail)?;
     let folded = journal::folded_seq(&*fs, project_dir).unwrap_or(0);
     let file = SessionFile {
         computer: computer(),
@@ -122,7 +127,7 @@ pub fn open(fs: Fs, project_dir: &Path, me: &Me, options: &Options, clock: Clock
         client: me.client,
         session: me.session.to_string(),
         folded,
-        address: format!("{}:{port}", advertised(options.bind)),
+        address: format!("{address}:{port}"),
         version: env!("CARGO_PKG_VERSION").to_string(),
         key: secret.to_hex(),
         app: me.app.to_string(),
@@ -138,16 +143,16 @@ pub fn open(fs: Fs, project_dir: &Path, me: &Me, options: &Options, clock: Clock
             join_locked(&*fs, project_dir)
         }
         Claim::Host(lease) => {
+            let admit = Some(Admit::new(fs.clone(), project_dir, lease.file().n));
             let previous = lease.previous().cloned();
             let held = Held::with_clock(lease, move || clock());
             let hosting = Hosting::start(held, folded, previous, options.tick, Arc::clone(&wake)).map_err(fail)?;
-            let key = secret.to_hex();
-            Host::listening(listener, Listening::Sealed(secret), Guard::Lease(Box::new(hosting)), key, me.seq, wake, ANSWER_TIMEOUT).map(|host| Opened::Host(Box::new(host))).map_err(fail)
+            Host::listening(listener, Listening { secret, admit }, Guard::Lease(Box::new(hosting)), me.seq, wake, ANSWER_TIMEOUT).map(|host| Opened::Host(Box::new(host))).map_err(fail)
         }
-        Claim::Held(file) => join(&file),
+        Claim::Held(file) => join(&*fs, project_dir, &file),
         // Another program took the next number first: it hosts now.
         Claim::Lost => match lease::current(&*fs, project_dir).map_err(fail)? {
-            Some((_, Some(file))) => join(&file),
+            Some((_, Some(file))) => join(&*fs, project_dir, &file),
             _ => Err(not_announced()),
         },
     }
@@ -157,9 +162,9 @@ fn not_announced() -> Unopened {
     Unopened::NotAnnounced(tr("Another program hosts the project on the share but has not written yet where it is reached").to_string())
 }
 
-/// The host of the session file `file`.
-fn join(file: &SessionFile) -> Result<Opened, Unopened> {
-    Client::on_share(file).map(Opened::Guest).ok_or_else(not_announced)
+/// The host of the session file `file` of `project_dir`.
+fn join(fs: &dyn FileSystem, project_dir: &Path, file: &SessionFile) -> Result<Opened, Unopened> {
+    Client::on_share(fs, project_dir, file).map(Opened::Guest).ok_or_else(not_announced)
 }
 
 /// The program of this computer that holds the lock of the operating system on `project_dir`.
@@ -173,17 +178,109 @@ fn join_locked(fs: &dyn FileSystem, project_dir: &Path) -> Result<Opened, Unopen
 }
 
 
-/// The address guests reach a host at that listens on `bind`: the address of the computer on
-/// its network (the one its traffic leaves from), else its name.
-fn advertised(bind: IpAddr) -> String {
+
+/// The folder of the admissions of the guests of session `n` ([`Admission`]).
+pub(crate) fn guests_dir(project_dir: &Path, n: u64) -> PathBuf {
+    project_dir.join(local::SESSION_DIR).join(format!("{GUESTS}{n}"))
+}
+
+/// The start of the name of a folder of admissions ([`guests_dir`]).
+pub(crate) const GUESTS: &str = "guests-";
+const ADMISSION: &str = "OpenECraft share 2026-12-13 admission";
+
+/// What a guest of a share shows that it may change the project: who reads the share reads
+/// the key of the session file, also who may only read the folder. So a guest writes a file
+/// into the folder of the session's admissions ([`guests_dir`]), named by a random id and
+/// holding the hash of a secret of its own, and sends the id and the secret with each request
+/// that changes the project or its files; the host checks them against the file ([`Admit`]).
+/// Who cannot write to the folder writes no admission: it follows the host but changes nothing.
+#[derive(Clone)]
+pub struct Admission {
+    id: String,
+    secret: wire::Secret,
+}
+
+impl std::fmt::Debug for Admission {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Admission").field("id", &self.id).finish_non_exhaustive()
+    }
+}
+
+impl Admission {
+    /// Writes the admission of a new guest of session `n` into `project_dir`; none when this
+    /// program cannot write there (or the operating system gives no random numbers).
+    pub(crate) fn write(fs: &dyn FileSystem, project_dir: &Path, n: u64) -> Option<Admission> {
+        let id = wire::Secret::random().ok()?.name();
+        let secret = wire::Secret::random().ok()?;
+        let dir = guests_dir(project_dir, n);
+        fs.create_dir_all(&dir).ok()?;
+        fs.create_new(&dir.join(&id), commitment(&secret).as_bytes()).ok()?;
+        Some(Admission { id, secret })
+    }
+
+    /// What a request carries: the id and the secret.
+    pub(crate) fn token(&self) -> String {
+        format!("{}:{}", self.id, self.secret.to_hex())
+    }
+}
+
+/// The hash of the secret of an admission that its file holds (hexadecimal).
+fn commitment(secret: &wire::Secret) -> String {
+    blake3::derive_key(ADMISSION, secret.to_hex().as_bytes()).iter().map(|b| format!("{b:02x}")).collect()
+}
+
+/// The host's check of the admissions of its guests ([`Admission`]): the files of the folder
+/// of its session, each read once.
+#[derive(Clone)]
+pub struct Admit {
+    fs: Fs,
+    dir: PathBuf,
+    known: Arc<Mutex<BTreeMap<String, String>>>,
+}
+
+impl Admit {
+    /// The admissions of session `n` of `project_dir`.
+    pub(crate) fn new(fs: Fs, project_dir: &Path, n: u64) -> Admit {
+        Admit { fs, dir: guests_dir(project_dir, n), known: Arc::default() }
+    }
+
+    /// Whether `token` ([`Admission::token`]) is the admission of a guest of the session.
+    pub(crate) fn admits(&self, token: &str) -> bool {
+        let Some((id, secret)) = token.split_once(':') else { return false };
+        // The id names a file: 16 hexadecimal digits, nothing else.
+        if id.len() != 16 || !id.bytes().all(|b| b.is_ascii_hexdigit()) {
+            return false;
+        }
+        let Some(secret) = wire::Secret::from_hex(secret) else { return false };
+        let shown = commitment(&secret);
+        let Ok(mut known) = self.known.lock() else { return false };
+        if let Some(held) = known.get(id) {
+            return *held == shown;
+        }
+        let Ok(bytes) = self.fs.read(&self.dir.join(id)) else { return false };
+        let held = String::from_utf8_lossy(&bytes).trim().to_string();
+        let admitted = held == shown;
+        if admitted {
+            known.insert(id.to_string(), held);
+        }
+        admitted
+    }
+}
+
+/// Where a host of the option `bind` listens, and the address guests reach it at: `bind` when
+/// it names one; else the address of the computer on its network (the one its traffic leaves
+/// from), and the host listens on it alone, not on every network of the computer (a VPN, a
+/// virtual switch, the Wi-Fi of a hotel). Without one it listens on every address and is
+/// reached by its name.
+fn reached(bind: IpAddr) -> (IpAddr, String) {
     if !bind.is_unspecified() {
-        return bind.to_string();
+        return (bind, bind.to_string());
     }
     // Connecting a socket without a connection sends nothing; it only picks the way out.
     let ip = UdpSocket::bind((Ipv4Addr::UNSPECIFIED, 0)).and_then(|socket| socket.connect((Ipv4Addr::new(192, 0, 2, 1), 9)).and_then(|()| socket.local_addr()));
     match ip {
-        Ok(at) if !at.ip().is_unspecified() && !at.ip().is_loopback() => at.ip().to_string(),
-        _ => computer(),
+        Ok(at) if !at.ip().is_unspecified() && !at.ip().is_loopback() => (at.ip(), at.ip().to_string()),
+        _ => (bind, computer()),
     }
 }
 
