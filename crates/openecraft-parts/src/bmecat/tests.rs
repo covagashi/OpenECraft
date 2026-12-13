@@ -116,3 +116,11 @@ fn other_documents_are_refused() {
     assert!(from_bmecat("<OTHER/>").is_err());
     assert!(from_bmecat("<BMECAT><T_NEW_CATALOG/></BMECAT>").unwrap_err().contains("no products"));
 }
+
+#[test]
+fn numbers_that_are_not_finite_are_no_numbers() {
+    for v in ["NaN", "nan", "inf", "-inf", "Infinity", "1e40"] {
+        assert_eq!(number(v), None, "{v}");
+    }
+    assert_eq!(number(" 12,5 "), Some(12.5));
+}

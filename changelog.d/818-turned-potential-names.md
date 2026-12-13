@@ -1,0 +1,1 @@
+- **Names of turned potentials:** the name of a potential symbol turned on its side now starts beside the symbol and runs away from it instead of being centred across its triangle and conductor; other centred texts above or below a symbol do the same (#818).

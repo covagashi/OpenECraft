@@ -387,3 +387,86 @@ fn set_marking_scheme_refuses_a_column_listed_twice() {
     assert_eq!(run(&mut s, "set_marking_scheme", json!({ "name": "Twice", "columns": "Text, Material, text" })).unwrap_err(), "Column Text is listed twice");
     assert!(s.project().unwrap().marking.schemes.iter().all(|x| x.name != "Twice"));
 }
+
+/// The production wire list row of the connection between `a` and `b`: From, To,
+/// Termination (from) and Termination (to).
+fn wire_list_row(prj: &Project, a: &str, b: &str) -> [String; 4] {
+    let t = openecraft_core::exporters::wire_list::production_wire_list(prj, &Analysis::build(prj));
+    let r = t.rows.iter().find(|r| (r[1] == a && r[2] == b) || (r[1] == b && r[2] == a)).expect("the connection is listed");
+    [r[1].clone(), r[2].clone(), r[7].clone(), r[8].clone()]
+}
+
+#[test]
+fn exchanging_the_ends_swaps_their_columns_as_one_step_that_undoes() {
+    use crate::builtin::step_testing::{setup, step};
+    use openecraft_core::netlist::pin_designation;
+    let (p, prj) = setup();
+    let an = Analysis::build(&prj);
+    let c = an.connections.iter().find(|c| c.cable.is_empty() && c.a.page == c.b.page).expect("a single wire in the demo");
+    let (from, to) = (pin_designation(&prj, c.a), pin_designation(&prj, c.b));
+    let mut base = prj.clone();
+    production::set_termination(&mut base, &from, &to, Some(Termination::Ring));
+    let before = wire_list_row(&base, &from, &to);
+    assert_eq!(before[..2], [from.clone(), to.clone()]);
+    let after = step(&p, &base, "exchange_connection_ends", json!({ "from": from, "to": to }), true, &[]);
+    let [a, b, ta, tb] = wire_list_row(&after, &from, &to);
+    assert_eq!([a, b, ta, tb], [before[1].clone(), before[0].clone(), before[3].clone(), before[2].clone()]);
+    assert_ne!(before[2], before[3]);
+    // The termination stays at its connection point.
+    assert_eq!(after.layout.terminations, base.layout.terminations);
+    let mut s = crate::builtin::testing::with_project(after);
+    let r = run(&mut s, "exchange_connection_ends", json!({ "from": to, "to": from })).unwrap();
+    assert_eq!((r["source"].as_str(), r["target"].as_str()), (Some(from.as_str()), Some(to.as_str())));
+    assert!(s.project().unwrap().layout.connection_sources.is_empty());
+    assert!(run(&mut s, "exchange_connection_ends", json!({ "from": from, "to": "-Z9:1" })).unwrap_err().contains("No connection between"));
+}
+
+#[test]
+fn a_connection_point_preset_and_the_source_rule_are_typed_steps() {
+    use crate::builtin::step_testing::{setup, step};
+    let (p, prj) = setup();
+    let s = prj.pages.iter().flat_map(|pg| &pg.symbols).find(|s| s.pins.len() >= 2 && !s.tag.is_empty()).expect("a function with connection points");
+    let after = step(&p, &prj, "set_connection_point_end", json!({ "id": s.id, "pin": 1, "end": "target" }), true, &[]);
+    let placed = after.pages.iter().flat_map(|pg| &pg.symbols).find(|x| x.id == s.id).unwrap();
+    assert_eq!(placed.pin_ends.get(&1), Some(&openecraft_core::model::ConnectionEnd::Target));
+    let mut session = crate::builtin::testing::with_project(after);
+    assert!(run(&mut session, "set_connection_point_end", json!({ "id": s.id, "pin": 99, "end": "source" })).unwrap_err().contains("out of range"));
+    assert!(run(&mut session, "set_connection_point_end", json!({ "id": s.id, "pin": 0, "end": "middle" })).unwrap_err().contains("Unknown connection end"));
+    run(&mut session, "set_connection_point_end", json!({ "id": s.id, "pin": 1, "end": "none" })).unwrap();
+    assert!(session.project().unwrap().pages.iter().flat_map(|pg| &pg.symbols).all(|x| x.pin_ends.is_empty()));
+    let ruled = step(&p, &prj, "wire_settings", json!({ "source_by": "tag_order" }), true, &[]);
+    assert_eq!(ruled.wire_settings.source_by, openecraft_core::model::SourceBy::TagOrder);
+}
+
+#[test]
+fn the_source_rule_and_a_preset_turn_the_route_of_the_wire_round() {
+    use openecraft_core::geom::p;
+    use openecraft_core::model::routing3d::{ControlPoint, Laying, RouteControl};
+    use openecraft_core::model::{Project, SymbolInst, Wire};
+    let mut prj = Project::default();
+    let def = openecraft_core::symbols::builtin("coil").unwrap();
+    for (x, tag) in [(60.0, "-K2"), (140.0, "-K1")] {
+        let id = prj.new_id();
+        let pins = def.pins.iter().map(|x| x.label.to_string()).collect();
+        prj.pages[0].symbols.push(SymbolInst { id, sym: "coil".into(), pos: p(x, 70.0), tag: tag.into(), pins, ..Default::default() });
+    }
+    let id = prj.new_id();
+    prj.pages[0].wires.push(Wire { id, a: p(60.0, 66.0), b: p(140.0, 66.0), ..Default::default() });
+    let point = |x: f32| ControlPoint { enclosure: 1, at: [x, 0.0, 0.0] };
+    prj.layout.controls.push(RouteControl { key: "-K2:A1|-K1:A1".into(), points: vec![point(1.0), point(2.0)] });
+    prj.layout.laying.insert("-K2:A1|-K1:A1".into(), Laying::Wall);
+    let k1 = prj.pages[0].symbols[1].id;
+    let mut s = with_project(prj);
+    let keys = |s: &Session| {
+        let l = &s.project().unwrap().layout;
+        (l.controls.iter().map(|c| (c.key.clone(), c.points[0].at[0])).collect::<Vec<_>>(), l.laying.keys().cloned().collect::<Vec<_>>())
+    };
+    run(&mut s, "wire_settings", json!({ "source_by": "tag_order" })).unwrap();
+    assert_eq!(keys(&s), (vec![("-K1:A1|-K2:A1".to_string(), 2.0)], vec!["-K1:A1|-K2:A1".to_string()]));
+    run(&mut s, "set_connection_point_end", json!({ "id": k1, "pin": 0, "end": "target" })).unwrap();
+    assert_eq!(keys(&s), (vec![("-K2:A1|-K1:A1".to_string(), 1.0)], vec!["-K2:A1|-K1:A1".to_string()]));
+    run(&mut s, "set_connection_point_end", json!({ "id": k1, "pin": 0, "end": "none" })).unwrap();
+    // Renamed -K3, the device comes second by tag order.
+    run(&mut s, "rename_device", json!({ "tag": "-K1", "new_tag": "-K3" })).unwrap();
+    assert_eq!(keys(&s), (vec![("-K2:A1|-K3:A1".to_string(), 1.0)], vec!["-K2:A1|-K3:A1".to_string()]));
+}

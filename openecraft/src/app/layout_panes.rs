@@ -18,10 +18,31 @@ impl App {
         }
     }
 
+    /// Draws a view of the panel layout, shown in `rect` (none: a window of its own), on the copy of the project
+    /// (`ViewCopy`): what it changed in a frame it may edit in is an edit that stays open, one undo step when the
+    /// gesture ends; otherwise nothing is compared.
+    pub(super) fn layout_view(&mut self, ctx: &egui::Context, rect: Option<egui::Rect>, view: impl FnOnce(&mut PanelUi, &mut Project, &openecraft_core::analysis::Analysis, &PartsDb)) {
+        let may_edit = match rect {
+            Some(rect) => super::view_may_edit(ctx, rect),
+            None => super::frame_may_edit(ctx),
+        };
+        self.layout_view_as(may_edit, view);
+    }
+
+    /// [`App::layout_view`] in a frame that `may_edit` or not.
+    pub(super) fn layout_view_as(&mut self, may_edit: bool, view: impl FnOnce(&mut PanelUi, &mut Project, &openecraft_core::analysis::Analysis, &PartsDb)) {
+        let prj = self.view_copy.get(&self.session);
+        view(&mut self.panel_ui, prj, &self.session.analysis, &self.parts_db);
+        if let Err(e) = self.view_copy.finish(&mut self.session, may_edit) {
+            self.panel_ui.status = e;
+        }
+    }
+
     pub(super) fn layout_spaces_pane(&mut self, ui: &mut egui::Ui) {
         use super::buildings_ui::{buildings_on, buildings_step, Step};
         self.panel_ui.buildings_off = !buildings_on(&self.plugins);
-        self.panel_ui.navigator(ui, self.session.prj.legacy_mut(), &self.parts_db);
+        let (ctx, rect) = (ui.ctx().clone(), ui.max_rect());
+        self.layout_view(&ctx, Some(rect), |v, prj, _, db| v.navigator(ui, prj, db));
         // New building runs the command of the buildings plugin, as in the Buildings pane.
         if std::mem::take(&mut self.panel_ui.new_building) {
             match buildings_step(&mut self.session, &self.plugins, Step::AddBuilding) {
@@ -36,15 +57,22 @@ impl App {
     }
 
     pub(super) fn layout_properties_pane(&mut self, ui: &mut egui::Ui) {
+        // The pane as shown, not the content the scroll area holds.
+        let rect = ui.max_rect();
         egui::ScrollArea::vertical().id_salt("panel_props").auto_shrink([false, false]).show(ui, |ui| {
             if !self.roof_properties(ui) {
-                self.panel_ui.properties(ui, self.session.prj.legacy_mut(), &self.session.analysis, &self.parts_db);
+                let ctx = ui.ctx().clone();
+                self.layout_view(&ctx, Some(rect), |v, prj, an, db| v.properties(ui, prj, an, db));
             }
         });
     }
 
     pub(super) fn layout_view_pane(&mut self, ui: &mut egui::Ui) {
-        self.panel_ui.canvas(ui, self.session.prj.legacy_mut(), &self.session.analysis, &self.parts_db);
+        let (ctx, rect) = (ui.ctx().clone(), ui.max_rect());
+        // The active view takes its keys (Delete, Rotate) wherever the pointer is.
+        let keys = self.panel_ui.keys_active && ctx.input(|i| i.events.iter().any(|e| matches!(e, egui::Event::Key { .. })));
+        let may_edit = keys || super::view_may_edit(&ctx, rect);
+        self.layout_view_as(may_edit, |v, prj, an, db| v.canvas(ui, prj, an, db));
     }
 
     pub(super) fn wiring_checklist_pane(&mut self, ui: &mut egui::Ui) {
@@ -78,7 +106,10 @@ impl App {
 
     /// After the panes: the requests of the panel layout and the assistants.
     pub(super) fn layout_requests(&mut self, ctx: &egui::Context, idx: &Index) {
-        self.panel_ui.dialogs(ctx, self.session.prj.legacy_mut(), &self.parts_db);
+        // Closed, the dialogs change nothing: no copy of the project (a drag on the page keeps its copy).
+        if self.panel_ui.dialog_open() {
+            self.layout_view(ctx, None, |v, prj, _, db| v.dialogs(ctx, prj, db));
+        }
         if let Some(drop) = self.panel_ui.fetch_part.take() {
             self.fetch_enclosure(ctx, drop);
         }
@@ -156,3 +187,6 @@ impl App {
         }
     }
 }
+
+#[cfg(test)]
+mod tests;

@@ -4,9 +4,12 @@
 (no structure)	(ingen struktur)
 (optional)	(valfritt)
 --json needs a JSON object	--json kräver ett JSON-objekt
+3D	3D
 3D model	3D-modell
 3D routing	3D-dragning
 3D view	3D-vy
+A connection class needs a name	En förbindelseklass behöver ett namn
+A luminaire is calculated from its luminous flux alone: give its part a light distribution	En armatur beräknas enbart utifrån sitt ljusflöde: ge dess artikel en ljusfördelning
 A motion named {} already exists	En rörelse med namnet {} finns redan
 A routing path needs {} points at least	En dragningsväg kräver minst {} punkter
 A scenario named {} already exists	Ett scenario med namnet {} finns redan
@@ -31,6 +34,7 @@ Angle	Vinkel
 Apply	Verkställ
 Approve	Godkänn
 Approvers	Godkännare
+Archive	Arkiv
 Area	Område
 As with every website, the server that delivers this page receives the IP address of your device in order to answer.	Som på alla webbplatser får servern som levererar sidan din enhets IP-adress för att kunna svara.
 Aspect	Aspekt
@@ -38,6 +42,7 @@ At rest	I vila
 Automatic	Automatisk
 Automation	Automatisering
 Aux	Hjälp
+Average illuminance	Medelbelysningsstyrka
 Barrier	Skydd
 Below	Nedanför
 Bill of materials	Stycklista
@@ -62,6 +67,8 @@ Cable overview	Kabelöversikt
 Cable tag	Kabelbeteckning
 Cable tag, e.g. -W20	Kabelbeteckning, t.ex. -W20
 Cables	Kablar
+Calculate	Beräkna
+Calculating …	Beräknar …
 Cancel	Avbryt
 Cannot read {}: {}	Det går inte att läsa {}: {}
 Cannot start {}: {}	Det går inte att starta {}: {}
@@ -110,6 +117,8 @@ Configurator	Konfigurator
 Connect	Anslut
 Connected to	Ansluten till
 Connecting…	Ansluter…
+Connection class	Förbindelseklass
+Connection class {} already exists	Förbindelseklassen {} finns redan
 Connection point	Anslutningspunkt
 Connection points	Anslutningspunkter
 Connections	Förbindelser
@@ -149,6 +158,7 @@ Data portal	Dataportal
 Data type	Datatyp
 Datasheet	Datablad
 Date	Datum
+Daylight factor	Dagsljusfaktor
 Default value	Standardvärde
 Degree of protection	Kapslingsklass
 Delete	Ta bort
@@ -206,6 +216,7 @@ Enterprise integration	Företagsintegration
 Equipotential bonding	Potentialutjämning
 Error	Fel
 Errors	Fel
+Escape route	Utrymningsväg
 Export as CSV…	Exportera som CSV…
 Export as JSON…	Exportera som JSON…
 Export failed: {}	Exporten misslyckades: {}
@@ -250,6 +261,7 @@ General	Allmänt
 Generator junction box (device) the strings run to, from there a DC main cable to each inverter; empty: none	Generatoranslutningslåda (apparat) som strängarna går till, därifrån en DC-huvudkabel till varje växelriktare; tom: ingen
 Gives up a subproject: its pages are unlocked again	Överger ett delprojekt: dess sidor låses upp igen
 Gland plate	Genomföringsplåt
+Glare rating	Bländningsvärdering
 Graphics	Grafik
 Group	Grupp
 Group the pages by structure	Gruppera sidorna efter struktur
@@ -269,6 +281,8 @@ How faint it is drawn, per cent towards the paper (0: in its own colours)	Hur bl
 IT system	IT-system
 Identifier	Identifierare
 Identifying letter	Kodbokstav
+Illuminance of the ceiling	Belysningsstyrka i taket
+Illuminance of the walls	Belysningsstyrka på väggarna
 Image	Bild
 Import	Import
 Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA Portal): stations, modules, addresses, subnets, port connections and tag comments	Importerar en PLC-hårdvarukonfiguration från AutomationML (t.ex. exporterad från TIA Portal): stationer, moduler, adresser, subnät, portanslutningar och variabelkommentarer
@@ -306,6 +320,8 @@ Key of the setting, e.g. project.warn_moved or warn_moved	Inställningens nyckel
 Kind	Typ
 Language	Språk
 Languages	Språk
+Largest glare rating (UGR) allowed, 10 to 40; 0: that of the use	Största tillåtna bländningsvärdering (UGR), 10 till 40; 0: den för användningen
+Largest illuminance	Största belysningsstyrka
 Last change	Senaste ändring
 Last changed	Senast ändrad
 Last changed by	Senast ändrad av
@@ -323,7 +339,10 @@ Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of th
 Level	Nivå
 Lifecycle	Livscykel
 Light	Ljust
+Light distribution	Ljusfördelning
+Lighting	Belysning
 Limit (%)	Gräns (%)
+Limit of the glare rating	Gränsvärde för bländningsvärderingen
 Limits	Gränsvärden
 Line	Linje
 Linear motor	Linjärmotor
@@ -341,6 +360,9 @@ Locked	Låst
 Locked by {}	Låst av {}
 Logo	Logotyp
 Loop impedance Zs (Ω)	Slingimpedans Zs (Ω)
+Luminaires	Armaturer
+Luminaires without a light distribution and without a luminous flux stay dark: {}	Armaturer utan ljusfördelning och utan ljusflöde förblir mörka: {}
+Luminous flux	Ljusflöde
 MTTFd (years)	MTTFd (år)
 Machine	Maskin
 Macro name	Makronamn
@@ -349,6 +371,7 @@ Main	Huvud
 Main earthing busbar (device) it is connected to; empty: none	Huvudjordningsskena (apparat) som det är anslutet till; tom: ingen
 Main earthing terminal	Huvudjordningsskena
 Main equipotential bonding (Ω)	Huvudpotentialutjämning (Ω)
+Maintenance factor	Underhållsfaktor
 Manufacturer	Tillverkare
 Manufacturers	Tillverkare
 Manufacturing	Tillverkning
@@ -356,6 +379,7 @@ Marking	Märkning
 Match case	Matcha versaler/gemener
 Material	Material
 Measured at the origin	Uppmätt vid matningspunkten
+Median {} %	Median {} %
 Medium	Medium
 Metal carriers meeting at a node are connected	Metalliska kabelbärare som möts vid en nod är förbundna
 Minimum digits of the counter (leading zeros)	Minsta antal siffror i räknaren (inledande nollor)
@@ -380,6 +404,7 @@ NO contact	Slutande kontakt
 Name	Namn
 Name (default: the name of the file)	Namn (standard: filens namn)
 Name of the block	Blockets namn
+Name of the copy	Kopians namn
 Name of the plot, e.g. the cadastral parcel	Tomtens namn, t.ex. fastighetsbeteckningen
 Name of the point, e.g. a survey point	Punktens namn, t.ex. en mätpunkt
 Name of the scheme	Schemats namn
@@ -400,12 +425,16 @@ No circuits found	Inga kretsar hittades
 No connection point {}	Ingen anslutningspunkt {}
 No device {}	Ingen apparat {}
 No enclosure {}	Ingen kapsling {}
+No escape route {}	Ingen utrymningsväg {}
 No fixing {}	Ingen fästning {}
+No furniture {}	Ingen möbel {}
 No item with id {}	Inget objekt med ID {}
+No item {}	Inget objekt {}
 No items to save in {}	Inga objekt att spara i {}
 No labeling scheme named {}	Inget märkningsschema med namnet {}
 No machine {}	Ingen maskin {}
 No macro named {}	Inget makro med namnet {}
+No observer {}	Ingen observatör {}
 No page named {}	Ingen sida med namnet {}
 No page with id {}	Ingen sida med ID {}
 No page {}	Ingen sida {}
@@ -419,6 +448,7 @@ No protection {}	Inget skydd {}
 No protective measure of its own	Ingen egen skyddsåtgärd
 No report block named {}	Inget rapportblock med namnet {}
 No report block {}	Inget rapportblock {}
+No room named {}	Inget rum med namnet {}
 No routed wire {} – {}	Ingen dragen ledning {} – {}
 No rule {}	Ingen regel {}
 No scenario named {}	Inget scenario med namnet {}
@@ -432,15 +462,18 @@ No such page	Sidan finns inte
 No such roof	Inget sådant tak
 No such section	Avsnittet finns inte
 No symbol with id {}	Ingen symbol med ID {}
+No task area {}	Inget synuppgiftsområde {}
 No terminal strip {}	Ingen plintrad {}
 No terminal {} on strip {}	Ingen plint {} på plintraden {}
 No title block named {}	Ingen namnruta med namnet {}
 No title block of the project named {}	Ingen namnruta i projektet med namnet {}
 No user defined property {}	Ingen användardefinierad egenskap {}
 No wire with id {}	Ingen ledning med ID {}
+No workspace named {}	Ingen arbetsyta med namnet {}
 Nominal size	Nominell storlek
 None	Inga
 Not OK	Inte OK
+Not a check scheme: {}	Inte ett kontrollschema: {}
 Not a language code: {}	Inte en språkkod: {}
 Not a macro file: {}	Inte en makrofil: {}
 Not a settings file: {}	Ingen inställningsfil: {}
@@ -450,6 +483,7 @@ Not a valid rule set file: {}	Inte en giltig regelverksfil: {}
 Not applicable	Ej tillämplig
 Not in the schematic	Inte i schemat
 Not passed	Underkänd
+Not rated	Ej värderad
 Not signed	Inte signerad
 Not tested	Inte provad
 Note	Obs!
@@ -504,6 +538,7 @@ Page {} of {}	Sida {} av {}
 Page {}: {}	Sida {}: {}
 Pages	Sidor
 Pages: names and ranges, e.g. 1-3, 5 (default: all pages)	Sidor: namn och intervall, t.ex. 1-3, 5 (standard: alla sidor)
+Pairs of connection points the current passes through, e.g. 1:2 3:4 5:6 N:N' (a direct energy meter); empty: none	Par av anslutningspunkter som strömmen går igenom, t.ex. 1:2 3:4 5:6 N:N' (en direktmätande elmätare); tomt: inga
 Panel layout	Skåplayout
 Parameter {} has the wrong type	Parametern {} har fel typ
 Part	Artikel
@@ -511,6 +546,7 @@ Part data	Artikeldata
 Part data is maintained in the parts management	Artikeldata underhålls i artikelhanteringen
 Part number	Artikelnummer
 Part number already exists	Artikelnumret finns redan
+Part number of the luminaire	Armaturens artikelnummer
 Part picture	Artikelbild
 Part {}	Artikel {}
 Partition	Skiljevägg
@@ -584,7 +620,6 @@ Protective measure	Skyddsåtgärd
 Pump	Pump
 Push button, switch	Tryckknapp, brytare
 Quantity	Mängd
-Quantity (default 1)	Antal (standard 1)
 Quantity unit	Mängdenhet
 RCD	Jordfelsbrytare
 RCD trip current (mA)	Jordfelsbrytarens utlösningsström (mA)
@@ -606,6 +641,9 @@ Rectangular	Rektangulär
 Redo	Gör om
 Reference drawings	Referensritningar
 References (J1) or reference prefixes (J) of the components whose pins become connection points, separated by commas (default: the connectors)	Referenser (J1) eller referensprefix (J) för de komponenter vars stift blir anslutningspunkter, åtskilda med kommatecken (standard: kontaktdonen)
+Reflectance of the ceiling	Takets reflektans
+Reflectance of the floor	Golvets reflektans
+Reflectance of the walls	Väggarnas reflektans
 Refresh	Uppdatera
 Register entry	Registrering
 Reject	Avvisa
@@ -631,6 +669,8 @@ Report: {}	Rapport: {}
 Reports	Rapporter
 Represented by	Företrädd av
 Required	Krävs
+Required illuminance	Krävd belysningsstyrka
+Required uniformity	Krävd jämnhet
 Reserve	Reserv
 Resistor	Motstånd
 Resolution	Upplösning
@@ -644,6 +684,8 @@ Right	Höger
 Right side	Höger sida
 Role	Roll
 Roof	Tak
+Room	Rum
+Room (location, e.g. +ROOM1); without: every room	Rum (plats, t.ex. +ROOM1); utan: alla rum
 Rooms	Rum
 Rotation	Vridning
 Round	Rund
@@ -706,10 +748,12 @@ Single-line diagram	Enlinjeschema
 Site	Tomt
 Site plan	Situationsplan
 Size	Storlek
+Smallest illuminance	Minsta belysningsstyrka
 Socket side	Hylssida
 Solenoid not linked	Magnetspole inte länkad
 Sort by	Sortera efter
 Source	Källa
+Stairs	Trappor
 Stand-offs	Distanser
 Standard	Standard
 Standards	Standarder
@@ -718,6 +762,7 @@ Start page	Startsida
 Started	Påbörjad
 State	Tillstånd
 Status	Status
+Step {} of the batch ({}) failed, the batch was taken back: {}	Steg {} i batchen ({}) misslyckades, batchen togs tillbaka: {}
 Stop	Stopp
 String	Sträng
 Strip	Plint
@@ -739,6 +784,8 @@ T-junction	T-stycke
 Table of contents	Innehållsförteckning
 Tables	Tabeller
 Tag	Beteckning
+Target	Mål
+Task area	Synuppgiftsområde
 Technical data	Tekniska data
 Temperature-rise verification (IEC 61439-1)	Verifiering av temperaturstegring (IEC 61439-1)
 Terminal	Plint
@@ -756,18 +803,27 @@ Text	Text
 Text to find	Text att söka efter
 Texts	Texter
 The PLC plugin is switched off	PLC-pluginet är avstängt
+The change could not be made an undo step and was not made	Ändringen kunde inte bli ett ångra-steg och gjordes inte
 The doors shown closed (otherwise they are left out and the inside shows)	Dörrarna visas stängda (annars utelämnas de och insidan syns)
 The freestanding PV array {} stands outside the plot boundary	Det markmonterade solcellsfältet {} står utanför tomtgränsen
+The glare is rated at assumed seats: on a grid, seated, looking along both axes of the room	Bländningen värderas vid antagna sittplatser: i ett rutnät, sittande, med blicken längs rummets båda axlar
+The glare rating UGR {} is above its limit of {}	Bländningsvärderingen UGR {} ligger över sitt gränsvärde på {}
 The identifier must not be empty	Beteckningen får inte vara tom
 The long side of the modules along the rows	Modulernas långsida längs raderna
 The macro needs a name	Makrot behöver ett namn
+The month is 1 to 12 and the day one of that month	Månaden är 1 till 12 och dagen en av den månadens dagar
 The overall width and height dimensioned (the depth in a top view; not in an isometric view)	Total bredd och höjd måttsatta (djupet i en vy uppifrån; inte i en isometrisk vy)
 The plugin Project management is switched off	Tillägget Projekthantering är avstängt
 The plugin Sheets is switched off	Tillägget Blad är avstängt
+The plugin of the lighting calculation is switched off	Pluginet för belysningsberäkningen är avstängt
 The project changed: the simulation starts at rest again	Projektet har ändrats: simuleringen börjar om i vila
 The project has no circuits fed from the mains	Projektet har inga kretsar som matas från nätet
 The project name is empty	Projektnamnet är tomt
 The reference drawing {} has no linked file	Referensritningen {} har ingen länkad fil
+The reference point of the plot has no latitude and longitude: the sun cannot be placed	Tomtens referenspunkt saknar latitud och longitud: solen kan inte placeras
+The required values are not reached	De krävda värdena uppnås inte
+The required values are reached	De krävda värdena uppnås
+The scheme names columns the report does not have: {}	Schemat nämner kolumner som rapporten inte har: {}
 The scheme needs a name	Schemat behöver ett namn
 The sign-in was cancelled	Inloggningen avbröts
 The template has no parameter {}	Mallen har ingen parameter {}
@@ -782,13 +838,17 @@ To check	Att kontrollera
 Tools	Verktyg
 Top	Överkant
 Total	Totalt
+Total weight	Total vikt
 Transformer	Transformator
 Tutorial	Handledning
 Type	Typ
 Type number	Typnummer
+UGR	UGR
+UGR {}	UGR {}
 Underline	Understruken
 Undo	Ångra
 Unexpected argument: {}	Oväntat argument: {}
+Uniformity	Jämnhet
 Unit	Enhet
 Unknown column: {}	Okänd kolumn: {}
 Unknown command: {}	Okänt kommando: {}
@@ -800,6 +860,7 @@ Unknown field: {}	Okänt fält: {}
 Unknown format: {}	Okänt format: {}
 Unknown function definition: {}	Okänd funktionsdefinition: {}
 Unknown language: {}	Okänt språk: {}
+Unknown macro box	Okänd makroruta
 Unknown node: {}	Okänd nod: {}
 Unknown option {}	Okänt alternativ {}
 Unknown parameter: {}	Okänd parameter: {}
@@ -815,6 +876,7 @@ Unknown symbol {}	Okänd symbol {}
 Unknown symbol: {}	Okänd symbol: {}
 Update	Uppdatera
 Uploading {}…	Laddar upp {}…
+Use	Användning
 User	Användare
 User name	Användarnamn
 Users	Användare
@@ -830,20 +892,24 @@ Voltage (V)	Spänning (V)
 Voltage drop	Spänningsfall
 Voltage drop (%)	Spänningsfall (%)
 Wall	Vägg
+Wall zone	Väggzon
 Warning	Varning
 Warnings	Varningar
+Weather file (EPW)	Väderfil (EPW)
 Weight	Vikt
 Width	Bredd
 Width and height must be greater than 0	Bredd och höjd måste vara större än 0
-Width in mm	Bredd i mm
 Window	Fönster
 Wire	Ledning
+Wire colour code {} is used {} times (wires, potentials, wire default)	Ledarfärgskoden {} används {} gånger (ledare, potentialer, standard)
 Wire colours	Ledarfärger
 Wire number	Ledningsnummer
 Wire numbering	Ledningsnumrering
 Wired	Inkopplad
 Wires	Ledningar
 Wiring	Inkoppling
+Work that is dangerous in the dark is done there: the area keeps a tenth of its illuminance, at least 15 lx, in emergency operation	Arbete som är farligt i mörker utförs där: området behåller en tiondel av sin belysningsstyrka, minst 15 lx, vid nöddrift
+Working plane	Arbetsplan
 X position in mm (window macros)	X-position i mm (fönstermakron)
 Y position in mm, downwards (window macros)	Y-position i mm, nedåt (fönstermakron)
 Yes	Ja
@@ -872,6 +938,7 @@ the disk is full	disken är full
 the file exists already	filen finns redan
 this is a folder	detta är en mapp
 yes	ja
+{} %	{} %
 {} ({})	{} ({})
 {} already has a mounting plane {}	{} har redan ett monteringsplan {}
 {} cannot be operated by hand	{} kan inte manövreras manuellt
@@ -882,12 +949,16 @@ yes	ja
 {} is missing at this revision	{} saknas i denna revision
 {} is not a PNG or JPEG image	{} är inte en PNG- eller JPEG-bild
 {} is not defined	{} är inte definierad
+{} lx	{} lx
+{} lx, uniformity {}	{} lx, jämnhet {}
 {} mm	{} mm
 {} must not be negative	{} får inte vara negativ
 {} parts	{} artiklar
 {} symbols	{} symboler
 {} users	{} användare
 {} wires	{} ledningar
+{} × {} × {} mm	{} × {} × {} mm
 {}, together with the wire to {}	{}, tillsammans med ledaren till {}
+{}: {}	{}: {}
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {} står inte på golvet, välj en golvstående artikel
 ➕ Add accessory	➕ Lägg till tillbehör

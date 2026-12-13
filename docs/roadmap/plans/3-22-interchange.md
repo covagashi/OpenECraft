@@ -111,9 +111,13 @@ opening the preview, and a choice between two imports of one extension (the pane
   parameters given win, `format` is optional then); an exporter with `accepts` gets the characters as the argument
   `charset` (`interchange::charset_of`), and the PLC exporters (1.10) write their tags in them. File › Export lists
   the profiles of the project.
-- **5b. IDs.** The system to write in the profile; derived GUIDs (a project ID is needed first) replace `aml::guid`
-  names. External editing: an export with ObjectIds as keys of the system `openecraft`, then an import by that key,
-  deleted objects reported.
+- **5b (done). IDs.** `ProjectInfo::id` (a v7 UUID for every new project, also one made from a template; none in a
+  file of an older version). `objectid::guid` derives the GUID of an object from it and the object's id (UUIDv8),
+  `object_of_guid` reads the id back, so an object deleted since is reported, and refuses GUIDs of another project or
+  of a project without an ID. The system `openecraft` (`interchange::OWN`) matches by these GUIDs and records no
+  keys; the exporter `device_list` writes them (or the keys of `system`, which a profile can hold), the merger
+  `device_list` reads the edited list back. The AutomationML modules get the GUID of their device instead of an
+  `aml::guid` name, and an import finds a renamed card by it.
 
 1.11 and 1.13 move onto this model in their own pull requests afterwards.
 

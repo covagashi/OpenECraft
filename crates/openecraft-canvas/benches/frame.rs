@@ -23,7 +23,7 @@ use egui::{pos2, vec2, Event, Pos2, RawInput, Rect, Vec2, ViewportId, ViewportIn
 use openecraft_api::Plugins;
 use openecraft_canvas::editor::Editor;
 use openecraft_core::sample::{bench_project, big_page_project, BENCH_SEED, BENCH_SIZES};
-use openecraft_session::session::Session;
+use openecraft_session::session::{HeldCopy, Session};
 use std::time::Instant;
 
 const SCREEN: Vec2 = vec2(1920.0, 1080.0);
@@ -86,6 +86,7 @@ struct Harness {
     ctx: egui::Context,
     ed: Editor,
     session: Session,
+    held: HeldCopy,
     plugins: Plugins,
     page: usize,
     time: f64,
@@ -99,7 +100,7 @@ impl Harness {
         session.wait_opened(&plugins);
         let ctx = egui::Context::default();
         openecraft_ui::fonts::install(&ctx, &[]);
-        let mut h = Harness { ctx, ed: Editor::default(), session, plugins, page, time: 0.0, first: true };
+        let mut h = Harness { ctx, ed: Editor::default(), session, held: HeldCopy::default(), plugins, page, time: 0.0, first: true };
         // The view fits the page; the font atlas is filled.
         for _ in 0..3 {
             h.frame(Vec::new(), 1.0, None, None);
@@ -116,9 +117,15 @@ impl Harness {
         let input = RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, SCREEN)), viewports, events, time: Some(self.time), ..Default::default() };
         let at = Instant::now();
         let idx = std::mem::take(&mut self.session.index);
-        let (ed, session, page) = (&mut self.ed, &mut self.session, self.page);
+        let (ed, session, held, page) = (&mut self.ed, &mut self.session, &mut self.held, self.page);
+        // As the app draws the page: read in place, a frame that writes gives its change as ops.
         let mut out = self.ctx.run_ui(input, |ui| {
-            ed.ui(ui, session.prj.legacy_mut(), page, &idx, &session.analysis);
+            let mut prj = openecraft_core::engine::CopyOnWrite::with_copy(&session.prj, held.take(&session.prj));
+            ed.ui(ui, &mut prj, page, &idx, &session.analysis);
+            let ops = prj.ops();
+            let copy = prj.into_copy().filter(|_| ed.busy());
+            session.apply_typed(ops).expect("the ops of a frame fit the project");
+            held.keep(&session.prj, copy);
         });
         let prims = self.ctx.tessellate(out.shapes, out.pixels_per_point);
         let canvas = at.elapsed().as_secs_f64() * 1000.0;

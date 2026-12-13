@@ -21,7 +21,7 @@ pub const LANGS: Langs = Langs::Required;
 
 /// The documents on the site, by their file in the repository, in the order of the
 /// overview. The folder of each is the name of its file.
-pub const DOCUMENTS: [&str; 23] = [
+pub const DOCUMENTS: [&str; 24] = [
     "docs/tutorial.md",
     "docs/installation.md",
     "docs/user-interface.md",
@@ -34,6 +34,7 @@ pub const DOCUMENTS: [&str; 23] = [
     "docs/features/reports-and-checks.md",
     "docs/features/calculations.md",
     "docs/features/simulation.md",
+    "docs/features/lighting.md",
     "docs/features/panel-layout.md",
     "docs/features/workshop.md",
     "docs/features/fluid-and-process.md",

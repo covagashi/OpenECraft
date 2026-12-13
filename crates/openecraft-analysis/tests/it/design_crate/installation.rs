@@ -1009,3 +1009,32 @@ fn the_walls_of_rooms_that_share_a_wall_move_together() {
     assert!(plan_move(&mut prj, hit, plant(1000.0, 9000.0)).is_err());
     assert_eq!(prj.layout.enclosures[rooms[0]].depth, 3400.0);
 }
+
+/// The Swiss socket outlets of SN 441011 are installation sockets on the generic plan
+/// symbols (three-phase ones on the three-phase symbol), the rail outlets belong to the
+/// board, and a T13 goes into the room, the schematic and the bill of materials.
+#[test]
+fn swiss_socket_outlets_are_placed_like_the_others() {
+    let cat = openecraft_core::parts::catalog();
+    let get = |n: &str| cat.iter().find(|p| p.number == n).unwrap_or_else(|| panic!("{n}"));
+    for (n, sym) in [
+        ("GEN.SOCKET-T13-UP", "inst_socket"),
+        ("GEN.SOCKET-T13-3X-UP", "inst_socket3"),
+        ("GEN.SOCKET-T23-UP", "inst_socket"),
+        ("GEN.SOCKET-T15-5P-UP", "inst_socket_cee"),
+        ("GEN.SOCKET-T25-5P-UP", "inst_socket_cee"),
+    ] {
+        assert_eq!(kind_of(get(n)), Some(Kind::Socket), "{n}");
+        assert_eq!(default_plan_symbol(Kind::Socket, Some(get(n))), sym, "{n}");
+    }
+    for n in ["GEN.SOCKET-DIN-T13", "GEN.SOCKET-DIN-T23"] {
+        assert_eq!(kind_of(get(n)), None, "{n} is a device of the board");
+    }
+    let (mut prj, ri, f2, _) = with_devices();
+    let q = before_wall(&prj, ri, 3, 200.0);
+    let t = add_device(&mut prj, &f2, "GEN.SOCKET-T13-UP", ri, q, &Options::default()).unwrap();
+    assert_eq!(prj.devices[&t].parts[0].number, "GEN.SOCKET-T13-UP");
+    let an = openecraft_analysis::checked_analysis(&prj);
+    let bom = an.report(&prj, openecraft_core::model::ReportKind::BillOfMaterials).unwrap();
+    assert!(bom.rows.iter().any(|r| r[3] == "GEN.SOCKET-T13-UP"), "{:?}", bom.rows);
+}

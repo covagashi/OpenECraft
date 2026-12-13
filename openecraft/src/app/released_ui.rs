@@ -1,5 +1,4 @@
 use super::App;
-use openecraft_core::engine::Origin;
 use openecraft_core::model::{released::Refusal, Project};
 use openecraft_i18n::{tr, tr_fmt};
 pub(crate) use openecraft_panes::app::released_ui::*;
@@ -33,9 +32,8 @@ impl App {
         });
         if start {
             let date = openecraft_ui::io::today();
-            let result = self.session.edit_in_next_revision(Origin::Editor, prompt.command, &prompt.refusal, &date, |prj| (prompt.retry)(prj));
-            match result {
-                Ok(_) => return,
+            match start_revision(&mut self.session, &prompt, &date) {
+                Ok(()) => return,
                 Err(error) => prompt.error = Some(error),
             }
         }

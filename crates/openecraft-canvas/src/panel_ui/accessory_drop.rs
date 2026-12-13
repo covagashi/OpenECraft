@@ -4,6 +4,7 @@
 //! accessories of the enclosure, the devices whose part they fit), dropped onto one
 //! they go there.
 
+use openecraft_core::engine::CopyOnWrite;
 use openecraft_core::panel::EnclosureExt;
 use super::new_enclosure::find_part;
 use super::PanelUi;
@@ -86,7 +87,7 @@ impl PanelUi {
     /// A part dragged over the 2D view of enclosure `ei`: the places it fits on the face
     /// shown highlighted; dropped onto one it goes there. `at` is the pointer in face
     /// coordinates, `to_screen` maps face coordinates to the view.
-    pub(super) fn accessory_drop_2d(&mut self, ui: &egui::Ui, resp: &egui::Response, prj: &mut Project, ei: usize, at: Option<P>, to_screen: &dyn Fn(P) -> Pos2) {
+    pub(super) fn accessory_drop_2d(&mut self, ui: &egui::Ui, resp: &egui::Response, prj: &mut CopyOnWrite<'_>, ei: usize, at: Option<P>, to_screen: &dyn Fn(P) -> Pos2) {
         let Some((number, part)) = self.dragged_now(ui.ctx()) else { return };
         if !resp.contains_pointer() {
             return;
@@ -111,14 +112,14 @@ impl PanelUi {
         ui.ctx().set_cursor_icon(if hit.is_some() { egui::CursorIcon::Grabbing } else { egui::CursorIcon::NoDrop });
         if crate::dropped::<PartDrag>(resp).is_some() {
             if let (Some(pl), Some(q)) = (hit, at) {
-                self.drop_accessory(prj, ei, &part, &pl, q);
+                self.drop_accessory(prj.write(), ei, &part, &pl, q);
             }
         }
     }
 
     /// A part dragged over the 3D view of enclosure `ei` (shown at `pose`): the places it
     /// fits highlighted on every face; dropped onto one it goes there.
-    pub(super) fn accessory_drop_3d(&mut self, ui: &egui::Ui, resp: &egui::Response, prj: &mut Project, ei: usize, pose: &SitePose, project_view: &dyn Fn(V3) -> Option<(Pos2, f32)>) {
+    pub(super) fn accessory_drop_3d(&mut self, ui: &egui::Ui, resp: &egui::Response, prj: &mut CopyOnWrite<'_>, ei: usize, pose: &SitePose, project_view: &dyn Fn(V3) -> Option<(Pos2, f32)>) {
         let Some((number, part)) = self.dragged_now(ui.ctx()) else { return };
         if !resp.contains_pointer() {
             return;
@@ -152,7 +153,7 @@ impl PanelUi {
             if let (Some(k), Some(q)) = (hit, ptr) {
                 let at = point_on_face(e, &places[k], pose, project_view, q);
                 let place = places[k].clone();
-                self.drop_accessory(prj, ei, &part, &place, at);
+                self.drop_accessory(prj.write(), ei, &part, &place, at);
             }
         }
     }

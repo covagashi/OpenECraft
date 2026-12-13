@@ -59,7 +59,7 @@ fn projects_are_archived_converted_and_verified() {
     let mut s = demo_session();
     let v = run(&mut s, "check_project_data", json!({})).unwrap();
     assert_eq!(v["passed"], true);
-    s.legacy_mut().unwrap().devices.insert("-Q99".into(), Default::default());
+    s.edit("", |p| { p.devices.insert("-Q99".into(), Default::default()); }).unwrap();
     let v = run(&mut s, "check_project_data", json!({ "repair": true })).unwrap();
     assert_eq!(v["repaired"].as_array().unwrap().len(), 1);
 
@@ -730,4 +730,54 @@ fn a_clash_with_the_other_branch_is_resolved_before_the_merge() {
     assert_eq!(ids.iter().collect::<std::collections::BTreeSet<_>>().len(), ids.len());
     drop(theirs_session);
     let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn subprojects_and_copied_pages_are_one_named_step_each_also_where_page_ids_repeat() {
+    let dir = temp_dir("subproject-steps");
+    // Old files repeat page ids (0 in all of them): whatever worked there still works.
+    for repeated in [false, true] {
+        let mut prj = openecraft_core::sample::demo_project();
+        if repeated {
+            prj.pages.iter_mut().for_each(|pg| pg.id = 0);
+        }
+        let mut s = session();
+        s.replace(prj.clone(), None);
+        let sub = dir.join(format!("sub-{repeated}.oec")).display().to_string();
+        one_step(&mut s, "extract_subproject", json!({ "name": "Power", "path": sub, "pages": "2" }), "extract_subproject");
+        one_step(&mut s, "insert_subproject", json!({ "path": sub }), "insert_subproject");
+        refused(&mut s, "insert_subproject", json!({ "path": dir.join("missing.oec").display().to_string() }));
+        let from = dir.join(format!("from-{repeated}.oec"));
+        std::fs::write(&from, prj.to_json()).unwrap();
+        let from = from.display().to_string();
+        one_step(&mut s, "copy_pages_from_project", json!({ "path": from, "pages": "2" }), "copy_pages_from_project");
+        refused(&mut s, "copy_pages_from_project", json!({ "path": from, "pages": "99" }));
+    }
+}
+
+#[test]
+fn a_subproject_whose_step_is_refused_writes_no_file_and_changes_nothing() {
+    let dir = temp_dir("subproject-refused");
+    let mut prj = openecraft_core::sample::demo_project();
+    let id = prj.pages[1].id;
+    prj.protection.objects.insert(id, openecraft_core::model::protection::Source::Manual);
+    let mut s = session();
+    s.replace(prj, None);
+    let path = dir.join("sub.oec");
+    let e = refused(&mut s, "extract_subproject", json!({ "name": "Power", "path": path.display().to_string(), "pages": "2" }));
+    assert!(e.contains("protected"), "{e}");
+    assert!(!path.exists(), "no file written");
+}
+
+#[test]
+fn a_subproject_that_cannot_be_written_takes_its_step_back() {
+    let dir = temp_dir("subproject-unwritable");
+    let mut s = session();
+    s.replace(openecraft_core::sample::demo_project(), None);
+    // A folder where the file should be: the write fails after the step was made.
+    let path = dir.join("sub.oec");
+    std::fs::create_dir_all(&path).unwrap();
+    let before = s.project().unwrap().clone();
+    assert!(run(&mut s, "extract_subproject", json!({ "name": "Power", "path": path.display().to_string(), "pages": "2" })).is_err());
+    assert!(*s.project().unwrap() == before && !s.can_undo(), "the step is taken back");
 }

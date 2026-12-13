@@ -79,6 +79,7 @@ pub fn table(prj: &Project, an: &Analysis, kind: ReportKind) -> Table {
         ReportKind::RackElevation => rack_elevation(prj),
         ReportKind::PvStrings => pv_strings(prj),
         ReportKind::InstallationCircuits => installation_circuits(prj, an),
+        ReportKind::Lighting => openecraft_core::lighting::report::table(prj),
         ReportKind::StructureOverview => structure_overview::structure_overview(prj),
         ReportKind::CableTotals => totals::cable_totals(prj),
         ReportKind::DuctsRailsTotals => totals::ducts_rails_totals(prj),
@@ -124,6 +125,7 @@ fn reads(k: ReportKind) -> Option<(Vec<Area>, Arc<ReadsFn>)> {
     match k {
         ReportKind::RackElevation => layout_and_parts(rack_elevation),
         ReportKind::PvStrings => layout_and_parts(pv_strings),
+        ReportKind::Lighting => layout_and_parts(openecraft_core::lighting::report::table),
         ReportKind::TerminalDiagram => Some((vec![Pages, Rest, Netlist, Open, Connections], Arc::new(move |rd: &Reader| Ok(terminal_diagram(&rd.view(&project), rd.netlist(), rd.open(), rd.connections()))))),
         ReportKind::TerminalStripOverview => Some((vec![Pages, Rest, Netlist, Open], Arc::new(move |rd: &Reader| Ok(diagrams::strip_overview(&rd.view(&project), rd.netlist(), rd.open()))))),
         ReportKind::DeviceConnections => Some((vec![Pages, Rest, Index, Connections], Arc::new(move |rd: &Reader| Ok(diagrams::device_connections(&rd.view(&project), rd.index(), rd.connections()))))),
@@ -169,6 +171,7 @@ pub fn keywords(k: ReportKind) -> &'static [&'static str] {
         K::DuctsRailsTotals => &["Wiring duct", "Mounting rail", "Cut list", "Kabelkanal", "Tragschiene"],
         K::AssemblyRatings => &["IEC 61439-1", "IEC 61439-2", "DIN EN 61439", "Rating plate", "Typenschild", "InA", "Icw", "Icc", "Rated diversity factor"],
         K::CopperBars => &["Busbar", "Flat pattern", "Copper unfolding", "Kupferschiene", "Abwicklung"],
+        K::Lighting => &["Illuminance", "Lux", "Uniformity", "Luminaires", "EN 12464-1", "DIN EN 12464-1", "Beleuchtungsstärke", "Lichtberechnung", "Leuchten"],
         _ => &[],
     }
 }
@@ -584,6 +587,7 @@ fn device_list(prj: &Project, idx: &Index, units: &openecraft_core::tables::View
     }
     cols.push((tr_const!("Description"), 3.0));
     let mut t = Table::with_widths(&cols);
+    t.device_link_columns = vec![0];
     // A column per property defined for devices, a quantity in the unit asked for.
     let props = openecraft_core::tables::property_columns(prj, openecraft_core::tables::TableKind::Devices, units);
     for c in &props {
@@ -647,15 +651,6 @@ pub(crate) const PART_COLUMNS: [PartColumn; 3] = [
     (tr_const!("Order number"), 1.4, |p| &p.order_number),
 ];
 
-fn undrawn_panel_terminals(prj:&Project,tag:&str,number:&str,layout:&[openecraft_core::strips::Element])->usize {
-    // A terminal placed by hand is named by its block, also one without a terminal on level 1.
-    let blocks=layout.iter().filter_map(|e|match &e.kind {openecraft_core::strips::ElementKind::Terminal(l)|openecraft_core::strips::ElementKind::Spare(l)=>Some(l.as_str()),_=>None});
-    let drawn:std::collections::BTreeSet<_>=layout.iter().flat_map(|e|e.designations()).chain(blocks).collect();
-    prj.layout.enclosures.iter().flat_map(|e|&e.items)
-        .filter(|i|i.kind==panel::ItemKind::Device && i.tag==tag && i.part==number && !i.terminal.is_empty() && !drawn.contains(i.terminal.as_str()))
-        .map(|i|i.terminal.as_str()).collect::<std::collections::BTreeSet<_>>().len()
-}
-
 fn device_material(prj:&Project,idx:&Index)->BTreeMap<String,(f32,Vec<String>)> {
     let mut groups: BTreeMap<String, (f32, Vec<String>)> = BTreeMap::new();
     let physical_parts:std::collections::BTreeSet<_>=prj.layout.enclosures.iter().flat_map(|e| {
@@ -689,43 +684,9 @@ fn device_material(prj:&Project,idx:&Index)->BTreeMap<String,(f32,Vec<String>)> 
             })
             .count();
         let strip = dev.mains.is_empty() && terminals > 0;
-        let layout = if strip { openecraft_core::strips::strip_layout(prj, tag) } else { Vec::new() };
-        let jumpers = if strip { openecraft_core::strips::strip_jumpers(prj, tag) } else { Vec::new() };
-        // End brackets, end plates and jumpers of the strip.
-        let mut accessories: Vec<&str> = layout
-            .iter()
-            .filter(|e| matches!(e.kind, openecraft_core::strips::ElementKind::EndBracket | openecraft_core::strips::ElementKind::EndPlate))
-            .map(|e| e.part.as_str())
-            .collect();
-        accessories.extend(jumpers.iter().filter(|j| !j.part.is_empty() && j.kind != openecraft_core::model::JumperKind::Busbar).map(|j| j.part.as_str()));
-        // Busbars by their length (metres).
-        for j in jumpers.iter().filter(|j| !j.part.is_empty() && j.kind == openecraft_core::model::JumperKind::Busbar) {
-            let g = groups.entry(j.part.clone()).or_default();
-            g.0 += j.length / 1000.0;
-            if !g.1.contains(tag) {
-                g.1.push(tag.clone());
-            }
-        }
-        for part in &accessories {
-            let g = groups.entry(part.to_string()).or_default();
-            g.0 += 1.0;
-            if !g.1.contains(tag) {
-                g.1.push(tag.clone());
-            }
-        }
-        for r in data.parts.iter().filter(|r| r.quantity()>0 && (r.total || !accessories.contains(&r.number.as_str()))) {
-            if !r.total && physical_parts.contains(&(tag.as_str(),r.number.as_str())) {continue;}
-            // Terminal parts as often as the strip layout uses them (PE terminals their
-            // own part), other parts once.
-            let used = layout.iter().filter(|e| matches!(e.kind, openecraft_core::strips::ElementKind::Terminal(_) | openecraft_core::strips::ElementKind::Spare(_)) && e.part == r.number).count()
-                + undrawn_panel_terminals(prj,tag,&r.number,&layout);
-            let terminal_part = !layout.is_empty() && prj.parts.iter().chain(openecraft_core::parts::catalog()).any(|p| p.number == r.number && openecraft_core::strips::is_terminal_part(p));
-            let per_device = if r.total {1} else if used > 0 || terminal_part { used } else { 1 };
-            if per_device == 0 {
-                continue;
-            }
-            let g = groups.entry(r.number.clone()).or_default();
-            g.0 += (per_device * r.quantity() as usize) as f32;
+        for (part, qty) in openecraft_core::strips::device_parts(prj, tag, strip, &|n| physical_parts.contains(&(tag.as_str(), n))) {
+            let g = groups.entry(part).or_default();
+            g.0 += qty;
             if !g.1.contains(tag) {
                 g.1.push(tag.clone());
             }
@@ -734,6 +695,23 @@ fn device_material(prj:&Project,idx:&Index)->BTreeMap<String,(f32,Vec<String>)> 
     groups
 }
 
+/// The part data the forms of the bill of materials name (its standard form and its schemes)
+/// that are not columns of its own, in the order they are named.
+fn bom_part_columns(prj: &Project, own: &[Text]) -> Vec<&'static openecraft_core::properties::PropDef> {
+    use openecraft_core::forms;
+    let id = ReportId::from(ReportKind::BillOfMaterials);
+    let named = prj.forms.reports.get(&id).into_iter().chain(prj.forms.schemes.iter().filter(|s| s.kind == id).map(|s| &s.form)).flat_map(forms::named_columns);
+    let mut out: Vec<&'static openecraft_core::properties::PropDef> = Vec::new();
+    for d in named.filter(|n| !own.iter().any(|h| openecraft_core::table::header_matches(h, n))).filter_map(forms::part_column) {
+        if !out.iter().any(|o| o.key == d.key) {
+            out.push(d);
+        }
+    }
+    out
+}
+
+/// The bill of materials; besides its own columns the part data its forms name (identifier,
+/// order number, supplier, weight …), shown only by the forms that choose them.
 fn bom(prj: &Project, idx: &Index, wiring: &[RoutedWire], conns: &[Connection]) -> Table {
     let mut t = Table::with_widths(&[
         (tr_const!("Pos"), 0.5),
@@ -747,6 +725,14 @@ fn bom(prj: &Project, idx: &Index, wiring: &[RoutedWire], conns: &[Connection]) 
         (tr_const!("Unit price"), 0.9),
         (tr_const!("Total"), 0.9),
     ]);
+    t.device_link_columns = vec![7];
+    let extra = bom_part_columns(prj, &t.headers);
+    for d in &extra {
+        t.on_demand.push(t.headers.len());
+        t.headers.push(Text::Borrowed(d.name.as_str()));
+        t.widths.push(1.2);
+    }
+    let part_cells = |p: &Part| extra.iter().map(|d| openecraft_core::properties::part_field(p, &d.key)).collect::<Vec<_>>();
     let mut groups=device_material(prj,idx);
     // Finished harnesses per piece.
     for h in prj.harnesses.iter().filter(|h| !h.part.is_empty()) {
@@ -806,13 +792,15 @@ fn bom(prj: &Project, idx: &Index, wiring: &[RoutedWire], conns: &[Connection]) 
         let unknown = unknown_lengths.contains(part);
         if total != 0.0 || unknown {
             let s = sums.entry(pd.currency.clone()).or_default();
-            s.0 += total;
+            // The totals as the lines show them, so that the column adds up to the sum.
+            s.0 += (total * 100.0).round() / 100.0;
             s.1 |= unknown;
         }
         let uncertain = |value: String, zero: bool| if !unknown { value } else if zero { "?".into() } else { format!("{value} + ?") };
         let unit_price = if pd.price_unit > 1 { format!("{:.2}/{}", pd.price, pd.price_unit) } else { format!("{:.2}", pd.price) };
+        let cells = part_cells(&pd);
         t.push(
-            vec![
+            [vec![
                 (i + 1).to_string(),
                 uncertain(if qty.fract() == 0.0 { format!("{qty:.0}") } else { format!("{qty:.2}") }, *qty == 0.0),
                 pd.quantity_unit.clone(),
@@ -823,7 +811,7 @@ fn bom(prj: &Project, idx: &Index, wiring: &[RoutedWire], conns: &[Connection]) 
                 tags.join(", "),
                 format!("{unit_price} {}", pd.currency),
                 uncertain(format!("{total:.2}"), *qty == 0.0),
-            ],
+            ], cells].concat(),
             None,
         );
         // Components of an assembly below it, included in its price.
@@ -831,8 +819,9 @@ fn bom(prj: &Project, idx: &Index, wiring: &[RoutedWire], conns: &[Connection]) 
         let first_cut = components.len() + 1;
         for (k, (sub, n)) in components.into_iter().enumerate() {
             let sd = prj.parts.iter().chain(catalog.iter()).find(|p| p.number == sub).cloned().unwrap_or_default();
+            let cells = part_cells(&sd);
             t.push(
-                vec![
+                [vec![
                     format!("{}.{}", i + 1, k + 1),
                     uncertain(if n.fract() == 0.0 { format!("{n:.0}") } else { format!("{n:.2}") }, *qty == 0.0),
                     sd.quantity_unit.clone(),
@@ -843,7 +832,7 @@ fn bom(prj: &Project, idx: &Index, wiring: &[RoutedWire], conns: &[Connection]) 
                     tr_fmt!("in {}", part),
                     String::new(),
                     tr("incl.").to_string(),
-                ],
+                ], cells].concat(),
                 None,
             );
         }
@@ -851,7 +840,7 @@ fn bom(prj: &Project, idx: &Index, wiring: &[RoutedWire], conns: &[Connection]) 
         // number: the material is the row above).
         for (k, (_, enclosure, length, n)) in cuts.iter().filter(|c| &c.0 == part).enumerate() {
             t.push(
-                vec![
+                [vec![
                     format!("{}.{}", i + 1, first_cut + k),
                     n.to_string(),
                     tr("pcs").to_string(),
@@ -862,7 +851,7 @@ fn bom(prj: &Project, idx: &Index, wiring: &[RoutedWire], conns: &[Connection]) 
                     enclosure.clone(),
                     String::new(),
                     tr("incl.").to_string(),
-                ],
+                ], vec![String::new(); extra.len()]].concat(),
                 None,
             );
         }
@@ -875,12 +864,15 @@ fn bom(prj: &Project, idx: &Index, wiring: &[RoutedWire], conns: &[Connection]) 
         }
         // One sum per currency, each naming its currency, when the lines are priced in several.
         for (currency, (sum, unknown)) in sums {
-            let mut last = vec![String::new(); 10];
+            let mut last = vec![String::new(); 10 + extra.len()];
             last[6] = tr("Sum").into();
             last[9] = if mixed { format!("{} {currency}", text(sum, unknown)) } else { text(sum, unknown) };
             t.push(last, None);
+            t.sum_rows += 1;
         }
     }
+    // The totals of a report form add up the prices per currency of the unit price.
+    t.units = vec![(9, 8)];
     t
 }
 

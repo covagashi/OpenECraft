@@ -12,12 +12,13 @@ impl App {
 
     /// Context tabs shown: the layout space while the panel layout is open, the wiring
     /// tab while the assistants are open, the simulation tab in its workspace and
-    /// while the simulation runs.
+    /// while the simulation runs, the lighting tab in its workspace and with its view.
     fn tab_visible(&self, id: TabId) -> bool {
         match id {
             TabId::LayoutSpace => self.workspace == Workspace::Panel || [Pane::LayoutView, Pane::LayoutSpaces].iter().any(|p| self.pane_shown(*p)),
             TabId::Wiring => self.workspace.is_workshop() || [Pane::WiringChecklist, Pane::WiringWorkbench].iter().any(|p| self.pane_shown(*p)),
             TabId::Simulation => self.workspace == Workspace::Simulation || self.simulation.sim.running() || self.pane_shown(Pane::Tool(crate::dock::ToolPane::Simulation)),
+            TabId::Lighting => self.workspace == Workspace::Lighting || self.pane_shown(Pane::LightingView),
             _ => true,
         }
     }

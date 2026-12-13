@@ -7,7 +7,7 @@ use openecraft_api::params::text;
 use openecraft_client::vault::{item_records, Entry, FileVersion};
 use openecraft_integration::integration::CONNECTORS;
 use openecraft_i18n::{tr, tr_fmt};
-use openecraft_ui::part_editor::{self as pe, ModelKind};
+use openecraft_ui::part_editor::ModelKind;
 use serde_json::Map;
 pub(crate) use openecraft_panes::app::vault_ui::*;
 
@@ -65,11 +65,7 @@ impl App {
             Use::Model => {
                 let number = self.vault_ui.model_part.clone();
                 let kind = if file.name.to_lowercase().ends_with(".svg") { ModelKind::Front2d } else { ModelKind::Mesh3d };
-                let part = self.session.prj.legacy_mut().parts.iter_mut().chain(self.parts_db.parts.iter_mut()).find(|p| p.number == number);
-                let msg = match part {
-                    Some(part) => pe::apply_model(part, kind, &file.name, &bytes).unwrap_or_else(|e| tr_fmt!("Model import failed: {}", e)),
-                    None => tr_fmt!("Model import failed: {}", tr_fmt!("part {} not found", number)),
-                };
+                let msg = import_part_model(&mut self.session, &mut self.parts_db, &number, kind, &file.name, &bytes).unwrap_or_else(|e| tr_fmt!("Model import failed: {}", e));
                 self.notify(ctx, msg);
             }
             Use::Drawing => self.import_drawing(ctx, &loaded(Purpose::Drawing)),
