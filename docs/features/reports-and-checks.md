@@ -172,7 +172,7 @@ and named. Report forms choose the columns, their order (command `move_report_co
 built-in reports), the heading and
 the rows per report page, the alignment of each column, columns summed in a total row
 below the last row (with the unit of their values) and shaded every second row.
-**Report definitions** (roadmap 3.20, first step): a report made of formats – the objects of one kind (pages, devices, functions, cables or parts) that a filter keeps, sorted by formats, with a column per format; a column marked optional is left out when it is empty in every row. `run_report_definition` runs one given as JSON without storing it; the table of contents runs from a definition with the same rows as the built-in report.
+**Report definitions** (roadmap 3.20, first step): a report made of formats – the objects of one kind (pages, devices, functions, cables or parts) that a filter keeps, sorted by formats, with a column per format; a column marked optional is left out when it is empty in every row. Group formats make one row of all objects that give the same values; a column then shows the value of the first of them or an aggregate (`count`, `sum`, `min`, `max`, `avg`, or `list` of the different values), and a total row can follow. `run_report_definition` runs one given as JSON without storing it; the table of contents runs from a definition with the same rows as the built-in report.
 **Graphical forms**: a report form of the terminal, cable or plug diagram or the PLC
 assignment can switch to its graphical form – the strip drawn with a box per terminal (levels marked), end
 brackets and end plates, jumper bridges and the external and internal targets with

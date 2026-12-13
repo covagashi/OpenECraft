@@ -1320,7 +1320,7 @@ The connection points of symbol {} ({}) are not those of a function of part {} (
 The copies would leave the page	복사본이 페이지 밖으로 나갑니다
 The counting step must be at least 1	번호 증가 단계는 1 이상이어야 합니다
 The cycle time has to be between 1 and 10000 ms	사이클 타임은 1에서 10000 ms 사이여야 합니다
-The definition as JSON: root (page, device, function, cable or part), filter, sorts (format, descending) and columns (header, format, width, optional)	JSON 형식의 정의: root (page, device, function, cable 또는 part), filter, sorts (format, descending) 및 columns (header, format, width, optional)
+The definition as JSON: root (page, device, function, cable or part), filter, sorts (format, descending) and columns (header, format, width, optional, aggregate), groups, total	JSON 형식의 정의: root (page, device, function, cable 또는 part), filter, sorts (format, descending) 및 columns (header, format, width, optional, aggregate), groups, total
 The devices do not fit onto rail {}	장치가 레일 {}에 맞지 않습니다
 The drawing as DXF text	DXF 텍스트로서의 도면
 The end: from or to	끝: from 또는 to

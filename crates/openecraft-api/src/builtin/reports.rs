@@ -109,7 +109,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     CtxSpec {
         name: "run_report_definition",
         help: tr_const!("Runs a report definition without storing it: the objects of one kind that a filter keeps, sorted, with a column per format"),
-        params: &[param("definition", Kind::Str, tr_const!("The definition as JSON: root (page, device, function, cable or part), filter, sorts (format, descending) and columns (header, format, width, optional)"))],
+        params: &[param("definition", Kind::Str, tr_const!("The definition as JSON: root (page, device, function, cable or part), filter, sorts (format, descending) and columns (header, format, width, optional, aggregate), groups, total"))],
         run: |c, a| run_report_definition(c.project(), a),
     },
 ];

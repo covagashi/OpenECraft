@@ -452,7 +452,8 @@ impl FormItem {
 }
 
 /// A report built from formats (roadmap 3.20): the objects of one kind that a filter
-/// keeps, in the order of its sorts, with a column per format. Not stored yet.
+/// keeps, in the order of its sorts, with a column per format; objects equal in all its
+/// group formats share one row. Not stored yet.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct ReportDef {
@@ -463,7 +464,12 @@ pub struct ReportDef {
     pub filter: String,
     /// Formats sorted by, first one first; objects equal in all keep their order.
     pub sorts: Vec<ReportSort>,
+    /// Formats whose values together make one row of all objects that give them, in the
+    /// place of the first of them; empty: a row per object.
+    pub groups: Vec<String>,
     pub columns: Vec<ReportColumn>,
+    /// A last row with the aggregates of all objects ([`ReportColumn::aggregate`]).
+    pub total: bool,
 }
 
 /// The kind of object a [`ReportDef`] has a row for.
@@ -494,4 +500,20 @@ pub struct ReportColumn {
     pub width: f32,
     /// Left out when it is empty in every row.
     pub optional: bool,
+    /// How the values of the objects of a row are combined; none: the first object's.
+    pub aggregate: Option<Aggregate>,
+}
+
+/// How a [`ReportColumn`] combines the values of the objects of a group or total row.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Aggregate {
+    /// The number of objects.
+    Count,
+    Sum,
+    Min,
+    Max,
+    Avg,
+    /// The different values, separated by `, `.
+    List,
 }

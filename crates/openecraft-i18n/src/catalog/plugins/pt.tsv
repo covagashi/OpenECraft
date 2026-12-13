@@ -1332,7 +1332,7 @@ The copies would leave the page	As cópias sairiam da página
 The counters this computer kept for the project, by client number	Os contadores que este computador guardou para o projeto, por número de cliente
 The counting step must be at least 1	O passo de contagem deve ser pelo menos 1
 The cycle time has to be between 1 and 10000 ms	O tempo de ciclo deve estar entre 1 e 10000 ms
-The definition as JSON: root (page, device, function, cable or part), filter, sorts (format, descending) and columns (header, format, width, optional)	A definição em JSON: root (page, device, function, cable ou part), filter, sorts (format, descending) e columns (header, format, width, optional)
+The definition as JSON: root (page, device, function, cable or part), filter, sorts (format, descending) and columns (header, format, width, optional, aggregate), groups, total	A definição em JSON: root (page, device, function, cable ou part), filter, sorts (format, descending) e columns (header, format, width, optional, aggregate), groups, total
 The devices do not fit onto rail {}	Os dispositivos não cabem no trilho {}
 The drawing as DXF text	O desenho como texto DXF
 The end: from or to	A extremidade: from ou to
