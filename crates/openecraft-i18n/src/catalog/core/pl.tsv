@@ -297,6 +297,7 @@ Circuit breaker 3-pole QF (GB)	Wyłącznik nadprądowy 3-biegunowy QF (GB)
 Circuit breaker 3-pole QF (GOST)	Wyłącznik nadprądowy 3-biegunowy QF (GOST)
 Circuit breaker 3-pole, thermal-magnetic	Wyłącznik nadprądowy 3-biegunowy, termiczno-elektromagnetyczny
 Circuit breaker 4-pole	Wyłącznik nadprądowy 4-biegunowy
+Circuit breaker 4-pole, thermal-magnetic	Wyłącznik nadprądowy 4-biegunowy, termiczno-elektromagnetyczny
 Circuit breakers, fuses, disconnectors and overload relays	Wyłączniki nadprądowe, bezpieczniki, odłączniki i przekaźniki przeciążeniowe
 Circuit diagrams	Schematy obwodów
 Circuits, protective devices, switches and terminals labelled	Obwody, zabezpieczenia, łączniki i zaciski oznaczone
@@ -529,6 +530,8 @@ Disconnector 3-pole DS (JIS)	Odłącznik 3-biegunowy DS (JIS)
 Disconnector 3-pole QS (GB)	Odłącznik 3-biegunowy QS (GB)
 Disconnector 3-pole QS (GOST)	Odłącznik 3-biegunowy QS (GOST)
 Disconnector 3-pole, lockable	Odłącznik 3-biegunowy, z możliwością zamknięcia na kłódkę
+Disconnector 4-pole	Odłącznik 4-biegunowy
+Disconnector 4-pole, lockable	Odłącznik 4-biegunowy, z możliwością zamknięcia na kłódkę
 Displacement	Objętość robocza
 Distribution board	Rozdzielnica
 Distribution board (IEC 61439)	Rozdzielnica (IEC 61439)
@@ -1085,6 +1088,7 @@ Main switch	Wyłącznik główny
 Main switch 1-pole	Wyłącznik główny 1-biegunowy
 Main switch 2-pole	Wyłącznik główny 2-biegunowy
 Main switch 3-pole	Wyłącznik główny 3-biegunowy
+Main switch 4-pole	Wyłącznik główny 4-biegunowy
 Main switchboard	Główna tablica rozdzielcza
 Mains	Sieć
 Mains and delta contactor	Stycznik sieciowy i stycznik trójkąta
@@ -1742,6 +1746,10 @@ Report form	Formularz raportu
 Report kind	Rodzaj raportu
 Report pages	Strony raportów
 Report {} is not available: the plugin that provides it is not loaded	Raport {} jest niedostępny: wtyczka, która go dostarcza, nie jest załadowana
+Residual current circuit breaker 1-pole + N (RCBO)	Wyłącznik różnicowonadprądowy 1-biegunowy + N (RCBO)
+Residual current circuit breaker 2-pole (RCBO)	Wyłącznik różnicowonadprądowy 2-biegunowy (RCBO)
+Residual current circuit breaker 3-pole + N (RCBO)	Wyłącznik różnicowonadprądowy 3-biegunowy + N (RCBO)
+Residual current circuit breaker 4-pole (RCBO)	Wyłącznik różnicowonadprądowy 4-biegunowy (RCBO)
 Residual current device	Wyłącznik różnicowoprądowy
 Residual current device 1-pole	Wyłącznik różnicowoprądowy 1-biegunowy
 Residual current device 2-pole	Wyłącznik różnicowoprądowy 2-biegunowy
@@ -2052,10 +2060,16 @@ Switch, 1-pole (installation)	Łącznik jednobiegunowy (instalacyjny)
 Switch-disconnector (single-line)	Rozłącznik (jednokreskowy)
 Switch-disconnector 1-pole	Rozłącznik 1-biegunowy
 Switch-disconnector 1-pole, automatic tripping	Rozłącznik 1-biegunowy, wyzwalanie samoczynne
+Switch-disconnector 1-pole, rotary operated	Rozłącznik 1-biegunowy, z napędem obrotowym
 Switch-disconnector 2-pole	Rozłącznik 2-biegunowy
 Switch-disconnector 2-pole, automatic tripping	Rozłącznik 2-biegunowy, wyzwalanie samoczynne
+Switch-disconnector 2-pole, rotary operated	Rozłącznik 2-biegunowy, z napędem obrotowym
 Switch-disconnector 3-pole	Rozłącznik 3-biegunowy
 Switch-disconnector 3-pole, automatic tripping	Rozłącznik 3-biegunowy, wyzwalanie samoczynne
+Switch-disconnector 3-pole, rotary operated	Rozłącznik 3-biegunowy, z napędem obrotowym
+Switch-disconnector 4-pole	Rozłącznik 4-biegunowy
+Switch-disconnector 4-pole, automatic tripping	Rozłącznik 4-biegunowy, wyzwalanie samoczynne
+Switch-disconnector 4-pole, rotary operated	Rozłącznik 4-biegunowy, z napędem obrotowym
 Switches / Sensors	Łączniki / czujniki
 Switches, pushbuttons	Łączniki, przyciski
 Switching frequency	Częstość łączeń

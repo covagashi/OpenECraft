@@ -294,6 +294,7 @@ Circuit breaker 3-pole QF (GB)	Автоматичний вимикач, 3-пол
 Circuit breaker 3-pole QF (GOST)	Автоматичний вимикач, 3-полюсний QF (ГОСТ)
 Circuit breaker 3-pole, thermal-magnetic	Автоматичний вимикач, 3-полюсний, тепловий та електромагнітний
 Circuit breaker 4-pole	Автоматичний вимикач, 4-полюсний
+Circuit breaker 4-pole, thermal-magnetic	Автоматичний вимикач, 4-полюсний, тепловий та електромагнітний
 Circuit breakers, fuses, disconnectors and overload relays	Автоматичні вимикачі, запобіжники, роз’єднувачі та реле перевантаження
 Circuit diagrams	Принципові схеми
 Circuits, protective devices, switches and terminals labelled	Кола, захисні пристрої, вимикачі та клеми марковані
@@ -522,6 +523,8 @@ Disconnector 3-pole DS (JIS)	Роз’єднувач, 3-полюсний DS (JIS
 Disconnector 3-pole QS (GB)	Роз’єднувач, 3-полюсний QS (GB)
 Disconnector 3-pole QS (GOST)	Роз’єднувач, 3-полюсний QS (ГОСТ)
 Disconnector 3-pole, lockable	Роз’єднувач, 3-полюсний, із замком
+Disconnector 4-pole	Роз’єднувач, 4-полюсний
+Disconnector 4-pole, lockable	Роз’єднувач, 4-полюсний, із замком
 Displacement	Робочий об’єм
 Distribution board	Розподільчий щит
 Distribution board (IEC 61439)	Розподільчий щит (IEC 61439)
@@ -1075,6 +1078,7 @@ Main switch	Головний вимикач
 Main switch 1-pole	Головний вимикач, 1-полюсний
 Main switch 2-pole	Головний вимикач, 2-полюсний
 Main switch 3-pole	Головний вимикач, 3-полюсний
+Main switch 4-pole	Головний вимикач, 4-полюсний
 Main switchboard	Головний розподільний пристрій
 Mains	Мережа
 Mains and delta contactor	Мережевий контактор і контактор трикутника
@@ -1730,6 +1734,10 @@ Report form	Форма звіту
 Report kind	Вид звіту
 Report pages	Сторінки звітів
 Report {} is not available: the plugin that provides it is not loaded	Звіт {} недоступний: плагін, який його надає, не завантажено
+Residual current circuit breaker 1-pole + N (RCBO)	Автоматичний вимикач диференційного струму, 1-полюсний + N (RCBO)
+Residual current circuit breaker 2-pole (RCBO)	Автоматичний вимикач диференційного струму, 2-полюсний (RCBO)
+Residual current circuit breaker 3-pole + N (RCBO)	Автоматичний вимикач диференційного струму, 3-полюсний + N (RCBO)
+Residual current circuit breaker 4-pole (RCBO)	Автоматичний вимикач диференційного струму, 4-полюсний (RCBO)
 Residual current device	Пристрій захисного вимкнення
 Residual current device 1-pole	Пристрій захисного вимкнення, 1-полюсний
 Residual current device 2-pole	Пристрій захисного вимкнення, 2-полюсний
@@ -2037,10 +2045,16 @@ Switch, 1-pole (installation)	Вимикач, однополюсний (елек
 Switch-disconnector (single-line)	Вимикач-роз’єднувач (однолінійне зображення)
 Switch-disconnector 1-pole	Вимикач-роз’єднувач, 1-полюсний
 Switch-disconnector 1-pole, automatic tripping	Вимикач-роз’єднувач, 1-полюсний, з автоматичним розчепленням
+Switch-disconnector 1-pole, rotary operated	Вимикач-роз’єднувач, 1-полюсний, з поворотним приводом
 Switch-disconnector 2-pole	Вимикач-роз’єднувач, 2-полюсний
 Switch-disconnector 2-pole, automatic tripping	Вимикач-роз’єднувач, 2-полюсний, з автоматичним розчепленням
+Switch-disconnector 2-pole, rotary operated	Вимикач-роз’єднувач, 2-полюсний, з поворотним приводом
 Switch-disconnector 3-pole	Вимикач-роз’єднувач, 3-полюсний
 Switch-disconnector 3-pole, automatic tripping	Вимикач-роз’єднувач, 3-полюсний, з автоматичним розчепленням
+Switch-disconnector 3-pole, rotary operated	Вимикач-роз’єднувач, 3-полюсний, з поворотним приводом
+Switch-disconnector 4-pole	Вимикач-роз’єднувач, 4-полюсний
+Switch-disconnector 4-pole, automatic tripping	Вимикач-роз’єднувач, 4-полюсний, з автоматичним розчепленням
+Switch-disconnector 4-pole, rotary operated	Вимикач-роз’єднувач, 4-полюсний, з поворотним приводом
 Switches / Sensors	Вимикачі / датчики
 Switches, pushbuttons	Перемикачі, кнопки
 Switching frequency	Частота комутацій

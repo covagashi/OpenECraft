@@ -320,7 +320,7 @@ fn kind_text(prj: &Project, tag: &str, role: Role, sym: &str) -> String {
     let afdd = is_afdd(prj, tag);
     let text = match role {
         Role::Protective if afdd => tr("Arc fault detection device"),
-        Role::Protective if kinds.contains(&F::ResidualCurrent) => tr("RCBO"),
+        Role::Protective if kinds.contains(&F::ResidualCurrent) || openecraft_core::parts::residual_release(sym) => tr("RCBO"),
         Role::Protective => match openecraft_core::parts::kind_of_symbol(sym) {
             Some(F::Fuse | F::Fuse3) => tr("Fuse"),
             Some(F::MotorProtection) => tr("Motor protection switch"),
@@ -591,7 +591,8 @@ pub(super) fn board_overview(prj: &Project, an: &openecraft_core::analysis::Anal
         };
         let protecting = match item.role {
             Role::Rcd => String::new(),
-            _ => feeds.iter().find(|f| &f.device == tag).and_then(|f| f.rcd.clone()).unwrap_or_default(),
+            // An RCBO is the residual current device of its own circuit: none of another.
+            _ => feeds.iter().find(|f| &f.device == tag).and_then(|f| f.rcd.clone()).filter(|r| r != tag).unwrap_or_default(),
         };
         let circuit = circuits.iter().find(|c| &c.breaker == tag);
         let mut text = openecraft_core::installation::text_of(prj, tag).replace('\n', " ");

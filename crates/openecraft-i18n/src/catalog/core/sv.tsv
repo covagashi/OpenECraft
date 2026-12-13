@@ -294,6 +294,7 @@ Circuit breaker 3-pole QF (GB)	Effektbrytare 3-polig QF (GB)
 Circuit breaker 3-pole QF (GOST)	Effektbrytare 3-polig QF (GOST)
 Circuit breaker 3-pole, thermal-magnetic	Effektbrytare 3-polig, termisk-magnetisk
 Circuit breaker 4-pole	Effektbrytare 4-polig
+Circuit breaker 4-pole, thermal-magnetic	Effektbrytare 4-polig, termisk-magnetisk
 Circuit breakers, fuses, disconnectors and overload relays	Dvärgbrytare, säkringar, frånskiljare och överlastreläer
 Circuit diagrams	Kretsscheman
 Circuits, protective devices, switches and terminals labelled	Kretsar, skyddsanordningar, brytare och plintar märkta
@@ -522,6 +523,8 @@ Disconnector 3-pole DS (JIS)	Frånskiljare 3-polig DS (JIS)
 Disconnector 3-pole QS (GB)	Frånskiljare 3-polig QS (GB)
 Disconnector 3-pole QS (GOST)	Frånskiljare 3-polig QS (GOST)
 Disconnector 3-pole, lockable	Frånskiljare 3-polig, låsbar
+Disconnector 4-pole	Frånskiljare 4-polig
+Disconnector 4-pole, lockable	Frånskiljare 4-polig, låsbar
 Displacement	Deplacement
 Distribution board	Fördelningscentral
 Distribution board (IEC 61439)	Fördelningscentral (IEC 61439)
@@ -1075,6 +1078,7 @@ Main switch	Huvudbrytare
 Main switch 1-pole	Huvudbrytare 1-polig
 Main switch 2-pole	Huvudbrytare 2-polig
 Main switch 3-pole	Huvudbrytare 3-polig
+Main switch 4-pole	Huvudbrytare 4-polig
 Main switchboard	Huvudställverk
 Mains	Nät
 Mains and delta contactor	Nät- och triangelkontaktor
@@ -1730,6 +1734,10 @@ Report form	Rapportformulär
 Report kind	Rapporttyp
 Report pages	Rapportsidor
 Report {} is not available: the plugin that provides it is not loaded	Rapporten {} är inte tillgänglig: insticksprogrammet som tillhandahåller den är inte inläst
+Residual current circuit breaker 1-pole + N (RCBO)	Personskyddsautomat 1-polig + N (RCBO)
+Residual current circuit breaker 2-pole (RCBO)	Personskyddsautomat 2-polig (RCBO)
+Residual current circuit breaker 3-pole + N (RCBO)	Personskyddsautomat 3-polig + N (RCBO)
+Residual current circuit breaker 4-pole (RCBO)	Personskyddsautomat 4-polig (RCBO)
 Residual current device	Jordfelsbrytare
 Residual current device 1-pole	Jordfelsbrytare 1-polig
 Residual current device 2-pole	Jordfelsbrytare 2-polig
@@ -2037,10 +2045,16 @@ Switch, 1-pole (installation)	Strömställare, 1-polig (installation)
 Switch-disconnector (single-line)	Lastfrånskiljare (enlinje)
 Switch-disconnector 1-pole	Lastfrånskiljare 1-polig
 Switch-disconnector 1-pole, automatic tripping	Lastfrånskiljare 1-polig, automatisk utlösning
+Switch-disconnector 1-pole, rotary operated	Lastfrånskiljare 1-polig, vridmanövrerad
 Switch-disconnector 2-pole	Lastfrånskiljare 2-polig
 Switch-disconnector 2-pole, automatic tripping	Lastfrånskiljare 2-polig, automatisk utlösning
+Switch-disconnector 2-pole, rotary operated	Lastfrånskiljare 2-polig, vridmanövrerad
 Switch-disconnector 3-pole	Lastfrånskiljare 3-polig
 Switch-disconnector 3-pole, automatic tripping	Lastfrånskiljare 3-polig, automatisk utlösning
+Switch-disconnector 3-pole, rotary operated	Lastfrånskiljare 3-polig, vridmanövrerad
+Switch-disconnector 4-pole	Lastfrånskiljare 4-polig
+Switch-disconnector 4-pole, automatic tripping	Lastfrånskiljare 4-polig, automatisk utlösning
+Switch-disconnector 4-pole, rotary operated	Lastfrånskiljare 4-polig, vridmanövrerad
 Switches / Sensors	Brytare / givare
 Switches, pushbuttons	Brytare, tryckknappar
 Switching frequency	Kopplingsfrekvens
