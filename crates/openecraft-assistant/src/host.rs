@@ -330,6 +330,7 @@ pub trait Workspace {
     /// Leaves the notes of a library sync on the writer of the revision lines of the open project
     /// (`Writer::note_sync`) before the take is made: the save of the take records them.
     fn note_sync(&mut self, _notes: Vec<Synced>) {}
+
     /// Takes back the last step of the undo history: `undo` with whether there was one.
     fn undo(&mut self) -> Result<Value, String> {
         Err(NO_HISTORY.into())
