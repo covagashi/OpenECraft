@@ -65,7 +65,8 @@ fn water_circuit(prj: &mut Project) {
     let mut g = Pg { prj, page };
     g.sym("pid_vessel", 60.0, 100.0, 0, "-CM1", "", "Vessel");
     g.sym("pid_valve", 100.0, 140.0, 0, "-QM1", "", "Suction valve");
-    g.sym("pid_pump", 140.0, 140.0, 0, "-GP1", "", "Pump 1");
+    // Its tag above it: the pipes come in from both sides.
+    g.sym("pid_pump", 140.0, 140.0, 0, "-GP1", "", "Pump 1").tag_at(-6.0, -18.0);
     g.sym("pid_valve", 180.0, 136.0, 0, "-QM2", "", "Pressure valve");
     g.sym("fl_gauge", 200.0, 120.0, 0, "-BP1", "", "Pressure");
     g.path(&[(60.0, 116.0), (60.0, 140.0), (92.0, 140.0)]);

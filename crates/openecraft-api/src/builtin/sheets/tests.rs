@@ -93,3 +93,16 @@ fn reference_drawings_are_inserted_and_updated_from_dxf_text() {
     let mut bad = prj.clone();
     assert!(run(&p, &mut bad, "update_reference_drawing", json!({ "reference": "hall", "dxf": "nonsense" })).is_err());
 }
+
+#[test]
+fn set_frame_chooses_how_the_columns_are_numbered() {
+    use crate::builtin::step_testing::setup;
+    let (p, mut prj) = setup();
+    run(&p, &mut prj, "set_frame", json!({ "name": "Paths", "column_numbering": "function" })).unwrap();
+    assert_eq!(frame::find(&prj, "Paths").column_numbering, ColumnNumbering::Structure(openecraft_core::structure::Aspect::Function));
+    let listed = run(&p, &mut prj, "list_frames", json!({})).unwrap();
+    assert!(listed["frames"].as_array().unwrap().iter().any(|f| f["name"] == "Paths" && f["column_numbering"] == "function"));
+    run(&p, &mut prj, "set_frame", json!({ "name": "Paths", "column_numbering": "project" })).unwrap();
+    assert_eq!(frame::find(&prj, "Paths").column_numbering, ColumnNumbering::Project);
+    assert!(run(&p, &mut prj, "set_frame", json!({ "name": "Paths", "column_numbering": "sheet" })).is_err());
+}

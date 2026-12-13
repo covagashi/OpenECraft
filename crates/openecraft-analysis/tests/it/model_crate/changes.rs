@@ -34,7 +34,7 @@ fn each_kind_of_edit_gives_its_exact_keys() {
     let mut edit = |prj: &mut Project, f: &dyn Fn(&mut Project)| {
         let rev = h.rev;
         f(prj);
-        assert!(h.track(prj, true));
+        assert!(super::commit(&mut h, prj));
         h.changes_since(rev)
     };
     assert_eq!(edit(&mut prj, &|p| p.pages[i].symbols[0].pos.x += 10.0), set(&[Input::Page(page)]));
@@ -49,7 +49,7 @@ fn undo_and_redo_give_the_same_set() {
     let before = h.rev;
     let i = index(&prj, page);
     prj.pages[i].name.push('x');
-    h.track(&prj, true);
+    super::commit(&mut h, &prj);
     let edited = h.rev;
     let done = h.changes_since(before);
     assert_eq!(done, set(&[Input::Page(page)]));
@@ -65,7 +65,7 @@ fn undo_and_redo_give_the_same_set() {
 fn no_change_gives_an_empty_set() {
     let (prj, mut h, _) = setup();
     let rev = h.rev;
-    assert!(!h.track(&prj, true));
+    assert!(!super::commit(&mut h, &prj));
     assert!(h.changes_since(rev).is_empty());
     assert!(h.changes_since(h.rev).is_empty());
 }
@@ -75,17 +75,17 @@ fn removed_and_moved_pages_and_the_layout() {
     let (mut prj, mut h, page) = setup();
     let rev = h.rev;
     let gone = prj.pages.remove(index(&prj, page));
-    h.track(&prj, true);
+    super::commit(&mut h, &prj);
     assert_eq!(h.changes_since(rev), set(&[Input::Page(gone.id), Input::Pages]));
     let rev = h.rev;
     prj.pages.reverse();
-    h.track(&prj, true);
+    super::commit(&mut h, &prj);
     // Reorders of pages: the list of pages, and the pages moved.
     let moved = h.changes_since(rev);
     assert!(moved.contains(Input::Pages) && !moved.beyond_pages(), "{moved:?}");
     let rev = h.rev;
     prj.layout.ferrules = !prj.layout.ferrules;
-    h.track(&prj, true);
+    super::commit(&mut h, &prj);
     assert_eq!(h.changes_since(rev), set(&[Input::Layout]));
 }
 
@@ -94,7 +94,7 @@ fn a_revision_the_history_forgot_changes_everything() {
     let (mut prj, mut h, _) = setup();
     for n in 0..520 {
         prj.info.name = format!("n{n}");
-        h.track(&prj, true);
+        super::commit(&mut h, &prj);
     }
     assert_eq!(h.changes_since(1), ChangeSet::all());
     assert_eq!(h.changes_since(h.rev - 1), set(&[Input::Area("info")]));
@@ -112,17 +112,17 @@ fn keys_differ_by_input_and_are_stable() {
 fn enclosures_and_pages_without_ids_still_report_an_edit() {
     let (mut prj, mut h, _) = setup();
     prj.layout.enclosures = vec![Default::default(), Default::default()];
-    h.track(&prj, true);
+    super::commit(&mut h, &prj);
     let rev = h.rev;
     prj.layout.enclosures[0].name = "+A".into();
-    h.track(&prj, true);
+    super::commit(&mut h, &prj);
     assert_eq!(h.changes_since(rev), set(&[Input::Layout]));
     prj.pages[0].id = 0;
     prj.pages[1].id = 0;
-    h.track(&prj, true);
+    super::commit(&mut h, &prj);
     let rev = h.rev;
     prj.pages[0].description = "x".into();
-    h.track(&prj, true);
+    super::commit(&mut h, &prj);
     assert_eq!(h.changes_since(rev), set(&[Input::Pages]));
 }
 

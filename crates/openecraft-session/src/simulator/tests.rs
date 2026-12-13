@@ -94,7 +94,7 @@ fn the_page_shows_the_state_and_a_changed_project_starts_at_rest_again() {
     let symbol = s.prj.pages[s.page].symbols.iter().find(|x| x.tag.ends_with("-S2")).unwrap().id;
     assert_eq!(sim.device_of(symbol), Some(start));
     assert!(!sim.follow(&s.prj, &s.analysis, &plugins), "nothing changed");
-    s.prj.legacy_mut().info.name = "Changed".into();
+    s.prj.test_edit().info.name = "Changed".into();
     s.commit(true);
     s.refresh(&plugins, false);
     assert!(sim.follow(&s.prj, &s.analysis, &plugins));
@@ -105,7 +105,7 @@ fn the_page_shows_the_state_and_a_changed_project_starts_at_rest_again() {
 fn a_scenario_is_played_from_rest_and_its_end_stays_shown() {
     let (mut s, plugins) = relay();
     let steps = openecraft_core::simulation::scenario::parse("press -S2; wait 0.2; release -S2; wait 0.5; expect -K1 on; expect -P2 works").unwrap();
-    s.prj.legacy_mut().simulation.scenarios.push(Scenario { name: "Start".into(), steps, ..Default::default() });
+    s.prj.test_edit().simulation.scenarios.push(Scenario { name: "Start".into(), steps, ..Default::default() });
     let mut sim = Simulator::default();
     assert!(!sim.play(&s.prj, &s.analysis, &plugins, "Stop"));
     assert!(sim.play(&s.prj, &s.analysis, &plugins, "Start"));
@@ -142,7 +142,7 @@ fn the_states_of_the_devices_are_recorded_at_the_time_they_change() {
 fn probes_follow_voltages_and_currents_and_survive_a_scenario() {
     let (mut s, plugins) = relay();
     let steps = openecraft_core::simulation::scenario::parse("press -S2; wait 0.5; release -S2; wait 0.5").unwrap();
-    s.prj.legacy_mut().simulation.scenarios.push(Scenario { name: "Start".into(), steps, ..Default::default() });
+    s.prj.test_edit().simulation.scenarios.push(Scenario { name: "Start".into(), steps, ..Default::default() });
     let mut sim = Simulator::default();
     let coil = s.prj.pages[s.page].symbols.iter().find(|x| x.tag.ends_with("-K1")).unwrap().id;
     assert_eq!(sim.probe(&s.analysis, coil), None, "not running");

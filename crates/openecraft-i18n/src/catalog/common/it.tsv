@@ -8,6 +8,7 @@
 3D model	Modello 3D
 3D routing	Instradamento 3D
 3D view	Vista 3D
+A connection class needs a name	Una classe di collegamento deve avere un nome
 A luminaire is calculated from its luminous flux alone: give its part a light distribution	Un apparecchio di illuminazione è calcolato solo in base al suo flusso luminoso: assegnare una distribuzione luminosa al suo articolo
 A motion named {} already exists	Esiste già un movimento denominato {}
 A routing path needs {} points at least	Un percorso di instradamento richiede almeno {} punti
@@ -116,6 +117,8 @@ Configurator	Configuratore
 Connect	Connetti
 Connected to	Collegato a
 Connecting…	Connessione in corso…
+Connection class	Classe di collegamento
+Connection class {} already exists	La classe di collegamento {} esiste già
 Connection point	Punto di connessione
 Connection points	Punti di connessione
 Connections	Collegamenti
@@ -401,6 +404,7 @@ NO contact	Contatto NA
 Name	Nome
 Name (default: the name of the file)	Nome (predefinito: il nome del file)
 Name of the block	Nome del blocco
+Name of the copy	Nome della copia
 Name of the plot, e.g. the cadastral parcel	Nome del lotto, p. es. la particella catastale
 Name of the point, e.g. a survey point	Nome del punto, p. es. un caposaldo
 Name of the scheme	Nome dello schema
@@ -465,9 +469,11 @@ No title block named {}	Nessun cartiglio di nome {}
 No title block of the project named {}	Nessun cartiglio del progetto di nome {}
 No user defined property {}	Nessuna proprietà definita dall'utente {}
 No wire with id {}	Nessun conduttore con ID {}
+No workspace named {}	Nessuna area di lavoro di nome {}
 Nominal size	Diametro nominale
 None	Nessuno
 Not OK	Non OK
+Not a check scheme: {}	Non è uno schema di verifica: {}
 Not a language code: {}	Non è un codice lingua: {}
 Not a macro file: {}	Non è un file di macro: {}
 Not a settings file: {}	Non è un file di impostazioni: {}
@@ -614,7 +620,6 @@ Protective measure	Misura di protezione
 Pump	Pompa
 Push button, switch	Pulsante, interruttore
 Quantity	Quantità
-Quantity (default 1)	Quantità (predefinito 1)
 Quantity unit	Unità di quantità
 RCD	Differenziale
 RCD trip current (mA)	Corrente di intervento del differenziale (mA)
@@ -757,6 +762,7 @@ Start page	Pagina iniziale
 Started	Avviato
 State	Stato
 Status	Stato
+Step {} of the batch ({}) failed, the batch was taken back: {}	Il passo {} del lotto ({}) non è riuscito, il lotto è stato annullato: {}
 Stop	Arresto
 String	Stringa
 Strip	Morsettiera
@@ -778,6 +784,7 @@ T-junction	Pezzo a T
 Table of contents	Sommario
 Tables	Tabelle
 Tag	Sigla
+Target	Destinazione
 Task area	Area del compito visivo
 Technical data	Dati tecnici
 Temperature-rise verification (IEC 61439-1)	Verifica della sovratemperatura (IEC 61439-1)
@@ -831,6 +838,7 @@ To check	Da controllare
 Tools	Utensili
 Top	In alto
 Total	Totale
+Total weight	Peso totale
 Transformer	Trasformatore
 Tutorial	Tutorial
 Type	Tipo
@@ -891,7 +899,6 @@ Weather file (EPW)	File meteo (EPW)
 Weight	Peso
 Width	Larghezza
 Width and height must be greater than 0	Larghezza e altezza devono essere maggiori di 0
-Width in mm	Larghezza in mm
 Window	Finestra
 Wire	Conduttore
 Wire colour code {} is used {} times (wires, potentials, wire default)	Il codice colore del conduttore {} è usato {} volte (conduttori, potenziali, predefinito)

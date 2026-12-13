@@ -104,7 +104,7 @@ fn pause_step_reset_and_speed_act_on_the_running_simulation() {
 fn the_page_is_drawn_live_and_the_pane_lists_devices_and_scenarios() {
     let (mut app, ctx) = app();
     let steps = scenario::parse("press -S2; wait 0.2; release -S2; wait 0.5; expect -K1 on").expect("steps");
-    app.session.prj.legacy_mut().simulation.scenarios.push(openecraft_core::model::simulation::Scenario { name: "Start".into(), steps, ..Default::default() });
+    app.session.prj.test_edit().simulation.scenarios.push(openecraft_core::model::simulation::Scenario { name: "Start".into(), steps, ..Default::default() });
     app.run(&ctx, Cmd::SimulationRun);
     app.simulation_play("Start");
     assert!(on(&app, "-K1") && app.simulation.sim.paused);

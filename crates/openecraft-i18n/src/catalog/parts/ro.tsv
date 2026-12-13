@@ -14,6 +14,8 @@ A project names who changed it last.	Un proiect indică cine l-a modificat ultim
 A role is a set of rights. Grants give a user or a group a role on projects (* and ? as wildcards, * for all); a deny grant takes the rights of the role away, whatever other grants give.	Un rol este un set de drepturi. Atribuirile dau unui utilizator sau unui grup un rol pentru proiecte (* și ? ca metacaractere, * pentru toți); o atribuire de refuz retrage drepturile rolului, indiferent ce dau alte atribuiri.
 A role is a set of rights. Grants give a user or a group a role on the parts of a manufacturer (* and ? as wildcards, * for all); a deny grant takes the rights of the role away, whatever other grants give.	Un rol este un set de drepturi. Atribuirile dau unui utilizator sau unui grup un rol pentru articolele unui producător (* și ? ca metacaractere, * pentru toți); o atribuire de refuz retrage drepturile rolului, indiferent ce dau alte atribuiri.
 A user name must not be empty or contain blanks	Un nume de utilizator nu poate fi gol sau conține spații
+A workspace named {} exists already	Există deja un spațiu de lucru numit {}
+A workspace needs a name	Un spațiu de lucru are nevoie de un nume
 Accept any certificate (test installations only)	Acceptare orice certificat (doar instalări de test)
 Access rights	Drepturi de acces
 Access settings saved	Setările de acces au fost salvate
@@ -319,6 +321,7 @@ No users	Niciun utilizator
 Nobody works on a project	Nimeni nu lucrează la un proiect
 Non-return valves	Supape de reținere
 None (only grants)	Niciunul (doar atribuiri)
+Not a workspace file: {}	Nu este un fișier de spații de lucru: {}
 Not mounted	Nemontat
 Not saved	Nesalvat
 Nothing to save	Nimic de salvat
@@ -601,7 +604,9 @@ Transmitter	Traductor de măsurare
 Transporter	Vehicul de transport
 Undefined	Nedefinit
 Under the part (base)	Sub articol (bază)
+Unknown conflict rule: {} (refuse or rename)	Regulă de conflict necunoscută: {} (refuse sau rename)
 Unknown format	Format necunoscut
+Unknown workspace template: {} ({})	Șablon de spațiu de lucru necunoscut: {} ({})
 Uploading {} to Vault ({} %)…	Se încarcă {} în Vault ({} %)…
 Uploading {} to Vault…	Se încarcă {} în Vault…
 User account	Cont de utilizator

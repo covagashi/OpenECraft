@@ -19,6 +19,7 @@ openecraft-cli -p pump.oec place_symbol --page 1 --symbol coil --x 200 --y 160  
 openecraft-cli -p pump.oec place_part --page 1 --part GEN.LMP-GN-24 --x 240 --y 160   # -P1 with its part
 openecraft-cli -p pump.oec connect --page 1 --from -S1:14 --to -K1:A1
 openecraft-cli -p pump.oec check
+openecraft-cli -p pump.oec check --pages 1 --scheme strict.json   # one page, another check scheme
 openecraft-cli -p pump.oec export --format pdf --path pump.pdf
 openecraft-cli --server http://127.0.0.1:8090 --token <secret> parts_import --path parts.csv
 openecraft-cli --server http://127.0.0.1:8090 --token <secret> parts_import --path 6ED1052-1CC08-0BA3.edz
@@ -35,6 +36,30 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   identificadores ocultos es un paso para deshacer propio: `undo` justo después de `save_project` solo revierte esos identificadores. Un archivo comprimido
   indicado como `--project` no se modifica: guarde el proyecto como archivo de proyecto
   (`save_project --path <file>.oec`) o convierta el archivo comprimido (`convert_project`).
+- **Lotes:** `batch` ejecuta comandos de los plugins uno tras otro como un solo cambio, dados
+  como `--steps '[{"command": "set_page", "args": {"page": "1", "description": "Power"}}, …]'`: un solo paso de deshacer,
+  y lo que sigue a un cambio (las páginas de informe que siguen al proyecto, los archivos de una
+  carpeta de proyecto, en el editor el análisis y el dibujo) sigue una vez, tras el último comando.
+  Si un comando falla, se revierte todo el lote y el error indica el paso, contado desde 0.
+- **Ejecuciones sin supervisión:** `run_script` ejecuta los mismos pasos en varios proyectos
+  uno tras otro: `--files "a.oec;b.oecproj"` o `--folder <carpeta>` (con sus subcarpetas) los
+  elige, `--steps '[{"command": "set_project_info", "args": {"company": "ACME"}}, {"command": "check"}]'`
+  o `--script <archivo>.json` (una lista de pasos, o un objeto con `steps`) da los pasos. Un
+  paso puede ser cualquier comando o herramienta de esta lista, también `save_project` y
+  `export`; `{project}` en un valor es el nombre de archivo del proyecto sin su extensión
+  (`"path": "out/{project}.pdf"`). Cada proyecto se abre en una sesión propia, los pasos se
+  ejecutan en él y se vuelve a escribir; `--dry_run` no escribe ningún proyecto (tampoco una
+  carpeta de proyecto) y rechaza `save_project`. La respuesta tiene un resultado por proyecto
+  (`ok`, las respuestas de los pasos y, en caso de fallo, el error, su `code` y el `step`,
+  contado desde 0, `write` para la escritura del proyecto, o ninguno si el proyecto no se abrió)
+  y su registro, que `--output <carpeta>` también escribe como `<archivo de proyecto>.log`, bajo
+  su ruta en `--folder`. Tras un paso que falla el proyecto no se vuelve a escribir; lo que un
+  paso anterior escribió por sí mismo, como `save_project`, se queda. Una carpeta omite los
+  archivos comprimidos, las carpetas ocultas y los originales conservados de proyectos
+  actualizados (`.bak`). La ejecución se detiene en el primer proyecto que falla y lista los
+  demás como `skipped`, salvo con `--on_error continue`. Si un proyecto falló, la línea de
+  comandos termina con el código de salida 1 y escribe la respuesta, tras una línea que cuenta
+  los fallos, en stderr.
 - **Formatos de archivo anteriores:** un proyecto de un formato de archivo anterior se
   abre y se lee como cualquier otro, convertido en memoria; no se escribe nada. Solo se
   sobrescribe con consentimiento: `open_project --upgrade`, o `save_project --upgrade`,
@@ -102,6 +127,20 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   abierto, y `set_setting` los rechaza); otros del cuadro de ajustes
   seguirán. En el navegador solo cuentan el valor predeterminado del programa y
   el proyecto.
+- **Espacios de trabajo**: los espacios de trabajo guardados del editor van a un archivo
+  con *Ver › Espacios de trabajo › Exportar espacios de trabajo…* y vuelven en otro
+  equipo con *Importar espacios de trabajo…* (un nombre en uso recibe un número). La
+  línea de comandos trabaja sobre un archivo así sin proyecto: `list_workspaces --path
+  ws.json` los lista con su espacio de trabajo integrado y su descripción,
+  `workspace_save --path ws.json --name PLC --builtin panel --description "PLC work"`
+  guarda un espacio de trabajo con la disposición de uno integrado (también sobre uno
+  del archivo, cuya descripción se conserva), `copy_workspace`, `delete_workspace`,
+  `import_workspaces --workspaces other.json --conflict refuse|rename` y `export_workspaces
+  --output out.json --names "PLC, Review"` los copian, quitan, combinan y eligen, y
+  `workspace_open --path ws.json --name PLC` entrega uno al editor de este equipo, que lo
+  abre en su próximo inicio y lo conserva como espacio de trabajo guardado. En el
+  editor, `workspace_open` y `workspace_save` también son comandos de la línea de
+  comandos de la barra de estado.
 - **Números de elemento**: cada elemento de biblioteca suministrado tiene un número según
   el esquema de numeración de su tipo (disciplina, zona, categoría, grupo, puntos de conexión,
   definición, símbolo y variante en un símbolo, `1.10.20.10.2.0.1.A` para el contacto
@@ -444,6 +483,13 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   sus capas. `export --format dxf --options "reference=ground"` escribe la página en las
   coordenadas de ese dibujo
   ([dibujos de referencia](features/data-exchange.md#salida--intercambio-de-datos)).
+- **Bloques de informes por nivel de estructura**: `list_report_tree` muestra los
+  bloques de informes como árbol por función y ubicación con sus páginas, las páginas
+  fijas de otro proyecto marcadas `frozen`; `update_report_level --function A1` genera
+  de nuevo las páginas de los bloques de `=A1` y de los niveles inferiores (`=A1.P2`,
+  no `=A10`), `--location CAB1` acota el nivel, y los demás bloques y las páginas
+  fijas se quedan como están; `delete_report_level` elimina los bloques de un nivel con
+  las páginas que generaron. Cada uno es un paso de deshacer.
 
 El servidor MCP es el `openecraft-cli` de los paquetes: en Windows el componente del
 instalador *Línea de comandos y servidor MCP para agentes de IA* (tipo de instalación
@@ -487,7 +533,21 @@ abierto* inicia un punto de acceso MCP del editor en este equipo
 (`http://127.0.0.1:8767/mcp`, solo para solicitudes con su token; los ajustes muestran las
 líneas de abajo con la dirección y el token ya puestos). Los cambios del agente esperan
 en el panel *Asistente de IA* hasta que usted los permita, salvo que *Ejecutar los cambios
-de los agentes sin preguntar* esté activado; cada uno es un paso de deshacer.
+de los agentes sin preguntar* esté activado; cada uno es un paso de deshacer. El editor ofrece las
+herramientas del proyecto, aquí y a su *Asistente de IA* integrado, también `undo` y `redo` de los
+propios pasos del agente en el historial del editor (nunca por encima de un paso del usuario o de una
+edición aún abierta), `assign_part` (artículos
+del proyecto y del catálogo integrado), `table_get`, `project_info`, `set_project_info` y
+`add_title_block_image` y `batch`, un paso de deshacer del agente que espera hasta que se permitan los comandos que contiene; no lee ni escribe archivos para el agente. También dirige el editor:
+`open_page` abre una página por nombre, por equipo (la página de su función principal) o por
+posición, `set_selection` selecciona elementos o las funciones de un equipo en ella en lugar de la selección (nada: ninguno),
+`get_selection` y `show_items` dicen y muestran lo que mira el usuario, y `preview` dibuja la
+página como SVG con las opciones `black_white`, `centre_view` (alrededor de la selección),
+`invisible_objects` (capas que no se imprimen) y `cross_references` (`false` las omite); el
+servidor sobre un archivo de proyecto también ofrece `preview`, con `page`. Las herramientas que deja al
+servidor sobre un archivo de proyecto (`new_project`, `open_project`, `save_project`, las
+herramientas `parts_…` y `vault_…` y las que leen archivos) las nombran `find_tools` y
+`describe_tool` con el motivo: el proyecto se abre y se guarda en el editor.
 `mcp --attach` pasa los mensajes de un agente que inicia un programa (Claude Desktop) al
 editor; `OPENECRAFT_EDITOR_URL` y `OPENECRAFT_EDITOR_TOKEN` pueden sustituir sus opciones.
 
@@ -501,6 +561,42 @@ servidor; inícielo en un directorio de trabajo (y con un token del servidor de 
 que le parezca bien que use el agente.
 [Deje que un agente de IA dibuje su esquema](../launch/ai/README.md) contiene un ejemplo
 desarrollado con su transcripción, peticiones de ejemplo y la configuración de más clientes.
+
+## Códigos de error y archivo de registro
+
+Un comando que falla nombra el tipo de su error con un código, para scripts y agentes; el
+mensaje queda como estaba y sigue el idioma, el código no se traduce. La línea de comandos
+termina con el estado de salida del código (el mensaje en stderr como antes), el servidor
+MCP da el código en el contenido estructurado de la llamada de herramienta fallida
+(`"structuredContent": {"code": "not_found", "message": "…"}`, junto al texto), y un plugin
+lo nombra en su respuesta (`"code"`, véase [plugins](plugins.md#protocolo)).
+
+| Código | Estado de salida | Significado |
+| --- | --- | --- |
+| `failed` | 1 | cualquier otro error |
+| `locked` | 10 | páginas y objetos liberados, protegidos o generados, una página bloqueada por otro usuario |
+| `name_conflict` | 11 | el nombre ya está en uso |
+| `not_found` | 12 | ningún objeto, elemento, comando o herramienta con ese nombre o id, o un parámetro o valor de parámetro desconocido |
+| `refused` | 13 | no permitido: los derechos del usuario (un servidor respondió 401 o 403), un archivo fuera de la carpeta del servidor MCP, un cambio en el modo *Preguntar* del editor, una llamada que el usuario del editor no permitió |
+| `out_of_range` | 14 | un valor fuera de su rango |
+| `needs_upgrade` | 15 | el archivo o el plugin se escribió para una versión más reciente |
+| `cancelled` | 16 | detenido antes de terminar: un plugin que no respondió a tiempo, una petición que el usuario del editor detuvo |
+
+`OPENECRAFT_LOG` nombra un archivo de registro de la línea de comandos y del servidor MCP:
+recibe el nombre y el código de cada comando fallido y los pánicos (también los debug
+asserts fallidos), una línea cada uno con la hora (UTC), el nivel, el módulo y el mensaje.
+`OPENECRAFT_TRACE` añade las trazas de los módulos de OpenECraft que enumera, separados por
+comas (`tools`: cada llamada de herramienta con los nombres de sus parámetros y el mensaje
+de un fallo, `session`: los proyectos abiertos, `mcp`: los mensajes; `*` todos). Las
+trazas nombran los parámetros, no sus valores, pero el mensaje de un error puede repetir
+un valor rechazado; otros crates (como el cliente HTTP, que escribiría los tokens) nunca
+se trazan. Un archivo de registro de 10 MB se mueve a `<archivo>.old` (sustituyendo al
+anterior) y se empieza de nuevo.
+
+```bash
+OPENECRAFT_LOG=cli.log OPENECRAFT_TRACE=tools,session openecraft-cli -p pump.oec rename_device --tag -K9 --new_tag -K10
+echo $?   # 12: not_found
+```
 
 ## Plugins
 

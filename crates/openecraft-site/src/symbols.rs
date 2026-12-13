@@ -51,6 +51,7 @@ pub fn slug(category: Category) -> &'static str {
         Category::Gb => "gb-t-4728",
         Category::Gost => "gost-eskd",
         Category::Jis => "jis-c-0617",
+        Category::Ch => "ch-switzerland",
         Category::User => "user",
     }
 }
