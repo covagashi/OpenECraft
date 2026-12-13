@@ -18,6 +18,9 @@ use openecraft_i18n::tr_fmt;
 use std::collections::HashMap;
 use std::sync::Arc;
 
+mod shipped;
+pub use shipped::shipped;
+
 /// What every definition reads of the project: the pages, the rest and the information (`project.*`).
 const PROJECT: [Area; 3] = [Area::Pages, Area::Rest, Area::Info];
 
@@ -369,10 +372,18 @@ impl DerivedRows {
     }
 
     /// The rows of the tubing list from the hoses of the open netlist, in its order: `type`,
-    /// `size`, `medium`, `part`, `pieces`, `length`, `bends` and `fittings`.
+    /// `size`, `medium`, `part`, `pieces`, `length`, `bends` and `fittings`, and `length_text`
+    /// (the length as the tubing list shows it).
     pub fn tubing(prj: &Project, open: &Netlist) -> Self {
         let hoses = openecraft_core::fluid::hoses(prj, open);
-        let rows = openecraft_core::fluid::tubing(prj, &hoses).iter().map(|m| (crate::reports::tubing_cells(m).to_vec(), None)).collect();
+        let rows = openecraft_core::fluid::tubing(prj, &hoses)
+            .iter()
+            .map(|m| {
+                let mut values = crate::reports::tubing_cells(m).to_vec();
+                values.push(("length_text", text_value(&openecraft_core::fluid::length_text(m.length))));
+                (values, None)
+            })
+            .collect();
         DerivedRows { kind: DerivedKind::Tubing, rows }
     }
 

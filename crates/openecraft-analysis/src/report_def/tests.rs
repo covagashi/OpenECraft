@@ -250,7 +250,8 @@ fn each_part_of_a_device_is_a_row() {
     assert!(at_part.rows.iter().all(|r| r[0].is_empty()));
 }
 
-/// The potential list as a definition over the nets of the analysis.
+/// The potential list as a definition over the nets of the analysis (not shipped: a long
+/// `connection_points` value would exceed the formula's value limit).
 fn potential_list() -> ReportDef {
     ReportDef {
         name: "potential_list".into(),
@@ -271,6 +272,7 @@ fn potential_list() -> ReportDef {
 
 #[test]
 fn the_potential_list_runs_from_a_definition_equal_to_its_function() {
+    assert!(shipped(ReportKind::PotentialList).is_none(), "the potential list keeps its function");
     assert!(assert_same(&potential_list(), ReportKind::PotentialList) > 0, "some project has a potential");
 }
 
@@ -297,33 +299,16 @@ fn a_net_root_runs_alone_as_with_its_analysis_and_refuses_unknown_names() {
     assert!(!on_device.rows.is_empty() && on_device.rows.iter().all(|r| !r[0].is_empty()), "every row an error message");
 }
 
-/// The PLC assignment as a definition over the PLC channels of the analysis.
-fn plc_assignment() -> ReportDef {
-    ReportDef {
-        name: "plc_assignment".into(),
-        root: ReportRoot::PlcChannel,
-        columns: vec![
-            col("PLC card", "card", 1.0),
-            col("Address", "address", 1.0),
-            col("Type", "type", 0.8),
-            col("Function text", "function_text", 2.5),
-            col("Connected to", "connected", 3.0),
-            col("Location", "location", 0.8),
-        ],
-        ..ReportDef::default()
-    }
-}
-
 #[test]
 fn the_plc_assignment_runs_from_a_definition_equal_to_its_function() {
-    assert!(assert_same(&plc_assignment(), ReportKind::PlcAssignment) > 0, "some project has a PLC channel");
+    assert!(assert_same(&shipped(ReportKind::PlcAssignment).unwrap(), ReportKind::PlcAssignment) > 0, "some project has a PLC channel");
 }
 
 #[test]
 fn a_plc_root_runs_alone_as_with_its_analysis_and_refuses_unknown_names() {
     let prj = demo_project();
     let an = Analysis::build(&prj);
-    let def = ReportDef { columns: vec![col("Address", "plc.address", 1.0), col("Symbolic", "symbolic", 1.0)], ..plc_assignment() };
+    let def = ReportDef { columns: vec![col("Address", "plc.address", 1.0), col("Symbolic", "symbolic", 1.0)], ..shipped(ReportKind::PlcAssignment).unwrap() };
     let alone = run_alone(&prj, &def).unwrap();
     assert!(!alone.rows.is_empty(), "the demo has PLC channels");
     assert_eq!(alone.rows, run(&prj, &an, &def).unwrap().rows);
@@ -389,28 +374,25 @@ fn the_total_of_a_hose_definition_is_the_total_of_the_hose_list() {
     assert!(totals > 0, "some project has hoses with lengths");
 }
 
-/// The tubing list as a definition over its rows.
-fn tubing_list() -> ReportDef {
-    ReportDef {
-        name: "tubing_list".into(),
-        root: ReportRoot::Tubing,
-        columns: vec![
-            col("Type", "type", 0.6),
-            col("Nominal size", "size", 0.7),
-            col("Medium", "medium", 1.0),
-            col("Part", "part", 1.1),
-            col("Pieces", "pieces", 0.5),
-            col("Total length (m)", "default(format(length, \"0.00\"), \"–\")", 0.8),
-            col("Bends", "bends", 0.5),
-            col("Fittings", "fittings", 2.2),
-        ],
-        ..ReportDef::default()
-    }
+#[test]
+fn the_tubing_list_runs_from_a_definition_equal_to_its_function() {
+    assert!(assert_same(&shipped(ReportKind::TubingList).unwrap(), ReportKind::TubingList) > 0, "some project has tubing");
 }
 
 #[test]
-fn the_tubing_list_runs_from_a_definition_equal_to_its_function() {
-    assert!(assert_same(&tubing_list(), ReportKind::TubingList) > 0, "some project has tubing");
+fn a_tubing_length_on_a_rounding_tie_shows_as_its_function_shows_it() {
+    let mut prj = EXAMPLES.iter().map(|e| (e.build)()).find(|p| !openecraft_core::fluid::hoses(p, &Analysis::build(p).open).is_empty()).expect("an example with hoses");
+    prj.fluid.allowance = 0.0;
+    // 3/32 m, exact in binary: the twelve hoses of a row give 1.125 m.
+    for w in prj.pages.iter_mut().flat_map(|p| p.wires.iter_mut()) {
+        w.length = 0.093_75;
+    }
+    let an = Analysis::build(&prj);
+    let def = shipped(ReportKind::TubingList).unwrap();
+    let new = run(&prj, &an, &def).unwrap();
+    assert_eq!(new.rows, table(&prj, &an, ReportKind::TubingList).rows);
+    let rounded = run(&prj, &an, &ReportDef { columns: vec![col("Total length (m)", "default(format(length, \"0.00\"), \"–\")", 0.8)], ..def }).unwrap();
+    assert!(new.rows.iter().zip(&rounded.rows).any(|(a, b)| a[5] != b[0]), "some row is on a tie, which the format rounds the other way: {:?}", new.rows);
 }
 
 #[test]
@@ -439,34 +421,16 @@ fn a_hose_root_runs_alone_as_with_its_analysis_and_refuses_unknown_names() {
     assert!(!on_device.rows.is_empty() && on_device.rows.iter().all(|r| !r[0].is_empty()), "every row an error message");
 }
 
-/// The PCT loop list as a definition over the PCT loops of the analysis.
-fn pct_loop_list() -> ReportDef {
-    ReportDef {
-        name: "pct_loop_list".into(),
-        root: ReportRoot::PctLoop,
-        columns: vec![
-            col("PCT loop", "name", 0.6),
-            col("Description", "description", 1.6),
-            col("Functions", "functions", 0.9),
-            col("Measured variable", "variable", 0.9),
-            col("Range", "range", 0.9),
-            col("Devices", "devices", 1.3),
-            col("Status", "status", 0.9),
-        ],
-        ..ReportDef::default()
-    }
-}
-
 #[test]
 fn the_pct_loop_list_runs_from_a_definition_equal_to_its_function() {
-    assert!(assert_same(&pct_loop_list(), ReportKind::PctLoops) > 0, "some project has a PCT loop");
+    assert!(assert_same(&shipped(ReportKind::PctLoops).unwrap(), ReportKind::PctLoops) > 0, "some project has a PCT loop");
 }
 
 #[test]
 fn a_loop_root_runs_alone_as_with_its_analysis_and_refuses_unknown_names() {
     let prj = openecraft_core::sample::example("building_services").unwrap();
     let an = Analysis::build(&prj);
-    let def = ReportDef { columns: vec![col("Loop", "loop.name", 1.0), col("Status", "status", 1.0)], ..pct_loop_list() };
+    let def = ReportDef { columns: vec![col("Loop", "loop.name", 1.0), col("Status", "status", 1.0)], ..shipped(ReportKind::PctLoops).unwrap() };
     let alone = run_alone(&prj, &def).unwrap();
     assert!(!alone.rows.is_empty());
     assert_eq!(alone.rows, run(&prj, &an, &def).unwrap().rows);
