@@ -89,6 +89,17 @@ fn kicad_symbols_are_added_and_replaced() {
 }
 
 #[test]
+fn kicad_symbols_name_their_scale_and_the_line_styles_they_do_not_keep() {
+    let mut s = new_session();
+    let r = run(&mut s, "import_kicad_symbols", json!({ "symbols": SYMBOLS })).unwrap();
+    assert_eq!((r["scale"].as_f64(), r["problems"].as_array().map(Vec::len)), (Some(3.1496), Some(0)), "{r}");
+    let dotted = SYMBOLS.replace("(type default)", "(type dash_dot_dot)");
+    let r = run(&mut s, "import_kicad_symbols", json!({ "symbols": dotted })).unwrap();
+    let problems = r["problems"][0]["problems"].to_string();
+    assert!(problems.contains("dash_dot_dot"), "{r}");
+}
+
+#[test]
 fn an_integration_profile_is_a_typed_step_that_undoes() {
     use crate::builtin::step_testing::{setup, step};
     let (p, prj) = setup();

@@ -199,7 +199,7 @@ fn a_project_from_a_template_takes_the_creator_and_date_chosen_and_the_template_
 fn a_name_and_creator_left_as_they_are_come_from_the_template() {
     let ctx = egui::Context::default();
     let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
-    app.session.prj.legacy_mut().info.creator = "J. Doe".into();
+    app.session.prj.test_edit().info.creator = "J. Doe".into();
     // The name the template computes from its parameters.
     app.ask_start(templates::builtin("Motor starter direct on line").unwrap());
     let mut s = app.templates_ui.start.take().unwrap();
@@ -231,7 +231,7 @@ fn a_name_and_creator_left_as_they_are_come_from_the_template() {
 fn a_template_counts_as_used_only_once_its_project_is_started() {
     let ctx = egui::Context::default();
     let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
-    app.session.prj.legacy_mut().info.company = "Changed".into();
+    app.session.prj.test_edit().info.company = "Changed".into();
     app.session.commit(true);
     app.ask_start(templates::builtin("Machine").unwrap());
     let s = app.templates_ui.start.take().unwrap();
@@ -251,7 +251,7 @@ fn a_template_counts_as_used_only_once_its_project_is_started() {
 fn a_template_without_creator_offers_the_user_and_not_the_creator_of_the_open_project() {
     let ctx = egui::Context::default();
     let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
-    app.session.prj.legacy_mut().info.creator = "M. Weber".into();
+    app.session.prj.test_edit().info.creator = "M. Weber".into();
     app.remote.user = "ns".into();
     let mut t = templates::builtin("Machine").unwrap();
     t.info.creator.clear();
@@ -282,7 +282,7 @@ fn a_template_file_is_started_through_the_same_questions() {
 fn a_template_file_asks_about_unsaved_changes_once() {
     let ctx = egui::Context::default();
     let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
-    app.session.prj.legacy_mut().info.company = "Changed".into();
+    app.session.prj.test_edit().info.company = "Changed".into();
     app.session.commit(true);
     // The file dialog opens without a question ...
     assert!(!app.replaces(crate::commands::Cmd::NewFromTemplateFile));

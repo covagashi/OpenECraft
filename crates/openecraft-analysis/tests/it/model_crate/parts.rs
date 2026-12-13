@@ -289,3 +289,14 @@ fn fuse_switches_and_fuse_disconnectors_are_fuses() {
         assert_eq!(kind_of_symbol(key), Some(FnKind::Fuse3), "{key}");
     }
 }
+
+#[test]
+fn a_part_imported_again_keeps_or_takes_the_light_distribution() {
+    let light = |flux: f32| -> Option<Shared<Photometry>> { Some(Photometry::diffuse(flux).into()) };
+    let mut prj = Project::default();
+    prj.parts.push(Part { number: "LAMP.1".into(), photometry: light(1000.0), ..Default::default() });
+    assert!(refresh_in_project(&mut prj, &Part { number: "LAMP.1".into(), description: "Lamp".into(), ..Default::default() }));
+    assert_eq!(prj.parts[0].photometry, light(1000.0), "a missing light distribution leaves the old one");
+    assert!(refresh_in_project(&mut prj, &Part { number: "LAMP.1".into(), photometry: light(2000.0), ..Default::default() }));
+    assert_eq!(prj.parts[0].photometry, light(2000.0));
+}

@@ -37,15 +37,15 @@ pub(super) fn text(s: &str) -> String {
     out
 }
 
-struct Ifc {
-    out: String,
-    next: usize,
+pub(super) struct Ifc {
+    pub(super) out: String,
+    pub(super) next: usize,
     /// Seed of the GlobalIds, so that the same project gives the same ids.
-    seed: u64,
+    pub(super) seed: u64,
 }
 
 impl Ifc {
-    fn add(&mut self, entity: &str) -> usize {
+    pub(super) fn add(&mut self, entity: &str) -> usize {
         let id = self.next;
         self.next += 1;
         let _ = writeln!(self.out, "#{id}={entity};");
@@ -53,7 +53,7 @@ impl Ifc {
     }
 
     /// GlobalId of the entity that is added next.
-    fn guid(&self) -> String {
+    pub(super) fn guid(&self) -> String {
         // splitmix64 of seed and entity number, twice for 128 bits.
         let mix = |mut z: u64| {
             z = (z ^ (z >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);

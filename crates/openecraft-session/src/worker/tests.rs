@@ -94,3 +94,26 @@ fn a_language_whose_texts_the_worker_has_is_checked_there_and_one_it_lacks_is_no
     // A page built without them that failed to fetch one answers so; the editor checks that state.
     assert!(!refused(&format!("{NO_TEXTS}ja")), "the next change goes to the worker again");
 }
+
+/// A plugin with one command named `name`.
+struct Named(&'static str);
+
+impl openecraft_api::Plugin for Named {
+    fn info(&self) -> openecraft_api::Info {
+        openecraft_api::Info { id: format!("p_{}", self.0), name: openecraft_api::Text::Borrowed("P"), version: "1".into(), description: openecraft_api::Text::Borrowed("") }
+    }
+
+    fn register(&self, reg: &mut openecraft_api::Registry) -> Result<(), String> {
+        reg.command(self.0, "Does nothing", Vec::new(), |_, _| Ok(serde_json::Value::Null));
+        Ok(())
+    }
+}
+
+#[test]
+fn the_tools_of_the_assistant_keep_their_names_from_plugins() {
+    let mut p = plugins(None);
+    for name in ["undo", "project_info", "assign_part", "table_get", "check"] {
+        assert!(p.add(&Named(name), openecraft_api::Origin::BuiltIn).is_err(), "{name} is a tool of the editor's assistant");
+    }
+    assert!(p.add(&Named("my_command"), openecraft_api::Origin::BuiltIn).is_ok());
+}

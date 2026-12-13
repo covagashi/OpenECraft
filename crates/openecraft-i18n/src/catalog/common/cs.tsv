@@ -4,9 +4,12 @@
 (no structure)	(bez struktury)
 (optional)	(volitelné)
 --json needs a JSON object	--json vyžaduje objekt JSON
+3D	3D
 3D model	3D model
 3D routing	3D vedení
 3D view	3D pohled
+A connection class needs a name	Třída spojení potřebuje název
+A luminaire is calculated from its luminous flux alone: give its part a light distribution	Svítidlo se počítá pouze z jeho světelného toku: zadejte jeho artiklu rozložení svítivosti
 A motion named {} already exists	Pohyb s názvem {} již existuje
 A routing path needs {} points at least	Trasa vedení potřebuje alespoň {} bodů
 A scenario named {} already exists	Scénář s názvem {} již existuje
@@ -31,6 +34,7 @@ Angle	Úhel
 Apply	Použít
 Approve	Schválit
 Approvers	Schvalovatelé
+Archive	Archiv
 Area	Oblast
 As with every website, the server that delivers this page receives the IP address of your device in order to answer.	Jako u každého webu obdrží server, který tuto stránku doručuje, IP adresu vašeho zařízení, aby mohl odpovědět.
 Aspect	Aspekt
@@ -38,6 +42,7 @@ At rest	V klidu
 Automatic	Automaticky
 Automation	Automatizace
 Aux	Pomocné
+Average illuminance	Průměrná osvětlenost
 Barrier	Kryt
 Below	Pod
 Bill of materials	Kusovník
@@ -62,6 +67,8 @@ Cable overview	Přehled kabelů
 Cable tag	Označení kabelu
 Cable tag, e.g. -W20	Označení kabelu, např. -W20
 Cables	Kabely
+Calculate	Vypočítat
+Calculating …	Počítá se …
 Cancel	Zrušit
 Cannot read {}: {}	Nelze číst {}: {}
 Cannot start {}: {}	Nelze spustit {}: {}
@@ -110,6 +117,8 @@ Configurator	Konfigurátor
 Connect	Připojit
 Connected to	Připojeno k
 Connecting…	Připojování…
+Connection class	Třída spojení
+Connection class {} already exists	Třída spojení {} již existuje
 Connection point	Přípojný bod
 Connection points	Přípojné body
 Connections	Spojení
@@ -149,6 +158,7 @@ Data portal	Datový portál
 Data type	Datový typ
 Datasheet	Katalogový list
 Date	Datum
+Daylight factor	Činitel denní osvětlenosti
 Default value	Výchozí hodnota
 Degree of protection	Stupeň krytí
 Delete	Odstranit
@@ -206,6 +216,7 @@ Enterprise integration	Podniková integrace
 Equipotential bonding	Ochranné pospojování
 Error	Chyba
 Errors	Chyby
+Escape route	Úniková cesta
 Export as CSV…	Exportovat jako CSV…
 Export as JSON…	Exportovat jako JSON…
 Export failed: {}	Export se nezdařil: {}
@@ -250,6 +261,7 @@ General	Obecné
 Generator junction box (device) the strings run to, from there a DC main cable to each inverter; empty: none	Generátorová přípojková skříň (zařízení), ke které vedou stringy, odtud hlavní kabel DC ke každému střídači; prázdné: žádná
 Gives up a subproject: its pages are unlocked again	Zruší podprojekt: jeho stránky se opět odemknou
 Gland plate	Přírubová deska
+Glare rating	Hodnocení oslnění
 Graphics	Grafika
 Group	Skupina
 Group the pages by structure	Seskupit stránky podle struktury
@@ -269,6 +281,8 @@ How faint it is drawn, per cent towards the paper (0: in its own colours)	Jak sv
 IT system	Soustava IT
 Identifier	Identifikátor
 Identifying letter	Kódové písmeno
+Illuminance of the ceiling	Osvětlenost stropu
+Illuminance of the walls	Osvětlenost stěn
 Image	Obrázek
 Import	Import
 Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA Portal): stations, modules, addresses, subnets, port connections and tag comments	Importuje hardwarovou konfiguraci PLC z AutomationML (např. exportovanou z TIA Portal): stanice, moduly, adresy, podsítě, spojení portů a komentáře proměnných
@@ -306,6 +320,8 @@ Key of the setting, e.g. project.warn_moved or warn_moved	Klíč nastavení, nap
 Kind	Druh
 Language	Jazyk
 Languages	Jazyky
+Largest glare rating (UGR) allowed, 10 to 40; 0: that of the use	Největší povolené hodnocení oslnění (UGR), 10 až 40; 0: hodnota využití
+Largest illuminance	Největší osvětlenost
 Last change	Poslední změna
 Last changed	Poslední změna
 Last changed by	Naposledy změnil
@@ -324,7 +340,10 @@ Level	Hladina
 Library items	Položky knihovny
 Lifecycle	Životní cyklus
 Light	Světlý
+Light distribution	Rozložení svítivosti
+Lighting	Osvětlení
 Limit (%)	Mezní hodnota (%)
+Limit of the glare rating	Mezní hodnota hodnocení oslnění
 Limits	Mezní hodnoty
 Line	Čára
 Linear motor	Lineární motor
@@ -342,6 +361,9 @@ Locked	Uzamčená
 Locked by {}	Uzamčeno uživatelem {}
 Logo	Logo
 Loop impedance Zs (Ω)	Impedance smyčky Zs (Ω)
+Luminaires	Svítidla
+Luminaires without a light distribution and without a luminous flux stay dark: {}	Svítidla bez rozložení svítivosti a bez světelného toku zůstávají tmavá: {}
+Luminous flux	Světelný tok
 MTTFd (years)	MTTFd (roky)
 Machine	Stroj
 Macro name	Název makra
@@ -350,6 +372,7 @@ Main	Hlavní
 Main earthing busbar (device) it is connected to; empty: none	Hlavní uzemňovací přípojnice (zařízení), ke které je připojen; prázdné: žádná
 Main earthing terminal	Hlavní uzemňovací svorka
 Main equipotential bonding (Ω)	Hlavní ochranné pospojování (Ω)
+Maintenance factor	Udržovací činitel
 Manufacturer	Výrobce
 Manufacturers	Výrobci
 Manufacturing	Výroba
@@ -357,6 +380,7 @@ Marking	Značení
 Match case	Rozlišovat malá a velká písmena
 Material	Materiál
 Measured at the origin	Měřeno v předávacím místě
+Median {} %	Medián {} %
 Medium	Médium
 Metal carriers meeting at a node are connected	Kovové nosné konstrukce, které se setkávají v uzlu, jsou propojeny
 Minimum digits of the counter (leading zeros)	Minimální počet číslic čítače (úvodní nuly)
@@ -381,6 +405,7 @@ NO contact	Spínací kontakt
 Name	Název
 Name (default: the name of the file)	Název (výchozí: název souboru)
 Name of the block	Název bloku
+Name of the copy	Název kopie
 Name of the plot, e.g. the cadastral parcel	Název pozemku, např. katastrální parcela
 Name of the point, e.g. a survey point	Název bodu, např. geodetický bod
 Name of the scheme	Název schématu
@@ -401,12 +426,16 @@ No circuits found	Nenalezeny žádné obvody
 No connection point {}	Žádný připojovací bod {}
 No device {}	Přístroj {} neexistuje
 No enclosure {}	Žádná skříň {}
+No escape route {}	Žádná úniková cesta {}
 No fixing {}	Žádné upevnění {}
+No furniture {}	Žádný nábytek {}
 No item with id {}	Žádný prvek s ID {}
+No item {}	Žádný prvek {}
 No items to save in {}	Žádné prvky k uložení v {}
 No labeling scheme named {}	Žádné schéma popisování s názvem {}
 No machine {}	Žádný stroj {}
 No macro named {}	Žádné makro s názvem {}
+No observer {}	Žádný pozorovatel {}
 No page named {}	Žádná stránka s názvem {}
 No page with id {}	Žádná stránka s ID {}
 No page {}	Žádná stránka {}
@@ -420,6 +449,7 @@ No protection {}	Žádná ochrana {}
 No protective measure of its own	Žádné vlastní ochranné opatření
 No report block named {}	Žádný blok výkazů s názvem {}
 No report block {}	Žádný blok výkazů {}
+No room named {}	Žádná místnost s názvem {}
 No routed wire {} – {}	Žádný vedený vodič {} – {}
 No rule {}	Žádné pravidlo {}
 No scenario named {}	Žádný scénář s názvem {}
@@ -433,15 +463,18 @@ No such page	Taková stránka neexistuje
 No such roof	Taková střecha neexistuje
 No such section	Takový oddíl neexistuje
 No symbol with id {}	Žádný symbol s ID {}
+No task area {}	Žádná oblast zrakového úkolu {}
 No terminal strip {}	Žádná svorkovnice {}
 No terminal {} on strip {}	Žádná svorka {} na svorkovnici {}
 No title block named {}	Žádné rohové razítko s názvem {}
 No title block of the project named {}	Žádné rohové razítko projektu s názvem {}
 No user defined property {}	Žádná uživatelsky definovaná vlastnost {}
 No wire with id {}	Žádný vodič s ID {}
+No workspace named {}	Žádný pracovní prostor s názvem {}
 Nominal size	Jmenovitá světlost
 None	Žádné
 Not OK	Nevyhovuje
+Not a check scheme: {}	Není schéma kontroly: {}
 Not a language code: {}	Nejde o kód jazyka: {}
 Not a macro file: {}	Nejde o soubor maker: {}
 Not a settings file: {}	Není soubor nastavení: {}
@@ -451,6 +484,7 @@ Not a valid rule set file: {}	Neplatný soubor sady pravidel: {}
 Not applicable	Nehodí se
 Not in the schematic	Není ve schématu
 Not passed	Nevyhovuje
+Not rated	Nehodnoceno
 Not signed	Nepodepsáno
 Not tested	Nezkoušeno
 Note	Poznámka
@@ -505,6 +539,7 @@ Page {} of {}	Stránka {} z {}
 Page {}: {}	Stránka {}: {}
 Pages	Stránky
 Pages: names and ranges, e.g. 1-3, 5 (default: all pages)	Stránky: názvy a rozsahy, např. 1-3, 5 (výchozí: všechny stránky)
+Pairs of connection points the current passes through, e.g. 1:2 3:4 5:6 N:N' (a direct energy meter); empty: none	Páry přípojných bodů, kterými prochází proud, např. 1:2 3:4 5:6 N:N' (elektroměr s přímým měřením); prázdné: žádné
 Panel layout	Rozvržení rozváděče
 Parameter {} has the wrong type	Parametr {} má nesprávný typ
 Part	Artikl
@@ -512,6 +547,7 @@ Part data	Data artiklu
 Part data is maintained in the parts management	Data artiklů se spravují ve správě artiklů
 Part number	Číslo artiklu
 Part number already exists	Číslo artiklu již existuje
+Part number of the luminaire	Číslo artiklu svítidla
 Part picture	Obrázek artiklu
 Part {}	Artikl {}
 Partition	Přepážka
@@ -585,7 +621,6 @@ Protective measure	Ochranné opatření
 Pump	Čerpadlo
 Push button, switch	Tlačítko, spínač
 Quantity	Množství
-Quantity (default 1)	Množství (výchozí 1)
 Quantity unit	Jednotka množství
 RCD	Proudový chránič
 RCD trip current (mA)	Vybavovací proud chrániče (mA)
@@ -607,6 +642,9 @@ Rectangular	Obdélníkový
 Redo	Znovu
 Reference drawings	Referenční výkresy
 References (J1) or reference prefixes (J) of the components whose pins become connection points, separated by commas (default: the connectors)	Reference (J1) nebo předpony referencí (J) součástek, jejichž piny se stanou připojovacími body, oddělené čárkami (výchozí: konektory)
+Reflectance of the ceiling	Činitel odrazu stropu
+Reflectance of the floor	Činitel odrazu podlahy
+Reflectance of the walls	Činitel odrazu stěn
 Refresh	Obnovit
 Register entry	Zápis v rejstříku
 Reject	Zamítnout
@@ -632,6 +670,8 @@ Report: {}	Výkaz: {}
 Reports	Výkazy
 Represented by	Zastoupen
 Required	Požadováno
+Required illuminance	Požadovaná osvětlenost
+Required uniformity	Požadovaná rovnoměrnost
 Reserve	Rezerva
 Resistor	Rezistor
 Resolution	Rozlišení
@@ -645,6 +685,8 @@ Right	Vpravo
 Right side	Pravá strana
 Role	Role
 Roof	Střecha
+Room	Místnost
+Room (location, e.g. +ROOM1); without: every room	Místnost (umístění, např. +ROOM1); bez zadání: každá místnost
 Rooms	Místnosti
 Rotation	Otočení
 Round	Kruhový
@@ -707,10 +749,12 @@ Single-line diagram	Jednopólové schéma
 Site	Pozemek
 Site plan	Situační plán
 Size	Velikost
+Smallest illuminance	Nejmenší osvětlenost
 Socket side	Strana zdířek
 Solenoid not linked	Cívka není propojena
 Sort by	Seřadit podle
 Source	Zdroj
+Stairs	Schodiště
 Stand-offs	Distanční sloupky
 Standard	Norma
 Standards	Normy
@@ -719,6 +763,7 @@ Start page	Úvodní stránka
 Started	Zahájeno
 State	Stav
 Status	Stav
+Step {} of the batch ({}) failed, the batch was taken back: {}	Krok {} dávky ({}) selhal, dávka byla vrácena zpět: {}
 Stop	Stop
 String	String
 Strip	Svorkovnice
@@ -740,6 +785,8 @@ T-junction	T-kus
 Table of contents	Obsah
 Tables	Tabulky
 Tag	Označení
+Target	Cíl
+Task area	Oblast zrakového úkolu
 Technical data	Technické údaje
 Temperature-rise verification (IEC 61439-1)	Ověření oteplení (IEC 61439-1)
 Terminal	Svorka
@@ -757,18 +804,27 @@ Text	Text
 Text to find	Hledaný text
 Texts	Texty
 The PLC plugin is switched off	Plugin PLC je vypnutý
+The change could not be made an undo step and was not made	Změna se nemohla stát krokem zpět a nebyla provedena
 The doors shown closed (otherwise they are left out and the inside shows)	Dveře zobrazené zavřené (jinak jsou vynechány a je vidět vnitřek)
 The freestanding PV array {} stands outside the plot boundary	Pozemní FV pole {} stojí mimo hranice pozemku
+The glare is rated at assumed seats: on a grid, seated, looking along both axes of the room	Oslnění se hodnotí na předpokládaných místech k sezení: v mřížce, vsedě, s pohledem podél obou os místnosti
+The glare rating UGR {} is above its limit of {}	Hodnocení oslnění UGR {} je nad svou mezní hodnotou {}
 The identifier must not be empty	Identifikátor nesmí být prázdný
 The long side of the modules along the rows	Delší strana modulů podél řad
 The macro needs a name	Makro potřebuje název
+The month is 1 to 12 and the day one of that month	Měsíc je 1 až 12 a den jeden z tohoto měsíce
 The overall width and height dimensioned (the depth in a top view; not in an isometric view)	Celková šířka a výška okótovány (hloubka v pohledu shora; ne v izometrickém pohledu)
 The plugin Project management is switched off	Zásuvný modul Správa projektů je vypnutý
 The plugin Sheets is switched off	Zásuvný modul Listy je vypnutý
+The plugin of the lighting calculation is switched off	Plugin výpočtu osvětlení je vypnutý
 The project changed: the simulation starts at rest again	Projekt se změnil: simulace začíná znovu v klidu
 The project has no circuits fed from the mains	Projekt nemá žádné obvody napájené ze sítě
 The project name is empty	Název projektu je prázdný
 The reference drawing {} has no linked file	Referenční výkres {} nemá propojený soubor
+The reference point of the plot has no latitude and longitude: the sun cannot be placed	Vztažný bod pozemku nemá zeměpisnou šířku a délku: slunce nelze umístit
+The required values are not reached	Požadované hodnoty nejsou dosaženy
+The required values are reached	Požadované hodnoty jsou dosaženy
+The scheme names columns the report does not have: {}	Schéma uvádí sloupce, které výkaz nemá: {}
 The scheme needs a name	Schéma potřebuje název
 The sign-in was cancelled	Přihlášení bylo zrušeno
 The template has no parameter {}	Šablona nemá parametr {}
@@ -783,13 +839,17 @@ To check	Zkontrolovat
 Tools	Nástroje
 Top	Nahoře
 Total	Celkem
+Total weight	Celková hmotnost
 Transformer	Transformátor
 Tutorial	Výukový kurz
 Type	Typ
 Type number	Typové číslo
+UGR	UGR
+UGR {}	UGR {}
 Underline	Podtržené
 Undo	Zpět
 Unexpected argument: {}	Neočekávaný argument: {}
+Uniformity	Rovnoměrnost
 Unit	Jednotka
 Unknown column: {}	Neznámý sloupec: {}
 Unknown command: {}	Neznámý příkaz: {}
@@ -802,6 +862,7 @@ Unknown format: {}	Neznámý formát: {}
 Unknown function definition: {}	Neznámá definice funkce: {}
 Unknown kind of library item: {} (kinds: {})	Neznámý druh položky knihovny: {} (druhy: {})
 Unknown language: {}	Neznámý jazyk: {}
+Unknown macro box	Neznámý rámeček makra
 Unknown node: {}	Neznámý uzel: {}
 Unknown option {}	Neznámá volba {}
 Unknown parameter: {}	Neznámý parametr: {}
@@ -817,6 +878,7 @@ Unknown symbol {}	Neznámý symbol {}
 Unknown symbol: {}	Neznámý symbol: {}
 Update	Aktualizovat
 Uploading {}…	Nahrávání {}…
+Use	Využití
 User	Uživatel
 User name	Uživatelské jméno
 Users	Uživatelé
@@ -832,20 +894,24 @@ Voltage (V)	Napětí (V)
 Voltage drop	Úbytek napětí
 Voltage drop (%)	Úbytek napětí (%)
 Wall	Stěna
+Wall zone	Okrajová zóna
 Warning	Upozornění
 Warnings	Upozornění
+Weather file (EPW)	Soubor počasí (EPW)
 Weight	Hmotnost
 Width	Šířka
 Width and height must be greater than 0	Šířka a výška musí být větší než 0
-Width in mm	Šířka v mm
 Window	Okno
 Wire	Vodič
+Wire colour code {} is used {} times (wires, potentials, wire default)	Kód barvy vodiče {} je použit {}krát (vodiče, potenciály, výchozí)
 Wire colours	Barvy vodičů
 Wire number	Číslo vodiče
 Wire numbering	Číslování vodičů
 Wired	Zapojeno
 Wires	Vodiče
 Wiring	Zapojování
+Work that is dangerous in the dark is done there: the area keeps a tenth of its illuminance, at least 15 lx, in emergency operation	Provádí se tam práce, která je ve tmě nebezpečná: oblast v nouzovém provozu udrží desetinu své osvětlenosti, nejméně 15 lx
+Working plane	Pracovní rovina
 X position in mm (window macros)	Poloha X v mm (makra oken)
 Y position in mm, downwards (window macros)	Poloha Y v mm, směrem dolů (makra oken)
 Yes	Ano
@@ -875,6 +941,7 @@ the disk is full	disk je plný
 the file exists already	soubor již existuje
 this is a folder	toto je složka
 yes	ano
+{} %	{} %
 {} ({})	{} ({})
 {} already has a mounting plane {}	{} už má montážní rovinu {}
 {} cannot be operated by hand	{} nelze ovládat ručně
@@ -885,12 +952,16 @@ yes	ano
 {} is missing at this revision	{} v této revizi chybí
 {} is not a PNG or JPEG image	{} není obrázek PNG ani JPEG
 {} is not defined	{} není definováno
+{} lx	{} lx
+{} lx, uniformity {}	{} lx, rovnoměrnost {}
 {} mm	{} mm
 {} must not be negative	{} nesmí být záporné
 {} parts	Artikly: {}
 {} symbols	Symboly: {}
 {} users	Uživatelé: {}
 {} wires	Vodiče: {}
+{} × {} × {} mm	{} × {} × {} mm
 {}, together with the wire to {}	{}, společně s vodičem do {}
+{}: {}	{}: {}
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {} nestojí na podlaze, zvolte artikl stojící na podlaze
 ➕ Add accessory	➕ Přidat příslušenství

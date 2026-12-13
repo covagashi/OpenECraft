@@ -11,7 +11,7 @@ use crate::bundled::{self, Bundle};
 use openecraft_parts::accessory::{accessories_of, mains_of};
 use openecraft_parts::api::{Accessories, ExportInfo, HistoryRetention, Installed, PartQuery};
 use openecraft_parts::portal::{brief, content, Attachment, AttachmentKind, Has, Catalog, ChangeKind, HistoryEntry, SearchResult};
-use openecraft_parts::{default_catalog, ConnectionPoint, Mesh3d, Model2d, Part, Shared};
+use openecraft_parts::{default_catalog, ConnectionPoint, Mesh3d, Model2d, Part, Photometry, Shared};
 use std::collections::{HashMap, HashSet};
 use std::io;
 use std::path::Path;
@@ -1045,6 +1045,8 @@ pub(crate) struct ModelsRef<'a> {
     eplan_variants: &'a [Shared<serde_json::Value>],
     model_2d: &'a Option<Shared<Model2d>>,
     model_3d: &'a Option<Shared<Mesh3d>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    photometry: &'a Option<Shared<Photometry>>,
 }
 
 #[derive(Default, serde::Deserialize)]
@@ -1054,12 +1056,13 @@ struct Models {
     eplan_variants: Vec<Shared<serde_json::Value>>,
     model_2d: Option<Shared<Model2d>>,
     model_3d: Option<Shared<Mesh3d>>,
+    photometry: Option<Shared<Photometry>>,
 }
 
 /// Part data without the models, and the models (stored apart, so lists stay small).
 pub(crate) fn split_models(part: &Part) -> (Part, Option<ModelsRef<'_>>) {
-    let models = (part.model_2d.is_some() || part.model_3d.is_some() || !part.connection_points.is_empty() || !part.eplan_variants.is_empty()).then(|| {
-        ModelsRef { connection_points: &part.connection_points, eplan_variants: &part.eplan_variants, model_2d: &part.model_2d, model_3d: &part.model_3d }
+    let models = (part.model_2d.is_some() || part.model_3d.is_some() || part.photometry.is_some() || !part.connection_points.is_empty() || !part.eplan_variants.is_empty()).then(|| {
+        ModelsRef { connection_points: &part.connection_points, eplan_variants: &part.eplan_variants, model_2d: &part.model_2d, model_3d: &part.model_3d, photometry: &part.photometry }
     });
     (brief(part), models)
 }
@@ -1068,10 +1071,11 @@ pub(crate) fn join_models(mut part: Part, models: Option<&str>) -> Part {
     let Some(models) = models else { return part };
     // At once; a model this version cannot read is left out alone.
     if let Ok(m) = serde_json::from_str::<Models>(models) {
-        (part.connection_points, part.eplan_variants, part.model_2d, part.model_3d) = (m.connection_points, m.eplan_variants, m.model_2d, m.model_3d);
+        (part.connection_points, part.eplan_variants, part.model_2d, part.model_3d, part.photometry) = (m.connection_points, m.eplan_variants, m.model_2d, m.model_3d, m.photometry);
     } else if let Ok(m) = serde_json::from_str::<serde_json::Value>(models) {
         part.model_2d = serde_json::from_value(m["model_2d"].clone()).unwrap_or(None);
         part.model_3d = serde_json::from_value(m["model_3d"].clone()).unwrap_or(None);
+        part.photometry = serde_json::from_value(m["photometry"].clone()).unwrap_or(None);
         part.connection_points = serde_json::from_value(m["connection_points"].clone()).unwrap_or_default();
         part.eplan_variants = serde_json::from_value(m["eplan_variants"].clone()).unwrap_or_default();
     }

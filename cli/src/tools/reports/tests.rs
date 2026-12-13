@@ -59,3 +59,67 @@ fn the_report_tools_are_named_steps() {
     let r = one_step(&mut s, "generate_report_blocks", json!({ "name": "Cables" }), "generate_report_blocks");
     assert_eq!(r["pages"], 2);
 }
+
+/// The section of a report block: its pages are generated there, not in the last section
+/// that has pages (#831).
+#[test]
+fn a_report_block_generates_its_pages_in_its_section() {
+    let mut s = session();
+    run(&mut s, "new_project", json!({ "demo": true })).unwrap();
+    run(&mut s, "add_section", json!({ "number": "E" })).unwrap();
+    run(&mut s, "set_page", json!({ "page": "1", "section": "E" })).unwrap();
+    run(&mut s, "add_section", json!({ "number": "R" })).unwrap();
+    assert!(run(&mut s, "set_report_block", json!({ "name": "Parts", "kind": "bill_of_materials", "section": "Q" })).is_err(), "no section Q");
+    let b = run(&mut s, "set_report_block", json!({ "name": "Parts", "kind": "bill_of_materials", "per_group": false, "section": "R" })).unwrap();
+    assert_eq!(b["section"], "R");
+    run(&mut s, "generate_report_blocks", json!({ "name": "Parts" })).unwrap();
+    let blocks = run(&mut s, "list_report_blocks", json!({})).unwrap();
+    let pages = blocks[0]["pages"].as_array().unwrap();
+    assert!(!pages.is_empty() && pages.iter().all(|p| p.as_str().unwrap().starts_with("R.")), "{pages:?}");
+    // Empty: the section of the first page again.
+    let b = run(&mut s, "set_report_block", json!({ "name": "Parts", "section": "" })).unwrap();
+    assert_eq!(b["section"], "");
+}
+
+#[test]
+fn a_bom_scheme_shows_part_data_and_warns_of_unknown_columns() {
+    let mut s = session();
+    run(&mut s, "new_project", json!({ "demo": true })).unwrap();
+    // The steps of #845: the columns of a scheme with the identifier of the parts.
+    let form = json!({ "columns": ["Artikelnummer", "identifier", "Bestellnummer", "Lieferant", "Lagerort"] });
+    let set = run(&mut s, "set_report_scheme", json!({ "name": "ERP", "kind": "bill_of_materials", "form": form })).unwrap();
+    assert_eq!(set["unknown_columns"], json!(["Lagerort"]));
+    assert!(set["warnings"][0].as_str().unwrap().contains("Lagerort"));
+    let bom = run(&mut s, "report", json!({ "kind": "bill_of_materials", "scheme": "ERP" })).unwrap();
+    assert_eq!(bom["headers"], json!(["Part number", "Identifying letter", "Order number", "Supplier"]));
+    assert_eq!(bom["unknown_columns"], json!(["Lagerort"]));
+    // The bill of materials without a scheme keeps its own columns.
+    let plain = run(&mut s, "report", json!({ "kind": "bill_of_materials" })).unwrap();
+    assert!(!plain["headers"].as_array().unwrap().contains(&json!("Identifying letter")));
+    let good = run(&mut s, "set_report_scheme", json!({ "name": "ERP", "kind": "bill_of_materials", "form": { "columns": ["Pos", "part.identifier"] } })).unwrap();
+    assert!(good.get("warnings").is_none(), "{good}");
+}
+
+#[test]
+fn a_bom_scheme_switches_the_sum_of_the_prices() {
+    let mut s = session();
+    run(&mut s, "new_project", json!({ "demo": true })).unwrap();
+    let plain = run(&mut s, "report", json!({ "kind": "bill_of_materials" })).unwrap();
+    let rows = plain["rows"].as_array().unwrap();
+    let own = rows.last().unwrap()[9].clone();
+    assert_eq!(rows.last().unwrap()[6], "Sum");
+    // A scheme sums the prices in its total row, the report's own sum row gives way.
+    run(&mut s, "set_report_scheme", json!({ "name": "Shop", "kind": "bill_of_materials", "form": { "totals": [] } })).unwrap();
+    let shop = run(&mut s, "report", json!({ "kind": "bill_of_materials", "scheme": "Shop" })).unwrap();
+    let last = shop["rows"].as_array().unwrap().last().unwrap().clone();
+    assert_eq!((last[0].as_str(), &last[9]), (Some("Total"), &own));
+    assert_eq!(shop["rows"].as_array().unwrap().len(), rows.len());
+    // Issue #833: without the sum of the prices the parts list has no total row.
+    run(&mut s, "set_report_scheme", json!({ "name": "Floor", "kind": "bill_of_materials", "form": { "hide_sums": true } })).unwrap();
+    let schemes = run(&mut s, "list_report_schemes", json!({})).unwrap();
+    assert!(schemes.as_array().unwrap().iter().any(|s| s["form"]["hide_sums"] == true));
+    let floor = run(&mut s, "report", json!({ "kind": "bill_of_materials", "scheme": "Floor" })).unwrap();
+    let floor = floor["rows"].as_array().unwrap();
+    assert_eq!(floor.len(), rows.len() - 1);
+    assert!(!floor.iter().any(|r| r[6] == "Sum" || r[0] == "Total"));
+}

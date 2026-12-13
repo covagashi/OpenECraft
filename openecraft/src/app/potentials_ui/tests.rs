@@ -2,7 +2,7 @@ use super::*;
 // uses of the module
 use crate::session::Session;
 use openecraft_panes::app::keep_refusal;
-use openecraft_core::potentials::Preset;
+use openecraft_core::potentials::{ColorCode, Palette, Preset};
 use openecraft_core::model::Project;
 
 fn frame(session: &mut Session) -> bool {
@@ -97,6 +97,33 @@ fn a_removal_of_a_row_that_changed_is_refused_and_changes_nothing() {
     assert!(potentials_step(&mut session, Step::Remove(99, "x".into())).is_err());
     assert_eq!((project(&session), session.history.rev), (before, rev));
     assert!(!session.has_open_ops());
+}
+
+#[test]
+fn colour_codes_of_the_project_are_added_typed_and_removed_unless_used() {
+    // Issue #889.
+    let mut session = with_potentials();
+    one_step(&mut session, |s| potentials_step(s, Step::AddCode)).unwrap();
+    assert_eq!(session.prj.wire_defaults.colors, vec![ColorCode { rgb: NEW_CODE_RGB, ..Default::default() }]);
+    let mut d = draft(&session);
+    d.wire_defaults.colors[0].code = "LBU".into();
+    d.wire_defaults.colors[0].name = "light blue".into();
+    d.potentials.iter_mut().find(|p| p.name == "N").unwrap().color = "LBU".into();
+    open_potentials(&mut session, d).unwrap();
+    session.commit(true);
+    assert!(Palette::of(&session.prj).knows("LBU"));
+    frame(&mut session);
+    let (before, rev) = (project(&session), session.history.rev);
+    let refusal = potentials_step(&mut session, Step::RemoveCode(0, "LBU".into())).unwrap_err();
+    assert!(refusal.contains("LBU") && refusal.contains('1'), "{refusal}");
+    assert!(potentials_step(&mut session, Step::RemoveCode(0, "DBU".into())).is_err(), "another code in the row");
+    assert_eq!((project(&session), session.history.rev), (before, rev));
+    let mut d = draft(&session);
+    d.potentials.iter_mut().find(|p| p.name == "N").unwrap().color = "BU".into();
+    open_potentials(&mut session, d).unwrap();
+    session.commit(true);
+    one_step(&mut session, |s| potentials_step(s, Step::RemoveCode(0, "LBU".into()))).unwrap();
+    assert!(session.prj.wire_defaults.colors.is_empty());
 }
 
 #[test]

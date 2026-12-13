@@ -5,7 +5,8 @@ Foundations: hidden IDs, operations, incremental queries, the property schema an
 Back to the [roadmap](README.md). Item numbers are stable: rows of the reference link to them.
 
 **Order: convert as you touch it ([D-R3](decisions.md#d-r3), 2026-12-03; replaces the spine rule of 2026-12-02).**
-Both ratchet files are frozen: `legacy_writes.txt` (writes that bypass an operation) and `reads_everything.txt`
+Both ratchet files are frozen: `legacy_writes.txt` (writes that bypass an operation; empty and deleted when 2.3 ended,
+2026-12-12: the write guard now fails any bypass) and `reads_everything.txt`
 (checks and reports that read the whole project) take no new entries. A domain item from 2.19 to 2.44 starts when its
 **Needs** are done; the pull requests that build it first convert the entries of both files in the areas it changes
 (the files and the checks and reports of its area, named in its plan), in the same pass that adds the area's

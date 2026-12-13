@@ -152,3 +152,95 @@ fn a_frame_only_a_standard_has_is_listed_and_a_shadowed_one_cannot_be_edited() {
     assert_eq!(prj.forms.frames[0].title_block, "general");
     assert_eq!(find(&prj, "A3").title_block, "acme");
 }
+
+/// Pages 1 and 2 of `=A1`, page 3 of `=A2`, a cover between them; the default frame numbers
+/// its columns after `numbering`.
+fn numbered(numbering: ColumnNumbering) -> Project {
+    use crate::model::{Page, PageKind};
+    let mut prj = Project::default();
+    prj.pages.clear();
+    for (i, (name, function, kind)) in [("1", "A1", PageKind::Schematic), ("c", "A1", PageKind::Cover), ("2", "A1", PageKind::Schematic), ("3", "A2", PageKind::Schematic)].into_iter().enumerate() {
+        let mut page = Page::new(i as u64 + 1, name, "", kind);
+        page.function = function.into();
+        prj.pages.push(page);
+    }
+    set(&mut prj, PlotFrame { name: "Paths".into(), column_numbering: numbering, ..Default::default() }).unwrap();
+    prj.forms.default_frame = "Paths".into();
+    prj
+}
+
+#[test]
+fn columns_count_on_over_the_project_or_a_structure_level() {
+    let first = p(16.0, 50.0);
+    let page = numbered(ColumnNumbering::Page);
+    assert_eq!((0..4).map(|i| column_of(&page, i, first)).collect::<Vec<_>>(), ["1", "1", "1", "1"]);
+    // Over the project: the cover has no strips and adds no columns.
+    let project = numbered(ColumnNumbering::Project);
+    assert_eq!((0..4).map(|i| column_of(&project, i, first)).collect::<Vec<_>>(), ["1", "11", "11", "21"]);
+    assert_eq!(column_range(&project, 3), ("21".to_string(), "30".to_string()));
+    // Over the function: `=A2` starts again.
+    let function = numbered(ColumnNumbering::Structure(Aspect::Function));
+    assert_eq!((0..4).map(|i| column_of(&function, i, first)).collect::<Vec<_>>(), ["1", "11", "11", "1"]);
+    assert_eq!(reference(&function, 2, p(409.0, 50.0)), format!("/2{}20", function.xref.separator));
+    // A different location below the same function is a group of its own.
+    let mut location = numbered(ColumnNumbering::Structure(Aspect::Location));
+    location.pages[2].location = "CAB1".into();
+    assert_eq!(column_of(&location, 2, first), "1");
+    assert_eq!(column_of(&location, 3, first), "1");
+    // Pages with other frames add their own columns.
+    let mut mixed = numbered(ColumnNumbering::Project);
+    mixed.pages[0].frame = "A4 landscape".into();
+    assert_eq!(column_of(&mixed, 2, first), "9");
+}
+
+#[test]
+fn the_numbering_has_keys_and_a_frame_without_one_numbers_per_page() {
+    let old: PlotFrame = serde_json::from_str(r#"{"name":"Old","columns":8,"column_labels":"Numbers"}"#).unwrap();
+    assert_eq!(old.column_numbering, ColumnNumbering::Page);
+    assert!(!serde_json::to_string(&old).unwrap().contains("column_numbering"));
+    for n in ColumnNumbering::all() {
+        assert_eq!(ColumnNumbering::from_key(n.key()), Some(n));
+        let stored: PlotFrame = serde_json::from_str(&serde_json::to_string(&PlotFrame { column_numbering: n, ..Default::default() }).unwrap()).unwrap();
+        assert_eq!(stored.column_numbering, n);
+    }
+    assert_eq!(ColumnNumbering::from_key("="), Some(ColumnNumbering::Structure(Aspect::Function)));
+    assert_eq!(ColumnNumbering::from_key("sheet"), None);
+}
+
+#[test]
+fn the_offsets_of_all_pages_at_once_match_the_offset_of_each() {
+    let numberings = [ColumnNumbering::Page, ColumnNumbering::Project, ColumnNumbering::Structure(Aspect::Function), ColumnNumbering::Structure(Aspect::Location)];
+    for numbering in numberings {
+        let mut prj = numbered(numbering);
+        prj.pages[2].location = "CAB1".into();
+        prj.pages[0].frame = "A4 landscape".into();
+        let each: Vec<usize> = (0..prj.pages.len()).map(|i| column_offset(&prj, i, of_page(&prj, i).column_numbering)).collect();
+        assert_eq!(column_offsets(&prj), each, "{numbering:?}");
+    }
+}
+
+#[test]
+fn many_columns_named_at_once_take_the_offsets_computed_once() {
+    let first = p(16.0, 50.0);
+    let prj = numbered(ColumnNumbering::Structure(Aspect::Function));
+    let each: Vec<String> = (0..4).map(|i| column_of(&prj, i, first)).collect();
+    let scoped = with_column_offsets(&prj, || {
+        // Not computed until a column needs them, then kept and seen by other threads.
+        assert!(scoped_offsets(&prj).unwrap().get().is_none());
+        let here: Vec<String> = (0..4).map(|i| column_of(&prj, i, first)).collect();
+        assert!(scoped_offsets(&prj).unwrap().get().is_some());
+        let there = std::thread::scope(|s| s.spawn(|| (0..4).map(|i| column_of(&prj, i, first)).collect::<Vec<_>>()).join().unwrap());
+        assert_eq!(here, there);
+        // Another numbering than the page's own is still counted.
+        assert_eq!(column_offset(&prj, 3, ColumnNumbering::Project), 20);
+        here
+    });
+    assert_eq!(scoped, each);
+    assert!(scoped_offsets(&prj).is_none());
+    // A project numbering per page never computes them.
+    let page = numbered(ColumnNumbering::Page);
+    with_column_offsets(&page, || {
+        assert_eq!(column_of(&page, 3, first), "1");
+        assert!(scoped_offsets(&page).unwrap().get().is_none());
+    });
+}
