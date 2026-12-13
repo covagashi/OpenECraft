@@ -1701,7 +1701,6 @@ Redundancy	Redundanssi
 Reference drawing (name or id): the page that has it in its coordinates, for the other trade to take in as an external reference	Viitepiirustus (nimi tai id): sivu, jolla se on omissa koordinaateissaan, jotta toinen ala voi ottaa sen ulkoisena viitteenä
 Reference to another page	Viittaus toiselle sivulle
 Reflected light in the average	Heijastunut valo keskiarvossa
-Region	Alue
 Region {} and structure box {} on page {} overlap without one lying inside the other	Alue {} ja rakennelaatikko {} sivulla {} menevät päällekkäin ilman, että toinen on toisen sisällä
 Region {} on page {} encloses no area	Alue {} sivulla {} ei rajaa pinta-alaa
 Region {} on page {} has a corner more than {} mm from the origin	Alueella {} sivulla {} on kulma yli {} mm:n päässä origosta

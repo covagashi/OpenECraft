@@ -1701,7 +1701,6 @@ Redundancy	Резервирование
 Reference drawing (name or id): the page that has it in its coordinates, for the other trade to take in as an external reference	Опорный чертёж (имя или id): страница, которая содержит его в своих координатах, чтобы другая специальность приняла его как внешнюю ссылку
 Reference to another page	Ссылка на другой лист
 Reflected light in the average	Отражённый свет в среднем
-Region	Область
 Region {} and structure box {} on page {} overlap without one lying inside the other	Область {} и рамка структуры {} на листе {} перекрываются, но ни одна не лежит внутри другой
 Region {} on page {} encloses no area	Область {} на листе {} не охватывает никакой площади
 Region {} on page {} has a corner more than {} mm from the origin	У области {} на листе {} есть угол дальше {} мм от начала координат

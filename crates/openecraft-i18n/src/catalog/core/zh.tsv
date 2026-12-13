@@ -1633,7 +1633,6 @@ Redundancy	冗余
 Reference drawing (name or id): the page that has it in its coordinates, for the other trade to take in as an external reference	参考图纸（名称或 ID）：包含它的页，使用该页的坐标，供其他专业作为外部参照引入
 Reference to another page	到其他页的引用
 Reflected light in the average	平均值中的反射光
-Region	区域
 Region {} and structure box {} on page {} overlap without one lying inside the other	区域 {} 和结构框 {}（页 {}）重叠，但二者互不包含
 Region {} on page {} encloses no area	区域 {}（页 {}）不包围任何面积
 Region {} on page {} has a corner more than {} mm from the origin	区域 {}（页 {}）有一个角点距原点超过 {} mm

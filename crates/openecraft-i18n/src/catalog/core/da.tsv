@@ -1701,7 +1701,6 @@ Redundancy	Redundans
 Reference drawing (name or id): the page that has it in its coordinates, for the other trade to take in as an external reference	Referencetegning (navn eller id): siden, der har den i sine koordinater, så det andet fag kan overtage den som ekstern reference
 Reference to another page	Henvisning til en anden side
 Reflected light in the average	Reflekteret lys i middelværdien
-Region	Område
 Region {} and structure box {} on page {} overlap without one lying inside the other	Området {} og strukturboksen {} på side {} overlapper, uden at den ene ligger i den anden
 Region {} on page {} encloses no area	Området {} på side {} omslutter intet areal
 Region {} on page {} has a corner more than {} mm from the origin	Området {} på side {} har et hjørne mere end {} mm fra origo

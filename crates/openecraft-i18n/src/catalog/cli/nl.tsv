@@ -379,7 +379,6 @@ wire {} on page {}	draad {} op pagina {}
 {} is no project folder or split project	{} is geen projectmap en geen gesplitst project
 {} is not a device of the circuit	{} is geen apparaat van de schakeling
 {} of {} projects failed	{} van {} projecten mislukt
-{} on page {}	{} op pagina {}
 {} was written by an older version: open it with the editor or the command line and save it once, then check its files	{} is geschreven door een oudere versie: open het met de editor of de opdrachtregel, sla het één keer op en controleer daarna de bestanden
 {} was written by an older version: open it with the editor or the command line and save it once, then run fmt	{} is geschreven door een oudere versie: open het met de editor of de opdrachtregel en sla het eenmaal op, voer daarna fmt uit
 {}: {} conflicts, the values of this side were kept: {}	{}: {} conflicten, de waarden van deze kant zijn behouden: {}

@@ -1701,7 +1701,6 @@ Redundancy	Yedeklilik
 Reference drawing (name or id): the page that has it in its coordinates, for the other trade to take in as an external reference	Referans çizimi (ad veya kimlik): onu koordinatlarında taşıyan sayfa, diğer disiplinin harici başvuru olarak alması için
 Reference to another page	Başka bir sayfaya referans
 Reflected light in the average	Ortalamadaki yansıyan ışık
-Region	Bölge
 Region {} and structure box {} on page {} overlap without one lying inside the other	{} bölgesi ve {} yapı kutusu (sayfa {}) biri diğerinin içinde olmadan örtüşüyor
 Region {} on page {} encloses no area	{} bölgesi (sayfa {}) hiçbir alan çevrelemiyor
 Region {} on page {} has a corner more than {} mm from the origin	{} bölgesinin (sayfa {}) orijinden {} mm'den uzak bir köşesi var

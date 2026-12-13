@@ -379,7 +379,6 @@ wire {} on page {}	{} vezeték a(z) {}. oldalon
 {} is no project folder or split project	A(z) {} nem projektmappa és nem felosztott projekt
 {} is not a device of the circuit	A(z) {} nem az áramkör készüléke
 {} of {} projects failed	{}/{} projekt sikertelen
-{} on page {}	{}, a(z) {}. oldalon
 {} was written by an older version: open it with the editor or the command line and save it once, then check its files	A(z) {} egy régebbi verzióval készült: nyissa meg a szerkesztővel vagy a parancssorral, mentse egyszer, majd ellenőrizze a fájljait
 {} was written by an older version: open it with the editor or the command line and save it once, then run fmt	A(z) {} egy régebbi verzióval készült: nyissa meg a szerkesztővel vagy a parancssorral, mentse egyszer, majd futtassa az fmt parancsot
 {}: {} conflicts, the values of this side were kept: {}	{}: {} ütközés, ennek az oldalnak az értékei megmaradtak: {}

@@ -1702,7 +1702,6 @@ Redundancy	Redundantie
 Reference drawing (name or id): the page that has it in its coordinates, for the other trade to take in as an external reference	Referentietekening (naam of id): de pagina die hem in haar coördinaten heeft, zodat het andere vakgebied hem als externe referentie overneemt
 Reference to another page	Verwijzing naar een andere pagina
 Reflected light in the average	Weerkaatst licht in het gemiddelde
-Region	Gebied
 Region {} and structure box {} on page {} overlap without one lying inside the other	Gebied {} en structuurkader {} op pagina {} overlappen zonder dat het ene in het andere ligt
 Region {} on page {} encloses no area	Gebied {} op pagina {} omsluit geen oppervlak
 Region {} on page {} has a corner more than {} mm from the origin	Gebied {} op pagina {} heeft een hoek meer dan {} mm van de oorsprong

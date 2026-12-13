@@ -1701,7 +1701,6 @@ Redundancy	Redundanță
 Reference drawing (name or id): the page that has it in its coordinates, for the other trade to take in as an external reference	Desen de referință (nume sau id): pagina care îl are, în coordonatele ei, pentru ca cealaltă specialitate să îl preia ca referință externă
 Reference to another page	Trimitere la altă pagină
 Reflected light in the average	Lumină reflectată în medie
-Region	Regiune
 Region {} and structure box {} on page {} overlap without one lying inside the other	Regiunea {} și caseta de structură {} de pe pagina {} se suprapun fără ca una să fie în cealaltă
 Region {} on page {} encloses no area	Regiunea {} de pe pagina {} nu delimitează nicio suprafață
 Region {} on page {} has a corner more than {} mm from the origin	Regiunea {} de pe pagina {} are un colț la mai mult de {} mm de origine

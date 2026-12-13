@@ -379,7 +379,6 @@ wire {} on page {}	ledning {} på side {}
 {} is no project folder or split project	{} er hverken en projektmappe eller et opdelt projekt
 {} is not a device of the circuit	{} er ikke en enhed i kredsløbet
 {} of {} projects failed	{} af {} projekter mislykkedes
-{} on page {}	{} på side {}
 {} was written by an older version: open it with the editor or the command line and save it once, then check its files	{} blev skrevet af en ældre version: åbn det med editoren eller kommandolinjen, gem det én gang og kontroller derefter dets filer
 {} was written by an older version: open it with the editor or the command line and save it once, then run fmt	{} blev skrevet af en ældre version: åbn det med editoren eller kommandolinjen og gem det én gang, kør derefter fmt
 {}: {} conflicts, the values of this side were kept: {}	{}: {} konflikter, denne sides værdier blev bevaret: {}

@@ -1713,7 +1713,6 @@ Redundancy	Redundancja
 Reference drawing (name or id): the page that has it in its coordinates, for the other trade to take in as an external reference	Rysunek referencyjny (nazwa lub id): strona, która go zawiera, w jego współrzędnych, aby inna branża przejęła go jako odwołanie zewnętrzne
 Reference to another page	Odsyłacz do innej strony
 Reflected light in the average	Światło odbite w średniej
-Region	Obszar
 Region {} and structure box {} on page {} overlap without one lying inside the other	Obszar {} i ramka struktury {} na stronie {} nakładają się, choć żadne nie leży w drugim
 Region {} on page {} encloses no area	Obszar {} na stronie {} nie obejmuje żadnej powierzchni
 Region {} on page {} has a corner more than {} mm from the origin	Obszar {} na stronie {} ma narożnik dalej niż {} mm od początku układu

@@ -1701,7 +1701,6 @@ Redundancy	Redundância
 Reference drawing (name or id): the page that has it in its coordinates, for the other trade to take in as an external reference	Desenho de referência (nome ou id): a página que o contém, em suas coordenadas, para que a outra disciplina o incorpore como referência externa
 Reference to another page	Referência a outra página
 Reflected light in the average	Luz refletida na média
-Region	Região
 Region {} and structure box {} on page {} overlap without one lying inside the other	A região {} e a caixa de estrutura {} na página {} se sobrepõem sem que uma esteja dentro da outra
 Region {} on page {} encloses no area	A região {} na página {} não delimita nenhuma área
 Region {} on page {} has a corner more than {} mm from the origin	A região {} na página {} tem um canto a mais de {} mm da origem

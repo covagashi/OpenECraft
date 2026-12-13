@@ -1701,7 +1701,6 @@ Redundancy	Redundancia
 Reference drawing (name or id): the page that has it in its coordinates, for the other trade to take in as an external reference	Referenciarajz (név vagy azonosító): az oldal, amelyik tartalmazza, az ő koordinátáiban, hogy a másik szakág külső hivatkozásként átvegye
 Reference to another page	Hivatkozás egy másik oldalra
 Reflected light in the average	Visszavert fény az átlagban
-Region	Tartomány
 Region {} and structure box {} on page {} overlap without one lying inside the other	A(z) {} tartomány és a(z) {} struktúrakeret a(z) {} oldalon átfedi egymást úgy, hogy egyik sincs a másikban
 Region {} on page {} encloses no area	A(z) {} tartomány a(z) {} oldalon nem zár körül területet
 Region {} on page {} has a corner more than {} mm from the origin	A(z) {} tartománynak a(z) {} oldalon van egy sarka több mint {} mm-re az origótól

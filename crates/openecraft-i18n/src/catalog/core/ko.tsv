@@ -1642,7 +1642,6 @@ Redundancy	이중화
 Reference drawing (name or id): the page that has it in its coordinates, for the other trade to take in as an external reference	참조 도면(이름 또는 ID): 그것을 가진 페이지를 해당 페이지의 좌표로, 다른 공종이 외부 참조로 가져갈 수 있도록
 Reference to another page	다른 페이지에 대한 참조
 Reflected light in the average	평균에 포함된 반사광
-Region	영역
 Region {} and structure box {} on page {} overlap without one lying inside the other	영역 {}과(와) 구조 박스 {}(페이지 {})이(가) 서로 포함하지 않고 겹칩니다
 Region {} on page {} encloses no area	페이지 {1}의 영역 {0}이(가) 면적을 둘러싸지 않습니다
 Region {} on page {} has a corner more than {} mm from the origin	페이지 {1}의 영역 {0}에 원점에서 {2} mm를 넘게 떨어진 꼭짓점이 있습니다
