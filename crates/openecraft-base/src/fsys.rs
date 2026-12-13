@@ -357,7 +357,8 @@ fn plain_fsync(_: &std::fs::File) -> io::Result<()> {
 #[derive(Clone, Debug)]
 enum Node {
     Dir,
-    File { bytes: Arc<Vec<u8>>, modified: SystemTime },
+    /// `modified`: none for a file whose time is not known ([`MemoryFs::set_modified`]).
+    File { bytes: Arc<Vec<u8>>, modified: Option<SystemTime> },
     /// A link to another path, made at `modified`.
     Link { target: PathBuf, modified: SystemTime },
 }
@@ -439,6 +440,23 @@ impl MemoryFs {
         })
     }
 
+    /// Dates the file `path` (through links) `time` instead of the clock's time of its last
+    /// write, as a disk read back gives it (the browser's mirror); none: a file whose time is
+    /// not known. Not a write: the clock and [`MemoryFs::writes`] stay.
+    pub fn set_modified(&self, path: &Path, time: Option<SystemTime>) -> io::Result<()> {
+        self.with(|nodes, _| {
+            let at = resolve(nodes, path).ok_or_else(|| not_found(path))?;
+            match nodes.get_mut(&at) {
+                Some(Node::File { modified, .. }) => {
+                    *modified = time;
+                    Ok(())
+                }
+                Some(_) => Err(io::Error::new(ErrorKind::IsADirectory, format!("{}: is a folder", path.display()))),
+                None => Err(not_found(path)),
+            }
+        })
+    }
+
     /// The number of files read so far (reads that failed left out).
     pub fn reads(&self) -> u64 {
         self.reads.load(Ordering::Relaxed)
@@ -493,7 +511,7 @@ fn put(nodes: &mut BTreeMap<PathBuf, Node>, clock: &mut u64, step: u64, path: &P
         return Err(io::Error::new(ErrorKind::IsADirectory, format!("{}: is a folder", path.display())));
     }
     *clock += 1;
-    nodes.insert(path.to_path_buf(), Node::File { bytes: Arc::new(bytes.to_vec()), modified: time_of(*clock, step) });
+    nodes.insert(path.to_path_buf(), Node::File { bytes: Arc::new(bytes.to_vec()), modified: Some(time_of(*clock, step)) });
     Ok(())
 }
 
@@ -501,7 +519,7 @@ fn put(nodes: &mut BTreeMap<PathBuf, Node>, clock: &mut u64, step: u64, path: &P
 fn stat_node(node: &Node) -> Stat {
     match node {
         Node::Dir => Stat { is_dir: true, ..Stat::default() },
-        Node::File { bytes, modified } => Stat { len: bytes.len() as u64, modified: Some(*modified), ..Stat::default() },
+        Node::File { bytes, modified } => Stat { len: bytes.len() as u64, modified: *modified, ..Stat::default() },
         Node::Link { target, modified } => Stat { len: target.as_os_str().len() as u64, modified: Some(*modified), is_link: true, ..Stat::default() },
     }
 }

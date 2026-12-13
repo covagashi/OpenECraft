@@ -417,15 +417,102 @@ fn a_load_gives_the_mirror_a_new_id() {
     assert_eq!(mirror.read(&root.join("hashes.json")).unwrap(), b"theirs");
 }
 
+/// The page's clock of the tests below, in milliseconds since 1970.
+static PAGE_CLOCK: AtomicU64 = AtomicU64::new(1_765_000_000_000);
+
+fn page_clock() -> u64 {
+    PAGE_CLOCK.load(Ordering::Relaxed)
+}
+
+fn at_ms(ms: u64) -> std::time::SystemTime {
+    std::time::UNIX_EPOCH + std::time::Duration::from_millis(ms)
+}
+
 #[test]
-fn the_mirror_reports_no_change_times() {
-    // The times of the memory restart with every load of the page: a stamp saved by an
-    // earlier load must not hold for a file another tab changed meanwhile.
+fn the_mirror_reports_the_times_of_the_snapshot_and_of_its_writes() {
+    // The times of the files as the worker read them (`File.lastModified`): a stamp saved
+    // by an earlier load holds for a file no one changed, and not for one another tab
+    // changed meanwhile, which has a new time on the disk.
+    let root = Path::new("/d");
+    let mirror = MirrorFs::new(1).with_clock(page_clock);
+    let entries = vec![(root.to_path_buf(), None), (root.join("a"), Some(b"a".to_vec())), (root.join("b"), Some(b"b".to_vec())), (root.join("sub"), None)];
+    let loaded = at_ms(page_clock() + 60_000);
+    let times = Times::from([(root.join("a"), loaded)]);
+    mirror.load_with_times(mirror.id(), 0, entries, &times).unwrap();
+    assert_eq!(mirror.stat(&root.join("a")).unwrap().modified, Some(loaded));
+    assert_eq!(mirror.stat(&root.join("b")).unwrap().modified, None, "a file the snapshot gives no time is hashed at every check");
+    let listed: BTreeMap<String, Option<std::time::SystemTime>> = mirror.list(root).unwrap().into_iter().map(|e| (e.name, e.stat.modified)).collect();
+    assert_eq!(listed["a"], Some(loaded));
+    assert_eq!(listed["sub"], None);
+    // A write takes the page's clock, never a time before a file loaded (the page's clock
+    // behind the disk's): a stamp of a file loaded never holds for its new content.
+    mirror.write(&root.join("a"), b"A").unwrap();
+    let written = mirror.stat(&root.join("a")).unwrap().modified.unwrap();
+    assert!(written > loaded, "after every time loaded: {written:?}");
+    PAGE_CLOCK.fetch_add(120_000, Ordering::Relaxed);
+    mirror.write(&root.join("b"), b"B").unwrap();
+    assert_eq!(mirror.stat(&root.join("b")).unwrap().modified, Some(at_ms(page_clock())), "the page's clock");
+    // The clock set back: the times never go back.
+    PAGE_CLOCK.fetch_sub(30_000, Ordering::Relaxed);
+    mirror.create_new(&root.join("c"), b"c").unwrap();
+    assert_eq!(mirror.stat(&root.join("c")).unwrap().modified, Some(at_ms(page_clock() + 30_000)));
+    PAGE_CLOCK.fetch_add(40_000, Ordering::Relaxed);
+    mirror.append(&root.join("c"), b"+").unwrap();
+    assert_eq!(mirror.stat(&root.join("c")).unwrap().modified, Some(at_ms(page_clock())), "an append dates the file");
+    // A rename keeps the time of the file, as on a disk.
+    let before = mirror.stat(&root.join("b")).unwrap().modified;
+    PAGE_CLOCK.fetch_add(1_000, Ordering::Relaxed);
+    mirror.rename(&root.join("b"), &root.join("sub").join("b")).unwrap();
+    assert_eq!(mirror.stat(&root.join("sub").join("b")).unwrap().modified, before);
+}
+
+#[test]
+fn a_snapshot_with_times_is_of_version_3_and_one_without_stays_readable() {
+    let root = Path::new("/opfs/s");
+    let disk = MemoryFs::new();
+    disk.advance(std::time::Duration::from_secs(1_765_000_000));
+    work(&disk, root);
+    let entries = snapshot(&disk, root).unwrap();
+    let times = times(&disk, root).unwrap();
+    assert_eq!(times.len(), entries.iter().filter(|(_, bytes)| bytes.is_some()).count(), "a time for every file, none for a folder");
+    let data = encode_timed_snapshot(7, &entries, &times).unwrap();
+    assert_eq!(data[4], 3);
+    let (mirror, read, read_times) = decode_snapshot(&data).unwrap();
+    assert_eq!((mirror, &read), (7, &entries));
+    // The times go in whole milliseconds, as `File.lastModified` gives them.
+    let whole = |t: &std::time::SystemTime| at_ms(u64::try_from(t.duration_since(std::time::UNIX_EPOCH).unwrap().as_millis()).unwrap());
+    assert_eq!(read_times, times.iter().map(|(path, t)| (path.clone(), whole(t))).collect::<Times>());
+    assert_eq!(Batch::decode(&data).unwrap_err().kind(), ErrorKind::InvalidData, "no batch of the worker");
+    // A snapshot of an earlier worker (version 1) has no times.
+    let plain = encode_snapshot(7, &entries).unwrap();
+    assert_eq!(plain[4], 1);
+    assert_eq!(decode_snapshot(&plain).unwrap(), (7, entries.clone(), Times::new()));
+    // A file without a time goes as in version 1, within a snapshot of version 3.
+    let some: Times = times.iter().take(1).map(|(p, t)| (p.clone(), *t)).collect();
+    assert_eq!(decode_snapshot(&encode_timed_snapshot(7, &entries, &some).unwrap()).unwrap().2.len(), 1);
+    // The file with its time only in version 3; a later version is refused.
+    let mut old = data.clone();
+    old[4] = 1;
+    assert_eq!(decode_snapshot(&old).unwrap_err().kind(), ErrorKind::InvalidData);
+    let mut newer = data.clone();
+    newer[4] = 4;
+    assert_eq!(decode_snapshot(&newer).unwrap_err().kind(), ErrorKind::InvalidData);
+    assert_eq!(decode_snapshot(&data[..data.len() - 1]).unwrap_err().kind(), ErrorKind::InvalidData);
+}
+
+#[test]
+fn a_load_answered_with_times_dates_the_files() {
+    let root = Path::new("/opfs/t");
+    let disk = MemoryFs::new();
+    disk.advance(std::time::Duration::from_secs(1_765_000_000));
+    disk.create_dir_all(root).unwrap();
+    disk.write(&root.join("a"), b"a").unwrap();
     let mirror = MirrorFs::new(1);
-    mirror.create_dir_all(Path::new("/d")).unwrap();
-    mirror.write(Path::new("/d/a"), b"a").unwrap();
-    assert_eq!(mirror.stat(Path::new("/d/a")).unwrap().modified, None);
-    assert!(mirror.list(Path::new("/d")).unwrap().iter().all(|e| e.stat.modified.is_none() && e.stat.len == 1));
+    let id = mirror.id();
+    let snapshot = encode_timed_snapshot(id, &snapshot(&disk, root).unwrap(), &times(&disk, root).unwrap()).unwrap();
+    mirror.answer(Answer::Loaded { mirror: id, path: root.into(), as_of: 0, snapshot }).unwrap().1.unwrap();
+    let ms = disk.stat(&root.join("a")).unwrap().modified.unwrap().duration_since(std::time::UNIX_EPOCH).unwrap().as_millis();
+    assert_eq!(mirror.stat(&root.join("a")).unwrap().modified, Some(at_ms(u64::try_from(ms).unwrap())));
 }
 
 #[test]
@@ -484,7 +571,7 @@ fn a_snapshot_goes_to_the_page_as_a_batch_of_its_folders_and_files() {
     let batch = Batch::decode(&data).unwrap();
     assert_eq!((batch.mirror, batch.first), (u64::MAX - 3, 1), "the batch format, the mirror beyond the numbers of JavaScript");
     assert!(batch.changes.iter().all(|c| matches!(c, Change::CreateDir { .. } | Change::Write { .. })));
-    assert_eq!(decode_snapshot(&data).unwrap(), (u64::MAX - 3, entries));
+    assert_eq!(decode_snapshot(&data).unwrap(), (u64::MAX - 3, entries, Times::new()));
     let other = Batch { mirror: 1, first: 1, changes: vec![Change::CreateDir { path: "/opfs/s".into() }, Change::RemoveFile { path: "/opfs/s/a".into() }] };
     assert_eq!(decode_snapshot(&other.encode().unwrap()).unwrap_err().kind(), ErrorKind::InvalidData, "a snapshot holds folders and files only");
     assert_eq!(decode_snapshot(&data[..data.len() - 1]).unwrap_err().kind(), ErrorKind::InvalidData);
