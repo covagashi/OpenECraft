@@ -389,6 +389,13 @@ pub fn placeholder(prj: &Project, page_i: usize, name: &str) -> Option<String> {
             PageKind::Model(_) => tr("Model view"),
         }
         .into(),
+        "frame" => crate::frame::display_name(crate::frame::page_frame_name(prj, page_i)),
+        "frame.paper" => crate::frame::of_page(prj, page_i).paper.name().into(),
+        "frame.size" => crate::frame::of_page(prj, page_i).summary(),
+        "frame.columns" => crate::frame::of_page(prj, page_i).columns.to_string(),
+        "frame.rows" => crate::frame::of_page(prj, page_i).rows.to_string(),
+        "frame.column.first" => crate::frame::column_range(prj, page_i).0,
+        "frame.column.last" => crate::frame::column_range(prj, page_i).1,
         "sheet" => (page_i + 1).to_string(),
         "sheets" => prj.pages.len().to_string(),
         "page.previous" => page_i.checked_sub(1).map(|i| crate::structure::page_full_name(&prj.pages[i])).unwrap_or_default(),
@@ -505,7 +512,7 @@ fn prop_placeholder(prj: &Project, page: &crate::model::Page, key: &str) -> Stri
 }
 
 /// Placeholders offered in the title block editor: (placeholder, meaning).
-pub const PLACEHOLDERS: [(&str, &str); 41] = [
+pub const PLACEHOLDERS: [(&str, &str); 48] = [
     ("{project}", tr_const!("Project name")),
     ("{project.description}", tr_const!("Project description")),
     ("{project.description.line}", tr_const!("Project description on one line")),
@@ -528,6 +535,13 @@ pub const PLACEHOLDERS: [(&str, &str); 41] = [
     ("{page.document.description}", tr_const!("Description of the page's document kind (structure management)")),
     ("{page.designation}", tr_const!("Page designation (=A1+CAB1&EFS)")),
     ("{page.type}", tr_const!("Page type")),
+    ("{frame}", tr_const!("Plot frame of the page")),
+    ("{frame.paper}", tr_const!("Paper format of the plot frame")),
+    ("{frame.size}", tr_const!("Paper format, orientation and size of the plot frame")),
+    ("{frame.columns}", tr_const!("Number of columns of the plot frame")),
+    ("{frame.rows}", tr_const!("Number of rows of the plot frame")),
+    ("{frame.column.first}", tr_const!("First column of the page (continues over the project or the structure)")),
+    ("{frame.column.last}", tr_const!("Last column of the page")),
     ("{sheet}", tr_const!("Sheet number")),
     ("{sheets}", tr_const!("Number of sheets")),
     ("{page.previous}", tr_const!("Previous page")),
@@ -573,6 +587,14 @@ pub fn fill(text: &str, prj: &Project, page_i: usize) -> String {
         i += c.len_utf8();
     }
     out
+}
+
+/// A text of the drawing of a frame `f` at `pos`: `{frame.column}` and `{frame.row}` give the
+/// column and row there (the columns of the page start after `offset` others), the other
+/// placeholders are filled as in title blocks.
+pub fn fill_frame_text(text: &str, prj: &Project, page_i: usize, f: &crate::frame::PlotFrame, offset: usize, pos: P) -> String {
+    let text = text.replace("{frame.column}", &f.column_label(f.column_index(pos), offset)).replace("{frame.row}", &f.row_of(pos));
+    fill(&text, prj, page_i)
 }
 
 /// Width of a text as the exports draw it ([`crate::text::drawn_width`]).

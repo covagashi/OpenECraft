@@ -817,6 +817,7 @@ Filter fan with outlet filter	Filterlüfter mit Austrittsfilter	Ventilateur à f
 Filter rating	Filterfeinheit	Finesse de filtration	Finura de filtración
 Fire barriers and protection against thermal effects	Brandabschottungen und Schutz gegen thermische Auswirkungen	Barrières coupe-feu et protection contre les effets thermiques	Barreras cortafuegos y protección contra los efectos térmicos
 Firmware version	Firmwareversion	Version du firmware	Versión de firmware
+First column of the page (continues over the project or the structure)	Erste Spalte der Seite (zählt über das Projekt oder die Struktur weiter)	Première colonne de la page (se poursuit sur le projet ou la structure)	Primera columna de la página (continúa por el proyecto o la estructura)
 First end only	Nur erstes Ende	Première extrémité seulement	Solo el primer extremo
 First floor	Erstes Obergeschoss	Premier étage	Primera planta
 Fitting	Verschraubung	Raccord	Racor
@@ -1185,6 +1186,7 @@ LED	LED	LED	LED
 Labeling scheme (default: the scheme selected in the project)	Beschriftungsschema (Standard: das im Projekt gewählte Schema)	Schéma de repérage (par défaut : le schéma choisi dans le projet)	Esquema de marcado (por defecto: el esquema elegido en el proyecto)
 Lamp voltage	Lampenspannung	Tension de la lampe	Tensión de la lámpara
 Languages and dictionary	Sprachen und Wörterbuch	Langues et dictionnaire	Idiomas y diccionario
+Last column of the page	Letzte Spalte der Seite	Dernière colonne de la page	Última columna de la página
 Last edited by	Zuletzt bearbeitet von	Dernière modification par	Última edición por
 Last inspection	Letzte Prüfung	Dernière inspection	Última inspección
 Last page number in section	Letzte Seitennummer im Abschnitt	Dernier numéro de page de la section	Último número de página de la sección
@@ -1563,6 +1565,7 @@ Nothing to show in this model view	Diese Modellansicht zeigt nichts	Rien à affi
 Number of NC contacts	Anzahl Öffner	Nombre de contacts à ouverture	Número de contactos NC
 Number of NO contacts	Anzahl Schließer	Nombre de contacts à fermeture	Número de contactos NA
 Number of changeover contacts	Anzahl Wechsler	Nombre de contacts inverseurs	Número de contactos conmutados
+Number of columns of the plot frame	Anzahl der Spalten des Plotrahmens	Nombre de colonnes du cadre	Número de columnas del marco
 Number of cores	Anzahl Adern	Nombre de conducteurs	Número de conductores
 Number of devices	Anzahl Geräte	Nombre d'appareils	Número de equipos
 Number of functions	Anzahl Funktionen	Nombre de fonctions	Número de funciones
@@ -1571,6 +1574,7 @@ Number of pages	Seitenanzahl	Nombre de pages	Número de páginas
 Number of parts	Anzahl Artikel	Nombre d'articles	Número de artículos
 Number of phases	Anzahl Phasen	Nombre de phases	Número de fases
 Number of poles	Polzahl	Nombre de pôles	Número de polos
+Number of rows of the plot frame	Anzahl der Zeilen des Plotrahmens	Nombre de lignes du cadre	Número de filas del marco
 Number of sheets	Anzahl der Blätter	Nombre de feuilles	Número de hojas
 Number of switch positions	Anzahl Schaltstellungen	Nombre de positions	Número de posiciones
 Number of symbols	Anzahl Symbole	Nombre de symboles	Número de símbolos
@@ -1635,6 +1639,8 @@ Outside	Außerhalb	À l'extérieur	Fuera
 Outside lighting	Außenbeleuchtung	Éclairage extérieur	Iluminación exterior
 Outside of wall {}	Außenseite Wand {}	Face extérieure du mur {}	Exterior del muro {}
 Outside wall	Außenwand	Mur extérieur	Muro exterior
+Over the project	Über das Projekt	Sur tout le projet	En todo el proyecto
+Over the structure: {}	Über die Struktur: {}	Sur la structure : {}	Por la estructura: {}
 Overcast sky	Bedeckter Himmel	Ciel couvert	Cielo cubierto
 Overload aux contact NC	Überlast-Hilfskontakt Öffner	Contact auxiliaire de relais thermique NF	Contacto auxiliar de relé térmico NC
 Overload auxiliary contact	Hilfskontakt Überlastrelais	Contact auxiliaire du relais de surcharge	Contacto auxiliar del relé de sobrecarga
@@ -1739,6 +1745,8 @@ Panel layout in 3D (glTF)	Schaltschrankaufbau in 3D (glTF)	Implantation d'armoir
 Panel layout in 3D for FreeCAD (macro)	Schaltschrankaufbau in 3D für FreeCAD (Makro)	Implantation d'armoire en 3D pour FreeCAD (macro)	Diseño de armario en 3D para FreeCAD (macro)
 Panel layout settings	Einstellungen Schaltschrankaufbau	Paramètres d'implantation d'armoire	Ajustes del montaje del armario
 Panel legend	Schaltschranklegende	Légende de l'armoire	Leyenda del armario
+Paper format of the plot frame	Papierformat des Plotrahmens	Format de papier du cadre	Formato de papel del marco
+Paper format, orientation and size of the plot frame	Papierformat, Ausrichtung und Größe des Plotrahmens	Format de papier, orientation et taille du cadre	Formato de papel, orientación y tamaño del marco
 Paper size	Papierformat	Format de papier	Tamaño de papel
 Parallel to the roof on roof hooks	Parallel zum Dach auf Dachhaken	Parallèle au toit sur crochets de toit	Paralelo a la cubierta sobre ganchos de tejado
 Parking garage	Parkhaus, Tiefgarage	Parking couvert	Aparcamiento cubierto
@@ -1796,6 +1804,7 @@ Plant structure after IEC 81346 (functions and locations), page sections, single
 Plastic	Kunststoff	Plastique	Plástico
 Plastic enclosure	Kunststoffgehäuse	Coffret plastique	Caja de plástico
 Plate {}	Platte {}	Plaque {}	Placa {}
+Plot frame of the page	Plotrahmen der Seite	Cadre de la page	Marco de la página
 Plot frame {} comes from standard {}, further down the list than {}	Plotrahmen {} kommt aus der Norm {}, weiter unten in der Liste als {}	Le cadre {} vient de la norme {}, plus bas dans la liste que {}	El marco {} viene de la norma {}, más abajo en la lista que {}
 Plug connectors with their parts: a sensor on M12 and a valve on M8, a fan and its thermostat on GX16 and GX12 aviation connectors, a buzzer on a D-sub 9 and an operator panel on a ribbon cable between two IDC sockets; the plugs window shows the pin-out of each plug on its mating faces with the wire and core colours.	Steckverbinder mit ihren Artikeln: ein Sensor an M12 und ein Ventil an M8, ein Lüfter und sein Thermostat an GX16- und GX12-Rundsteckern, ein Summer an einem D-Sub 9 und ein Bedienpanel an einem Flachbandkabel zwischen zwei Schneidklemmbuchsen; das Stecker-Fenster zeigt die Pinbelegung jedes Steckers auf seinen Steckseiten mit den Ader- und Kabeladerfarben.	Connecteurs avec leurs articles : un capteur sur M12 et une électrovanne sur M8, un ventilateur et son thermostat sur des connecteurs aviation GX16 et GX12, un buzzer sur un D-sub 9 et un pupitre opérateur sur un câble en nappe entre deux connecteurs IDC ; la fenêtre des connecteurs montre le brochage de chaque connecteur sur ses faces d'accouplement avec les couleurs des fils et des conducteurs.	Conectores con sus artículos: un sensor en M12 y una válvula en M8, un ventilador y su termostato en conectores aeronáuticos GX16 y GX12, un zumbador en un D-sub 9 y un panel de operador en un cable plano entre dos conectores IDC; la ventana de conectores muestra la asignación de pines de cada conector en sus caras de acoplamiento con los colores de cables y conductores.
 Plug data of {} without pins	Steckerdaten von {} ohne Pins	Données du connecteur {} sans broches	Datos del conector {} sin pines

@@ -1896,10 +1896,24 @@ pub fn draw_frame(d: &mut dyn Draw, prj: &Project, page_i: usize) {
 pub fn draw_plot_frame(d: &mut dyn Draw, prj: &Project, page_i: usize, f: &crate::frame::PlotFrame) {
     let page = &prj.pages[page_i];
     if !f.visible { return; }
+    let offset = crate::frame::column_offset(prj, page_i, f.column_numbering);
     if !f.artwork.is_empty() {
         let instance = SymbolInst::default();
-        draw_prims_resolved(d, &f.artwork, &instance, Ink::Frame,
-            (&|key| crate::props::symbol_property_text(prj, page_i, &instance, key), &[], Some(&|_| None)), true);
+        let property = |key: &str| crate::props::symbol_property_text(prj, page_i, &instance, key);
+        for prim in &f.artwork {
+            // The special texts of the frame: placeholders, and the column and row at the text.
+            let filled = match prim {
+                Prim::Text { pos, text, .. } if text.contains('{') => {
+                    let mut filled = prim.clone();
+                    if let Prim::Text { text: t, .. } = &mut filled {
+                        *t = crate::forms::fill_frame_text(text, prj, page_i, f, offset, *pos);
+                    }
+                    Some(filled)
+                }
+                _ => None,
+            };
+            draw_prims_resolved(d, std::slice::from_ref(filled.as_ref().unwrap_or(prim)), &instance, Ink::Frame, (&property, &[], Some(&|_| None)), true);
+        }
         return;
     }
     let fi = Ink::Frame;
@@ -1928,7 +1942,7 @@ pub fn draw_plot_frame(d: &mut dyn Draw, prj: &Project, page_i: usize, f: &crate
                 d.line(p(x, b.min.y), p(x, a.min.y), 0.25, fi, false);
                 d.line(p(x, a.max.y - if bottom.is_some() { 0.0 } else { 2.0 }), p(x, low), 0.25, fi, false);
             }
-            let label = f.column_labels.label(c);
+            let label = f.column_label(c, offset);
             d.text(p(x + cw / 2.0, (b.min.y + a.min.y) / 2.0), &label, size, Anchor::Center, VAnchor::Middle, Ink::FrameText);
             if let Some(y) = bottom {
                 d.text(p(x + cw / 2.0, (a.max.y + y) / 2.0), &label, size, Anchor::Center, VAnchor::Middle, Ink::FrameText);

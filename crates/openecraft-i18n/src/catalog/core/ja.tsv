@@ -967,6 +967,7 @@ LED	LED
 Labeling scheme (default: the scheme selected in the project)	ラベリングスキーム (既定: プロジェクトで選択されているスキーム)
 Lamp voltage	ランプ電圧
 Languages and dictionary	言語と辞書
+Last column of the page	ページの最後の列
 Last edited by	最終編集者
 Last inspection	前回の点検
 Last revision	最終リビジョン
@@ -1266,6 +1267,7 @@ Nothing required	必要値なし
 Number of NC contacts	b接点の数
 Number of NO contacts	a接点の数
 Number of changeover contacts	c接点の数
+Number of columns of the plot frame	図枠の列数
 Number of cores	心線数
 Number of devices	デバイス数
 Number of functions	機能数
@@ -1274,6 +1276,7 @@ Number of pages	ページ数
 Number of parts	部品数
 Number of phases	相数
 Number of poles	極数
+Number of rows of the plot frame	図枠の行数
 Number of sheets	シート数
 Number of switch positions	切替位置の数
 Number of symbols	シンボル数
@@ -1326,6 +1329,8 @@ Output signal	出力信号
 Output voltage	出力電圧
 Outputs to	出力先
 Outside	外側
+Over the project	プロジェクト全体
+Over the structure: {}	構造ごと: {}
 Overcast sky	曇天
 Overload aux contact NC	過負荷補助接点 b接点
 Overload auxiliary contact	過負荷継電器の補助接点
@@ -1416,6 +1421,7 @@ Panel layout in 3D (SolidCraft)	盤レイアウト 3D (SolidCraft)
 Panel layout in 3D (glTF)	盤レイアウト 3D (glTF)
 Panel layout settings	盤レイアウトの設定
 Panel legend	盤凡例
+Paper format of the plot frame	図枠の用紙サイズ
 Paper size	用紙サイズ
 Parallel to the roof on roof hooks	屋根フックで屋根と平行
 Parking garage	駐車場
@@ -1466,6 +1472,7 @@ Plant structure after IEC 81346 (functions and locations), page sections, single
 Plastic	樹脂
 Plastic enclosure	樹脂製エンクロージャー
 Plate {}	板 {}
+Plot frame of the page	ページの図枠
 Plot frame {} comes from standard {}, further down the list than {}	図枠 {} は規格 {} からのもので、リストで {} より下にあります
 Plug connectors with their parts: a sensor on M12 and a valve on M8, a fan and its thermostat on GX16 and GX12 aviation connectors, a buzzer on a D-sub 9 and an operator panel on a ribbon cable between two IDC sockets; the plugs window shows the pin-out of each plug on its mating faces with the wire and core colours.	部品付きのコネクタ: M12 のセンサと M8 のバルブ、GX16 と GX12 の航空コネクタのファンとサーモスタット、D-sub 9 のブザー、2 つの IDC ソケット間のフラットケーブルの操作パネル。プラグウィンドウは各プラグのピン配置を嵌合面に電線と心線の色で示します。
 Plug data of {} without pins	ピンのない {} のプラグデータ

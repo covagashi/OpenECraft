@@ -993,6 +993,7 @@ LED	LED
 Labeling scheme (default: the scheme selected in the project)	Schemă de marcare (implicit: schema selectată în proiect)
 Lamp voltage	Tensiunea lămpii
 Languages and dictionary	Limbi și dicționar
+Last column of the page	Ultima coloană a paginii
 Last edited by	Ultima editare de
 Last inspection	Ultima inspecție
 Last revision	Ultima revizie
@@ -1302,6 +1303,7 @@ Nothing required	Nimic necesar
 Number of NC contacts	Număr de contacte NÎ
 Number of NO contacts	Număr de contacte ND
 Number of changeover contacts	Număr de contacte comutatoare
+Number of columns of the plot frame	Numărul de coloane al chenarului
 Number of cores	Număr de fire
 Number of devices	Număr de dispozitive
 Number of functions	Număr de funcții
@@ -1310,6 +1312,7 @@ Number of pages	Număr de pagini
 Number of parts	Număr de articole
 Number of phases	Număr de faze
 Number of poles	Număr de poli
+Number of rows of the plot frame	Numărul de rânduri al chenarului
 Number of sheets	Număr de foi
 Number of switch positions	Număr de poziții de comutare
 Number of symbols	Număr de simboluri
@@ -1364,6 +1367,8 @@ Outputs to	Ieșiri către
 Outside	În afară
 Outside of wall {}	Exteriorul peretelui {}
 Outside wall	Perete exterior
+Over the project	În tot proiectul
+Over the structure: {}	După structură: {}
 Overcast sky	Cer înnorat
 Overload aux contact NC	Contact auxiliar de suprasarcină NÎ
 Overload auxiliary contact	Contact auxiliar al releului de suprasarcină
@@ -1455,6 +1460,7 @@ Panel layout in 3D (glTF)	Amplasare în tablou în 3D (glTF)
 Panel layout in 3D for FreeCAD (macro)	Amplasare în tablou în 3D pentru FreeCAD (macro)
 Panel layout settings	Setări amplasare în tablou
 Panel legend	Legendă tablou
+Paper format of the plot frame	Formatul de hârtie al chenarului
 Paper size	Format hârtie
 Parallel to the roof on roof hooks	Paralel cu acoperișul pe cârlige de acoperiș
 Parking garage	Parcare, garaj subteran
@@ -1505,6 +1511,7 @@ Plant structure after IEC 81346 (functions and locations), page sections, single
 Plastic	Plastic
 Plastic enclosure	Carcasă din plastic
 Plate {}	Placă {}
+Plot frame of the page	Chenarul paginii
 Plot frame {} comes from standard {}, further down the list than {}	Chenarul {} provine din standardul {}, mai jos în listă decât {}
 Plug connectors with their parts: a sensor on M12 and a valve on M8, a fan and its thermostat on GX16 and GX12 aviation connectors, a buzzer on a D-sub 9 and an operator panel on a ribbon cable between two IDC sockets; the plugs window shows the pin-out of each plug on its mating faces with the wire and core colours.	Conectori cu piesele lor: un senzor pe M12 și o supapă pe M8, un ventilator și termostatul său pe conectori GX16 și GX12, un buzzer pe un D-sub 9 și un panou de operare pe un cablu panglică între două mufe IDC; fereastra conectorilor arată configurația pinilor fiecărui conector pe fețele de cuplare cu culorile firelor și conductorilor.
 Plug data of {} without pins	Date de conector pentru {} fără pini

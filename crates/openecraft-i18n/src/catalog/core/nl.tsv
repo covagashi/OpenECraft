@@ -993,6 +993,7 @@ LED	LED
 Labeling scheme (default: the scheme selected in the project)	Markeringsschema (standaard: het in het project geselecteerde schema)
 Lamp voltage	Lampspanning
 Languages and dictionary	Talen en woordenboek
+Last column of the page	Laatste kolom van de pagina
 Last edited by	Laatst bewerkt door
 Last inspection	Laatste keuring
 Last revision	Laatste revisie
@@ -1303,6 +1304,7 @@ Nothing required	Niets vereist
 Number of NC contacts	Aantal verbreekcontacten
 Number of NO contacts	Aantal maakcontacten
 Number of changeover contacts	Aantal wisselcontacten
+Number of columns of the plot frame	Aantal kolommen van het plotkader
 Number of cores	Aantal aders
 Number of devices	Aantal apparaten
 Number of functions	Aantal functies
@@ -1311,6 +1313,7 @@ Number of pages	Aantal pagina's
 Number of parts	Aantal artikelen
 Number of phases	Aantal fasen
 Number of poles	Poolaantal
+Number of rows of the plot frame	Aantal rijen van het plotkader
 Number of sheets	Aantal bladen
 Number of switch positions	Aantal schakelstanden
 Number of symbols	Aantal symbolen
@@ -1365,6 +1368,8 @@ Outputs to	Uitgangen naar
 Outside	Buiten
 Outside of wall {}	Buitenzijde van muur {}
 Outside wall	Buitenmuur
+Over the project	Over het project
+Over the structure: {}	Over de structuur: {}
 Overcast sky	Bewolkte hemel
 Overload aux contact NC	Overbelastingshulpcontact verbreekcontact
 Overload auxiliary contact	Hulpcontact overbelastingsrelais
@@ -1456,6 +1461,7 @@ Panel layout in 3D (glTF)	Kastlay-out in 3D (glTF)
 Panel layout in 3D for FreeCAD (macro)	Kastlay-out in 3D voor FreeCAD (macro)
 Panel layout settings	Instellingen kastlay-out
 Panel legend	Kastlegenda
+Paper format of the plot frame	Papierformaat van het plotkader
 Paper size	Papierformaat
 Parallel to the roof on roof hooks	Parallel aan het dak op dakhaken
 Parking garage	Parkeergarage
@@ -1506,6 +1512,7 @@ Plant structure after IEC 81346 (functions and locations), page sections, single
 Plastic	Kunststof
 Plastic enclosure	Kunststof behuizing
 Plate {}	Plaat {}
+Plot frame of the page	Plotkader van de pagina
 Plot frame {} comes from standard {}, further down the list than {}	Plotkader {} komt uit norm {}, verder omlaag in de lijst dan {}
 Plug connectors with their parts: a sensor on M12 and a valve on M8, a fan and its thermostat on GX16 and GX12 aviation connectors, a buzzer on a D-sub 9 and an operator panel on a ribbon cable between two IDC sockets; the plugs window shows the pin-out of each plug on its mating faces with the wire and core colours.	Connectoren met hun artikelen: een sensor op M12 en een ventiel op M8, een ventilator en zijn thermostaat op GX16- en GX12-luchtvaartconnectoren, een zoemer op een D-sub 9 en een bedienpaneel op een lintkabel tussen twee IDC-connectoren; het connectorvenster toont de pinbezetting van elke connector op de steekzijden met de kleuren van draden en aders.
 Plug data of {} without pins	Stekkergegevens van {} zonder pinnen

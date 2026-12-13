@@ -1003,6 +1003,7 @@ LED	LED
 Labeling scheme (default: the scheme selected in the project)	Schemat oznaczania (domyślnie: schemat wybrany w projekcie)
 Lamp voltage	Napięcie lampki
 Languages and dictionary	Języki i słownik
+Last column of the page	Ostatnia kolumna strony
 Last edited by	Ostatnio edytowane przez
 Last inspection	Ostatnia kontrola
 Last revision	Ostatnia rewizja
@@ -1313,6 +1314,7 @@ Nothing required	Nic nie jest wymagane
 Number of NC contacts	Liczba styków rozwiernych
 Number of NO contacts	Liczba styków zwiernych
 Number of changeover contacts	Liczba styków przełącznych
+Number of columns of the plot frame	Liczba kolumn ramki
 Number of cores	Liczba żył
 Number of devices	Liczba urządzeń
 Number of functions	Liczba funkcji
@@ -1321,6 +1323,7 @@ Number of pages	Liczba stron
 Number of parts	Liczba artykułów
 Number of phases	Liczba faz
 Number of poles	Liczba biegunów
+Number of rows of the plot frame	Liczba wierszy ramki
 Number of sheets	Liczba arkuszy
 Number of switch positions	Liczba położeń łącznika
 Number of symbols	Liczba symboli
@@ -1375,6 +1378,8 @@ Outputs to	Wyjścia do
 Outside	Na zewnątrz
 Outside of wall {}	Zewnętrzna strona ściany {}
 Outside wall	Ściana zewnętrzna
+Over the project	W całym projekcie
+Over the structure: {}	Według struktury: {}
 Overcast sky	Niebo pochmurne
 Overload aux contact NC	Pomocniczy styk przeciążeniowy NC
 Overload auxiliary contact	Styk pomocniczy przekaźnika przeciążeniowego
@@ -1467,6 +1472,7 @@ Panel layout in 3D (glTF)	Zabudowa szafy w 3D (glTF)
 Panel layout in 3D for FreeCAD (macro)	Zabudowa szafy w 3D dla FreeCAD (makro)
 Panel layout settings	Ustawienia zabudowy szafy
 Panel legend	Legenda szafy
+Paper format of the plot frame	Format papieru ramki
 Paper size	Format papieru
 Parallel to the roof on roof hooks	Równolegle do dachu na hakach dachowych
 Parking garage	Garaż wielopoziomowy, garaż podziemny
@@ -1517,6 +1523,7 @@ Plant structure after IEC 81346 (functions and locations), page sections, single
 Plastic	Tworzywo sztuczne
 Plastic enclosure	Obudowa z tworzywa sztucznego
 Plate {}	Płyta {}
+Plot frame of the page	Ramka rysunku strony
 Plot frame {} comes from standard {}, further down the list than {}	Ramka rysunku {} pochodzi z normy {}, niżej na liście niż {}
 Plug connectors with their parts: a sensor on M12 and a valve on M8, a fan and its thermostat on GX16 and GX12 aviation connectors, a buzzer on a D-sub 9 and an operator panel on a ribbon cable between two IDC sockets; the plugs window shows the pin-out of each plug on its mating faces with the wire and core colours.	Złącza z ich częściami: czujnik na M12 i zawór na M8, wentylator i jego termostat na złączach lotniczych GX16 i GX12, brzęczyk na D-sub 9 oraz panel operatora na taśmie między dwoma złączami IDC; okno złączy pokazuje rozkład pinów każdego złącza na jego stronach styku z kolorami przewodów i żył.
 Plug data of {} without pins	Dane wtyku {} bez pinów

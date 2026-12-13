@@ -993,6 +993,7 @@ LED	LED
 Labeling scheme (default: the scheme selected in the project)	Etiketleme şeması (varsayılan: projede seçili şema)
 Lamp voltage	Lamba gerilimi
 Languages and dictionary	Diller ve sözlük
+Last column of the page	Sayfanın son sütunu
 Last edited by	Son düzenleyen
 Last inspection	Son muayene
 Last revision	Son revizyon
@@ -1302,6 +1303,7 @@ Nothing required	Gerekli bir şey yok
 Number of NC contacts	NK kontak sayısı
 Number of NO contacts	NA kontak sayısı
 Number of changeover contacts	Değiştirici kontak sayısı
+Number of columns of the plot frame	Çizim çerçevesinin sütun sayısı
 Number of cores	Damar sayısı
 Number of devices	Cihaz sayısı
 Number of functions	Fonksiyon sayısı
@@ -1310,6 +1312,7 @@ Number of pages	Sayfa sayısı
 Number of parts	Parça sayısı
 Number of phases	Faz sayısı
 Number of poles	Kutup sayısı
+Number of rows of the plot frame	Çizim çerçevesinin satır sayısı
 Number of sheets	Pafta sayısı
 Number of switch positions	Şalter konumu sayısı
 Number of symbols	Sembol sayısı
@@ -1364,6 +1367,8 @@ Outputs to	Çıkışlar şuraya
 Outside	Dışarıda
 Outside of wall {}	Duvar {} dış yüzü
 Outside wall	Dış duvar
+Over the project	Tüm projede
+Over the structure: {}	Yapıya göre: {}
 Overcast sky	Kapalı gökyüzü
 Overload aux contact NC	Aşırı yük yardımcı kontağı NK
 Overload auxiliary contact	Aşırı yük rölesi yardımcı kontağı
@@ -1455,6 +1460,7 @@ Panel layout in 3D (glTF)	3D pano yerleşimi (glTF)
 Panel layout in 3D for FreeCAD (macro)	FreeCAD için 3D pano yerleşimi (makro)
 Panel layout settings	Pano yerleşimi ayarları
 Panel legend	Pano lejantı
+Paper format of the plot frame	Çizim çerçevesinin kağıt formatı
 Paper size	Kağıt boyutu
 Parallel to the roof on roof hooks	Çatı kancaları üzerinde çatıya paralel
 Parking garage	Otopark
@@ -1505,6 +1511,7 @@ Plant structure after IEC 81346 (functions and locations), page sections, single
 Plastic	Plastik
 Plastic enclosure	Plastik pano
 Plate {}	Plaka {}
+Plot frame of the page	Sayfanın çizim çerçevesi
 Plot frame {} comes from standard {}, further down the list than {}	Çizim çerçevesi {0}, listede {2} standardından daha aşağıdaki {1} standardından geliyor
 Plug connectors with their parts: a sensor on M12 and a valve on M8, a fan and its thermostat on GX16 and GX12 aviation connectors, a buzzer on a D-sub 9 and an operator panel on a ribbon cable between two IDC sockets; the plugs window shows the pin-out of each plug on its mating faces with the wire and core colours.	Parçalarıyla konnektörler: M12 üzerinde bir sensör ve M8 üzerinde bir valf, GX16 ve GX12 havacılık konnektörlerinde bir fan ve termostatı, D-sub 9 üzerinde bir buzzer ve iki IDC soket arasındaki şerit kablo üzerinde bir operatör paneli; konnektör penceresi her konnektörün pin dizilimini eşleşme yüzlerinde tel ve damar renkleriyle gösterir.
 Plug data of {} without pins	Pini olmayan {} fiş verileri

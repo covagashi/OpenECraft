@@ -993,6 +993,7 @@ LED	Светодиод
 Labeling scheme (default: the scheme selected in the project)	Схема маркировки (по умолчанию: схема, выбранная в проекте)
 Lamp voltage	Напряжение лампы
 Languages and dictionary	Языки и словарь
+Last column of the page	Последний столбец страницы
 Last edited by	Последнее изменение
 Last inspection	Последняя проверка
 Last revision	Последняя ревизия
@@ -1302,6 +1303,7 @@ Nothing required	Ничего не требуется
 Number of NC contacts	Число размыкающих контактов
 Number of NO contacts	Число замыкающих контактов
 Number of changeover contacts	Число переключающих контактов
+Number of columns of the plot frame	Число столбцов рамки
 Number of cores	Число жил
 Number of devices	Число устройств
 Number of functions	Число функций
@@ -1310,6 +1312,7 @@ Number of pages	Число листов
 Number of parts	Число изделий
 Number of phases	Число фаз
 Number of poles	Число полюсов
+Number of rows of the plot frame	Число строк рамки
 Number of sheets	Количество листов
 Number of switch positions	Число положений переключателя
 Number of symbols	Число символов
@@ -1364,6 +1367,8 @@ Outputs to	Выходы на
 Outside	За пределами
 Outside of wall {}	Наружная сторона стены {}
 Outside wall	Наружная стена
+Over the project	По всему проекту
+Over the structure: {}	По структуре: {}
 Overcast sky	Пасмурное небо
 Overload aux contact NC	Вспомогательный контакт перегрузки, размыкающий
 Overload auxiliary contact	Вспомогательный контакт реле перегрузки
@@ -1455,6 +1460,7 @@ Panel layout in 3D (glTF)	Компоновка шкафа в 3D (glTF)
 Panel layout in 3D for FreeCAD (macro)	Компоновка шкафа в 3D для FreeCAD (макрос)
 Panel layout settings	Настройки компоновки шкафа
 Panel legend	Легенда шкафа
+Paper format of the plot frame	Формат бумаги рамки
 Paper size	Формат бумаги
 Parallel to the roof on roof hooks	Параллельно крыше на кровельных крюках
 Parking garage	Парковка
@@ -1505,6 +1511,7 @@ Plant structure after IEC 81346 (functions and locations), page sections, single
 Plastic	Пластик
 Plastic enclosure	Пластиковый корпус
 Plate {}	Панель {}
+Plot frame of the page	Рамка листа страницы
 Plot frame {} comes from standard {}, further down the list than {}	Рамка листа {} взята из стандарта {}, ниже по списку, чем {}
 Plug connectors with their parts: a sensor on M12 and a valve on M8, a fan and its thermostat on GX16 and GX12 aviation connectors, a buzzer on a D-sub 9 and an operator panel on a ribbon cable between two IDC sockets; the plugs window shows the pin-out of each plug on its mating faces with the wire and core colours.	Разъёмы с их изделиями: датчик на M12 и клапан на M8, вентилятор и его термостат на авиационных разъёмах GX16 и GX12, зуммер на D-sub 9 и пульт оператора на плоском шлейфе между двумя разъёмами IDC; окно разъёмов показывает распиновку каждого разъёма на его сторонах сочленения с цветами проводов и жил.
 Plug data of {} without pins	Данные штекера {} без контактов

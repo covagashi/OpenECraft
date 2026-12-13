@@ -1428,6 +1428,7 @@ Unknown bus system: {}	Неизвестная шинная система: {}
 Unknown cable: {}	Неизвестный кабель: {}
 Unknown check: {}	Неизвестная проверка: {}
 Unknown class: {}	Неизвестный класс: {}
+Unknown column numbering: {}	Неизвестная нумерация столбцов: {}
 Unknown connection end: {}	Неизвестный конец соединения: {}
 Unknown data type: {}	Неизвестный тип данных: {}
 Unknown direction {}: left, right, up or down	Неизвестное направление {}: left, right, up или down

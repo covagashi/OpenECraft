@@ -993,6 +993,7 @@ LED	LED
 Labeling scheme (default: the scheme selected in the project)	Merkintäskeema (oletus: projektissa valittu skeema)
 Lamp voltage	Lampun jännite
 Languages and dictionary	Kielet ja sanakirja
+Last column of the page	Sivun viimeinen sarake
 Last edited by	Viimeksi muokannut
 Last inspection	Viimeisin tarkastus
 Last revision	Viimeisin revisio
@@ -1302,6 +1303,7 @@ Nothing required	Ei vaadittu
 Number of NC contacts	Avautuvien koskettimien määrä
 Number of NO contacts	Sulkeutuvien koskettimien määrä
 Number of changeover contacts	Vaihtokoskettimien määrä
+Number of columns of the plot frame	Piirustuskehyksen sarakkeiden määrä
 Number of cores	Johdinten määrä
 Number of devices	Laitteiden määrä
 Number of functions	Toimintojen määrä
@@ -1310,6 +1312,7 @@ Number of pages	Sivujen määrä
 Number of parts	Osien määrä
 Number of phases	Vaiheiden määrä
 Number of poles	Napaluku
+Number of rows of the plot frame	Piirustuskehyksen rivien määrä
 Number of sheets	Arkkien määrä
 Number of switch positions	Kytkinasentojen määrä
 Number of symbols	Symbolien määrä
@@ -1364,6 +1367,8 @@ Outputs to	Lähdöt kohteeseen
 Outside	Ulkopuolella
 Outside of wall {}	Seinän {} ulkopuoli
 Outside wall	Ulkoseinä
+Over the project	Koko projektissa
+Over the structure: {}	Rakenteen mukaan: {}
 Overcast sky	Pilvinen taivas
 Overload aux contact NC	Ylikuormituksen apukosketin avautuva
 Overload auxiliary contact	Ylikuormareleen apukosketin
@@ -1455,6 +1460,7 @@ Panel layout in 3D (glTF)	Kaappiasennus 3D-muodossa (glTF)
 Panel layout in 3D for FreeCAD (macro)	Kaappiasennus 3D-muodossa FreeCADille (makro)
 Panel layout settings	Kaappiasennuksen asetukset
 Panel legend	Kaapin selite
+Paper format of the plot frame	Piirustuskehyksen paperikoko
 Paper size	Paperikoko
 Parallel to the roof on roof hooks	Katon suuntaisesti kattokoukuilla
 Parking garage	Pysäköintihalli
@@ -1505,6 +1511,7 @@ Plant structure after IEC 81346 (functions and locations), page sections, single
 Plastic	Muovi
 Plastic enclosure	Muovikotelo
 Plate {}	Levy {}
+Plot frame of the page	Sivun piirustuskehys
 Plot frame {} comes from standard {}, further down the list than {}	Piirustuskehys {} tulee standardista {}, listassa alempana kuin {}
 Plug connectors with their parts: a sensor on M12 and a valve on M8, a fan and its thermostat on GX16 and GX12 aviation connectors, a buzzer on a D-sub 9 and an operator panel on a ribbon cable between two IDC sockets; the plugs window shows the pin-out of each plug on its mating faces with the wire and core colours.	Liittimet osineen: anturi M12-liittimessä ja venttiili M8-liittimessä, tuuletin ja sen termostaatti GX16- ja GX12-liittimissä, summeri D-sub 9 -liittimessä ja ohjauspaneeli lattakaapelissa kahden IDC-liittimen välissä; liitinikkuna näyttää kunkin liittimen nastajärjestyksen liitinpinnoilla johtimien väreineen.
 Plug data of {} without pins	Pistoliittimen {} tiedot ilman nastoja

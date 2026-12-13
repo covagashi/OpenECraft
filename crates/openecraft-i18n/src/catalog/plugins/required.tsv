@@ -274,6 +274,7 @@ Column to put it before; without it: at the end	Spalte, vor die sie kommt; ohne:
 Column {} is listed twice	Spalte {} ist zweimal aufgeführt	La colonne {} figure deux fois	La columna {} aparece dos veces
 Columns not shown, comma separated (their headers); empty: all shown	Nicht gezeigte Spalten, durch Kommas getrennt (ihre Überschriften); leer: alle gezeigt	Colonnes non affichées, séparées par des virgules (leurs en-têtes) ; vide : toutes affichées	Columnas no mostradas, separadas por comas (sus encabezados); vacío: todas mostradas
 Columns of the pattern	Spalten des Musters	Colonnes du motif	Columnas del patrón
+Columns per page (page), continued over the project (project) or over the pages of the same structure (the key of an aspect: function, location …)	Spalten pro Seite (page), über das Projekt weitergezählt (project) oder über die Seiten derselben Struktur (der Schlüssel eines Aspekts: function, location …)	Colonnes par page (page), poursuivies sur le projet (project) ou sur les pages de la même structure (la clé d'un aspect : function, location …)	Columnas por página (page), continuadas por el proyecto (project) o por las páginas de la misma estructura (la clave de un aspecto: function, location …)
 Columns, comma separated: Material, Category, Text, Count, Enclosure, Group, No	Spalten, durch Komma getrennt: Material, Category, Text, Count, Enclosure, Group, No	Colonnes, séparées par des virgules : Material, Category, Text, Count, Enclosure, Group, No	Columnas, separadas por comas: Material, Category, Text, Count, Enclosure, Group, No
 Comma-separated up, right, down, left, all, or none	Kommagetrennt: up, right, down, left, all oder none	Séparés par des virgules : up, right, down, left, all ou none	Separados por comas: up, right, down, left, all o none
 Conductive frame that needs equipotential bonding	Leitfähiges Gestell, das in den Potentialausgleich einbezogen werden muss	Bâti conducteur à relier à la liaison équipotentielle	Bastidor conductor que necesita conexión equipotencial
@@ -2115,6 +2116,7 @@ Unknown cable: {}	Unbekanntes Kabel: {}	Câble inconnu : {}	Cable desconocido: {
 Unknown check: {}	Unbekannte Prüfung: {}	Contrôle inconnu : {}	Comprobación desconocida: {}
 Unknown class: {}	Unbekannte Klasse: {}	Classe inconnue : {}	Clase desconocida: {}
 Unknown colour code: {} (din, french, special)	Unbekannter Farbcode: {} (din, french, special)	Code couleur inconnu : {} (din, french, special)	Código de colores desconocido: {} (din, french, special)
+Unknown column numbering: {}	Unbekannte Spaltennummerierung: {}	Numérotation des colonnes inconnue : {}	Numeración de columnas desconocida: {}
 Unknown connection direction: {}	Unbekannte Anschlussrichtung: {}	Direction de connexion inconnue : {}	Dirección de conexión desconocida: {}
 Unknown connection end: {}	Unbekanntes Verbindungsende: {}	Extrémité de liaison inconnue : {}	Extremo de conexión desconocido: {}
 Unknown corner: {}	Unbekannte Ecke: {}	Coin inconnu : {}	Esquina desconocida: {}

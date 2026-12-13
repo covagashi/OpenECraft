@@ -993,6 +993,7 @@ LED	LED
 Labeling scheme (default: the scheme selected in the project)	Märkningsschema (standard: det schema som valts i projektet)
 Lamp voltage	Lampspänning
 Languages and dictionary	Språk och ordlista
+Last column of the page	Sidans sista kolumn
 Last edited by	Senast redigerad av
 Last inspection	Senaste besiktning
 Last revision	Senaste revision
@@ -1302,6 +1303,7 @@ Nothing required	Inget krävs
 Number of NC contacts	Antal brytande kontakter
 Number of NO contacts	Antal slutande kontakter
 Number of changeover contacts	Antal växlande kontakter
+Number of columns of the plot frame	Antal kolumner i ritningsramen
 Number of cores	Antal ledare
 Number of devices	Antal apparater
 Number of functions	Antal funktioner
@@ -1310,6 +1312,7 @@ Number of pages	Antal sidor
 Number of parts	Antal artiklar
 Number of phases	Antal faser
 Number of poles	Poltal
+Number of rows of the plot frame	Antal rader i ritningsramen
 Number of sheets	Antal blad
 Number of switch positions	Antal kopplingslägen
 Number of symbols	Antal symboler
@@ -1364,6 +1367,8 @@ Outputs to	Utgångar till
 Outside	Utanför
 Outside of wall {}	Utsidan av vägg {}
 Outside wall	Yttervägg
+Over the project	Över projektet
+Over the structure: {}	Över strukturen: {}
 Overcast sky	Mulen himmel
 Overload aux contact NC	Överlast hjälpkontakt brytande
 Overload auxiliary contact	Hjälpkontakt överlastskydd
@@ -1455,6 +1460,7 @@ Panel layout in 3D (glTF)	Skåplayout i 3D (glTF)
 Panel layout in 3D for FreeCAD (macro)	Skåplayout i 3D för FreeCAD (makro)
 Panel layout settings	Inställningar för skåplayout
 Panel legend	Teckenförklaring för skåp
+Paper format of the plot frame	Ritningsramens pappersformat
 Paper size	Pappersformat
 Parallel to the roof on roof hooks	Parallellt med taket på takkrokar
 Parking garage	Parkeringsgarage
@@ -1505,6 +1511,7 @@ Plant structure after IEC 81346 (functions and locations), page sections, single
 Plastic	Plast
 Plastic enclosure	Plastkapsling
 Plate {}	Plåt {}
+Plot frame of the page	Sidans ritningsram
 Plot frame {} comes from standard {}, further down the list than {}	Ritningsramen {} kommer från standarden {}, längre ner i listan än {}
 Plug connectors with their parts: a sensor on M12 and a valve on M8, a fan and its thermostat on GX16 and GX12 aviation connectors, a buzzer on a D-sub 9 and an operator panel on a ribbon cable between two IDC sockets; the plugs window shows the pin-out of each plug on its mating faces with the wire and core colours.	Kontaktdon med sina artiklar: en givare på M12 och en ventil på M8, en fläkt och dess termostat på GX16- och GX12-kontakter, en summer på en D-sub 9 och en manöverpanel på en flatkabel mellan två IDC-hylsor; kontaktfönstret visar stiftbeläggningen för varje kontakt på dess anslutningssidor med ledarnas färger.
 Plug data of {} without pins	Kontaktdonsdata för {} utan stift

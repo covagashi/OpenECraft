@@ -952,6 +952,7 @@ LED	LED
 Labeling scheme (default: the scheme selected in the project)	라벨링 스키마(기본값: 프로젝트에서 선택한 스키마)
 Lamp voltage	램프 전압
 Languages and dictionary	언어 및 사전
+Last column of the page	페이지의 마지막 열
 Last edited by	마지막 편집자
 Last inspection	최종 점검
 Last revision	마지막 개정
@@ -1251,6 +1252,7 @@ Nothing required	요구 없음
 Number of NC contacts	b접점 수
 Number of NO contacts	a접점 수
 Number of changeover contacts	c접점 수
+Number of columns of the plot frame	플롯 프레임의 열 수
 Number of cores	심선 수
 Number of devices	장치 수
 Number of functions	기능 수
@@ -1259,6 +1261,7 @@ Number of pages	페이지 수
 Number of parts	부품 수
 Number of phases	상수
 Number of poles	극수
+Number of rows of the plot frame	플롯 프레임의 행 수
 Number of sheets	시트 수
 Number of switch positions	스위치 위치 수
 Number of symbols	심볼 수
@@ -1311,6 +1314,8 @@ Output signal	출력 신호
 Output voltage	출력 전압
 Outputs to	출력 대상
 Outside	외부
+Over the project	프로젝트 전체
+Over the structure: {}	구조별: {}
 Overcast sky	흐린 하늘
 Overload aux contact NC	과부하 보조 접점 b접점
 Overload auxiliary contact	과부하 보조 접점
@@ -1401,6 +1406,7 @@ Panel layout in 3D (SolidCraft)	3D 패널 레이아웃(SolidCraft)
 Panel layout in 3D (glTF)	3D 패널 레이아웃(glTF)
 Panel layout settings	패널 레이아웃 설정
 Panel legend	패널 범례
+Paper format of the plot frame	플롯 프레임의 용지 형식
 Paper size	용지 크기
 Parallel to the roof on roof hooks	지붕 후크 위에 지붕과 평행
 Parking garage	주차장
@@ -1450,6 +1456,7 @@ Plant structure after IEC 81346 (functions and locations), page sections, single
 Plastic	플라스틱
 Plastic enclosure	플라스틱 외함
 Plate {}	판 {}
+Plot frame of the page	페이지의 플롯 프레임
 Plot frame {} comes from standard {}, further down the list than {}	플롯 프레임 {}은(는) 표준 {}에서 왔으며, 목록에서 {}보다 아래에 있습니다
 Plug connectors with their parts: a sensor on M12 and a valve on M8, a fan and its thermostat on GX16 and GX12 aviation connectors, a buzzer on a D-sub 9 and an operator panel on a ribbon cable between two IDC sockets; the plugs window shows the pin-out of each plug on its mating faces with the wire and core colours.	부품이 지정된 커넥터: M12의 센서와 M8의 밸브, GX16 및 GX12 항공 커넥터의 팬과 온도 스위치, D-sub 9의 부저, 두 IDC 소켓 사이 리본 케이블의 조작 패널; 플러그 창은 각 플러그의 핀 배치를 결합면에 전선과 심선 색상으로 표시합니다.
 Plug data of {} without pins	핀이 없는 {}의 플러그 데이터

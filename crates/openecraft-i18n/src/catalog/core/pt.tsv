@@ -993,6 +993,7 @@ LED	LED
 Labeling scheme (default: the scheme selected in the project)	Esquema de etiquetagem (padrão: o esquema selecionado no projeto)
 Lamp voltage	Tensão da lâmpada
 Languages and dictionary	Idiomas e dicionário
+Last column of the page	Última coluna da página
 Last edited by	Última edição por
 Last inspection	Última inspeção
 Last revision	Última revisão
@@ -1302,6 +1303,7 @@ Nothing required	Nada exigido
 Number of NC contacts	Número de contatos NF
 Number of NO contacts	Número de contatos NA
 Number of changeover contacts	Número de contatos reversores
+Number of columns of the plot frame	Número de colunas da moldura
 Number of cores	Número de veias
 Number of devices	Número de dispositivos
 Number of functions	Número de funções
@@ -1310,6 +1312,7 @@ Number of pages	Número de páginas
 Number of parts	Número de peças
 Number of phases	Número de fases
 Number of poles	Número de polos
+Number of rows of the plot frame	Número de linhas da moldura
 Number of sheets	Número de folhas
 Number of switch positions	Número de posições de comutação
 Number of symbols	Número de símbolos
@@ -1364,6 +1367,8 @@ Outputs to	Saídas para
 Outside	Fora
 Outside of wall {}	Lado externo da parede {}
 Outside wall	Parede externa
+Over the project	Em todo o projeto
+Over the structure: {}	Pela estrutura: {}
 Overcast sky	Céu nublado
 Overload aux contact NC	Contato auxiliar de sobrecarga NF
 Overload auxiliary contact	Contato auxiliar do relé de sobrecarga
@@ -1455,6 +1460,7 @@ Panel layout in 3D (glTF)	Layout do painel em 3D (glTF)
 Panel layout in 3D for FreeCAD (macro)	Layout do painel em 3D para FreeCAD (macro)
 Panel layout settings	Configurações do layout do painel
 Panel legend	Legenda do painel
+Paper format of the plot frame	Formato de papel da moldura
 Paper size	Tamanho do papel
 Parallel to the roof on roof hooks	Paralelo ao telhado sobre ganchos
 Parking garage	Garagem
@@ -1505,6 +1511,7 @@ Plant structure after IEC 81346 (functions and locations), page sections, single
 Plastic	Plástico
 Plastic enclosure	Caixa plástica
 Plate {}	Placa {}
+Plot frame of the page	Moldura de plotagem da página
 Plot frame {} comes from standard {}, further down the list than {}	A moldura de plotagem {} vem da norma {}, mais abaixo na lista que {}
 Plug connectors with their parts: a sensor on M12 and a valve on M8, a fan and its thermostat on GX16 and GX12 aviation connectors, a buzzer on a D-sub 9 and an operator panel on a ribbon cable between two IDC sockets; the plugs window shows the pin-out of each plug on its mating faces with the wire and core colours.	Conectores com suas peças: um sensor em M12 e uma válvula em M8, um ventilador e seu termostato em conectores aviação GX16 e GX12, uma campainha em um D-sub 9 e um painel de operação em um cabo flat entre dois soquetes IDC; a janela de conectores mostra a pinagem de cada conector em suas faces de acoplamento com as cores dos fios e condutores.
 Plug data of {} without pins	Dados de plugue de {} sem pinos

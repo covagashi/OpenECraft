@@ -189,6 +189,15 @@ auch rechts*, *Spaltenbeschriftung auch unten*; `set_frame` mit `margin_y`,
 `right_strip`, `bottom_strip`). Ein Rahmen aus einer Norm des Projekts (*Normen* unten)
 wird mit seiner Norm aufgeführt und kann nicht bearbeitet werden: Kopieren Sie ihn, um ihn
 zu ändern.
+*Spaltennummerierung* (`set_frame` mit `column_numbering`) beginnt die Spalten auf jeder
+Seite neu (*Pro Seite*), zählt sie über die Seiten des Projekts weiter (*Über das Projekt*)
+oder über die Seiten derselben Struktur (z. B. *Über die Struktur: Funktion*: Die Seiten von
+`=A1` zählen gemeinsam weiter, `=A2` beginnt wieder bei 1). Seiten ohne Leisten wie das
+Deckblatt fügen keine Spalten hinzu, und Querverweise nennen die Spalten, die die Leisten
+zeigen. Sondertexte des Rahmens: `{frame}`, `{frame.paper}`, `{frame.size}`,
+`{frame.columns}`, `{frame.rows}`, `{frame.column.first}` und `{frame.column.last}` in
+Schriftfeldern; Texte einer Rahmenzeichnung füllen alle Platzhalter der Schriftfelder und
+nehmen außerdem `{frame.column}` und `{frame.row}`, die Spalte und Zeile am Text.
 **Stempel**: ein großer Text quer über jede Seite, der dem Revisionsablauf folgt, z. B.
 ENTWURF, während eine Revision vorbereitet wird, ZUR FREIGABE in der Prüfung, nichts
 (oder WIE GEBAUT) nach der

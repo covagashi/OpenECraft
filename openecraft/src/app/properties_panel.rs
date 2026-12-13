@@ -783,7 +783,7 @@ impl App {
                 ui.end_row();
             }
             ui.label(tr("Position"));
-            ui.label(tr_fmt!("{} / {} mm  (column {})", format!("{:.0}", s.pos.x), format!("{:.0}", s.pos.y), openecraft_core::frame::of_page(&self.session.prj, pi).column_of(s.pos)));
+            ui.label(tr_fmt!("{} / {} mm  (column {})", format!("{:.0}", s.pos.x), format!("{:.0}", s.pos.y), openecraft_core::frame::column_of(&self.session.prj, pi, s.pos)));
             ui.end_row();
         });
         if let Func::Aux(_) = def.func {
