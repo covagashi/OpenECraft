@@ -728,10 +728,19 @@ done before it is, a bad text merge, or a project copied while it is open. Again
   before it applies a guest's transaction and after the flush (`Host::confirm`, `share::record`). A guest whose
   host closed takes over at once (the lease is handed over); one whose host stopped answering takes over once the
   heartbeat is older than the lease, replaying the old host's lines though its program may still hold them as live
-  (`replay::pending_taken_over`). Limits: a key in the session file instead of the certificate of ADR 0008 (no
-  crate of the workspace makes one; the connection has no forward secrecy); a host that lost the lease refuses its
-  guests and stops writing but does not yet rejoin the new host by itself; the fold of a new host still stops
-  below the lines of an old host whose program holds them as live (`journal::live_floor`).
+  (`replay::pending_taken_over`); so does a program that opens the folder and takes it over
+  (`Session::replay_taken_over`). The new host records how far it read them in `journal/<client>-<session>.cut`
+  (`journal::write_cut`): `journal::segments` reads no line of that session after the cut, `replay::drop_replayed`
+  drops its segments once a fold holds the cut (the cut goes with the last of them) and `journal::live_floor` leaves
+  the session to the new host. The old host, once its heartbeat or a check of the lease finds the higher number,
+  answers the requests it holds nothing (the guests send them to the new host), closes its listener, drops its
+  journal and follows the new host, sending it its steps journaled after the cut (`Session::leave_lost_host`). The
+  guards exclude each other: `Host::start` hosts no folder whose lease a host holds (`lease::holder`), which
+  `Client::join` joins instead, and `share::open` joins a program that holds `.lock`; each looks again after it took
+  its own. Limits: a key in the session file instead of the certificate of ADR 0008 (no crate of the workspace makes
+  one; the connection has no forward secrecy); the claim and the connection run on the session's thread (only a
+  host that has not written its address yet is asked again, `share::Unopened`); a line the old host writes between
+  the new host's read of its journal and the cut is neither replayed nor sent again.
   Limits: only the editor hosts a share (a long-lived MCP server hosts on a local disk only); the hook installed for
   the user (3.29) and the browser's tabs come later.
 

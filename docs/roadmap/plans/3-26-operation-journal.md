@@ -382,13 +382,42 @@ the heartbeat of a host that does not edit and a lost host noticing it, two gues
 winner, the sealed messages (no key and no text on the wire, a changed message refused); in the session (a folder
 on the disk told to be a share): a second editor follows the host over the network and takes over when it closes,
 a host that lost the lease confirms nothing. Still left for later: a session whose host lost the lease rejoins the
-new host by itself (today it refuses and its folds fail with the reason; the steps it journaled after the takeover
-have to be sent again without applying twice those the new host replayed); a guest whose host went without a
+new host by itself (done after the review, below); a guest whose host went without a
 hand-over asks again at every frame until the lease runs out; the fold of a new host still stops below the lines of
-an old host whose program holds them as live (`journal::live_floor`); guests that cannot reach the host opening
+an old host whose program holds them as live (done after the review, below); guests that cannot reach the host opening
 read-only, the permanent owner and the check-out; an MCP server or command line run on a share (they keep the
 lock); the lease times as project settings; macOS mounts not told as shares; 5.11's tests on the servers and NAS of
 ADR 0008.
+
+Amended after the review of PR 5d: **a host that lost the lease.** The new host records how far it read the old
+host's journal, as ADR 0008 says (`journal/<client>-<session>.cut`, `journal::write_cut`, written by
+`share::taken_over_lines`); the lines of that session after the cut are never read (`journal::segments`,
+`replay::drop_replayed`, which drops the segment and the cut with the last segment of its session), and
+`journal::live_floor` leaves a session with a cut to the new host, so its fold no longer stops below the lines it
+took over. A session that opens a folder on a share and takes it over (not only a guest whose host went) replays
+those lines too (`Session::replay_taken_over`). The old host, once its heartbeat or a check of the lease finds the
+higher number, gives a request it holds no answer (a guest hears none, `Failed::Unanswered`, and sends its
+transaction to the new host instead of dropping it as refused), closes its listener, drops its journal and follows
+the new host by itself, sending it its own steps journaled after the cut (`Session::leave_lost_host`; without a
+cut the new host has not read the journal yet and reads them all). A check of the lease that fails after the line
+is written answers nothing either (whether the new host read it is not known; sent again, a transaction already in
+the project is refused as stale and the guest reads the files). A check that fails for a moment before a line is
+published (the share) makes the guests read the files again instead of leaving a gap. **The two guards exclude each
+other:** a program that would take `.lock` joins a host that holds the lease within it (`lease::holder`,
+`Client::join`, `Host::start`), and a program that would claim the lease joins the program that holds `.lock`; each
+looks for the other after it took its own, so of two that start at once one sees the other (where the lock of the
+operating system reaches across the share). The lease names the host it took over from as `claim` read it
+(`Lease::previous`), not as read before. Only a host that has not written where it is reached is asked again
+(`share::Unopened`); a share that cannot be read is not. The listener serves at most 64 connections at once and
+closes one idle for a minute, also in the middle of a message; the debug form of a session file hides its key; the
+name of a Linux computer comes from `/proc/sys/kernel/hostname` or `/etc/hostname` when the environment has none, and
+a host of a computer without a name is never taken for one of this program. Tests: in the session a guest of a host
+that lost the lease reaches the new host, a lease check that fails for a moment makes the guest read the files, a
+lost host sends its later step and leaves nothing to replay, a share that cannot be read is not asked again; in
+core the cut, the fold past the lines taken over, both guards joining each other, the bound of connections, the
+name of the computer, the previous host and the hidden key. Still left for later: the claim and the connection on a
+job thread instead of the session's; the moment between the new host reading the old host's journal and writing the
+cut (a line written then is neither read nor sent again).
 
 **PR 6 (S). Benchmark.** Save cost at 500, 2,000 and 5,000 pages before and after; results into
 [storage.md](../../architecture/storage.md#speed-of-the-storage-layer). Done-when 3.

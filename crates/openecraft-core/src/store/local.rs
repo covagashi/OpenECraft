@@ -24,7 +24,7 @@
 //! instead of the lock: the host listens on the network, and the requests and answers go
 //! sealed with the key of its session file ([`super::share::wire`]).
 
-use super::lease::{Held, LeaseError, SessionFile};
+use super::lease::{self, Held, LeaseError, SessionFile, Times};
 use super::share::{self, wire};
 use super::{journal, replay};
 use crate::engine::{Op, Txn};
@@ -35,7 +35,7 @@ use serde::{Deserialize, Serialize};
 use std::io::{self, BufRead, BufReader, Read, Write};
 use std::net::{Ipv4Addr, SocketAddr, TcpListener, TcpStream, ToSocketAddrs};
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU8, AtomicUsize, Ordering};
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
 use std::collections::{BTreeMap, VecDeque};
 use std::sync::{Arc, Condvar, Mutex};
@@ -69,6 +69,10 @@ const SINCE_WAIT: Duration = Duration::from_secs(1);
 const GUEST_SEEN: Duration = Duration::from_secs(5);
 /// The transactions the host keeps for its guests; a guest further behind reads the files again.
 const KEPT: usize = 4096;
+/// The connections the listener serves at once (two per guest: its sends and its follower);
+/// one more is closed at once, before its handshake, so that a flood of them on the network
+/// does not start a thread each.
+pub(crate) const MAX_CONNECTIONS: usize = 64;
 
 /// Called by the listener for every request: the owner of the host answers it on its thread (a repaint).
 pub type Wake = Arc<dyn Fn() + Send + Sync>;
@@ -248,6 +252,8 @@ pub struct Host {
     guard: Guard,
     published: Shared,
     key: String,
+    /// The connections the listener serves now ([`MAX_CONNECTIONS`]).
+    connections: Arc<AtomicUsize>,
 }
 
 /// What makes a program the host of its folder.
@@ -322,7 +328,16 @@ impl Host {
         if !fs.stat(project_dir)?.is_dir {
             return Err(io::Error::new(io::ErrorKind::NotADirectory, project_dir.display().to_string()));
         }
+        // A program that hosts the folder under the lease of a share hosts it for this one too
+        // ([`Client::join`]); it looks for the lock after it took the lease, as this one for
+        // the lease after it took the lock: of two that start at once, one sees the other.
+        if leased(&*fs, project_dir) {
+            return Ok(None);
+        }
         let Some(lock) = fs.try_hold(&project_dir.join(LOCK_FILE))? else { return Ok(None) };
+        if leased(&*fs, project_dir) {
+            return Ok(None);
+        }
         let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0))?;
         let port = listener.local_addr()?.port();
         let key = format!("{:016x}{:016x}", uuid::random(), uuid::random());
@@ -348,8 +363,15 @@ impl Host {
         let stopped = Arc::clone(&stop);
         let published: Shared = Arc::new((Mutex::new(Published { epoch: 1, floor: seq, txns: VecDeque::new(), seen: None }), Condvar::new()));
         let shared = Arc::clone(&published);
-        let thread = std::thread::Builder::new().name("local-host".into()).spawn(move || listen(&listener, &mode, &tx, &wake, &stopped, &shared, wait))?;
-        Ok(Host { incoming, port, wake_at, stop, thread: Some(thread), guard, published, key })
+        let connections = Arc::new(AtomicUsize::new(0));
+        let serving = Arc::clone(&connections);
+        let thread = std::thread::Builder::new().name("local-host".into()).spawn(move || listen(&listener, &mode, &tx, &wake, &stopped, &shared, wait, &serving))?;
+        Ok(Host { incoming, port, wake_at, stop, thread: Some(thread), guard, published, key, connections })
+    }
+
+    /// The connections the listener serves now (at most [`MAX_CONNECTIONS`]).
+    pub fn connections(&self) -> usize {
+        self.connections.load(Ordering::SeqCst)
     }
 
     /// The requests that arrived, oldest first.
@@ -472,27 +494,47 @@ impl Drop for Host {
     }
 }
 
-/// The listener: one thread per connection, each passing its requests on.
-fn listen(listener: &TcpListener, mode: &Listening, tx: &Sender<Incoming>, wake: &Wake, stop: &AtomicBool, published: &Shared, wait: Duration) {
+/// The listener: one thread per connection, each passing its requests on, at most
+/// [`MAX_CONNECTIONS`] at once (`serving` counts them); a connection idle for
+/// [`wire::IDLE`], also in the middle of a message, is closed.
+#[allow(clippy::too_many_arguments)]
+fn listen(listener: &TcpListener, mode: &Listening, tx: &Sender<Incoming>, wake: &Wake, stop: &AtomicBool, published: &Shared, wait: Duration, serving: &Arc<AtomicUsize>) {
     for stream in listener.incoming() {
         if stop.load(Ordering::SeqCst) {
             return;
         }
         let Ok(stream) = stream else { continue };
+        if serving.try_update(Ordering::SeqCst, Ordering::SeqCst, |n| (n < MAX_CONNECTIONS).then_some(n + 1)).is_err() {
+            continue;
+        }
+        let counted = Counted(Arc::clone(serving));
         let (mode, tx, wake, published) = (mode.clone(), tx.clone(), Arc::clone(wake), Arc::clone(published));
-        _ = std::thread::Builder::new().name("local-client".into()).spawn(move || match mode {
-            Listening::Plain(key) => {
-                if let Ok(mut lines) = Lines::new(stream) {
-                    serve(&mut lines, Some(&key), &tx, &wake, &published, wait);
+        _ = std::thread::Builder::new().name("local-client".into()).spawn(move || {
+            let _counted = counted;
+            match mode {
+                Listening::Plain(key) => {
+                    if let Ok(mut lines) = stream.set_read_timeout(Some(wire::IDLE)).and_then(|()| Lines::new(stream)) {
+                        serve(&mut lines, Some(&key), &tx, &wake, &published, wait);
+                    }
                 }
-            }
-            // A guest that does not prove the key gets nothing passed on.
-            Listening::Sealed(secret) => {
-                if let Ok(mut sealed) = wire::accept(stream, &secret) {
-                    serve(&mut sealed, None, &tx, &wake, &published, wait);
+                // A guest that does not prove the key gets nothing passed on.
+                Listening::Sealed(secret) => {
+                    if let Ok(mut sealed) = wire::accept(stream, &secret) {
+                        serve(&mut sealed, None, &tx, &wake, &published, wait);
+                    }
                 }
             }
         });
+    }
+}
+
+/// A connection the listener serves ([`MAX_CONNECTIONS`]): counted until its thread ends, or
+/// at once when no thread starts.
+struct Counted(Arc<AtomicUsize>);
+
+impl Drop for Counted {
+    fn drop(&mut self) {
+        self.0.fetch_sub(1, Ordering::SeqCst);
     }
 }
 
@@ -542,6 +584,11 @@ pub fn is_hosted(fs: &dyn FileSystem, project_dir: &Path) -> bool {
     fs.is_held(&project_dir.join(LOCK_FILE))
 }
 
+/// Whether a program hosts the project folder `project_dir` under the lease of a share now ([`lease::holder`]).
+fn leased(fs: &dyn FileSystem, project_dir: &Path) -> bool {
+    lease::holder(fs, project_dir, uuid::now_ms(), Times::default()).is_some()
+}
+
 /// What a program finds that opens a project folder.
 pub enum Join {
     /// No program hosts it: this one works alone.
@@ -567,11 +614,16 @@ enum Via {
 }
 
 impl Client {
-    /// Joins the host of the project folder `project_dir`, if a program hosts it; an error
+    /// Joins the host of the project folder `project_dir`, if a program hosts it: one of this
+    /// computer under the lock of the operating system, or one that holds the lease of a share
+    /// ([`share::open`]; the program did not tell that the folder lies on a share). An error
     /// when one does but its session file cannot be read (the program cannot join then).
     pub fn join(fs: &dyn FileSystem, project_dir: &Path) -> Result<Join, String> {
         if !is_hosted(fs, project_dir) {
-            return Ok(Join::Alone);
+            return match lease::holder(fs, project_dir, uuid::now_ms(), Times::default()) {
+                Some(file) => Client::on_share(&file).map(Join::Joined).ok_or_else(|| tr("Another program hosts the project on the share but has not written yet where it is reached").to_string()),
+                None => Ok(Join::Alone),
+            };
         }
         let file = project_dir.join(SESSION_DIR).join(LOCAL_FILE);
         let host = fs.read(&file).map_err(|e| io_error(&e)).and_then(|bytes| serde_json::from_slice::<Announcement>(&bytes).map_err(|e| e.to_string()));
@@ -609,10 +661,15 @@ impl Client {
     /// The host of the session file `file` of a share, reached at its address over the
     /// network with its key; none when the file names no address or key (not written yet).
     pub(crate) fn on_share(file: &SessionFile) -> Option<Client> {
+        Client::on_share_at(file, &share::computer())
+    }
+
+    /// [`Client::on_share`] on the computer named `here`.
+    fn on_share_at(file: &SessionFile, here: &str) -> Option<Client> {
         let secret = wire::Secret::from_hex(&file.key)?;
         let port = file.address.rsplit_once(':').and_then(|(_, port)| port.parse().ok())?;
         // Of this program only on this computer (two windows): the host answers on its thread then.
-        let pid = if file.computer == share::computer() { file.pid } else { 0 };
+        let pid = if share::same_computer(&file.computer, here) { file.pid } else { 0 };
         let host = Announcement { v: VERSION, port, key: secret.to_hex(), client: file.client, session: file.session.clone(), app: file.app.clone(), pid };
         Some(Client { host, via: Via::Share { address: file.address.clone(), secret } })
     }

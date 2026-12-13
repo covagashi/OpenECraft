@@ -296,3 +296,98 @@ fn wait_for(done: impl Fn() -> bool) {
         std::thread::sleep(Duration::from_millis(5));
     }
 }
+
+#[test]
+fn lines_the_old_host_writes_after_the_takeover_are_never_replayed() {
+    let fs: Fs = MemoryFs::shared();
+    let dir = plant(&fs);
+    let mut a_journal = Journal::open(fs.clone(), &dir, 3).unwrap();
+    let session = a_journal.session().to_string();
+    let (_, a_clock) = clock(0);
+    let a = host_of(open_at(&fs, &dir, 3, &session, &a_clock));
+    assert_eq!(record(&a, &mut a_journal, &txn("before the sleep")), Ok(1));
+    // Another program takes over after the lease and reads the old host's lines.
+    let (_, b_clock) = clock(3 * MINUTE);
+    let b = host_of(open_at(&fs, &dir, 4, "c3d4", &b_clock));
+    assert_eq!(taken_over_lines(&*fs, &dir, &b).unwrap().max_seq(), 1);
+    assert_eq!(journal::cut(&*fs, &dir, 3, &session), Some(1), "it records how far it read them");
+    // The old host wakes and journals before it notices; then its program ends.
+    a_journal.record(&txn("after the wake")).unwrap();
+    a_journal.flush().unwrap();
+    drop(a);
+    drop(a_journal);
+    let pending = replay::pending(&*fs, &dir).unwrap();
+    assert_eq!(pending.max_seq(), 1, "the line after the takeover is not read");
+    assert!(lines(&fs, &dir).iter().all(|(_, command)| command != "after the wake"));
+    // Once a fold holds what was read, the segment goes, and its cut with it.
+    assert_eq!(replay::drop_replayed(&*fs, &dir, pending.segments(), 1), 1);
+    assert_eq!(journal::cut(&*fs, &dir, 3, &session), None);
+    drop(b);
+}
+
+#[test]
+fn a_program_that_finds_the_folder_held_under_the_lock_joins_it_instead_of_leasing_it() {
+    let dir = std::env::temp_dir().join(format!("openecraft-share-locked-{}", std::process::id()));
+    _ = std::fs::remove_dir_all(&dir);
+    let fs = crate::fsys::native();
+    fs.create_dir_all(&dir).unwrap();
+    // A program that took the folder as one of its computer (it did not tell it lies on a share).
+    let locked = Host::start(fs.clone(), &dir, 3, "a1b2", 0, "editor", Arc::new(|| {})).unwrap().expect("hosts under the lock");
+    let (_, now) = clock(crate::uuid::now_ms());
+    let opened = open(fs.clone(), &dir, &me(4, "c3d4"), &Options::loopback(), now, Arc::new(|| {})).unwrap();
+    let client = guest_of(opened);
+    assert!(!client.is_on_share() && client.host.port == locked.port(), "it joins the program that holds the lock");
+    assert!(lease::numbers(&*fs, &dir).unwrap().is_empty(), "no lease is taken beside the lock");
+    drop(locked);
+    _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_program_that_would_take_the_lock_joins_the_host_under_the_lease_instead() {
+    let dir = std::env::temp_dir().join(format!("openecraft-share-leased-{}", std::process::id()));
+    _ = std::fs::remove_dir_all(&dir);
+    let fs = crate::fsys::native();
+    fs.create_dir_all(&dir).unwrap();
+    let (_, now) = clock(crate::uuid::now_ms());
+    let leased = host_of(open(fs.clone(), &dir, &me(3, "a1b2"), &Options::loopback(), now, Arc::new(|| {})).unwrap());
+    // A program that opens the folder as one of its computer (WSL, a mount it does not know).
+    assert!(Host::start(fs.clone(), &dir, 4, "c3d4", 0, "editor", Arc::new(|| {})).unwrap().is_none(), "it does not host under the lock");
+    assert!(!local::is_hosted(&*fs, &dir));
+    let Ok(Join::Joined(client)) = Client::join(&*fs, &dir) else { panic!("joins the host under the lease") };
+    assert!(client.is_on_share() && client.host.port == leased.port());
+    drop(leased);
+    _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn the_name_of_the_computer_comes_from_the_files_of_linux_when_the_environment_has_none() {
+    let fs = MemoryFs::new();
+    fs.create_dir_all(Path::new("/etc")).unwrap();
+    fs.write(Path::new("/etc/hostname"), b"plant-pc\n").unwrap();
+    assert_eq!(computer_of(|_| None, &fs), "plant-pc");
+    assert_eq!(computer_of(|name| (name == "HOSTNAME").then(String::new), &fs), "plant-pc", "an empty name names nothing");
+    assert_eq!(computer_of(|name| (name == "COMPUTERNAME").then(|| "PC-1".to_string()), &fs), "PC-1");
+    assert_eq!(computer_of(|_| None, &MemoryFs::new()), "");
+}
+
+#[test]
+fn the_new_host_folds_past_the_lines_it_took_over_while_the_old_hosts_program_still_holds_them() {
+    let dir = std::env::temp_dir().join(format!("openecraft-share-cut-live-{}", std::process::id()));
+    _ = std::fs::remove_dir_all(&dir);
+    let fs = crate::fsys::native();
+    fs.create_dir_all(&dir).unwrap();
+    let mut old = Journal::open(fs.clone(), &dir, 3).unwrap();
+    let session = old.session().to_string();
+    let (_, asleep) = clock(crate::uuid::now_ms());
+    let a = host_of(open(fs.clone(), &dir, &me(3, &session), &Options::loopback(), asleep, Arc::new(|| {})).unwrap());
+    assert_eq!(record(&a, &mut old, &txn("before the sleep")), Ok(1));
+    let (_, later) = clock(crate::uuid::now_ms() + 10 * MINUTE);
+    let b = host_of(open(fs.clone(), &dir, &me(4, "c3d4"), &Options::loopback(), later, Arc::new(|| {})).unwrap());
+    assert_eq!(journal::live_floor(&*fs, &dir, Some((4, "c3d4"))), Some(1), "before the takeover the line is the old host's to fold");
+    assert_eq!(taken_over_lines(&*fs, &dir, &b).unwrap().max_seq(), 1);
+    assert_eq!(journal::live_floor(&*fs, &dir, Some((4, "c3d4"))), None, "the new host folds what it read");
+    drop(b);
+    drop(a);
+    drop(old);
+    _ = std::fs::remove_dir_all(&dir);
+}

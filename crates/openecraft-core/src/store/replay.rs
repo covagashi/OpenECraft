@@ -29,6 +29,9 @@ pub struct Pending {
     segments: Vec<String>,
     /// Segments, or lines of them, that cannot be read: they stay.
     errors: Vec<String>,
+    /// The highest number of the lines of the host taken over ([`pending_taken_over`]): how
+    /// far the new host read them ([`journal::write_cut`]).
+    taken_over: u64,
     /// The lowest number not folded of the segments of sessions that run now
     /// ([`journal::is_live`]): left to their program, neither replayed nor dropped.
     live: Option<u64>,
@@ -73,6 +76,9 @@ pub fn pending_taken_over(fs: &dyn FileSystem, project_dir: &Path, from: Option<
             pending.live = pending.live.into_iter().chain(first).min();
             continue;
         }
+        if taken_over(&segment.name) {
+            pending.taken_over = pending.taken_over.max(segment.lines.iter().map(|l| l.seq).max().unwrap_or(0));
+        }
         match &segment.error {
             Some(e) => pending.errors.push(format!("{} ({}): {}", segment.name, e.line, e.message)),
             None => pending.segments.push(segment.name.clone()),
@@ -99,6 +105,11 @@ impl Pending {
     /// program has the folder open ([`journal::is_live`]).
     pub fn has_live(&self) -> bool {
         self.live.is_some()
+    }
+
+    /// The highest number of the lines of the host taken over that were read ([`pending_taken_over`]); 0 without one.
+    pub fn taken_over_seq(&self) -> u64 {
+        self.taken_over
     }
 
     /// The highest number of the lines to replay; 0 without one.
@@ -157,7 +168,8 @@ impl Replayed {
 pub fn drop_replayed(fs: &dyn FileSystem, project_dir: &Path, names: &[String], seq: u64) -> usize {
     let dir = project_dir.join(journal::DIR);
     let read = |name: &String| Some((name.clone(), fs.read(&dir.join(name)).ok()?));
-    let folded: Vec<(String, Vec<u8>)> = names.iter().filter_map(read).filter(|(_, bytes)| crate::engine::journal::max_seq(bytes) <= seq).collect();
+    // A segment's lines after its cut are never read (a host that lost the folder of a share wrote them).
+    let folded: Vec<(String, Vec<u8>)> = names.iter().filter_map(read).filter(|(name, bytes)| journal::counted_max_seq(fs, project_dir, name, bytes) <= seq).collect();
     if journal::remove_kept(fs, project_dir, &folded) == 0 {
         return 0;
     }
@@ -168,6 +180,11 @@ pub fn drop_replayed(fs: &dyn FileSystem, project_dir: &Path, names: &[String], 
         let live = dir.join(journal::live_name(client, &session));
         if !other && !fs.is_held(&live) {
             _ = fs.remove_file(&live);
+            // The cut goes with the last segment of its session, whose program writes no more.
+            let left = journal::segments(fs, project_dir).is_ok_and(|read| read.segments.iter().any(|s| journal::segment_key(&s.name).3 == session && journal::segment_key(&s.name).1 == client));
+            if !left {
+                _ = fs.remove_file(&dir.join(journal::cut_name(client, &session)));
+            }
         }
     }
     gone.len()

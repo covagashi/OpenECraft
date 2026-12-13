@@ -160,6 +160,10 @@ pub struct Session {
     host: Option<openecraft_core::store::local::Host>,
     /// Requests of other programs waiting for the end of an edit.
     requests: Vec<openecraft_core::store::local::Incoming>,
+    /// The steps of this session a host on a share journaled lately (number of the line, of the
+    /// step, transaction): those after the point the program that took the folder over read
+    /// its journal to go to that program ([`Session::serve_clients`]).
+    own_lines: std::collections::VecDeque<(u64, u64, openecraft_core::engine::Txn)>,
     /// The host this session follows when another program hosts its folder ([`local`]): it
     /// sends its transactions there instead of journaling them.
     guest: Option<local::Joined>,
@@ -451,6 +455,7 @@ impl Session {
             fold_retry: None,
             host: None,
             requests: Vec::new(),
+            own_lines: std::collections::VecDeque::new(),
             guest: None,
             wake: Arc::default(),
             focused: false,
@@ -714,6 +719,8 @@ impl Session {
         self.fold_retry = None;
         self.unfolded_since = None;
         self.replayed.clear();
+        self.own_lines.clear();
+        self.replay_taken_over();
     }
 
     /// Like [`Session::attach_store`] for a project restored with unsaved changes: `base`
@@ -794,10 +801,16 @@ impl Session {
             return self.send_to_host(&fresh);
         }
         let (mut recorded, mut refused) = (Vec::new(), false);
+        let on_share = self.host.as_ref().is_some_and(openecraft_core::store::local::Host::on_share);
         if let Some(journal) = &mut self.journal {
-            for (_, txn) in fresh {
+            for (step, txn) in fresh {
                 match journal.record(&txn) {
-                    Ok(seq) => recorded.push((seq, txn)),
+                    Ok(seq) => {
+                        if on_share {
+                            local::keep_own_line(&mut self.own_lines, seq, step, &txn);
+                        }
+                        recorded.push((seq, txn));
+                    }
                     // A line the journal refuses (a number that is no finite number) is kept by a fold at once.
                     Err(_) => {
                         self.unfolded_since = Some(0);

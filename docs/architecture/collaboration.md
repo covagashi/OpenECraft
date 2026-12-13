@@ -86,13 +86,16 @@ secrecy) needs a crate the workspace does not have yet.
 **Built (3.26 PR 5d).** An editor that opens a folder on a share (a `\\server\share` path, a mapped drive, a network
 mount on Linux) claims the `.session/<n>.json` lease instead of `.lock`: the first hosts and writes its address and
 key there, with a heartbeat renewed by a thread of its own; the next ones join it over the network with the requests
-of one computer ([below](#several-programs-on-one-computer)), sealed. The host puts every transaction on the share
-before it publishes or confirms it and checks the lease before and after; a host that lost the lease refuses and
-writes nothing. A host that closes hands over at once; a guest takes over once the heartbeat is older than the lease
-and replays the old host's journal up to its last complete line. Left for later: the old host rejoining the new one
-by itself (the steps it journaled after the takeover are sent again), the guests that cannot reach the host opening
-read-only, the permanent owner, the check-out, an MCP server or command line run on a share, and the tests of 5.11
-on Windows Server, Samba and a NAS.
+of one computer ([below](#several-programs-on-one-computer)), sealed. A program that would take `.lock` joins a host
+that holds the lease, and one that would claim the lease joins a program that holds `.lock`. The host puts every
+transaction on the share before it publishes or confirms it and checks the lease before and after. A host that
+closes hands over at once; a guest, or the next program that opens the folder, takes over once the heartbeat is
+older than the lease, replays the old host's journal up to its last complete line and records that point
+(`journal/<client>-<session>.cut`): lines the old host writes later are never read. The old host, once it notices,
+answers its guests nothing (they take their transactions to the new host), closes its listener and follows the new
+host by itself, sending it the steps it journaled after that point. Left for later: the guests that cannot reach the
+host opening read-only, the permanent owner, the check-out, an MCP server or command line run that hosts a share,
+and the tests of 5.11 on Windows Server, Samba and a NAS.
 
 **When guests cannot reach the host,** for example behind a firewall, they open the project read-only and are told
 why. A user who works alone can also check the project out: the project is locked for others, edited in a local

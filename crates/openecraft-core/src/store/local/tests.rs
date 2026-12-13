@@ -147,3 +147,36 @@ fn a_host_counts_the_requests_of_guests_of_this_program_it_has_not_answered() {
     drop(first);
     _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn a_host_of_a_computer_with_no_name_is_never_taken_for_one_of_this_program() {
+    let secret = share::wire::Secret::random();
+    let file = SessionFile { key: secret.to_hex(), address: "10.0.0.7:40123".into(), pid: std::process::id(), ..SessionFile::default() };
+    // Neither computer knows its name: the same process number says nothing.
+    assert_eq!(Client::on_share_at(&file, "").unwrap().host.pid, 0);
+    let named = SessionFile { computer: "PC-1".into(), ..file };
+    assert_eq!(Client::on_share_at(&named, "pc-1").unwrap().host.pid, std::process::id());
+    assert_eq!(Client::on_share_at(&named, "pc-2").unwrap().host.pid, 0);
+}
+
+#[test]
+fn the_listener_serves_a_bounded_number_of_connections_at_once() {
+    let dir = folder("flood");
+    let first = host(&dir);
+    // Connections that never send anything (a port scanner, a stuck program).
+    let flood: Vec<TcpStream> = (0..MAX_CONNECTIONS + 40).filter_map(|_| TcpStream::connect(("127.0.0.1", first.port())).ok()).collect();
+    let start = Instant::now();
+    while first.connections() < MAX_CONNECTIONS && start.elapsed() < Duration::from_secs(10) {
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    std::thread::sleep(Duration::from_millis(100));
+    assert_eq!(first.connections(), MAX_CONNECTIONS, "one thread each, up to the bound");
+    drop(flood);
+    let start = Instant::now();
+    while first.connections() > 0 {
+        assert!(start.elapsed() < Duration::from_secs(10), "the threads end with their connections");
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    drop(first);
+    _ = std::fs::remove_dir_all(&dir);
+}

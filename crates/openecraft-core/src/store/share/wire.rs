@@ -25,6 +25,9 @@ pub const MAGIC: &[u8; 12] = b"OECSHARE/1\r\n";
 const MAX_MESSAGE: usize = 512 << 20;
 /// How long the host waits for the guest's part of the handshake.
 const HANDSHAKE: Duration = Duration::from_secs(10);
+/// How long the host waits for the next message of a guest that proved the key, also in the
+/// middle of one: a guest sends one request per connection and waits for its answer.
+pub const IDLE: Duration = Duration::from_secs(60);
 
 const HOST_PROOF: &str = "OpenECraft share 2026-12-12 host proof";
 const GUEST_PROOF: &str = "OpenECraft share 2026-12-12 guest proof";
@@ -171,7 +174,7 @@ pub fn accept(mut stream: TcpStream, secret: &Secret) -> io::Result<Sealed> {
     if blake3::Hash::from(proof) != secret.proof(GUEST_PROOF, &[&guest, &host]) {
         return Err(refused());
     }
-    stream.set_read_timeout(None)?;
+    stream.set_read_timeout(Some(IDLE))?;
     Ok(Sealed { stream, send: Keys::new(secret, HOST_CIPHER, HOST_MAC, &guest, &host), receive: Keys::new(secret, GUEST_CIPHER, GUEST_MAC, &guest, &host) })
 }
 

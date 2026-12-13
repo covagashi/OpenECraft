@@ -689,8 +689,102 @@ fn a_host_on_a_share_that_another_program_took_over_confirms_nothing() {
     // Another computer took over after the lease (its clock says the heartbeat is old).
     let later = openecraft_core::uuid::now_ms() + 10 * 60_000;
     let Claim::Host(_taken) = lease::claim(openecraft_core::fsys::native(), &dir, SessionFile::default(), later, Times::default()).unwrap() else { panic!("takes over") };
-    let Answer::Refused(why) = first.apply_for_client(rename_page(&first.prj, &name, "Too late")) else { panic!("refused") };
-    assert!(!why.is_empty());
+    // No answer: the guest hears none and takes its transaction to the new host.
+    assert_eq!(first.apply_for_client(rename_page(&first.prj, &name, "Too late")), None);
     assert_eq!(first.prj.pages[0].name, name, "nothing applied");
     assert!(first.lease_lost() && first.host.as_ref().is_some_and(local::Host::lost));
+}
+
+/// [`open_on_share`] with the clock `clock` (milliseconds): another computer, or one that sleeps.
+fn open_on_share_with(manifest: &Path, clock: impl Fn() -> u64 + Send + Sync + 'static) -> Session {
+    let mut s = Session::new(Project::default(), None);
+    s.set_share(Some(share::Options::loopback()));
+    s.set_clock(clock);
+    let loaded = ProjectFolder::open(manifest).unwrap().load().unwrap();
+    s.replace(loaded.project, Some(manifest.display().to_string()), None);
+    s.set_fold_times(FoldTimes { idle: std::time::Duration::from_secs(3600), longest: std::time::Duration::from_secs(3600) });
+    s
+}
+
+/// Ten minutes ahead of the system's clock: a computer that takes the folder over after the lease.
+fn after_the_lease() -> u64 {
+    openecraft_core::uuid::now_ms() + 10 * 60_000
+}
+
+#[test]
+fn a_host_on_a_share_that_lost_the_lease_sends_its_guest_on_to_the_new_host() {
+    let (_dir, manifest) = project_folder("share-moved");
+    let mut first = open_on_share(&manifest);
+    let mut guest = open_on_share(&manifest);
+    assert!(guest.follows_host());
+    // The first computer slept past the lease, and another one took the folder over.
+    let mut third = open_on_share_with(&manifest, after_the_lease);
+    assert!(third.is_host());
+    // The first has not noticed yet: it gets the guest's edit, answers nothing and closes its
+    // listener; the guest takes the edit to the new host instead of throwing it away.
+    guest.edit(Origin::Editor, "rename", |p| p.pages[0].name = "Sent on".into());
+    serve_until(&mut [&mut first, &mut guest, &mut third], |s| s[2].prj.pages[0].name == "Sent on" && !s[1].dirty() && s[1].follows_host());
+    assert_eq!(guest.prj.pages[0].name, "Sent on", "not refused and taken back");
+    assert!(!first.is_host() && first.follows_host(), "the old host follows the new one");
+    serve_until(&mut [&mut first, &mut guest, &mut third], |s| s[0].prj.pages[0].name == "Sent on");
+}
+
+#[test]
+fn a_host_on_a_share_whose_lease_check_fails_for_a_moment_makes_its_guests_read_the_files_again() {
+    let (_dir, manifest) = project_folder("share-hiccup");
+    let dir = manifest.parent().unwrap().to_path_buf();
+    let mut first = open_on_share(&manifest);
+    let mut second = open_on_share(&manifest);
+    first.edit(Origin::Editor, "rename", |p| p.pages[0].name = "Seen".into());
+    serve_until(&mut [&mut first, &mut second], |s| s[1].prj.pages[0].name == "Seen");
+    // The share fails for a moment: the folder of the sessions cannot be listed.
+    let sessions = dir.join(openecraft_core::store::local::SESSION_DIR);
+    let away = dir.join("sessions-away");
+    std::fs::rename(&sessions, &away).unwrap();
+    std::fs::write(&sessions, b"").unwrap();
+    first.edit(Origin::Editor, "rename", |p| p.pages[1].name = "During the hiccup".into());
+    std::fs::remove_file(&sessions).unwrap();
+    std::fs::rename(&away, &sessions).unwrap();
+    first.edit(Origin::Editor, "rename", |p| p.pages[0].name = "After it".into());
+    // The guest gets the step in the middle too: it reads the files again.
+    serve_until(&mut [&mut first, &mut second], |s| s[1].prj.pages[0].name == "After it" && s[1].prj.pages[1].name == "During the hiccup");
+}
+
+#[test]
+fn a_host_on_a_share_that_lost_the_lease_sends_its_later_steps_to_the_new_host_and_leaves_none_to_replay() {
+    use std::sync::atomic::{AtomicU64, Ordering};
+    let (_dir, manifest) = project_folder("share-late");
+    let dir = manifest.parent().unwrap().to_path_buf();
+    let time = std::sync::Arc::new(AtomicU64::new(openecraft_core::uuid::now_ms()));
+    let clock = std::sync::Arc::clone(&time);
+    let mut first = open_on_share_with(&manifest, move || clock.load(Ordering::SeqCst));
+    first.edit(Origin::Editor, "rename", |p| p.pages[0].name = "Before the sleep".into());
+    first.journal.as_mut().unwrap().flush().unwrap();
+    // While the first sleeps another computer takes the folder over and replays its lines.
+    let mut third = open_on_share_with(&manifest, after_the_lease);
+    assert!(third.is_host());
+    assert_eq!(third.prj.pages[0].name, "Before the sleep", "the lines of the host asleep are replayed");
+    // The first wakes and edits before its heartbeat notices.
+    first.edit(Origin::Editor, "rename", |p| p.pages[1].name = "After the wake".into());
+    first.journal.as_mut().unwrap().flush().unwrap();
+    time.store(openecraft_core::uuid::now_ms() + 60_000, Ordering::SeqCst);
+    serve_until(&mut [&mut first, &mut third], |s| s[0].follows_host() && s[1].prj.pages[1].name == "After the wake");
+    assert!(first.journal.is_none(), "it journals no more");
+    third.fold_now();
+    drop(first);
+    drop(third);
+    let pending = replay::pending(&openecraft_core::fsys::Native, &dir).unwrap();
+    assert!(pending.is_empty() && !pending.has_live(), "the line written after the takeover is never replayed");
+    assert_eq!(ProjectFolder::open(&manifest).unwrap().load().unwrap().project.pages[1].name, "After the wake");
+}
+
+#[test]
+fn a_folder_on_a_share_that_cannot_be_read_is_not_asked_for_again_and_again() {
+    let (dir, manifest) = project_folder("share-unreadable");
+    let mut s = open_on_share(&manifest);
+    assert!(s.is_host());
+    let missing = dir.join("gone").join(manifest.file_name().unwrap());
+    let start = std::time::Instant::now();
+    assert!(s.host_or_join(&missing, Vec::new()).is_none());
+    assert!(start.elapsed() < std::time::Duration::from_secs(2), "asked again: {:?}", start.elapsed());
 }

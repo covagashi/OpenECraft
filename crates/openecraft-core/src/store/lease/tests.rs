@@ -46,8 +46,8 @@ fn of_two_programs_that_take_over_at_once_one_wins() {
     let fs: Fs = MemoryFs::shared();
     let dir = plant(&fs);
     // Both saw no host and take number 1.
-    let Claim::Host(first) = take(fs.clone(), &dir, 1, me("pc-1"), 0, Times::default()).unwrap() else { panic!("wins") };
-    assert!(matches!(take(fs.clone(), &dir, 1, me("pc-2"), 0, Times::default()).unwrap(), Claim::Lost));
+    let Claim::Host(first) = take(fs.clone(), &dir, 1, me("pc-1"), None, 0, Times::default()).unwrap() else { panic!("wins") };
+    assert!(matches!(take(fs.clone(), &dir, 1, me("pc-2"), None, 0, Times::default()).unwrap(), Claim::Lost));
     assert_eq!(first.check(), Ok(()));
 }
 
@@ -187,4 +187,37 @@ fn a_host_cleans_only_the_fences_of_the_hosts_before_it_and_none_of_a_step_to_fi
     third.clean();
     assert!(!fs.exists(&stale));
     assert_eq!(numbers(&*fs, &dir).unwrap(), [3]);
+}
+
+#[test]
+fn the_lease_names_the_host_it_took_over_from_as_it_read_it_just_before_its_own_number() {
+    let fs: Fs = MemoryFs::shared();
+    let dir = plant(&fs);
+    let times = Times::default();
+    let Claim::Host(first) = claim(fs.clone(), &dir, me("pc-1"), 0, times).unwrap() else { panic!("hosts") };
+    assert!(first.previous().is_none(), "the first host takes over from nobody");
+    let Claim::Host(second) = claim(fs.clone(), &dir, me("pc-2"), 3 * MINUTE, times).unwrap() else { panic!("takes over") };
+    let Claim::Host(third) = claim(fs.clone(), &dir, me("pc-3"), 6 * MINUTE, times).unwrap() else { panic!("takes over") };
+    assert_eq!(second.previous().map(|f| (f.n, f.computer.as_str())), Some((1, "pc-1")));
+    assert_eq!(third.previous().map(|f| (f.n, f.computer.as_str())), Some((2, "pc-2")), "the number before its own");
+}
+
+#[test]
+fn the_debug_form_of_a_session_file_hides_its_key() {
+    let file = SessionFile { key: "00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff".into(), ..me("pc-1") };
+    let shown = format!("{file:?}");
+    assert!(!shown.contains(&file.key) && shown.contains("pc-1"), "{shown}");
+}
+
+#[test]
+fn the_holder_of_the_lease_is_the_host_that_renewed_within_it_and_did_not_hand_over() {
+    let fs: Fs = MemoryFs::shared();
+    let dir = plant(&fs);
+    let times = Times::default();
+    assert!(holder(&*fs, &dir, 0, times).is_none(), "nobody hosts it");
+    let Claim::Host(first) = claim(fs.clone(), &dir, me("pc-1"), 0, times).unwrap() else { panic!("hosts") };
+    assert_eq!(holder(&*fs, &dir, MINUTE, times).map(|f| f.n), Some(1));
+    assert!(holder(&*fs, &dir, 3 * MINUTE, times).is_none(), "after the lease");
+    first.release(0).unwrap();
+    assert!(holder(&*fs, &dir, MINUTE, times).is_none(), "handed over");
 }

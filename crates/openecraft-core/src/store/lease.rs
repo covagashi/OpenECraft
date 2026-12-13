@@ -54,7 +54,7 @@ impl Default for Times {
 }
 
 /// The session file of a host on a share: who hosts, where guests reach it and how far it is.
-#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct SessionFile {
     pub v: u32,
     /// The session number: the name of the file.
@@ -84,6 +84,29 @@ pub struct SessionFile {
     pub app: String,
     #[serde(default)]
     pub pid: u32,
+}
+
+impl std::fmt::Debug for SessionFile {
+    /// Without the key: it lets whoever reads it into the host, and a log is read by more than the share.
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let key = if self.key.is_empty() { "" } else { "<hidden>" };
+        f.debug_struct("SessionFile")
+            .field("v", &self.v)
+            .field("n", &self.n)
+            .field("computer", &self.computer)
+            .field("user", &self.user)
+            .field("client", &self.client)
+            .field("session", &self.session)
+            .field("heartbeat", &self.heartbeat)
+            .field("folded", &self.folded)
+            .field("address", &self.address)
+            .field("version", &self.version)
+            .field("released", &self.released)
+            .field("key", &key)
+            .field("app", &self.app)
+            .field("pid", &self.pid)
+            .finish()
+    }
 }
 
 /// What [`claim`] found.
@@ -164,8 +187,22 @@ pub fn claim(fs: Fs, project_dir: &Path, me: SessionFile, now: u64, times: Times
             None => {}
         }
     }
-    let n = current.map_or(1, |(n, _)| n + 1);
-    take(fs, project_dir, n, me, now, times)
+    // The host before is exactly the one read: had another program taken a number since, this
+    // one would not get the next.
+    let (n, previous) = current.map_or((1, None), |(n, file)| (n + 1, file));
+    take(fs, project_dir, n, me, previous, now, times)
+}
+
+/// The session file of the program that holds the lease of `project_dir` at `now`, when one
+/// does: renewed within `times.lease` and not handed over; a file that cannot be read counts
+/// as just made unless it was last written before the lease ([`claim`]). A program that would
+/// host the folder under the lock of the operating system joins that one instead.
+pub fn holder(fs: &dyn FileSystem, project_dir: &Path, now: u64, times: Times) -> Option<SessionFile> {
+    let (n, file) = current(fs, project_dir).ok()??;
+    match file {
+        Some(file) => (!file.released && now.saturating_sub(file.heartbeat) < times.lease).then_some(file),
+        None => (!unreadable_expired(fs, &session_path(project_dir, n), now, times)).then(|| SessionFile { n, ..Default::default() }),
+    }
 }
 
 /// Whether the session file `path` that cannot be read was last written a lease or more
@@ -177,7 +214,7 @@ fn unreadable_expired(fs: &dyn FileSystem, path: &Path, now: u64, times: Times) 
 }
 
 /// Makes the session file `n`: [`Claim::Lost`] when another program made it first.
-fn take(fs: Fs, project_dir: &Path, n: u64, me: SessionFile, now: u64, times: Times) -> io::Result<Claim> {
+fn take(fs: Fs, project_dir: &Path, n: u64, me: SessionFile, previous: Option<SessionFile>, now: u64, times: Times) -> io::Result<Claim> {
     let file = SessionFile { v: VERSION, n, heartbeat: now, released: false, ..me };
     fs.create_dir_all(&project_dir.join(SESSION_DIR))?;
     match fs.create_new(&session_path(project_dir, n), &serde_json::to_vec_pretty(&file).map_err(io::Error::other)?) {
@@ -200,7 +237,7 @@ fn take(fs: Fs, project_dir: &Path, n: u64, me: SessionFile, now: u64, times: Ti
     // The step a host before left half done is finished before this host or anyone reads the
     // files; a failure leaves it to the first save.
     let damaged = super::fold::recover_as(&*fs, project_dir, Some(n), &super::fold::Retry::default()).ok().flatten().map_or(0, |done| done.damaged.len());
-    Ok(Claim::Host(Lease { fs, dir: project_dir.to_path_buf(), file, renewed: now, times, damaged }))
+    Ok(Claim::Host(Lease { fs, dir: project_dir.to_path_buf(), file, previous: previous.map(Box::new), renewed: now, times, damaged }))
 }
 
 /// The lease of the host of a project folder on a share: see the module.
@@ -209,6 +246,8 @@ pub struct Lease {
     fs: Fs,
     dir: PathBuf,
     file: SessionFile,
+    /// The session file of the host before, which this one took over from (number `n - 1`).
+    previous: Option<Box<SessionFile>>,
     /// The last renewal.
     renewed: u64,
     times: Times,
@@ -220,6 +259,12 @@ pub struct Lease {
 impl Lease {
     pub fn file(&self) -> &SessionFile {
         &self.file
+    }
+
+    /// The session file of the host this one took over from: the number before its own, read
+    /// by [`claim`] just before it made its own; none for the first host or a file that could not be read.
+    pub fn previous(&self) -> Option<&SessionFile> {
+        self.previous.as_deref()
     }
 
     /// Whether this program still hosts the folder: no higher number, and its fence is there.

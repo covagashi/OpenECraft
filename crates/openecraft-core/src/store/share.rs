@@ -20,7 +20,7 @@
 pub mod wire;
 
 use super::lease::{self, Claim, Held, LeaseError, SessionFile, Times};
-use super::local::{Client, Guard, Host, Listening, Wake, ANSWER_TIMEOUT};
+use super::local::{self, Client, Guard, Host, Join, Listening, Wake, ANSWER_TIMEOUT};
 use super::journal::{self, Journal};
 use super::replay;
 use crate::engine::Txn;
@@ -80,19 +80,42 @@ pub enum Opened {
     Guest(Client),
 }
 
+/// Why a program could not open a folder on a share ([`open`]).
+#[derive(Clone, Debug, PartialEq)]
+pub enum Unopened {
+    /// Another program hosts it but has not written yet where it is reached (or has just
+    /// handed it over): asked again a moment later.
+    NotAnnounced(String),
+    /// The folder or its sessions cannot be read, or the program cannot listen: asking again
+    /// at once would only wait for the share again.
+    Failed(String),
+}
+
+impl std::fmt::Display for Unopened {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Unopened::NotAnnounced(why) | Unopened::Failed(why) => f.write_str(why),
+        }
+    }
+}
+
 /// Opens the project folder `project_dir` on a share at the time of `clock`: hosts it when no
 /// program renewed its lease within the lease (taking it over from the host before), or joins
-/// the program that hosts it. An error when the folder cannot be read or its host has not
-/// written where it is reached yet (asked again a moment later).
-pub fn open(fs: Fs, project_dir: &Path, me: &Me, options: &Options, clock: Clock, wake: Wake) -> Result<Opened, String> {
-    let fail = |e: io::Error| io_error(&e);
+/// the program that hosts it, also one of this computer that holds the lock of the operating
+/// system on it ([`super::local`]). An error when the folder cannot be read ([`Unopened::Failed`])
+/// or its host has not written where it is reached yet ([`Unopened::NotAnnounced`]).
+pub fn open(fs: Fs, project_dir: &Path, me: &Me, options: &Options, clock: Clock, wake: Wake) -> Result<Opened, Unopened> {
+    let fail = |e: io::Error| Unopened::Failed(io_error(&e));
     if !fs.stat(project_dir).map_err(fail)?.is_dir {
         return Err(fail(io::Error::new(io::ErrorKind::NotADirectory, project_dir.display().to_string())));
+    }
+    // A program that took the folder under the lock (it did not tell it lies on a share) hosts it.
+    if local::is_hosted(&*fs, project_dir) {
+        return join_locked(&*fs, project_dir);
     }
     let listener = TcpListener::bind((options.bind, 0)).map_err(fail)?;
     let port = listener.local_addr().map_err(fail)?.port();
     let secret = wire::Secret::random();
-    let before = lease::current(&*fs, project_dir).ok().flatten().and_then(|(_, file)| file);
     let folded = journal::folded_seq(&*fs, project_dir).unwrap_or(0);
     let file = SessionFile {
         computer: computer(),
@@ -109,9 +132,14 @@ pub fn open(fs: Fs, project_dir: &Path, me: &Me, options: &Options, clock: Clock
     };
     let now = clock();
     match lease::claim(fs.clone(), project_dir, file, now, options.times).map_err(fail)? {
+        // A program that took the lock meanwhile looks for the lease after it, as this one for
+        // the lock: of two that start at once, one sees the other.
+        Claim::Host(lease) if local::is_hosted(&*fs, project_dir) => {
+            _ = lease.release(folded);
+            join_locked(&*fs, project_dir)
+        }
         Claim::Host(lease) => {
-            let n = lease.file().n;
-            let previous = before.filter(|b| b.n < n);
+            let previous = lease.previous().cloned();
             let held = Held::with_clock(lease, move || clock());
             let hosting = Hosting::start(held, folded, previous, options.tick, Arc::clone(&wake)).map_err(fail)?;
             let key = secret.to_hex();
@@ -126,14 +154,25 @@ pub fn open(fs: Fs, project_dir: &Path, me: &Me, options: &Options, clock: Clock
     }
 }
 
-fn not_announced() -> String {
-    tr("Another program hosts the project on the share but has not written yet where it is reached").to_string()
+fn not_announced() -> Unopened {
+    Unopened::NotAnnounced(tr("Another program hosts the project on the share but has not written yet where it is reached").to_string())
 }
 
 /// The host of the session file `file`.
-fn join(file: &SessionFile) -> Result<Opened, String> {
+fn join(file: &SessionFile) -> Result<Opened, Unopened> {
     Client::on_share(file).map(Opened::Guest).ok_or_else(not_announced)
 }
+
+/// The program of this computer that holds the lock of the operating system on `project_dir`.
+fn join_locked(fs: &dyn FileSystem, project_dir: &Path) -> Result<Opened, Unopened> {
+    match Client::join(fs, project_dir) {
+        Ok(Join::Joined(client)) => Ok(Opened::Guest(client)),
+        // It closed meanwhile, or has not written its session file yet.
+        Ok(Join::Alone) => Err(not_announced()),
+        Err(why) => Err(Unopened::NotAnnounced(why)),
+    }
+}
+
 
 /// The address guests reach a host at that listens on `bind`: the address of the computer on
 /// its network (the one its traffic leaves from), else its name.
@@ -151,8 +190,17 @@ fn advertised(bind: IpAddr) -> String {
 
 /// The lines of the journal the host before `host` left that the files lack, its own too
 /// while its program still holds them (asleep on another computer): what a new host replays.
+/// How far it read that host's lines is recorded ([`journal::write_cut`]): what that host
+/// writes later, before it notices that it lost the folder, is never read; it sends that to
+/// the new host instead. A cut that cannot be written leaves those lines to the next replay;
+/// a host that handed the folder over writes nothing more and gets none.
 pub fn taken_over_lines(fs: &dyn FileSystem, project_dir: &Path, host: &Host) -> io::Result<replay::Pending> {
-    replay::pending_taken_over(fs, project_dir, host.taken_over().map(|f| (f.client, f.session.as_str())))
+    let before = host.taken_over();
+    let pending = replay::pending_taken_over(fs, project_dir, before.map(|f| (f.client, f.session.as_str())))?;
+    if let Some(before) = before.filter(|f| !f.released) {
+        _ = journal::write_cut(fs, project_dir, before.client, &before.session, pending.taken_over_seq());
+    }
+    Ok(pending)
 }
 
 /// Writes `txn` as the next line of the journal of `host` and confirms it: the lease is
@@ -241,7 +289,25 @@ impl Drop for Hosting {
 
 /// The name of this computer.
 pub fn computer() -> String {
-    std::env::var("COMPUTERNAME").or_else(|_| std::env::var("HOSTNAME")).unwrap_or_default()
+    computer_of(|name| std::env::var(name).ok(), &crate::fsys::Native)
+}
+
+/// The name of the computer: from the environment `env` (Windows; a shell), else from the
+/// files of Linux (`HOSTNAME` is seldom handed to a program started from the desktop).
+/// shortcut: macOS names none of them for a program of the desktop (empty: no guest takes it for its own computer)
+fn computer_of(env: impl Fn(&str) -> Option<String>, fs: &dyn FileSystem) -> String {
+    let named = ["COMPUTERNAME", "HOSTNAME"].into_iter().filter_map(env).map(|name| name.trim().to_string()).find(|name| !name.is_empty());
+    let file = || HOSTNAME_FILES.iter().filter_map(|path| fs.read(Path::new(path)).ok()).map(|bytes| String::from_utf8_lossy(&bytes).trim().to_string()).find(|name| !name.is_empty());
+    named.or_else(file).unwrap_or_default()
+}
+
+/// Where Linux names the computer.
+const HOSTNAME_FILES: &[&str] = &["/proc/sys/kernel/hostname", "/etc/hostname"];
+
+/// Whether the session file of a host that names the computer `theirs` was written on this
+/// computer, named `ours`: never when either name is unknown.
+pub(crate) fn same_computer(theirs: &str, ours: &str) -> bool {
+    !theirs.is_empty() && theirs.eq_ignore_ascii_case(ours)
 }
 
 /// Whether the folder `project_dir` lies on a network share: a path of a server (`\\server\share`,
