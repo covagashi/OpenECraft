@@ -362,6 +362,8 @@ fn run_script(s: &mut Session, a: &Args) -> Result<Value, String> {
             None => {
                 let mut run = s.lend();
                 run.dry_run = a.flag("dry_run");
+                // A project folder too is written once, after the last step: a step that fails leaves it as it was.
+                run.hold_writes = true;
                 let result = run_on_project(&mut run, file, &steps);
                 s.give_back(run);
                 if result["ok"] == false {

@@ -96,6 +96,9 @@ pub struct Session {
     parts_index: RefCell<Option<(PathBuf, Option<PartsIndex>)>>,
     /// Writes no project: a dry run of `run_script`; saving is refused, a project folder is not written.
     pub dry_run: bool,
+    /// Writes a project folder only on [`Session::write_back`], not after every tool: a project of `run_script`, which
+    /// a failing step leaves unwritten like a project file.
+    pub hold_writes: bool,
 }
 
 impl Session {
@@ -133,6 +136,7 @@ impl Session {
             simulation: None,
             parts_index: RefCell::new(None),
             dry_run: false,
+            hold_writes: false,
         }
     }
 
@@ -451,7 +455,7 @@ impl Session {
     /// the last write go into the folder. A failed write leaves the project unsaved,
     /// so that `write_back` tries again with a full save and reports the error.
     fn write_folder(&mut self) {
-        if self.dry_run {
+        if self.dry_run || self.hold_writes {
             return;
         }
         let (Some(path), Some(prj), Some(saved)) = (self.path.as_ref().filter(|p| layout::is_manifest(p) && p.is_file()), &self.project, &self.saved) else { return };

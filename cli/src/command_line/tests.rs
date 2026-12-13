@@ -274,6 +274,26 @@ fn a_dry_run_writes_no_project_folder_and_refuses_to_save() {
 }
 
 #[test]
+fn a_failing_step_leaves_a_project_folder_unwritten() {
+    let dir = temp_dir("cli-run-script-folder-failing").join("plant");
+    openecraft_core::store::layout::ProjectFolder::create(&dir, &openecraft_core::sample::demo_project()).unwrap();
+    let manifest = std::fs::read_dir(&dir).unwrap().flatten().map(|e| e.path()).find(|p| openecraft_core::store::layout::is_manifest(p)).unwrap();
+    let file = manifest.display().to_string();
+    let before = files_of(&dir);
+    // The first step changes the project, the second fails: nothing of the first is in the folder.
+    let steps = r#"[{"command": "set_project_info", "args": {"company": "Half"}}, {"command": "rename_device", "args": {"tag": "-NOPE", "new_tag": "-K1"}}]"#;
+    let e = cli(&["run_script", "--files", &file, "--steps", steps]).unwrap_err();
+    assert_eq!(failed_run(&e).1["results"][0]["step"].as_u64(), Some(1));
+    assert!(files_of(&dir) == before, "a failing step left a change in the project folder");
+    assert_ne!(company(&file), "Half");
+    // Steps that all pass write the folder.
+    let steps = r#"[{"command": "set_project_info", "args": {"company": "Whole"}}, {"command": "project_info"}]"#;
+    let out: serde_json::Value = serde_json::from_str(&cli(&["run_script", "--files", &file, "--steps", steps]).unwrap()).unwrap();
+    assert_eq!(out["failed"], 0, "{out}");
+    assert_eq!(company(&file), "Whole");
+}
+
+#[test]
 fn a_folder_run_leaves_out_kept_originals_hidden_folders_and_archives() {
     let dir = temp_dir("cli-run-script-folder");
     let projects = dir.join("projects");
