@@ -34,6 +34,8 @@ impl App {
                     Entry::Separator => continue,
                 };
                 if r.clicked() {
+                    // The mouse takes over from the highlight of the keys.
+                    self.backstage_cursor = None;
                     self.open_backstage_entry(&ctx, *e);
                 }
             }
@@ -86,18 +88,22 @@ impl App {
 
     /// The keys of the backstage: the access character of an entry (with Alt, or alone
     /// while no text field has the keyboard) opens it; Up and Down move the highlight
-    /// and Enter opens the highlighted entry while no widget has the keyboard focus.
+    /// and Enter opens the highlighted entry while no widget has the keyboard focus. Not
+    /// while a dialog or a question is in front of the backstage: the keys are theirs.
     pub(super) fn backstage_keys(&mut self, ctx: &egui::Context) {
         let Some(page) = self.backstage_page() else {
             self.backstage_cursor = None;
             return;
         };
+        if self.dialogs.top.is_some() || ctx.memory(|m| m.top_modal_layer().is_some()) {
+            return;
+        }
         let entries = crate::ribbon::backstage_entries();
         let keys = crate::ribbon::backstage_keys();
         let enabled: Vec<bool> = entries.iter().map(|e| self.backstage_enabled(*e)).collect();
         let text = ctx.text_edit_focused();
         let free = ctx.memory(|m| m.focused().is_none());
-        let (mut chosen, mut step) = (None, 0);
+        let (mut chosen, mut step, mut alt) = (None, 0, false);
         ctx.input_mut(|i| {
             i.events.retain(|e| {
                 let egui::Event::Key { key, pressed: true, modifiers, .. } = e else { return true };
@@ -106,9 +112,13 @@ impl App {
                 }
                 match key {
                     Key::ArrowUp | Key::ArrowDown if free && modifiers.is_none() => step += if *key == Key::ArrowUp { -1 } else { 1 },
-                    Key::Enter if free && modifiers.is_none() && self.backstage_cursor.is_some() => chosen = self.backstage_cursor,
+                    Key::Enter if free && modifiers.is_none() && self.backstage_cursor.is_some_and(|at| enabled[at]) => chosen = self.backstage_cursor,
                     k => match openecraft_panes::app::ribbon_ui::key_char(*k).and_then(|c| keys.iter().position(|x| *x == c)) {
-                        Some(at) if modifiers.alt || !text => chosen = Some(at),
+                        // The key of a disabled entry stays for others.
+                        Some(at) if (modifiers.alt || !text) && enabled[at] => {
+                            chosen = Some(at);
+                            alt = modifiers.alt;
+                        }
                         _ => return true,
                     },
                 }
@@ -121,7 +131,11 @@ impl App {
             // Not moved again by egui's own arrow keys.
             ctx.memory_mut(|m| m.move_focus(egui::FocusDirection::None));
         }
-        if let Some(at) = chosen.filter(|&at| enabled[at]) {
+        if alt {
+            // Alt+letter types a character on macOS: not into a field of the page.
+            ctx.input_mut(|i| i.events.retain(|e| !matches!(e, egui::Event::Text(_))));
+        }
+        if let Some(at) = chosen {
             self.backstage_cursor = Some(at);
             self.open_backstage_entry(ctx, entries[at]);
         }

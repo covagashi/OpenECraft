@@ -22,7 +22,9 @@ impl App {
         self.settings.node = self.settings.node.shown(!self.closed);
         window.open(&mut open).fixed_size(size).show(ctx, |ui| {
             let nodes: Vec<Node> = if self.closed { Node::USER.to_vec() } else { Node::PROJECT.iter().chain(Node::USER.iter()).copied().collect() };
-            openecraft_ui::tabs::ctrl_tab(ui, &mut self.settings.node, &nodes);
+            if let Some(back) = self.tab_step(super::commands_ui::Tabbed::Settings) {
+                self.settings.node = openecraft_ui::tabs::cycle(&nodes, self.settings.node, back);
+            }
             egui::Panel::left("settings_tree").resizable(true).default_size(200.0).show(ui, |ui| {
                 ui.label(RichText::new(tr("Project")).strong());
                 for n in Node::PROJECT {

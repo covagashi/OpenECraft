@@ -119,6 +119,14 @@ impl App {
         if esc {
             return;
         }
+        if let Some(back) = self.tab_step(super::commands_ui::Tabbed::Format) {
+            let tab = openecraft_ui::tabs::cycle(&[Tab::Text, Tab::Elements], draft.tab, back);
+            // A row being typed on the Elements tab is dropped with the tab.
+            if tab != draft.tab {
+                draft.editing = None;
+            }
+            draft.tab = tab;
+        }
         let (mut open, mut save, mut cancel, mut switch, mut edits) = (true, false, false, None, Vec::new());
         let def = self.format_def(&draft);
         // A format that changed meanwhile is followed, or said at once: not only at Save.
@@ -155,7 +163,6 @@ impl App {
             }
             ui.horizontal(|ui| {
                 let tab = draft.tab;
-                openecraft_ui::tabs::ctrl_tab(ui, &mut draft.tab, &[Tab::Text, Tab::Elements]);
                 ui.selectable_value(&mut draft.tab, Tab::Text, tr("Text"));
                 ui.selectable_value(&mut draft.tab, Tab::Elements, tr("Elements"));
                 // A row being typed on the Elements tab is dropped with the tab.

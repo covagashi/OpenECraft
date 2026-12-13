@@ -351,6 +351,8 @@ pub struct App {
     backstage: Option<crate::ribbon::Page>,
     /// The entry of the backstage Up and Down moved to (index of `ribbon::backstage_entries`).
     backstage_cursor: Option<usize>,
+    /// Ctrl+Tab (false) or Ctrl+Shift+Tab (true) of this frame for the tabs in front.
+    tab_step: Option<(commands_ui::Tabbed, bool)>,
     /// Project files opened or saved lately (desktop), pinned ones first.
     recent: Vec<crate::recent::Recent>,
     /// File › Copy project: the number of the project it copies and the dialog.
@@ -723,6 +725,7 @@ impl App {
             ribbon,
             backstage: None,
             backstage_cursor: None,
+            tab_step: None,
             recent,
             copy_project: None,
             window_drops: Vec::new(),

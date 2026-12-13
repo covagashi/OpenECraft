@@ -3,7 +3,8 @@
 //! beside a point), keep the place and size the user gave them, and Esc closes the one
 //! on top. `Dialogs` decides which one that is without drawing anything. Tab and
 //! Shift+Tab move the keyboard focus through the fields of the dialog on top and stay
-//! in it: from the last field Tab goes back to the first.
+//! in it: from the last field Tab goes back to the first, from the first Shift+Tab to
+//! the last.
 
 /// The dialogs shown and the one Esc closes.
 #[derive(Default)]
@@ -20,12 +21,19 @@ pub struct Dialogs {
     /// two: egui hands on the focus from the last field in the next frame, and from the
     /// title bar of the window in the one after).
     pub tabbing: u8,
+    /// The Tab that started `tabbing` was Shift+Tab.
+    pub tab_back: bool,
 }
 
 /// The dialog on top: the last of `open` in the window order (back to front), or the
 /// one opened last when none of them is ordered yet.
 pub fn topmost(order: &[egui::Id], open: &[egui::Id]) -> Option<egui::Id> {
     order.iter().rev().find(|id| open.contains(id)).or_else(|| open.last()).copied()
+}
+
+/// The id of the window of the dialog `id_source`.
+pub fn dialog_id(id_source: &str) -> egui::Id {
+    egui::Id::unique(("dialog", id_source))
 }
 
 /// The window (area) of the widget with the keyboard focus.
@@ -47,9 +55,20 @@ impl Dialogs {
     /// Shift+Tab pressed while no widget or one of the dialog on top has the keyboard
     /// focus keeps the focus in that dialog.
     pub fn tab(&mut self, ctx: &egui::Context) {
-        let tab = ctx.input(|i| i.events.iter().any(|e| matches!(e, egui::Event::Key { key: egui::Key::Tab, pressed: true, modifiers, .. } if !modifiers.ctrl && !modifiers.command && !modifiers.alt)));
+        let tab = ctx.input(|i| {
+            i.events.iter().find_map(|e| match e {
+                egui::Event::Key { key: egui::Key::Tab, pressed: true, modifiers, .. } if !modifiers.ctrl && !modifiers.command && !modifiers.alt => Some(modifiers.shift),
+                _ => None,
+            })
+        });
         let inside = self.top.is_some() && focus_layer(ctx).is_none_or(|l| Some(l) == self.top);
-        self.tabbing = if tab && inside { 3 } else { self.tabbing.saturating_sub(1) };
+        match tab {
+            Some(back) if inside => {
+                self.tabbing = 3;
+                self.tab_back = back;
+            }
+            _ => self.tabbing = self.tabbing.saturating_sub(1),
+        }
     }
 
     /// Dialog `id` is shown in this frame; true when Esc closes it (it is gone then).
@@ -72,7 +91,7 @@ impl Dialogs {
     /// time, then where the user left it; a dialog with `at` opens with its top left
     /// corner there every time. The bool is true when Esc closes the dialog in this frame.
     pub fn window(&mut self, ctx: &egui::Context, title: impl Into<egui::WidgetText>, id_source: &str, at: Option<egui::Pos2>) -> (egui::Window<'static>, bool) {
-        let id = egui::Id::unique(("dialog", id_source));
+        let id = dialog_id(id_source);
         // Recover dialogs collapsed by a command in older versions: these windows
         // have no collapse button with which to reopen their contents.
         if let Some(mut state) = egui::collapsing_header::CollapsingState::load(ctx, id.with("collapsing")) {
@@ -81,18 +100,27 @@ impl Dialogs {
         }
         let opens = self.opens(id);
         let esc = self.shown(id);
-        // Tab went past the last field (or came from nowhere): to the first field, over
-        // the title bar of the window (which takes the focus before the fields).
+        // Tab went past the last field (or came from nowhere): to the first field, Shift+Tab
+        // past the first to the last, over the title bar of the window.
+        let title_bar = id.with("__title_click");
         if self.tabbing > 0 && self.top == Some(id) {
-            let title = ctx.memory(|m| m.focused()) == Some(id.with("__title_click"));
-            if title {
-                ctx.memory_mut(|m| m.move_focus(egui::FocusDirection::Next));
-            } else if focus_layer(ctx) != Some(id) {
-                ctx.memory_mut(|m| {
-                    if let Some(f) = m.focused() {
-                        m.surrender_focus(f);
+            let focus = ctx.memory(|m| m.focused());
+            if focus == Some(title_bar) || focus_layer(ctx) != Some(id) {
+                let layer = egui::LayerId::new(egui::Order::Middle, id);
+                let fields: Vec<egui::Id> = ctx.viewport(|v| v.prev_pass.widgets.get_layer(layer).filter(|w| w.enabled && w.sense.is_focusable() && w.id != title_bar).map(|w| w.id).collect());
+                let to = if self.tab_back { fields.last() } else { fields.first() };
+                ctx.memory_mut(|m| match to {
+                    Some(&to) => {
+                        m.request_focus(to);
+                        m.move_focus(egui::FocusDirection::None);
                     }
-                    m.move_focus(egui::FocusDirection::Next);
+                    // Not drawn before: the first field that asks for the focus.
+                    None => {
+                        if let Some(f) = m.focused() {
+                            m.surrender_focus(f);
+                        }
+                        m.move_focus(egui::FocusDirection::Next);
+                    }
                 });
             }
         }
@@ -108,7 +136,7 @@ impl Dialogs {
     /// Dialog `id_source` used the Esc it was given for a step of its own and stays open:
     /// it is on top for the next Esc again.
     pub fn stays(&mut self, id_source: &str) {
-        let id = egui::Id::unique(("dialog", id_source));
+        let id = dialog_id(id_source);
         if !self.shown.contains(&id) {
             self.shown.push(id);
         }

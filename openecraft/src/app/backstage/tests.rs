@@ -82,3 +82,41 @@ fn the_backstage_is_worked_by_access_characters_and_arrow_keys() {
     // Drawn with the characters.
     ctx.run_ui(egui::RawInput::default(), |ui| app.backstage_ui(ui, Page::New)).textures_delta.clear();
 }
+
+#[test]
+fn the_backstage_leaves_its_keys_to_a_dialog_in_front_and_to_disabled_entries() {
+    let ctx = egui::Context::default();
+    let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
+    app.backstage = Some(Page::Start);
+    let entries = crate::ribbon::backstage_entries();
+    let keys = crate::ribbon::backstage_keys();
+    let key_of = |e: Entry| Key::from_name(&keys[entries.iter().position(|x| *x == e).unwrap()].to_string()).unwrap();
+    let event = |key: Key| egui::Event::Key { key, physical_key: None, pressed: true, repeat: false, modifiers: egui::Modifiers::NONE };
+    let press = |app: &mut App, events: Vec<egui::Event>| -> usize {
+        let raw = egui::RawInput { events, ..Default::default() };
+        let mut left = 0;
+        ctx.run_ui(raw, |ui| {
+            app.backstage_keys(ui.ctx());
+            left = ui.input(|i| i.events.len());
+        })
+        .textures_delta
+        .clear();
+        left
+    };
+    // Settings open over the backstage: its letters, arrows and Enter are the dialog's.
+    app.run(&ctx, Cmd::Settings);
+    app.dialogs.top = Some(dialog::dialog_id("settings"));
+    assert_eq!(press(&mut app, vec![event(key_of(Entry::Page(Page::Open)))]), 1, "the key stays in the queue");
+    press(&mut app, vec![event(Key::ArrowDown), event(Key::Enter)]);
+    assert_eq!(app.backstage, Some(Page::Start));
+    assert_eq!(app.backstage_cursor, None);
+    app.dialogs.top = None;
+    // A disabled entry (Print needs a project; none is open) leaves its key alone.
+    app.closed = true;
+    assert_eq!(press(&mut app, vec![event(key_of(Entry::Page(Page::Print)))]), 1);
+    assert_eq!(app.backstage, Some(Page::Start));
+    // An Alt access key takes the text it types on macOS too.
+    let alt = egui::Event::Key { key: key_of(Entry::Page(Page::Open)), physical_key: None, pressed: true, repeat: false, modifiers: egui::Modifiers::ALT };
+    assert_eq!(press(&mut app, vec![alt, egui::Event::Text("o".into())]), 0);
+    assert_eq!(app.backstage, Some(Page::Open));
+}

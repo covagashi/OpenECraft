@@ -57,6 +57,7 @@ fn tab_reaches_the_dialog_on_top_and_stays_in_it() {
     let (ribbon, other, first, second) = (egui::Id::unique("ribbon"), egui::Id::unique("other"), egui::Id::unique("first"), egui::Id::unique("second"));
     let (mut a, mut b, mut c, mut d) = (String::new(), String::new(), String::new(), String::new());
     let tab = || egui::Event::Key { key: egui::Key::Tab, physical_key: None, pressed: true, repeat: false, modifiers: egui::Modifiers::NONE };
+    let back_tab = || egui::Event::Key { key: egui::Key::Tab, physical_key: None, pressed: true, repeat: false, modifiers: egui::Modifiers::SHIFT };
     let mut frame = |events: Vec<egui::Event>| {
         let raw = egui::RawInput { events, ..Default::default() };
         ctx.run_ui(raw, |ui| {
@@ -86,6 +87,13 @@ fn tab_reaches_the_dialog_on_top_and_stays_in_it() {
     frame(vec![]);
     assert_eq!(frame(vec![]), Some(first));
     assert_eq!(frame(vec![tab()]), Some(second));
+    // Shift+Tab goes back (egui moves it in the next frame), and from the first field
+    // round to the last.
+    frame(vec![back_tab()]);
+    assert_eq!(frame(vec![]), Some(first));
+    frame(vec![back_tab()]);
+    frame(vec![]);
+    assert_eq!(frame(vec![]), Some(second));
     // A field of the editor clicked keeps Tab in the editor.
     frame(vec![]);
     frame(vec![]);
