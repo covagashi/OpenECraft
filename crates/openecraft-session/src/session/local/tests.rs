@@ -133,7 +133,7 @@ fn the_window_going_to_the_background_folds() {
 }
 
 #[test]
-fn an_edit_not_committed_yet_is_a_step_of_its_own_before_the_transaction_of_another_program() {
+fn an_edit_still_open_makes_the_transaction_of_another_program_wait_then_it_is_a_step_of_its_own() {
     let (_dir, manifest) = project_folder("before");
     let mut s = open_folder(&manifest);
     let name = s.prj.pages[0].name.clone();
