@@ -278,3 +278,39 @@ fn a_source_nothing_holds_goes_with_its_file_system() {
     assert!(source.upgrade().is_none(), "the process keeps no folder it no longer reads");
     assert_eq!(Arc::strong_count(&fs), 1, "nor its file system");
 }
+
+/// Plan 3.27 / 3.3 PR 11, done-when 1 and 3 together: a project of 5,000 pages opened from its
+/// cache reads no graphics file, and showing one page loads the graphics of that page only.
+#[test]
+fn five_thousand_pages_open_from_the_cache_and_showing_one_loads_one_drawing() {
+    let mut prj = bench_project(5_000, 1);
+    for i in 0..prj.pages.len() {
+        let id = prj.new_id();
+        prj.pages[i].graphics_mut().shapes_mut().push(Shape { id, ..Default::default() });
+    }
+    let mem = fsys::MemoryFs::shared();
+    let fs: Fs = mem.clone();
+    let manifest = PathBuf::from("/mem/drawn/cached/Plant.oecproj");
+    let mut folder = ProjectFolder::create_at_in(&fs, &manifest, &prj).unwrap();
+    folder.cache = super::super::CacheFor::Given(crate::store::cache::Context::new(b"a user", "a build"));
+    folder.load().unwrap();
+    // The clock past the resolution of the times (a microsecond a write), and an open that
+    // stamps the files anew, as a person's next open: no file is racily clean any more.
+    for _ in 0..3_000 {
+        fs.write(Path::new("/mem/tick"), b"").unwrap();
+    }
+    folder.open_project(true).unwrap();
+    let before = mem.reads();
+    let (loaded, opened) = folder.open_project(true).unwrap();
+    assert_eq!(opened, super::super::Opened::Cache);
+    let read = mem.reads() - before;
+    assert!(read < 50, "{read} files read: the cache and the manifest, no page or graphics file");
+    let mut loaded = loaded.project;
+    loaded.normalize();
+    let source = folder.graphics();
+    assert_eq!(source.loaded(), 0, "the open and the IDs load no drawing");
+    let shown = &loaded.pages[2_500];
+    assert_eq!(shown.graphics().shapes().len(), 1);
+    assert_eq!(source.loaded(), 1);
+    assert_eq!(loaded.pages.iter().filter(|pg| pg.graphics_if_loaded().is_some()).count(), 1, "one page in memory with its drawing");
+}

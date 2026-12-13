@@ -1,5 +1,5 @@
 //! Speed budgets of `docs/architecture.md` ("Benchmarks"): measures opening (also of a project
-//! folder with the open cache), an edit with
+//! folder with the open cache, and one page of it shown from the cache: loaded pages and memory), an edit with
 //! the analysis refresh, drawing and switching a page and the full checks on the benchmark projects of
 //! `sample::bench_project` and fails when one is over its budget.
 //!
@@ -25,6 +25,8 @@ use openecraft_core::sample::{bench_project, BENCH_SEED, BENCH_SIZES};
 use openecraft_core::store::cache::{self, Context};
 use openecraft_core::store::layout::with_open_cache;
 use openecraft_core::store::{ProjectFolderStore, ProjectStore};
+use std::alloc::{GlobalAlloc, Layout, System};
+use std::sync::atomic::{AtomicIsize, Ordering};
 use std::time::Instant;
 
 /// `target_ms`: the budget of `docs/architecture.md` (None: the document names none); only
@@ -40,6 +42,7 @@ struct Budget {
 const OPEN: Budget = Budget { name: "open", target_ms: Some(1000.0), limit_ms: [40_000.0, 400_000.0] };
 const FOLDER_MISS: Budget = Budget { name: "open folder, cache written", target_ms: None, limit_ms: [120_000.0, 1_200_000.0] };
 const FOLDER_HIT: Budget = Budget { name: "open folder from its cache", target_ms: Some(1000.0), limit_ms: [30_000.0, 300_000.0] };
+const FOLDER_SHOW: Budget = Budget { name: "open from cache, page shown", target_ms: Some(1000.0), limit_ms: [30_000.0, 300_000.0] };
 const FOLDER_SAVE: Budget = Budget { name: "save folder, cache written", target_ms: None, limit_ms: [180_000.0, 1_800_000.0] };
 const EDIT: Budget = Budget { name: "edit + analysis refresh", target_ms: Some(100.0), limit_ms: [30_000.0, 200_000.0] };
 const EDIT_FRAME_WORKER: Budget = Budget { name: "edit frame, analysis on worker", target_ms: Some(100.0), limit_ms: [30_000.0, 200_000.0] };
@@ -53,6 +56,61 @@ const COLLAB: Budget = Budget { name: "collab changes (property rows)", target_m
 const SYNC: Budget = Budget { name: "sync ids (current)", target_ms: None, limit_ms: [1_000.0, 10_000.0] };
 const SYNC_STRUCTURE: Budget = Budget { name: "  of it: structure rows", target_ms: None, limit_ms: [500.0, 5_000.0] };
 const CHECKS: Budget = Budget { name: "full checks", target_ms: None, limit_ms: [15_000.0, 120_000.0] };
+
+/// The global allocator, counting the bytes allocated and not freed: what an open project holds
+/// in memory (plan 3.27, done-when 5).
+struct Counting;
+
+static LIVE: AtomicIsize = AtomicIsize::new(0);
+
+// SAFETY: every call is passed on to the system allocator unchanged; only the sizes are counted.
+unsafe impl GlobalAlloc for Counting {
+    unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
+        let p = unsafe { System.alloc(layout) };
+        if !p.is_null() {
+            LIVE.fetch_add(layout.size() as isize, Ordering::Relaxed);
+        }
+        p
+    }
+    unsafe fn dealloc(&self, p: *mut u8, layout: Layout) {
+        unsafe { System.dealloc(p, layout) };
+        LIVE.fetch_sub(layout.size() as isize, Ordering::Relaxed);
+    }
+    unsafe fn realloc(&self, p: *mut u8, layout: Layout, size: usize) -> *mut u8 {
+        let q = unsafe { System.realloc(p, layout, size) };
+        if !q.is_null() {
+            LIVE.fetch_add(size as isize - layout.size() as isize, Ordering::Relaxed);
+        }
+        q
+    }
+}
+
+#[global_allocator]
+static ALLOC: Counting = Counting;
+
+/// The bytes allocated and not freed now.
+fn live_bytes() -> isize {
+    LIVE.load(Ordering::Relaxed)
+}
+
+/// Opens the folder `manifest` from its open cache and shows one page (loads its drawing, as the
+/// editor's canvas does): the time, the pages whose drawing was loaded and the bytes the open
+/// project holds (plan 3.27 / 3.3 PR 11, done-when 1, 3 and 5 together).
+fn open_and_show(manifest: &std::path::Path) -> (f64, usize, usize, isize) {
+    let before = live_bytes();
+    let at = Instant::now();
+    let store = ProjectFolderStore::open(manifest).expect("open");
+    let prj = store.load().expect("load").project;
+    let shown = prj.pages.iter().position(|pg| pg.graphics_on_disk().is_some()).expect("a page with a drawing on disk");
+    let drawn = prj.pages[shown].graphics().is_empty();
+    let ms = at.elapsed().as_secs_f64() * 1000.0;
+    std::hint::black_box(drawn);
+    let on_disk = prj.pages.iter().filter(|pg| pg.graphics_on_disk().is_some_and(|cell| !cell.is_loaded())).count();
+    let bytes = live_bytes() - before;
+    let loaded = store.graphics().loaded();
+    drop(prj);
+    (ms, loaded, on_disk, bytes)
+}
 
 /// A Draw that only counts what it is given.
 #[derive(Default)]
@@ -95,8 +153,9 @@ fn report(pages: usize, size: usize, b: &Budget, ms: f64) -> bool {
 }
 
 /// A project folder of `prj` opened and saved the way the published builds do (built with a build ID: with
-/// the open cache, `store::cache`): opened from its files, which writes the cache, opened from the cache, and
-/// saved whole, which writes it again. The files only, without the analysis.
+/// the open cache, `store::cache`): opened from its files, which writes the cache, opened from the cache,
+/// opened from the cache with one page shown (the drawings loaded and the memory of the open project
+/// printed), and saved whole, which writes it again. The files only, without the analysis.
 fn folder_budgets(pages: usize, size: usize, runs: usize, prj: &Project) -> bool {
     let dir = std::env::temp_dir().join(format!("openecraft-speed-{}-{pages}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
@@ -111,6 +170,12 @@ fn folder_budgets(pages: usize, size: usize, runs: usize, prj: &Project) -> bool
         }));
         assert!(cached(), "an open of the files writes the open cache");
         ok &= report(pages, size, &FOLDER_HIT, median_ms(runs, open));
+        // Done-when 1 and 3 together: from the cache, no graphics file is read until a page is
+        // shown, and showing one loads that drawing only.
+        let (ms, loaded, on_disk, bytes) = open_and_show(&manifest);
+        ok &= report(pages, size, &FOLDER_SHOW, ms);
+        println!("{pages:>5} pages    drawings loaded {loaded}, on disk {on_disk}, open project {:.1} MB", bytes as f64 / 1e6);
+        assert_eq!(loaded, 1, "showing one page loads one drawing");
         ok &= report(pages, size, &FOLDER_SAVE, median_ms(runs, || {
             let _ = std::fs::remove_dir_all(dir.join(cache::DIR));
             ProjectFolderStore::open(&manifest).expect("open").save(prj).expect("save");

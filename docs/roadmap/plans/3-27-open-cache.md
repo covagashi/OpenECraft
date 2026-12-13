@@ -432,6 +432,26 @@ the field still gets the whole project.
 from the cache; the benchmark opens 5,000 pages from the cache, shows one page and reports loaded pages and memory.
 Done-when 1 and 3 together.
 
+As built (PR 11): the cache's part of the files (`cache::Files`) gains `drawings`, by page a `cache::Drawn`: the
+hash of the graphics file, its `Summary` (drawn IDs, counts, layers, document) and the embedded files it names. An
+open that keeps the drawings on disk (`load`, a refresh) takes the record of a file whose stamp has its hash and
+reads no graphics file at all, only checking that the embedded files named are there (one gone is a miss, as
+before); a file without a record or of another hash (changed since: a patched open) is read alone for its record.
+The records come from what the open read: the read of the files (`Drawn::of` of each file), the cache, and for the
+writes after a save from the project (`FolderGraphics::drawings`: a page on disk not loaded gives what the open knew
+of its file, the folder source keeping the embedded names; a loaded page the canonical file of its drawing when that
+has the stamp's hash; any other page none, so the next open reads its file). A cache of the build before (no
+records) reads the drawings once and is written again with them (a restamp). The highest drawn ID of the records
+passes the ID counter at `put_on_disk`, as `fix_next_id` does for a whole read (a graphics file another program
+changed may bring a higher ID). Deviation: the stamps table itself is unchanged; the records sit beside it in the
+same part. A read-only open (`peek`, `load_to_save`) still joins the drawings and reads their files. The speed
+benchmark opens the folder from its cache, shows one page (loads its drawing) and prints the drawings loaded, the
+pages still on disk and the bytes of the open project (a counting global allocator in `speed.rs`); it asserts one
+drawing loaded. Tests: the 5,000-page project opened from its cache reads fewer than 50 files (no page or graphics file)
+and showing one page loads one drawing (done-when 1 and 3 together, `drawn::tests`); an open from the cache reads no
+graphics or embedded file, a drawing changed since is the only one read and the patched cache knows it, an embedded
+file of a drawing gone is a miss, a cache without records learns them.
+
 **PR 12 (S). Browser.** After the OPFS implementation of 3.30: the cache and the graphics source in the OPFS worker,
 `graphics_ready` answered from it. Tests in the web build: a reopen from OPFS uses the cache, a page shown loads one
 graphics file without blocking the frame.

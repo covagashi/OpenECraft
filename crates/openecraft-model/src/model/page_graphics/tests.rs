@@ -480,3 +480,12 @@ fn the_ids_of_a_page_on_disk_are_renumbered_without_loading_it_for_nothing() {
     assert!(pg.graphics_on_disk().is_none(), "taken for the edit");
     assert_eq!(pg.drawn_ids(), [1, 50, 2, 3]);
 }
+
+#[test]
+fn ids_passed_after_the_open_raise_the_counter_of_their_client_only() {
+    let mut prj = super::super::Project { next_id: 10, ..Default::default() };
+    prj.pass_ids([4, 41, crate::objectid::make(3, 900)]);
+    assert_eq!(prj.next_id, 42, "the drawn id 41 of a page put on disk is never given again");
+    prj.pass_ids([]);
+    assert_eq!(prj.next_id, 42);
+}

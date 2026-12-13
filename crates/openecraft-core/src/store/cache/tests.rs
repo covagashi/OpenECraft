@@ -1279,9 +1279,8 @@ fn a_save_followed_by_an_open_reads_no_file() {
     let project_files: Vec<String> = reads
         .iter()
         .map(|path| path.strip_prefix(dir()).unwrap_or(path).to_string_lossy().replace('\\', "/"))
-        // The cache, the record of the hashes and the drawings (read with the sections until
-        // pages are loaded on demand, plan 3.27 section 6).
-        .filter(|rel| !rel.starts_with(&format!("{DIR}/")) && !rel.starts_with("journal/") && !rel.ends_with(graphics::EXT))
+        // The cache only: no page, drawing or other file of the project.
+        .filter(|rel| !rel.starts_with(&format!("{DIR}/")) && !rel.starts_with("journal/"))
         .collect();
     assert!(project_files.is_empty(), "files read: {project_files:?}");
     assert!(writer.take_held().is_empty(), "nothing to write again");
@@ -1494,4 +1493,107 @@ fn a_refresh_stopped_by_a_newer_write_leaves_the_cache_folder_it_made() {
     hooked.on(move |path| path.ends_with(&page), move || drop(newer.refresh_cache()));
     assert!(refresh.run(&|| false).is_err());
     assert!(fs.is_dir(&dir().join(DIR)), "the stopped refresh left `.cache/` to the newer write");
+}
+
+/// [`with_document`] with a line drawn on every page.
+fn drawn() -> Project {
+    let mut prj = with_document();
+    for i in 0..prj.pages.len() {
+        let id = prj.new_id();
+        prj.pages[i].graphics_mut().shapes_mut().push(Shape { id, ..Default::default() });
+    }
+    prj
+}
+
+/// The graphics files and the embedded files `watched` read since it was cleared.
+fn drawings_read(watched: &Watched) -> Vec<String> {
+    let reads = watched.reads.lock().unwrap();
+    let rel = reads.iter().map(|path| path.strip_prefix(dir()).unwrap_or(path).to_string_lossy().replace('\\', "/"));
+    rel.filter(|rel| rel.ends_with(graphics::EXT) || rel.starts_with("documents/")).collect()
+}
+
+/// Plan 3.27 PR 11: the cache knows the drawing of every page (the hash, the drawn IDs and the
+/// embedded files it names), so an open from it reads no graphics file and keeps every
+/// drawing on disk; showing a page reads its file alone.
+#[test]
+fn an_open_from_the_cache_reads_no_graphics_file() {
+    let watched = Arc::new(Watched::default());
+    let fs: Fs = watched.clone();
+    let prj = drawn();
+    let folder = folder_at(&fs, MANIFEST, &prj);
+    folder.load().unwrap();
+    clean(&folder, &fs);
+    watched.reads.lock().unwrap().clear();
+    let (mut loaded, opened) = folder.open_project(true).unwrap();
+    assert_eq!(opened, Opened::Cache);
+    assert_eq!(drawings_read(&watched), Vec::<String>::new());
+    assert!(loaded.project.pages.iter().all(|pg| pg.graphics_on_disk().is_some() && pg.graphics_if_loaded().is_none()), "every drawing stays on disk");
+    loaded.project.normalize();
+    let source = folder.graphics();
+    assert_eq!(source.loaded(), 0, "the IDs come from the cache");
+    assert!(loaded.project.pages.iter().zip(&prj.pages).all(|(pg, drawn)| pg.drawn_ids() == drawn.drawn_ids()), "the drawn IDs come from the cache");
+    assert_eq!(source.loaded(), 0);
+    let doc = loaded.project.pages.last().unwrap();
+    assert_eq!(doc.graphics().document().map(|d| d.name.as_str()), Some("sheet.pdf"));
+    assert_eq!((source.loaded(), drawings_read(&watched).len()), (1, 2), "the page shown reads its drawing and the file it names");
+    assert!(loaded.project == from_files(&folder));
+}
+
+#[test]
+fn a_drawing_changed_since_the_cache_is_the_only_one_read() {
+    let watched = Arc::new(Watched::default());
+    let fs: Fs = watched.clone();
+    let prj = drawn();
+    let folder = folder_at(&fs, MANIFEST, &prj);
+    folder.load().unwrap();
+    clean(&folder, &fs);
+    let mut theirs = prj.clone();
+    let id = theirs.new_id();
+    theirs.pages[1].graphics_mut().shapes_mut().push(Shape { id, ..Default::default() });
+    let changed = graphics::path(prj.pages[1].id);
+    fs.write(&dir().join(&changed), &storage::graphics_file(theirs.pages[1].graphics()).unwrap()).unwrap();
+    watched.reads.lock().unwrap().clear();
+    let (loaded, opened) = folder.open_project(true).unwrap();
+    assert_eq!(opened, Opened::Patched);
+    assert_eq!(drawings_read(&watched).into_iter().collect::<BTreeSet<_>>(), BTreeSet::from([changed.clone()]));
+    assert!(loaded.project.pages[1].drawn_ids().contains(&id), "the drawn IDs of the file read");
+    assert!(loaded.project == from_files(&folder));
+    clean(&folder, &fs);
+    watched.reads.lock().unwrap().clear();
+    assert_eq!(folder.open_project(true).unwrap().1, Opened::Cache);
+    assert_eq!(drawings_read(&watched), Vec::<String>::new(), "the patched cache knows the drawing read");
+}
+
+#[test]
+fn an_embedded_file_of_a_drawing_gone_since_the_cache_is_a_miss_without_reading_the_drawing() {
+    let fs: Fs = MemoryFs::shared();
+    let folder = folder_at(&fs, MANIFEST, &drawn());
+    folder.load().unwrap();
+    assert_eq!(folder.open_project(true).unwrap().1, Opened::Cache);
+    let document = fs.list(&dir().join("documents")).unwrap().remove(0);
+    fs.remove_file(&document.path).unwrap();
+    same_as_files(&folder);
+}
+
+#[test]
+fn a_cache_that_does_not_know_the_drawings_reads_them_and_learns_them() {
+    let watched = Arc::new(Watched::default());
+    let fs: Fs = watched.clone();
+    let folder = folder_at(&fs, MANIFEST, &drawn());
+    folder.load().unwrap();
+    // A cache of the build before: no drawings in its files.
+    let cached = read(&*fs, dir(), &ctx(), FOLDER_LAYOUT).unwrap();
+    let files = Files { drawings: BTreeMap::new(), ..cached.files.clone() };
+    write_parts(&*fs, dir(), &ctx(), FOLDER_LAYOUT, cached.codec(), &files, &cached.sections().collect::<Vec<_>>(), &|| false).unwrap();
+    watched.reads.lock().unwrap().clear();
+    let (loaded, opened) = folder.open_project(true).unwrap();
+    assert!(matches!(opened, Opened::Cache), "{opened:?}");
+    assert!(drawings_read(&watched).iter().any(|rel| rel.ends_with(graphics::EXT)), "the drawings are read for their IDs");
+    assert!(loaded.project == from_files(&folder));
+    // The open wrote the cache again with what it read.
+    tick(&fs);
+    assert_eq!(folder.open_project(true).unwrap().1, Opened::Cache);
+    watched.reads.lock().unwrap().clear();
+    assert_eq!(folder.open_project(true).unwrap().1, Opened::Cache);
+    assert_eq!(drawings_read(&watched), Vec::<String>::new());
 }

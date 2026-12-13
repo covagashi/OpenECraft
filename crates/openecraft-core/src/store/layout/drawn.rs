@@ -1,7 +1,8 @@
 //! The graphics of the pages of a project folder, loaded when a page is shown, edited or
-//! exported (plan 3.27 / 3.3, section 6). The open reads every graphics file for its stamp
-//! and the IDs it holds ([`storage::graphics::summary`]) and keeps the pages on disk
-//! (`Page::put_on_disk`); [`FolderGraphics`] reads a file again when its page is loaded.
+//! exported (plan 3.27 / 3.3, section 6). An open from the files reads every graphics file for
+//! its stamp and the IDs it holds ([`storage::graphics::summary`]); an open from the open cache
+//! reads none: the cache keeps that of every file ([`cache::Drawn`], PR 11). Either keeps the
+//! pages on disk (`Page::put_on_disk`); [`FolderGraphics`] reads a file when its page is loaded.
 //!
 //! - A file whose hash differs from the stamp of the open, or that is gone (git removed the
 //!   drawing: no file is no drawing), was changed by another program: the page takes it, the
@@ -14,12 +15,12 @@
 //! - One source per folder in the process, as the files seen ([`super::SEEN`]); a reopen
 //!   puts the pages on disk with the same source.
 
-use super::{cannot_read, Key, ProjectFolder, DOCUMENTS, SEEN};
+use super::{cache, cannot_read, Key, ProjectFolder, DOCUMENTS, SEEN};
 use crate::fsys::Fs;
-use crate::model::page_graphics::{DiskCell, Drawing, GraphicsSource, Summary};
+use crate::model::page_graphics::{DiskCell, Drawing, GraphicsSource};
 use crate::model::{Page, PageGraphics};
 use crate::storage::{self, graphics, stamps, Files, EMBEDDED};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, Weak};
@@ -33,6 +34,9 @@ pub struct FolderGraphics {
     /// The cells of the pages on disk by the page whose file they read.
     cells: Mutex<BTreeMap<u64, Vec<Weak<DiskCell>>>>,
     changed: Mutex<Vec<String>>,
+    /// The embedded files the graphics file of a page names, by page, with the hash of the
+    /// file: kept from the open for the open cache ([`FolderGraphics::drawings`]).
+    embedded: Mutex<BTreeMap<u64, (String, BTreeSet<String>)>>,
 }
 
 /// The source of every folder opened in the process while a page on disk or a session holds
@@ -48,30 +52,66 @@ impl ProjectFolder {
         if let Some(source) = all.get(&key).and_then(Weak::upgrade) {
             return source;
         }
-        let source = Arc::new(FolderGraphics { fs: self.fs.clone(), dir: self.dir().to_path_buf(), key: key.clone(), loads: AtomicUsize::new(0), cells: Mutex::default(), changed: Mutex::default() });
+        let source = Arc::new(FolderGraphics { fs: self.fs.clone(), dir: self.dir().to_path_buf(), key: key.clone(), loads: AtomicUsize::new(0), cells: Mutex::default(), changed: Mutex::default(), embedded: Mutex::default() });
         all.insert(key, Arc::downgrade(&source));
         source
     }
 
-    /// Puts the pages of `prj` whose graphics file is in `drawn` (by page: the hash of the file
-    /// and the file, for its summary) on disk.
-    pub(super) fn put_on_disk(&self, prj: &mut crate::model::Project, drawn: &BTreeMap<u64, (String, Vec<u8>)>) {
+    /// Puts the pages of `prj` whose graphics file is in `drawn` (by page: what the file
+    /// holds, [`cache::Drawn`]) on disk.
+    pub(super) fn put_on_disk(&self, prj: &mut crate::model::Project, drawn: &BTreeMap<u64, cache::Drawn>) {
         if drawn.is_empty() {
             return;
         }
         let source = self.graphics();
-        let summaries = crate::parallel::par_map(&drawn.iter().collect::<Vec<_>>(), |(_, (_, content))| graphics::summary(content).unwrap_or_else(|_| Summary::unread()));
-        let summaries: BTreeMap<u64, _> = drawn.keys().copied().zip(summaries).collect();
-        for pg in &mut prj.pages {
-            if let (Some((hash, _)), Some(summary)) = (drawn.get(&pg.id), summaries.get(&pg.id)) {
-                let source: Arc<dyn GraphicsSource> = source.clone();
-                pg.put_on_disk(source, hash.clone(), summary.clone());
+        {
+            let mut embedded = source.embedded.lock().unwrap_or_else(|e| e.into_inner());
+            for (page, record) in drawn {
+                embedded.insert(*page, (record.hash.clone(), record.embedded.clone()));
             }
         }
+        for pg in &mut prj.pages {
+            if let Some(record) = drawn.get(&pg.id) {
+                let source: Arc<dyn GraphicsSource> = source.clone();
+                pg.put_on_disk(source, record.hash.clone(), record.summary.clone());
+            }
+        }
+        // The highest drawn ID of a file (another program's drawing too) is known without a
+        // load: the counter passes it, as `fix_next_id` does for a project read whole.
+        prj.pass_ids(drawn.values().flat_map(|record| record.summary.ids.iter().copied()));
     }
 }
 
 impl FolderGraphics {
+    /// What the graphics files of the pages of `prj` hold, by page, for the open cache
+    /// ([`cache::Files::drawings`], plan 3.27 PR 11), for the files of the stamps `stamps`: a page
+    /// on disk of this source that is not loaded gives what the open knew of its file, a
+    /// loaded page the file of its drawing; a page whose drawing is not that of its file
+    /// (edited since, changed by another program, damaged) gives none, and the next open
+    /// reads its file.
+    pub(super) fn drawings(self: &Arc<Self>, prj: &crate::model::Project, stamps: &stamps::Table) -> BTreeMap<u64, cache::Drawn> {
+        let embedded = self.embedded.lock().unwrap_or_else(|e| e.into_inner()).clone();
+        let own: Arc<dyn GraphicsSource> = self.clone();
+        let mut out = BTreeMap::new();
+        for pg in &prj.pages {
+            let Some(stamp) = stamps.get(&graphics::path(pg.id)) else { continue };
+            let on_disk = pg.graphics_on_disk().filter(|cell| cell.page() == pg.id && cell.is_of(&own) && !cell.is_loaded());
+            if let Some(cell) = on_disk {
+                let known = embedded.get(&pg.id).filter(|(hash, _)| *hash == stamp.hash && cell.file_hash() == stamp.hash);
+                if let Some((hash, names)) = known.filter(|_| !cell.summary().unread) {
+                    out.insert(pg.id, cache::Drawn { hash: hash.clone(), summary: cell.summary().clone(), embedded: names.clone() });
+                }
+                continue;
+            }
+            let Some(g) = pg.graphics_if_loaded() else { continue };
+            let Ok(file) = storage::graphics_file(g) else { continue };
+            if stamps::hash(&file) == stamp.hash {
+                out.insert(pg.id, cache::Drawn { hash: stamp.hash.clone(), summary: g.summary(), embedded: storage::named_embedded(&file) });
+            }
+        }
+        out
+    }
+
     /// How many times a graphics file was read for a page (done-when 3 of plan 3.27).
     pub fn loaded(&self) -> usize {
         self.loads.load(Ordering::SeqCst)

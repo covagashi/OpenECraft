@@ -334,9 +334,13 @@ folder opened by a session (`ProjectFolder::load`, from the files or the open ca
 drawing of every page whose page file holds the engineering only on disk: `Page::put_on_disk` gives the page a
 `DiskCell` (the page's graphics file through the folder's `FolderGraphics`, the BLAKE3 hash of its stamp and a
 `Summary`: the drawn IDs and counts, the layers of the drawn items and whether it holds a document; a file that
-cannot be parsed at the open is `Summary::unread`, not empty), shared by every clone of the page. The open
-still reads each graphics file once, for its stamp and the summary, but parses no drawing and reads no embedded file
-it names. `graphics()` loads (once, for all clones; `FolderGraphics::loaded` counts the loads), `graphics_mut()` takes
+cannot be parsed at the open is `Summary::unread`, not empty), shared by every clone of the page. An open of the
+files still reads each graphics file once, for its stamp and the summary, but parses no drawing and reads no embedded
+file it names; an open from the open cache reads none (PR 11): the cache keeps, by page, the hash, the summary and the
+embedded files named of each graphics file (`cache::Drawn`), taken for a file whose stamp has that hash (one
+changed since is read alone), and only the presence of those embedded files is checked. The highest drawn ID of
+the summaries passes the ID counter as `fix_next_id` does for a project read whole.
+`graphics()` loads (once, for all clones; `FolderGraphics::loaded` counts the loads), `graphics_mut()` takes
 the drawing into the page, `with_graphics` loads for one call, `graphics_if_loaded`, `has_graphics`, `drawn_ids`,
 `drawn_counts`, `drawn_layers` and `may_hold_drawn` never load; the layer lists (`layer_names`, `layer_count`,
 `item_layer`, the renames) read `drawn_layers` and load only a page whose layers a rename changes. Two clones of a page on disk are equal without loading; the engine's
@@ -792,7 +796,9 @@ and converting its files:
   split and folder layout, model format, codec, the canonical path of the folder, the names and lengths of the
   parts), then the parts: the stamps of the files read (size, times, BLAKE3 and SHA-256 hash, the embedded files
   named), the rest of the project and one section per page in the store form (`storage::sections`: the engineering of
-  the page; the drawing stays in its graphics file and is read with the sections, as are the embedded files). One file
+  the page; the drawing stays in its graphics file, of which the cache keeps the hash, the drawn IDs and the embedded
+  files named for an open that keeps the drawings on disk, PR 11, and which a read-only open reads with the sections,
+  as it reads the embedded files). One file
   per user, named by a hash of the key, so users of a folder on a share keep a cache each; another build of the same
   user writes over it. A write removes the cache files of other keys (other users, other computers, records made
   anew) and the temporary files of writes that failed, when they were not written for 30 days by the time of the file

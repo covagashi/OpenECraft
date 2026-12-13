@@ -563,7 +563,9 @@ on every machine.
 `crates/openecraft-analysis/benches/speed.rs` (no benchmark crate: the median of a few runs of a
 closure) measures opening (read the JSON, build the analysis; and a project folder of the
 project opened as the published builds open it, with the open cache: from its files, which
-writes the cache, from the cache, and saved whole, which writes it again; the benchmark is
+writes the cache, from the cache, from the cache with one page shown, which prints the drawings
+loaded and the memory of the open project (a counting allocator), and saved whole, which writes it
+again; the benchmark is
 built without a build ID and gives the cache with `store::layout::with_open_cache`), an edit of a symbol with the
 analysis refreshed from the cache, a page drawn to the `Draw` trait (counting back end) and
 all built-in checks. Each result has a *target*, the budget above, which is only reported,
