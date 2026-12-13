@@ -310,6 +310,7 @@ No 2D front view: a plain rectangle is drawn	2D ön görünüm yok: basit bir di
 No 3D model: a box of the mounting dimensions is drawn	3D model yok: montaj boyutlarında bir kutu çizilir
 No devices found	Cihaz bulunamadı
 No ended sessions	Sona eren oturum yok
+No file for the system dictionary: set {}	Sistem sözlüğü için dosya yok: {} ayarlayın
 No grants: the rights by manufacturer apply	Yetki ataması yok: üreticiye göre haklar geçerlidir
 No grants: the roles of the users apply	Yetki ataması yok: kullanıcıların rolleri geçerlidir
 No grants: users have the rights of their role	Yetki ataması yok: kullanıcılar rollerinin haklarına sahiptir

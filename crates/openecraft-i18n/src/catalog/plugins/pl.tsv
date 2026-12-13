@@ -198,6 +198,7 @@ Copies a library item into a standard other than General, as the project resolve
 Copies function texts between the single-line diagram and the schematic where one side is empty	Kopiuje teksty funkcji między schematem jednokreskowym a schematem elektrycznym tam, gdzie jedna strona jest pusta
 Copies items several times at a fixed distance with the data of their devices (parts, cables, terminal strips, PLC cards); devices get new tags, terminals new numbers	Kopiuje elementy kilka razy w stałej odległości wraz z danymi ich urządzeń (artykuły, kable, listwy zaciskowe, karty PLC); urządzenia otrzymują nowe oznaczenia, zaciski nowe numery
 Copies items with the items mounted on them to x / y on a face, also of another enclosure; devices are left out (a device is placed once)	Kopiuje elementy wraz z zamontowanymi na nich elementami do x / y na ścianie, także innej obudowy; urządzenia są pomijane (urządzenie umieszcza się tylko raz)
+Copies the translations of the system dictionary into the project dictionary for the lines missing in a target language	Kopiuje tłumaczenia ze słownika systemowego do słownika projektu dla wierszy, których brakuje w języku docelowym
 Copper bar cutting list	Lista rozkroju szyn miedzianych
 Core designation	Oznaczenie żyły
 Core designation to put it before; without it: at the end	Oznaczenie żyły, przed którą ją umieścić; bez niego: na końcu
@@ -620,6 +621,7 @@ Lists the items of the panel layout in mounting order with place, size, part and
 Lists the labeling schemes for marking programs (built-in and of the project) and the selected one	Wyświetla listę schematów oznaczania dla programów do oznaczania (wbudowanych i projektu) oraz wybrany schemat
 Lists the letter-code classes with the letters of their symbols and their code in the project's scheme	Wyświetla klasy kodów literowych z literami ich symboli i ich kodem w systemie projektu
 Lists the library items of the project with kind, key, ID and content hash; the hash changes with every change of the item, a rename included where the item holds its name	Wyświetla elementy biblioteki projektu z rodzajem, kluczem, ID i skrótem zawartości; skrót zmienia się przy każdej zmianie elementu, także przy zmianie nazwy, jeśli element zawiera swoją nazwę
+Lists the lines of the project texts without a translation, for each target language, with the places they are used	Wyświetla wiersze tekstów projektu bez tłumaczenia dla każdego języka docelowego wraz z miejscami ich użycia
 Lists the mounting planes of the cabinets with their faces, sheets and stand-offs	Wyświetla płaszczyzny montażowe szaf z ich powierzchniami, blachami i kołkami dystansowymi
 Lists the numbering schemes of the library items: kind, segments and the levels of the tree	Wyświetla schematy numeracji elementów biblioteki: rodzaj, segmenty i poziomy drzewa
 Lists the page templates (built-in and the project's own)	Wyświetla listę szablonów stron (wbudowanych i własnych projektu)
@@ -1393,6 +1395,7 @@ The two arms of a corner, vertical and horizontal, e.g. down left (default: from
 The value must be a number	Wartość musi być liczbą
 The value of {} must be a text, a number or true/false	Wartość {} musi być tekstem, liczbą lub true/false
 The value; empty removes the project's value	Wartość; pusta usuwa wartość projektu
+The values are texts in the source language: the dictionary translates them and missing_words lists them (text properties only; left out, a redefinition keeps the flag)	Wartości są tekstami w języku źródłowym: słownik je tłumaczy, a missing_words je wyświetla (tylko właściwości tekstowe; pominięte – ponowna definicja zachowuje znacznik)
 The width factor must be from 0.1 to 10	Współczynnik szerokości musi wynosić od 0,1 do 10
 The wire has no length	Połączenie nie ma długości
 The wire that jumps: vertical or horizontal	Przewód, który przeskakuje: vertical lub horizontal
@@ -1624,6 +1627,7 @@ z of the foot of the rod in the floor plan of the building, mm	z podstawy iglicy
 {} and {} are needed together	{} i {} muszą być podane razem
 {} cannot be bayed to itself	{} nie może być szeregowana sama ze sobą
 {} cannot be mounted on the {}	{} nie może być zamontowany na: {}
+{} cannot be translated: only the values of text properties can	Nie można przetłumaczyć {}: tylko wartości właściwości tekstowych można tłumaczyć
 {} cannot take the value of a region: only properties of devices, functions, terminals and PLC points without a format that allow a value per object can	{} nie może przejąć wartości obszaru: mogą to tylko właściwości urządzeń, funkcji, zacisków i punktów przyłączeniowych PLC bez formatu, które dopuszczają wartość dla obiektu
 {} exists already: pass merge to make both one identifier	{} już istnieje: podaj merge, aby połączyć oba w jeden identyfikator
 {} has no enclosure bayed to its right side	{} nie ma obudowy szeregowanej z prawej strony

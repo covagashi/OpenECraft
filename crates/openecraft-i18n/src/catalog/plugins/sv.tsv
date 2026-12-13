@@ -198,6 +198,7 @@ Copies a library item into a standard other than General, as the project resolve
 Copies function texts between the single-line diagram and the schematic where one side is empty	Kopierar funktionstexter mellan enlinjeschemat och kretsschemat där den ena sidan är tom
 Copies items several times at a fixed distance with the data of their devices (parts, cables, terminal strips, PLC cards); devices get new tags, terminals new numbers	Kopierar objekt flera gånger med ett fast avstånd med data för deras apparater (artiklar, kablar, plintrader, PLC-kort); apparater får nya beteckningar, plintar nya nummer
 Copies items with the items mounted on them to x / y on a face, also of another enclosure; devices are left out (a device is placed once)	Kopierar element med elementen som är monterade på dem till x / y på en yta, även i en annan kapsling; apparater utelämnas (en apparat placeras bara en gång)
+Copies the translations of the system dictionary into the project dictionary for the lines missing in a target language	Kopierar översättningarna i systemordlistan till projektets ordlista för raderna som saknas på ett målspråk
 Copper bar cutting list	Kaplista för kopparskenor
 Core designation	Ledarens beteckning
 Core designation to put it before; without it: at the end	Beteckning på ledaren den ska placeras före; utan: sist
@@ -619,6 +620,7 @@ Lists the items of the panel layout in mounting order with place, size, part and
 Lists the labeling schemes for marking programs (built-in and of the project) and the selected one	Listar märkningsschemana för märkningsprogram (inbyggda och projektets) och det valda
 Lists the letter-code classes with the letters of their symbols and their code in the project's scheme	Listar bokstavskodsklasserna med symbolernas bokstäver och deras kod i projektets schema
 Lists the library items of the project with kind, key, ID and content hash; the hash changes with every change of the item, a rename included where the item holds its name	Listar projektets biblioteksobjekt med typ, nyckel, ID och innehållshash; hashen ändras vid varje ändring av objektet, även vid namnbyte där objektet innehåller sitt namn
+Lists the lines of the project texts without a translation, for each target language, with the places they are used	Listar raderna i projekttexterna utan översättning, för varje målspråk, med platserna där de används
 Lists the mounting planes of the cabinets with their faces, sheets and stand-offs	Listar skåpens monteringsplan med deras ytor, plåtar och distanser
 Lists the numbering schemes of the library items: kind, segments and the levels of the tree	Listar numreringsschemana för biblioteksobjekten: typ, segment och trädets nivåer
 Lists the page templates (built-in and the project's own)	Listar sidmallarna (inbyggda och projektets egna)
@@ -1392,6 +1394,7 @@ The two arms of a corner, vertical and horizontal, e.g. down left (default: from
 The value must be a number	Värdet måste vara ett tal
 The value of {} must be a text, a number or true/false	Värdet av {} måste vara en text, ett tal eller true/false
 The value; empty removes the project's value	Värdet; tomt tar bort projektets värde
+The values are texts in the source language: the dictionary translates them and missing_words lists them (text properties only; left out, a redefinition keeps the flag)	Värdena är texter på källspråket: ordlistan översätter dem och missing_words listar dem (endast textegenskaper; utelämnat behåller en omdefinition markeringen)
 The width factor must be from 0.1 to 10	Breddfaktorn måste vara från 0,1 till 10
 The wire has no length	Förbindningen har ingen längd
 The wire that jumps: vertical or horizontal	Ledningen som hoppar: vertical eller horizontal
@@ -1621,6 +1624,7 @@ z of the foot of the rod in the floor plan of the building, mm	z för stavens fo
 {} and {} are needed together	{} och {} krävs tillsammans
 {} cannot be bayed to itself	{} kan inte byggas samman med sig själv
 {} cannot be mounted on the {}	{} kan inte monteras på {}
+{} cannot be translated: only the values of text properties can	{} kan inte översättas: endast värden för textegenskaper kan det
 {} cannot take the value of a region: only properties of devices, functions, terminals and PLC points without a format that allow a value per object can	{} kan inte få ett områdes värde: det kan bara egenskaper för apparater, funktioner, plintar och PLC-anslutningspunkter utan format som tillåter ett värde per objekt
 {} exists already: pass merge to make both one identifier	{} finns redan: ange merge för att slå ihop båda till en beteckning
 {} has no enclosure bayed to its right side	{} har ingen kapsling sammanbyggd på sin högra sida

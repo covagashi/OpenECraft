@@ -3069,6 +3069,7 @@ The timing diagram follows this value now	Часова діаграма тепе
 The unified glare rating (UGR) of the luminaires at the seat where they glare most	Уніфікована оцінка засліплення (UGR) від світильників на місці, де вони засліплюють найбільше
 The unified glare rating (UGR) of the luminaires the observer sees, as new	Уніфікована оцінка засліплення (UGR) від світильників, які бачить спостерігач, у новому стані
 The update failed	Не вдалося виконати оновлення
+The values are texts in the source language: the dictionary translates them and the missing words list them	Значення — тексти мовою оригіналу: словник перекладає їх, а список відсутніх слів показує їх
 The vertical wire	Вертикальний провід
 The web version is updated on its server.	Вебверсія оновлюється на своєму сервері.
 The wire tool routes around symbols and other wires	Інструмент «Провід» прокладає проводи в обхід символів та інших проводів
@@ -3128,6 +3129,8 @@ Total selectivity	Повна селективність
 Touch screen	Сенсорний екран
 Transfer project parts to database	Передати вироби проєкту до бази даних
 Translate the project texts; documentation per language	Переклад текстів проєкту; документація для кожної мови
+Translate the values	Перекладати значення
+Translation	Переклад
 Transmittance	Коефіцієнт пропускання
 Try again	Повторити
 Turn about the vertical, counter-clockwise seen from above (90 °: the fronts face to the right)	Поворот навколо вертикалі проти годинникової стрілки, якщо дивитися згори (90 °: фронти повернуті праворуч)

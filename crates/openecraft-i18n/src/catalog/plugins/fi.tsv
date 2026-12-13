@@ -198,6 +198,7 @@ Copies a library item into a standard other than General, as the project resolve
 Copies function texts between the single-line diagram and the schematic where one side is empty	Kopioi toimintotekstit yksinapaisen kaavion ja piirikaavion välillä, kun toinen puoli on tyhjä
 Copies items several times at a fixed distance with the data of their devices (parts, cables, terminal strips, PLC cards); devices get new tags, terminals new numbers	Kopioi kohteita useita kertoja kiinteällä etäisyydellä laitteidensa tietoineen (osat, kaapelit, riviliitinryhmät, PLC-kortit); laitteet saavat uudet tunnukset, riviliittimet uudet numerot
 Copies items with the items mounted on them to x / y on a face, also of another enclosure; devices are left out (a device is placed once)	Kopioi kohteet niihin asennettuine kohteineen pinnan kohtaan x / y, myös toiseen koteloon; laitteet jätetään pois (laite sijoitetaan vain kerran)
+Copies the translations of the system dictionary into the project dictionary for the lines missing in a target language	Kopioi järjestelmäsanaston käännökset projektin sanastoon riveille, joilta käännös kohdekielelle puuttuu
 Copper bar cutting list	Kuparikiskojen leikkuuluettelo
 Core designation	Johtimen nimitys
 Core designation to put it before; without it: at the end	Sen johtimen nimitys, jonka eteen se sijoitetaan; ilman: loppuun
@@ -619,6 +620,7 @@ Lists the items of the panel layout in mounting order with place, size, part and
 Lists the labeling schemes for marking programs (built-in and of the project) and the selected one	Luettelee merkintäohjelmien merkintäskeemat (sisäiset ja projektin) ja valitun skeeman
 Lists the letter-code classes with the letters of their symbols and their code in the project's scheme	Luettelee kirjaintunnusten luokat, niiden symbolien kirjaimet ja niiden tunnuksen projektin skeemassa
 Lists the library items of the project with kind, key, ID and content hash; the hash changes with every change of the item, a rename included where the item holds its name	Luettelee projektin kirjaston kohteet lajin, avaimen, tunnisteen ja sisällön tiivisteen kanssa; tiiviste muuttuu jokaisessa kohteen muutoksessa, myös uudelleennimeämisessä, kun kohde sisältää nimensä
+Lists the lines of the project texts without a translation, for each target language, with the places they are used	Luettelee projektin tekstien rivit, joilla ei ole käännöstä, kullekin kohdekielelle käyttöpaikkoineen
 Lists the mounting planes of the cabinets with their faces, sheets and stand-offs	Luettelee kaappien asennustasot pintoineen, levyineen ja välitappeineen
 Lists the numbering schemes of the library items: kind, segments and the levels of the tree	Luettelee kirjaston nimikkeiden numerointikaaviot: laji, segmentit ja puun tasot
 Lists the page templates (built-in and the project's own)	Luettelee sivumallit (sisäiset ja projektin omat)
@@ -1392,6 +1394,7 @@ The two arms of a corner, vertical and horizontal, e.g. down left (default: from
 The value must be a number	Arvon on oltava luku
 The value of {} must be a text, a number or true/false	Arvon {} on oltava teksti, luku tai true/false
 The value; empty removes the project's value	Arvo; tyhjä poistaa projektin arvon
+The values are texts in the source language: the dictionary translates them and missing_words lists them (text properties only; left out, a redefinition keeps the flag)	Arvot ovat lähdekielisiä tekstejä: sanasto kääntää ne ja missing_words luettelee ne (vain tekstiominaisuudet; pois jätettynä uudelleenmäärittely säilyttää merkinnän)
 The width factor must be from 0.1 to 10	Leveyskertoimen on oltava 0,1–10
 The wire has no length	Yhteydellä ei ole pituutta
 The wire that jumps: vertical or horizontal	Hyppäävä johdin: vertical tai horizontal
@@ -1621,6 +1624,7 @@ z of the foot of the rod in the floor plan of the building, mm	Tangon jalan z ra
 {} and {} are needed together	{} ja {} tarvitaan yhdessä
 {} cannot be bayed to itself	Kohdetta {} ei voi rivittää itseensä
 {} cannot be mounted on the {}	Kohdetta {} ei voi asentaa pintaan {}
+{} cannot be translated: only the values of text properties can	Kohdetta {} ei voi kääntää: vain tekstiominaisuuksien arvot voi kääntää
 {} cannot take the value of a region: only properties of devices, functions, terminals and PLC points without a format that allow a value per object can	{} ei voi saada alueen arvoa: vain laitteiden, toimintojen, liittimien ja PLC-liitäntäpisteiden ominaisuudet ilman muotoa, jotka sallivat arvon objektikohtaisesti, voivat
 {} exists already: pass merge to make both one identifier	{} on jo olemassa: yhdistä molemmat yhdeksi tunnukseksi antamalla merge
 {} has no enclosure bayed to its right side	Kohteen {} oikealle puolelle ei ole rivitetty koteloa

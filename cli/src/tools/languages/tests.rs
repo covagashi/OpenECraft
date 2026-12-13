@@ -32,3 +32,19 @@ fn a_dictionary_import_is_one_named_step() {
     refused(&mut s, "import_dictionary", json!({}));
     refused(&mut s, "import_dictionary", json!({ "path": "no/such/file.csv" }));
 }
+
+#[test]
+fn a_dictionary_is_imported_into_a_shared_file_and_shown() {
+    let file = temp_dir("system-dictionary").join("company").join("dictionary.csv");
+    let file = file.to_str().unwrap();
+    let mut s = session();
+    let v = run(&mut s, "import_system_dictionary", json!({ "csv": "en\tde_DE\tfr_FR\nMotor\tMotor\tMoteur\nPump\tPumpe\t\n", "file": file })).unwrap();
+    assert_eq!((v["imported"].as_u64(), v["entries"].as_u64()), (Some(2), Some(2)));
+    let v = run(&mut s, "import_system_dictionary", json!({ "csv": "en;de-de\nPump;Kreiselpumpe\nValve;Ventil\n", "file": file })).unwrap();
+    assert_eq!((v["imported"].as_u64(), v["entries"].as_u64()), (Some(2), Some(3)), "a second import adds to the file and wins");
+    let v = run(&mut s, "system_dictionary", json!({ "file": file })).unwrap();
+    assert_eq!(v["languages"], json!(["de-de", "en", "fr-fr"]), "the language of the lines too");
+    let dict = openecraft_client::places::read_dictionary(std::path::Path::new(file)).unwrap();
+    assert_eq!(dict["Pump"]["de-de"], "Kreiselpumpe");
+    assert!(run(&mut s, "import_system_dictionary", json!({ "file": file })).is_err());
+}

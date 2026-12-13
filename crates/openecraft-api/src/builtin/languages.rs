@@ -40,6 +40,23 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         run: |c, a| list_dictionary(c.project(), a),
     },
     CtxSpec {
+        name: "missing_words",
+        help: tr_const!("Lists the lines of the project texts without a translation, for each target language, with the places they are used"),
+        params: &[optional("language", Kind::Str, tr_const!("Target language code"))],
+        run: |c, a| missing_words(c.project(), a),
+    },
+    CtxSpec {
+        name: "take_system_translations",
+        help: tr_const!("Copies the translations of the system dictionary into the project dictionary for the lines missing in a target language"),
+        params: &[],
+        run: |c, _| c.edit(|prj| {
+            let taken = translation::take_system(prj);
+            let mut v = list(prj)?;
+            v["taken"] = taken.into();
+            Ok(v)
+        }),
+    },
+    CtxSpec {
         name: "set_project_languages",
         help: tr_const!("Sets the source language of the project texts and the target languages (ISO 639-1 codes)"),
         params: &[
@@ -116,6 +133,23 @@ fn list_dictionary(prj: &Project, a: &Args) -> Result<Value, String> {
         })
         .collect();
     Ok(Value::Array(entries))
+}
+
+/// The missing-word query of each target language (or of `language`).
+fn missing_words(prj: &Project, a: &Args) -> Result<Value, String> {
+    let only = a.str("language").map(code).transpose()?;
+    let langs = prj.languages.targets.iter().filter(|l| only.as_ref().is_none_or(|o| o == *l));
+    Ok(Value::Array(
+        langs
+            .map(|l| {
+                let words: Vec<Value> = translation::missing_words(prj, l)
+                    .into_iter()
+                    .map(|m| json!({ "text": m.text, "system": m.system, "places": m.places.iter().map(|p| json!({ "kind": p.kind, "page": p.page, "object": p.object, "field": p.field })).collect::<Vec<_>>() }))
+                    .collect();
+                json!({ "language": l, "words": words })
+            })
+            .collect(),
+    ))
 }
 
 fn set_translation(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {

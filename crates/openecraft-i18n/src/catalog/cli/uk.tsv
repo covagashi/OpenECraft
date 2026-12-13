@@ -70,6 +70,7 @@ Deletes a part from the parts server	Видаляє виріб із сервер
 Deletes a template of the user from the templates folder (a bundled one of the same name comes back)	Видаляє шаблон користувача з папки шаблонів (вбудований шаблон із тією самою назвою повертається)
 Deletes a user of the parts server (administrators only)	Видаляє користувача сервера виробів (лише адміністратори)
 Descending order	У порядку спадання
+Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dictionary.csv in the data folder)	Файл словника замість файлу системного словника (OPENECRAFT_DICTIONARY або dictionary.csv у теці даних)
 Description (default: the one the workspace has)	Опис (типово: опис робочого простору)
 Description of the copy (default: the one of the workspace)	Опис копії (типово: опис робочого простору)
 Discard unsaved changes of the open project	Відхилити незбережені зміни відкритого проєкту
@@ -246,6 +247,7 @@ Reader, Manufacturer, Editor or Admin	Reader, Manufacturer, Editor або Admin
 Reads a file of another system (CSV, JSON, a KiCad netlist or a FreeCAD document) with a connector and lists the changes; with apply they are taken over (conflicts only with overwrite)	Зчитує файл іншої системи (CSV, JSON, список з’єднань KiCad або документ FreeCAD) за допомогою конектора та перелічує зміни; з apply їх буде перенесено (конфлікти лише з overwrite)
 Reads the linked files of reference drawings again: their drawing is replaced, the placement and the layers switched stay	Знову читає пов’язані файли опорних креслень: їхнє креслення замінюється, розміщення та перемкнені шари зберігаються
 Reads the project files and archives of a folder (and its subfolders) into the project database	Зчитує файли й архіви проєктів із папки (та її вкладених папок) у базу даних проєктів
+Reads translations from CSV into the system dictionary that all projects share: first column the source line, one column per language code, separated by semicolons or tabs	Зчитує переклади з CSV до системного словника, спільного для всіх проєктів: перший стовпець — вихідний рядок, по одному стовпцю на код мови, через крапку з комою або табуляцію
 Reads translations from CSV: first column the source line, one column per language code	Зчитує переклади з CSV: перший стовпець – рядок оригіналу, по одному стовпцю на код мови
 Reference drawing: its id, or its name if no other has it (default: all)	Опорне креслення: його id або його назва, якщо її немає в іншого (типово: усі)
 Remove history entries older than this many days; the newest entry of a part stays (default: the setting of the server)	Видалити записи журналу, старші за цю кількість днів; останній запис виробу залишається (типово: налаштування сервера)
@@ -286,6 +288,7 @@ Shows the changes of a part on the parts server, or the part as of one change	П
 Shows the favorites of the signed in user, optionally adding or removing a part	Показує вибране користувача, що ввійшов, і за потреби додає або вилучає виріб
 Shows the manifest of a project archive	Показує маніфест архіву проєкту
 Shows the roles, grants and directories of the parts server, optionally setting the role of anonymous requests (administrators only)	Показує ролі, призначення та служби каталогів сервера виробів і за потреби задає роль анонімних запитів (лише адміністратори)
+Shows the system dictionary that all projects share: its file, number of entries and languages	Показує системний словник, спільний для всіх проєктів: його файл, кількість записів і мови
 Shows whether users may register themselves on the parts server (as readers), optionally opening or closing the registration (administrators only)	Показує, чи можуть користувачі самі реєструватися на сервері виробів (як читачі), і за потреби відкриває або закриває реєстрацію (лише адміністратори)
 Sign in in the web browser: {}	Увійдіть у веббраузері: {}
 Signs in to the parts server behind Cloudflare Access in the web browser (managed OAuth) and saves the sign-in for this Windows user; OpenECraft, the command line and MCP use it	Виконує вхід на сервер деталей за Cloudflare Access у веббраузері (керований OAuth) і зберігає вхід для цього користувача Windows; його використовують OpenECraft, командний рядок і MCP

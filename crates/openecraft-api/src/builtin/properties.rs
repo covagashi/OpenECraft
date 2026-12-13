@@ -81,6 +81,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("overrides", Kind::Str, tr_const!("Levels at which a value may be set, separated by commas: project, function, object (default: all; library: none)")),
             optional("format", Kind::Str, tr_const!("Format that computes the value (a block property); an empty text removes it, without it a format stays as it is. A value set at an allowed override level wins over it")),
             optional("inherit_from_region", Kind::Bool, tr_const!("An object without a value of its own takes the value of the innermost region that contains it and has one")),
+            optional("translate", Kind::Bool, tr_const!("The values are texts in the source language: the dictionary translates them and missing_words lists them (text properties only; left out, a redefinition keeps the flag)")),
         ],
         run: |c, a| c.edit(|prj| define_property(prj, a)),
     },
@@ -321,6 +322,7 @@ fn def_json(d: &PropDef) -> Value {
         "read_only": d.read_only,
         "format": d.format.text,
         "inherit_from_region": d.inherit_from_region,
+        "translate": d.translate,
         "builtin": d.builtin,
         "overrides": OverrideLevel::ALL.into_iter().filter(|l| d.allows(*l)).map(OverrideLevel::key).collect::<Vec<_>>(),
     })
@@ -408,8 +410,15 @@ fn define_property(prj: &mut Project, a: &Args) -> Result<Value, String> {
             Some(_) => a.flag("inherit_from_region"),
             None => properties::def(prj, key).is_some_and(|d| d.inherit_from_region),
         },
+        translate: match a.value("translate").filter(|v| !v.is_null()) {
+            Some(_) => a.flag("translate"),
+            None => properties::def(prj, key).is_some_and(|d| d.translate),
+        },
         ..Default::default()
     };
+    if a.flag("translate") && !matches!(ty, DataType::Text | DataType::MultiLine) {
+        return Err(tr_fmt!("{} cannot be translated: only the values of text properties can", key));
+    }
     // Asked for, the flag must take effect; kept from before, `define` drops it when it no longer can.
     if a.value("inherit_from_region").is_some_and(|v| v.as_bool() == Some(true)) && !(properties::inherits_from_regions(&d) && d.format.is_empty()) {
         return Err(tr_fmt!("{} cannot take the value of a region: only properties of devices, functions, terminals and PLC points without a format that allow a value per object can", key));

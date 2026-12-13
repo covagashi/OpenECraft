@@ -70,6 +70,7 @@ Deletes a part from the parts server	Odstraní artikl ze serveru artiklů
 Deletes a template of the user from the templates folder (a bundled one of the same name comes back)	Odstraní šablonu uživatele ze složky šablon (dodávaná šablona stejného názvu se vrátí)
 Deletes a user of the parts server (administrators only)	Odstraní uživatele serveru artiklů (pouze správci)
 Descending order	Sestupné pořadí
+Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dictionary.csv in the data folder)	Soubor slovníku místo souboru systémového slovníku (OPENECRAFT_DICTIONARY nebo dictionary.csv ve složce dat)
 Description (default: the one the workspace has)	Popis (výchozí: popis pracovního prostoru)
 Description of the copy (default: the one of the workspace)	Popis kopie (výchozí: popis pracovního prostoru)
 Discard unsaved changes of the open project	Zahodit neuložené změny otevřeného projektu
@@ -246,6 +247,7 @@ Reader, Manufacturer, Editor or Admin	Reader, Manufacturer, Editor nebo Admin
 Reads a file of another system (CSV, JSON, a KiCad netlist or a FreeCAD document) with a connector and lists the changes; with apply they are taken over (conflicts only with overwrite)	Načte soubor jiného systému (CSV, JSON, seznam sítí KiCad nebo dokument FreeCAD) pomocí konektoru a vypíše změny; s apply se převezmou (konflikty jen s overwrite)
 Reads the linked files of reference drawings again: their drawing is replaced, the placement and the layers switched stay	Znovu načte propojené soubory referenčních výkresů: jejich výkres se nahradí, umístění a přepnuté vrstvy zůstanou
 Reads the project files and archives of a folder (and its subfolders) into the project database	Načte projektové soubory a archivy složky (a jejích podsložek) do databáze projektů
+Reads translations from CSV into the system dictionary that all projects share: first column the source line, one column per language code, separated by semicolons or tabs	Načte překlady z CSV do systémového slovníku sdíleného všemi projekty: první sloupec zdrojový řádek, jeden sloupec na kód jazyka, oddělené středníky nebo tabulátory
 Reads translations from CSV: first column the source line, one column per language code	Načte překlady z CSV: první sloupec zdrojový řádek, jeden sloupec na kód jazyka
 Reference drawing: its id, or its name if no other has it (default: all)	Referenční výkres: jeho id, nebo jeho název, pokud jej nemá žádný jiný (výchozí: všechny)
 Remove history entries older than this many days; the newest entry of a part stays (default: the setting of the server)	Odstranit záznamy historie starší než tento počet dní; nejnovější záznam artiklu zůstane (výchozí: nastavení serveru)
@@ -286,6 +288,7 @@ Shows the changes of a part on the parts server, or the part as of one change	Zo
 Shows the favorites of the signed in user, optionally adding or removing a part	Zobrazí oblíbené položky přihlášeného uživatele, volitelně přidá nebo odebere artikl
 Shows the manifest of a project archive	Zobrazí manifest archivu projektu
 Shows the roles, grants and directories of the parts server, optionally setting the role of anonymous requests (administrators only)	Zobrazí role, přidělení a adresářové služby serveru artiklů, volitelně nastaví roli anonymních požadavků (pouze správci)
+Shows the system dictionary that all projects share: its file, number of entries and languages	Zobrazí systémový slovník sdílený všemi projekty: jeho soubor, počet položek a jazyky
 Shows whether users may register themselves on the parts server (as readers), optionally opening or closing the registration (administrators only)	Ukazuje, zda se uživatelé mohou sami registrovat na serveru artiklů (jako čtenáři), a volitelně registraci otevře nebo uzavře (jen správci)
 Sign in in the web browser: {}	Přihlaste se ve webovém prohlížeči: {}
 Signs in to the parts server behind Cloudflare Access in the web browser (managed OAuth) and saves the sign-in for this Windows user; OpenECraft, the command line and MCP use it	Přihlásí se k serveru dílů za Cloudflare Access ve webovém prohlížeči (spravovaný OAuth) a uloží přihlášení pro tohoto uživatele Windows; OpenECraft, příkazový řádek a MCP ho používají
