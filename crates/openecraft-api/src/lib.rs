@@ -19,7 +19,7 @@ pub mod params {
 }
 
 pub use host::{accepted_check, run_check, run_checks, Batch, run_checks_in, run_checks_until, Loaded, Origin, Plugins, PLUGIN_PATH_VAR, START_REVISION};
-pub use openecraft_core::ext::{title, Check, CheckRun, Command, Effect, Export, Exported, Exporter, Imported, Importer, LetterScheme, Merger, Prompt, Reads, Registry, Report, ReportStep, ReportSteps, RunScope, Scope};
+pub use openecraft_core::ext::{title, Check, CheckRun, Command, Effect, Export, Exported, Exporter, Imported, Importer, LetterScheme, Merger, Prompt, Reads, Registry, Report, ReportStep, ReportSteps, RunScope, StepReads, Scope};
 pub use openecraft_core::charset::{Changed, Charset};
 pub use openecraft_core::engine::Ctx;
 /// The kinds of the errors of commands (`locked`, `not_found`, …): a command names one with [`coded`], a front end reads it with [`kind_of`].

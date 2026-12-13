@@ -73,6 +73,9 @@ struct StepDesc {
     name: String,
     #[serde(default)]
     title: String,
+    /// The parts of the project the step reads, as those of a report ([`ReportDesc::reads`]).
+    #[serde(default)]
+    reads: Vec<String>,
 }
 
 #[derive(Deserialize)]
@@ -440,6 +443,12 @@ fn table_targets(table: &Table) -> Vec<Value> {
     table.targets.iter().map(|t| t.map_or(Value::Null, |(page, item)| json!({ "page": page, "item": item }))).collect()
 }
 
+/// The answer of the plugin to `report_step` for the table of a definition, sent with `prj`.
+fn step_table(t: &Transport, name: &str, table: &Table, prj: &Project, pages: usize) -> Result<Table, String> {
+    let headers: Vec<&str> = table.headers.iter().map(crate::params::text).collect();
+    report_table(ask(t, json!({ "method": "report_step", "name": name, "headers": headers, "rows": table.rows, "targets": table_targets(table), "project": project_value(prj) }))?, pages)
+}
+
 /// Where a row of a report leads: a page (index in `pages`) and an item on it.
 #[derive(Deserialize)]
 struct TargetDesc {
@@ -520,10 +529,18 @@ impl Plugin for External {
         }
         for s in desc.report_steps {
             let (t, name) = (self.transport.clone(), s.name.clone());
-            reg.report_step(s.name.clone(), text(s.title, &s.name), move |prj, _, table| {
-                let headers: Vec<&str> = table.headers.iter().map(crate::params::text).collect();
-                report_table(ask(&t, json!({ "method": "report_step", "name": name, "headers": headers, "rows": table.rows, "targets": table_targets(&table), "project": project_value(prj) }))?, prj.pages.len())
-            });
+            // Declared reads: the plugin gets the project with only those areas, and the table is kept while they stay.
+            if let Some(areas) = project_areas(&s.reads) {
+                let declared = areas.clone();
+                reg.report_step_reads(s.name.clone(), text(s.title, &s.name), &areas, move |rd, table| {
+                    let view = rd.view(&declared);
+                    // The pages a target may lead to; the definition reads them, so the step need not.
+                    let pages = rd.project(&[Area::Pages]).pages.len();
+                    step_table(&t, &name, &table, &view, pages)
+                });
+            } else {
+                reg.report_step(s.name.clone(), text(s.title, &s.name), move |prj, _, table| step_table(&t, &name, &table, prj, prj.pages.len()));
+            }
         }
         for e in desc.exporters {
             let (t, name) = (self.transport.clone(), e.name.clone());

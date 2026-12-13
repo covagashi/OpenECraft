@@ -504,7 +504,19 @@ fn list_reports(plugins: &Plugins, prj: Option<&mut Project>, a: &Args, _: &mut 
 }
 
 fn list_report_steps(plugins: &Plugins, _: Option<&mut Project>, _: &Args, _: &mut dyn Files) -> Result<Value, String> {
-    Ok(Value::Array(plugins.report_steps().map(|s| json!({ "name": s.name, "title": text(&s.title).to_string() })).collect()))
+    let step = |s: &crate::ReportStep| {
+        let mut v = json!({ "name": s.name, "title": text(&s.title).to_string() });
+        if let Some(reads) = step_reads(s) {
+            v["reads"] = reads;
+        }
+        v
+    };
+    Ok(Value::Array(plugins.report_steps().map(step).collect()))
+}
+
+/// The areas a code step declares, by the names of the external protocol (lower case); None: it reads everything.
+pub fn step_reads(s: &crate::ReportStep) -> Option<Value> {
+    s.reads.as_ref().map(|r| r.areas.iter().map(|a| format!("{a:?}").to_lowercase()).collect())
 }
 
 fn report(plugins: &Plugins, prj: Option<&mut Project>, a: &Args, files: &mut dyn Files) -> Result<Value, String> {

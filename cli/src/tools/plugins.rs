@@ -44,6 +44,8 @@ fn plugins(s: &mut Session, a: &Args) -> Result<Value, String> {
                 "checks": names(r.checks.iter().map(|x| x.name.as_str()).collect()),
                 "reports": names(r.reports.iter().map(|x| x.name.as_str()).collect()),
                 "report_steps": names(r.report_steps.iter().map(|x| x.name.as_str()).collect()),
+                // The areas of the steps that declare them ([`openecraft_api::output::step_reads`]).
+                "report_step_reads": r.report_steps.iter().filter_map(|x| Some((x.name.clone(), openecraft_api::output::step_reads(x)?))).collect::<serde_json::Map<_, _>>(),
                 "exports": names(r.exporters.iter().map(|x| x.name.as_str()).collect()),
             })
         })

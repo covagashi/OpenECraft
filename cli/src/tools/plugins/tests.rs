@@ -28,3 +28,29 @@ fn plugin_commands_reports_and_exports_are_tools() {
     let tags = run(&mut s, "export", json!({ "format": "device_tags" })).unwrap();
     assert!(tags.as_str().unwrap().lines().count() > 1);
 }
+
+/// A plugin with a code step that declares it reads the parts and one that does not declare.
+struct Steps;
+
+impl openecraft_api::Plugin for Steps {
+    fn info(&self) -> openecraft_api::Info {
+        openecraft_api::Info { id: "steps".into(), name: openecraft_api::Text::Borrowed("Steps"), version: "1".into(), description: openecraft_api::Text::Borrowed("") }
+    }
+
+    fn register(&self, reg: &mut openecraft_api::Registry) -> Result<(), String> {
+        reg.report_step_reads("with_parts", "With parts", &[openecraft_core::report_queries::Area::Parts], |_, t| Ok(t));
+        reg.report_step("as_is", "As is", |_, _, t| Ok(t));
+        Ok(())
+    }
+}
+
+#[test]
+fn the_plugins_list_the_areas_their_code_steps_declare() {
+    let mut s = new_session();
+    s.plugins.add(&Steps, openecraft_api::Origin::BuiltIn).unwrap();
+    let out = run(&mut s, "plugins", json!({})).unwrap();
+    let steps = out["plugins"].as_array().unwrap().iter().find(|p| p["id"] == "steps").unwrap();
+    assert_eq!(steps["report_steps"], json!(["with_parts", "as_is"]));
+    assert_eq!(steps["report_step_reads"], json!({ "with_parts": ["parts"] }));
+    assert_eq!(run(&mut s, "list_report_steps", json!({})).unwrap(), json!([{ "name": "with_parts", "title": "With parts", "reads": ["parts"] }, { "name": "as_is", "title": "As is" }]));
+}

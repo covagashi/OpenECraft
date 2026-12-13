@@ -10,7 +10,7 @@ use openecraft_core::properties::{DerivedKind, Object};
 use openecraft_core::table::Table;
 use std::cmp::Ordering;
 use openecraft_core::analysis::Analysis;
-use openecraft_core::ext::{ReadsFn, Report, ReportSteps};
+use openecraft_core::ext::{ReadsFn, Report, ReportSteps, StepReads};
 use openecraft_core::report_queries::{Area, Reader};
 use std::hash::{DefaultHasher, Hash, Hasher};
 use openecraft_core::params::Text;
@@ -37,11 +37,13 @@ pub fn areas(def: &ReportDef) -> Vec<Area> {
     PROJECT.iter().chain(root_areas(def.root)).copied().collect()
 }
 
-/// The key of a definition for the queries ([`Report::key`]): a hash of all its fields
-/// (`ReportDef` has numbers that are not `Hash`; the key only lives as long as the process).
-fn key(def: &ReportDef) -> u64 {
+/// The key of a definition for the queries ([`Report::key`]): a hash of all its fields and of the
+/// registration of its declared code step (`ReportDef` has numbers that are not `Hash`; the key only
+/// lives as long as the process).
+fn key(def: &ReportDef, step: Option<&StepReads>) -> u64 {
     let mut h = DefaultHasher::new();
     format!("{def:?}").hash(&mut h);
+    step.map(|s| s.id).hash(&mut h);
     h.finish()
 }
 
@@ -50,8 +52,9 @@ fn key(def: &ReportDef) -> u64 {
 /// name; one that names a step none of them is is left out, as a report not available.
 /// `run` looks its definition up by name in the project it runs on; `reads` holds the
 /// definition as this version of the project has it ([`Report::key`]), so the source is
-/// asked again for each version. A definition with a code step reads everything: the step
-/// gets the whole project and analysis.
+/// asked again for each version. A definition with a code step that declares its reads
+/// ([`openecraft_core::ext::Registry::report_step_reads`]) reads its areas and those of the
+/// step; one with a step that does not reads everything: the step gets the whole project and analysis.
 pub fn reports(prj: &Project, steps: &ReportSteps) -> Vec<Report> {
     prj.forms
         .report_defs
@@ -60,10 +63,16 @@ pub fn reports(prj: &Project, steps: &ReportSteps) -> Vec<Report> {
         .map(|d| {
             let (name, steps) = (d.name.clone(), steps.clone());
             let title = if d.title.is_empty() { d.name.clone() } else { d.title.clone() };
-            let declared = d.code.is_empty().then(|| {
-                let def = d.clone();
-                let reads: Arc<ReadsFn> = Arc::new(move |rd: &Reader| run_in(rd, &def));
-                (reads, areas(d), key(d))
+            let step = steps.get(&d.code).and_then(|s| s.reads.clone());
+            let declared = (d.code.is_empty() || step.is_some()).then(|| {
+                let (def, key) = (d.clone(), key(d, step.as_ref()));
+                let mut areas = areas(d);
+                areas.extend(step.iter().flat_map(|s| s.areas.iter().copied()).filter(|a| !areas.contains(a)).collect::<Vec<_>>());
+                let reads: Arc<ReadsFn> = match step {
+                    Some(s) => Arc::new(move |rd: &Reader| (s.run)(rd, run_in(rd, &def)?)),
+                    None => Arc::new(move |rd: &Reader| run_in(rd, &def)),
+                };
+                (reads, areas, key)
             });
             Report {
                 name: d.name.clone(),
@@ -95,7 +104,7 @@ pub fn run_with(prj: &Project, an: &Analysis, def: &ReportDef, steps: &ReportSte
         return Ok(table);
     }
     match steps.get(&def.code) {
-        Some(step) => step(prj, an, table),
+        Some(step) => (step.run)(prj, an, table),
         None => Err(tr_fmt!("Unknown report step: {}", def.code)),
     }
 }

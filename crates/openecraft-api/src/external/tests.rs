@@ -792,6 +792,7 @@ fn a_report_step_of_a_plugin_gets_the_table_of_a_definition_and_answers_the_tabl
     let mut p = Plugins::new(Vec::<String>::new());
     p.add(&plugin, Origin::External("stepper".into())).unwrap();
     assert_eq!(p.report_steps().map(|s| s.name.as_str()).collect::<Vec<_>>(), ["upper"]);
+    assert!(p.report_steps().all(|s| s.reads.is_none()), "a description without reads: the step reads everything");
     let mut prj = demo_project();
     prj.forms.report_defs.push(openecraft_core::forms::ReportDef {
         name: "pages_upper".into(),
@@ -808,4 +809,72 @@ fn a_report_step_of_a_plugin_gets_the_table_of_a_definition_and_answers_the_tabl
     assert_eq!(table.targets, plain.targets, "the targets go to the plugin and back");
     let req = asked.lock().unwrap()[0].clone();
     assert_eq!((req["name"].as_str(), req["headers"].clone()), (Some("upper"), json!(["Page"])));
+}
+
+#[test]
+fn a_report_step_of_a_plugin_that_declares_its_reads_gets_only_those_and_keeps_the_table() {
+    use openecraft_core::analysis::QueryDb;
+    use openecraft_core::model::ReportId;
+    use openecraft_core::report_queries::Area;
+    let info = Info { id: "stepper".into(), name: Text::Owned("Stepper".into()), version: "1".into(), description: Text::Owned(String::new()) };
+    let asked = Arc::new(Mutex::new(Vec::new()));
+    let log = asked.clone();
+    let plugin = External::new(
+        info,
+        Arc::new(move |req: &Value| {
+            Ok(match req["method"].as_str().unwrap() {
+                "describe" => json!({ "report_steps": [{ "name": "parts_too", "title": "With parts", "reads": ["parts"] }, { "name": "unknown", "reads": ["netlist"] }] }),
+                "report_step" => {
+                    log.lock().unwrap().push(req.clone());
+                    let mut rows = req["rows"].as_array().unwrap().clone();
+                    rows.push(json!(["Parts", req["project"]["parts"].as_array().map_or(0, |p| p.len()).to_string()]));
+                    let mut targets = req["targets"].as_array().unwrap().clone();
+                    targets.push(Value::Null);
+                    json!({ "headers": req["headers"], "rows": rows, "targets": targets })
+                }
+                _ => json!({}),
+            })
+        }),
+    );
+    let mut p = Plugins::new(Vec::<String>::new());
+    p.add(&plugin, Origin::External("stepper".into())).unwrap();
+    let reads: Vec<Option<Vec<Area>>> = p.report_steps().map(|s| s.reads.as_ref().map(|r| r.areas.clone())).collect();
+    assert_eq!(reads, [Some(vec![Area::Parts]), None], "a name the host does not send to plugins reads everything");
+
+    let mut prj = demo_project();
+    prj.forms.report_defs.push(openecraft_core::forms::ReportDef {
+        name: "pages_parts".into(),
+        root: openecraft_core::forms::ReportRoot::Page,
+        columns: vec![openecraft_core::forms::ReportColumn { header: "Page".into(), format: "page.name".into(), ..Default::default() }],
+        code: "parts_too".into(),
+        ..Default::default()
+    });
+    let plain = openecraft_analysis::report_def::run_alone(&prj, &prj.forms.report_defs[0]).unwrap();
+    let analyse = |prj: &Project, cache: &mut QueryDb| {
+        let mut an = cache.analyse(prj);
+        an.set_reports(p.reports_of(prj));
+        an
+    };
+    let (id, mut cache) = (ReportId::new("pages_parts"), QueryDb::default());
+    let first = analyse(&prj, &mut cache);
+    let table = first.report(&prj, id).unwrap();
+    assert_eq!(table.rows.len(), plain.rows.len() + 1);
+    assert_eq!(table.targets[..plain.rows.len()], plain.targets[..], "the targets lead to the pages although the step reads none");
+    assert_eq!(table.rows.last().unwrap(), &vec!["Parts".to_string(), prj.parts.len().to_string()]);
+    let req = asked.lock().unwrap()[0].clone();
+    let sent_symbols: usize = req["project"]["pages"].as_array().into_iter().flatten().map(|p| p["symbols"].as_array().map_or(0, Vec::len)).sum();
+    assert_eq!(sent_symbols, 0, "the plugin gets the project with only the parts, not the pages");
+    assert!(first.reports_undeclared().is_empty(), "{:?}", first.reports_undeclared());
+
+    prj.revisions.push(Default::default());
+    let an = analyse(&prj, &mut cache);
+    assert!(Arc::ptr_eq(&table, &an.report(&prj, id).unwrap()), "kept after an edit it does not read");
+    assert_eq!(asked.lock().unwrap().len(), 1);
+
+    prj.parts.push(prj.parts[0].clone());
+    let an = analyse(&prj, &mut cache);
+    let after = an.report(&prj, id).unwrap();
+    assert!(!Arc::ptr_eq(&table, &after), "asked again after an edit of the parts it reads");
+    assert_eq!(asked.lock().unwrap().len(), 2);
+    assert_eq!(after.rows.last().unwrap(), &vec!["Parts".to_string(), prj.parts.len().to_string()]);
 }

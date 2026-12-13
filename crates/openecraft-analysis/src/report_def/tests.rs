@@ -551,8 +551,9 @@ fn every_definition_without_a_code_step_declares_its_reads() {
     let def = |i: usize, root: ReportRoot| ReportDef { name: format!("def_{i}"), root, columns: vec![col("Name", "name", 1.0)], ..ReportDef::default() };
     prj.forms.report_defs = ROOTS.iter().enumerate().map(|(i, r)| def(i, *r)).collect();
     prj.forms.report_defs.push(ReportDef { name: "stepped".into(), code: "step".into(), ..def(99, ReportRoot::Device) });
-    let step: Arc<openecraft_core::ext::ReportStepFn> = Arc::new(|_, _, t| Ok(t));
-    let steps: ReportSteps = [("step".to_string(), step)].into_iter().collect();
+    let mut reg = openecraft_core::ext::Registry::default();
+    reg.report_step("step", "Step", |_, _, t| Ok(t));
+    let steps = steps_of(&reg);
     let reports = reports(&prj, &steps);
     assert_eq!(reports.len(), ROOTS.len() + 1);
     for (r, d) in reports.iter().zip(&prj.forms.report_defs) {
@@ -571,4 +572,41 @@ fn every_definition_without_a_code_step_declares_its_reads() {
     prj.forms.report_defs[0].columns[0].format = "page.name".into();
     assert_ne!(super::reports(&prj, &steps)[0].key, reports[0].key);
     assert_eq!(super::reports(&prj, &steps)[1].key, reports[1].key);
+}
+
+/// The steps of `reg` by name, as `Plugins` gives them to a report source.
+fn steps_of(reg: &openecraft_core::ext::Registry) -> ReportSteps {
+    reg.report_steps.iter().map(|s| (s.name.clone(), s.clone())).collect()
+}
+
+#[test]
+fn a_definition_with_a_declared_step_reads_its_areas_and_those_of_the_step() {
+    let mut prj = demo_project();
+    prj.forms.report_defs = vec![ReportDef { name: "nets".into(), root: ReportRoot::Net, code: "step".into(), columns: vec![col("Name", "name", 1.0)], ..ReportDef::default() }];
+    let declared = |reg: &mut openecraft_core::ext::Registry| {
+        reg.report_step_reads("step", "Step", &[Area::Layout, Area::Netlist], |rd, mut t| {
+            t.push(vec![rd.view(&[Area::Layout]).layout.enclosures.len().to_string()], None);
+            Ok(t)
+        });
+    };
+    let mut reg = openecraft_core::ext::Registry::default();
+    declared(&mut reg);
+    let steps = steps_of(&reg);
+    let r = &reports(&prj, &steps)[0];
+    assert!(r.reads.is_some());
+    let mut wanted = areas(&prj.forms.report_defs[0]);
+    wanted.push(Area::Layout);
+    assert_eq!(r.areas, wanted, "the union, each area once");
+    assert_eq!(reports(&prj, &steps)[0].key, r.key, "the same step and definition give the same key");
+
+    // The step registered again (a plugin loaded again) is another: its definitions get another key.
+    let mut again = openecraft_core::ext::Registry::default();
+    declared(&mut again);
+    assert_ne!(reports(&prj, &steps_of(&again))[0].key, r.key);
+
+    // The step runs through the reader and through `run` alike.
+    let an = Analysis::build(&prj);
+    let through = (r.reads.as_ref().unwrap())(&Reader::plain(&prj, &an)).unwrap();
+    assert_eq!(through, (r.run)(&prj, &an).unwrap());
+    assert_eq!(through.rows.last().unwrap(), &vec![prj.layout.enclosures.len().to_string()]);
 }
