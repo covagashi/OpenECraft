@@ -33,6 +33,26 @@ Farben wie `WH/LBU`), und Verbindungslisten, Verbindungsbeschriftungen und Marki
 zeigen sie so, wie sie geschrieben sind. Ein Code, den Verbindungen oder Potenziale
 verwenden, kann nicht gelöscht werden.
 
+## Verbindungsklassen
+
+**Verbindungsklassen** (*Verbindungen › Verbindungsklassen*) geben Verbindungen, die
+elektrisch getrennt sind, aber einem Standard folgen – Steuerung 24 V, Sicherheit,
+Analogsignale –, eine gemeinsame Farbe, einen Querschnitt und einen Leitertyp, ohne
+ihre Netze zu verbinden. Der Bereich listet die Klassen mit der Zahl ihrer Verbindungen;
+eine Klasse wird in ihrem Feld umbenannt (Escape behält den alten Namen), und ihre
+Verbindungen folgen. Eine Verbindung, mehrere Verbindungen oder ein
+Verbindungsdefinitionspunkt wählen ihre Klasse im Feld *Verbindungsklasse* der
+Eigenschaften; ein Definitionspunkt gibt seine Klasse den Verbindungen seiner
+Verbindung. Eine Verbindung nimmt eine Farbe oder einen Querschnitt, die an ihr oder an
+einer mit ihr verbunden gezeichneten Verbindung gesetzt sind, sonst die ihrer Klasse
+oder der Klasse einer mit ihr verbundenen Verbindung, sonst die ihres Potenzials,
+andernfalls die Projektvorgabe: Eine geänderte Klasse ändert jede ihrer Verbindungen
+ohne eigenen Wert. Eine entfernte Klasse gibt ihren Verbindungen die Werte ihres
+Potenzials zurück; das Umbenennen oder Entfernen einer Klasse, deren Verbindungen auf
+freigegebenen Seiten liegen, fragt nach der nächsten Revision. In ein anderes Projekt
+kopierte Seiten bringen die Klassen mit, die dem Ziel fehlen. Die Prüfung nennt
+Verbindungen einer Klasse, die das Projekt nicht hat.
+
 ## Kabel
 
 Kabeldefinitionen (Kennzeichen, Typ, Adern, Querschnitt, Länge, Artikel aus der
@@ -254,6 +274,28 @@ mit `autoconnect`, um die Leitungen zu zugewandten Anschlusspunkten zu zeichnen,
 `autoconnect`
 nimmt auch die IDs von Verbindungssymbolen.
 
+## Quelle und Ziel
+
+Jede Verbindung läuft von einer Quelle zu einem Ziel: das *Von* und *Nach* der
+Verbindungsliste, die Fertigungsleitungsliste mit den Abschlüssen beider Enden und
+`list_connections`. Die erste Regel, die entscheidet, gewinnt:
+
+1. **Vertauschen:** *Quelle und Ziel vertauschen* an einer Leitung (ihr Kontextmenü oder
+   *Verbindungen › Quelle und Ziel*, `exchange_connection_ends --from -K1:13 --to -X1:3`)
+   dreht diese eine Verbindung in einem Rückgängig-Schritt um. Die Abschlüsse und die
+   übrigen Daten jedes Endes bleiben an ihrem Anschluss und wechseln so mit ihm die Spalte.
+2. **Vorgabe:** ein Anschluss einer platzierten Funktion kann als *Quelle* oder *Ziel*
+   festgelegt werden (*Quelle oder Ziel* in ihren Eigenschaften, `set_connection_point_end`);
+   zwei Enden mit derselben Vorgabe überlassen die Entscheidung der nächsten Regel.
+3. **Die Zeichnung:** gerichtete T-Verbindungen, gezeichnete Leitungsziele und die Kabel
+   einer Seite mit einem Kabel je Verbindung nennen ihre Quelle.
+4. **Projekteinstellung** (*Verbindungen › Leitungskreuzungen…*, *Quelle und Ziel von
+   Verbindungen*, `wire_settings --source_by`): *Nach Platzierung* (der Standard, das zuerst
+   platzierte Ende: Seite, dann von links nach rechts, von oben nach unten) oder *Nach
+   BMK-Reihenfolge* (das Ende, dessen BMK mit seinen Strukturkennzeichen zuerst kommt, danach
+   der Anschluss, sodass zwei Funktionen dieselbe Quelle ergeben, wo und wann immer sie
+   gezeichnet werden). Enden ohne BMK behalten die Platzierung.
+
 ## Verbindungsnummern
 
 Eine Nummer je Verbindung (alle ihre Leitungsstücke; die beiden Seiten einer
@@ -302,3 +344,19 @@ erhält ein Schema *Format* mit Platzhaltern (`{page}`, `{column}`, `{row}`,
 Wert des Rests), Zählerstellen und Schrittweite sowie Potenzialarten, die keine Nummer
 erhalten
 (z. B. PE). Befehle: `renumber_devices`, `renumber_pages`, `set_wire_numbering`.
+
+**Kennzeichen neuer Betriebsmittel**: *Betriebsmittel › Betriebsmittelkennzeichen…*
+legt fest, wie ein Betriebsmittel beim Platzieren sein Kennzeichen erhält.
+Standardmäßig erhält es seine Kennbuchstaben und die nächste Nummer seiner Struktur
+(`-K1`, `-K2`). Mit *Neue Betriebsmittel nach Format kennzeichnen* folgt das
+Kennzeichen einem Format, das den Platz des Betriebsmittels nennen kann:
+`{letter}{page:2}.{column}{row}` ergibt `-Q09.2B` für einen Schutzschalter auf Seite 9
+in Spalte 2, Zeile B (`{page:2}` schreibt mindestens zwei Stellen). Ein Format lässt
+sich je Kennbuchstabe festlegen, ein zweites Betriebsmittel am selben Ort erhält `.2`,
+und mit `{n}` zählt der Zähler je Ort. Kontakte und andere Funktionen eines
+Betriebsmittels behalten sein Kennzeichen; das Verschieben eines Betriebsmittels ändert
+es nie, *Betriebsmittel nummerieren…* beginnt mit demselben Format und bringt die
+Kennzeichen wieder in Einklang mit ihren Plätzen. Einmal vergebene Nummern werden nicht
+wieder vergeben, außer *Lücken gelöschter Betriebsmittel füllen* ist gewählt; jedes
+automatisch vergebene Kennzeichen wird im Verlauf markiert. Befehle: `device_tags`,
+`next_device_tag`.

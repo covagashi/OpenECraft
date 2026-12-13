@@ -41,7 +41,7 @@ zoom, language, check results and the messages of the session.
 | Macros | select items, right click › *Save selection as macro…*; place them from the Insert center or *Insert › Macro…*; the Insert center shows them as a tree of their categories, whose levels are separated by ` / ` with blanks (`Motors / Star-delta`; a category such as `I/O modules` stays one level); the *Macros* pane shows the same tree and finds macros with the same search |
 | Configurator | *Project data › Configurator*: options, rules with page macros, *Generate pages* |
 | Bulk changes | *Project data › Edit in table* (or the table button of a navigator): devices, connections, terminals, cables, plug pins, PLC points, pages, parts and the results of the inspection; filter, edit, fill, find and replace, CSV |
-| Project check | *Messages* pane (`F4`): sortable table of the messages; click shows the object, right click accepts, changes the level or switches the check off |
+| Project check | *Messages* pane (`F4`): sortable table of the messages; click shows the object, right click accepts, changes the level or switches the check off; *Check part of the project* checks the project, this page, the selection or only the accepted messages again |
 | Enclosure climate | panel layout: select the enclosure › *Cooling estimate (IEC 60890)* |
 | Temperature-rise verification | panel layout: select the enclosure › *Temperature-rise verification (IEC 61439-1)*; the report of the same name for all enclosures |
 | Terminal strips / PLC | *Devices › Terminal strips* / *Devices › PLC overview* |

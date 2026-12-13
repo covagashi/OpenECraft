@@ -117,6 +117,22 @@ laquelle de ses pages (`set_report_page per_group= follow=`). Un tel bloc est mi
 après chaque modification, les autres blocs de rapports avec *Suit le projet* aussi. Ses
 pages restent là où on les a déplacées (p. ex. la page d'un tableau dans la section de son étage) ; les nouvelles pages suivent la page qui les précède.
 
+**Blocs de rapports par niveau de structure** : la fonction (`=`) et l'emplacement (`+`)
+qu'un bloc de rapports donne à ses pages le placent dans la structure. `list_report_tree`
+liste les blocs en arbre par ces niveaux (d'abord les niveaux de fonction, `=A1` au-dessus
+de `=A1.P2`, puis les emplacements, dans l'ordre de la gestion de structure) avec leurs
+pages ; les pages fixes issues d'un autre projet sont marquées `frozen`, celles d'un bloc
+que ce projet n'a pas se placent au niveau de leur propre structure.
+`update_report_level` génère à nouveau les pages des blocs d'un niveau et des niveaux
+inférieurs (`--function A1` : `=A1` et `=A1.P2`, pas `=A10` ; `--location` le
+restreint, aucun des deux : tout le projet) ; les autres blocs gardent leurs pages et
+les pages fixes restent telles quelles. `delete_report_level` supprime les blocs d'un
+niveau avec les pages qu'ils ont générées (`remove_report_block` retire un bloc et garde
+ses pages) ; une page verrouillée ou protégée l'empêche. Chacune est une étape
+d'annulation. Le volet *Blocs de rapports* montre le même arbre, un bloc avec le nombre
+de ses pages et de ses pages figées, et chaque niveau a des boutons pour générer à
+nouveau ses blocs et pour les supprimer.
+
 ## Formulaires
 
 Les cartouches sont des listes de lignes, de rectangles, de textes avec des espaces
@@ -231,6 +247,33 @@ barre d'état et le titre du panneau Messages portent un "?", le panneau ne les 
 pages, d'appareils ou de fils, les messages qui désignent un emplacement sont masqués jusqu'à la
 prochaine vérification. Sur toutes les plateformes, tant qu'une vérification s'exécute ou après son
 annulation, les réglages de vérification n'indiquent pas si un message accepté est encore signalé.
+
+**Vérifications sur une portée** : *Vérifier une partie du projet* dans le panneau *Messages*
+vérifie à nouveau tout le projet et, tant que les messages sont d'un état antérieur (la
+vérification a été annulée ou tourne encore), aussi cette page, la sélection ou seulement les
+messages acceptés : les messages de cette partie sont ceux du projet tel qu'il est maintenant,
+les autres restent tels quels jusqu'à la prochaine vérification de tout le projet. L'outil
+`check` prend la même portée : `pages`, `structure` (les pages d'un nœud de structure comme
+`=A1+L1` ou `==PRD`), `device` (les symboles d'un appareil ou les définitions de câble d'un
+câble) ou `ids` (des objets), `entire_project` (tout le projet quelle que soit la portée),
+`completed_only` (seulement les messages acceptés : ceux encore trouvés restent, ceux de la
+portée qui ne sont plus trouvés sont listés sous `resolved`) et `scheme` (un fichier de schéma
+de vérification ou son JSON pour cette exécution seulement). Un contrôle local doté d'une entrée
+pour certaines pages (`readability`) n'est calculé que pour les pages de la portée ; tout autre
+contrôle s'exécute en entier et garde ses messages sur les pages ou objets de la portée, un
+message sans page ne fait donc partie que d'une vérification de tout le projet.
+
+**Numéros de page et points d'interruption.** La vérification *Numéros de page utilisés
+plusieurs fois* (`page_numbers`) avertit d'une page dont une page précédente a le nom complet,
+sa désignation et son numéro : les renvois ne peuvent pas distinguer les pages. Des pages de
+désignations différentes peuvent partager un numéro (`&EFS/1`, `&EMA/1`). La vérification *Sens des points d'interruption* (`interruption_directions`) avertit,
+quand les points d'interruption vont de page en page, d'un point défini comme entrant sur la
+première page de son nom ou comme sortant sur la dernière, et d'un point dont la page
+suivante (ou précédente) du nom n'a aucun point qui y entre (en sort) ; les points de la
+première page comptent comme sortants et ceux de la dernière comme entrants, quelles que
+soient leurs flèches. Les points
+d'interruption sans correspondant et les symboles non définis sont signalés par la
+vérification *Appareils et points de connexion*.
 
 **Normes** (vérification `standards`) : un projet peut chercher ses cadres, macros 3D,
 modèles de page et sa table de styles de tracé dans une liste ordonnée de normes placées
