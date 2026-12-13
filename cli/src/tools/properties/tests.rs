@@ -49,7 +49,7 @@ fn a_property_library_with_an_older_revision_keeps_the_projects_definition_in_a_
     let first = dir.join("first.json");
     run(&mut s, "export_property_library", json!({ "path": first.to_str().unwrap() })).unwrap();
     s.edit("rename_property", |p| p.property_db.properties.iter_mut().find(|d| d.key == "user.zone").unwrap().name = "Zone 2".into()).unwrap();
-    s.commit("rename_property").unwrap();
+    s.commit();
     // The first revision: left out and named, the project's kept.
     let r = run(&mut s, "import_property_library", json!({ "path": first.to_str().unwrap() })).unwrap();
     assert_eq!((r["imported"].as_u64(), r["older"].clone()), (Some(0), json!(["property:user.zone"])), "{r}");
