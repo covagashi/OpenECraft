@@ -113,6 +113,7 @@ pub fn builtin() -> Vec<Report> {
                 reads,
                 areas: areas.unwrap_or_default(),
                 stamp: None,
+                key: None,
             }
         })
         .collect()

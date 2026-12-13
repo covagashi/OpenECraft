@@ -106,8 +106,9 @@ thread_local! {
 }
 
 impl<'a> Reader<'a> {
-    /// A reader that records nothing, for a check run apart from the queries ([`crate::ext::Check::reading`]).
-    pub(crate) fn plain(prj: &'a Project, an: &'a Analysis) -> Reader<'a> {
+    /// A reader that records nothing, for a check or a report run apart from the queries
+    /// ([`crate::ext::Check::reading`], `report_def::run`).
+    pub fn plain(prj: &'a Project, an: &'a Analysis) -> Reader<'a> {
         Reader { prj, an, db: None, areas: &[], slice: None }
     }
 
@@ -223,7 +224,7 @@ fn report(db: &Db, name: String) -> Result<Table, Error> {
     // SAFETY: `ReportDb::table` sets the context from references that outlive the call and clears it before returning.
     let (prj, an) = unsafe { (&*prj, &*an) };
     let Some(r) = an.reports().iter().find(|r| r.name == name) else { return Ok(Table::default()) };
-    db.input::<_, (usize, usize)>("report_fn", &name)?;
+    db.input::<_, (usize, usize, u64)>("report_fn", &name)?;
     let table = match &r.reads {
         Some(reads) => {
             if r.areas.is_empty() {
@@ -390,6 +391,15 @@ fn address<T: ?Sized>(f: &Arc<T>) -> usize {
     Arc::as_ptr(f) as *const () as usize
 }
 
+/// The function of a report as the input `report_fn`: its key, or the addresses of its functions
+/// (never 0, so a keyed report never equals an addressed one).
+fn function(r: &Report) -> (usize, usize, u64) {
+    match r.key {
+        Some(k) => (0, 0, k),
+        None => (address(&r.run), r.reads.as_ref().map_or(0, address), 0),
+    }
+}
+
 impl ReportDb {
     /// A handle to the same queries.
     pub fn share(&self) -> ReportDb {
@@ -401,8 +411,7 @@ impl ReportDb {
     pub fn register(&self, reports: &[Report]) {
         let Ok(mut s) = self.0.lock() else { return };
         for r in reports {
-            let reads = r.reads.as_ref().map_or(0, address);
-            s.db.set_input("report_fn", &r.name, (address(&r.run), reads), Durability::High);
+            s.db.set_input("report_fn", &r.name, function(r), Durability::High);
         }
     }
 
@@ -419,8 +428,7 @@ impl ReportDb {
             s.db.set_input("analysis", &(), an.id, Durability::Low);
         }
         // The function of the report as it is now (a job of a registry before may have set another).
-        let reads = r.reads.as_ref().map_or(0, address);
-        s.db.set_input("report_fn", &r.name, (address(&r.run), reads), Durability::High);
+        s.db.set_input("report_fn", &r.name, function(r), Durability::High);
         s.areas.sync(prj, an, &r.areas);
         s.areas.set(&mut s.db, &r.areas);
         if let Some(stamp) = &r.stamp {

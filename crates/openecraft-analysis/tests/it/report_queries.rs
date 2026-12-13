@@ -119,6 +119,7 @@ fn a_report_asked_for_by_a_report_does_not_lock_up() {
         reads: None,
         areas: Vec::new(),
         stamp: None,
+        key: None,
     });
     let prj = example("conveyor");
     let an = analysis(&prj, &mut QueryDb::default(), &reports);
@@ -213,6 +214,7 @@ fn counting(name: &str, areas: Vec<openecraft_core::report_queries::Area>) -> Re
         reads: Some(Arc::new(|rd| Ok(Table { rows: vec![vec![rd.connections().len().to_string()]], ..Default::default() }))),
         areas,
         stamp: None,
+        key: None,
     }
 }
 
@@ -254,6 +256,7 @@ fn a_report_that_declares_reads_without_areas_is_computed_again_with_every_analy
         reads: Some(Arc::new(move |_| Ok(Table { rows: vec![vec![counted.fetch_add(1, Ordering::Relaxed).to_string()]], ..Default::default() }))),
         areas: Vec::new(),
         stamp: None,
+        key: None,
     });
     let prj = example("conveyor");
     let mut cache = QueryDb::default();
@@ -659,4 +662,196 @@ fn the_device_list_follows_the_project_info_a_property_of_the_devices_shows() {
     let after = an.report(&prj, ReportKind::DeviceList).unwrap();
     assert!(after.rows.iter().any(|r| r.iter().any(|c| c == "Plant B")));
     same_as_the_function(&prj, &an, &reports, &[ReportKind::DeviceList], "Plant B");
+}
+
+/// The analysis with the built-in reports and the definitions of `prj`, the reports made anew for
+/// every analysis as the session makes them (so the functions of a definition have new addresses).
+fn with_defs(prj: &Project, cache: &mut QueryDb) -> Analysis {
+    let mut an = cache.analyse(prj);
+    an.set_reports(openecraft_analysis::builtin_reports(prj));
+    an
+}
+
+/// A definition for every root, the object roots with columns that reach the project information,
+/// a part, a set, a property of the user and the cross references.
+fn defs() -> Vec<openecraft_core::forms::ReportDef> {
+    use openecraft_core::forms::{ReportColumn, ReportDef, ReportRoot};
+    let def = |name: &str, root: ReportRoot, formats: &[&str]| ReportDef {
+        name: format!("def_{name}"),
+        root,
+        columns: formats.iter().map(|f| ReportColumn { header: f.to_string().into(), format: f.to_string(), ..Default::default() }).collect(),
+        ..Default::default()
+    };
+    vec![
+        def("pages", ReportRoot::Page, &["page.name", "page.description", "project.name"]),
+        def("functions", ReportRoot::Function, &["device.tag", "function.cross_references", "part.number", "project.name"]),
+        def("devices", ReportRoot::Device, &["device.tag", "count(device_functions)", "part.number", "user.plant", "device.description"]),
+        def("cables", ReportRoot::Cable, &["cable.tag", "project.name"]),
+        def("parts", ReportRoot::Part, &["part.number", "project.name"]),
+        def("nets", ReportRoot::Net, &["name", "type", "connection_points"]),
+        def("plc", ReportRoot::PlcChannel, &["card", "address", "symbolic"]),
+        def("hoses", ReportRoot::Hose, &["number", "from", "medium"]),
+        def("tubing", ReportRoot::Tubing, &["type", "part", "pieces"]),
+        def("loops", ReportRoot::PctLoop, &["name", "devices"]),
+        def("markers", ReportRoot::Marker, &["text", "count", "group"]),
+    ]
+}
+
+/// `prj` with a name, a property of the devices showing it and the definitions of [`defs`].
+fn with_definitions(mut prj: Project) -> Project {
+    use openecraft_core::model::properties::{FormatDef, Group, ObjectClass, PropDef};
+    let plant = PropDef { key: "user.plant".into(), name: "Plant".into(), class: ObjectClass::Device, group: Group::User, format: FormatDef { text: "project.name".into(), ..Default::default() }, ..Default::default() };
+    openecraft_core::properties::define(&mut prj, plant).unwrap();
+    prj.info.name = "Plant A".into();
+    prj.forms.report_defs = defs();
+    prj
+}
+
+/// The demo, every example and a bench project, each with the definitions.
+fn definition_projects() -> Vec<(String, Project)> {
+    let mut projects = vec![("demo".to_string(), openecraft_core::sample::demo_project()), ("bench".to_string(), openecraft_core::sample::bench_project(60, 2026))];
+    projects.extend(openecraft_core::sample::EXAMPLES.iter().map(|e| (e.key.to_string(), (e.build)())));
+    projects.into_iter().map(|(on, prj)| (on, with_definitions(prj))).collect()
+}
+
+#[test]
+fn a_definition_declares_its_reads_and_gives_the_table_of_its_run() {
+    use openecraft_analysis::report_def::{areas, run};
+    let defs = defs();
+    for (on, prj) in &definition_projects() {
+        for lang in [Lang::En, Lang::De] {
+            with_lang(lang, || {
+                let an = with_defs(prj, &mut QueryDb::default());
+                for d in &defs {
+                    let r = an.reports().iter().find(|r| r.name == d.name).unwrap();
+                    assert!(r.reads.is_some() && r.key.is_some() && r.areas == areas(d), "{}", d.name);
+                    assert_eq!(*an.report(prj, ReportId::new(&d.name)).unwrap(), run(prj, &an, d).unwrap(), "{} on {on} in {lang:?}", d.name);
+                }
+                assert_eq!(an.reports_computed(), defs.len(), "computed by the queries on {on}");
+                assert!(an.reports_undeclared().is_empty(), "{on}: {:?}", an.reports_undeclared());
+            });
+        }
+    }
+}
+
+#[test]
+fn what_the_formats_of_a_definition_read_is_in_its_areas() {
+    use openecraft_analysis::report_def::{areas, root_areas};
+    use openecraft_core::block_format::evaluate_text_in;
+    use openecraft_core::forms::ReportRoot;
+    use openecraft_core::properties::Object;
+    let mut seen = std::collections::BTreeSet::new();
+    for (on, prj) in &definition_projects() {
+        for d in defs().iter().filter(|d| !d.root.analysed()) {
+            let objects: Vec<Object> = match d.root {
+                ReportRoot::Page => prj.pages.iter().map(|p| Object::Page(p.id)).collect(),
+                ReportRoot::Function => prj.pages.iter().flat_map(|p| &p.symbols).map(|s| Object::Function(s.id)).collect(),
+                ReportRoot::Device => prj.all_tags().into_iter().map(Object::Device).collect(),
+                ReportRoot::Cable => prj.cables.iter().map(|c| Object::Cable(c.tag.clone())).collect(),
+                ReportRoot::Part => prj.parts.iter().map(|p| Object::Part(p.number.clone())).collect(),
+                root => unreachable!("{root:?} is analysed"),
+            };
+            let declared = areas(d);
+            for obj in &objects {
+                for c in &d.columns {
+                    for read in evaluate_text_in(prj, None, obj, &c.format).unwrap().reads {
+                        let class = read.object.split_once(':').map_or(read.object.as_str(), |(c, _)| c);
+                        let mut wanted: Vec<Area> = match class {
+                            "project" => vec![Area::Info],
+                            "device" | "function" | "page" | "cable" | "pin" | "part" => vec![Area::Pages, Area::Rest],
+                            "net" => root_areas(ReportRoot::Net).to_vec(),
+                            "plc" => root_areas(ReportRoot::PlcChannel).to_vec(),
+                            "hose" => root_areas(ReportRoot::Hose).to_vec(),
+                            "tubing" => root_areas(ReportRoot::Tubing).to_vec(),
+                            "loop" => root_areas(ReportRoot::PctLoop).to_vec(),
+                            "marker" => root_areas(ReportRoot::Marker).to_vec(),
+                            other => panic!("{}: a read of an unknown kind {other:?} ({read:?}) on {on}", d.name),
+                        };
+                        if read.key.starts_with("project.") {
+                            wanted.push(Area::Info);
+                        }
+                        seen.extend(wanted.iter().copied());
+                        assert!(wanted.iter().all(|a| declared.contains(a)), "{}: {read:?} on {on} reads {wanted:?}, declared {declared:?}", d.name);
+                    }
+                }
+            }
+        }
+    }
+    assert!(seen.contains(&Area::Info), "a format reads the project information");
+}
+
+/// An edit of a project, with what it edits.
+type Edit = (&'static str, fn(&mut Project));
+
+#[test]
+fn a_definition_is_kept_by_an_unrelated_edit_and_computed_again_by_its_own() {
+    use openecraft_analysis::report_def::run;
+    let (_, prj) = with_strips();
+    let mut prj = with_definitions(prj);
+    let id = ReportId::new("def_devices");
+    let def = |prj: &Project| prj.forms.report_defs.iter().find(|d| d.name == "def_devices").unwrap().clone();
+    let mut cache = QueryDb::default();
+    let first = with_defs(&prj, &mut cache);
+    let before = first.report(&prj, id).unwrap();
+    assert_eq!(first.reports_computed(), 1);
+
+    let unrelated: [Edit; 6] = [
+        ("a revision", |p| p.revisions.push(Default::default())),
+        ("a report block", |p| p.report_blocks.push(Default::default())),
+        ("a layer", |p| p.layers.push(Default::default())),
+        ("the counter of ids", |p| p.next_id += 10),
+        ("another definition", |p| p.forms.report_defs.push(openecraft_core::forms::ReportDef { name: "def_more".into(), ..Default::default() })),
+        ("a title block", |p| p.forms.title_blocks.push(Default::default())),
+    ];
+    for (what, edit) in unrelated {
+        edit(&mut prj);
+        let an = with_defs(&prj, &mut cache);
+        assert!(Arc::ptr_eq(&before, &an.report(&prj, id).unwrap()), "kept after {what}");
+        assert_eq!(an.reports_computed(), 1, "{what}");
+        assert!(an.reports_undeclared().is_empty());
+    }
+
+    let own: [Edit; 4] = [
+        ("a page", |p| p.pages[0].description.push('x')),
+        ("a device", |p| {
+            let tag = p.all_tags()[0].clone();
+            p.devices.entry(tag).or_default().description = "Described E5".into();
+        }),
+        ("the project information", |p| p.info.name = "Plant B".into()),
+        ("its column", |p| p.forms.report_defs.iter_mut().find(|d| d.name == "def_devices").unwrap().columns[0].format = "tag".into()),
+    ];
+    for (n, (what, edit)) in own.into_iter().enumerate() {
+        edit(&mut prj);
+        let an = with_defs(&prj, &mut cache);
+        assert_eq!(*an.report(&prj, id).unwrap(), run(&prj, &an, &def(&prj)).unwrap(), "{what}");
+        assert_eq!(an.reports_computed(), n + 2, "computed again after {what}");
+        assert!(an.reports_undeclared().is_empty());
+    }
+    let an = with_defs(&prj, &mut cache);
+    let after = an.report(&prj, id).unwrap();
+    assert!(after.rows.iter().any(|r| r.iter().any(|c| c == "Described E5")));
+    assert!(after.rows.iter().any(|r| r.iter().any(|c| c == "Plant B")), "the property of the user shows the new project name");
+}
+
+#[test]
+fn a_net_definition_follows_the_netlist() {
+    use openecraft_analysis::report_def::run;
+    let mut prj = openecraft_core::sample::bench_project(30, 1);
+    prj.forms.report_defs = defs();
+    let id = ReportId::new("def_nets");
+    let mut cache = QueryDb::default();
+    let before = with_defs(&prj, &mut cache).report(&prj, id).unwrap();
+    prj.revisions.push(Default::default());
+    let an = with_defs(&prj, &mut cache);
+    assert!(Arc::ptr_eq(&before, &an.report(&prj, id).unwrap()));
+    assert_eq!(an.reports_computed(), 1);
+    for p in prj.pages.iter_mut().filter(|p| !p.wires.is_empty()) {
+        p.wires.clear();
+    }
+    let an = with_defs(&prj, &mut cache);
+    let after = an.report(&prj, id).unwrap();
+    assert_eq!(an.reports_computed(), 2);
+    assert_ne!(before.rows, after.rows);
+    assert_eq!(*after, run(&prj, &an, &prj.forms.report_defs[5]).unwrap());
+    assert!(an.reports_undeclared().is_empty());
 }

@@ -531,3 +531,44 @@ fn a_marker_root_runs_alone_as_with_its_analysis_and_refuses_unknown_names() {
     let on_device = run_alone(&prj, &ReportDef { root: ReportRoot::Device, columns: vec![col("Text", "marker.text", 1.0)], ..def }).unwrap();
     assert!(!on_device.rows.is_empty() && on_device.rows.iter().all(|r| !r[0].is_empty()), "every row an error message");
 }
+
+#[test]
+fn every_definition_without_a_code_step_declares_its_reads() {
+    const ROOTS: [ReportRoot; 11] = [
+        ReportRoot::Page,
+        ReportRoot::Device,
+        ReportRoot::Function,
+        ReportRoot::Cable,
+        ReportRoot::Part,
+        ReportRoot::Net,
+        ReportRoot::PlcChannel,
+        ReportRoot::Hose,
+        ReportRoot::Tubing,
+        ReportRoot::PctLoop,
+        ReportRoot::Marker,
+    ];
+    let mut prj = demo_project();
+    let def = |i: usize, root: ReportRoot| ReportDef { name: format!("def_{i}"), root, columns: vec![col("Name", "name", 1.0)], ..ReportDef::default() };
+    prj.forms.report_defs = ROOTS.iter().enumerate().map(|(i, r)| def(i, *r)).collect();
+    prj.forms.report_defs.push(ReportDef { name: "stepped".into(), code: "step".into(), ..def(99, ReportRoot::Device) });
+    let step: Arc<openecraft_core::ext::ReportStepFn> = Arc::new(|_, _, t| Ok(t));
+    let steps: ReportSteps = [("step".to_string(), step)].into_iter().collect();
+    let reports = reports(&prj, &steps);
+    assert_eq!(reports.len(), ROOTS.len() + 1);
+    for (r, d) in reports.iter().zip(&prj.forms.report_defs) {
+        if d.code.is_empty() {
+            assert!(r.reads.is_some() && r.key.is_some(), "{:?}", d.root);
+            assert_eq!(r.areas, areas(d), "{:?}", d.root);
+            assert!(r.areas.starts_with(&PROJECT) && r.areas.ends_with(root_areas(d.root)));
+        } else {
+            assert!(r.reads.is_none() && r.key.is_none() && r.areas.is_empty(), "a code step reads everything");
+        }
+    }
+
+    // The same definitions give the same keys; a changed column gives another.
+    let again = super::reports(&prj, &steps);
+    assert!(reports.iter().zip(&again).all(|(a, b)| a.key == b.key));
+    prj.forms.report_defs[0].columns[0].format = "page.name".into();
+    assert_ne!(super::reports(&prj, &steps)[0].key, reports[0].key);
+    assert_eq!(super::reports(&prj, &steps)[1].key, reports[1].key);
+}

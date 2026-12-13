@@ -10,17 +10,48 @@ use openecraft_core::properties::{DerivedKind, Object};
 use openecraft_core::table::Table;
 use std::cmp::Ordering;
 use openecraft_core::analysis::Analysis;
-use openecraft_core::ext::{Report, ReportSteps};
+use openecraft_core::ext::{ReadsFn, Report, ReportSteps};
+use openecraft_core::report_queries::{Area, Reader};
+use std::hash::{DefaultHasher, Hash, Hasher};
 use openecraft_core::params::Text;
 use openecraft_i18n::tr_fmt;
 use std::collections::HashMap;
 use std::sync::Arc;
 
+/// What every definition reads of the project: the pages, the rest and the information (`project.*`).
+const PROJECT: [Area; 3] = [Area::Pages, Area::Rest, Area::Info];
+
+/// The areas of the analysis the rows of `root` come from.
+pub fn root_areas(root: ReportRoot) -> &'static [Area] {
+    match root {
+        ReportRoot::Net | ReportRoot::PlcChannel => &[Area::Netlist],
+        ReportRoot::Hose | ReportRoot::Tubing => &[Area::Open],
+        ReportRoot::PctLoop => &[Area::Index],
+        ReportRoot::Marker => &[Area::Index, Area::Connections],
+        ReportRoot::Page | ReportRoot::Device | ReportRoot::Function | ReportRoot::Cable | ReportRoot::Part => &[],
+    }
+}
+
+/// The areas a definition without a code step declares ([`Report::areas`]).
+pub fn areas(def: &ReportDef) -> Vec<Area> {
+    PROJECT.iter().chain(root_areas(def.root)).copied().collect()
+}
+
+/// The key of a definition for the queries ([`Report::key`]): a hash of all its fields
+/// (`ReportDef` has numbers that are not `Hash`; the key only lives as long as the process).
+fn key(def: &ReportDef) -> u64 {
+    let mut h = DefaultHasher::new();
+    format!("{def:?}").hash(&mut h);
+    h.finish()
+}
+
 /// The report definitions of a project as reports named by them, for
 /// [`openecraft_core::ext::Registry::report_source`]; `steps` are the code steps they may
-/// name; one that names a step none of them is is left out, as a report not available. A
-/// report looks its definition up by name in the project it runs on, so a later version of
-/// the project runs the later definition.
+/// name; one that names a step none of them is is left out, as a report not available.
+/// `run` looks its definition up by name in the project it runs on; `reads` holds the
+/// definition as this version of the project has it ([`Report::key`]), so the source is
+/// asked again for each version. A definition with a code step reads everything: the step
+/// gets the whole project and analysis.
 pub fn reports(prj: &Project, steps: &ReportSteps) -> Vec<Report> {
     prj.forms
         .report_defs
@@ -29,6 +60,11 @@ pub fn reports(prj: &Project, steps: &ReportSteps) -> Vec<Report> {
         .map(|d| {
             let (name, steps) = (d.name.clone(), steps.clone());
             let title = if d.title.is_empty() { d.name.clone() } else { d.title.clone() };
+            let declared = d.code.is_empty().then(|| {
+                let def = d.clone();
+                let reads: Arc<ReadsFn> = Arc::new(move |rd: &Reader| run_in(rd, &def));
+                (reads, areas(d), key(d))
+            });
             Report {
                 name: d.name.clone(),
                 title: Text::Owned(title),
@@ -37,8 +73,9 @@ pub fn reports(prj: &Project, steps: &ReportSteps) -> Vec<Report> {
                     Some(d) => run_with(prj, an, d, &steps),
                     None => Err(tr_fmt!("Unknown report: {}", name)),
                 }),
-                reads: None,
-                areas: Vec::new(),
+                areas: declared.as_ref().map(|(_, a, _)| a.clone()).unwrap_or_default(),
+                key: declared.as_ref().map(|(_, _, k)| *k),
+                reads: declared.map(|(r, _, _)| r),
                 stamp: None,
             }
         })
@@ -72,19 +109,35 @@ pub fn run_alone(prj: &Project, def: &ReportDef) -> Result<Table, String> {
 /// The table of a report definition without its code step; a format that does not parse is
 /// refused. `an` is the analysis of `prj`, read by roots that are [`ReportRoot::analysed`].
 pub fn run(prj: &Project, an: &Analysis, def: &ReportDef) -> Result<Table, String> {
+    table(prj, derived(prj, def.root, &Reader::plain(prj, an)), def)
+}
+
+/// [`run`] through a reader of the queries: the project as [`PROJECT`] has it and the areas of
+/// the analysis the root reads.
+fn run_in(rd: &Reader, def: &ReportDef) -> Result<Table, String> {
+    let prj = rd.view(&PROJECT);
+    table(&prj, derived(&prj, def.root, rd), def)
+}
+
+/// The rows of an analysed root from the areas of the analysis `rd` reads; none for a root of the project.
+fn derived(prj: &Project, root: ReportRoot, rd: &Reader) -> Option<DerivedRows> {
+    match root {
+        ReportRoot::Net => Some(DerivedRows::nets(prj, rd.netlist())),
+        ReportRoot::PlcChannel => Some(DerivedRows::plc(prj, rd.netlist())),
+        ReportRoot::Hose => Some(DerivedRows::hoses(prj, rd.open())),
+        ReportRoot::Tubing => Some(DerivedRows::tubing(prj, rd.open())),
+        ReportRoot::PctLoop => Some(DerivedRows::loops(prj, rd.index())),
+        ReportRoot::Marker => Some(DerivedRows::markers(prj, rd.index(), rd.connections())),
+        ReportRoot::Page | ReportRoot::Device | ReportRoot::Function | ReportRoot::Cable | ReportRoot::Part => None,
+    }
+}
+
+/// The table of a definition from its formats on `prj`, with the rows of an analysed root.
+fn table(prj: &Project, derived: Option<DerivedRows>, def: &ReportDef) -> Result<Table, String> {
     let formats = [&def.filter, &def.each].into_iter().chain(def.sorts.iter().map(|s| &s.format)).chain(&def.groups).chain(def.columns.iter().map(|c| &c.format));
     for f in formats.filter(|f| !f.trim().is_empty()) {
         block_format::parse(f).map_err(|e| describe(f, &e))?;
     }
-    let derived = match def.root {
-        ReportRoot::Net => Some(DerivedRows::nets(prj, &an.netlist)),
-        ReportRoot::PlcChannel => Some(DerivedRows::plc(prj, &an.netlist)),
-        ReportRoot::Hose => Some(DerivedRows::hoses(prj, &an.open)),
-        ReportRoot::Tubing => Some(DerivedRows::tubing(prj, &an.open)),
-        ReportRoot::PctLoop => Some(DerivedRows::loops(prj, &an.index)),
-        ReportRoot::Marker => Some(DerivedRows::markers(prj, &an.index, &an.connections)),
-        _ => None,
-    };
     let eval = |obj: &Object, text: &str| -> Value {
         match evaluate_text_in(prj, derived.as_ref().map(|d| d as &dyn Derived), obj, text) {
             Ok(c) => c.value,

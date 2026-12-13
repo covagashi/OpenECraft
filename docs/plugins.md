@@ -142,7 +142,7 @@ declare what it reads: `reg.report(…).reads(&[Area::Pages, Area::Rest, Area::N
 analysis derived; its table is then kept while those areas, the language and the optional
 `stamp` (a number for what the report reads beside them, such as the device models of the
 simulation) do not change. A read of an area that was not declared is named by
-`Analysis::reports_undeclared`, which the tests of the reports check to be empty. Checks are queries the same way: `reg.check(…)` reads
+`Analysis::reports_undeclared`, which the tests of the reports check to be empty. A report whose functions are made anew for every project (a report source) sets `Report::key`, a number for what it computes: the queries then tell it by that number instead of the addresses of its functions, so its table is kept across analyses. A report definition without a code step declares its reads this way: `Area::Pages`, `Area::Rest` and `Area::Info`, and the areas of the analysis its root takes (`Area::Netlist` for nets and PLC channels, `Area::Open` for hoses and tubing, `Area::Index` for PCT loops, `Area::Index` and `Area::Connections` for markers); its key is the definition itself, so an edit of another definition or of a title block keeps its table. A definition with a code step reads everything. Checks are queries the same way: `reg.check(…)` reads
 everything and runs for every analysis; `reg.check(…).check_reads(&[Area::Pages, Area::Rest, Area::Netlist], |rd| …)`
 (or `Check::reading` of a built-in one) finds the issues through the same `Reader`, and
 `Check::declared` compares a slice of the project instead; their issues are kept in the

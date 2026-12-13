@@ -165,6 +165,7 @@ fn counting_connections() -> Report {
         reads: Some(Arc::new(|rd| Ok(Table { rows: vec![vec![rd.connections().len().to_string()]], ..Default::default() }))),
         areas: vec![crate::report_queries::Area::Connections],
         stamp: None,
+        key: None,
     }
 }
 
@@ -214,4 +215,38 @@ fn a_removed_wire_changes_the_connections_and_the_report_that_reads_them() {
     let after = an.report(&prj, ReportId::new("counting")).unwrap();
     assert_eq!(an.reports_computed(), 2);
     assert_ne!(before.rows, after.rows);
+}
+
+/// A report counting the pages, its functions made anew (as a report source makes them) with `key`.
+fn counting_pages(key: u64) -> Report {
+    Report {
+        name: "pages".into(),
+        title: crate::params::Text::Borrowed("Pages"),
+        keywords: Vec::new(),
+        run: Arc::new(|prj, _| Ok(Table { rows: vec![vec![prj.pages.len().to_string()]], ..Default::default() })),
+        reads: Some(Arc::new(|rd| Ok(Table { rows: vec![vec![rd.view(&[crate::report_queries::Area::Pages]).pages.len().to_string()]], ..Default::default() }))),
+        areas: vec![crate::report_queries::Area::Pages],
+        stamp: None,
+        key: Some(key),
+    }
+}
+
+#[test]
+fn a_report_with_a_key_is_kept_although_its_functions_are_made_again() {
+    let mut prj = crate::sample::demo_project();
+    let mut cache = QueryDb::default();
+    let first = analysed(&prj, &mut cache, &counting_pages(1));
+    let table = first.report(&prj, ReportId::new("pages")).unwrap();
+    assert_eq!(first.reports_computed(), 1);
+
+    // New functions with the same key and an edit it does not read: kept.
+    prj.revisions.push(Default::default());
+    let again = analysed(&prj, &mut cache, &counting_pages(1));
+    assert!(Arc::ptr_eq(&table, &again.report(&prj, ReportId::new("pages")).unwrap()));
+    assert_eq!(again.reports_computed(), 1);
+
+    // Another key is another function: computed again.
+    let other = analysed(&prj, &mut cache, &counting_pages(2));
+    assert_eq!(*other.report(&prj, ReportId::new("pages")).unwrap(), *table);
+    assert_eq!(other.reports_computed(), 2);
 }
