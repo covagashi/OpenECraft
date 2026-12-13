@@ -159,6 +159,47 @@ fn store_modules_call_files_only_through_the_file_system_layer() {
     assert!(found.is_empty(), "call files through `fs: &dyn FileSystem` (openecraft_core::fsys) instead:\n{}", found.join("\n"));
 }
 
+/// Store modules that may read the clock of std: the writer thread of the operation journal
+/// (its batching and flush timers), which runs only where there are threads (not in the
+/// browser, where the journal writes inline).
+const STD_CLOCK_CALLERS: &[&str] = &["crates/openecraft-core/src/store/journal.rs"];
+
+/// The calls of std that panic in the browser (`wasm32-unknown-unknown`: no clock, no
+/// process) and that a store module must not make: the time comes from the file system
+/// (`FileSystem::now`, the page's clock on the browser's mirror), a number of its own
+/// from `FileSystem::nonce` (roadmap 3.30 slice 3).
+fn std_clock_calls(text: &str) -> Vec<String> {
+    const CALLS: &[&str] = &["SystemTime::now", "Instant::now", "process::id"];
+    text.lines()
+        .filter_map(|line| {
+            let code = line.split("//").next().unwrap_or_default();
+            CALLS.iter().find(|c| code.contains(*c)).map(|c| format!("{c} in `{}`", line.trim()))
+        })
+        .collect()
+}
+
+#[test]
+fn store_modules_read_no_clock_or_process_of_std() {
+    let mut found = Vec::new();
+    for file in all_rust_files() {
+        let name = display(&file);
+        if is_test_file(&file) || STD_CLOCK_CALLERS.contains(&name.as_str()) || !STORE_MODULES.iter().any(|m| if m.ends_with('/') { name.starts_with(m) } else { name == *m }) {
+            continue;
+        }
+        let text = std::fs::read_to_string(&file).unwrap();
+        found.extend(std_clock_calls(&text).into_iter().map(|c| format!("{name}: {c}")));
+    }
+    assert_pins_in_use(STD_CLOCK_CALLERS, |text| !std_clock_calls(text).is_empty());
+    assert!(found.is_empty(), "they panic in the browser: take the time from `fs.now()` and a number from `fs.nonce()` instead:\n{}", found.join("\n"));
+}
+
+#[test]
+fn the_clock_guard_finds_the_calls_of_std() {
+    assert_eq!(std_clock_calls("let t = std::time::SystemTime::now();").len(), 1);
+    assert_eq!(std_clock_calls("let t = Instant::now();\nlet p = std::process::id();").len(), 2);
+    assert!(std_clock_calls("let t = fs.now(); // not SystemTime::now").is_empty());
+}
+
 #[test]
 fn the_file_call_guard_finds_std_and_path_calls() {
     assert_eq!(file_calls("let b = std::fs::read(&p)?;").len(), 1);

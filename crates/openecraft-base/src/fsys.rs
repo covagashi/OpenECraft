@@ -110,6 +110,13 @@ pub trait FileSystem: Send + Sync + fmt::Debug {
         std::collections::hash_map::RandomState::new().build_hasher().finish()
     }
 
+    /// The time now, for what a store dates (the daily backup, the ID of a new folder).
+    /// The default is the clock of the system; the browser has none in std (it panics
+    /// there), so its file system tells the page's ([`mirror::MirrorFs::with_clock`]).
+    fn now(&self) -> SystemTime {
+        SystemTime::now()
+    }
+
     fn is_file(&self, path: &Path) -> bool {
         self.stat(path).is_ok_and(|s| !s.is_dir)
     }

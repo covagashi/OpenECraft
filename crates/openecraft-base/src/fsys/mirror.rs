@@ -40,6 +40,9 @@ pub enum Change {
     /// The changes before it are durable (flushed) before the worker confirms it; a
     /// change confirmed without a later barrier is made, not necessarily durable.
     Flush { path: PathBuf },
+    /// Adds `bytes` to the end of the file, made if missing (the journal's lines): only
+    /// the bytes added go to the worker, not the whole file again. Wire version 2.
+    Append { path: PathBuf, bytes: Vec<u8> },
 }
 
 /// The changes logged since the last batch; `first` is the number of the first one
@@ -53,9 +56,13 @@ pub struct Batch {
     pub changes: Vec<Change>,
 }
 
-/// The mark and version of an encoded [`Batch`]; another version is refused.
+/// The mark and version of an encoded [`Batch`]; another version is refused. Version 2
+/// adds [`Change::Append`]; a batch without one is written as version 1, which a worker of
+/// version 1 still takes, and version 1 is read as before.
 const MAGIC: &[u8; 4] = b"OECM";
-const VERSION: u8 = 1;
+const VERSION: u8 = 2;
+/// The version without [`Change::Append`].
+const PLAIN: u8 = 1;
 
 /// The length of the head of an encoded batch: mark, version, mirror, first and count.
 const HEADER: usize = 4 + 1 + 8 + 8 + 4;
@@ -70,9 +77,13 @@ impl Batch {
     /// and the count, then per change a tag, its paths (length `u32`, UTF-8, as [`wire`]
     /// spells them) and its content (length `u64`), little endian.
     pub fn encode(&self) -> io::Result<Vec<u8>> {
-        let mut out = Vec::with_capacity(HEADER + self.changes.iter().map(|c| 32 + if let Change::Write { bytes, .. } = c { bytes.len() } else { 0 }).sum::<usize>());
+        let content = |c: &Change| match c {
+            Change::Write { bytes, .. } | Change::Append { bytes, .. } => bytes.len(),
+            _ => 0,
+        };
+        let mut out = Vec::with_capacity(HEADER + self.changes.iter().map(|c| 32 + content(c)).sum::<usize>());
         out.extend_from_slice(MAGIC);
-        out.push(VERSION);
+        out.push(if self.changes.iter().any(|c| matches!(c, Change::Append { .. })) { VERSION } else { PLAIN });
         out.extend_from_slice(&self.mirror.to_le_bytes());
         out.extend_from_slice(&self.first.to_le_bytes());
         out.extend_from_slice(&u32::try_from(self.changes.len()).map_err(|_| invalid("too many changes"))?.to_le_bytes());
@@ -84,6 +95,7 @@ impl Batch {
                 Change::RemoveDir { path } => (4, [Some(path), None]),
                 Change::CreateDir { path } => (5, [Some(path), None]),
                 Change::Flush { path } => (6, [Some(path), None]),
+                Change::Append { path, .. } => (7, [Some(path), None]),
             };
             out.push(tag);
             for path in paths.into_iter().flatten() {
@@ -91,7 +103,7 @@ impl Batch {
                 out.extend_from_slice(&u32::try_from(text.len()).map_err(|_| invalid("path too long"))?.to_le_bytes());
                 out.extend_from_slice(text.as_bytes());
             }
-            if let Change::Write { bytes, .. } = change {
+            if let Change::Write { bytes, .. } | Change::Append { bytes, .. } = change {
                 out.extend_from_slice(&(bytes.len() as u64).to_le_bytes());
                 out.extend_from_slice(bytes);
             }
@@ -103,7 +115,11 @@ impl Batch {
     /// as do numbers no mirror gives (a first change 0, a last one past `u64::MAX`).
     pub fn decode(data: &[u8]) -> io::Result<Batch> {
         let mut at = Reader(data);
-        if at.take(4)? != MAGIC || at.take(1)?[0] != VERSION {
+        if at.take(4)? != MAGIC {
+            return Err(invalid("no batch of this version"));
+        }
+        let version = at.take(1)?[0];
+        if !(PLAIN..=VERSION).contains(&version) {
             return Err(invalid("no batch of this version"));
         }
         let mirror = at.u64()?;
@@ -121,6 +137,7 @@ impl Batch {
                 4 => Change::RemoveDir { path: at.path()? },
                 5 => Change::CreateDir { path: at.path()? },
                 6 => Change::Flush { path: at.path()? },
+                7 if version >= 2 => Change::Append { path: at.path()?, bytes: at.bytes()? },
                 tag => return Err(invalid(&format!("unknown change {tag}"))),
             };
             changes.push(change);
@@ -256,6 +273,7 @@ pub fn apply(fs: &dyn FileSystem, change: &Change) -> io::Result<()> {
         Change::RemoveDir { path } => fs.remove_dir(path),
         Change::CreateDir { path } => fs.create_dir_all(path),
         Change::Flush { path } => fs.flush(path),
+        Change::Append { path, bytes } => fs.append(path, bytes),
     }
 }
 
@@ -308,6 +326,8 @@ struct Log {
 pub struct MirrorFs {
     mem: MemoryFs,
     log: Mutex<Log>,
+    /// Milliseconds since 1970 by the clock of the page; none: the system's (native tests).
+    clock: Option<fn() -> u64>,
     nonce: u64,
     /// The [`FileSystem::id`], new with every [`MirrorFs::load`].
     id: AtomicU64,
@@ -320,7 +340,13 @@ impl MirrorFs {
     /// An empty mirror. `nonce` is drawn by the page (`crypto.getRandomValues`): the hash
     /// seeds of std are the same in every browser.
     pub fn new(nonce: u64) -> MirrorFs {
-        MirrorFs { mem: MemoryFs::new(), log: Mutex::new(Log { next: 1, ..Log::default() }), nonce, id: AtomicU64::new(MIRROR_IDS.fetch_add(1, Ordering::Relaxed)) }
+        MirrorFs { mem: MemoryFs::new(), log: Mutex::new(Log { next: 1, ..Log::default() }), nonce, clock: None, id: AtomicU64::new(MIRROR_IDS.fetch_add(1, Ordering::Relaxed)) }
+    }
+
+    /// The mirror tells the time of `clock` (milliseconds since 1970: `Date.now()` of the
+    /// page) as [`FileSystem::now`]: std has no clock in the browser.
+    pub fn with_clock(self, clock: fn() -> u64) -> MirrorFs {
+        MirrorFs { clock: Some(clock), ..self }
     }
 
     /// Takes a folder as the disk holds it (a [`snapshot`] of the worker for the mirror
@@ -562,6 +588,18 @@ impl FileSystem for MirrorFs {
 
     fn nonce(&self) -> u64 {
         self.nonce
+    }
+
+    fn now(&self) -> std::time::SystemTime {
+        match self.clock {
+            Some(clock) => std::time::UNIX_EPOCH + std::time::Duration::from_millis(clock()),
+            None => std::time::SystemTime::now(),
+        }
+    }
+
+    /// Logs the bytes added ([`Change::Append`]), not the whole file.
+    fn append(&self, path: &Path, bytes: &[u8]) -> io::Result<()> {
+        self.change(&[path], |m| m.append(path, bytes).map(|_| true), || Change::Append { path: path.to_path_buf(), bytes: bytes.to_vec() })
     }
 }
 

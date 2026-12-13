@@ -2542,3 +2542,25 @@ fn a_folder_is_read_from_its_files_as_a_commit_holds_them() {
     assert_eq!(read.pages.len(), prj.pages.len());
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// In the browser std has no clock and no process (both panic there): the day of the
+/// backup comes from the file system, the page's clock on its mirror.
+#[test]
+fn a_folder_on_the_mirror_takes_the_day_of_its_backup_from_the_page() {
+    let mirror = std::sync::Arc::new(fsys::mirror::MirrorFs::new(5).with_clock(|| december(5) * 1000));
+    let fs: Fs = mirror.clone();
+    let manifest = PathBuf::from("/opfs/clock/plant/Plant.oecproj");
+    let prj = demo_project();
+    let mut store = ProjectFolderStore::create_in(&fs, &manifest, &prj).unwrap();
+    store.load().unwrap();
+    let mut edited = prj.clone();
+    edited.pages[0].name.push_str(" (edited)");
+    store.commit(&Changeset::between(Some(&prj), &edited).unwrap()).unwrap();
+    let backup = archive::manifest(&fs.read(&manifest.parent().unwrap().join(integrity::BACKUP)).unwrap()).unwrap();
+    assert_eq!(backup.archived, "2026-12-05");
+    // Two folders made at one time by one page still get IDs of their own.
+    let other = ProjectFolderStore::create_in(&fs, Path::new("/opfs/clock/twin/Plant.oecproj"), &prj).unwrap();
+    let id = |m: &Path| ProjectFolder::open_in(&fs, m).unwrap().manifest.id;
+    assert_ne!(id(&manifest), id(Path::new("/opfs/clock/twin/Plant.oecproj")));
+    drop(other);
+}

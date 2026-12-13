@@ -54,6 +54,7 @@ function fileHandle(file, parentNode, name) {
                     file.data = next;
                     return n;
                 },
+                getSize() { return file.data.length; },
                 truncate(n) { const next = new Uint8Array(n); next.set(file.data.subarray(0, n)); file.data = next; },
                 flush() { file.durable = file.data.slice(); },
                 close() { file.locked = false; },
@@ -125,19 +126,19 @@ const answers = first.answers;
 const send = first.send;
 const idle = async (n = 50) => { for (let i = 0; i < n; i++) await new Promise(r => setImmediate(r)); };
 
-// ---- batches as Batch::encode makes them
-function batch(mirror, first, changes) {
+// ---- batches as Batch::encode makes them: version 2 with an append (tag 7), else 1
+function batch(mirror, first, changes, version = changes.some(c => c[0] === 7) ? 2 : 1) {
     const enc = new TextEncoder();
     const parts = [];
     const u32 = n => { const b = new Uint8Array(4); new DataView(b.buffer).setUint32(0, n, true); parts.push(b); };
     const u64 = n => { const b = new Uint8Array(8); new DataView(b.buffer).setBigUint64(0, BigInt(n), true); parts.push(b); };
     const path = p => { const b = enc.encode(p); u32(b.length); parts.push(b); };
-    parts.push(new Uint8Array([0x4f, 0x45, 0x43, 0x4d, 1]));
+    parts.push(new Uint8Array([0x4f, 0x45, 0x43, 0x4d, version]));
     u64(mirror); u64(first); u32(changes.length);
     for (const c of changes) {
         const [tag, ...args] = c;
         parts.push(new Uint8Array([tag]));
-        if (tag === 1) { path(args[0]); const b = typeof args[1] === "string" ? enc.encode(args[1]) : args[1]; u64(b.length); parts.push(b); }
+        if (tag === 1 || tag === 7) { path(args[0]); const b = typeof args[1] === "string" ? enc.encode(args[1]) : args[1]; u64(b.length); parts.push(b); }
         else if (tag === 2) { path(args[0]); path(args[1]); }
         else path(args[0]);
     }
@@ -227,6 +228,40 @@ function check(what, ok, detail) { console.log(`${ok ? "ok  " : "FAIL"} ${what}$
     tabC.send({ end: true });
     await idle(200);
     check("end: the batch before it is made", node("/s/a") && text(node("/s/a").durable) === "a", "not made");
+
+    // Appends (version 2): only the bytes added, after the end of the file, also of a file
+    // written or appended to before in the batch; the barrier flushes them.
+    const tabD = startWorker();
+    const D = (1n << 62n) + 40n;
+    const show = a => JSON.stringify(a, (k, v) => typeof v === "bigint" ? String(v) : v);
+    tabD.send({ batch: batch(D, 1, [[5, "/t"], [1, "/t/j.jsonl", "line 1\n"]]) });
+    await idle();
+    tabD.send({ batch: batch(D, 3, [[7, "/t/j.jsonl", "line 2\n"], [7, "/t/j.jsonl", "line 3\n"], [7, "/t/new.jsonl", "first\n"], [1, "/t/k", "x"], [7, "/t/k", "y"], [6, "/t"]]) });
+    await idle();
+    check("append: done", tabD.answers.at(-1).done === 8n, show(tabD.answers.at(-1)));
+    check("append: the lines added after the file's", text(node("/t/j.jsonl").durable) === "line 1\nline 2\nline 3\n", JSON.stringify(text(node("/t/j.jsonl").data)));
+    check("append: a missing file is made", text(node("/t/new.jsonl").durable) === "first\n", JSON.stringify(text(node("/t/new.jsonl").data)));
+    check("append: after a write of the batch", text(node("/t/k").durable) === "xy", JSON.stringify(text(node("/t/k").data)));
+    // An append that fails part way is cut back: the file keeps whole lines.
+    quota = node("/t/j.jsonl").data.length + 3;
+    tabD.send({ batch: batch(D, 9, [[7, "/t/j.jsonl", "line 4 is long\n"]]) });
+    await idle();
+    quota = Infinity;
+    check("append: the quota fails it", tabD.answers.at(-1).failed === 9n, show(tabD.answers.at(-1)));
+    check("append: cut back to the lines before", text(node("/t/j.jsonl").data) === "line 1\nline 2\nline 3\n", JSON.stringify(text(node("/t/j.jsonl").data)));
+    // Version 1 has no append; a version after 2 is not taken.
+    const E = (1n << 62n) + 50n;
+    tabD.send({ batch: batch(E, 1, [[5, "/u"], [7, "/u/a", "a"]], 1) });
+    await idle();
+    check("append: refused in a batch of version 1", tabD.answers.at(-1).failed === 1n && !node("/u"), show(tabD.answers.at(-1)));
+    const F = (1n << 62n) + 60n;
+    tabD.send({ batch: batch(F, 1, [[5, "/v"]], 3) });
+    await idle();
+    check("a batch of version 3 is refused before its head is read", /no batch of this version/.test(tabD.answers.at(-1).error) && !node("/v"), show(tabD.answers.at(-1)));
+    const G = (1n << 62n) + 70n;
+    tabD.send({ batch: batch(G, 1, [[5, "/w"], [1, "/w/a", "a"]], 2) });
+    await idle();
+    check("a batch of version 2 without an append is taken", tabD.answers.at(-1).done === 2n && text(node("/w/a").data) === "a", show(tabD.answers.at(-1)));
     console.log(failures ? `${failures} failed` : "all passed");
     process.exit(failures ? 1 : 0);
 })();

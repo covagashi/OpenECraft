@@ -572,3 +572,45 @@ fn a_failure_answer_refuses_later_changes() {
     assert!(mirror.answer(Answer::Done { mirror: batch.mirror, last: 2 }).is_none());
     assert_eq!(mirror.confirmed(), 1, "no answer after the failure");
 }
+
+#[test]
+fn an_append_goes_to_the_worker_as_the_bytes_it_adds() {
+    let mirror = MirrorFs::new(1);
+    let (dir, file) = (Path::new("/opfs/j"), Path::new("/opfs/j/segment.jsonl"));
+    mirror.create_dir_all(dir).unwrap();
+    let disk = MemoryFs::new();
+    replay(&mirror.take(), &disk);
+    mirror.append(file, b"one\n").unwrap();
+    mirror.append(file, b"two\n").unwrap();
+    assert_eq!(mirror.read(file).unwrap(), b"one\ntwo\n");
+    let batch = mirror.take();
+    assert_eq!(batch.changes, vec![Change::Append { path: file.into(), bytes: b"one\n".to_vec() }, Change::Append { path: file.into(), bytes: b"two\n".to_vec() }], "not the whole file again");
+    replay(&batch, &disk);
+    assert_eq!(disk.read(file).unwrap(), b"one\ntwo\n");
+    assert_eq!(snapshot(&disk, dir).unwrap(), snapshot(&mirror, dir).unwrap());
+    assert!(mirror.append(Path::new("/opfs/missing/x"), b"x").is_err() && mirror.take().changes.is_empty(), "a failed append is not logged");
+}
+
+#[test]
+fn a_batch_with_an_append_is_of_version_2_and_one_without_stays_version_1() {
+    let mirror = MirrorFs::new(1);
+    mirror.create_dir_all(Path::new("/v")).unwrap();
+    mirror.write(Path::new("/v/a"), b"a").unwrap();
+    let plain = mirror.take().encode().unwrap();
+    assert_eq!(plain[4], 1, "a worker of version 1 still takes it");
+    mirror.append(Path::new("/v/a"), b"b").unwrap();
+    let appended = mirror.take().encode().unwrap();
+    assert_eq!(appended[4], 2);
+    assert!(Batch::decode(&plain).is_ok() && Batch::decode(&appended).is_ok());
+    let mut old = appended.clone();
+    old[4] = 1;
+    assert_eq!(Batch::decode(&old).unwrap_err().kind(), ErrorKind::InvalidData, "version 1 has no append");
+}
+
+#[test]
+fn a_mirror_tells_the_time_the_page_gives() {
+    let mirror = MirrorFs::new(1).with_clock(|| 1_796_126_400_123);
+    assert_eq!(mirror.now(), std::time::UNIX_EPOCH + std::time::Duration::from_millis(1_796_126_400_123));
+    let system = MirrorFs::new(1).now();
+    assert!(system > std::time::UNIX_EPOCH + std::time::Duration::from_secs(1_700_000_000), "without one, the system's (native tests)");
+}

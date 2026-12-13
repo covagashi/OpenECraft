@@ -8,13 +8,16 @@
 // keeps a prefix of its log. A folder is read back as a snapshot (a batch that creates its
 // folders and writes its files) as of the last change the page handed out before it. A Web
 // Lock named after a project folder keeps a second tab from writing it.
+// Batches of version 1 and 2 (2 adds the append of the bytes added to a file).
 // Messages: {batch: ArrayBuffer} → {mirror, done} | {mirror, failed, message};
 // {mirror, load: path, handed} → {mirror, load, as_of, snapshot: ArrayBuffer} | {mirror, load, error};
 // {lock: path} → {lock, held}; {unlock: path}; {end: true}. Mirrors and numbers are BigInts.
 "use strict";
 
 const MAGIC = [0x4f, 0x45, 0x43, 0x4d]; // "OECM"
-const VERSION = 1;
+// Version 2 adds the append (tag 7); a batch without one comes as version 1.
+const VERSION = 2;
+const PLAIN = 1;
 const utf8 = new TextDecoder("utf-8", { fatal: true });
 
 // Changes not made: the mirrors whose batch failed.
@@ -54,7 +57,8 @@ function decode(buffer) {
         return bytes.subarray(start, at);
     };
     const head = { mirror: null, first: null, changes: [] };
-    if (MAGIC.some((b, i) => bytes[take(1)] !== b) || bytes[take(1)] !== VERSION) throw Object.assign(new Error("no batch of this version"), { head });
+    const version = MAGIC.some(b => bytes[take(1)] !== b) ? 0 : bytes[take(1)];
+    if (version < PLAIN || version > VERSION) throw Object.assign(new Error("no batch of this version"), { head });
     head.mirror = u64();
     head.first = u64();
     try {
@@ -69,6 +73,7 @@ function decode(buffer) {
                 case 4: head.changes.push({ removeDir: path() }); break;
                 case 5: head.changes.push({ createDir: path() }); break;
                 case 6: head.changes.push({ flush: path() }); break;
+                case 7: if (version < 2) throw new Error(`unknown change ${tag}`); head.changes.push({ append: path(), bytes: content() }); break;
                 default: throw new Error(`unknown change ${tag}`);
             }
         }
@@ -89,7 +94,7 @@ function encodeSnapshot(mirror, entries) {
     const bytes = new Uint8Array(buffer);
     const view = new DataView(buffer);
     bytes.set(MAGIC, 0);
-    bytes[4] = VERSION;
+    bytes[4] = PLAIN;
     view.setBigUint64(5, mirror, true);
     view.setBigUint64(13, 1n, true);
     view.setUint32(21, parts.length, true);
@@ -155,23 +160,49 @@ function closeFiles() {
     if (failure) throw failure;
 }
 
+// The file at path open for writing (made if missing), kept open for the rest of the batch.
+async function writable(path) {
+    let handle = open.get(path);
+    if (!handle) {
+        const [dir, name] = await parent(path);
+        handle = await (await dir.getFileHandle(name, { create: true })).createSyncAccessHandle();
+        open.set(path, handle);
+    }
+    return handle;
+}
+
+// Writes all of bytes into the open file from offset at.
+function writeAll(handle, bytes, at) {
+    for (let done = 0; done < bytes.length;) {
+        const n = handle.write(bytes.subarray(done), { at: at + done });
+        if (n <= 0) throw new Error("nothing written");
+        done += n;
+    }
+}
+
 async function make(change) {
     if (change.write !== undefined) {
-        let handle = open.get(change.write);
-        if (!handle) {
-            const [dir, name] = await parent(change.write);
-            handle = await (await dir.getFileHandle(name, { create: true })).createSyncAccessHandle();
-            open.set(change.write, handle);
-        }
+        const handle = await writable(change.write);
         // The new content over the old one, cut to its length after: a write that fails
         // part way (the quota is used up) leaves a file that only grows with its old
         // content, as a journal segment does, instead of an empty one.
-        for (let at = 0; at < change.bytes.length;) {
-            const n = handle.write(change.bytes.subarray(at), { at });
-            if (n <= 0) throw new Error("nothing written");
-            at += n;
-        }
+        writeAll(handle, change.bytes, 0);
         handle.truncate(change.bytes.length);
+    } else if (change.append !== undefined) {
+        // Only the bytes added (a line of the journal), after the end of the file; an
+        // append that fails part way is cut back, so the file keeps whole lines.
+        const handle = await writable(change.append);
+        const size = handle.getSize();
+        try {
+            writeAll(handle, change.bytes, size);
+        } catch (error) {
+            try {
+                handle.truncate(size);
+            } catch (_) {
+                // The failure of the append is the one reported.
+            }
+            throw error;
+        }
     } else if (change.rename !== undefined) {
         closeFiles();
         const [from, fromName] = await parent(change.rename);
