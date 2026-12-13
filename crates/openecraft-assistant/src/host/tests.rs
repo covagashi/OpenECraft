@@ -190,7 +190,7 @@ fn the_editor_host_shows_nothing_while_the_user_is_editing() {
 /// named like another (or like it but for a trailing space) is still the one drawn.
 #[test]
 fn the_editor_preview_draws_the_open_page_even_when_others_share_its_name() {
-    use openecraft_core::model::{Page, TextItem};
+    use openecraft_core::model::TextItem;
     let plugins = Plugins::new(Vec::<String>::new());
     let mut prj = demo_project();
     prj.pages.truncate(1);
