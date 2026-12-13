@@ -3104,6 +3104,7 @@ fn a_check_of_one_page_brings_its_messages_up_to_date_until_the_next_full_check(
     all.sort_unstable();
     assert_eq!(all, pages, "the check of the whole project replaces the scoped result");
     assert_eq!(s.analysis.issues, found_here(&s, &plugins));
+}
 
 #[test]
 fn a_batch_is_one_undo_step_written_once_and_a_failing_one_changes_nothing() {
