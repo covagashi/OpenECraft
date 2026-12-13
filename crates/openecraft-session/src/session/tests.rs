@@ -3260,3 +3260,26 @@ fn an_undo_to_the_saved_state_before_the_worker_confirmed_the_edit_is_written() 
     assert!(s.poll_disk());
     assert!(!s.dirty() && !s.awaiting_disk());
 }
+
+/// A folder of another file system saved as a file elsewhere (a download in the browser): the
+/// session leaves that file system, and its journal takes no more steps.
+#[test]
+fn a_folder_saved_as_a_file_elsewhere_leaves_its_file_system_and_journal() {
+    use openecraft_core::store::journal;
+    let fs: openecraft_core::fsys::Fs = openecraft_core::fsys::MemoryFs::shared();
+    let (mut s, manifest) = folder_on(&fs);
+    s.journal(true).unwrap();
+    s.prj.test_edit().info.name = "Changed".into();
+    s.commit(true);
+    // As App::saved does after a download.
+    s.file_name = Some("Plant.oecp".into());
+    s.work_on_copy();
+    s.mark_saved();
+    s.attach_store();
+    assert!(!s.saves_per_operation() && !s.on_own_file_system() && s.journal_status().is_none());
+    s.prj.test_edit().info.name = "After".into();
+    s.commit(true);
+    let lines = journal::segments(&*fs, manifest.parent().unwrap()).unwrap().segments.into_iter().map(|seg| seg.lines.len()).sum::<usize>();
+    assert_eq!(lines, 1, "no line for a step the folder never gets");
+    assert_eq!(name_on(&fs, &manifest), "Changed");
+}

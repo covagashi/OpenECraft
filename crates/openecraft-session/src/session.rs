@@ -667,6 +667,11 @@ impl Session {
             }
             base
         });
+        if self.stored.is_none() {
+            // Saved elsewhere (a download in the browser): the folder and its journal take no more steps.
+            self.fs = None;
+            self.journal = None;
+        }
         self.stored_checked = false;
         self.store_failed = None;
         self.unconfirmed = None;
@@ -762,6 +767,16 @@ impl Session {
     /// yet saved.
     pub fn awaiting_disk(&self) -> bool {
         self.unconfirmed.is_some()
+    }
+
+    /// The folder was written on its file system up to `mark` ([`FileSystem::barrier`]) apart from
+    /// the session (a folder copied into the browser's private file system): the project counts
+    /// as saved once the file system confirmed it ([`Session::poll_disk`]).
+    pub fn await_disk(&mut self, mark: u64) {
+        if self.stored.is_some() {
+            self.unconfirmed = Some((self.history.state(), mark));
+            self.poll_disk();
+        }
     }
 
     /// Takes what the file system confirmed since (never waits; every frame): the project is

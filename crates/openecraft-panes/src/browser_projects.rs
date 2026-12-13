@@ -56,6 +56,19 @@ pub struct Opened {
     pub fs: Fs,
     /// Another tab holds the folder's lock: shown, not saved.
     pub read_only: bool,
+    /// A folder copied in: the mark of its files in the mirror ([`FileSystem::barrier`]); the
+    /// copy is on the disk once the worker confirmed it (`Session::await_disk`).
+    pub copied: Option<u64>,
+}
+
+/// The line of the list of a folder copied in, written once the folder is on the disk: a
+/// folder listed is always whole.
+struct Listing {
+    file: PathBuf,
+    json: Vec<u8>,
+    /// The mirror of the folder and the mark of its copy.
+    fs: Fs,
+    mark: u64,
 }
 
 /// How an opening ended.
@@ -185,6 +198,13 @@ pub struct BrowserProjects {
     opening: Option<Opening>,
     /// The folder of the project open in the session, synced every frame.
     open: Option<Folder>,
+    /// The open folder asked for again (its manifest): read from its mirror under the lock
+    /// this tab holds, not locked anew.
+    again: Option<PathBuf>,
+    /// The lines of the list of folders copied in, waiting for their folder to be on the disk.
+    listing: Vec<Listing>,
+    /// The list was asked for once more after it could not be read.
+    relisted: bool,
 }
 
 impl BrowserProjects {
@@ -203,7 +223,7 @@ impl BrowserProjects {
     /// The projects with the workers `start` gives; the list is asked for at once.
     pub fn with_workers(mut start: Starter) -> Option<BrowserProjects> {
         let list = Folder::start(start()?, PathBuf::from(LIST), false);
-        Some(BrowserProjects { start, list: Some(list), opening: None, open: None })
+        Some(BrowserProjects { start, list: Some(list), opening: None, open: None, again: None, listing: Vec::new(), relisted: false })
     }
 
     /// The list of kept projects was read.
@@ -233,6 +253,7 @@ impl BrowserProjects {
         let started = (self.start)().ok_or_else(no_worker)?;
         let dir = Path::new(ROOT).join(format!("{}-{:x}", slug(&name), started.0.now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_millis())));
         let manifest = dir.join(&manifest_name);
+        self.again = None;
         self.opening = Some(Opening { folder: Folder::start(started, dir, true), manifest, copy: Some((name, copy)) });
         Ok(())
     }
@@ -241,14 +262,21 @@ impl BrowserProjects {
     /// tab holds it.
     pub fn open(&mut self, manifest: &Path) -> Result<(), String> {
         let dir = manifest.parent().filter(|dir| dir.starts_with(ROOT)).ok_or_else(|| tr_fmt!("{} is not a project kept in the browser", manifest.display()))?;
+        // The folder open here with its lock: a new worker would wait for the lock this tab holds.
+        if self.open.as_ref().is_some_and(|open| open.dir == dir && open.stage == (Stage::Ready { held: true })) {
+            self.opening = None;
+            self.again = Some(manifest.to_path_buf());
+            return Ok(());
+        }
         let started = (self.start)().ok_or_else(no_worker)?;
+        self.again = None;
         self.opening = Some(Opening { folder: Folder::start(started, dir.to_path_buf(), true), manifest: manifest.to_path_buf(), copy: None });
         Ok(())
     }
 
     /// An opening is under way.
     pub fn opening(&self) -> bool {
-        self.opening.is_some()
+        self.opening.is_some() || self.again.is_some()
     }
 
     /// Takes the workers' answers (every frame): the list, and the opening once it ended.
@@ -262,6 +290,15 @@ impl BrowserProjects {
         if let Some(open) = &self.open {
             open.sync();
         }
+        self.write_listing();
+        if let Some(manifest) = self.again.take() {
+            let open = self.open.as_ref()?;
+            let fs: Fs = open.mirror.clone();
+            return Some(match ProjectFolderStore::open_in(&fs, &manifest).and_then(|store| store.load()) {
+                Ok(loaded) => Event::Opened(Box::new(Opened { project: loaded.project, manifest, fs, read_only: false, copied: None })),
+                Err(why) => Event::Failed(why),
+            });
+        }
         let opening = self.opening.as_mut()?;
         let held = match opening.folder.pump()? {
             Ok(held) => held,
@@ -274,38 +311,61 @@ impl BrowserProjects {
         let fs: Fs = folder.mirror.clone();
         let read = match copy {
             Some(_) if !held => Err(tr("Another tab of the browser holds the folder").to_string()),
-            Some((name, files)) => self.write_copy(&fs, &folder.dir, &name, &manifest, files),
-            None => Ok(()),
+            Some((name, files)) => self.write_copy(&folder.mirror, &folder.dir, &name, &manifest, files).map(Some),
+            None => Ok(None),
         }
-        .and_then(|()| ProjectFolderStore::open_in(&fs, &manifest).and_then(|store| store.load()));
+        .and_then(|copied| Ok((copied, ProjectFolderStore::open_in(&fs, &manifest).and_then(|store| store.load())?)));
         folder.sync();
         Some(match read {
-            Ok(loaded) => {
+            Ok((copied, loaded)) => {
                 self.open = Some(folder);
-                Event::Opened(Box::new(Opened { project: loaded.project, manifest, fs, read_only: !held }))
+                Event::Opened(Box::new(Opened { project: loaded.project, manifest, fs, read_only: !held, copied }))
             }
             Err(why) => Event::Failed(why),
         })
     }
 
-    /// Writes the files of a folder copied in below `dir` and its line of the list.
-    fn write_copy(&self, fs: &Fs, dir: &Path, name: &str, manifest: &Path, files: Vec<(String, Vec<u8>)>) -> Result<(), String> {
+    /// Writes the files of a folder copied in below `dir`; its line of the list follows once the
+    /// worker made them ([`BrowserProjects::write_listing`]). Returns the mark of the files.
+    fn write_copy(&mut self, mirror: &Arc<MirrorFs>, dir: &Path, name: &str, manifest: &Path, files: Vec<(String, Vec<u8>)>) -> Result<u64, String> {
         let failed = |e: std::io::Error| tr_fmt!("The project folder could not be written: {}", openecraft_i18n::io_error(&e));
         for (name, bytes) in files {
             let path = name.split('/').fold(dir.to_path_buf(), |path, part| path.join(part));
             if let Some(parent) = path.parent() {
-                fs.create_dir_all(parent).map_err(failed)?;
+                mirror.create_dir_all(parent).map_err(failed)?;
             }
-            fs.write(&path, &bytes).map_err(failed)?;
+            mirror.write(&path, &bytes).map_err(failed)?;
         }
-        if let Some(list) = self.list.as_ref().filter(|_| self.listed()) {
-            let kept = Kept { name: name.to_string(), manifest: openecraft_core::fsys::mirror::wire(manifest).map_err(failed)?, kept: list.mirror.now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_millis() as u64) };
-            let file = Path::new(LIST).join(format!("{}.json", dir.file_name().map(|n| n.to_string_lossy()).unwrap_or_default()));
-            let json = serde_json::to_vec_pretty(&kept).map_err(|e| e.to_string())?;
-            list.mirror.write(&file, &json).map_err(failed)?;
-            list.sync();
+        let mark = mirror.barrier();
+        let kept = Kept { name: name.to_string(), manifest: openecraft_core::fsys::mirror::wire(manifest).map_err(failed)?, kept: mirror.now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_millis() as u64) };
+        let file = Path::new(LIST).join(format!("{}.json", dir.file_name().map(|n| n.to_string_lossy()).unwrap_or_default()));
+        let json = serde_json::to_vec_pretty(&kept).map_err(|e| e.to_string())?;
+        self.listing.push(Listing { file, json, fs: mirror.clone(), mark });
+        Ok(mark)
+    }
+
+    /// Writes the lines of the list whose folders the worker made; a copy the worker could not
+    /// make is not listed. A list that could not be read is asked for once more.
+    fn write_listing(&mut self) {
+        if self.listing.is_empty() {
+            return;
         }
-        Ok(())
+        if self.list.is_none() && !self.relisted {
+            self.relisted = true;
+            self.list = (self.start)().map(|started| Folder::start(started, PathBuf::from(LIST), false));
+            return;
+        }
+        let Some(list) = self.list.as_ref().filter(|l| matches!(l.stage, Stage::Ready { .. })) else { return };
+        self.listing.retain(|line| match line.fs.durable(line.mark) {
+            Ok(false) => true,
+            Ok(true) => {
+                // Without its line the folder is kept but not offered: nothing else to do.
+                let _ = list.mirror.write(&line.file, &line.json);
+                false
+            }
+            Err(_) => false,
+        });
+        list.sync();
     }
 
     /// Hands the changes of the open folder to its worker and takes its answers (every frame;

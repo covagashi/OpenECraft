@@ -66,6 +66,8 @@ fn a_folder_copied_in_is_kept_opened_with_its_lock_and_listed_for_the_next_page(
     assert!(opened.manifest.starts_with(ROOT), "{}", opened.manifest.display());
     p.sync();
     assert!(disk.is_file(&opened.manifest), "the worker made the copy: {:?}", disk.files());
+    // Listed once the worker made it.
+    p.pump();
     assert_eq!(p.kept().iter().map(|k| k.name.as_str()).collect::<Vec<_>>(), ["Plant"]);
     // The next page lists it and opens it again from the disk.
     let mut next = projects(&disk, &held);
@@ -133,4 +135,136 @@ fn pumped_list(p: &mut BrowserProjects) {
         p.pump();
     }
     assert!(p.listed());
+}
+
+/// A worker of a tab with the browser's Web Locks: a lock is held by one worker until it lets
+/// it go, and asked for by another meanwhile it is answered as held elsewhere.
+struct Tab {
+    disk: Disk,
+    locks: Rc<std::cell::RefCell<Vec<PathBuf>>>,
+    mine: std::cell::RefCell<Vec<PathBuf>>,
+    answers: std::cell::RefCell<Vec<(PathBuf, bool)>>,
+}
+
+impl Worker for Tab {
+    fn send(&self, mirror: &MirrorFs) {
+        self.disk.send(mirror);
+    }
+
+    fn poll(&self, mirror: &MirrorFs) -> Vec<(PathBuf, std::io::Result<()>)> {
+        self.disk.poll(mirror)
+    }
+
+    fn load(&self, mirror: &MirrorFs, folder: &Path) -> std::io::Result<()> {
+        self.disk.load(mirror, folder)
+    }
+
+    fn lock(&self, folder: &Path) -> std::io::Result<()> {
+        let free = !self.locks.borrow().iter().any(|l| l == folder);
+        if free {
+            self.locks.borrow_mut().push(folder.to_path_buf());
+            self.mine.borrow_mut().push(folder.to_path_buf());
+        }
+        self.answers.borrow_mut().push((folder.to_path_buf(), free));
+        Ok(())
+    }
+
+    fn unlock(&self, folder: &Path) {
+        if self.mine.borrow().iter().any(|l| l == folder) {
+            self.mine.borrow_mut().retain(|l| l != folder);
+            self.locks.borrow_mut().retain(|l| l != folder);
+        }
+    }
+
+    fn held(&self, folder: &Path) -> Option<bool> {
+        self.answers.borrow().iter().rev().find(|(f, _)| f == folder).map(|(_, held)| *held)
+    }
+
+    fn stopped(&self) -> Option<String> {
+        self.disk.stopped()
+    }
+}
+
+/// The workers of a tab on `disk` with the Web Locks `locks` and the worker control `control`;
+/// the first worker (the list's) stopped when `list_stopped`.
+fn tab(disk: &Arc<MemoryFs>, locks: &Rc<std::cell::RefCell<Vec<PathBuf>>>, control: &Rc<crate::autosave::folder::disk::Control>, list_stopped: bool) -> BrowserProjects {
+    let (disk, locks, control) = (disk.clone(), locks.clone(), control.clone());
+    let started = Cell::new(0);
+    BrowserProjects::with_workers(Box::new(move || {
+        started.set(started.get() + 1);
+        let mut worker = Disk { control: control.clone(), ..Disk::new(&disk) };
+        if list_stopped && started.get() == 1 {
+            worker.control = Rc::new(crate::autosave::folder::disk::Control { stopped: std::cell::RefCell::new(Some("gone".into())), ..Default::default() });
+        }
+        let worker = Tab { disk: worker, locks: locks.clone(), mine: Default::default(), answers: Default::default() };
+        Some((Arc::new(MirrorFs::new(5)), Box::new(worker) as Box<dyn Worker>))
+    }))
+    .unwrap()
+}
+
+/// The project a tab has open, opened again from its list: still with the lock of this tab,
+/// not read only because the tab holds the lock itself.
+#[test]
+fn the_project_open_in_the_tab_opened_again_stays_editable() {
+    let (disk, locks, control) = (Arc::new(MemoryFs::new()), Rc::default(), Rc::default());
+    let mut p = tab(&disk, &locks, &control, false);
+    pumped_list(&mut p);
+    p.copy_in("Plant.oecproj", picked_folder("Plant")).unwrap();
+    let Event::Opened(opened) = pumped(&mut p) else { panic!("not opened") };
+    assert!(!opened.read_only);
+    p.open(&opened.manifest).unwrap();
+    let Event::Opened(again) = pumped(&mut p) else { panic!("not opened again") };
+    assert!(!again.read_only, "this tab holds the lock");
+    assert_eq!(again.project.info.name, "Plant");
+    // Another tab still opens it read only.
+    let mut other = tab(&disk, &locks, &control, false);
+    other.open(&opened.manifest).unwrap();
+    let Event::Opened(read) = pumped(&mut other) else { panic!("not opened") };
+    assert!(read.read_only);
+}
+
+/// A folder copied in while the list could not be read is listed all the same, for the next page.
+#[test]
+fn a_folder_copied_in_without_the_list_is_listed_all_the_same() {
+    let (disk, locks, control) = (Arc::new(MemoryFs::new()), Rc::default(), Rc::default());
+    let mut p = tab(&disk, &locks, &control, true);
+    p.copy_in("Plant.oecproj", picked_folder("Plant")).unwrap();
+    let Event::Opened(_) = pumped(&mut p) else { panic!("not opened") };
+    for _ in 0..8 {
+        p.pump();
+    }
+    let mut next = tab(&disk, &locks, &control, false);
+    pumped_list(&mut next);
+    assert_eq!(next.kept().iter().map(|k| k.name.as_str()).collect::<Vec<_>>(), ["Plant"]);
+}
+
+/// The copy counts as saved, and is listed, only once the worker made its files: a folder
+/// listed is always whole on the disk.
+#[test]
+fn a_folder_copied_in_is_saved_and_listed_once_the_worker_made_it() {
+    let (disk, locks, control) = (Arc::new(MemoryFs::new()), Rc::default(), Rc::<crate::autosave::folder::disk::Control>::default());
+    let mut p = tab(&disk, &locks, &control, false);
+    pumped_list(&mut p);
+    control.slow.set(true);
+    p.copy_in("Plant.oecproj", picked_folder("Plant")).unwrap();
+    let Event::Opened(opened) = pumped(&mut p) else { panic!("not opened") };
+    let mark = opened.copied.expect("a copy has a mark");
+    let mut s = openecraft_session::session::Session::new(Project::default(), None);
+    s.replace_in(Some(opened.fs.clone()), opened.project, Some(opened.manifest.display().to_string()), None);
+    s.await_disk(mark);
+    for _ in 0..4 {
+        p.pump();
+    }
+    assert!(!s.poll_disk() && s.dirty() && s.awaiting_disk(), "the copy is in the mirror only");
+    assert!(!disk.is_file(&opened.manifest));
+    assert!(disk.files().iter().all(|f| !f.starts_with(LIST)), "not listed before the folder is whole: {:?}", disk.files());
+    control.slow.set(false);
+    for _ in 0..4 {
+        p.pump();
+    }
+    assert!(s.poll_disk() && !s.dirty());
+    assert!(disk.is_file(&opened.manifest));
+    let mut next = tab(&disk, &locks, &control, false);
+    pumped_list(&mut next);
+    assert_eq!(next.kept().len(), 1);
 }

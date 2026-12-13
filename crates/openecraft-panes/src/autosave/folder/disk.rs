@@ -15,6 +15,9 @@ pub(crate) struct Control {
     pub failing: RefCell<Option<String>>,
     /// The unlocks of the folder asked for.
     pub unlocks: Cell<usize>,
+    /// Batches are kept, not made, while set (a worker slower than the page); the next send
+    /// after it is cleared makes them in order.
+    pub slow: Cell<bool>,
 }
 
 /// The worker of a page without a browser: it makes the batches on `disk` at once, as
@@ -27,49 +30,34 @@ pub(crate) struct Disk {
     pub unreadable: Option<String>,
     /// The loads asked for, answered at the next poll.
     pub loads: RefCell<Vec<(u64, PathBuf, u64)>>,
+    /// The batches kept while the worker is slow ([`Control::slow`]).
+    pub kept: RefCell<Vec<mirror::Batch>>,
     pub control: Rc<Control>,
 }
 
 impl Disk {
     pub fn new(disk: &Arc<MemoryFs>) -> Disk {
-        Disk { disk: disk.clone(), held: true, unreadable: None, loads: RefCell::default(), control: Rc::default() }
+        Disk { disk: disk.clone(), held: true, unreadable: None, loads: RefCell::default(), kept: RefCell::default(), control: Rc::default() }
     }
 }
 
 impl Worker for Disk {
     fn send(&self, mirror: &MirrorFs) {
         let batch = mirror::Batch::decode(&mirror.take().encode().unwrap()).unwrap();
-        if batch.changes.is_empty() {
+        let mut kept = self.kept.borrow_mut();
+        if !batch.changes.is_empty() {
+            kept.push(batch);
+        }
+        if self.control.slow.get() {
             return;
         }
-        // A stopped worker fails the mirror at the first change not confirmed, as `OpfsWorker::send` does.
-        if let Some(why) = self.control.stopped.borrow().clone().or_else(|| self.control.failing.borrow().clone()) {
-            mirror.fail(batch.mirror, batch.first, &why);
-            return;
+        for batch in std::mem::take(&mut *kept) {
+            self.make(mirror, batch);
         }
-        for change in &batch.changes {
-            mirror::apply(&*self.disk, change).unwrap();
-        }
-        mirror.confirm(batch.mirror, batch.last());
     }
 
     fn poll(&self, mirror: &MirrorFs) -> Vec<(PathBuf, std::io::Result<()>)> {
-        let loads = std::mem::take(&mut *self.loads.borrow_mut());
-        loads
-            .into_iter()
-            .filter_map(|(id, path, as_of)| {
-                let answer = match &self.unreadable {
-                    Some(message) => Answer::NotLoaded { mirror: id, path, message: message.clone() },
-                    None => {
-                        self.disk.create_dir_all(&path).unwrap();
-                        // With the times of the files, as `opfs.js` sends them.
-                        let snapshot = mirror::encode_timed_snapshot(id, &mirror::snapshot(&*self.disk, &path).unwrap(), &mirror::times(&*self.disk, &path).unwrap()).unwrap();
-                        Answer::Loaded { mirror: id, path, as_of, snapshot }
-                    }
-                };
-                mirror.answer(answer)
-            })
-            .collect()
+        self.answer(mirror)
     }
 
     fn load(&self, mirror: &MirrorFs, folder: &Path) -> std::io::Result<()> {
@@ -91,6 +79,41 @@ impl Worker for Disk {
 
     fn stopped(&self) -> Option<String> {
         self.control.stopped.borrow().clone()
+    }
+}
+
+impl Disk {
+    /// Makes the changes of `batch` on the disk and confirms them, as `opfs.js` does.
+    fn make(&self, mirror: &MirrorFs, batch: mirror::Batch) {
+        // A stopped worker fails the mirror at the first change not confirmed, as `OpfsWorker::send` does.
+        if let Some(why) = self.control.stopped.borrow().clone().or_else(|| self.control.failing.borrow().clone()) {
+            mirror.fail(batch.mirror, batch.first, &why);
+            return;
+        }
+        for change in &batch.changes {
+            mirror::apply(&*self.disk, change).unwrap();
+        }
+        mirror.confirm(batch.mirror, batch.last());
+    }
+
+    /// Answers the loads asked for with the folders as the disk holds them.
+    fn answer(&self, mirror: &MirrorFs) -> Vec<(PathBuf, std::io::Result<()>)> {
+        let loads = std::mem::take(&mut *self.loads.borrow_mut());
+        loads
+            .into_iter()
+            .filter_map(|(id, path, as_of)| {
+                let answer = match &self.unreadable {
+                    Some(message) => Answer::NotLoaded { mirror: id, path, message: message.clone() },
+                    None => {
+                        self.disk.create_dir_all(&path).unwrap();
+                        // With the times of the files, as `opfs.js` sends them.
+                        let snapshot = mirror::encode_timed_snapshot(id, &mirror::snapshot(&*self.disk, &path).unwrap(), &mirror::times(&*self.disk, &path).unwrap()).unwrap();
+                        Answer::Loaded { mirror: id, path, as_of, snapshot }
+                    }
+                };
+                mirror.answer(answer)
+            })
+            .collect()
     }
 }
 
