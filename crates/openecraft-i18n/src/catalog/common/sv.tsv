@@ -8,6 +8,7 @@
 3D model	3D-modell
 3D routing	3D-dragning
 3D view	3D-vy
+A connection class needs a name	En förbindelseklass behöver ett namn
 A luminaire is calculated from its luminous flux alone: give its part a light distribution	En armatur beräknas enbart utifrån sitt ljusflöde: ge dess artikel en ljusfördelning
 A motion named {} already exists	En rörelse med namnet {} finns redan
 A routing path needs {} points at least	En dragningsväg kräver minst {} punkter
@@ -116,6 +117,8 @@ Configurator	Konfigurator
 Connect	Anslut
 Connected to	Ansluten till
 Connecting…	Ansluter…
+Connection class	Förbindelseklass
+Connection class {} already exists	Förbindelseklassen {} finns redan
 Connection point	Anslutningspunkt
 Connection points	Anslutningspunkter
 Connections	Förbindelser
@@ -401,6 +404,7 @@ NO contact	Slutande kontakt
 Name	Namn
 Name (default: the name of the file)	Namn (standard: filens namn)
 Name of the block	Blockets namn
+Name of the copy	Kopians namn
 Name of the plot, e.g. the cadastral parcel	Tomtens namn, t.ex. fastighetsbeteckningen
 Name of the point, e.g. a survey point	Punktens namn, t.ex. en mätpunkt
 Name of the scheme	Schemats namn
@@ -465,9 +469,11 @@ No title block named {}	Ingen namnruta med namnet {}
 No title block of the project named {}	Ingen namnruta i projektet med namnet {}
 No user defined property {}	Ingen användardefinierad egenskap {}
 No wire with id {}	Ingen ledning med ID {}
+No workspace named {}	Ingen arbetsyta med namnet {}
 Nominal size	Nominell storlek
 None	Inga
 Not OK	Inte OK
+Not a check scheme: {}	Inte ett kontrollschema: {}
 Not a language code: {}	Inte en språkkod: {}
 Not a macro file: {}	Inte en makrofil: {}
 Not a settings file: {}	Ingen inställningsfil: {}
@@ -756,6 +762,7 @@ Start page	Startsida
 Started	Påbörjad
 State	Tillstånd
 Status	Status
+Step {} of the batch ({}) failed, the batch was taken back: {}	Steg {} i batchen ({}) misslyckades, batchen togs tillbaka: {}
 Stop	Stopp
 String	Sträng
 Strip	Plint
@@ -777,6 +784,7 @@ T-junction	T-stycke
 Table of contents	Innehållsförteckning
 Tables	Tabeller
 Tag	Beteckning
+Target	Mål
 Task area	Synuppgiftsområde
 Technical data	Tekniska data
 Temperature-rise verification (IEC 61439-1)	Verifiering av temperaturstegring (IEC 61439-1)
@@ -830,6 +838,7 @@ To check	Att kontrollera
 Tools	Verktyg
 Top	Överkant
 Total	Totalt
+Total weight	Total vikt
 Transformer	Transformator
 Tutorial	Handledning
 Type	Typ

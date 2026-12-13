@@ -207,6 +207,7 @@ By cross-section (thickest first)	Efter tvärsnitt (grövsta först)
 By device	Efter apparat
 By position (top left first)	Efter position (överst till vänster först)
 By wire number	Efter ledningsnummer
+CH (Switzerland)	CH (Schweiz)
 CPU	CPU
 Cable bridge	Kabelbrygga
 Cable connection diagram	Kabelanslutningsschema
@@ -294,6 +295,7 @@ Circuit breaker 3-pole QF (GB)	Effektbrytare 3-polig QF (GB)
 Circuit breaker 3-pole QF (GOST)	Effektbrytare 3-polig QF (GOST)
 Circuit breaker 3-pole, thermal-magnetic	Effektbrytare 3-polig, termisk-magnetisk
 Circuit breaker 4-pole	Effektbrytare 4-polig
+Circuit breaker 4-pole, thermal-magnetic	Effektbrytare 4-polig, termisk-magnetisk
 Circuit breakers, fuses, disconnectors and overload relays	Dvärgbrytare, säkringar, frånskiljare och överlastreläer
 Circuit diagrams	Kretsscheman
 Circuits, protective devices, switches and terminals labelled	Kretsar, skyddsanordningar, brytare och plintar märkta
@@ -414,6 +416,7 @@ Cover sheet, single-line overview, schematic pages, bill of materials, enclosure
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	Försättsblad, innehållsförteckning, schemasidor med funktion och placering, apparatlista, stycklista, plint- och kabelscheman
 Create projects	Skapa projekt
 Creation date	Skapandedatum
+Cross reference display	Visning av korsreferenser
 Cross-section of the motor circuit	Motorkretsens tvärsnitt
 Cross-section {} carries {} A, less than the {} A of {}	Tvärsnitt {} klarar {} A, mindre än {} A för {}
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	Korsningen på sida {} passar inte sina ledare: den behöver en ledare i alla fyra riktningar och ingen anslutningspunkt där
@@ -514,6 +517,7 @@ Digital output module	Digital utgångsmodul
 Dimmer (installation)	Dimmer (installation)
 Diodes and LEDs	Dioder och lysdioder
 Directional valve	Riktningsventil
+Directions of interruption points	Riktningar för avbrottspunkter
 Disconnect switch 3-pole (NFPA)	Frånskiljare 3-polig (NFPA)
 Disconnect terminal	Frånskiljbar plint
 Disconnection (s)	Frånkoppling (s)
@@ -526,6 +530,8 @@ Disconnector 3-pole DS (JIS)	Frånskiljare 3-polig DS (JIS)
 Disconnector 3-pole QS (GB)	Frånskiljare 3-polig QS (GB)
 Disconnector 3-pole QS (GOST)	Frånskiljare 3-polig QS (GOST)
 Disconnector 3-pole, lockable	Frånskiljare 3-polig, låsbar
+Disconnector 4-pole	Frånskiljare 4-polig
+Disconnector 4-pole, lockable	Frånskiljare 4-polig, låsbar
 Displacement	Deplacement
 Distance at which the pointer snaps to a key point	Avstånd där pekaren fäster vid en nyckelpunkt
 Distribution board	Fördelningscentral
@@ -692,6 +698,7 @@ Filter fan with outlet filter	Filterfläkt med utloppsfilter
 Filter rating	Filterfinhet
 Fire barriers and protection against thermal effects	Brandavskiljningar och skydd mot termisk påverkan
 Firmware version	Firmwareversion
+First column of the page (continues over the project or the structure)	Sidans första kolumn (fortsätter över projektet eller strukturen)
 First end only	Endast första änden
 First floor	Våning 1
 Fitting	Koppling
@@ -950,7 +957,11 @@ Internal	Intern
 Internal target	Internt mål
 International foot	Internationell fot
 Interruption direction	Avbrottsriktning
+Interruption point '{}' comes from page {}, where no point of its name goes out	Avbrottspunkt '{}' kommer från sida {}, där ingen punkt med dess namn går ut
+Interruption point '{}' goes on at page {}, where no point of its name comes in	Avbrottspunkt '{}' fortsätter på sida {}, där ingen punkt med dess namn kommer in
 Interruption point '{}' has no counterpart	Avbrottspunkt '{}' saknar motsvarighet
+Interruption point '{}' is set to incoming, but no earlier page has a point of its name	Avbrottspunkt '{}' är inställd som inkommande, men ingen tidigare sida har en punkt med dess namn
+Interruption point '{}' is set to outgoing, but no later page has a point of its name	Avbrottspunkt '{}' är inställd som utgående, men ingen senare sida har en punkt med dess namn
 Invalid bend {}	Ogiltig bockning {}
 Invalid configuration: {}	Ogiltig konfiguration: {}
 Invalid feedback: {}	Ogiltig återkoppling: {}
@@ -997,6 +1008,7 @@ LED	LED
 Labeling scheme (default: the scheme selected in the project)	Märkningsschema (standard: det schema som valts i projektet)
 Lamp voltage	Lampspänning
 Languages and dictionary	Språk och ordlista
+Last column of the page	Sidans sista kolumn
 Last edited by	Senast redigerad av
 Last inspection	Senaste besiktning
 Last revision	Senaste revision
@@ -1077,6 +1089,7 @@ Main switch	Huvudbrytare
 Main switch 1-pole	Huvudbrytare 1-polig
 Main switch 2-pole	Huvudbrytare 2-polig
 Main switch 3-pole	Huvudbrytare 3-polig
+Main switch 4-pole	Huvudbrytare 4-polig
 Main switchboard	Huvudställverk
 Mains	Nät
 Mains and delta contactor	Nät- och triangelkontaktor
@@ -1196,6 +1209,7 @@ Mounting site	Monteringsplats
 Mounting type	Fästsätt
 Multi-line text	Flerradig text
 N terminal	N-plint
+N terminal, square (CH)	N-plint, kvadratisk (CH)
 NC contact (NFPA)	Brytande kontakt (NFPA)
 NC contact K (GOST)	Brytande kontakt K (GOST)
 NC contact KA (GB)	Brytande kontakt KA (GB)
@@ -1239,6 +1253,7 @@ New own item of the visual inspection	Ny egen punkt i den okulära besiktningen
 Nibbling	Nibbling
 No blind is \"{}\": {}	Inget solskydd är \"{}\": {}
 No client number is left for this working copy	Inget klientnummer finns kvar för denna arbetskopia
+No connection between {} and {}	Ingen förbindelse mellan {} och {}
 No connection {}	Ingen förbindelse {}
 No core {} on cable {}	Ingen ledare {} i kabeln {}
 No devices to add to the single-line diagram	Inga apparater att lägga till i enlinjeschemat
@@ -1258,6 +1273,7 @@ No page or page item with id {}	Ingen sida och inget sidobjekt med ID {}
 No pin {} on plug {}	Inget stift {} i kontaktdonet {}
 No plugs	Inga kontakter
 No reference drawing {} on the page	Ingen referensritning {} på sidan
+No report block at or below {}	Inget rapportblock på eller under {}
 No room has luminaires or asks for light	Inget rum har armaturer eller kräver ljus
 No routed wire, cable or tube {}	Ingen dragen ledning, kabel eller rör {}
 No segment template named {}	Ingen segmentmall med namnet {}
@@ -1282,7 +1298,6 @@ Not a PDF file	Inte en PDF-fil
 Not a SolidCraft design (.sc)	Inte en SolidCraft-design (.sc)
 Not a change request file: the column \"Number\" is missing	Inte en fil med ändringsbegäranden: kolumnen \"Number\" saknas
 Not a change request file: {}	Inte en fil med ändringsbegäranden: {}
-Not a check scheme: {}	Inte ett kontrollschema: {}
 Not a number: {}	Inte ett tal: {}
 Not a packed project	Inte ett packat projekt
 Not a project database: {}	Ingen projektdatabas: {}
@@ -1305,6 +1320,7 @@ Nothing required	Inget krävs
 Number of NC contacts	Antal brytande kontakter
 Number of NO contacts	Antal slutande kontakter
 Number of changeover contacts	Antal växlande kontakter
+Number of columns of the plot frame	Antal kolumner i ritningsramen
 Number of cores	Antal ledare
 Number of devices	Antal apparater
 Number of functions	Antal funktioner
@@ -1313,6 +1329,7 @@ Number of pages	Antal sidor
 Number of parts	Antal artiklar
 Number of phases	Antal faser
 Number of poles	Poltal
+Number of rows of the plot frame	Antal rader i ritningsramen
 Number of sheets	Antal blad
 Number of switch positions	Antal kopplingslägen
 Number of symbols	Antal symboler
@@ -1368,6 +1385,8 @@ Outputs to	Utgångar till
 Outside	Utanför
 Outside of wall {}	Utsidan av vägg {}
 Outside wall	Yttervägg
+Over the project	Över projektet
+Over the structure: {}	Över strukturen: {}
 Overcast sky	Mulen himmel
 Overload aux contact NC	Överlast hjälpkontakt brytande
 Overload auxiliary contact	Hjälpkontakt överlastskydd
@@ -1396,6 +1415,7 @@ PDM	PDM
 PDM documents and metadata (JSON)	PDM-dokument och metadata (JSON)
 PE	PE
 PE terminal	PE-plint
+PE terminal, square (CH)	PE-plint, kvadratisk (CH)
 PFHd	PFHd
 PFHd (1/h)	PFHd (1/h)
 PLC analog input	PLC analog ingång
@@ -1430,6 +1450,7 @@ Page designation	Sidbeteckning
 Page designation (=A1+CAB1&EFS)	Sidbeteckning (=A1+CAB1&EFS)
 Page name	Sidnamn
 Page number	Sidnummer
+Page numbers used more than once	Sidnummer som används mer än en gång
 Page order	Sidordning
 Page property of the property database (by key)	Sidegenskap i egenskapsdatabasen (via nyckeln)
 Page structure (=A1+CAB1)	Sidstruktur (=A1+CAB1)
@@ -1457,6 +1478,8 @@ Panel layout in 3D (glTF)	Skåplayout i 3D (glTF)
 Panel layout in 3D for FreeCAD (macro)	Skåplayout i 3D för FreeCAD (makro)
 Panel layout settings	Inställningar för skåplayout
 Panel legend	Teckenförklaring för skåp
+Paper format of the plot frame	Ritningsramens pappersformat
+Paper format, orientation and size of the plot frame	Ritningsramens pappersformat, orientering och storlek
 Paper size	Pappersformat
 Parallel to the roof on roof hooks	Parallellt med taket på takkrokar
 Parking garage	Parkeringsgarage
@@ -1507,6 +1530,7 @@ Plant structure after IEC 81346 (functions and locations), page sections, single
 Plastic	Plast
 Plastic enclosure	Plastkapsling
 Plate {}	Plåt {}
+Plot frame of the page	Sidans ritningsram
 Plot frame {} comes from standard {}, further down the list than {}	Ritningsramen {} kommer från standarden {}, längre ner i listan än {}
 Plug connectors with their parts: a sensor on M12 and a valve on M8, a fan and its thermostat on GX16 and GX12 aviation connectors, a buzzer on a D-sub 9 and an operator panel on a ribbon cable between two IDC sockets; the plugs window shows the pin-out of each plug on its mating faces with the wire and core colours.	Kontaktdon med sina artiklar: en givare på M12 och en ventil på M8, en fläkt och dess termostat på GX16- och GX12-kontakter, en summer på en D-sub 9 och en manöverpanel på en flatkabel mellan två IDC-hylsor; kontaktfönstret visar stiftbeläggningen för varje kontakt på dess anslutningssidor med ledarnas färger.
 Plug data of {} without pins	Kontaktdonsdata för {} utan stift
@@ -1723,6 +1747,10 @@ Report form	Rapportformulär
 Report kind	Rapporttyp
 Report pages	Rapportsidor
 Report {} is not available: the plugin that provides it is not loaded	Rapporten {} är inte tillgänglig: insticksprogrammet som tillhandahåller den är inte inläst
+Residual current circuit breaker 1-pole + N (RCBO)	Personskyddsautomat 1-polig + N (RCBO)
+Residual current circuit breaker 2-pole (RCBO)	Personskyddsautomat 2-polig (RCBO)
+Residual current circuit breaker 3-pole + N (RCBO)	Personskyddsautomat 3-polig + N (RCBO)
+Residual current circuit breaker 4-pole (RCBO)	Personskyddsautomat 4-polig (RCBO)
 Residual current device	Jordfelsbrytare
 Residual current device 1-pole	Jordfelsbrytare 1-polig
 Residual current device 2-pole	Jordfelsbrytare 2-polig
@@ -1961,6 +1989,7 @@ Star	Stjärna
 Star contactor	Stjärnkontaktor
 Star time	Tid i stjärnkoppling
 Start / stop circuit with a relay: coil and contacts form one device with cross references and contact image, terminal strip, wire numbers, terminal diagram and connection list.	Start-/stoppkrets med ett relä: spole och kontakter bildar en apparat med korsreferenser och kontaktbild, plint, ledningsnummer, plintschema och förbindningslista.
+Start again on every page	Börja om på varje sida
 Start date	Startdatum
 Starting current ratio	Startströmsförhållande
 Starting torque	Startmoment
@@ -2032,10 +2061,16 @@ Switch, 1-pole (installation)	Strömställare, 1-polig (installation)
 Switch-disconnector (single-line)	Lastfrånskiljare (enlinje)
 Switch-disconnector 1-pole	Lastfrånskiljare 1-polig
 Switch-disconnector 1-pole, automatic tripping	Lastfrånskiljare 1-polig, automatisk utlösning
+Switch-disconnector 1-pole, rotary operated	Lastfrånskiljare 1-polig, vridmanövrerad
 Switch-disconnector 2-pole	Lastfrånskiljare 2-polig
 Switch-disconnector 2-pole, automatic tripping	Lastfrånskiljare 2-polig, automatisk utlösning
+Switch-disconnector 2-pole, rotary operated	Lastfrånskiljare 2-polig, vridmanövrerad
 Switch-disconnector 3-pole	Lastfrånskiljare 3-polig
 Switch-disconnector 3-pole, automatic tripping	Lastfrånskiljare 3-polig, automatisk utlösning
+Switch-disconnector 3-pole, rotary operated	Lastfrånskiljare 3-polig, vridmanövrerad
+Switch-disconnector 4-pole	Lastfrånskiljare 4-polig
+Switch-disconnector 4-pole, automatic tripping	Lastfrånskiljare 4-polig, automatisk utlösning
+Switch-disconnector 4-pole, rotary operated	Lastfrånskiljare 4-polig, vridmanövrerad
 Switches / Sensors	Brytare / givare
 Switches, pushbuttons	Brytare, tryckknappar
 Switching frequency	Kopplingsfrekvens
@@ -2050,7 +2085,6 @@ Tanks	Tankar
 Tap	Gängtapp
 Tapped hole	Gängat hål
 Tapping	Gängning
-Target	Mål
 Task area {}	Synuppgiftsområde {}
 Task areas	Synuppgiftsområden
 Task areas that do not reach their values: {}	Synuppgiftsområden som inte når sina värden: {}
@@ -2077,6 +2111,7 @@ Terminal parts	Artiklar för ändar
 Terminal strip data of {} without terminals	Plintradsdata för {} utan plintar
 Terminal strip overview	Plintradsöversikt
 Terminal strips and PLC addresses	Plintrader och PLC-adresser
+Terminal, square (CH)	Plint, kvadratisk (CH)
 Termination (from)	Avslutning (från)
 Termination (to)	Avslutning (till)
 Text file	Textfil
@@ -2180,6 +2215,7 @@ The project file {} is missing	Projektfilen {} saknas
 The project folder holds a backup of {}: {}	Projektmappen innehåller en säkerhetskopia från {}: {}
 The project folder is too large for the daily backup (more than {} MB)	Projektmappen är för stor för den dagliga säkerhetskopian (mer än {} MB)
 The project has no panel layout	Projektet har ingen skåplayout
+The project has no report blocks	Projektet har inga rapportblock
 The project is in file format {}, written by a newer version of OpenECraft; this version ({}) opens file formats up to {}. Update OpenECraft to open it.	Projektet har filformat {}, skrivet av en nyare version av OpenECraft; den här versionen ({}) öppnar filformat upp till {}. Uppdatera OpenECraft för att öppna det.
 The project is in the older file format {}: upgrade it first	Projektet har det äldre filformatet {}: uppgradera det först
 The project name must not contain these characters: {}	Projektnamnet får inte innehålla dessa tecken: {}
@@ -2266,7 +2302,6 @@ Tonne	Ton
 Total length (m)	Total längd (m)
 Total length (mm)	Total längd (mm)
 Total price	Totalpris
-Total weight	Total vikt
 Touch sensor, 2-wire	Beröringsgivare, 2-tråds
 Touch sensor, 3-wire	Beröringsgivare, 3-tråds
 Trade	Fackområde
@@ -2426,6 +2461,7 @@ Wire list (panel routing)	Ledningslista (skåpdragning)
 Wire marker	Ledningsmärkning
 Wire no.	Ledn.nr
 Wire number {} is used for {} different potentials	Ledningsnummer {} används för {} olika potentialer
+Wire refers to unknown connection class {}	Förbindelsen hänvisar till den okända förbindelseklassen {}
 Wire {} – {} changed after it was wired	Ledning {} – {} ändrades efter att den kopplats in
 Wires at connection points	Ledningar vid anslutningspunkter
 Wires, cable symbols, connection definitions and cable definitions bound to the cable of their tag	Ledningar, kabelsymboler, förbindelsedefinitioner och kabeldefinitioner bundna till kabeln för sin beteckning
@@ -2456,6 +2492,7 @@ added	tillagd
 and {} more parts	och {} artiklar till
 and {} more task areas	och {} synuppgiftsområden till
 auto: {} (cable {})	auto: {} (kabel {})
+auto: {} (connection class {})	auto: {} (förbindelseklass {})
 auto: {} (potential {})	auto: {} (potential {})
 auto: {} (project default)	auto: {} (projektstandard)
 back-up {}	back-up {}
@@ -2566,6 +2603,7 @@ yellow	gul
 {} (set on another wire of this connection)	{} (angiven på en annan ledning i den här förbindelsen)
 {} ({}) is not connected to the equipotential bonding	{} ({}) är inte ansluten till potentialutjämningen
 {} and {} are not selective	{} och {} är inte selektiva
+{} and {} join more than one connection	{} och {} förenar mer än en förbindelse
 {} busbar systems have no short-circuit withstand data	{} samlingsskensystem saknar uppgifter om kortslutningshållfasthet
 {} cannot be changed	{} kan inte ändras
 {} cannot be removed	{} kan inte tas bort
@@ -2619,6 +2657,7 @@ yellow	gul
 {} is not a busbar machine	{} är inte en skenbearbetningsmaskin
 {} is not a column of the report	{} är ingen kolumn i rapporten
 {} is not a column of the scheme	{} är ingen kolumn i schemat
+{} is not a connection point, e.g. -K1:13	{} är ingen anslutningspunkt, t.ex. -K1:13
 {} is not a name	{} är inget namn
 {} is not a number	{} är inget tal
 {} is not a property of {}	{} är inte en egenskap för {}

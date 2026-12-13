@@ -199,6 +199,7 @@ By cross-section (thickest first)	단면적별(굵은 것부터)
 By device	장치별
 By position (top left first)	위치별(왼쪽 위부터)
 By wire number	전선 번호별
+CH (Switzerland)	CH(스위스)
 CPU	CPU
 Cable connection diagram	케이블 연결 다이어그램
 Cable definition on page {} refers to the unknown cable {}	페이지 {0}의 케이블 정의가 알 수 없는 케이블 {1}을(를) 참조합니다
@@ -281,6 +282,7 @@ Circuit breaker 3-pole QF (GB)	차단기 3극 QF(GB)
 Circuit breaker 3-pole QF (GOST)	차단기 3극 QF(GOST)
 Circuit breaker 3-pole, thermal-magnetic	차단기 3극, 열동-전자식
 Circuit breaker 4-pole	차단기 4극
+Circuit breaker 4-pole, thermal-magnetic	차단기 4극, 열동-전자식
 Circuit breakers, fuses, disconnectors and overload relays	차단기, 퓨즈, 단로기 및 과부하 계전기
 Circuit diagrams	회로도
 Circuits, protective devices, switches and terminals labelled	회로, 보호 장치, 스위치 및 단자 표시됨
@@ -399,6 +401,7 @@ Cover sheet, single-line overview, schematic pages, bill of materials, enclosure
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	표지, 목차, 기능 및 위치가 있는 회로도 페이지, 장치 목록, 부품 목록, 단자 및 케이블 다이어그램
 Create projects	프로젝트 만들기
 Creation date	작성 날짜
+Cross reference display	상호 참조 표시
 Cross-section of the motor circuit	모터 회로의 단면적
 Cross-section {} carries {} A, less than the {} A of {}	단면적 {0}의 허용 전류 {1} A가 {3}의 {2} A보다 작습니다
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	페이지 {}의 교차가 연결선과 맞지 않습니다: 네 방향 모두에 연결선이 필요하며 그 지점에 접속점이 없어야 합니다
@@ -492,6 +495,7 @@ Digital output module	디지털 출력 모듈
 Dimmer (installation)	디머(옥내 배선)
 Diodes and LEDs	다이오드 및 LED
 Directional valve	방향 밸브
+Directions of interruption points	중단점의 방향
 Disconnect switch 3-pole (NFPA)	단로 스위치 3극(NFPA)
 Disconnect terminal	단로 단자
 Disconnection (s)	차단(s)
@@ -504,6 +508,8 @@ Disconnector 3-pole DS (JIS)	단로기 3극 DS(JIS)
 Disconnector 3-pole QS (GB)	단로기 3극 QS(GB)
 Disconnector 3-pole QS (GOST)	단로기 3극 QS(GOST)
 Disconnector 3-pole, lockable	단로기 3극, 잠금 가능
+Disconnector 4-pole	단로기 4극
+Disconnector 4-pole, lockable	단로기 4극, 잠금 가능
 Displacement	배제 용적
 Distance at which the pointer snaps to a key point	포인터가 키 포인트에 스냅되는 거리
 Distribution board	분전반
@@ -668,6 +674,7 @@ Filter fan with outlet filter	배출 필터가 있는 필터 팬
 Filter rating	여과 등급
 Fire barriers and protection against thermal effects	방화 구획 및 열적 영향에 대한 보호
 Firmware version	펌웨어 버전
+First column of the page (continues over the project or the structure)	페이지의 첫 번째 열(프로젝트 또는 구조에 걸쳐 이어짐)
 First end only	첫 번째 끝만
 First floor	2층
 Fitting	피팅
@@ -920,7 +927,11 @@ Internal	내부
 Internal target	내부 대상
 International foot	피트
 Interruption direction	중단 방향
+Interruption point '{}' comes from page {}, where no point of its name goes out	중단점 '{}'이(가) {} 페이지에서 오지만 그곳에 같은 이름의 나가는 점이 없습니다
+Interruption point '{}' goes on at page {}, where no point of its name comes in	중단점 '{}'이(가) {} 페이지로 이어지지만 그곳에 같은 이름의 들어오는 점이 없습니다
 Interruption point '{}' has no counterpart	중단점 '{}'에 대응 항목이 없습니다
+Interruption point '{}' is set to incoming, but no earlier page has a point of its name	중단점 '{}'이(가) 들어오는 것으로 설정되었지만 이전 페이지에 같은 이름의 점이 없습니다
+Interruption point '{}' is set to outgoing, but no later page has a point of its name	중단점 '{}'이(가) 나가는 것으로 설정되었지만 이후 페이지에 같은 이름의 점이 없습니다
 Invalid bend {}	잘못된 굽힘 {}
 Invalid configuration: {}	잘못된 구성: {}
 Invalid feedback: {}	잘못된 피드백: {}
@@ -951,6 +962,7 @@ LED	LED
 Labeling scheme (default: the scheme selected in the project)	라벨링 스키마(기본값: 프로젝트에서 선택한 스키마)
 Lamp voltage	램프 전압
 Languages and dictionary	언어 및 사전
+Last column of the page	페이지의 마지막 열
 Last edited by	마지막 편집자
 Last inspection	최종 점검
 Last revision	마지막 개정
@@ -1031,6 +1043,7 @@ Main switch	주 스위치
 Main switch 1-pole	주 스위치 1극
 Main switch 2-pole	주 스위치 2극
 Main switch 3-pole	메인 스위치 3극
+Main switch 4-pole	주 스위치 4극
 Main switchboard	주 배전반
 Mains	전원
 Mains and delta contactor	주 접촉기 및 델타 접촉기
@@ -1147,6 +1160,7 @@ Mounting site	장착 장소
 Mounting type	고정 방식
 Multi-line text	여러 줄 텍스트
 N terminal	N 단자
+N terminal, square (CH)	사각 N 단자(CH)
 NC contact (NFPA)	b접점(NFPA)
 NC contact K (GOST)	b접점 K(GOST)
 NC contact KA (GB)	b접점 KA(GB)
@@ -1189,6 +1203,7 @@ Neutral conductors must be light blue (IEC 60204-1, 13.2.3)	중성선은 하늘�
 New own item of the visual inspection	외관 검사의 새 자체 항목
 Nibbling	니블링
 No blind is \"{}\": {}	\"{}\"은(는) 블라인드가 아닙니다: {}
+No connection between {} and {}	{}와 {} 사이에 연결이 없습니다
 No connection {}	연결 {} 없음
 No core {} on cable {}	케이블 {1}에 심선 {0}이(가) 없습니다
 No devices to add to the single-line diagram	단선도에 추가할 장치가 없습니다
@@ -1208,6 +1223,7 @@ No page or page item with id {}	ID가 {}인 페이지 또는 페이지 항목이
 No pin {} on plug {}	플러그 {1}에 핀 {0}이(가) 없습니다
 No plugs	플러그 없음
 No reference drawing {} on the page	페이지에 참조 도면 {}이(가) 없습니다
+No report block at or below {}	{} 이하에 보고서 블록이 없습니다
 No room has luminaires or asks for light	조명기구가 있거나 빛이 요구되는 방이 없습니다
 No routed wire, cable or tube {}	배선된 전선, 케이블 또는 튜브 {} 없음
 No segment template named {}	이름이 {}인 세그먼트 템플릿이 없습니다
@@ -1227,7 +1243,6 @@ Not a DXF file (binary DXF is not supported)	DXF 파일이 아님(바이너리 D
 Not a PDF file	PDF 파일이 아닙니다
 Not a change request file: the column \"Number\" is missing	변경 요청 파일이 아님: \"Number\" 열이 없습니다
 Not a change request file: {}	변경 요청 파일이 아님: {}
-Not a check scheme: {}	검사 스키마가 아닙니다: {}
 Not a number: {}	숫자가 아님: {}
 Not a packed project	패키지된 프로젝트가 아닙니다
 Not a project database: {}	프로젝트 데이터베이스가 아닙니다: {}
@@ -1249,6 +1264,7 @@ Nothing required	요구 없음
 Number of NC contacts	b접점 수
 Number of NO contacts	a접점 수
 Number of changeover contacts	c접점 수
+Number of columns of the plot frame	플롯 프레임의 열 수
 Number of cores	심선 수
 Number of devices	장치 수
 Number of functions	기능 수
@@ -1257,6 +1273,7 @@ Number of pages	페이지 수
 Number of parts	부품 수
 Number of phases	상수
 Number of poles	극수
+Number of rows of the plot frame	플롯 프레임의 행 수
 Number of sheets	시트 수
 Number of switch positions	스위치 위치 수
 Number of symbols	심볼 수
@@ -1310,6 +1327,8 @@ Output signal	출력 신호
 Output voltage	출력 전압
 Outputs to	출력 대상
 Outside	외부
+Over the project	프로젝트 전체
+Over the structure: {}	구조별: {}
 Overcast sky	흐린 하늘
 Overload aux contact NC	과부하 보조 접점 b접점
 Overload auxiliary contact	과부하 보조 접점
@@ -1338,6 +1357,7 @@ PDM	PDM
 PDM documents and metadata (JSON)	PDM 문서 및 메타데이터(JSON)
 PE	PE
 PE terminal	PE 단자
+PE terminal, square (CH)	사각 PE 단자(CH)
 PFHd	PFHd
 PFHd (1/h)	PFHd(1/h)
 PLC analog input	PLC 아날로그 입력
@@ -1372,6 +1392,7 @@ Page designation	페이지 식별자
 Page designation (=A1+CAB1&EFS)	페이지 식별자(=A1+CAB1&EFS)
 Page name	페이지 이름
 Page number	페이지 번호
+Page numbers used more than once	두 번 이상 사용된 페이지 번호
 Page order	페이지 순서
 Page property of the property database (by key)	속성 데이터베이스의 페이지 속성(키 기준)
 Page structure (=A1+CAB1)	페이지 구조(=A1+CAB1)
@@ -1398,6 +1419,8 @@ Panel layout in 3D (SolidCraft)	3D 패널 레이아웃(SolidCraft)
 Panel layout in 3D (glTF)	3D 패널 레이아웃(glTF)
 Panel layout settings	패널 레이아웃 설정
 Panel legend	패널 범례
+Paper format of the plot frame	플롯 프레임의 용지 형식
+Paper format, orientation and size of the plot frame	플롯 프레임의 용지 형식, 방향 및 크기
 Paper size	용지 크기
 Parallel to the roof on roof hooks	지붕 후크 위에 지붕과 평행
 Parking garage	주차장
@@ -1447,6 +1470,7 @@ Plant structure after IEC 81346 (functions and locations), page sections, single
 Plastic	플라스틱
 Plastic enclosure	플라스틱 외함
 Plate {}	판 {}
+Plot frame of the page	페이지의 플롯 프레임
 Plot frame {} comes from standard {}, further down the list than {}	플롯 프레임 {}은(는) 표준 {}에서 왔으며, 목록에서 {}보다 아래에 있습니다
 Plug connectors with their parts: a sensor on M12 and a valve on M8, a fan and its thermostat on GX16 and GX12 aviation connectors, a buzzer on a D-sub 9 and an operator panel on a ribbon cable between two IDC sockets; the plugs window shows the pin-out of each plug on its mating faces with the wire and core colours.	부품이 지정된 커넥터: M12의 센서와 M8의 밸브, GX16 및 GX12 항공 커넥터의 팬과 온도 스위치, D-sub 9의 부저, 두 IDC 소켓 사이 리본 케이블의 조작 패널; 플러그 창은 각 플러그의 핀 배치를 결합면에 전선과 심선 색상으로 표시합니다.
 Plug data of {} without pins	핀이 없는 {}의 플러그 데이터
@@ -1661,6 +1685,10 @@ Report form	보고서 양식
 Report kind	보고서 종류
 Report pages	보고서 페이지
 Report {} is not available: the plugin that provides it is not loaded	보고서 {}을(를) 사용할 수 없습니다: 이를 제공하는 플러그인이 로드되지 않았습니다
+Residual current circuit breaker 1-pole + N (RCBO)	과전류 보호 누전 차단기 1극 + N (RCBO)
+Residual current circuit breaker 2-pole (RCBO)	과전류 보호 누전 차단기 2극 (RCBO)
+Residual current circuit breaker 3-pole + N (RCBO)	과전류 보호 누전 차단기 3극 + N (RCBO)
+Residual current circuit breaker 4-pole (RCBO)	과전류 보호 누전 차단기 4극 (RCBO)
 Residual current device	누전 차단기
 Residual current device 1-pole	누전 차단기 1극
 Residual current device 2-pole	누전 차단기 2극
@@ -1895,6 +1923,7 @@ Star	스타
 Star contactor	스타 접촉기
 Star time	스타 시간
 Start / stop circuit with a relay: coil and contacts form one device with cross references and contact image, terminal strip, wire numbers, terminal diagram and connection list.	릴레이를 이용한 시작 / 정지 회로: 코일과 접점이 상호 참조 및 접점 이미지와 함께 하나의 장치를 구성; 단자대, 전선 번호, 단자도 및 연결 목록.
+Start again on every page	페이지마다 다시 시작
 Start date	시작일
 Starting current ratio	기동 전류비
 Starting torque	기동 토크
@@ -1965,10 +1994,16 @@ Switch, 1-pole (installation)	스위치, 단극(옥내 배선)
 Switch-disconnector (single-line)	부하 개폐기(단선)
 Switch-disconnector 1-pole	부하 개폐기 1극
 Switch-disconnector 1-pole, automatic tripping	부하 개폐기 1극, 자동 트립
+Switch-disconnector 1-pole, rotary operated	부하 개폐기 1극, 회전 조작
 Switch-disconnector 2-pole	부하 개폐기 2극
 Switch-disconnector 2-pole, automatic tripping	부하 개폐기 2극, 자동 트립
+Switch-disconnector 2-pole, rotary operated	부하 개폐기 2극, 회전 조작
 Switch-disconnector 3-pole	부하 개폐기 3극
 Switch-disconnector 3-pole, automatic tripping	부하 개폐기 3극, 자동 트립
+Switch-disconnector 3-pole, rotary operated	부하 개폐기 3극, 회전 조작
+Switch-disconnector 4-pole	부하 개폐기 4극
+Switch-disconnector 4-pole, automatic tripping	부하 개폐기 4극, 자동 트립
+Switch-disconnector 4-pole, rotary operated	부하 개폐기 4극, 회전 조작
 Switches / Sensors	스위치 / 센서
 Switches, pushbuttons	스위치, 푸시버튼
 Switching frequency	개폐 빈도
@@ -1983,7 +2018,6 @@ Tanks	탱크
 Tap	탭
 Tapped hole	탭 구멍
 Tapping	탭핑
-Target	대상
 Task area {}	작업 영역 {}
 Task areas	작업 영역
 Task areas that do not reach their values: {}	값에 도달하지 못한 작업 영역: {}
@@ -2010,6 +2044,7 @@ Terminal parts	단말 부품
 Terminal strip data of {} without terminals	단자가 없는 {}의 단자대 데이터
 Terminal strip overview	단자대 개요
 Terminal strips and PLC addresses	단자대 및 PLC 주소
+Terminal, square (CH)	사각 단자(CH)
 Termination (from)	마감(시작)
 Termination (to)	마감(끝)
 Text file	텍스트 파일
@@ -2100,6 +2135,7 @@ The project does not open: {}	프로젝트를 열 수 없습니다: {}
 The project folder holds a backup of {}: {}	프로젝트 폴더에 {}의 백업이 있습니다: {}
 The project folder is too large for the daily backup (more than {} MB)	프로젝트 폴더가 너무 커서 일일 백업을 만들 수 없습니다({} MB 초과)
 The project has no panel layout	프로젝트에 패널 레이아웃이 없습니다
+The project has no report blocks	프로젝트에 보고서 블록이 없습니다
 The project is in file format {}, written by a newer version of OpenECraft; this version ({}) opens file formats up to {}. Update OpenECraft to open it.	이 프로젝트는 파일 형식 {}이며 더 새로운 버전의 OpenECraft로 작성되었습니다. 이 버전({})은 파일 형식 {}까지 열 수 있습니다. 열려면 OpenECraft를 업데이트하세요.
 The project is in the older file format {}: upgrade it first	프로젝트가 이전 파일 형식 {}입니다: 먼저 업그레이드하세요
 The project name must not contain these characters: {}	프로젝트 이름에는 다음 문자를 사용할 수 없습니다: {}
@@ -2183,7 +2219,6 @@ Tonne	톤
 Total length (m)	총 길이(m)
 Total length (mm)	총 길이(mm)
 Total price	총 가격
-Total weight	총 중량
 Touch sensor, 2-wire	터치 센서, 2선식
 Touch sensor, 3-wire	터치 센서, 3선식
 Trade	분야
@@ -2343,6 +2378,7 @@ Wire list (panel routing)	전선 목록(패널 배선 경로)
 Wire marker	전선 마커
 Wire no.	전선 번호
 Wire number {} is used for {} different potentials	전선 번호 {}이(가) 서로 다른 전위 {}개에 사용됨
+Wire refers to unknown connection class {}	연결이 알 수 없는 연결 클래스 {}을(를) 참조합니다
 Wire {} – {} changed after it was wired	전선 {} – {}이(가) 배선 후 변경되었습니다
 Wires at connection points	연결 지점의 전선
 Wires, cable symbols, connection definitions and cable definitions bound to the cable of their tag	전선, 케이블 심볼, 연결 정의, 케이블 정의를 태그의 케이블에 연결했습니다
@@ -2373,6 +2409,7 @@ added	추가됨
 and {} more parts	외 부품 {}개
 and {} more task areas	외 작업 영역 {}개
 auto: {} (cable {})	자동: {}(케이블 {})
+auto: {} (connection class {})	자동: {} (연결 클래스 {})
 auto: {} (potential {})	자동: {}(전위 {})
 auto: {} (project default)	자동: {}(프로젝트 기본값)
 back-up {}	백업 {}
@@ -2482,6 +2519,7 @@ yellow	노랑
 {} (set on another wire of this connection)	{}(이 연결의 다른 전선에 설정됨)
 {} ({}) is not connected to the equipotential bonding	{}({})이(가) 등전위 본딩에 연결되어 있지 않습니다
 {} and {} are not selective	{}와(과) {}이(가) 선택 차단되지 않습니다
+{} and {} join more than one connection	{}와 {}은(는) 둘 이상의 연결에 해당합니다
 {} cannot be changed	{}은(는) 변경할 수 없습니다
 {} cannot be removed	{}을(를) 제거할 수 없습니다
 {} cannot be renamed	{}의 이름을 바꿀 수 없습니다
@@ -2532,6 +2570,7 @@ yellow	노랑
 {} is not a busbar machine	{}은(는) 부스바 가공기가 아닙니다
 {} is not a column of the report	{}은(는) 보고서의 열이 아닙니다
 {} is not a column of the scheme	{}은(는) 스키마의 열이 아닙니다
+{} is not a connection point, e.g. -K1:13	{}은(는) 연결점이 아닙니다. 예: -K1:13
 {} is not a name	{}은(는) 이름이 아닙니다
 {} is not a number	{}은(는) 숫자가 아닙니다
 {} is not a property of {}	{}은(는) {}의 속성이 아닙니다

@@ -207,6 +207,7 @@ By cross-section (thickest first)	Poikkipinta-alan mukaan (paksuin ensin)
 By device	Laitteen mukaan
 By position (top left first)	Paikan mukaan (vasen ylä ensin)
 By wire number	Johtonumeron mukaan
+CH (Switzerland)	CH (Sveitsi)
 CPU	CPU
 Cable bridge	Kaapelisilta
 Cable connection diagram	Kaapelin liitäntäkaavio
@@ -294,6 +295,7 @@ Circuit breaker 3-pole QF (GB)	Johdonsuojakatkaisija, 3-napainen QF (GB)
 Circuit breaker 3-pole QF (GOST)	Johdonsuojakatkaisija, 3-napainen QF (GOST)
 Circuit breaker 3-pole, thermal-magnetic	Johdonsuojakatkaisija, 3-napainen, termis-magneettinen
 Circuit breaker 4-pole	Katkaisija 4-napainen
+Circuit breaker 4-pole, thermal-magnetic	Johdonsuojakatkaisija, 4-napainen, termis-magneettinen
 Circuit breakers, fuses, disconnectors and overload relays	Johdonsuojakatkaisijat, sulakkeet, erottimet ja ylikuormitusreleet
 Circuit diagrams	Piirikaaviot
 Circuits, protective devices, switches and terminals labelled	Virtapiirit, suojalaitteet, kytkimet ja liittimet merkitty
@@ -414,6 +416,7 @@ Cover sheet, single-line overview, schematic pages, bill of materials, enclosure
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	Kansilehti, sisällysluettelo, piirikaaviosivut toiminnolla ja sijainnilla, laiteluettelo, osaluettelo, riviliitin- ja kaapelikaaviot
 Create projects	Luo projekteja
 Creation date	Luontipäivä
+Cross reference display	Ristiviittausten näyttö
 Cross-section of the motor circuit	Moottoripiirin poikkipinta-ala
 Cross-section {} carries {} A, less than the {} A of {}	Poikkipinta-ala {0} kestää {1} A, vähemmän kuin kohteen {3} {2} A
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	Sivun {} risteys ei sovi johtimiinsa: se tarvitsee johtimen kaikkiin neljään suuntaan eikä liitäntäpistettä siinä
@@ -514,6 +517,7 @@ Digital output module	Digitaalilähtömoduuli
 Dimmer (installation)	Himmennin (asennus)
 Diodes and LEDs	Diodit ja LEDit
 Directional valve	Suuntaventtiili
+Directions of interruption points	Katkospisteiden suunnat
 Disconnect switch 3-pole (NFPA)	Erotinkytkin 3-napainen (NFPA)
 Disconnect terminal	Erotusriviliitin
 Disconnection (s)	Poiskytkentä (s)
@@ -526,6 +530,8 @@ Disconnector 3-pole DS (JIS)	Erotin, 3-napainen DS (JIS)
 Disconnector 3-pole QS (GB)	Erotin, 3-napainen QS (GB)
 Disconnector 3-pole QS (GOST)	Erotin, 3-napainen QS (GOST)
 Disconnector 3-pole, lockable	Erotin, 3-napainen, lukittava
+Disconnector 4-pole	Erotin, 4-napainen
+Disconnector 4-pole, lockable	Erotin, 4-napainen, lukittava
 Displacement	Kierrostilavuus
 Distance at which the pointer snaps to a key point	Etäisyys, jolta osoitin tarttuu avainpisteeseen
 Distribution board	Jakokeskus
@@ -692,6 +698,7 @@ Filter fan with outlet filter	Suodatintuuletin poistosuodattimella
 Filter rating	Suodatustarkkuus
 Fire barriers and protection against thermal effects	Palokatkot ja suojaus lämpövaikutuksilta
 Firmware version	Laiteohjelmistoversio
+First column of the page (continues over the project or the structure)	Sivun ensimmäinen sarake (jatkuu projektissa tai rakenteessa)
 First end only	Vain ensimmäinen pää
 First floor	2. kerros
 Fitting	Putkiliitin
@@ -950,7 +957,11 @@ Internal	Sisäinen
 Internal target	Sisäinen kohde
 International foot	Kansainvälinen jalka
 Interruption direction	Katkoksen suunta
+Interruption point '{}' comes from page {}, where no point of its name goes out	Katkospiste '{}' tulee sivulta {}, josta ei lähde yhtään sen nimistä pistettä
+Interruption point '{}' goes on at page {}, where no point of its name comes in	Katkospiste '{}' jatkuu sivulla {}, jolle ei tule yhtään sen nimistä pistettä
 Interruption point '{}' has no counterpart	Katkospisteellä '{}' ei ole vastinetta
+Interruption point '{}' is set to incoming, but no earlier page has a point of its name	Katkospiste '{}' on asetettu tulevaksi, mutta millään aiemmalla sivulla ei ole sen nimistä pistettä
+Interruption point '{}' is set to outgoing, but no later page has a point of its name	Katkospiste '{}' on asetettu lähteväksi, mutta millään myöhemmällä sivulla ei ole sen nimistä pistettä
 Invalid bend {}	Virheellinen taivutus {}
 Invalid configuration: {}	Virheellinen konfiguraatio: {}
 Invalid feedback: {}	Virheellinen palaute: {}
@@ -997,6 +1008,7 @@ LED	LED
 Labeling scheme (default: the scheme selected in the project)	Merkintäskeema (oletus: projektissa valittu skeema)
 Lamp voltage	Lampun jännite
 Languages and dictionary	Kielet ja sanakirja
+Last column of the page	Sivun viimeinen sarake
 Last edited by	Viimeksi muokannut
 Last inspection	Viimeisin tarkastus
 Last revision	Viimeisin revisio
@@ -1077,6 +1089,7 @@ Main switch	Pääkytkin
 Main switch 1-pole	Pääkytkin, 1-napainen
 Main switch 2-pole	Pääkytkin, 2-napainen
 Main switch 3-pole	Pääkytkin 3-napainen
+Main switch 4-pole	Pääkytkin, 4-napainen
 Main switchboard	Pääjakokeskus
 Mains	Verkko
 Mains and delta contactor	Verkko- ja kolmiokontaktori
@@ -1196,6 +1209,7 @@ Mounting site	Kiinnityspaikka
 Mounting type	Kiinnitystapa
 Multi-line text	Monirivinen teksti
 N terminal	N-riviliitin
+N terminal, square (CH)	N-riviliitin, neliö (CH)
 NC contact (NFPA)	Avautuva kosketin (NFPA)
 NC contact K (GOST)	Avautuva kosketin K (GOST)
 NC contact KA (GB)	Avautuva kosketin KA (GB)
@@ -1239,6 +1253,7 @@ New own item of the visual inspection	Uusi oma silmämääräisen tarkastuksen k
 Nibbling	Nakerrus
 No blind is \"{}\": {}	Ei ole kaihdinta \"{}\": {}
 No client number is left for this working copy	Tälle työkopiolle ei ole jäljellä asiakasnumeroa
+No connection between {} and {}	Ei liitäntää välillä {} ja {}
 No connection {}	Ei yhteyttä {}
 No core {} on cable {}	Kaapelissa {1} ei ole johdinta {0}
 No devices to add to the single-line diagram	Ei laitteita lisättäväksi yksinapaiseen kaavioon
@@ -1258,6 +1273,7 @@ No page or page item with id {}	Sivua tai sivun kohdetta tunnuksella {} ei ole
 No pin {} on plug {}	Pistoliittimessä {1} ei ole nastaa {0}
 No plugs	Ei liittimiä
 No reference drawing {} on the page	Sivulla ei ole viitepiirustusta {}
+No report block at or below {}	Ei raporttilohkoa tasolla {} tai sen alapuolella
 No room has luminaires or asks for light	Yhdelläkään tilalla ei ole valaisimia eikä se vaadi valoa
 No routed wire, cable or tube {}	Ei reititettyä johtoa, kaapelia tai putkea {}
 No segment template named {}	Segmenttimallia nimeltä {} ei ole
@@ -1282,7 +1298,6 @@ Not a PDF file	Ei PDF-tiedosto
 Not a SolidCraft design (.sc)	Ei SolidCraft-mallia (.sc)
 Not a change request file: the column \"Number\" is missing	Ei muutospyyntötiedosto: sarake \"Number\" puuttuu
 Not a change request file: {}	Ei muutospyyntötiedosto: {}
-Not a check scheme: {}	Ei tarkistusskeema: {}
 Not a number: {}	Ei luku: {}
 Not a packed project	Ei pakattu projekti
 Not a project database: {}	Ei projektitietokanta: {}
@@ -1305,6 +1320,7 @@ Nothing required	Ei vaadittu
 Number of NC contacts	Avautuvien koskettimien määrä
 Number of NO contacts	Sulkeutuvien koskettimien määrä
 Number of changeover contacts	Vaihtokoskettimien määrä
+Number of columns of the plot frame	Piirustuskehyksen sarakkeiden määrä
 Number of cores	Johdinten määrä
 Number of devices	Laitteiden määrä
 Number of functions	Toimintojen määrä
@@ -1313,6 +1329,7 @@ Number of pages	Sivujen määrä
 Number of parts	Osien määrä
 Number of phases	Vaiheiden määrä
 Number of poles	Napaluku
+Number of rows of the plot frame	Piirustuskehyksen rivien määrä
 Number of sheets	Arkkien määrä
 Number of switch positions	Kytkinasentojen määrä
 Number of symbols	Symbolien määrä
@@ -1368,6 +1385,8 @@ Outputs to	Lähdöt kohteeseen
 Outside	Ulkopuolella
 Outside of wall {}	Seinän {} ulkopuoli
 Outside wall	Ulkoseinä
+Over the project	Koko projektissa
+Over the structure: {}	Rakenteen mukaan: {}
 Overcast sky	Pilvinen taivas
 Overload aux contact NC	Ylikuormituksen apukosketin avautuva
 Overload auxiliary contact	Ylikuormareleen apukosketin
@@ -1396,6 +1415,7 @@ PDM	PDM
 PDM documents and metadata (JSON)	PDM-asiakirjat ja metatiedot (JSON)
 PE	PE
 PE terminal	PE-riviliitin
+PE terminal, square (CH)	PE-riviliitin, neliö (CH)
 PFHd	PFHd
 PFHd (1/h)	PFHd (1/h)
 PLC analog input	PLC-analogiatulo
@@ -1430,6 +1450,7 @@ Page designation	Sivun tunnus
 Page designation (=A1+CAB1&EFS)	Sivun tunnus (=A1+CAB1&EFS)
 Page name	Sivun nimi
 Page number	Sivunumero
+Page numbers used more than once	Useammin kuin kerran käytetyt sivunumerot
 Page order	Sivujärjestys
 Page property of the property database (by key)	Ominaisuustietokannan sivuominaisuus (avaimen perusteella)
 Page structure (=A1+CAB1)	Sivun rakenne (=A1+CAB1)
@@ -1457,6 +1478,8 @@ Panel layout in 3D (glTF)	Kaappiasennus 3D-muodossa (glTF)
 Panel layout in 3D for FreeCAD (macro)	Kaappiasennus 3D-muodossa FreeCADille (makro)
 Panel layout settings	Kaappiasennuksen asetukset
 Panel legend	Kaapin selite
+Paper format of the plot frame	Piirustuskehyksen paperikoko
+Paper format, orientation and size of the plot frame	Piirustuskehyksen paperikoko, suunta ja mitat
 Paper size	Paperikoko
 Parallel to the roof on roof hooks	Katon suuntaisesti kattokoukuilla
 Parking garage	Pysäköintihalli
@@ -1507,6 +1530,7 @@ Plant structure after IEC 81346 (functions and locations), page sections, single
 Plastic	Muovi
 Plastic enclosure	Muovikotelo
 Plate {}	Levy {}
+Plot frame of the page	Sivun piirustuskehys
 Plot frame {} comes from standard {}, further down the list than {}	Piirustuskehys {} tulee standardista {}, listassa alempana kuin {}
 Plug connectors with their parts: a sensor on M12 and a valve on M8, a fan and its thermostat on GX16 and GX12 aviation connectors, a buzzer on a D-sub 9 and an operator panel on a ribbon cable between two IDC sockets; the plugs window shows the pin-out of each plug on its mating faces with the wire and core colours.	Liittimet osineen: anturi M12-liittimessä ja venttiili M8-liittimessä, tuuletin ja sen termostaatti GX16- ja GX12-liittimissä, summeri D-sub 9 -liittimessä ja ohjauspaneeli lattakaapelissa kahden IDC-liittimen välissä; liitinikkuna näyttää kunkin liittimen nastajärjestyksen liitinpinnoilla johtimien väreineen.
 Plug data of {} without pins	Pistoliittimen {} tiedot ilman nastoja
@@ -1723,6 +1747,10 @@ Report form	Raporttilomake
 Report kind	Raportin laji
 Report pages	Raporttisivut
 Report {} is not available: the plugin that provides it is not loaded	Raportti {} ei ole käytettävissä: sen tarjoavaa laajennusta ei ole ladattu
+Residual current circuit breaker 1-pole + N (RCBO)	Vikavirtasuojakatkaisija, 1-napainen + N (RCBO)
+Residual current circuit breaker 2-pole (RCBO)	Vikavirtasuojakatkaisija, 2-napainen (RCBO)
+Residual current circuit breaker 3-pole + N (RCBO)	Vikavirtasuojakatkaisija, 3-napainen + N (RCBO)
+Residual current circuit breaker 4-pole (RCBO)	Vikavirtasuojakatkaisija, 4-napainen (RCBO)
 Residual current device	Vikavirtasuojakytkin
 Residual current device 1-pole	Vikavirtasuoja, 1-napainen
 Residual current device 2-pole	Vikavirtasuoja, 2-napainen
@@ -1961,6 +1989,7 @@ Star	Tähti
 Star contactor	Tähtikontaktori
 Star time	Tähtikytkennän aika
 Start / stop circuit with a relay: coil and contacts form one device with cross references and contact image, terminal strip, wire numbers, terminal diagram and connection list.	Käynnistys- / pysäytyspiiri releellä: kela ja koskettimet muodostavat yhden laitteen ristiviittauksineen ja kosketinkuvineen, riviliitin, johdinnumerot, riviliitinkaavio ja kytkentäluettelo.
+Start again on every page	Aloita alusta jokaisella sivulla
 Start date	Aloituspäivä
 Starting current ratio	Käynnistysvirtasuhde
 Starting torque	Käynnistysmomentti
@@ -2032,10 +2061,16 @@ Switch, 1-pole (installation)	Kytkin, 1-napainen (asennus)
 Switch-disconnector (single-line)	Kuormanerotin (yksinapainen)
 Switch-disconnector 1-pole	Kuormanerotin, 1-napainen
 Switch-disconnector 1-pole, automatic tripping	Kuormanerotin, 1-napainen, automaattinen laukaisu
+Switch-disconnector 1-pole, rotary operated	Kuormanerotin, 1-napainen, kiertokäyttöinen
 Switch-disconnector 2-pole	Kuormanerotin, 2-napainen
 Switch-disconnector 2-pole, automatic tripping	Kuormanerotin, 2-napainen, automaattinen laukaisu
+Switch-disconnector 2-pole, rotary operated	Kuormanerotin, 2-napainen, kiertokäyttöinen
 Switch-disconnector 3-pole	Kuormanerotin, 3-napainen
 Switch-disconnector 3-pole, automatic tripping	Kuormanerotin, 3-napainen, automaattinen laukaisu
+Switch-disconnector 3-pole, rotary operated	Kuormanerotin, 3-napainen, kiertokäyttöinen
+Switch-disconnector 4-pole	Kuormanerotin, 4-napainen
+Switch-disconnector 4-pole, automatic tripping	Kuormanerotin, 4-napainen, automaattinen laukaisu
+Switch-disconnector 4-pole, rotary operated	Kuormanerotin, 4-napainen, kiertokäyttöinen
 Switches / Sensors	Kytkimet / anturit
 Switches, pushbuttons	Kytkimet, painikkeet
 Switching frequency	Kytkentätaajuus
@@ -2050,7 +2085,6 @@ Tanks	Säiliöt
 Tap	Kierretappi
 Tapped hole	Kierrereikä
 Tapping	Kierteitys
-Target	Kohde
 Task area {}	Tehtäväalue {}
 Task areas	Tehtäväalueet
 Task areas that do not reach their values: {}	Tehtäväalueet, jotka eivät saavuta arvojaan: {}
@@ -2077,6 +2111,7 @@ Terminal parts	Päätteiden nimikkeet
 Terminal strip data of {} without terminals	Riviliitinriman {} tiedot ilman riviliittimiä
 Terminal strip overview	Riviliitinrimojen yleiskatsaus
 Terminal strips and PLC addresses	Riviliitinrimat ja PLC-osoitteet
+Terminal, square (CH)	Riviliitin, neliö (CH)
 Termination (from)	Pääte (mistä)
 Termination (to)	Pääte (mihin)
 Text file	Tekstitiedosto
@@ -2182,6 +2217,7 @@ The project file {} is missing	Projektitiedosto {} puuttuu
 The project folder holds a backup of {}: {}	Projektikansiossa on varmuuskopio päivältä {}: {}
 The project folder is too large for the daily backup (more than {} MB)	Projektikansio on liian suuri päivittäiseen varmuuskopioon (yli {} Mt)
 The project has no panel layout	Projektissa ei ole kaappiasennusta
+The project has no report blocks	Projektissa ei ole raporttilohkoja
 The project is in file format {}, written by a newer version of OpenECraft; this version ({}) opens file formats up to {}. Update OpenECraft to open it.	Projekti on tiedostomuodossa {}, jonka on kirjoittanut OpenECraftin uudempi versio; tämä versio ({}) avaa tiedostomuodot {} asti. Päivitä OpenECraft avataksesi sen.
 The project is in the older file format {}: upgrade it first	Projekti on vanhemmassa tiedostomuodossa {}: päivitä se ensin
 The project name must not contain these characters: {}	Projektin nimessä ei saa olla näitä merkkejä: {}
@@ -2268,7 +2304,6 @@ Tonne	Tonni
 Total length (m)	Kokonaispituus (m)
 Total length (mm)	Kokonaispituus (mm)
 Total price	Kokonaishinta
-Total weight	Kokonaispaino
 Touch sensor, 2-wire	Kosketusanturi, 2-johtiminen
 Touch sensor, 3-wire	Kosketusanturi, 3-johtiminen
 Trade	Ala
@@ -2428,6 +2463,7 @@ Wire list (panel routing)	Johtoluettelo (kaapin reititys)
 Wire marker	Johtomerkki
 Wire no.	Johtonro
 Wire number {} is used for {} different potentials	Johtonumeroa {} käytetään {} eri potentiaalille
+Wire refers to unknown connection class {}	Johdin viittaa tuntemattomaan yhteysluokkaan {}
 Wire {} – {} changed after it was wired	Johtoa {} – {} on muutettu johdotuksen jälkeen
 Wires at connection points	Johdot liitäntäpisteissä
 Wires, cable symbols, connection definitions and cable definitions bound to the cable of their tag	Johdot, kaapelisymbolit, yhteysmäärittelyt ja kaapelimäärittelyt sidottu tunnuksensa kaapeliin
@@ -2458,6 +2494,7 @@ added	lisätty
 and {} more parts	ja {} osaa lisää
 and {} more task areas	ja {} tehtäväaluetta lisää
 auto: {} (cable {})	auto: {} (kaapeli {})
+auto: {} (connection class {})	auto: {} (yhteysluokka {})
 auto: {} (potential {})	auto: {} (potentiaali {})
 auto: {} (project default)	auto: {} (projektin oletus)
 back-up {}	varasuoja {}
@@ -2568,6 +2605,7 @@ yellow	keltainen
 {} (set on another wire of this connection)	{} (asetettu tämän yhteyden toiseen johtoon)
 {} ({}) is not connected to the equipotential bonding	{} ({}) ei ole liitetty potentiaalintasaukseen
 {} and {} are not selective	{} ja {} eivät ole selektiivisiä
+{} and {} join more than one connection	{} ja {} yhdistävät useamman kuin yhden liitännän
 {} busbar systems have no short-circuit withstand data	{} kiskojärjestelmällä ei ole oikosulkukestoisuuden tietoja
 {} cannot be changed	Kohdetta {} ei voi muuttaa
 {} cannot be removed	Kohdetta {} ei voi poistaa
@@ -2621,6 +2659,7 @@ yellow	keltainen
 {} is not a busbar machine	{} ei ole kiskontyöstökone
 {} is not a column of the report	{} ei ole raportin sarake
 {} is not a column of the scheme	{} ei ole skeeman sarake
+{} is not a connection point, e.g. -K1:13	{} ei ole liitäntäpiste, esim. -K1:13
 {} is not a name	{} ei ole nimi
 {} is not a number	{} ei ole luku
 {} is not a property of {}	{} ei ole kohteen {} ominaisuus

@@ -271,7 +271,7 @@ fn answer(result: ehttp::Result<ehttp::Response>) -> Result<ehttp::Response, Str
     match result {
         Err(e) => Err(tr_fmt!("connection failed: {}", crate::reason(&e))),
         Ok(resp) if resp.ok => Ok(resp),
-        Ok(resp) => Err(error_text(resp.status, &resp.status_text, &resp.bytes)),
+        Ok(resp) => Err(openecraft_core::error_kind::coded(crate::endpoint::answer_kind(&resp), error_text(resp.status, &resp.status_text, &resp.bytes))),
     }
 }
 

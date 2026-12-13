@@ -574,6 +574,8 @@ pub(super) const ROWS: &[Row] = &[
     r("project.reopen_last_project", tr_const!("Reopen the last project at start"), Project, General, Bool, "").setting(),
     r("project.reopen_last_page", tr_const!("Show the page that was open last in the reopened project"), Project, General, Bool, "").setting(),
     r("function.interruption_direction", tr_const!("Interruption direction"), Function, General, Choice, "").of(&["Incoming", "Outgoing"]),
+    r("function.xref_display", tr_const!("Cross reference display"), Function, General, Choice, "").of(&["Automatic", "Never", "Always"]),
+    r("device.xref_display", tr_const!("Cross reference display"), Device, General, Choice, "").of(&["Automatic", "Never", "Always"]),
     r("project.identity", tr_const!("Name written as creator and editor"), Project, General, Text, "").setting(),
     r("project.undo_steps", tr_const!("Number of undo steps"), Project, General, Integer, "").setting(),
     r("project.recent_projects", tr_const!("Entries in the list of recent projects"), Project, General, Integer, "").setting(),

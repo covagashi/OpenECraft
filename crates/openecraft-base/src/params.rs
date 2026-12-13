@@ -32,6 +32,8 @@ pub enum Kind {
     Points,
     /// JSON object.
     Object,
+    /// JSON array.
+    List,
 }
 
 impl Kind {
@@ -44,6 +46,7 @@ impl Kind {
             Kind::Ids => "<id,id,…>",
             Kind::Points => "<x,y x,y …>",
             Kind::Object => "<json>",
+            Kind::List => "<[json,…]>",
         }
     }
 
@@ -58,6 +61,7 @@ impl Kind {
             Kind::Ids => v.as_array().is_some_and(|a| a.iter().all(|id| integer(id).is_some_and(|i| i >= 0))),
             Kind::Points => v.as_array().is_some_and(|a| a.iter().all(point)),
             Kind::Object => v.is_object(),
+            Kind::List => v.is_array(),
         }
     }
 
@@ -119,12 +123,12 @@ pub const fn optional(name: &'static str, kind: Kind, help: &'static str) -> Par
     Param { name: Cow::Borrowed(name), kind, required: false, help: Cow::Borrowed(help) }
 }
 
-/// Checks JSON arguments against the parameters: no unknown ones, all required ones,
+/// Checks JSON arguments against the parameters: no unknown ones (`not_found`), all required ones,
 /// each of the declared type.
 pub fn check(params: &[Param], values: &Map<String, Value>) -> Result<(), String> {
     for name in values.keys() {
         if !params.iter().any(|p| p.name == name.as_str()) {
-            return Err(tr_fmt!("Unknown parameter: {}", name));
+            return Err(crate::error_kind::coded(crate::error_kind::ErrorKind::NotFound, tr_fmt!("Unknown parameter: {}", name)));
         }
     }
     for p in params {
@@ -153,6 +157,7 @@ pub fn schema(params: &[Param]) -> Value {
                 "items": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 }
             }),
             Kind::Object => json!({ "type": "object" }),
+            Kind::List => json!({ "type": "array", "items": {} }),
         };
         s["description"] = p.help.as_ref().into();
         props.insert(p.name.to_string(), s);
@@ -172,7 +177,7 @@ pub fn from_cli(params: &[Param], json: Option<&str>, pairs: &[(String, Option<S
         None => Map::new(),
     };
     for (name, raw) in pairs {
-        let p = params.iter().find(|p| p.name == name.as_str()).ok_or_else(|| tr_fmt!("Unknown parameter: {}", name))?;
+        let p = params.iter().find(|p| p.name == name.as_str()).ok_or_else(|| crate::error_kind::coded(crate::error_kind::ErrorKind::NotFound, tr_fmt!("Unknown parameter: {}", name)))?;
         let value = match (p.kind, raw) {
             (Kind::Bool, None) => Value::Bool(true),
             (_, None) => return Err(tr_fmt!("Missing value for --{}", name)),

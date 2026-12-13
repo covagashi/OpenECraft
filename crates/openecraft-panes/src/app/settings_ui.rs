@@ -34,6 +34,7 @@ pub const SCALES: [f32; 7] = [0.75, 0.9, 1.0, 1.1, 1.25, 1.5, 2.0];
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Node {
     WireNumbering,
+    DeviceTags,
     CrossReferences,
     Wires,
     Checks,
@@ -53,7 +54,7 @@ pub enum Node {
 }
 
 impl Node {
-    pub const PROJECT: [Node; 7] = [Node::WireNumbering, Node::CrossReferences, Node::Wires, Node::Checks, Node::Marking, Node::Scheme, Node::ProjectTools];
+    pub const PROJECT: [Node; 8] = [Node::WireNumbering, Node::DeviceTags, Node::CrossReferences, Node::Wires, Node::Checks, Node::Marking, Node::Scheme, Node::ProjectTools];
     pub const USER: [Node; 10] = [Node::General, Node::Environment, Node::Paths, Node::Appearance, Node::Startup, Node::Shortcuts, Node::Ribbon, Node::Servers, Node::Assistant, Node::Updates];
 
     /// The node shown: the settings of the project wait for one (greyed out while none
@@ -65,6 +66,7 @@ impl Node {
     pub fn title(self) -> &'static str {
         match self {
             Node::WireNumbering => tr("Wire numbering"),
+            Node::DeviceTags => tr("Device tags"),
             Node::CrossReferences => tr("Cross references"),
             Node::Wires => tr("Wire crossings"),
             Node::Checks => tr("Check settings"),

@@ -9,6 +9,7 @@
 3D model	3D-modell
 3D routing	3D nyomvonalvezetés
 3D view	3D nézet
+A connection class needs a name	Az összeköttetési osztálynak név kell
 A luminaire is calculated from its luminous flux alone: give its part a light distribution	A lámpatest csak a fényáramából számítódik: adjon fényeloszlást az alkatrészének
 A motion named {} already exists	Már létezik {} nevű mozgás
 A routing path needs {} points at least	A fektetési úthoz legalább {} pont szükséges
@@ -117,6 +118,8 @@ Configurator	Konfigurátor
 Connect	Csatlakozás
 Connected to	Csatlakoztatva ehhez
 Connecting…	Csatlakozás…
+Connection class	Összeköttetési osztály
+Connection class {} already exists	A(z) {} összeköttetési osztály már létezik
 Connection point	Csatlakozási pont
 Connection points	Csatlakozási pontok
 Connections	Összeköttetések
@@ -403,6 +406,7 @@ NO contact	Záróérintkező
 Name	Név
 Name (default: the name of the file)	Név (alapértelmezés: a fájl neve)
 Name of the block	A blokk neve
+Name of the copy	A másolat neve
 Name of the plot, e.g. the cadastral parcel	A telek neve, pl. a helyrajzi szám
 Name of the point, e.g. a survey point	A pont neve, pl. egy geodéziai pont
 Name of the scheme	A séma neve
@@ -467,9 +471,11 @@ No title block named {}	Nincs {} nevű szövegmező
 No title block of the project named {}	A projektben nincs {} nevű szövegmező
 No user defined property {}	Nincs ilyen felhasználói tulajdonság: {}
 No wire with id {}	Nincs {} azonosítójú vezeték
+No workspace named {}	Nincs ilyen nevű munkaterület: {}
 Nominal size	Névleges méret
 None	Nincs
 Not OK	Nem OK
+Not a check scheme: {}	Nem ellenőrzési séma: {}
 Not a language code: {}	Nem nyelvkód: {}
 Not a macro file: {}	Nem makrófájl: {}
 Not a settings file: {}	Nem beállításfájl: {}
@@ -759,6 +765,7 @@ Start page	Kezdőlap
 Started	Elkezdve
 State	Állapot
 Status	Állapot
+Step {} of the batch ({}) failed, the batch was taken back: {}	A köteg {}. lépése ({}) sikertelen, a köteg vissza lett vonva: {}
 Stop	Leállítás
 String	String
 Strip	Sorkapocs
@@ -780,6 +787,7 @@ T-junction	T-elem
 Table of contents	Tartalomjegyzék
 Tables	Táblázatok
 Tag	Azonosító
+Target	Cél
 Task area	Látási feladat területe
 Technical data	Műszaki adatok
 Temperature-rise verification (IEC 61439-1)	Melegedés igazolása (IEC 61439-1)
@@ -833,6 +841,7 @@ To check	Ellenőrizendő
 Tools	Szerszámok
 Top	Fent
 Total	Összesen
+Total weight	Össztömeg
 Transformer	Transzformátor
 Tutorial	Oktatóanyag
 Type	Típus
