@@ -110,13 +110,8 @@ pub fn verify_with(prj: &Project, an: &Analysis) -> Verification {
         push(Severity::Error, tr("The next free id is already in use").into(), None, true);
     }
 
-    // Pages.
-    let mut names = BTreeMap::new();
+    // Pages (a name used more than once: the check `page_numbers`).
     for (pi, pg) in prj.pages.iter().enumerate() {
-        let full = crate::structure::page_full_name(pg);
-        if names.insert(full.clone(), pi).is_some() {
-            push(Severity::Warning, tr_fmt!("Page name {} is used more than once: cross references are ambiguous", full), Some((pi, 0)), false);
-        }
         if let Some(e) = pg.kind.enclosure() {
             if !prj.layout.enclosures.iter().any(|x| x.id == e) {
                 push(Severity::Error, tr_fmt!("Page {} shows an enclosure that no longer exists", pg.name), Some((pi, 0)), false);

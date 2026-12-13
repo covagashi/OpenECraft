@@ -44,6 +44,7 @@ impl App {
                 ui.separator();
                 egui::ScrollArea::vertical().id_salt("settings_body").auto_shrink([false, false]).show(ui, |ui| match self.settings.node {
                     Node::WireNumbering => self.wire_numbering_body(ui),
+                    Node::DeviceTags => self.device_tags_body(ui),
                     Node::CrossReferences => self.xref_body(ui),
                     Node::Wires => self.wires_body(ui),
                     Node::Checks => self.check_settings_body(ui),

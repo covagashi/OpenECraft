@@ -119,6 +119,7 @@ fn set_title(set: &str) -> String {
         "gb" => Category::Gb.title().to_string(),
         "gost" => Category::Gost.title().to_string(),
         "jis" => Category::Jis.title().to_string(),
+        "ch" => Category::Ch.title().to_string(),
         "single_line" => Category::SingleLine.title().to_string(),
         _ => openecraft_i18n::tr("Standard symbols").to_string(),
     }

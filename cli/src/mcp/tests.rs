@@ -32,7 +32,26 @@ fn lists_every_tool_with_its_schema() {
     let connect = listed.iter().find(|t| t["name"] == "connect").unwrap();
     assert!(connect["description"].as_str().unwrap().contains("connection points"));
     assert_eq!(connect["inputSchema"]["type"], "object");
+    // Every array says what it holds: providers refuse a tool list with one that does not.
+    fn arrays_have_items(v: &Value, at: &str) {
+        match v {
+            Value::Object(m) => {
+                if m.get("type") == Some(&json!("array")) {
+                    assert!(m.contains_key("items"), "{at}");
+                }
+                m.iter().for_each(|(k, v)| arrays_have_items(v, &format!("{at}.{k}")));
+            }
+            Value::Array(a) => a.iter().for_each(|v| arrays_have_items(v, at)),
+            _ => {}
+        }
+    }
+    for t in listed {
+        arrays_have_items(&t["inputSchema"], t["name"].as_str().unwrap());
+    }
+    let batch = listed.iter().find(|t| t["name"] == "batch").unwrap();
+    assert_eq!(batch["inputSchema"]["properties"]["steps"]["items"]["required"], json!(["command"]));
 }
+
 
 #[test]
 fn tool_calls_return_text_and_tool_errors() {
@@ -123,6 +142,12 @@ fn files_stay_in_the_root_folder() {
     }
     let r = call_tool(&mut s, "new_project", json!({ "template": std::env::temp_dir().join("t.oec").display().to_string() }));
     assert_eq!(r["isError"], true);
+    // The files of the commands of a batch too.
+    let outside = std::env::temp_dir().join("oec-elsewhere.dxf").display().to_string();
+    let step = json!({ "command": "set_reference_drawing", "args": { "reference": "R1", "path": outside } });
+    let r = call_tool(&mut s, "batch", json!({ "steps": [step] }));
+    assert_eq!(r["isError"], true, "{r}");
+    assert!(r["content"][0]["text"].as_str().unwrap().contains("OPENECRAFT_MCP_ROOT"), "{r}");
     let _ = std::fs::remove_dir_all(&root);
 }
 
@@ -163,7 +188,7 @@ fn every_file_parameter_is_confined() {
             if !files || NO_FILES.contains(&name) || NOT_PATHS.contains(&(tool.name(), name)) {
                 continue;
             }
-            assert!(PATH_PARAMS.contains(&name) || PATH_LIST_PARAMS.contains(&name), "{} --{name} ({}) names a file the MCP server does not confine", tool.name(), p.help);
+            assert!(PATH_PARAMS.contains(&name) || PATH_LIST_PARAMS.contains(&name) || TOOL_PATH_PARAMS.contains(&(tool.name(), name)), "{} --{name} ({}) names a file the MCP server does not confine", tool.name(), p.help);
         }
     }
 }
@@ -349,5 +374,35 @@ fn the_git_revision_of_a_clash_is_no_path() {
     let mut args = json!({ "theirs": "theirs.json" });
     anchor(&root, "merge_project_file", args.as_object_mut().unwrap());
     assert_eq!(args["theirs"], json!(root.join("theirs.json").display().to_string()));
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+/// The MCP tool `check` takes the scope and the scheme of a run (roadmap F15.3).
+#[test]
+fn the_check_tool_runs_on_a_scope_with_a_scheme() {
+    let mut s = session();
+    assert_eq!(call_tool(&mut s, "new_project", json!({ "demo": true }))["isError"], false);
+    let tools = handle(&mut s, &request(1, "tools/list", json!({}))).unwrap();
+    let check = tools["result"]["tools"].as_array().unwrap().iter().find(|t| t["name"] == "check").unwrap().clone();
+    for p in ["pages", "structure", "device", "ids", "entire_project", "completed_only", "scheme"] {
+        assert!(check["inputSchema"]["properties"].get(p).is_some(), "{p}");
+    }
+    let page = s.project().unwrap().pages[0].name.clone();
+    let r = call_tool(&mut s, "check", json!({ "pages": page, "completed_only": true, "scheme": "{\"disabled\": []}" }));
+    assert_eq!(r["isError"], false, "{r}");
+    let r = call_tool(&mut s, "check", json!({ "pages": "no such page" }));
+    assert_eq!(r["isError"], true);
+}
+
+/// The check scheme of `check` is a file confined to the root folder unless it is the scheme's JSON.
+#[test]
+fn the_check_scheme_file_is_confined() {
+    let root = std::env::temp_dir().join(format!("oec-mcp-scheme-{}", std::process::id()));
+    std::fs::create_dir_all(&root).unwrap();
+    let outside = std::env::temp_dir().join("oec-scheme-elsewhere.json");
+    let args = |v: Value| v.as_object().unwrap().clone();
+    assert!(confine(&root, "check", &args(json!({ "scheme": outside.display().to_string() }))).is_err());
+    assert!(confine(&root, "check", &args(json!({ "scheme": "{\"disabled\": []}" }))).is_ok());
+    assert!(confine(&root, "report", &args(json!({ "scheme": outside.display().to_string() }))).is_ok(), "a report scheme is a name");
     let _ = std::fs::remove_dir_all(&root);
 }

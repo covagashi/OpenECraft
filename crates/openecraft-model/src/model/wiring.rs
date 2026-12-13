@@ -14,7 +14,8 @@ pub enum WireLabelKind {
     Number,
     /// The resulting colour (`potentials::props_of_wire`, `resulting_color` of
     /// `get_page`): the wire's own, else one set on another wire of its run, else a
-    /// cable core's from its cable and core designation, else the potential's, else the
+    /// cable core's from its cable and core designation, else its connection class's or
+    /// that of a wire of its run, else the potential's, else the
     /// wire defaults (never for PE, nor for a defined potential without a colour).
     Color,
     /// The resulting cross-section, like `Color` (`resulting_cross_section`).

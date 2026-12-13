@@ -19,6 +19,7 @@ openecraft-cli -p pump.oec place_symbol --page 1 --symbol coil --x 200 --y 160  
 openecraft-cli -p pump.oec place_part --page 1 --part GEN.LMP-GN-24 --x 240 --y 160   # -P1 with its part
 openecraft-cli -p pump.oec connect --page 1 --from -S1:14 --to -K1:A1
 openecraft-cli -p pump.oec check
+openecraft-cli -p pump.oec check --pages 1 --scheme strict.json   # one page, another check scheme
 openecraft-cli -p pump.oec export --format pdf --path pump.pdf
 openecraft-cli --server http://127.0.0.1:8090 --token <secret> parts_import --path parts.csv
 openecraft-cli --server http://127.0.0.1:8090 --token <secret> parts_import --path 6ED1052-1CC08-0BA3.edz
@@ -35,6 +36,11 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   an undo step of its own: `undo` right after `save_project` takes back only those ids. An archive given as `--project` stays
   unchanged: save the project as a project file (`save_project --path <file>.oec`) or
   convert the archive (`convert_project`).
+- **Batches:** `batch` runs commands of the plugins one after another as one change, given
+  as `--steps '[{"command": "set_page", "args": {"page": "1", "description": "Power"}}, …]'`: one undo step, and what
+  follows a change (report pages that follow the project, the files of a project folder, in
+  the editor the analysis and the drawing) follows once, after the last command. When a
+  command fails, the whole batch is taken back and the error names the step, counted from 0.
 - **Older file formats:** a project of an older file format opens and is read like any
   other, converted in memory; nothing is written. It is written over only with consent:
   `open_project --upgrade`, or `save_project --upgrade`, which keeps the changes made
@@ -405,6 +411,13 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   `set_reference_drawing` moves, scales and turns one and switches its layers. `export
   --format dxf --options "reference=ground"` writes the page in the coordinates of that
   drawing ([reference drawings](features/data-exchange.md#output--data-exchange)).
+- **Report blocks by structure level**: `list_report_tree` shows the report blocks as a
+  tree by function and location with their pages, fixed pages output from another
+  project marked `frozen`; `update_report_level --function A1` generates the pages of
+  the blocks at `=A1` and below it (`=A1.P2`, not `=A10`) again, `--location CAB1`
+  narrows the level, and the other blocks and fixed pages stay as they are;
+  `delete_report_level` deletes the blocks of a level with the pages they generated.
+  Each is one undo step.
 
 The MCP server is `openecraft-cli` of the packages: on Windows the setup component
 *Command line and MCP server* (installation type *Full*, not part of *Editor*), in
@@ -450,7 +463,7 @@ run without asking* is on; each is one undo step. The editor offers the tools
 of the project, here and to its built-in *AI assistant*, also `undo` and `redo` of the agent's
 own steps in the editor's history (never over a step of the user or an edit still open), `assign_part` (parts of the project
 and the built-in catalog), `table_get`, `project_info`, `set_project_info` and
-`add_title_block_image`; it reads and writes no files for the agent. The tools it leaves to the
+`add_title_block_image`, and `batch`, one undo step of the agent that waits until the commands in it are allowed; it reads and writes no files for the agent. The tools it leaves to the
 server on a project file (`new_project`, `open_project`, `save_project`, the `parts_…` and
 `vault_…` tools and those that read files) are named by `find_tools` and `describe_tool` with
 why: the project is opened and saved in the editor. `mcp --attach` passes the messages of
@@ -466,6 +479,41 @@ The agent can read and write any file the server process can access; start it in
 working directory (and with a parts server token) you are fine with the agent using.
 [Let an AI agent draw your schematic](launch/ai/README.md) has a worked example with
 its transcript, example prompts and the setup of more clients.
+
+## Error codes and the log file
+
+A command that fails names the kind of its error with a code, for scripts and agents; the
+message stays as it was and follows the language, the code is not translated. The command
+line ends with the exit status of the code (the message on stderr as before), the MCP
+server gives the code in the structured content of the failed tool call
+(`"structuredContent": {"code": "not_found", "message": "…"}`, beside the text), and a
+plugin names it in its answer (`"code"`, see [plugins](plugins.md#protocol)).
+
+| Code | Exit status | Meaning |
+| --- | --- | --- |
+| `failed` | 1 | any other error |
+| `locked` | 10 | released, protected or generated pages and objects, a page locked by another user |
+| `name_conflict` | 11 | the name is taken |
+| `not_found` | 12 | no object, item, command or tool of that name or id, or an unknown parameter or value of one |
+| `refused` | 13 | not allowed: the rights of the user (a server answered 401 or 403), a file outside the folder of the MCP server, a change in the editor's *Ask* mode, a call the user of the editor did not allow |
+| `out_of_range` | 14 | a value outside its range |
+| `needs_upgrade` | 15 | the file or plugin was written for a newer version |
+| `cancelled` | 16 | stopped before it was done: a plugin that did not answer in time, a request the user of the editor stopped |
+
+`OPENECRAFT_LOG` names a log file of the command line and the MCP server: it gets the
+name and code of every failed command and the panics (failed debug asserts too), one line
+each with the time (UTC), level, module and message. `OPENECRAFT_TRACE` adds the traces of
+the modules of OpenECraft it lists, separated by commas (`tools`: every tool call with the
+names of its parameters and the message of a failure, `session`: projects opened, `mcp`:
+the messages; `*` all of them). The traces name parameters, not their values, but the
+message of an error may repeat a value it refuses; other crates (such as the HTTP client,
+which would write tokens) are never traced. A log file of 10 MB is moved to `<file>.old`
+(replacing the one before) and started again.
+
+```bash
+OPENECRAFT_LOG=cli.log OPENECRAFT_TRACE=tools,session openecraft-cli -p pump.oec rename_device --tag -K9 --new_tag -K10
+echo $?   # 12: not_found
+```
 
 ## Plugins
 

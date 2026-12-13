@@ -466,7 +466,8 @@ reciben una longitud en las propiedades de la sala (comandos `set_room_outline`,
   (*Colocar en la pared* o un doble clic lo coloca). Enumera
   los artículos genéricos del catálogo (`GEN.SOCKET-F-UP`, `GEN.SW-2WAY-UP`, …,
   colectores `GEN.HCM-2` … `GEN.HCM-12`, con el número de circuitos elegido en el menú,
-  `GEN.RTL-BOX`) y los de la base de datos de artículos y de los catálogos suministrados
+  `GEN.RTL-BOX`, las bases de enchufe suizas según SN 441011 `GEN.SOCKET-T13-UP` …
+  `GEN.SOCKET-T25-5P-UP`) y los de la base de datos de artículos y de los catálogos suministrados
   `gira` (System 55), `mdt` (pulsadores KNX, pulsador de cristal, regulador de
   temperatura ambiente) y `cosmo` (colectores Standard y Balance, cajas de regulación);
   un artículo de un catálogo suministrado entra en el proyecto cuando se elige. Un
