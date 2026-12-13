@@ -2,6 +2,7 @@ use super::*;
 use super::whats_new::{self, VERSION};
 use crate::shortcuts;
 use openecraft_parts::changelog;
+use openecraft_panes::ui_kit::{card, card_header};
 pub(crate) use openecraft_panes::app::help_pane::*;
 use openecraft_panes::app::help_pane::Section;
 
@@ -43,23 +44,29 @@ impl App {
         let chapters = chapters();
         egui::Panel::left("help_sections").resizable(true).default_size(220.0).show(ui, |ui| {
             egui::ScrollArea::vertical().id_salt("help_sections").auto_shrink([false, false]).show(ui, |ui| {
-                for (s, title) in [(Section::Guide, tr("Quick guide")), (Section::Shortcuts, tr("Keyboard shortcuts")), (Section::About, tr("About OpenECraft")), (Section::Legal, tr("Legal and privacy"))] {
-                    if ui.selectable_label(self.help.section == s, title).clicked() {
-                        self.help.section = s;
-                        self.help.scroll_top = true;
+                card(ui, |ui| {
+                    for (s, title) in [(Section::Guide, tr("Quick guide")), (Section::Shortcuts, tr("Keyboard shortcuts")), (Section::About, tr("About OpenECraft")), (Section::Legal, tr("Legal and privacy"))] {
+                        if ui.selectable_label(self.help.section == s, title).clicked() {
+                            self.help.section = s;
+                            self.help.scroll_top = true;
+                        }
                     }
-                }
-                ui.separator();
-                ui.label(RichText::new(tr("Tutorial")).strong());
-                for (i, (title, _)) in chapters.iter().enumerate() {
-                    let title = if i == 0 { tr("Introduction").to_string() } else { title.clone() };
-                    if ui.selectable_label(self.help.section == Section::Tutorial(i), title).clicked() {
-                        self.help.section = Section::Tutorial(i);
-                        self.help.scroll_top = true;
+                });
+                ui.add_space(6.0);
+                card(ui, |ui| {
+                    card_header(ui, tr("Tutorial"));
+                    for (i, (title, _)) in chapters.iter().enumerate() {
+                        let title = if i == 0 { tr("Introduction").to_string() } else { title.clone() };
+                        if ui.selectable_label(self.help.section == Section::Tutorial(i), title).clicked() {
+                            self.help.section = Section::Tutorial(i);
+                            self.help.scroll_top = true;
+                        }
                     }
-                }
-                ui.separator();
-                self.version_tree(ui);
+                });
+                ui.add_space(6.0);
+                card(ui, |ui| {
+                    self.version_tree(ui);
+                });
             });
         });
         egui::CentralPanel::default().show(ui, |ui| {
@@ -70,7 +77,7 @@ impl App {
             area.show(ui, |ui| {
                 // Lines of a readable length, within a narrow pane too.
                 ui.set_max_width(ui.available_width().min(760.0));
-                match self.help.section {
+                card(ui, |ui| match self.help.section {
                     Section::Guide => self.quick_guide(ui),
                     Section::Tutorial(i) => {
                         if let Some((title, lines)) = chapters.get(i) {
@@ -94,7 +101,7 @@ impl App {
                     }
                     Section::Versions => self.version_overview(ui),
                     Section::Version(i) => self.version_page(ui, i),
-                }
+                });
             });
         });
     }
@@ -217,25 +224,27 @@ impl App {
     }
 
     fn shortcut_list(&mut self, ui: &mut egui::Ui) {
-        egui::Grid::new("help_keys").striped(true).show(ui, |ui| {
-            let sc = &self.editor.shortcuts;
-            let configured: Vec<(String, &str)> = shortcuts::binding_ids().into_iter().map(|id| (sc.text(id), tr(shortcuts::title(id)))).filter(|(k, _)| !k.is_empty()).collect();
-            // The mouse gestures and modifiers as set in Keys and gestures.
-            let g = &self.editor.gestures;
-            let mouse = crate::gestures::MouseAction::ALL.into_iter().filter_map(|a| {
-                let keys: Vec<String> = g.mouse(a).iter().map(crate::gestures::Binding::text).collect();
-                (!keys.is_empty()).then(|| (format!("{} ({})", keys.join(" / "), tr(a.kind().title())), tr(a.title())))
+        egui::ScrollArea::horizontal().id_salt("help_keys_h").auto_shrink([false, true]).show(ui, |ui| {
+            egui::Grid::new("help_keys").striped(true).show(ui, |ui| {
+                let sc = &self.editor.shortcuts;
+                let configured: Vec<(String, &str)> = shortcuts::binding_ids().into_iter().map(|id| (sc.text(id), tr(shortcuts::title(id)))).filter(|(k, _)| !k.is_empty()).collect();
+                // The mouse gestures and modifiers as set in Keys and gestures.
+                let g = &self.editor.gestures;
+                let mouse = crate::gestures::MouseAction::ALL.into_iter().filter_map(|a| {
+                    let keys: Vec<String> = g.mouse(a).iter().map(crate::gestures::Binding::text).collect();
+                    (!keys.is_empty()).then(|| (format!("{} ({})", keys.join(" / "), tr(a.kind().title())), tr(a.title())))
+                });
+                let mods = crate::gestures::Role::ALL.into_iter().filter_map(|r| g.modifier(r).map(|m| (m.name().to_string(), tr(r.title()))));
+                let fixed: Vec<(String, &str)> = [(tr("Esc"), tr("Cancel / select tool / clear selection")), ("Alt / F10", tr("Key tips of the ribbon"))]
+                .into_iter()
+                .map(|(k, v)| (k.to_string(), v))
+                .collect();
+                for (k, v) in configured.into_iter().chain(mouse).chain(mods).chain(fixed) {
+                    ui.label(RichText::new(k).monospace());
+                    ui.label(v);
+                    ui.end_row();
+                }
             });
-            let mods = crate::gestures::Role::ALL.into_iter().filter_map(|r| g.modifier(r).map(|m| (m.name().to_string(), tr(r.title()))));
-            let fixed: Vec<(String, &str)> = [(tr("Esc"), tr("Cancel / select tool / clear selection")), ("Alt / F10", tr("Key tips of the ribbon"))]
-            .into_iter()
-            .map(|(k, v)| (k.to_string(), v))
-            .collect();
-            for (k, v) in configured.into_iter().chain(mouse).chain(mods).chain(fixed) {
-                ui.label(RichText::new(k).monospace());
-                ui.label(v);
-                ui.end_row();
-            }
         });
         ui.add_space(8.0);
         if ui.button(tr("Keyboard shortcuts…")).clicked() {

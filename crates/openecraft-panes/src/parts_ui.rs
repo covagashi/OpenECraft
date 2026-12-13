@@ -10,6 +10,7 @@ use egui::{vec2, RichText};
 use openecraft_ui::client::{FileUse, Reply, ServerClient};
 use openecraft_ui::part_editor::{self as pe, EditorState, ModelKind, PartTab};
 use openecraft_ui::portal::{self, Browser, BrowserEvent};
+use crate::ui_kit::{card, toolbar};
 
 /// The data portal browser, with the front views of the EPLAN macros of its parts.
 fn browser() -> Browser {
@@ -195,24 +196,27 @@ impl PartsUi {
             self.server.check(ctx);
         }
         ui.scope(|ui| {
-            ui.horizontal_wrapped(|ui| {
-                if portal::kind_choice(ui, &mut self.server) {
-                    self.portal = browser();
-                }
-                ui.label(tr("Server URL"));
-                ui.add(egui::TextEdit::singleline(&mut self.server.url).desired_width(280.0));
-                if self.server.read_only() {
-                    let (label, hint) = portal::token_texts(&self.server);
-                    ui.label(label);
-                    ui.add(egui::TextEdit::singleline(&mut self.server.token).password(true).desired_width(160.0).hint_text(hint)).on_hover_text(hint);
-                    portal::shared_token_controls(ui, &mut self.server);
-                }
-                if ui.add_enabled(!self.server.busy(), egui::Button::new(tr("Test connection"))).clicked() {
-                    self.server.check(ctx);
-                    self.portal.refresh();
-                }
+            toolbar(ui, |ui| {
+                ui.horizontal_wrapped(|ui| {
+                    if portal::kind_choice(ui, &mut self.server) {
+                        self.portal = browser();
+                    }
+                    ui.label(tr("Server URL"));
+                    let url_w = (ui.available_width() * 0.45).clamp(160.0, 280.0);
+                    ui.add(egui::TextEdit::singleline(&mut self.server.url).desired_width(url_w));
+                    if self.server.read_only() {
+                        let (label, hint) = portal::token_texts(&self.server);
+                        ui.label(label);
+                        ui.add(egui::TextEdit::singleline(&mut self.server.token).password(true).desired_width(160.0).hint_text(hint)).on_hover_text(hint);
+                        portal::shared_token_controls(ui, &mut self.server);
+                    }
+                    if ui.add_enabled(!self.server.busy(), egui::Button::new(tr("Test connection"))).clicked() {
+                        self.server.check(ctx);
+                        self.portal.refresh();
+                    }
+                });
             });
-            ui.separator();
+            ui.add_space(4.0);
             // Results are dragged from here onto a schematic page (imported on the drop).
             self.portal.drag_parts = true;
             if let Some(BrowserEvent::ApplyUpdates) = portal::browser(ui, &mut self.portal, &mut self.server, &db.parts) {
@@ -236,11 +240,12 @@ impl PartsUi {
             }
             ui.end_row();
             ui.label(tr("Server URL"));
-            ui.add(egui::TextEdit::singleline(&mut self.server.url).desired_width(320.0));
+            let input_w = (ui.available_width() - 120.0).clamp(160.0, 320.0);
+            ui.add(egui::TextEdit::singleline(&mut self.server.url).desired_width(input_w));
             ui.end_row();
             let (label, hint) = portal::token_texts(&self.server);
             ui.label(label);
-            ui.add(egui::TextEdit::singleline(&mut self.server.token).password(true).desired_width(320.0).hint_text(hint)).on_hover_text(hint);
+            ui.add(egui::TextEdit::singleline(&mut self.server.token).password(true).desired_width(input_w).hint_text(hint)).on_hover_text(hint);
             ui.end_row();
         });
         if !self.server.read_only() {
@@ -306,6 +311,7 @@ impl PartsUi {
 
     /// `index`: the search index of the project's parts, which the filter text of the
     /// project's parts goes through.
+    #[allow(clippy::too_many_lines)]
     pub fn manager(&mut self, ui: &mut egui::Ui, db: &mut PartsDb, prj: &mut Project, index: Option<&Narrowing>) -> Vec<PartsAction> {
         let mut actions = Vec::new();
         ui.scope(|ui| {
@@ -314,107 +320,111 @@ impl PartsUi {
                 self.source = Source::Database;
             }
             let project = !self.no_project;
-            ui.horizontal(|ui| {
-                ui.selectable_value(&mut self.source, Source::Database, tr("🗄 Parts database"));
-                ui.add_enabled_ui(project, |ui| ui.selectable_value(&mut self.source, Source::Project, tr_fmt!("📁 Project parts ({})", prj.parts.len())))
-                    .inner
-                    .on_disabled_hover_text(tr("Open or create a project first"));
-                ui.separator();
-                let list: &mut Vec<Part> = match self.source {
-                    Source::Database => &mut db.parts,
-                    Source::Project => &mut prj.parts,
-                };
-                if icons::text_button(ui, Icon::Plus, tr("New")).clicked() {
-                    let number = parts::unique_number(list, "NEW.PART");
-                    list.push(Part { number: number.clone(), manufacturer: "NEW".into(), ..Default::default() });
-                    self.selected = Some(number);
-                    self.editor.tab = PartTab::General;
-                }
-                let sel_idx = self.selected.as_ref().and_then(|n| list.iter().position(|p| &p.number == n));
-                if ui.add_enabled_ui(sel_idx.is_some(), |ui| icons::text_button(ui, Icon::Copy, tr("Copy"))).inner.clicked() {
-                    let mut p = list[sel_idx.unwrap()].clone();
-                    p.number = parts::unique_number(list, &format!("{}_COPY", p.number));
-                    self.selected = Some(p.number.clone());
-                    list.push(p);
-                }
-                if ui.add_enabled_ui(sel_idx.is_some(), |ui| icons::text_button(ui, Icon::Delete, tr("Delete"))).inner.clicked() {
-                    list.remove(sel_idx.unwrap());
-                    self.selected = None;
-                }
-                ui.separator();
-                ui.menu_button(tr("Extras"), |ui| {
-                    if ui.button(tr("Import parts (CSV / JSON)…")).clicked() {
-                        actions.push(PartsAction::Import);
-                    }
-                    let src = match self.source {
-                        Source::Database => db.parts.clone(),
-                        Source::Project => prj.parts.clone(),
+            toolbar(ui, |ui| {
+                ui.horizontal_wrapped(|ui| {
+                    ui.selectable_value(&mut self.source, Source::Database, tr("🗄 Parts database"));
+                    ui.add_enabled_ui(project, |ui| ui.selectable_value(&mut self.source, Source::Project, tr_fmt!("📁 Project parts ({})", prj.parts.len())))
+                        .inner
+                        .on_disabled_hover_text(tr("Open or create a project first"));
+                    ui.separator();
+                    let list: &mut Vec<Part> = match self.source {
+                        Source::Database => &mut db.parts,
+                        Source::Project => &mut prj.parts,
                     };
-                    let base = if self.source == Source::Database { "parts_database" } else { "project_parts" };
-                    if ui.button(tr("Export as CSV…")).clicked() {
-                        actions.push(PartsAction::Export { name: format!("{base}.csv"), filter: ("CSV", "csv"), content: parts::to_csv(&src) });
+                    if icons::text_button(ui, Icon::Plus, tr("New")).clicked() {
+                        let number = parts::unique_number(list, "NEW.PART");
+                        list.push(Part { number: number.clone(), manufacturer: "NEW".into(), ..Default::default() });
+                        self.selected = Some(number);
+                        self.editor.tab = PartTab::General;
                     }
-                    if ui.button(tr("Export as EPLAN parts XML…")).on_hover_text(tr("For the import into EPLAN parts management (P_ARTICLE_* attributes, texts in en_US)")).clicked() {
-                        actions.push(PartsAction::Export { name: format!("{base}.xml"), filter: ("XML", "xml"), content: openecraft_parts::to_eplan_xml(&src) });
+                    let sel_idx = self.selected.as_ref().and_then(|n| list.iter().position(|p| &p.number == n));
+                    if ui.add_enabled_ui(sel_idx.is_some(), |ui| icons::text_button(ui, Icon::Copy, tr("Copy"))).inner.clicked() {
+                        let mut p = list[sel_idx.unwrap()].clone();
+                        p.number = parts::unique_number(list, &format!("{}_COPY", p.number));
+                        self.selected = Some(p.number.clone());
+                        list.push(p);
                     }
-                    if ui.button(tr("Export as JSON…")).clicked() {
-                        let json = serde_json::to_string_pretty(&PartsDb { parts: src }).unwrap_or_default();
-                        actions.push(PartsAction::Export { name: format!("{base}.json"), filter: ("JSON", "json"), content: json });
+                    if ui.add_enabled_ui(sel_idx.is_some(), |ui| icons::text_button(ui, Icon::Delete, tr("Delete"))).inner.clicked() {
+                        list.remove(sel_idx.unwrap());
+                        self.selected = None;
                     }
                     ui.separator();
-                    ui.add_enabled_ui(project, |ui| {
-                        if ui.button(tr("Synchronize project parts from database")).on_hover_text(tr("Updates the project parts with the current database data")).clicked() {
-                            let n = parts::sync_project_from_db(prj, db);
-                            actions.push(PartsAction::Message(tr_fmt!("{} project parts updated", n)));
+                    ui.menu_button(tr("Extras"), |ui| {
+                        if ui.button(tr("Import parts (CSV / JSON)…")).clicked() {
+                            actions.push(PartsAction::Import);
                         }
-                        if ui.button(tr("Transfer project parts to database")).on_hover_text(tr("Adds parts that only exist in the project to the database")).clicked() {
-                            let n = parts::transfer_project_to_db(prj, db);
-                            actions.push(PartsAction::Message(tr_fmt!("{} parts added to the database", n)));
+                        let src = match self.source {
+                            Source::Database => db.parts.clone(),
+                            Source::Project => prj.parts.clone(),
+                        };
+                        let base = if self.source == Source::Database { "parts_database" } else { "project_parts" };
+                        if ui.button(tr("Export as CSV…")).clicked() {
+                            actions.push(PartsAction::Export { name: format!("{base}.csv"), filter: ("CSV", "csv"), content: parts::to_csv(&src) });
                         }
-                        if ui.button(tr("Remove unused project parts")).clicked() {
-                            let n = parts::purge_unused(prj);
-                            actions.push(PartsAction::Message(tr_fmt!("{} unused project parts removed", n)));
+                        if ui.button(tr("Export as EPLAN parts XML…")).on_hover_text(tr("For the import into EPLAN parts management (P_ARTICLE_* attributes, texts in en_US)")).clicked() {
+                            actions.push(PartsAction::Export { name: format!("{base}.xml"), filter: ("XML", "xml"), content: openecraft_parts::to_eplan_xml(&src) });
+                        }
+                        if ui.button(tr("Export as JSON…")).clicked() {
+                            let json = serde_json::to_string_pretty(&PartsDb { parts: src }).unwrap_or_default();
+                            actions.push(PartsAction::Export { name: format!("{base}.json"), filter: ("JSON", "json"), content: json });
+                        }
+                        ui.separator();
+                        ui.add_enabled_ui(project, |ui| {
+                            if ui.button(tr("Synchronize project parts from database")).on_hover_text(tr("Updates the project parts with the current database data")).clicked() {
+                                let n = parts::sync_project_from_db(prj, db);
+                                actions.push(PartsAction::Message(tr_fmt!("{} project parts updated", n)));
+                            }
+                            if ui.button(tr("Transfer project parts to database")).on_hover_text(tr("Adds parts that only exist in the project to the database")).clicked() {
+                                let n = parts::transfer_project_to_db(prj, db);
+                                actions.push(PartsAction::Message(tr_fmt!("{} parts added to the database", n)));
+                            }
+                            if ui.button(tr("Remove unused project parts")).clicked() {
+                                let n = parts::purge_unused(prj);
+                                actions.push(PartsAction::Message(tr_fmt!("{} unused project parts removed", n)));
+                            }
+                        });
+                        ui.separator();
+                        if ui
+                            .button(tr("Refresh example catalog parts (GEN.*)"))
+                            .on_hover_text(tr("Replaces the GEN.* parts in the database with the current example catalog (including models)"))
+                            .clicked()
+                        {
+                            let catalog = parts::default_catalog();
+                            let n = catalog.len();
+                            for p in catalog {
+                                db.upsert(p);
+                            }
+                            db.sort();
+                            actions.push(PartsAction::Message(tr_fmt!("{} example catalog parts refreshed", n)));
+                        }
+                        if ui.button(tr("Add missing parts of the example catalog")).clicked() {
+                            let mut n = 0;
+                            for p in parts::default_catalog() {
+                                if db.get(&p.number).is_none() {
+                                    db.parts.push(p);
+                                    n += 1;
+                                }
+                            }
+                            actions.push(PartsAction::Message(tr_fmt!("{} catalog parts added", n)));
                         }
                     });
                     ui.separator();
-                    if ui
-                        .button(tr("Refresh example catalog parts (GEN.*)"))
-                        .on_hover_text(tr("Replaces the GEN.* parts in the database with the current example catalog (including models)"))
-                        .clicked()
-                    {
-                        let catalog = parts::default_catalog();
-                        let n = catalog.len();
-                        for p in catalog {
-                            db.upsert(p);
-                        }
-                        db.sort();
-                        actions.push(PartsAction::Message(tr_fmt!("{} example catalog parts refreshed", n)));
-                    }
-                    if ui.button(tr("Add missing parts of the example catalog")).clicked() {
-                        let mut n = 0;
-                        for p in parts::default_catalog() {
-                            if db.get(&p.number).is_none() {
-                                db.parts.push(p);
-                                n += 1;
-                            }
-                        }
-                        actions.push(PartsAction::Message(tr_fmt!("{} catalog parts added", n)));
-                    }
+                    ui.toggle_value(&mut self.show_server, tr("🌐 Parts server"))
+                        .on_hover_text(tr("Exchange parts with a global parts database (openecraft-parts-server) or read the EPLAN Data Portal"));
+                    ui.toggle_value(&mut self.show_portal, tr("🔎 Data portal"))
+                        .on_hover_text(tr("Search the parts server by catalog, product group and technical data, add parts and check the database for updates"));
                 });
-                ui.separator();
-                ui.toggle_value(&mut self.show_server, tr("🌐 Parts server"))
-                    .on_hover_text(tr("Exchange parts with a global parts database (openecraft-parts-server) or read the EPLAN Data Portal"));
-                ui.toggle_value(&mut self.show_portal, tr("🔎 Data portal"))
-                    .on_hover_text(tr("Search the parts server by catalog, product group and technical data, add parts and check the database for updates"));
             });
-            ui.separator();
+            ui.add_space(6.0);
             if self.show_server {
                 let selected = self.selected.as_ref().and_then(|n| match self.source {
                     Source::Database => db.get(n).cloned(),
                     Source::Project => prj.parts.iter().find(|p| &p.number == n).cloned(),
                 });
-                self.server_panel(ui, db, selected);
-                ui.separator();
+                card(ui, |ui| {
+                    self.server_panel(ui, db, selected);
+                });
+                ui.add_space(6.0);
             }
 
             // ---------------------------------------------------------- body
@@ -423,9 +433,8 @@ impl PartsUi {
                 Source::Database => &mut db.parts,
                 Source::Project => &mut prj.parts,
             };
-            let h = ui.available_height();
-            ui.horizontal_top(|ui| {
-                ui.allocate_ui_with_layout(vec2(300.0, h), egui::Layout::top_down(egui::Align::Min), |ui| {
+            egui::Panel::left("parts_tree_panel").resizable(true).default_size(280.0).size_range(180.0..=460.0).show(ui, |ui| {
+                card(ui, |ui| {
                     let source = self.source;
                     let shown = pe::part_filter_narrowed(ui, "mgr", &list.iter().collect::<Vec<_>>(), &mut self.filter, |text| tree_parts(source, index, text, list));
                     egui::ScrollArea::vertical().id_salt("ptree").auto_shrink([false, false]).show(ui, |ui| {
@@ -433,8 +442,9 @@ impl PartsUi {
                         pe::part_tree_with(ui, "mgr", &shown, &self.filter, &mut self.selected, true);
                     });
                 });
-                ui.separator();
-                ui.vertical(|ui| {
+            });
+            egui::CentralPanel::default().show(ui, |ui| {
+                card(ui, |ui| {
                     let idx = self.selected.as_ref().and_then(|n| list.iter().position(|p| &p.number == n));
                     match idx {
                         Some(i) => {

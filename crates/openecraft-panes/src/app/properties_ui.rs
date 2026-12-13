@@ -17,6 +17,7 @@ use openecraft_core::props::{self, Scheme};
 use openecraft_core::symbols::{self, Anchor};
 use openecraft_core::units::UnitGroup;
 use egui::RichText;
+use crate::ui_kit::{card, card_header, toolbar};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 pub enum Tab {
@@ -196,33 +197,39 @@ pub fn differ<T: PartialEq + std::fmt::Debug>(a: &T, b: &T) -> bool {
 
 /// Draws the property definitions; `commands`: the commands of the properties plugin are there.
 pub fn definitions_tab(ui: &mut egui::Ui, prj: &Project, st: &mut PropertiesUi, out: &mut Out, commands: bool) {
-    ui.horizontal_wrapped(|ui| {
-        ui.add(egui::TextEdit::singleline(&mut st.filter).hint_text(tr("Filter")).desired_width(160.0));
-        egui::ComboBox::from_id_salt("pdb_class").selected_text(st.class.map(|c| c.title()).unwrap_or(tr("All objects"))).show_ui(ui, |ui| {
-            ui.selectable_value(&mut st.class, None, tr("All objects"));
-            for c in ObjectClass::ALL {
-                ui.selectable_value(&mut st.class, Some(c), c.title());
+    toolbar(ui, |ui| {
+        ui.horizontal_wrapped(|ui| {
+            ui.add(egui::TextEdit::singleline(&mut st.filter).hint_text(tr("Filter")).desired_width(160.0));
+            egui::ComboBox::from_id_salt("pdb_class").selected_text(st.class.map(|c| c.title()).unwrap_or(tr("All objects"))).show_ui(ui, |ui| {
+                ui.selectable_value(&mut st.class, None, tr("All objects"));
+                for c in ObjectClass::ALL {
+                    ui.selectable_value(&mut st.class, Some(c), c.title());
+                }
+            });
+            egui::ComboBox::from_id_salt("pdb_group").selected_text(st.group.map(|g| g.title()).unwrap_or(tr("All groups"))).show_ui(ui, |ui| {
+                ui.selectable_value(&mut st.group, None, tr("All groups"));
+                for g in Group::ALL {
+                    ui.selectable_value(&mut st.group, Some(g), g.title());
+                }
+            });
+            if icons::text_button(ui, Icon::Plus, tr("User defined property")).clicked() {
+                let class = st.class.filter(|c| *c != ObjectClass::Part).unwrap_or_default();
+                st.set_draft(Some(Draft { def: PropDef { key: "user.".into(), class, group: Group::User, kinds: vec![class], ..Default::default() }, ..Default::default() }));
             }
         });
-        egui::ComboBox::from_id_salt("pdb_group").selected_text(st.group.map(|g| g.title()).unwrap_or(tr("All groups"))).show_ui(ui, |ui| {
-            ui.selectable_value(&mut st.group, None, tr("All groups"));
-            for g in Group::ALL {
-                ui.selectable_value(&mut st.group, Some(g), g.title());
-            }
-        });
-        if icons::text_button(ui, Icon::Plus, tr("User defined property")).clicked() {
-            let class = st.class.filter(|c| *c != ObjectClass::Part).unwrap_or_default();
-            st.set_draft(Some(Draft { def: PropDef { key: "user.".into(), class, group: Group::User, kinds: vec![class], ..Default::default() }, ..Default::default() }));
-        }
     });
+    ui.add_space(4.0);
     let total: usize = properties::all_defs(prj).count();
     let values: usize = properties::all_defs(prj).map(|d| d.value_keys().len()).sum();
     ui.weak(tr_fmt!("{} property definitions with {} values including the indexed ones", total, values));
     if let Some(draft) = &mut st.draft {
-        if egui::Frame::group(ui.style()).show(ui, |ui| draft_editor(ui, prj, draft)).inner {
+        ui.add_space(4.0);
+        let format_clicked = card(ui, |ui| draft_editor(ui, prj, draft));
+        if format_clicked {
             out.action = Some(Action::FormatDraft);
         }
         let draft = st.draft.clone().unwrap_or_default();
+        ui.add_space(4.0);
         ui.horizontal(|ui| {
             if ui.button(tr("Save")).clicked() {
                 out.steps.push(Step::Define(Box::new(draft)));
@@ -231,8 +238,8 @@ pub fn definitions_tab(ui: &mut egui::Ui, prj: &Project, st: &mut PropertiesUi, 
                 st.set_draft(None);
             }
         });
-        ui.separator();
     }
+    ui.add_space(6.0);
     let f = st.filter.to_lowercase();
     let rows: Vec<PropDef> = properties::all_defs(prj)
         .filter(|d| st.class.is_none_or(|c| d.class == c) && st.group.is_none_or(|g| d.group == g))
@@ -241,39 +248,41 @@ pub fn definitions_tab(ui: &mut egui::Ui, prj: &Project, st: &mut PropertiesUi, 
         .collect();
     let mut edit = None;
     let mut remove = None;
-    egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
-        egui::Grid::new("pdb_defs").num_columns(7).striped(true).show(ui, |ui| {
-            for h in [tr("Name"), tr("Key"), tr("Object"), tr("Group"), tr("Type"), tr("Unit"), ""] {
-                ui.label(RichText::new(h).strong());
-            }
-            ui.end_row();
-            for d in &rows {
-                let name = if d.indices > 0 { format!("{} [1…{}]", d.title(), d.indices) } else { d.title() };
-                ui.label(name);
-                ui.label(RichText::new(&d.key).monospace().small());
-                ui.label(d.class.title());
-                ui.label(d.group.title());
-                let ty = if d.ty == DataType::Choice && !d.choices.is_empty() { format!("{}: {}", d.ty.title(), d.choices.join(", ")) } else { d.ty.title().into() };
-                ui.add(egui::Label::new(ty).truncate());
-                ui.label(&d.unit);
-                ui.horizontal(|ui| {
-                    if d.builtin {
-                        let kind = if d.read_only { tr("computed") } else if d.field { tr("model") } else { tr("built-in") };
-                        ui.weak(kind);
-                    } else {
-                        if icons::button(ui, Icon::Markup, tr("Edit")).clicked() {
-                            edit = Some(d.clone());
-                        }
-                        if d.indices == 0 && ui.small_button(tr("Format…")).on_hover_text(tr("Edits the format of a block property as text or as a list of elements")).clicked() {
-                            out.action = Some(Action::EditFormat(d.key.clone()));
-                        }
-                        if ui.add_enabled_ui(commands, |ui| icons::button(ui, Icon::Delete, tr("Delete the property and all its values"))).inner.on_disabled_hover_text(tr("The plugin of properties is switched off")).clicked() {
-                            remove = Some((d.key.clone(), d.id));
-                        }
-                    }
-                });
+    card(ui, |ui| {
+        egui::ScrollArea::both().id_salt("pdb_defs_scroll").auto_shrink([false, false]).show(ui, |ui| {
+            egui::Grid::new("pdb_defs").num_columns(7).striped(true).show(ui, |ui| {
+                for h in [tr("Name"), tr("Key"), tr("Object"), tr("Group"), tr("Type"), tr("Unit"), ""] {
+                    ui.label(RichText::new(h).strong());
+                }
                 ui.end_row();
-            }
+                for d in &rows {
+                    let name = if d.indices > 0 { format!("{} [1…{}]", d.title(), d.indices) } else { d.title() };
+                    ui.label(name);
+                    ui.label(RichText::new(&d.key).monospace().small());
+                    ui.label(d.class.title());
+                    ui.label(d.group.title());
+                    let ty = if d.ty == DataType::Choice && !d.choices.is_empty() { format!("{}: {}", d.ty.title(), d.choices.join(", ")) } else { d.ty.title().into() };
+                    ui.add(egui::Label::new(ty).truncate());
+                    ui.label(&d.unit);
+                    ui.horizontal(|ui| {
+                        if d.builtin {
+                            let kind = if d.read_only { tr("computed") } else if d.field { tr("model") } else { tr("built-in") };
+                            ui.weak(kind);
+                        } else {
+                            if icons::button(ui, Icon::Markup, tr("Edit")).clicked() {
+                                edit = Some(d.clone());
+                            }
+                            if d.indices == 0 && ui.small_button(tr("Format…")).on_hover_text(tr("Edits the format of a block property as text or as a list of elements")).clicked() {
+                                out.action = Some(Action::EditFormat(d.key.clone()));
+                            }
+                            if ui.add_enabled_ui(commands, |ui| icons::button(ui, Icon::Delete, tr("Delete the property and all its values"))).inner.on_disabled_hover_text(tr("The plugin of properties is switched off")).clicked() {
+                                remove = Some((d.key.clone(), d.id));
+                            }
+                        }
+                    });
+                    ui.end_row();
+                }
+            });
         });
     });
     if let Some(d) = edit {
@@ -493,68 +502,81 @@ pub fn steps_label(ui: &mut egui::Ui, steps: u64) {
 
 pub fn functions_tab(ui: &mut egui::Ui, prj: &Project, st: &mut PropertiesUi, out: &mut Out, commands: bool) {
     let usage = functions::usage(prj);
-    ui.columns(2, |cols| {
-        let ui = &mut cols[0];
-        ui.add(egui::TextEdit::singleline(&mut st.function_filter).hint_text(tr("Filter")));
-        let f = st.function_filter.to_lowercase();
-        egui::ScrollArea::vertical().id_salt("fn_list").auto_shrink([false, false]).show(ui, |ui| {
-            for c in FnCategory::ALL {
-                let defs: Vec<&FunctionDef> = functions::all(prj).filter(|d| d.category == c && (f.is_empty() || d.title().to_lowercase().contains(&f) || d.key.contains(&f))).collect();
-                if defs.is_empty() {
-                    continue;
-                }
-                egui::CollapsingHeader::new(c.title()).id_salt(("fncat", c)).default_open(!f.is_empty()).show(ui, |ui| {
-                    for d in defs {
-                        let n = usage.get(&d.key).copied().unwrap_or(0);
-                        let label = if n > 0 { format!("{} ({n})", d.title()) } else { d.title() };
-                        let text = if d.builtin { RichText::new(label) } else { RichText::new(label).strong() };
-                        if ui.selectable_label(st.function == d.key, text).clicked() {
-                            st.function = d.key.clone();
-                        }
+    egui::Panel::left("fn_list_panel").resizable(true).default_size(260.0).size_range(160.0..=440.0).show(ui, |ui| {
+        card(ui, |ui| {
+            ui.add(egui::TextEdit::singleline(&mut st.function_filter).hint_text(tr("Filter")).desired_width(f32::INFINITY));
+            ui.add_space(4.0);
+            let f = st.function_filter.to_lowercase();
+            egui::ScrollArea::vertical().id_salt("fn_list").auto_shrink([false, false]).show(ui, |ui| {
+                for c in FnCategory::ALL {
+                    let defs: Vec<&FunctionDef> = functions::all(prj).filter(|d| d.category == c && (f.is_empty() || d.title().to_lowercase().contains(&f) || d.key.contains(&f))).collect();
+                    if defs.is_empty() {
+                        continue;
                     }
-                });
-            }
+                    egui::CollapsingHeader::new(c.title()).id_salt(("fncat", c)).default_open(!f.is_empty()).show(ui, |ui| {
+                        for d in defs {
+                            let n = usage.get(&d.key).copied().unwrap_or(0);
+                            let label = if n > 0 { format!("{} ({n})", d.title()) } else { d.title() };
+                            let text = if d.builtin { RichText::new(label) } else { RichText::new(label).strong() };
+                            if ui.selectable_label(st.function == d.key, text).clicked() {
+                                st.function = d.key.clone();
+                            }
+                        }
+                    });
+                }
+            });
         });
-        let ui = &mut cols[1];
-        function_details(ui, prj, st, out, commands);
+    });
+    egui::CentralPanel::default().show(ui, |ui| {
+        egui::ScrollArea::vertical().id_salt("fn_details_scroll").auto_shrink([false, false]).show(ui, |ui| {
+            function_details(ui, prj, st, out, commands);
+        });
     });
 }
 
+#[allow(clippy::too_many_lines)]
 pub fn function_details(ui: &mut egui::Ui, prj: &Project, st: &mut PropertiesUi, out: &mut Out, commands: bool) {
     let Some(d) = functions::get(prj, &st.function).cloned() else {
-        ui.weak(tr("Select a function definition. Project definitions (bold) can be changed and are kept in property libraries."));
+        card(ui, |ui| {
+            ui.weak(tr("Select a function definition. Project definitions (bold) can be changed and are kept in property libraries."));
+        });
         return;
     };
-    ui.label(RichText::new(d.title()).strong());
-    ui.label(RichText::new(&d.key).monospace().small());
     if d.builtin {
-        egui::Grid::new("fn_builtin").num_columns(2).show(ui, |ui| {
-            ui.label(tr("Category"));
-            ui.label(d.category.title());
-            ui.end_row();
-            ui.label(tr("Function template"));
-            ui.label(tr(d.kind.title()));
-            ui.end_row();
-            ui.label(tr("Identifying letter"));
-            ui.label(&d.letter);
-            ui.end_row();
-            ui.label(tr("Symbol"));
-            ui.label(prj.symbol(&d.symbol).map(|s| tr(s.name)).unwrap_or(""));
-            ui.end_row();
-            if functions::passes_through(d.kind) {
-                ui.label(tr("Current passes through"));
-                through_label(ui, &d);
+        card(ui, |ui| {
+            card_header(ui, &d.title());
+            ui.label(RichText::new(&d.key).monospace().small().weak());
+            ui.add_space(4.0);
+            egui::Grid::new("fn_builtin").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
+                ui.label(tr("Category"));
+                ui.label(d.category.title());
                 ui.end_row();
+                ui.label(tr("Function template"));
+                ui.label(tr(d.kind.title()));
+                ui.end_row();
+                ui.label(tr("Identifying letter"));
+                ui.label(&d.letter);
+                ui.end_row();
+                ui.label(tr("Symbol"));
+                ui.label(prj.symbol(&d.symbol).map(|s| tr(s.name)).unwrap_or(""));
+                ui.end_row();
+                if functions::passes_through(d.kind) {
+                    ui.label(tr("Current passes through"));
+                    through_label(ui, &d);
+                    ui.end_row();
+                }
+                ui.label(tr("Potential continues through the poles"));
+                ui.label(if d.passes_potential() { tr("Yes") } else { tr("No") }).on_hover_text(tr("The wires after its poles (1 to 2, 3 to 4, N to N') take the potential before them, with its colour and cross-section: the wire after a circuit breaker is still L1"));
+                ui.end_row();
+            });
+            ui.add_space(6.0);
+            card_header(ui, tr("Property groups"));
+            ui.label(d.category.groups().iter().map(|g| g.title()).collect::<Vec<_>>().join(", "));
+            ui.add_space(6.0);
+            if icons::text_button(ui, Icon::Plus, tr("Derive project definition")).on_hover_text(tr("A project definition based on this one, with its own defaults and scheme")).clicked() {
+                out.steps.push(Step::DeriveFunction(d.key.clone()));
             }
-            ui.label(tr("Potential continues through the poles"));
-            ui.label(if d.passes_potential() { tr("Yes") } else { tr("No") }).on_hover_text(tr("The wires after its poles (1 to 2, 3 to 4, N to N') take the potential before them, with its colour and cross-section: the wire after a circuit breaker is still L1"));
-            ui.end_row();
         });
-        ui.label(RichText::new(tr("Property groups")).strong());
-        ui.label(d.category.groups().iter().map(|g| g.title()).collect::<Vec<_>>().join(", "));
-        if icons::text_button(ui, Icon::Plus, tr("Derive project definition")).on_hover_text(tr("A project definition based on this one, with its own defaults and scheme")).clicked() {
-            out.steps.push(Step::DeriveFunction(d.key.clone()));
-        }
         return;
     }
     let schemes: Vec<(String, String)> = props::all_schemes(prj).map(|s| (s.name.clone(), s.title())).collect();
@@ -563,92 +585,102 @@ pub fn function_details(ui: &mut egui::Ui, prj: &Project, st: &mut PropertiesUi,
     let symbol_name = prj.symbol(&d.symbol).map(|s| tr(s.name)).unwrap_or("");
     // Drawn on a copy: what the user types is an edit that stays open.
     let mut def = d.clone();
-    egui::Grid::new("fn_edit").num_columns(2).show(ui, |ui| {
-        ui.label(tr("Name"));
-        ui.text_edit_singleline(&mut def.name);
-        ui.end_row();
-        ui.label(tr("Category"));
-        egui::ComboBox::from_id_salt("fn_cat").selected_text(def.category.title()).show_ui(ui, |ui| {
-            for c in FnCategory::ALL {
-                ui.selectable_value(&mut def.category, c, c.title());
-            }
-        });
-        ui.end_row();
-        ui.label(tr("Function template"));
-        egui::ComboBox::from_id_salt("fn_kind").selected_text(tr(def.kind.title())).height(320.0).show_ui(ui, |ui| {
-            for k in FnKind::ALL {
-                ui.selectable_value(&mut def.kind, k, tr(k.title()));
-            }
-        });
-        ui.end_row();
-        ui.label(tr("Identifying letter"));
-        ui.add(egui::TextEdit::singleline(&mut def.letter).desired_width(50.0));
-        ui.end_row();
-        ui.label(tr("Symbol"));
-        egui::ComboBox::from_id_salt("fn_sym").selected_text(symbol_name).height(320.0).show_ui(ui, |ui| {
-            for s in symbols::library() {
-                ui.selectable_value(&mut def.symbol, s.key.to_string(), tr(s.name));
-            }
-        });
-        ui.end_row();
-        ui.label(tr("Connection points"));
-        ui.text_edit_singleline(&mut def.pins).on_hover_text(tr("Designations separated by blanks; empty: those of the symbol"));
-        ui.end_row();
-        // Only meters and generic functions pass the current (`functions::passes_through`);
-        // pairs of another kind stay stored, unused, until the kind passes it again.
-        if functions::passes_through(def.kind) {
-            ui.label(tr("Current passes through"));
-            let points = functions::through_points(prj, &def);
-            ui.horizontal(|ui| through_field(ui, &mut def, &points));
+    card(ui, |ui| {
+        card_header(ui, &d.title());
+        ui.label(RichText::new(&d.key).monospace().small().weak());
+        ui.add_space(4.0);
+        egui::Grid::new("fn_edit").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
+            ui.label(tr("Name"));
+            ui.text_edit_singleline(&mut def.name);
             ui.end_row();
-        }
-        ui.label(tr("Potential continues through the poles"));
-        let mut passes = def.passes_potential();
-        if ui.checkbox(&mut passes, "").on_hover_text(tr("The wires after its poles (1 to 2, 3 to 4, N to N') take the potential before them, with its colour and cross-section: the wire after a circuit breaker is still L1")).changed() {
-            def.pass_potential = Some(passes);
-        }
-        ui.end_row();
-        ui.label(tr("Placement scheme"));
-        let shown = schemes.iter().find(|s| s.0 == def.scheme).map(|s| s.1.clone()).unwrap_or_else(|| tr("(none)").into());
-        egui::ComboBox::from_id_salt("fn_scheme").selected_text(shown).show_ui(ui, |ui| {
-            ui.selectable_value(&mut def.scheme, String::new(), tr("(none)"));
-            for (name, title) in &schemes {
-                ui.selectable_value(&mut def.scheme, name.clone(), title);
+            ui.label(tr("Category"));
+            egui::ComboBox::from_id_salt("fn_cat").selected_text(def.category.title()).show_ui(ui, |ui| {
+                for c in FnCategory::ALL {
+                    ui.selectable_value(&mut def.category, c, c.title());
+                }
+            });
+            ui.end_row();
+            ui.label(tr("Function template"));
+            egui::ComboBox::from_id_salt("fn_kind").selected_text(tr(def.kind.title())).height(320.0).show_ui(ui, |ui| {
+                for k in FnKind::ALL {
+                    ui.selectable_value(&mut def.kind, k, tr(k.title()));
+                }
+            });
+            ui.end_row();
+            ui.label(tr("Identifying letter"));
+            ui.add(egui::TextEdit::singleline(&mut def.letter).desired_width(50.0));
+            ui.end_row();
+            ui.label(tr("Symbol"));
+            egui::ComboBox::from_id_salt("fn_sym").selected_text(symbol_name).height(320.0).show_ui(ui, |ui| {
+                for s in symbols::library() {
+                    ui.selectable_value(&mut def.symbol, s.key.to_string(), tr(s.name));
+                }
+            });
+            ui.end_row();
+            ui.label(tr("Connection points"));
+            ui.text_edit_singleline(&mut def.pins).on_hover_text(tr("Designations separated by blanks; empty: those of the symbol"));
+            ui.end_row();
+            // Only meters and generic functions pass the current (`functions::passes_through`);
+            // pairs of another kind stay stored, unused, until the kind passes it again.
+            if functions::passes_through(def.kind) {
+                ui.label(tr("Current passes through"));
+                let points = functions::through_points(prj, &def);
+                ui.horizontal(|ui| through_field(ui, &mut def, &points));
+                ui.end_row();
             }
+            ui.label(tr("Potential continues through the poles"));
+            let mut passes = def.passes_potential();
+            if ui.checkbox(&mut passes, "").on_hover_text(tr("The wires after its poles (1 to 2, 3 to 4, N to N') take the potential before them, with its colour and cross-section: the wire after a circuit breaker is still L1")).changed() {
+                def.pass_potential = Some(passes);
+            }
+            ui.end_row();
+            ui.label(tr("Placement scheme"));
+            let shown = schemes.iter().find(|s| s.0 == def.scheme).map(|s| s.1.clone()).unwrap_or_else(|| tr("(none)").into());
+            egui::ComboBox::from_id_salt("fn_scheme").selected_text(shown).show_ui(ui, |ui| {
+                ui.selectable_value(&mut def.scheme, String::new(), tr("(none)"));
+                for (name, title) in &schemes {
+                    ui.selectable_value(&mut def.scheme, name.clone(), title);
+                }
+            });
+            ui.end_row();
+            ui.label(tr("Description"));
+            ui.text_edit_singleline(&mut def.description);
+            ui.end_row();
         });
-        ui.end_row();
-        ui.label(tr("Description"));
-        ui.text_edit_singleline(&mut def.description);
-        ui.end_row();
     });
-    ui.label(RichText::new(tr("Default values")).strong());
-    egui::Grid::new("fn_defaults").num_columns(3).striped(true).show(ui, |ui| {
-        for (k, pd) in &pdefs {
-            ui.label(pd.as_ref().map(|d| d.title_of(k)).unwrap_or_else(|| k.clone())).on_hover_text(k);
-            if let Some(v) = def.defaults.get_mut(k) {
-                let r = ui.text_edit_singleline(v);
-                if r.lost_focus() {
-                    if let Some(norm) = pd.as_ref().and_then(|d| d.check(v).ok()) {
-                        *v = norm;
+    ui.add_space(6.0);
+    card(ui, |ui| {
+        card_header(ui, tr("Default values"));
+        egui::ScrollArea::horizontal().id_salt("fn_defaults_h").auto_shrink([false, true]).show(ui, |ui| {
+            egui::Grid::new("fn_defaults").num_columns(3).striped(true).show(ui, |ui| {
+                for (k, pd) in &pdefs {
+                    ui.label(pd.as_ref().map(|d| d.title_of(k)).unwrap_or_else(|| k.clone())).on_hover_text(k);
+                    if let Some(v) = def.defaults.get_mut(k) {
+                        let r = ui.text_edit_singleline(v);
+                        if r.lost_focus() {
+                            if let Some(norm) = pd.as_ref().and_then(|d| d.check(v).ok()) {
+                                *v = norm;
+                            }
+                        }
+                        if let Some(Err(e)) = pd.as_ref().map(|d| d.check(v)) {
+                            r.on_hover_text(e);
+                        } else if let Some(d) = pd.as_ref().filter(|d| !v.trim().is_empty() && !d.allows(OverrideLevel::Function)) {
+                            r.on_hover_text(tr_fmt!("{} cannot be changed for a function definition", d.title()));
+                        }
                     }
+                    if icons::button(ui, Icon::Delete, tr("Remove")).clicked() {
+                        out.steps.push(Step::RemoveDefault(d.key.clone(), k.clone()));
+                    }
+                    ui.end_row();
                 }
-                if let Some(Err(e)) = pd.as_ref().map(|d| d.check(v)) {
-                    r.on_hover_text(e);
-                } else if let Some(d) = pd.as_ref().filter(|d| !v.trim().is_empty() && !d.allows(OverrideLevel::Function)) {
-                    r.on_hover_text(tr_fmt!("{} cannot be changed for a function definition", d.title()));
-                }
-            }
-            if icons::button(ui, Icon::Delete, tr("Remove")).clicked() {
-                out.steps.push(Step::RemoveDefault(d.key.clone(), k.clone()));
-            }
-            ui.end_row();
+            });
+        });
+        if let Some(k) = key_picker_at(ui, prj, &classes, true, Some(OverrideLevel::Function), tr("➕ Default value")) {
+            out.steps.push(Step::AddDefault(d.key.clone(), k));
         }
     });
-    if let Some(k) = key_picker_at(ui, prj, &classes, true, Some(OverrideLevel::Function), tr("➕ Default value")) {
-        out.steps.push(Step::AddDefault(d.key.clone(), k));
-    }
-    ui.separator();
-    ui.horizontal(|ui| {
+    ui.add_space(6.0);
+    ui.horizontal_wrapped(|ui| {
         if ui.button(tr("Duplicate")).clicked() {
             out.steps.push(Step::DeriveFunction(d.key.clone()));
         }
@@ -668,84 +700,104 @@ pub fn schemes_tab(ui: &mut egui::Ui, prj: &Project, st: &mut PropertiesUi, out:
     for s in prj.pages.iter().flat_map(|p| p.symbols.iter()).filter(|s| !s.scheme.is_empty()) {
         *users.entry(s.scheme.clone()).or_default() += 1;
     }
-    ui.columns(2, |cols| {
-        let ui = &mut cols[0];
-        ui.horizontal(|ui| {
-            ui.add(egui::TextEdit::singleline(&mut st.new_scheme).hint_text(tr("New scheme")).desired_width(140.0));
-            if icons::button(ui, Icon::Plus, tr("New, empty placement scheme")).clicked() {
-                out.steps.push(Step::NewScheme(st.new_scheme.trim().into()));
-            }
-        });
-        egui::ScrollArea::vertical().id_salt("scheme_list").auto_shrink([false, false]).show(ui, |ui| {
-            for s in props::all_schemes(prj) {
-                let n = users.get(&s.name).copied().unwrap_or(0);
-                let mut text = RichText::new(if n > 0 { format!("{} ({n})", s.title()) } else { s.title() });
-                if !s.builtin {
-                    text = text.strong();
+    egui::Panel::left("scheme_list_panel").resizable(true).default_size(240.0).size_range(160.0..=420.0).show(ui, |ui| {
+        card(ui, |ui| {
+            ui.horizontal(|ui| {
+                ui.add(egui::TextEdit::singleline(&mut st.new_scheme).hint_text(tr("New scheme")).desired_width((ui.available_width() - 32.0).max(80.0)));
+                if icons::button(ui, Icon::Plus, tr("New, empty placement scheme")).clicked() {
+                    out.steps.push(Step::NewScheme(st.new_scheme.trim().into()));
                 }
-                if ui.selectable_label(st.scheme == s.name, text).clicked() {
-                    st.scheme = s.name.clone();
+            });
+            ui.add_space(4.0);
+            egui::ScrollArea::vertical().id_salt("scheme_list").auto_shrink([false, false]).show(ui, |ui| {
+                for s in props::all_schemes(prj) {
+                    let n = users.get(&s.name).copied().unwrap_or(0);
+                    let mut text = RichText::new(if n > 0 { format!("{} ({n})", s.title()) } else { s.title() });
+                    if !s.builtin {
+                        text = text.strong();
+                    }
+                    if ui.selectable_label(st.scheme == s.name, text).clicked() {
+                        st.scheme = s.name.clone();
+                    }
                 }
-            }
+            });
         });
-        let ui = &mut cols[1];
-        let Some(scheme) = props::scheme(prj, &st.scheme).cloned() else {
-            ui.weak(tr("Select a placement scheme. A scheme places properties beside symbols; symbols using it are updated when it changes."));
-            return;
-        };
-        ui.label(RichText::new(scheme.title()).strong());
-        let classes = ObjectClass::ALL;
-        if scheme.builtin {
-            for e in &scheme.entries {
-                ui.label(properties::def(prj, &e.key).map(|d| d.title_of(&e.key)).unwrap_or_else(|| e.key.clone()));
-            }
-            if ui.button(tr("Duplicate")).clicked() {
-                out.steps.push(Step::DuplicateScheme(scheme.name.clone()));
-            }
-            return;
-        }
-        let titles: Vec<String> = scheme.entries.iter().map(|e| properties::def(prj, &e.key).map(|d| d.title_of(&e.key)).unwrap_or_else(|| e.key.clone())).collect();
-        let added = key_picker(ui, prj, &classes, false, tr("➕ Property"));
-        let layer_names: Vec<String> = prj.layers.iter().map(|l| l.name.clone()).collect();
-        // Drawn on a copy: what the user types or drags is an edit that stays open.
-        let mut s = scheme.clone();
-        ui.horizontal(|ui| {
-            ui.label(tr("Description"));
-            ui.text_edit_singleline(&mut s.description);
-        });
-        egui::Grid::new("scheme_entries").num_columns(6).striped(true).show(ui, |ui| {
-            for (i, e) in s.entries.iter_mut().enumerate() {
-                ui.label(&titles[i]).on_hover_text(&e.key);
-                ui.add(egui::DragValue::new(&mut e.offset.x).speed(0.5).prefix("x ").suffix(" mm"));
-                ui.add(egui::DragValue::new(&mut e.offset.y).speed(0.5).prefix("y ").suffix(" mm"));
-                ui.add(egui::DragValue::new(&mut e.size).range(1.0..=10.0).clamp_existing_to_range(false).speed(0.1).suffix(" mm"));
-                ui.horizontal(|ui| {
-                    anchor_combo(ui, ("scheme_anchor", i), &mut e.anchor);
-                    ui.checkbox(&mut e.name, tr("Name")).on_hover_text(tr("Shown as \"Name: value\""));
+    });
+    egui::CentralPanel::default().show(ui, |ui| {
+        egui::ScrollArea::vertical().id_salt("scheme_details_scroll").auto_shrink([false, false]).show(ui, |ui| {
+            let Some(scheme) = props::scheme(prj, &st.scheme).cloned() else {
+                card(ui, |ui| {
+                    ui.weak(tr("Select a placement scheme. A scheme places properties beside symbols; symbols using it are updated when it changes."));
                 });
-                if icons::button(ui, Icon::Delete, tr("Remove")).clicked() {
-                    out.steps.push(Step::RemoveEntry(scheme.name.clone(), i, e.key.clone()));
+                return;
+            };
+            let classes = ObjectClass::ALL;
+            if scheme.builtin {
+                card(ui, |ui| {
+                    card_header(ui, &scheme.title());
+                    for e in &scheme.entries {
+                        ui.label(properties::def(prj, &e.key).map(|d| d.title_of(&e.key)).unwrap_or_else(|| e.key.clone()));
+                    }
+                    ui.add_space(6.0);
+                    if ui.button(tr("Duplicate")).clicked() {
+                        out.steps.push(Step::DuplicateScheme(scheme.name.clone()));
+                    }
+                });
+                return;
+            }
+            let titles: Vec<String> = scheme.entries.iter().map(|e| properties::def(prj, &e.key).map(|d| d.title_of(&e.key)).unwrap_or_else(|| e.key.clone())).collect();
+            let layer_names: Vec<String> = prj.layers.iter().map(|l| l.name.clone()).collect();
+            // Drawn on a copy: what the user types or drags is an edit that stays open.
+            let mut s = scheme.clone();
+            card(ui, |ui| {
+                card_header(ui, &scheme.title());
+                ui.horizontal(|ui| {
+                    ui.label(tr("Description"));
+                    ui.text_edit_singleline(&mut s.description);
+                });
+                let added = key_picker(ui, prj, &classes, false, tr("➕ Property"));
+                ui.add_space(4.0);
+                egui::ScrollArea::horizontal().id_salt("scheme_entries_h").auto_shrink([false, true]).show(ui, |ui| {
+                    egui::Grid::new("scheme_entries").num_columns(6).striped(true).show(ui, |ui| {
+                        for (i, e) in s.entries.iter_mut().enumerate() {
+                            ui.label(&titles[i]).on_hover_text(&e.key);
+                            ui.add(egui::DragValue::new(&mut e.offset.x).speed(0.5).prefix("x ").suffix(" mm"));
+                            ui.add(egui::DragValue::new(&mut e.offset.y).speed(0.5).prefix("y ").suffix(" mm"));
+                            ui.add(egui::DragValue::new(&mut e.size).range(1.0..=10.0).clamp_existing_to_range(false).speed(0.1).suffix(" mm"));
+                            ui.horizontal(|ui| {
+                                anchor_combo(ui, ("scheme_anchor", i), &mut e.anchor);
+                                ui.checkbox(&mut e.name, tr("Name")).on_hover_text(tr("Shown as \"Name: value\""));
+                            });
+                            if icons::button(ui, Icon::Delete, tr("Remove")).clicked() {
+                                out.steps.push(Step::RemoveEntry(scheme.name.clone(), i, e.key.clone()));
+                            }
+                            ui.end_row();
+                        }
+                    });
+                });
+                if let Some(k) = added {
+                    out.steps.push(Step::AddEntry(scheme.name.clone(), k));
                 }
-                ui.end_row();
+            });
+            ui.add_space(6.0);
+            card(ui, |ui| {
+                super::arrangement_ui::arranged(ui, "scheme_pin_labels", tr("Connection point designations"), &mut s.pin_labels, true, &layer_names);
+                super::arrangement_ui::arranged(ui, "scheme_contact_image", tr("Contact image"), &mut s.contact_image, false, &layer_names);
+                ui.weak(tr("Positions are relative to the lower right corner of the symbol."));
+            });
+            ui.add_space(6.0);
+            ui.horizontal_wrapped(|ui| {
+                if ui.add_enabled_ui(commands, |ui| ui.button(tr("Place again at all symbols using it"))).inner.on_disabled_hover_text(tr("The plugin of properties is switched off")).clicked() {
+                    out.steps.push(Step::Reapply(scheme.name.clone()));
+                }
+                if icons::text_button(ui, Icon::Delete, tr("Delete")).on_hover_text(tr("Symbols using it keep their placed properties")).clicked() {
+                    out.steps.push(Step::DeleteScheme(scheme.name.clone()));
+                }
+            });
+            if differ(&s, &scheme) {
+                out.edit = Some(Edit::Scheme(s));
             }
         });
-        if let Some(k) = added {
-            out.steps.push(Step::AddEntry(scheme.name.clone(), k));
-        }
-        super::arrangement_ui::arranged(ui, "scheme_pin_labels", tr("Connection point designations"), &mut s.pin_labels, true, &layer_names);
-        super::arrangement_ui::arranged(ui, "scheme_contact_image", tr("Contact image"), &mut s.contact_image, false, &layer_names);
-        ui.weak(tr("Positions are relative to the lower right corner of the symbol."));
-        ui.horizontal(|ui| {
-            if ui.add_enabled_ui(commands, |ui| ui.button(tr("Place again at all symbols using it"))).inner.on_disabled_hover_text(tr("The plugin of properties is switched off")).clicked() {
-                out.steps.push(Step::Reapply(scheme.name.clone()));
-            }
-            if icons::text_button(ui, Icon::Delete, tr("Delete")).on_hover_text(tr("Symbols using it keep their placed properties")).clicked() {
-                out.steps.push(Step::DeleteScheme(scheme.name.clone()));
-            }
-        });
-        if differ(&s, &scheme) {
-            out.edit = Some(Edit::Scheme(s));
-        }
     });
 }
 
@@ -768,43 +820,46 @@ pub fn values_tab(ui: &mut egui::Ui, prj: &Project, st: &mut PropertiesUi, out: 
     let stats = properties::statistics(prj);
     if !stats.is_empty() {
         ui.weak(stats.iter().map(|(c, n)| format!("{}: {n}", c.title())).collect::<Vec<_>>().join("   "));
+        ui.add_space(4.0);
     }
     let mut obj = None;
-    ui.horizontal_wrapped(|ui| {
-        for (t, name) in [(Target::Project, tr("Project")), (Target::Page, tr("Page")), (Target::Device, tr("Device")), (Target::Cable, tr("Cable"))] {
-            if ui.selectable_value(&mut st.target, t, name).changed() {
-                st.target_key.clear();
-            }
-        }
-        let items: Vec<(String, String)> = match st.target {
-            Target::Project => Vec::new(),
-            Target::Page => prj.pages.iter().map(|p| (p.id.to_string(), format!("{} {}", p.name, p.description))).collect(),
-            Target::Device => prj.all_tags().into_iter().map(|t| (t.clone(), t)).collect(),
-            Target::Cable => prj.cables.iter().map(|c| (c.tag.clone(), c.tag.clone())).collect(),
-        };
-        if st.target != Target::Project {
-            if st.target_key.is_empty() {
-                if let Some(first) = items.first() {
-                    st.target_key = first.0.clone();
+    toolbar(ui, |ui| {
+        ui.horizontal_wrapped(|ui| {
+            for (t, name) in [(Target::Project, tr("Project")), (Target::Page, tr("Page")), (Target::Device, tr("Device")), (Target::Cable, tr("Cable"))] {
+                if ui.selectable_value(&mut st.target, t, name).changed() {
+                    st.target_key.clear();
                 }
             }
-            let shown = items.iter().find(|i| i.0 == st.target_key).map(|i| i.1.clone()).unwrap_or_default();
-            egui::ComboBox::from_id_salt("values_obj").selected_text(shown).height(360.0).show_ui(ui, |ui| {
-                for (k, t) in &items {
-                    ui.selectable_value(&mut st.target_key, k.clone(), t);
+            let items: Vec<(String, String)> = match st.target {
+                Target::Project => Vec::new(),
+                Target::Page => prj.pages.iter().map(|p| (p.id.to_string(), format!("{} {}", p.name, p.description))).collect(),
+                Target::Device => prj.all_tags().into_iter().map(|t| (t.clone(), t)).collect(),
+                Target::Cable => prj.cables.iter().map(|c| (c.tag.clone(), c.tag.clone())).collect(),
+            };
+            if st.target != Target::Project {
+                if st.target_key.is_empty() {
+                    if let Some(first) = items.first() {
+                        st.target_key = first.0.clone();
+                    }
                 }
-            });
-        }
-        obj = match st.target {
-            Target::Project => Some(Object::Project),
-            Target::Page => st.target_key.parse().ok().map(Object::Page),
-            Target::Device if !st.target_key.is_empty() => Some(Object::Device(st.target_key.clone())),
-            Target::Cable if !st.target_key.is_empty() => Some(Object::Cable(st.target_key.clone())),
-            _ => None,
-        };
+                let shown = items.iter().find(|i| i.0 == st.target_key).map(|i| i.1.clone()).unwrap_or_default();
+                egui::ComboBox::from_id_salt("values_obj").selected_text(shown).height(360.0).show_ui(ui, |ui| {
+                    for (k, t) in &items {
+                        ui.selectable_value(&mut st.target_key, k.clone(), t);
+                    }
+                });
+            }
+            obj = match st.target {
+                Target::Project => Some(Object::Project),
+                Target::Page => st.target_key.parse().ok().map(Object::Page),
+                Target::Device if !st.target_key.is_empty() => Some(Object::Device(st.target_key.clone())),
+                Target::Cable if !st.target_key.is_empty() => Some(Object::Cable(st.target_key.clone())),
+                _ => None,
+            };
+        });
     });
-    ui.separator();
-    match obj {
+    ui.add_space(6.0);
+    card(ui, |ui| match obj {
         Some(obj) if obj.exists(prj) => {
             egui::ScrollArea::vertical().id_salt("values_grid").auto_shrink([false, false]).show(ui, |ui| {
                 out.steps.extend(property_grid_edits(ui, prj, &obj, &mut st.values_grid, "values").into_iter().map(|e| e.step(&obj)));
@@ -813,7 +868,7 @@ pub fn values_tab(ui: &mut egui::Ui, prj: &Project, st: &mut PropertiesUi, out: 
         _ => {
             ui.weak(tr("Nothing to show"));
         }
-    }
+    });
 }
 
 // ------------------------------------------------------------- property grid

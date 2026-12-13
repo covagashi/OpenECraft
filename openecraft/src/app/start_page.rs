@@ -1,82 +1,89 @@
 use super::*;
 use crate::commands;
+use openecraft_panes::ui_kit::{card, card_header};
 pub(crate) use openecraft_panes::app::start_page::*;
 
 impl App {
     pub(super) fn start_page(&mut self, ui: &mut egui::Ui) {
-        ui.label(RichText::new(tr("Welcome to OpenECraft")).strong());
-        ui.label(tr("An open electrical CAE editor in the spirit of EPLAN Electric P8."));
-        if !self.closed {
-            ui.weak(tr_fmt!("Project: {}", self.session.prj.info.name));
-        }
-        ui.add_space(12.0);
-        ui.horizontal_wrapped(|ui| {
-            for c in [Cmd::NewProject, Cmd::ProjectWizard, Cmd::Open, Cmd::OpenDemo, Cmd::NewFromTemplateFile] {
-                let d = commands::def(c);
-                let r = super::backstage::tile(ui, d.icon, tr(d.title));
-                let r = if d.tip.is_empty() { r } else { r.on_hover_text(tr(d.tip)) };
-                if r.clicked() {
-                    self.run(&ui.ctx().clone(), c);
-                }
+        card(ui, |ui| {
+            card_header(ui, tr("Welcome to OpenECraft"));
+            ui.label(tr("An open electrical CAE editor in the spirit of EPLAN Electric P8."));
+            if !self.closed {
+                ui.weak(tr_fmt!("Project: {}", self.session.prj.info.name));
             }
+            ui.add_space(8.0);
+            ui.horizontal_wrapped(|ui| {
+                for c in [Cmd::NewProject, Cmd::ProjectWizard, Cmd::Open, Cmd::OpenDemo, Cmd::NewFromTemplateFile] {
+                    let d = commands::def(c);
+                    let r = super::backstage::tile(ui, d.icon, tr(d.title));
+                    let r = if d.tip.is_empty() { r } else { r.on_hover_text(tr(d.tip)) };
+                    if r.clicked() {
+                        self.run(&ui.ctx().clone(), c);
+                    }
+                }
+            });
         });
-        ui.add_space(16.0);
+        ui.add_space(10.0);
         if ui.available_width() >= TWO_COLUMNS {
             // Columns are justified: their texts would be spread to the full width.
             let layout = egui::Layout::top_down(egui::Align::Min);
             ui.columns(2, |cols| {
-                cols[0].with_layout(layout, |ui| self.recent_list(ui));
-                cols[1].with_layout(layout, |ui| self.demo_and_examples(ui));
+                cols[0].with_layout(layout, |ui| card(ui, |ui| self.recent_list(ui)));
+                cols[1].with_layout(layout, |ui| card(ui, |ui| self.demo_and_examples(ui)));
             });
         } else {
-            self.recent_list(ui);
-            ui.add_space(12.0);
-            self.demo_and_examples(ui);
+            card(ui, |ui| self.recent_list(ui));
+            ui.add_space(10.0);
+            card(ui, |ui| self.demo_and_examples(ui));
         }
-        ui.add_space(16.0);
-        self.server_projects(ui);
-        ui.add_space(16.0);
-        ui.label(RichText::new(tr("Getting started")).strong());
-        ui.horizontal_wrapped(|ui| {
-            // All chapters of docs/tutorial.md, numbered like there.
-            for (n, icon, title) in [
-                (1, Icon::FileNew, tr("A new project")),
-                (2, Icon::PageProperties, tr("Pages and structure")),
-                (3, Icon::InsertCenter, tr("Placing symbols")),
-                (4, Icon::Wire, tr("Wires and potentials")),
-                (5, Icon::Parts, tr("Parts")),
-                (6, Icon::Terminal, tr("Terminals and plugs")),
-                (7, Icon::Plc, tr("PLC")),
-                (8, Icon::Check, tr("The project check")),
-                (9, Icon::Report, tr("Reports")),
-                (10, Icon::Enclosure, tr("Panel layout")),
-                (11, Icon::Upload, tr("Printing and export")),
-                (12, Icon::Compare, tr("Changes and review")),
-                (13, Icon::Plugin, tr("Automation")),
-            ] {
-                if super::backstage::tile(ui, icon, &format!("{n}. {title}")).clicked() {
-                    self.help_chapter(n);
+        ui.add_space(10.0);
+        card(ui, |ui| self.server_projects(ui));
+        ui.add_space(10.0);
+        card(ui, |ui| {
+            card_header(ui, tr("Getting started"));
+            ui.horizontal_wrapped(|ui| {
+                // All chapters of docs/tutorial.md, numbered like there.
+                for (n, icon, title) in [
+                    (1, Icon::FileNew, tr("A new project")),
+                    (2, Icon::PageProperties, tr("Pages and structure")),
+                    (3, Icon::InsertCenter, tr("Placing symbols")),
+                    (4, Icon::Wire, tr("Wires and potentials")),
+                    (5, Icon::Parts, tr("Parts")),
+                    (6, Icon::Terminal, tr("Terminals and plugs")),
+                    (7, Icon::Plc, tr("PLC")),
+                    (8, Icon::Check, tr("The project check")),
+                    (9, Icon::Report, tr("Reports")),
+                    (10, Icon::Enclosure, tr("Panel layout")),
+                    (11, Icon::Upload, tr("Printing and export")),
+                    (12, Icon::Compare, tr("Changes and review")),
+                    (13, Icon::Plugin, tr("Automation")),
+                ] {
+                    if super::backstage::tile(ui, icon, &format!("{n}. {title}")).clicked() {
+                        self.help_chapter(n);
+                    }
                 }
+            });
+        });
+        ui.add_space(10.0);
+        card(ui, |ui| {
+            card_header(ui, tr("What is new"));
+            for line in [
+                tr("The ribbon with the File tab replaces the menus; Ctrl+Shift+P finds any command."),
+                tr("Every tool is a pane: drag its tab beside the page, into the navigators or out as a window."),
+                tr("Workspaces for the schematic, the panel layout, the wiring and mounting assistants, the review and the pre-planning."),
+                tr("The Insert center finds symbols, macros, devices and unplaced functions; favorites and recently used ones come first."),
+            ] {
+                ui.label(format!("•  {line}"));
             }
         });
-        ui.add_space(16.0);
-        ui.label(RichText::new(tr("What is new")).strong());
-        for line in [
-            tr("The ribbon with the File tab replaces the menus; Ctrl+Shift+P finds any command."),
-            tr("Every tool is a pane: drag its tab beside the page, into the navigators or out as a window."),
-            tr("Workspaces for the schematic, the panel layout, the wiring and mounting assistants, the review and the pre-planning."),
-            tr("The Insert center finds symbols, macros, devices and unplaced functions; favorites and recently used ones come first."),
-        ] {
-            ui.label(format!("•  {line}"));
-        }
     }
 
     /// The projects of the project server, apart from the local files: a click opens
     /// one there (asking before unsaved changes are dropped).
     fn server_projects(&mut self, ui: &mut egui::Ui) {
-        ui.label(RichText::new(tr_fmt!("Projects on the project server {}", self.remote.url)).strong());
+        card_header(ui, &tr_fmt!("Projects on the project server {}", self.remote.url));
         let has_user = self.remote.named();
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             if ui.add_enabled_ui(!self.remote.busy(), |ui| icons::text_button(ui, Icon::Rotate, tr("List projects"))).inner.clicked() {
                 self.remote.list();
             }

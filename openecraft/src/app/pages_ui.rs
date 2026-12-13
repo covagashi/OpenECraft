@@ -6,6 +6,7 @@ use openecraft_core::frame::{self, Labels, Paper};
 use crate::io::{Loaded, Purpose};
 use openecraft_core::page_templates::{self, Library};
 use egui::RichText;
+use openecraft_panes::ui_kit::{card, toolbar};
 pub(crate) use openecraft_panes::app::pages_ui::*;
 
 impl App {
@@ -24,54 +25,59 @@ impl App {
         let shadowed = prj.shadowed("plot_frame", &pu.frame).map(str::to_string);
         let custom = prj.forms.frames.iter().position(|f| f.name == pu.frame).filter(|_| shadowed.is_none());
         let title_blocks = openecraft_core::forms::names(prj);
-        ui.horizontal_wrapped(|ui| {
-            ui.label(tr("Plot frame"));
-            egui::ComboBox::from_id_salt("frame_sel").selected_text(frame::display_name(&pu.frame)).width(200.0).show_ui(ui, |ui| {
-                for n in &names {
-                    let label = match prj.shadowed("plot_frame", n) {
-                        Some(standard) => tr_fmt!("{} (standard {})", frame::display_name(n), standard),
-                        None if frame::is_builtin(n) && prj.library_plot_frame(n).is_none() => tr_fmt!("{} (built-in)", frame::display_name(n)),
-                        None => frame::display_name(n),
-                    };
-                    if ui.selectable_label(&pu.frame == n, label).clicked() {
-                        pu.frame = n.clone();
-                        pu.rename = n.clone();
+        toolbar(ui, |ui| {
+            ui.horizontal_wrapped(|ui| {
+                ui.label(tr("Plot frame"));
+                egui::ComboBox::from_id_salt("frame_sel").selected_text(frame::display_name(&pu.frame)).width(200.0).show_ui(ui, |ui| {
+                    for n in &names {
+                        let label = match prj.shadowed("plot_frame", n) {
+                            Some(standard) => tr_fmt!("{} (standard {})", frame::display_name(n), standard),
+                            None if frame::is_builtin(n) && prj.library_plot_frame(n).is_none() => tr_fmt!("{} (built-in)", frame::display_name(n)),
+                            None => frame::display_name(n),
+                        };
+                        if ui.selectable_label(&pu.frame == n, label).clicked() {
+                            pu.frame = n.clone();
+                            pu.rename = n.clone();
+                        }
+                    }
+                });
+                if ui.button(tr("Copy as new")).on_hover_text(tr("Editable copy of this plot frame")).clicked() {
+                    let mut name = tr_fmt!("{} (copy)", frame::display_name(&pu.frame));
+                    while names.contains(&name) {
+                        name.push('+');
+                    }
+                    step = Some(Step::CopyFrame { from: pu.frame.clone(), name });
+                }
+                let is_default = pu.frame == default;
+                if ui.add_enabled(!is_default, egui::Button::new(tr("Use as project default"))).on_hover_text(tr("Frame of all pages that do not choose one")).clicked() {
+                    step = Some(Step::DefaultFrame(pu.frame.clone()));
+                }
+                if let Some(i) = custom {
+                    let used = prj.pages.iter().filter(|p| p.frame == pu.frame).count();
+                    if ui.add_enabled(used == 0 && !is_default, egui::Button::new(tr("Delete"))).on_hover_text(tr("Only frames no page uses can be deleted")).clicked() {
+                        step = Some(Step::DeleteFrame(i, pu.frame.clone()));
                     }
                 }
             });
-            if ui.button(tr("Copy as new")).on_hover_text(tr("Editable copy of this plot frame")).clicked() {
-                let mut name = tr_fmt!("{} (copy)", frame::display_name(&pu.frame));
-                while names.contains(&name) {
-                    name.push('+');
-                }
-                step = Some(Step::CopyFrame { from: pu.frame.clone(), name });
-            }
-            let is_default = pu.frame == default;
-            if ui.add_enabled(!is_default, egui::Button::new(tr("Use as project default"))).on_hover_text(tr("Frame of all pages that do not choose one")).clicked() {
-                step = Some(Step::DefaultFrame(pu.frame.clone()));
-            }
-            if let Some(i) = custom {
-                let used = prj.pages.iter().filter(|p| p.frame == pu.frame).count();
-                if ui.add_enabled(used == 0 && !is_default, egui::Button::new(tr("Delete"))).on_hover_text(tr("Only frames no page uses can be deleted")).clicked() {
-                    step = Some(Step::DeleteFrame(i, pu.frame.clone()));
-                }
-            }
         });
         if step.is_some() {
             self.frame_step(ui.ctx(), step);
             return;
         }
+        ui.add_space(4.0);
         ui.weak(tr_fmt!("Project default: {}", frame::display_name(&default)));
         if let Some(standard) = &shadowed {
             ui.weak(tr_fmt!("From the standard {}: copy it to change it", standard));
         }
-        ui.separator();
+        ui.add_space(4.0);
         let mut f = frame::find(prj, &pu.frame);
         let used = prj.pages.iter().enumerate().filter(|(i, _)| frame::page_frame_name(prj, *i) == pu.frame).count();
-        ui.horizontal_top(|ui| {
-            ui.vertical(|ui| {
-                ui.add_enabled_ui(custom.is_some(), |ui| {
-                    egui::Grid::new("frame_props").num_columns(2).spacing([10.0, 4.0]).show(ui, |ui| {
+        egui::ScrollArea::vertical().id_salt("frame_scroll").auto_shrink([false, false]).show(ui, |ui| {
+            egui::ScrollArea::horizontal().id_salt("frame_scroll_h").auto_shrink([false, true]).show(ui, |ui| {
+                ui.horizontal_top(|ui| {
+                    card(ui, |ui| {
+                        ui.add_enabled_ui(custom.is_some(), |ui| {
+                            egui::Grid::new("frame_props").num_columns(2).spacing([10.0, 4.0]).show(ui, |ui| {
                         ui.label(tr("Name"));
                         ui.horizontal(|ui| {
                             ui.add(egui::TextEdit::singleline(&mut pu.rename).desired_width(160.0));
@@ -170,20 +176,21 @@ impl App {
                         ui.end_row();
                     });
                 });
-                if custom.is_none() {
-                    ui.weak(tr("Built-in frames cannot be changed; copy one to adapt it."));
-                }
-            });
-            ui.separator();
-            ui.vertical(|ui| {
-                frame_preview(ui, &f, prj, self.session.page);
-                if !f.artwork.is_empty() {
-                    ui.label(tr_fmt!("Frame artwork: {} primitives", f.artwork.len()));
-                }
-                ui.label(RichText::new(f.summary()).strong());
-                let a = f.area();
-                ui.label(tr_fmt!("Drawing area {} x {} mm, column width {} mm", format!("{:.0}", a.width()), format!("{:.0}", a.height()), format!("{:.1}", f.column_width())));
-                ui.label(tr_fmt!("Used by {} pages", used));
+                        if custom.is_none() {
+                            ui.weak(tr("Built-in frames cannot be changed; copy one to adapt it."));
+                        }
+                    });
+                    card(ui, |ui| {
+                        frame_preview(ui, &f, prj, self.session.page);
+                        if !f.artwork.is_empty() {
+                            ui.label(tr_fmt!("Frame artwork: {} primitives", f.artwork.len()));
+                        }
+                        ui.label(RichText::new(f.summary()).strong());
+                        let a = f.area();
+                        ui.label(tr_fmt!("Drawing area {} x {} mm, column width {} mm", format!("{:.0}", a.width()), format!("{:.0}", a.height()), format!("{:.1}", f.column_width())));
+                        ui.label(tr_fmt!("Used by {} pages", used));
+                    });
+                });
             });
         });
         // The values first: a rename is a step of its own after them.
@@ -219,52 +226,57 @@ impl App {
         let mut action = None;
         let mut insert = None;
         let mut remove = None;
-        ui.horizontal(|ui| {
-            if ui.button(tr("Save current page as template…")).clicked() {
-                self.open_save_template();
-            }
-            if ui.button(tr("Import…")).on_hover_text(tr("Page templates (JSON) from another project")).clicked() {
-                action = Some(TemplateAction::Import);
-            }
-            if ui.add_enabled(!self.session.prj.page_templates.is_empty(), egui::Button::new(tr("Export…"))).on_hover_text(tr("The project's own page templates as a file")).clicked() {
-                action = Some(TemplateAction::Export);
-            }
-        });
-        ui.weak(tr("A template sets the page type, plot frame, title block, structure and description of a new page and places its content."));
-        ui.separator();
-        egui::ScrollArea::vertical().auto_shrink([false, true]).show(ui, |ui| {
-            egui::Grid::new("page_templates").num_columns(6).striped(true).spacing([12.0, 4.0]).show(ui, |ui| {
-                ui.strong(tr("Name"));
-                ui.strong(tr("Page type"));
-                ui.strong(tr("Plot frame"));
-                ui.strong(tr("Description"));
-                ui.strong(tr("Content"));
-                ui.label("");
-                ui.end_row();
-                for t in page_templates::all(&self.session.prj) {
-                    let standard = self.session.prj.shadowed("page_template", &t.name).map(str::to_string);
-                    let own = standard.is_none() && self.session.prj.page_templates.iter().any(|x| x.name == t.name);
-                    let name = page_templates::display_name(&t.name);
-                    ui.label(match &standard {
-                        Some(standard) => RichText::new(tr_fmt!("{} (standard {})", name, standard)),
-                        None if own => RichText::new(&name).strong(),
-                        None => RichText::new(tr_fmt!("{} (built-in)", name)),
-                    });
-                    ui.label(t.kind.label());
-                    ui.label(if t.frame.is_empty() { tr("(project default)").to_string() } else { frame::display_name(&t.frame) });
-                    ui.label(&t.description);
-                    let n = t.content.symbols.len() + t.content.wires.len() + t.content.texts.len() + t.content.shapes.len();
-                    ui.label(n.to_string());
-                    ui.horizontal(|ui| {
-                        if ui.button(tr("Insert page")).on_hover_text(tr("New page after the current one")).clicked() {
-                            insert = Some(t.clone());
-                        }
-                        if own && icons::button(ui, Icon::Delete, tr("Delete")).clicked() {
-                            remove = Some(t.name.clone());
-                        }
-                    });
-                    ui.end_row();
+        toolbar(ui, |ui| {
+            ui.horizontal_wrapped(|ui| {
+                if ui.button(tr("Save current page as template…")).clicked() {
+                    self.open_save_template();
                 }
+                if ui.button(tr("Import…")).on_hover_text(tr("Page templates (JSON) from another project")).clicked() {
+                    action = Some(TemplateAction::Import);
+                }
+                if ui.add_enabled(!self.session.prj.page_templates.is_empty(), egui::Button::new(tr("Export…"))).on_hover_text(tr("The project's own page templates as a file")).clicked() {
+                    action = Some(TemplateAction::Export);
+                }
+            });
+        });
+        ui.add_space(4.0);
+        ui.weak(tr("A template sets the page type, plot frame, title block, structure and description of a new page and places its content."));
+        ui.add_space(6.0);
+        card(ui, |ui| {
+            egui::ScrollArea::both().id_salt("page_templates_scroll").auto_shrink([false, false]).show(ui, |ui| {
+                egui::Grid::new("page_templates").num_columns(6).striped(true).spacing([12.0, 4.0]).show(ui, |ui| {
+                    ui.strong(tr("Name"));
+                    ui.strong(tr("Page type"));
+                    ui.strong(tr("Plot frame"));
+                    ui.strong(tr("Description"));
+                    ui.strong(tr("Content"));
+                    ui.label("");
+                    ui.end_row();
+                    for t in page_templates::all(&self.session.prj) {
+                        let standard = self.session.prj.shadowed("page_template", &t.name).map(str::to_string);
+                        let own = standard.is_none() && self.session.prj.page_templates.iter().any(|x| x.name == t.name);
+                        let name = page_templates::display_name(&t.name);
+                        ui.label(match &standard {
+                            Some(standard) => RichText::new(tr_fmt!("{} (standard {})", name, standard)),
+                            None if own => RichText::new(&name).strong(),
+                            None => RichText::new(tr_fmt!("{} (built-in)", name)),
+                        });
+                        ui.label(t.kind.label());
+                        ui.label(if t.frame.is_empty() { tr("(project default)").to_string() } else { frame::display_name(&t.frame) });
+                        ui.label(&t.description);
+                        let n = t.content.symbols.len() + t.content.wires.len() + t.content.texts.len() + t.content.shapes.len();
+                        ui.label(n.to_string());
+                        ui.horizontal(|ui| {
+                            if ui.button(tr("Insert page")).on_hover_text(tr("New page after the current one")).clicked() {
+                                insert = Some(t.clone());
+                            }
+                            if own && icons::button(ui, Icon::Delete, tr("Delete")).clicked() {
+                                remove = Some(t.name.clone());
+                            }
+                        });
+                        ui.end_row();
+                    }
+                });
             });
         });
         if let Some(t) = insert {

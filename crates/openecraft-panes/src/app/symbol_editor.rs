@@ -647,7 +647,7 @@ pub fn size_rows(ui: &mut egui::Ui, prim: &mut Prim) {
 
 pub fn field_kind_edit(ui: &mut egui::Ui, kind: &mut FieldKind) {
     ui.label(tr("Shows"));
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         ui.selectable_value(kind, FieldKind::Tag, tr("Device tag"));
         ui.selectable_value(kind, FieldKind::TagName, tr("Device name only"));
         let product = if let FieldKind::Product(n) = *kind { n } else { 2 };

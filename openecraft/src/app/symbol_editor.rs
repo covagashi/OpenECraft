@@ -8,6 +8,7 @@ use crate::io::Purpose;
 use openecraft_core::symbols::{self, Prim};
 use openecraft_core::symlib::{self, SymbolLibrary, UserPin, UserSymbol};
 use egui::RichText;
+use openecraft_panes::ui_kit::{card, card_header, toolbar};
 pub(crate) use openecraft_panes::app::symbol_editor::*;
 
 impl App {
@@ -31,28 +32,34 @@ impl App {
                 let max = props_max(ui.available_width(), ui.spacing().item_spacing.x);
                 let panel = egui::Panel::right("symbol_editor_props").resizable(true).default_size(default).size_range(min..=max).show(ui, |ui| {
                     let usage = symlib::usage(prj, &prj.symbols[si].key);
-                    egui::ScrollArea::vertical().id_salt("symprops").show(ui, |ui| {
-                        symbol_properties(ui, prj, u);
-                        ui.separator();
-                        if let Some(a) = element_properties(ui, prj, se, u) {
-                            action = Some(a);
-                        }
-                        ui.separator();
-                        for msg in symlib::problems(u) {
-                            ui.colored_label(crate::style::lock(), format!("⚠ {msg}"));
-                        }
-                        ui.label(tr_fmt!("Placed {}× in the project", usage));
-                        ui.horizontal(|ui| {
-                            if ui.add_enabled_ui(symlib::problems(u).is_empty(), |ui| icons::text_button(ui, Icon::Markup, tr("Place in schematic"))).inner.clicked() {
-                                action = Some(Action::Place(u.key.clone()));
+                    egui::ScrollArea::vertical().id_salt("symprops").auto_shrink([false, false]).show(ui, |ui| {
+                        card(ui, |ui| {
+                            symbol_properties(ui, prj, u);
+                        });
+                        ui.add_space(6.0);
+                        card(ui, |ui| {
+                            if let Some(a) = element_properties(ui, prj, se, u) {
+                                action = Some(a);
                             }
-                            if ui.button(tr("Duplicate")).clicked() {
-                                action = Some(Action::Duplicate(si, prj.symbols[si].key.clone()));
+                        });
+                        ui.add_space(6.0);
+                        card(ui, |ui| {
+                            for msg in symlib::problems(u) {
+                                ui.colored_label(crate::style::lock(), format!("⚠ {msg}"));
                             }
-                            let del = ui.add_enabled_ui(usage == 0, |ui| icons::text_button(ui, Icon::Delete, tr("Delete"))).inner.on_disabled_hover_text(tr("The symbol is placed in the project"));
-                            if del.clicked() {
-                                action = Some(Action::Delete(si, prj.symbols[si].key.clone()));
-                            }
+                            ui.label(tr_fmt!("Placed {}× in the project", usage));
+                            ui.horizontal_wrapped(|ui| {
+                                if ui.add_enabled_ui(symlib::problems(u).is_empty(), |ui| icons::text_button(ui, Icon::Markup, tr("Place in schematic"))).inner.clicked() {
+                                    action = Some(Action::Place(u.key.clone()));
+                                }
+                                if ui.button(tr("Duplicate")).clicked() {
+                                    action = Some(Action::Duplicate(si, prj.symbols[si].key.clone()));
+                                }
+                                let del = ui.add_enabled_ui(usage == 0, |ui| icons::text_button(ui, Icon::Delete, tr("Delete"))).inner.on_disabled_hover_text(tr("The symbol is placed in the project"));
+                                if del.clicked() {
+                                    action = Some(Action::Delete(si, prj.symbols[si].key.clone()));
+                                }
+                            });
                         });
                     });
                 });
@@ -94,7 +101,7 @@ impl App {
                             action = Some(Action::FromImage);
                         }
                     });
-                    ui.horizontal(|ui| {
+                    ui.horizontal_wrapped(|ui| {
                         if icons::text_button(ui, Icon::Upload, tr("Import…")).on_hover_text(tr("Merge a symbol library file")).clicked() {
                             action = Some(Action::Import);
                         }
@@ -102,49 +109,55 @@ impl App {
                             action = Some(Action::Export);
                         }
                     });
-                    ui.separator();
-                    egui::ScrollArea::vertical().id_salt("symlist").max_height(420.0).show(ui, |ui| {
-                        let mut libs: Vec<&str> = prj.symbols.iter().map(|u| u.library.as_str()).collect();
-                        libs.sort();
-                        libs.dedup();
-                        let mut pick = None;
-                        for lib in libs {
-                            ui.label(RichText::new(if lib.is_empty() { "(no library)" } else { lib }).strong());
-                            for u in prj.symbols.iter().filter(|u| u.library == lib) {
-                                let n = symlib::usage(prj, &u.key);
-                                let text = if n > 0 { format!("{}  ({n}×)", u.name) } else { u.name.clone() };
-                                if ui.selectable_label(se.sel.as_ref() == Some(&u.key), text).clicked() {
-                                    pick = Some(u.key.clone());
+                    ui.add_space(4.0);
+                    card(ui, |ui| {
+                        egui::ScrollArea::vertical().id_salt("symlist").auto_shrink([false, false]).show(ui, |ui| {
+                            let mut libs: Vec<&str> = prj.symbols.iter().map(|u| u.library.as_str()).collect();
+                            libs.sort();
+                            libs.dedup();
+                            let mut pick = None;
+                            for lib in libs {
+                                card_header(ui, if lib.is_empty() { "(no library)" } else { lib });
+                                for u in prj.symbols.iter().filter(|u| u.library == lib) {
+                                    let n = symlib::usage(prj, &u.key);
+                                    let text = if n > 0 { format!("{}  ({n}×)", u.name) } else { u.name.clone() };
+                                    if ui.selectable_label(se.sel.as_ref() == Some(&u.key), text).clicked() {
+                                        pick = Some(u.key.clone());
+                                    }
                                 }
+                                ui.add_space(4.0);
                             }
-                        }
-                        if let Some(k) = pick {
-                            se.sel = Some(k);
-                            se.hit = None;
-                            se.start = None;
-                        }
-                        if prj.symbols.is_empty() {
-                            ui.weak(tr("No user symbols yet. Create one or copy a built-in symbol."));
-                        }
+                            if let Some(k) = pick {
+                                se.sel = Some(k);
+                                se.hit = None;
+                                se.start = None;
+                            }
+                            if prj.symbols.is_empty() {
+                                ui.weak(tr("No user symbols yet. Create one or copy a built-in symbol."));
+                            }
+                        });
                     });
                 });
                 se.list = list.response.rect;
                 ui.separator();
                 if let Some(u) = edited.as_mut() {
                     ui.vertical(|ui| {
-                        ui.horizontal_wrapped(|ui| {
-                            for (t, label, tip) in SymTool::ALL {
-                                if ui.selectable_label(se.tool == t, tr(label)).on_hover_text(tr(tip)).clicked() {
-                                    se.set_tool(t);
+                        toolbar(ui, |ui| {
+                            ui.horizontal_wrapped(|ui| {
+                                for (t, label, tip) in SymTool::ALL {
+                                    if ui.selectable_label(se.tool == t, tr(label)).on_hover_text(tr(tip)).clicked() {
+                                        se.set_tool(t);
+                                    }
                                 }
+                            });
+                            if se.tool == SymTool::Text {
+                                ui.horizontal(|ui| {
+                                    ui.label(tr("Text"));
+                                    ui.text_edit_singleline(&mut se.text);
+                                });
                             }
                         });
-                        if se.tool == SymTool::Text {
-                            ui.horizontal(|ui| {
-                                ui.label(tr("Text"));
-                                ui.text_edit_singleline(&mut se.text);
-                            });
-                        }
+                        ui.add_space(4.0);
                         let reserve = ui.text_style_height(&egui::TextStyle::Body) + ui.spacing().item_spacing.y;
                         canvas(ui, se, u, canvas_size(ui.available_size(), reserve));
                         // One line whatever the width, so that the room kept for it is the room it takes.

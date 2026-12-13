@@ -373,7 +373,7 @@ fn restricted_table(ui: &mut egui::Ui, list: &mut Vec<RestrictedArea>) {
     header.show(ui, |ui| {
         ui.weak(tr("Areas of the enclosure kept free of devices (placing) or of cutouts and holes (cut-out); place and size in the coordinates of the face, as its items have them."));
         let mut remove = None;
-        egui::ScrollArea::vertical().id_salt("prestricted_rows").max_height(260.0).show(ui, |ui| {
+        egui::ScrollArea::both().id_salt("prestricted_rows").max_height(260.0).show(ui, |ui| {
             egui::Grid::new("prestricted_grid").num_columns(7).striped(true).spacing([6.0, 4.0]).show(ui, |ui| {
                 for h in [tr("Kind"), tr("Face"), "X", "Y", tr("Width"), tr("Height"), ""] {
                     ui.label(RichText::new(h).strong());
@@ -422,47 +422,49 @@ fn cutout_size(v: &mut f32) -> egui::DragValue<'_> {
 fn cutout_table(ui: &mut egui::Ui, id: &str, list: &mut Vec<PlacedCutout>) {
     let mut remove = None;
     if !list.is_empty() {
-        egui::Grid::new(id).num_columns(8).striped(true).spacing([6.0, 4.0]).show(ui, |ui| {
-            for h in [tr("Shape"), tr("Width / Ø"), tr("Height"), "X", "Y", tr("Angle"), tr("Corner radius"), ""] {
-                ui.label(RichText::new(h).strong());
-            }
-            ui.end_row();
-            for (i, c) in list.iter_mut().enumerate() {
-                let mut round = matches!(c.shape, Cutout::Round { .. });
-                let was = round;
-                egui::ComboBox::from_id_salt((id, "shape", i)).selected_text(if round { tr("Round") } else { tr("Rectangular") }).width(90.0).show_ui(ui, |ui| {
-                    ui.selectable_value(&mut round, true, tr("Round"));
-                    ui.selectable_value(&mut round, false, tr("Rectangular"));
-                });
-                if round != was {
-                    let [w, h] = c.size();
-                    c.shape = if round { Cutout::Round { d: w.min(h) } } else { Cutout::Rect { w, h } };
-                }
-                match &mut c.shape {
-                    Cutout::Round { d } => {
-                        ui.add(cutout_size(d));
-                        ui.label("");
-                    }
-                    Cutout::Rect { w, h } => {
-                        ui.add(cutout_size(w));
-                        ui.add(cutout_size(h));
-                    }
-                }
-                for v in &mut c.offset {
-                    ui.add(egui::DragValue::new(v).speed(0.5).range(-5000.0..=5000.0).clamp_existing_to_range(false).suffix(" mm"));
-                }
-                if round {
-                    ui.label("");
-                    ui.label("");
-                } else {
-                    ui.add(egui::DragValue::new(&mut c.angle).speed(1.0).range(-360.0..=360.0).clamp_existing_to_range(false).suffix("°"));
-                    ui.add(egui::DragValue::new(&mut c.radius).speed(0.25).range(0.0..=1000.0).clamp_existing_to_range(false).suffix(" mm"));
-                }
-                if icons::button(ui, Icon::Delete, tr("Remove")).clicked() {
-                    remove = Some(i);
+        egui::ScrollArea::horizontal().id_salt((id, "h")).auto_shrink([false, true]).show(ui, |ui| {
+            egui::Grid::new(id).num_columns(8).striped(true).spacing([6.0, 4.0]).show(ui, |ui| {
+                for h in [tr("Shape"), tr("Width / Ø"), tr("Height"), "X", "Y", tr("Angle"), tr("Corner radius"), ""] {
+                    ui.label(RichText::new(h).strong());
                 }
                 ui.end_row();
-            }
+                for (i, c) in list.iter_mut().enumerate() {
+                    let mut round = matches!(c.shape, Cutout::Round { .. });
+                    let was = round;
+                    egui::ComboBox::from_id_salt((id, "shape", i)).selected_text(if round { tr("Round") } else { tr("Rectangular") }).width(90.0).show_ui(ui, |ui| {
+                        ui.selectable_value(&mut round, true, tr("Round"));
+                        ui.selectable_value(&mut round, false, tr("Rectangular"));
+                    });
+                    if round != was {
+                        let [w, h] = c.size();
+                        c.shape = if round { Cutout::Round { d: w.min(h) } } else { Cutout::Rect { w, h } };
+                    }
+                    match &mut c.shape {
+                        Cutout::Round { d } => {
+                            ui.add(cutout_size(d));
+                            ui.label("");
+                        }
+                        Cutout::Rect { w, h } => {
+                            ui.add(cutout_size(w));
+                            ui.add(cutout_size(h));
+                        }
+                    }
+                    for v in &mut c.offset {
+                        ui.add(egui::DragValue::new(v).speed(0.5).range(-5000.0..=5000.0).clamp_existing_to_range(false).suffix(" mm"));
+                    }
+                    if round {
+                        ui.label("");
+                        ui.label("");
+                    } else {
+                        ui.add(egui::DragValue::new(&mut c.angle).speed(1.0).range(-360.0..=360.0).clamp_existing_to_range(false).suffix("°"));
+                        ui.add(egui::DragValue::new(&mut c.radius).speed(0.25).range(0.0..=1000.0).clamp_existing_to_range(false).suffix(" mm"));
+                    }
+                    if icons::button(ui, Icon::Delete, tr("Remove")).clicked() {
+                        remove = Some(i);
+                    }
+                    ui.end_row();
+                }
+            });
         });
     }
     if let Some(i) = remove {
@@ -1007,37 +1009,39 @@ fn connections_tab(ui: &mut egui::Ui, part: &mut Part, selected: &mut Option<usi
     });
     if own {
         let mut remove = None;
-        egui::Grid::new("pcp").num_columns(10).striped(true).spacing([8.0, 4.0]).show(ui, |ui| {
-            ui.label("");
-            for h in [tr("Designation"), "X", "Y", "Z", tr("Wire leaves")] {
-                ui.label(RichText::new(h).strong());
-            }
-            ui.label(RichText::new(tr("Min. mm²")).strong()).on_hover_text(tr("Smallest conductor the clamp takes (0: not known)"));
-            ui.label(RichText::new(tr("Max. mm²")).strong()).on_hover_text(tr("Largest conductor the clamp takes (0: not known)"));
-            ui.label(RichText::new(tr("Wires")).strong()).on_hover_text(tr("Most wires the clamp takes (0: not known)"));
-            ui.label("");
-            ui.end_row();
-            for (i, c) in part.connection_points.iter_mut().enumerate() {
-                if ui.radio(*selected == Some(i), "").on_hover_text(tr("Place by clicking into the view")).clicked() {
-                    *selected = Some(i);
+        egui::ScrollArea::horizontal().id_salt("pcp_h").auto_shrink([false, true]).show(ui, |ui| {
+            egui::Grid::new("pcp").num_columns(10).striped(true).spacing([8.0, 4.0]).show(ui, |ui| {
+                ui.label("");
+                for h in [tr("Designation"), "X", "Y", "Z", tr("Wire leaves")] {
+                    ui.label(RichText::new(h).strong());
                 }
-                ui.add(egui::TextEdit::singleline(&mut c.pin).desired_width(60.0).font(egui::TextStyle::Monospace));
-                for v in &mut c.pos {
-                    ui.add(egui::DragValue::new(v).speed(0.5).range(0.0..=5000.0).clamp_existing_to_range(false).suffix(" mm"));
-                }
-                egui::ComboBox::from_id_salt(("cpx", i)).selected_text(exit_title(c.exit)).width(110.0).show_ui(ui, |ui| {
-                    for e in Exit::ALL {
-                        ui.selectable_value(&mut c.exit, e, exit_title(e));
-                    }
-                });
-                ui.add(egui::DragValue::new(&mut c.min_cross_section).speed(0.05).range(0.0..=1000.0).clamp_existing_to_range(false).max_decimals(2));
-                ui.add(egui::DragValue::new(&mut c.max_cross_section).speed(0.05).range(0.0..=1000.0).clamp_existing_to_range(false).max_decimals(2));
-                ui.add(egui::DragValue::new(&mut c.max_wires).range(0..=99).clamp_existing_to_range(false));
-                if icons::button(ui, Icon::Delete, tr("Remove")).clicked() {
-                    remove = Some(i);
-                }
+                ui.label(RichText::new(tr("Min. mm²")).strong()).on_hover_text(tr("Smallest conductor the clamp takes (0: not known)"));
+                ui.label(RichText::new(tr("Max. mm²")).strong()).on_hover_text(tr("Largest conductor the clamp takes (0: not known)"));
+                ui.label(RichText::new(tr("Wires")).strong()).on_hover_text(tr("Most wires the clamp takes (0: not known)"));
+                ui.label("");
                 ui.end_row();
-            }
+                for (i, c) in part.connection_points.iter_mut().enumerate() {
+                    if ui.radio(*selected == Some(i), "").on_hover_text(tr("Place by clicking into the view")).clicked() {
+                        *selected = Some(i);
+                    }
+                    ui.add(egui::TextEdit::singleline(&mut c.pin).desired_width(60.0).font(egui::TextStyle::Monospace));
+                    for v in &mut c.pos {
+                        ui.add(egui::DragValue::new(v).speed(0.5).range(0.0..=5000.0).clamp_existing_to_range(false).suffix(" mm"));
+                    }
+                    egui::ComboBox::from_id_salt(("cpx", i)).selected_text(exit_title(c.exit)).width(110.0).show_ui(ui, |ui| {
+                        for e in Exit::ALL {
+                            ui.selectable_value(&mut c.exit, e, exit_title(e));
+                        }
+                    });
+                    ui.add(egui::DragValue::new(&mut c.min_cross_section).speed(0.05).range(0.0..=1000.0).clamp_existing_to_range(false).max_decimals(2));
+                    ui.add(egui::DragValue::new(&mut c.max_cross_section).speed(0.05).range(0.0..=1000.0).clamp_existing_to_range(false).max_decimals(2));
+                    ui.add(egui::DragValue::new(&mut c.max_wires).range(0..=99).clamp_existing_to_range(false));
+                    if icons::button(ui, Icon::Delete, tr("Remove")).clicked() {
+                        remove = Some(i);
+                    }
+                    ui.end_row();
+                }
+            });
         });
         if let Some(i) = remove {
             part.connection_points.remove(i);
