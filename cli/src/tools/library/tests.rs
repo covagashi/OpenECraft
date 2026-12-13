@@ -73,7 +73,7 @@ fn sync_library_keeps_the_newer_item_and_takes_it_the_other_way() {
     other.open(manifest.to_str().unwrap()).unwrap();
     for name in ["X 1", "X 2"] {
         other.edit("rename_symbol", |p| p.symbols.iter_mut().find(|u| u.key == "user:x").unwrap().name = name.into()).unwrap();
-        other.commit("rename_symbol").unwrap();
+        other.commit();
     }
     // The copy from the original: the older revision is kept and reported.
     let kept = run(&mut other, "sync_library", json!({ "source": dir.to_str().unwrap() })).unwrap();
