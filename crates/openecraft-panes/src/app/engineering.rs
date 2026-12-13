@@ -13,6 +13,8 @@ use openecraft_core::{strips, symbols};
 use egui::vec2;
 use std::collections::BTreeMap;
 
+pub mod steps;
+
 #[derive(Default)]
 pub struct EngineeringUi {
     pub show_macros: bool,
@@ -49,8 +51,8 @@ pub enum MacroAction {
     Import,
     UpdateBoxes,
     GotoBox(usize, u64),
-    SaveBox(usize, u64),
-    RemoveBox(usize, u64),
+    SaveBox(steps::BoxAt),
+    RemoveBox(steps::BoxAt),
 }
 
 /// Scaled drawing of a macro's items.
@@ -81,41 +83,70 @@ pub fn clip_preview(ui: &mut egui::Ui, prj: &Project, clip: &Clip, size: egui::V
     }
 }
 
-/// Choice of the labeling scheme and editing of the project's own schemes; returns a column
-/// to move (by its code) and the one to put it before, for `move_marking_column`.
-pub fn scheme_editor(ui: &mut egui::Ui, s: &mut marking::Settings) -> Option<(String, Option<String>)> {
+/// A click of the scheme editor, run as one undo step ([`steps::Step::Scheme`]).
+#[derive(Clone, Debug, PartialEq)]
+pub enum SchemeClick {
+    /// The scheme of this name is used for the export.
+    Select(String),
+    /// A new project scheme (a copy of the selected one), selected.
+    Copy(Scheme),
+    /// The project scheme of this name is removed.
+    Remove(String),
+    /// The project scheme as it was drawn and as the click left it (separator, options, markers, columns).
+    Set(Scheme, Scheme),
+    /// A column of the scheme (by its code) moved before another one (none: to the end).
+    Move { scheme: String, column: String, before: Option<String> },
+}
+
+/// Why the clicks of the scheme editor that run the commands of the wiring plugin are unavailable.
+pub fn wiring_off() -> &'static str {
+    tr("The plugin of wiring is switched off")
+}
+
+/// Choice of the labeling scheme and editing of the project's own schemes, drawn on `s`, a copy of the project's
+/// settings: the name typed is written into `s` (an open edit), every click is handed back to run as a step.
+/// `commands`: the commands of the wiring plugin are there; the clicks that run them are greyed out otherwise.
+#[allow(clippy::too_many_lines)]
+pub fn scheme_editor(ui: &mut egui::Ui, s: &mut marking::Settings, commands: bool) -> Option<SchemeClick> {
     let all = marking::schemes(s);
     let current = marking::scheme(s, None).unwrap_or_default();
+    let mut click = None;
     ui.horizontal(|ui| {
-        egui::ComboBox::from_id_salt("marking_scheme").width(260.0).selected_text(&current.name).show_ui(ui, |ui| {
-            for x in &all {
-                if ui.selectable_label(x.name == current.name, &x.name).clicked() {
-                    s.scheme = x.name.clone();
-                }
-            }
-        });
-        if ui.button(tr("Copy")).on_hover_text(tr("New project scheme from the selected one")).clicked() {
+        let combo = ui
+            .add_enabled_ui(commands, |ui| {
+                egui::ComboBox::from_id_salt("marking_scheme").width(260.0).selected_text(&current.name).show_ui(ui, |ui| {
+                    for x in &all {
+                        if ui.selectable_label(x.name == current.name, &x.name).clicked() && x.name != current.name {
+                            click = Some(SchemeClick::Select(x.name.clone()));
+                        }
+                    }
+                })
+            })
+            .inner
+            .response;
+        combo.on_disabled_hover_text(wiring_off());
+        if ui.add_enabled(commands, egui::Button::new(tr("Copy"))).on_hover_text(tr("New project scheme from the selected one")).on_disabled_hover_text(wiring_off()).clicked() {
             let mut name = tr_fmt!("{} (copy)", current.name);
             while all.iter().any(|x| x.name == name) {
                 name.push('+');
             }
-            s.schemes.push(Scheme { name: name.clone(), ..current.clone() });
-            s.scheme = name;
+            click = Some(SchemeClick::Copy(Scheme { name, ..current.clone() }));
         }
         let own = s.schemes.iter().any(|x| x.name == current.name);
-        if own && ui.button(tr("Remove")).clicked() {
-            s.schemes.retain(|x| x.name != current.name);
-            s.scheme.clear();
+        if own && ui.add_enabled(commands, egui::Button::new(tr("Remove"))).on_disabled_hover_text(wiring_off()).clicked() {
+            click = Some(SchemeClick::Remove(current.name.clone()));
         }
     });
     let Some(x) = s.schemes.iter_mut().find(|x| x.name == current.name) else {
         let cols: Vec<&str> = current.columns.iter().map(|c| c.title()).collect();
         ui.weak(tr_fmt!("Columns: {}", cols.join(", ")));
         ui.weak(tr("Built-in scheme: copy it to change it."));
-        return None;
+        return click;
     };
-    let mut moved = None;
     let old_name = x.name.clone();
+    // The clicks change a copy, handed back with the scheme as drawn.
+    let before = x.clone();
+    let mut after = x.clone();
     egui::Grid::new("marking_scheme_grid").num_columns(2).spacing([8.0, 4.0]).show(ui, |ui| {
         ui.label(tr("Name"));
         ui.text_edit_singleline(&mut x.name);
@@ -123,34 +154,34 @@ pub fn scheme_editor(ui: &mut egui::Ui, s: &mut marking::Settings) -> Option<(St
         ui.label(tr("Separator"));
         ui.horizontal(|ui| {
             for (sep, title) in [(";", tr("Semicolon")), (",", tr("Comma")), ("\t", tr("Tab"))] {
-                if ui.selectable_label(x.separator == sep, title).clicked() {
-                    x.separator = sep.into();
+                if ui.add_enabled(commands, egui::Button::selectable(after.separator == sep, title)).on_disabled_hover_text(wiring_off()).clicked() {
+                    after.separator = sep.into();
                 }
             }
         });
         ui.end_row();
         ui.label(tr("Options"));
         ui.horizontal(|ui| {
-            ui.checkbox(&mut x.header, tr("Header row"));
-            ui.checkbox(&mut x.one_row_per_label, tr("One row per label"));
-            ui.checkbox(&mut x.bom, tr("Byte order mark"));
+            ui.add_enabled(commands, egui::Checkbox::new(&mut after.header, tr("Header row"))).on_disabled_hover_text(wiring_off());
+            ui.add_enabled(commands, egui::Checkbox::new(&mut after.one_row_per_label, tr("One row per label"))).on_disabled_hover_text(wiring_off());
+            ui.checkbox(&mut after.bom, tr("Byte order mark"));
         });
         ui.end_row();
         ui.label(tr("Markers"));
         ui.horizontal(|ui| {
             for c in Category::ALL {
-                let mut on = x.categories.is_empty() || x.categories.contains(&c);
-                if ui.checkbox(&mut on, c.title()).changed() {
-                    if x.categories.is_empty() {
-                        x.categories = Category::ALL.to_vec();
+                let mut on = after.categories.is_empty() || after.categories.contains(&c);
+                if ui.add_enabled(commands, egui::Checkbox::new(&mut on, c.title())).on_disabled_hover_text(wiring_off()).changed() {
+                    if after.categories.is_empty() {
+                        after.categories = Category::ALL.to_vec();
                     }
-                    x.categories.retain(|k| *k != c);
+                    after.categories.retain(|k| *k != c);
                     if on {
-                        x.categories.push(c);
-                        x.categories.sort();
+                        after.categories.push(c);
+                        after.categories.sort();
                     }
-                    if x.categories.len() == Category::ALL.len() {
-                        x.categories.clear();
+                    if after.categories.len() == Category::ALL.len() {
+                        after.categories.clear();
                     }
                 }
             }
@@ -160,47 +191,58 @@ pub fn scheme_editor(ui: &mut egui::Ui, s: &mut marking::Settings) -> Option<(St
         ui.horizontal_wrapped(|ui| {
             let mut remove = None;
             let mut step = None;
-            let n = x.columns.len();
-            for (i, c) in x.columns.iter().enumerate() {
+            let n = before.columns.len();
+            for (i, c) in before.columns.iter().enumerate() {
                 ui.group(|ui| {
-                    if ui.add_enabled_ui(i > 0, |ui| icons::button(ui, Icon::ChevronLeft, tr("Move left"))).inner.clicked() {
+                    if ui.add_enabled_ui(commands && i > 0, |ui| icons::button(ui, Icon::ChevronLeft, tr("Move left"))).inner.on_disabled_hover_text(wiring_off()).clicked() {
                         step = Some((i, true));
                     }
                     ui.label(c.title());
-                    if ui.add_enabled_ui(i + 1 < n, |ui| icons::button(ui, Icon::ChevronRight, tr("Move right"))).inner.clicked() {
+                    if ui.add_enabled_ui(commands && i + 1 < n, |ui| icons::button(ui, Icon::ChevronRight, tr("Move right"))).inner.on_disabled_hover_text(wiring_off()).clicked() {
                         step = Some((i, false));
                     }
-                    if n > 1 && icons::button(ui, Icon::Close, tr("Remove")).clicked() {
+                    if n > 1 && ui.add_enabled_ui(commands, |ui| icons::button(ui, Icon::Close, tr("Remove"))).inner.on_disabled_hover_text(wiring_off()).clicked() {
                         remove = Some(i);
                     }
                 });
             }
             // Moved by the command, so the step is typed.
-            let codes: Vec<String> = x.columns.iter().map(|c| c.code().to_string()).collect();
-            moved = step.and_then(|(i, up)| openecraft_core::model::list_step(&codes, i, up));
-            if let Some(i) = remove {
-                x.columns.remove(i);
+            let codes: Vec<String> = before.columns.iter().map(|c| c.code().to_string()).collect();
+            if let Some((column, to)) = step.and_then(|(i, up)| openecraft_core::model::list_step(&codes, i, up)) {
+                click = Some(SchemeClick::Move { scheme: before.name.clone(), column, before: to });
             }
-            ui.menu_button("+", |ui| {
-                let missing: Vec<Column> = Column::ALL.into_iter().filter(|c| !x.columns.contains(c)).collect();
-                for c in missing {
-                    if ui.button(c.title()).clicked() {
-                        x.columns.push(c);
+            if let Some(i) = remove {
+                after.columns.remove(i);
+            }
+            ui.add_enabled_ui(commands, |ui| {
+                ui.menu_button("+", |ui| {
+                    let missing: Vec<Column> = Column::ALL.into_iter().filter(|c| !before.columns.contains(c)).collect();
+                    for c in missing {
+                        if ui.button(c.title()).clicked() {
+                            after.columns.push(c);
+                        }
                     }
-                }
+                })
             });
         });
         ui.end_row();
     });
+    if after != before {
+        click = Some(SchemeClick::Set(before, after));
+    }
+    // A name stored with blanks around it (an old file) stays as it is until the user renames the scheme.
     let new_name = x.name.trim().to_string();
-    if new_name != old_name {
+    if new_name != old_name.trim() {
         if new_name.is_empty() || all.iter().any(|y| y.name == new_name && y.name != old_name && !marking::is_builtin(&y.name)) {
             x.name = old_name;
-        } else if s.scheme == old_name || s.scheme.is_empty() {
-            s.scheme = new_name;
+        } else {
+            x.name = new_name.clone();
+            if s.scheme == old_name || s.scheme == old_name.trim() || s.scheme.is_empty() {
+                s.scheme = new_name;
+            }
         }
     }
-    moved
+    click
 }
 
 /// A field for the level of a terminal (1 to 9) that hands the new level over only when

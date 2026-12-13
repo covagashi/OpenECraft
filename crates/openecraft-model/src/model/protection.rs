@@ -43,9 +43,15 @@ impl Protections {
 
 /// Why the step from `before` to `after`, made by `command`, is refused; `None` when it may be committed.
 /// A protected page or function must stay as it was (a page with all it holds), a protected device keeps
-/// its parts and every function it has; only [`SET_PROTECTION`] changes the protections.
-// shortcut: a scan of the symbols per protected object, fine for a few hundred; index by id when projects protect thousands.
+/// its parts and every function it has; only [`SET_PROTECTION`] changes the protections. The refusal is of the
+/// kind `locked` (`openecraft_base::error_kind`).
 pub fn refused(before: &Project, after: &Project, command: &str) -> Option<String> {
+    use openecraft_base::error_kind::{coded, ErrorKind};
+    reason(before, after, command).map(|r| coded(ErrorKind::Locked, r))
+}
+
+// shortcut: a scan of the symbols per protected object, fine for a few hundred; index by id when projects protect thousands.
+fn reason(before: &Project, after: &Project, command: &str) -> Option<String> {
     if before.protection != after.protection && command != SET_PROTECTION {
         return Some(tr_fmt!("Only the command {} changes what is protected", SET_PROTECTION));
     }

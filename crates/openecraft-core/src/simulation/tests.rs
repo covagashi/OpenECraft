@@ -632,6 +632,8 @@ fn every_example_can_be_simulated() {
         let c = run.circuit();
         assert!((0..c.nodes.len()).all(|n| run.voltage(n).abs().is_finite()), "{}: a voltage is not a number", e.key);
         assert!((0..c.branches.len()).all(|b| run.current(b).abs().is_finite()), "{}: a current is not a number", e.key);
+        let shorts: Vec<String> = run.shorts().iter().map(|s| s.message(c)).collect();
+        assert!(shorts.is_empty(), "{}: {shorts:?}", e.key);
         // Nothing drawn in the examples is a short circuit.
         let heavy: Vec<String> = (0..c.branches.len())
             .filter(|&b| run.current(b).abs() > 5000.0)

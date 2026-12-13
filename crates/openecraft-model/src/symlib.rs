@@ -107,6 +107,7 @@ impl Default for UserSymbol {
             pins: Vec::new(),
             fluid_ports: Default::default(),
             pin_directions: Default::default(),
+            pin_label_sides: Default::default(),
             directed_junction: false,
             bridges: Vec::new(),
         }
@@ -169,6 +170,7 @@ pub fn to_def(u: &UserSymbol) -> SymbolDef {
         pins: u.pins.iter().map(|x| PinDef { pos: x.pos, label: intern(&x.label), internal: x.internal }).collect(),
         fluid_ports: u.fluid_ports.iter().filter(|(i, _)| **i < u.pins.len()).map(|(i, kind)| (*i, *kind)).collect(),
         pin_directions: u.pin_directions.iter().filter(|(i,_)|**i<u.pins.len()).map(|(i,mask)|(*i,*mask&15)).collect(),
+        pin_label_sides: u.pin_label_sides.iter().filter(|(i, _)| **i < u.pins.len()).map(|(i, side)| (*i, *side)).collect(),
         directed_junction: u.directed_junction && u.func == Func::Junction,
         bridges: u.bridges.iter().copied().filter(|(a, b)| *a < u.pins.len() && *b < u.pins.len()).collect(),
         default_label: intern(&u.default_label),
@@ -296,6 +298,9 @@ fn hash_symbols(list: &[UserSymbol], mut h: impl Hasher) -> u64 {
             ("fluid_ports", &u.fluid_ports).hash(&mut h);
         }
         if !u.pin_directions.is_empty() {("pin_directions",&u.pin_directions).hash(&mut h);}
+        if !u.pin_label_sides.is_empty() {
+            ("pin_label_sides", &u.pin_label_sides).hash(&mut h);
+        }
         if u.directed_junction { "directed_junction".hash(&mut h); }
     }
     h.finish()
@@ -450,6 +455,7 @@ pub fn from_def(def: &SymbolDef, existing: &[UserSymbol]) -> UserSymbol {
         pins: def.pins.iter().map(|x| UserPin { pos: x.pos, label: x.label.into(), internal: x.internal }).collect(),
         fluid_ports: def.fluid_ports.clone(),
         pin_directions: def.pin_directions.clone(),
+        pin_label_sides: def.pin_label_sides.clone(),
         directed_junction: def.directed_junction,
         bridges: def.bridges.clone(),
     }
@@ -620,6 +626,7 @@ pub fn remove_pin(u: &mut UserSymbol, i: usize) {
     u.pins.remove(i);
     u.fluid_ports = u.fluid_ports.iter().filter(|(pin, _)| **pin != i).map(|(pin, kind)| (if *pin > i { *pin - 1 } else { *pin }, *kind)).collect();
     u.pin_directions = u.pin_directions.iter().filter(|(pin,_)|**pin!=i).map(|(pin,mask)|(if *pin>i {*pin-1}else{*pin},*mask)).collect();
+    u.pin_label_sides = u.pin_label_sides.iter().filter(|(pin, _)| **pin != i).map(|(pin, side)| (if *pin > i { *pin - 1 } else { *pin }, *side)).collect();
     u.bridges.retain(|(a, b)| *a != i && *b != i);
     for (a, b) in &mut u.bridges {
         if *a > i {

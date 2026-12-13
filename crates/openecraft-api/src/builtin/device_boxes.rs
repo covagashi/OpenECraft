@@ -116,7 +116,7 @@ fn direction(a: &Args) -> Result<Option<u8>, String> {
             "right" => Ok(Some(1)),
             "down" => Ok(Some(2)),
             "left" => Ok(Some(3)),
-            _ => Err(tr_fmt!("Unknown direction: {}", d)),
+            _ => Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown direction: {}", d))),
         },
     }
 }
@@ -128,7 +128,7 @@ fn box_role(a: &Args) -> Result<Option<DeviceBoxRole>, String> {
             "device" => Ok(Some(DeviceBoxRole::Device)),
             "extension" => Ok(Some(DeviceBoxRole::Extension)),
             "view" => Ok(Some(DeviceBoxRole::View)),
-            _ => Err(tr_fmt!("Unknown device box role: {}", r)),
+            _ => Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown device box role: {}", r))),
         },
     }
 }
@@ -152,7 +152,7 @@ fn anchor(a: &Args) -> Result<Option<Anchor>, String> {
             "left" => Ok(Some(Anchor::Left)),
             "center" => Ok(Some(Anchor::Center)),
             "right" => Ok(Some(Anchor::Right)),
-            _ => Err(tr_fmt!("Unknown alignment: {}", d)),
+            _ => Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown alignment: {}", d))),
         },
     }
 }
@@ -192,7 +192,7 @@ fn box_json(prj: &Project, page: usize, id: u64) -> Value {
 }
 
 fn the_box(prj: &Project, page: usize, id: u64) -> Result<&SymbolInst, String> {
-    find(prj, page, id).filter(|s| boxes::is_box(s)).ok_or_else(|| tr_fmt!("No device box with id {}", id))
+    find(prj, page, id).filter(|s| boxes::is_box(s)).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No device box with id {}", id)))
 }
 
 fn add_device_box(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
@@ -268,7 +268,7 @@ fn add_device_connections(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         let names: Vec<String> = a.str("designations").map(|d| d.split(',').map(|s| s.trim().to_string()).collect()).unwrap_or_default();
         let count = a.int("count").unwrap_or(names.len().max(1) as i64);
         if !(1..=200).contains(&count) {
-            return Err(tr("The number of points must be between 1 and 200").to_string());
+            return Err(crate::coded(crate::ErrorKind::OutOfRange, tr("The number of points must be between 1 and 200").to_string()));
         }
         let rot = match direction(a)? {
             Some(r) => r,
@@ -309,14 +309,14 @@ fn update_device_connection(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         let i = editable(prj, a.req("page"))?;
         let id = a.int("id").unwrap_or_default() as u64;
         if !find(prj, i, id).is_some_and(|s| boxes::is_point(prj, s)) {
-            return Err(tr_fmt!("No device connection point with id {}", id));
+            return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No device connection point with id {}", id)));
         }
         if let Some(b) = a.int("box") {
             boxes::assign(prj, i, id, b as u64)?;
         }
         let rot = direction(a)?;
         let align = anchor(a)?;
-        let s = prj.pages[i].symbols.iter_mut().find(|s| s.id == id).ok_or_else(|| tr_fmt!("No device connection point with id {}", id))?;
+        let s = prj.pages[i].symbols.iter_mut().find(|s| s.id == id).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No device connection point with id {}", id)))?;
         if let Some(d) = a.str("designation") {
             s.pins = vec![d.trim().to_string()];
         }

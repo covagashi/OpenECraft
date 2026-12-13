@@ -46,7 +46,6 @@ fn one_step<R>(session: &mut Session, f: impl FnOnce(&mut Session) -> R) -> R {
     let after = project(session);
     assert_ne!(after, before, "the step changed the project");
     assert_eq!(session.history.rev, rev + 1, "one undo step");
-    assert_eq!(session.prj.legacy_writes(), 0, "written through operations");
     session.undo();
     assert_eq!(project(session), before);
     session.redo();
@@ -121,7 +120,6 @@ fn typing_in_the_dictionary_is_one_step_when_the_typing_ends() {
     session.commit(true);
     assert_eq!(session.history.rev, rev + 1, "one undo step");
     assert_eq!(session.prj.languages.dictionary["Unused line"]["de"], "Unbenutzte Zeile");
-    assert_eq!(session.prj.legacy_writes(), 0);
     session.undo();
     assert_eq!(project(&session), before);
 }

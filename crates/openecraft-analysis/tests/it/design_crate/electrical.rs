@@ -138,3 +138,92 @@ fn a_residual_current_device_behind_a_feeder_protects_only_what_is_behind_it() {
     assert_eq!(by("-F4").residual, Some(30.0));
     assert_eq!(by("-F5").residual, Some(30.0));
 }
+
+/// L1 → -F0 (63 A) → energy meter -P1 (`meter`, wired at `into` and `out`) → -F1 (16 A)
+/// → heater; N through the meter where it has N and N′. The symbol ids of -P1, the wires
+/// into and out of it.
+fn behind_a_meter(meter: &str, into: &str, out: &str) -> (Kit, u64, u64, u64) {
+    let mut k = Kit::new();
+    let l1 = k.sym("pot_l1", 100.0, 20.0, "", "L1");
+    let n = k.sym("pot_n", 140.0, 20.0, "", "N");
+    let f0 = k.sym("cb1", 100.0, 40.0, "-F0", "");
+    let p1 = k.sym(meter, 100.0, 60.0, "-P1", "");
+    let f1 = k.sym("cb1", 100.0, 90.0, "-F1", "");
+    let e1 = k.sym("heater", 100.0, 110.0, "-E1", "");
+    k.wire((l1, ""), (f0, "1"));
+    let w_in = k.wire((f0, "2"), (p1, into));
+    let w_out = k.wire((p1, out), (f1, "1"));
+    k.wire((f1, "2"), (e1, "1"));
+    if meter == "kwh3" {
+        k.wire((n, ""), (p1, "N"));
+    }
+    k.part("-F0", FnKind::Breaker1, "1 2", |p| p.current = "63 A".into());
+    k.part("-F1", FnKind::Breaker1, "1 2", |p| p.current = "16 A".into());
+    (k, p1, w_in, w_out)
+}
+
+fn devices(prj: &Project) -> Vec<String> {
+    circuits(prj, &Netlist::build(prj, true)).into_iter().map(|c| c.device).collect()
+}
+
+#[test]
+fn a_direct_energy_meter_passes_the_current_on_without_joining_its_nets() {
+    let (mut k, p1, w_in, w_out) = behind_a_meter("kwh3", "1", "2");
+    let def = openecraft_core::functions::of_symbol(&k.prj, k.prj.pages[0].symbols.iter().find(|s| s.id == p1).unwrap()).unwrap();
+    assert_eq!((def.key.as_str(), def.through_effective().0), ("fn.energy_meter", "1:2 3:4 5:6 N:N'"));
+    assert_eq!(devices(&k.prj), ["-F0", "-F1"]);
+    let nl = Netlist::build(&k.prj, true);
+    let cs = circuits(&k.prj, &nl);
+    assert_eq!(cs[1].parent, Some(0), "-F0 feeds -F1 through the meter");
+    assert!(mains(&k.prj, &nl).values().all(|p| p == "L1"));
+    // The nets on both sides stay apart: N and N′, 1 and 2, their wire numbers and connections.
+    let pins = k.prj.pages[0].symbols.iter().find(|s| s.id == p1).unwrap().pins.clone();
+    let pin = |d: &str| (p1, pins.iter().position(|x| x == d).unwrap());
+    let net = |d: &str| nl.pin_net.get(&pin(d)).copied();
+    assert!(net("1").is_some() && net("1") != net("2"));
+    assert_ne!(net("N"), net("N'"));
+    let open = Netlist::build(&k.prj, false);
+    openecraft_core::wirenum::renumber(&mut k.prj, &open, &nl, true);
+    let number = |id: u64| k.prj.pages[0].wires.iter().find(|w| w.id == id).unwrap().number.clone();
+    assert!(!number(w_in).is_empty() && number(w_in) != number(w_out), "{} {}", number(w_in), number(w_out));
+    let conns = openecraft_core::netlist::connections(&k.prj, &nl, &open);
+    let at = |q: &openecraft_core::netlist::PinRef| (k.prj.pages[q.page].symbols[q.sym].id, q.pin);
+    let tag = |q: &openecraft_core::netlist::PinRef| k.prj.pages[q.page].symbols[q.sym].tag.clone();
+    let to = |d: &str| -> Vec<String> {
+        conns.iter().filter_map(|c| if at(&c.a) == pin(d) { Some(tag(&c.b)) } else if at(&c.b) == pin(d) { Some(tag(&c.a)) } else { None }).collect()
+    };
+    assert_eq!((to("1"), to("2")), (vec!["-F0".to_string()], vec!["-F1".to_string()]));
+}
+
+#[test]
+fn a_transformer_operated_meter_stops_the_trace_one_of_an_older_definition_does_not() {
+    let (k, ..) = behind_a_meter("kwh3_ct", "V1", "1S1");
+    assert_eq!(devices(&k.prj), ["-F0"]);
+    // A project definition derived from the energy meter before it declared its pairs.
+    let (mut k, p1, ..) = behind_a_meter("kwh3", "1", "2");
+    let base = openecraft_core::functions::builtin_def("fn.energy_meter").unwrap().clone();
+    let own = openecraft_core::model::functions::FunctionDef { key: "user.meter".into(), through: None, builtin: false, ..base.clone() };
+    openecraft_core::functions::define(&mut k.prj, own).unwrap();
+    k.prj.pages[0].symbols.iter_mut().find(|s| s.id == p1).unwrap().function_def = "user.meter".into();
+    assert_eq!(devices(&k.prj), ["-F0", "-F1"]);
+    // Its pairs cleared: none.
+    let cleared = openecraft_core::model::functions::FunctionDef { key: "user.meter".into(), through: Some(String::new()), builtin: false, ..base };
+    openecraft_core::functions::define(&mut k.prj, cleared).unwrap();
+    assert_eq!(devices(&k.prj), ["-F0"]);
+    // The built-in definition of a transformer-operated meter on a kwh3: none either.
+    let s = k.prj.pages[0].symbols.iter_mut().find(|s| s.id == p1).unwrap();
+    s.function_def = "fn.energy_meter_ct".into();
+    let s = s.clone();
+    assert!((0..s.pins.len()).all(|i| openecraft_core::sizing::declared_partner(&k.prj, &s, i).is_none()));
+    assert_eq!(devices(&k.prj), ["-F0"]);
+}
+
+/// The pairs name the meter's connection points, not their designations on the page:
+/// renamed ones still pass (#644).
+#[test]
+fn a_meter_with_renamed_designations_still_passes() {
+    let (mut k, p1, ..) = behind_a_meter("kwh3", "1", "2");
+    let s = k.prj.pages[0].symbols.iter_mut().find(|s| s.id == p1).unwrap();
+    s.pins = s.pins.iter().map(|d| format!("X{d}")).collect();
+    assert_eq!(devices(&k.prj), ["-F0", "-F1"]);
+}

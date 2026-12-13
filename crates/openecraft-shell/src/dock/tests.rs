@@ -23,7 +23,7 @@ fn the_default_trees_have_their_panes_once() {
 #[test]
 fn every_pane_has_an_area_and_the_lists_are_complete() {
     let all = Pane::all();
-    assert_eq!(all.len(), 1 + LeftTab::ALL.len() + 2 + 5 + ToolPane::ALL.len());
+    assert_eq!(all.len(), 1 + LeftTab::ALL.len() + 2 + 6 + ToolPane::ALL.len());
     for p in &all {
         assert_eq!(all.iter().filter(|q| *q == p).count(), 1, "{p:?}");
     }

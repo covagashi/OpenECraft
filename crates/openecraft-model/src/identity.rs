@@ -30,10 +30,12 @@ impl Project {
             ids.extend(e.items.iter().map(|i| i.id));
             ids.extend(e.inner_walls.iter().map(|w| w.id).chain(e.paths.iter().map(|p| p.id)));
             ids.extend(e.planes.iter().map(|p| p.id));
+            ids.extend(e.obstructions.iter().map(|o| o.id).chain(e.task_areas.iter().map(|t| t.id)).chain(e.observers.iter().map(|o| o.id)));
         }
         for b in &self.layout.buildings {
             ids.push(b.id);
             ids.extend(b.levels.iter().map(|l| l.id).chain(b.shafts.iter().map(|s| s.id)));
+            ids.extend(b.levels.iter().flat_map(|l| l.escape_routes.iter().map(|r| r.id)));
         }
         ids.extend(self.layout.site_links.iter().map(|l| l.id));
         ids.extend(self.cables.iter().map(|c| c.id));

@@ -153,12 +153,18 @@ macro_rules! project_fields {
         /// their values are not cloned.
         pub fn changed_beside_objects(a: &Project, b: &Project) -> Vec<Change> {
             let mut out = Vec::new();
-            $(if !matches!(stringify!($f), "pages" | "devices" | "names" | "parts") && a.$f != b.$f && !same_floats(stringify!($f), a, b) {
+            $(if !matches!(stringify!($f), "pages" | "devices" | "names" | "parts") && (a.$f != b.$f || given(stringify!($f), a, b)) && !same_floats(stringify!($f), a, b) {
                 out.push(Change { before: Arc::new(FieldValue::$f(a.$f.clone())), after: Arc::new(FieldValue::$f(b.$f.clone())) });
             })*
             out
         }
     };
+}
+
+/// Whether the field named `f` is the counters and `b` gave values automatically that `a` did not (the counters may
+/// stay where they were: a gap filled, a tag of its own).
+fn given(f: &str, a: &Project, b: &Project) -> bool {
+    f == "numbering" && a.numbering.given != b.numbering.given
 }
 
 /// Whether the field named `f` is the cables, the harnesses, the forms, the field wiring, the layout, the review or the
@@ -190,8 +196,11 @@ project_fields!(
     layout: Layout,
     cables: Vec<Cable>,
     wire_numbering: WireNumbering,
+    device_tags: crate::model::allocation::DeviceTags,
+    numbering: crate::model::allocation::Numbering,
     potentials: Vec<potentials::PotentialDef>,
     wire_defaults: potentials::WireDefaults,
+    connection_classes: Vec<potentials::ConnectionClass>,
     wire_colors: bool,
     wire_settings: WireSettings,
     strips: ByDevice<StripData>,
@@ -244,10 +253,11 @@ project_fields!(
 );
 
 /// The typed ops of the changed fields beside the objects: the foreign keys key by key
-/// ([`TypedOp::ForeignKey`]), every other field whole ([`TypedOp::SetField`]).
+/// ([`TypedOp::ForeignKey`]), the counters by value given ([`TypedOp::Allocate`]), every other field whole ([`TypedOp::SetField`]).
 pub(super) fn beside_ops(changes: Vec<Change>) -> impl Iterator<Item = TypedOp> {
     changes.into_iter().flat_map(|c| match (&*c.before, &*c.after) {
         (FieldValue::foreign_keys(a), FieldValue::foreign_keys(b)) => super::tables::foreign_key_ops(a, b),
+        (FieldValue::numbering(a), FieldValue::numbering(b)) => super::tables::numbering_ops(a, b),
         _ => vec![TypedOp::SetField { before: c.before, after: c.after }],
     })
 }
@@ -305,7 +315,7 @@ pub fn renamed(ops: &[Op]) -> (HashSet<&str>, Option<HashSet<u64>>) {
 }
 
 /// Whether `op` changes what pages hold, or their properties, and nothing beside them (no page added, removed or moved).
-pub(super) fn on_page(op: &Op) -> bool {
+pub fn on_page(op: &Op) -> bool {
     match op {
         Op::Typed(TypedOp::Create { at, .. } | TypedOp::Delete { at, .. }) => at.parent != PROJECT,
         Op::Typed(TypedOp::SetProp { .. } | TypedOp::Update { .. }) => true,

@@ -611,13 +611,19 @@ fn window_faces(c: &[V3; 4], out: &mut Vec<RoofFace>, pose: SitePose) {
 /// The roof windows of the roofs over room `ri` in the room's 3D coordinates (y up from
 /// its floor): the glass seen from below, on the underside of the slope.
 pub fn windows_in_room(prj: &Project, poses: &[SitePose], ri: usize) -> Vec<[V3; 4]> {
+    room_windows(prj, poses, ri).into_iter().map(|w| w.2).collect()
+}
+
+/// [`windows_in_room`] with the roof of the room's building and the window of that
+/// roof each one is (their indices).
+pub fn room_windows(prj: &Project, poses: &[SitePose], ri: usize) -> Vec<(usize, usize, [V3; 4])> {
     let layout = &prj.layout;
     let Some(bi) = room_in_building(layout, ri) else { return Vec::new() };
     let b = &layout.buildings[bi];
     let (rp, bp) = (poses[ri], building_pose(b));
     let mut out = Vec::new();
-    for r in &b.roofs {
-        for w in &r.windows {
+    for (roof, r) in b.roofs.iter().enumerate() {
+        for (window, w) in r.windows.iter().enumerate() {
             let Some((corners, plane)) = window_corners(r, w) else { continue };
             let local = corners.map(|v| {
                 let q = [v[0], plane.at([v[0], v[2]]) - 5.0, v[2]];
@@ -626,7 +632,7 @@ pub fn windows_in_room(prj: &Project, poses: &[SitePose], ri: usize) -> Vec<[V3;
             let e = &layout.enclosures[ri];
             let (lo, hi) = super::bounds(&outline(e));
             if local.iter().all(|q| q[0] >= lo[0] - 1.0 && q[0] <= hi[0] + 1.0 && q[2] >= lo[1] - 1.0 && q[2] <= hi[1] + 1.0 && q[1] <= e.height + 1.0) {
-                out.push(local);
+                out.push((roof, window, local));
             }
         }
     }
@@ -684,7 +690,7 @@ pub fn add_window(prj: &mut Project, bi: usize, k: usize, at: Option<[f32; 2]>) 
         let (cx, cz) = (r.x + r.width / 2.0, r.z + r.depth / 2.0);
         if r.along_z { [cx + r.width / 4.0, cz] } else { [cx, cz + r.depth / 4.0] }
     });
-    r.windows.push(RoofWindow { id, x: at[0], z: at[1], width: WINDOW_SIZE.0, length: WINDOW_SIZE.1, part: String::new() });
+    r.windows.push(RoofWindow { id, x: at[0], z: at[1], width: WINDOW_SIZE.0, length: WINDOW_SIZE.1, ..Default::default() });
     Ok(id)
 }
 

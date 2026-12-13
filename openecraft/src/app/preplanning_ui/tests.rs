@@ -58,7 +58,7 @@ fn the_pane_shows_a_segment_without_asking_the_app_or_writing() {
     assert_eq!(st.selected, Some(plant));
     assert_eq!((session.history.rev, session.has_open_ops()), (rev, false));
     // A power that is no number (never equal to itself) is no edit of a frame.
-    session.prj.legacy_mut().preplanning.segments[0].devices[0].power = f32::NAN;
+    session.prj.test_edit().preplanning.segments[0].devices[0].power = f32::NAN;
     session.commit(true);
     let rev = session.history.rev;
     frame(&mut session, &plugins, &mut st, &macros);
@@ -153,7 +153,7 @@ fn refused_actions_change_nothing_and_say_why() {
     let mut st = PreplanningUi::default();
     // Repeated paths, repeated ids and id 0, as old files may have them; and a device tag twice.
     {
-        let pre = &mut session.prj.legacy_mut().preplanning;
+        let pre = &mut session.prj.test_edit().preplanning;
         pre.segments.push(Segment { id: 900, name: "Plant".into(), ..Default::default() });
         pre.segments.push(Segment { id: 901, name: "Twin".into(), ..Default::default() });
         pre.segments.push(Segment { id: 901, name: "Twin".into(), ..Default::default() });

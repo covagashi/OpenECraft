@@ -18,7 +18,10 @@ Sicherungslasttrennschalter, der mit Trennmessern bestückt ist (Artikel-Untergr
 Er schützt nichts, hat keine eigene Selektivität und der Strom fließt durch ihn
 hindurch; die Last eines Kabels ist der Bemessungsstrom des Artikels, der die Funktion
 an seinem Ende bereitstellt (der Motorantrieb an einem Leistungsschalter, nicht der
-Schalter). Der Strom fließt durch die Primärseite von Stromwandlern. Die Netzseite
+Schalter). Der Strom fließt durch die Primärseite von Stromwandlern; durch
+Messgeräte und generische Funktionen über die Paare von Anschlusspunkten,
+die ihre Funktionsdefinition angibt (*Strom fließt durch*,
+`1:2 3:4 5:6 N:N'`); ein Wandlerzähler gibt keine an. Die Netzseite
 eines Geräts ist die der Einspeisung zugewandte: die ungeraden Bezeichnungen (1, 3, 5),
 die geraden (2, 4, 6) eines Geräts, das an ihnen eingespeist wird, etwa eines umgedreht
 eingebauten Sicherungslasttrennschalters. Eine Leitung, die
@@ -36,8 +39,9 @@ einem Leitungsschutzschalter –, ist durch diese gegen Überlast geschützt
   ihrem R/X) oder aus einem Transformator (Bemessungsleistung, uk, Kurzschlussverluste,
   Korrekturfaktor KT) und dem vorgelagerten Netz (S''kQ); die Kabel von der Einspeisung
   zu jeder Schutzeinrichtung und weiter bis zum Ende ihres Stromkreises (durch
-  Sicherungslasttrennschalter und die Primärseite von Stromwandlern);
-  Asynchronmotoren am Netz tragen ILR / IrM = 5 (oder `Locked rotor current`) bei, wenn
+  Sicherungslasttrennschalter, die Primärseite von Stromwandlern und
+  direkt messende Energiezähler); Asynchronmotoren am Netz tragen ILR /
+  IrM = 5 (oder `Locked rotor current`) bei, wenn
   sie 1 % des Stroms der Einspeisung überschreiten. Die Schutzeinrichtungen des Netzes
   mit ihren Zeit-Strom-Bändern (IEC 60898-1 B / C / D / K / Z, Motorschutz Klasse 10,
   gG- / aM-Sicherungen, elektronische LSI-Auslöser mit `Long-time delay`, `Short-time
@@ -117,7 +121,11 @@ einem Leitungsschutzschalter –, ist durch diese gegen Überlast geschützt
   `temperature_rise` gibt die Faktoren aus;
 - *Lastberechnung*: Motoren, Antriebe, Heizungen, Netzgeräte und Transformatoren des
   Netzes mit Wirk- / Scheinleistung und Strom (`Power`, `Current`, `Power factor`,
-  `Efficiency`), die Last jeder Schutzeinrichtung, Bedarf mit dem
+  `Efficiency`; ein Netzgerät mit einer Bemessung in VA als Scheinleistung),
+  die Last jeder Schutzeinrichtung (ihr am stärksten belasteter Außenleiter,
+  jeder mit dem Belastungsfaktor seiner eigenen Lasten; eine Last zwischen
+  zwei Außenleitern zählt auf beiden, mit der Außenleiterspannung, auch in
+  den Außenleiterströmen und der Unsymmetrie), Bedarf mit dem
   Bemessungsbelastungsfaktor der IEC 61439-1 (Tabelle 101) oder einem eingestellten
   Faktor, Außenleiterströme und Unsymmetrie sowie die Lastbilanz jedes 24-V-Netzgeräts
   (`Coil power`, `Current consumption`); Auswertungen *Lastberechnung*, *Lastbilanz

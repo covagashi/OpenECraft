@@ -214,3 +214,23 @@ fn the_tags_of_pages_take_cables_of_connection_definitions_and_no_empty_tag() {
     pg.cable_defs.push(CableDef { id: 3, ..Default::default() });
     assert_eq!(tags_of(&[pg]), BTreeSet::from(["-W7".to_string()]));
 }
+
+/// The function definitions of a subproject are checked against the symbols it brings,
+/// and pairs that do not fit stay as written (#644).
+#[test]
+fn inserted_pairs_are_checked_against_the_symbols_of_the_subproject() {
+    use crate::model::symlib::{UserPin, UserSymbol};
+    let symbol = |labels: &[&str]| UserSymbol { key: "user:meter".into(), name: "Meter".into(), pins: labels.iter().map(|l| UserPin { label: l.to_string(), ..Default::default() }).collect(), ..Default::default() };
+    let mut prj = demo_project();
+    prj.symbols.push(symbol(&["1", "2"]));
+    let ids = select_pages(&prj, &["2".into()], "").unwrap();
+    let mut sub = extract(&mut prj, "Meter", "", &ids, "").unwrap();
+    sub.symbols = Default::default();
+    sub.symbols.push(symbol(&["L", "L'"]));
+    let def = |key: &str, through: &str| crate::functions::FunctionDef { key: key.into(), name: key.into(), kind: crate::parts::FnKind::Meter, symbol: "user:meter".into(), through: Some(through.into()), ..Default::default() };
+    sub.property_db.functions.push(def("user.meter", "L:L'"));
+    sub.property_db.functions.push(def("user.stale", "1:2"));
+    insert(&mut prj, &sub, "").unwrap();
+    assert_eq!(crate::functions::get(&prj, "user.meter").unwrap().through.as_deref(), Some("L:L'"));
+    assert_eq!(crate::functions::get(&prj, "user.stale").unwrap().through.as_deref(), Some("1:2"));
+}

@@ -52,6 +52,25 @@ fn templates_of_the_user_are_saved_in_the_folder() {
 }
 
 #[test]
+fn a_template_of_the_user_keeps_its_revision_and_date() {
+    // #832: drawing sets counting revisions 0, 1, 2.
+    let dir = temp_dir("templates-revision");
+    let mut s = session();
+    s.templates = Some(dir.clone());
+    run(&mut s, "new_project", json!({})).unwrap();
+    run(&mut s, "set_project_info", json!({ "revision": "0", "date": "2026-12-11" })).unwrap();
+    run(&mut s, "save_project_template", json!({ "name": "Rev test" })).unwrap();
+    let file = Project::from_json(&std::fs::read_to_string(dir.join("Rev test.oec")).unwrap()).unwrap();
+    assert_eq!((file.info.revision.as_str(), file.info.date.as_str()), ("0", "2026-12-11"));
+    run(&mut s, "new_project", json!({ "template": "Rev test", "discard": true })).unwrap();
+    let info = &s.project().unwrap().info;
+    assert_eq!((info.revision.as_str(), info.date.clone()), ("0", crate::tools::today()), "a new project is dated today");
+    run(&mut s, "new_project", json!({ "template": "Rev test", "edit": true, "discard": true })).unwrap();
+    let info = &s.project().unwrap().info;
+    assert_eq!((info.revision.as_str(), info.date.as_str()), ("0", "2026-12-11"), "the template itself");
+}
+
+#[test]
 fn a_template_of_the_user_passes_its_letter_codes_on() {
     let dir = temp_dir("templates-letter-codes");
     let mut s = session();
