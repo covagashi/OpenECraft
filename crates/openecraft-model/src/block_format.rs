@@ -149,13 +149,14 @@ pub struct SetSizes {
     pub functions: u64,
     pub connection_points: u64,
     pub target: u64,
+    pub device_parts: u64,
 }
 
 impl Default for SetSizes {
     /// What a definition alone is estimated with: a device of some functions with a few
     /// connection points each, each wired to a few others.
     fn default() -> SetSizes {
-        SetSizes { functions: 8, connection_points: 16, target: 4 }
+        SetSizes { functions: 8, connection_points: 16, target: 4, device_parts: 4 }
     }
 }
 
@@ -211,7 +212,8 @@ impl SetSizes {
         }
         let functions = by_device.values().map(|e| e.0).max().unwrap_or(1).max(1);
         let device_pins = by_device.values().map(|e| e.1).max().unwrap_or(1).max(most_pins);
-        SetSizes { functions, connection_points: device_pins, target: most_wires }
+        let device_parts = prj.devices.values().map(|d| d.parts.len() as u64).max().unwrap_or(1).max(1);
+        SetSizes { functions, connection_points: device_pins, target: most_wires, device_parts }
     }
 
     /// The most elements the set of a name may have, 1 for a name that is no set.
@@ -220,6 +222,7 @@ impl SetSizes {
             "device_functions" => self.functions,
             "connection_points" => self.connection_points,
             "target" => self.target,
+            "device_parts" => self.device_parts,
             _ => 1,
         }
     }

@@ -284,9 +284,10 @@ pub struct Hopped {
 /// The names of the relations a path follows, besides `part` and `device`: the functions of
 /// a device (`device_functions`), the connection points of a function or a device
 /// (`connection_points`), what a connection point is wired to (`target`: the functions at
-/// the other ends of its wires, through junctions), the function of a connection point
+/// the other ends of its wires, through junctions), the parts of a device or of the device of
+/// a function, one per part reference (`device_parts`), the function of a connection point
 /// (`function`), the page of a function (`page`) and the project (`project`).
-pub const HOPS: &[&str] = &["part", "device", "device_functions", "connection_points", "target", "function", "page", "project"];
+pub const HOPS: &[&str] = &["part", "device", "device_functions", "connection_points", "target", "device_parts", "function", "page", "project"];
 
 /// The properties a connection point has: its designation, its number (the position of its
 /// pin) and its kind (`PE`, `N` or `L` by its designation, empty for any other).
@@ -294,13 +295,13 @@ pub const PIN_PROPERTIES: &[&str] = &["name", "number", "kind"];
 
 /// The relations that lead to a set. `device_functions` is not called `functions`: that is
 /// the built-in property `device.functions` (the number of functions), which stays what it is.
-pub const SET_HOPS: &[&str] = &["device_functions", "connection_points", "target"];
+pub const SET_HOPS: &[&str] = &["device_functions", "connection_points", "target", "device_parts"];
 
 /// The classes of the objects a hop leads to (none for a connection point).
 pub fn hop_classes(name: &str) -> Option<Vec<ObjectClass>> {
     use ObjectClass::*;
     Some(match name {
-        "part" => vec![Part],
+        "part" | "device_parts" => vec![Part],
         "device" => vec![Device, Part],
         "device_functions" | "function" | "target" => vec![Function, Terminal, PlcPoint, Part],
         "page" => vec![Page],
@@ -385,6 +386,11 @@ fn targets(prj: &Project, symbol: u64, pin: usize) -> Vec<Node> {
     found.into_iter().map(|id| Node::Object(Object::Function(id))).collect()
 }
 
+/// The parts of a device in the order of its part references, a part once per reference.
+fn parts_of(prj: &Project, tag: &str) -> Vec<Node> {
+    prj.devices.get(tag).map(|d| d.parts.iter().map(|r| Node::Object(Object::Part(r.number.clone()))).collect()).unwrap_or_default()
+}
+
 fn page_of(prj: &Project, symbol: u64) -> Vec<Node> {
     properties::find_symbol(prj, symbol).map(|(pi, _)| Node::Object(Object::Page(prj.pages[pi].id))).into_iter().collect()
 }
@@ -407,6 +413,8 @@ pub fn hop(prj: &Project, node: &Node, name: &str) -> Option<Hopped> {
             _ => many(vec![Node::Object(Object::Function(*id))]),
         },
         (Node::Object(Object::Function(id)), "connection_points") => many(pins_of(prj, *id)),
+        (Node::Object(Object::Device(tag)), "device_parts") => many(parts_of(prj, tag)),
+        (Node::Object(Object::Function(id)), "device_parts") => many(properties::find_symbol(prj, *id).map(|(_, s)| parts_of(prj, &s.tag)).unwrap_or_default()),
         (Node::Object(Object::Device(tag)), "connection_points") => {
             let ids = function_symbols(prj, tag);
             many(ids.iter().flat_map(|n| if let Node::Object(Object::Function(id)) = n { pins_of(prj, *id) } else { Vec::new() }).collect())

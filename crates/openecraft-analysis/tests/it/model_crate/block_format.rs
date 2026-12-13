@@ -919,7 +919,7 @@ fn a_format_with_sets_is_checked_and_its_cost_grows_with_the_project() {
     let unknown = check(&prj, ObjectClass::Device, "count(connection_pointz)");
     assert_eq!(unknown.errors.len(), 1, "{:?}", unknown.errors);
     // A set weighs by the largest one of the project.
-    let (small, big) = (SetSizes { functions: 1, connection_points: 1, target: 1 }, SetSizes::of(&prj));
+    let (small, big) = (SetSizes { functions: 1, connection_points: 1, target: 1, device_parts: 1 }, SetSizes::of(&prj));
     assert!(big.connection_points >= 6 && big.functions >= 1, "{big:?}");
     let program = program("sum(connection_points.target.cross_section)", &[]).unwrap();
     assert!(estimate_sets(&program, &big) > estimate_sets(&program, &small));
@@ -1024,4 +1024,22 @@ fn pin_symbol(node: &path::Node) -> u64 {
 
 fn reader<'a>(prj: &'a Project, obj: &'a Object) -> Reader<'a> {
     Reader { prj, obj, bindings: &[], reads: Vec::new(), pending: 0, nodes: Vec::new(), handles: HashMap::new() }
+}
+
+#[test]
+fn the_parts_of_a_device_are_a_set_of_one_part_per_reference() {
+    let mut prj = star_delta();
+    let tag = prj.devices.iter().find(|(_, d)| !d.parts.is_empty()).map(|(t, _)| t.clone()).expect("a device with a part");
+    let first = prj.devices[&tag].parts[0].clone();
+    prj.devices.get_mut(&tag).unwrap().parts.push(first.clone());
+    let refs = prj.devices[&tag].parts.clone();
+    let device = Object::Device(tag.clone());
+    assert_eq!(text(&prj, &device, "count(device_parts)"), refs.len().to_string(), "a part referenced twice counts twice");
+    let numbers: Vec<String> = refs.iter().map(|r| r.number.clone()).collect();
+    assert_eq!(text(&prj, &device, "join(\",\", map(device_parts, part.number))"), numbers.join(","));
+    // A function reads the parts of its device; a device without parts has none.
+    let function = prj.pages.iter().flat_map(|p| p.symbols.iter()).find(|s| s.tag == tag).unwrap().id;
+    assert_eq!(text(&prj, &Object::Function(function), "count(device_parts)"), refs.len().to_string());
+    prj.devices.get_mut(&tag).unwrap().parts.clear();
+    assert_eq!(text(&prj, &device, "count(device_parts)"), "0");
 }

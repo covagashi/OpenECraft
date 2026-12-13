@@ -224,3 +224,16 @@ fn each_gives_a_row_per_element_of_a_set_read_at_the_element_then_at_the_object(
     }
     assert!(run(&prj, &ReportDef { each: "connection_points[".into(), ..def }).is_err(), "a set that does not parse is refused");
 }
+
+#[test]
+fn each_part_of_a_device_is_a_row() {
+    let prj = demo_project();
+    let def = ReportDef { root: ReportRoot::Device, each: "device_parts".into(), columns: vec![col("Device", "tag", 1.0), col("Part", "part.number", 1.0)], ..ReportDef::default() };
+    let t = run(&prj, &def).unwrap();
+    let expected: Vec<Vec<String>> = prj.all_tags().into_iter().flat_map(|tag| prj.devices.get(&tag).map(|d| d.parts.iter().map(|r| vec![tag.clone(), r.number.clone()]).collect::<Vec<_>>()).unwrap_or_default()).collect();
+    assert!(!expected.is_empty());
+    assert_eq!(t.rows, expected);
+    // A relation the element has itself is read there: `device` of a part is no device.
+    let at_part = run(&prj, &ReportDef { columns: vec![col("Device", "device.tag", 1.0)], ..def }).unwrap();
+    assert!(at_part.rows.iter().all(|r| r[0].is_empty()));
+}
