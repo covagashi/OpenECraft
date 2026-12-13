@@ -762,6 +762,7 @@ Device description (GSDML, ESI)	设备描述（GSDML、ESI）
 Device descriptions	设备描述
 Device descriptions of PROFINET (GSDML) and EtherCAT (ESI) devices	PROFINET (GSDML) 和 EtherCAT (ESI) 设备的设备描述
 Device groups	设备组
+Device links	设备链接
 Device markers	设备标牌
 Device number	设备编号
 Device numbering	设备编号
@@ -902,6 +903,7 @@ Drop {} onto {} to add it to the device	将 {0} 放到 {1} 上以添加到该设
 Duct fill	线槽填充
 Duct fill limit	线槽填充限值
 Duplicate	复制
+Each device tag of the column links to its device on a report page	该列的每个设备标识在报表页上链接到其设备
 Each example builds on the one before and shows more of the features.	每个示例都以前一个为起点，并展示更多功能。
 Each point-to-point connection can belong to a harness	每个点对点连接都可以属于一个线束
 Each request can still be taken back with one undo or Restore	每个请求仍可通过一次撤销或“恢复”撤回

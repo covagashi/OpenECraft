@@ -781,6 +781,7 @@ Device description (GSDML, ESI)	Laitekuvaus (GSDML, ESI)
 Device descriptions	Laitekuvaukset
 Device descriptions of PROFINET (GSDML) and EtherCAT (ESI) devices	PROFINET- (GSDML) ja EtherCAT-laitteiden (ESI) laitekuvaukset
 Device groups	Laiteryhmät
+Device links	Laitelinkit
 Device markers	Laitekilvet
 Device number	Laitenumero
 Device numbering	Laitteiden numerointi
@@ -922,6 +923,7 @@ Drop {} onto {} to add it to the device	Pudota {} kohteeseen {} lisätäksesi se
 Duct fill	Kourun täyttö
 Duct fill limit	Johtokourun täyttöraja
 Duplicate	Monista
+Each device tag of the column links to its device on a report page	Sarakkeen jokainen laitetunnus linkittää laitteeseensa raporttisivulla
 Each example builds on the one before and shows more of the features.	Jokainen esimerkki rakentuu edellisen päälle ja näyttää enemmän toiminnoista.
 Each point-to-point connection can belong to a harness	Jokainen pisteestä pisteeseen -yhteys voi kuulua johtosarjaan
 Each request can still be taken back with one undo or Restore	Jokaisen pyynnön voi edelleen perua yhdellä kumoamisella tai Palauta-toiminnolla

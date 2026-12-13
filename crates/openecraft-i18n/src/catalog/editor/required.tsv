@@ -980,6 +980,7 @@ Device description (GSDML, ESI)	Gerätebeschreibung (GSDML, ESI)	Description d'a
 Device descriptions	Gerätebeschreibungen	Descriptions d'appareils	Descripciones de dispositivos
 Device descriptions of PROFINET (GSDML) and EtherCAT (ESI) devices	Gerätebeschreibungen von PROFINET- (GSDML) und EtherCAT-Geräten (ESI)	Descriptions d'appareils PROFINET (GSDML) et EtherCAT (ESI)	Descripciones de dispositivos PROFINET (GSDML) y EtherCAT (ESI)
 Device groups	Gerätegruppen	Groupes d'appareils	Grupos de dispositivos
+Device links	Betriebsmittel-Links	Liens vers les appareils	Enlaces a dispositivos
 Device markers	Betriebsmittelschilder	Repères d'appareils	Marcadores de equipos
 Device name only	Nur Gerätename	Nom d'appareil seul	Solo nombre del dispositivo
 Device number	Gerätenummer	Numéro d'appareil	Número de dispositivo
@@ -1149,6 +1150,7 @@ Duct fill limit	Grenzwert Kanalfüllung	Limite de remplissage des goulottes	Lím
 Duplicate	Duplizieren	Dupliquer	Duplicar
 Duplicate page	Seite duplizieren	Dupliquer la page	Duplicar página
 Dwelling units	Wohneinheiten	Logements	Viviendas
+Each device tag of the column links to its device on a report page	Jedes Betriebsmittelkennzeichen der Spalte verweist auf einer Auswertungsseite auf sein Betriebsmittel	Chaque repère d'appareil de la colonne renvoie à son appareil sur une page de rapport	Cada identificador de dispositivo de la columna enlaza con su dispositivo en una página de informe
 Each example builds on the one before and shows more of the features.	Jedes Beispiel baut auf dem vorigen auf und zeigt mehr der Funktionen.	Chaque exemple s'appuie sur le précédent et montre davantage de fonctions.	Cada ejemplo se basa en el anterior y muestra más funciones.
 Each point-to-point connection can belong to a harness	Jede Punkt-zu-Punkt-Verbindung kann zu einem Kabelbaum gehören	Chaque liaison point à point peut appartenir à un faisceau	Cada conexión punto a punto puede pertenecer a un mazo
 Each request can still be taken back with one undo or Restore	Jede Anfrage lässt sich weiterhin mit einem Rückgängig oder Wiederherstellen zurücknehmen	Chaque requête peut toujours être annulée par une annulation ou Restaurer	Cada solicitud se puede seguir deshaciendo con un deshacer o Restaurar

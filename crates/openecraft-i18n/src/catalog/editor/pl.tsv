@@ -772,6 +772,7 @@ Device description (GSDML, ESI)	Opis urządzenia (GSDML, ESI)
 Device descriptions	Opisy urządzeń
 Device descriptions of PROFINET (GSDML) and EtherCAT (ESI) devices	Opisy urządzeń PROFINET (GSDML) i EtherCAT (ESI)
 Device groups	Grupy urządzeń
+Device links	Łącza do urządzeń
 Device markers	Oznaczniki urządzeń
 Device number	Numer urządzenia
 Device numbering	Numeracja urządzeń
@@ -913,6 +914,7 @@ Drop {} onto {} to add it to the device	Upuść {} na {}, aby dodać go do urzą
 Duct fill	Wypełnienie kanału
 Duct fill limit	Graniczne wypełnienie kanału
 Duplicate	Duplikuj
+Each device tag of the column links to its device on a report page	Każde oznaczenie urządzenia w kolumnie prowadzi do jego urządzenia na stronie raportu
 Each example builds on the one before and shows more of the features.	Każdy przykład opiera się na poprzednim i pokazuje więcej funkcji.
 Each point-to-point connection can belong to a harness	Każde połączenie punkt-punkt może należeć do wiązki
 Each request can still be taken back with one undo or Restore	Każde żądanie można nadal wycofać jednym cofnięciem lub przyciskiem Przywróć

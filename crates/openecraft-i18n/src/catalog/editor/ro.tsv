@@ -772,6 +772,7 @@ Device description (GSDML, ESI)	Descriere de dispozitiv (GSDML, ESI)
 Device descriptions	Descrieri de dispozitiv
 Device descriptions of PROFINET (GSDML) and EtherCAT (ESI) devices	Descrieri de dispozitiv pentru dispozitive PROFINET (GSDML) și EtherCAT (ESI)
 Device groups	Grupuri de dispozitive
+Device links	Legături la dispozitive
 Device markers	Etichete de dispozitiv
 Device number	Număr dispozitiv
 Device numbering	Numerotarea dispozitivelor
@@ -913,6 +914,7 @@ Drop {} onto {} to add it to the device	Plasați {} pe {} pentru a-l adăuga la 
 Duct fill	Umplere canal
 Duct fill limit	Limită de umplere a canalului
 Duplicate	Duplicare
+Each device tag of the column links to its device on a report page	Fiecare marcaj de dispozitiv din coloană trimite la dispozitivul său pe o pagină de raport
 Each example builds on the one before and shows more of the features.	Fiecare exemplu se bazează pe cel anterior și arată mai multe funcții.
 Each point-to-point connection can belong to a harness	Fiecare conexiune punct la punct poate aparține unui cablaj
 Each request can still be taken back with one undo or Restore	Fiecare cerere poate fi în continuare anulată cu o singură anulare sau cu Restaurare

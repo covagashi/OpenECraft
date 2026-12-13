@@ -201,8 +201,8 @@ fn definition_ui(ui: &mut egui::Ui, d: &mut ReportDef) {
 
 fn columns_ui(ui: &mut egui::Ui, columns: &mut Vec<ReportColumn>) {
     let (mut remove, mut up) = (None, None);
-    egui::Grid::new("report_designer_columns").num_columns(8).striped(true).show(ui, |ui| {
-        for h in [tr_const!("Header"), tr_const!("Format"), tr_const!("Width"), tr_const!("Aggregate"), tr_const!("Optional"), tr_const!("Device tags")] {
+    egui::Grid::new("report_designer_columns").num_columns(9).striped(true).show(ui, |ui| {
+        for h in [tr_const!("Header"), tr_const!("Format"), tr_const!("Width"), tr_const!("Aggregate"), tr_const!("Optional"), tr_const!("Device tags"), tr_const!("Device links")] {
             ui.strong(tr(h));
         }
         ui.label("");
@@ -223,6 +223,7 @@ fn columns_ui(ui: &mut egui::Ui, columns: &mut Vec<ReportColumn>) {
             });
             ui.checkbox(&mut c.optional, "").on_hover_text(tr("Left out when it is empty in every row"));
             ui.checkbox(&mut c.tags, "").on_hover_text(tr("The column holds device tags"));
+            ui.checkbox(&mut c.device_links, "").on_hover_text(tr("Each device tag of the column links to its device on a report page"));
             if ui.add_enabled_ui(i > 0, |ui| icons::button(ui, Icon::Previous, tr("Move up"))).inner.clicked() {
                 up = Some(i);
             }

@@ -772,6 +772,7 @@ Device description (GSDML, ESI)	Enhedsbeskrivelse (GSDML, ESI)
 Device descriptions	Enhedsbeskrivelser
 Device descriptions of PROFINET (GSDML) and EtherCAT (ESI) devices	Enhedsbeskrivelser for PROFINET-enheder (GSDML) og EtherCAT-enheder (ESI)
 Device groups	Enhedsgrupper
+Device links	Links til enheder
 Device markers	Enhedsskilte
 Device number	Enhedsnummer
 Device numbering	Nummerering af enheder
@@ -913,6 +914,7 @@ Drop {} onto {} to add it to the device	Slip {} på {} for at tilføje den til e
 Duct fill	Kanalfyldning
 Duct fill limit	Grænse for kanalfyldning
 Duplicate	Dupliker
+Each device tag of the column links to its device on a report page	Hver enhedsbetegnelse i kolonnen linker til sin enhed på en rapportside
 Each example builds on the one before and shows more of the features.	Hvert eksempel bygger på det forrige og viser flere af funktionerne.
 Each point-to-point connection can belong to a harness	Hver punkt-til-punkt-forbindelse kan høre til et ledningsnet
 Each request can still be taken back with one undo or Restore	Hver anmodning kan stadig tages tilbage med én fortrydelse eller Gendan

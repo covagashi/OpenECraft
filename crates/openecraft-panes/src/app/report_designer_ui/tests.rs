@@ -72,6 +72,9 @@ fn the_preview_shows_the_first_rows_of_the_draft_and_follows_it() {
     st.draft.filter = "page.symbols > 0".into();
     let some = st.preview(&prj).as_ref().unwrap().rows.len();
     assert!(some < pages && some > 0);
+    st.draft = parts_by_number();
+    let t = st.preview(&prj).as_ref().unwrap();
+    assert_eq!(t.targets.len(), t.rows.len(), "every row of the preview is drawn");
     st.draft.filter = "page.symbols &".into();
     assert!(st.preview(&prj).is_err());
 }

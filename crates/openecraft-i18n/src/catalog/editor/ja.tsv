@@ -761,6 +761,7 @@ Device description (GSDML, ESI)	デバイス記述 (GSDML、ESI)
 Device descriptions	デバイス記述
 Device descriptions of PROFINET (GSDML) and EtherCAT (ESI) devices	PROFINET (GSDML) および EtherCAT (ESI) デバイスのデバイス記述
 Device groups	デバイスグループ
+Device links	機器へのリンク
 Device markers	デバイスマーカー
 Device number	デバイス番号
 Device numbering	デバイスの番号付け
@@ -901,6 +902,7 @@ Drop {} onto {} to add it to the device	{0} を {1} にドロップしてデバ�
 Duct fill	ダクト充填率
 Duct fill limit	ダクト充填率の上限
 Duplicate	複製
+Each device tag of the column links to its device on a report page	列の各機器タグはレポートページでその機器にリンクします
 Each example builds on the one before and shows more of the features.	各サンプルは前のものを基にしており、より多くの機能を示します。
 Each point-to-point connection can belong to a harness	各ポイントツーポイント接続は 1 つのハーネスに属することができます
 Each request can still be taken back with one undo or Restore	各リクエストは、1 回の元に戻すまたは「復元」で取り消せます

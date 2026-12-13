@@ -771,6 +771,7 @@ Device description (GSDML, ESI)	Описание устройства (GSDML, ES
 Device descriptions	Описания устройств
 Device descriptions of PROFINET (GSDML) and EtherCAT (ESI) devices	Описания устройств PROFINET (GSDML) и EtherCAT (ESI)
 Device groups	Группы устройств
+Device links	Ссылки на устройства
 Device markers	Таблички устройств
 Device number	Номер устройства
 Device numbering	Нумерация устройств
@@ -912,6 +913,7 @@ Drop {} onto {} to add it to the device	Отпустите {} на {}, чтоб�
 Duct fill	Заполнение канала
 Duct fill limit	Предел заполнения канала
 Duplicate	Дублировать
+Each device tag of the column links to its device on a report page	Каждое обозначение устройства в столбце ведёт к его устройству на странице отчёта
 Each example builds on the one before and shows more of the features.	Каждый пример основан на предыдущем и показывает больше функций.
 Each point-to-point connection can belong to a harness	Каждое соединение «точка – точка» может входить в жгут
 Each request can still be taken back with one undo or Restore	Каждый запрос по-прежнему можно отменить одной отменой или кнопкой «Восстановить»

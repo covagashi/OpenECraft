@@ -772,6 +772,7 @@ Device description (GSDML, ESI)	Apparaatbeschrijving (GSDML, ESI)
 Device descriptions	Apparaatbeschrijvingen
 Device descriptions of PROFINET (GSDML) and EtherCAT (ESI) devices	Apparaatbeschrijvingen van PROFINET-apparaten (GSDML) en EtherCAT-apparaten (ESI)
 Device groups	Apparaatgroepen
+Device links	Koppelingen naar apparaten
 Device markers	Apparaatmarkeringen
 Device number	Apparaatnummer
 Device numbering	Apparaatnummering
@@ -913,6 +914,7 @@ Drop {} onto {} to add it to the device	Zet {} neer op {} om het aan het apparaa
 Duct fill	Gootvulling
 Duct fill limit	Grenswaarde gootvulling
 Duplicate	Dupliceren
+Each device tag of the column links to its device on a report page	Elke apparaatcode van de kolom verwijst op een rapportpagina naar zijn apparaat
 Each example builds on the one before and shows more of the features.	Elk voorbeeld bouwt voort op het vorige en toont meer van de functies.
 Each point-to-point connection can belong to a harness	Elke punt-tot-puntverbinding kan bij een kabelboom horen
 Each request can still be taken back with one undo or Restore	Elke aanvraag kan nog steeds met één keer ongedaan maken of Herstellen worden teruggedraaid

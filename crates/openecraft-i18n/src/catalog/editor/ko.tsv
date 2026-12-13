@@ -760,6 +760,7 @@ Device description (GSDML, ESI)	장치 설명(GSDML, ESI)
 Device descriptions	장치 설명
 Device descriptions of PROFINET (GSDML) and EtherCAT (ESI) devices	PROFINET(GSDML) 및 EtherCAT(ESI) 장치의 장치 설명
 Device groups	장치 그룹
+Device links	장치 링크
 Device markers	장치 마커
 Device number	장치 번호
 Device numbering	장치 번호 지정
@@ -899,6 +900,7 @@ Drop {} onto {} to add it to the device	{0}을(를) {1}에 놓아 장치에 추�
 Duct fill	덕트 충전율
 Duct fill limit	덕트 충전율 한계
 Duplicate	복제
+Each device tag of the column links to its device on a report page	열의 각 장치 태그는 보고서 페이지에서 해당 장치로 연결됩니다
 Each example builds on the one before and shows more of the features.	각 예제는 이전 예제를 기반으로 더 많은 기능을 표시합니다.
 Each point-to-point connection can belong to a harness	각 점대점 연결은 하네스에 속할 수 있습니다
 Each request can still be taken back with one undo or Restore	각 요청은 실행 취소 한 번이나 복원으로 되돌릴 수 있습니다
