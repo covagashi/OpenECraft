@@ -772,6 +772,39 @@ impl App {
         self.file_loaded(ctx, loaded);
     }
 
+    /// The project folders on the browser's private file system: a folder opened replaces the
+    /// main project (read-only when another tab holds it), and the writes of the open one count
+    /// as saved once its worker made them. Never waits for the worker.
+    pub(super) fn poll_browser_projects(&mut self, ctx: &egui::Context) {
+        use crate::browser_projects::Event;
+        let Some(event) = self.browser.as_mut().map(|b| b.pump()) else { return };
+        self.with_main(|app| {
+            if app.session.poll_disk() {
+                ctx.request_repaint();
+            }
+            match event {
+                Some(Event::Opened(opened)) => {
+                    let name = io::short_name(&opened.manifest.display().to_string()).to_string();
+                    let opened = *opened;
+                    app.replace_project_in(Some(opened.fs), opened.project, Some(opened.manifest.display().to_string()));
+                    app.browser_read_only = opened.read_only;
+                    if opened.read_only {
+                        app.session.detach_store();
+                        app.notify_warning(ctx, tr_fmt!("{} is edited in another tab of the browser: it is shown read only here.", name));
+                    } else {
+                        // The browser has no threads: the journal writes on this one.
+                        if let Err(e) = app.session.journal(true) {
+                            app.notify_warning(ctx, e);
+                        }
+                        app.notify_ok(ctx, tr_fmt!("Opened {}", name));
+                    }
+                }
+                Some(Event::Failed(why)) => app.notify_failure(ctx, tr("The project folder could not be opened in the browser."), why),
+                None => {}
+            }
+        });
+    }
+
     /// A file read for `loaded.purpose`: opened, or imported into the open project as one undo step.
     pub(super) fn file_loaded(&mut self, ctx: &egui::Context, loaded: Loaded) {
         match loaded.purpose {
@@ -1035,6 +1068,19 @@ impl App {
         }
         if self.plugins.importer_for(io::short_name(&loaded.name)).is_some() {
             return self.import_project(ctx, loaded);
+        }
+        let manifest = openecraft_core::store::layout::is_manifest(std::path::Path::new(&loaded.name));
+        let to_browser = if manifest && self.browser.is_some() { loaded.folder.take() } else { None };
+        if let (Some(files), Some(browser)) = (to_browser, self.browser.as_mut()) {
+            // A project folder picked in the browser is kept on its private file system and opened there.
+            if let Err(e) = browser.copy_in(io::short_name(&loaded.name), files) {
+                self.notify_failure(ctx, tr_fmt!("{} could not be opened as an OpenECraft project.", io::short_name(&loaded.name)), e);
+            }
+            return;
+        }
+        if manifest && self.browser.is_some() && !openecraft_ui::io::has_file_system() && openecraft_ui::io::can_open_folder() {
+            self.pick_folder = Some((loaded.name.clone(), loaded.handle));
+            return;
         }
         if let Some(files) = loaded.folder.take() {
             let opened = match loaded.handle {

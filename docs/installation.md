@@ -242,7 +242,10 @@ project of the session is kept as a project folder in the browser's private file
 in IndexedDB moves there once. A second tab of the editor starts with the project of the folder
 and, like a browser without that file system or without moving its files, keeps its saves
 in IndexedDB; the next start restores the copy changed last, and a folder the page could
-not read keeps its project.
+not read keeps its project. *File › Open* of a project folder (`.oecproj`) asks for its folder
+and keeps a copy of it in that file system, where it is saved on every change as on the
+desktop and its operation journal is written; *File › Open project* lists the folders kept, to
+open them again. A folder another tab edits opens read only there.
 
 ### Legal notice of a web editor
 

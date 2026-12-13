@@ -265,7 +265,11 @@ par fichier ; un projet qu'une version antérieure gardait dans IndexedDB y est 
 fois. Un deuxième onglet de l'éditeur commence avec le projet du dossier et, comme un
 navigateur sans ce système de fichiers ou qui ne sait pas déplacer ses fichiers, garde ses
 sauvegardes dans IndexedDB ; le démarrage suivant restaure la copie modifiée en dernier, et un
-dossier que la page n'a pas pu lire garde son projet.
+dossier que la page n'a pas pu lire garde son projet. *Fichier › Ouvrir* d'un dossier de
+projet (`.oecproj`) demande son dossier et en conserve une copie dans ce système de fichiers,
+où elle est enregistrée à chaque modification comme sur le bureau et son journal des
+transactions est écrit ; *Fichier › Ouvrir le projet* liste les dossiers conservés, pour les
+rouvrir. Un dossier qu'un autre onglet modifie s'y ouvre en lecture seule.
 
 ### Mentions légales d'un éditeur web
 

@@ -3220,3 +3220,17 @@ fn a_journaled_folder_writes_a_line_per_step_on_its_file_system() {
     s.replace_in(Some(fs.clone()), loaded.project, Some(manifest.display().to_string()), None);
     assert!(s.journal_status().is_none(), "a new project is journaled when asked again");
 }
+
+/// A folder another tab of the browser edits is shown, never written.
+#[test]
+fn a_detached_folder_is_not_written() {
+    let fs: openecraft_core::fsys::Fs = openecraft_core::fsys::MemoryFs::shared();
+    let (mut s, manifest) = folder_on(&fs);
+    s.detach_store();
+    assert!(!s.saves_per_operation());
+    assert!(s.journal(true).is_err(), "no journal without the folder's saves");
+    s.prj.test_edit().info.name = "Changed".into();
+    s.commit(true);
+    assert!(s.dirty());
+    assert_ne!(name_on(&fs, &manifest), "Changed");
+}

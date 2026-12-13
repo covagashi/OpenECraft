@@ -343,6 +343,10 @@ pub struct App {
     plugins_ui: plugins_ui::PluginsUi,
     /// The autosaved project and parts database (IndexedDB in the browser).
     autosave: crate::autosave::Autosave,
+    /// The project folders kept on the browser's private file system (none on the desktop).
+    browser: Option<crate::browser_projects::BrowserProjects>,
+    /// The project is a folder of the browser's file system another tab edits: shown, not saved.
+    browser_read_only: bool,
     /// The timer of the automatic save to the project server.
     server_auto: crate::server_save::Auto,
     /// Ribbon: active tab, customisation, key tips.
@@ -544,6 +548,7 @@ impl App {
         // In the browser the project goes to a folder on its private file system (none on the desktop).
         let folder = crate::autosave::folder::Folder::start(&cc.egui_ctx);
         let mut autosave = crate::autosave::Autosave::start(stored::app_store(), &cc.egui_ctx, &parts_db).with_folder(folder);
+        let browser = crate::browser_projects::BrowserProjects::start(&cc.egui_ctx);
         autosave.foreign_copy = foreign_copy;
         autosave.refused = refused.filter(|_| foreign_copy);
         let mut parts_ui = PartsUi::default();
@@ -719,6 +724,8 @@ impl App {
             assistant: crate::assistant::Assistant::new(assistant),
             plugins_ui: plugins_ui::PluginsUi::with_folders(plugin_folders),
             autosave,
+            browser,
+            browser_read_only: false,
             server_auto: crate::server_save::Auto::default(),
             ribbon,
             backstage: None,
@@ -1160,6 +1167,12 @@ impl App {
                 self.open_path(ctx, &path);
                 self.backstage = None;
             }
+            Replace::Browser(manifest) => {
+                if let Some(Err(e)) = self.browser.as_mut().map(|b| b.open(std::path::Path::new(&manifest))) {
+                    self.notify_failure(ctx, tr("The project folder could not be opened in the browser."), e);
+                }
+                self.backstage = None;
+            }
             Replace::Dropped(project, path, file) => {
                 // The project of the window it was dropped onto, whichever is in front when
                 // the file has been read.
@@ -1207,6 +1220,12 @@ impl App {
     }
 
     fn replace_project(&mut self, prj: Project, file_name: Option<String>) {
+        self.replace_project_in(None, prj, file_name);
+    }
+
+    /// [`App::replace_project`] with a project file on the file system `fs` (none: the computer's
+    /// disk): a folder kept on the browser's private file system ([`crate::browser_projects`]).
+    fn replace_project_in(&mut self, fs: Option<openecraft_core::fsys::Fs>, prj: Project, file_name: Option<String>) {
         self.rename_cable = None;
         self.forms_ui.forget_typed(self.current);
         self.review_ui.forget_project();
@@ -1221,7 +1240,8 @@ impl App {
             // Another project must not be checked in as a version of the vault's file.
             self.vault.origin = None;
         }
-        if let Some(path) = &file_name {
+        // A folder of the browser's file system is listed on File › Open, not among the recent files.
+        if let Some(path) = file_name.as_ref().filter(|_| fs.is_none()) {
             self.remember_recent(path);
         }
         // A question about the project of the start-up is no longer about the open one.
@@ -1234,7 +1254,16 @@ impl App {
         if self.copy_project.as_ref().is_some_and(|(n, _)| *n == self.current) {
             self.copy_project = None;
         }
-        self.session.replace(prj, file_name, tracked);
+        let own = fs.is_some();
+        if self.current == crate::projects::MAIN {
+            self.browser_read_only = false;
+        }
+        self.session.replace_in(fs, prj, file_name, tracked);
+        if !own && self.current == crate::projects::MAIN {
+            if let Some(browser) = &mut self.browser {
+                browser.close();
+            }
+        }
         if std::mem::take(&mut self.closed) {
             // Opened from File › Start that stood alone: the project comes to the front.
             self.show_pane(crate::dock::main_document(self.workspace));
@@ -1786,6 +1815,7 @@ impl eframe::App for App {
             self.open_dropped(&ctx, dropped, Some(window));
         }
         self.poll_loaded(&ctx);
+        self.poll_browser_projects(&ctx);
         self.poll_written(&ctx);
         self.poll_jobs(&ctx);
         self.with_main(|app| {

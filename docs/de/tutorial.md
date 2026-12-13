@@ -31,7 +31,9 @@ sich daran ausprobieren.
 - Das Projekt wird als eine `.oec`-Datei gespeichert (*Datei › Speichern*, Strg+S). Im
   Browser liegt das Projekt als Projektordner im privaten Dateisystem des Browsers, Datei
   für Datei geschrieben (ein Projekt, das eine frühere Version im Browserspeicher hielt,
-  zieht dorthin um), und wird mit *Datei › Projekt herunterladen* heruntergeladen. Für die Versionsverwaltung (git) speichert die
+  zieht dorthin um), und wird mit *Datei › Projekt herunterladen* heruntergeladen. Ein dort
+  geöffneter Projektordner (`.oecproj`) wird in dieses Dateisystem kopiert und bei jeder
+  Änderung gespeichert; *Datei › Projekt öffnen* listet ihn. Für die Versionsverwaltung (git) speichert die
   Desktop-Version es auch als geteiltes Projekt (*Datei › Als geteiltes Projekt
   speichern…*): ein Ordner mit dem Index `<name>.oecp` und einer kleinen Datei je Seite,
   Betriebsmittel und Artikel, sodass eine Änderung nur die Dateien berührt, die sie

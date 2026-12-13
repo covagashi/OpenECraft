@@ -151,7 +151,7 @@ impl App {
     /// simulation runs).
     pub(super) fn page_editable(&self) -> bool {
         let page = self.session.page;
-        !self.simulation.sim.running() && self.session.may_edit_page(page, self.page_held_by_other(page) || self.remote.viewer())
+        !self.simulation.sim.running() && self.session.may_edit_page(page, self.page_held_by_other(page) || self.remote.viewer() || self.browser_read_only)
     }
 
     /// The grid size of the session's page: its own or the user's. Worked out from the session, not

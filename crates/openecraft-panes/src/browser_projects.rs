@@ -1,0 +1,376 @@
+//! The project folders the web editor keeps on the browser's private file system (OPFS;
+//! roadmap 3.30 slice 3, `docs/roadmap/plans/3-30-opfs.md`): File › Open of a project folder
+//! (`.oecproj`) copies the folder the browser hands over into OPFS and opens it there, so that
+//! the session saves it per operation and journals it on the mirror of its folder
+//! (`Session::replace_in`); the list of the folders kept is read at the start for File › Open
+//! to open them again. Each opened folder has a mirror and a worker of its own, and the Web
+//! Lock of the folder: a tab without the lock (another tab edits it) opens it read-only. No
+//! browser code: the workers are [`Worker`]s, which the tests replace by a disk in memory.
+
+use crate::autosave::folder::Worker;
+use openecraft_core::fsys::mirror::MirrorFs;
+use openecraft_core::fsys::{FileSystem, Fs};
+use openecraft_core::model::Project;
+use openecraft_core::store::{layout, ProjectFolderStore, ProjectStore};
+use serde::{Deserialize, Serialize};
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
+
+/// The folder of the project folders kept, as the worker spells paths.
+pub const ROOT: &str = "/openecraft/projects";
+/// The folder of the list: a file per project kept, so that two tabs that each keep a
+/// project never write the same file.
+pub const LIST: &str = "/openecraft/kept";
+
+/// How long the lock and the load of a folder are waited for (as for the autosave folder).
+const LOCK_WAIT: Duration = Duration::from_secs(15);
+const LOAD_WAIT: Duration = Duration::from_secs(5 * 60);
+
+/// The files of a folder the browser handed over: each path in the folder with its content.
+pub type Files = Vec<(String, Vec<u8>)>;
+
+/// A worker of the private file system and the mirror it makes the changes of.
+pub type Started = (Arc<MirrorFs>, Box<dyn Worker>);
+
+/// Starts a worker with a mirror of its own; none where there is no private file system.
+pub type Starter = Box<dyn FnMut() -> Option<Started>>;
+
+/// A project folder kept on the private file system.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Kept {
+    /// The name of the project folder as it was picked.
+    pub name: String,
+    /// The manifest of the copy, as the worker spells paths.
+    pub manifest: String,
+    /// When it was copied in, in milliseconds since 1970 by the page's clock.
+    pub kept: u64,
+}
+
+/// A project folder read into its mirror.
+pub struct Opened {
+    pub project: Project,
+    /// The manifest of the folder on `fs`.
+    pub manifest: PathBuf,
+    /// The mirror of the folder: the session opens, saves and journals it there.
+    pub fs: Fs,
+    /// Another tab holds the folder's lock: shown, not saved.
+    pub read_only: bool,
+}
+
+/// How an opening ended.
+pub enum Event {
+    Opened(Box<Opened>),
+    Failed(String),
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+enum Stage {
+    Locking,
+    Loading { held: bool },
+    /// The folder is in the mirror; open, or read without its lock.
+    Ready { held: bool },
+    Failed,
+}
+
+/// A folder on its own mirror and worker: locked, then loaded.
+struct Folder {
+    mirror: Arc<MirrorFs>,
+    worker: Box<dyn Worker>,
+    dir: PathBuf,
+    stage: Stage,
+    asked: SystemTime,
+    /// Why the lock or the load could not even be asked for, to be told once.
+    refused: Option<String>,
+}
+
+impl Folder {
+    fn start((mirror, worker): Started, dir: PathBuf, lock: bool) -> Folder {
+        let asked = mirror.now();
+        let mut folder = Folder { mirror, worker, dir, stage: Stage::Locking, asked, refused: None };
+        if !lock {
+            folder.load(false);
+        } else if let Err(e) = folder.worker.lock(&folder.dir) {
+            folder.stage = Stage::Failed;
+            folder.refused = Some(e.to_string());
+        }
+        folder
+    }
+
+    fn load(&mut self, held: bool) {
+        self.asked = self.mirror.now();
+        // A load reads the folder as of the changes handed out: all of them.
+        self.worker.send(&self.mirror);
+        match self.worker.load(&self.mirror, &self.dir) {
+            Ok(()) => self.stage = Stage::Loading { held },
+            Err(e) => {
+                if held {
+                    self.worker.unlock(&self.dir);
+                }
+                self.stage = Stage::Failed;
+                self.refused = Some(e.to_string());
+            }
+        }
+    }
+
+    /// Takes the worker's answers; the folder's load once it came (or the reason it failed).
+    fn pump(&mut self) -> Option<Result<bool, String>> {
+        if let Some(why) = self.refused.take() {
+            return Some(Err(why));
+        }
+        if let Some(why) = self.worker.stopped().filter(|_| self.stage != Stage::Failed) {
+            return Some(self.fail(why));
+        }
+        let wait = if self.stage == Stage::Locking { LOCK_WAIT } else { LOAD_WAIT };
+        let waiting = matches!(self.stage, Stage::Locking | Stage::Loading { .. });
+        if waiting && self.mirror.now().duration_since(self.asked).is_ok_and(|waited| waited > wait) {
+            return Some(self.fail("the worker of the private file system does not answer".into()));
+        }
+        match self.stage {
+            Stage::Locking => {
+                let held = self.worker.held(&self.dir)?;
+                self.load(held);
+                self.refused.take().map(Err)
+            }
+            Stage::Loading { held } => {
+                let loaded = self.worker.poll(&self.mirror).into_iter().find(|(path, _)| *path == self.dir)?.1;
+                Some(match loaded {
+                    Ok(()) => {
+                        self.stage = Stage::Ready { held };
+                        Ok(held)
+                    }
+                    Err(e) => self.fail(e.to_string()),
+                })
+            }
+            Stage::Ready { .. } | Stage::Failed => None,
+        }
+    }
+
+    fn fail(&mut self, why: String) -> Result<bool, String> {
+        if matches!(self.stage, Stage::Loading { held: true } | Stage::Ready { held: true }) {
+            self.worker.unlock(&self.dir);
+        }
+        self.stage = Stage::Failed;
+        Err(why)
+    }
+
+    /// Hands the changes to the worker and takes its answers.
+    fn sync(&self) {
+        self.worker.send(&self.mirror);
+        self.worker.poll(&self.mirror);
+    }
+}
+
+impl Drop for Folder {
+    fn drop(&mut self) {
+        self.sync();
+        if matches!(self.stage, Stage::Loading { held: true } | Stage::Ready { held: true }) {
+            self.worker.unlock(&self.dir);
+        }
+    }
+}
+
+/// An opening under way: the folder and, for a copy, the files to write into it.
+struct Opening {
+    folder: Folder,
+    manifest: PathBuf,
+    copy: Option<(String, Files)>,
+}
+
+/// The project folders of the page on the private file system.
+pub struct BrowserProjects {
+    start: Starter,
+    /// The folder of the list, read without a lock (every tab writes files of its own).
+    list: Option<Folder>,
+    opening: Option<Opening>,
+    /// The folder of the project open in the session, synced every frame.
+    open: Option<Folder>,
+}
+
+impl BrowserProjects {
+    /// The projects of the page on the worker `opfs.js` beside it: none on the desktop, which
+    /// opens project folders where they are.
+    pub fn start(ctx: &egui::Context) -> Option<BrowserProjects> {
+        let ctx = ctx.clone();
+        BrowserProjects::with_workers(Box::new(move || {
+            let worker = openecraft_ui::io::OpfsWorker::start(&ctx)?;
+            // The page draws the nonce and gives the time: std has neither in the browser.
+            let mirror = MirrorFs::new(openecraft_ui::io::random()).with_clock(openecraft_ui::io::unix_millis);
+            Some((Arc::new(mirror), Box::new(worker) as Box<dyn Worker>))
+        }))
+    }
+
+    /// The projects with the workers `start` gives; the list is asked for at once.
+    pub fn with_workers(mut start: Starter) -> Option<BrowserProjects> {
+        let list = Folder::start(start()?, PathBuf::from(LIST), false);
+        Some(BrowserProjects { start, list: Some(list), opening: None, open: None })
+    }
+
+    /// The list of kept projects was read.
+    pub fn listed(&self) -> bool {
+        self.list.as_ref().is_some_and(|l| matches!(l.stage, Stage::Ready { .. }))
+    }
+
+    /// The projects kept, the one copied in last first.
+    pub fn kept(&self) -> Vec<Kept> {
+        let Some(list) = self.list.as_ref().filter(|_| self.listed()) else { return Vec::new() };
+        let entries = list.mirror.list(&list.dir).unwrap_or_default();
+        let mut kept: Vec<Kept> = entries.iter().filter_map(|e| serde_json::from_slice(&list.mirror.read(&e.path).ok()?).ok()).collect();
+        kept.sort_by(|a, b| b.kept.cmp(&a.kept).then_with(|| a.name.cmp(&b.name)));
+        kept
+    }
+
+    /// Copies the files of a project folder the browser handed over (`files`: every path
+    /// below the folder picked, as [`picked_files`] reads them) into a new folder of
+    /// [`ROOT`] and opens it there ([`BrowserProjects::pump`] tells when).
+    pub fn copy_in(&mut self, manifest_name: &str, files: Vec<(String, Vec<u8>)>) -> Result<(), String> {
+        let paths: Vec<String> = files.iter().map(|(path, _)| path.clone()).collect();
+        let picked = picked_files(manifest_name, &paths)?;
+        let mut files: Vec<Option<(String, Vec<u8>)>> = files.into_iter().map(Some).collect();
+        let copy: Vec<(String, Vec<u8>)> = picked.into_iter().filter_map(|(at, name)| Some((name, files.get_mut(at)?.take()?.1))).collect();
+        let manifest_name = copy.first().map(|(name, _)| name.clone()).unwrap_or_default();
+        let name = manifest_name.trim_end_matches(&format!(".{}", layout::EXT)).to_string();
+        let started = (self.start)().ok_or_else(no_worker)?;
+        let dir = Path::new(ROOT).join(format!("{}-{:x}", slug(&name), started.0.now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_millis())));
+        let manifest = dir.join(&manifest_name);
+        self.opening = Some(Opening { folder: Folder::start(started, dir, true), manifest, copy: Some((name, copy)) });
+        Ok(())
+    }
+
+    /// Opens the kept folder of `manifest` again: with its lock, or read-only when another
+    /// tab holds it.
+    pub fn open(&mut self, manifest: &Path) -> Result<(), String> {
+        let dir = manifest.parent().filter(|dir| dir.starts_with(ROOT)).ok_or_else(|| tr_fmt!("{} is not a project kept in the browser", manifest.display()))?;
+        let started = (self.start)().ok_or_else(no_worker)?;
+        self.opening = Some(Opening { folder: Folder::start(started, dir.to_path_buf(), true), manifest: manifest.to_path_buf(), copy: None });
+        Ok(())
+    }
+
+    /// An opening is under way.
+    pub fn opening(&self) -> bool {
+        self.opening.is_some()
+    }
+
+    /// Takes the workers' answers (every frame): the list, and the opening once it ended.
+    pub fn pump(&mut self) -> Option<Event> {
+        if let Some(list) = &mut self.list {
+            if let Some(Err(_)) = list.pump() {
+                // Without a list the projects are still opened; none is offered again.
+                self.list = None;
+            }
+        }
+        if let Some(open) = &self.open {
+            open.sync();
+        }
+        let opening = self.opening.as_mut()?;
+        let held = match opening.folder.pump()? {
+            Ok(held) => held,
+            Err(why) => {
+                self.opening = None;
+                return Some(Event::Failed(why));
+            }
+        };
+        let Opening { folder, manifest, copy } = self.opening.take()?;
+        let fs: Fs = folder.mirror.clone();
+        let read = match copy {
+            Some(_) if !held => Err(tr("Another tab of the browser holds the folder").to_string()),
+            Some((name, files)) => self.write_copy(&fs, &folder.dir, &name, &manifest, files),
+            None => Ok(()),
+        }
+        .and_then(|()| ProjectFolderStore::open_in(&fs, &manifest).and_then(|store| store.load()));
+        folder.sync();
+        Some(match read {
+            Ok(loaded) => {
+                self.open = Some(folder);
+                Event::Opened(Box::new(Opened { project: loaded.project, manifest, fs, read_only: !held }))
+            }
+            Err(why) => Event::Failed(why),
+        })
+    }
+
+    /// Writes the files of a folder copied in below `dir` and its line of the list.
+    fn write_copy(&self, fs: &Fs, dir: &Path, name: &str, manifest: &Path, files: Vec<(String, Vec<u8>)>) -> Result<(), String> {
+        let failed = |e: std::io::Error| tr_fmt!("The project folder could not be written: {}", openecraft_i18n::io_error(&e));
+        for (name, bytes) in files {
+            let path = name.split('/').fold(dir.to_path_buf(), |path, part| path.join(part));
+            if let Some(parent) = path.parent() {
+                fs.create_dir_all(parent).map_err(failed)?;
+            }
+            fs.write(&path, &bytes).map_err(failed)?;
+        }
+        if let Some(list) = self.list.as_ref().filter(|_| self.listed()) {
+            let kept = Kept { name: name.to_string(), manifest: openecraft_core::fsys::mirror::wire(manifest).map_err(failed)?, kept: list.mirror.now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_millis() as u64) };
+            let file = Path::new(LIST).join(format!("{}.json", dir.file_name().map(|n| n.to_string_lossy()).unwrap_or_default()));
+            let json = serde_json::to_vec_pretty(&kept).map_err(|e| e.to_string())?;
+            list.mirror.write(&file, &json).map_err(failed)?;
+            list.sync();
+        }
+        Ok(())
+    }
+
+    /// Hands the changes of the open folder to its worker and takes its answers (every frame;
+    /// [`BrowserProjects::pump`] does it too).
+    pub fn sync(&self) {
+        if let Some(open) = &self.open {
+            open.sync();
+        }
+        if let Some(list) = &self.list {
+            list.sync();
+        }
+    }
+
+    /// The project of the open folder was replaced: its worker makes what it was handed and
+    /// lets the folder's lock go.
+    pub fn close(&mut self) {
+        self.open = None;
+    }
+
+    /// A folder is open in the session.
+    pub fn is_open(&self) -> bool {
+        self.open.is_some()
+    }
+}
+
+fn no_worker() -> String {
+    tr("The browser's file system cannot be used").to_string()
+}
+
+/// A name for a folder of [`ROOT`]: letters, digits, `-` and `_` of `name`.
+fn slug(name: &str) -> String {
+    let slug: String = name.chars().map(|c| if c.is_alphanumeric() || c == '-' || c == '_' { c } else { '_' }).take(40).collect();
+    if slug.is_empty() {
+        "project".into()
+    } else {
+        slug
+    }
+}
+
+/// The files of the project folder among `paths` (every path below a folder the browser
+/// handed over, separated by `/`): its manifest first (the one named `manifest_name` at the
+/// top, else the top one), then the files of its folder, each with its index in `paths` and
+/// its name in the folder. Hidden folders (`.git`, `.cache`) are left out.
+pub fn picked_files(manifest_name: &str, paths: &[String]) -> Result<Vec<(usize, String)>, String> {
+    let file_name = |path: &str| path.rsplit('/').next().unwrap_or(path).to_string();
+    let hidden = |path: &str| path.split('/').any(|part| part.starts_with('.'));
+    let manifests: Vec<usize> = (0..paths.len()).filter(|&at| layout::is_manifest(Path::new(&paths[at])) && !hidden(&paths[at])).collect();
+    let top = manifests.iter().map(|&at| paths[at].matches('/').count()).min().ok_or_else(|| tr("The folder holds no project folder (.oecproj file).").to_string())?;
+    let at_top: Vec<usize> = manifests.into_iter().filter(|&at| paths[at].matches('/').count() == top).collect();
+    let named = at_top.iter().copied().find(|&at| file_name(&paths[at]).eq_ignore_ascii_case(&file_name(manifest_name)));
+    let at = match (named, at_top.as_slice()) {
+        (Some(at), _) | (None, &[at]) => at,
+        _ => return Err(tr("The folder holds several project folders: choose the folder of one of them.").to_string()),
+    };
+    let dir = paths[at].rsplit_once('/').map(|(dir, _)| format!("{dir}/")).unwrap_or_default();
+    let mut picked = vec![(at, file_name(&paths[at]))];
+    for (i, path) in paths.iter().enumerate() {
+        if let Some(name) = path.strip_prefix(&dir).filter(|name| i != at && !hidden(name) && !name.is_empty()) {
+            picked.push((i, name.to_string()));
+        }
+    }
+    Ok(picked)
+}
+
+use openecraft_i18n::{tr, tr_fmt};
+
+#[cfg(test)]
+mod tests;

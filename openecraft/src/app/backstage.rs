@@ -152,6 +152,28 @@ impl App {
         }
     }
 
+    /// The project folders kept on the browser's private file system (none on the desktop),
+    /// copied in last first: a click opens one again.
+    fn browser_list(&mut self, ui: &mut egui::Ui) {
+        let Some(browser) = &self.browser else { return };
+        ui.label(RichText::new(tr("Projects in the browser")).strong());
+        let (kept, opening) = (browser.kept(), browser.opening());
+        if kept.is_empty() {
+            ui.weak(tr("Project folders you open in the browser are kept here."));
+        }
+        let mut open = None;
+        for k in &kept {
+            if ui.add_enabled(!opening, egui::Link::new(&k.name)).on_hover_text(&k.manifest).clicked() {
+                open = Some(k.manifest.clone());
+            }
+        }
+        if let Some(manifest) = open {
+            // Unsaved changes of the open project are asked about first.
+            self.request_replace(&ui.ctx().clone(), Replace::Browser(manifest));
+        }
+        ui.add_space(8.0);
+    }
+
     fn backstage_new(&mut self, ui: &mut egui::Ui) {
         ui.label(RichText::new(tr("New project from template")).strong());
         self.backstage_templates(ui);
@@ -166,6 +188,7 @@ impl App {
     fn backstage_open(&mut self, ui: &mut egui::Ui) {
         self.recent_list(ui);
         ui.add_space(8.0);
+        self.browser_list(ui);
         if let Some(sh) = &self.remote.shared {
             ui.label(tr_fmt!("{} (project server, revision {})", sh.name, sh.revision));
         }

@@ -672,6 +672,14 @@ impl Session {
         self.unconfirmed = None;
     }
 
+    /// The folder is not written (another tab of the browser edits it): the project is shown
+    /// and its changes stay unsaved.
+    pub fn detach_store(&mut self) {
+        self.stored = None;
+        self.unconfirmed = None;
+        self.journal = None;
+    }
+
     /// The file system of the project file: the one given to [`Session::replace_in`], else the
     /// computer's disk.
     pub fn file_system(&self) -> Fs {

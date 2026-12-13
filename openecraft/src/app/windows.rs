@@ -193,7 +193,12 @@ impl App {
         let mut answer = None;
         egui::Modal::new(egui::Id::unique("pick_project_folder")).show(ctx, |ui| {
             ui.set_width(380.0);
-            ui.label(tr_fmt!("{} belongs to a split project, a folder of files. Choose that folder to open the project; the browser asks to read its files.", crate::io::short_name(&index)));
+            let manifest = openecraft_core::store::layout::is_manifest(std::path::Path::new(&index));
+            ui.label(if manifest {
+                tr_fmt!("{} belongs to a project folder. Choose that folder: the browser asks to read its files, keeps a copy of the project in its own file system and opens it there.", crate::io::short_name(&index))
+            } else {
+                tr_fmt!("{} belongs to a split project, a folder of files. Choose that folder to open the project; the browser asks to read its files.", crate::io::short_name(&index))
+            });
             ui.add_space(8.0);
             ui.horizontal(|ui| {
                 if ui.button(tr("Choose folder…")).clicked() {
@@ -208,7 +213,12 @@ impl App {
             self.pick_folder = None;
             if choose {
                 let name = index.clone();
-                self.io.open_folder(ctx, crate::io::Purpose::Project, &index, start, move |paths| crate::io::folder_files(&name, paths));
+                if openecraft_core::store::layout::is_manifest(std::path::Path::new(&index)) {
+                    // Every file of the project folder: it is copied whole.
+                    self.io.open_folder(ctx, crate::io::Purpose::Project, &index, start, move |paths| crate::browser_projects::picked_files(crate::io::short_name(&name), paths).map(|picked| picked.into_iter().map(|(at, _)| at).collect()).unwrap_or_default());
+                } else {
+                    self.io.open_folder(ctx, crate::io::Purpose::Project, &index, start, move |paths| crate::io::folder_files(&name, paths));
+                }
             }
             // The picker took the folder to start at already.
             self.release_handles();
