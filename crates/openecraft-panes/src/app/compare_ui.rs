@@ -103,49 +103,63 @@ pub fn compare_pane(session: &mut Session, st: &mut CompareUi, user: &str, ui: &
     let mut steps = Vec::new();
     let mut jump = None;
     ui.scope(|ui| {
-        ui.horizontal_wrapped(|ui| {
-            ui.label(RichText::new(tr("Compare with")).strong());
-            let shown = st.source.as_ref().map(|s| s.0.clone()).unwrap_or_else(|| tr("(choose)").to_string());
-            egui::ComboBox::from_id_salt("compare_source").selected_text(shown).width(260.0).show_ui(ui, |ui| {
-                for (i, b) in session.prj.baselines.iter().enumerate() {
-                    if ui.selectable_label(false, tr_fmt!("Baseline {} {}", b.name, b.date)).clicked() {
-                        source = Some((tr_fmt!("Baseline {}", b.name), Some(i), None));
+        crate::ui_kit::toolbar(ui, |ui| {
+            ui.horizontal_wrapped(|ui| {
+                ui.label(RichText::new(tr("Compare with")).strong());
+                let current_name = st.source.as_ref().map(|s| s.0.clone());
+                let shown = current_name.clone().unwrap_or_else(|| tr("(choose)").to_string());
+                let combo_w = (ui.available_width() - 180.0).clamp(140.0, 260.0);
+                egui::ComboBox::from_id_salt("compare_source").selected_text(shown).width(combo_w).show_ui(ui, |ui| {
+                    for (i, b) in session.prj.baselines.iter().enumerate() {
+                        let label = tr_fmt!("Baseline {}", b.name);
+                        if ui.selectable_label(current_name.as_deref() == Some(label.as_str()), tr_fmt!("Baseline {} {}", b.name, b.date)).clicked() {
+                            source = Some((label, Some(i), None));
+                        }
                     }
-                }
-                for (i, r) in session.prj.revisions.iter().enumerate() {
-                    if ui.selectable_label(false, tr_fmt!("Pages of revision {}", r.name)).clicked() {
-                        source = Some((tr_fmt!("Pages of revision {}", r.name), None, Some(i)));
+                    for (i, r) in session.prj.revisions.iter().enumerate() {
+                        let label = tr_fmt!("Pages of revision {}", r.name);
+                        if ui.selectable_label(current_name.as_deref() == Some(label.as_str()), &label).clicked() {
+                            source = Some((label, None, Some(i)));
+                        }
                     }
-                }
-            });
-            if icons::text_button(ui, Icon::FolderOpen, tr("Project file…")).clicked() {
-                open_file = true;
-            }
-        });
-        egui::CollapsingHeader::new(tr_fmt!("Baselines ({})", session.prj.baselines.len())).id_salt("baselines").show(ui, |ui| {
-            ui.weak(tr("A baseline stores the whole project (pages, devices, parts, settings). Releasing a revision stores one."));
-            egui::Grid::new("baseline_list").striped(true).num_columns(5).show(ui, |ui| {
-                for (i, b) in session.prj.baselines.iter().enumerate() {
-                    ui.label(&b.name);
-                    ui.label(&b.date);
-                    ui.label(&b.author);
-                    ui.label(&b.description);
-                    if icons::button(ui, Icon::Delete, tr("Delete")).clicked() {
-                        steps.push(Step::DeleteBaseline(i, b.name.clone(), b.date.clone()));
-                    }
-                    ui.end_row();
-                }
-            });
-            ui.horizontal(|ui| {
-                ui.add(egui::TextEdit::singleline(&mut st.baseline_name).hint_text(tr("Name")).desired_width(120.0));
-                ui.add(egui::TextEdit::singleline(&mut st.baseline_description).hint_text(tr("Description")).desired_width(220.0));
-                if ui.add_enabled(!st.baseline_name.trim().is_empty(), egui::Button::new(tr("Create baseline"))).clicked() {
-                    let (name, description) = (st.baseline_name.trim().to_string(), st.baseline_description.trim().to_string());
-                    steps.push(Step::AddBaseline { name, date: openecraft_ui::io::today(), author: user.to_string(), description });
+                });
+                if icons::text_button(ui, Icon::FolderOpen, tr("Project file…")).clicked() {
+                    open_file = true;
                 }
             });
         });
-        ui.separator();
+        crate::ui_kit::card(ui, |ui| {
+            egui::CollapsingHeader::new(RichText::new(tr_fmt!("Baselines ({})", session.prj.baselines.len())).strong()).id_salt("baselines").show(ui, |ui| {
+                ui.weak(tr("A baseline stores the whole project (pages, devices, parts, settings). Releasing a revision stores one."));
+                egui::ScrollArea::horizontal().id_salt("baseline_list_scroll").auto_shrink([false, true]).show(ui, |ui| {
+                    egui::Grid::new("baseline_list").striped(true).num_columns(5).spacing([10.0, 4.0]).show(ui, |ui| {
+                        for h in [tr("Name"), tr("Date"), tr("Author"), tr("Description"), ""] {
+                            ui.label(RichText::new(h).strong());
+                        }
+                        ui.end_row();
+                        for (i, b) in session.prj.baselines.iter().enumerate() {
+                            ui.label(&b.name);
+                            ui.label(&b.date);
+                            ui.label(&b.author);
+                            ui.label(&b.description);
+                            if icons::button(ui, Icon::Delete, tr("Delete")).clicked() {
+                                steps.push(Step::DeleteBaseline(i, b.name.clone(), b.date.clone()));
+                            }
+                            ui.end_row();
+                        }
+                    });
+                });
+                ui.horizontal_wrapped(|ui| {
+                    ui.add(egui::TextEdit::singleline(&mut st.baseline_name).hint_text(tr("Name")).desired_width(120.0));
+                    ui.add(egui::TextEdit::singleline(&mut st.baseline_description).hint_text(tr("Description")).desired_width(200.0));
+                    if ui.add_enabled(!st.baseline_name.trim().is_empty(), egui::Button::new(tr("Create baseline"))).clicked() {
+                        let (name, description) = (st.baseline_name.trim().to_string(), st.baseline_description.trim().to_string());
+                        steps.push(Step::AddBaseline { name, date: openecraft_ui::io::today(), author: user.to_string(), description });
+                    }
+                });
+            });
+        });
+        ui.add_space(6.0);
         let Some((name, _)) = &st.source else {
             ui.weak(tr("Choose a baseline, a revision or a project file to compare the project with."));
             return;
@@ -155,60 +169,62 @@ pub fn compare_pane(session: &mut Session, st: &mut CompareUi, user: &str, ui: &
             ui.label(tr_fmt!("No differences to {}.", name));
             return;
         }
-        ui.horizontal(|ui| {
-            ui.label(RichText::new(tr_fmt!("{} differences to {}", diffs.len(), name)).strong());
-            if ui.small_button(tr("All")).clicked() {
-                st.checked = diffs.iter().map(|d| d.item.clone()).collect();
-            }
-            if ui.small_button(tr("None")).clicked() {
-                st.checked.clear();
-            }
-            let n = st.checked.len();
-            let take = ui
-                .add_enabled(n > 0, egui::Button::new(tr_fmt!("Take over selected ({})", n)))
-                .on_hover_text(tr("Make the selected elements of this project equal to the compared ones"))
-                .clicked();
-            if take {
-                let items = diffs.iter().map(|d| d.item.clone()).filter(|i| st.checked.contains(i)).collect();
-                steps.push(Step::TakeOver(st.diff_rev, items));
-            }
-        });
-        egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
-            for (i, d) in diffs.iter().enumerate() {
-                ui.horizontal(|ui| {
-                    let mut on = st.checked.contains(&d.item);
-                    if ui.checkbox(&mut on, "").on_hover_text(take_text(d.kind)).changed() {
-                        if on {
-                            st.checked.insert(d.item.clone());
-                        } else {
-                            st.checked.remove(&d.item);
+        crate::ui_kit::card(ui, |ui| {
+            ui.horizontal_wrapped(|ui| {
+                crate::ui_kit::card_header(ui, &tr_fmt!("{} differences to {}", diffs.len(), name));
+                if ui.small_button(tr("All")).clicked() {
+                    st.checked = diffs.iter().map(|d| d.item.clone()).collect();
+                }
+                if ui.small_button(tr("None")).clicked() {
+                    st.checked.clear();
+                }
+                let n = st.checked.len();
+                let take = ui
+                    .add_enabled(n > 0, egui::Button::new(tr_fmt!("Take over selected ({})", n)))
+                    .on_hover_text(tr("Make the selected elements of this project equal to the compared ones"))
+                    .clicked();
+                if take {
+                    let items = diffs.iter().map(|d| d.item.clone()).filter(|i| st.checked.contains(i)).collect();
+                    steps.push(Step::TakeOver(st.diff_rev, items));
+                }
+            });
+            egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
+                for (i, d) in diffs.iter().enumerate() {
+                    ui.horizontal(|ui| {
+                        let mut on = st.checked.contains(&d.item);
+                        if ui.checkbox(&mut on, "").on_hover_text(take_text(d.kind)).changed() {
+                            if on {
+                                st.checked.insert(d.item.clone());
+                            } else {
+                                st.checked.remove(&d.item);
+                            }
                         }
-                    }
-                    ui.label(RichText::new(d.kind.title()).color(kind_color(d.kind)));
-                    ui.label(RichText::new(d.item.kind_title()).weak());
-                    if let Item::Page(id) = d.item {
-                        match session.prj.pages.iter().position(|p| p.id == id) {
-                            Some(pi) => {
-                                if ui.link(&d.name).clicked() {
-                                    jump = Some(pi);
+                        ui.label(RichText::new(d.kind.title()).color(kind_color(d.kind)));
+                        ui.label(RichText::new(d.item.kind_title()).weak());
+                        if let Item::Page(id) = d.item {
+                            match session.prj.pages.iter().position(|p| p.id == id) {
+                                Some(pi) => {
+                                    if ui.link(&d.name).clicked() {
+                                        jump = Some(pi);
+                                    }
+                                }
+                                None => {
+                                    ui.label(&d.name);
                                 }
                             }
-                            None => {
-                                ui.label(&d.name);
-                            }
-                        }
-                    } else {
-                        ui.label(&d.name);
-                    }
-                });
-                if !d.details.is_empty() {
-                    egui::CollapsingHeader::new(tr_fmt!("{} details", d.details.len())).id_salt(("diff", i)).show(ui, |ui| {
-                        for t in &d.details {
-                            ui.label(t);
+                        } else {
+                            ui.label(&d.name);
                         }
                     });
+                    if !d.details.is_empty() {
+                        egui::CollapsingHeader::new(tr_fmt!("{} details", d.details.len())).id_salt(("diff", i)).show(ui, |ui| {
+                            for t in &d.details {
+                                ui.label(t);
+                            }
+                        });
+                    }
                 }
-            }
+            });
         });
     });
     if let Some((name, baseline, rev)) = source {

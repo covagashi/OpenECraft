@@ -88,188 +88,201 @@ pub fn revisions_pane(session: &mut Session, st: &mut RevisionsUi, user: &str, m
         let open_rev = revision::open_revision(&session.prj);
         ui.scope(|ui| {
             egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
-                egui::Grid::new("revs").striped(true).num_columns(5).show(ui, |ui| {
-                    for h in [tr("Index"), tr("Status"), tr("Date"), tr("Author"), tr("Description")] {
-                        ui.label(RichText::new(h).strong());
-                    }
-                    ui.end_row();
-                    for (i, r) in session.prj.revisions.iter().enumerate() {
-                        let s = revision::status(&session.prj, i);
-                        ui.label(&r.name);
-                        ui.label(RichText::new(s.title()).color(status_color(s)));
-                        ui.label(&r.date);
-                        ui.label(&r.author);
-                        ui.label(&r.description);
-                        ui.end_row();
-                    }
-                });
-                if session.prj.revisions.is_empty() {
-                    ui.weak(tr("No revision yet. Changes are tracked from the first revision on."));
-                }
-
-                ui.separator();
-                egui::CollapsingHeader::new(RichText::new(tr("Approval workflow")).strong()).id_salt("workflow").default_open(wf.active()).show(ui, |ui| {
-                    let rui = &mut *st;
-                    if !rui.editing_approvers {
-                        rui.approvers = wf.approvers.join(", ");
-                    }
-                    ui.horizontal(|ui| {
-                        ui.label(tr("Approvers"));
-                        let resp = ui.add(egui::TextEdit::singleline(&mut rui.approvers).hint_text(tr("User names, separated by commas")).desired_width(300.0));
-                        if resp.changed() {
-                            wf.approvers = rui.approvers.split(',').map(|a| a.trim().to_string()).filter(|a| !a.is_empty()).collect();
-                        }
-                        rui.editing_approvers = resp.has_focus();
-                    });
-                    if wf.active() {
-                        ui.horizontal(|ui| {
-                            ui.label(tr("Approvals needed"));
-                            let n = wf.approvers.len();
-                            ui.add(egui::DragValue::new(&mut wf.required).range(0..=n).clamp_existing_to_range(false));
-                            ui.weak(if wf.required == 0 { tr("0 = all approvers") } else { "" });
+                crate::ui_kit::card(ui, |ui| {
+                    egui::ScrollArea::horizontal().id_salt("revs_scroll").auto_shrink([false, true]).show(ui, |ui| {
+                        egui::Grid::new("revs").striped(true).num_columns(5).spacing([10.0, 4.0]).show(ui, |ui| {
+                            for h in [tr("Index"), tr("Status"), tr("Date"), tr("Author"), tr("Description")] {
+                                ui.label(RichText::new(h).strong());
+                            }
+                            ui.end_row();
+                            for (i, r) in session.prj.revisions.iter().enumerate() {
+                                let s = revision::status(&session.prj, i);
+                                ui.label(&r.name);
+                                ui.label(RichText::new(s.title()).color(status_color(s)));
+                                ui.label(&r.date);
+                                ui.label(&r.author);
+                                ui.label(&r.description);
+                                ui.end_row();
+                            }
                         });
-                        ui.weak(tr("New revisions start as drafts, are submitted for review and can be released once approved."));
-                    } else {
-                        ui.weak(tr("Without approvers a new revision is released directly."));
+                    });
+                    if session.prj.revisions.is_empty() {
+                        ui.weak(tr("No revision yet. Changes are tracked from the first revision on."));
                     }
                 });
 
-                if let Some(i) = open_rev {
-                    ui.separator();
-                    let rev = &session.prj.revisions[i];
-                    let s = revision::status(&session.prj, i);
-                    ui.horizontal(|ui| {
-                        ui.label(RichText::new(tr_fmt!("Revision {}", rev.name)).strong());
-                        ui.label(RichText::new(s.title()).color(status_color(s)).strong());
-                        if rev.round > 0 {
-                            ui.weak(tr_fmt!("review round {}", rev.round));
+                ui.add_space(6.0);
+                crate::ui_kit::card(ui, |ui| {
+                    egui::CollapsingHeader::new(RichText::new(tr("Approval workflow")).strong()).id_salt("workflow").default_open(wf.active()).show(ui, |ui| {
+                        let rui = &mut *st;
+                        if !rui.editing_approvers {
+                            rui.approvers = wf.approvers.join(", ");
+                        }
+                        ui.horizontal_wrapped(|ui| {
+                            ui.label(tr("Approvers"));
+                            let resp = ui.add(egui::TextEdit::singleline(&mut rui.approvers).hint_text(tr("User names, separated by commas")).desired_width(260.0));
+                            if resp.changed() {
+                                wf.approvers = rui.approvers.split(',').map(|a| a.trim().to_string()).filter(|a| !a.is_empty()).collect();
+                            }
+                            rui.editing_approvers = resp.has_focus();
+                        });
+                        if wf.active() {
+                            ui.horizontal_wrapped(|ui| {
+                                ui.label(tr("Approvals needed"));
+                                let n = wf.approvers.len();
+                                ui.add(egui::DragValue::new(&mut wf.required).range(0..=n).clamp_existing_to_range(false));
+                                ui.weak(if wf.required == 0 { tr("0 = all approvers") } else { "" });
+                            });
+                            ui.weak(tr("New revisions start as drafts, are submitted for review and can be released once approved."));
+                        } else {
+                            ui.weak(tr("Without approvers a new revision is released directly."));
                         }
                     });
-                    let decisions = revision::decisions(&session.prj, i);
-                    if s != Status::Draft {
-                        let approved = decisions.iter().filter(|a| a.approved).count();
-                        ui.label(tr_fmt!("{} of {} approvals", approved, wf.needed()));
-                        for a in &decisions {
-                            let (text, color) = if a.approved { (tr("approved"), crate::style::ok()) } else { (tr("rejected"), crate::style::error()) };
-                            ui.horizontal(|ui| {
-                                ui.label(RichText::new(text).color(color));
-                                ui.label(format!("{} {}", a.user, a.date));
-                                if !a.note.is_empty() {
-                                    ui.weak(&a.note);
-                                }
-                            });
+                });
+
+                ui.add_space(6.0);
+                if let Some(i) = open_rev {
+                    crate::ui_kit::card(ui, |ui| {
+                        let rev = &session.prj.revisions[i];
+                        let s = revision::status(&session.prj, i);
+                        ui.horizontal_wrapped(|ui| {
+                            ui.label(RichText::new(tr_fmt!("Revision {}", rev.name)).strong());
+                            ui.label(RichText::new(s.title()).color(status_color(s)).strong());
+                            if rev.round > 0 {
+                                ui.weak(tr_fmt!("review round {}", rev.round));
+                            }
+                        });
+                        let decisions = revision::decisions(&session.prj, i);
+                        if s != Status::Draft {
+                            let approved = decisions.iter().filter(|a| a.approved).count();
+                            ui.label(tr_fmt!("{} of {} approvals", approved, wf.needed()));
+                            for a in &decisions {
+                                let (text, color) = if a.approved { (tr("approved"), crate::style::ok()) } else { (tr("rejected"), crate::style::error()) };
+                                ui.horizontal_wrapped(|ui| {
+                                    ui.label(RichText::new(text).color(color));
+                                    ui.label(format!("{} {}", a.user, a.date));
+                                    if !a.note.is_empty() {
+                                        ui.weak(&a.note);
+                                    }
+                                });
+                            }
                         }
-                    }
-                    let is_approver = wf.is_approver(user);
-                    let rui = &mut *st;
-                    ui.horizontal_wrapped(|ui| match s {
-                        Status::Draft => {
-                            if wf.active() {
-                                if ui.button(tr("Submit for review")).clicked() {
-                                    action = Some(Action::Submit);
-                                }
-                            } else if ui.button(tr("Release")).clicked() {
-                                action = Some(Action::Release);
-                            }
-                            if ui.button(tr("Discard draft")).clicked() {
-                                action = Some(Action::Discard);
-                            }
-                        }
-                        _ => {
-                            if is_approver {
-                                ui.add(egui::TextEdit::singleline(&mut rui.note).hint_text(tr("Note")).desired_width(160.0));
-                                if icons::text_button(ui, Icon::Check, tr("Approve")).clicked() {
-                                    action = Some(Action::Decide(true));
-                                }
-                                if icons::text_button(ui, Icon::Close, tr("Reject")).clicked() {
-                                    action = Some(Action::Decide(false));
-                                }
-                            } else {
-                                ui.weak(tr_fmt!("Approving needs an approver; you are \"{}\".", user));
-                            }
-                            if ui.button(tr("Submit again")).on_hover_text(tr("With the current pages; the approvals so far become void")).clicked() {
-                                action = Some(Action::Submit);
-                            }
-                            if ui.button(tr("Withdraw")).clicked() {
-                                action = Some(Action::Withdraw);
-                            }
-                            if s == Status::Approved {
-                                ui.checkbox(&mut rui.lock, tr("Lock all pages"));
-                                if ui.button(RichText::new(tr("Release")).strong()).clicked() {
+                        let is_approver = wf.is_approver(user);
+                        let rui = &mut *st;
+                        ui.horizontal_wrapped(|ui| match s {
+                            Status::Draft => {
+                                if wf.active() {
+                                    if ui.button(tr("Submit for review")).clicked() {
+                                        action = Some(Action::Submit);
+                                    }
+                                } else if ui.button(tr("Release")).clicked() {
                                     action = Some(Action::Release);
                                 }
+                                if ui.button(tr("Discard draft")).clicked() {
+                                    action = Some(Action::Discard);
+                                }
                             }
-                        }
-                    });
-                } else {
-                    ui.separator();
-                    let rui = &mut *st;
-                    ui.label(RichText::new(tr("New revision")).strong());
-                    egui::Grid::new("newrev").num_columns(2).show(ui, |ui| {
-                        ui.label(tr("Index"));
-                        ui.add(egui::TextEdit::singleline(&mut rui.name).desired_width(60.0));
-                        ui.end_row();
-                        ui.label(tr("Date"));
-                        ui.add(egui::TextEdit::singleline(&mut rui.date).hint_text(tr("YYYY-MM-DD")).desired_width(100.0));
-                        ui.end_row();
-                        ui.label(tr("Author"));
-                        ui.text_edit_singleline(&mut rui.author);
-                        ui.end_row();
-                        ui.label(tr("Description"));
-                        ui.text_edit_multiline(&mut rui.description);
-                        ui.end_row();
-                    });
-                    let label = if wf.active() {
-                        tr("Create draft")
-                    } else {
-                        ui.checkbox(&mut rui.lock, tr("Release: lock all pages"));
-                        tr("Create revision")
-                    };
-                    create = ui.add_enabled(!rui.name.trim().is_empty(), egui::Button::new(label)).clicked();
-                }
-
-                ui.separator();
-                ui.horizontal_wrapped(|ui| {
-                    ui.label(tr_fmt!("{} of {} pages locked", locked, session.prj.pages.len()));
-                    if ui.button(tr("Lock all")).clicked() {
-                        lock = Some(true);
-                    }
-                    if ui.button(tr("Unlock all")).clicked() {
-                        lock = Some(false);
-                    }
-                    ui.checkbox(&mut page_locked, tr_fmt!("Page {} locked", session.prj.pages[session.page].name));
-                });
-                ui.separator();
-                ui.horizontal(|ui| {
-                    let since = revision::last_released(&session.prj).map(|r| r.name.clone()).unwrap_or_default();
-                    ui.label(RichText::new(if since.is_empty() { tr("Changes").to_string() } else { tr_fmt!("Changes since revision {}", since) }).strong());
-                    ui.checkbox(&mut *marks, tr("Revision marks"));
-                    out.overview = icons::text_button(ui, Icon::Report, tr("Revision overview")).clicked();
-                });
-                for pc in &session.analysis.changes {
-                    let title = match pc.page {
-                        Some(_) => tr_fmt!("Page {} ({})", pc.name, pc.changes.len()),
-                        None => tr_fmt!("Page {} (deleted)", pc.name),
-                    };
-                    egui::CollapsingHeader::new(title).id_salt(("chg", pc.page_id)).show(ui, |ui| {
-                        for c in &pc.changes {
-                            let text = if c.details.is_empty() { format!("{} {} {}", tr(c.what), c.kind.title(), c.label) } else { format!("{} {} {} ({})", tr(c.what), c.kind.title(), c.label, c.details_text()) };
-                            match pc.page {
-                                Some(pi) if c.kind != revision::ChangeKind::Removed => {
-                                    if ui.link(text.trim()).clicked() {
-                                        out.jump = Some((pi, if c.what == "Page" { 0 } else { c.id }));
+                            _ => {
+                                if is_approver {
+                                    ui.add(egui::TextEdit::singleline(&mut rui.note).hint_text(tr("Note")).desired_width(160.0));
+                                    if icons::text_button(ui, Icon::Check, tr("Approve")).clicked() {
+                                        action = Some(Action::Decide(true));
+                                    }
+                                    if icons::text_button(ui, Icon::Close, tr("Reject")).clicked() {
+                                        action = Some(Action::Decide(false));
+                                    }
+                                } else {
+                                    ui.weak(tr_fmt!("Approving needs an approver; you are \"{}\".", user));
+                                }
+                                if ui.button(tr("Submit again")).on_hover_text(tr("With the current pages; the approvals so far become void")).clicked() {
+                                    action = Some(Action::Submit);
+                                }
+                                if ui.button(tr("Withdraw")).clicked() {
+                                    action = Some(Action::Withdraw);
+                                }
+                                if s == Status::Approved {
+                                    ui.checkbox(&mut rui.lock, tr("Lock all pages"));
+                                    if ui.button(RichText::new(tr("Release")).strong()).clicked() {
+                                        action = Some(Action::Release);
                                     }
                                 }
-                                _ => {
-                                    ui.label(RichText::new(text.trim()).color(Color32::from_rgb(200, 80, 80)));
-                                }
                             }
-                        }
+                        });
+                    });
+                } else {
+                    crate::ui_kit::card(ui, |ui| {
+                        let rui = &mut *st;
+                        crate::ui_kit::card_header(ui, tr("New revision"));
+                        egui::Grid::new("newrev").num_columns(2).spacing([10.0, 4.0]).show(ui, |ui| {
+                            ui.label(tr("Index"));
+                            ui.add(egui::TextEdit::singleline(&mut rui.name).desired_width(60.0));
+                            ui.end_row();
+                            ui.label(tr("Date"));
+                            ui.add(egui::TextEdit::singleline(&mut rui.date).hint_text(tr("YYYY-MM-DD")).desired_width(100.0));
+                            ui.end_row();
+                            ui.label(tr("Author"));
+                            ui.text_edit_singleline(&mut rui.author);
+                            ui.end_row();
+                            ui.label(tr("Description"));
+                            ui.text_edit_multiline(&mut rui.description);
+                            ui.end_row();
+                        });
+                        let label = if wf.active() {
+                            tr("Create draft")
+                        } else {
+                            ui.checkbox(&mut rui.lock, tr("Release: lock all pages"));
+                            tr("Create revision")
+                        };
+                        create = ui.add_enabled(!rui.name.trim().is_empty(), egui::Button::new(label)).clicked();
                     });
                 }
-                if session.analysis.changes.is_empty() && revision::last_released(&session.prj).is_some() {
-                    ui.weak(tr("No changes since the last revision."));
-                }
+
+                ui.add_space(6.0);
+                crate::ui_kit::card(ui, |ui| {
+                    ui.horizontal_wrapped(|ui| {
+                        ui.label(tr_fmt!("{} of {} pages locked", locked, session.prj.pages.len()));
+                        if ui.button(tr("Lock all")).clicked() {
+                            lock = Some(true);
+                        }
+                        if ui.button(tr("Unlock all")).clicked() {
+                            lock = Some(false);
+                        }
+                        ui.checkbox(&mut page_locked, tr_fmt!("Page {} locked", session.prj.pages[session.page].name));
+                    });
+                });
+                ui.add_space(6.0);
+                crate::ui_kit::card(ui, |ui| {
+                    ui.horizontal_wrapped(|ui| {
+                        let since = revision::last_released(&session.prj).map(|r| r.name.clone()).unwrap_or_default();
+                        crate::ui_kit::card_header(ui, &if since.is_empty() { tr("Changes").to_string() } else { tr_fmt!("Changes since revision {}", since) });
+                        ui.checkbox(&mut *marks, tr("Revision marks"));
+                        out.overview = icons::text_button(ui, Icon::Report, tr("Revision overview")).clicked();
+                    });
+                    for pc in &session.analysis.changes {
+                        let title = match pc.page {
+                            Some(_) => tr_fmt!("Page {} ({})", pc.name, pc.changes.len()),
+                            None => tr_fmt!("Page {} (deleted)", pc.name),
+                        };
+                        egui::CollapsingHeader::new(title).id_salt(("chg", pc.page_id)).show(ui, |ui| {
+                            for c in &pc.changes {
+                                let text = if c.details.is_empty() { format!("{} {} {}", tr(c.what), c.kind.title(), c.label) } else { format!("{} {} {} ({})", tr(c.what), c.kind.title(), c.label, c.details_text()) };
+                                match pc.page {
+                                    Some(pi) if c.kind != revision::ChangeKind::Removed => {
+                                        if ui.link(text.trim()).clicked() {
+                                            out.jump = Some((pi, if c.what == "Page" { 0 } else { c.id }));
+                                        }
+                                    }
+                                    _ => {
+                                        ui.label(RichText::new(text.trim()).color(Color32::from_rgb(200, 80, 80)));
+                                    }
+                                }
+                            }
+                        });
+                    }
+                    if session.analysis.changes.is_empty() && revision::last_released(&session.prj).is_some() {
+                        ui.weak(tr("No changes since the last revision."));
+                    }
+                });
             });
         });
         open_workflow(session, wf);

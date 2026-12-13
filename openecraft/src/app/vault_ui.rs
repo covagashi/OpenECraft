@@ -85,29 +85,33 @@ impl App {
         let ctx = &ui.ctx().clone();
         let mut actions = Vec::new();
         ui.scope(|ui| {
-            self.vault_login(ui, &mut actions);
-            if self.vault.signed_in {
-                ui.separator();
-                self.vault_browser(ui, &mut actions);
-                ui.separator();
-                self.vault_import(ui, &mut actions);
-                ui.separator();
-                self.vault_export(ui, &mut actions);
-                ui.separator();
-                if ui
-                    .button(tr("Update part links from Vault items"))
-                    .on_hover_text(tr("Finds the Vault items of the project parts by item number or Part Number property and shows the changes of item ID, revision and lifecycle state for review"))
-                    .clicked()
-                {
-                    actions.push(Action::SyncItems);
+            egui::ScrollArea::vertical().id_salt("vault_pane").auto_shrink([false, false]).show(ui, |ui| {
+                openecraft_panes::ui_kit::card(ui, |ui| self.vault_login(ui, &mut actions));
+                if self.vault.signed_in {
+                    ui.add_space(6.0);
+                    openecraft_panes::ui_kit::card(ui, |ui| self.vault_browser(ui, &mut actions));
+                    ui.add_space(6.0);
+                    openecraft_panes::ui_kit::card(ui, |ui| self.vault_import(ui, &mut actions));
+                    ui.add_space(6.0);
+                    openecraft_panes::ui_kit::card(ui, |ui| {
+                        self.vault_export(ui, &mut actions);
+                        openecraft_panes::ui_kit::hairline(ui);
+                        if ui
+                            .button(tr("Update part links from Vault items"))
+                            .on_hover_text(tr("Finds the Vault items of the project parts by item number or Part Number property and shows the changes of item ID, revision and lifecycle state for review"))
+                            .clicked()
+                        {
+                            actions.push(Action::SyncItems);
+                        }
+                    });
                 }
-            }
-            ui.separator();
-            ui.horizontal(|ui| {
-                if self.vault.busy() {
-                    ui.spinner();
-                }
-                ui.label(RichText::new(&self.vault.status).weak());
+                ui.add_space(6.0);
+                ui.horizontal(|ui| {
+                    if self.vault.busy() {
+                        ui.spinner();
+                    }
+                    ui.label(RichText::new(&self.vault.status).weak());
+                });
             });
         });
         for a in actions {
@@ -127,27 +131,28 @@ impl App {
             });
             return;
         }
-        egui::Grid::new("vault_login").num_columns(2).show(ui, |ui| {
+        let field_w = (ui.available_width() - 120.0).clamp(150.0, 320.0);
+        egui::Grid::new("vault_login").num_columns(2).spacing([10.0, 4.0]).show(ui, |ui| {
             ui.label(tr("Server"));
-            ui.add(egui::TextEdit::singleline(&mut v.url).hint_text(URL_HINT).desired_width(320.0));
+            ui.add(egui::TextEdit::singleline(&mut v.url).hint_text(URL_HINT).desired_width(field_w));
             ui.end_row();
             ui.label(tr("Vault"));
-            ui.add(egui::TextEdit::singleline(&mut v.vault_name).desired_width(320.0));
+            ui.add(egui::TextEdit::singleline(&mut v.vault_name).desired_width(field_w));
             ui.end_row();
             ui.label(tr("User name"));
-            ui.add(egui::TextEdit::singleline(&mut v.user).desired_width(320.0));
+            ui.add(egui::TextEdit::singleline(&mut v.user).desired_width(field_w));
             ui.end_row();
             ui.label(tr("Password"));
-            let r = ui.add(egui::TextEdit::singleline(&mut v.password).password(true).desired_width(320.0));
+            let r = ui.add(egui::TextEdit::singleline(&mut v.password).password(true).desired_width(field_w));
             if r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
                 actions.push(Action::SignIn);
             }
             ui.end_row();
             ui.label(tr("Access token"));
-            ui.add(egui::TextEdit::singleline(&mut v.token).password(true).hint_text(tr("Instead of user name and password")).desired_width(320.0));
+            ui.add(egui::TextEdit::singleline(&mut v.token).password(true).hint_text(tr("Instead of user name and password")).desired_width(field_w));
             ui.end_row();
         });
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             if ui.add_enabled(!v.url.trim().is_empty() && !v.busy(), egui::Button::new(tr("Sign in"))).clicked() {
                 actions.push(Action::SignIn);
             }
@@ -171,13 +176,14 @@ impl App {
                 }
             }
         });
-        ui.horizontal(|ui| {
-            let r = ui.add(egui::TextEdit::singleline(&mut v.search).hint_text(tr("Search below this folder")).desired_width(320.0));
+        ui.horizontal_wrapped(|ui| {
+            let search_w = (ui.available_width() - 90.0).clamp(140.0, 320.0);
+            let r = ui.add(egui::TextEdit::singleline(&mut v.search).hint_text(tr("Search below this folder")).desired_width(search_w));
             if (r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter))) || icons::text_button(ui, Icon::Find, tr("Search")).clicked() {
                 actions.push(Action::Search);
             }
         });
-        egui::ScrollArea::vertical().id_salt("vault_entries").max_height(240.0).auto_shrink([false, true]).show(ui, |ui| {
+        egui::ScrollArea::both().id_salt("vault_entries").max_height(240.0).auto_shrink([false, true]).show(ui, |ui| {
             egui::Grid::new("vault_grid").num_columns(4).striped(true).show(ui, |ui| {
                 ui.strong(tr("Name"));
                 ui.strong(tr("Version"));
@@ -307,9 +313,10 @@ impl App {
             })
             .collect();
         let st = &mut self.vault_ui;
-        egui::Grid::new("vault_export").num_columns(2).show(ui, |ui| {
+        let field_w = (ui.available_width() - 140.0).clamp(150.0, 360.0);
+        egui::Grid::new("vault_export").num_columns(2).spacing([10.0, 4.0]).show(ui, |ui| {
             ui.label(tr("Put into the vault"));
-            egui::ComboBox::from_id_salt("vault_what").width(360.0).selected_text(selected).show_ui(ui, |ui| {
+            egui::ComboBox::from_id_salt("vault_what").width(field_w).selected_text(selected).show_ui(ui, |ui| {
                 for (o, title) in &options {
                     if ui.selectable_label(*o == what, title).clicked() {
                         what = o.clone();
@@ -318,10 +325,10 @@ impl App {
             });
             ui.end_row();
             ui.label(tr("File name"));
-            ui.add(egui::TextEdit::singleline(&mut st.name).desired_width(360.0));
+            ui.add(egui::TextEdit::singleline(&mut st.name).desired_width(field_w));
             ui.end_row();
             ui.label(tr("Comment"));
-            ui.add(egui::TextEdit::singleline(&mut st.comment).desired_width(360.0));
+            ui.add(egui::TextEdit::singleline(&mut st.comment).desired_width(field_w));
             ui.end_row();
         });
         if what != self.vault_ui.what {

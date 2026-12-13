@@ -53,38 +53,40 @@ pub fn inspection_pane(session: &mut Session, st: &mut InspectionUi, user: &str,
     };
     let mut changes = Vec::new();
     let (mut jump, mut excel, mut reports) = (None, false, false);
-    ui.horizontal_wrapped(|ui| {
-        ui.strong(tr_fmt!("{} circuits", report.circuits.len()));
-        for v in [Verdict::Failed, Verdict::Incomplete, Verdict::NotTested, Verdict::Passed] {
-            let n = report.circuits.iter().filter(|c| c.verdict == v).count();
-            if n > 0 {
-                ui.label(RichText::new(format!("{} {n}", tr(v.title()))).color(verdict_color(ui, v)));
+    crate::ui_kit::toolbar(ui, |ui| {
+        ui.horizontal_wrapped(|ui| {
+            ui.strong(tr_fmt!("{} circuits", report.circuits.len()));
+            for v in [Verdict::Failed, Verdict::Incomplete, Verdict::NotTested, Verdict::Passed] {
+                let n = report.circuits.iter().filter(|c| c.verdict == v).count();
+                if n > 0 {
+                    ui.label(RichText::new(format!("{} {n}", tr(v.title()))).color(verdict_color(ui, v)));
+                }
             }
-        }
-        ui.weak(format!("U0 {} V · {}", report.u0.round(), report.earthing));
-        ui.separator();
-        ui.add(TextEdit::singleline(&mut st.filter).hint_text(tr("Filter circuits…")).desired_width(160.0));
-        if icons::text_button(ui, Icon::Download, tr("Export Excel")).on_hover_text(tr("Download the report as an Excel workbook")).clicked() {
-            excel = true;
-        }
-        if icons::text_button(ui, Icon::Report, tr("Reports")).on_hover_text(tr("The report as tables and report pages")).clicked() {
-            reports = true;
+            ui.weak(format!("U0 {} V · {}", report.u0.round(), report.earthing));
+            ui.separator();
+            ui.add(TextEdit::singleline(&mut st.filter).hint_text(tr("Filter circuits…")).desired_width(160.0));
+            if icons::text_button(ui, Icon::Download, tr("Export Excel")).on_hover_text(tr("Download the report as an Excel workbook")).clicked() {
+                excel = true;
+            }
+            if icons::text_button(ui, Icon::Report, tr("Reports")).on_hover_text(tr("The report as tables and report pages")).clicked() {
+                reports = true;
+            }
+        });
+        if let Some(e) = &st.error {
+            ui.colored_label(crate::style::error(), e);
         }
     });
-    if let Some(e) = &st.error {
-        ui.colored_label(crate::style::error(), e);
-    }
-    ui.separator();
     egui::ScrollArea::vertical().id_salt("inspection").auto_shrink([false, false]).show(ui, |ui| {
-        report_card(ui, st, &report, &mut changes);
+        crate::ui_kit::card(ui, |ui| report_card(ui, st, &report, &mut changes));
         if !report.sources.is_empty() {
             ui.add_space(6.0);
-            ui.heading(tr("SELV, PELV and separation"));
+            ui.strong(tr("SELV, PELV and separation"));
             for s in &report.sources {
-                source_card(ui, st, s, &mut changes);
+                ui.add_space(4.0);
+                crate::ui_kit::card(ui, |ui| source_card(ui, st, s, &mut changes));
             }
             ui.add_space(6.0);
-            ui.heading(tr("Circuits"));
+            ui.strong(tr("Circuits"));
         }
         let f = st.filter.trim().to_lowercase();
         let shown: Vec<&insp::Circuit> = report
@@ -93,10 +95,12 @@ pub fn inspection_pane(session: &mut Session, st: &mut InspectionUi, user: &str,
             .filter(|c| f.is_empty() || c.circuit.to_lowercase().contains(&f) || c.description.as_deref().is_some_and(|d| d.to_lowercase().contains(&f)))
             .collect();
         if shown.is_empty() {
+            ui.add_space(6.0);
             ui.weak(if report.circuits.is_empty() { tr("The project has no circuits fed from the mains") } else { tr("No circuits found") });
         }
         for c in shown {
-            circuit_card(ui, st, c, &mut changes, &mut jump);
+            ui.add_space(4.0);
+            crate::ui_kit::card(ui, |ui| circuit_card(ui, st, c, &mut changes, &mut jump));
         }
     });
     apply_inspection(session, st, user, changes, &report);

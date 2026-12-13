@@ -259,38 +259,41 @@ impl App {
         let mut export = None;
         let mut export_xlsx = None;
         let mut add_page = None;
-        egui::Panel::left("report_list").resizable(true).default_size(220.0).show(ui, |ui| {
-            ui.add(egui::TextEdit::singleline(&mut self.report_filter).hint_text(tr("Filter…")).desired_width(f32::INFINITY))
-                .on_hover_text(tr("Title or standard, e.g. VDE 0100-600"));
-            let reports = self.report_list(&self.report_filter);
-            egui::ScrollArea::vertical().id_salt("report_list").auto_shrink([false, false]).show(ui, |ui| {
-                for (k, title) in &reports {
-                    ui.selectable_value(&mut self.report_kind, *k, title);
-                }
+        egui::Panel::left("report_list").resizable(true).default_size(220.0).min_size(140.0).frame(egui::Frame::NONE).show(ui, |ui| {
+            openecraft_panes::ui_kit::card(ui, |ui| {
+                ui.add(egui::TextEdit::singleline(&mut self.report_filter).hint_text(tr("Filter…")).desired_width(f32::INFINITY))
+                    .on_hover_text(tr("Title or standard, e.g. VDE 0100-600"));
+                let reports = self.report_list(&self.report_filter);
+                egui::ScrollArea::vertical().id_salt("report_list").auto_shrink([false, false]).show(ui, |ui| {
+                    for (k, title) in &reports {
+                        ui.selectable_value(&mut self.report_kind, *k, title);
+                    }
+                });
             });
         });
-        egui::CentralPanel::default().show(ui, |ui| {
+        egui::CentralPanel::default().frame(egui::Frame::NONE).show(ui, |ui| {
             let kind = self.report_kind;
-            ui.horizontal_wrapped(|ui| {
-                ui.heading(self.report_title(kind));
-                ui.separator();
-                if icons::text_button(ui, Icon::Download, tr("Export CSV")).clicked() {
-                    export = Some(kind);
-                }
-                if icons::text_button(ui, Icon::Download, tr("Export Excel")).clicked() {
-                    export_xlsx = Some(kind);
-                }
-                if icons::text_button(ui, Icon::FileNew, tr("Insert as report page")).clicked() {
-                    add_page = Some(kind);
-                }
-                if icons::text_button(ui, Icon::Forms, tr("Form…")).on_hover_text(tr("Columns, filter, sort order and rows of the report pages")).clicked() {
-                    self.forms_ui.open_report(kind);
-                }
-                if icons::text_button(ui, Icon::Report, tr("Report blocks…")).on_hover_text(tr("Generate report pages per strip, plug, cable or device")).clicked() {
-                    self.report_blocks_ui.open = true;
-                }
+            openecraft_panes::ui_kit::toolbar(ui, |ui| {
+                ui.horizontal_wrapped(|ui| {
+                    openecraft_panes::ui_kit::card_header(ui, &self.report_title(kind));
+                    ui.separator();
+                    if icons::text_button(ui, Icon::Download, tr("Export CSV")).clicked() {
+                        export = Some(kind);
+                    }
+                    if icons::text_button(ui, Icon::Download, tr("Export Excel")).clicked() {
+                        export_xlsx = Some(kind);
+                    }
+                    if icons::text_button(ui, Icon::FileNew, tr("Insert as report page")).clicked() {
+                        add_page = Some(kind);
+                    }
+                    if icons::text_button(ui, Icon::Forms, tr("Form…")).on_hover_text(tr("Columns, filter, sort order and rows of the report pages")).clicked() {
+                        self.forms_ui.open_report(kind);
+                    }
+                    if icons::text_button(ui, Icon::Report, tr("Report blocks…")).on_hover_text(tr("Generate report pages per strip, plug, cable or device")).clicked() {
+                        self.report_blocks_ui.open = true;
+                    }
+                });
             });
-            ui.separator();
             let Some(table) = self.session.report(kind) else {
                 if self.session.report_pending(kind) {
                     ui.spinner();
@@ -299,44 +302,46 @@ impl App {
                 }
                 return;
             };
-            egui::ScrollArea::both().id_salt("report_table").auto_shrink([false, false]).show(ui, |ui| {
-                egui::Grid::new("report").striped(true).spacing([14.0, 4.0]).show(ui, |ui| {
-                    for h in table.header_texts() {
-                        ui.label(RichText::new(h).strong());
-                    }
-                    ui.end_row();
-                    // A row is looked up in the bill of materials of the analysis shown: only a table made for it can be clicked.
-                    let is_bom = kind == ReportKind::BillOfMaterials.into() && self.session.report_current(kind);
-                    let bom = if is_bom { openecraft_integration::integration::bom(&self.session.prj, &self.session.analysis) } else { Vec::new() };
-                    let shown = self.session.probe.shown(&self.session.prj, &self.session.analysis, &bom, &[]);
-                    // `integration::bom` leaves out the rows without a part: count the lines it keeps.
-                    let mut line = 0;
-                    for (row, target) in table.rows.iter().zip(&table.targets) {
-                        let index = (is_bom && row.len() > 7 && !row[3].is_empty()).then(|| {
-                            line += 1;
-                            line - 1
-                        });
-                        let here = index.is_some_and(|i| shown.bom.contains(&i));
-                        for (i, cell) in row.iter().enumerate() {
-                            if is_bom && i == 3 {
-                                let text = if here { RichText::new(cell).strong() } else { RichText::new(cell) };
-                                if ui.selectable_label(here, text).clicked() {
-                                    probe_row = index;
-                                }
-                            } else if i == 0 && target.is_some() {
-                                if ui.link(cell).clicked() {
-                                    jump = *target;
-                                }
-                            } else {
-                                ui.label(cell);
-                            }
+            openecraft_panes::ui_kit::card(ui, |ui| {
+                egui::ScrollArea::both().id_salt("report_table").auto_shrink([false, false]).show(ui, |ui| {
+                    egui::Grid::new("report").striped(true).spacing([14.0, 4.0]).show(ui, |ui| {
+                        for h in table.header_texts() {
+                            ui.label(RichText::new(h).strong());
                         }
                         ui.end_row();
+                        // A row is looked up in the bill of materials of the analysis shown: only a table made for it can be clicked.
+                        let is_bom = kind == ReportKind::BillOfMaterials.into() && self.session.report_current(kind);
+                        let bom = if is_bom { openecraft_integration::integration::bom(&self.session.prj, &self.session.analysis) } else { Vec::new() };
+                        let shown = self.session.probe.shown(&self.session.prj, &self.session.analysis, &bom, &[]);
+                        // `integration::bom` leaves out the rows without a part: count the lines it keeps.
+                        let mut line = 0;
+                        for (row, target) in table.rows.iter().zip(&table.targets) {
+                            let index = (is_bom && row.len() > 7 && !row[3].is_empty()).then(|| {
+                                line += 1;
+                                line - 1
+                            });
+                            let here = index.is_some_and(|i| shown.bom.contains(&i));
+                            for (i, cell) in row.iter().enumerate() {
+                                if is_bom && i == 3 {
+                                    let text = if here { RichText::new(cell).strong() } else { RichText::new(cell) };
+                                    if ui.selectable_label(here, text).clicked() {
+                                        probe_row = index;
+                                    }
+                                } else if i == 0 && target.is_some() {
+                                    if ui.link(cell).clicked() {
+                                        jump = *target;
+                                    }
+                                } else {
+                                    ui.label(cell);
+                                }
+                            }
+                            ui.end_row();
+                        }
+                    });
+                    if table.rows.is_empty() {
+                        ui.weak(tr("(no entries)"));
                     }
                 });
-                if table.rows.is_empty() {
-                    ui.weak(tr("(no entries)"));
-                }
             });
         });
         if let Some((pg, id)) = jump {

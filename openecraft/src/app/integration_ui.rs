@@ -14,47 +14,55 @@ impl App {
         let mut actions = Vec::new();
         ui.scope(|ui| {
             let ui_state = &mut self.integration_ui;
-            ui.horizontal_wrapped(|ui| {
-                ui.label(tr("Connector"));
+            openecraft_panes::ui_kit::toolbar(ui, |ui| {
+                ui.horizontal_wrapped(|ui| {
+                    ui.label(tr("Connector"));
+                    let c = &CONNECTORS[ui_state.connector.min(CONNECTORS.len() - 1)];
+                    let combo_w = (ui.available_width() - 90.0).clamp(160.0, 320.0);
+                    egui::ComboBox::from_id_salt("integration_connector").width(combo_w).selected_text(format!("{} – {}", c.system.title(), tr(c.title))).show_ui(ui, |ui| {
+                        for (i, c) in CONNECTORS.iter().enumerate() {
+                            ui.selectable_value(&mut ui_state.connector, i, format!("{} – {}", c.system.title(), tr(c.title)));
+                        }
+                    });
+                    ui.label(tr("Profile"));
+                    let profiles: Vec<String> = self.session.prj.integration.profiles.iter().filter(|p| p.connector == c.id).map(|p| p.name.clone()).collect();
+                    if !profiles.contains(&ui_state.profile) {
+                        ui_state.profile.clear();
+                    }
+                    egui::ComboBox::from_id_salt("integration_profile").width(140.0).selected_text(if ui_state.profile.is_empty() { tr("(standard columns)") } else { ui_state.profile.as_str() }).show_ui(ui, |ui| {
+                        ui.selectable_value(&mut ui_state.profile, String::new(), tr("(standard columns)"));
+                        for p in &profiles {
+                            ui.selectable_value(&mut ui_state.profile, p.clone(), p);
+                        }
+                    });
+                });
                 let c = &CONNECTORS[ui_state.connector.min(CONNECTORS.len() - 1)];
-                egui::ComboBox::from_id_salt("integration_connector").width(320.0).selected_text(format!("{} – {}", c.system.title(), tr(c.title))).show_ui(ui, |ui| {
-                    for (i, c) in CONNECTORS.iter().enumerate() {
-                        ui.selectable_value(&mut ui_state.connector, i, format!("{} – {}", c.system.title(), tr(c.title)));
+                ui.label(RichText::new(tr(c.help)).weak());
+                ui.horizontal_wrapped(|ui| {
+                    if icons::text_button(ui, Icon::Download, tr("Export…")).on_hover_text(tr("Write the file for the other system; later imports detect conflicts against this export")).clicked() {
+                        actions.push(Action::Export);
                     }
-                });
-                ui.label(tr("Profile"));
-                let profiles: Vec<String> = self.session.prj.integration.profiles.iter().filter(|p| p.connector == c.id).map(|p| p.name.clone()).collect();
-                if !profiles.contains(&ui_state.profile) {
-                    ui_state.profile.clear();
-                }
-                egui::ComboBox::from_id_salt("integration_profile").width(140.0).selected_text(if ui_state.profile.is_empty() { tr("(standard columns)") } else { ui_state.profile.as_str() }).show_ui(ui, |ui| {
-                    ui.selectable_value(&mut ui_state.profile, String::new(), tr("(standard columns)"));
-                    for p in &profiles {
-                        ui.selectable_value(&mut ui_state.profile, p.clone(), p);
+                    if icons::text_button(ui, Icon::Upload, tr("Import…")).on_hover_text(tr("Read a file of the other system (CSV or JSON) and review the changes")).clicked() {
+                        actions.push(Action::Import);
+                    }
+                    ui.separator();
+                    if icons::text_button(ui, Icon::Download, tr("Neutral exchange file…")).on_hover_text(tr("Items, devices, placements, connections, wires and documents in one JSON file for systems without a connector")).clicked() {
+                        actions.push(Action::ExportExchange);
                     }
                 });
             });
-            let c = &CONNECTORS[ui_state.connector.min(CONNECTORS.len() - 1)];
-            ui.label(RichText::new(tr(c.help)).weak());
-            ui.horizontal_wrapped(|ui| {
-                if icons::text_button(ui, Icon::Download, tr("Export…")).on_hover_text(tr("Write the file for the other system; later imports detect conflicts against this export")).clicked() {
-                    actions.push(Action::Export);
-                }
-                if icons::text_button(ui, Icon::Upload, tr("Import…")).on_hover_text(tr("Read a file of the other system (CSV or JSON) and review the changes")).clicked() {
-                    actions.push(Action::Import);
-                }
-                ui.separator();
-                if icons::text_button(ui, Icon::Download, tr("Neutral exchange file…")).on_hover_text(tr("Items, devices, placements, connections, wires and documents in one JSON file for systems without a connector")).clicked() {
-                    actions.push(Action::ExportExchange);
-                }
-            });
-            ui.horizontal(|ui| {
-                ui.selectable_value(&mut ui_state.tab, Tab::Exchange, tr("Import changes"));
-                ui.selectable_value(&mut ui_state.tab, Tab::Profiles, tr("Profiles"));
-                ui.selectable_value(&mut ui_state.tab, Tab::Linked, tr("Linked data"));
-                ui.selectable_value(&mut ui_state.tab, Tab::Log, tr("Exchange log"));
-            });
-            ui.separator();
+            openecraft_panes::ui_kit::segmented_tabs(
+                ui,
+                "integration_tabs",
+                &[
+                    (Tab::Exchange, tr("Import changes")),
+                    (Tab::Profiles, tr("Profiles")),
+                    (Tab::Linked, tr("Linked data")),
+                    (Tab::Log, tr("Exchange log")),
+                ],
+                &mut ui_state.tab,
+            );
+            ui.add_space(6.0);
             match self.integration_ui.tab {
                 Tab::Exchange => self.integration_changes(ui, &mut actions),
                 Tab::Profiles => self.integration_profiles(ui, &mut actions),
@@ -152,21 +160,23 @@ impl App {
     }
 
     fn integration_profiles(&mut self, ui: &mut egui::Ui, actions: &mut Vec<Action>) {
-        ui.label(RichText::new(tr("A profile maps the neutral fields to the column names of a particular system (e.g. MATNR for the ERP number in SAP). Without a mapping, common names in English and German are recognized.")).weak());
-        ui.horizontal(|ui| {
-            ui.add(egui::TextEdit::singleline(&mut self.integration_ui.new_profile).hint_text(tr("Profile name")).desired_width(160.0));
-            let name = self.integration_ui.new_profile.trim();
-            let can_add = self.plugins.command("set_integration_profile").is_some();
-            let ok = can_add && !name.is_empty() && self.session.prj.integration.profile(name).is_none();
-            let mut add = ui.add_enabled(ok, egui::Button::new(tr("Add profile for this connector")));
-            if !can_add {
-                add = add.on_disabled_hover_text(tr("The plugin of integration is switched off"));
-            }
-            if add.clicked() {
-                actions.push(Action::AddProfile);
-            }
+        openecraft_panes::ui_kit::card(ui, |ui| {
+            ui.label(RichText::new(tr("A profile maps the neutral fields to the column names of a particular system (e.g. MATNR for the ERP number in SAP). Without a mapping, common names in English and German are recognized.")).weak());
+            ui.horizontal_wrapped(|ui| {
+                ui.add(egui::TextEdit::singleline(&mut self.integration_ui.new_profile).hint_text(tr("Profile name")).desired_width(160.0));
+                let name = self.integration_ui.new_profile.trim();
+                let can_add = self.plugins.command("set_integration_profile").is_some();
+                let ok = can_add && !name.is_empty() && self.session.prj.integration.profile(name).is_none();
+                let mut add = ui.add_enabled(ok, egui::Button::new(tr("Add profile for this connector")));
+                if !can_add {
+                    add = add.on_disabled_hover_text(tr("The plugin of integration is switched off"));
+                }
+                if add.clicked() {
+                    actions.push(Action::AddProfile);
+                }
+            });
         });
-        ui.separator();
+        ui.add_space(6.0);
         // Typing a column name edits the copy `edited`, committed once when the typing ends (see `open_profile`).
         let mut changed: Option<(usize, Profile)> = None;
         egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {

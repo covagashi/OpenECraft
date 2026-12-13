@@ -56,56 +56,64 @@ pub fn languages_pane(session: &mut Session, st: &mut LanguagesUi, ui: &mut egui
     let missing: Vec<(String, usize)> = session.prj.languages.targets.iter().map(|l| (l.clone(), translation::missing(&session.prj, l).len())).collect();
     let mut langs = session.prj.languages.clone();
     ui.scope(|ui| {
-        ui.weak(tr("Project texts (function texts, page descriptions, free texts, descriptions) are written in the source language; the dictionary translates them line by line. Reports and title blocks follow the output language."));
-        ui.horizontal_wrapped(|ui| {
-            ui.label(tr("Source language"));
-            let mut src = langs.source.clone();
-            if ui.add(egui::TextEdit::singleline(&mut src).desired_width(50.0)).changed() {
-                if let Some(c) = normalize_code(&src) {
-                    langs.source = c;
+        crate::ui_kit::toolbar(ui, |ui| {
+            ui.weak(tr("Project texts (function texts, page descriptions, free texts, descriptions) are written in the source language; the dictionary translates them line by line. Reports and title blocks follow the output language."));
+            ui.horizontal_wrapped(|ui| {
+                ui.label(tr("Source language"));
+                let src_id = ui.make_persistent_id("languages_source_edit");
+                let mut src = ui.data(|d| d.get_temp::<String>(src_id)).unwrap_or_else(|| langs.source.clone());
+                let resp = ui.add(egui::TextEdit::singleline(&mut src).id(src_id).desired_width(50.0));
+                if resp.has_focus() {
+                    ui.data_mut(|d| d.insert_temp(src_id, src.clone()));
+                } else {
+                    ui.data_mut(|d| d.remove_temp::<String>(src_id));
                 }
-            }
-            ui.separator();
-            ui.label(tr("Target languages"));
-            for (l, n) in &missing {
-                let text = if *n > 0 { tr_fmt!("{} ({} open)", language_name(l), n) } else { language_name(l) };
-                ui.label(RichText::new(text).strong());
-                if icons::button(ui, Icon::Close, tr("Remove the language (its translations stay in the dictionary)")).clicked() {
-                    steps.push(Step::RemoveTarget(l.clone()));
+                if resp.changed() {
+                    if let Some(c) = normalize_code(&src) {
+                        langs.source = c;
+                    }
                 }
-            }
-            ui.add(egui::TextEdit::singleline(&mut st.new_lang).hint_text(tr("e.g. de, fr, it")).desired_width(90.0));
-            let code = normalize_code(&st.new_lang).filter(|c| *c != langs.source && !langs.targets.contains(c));
-            if ui.add_enabled_ui(code.is_some(), |ui| icons::text_button(ui, Icon::Plus, tr("Add"))).inner.on_hover_text(tr("ISO 639-1 language code")).clicked() {
-                steps.extend(code.map(Step::AddTarget));
-            }
-        });
-        ui.horizontal_wrapped(|ui| {
-            if ui.button(tr("Collect texts from the project")).on_hover_text(tr("Adds all lines of the project texts to the dictionary")).clicked() {
-                steps.push(Step::Collect);
-            }
-            if ui.button(tr("Remove unused entries")).clicked() {
-                steps.push(Step::RemoveUnused);
-            }
-            export_csv = ui.button(tr("Export CSV…")).on_hover_text(tr("Dictionary for translators: one column per language")).clicked();
-            import_csv = ui.button(tr("Import CSV…")).clicked();
-            ui.separator();
-            for l in langs.all() {
-                if ui.button(tr_fmt!("PDF {}", l)).on_hover_text(tr_fmt!("Export all pages as PDF in {}", language_name(&l))).clicked() {
-                    pdf = Some(l);
+                ui.separator();
+                ui.label(tr("Target languages"));
+                for (l, n) in &missing {
+                    let text = if *n > 0 { tr_fmt!("{} ({} open)", language_name(l), n) } else { language_name(l) };
+                    ui.label(RichText::new(text).strong());
+                    if icons::button(ui, Icon::Close, tr("Remove the language (its translations stay in the dictionary)")).clicked() {
+                        steps.push(Step::RemoveTarget(l.clone()));
+                    }
                 }
-            }
-        });
-        ui.separator();
-        ui.horizontal(|ui| {
-            ui.label(tr("Filter"));
-            ui.add(egui::TextEdit::singleline(&mut st.filter).desired_width(200.0));
-            let shown = st.untranslated.as_deref().map(language_name).unwrap_or_else(|| tr("all lines").to_string());
-            egui::ComboBox::from_id_salt("untranslated").selected_text(shown).show_ui(ui, |ui| {
-                ui.selectable_value(&mut st.untranslated, None, tr("all lines"));
-                for l in &langs.targets {
-                    ui.selectable_value(&mut st.untranslated, Some(l.clone()), tr_fmt!("not translated into {}", language_name(l)));
+                ui.add(egui::TextEdit::singleline(&mut st.new_lang).hint_text(tr("e.g. de, fr, it")).desired_width(90.0));
+                let code = normalize_code(&st.new_lang).filter(|c| *c != langs.source && !langs.targets.contains(c));
+                if ui.add_enabled_ui(code.is_some(), |ui| icons::text_button(ui, Icon::Plus, tr("Add"))).inner.on_hover_text(tr("ISO 639-1 language code")).clicked() {
+                    steps.extend(code.map(Step::AddTarget));
                 }
+            });
+            ui.horizontal_wrapped(|ui| {
+                if ui.button(tr("Collect texts from the project")).on_hover_text(tr("Adds all lines of the project texts to the dictionary")).clicked() {
+                    steps.push(Step::Collect);
+                }
+                if ui.button(tr("Remove unused entries")).clicked() {
+                    steps.push(Step::RemoveUnused);
+                }
+                export_csv = ui.button(tr("Export CSV…")).on_hover_text(tr("Dictionary for translators: one column per language")).clicked();
+                import_csv = ui.button(tr("Import CSV…")).clicked();
+                ui.separator();
+                for l in langs.all() {
+                    if ui.button(tr_fmt!("PDF {}", l)).on_hover_text(tr_fmt!("Export all pages as PDF in {}", language_name(&l))).clicked() {
+                        pdf = Some(l);
+                    }
+                }
+            });
+            ui.horizontal_wrapped(|ui| {
+                ui.label(tr("Filter"));
+                ui.add(egui::TextEdit::singleline(&mut st.filter).desired_width(200.0));
+                let shown = st.untranslated.as_deref().map(language_name).unwrap_or_else(|| tr("all lines").to_string());
+                egui::ComboBox::from_id_salt("untranslated").selected_text(shown).show_ui(ui, |ui| {
+                    ui.selectable_value(&mut st.untranslated, None, tr("all lines"));
+                    for l in &langs.targets {
+                        ui.selectable_value(&mut st.untranslated, Some(l.clone()), tr_fmt!("not translated into {}", language_name(l)));
+                    }
+                });
             });
         });
         if langs.targets.is_empty() {
@@ -132,7 +140,7 @@ pub fn languages_pane(session: &mut Session, st: &mut LanguagesUi, ui: &mut egui
                             continue;
                         }
                     }
-                    ui.add_sized([width, 18.0], egui::Label::new(line.as_str()).truncate());
+                    ui.add_sized([width, 18.0], egui::Label::new(line.as_str()).truncate()).on_hover_text(line.as_str());
                     for l in &targets {
                         let mut value = tr_map.get(l).cloned().unwrap_or_default();
                         if ui.add(egui::TextEdit::singleline(&mut value).desired_width(width)).changed() {

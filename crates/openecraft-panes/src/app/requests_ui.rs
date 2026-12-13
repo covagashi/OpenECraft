@@ -74,47 +74,52 @@ pub fn requests_pane(session: &mut Session, st: &mut RequestsUi, user: &str, ui:
         let mut new = false;
         let mut export = None;
         ui.scope(|ui| {
-            ui.horizontal_wrapped(|ui| {
-                new = icons::text_button(ui, Icon::Plus, tr("New request")).clicked();
-                out.import = icons::text_button(ui, Icon::FolderOpen, tr("Import…")).on_hover_text(tr("CSV or JSON from another system; known numbers are updated")).clicked();
-                if icons::text_button(ui, Icon::Download, tr("Export CSV")).clicked() {
-                    export = Some(false);
-                }
-                if icons::text_button(ui, Icon::Download, tr("Export JSON")).clicked() {
-                    export = Some(true);
-                }
-                ui.checkbox(&mut st.show_done, tr("Rejected and closed ones too"));
-            });
-            ui.separator();
-            egui::Panel::left("request_list").resizable(true).default_size(330.0).show(ui, |ui| {
-                egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
-                    for r in review::sorted_requests(&session.prj) {
-                        if r.status.is_done() && !st.show_done && st.selected != Some(r.id) {
-                            continue;
-                        }
-                        let mut job = egui::text::LayoutJob::default();
-                        let normal = egui::TextFormat { color: ui.visuals().text_color(), ..Default::default() };
-                        job.append(&format!("{} ", r.number), 0.0, egui::TextFormat { color: ui.visuals().strong_text_color(), ..normal.clone() });
-                        job.append(&format!("• {} ", r.status.title()), 0.0, egui::TextFormat { color: status_color(r.status), ..normal.clone() });
-                        if r.priority == Priority::High {
-                            job.append("! ", 0.0, egui::TextFormat { color: crate::style::error(), ..normal.clone() });
-                        }
-                        job.append(&r.title, 0.0, normal);
-                        if ui.selectable_label(st.selected == Some(r.id), job).clicked() {
-                            st.selected = Some(r.id);
-                        }
+            crate::ui_kit::toolbar(ui, |ui| {
+                ui.horizontal_wrapped(|ui| {
+                    new = icons::text_button(ui, Icon::Plus, tr("New request")).clicked();
+                    out.import = icons::text_button(ui, Icon::FolderOpen, tr("Import…")).on_hover_text(tr("CSV or JSON from another system; known numbers are updated")).clicked();
+                    if icons::text_button(ui, Icon::Download, tr("Export CSV")).clicked() {
+                        export = Some(false);
                     }
-                    if session.prj.review.live_requests().next().is_none() {
-                        ui.weak(tr("No change requests yet."));
+                    if icons::text_button(ui, Icon::Download, tr("Export JSON")).clicked() {
+                        export = Some(true);
                     }
+                    ui.checkbox(&mut st.show_done, tr("Rejected and closed ones too"));
                 });
             });
-            egui::CentralPanel::default().show(ui, |ui| {
+            egui::Panel::left("request_list").resizable(true).default_size(300.0).min_size(160.0).frame(egui::Frame::NONE).show(ui, |ui| {
+                crate::ui_kit::card(ui, |ui| {
+                    egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
+                        for r in review::sorted_requests(&session.prj) {
+                            if r.status.is_done() && !st.show_done && st.selected != Some(r.id) {
+                                continue;
+                            }
+                            let mut job = egui::text::LayoutJob::default();
+                            let normal = egui::TextFormat { color: ui.visuals().text_color(), ..Default::default() };
+                            job.append(&format!("{} ", r.number), 0.0, egui::TextFormat { color: ui.visuals().strong_text_color(), ..normal.clone() });
+                            job.append(&format!("• {} ", r.status.title()), 0.0, egui::TextFormat { color: status_color(r.status), ..normal.clone() });
+                            if r.priority == Priority::High {
+                                job.append("! ", 0.0, egui::TextFormat { color: crate::style::error(), ..normal.clone() });
+                            }
+                            job.append(&r.title, 0.0, normal);
+                            if ui.selectable_label(st.selected == Some(r.id), job).clicked() {
+                                st.selected = Some(r.id);
+                            }
+                        }
+                        if session.prj.review.live_requests().next().is_none() {
+                            ui.weak(tr("No change requests yet."));
+                        }
+                    });
+                });
+            });
+            egui::CentralPanel::default().frame(egui::Frame::NONE).show(ui, |ui| {
                 egui::ScrollArea::vertical().id_salt("request_details").auto_shrink([false, false]).show(ui, |ui| {
                     match st.selected.and_then(|id| session.prj.review.request(id).cloned()) {
                         Some(r) => request_details(session, st, user, &mut out, &mut drawn, ui, r),
                         None => {
-                            ui.weak(tr("Select a request."));
+                            crate::ui_kit::card(ui, |ui| {
+                                ui.weak(tr("Select a request."));
+                            });
                         }
                     }
                 });
@@ -203,96 +208,103 @@ pub fn requests_step(session: &mut Session, step: Step) -> Result<u64, String> {
 pub fn request_details(session: &Session, st: &mut RequestsUi, user: &str, out: &mut RequestsOut, drawn: &mut Drawn, ui: &mut egui::Ui, r: ChangeRequest) {
     {
         let mut e = r.clone();
-        egui::Grid::new(("request", r.id)).num_columns(2).show(ui, |ui| {
-            ui.label(tr("Number"));
-            ui.text_edit_singleline(&mut e.number);
-            ui.end_row();
-            ui.label(tr("Title"));
-            ui.add(egui::TextEdit::singleline(&mut e.title).desired_width(f32::INFINITY));
-            ui.end_row();
-            ui.label(tr("Description"));
-            ui.add(egui::TextEdit::multiline(&mut e.description).desired_rows(3).desired_width(f32::INFINITY));
-            ui.end_row();
-            ui.label(tr("Requester"));
-            ui.text_edit_singleline(&mut e.requester);
-            ui.end_row();
-            ui.label(tr("Origin"));
-            ui.add(egui::TextEdit::singleline(&mut e.origin).hint_text(tr("e.g. customer, ERP, PLM")));
-            ui.end_row();
-            ui.label(tr("Date"));
-            ui.add(egui::TextEdit::singleline(&mut e.date).hint_text(tr("YYYY-MM-DD")).desired_width(100.0));
-            ui.end_row();
-            ui.label(tr("Priority"));
-            egui::ComboBox::from_id_salt(("request_priority", r.id)).selected_text(e.priority.title()).show_ui(ui, |ui| {
-                for p in Priority::ALL {
-                    ui.selectable_value(&mut e.priority, p, p.title());
-                }
-            });
-            ui.end_row();
-            ui.label(tr("Status"));
-            egui::ComboBox::from_id_salt(("request_status", r.id)).selected_text(RichText::new(e.status.title()).color(status_color(e.status))).show_ui(ui, |ui| {
-                for s in RequestStatus::ALL {
-                    ui.selectable_value(&mut e.status, s, RichText::new(s.title()).color(status_color(s)));
-                }
-            });
-            ui.end_row();
-            ui.label(tr("Revision"));
-            let shown = if e.revision.is_empty() { tr("(none)").to_string() } else { e.revision.clone() };
-            egui::ComboBox::from_id_salt(("request_revision", r.id)).selected_text(shown).show_ui(ui, |ui| {
-                ui.selectable_value(&mut e.revision, String::new(), tr("(none)"));
-                let mut names: Vec<String> = session.prj.revisions.iter().map(|r| r.name.clone()).collect();
-                let next = openecraft_core::revision::next_name(&session.prj);
-                if !names.contains(&next) {
-                    names.push(next);
-                }
-                for n in names {
-                    ui.selectable_value(&mut e.revision, n.clone(), n);
-                }
-            });
-            ui.end_row();
-            ui.label(tr("Devices"));
-            let devices_id = ui.make_persistent_id(("request_devices", r.id));
-            // Refilled when another request is shown, or the list changed (undo, import) while the field is not being typed in.
-            if st.devices_for != r.id || (st.devices_from != r.devices && !ui.memory(|m| m.has_focus(devices_id))) {
-                st.devices = r.devices.join(", ");
-                st.devices_from = r.devices.clone();
-                st.devices_for = r.id;
-            }
-            if ui.add(egui::TextEdit::singleline(&mut st.devices).id(devices_id).hint_text(tr("Device tags, separated by commas")).desired_width(f32::INFINITY)).changed() {
-                e.devices = st.devices.split(',').map(|d| d.trim().to_string()).filter(|d| !d.is_empty()).collect();
-                st.devices_from = e.devices.clone();
-            }
-            ui.end_row();
-        });
-        let mut goto = None;
-        egui::CollapsingHeader::new(tr_fmt!("Affected pages ({})", e.pages.len())).id_salt(("request_pages", r.id)).show(ui, |ui| {
-            for (i, pg) in session.prj.pages.iter().enumerate() {
-                let mut on = e.pages.contains(&pg.id);
-                ui.horizontal(|ui| {
-                    if ui.checkbox(&mut on, format!("{} {}", structure::page_full_name(pg), pg.description)).changed() {
-                        if on {
-                            e.pages.push(pg.id);
-                        } else {
-                            e.pages.retain(|p| *p != pg.id);
-                        }
-                    }
-                    if on && icons::button(ui, Icon::Next, tr("Go to page")).clicked() {
-                        goto = Some(i);
+        crate::ui_kit::card(ui, |ui| {
+            egui::Grid::new(("request", r.id)).num_columns(2).spacing([10.0, 4.0]).show(ui, |ui| {
+                ui.label(tr("Number"));
+                ui.text_edit_singleline(&mut e.number);
+                ui.end_row();
+                ui.label(tr("Title"));
+                ui.add(egui::TextEdit::singleline(&mut e.title).desired_width(f32::INFINITY));
+                ui.end_row();
+                ui.label(tr("Description"));
+                ui.add(egui::TextEdit::multiline(&mut e.description).desired_rows(3).desired_width(f32::INFINITY));
+                ui.end_row();
+                ui.label(tr("Requester"));
+                ui.text_edit_singleline(&mut e.requester);
+                ui.end_row();
+                ui.label(tr("Origin"));
+                ui.add(egui::TextEdit::singleline(&mut e.origin).hint_text(tr("e.g. customer, ERP, PLM")));
+                ui.end_row();
+                ui.label(tr("Date"));
+                ui.add(egui::TextEdit::singleline(&mut e.date).hint_text(tr("YYYY-MM-DD")).desired_width(100.0));
+                ui.end_row();
+                ui.label(tr("Priority"));
+                egui::ComboBox::from_id_salt(("request_priority", r.id)).selected_text(e.priority.title()).show_ui(ui, |ui| {
+                    for p in Priority::ALL {
+                        ui.selectable_value(&mut e.priority, p, p.title());
                     }
                 });
-            }
+                ui.end_row();
+                ui.label(tr("Status"));
+                egui::ComboBox::from_id_salt(("request_status", r.id)).selected_text(RichText::new(e.status.title()).color(status_color(e.status))).show_ui(ui, |ui| {
+                    for s in RequestStatus::ALL {
+                        ui.selectable_value(&mut e.status, s, RichText::new(s.title()).color(status_color(s)));
+                    }
+                });
+                ui.end_row();
+                ui.label(tr("Revision"));
+                let shown = if e.revision.is_empty() { tr("(none)").to_string() } else { e.revision.clone() };
+                egui::ComboBox::from_id_salt(("request_revision", r.id)).selected_text(shown).show_ui(ui, |ui| {
+                    ui.selectable_value(&mut e.revision, String::new(), tr("(none)"));
+                    let mut names: Vec<String> = session.prj.revisions.iter().map(|r| r.name.clone()).collect();
+                    let next = openecraft_core::revision::next_name(&session.prj);
+                    if !names.contains(&next) {
+                        names.push(next);
+                    }
+                    for n in names {
+                        ui.selectable_value(&mut e.revision, n.clone(), n);
+                    }
+                });
+                ui.end_row();
+                ui.label(tr("Devices"));
+                let devices_id = ui.make_persistent_id(("request_devices", r.id));
+                // Refilled when another request is shown, or the list changed (undo, import) while the field is not being typed in.
+                if st.devices_for != r.id || (st.devices_from != r.devices && !ui.memory(|m| m.has_focus(devices_id))) {
+                    st.devices = r.devices.join(", ");
+                    st.devices_from = r.devices.clone();
+                    st.devices_for = r.id;
+                }
+                if ui.add(egui::TextEdit::singleline(&mut st.devices).id(devices_id).hint_text(tr("Device tags, separated by commas")).desired_width(f32::INFINITY)).changed() {
+                    e.devices = st.devices.split(',').map(|d| d.trim().to_string()).filter(|d| !d.is_empty()).collect();
+                    st.devices_from = e.devices.clone();
+                }
+                ui.end_row();
+            });
         });
-        let comments: Vec<(u64, u64, String)> = session.prj.review.live_comments().filter(|c| c.request == r.id).map(|c| (c.id, c.page, format!("#{} {}: {}", session.prj.review.comment_number(c.id), c.status.title(), c.text.lines().next().unwrap_or("")))).collect();
-        ui.label(RichText::new(tr_fmt!("Comments ({})", comments.len())).strong());
+        ui.add_space(6.0);
+        let mut goto = None;
         let mut show_comment = None;
-        for (id, page, text) in comments {
-            if ui.link(text).clicked() {
-                show_comment = Some((id, page));
+        let (add_comment, delete) = crate::ui_kit::card(ui, |ui| {
+            egui::CollapsingHeader::new(RichText::new(tr_fmt!("Affected pages ({})", e.pages.len())).strong()).id_salt(("request_pages", r.id)).show(ui, |ui| {
+                for (i, pg) in session.prj.pages.iter().enumerate() {
+                    let mut on = e.pages.contains(&pg.id);
+                    ui.horizontal(|ui| {
+                        if ui.checkbox(&mut on, format!("{} {}", structure::page_full_name(pg), pg.description)).changed() {
+                            if on {
+                                e.pages.push(pg.id);
+                            } else {
+                                e.pages.retain(|p| *p != pg.id);
+                            }
+                        }
+                        if on && icons::button(ui, Icon::Next, tr("Go to page")).clicked() {
+                            goto = Some(i);
+                        }
+                    });
+                }
+            });
+            crate::ui_kit::hairline(ui);
+            let comments: Vec<(u64, u64, String)> = session.prj.review.live_comments().filter(|c| c.request == r.id).map(|c| (c.id, c.page, format!("#{} {}: {}", session.prj.review.comment_number(c.id), c.status.title(), c.text.lines().next().unwrap_or("")))).collect();
+            crate::ui_kit::card_header(ui, &tr_fmt!("Comments ({})", comments.len()));
+            for (id, page, text) in comments {
+                if ui.link(text).clicked() {
+                    show_comment = Some((id, page));
+                }
             }
-        }
-        let add_comment = icons::text_button(ui, Icon::Comment, tr("Comment on the current page")).on_hover_text(tr("Linked to this request")).clicked();
-        ui.separator();
-        let delete = icons::text_button(ui, Icon::Delete, tr("Delete request")).clicked();
+            let add_comment = icons::text_button(ui, Icon::Comment, tr("Comment on the current page")).on_hover_text(tr("Linked to this request")).clicked();
+            crate::ui_kit::hairline(ui);
+            let delete = icons::text_button(ui, Icon::Delete, tr("Delete request")).clicked();
+            (add_comment, delete)
+        });
 
         if delete {
             drawn.steps.push(Step::Delete(r.id));

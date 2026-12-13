@@ -12,7 +12,6 @@ use openecraft_core::model::ReportId;
 use openecraft_core::model::Project;
 use openecraft_core::report_blocks::{self, BlockLevel, BlockNode, ReportBlock};
 use openecraft_core::sections;
-use egui::RichText;
 
 #[derive(Default)]
 pub struct ReportBlocksUi {
@@ -85,128 +84,142 @@ pub fn report_blocks_pane(session: &mut Session, st: &mut ReportBlocksUi, report
             let prj = &session.prj;
             let mut blocks = prj.report_blocks.clone();
             let mut new_name = None;
-            ui.horizontal(|ui| {
-                if icons::text_button(ui, Icon::Plus, tr("New block")).clicked() {
-                    let name = (1..).map(|i| tr_fmt!("Block {}", i)).find(|n| !blocks.iter().any(|b| &b.name == n)).unwrap_or_default();
-                    steps.push(Step::Add(name));
-                }
-                let any = !blocks.is_empty();
-                if ui.add_enabled_ui(any, |ui| icons::text_button(ui, Icon::Rotate, tr("Generate all"))).inner.on_hover_text(tr("Generates the pages of all report blocks again")).clicked() {
-                    action = Some(Action::GenerateAll);
-                }
+            crate::ui_kit::toolbar(ui, |ui| {
+                ui.horizontal_wrapped(|ui| {
+                    if icons::text_button(ui, Icon::Plus, tr("New block")).clicked() {
+                        let name = (1..).map(|i| tr_fmt!("Block {}", i)).find(|n| !blocks.iter().any(|b| &b.name == n)).unwrap_or_default();
+                        steps.push(Step::Add(name));
+                    }
+                    let any = !blocks.is_empty();
+                    if ui.add_enabled_ui(any, |ui| icons::text_button(ui, Icon::Rotate, tr("Generate all"))).inner.on_hover_text(tr("Generates the pages of all report blocks again")).clicked() {
+                        action = Some(Action::GenerateAll);
+                    }
+                });
             });
-            ui.separator();
             if ru.selected.is_some_and(|i| i >= blocks.len()) {
                 ru.selected = None;
             }
-            ui.columns(2, |cols| {
-                let tree = report_blocks::block_tree(prj, &BlockLevel::default());
-                level_rows(&mut cols[0], prj, &tree, ru, &mut action);
-                if blocks.is_empty() {
-                    cols[0].weak(tr("A report block generates the pages of a report, e.g. one terminal diagram per strip, and updates them."));
-                }
-                let Some(i) = ru.selected else {
-                    cols[1].weak(tr("Select a report block."));
-                    return;
-                };
-                let schemes = forms::scheme_names(prj, blocks[i].kind);
-                let ui = &mut cols[1];
-                let name_id = ui.make_persistent_id("rbname");
-                if ru.name.is_empty() || (ru.name_from != blocks[i].name && !ui.memory(|m| m.has_focus(name_id))) {
-                    ru.name = blocks[i].name.clone();
-                    ru.name_from = blocks[i].name.clone();
-                }
-                let mut rename = false;
-                egui::Grid::new("rblock").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
-                    let b = &mut blocks[i];
-                    ui.label(tr("Name"));
-                    rename = ui.add(egui::TextEdit::singleline(&mut ru.name).id(name_id).desired_width(240.0)).lost_focus();
-                    ui.end_row();
-                    ui.label(tr("Report"));
-                    let kind = b.kind;
-                    egui::ComboBox::from_id_salt("rbkind").selected_text(title_of(kind)).width(240.0).show_ui(ui, |ui| {
-                        for (k, title) in reports {
-                            ui.selectable_value(&mut b.kind, *k, title);
+            egui::Panel::bottom("report_blocks_output").frame(egui::Frame::NONE).show(ui, |ui| {
+                ui.add_space(4.0);
+                crate::ui_kit::card(ui, |ui| {
+                    crate::ui_kit::card_header(ui, tr("Output to another project"));
+                    ui.horizontal_wrapped(|ui| {
+                        ui.radio_value(&mut ru.output_block, false, tr("All report pages"));
+                        ui.add_enabled_ui(ru.selected.is_some(), |ui| ui.radio_value(&mut ru.output_block, true, tr("Pages of the selected block")));
+                        if ui
+                            .button(tr("Output to project…"))
+                            .on_hover_text(tr("Copies the report pages as fixed pages into another project file; pages output from this project before are replaced"))
+                            .clicked()
+                        {
+                            action = Some(Action::Output);
                         }
                     });
-                    if b.kind != kind {
-                        b.scheme.clear();
-                    }
-                    ui.end_row();
-                    ui.label(tr("Scheme"));
-                    let standard = tr("Standard form of the report");
-                    let current = if b.scheme.is_empty() { standard.to_string() } else { b.scheme.clone() };
-                    egui::ComboBox::from_id_salt("rbscheme").selected_text(current).width(240.0).show_ui(ui, |ui| {
-                        ui.selectable_value(&mut b.scheme, String::new(), standard);
-                        for s in &schemes {
-                            ui.selectable_value(&mut b.scheme, s.clone(), s);
-                        }
-                    });
-                    ui.end_row();
-                    ui.label("");
-                    ui.checkbox(&mut b.per_group, tr("New pages for every group (strip, plug, cable, device …)"));
-                    ui.end_row();
-                    ui.label("");
-                    ui.checkbox(&mut b.auto, tr("Follows the project: pages added and removed with the rows"));
-                    ui.end_row();
-                    ui.label(tr("Groups"));
-                    ui.add_enabled(b.per_group, egui::TextEdit::singleline(&mut b.groups).hint_text(tr("all, or e.g. -X*, -W1")).desired_width(240.0));
-                    ui.end_row();
-                    ui.label(tr("Function"));
-                    ui.add(egui::TextEdit::singleline(&mut b.function).desired_width(120.0).prefix("="));
-                    ui.end_row();
-                    ui.label(tr("Location"));
-                    ui.add(egui::TextEdit::singleline(&mut b.location).desired_width(120.0).prefix("+"));
-                    ui.end_row();
-                    if !prj.sections.is_empty() {
-                        ui.label(tr("Section"));
-                        let first = tr("Section of its first page");
-                        let current = if sections::get(prj, b.section).is_some() { sections::title(prj, b.section) } else { first.to_string() };
-                        egui::ComboBox::from_id_salt("rbsection").selected_text(current).width(240.0).show_ui(ui, |ui| {
-                            ui.selectable_value(&mut b.section, 0, first);
-                            for (id, depth) in sections::tree(prj) {
-                                ui.selectable_value(&mut b.section, id, format!("{}{}", "    ".repeat(depth), sections::title(prj, id)));
-                            }
-                        });
-                        ui.end_row();
-                    }
-                });
-                if rename {
-                    if ru.name.trim() == blocks[i].name {
-                        // Only spaces typed: nothing to rename.
-                        ru.name = blocks[i].name.clone();
-                    } else {
-                        new_name = Some((i, blocks[i].name.clone(), ru.name.clone()));
-                    }
-                }
-                // The table comes from the worker where there is one (nothing is shown until it is ready).
-                if let Some(table) = session.report(blocks[i].kind) {
-                    let n = report_blocks::block_pages_of(prj, Some(&table), &blocks[i]).len();
-                    ui.weak(tr_fmt!("Generates {} pages", n));
-                } else if session.report_pending(blocks[i].kind) {
-                    ui.spinner();
-                }
-                ui.horizontal(|ui| {
-                    if icons::text_button(ui, Icon::Rotate, tr("Generate")).on_hover_text(tr("Replaces the pages of this block")).clicked() {
-                        action = Some(Action::Generate(i));
-                    }
-                    if icons::text_button(ui, Icon::Delete, tr("Delete")).on_hover_text(tr("The pages it generated stay")).clicked() {
-                        action = Some(Action::Delete(i));
-                    }
                 });
             });
-            ui.separator();
-            ui.label(RichText::new(tr("Output to another project")).strong());
-            ui.horizontal(|ui| {
-                ui.radio_value(&mut ru.output_block, false, tr("All report pages"));
-                ui.add_enabled_ui(ru.selected.is_some(), |ui| ui.radio_value(&mut ru.output_block, true, tr("Pages of the selected block")));
-                if ui
-                    .button(tr("Output to project…"))
-                    .on_hover_text(tr("Copies the report pages as fixed pages into another project file; pages output from this project before are replaced"))
-                    .clicked()
-                {
-                    action = Some(Action::Output);
-                }
+            egui::Panel::left("report_blocks_tree").resizable(true).default_size(240.0).min_size(140.0).frame(egui::Frame::NONE).show(ui, |ui| {
+                crate::ui_kit::card(ui, |ui| {
+                    egui::ScrollArea::vertical().id_salt("rbtree_scroll").auto_shrink([false, false]).show(ui, |ui| {
+                        let tree = report_blocks::block_tree(prj, &BlockLevel::default());
+                        level_rows(ui, prj, &tree, ru, &mut action);
+                        if blocks.is_empty() {
+                            ui.weak(tr("A report block generates the pages of a report, e.g. one terminal diagram per strip, and updates them."));
+                        }
+                    });
+                });
+            });
+            egui::CentralPanel::default().frame(egui::Frame::NONE).show(ui, |ui| {
+                egui::ScrollArea::vertical().id_salt("rbdetail_scroll").auto_shrink([false, false]).show(ui, |ui| {
+                    crate::ui_kit::card(ui, |ui| {
+                        let Some(i) = ru.selected else {
+                            ui.weak(tr("Select a report block."));
+                            return;
+                        };
+                        let schemes = forms::scheme_names(prj, blocks[i].kind);
+                        let name_id = ui.make_persistent_id("rbname");
+                        if ru.name.is_empty() || (ru.name_from != blocks[i].name && !ui.memory(|m| m.has_focus(name_id))) {
+                            ru.name = blocks[i].name.clone();
+                            ru.name_from = blocks[i].name.clone();
+                        }
+                        let mut rename = false;
+                        egui::Grid::new("rblock").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
+                            let b = &mut blocks[i];
+                            ui.label(tr("Name"));
+                            rename = ui.add(egui::TextEdit::singleline(&mut ru.name).id(name_id).desired_width(240.0)).lost_focus();
+                            ui.end_row();
+                            ui.label(tr("Report"));
+                            let kind = b.kind;
+                            egui::ComboBox::from_id_salt("rbkind").selected_text(title_of(kind)).width(240.0).show_ui(ui, |ui| {
+                                for (k, title) in reports {
+                                    ui.selectable_value(&mut b.kind, *k, title);
+                                }
+                            });
+                            if b.kind != kind {
+                                b.scheme.clear();
+                            }
+                            ui.end_row();
+                            ui.label(tr("Scheme"));
+                            let standard = tr("Standard form of the report");
+                            let current = if b.scheme.is_empty() { standard.to_string() } else { b.scheme.clone() };
+                            egui::ComboBox::from_id_salt("rbscheme").selected_text(current).width(240.0).show_ui(ui, |ui| {
+                                ui.selectable_value(&mut b.scheme, String::new(), standard);
+                                for s in &schemes {
+                                    ui.selectable_value(&mut b.scheme, s.clone(), s);
+                                }
+                            });
+                            ui.end_row();
+                            ui.label("");
+                            ui.checkbox(&mut b.per_group, tr("New pages for every group (strip, plug, cable, device …)"));
+                            ui.end_row();
+                            ui.label("");
+                            ui.checkbox(&mut b.auto, tr("Follows the project: pages added and removed with the rows"));
+                            ui.end_row();
+                            ui.label(tr("Groups"));
+                            ui.add_enabled(b.per_group, egui::TextEdit::singleline(&mut b.groups).hint_text(tr("all, or e.g. -X*, -W1")).desired_width(240.0));
+                            ui.end_row();
+                            ui.label(tr("Function"));
+                            ui.add(egui::TextEdit::singleline(&mut b.function).desired_width(120.0).prefix("="));
+                            ui.end_row();
+                            ui.label(tr("Location"));
+                            ui.add(egui::TextEdit::singleline(&mut b.location).desired_width(120.0).prefix("+"));
+                            ui.end_row();
+                            if !prj.sections.is_empty() {
+                                ui.label(tr("Section"));
+                                let first = tr("Section of its first page");
+                                let current = if sections::get(prj, b.section).is_some() { sections::title(prj, b.section) } else { first.to_string() };
+                                egui::ComboBox::from_id_salt("rbsection").selected_text(current).width(240.0).show_ui(ui, |ui| {
+                                    ui.selectable_value(&mut b.section, 0, first);
+                                    for (id, depth) in sections::tree(prj) {
+                                        ui.selectable_value(&mut b.section, id, format!("{}{}", "    ".repeat(depth), sections::title(prj, id)));
+                                    }
+                                });
+                                ui.end_row();
+                            }
+                        });
+                        if rename {
+                            if ru.name.trim() == blocks[i].name {
+                                // Only spaces typed: nothing to rename.
+                                ru.name = blocks[i].name.clone();
+                            } else {
+                                new_name = Some((i, blocks[i].name.clone(), ru.name.clone()));
+                            }
+                        }
+                        // The table comes from the worker where there is one (nothing is shown until it is ready).
+                        if let Some(table) = session.report(blocks[i].kind) {
+                            let n = report_blocks::block_pages_of(prj, Some(&table), &blocks[i]).len();
+                            ui.weak(tr_fmt!("Generates {} pages", n));
+                        } else if session.report_pending(blocks[i].kind) {
+                            ui.spinner();
+                        }
+                        ui.horizontal_wrapped(|ui| {
+                            if icons::text_button(ui, Icon::Rotate, tr("Generate")).on_hover_text(tr("Replaces the pages of this block")).clicked() {
+                                action = Some(Action::Generate(i));
+                            }
+                            if icons::text_button(ui, Icon::Delete, tr("Delete")).on_hover_text(tr("The pages it generated stay")).clicked() {
+                                action = Some(Action::Delete(i));
+                            }
+                        });
+                    });
+                });
             });
             (blocks, new_name)
         })

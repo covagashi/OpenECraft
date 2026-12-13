@@ -96,83 +96,104 @@ pub fn template_pane(session: &mut Session, ui: &mut egui::Ui) -> bool {
     let problems = templates::problems(&session.prj);
     let (name_hint, mut steps) = (session.prj.info.name.clone(), Vec::new());
     let mut prj = Draft { template: session.prj.template.clone(), conditions: session.prj.pages.iter().map(|p| p.condition.clone()).collect() };
-    ui.weak(tr("Parameters are asked for when a project is started from the template; formulas work out further values. Both fill {NAME} in the texts of the project. A page with a condition (REPORTS=yes) is left out when it does not hold."));
-    ui.separator();
-    egui::Grid::new("template_info").num_columns(2).spacing([10.0, 4.0]).show(ui, |ui| {
-        ui.label(tr("Name"));
-        ui.add_sized([260.0, 20.0], egui::TextEdit::singleline(&mut prj.template.name).hint_text(name_hint));
-        ui.end_row();
-        ui.label(tr("Description"));
-        ui.add_sized([420.0, 20.0], egui::TextEdit::singleline(&mut prj.template.description));
-        ui.end_row();
-    });
-    ui.separator();
-    ui.label(RichText::new(tr("Parameters")).strong());
-    egui::ScrollArea::horizontal().id_salt("template_parameters_scroll").show(ui, |ui| {
-        egui::Grid::new("template_parameters").striped(true).num_columns(7).spacing([10.0, 4.0]).show(ui, |ui| {
-            for h in [tr("Name"), tr("Label"), tr("Unit"), tr("Default"), tr("Choices (separated by commas)"), tr("Numeric"), ""] {
-                ui.label(RichText::new(h).strong());
-            }
-            ui.end_row();
-            for (i, p) in prj.template.parameters.iter_mut().enumerate() {
-                ui.add_sized([100.0, 20.0], egui::TextEdit::singleline(&mut p.name));
-                ui.add_sized([160.0, 20.0], egui::TextEdit::singleline(&mut p.label));
-                ui.add_sized([40.0, 20.0], egui::TextEdit::singleline(&mut p.unit));
-                ui.add_sized([90.0, 20.0], egui::TextEdit::singleline(&mut p.default));
-                let mut choices = p.choices.join(", ");
-                if ui.add_sized([140.0, 20.0], egui::TextEdit::singleline(&mut choices)).changed() {
-                    p.choices = choices.split(',').map(|c| c.trim().to_string()).filter(|c| !c.is_empty()).collect();
-                }
-                ui.checkbox(&mut p.number, "");
-                if icons::button(ui, Icon::Delete, tr("Remove")).clicked() {
-                    steps.push(Step::DeleteParameter(i, p.name.clone()));
-                }
+    let mut save = false;
+    egui::ScrollArea::vertical().id_salt("template_pane").auto_shrink([false, false]).show(ui, |ui| {
+        ui.weak(tr("Parameters are asked for when a project is started from the template; formulas work out further values. Both fill {NAME} in the texts of the project. A page with a condition (REPORTS=yes) is left out when it does not hold."));
+        ui.add_space(4.0);
+        crate::ui_kit::card(ui, |ui| {
+            egui::Grid::new("template_info").num_columns(2).spacing([10.0, 4.0]).show(ui, |ui| {
+                ui.label(tr("Name"));
+                ui.add(egui::TextEdit::singleline(&mut prj.template.name).hint_text(name_hint).desired_width(260.0));
                 ui.end_row();
+                ui.label(tr("Description"));
+                ui.add(egui::TextEdit::singleline(&mut prj.template.description).desired_width(f32::INFINITY));
+                ui.end_row();
+            });
+        });
+        ui.add_space(6.0);
+        crate::ui_kit::card(ui, |ui| {
+            crate::ui_kit::card_header_with(ui, tr("Parameters"), |ui| {
+                if icons::text_button(ui, Icon::Plus, tr("Parameter")).clicked() {
+                    steps.push(Step::AddParameter);
+                }
+            });
+            egui::ScrollArea::horizontal().id_salt("template_parameters_scroll").auto_shrink([false, true]).show(ui, |ui| {
+                egui::Grid::new("template_parameters").striped(true).num_columns(7).spacing([10.0, 4.0]).show(ui, |ui| {
+                    for h in [tr("Name"), tr("Label"), tr("Unit"), tr("Default"), tr("Choices (separated by commas)"), tr("Numeric"), ""] {
+                        ui.label(RichText::new(h).strong());
+                    }
+                    ui.end_row();
+                    for (i, p) in prj.template.parameters.iter_mut().enumerate() {
+                        ui.add_sized([100.0, 20.0], egui::TextEdit::singleline(&mut p.name));
+                        ui.add_sized([160.0, 20.0], egui::TextEdit::singleline(&mut p.label));
+                        ui.add_sized([40.0, 20.0], egui::TextEdit::singleline(&mut p.unit));
+                        ui.add_sized([90.0, 20.0], egui::TextEdit::singleline(&mut p.default));
+                        let mut choices = p.choices.join(", ");
+                        if ui.add_sized([140.0, 20.0], egui::TextEdit::singleline(&mut choices)).changed() {
+                            p.choices = choices.split(',').map(|c| c.trim().to_string()).filter(|c| !c.is_empty()).collect();
+                        }
+                        ui.checkbox(&mut p.number, "");
+                        if icons::button(ui, Icon::Delete, tr("Remove")).clicked() {
+                            steps.push(Step::DeleteParameter(i, p.name.clone()));
+                        }
+                        ui.end_row();
+                    }
+                });
+            });
+        });
+        ui.add_space(6.0);
+        crate::ui_kit::card(ui, |ui| {
+            crate::ui_kit::card_header_with(ui, tr("Formulas"), |ui| {
+                if icons::text_button(ui, Icon::Plus, tr("Formula")).on_hover_text(tr("sqrt, abs, round(x, digits), ceil, floor, min, max, if(condition, then, else), step(x, limit, value, …, otherwise); & joins texts")).clicked() {
+                    steps.push(Step::AddFormula);
+                }
+            });
+            egui::ScrollArea::horizontal().id_salt("template_formulas_scroll").auto_shrink([false, true]).show(ui, |ui| {
+                egui::Grid::new("template_formulas").striped(true).num_columns(6).spacing([10.0, 4.0]).show(ui, |ui| {
+                    for h in [tr("Name"), tr("Label"), tr("Unit"), tr("Formula"), tr("Value"), ""] {
+                        ui.label(RichText::new(h).strong());
+                    }
+                    ui.end_row();
+                    for (i, f) in prj.template.formulas.iter_mut().enumerate() {
+                        ui.add_sized([100.0, 20.0], egui::TextEdit::singleline(&mut f.name));
+                        ui.add_sized([160.0, 20.0], egui::TextEdit::singleline(&mut f.label));
+                        ui.add_sized([40.0, 20.0], egui::TextEdit::singleline(&mut f.unit));
+                        ui.add_sized([320.0, 20.0], egui::TextEdit::singleline(&mut f.formula).hint_text(tr("e.g. round(POWER_KW * 2, 1)")));
+                        ui.label(defaults.get(&f.name).cloned().unwrap_or_default());
+                        if icons::button(ui, Icon::Delete, tr("Remove")).clicked() {
+                            steps.push(Step::DeleteFormula(i, f.name.clone()));
+                        }
+                        ui.end_row();
+                    }
+                });
+            });
+        });
+        ui.add_space(6.0);
+        crate::ui_kit::card(ui, |ui| {
+            crate::ui_kit::card_header(ui, tr("Page conditions"));
+            egui::ScrollArea::horizontal().id_salt("template_pages_scroll").auto_shrink([false, true]).show(ui, |ui| {
+                egui::Grid::new("template_pages").striped(true).num_columns(3).spacing([10.0, 4.0]).show(ui, |ui| {
+                    for h in [tr("Page"), tr("Description"), tr("Condition")] {
+                        ui.label(RichText::new(h).strong());
+                    }
+                    ui.end_row();
+                    for (pg, condition) in session.prj.pages.iter().zip(&mut prj.conditions) {
+                        ui.label(&pg.name);
+                        ui.label(&pg.description);
+                        ui.add_sized([200.0, 20.0], egui::TextEdit::singleline(condition).hint_text(tr("always")));
+                        ui.end_row();
+                    }
+                });
+            });
+        });
+        ui.add_space(6.0);
+        crate::ui_kit::card(ui, |ui| {
+            for p in &problems {
+                ui.colored_label(crate::style::lock(), p);
             }
+            save = icons::text_button(ui, Icon::Template, tr("Save as project template…")).clicked();
         });
     });
-    if icons::text_button(ui, Icon::Plus, tr("Parameter")).clicked() {
-        steps.push(Step::AddParameter);
-    }
-    ui.separator();
-    ui.label(RichText::new(tr("Formulas")).strong());
-    egui::ScrollArea::horizontal().id_salt("template_formulas_scroll").show(ui, |ui| {
-        egui::Grid::new("template_formulas").striped(true).num_columns(6).spacing([10.0, 4.0]).show(ui, |ui| {
-            for h in [tr("Name"), tr("Label"), tr("Unit"), tr("Formula"), tr("Value"), ""] {
-                ui.label(RichText::new(h).strong());
-            }
-            ui.end_row();
-            for (i, f) in prj.template.formulas.iter_mut().enumerate() {
-                ui.add_sized([100.0, 20.0], egui::TextEdit::singleline(&mut f.name));
-                ui.add_sized([160.0, 20.0], egui::TextEdit::singleline(&mut f.label));
-                ui.add_sized([40.0, 20.0], egui::TextEdit::singleline(&mut f.unit));
-                ui.add_sized([320.0, 20.0], egui::TextEdit::singleline(&mut f.formula).hint_text(tr("e.g. round(POWER_KW * 2, 1)")));
-                ui.label(defaults.get(&f.name).cloned().unwrap_or_default());
-                if icons::button(ui, Icon::Delete, tr("Remove")).clicked() {
-                    steps.push(Step::DeleteFormula(i, f.name.clone()));
-                }
-                ui.end_row();
-            }
-        });
-    });
-    if icons::text_button(ui, Icon::Plus, tr("Formula")).on_hover_text(tr("sqrt, abs, round(x, digits), ceil, floor, min, max, if(condition, then, else), step(x, limit, value, …, otherwise); & joins texts")).clicked() {
-        steps.push(Step::AddFormula);
-    }
-    ui.separator();
-    ui.label(RichText::new(tr("Page conditions")).strong());
-    egui::Grid::new("template_pages").striped(true).num_columns(3).spacing([10.0, 4.0]).show(ui, |ui| {
-        for (pg, condition) in session.prj.pages.iter().zip(&mut prj.conditions) {
-            ui.label(&pg.name);
-            ui.label(&pg.description);
-            ui.add_sized([200.0, 20.0], egui::TextEdit::singleline(condition).hint_text(tr("always")));
-            ui.end_row();
-        }
-    });
-    ui.separator();
-    for p in &problems {
-        ui.colored_label(crate::style::lock(), p);
-    }
-    let save = icons::text_button(ui, Icon::Template, tr("Save as project template…")).clicked();
     let writes = session.prj.writes();
     let mut error = open_template(session, prj).err();
     let acted = !steps.is_empty() || session.prj.writes() != writes;

@@ -417,42 +417,47 @@ impl App {
     }
 
     pub(super) fn assistant_pane(&mut self, ui: &mut egui::Ui) {
-        self.assistant_header(ui);
-        ui.separator();
+        openecraft_panes::ui_kit::toolbar(ui, |ui| self.assistant_header(ui));
         if self.assistant.settings.providers.is_empty() {
-            ui.label(tr("Connect the AI service of your choice: Anthropic (Claude), OpenAI, Google Gemini, Mistral, OpenRouter, a model on this computer (Ollama, LM Studio) or any service with the OpenAI interface."));
-            if openecraft_ui::io::has_file_system() {
-                ui.label(tr("With a Claude, ChatGPT or Gemini subscription, use its agent program on this computer instead: Claude Code, Codex or Gemini CLI."));
-            }
-            if icons::text_button(ui, Icon::Settings, tr("Connect an AI service…")).clicked() {
-                self.settings.open_at(super::settings_ui::Node::Assistant);
-            }
+            openecraft_panes::ui_kit::card(ui, |ui| {
+                ui.label(tr("Connect the AI service of your choice: Anthropic (Claude), OpenAI, Google Gemini, Mistral, OpenRouter, a model on this computer (Ollama, LM Studio) or any service with the OpenAI interface."));
+                if openecraft_ui::io::has_file_system() {
+                    ui.label(tr("With a Claude, ChatGPT or Gemini subscription, use its agent program on this computer instead: Claude Code, Codex or Gemini CLI."));
+                }
+                if icons::text_button(ui, Icon::Settings, tr("Connect an AI service…")).clicked() {
+                    self.settings.open_at(super::settings_ui::Node::Assistant);
+                }
+            });
             return;
         }
         if !self.assistant.settings.consent {
-            ui.label(tr("The assistant sends your requests, what goes along with them (page, selection, messages of the check) and the results of its tools to the AI service you chose. Its terms decide what happens with them."));
-            if ui.button(tr("Understood")).clicked() {
-                self.assistant.settings.consent = true;
-            }
+            openecraft_panes::ui_kit::card(ui, |ui| {
+                ui.label(tr("The assistant sends your requests, what goes along with them (page, selection, messages of the check) and the results of its tools to the AI service you chose. Its terms decide what happens with them."));
+                if ui.button(tr("Understood")).clicked() {
+                    self.assistant.settings.consent = true;
+                }
+            });
             return;
         }
-        let input_height = 170.0;
-        let list_height = (ui.available_height() - input_height).max(80.0);
         let mut restore = None;
         let mut decision = None;
         let mut external = None;
         let mut asked = None;
-        egui::ScrollArea::vertical().id_salt("assistant_chat").max_height(list_height).auto_shrink([false, false]).stick_to_bottom(true).show(ui, |ui| {
-            restore = self.chat_messages(ui);
-            decision = self.approval_card(ui);
-            asked = self.program_card(ui);
-            external = self.external_card(ui);
-            if let Some(n) = &self.assistant.agent.notice {
-                ui.label(RichText::new(n).color(crate::style::error()));
-            }
+        egui::Panel::bottom("assistant_input_panel").frame(egui::Frame::NONE).show(ui, |ui| {
+            ui.add_space(4.0);
+            openecraft_panes::ui_kit::card(ui, |ui| self.assistant_input(ui));
         });
-        ui.separator();
-        self.assistant_input(ui);
+        egui::CentralPanel::default().frame(egui::Frame::NONE).show(ui, |ui| {
+            egui::ScrollArea::vertical().id_salt("assistant_chat").auto_shrink([false, false]).stick_to_bottom(true).show(ui, |ui| {
+                restore = self.chat_messages(ui);
+                decision = self.approval_card(ui);
+                asked = self.program_card(ui);
+                external = self.external_card(ui);
+                if let Some(n) = &self.assistant.agent.notice {
+                    ui.label(RichText::new(n).color(crate::style::error()));
+                }
+            });
+        });
         // What was chosen runs once the pane is drawn.
         if let Some(at) = restore {
             self.restore_checkpoint(at);
@@ -555,8 +560,7 @@ impl App {
             match m.role {
                 Role::User if m.is_request() => {
                     ui.add_space(6.0);
-                    egui::Frame::group(ui.style()).fill(ui.visuals().faint_bg_color).show(ui, |ui| {
-                        ui.set_width(ui.available_width());
+                    openecraft_panes::ui_kit::card(ui, |ui| {
                         ui.label(RichText::new(m.text()).strong());
                         if let Some(Block::Context { text }) = m.blocks.iter().find(|b| matches!(b, Block::Context { .. })) {
                             egui::CollapsingHeader::new(RichText::new(tr("Context")).weak()).id_salt(("assistant_context", i)).show(ui, |ui| {
