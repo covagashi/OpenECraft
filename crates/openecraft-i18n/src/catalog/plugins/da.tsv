@@ -266,6 +266,7 @@ Deletes a page template of the project	Sletter en sideskabelon i projektet
 Deletes a plot frame of the project that no page uses	Sletter en plotramme i projektet, som ingen side bruger
 Deletes a potential definition	Sletter en potentialedefinition
 Deletes a region; the devices in it take the structure of the place around	Sletter et område; enhederne i det får omgivelsernes struktur
+Deletes a report definition of the project	Sletter en rapportdefinition i projektet
 Deletes a simulation scenario	Sletter et simuleringsscenarie
 Deletes a title block of the project; the pages, page templates, plot frames and page types that chose it get the default	Sletter et tegningshoved i projektet; sider, sideskabeloner, plotrammer og sidetyper, der valgte det, får standarden
 Deletes a wire colour code of the project that no wire or potential uses	Sletter en ledningsfarvekode for projektet, som ingen ledning eller potentiale bruger
@@ -630,6 +631,7 @@ Lists the reference drawings (DXF / DWG of other trades) of the pages and the le
 Lists the regions of a page (or of all pages) with their outline, what they give and the devices that take it	Viser områderne på en side (eller på alle sider) med deres omrids, hvad de giver, og de enheder, der får det
 Lists the report blocks as a tree by structure level (function, then location) with their pages; fixed pages output from another project are marked frozen	Viser rapportblokkene som et træ efter strukturniveau (funktion, derefter placering) med deres sider; faste sider fra et andet projekt er markeret som frosne
 Lists the report blocks with their report, scheme, groups and generated pages	Viser rapportblokkene med deres rapport, skema, grupper og genererede sider
+Lists the report definitions stored in the project	Viser de rapportdefinitioner, der er gemt i projektet
 Lists the report schemes (named report forms) with their settings	Viser rapportskemaerne (navngivne rapportformularer) med deres indstillinger
 Lists the reports (built-in and of plugins): name for report and title	Viser rapporterne (indbyggede og fra plugins): navn til report og titel
 Lists the routed wires of the panel layout as a wiring checklist with end treatment, state and progress	Viser de førte ledninger i tavlelayoutet som en tjekliste til ledningsføring med endebehandling, tilstand og fremdrift
@@ -743,6 +745,7 @@ Name of the page	Sidens navn
 Name of the placeholder, e.g. POWER_KW for {POWER_KW}: letters, digits and _	Pladsholderens navn, f.eks. POWER_KW for {POWER_KW}: bogstaver, cifre og _
 Name of the prompt	Promptens navn
 Name of the region	Områdets navn
+Name of the report definition	Rapportdefinitionens navn
 Name of the report scheme (empty: the standard form of the report)	Navnet på rapportskemaet (tomt: rapportens standardformular)
 Name of the safety function to remove	Navn på den sikkerhedsfunktion, der skal fjernes
 Name of the scenario	Scenariets navn
@@ -796,6 +799,7 @@ No potential definition {}	Ingen potentialedefinition {}
 No project function definition {}	Ingen funktionsdefinition {} i projektet
 No reference drawing {}	Ingen referencetegning {}
 No region with id {}	Intet område med id {}
+No report definition named {}	Ingen rapportdefinition med navnet {}
 No routed item {}	Intet ført element {}
 No routing path or reservation {}	Ingen føringsvej eller reservation {}
 No rule for {} and {}	Ingen regel for {} og {}
@@ -1261,6 +1265,7 @@ Steps separated by ; or line breaks: press <tag>, release <tag>, set <tag> on|of
 Stock bar	Lagerstang
 Stock length of rails, ducts and busbars	Lagerlængde for skinner, kanaler og samleskinner
 Stock length of the bars	Skinnernes lagerlængde
+Stores a report definition in the project, a report of its name beside the built-in ones; a definition of the same name is replaced	Gemmer en rapportdefinition i projektet, en rapport med dens navn ved siden af de indbyggede; en definition med samme navn erstattes
 Stores the calibrated factors	Gemmer de kalibrerede faktorer
 Strip along the walls that is no part of the working plane, in mm (default 500)	Strimmel langs væggene, der ikke er en del af arbejdsplanet, i mm (standard 500)
 Structure identifiers, aspects, work areas and letter codes	Strukturbetegnelser, aspekter, arbejdsområder og bogstavkoder
@@ -1332,6 +1337,7 @@ The copies would leave the page	Kopierne ville komme uden for siden
 The counters this computer kept for the project, by client number	Tællerne, som denne computer gemte for projektet, efter klientnummer
 The counting step must be at least 1	Tællesteget skal være mindst 1
 The cycle time has to be between 1 and 10000 ms	Cyklustiden skal være mellem 1 og 10000 ms
+The definition as JSON with its name (snake_case) and title: root (page, device, function, cable or part), filter, sorts (format, descending) and columns (header, format, width, optional, aggregate), groups, total	Definitionen som JSON med dens navn (snake_case) og titel: root (page, device, function, cable eller part), filter, sorts (format, descending) og columns (header, format, width, optional, aggregate), groups, total
 The definition as JSON: root (page, device, function, cable or part), filter, sorts (format, descending) and columns (header, format, width, optional, aggregate), groups, total	Definitionen som JSON: root (page, device, function, cable eller part), filter, sorts (format, descending) og columns (header, format, width, optional, aggregate), groups, total
 The devices do not fit onto rail {}	Enhederne passer ikke på skinnen {}
 The drawing as DXF text	Tegningen som DXF-tekst
@@ -1350,6 +1356,7 @@ The linked file, relative to the project folder or absolute	Den tilknyttede fil,
 The luminaires on the ceiling of the room stay and shine with the field; without: the field takes their place	Armaturerne på rummets loft bliver og lyser sammen med feltet; uden: feltet træder i deres sted
 The message text, kept for the list of accepted messages	Meddelelsesteksten, der gemmes til listen over accepterede meddelelser
 The name must not be empty	Navnet må ikke være tomt
+The name of a report definition must be snake_case: {}	Navnet på en rapportdefinition skal være snake_case: {}
 The name of that file	Navnet på denne fil
 The number of copies must be between 1 and 100	Antallet af kopier skal ligge mellem 1 og 100
 The number of cores must be from 1 to 60	Antallet af ledere skal være fra 1 til 60
@@ -1630,6 +1637,7 @@ z of the foot of the rod in the floor plan of the building, mm	z for stangens fo
 {} is not a message code as shown by check (e.g. wires.3f9a1c)	{} er ikke en meddelelseskode, som check viser den (f.eks. wires.3f9a1c)
 {} is not a message fingerprint as shown by check (code:hash:item)	{} er ikke et meddelelsesfingeraftryk, som check viser det (code:hash:item)
 {} is not in that section	{} er ikke i det afsnit
+{} is the name of a built-in report	{} er navnet på en indbygget rapport
 {} is the source language	{} er kildesproget
 {} must be 0 or one of {}	{} skal være 0 eller en af {}
 {} must be at least {}	{} skal være mindst {}

@@ -266,6 +266,7 @@ Deletes a page template of the project	Tar bort en sidmall i projektet
 Deletes a plot frame of the project that no page uses	Tar bort en ritningsram i projektet som ingen sida använder
 Deletes a potential definition	Tar bort en potentialdefinition
 Deletes a region; the devices in it take the structure of the place around	Tar bort ett område; apparaterna i det får omgivningens struktur
+Deletes a report definition of the project	Tar bort en rapportdefinition i projektet
 Deletes a simulation scenario	Tar bort ett simuleringsscenario
 Deletes a title block of the project; the pages, page templates, plot frames and page types that chose it get the default	Tar bort en namnruta i projektet; sidor, sidmallar, ritningsramar och sidtyper som valde den får standarden
 Deletes a wire colour code of the project that no wire or potential uses	Tar bort en ledarfärgskod för projektet som ingen ledare eller potential använder
@@ -630,6 +631,7 @@ Lists the reference drawings (DXF / DWG of other trades) of the pages and the le
 Lists the regions of a page (or of all pages) with their outline, what they give and the devices that take it	Listar områdena på en sida (eller på alla sidor) med deras kontur, vad de ger och apparaterna som får det
 Lists the report blocks as a tree by structure level (function, then location) with their pages; fixed pages output from another project are marked frozen	Listar rapportblocken som ett träd efter strukturnivå (funktion, sedan plats) med deras sidor; fasta sidor från ett annat projekt är markerade som frysta
 Lists the report blocks with their report, scheme, groups and generated pages	Listar rapportblocken med deras rapport, schema, grupper och genererade sidor
+Lists the report definitions stored in the project	Listar rapportdefinitionerna som är lagrade i projektet
 Lists the report schemes (named report forms) with their settings	Listar rapportschemana (namngivna rapportformulär) med deras inställningar
 Lists the reports (built-in and of plugins): name for report and title	Listar rapporterna (inbyggda och från plugins): namn för report och titel
 Lists the routed wires of the panel layout as a wiring checklist with end treatment, state and progress	Listar skåplayoutens dragna ledningar som en inkopplingschecklista med ändbehandling, status och förlopp
@@ -743,6 +745,7 @@ Name of the page	Sidans namn
 Name of the placeholder, e.g. POWER_KW for {POWER_KW}: letters, digits and _	Platshållarens namn, t.ex. POWER_KW för {POWER_KW}: bokstäver, siffror och _
 Name of the prompt	Promptens namn
 Name of the region	Områdets namn
+Name of the report definition	Rapportdefinitionens namn
 Name of the report scheme (empty: the standard form of the report)	Rapportschemats namn (tomt: rapportens standardformulär)
 Name of the safety function to remove	Namn på säkerhetsfunktionen som ska tas bort
 Name of the scenario	Scenariots namn
@@ -796,6 +799,7 @@ No potential definition {}	Ingen potentialdefinition {}
 No project function definition {}	Ingen funktionsdefinition {} i projektet
 No reference drawing {}	Ingen referensritning {}
 No region with id {}	Inget område med id {}
+No report definition named {}	Ingen rapportdefinition med namnet {}
 No routed item {}	Inget draget objekt {}
 No routing path or reservation {}	Ingen dragningsväg eller reservation {}
 No rule for {} and {}	Ingen regel för {} och {}
@@ -1261,6 +1265,7 @@ Steps separated by ; or line breaks: press <tag>, release <tag>, set <tag> on|of
 Stock bar	Lagerstång
 Stock length of rails, ducts and busbars	Lagerlängd för skenor, kanaler och samlingsskenor
 Stock length of the bars	Skenornas lagerlängd
+Stores a report definition in the project, a report of its name beside the built-in ones; a definition of the same name is replaced	Lagrar en rapportdefinition i projektet, en rapport med dess namn bredvid de inbyggda; en definition med samma namn ersätts
 Stores the calibrated factors	Sparar de kalibrerade faktorerna
 Strip along the walls that is no part of the working plane, in mm (default 500)	Remsa längs väggarna som inte ingår i arbetsplanet, i mm (standard 500)
 Structure identifiers, aspects, work areas and letter codes	Strukturbeteckningar, aspekter, arbetsområden och bokstavskoder
@@ -1332,6 +1337,7 @@ The copies would leave the page	Kopiorna skulle hamna utanför sidan
 The counters this computer kept for the project, by client number	Räknarna som den här datorn sparade för projektet, per klientnummer
 The counting step must be at least 1	Räknesteget måste vara minst 1
 The cycle time has to be between 1 and 10000 ms	Cykeltiden måste ligga mellan 1 och 10000 ms
+The definition as JSON with its name (snake_case) and title: root (page, device, function, cable or part), filter, sorts (format, descending) and columns (header, format, width, optional, aggregate), groups, total	Definitionen som JSON med dess namn (snake_case) och titel: root (page, device, function, cable eller part), filter, sorts (format, descending) och columns (header, format, width, optional, aggregate), groups, total
 The definition as JSON: root (page, device, function, cable or part), filter, sorts (format, descending) and columns (header, format, width, optional, aggregate), groups, total	Definitionen som JSON: root (page, device, function, cable eller part), filter, sorts (format, descending) och columns (header, format, width, optional, aggregate), groups, total
 The devices do not fit onto rail {}	Apparaterna får inte plats på skena {}
 The drawing as DXF text	Ritningen som DXF-text
@@ -1350,6 +1356,7 @@ The linked file, relative to the project folder or absolute	Den länkade filen, 
 The luminaires on the ceiling of the room stay and shine with the field; without: the field takes their place	Armaturerna i rummets tak finns kvar och lyser med fältet; utan: fältet tar deras plats
 The message text, kept for the list of accepted messages	Meddelandetexten, som sparas för listan över godkända meddelanden
 The name must not be empty	Namnet får inte vara tomt
+The name of a report definition must be snake_case: {}	Namnet på en rapportdefinition måste vara snake_case: {}
 The name of that file	Namnet på den filen
 The number of copies must be between 1 and 100	Antalet kopior måste ligga mellan 1 och 100
 The number of cores must be from 1 to 60	Antalet ledare måste vara från 1 till 60
@@ -1630,6 +1637,7 @@ z of the foot of the rod in the floor plan of the building, mm	z för stavens fo
 {} is not a message code as shown by check (e.g. wires.3f9a1c)	{} är ingen meddelandekod som check visar (t.ex. wires.3f9a1c)
 {} is not a message fingerprint as shown by check (code:hash:item)	{} är inget meddelandefingeravtryck som check visar (code:hash:item)
 {} is not in that section	{} ligger inte i det avsnittet
+{} is the name of a built-in report	{} är namnet på en inbyggd rapport
 {} is the source language	{} är källspråket
 {} must be 0 or one of {}	{} måste vara 0 eller en av {}
 {} must be at least {}	{} måste vara minst {}

@@ -8,7 +8,40 @@ use openecraft_core::model::{natural_cmp, Project};
 use openecraft_core::properties::Object;
 use openecraft_core::table::Table;
 use std::cmp::Ordering;
+use openecraft_core::analysis::Analysis;
+use openecraft_core::ext::Report;
+use openecraft_core::params::Text;
+use openecraft_i18n::tr_fmt;
 use std::collections::HashMap;
+use std::sync::Arc;
+
+/// The report definitions of a project as reports named by them, for
+/// [`openecraft_core::ext::Registry::report_source`]. A report looks its definition up by
+/// name in the project it runs on, so a later version of the project runs the later
+/// definition.
+pub fn reports(prj: &Project) -> Vec<Report> {
+    prj.forms
+        .report_defs
+        .iter()
+        .filter(|d| !d.name.is_empty())
+        .map(|d| {
+            let name = d.name.clone();
+            let title = if d.title.is_empty() { d.name.clone() } else { d.title.clone() };
+            Report {
+                name: d.name.clone(),
+                title: Text::Owned(title),
+                keywords: Vec::new(),
+                run: Arc::new(move |prj: &Project, _: &Analysis| match prj.forms.report_defs.iter().find(|d| d.name == name) {
+                    Some(d) => run(prj, d),
+                    None => Err(tr_fmt!("Unknown report: {}", name)),
+                }),
+                reads: None,
+                areas: Vec::new(),
+                stamp: None,
+            }
+        })
+        .collect()
+}
 
 /// The page index and item a row jumps to.
 type Target = Option<(usize, u64)>;

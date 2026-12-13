@@ -266,6 +266,7 @@ Deletes a page template of the project	Usuwa szablon strony projektu
 Deletes a plot frame of the project that no page uses	Usuwa ramkę rysunku projektu, której nie używa żadna strona
 Deletes a potential definition	Usuwa definicję potencjału
 Deletes a region; the devices in it take the structure of the place around	Usuwa obszar; urządzenia w nim przejmują strukturę otoczenia
+Deletes a report definition of the project	Usuwa definicję raportu projektu
 Deletes a simulation scenario	Usuwa scenariusz symulacji
 Deletes a title block of the project; the pages, page templates, plot frames and page types that chose it get the default	Usuwa tabliczkę rysunkową projektu; strony, szablony stron, ramki rysunku i typy stron, które ją wybrały, otrzymują domyślną
 Deletes a wire colour code of the project that no wire or potential uses	Usuwa kod koloru przewodu projektu, którego nie używa żaden przewód ani potencjał
@@ -631,6 +632,7 @@ Lists the reference drawings (DXF / DWG of other trades) of the pages and the le
 Lists the regions of a page (or of all pages) with their outline, what they give and the devices that take it	Wyświetla obszary strony (lub wszystkich stron) z ich obrysem, tym, co nadają, i urządzeniami, które to przejmują
 Lists the report blocks as a tree by structure level (function, then location) with their pages; fixed pages output from another project are marked frozen	Wyświetla bloki raportów jako drzewo według poziomu struktury (funkcja, potem lokalizacja) z ich stronami; stałe strony z innego projektu są oznaczone jako zamrożone
 Lists the report blocks with their report, scheme, groups and generated pages	Wyświetla listę bloków raportów z ich raportem, wzorcem, grupami i wygenerowanymi stronami
+Lists the report definitions stored in the project	Wyświetla definicje raportów zapisane w projekcie
 Lists the report schemes (named report forms) with their settings	Wyświetla listę wzorców raportów (nazwanych formularzy raportów) z ich ustawieniami
 Lists the reports (built-in and of plugins): name for report and title	Wyświetla listę raportów (wbudowanych i z wtyczek): nazwa dla report i tytuł
 Lists the routed wires of the panel layout as a wiring checklist with end treatment, state and progress	Wyświetla poprowadzone przewody zabudowy szafy jako listę kontrolną okablowania z obróbką końców, stanem i postępem
@@ -744,6 +746,7 @@ Name of the page	Nazwa strony
 Name of the placeholder, e.g. POWER_KW for {POWER_KW}: letters, digits and _	Nazwa symbolu zastępczego, np. POWER_KW dla {POWER_KW}: litery, cyfry i _
 Name of the prompt	Nazwa promptu
 Name of the region	Nazwa obszaru
+Name of the report definition	Nazwa definicji raportu
 Name of the report scheme (empty: the standard form of the report)	Nazwa wzorca raportu (puste: formularz standardowy raportu)
 Name of the safety function to remove	Nazwa funkcji bezpieczeństwa do usunięcia
 Name of the scenario	Nazwa scenariusza
@@ -797,6 +800,7 @@ No potential definition {}	Brak definicji potencjału {}
 No project function definition {}	Brak definicji funkcji projektu {}
 No reference drawing {}	Brak rysunku referencyjnego {}
 No region with id {}	Brak obszaru o id {}
+No report definition named {}	Brak definicji raportu o nazwie {}
 No routed item {}	Brak poprowadzonego elementu {}
 No routing path or reservation {}	Brak ścieżki prowadzenia lub rezerwacji {}
 No rule for {} and {}	Brak reguły dla {} i {}
@@ -1262,6 +1266,7 @@ Steps separated by ; or line breaks: press <tag>, release <tag>, set <tag> on|of
 Stock bar	Pręt handlowy
 Stock length of rails, ducts and busbars	Długość handlowa szyn, kanałów i szyn zbiorczych
 Stock length of the bars	Długość handlowa szyn
+Stores a report definition in the project, a report of its name beside the built-in ones; a definition of the same name is replaced	Zapisuje definicję raportu w projekcie, raport o jej nazwie obok wbudowanych; definicja o tej samej nazwie zostaje zastąpiona
 Stores the calibrated factors	Zapisuje skalibrowane współczynniki
 Strip along the walls that is no part of the working plane, in mm (default 500)	Pas wzdłuż ścian, który nie należy do płaszczyzny roboczej, w mm (domyślnie 500)
 Structure identifiers, aspects, work areas and letter codes	Identyfikatory struktury, aspekty, obszary robocze i kody literowe
@@ -1333,6 +1338,7 @@ The copies would leave the page	Kopie wyszłyby poza stronę
 The counters this computer kept for the project, by client number	Liczniki, które ten komputer zachował dla projektu, według numeru klienta
 The counting step must be at least 1	Krok numeracji musi wynosić co najmniej 1
 The cycle time has to be between 1 and 10000 ms	Czas cyklu musi mieścić się w zakresie od 1 do 10000 ms
+The definition as JSON with its name (snake_case) and title: root (page, device, function, cable or part), filter, sorts (format, descending) and columns (header, format, width, optional, aggregate), groups, total	Definicja jako JSON z nazwą (snake_case) i tytułem: root (page, device, function, cable lub part), filter, sorts (format, descending) i columns (header, format, width, optional, aggregate), groups, total
 The definition as JSON: root (page, device, function, cable or part), filter, sorts (format, descending) and columns (header, format, width, optional, aggregate), groups, total	Definicja jako JSON: root (page, device, function, cable lub part), filter, sorts (format, descending) i columns (header, format, width, optional, aggregate), groups, total
 The devices do not fit onto rail {}	Urządzenia nie mieszczą się na szynie {}
 The drawing as DXF text	Rysunek jako tekst DXF
@@ -1351,6 +1357,7 @@ The linked file, relative to the project folder or absolute	Powiązany plik, wzg
 The luminaires on the ceiling of the room stay and shine with the field; without: the field takes their place	Oprawy na suficie pomieszczenia pozostają i świecą razem z polem; bez: pole zajmuje ich miejsce
 The message text, kept for the list of accepted messages	Tekst komunikatu, zachowywany na liście zaakceptowanych komunikatów
 The name must not be empty	Nazwa nie może być pusta
+The name of a report definition must be snake_case: {}	Nazwa definicji raportu musi mieć postać snake_case: {}
 The name of that file	Nazwa tego pliku
 The number of copies must be between 1 and 100	Liczba kopii musi wynosić od 1 do 100
 The number of cores must be from 1 to 60	Liczba żył musi wynosić od 1 do 60
@@ -1633,6 +1640,7 @@ z of the foot of the rod in the floor plan of the building, mm	z podstawy iglicy
 {} is not a message code as shown by check (e.g. wires.3f9a1c)	{} nie jest kodem komunikatu wyświetlanym przez check (np. wires.3f9a1c)
 {} is not a message fingerprint as shown by check (code:hash:item)	{} nie jest odciskiem komunikatu wyświetlanym przez check (code:hash:item)
 {} is not in that section	{} nie należy do tej sekcji
+{} is the name of a built-in report	{} to nazwa wbudowanego raportu
 {} is the source language	{} jest językiem źródłowym
 {} must be 0 or one of {}	{} musi wynosić 0 lub jedną z wartości {}
 {} must be at least {}	{} musi wynosić co najmniej {}

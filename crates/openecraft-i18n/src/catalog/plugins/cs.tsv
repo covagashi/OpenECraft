@@ -266,6 +266,7 @@ Deletes a page template of the project	Odstraní šablonu stránky projektu
 Deletes a plot frame of the project that no page uses	Odstraní rámeček výkresu projektu, který nepoužívá žádná stránka
 Deletes a potential definition	Odstraní definici potenciálu
 Deletes a region; the devices in it take the structure of the place around	Smaže oblast; přístroje v ní převezmou strukturu okolí
+Deletes a report definition of the project	Odstraní definici výkazu projektu
 Deletes a simulation scenario	Odstraní scénář simulace
 Deletes a title block of the project; the pages, page templates, plot frames and page types that chose it get the default	Odstraní rohové razítko projektu; stránky, šablony stránek, rámečky výkresů a typy stránek, které ho zvolily, dostanou výchozí
 Deletes a wire colour code of the project that no wire or potential uses	Odstraní kód barvy vodiče projektu, který nepoužívá žádný vodič ani potenciál
@@ -630,6 +631,7 @@ Lists the reference drawings (DXF / DWG of other trades) of the pages and the le
 Lists the regions of a page (or of all pages) with their outline, what they give and the devices that take it	Vypíše oblasti stránky (nebo všech stránek) s jejich obrysem, tím, co dávají, a přístroji, které to přebírají
 Lists the report blocks as a tree by structure level (function, then location) with their pages; fixed pages output from another project are marked frozen	Vypíše bloky výkazů jako strom podle úrovně struktury (funkce, potom umístění) s jejich stránkami; pevné stránky z jiného projektu jsou označeny jako zmrazené
 Lists the report blocks with their report, scheme, groups and generated pages	Vypíše bloky výkazů s jejich výkazem, schématem, skupinami a vytvořenými stránkami
+Lists the report definitions stored in the project	Vypíše definice výkazů uložené v projektu
 Lists the report schemes (named report forms) with their settings	Vypíše schémata výkazů (pojmenované formuláře výkazů) s jejich nastavením
 Lists the reports (built-in and of plugins): name for report and title	Vypíše výkazy (vestavěné a z pluginů): název pro report a titulek
 Lists the routed wires of the panel layout as a wiring checklist with end treatment, state and progress	Vypíše vedené vodiče rozvržení rozváděče jako kontrolní seznam zapojení s úpravou konců, stavem a postupem
@@ -743,6 +745,7 @@ Name of the page	Název stránky
 Name of the placeholder, e.g. POWER_KW for {POWER_KW}: letters, digits and _	Název zástupného symbolu, např. POWER_KW pro {POWER_KW}: písmena, číslice a _
 Name of the prompt	Název promptu
 Name of the region	Název oblasti
+Name of the report definition	Název definice výkazu
 Name of the report scheme (empty: the standard form of the report)	Název schématu výkazu (prázdné: standardní formulář výkazu)
 Name of the safety function to remove	Název bezpečnostní funkce k odebrání
 Name of the scenario	Název scénáře
@@ -796,6 +799,7 @@ No potential definition {}	Žádná definice potenciálu {}
 No project function definition {}	Žádná projektová definice funkce {}
 No reference drawing {}	Žádný referenční výkres {}
 No region with id {}	Žádná oblast s id {}
+No report definition named {}	Žádná definice výkazu s názvem {}
 No routed item {}	Žádný vedený prvek {}
 No routing path or reservation {}	Žádná trasa vedení ani rezervace {}
 No rule for {} and {}	Žádné pravidlo pro {} a {}
@@ -1261,6 +1265,7 @@ Steps separated by ; or line breaks: press <tag>, release <tag>, set <tag> on|of
 Stock bar	Skladová tyč
 Stock length of rails, ducts and busbars	Skladová délka lišt, kanálů a přípojnic
 Stock length of the bars	Skladová délka přípojnic
+Stores a report definition in the project, a report of its name beside the built-in ones; a definition of the same name is replaced	Uloží definici výkazu do projektu, výkaz tohoto jména vedle vestavěných; definice stejného jména se nahradí
 Stores the calibrated factors	Uloží zkalibrované součinitele
 Strip along the walls that is no part of the working plane, in mm (default 500)	Pás podél stěn, který není součástí pracovní roviny, v mm (výchozí 500)
 Structure identifiers, aspects, work areas and letter codes	Identifikátory struktury, aspekty, pracovní oblasti a písmenné kódy
@@ -1332,6 +1337,7 @@ The copies would leave the page	Kopie by opustily stránku
 The counters this computer kept for the project, by client number	Čítače, které si tento počítač pro projekt uchoval, podle čísla klienta
 The counting step must be at least 1	Krok číslování musí být alespoň 1
 The cycle time has to be between 1 and 10000 ms	Doba cyklu musí být mezi 1 a 10000 ms
+The definition as JSON with its name (snake_case) and title: root (page, device, function, cable or part), filter, sorts (format, descending) and columns (header, format, width, optional, aggregate), groups, total	Definice jako JSON s názvem (snake_case) a titulkem: root (page, device, function, cable nebo part), filter, sorts (format, descending) a columns (header, format, width, optional, aggregate), groups, total
 The definition as JSON: root (page, device, function, cable or part), filter, sorts (format, descending) and columns (header, format, width, optional, aggregate), groups, total	Definice jako JSON: root (page, device, function, cable nebo part), filter, sorts (format, descending) a columns (header, format, width, optional, aggregate), groups, total
 The devices do not fit onto rail {}	Přístroje se nevejdou na lištu {}
 The drawing as DXF text	Výkres jako text DXF
@@ -1350,6 +1356,7 @@ The linked file, relative to the project folder or absolute	Propojený soubor, r
 The luminaires on the ceiling of the room stay and shine with the field; without: the field takes their place	Svítidla na stropě místnosti zůstávají a svítí spolu s polem; bez zadání: pole zaujme jejich místo
 The message text, kept for the list of accepted messages	Text hlášení, uchovaný pro seznam přijatých hlášení
 The name must not be empty	Název nesmí být prázdný
+The name of a report definition must be snake_case: {}	Název definice výkazu musí být snake_case: {}
 The name of that file	Název tohoto souboru
 The number of copies must be between 1 and 100	Počet kopií musí být mezi 1 a 100
 The number of cores must be from 1 to 60	Počet žil musí být od 1 do 60
@@ -1630,6 +1637,7 @@ z of the foot of the rod in the floor plan of the building, mm	z paty tyče v p�
 {} is not a message code as shown by check (e.g. wires.3f9a1c)	{} není kód hlášení, jak jej zobrazuje check (např. wires.3f9a1c)
 {} is not a message fingerprint as shown by check (code:hash:item)	{} není otisk hlášení, jak jej zobrazuje check (code:hash:item)
 {} is not in that section	{} není v tomto oddílu
+{} is the name of a built-in report	{} je název vestavěného výkazu
 {} is the source language	{} je zdrojový jazyk
 {} must be 0 or one of {}	{} musí být 0 nebo jedna z hodnot {}
 {} must be at least {}	{} musí být alespoň {}

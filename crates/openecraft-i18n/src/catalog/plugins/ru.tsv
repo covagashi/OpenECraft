@@ -266,6 +266,7 @@ Deletes a page template of the project	Удаляет шаблон листа п
 Deletes a plot frame of the project that no page uses	Удаляет рамку листа проекта, которая не используется ни одним листом
 Deletes a potential definition	Удаляет определение потенциала
 Deletes a region; the devices in it take the structure of the place around	Удаляет область; устройства в ней получают структуру окружения
+Deletes a report definition of the project	Удаляет определение отчёта проекта
 Deletes a simulation scenario	Удаляет сценарий симуляции
 Deletes a title block of the project; the pages, page templates, plot frames and page types that chose it get the default	Удаляет основную надпись проекта; листы, шаблоны листов, рамки листов и типы листов, выбравшие её, получают надпись по умолчанию
 Deletes a wire colour code of the project that no wire or potential uses	Удаляет код цвета провода проекта, который не используется ни одним проводом или потенциалом
@@ -630,6 +631,7 @@ Lists the reference drawings (DXF / DWG of other trades) of the pages and the le
 Lists the regions of a page (or of all pages) with their outline, what they give and the devices that take it	Перечисляет области листа (или всех листов) с их контуром, тем, что они задают, и устройствами, которые это получают
 Lists the report blocks as a tree by structure level (function, then location) with their pages; fixed pages output from another project are marked frozen	Выводит блоки отчётов деревом по уровням структуры (функция, затем местоположение) с их страницами; фиксированные страницы из другого проекта помечены как замороженные
 Lists the report blocks with their report, scheme, groups and generated pages	Выводит список блоков отчётов с их отчётом, схемой, группами и созданными листами
+Lists the report definitions stored in the project	Выводит список определений отчётов, сохранённых в проекте
 Lists the report schemes (named report forms) with their settings	Выводит список схем отчётов (именованных форм отчётов) с их настройками
 Lists the reports (built-in and of plugins): name for report and title	Выводит список отчётов (встроенных и из плагинов): имя для report и заголовок
 Lists the routed wires of the panel layout as a wiring checklist with end treatment, state and progress	Выводит проложенные провода компоновки шкафа в виде контрольного списка монтажа с обработкой концов, состоянием и ходом выполнения
@@ -743,6 +745,7 @@ Name of the page	Имя листа
 Name of the placeholder, e.g. POWER_KW for {POWER_KW}: letters, digits and _	Имя заполнителя, например POWER_KW для {POWER_KW}: буквы, цифры и _
 Name of the prompt	Имя промпта
 Name of the region	Имя области
+Name of the report definition	Имя определения отчёта
 Name of the report scheme (empty: the standard form of the report)	Имя схемы отчёта (пусто: стандартная форма отчёта)
 Name of the safety function to remove	Имя удаляемой функции безопасности
 Name of the scenario	Имя сценария
@@ -796,6 +799,7 @@ No potential definition {}	Нет определения потенциала {}
 No project function definition {}	Нет определения функции проекта {}
 No reference drawing {}	Нет опорного чертежа {}
 No region with id {}	Нет области с id {}
+No report definition named {}	Нет определения отчёта с именем {}
 No routed item {}	Нет проложенного элемента {}
 No routing path or reservation {}	Нет пути прокладки или резервирования {}
 No rule for {} and {}	Нет правила для {} и {}
@@ -1261,6 +1265,7 @@ Steps separated by ; or line breaks: press <tag>, release <tag>, set <tag> on|of
 Stock bar	Складская заготовка
 Stock length of rails, ducts and busbars	Складская длина реек, каналов и сборных шин
 Stock length of the bars	Складская длина шин
+Stores a report definition in the project, a report of its name beside the built-in ones; a definition of the same name is replaced	Сохраняет определение отчёта в проекте, отчёт с его именем рядом со встроенными; определение с тем же именем заменяется
 Stores the calibrated factors	Сохраняет откалиброванные коэффициенты
 Strip along the walls that is no part of the working plane, in mm (default 500)	Полоса вдоль стен, не входящая в рабочую плоскость, в mm (по умолчанию 500)
 Structure identifiers, aspects, work areas and letter codes	Идентификаторы структуры, аспекты, рабочие области и буквенные коды
@@ -1332,6 +1337,7 @@ The copies would leave the page	Копии вышли бы за пределы �
 The counters this computer kept for the project, by client number	Счётчики, которые этот компьютер сохранил для проекта, по номерам клиентов
 The counting step must be at least 1	Шаг счёта должен быть не меньше 1
 The cycle time has to be between 1 and 10000 ms	Время цикла должно быть от 1 до 10000 ms
+The definition as JSON with its name (snake_case) and title: root (page, device, function, cable or part), filter, sorts (format, descending) and columns (header, format, width, optional, aggregate), groups, total	Определение в формате JSON с именем (snake_case) и заголовком: root (page, device, function, cable или part), filter, sorts (format, descending) и columns (header, format, width, optional, aggregate), groups, total
 The definition as JSON: root (page, device, function, cable or part), filter, sorts (format, descending) and columns (header, format, width, optional, aggregate), groups, total	Определение в формате JSON: root (page, device, function, cable или part), filter, sorts (format, descending) и columns (header, format, width, optional, aggregate), groups, total
 The devices do not fit onto rail {}	Устройства не помещаются на рейку {}
 The drawing as DXF text	Чертёж как текст DXF
@@ -1350,6 +1356,7 @@ The linked file, relative to the project folder or absolute	Связанный �
 The luminaires on the ceiling of the room stay and shine with the field; without: the field takes their place	Светильники на потолке помещения остаются и светят вместе с полем; без указания: поле занимает их место
 The message text, kept for the list of accepted messages	Текст сообщения, сохраняемый для списка принятых сообщений
 The name must not be empty	Имя не может быть пустым
+The name of a report definition must be snake_case: {}	Имя определения отчёта должно быть в формате snake_case: {}
 The name of that file	Имя этого файла
 The number of copies must be between 1 and 100	Число копий должно быть от 1 до 100
 The number of cores must be from 1 to 60	Число жил должно быть от 1 до 60
@@ -1630,6 +1637,7 @@ z of the foot of the rod in the floor plan of the building, mm	z основан�
 {} is not a message code as shown by check (e.g. wires.3f9a1c)	{} не является кодом сообщения, как его показывает check (например wires.3f9a1c)
 {} is not a message fingerprint as shown by check (code:hash:item)	{} не является отпечатком сообщения, как его показывает check (code:hash:item)
 {} is not in that section	{} не входит в этот раздел
+{} is the name of a built-in report	{} — имя встроенного отчёта
 {} is the source language	{} – исходный язык
 {} must be 0 or one of {}	{} должно быть 0 или одним из значений {}
 {} must be at least {}	{} должно быть не меньше {}

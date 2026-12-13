@@ -30,6 +30,8 @@ pub type ReportFn = dyn Fn(&Project, &Analysis) -> Result<Table, String> + Send 
 pub type ReadsFn = dyn Fn(&Reader) -> Result<Table, String> + Send + Sync;
 /// What a report reads that is neither the project nor its analysis: a number that is another when it changed.
 pub type StampFn = dyn Fn() -> u64 + Send + Sync;
+/// The reports a plugin offers for a project, which depend on it ([`Registry::report_source`]).
+pub type ReportSourceFn = dyn Fn(&Project) -> Vec<Report> + Send + Sync;
 pub type ExportFn = dyn Fn(&Project, &Analysis, &Args) -> Result<Exported, String> + Send + Sync;
 pub type ImportFn = dyn Fn(&[u8], &Args) -> Result<Imported, String> + Send + Sync;
 /// What a check of [`Check::declared`] reads of the project, compared by value.
@@ -448,6 +450,9 @@ pub struct Registry {
     pub commands: Vec<Command>,
     pub checks: Vec<Check>,
     pub reports: Vec<Report>,
+    /// Reports that depend on the project, such as its report definitions: listed beside
+    /// [`Registry::reports`] by `openecraft_api::Plugins::reports_of`.
+    pub report_sources: Vec<Arc<ReportSourceFn>>,
     pub exporters: Vec<Exporter>,
     pub importers: Vec<Importer>,
     /// Imports into the open project.
@@ -548,6 +553,13 @@ impl Registry {
             r.areas = areas.to_vec();
             r.stamp = stamp;
         }
+        self
+    }
+
+    /// Adds reports that depend on the project: `source` gives them for the project asked
+    /// about. A report it gives under the name of a fixed report is not listed.
+    pub fn report_source(&mut self, source: impl Fn(&Project) -> Vec<Report> + Send + Sync + 'static) -> &mut Self {
+        self.report_sources.push(Arc::new(source));
         self
     }
 

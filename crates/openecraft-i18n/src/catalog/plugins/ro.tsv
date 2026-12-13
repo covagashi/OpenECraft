@@ -266,6 +266,7 @@ Deletes a page template of the project	Șterge un șablon de pagină al proiectu
 Deletes a plot frame of the project that no page uses	Șterge un chenar al proiectului pe care nu îl folosește nicio pagină
 Deletes a potential definition	Șterge o definiție de potențial
 Deletes a region; the devices in it take the structure of the place around	Șterge o regiune; dispozitivele din ea preiau structura locului din jur
+Deletes a report definition of the project	Șterge o definiție de raport a proiectului
 Deletes a simulation scenario	Șterge un scenariu de simulare
 Deletes a title block of the project; the pages, page templates, plot frames and page types that chose it get the default	Șterge un cartuș al proiectului; paginile, șabloanele de pagină, chenarele și tipurile de pagină care l-au ales primesc cartușul implicit
 Deletes a wire colour code of the project that no wire or potential uses	Șterge un cod de culoare a conductorului al proiectului pe care nu îl folosește niciun conductor sau potențial
@@ -630,6 +631,7 @@ Lists the reference drawings (DXF / DWG of other trades) of the pages and the le
 Lists the regions of a page (or of all pages) with their outline, what they give and the devices that take it	Listează regiunile unei pagini (sau ale tuturor paginilor) cu conturul lor, ce dau și dispozitivele care preiau aceasta
 Lists the report blocks as a tree by structure level (function, then location) with their pages; fixed pages output from another project are marked frozen	Listează blocurile de raport ca arbore pe nivel de structură (funcție, apoi amplasament) cu paginile lor; paginile fixe dintr-un alt proiect sunt marcate ca înghețate
 Lists the report blocks with their report, scheme, groups and generated pages	Listează blocurile de raport cu raportul, schema, grupele și paginile generate
+Lists the report definitions stored in the project	Listează definițiile de raport stocate în proiect
 Lists the report schemes (named report forms) with their settings	Listează schemele de raport (formulare de raport denumite) cu setările lor
 Lists the reports (built-in and of plugins): name for report and title	Listează rapoartele (integrate și ale pluginurilor): numele pentru report și titlul
 Lists the routed wires of the panel layout as a wiring checklist with end treatment, state and progress	Listează conductoarele pozate din amplasarea în tablou ca listă de verificare a cablării, cu tratarea capetelor, starea și progresul
@@ -743,6 +745,7 @@ Name of the page	Numele paginii
 Name of the placeholder, e.g. POWER_KW for {POWER_KW}: letters, digits and _	Numele substituentului, de ex. POWER_KW pentru {POWER_KW}: litere, cifre și _
 Name of the prompt	Numele promptului
 Name of the region	Numele regiunii
+Name of the report definition	Numele definiției de raport
 Name of the report scheme (empty: the standard form of the report)	Numele schemei de raport (gol: formularul standard al raportului)
 Name of the safety function to remove	Numele funcției de securitate de eliminat
 Name of the scenario	Numele scenariului
@@ -796,6 +799,7 @@ No potential definition {}	Nicio definiție de potențial {}
 No project function definition {}	Nu există definiția de funcție a proiectului {}
 No reference drawing {}	Niciun desen de referință {}
 No region with id {}	Nicio regiune cu id-ul {}
+No report definition named {}	Nicio definiție de raport cu numele {}
 No routed item {}	Niciun element pozat {}
 No routing path or reservation {}	Nicio cale de pozare sau rezervare {}
 No rule for {} and {}	Nicio regulă pentru {} și {}
@@ -1261,6 +1265,7 @@ Steps separated by ; or line breaks: press <tag>, release <tag>, set <tag> on|of
 Stock bar	Bară de stoc
 Stock length of rails, ducts and busbars	Lungimea de stoc a șinelor, canalelor și barelor colectoare
 Stock length of the bars	Lungimea de stoc a barelor
+Stores a report definition in the project, a report of its name beside the built-in ones; a definition of the same name is replaced	Stochează o definiție de raport în proiect, un raport cu numele ei alături de cele integrate; o definiție cu același nume este înlocuită
 Stores the calibrated factors	Salvează factorii calibrați
 Strip along the walls that is no part of the working plane, in mm (default 500)	Fâșie de-a lungul pereților care nu face parte din planul util, în mm (implicit 500)
 Structure identifiers, aspects, work areas and letter codes	Identificatori de structură, aspecte, zone de lucru și coduri de litere
@@ -1332,6 +1337,7 @@ The copies would leave the page	Copiile ar ieși din pagină
 The counters this computer kept for the project, by client number	Contoarele păstrate de acest calculator pentru proiect, după numărul de client
 The counting step must be at least 1	Pasul de numărare trebuie să fie cel puțin 1
 The cycle time has to be between 1 and 10000 ms	Timpul de ciclu trebuie să fie între 1 și 10000 ms
+The definition as JSON with its name (snake_case) and title: root (page, device, function, cable or part), filter, sorts (format, descending) and columns (header, format, width, optional, aggregate), groups, total	Definiția ca JSON cu numele (snake_case) și titlul ei: root (page, device, function, cable sau part), filter, sorts (format, descending) și columns (header, format, width, optional, aggregate), groups, total
 The definition as JSON: root (page, device, function, cable or part), filter, sorts (format, descending) and columns (header, format, width, optional, aggregate), groups, total	Definiția ca JSON: root (page, device, function, cable sau part), filter, sorts (format, descending) și columns (header, format, width, optional, aggregate), groups, total
 The devices do not fit onto rail {}	Dispozitivele nu încap pe șina {}
 The drawing as DXF text	Desenul ca text DXF
@@ -1350,6 +1356,7 @@ The linked file, relative to the project folder or absolute	Fișierul legat, rel
 The luminaires on the ceiling of the room stay and shine with the field; without: the field takes their place	Corpurile de iluminat de pe tavanul încăperii rămân și luminează împreună cu câmpul; fără: câmpul le ia locul
 The message text, kept for the list of accepted messages	Textul mesajului, păstrat pentru lista mesajelor acceptate
 The name must not be empty	Numele nu poate fi gol
+The name of a report definition must be snake_case: {}	Numele unei definiții de raport trebuie să fie snake_case: {}
 The name of that file	Numele acelui fișier
 The number of copies must be between 1 and 100	Numărul de copii trebuie să fie între 1 și 100
 The number of cores must be from 1 to 60	Numărul de fire trebuie să fie între 1 și 60
@@ -1630,6 +1637,7 @@ z of the foot of the rod in the floor plan of the building, mm	z al bazei tijei 
 {} is not a message code as shown by check (e.g. wires.3f9a1c)	{} nu este un cod de mesaj așa cum îl afișează check (de ex. wires.3f9a1c)
 {} is not a message fingerprint as shown by check (code:hash:item)	{} nu este o amprentă de mesaj așa cum o afișează check (code:hash:item)
 {} is not in that section	{} nu se află în acea secțiune
+{} is the name of a built-in report	{} este numele unui raport integrat
 {} is the source language	{} este limba sursă
 {} must be 0 or one of {}	{} trebuie să fie 0 sau una dintre valorile {}
 {} must be at least {}	{} trebuie să fie cel puțin {}

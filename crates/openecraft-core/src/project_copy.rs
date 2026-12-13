@@ -193,16 +193,17 @@ pub struct Original<'a> {
 /// Copies the project of the file, folder or archive `src` with `scope` into the folder
 /// `to`, stored as the original is ([`write_copy`]). The project is only read: a session
 /// of the process that has it open keeps the files it read ([`projects::peek_path`]). An
-/// archive is read once.
-pub fn copy_into(src: &Path, to: &Path, scope: Scope, name: Option<&str>, archive: &archive::ArchiveOptions, reports: &[archive::Report]) -> Result<PathBuf, String> {
+/// archive is read once. `reports` gives the reports of the project read (its own
+/// report definitions among them).
+pub fn copy_into(src: &Path, to: &Path, scope: Scope, name: Option<&str>, archive: &archive::ArchiveOptions, reports: &dyn Fn(&Project) -> Vec<archive::Report>) -> Result<PathBuf, String> {
     if is_archive_file(src) {
         let bytes = std::fs::read(src).map_err(|e| tr_fmt!("Cannot read {}: {}", src.display(), openecraft_i18n::io_error(&e)))?;
         let (prj, _) = archive::read_project(&bytes)?;
         let original = Original { path: src, archive: archive::is_archive(&bytes).then_some(bytes.as_slice()) };
-        return write_copy(copy(&prj, scope), &original, scope, to, name, archive, reports);
+        return write_copy(copy(&prj, scope), &original, scope, to, name, archive, &reports(&prj));
     }
     let (prj, _, _) = projects::peek_path(src)?;
-    write_copy(copy(&prj, scope), &Original { path: src, archive: None }, scope, to, name, archive, reports)
+    write_copy(copy(&prj, scope), &Original { path: src, archive: None }, scope, to, name, archive, &reports(&prj))
 }
 
 fn is_archive_file(path: &Path) -> bool {

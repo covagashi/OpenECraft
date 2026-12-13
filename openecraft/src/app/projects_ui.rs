@@ -49,7 +49,7 @@ impl App {
             Some(Action::Archive) => {
                 let st = &self.projects_ui;
                 let opts = ArchiveOptions { comment: st.comment.clone(), date: fs::today(), pdf: st.pdf.then_some(openecraft_pdf::pdf::document_with), compact: st.compact };
-                let reports: Vec<_> = self.plugins.reports().cloned().collect();
+                let reports = self.plugins.reports_of(&self.session.prj);
                 let folder = self.session.file_name.as_deref().map(std::path::Path::new).filter(|p| openecraft_core::store::layout::is_manifest(p));
                 let packed = folder.and_then(|p| openecraft_core::store::ProjectFolder::open(p).ok()).map(|f| f.archive_with(&self.session.prj, &opts, reports.clone()));
                 let bytes = match packed {
@@ -266,11 +266,10 @@ impl App {
         let scope = self.projects_ui.copy_scope;
         // The copy of an archive with a PDF gets a PDF again.
         let opts = ArchiveOptions { date: fs::today(), pdf: Some(openecraft_pdf::pdf::document_with), ..Default::default() };
-        let reports: Vec<_> = self.plugins.reports().cloned().collect();
         let mut log = Vec::new();
         for path in paths {
             // The whole path: projects of the same name in different folders are told apart.
-            match openecraft_core::project_copy::copy_into(std::path::Path::new(path), std::path::Path::new(folder), scope, None, &opts, &reports) {
+            match openecraft_core::project_copy::copy_into(std::path::Path::new(path), std::path::Path::new(folder), scope, None, &opts, &|p| self.plugins.reports_of(p)) {
                 Ok(to) => log.push(tr_fmt!("{}: copied to {}", path, to.display())),
                 Err(e) => log.push(format!("{path}: {e}")),
             }

@@ -141,7 +141,7 @@ impl Session {
             self.analyses += 1;
         }
         let prj = self.project.as_ref().ok_or_else(no_project)?;
-        Ok(openecraft_session::session::analyse(prj, &mut self.queries, None, self.plugins.reports().cloned(), |_, _, _| Vec::new(), &|_| {}))
+        Ok(openecraft_session::session::analyse(prj, &mut self.queries, None, self.plugins.reports_of(prj), |_, _, _| Vec::new(), &|_| {}))
     }
 
     /// Like [`Session::analysis`], with the issues of the checks of the plugins.
@@ -152,7 +152,7 @@ impl Session {
         }
         let prj = self.project.as_ref().ok_or_else(no_project)?;
         let plugins = &self.plugins;
-        Ok(openecraft_session::session::analyse(prj, &mut self.queries, None, plugins.reports().cloned(), |p, a, q| plugins.check_in(q, p, a), &|_| {}))
+        Ok(openecraft_session::session::analyse(prj, &mut self.queries, None, plugins.reports_of(prj), |p, a, q| plugins.check_in(q, p, a), &|_| {}))
     }
 
     /// Whether the project is a project folder (its path is a manifest).

@@ -263,6 +263,7 @@ Deletes a page template of the project	删除项目的页模板
 Deletes a plot frame of the project that no page uses	删除项目中没有页使用的图框
 Deletes a potential definition	删除电位定义
 Deletes a region; the devices in it take the structure of the place around	删除区域；其中的设备获得周围位置的结构
+Deletes a report definition of the project	删除项目的一个报表定义
 Deletes a simulation scenario	删除仿真场景
 Deletes a title block of the project; the pages, page templates, plot frames and page types that chose it get the default	删除项目的标题栏；选择它的页、页模板、图框和页类型改用默认标题栏
 Deletes a wire colour code of the project that no wire or potential uses	删除未被任何导线或电位使用的项目导线颜色代码
@@ -622,6 +623,7 @@ Lists the reference drawings (DXF / DWG of other trades) of the pages and the le
 Lists the regions of a page (or of all pages) with their outline, what they give and the devices that take it	列出页（或所有页）的区域及其轮廓、给出的内容和获得它的设备
 Lists the report blocks as a tree by structure level (function, then location) with their pages; fixed pages output from another project are marked frozen	按结构层级（功能，然后位置）以树形列出报表块及其页面；从其他项目输出的固定页面标记为冻结
 Lists the report blocks with their report, scheme, groups and generated pages	列出报表块及其报表、方案、组和生成的页
+Lists the report definitions stored in the project	列出项目中保存的报表定义
 Lists the report schemes (named report forms) with their settings	列出报表方案（命名的报表表单）及其设置
 Lists the reports (built-in and of plugins): name for report and title	列出报表（内置和插件的）：用于 report 的名称和标题
 Lists the routed wires of the panel layout as a wiring checklist with end treatment, state and progress	以接线检查清单的形式列出安装板布局中已布线的导线，包括线端处理、状态和进度
@@ -735,6 +737,7 @@ Name of the page	页名称
 Name of the placeholder, e.g. POWER_KW for {POWER_KW}: letters, digits and _	占位符名称，例如 POWER_KW 对应 {POWER_KW}：字母、数字和 _
 Name of the prompt	提示词名称
 Name of the region	区域的名称
+Name of the report definition	报表定义的名称
 Name of the report scheme (empty: the standard form of the report)	报表方案名称（空：报表的标准表单）
 Name of the safety function to remove	要移除的安全功能的名称
 Name of the scenario	场景名称
@@ -788,6 +791,7 @@ No potential definition {}	没有电位定义 {}
 No project function definition {}	项目功能定义 {} 不存在
 No reference drawing {}	没有参考图纸 {}
 No region with id {}	没有 id 为 {} 的区域
+No report definition named {}	没有名为 {} 的报表定义
 No routed item {}	没有已布线的元素 {}
 No routing path or reservation {}	没有布线路径或预留 {}
 No rule for {} and {}	没有 {} 和 {} 的规则
@@ -1251,6 +1255,7 @@ Steps separated by ; or line breaks: press <tag>, release <tag>, set <tag> on|of
 Stock bar	原料铜排
 Stock length of rails, ducts and busbars	导轨、线槽和母线的库存长度
 Stock length of the bars	铜排的库存长度
+Stores a report definition in the project, a report of its name beside the built-in ones; a definition of the same name is replaced	在项目中保存报表定义，即在内置报表旁添加同名报表；同名定义会被替换
 Stores the calibrated factors	存储校准系数
 Strip along the walls that is no part of the working plane, in mm (default 500)	沿墙的、不属于工作面的带，单位 mm（默认 500）
 Structure identifiers, aspects, work areas and letter codes	结构标识符、方面、工作区和字母代码
@@ -1320,6 +1325,7 @@ The connection points of symbol {} ({}) are not those of a function of part {} (
 The copies would leave the page	副本将移出页面
 The counting step must be at least 1	计数步长必须至少为 1
 The cycle time has to be between 1 and 10000 ms	周期时间必须在 1 到 10000 ms 之间
+The definition as JSON with its name (snake_case) and title: root (page, device, function, cable or part), filter, sorts (format, descending) and columns (header, format, width, optional, aggregate), groups, total	JSON 格式的定义，含名称 (snake_case) 和标题：root (page, device, function, cable 或 part), filter, sorts (format, descending) 和 columns (header, format, width, optional, aggregate), groups, total
 The definition as JSON: root (page, device, function, cable or part), filter, sorts (format, descending) and columns (header, format, width, optional, aggregate), groups, total	JSON 格式的定义：root (page, device, function, cable 或 part), filter, sorts (format, descending) 和 columns (header, format, width, optional, aggregate), groups, total
 The devices do not fit onto rail {}	设备无法放入导轨 {}
 The drawing as DXF text	DXF 文本形式的图纸
@@ -1337,6 +1343,7 @@ The linked file, relative to the project folder or absolute	关联文件，相�
 The luminaires on the ceiling of the room stay and shine with the field; without: the field takes their place	房间天花板上的灯具保留并与阵列一起发光；不选：阵列取代它们
 The message text, kept for the list of accepted messages	消息文本，保留用于已接受消息列表
 The name must not be empty	名称不能为空
+The name of a report definition must be snake_case: {}	报表定义的名称必须为 snake_case：{}
 The name of that file	该文件的名称
 The number of copies must be between 1 and 100	副本数必须介于 1 和 100 之间
 The number of cores must be from 1 to 60	芯数必须在 1 到 60 之间
@@ -1615,6 +1622,7 @@ z of the foot of the rod in the floor plan of the building, mm	接闪杆底部�
 {} is not a message code as shown by check (e.g. wires.3f9a1c)	{} 不是 check 显示的消息代码（例如 wires.3f9a1c）
 {} is not a message fingerprint as shown by check (code:hash:item)	{} 不是 check 显示的消息指纹（code:hash:item）
 {} is not in that section	{} 不在该分节中
+{} is the name of a built-in report	{} 是内置报表的名称
 {} is the source language	{} 是源语言
 {} must be 0 or one of {}	{} 必须为 0 或 {} 之一
 {} must be at least {}	{} 必须至少为 {}

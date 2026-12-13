@@ -266,6 +266,7 @@ Deletes a page template of the project	Elimina un modello di pagina del progetto
 Deletes a plot frame of the project that no page uses	Elimina una cornice di stampa del progetto non utilizzata da alcuna pagina
 Deletes a potential definition	Elimina una definizione di potenziale
 Deletes a region; the devices in it take the structure of the place around	Elimina una regione; i dispositivi al suo interno prendono la struttura del luogo circostante
+Deletes a report definition of the project	Elimina una definizione di report del progetto
 Deletes a simulation scenario	Elimina uno scenario di simulazione
 Deletes a title block of the project; the pages, page templates, plot frames and page types that chose it get the default	Elimina un cartiglio del progetto; le pagine, i modelli di pagina, le cornici di stampa e i tipi di pagina che lo hanno scelto ricevono quello predefinito
 Deletes a wire colour code of the project that no wire or potential uses	Elimina un codice colore del conduttore del progetto non usato da alcun conduttore o potenziale
@@ -630,6 +631,7 @@ Lists the reference drawings (DXF / DWG of other trades) of the pages and the le
 Lists the regions of a page (or of all pages) with their outline, what they give and the devices that take it	Elenca le regioni di una pagina (o di tutte le pagine) con il loro contorno, ciò che danno e i dispositivi che lo prendono
 Lists the report blocks as a tree by structure level (function, then location) with their pages; fixed pages output from another project are marked frozen	Elenca i blocchi di report come albero per livello di struttura (funzione, poi luogo) con le loro pagine; le pagine fisse di un altro progetto sono contrassegnate come congelate
 Lists the report blocks with their report, scheme, groups and generated pages	Elenca i blocchi di report con report, schema, gruppi e pagine generate
+Lists the report definitions stored in the project	Elenca le definizioni di report memorizzate nel progetto
 Lists the report schemes (named report forms) with their settings	Elenca gli schemi di report (moduli di report con nome) con le loro impostazioni
 Lists the reports (built-in and of plugins): name for report and title	Elenca i report (predefiniti e dei plugin): nome per report e titolo
 Lists the routed wires of the panel layout as a wiring checklist with end treatment, state and progress	Elenca i conduttori instradati del layout quadro come elenco di controllo della cablatura con trattamento estremità, stato e avanzamento
@@ -743,6 +745,7 @@ Name of the page	Nome della pagina
 Name of the placeholder, e.g. POWER_KW for {POWER_KW}: letters, digits and _	Nome del segnaposto, ad es. POWER_KW per {POWER_KW}: lettere, cifre e _
 Name of the prompt	Nome del prompt
 Name of the region	Nome della regione
+Name of the report definition	Nome della definizione di report
 Name of the report scheme (empty: the standard form of the report)	Nome dello schema di report (vuoto: il modulo standard del report)
 Name of the safety function to remove	Nome della funzione di sicurezza da rimuovere
 Name of the scenario	Nome dello scenario
@@ -796,6 +799,7 @@ No potential definition {}	Nessuna definizione di potenziale {}
 No project function definition {}	Nessuna definizione di funzione di progetto {}
 No reference drawing {}	Nessun disegno di riferimento {}
 No region with id {}	Nessuna regione con id {}
+No report definition named {}	Nessuna definizione di report con il nome {}
 No routed item {}	Nessun elemento instradato {}
 No routing path or reservation {}	Nessun percorso di instradamento o spazio riservato {}
 No rule for {} and {}	Nessuna regola per {} e {}
@@ -1261,6 +1265,7 @@ Steps separated by ; or line breaks: press <tag>, release <tag>, set <tag> on|of
 Stock bar	Barra di magazzino
 Stock length of rails, ducts and busbars	Lunghezza di magazzino di guide, canaline e sbarre
 Stock length of the bars	Lunghezza di magazzino delle barre
+Stores a report definition in the project, a report of its name beside the built-in ones; a definition of the same name is replaced	Memorizza una definizione di report nel progetto, un report con il suo nome accanto a quelli integrati; una definizione con lo stesso nome viene sostituita
 Stores the calibrated factors	Salva i fattori calibrati
 Strip along the walls that is no part of the working plane, in mm (default 500)	Fascia lungo le pareti che non fa parte del piano di lavoro, in mm (predefinito 500)
 Structure identifiers, aspects, work areas and letter codes	Identificatori di struttura, aspetti, aree di lavoro e codici letterali
@@ -1332,6 +1337,7 @@ The copies would leave the page	Le copie uscirebbero dalla pagina
 The counters this computer kept for the project, by client number	I contatori che questo computer ha conservato per il progetto, per numero client
 The counting step must be at least 1	Il passo di conteggio deve essere almeno 1
 The cycle time has to be between 1 and 10000 ms	Il tempo di ciclo deve essere compreso tra 1 e 10000 ms
+The definition as JSON with its name (snake_case) and title: root (page, device, function, cable or part), filter, sorts (format, descending) and columns (header, format, width, optional, aggregate), groups, total	La definizione in JSON con il suo nome (snake_case) e titolo: root (page, device, function, cable o part), filter, sorts (format, descending) e columns (header, format, width, optional, aggregate), groups, total
 The definition as JSON: root (page, device, function, cable or part), filter, sorts (format, descending) and columns (header, format, width, optional, aggregate), groups, total	La definizione in JSON: root (page, device, function, cable o part), filter, sorts (format, descending) e columns (header, format, width, optional, aggregate), groups, total
 The devices do not fit onto rail {}	I dispositivi non entrano sulla guida {}
 The drawing as DXF text	Il disegno come testo DXF
@@ -1350,6 +1356,7 @@ The linked file, relative to the project folder or absolute	Il file collegato, r
 The luminaires on the ceiling of the room stay and shine with the field; without: the field takes their place	Gli apparecchi di illuminazione sul soffitto del locale restano e si accendono insieme al campo; senza: il campo prende il loro posto
 The message text, kept for the list of accepted messages	Il testo del messaggio, conservato per l'elenco dei messaggi accettati
 The name must not be empty	Il nome non può essere vuoto
+The name of a report definition must be snake_case: {}	Il nome di una definizione di report deve essere snake_case: {}
 The name of that file	Il nome di quel file
 The number of copies must be between 1 and 100	Il numero di copie deve essere compreso tra 1 e 100
 The number of cores must be from 1 to 60	Il numero di anime deve essere da 1 a 60
@@ -1630,6 +1637,7 @@ z of the foot of the rod in the floor plan of the building, mm	z del piede dell'
 {} is not a message code as shown by check (e.g. wires.3f9a1c)	{} non è un codice messaggio come mostrato da check (ad es. wires.3f9a1c)
 {} is not a message fingerprint as shown by check (code:hash:item)	{} non è un'impronta di messaggio come mostrata da check (code:hash:item)
 {} is not in that section	{} non è in quella sezione
+{} is the name of a built-in report	{} è il nome di un report integrato
 {} is the source language	{} è la lingua di origine
 {} must be 0 or one of {}	{} deve essere 0 o uno tra {}
 {} must be at least {}	{} deve essere almeno {}

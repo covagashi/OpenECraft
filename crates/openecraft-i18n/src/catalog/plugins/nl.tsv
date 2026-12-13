@@ -266,6 +266,7 @@ Deletes a page template of the project	Verwijdert een paginasjabloon van het pro
 Deletes a plot frame of the project that no page uses	Verwijdert een plotkader van het project dat door geen enkele pagina wordt gebruikt
 Deletes a potential definition	Verwijdert een potentiaaldefinitie
 Deletes a region; the devices in it take the structure of the place around	Verwijdert een gebied; de apparaten erin krijgen de structuur van de omgeving
+Deletes a report definition of the project	Verwijdert een rapportdefinitie van het project
 Deletes a simulation scenario	Verwijdert een simulatiescenario
 Deletes a title block of the project; the pages, page templates, plot frames and page types that chose it get the default	Verwijdert een titelblok van het project; pagina's, paginasjablonen, plotkaders en paginatypen die het kozen krijgen de standaard
 Deletes a wire colour code of the project that no wire or potential uses	Verwijdert een draadkleurcode van het project die geen draad of potentiaal gebruikt
@@ -630,6 +631,7 @@ Lists the reference drawings (DXF / DWG of other trades) of the pages and the le
 Lists the regions of a page (or of all pages) with their outline, what they give and the devices that take it	Toont de gebieden van een pagina (of van alle pagina's) met hun omtrek, wat ze geven en de apparaten die het krijgen
 Lists the report blocks as a tree by structure level (function, then location) with their pages; fixed pages output from another project are marked frozen	Toont de rapportblokken als boom per structuurniveau (functie, dan locatie) met hun pagina's; vaste pagina's uit een ander project zijn als bevroren gemarkeerd
 Lists the report blocks with their report, scheme, groups and generated pages	Geeft een lijst van de rapportblokken met hun rapport, schema, groepen en gegenereerde pagina's
+Lists the report definitions stored in the project	Toont de rapportdefinities die in het project zijn opgeslagen
 Lists the report schemes (named report forms) with their settings	Geeft een lijst van de rapportschema's (benoemde rapportformulieren) met hun instellingen
 Lists the reports (built-in and of plugins): name for report and title	Toont de rapporten (ingebouwd en van plugins): naam voor report en titel
 Lists the routed wires of the panel layout as a wiring checklist with end treatment, state and progress	Geeft een lijst van de gerouteerde draden van de kastlay-out als bedradingschecklist met eindbehandeling, status en voortgang
@@ -743,6 +745,7 @@ Name of the page	Naam van de pagina
 Name of the placeholder, e.g. POWER_KW for {POWER_KW}: letters, digits and _	Naam van de tijdelijke aanduiding, bijv. POWER_KW voor {POWER_KW}: letters, cijfers en _
 Name of the prompt	Naam van de prompt
 Name of the region	Naam van het gebied
+Name of the report definition	Naam van de rapportdefinitie
 Name of the report scheme (empty: the standard form of the report)	Naam van het rapportschema (leeg: het standaardformulier van het rapport)
 Name of the safety function to remove	Naam van de te verwijderen veiligheidsfunctie
 Name of the scenario	Naam van het scenario
@@ -796,6 +799,7 @@ No potential definition {}	Geen potentiaaldefinitie {}
 No project function definition {}	Geen projectfunctiedefinitie {}
 No reference drawing {}	Geen referentietekening {}
 No region with id {}	Geen gebied met id {}
+No report definition named {}	Geen rapportdefinitie met de naam {}
 No routed item {}	Geen gerouteerd element {}
 No routing path or reservation {}	Geen routeringspad of reservering {}
 No rule for {} and {}	Geen regel voor {} en {}
@@ -1261,6 +1265,7 @@ Steps separated by ; or line breaks: press <tag>, release <tag>, set <tag> on|of
 Stock bar	Voorraadstaaf
 Stock length of rails, ducts and busbars	Voorraadlengte van rails, goten en stroomrails
 Stock length of the bars	Voorraadlengte van de rails
+Stores a report definition in the project, a report of its name beside the built-in ones; a definition of the same name is replaced	Slaat een rapportdefinitie op in het project, een rapport met haar naam naast de ingebouwde; een definitie met dezelfde naam wordt vervangen
 Stores the calibrated factors	Slaat de gekalibreerde factoren op
 Strip along the walls that is no part of the working plane, in mm (default 500)	Strook langs de wanden die geen deel van het werkvlak is, in mm (standaard 500)
 Structure identifiers, aspects, work areas and letter codes	Structuuraanduidingen, aspecten, werkgebieden en lettercodes
@@ -1332,6 +1337,7 @@ The copies would leave the page	De kopieën zouden buiten de pagina komen
 The counters this computer kept for the project, by client number	De tellers die deze computer voor het project bijhield, per clientnummer
 The counting step must be at least 1	De telstap moet minstens 1 zijn
 The cycle time has to be between 1 and 10000 ms	De cyclustijd moet tussen 1 en 10000 ms liggen
+The definition as JSON with its name (snake_case) and title: root (page, device, function, cable or part), filter, sorts (format, descending) and columns (header, format, width, optional, aggregate), groups, total	De definitie als JSON met haar naam (snake_case) en titel: root (page, device, function, cable of part), filter, sorts (format, descending) en columns (header, format, width, optional, aggregate), groups, total
 The definition as JSON: root (page, device, function, cable or part), filter, sorts (format, descending) and columns (header, format, width, optional, aggregate), groups, total	De definitie als JSON: root (page, device, function, cable of part), filter, sorts (format, descending) en columns (header, format, width, optional, aggregate), groups, total
 The devices do not fit onto rail {}	De apparaten passen niet op rail {}
 The drawing as DXF text	De tekening als DXF-tekst
@@ -1350,6 +1356,7 @@ The linked file, relative to the project folder or absolute	Het gekoppelde besta
 The luminaires on the ceiling of the room stay and shine with the field; without: the field takes their place	De armaturen op het plafond van de ruimte blijven en branden met het veld; zonder: het veld neemt hun plaats in
 The message text, kept for the list of accepted messages	De meldingstekst, bewaard voor de lijst met geaccepteerde meldingen
 The name must not be empty	De naam mag niet leeg zijn
+The name of a report definition must be snake_case: {}	De naam van een rapportdefinitie moet snake_case zijn: {}
 The name of that file	De naam van dat bestand
 The number of copies must be between 1 and 100	Het aantal kopieën moet tussen 1 en 100 liggen
 The number of cores must be from 1 to 60	Het aantal aders moet tussen 1 en 60 liggen
@@ -1630,6 +1637,7 @@ z of the foot of the rod in the floor plan of the building, mm	z van de voet van
 {} is not a message code as shown by check (e.g. wires.3f9a1c)	{} is geen meldingscode zoals check die toont (bijv. wires.3f9a1c)
 {} is not a message fingerprint as shown by check (code:hash:item)	{} is geen vingerafdruk van een melding zoals check die toont (code:hash:item)
 {} is not in that section	{} ligt niet in die sectie
+{} is the name of a built-in report	{} is de naam van een ingebouwd rapport
 {} is the source language	{} is de brontaal
 {} must be 0 or one of {}	{} moet 0 zijn of een van {}
 {} must be at least {}	{} moet minstens {} zijn

@@ -266,6 +266,7 @@ Deletes a page template of the project	Poistaa projektin sivumallin
 Deletes a plot frame of the project that no page uses	Poistaa projektin piirustuskehyksen, jota mikään sivu ei käytä
 Deletes a potential definition	Poistaa potentiaalin määrityksen
 Deletes a region; the devices in it take the structure of the place around	Poistaa alueen; sen laitteet saavat ympäristön rakenteen
+Deletes a report definition of the project	Poistaa projektin raporttimäärityksen
 Deletes a simulation scenario	Poistaa simulaatioskenaarion
 Deletes a title block of the project; the pages, page templates, plot frames and page types that chose it get the default	Poistaa projektin nimiön; sen valinneet sivut, sivumallit, piirustuskehykset ja sivutyypit saavat oletuksen
 Deletes a wire colour code of the project that no wire or potential uses	Poistaa projektin johtimen värikoodin, jota mikään johdin tai potentiaali ei käytä
@@ -630,6 +631,7 @@ Lists the reference drawings (DXF / DWG of other trades) of the pages and the le
 Lists the regions of a page (or of all pages) with their outline, what they give and the devices that take it	Luettelee sivun (tai kaikkien sivujen) alueet ääriviivoineen, mitä ne antavat ja laitteet, jotka sen saavat
 Lists the report blocks as a tree by structure level (function, then location) with their pages; fixed pages output from another project are marked frozen	Luettelee raporttilohkot puuna rakennetason mukaan (toiminto, sitten sijainti) sivuineen; toisesta projektista tulleet kiinteät sivut on merkitty jäädytetyiksi
 Lists the report blocks with their report, scheme, groups and generated pages	Luettelee raporttilohkot raportteineen, malleineen, ryhmineen ja luotuine sivuineen
+Lists the report definitions stored in the project	Luettelee projektiin tallennetut raporttimääritykset
 Lists the report schemes (named report forms) with their settings	Luettelee raporttimallit (nimetyt raporttilomakkeet) asetuksineen
 Lists the reports (built-in and of plugins): name for report and title	Luettelee raportit (sisäiset ja laajennusten): nimi komennolle report ja otsikko
 Lists the routed wires of the panel layout as a wiring checklist with end treatment, state and progress	Luettelee kaappiasennuksen reititetyt johdot johdotuksen tarkistuslistana pään käsittelyineen, tiloineen ja edistymisineen
@@ -743,6 +745,7 @@ Name of the page	Sivun nimi
 Name of the placeholder, e.g. POWER_KW for {POWER_KW}: letters, digits and _	Paikkamerkin nimi, esim. POWER_KW merkinnälle {POWER_KW}: kirjaimet, numerot ja _
 Name of the prompt	Kehotteen nimi
 Name of the region	Alueen nimi
+Name of the report definition	Raporttimäärityksen nimi
 Name of the report scheme (empty: the standard form of the report)	Raporttimallin nimi (tyhjä: raportin vakiolomake)
 Name of the safety function to remove	Poistettavan turvatoiminnon nimi
 Name of the scenario	Skenaarion nimi
@@ -796,6 +799,7 @@ No potential definition {}	Ei potentiaalin määritystä {}
 No project function definition {}	Projektin toimintomäärittelyä {} ei ole
 No reference drawing {}	Ei viitepiirustusta {}
 No region with id {}	Ei aluetta tunnuksella {}
+No report definition named {}	Raporttimääritystä nimeltä {} ei ole
 No routed item {}	Ei reititettyä kohdetta {}
 No routing path or reservation {}	Ei reitityspolkua tai varausta {}
 No rule for {} and {}	Ei sääntöä luokille {} ja {}
@@ -1261,6 +1265,7 @@ Steps separated by ; or line breaks: press <tag>, release <tag>, set <tag> on|of
 Stock bar	Varastotanko
 Stock length of rails, ducts and busbars	Kiskojen, kourujen ja kokoojakiskojen varastopituus
 Stock length of the bars	Kiskojen varastopituus
+Stores a report definition in the project, a report of its name beside the built-in ones; a definition of the same name is replaced	Tallentaa raporttimääritys projektiin, nimensä mukaisen raportin sisäänrakennettujen viereen; samanniminen määritys korvataan
 Stores the calibrated factors	Tallentaa kalibroidut kertoimet
 Strip along the walls that is no part of the working plane, in mm (default 500)	Seinien varrella oleva kaista, joka ei kuulu työtasoon, mm:nä (oletus 500)
 Structure identifiers, aspects, work areas and letter codes	Rakennetunnukset, aspektit, työalueet ja kirjaintunnukset
@@ -1332,6 +1337,7 @@ The copies would leave the page	Kopiot joutuisivat sivun ulkopuolelle
 The counters this computer kept for the project, by client number	Laskurit, jotka tämä tietokone tallensi projektille, asiakasnumeroittain
 The counting step must be at least 1	Laskennan askeleen on oltava vähintään 1
 The cycle time has to be between 1 and 10000 ms	Kiertoajan on oltava välillä 1–10000 ms
+The definition as JSON with its name (snake_case) and title: root (page, device, function, cable or part), filter, sorts (format, descending) and columns (header, format, width, optional, aggregate), groups, total	Määritys JSON-muodossa nimineen (snake_case) ja otsikkoineen: root (page, device, function, cable tai part), filter, sorts (format, descending) ja columns (header, format, width, optional, aggregate), groups, total
 The definition as JSON: root (page, device, function, cable or part), filter, sorts (format, descending) and columns (header, format, width, optional, aggregate), groups, total	Määritys JSON-muodossa: root (page, device, function, cable tai part), filter, sorts (format, descending) ja columns (header, format, width, optional, aggregate), groups, total
 The devices do not fit onto rail {}	Laitteet eivät mahdu kiskolle {}
 The drawing as DXF text	Piirustus DXF-tekstinä
@@ -1350,6 +1356,7 @@ The linked file, relative to the project folder or absolute	Linkitetty tiedosto,
 The luminaires on the ceiling of the room stay and shine with the field; without: the field takes their place	Tilan katon valaisimet pysyvät ja palavat kentän kanssa; ilman: kenttä ottaa niiden paikan
 The message text, kept for the list of accepted messages	Ilmoituksen teksti, säilytetään hyväksyttyjen ilmoitusten luetteloa varten
 The name must not be empty	Nimi ei saa olla tyhjä
+The name of a report definition must be snake_case: {}	Raporttimäärityksen nimen on oltava snake_case: {}
 The name of that file	Kyseisen tiedoston nimi
 The number of copies must be between 1 and 100	Kopioiden määrän on oltava välillä 1 ja 100
 The number of cores must be from 1 to 60	Johdinten määrän on oltava 1–60
@@ -1630,6 +1637,7 @@ z of the foot of the rod in the floor plan of the building, mm	Tangon jalan z ra
 {} is not a message code as shown by check (e.g. wires.3f9a1c)	{} ei ole check-komennon näyttämä ilmoituskoodi (esim. wires.3f9a1c)
 {} is not a message fingerprint as shown by check (code:hash:item)	{} ei ole check-komennon näyttämä ilmoituksen sormenjälki (code:hash:item)
 {} is not in that section	{} ei ole siinä osiossa
+{} is the name of a built-in report	{} on sisäänrakennetun raportin nimi
 {} is the source language	{} on lähdekieli
 {} must be 0 or one of {}	{} on oltava 0 tai jokin arvoista {}
 {} must be at least {}	{} on oltava vähintään {}

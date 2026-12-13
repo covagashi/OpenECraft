@@ -290,13 +290,13 @@ fn copy_project(s: &mut Session, a: &Args) -> Result<Value, String> {
     }
     // The copy of an archive with a PDF gets a PDF again.
     let opts = ArchiveOptions { date: today(), pdf: Some(openecraft_pdf::pdf::document_with), ..Default::default() };
-    let reports: Vec<_> = s.plugins.reports().cloned().collect();
     if files.is_empty() {
         // The open project as it is now, unsaved changes included; an open archive is
         // copied as an archive; without a file it is named after the project.
         let prj = s.project()?;
         let src = s.path.clone().or_else(|| s.archive.clone()).unwrap_or_else(|| PathBuf::from(projects::file_name(&prj.info.name, layout::EXT)));
         let bytes = s.archive.as_deref().filter(|a| *a == src).and_then(|a| std::fs::read(a).ok()).filter(|b| archive::is_archive(b));
+        let reports = s.plugins.reports_of(prj);
         let copy = project_copy::copy(prj, scope);
         let pages = copy.pages.len();
         let original = project_copy::Original { path: &src, archive: bytes.as_deref() };
@@ -307,7 +307,7 @@ fn copy_project(s: &mut Session, a: &Args) -> Result<Value, String> {
     for file in files {
         // A project folder or split project by the folder it is in.
         let file = if file.is_dir() { projects::dropped_project(&file, |_| false).unwrap_or(file) } else { file };
-        let item = match project_copy::copy_into(&file, to, scope, name, &opts, &reports) {
+        let item = match project_copy::copy_into(&file, to, scope, name, &opts, &|p| s.plugins.reports_of(p)) {
             Ok(path) => json!({ "from": file.display().to_string(), "file": path.display().to_string(), "scope": scope.key() }),
             Err(e) => json!({ "from": file.display().to_string(), "error": e }),
         };
@@ -319,7 +319,7 @@ fn copy_project(s: &mut Session, a: &Args) -> Result<Value, String> {
 fn archive_project(s: &mut Session, a: &Args) -> Result<Value, String> {
     let opts = ArchiveOptions { comment: a.str("comment").unwrap_or_default().into(), date: today(), pdf: a.flag("pdf").then_some(openecraft_pdf::pdf::document_with), compact: a.flag("compact") };
     let prj = s.project()?;
-    let reports: Vec<_> = s.plugins.reports().cloned().collect();
+    let reports = s.plugins.reports_of(prj);
     // A project folder is archived as the files of the folder.
     let bytes = match s.path.as_deref().filter(|p| layout::is_manifest(p) && p.is_file()) {
         Some(folder) => ProjectFolder::open(folder)?.archive_with(prj, &opts, reports)?,

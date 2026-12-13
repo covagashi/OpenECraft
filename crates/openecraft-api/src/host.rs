@@ -192,6 +192,27 @@ impl Plugins {
         self.reports().find(|r| r.name == name)
     }
 
+    /// The reports for a project: the fixed ones, then those the report sources give for
+    /// it ([`Registry::report_source`]). A name already listed is left out, so a
+    /// project's report never hides a fixed one.
+    pub fn reports_of(&self, prj: &Project) -> Vec<Report> {
+        let mut out: Vec<Report> = self.reports().cloned().collect();
+        for r in self.enabled().flat_map(|r| &r.report_sources).flat_map(|source| source(prj)) {
+            if !out.iter().any(|o| o.name == r.name) {
+                out.push(r);
+            }
+        }
+        out
+    }
+
+    /// A report of [`Plugins::reports_of`] by its name.
+    pub fn report_of(&self, prj: &Project, name: &str) -> Option<Report> {
+        match self.report(name) {
+            Some(r) => Some(r.clone()),
+            None => self.enabled().flat_map(|r| &r.report_sources).flat_map(|source| source(prj)).find(|r| r.name == name),
+        }
+    }
+
     pub fn exporters(&self) -> impl Iterator<Item = &Exporter> {
         self.enabled().flat_map(|r| &r.exporters)
     }

@@ -263,6 +263,7 @@ Deletes a page template of the project	プロジェクトのページテンプ�
 Deletes a plot frame of the project that no page uses	どのページでも使用されていないプロジェクトの図枠を削除します
 Deletes a potential definition	電位定義を削除します
 Deletes a region; the devices in it take the structure of the place around	領域を削除します。中のデバイスは周囲の場所の構造を受け取ります
+Deletes a report definition of the project	プロジェクトのレポート定義を削除します
 Deletes a simulation scenario	シミュレーションのシナリオを削除します
 Deletes a title block of the project; the pages, page templates, plot frames and page types that chose it get the default	プロジェクトの表題欄を削除します。それを選んだページ、ページテンプレート、図枠、ページタイプは既定を使います
 Deletes a wire colour code of the project that no wire or potential uses	どの電線や電位にも使われていないプロジェクトの電線色コードを削除します
@@ -622,6 +623,7 @@ Lists the reference drawings (DXF / DWG of other trades) of the pages and the le
 Lists the regions of a page (or of all pages) with their outline, what they give and the devices that take it	ページ (またはすべてのページ) の領域を、輪郭、与える内容、それを受け取るデバイスとともに一覧表示します
 Lists the report blocks as a tree by structure level (function, then location) with their pages; fixed pages output from another project are marked frozen	レポートブロックを構造レベル（機能、次に場所）ごとのツリーとしてページと共に一覧表示します。他のプロジェクトから出力された固定ページは固定としてマークされます
 Lists the report blocks with their report, scheme, groups and generated pages	レポートブロックを、レポート、スキーム、グループ、生成されたページと共に一覧表示します
+Lists the report definitions stored in the project	プロジェクトに保存されているレポート定義を一覧表示します
 Lists the report schemes (named report forms) with their settings	レポートスキーム (名前付きレポートフォーム) をその設定と共に一覧表示します
 Lists the reports (built-in and of plugins): name for report and title	レポート (組み込みおよびプラグイン) を一覧表示します: report 用の名前とタイトル
 Lists the routed wires of the panel layout as a wiring checklist with end treatment, state and progress	盤レイアウトの配線ルートが設定された電線を、端末処理、状態、進捗付きの配線チェックリストとして一覧表示します
@@ -735,6 +737,7 @@ Name of the page	ページの名前
 Name of the placeholder, e.g. POWER_KW for {POWER_KW}: letters, digits and _	プレースホルダーの名前 (例: {POWER_KW} の POWER_KW): 英字、数字、_
 Name of the prompt	プロンプトの名前
 Name of the region	領域の名前
+Name of the report definition	レポート定義の名前
 Name of the report scheme (empty: the standard form of the report)	レポートスキームの名前 (空: レポートの標準フォーム)
 Name of the safety function to remove	削除する安全機能の名前
 Name of the scenario	シナリオの名前
@@ -788,6 +791,7 @@ No potential definition {}	電位定義 {} はありません
 No project function definition {}	プロジェクト機能定義 {} がありません
 No reference drawing {}	参照図面 {} はありません
 No region with id {}	id {} の領域はありません
+No report definition named {}	{} という名前のレポート定義はありません
 No routed item {}	配線済みのアイテム {} はありません
 No routing path or reservation {}	配線経路または予約領域 {} はありません
 No rule for {} and {}	{} と {} のルールがありません
@@ -1251,6 +1255,7 @@ Steps separated by ; or line breaks: press <tag>, release <tag>, set <tag> on|of
 Stock bar	定尺バー
 Stock length of rails, ducts and busbars	レール、ダクト、ブスバーの定尺長
 Stock length of the bars	バーの定尺長
+Stores a report definition in the project, a report of its name beside the built-in ones; a definition of the same name is replaced	レポート定義をプロジェクトに保存します。その名前のレポートが組み込みのレポートと並びます。同じ名前の定義は置き換えられます
 Stores the calibrated factors	補正係数を保存
 Strip along the walls that is no part of the working plane, in mm (default 500)	壁沿いの、作業面に含まれない帯(mm)(初期値 500)
 Structure identifiers, aspects, work areas and letter codes	構造識別子、アスペクト、作業領域、英字コード
@@ -1320,6 +1325,7 @@ The connection points of symbol {} ({}) are not those of a function of part {} (
 The copies would leave the page	コピーがページの外に出てしまいます
 The counting step must be at least 1	カウントの増分は 1 以上である必要があります
 The cycle time has to be between 1 and 10000 ms	サイクルタイムは 1 から 10000 ms の範囲である必要があります
+The definition as JSON with its name (snake_case) and title: root (page, device, function, cable or part), filter, sorts (format, descending) and columns (header, format, width, optional, aggregate), groups, total	名前 (snake_case) とタイトルを持つ JSON での定義: root (page, device, function, cable または part), filter, sorts (format, descending) と columns (header, format, width, optional, aggregate), groups, total
 The definition as JSON: root (page, device, function, cable or part), filter, sorts (format, descending) and columns (header, format, width, optional, aggregate), groups, total	JSON での定義: root (page, device, function, cable または part), filter, sorts (format, descending) と columns (header, format, width, optional, aggregate), groups, total
 The devices do not fit onto rail {}	デバイスがレール {} に収まりません
 The drawing as DXF text	DXF テキストとしての図面
@@ -1337,6 +1343,7 @@ The linked file, relative to the project folder or absolute	リンクされた�
 The luminaires on the ceiling of the room stay and shine with the field; without: the field takes their place	部屋の天井の照明器具は残り、フィールドとともに点灯します。省略時: フィールドがそれらの代わりになります
 The message text, kept for the list of accepted messages	承認済みメッセージの一覧用に保持するメッセージテキスト
 The name must not be empty	名前は空にできません
+The name of a report definition must be snake_case: {}	レポート定義の名前は snake_case にしてください: {}
 The name of that file	そのファイルの名前
 The number of copies must be between 1 and 100	コピー数は 1 から 100 の範囲である必要があります
 The number of cores must be from 1 to 60	心線数は 1 から 60 の間でなければなりません
@@ -1615,6 +1622,7 @@ z of the foot of the rod in the floor plan of the building, mm	建物の平面�
 {} is not a message code as shown by check (e.g. wires.3f9a1c)	{} は check が表示するメッセージコードではありません (例: wires.3f9a1c)
 {} is not a message fingerprint as shown by check (code:hash:item)	{} は check が表示するメッセージのフィンガープリントではありません (code:hash:item)
 {} is not in that section	{} はそのセクションにありません
+{} is the name of a built-in report	{} は組み込みレポートの名前です
 {} is the source language	{} はソース言語です
 {} must be 0 or one of {}	{} は 0 または {} のいずれかである必要があります
 {} must be at least {}	{} は {} 以上である必要があります

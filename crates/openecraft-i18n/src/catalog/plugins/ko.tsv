@@ -263,6 +263,7 @@ Deletes a page template of the project	프로젝트의 페이지 템플릿을 �
 Deletes a plot frame of the project that no page uses	어떤 페이지도 사용하지 않는 프로젝트의 플롯 프레임을 삭제합니다
 Deletes a potential definition	전위 정의를 삭제합니다
 Deletes a region; the devices in it take the structure of the place around	영역을 삭제합니다. 안의 장치는 주변 위치의 구조를 받습니다
+Deletes a report definition of the project	프로젝트의 보고서 정의를 삭제합니다
 Deletes a simulation scenario	시뮬레이션 시나리오를 삭제합니다
 Deletes a title block of the project; the pages, page templates, plot frames and page types that chose it get the default	프로젝트의 표제란을 삭제합니다. 이를 선택한 페이지, 페이지 템플릿, 플롯 프레임, 페이지 유형은 기본값을 받습니다
 Deletes a wire colour code of the project that no wire or potential uses	어떤 전선이나 전위도 사용하지 않는 프로젝트의 전선 색상 코드를 삭제합니다
@@ -622,6 +623,7 @@ Lists the reference drawings (DXF / DWG of other trades) of the pages and the le
 Lists the regions of a page (or of all pages) with their outline, what they give and the devices that take it	페이지(또는 모든 페이지)의 영역을 윤곽, 주는 내용, 그것을 받는 장치와 함께 나열합니다
 Lists the report blocks as a tree by structure level (function, then location) with their pages; fixed pages output from another project are marked frozen	보고서 블록을 구조 수준(기능, 그다음 위치)별 트리로 페이지와 함께 나열합니다. 다른 프로젝트에서 출력된 고정 페이지는 동결로 표시됩니다
 Lists the report blocks with their report, scheme, groups and generated pages	보고서, 스키마, 그룹 및 생성된 페이지와 함께 보고서 블록을 나열합니다
+Lists the report definitions stored in the project	프로젝트에 저장된 보고서 정의를 나열합니다
 Lists the report schemes (named report forms) with their settings	설정과 함께 보고서 스키마(이름이 지정된 보고서 양식)를 나열합니다
 Lists the reports (built-in and of plugins): name for report and title	보고서(기본 제공 및 플러그인)를 나열합니다: report에 사용할 이름과 제목
 Lists the routed wires of the panel layout as a wiring checklist with end treatment, state and progress	패널 레이아웃의 배선 경로가 지정된 전선을 끝단 처리, 상태 및 진행률이 포함된 배선 작업 체크리스트로 나열합니다
@@ -735,6 +737,7 @@ Name of the page	페이지 이름
 Name of the placeholder, e.g. POWER_KW for {POWER_KW}: letters, digits and _	자리 표시자 이름(예: {POWER_KW}의 경우 POWER_KW): 문자, 숫자 및 _
 Name of the prompt	지시문 이름
 Name of the region	영역의 이름
+Name of the report definition	보고서 정의의 이름
 Name of the report scheme (empty: the standard form of the report)	보고서 스키마 이름(비우면: 보고서의 표준 양식)
 Name of the safety function to remove	제거할 안전 기능 이름
 Name of the scenario	시나리오 이름
@@ -788,6 +791,7 @@ No potential definition {}	전위 정의 {} 없음
 No project function definition {}	프로젝트 기능 정의 {}이(가) 없습니다
 No reference drawing {}	참조 도면 {}이(가) 없습니다
 No region with id {}	id가 {}인 영역이 없습니다
+No report definition named {}	{}이라는 이름의 보고서 정의가 없습니다
 No routed item {}	배선 경로가 지정된 항목 {} 없음
 No routing path or reservation {}	배선 경로 또는 예약 {} 없음
 No rule for {} and {}	{}과(와) {}에 대한 규칙이 없습니다
@@ -1251,6 +1255,7 @@ Steps separated by ; or line breaks: press <tag>, release <tag>, set <tag> on|of
 Stock bar	원자재 바
 Stock length of rails, ducts and busbars	레일, 덕트 및 부스바의 재고 길이
 Stock length of the bars	바의 재고 길이
+Stores a report definition in the project, a report of its name beside the built-in ones; a definition of the same name is replaced	보고서 정의를 프로젝트에 저장하며, 그 이름의 보고서가 기본 제공 보고서 옆에 표시됩니다. 같은 이름의 정의는 대체됩니다
 Stores the calibrated factors	보정된 계수를 저장합니다
 Strip along the walls that is no part of the working plane, in mm (default 500)	작업면에 속하지 않는 벽을 따라 난 띠(mm) (기본값 500)
 Structure identifiers, aspects, work areas and letter codes	구조 식별자, 측면, 작업 영역 및 문자 코드
@@ -1320,6 +1325,7 @@ The connection points of symbol {} ({}) are not those of a function of part {} (
 The copies would leave the page	복사본이 페이지 밖으로 나갑니다
 The counting step must be at least 1	번호 증가 단계는 1 이상이어야 합니다
 The cycle time has to be between 1 and 10000 ms	사이클 타임은 1에서 10000 ms 사이여야 합니다
+The definition as JSON with its name (snake_case) and title: root (page, device, function, cable or part), filter, sorts (format, descending) and columns (header, format, width, optional, aggregate), groups, total	이름(snake_case)과 제목을 가진 JSON 형식의 정의: root (page, device, function, cable 또는 part), filter, sorts (format, descending) 및 columns (header, format, width, optional, aggregate), groups, total
 The definition as JSON: root (page, device, function, cable or part), filter, sorts (format, descending) and columns (header, format, width, optional, aggregate), groups, total	JSON 형식의 정의: root (page, device, function, cable 또는 part), filter, sorts (format, descending) 및 columns (header, format, width, optional, aggregate), groups, total
 The devices do not fit onto rail {}	장치가 레일 {}에 맞지 않습니다
 The drawing as DXF text	DXF 텍스트로서의 도면
@@ -1337,6 +1343,7 @@ The linked file, relative to the project folder or absolute	연결된 파일, �
 The luminaires on the ceiling of the room stay and shine with the field; without: the field takes their place	방의 천장에 있는 조명기구는 그대로 배열과 함께 빛을 냅니다. 없으면: 배열이 그 자리를 대신합니다
 The message text, kept for the list of accepted messages	승인된 메시지 목록에 보관되는 메시지 텍스트
 The name must not be empty	이름은 비워 둘 수 없습니다
+The name of a report definition must be snake_case: {}	보고서 정의의 이름은 snake_case여야 합니다: {}
 The name of that file	해당 파일의 이름
 The number of copies must be between 1 and 100	복사본 수는 1에서 100 사이여야 합니다
 The number of cores must be from 1 to 60	심선 수는 1에서 60 사이여야 합니다
@@ -1615,6 +1622,7 @@ z of the foot of the rod in the floor plan of the building, mm	건물 평면도�
 {} is not a message code as shown by check (e.g. wires.3f9a1c)	{}은(는) check가 표시하는 메시지 코드가 아닙니다(예: wires.3f9a1c)
 {} is not a message fingerprint as shown by check (code:hash:item)	{}은(는) check가 표시하는 메시지 지문이 아닙니다(code:hash:item)
 {} is not in that section	{}은(는) 그 구역에 없습니다
+{} is the name of a built-in report	{}은(는) 기본 제공 보고서의 이름입니다
 {} is the source language	{}은(는) 원본 언어입니다
 {} must be 0 or one of {}	{}은(는) 0 또는 {} 중 하나여야 합니다
 {} must be at least {}	{}은(는) {} 이상이어야 합니다

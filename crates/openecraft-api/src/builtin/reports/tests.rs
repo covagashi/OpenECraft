@@ -249,3 +249,72 @@ fn frozen_page(prj: &mut Project, block: &str, function: &str) -> u64 {
     pg.report = Some(ReportPart { block: block.into(), frozen: Some(PageTable { source: "Other".into(), ..Default::default() }), ..Default::default() });
     pg.id
 }
+
+/// A user-defined parts list: devices with a part, a row per part number with how many use it.
+fn parts_by_number() -> Value {
+    json!({
+        "name": "parts_by_number",
+        "title": "Parts by number",
+        "root": "device",
+        "filter": "device.part != \"\"",
+        "groups": ["device.part"],
+        "sorts": [{ "format": "device.part" }],
+        "columns": [{ "header": "Part", "format": "device.part" }, { "header": "Qty", "format": "device.part", "aggregate": "count" }],
+        "total": true,
+    })
+}
+
+#[test]
+fn a_defined_report_is_stored_listed_by_every_front_end_and_placed_by_a_report_block() {
+    use openecraft_core::model::ReportId;
+    let (p, prj) = setup();
+    let def = parts_by_number().to_string();
+    let stored = step(&p, &prj, "define_report", json!({ "definition": def }), true, &[]);
+    assert_eq!(stored.forms.report_defs.len(), 1);
+    assert_eq!(read_answer(&p, &stored, "list_report_definitions", json!({}))[0]["name"], "parts_by_number");
+    // The project's report is listed with the fixed ones and runs as its definition does.
+    let reports = p.reports_of(&stored);
+    let r = reports.iter().find(|r| r.name == "parts_by_number").expect("listed");
+    assert_eq!(crate::params::text(&r.title), "Parts by number");
+    assert!(p.reports_of(&prj).iter().all(|r| r.name != "parts_by_number"), "only in the project that defines it");
+    let mut an = openecraft_core::analysis::Analysis::build(&stored);
+    an.set_reports(reports.clone());
+    let table = an.report(&stored, ReportId::new("parts_by_number")).expect("a table");
+    let ran = read_answer(&p, &stored, "run_report_definition", json!({ "definition": def }));
+    assert_eq!(json!(table.rows), ran["rows"]);
+    assert!(table.rows.len() > 1 && table.sum_rows == 1, "{:?}", table.rows);
+    let devices: usize = table.rows[..table.rows.len() - 1].iter().map(|r| r[1].parse::<usize>().unwrap()).sum();
+    assert_eq!(table.rows.last().unwrap()[1], devices.to_string(), "the total counts every device of the rows");
+    // A report block places it on report pages.
+    let mut placed = stored.clone();
+    placed.report_blocks.push(ReportBlock { name: "Parts".into(), kind: ReportId::new("parts_by_number"), ..Default::default() });
+    let pages = report_blocks::generate_all_with(&mut placed, reports).unwrap();
+    assert!(pages > 0);
+    assert!(placed.pages.iter().any(|pg| pg.report.as_ref().is_some_and(|r| r.block == "Parts")));
+}
+
+#[test]
+fn a_definition_is_replaced_by_its_name_deleted_and_refused_when_it_cannot_run() {
+    let (p, prj) = setup();
+    let def = parts_by_number();
+    let once = step(&p, &prj, "define_report", json!({ "definition": def.to_string() }), true, &[]);
+    let mut renamed = def.clone();
+    renamed["title"] = json!("Parts");
+    let twice = step(&p, &once, "define_report", json!({ "definition": renamed.to_string() }), true, &[]);
+    assert_eq!(twice.forms.report_defs.len(), 1);
+    assert_eq!(twice.forms.report_defs[0].title, "Parts");
+    let refused = |d: Value| crate::builtin::step_testing::attempt(&p, &once, "define_report", json!({ "definition": d.to_string() })).0.unwrap_err();
+    let mut bad = def.clone();
+    bad["filter"] = json!("device.part &");
+    refused(bad);
+    let mut builtin = def.clone();
+    builtin["name"] = json!("device_list");
+    assert!(refused(builtin).contains("device_list"));
+    let mut spaced = def.clone();
+    spaced["name"] = json!("Parts List");
+    refused(spaced);
+    assert!(crate::builtin::step_testing::attempt(&p, &once, "define_report", json!({ "definition": "{" })).0.is_err());
+    let gone = step(&p, &twice, "delete_report", json!({ "name": "parts_by_number" }), true, &[]);
+    assert!(gone.forms.report_defs.is_empty());
+    assert!(crate::builtin::step_testing::attempt(&p, &gone, "delete_report", json!({ "name": "parts_by_number" })).0.is_err());
+}

@@ -61,6 +61,9 @@ struct Description {
     prompts: Vec<PromptDesc>,
     /// Data only: what symbols are in the simulation, no requests.
     device_models: Vec<crate::DeclaredDeviceModel>,
+    /// The plugin answers `list_reports` with the reports it offers for the project asked
+    /// about ([`Registry::report_source`]).
+    report_source: bool,
 }
 
 #[derive(Deserialize)]
@@ -85,6 +88,39 @@ struct ReportDesc {
     /// name the host does not know, it reads everything.
     #[serde(default)]
     reads: Vec<String>,
+}
+
+/// A report of the plugin, run by the request `report` with its name.
+fn add_report(reg: &mut Registry, transport: &Transport, r: ReportDesc) {
+    let (t, name) = (transport.clone(), r.name.clone());
+    reg.report(r.name.clone(), text(r.title, &r.name), move |prj, _| report_table(ask(&t, json!({ "method": "report", "name": name, "project": project_value(prj) }))?, prj.pages.len()))
+        .keywords(r.keywords);
+    // Declared reads: the plugin gets the project with only those areas, and the table is kept while they stay.
+    if let Some(areas) = project_areas(&r.reads) {
+        let (t, name, declared) = (transport.clone(), r.name.clone(), areas.clone());
+        reg.reads(&areas, None, move |rd| {
+            let view = rd.view(&declared);
+            report_table(ask(&t, json!({ "method": "report", "name": name, "project": project_value(&view) }))?, view.pages.len())
+        });
+    }
+}
+
+/// The reports the plugin offers for a project (`list_reports`), each run like a fixed one;
+/// none when the plugin fails to answer, so that the other reports stay listed. Names that
+/// are not snake_case are left out.
+fn project_reports(transport: &Transport, prj: &Project) -> Vec<crate::Report> {
+    #[derive(Deserialize)]
+    struct Answer {
+        reports: Vec<ReportDesc>,
+    }
+    let Some(answer) = ask(transport, json!({ "method": "list_reports", "project": project_value(prj) })).ok().and_then(|a| serde_json::from_value::<Answer>(a).ok()) else {
+        return Vec::new();
+    };
+    let mut reg = Registry::default();
+    for r in answer.reports.into_iter().filter(|r| crate::is_snake_case(&r.name)) {
+        add_report(&mut reg, transport, r);
+    }
+    reg.reports
 }
 
 /// The areas of `names`, when every one is a part of the project the host sends.
@@ -462,17 +498,11 @@ impl Plugin for External {
             }
         }
         for r in desc.reports {
-            let (t, name) = (self.transport.clone(), r.name.clone());
-            reg.report(r.name.clone(), text(r.title, &r.name), move |prj, _| report_table(ask(&t, json!({ "method": "report", "name": name, "project": project_value(prj) }))?, prj.pages.len()))
-                .keywords(r.keywords);
-            // Declared reads: the plugin gets the project with only those areas, and the table is kept while they stay.
-            if let Some(areas) = project_areas(&r.reads) {
-                let (t, name, declared) = (self.transport.clone(), r.name.clone(), areas.clone());
-                reg.reads(&areas, None, move |rd| {
-                    let view = rd.view(&declared);
-                    report_table(ask(&t, json!({ "method": "report", "name": name, "project": project_value(&view) }))?, view.pages.len())
-                });
-            }
+            add_report(reg, &self.transport, r);
+        }
+        if desc.report_source {
+            let t = self.transport.clone();
+            reg.report_source(move |prj| project_reports(&t, prj));
         }
         for e in desc.exporters {
             let (t, name) = (self.transport.clone(), e.name.clone());

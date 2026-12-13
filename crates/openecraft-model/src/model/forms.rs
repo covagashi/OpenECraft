@@ -24,6 +24,10 @@ pub struct Forms {
     /// Named report forms.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub schemes: Vec<ReportScheme>,
+    /// Reports of the project made of formats (roadmap 3.20), published beside the
+    /// built-in ones under their names.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub report_defs: Vec<ReportDef>,
     /// Plot frames defined for the project.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub frames: Vec<super::frame::PlotFrame>,
@@ -453,7 +457,7 @@ impl FormItem {
 
 /// A report built from formats (roadmap 3.20): the objects of one kind that a filter
 /// keeps, in the order of its sorts, with a column per format; objects equal in all its
-/// group formats share one row. Not stored yet.
+/// group formats share one row. A project keeps its own in [`Forms::report_defs`].
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct ReportDef {

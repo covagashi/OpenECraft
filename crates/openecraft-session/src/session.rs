@@ -1049,7 +1049,7 @@ impl Session {
         let lang = openecraft_i18n::lang();
         if self.opening.is_none() && !self.awaiting && self.analysis_outdated(lang) {
             if self.replaced {
-                self.open_in_background(plugins.checks().cloned().collect(), plugins.reports().cloned().collect());
+                self.open_in_background(plugins.checks().cloned().collect(), plugins.reports_of(&self.prj));
             } else {
                 match self.runner.clone() {
                     Some(runner) if !std::mem::take(&mut self.build_here) => self.rebuild_beside(&runner, plugins, lang),
@@ -1195,7 +1195,7 @@ impl Session {
                 }
             }
             None => {
-                self.analysis = analyse(&self.prj, &mut self.cache, before.as_ref(), plugins.reports().cloned(), |p, a, q| plugins.check_in(q, p, a), &|_| {});
+                self.analysis = analyse(&self.prj, &mut self.cache, before.as_ref(), plugins.reports_of(&self.prj), |p, a, q| plugins.check_in(q, p, a), &|_| {});
                 self.issues_of = Some((self.history.rev, lang));
             }
             Some(runner) => {
@@ -1227,7 +1227,7 @@ impl Session {
     fn build_keeping_issues(&mut self, plugins: &Plugins, before: Option<openecraft_core::routing3d::Routing>) {
         let shape = self.shown_shape;
         let issues = std::mem::take(&mut self.analysis.issues);
-        self.analysis = analyse(&self.prj, &mut self.cache, before.as_ref(), plugins.reports().cloned(), |_, _, _| Vec::new(), &|_| {});
+        self.analysis = analyse(&self.prj, &mut self.cache, before.as_ref(), plugins.reports_of(&self.prj), |_, _, _| Vec::new(), &|_| {});
         self.analysis.issues = issues;
         self.drop_misplaced(shape);
     }
@@ -1249,7 +1249,7 @@ impl Session {
         if self.analysis.id != 0 && self.shown_shape != Some(shape::of(&self.prj)) {
             self.kept_routing = Some(self.analysis.routing.clone());
             let mut empty = Analysis::default();
-            empty.set_reports(plugins.reports().cloned());
+            empty.set_reports(plugins.reports_of(&self.prj));
             let old = std::mem::replace(&mut self.analysis, empty);
             self.discard(old);
             self.shown_shape = None;
@@ -1262,7 +1262,7 @@ impl Session {
         if let Some(from) = self.cache_rev {
             queries.set_changes(self.history.changes_since(from));
         }
-        let (prj, reports) = (self.prj.clone(), plugins.reports().cloned().collect::<Vec<Report>>());
+        let (prj, reports) = (self.prj.clone(), plugins.reports_of(&self.prj));
         let wanted: Vec<ReportId> = self.reports.lock().map(|r| r.wanted.iter().copied().collect()).unwrap_or_default();
         let job = move |ctx: &Ctx| -> Option<Rebuilt> {
             // Stops the build at its next step: the unwinding is caught below and is not a failure.
@@ -1612,7 +1612,7 @@ impl Session {
     /// (a newer revision).
     fn check_beside(&mut self, runner: &Runner, plugins: &Plugins, snapshot: (Project, QueryDb, Option<openecraft_core::routing3d::Routing>), lang: openecraft_i18n::Lang) {
         let (prj, mut cache, before) = snapshot;
-        let (checks, reports, rev) = (plugins.checks().cloned().collect::<Vec<Check>>(), plugins.reports().cloned().collect::<Vec<Report>>(), self.history.rev);
+        let (checks, reports, rev) = (plugins.checks().cloned().collect::<Vec<Check>>(), plugins.reports_of(&prj), self.history.rev);
         let job = move |ctx: &Ctx| {
             let mut checked = Checked { issues: Vec::new(), queries: CheckQueries::default(), rev, lang };
             openecraft_i18n::with_lang(lang, || {
@@ -1845,7 +1845,7 @@ impl Session {
             prj: self.prj.clone(),
             cache: self.cache.clone(),
             checks: plugins.checks().cloned().collect(),
-            reports: plugins.reports().cloned().collect(),
+            reports: plugins.reports_of(&self.prj),
             lang: openecraft_i18n::lang(),
         }
     }

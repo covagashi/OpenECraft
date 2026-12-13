@@ -479,11 +479,15 @@ fn list_checks(plugins: &Plugins, prj: Option<&mut Project>, _: &Args, _: &mut d
     Ok(Value::Array(list))
 }
 
-fn list_reports(plugins: &Plugins, _: Option<&mut Project>, a: &Args, _: &mut dyn Files) -> Result<Value, String> {
+fn list_reports(plugins: &Plugins, prj: Option<&mut Project>, a: &Args, _: &mut dyn Files) -> Result<Value, String> {
     let query = a.str("search").unwrap_or("");
+    let reports = match prj {
+        Some(prj) => plugins.reports_of(prj),
+        None => plugins.reports().cloned().collect(),
+    };
     Ok(Value::Array(
-        plugins
-            .reports()
+        reports
+            .iter()
             .map(|r| (r, text(&r.title).to_string()))
             .filter(|(r, t)| r.matches(t, query))
             .map(|(r, t)| json!({ "name": r.name, "title": t, "keywords": r.keywords }))
@@ -492,11 +496,11 @@ fn list_reports(plugins: &Plugins, _: Option<&mut Project>, a: &Args, _: &mut dy
 }
 
 fn report(plugins: &Plugins, prj: Option<&mut Project>, a: &Args, files: &mut dyn Files) -> Result<Value, String> {
-    let id = report_id(plugins, a.req("kind"))?;
     let prj = need(prj)?;
+    let id = report_id(plugins, Some(prj), a.req("kind"))?;
     let mut an = Analysis::build(prj);
-    an.set_reports(plugins.reports().cloned());
-    let title = plugins.report(id.as_str()).map(|r| text(&r.title).to_string()).unwrap_or_else(|| id.title());
+    an.set_reports(plugins.reports_of(prj));
+    let title = plugins.report_of(prj, id.as_str()).map(|r| text(&r.title).to_string()).unwrap_or_else(|| id.title());
     let mut table = an.report(prj, id).map(|t| (*t).clone()).unwrap_or_default();
     let mut unknown: Vec<String> = Vec::new();
     let form = a.str("scheme").map(|name| prj.forms.schemes.iter().find(|s| s.kind == id && s.name == name).map(|s| &s.form).ok_or_else(|| tr_fmt!("Unknown report scheme: {}", name))).transpose()?;
@@ -664,7 +668,7 @@ pub fn export_content(plugins: &Plugins, prj: &Project, a: &Args, file: Option<&
     }
     translation::with_language(prj, &lang, |prj| {
         let mut an = Analysis::build(prj);
-        an.set_reports(plugins.reports().cloned());
+        an.set_reports(plugins.reports_of(prj));
         (e.run)(prj, &an, &Args(&args))
     })
 }
@@ -672,7 +676,7 @@ pub fn export_content(plugins: &Plugins, prj: &Project, a: &Args, file: Option<&
 fn add_page(plugins: &Plugins, prj: Option<&mut Project>, a: &Args, _: &mut dyn Files) -> Result<Value, String> {
     let report = match a.str("kind").map(|k| k.trim().to_ascii_lowercase()) {
         Some(k) if !matches!(k.as_str(), "schematic" | "overview" | "graphic" | "graphics" | "cover" | "mounting" | "drilling" | "installation_plan" | "model_view") => {
-            Some(report_id(plugins, &k).map_err(|_| tr_fmt!("Unknown page type: {} (schematic, overview, graphic, cover, mounting, drilling, installation_plan, model_view or a report of list_reports)", k))?)
+            Some(report_id(plugins, prj.as_deref(), &k).map_err(|_| tr_fmt!("Unknown page type: {} (schematic, overview, graphic, cover, mounting, drilling, installation_plan, model_view or a report of list_reports)", k))?)
         }
         _ => None,
     };
