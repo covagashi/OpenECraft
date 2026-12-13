@@ -256,10 +256,12 @@ fn check_foreign_keys(keys: &[(String, String, u64)]) -> Vec<Issue> {
 }
 
 /// The number of project text lines without a translation, for each target language: all the
-/// `translations` check reads, so that an edit that changes none of them leaves its issues.
+/// `translations` check reads, so that an edit that changes none of them leaves its issues. The source
+/// language misses nothing, also when it is still among the targets (`translation::missing`).
 fn untranslated(prj: &Project) -> Vec<(String, usize)> {
     let lines = openecraft_core::translation::source_lines(prj);
-    prj.languages.targets.iter().map(|l| (l.clone(), lines.iter().filter(|line| prj.languages.lookup(line, l).is_none()).count())).collect()
+    let targets = prj.languages.targets.iter().filter(|l| **l != prj.languages.source);
+    targets.map(|l| (l.clone(), lines.iter().filter(|line| prj.languages.lookup(line, l).is_none()).count())).collect()
 }
 
 /// Project texts without a translation into a target language.
