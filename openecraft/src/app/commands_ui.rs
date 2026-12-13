@@ -1344,6 +1344,7 @@ impl App {
         if self.dialogs.begin(esc && !peek, &order) {
             ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, Key::Escape));
         }
+        self.dialogs.tab(ctx);
         if self.recording.is_some() {
             self.record_shortcut(ctx);
             return;
@@ -1351,6 +1352,7 @@ impl App {
         if self.ribbon.tips.is_some() {
             return;
         }
+        self.backstage_keys(ctx);
         let page_active = self.active_doc.is_page() && self.backstage.is_none();
         self.editor.keys_active = page_active && !self.search.is_open();
         self.panel_ui.keys_active = self.active_doc == Pane::LayoutView;

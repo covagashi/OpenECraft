@@ -155,6 +155,7 @@ impl App {
             }
             ui.horizontal(|ui| {
                 let tab = draft.tab;
+                openecraft_ui::tabs::ctrl_tab(ui, &mut draft.tab, &[Tab::Text, Tab::Elements]);
                 ui.selectable_value(&mut draft.tab, Tab::Text, tr("Text"));
                 ui.selectable_value(&mut draft.tab, Tab::Elements, tr("Elements"));
                 // A row being typed on the Elements tab is dropped with the tab.

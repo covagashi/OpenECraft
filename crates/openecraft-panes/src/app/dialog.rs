@@ -1,7 +1,9 @@
 //! The dialogs of the editor (settings, properties, page and project properties, the
 //! small dialogs of the tools) behave alike: they open centred over the editor (or
 //! beside a point), keep the place and size the user gave them, and Esc closes the one
-//! on top. `Dialogs` decides which one that is without drawing anything.
+//! on top. `Dialogs` decides which one that is without drawing anything. Tab and
+//! Shift+Tab move the keyboard focus through the fields of the dialog on top and stay
+//! in it: from the last field Tab goes back to the first.
 
 /// The dialogs shown and the one Esc closes.
 #[derive(Default)]
@@ -12,6 +14,12 @@ pub struct Dialogs {
     pub shown: Vec<egui::Id>,
     /// The dialog Esc closes in this frame.
     pub close: Option<egui::Id>,
+    /// The dialog on top.
+    pub top: Option<egui::Id>,
+    /// Frames in which Tab keeps the focus in the dialog on top (this one and the next
+    /// two: egui hands on the focus from the last field in the next frame, and from the
+    /// title bar of the window in the one after).
+    pub tabbing: u8,
 }
 
 /// The dialog on top: the last of `open` in the window order (back to front), or the
@@ -20,13 +28,28 @@ pub fn topmost(order: &[egui::Id], open: &[egui::Id]) -> Option<egui::Id> {
     order.iter().rev().find(|id| open.contains(id)).or_else(|| open.last()).copied()
 }
 
+/// The window (area) of the widget with the keyboard focus.
+fn focus_layer(ctx: &egui::Context) -> Option<egui::Id> {
+    ctx.memory(|m| m.focused()).and_then(|f| ctx.read_response(f)).map(|r| r.layer_id.id)
+}
+
 impl Dialogs {
     /// Start of a frame: `esc` pressed (not taken by anything else) closes the dialog on
     /// top of `order` (window layers, back to front). Returns whether a dialog takes it.
     pub fn begin(&mut self, esc: bool, order: &[egui::Id]) -> bool {
         self.open = std::mem::take(&mut self.shown);
-        self.close = if esc { topmost(order, &self.open) } else { None };
+        self.top = topmost(order, &self.open);
+        self.close = if esc { self.top } else { None };
         self.close.is_some()
+    }
+
+    /// Start of a frame, after [`Dialogs::begin`], before anything is drawn: Tab or
+    /// Shift+Tab pressed while no widget or one of the dialog on top has the keyboard
+    /// focus keeps the focus in that dialog.
+    pub fn tab(&mut self, ctx: &egui::Context) {
+        let tab = ctx.input(|i| i.events.iter().any(|e| matches!(e, egui::Event::Key { key: egui::Key::Tab, pressed: true, modifiers, .. } if !modifiers.ctrl && !modifiers.command && !modifiers.alt)));
+        let inside = self.top.is_some() && focus_layer(ctx).is_none_or(|l| Some(l) == self.top);
+        self.tabbing = if tab && inside { 3 } else { self.tabbing.saturating_sub(1) };
     }
 
     /// Dialog `id` is shown in this frame; true when Esc closes it (it is gone then).
@@ -58,6 +81,21 @@ impl Dialogs {
         }
         let opens = self.opens(id);
         let esc = self.shown(id);
+        // Tab went past the last field (or came from nowhere): to the first field, over
+        // the title bar of the window (which takes the focus before the fields).
+        if self.tabbing > 0 && self.top == Some(id) {
+            let title = ctx.memory(|m| m.focused()) == Some(id.with("__title_click"));
+            if title {
+                ctx.memory_mut(|m| m.move_focus(egui::FocusDirection::Next));
+            } else if focus_layer(ctx) != Some(id) {
+                ctx.memory_mut(|m| {
+                    if let Some(f) = m.focused() {
+                        m.surrender_focus(f);
+                    }
+                    m.move_focus(egui::FocusDirection::Next);
+                });
+            }
+        }
         let w = egui::Window::new(title).id(id).collapsible(false).constrain(true);
         let w = match at {
             Some(at) if opens => w.pivot(egui::Align2::LEFT_TOP).current_pos(at),

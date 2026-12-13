@@ -349,6 +349,8 @@ pub struct App {
     ribbon: ribbon_ui::RibbonUi,
     /// Open page of the backstage (File tab).
     backstage: Option<crate::ribbon::Page>,
+    /// The entry of the backstage Up and Down moved to (index of `ribbon::backstage_entries`).
+    backstage_cursor: Option<usize>,
     /// Project files opened or saved lately (desktop), pinned ones first.
     recent: Vec<crate::recent::Recent>,
     /// File › Copy project: the number of the project it copies and the dialog.
@@ -720,6 +722,7 @@ impl App {
             server_auto: crate::server_save::Auto::default(),
             ribbon,
             backstage: None,
+            backstage_cursor: None,
             recent,
             copy_project: None,
             window_drops: Vec::new(),
