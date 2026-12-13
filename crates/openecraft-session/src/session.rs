@@ -176,6 +176,8 @@ pub struct Session {
     index_writes: Option<u64>,
     /// The count of writes at the last commit: a commit without a write since compares nothing.
     committed_writes: u64,
+    /// The revision a commit left with the ids of the devices synced: a move of symbols after it syncs nothing.
+    ids_synced_rev: Option<u64>,
     /// History state of the last save; none: the project differs from every file.
     saved: Option<u64>,
     /// File the project was opened from or saved to.
@@ -202,6 +204,8 @@ pub struct Session {
     /// The history state whose write failed (not tried again until the state changes)
     /// and the error to show once.
     store_failed: Option<u64>,
+    /// How many times the project was written to its folder ([`Session::store_writes`]).
+    store_writes: u64,
     save_error: Option<String>,
     /// Files of the folder another program changed that a write would have replaced.
     store_foreign: usize,
@@ -406,6 +410,7 @@ impl Session {
             index_rev: 0,
             index_writes: None,
             committed_writes: 0,
+            ids_synced_rev: None,
             saved,
             file_name,
             tracked,
@@ -413,6 +418,7 @@ impl Session {
             copies,
             stored: None,
             store_failed: None,
+            store_writes: 0,
             stored_checked: false,
             save_error: None,
             store_foreign: 0,
@@ -679,6 +685,7 @@ impl Session {
         };
         match folder.and_then(write) {
             Ok(saved) => {
+                self.store_writes += 1;
                 self.stored = Some(self.prj.clone());
                 self.stored_checked = true;
                 if let Some((_, registered)) = &mut self.working {
@@ -888,6 +895,25 @@ impl Session {
         Ok(value)
     }
 
+    /// Runs the commands of `batch` as one transaction (see `Plugins::run_batch`): one undo step, written to the
+    /// project's store once and analysed once, at the next refresh. When a command fails the project is as it was and
+    /// the error names the step. Gives the answer of every command.
+    pub fn run_batch(&mut self, plugins: &Plugins, batch: &openecraft_api::Batch, origin: openecraft_core::engine::Origin) -> Result<Vec<serde_json::Value>, String> {
+        self.commit(true);
+        let known = self.prj.open.is_empty();
+        self.prj.changed();
+        let (values, kept) = plugins.run_batch(batch, &mut self.history, &mut self.prj.project, origin, true, known)?;
+        self.structure_kept.extend(kept);
+        self.flush_store();
+        Ok(values)
+    }
+
+    /// How many times the project was written to its project folder since the session began: once per change, once
+    /// per batch.
+    pub fn store_writes(&self) -> u64 {
+        self.store_writes
+    }
+
     /// The warnings to show once: devices kept out of structure boxes, edits taken back ([`Session::refused`]).
     pub fn take_notes(&mut self) -> Vec<String> {
         let mut notes = std::mem::take(&mut self.structure_kept);
@@ -936,22 +962,32 @@ impl Session {
         // it back with them.
         // Ops beside the pages (a layer, a part) may add, remove or rename library items.
         let beside = !self.prj.open.iter().all(openecraft_core::engine::op::on_page);
+        // Symbols moved, turned or mirrored on a project whose ids are synced give no device, name or level: the walk of the
+        // whole project that syncs the ids is left out (roadmap 1.2). Undo, redo and a rebase change the revision. Named
+        // pages mean no structure boxes or regions that give identifiers, which would rename devices by their place.
+        let ids_kept = named.is_some() && self.ids_synced_rev == Some(self.history.rev) && self.prj.open.iter().all(moves_symbols);
         let kept = {
             // Devices placed in any way get their hidden id now, so it stays the same in every save.
             let committed = self.history.committed();
             self.prj.writes += 1;
             self.prj.changed();
             let (prj, pages) = (&mut self.prj.project, named.as_deref());
-            prj.sync_device_ids();
+            // Read only, by what the sync writes: a comparison of the project would fail on a value that is no number.
+            debug_assert!(!ids_kept || prj.device_ids_current(), "a move of symbols left device ids to sync");
+            if !ids_kept {
+                sync_ids(prj);
+            }
             // Library items added, removed or renamed get and keep their ids; ops on what pages hold touch none.
             if pages.is_none() || beside {
                 prj.follow_library_ids(committed);
             }
             let kept = openecraft_core::structure_boxes::follow(prj, committed);
             // New cables leaving an enclosure get their cable glands.
-            openecraft_core::routing3d::glands::follow(prj, committed, pages);
+            let glands = openecraft_core::routing3d::glands::follow(prj, committed, pages);
             // The fixups renamed devices: an identifier they no longer use is dropped in this step, not in the next one.
-            prj.sync_device_ids();
+            if !ids_kept || !glands.added.is_empty() {
+                sync_ids(prj);
+            }
             kept
         };
         if let Some(reason) = openecraft_core::model::protection::refused(self.history.committed(), &self.prj, command) {
@@ -966,6 +1002,7 @@ impl Session {
             self.drop_open();
             return Err(openecraft_i18n::tr("The change could not be made an undo step and was not made").to_string());
         };
+        self.ids_synced_rev = Some(self.history.rev);
         // Devices kept out of their structure box are shown for a step that stands only.
         self.structure_kept.extend(kept);
         self.committed_writes = self.prj.writes();
@@ -1343,9 +1380,11 @@ impl Session {
     /// The pages are typed ops (the ops of what `report_blocks::follow` did to a copy): joined to the last step when no
     /// edit is pending, otherwise kept open for the commit of that edit.
     fn follow_report_blocks(&mut self) {
-        if !self.prj.report_blocks.iter().any(|b| b.auto) {
+        // Read first: the project is copied only when a block gets pages, not after every edit (roadmap 1.2).
+        if !openecraft_core::report_blocks::outdated(&self.prj, &self.analysis) {
             return;
         }
+        openecraft_core::engine::stats::cloned_project();
         let mut next = Project::clone(&self.prj);
         // A write is counted only for pages added or removed: one that changes nothing would hold back
         // the checks in a worker until a commit ([`Session::check_request`]).
@@ -1518,6 +1557,35 @@ impl Session {
         if shape != Some(shape::of(&self.prj)) {
             self.analysis.issues.retain(|i| i.target.is_none());
         }
+    }
+
+    /// A check run of a part of the project can bring the messages of that part up to date: the
+    /// messages shown are of an earlier state (the checks were cancelled or still run) while the
+    /// analysis shown is that of the project as it is now, no build runs and no edit is open.
+    pub fn can_check_scoped(&self) -> bool {
+        !self.issues_current()
+            && self.analysis.id != 0
+            && self.analysis_rev == self.history.rev
+            && self.analysis_lang == openecraft_i18n::lang()
+            && !self.stale
+            && self.rebuilding_for.is_none()
+            && !self.has_open_ops()
+            && self.shown_shape == Some(shape::of(&self.prj))
+    }
+
+    /// A check run of a scope on the analysis shown (roadmap F15.3, `Plugins::check_run`): the
+    /// messages of the scope are found again in the project as it is now, the others stay as the
+    /// earlier state gave them (those pointing at a place only while the places are the same,
+    /// [`Session::drop_misplaced`]). The messages stay marked as of an earlier state
+    /// ([`Session::issues_current`]); the next check of the whole project replaces them all.
+    /// False, changing nothing, when [`Session::can_check_scoped`] says no.
+    pub fn check_scoped(&mut self, plugins: &Plugins, run: &openecraft_api::CheckRun) -> bool {
+        if !self.can_check_scoped() {
+            return false;
+        }
+        self.drop_misplaced(self.shown_shape);
+        self.analysis.issues = plugins.check_run(&self.prj, &self.analysis, run, &self.analysis.issues);
+        true
     }
 
     /// Runs the checks of the analysis shown here.
@@ -1998,6 +2066,18 @@ impl<A> Guard<A> {
 
 fn first_schematic(prj: &Project) -> usize {
     prj.pages.iter().position(|p| p.kind == PageKind::Schematic).unwrap_or(0)
+}
+
+/// Syncs the ids of the devices of the whole project ([`Project::sync_device_ids`]), counted.
+fn sync_ids(prj: &mut Project) {
+    openecraft_core::engine::stats::synced_ids();
+    prj.sync_device_ids();
+}
+
+/// `op` moves, turns or mirrors a symbol: it gives no device, name or structure level and takes none away.
+fn moves_symbols(op: &Op) -> bool {
+    use openecraft_core::engine::PropRef;
+    matches!(op, Op::Typed(TypedOp::SetProp { prop: PropRef::SymbolPos | PropRef::SymbolRot | PropRef::SymbolMirror, .. }))
 }
 
 #[cfg(any(test, feature = "test-support"))]

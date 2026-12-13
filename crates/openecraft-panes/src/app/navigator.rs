@@ -32,7 +32,7 @@ impl PageAction {
 pub fn device_nodes(ui: &mut egui::Ui, nodes: &[openecraft_view::Node<&String>], device: &mut dyn FnMut(&mut egui::Ui, &String)) {
     for node in nodes {
         let title = if node.structure.is_empty() { tr("(no structure)").to_string() } else { node.title.clone() };
-        egui::CollapsingHeader::new(RichText::new(title).strong()).id_salt(("structure", node.structure.as_str())).default_open(true).show(ui, |ui| {
+        openecraft_ui::tree::node(ui, egui::CollapsingHeader::new(RichText::new(title).strong()).default_open(true), ("structure", node.structure.as_str()), |ui| {
             for tag in &node.items {
                 device(ui, tag);
             }

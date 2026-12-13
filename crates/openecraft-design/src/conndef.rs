@@ -1,7 +1,7 @@
-//! Connection definition points: placed on a wire, they define the number, colour
-//! and cross-section of the whole connection (the number of the wire alone when the
-//! project numbers every wire) and the cable core of that wire. The
-//! wires take the values when a point is placed, changed or applied again.
+//! Connection definition points: placed on a wire, they define the number, colour,
+//! cross-section and connection class of the whole connection (the number of the wire
+//! alone when the project numbers every wire) and the cable core of that wire. The wires
+//! take the values when a point is placed, changed or applied again.
 
 use crate::geom::P;
 use crate::model::*;
@@ -24,6 +24,7 @@ pub fn adopt(prj: &Project, open: &Netlist, page: usize, pos: P) -> ConnDef {
     if let Some(w) = wire_at(pg, pos) {
         cd.color = w.color.clone();
         cd.cross_section = w.cross_section.clone();
+        cd.class = w.class.clone();
         cd.set_cable(w.cable.clone());
         cd.core = w.core.clone();
         cd.number = w.number.clone();
@@ -44,6 +45,7 @@ fn differs(prj: &Project, open: &Netlist, page: usize, cd: &ConnDef, net: &Net) 
         differs |= numbered && !cd.number.is_empty() && (w.number != cd.number || !w.number_fixed);
         differs |= !cd.color.is_empty() && w.color != cd.color;
         differs |= !cd.cross_section.is_empty() && w.cross_section != cd.cross_section;
+        differs |= !cd.class.is_empty() && w.class != cd.class;
     }
     if let Some(w) = wire_at(pg, cd.pos) {
         differs |= w.cable != cd.cable || (!cd.cable.is_empty() && w.core != cd.core);
@@ -67,6 +69,9 @@ pub fn apply(prj: &mut Project, open: &Netlist, page: usize, id: u64) -> usize {
             }
             if !cd.cross_section.is_empty() {
                 w.cross_section = cd.cross_section.clone();
+            }
+            if !cd.class.is_empty() {
+                w.class = cd.class.clone();
             }
         }
     }
@@ -101,7 +106,7 @@ pub fn apply_all(prj: &mut Project) -> usize {
 
 /// Text shown beside the point.
 pub fn label(cd: &ConnDef) -> String {
-    let mut parts: Vec<&str> = [&cd.number, &cd.color, &cd.cross_section].into_iter().map(String::as_str).filter(|s| !s.is_empty()).collect();
+    let mut parts: Vec<&str> = [&cd.number, &cd.class, &cd.color, &cd.cross_section].into_iter().map(String::as_str).filter(|s| !s.is_empty()).collect();
     let core = if cd.cable.is_empty() { String::new() } else { format!("{}:{}", cd.cable, cd.core) };
     if !core.is_empty() {
         parts.push(&core);
@@ -129,7 +134,7 @@ pub fn problems(prj: &Project, open: &Netlist) -> Vec<Issue> {
                 // Numbered per wire, points on different wires may give different numbers.
                 let one_number = other_wires == &numbered;
                 let other = prj.pages[*opi].conn_defs.iter().find(|c| c.id == *oid);
-                let same = other.is_some_and(|o| (o.number == cd.number || !one_number) && o.color == cd.color && o.cross_section == cd.cross_section);
+                let same = other.is_some_and(|o| (o.number == cd.number || !one_number) && o.color == cd.color && o.cross_section == cd.cross_section && o.class == cd.class);
                 if !same {
                     v.push(crate::issue!(Severity::Warning, target, "Connection {} has contradicting connection definition points", crate::wirenum::number_of(prj, &open.nets[n])));
                 }

@@ -207,6 +207,7 @@ By cross-section (thickest first)	Kesite göre (önce en kalın)
 By device	Cihaza göre
 By position (top left first)	Konuma göre (önce sol üst)
 By wire number	Tel numarasına göre
+CH (Switzerland)	CH (İsviçre)
 CPU	CPU
 Cable bridge	Kablo köprüsü
 Cable connection diagram	Kablo bağlantı şeması
@@ -293,6 +294,7 @@ Circuit breaker 3-pole QF (GB)	Devre kesici 3 kutuplu QF (GB)
 Circuit breaker 3-pole QF (GOST)	Devre kesici 3 kutuplu QF (GOST)
 Circuit breaker 3-pole, thermal-magnetic	Devre kesici 3 kutuplu, termik-manyetik
 Circuit breaker 4-pole	Devre kesici 4 kutuplu
+Circuit breaker 4-pole, thermal-magnetic	Devre kesici 4 kutuplu, termik-manyetik
 Circuit breakers, fuses, disconnectors and overload relays	Devre kesiciler, sigortalar, ayırıcılar ve aşırı yük röleleri
 Circuit diagrams	Devre şemaları
 Circuits, protective devices, switches and terminals labelled	Devreler, koruma cihazları, anahtarlar ve klemensler etiketli
@@ -410,6 +412,7 @@ Cover sheet, single-line overview, schematic pages, bill of materials, enclosure
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	Kapak sayfası, içindekiler, fonksiyon ve konumlu şema sayfaları, cihaz listesi, malzeme listesi, klemens ve kablo şemaları
 Create projects	Proje oluştur
 Creation date	Oluşturma tarihi
+Cross reference display	Çapraz referans gösterimi
 Cross-section of the motor circuit	Motor devresinin kesiti
 Cross-section {} carries {} A, less than the {} A of {}	{} kesiti {} A taşıyor, {} A gerektiren {} için yetersiz
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	Sayfa {} üzerindeki kesişme tellerine uymuyor: dört yönde de tel gerekir ve orada bağlantı noktası olmamalı
@@ -507,6 +510,7 @@ Digital output module	Dijital çıkış modülü
 Dimmer (installation)	Dimmer (tesisat)
 Diodes and LEDs	Diyotlar ve LED'ler
 Directional valve	Yön kontrol valfi
+Directions of interruption points	Kesinti noktalarının yönleri
 Disconnect switch 3-pole (NFPA)	Ayırıcı şalter 3 kutuplu (NFPA)
 Disconnect terminal	Ayırıcı klemens
 Disconnection (s)	Açma (s)
@@ -519,6 +523,8 @@ Disconnector 3-pole DS (JIS)	Ayırıcı 3 kutuplu DS (JIS)
 Disconnector 3-pole QS (GB)	Ayırıcı 3 kutuplu QS (GB)
 Disconnector 3-pole QS (GOST)	Ayırıcı 3 kutuplu QS (GOST)
 Disconnector 3-pole, lockable	Ayırıcı 3 kutuplu, kilitlenebilir
+Disconnector 4-pole	Ayırıcı 4 kutuplu
+Disconnector 4-pole, lockable	Ayırıcı 4 kutuplu, kilitlenebilir
 Displacement	Deplasman hacmi
 Distribution board	Dağıtım panosu
 Distribution board (IEC 61439)	Dağıtım panosu (IEC 61439)
@@ -684,6 +690,7 @@ Filter fan with outlet filter	Çıkış filtreli filtreli fan
 Filter rating	Filtre inceliği
 Fire barriers and protection against thermal effects	Yangın bariyerleri ve termal etkilere karşı koruma
 Firmware version	Donanım yazılımı sürümü
+First column of the page (continues over the project or the structure)	Sayfanın ilk sütunu (proje veya yapı boyunca devam eder)
 First end only	Yalnızca ilk uç
 First floor	Birinci kat
 Fitting	Rakor
@@ -941,7 +948,11 @@ Internal	Dahili
 Internal target	Dahili hedef
 International foot	Uluslararası fit
 Interruption direction	Kesinti yönü
+Interruption point '{}' comes from page {}, where no point of its name goes out	Kesinti noktası '{}' sayfa {} üzerinden geliyor, orada bu adda giden bir nokta yok
+Interruption point '{}' goes on at page {}, where no point of its name comes in	Kesinti noktası '{}' sayfa {} üzerinde devam ediyor, orada bu adda gelen bir nokta yok
 Interruption point '{}' has no counterpart	Kesinti noktası '{}' için karşılık yok
+Interruption point '{}' is set to incoming, but no earlier page has a point of its name	Kesinti noktası '{}' gelen olarak ayarlı, ancak önceki hiçbir sayfada bu adda bir nokta yok
+Interruption point '{}' is set to outgoing, but no later page has a point of its name	Kesinti noktası '{}' giden olarak ayarlı, ancak sonraki hiçbir sayfada bu adda bir nokta yok
 Invalid bend {}	Geçersiz büküm {}
 Invalid configuration: {}	Geçersiz yapılandırma: {}
 Invalid feedback: {}	Geçersiz geri bildirim: {}
@@ -987,6 +998,7 @@ LED	LED
 Labeling scheme (default: the scheme selected in the project)	Etiketleme şeması (varsayılan: projede seçili şema)
 Lamp voltage	Lamba gerilimi
 Languages and dictionary	Diller ve sözlük
+Last column of the page	Sayfanın son sütunu
 Last edited by	Son düzenleyen
 Last inspection	Son muayene
 Last revision	Son revizyon
@@ -1067,6 +1079,7 @@ Main switch	Ana şalter
 Main switch 1-pole	Ana şalter 1 kutuplu
 Main switch 2-pole	Ana şalter 2 kutuplu
 Main switch 3-pole	Ana şalter 3 kutuplu
+Main switch 4-pole	Ana şalter 4 kutuplu
 Main switchboard	Ana şalt panosu
 Mains	Şebeke
 Mains and delta contactor	Şebeke ve üçgen kontaktörü
@@ -1186,6 +1199,7 @@ Mounting site	Montaj alanı
 Mounting type	Sabitleme türü
 Multi-line text	Çok satırlı metin
 N terminal	N klemensi
+N terminal, square (CH)	N klemensi, kare (CH)
 NC contact (NFPA)	NK kontak (NFPA)
 NC contact K (GOST)	NK kontak K (GOST)
 NC contact KA (GB)	NK kontak KA (GB)
@@ -1229,6 +1243,7 @@ New own item of the visual inspection	Gözle muayenenin yeni kendi maddesi
 Nibbling	Nibbling
 No blind is \"{}\": {}	Hiçbir güneşlik \"{}\" değildir: {}
 No client number is left for this working copy	Bu çalışma kopyası için istemci numarası kalmadı
+No connection between {} and {}	{} ile {} arasında bağlantı yok
 No connection {}	{} bağlantısı yok
 No core {} on cable {}	{1} kablosunda {0} damarı yok
 No devices to add to the single-line diagram	Tek hat şemasına eklenecek cihaz yok
@@ -1248,6 +1263,7 @@ No page or page item with id {}	{} kimlikli sayfa veya sayfa öğesi yok
 No pin {} on plug {}	{1} fişinde {0} pini yok
 No plugs	Konnektör yok
 No reference drawing {} on the page	Sayfada {} referans çizimi yok
+No report block at or below {}	{} seviyesinde veya altında rapor bloğu yok
 No room has luminaires or asks for light	Hiçbir odada armatür yok veya ışık istenmiyor
 No routed wire, cable or tube {}	Döşenmiş tel, kablo veya tüp yok: {}
 No segment template named {}	{} adlı segment şablonu yok
@@ -1272,7 +1288,6 @@ Not a PDF file	PDF dosyası değil
 Not a SolidCraft design (.sc)	SolidCraft tasarımı değil (.sc)
 Not a change request file: the column \"Number\" is missing	Değişiklik talebi dosyası değil: \"Number\" sütunu eksik
 Not a change request file: {}	Değişiklik talebi dosyası değil: {}
-Not a check scheme: {}	Kontrol şeması değil: {}
 Not a number: {}	Sayı değil: {}
 Not a packed project	Paketlenmiş proje değil
 Not a project database: {}	Proje veritabanı değil: {}
@@ -1295,6 +1310,7 @@ Nothing required	Gerekli bir şey yok
 Number of NC contacts	NK kontak sayısı
 Number of NO contacts	NA kontak sayısı
 Number of changeover contacts	Değiştirici kontak sayısı
+Number of columns of the plot frame	Çizim çerçevesinin sütun sayısı
 Number of cores	Damar sayısı
 Number of devices	Cihaz sayısı
 Number of functions	Fonksiyon sayısı
@@ -1303,6 +1319,7 @@ Number of pages	Sayfa sayısı
 Number of parts	Parça sayısı
 Number of phases	Faz sayısı
 Number of poles	Kutup sayısı
+Number of rows of the plot frame	Çizim çerçevesinin satır sayısı
 Number of sheets	Pafta sayısı
 Number of switch positions	Şalter konumu sayısı
 Number of symbols	Sembol sayısı
@@ -1358,6 +1375,8 @@ Outputs to	Çıkışlar şuraya
 Outside	Dışarıda
 Outside of wall {}	Duvar {} dış yüzü
 Outside wall	Dış duvar
+Over the project	Tüm projede
+Over the structure: {}	Yapıya göre: {}
 Overcast sky	Kapalı gökyüzü
 Overload aux contact NC	Aşırı yük yardımcı kontağı NK
 Overload auxiliary contact	Aşırı yük rölesi yardımcı kontağı
@@ -1386,6 +1405,7 @@ PDM	PDM
 PDM documents and metadata (JSON)	PDM belgeleri ve meta verileri (JSON)
 PE	PE
 PE terminal	PE klemensi
+PE terminal, square (CH)	PE klemensi, kare (CH)
 PFHd	PFHd
 PFHd (1/h)	PFHd (1/h)
 PLC analog input	PLC analog girişi
@@ -1420,6 +1440,7 @@ Page designation	Sayfa tanımı
 Page designation (=A1+CAB1&EFS)	Sayfa tanımı (=A1+CAB1&EFS)
 Page name	Sayfa adı
 Page number	Sayfa numarası
+Page numbers used more than once	Birden fazla kullanılan sayfa numaraları
 Page order	Sayfa sırası
 Page property of the property database (by key)	Özellik veritabanının sayfa özelliği (anahtara göre)
 Page structure (=A1+CAB1)	Sayfa yapısı (=A1+CAB1)
@@ -1447,6 +1468,8 @@ Panel layout in 3D (glTF)	3D pano yerleşimi (glTF)
 Panel layout in 3D for FreeCAD (macro)	FreeCAD için 3D pano yerleşimi (makro)
 Panel layout settings	Pano yerleşimi ayarları
 Panel legend	Pano lejantı
+Paper format of the plot frame	Çizim çerçevesinin kağıt formatı
+Paper format, orientation and size of the plot frame	Çizim çerçevesinin kağıt formatı, yönü ve boyutu
 Paper size	Kağıt boyutu
 Parallel to the roof on roof hooks	Çatı kancaları üzerinde çatıya paralel
 Parking garage	Otopark
@@ -1497,6 +1520,7 @@ Plant structure after IEC 81346 (functions and locations), page sections, single
 Plastic	Plastik
 Plastic enclosure	Plastik pano
 Plate {}	Plaka {}
+Plot frame of the page	Sayfanın çizim çerçevesi
 Plot frame {} comes from standard {}, further down the list than {}	Çizim çerçevesi {0}, listede {2} standardından daha aşağıdaki {1} standardından geliyor
 Plug connectors with their parts: a sensor on M12 and a valve on M8, a fan and its thermostat on GX16 and GX12 aviation connectors, a buzzer on a D-sub 9 and an operator panel on a ribbon cable between two IDC sockets; the plugs window shows the pin-out of each plug on its mating faces with the wire and core colours.	Parçalarıyla konnektörler: M12 üzerinde bir sensör ve M8 üzerinde bir valf, GX16 ve GX12 havacılık konnektörlerinde bir fan ve termostatı, D-sub 9 üzerinde bir buzzer ve iki IDC soket arasındaki şerit kablo üzerinde bir operatör paneli; konnektör penceresi her konnektörün pin dizilimini eşleşme yüzlerinde tel ve damar renkleriyle gösterir.
 Plug data of {} without pins	Pini olmayan {} fiş verileri
@@ -1713,6 +1737,10 @@ Report form	Rapor formu
 Report kind	Rapor türü
 Report pages	Rapor sayfaları
 Report {} is not available: the plugin that provides it is not loaded	{} raporu kullanılamıyor: onu sağlayan eklenti yüklü değil
+Residual current circuit breaker 1-pole + N (RCBO)	Aşırı akım korumalı kaçak akım devre kesici 1 kutuplu + N (RCBO)
+Residual current circuit breaker 2-pole (RCBO)	Aşırı akım korumalı kaçak akım devre kesici 2 kutuplu (RCBO)
+Residual current circuit breaker 3-pole + N (RCBO)	Aşırı akım korumalı kaçak akım devre kesici 3 kutuplu + N (RCBO)
+Residual current circuit breaker 4-pole (RCBO)	Aşırı akım korumalı kaçak akım devre kesici 4 kutuplu (RCBO)
 Residual current device	Kaçak akım koruma cihazı
 Residual current device 1-pole	Kaçak akım koruma cihazı 1 kutuplu
 Residual current device 2-pole	Kaçak akım koruma cihazı 2 kutuplu
@@ -1949,6 +1977,7 @@ Star	Yıldız
 Star contactor	Yıldız kontaktörü
 Star time	Yıldız süresi
 Start / stop circuit with a relay: coil and contacts form one device with cross references and contact image, terminal strip, wire numbers, terminal diagram and connection list.	Röleli başlat / durdur devresi: bobin ve kontaklar çapraz referanslar ve kontak görüntüsüyle tek bir cihaz oluşturur; klemens dizisi, kablo numaraları, klemens şeması ve bağlantı listesi.
+Start again on every page	Her sayfada yeniden başla
 Start date	Başlangıç tarihi
 Starting current ratio	Kalkış akımı oranı
 Starting torque	Kalkış momenti
@@ -2020,10 +2049,16 @@ Switch, 1-pole (installation)	Anahtar, tek kutuplu (tesisat)
 Switch-disconnector (single-line)	Yük ayırıcı (tek hatlı)
 Switch-disconnector 1-pole	Yük ayırıcı 1 kutuplu
 Switch-disconnector 1-pole, automatic tripping	Yük ayırıcı 1 kutuplu, otomatik açmalı
+Switch-disconnector 1-pole, rotary operated	Yük ayırıcı 1 kutuplu, döner kollu
 Switch-disconnector 2-pole	Yük ayırıcı 2 kutuplu
 Switch-disconnector 2-pole, automatic tripping	Yük ayırıcı 2 kutuplu, otomatik açmalı
+Switch-disconnector 2-pole, rotary operated	Yük ayırıcı 2 kutuplu, döner kollu
 Switch-disconnector 3-pole	Yük ayırıcı 3 kutuplu
 Switch-disconnector 3-pole, automatic tripping	Yük ayırıcı 3 kutuplu, otomatik açmalı
+Switch-disconnector 3-pole, rotary operated	Yük ayırıcı 3 kutuplu, döner kollu
+Switch-disconnector 4-pole	Yük ayırıcı 4 kutuplu
+Switch-disconnector 4-pole, automatic tripping	Yük ayırıcı 4 kutuplu, otomatik açmalı
+Switch-disconnector 4-pole, rotary operated	Yük ayırıcı 4 kutuplu, döner kollu
 Switches / Sensors	Anahtarlar / Sensörler
 Switches, pushbuttons	Şalterler, butonlar
 Switching frequency	Anahtarlama frekansı
@@ -2038,7 +2073,6 @@ Tanks	Tanklar
 Tap	Kılavuz
 Tapped hole	Dişli delik
 Tapping	Kılavuz çekme
-Target	Hedef
 Task area {}	Görev alanı {}
 Task areas	Görev alanları
 Task areas that do not reach their values: {}	Değerlerine ulaşmayan görev alanları: {}
@@ -2065,6 +2099,7 @@ Terminal parts	Uç parçaları
 Terminal strip data of {} without terminals	Klemensi olmayan {} klemens şeridi verileri
 Terminal strip overview	Klemens şeridi genel bakışı
 Terminal strips and PLC addresses	Klemens şeritleri ve PLC adresleri
+Terminal, square (CH)	Klemens, kare (CH)
 Termination (from)	Sonlandırma (başlangıç)
 Termination (to)	Sonlandırma (bitiş)
 Text file	Metin dosyası
@@ -2168,6 +2203,7 @@ The project file {} is missing	Proje dosyası {} eksik
 The project folder holds a backup of {}: {}	Proje klasöründe {} tarihli bir yedek var: {}
 The project folder is too large for the daily backup (more than {} MB)	Proje klasörü günlük yedek için çok büyük ({} MB üzerinde)
 The project has no panel layout	Projede pano yerleşimi yok
+The project has no report blocks	Projede rapor bloğu yok
 The project is in file format {}, written by a newer version of OpenECraft; this version ({}) opens file formats up to {}. Update OpenECraft to open it.	Proje {} dosya biçiminde, OpenECraft'ın daha yeni bir sürümüyle yazılmış; bu sürüm ({}) {} dosya biçimine kadar olan dosya biçimlerini açar. Açmak için OpenECraft'ı güncelleyin.
 The project is in the older file format {}: upgrade it first	Proje eski dosya biçimi {} içinde: önce yükseltin
 The project name must not contain these characters: {}	Proje adı şu karakterleri içeremez: {}
@@ -2253,7 +2289,6 @@ Tonne	Ton
 Total length (m)	Toplam uzunluk (m)
 Total length (mm)	Toplam uzunluk (mm)
 Total price	Toplam fiyat
-Total weight	Toplam ağırlık
 Touch sensor, 2-wire	Dokunmatik sensör, 2 telli
 Touch sensor, 3-wire	Dokunmatik sensör, 3 telli
 Trade	Disiplin
@@ -2413,6 +2448,7 @@ Wire list (panel routing)	Tel listesi (pano yönlendirmesi)
 Wire marker	Tel işareti
 Wire no.	Tel no.
 Wire number {} is used for {} different potentials	Tel numarası {}, {} farklı potansiyel için kullanılıyor
+Wire refers to unknown connection class {}	Bağlantı bilinmeyen {} bağlantı sınıfına başvuruyor
 Wire {} – {} changed after it was wired	Tel {} – {} kablolandıktan sonra değiştirildi
 Wires at connection points	Bağlantı noktalarındaki teller
 Wires, cable symbols, connection definitions and cable definitions bound to the cable of their tag	Teller, kablo sembolleri, bağlantı tanımları ve kablo tanımları etiketlerinin kablosuna bağlandı
@@ -2443,6 +2479,7 @@ added	eklendi
 and {} more parts	ve {} parça daha
 and {} more task areas	ve {} görev alanı daha
 auto: {} (cable {})	otomatik: {} (kablo {})
+auto: {} (connection class {})	otomatik: {} (bağlantı sınıfı {})
 auto: {} (potential {})	otomatik: {} (potansiyel {})
 auto: {} (project default)	otomatik: {} (proje varsayılanı)
 back-up {}	yedek koruma {}
@@ -2553,6 +2590,7 @@ yellow	sarı
 {} (set on another wire of this connection)	{} (bu bağlantının başka bir telinde ayarlanmış)
 {} ({}) is not connected to the equipotential bonding	{} ({}) eş potansiyel kuşaklamaya bağlı değil
 {} and {} are not selective	{} ve {} seçici değil
+{} and {} join more than one connection	{} ile {} birden fazla bağlantıyı birleştiriyor
 {} busbar systems have no short-circuit withstand data	{} bara sisteminin kısa devre dayanım verisi yok
 {} cannot be changed	{} değiştirilemez
 {} cannot be removed	{} kaldırılamaz
@@ -2606,6 +2644,7 @@ yellow	sarı
 {} is not a busbar machine	{} bir bara işleme makinesi değil
 {} is not a column of the report	{} raporun bir sütunu değil
 {} is not a column of the scheme	{} düzenin bir sütunu değil
+{} is not a connection point, e.g. -K1:13	{} bir bağlantı noktası değil, ör. -K1:13
 {} is not a name	{} bir ad değil
 {} is not a number	{} bir sayı değil
 {} is not a property of {}	{0}, {1} öğesinin bir özelliği değil

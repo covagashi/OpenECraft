@@ -8,6 +8,7 @@
 3D model	3D 模型
 3D routing	3D 布线
 3D view	3D 视图
+A connection class needs a name	连接类别需要名称
 A luminaire is calculated from its luminous flux alone: give its part a light distribution	灯具仅根据其光通量计算：请为其部件指定配光
 A motion named {} already exists	名为 {} 的运动已存在
 A routing path needs {} points at least	布线路径至少需要 {} 个点
@@ -113,6 +114,8 @@ Configurator	配置器
 Connect	连接
 Connected to	连接到
 Connecting…	正在连接…
+Connection class	连接类别
+Connection class {} already exists	连接类别 {} 已存在
 Connection point	连接点
 Connection points	连接点
 Connections	连接
@@ -396,6 +399,7 @@ NO contact	常开触点
 Name	名称
 Name (default: the name of the file)	名称（默认：文件名）
 Name of the block	块名称
+Name of the copy	副本名称
 Name of the plot, e.g. the cadastral parcel	场地名称，例如地籍宗地
 Name of the point, e.g. a survey point	点的名称，例如测量点
 Name of the scheme	方案名称
@@ -460,9 +464,11 @@ No title block named {}	没有名为 {} 的标题栏
 No title block of the project named {}	项目中没有名为 {} 的标题栏
 No user defined property {}	用户定义属性 {} 不存在
 No wire with id {}	没有 ID 为 {} 的导线
+No workspace named {}	不存在名为 {} 的工作区
 Nominal size	公称尺寸
 None	无
 Not OK	不合格
+Not a check scheme: {}	不是检查方案：{}
 Not a language code: {}	不是语言代码：{}
 Not a macro file: {}	不是宏文件：{}
 Not a settings file: {}	不是设置文件：{}
@@ -750,6 +756,7 @@ Start page	开始页
 Started	已开始
 State	状态
 Status	状态
+Step {} of the batch ({}) failed, the batch was taken back: {}	批处理的第 {} 步（{}）失败，整个批处理已撤回：{}
 Stop	停止
 String	组串
 Strip	剥线
@@ -771,6 +778,7 @@ T-junction	T型节点
 Table of contents	目录
 Tables	表格
 Tag	标识符
+Target	目标
 Task area	任务区
 Technical data	技术数据
 Temperature-rise verification (IEC 61439-1)	温升验证 (IEC 61439-1)
@@ -824,6 +832,7 @@ To check	待检查
 Tools	刀具
 Top	顶部
 Total	合计
+Total weight	总重量
 Transformer	变压器
 Tutorial	教程
 Type	类型

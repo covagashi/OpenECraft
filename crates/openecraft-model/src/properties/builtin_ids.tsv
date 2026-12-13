@@ -480,6 +480,8 @@
 480	project.reopen_last_project
 481	project.reopen_last_page
 482	function.interruption_direction
-483	project.identity
-484	project.undo_steps
-485	project.recent_projects
+483	function.xref_display
+484	device.xref_display
+485	project.identity
+486	project.undo_steps
+487	project.recent_projects

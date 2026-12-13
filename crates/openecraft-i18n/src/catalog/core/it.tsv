@@ -207,6 +207,7 @@ By cross-section (thickest first)	Per sezione (prima la più grande)
 By device	Per dispositivo
 By position (top left first)	Per posizione (prima in alto a sinistra)
 By wire number	Per numero conduttore
+CH (Switzerland)	CH (Svizzera)
 CPU	CPU
 Cable bridge	Ponte portacavi
 Cable connection diagram	Schema di collegamento cavi
@@ -293,6 +294,7 @@ Circuit breaker 3-pole QF (GB)	Interruttore automatico tripolare QF (GB)
 Circuit breaker 3-pole QF (GOST)	Interruttore automatico tripolare QF (GOST)
 Circuit breaker 3-pole, thermal-magnetic	Interruttore automatico tripolare, magnetotermico
 Circuit breaker 4-pole	Interruttore automatico 4 poli
+Circuit breaker 4-pole, thermal-magnetic	Interruttore automatico 4 poli, magnetotermico
 Circuit breakers, fuses, disconnectors and overload relays	Interruttori automatici, fusibili, sezionatori e relè di sovraccarico
 Circuit diagrams	Schemi elettrici
 Circuits, protective devices, switches and terminals labelled	Circuiti, dispositivi di protezione, interruttori e morsetti identificati
@@ -410,6 +412,7 @@ Cover sheet, single-line overview, schematic pages, bill of materials, enclosure
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	Copertina, indice, pagine di schema con funzione e luogo, elenco dispositivi, distinta base, schemi di morsettiere e cavi
 Create projects	Crea progetti
 Creation date	Data di creazione
+Cross reference display	Visualizzazione dei riferimenti incrociati
 Cross-section of the motor circuit	Sezione del circuito motore
 Cross-section {} carries {} A, less than the {} A of {}	La sezione {} porta {} A, meno dei {} A di {}
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	L'incrocio a pagina {} non corrisponde ai suoi conduttori: serve un conduttore nelle quattro direzioni e nessun punto di collegamento lì
@@ -507,6 +510,7 @@ Digital output module	Modulo di uscite digitali
 Dimmer (installation)	Dimmer (installazione)
 Diodes and LEDs	Diodi e LED
 Directional valve	Valvola distributrice
+Directions of interruption points	Direzioni dei punti di interruzione
 Disconnect switch 3-pole (NFPA)	Sezionatore 3 poli (NFPA)
 Disconnect terminal	Morsetto sezionabile
 Disconnection (s)	Interruzione (s)
@@ -519,6 +523,8 @@ Disconnector 3-pole DS (JIS)	Sezionatore tripolare DS (JIS)
 Disconnector 3-pole QS (GB)	Sezionatore tripolare QS (GB)
 Disconnector 3-pole QS (GOST)	Sezionatore tripolare QS (GOST)
 Disconnector 3-pole, lockable	Sezionatore tripolare, lucchettabile
+Disconnector 4-pole	Sezionatore 4 poli
+Disconnector 4-pole, lockable	Sezionatore 4 poli, lucchettabile
 Displacement	Cilindrata
 Distribution board	Quadro di distribuzione
 Distribution board (IEC 61439)	Quadro di distribuzione (IEC 61439)
@@ -684,6 +690,7 @@ Filter fan with outlet filter	Ventilatore con filtro e filtro di uscita
 Filter rating	Grado di filtrazione
 Fire barriers and protection against thermal effects	Barriere tagliafuoco e protezione contro gli effetti termici
 Firmware version	Versione firmware
+First column of the page (continues over the project or the structure)	Prima colonna della pagina (prosegue sul progetto o sulla struttura)
 First end only	Solo prima estremità
 First floor	Primo piano
 Fitting	Raccordo
@@ -941,7 +948,11 @@ Internal	Interno
 Internal target	Destinazione interna
 International foot	Piede internazionale
 Interruption direction	Direzione dell'interruzione
+Interruption point '{}' comes from page {}, where no point of its name goes out	Il punto di interruzione '{}' proviene da pagina {}, da cui non esce nessun punto con il suo nome
+Interruption point '{}' goes on at page {}, where no point of its name comes in	Il punto di interruzione '{}' prosegue a pagina {}, dove non entra nessun punto con il suo nome
 Interruption point '{}' has no counterpart	Il punto di interruzione '{}' non ha una controparte
+Interruption point '{}' is set to incoming, but no earlier page has a point of its name	Il punto di interruzione '{}' è impostato come entrante, ma nessuna pagina precedente ha un punto con il suo nome
+Interruption point '{}' is set to outgoing, but no later page has a point of its name	Il punto di interruzione '{}' è impostato come uscente, ma nessuna pagina successiva ha un punto con il suo nome
 Invalid bend {}	Piegatura non valida {}
 Invalid configuration: {}	Configurazione non valida: {}
 Invalid feedback: {}	Riscontro non valido: {}
@@ -987,6 +998,7 @@ LED	LED
 Labeling scheme (default: the scheme selected in the project)	Schema di marcatura (predefinito: lo schema selezionato nel progetto)
 Lamp voltage	Tensione della lampada
 Languages and dictionary	Lingue e dizionario
+Last column of the page	Ultima colonna della pagina
 Last edited by	Ultima modifica di
 Last inspection	Ultima ispezione
 Last revision	Ultima revisione
@@ -1067,6 +1079,7 @@ Main switch	Interruttore generale
 Main switch 1-pole	Interruttore generale unipolare
 Main switch 2-pole	Interruttore generale bipolare
 Main switch 3-pole	Interruttore generale 3 poli
+Main switch 4-pole	Interruttore generale 4 poli
 Main switchboard	Quadro elettrico generale
 Mains	Rete
 Mains and delta contactor	Contattore di rete e di triangolo
@@ -1186,6 +1199,7 @@ Mounting site	Sito di montaggio
 Mounting type	Tipo di fissaggio
 Multi-line text	Testo su più righe
 N terminal	Morsetto N
+N terminal, square (CH)	Morsetto N, quadrato (CH)
 NC contact (NFPA)	Contatto NC (NFPA)
 NC contact K (GOST)	Contatto NC K (GOST)
 NC contact KA (GB)	Contatto NC KA (GB)
@@ -1229,6 +1243,7 @@ New own item of the visual inspection	Nuova voce propria dell'esame a vista
 Nibbling	Roditura
 No blind is \"{}\": {}	Nessuna schermatura solare è \"{}\": {}
 No client number is left for this working copy	Non resta alcun numero client per questa copia di lavoro
+No connection between {} and {}	Nessuna connessione tra {} e {}
 No connection {}	Nessun collegamento {}
 No core {} on cable {}	Nessuna anima {} sul cavo {}
 No devices to add to the single-line diagram	Nessun dispositivo da aggiungere allo schema unifilare
@@ -1248,6 +1263,7 @@ No page or page item with id {}	Nessuna pagina o elemento di pagina con ID {}
 No pin {} on plug {}	Nessun pin {} sul connettore {}
 No plugs	Nessun connettore
 No reference drawing {} on the page	Nessun disegno di riferimento {} nella pagina
+No report block at or below {}	Nessun blocco di report in o sotto {}
 No room has luminaires or asks for light	Nessun locale ha apparecchi di illuminazione o richiede luce
 No routed wire, cable or tube {}	Nessun conduttore, cavo o tubo posato {}
 No segment template named {}	Nessun modello di segmento denominato {}
@@ -1272,7 +1288,6 @@ Not a PDF file	Non è un file PDF
 Not a SolidCraft design (.sc)	Non è un progetto SolidCraft (.sc)
 Not a change request file: the column \"Number\" is missing	Non è un file di richieste di modifica: manca la colonna \"Number\"
 Not a change request file: {}	Non è un file di richieste di modifica: {}
-Not a check scheme: {}	Non è uno schema di verifica: {}
 Not a number: {}	Non è un numero: {}
 Not a packed project	Non è un progetto compresso
 Not a project database: {}	Non è un database di progetti: {}
@@ -1295,6 +1310,7 @@ Nothing required	Nulla di richiesto
 Number of NC contacts	Numero di contatti NC
 Number of NO contacts	Numero di contatti NA
 Number of changeover contacts	Numero di contatti di scambio
+Number of columns of the plot frame	Numero di colonne della cornice
 Number of cores	Numero di anime
 Number of devices	Numero di dispositivi
 Number of functions	Numero di funzioni
@@ -1303,6 +1319,7 @@ Number of pages	Numero di pagine
 Number of parts	Numero di articoli
 Number of phases	Numero di fasi
 Number of poles	Numero di poli
+Number of rows of the plot frame	Numero di righe della cornice
 Number of sheets	Numero di fogli
 Number of switch positions	Numero di posizioni di commutazione
 Number of symbols	Numero di simboli
@@ -1358,6 +1375,8 @@ Outputs to	Uscite verso
 Outside	All'esterno
 Outside of wall {}	Lato esterno della parete {}
 Outside wall	Parete esterna
+Over the project	Su tutto il progetto
+Over the structure: {}	Per la struttura: {}
 Overcast sky	Cielo coperto
 Overload aux contact NC	Contatto ausiliario NC relè termico
 Overload auxiliary contact	Contatto ausiliario del relè di sovraccarico
@@ -1386,6 +1405,7 @@ PDM	PDM
 PDM documents and metadata (JSON)	Documenti e metadati PDM (JSON)
 PE	PE
 PE terminal	Morsetto PE
+PE terminal, square (CH)	Morsetto PE, quadrato (CH)
 PFHd	PFHd
 PFHd (1/h)	PFHd (1/h)
 PLC analog input	Ingresso analogico PLC
@@ -1420,6 +1440,7 @@ Page designation	Designazione della pagina
 Page designation (=A1+CAB1&EFS)	Designazione della pagina (=A1+CAB1&EFS)
 Page name	Nome della pagina
 Page number	Numero pagina
+Page numbers used more than once	Numeri di pagina usati più volte
 Page order	Ordine delle pagine
 Page property of the property database (by key)	Proprietà di pagina del database delle proprietà (tramite la chiave)
 Page structure (=A1+CAB1)	Struttura pagina (=A1+CAB1)
@@ -1447,6 +1468,8 @@ Panel layout in 3D (glTF)	Layout del quadro in 3D (glTF)
 Panel layout in 3D for FreeCAD (macro)	Layout del quadro in 3D per FreeCAD (macro)
 Panel layout settings	Impostazioni layout quadro
 Panel legend	Legenda quadro
+Paper format of the plot frame	Formato carta della cornice
+Paper format, orientation and size of the plot frame	Formato carta, orientamento e dimensioni della cornice
 Paper size	Formato carta
 Parallel to the roof on roof hooks	Parallelo al tetto su ganci da tetto
 Parking garage	Parcheggio coperto
@@ -1497,6 +1520,7 @@ Plant structure after IEC 81346 (functions and locations), page sections, single
 Plastic	Plastica
 Plastic enclosure	Custodia in plastica
 Plate {}	Piastra {}
+Plot frame of the page	Cornice della pagina
 Plot frame {} comes from standard {}, further down the list than {}	La cornice di stampa {} viene dalla norma {}, più in basso nell'elenco di {}
 Plug connectors with their parts: a sensor on M12 and a valve on M8, a fan and its thermostat on GX16 and GX12 aviation connectors, a buzzer on a D-sub 9 and an operator panel on a ribbon cable between two IDC sockets; the plugs window shows the pin-out of each plug on its mating faces with the wire and core colours.	Connettori con i loro articoli: un sensore su M12 e una valvola su M8, un ventilatore e il suo termostato su connettori aviazione GX16 e GX12, un cicalino su un D-sub 9 e un pannello operatore su un cavo piatto tra due connettori IDC; la finestra dei connettori mostra la piedinatura di ogni connettore sulle sue facce di accoppiamento con i colori dei fili e dei conduttori.
 Plug data of {} without pins	Dati del connettore di {} senza pin
@@ -1713,6 +1737,10 @@ Report form	Modulo di report
 Report kind	Tipo di report
 Report pages	Pagine di report
 Report {} is not available: the plugin that provides it is not loaded	Il report {} non è disponibile: il plugin che lo fornisce non è caricato
+Residual current circuit breaker 1-pole + N (RCBO)	Interruttore magnetotermico differenziale unipolare + N (RCBO)
+Residual current circuit breaker 2-pole (RCBO)	Interruttore magnetotermico differenziale bipolare (RCBO)
+Residual current circuit breaker 3-pole + N (RCBO)	Interruttore magnetotermico differenziale tripolare + N (RCBO)
+Residual current circuit breaker 4-pole (RCBO)	Interruttore magnetotermico differenziale 4 poli (RCBO)
 Residual current device	Interruttore differenziale
 Residual current device 1-pole	Interruttore differenziale unipolare
 Residual current device 2-pole	Interruttore differenziale bipolare
@@ -1950,6 +1978,7 @@ Star	Stella
 Star contactor	Contattore di stella
 Star time	Tempo di stella
 Start / stop circuit with a relay: coil and contacts form one device with cross references and contact image, terminal strip, wire numbers, terminal diagram and connection list.	Circuito marcia / arresto con un relè: bobina e contatti formano un dispositivo con riferimenti incrociati e immagine dei contatti, morsettiera, numeri dei fili, schema morsettiera ed elenco collegamenti.
+Start again on every page	Ricominciare a ogni pagina
 Start date	Data di inizio
 Starting current ratio	Rapporto della corrente di avviamento
 Starting torque	Coppia di avviamento
@@ -2021,10 +2050,16 @@ Switch, 1-pole (installation)	Interruttore unipolare (installazione)
 Switch-disconnector (single-line)	Interruttore di manovra-sezionatore (unifilare)
 Switch-disconnector 1-pole	Interruttore di manovra-sezionatore unipolare
 Switch-disconnector 1-pole, automatic tripping	Interruttore di manovra-sezionatore unipolare, sgancio automatico
+Switch-disconnector 1-pole, rotary operated	Interruttore di manovra-sezionatore unipolare, con comando rotativo
 Switch-disconnector 2-pole	Interruttore di manovra-sezionatore bipolare
 Switch-disconnector 2-pole, automatic tripping	Interruttore di manovra-sezionatore bipolare, sgancio automatico
+Switch-disconnector 2-pole, rotary operated	Interruttore di manovra-sezionatore bipolare, con comando rotativo
 Switch-disconnector 3-pole	Interruttore di manovra-sezionatore tripolare
 Switch-disconnector 3-pole, automatic tripping	Interruttore di manovra-sezionatore tripolare, sgancio automatico
+Switch-disconnector 3-pole, rotary operated	Interruttore di manovra-sezionatore tripolare, con comando rotativo
+Switch-disconnector 4-pole	Interruttore di manovra-sezionatore 4 poli
+Switch-disconnector 4-pole, automatic tripping	Interruttore di manovra-sezionatore 4 poli, sgancio automatico
+Switch-disconnector 4-pole, rotary operated	Interruttore di manovra-sezionatore 4 poli, con comando rotativo
 Switches / Sensors	Interruttori / sensori
 Switches, pushbuttons	Interruttori, pulsanti
 Switching frequency	Frequenza di manovra
@@ -2039,7 +2074,6 @@ Tanks	Serbatoi
 Tap	Maschio
 Tapped hole	Foro filettato
 Tapping	Filettatura
-Target	Destinazione
 Task area {}	Area del compito visivo {}
 Task areas	Aree del compito visivo
 Task areas that do not reach their values: {}	Aree del compito visivo che non raggiungono i propri valori: {}
@@ -2066,6 +2100,7 @@ Terminal parts	Articoli delle estremità
 Terminal strip data of {} without terminals	Dati della morsettiera di {} senza morsetti
 Terminal strip overview	Panoramica morsettiere
 Terminal strips and PLC addresses	Morsettiere e indirizzi PLC
+Terminal, square (CH)	Morsetto, quadrato (CH)
 Termination (from)	Terminazione (da)
 Termination (to)	Terminazione (a)
 Text file	File di testo
@@ -2169,6 +2204,7 @@ The project file {} is missing	Il file di progetto {} è mancante
 The project folder holds a backup of {}: {}	La cartella del progetto contiene un backup del {}: {}
 The project folder is too large for the daily backup (more than {} MB)	La cartella del progetto è troppo grande per il backup giornaliero (più di {} MB)
 The project has no panel layout	Il progetto non ha un layout del quadro
+The project has no report blocks	Il progetto non ha blocchi di report
 The project is in file format {}, written by a newer version of OpenECraft; this version ({}) opens file formats up to {}. Update OpenECraft to open it.	Il progetto è nel formato di file {}, scritto da una versione più recente di OpenECraft; questa versione ({}) apre i formati di file fino a {}. Aggiorna OpenECraft per aprirlo.
 The project is in the older file format {}: upgrade it first	Il progetto è nel vecchio formato di file {}: convertilo prima
 The project name must not contain these characters: {}	Il nome del progetto non deve contenere questi caratteri: {}
@@ -2254,7 +2290,6 @@ Tonne	Tonnellata
 Total length (m)	Lunghezza totale (m)
 Total length (mm)	Lunghezza totale (mm)
 Total price	Prezzo totale
-Total weight	Peso totale
 Touch sensor, 2-wire	Sensore a sfioramento, 2 fili
 Touch sensor, 3-wire	Sensore a sfioramento, 3 fili
 Trade	Disciplina
@@ -2414,6 +2449,7 @@ Wire list (panel routing)	Lista conduttori (instradamento nel quadro)
 Wire marker	Marcatore conduttore
 Wire no.	N. conduttore
 Wire number {} is used for {} different potentials	Il numero conduttore {} è usato per {} potenziali diversi
+Wire refers to unknown connection class {}	Il collegamento fa riferimento alla classe di collegamento sconosciuta {}
 Wire {} – {} changed after it was wired	Il conduttore {} – {} è stato modificato dopo la cablatura
 Wires at connection points	Conduttori ai punti di connessione
 Wires, cable symbols, connection definitions and cable definitions bound to the cable of their tag	Conduttori, simboli di cavo, definizioni di collegamento e definizioni di cavo collegati al cavo della loro sigla
@@ -2444,6 +2480,7 @@ added	aggiunto
 and {} more parts	e altri {} articoli
 and {} more task areas	e altre {} aree del compito visivo
 auto: {} (cable {})	auto: {} (cavo {})
+auto: {} (connection class {})	auto: {} (classe di collegamento {})
 auto: {} (potential {})	auto: {} (potenziale {})
 auto: {} (project default)	auto: {} (predefinito del progetto)
 back-up {}	back-up {}
@@ -2554,6 +2591,7 @@ yellow	giallo
 {} (set on another wire of this connection)	{} (impostato su un altro conduttore di questo collegamento)
 {} ({}) is not connected to the equipotential bonding	{} ({}) non è collegato al collegamento equipotenziale
 {} and {} are not selective	{} e {} non sono selettivi
+{} and {} join more than one connection	{} e {} uniscono più di una connessione
 {} busbar systems have no short-circuit withstand data	{} sistemi di sbarre non hanno dati di tenuta al cortocircuito
 {} cannot be changed	{} non può essere modificato
 {} cannot be removed	{} non può essere rimosso
@@ -2607,6 +2645,7 @@ yellow	giallo
 {} is not a busbar machine	{} non è una macchina per la lavorazione delle barre
 {} is not a column of the report	{} non è una colonna del report
 {} is not a column of the scheme	{} non è una colonna dello schema
+{} is not a connection point, e.g. -K1:13	{} non è un punto di connessione, ad es. -K1:13
 {} is not a name	{} non è un nome
 {} is not a number	{} non è un numero
 {} is not a property of {}	{} non è una proprietà di {}

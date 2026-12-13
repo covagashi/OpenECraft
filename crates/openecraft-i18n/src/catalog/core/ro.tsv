@@ -207,6 +207,7 @@ By cross-section (thickest first)	După secțiune (întâi cele mai groase)
 By device	După dispozitiv
 By position (top left first)	După poziție (întâi stânga sus)
 By wire number	După numărul conductorului
+CH (Switzerland)	CH (Elveția)
 CPU	CPU
 Cable bridge	Pod de cabluri
 Cable connection diagram	Schemă de conectare a cablurilor
@@ -293,6 +294,7 @@ Circuit breaker 3-pole QF (GB)	Întrerupător automat tripolar QF (GB)
 Circuit breaker 3-pole QF (GOST)	Întrerupător automat tripolar QF (GOST)
 Circuit breaker 3-pole, thermal-magnetic	Întrerupător automat tripolar, termomagnetic
 Circuit breaker 4-pole	Întrerupător automat tetrapolar
+Circuit breaker 4-pole, thermal-magnetic	Întrerupător automat tetrapolar, termomagnetic
 Circuit breakers, fuses, disconnectors and overload relays	Întrerupătoare automate, siguranțe, separatoare și relee de suprasarcină
 Circuit diagrams	Scheme electrice
 Circuits, protective devices, switches and terminals labelled	Circuite, dispozitive de protecție, întrerupătoare și borne marcate
@@ -410,6 +412,7 @@ Cover sheet, single-line overview, schematic pages, bill of materials, enclosure
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	Pagină de copertă, cuprins, pagini de schemă cu funcție și loc de montare, listă de dispozitive, listă de materiale, scheme de borne și de cabluri
 Create projects	Creare proiecte
 Creation date	Data creării
+Cross reference display	Afișarea referințelor încrucișate
 Cross-section of the motor circuit	Secțiunea circuitului motorului
 Cross-section {} carries {} A, less than the {} A of {}	Secțiunea {} suportă {} A, mai puțin decât cei {} A ai lui {}
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	Încrucișarea de pe pagina {} nu se potrivește firelor sale: are nevoie de un fir în toate cele patru direcții și niciun punct de conexiune acolo
@@ -507,6 +510,7 @@ Digital output module	Modul de ieșiri digitale
 Dimmer (installation)	Variator de lumină (instalații)
 Diodes and LEDs	Diode și LED-uri
 Directional valve	Distribuitor
+Directions of interruption points	Direcțiile punctelor de întrerupere
 Disconnect switch 3-pole (NFPA)	Separator tripolar (NFPA)
 Disconnect terminal	Bornă cu separare
 Disconnection (s)	Deconectare (s)
@@ -519,6 +523,8 @@ Disconnector 3-pole DS (JIS)	Separator tripolar DS (JIS)
 Disconnector 3-pole QS (GB)	Separator tripolar QS (GB)
 Disconnector 3-pole QS (GOST)	Separator tripolar QS (GOST)
 Disconnector 3-pole, lockable	Separator tripolar, blocabil
+Disconnector 4-pole	Separator tetrapolar
+Disconnector 4-pole, lockable	Separator tetrapolar, blocabil
 Displacement	Cilindree
 Distribution board	Tablou de distribuție
 Distribution board (IEC 61439)	Tablou de distribuție (IEC 61439)
@@ -684,6 +690,7 @@ Filter fan with outlet filter	Ventilator cu filtru și filtru de evacuare
 Filter rating	Finețe de filtrare
 Fire barriers and protection against thermal effects	Bariere antifoc și protecție împotriva efectelor termice
 Firmware version	Versiune firmware
+First column of the page (continues over the project or the structure)	Prima coloană a paginii (continuă pe proiect sau pe structură)
 First end only	Doar primul capăt
 First floor	Etajul 1
 Fitting	Racord
@@ -941,7 +948,11 @@ Internal	Intern
 Internal target	Țintă internă
 International foot	Picior internațional
 Interruption direction	Direcția întreruperii
+Interruption point '{}' comes from page {}, where no point of its name goes out	Punctul de întrerupere '{}' vine de pe pagina {}, de unde nu iese niciun punct cu numele său
+Interruption point '{}' goes on at page {}, where no point of its name comes in	Punctul de întrerupere '{}' continuă pe pagina {}, unde nu intră niciun punct cu numele său
 Interruption point '{}' has no counterpart	Punctul de întrerupere '{}' nu are corespondent
+Interruption point '{}' is set to incoming, but no earlier page has a point of its name	Punctul de întrerupere '{}' este setat ca intrare, dar nicio pagină anterioară nu are un punct cu numele său
+Interruption point '{}' is set to outgoing, but no later page has a point of its name	Punctul de întrerupere '{}' este setat ca ieșire, dar nicio pagină ulterioară nu are un punct cu numele său
 Invalid bend {}	Îndoire nevalidă {}
 Invalid configuration: {}	Configurație nevalidă: {}
 Invalid feedback: {}	Confirmare nevalidă: {}
@@ -987,6 +998,7 @@ LED	LED
 Labeling scheme (default: the scheme selected in the project)	Schemă de marcare (implicit: schema selectată în proiect)
 Lamp voltage	Tensiunea lămpii
 Languages and dictionary	Limbi și dicționar
+Last column of the page	Ultima coloană a paginii
 Last edited by	Ultima editare de
 Last inspection	Ultima inspecție
 Last revision	Ultima revizie
@@ -1067,6 +1079,7 @@ Main switch	Întrerupător principal
 Main switch 1-pole	Întrerupător principal monopolar
 Main switch 2-pole	Întrerupător principal bipolar
 Main switch 3-pole	Separator principal tripolar
+Main switch 4-pole	Separator principal tetrapolar
 Main switchboard	Tablou general
 Mains	Rețea
 Mains and delta contactor	Contactor de rețea și de triunghi
@@ -1186,6 +1199,7 @@ Mounting site	Locul montării
 Mounting type	Mod de fixare
 Multi-line text	Text pe mai multe rânduri
 N terminal	Bornă N
+N terminal, square (CH)	Bornă N, pătrată (CH)
 NC contact (NFPA)	Contact normal închis (NFPA)
 NC contact K (GOST)	Contact NÎ K (GOST)
 NC contact KA (GB)	Contact NÎ KA (GB)
@@ -1229,6 +1243,7 @@ New own item of the visual inspection	Punct propriu nou al examinării vizuale
 Nibbling	Nibelare
 No blind is \"{}\": {}	Nicio jaluzea nu este \"{}\": {}
 No client number is left for this working copy	Nu a mai rămas niciun număr de client pentru această copie de lucru
+No connection between {} and {}	Nicio conexiune între {} și {}
 No connection {}	Nicio conexiune {}
 No core {} on cable {}	Niciun fir {} pe cablul {}
 No devices to add to the single-line diagram	Niciun dispozitiv de adăugat în schema monofilară
@@ -1248,6 +1263,7 @@ No page or page item with id {}	Nu există nicio pagină sau element de pagină 
 No pin {} on plug {}	Niciun pin {} pe conectorul {}
 No plugs	Niciun conector
 No reference drawing {} on the page	Niciun desen de referință {} pe pagină
+No report block at or below {}	Niciun bloc de raport pe sau sub {}
 No room has luminaires or asks for light	Nicio încăpere nu are corpuri de iluminat sau nu cere lumină
 No routed wire, cable or tube {}	Niciun conductor, cablu sau tub pozat {}
 No segment template named {}	Niciun șablon de segment cu numele {}
@@ -1272,7 +1288,6 @@ Not a PDF file	Nu este un fișier PDF
 Not a SolidCraft design (.sc)	Nu este un proiect SolidCraft (.sc)
 Not a change request file: the column \"Number\" is missing	Nu este un fișier de cereri de modificare: lipsește coloana \"Number\"
 Not a change request file: {}	Nu este un fișier de cereri de modificare: {}
-Not a check scheme: {}	Nu este o schemă de verificare: {}
 Not a number: {}	Nu este un număr: {}
 Not a packed project	Nu este un proiect împachetat
 Not a project database: {}	Nu este o bază de date de proiecte: {}
@@ -1295,6 +1310,7 @@ Nothing required	Nimic necesar
 Number of NC contacts	Număr de contacte NÎ
 Number of NO contacts	Număr de contacte ND
 Number of changeover contacts	Număr de contacte comutatoare
+Number of columns of the plot frame	Numărul de coloane al chenarului
 Number of cores	Număr de fire
 Number of devices	Număr de dispozitive
 Number of functions	Număr de funcții
@@ -1303,6 +1319,7 @@ Number of pages	Număr de pagini
 Number of parts	Număr de articole
 Number of phases	Număr de faze
 Number of poles	Număr de poli
+Number of rows of the plot frame	Numărul de rânduri al chenarului
 Number of sheets	Număr de foi
 Number of switch positions	Număr de poziții de comutare
 Number of symbols	Număr de simboluri
@@ -1358,6 +1375,8 @@ Outputs to	Ieșiri către
 Outside	În afară
 Outside of wall {}	Exteriorul peretelui {}
 Outside wall	Perete exterior
+Over the project	În tot proiectul
+Over the structure: {}	După structură: {}
 Overcast sky	Cer înnorat
 Overload aux contact NC	Contact auxiliar de suprasarcină NÎ
 Overload auxiliary contact	Contact auxiliar al releului de suprasarcină
@@ -1386,6 +1405,7 @@ PDM	PDM
 PDM documents and metadata (JSON)	Documente și metadate PDM (JSON)
 PE	PE
 PE terminal	Bornă PE
+PE terminal, square (CH)	Bornă PE, pătrată (CH)
 PFHd	PFHd
 PFHd (1/h)	PFHd (1/h)
 PLC analog input	Intrare analogică PLC
@@ -1420,6 +1440,7 @@ Page designation	Denumirea paginii
 Page designation (=A1+CAB1&EFS)	Denumirea paginii (=A1+CAB1&EFS)
 Page name	Nume pagină
 Page number	Număr pagină
+Page numbers used more than once	Numere de pagină folosite de mai multe ori
 Page order	Ordinea paginilor
 Page property of the property database (by key)	Proprietate de pagină din baza de date de proprietăți (după cheie)
 Page structure (=A1+CAB1)	Structura paginii (=A1+CAB1)
@@ -1447,6 +1468,8 @@ Panel layout in 3D (glTF)	Amplasare în tablou în 3D (glTF)
 Panel layout in 3D for FreeCAD (macro)	Amplasare în tablou în 3D pentru FreeCAD (macro)
 Panel layout settings	Setări amplasare în tablou
 Panel legend	Legendă tablou
+Paper format of the plot frame	Formatul de hârtie al chenarului
+Paper format, orientation and size of the plot frame	Formatul de hârtie, orientarea și dimensiunea chenarului
 Paper size	Format hârtie
 Parallel to the roof on roof hooks	Paralel cu acoperișul pe cârlige de acoperiș
 Parking garage	Parcare, garaj subteran
@@ -1497,6 +1520,7 @@ Plant structure after IEC 81346 (functions and locations), page sections, single
 Plastic	Plastic
 Plastic enclosure	Carcasă din plastic
 Plate {}	Placă {}
+Plot frame of the page	Chenarul paginii
 Plot frame {} comes from standard {}, further down the list than {}	Chenarul {} provine din standardul {}, mai jos în listă decât {}
 Plug connectors with their parts: a sensor on M12 and a valve on M8, a fan and its thermostat on GX16 and GX12 aviation connectors, a buzzer on a D-sub 9 and an operator panel on a ribbon cable between two IDC sockets; the plugs window shows the pin-out of each plug on its mating faces with the wire and core colours.	Conectori cu piesele lor: un senzor pe M12 și o supapă pe M8, un ventilator și termostatul său pe conectori GX16 și GX12, un buzzer pe un D-sub 9 și un panou de operare pe un cablu panglică între două mufe IDC; fereastra conectorilor arată configurația pinilor fiecărui conector pe fețele de cuplare cu culorile firelor și conductorilor.
 Plug data of {} without pins	Date de conector pentru {} fără pini
@@ -1713,6 +1737,10 @@ Report form	Formular de raport
 Report kind	Tip de raport
 Report pages	Pagini de raport
 Report {} is not available: the plugin that provides it is not loaded	Raportul {} nu este disponibil: pluginul care îl furnizează nu este încărcat
+Residual current circuit breaker 1-pole + N (RCBO)	Întrerupător automat diferențial monopolar + N (RCBO)
+Residual current circuit breaker 2-pole (RCBO)	Întrerupător automat diferențial bipolar (RCBO)
+Residual current circuit breaker 3-pole + N (RCBO)	Întrerupător automat diferențial tripolar + N (RCBO)
+Residual current circuit breaker 4-pole (RCBO)	Întrerupător automat diferențial tetrapolar (RCBO)
 Residual current device	Dispozitiv diferențial rezidual
 Residual current device 1-pole	Dispozitiv diferențial rezidual monopolar
 Residual current device 2-pole	Dispozitiv diferențial rezidual bipolar
@@ -1950,6 +1978,7 @@ Star	Stea
 Star contactor	Contactor de stea
 Star time	Durata în stea
 Start / stop circuit with a relay: coil and contacts form one device with cross references and contact image, terminal strip, wire numbers, terminal diagram and connection list.	Circuit pornire / oprire cu un releu: bobina și contactele formează un aparat cu referințe încrucișate și imaginea contactelor, șir de cleme, numere de fire, schema șirului de cleme și lista conexiunilor.
+Start again on every page	Reîncepe pe fiecare pagină
 Start date	Data de început
 Starting current ratio	Raportul curentului de pornire
 Starting torque	Cuplu de pornire
@@ -2021,10 +2050,16 @@ Switch, 1-pole (installation)	Întrerupător, monopolar (instalații)
 Switch-disconnector (single-line)	Separator de sarcină (monofilar)
 Switch-disconnector 1-pole	Separator de sarcină monopolar
 Switch-disconnector 1-pole, automatic tripping	Separator de sarcină monopolar, declanșare automată
+Switch-disconnector 1-pole, rotary operated	Separator de sarcină monopolar, cu acționare rotativă
 Switch-disconnector 2-pole	Separator de sarcină bipolar
 Switch-disconnector 2-pole, automatic tripping	Separator de sarcină bipolar, declanșare automată
+Switch-disconnector 2-pole, rotary operated	Separator de sarcină bipolar, cu acționare rotativă
 Switch-disconnector 3-pole	Separator de sarcină tripolar
 Switch-disconnector 3-pole, automatic tripping	Separator de sarcină tripolar, declanșare automată
+Switch-disconnector 3-pole, rotary operated	Separator de sarcină tripolar, cu acționare rotativă
+Switch-disconnector 4-pole	Separator de sarcină tetrapolar
+Switch-disconnector 4-pole, automatic tripping	Separator de sarcină tetrapolar, declanșare automată
+Switch-disconnector 4-pole, rotary operated	Separator de sarcină tetrapolar, cu acționare rotativă
 Switches / Sensors	Comutatoare / senzori
 Switches, pushbuttons	Comutatoare, butoane
 Switching frequency	Frecvență de comutare
@@ -2039,7 +2074,6 @@ Tanks	Rezervoare
 Tap	Tarod
 Tapped hole	Gaură filetată
 Tapping	Filetare
-Target	Destinație
 Task area {}	Zonă de lucru {}
 Task areas	Zone de lucru
 Task areas that do not reach their values: {}	Zone de lucru care nu ating valorile lor: {}
@@ -2066,6 +2100,7 @@ Terminal parts	Articole capete
 Terminal strip data of {} without terminals	Date de șir de borne pentru {} fără borne
 Terminal strip overview	Prezentare șiruri de borne
 Terminal strips and PLC addresses	Șiruri de borne și adrese PLC
+Terminal, square (CH)	Bornă, pătrată (CH)
 Termination (from)	Terminație (de la)
 Termination (to)	Terminație (la)
 Text file	Fișier text
@@ -2169,6 +2204,7 @@ The project file {} is missing	Fișierul de proiect {} lipsește
 The project folder holds a backup of {}: {}	Folderul proiectului conține o copie de rezervă din {}: {}
 The project folder is too large for the daily backup (more than {} MB)	Folderul proiectului este prea mare pentru copia de rezervă zilnică (peste {} MB)
 The project has no panel layout	Proiectul nu are amplasare în tablou
+The project has no report blocks	Proiectul nu are blocuri de raport
 The project is in file format {}, written by a newer version of OpenECraft; this version ({}) opens file formats up to {}. Update OpenECraft to open it.	Proiectul este în formatul de fișier {}, scris de o versiune mai nouă a OpenECraft; această versiune ({}) deschide formate de fișier până la {}. Actualizați OpenECraft pentru a-l deschide.
 The project is in the older file format {}: upgrade it first	Proiectul are formatul de fișier mai vechi {}: convertiți-l mai întâi
 The project name must not contain these characters: {}	Numele proiectului nu trebuie să conțină aceste caractere: {}
@@ -2254,7 +2290,6 @@ Tonne	Tonă
 Total length (m)	Lungime totală (m)
 Total length (mm)	Lungime totală (mm)
 Total price	Preț total
-Total weight	Greutate totală
 Touch sensor, 2-wire	Senzor tactil, 2 fire
 Touch sensor, 3-wire	Senzor tactil, 3 fire
 Trade	Domeniu
@@ -2414,6 +2449,7 @@ Wire list (panel routing)	Listă de conductoare (pozare în tablou)
 Wire marker	Marcaj de conductor
 Wire no.	Nr. conductor
 Wire number {} is used for {} different potentials	Numărul de conductor {} este folosit pentru {} potențiale diferite
+Wire refers to unknown connection class {}	Conexiunea se referă la clasa de conexiune necunoscută {}
 Wire {} – {} changed after it was wired	Conductorul {} – {} a fost modificat după cablare
 Wires at connection points	Conductoare la punctele de conexiune
 Wires, cable symbols, connection definitions and cable definitions bound to the cable of their tag	Conductoare, simboluri de cablu, definiții de conexiune și definiții de cablu legate de cablul identificatorului lor
@@ -2444,6 +2480,7 @@ added	adăugat
 and {} more parts	și încă {} articole
 and {} more task areas	și încă {} zone de lucru
 auto: {} (cable {})	auto: {} (cablu {})
+auto: {} (connection class {})	auto: {} (clasa de conexiune {})
 auto: {} (potential {})	auto: {} (potențial {})
 auto: {} (project default)	auto: {} (implicit proiect)
 back-up {}	protecție de rezervă {}
@@ -2554,6 +2591,7 @@ yellow	galben
 {} (set on another wire of this connection)	{} (setat pe alt conductor al acestei conexiuni)
 {} ({}) is not connected to the equipotential bonding	{} ({}) nu este conectat la legătura echipotențială
 {} and {} are not selective	{} și {} nu sunt selective
+{} and {} join more than one connection	{} și {} unesc mai mult de o conexiune
 {} busbar systems have no short-circuit withstand data	{} sisteme de bare nu au date privind rezistența la scurtcircuit
 {} cannot be changed	{} nu poate fi modificat
 {} cannot be removed	{} nu poate fi eliminat
@@ -2607,6 +2645,7 @@ yellow	galben
 {} is not a busbar machine	{} nu este o mașină de prelucrare a barelor
 {} is not a column of the report	{} nu este o coloană a raportului
 {} is not a column of the scheme	{} nu este o coloană a schemei
+{} is not a connection point, e.g. -K1:13	{} nu este un punct de conexiune, de ex. -K1:13
 {} is not a name	{} nu este un nume
 {} is not a number	{} nu este un număr
 {} is not a property of {}	{} nu este o proprietate a {}

@@ -1461,6 +1461,61 @@ mod tracked_changes {
         assert_eq!(stats::counts().projects_cloned, 0);
     }
 
+    /// What a one-symbol move made and committed costs the engine on the benchmark project of `pages` pages, after a
+    /// first move has synced the ids of the project just opened.
+    fn own_edit(pages: usize) -> stats::Counts {
+        let mut s = Session::new(openecraft_core::sample::bench_project(pages, 1), None);
+        let sym = s.prj.pages.iter().skip(10).find(|pg| !pg.symbols.is_empty()).unwrap().symbols[0].id;
+        stats::reset();
+        s.edit_ops(Origin::Editor, "move", vec![set_pos(&s, sym, 31.0)]).unwrap();
+        assert!(stats::counts().ids_synced > 0, "the first commit syncs the ids of the project");
+        let op = set_pos(&s, sym, 33.0);
+        stats::reset();
+        s.edit_ops(Origin::Editor, "move", vec![op]).unwrap();
+        stats::counts()
+    }
+
+    #[test]
+    fn an_own_edit_costs_the_same_on_a_project_four_times_as_large() {
+        let (small, large) = (own_edit(60), own_edit(240));
+        assert_eq!(small, large, "the pages and rows compared and copied follow the change, not the project");
+        assert_eq!((small.projects_cloned, small.ids_synced), (0, 0), "{small:?}");
+        assert!(small.pages_compared <= 2, "{small:?}");
+    }
+
+    #[test]
+    fn a_move_syncs_no_ids_but_a_new_tag_and_an_undo_do() {
+        let (mut s, _, _, sym) = large();
+        s.edit_ops(Origin::Editor, "move", vec![set_pos(&s, sym, 31.0)]).unwrap();
+        stats::reset();
+        s.edit_ops(Origin::Editor, "move", vec![set_pos(&s, sym, 32.0)]).unwrap();
+        assert_eq!(stats::counts().ids_synced, 0);
+        // A new tag gives a device: its id is synced in the same step.
+        let op = Op::Typed(TypedOp::set(&s.prj, sym, PropRef::SymbolTag, Value::Text("-K9999".into())).unwrap());
+        stats::reset();
+        s.edit_ops(Origin::Editor, "tag", vec![op]).unwrap();
+        assert!(stats::counts().ids_synced > 0);
+        assert!(s.prj.names.contains_key("-K9999"), "the new device has its id");
+        // After an undo the next move syncs once again.
+        s.undo();
+        stats::reset();
+        s.edit_ops(Origin::Editor, "move", vec![set_pos(&s, sym, 34.0)]).unwrap();
+        assert!(stats::counts().ids_synced > 0);
+        assert!(!s.prj.names.contains_key("-K9999"));
+    }
+
+    #[test]
+    fn moves_on_a_project_holding_a_value_that_is_no_number_commit_without_a_panic() {
+        let mut prj = openecraft_core::sample::bench_project(20, 1);
+        prj.forms.frames.push(openecraft_core::frame::PlotFrame { name: "NaN".into(), margin: f32::NAN, ..Default::default() });
+        let mut s = Session::new(prj, None);
+        let sym = s.prj.pages.iter().find(|pg| !pg.symbols.is_empty()).unwrap().symbols[0].id;
+        for x in [31.0, 32.0, 33.0] {
+            s.edit_ops(Origin::Editor, "move", vec![set_pos(&s, sym, x)]).unwrap();
+        }
+        assert_eq!(s.prj.pages.iter().flat_map(|pg| &pg.symbols).find(|x| x.id == sym).unwrap().pos.x, 33.0);
+    }
+
     #[test]
     fn an_idle_frame_copies_and_compares_nothing() {
         let (mut s, plugins, _, _) = large();
@@ -2663,6 +2718,30 @@ fn accepted_issues_are_not_offered_as_gone_while_the_analysis_is_built_beside_th
 }
 
 #[test]
+fn report_blocks_that_still_fit_their_rows_cost_no_copy_of_the_project_after_an_edit() {
+    use openecraft_core::engine::stats;
+    use openecraft_core::model::ReportKind;
+    let plugins = Plugins::new(Vec::<String>::new());
+    let mut s = Session::new(demo_project(), None);
+    s.refresh(&plugins, false);
+    opened(&mut s, &plugins);
+    let at = s.prj.pages.len();
+    openecraft_core::ops::add_page(&mut s.prj.test_edit(), PageKind::Report(ReportKind::DeviceList.into()), at);
+    openecraft_core::report_blocks::continue_page(&mut s.prj.test_edit(), &s.analysis, at, true).unwrap();
+    s.commit(true);
+    s.refresh(&plugins, false);
+    s.commit(true);
+    assert!(s.prj.report_blocks.iter().any(|b| b.auto));
+    let pages = s.prj.pages.len();
+    rename(&mut s, "Renamed");
+    stats::reset();
+    s.refresh(&plugins, false);
+    assert!(s.analysis_current());
+    assert_eq!(stats::counts().projects_cloned, 0, "the blocks fit: nothing to copy");
+    assert_eq!(s.prj.pages.len(), pages);
+}
+
+#[test]
 fn report_blocks_that_follow_without_a_change_do_not_hold_back_the_checks() {
     use openecraft_core::model::ReportKind;
     let (mut s, plugins) = checked_elsewhere();
@@ -3012,4 +3091,78 @@ fn an_edit_taken_back_tells_of_no_device_kept_out_of_a_structure_box() {
     assert!(notes[0].contains("was not made"));
     assert!(!s.history.can_undo());
     assert_eq!(json(&s.prj), opened);
+}
+
+/// Roadmap F15.3: after the checks of an edit were cancelled, a check of one page finds the messages
+/// of that page in the project as it is now and leaves the others as they were; the messages stay of
+/// an earlier state, and the next check of the whole project replaces them all.
+#[test]
+fn a_check_of_one_page_brings_its_messages_up_to_date_until_the_next_full_check() {
+    let (mut s, plugins) = checked_elsewhere();
+    assert!(!s.can_check_scoped(), "the messages are of the project as it is: nothing to bring up to date");
+    let one_page = openecraft_api::CheckRun { scope: openecraft_api::RunScope::Pages(vec![0]), ..Default::default() };
+    assert!(!s.check_scoped(&plugins, &one_page));
+    let pages: Vec<usize> = s.prj.pages.iter().enumerate().filter(|(_, pg)| pg.kind == openecraft_core::model::PageKind::Schematic).map(|(i, _)| i).take(2).collect();
+    s.edit(openecraft_core::engine::Origin::default(), "notes", |prj| {
+        for &page in &pages {
+            for (dx, text) in [(0.0, "First note"), (4.0, "Second note")] {
+                let id = prj.new_id();
+                prj.pages[page].texts.push(openecraft_core::model::TextItem { id, pos: openecraft_core::geom::P { x: 150.0 + dx, y: 240.0 }, text: text.into(), ..Default::default() });
+            }
+        }
+    });
+    s.refresh(&plugins, false);
+    assert!(s.check_request(&plugins).is_some());
+    s.cancel_checks();
+    assert!(s.issues_outdated() && s.can_check_scoped());
+    let unreadable = |s: &Session| -> Vec<usize> { s.analysis.issues.iter().filter(|i| i.check == "readability").filter_map(|i| i.target.map(|t| t.0)).collect() };
+    let before: Vec<Issue> = s.analysis.issues.clone();
+    let run = openecraft_api::CheckRun { scope: openecraft_api::RunScope::Pages(vec![pages[0]]), ..Default::default() };
+    assert!(s.check_scoped(&plugins, &run));
+    assert_eq!(unreadable(&s), [pages[0]], "only the page checked has the messages of now");
+    let elsewhere = |issues: &[Issue]| -> Vec<Issue> { issues.iter().filter(|i| !run.covers(i)).cloned().collect() };
+    assert_eq!(elsewhere(&s.analysis.issues), elsewhere(&before), "the other messages stay as they were");
+    assert!(s.issues_outdated(), "still of an earlier state for the rest of the project");
+
+    s.plugins_changed();
+    s.refresh(&plugins, false);
+    let (job, input) = s.check_request(&plugins).expect("checked again");
+    s.checks_found(job, crate::worker::run(crate::worker::CHECK, &input), &plugins);
+    assert!(s.issues_current());
+    let mut all = unreadable(&s);
+    all.sort_unstable();
+    assert_eq!(all, pages, "the check of the whole project replaces the scoped result");
+    assert_eq!(s.analysis.issues, found_here(&s, &plugins));
+}
+
+#[test]
+fn a_batch_is_one_undo_step_written_once_and_a_failing_one_changes_nothing() {
+    use openecraft_core::engine::Origin;
+    let plugins = Plugins::new(Vec::<String>::new());
+    let (dir, manifest) = project_folder("batch");
+    let mut s = open_folder(&manifest);
+    let page = s.prj.pages.iter().find(|p| p.kind == openecraft_core::model::PageKind::Schematic).expect("a schematic page").name.clone();
+    let text = |i: usize| serde_json::json!({ "command": "add_text", "args": { "page": page, "x": 20 + (i % 90) * 4, "y": 20 + (i / 90) * 4, "text": format!("T{i}") } });
+    // A command run alone is written to the folder at once: one write each.
+    let add_text = plugins.command("add_text").unwrap().clone();
+    let writes = s.store_writes();
+    for i in 0..3 {
+        s.run_command(&plugins, &add_text, Origin::Mcp, text(i)["args"].as_object().unwrap()).unwrap();
+    }
+    assert_eq!(s.store_writes() - writes, 3);
+    let (before, steps, writes) = (s.prj.project.clone(), s.history.undo_steps(), s.store_writes());
+    let batch = plugins.batch(&(3..1003).map(text).collect::<Vec<_>>()).unwrap();
+    assert_eq!(s.run_batch(&plugins, &batch, Origin::Mcp).unwrap().len(), 1000);
+    assert_eq!(s.history.undo_steps(), steps + 1);
+    assert_eq!(s.store_writes() - writes, 1, "the batch is written once");
+    assert!(!s.dirty());
+    s.undo();
+    assert_eq!(s.prj, before);
+    let mut steps = (0..5).map(text).collect::<Vec<_>>();
+    steps[3]["args"]["page"] = "no such page".into();
+    let e = s.run_batch(&plugins, &plugins.batch(&steps).unwrap(), Origin::Mcp).unwrap_err();
+    assert!(e.contains("Step 3 "), "{e}");
+    assert_eq!(s.prj, before);
+    assert!(s.history.can_redo(), "the batch undone before can still be redone");
+    let _ = std::fs::remove_dir_all(dir);
 }

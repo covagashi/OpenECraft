@@ -37,7 +37,10 @@ command's name and the front end), a command that fails changes nothing, and the
 fixups that follow it (devices following structure boxes and regions, cable glands) are part of
 the same step. An external plugin's returned project is recorded as the difference to
 the project it was given. A change that cannot be made one undo step (it does not fit the
-project as last committed) is refused: the command fails and the project stays as it was.
+project as last committed) is refused: the command fails and the project stays as it was. Commands of any plugin can
+run as a batch (the tool `batch`, `Plugins::run_batch`): one step for all of them, with the analysis,
+the report pages that follow and the writing of a project folder once at the end; when one fails
+the whole batch is taken back and the error names its step, counted from 0.
 
 A Rust plugin can register a command with `reg.command_ctx(name, help, params, body)`
 instead of `reg.command(…)`: the body gets a `Ctx` (`project`, `set`, `create`,
@@ -70,7 +73,7 @@ blocks, project management). An area lists its commands in a `CTX_COMMANDS` tabl
 `CtxSpec`s (`builtin/<area>.rs`), bodies that run through a `Ctx`; the command line and the MCP server offer them as tools
 next to the session tools of `cli/`. The tools a front end with an open
 project runs itself, since they need its undo history, its file or the machine (`undo`, `redo`,
-`project_info`, `set_project_info`, `assign_part`, `add_title_block_image`), are defined once in
+`project_info`, `set_project_info`, `assign_part`, `add_title_block_image`, `batch`), are defined once in
 `openecraft_api::output::HOSTED`, and what they change in the project is shared; the MCP server
 and the AI assistant of the editor run them on the open project, each change one undo step there, and its
 `find_tools` and `describe_tool` name the tools of the headless server it leaves out, with why. The project checks themselves are registry
@@ -244,7 +247,7 @@ one JSON object to its stdin and reads one JSON object from its stdout, both in 
 (Python is started with `PYTHONUTF8=1` and `PYTHONIOENCODING=utf-8`; where `python3` is
 not installed, as on Windows, `python` is started instead). Every request
 has `"api": 1`, a `method` and `lang`, the code of the language the host writes its texts in (`en`, `de`, `fr`, …), for texts a plugin writes in the language of the user. An answer `{"error": "message"}` (or a non-zero exit
-code, with the message on stderr) is an error. `project` is the project as in a
+code, with the message on stderr) is an error. An error answer may name its kind with an optional `code`, one of the codes of the [command line](command-line.md#error-codes-and-the-log-file) (`{"error": "No pump P9", "code": "not_found"}`); the host passes it on to the command line, the MCP server and the editor, and an unknown or missing code is `failed`. A Rust plugin names it with `openecraft_api::coded(ErrorKind::NotFound, message)`, a front end reads it with `openecraft_api::kind_of`; `API_VERSION` stays the same. `project` is the project as in a
 `.oec` file. A program that has not answered after 5 minutes is stopped and the request
 fails. Plugins run with the rights of the user: load only plugin folders you trust.
 
@@ -258,9 +261,9 @@ project; using a separate updated CLI does not give an older editor these featur
 
 | Request | Answer |
 | --- | --- |
-| `{"method": "describe"}` | `{"commands": [{"name", "help", "params": [{"name", "kind", "required", "help"}], "effect", "needs_project"}], "checks": [{"name", "title", "scope", "reads": ["…"]}], "reports": [{"name", "title", "keywords": ["…"], "reads": ["…"]}], "exporters": [{"name", "title", "extension", "params", "accepts"}], "importers": [{"name", "title", "extensions": ["…"], "params", "notes"}], "mergers": [{"name", "title", "extensions": ["…"], "params"}], "letter_schemes": [{"name", "title", "description", "codes": {"<class>": "QA\|FC"}, "classes": {"<class>": "<title>"}, "one_letter"}], "prompts": [{"name", "title", "help", "params"}], "device_models": [{"name", "title", "symbols": ["…"], "kind", "drive", "latching", "paths": [{"type", "a", "b"}], "power", "voltage"}]}` (all lists optional, `params` of exporters, `keywords` of reports and `scope` of checks too: `"local"` when the findings depend only on the objects asked about and their neighbours, `"global"` (default) when they depend on the whole project, as duplicate names do; a host that does not know `scope` ignores it; `notes` of an importer is `true` when the plugin answers `import_notes`; letter schemes are data only, no request follows) |
+| `{"method": "describe"}` | `{"commands": [{"name", "help", "params": [{"name", "kind", "required", "help"}], "effect", "needs_project"}], "checks": [{"name", "title", "scope", "pages", "reads": ["…"]}], "reports": [{"name", "title", "keywords": ["…"], "reads": ["…"]}], "exporters": [{"name", "title", "extension", "params", "accepts"}], "importers": [{"name", "title", "extensions": ["…"], "params", "notes"}], "mergers": [{"name", "title", "extensions": ["…"], "params"}], "letter_schemes": [{"name", "title", "description", "codes": {"<class>": "QA\|FC"}, "classes": {"<class>": "<title>"}, "one_letter"}], "prompts": [{"name", "title", "help", "params"}], "device_models": [{"name", "title", "symbols": ["…"], "kind", "drive", "latching", "paths": [{"type", "a", "b"}], "power", "voltage"}]}` (all lists optional, `params` of exporters, `keywords` of reports and `scope` of checks too: `"local"` when the findings depend only on the objects asked about and their neighbours, `"global"` (default) when they depend on the whole project, as duplicate names do; a host that does not know `scope` ignores it; `notes` of an importer is `true` when the plugin answers `import_notes`; letter schemes are data only, no request follows) |
 | `{"method": "command", "name", "params": {…}, "project": {…}}` | `{"result": <any JSON>, "project": {…}}` – `project` only if the command changed it |
-| `{"method": "check", "name", "project"}` | `{"issues": [{"severity": "error" \| "warning" \| "info", "message", "page": <page index>, "item": <item id>}]}` – `page` / `item` optional; `page` alone points at the page, a page the project does not have at nothing |
+| `{"method": "check", "name", "project"}` | `{"issues": [{"severity": "error" \| "warning" \| "info", "message", "page": <page index>, "item": <item id>}]}` – `page` / `item` optional; `page` alone points at the page, a page the project does not have at nothing. A check that declares `"pages": true` in `describe` is local and is asked with `"pages": [<page index>, …]` by a run on some pages, in one request: it answers with the issues on those pages (the host keeps only those) |
 | `{"method": "report", "name", "project"}` | `{"headers": ["…"], "rows": [["…"]], "targets": [{"page": <page index>, "item": <item id>}]}` – `targets` optional, one per row (`null`: none): where the row leads, a link on the report page and in the PDF; `item` optional, a page the project does not have leads nowhere |
 | `{"method": "export", "name", "params": {…}, "project"}` | `{"content": "file content", "changed": [{"from", "to"}]}` (text; `changed` optional: the names the plugin changed because the target does not take them, as declared by `accepts` of `describe` (`{"extra": "_", "replacement": "_", "unicode", "max_len", "no_leading_digit", "collapse"}`); the front ends show them; `params` holds what the front end passed: by convention `page`, the name of one page, and `file`, the file name; `charset`, the characters of an export profile, to an exporter with `accepts`) |
 | `{"method": "import", "name", "params": {…}, "data": "<base64>"}` | `{"project": {…}, "left_out": ["…"]}` – `data` is the content of the file, base64 encoded; `left_out` (optional) says in sentences what the file holds and the project does not |
@@ -269,7 +272,8 @@ project; using a separate updated CLI does not give an older editor these featur
 | `{"method": "prompt", "name", "params": {…}, "project"}` | `{"text": "the request for the model"}` – only asked of a prompt of `describe` |
 
 Parameter kinds: `str`, `int`, `num`, `bool`, `ids` (list of item ids), `points`
-(list of `[x, y]` in mm), `object` (JSON object). `required` defaults to `true`.
+(list of `[x, y]` in mm), `object` (JSON object), `list` (JSON array; a host before it
+does not know it). `required` defaults to `true`.
 
 A device model of `device_models` is data: the `symbols` (keys) it stands for, the
 `kind` of function as in the parts (`Coil`, `Signal`, `No`, …), the `drive` (`none`,
@@ -330,6 +334,13 @@ description of the command): when the change would edit released pages, the host
 those pages and runs the command again, in the same undo step; without it the command fails with an error that names the
 pages and the parameter. A command refuses released pages with `openecraft_core::model::released::Refusal` (its `refuse()`
 is the error text); a plugin in Rust or an external plugin gets the parameter only when it declares it itself.
+
+Scoped check runs (a page, the selection, a structure node, a device, only the accepted
+messages; tool `check`) run a local check with an entry for some pages only on the pages of the
+scope, in one call: `Check::on_pages(run)` or `.check_pages(|prj, analysis, pages| …)` after `reg.check(…)`
+give that entry, `Plugins::check_run(prj, analysis, &CheckRun { … }, previous)` runs a scope.
+Every other check runs whole, and only its issues on the pages or objects of the scope are
+kept; an issue without a page lies in no scope but the whole project.
 
 `describe` is asked once when the plugin is loaded; checks run after every change of
 the project in the editor, so they should answer quickly. The project's check settings
@@ -393,6 +404,11 @@ zero disables automatic side contacts. Directions follow instance rotation and
 mirroring. Saved wire endpoints always connect. `set_pin_connection_directions`
 accepts `symbol`, `pin` and `directions` (`"up,right"`, `"all"` or `"none"`); the
 symbol editor exposes the same directions. New automatic wires use these directions.
+User symbols can also supply `pin_label_sides`, a map from zero-based pin indices to the
+side (`left`, `right`, `above`, `below`, in the symbol's own orientation) that the
+automatic placement tries first for the designation of that connection point; other
+sides follow where it is taken. `set_pin_designation_side` accepts `symbol`, `pin` and
+`side` (one of these or `auto`); the symbol editor exposes the same sides.
 The page property `page.explicit_wire_junctions` makes endpoint-to-interior crossings
 nonconductive unless a junction connects them, and device ports connect only to
 authored wire endpoints. Internal rail attachments and junction ports retain side
@@ -480,6 +496,24 @@ The `wire_type` project feature preserves conductor construction on `Wire.wire_t
 `update_wire` accepts `wire_type`; `list_connections` returns it for each physical
 connection. The editable connections table appends Wire type after its original
 nine columns; connection reports include the same value. Empty means unspecified.
+
+Connection classes (`Project.connection_classes`: `name`, `color`, `cross_section`,
+`wire_type`, `description`) give wires shared values without joining their nets. A wire
+refers to a class by name (`Wire.class`), a connection definition point gives its
+connection the class it holds (`ConnDef.class`); both are empty and left out of the
+file when no class is used. A wire's colour and cross-section come from the project
+default, then the potential, then the class (the wire's own, else that of a wire joined
+to it), then what is set on the wire, a wire joined to it or its definition point, the
+nearest winning; renaming or removing a class whose wires lie on released pages is
+refused unless `start_revision` is given; `get_page` (`resulting_color`,
+`resulting_cross_section`), the wire list, the wire colours on the pages and the colour and cross-section wire labels read them the same way,
+and `list_connections` takes the class's `wire_type` where the wire has none. Cable cores
+keep the values of their cable. `list_connection_classes` lists the classes with their
+number of wires, `set_connection_class` creates or changes one (`new_name` renames it
+and its wires), `remove_connection_class` removes one: its wires and definition points
+lose the class and take their values from the potential or the default again
+(`wires_released`). `update_wire` and `add_connection_definition` take `class` (empty:
+none; an unknown name is refused).
 
 The `physical_wire_routes` feature advertises contact-aware conductor tracing.
 `list_connections` includes `route_traced` and `wires` (native page ID and wire ID).
@@ -803,6 +837,13 @@ Artwork belongs to the reusable frame and is not selectable circuit content. Pri
 The shared `set_frame` command accepts optional JSON `artwork: {"items": [...]}`; an empty items array
 restores the generated frame. `list_frames` includes the artwork. Canvas, frame
 preview and exports use the same renderer. Older project files keep generated frames.
+Texts of the artwork fill the title block placeholders and `{frame.column}` /
+`{frame.row}` (the column and row at the text). Hosts advertising `plot_frame_numbering`
+accept `forms.frames[].column_numbering`:
+`"page"` (left out), `"project"` or `{"structure": "Function"}` (an aspect: the columns
+count on over the pages with the same identifiers of it and the aspects above it);
+`set_frame` and `list_frames` take and give it as `page`, `project` or the key of an
+aspect (`function`, `location` …). The field is optional; `API_VERSION` is unchanged.
 
 ### Title block images and text styles
 
@@ -938,4 +979,26 @@ their own file would have. The addition is backwards compatible; `API_VERSION` i
 
 ```json
 {"items": [{"kind": "symbol", "key": "user:x", "id": "0193a4c2-…", "hash": "9f2c…"}], "skipped": [{"kind": "title_block", "key": "A3", "reason": "repeated_key"}, {"kind": "title_block", "key": "A3", "reason": "repeated_key"}]}
+```
+
+### Source and target of connections
+
+Hosts advertising `connection_source_target` give each connection of `list_connections` its
+source as `from` and its target as `to`. The first rule that decides wins: an exchange of
+the ends (`layout.connection_sources`, pairs of `source` and `target` connection points such
+as `-K1:13`), a preset on a connection point of a placed function (`pin_ends` of the symbol,
+pin index to `Source` or `Target`; two ends with the same preset decide nothing), the source
+a drawing states (directed T-junctions, drawn wire targets, the cables of a page with a
+cable per connection), then the project option `wire_settings.source_by`: `Placement`
+(default, the end placed first: page, then left to right, top to bottom) or `TagOrder` (the
+end whose device tag with its structure identifiers comes first, then the connection point;
+ends without a tag keep the placement). `wire_settings` takes `source_by` (`placement` or
+`tag_order`). `exchange_connection_ends` (plugin `wiring`, `from`, `to`) exchanges the ends
+of one connection as one step; terminations and the other data of each end are stored by
+connection point, so they change roles with it. `set_connection_point_end` (`id`, `pin`,
+`end`: `source`, `target` or `none`) sets the preset. Old files load unchanged; the
+additions are backwards compatible and `API_VERSION` is unchanged.
+
+```json
+{"source": "-K2:A1", "target": "-K1:A1"}
 ```

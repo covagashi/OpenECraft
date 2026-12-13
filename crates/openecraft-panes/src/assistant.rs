@@ -313,7 +313,7 @@ impl Assistant {
         self.agent.stop();
         self.run = None;
         for e in self.program_waiting.drain(..) {
-            refuse(e.incoming, "The user stopped the request.");
+            refuse(e.incoming, openecraft_api::ErrorKind::Cancelled, "The user stopped the request.");
         }
     }
 
@@ -524,10 +524,11 @@ impl Assistant {
     }
 }
 
-/// Answers a call of an agent with an error result the agent reads.
-pub fn refuse(incoming: Incoming, text: &str) {
+/// Answers a call of an agent with an error result the agent reads, of the kind `kind` (`refused` where it may
+/// not change the project or the user did not allow it, `cancelled` where the user stopped the request).
+pub fn refuse(incoming: Incoming, kind: openecraft_api::ErrorKind, text: &str) {
     let id = incoming.message.get("id").cloned().unwrap_or(serde_json::Value::Null);
-    let refused = serde_json::json!({ "jsonrpc": "2.0", "id": id, "result": { "content": [{ "type": "text", "text": text }], "isError": true } });
+    let refused = serde_json::json!({ "jsonrpc": "2.0", "id": id, "result": openecraft_assistant::mcp::error_result(kind, text) });
     incoming.answer(Some(refused));
 }
 

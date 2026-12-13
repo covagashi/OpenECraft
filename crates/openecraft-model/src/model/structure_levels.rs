@@ -21,6 +21,18 @@ pub enum Held {
     Pattern,
 }
 
+/// The identifier of `aspect` of a page.
+pub fn page_aspect(page: &Page, aspect: Aspect) -> &str {
+    match aspect {
+        Aspect::Assignment => &page.assignment,
+        Aspect::Function => &page.function,
+        Aspect::Installation => &page.installation,
+        Aspect::Location => &page.location,
+        Aspect::Other => &page.other,
+        Aspect::Product => &page.product,
+    }
+}
+
 /// The field of a page that holds `aspect`.
 pub fn page_aspect_mut(page: &mut Page, aspect: Aspect) -> &mut String {
     match aspect {
