@@ -5,7 +5,8 @@ Foundations: hidden IDs, operations, incremental queries, the property schema an
 Back to the [roadmap](README.md). Item numbers are stable: rows of the reference link to them.
 
 **Order: convert as you touch it ([D-R3](decisions.md#d-r3), 2026-12-03; replaces the spine rule of 2026-12-02).**
-Both ratchet files are frozen: `legacy_writes.txt` (writes that bypass an operation) and `reads_everything.txt`
+Both ratchet files are frozen: `legacy_writes.txt` (writes that bypass an operation; empty and deleted when 2.3 ended,
+2026-12-12: the write guard now fails any bypass) and `reads_everything.txt`
 (checks and reports that read the whole project) take no new entries. A domain item from 2.19 to 2.44 starts when its
 **Needs** are done; the pull requests that build it first convert the entries of both files in the areas it changes
 (the files and the checks and reports of its area, named in its plan), in the same pass that adds the area's
@@ -33,7 +34,7 @@ core helpers that run inside an engine step (`Ctx::edit`), a follow-up of 2.3.
 | <a id="2-16"></a>2.16 | Main functions in every representation that places a function, with 3D placements as functions; check for devices whose main function is not placed | 2.1, 2.3, 2.19, 2.26 | M | A device has one main function over all representations, and the check lists devices without a placed one. |
 | <a id="2-17"></a>2.17 | Devices with the same tag merged as one operation; a function definition per placed function, within the category and connection points of its symbol | 2.3, 2.16, 2.43 | M | Placing a tag twice merges the devices in one undoable operation, and a function outside its symbol's category is refused. |
 | <a id="2-18"></a>2.18 | Batches for scripts and agents: recomputing and redrawing once at the end | 2.3 | S | A batch of 1,000 operations recomputes once, shown by a counter in a test, and undoes as one step. |
-| <a id="2-19"></a>2.19 | Functions, placements and representation types: one function placed in several representations. Architecture: [AG-01](../architecture/domain-model.md); moves 1.8 to the new model ([phase 1](phase-1-speed.md#migration-to-the-new-model)) | 2.1, 2.3 | L | One function is placed on a schematic, a single-line and a panel page, and editing it updates all, covered by a test. |
+| <a id="2-19"></a>2.19 | Functions, placements and representation types ([plan](plans/2-19-placements.md)): one function placed in several representations. Architecture: [AG-01](../architecture/domain-model.md); moves 1.8 to the new model ([phase 1](phase-1-speed.md#migration-to-the-new-model)) | 2.1, 2.3 | L | One function is placed on a schematic, a single-line and a panel page, and editing it updates all, covered by a test. |
 | <a id="2-20"></a>2.20 | Connections generated from the drawing, user data on connection definition points (as decided in D-AG02). Architecture: [AG-02](../architecture/domain-model.md) | 2.4 | L | Connections derive from the drawing, and a number set on a definition point survives edits to the line, covered by a test. |
 | <a id="2-21"></a>2.21 | Compound devices: terminal strips, multi-level, distributed and accessory terminals, jumpers, plugs. Architecture: [AG-03](../architecture/domain-model.md) | 2.19 | M | A terminal strip with multi-level terminals, jumpers and a plug is stored and reloaded, and its checks pass. |
 | <a id="2-22"></a>2.22 | Part references, function templates, accessories, assemblies and part variants. Architecture: [AG-04](../architecture/domain-model.md) | 2.19 | M | A device refers to a part with accessories and an assembly, and its function templates fill in the functions, covered by a test. |

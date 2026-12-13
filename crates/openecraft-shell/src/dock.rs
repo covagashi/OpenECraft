@@ -80,6 +80,7 @@ pub enum ToolPane {
     Find,
     Cables,
     Potentials,
+    ConnectionClasses,
     TerminalStrips,
     Plugs,
     PlcOverview,
@@ -132,13 +133,14 @@ pub enum ToolPane {
 
 impl ToolPane {
     #[cfg(test)]
-    pub const ALL: [ToolPane; 47] = [
+    pub const ALL: [ToolPane; 48] = [
         ToolPane::Help,
         ToolPane::Reports,
         ToolPane::Tables,
         ToolPane::Find,
         ToolPane::Cables,
         ToolPane::Potentials,
+        ToolPane::ConnectionClasses,
         ToolPane::TerminalStrips,
         ToolPane::Plugs,
         ToolPane::PlcOverview,
@@ -200,7 +202,7 @@ impl ToolPane {
         use ToolPane as T;
         match self {
             T::Reports | T::Tables | T::PlcHardware | T::Harnesses | T::FieldWiring | T::Buildings | T::Compare | T::ImportPreview | T::Preplanning | T::SingleLine | T::Process | T::Electrical | T::Inspection | T::Integration | T::Projects | T::SymbolEditor | T::Forms | T::Parts | T::DataPortal => [960.0, 640.0],
-            T::Help | T::Potentials | T::Plugs | T::ProjectServer | T::Vault | T::Plugins | T::Assistant | T::Simulation | T::PlcProgram | T::Lighting => [480.0, 560.0],
+            T::Help | T::Potentials | T::ConnectionClasses | T::Plugs | T::ProjectServer | T::Vault | T::Plugins | T::Assistant | T::Simulation | T::PlcProgram | T::Lighting => [480.0, 560.0],
             T::PageProperties => [480.0, 640.0],
             _ => [720.0, 500.0],
         }
@@ -608,7 +610,7 @@ pub fn menu_groups() -> Vec<(&'static str, Vec<Pane>)> {
         (tr_const!("Wiring and mounting"), vec![Pane::WiringChecklist, Pane::WiringWorkbench]),
         (tr_const!("Lighting"), vec![Pane::LightingView, Pane::Tool(T::Lighting), Pane::Tool(T::LightingResults), Pane::Tool(T::LightingYear)]),
         (tr_const!("Devices"), tools(&[T::TerminalStrips, T::Plugs, T::PlcOverview, T::PlcHardware, T::Structure, T::Preplanning, T::SingleLine])),
-        (tr_const!("Connections"), tools(&[T::Cables, T::Potentials, T::Harnesses, T::FieldWiring])),
+        (tr_const!("Connections"), tools(&[T::Cables, T::Potentials, T::ConnectionClasses, T::Harnesses, T::FieldWiring])),
         (
             tr_const!("Project data"),
             tools(&[T::Reports, T::ReportBlocks, T::Tables, T::Revisions, T::Compare, T::ImportPreview, T::ChangeRequests, T::Languages, T::Configurator, T::ProjectTemplate, T::Projects]),

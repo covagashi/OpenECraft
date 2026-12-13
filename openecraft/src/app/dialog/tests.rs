@@ -49,3 +49,56 @@ fn dialogs_recover_previously_collapsed_contents() {
     }).textures_delta.clear();
     assert!(egui::collapsing_header::CollapsingState::load(&ctx, id).unwrap().is_open());
 }
+
+#[test]
+fn tab_reaches_the_dialog_on_top_and_stays_in_it() {
+    let ctx = egui::Context::default();
+    let mut dialogs = Dialogs::default();
+    let (ribbon, other, first, second) = (egui::Id::unique("ribbon"), egui::Id::unique("other"), egui::Id::unique("first"), egui::Id::unique("second"));
+    let (mut a, mut b, mut c, mut d) = (String::new(), String::new(), String::new(), String::new());
+    let tab = || egui::Event::Key { key: egui::Key::Tab, physical_key: None, pressed: true, repeat: false, modifiers: egui::Modifiers::NONE };
+    let back_tab = || egui::Event::Key { key: egui::Key::Tab, physical_key: None, pressed: true, repeat: false, modifiers: egui::Modifiers::SHIFT };
+    let mut frame = |events: Vec<egui::Event>| {
+        let raw = egui::RawInput { events, ..Default::default() };
+        ctx.run_ui(raw, |ui| {
+            let ctx = ui.ctx().clone();
+            dialogs.begin(false, &[]);
+            dialogs.tab(&ctx);
+            // The editor behind the dialog comes first in the order of the widgets.
+            ui.add(egui::TextEdit::singleline(&mut a).id(ribbon));
+            ui.add(egui::TextEdit::singleline(&mut b).id(other));
+            let (window, _) = dialogs.window(&ctx, "Dialog", "tab_test", None);
+            window.show(&ctx, |ui| {
+                ui.add(egui::TextEdit::singleline(&mut c).id(first));
+                ui.add(egui::TextEdit::singleline(&mut d).id(second));
+            });
+        })
+        .textures_delta
+        .clear();
+        ctx.memory(|m| m.focused())
+    };
+    frame(vec![]);
+    assert_eq!(frame(vec![]), None, "nothing has the focus when it opens");
+    frame(vec![tab()]);
+    assert_eq!(frame(vec![]), Some(first), "Tab goes to the first field of the dialog, not the editor");
+    assert_eq!(frame(vec![tab()]), Some(second));
+    // Past the last field back to the first (egui hands it on in the next frame).
+    frame(vec![tab()]);
+    frame(vec![]);
+    assert_eq!(frame(vec![]), Some(first));
+    assert_eq!(frame(vec![tab()]), Some(second));
+    // Shift+Tab goes back (egui moves it in the next frame), and from the first field
+    // round to the last.
+    frame(vec![back_tab()]);
+    assert_eq!(frame(vec![]), Some(first));
+    frame(vec![back_tab()]);
+    frame(vec![]);
+    assert_eq!(frame(vec![]), Some(second));
+    // A field of the editor clicked keeps Tab in the editor.
+    frame(vec![]);
+    frame(vec![]);
+    frame(vec![]);
+    ctx.memory_mut(|m| m.request_focus(ribbon));
+    frame(vec![]);
+    assert_eq!(frame(vec![tab()]), Some(other));
+}

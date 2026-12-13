@@ -6,7 +6,7 @@ fn two_projects() -> (App, egui::Context, u32) {
     let ctx = egui::Context::default();
     let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
     app.own_windows = true;
-    *app.session.prj.legacy_mut() = openecraft_core::sample::demo_project();
+    *app.session.prj.test_edit() = openecraft_core::sample::demo_project();
     let mut prj = Project::new_default();
     prj.info.name = "Target".into();
     app.open_project_window(prj, None);

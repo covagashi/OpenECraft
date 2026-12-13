@@ -498,6 +498,21 @@ fn board_overview_lists_the_devices_of_each_board() {
     assert!(keywords(ReportKind::BoardOverview).contains(&"Panel schedule"));
 }
 
+/// An RCBO drawn with its own symbol is one without a residual current function in
+/// its part; it protects its own circuit, so no other device is named for it.
+#[test]
+fn board_overview_names_an_rcbo_by_its_symbol() {
+    use openecraft_core::parts::FnKind;
+    let mut k = openecraft_core::testkit::Kit::new();
+    let l1 = k.sym("pot_l1", 100.0, 20.0, "", "L1");
+    let f1 = k.sym("rcbo1n", 100.0, 40.0, "+UV1-F1", "");
+    k.wire((l1, ""), (f1, "1"));
+    k.part("+UV1-F1", FnKind::Breaker2, "1 N 2 N'", |p| p.current = "16 A".into());
+    let t = crate::checked_analysis(&k.prj).report(&k.prj, ReportKind::BoardOverview).unwrap();
+    let row = t.rows.iter().find(|r| r[1] == "+UV1-F1").unwrap();
+    assert_eq!((row[2].as_str(), row[5].as_str()), ("RCBO", ""));
+}
+
 /// The part says what the board overview shows: its tech data `Arc fault detection: yes`
 /// (or its description for parts without it) and `Distribution board overview: Show |
 /// Hide`, which the device property overrides.

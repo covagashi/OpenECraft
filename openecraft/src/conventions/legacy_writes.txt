@@ -1,7 +1,0 @@
-# Real bypasses of an operation per file: writes to the open project outside an engine step, found only by
-# comparing the whole project. Counted: `legacy_mut()`, `Session::edit` / `edit_in_next_revision`, `plugins_and_project()`,
-# commands without a context body (`Registry::command`) and the comparisons (`track`, `track_as`, `amend`);
-# `&mut Project` parameters and `Ctx::edit` are not (D-R3). Checked by openecraft/src/conventions/tests.rs; frozen for new
-# entries, the counts may only fall (plans 2-3). One line per file, sorted.
-crates/openecraft-model/src/history.rs 1
-crates/openecraft-session/src/session.rs 9

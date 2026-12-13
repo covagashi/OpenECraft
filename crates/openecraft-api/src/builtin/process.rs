@@ -186,7 +186,7 @@ fn list_hoses(prj: &Project, _: &Args) -> Result<Value, String> {
 fn set_fluid_defaults(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         if let Some(m) = a.str("medium") {
-            prj.fluid.medium = Medium::from_code(m).ok_or_else(|| tr_fmt!("Unknown medium: {}", m))?;
+            prj.fluid.medium = Medium::from_code(m).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown medium: {}", m)))?;
         }
         for (name, field) in [("size", &mut prj.fluid.size), ("color", &mut prj.fluid.color), ("prefix", &mut prj.fluid.prefix)] {
             if let Some(v) = a.str(name) {
@@ -207,11 +207,11 @@ fn configure_hose(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         let name = a.req("hose").trim().to_string();
         let open = Netlist::build(prj, false);
-        let found = fluid::fluid_nets(prj, &open).into_iter().find(|n| n.number == name || n.net == name).ok_or_else(|| tr_fmt!("No hose {}", name))?;
+        let found = fluid::fluid_nets(prj, &open).into_iter().find(|n| n.number == name || n.net == name).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No hose {}", name)))?;
         let net = open.nets[found.index].clone();
         let mut config = fluid::config_of(prj, &net);
         if let Some(l) = a.str("line") {
-            config.line = LineType::from_code(l).ok_or_else(|| tr_fmt!("Unknown line type: {}", l))?;
+            config.line = LineType::from_code(l).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown line type: {}", l)))?;
         }
         for (field, value) in [("part", &mut config.part), ("fitting_a", &mut config.fitting_a), ("fitting_b", &mut config.fitting_b)] {
             if let Some(v) = a.str(field) {
@@ -225,7 +225,7 @@ fn configure_hose(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         }
         let medium = match a.str("medium") {
             Some(m) if m.trim().is_empty() => Some(None),
-            Some(m) => Some(Some(Medium::from_code(m).ok_or_else(|| tr_fmt!("Unknown medium: {}", m))?)),
+            Some(m) => Some(Some(Medium::from_code(m).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown medium: {}", m)))?)),
             None => None,
         };
         let hose = (!config.is_default()).then_some(config);
@@ -257,12 +257,12 @@ fn set_fluid_port_role(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         let pin = int_in(a, "pin", 0, u32::MAX.into())?.unwrap_or(0) as usize;
         let code = a.req("role");
         let role = if code == "automatic" { None } else {
-            Some(fluid::PortKind::ALL.into_iter().find(|kind| kind.code() == code).ok_or_else(|| tr_fmt!("Unknown port function: {}", code))?)
+            Some(fluid::PortKind::ALL.into_iter().find(|kind| kind.code() == code).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown port function: {}", code)))?)
         };
-        let def = prj.symbol(key).ok_or_else(|| tr_fmt!("Unknown symbol: {}", key))?;
+        let def = prj.symbol(key).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown symbol: {}", key)))?;
         if !def.is_fluid() { return Err(tr_fmt!("Symbol {} has no fluid ports", key)); }
         if pin >= def.pins.len() { return Err(tr_fmt!("Connection point index {} is out of range", pin)); }
-        let symbol = prj.symbols.iter_mut().find(|s| s.key == key).ok_or_else(|| tr_fmt!("Unknown user symbol: {}", key))?;
+        let symbol = prj.symbols.iter_mut().find(|s| s.key == key).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown user symbol: {}", key)))?;
         if let Some(role) = role { symbol.fluid_ports.insert(pin, role); } else { symbol.fluid_ports.remove(&pin); }
         Ok(json!({ "symbol": key, "pin": pin, "role": code }))
     })
@@ -302,7 +302,7 @@ fn set_fluid_group(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         }
         if let Some(new) = a.str("new_name").map(str::trim).filter(|n| *n != tag) {
             if new.is_empty() || prj.fluid.groups.iter().any(|g| g.tag == new) {
-                return Err(tr_fmt!("Device group {} already exists", new));
+                return Err(crate::coded(crate::ErrorKind::NameConflict, tr_fmt!("Device group {} already exists", new)));
             }
         }
         let i = match prj.fluid.groups.iter().position(|g| g.tag == tag) {
@@ -314,7 +314,7 @@ fn set_fluid_group(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         };
         let g = &mut prj.fluid.groups[i];
         if let Some(k) = a.str("kind") {
-            g.kind = GroupKind::from_code(k).ok_or_else(|| tr_fmt!("Unknown group kind: {}", k))?;
+            g.kind = GroupKind::from_code(k).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown group kind: {}", k)))?;
         }
         for (field, value) in [("description", &mut g.description), ("part", &mut g.part)] {
             if let Some(v) = a.str(field) {
@@ -337,7 +337,7 @@ fn set_fluid_group(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
 fn delete_fluid_group(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         let tag = a.req("tag");
-        let i = prj.fluid.groups.iter().position(|g| g.tag == tag).ok_or_else(|| tr_fmt!("No device group {}", tag))?;
+        let i = prj.fluid.groups.iter().position(|g| g.tag == tag).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No device group {}", tag)))?;
         prj.fluid.groups.remove(i);
         groups_json(prj)
     })
@@ -417,7 +417,7 @@ fn set_pct_loop(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         }
         if let Some(new) = a.str("new_name").map(str::trim).filter(|n| *n != name) {
             if new.is_empty() || prj.pct_loops.iter().any(|l| l.name == new) {
-                return Err(tr_fmt!("PCT loop {} already exists", new));
+                return Err(crate::coded(crate::ErrorKind::NameConflict, tr_fmt!("PCT loop {} already exists", new)));
             }
         }
         let i = match prj.pct_loops.iter().position(|l| l.name == name) {
@@ -446,7 +446,7 @@ fn set_pct_loop(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
 fn delete_pct_loop(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         let name = a.req("name");
-        let i = prj.pct_loops.iter().position(|l| l.name == name).ok_or_else(|| tr_fmt!("No PCT loop {}", name))?;
+        let i = prj.pct_loops.iter().position(|l| l.name == name).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No PCT loop {}", name)))?;
         prj.pct_loops.remove(i);
         loops_json(prj)
     })

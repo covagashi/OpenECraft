@@ -6,7 +6,7 @@
 
 use crate::model::*;
 use crate::netlist::Netlist;
-use crate::parts::{kind_of_symbol, FnKind};
+use crate::parts::residual_release;
 use crate::potentials::PotentialKind;
 use crate::protection::Protection;
 use crate::sizing::{conductor_partner, fed_at_even, is_protective, on_line_side, passes_current, protected_nets, through_partner};
@@ -171,14 +171,15 @@ fn sides(prj: &Project, nl: &Netlist, tag: &str, turned: &BTreeSet<u64>) -> (BTr
 /// one right before it (its load side on the line side of the feed), or one right after
 /// it that takes all of its load (nothing else on its outgoing nets); a feed without one
 /// is protected by that of the feed upstream. A residual current device behind a feed
-/// that also feeds other circuits past it protects only the circuits behind it.
+/// that also feeds other circuits past it protects only the circuits behind it. A
+/// circuit breaker with a residual current release (RCBO) protects its own circuit.
 fn link(prj: &Project, nl: &Netlist, feeds: &mut [Feed]) {
     let mut tags: Vec<String> = prj
         .pages
         .iter()
         .filter(|p| p.kind == PageKind::Schematic)
         .flat_map(|p| p.symbols.iter())
-        .filter(|s| kind_of_symbol(&s.sym) == Some(FnKind::ResidualCurrent) && !s.tag.is_empty())
+        .filter(|s| residual_release(&s.sym) && !s.tag.is_empty())
         .map(|s| s.tag.clone())
         .collect();
     tags.dedup();
@@ -200,7 +201,8 @@ fn link(prj: &Project, nl: &Netlist, feeds: &mut [Feed]) {
         let out = sides(prj, nl, &c.device, &turned).1;
         let before = rcds.iter().find(|(_, _, load)| !load.is_disjoint(&c.line));
         let after = || rcds.iter().find(|(tag, line, _)| !line.is_disjoint(&out) && alone(&out, &c.device, tag));
-        feeds[i].rcd = before.or_else(after).map(|r| r.0.clone());
+        let own = rcds.iter().find(|(tag, _, _)| *tag == c.device);
+        feeds[i].rcd = own.or(before).or_else(after).map(|r| r.0.clone());
     }
     // A residual current device upstream protects the devices below it.
     for i in 0..feeds.len() {

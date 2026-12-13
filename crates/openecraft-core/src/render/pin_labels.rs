@@ -1,6 +1,7 @@
 //! Placement of the connection point designations of a placed symbol: on the side
 //! chosen by hand, or the first side of the connection point that is clear of the
-//! symbol's graphics, wires, other symbols and the other texts of the symbol.
+//! symbol's graphics, wires, other symbols and the other texts of the symbol (the
+//! side the symbol prefers for the connection point first).
 
 use super::{props_bounds, tag_block_bounds, text_width, SMALL_SIZE};
 use crate::geom::{p, P, R};
@@ -69,8 +70,9 @@ fn at_side(q: P, vertical: bool, inward: f32, side: LabelSide) -> (P, Anchor, VA
 /// Places tried in turn for automatic placement (page sides and distances inside
 /// the symbol): beside the lead (left of vertical, above horizontal leads), moved
 /// towards the connection point on short leads, then the other side of the lead,
-/// then outside the symbol beside the connected wire.
-fn candidates(vertical: bool, inward: f32) -> Vec<(LabelSide, f32)> {
+/// then outside the symbol beside the connected wire. The side the symbol prefers
+/// for the connection point (`preferred`, on the page) comes first.
+fn candidates(vertical: bool, inward: f32, preferred: Option<LabelSide>) -> Vec<(LabelSide, f32)> {
     let (first, second, outside) = match (vertical, inward > 0.0) {
         (true, true) => (LabelSide::Left, LabelSide::Right, LabelSide::Above),
         (true, false) => (LabelSide::Left, LabelSide::Right, LabelSide::Below),
@@ -78,7 +80,15 @@ fn candidates(vertical: bool, inward: f32) -> Vec<(LabelSide, f32)> {
         (false, false) => (LabelSide::Above, LabelSide::Below, LabelSide::Right),
     };
     let depths = [DEPTH, 0.75, 0.4, 0.0];
-    depths.iter().map(|d| (first, *d)).chain(depths.iter().map(|d| (second, *d))).chain([(outside, DEPTH)]).collect()
+    let side_depths = |side: LabelSide| -> Vec<(LabelSide, f32)> {
+        // Only a place beside the lead moves inside; along the lead the depth is the same.
+        if side == first || side == second { depths.iter().map(|d| (side, *d)).collect() } else { vec![(side, DEPTH)] }
+    };
+    let usual = [first, second, outside].into_iter().flat_map(side_depths);
+    match preferred {
+        Some(side) => side_depths(side).into_iter().chain(usual.filter(|(s, _)| *s != side)).collect(),
+        None => usual.collect(),
+    }
 }
 
 /// Estimated area of a text of height `size`.
@@ -208,6 +218,7 @@ pub fn pin_label_places(prj: &Project, idx: &Index, page_i: usize, def: &SymbolD
         let text = &text;
         let (q, vertical, inward) = lead(def, s, i, center);
         let hand = s.pin_placement(i);
+        let preferred = def.pin_label_sides.get(&i).map(|side| side.on_page(s.rot, s.mirror));
         // Page shift of a place `depth` inside instead of the usual one.
         let deeper = |side: LabelSide, depth: f32| {
             let beside = if vertical { side.dir().y == 0.0 } else { side.dir().x == 0.0 };
@@ -224,7 +235,7 @@ pub fn pin_label_places(prj: &Project, idx: &Index, page_i: usize, def: &SymbolD
             None => {
                 let o = obstacles.get_or_insert_with(|| Obstacles::around(prj, idx, page_i, def, s));
                 let mut best: Option<(usize, LabelSide, P)> = None;
-                for (side, depth) in candidates(vertical, inward) {
+                for (side, depth) in candidates(vertical, inward, preferred) {
                     let shift = deeper(side, depth) + hand.offset.transform(s.rot, s.mirror);
                     let r = place(side, shift).3;
                     let n = o.hits(&r) + out.iter().filter(|l| l.bounds.overlaps(&r)).count();

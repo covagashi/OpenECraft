@@ -1,6 +1,6 @@
 //! SVG export (single page) and a printable HTML document (all pages).
 
-use crate::geom::P;
+use crate::geom::{P, R};
 use crate::model::Project;
 use crate::plotstyle::{OutputMode, PlotDraw};
 use crate::render::{draw_page, Draw, Ink, Opts, TextStyle, VAnchor};
@@ -170,21 +170,63 @@ pub fn page_svg_with(prj: &Project, an: &Analysis, page_i: usize) -> String {
 
 /// One page as SVG in the output mode, through the plot style table of the project.
 pub fn page_svg_mode(prj: &Project, an: &Analysis, page_i: usize, mode: OutputMode) -> String {
-    page_svg_in(prj, an, page_i, mode, &Opts::default(), &|_| {})
+    page_svg_in(prj, an, page_i, mode, &Opts::default(), &|_| {}, None)
 }
 
 /// One page as SVG, drawn with `opts` and with what `over` draws on top of it.
 pub fn page_svg_drawn(prj: &Project, an: &Analysis, page_i: usize, opts: &Opts, over: &dyn Fn(&mut dyn Draw)) -> String {
-    page_svg_in(prj, an, page_i, OutputMode::Colour, opts, over)
+    page_svg_in(prj, an, page_i, OutputMode::Colour, opts, over, None)
 }
 
-fn page_svg_in(prj: &Project, an: &Analysis, page_i: usize, mode: OutputMode, opts: &Opts, over: &dyn Fn(&mut dyn Draw)) -> String {
+/// What a preview of a page shows ([`page_preview`]).
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Preview {
+    /// Black on white, as printed in black and white.
+    pub black_white: bool,
+    /// Only the area around the selected items, in the middle.
+    pub centre_view: bool,
+    /// The items of layers that are not printed too.
+    pub invisible_objects: bool,
+    /// The cross references (tag blocks, contact images, interruption points).
+    pub cross_references: bool,
+    /// Items drawn selected.
+    pub selected: Vec<u64>,
+}
+
+/// Margin around the selected items in a centred preview, in mm.
+const CENTRE_MARGIN: f32 = 20.0;
+
+/// One page as SVG as a preview shows it.
+pub fn page_preview(prj: &Project, an: &Analysis, page_i: usize, preview: &Preview) -> String {
+    let mode = if preview.black_white { OutputMode::BlackWhite } else { OutputMode::Colour };
+    let opts = Opts {
+        selected: preview.selected.iter().copied().collect(),
+        screen: preview.invisible_objects,
+        hide_cross_references: !preview.cross_references,
+        ..Opts::default()
+    };
+    let page = &prj.pages[page_i];
+    let symbols = prj.symbol_table();
+    let around = preview.selected.iter().filter_map(|id| crate::ops::item_bounds(&symbols, page, *id)).reduce(|mut a, b| {
+        a.union(b);
+        a
+    });
+    // The area around the selection, within the page.
+    let (w, h) = crate::frame::of_page(prj, page_i).size();
+    let view = around.filter(|_| preview.centre_view).map(|r| r.expand(CENTRE_MARGIN)).map(|r| {
+        R::from_points(P { x: r.min.x.clamp(0.0, w), y: r.min.y.clamp(0.0, h) }, P { x: r.max.x.clamp(0.0, w), y: r.max.y.clamp(0.0, h) })
+    });
+    page_svg_in(prj, an, page_i, mode, &opts, &|_| {}, view.filter(|r| r.width() > 0.0 && r.height() > 0.0))
+}
+
+fn page_svg_in(prj: &Project, an: &Analysis, page_i: usize, mode: OutputMode, opts: &Opts, over: &dyn Fn(&mut dyn Draw), view: Option<R>) -> String {
     let idx = &an.index;
     let mut d = SvgDraw { out: String::new() };
     let (w, h) = crate::frame::of_page(prj, page_i).size();
+    let (x, y, vw, vh) = view.map_or((0.0, 0.0, w, h), |r| (r.min.x, r.min.y, r.width(), r.height()));
     let _ = writeln!(
         d.out,
-        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{w}mm\" height=\"{h}mm\" viewBox=\"0 0 {w} {h}\" font-family=\"Arial, Helvetica, sans-serif\">"
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{vw}mm\" height=\"{vh}mm\" viewBox=\"{x} {y} {vw} {vh}\" font-family=\"Arial, Helvetica, sans-serif\">"
     );
     let _ = writeln!(d.out, "<rect x=\"0\" y=\"0\" width=\"{w}\" height=\"{h}\" fill=\"#fff\"/>");
     if PlotDraw::needed(prj, mode) {

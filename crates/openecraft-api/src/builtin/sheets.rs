@@ -8,7 +8,7 @@ use crate::{Ctx, Info, Plugin, Registry};
 use super::{add_ctx_commands, info, CtxSpec};
 use openecraft_dxf::dxf_import::title_block;
 use openecraft_core::forms::{self, Form};
-use openecraft_core::frame::{self, Labels, Paper, PlotFrame};
+use openecraft_core::frame::{self, ColumnNumbering, Labels, Paper, PlotFrame};
 use openecraft_core::issue::{Issue, Severity};
 use openecraft_core::model::Project;
 use openecraft_core::page_templates;
@@ -89,6 +89,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("rows", Kind::Int, tr_const!("Number of rows")),
             optional("column_labels", Kind::Str, tr_const!("numbers or letters")),
             optional("row_labels", Kind::Str, tr_const!("numbers or letters")),
+            optional("column_numbering", Kind::Str, tr_const!("Columns per page (page), continued over the project (project) or over the pages of the same structure (the key of an aspect: function, location …)")),
             optional("strips", Kind::Bool, tr_const!("Column and row strips")),
             optional("right_strip", Kind::Bool, tr_const!("Row labels also on the right of the drawing area")),
             optional("bottom_strip", Kind::Bool, tr_const!("Column labels also below the drawing area")),
@@ -270,6 +271,7 @@ fn frame_json(f: &PlotFrame) -> Value {
         "rows": f.rows,
         "column_labels": snake(f.column_labels),
         "row_labels": snake(f.row_labels),
+        "column_numbering": f.column_numbering.key(),
         "strips": f.strips,
         "right_strip": f.right_strip,
         "bottom_strip": f.bottom_strip,
@@ -283,7 +285,7 @@ fn labels(s: &str) -> Result<Labels, String> {
     match s.trim().to_ascii_lowercase().as_str() {
         "numbers" => Ok(Labels::Numbers),
         "letters" => Ok(Labels::Letters),
-        _ => Err(tr_fmt!("Unknown labels: {}", s)),
+        _ => Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown labels: {}", s))),
     }
 }
 
@@ -307,7 +309,7 @@ fn set_frame(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         };
         f.name = name.into();
         if let Some(paper) = a.str("paper") {
-            f.paper = Paper::from_name(paper).ok_or_else(|| tr_fmt!("Unknown paper format: {}", paper))?;
+            f.paper = Paper::from_name(paper).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown paper format: {}", paper)))?;
         }
         if let Some(l) = a.value("landscape").and_then(Value::as_bool) {
             f.landscape = l;
@@ -338,6 +340,9 @@ fn set_frame(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         if let Some(l) = a.str("row_labels") {
             f.row_labels = labels(l)?;
         }
+        if let Some(n) = a.str("column_numbering") {
+            f.column_numbering = ColumnNumbering::from_key(n).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown column numbering: {}", n)))?;
+        }
         if let Some(st) = a.value("strips").and_then(Value::as_bool) {
             f.strips = st;
         }
@@ -349,7 +354,7 @@ fn set_frame(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         }
         if let Some(t) = a.str("title_block") {
             if !t.is_empty() && !forms::names(prj).iter().any(|n| n == t) {
-                return Err(tr_fmt!("No title block named {}", t));
+                return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No title block named {}", t)));
             }
             f.title_block = t.into();
         }
@@ -370,7 +375,7 @@ fn delete_frame(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         let name = a.req("name");
         prj.refuse_shadowed("plot_frame", name)?;
         let Some(i) = prj.forms.frames.iter().position(|f| f.name == name) else {
-            return Err(tr_fmt!("No plot frame named {}", name));
+            return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No plot frame named {}", name)));
         };
         if prj.pages.iter().any(|p| p.frame == name) || prj.forms.default_frame == name {
             return Err(tr_fmt!("The plot frame {} is in use", name));
@@ -385,7 +390,7 @@ fn set_default_frame(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         let name = a.req("name");
         if !frame::names(prj).iter().any(|n| n == name) {
-            return Err(tr_fmt!("No plot frame named {}", name));
+            return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No plot frame named {}", name)));
         }
         prj.forms.default_frame = name.into();
         Ok(frame_json(&frame::project_default(prj)))
@@ -432,7 +437,7 @@ fn set_title_block_in(prj: &mut Project, a: &Args) -> Result<Value, String> {
             None => {
                 let base = a.str("based_on").unwrap_or(forms::STANDARD);
                 if !forms::names(prj).iter().any(|n| n == base) {
-                    return Err(tr_fmt!("No title block named {}", base));
+                    return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No title block named {}", base)));
                 }
                 forms::find(prj, base).into_owned()
             }
@@ -453,6 +458,22 @@ fn set_title_block_in(prj: &mut Project, a: &Args) -> Result<Value, String> {
         };
         Ok(title_block_json(prj, &prj.forms.title_blocks[i]))
     }
+}
+
+/// `add_title_block_image` with `picture`, read by the front end (`None`: the project logo).
+pub fn add_title_block_image(prj: &mut Project, a: &Args, picture: Option<forms::Picture>) -> Result<Value, String> {
+    let num = |k: &str| a.num(k).unwrap_or(0.0);
+    let (x, y, w, h) = (num("x"), num("y"), num("width"), num("height"));
+    if w <= 0.0 || h <= 0.0 {
+        return Err(tr("Width and height must be greater than 0").into());
+    }
+    let name = a.req("title_block");
+    let Some(f) = prj.forms.title_blocks.iter_mut().find(|f| f.name == name) else {
+        return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No title block of the project named {}", name)));
+    };
+    let file = picture.as_ref().map(|p| p.file.name.clone());
+    f.items.push(forms::FormItem::image(openecraft_core::geom::p(x, y), openecraft_core::geom::p(x + w, y + h), picture));
+    Ok(json!({ "title_block": name, "items": f.items.len(), "file": file }))
 }
 
 /// A title block read from a DXF drawing goes in through `set_title_block`, which
@@ -483,7 +504,7 @@ fn delete_title_block(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         let name = a.req("name");
         let pages = prj.pages.iter().filter(|pg| pg.title_block == name).count();
         if !forms::delete_title_block(prj, name) {
-            return Err(tr_fmt!("No title block of the project named {}", name));
+            return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No title block of the project named {}", name)));
         }
         Ok(json!({ "deleted": name, "pages": pages }))
     })
@@ -495,11 +516,11 @@ fn set_default_title_block(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         let page_type = a.str("page_type").map(|t| t.trim().to_ascii_lowercase());
         if let Some(t) = &page_type {
             if !forms::PAGE_TYPES.iter().any(|(k, _)| k == t) {
-                return Err(tr_fmt!("Unknown page type: {}", t));
+                return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown page type: {}", t)));
             }
         }
         if page_type.is_some() && !name.is_empty() && !forms::names(prj).iter().any(|n| n == name) {
-            return Err(tr_fmt!("No title block named {}", name));
+            return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No title block named {}", name)));
         }
         match page_type {
             Some(t) if name.is_empty() => {
@@ -607,7 +628,7 @@ fn delete_page_template(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         let name = a.req("name");
         if !page_templates::remove(prj, name)? {
-            return Err(tr_fmt!("No page template named {}", name));
+            return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No page template named {}", name)));
         }
         Ok(json!({ "deleted": name }))
     })
@@ -650,7 +671,7 @@ fn update_reference_drawing(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         let id = ref_arg(prj, a.req("reference"))?;
         let (modified, size) = stamp(a)?;
-        let r = ref_drawing::find_mut(prj, id).ok_or_else(|| tr_fmt!("No reference drawing {}", id))?;
+        let r = ref_drawing::find_mut(prj, id).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No reference drawing {}", id)))?;
         if let Some(file) = a.str("file").map(str::trim).filter(|f| !f.is_empty()) {
             r.path = file.replace('\\', "/");
         }
@@ -687,7 +708,7 @@ pub fn ref_arg(prj: &Project, key: &str) -> Result<u64, String> {
     let named: Vec<u64> = all.iter().filter(|(_, r)| r.name.eq_ignore_ascii_case(key)).map(|(_, r)| r.id).collect();
     match named[..] {
         [id] => Ok(id),
-        [] => Err(tr_fmt!("No reference drawing {}", key)),
+        [] => Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No reference drawing {}", key))),
         _ => Err(tr_fmt!("{} names several reference drawings; give its id", key)),
     }
 }
@@ -751,7 +772,7 @@ fn switch_layers(r: &mut RefDrawing, a: &Args, key: &str, f: impl Fn(&mut RefLay
 fn set_reference_drawing(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         let id = ref_arg(prj, a.req("reference"))?;
-        let r = ref_drawing::find_mut(prj, id).ok_or_else(|| tr_fmt!("No reference drawing {}", id))?;
+        let r = ref_drawing::find_mut(prj, id).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No reference drawing {}", id)))?;
         if let Some(name) = a.str("name") {
             if name.trim().is_empty() {
                 return Err(tr("The name must not be empty").into());
@@ -780,7 +801,7 @@ fn set_reference_drawing(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         switch_layers(r, a, "hide", |l| l.visible = false)?;
         switch_layers(r, a, "print", |l| l.print = true)?;
         switch_layers(r, a, "no_print", |l| l.print = false)?;
-        let (owner, r) = ref_drawing::find(prj, id).ok_or_else(|| tr_fmt!("No reference drawing {}", id))?;
+        let (owner, r) = ref_drawing::find(prj, id).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No reference drawing {}", id)))?;
         Ok(ref_drawing_json(prj, owner, r))
     })
 }
@@ -788,7 +809,7 @@ fn set_reference_drawing(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
 fn delete_reference_drawing(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         let id = ref_arg(prj, a.req("reference"))?;
-        let (owner, _) = ref_drawing::find(prj, id).ok_or_else(|| tr_fmt!("No reference drawing {}", id))?;
+        let (owner, _) = ref_drawing::find(prj, id).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No reference drawing {}", id)))?;
         if let Some(list) = ref_drawing::of_mut(prj, owner) {
             list.retain(|r| r.id != id);
         }
