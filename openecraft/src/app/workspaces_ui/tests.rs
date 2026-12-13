@@ -60,3 +60,17 @@ fn a_workspace_made_from_a_template_brings_the_default_panes() {
     assert_eq!(app.workspace, Workspace::Review);
     assert_eq!(crate::dock::panes(&app.dock), panes);
 }
+
+#[test]
+fn a_workspace_handed_over_again_under_a_taken_name_is_not_added_twice() {
+    let (mut app, _) = app(Workspace::Schematic);
+    app.layouts.push(Layout { name: "PLC".into(), workspace: "panel".into(), ..Layout::default() });
+    let text = file::to_file(&[Layout::from_template("PLC".into(), String::new(), "review")]);
+    assert_eq!(app.open_layout_file(&text).unwrap(), "PLC (2)");
+    assert_eq!(app.open_layout_file(&text).unwrap(), "PLC (2)", "the copy of the first time");
+    assert_eq!(app.layouts.len(), 2);
+    assert_eq!(app.layouts[0].workspace, "panel", "the saved one stays");
+    // Another workspace of the same name is still a new one.
+    let other = file::to_file(&[Layout::from_template("PLC".into(), String::new(), "wiring")]);
+    assert_eq!(app.open_layout_file(&other).unwrap(), "PLC (3)");
+}

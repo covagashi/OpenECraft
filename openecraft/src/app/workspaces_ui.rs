@@ -217,12 +217,17 @@ impl App {
         self
     }
 
-    /// Opens the first workspace of a workspace file: a saved one that is the same, else
-    /// a new saved one (a name in use gets a number).
+    /// Opens the first workspace of a workspace file: a saved one that is the same (also
+    /// under the numbered name it was given before), else a new saved one (a name in use
+    /// gets a number).
     fn open_layout_file(&mut self, text: &str) -> Result<String, String> {
         let list: Vec<Layout> = file::from_file(text)?;
         let first = list.into_iter().next().ok_or_else(|| tr("The workspace file holds no workspace").to_string())?;
-        let name = match self.layouts.iter().find(|l| **l == first) {
+        // Handed over before: the same under its name or under the free name it got then
+        // (`Name (2)`), so that handing it over again adds no further copy.
+        let base = first.name.trim().to_string();
+        let taken_as = |n: &str| n == base || n.strip_prefix(base.as_str()).and_then(|r| r.strip_prefix(" (")?.strip_suffix(')')).is_some_and(|k| k.parse::<u32>().is_ok());
+        let name = match self.layouts.iter().find(|l| taken_as(&l.name) && **l == Layout { name: l.name.clone(), ..first.clone() }) {
             Some(l) => l.name.clone(),
             None => file::import(&mut self.layouts, vec![first], file::Conflict::Rename)?.remove(0),
         };
