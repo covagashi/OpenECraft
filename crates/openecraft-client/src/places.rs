@@ -6,6 +6,7 @@ use openecraft_core::model::properties::Values;
 use openecraft_core::settings::{self, Levels, SettingLevel};
 use openecraft_i18n::tr_fmt;
 use std::collections::BTreeMap;
+use std::hash::BuildHasher;
 use std::path::{Path, PathBuf};
 
 /// Environment variable naming the folder of the project templates.
@@ -63,7 +64,20 @@ pub fn dictionary_file() -> Option<PathBuf> {
 
 /// Reads the system dictionary from its file; none while the file is missing.
 pub fn read_system_dictionary() -> Result<openecraft_core::translation::Dictionary, String> {
-    dictionary_file().map_or(Ok(Default::default()), |path| read_dictionary(&path))
+    match dictionary_file() {
+        Some(path) => read_dictionary(&absolute_dictionary(path)?),
+        None => Ok(Default::default()),
+    }
+}
+
+/// [`DICTIONARY_VAR`] is shared by programs started in different folders, so a relative
+/// path, read against each one's own, is refused (as the company settings file is).
+fn absolute_dictionary(path: PathBuf) -> Result<PathBuf, String> {
+    if path.is_absolute() {
+        Ok(path)
+    } else {
+        Err(tr_fmt!("{} must name an absolute path: {}", DICTIONARY_VAR, path.display()))
+    }
 }
 
 /// Reads a dictionary file (the CSV of `dictionary_to_csv`); none while the file is missing.
@@ -75,18 +89,27 @@ pub fn read_dictionary(path: &Path) -> Result<openecraft_core::translation::Dict
     }
 }
 
-/// Writes a dictionary file, with its folder.
+/// Writes a dictionary file, with its folder: to a file of its own beside it, renamed over
+/// it, so that a program reading the shared file meanwhile sees the old or the new
+/// dictionary, never a part, and a failed write leaves the old one.
 pub fn write_dictionary(path: &Path, dict: &openecraft_core::translation::Dictionary) -> Result<(), String> {
     let failed = |e: std::io::Error| tr_fmt!("Cannot write {}: {}", path.display(), openecraft_i18n::io_error(&e));
     if let Some(dir) = path.parent().filter(|d| !d.as_os_str().is_empty()) {
         std::fs::create_dir_all(dir).map_err(failed)?;
     }
-    std::fs::write(path, openecraft_core::translation::dictionary_to_csv(dict, "source")).map_err(failed)
+    let mut tmp = path.as_os_str().to_owned();
+    tmp.push(format!(".{:016x}.tmp", std::collections::hash_map::RandomState::new().hash_one(path)));
+    let tmp = PathBuf::from(tmp);
+    let written = std::fs::write(&tmp, openecraft_core::translation::dictionary_to_csv(dict, "source")).and_then(|_| std::fs::rename(&tmp, path));
+    if written.is_err() {
+        let _ = std::fs::remove_file(&tmp);
+    }
+    written.map_err(failed)
 }
 
 /// The file of the system dictionary, or an error that says how to name one.
 pub fn system_dictionary_file() -> Result<PathBuf, String> {
-    dictionary_file().ok_or_else(|| tr_fmt!("No file for the system dictionary: set {}", DICTIONARY_VAR))
+    absolute_dictionary(dictionary_file().ok_or_else(|| tr_fmt!("No file for the system dictionary: set {}", DICTIONARY_VAR))?)
 }
 
 /// The settings file of a level of this computer (`openecraft_core::settings`): the user's

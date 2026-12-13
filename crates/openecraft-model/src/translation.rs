@@ -206,7 +206,7 @@ pub fn missing_words(prj: &Project, lang: &str) -> Vec<MissingWord> {
             out.entry(l.to_string()).or_default().push(at.clone());
         }
     });
-    with_system(|dict| out.into_iter().map(|(text, places)| MissingWord { system: suggestion(dict, &text, lang), text, places }).collect())
+    with_system(|dict| out.into_iter().map(|(text, places)| MissingWord { system: suggestion(dict, &text, &prj.languages.source, lang), text, places }).collect())
 }
 
 /// The project with its texts in `lang`.
@@ -273,11 +273,18 @@ pub fn with_system_dictionary<R>(dict: Dictionary, f: impl FnOnce() -> R) -> R {
     out
 }
 
-/// The translation of `line` into `lang` a dictionary has: of that code, else of a code of the same language
-/// (`de` finds `de-de` and the reverse).
-pub fn suggestion(dict: &Dictionary, line: &str, lang: &str) -> Option<String> {
-    let entry = dict.get(line.trim())?;
+/// The translation of `line`, a text in the language `source`, into `lang` a dictionary has: of that code, else
+/// of a code of the same language (`de` finds `de-de` and the reverse). An entry that has the line as a text of
+/// other languages and not of `source` (the language of the first column of its CSV) has none: its line is a
+/// word of another language spelt alike.
+pub fn suggestion(dict: &Dictionary, line: &str, source: &str, lang: &str) -> Option<String> {
+    let line = line.trim();
+    let entry = dict.get(line)?;
     let primary = |c: &str| c.split('-').next().unwrap_or(c).to_string();
+    let of_line: Vec<&String> = entry.iter().filter(|(_, t)| t.trim() == line).map(|(c, _)| c).collect();
+    if !of_line.is_empty() && !of_line.iter().any(|c| primary(c) == primary(source)) {
+        return None;
+    }
     let usable = |t: &&String| !t.trim().is_empty();
     entry.get(lang).filter(usable).or_else(|| entry.iter().find(|(c, t)| primary(c) == primary(lang) && usable(t)).map(|(_, t)| t)).cloned()
 }
@@ -295,26 +302,39 @@ pub fn take_system(prj: &mut Project) -> usize {
     found.len()
 }
 
-/// Puts the non-empty translations of `other` into `dict` (they win). Returns how many.
+/// Puts the non-empty translations of `other` into `dict` (they win). Returns the number of lines that had one.
 pub fn merge(dict: &mut Dictionary, other: Dictionary) -> usize {
     let mut n = 0;
     for (line, tr) in other {
-        let entry = dict.entry(line.trim().to_string()).or_default();
-        for (code, t) in tr.into_iter().filter(|(_, t)| !t.trim().is_empty()) {
-            entry.insert(code, t.trim().to_string());
-            n += 1;
+        let tr: Vec<(String, String)> = tr.into_iter().filter(|(_, t)| !t.trim().is_empty()).collect();
+        if tr.is_empty() {
+            continue;
         }
+        let entry = dict.entry(line.trim().to_string()).or_default();
+        for (code, t) in tr {
+            entry.insert(code, t.trim().to_string());
+        }
+        n += 1;
     }
     n
 }
 
 /// A dictionary read from the CSV of [`from_csv`] (the first column the source line, one column per language
-/// code; semicolons or tabs): the file of the system dictionary and the dictionaries imported into it.
+/// code; semicolons or tabs): the file of the system dictionary and the dictionaries imported into it. A language
+/// code heading the first column is kept as a column of every line, so that [`suggestion`] knows the language of
+/// the lines.
 pub fn dictionary_from_csv(text: &str) -> Result<Dictionary, String> {
     let mut prj = Project { pages: Vec::new(), ..Project::default() };
     prj.languages.source = String::new();
     from_csv(&mut prj, text)?;
-    Ok(prj.languages.dictionary)
+    let mut dict = prj.languages.dictionary;
+    let first = text.lines().find(|l| !l.trim().is_empty()).and_then(|l| csv_fields(l).into_iter().next());
+    if let Some(source) = first.and_then(|h| normalize_code(h.trim_start_matches('\u{feff}'))) {
+        for (line, tr) in &mut dict {
+            tr.entry(source.clone()).or_insert_with(|| line.clone());
+        }
+    }
+    Ok(dict)
 }
 
 /// A dictionary as the CSV of [`to_csv`], its languages in the order of their codes; the first column is headed
