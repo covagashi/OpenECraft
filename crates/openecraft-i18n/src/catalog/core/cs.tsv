@@ -296,6 +296,7 @@ Circuit breaker 3-pole QF (GB)	Jistič 3pólový QF (GB)
 Circuit breaker 3-pole QF (GOST)	Jistič 3pólový QF (GOST)
 Circuit breaker 3-pole, thermal-magnetic	Jistič 3pólový, tepelně-magnetický
 Circuit breaker 4-pole	Jistič 4pólový
+Circuit breaker 4-pole, thermal-magnetic	Jistič 4pólový, tepelně-magnetický
 Circuit breakers, fuses, disconnectors and overload relays	Jističe, pojistky, odpojovače a nadproudová relé
 Circuit diagrams	Schémata zapojení
 Circuits, protective devices, switches and terminals labelled	Obvody, jisticí přístroje, spínače a svorky označeny
@@ -524,6 +525,8 @@ Disconnector 3-pole DS (JIS)	Odpojovač 3pólový DS (JIS)
 Disconnector 3-pole QS (GB)	Odpojovač 3pólový QS (GB)
 Disconnector 3-pole QS (GOST)	Odpojovač 3pólový QS (GOST)
 Disconnector 3-pole, lockable	Odpojovač 3pólový, uzamykatelný
+Disconnector 4-pole	Odpojovač 4pólový
+Disconnector 4-pole, lockable	Odpojovač 4pólový, uzamykatelný
 Displacement	Zdvihový objem
 Distribution board	Rozvodnice
 Distribution board (IEC 61439)	Rozvodnice (IEC 61439)
@@ -1077,6 +1080,7 @@ Main switch	Hlavní vypínač
 Main switch 1-pole	Hlavní vypínač 1pólový
 Main switch 2-pole	Hlavní vypínač 2pólový
 Main switch 3-pole	Hlavní vypínač 3pólový
+Main switch 4-pole	Hlavní vypínač 4pólový
 Main switchboard	Hlavní rozvodna
 Mains	Síť
 Mains and delta contactor	Síťový a trojúhelníkový stykač
@@ -1732,6 +1736,10 @@ Report form	Formulář výkazu
 Report kind	Druh výkazu
 Report pages	Stránky výkazů
 Report {} is not available: the plugin that provides it is not loaded	Výkaz {} není k dispozici: zásuvný modul, který ho poskytuje, není načten
+Residual current circuit breaker 1-pole + N (RCBO)	Proudový chránič s nadproudovou ochranou 1pólový + N (RCBO)
+Residual current circuit breaker 2-pole (RCBO)	Proudový chránič s nadproudovou ochranou 2pólový (RCBO)
+Residual current circuit breaker 3-pole + N (RCBO)	Proudový chránič s nadproudovou ochranou 3pólový + N (RCBO)
+Residual current circuit breaker 4-pole (RCBO)	Proudový chránič s nadproudovou ochranou 4pólový (RCBO)
 Residual current device	Proudový chránič
 Residual current device 1-pole	Proudový chránič 1pólový
 Residual current device 2-pole	Proudový chránič 2pólový
@@ -2039,10 +2047,16 @@ Switch, 1-pole (installation)	Vypínač, jednopólový (instalace)
 Switch-disconnector (single-line)	Odpínač (jednopólový)
 Switch-disconnector 1-pole	Odpínač 1pólový
 Switch-disconnector 1-pole, automatic tripping	Odpínač 1pólový, samočinné vybavení
+Switch-disconnector 1-pole, rotary operated	Odpínač 1pólový, s otočným pohonem
 Switch-disconnector 2-pole	Odpínač 2pólový
 Switch-disconnector 2-pole, automatic tripping	Odpínač 2pólový, samočinné vybavení
+Switch-disconnector 2-pole, rotary operated	Odpínač 2pólový, s otočným pohonem
 Switch-disconnector 3-pole	Odpínač 3pólový
 Switch-disconnector 3-pole, automatic tripping	Odpínač 3pólový, samočinné vybavení
+Switch-disconnector 3-pole, rotary operated	Odpínač 3pólový, s otočným pohonem
+Switch-disconnector 4-pole	Odpínač 4pólový
+Switch-disconnector 4-pole, automatic tripping	Odpínač 4pólový, samočinné vybavení
+Switch-disconnector 4-pole, rotary operated	Odpínač 4pólový, s otočným pohonem
 Switches / Sensors	Spínače / snímače
 Switches, pushbuttons	Spínače, tlačítka
 Switching frequency	Četnost spínání
