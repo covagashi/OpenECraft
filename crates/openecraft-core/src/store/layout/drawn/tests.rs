@@ -189,6 +189,27 @@ fn a_new_shape_never_takes_the_id_of_an_unloaded_one() {
     assert_eq!(graphics_of(&store).loaded(), 0);
 }
 
+/// Review of PR 11: a drawing another program wrote after the open, with IDs above the counter,
+/// is loaded through a clone of the project (an undo step, a query input): no new ID of the
+/// project, nor of a clone or an undo, is one of them.
+#[test]
+fn a_new_id_after_loading_a_drawing_changed_since_the_open_is_none_of_its_ids() {
+    let prj = drawn_project();
+    let (fs, manifest, _store, mut loaded) = opened(&prj);
+    loaded.normalize();
+    let mut theirs = prj.clone();
+    theirs.next_id += 500;
+    let id = theirs.new_id();
+    theirs.pages[1].graphics_mut().shapes_mut().push(Shape { id, ..Default::default() });
+    fs.write(&file(&manifest, prj.pages[1].id), &crate::storage::graphics_file(theirs.pages[1].graphics()).unwrap()).unwrap();
+    let history = crate::history::History::new(&loaded);
+    let (mut clone, mut undone) = (loaded.clone(), loaded.clone());
+    assert!(loaded.clone().pages[1].graphics().shapes().iter().any(|s| s.id == id), "the page takes the file");
+    history.revert(&mut undone);
+    let given = [loaded.new_id(), clone.new_id(), undone.new_id()];
+    assert!(given.iter().all(|new| crate::objectid::counter_of(*new) > crate::objectid::counter_of(id)), "{given:?} after {id}");
+}
+
 #[test]
 fn a_save_as_into_another_folder_writes_every_drawing() {
     let prj = drawn_project();

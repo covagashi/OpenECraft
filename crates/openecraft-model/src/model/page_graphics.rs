@@ -16,7 +16,8 @@ use super::document::Document;
 use super::{Dimension, ImageItem, Page, RefDrawing, Shape};
 use serde::{Deserialize, Serialize};
 use std::cell::{Cell, RefCell};
-use std::sync::{Arc, OnceLock};
+use std::collections::BTreeMap;
+use std::sync::{Arc, Mutex, OnceLock};
 
 /// The drawn fields of a page, for reading.
 #[derive(Clone, Copy)]
@@ -160,6 +161,34 @@ pub fn layers_of<'a>(layers: impl Iterator<Item = &'a String>) -> Vec<(String, u
         }
     }
     out
+}
+
+/// The counters above the drawn IDs a source read from graphics files another program changed
+/// after the open, by client: shared by the source, the project of its pages on disk and the
+/// clones of that project, so that [`crate::model::Project::new_id`] never gives one of them,
+/// whenever and through whichever clone the page is loaded.
+#[derive(Clone, Debug, Default)]
+pub struct DrawnIds(Arc<Mutex<BTreeMap<u16, u64>>>);
+
+impl DrawnIds {
+    /// Notes the IDs `ids`, in use from now on.
+    pub fn pass(&self, ids: impl IntoIterator<Item = u64>) {
+        let mut floors = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        for id in ids {
+            let floor = floors.entry(crate::objectid::client_of(id)).or_default();
+            *floor = (*floor).max(crate::objectid::counter_of(id) + 1);
+        }
+    }
+
+    /// The counter above every ID of `client` noted.
+    pub fn floor(&self, client: u16) -> u64 {
+        self.0.lock().unwrap_or_else(|e| e.into_inner()).get(&client).copied().unwrap_or(0)
+    }
+
+    /// Whether both are the same.
+    pub fn is(&self, other: &DrawnIds) -> bool {
+        Arc::ptr_eq(&self.0, &other.0)
+    }
 }
 
 /// Where the graphics of pages on disk come from: the folder a project was read from.

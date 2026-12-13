@@ -473,7 +473,7 @@ impl Session {
             saved.clients = prj.clients.clone();
             saved.client = prj.client;
             saved.next_id = prj.next_id;
-            saved.id_floor = prj.id_floor;
+            saved.id_floor = prj.id_floor.clone();
         }
         self.working = Some((key, registered));
     }

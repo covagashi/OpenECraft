@@ -465,6 +465,19 @@ damaged drawing and one shown as the next open makes them; a drawn ID known only
 after the patched open and from the cache) is never handed out again. The two 5,000-page tests are in the slow list
 of the `quick` nextest profile.
 
+As built (PR 11, second review): a graphics file another program changed after the open reaches the ID counter when
+its page is loaded, not only when the change came before the open: `FolderGraphics::load` notes the drawn IDs of a
+file whose hash is not the stamp's in a `DrawnIds` of the source (counters by client), which `put_on_disk` shares
+with the project (`Project::share_drawn_ids`, kept in `IdFloor` beside the counter: never compared, cloned with the
+project, kept by an undo); `new_id` passes it, whichever clone loaded the page. The read of a refresh of the cache
+(`refresh_cache`, held while it writes) puts its pages on disk with a source of its own, so that a save meanwhile
+(`FolderGraphics::keep`) loads only the pages of the session and `loaded()` counts only those. The benchmark draws
+200 lines on three layers on every page (as many drawn IDs and layers in the cache as a real project), and waits a
+time step of the file system (`stamps::resolution`, 2 s on FAT or a share of whole seconds) before the open that
+takes the stamps anew, instead of a fixed 50 ms. Tests: a new ID after loading a drawing changed since the open, from
+the project, a clone or an undo, is none of its IDs; a save while a refresh writes the cache loads no drawing of the
+refresh's project.
+
 **PR 12 (S). Browser.** After the OPFS implementation of 3.30: the cache and the graphics source in the OPFS worker,
 `graphics_ready` answered from it. Tests in the web build: a reopen from OPFS uses the cache, a page shown loads one
 graphics file without blocking the frame.

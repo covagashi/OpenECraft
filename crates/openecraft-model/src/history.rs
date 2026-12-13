@@ -307,7 +307,7 @@ impl History {
     /// Puts `prj` back to the committed project, dropping what was changed since.
     pub fn revert(&self, prj: &mut Project) {
         // Undo takes objects away, not their ids: the counter goes on after them.
-        let floor = crate::model::IdFloor(prj.id_floor.0.max(prj.next_id));
+        let floor = crate::model::IdFloor(prj.id_floor.0.max(prj.next_id), prj.id_floor.1.clone());
         let (cache, client, clients) = (prj.symbol_cache.clone(), prj.client, std::mem::take(&mut prj.clients));
         *prj = self.engine.project().clone();
         (prj.id_floor, prj.symbol_cache, prj.client) = (floor, cache, client);

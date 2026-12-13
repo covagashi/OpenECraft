@@ -25,7 +25,7 @@ use openecraft_core::sample::{bench_project, BENCH_SEED, BENCH_SIZES};
 use openecraft_core::store::cache::{self, Context};
 use openecraft_core::store::layout::with_open_cache;
 use openecraft_core::fsys::{self, Entry, FileSystem, Fs, Stat};
-use openecraft_core::storage::graphics;
+use openecraft_core::storage::{graphics, stamps};
 use openecraft_core::store::{ProjectFolderStore, ProjectStore};
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::io;
@@ -263,22 +263,35 @@ fn report(pages: usize, size: usize, b: &Budget, ms: f64) -> bool {
     ms <= limit
 }
 
-/// A project folder in `dir` of `prj` with a line drawn on every page, opened twice: the first
-/// open writes its open cache, the second takes the stamps of files written in the time step of
-/// the first anew, so that the opens after it hash no file (as a person's next open). Its manifest.
+/// The lines drawn on every page of [`drawn_folder`], on three layers: as many drawn items as a
+/// page of a real project has, so that the open cache holds as many drawn IDs and layers.
+const DRAWN_PER_PAGE: usize = 200;
+
+/// A project folder in `dir` of `prj` with [`DRAWN_PER_PAGE`] lines drawn on every page, opened
+/// twice: the first open writes its open cache, the second, a time step of the file system after
+/// the files were written (`stamps::resolution`: 2 s on FAT or a share of whole seconds), takes
+/// their stamps anew, so that the opens after it hash no file (as a person's next open). Its
+/// manifest.
 fn drawn_folder(dir: &Path, prj: &Project) -> PathBuf {
     let mut drawn = prj.clone();
     for i in 0..drawn.pages.len() {
-        let id = drawn.new_id();
-        drawn.pages[i].graphics_mut().shapes_mut().push(Shape { id, ..Default::default() });
+        let lines: Vec<Shape> = (0..DRAWN_PER_PAGE)
+            .map(|n| {
+                let (x, y) = ((n % 20) as f32 * 10.0, (n / 20) as f32 * 10.0);
+                Shape { id: drawn.new_id(), a: P { x, y }, b: P { x: x + 8.0, y }, layer: format!("Layer {}", n % 3), ..Default::default() }
+            })
+            .collect();
+        drawn.pages[i].graphics_mut().shapes_mut().extend(lines);
     }
     let _ = std::fs::remove_dir_all(dir);
     let manifest = dir.join("Drawn.oecproj");
     ProjectFolderStore::create(&manifest, &drawn).expect("project folder");
-    for _ in 0..2 {
-        drop(ProjectFolderStore::open(&manifest).expect("open").load().expect("load"));
-        std::thread::sleep(std::time::Duration::from_millis(50));
-    }
+    let graphics_files = dir.join(graphics::path(drawn.pages[0].id)).parent().expect("folder of the pages").to_path_buf();
+    let stats: Vec<Stat> = fsys::native().list(&graphics_files).expect("graphics files").into_iter().map(|e| e.stat).collect();
+    let step = stamps::resolution(&stats);
+    drop(ProjectFolderStore::open(&manifest).expect("open").load().expect("load"));
+    std::thread::sleep(step + std::time::Duration::from_millis(50));
+    drop(ProjectFolderStore::open(&manifest).expect("open").load().expect("load"));
     manifest
 }
 
@@ -300,8 +313,9 @@ fn folder_budgets(pages: usize, size: usize, runs: usize, prj: &Project) -> bool
         }));
         assert!(cached(), "an open of the files writes the open cache");
         ok &= report(pages, size, &FOLDER_HIT, median_ms(runs, open));
-        // Done-when 1, 3 and 5 together, on the project with a line drawn on every page (a graphics
-        // file each; the benchmark project has none): from the cache, no page or graphics file is
+        // Done-when 1, 3 and 5 together, on the project with `DRAWN_PER_PAGE` lines drawn on every
+        // page (a graphics file each, whose drawn IDs and layers the cache keeps; the benchmark
+        // project has none): from the cache, no page or graphics file is
         // read until a page is shown, showing one reads and loads that drawing only; the memory
         // the open project holds.
         let drawn_dir = dir.with_extension("drawn");

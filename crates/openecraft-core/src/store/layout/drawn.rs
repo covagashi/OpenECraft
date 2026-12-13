@@ -6,18 +6,20 @@
 //!
 //! - A file whose hash differs from the stamp of the open, or that is gone (git removed the
 //!   drawing: no file is no drawing), was changed by another program: the page takes it, the
-//!   file is noted ([`FolderGraphics::take_changed`]) and the save sees it as read.
+//!   file is noted ([`FolderGraphics::take_changed`]) and the save sees it as read. Its drawn
+//!   IDs reach the counter of the project (`Project::share_drawn_ids`), whichever clone loads it.
 //! - A file that exists and cannot be read marks the drawing failed: the page shows nothing
 //!   drawn and its graphics file is never written ([`Page::graphics_stay`]).
 //! - Before a save removes or writes over a graphics file, the pages on disk of that file that
 //!   are still held (undo steps) are loaded ([`FolderGraphics::keep`]): an undo of the delete
 //!   still has the drawing.
 //! - One source per folder in the process, as the files seen ([`super::SEEN`]); a reopen
-//!   puts the pages on disk with the same source.
+//!   puts the pages on disk with the same source. The read of a refresh of the open cache, held
+//!   only while it writes, has a source of its own ([`ProjectFolder::refresh_cache`]).
 
 use super::{cache, cannot_read, Key, ProjectFolder, DOCUMENTS, SEEN};
 use crate::fsys::Fs;
-use crate::model::page_graphics::{DiskCell, Drawing, GraphicsSource};
+use crate::model::page_graphics::{DiskCell, Drawing, DrawnIds, GraphicsSource};
 use crate::model::{Page, PageGraphics};
 use crate::storage::{self, graphics, stamps, Files, EMBEDDED};
 use std::collections::{BTreeMap, BTreeSet};
@@ -37,6 +39,19 @@ pub struct FolderGraphics {
     /// The embedded files the graphics file of a page names, by page, with the hash of the
     /// file: kept from the open for the open cache ([`FolderGraphics::drawings`]).
     embedded: Mutex<BTreeMap<u64, (String, BTreeSet<String>)>>,
+    /// The drawn IDs of the files another program changed since the open, read by a load:
+    /// shared with the projects of the pages on disk ([`Project::share_drawn_ids`]), whose
+    /// counters pass them ([`Project::new_id`]).
+    ///
+    /// [`Project::share_drawn_ids`]: crate::model::Project::share_drawn_ids
+    /// [`Project::new_id`]: crate::model::Project::new_id
+    ids: DrawnIds,
+}
+
+impl std::fmt::Debug for FolderGraphics {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("FolderGraphics").field("dir", &self.dir).field("loaded", &self.loaded()).finish()
+    }
 }
 
 /// The source of every folder opened in the process while a page on disk or a session holds
@@ -46,15 +61,24 @@ static SOURCES: Mutex<BTreeMap<Key, Weak<FolderGraphics>>> = Mutex::new(BTreeMap
 impl ProjectFolder {
     /// The source of the graphics of the pages this folder keeps on disk.
     pub fn graphics(&self) -> Arc<FolderGraphics> {
+        if let Some(own) = &self.graphics {
+            return own.clone();
+        }
         let key = self.key();
         let mut all = SOURCES.lock().unwrap_or_else(|e| e.into_inner());
         all.retain(|_, source| source.strong_count() > 0);
         if let Some(source) = all.get(&key).and_then(Weak::upgrade) {
             return source;
         }
-        let source = Arc::new(FolderGraphics { fs: self.fs.clone(), dir: self.dir().to_path_buf(), key: key.clone(), loads: AtomicUsize::new(0), cells: Mutex::default(), changed: Mutex::default(), embedded: Mutex::default() });
+        let source = self.new_graphics();
         all.insert(key, Arc::downgrade(&source));
         source
+    }
+
+    /// A source of the folder that no other open shares.
+    pub(super) fn new_graphics(&self) -> Arc<FolderGraphics> {
+        let (fs, dir, key) = (self.fs.clone(), self.dir().to_path_buf(), self.key());
+        Arc::new(FolderGraphics { fs, dir, key, loads: AtomicUsize::new(0), cells: Mutex::default(), changed: Mutex::default(), embedded: Mutex::default(), ids: DrawnIds::default() })
     }
 
     /// Puts the pages of `prj` whose graphics file is in `drawn` (by page: what the file
@@ -79,6 +103,8 @@ impl ProjectFolder {
         // The highest drawn ID of a file (another program's drawing too) is known without a
         // load: the counter passes it, as `fix_next_id` does for a project read whole.
         prj.pass_ids(drawn.values().flat_map(|record| record.summary.ids.iter().copied()));
+        // That of a file changed after the open, when its page is loaded.
+        prj.share_drawn_ids(&source.ids);
     }
 }
 
@@ -193,6 +219,7 @@ impl GraphicsSource for FolderGraphics {
             }
         };
         if now != hash {
+            self.ids.pass(drawing.graphics().summary().ids);
             self.seen(&rel, content.as_deref());
             let mut changed = self.changed.lock().unwrap_or_else(|e| e.into_inner());
             if !changed.contains(&rel) {

@@ -105,9 +105,10 @@ pub const STANDARDS_FORMAT: u32 = 9;
 /// of keeping the regions as unknown data and dropping their rows. Nothing else changed: a
 /// project without regions is still written in [`STANDARDS_FORMAT`] or [`FORMAT`].
 pub const NEWEST_FORMAT: u32 = 10;
-/// See [`Project::id_floor`]: equal to every other one, so that it is never compared.
-#[derive(Clone, Copy, Debug, Default)]
-pub struct IdFloor(pub u64);
+/// See [`Project::id_floor`]: equal to every other one, so that it is never compared. The
+/// counter, and the drawn IDs the source of the pages on disk read after the open.
+#[derive(Clone, Debug, Default)]
+pub struct IdFloor(pub u64, pub page_graphics::DrawnIds);
 
 impl PartialEq for IdFloor {
     fn eq(&self, _: &IdFloor) -> bool {
@@ -385,7 +386,7 @@ impl Project {
             property_rows: property_rows.clone(),
             next_id: *next_id,
             client: *client,
-            id_floor: *id_floor,
+            id_floor: id_floor.clone(),
             symbol_cache: symbol_cache.clone(),
             extra: extra.clone(),
         }
@@ -3514,7 +3515,7 @@ impl Project {
     /// A new id of this working copy's client. The counter of client 0 starts at 1 (id 0
     /// stands for none), that of every other client at 0.
     pub fn new_id(&mut self) -> u64 {
-        self.next_id = self.next_id.max(self.id_floor.0).max(u64::from(self.client == 0));
+        self.next_id = self.next_id.max(self.id_floor.0).max(self.id_floor.1.floor(self.client)).max(u64::from(self.client == 0));
         let id = crate::objectid::make(self.client, self.next_id);
         self.next_id += 1;
         id
@@ -3628,6 +3629,15 @@ impl Project {
         let max = ids.into_iter().filter(|id| crate::objectid::client_of(*id) == self.client).map(crate::objectid::counter_of).max();
         if let Some(max) = max {
             self.next_id = self.next_id.max(max + 1);
+        }
+    }
+
+    /// Takes `ids` (those of the source of the pages on disk) as the drawn IDs of [`IdFloor`]:
+    /// the IDs noted in the ones before stay passed.
+    pub fn share_drawn_ids(&mut self, ids: &page_graphics::DrawnIds) {
+        if !self.id_floor.1.is(ids) {
+            self.next_id = self.next_id.max(self.id_floor.1.floor(self.client));
+            self.id_floor.1 = ids.clone();
         }
     }
 

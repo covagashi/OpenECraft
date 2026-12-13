@@ -1654,3 +1654,37 @@ fn an_id_of_a_drawing_left_on_disk_is_never_given_again() {
     }
     assert_eq!(source.loaded(), 0);
 }
+
+/// Review of PR 11: the project a refresh reads (held while it writes the cache) keeps its pages
+/// on disk with a source of its own, so that a save meanwhile loads only the drawings of the
+/// pages the session holds, not those of the refresh.
+#[test]
+fn a_save_while_a_refresh_writes_the_cache_loads_no_drawing_of_the_refresh() {
+    let hooked = Arc::new(Hooked::default());
+    let fs: Fs = hooked.clone();
+    let writer = Writer::held();
+    let folder = written_by(&folder_at(&fs, MANIFEST, &drawn()), &writer);
+    let read = folder.load().unwrap().project;
+    run_held(&writer);
+    tick(&fs);
+    let mut edited = read.clone();
+    let id = edited.new_id();
+    edited.pages[1].graphics_mut().shapes_mut().push(Shape { id, ..Default::default() });
+    let changes = crate::store::Changeset::between(Some(&read), &edited).unwrap();
+    let source = folder.graphics();
+    let loaded = source.loaded();
+    // No cache: the refresh reads the files and writes the cache of the project it read.
+    for entry in fs.list(&dir().join(DIR)).unwrap() {
+        fs.remove_file(&entry.path).unwrap();
+    }
+    let refresh = folder.refresh_cache().unwrap();
+    let saving = folder.clone();
+    let is_cache_write = |path: &Path| path.extension().is_some_and(|e| e == "tmp") && !path.file_name().is_some_and(|n| n.to_string_lossy().starts_with(".oecclock"));
+    hooked.on(is_cache_write, move || {
+        saving.commit(&changes).unwrap();
+    });
+    let _ = refresh.run(&|| false);
+    assert!(hooked.hook.lock().unwrap().is_none(), "the save ran while the refresh wrote");
+    assert_eq!(source.loaded(), loaded, "the save loads no drawing of the refresh's project");
+    assert_eq!(ProjectFolder::open_in(&fs, Path::new(MANIFEST)).unwrap().load().unwrap().project.pages[1].graphics().shapes().len(), 2);
+}

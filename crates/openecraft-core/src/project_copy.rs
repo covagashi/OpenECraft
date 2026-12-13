@@ -146,7 +146,7 @@ fn header(prj: &Project) -> Project {
         property_rows: property_rows.extract(|object| object == 0),
         next_id: *next_id,
         client: *client,
-        id_floor: *id_floor,
+        id_floor: id_floor.clone(),
         extra: extra.clone(),
         ..Project::default()
     };

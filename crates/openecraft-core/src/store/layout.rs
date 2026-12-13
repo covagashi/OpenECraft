@@ -407,6 +407,9 @@ pub struct ProjectFolder {
     pub(crate) cache: CacheFor,
     /// Who writes the open cache: none, the writer of the process (`cache::submit`).
     pub(crate) writer: Option<cache::Writer>,
+    /// The source of the drawings of a read that is not kept (a refresh): its own, so that its
+    /// pages on disk are never loaded by a save of the folder ([`ProjectFolder::graphics`]).
+    graphics: Option<std::sync::Arc<FolderGraphics>>,
 }
 
 thread_local! {
@@ -502,7 +505,7 @@ impl ProjectFolder {
         make_dir(&**fs, dir)?;
         // A project of its own: a new ID, and nothing of the working copy it was.
         let manifest = Manifest { id: new_id(dir, &prj.info.name), standards: vec!["general".into()], ..Default::default() };
-        let folder = ProjectFolder { fs: fs.clone(), manifest_path: manifest_path.to_path_buf(), manifest, cache: CacheFor::None, writer: None };
+        let folder = ProjectFolder { fs: fs.clone(), manifest_path: manifest_path.to_path_buf(), manifest, cache: CacheFor::None, writer: None, graphics: None };
         folder.save(&prj.as_new_project())?;
         ProjectFolder::open_in(fs, manifest_path)
     }
@@ -527,7 +530,7 @@ impl ProjectFolder {
         if data.layout > FOLDER_LAYOUT || data.layout == DB_LAYOUT {
             return Err(tr_fmt!("The project was written by a newer version (file layout {})", data.layout));
         }
-        Ok(ProjectFolder { fs: fs.clone(), manifest_path: manifest.to_path_buf(), manifest: data, cache: CacheFor::opened(), writer: None })
+        Ok(ProjectFolder { fs: fs.clone(), manifest_path: manifest.to_path_buf(), manifest: data, cache: CacheFor::opened(), writer: None, graphics: None })
     }
 
     /// The manifest on disk: none when there is none, an error when it is damaged or
@@ -880,6 +883,9 @@ impl ProjectFolder {
         // whether to stop: a newer write of the folder handed out meanwhile still wins.
         let kept = cache::Writer::within();
         folder.writer = Some(kept.clone());
+        // The project it reads is held while its cache is written, never kept: its pages on
+        // disk are not those a save of the folder loads first (`FolderGraphics::keep`).
+        folder.graphics = Some(folder.new_graphics());
         Some(cache::Write::new(&*self.fs, self.dir(), move |stop| {
             if stop() {
                 return Err(cache::STOPPED.into());
