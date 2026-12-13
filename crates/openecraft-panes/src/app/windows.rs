@@ -269,7 +269,7 @@ pub fn model_page_options(ui: &mut egui::Ui, pg: &mut openecraft_core::model::Pa
     };
     let (mut places, mut remove_view) = (m.places(), None);
     for (i, v) in places.iter_mut().enumerate() {
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             ui.label(tr_fmt!("View {}", i + 1));
             egui::ComboBox::from_id_salt(("mvdir", i)).selected_text(tr(v.dir.title())).show_ui(ui, |ui| {
                 for d in ViewDir::ALL {
@@ -323,9 +323,9 @@ pub fn model_page_options(ui: &mut egui::Ui, pg: &mut openecraft_core::model::Pa
     });
     let mut remove = None;
     for (i, dim) in m.dimensions.iter_mut().enumerate() {
-        ui.horizontal(|ui| {
-            for v in dim.a.iter_mut().chain(dim.b.iter_mut()) {
-                ui.add(egui::DragValue::new(v).speed(1.0));
+        ui.horizontal_wrapped(|ui| {
+            for (prefix, v) in ["x1 ", "y1 ", "z1 ", "x2 ", "y2 ", "z2 "].into_iter().zip(dim.a.iter_mut().chain(dim.b.iter_mut())) {
+                ui.add(egui::DragValue::new(v).speed(1.0).prefix(prefix));
             }
             ui.label(format!("= {:.0} mm", openecraft_core::modelview::length(dim)));
             if ui.small_button(tr("Delete")).clicked() {

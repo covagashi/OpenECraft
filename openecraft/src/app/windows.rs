@@ -572,148 +572,167 @@ impl App {
             let before = PageFields::of(real);
             let mut pg = before.page(real);
             let pg = &mut pg;
-            egui::ScrollArea::vertical().id_salt("page_properties").show(ui, |ui| {
-                egui::Grid::new("pgprops").num_columns(2).show(ui, |ui| {
-                    ui.label(tr("Page name / number"));
-                    ui.text_edit_singleline(&mut pg.name);
-                    ui.end_row();
-                    move_to = sections.as_ref().and_then(|(choices, current)| sections_ui::section_row(ui, choices, *current, !pg.locked));
-                    ui.label(tr("Description"));
-                    ui.text_edit_singleline(&mut pg.description);
-                    ui.end_row();
-                    ui.label(tr("Page type"));
-                    let mut kind = pg.kind;
-                    egui::ComboBox::from_id_salt("pgkind").selected_text(kind.label()).show_ui(ui, |ui| {
-                        ui.selectable_value(&mut kind, PageKind::Schematic, PageKind::Schematic.label());
-                        ui.selectable_value(&mut kind, PageKind::Overview, PageKind::Overview.label());
-                        ui.selectable_value(&mut kind, PageKind::Graphic, PageKind::Graphic.label());
-                        ui.selectable_value(&mut kind, PageKind::Document, PageKind::Document.label());
-                        ui.selectable_value(&mut kind, PageKind::Cover, PageKind::Cover.label());
-                        for (k, title) in &reports {
-                            ui.selectable_value(&mut kind, PageKind::Report(*k), tr_fmt!("Report: {}", title));
-                        }
-                        for e in &prj.layout.enclosures {
-                            ui.selectable_value(&mut kind, PageKind::Mounting(e.id), tr_fmt!("Mounting layout {}", e.name));
-                        }
-                        for e in &prj.layout.enclosures {
-                            ui.selectable_value(&mut kind, PageKind::Drilling(e.id), tr_fmt!("Drilling pattern {}", e.name));
-                        }
-                        for e in &prj.layout.enclosures {
-                            ui.selectable_value(&mut kind, PageKind::Model(e.id), tr_fmt!("Model view {}", e.name));
-                        }
-                        // One entry; the level is chosen below with the other options of the plan.
-                        if let Some(&(first, _)) = levels.first() {
-                            let plan = matches!(kind, PageKind::InstallationPlan(_));
-                            if ui.selectable_label(plan, PageKind::InstallationPlan(first).label()).clicked() && !plan {
-                                kind = PageKind::InstallationPlan(first);
+            let page_title = structure::page_full_name(pg);
+            egui::ScrollArea::vertical().id_salt("page_properties").auto_shrink([false, false]).show(ui, |ui| {
+                openecraft_panes::ui_kit::identity_header(ui, Icon::PageProperties, &page_title, &pg.kind.label(), None, |_| {});
+                ui.add_space(6.0);
+                openecraft_panes::ui_kit::card(ui, |ui| {
+                    egui::Grid::new("pgprops").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
+                        ui.label(tr("Page name / number"));
+                        ui.add(egui::TextEdit::singleline(&mut pg.name).desired_width(ui.available_width().max(140.0)));
+                        ui.end_row();
+                        move_to = sections.as_ref().and_then(|(choices, current)| sections_ui::section_row(ui, choices, *current, !pg.locked));
+                        ui.label(tr("Description"));
+                        ui.add(egui::TextEdit::singleline(&mut pg.description).desired_width(ui.available_width().max(140.0)));
+                        ui.end_row();
+                        ui.label(tr("Page type"));
+                        let mut kind = pg.kind;
+                        egui::ComboBox::from_id_salt("pgkind").selected_text(kind.label()).show_ui(ui, |ui| {
+                            ui.selectable_value(&mut kind, PageKind::Schematic, PageKind::Schematic.label());
+                            ui.selectable_value(&mut kind, PageKind::Overview, PageKind::Overview.label());
+                            ui.selectable_value(&mut kind, PageKind::Graphic, PageKind::Graphic.label());
+                            ui.selectable_value(&mut kind, PageKind::Document, PageKind::Document.label());
+                            ui.selectable_value(&mut kind, PageKind::Cover, PageKind::Cover.label());
+                            for (k, title) in &reports {
+                                ui.selectable_value(&mut kind, PageKind::Report(*k), tr_fmt!("Report: {}", title));
                             }
-                        }
-                    });
-                    if kind != pg.kind {
-                        steps.push(PageStep::Kind(kind));
-                    }
-                    ui.end_row();
-                });
-                ui.horizontal(|ui| {
-                    ui.label(tr("Title block"));
-                    let mut title_block = pg.title_block.clone();
-                    let shown = if title_block.is_empty() { "(project default)".to_string() } else { title_block.clone() };
-                    egui::ComboBox::from_id_salt("pgtb").selected_text(shown).show_ui(ui, |ui| {
-                        ui.selectable_value(&mut title_block, String::new(), tr("(project default)"));
-                        for n in &tb_names {
-                            ui.selectable_value(&mut title_block, n.clone(), n);
-                        }
-                    });
-                    if title_block != pg.title_block {
-                        steps.push(PageStep::TitleBlock(title_block));
-                    }
-                });
-                ui.horizontal(|ui| {
-                    ui.label(tr("Plot frame"));
-                    let mut frame = pg.frame.clone();
-                    let shown = if frame.is_empty() { tr("(project default)").to_string() } else { openecraft_core::frame::display_name(&frame) };
-                    egui::ComboBox::from_id_salt("pgframe").selected_text(shown).show_ui(ui, |ui| {
-                        ui.selectable_value(&mut frame, String::new(), tr("(project default)"));
-                        for n in &frame_names {
-                            ui.selectable_value(&mut frame, n.clone(), openecraft_core::frame::display_name(n));
-                        }
-                    });
-                    if frame != pg.frame {
-                        steps.push(PageStep::Frame(frame));
-                    }
-                });
-                if pg.kind.is_drawing() {
-                    ui.horizontal(|ui| {
-                        ui.label(tr("Scale"));
-                        let mut scale = pg.scale;
-                        egui::ComboBox::from_id_salt("pgscale").selected_text(openecraft_core::graphics::scale_text(scale)).show_ui(ui, |ui| {
-                            for s in openecraft_core::graphics::SCALES {
-                                ui.selectable_value(&mut scale, s, openecraft_core::graphics::scale_text(s));
+                            for e in &prj.layout.enclosures {
+                                ui.selectable_value(&mut kind, PageKind::Mounting(e.id), tr_fmt!("Mounting layout {}", e.name));
                             }
-                        });
-                        if scale.to_bits() != pg.scale.to_bits() {
-                            steps.push(PageStep::Scale(scale));
-                        }
-                        ui.add(egui::DragValue::new(&mut pg.scale).range(0.001..=100_000.0).clamp_existing_to_range(false).speed(0.5).prefix("1 : "))
-                            .on_hover_text(tr("Real length per millimetre on the page: the sizes of shapes are shown in it, new dimensions measure in it"));
-                    });
-                    if let (_, Some(grid)) = page_grid_row(ui, own_grid, grid_editable) {
-                        steps.push(PageStep::Grid(grid));
-                    }
-                }
-                if let PageKind::InstallationPlan(level) = pg.kind {
-                    plan_page_options(ui, pg, &prj.layout, level);
-                }
-                model_page_options(ui, pg, &prj.layout);
-                let report_before = pg.report.clone();
-                if let Some(action) = report_info.as_ref().and_then(|info| report_page_ui::report_page_options(ui, pg, info)) {
-                    // The report part goes with the action into one step, not into the edit that stays open.
-                    let after = std::mem::replace(&mut pg.report, report_before.clone());
-                    steps.push(PageStep::Report { action, before: Box::new(report_before), after: Box::new(after) });
-                }
-                if pg.kind == PageKind::Document {
-                    ui.horizontal(|ui| {
-                        // Painted every frame: never waits for the drawn fields, shows the file once they are loaded.
-                        match &document {
-                            Some(Some((name, kind, size))) => {
-                                ui.label(RichText::new(name).strong());
-                                ui.weak(format!("{kind}, {size}"));
-                                if ui.button(tr("Save file…")).clicked() {
-                                    document_action = Some(false);
+                            for e in &prj.layout.enclosures {
+                                ui.selectable_value(&mut kind, PageKind::Drilling(e.id), tr_fmt!("Drilling pattern {}", e.name));
+                            }
+                            for e in &prj.layout.enclosures {
+                                ui.selectable_value(&mut kind, PageKind::Model(e.id), tr_fmt!("Model view {}", e.name));
+                            }
+                            // One entry; the level is chosen below with the other options of the plan.
+                            if let Some(&(first, _)) = levels.first() {
+                                let plan = matches!(kind, PageKind::InstallationPlan(_));
+                                if ui.selectable_label(plan, PageKind::InstallationPlan(first).label()).clicked() && !plan {
+                                    kind = PageKind::InstallationPlan(first);
                                 }
                             }
-                            Some(None) => {
-                                ui.weak(tr("No document embedded"));
-                            }
-                            None => {}
+                        });
+                        if kind != pg.kind {
+                            steps.push(PageStep::Kind(kind));
                         }
-                        if ui.button(tr("Choose file…")).on_hover_text(tr("Embeds the file in the project (replaces the current one)")).clicked() {
-                            document_action = Some(true);
+                        ui.end_row();
+                        ui.label(tr("Title block"));
+                        let mut title_block = pg.title_block.clone();
+                        let shown = if title_block.is_empty() { tr("(project default)").to_string() } else { title_block.clone() };
+                        egui::ComboBox::from_id_salt("pgtb").selected_text(shown).show_ui(ui, |ui| {
+                            ui.selectable_value(&mut title_block, String::new(), tr("(project default)"));
+                            for n in &tb_names {
+                                ui.selectable_value(&mut title_block, n.clone(), n);
+                            }
+                        });
+                        if title_block != pg.title_block {
+                            steps.push(PageStep::TitleBlock(title_block));
+                        }
+                        ui.end_row();
+                        ui.label(tr("Plot frame"));
+                        let mut frame = pg.frame.clone();
+                        let shown = if frame.is_empty() { tr("(project default)").to_string() } else { openecraft_core::frame::display_name(&frame) };
+                        egui::ComboBox::from_id_salt("pgframe").selected_text(shown).show_ui(ui, |ui| {
+                            ui.selectable_value(&mut frame, String::new(), tr("(project default)"));
+                            for n in &frame_names {
+                                ui.selectable_value(&mut frame, n.clone(), openecraft_core::frame::display_name(n));
+                            }
+                        });
+                        if frame != pg.frame {
+                            steps.push(PageStep::Frame(frame));
+                        }
+                        ui.end_row();
+                        if pg.kind.is_drawing() {
+                            ui.label(tr("Scale"));
+                            ui.horizontal_wrapped(|ui| {
+                                let mut scale = pg.scale;
+                                egui::ComboBox::from_id_salt("pgscale").selected_text(openecraft_core::graphics::scale_text(scale)).show_ui(ui, |ui| {
+                                    for s in openecraft_core::graphics::SCALES {
+                                        ui.selectable_value(&mut scale, s, openecraft_core::graphics::scale_text(s));
+                                    }
+                                });
+                                if scale.to_bits() != pg.scale.to_bits() {
+                                    steps.push(PageStep::Scale(scale));
+                                }
+                                ui.add(egui::DragValue::new(&mut pg.scale).range(0.001..=100_000.0).clamp_existing_to_range(false).speed(0.5).prefix("1 : "))
+                                    .on_hover_text(tr("Real length per millimetre on the page: the sizes of shapes are shown in it, new dimensions measure in it"));
+                            });
+                            ui.end_row();
+                            ui.label(tr("Grid"));
+                            if let (_, Some(grid)) = page_grid_field(ui, own_grid, grid_editable) {
+                                steps.push(PageStep::Grid(grid));
+                            }
+                            ui.end_row();
+                        }
+                    });
+                    if matches!(pg.kind, PageKind::Overview | PageKind::Graphic) {
+                        openecraft_panes::ui_kit::hairline(ui);
+                        ui.weak(tr("Symbols and wires on this page are drawn but not evaluated (no devices, connections or reports)."));
+                    } else if !pg.kind.is_drawing() && !empty {
+                        openecraft_panes::ui_kit::hairline(ui);
+                        ui.colored_label(crate::style::lock(), tr("This page contains schematic content which is not evaluated on non-schematic pages."));
+                    }
+                    if pg.generated {
+                        openecraft_panes::ui_kit::hairline(ui);
+                        let mut generated = true;
+                        ui.checkbox(&mut generated, tr("Generated by the configurator"))
+                            .on_hover_text(tr("Replaced when the configurator generates again; switch off to keep the page"));
+                        if !generated {
+                            steps.push(PageStep::Generated(false));
+                        }
+                    }
+                });
+                let has_kind_card = matches!(pg.kind, PageKind::InstallationPlan(_) | PageKind::Model(_) | PageKind::Document) || report_info.is_some();
+                if has_kind_card {
+                    ui.add_space(6.0);
+                    openecraft_panes::ui_kit::card(ui, |ui| {
+                        if let PageKind::InstallationPlan(level) = pg.kind {
+                            plan_page_options(ui, pg, &prj.layout, level);
+                        }
+                        model_page_options(ui, pg, &prj.layout);
+                        let report_before = pg.report.clone();
+                        if let Some(action) = report_info.as_ref().and_then(|info| report_page_ui::report_page_options(ui, pg, info)) {
+                            // The report part goes with the action into one step, not into the edit that stays open.
+                            let after = std::mem::replace(&mut pg.report, report_before.clone());
+                            steps.push(PageStep::Report { action, before: Box::new(report_before), after: Box::new(after) });
+                        }
+                        if pg.kind == PageKind::Document {
+                            ui.horizontal_wrapped(|ui| {
+                                // Painted every frame: never waits for the drawn fields, shows the file once they are loaded.
+                                match &document {
+                                    Some(Some((name, kind, size))) => {
+                                        ui.label(RichText::new(name).strong());
+                                        ui.weak(format!("{kind}, {size}"));
+                                        if ui.button(tr("Save file…")).clicked() {
+                                            document_action = Some(false);
+                                        }
+                                    }
+                                    Some(None) => {
+                                        ui.weak(tr("No document embedded"));
+                                    }
+                                    None => {}
+                                }
+                                if ui.button(tr("Choose file…")).on_hover_text(tr("Embeds the file in the project (replaces the current one)")).clicked() {
+                                    document_action = Some(true);
+                                }
+                            });
                         }
                     });
                 }
-                if matches!(pg.kind, PageKind::Overview | PageKind::Graphic) {
-                    ui.weak(tr("Symbols and wires on this page are drawn but not evaluated (no devices, connections or reports)."));
-                } else if !pg.kind.is_drawing() && !empty {
-                    ui.colored_label(crate::style::lock(), tr("This page contains schematic content which is not evaluated on non-schematic pages."));
-                }
-                if pg.generated {
-                    let mut generated = true;
-                    ui.checkbox(&mut generated, tr("Generated by the configurator"))
-                        .on_hover_text(tr("Replaced when the configurator generates again; switch off to keep the page"));
-                    if !generated {
-                        steps.push(PageStep::Generated(false));
+                ui.add_space(6.0);
+                openecraft_panes::ui_kit::card(ui, |ui| {
+                    if let Some((dt, move_devices)) = page_structure_ui(ui, pg, pi, &page_aspects, &structure_entries) {
+                        steps.push(PageStep::Structure(dt, move_devices));
                     }
-                }
-                ui.separator();
-                if let Some((dt, move_devices)) = page_structure_ui(ui, pg, pi, &page_aspects, &structure_entries) {
-                    steps.push(PageStep::Structure(dt, move_devices));
-                }
-                if let Some((kind, code)) = page_aspects_ui(ui, pg, pi, &structures) {
-                    steps.push(PageStep::Aspect(kind, code));
-                }
-                ui.separator();
-                ref_action = ref_drawings_ui::section(ui, prj, openecraft_core::ref_drawing::Owner::Page(pi), ref_folder.as_deref());
+                    if let Some((kind, code)) = page_aspects_ui(ui, pg, pi, &structures) {
+                        steps.push(PageStep::Aspect(kind, code));
+                    }
+                });
+                ui.add_space(6.0);
+                openecraft_panes::ui_kit::card(ui, |ui| {
+                    ref_action = ref_drawings_ui::section(ui, prj, openecraft_core::ref_drawing::Owner::Page(pi), ref_folder.as_deref());
+                });
             });
             edited = Some((page, before, PageFields::of(pg)));
         }
@@ -772,22 +791,28 @@ impl App {
 /// The Grid row of the page properties: the grid size the page keeps (`own`, none: the user's applies), changed only
 /// where the page may be edited (`editable`). Gives the response of its combo box and the size chosen (0: none of its
 /// own), if one other than `own` was.
+#[cfg_attr(not(test), allow(dead_code))]
 fn page_grid_row(ui: &mut egui::Ui, own: Option<f32>, editable: bool) -> (egui::Response, Option<f32>) {
     ui.horizontal(|ui| {
         ui.label(tr("Grid"));
-        let shown = |g: f32| if g > 0.0 { format!("{g} mm") } else { tr("(your grid size)").to_string() };
-        let own = own.unwrap_or(0.0);
-        let mut chosen = own;
-        let r = ui.add_enabled_ui(editable, |ui| {
-            egui::ComboBox::from_id_salt("pggrid").selected_text(shown(own)).show_ui(ui, |ui| {
-                ui.selectable_value(&mut chosen, 0.0, shown(0.0));
-                for g in Page::GRIDS {
-                    ui.selectable_value(&mut chosen, g, shown(g));
-                }
-            }).response.on_hover_text(tr("A grid size the page keeps as its own; (your grid size): the page uses yours"))
-        }).inner;
-        (r, (chosen != own).then_some(chosen))
+        page_grid_field(ui, own, editable)
     }).inner
+}
+
+/// Only the combo box of [`page_grid_row`], for aligned two-column grids.
+fn page_grid_field(ui: &mut egui::Ui, own: Option<f32>, editable: bool) -> (egui::Response, Option<f32>) {
+    let shown = |g: f32| if g > 0.0 { format!("{g} mm") } else { tr("(your grid size)").to_string() };
+    let own = own.unwrap_or(0.0);
+    let mut chosen = own;
+    let r = ui.add_enabled_ui(editable, |ui| {
+        egui::ComboBox::from_id_salt("pggrid").selected_text(shown(own)).show_ui(ui, |ui| {
+            ui.selectable_value(&mut chosen, 0.0, shown(0.0));
+            for g in Page::GRIDS {
+                ui.selectable_value(&mut chosen, g, shown(g));
+            }
+        }).response.on_hover_text(tr("A grid size the page keeps as its own; (your grid size): the page uses yours"))
+    }).inner;
+    (r, (chosen != own).then_some(chosen))
 }
 
 #[cfg(test)]

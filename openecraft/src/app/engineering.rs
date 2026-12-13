@@ -718,53 +718,60 @@ impl App {
         // Drawn on a copy: what is typed stays open, the clicks are steps.
         let mut s = self.session.prj.marking.clone();
         ui.scope(|ui| {
-            ui.label(RichText::new(tr("Wire markers")).strong());
-            for (text, title) in [(WireText::Number, tr("Wire number on both ends")), (WireText::Destination, tr("Destination: each end shows the connection point at the other end"))] {
-                if ui.radio(s.wire_text == text, title).clicked() && s.wire_text != text {
-                    clicks.push(Step::WireText(text));
-                }
-            }
-            ui.separator();
-            ui.label(RichText::new(tr("Marker material")).strong());
-            egui::Grid::new("marking").num_columns(4).spacing([8.0, 4.0]).show(ui, |ui| {
-                let fields = [
-                    (tr("Device markers"), steps::Material::Device),
-                    (tr("Legend plates (door devices)"), steps::Material::Door),
-                    (tr("Terminal markers"), steps::Material::Terminal),
-                    (tr("Wire markers"), steps::Material::Wire),
-                    (tr("Cable markers"), steps::Material::Cable),
-                ];
-                for (title, of) in fields {
-                    let field = of.field(&mut s);
-                    ui.label(title);
-                    ui.add_sized([160.0, 20.0], egui::TextEdit::singleline(field).font(egui::TextStyle::Monospace));
-                    ui.menu_button("…", |ui| {
-                        for (number, description) in &choices {
-                            if ui.button(format!("{number}  {description}")).clicked() {
-                                clicks.push(Step::Material { of, number: number.clone() });
-                            }
-                        }
-                        if choices.is_empty() {
-                            ui.weak(tr("No parts of the product group Marking in the parts database."));
-                        }
-                    });
-                    let pieces = material.iter().find(|m| m.0 == *field).map(|m| m.1).unwrap_or(0);
-                    ui.label(tr_fmt!("{} pieces", pieces));
-                    ui.end_row();
+            openecraft_panes::ui_kit::card(ui, |ui| {
+                openecraft_panes::ui_kit::card_header(ui, tr("Wire markers"));
+                for (text, title) in [(WireText::Number, tr("Wire number on both ends")), (WireText::Destination, tr("Destination: each end shows the connection point at the other end"))] {
+                    if ui.radio(s.wire_text == text, title).clicked() && s.wire_text != text {
+                        clicks.push(Step::WireText(text));
+                    }
                 }
             });
-            ui.separator();
-            ui.label(RichText::new(tr("Labeling scheme")).strong());
-            clicks.extend(scheme_editor(ui, &mut s, commands).map(Step::Scheme));
-            ui.separator();
-            ui.horizontal(|ui| {
-                ui.label(tr_fmt!("{} markers", markers.iter().map(|m| m.count).sum::<u32>()));
-                if ui.button(tr("Export marking (CSV)…")).on_hover_text(tr("Device, terminal, wire and cable markers for marking software")).clicked() {
-                    export = Some(false);
-                }
-                if ui.button(tr("Export marking (Excel)…")).on_hover_text(tr("Device, terminal, wire and cable markers for marking software")).clicked() {
-                    export = Some(true);
-                }
+            openecraft_panes::ui_kit::card(ui, |ui| {
+                openecraft_panes::ui_kit::card_header(ui, tr("Marker material"));
+                egui::Grid::new("marking").num_columns(4).spacing([10.0, 6.0]).show(ui, |ui| {
+                    let fields = [
+                        (tr("Device markers"), steps::Material::Device),
+                        (tr("Legend plates (door devices)"), steps::Material::Door),
+                        (tr("Terminal markers"), steps::Material::Terminal),
+                        (tr("Wire markers"), steps::Material::Wire),
+                        (tr("Cable markers"), steps::Material::Cable),
+                    ];
+                    for (title, of) in fields {
+                        let field = of.field(&mut s);
+                        ui.label(title);
+                        ui.add_sized([160.0, 20.0], egui::TextEdit::singleline(field).font(egui::TextStyle::Monospace));
+                        ui.menu_button("…", |ui| {
+                            for (number, description) in &choices {
+                                if ui.button(format!("{number}  {description}")).clicked() {
+                                    clicks.push(Step::Material { of, number: number.clone() });
+                                }
+                            }
+                            if choices.is_empty() {
+                                ui.weak(tr("No parts of the product group Marking in the parts database."));
+                            }
+                        });
+                        let pieces = material.iter().find(|m| m.0 == *field).map(|m| m.1).unwrap_or(0);
+                        ui.label(tr_fmt!("{} pieces", pieces));
+                        ui.end_row();
+                    }
+                });
+            });
+            openecraft_panes::ui_kit::card(ui, |ui| {
+                openecraft_panes::ui_kit::card_header(ui, tr("Labeling scheme"));
+                clicks.extend(scheme_editor(ui, &mut s, commands).map(Step::Scheme));
+            });
+            openecraft_panes::ui_kit::card(ui, |ui| {
+                ui.horizontal_wrapped(|ui| {
+                    ui.label(tr_fmt!("{} markers", markers.iter().map(|m| m.count).sum::<u32>()));
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        if ui.button(tr("Export marking (Excel)…")).on_hover_text(tr("Device, terminal, wire and cable markers for marking software")).clicked() {
+                            export = Some(true);
+                        }
+                        if ui.button(tr("Export marking (CSV)…")).on_hover_text(tr("Device, terminal, wire and cable markers for marking software")).clicked() {
+                            export = Some(false);
+                        }
+                    });
+                });
             });
         });
         self.engineering_open(ctx, Open::Marking(s));

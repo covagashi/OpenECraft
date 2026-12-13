@@ -17,59 +17,68 @@ impl App {
         let can_number = self.plugins.command("renumber_wires").is_some();
         ui.scope(|ui| {
             let s = &mut settings;
-            for per in NumberPer::ALL {
-                ui.radio_value(&mut s.per, per, per.title());
-            }
-            ui.label(RichText::new(match s.per {
-                NumberPer::Connection => tr("Every connection gets one number for all its wires; the two sides of a terminal are separate connections."),
-                NumberPer::Wire => tr("Every wire between two connection points gets its own number, e.g. for pre-cut wires: a connection looped from A over B to C gets two."),
-            }).weak());
-            ui.separator();
-            for scheme in NumberScheme::ALL {
-                ui.radio_value(&mut s.scheme, scheme, scheme.title());
-            }
-            egui::Grid::new("numbering").num_columns(2).show(ui, |ui| {
-                ui.label(tr("Prefix"));
-                ui.add(egui::TextEdit::singleline(&mut s.prefix).desired_width(60.0).hint_text(tr("e.g. W")));
-                ui.end_row();
-                ui.label(tr("Start at"));
-                ui.add(egui::DragValue::new(&mut s.start).range(0..=1_000_000).clamp_existing_to_range(false));
-                ui.end_row();
-                ui.label(tr("Step"));
-                ui.add(egui::DragValue::new(&mut s.step).range(1..=1000).clamp_existing_to_range(false));
-                ui.end_row();
-                ui.label(tr("Digits"));
-                ui.add(egui::DragValue::new(&mut s.digits).range(0..=9).clamp_existing_to_range(false)).on_hover_text(tr("Minimum digits of the counter (leading zeros)"));
-                ui.end_row();
-                if s.scheme == NumberScheme::Format {
-                    ui.label(tr("Format"));
-                    ui.add(egui::TextEdit::singleline(&mut s.format).desired_width(160.0).hint_text(FORMAT_HINT).font(egui::TextStyle::Monospace));
+            openecraft_panes::ui_kit::card(ui, |ui| {
+                for per in NumberPer::ALL {
+                    ui.radio_value(&mut s.per, per, per.title());
+                }
+                ui.label(RichText::new(match s.per {
+                    NumberPer::Connection => tr("Every connection gets one number for all its wires; the two sides of a terminal are separate connections."),
+                    NumberPer::Wire => tr("Every wire between two connection points gets its own number, e.g. for pre-cut wires: a connection looped from A over B to C gets two."),
+                }).weak());
+            });
+            openecraft_panes::ui_kit::card(ui, |ui| {
+                for scheme in NumberScheme::ALL {
+                    ui.radio_value(&mut s.scheme, scheme, scheme.title());
+                }
+                openecraft_panes::ui_kit::hairline(ui);
+                egui::Grid::new("numbering").num_columns(2).min_col_width(110.0).spacing([14.0, 6.0]).show(ui, |ui| {
+                    ui.label(tr("Prefix"));
+                    ui.add(egui::TextEdit::singleline(&mut s.prefix).desired_width(80.0).hint_text(tr("e.g. W")));
                     ui.end_row();
-                }
-            });
-            if s.scheme == NumberScheme::Format {
-                ui.label(RichText::new(tr("Placeholders: {n} counter (counted per value of the rest), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. Without {n}, connections with the same text share the number.")).weak());
-            }
-            ui.horizontal_wrapped(|ui| {
-                ui.label(tr("No numbers for"));
-                for kind in openecraft_core::potentials::PotentialKind::ALL {
-                    let mut on = s.skip_kinds.contains(&kind);
-                    if ui.checkbox(&mut on, kind.title()).changed() {
-                        s.skip_kinds.retain(|k| *k != kind);
-                        if on {
-                            s.skip_kinds.push(kind);
-                        }
+                    ui.label(tr("Start at"));
+                    ui.add(egui::DragValue::new(&mut s.start).range(0..=1_000_000).clamp_existing_to_range(false));
+                    ui.end_row();
+                    ui.label(tr("Step"));
+                    ui.add(egui::DragValue::new(&mut s.step).range(1..=1000).clamp_existing_to_range(false));
+                    ui.end_row();
+                    ui.label(tr("Digits"));
+                    ui.add(egui::DragValue::new(&mut s.digits).range(0..=9).clamp_existing_to_range(false)).on_hover_text(tr("Minimum digits of the counter (leading zeros)"));
+                    ui.end_row();
+                    if s.scheme == NumberScheme::Format {
+                        ui.label(tr("Format"));
+                        ui.add(egui::TextEdit::singleline(&mut s.format).desired_width(220.0).hint_text(FORMAT_HINT).font(egui::TextStyle::Monospace));
+                        ui.end_row();
                     }
+                    ui.label(tr("No numbers for"));
+                    ui.horizontal_wrapped(|ui| {
+                        for kind in openecraft_core::potentials::PotentialKind::ALL {
+                            let mut on = s.skip_kinds.contains(&kind);
+                            if ui.checkbox(&mut on, kind.title()).changed() {
+                                s.skip_kinds.retain(|k| *k != kind);
+                                if on {
+                                    s.skip_kinds.push(kind);
+                                }
+                            }
+                        }
+                    });
+                    ui.end_row();
+                });
+                if s.scheme == NumberScheme::Format {
+                    ui.label(RichText::new(tr("Placeholders: {n} counter (counted per value of the rest), {page}, {column}, {row}, {potential}, {kind}, {color}, {cross_section}. Without {n}, connections with the same text share the number.")).weak());
                 }
+                ui.checkbox(&mut self.numbering_overwrite, tr("Include manually set numbers"));
             });
-            ui.checkbox(&mut self.numbering_overwrite, tr("Include manually set numbers"));
-            ui.label(match s.per {
-                NumberPer::Connection => tr_fmt!("{} of {} connections numbered", numbered, total),
-                NumberPer::Wire => tr_fmt!("{} of {} wires numbered", numbered, total),
-            });
-            ui.horizontal(|ui| {
-                number = ui.add_enabled(can_number, egui::Button::new(tr("Number wires"))).on_disabled_hover_text(tr("The plugin of wiring is switched off")).clicked();
-                remove = ui.button(tr("Remove numbers")).clicked();
+            openecraft_panes::ui_kit::card(ui, |ui| {
+                ui.horizontal_wrapped(|ui| {
+                    ui.label(match s.per {
+                        NumberPer::Connection => tr_fmt!("{} of {} connections numbered", numbered, total),
+                        NumberPer::Wire => tr_fmt!("{} of {} wires numbered", numbered, total),
+                    });
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        remove = ui.button(tr("Remove numbers")).clicked();
+                        number = ui.add_enabled(can_number, egui::Button::new(tr("Number wires"))).on_disabled_hover_text(tr("The plugin of wiring is switched off")).clicked();
+                    });
+                });
             });
         });
         if let Err(e) = open_numbering(&mut self.session, settings) {

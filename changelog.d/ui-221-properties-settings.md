@@ -1,0 +1,1 @@
+- **Properties, Page properties and Settings layout:** redesigned the Properties pane and floating double-click window, Page properties, and all 15 Settings categories with elevated tonal cards, segmented tabs, aligned two-column label/value grids, collapsible per-pin Source/target overrides, and a resizable Settings window with a unified sidebar.

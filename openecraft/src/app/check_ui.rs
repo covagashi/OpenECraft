@@ -242,65 +242,73 @@ impl App {
         let s = &mut settings;
         let mut step = None;
         ui.scope(|ui| {
-            ui.horizontal(|ui| {
-                export = ui.button(tr("Export check scheme…")).on_hover_text(tr("Checks switched off and message levels as a file for other projects")).clicked();
-                import = ui.button(tr("Import check scheme…")).clicked();
-            });
-            egui::CollapsingHeader::new(tr("Checks")).default_open(true).show(ui, |ui| {
-                egui::ScrollArea::vertical().id_salt("checks").max_height(220.0).show(ui, |ui| {
-                    for (name, title) in &checks {
-                        let mut on = !s.disabled.contains(name);
-                        if ui.add_enabled(commands, egui::Checkbox::new(&mut on, title)).on_hover_text(name).on_disabled_hover_text(plugin_off()).changed() {
-                            step = Some(Step::Check(name.clone(), on));
-                        }
-                    }
+            openecraft_panes::ui_kit::toolbar(ui, |ui| {
+                ui.horizontal_wrapped(|ui| {
+                    export = ui.button(tr("Export check scheme…")).on_hover_text(tr("Checks switched off and message levels as a file for other projects")).clicked();
+                    import = ui.button(tr("Import check scheme…")).clicked();
                 });
             });
-            egui::CollapsingHeader::new(tr_fmt!("Changed message levels ({})", s.levels.len())).show(ui, |ui| {
-                let mut remove = None;
-                for (code, level) in &s.levels {
-                    ui.horizontal(|ui| {
-                        ui.monospace(code);
-                        ui.label(level_title(*level));
-                        if icons::button(ui, Icon::Delete, tr("As defined by the check")).clicked() {
-                            remove = Some(code.clone());
+            openecraft_panes::ui_kit::card(ui, |ui| {
+                egui::CollapsingHeader::new(RichText::new(tr("Checks")).strong()).default_open(true).show(ui, |ui| {
+                    egui::ScrollArea::vertical().id_salt("checks").max_height(240.0).show(ui, |ui| {
+                        for (name, title) in &checks {
+                            let mut on = !s.disabled.contains(name);
+                            if ui.add_enabled(commands, egui::Checkbox::new(&mut on, title)).on_hover_text(name).on_disabled_hover_text(plugin_off()).changed() {
+                                step = Some(Step::Check(name.clone(), on));
+                            }
                         }
                     });
-                }
-                if let Some(c) = remove {
-                    step = Some(Step::RemoveLevel(c));
-                }
-                if s.levels.is_empty() {
-                    ui.weak(tr("Right click a message in the Messages pane to change its level."));
-                }
+                });
             });
-            egui::CollapsingHeader::new(tr_fmt!("Accepted messages ({})", s.accepted.len())).show(ui, |ui| {
-                let mut remove = None;
-                egui::ScrollArea::vertical().id_salt("accepted").max_height(220.0).show(ui, |ui| {
-                    for (i, a) in s.accepted.iter_mut().enumerate() {
-                        ui.horizontal_wrapped(|ui| {
-                            if icons::button(ui, Icon::Delete, tr("Take the acceptance back")).clicked() {
-                                remove = Some(i);
+            openecraft_panes::ui_kit::card(ui, |ui| {
+                egui::CollapsingHeader::new(RichText::new(tr_fmt!("Changed message levels ({})", s.levels.len())).strong()).show(ui, |ui| {
+                    let mut remove = None;
+                    for (code, level) in &s.levels {
+                        ui.horizontal(|ui| {
+                            ui.monospace(code);
+                            ui.label(level_title(*level));
+                            if icons::button(ui, Icon::Delete, tr("As defined by the check")).clicked() {
+                                remove = Some(code.clone());
                             }
-                            let gone = known.then(|| stale.contains(&a.id));
-                            let msg = if gone == Some(true) { RichText::new(&a.message).weak().strikethrough() } else { RichText::new(&a.message) };
-                            let hover = match gone {
-                                Some(true) => tr("No longer reported"),
-                                Some(false) => tr("Still reported"),
-                                None => tr("Not known until the project is checked again"),
-                            };
-                            ui.label(msg).on_hover_text(hover);
-                            ui.weak(format!("{} {}", a.user, a.date));
                         });
-                        ui.add(egui::TextEdit::singleline(&mut a.note).hint_text(tr("Note")).desired_width(f32::INFINITY));
+                    }
+                    if let Some(c) = remove {
+                        step = Some(Step::RemoveLevel(c));
+                    }
+                    if s.levels.is_empty() {
+                        ui.weak(tr("Right click a message in the Messages pane to change its level."));
                     }
                 });
-                if let Some(i) = remove {
-                    step = Some(Step::Unaccept(s.accepted[i].id.clone()));
-                }
-                if !stale.is_empty() && ui.button(tr_fmt!("Remove the {} messages no longer reported", stale.len())).clicked() {
-                    step = Some(Step::RemoveStale(stale.clone()));
-                }
+            });
+            openecraft_panes::ui_kit::card(ui, |ui| {
+                egui::CollapsingHeader::new(RichText::new(tr_fmt!("Accepted messages ({})", s.accepted.len())).strong()).show(ui, |ui| {
+                    let mut remove = None;
+                    egui::ScrollArea::vertical().id_salt("accepted").max_height(220.0).show(ui, |ui| {
+                        for (i, a) in s.accepted.iter_mut().enumerate() {
+                            ui.horizontal_wrapped(|ui| {
+                                if icons::button(ui, Icon::Delete, tr("Take the acceptance back")).clicked() {
+                                    remove = Some(i);
+                                }
+                                let gone = known.then(|| stale.contains(&a.id));
+                                let msg = if gone == Some(true) { RichText::new(&a.message).weak().strikethrough() } else { RichText::new(&a.message) };
+                                let hover = match gone {
+                                    Some(true) => tr("No longer reported"),
+                                    Some(false) => tr("Still reported"),
+                                    None => tr("Not known until the project is checked again"),
+                                };
+                                ui.label(msg).on_hover_text(hover);
+                                ui.weak(format!("{} {}", a.user, a.date));
+                            });
+                            ui.add(egui::TextEdit::singleline(&mut a.note).hint_text(tr("Note")).desired_width(f32::INFINITY));
+                        }
+                    });
+                    if let Some(i) = remove {
+                        step = Some(Step::Unaccept(s.accepted[i].id.clone()));
+                    }
+                    if !stale.is_empty() && ui.button(tr_fmt!("Remove the {} messages no longer reported", stale.len())).clicked() {
+                        step = Some(Step::RemoveStale(stale.clone()));
+                    }
+                });
             });
         });
         if let Err(e) = open_check_settings(&mut self.session, settings) {

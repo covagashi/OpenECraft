@@ -2,6 +2,7 @@ use super::*;
 use openecraft_core::device_boxes;
 use openecraft_core::model::{ConnectionEnd, PinLabel};
 use openecraft_core::symbols::Anchor;
+use openecraft_panes::ui_kit;
 pub(crate) use openecraft_panes::app::properties_panel::*;
 use openecraft_panes::app::properties_panel::steps::{self, BoxEdit, Edits, Open, PageRef, Step, SymbolFields, WireFields};
 
@@ -49,7 +50,8 @@ impl App {
         let idx = std::mem::take(&mut self.session.index);
         let (window, esc) = self.dialogs.window(ctx, tr("Properties"), "properties", Some(self.props_at));
         let mut open = !esc;
-        window.open(&mut open).default_size([380.0, 520.0]).show(ctx, |ui| {
+        let frame = ui_kit::floating_frame(&ctx.global_style());
+        window.frame(frame).open(&mut open).default_size([380.0, 560.0]).min_width(320.0).show(ctx, |ui| {
             egui::ScrollArea::vertical().id_salt("props_window").auto_shrink([false, false]).show(ui, |ui| self.properties(ui, &idx));
         });
         self.session.index = idx;
@@ -75,17 +77,9 @@ impl App {
         if let Some(back) = self.tab_step(super::commands_ui::Tabbed::Properties) {
             self.props_tab = openecraft_ui::tabs::cycle(&tabs, self.props_tab, back);
         }
-        // Compact tabs in one row; a narrow pane scrolls them instead of wrapping.
-        egui::ScrollArea::horizontal().id_salt("prop_tabs").scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden).show(ui, |ui| {
-            ui.horizontal(|ui| {
-                ui.spacing_mut().item_spacing.x = 2.0;
-                ui.spacing_mut().button_padding.x = 4.0;
-                for t in tabs {
-                    ui.selectable_value(&mut self.props_tab, t, RichText::new(t.title()).small());
-                }
-            });
-        });
-        ui.separator();
+        let pairs: Vec<(PropTab, &str)> = tabs.iter().map(|&t| (t, t.title())).collect();
+        ui_kit::segmented_tabs(ui, "prop_tabs", &pairs, &mut self.props_tab);
+        ui.add_space(6.0);
         self.props_tab
     }
 
@@ -95,8 +89,9 @@ impl App {
         if syms.len() < 2 {
             return;
         }
-        ui.separator();
-        ui.label(tr_fmt!("{} symbols", syms.len()));
+        ui.add_space(6.0);
+        ui_kit::card(ui, |ui| {
+        ui_kit::card_header(ui, &tr_fmt!("{} symbols", syms.len()));
         let page = &self.session.prj.pages[pi];
         let (page_id, ids): (PageRef, Vec<u64>) = (PageRef { index: pi, id: page.id }, syms.iter().map(|&i| page.symbols[i].id).collect());
         let first = page.symbols[syms[0]].function_text.clone();
@@ -104,9 +99,9 @@ impl App {
         let key = ui.scope_id().with("common_function_text");
         let mut text: String = ui.data_mut(|d| d.get_temp(key)).unwrap_or_else(|| if same { first.clone() } else { String::new() });
         let mirror_all = syms.iter().all(|&i| page.symbols[i].mirror);
-        egui::Grid::new("common_props").num_columns(2).show(ui, |ui| {
+        egui::Grid::new("common_props").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
             ui.label(tr("Function text"));
-            let r = ui.add(egui::TextEdit::multiline(&mut text).desired_rows(2).desired_width(160.0).hint_text(if same { "" } else { tr("(several)") }));
+            let r = ui.add(egui::TextEdit::multiline(&mut text).desired_rows(2).desired_width(ui.available_width().max(140.0)).hint_text(if same { "" } else { tr("(several)") }));
             if r.changed() {
                 out.opens.push(Open::FunctionText { page: page_id, symbols: ids.clone(), text: text.clone() });
             }
@@ -123,6 +118,7 @@ impl App {
         if !intr.is_empty() {
             self.interruption_texts(ui, pi, &intr);
         }
+        });
     }
 
     /// The properties of the selection: drawn without writing, then what the user did is written as
@@ -163,49 +159,60 @@ impl App {
         }
         if sel.is_empty() {
             let pg = &self.session.prj.pages[pi];
-            ui.label(RichText::new(tr_fmt!("Page {} – {}", structure::page_full_name(pg), pg.kind.label())).strong());
-            ui.label(tr("Description"));
+            let page_name = structure::page_full_name(pg);
+            let page_kind = pg.kind.label();
             let mut description = pg.description.clone();
-            ui.text_edit_singleline(&mut description);
+            let mut open_page_props = false;
+            ui_kit::identity_header(ui, Icon::SchematicPage, &page_name, &page_kind, None, |_| {});
+            ui.add_space(6.0);
+            ui_kit::card(ui, |ui| {
+                ui.label(tr("Description"));
+                ui.add(egui::TextEdit::singleline(&mut description).desired_width(ui.available_width()));
+                if ui.link(tr("Structure (function / location)…")).on_hover_text(tr("Page properties")).clicked() {
+                    open_page_props = true;
+                }
+            });
             if description != pg.description {
                 out.opens.push(Open::PageDescription { page: PageRef { index: pi, id: pg.id }, text: description });
             }
-            if ui.link(tr("Structure (function / location)…")).on_hover_text(tr("Page properties")).clicked() {
+            if open_page_props {
                 self.page_props = Some(pi);
             }
             ui.add_space(6.0);
             if matches!(self.editor.tool, Tool::Junction(_)) {
-                ui.separator();
-                self.junction_tool_properties(ui);
-                ui.separator();
+                ui_kit::card(ui, |ui| self.junction_tool_properties(ui));
+                ui.add_space(6.0);
             }
             ui.weak(self.editor.hint());
             return;
         }
         if sel.len() > 1 {
-            ui.label(tr_fmt!("{} objects selected", sel.len()));
-            ui.horizontal(|ui| {
-                for c in [Cmd::Rotate, Cmd::Mirror, Cmd::Delete, Cmd::Align, Cmd::Distribute] {
-                    if crate::commands::def(c).kind == crate::commands::Kind::Menu {
-                        let r = icons::button(ui, crate::commands::def(c).icon, tr(crate::commands::def(c).title));
-                        egui::Popup::menu(&r).show(|ui| self.cmd_menu(ui, c));
-                    } else {
-                        self.icon_cmd(ui, c);
+            ui_kit::card(ui, |ui| {
+                ui_kit::card_header(ui, &tr_fmt!("{} objects selected", sel.len()));
+                ui.horizontal_wrapped(|ui| {
+                    for c in [Cmd::Rotate, Cmd::Mirror, Cmd::Delete, Cmd::Align, Cmd::Distribute] {
+                        if crate::commands::def(c).kind == crate::commands::Kind::Menu {
+                            let r = icons::button(ui, crate::commands::def(c).icon, tr(crate::commands::def(c).title));
+                            egui::Popup::menu(&r).show(|ui| self.cmd_menu(ui, c));
+                        } else {
+                            self.icon_cmd(ui, c);
+                        }
                     }
-                }
+                });
             });
             self.common_symbol_fields(ui, pi, out);
             let page_id = PageRef::of(&self.session.prj, pi);
             let wires: Vec<u64> = self.session.prj.pages[pi].wires.iter().filter(|w| self.editor.selection.contains(&w.id)).map(|w| w.id).collect();
             if !wires.is_empty() {
-                ui.separator();
-                ui.label(super::counted(wires.len(), tr("1 wire"), tr_fmt!("{} wires", wires.len())));
+                ui.add_space(6.0);
+                ui_kit::card(ui, |ui| {
+                ui_kit::card_header(ui, &super::counted(wires.len(), tr("1 wire"), tr_fmt!("{} wires", wires.len())));
                 let first = self.session.prj.pages[pi].wires.iter().find(|w| w.id == wires[0]).cloned().unwrap_or_default();
                 let (mut color, mut cs) = (first.color.clone(), first.cross_section.clone());
                 let mut wire_type = first.wire_type.clone();
                 let mut class = first.class.clone();
                 let auto = potentials::props_of_wire(&self.session.prj, &self.session.analysis.netlist, &self.session.analysis.open, first.id);
-                egui::Grid::new("wprops").num_columns(2).show(ui, |ui| {
+                egui::Grid::new("wprops").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
                     potentials_ui::wire_fields(ui, potentials::Palette::of(&self.session.prj), &mut color, &mut cs, &auto);
                     ui.label(tr("Wire type"));
                     ui.text_edit_singleline(&mut wire_type);
@@ -219,7 +226,7 @@ impl App {
                 }
                 let cables: Vec<String> = self.session.prj.cables.iter().map(|c| c.tag.clone()).collect();
                 let mut assign = None;
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     ui.menu_button(tr("Assign to cable"), |ui| {
                         for c in &cables {
                             if ui.button(c).clicked() {
@@ -238,7 +245,7 @@ impl App {
                 });
                 let harnesses: Vec<String> = self.session.prj.harnesses.iter().map(|h| h.tag.clone()).collect();
                 let mut to_harness = None;
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     ui.menu_button(tr("Assign to harness"), |ui| {
                         for h in &harnesses {
                             if ui.button(h).clicked() {
@@ -270,6 +277,7 @@ impl App {
                 if let Some(c) = assign {
                     out.steps.push(Step::AssignCores { page: page_id, wires: wires.clone(), cable: c });
                 }
+                });
             }
             return;
         }
@@ -282,15 +290,17 @@ impl App {
         } else if let Some(wi) = page.wires.iter().position(|w| w.id == id) {
             let net = self.session.analysis.netlist.net_of_wire(id);
             if let Some(net) = net {
-                ui.label(RichText::new(tr_fmt!("Potential: {}", net.name)).strong());
-                ui.label(tr("Connected to:"));
-                let mut v: Vec<String> = net.pins.iter().map(|p| pin_designation(&self.session.prj, *p)).collect();
-                v.sort_by(|a, b| natural_cmp(a, b));
-                v.dedup();
-                ui.label(RichText::new(v.join(", ")).monospace());
-                ui.weak(tr("All wires of this potential are highlighted."));
+                ui_kit::card(ui, |ui| {
+                    ui_kit::card_header(ui, &tr_fmt!("Potential: {}", net.name));
+                    ui.label(tr("Connected to:"));
+                    let mut v: Vec<String> = net.pins.iter().map(|p| pin_designation(&self.session.prj, *p)).collect();
+                    v.sort_by(|a, b| natural_cmp(a, b));
+                    v.dedup();
+                    ui.label(RichText::new(v.join(", ")).monospace());
+                    ui.weak(tr("All wires of this potential are highlighted."));
+                });
+                ui.add_space(6.0);
             }
-            ui.separator();
             let open_net = self.session.analysis.open.wire_net.get(&id).map(|&n| self.session.analysis.open.nets[n].clone());
             let numbered = wirenum::unit_of_wire(&self.session.prj, &self.session.analysis.open, id);
             let number_now = numbered.as_ref().map(|n| wirenum::number_of(&self.session.prj, n)).unwrap_or_default();
@@ -300,9 +310,9 @@ impl App {
             // Cores of the wire's cable already used by other connections
             let own: Vec<u64> = open_net.as_ref().map(|n| n.wires.iter().map(|w| w.1).collect()).unwrap_or_default();
             let cable_now = self.session.prj.pages[pi].wires[wi].cable.clone();
-            if let Some(cable) = self.session.prj.cable(&cable_now).map(|c| c.id) {
-                if ui.add_enabled(self.can_rename_cable(), egui::Button::new(tr("Rename cable…"))).clicked() { self.open_cable_rename(cable); }
-            }
+            let cable_id = self.session.prj.cable(&cable_now).map(|c| c.id);
+            let can_rename_cable = self.can_rename_cable();
+            let mut rename_cable = None;
             let used: Vec<String> = self
                 .session.prj
                 .pages
@@ -327,7 +337,13 @@ impl App {
             let mut w = self.session.prj.pages[pi].wires[wi].clone();
             let w_before = WireFields::of(&w);
             let w = &mut w;
-            egui::Grid::new("wprops1").num_columns(2).show(ui, |ui| {
+            ui_kit::card(ui, |ui| {
+            if let Some(cable) = cable_id {
+                if ui.add_enabled(can_rename_cable, egui::Button::new(tr("Rename cable…"))).clicked() {
+                    rename_cable = Some(cable);
+                }
+            }
+            egui::Grid::new("wprops1").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
                 ui.label(tr("Wire number"));
                 ui.horizontal(|ui| {
                     ui.add(egui::TextEdit::singleline(&mut number).hint_text(tr("not numbered")).desired_width(90.0))
@@ -389,7 +405,7 @@ impl App {
                 ui.end_row();
             });
             if !w.cable.is_empty() {
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     if w.core_offset.is_some() || w.cable_offset.is_some() {
                         ui.weak(tr("Core labels placed by hand"));
                         if ui.small_button(tr("Reset")).clicked() {
@@ -401,6 +417,10 @@ impl App {
                 });
             }
             wire_labels_ui(ui, &mut w.labels);
+            });
+            if let Some(cable) = rename_cable {
+                self.open_cable_rename(cable);
+            }
             let w_after = WireFields::of(w);
             if !w_after.same(&w_before) {
                 out.opens.push(Open::Wire { page: page_id, wire: id, before: Box::new(w_before), after: Box::new(w_after) });
@@ -412,9 +432,10 @@ impl App {
                 }
             }
             if !conns.is_empty() {
-                ui.separator();
+                ui.add_space(6.0);
+                ui_kit::card(ui, |ui| {
                 ui.label(RichText::new(tr("Connections / harness")).strong()).on_hover_text(tr("Each point-to-point connection can belong to a harness"));
-                egui::Grid::new("wharness").num_columns(2).show(ui, |ui| {
+                egui::Grid::new("wharness").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
                     for (i, (a, b, h)) in conns.iter().enumerate() {
                         ui.label(RichText::new(format!("{a} – {b}")).monospace());
                         let shown = if h.is_empty() { "(none)".to_string() } else { here.relative(h) };
@@ -430,6 +451,7 @@ impl App {
                         });
                         ui.end_row();
                     }
+                });
                 });
             }
             if let Some((a, b, tag)) = harness_change {
@@ -455,8 +477,8 @@ impl App {
         let mut device = None;
         let tags: Vec<String> = if role.is_device() { Vec::new() } else { self.session.prj.all_tags().into_iter().filter(|t| *t != s.tag).collect() };
         let here = openecraft_core::structure::scope(&self.session.prj.pages[pi], s.pos);
-        ui.separator();
-        egui::Grid::new("devbox").num_columns(2).spacing([8.0, 4.0]).show(ui, |ui| {
+        ui_kit::hairline(ui);
+        egui::Grid::new("devbox").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
             ui.label(tr("Width"));
             ui.add(egui::DragValue::new(&mut w).speed(1.0).range(4.0..=2000.0).clamp_existing_to_range(false).suffix(" mm"));
             ui.end_row();
@@ -548,8 +570,8 @@ impl App {
         }).unwrap_or((openecraft_core::geom::P::default(), Anchor::Left));
         let mut chosen = None;
         let mut label = s.pin_label;
-        ui.separator();
-        egui::Grid::new("devpoint").num_columns(2).spacing([8.0, 4.0]).show(ui, |ui| {
+        ui_kit::hairline(ui);
+        egui::Grid::new("devpoint").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
             ui.label(tr("Device box")).on_hover_text(tr("The device box whose device this point is a connection of; placed on a box, the point takes its device"));
             let shown = current.and_then(|id| boxes.iter().find(|b| b.0 == id)).map(|b| name(&b.1, &b.2)).unwrap_or_else(|| tr("(none)").to_string());
             egui::ComboBox::from_id_salt(("devpoint_box", s.id)).selected_text(shown).show_ui(ui, |ui| {
@@ -588,7 +610,25 @@ impl App {
             ui.label(tr_fmt!("Unknown symbol {}", s.sym));
             return;
         };
-        ui.label(RichText::new(tr(def.name)).strong());
+        let page = &self.session.prj.pages[pi];
+        let here = openecraft_core::structure::scope(page, s.pos);
+        let sym_icon = if device_boxes::is_box(&s) {
+            Icon::DeviceBox
+        } else {
+            match def.func {
+                Func::Terminal => Icon::Terminal,
+                Func::Plug(_) => Icon::Plug,
+                Func::Plc => Icon::Plc,
+                Func::Potential => Icon::Potential,
+                Func::Interruption => Icon::Interruption,
+                Func::Connection => Icon::DeviceConnection,
+                _ => Icon::Symbol,
+            }
+        };
+        let pos_text = tr_fmt!("{} / {} mm  (column {})", format!("{:.0}", s.pos.x), format!("{:.0}", s.pos.y), openecraft_core::frame::column_of(&self.session.prj, pi, s.pos));
+        let tag_chip = (!s.tag.is_empty()).then(|| here.relative(&s.tag));
+        ui_kit::identity_header(ui, sym_icon, tr(def.name), &pos_text, tag_chip.as_deref(), |_| {});
+        ui.add_space(6.0);
         let device = def.func.has_tag() && !s.tag.is_empty();
         let intr = def.func == Func::Interruption;
         let tab = self.props_tab_bar(ui, device, !def.pins.is_empty(), def.show_tag || intr);
@@ -611,7 +651,6 @@ impl App {
         }
         // The structure in effect where the symbol is: the page's or a structure box's.
         let page = &self.session.prj.pages[pi];
-        let here = openecraft_core::structure::scope(page, s.pos);
         let sources: Vec<(String, String)> = openecraft_core::structure::sources(page, s.pos, &s.tag)
             .into_iter()
             .map(|(a, v, src)| {
@@ -631,172 +670,194 @@ impl App {
             })
             .collect();
         let mut tag_note: Option<(String, bool)> = None;
-        if tab == PropTab::Device {
-        egui::Grid::new("sprops").num_columns(2).spacing([8.0, 4.0]).show(ui, |ui| {
-            if def.func.has_tag() {
-                let (label, tip) = match def.func {
-                    Func::Terminal => (tr("Terminal strip"), ""),
-                    Func::Plc => (tr("PLC card"), ""),
-                    Func::Plug(_) => (tr("Plug"), ""),
-                    _ => (tr("Belongs to device"), tr("The device this function belongs to. Another tag moves the function to that device (Enter applies, Esc restores); Rename device below renames the whole device.")),
-                };
-                let r = ui.label(label);
-                if !tip.is_empty() {
-                    r.on_hover_text(tip);
-                }
-                ui.horizontal(|ui| {
-                    // Shown relative to the page structure, stored complete; typed into a
-                    // copy and applied when the field loses the focus (one undo step).
-                    let key = ui.scope_id().with(("device_tag", s.id));
-                    let now = here.relative(&edited.tag);
-                    let mut typed: String = ui.data_mut(|d| d.get_temp(key)).unwrap_or_else(|| now.clone());
-                    let r = ui
-                        .add(egui::TextEdit::singleline(&mut typed).id(key.with("edit")).desired_width(90.0).font(egui::TextStyle::Monospace))
-                        .on_hover_text(tr_fmt!("Complete tag: {}\nAspects missing here are taken from the page (=function +location) or the structure box the symbol lies in.", edited.tag));
-                    if r.lost_focus() {
-                        let esc = ui.input(|i| i.key_pressed(egui::Key::Escape));
-                        if let TagEdit::Move(tag) = tag_edit(&typed, &edited.tag, &here, esc) {
-                            edited.set_tag(tag);
-                        }
-                    }
-                    tag_note = if r.has_focus() { tag_note_of(&typed, &edited.tag, &here, idx) } else { None };
-                    if r.has_focus() {
-                        ui.data_mut(|d| d.insert_temp(key, typed));
-                    } else {
-                        ui.data_mut(|d| d.remove::<String>(key));
-                    }
-                    // Assign to an existing device (e.g. contact → coil)
-                    egui::ComboBox::from_id_salt("assign").selected_text("…").width(30.0).show_ui(ui, |ui| {
-                        for tag in idx.sorted_tags() {
-                            let dev = &idx.devices[tag];
-                            let fits = match def.func {
-                                Func::Aux(_) => !dev.mains.is_empty(),
-                                Func::Terminal | Func::Plc | Func::Plug(_) => !dev.others.is_empty(),
-                                _ => true,
-                            };
-                            if fits && ui.selectable_label(*tag == edited.tag, tag.as_str()).clicked() {
-                                edited.set_tag(tag.clone());
-                            }
-                        }
-                    })
-                    .response
-                    .on_hover_text(tr("Assign to existing device"));
-                });
-                ui.end_row();
-                if let Some((text, error)) = tag_note.take() {
-                    ui.label("");
-                    if error {
-                        ui.colored_label(crate::style::error(), text);
-                    } else {
-                        ui.weak(text);
-                    }
-                    ui.end_row();
-                }
-                if !sources.is_empty() {
-                    ui.label(tr("Structure")).on_hover_text(tr("Where the structure of the device comes from: aspects equal to the structure around the symbol are inherited and follow when it moves into or out of a structure box; other aspects are the device's own and stay."));
-                    ui.vertical(|ui| {
-                        for (value, from) in &sources {
-                            ui.horizontal(|ui| {
-                                ui.label(RichText::new(value).monospace());
-                                ui.weak(from);
-                            });
-                        }
-                    });
-                    ui.end_row();
-                }
-            }
-            let label_name = match def.func {
-                Func::Terminal => Some(tr("Terminal number")),
-                Func::Plug(_) => Some(tr("Pin")),
-                Func::Plc => Some(tr("Address")),
-                Func::Potential => Some(tr("Potential name")),
-                Func::Interruption => Some(tr("Name")),
-                _ => None,
-            };
-            if let Some(name) = label_name {
-                ui.label(name);
-                if def.func == Func::Terminal {
-                    // The key of the terminal (`3`, `3@2`); one with `@` waits for Enter.
-                    typed = super::engineering::number_field(ui, egui::Id::unique("terminal_number"), s.id, &s.terminal_key(), 120.0);
-                } else {
-                    ui.add(egui::TextEdit::singleline(&mut edited.label).desired_width(120.0));
-                }
-                ui.end_row();
-            }
-            if let Some(now) = level_now {
-                ui.label(tr("Terminal level"));
-                level_set = super::engineering::level_field(ui, ui.make_persistent_id(("terminal_level", s.id)), now).1;
-                ui.end_row();
-            }
-            if def.func.has_tag() {
-                ui.label(tr("Function text"));
-                ui.add(egui::TextEdit::multiline(&mut edited.function_text).desired_rows(2).desired_width(160.0));
-                ui.end_row();
-            }
-            if def.show_pin_labels {
-                ui.label(tr("Connection points"));
-                // Fixed rows of four: a wrapping row in a grid cell would overlap the
-                // row below it. The fields grow with their designations, the same width
-                // down a column.
-                let font = egui::TextStyle::Body.resolve(ui.style());
-                let texts: Vec<f32> = edited
-                    .pins
-                    .iter()
-                    .map(|pin| ui.painter().layout_no_wrap(pin.clone(), font.clone(), ui.visuals().text_color()).size().x)
-                    .collect();
-                // Four fields side by side in the width there is.
-                let cap = (ui.available_width() - 3.0 * ui.spacing().item_spacing.x) / 4.0;
-                let widths = pin_column_widths(&texts, ui.spacing().button_padding.x, cap);
-                ui.vertical(|ui| {
-                    for row in edited.pins.chunks_mut(4) {
-                        ui.horizontal(|ui| {
-                            for (pin, width) in row.iter_mut().zip(&widths) {
-                                ui.add(egui::TextEdit::singleline(pin).desired_width(*width));
-                            }
-                        });
-                    }
-                });
-                ui.end_row();
-            }
-            if def.func.has_tag() && !edited.pins.is_empty() {
-                ui.label(tr("Source or target")).on_hover_text(tr("A connection point set as source or target is that end of each of its connections, whatever the project option says"));
-                pin_ends_field(ui, s.id, &edited.pins, &mut edited.pin_ends);
-                ui.end_row();
-            }
-            ui.label(tr("Orientation"));
-            ui.horizontal(|ui| {
-                if icons::button(ui, Icon::Undo, tr("Rotate left")).clicked() {
-                    edited.rot = (edited.rot + 3) % 4;
-                }
-                ui.label(format!("{}°", edited.rot as u32 * 90));
-                if icons::button(ui, Icon::Rotate, tr("Rotate right")).clicked() {
-                    edited.rot = (edited.rot + 1) % 4;
-                }
-                ui.checkbox(&mut edited.mirror, tr("Mirror"));
-            });
-            ui.end_row();
-            let (base, mut factor) = openecraft_core::symlib::scale_of(&s.sym);
-            if base.starts_with(openecraft_core::symlib::PREFIX) {
-                ui.label(tr("Scale"));
-                let (lo, hi) = openecraft_core::symlib::SCALE_RANGE;
-                let r = ui.add(egui::DragValue::new(&mut factor).range(lo..=hi).clamp_existing_to_range(false).speed(0.01).max_decimals(3).prefix("× "));
-                if r.on_hover_text(tr("Draws the symbol larger or smaller; its texts keep their size and connected wires follow")).changed() {
-                    scale = Some(factor);
-                }
-                ui.end_row();
-            }
-            ui.label(tr("Position"));
-            ui.label(tr_fmt!("{} / {} mm  (column {})", format!("{:.0}", s.pos.x), format!("{:.0}", s.pos.y), openecraft_core::frame::column_of(&self.session.prj, pi, s.pos)));
-            ui.end_row();
-        });
-        if let Func::Aux(_) = def.func {
-            if def.auto_number && ui.button(tr("Renumber contact")).on_hover_text(tr("Next free contact numbers on this device")).clicked() {
-                out.steps.push(Step::RenumberContact { page: page_id, symbol: s.id });
-            }
-        }
-        }
         // A device box takes its connection points to another device.
         let box_points = if device_boxes::is_box(&s) { device_boxes::points_of(&self.session.prj, &self.session.prj.pages[pi], s.id) } else { Vec::new() };
+        if tab == PropTab::Device {
+            let can_assign = self.plugins.command("assign_function_definition").is_some();
+            ui_kit::card(ui, |ui| {
+                egui::Grid::new("sprops").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
+                    if def.func.has_tag() {
+                        let (label, tip) = match def.func {
+                            Func::Terminal => (tr("Terminal strip"), ""),
+                            Func::Plc => (tr("PLC card"), ""),
+                            Func::Plug(_) => (tr("Plug"), ""),
+                            _ => (tr("Belongs to device"), tr("The device this function belongs to. Another tag moves the function to that device (Enter applies, Esc restores); Rename device below renames the whole device.")),
+                        };
+                        let r = ui.label(label);
+                        if !tip.is_empty() {
+                            r.on_hover_text(tip);
+                        }
+                        ui.horizontal(|ui| {
+                            // Shown relative to the page structure, stored complete; typed into a
+                            // copy and applied when the field loses the focus (one undo step).
+                            let key = ui.scope_id().with(("device_tag", s.id));
+                            let now = here.relative(&edited.tag);
+                            let mut typed: String = ui.data_mut(|d| d.get_temp(key)).unwrap_or_else(|| now.clone());
+                            let r = ui
+                                .add(egui::TextEdit::singleline(&mut typed).id(key.with("edit")).desired_width(90.0).font(egui::TextStyle::Monospace))
+                                .on_hover_text(tr_fmt!("Complete tag: {}\nAspects missing here are taken from the page (=function +location) or the structure box the symbol lies in.", edited.tag));
+                            if r.lost_focus() {
+                                let esc = ui.input(|i| i.key_pressed(egui::Key::Escape));
+                                if let TagEdit::Move(tag) = tag_edit(&typed, &edited.tag, &here, esc) {
+                                    edited.set_tag(tag);
+                                }
+                            }
+                            tag_note = if r.has_focus() { tag_note_of(&typed, &edited.tag, &here, idx) } else { None };
+                            if r.has_focus() {
+                                ui.data_mut(|d| d.insert_temp(key, typed));
+                            } else {
+                                ui.data_mut(|d| d.remove::<String>(key));
+                            }
+                            // Assign to an existing device (e.g. contact → coil)
+                            egui::ComboBox::from_id_salt("assign").selected_text("…").width(30.0).show_ui(ui, |ui| {
+                                for tag in idx.sorted_tags() {
+                                    let dev = &idx.devices[tag];
+                                    let fits = match def.func {
+                                        Func::Aux(_) => !dev.mains.is_empty(),
+                                        Func::Terminal | Func::Plc | Func::Plug(_) => !dev.others.is_empty(),
+                                        _ => true,
+                                    };
+                                    if fits && ui.selectable_label(*tag == edited.tag, tag.as_str()).clicked() {
+                                        edited.set_tag(tag.clone());
+                                    }
+                                }
+                            })
+                            .response
+                            .on_hover_text(tr("Assign to existing device"));
+                        });
+                        ui.end_row();
+                        if let Some((text, error)) = tag_note.take() {
+                            ui.label("");
+                            if error {
+                                ui.colored_label(crate::style::error(), text);
+                            } else {
+                                ui.weak(text);
+                            }
+                            ui.end_row();
+                        }
+                        if !sources.is_empty() {
+                            ui.label(tr("Structure")).on_hover_text(tr("Where the structure of the device comes from: aspects equal to the structure around the symbol are inherited and follow when it moves into or out of a structure box; other aspects are the device's own and stay."));
+                            ui.vertical(|ui| {
+                                for (value, from) in &sources {
+                                    ui.horizontal_wrapped(|ui| {
+                                        ui.label(RichText::new(value).monospace());
+                                        ui.weak(from);
+                                    });
+                                }
+                            });
+                            ui.end_row();
+                        }
+                    }
+                    let label_name = match def.func {
+                        Func::Terminal => Some(tr("Terminal number")),
+                        Func::Plug(_) => Some(tr("Pin")),
+                        Func::Plc => Some(tr("Address")),
+                        Func::Potential => Some(tr("Potential name")),
+                        Func::Interruption => Some(tr("Name")),
+                        _ => None,
+                    };
+                    if let Some(name) = label_name {
+                        ui.label(name);
+                        if def.func == Func::Terminal {
+                            // The key of the terminal (`3`, `3@2`); one with `@` waits for Enter.
+                            typed = super::engineering::number_field(ui, egui::Id::unique("terminal_number"), s.id, &s.terminal_key(), 120.0);
+                        } else {
+                            ui.add(egui::TextEdit::singleline(&mut edited.label).desired_width(120.0));
+                        }
+                        ui.end_row();
+                    }
+                    if let Some(now) = level_now {
+                        ui.label(tr("Terminal level"));
+                        level_set = super::engineering::level_field(ui, ui.make_persistent_id(("terminal_level", s.id)), now).1;
+                        ui.end_row();
+                    }
+                    if def.func.has_tag() {
+                        ui.label(tr("Function text"));
+                        ui.add(egui::TextEdit::multiline(&mut edited.function_text).desired_rows(2).desired_width(ui.available_width().max(140.0)));
+                        ui.end_row();
+                    }
+                    ui.label(tr("Function definition"));
+                    let picked = ui.add_enabled_ui(can_assign, |ui| properties_ui::function_def_combo(ui, &self.session.prj, s.id));
+                    if !can_assign {
+                        picked.response.on_disabled_hover_text(tr("The plugin Properties is switched off"));
+                    }
+                    if let Some(key) = picked.inner {
+                        out.steps.push(Step::FunctionDefinition { symbol: s.id, key });
+                    }
+                    ui.end_row();
+                    if def.show_pin_labels {
+                        ui.label(tr("Connection points"));
+                        // Fixed rows of four: a wrapping row in a grid cell would overlap the
+                        // row below it. The fields grow with their designations, the same width
+                        // down a column.
+                        let font = egui::TextStyle::Body.resolve(ui.style());
+                        let texts: Vec<f32> = edited
+                            .pins
+                            .iter()
+                            .map(|pin| ui.painter().layout_no_wrap(pin.clone(), font.clone(), ui.visuals().text_color()).size().x)
+                            .collect();
+                        // Four fields side by side in the width there is.
+                        let cap = (ui.available_width() - 3.0 * ui.spacing().item_spacing.x) / 4.0;
+                        let widths = pin_column_widths(&texts, ui.spacing().button_padding.x, cap);
+                        ui.vertical(|ui| {
+                            for row in edited.pins.chunks_mut(4) {
+                                ui.horizontal(|ui| {
+                                    for (pin, width) in row.iter_mut().zip(&widths) {
+                                        ui.add(egui::TextEdit::singleline(pin).desired_width(*width));
+                                    }
+                                });
+                            }
+                        });
+                        ui.end_row();
+                    }
+                    if def.func.has_tag() && !edited.pins.is_empty() {
+                        ui.label(tr("Source or target")).on_hover_text(tr("A connection point set as source or target is that end of each of its connections, whatever the project option says"));
+                        ui.vertical(|ui| {
+                            let custom = edited.pin_ends.len();
+                            let badge = if custom == 0 { String::new() } else { format!("{custom}/{}", edited.pins.len()) };
+                            let summary = if custom == 0 { tr("As set for the project") } else { tr("Source or target") };
+                            if ui_kit::collapse_toggle(ui, ui.make_persistent_id(("pin_ends_open", s.id)), summary, &badge, custom > 0) {
+                                ui.add_space(4.0);
+                                pin_ends_field(ui, s.id, &edited.pins, &mut edited.pin_ends);
+                            }
+                        });
+                        ui.end_row();
+                    }
+                    let (base, mut factor) = openecraft_core::symlib::scale_of(&s.sym);
+                    if base.starts_with(openecraft_core::symlib::PREFIX) {
+                        ui.label(tr("Scale"));
+                        let (lo, hi) = openecraft_core::symlib::SCALE_RANGE;
+                        let r = ui.add(egui::DragValue::new(&mut factor).range(lo..=hi).clamp_existing_to_range(false).speed(0.01).max_decimals(3).prefix("× "));
+                        if r.on_hover_text(tr("Draws the symbol larger or smaller; its texts keep their size and connected wires follow")).changed() {
+                            scale = Some(factor);
+                        }
+                        ui.end_row();
+                    }
+                });
+                ui_kit::hairline(ui);
+                ui.horizontal_wrapped(|ui| {
+                    ui.label(tr("Orientation"));
+                    if icons::button(ui, Icon::Undo, tr("Rotate left")).clicked() {
+                        edited.rot = (edited.rot + 3) % 4;
+                    }
+                    ui.label(format!("{}°", edited.rot as u32 * 90));
+                    if icons::button(ui, Icon::Rotate, tr("Rotate right")).clicked() {
+                        edited.rot = (edited.rot + 1) % 4;
+                    }
+                    ui.checkbox(&mut edited.mirror, tr("Mirror"));
+                    if let Func::Aux(_) = def.func {
+                        if def.auto_number && ui.button(tr("Renumber contact")).on_hover_text(tr("Next free contact numbers on this device")).clicked() {
+                            out.steps.push(Step::RenumberContact { page: page_id, symbol: s.id });
+                        }
+                    }
+                });
+                if device_boxes::is_box(&edited) {
+                    self.device_box_fields(ui, pi, &edited, box_points.len(), out);
+                } else if def.func == Func::Connection {
+                    self.device_point_fields(ui, pi, &mut edited, out);
+                }
+            });
+        }
         // A terminal with a level of its own moves to another strip only where its level is
         // free there.
         if def.func == Func::Terminal && edited.tag != s.tag {
@@ -815,24 +876,6 @@ impl App {
         }
         if let Some(factor) = scale {
             out.opens.push(Open::Scale { page: page_id, symbol: s.id, factor });
-        }
-        if tab == PropTab::Device {
-            if device_boxes::is_box(&edited) {
-                self.device_box_fields(ui, pi, &edited, box_points.len(), out);
-            } else if def.func == Func::Connection {
-                self.device_point_fields(ui, pi, &mut edited, out);
-            }
-            let can_assign = self.plugins.command("assign_function_definition").is_some();
-            ui.horizontal(|ui| {
-                ui.label(tr("Function definition"));
-                let picked = ui.add_enabled_ui(can_assign, |ui| properties_ui::function_def_combo(ui, &self.session.prj, s.id));
-                if !can_assign {
-                    picked.response.on_disabled_hover_text(tr("The plugin Properties is switched off"));
-                }
-                if let Some(key) = picked.inner {
-                    out.steps.push(Step::FunctionDefinition { symbol: s.id, key });
-                }
-            });
         }
         // Turned and mirrored with its wires; the tag moves the function to another device.
         if edited.tag != s.tag {
@@ -854,168 +897,189 @@ impl App {
             let mut data = self.session.prj.devices.get(&edited.tag).cloned().unwrap_or_default();
             let before = data.clone();
             if tab == PropTab::Device {
-                ui.separator();
-                ui.label(RichText::new(tr_fmt!("Device {}", edited.tag)).strong());
-                ui.horizontal(|ui| {
-                    ui.label(tr("Description"));
-                    ui.text_edit_singleline(&mut data.description);
-                });
-            }
-            // Part assignment (several parts per device, e.g. contactor + auxiliary block)
-            if tab == PropTab::Parts {
-            ui.label(RichText::new(tr_fmt!("Parts of {}", edited.tag)).strong());
-            let mut remove = None;
-            let mut show_part = None;
-            egui::Grid::new("devparts").num_columns(2).striped(true).show(ui, |ui| {
-                for (i, r) in data.parts.iter_mut().enumerate() {
-                    let known = self.session.prj.parts.iter().find(|p| p.number == r.number);
-                    // Accessories show the part they are attached to.
-                    let on = known.filter(|p| p.accessory).map(|_| parts::attached_to(&self.session.prj, Some(&self.parts_db), &edited.tag, &r.number).map(|m| m.number.clone()));
-                    let link = match &on {
-                        Some(Some(main)) => ui.link(RichText::new(format!("{}  ({})", r.number, main)).monospace()),
-                        Some(None) => ui.link(RichText::new(&r.number).monospace().color(crate::style::warning())),
-                        None => ui.link(RichText::new(&r.number).monospace()),
-                    };
-                    let link = match (known, &on) {
-                        (Some(p), Some(None)) => link.on_hover_text(format!("{}\n{}", p.description, tr("The accessory fits none of the device's parts"))),
-                        (Some(p), Some(Some(main))) => link.on_hover_text(format!("{}\n{}", p.description, tr_fmt!("Fits {}", main))),
-                        (Some(p), None) => link.on_hover_text(format!("{}\n{}", p.description, p.template_summary())),
-                        (None, _) => link.on_hover_text(tr("Not in the project parts – synchronize in parts management")),
-                    };
-                    if link.clicked() {
-                        show_part = Some(r.number.clone());
-                    }
-                    ui.horizontal(|ui| {
-                        ui.add(egui::DragValue::new(&mut r.count).range(if r.total {0..=999} else {1..=999}).clamp_existing_to_range(false).prefix("× "));
-                        ui.checkbox(&mut r.total,tr("Total quantity")).on_hover_text(tr("Count once for the whole device or terminal strip"));
-                        if !r.total {r.count=r.count.max(1);}
-                        if icons::button(ui, Icon::Delete, tr("Remove part")).clicked() {
-                            remove = Some(i);
-                        }
-                    });
-                    ui.end_row();
-                }
-            });
-            if let Some(i) = remove {
-                out.steps.push(Step::RemovePart { tag: edited.tag.clone(), index: i, number: data.parts[i].number.clone() });
-            }
-            let mut add_accessory: Option<String> = None;
-            if let Some(n) = show_part {
-                self.parts_ui.show_part(&n, true);
-            }
-            ui.horizontal(|ui| {
-                if icons::text_button(ui, Icon::Plus, tr("Add part…")).on_hover_text(tr("Part selection from the parts database")).clicked() {
-                    self.parts_ui.select_for(&edited.tag);
-                }
-                let choices = parts::accessory_choices(&self.session.prj, Some(&self.parts_db), &edited.tag);
-                if !choices.is_empty() {
-                    egui::ComboBox::from_id_salt("devacc").selected_text(tr("➕ Add accessory")).width(200.0).show_ui(ui, |ui| {
-                        for (acc, main) in &choices {
-                            let text = format!("{}  ({})", acc.number, acc.description);
-                            if ui.selectable_label(false, text).on_hover_text(tr_fmt!("Fits {}", main)).clicked() {
-                                add_accessory = Some(acc.number.clone());
+                ui.add_space(6.0);
+                let enc_name = openecraft_core::panel::locate(&self.session.prj, &edited.tag)
+                    .map(|(ei, _)| self.session.prj.layout.enclosures[ei].name.clone());
+                let mut focus_panel = false;
+                let object = properties::Object::Device(edited.tag.clone());
+                let own_xref = properties::stored(&self.session.prj, &object, openecraft_core::references::DEVICE_DISPLAY_PROPERTY).map(|v| v.into_owned()).unwrap_or_default();
+                let rename_id = ui.scope_id().with(("rename", &edited.tag));
+                let mut new_tag: String = ui.data_mut(|d| d.get_temp(rename_id)).unwrap_or_else(|| edited.tag.clone());
+                let problem = ops::symbol_rename_problem(&self.session.prj, edited.id, new_tag.trim());
+                let can_rename = self.plugins.command("rename_symbol_device").is_some();
+                let cable_rename = edited.values.get("function.cable") == Some(&edited.tag) && self.session.prj.cable(&edited.tag).is_some();
+                ui_kit::card(ui, |ui| {
+                    ui_kit::card_header_with(ui, &tr_fmt!("Device {}", edited.tag), |ui| {
+                        if let Some(enc) = &enc_name {
+                            if icons::text_button(ui, Icon::Database, &tr_fmt!("Show in panel layout ({})", enc)).clicked() {
+                                focus_panel = true;
                             }
                         }
                     });
+                    egui::Grid::new("devprops").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
+                        ui.label(tr("Description"));
+                        ui.add(egui::TextEdit::singleline(&mut data.description).desired_width(ui.available_width().max(140.0)));
+                        ui.end_row();
+                        ui.label(tr("Distribution board overview"));
+                        if let Some(value) = super::report_page_ui::board_overview_field(ui, &self.session.prj, &edited.tag) {
+                            out.opens.push(Open::Property { object: properties::Object::Device(edited.tag.clone()), key: "device.board_overview".to_string(), value });
+                        }
+                        ui.end_row();
+                        ui.label(tr("Cross references"));
+                        if let Some(value) = super::xref_ui::display_field(ui, "devxref", &own_xref, tr("Not set")) {
+                            out.opens.push(Open::Property { object: object.clone(), key: openecraft_core::references::DEVICE_DISPLAY_PROPERTY.to_string(), value });
+                        }
+                        ui.end_row();
+                        let title = if cable_rename { tr("Rename cable") } else { tr("Rename device") };
+                        let hint = if cable_rename { tr("Changes the cable tag and its references") } else { tr("Changes the tag of all functions of this device") };
+                        ui.label("");
+                        ui.horizontal(|ui| {
+                            ui.add(egui::TextEdit::singleline(&mut new_tag).desired_width(90.0).font(egui::TextStyle::Monospace));
+                            let ok = problem.is_none() && new_tag.trim() != edited.tag;
+                            let button = ui.add_enabled(ok && can_rename, egui::Button::new(title)).on_hover_text(hint);
+                            let button = if can_rename { button } else { button.on_disabled_hover_text(tr("The plugin Devices is switched off")) };
+                            if button.clicked() {
+                                out.steps.push(Step::RenameDevice { symbol: edited.id, tag: new_tag.trim().to_string() });
+                            }
+                        });
+                        ui.end_row();
+                    });
+                    if let Some(p) = problem {
+                        ui.colored_label(crate::style::error(), p);
+                    }
+                });
+                ui.data_mut(|d| d.insert_temp(rename_id, new_tag));
+                if focus_panel {
+                    self.focus_device(&edited.tag, false);
                 }
-                if !data.parts.is_empty()
-                    && ui
-                        .button(tr("Apply designations"))
-                        .on_hover_text(tr("Takes the connection point designations of all functions of this device from the function templates of its parts"))
-                        .clicked()
-                {
-                    out.steps.push(Step::ApplyDesignations { tag: edited.tag.clone() });
-                }
-            });
-            if let Some(n) = add_accessory {
-                out.steps.push(Step::AddAccessory { tag: edited.tag.clone(), number: n });
             }
+            // Part assignment (several parts per device, e.g. contactor + auxiliary block)
+            if tab == PropTab::Parts {
+                let mut remove = None;
+                let mut show_part = None;
+                let mut add_accessory: Option<String> = None;
+                let mut select_part = false;
+                let usage = parts::usage(&self.session.prj, None, &edited.tag);
+                ui_kit::card(ui, |ui| {
+                    ui_kit::card_header(ui, &tr_fmt!("Parts of {}", edited.tag));
+                    egui::Grid::new("devparts").num_columns(2).striped(true).spacing([10.0, 4.0]).show(ui, |ui| {
+                        for (i, r) in data.parts.iter_mut().enumerate() {
+                            let known = self.session.prj.parts.iter().find(|p| p.number == r.number);
+                            // Accessories show the part they are attached to.
+                            let on = known.filter(|p| p.accessory).map(|_| parts::attached_to(&self.session.prj, Some(&self.parts_db), &edited.tag, &r.number).map(|m| m.number.clone()));
+                            let link = match &on {
+                                Some(Some(main)) => ui.link(RichText::new(format!("{}  ({})", r.number, main)).monospace()),
+                                Some(None) => ui.link(RichText::new(&r.number).monospace().color(crate::style::warning())),
+                                None => ui.link(RichText::new(&r.number).monospace()),
+                            };
+                            let link = match (known, &on) {
+                                (Some(p), Some(None)) => link.on_hover_text(format!("{}\n{}", p.description, tr("The accessory fits none of the device's parts"))),
+                                (Some(p), Some(Some(main))) => link.on_hover_text(format!("{}\n{}", p.description, tr_fmt!("Fits {}", main))),
+                                (Some(p), None) => link.on_hover_text(format!("{}\n{}", p.description, p.template_summary())),
+                                (None, _) => link.on_hover_text(tr("Not in the project parts – synchronize in parts management")),
+                            };
+                            if link.clicked() {
+                                show_part = Some(r.number.clone());
+                            }
+                            ui.horizontal(|ui| {
+                                ui.add(egui::DragValue::new(&mut r.count).range(if r.total { 0..=999 } else { 1..=999 }).clamp_existing_to_range(false).prefix("× "));
+                                ui.checkbox(&mut r.total, tr("Total quantity")).on_hover_text(tr("Count once for the whole device or terminal strip"));
+                                if !r.total { r.count = r.count.max(1); }
+                                if icons::button(ui, Icon::Delete, tr("Remove part")).clicked() {
+                                    remove = Some(i);
+                                }
+                            });
+                            ui.end_row();
+                        }
+                    });
+                    ui_kit::hairline(ui);
+                    ui.horizontal_wrapped(|ui| {
+                        if icons::text_button(ui, Icon::Plus, tr("Add part…")).on_hover_text(tr("Part selection from the parts database")).clicked() {
+                            select_part = true;
+                        }
+                        let choices = parts::accessory_choices(&self.session.prj, Some(&self.parts_db), &edited.tag);
+                        if !choices.is_empty() {
+                            egui::ComboBox::from_id_salt("devacc").selected_text(tr("➕ Add accessory")).width(200.0).show_ui(ui, |ui| {
+                                for (acc, main) in &choices {
+                                    let text = format!("{}  ({})", acc.number, acc.description);
+                                    if ui.selectable_label(false, text).on_hover_text(tr_fmt!("Fits {}", main)).clicked() {
+                                        add_accessory = Some(acc.number.clone());
+                                    }
+                                }
+                            });
+                        }
+                        if !data.parts.is_empty()
+                            && ui
+                                .button(tr("Apply designations"))
+                                .on_hover_text(tr("Takes the connection point designations of all functions of this device from the function templates of its parts"))
+                                .clicked()
+                        {
+                            out.steps.push(Step::ApplyDesignations { tag: edited.tag.clone() });
+                        }
+                    });
+                    if usage.values().any(|(_, a)| *a > 0) {
+                        ui_kit::hairline(ui);
+                        ui.horizontal_wrapped(|ui| {
+                            ui.spacing_mut().item_spacing.x = 10.0;
+                            for (kind, (placed, avail)) in &usage {
+                                let txt = format!("{} {placed}/{avail}", tr(kind.title()));
+                                let color = if placed > avail && !matches!(kind, parts::FnKind::Terminal | parts::FnKind::PlugPin) {
+                                    crate::style::error()
+                                } else if placed < avail {
+                                    ui.visuals().weak_text_color()
+                                } else {
+                                    ui.visuals().text_color()
+                                };
+                                ui.label(RichText::new(txt).small().color(color)).on_hover_text(tr("placed / provided by the parts"));
+                            }
+                        });
+                    }
+                });
+                if let Some(i) = remove {
+                    out.steps.push(Step::RemovePart { tag: edited.tag.clone(), index: i, number: data.parts[i].number.clone() });
+                }
+                if let Some(n) = show_part {
+                    self.parts_ui.show_part(&n, true);
+                }
+                if select_part {
+                    self.parts_ui.select_for(&edited.tag);
+                }
+                if let Some(n) = add_accessory {
+                    out.steps.push(Step::AddAccessory { tag: edited.tag.clone(), number: n });
+                }
             }
             if data != before {
                 out.opens.push(Open::DeviceData { tag: edited.tag.clone(), before: Box::new(before), after: Box::new(data) });
             }
             if tab == PropTab::Properties {
-                ui.label(RichText::new(tr("Device properties")).strong());
-                let object = properties::Object::Device(edited.tag.clone());
-                let edits = properties_ui::property_grid_edits(ui, &self.session.prj, &object, &mut self.properties_ui.device_grid, "devgrid");
-                out.opens.extend(grid_edits(&object, edits));
-            }
-            if tab == PropTab::Device {
-                if let Some(value) = super::report_page_ui::board_overview_row(ui, &self.session.prj, &edited.tag) {
-                    out.opens.push(Open::Property { object: properties::Object::Device(edited.tag.clone()), key: "device.board_overview".to_string(), value });
-                }
-                let object = properties::Object::Device(edited.tag.clone());
-                let own = properties::stored(&self.session.prj, &object, openecraft_core::references::DEVICE_DISPLAY_PROPERTY).map(|v| v.into_owned()).unwrap_or_default();
-                if let Some(value) = super::xref_ui::display_row(ui, "devxref", &own, tr("Not set")) {
-                    out.opens.push(Open::Property { object, key: openecraft_core::references::DEVICE_DISPLAY_PROPERTY.to_string(), value });
-                }
-                if let Some((ei, _)) = openecraft_core::panel::locate(&self.session.prj, &edited.tag) {
-                    let enc = self.session.prj.layout.enclosures[ei].name.clone();
-                    if icons::text_button(ui, Icon::Database, &tr_fmt!("Show in panel layout ({})", enc)).clicked() {
-                        self.focus_device(&edited.tag, false);
-                    }
-                }
-            }
-            // Functions placed vs. provided by the parts' function templates
-            let usage = parts::usage(&self.session.prj, None, &edited.tag);
-            if tab == PropTab::Parts && usage.values().any(|(_, a)| *a > 0) {
-                ui.horizontal_wrapped(|ui| {
-                    ui.spacing_mut().item_spacing.x = 10.0;
-                    for (kind, (placed, avail)) in &usage {
-                        let txt = format!("{} {placed}/{avail}", tr(kind.title()));
-                        let color = if placed > avail && !matches!(kind, parts::FnKind::Terminal | parts::FnKind::PlugPin) {
-                            crate::style::error()
-                        } else if placed < avail {
-                            ui.visuals().weak_text_color()
-                        } else {
-                            ui.visuals().text_color()
-                        };
-                        ui.label(RichText::new(txt).small().color(color)).on_hover_text(tr("placed / provided by the parts"));
-                    }
+                ui_kit::card(ui, |ui| {
+                    ui_kit::card_header(ui, tr("Device properties"));
+                    let object = properties::Object::Device(edited.tag.clone());
+                    let edits = properties_ui::property_grid_edits(ui, &self.session.prj, &object, &mut self.properties_ui.device_grid, "devgrid");
+                    out.opens.extend(grid_edits(&object, edits));
                 });
-            }
-            // Rename the complete device
-            if tab == PropTab::Device {
-            // The text typed belongs to this device; another device starts with its own tag.
-            let rename_id = ui.scope_id().with(("rename", &edited.tag));
-            let mut new_tag: String = ui.data_mut(|d| d.get_temp(rename_id)).unwrap_or_else(|| edited.tag.clone());
-            let problem = ops::symbol_rename_problem(&self.session.prj, edited.id, new_tag.trim());
-            let can_rename = self.plugins.command("rename_symbol_device").is_some();
-            let cable_rename=edited.values.get("function.cable")==Some(&edited.tag) && self.session.prj.cable(&edited.tag).is_some();
-            ui.horizontal(|ui| {
-                ui.add(egui::TextEdit::singleline(&mut new_tag).desired_width(90.0));
-                let ok = problem.is_none() && new_tag.trim() != edited.tag;
-                let title=if cable_rename {tr("Rename cable")} else {tr("Rename device")};
-                let hint=if cable_rename {tr("Changes the cable tag and its references")} else {tr("Changes the tag of all functions of this device")};
-                let button = ui.add_enabled(ok && can_rename, egui::Button::new(title)).on_hover_text(hint);
-                let button = if can_rename { button } else { button.on_disabled_hover_text(tr("The plugin Devices is switched off")) };
-                if button.clicked() {
-                    out.steps.push(Step::RenameDevice { symbol: edited.id, tag: new_tag.trim().to_string() });
-                }
-            });
-            if let Some(p) = problem {
-                ui.colored_label(crate::style::error(), p);
-            }
-            ui.data_mut(|d| d.insert_temp(rename_id, new_tag));
+                ui.add_space(6.0);
             }
 
             // Cross references
             if let (PropTab::Connections, Some(dev)) = (tab, idx.devices.get(&edited.tag)) {
-                ui.separator();
-                ui.label(RichText::new(tr("Cross references")).strong());
                 let mut jump = None;
-                for (kind, locs) in [(tr("Main"), &dev.mains), (tr("Aux"), &dev.auxs), ("", &dev.others)] {
-                    for loc in locs {
-                        let inst = self.session.prj.pages[loc.page].symbols.iter().find(|x| x.id == loc.sym_id);
-                        let Some(inst) = inst else { continue };
-                        let dname = self.session.prj.symbol(&inst.sym).map(|d| tr(d.name)).unwrap_or("?");
-                        let extra = if inst.label.is_empty() { inst.pins.join("-") } else { inst.label.clone() };
-                        let me = if loc.sym_id == s.id { " ◀" } else { "" };
-                        if ui.link(format!("{} {kind} {dname} {extra}{me}", loc.reference(&self.session.prj))).clicked() {
-                            jump = Some((loc.page, loc.sym_id));
+                ui_kit::card(ui, |ui| {
+                    ui_kit::card_header(ui, tr("Cross references"));
+                    for (kind, locs) in [(tr("Main"), &dev.mains), (tr("Aux"), &dev.auxs), ("", &dev.others)] {
+                        for loc in locs {
+                            let inst = self.session.prj.pages[loc.page].symbols.iter().find(|x| x.id == loc.sym_id);
+                            let Some(inst) = inst else { continue };
+                            let dname = self.session.prj.symbol(&inst.sym).map(|d| tr(d.name)).unwrap_or("?");
+                            let extra = if inst.label.is_empty() { inst.pins.join("-") } else { inst.label.clone() };
+                            let me = if loc.sym_id == s.id { " ◀" } else { "" };
+                            if ui.link(format!("{} {kind} {dname} {extra}{me}", loc.reference(&self.session.prj))).clicked() {
+                                jump = Some((loc.page, loc.sym_id));
+                            }
                         }
                     }
-                }
+                });
+                ui.add_space(6.0);
                 if let Some((pg, id)) = jump {
                     self.goto(pg, id);
                 }
@@ -1023,39 +1087,43 @@ impl App {
         }
 
         if tab == PropTab::Properties {
-            ui.separator();
-            ui.label(RichText::new(tr("Function properties")).strong());
-            let object = properties::Object::Function(s.id);
-            let edits = properties_ui::property_grid_edits(ui, &self.session.prj, &object, &mut self.properties_ui.function_grid, "fngrid");
-            out.opens.extend(grid_edits(&object, edits));
+            ui_kit::card(ui, |ui| {
+                ui_kit::card_header(ui, tr("Function properties"));
+                let object = properties::Object::Function(s.id);
+                let edits = properties_ui::property_grid_edits(ui, &self.session.prj, &object, &mut self.properties_ui.function_grid, "fngrid");
+                out.opens.extend(grid_edits(&object, edits));
+            });
         }
 
         // Potentials at the connection points
         if tab == PropTab::Connections && !def.pins.is_empty() {
-            ui.separator();
-            ui.label(RichText::new(tr("Connections")).strong());
-            egui::Grid::new("pinnets").num_columns(2).striped(true).show(ui, |ui| {
-                for i in 0..def.pins.len() {
-                    let pin = PinRef { page: pi, sym: si, pin: i };
-                    ui.label(RichText::new(pin_designation(&self.session.prj, pin)).monospace());
-                    let net = self.session.analysis.netlist.pin_net.get(&(s.id, i)).map(|&n| self.session.analysis.netlist.nets[n].name.clone());
-                    let unconnected = self.session.analysis.netlist.unconnected.iter().any(|&(_, id, p)| id == s.id && p == i);
-                    if unconnected {
-                        ui.label(RichText::new(tr("open")).color(crate::style::lock()));
-                    } else {
-                        ui.label(net.unwrap_or_default());
+            ui_kit::card(ui, |ui| {
+                ui_kit::card_header(ui, tr("Connections"));
+                egui::Grid::new("pinnets").num_columns(2).striped(true).spacing([10.0, 4.0]).show(ui, |ui| {
+                    for i in 0..def.pins.len() {
+                        let pin = PinRef { page: pi, sym: si, pin: i };
+                        ui.label(RichText::new(pin_designation(&self.session.prj, pin)).monospace());
+                        let net = self.session.analysis.netlist.pin_net.get(&(s.id, i)).map(|&n| self.session.analysis.netlist.nets[n].name.clone());
+                        let unconnected = self.session.analysis.netlist.unconnected.iter().any(|&(_, id, p)| id == s.id && p == i);
+                        if unconnected {
+                            ui.label(RichText::new(tr("open")).color(crate::style::lock()));
+                        } else {
+                            ui.label(net.unwrap_or_default());
+                        }
+                        ui.end_row();
                     }
-                    ui.end_row();
-                }
+                });
             });
         }
         if tab == PropTab::Display && self.session.prj.pages[pi].symbols.get(si).is_some_and(|x| x.id == s.id) {
-            if def.show_tag {
-                self.placement_properties(ui, pi, si);
-            }
-            if intr {
-                self.interruption_texts(ui, pi, &[si]);
-            }
+            ui_kit::card(ui, |ui| {
+                if def.show_tag {
+                    self.placement_properties(ui, pi, si);
+                }
+                if intr {
+                    self.interruption_texts(ui, pi, &[si]);
+                }
+            });
         }
     }
 }
