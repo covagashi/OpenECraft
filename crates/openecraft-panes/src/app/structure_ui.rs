@@ -271,7 +271,7 @@ pub fn letter_code_table(ui: &mut egui::Ui, st: &mut StructureUi, rows: &[letter
 /// then the undefined ones in use.
 /// Typing edits `structures`, the clicks become steps of `action`.
 pub fn code_list(ui: &mut egui::Ui, st: &mut StructureUi, structures: &mut Structures, kind: &'static PageAspectKind, codes: &[structure::CodeUsage], action: &mut Option<Action>) {
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         ui.label(RichText::new(format!("{} {}", kind.title(), kind.prefix)).strong());
         ui.label(tr("Classification"));
         // Read without adding the page aspect: a kind in use need not be switched on.
@@ -282,7 +282,8 @@ pub fn code_list(ui: &mut egui::Ui, st: &mut StructureUi, structures: &mut Struc
     });
     let rows: Vec<&structure::CodeUsage> = codes.iter().filter(|u| u.kind == kind).collect();
     let defined: Vec<String> = rows.iter().filter(|u| u.defined).map(|u| u.id.clone()).collect();
-    egui::Grid::new(("structure_codes", kind.key)).num_columns(4).striped(true).spacing([10.0, 4.0]).show(ui, |ui| {
+    egui::ScrollArea::horizontal().id_salt(("structure_codes_scroll", kind.key)).auto_shrink([false, true]).show(ui, |ui| {
+        egui::Grid::new(("structure_codes", kind.key)).num_columns(4).striped(true).spacing([10.0, 4.0]).show(ui, |ui| {
         ui.strong(tr("Code"));
         ui.strong(tr("Description"));
         ui.strong(tr("Pages"));
@@ -344,7 +345,8 @@ pub fn code_list(ui: &mut egui::Ui, st: &mut StructureUi, structures: &mut Struc
             ui.end_row();
         }
     });
-    ui.horizontal(|ui| {
+    });
+    ui.horizontal_wrapped(|ui| {
         ui.add(egui::TextEdit::singleline(&mut st.new_code).hint_text(tr("Code")).desired_width(70.0));
         ui.add(egui::TextEdit::singleline(&mut st.new_code_description).hint_text(tr("Description")).desired_width(200.0));
         let checked = structure::check_code(kind, &st.new_code);
@@ -410,7 +412,7 @@ pub fn page_tree_settings(ui: &mut egui::Ui, structures: &Structures, action: &m
     if changed {
         *action = Some(Action::Edit(Step::PageTree(levels)));
     }
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         ui.label(tr("Page numbers count"));
         let mut numbers = structures.page_numbers;
         ui.radio_value(&mut numbers, PageNumbers::PerSection, tr("per section"));

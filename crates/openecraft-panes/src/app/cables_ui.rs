@@ -66,16 +66,17 @@ pub fn cables_pane(session: &mut Session, parts_db: &PartsDb, ui: &mut egui::Ui)
     let structure = structure::page_structure(&session.prj.pages[session.page]);
     let mut cables = session.prj.cables.clone();
     ui.scope(|ui| {
-        ui.horizontal_wrapped(|ui| {
-            if icons::text_button(ui, Icon::Plus, tr("New cable")).on_hover_text(tr("In the structure of the current page")).clicked() {
-                steps.push(Step::Add(structure.clone()));
-            }
-            if icons::text_button(ui, Icon::Report, tr("Cable overview")).clicked() {
-                out.overview = true;
-            }
-            ui.weak(tr("Assign wires: select them in the schematic › Assign to cable."));
+        crate::ui_kit::toolbar(ui, |ui| {
+            ui.horizontal_wrapped(|ui| {
+                if icons::text_button(ui, Icon::Plus, tr("New cable")).on_hover_text(tr("In the structure of the current page")).clicked() {
+                    steps.push(Step::Add(structure.clone()));
+                }
+                if icons::text_button(ui, Icon::Report, tr("Cable overview")).clicked() {
+                    out.overview = true;
+                }
+                ui.weak(tr("Assign wires: select them in the schematic › Assign to cable."));
+            });
         });
-        ui.separator();
         let prj = &session.prj;
         let cable_parts = parts::group_choices(&prj.parts, Some(parts_db), "Cables");
         egui::ScrollArea::both().auto_shrink([false, false]).show(ui, |ui| {

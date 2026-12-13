@@ -87,29 +87,32 @@ pub fn singleline_pane(session: &mut Session, st: &mut SingleLineUi, ui: &mut eg
     let mut jump = None;
     let mut step = None;
     ui.scope(|ui| {
-        ui.weak(tr("Devices are planned with single-line symbols and engineered in the multi-line schematic; both share the device tag."));
         let page = session.page;
         let page_id = session.prj.pages[page].id;
+        let page_name = session.prj.pages[page].name.clone();
         let can_edit = !session.prj.pages[page].locked;
-        ui.horizontal_wrapped(|ui| {
-            let multi = ui
-                .add_enabled(can_edit, egui::Button::new(tr("Generate schematic from this page")))
-                .on_hover_text(tr("Multi-line power symbols and conductors for the single-line symbols of the current page, on a new page"));
-            if multi.clicked() {
-                step = Some(Step::ToMultiline(page, page_id));
-            }
-            let single = ui.button(tr("Generate single-line diagram")).on_hover_text(tr("Single-line symbols for the power devices of the schematic that have none yet, on a new overview page"));
-            if single.clicked() {
-                step = Some(Step::ToSingleline(page, page_id));
-            }
-            if ui.button(tr("Synchronize function texts")).on_hover_text(tr("Copies function texts between both representations where one is empty")).clicked() {
-                step = Some(Step::Synchronize);
+        crate::ui_kit::toolbar(ui, |ui| {
+            ui.horizontal_wrapped(|ui| {
+                crate::ui_kit::chip_mono(ui, &page_name);
+                let multi = ui
+                    .add_enabled(can_edit, egui::Button::new(tr("Generate schematic from this page")))
+                    .on_hover_text(tr("Multi-line power symbols and conductors for the single-line symbols of the current page, on a new page"));
+                if multi.clicked() {
+                    step = Some(Step::ToMultiline(page, page_id));
+                }
+                let single = ui.button(tr("Generate single-line diagram")).on_hover_text(tr("Single-line symbols for the power devices of the schematic that have none yet, on a new overview page"));
+                if single.clicked() {
+                    step = Some(Step::ToSingleline(page, page_id));
+                }
+                if ui.button(tr("Synchronize function texts")).on_hover_text(tr("Copies function texts between both representations where one is empty")).clicked() {
+                    step = Some(Step::Synchronize);
+                }
+            });
+            ui.weak(tr("Devices are planned with single-line symbols and engineered in the multi-line schematic; both share the device tag."));
+            if !st.message.is_empty() {
+                ui.label(RichText::new(&st.message).small());
             }
         });
-        if !st.message.is_empty() {
-            ui.weak(&st.message);
-        }
-        ui.separator();
         let idx = openecraft_core::index::Index::build(&session.prj);
         let devices = singleline::devices(&session.prj, &idx);
         if devices.is_empty() {

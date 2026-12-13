@@ -454,100 +454,104 @@ impl App {
                 new_strip = ui.add_enabled(can_add, egui::Button::new(tr("New terminal strip…"))).clicked();
                 return;
             }
-            ui.horizontal_wrapped(|ui| {
-                ui.label(tr("Strip"));
-                egui::ComboBox::from_id_salt("strip").selected_text(&strip).show_ui(ui, |ui| {
-                    for t in &tags {
-                        ui.selectable_value(&mut self.eng.strip, t.clone(), t);
-                    }
-                    ui.separator();
-                    new_strip = ui.add_enabled(can_add, egui::Button::new(tr("New terminal strip…"))).clicked();
-                });
-                ui.separator();
-                ui.label(tr("Spare terminals"));
-                ui.add(egui::DragValue::new(&mut spares).range(0..=strips::MAX_SPARES).clamp_existing_to_range(false));
-                ui.separator();
-                if ui.add_enabled(commands, egui::Button::new(tr("Renumber 1 … n"))).on_hover_text(tr("In strip order; PE and other non-numeric terminals keep their designation")).on_disabled_hover_text(&off).clicked() {
-                    clicks.push(Step::Renumber(strip.clone()));
-                }
-                if ui.add_enabled(commands, egui::Button::new(tr("Sort by designation"))).on_disabled_hover_text(&off).clicked() {
-                    clicks.push(Step::Sort(strip.clone()));
-                }
-                if ui.add_enabled(commands, egui::Button::new(tr("Renumber jumpers 1 … n"))).on_hover_text(tr("In strip order, so that the first jumper is 1; their kinds go with them")).on_disabled_hover_text(&off).clicked() {
-                    clicks.push(Step::RenumberJumpers(strip.clone()));
-                }
-                ui.separator();
-                let mut auto = !data.manual_accessories;
-                if ui
-                    .add_enabled(commands, egui::Checkbox::new(&mut auto, tr("Automatic accessories")))
-                    .on_hover_text(tr("End brackets and end plates from the tech data of the terminal parts (End bracket, End plate)"))
-                    .on_disabled_hover_text(&off)
-                    .changed()
-                {
-                    clicks.push(Step::Accessories { strip: strip.clone(), automatic: auto });
-                }
-                let mut rail = data.pe_rail;
-                if ui
-                    .add_enabled(commands, egui::Checkbox::new(&mut rail, tr("PE over the mounting rail")))
-                    .on_hover_text(tr("The PE terminals contact the mounting rail: connected with each other and with those of the other such strips of the board"))
-                    .on_disabled_hover_text(&off)
-                    .changed()
-                {
-                    clicks.push(Step::PeRail { strip: strip.clone(), on: rail });
-                }
-            });
-            egui::CollapsingHeader::new(tr("Strip on the rail")).id_salt("strip_layout").default_open(true).show(ui, |ui| {
+            openecraft_panes::ui_kit::toolbar(ui, |ui| {
                 ui.horizontal_wrapped(|ui| {
-                    for e in &layout {
-                        let text = RichText::new(e.kind.title()).monospace();
-                        let accessory = matches!(e.kind, strips::ElementKind::EndBracket | strips::ElementKind::EndPlate);
-                        let label = if accessory { ui.label(text.weak()) } else { ui.label(text) };
-                        if !e.part.is_empty() {
-                            label.on_hover_text(format!("{} – {:.1} mm", e.part, e.width));
+                    ui.label(tr("Strip"));
+                    egui::ComboBox::from_id_salt("strip").selected_text(&strip).show_ui(ui, |ui| {
+                        for t in &tags {
+                            ui.selectable_value(&mut self.eng.strip, t.clone(), t);
                         }
+                        ui.separator();
+                        new_strip = ui.add_enabled(can_add, egui::Button::new(tr("New terminal strip…"))).clicked();
+                    });
+                    ui.separator();
+                    ui.label(tr("Spare terminals"));
+                    ui.add(egui::DragValue::new(&mut spares).range(0..=strips::MAX_SPARES).clamp_existing_to_range(false));
+                    ui.separator();
+                    if ui.add_enabled(commands, egui::Button::new(tr("Renumber 1 … n"))).on_hover_text(tr("In strip order; PE and other non-numeric terminals keep their designation")).on_disabled_hover_text(&off).clicked() {
+                        clicks.push(Step::Renumber(strip.clone()));
+                    }
+                    if ui.add_enabled(commands, egui::Button::new(tr("Sort by designation"))).on_disabled_hover_text(&off).clicked() {
+                        clicks.push(Step::Sort(strip.clone()));
+                    }
+                    if ui.add_enabled(commands, egui::Button::new(tr("Renumber jumpers 1 … n"))).on_hover_text(tr("In strip order, so that the first jumper is 1; their kinds go with them")).on_disabled_hover_text(&off).clicked() {
+                        clicks.push(Step::RenumberJumpers(strip.clone()));
                     }
                     ui.separator();
-                    ui.label(tr_fmt!("{} mm", format!("{:.1}", layout.iter().map(|e| e.width).sum::<f32>())));
+                    let mut auto = !data.manual_accessories;
+                    if ui
+                        .add_enabled(commands, egui::Checkbox::new(&mut auto, tr("Automatic accessories")))
+                        .on_hover_text(tr("End brackets and end plates from the tech data of the terminal parts (End bracket, End plate)"))
+                        .on_disabled_hover_text(&off)
+                        .changed()
+                    {
+                        clicks.push(Step::Accessories { strip: strip.clone(), automatic: auto });
+                    }
+                    let mut rail = data.pe_rail;
+                    if ui
+                        .add_enabled(commands, egui::Checkbox::new(&mut rail, tr("PE over the mounting rail")))
+                        .on_hover_text(tr("The PE terminals contact the mounting rail: connected with each other and with those of the other such strips of the board"))
+                        .on_disabled_hover_text(&off)
+                        .changed()
+                    {
+                        clicks.push(Step::PeRail { strip: strip.clone(), on: rail });
+                    }
                 });
-                let accessories = layout.iter().any(|e| matches!(e.kind, strips::ElementKind::EndBracket | strips::ElementKind::EndPlate));
-                if !data.manual_accessories && !accessories && !layout.is_empty() {
-                    ui.weak(tr("The terminal parts name no end brackets or end plates (tech data End bracket, End plate)."));
-                }
-                for j in &jumpers {
-                    ui.horizontal_wrapped(|ui| {
-                        ui.label(tr_fmt!("Jumper {}", j.number));
-                        let mut kind = j.kind;
-                        let combo = ui
-                            .add_enabled_ui(commands, |ui| {
-                                egui::ComboBox::from_id_salt(("jkind", j.number)).selected_text(strips::jumper_kind_title(kind)).show_ui(ui, |ui| {
-                                    for k in JumperKind::ALL {
-                                        ui.selectable_value(&mut kind, k, strips::jumper_kind_title(k));
-                                    }
-                                })
-                            })
-                            .inner
-                            .response;
-                        combo.on_disabled_hover_text(&off);
-                        if kind != j.kind {
-                            clicks.push(Step::JumperKind { strip: strip.clone(), jumper: j.number, kind });
-                        }
-                        ui.label(RichText::new(if j.part.is_empty() { "–" } else { &j.part }).monospace());
-                        ui.label(j.length_text());
-                        ui.label(j.span_text());
-                        if !j.broken.is_empty() {
-                            ui.label(j.broken_text());
-                        }
-                        if let Some(problem) = j.problem_text(&strip) {
-                            ui.colored_label(crate::style::lock(), problem);
-                        }
-                    });
-                }
             });
-            for problem in &level_problems {
-                ui.colored_label(crate::style::lock(), problem);
-            }
-            ui.weak(tr("Terminals with the same jumper number are bridged (same potential). Spare terminals are counted in the bill of materials."));
-            ui.separator();
+            openecraft_panes::ui_kit::card(ui, |ui| {
+                egui::CollapsingHeader::new(RichText::new(tr("Strip on the rail")).strong()).id_salt("strip_layout").default_open(true).show(ui, |ui| {
+                    ui.horizontal_wrapped(|ui| {
+                        for e in &layout {
+                            let text = RichText::new(e.kind.title()).monospace();
+                            let accessory = matches!(e.kind, strips::ElementKind::EndBracket | strips::ElementKind::EndPlate);
+                            let label = if accessory { ui.label(text.weak()) } else { ui.label(text) };
+                            if !e.part.is_empty() {
+                                label.on_hover_text(format!("{} – {:.1} mm", e.part, e.width));
+                            }
+                        }
+                        ui.separator();
+                        ui.label(tr_fmt!("{} mm", format!("{:.1}", layout.iter().map(|e| e.width).sum::<f32>())));
+                    });
+                    let accessories = layout.iter().any(|e| matches!(e.kind, strips::ElementKind::EndBracket | strips::ElementKind::EndPlate));
+                    if !data.manual_accessories && !accessories && !layout.is_empty() {
+                        ui.weak(tr("The terminal parts name no end brackets or end plates (tech data End bracket, End plate)."));
+                    }
+                    for j in &jumpers {
+                        ui.horizontal_wrapped(|ui| {
+                            ui.label(tr_fmt!("Jumper {}", j.number));
+                            let mut kind = j.kind;
+                            let combo = ui
+                                .add_enabled_ui(commands, |ui| {
+                                    egui::ComboBox::from_id_salt(("jkind", j.number)).selected_text(strips::jumper_kind_title(kind)).show_ui(ui, |ui| {
+                                        for k in JumperKind::ALL {
+                                            ui.selectable_value(&mut kind, k, strips::jumper_kind_title(k));
+                                        }
+                                    })
+                                })
+                                .inner
+                                .response;
+                            combo.on_disabled_hover_text(&off);
+                            if kind != j.kind {
+                                clicks.push(Step::JumperKind { strip: strip.clone(), jumper: j.number, kind });
+                            }
+                            ui.label(RichText::new(if j.part.is_empty() { "–" } else { &j.part }).monospace());
+                            ui.label(j.length_text());
+                            ui.label(j.span_text());
+                            if !j.broken.is_empty() {
+                                ui.label(j.broken_text());
+                            }
+                            if let Some(problem) = j.problem_text(&strip) {
+                                ui.colored_label(crate::style::lock(), problem);
+                            }
+                        });
+                    }
+                });
+                for problem in &level_problems {
+                    ui.colored_label(crate::style::lock(), problem);
+                }
+                ui.weak(tr("Terminals with the same jumper number are bridged (same potential). Spare terminals are counted in the bill of materials."));
+            });
+            ui.add_space(4.0);
             egui::ScrollArea::both().auto_shrink([false, false]).show(ui, |ui| {
                 egui::Grid::new("strip").striped(true).num_columns(9).spacing([10.0, 4.0]).show(ui, |ui| {
                     for h in ["", tr("Terminal"), tr("Level"), tr("Jumper"), tr("External (top)"), tr("Internal (bottom)"), tr("Potential"), tr("Function text"), tr("Location")] {
@@ -809,36 +813,40 @@ impl App {
         let mut jump = None;
         let mut probe: Option<plc::Point> = None;
         ui.scope(|ui| {
-            ui.horizontal_wrapped(|ui| {
-                ui.label(tr("Card"));
-                egui::ComboBox::from_id_salt("plccard").selected_text(if card.is_empty() { tr("all cards") } else { &card }).show_ui(ui, |ui| {
-                    ui.selectable_value(&mut self.eng.card, String::new(), tr("all cards"));
-                    for c in &cards {
-                        ui.selectable_value(&mut self.eng.card, c.clone(), c);
-                    }
+            openecraft_panes::ui_kit::toolbar(ui, |ui| {
+                ui.horizontal_wrapped(|ui| {
+                    ui.label(tr("Card"));
+                    egui::ComboBox::from_id_salt("plccard").selected_text(if card.is_empty() { tr("all cards") } else { &card }).show_ui(ui, |ui| {
+                        ui.selectable_value(&mut self.eng.card, String::new(), tr("all cards"));
+                        for c in &cards {
+                            ui.selectable_value(&mut self.eng.card, c.clone(), c);
+                        }
+                    });
+                    ui.separator();
+                    export = icons::text_button(ui, Icon::Download, tr("Export symbol table (CSV)…")).on_hover_text(tr("Name; Data Type; Logical Address; Comment – for PLC programming tools")).clicked();
+                    import = icons::text_button(ui, Icon::Upload, tr("Import symbol table…")).on_hover_text(tr("Takes the comments as function texts (matched by address)")).clicked();
                 });
-                ui.separator();
-                export = icons::text_button(ui, Icon::Download, tr("Export symbol table (CSV)…")).on_hover_text(tr("Name; Data Type; Logical Address; Comment – for PLC programming tools")).clicked();
-                import = icons::text_button(ui, Icon::Upload, tr("Import symbol table…")).on_hover_text(tr("Takes the comments as function texts (matched by address)")).clicked();
             });
             if !card.is_empty() {
-                ui.horizontal_wrapped(|ui| {
-                    ui.label(tr("Start byte"));
-                    ui.add(egui::DragValue::new(&mut data.start_byte).range(0..=65535).clamp_existing_to_range(false));
-                    ui.label(tr("Rack"));
-                    ui.add(egui::TextEdit::singleline(&mut data.rack).desired_width(40.0));
-                    ui.label(tr("Slot"));
-                    ui.add(egui::TextEdit::singleline(&mut data.slot).desired_width(40.0));
-                    ui.label(tr("Description"));
-                    ui.add(egui::TextEdit::singleline(&mut data.description).desired_width(180.0));
-                    readdress = ui
-                        .add_enabled(steps::plc_on(&self.plugins), egui::Button::new(tr("Readdress card")))
-                        .on_hover_text(tr("Consecutive addresses from the start byte, in schematic order"))
-                        .on_disabled_hover_text(steps::plc_off())
-                        .clicked();
+                openecraft_panes::ui_kit::card(ui, |ui| {
+                    ui.horizontal_wrapped(|ui| {
+                        ui.label(tr("Start byte"));
+                        ui.add(egui::DragValue::new(&mut data.start_byte).range(0..=65535).clamp_existing_to_range(false));
+                        ui.label(tr("Rack"));
+                        ui.add(egui::TextEdit::singleline(&mut data.rack).desired_width(40.0));
+                        ui.label(tr("Slot"));
+                        ui.add(egui::TextEdit::singleline(&mut data.slot).desired_width(40.0));
+                        ui.label(tr("Description"));
+                        ui.add(egui::TextEdit::singleline(&mut data.description).desired_width(180.0));
+                        readdress = ui
+                            .add_enabled(steps::plc_on(&self.plugins), egui::Button::new(tr("Readdress card")))
+                            .on_hover_text(tr("Consecutive addresses from the start byte, in schematic order"))
+                            .on_disabled_hover_text(steps::plc_off())
+                            .clicked();
+                    });
                 });
+                ui.add_space(4.0);
             }
-            ui.separator();
             egui::ScrollArea::both().auto_shrink([false, false]).show(ui, |ui| {
                 egui::Grid::new("plcpoints").striped(true).num_columns(9).spacing([10.0, 4.0]).show(ui, |ui| {
                     for h in [tr("Card"), tr("Channel"), tr("Terminal"), tr("Address"), tr("Type"), tr("Symbolic address"), tr("Function text"), tr("Connected to"), tr("Location")] {

@@ -38,23 +38,25 @@ impl App {
         let mut steps = Vec::new();
         let on = commands_on(&self.plugins);
         ui.scope(|ui| {
-            ui.horizontal_wrapped(|ui| {
-                for (t, name) in [
+            openecraft_panes::ui_kit::segmented_tabs(
+                ui,
+                "field_tabs",
+                &[
                     (Tab::Plant, tr("Plant layout")),
                     (Tab::Network, tr("Route network")),
                     (Tab::Cables, tr("Field cables")),
                     (Tab::Bonding, tr("Equipotential bonding")),
                     (Tab::Accessories, tr("Cable accessories")),
                     (Tab::Rules, tr("Rules")),
-                ] {
-                    ui.selectable_value(&mut self.field_ui.tab, t, name);
-                }
-            });
+                ],
+                &mut self.field_ui.tab,
+            );
             let problems = self.session.analysis.field.issues.len();
             if problems > 0 {
+                ui.add_space(4.0);
                 ui.colored_label(crate::style::lock(), tr_fmt!("{} field wiring problems (see Check)", problems));
             }
-            ui.separator();
+            ui.add_space(6.0);
             match self.field_ui.tab {
                 Tab::Plant => self.field_plant(ui, ctx, &mut field, &mut steps, on),
                 Tab::Network => self.field_network(ui, &mut field, &mut steps, on),
@@ -99,35 +101,37 @@ impl App {
         let mut svg = false;
         {
             let fu = &mut self.field_ui;
-            ui.horizontal_wrapped(|ui| {
-                for (t, name, hint) in [
-                    (CanvasTool::Select, tr("Select"), tr("Select and drag nodes and outlines, the corners of a selected outline and its round handle; drag the background to pan, scroll to zoom")),
-                    (CanvasTool::Node, tr("Node"), tr("Click to add a node of the route network")),
-                    (CanvasTool::Segment, tr("Segment"), tr("Click two nodes to connect them")),
-                    (CanvasTool::Outline, tr("Outline"), tr("Click the corners of a machine or building, double-click to finish")),
-                ] {
-                    let drawing = t != CanvasTool::Select;
-                    if gated(ui, on || !drawing, true, |ui| ui.selectable_label(fu.tool == t, name)).on_hover_text(hint).clicked() {
-                        fu.tool = t;
-                        fu.start = None;
-                        fu.outline.clear();
+            openecraft_panes::ui_kit::toolbar(ui, |ui| {
+                ui.horizontal_wrapped(|ui| {
+                    for (t, name, hint) in [
+                        (CanvasTool::Select, tr("Select"), tr("Select and drag nodes and outlines, the corners of a selected outline and its round handle; drag the background to pan, scroll to zoom")),
+                        (CanvasTool::Node, tr("Node"), tr("Click to add a node of the route network")),
+                        (CanvasTool::Segment, tr("Segment"), tr("Click two nodes to connect them")),
+                        (CanvasTool::Outline, tr("Outline"), tr("Click the corners of a machine or building, double-click to finish")),
+                    ] {
+                        let drawing = t != CanvasTool::Select;
+                        if gated(ui, on || !drawing, true, |ui| ui.selectable_label(fu.tool == t, name)).on_hover_text(hint).clicked() {
+                            fu.tool = t;
+                            fu.start = None;
+                            fu.outline.clear();
+                        }
                     }
-                }
-                egui::ComboBox::from_id_salt("fkind").selected_text(fu.kind.title()).show_ui(ui, |ui| {
-                    for k in SegmentKind::ALL {
-                        ui.selectable_value(&mut fu.kind, k, k.title());
-                    }
+                    egui::ComboBox::from_id_salt("fkind").selected_text(fu.kind.title()).show_ui(ui, |ui| {
+                        for k in SegmentKind::ALL {
+                            ui.selectable_value(&mut fu.kind, k, k.title());
+                        }
+                    });
+                    ui.separator();
+                    let shown = fu.cable.clone().unwrap_or_else(|| tr("(no cable highlighted)").to_string());
+                    egui::ComboBox::from_id_salt("fcable").selected_text(shown).show_ui(ui, |ui| {
+                        ui.selectable_value(&mut fu.cable, None, tr("(no cable highlighted)"));
+                        for c in &self.session.analysis.field.cables {
+                            ui.selectable_value(&mut fu.cable, Some(c.cable.clone()), &c.cable);
+                        }
+                    });
+                    fit |= ui.button(tr("Fit")).clicked();
+                    svg = icons::text_button(ui, Icon::Download, tr("Export SVG…")).clicked();
                 });
-                ui.separator();
-                let shown = fu.cable.clone().unwrap_or_else(|| tr("(no cable highlighted)").to_string());
-                egui::ComboBox::from_id_salt("fcable").selected_text(shown).show_ui(ui, |ui| {
-                    ui.selectable_value(&mut fu.cable, None, tr("(no cable highlighted)"));
-                    for c in &self.session.analysis.field.cables {
-                        ui.selectable_value(&mut fu.cable, Some(c.cable.clone()), &c.cable);
-                    }
-                });
-                fit |= ui.button(tr("Fit")).clicked();
-                svg = icons::text_button(ui, Icon::Download, tr("Export SVG…")).clicked();
             });
         }
         // Selected node: name, position, places, delete.
@@ -362,85 +366,95 @@ impl App {
             });
         };
         let fill = |id: u64| self.session.analysis.field.segment(id);
-        egui::ScrollArea::vertical().id_salt("fnet").show(ui, |ui| {
-            ui.label(RichText::new(tr("Segments")).strong());
-            let mut remove = None;
-            let lengths: Vec<f32> = f.segments.iter().map(|s| f.segment_length(s)).collect();
-            egui::Grid::new("fsegs").striped(true).spacing([6.0, 4.0]).show(ui, |ui| {
-                for h in [tr("Name"), tr("From"), tr("To"), tr("Kind"), tr("Width × height (mm)"), tr("Classes"), tr("Divider"), tr("Reserve"), tr("Length"), tr("Bend radius"), tr("Part"), tr("Fill"), ""] {
-                    ui.label(RichText::new(h).strong());
-                }
-                ui.end_row();
-                for (i, s) in f.segments.iter_mut().enumerate() {
-                    ui.add(egui::TextEdit::singleline(&mut s.name).desired_width(50.0).hint_text(format!("S{}", s.id)));
-                    node_combo(ui, ("fa", i), &mut s.a);
-                    node_combo(ui, ("fb", i), &mut s.b);
-                    egui::ComboBox::from_id_salt(("fk", i)).selected_text(s.kind.title()).show_ui(ui, |ui| {
-                        for k in SegmentKind::ALL {
-                            ui.selectable_value(&mut s.kind, k, k.title());
+        egui::ScrollArea::vertical().id_salt("fnet").auto_shrink([false, false]).show(ui, |ui| {
+            openecraft_panes::ui_kit::card(ui, |ui| {
+                openecraft_panes::ui_kit::card_header(ui, tr("Segments"));
+                let mut remove = None;
+                let lengths: Vec<f32> = f.segments.iter().map(|s| f.segment_length(s)).collect();
+                egui::ScrollArea::horizontal().id_salt("fsegs_scroll").auto_shrink([false, true]).show(ui, |ui| {
+                    egui::Grid::new("fsegs").striped(true).spacing([6.0, 4.0]).show(ui, |ui| {
+                        for h in [tr("Name"), tr("From"), tr("To"), tr("Kind"), tr("Width × height (mm)"), tr("Classes"), tr("Divider"), tr("Reserve"), tr("Length"), tr("Bend radius"), tr("Part"), tr("Fill"), ""] {
+                            ui.label(RichText::new(h).strong());
+                        }
+                        ui.end_row();
+                        for (i, s) in f.segments.iter_mut().enumerate() {
+                            ui.add(egui::TextEdit::singleline(&mut s.name).desired_width(50.0).hint_text(format!("S{}", s.id)));
+                            node_combo(ui, ("fa", i), &mut s.a);
+                            node_combo(ui, ("fb", i), &mut s.b);
+                            egui::ComboBox::from_id_salt(("fk", i)).selected_text(s.kind.title()).show_ui(ui, |ui| {
+                                for k in SegmentKind::ALL {
+                                    ui.selectable_value(&mut s.kind, k, k.title());
+                                }
+                            });
+                            ui.horizontal(|ui| {
+                                ui.add(egui::DragValue::new(&mut s.width).speed(5.0).range(0.0..=2000.0).clamp_existing_to_range(false));
+                                ui.add(egui::DragValue::new(&mut s.height).speed(5.0).range(0.0..=500.0).clamp_existing_to_range(false));
+                            });
+                            ui.menu_button(if s.classes == 0 { tr("all") } else { tr("some") }, |ui| classes_ui(ui, &mut s.classes));
+                            ui.checkbox(&mut s.divider, "");
+                            ui.add(egui::DragValue::new(&mut s.reserve).speed(1.0).range(0.0..=90.0).clamp_existing_to_range(false).suffix(" %"));
+                            ui.add(egui::DragValue::new(&mut s.length).speed(0.1).range(0.0..=10000.0).clamp_existing_to_range(false).suffix(" m").custom_formatter(|v, _| if v == 0.0 { format!("{:.1} m", lengths[i]) } else { format!("{v:.1} m") }))
+                                .on_hover_text(tr("0 = from the node positions"));
+                            ui.add(egui::DragValue::new(&mut s.bend_radius).speed(5.0).range(0.0..=2000.0).clamp_existing_to_range(false).suffix(" mm"));
+                            ui.add(egui::TextEdit::singleline(&mut s.part).desired_width(90.0).hint_text(tr("part number")));
+                            match fill(s.id) {
+                                Some(u) => ui.label(match u.fill(s) {
+                                    Some(x) => tr_fmt!("{} cables, {} %", u.cables.len(), format!("{x:.0}")),
+                                    None => tr_fmt!("{} cables", u.cables.len()),
+                                }),
+                                None => ui.weak("–"),
+                            };
+                            if gated(ui, on, true, |ui| icons::button(ui, Icon::Delete, tr("Remove"))).clicked() {
+                                remove = Some((i, s.id));
+                            }
+                            ui.end_row();
                         }
                     });
-                    ui.horizontal(|ui| {
-                        ui.add(egui::DragValue::new(&mut s.width).speed(5.0).range(0.0..=2000.0).clamp_existing_to_range(false));
-                        ui.add(egui::DragValue::new(&mut s.height).speed(5.0).range(0.0..=500.0).clamp_existing_to_range(false));
-                    });
-                    ui.menu_button(if s.classes == 0 { tr("all") } else { tr("some") }, |ui| classes_ui(ui, &mut s.classes));
-                    ui.checkbox(&mut s.divider, "");
-                    ui.add(egui::DragValue::new(&mut s.reserve).speed(1.0).range(0.0..=90.0).clamp_existing_to_range(false).suffix(" %"));
-                    ui.add(egui::DragValue::new(&mut s.length).speed(0.1).range(0.0..=10000.0).clamp_existing_to_range(false).suffix(" m").custom_formatter(|v, _| if v == 0.0 { format!("{:.1} m", lengths[i]) } else { format!("{v:.1} m") }))
-                        .on_hover_text(tr("0 = from the node positions"));
-                    ui.add(egui::DragValue::new(&mut s.bend_radius).speed(5.0).range(0.0..=2000.0).clamp_existing_to_range(false).suffix(" mm"));
-                    ui.add(egui::TextEdit::singleline(&mut s.part).desired_width(90.0).hint_text(tr("part number")));
-                    match fill(s.id) {
-                        Some(u) => ui.label(match u.fill(s) {
-                            Some(x) => tr_fmt!("{} cables, {} %", u.cables.len(), format!("{x:.0}")),
-                            None => tr_fmt!("{} cables", u.cables.len()),
-                        }),
-                        None => ui.weak("–"),
-                    };
-                    if gated(ui, on, true, |ui| icons::button(ui, Icon::Delete, tr("Remove"))).clicked() {
-                        remove = Some((i, s.id));
-                    }
-                    ui.end_row();
-                }
-            });
-            steps.extend(remove.map(|(i, id)| Step::RemoveSegment(i, id)));
-            if f.segments.is_empty() {
-                ui.weak(tr("No segments yet: draw them in the plant layout."));
-            }
-            ui.separator();
-            ui.label(RichText::new(tr("Places")).strong()).on_hover_text(tr("Enclosures (+CAB1), devices (-M1) and machine locations (+M1) at the nodes"));
-            let mut remove = None;
-            egui::Grid::new("fplaces").striped(true).spacing([6.0, 4.0]).show(ui, |ui| {
-                for (i, pl) in f.places.iter_mut().enumerate() {
-                    ui.add(egui::TextEdit::singleline(&mut pl.tag).desired_width(110.0).font(egui::TextStyle::Monospace));
-                    node_combo(ui, ("fp", i), &mut pl.node);
-                    ui.add(egui::DragValue::new(&mut pl.drop).speed(0.1).range(0.0..=100.0).clamp_existing_to_range(false).suffix(" m")).on_hover_text(tr("Length from the node to the device"));
-                    if gated(ui, on, true, |ui| icons::button(ui, Icon::Delete, tr("Remove"))).clicked() {
-                        remove = Some((i, pl.tag.clone()));
-                    }
-                    ui.end_row();
-                }
-            });
-            steps.extend(remove.map(|(i, tag)| Step::RemovePlace(i, tag)));
-            ui.separator();
-            ui.label(RichText::new(tr("Outlines")).strong());
-            let mut remove = None;
-            for (i, o) in f.outlines.iter_mut().enumerate() {
-                ui.horizontal(|ui| {
-                    let selected = self.field_ui.outline_sel == Some(o.id);
-                    if ui.selectable_label(selected, "⬉").on_hover_text(tr("Select")).clicked() {
-                        self.field_ui.outline_sel = if selected { None } else { Some(o.id) };
-                    }
-                    ui.add(egui::TextEdit::singleline(&mut o.name).desired_width(110.0));
-                    ui.checkbox(&mut o.conductive, tr("Conductive frame")).on_hover_text(tr("Must be connected to the equipotential bonding"));
-                    ui.weak(tr_fmt!("{} corners", o.points.len()));
-                    if gated(ui, on, true, |ui| icons::button(ui, Icon::Delete, tr("Remove"))).clicked() {
-                        remove = Some((i, o.id));
-                    }
                 });
-            }
-            steps.extend(remove.map(|(i, id)| Step::RemoveOutline(i, id)));
+                steps.extend(remove.map(|(i, id)| Step::RemoveSegment(i, id)));
+                if f.segments.is_empty() {
+                    ui.weak(tr("No segments yet: draw them in the plant layout."));
+                }
+            });
+            ui.add_space(6.0);
+            openecraft_panes::ui_kit::card(ui, |ui| {
+                ui.label(RichText::new(tr("Places")).strong()).on_hover_text(tr("Enclosures (+CAB1), devices (-M1) and machine locations (+M1) at the nodes"));
+                let mut remove = None;
+                egui::ScrollArea::horizontal().id_salt("fplaces_scroll").auto_shrink([false, true]).show(ui, |ui| {
+                    egui::Grid::new("fplaces").striped(true).spacing([6.0, 4.0]).show(ui, |ui| {
+                        for (i, pl) in f.places.iter_mut().enumerate() {
+                            ui.add(egui::TextEdit::singleline(&mut pl.tag).desired_width(110.0).font(egui::TextStyle::Monospace));
+                            node_combo(ui, ("fp", i), &mut pl.node);
+                            ui.add(egui::DragValue::new(&mut pl.drop).speed(0.1).range(0.0..=100.0).clamp_existing_to_range(false).suffix(" m")).on_hover_text(tr("Length from the node to the device"));
+                            if gated(ui, on, true, |ui| icons::button(ui, Icon::Delete, tr("Remove"))).clicked() {
+                                remove = Some((i, pl.tag.clone()));
+                            }
+                            ui.end_row();
+                        }
+                    });
+                });
+                steps.extend(remove.map(|(i, tag)| Step::RemovePlace(i, tag)));
+            });
+            ui.add_space(6.0);
+            openecraft_panes::ui_kit::card(ui, |ui| {
+                openecraft_panes::ui_kit::card_header(ui, tr("Outlines"));
+                let mut remove = None;
+                for (i, o) in f.outlines.iter_mut().enumerate() {
+                    ui.horizontal_wrapped(|ui| {
+                        let selected = self.field_ui.outline_sel == Some(o.id);
+                        if ui.selectable_label(selected, "⬉").on_hover_text(tr("Select")).clicked() {
+                            self.field_ui.outline_sel = if selected { None } else { Some(o.id) };
+                        }
+                        ui.add(egui::TextEdit::singleline(&mut o.name).desired_width(110.0));
+                        ui.checkbox(&mut o.conductive, tr("Conductive frame")).on_hover_text(tr("Must be connected to the equipotential bonding"));
+                        ui.weak(tr_fmt!("{} corners", o.points.len()));
+                        if gated(ui, on, true, |ui| icons::button(ui, Icon::Delete, tr("Remove"))).clicked() {
+                            remove = Some((i, o.id));
+                        }
+                    });
+                }
+                steps.extend(remove.map(|(i, id)| Step::RemoveOutline(i, id)));
+            });
         });
     }
 
@@ -449,94 +463,102 @@ impl App {
         let f = &self.session.prj.field;
         let mut apply = false;
         let mut report = false;
-        ui.horizontal(|ui| {
-            apply = gated(ui, on, plan.cables.iter().any(|c| c.routed()), |ui| ui.button(tr("Take over cut lengths"))).on_hover_text(tr("Set the cable lengths to the planned cut lengths")).clicked();
-            report = icons::text_button(ui, Icon::Report, tr("Report")).clicked();
-            ui.weak(tr_fmt!("{} parts of the network", plan.islands));
-        });
-        if plan.cables.is_empty() {
-            ui.weak(tr("No field cables: place the enclosures and field devices at nodes of the route network."));
-        }
-        let mut select = None;
-        egui::ScrollArea::vertical().id_salt("fcab").max_height(260.0).show(ui, |ui| {
-            egui::Grid::new("fcables").striped(true).spacing([8.0, 4.0]).show(ui, |ui| {
-                for h in [tr("Cable"), tr("From"), tr("To"), tr("Class"), tr("Route"), tr("Length"), tr("Cut length"), tr("Status")] {
-                    ui.label(RichText::new(h).strong());
-                }
-                ui.end_row();
-                for c in &plan.cables {
-                    if ui.selectable_label(self.field_ui.cable.as_deref() == Some(c.cable.as_str()), RichText::new(&c.cable).monospace()).clicked() {
-                        select = Some(c.cable.clone());
-                    }
-                    ui.label(&c.ends[0]);
-                    ui.label(&c.ends[1]);
-                    ui.label(c.class.title());
-                    ui.label(c.segments.iter().map(|&s| f.segment_name(s)).collect::<Vec<_>>().join(" › "));
-                    ui.label(if c.routed() { format!("{:.1} m", c.length) } else { "–".into() });
-                    ui.label(if c.routed() { format!("{:.1} m", c.cut) } else { "–".into() });
-                    if c.routed() {
-                        ui.label(c.status_text());
-                    } else {
-                        ui.colored_label(Color32::from_rgb(220, 80, 60), c.status_text());
-                    }
-                    ui.end_row();
-                }
+        openecraft_panes::ui_kit::toolbar(ui, |ui| {
+            ui.horizontal_wrapped(|ui| {
+                apply = gated(ui, on, plan.cables.iter().any(|c| c.routed()), |ui| ui.button(tr("Take over cut lengths"))).on_hover_text(tr("Set the cable lengths to the planned cut lengths")).clicked();
+                report = icons::text_button(ui, Icon::Report, tr("Report")).clicked();
+                ui.weak(tr_fmt!("{} parts of the network", plan.islands));
             });
         });
-        if let Some(c) = select {
-            self.field_ui.cable = Some(c);
-        }
-        // Route definition of the selected cable.
-        if let Some(tag) = self.field_ui.cable.clone().filter(|t| self.session.prj.cable(t).is_some()) {
-            ui.separator();
-            ui.label(RichText::new(tr_fmt!("Route definition of {}", tag)).strong());
-            let f = &self.session.prj.field;
-            let names: Vec<(u64, String)> = f.nodes.iter().map(|n| (n.id, f.node_name(n.id))).collect();
-            let segs: Vec<(u64, String)> = f.segments.iter().map(|s| (s.id, f.segment_name(s.id))).collect();
-            let def = f.routes.iter().find(|r| r.cable == tag).cloned().unwrap_or_default();
-            let (mut via, mut avoid) = (def.via.clone(), def.avoid.clone());
-            ui.add_enabled_ui(on, |ui| {
-            ui.horizontal_wrapped(|ui| {
-                ui.label(tr("Via:"));
-                let mut remove = None;
-                for (i, v) in via.iter().enumerate() {
-                    let name = names.iter().find(|n| n.0 == *v).map(|n| n.1.as_str()).unwrap_or("?");
-                    if ui.small_button(format!("{name} ✖")).on_hover_text(tr("Remove")).clicked() {
-                        remove = Some(i);
-                    }
+        let mut select = None;
+        egui::ScrollArea::vertical().id_salt("fcab_pane").auto_shrink([false, false]).show(ui, |ui| {
+            openecraft_panes::ui_kit::card(ui, |ui| {
+                if plan.cables.is_empty() {
+                    ui.weak(tr("No field cables: place the enclosures and field devices at nodes of the route network."));
                 }
-                if let Some(i) = remove {
-                    via.remove(i);
-                }
-                ui.menu_button(tr("Add node"), |ui| {
-                    for (id, name) in &names {
-                        if ui.button(name).clicked() {
-                            via.push(*id);
-                            ui.close();
+                egui::ScrollArea::horizontal().id_salt("fcab").auto_shrink([false, true]).show(ui, |ui| {
+                    egui::Grid::new("fcables").striped(true).spacing([8.0, 4.0]).show(ui, |ui| {
+                        for h in [tr("Cable"), tr("From"), tr("To"), tr("Class"), tr("Route"), tr("Length"), tr("Cut length"), tr("Status")] {
+                            ui.label(RichText::new(h).strong());
                         }
-                    }
+                        ui.end_row();
+                        for c in &plan.cables {
+                            if ui.selectable_label(self.field_ui.cable.as_deref() == Some(c.cable.as_str()), RichText::new(&c.cable).monospace()).clicked() {
+                                select = Some(c.cable.clone());
+                            }
+                            ui.label(&c.ends[0]);
+                            ui.label(&c.ends[1]);
+                            ui.label(c.class.title());
+                            ui.label(c.segments.iter().map(|&s| f.segment_name(s)).collect::<Vec<_>>().join(" › "));
+                            ui.label(if c.routed() { format!("{:.1} m", c.length) } else { "–".into() });
+                            ui.label(if c.routed() { format!("{:.1} m", c.cut) } else { "–".into() });
+                            if c.routed() {
+                                ui.label(c.status_text());
+                            } else {
+                                ui.colored_label(Color32::from_rgb(220, 80, 60), c.status_text());
+                            }
+                            ui.end_row();
+                        }
+                    });
                 });
             });
-            ui.horizontal_wrapped(|ui| {
-                ui.label(tr("Avoid:"));
-                for (id, name) in &segs {
-                    let mut set = avoid.contains(id);
-                    if ui.checkbox(&mut set, name).changed() {
-                        if set {
-                            avoid.push(*id);
-                        } else {
-                            avoid.retain(|x| x != id);
-                        }
-                    }
-                }
-            });
-            })
-            .response
-            .on_disabled_hover_text(plugin_off());
-            if (via.as_slice(), avoid.as_slice()) != (def.via.as_slice(), def.avoid.as_slice()) {
-                steps.push(Step::Route(tag, via, avoid));
+            if let Some(c) = select.take() {
+                self.field_ui.cable = Some(c);
             }
-        }
+            // Route definition of the selected cable.
+            if let Some(tag) = self.field_ui.cable.clone().filter(|t| self.session.prj.cable(t).is_some()) {
+                ui.add_space(6.0);
+                openecraft_panes::ui_kit::card(ui, |ui| {
+                    openecraft_panes::ui_kit::card_header(ui, &tr_fmt!("Route definition of {}", tag));
+                    let f = &self.session.prj.field;
+                    let names: Vec<(u64, String)> = f.nodes.iter().map(|n| (n.id, f.node_name(n.id))).collect();
+                    let segs: Vec<(u64, String)> = f.segments.iter().map(|s| (s.id, f.segment_name(s.id))).collect();
+                    let def = f.routes.iter().find(|r| r.cable == tag).cloned().unwrap_or_default();
+                    let (mut via, mut avoid) = (def.via.clone(), def.avoid.clone());
+                    ui.add_enabled_ui(on, |ui| {
+                    ui.horizontal_wrapped(|ui| {
+                        ui.label(tr("Via:"));
+                        let mut remove = None;
+                        for (i, v) in via.iter().enumerate() {
+                            let name = names.iter().find(|n| n.0 == *v).map(|n| n.1.as_str()).unwrap_or("?");
+                            if ui.small_button(format!("{name} ✖")).on_hover_text(tr("Remove")).clicked() {
+                                remove = Some(i);
+                            }
+                        }
+                        if let Some(i) = remove {
+                            via.remove(i);
+                        }
+                        ui.menu_button(tr("Add node"), |ui| {
+                            for (id, name) in &names {
+                                if ui.button(name).clicked() {
+                                    via.push(*id);
+                                    ui.close();
+                                }
+                            }
+                        });
+                    });
+                    ui.horizontal_wrapped(|ui| {
+                        ui.label(tr("Avoid:"));
+                        for (id, name) in &segs {
+                            let mut set = avoid.contains(id);
+                            if ui.checkbox(&mut set, name).changed() {
+                                if set {
+                                    avoid.push(*id);
+                                } else {
+                                    avoid.retain(|x| x != id);
+                                }
+                            }
+                        }
+                    });
+                    })
+                    .response
+                    .on_disabled_hover_text(plugin_off());
+                    if (via.as_slice(), avoid.as_slice()) != (def.via.as_slice(), def.avoid.as_slice()) {
+                        steps.push(Step::Route(tag, via, avoid));
+                    }
+                });
+            }
+        });
         if apply {
             steps.push(Step::TakeLengths);
         }
@@ -557,52 +579,62 @@ impl App {
             });
         };
         let mut report = false;
-        ui.horizontal(|ui| {
-            // A bond needs a second bonding point beside the main earthing terminal.
-            let second = names.iter().any(|n| *n != field.rules.main_earth);
-            if gated(ui, on, second, |ui| icons::text_button(ui, Icon::Plus, tr("Bonding conductor"))).clicked() {
-                steps.push(Step::AddBond);
-            }
-            report = icons::text_button(ui, Icon::Report, tr("Report")).clicked();
+        openecraft_panes::ui_kit::toolbar(ui, |ui| {
+            ui.horizontal_wrapped(|ui| {
+                // A bond needs a second bonding point beside the main earthing terminal.
+                let second = names.iter().any(|n| *n != field.rules.main_earth);
+                if gated(ui, on, second, |ui| icons::text_button(ui, Icon::Plus, tr("Bonding conductor"))).clicked() {
+                    steps.push(Step::AddBond);
+                }
+                report = icons::text_button(ui, Icon::Report, tr("Report")).clicked();
+            });
         });
         let mut remove = None;
-        egui::Grid::new("fbonds").striped(true).spacing([6.0, 4.0]).show(ui, |ui| {
-            for h in [tr("From"), tr("To"), tr("Kind"), tr("Cross-section"), tr("Length"), tr("Part"), ""] {
-                ui.label(RichText::new(h).strong());
-            }
-            ui.end_row();
-            for (i, b) in field.bonds.iter_mut().enumerate() {
-                point_combo(ui, ("fba", i), &mut b.a);
-                point_combo(ui, ("fbb", i), &mut b.b);
-                egui::ComboBox::from_id_salt(("fbk", i)).selected_text(b.kind.title()).show_ui(ui, |ui| {
-                    for k in BondKind::ALL {
-                        ui.selectable_value(&mut b.kind, k, k.title());
+        egui::ScrollArea::vertical().id_salt("fbond_pane").auto_shrink([false, false]).show(ui, |ui| {
+            openecraft_panes::ui_kit::card(ui, |ui| {
+                egui::ScrollArea::horizontal().id_salt("fbonds_scroll").auto_shrink([false, true]).show(ui, |ui| {
+                    egui::Grid::new("fbonds").striped(true).spacing([6.0, 4.0]).show(ui, |ui| {
+                        for h in [tr("From"), tr("To"), tr("Kind"), tr("Cross-section"), tr("Length"), tr("Part"), ""] {
+                            ui.label(RichText::new(h).strong());
+                        }
+                        ui.end_row();
+                        for (i, b) in field.bonds.iter_mut().enumerate() {
+                            point_combo(ui, ("fba", i), &mut b.a);
+                            point_combo(ui, ("fbb", i), &mut b.b);
+                            egui::ComboBox::from_id_salt(("fbk", i)).selected_text(b.kind.title()).show_ui(ui, |ui| {
+                                for k in BondKind::ALL {
+                                    ui.selectable_value(&mut b.kind, k, k.title());
+                                }
+                            });
+                            ui.add(egui::TextEdit::singleline(&mut b.cross_section).desired_width(40.0).hint_text("mm²"));
+                            ui.add(egui::DragValue::new(&mut b.length).speed(0.1).range(0.0..=1000.0).clamp_existing_to_range(false).suffix(" m"));
+                            ui.add(egui::TextEdit::singleline(&mut b.part).desired_width(90.0).hint_text(tr("part number")));
+                            if gated(ui, on, true, |ui| icons::button(ui, Icon::Delete, tr("Remove"))).clicked() {
+                                remove = Some((i, b.id));
+                            }
+                            ui.end_row();
+                        }
+                    });
+                });
+            });
+            ui.add_space(6.0);
+            openecraft_panes::ui_kit::card(ui, |ui| {
+                openecraft_panes::ui_kit::card_header(ui, tr("Bonding points"));
+                egui::Grid::new("fbpoints").striped(true).show(ui, |ui| {
+                    for p in &points {
+                        ui.monospace(&p.name);
+                        ui.label(p.kind.title());
+                        if p.bonded {
+                            ui.colored_label(crate::style::ok(), tr("bonded"));
+                        } else {
+                            ui.colored_label(crate::style::lock(), tr("not bonded"));
+                        }
+                        ui.end_row();
                     }
                 });
-                ui.add(egui::TextEdit::singleline(&mut b.cross_section).desired_width(40.0).hint_text("mm²"));
-                ui.add(egui::DragValue::new(&mut b.length).speed(0.1).range(0.0..=1000.0).clamp_existing_to_range(false).suffix(" m"));
-                ui.add(egui::TextEdit::singleline(&mut b.part).desired_width(90.0).hint_text(tr("part number")));
-                if gated(ui, on, true, |ui| icons::button(ui, Icon::Delete, tr("Remove"))).clicked() {
-                    remove = Some((i, b.id));
-                }
-                ui.end_row();
-            }
+            });
         });
         steps.extend(remove.map(|(i, id)| Step::RemoveBond(i, id)));
-        ui.separator();
-        ui.label(RichText::new(tr("Bonding points")).strong());
-        egui::Grid::new("fbpoints").striped(true).show(ui, |ui| {
-            for p in &points {
-                ui.monospace(&p.name);
-                ui.label(p.kind.title());
-                if p.bonded {
-                    ui.colored_label(crate::style::ok(), tr("bonded"));
-                } else {
-                    ui.colored_label(crate::style::lock(), tr("not bonded"));
-                }
-                ui.end_row();
-            }
-        });
         if report {
             self.report_kind = ReportKind::Bonding.into();
             self.show_reports = true;
@@ -612,78 +644,86 @@ impl App {
     fn field_accessories(&mut self, ui: &mut egui::Ui, field: &mut Field, steps: &mut Vec<Step>, on: bool) {
         let cables: Vec<String> = self.session.prj.cables.iter().map(|c| c.tag.clone()).collect();
         let ends = |cable: &str| self.session.analysis.field.cable(cable).map(|c| c.ends.clone());
-        if gated(ui, on, !cables.is_empty(), |ui| icons::text_button(ui, Icon::Plus, tr("Accessory"))).clicked() {
-            let cable = self.field_ui.cable.clone().filter(|c| cables.contains(c)).unwrap_or_else(|| cables[0].clone());
-            steps.push(Step::AddAccessory(cable));
-        }
+        openecraft_panes::ui_kit::toolbar(ui, |ui| {
+            if gated(ui, on, !cables.is_empty(), |ui| icons::text_button(ui, Icon::Plus, tr("Accessory"))).clicked() {
+                let cable = self.field_ui.cable.clone().filter(|c| cables.contains(c)).unwrap_or_else(|| cables[0].clone());
+                steps.push(Step::AddAccessory(cable));
+            }
+        });
         let mut remove = None;
-        egui::ScrollArea::vertical().id_salt("facc").show(ui, |ui| {
-            egui::Grid::new("faccs").striped(true).spacing([6.0, 4.0]).show(ui, |ui| {
-                for h in [tr("Cable"), tr("End"), tr("Kind"), tr("Part"), tr("Quantity"), ""] {
-                    ui.label(RichText::new(h).strong());
-                }
-                ui.end_row();
-                for (i, a) in field.accessories.iter_mut().enumerate() {
-                    egui::ComboBox::from_id_salt(("fac", i)).width(80.0).selected_text(a.cable.clone()).show_ui(ui, |ui| {
-                        for c in &cables {
-                            ui.selectable_value(&mut a.cable, c.clone(), c);
-                        }
-                    });
-                    let shown = if a.at.is_empty() { tr("both ends").to_string() } else { a.at.clone() };
-                    let mut at = a.at.clone();
-                    egui::ComboBox::from_id_salt(("fae", i)).width(90.0).selected_text(shown).show_ui(ui, |ui| {
-                        ui.selectable_value(&mut at, String::new(), tr("both ends"));
-                        for e in ends(&a.cable).into_iter().flatten() {
-                            ui.selectable_value(&mut at, e.clone(), e);
-                        }
-                    });
-                    if at != a.at {
-                        a.set_at(at);
-                    }
-                    egui::ComboBox::from_id_salt(("fak", i)).selected_text(a.kind.title()).show_ui(ui, |ui| {
-                        for k in AccessoryKind::ALL {
-                            ui.selectable_value(&mut a.kind, k, k.title());
-                        }
-                    });
-                    ui.add(egui::TextEdit::singleline(&mut a.part).desired_width(110.0).hint_text(tr("part number")));
-                    ui.add(egui::DragValue::new(&mut a.count).range(1..=999).clamp_existing_to_range(false));
-                    if gated(ui, on, true, |ui| icons::button(ui, Icon::Delete, tr("Remove"))).clicked() {
-                        remove = Some((i, a.id));
+        openecraft_panes::ui_kit::card(ui, |ui| {
+            egui::ScrollArea::both().id_salt("facc").auto_shrink([false, false]).show(ui, |ui| {
+                egui::Grid::new("faccs").striped(true).spacing([6.0, 4.0]).show(ui, |ui| {
+                    for h in [tr("Cable"), tr("End"), tr("Kind"), tr("Part"), tr("Quantity"), ""] {
+                        ui.label(RichText::new(h).strong());
                     }
                     ui.end_row();
+                    for (i, a) in field.accessories.iter_mut().enumerate() {
+                        egui::ComboBox::from_id_salt(("fac", i)).width(80.0).selected_text(a.cable.clone()).show_ui(ui, |ui| {
+                            for c in &cables {
+                                ui.selectable_value(&mut a.cable, c.clone(), c);
+                            }
+                        });
+                        let shown = if a.at.is_empty() { tr("both ends").to_string() } else { a.at.clone() };
+                        let mut at = a.at.clone();
+                        egui::ComboBox::from_id_salt(("fae", i)).width(90.0).selected_text(shown).show_ui(ui, |ui| {
+                            ui.selectable_value(&mut at, String::new(), tr("both ends"));
+                            for e in ends(&a.cable).into_iter().flatten() {
+                                ui.selectable_value(&mut at, e.clone(), e);
+                            }
+                        });
+                        if at != a.at {
+                            a.set_at(at);
+                        }
+                        egui::ComboBox::from_id_salt(("fak", i)).selected_text(a.kind.title()).show_ui(ui, |ui| {
+                            for k in AccessoryKind::ALL {
+                                ui.selectable_value(&mut a.kind, k, k.title());
+                            }
+                        });
+                        ui.add(egui::TextEdit::singleline(&mut a.part).desired_width(110.0).hint_text(tr("part number")));
+                        ui.add(egui::DragValue::new(&mut a.count).range(1..=999).clamp_existing_to_range(false));
+                        if gated(ui, on, true, |ui| icons::button(ui, Icon::Delete, tr("Remove"))).clicked() {
+                            remove = Some((i, a.id));
+                        }
+                        ui.end_row();
+                    }
+                });
+                if self.session.prj.field.accessories.is_empty() {
+                    ui.weak(tr("No accessories: glands, connectors, shield clamps … go into the bill of materials and are checked against the cable."));
                 }
             });
         });
         steps.extend(remove.map(|(i, id)| Step::RemoveAccessory(i, id)));
-        if self.session.prj.field.accessories.is_empty() {
-            ui.weak(tr("No accessories: glands, connectors, shield clamps … go into the bill of materials and are checked against the cable."));
-        }
     }
 
     fn field_rules(ui: &mut egui::Ui, field: &mut Field) {
         let r = &mut field.rules;
-        egui::Grid::new("frules").num_columns(2).spacing([12.0, 6.0]).show(ui, |ui| {
-            ui.label(tr("Reserve per cable end"));
-            ui.add(egui::DragValue::new(&mut r.reserve).speed(0.1).range(0.0..=20.0).clamp_existing_to_range(false).suffix(" m"));
-            ui.end_row();
-            ui.label(tr("Length inside an enclosure"));
-            ui.add(egui::DragValue::new(&mut r.cabinet).speed(0.1).range(0.0..=20.0).clamp_existing_to_range(false).suffix(" m"));
-            ui.end_row();
-            ui.label(tr("Cut length step"));
-            ui.add(egui::DragValue::new(&mut r.cut).speed(0.1).range(0.0..=50.0).clamp_existing_to_range(false).suffix(" m"));
-            ui.end_row();
-            ui.label(tr("Maximum fill of a carrier"));
-            ui.add(egui::DragValue::new(&mut r.fill).speed(1.0).range(1.0..=100.0).clamp_existing_to_range(false).suffix(" %"));
-            ui.end_row();
-            ui.label(tr("Bend radius in drag chains"));
-            ui.add(egui::DragValue::new(&mut r.bend_factor).speed(0.5).range(1.0..=30.0).clamp_existing_to_range(false).suffix(" × Ø"));
-            ui.end_row();
-            ui.label(tr("Main earthing terminal"));
-            ui.text_edit_singleline(&mut r.main_earth);
-            ui.end_row();
-            ui.label("");
-            ui.checkbox(&mut r.continuity, tr("Metal carriers meeting at a node are connected"));
-            ui.end_row();
+        egui::ScrollArea::vertical().id_salt("frules_scroll").auto_shrink([false, false]).show(ui, |ui| {
+            openecraft_panes::ui_kit::card(ui, |ui| {
+                egui::Grid::new("frules").num_columns(2).spacing([12.0, 6.0]).show(ui, |ui| {
+                    ui.label(tr("Reserve per cable end"));
+                    ui.add(egui::DragValue::new(&mut r.reserve).speed(0.1).range(0.0..=20.0).clamp_existing_to_range(false).suffix(" m"));
+                    ui.end_row();
+                    ui.label(tr("Length inside an enclosure"));
+                    ui.add(egui::DragValue::new(&mut r.cabinet).speed(0.1).range(0.0..=20.0).clamp_existing_to_range(false).suffix(" m"));
+                    ui.end_row();
+                    ui.label(tr("Cut length step"));
+                    ui.add(egui::DragValue::new(&mut r.cut).speed(0.1).range(0.0..=50.0).clamp_existing_to_range(false).suffix(" m"));
+                    ui.end_row();
+                    ui.label(tr("Maximum fill of a carrier"));
+                    ui.add(egui::DragValue::new(&mut r.fill).speed(1.0).range(1.0..=100.0).clamp_existing_to_range(false).suffix(" %"));
+                    ui.end_row();
+                    ui.label(tr("Bend radius in drag chains"));
+                    ui.add(egui::DragValue::new(&mut r.bend_factor).speed(0.5).range(1.0..=30.0).clamp_existing_to_range(false).suffix(" × Ø"));
+                    ui.end_row();
+                    ui.label(tr("Main earthing terminal"));
+                    ui.text_edit_singleline(&mut r.main_earth);
+                    ui.end_row();
+                    ui.label("");
+                    ui.checkbox(&mut r.continuity, tr("Metal carriers meeting at a node are connected"));
+                    ui.end_row();
+                });
+            });
         });
     }
 }
