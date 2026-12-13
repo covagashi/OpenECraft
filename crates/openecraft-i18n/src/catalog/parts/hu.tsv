@@ -14,6 +14,8 @@ A project names who changed it last.	A projekt megnevezi, hogy ki módosította 
 A role is a set of rights. Grants give a user or a group a role on projects (* and ? as wildcards, * for all); a deny grant takes the rights of the role away, whatever other grants give.	A szerepkör jogok halmaza. A hozzárendelések egy felhasználónak vagy csoportnak szerepkört adnak projektekre (* és ? helyettesítő karakterként, * mindegyikre); a megtagadó hozzárendelés elveszi a szerepkör jogait, bármit adnak is más hozzárendelések.
 A role is a set of rights. Grants give a user or a group a role on the parts of a manufacturer (* and ? as wildcards, * for all); a deny grant takes the rights of the role away, whatever other grants give.	A szerepkör jogok halmaza. A hozzárendelések egy felhasználónak vagy csoportnak szerepkört adnak egy gyártó alkatrészeire (* és ? helyettesítő karakterként, * mindegyikre); a megtagadó hozzárendelés elveszi a szerepkör jogait, bármit adnak is más hozzárendelések.
 A user name must not be empty or contain blanks	A felhasználónév nem lehet üres, és nem tartalmazhat szóközt
+A workspace named {} exists already	Már van {} nevű munkaterület
+A workspace needs a name	A munkaterületnek nevet kell adni
 Accept any certificate (test installations only)	Bármely tanúsítvány elfogadása (csak teszttelepítések)
 Access rights	Hozzáférési jogok
 Access settings saved	Hozzáférési beállítások mentve
@@ -317,6 +319,7 @@ No users	Nincsenek felhasználók
 Nobody works on a project	Senki sem dolgozik projekten
 Non-return valves	Visszacsapó szelepek
 None (only grants)	Nincs (csak hozzárendelések)
+Not a workspace file: {}	Nem munkaterület-fájl: {}
 Not mounted	Nincs felszerelve
 Not saved	Nincs mentve
 Nothing to save	Nincs mit menteni
@@ -599,7 +602,9 @@ Transmitter	Távadó
 Transporter	Szállítóeszköz
 Undefined	Nem definiált
 Under the part (base)	A cikk alatt (alap)
+Unknown conflict rule: {} (refuse or rename)	Ismeretlen ütközési szabály: {} (refuse vagy rename)
 Unknown format	Ismeretlen formátum
+Unknown workspace template: {} ({})	Ismeretlen munkaterület-sablon: {} ({})
 Uploading {} to Vault ({} %)…	{} feltöltése a Vaultba ({} %)…
 Uploading {} to Vault…	{} feltöltése a Vaultba…
 User account	Felhasználói fiók

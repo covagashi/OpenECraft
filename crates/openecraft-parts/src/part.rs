@@ -473,6 +473,10 @@ pub struct Part {
     /// by pointer).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub model_3d: Option<Shared<Mesh3d>>,
+    /// Light distribution of a luminaire, read from the manufacturer's LDT or IES file
+    /// ([`crate::photometry`]); it travels with the part like its 3D model.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub photometry: Option<Shared<crate::photometry::Photometry>>,
     /// Terminals for wiring in the panel layout; empty: generated from the function
     /// templates ([`Part::connection_points_or_default`]).
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -589,6 +593,7 @@ impl Default for Part {
             components: Vec::new(),
             model_2d: None,
             model_3d: None,
+            photometry: None,
             connection_points: Vec::new(),
             catalog: String::new(),
             lifecycle: Lifecycle::Active,

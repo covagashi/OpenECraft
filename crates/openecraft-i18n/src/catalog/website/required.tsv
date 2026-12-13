@@ -7,7 +7,6 @@
 2019	2019	2019	2019
 3 and 5 times the rated current	dem 3- und 5-fachen Bemessungsstrom	3 et 5 fois le courant assigné	3 y 5 veces la corriente nominal
 300/300 V, 300/500 V, 450/750 V	300/300 V, 300/500 V, 450/750 V	300/300 V, 300/500 V, 450/750 V	300/300 V, 300/500 V, 450/750 V
-3D	3D	3D	3D
 3D models	3D-Modelle	Modèles 3D	Modelos 3D
 5 and 10 times the rated current	dem 5- und 10-fachen Bemessungsstrom	5 et 10 fois le courant assigné	5 y 10 veces la corriente nominal
 5/2 directional valves, solenoid operated, spring return	5/2-Wegeventile, elektromagnetisch betätigt, Federrückstellung	Distributeurs 5/2 à commande électromagnétique et rappel par ressort	Válvulas distribuidoras 5/2, accionadas por electroimán, con retorno por muelle
@@ -122,7 +121,6 @@ Cable size calculator	Kabelquerschnitt-Rechner	Calcul de section de câble	Calcu
 Cable size calculator: cross-section for a current – OpenECraft	Kabelquerschnitt-Rechner: Querschnitt für einen Strom – OpenECraft	Calcul de section de câble : section pour un courant – OpenECraft	Calculadora de sección de cables para una corriente – OpenECraft
 Cables of a maker, such as control cables with numbered cores, often carry a trade name instead of a designation; their data sheet gives the same facts.	Leitungen eines Herstellers, etwa Steuerleitungen mit nummerierten Adern, tragen oft einen Handelsnamen statt einer Bezeichnung; ihr Datenblatt nennt dieselben Angaben.	Les câbles d'un fabricant, comme les câbles de commande à conducteurs numérotés, portent souvent un nom commercial au lieu d'une désignation ; leur fiche technique donne les mêmes informations.	Los cables de un fabricante, como los cables de mando con conductores numerados, suelen llevar un nombre comercial en lugar de una designación; su hoja de datos da la misma información.
 Cables, wires, busbars, hoses	Kabel, Leitungen, Sammelschienen, Schläuche	Câbles, fils, jeux de barres, tuyaux	Cables, hilos, barras colectoras, mangueras
-Calculate	Berechnen	Calculer	Calcular
 Calculate the fill level	Füllgrad berechnen	Calculer le taux de remplissage	Calcular el grado de llenado
 Calculate the short-circuit current	Kurzschlussstrom berechnen	Calculer le courant de court-circuit	Calcular la corriente de cortocircuito
 Calculate the voltage drop	Spannungsfall berechnen	Calculer la chute de tension	Calcular la caída de tensión

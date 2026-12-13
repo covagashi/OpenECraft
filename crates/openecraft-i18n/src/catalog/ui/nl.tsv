@@ -65,6 +65,7 @@ Generate from function template	Genereren uit functiesjabloon
 Group by	Groeperen op
 Hides this form and takes a screenshot of the window as it is now	Verbergt dit formulier en maakt een schermafbeelding van het venster zoals het nu is
 Identifying letter of devices using this part (K, Q, S …)	Kenletter van apparaten met dit artikel (K, Q, S …)
+Import LDT / IES…	LDT / IES importeren…
 Import STL / OBJ / STEP / IGES / IFC / JT…	STL / OBJ / STEP / IGES / IFC / JT importeren…
 Import SVG…	SVG importeren…
 Import its model…	Model ervan importeren…
@@ -75,6 +76,7 @@ Isometric view, everything shown	Isometrische weergave, alles zichtbaar
 It connects only to the parts server you name, which receives your requests, your sign-in and the parts you save. Its operator has a privacy notice of their own.	Het maakt alleen verbinding met de artikelserver die u opgeeft; die ontvangt uw verzoeken, uw aanmelding en de artikelen die u opslaat. De exploitant daarvan heeft een eigen privacyverklaring.
 It only works attached to one of the parts it fits; the project check reports it on a device without such a part	Het werkt alleen bevestigd aan een van de artikelen waarop het past; de projectcontrole meldt het bij een apparaat zonder zo'n artikel
 Largest conductor the clamp takes (0: not known)	Grootste geleider die de klem opneemt (0: onbekend)
+Light distribution (LDT, IES)	Lichtverdeling (LDT, IES)
 Links of the catalog {}	Links van de catalogus {}
 Loaded the library {}	Bibliotheek {} geladen
 Loaded {} parts (revision {})	{} artikelen geladen (revisie {})
@@ -155,6 +157,7 @@ Technical details	Technische gegevens
 The 2D front view is used in the panel front view and on mounting layout pages, the 3D model in the 3D panel view. Both are fitted to the mounting data (width × height × depth).	Het 2D-vooraanzicht wordt gebruikt in het vooraanzicht van de kast en op montageplanpagina's, het 3D-model in de 3D-kastweergave. Beide worden aangepast aan de montagegegevens (breedte × hoogte × diepte).
 The address of the server and your settings are kept in your user folder on this computer; the access token and your password are not stored.	Het adres van de server en uw instellingen worden bewaard in uw gebruikersmap op deze computer; het toegangstoken en uw wachtwoord worden niet opgeslagen.
 The editor connects only to the servers you set up: parts servers, project servers, the EPLAN Data Portal and Autodesk Vault receive your requests, your sign-in and what you save to them. Their operators have privacy notices of their own.	De editor maakt alleen verbinding met de servers die u instelt: artikelservers, projectservers, het EPLAN Data Portal en Autodesk Vault ontvangen uw verzoeken, uw aanmelding en wat u daar opslaat. De exploitanten daarvan hebben hun eigen privacyverklaringen.
+The file of the manufacturer with the light a luminaire sends in every direction; the lighting calculation uses it	Het bestand van de fabrikant met het licht dat een armatuur in elke richting uitstraalt; de lichtberekening gebruikt het
 The model ({} × {} × {}) differs from the mounting data ({} × {} × {}); it is stretched to the mounting data.	Het model ({} × {} × {}) wijkt af van de montagegegevens ({} × {} × {}); het wordt uitgerekt tot de montagegegevens.
 The one exception is the preset parts server: the public parts server of the OpenECraft project, https://parts-server.openecraft.org, receives your requests and the IP address of your device when the program connects to it. Enter the address of another parts server to use that one instead.	De enige uitzondering is de vooraf ingestelde onderdelenserver: de openbare onderdelenserver van het OpenECraft-project, https://parts-server.openecraft.org, ontvangt uw verzoeken en het IP-adres van uw apparaat wanneer het programma ermee verbinding maakt. Voer het adres van een andere onderdelenserver in om die te gebruiken.
 The parts manager sets no cookies. It keeps the address of the server and your settings in the storage of your browser; clearing the site data of the browser removes them. The access token and your password are not stored.	Het artikelbeheer plaatst geen cookies. Het bewaart het adres van de server en uw instellingen in de opslag van uw browser; het wissen van de sitegegevens in de browser verwijdert ze. Het toegangstoken en uw wachtwoord worden niet opgeslagen.
@@ -202,6 +205,7 @@ no 2D model	geen 2D-model
 no mounting data	geen montagegegevens
 no size given – the plate keeps 25 mm from the edges	geen maat opgegeven – de plaat blijft 25 mm van de randen
 none – a box of the mounting dimensions is drawn	geen – er wordt een blok met de montageafmetingen getekend
+none – a luminaire is calculated from its luminous flux, shining evenly downwards	geen – een armatuur wordt berekend uit zijn lichtstroom en straalt gelijkmatig naar beneden
 none – a plain rectangle is drawn	geen – er wordt een eenvoudige rechthoek getekend
 none – the enclosure has no mounting plate	geen – de behuizing heeft geen montageplaat
 only needed for uploads	alleen nodig voor uploads
@@ -215,6 +219,7 @@ up to {} mm²	tot {} mm²
 {} changes of part {}	{} wijzigingen van artikel {}
 {} connection points	{} aansluitpunten
 {} favorites	{} favorieten
+{} lm, up to {} cd, {} planes × {} angles	{} lm, tot {} cd, {} vlakken × {} hoeken
 {} mm above	{} mm boven
 {} mm below	{} mm onder
 {} mm in front	{} mm voor
@@ -225,11 +230,11 @@ up to {} mm²	tot {} mm²
 {} wires per connection point	{} draden per aansluitpunt
 {} × {} mm, {} elements	{} × {} mm, {} elementen
 {} × {} mm, {} elements, from the EPLAN macro of the part	{} × {} mm, {} elementen, uit de EPLAN-macro van het artikel
-{} × {} × {} mm	{} × {} × {} mm
 {} × {} × {} mm, {} triangles	{} × {} × {} mm, {} driehoeken
 {}, {} wires per connection point	{}, {} draden per aansluitpunt
 {}: 2D front view with {} elements assigned to {}	{}: 2D-vooraanzicht met {} elementen toegewezen aan {}
 {}: 3D model with {} triangles ({} × {} × {} mm) assigned to {}	{}: 3D-model met {} driehoeken ({} × {} × {} mm) toegewezen aan {}
+{}: light distribution with {} lm assigned to {}	{}: lichtverdeling met {} lm toegewezen aan {}
 {}: mounting plate of {} × {} mm for {}	{}: montageplaat van {} × {} mm voor {}
 {}: the model ({} × {} × {} mm) does not fit into {} as its mounting plate	{}: het model ({} × {} × {} mm) past niet als montageplaat in {}
 ★ Favorites	★ Favorieten

@@ -140,7 +140,7 @@ fn distribute_items(symbols: &Symbols, page: &mut Page, sel: &BTreeSet<u64>, hor
 /// before (devices get new tags, terminals and plug pins new numbers, as when
 /// pasting). Returns the ids of all new items.
 pub fn multiple_copy(prj: &mut Project, page_i: usize, sel: &BTreeSet<u64>, count: usize, offset: P) -> BTreeSet<u64> {
-    let clip = ops::copy(&prj.pages[page_i], sel);
+    let clip = ops::copy_with_data(prj, page_i, sel);
     let b = clip.bounds();
     if !b.is_valid() {
         return BTreeSet::new();

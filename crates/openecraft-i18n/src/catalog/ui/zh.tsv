@@ -65,6 +65,7 @@ Generate from function template	从功能模板生成
 Group by	分组依据
 Hides this form and takes a screenshot of the window as it is now	隐藏此表单，并按窗口当前的样子截图
 Identifying letter of devices using this part (K, Q, S …)	使用此部件的设备的标识字母（K、Q、S …）
+Import LDT / IES…	导入 LDT / IES…
 Import STL / OBJ / STEP / IGES / IFC / JT…	导入 STL / OBJ / STEP / IGES / IFC / JT…
 Import SVG…	导入 SVG…
 Import its model…	导入其模型…
@@ -75,6 +76,7 @@ Isometric view, everything shown	等轴测视图，显示全部
 It connects only to the parts server you name, which receives your requests, your sign-in and the parts you save. Its operator has a privacy notice of their own.	它仅连接到您指定的部件服务器，该服务器会收到您的请求、您的登录信息以及您保存的部件。其运营者有自己的隐私声明。
 It only works attached to one of the parts it fits; the project check reports it on a device without such a part	它只有安装在其适配的部件上才能工作；项目检查会在没有此类部件的设备上报告它
 Largest conductor the clamp takes (0: not known)	端子可接的最大导线（0：未知）
+Light distribution (LDT, IES)	配光 (LDT, IES)
 Links of the catalog {}	目录 {} 的链接
 Loaded the library {}	已加载库 {}
 Loaded {} parts (revision {})	已加载 {} 个部件（修订 {}）
@@ -154,6 +156,7 @@ Technical details	技术信息
 The 2D front view is used in the panel front view and on mounting layout pages, the 3D model in the 3D panel view. Both are fitted to the mounting data (width × height × depth).	2D 正视图用于安装板正视图和安装布局页，3D 模型用于 3D 机柜视图。两者都会按安装数据（宽 × 高 × 深）调整。
 The address of the server and your settings are kept in your user folder on this computer; the access token and your password are not stored.	服务器的地址和您的设置保存在此计算机上您的用户文件夹中；访问令牌和您的密码不会被存储。
 The editor connects only to the servers you set up: parts servers, project servers, the EPLAN Data Portal and Autodesk Vault receive your requests, your sign-in and what you save to them. Their operators have privacy notices of their own.	编辑器仅连接到您设置的服务器：部件服务器、项目服务器、EPLAN Data Portal 和 Autodesk Vault 会收到您的请求、您的登录信息以及您保存到其中的内容。它们的运营者有各自的隐私声明。
+The file of the manufacturer with the light a luminaire sends in every direction; the lighting calculation uses it	制造商提供的文件，含灯具向各个方向发出的光线；照明计算使用它
 The model ({} × {} × {}) differs from the mounting data ({} × {} × {}); it is stretched to the mounting data.	模型（{} × {} × {}）与安装数据（{} × {} × {}）不同；它将被拉伸为安装数据的尺寸。
 The one exception is the preset parts server: the public parts server of the OpenECraft project, https://parts-server.openecraft.org, receives your requests and the IP address of your device when the program connects to it. Enter the address of another parts server to use that one instead.	只有一个例外，即预设的零件服务器：程序连接到 OpenECraft 项目的公共零件服务器 https://parts-server.openecraft.org 时，它会收到您的请求和您设备的 IP 地址。输入另一个零件服务器的地址即可改用该服务器。
 The parts manager sets no cookies. It keeps the address of the server and your settings in the storage of your browser; clearing the site data of the browser removes them. The access token and your password are not stored.	部件管理器不设置任何 Cookie。它将服务器的地址和您的设置保存在浏览器的存储中；清除浏览器的网站数据会将其删除。访问令牌和您的密码不会被存储。
@@ -201,6 +204,7 @@ no 2D model	无 2D 模型
 no mounting data	无安装数据
 no size given – the plate keeps 25 mm from the edges	未给出尺寸 – 安装板距边缘 25 mm
 none – a box of the mounting dimensions is drawn	无 – 绘制一个安装尺寸的长方体
+none – a luminaire is calculated from its luminous flux, shining evenly downwards	无：灯具按其光通量计算，均匀向下发光
 none – a plain rectangle is drawn	无 – 绘制一个简单矩形
 none – the enclosure has no mounting plate	无 – 机柜没有安装板
 only needed for uploads	仅上传时需要
@@ -214,6 +218,7 @@ up to {} mm²	最多 {} mm²
 {} changes of part {}	部件 {1} 的 {0} 处更改
 {} connection points	{} 个连接点
 {} favorites	{} 个收藏
+{} lm, up to {} cd, {} planes × {} angles	{} lm，最高 {} cd，{} 个平面 × {} 个角度
 {} mm above	上方 {} mm
 {} mm below	下方 {} mm
 {} mm in front	前方 {} mm
@@ -224,11 +229,11 @@ up to {} mm²	最多 {} mm²
 {} wires per connection point	每个连接点 {} 根导线
 {} × {} mm, {} elements	{} × {} mm，{} 个元素
 {} × {} mm, {} elements, from the EPLAN macro of the part	{} × {} mm，{} 个元素，来自部件的 EPLAN 宏
-{} × {} × {} mm	{} × {} × {} mm
 {} × {} × {} mm, {} triangles	{} × {} × {} mm，{} 个三角形
 {}, {} wires per connection point	{}，每个连接点 {} 根导线
 {}: 2D front view with {} elements assigned to {}	{0}：包含 {1} 个元素的 2D 正视图已分配给 {2}
 {}: 3D model with {} triangles ({} × {} × {} mm) assigned to {}	{0}：包含 {1} 个三角形（{2} × {3} × {4} mm）的 3D 模型已分配给 {5}
+{}: light distribution with {} lm assigned to {}	{}：配光，{} lm 分配给 {}
 {}: mounting plate of {} × {} mm for {}	{0}：{3} 的安装板 {1} × {2} mm
 {}: the model ({} × {} × {} mm) does not fit into {} as its mounting plate	{0}：模型（{1} × {2} × {3} mm）无法作为安装板放入 {4}
 ★ Favorites	★ 收藏夹

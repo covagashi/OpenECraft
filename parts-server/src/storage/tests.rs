@@ -703,3 +703,24 @@ fn the_yes_filters_work_in_lists_and_on_favorites() {
         }
     }
 }
+
+#[test]
+fn light_distributions_are_stored_with_the_models() {
+    let full = Part { photometry: Some(Photometry::beam(600.0, 4.0).into()), ..part("LAMP.1") };
+    let (data, models) = split_models(&full);
+    assert!(data.photometry.is_none());
+    let text = serde_json::to_string(&models).unwrap();
+    assert_eq!(content(&join_models(data.clone(), Some(&text))), content(&full));
+    // Models stored before parts had a light distribution, and one this version cannot read.
+    assert!(join_models(data.clone(), Some(r#"{"model_2d":null,"model_3d":null}"#)).photometry.is_none());
+    assert!(join_models(data, Some(r#"{"photometry":"dark"}"#)).photometry.is_none());
+    // A part without one stores no key for it.
+    let plain = Part { connection_points: full.connection_points.clone(), eplan_variants: vec![serde_json::json!({ "symbol": "S" }).into()], ..part("PLAIN.1") };
+    assert!(!serde_json::to_string(&split_models(&plain).1).unwrap().contains("photometry"));
+    for mut store in stores() {
+        store.put_parts("u", vec![full.clone()]).unwrap();
+        assert_eq!(store.get("LAMP.1").unwrap().unwrap().photometry, full.photometry);
+        let brief = PartQuery { numbers: vec!["LAMP.1".into()], brief: true, ..Default::default() };
+        assert!(store.search(&brief).unwrap().parts[0].photometry.is_none());
+    }
+}

@@ -401,7 +401,7 @@ fn set_project_info_writes_a_setting_as_set_setting_does() {
     assert!(run(&mut s, "set_project_info", json!({ "properties": { "project.warn_moved": "maybe" } })).is_err());
     assert!(project_values(s.project().unwrap()).is_empty(), "a value the setting refuses is not stored");
     // A project of an older file: the field goes with the value removed.
-    s.legacy_mut().unwrap().wire_settings.warn_moved = true;
+    s.edit("", |p| p.wire_settings.warn_moved = true).unwrap();
     run(&mut s, "set_project_info", json!({ "properties": { "project.warn_moved": "" } })).unwrap();
     assert!(!project_values(s.project().unwrap()).contains_key(WARN_MOVED));
 }
@@ -563,4 +563,52 @@ fn take_replayed_takes_an_index_given_twice_once() {
     run(&mut s, "open_project", json!({ "path": manifest.to_str().unwrap() })).unwrap();
     assert_eq!(run(&mut s, "take_replayed", json!({ "take": "1,1" })).unwrap(), json!({ "taken": 1, "kept": 2 }));
     assert_eq!(s.project().unwrap().pages[1].name, "Ours 1");
+}
+
+#[test]
+fn a_batch_of_a_thousand_commands_analyses_once_and_undoes_as_one_step() {
+    let mut s = session();
+    run(&mut s, "new_project", json!({ "demo": true })).unwrap();
+    run(&mut s, "set_report_scheme", json!({ "name": "Short", "kind": "device_list", "form": { "rows": 2 } })).unwrap();
+    run(&mut s, "set_report_block", json!({ "name": "Devices", "kind": "device_list", "scheme": "Short", "per_group": false })).unwrap();
+    run(&mut s, "generate_report_blocks", json!({})).unwrap();
+    run(&mut s, "add_page", json!({ "name": "S1" })).unwrap();
+    let first = run(&mut s, "list_report_blocks", json!({})).unwrap()[0]["pages"][0].clone();
+    run(&mut s, "set_report_page", json!({ "page": first, "follow": true })).unwrap();
+    let text = |i: usize| json!({ "page": "S1", "x": 20 + (i % 90) * 4, "y": 20 + (i / 90) * 4, "text": format!("T{i}") });
+    // The report pages follow every command run alone: an analysis each.
+    let n = s.analyses;
+    for i in 0..3 {
+        run(&mut s, "add_text", text(i)).unwrap();
+    }
+    assert!(s.analyses - n >= 3);
+    let before = s.project().unwrap().clone();
+    let n = s.analyses;
+    let steps_of_batch: Vec<Value> = (0..1000).map(|i| json!({ "command": "add_text", "args": text(i + 3) })).collect();
+    let done = run(&mut s, "batch", json!({ "steps": steps_of_batch })).unwrap();
+    assert_eq!(s.analyses - n, 1, "a batch analyses once");
+    assert_eq!(done["steps"], 1000);
+    let after = s.project().unwrap().clone();
+    assert_eq!(after.pages.iter().find(|p| p.name == "S1").unwrap().texts.len(), 1003);
+    run(&mut s, "undo", json!({})).unwrap();
+    assert!(*s.project().unwrap() == before, "one undo takes the batch back");
+    run(&mut s, "redo", json!({})).unwrap();
+    assert!(*s.project().unwrap() == after, "one redo brings it again");
+}
+
+#[test]
+fn a_batch_with_a_failing_command_changes_nothing_and_names_it() {
+    let mut s = session();
+    run(&mut s, "new_project", json!({ "demo": true })).unwrap();
+    run(&mut s, "add_page", json!({ "name": "S1" })).unwrap();
+    let (before, can_undo) = (s.project().unwrap().clone(), s.can_undo());
+    let steps = json!([
+        { "command": "add_text", "args": { "page": "S1", "x": 20, "y": 20, "text": "a" } },
+        { "command": "set_page", "args": { "page": "S1", "description": "Power" } },
+        { "command": "add_text", "args": { "page": "S9", "x": 20, "y": 20, "text": "b" } },
+    ]);
+    let e = run(&mut s, "batch", json!({ "steps": steps })).unwrap_err();
+    assert!(e.contains("Step 2 ") && e.contains("add_text"), "{e}");
+    assert!(*s.project().unwrap() == before);
+    assert_eq!((s.can_undo(), s.can_redo()), (can_undo, false));
 }

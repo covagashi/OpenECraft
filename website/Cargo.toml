@@ -41,6 +41,8 @@ openecraft-dwg = { path = "../crates/openecraft-dwg" }
 
 [dev-dependencies]
 openecraft-site = { path = "../crates/openecraft-site" }
+# The setup of the open project in the tests (`Prj::test_edit`).
+openecraft-session = { path = "../crates/openecraft-session", features = ["test-support"] }
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 env_logger = "0.11"

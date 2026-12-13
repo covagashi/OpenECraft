@@ -7,7 +7,7 @@ fn app() -> (App, egui::Context) {
     let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
     app.own_windows = true;
     app.set_workspace(Workspace::Panel);
-    app.session.prj.legacy_mut().info.name = "First".into();
+    app.session.prj.test_edit().info.name = "First".into();
     (app, ctx)
 }
 
@@ -62,7 +62,7 @@ fn panes_show_the_project_of_the_window_in_front() {
     assert_eq!(app.projects.shown(&app.shell.windows, nav), n);
     assert_eq!(app.project_label(MAIN), "First", "the other project is parked, not lost");
     // An edit goes to the project in front only.
-    app.session.prj.legacy_mut().info.name = "Second B".into();
+    app.session.prj.test_edit().info.name = "Second B".into();
     app.projects.focus(&app.shell.windows, None);
     app.activate(app.projects.front);
     assert_eq!(app.session.prj.info.name, "First");
@@ -122,7 +122,7 @@ fn closing_asks_for_every_project_with_unsaved_changes() {
     let n = second(&mut app, "Second");
     assert!(app.unsaved_projects(true).is_empty());
     let p = app.parked.iter_mut().find(|p| p.project == n).unwrap();
-    p.session.prj.legacy_mut().info.name = "Changed".into();
+    p.session.prj.test_edit().info.name = "Changed".into();
     p.session.commit(true);
     // The front project is clean, a parked one is not: only closing cares.
     assert_eq!(app.unsaved_projects(true), vec![n]);
@@ -230,7 +230,7 @@ fn saving_to_the_project_server_sends_the_main_project_whichever_window_is_in_fr
 fn checking_in_to_the_vault_takes_the_main_project_whichever_window_is_in_front() {
     let (mut app, _ctx) = app();
     for name in ["First A", "First B", "First C"] {
-        app.session.prj.legacy_mut().info.name = name.into();
+        app.session.prj.test_edit().info.name = name.into();
         assert!(app.session.commit(true));
     }
     let rev = app.session.history.rev;
@@ -250,7 +250,7 @@ fn the_locks_of_the_shared_project_stay_off_the_pages_of_another_project() {
     let n = second(&mut app, "Window project");
     app.activate(n);
     let id = 1;
-    app.session.prj.legacy_mut().pages = vec![openecraft_core::model::Page::new(id, "1", "Supply", openecraft_core::model::PageKind::Schematic)];
+    app.session.prj.test_edit().pages = vec![openecraft_core::model::Page::new(id, "1", "Supply", openecraft_core::model::PageKind::Schematic)];
     let mine = openecraft_core::collab::Lock { target: openecraft_core::collab::Target::Page(id), user: "anna".into(), session: "s1".into() };
     app.remote.shared.as_mut().unwrap().locks.push(mine);
     assert!(app.page_lock_mark(id).is_none(), "the page of this project is not the locked one");

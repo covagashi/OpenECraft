@@ -14,6 +14,8 @@ A project names who changed it last.	프로젝트에는 마지막으로 변경�
 A role is a set of rights. Grants give a user or a group a role on projects (* and ? as wildcards, * for all); a deny grant takes the rights of the role away, whatever other grants give.	역할은 권한의 집합입니다. 권한 부여는 사용자 또는 그룹에 프로젝트에 대한 역할을 제공합니다(* 및 ?는 와일드카드, *는 전체). 거부 권한 부여는 다른 권한 부여와 관계없이 역할의 권한을 회수합니다.
 A role is a set of rights. Grants give a user or a group a role on the parts of a manufacturer (* and ? as wildcards, * for all); a deny grant takes the rights of the role away, whatever other grants give.	역할은 권한의 집합입니다. 권한 부여는 사용자 또는 그룹에 제조업체의 부품에 대한 역할을 제공합니다(* 및 ?는 와일드카드, *는 전체). 거부 권한 부여는 다른 권한 부여와 관계없이 역할의 권한을 회수합니다.
 A user name must not be empty or contain blanks	사용자 이름은 비어 있거나 공백을 포함할 수 없습니다
+A workspace named {} exists already	{}(이)라는 작업 공간이 이미 있습니다
+A workspace needs a name	작업 공간에는 이름이 필요합니다
 Accept any certificate (test installations only)	모든 인증서 허용(테스트 설치 전용)
 Access rights	액세스 권한
 Access settings saved	액세스 설정을 저장했습니다
@@ -316,6 +318,7 @@ No users	사용자 없음
 Nobody works on a project	프로젝트에서 작업 중인 사람이 없습니다
 Non-return valves	논리턴 밸브
 None (only grants)	없음(권한 부여만)
+Not a workspace file: {}	작업 공간 파일이 아닙니다: {}
 Not mounted	장착 안 함
 Not saved	저장되지 않음
 Nothing to save	저장할 내용 없음
@@ -596,7 +599,9 @@ Transmission paths	전송 경로
 Transmitter	트랜스미터
 Transporter	운반기
 Undefined	정의되지 않음
+Unknown conflict rule: {} (refuse or rename)	알 수 없는 충돌 규칙: {} (refuse 또는 rename)
 Unknown format	알 수 없는 형식
+Unknown workspace template: {} ({})	알 수 없는 작업 공간 템플릿: {} ({})
 Uploading {} to Vault ({} %)…	{}을(를) Vault에 업로드하는 중({} %)…
 Uploading {} to Vault…	{}을(를) Vault에 업로드하는 중…
 User account	사용자 계정

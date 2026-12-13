@@ -14,6 +14,8 @@ A project names who changed it last.	Un progetto indica chi lo ha modificato per
 A role is a set of rights. Grants give a user or a group a role on projects (* and ? as wildcards, * for all); a deny grant takes the rights of the role away, whatever other grants give.	Un ruolo è un insieme di diritti. Le assegnazioni danno a un utente o a un gruppo un ruolo sui progetti (* e ? come caratteri jolly, * per tutti); un'assegnazione di negazione toglie i diritti del ruolo, qualunque cosa diano le altre assegnazioni.
 A role is a set of rights. Grants give a user or a group a role on the parts of a manufacturer (* and ? as wildcards, * for all); a deny grant takes the rights of the role away, whatever other grants give.	Un ruolo è un insieme di diritti. Le assegnazioni danno a un utente o a un gruppo un ruolo sugli articoli di un produttore (* e ? come caratteri jolly, * per tutti); un'assegnazione di negazione toglie i diritti del ruolo, qualunque cosa diano le altre assegnazioni.
 A user name must not be empty or contain blanks	Un nome utente non può essere vuoto né contenere spazi
+A workspace named {} exists already	Esiste già un'area di lavoro di nome {}
+A workspace needs a name	Un'area di lavoro ha bisogno di un nome
 Accept any certificate (test installations only)	Accetta qualsiasi certificato (solo installazioni di prova)
 Access rights	Diritti di accesso
 Access settings saved	Impostazioni di accesso salvate
@@ -317,6 +319,7 @@ No users	Nessun utente
 Nobody works on a project	Nessuno lavora a un progetto
 Non-return valves	Valvole di non ritorno
 None (only grants)	Nessuno (solo assegnazioni)
+Not a workspace file: {}	Non è un file di aree di lavoro: {}
 Not mounted	Non montato
 Not saved	Non salvato
 Nothing to save	Niente da salvare
@@ -599,7 +602,9 @@ Transmitter	Trasmettitore
 Transporter	Mezzo di trasporto
 Undefined	Non definito
 Under the part (base)	Sotto l'articolo (base)
+Unknown conflict rule: {} (refuse or rename)	Regola di conflitto sconosciuta: {} (refuse o rename)
 Unknown format	Formato sconosciuto
+Unknown workspace template: {} ({})	Modello di area di lavoro sconosciuto: {} ({})
 Uploading {} to Vault ({} %)…	Caricamento di {} in Vault ({} %)…
 Uploading {} to Vault…	Caricamento di {} in Vault…
 User account	Account utente

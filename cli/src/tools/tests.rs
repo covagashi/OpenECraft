@@ -35,10 +35,16 @@ fn tool_and_parameter_names_are_unique_snake_case() {
     // another project file; 115: `copy_project` reads and writes project files on disk;
     // 116: `check_files` reads the files of a project on disk too; 117: `reorganize_project`
     // rewrites the files of a project folder after copying it beside the folder; 118:
-    // `import_into` reads a file on disk with the mergers of the plugins; 119: `fold_journal` asks the editor that
-    // hosts a project folder to fold, for the pre-commit hook; 121: `replay_conflicts` and
-    // `take_replayed` decide the conflicts the session's opening of a project folder replayed.
-    assert!(all().count() <= 121, "the project commands are plugin commands: {}", all().count());
+    // `import_into` reads a file on disk with the mergers of the plugins; 119:
+    // `import_photometry` reads the LDT or IES file of a luminaire (its text goes to the
+    // plugin command `set_part_photometry` otherwise); 120: `import_weather` reads the
+    // weather file of a place (its text goes to the plugin command `set_weather` otherwise); 121:
+    // `batch` runs plugin commands as one step of the session's undo history; 122 to 128: the
+    // workspace tools read and write the workspace files of the editor, which belong to no
+    // project; 129: `fold_journal` asks the editor that hosts a project folder to fold, for the
+    // pre-commit hook; 131: `replay_conflicts` and `take_replayed` decide the conflicts the
+    // session's opening of a project folder replayed.
+    assert!(all().count() <= 131, "the project commands are plugin commands: {}", all().count());
 }
 
 #[test]
@@ -211,6 +217,24 @@ fn pages_a_report_block_follows_a_command_with_are_in_its_undo_step() {
 }
 
 #[test]
+fn report_blocks_that_still_fit_their_rows_cost_a_command_no_copy_of_the_project() {
+    use crate::testing::run;
+    use openecraft_core::engine::stats;
+    let mut s = session();
+    run(&mut s, "new_project", json!({ "demo": true })).unwrap();
+    run(&mut s, "set_report_block", json!({ "name": "Devices", "kind": "device_list", "per_group": false })).unwrap();
+    run(&mut s, "generate_report_blocks", json!({})).unwrap();
+    let first = run(&mut s, "list_report_blocks", json!({})).unwrap()[0]["pages"][0].clone();
+    run(&mut s, "set_report_page", json!({ "page": first, "follow": true })).unwrap();
+    let pg = s.project().unwrap().pages.iter().find(|pg| !pg.symbols.is_empty()).unwrap();
+    let (page, sym, pages) = (pg.name.clone(), pg.symbols[0].id, s.project().unwrap().pages.len());
+    stats::reset();
+    run(&mut s, "move_items", json!({ "page": page, "ids": [sym], "dx": 5.0, "dy": 0.0 })).unwrap();
+    assert_eq!(stats::counts().projects_cloned, 0, "the block fits: nothing to copy");
+    assert_eq!(s.project().unwrap().pages.len(), pages);
+}
+
+#[test]
 fn a_report_whose_file_was_written_stands_when_its_step_cannot_be_recorded() {
     use crate::testing::{run, temp_dir};
     let mut prj = openecraft_core::sample::demo_project();
@@ -238,4 +262,19 @@ fn a_typed_edit_that_fails_or_changes_nothing_changes_nothing() {
     assert_eq!(s.steps(), steps, "a failure records no step");
     edit_copy(&mut s, "import_plot_styles", |_| Ok(())).unwrap();
     assert_eq!(s.steps(), steps, "no change, no step");
+}
+
+#[test]
+fn the_editor_offers_every_tool_or_says_why_not() {
+    use openecraft_assistant::host::{editor_tools, elsewhere, HEADLESS_ONLY};
+    let s = session();
+    let editor: Vec<String> = editor_tools(&s.plugins).into_iter().map(|t| t.name).collect();
+    for name in names() {
+        let offered = editor.iter().any(|n| n == name);
+        let why = elsewhere(HEADLESS_ONLY, name);
+        assert!(offered != why.is_some(), "{name}: the editor's MCP server offers it or HEADLESS_ONLY says why not, not both");
+    }
+    for (name, _) in HEADLESS_ONLY {
+        assert!(name.ends_with('*') || find(name).is_some(), "{name} is no tool of the headless server");
+    }
 }

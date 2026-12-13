@@ -4,9 +4,12 @@
 (no structure)	（无结构）
 (optional)	（可选）
 --json needs a JSON object	--json 需要一个 JSON 对象
+3D	3D
 3D model	3D 模型
 3D routing	3D 布线
 3D view	3D 视图
+A connection class needs a name	连接类别需要名称
+A luminaire is calculated from its luminous flux alone: give its part a light distribution	灯具仅根据其光通量计算：请为其部件指定配光
 A motion named {} already exists	名为 {} 的运动已存在
 A routing path needs {} points at least	布线路径至少需要 {} 个点
 A scenario named {} already exists	名为 {} 的场景已存在
@@ -31,6 +34,7 @@ Angle	角度
 Apply	应用
 Approve	批准
 Approvers	审批人
+Archive	归档
 Area	区域
 As with every website, the server that delivers this page receives the IP address of your device in order to answer.	与所有网站一样，提供本页面的服务器会收到您设备的 IP 地址以便作出响应。
 Aspect	方面
@@ -38,6 +42,7 @@ At rest	初始状态
 Automatic	自动
 Automation	自动化
 Aux	辅助
+Average illuminance	平均照度
 Below	下方
 Bill of materials	物料清单
 Bold	粗体
@@ -60,6 +65,8 @@ Cable overview	电缆概览
 Cable tag	电缆标识符
 Cable tag, e.g. -W20	电缆标识，例如 -W20
 Cables	电缆
+Calculate	计算
+Calculating …	正在计算…
 Cancel	取消
 Cannot read {}: {}	无法读取 {}：{}
 Cannot start {}: {}	无法启动 {}：{}
@@ -107,6 +114,8 @@ Configurator	配置器
 Connect	连接
 Connected to	连接到
 Connecting…	正在连接…
+Connection class	连接类别
+Connection class {} already exists	连接类别 {} 已存在
 Connection point	连接点
 Connection points	连接点
 Connections	连接
@@ -146,6 +155,7 @@ Data portal	数据门户
 Data type	数据类型
 Datasheet	数据手册
 Date	日期
+Daylight factor	采光系数
 Default value	默认值
 Degree of protection	防护等级
 Delete	删除
@@ -202,6 +212,7 @@ Enterprise integration	企业集成
 Equipotential bonding	等电位联结
 Error	错误
 Errors	错误
+Escape route	疏散路线
 Export as CSV…	导出为 CSV…
 Export as JSON…	导出为 JSON…
 Export failed: {}	导出失败：{}
@@ -246,6 +257,7 @@ General	常规
 Generator junction box (device) the strings run to, from there a DC main cable to each inverter; empty: none	组串所连接的光伏汇流箱（设备），从那里有一根直流主电缆通往每台逆变器；空：无
 Gives up a subproject: its pages are unlocked again	放弃子项目：其页重新解锁
 Gland plate	法兰板
+Glare rating	眩光评级
 Graphics	图形
 Group	组
 Group the pages by structure	按结构对页分组
@@ -265,6 +277,8 @@ How faint it is drawn, per cent towards the paper (0: in its own colours)	绘制
 IT system	IT 系统
 Identifier	标识
 Identifying letter	标识字母
+Illuminance of the ceiling	天花板照度
+Illuminance of the walls	墙照度
 Image	图像
 Import	导入
 Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA Portal): stations, modules, addresses, subnets, port connections and tag comments	从 AutomationML（例如从 TIA Portal 导出）导入 PLC 硬件组态：站、模块、地址、子网、端口连接和变量注释
@@ -301,6 +315,8 @@ Key of the setting, e.g. project.warn_moved or warn_moved	设置的键，例如 
 Kind	类型
 Language	语言
 Languages	语言
+Largest glare rating (UGR) allowed, 10 to 40; 0: that of the use	允许的最大眩光评级 (UGR)，10 到 40；0：采用用途的值
+Largest illuminance	最大照度
 Last change	上次更改
 Last changed	最后修改
 Last changed by	最后修改者
@@ -318,7 +334,10 @@ Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of th
 Level	液位
 Lifecycle	生命周期
 Light	浅色
+Light distribution	配光
+Lighting	照明
 Limit (%)	限值 (%)
+Limit of the glare rating	眩光评级限值
 Limits	限值
 Line	线
 Linear motor	直线电机
@@ -336,6 +355,9 @@ Locked	已锁定
 Locked by {}	已被 {} 锁定
 Logo	标志
 Loop impedance Zs (Ω)	回路阻抗 Zs (Ω)
+Luminaires	灯具
+Luminaires without a light distribution and without a luminous flux stay dark: {}	没有配光也没有光通量的灯具保持不亮：{}
+Luminous flux	光通量
 MTTFd (years)	MTTFd（年）
 Machine	机器
 Macro name	宏名称
@@ -344,6 +366,7 @@ Main	主
 Main earthing busbar (device) it is connected to; empty: none	所连接的总接地母线（设备）；空：无
 Main earthing terminal	总接地端子
 Main equipotential bonding (Ω)	总等电位联结 (Ω)
+Maintenance factor	维护系数
 Manufacturer	制造商
 Manufacturers	制造商
 Manufacturing	制造
@@ -351,6 +374,7 @@ Marking	标记
 Match case	区分大小写
 Material	材料
 Measured at the origin	在电源进线处测量
+Median {} %	中位数 {} %
 Medium	介质
 Metal carriers meeting at a node are connected	在节点处相交的金属电缆桥架相互连接
 Minimum digits of the counter (leading zeros)	计数器最小位数（前导零）
@@ -375,6 +399,7 @@ NO contact	常开触点
 Name	名称
 Name (default: the name of the file)	名称（默认：文件名）
 Name of the block	块名称
+Name of the copy	副本名称
 Name of the plot, e.g. the cadastral parcel	场地名称，例如地籍宗地
 Name of the point, e.g. a survey point	点的名称，例如测量点
 Name of the scheme	方案名称
@@ -395,12 +420,16 @@ No circuits found	未找到回路
 No connection point {}	没有连接点 {}
 No device {}	没有设备 {}
 No enclosure {}	没有机柜 {}
+No escape route {}	没有疏散路线 {}
 No fixing {}	没有固定件 {}
+No furniture {}	没有家具 {}
 No item with id {}	没有 ID 为 {} 的元素
+No item {}	没有元素 {}
 No items to save in {}	{} 中没有要保存的元素
 No labeling scheme named {}	没有名为 {} 的标记方案
 No machine {}	机器 {} 不存在
 No macro named {}	没有名为 {} 的宏
+No observer {}	观察者 {} 不存在
 No page named {}	没有名为 {} 的页
 No page with id {}	不存在 ID 为 {} 的页
 No page {}	页 {} 不存在
@@ -414,6 +443,7 @@ No protection {}	没有保护 {}
 No protective measure of its own	没有自身的保护措施
 No report block named {}	没有名为 {} 的报表块
 No report block {}	没有报表块 {}
+No room named {}	没有名为 {} 的房间
 No routed wire {} – {}	没有已布线的导线 {} – {}
 No rule {}	没有规则 {}
 No scenario named {}	没有名为 {} 的场景
@@ -427,15 +457,18 @@ No such page	该页不存在
 No such roof	没有此屋顶
 No such section	没有此分节
 No symbol with id {}	没有 ID 为 {} 的符号
+No task area {}	没有任务区 {}
 No terminal strip {}	端子排 {} 不存在
 No terminal {} on strip {}	端子排 {1} 上不存在端子 {0}
 No title block named {}	没有名为 {} 的标题栏
 No title block of the project named {}	项目中没有名为 {} 的标题栏
 No user defined property {}	用户定义属性 {} 不存在
 No wire with id {}	没有 ID 为 {} 的导线
+No workspace named {}	不存在名为 {} 的工作区
 Nominal size	公称尺寸
 None	无
 Not OK	不合格
+Not a check scheme: {}	不是检查方案：{}
 Not a language code: {}	不是语言代码：{}
 Not a macro file: {}	不是宏文件：{}
 Not a settings file: {}	不是设置文件：{}
@@ -445,6 +478,7 @@ Not a valid rule set file: {}	不是有效的规则集文件：{}
 Not applicable	不适用
 Not in the schematic	不在原理图中
 Not passed	未通过
+Not rated	未评定
 Not signed	未签名
 Not tested	未测试
 Note	注释
@@ -499,6 +533,7 @@ Page {} of {}	第 {} 页，共 {} 页
 Page {}: {}	页 {}：{}
 Pages	页
 Pages: names and ranges, e.g. 1-3, 5 (default: all pages)	页：名称和范围，例如 1-3, 5（默认：所有页）
+Pairs of connection points the current passes through, e.g. 1:2 3:4 5:6 N:N' (a direct energy meter); empty: none	电流通过的连接点对，例如 1:2 3:4 5:6 N:N'（直接接入的电能表）；留空：无
 Panel layout	安装板布局
 Parameter {} has the wrong type	参数 {} 的类型错误
 Part	部件
@@ -506,6 +541,7 @@ Part data	部件数据
 Part data is maintained in the parts management	部件数据在部件管理中维护
 Part number	部件编号
 Part number already exists	部件编号已存在
+Part number of the luminaire	灯具的部件号
 Part picture	部件图片
 Part {}	部件 {}
 Partition	隔板
@@ -579,7 +615,6 @@ Protective measure	保护措施
 Pump	泵
 Push button, switch	按钮、开关
 Quantity	数量
-Quantity (default 1)	数量（默认 1）
 Quantity unit	数量单位
 RCD	RCD
 RCD trip current (mA)	RCD 动作电流 (mA)
@@ -600,6 +635,9 @@ Rectangle	矩形
 Rectangular	矩形
 Redo	重做
 Reference drawings	参考图纸
+Reflectance of the ceiling	天花板反射率
+Reflectance of the floor	地面反射率
+Reflectance of the walls	墙面反射率
 Refresh	刷新
 Register entry	注册登记
 Reject	拒绝
@@ -625,6 +663,8 @@ Report: {}	报表：{}
 Reports	报表
 Represented by	代表人
 Required	要求
+Required illuminance	要求照度
+Required uniformity	要求均匀度
 Reserve	备用
 Resistor	电阻器
 Resolution	分辨率
@@ -638,6 +678,8 @@ Right	右
 Right side	右侧
 Role	角色
 Roof	顶板
+Room	房间
+Room (location, e.g. +ROOM1); without: every room	房间（位置，如 +ROOM1）；不给出：每个房间
 Rooms	房间
 Rotation	旋转
 Round	圆形
@@ -700,10 +742,12 @@ Single-line diagram	单线图
 Site	场地
 Site plan	场地平面图
 Size	大小
+Smallest illuminance	最小照度
 Socket side	插孔侧
 Solenoid not linked	电磁线圈未关联
 Sort by	排序方式
 Source	来源
+Stairs	楼梯
 Stand-offs	支座
 Standard	标准
 Standards	标准
@@ -712,6 +756,7 @@ Start page	开始页
 Started	已开始
 State	状态
 Status	状态
+Step {} of the batch ({}) failed, the batch was taken back: {}	批处理的第 {} 步（{}）失败，整个批处理已撤回：{}
 Stop	停止
 String	组串
 Strip	剥线
@@ -733,6 +778,8 @@ T-junction	T型节点
 Table of contents	目录
 Tables	表格
 Tag	标识符
+Target	目标
+Task area	任务区
 Technical data	技术数据
 Temperature-rise verification (IEC 61439-1)	温升验证 (IEC 61439-1)
 Terminal	端子
@@ -750,18 +797,27 @@ Text	文本
 Text to find	要查找的文本
 Texts	文本
 The PLC plugin is switched off	PLC 插件已关闭
+The change could not be made an undo step and was not made	无法将此更改记录为撤销步骤，因此未执行
 The doors shown closed (otherwise they are left out and the inside shows)	显示关闭的门（否则省略门，可看到内部）
 The freestanding PV array {} stands outside the plot boundary	地面光伏阵列 {} 位于场地边界之外
+The glare is rated at assumed seats: on a grid, seated, looking along both axes of the room	眩光按假定座位评定：在网格上，坐姿，沿房间两轴方向看
+The glare rating UGR {} is above its limit of {}	眩光评级 UGR {} 超出其限值 {}
 The identifier must not be empty	标识符不能为空
 The long side of the modules along the rows	组件长边沿行方向
 The macro needs a name	宏需要名称
+The month is 1 to 12 and the day one of that month	月份为 1 到 12，日期为该月中的一天
 The overall width and height dimensioned (the depth in a top view; not in an isometric view)	标注总宽度和总高度（顶视图中为深度；等轴测视图中不标注）
 The plugin Project management is switched off	项目管理插件已关闭
 The plugin Sheets is switched off	插件图纸已关闭
+The plugin of the lighting calculation is switched off	照明计算的插件已关闭
 The project changed: the simulation starts at rest again	项目已更改：仿真重新从初始状态开始
 The project has no circuits fed from the mains	项目中没有由电网供电的回路
 The project name is empty	项目名称为空
 The reference drawing {} has no linked file	参考图纸 {} 没有关联文件
+The reference point of the plot has no latitude and longitude: the sun cannot be placed	场地的参考点没有纬度和经度：无法确定太阳的位置
+The required values are not reached	未达到要求值
+The required values are reached	已达到要求值
+The scheme names columns the report does not have: {}	方案指定了报表中没有的列：{}
 The scheme needs a name	方案需要名称
 The sign-in was cancelled	登录已取消
 The template has no parameter {}	模板没有参数 {}
@@ -776,13 +832,17 @@ To check	待检查
 Tools	刀具
 Top	顶部
 Total	合计
+Total weight	总重量
 Transformer	变压器
 Tutorial	教程
 Type	类型
 Type number	型号
+UGR	UGR
+UGR {}	UGR {}
 Underline	下划线
 Undo	撤销
 Unexpected argument: {}	意外的参数：{}
+Uniformity	均匀度
 Unit	单位
 Unknown column: {}	未知列：{}
 Unknown command: {}	未知命令：{}
@@ -794,6 +854,7 @@ Unknown field: {}	未知字段：{}
 Unknown format: {}	未知格式：{}
 Unknown function definition: {}	未知功能定义：{}
 Unknown language: {}	未知语言：{}
+Unknown macro box	未知宏边框
 Unknown node: {}	未知节点：{}
 Unknown option {}	未知选项 {}
 Unknown parameter: {}	未知参数：{}
@@ -809,6 +870,7 @@ Unknown symbol {}	未知符号 {}
 Unknown symbol: {}	未知符号：{}
 Update	更新
 Uploading {}…	正在上传 {}…
+Use	用途
 User	用户
 User name	用户名
 Users	用户
@@ -824,20 +886,24 @@ Voltage (V)	电压 (V)
 Voltage drop	电压降
 Voltage drop (%)	电压降 (%)
 Wall	墙
+Wall zone	墙区
 Warning	警告
 Warnings	警告
+Weather file (EPW)	气象文件 (EPW)
 Weight	重量
 Width	宽度
 Width and height must be greater than 0	宽度和高度必须大于 0
-Width in mm	宽度 (mm)
 Window	窗
 Wire	导线
+Wire colour code {} is used {} times (wires, potentials, wire default)	导线颜色代码 {} 被使用 {} 次（导线、电位、默认值）
 Wire colours	导线颜色
 Wire number	线号
 Wire numbering	导线编号
 Wired	已接线
 Wires	导线
 Wiring	接线
+Work that is dangerous in the dark is done there: the area keeps a tenth of its illuminance, at least 15 lx, in emergency operation	在那里进行在黑暗中危险的工作：应急运行时该区域保持其照度的十分之一，至少 15 lx
+Working plane	工作面
 X position in mm (window macros)	X 位置 (mm)（窗口宏）
 Y position in mm, downwards (window macros)	Y 位置 (mm)，向下（窗口宏）
 Yes	是
@@ -865,6 +931,7 @@ the disk is full	磁盘已满
 the file exists already	文件已存在
 this is a folder	这是一个文件夹
 yes	是
+{} %	{} %
 {} ({})	{} ({})
 {} already has a mounting plane {}	{} 已有安装平面 {}
 {} cannot be operated by hand	{} 无法手动操作
@@ -874,6 +941,8 @@ yes	是
 {} exists already: pass overwrite to replace it	{} 已存在：传入 overwrite 以替换
 {} is not a PNG or JPEG image	{} 不是 PNG 或 JPEG 图像
 {} is not defined	{} 未定义
+{} lx	{} lx
+{} lx, uniformity {}	{} lx，均匀度 {}
 {} mm	{} mm
 {} must not be negative	{} 不能为负数
 {} on page {}	页 {1} 上的 {0}
@@ -881,6 +950,8 @@ yes	是
 {} symbols	{} 个符号
 {} users	{} 个用户
 {} wires	{} 条导线
+{} × {} × {} mm	{} × {} × {} mm
 {}, together with the wire to {}	{}，与通往 {} 的导线共用
+{}: {}	{}：{}
 {}: {} does not stand on the floor, choose a floor-standing part	{}：{} 不是落地式，请选择落地式部件
 ➕ Add accessory	➕ 添加附件

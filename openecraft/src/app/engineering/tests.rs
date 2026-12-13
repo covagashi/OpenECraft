@@ -73,3 +73,70 @@ fn the_values_typed_in_the_macro_list_survive_the_question_about_the_definitions
     assert_eq!(app.session.history.rev, rev + 1, "definitions and page are one step");
     assert_eq!(app.session.prj.pages[app.session.page].description, "Control pump");
 }
+
+/// One frame of `pane` in a window wide and high enough for the whole of it.
+fn draw(app: &mut App, ctx: &egui::Context, pane: fn(&mut App, &mut egui::Ui)) {
+    // The pointer moves over the pane: a frame with input, as the user makes them.
+    let events = vec![egui::Event::PointerMoved(egui::pos2(100., 100.))];
+    ctx.run_ui(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1200., 900.))), events, ..Default::default() }, |ui| pane(app, ui))
+        .drop_without_applying_deltas();
+}
+
+#[test]
+fn showing_the_engineering_panes_writes_nothing() {
+    let ctx = egui::Context::default();
+    let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
+    app.session = crate::session::Session::new(openecraft_core::sample::demo_project(), None);
+    let mut m = macros::from_page(&app.session.prj.pages[2], "Control");
+    m.page_description = "Control {NAME}".into();
+    app.macro_lib.macros.push(m);
+    app.eng.macro_sel = Some("Control".into());
+    let before = openecraft_core::model::Project::clone(&app.session.prj);
+    let shown = app.messages.len();
+    let panes: [fn(&mut App, &mut egui::Ui); 4] = [App::macros_pane, App::strips_pane, App::marking_body, App::plc_overview_pane];
+    for pane in panes {
+        // Twice: the second frame sees what the first one left behind.
+        draw(&mut app, &ctx, pane);
+        draw(&mut app, &ctx, pane);
+        assert!(!app.session.has_open_ops());
+    }
+    // Every card shown alone too.
+    for card in openecraft_core::plc::cards(&app.session.prj) {
+        app.eng.card = card;
+        draw(&mut app, &ctx, App::plc_overview_pane);
+        draw(&mut app, &ctx, App::plc_overview_pane);
+        assert!(!app.session.has_open_ops());
+    }
+    assert_eq!(openecraft_core::model::Project::clone(&app.session.prj), before);
+    assert!(!app.session.can_undo());
+    assert_eq!(app.messages.len(), shown, "no refusal shown");
+}
+
+#[test]
+fn a_refused_step_of_a_pane_is_shown_and_changes_nothing() {
+    let ctx = egui::Context::default();
+    let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
+    app.session = crate::session::Session::new(openecraft_core::sample::demo_project(), None);
+    app.plugins.set_enabled("terminals", false);
+    let before = openecraft_core::model::Project::clone(&app.session.prj);
+    app.engineering_step(&ctx, Step::Renumber("-X1".into()));
+    assert_eq!(openecraft_core::model::Project::clone(&app.session.prj), before);
+    assert_eq!(app.messages.last().unwrap().text, steps::terminals_off());
+}
+
+#[test]
+fn showing_a_scheme_selected_by_a_name_with_blanks_around_it_writes_nothing() {
+    let ctx = egui::Context::default();
+    let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
+    let mut prj = openecraft_core::sample::demo_project();
+    let base = marking::scheme(&prj.marking, None).unwrap_or_default();
+    prj.marking.schemes.push(marking::Scheme { name: " Mine".into(), ..base });
+    prj.marking.scheme = " Mine".into();
+    app.session = crate::session::Session::new(prj, None);
+    let before = openecraft_core::model::Project::clone(&app.session.prj);
+    draw(&mut app, &ctx, App::marking_body);
+    draw(&mut app, &ctx, App::marking_body);
+    assert!(!app.session.has_open_ops());
+    assert_eq!(openecraft_core::model::Project::clone(&app.session.prj), before);
+    assert!(!app.session.can_undo());
+}

@@ -192,6 +192,24 @@ PLC inputs and outputs refer to the main function of their card, the PLC box or 
 box with the same tag (`/2.1`), and that main function lists them, as a main function
 lists its contacts; points without such a box refer to nothing.
 
+A main function lists its auxiliary contacts, and its contact image shows them, in the
+order of the device definition: first the contacts the function templates of its parts
+define, in their order, then the others by connection point designation, numeric ones
+first (`13` before `43`), then the others (fewer characters first: `A1` before `11a`),
+then those without; equal ones in schematic order. *Show only the first cross reference
+to each representation type* makes a contact name only the first of several main
+functions of its device, and a main function only its first device box, instead of the
+list. A function placed outside the plot frame is named by its page alone (`/3`); the
+references at it still show page and column of the functions inside. *Cross
+references* in *Property placement* of a function and in the *Device* tab of a device
+switches the references: *Automatic* as drawn so far, *Never* none, *Always* also
+those that a function of the same device right beside it shows already; a function
+without a value of its own takes its device's (the properties
+`function.xref_display` and `device.xref_display`, which also take a value of the
+function definition or the project). *Never* also leaves out the contact image of a main
+function and the cross reference of an interruption point. Commands:
+`set_cross_references --first_only`, `set_properties`.
+
 Coils and thermal overload relays draw their contact image below the symbol, right of
 its connection points, so that it stays clear of the conductors of all poles. *Contact
 image of coils and overload relays* switches it off; *Also for other devices with
@@ -239,7 +257,7 @@ Command: `place_interruption_texts`.
 The texts can stand upright, as on drawings where the points at the ends of vertical
 conductors are lettered along the conductor. *Turn along a vertical conductor* in the
 properties does that for a vertical point (the box is off for horizontal points, whose
-texts already run along the conductor): the name and the cross reference in one line left
+texts already run along the conductor): the name and the cross reference in one line right
 of the conductor, reading from bottom to top and running back from the connection point.
 Turning puts the side on automatic and drops the texts placed by hand; choosing another
 side afterwards takes the turn back. A text placed by hand has an angle of its own in
@@ -310,6 +328,8 @@ point, `@length<angle` in degrees, Enter acts like a click of the current tool, 
 centres), *Distribute* (evenly, horizontally or vertically), *Move selection by…*
 and *Multiple copy…* (n copies at a fixed distance, new tags and terminal numbers);
 attached wire ends follow. Commands: `align_items`, `distribute_items`, `copy_items`.
+*Home › Bring to front* and *Send to back* draw the selected symbols, texts, pictures and
+shapes over or under the others of their kind (commands `bring_to_front`, `send_to_back`).
 
 **Coordinates** (*Edit › Coordinates*): *Enter coordinates…* (F8) opens a small
 window while a placing or drawing tool, or *Set base point*, waits for a point on the page
@@ -380,6 +400,11 @@ properties, `set_page scale`, 1 : 50 is 50) is the real length per millimetre on
 page: sizes of shapes are shown in it and new dimensions measure in it, for simple
 equipment layouts and floor plans drawn to scale.
 
+Command line / MCP: `add_shape` draws a line, rectangle, circle, ellipse, arc, sector,
+polyline or polygon with its points, line type (solid or dashed), line width, colour,
+fill and layer and returns its id; `update_shape` changes its points and pen. A shape
+draws dash-dot on a layer of that line type.
+
 ## Wire crossings and T-connections
 
 Wires that cross without a connection are drawn as a plain crossing, or the vertical
@@ -390,7 +415,9 @@ dot, so that it never looks like a crossing. *Connections › Wire crossings…*
 both with a preview; the setting is saved with the project and in settings schemes
 and applies to the canvas and the PDF, SVG and DXF export alike. Command line / MCP:
 `wire_settings` (`jump`: none, arc, bridge, gap; `jump_wire`: vertical, horizontal;
-`tee`: dot, large_dot, none; `reroute`).
+`tee`: dot, large_dot, none; `reroute`; `source_by`: placement, tag_order). The same
+dialog sets which end of a connection is its source ([Source and
+target](connections.md#source-and-target)).
 
 A wire that ends on the connection point of a device belongs to that point: a wire
 running across the point is not connected there (no T-connection, no dot) unless a
@@ -419,14 +446,22 @@ turns and mirrors with the symbol and never moves the connection point. Command:
 `place_pin_label`. The designation of a symbol with a single connection point (such as a
 device connection point) is dragged freely and keeps its alignment.
 
+A symbol of your own can name the side each designation is tried on first: select a
+connection point in the symbol editor and choose *Designation side*. Give the upper
+connection points of a four-pole breaker the same side, and 1, 3, 5 and 7 stay in one
+row where something would push one of them aside otherwise. The side turns and mirrors
+with every placed symbol; texts or wires in the way still move a designation, and a side
+chosen on a placed symbol comes first. Command: `set_pin_designation_side`.
+
 Placed automatically, the tag block sits left of a vertical symbol and above a
 horizontal one. Where it would run into a neighbouring symbol there, it goes on the
 other side, above or below, whichever is first clear of symbols and wires with all its
 lines, the cross references included. The tag of
 a function right beside one of the same device in the same row (such as surge
 arresters drawn pole by pole) is shown once, at the first of them, like the strip tag
-of a row of terminals and the plug tag of a row of plug pins and sockets. A tag block
-placed by hand stays where it is.
+of a row of terminals and the plug tag of a row of plug pins and sockets; so are the
+cross references the first one shows too (a main contact beside an auxiliary contact
+keeps its own). A tag block placed by hand stays where it is.
 
 PLC inputs and outputs write their card tag and their address in fields of their own;
 their tag block holds their function text and is placed, dragged and set in *Property

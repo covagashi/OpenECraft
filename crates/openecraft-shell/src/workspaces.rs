@@ -1,7 +1,8 @@
 //! Workspaces: the built-in ones (schematic, panel layout, wiring, mounting, review,
 //! pre-planning), each with its own arrangement of the panes, and the user's saved ones
 //! (View › Workspaces), which remember the workspace, the arrangement and the ribbon,
-//! saved by the app and restored with one click.
+//! saved by the app and restored with one click. Copies, files and templates of the
+//! saved ones: `openecraft_client::workspaces`.
 
 use openecraft_i18n::tr_const;
 use serde::{Deserialize, Serialize};
@@ -22,10 +23,12 @@ pub enum Workspace {
     Preplanning,
     /// The circuits of the project at work: the page shows the running simulation.
     Simulation,
+    /// The lighting calculation: the rooms of a level with the light as a map.
+    Lighting,
 }
 
 impl Workspace {
-    pub const ALL: [Workspace; 7] = [Workspace::Schematic, Workspace::Panel, Workspace::Wiring, Workspace::Mounting, Workspace::Review, Workspace::Preplanning, Workspace::Simulation];
+    pub const ALL: [Workspace; 8] = [Workspace::Schematic, Workspace::Panel, Workspace::Wiring, Workspace::Mounting, Workspace::Review, Workspace::Preplanning, Workspace::Simulation, Workspace::Lighting];
 
     pub fn key(self) -> &'static str {
         match self {
@@ -36,6 +39,7 @@ impl Workspace {
             Workspace::Review => "review",
             Workspace::Preplanning => "preplanning",
             Workspace::Simulation => "simulation",
+            Workspace::Lighting => "lighting",
         }
     }
 
@@ -52,6 +56,7 @@ impl Workspace {
             Workspace::Review => tr_const!("Review"),
             Workspace::Preplanning => tr_const!("Pre-planning"),
             Workspace::Simulation => tr_const!("Simulation"),
+            Workspace::Lighting => tr_const!("Lighting"),
         }
     }
 
@@ -65,6 +70,9 @@ impl Workspace {
 #[serde(default)]
 pub struct Layout {
     pub name: String,
+    /// What the workspace is for, shown with its name.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub description: String,
     /// Key of the workspace (`schematic`, `panel`, …).
     pub workspace: String,
     /// Key of the navigator tab.
@@ -91,6 +99,32 @@ pub struct Layout {
     /// The panes hidden to an edge of the dock.
     #[serde(skip_serializing_if = "crate::dock::Hidden::is_empty")]
     pub hidden: crate::dock::Hidden,
+}
+
+impl openecraft_client::workspaces::Definition for Layout {
+    fn name(&self) -> &str {
+        &self.name
+    }
+
+    fn set_name(&mut self, name: String) {
+        self.name = name;
+    }
+
+    fn description(&self) -> &str {
+        &self.description
+    }
+
+    /// No arrangement of its own: applied, the workspace gets its default one.
+    fn from_template(name: String, description: String, template: &str) -> Layout {
+        Layout { name, description, workspace: template.into(), ..Layout::default() }
+    }
+}
+
+impl Layout {
+    /// Made from a template: the panes of its workspace at their default places.
+    pub fn is_template(&self) -> bool {
+        self.dock.is_empty() && self.windows.is_empty()
+    }
 }
 
 /// Adds a layout or replaces the one with the same name; names are trimmed, empty

@@ -14,6 +14,8 @@ A project names who changed it last.	Ein Projekt nennt, wer es zuletzt geändert
 A role is a set of rights. Grants give a user or a group a role on projects (* and ? as wildcards, * for all); a deny grant takes the rights of the role away, whatever other grants give.	Eine Rolle ist eine Menge von Rechten. Zuweisungen geben einem Benutzer oder einer Gruppe eine Rolle für Projekte (* und ? als Platzhalter, * für alle); eine verweigernde Zuweisung nimmt die Rechte der Rolle wieder weg, was andere Zuweisungen auch geben.	Un rôle est un ensemble de droits. Les attributions donnent à un utilisateur ou à un groupe un rôle sur des projets (* et ? comme caractères génériques, * pour tous) ; une attribution de refus retire les droits du rôle, quoi que donnent les autres attributions.	Un rol es un conjunto de derechos. Las asignaciones dan a un usuario o a un grupo un rol sobre proyectos (* y ? como comodines, * para todos); una asignación de denegación quita los derechos del rol, den lo que den otras asignaciones.
 A role is a set of rights. Grants give a user or a group a role on the parts of a manufacturer (* and ? as wildcards, * for all); a deny grant takes the rights of the role away, whatever other grants give.	Eine Rolle ist eine Menge von Rechten. Zuweisungen geben einem Benutzer oder einer Gruppe eine Rolle für die Artikel eines Herstellers (* und ? als Platzhalter, * für alle); eine verweigernde Zuweisung nimmt die Rechte der Rolle wieder weg, was andere Zuweisungen auch geben.	Un rôle est un ensemble de droits. Les attributions donnent à un utilisateur ou à un groupe un rôle sur les articles d'un fabricant (* et ? comme caractères génériques, * pour tous) ; une attribution de refus retire les droits du rôle, quoi que donnent les autres attributions.	Un rol es un conjunto de derechos. Las asignaciones dan a un usuario o a un grupo un rol sobre los artículos de un fabricante (* y ? como comodines, * para todos); una asignación de denegación quita los derechos del rol, den lo que den otras asignaciones.
 A user name must not be empty or contain blanks	Ein Benutzername darf nicht leer sein oder Leerzeichen enthalten	Un nom d'utilisateur ne doit pas être vide ni contenir d'espaces	Un nombre de usuario no puede estar vacío ni contener espacios
+A workspace named {} exists already	Ein Arbeitsbereich namens {} existiert bereits	Un espace de travail nommé {} existe déjà	Ya existe un espacio de trabajo llamado {}
+A workspace needs a name	Ein Arbeitsbereich braucht einen Namen	Un espace de travail doit avoir un nom	Un espacio de trabajo necesita un nombre
 Accept any certificate (test installations only)	Jedes Zertifikat annehmen (nur Testinstallationen)	Accepter tout certificat (installations de test uniquement)	Aceptar cualquier certificado (solo instalaciones de prueba)
 Access rights	Zugriffsrechte	Droits d'accès	Derechos de acceso
 Access settings saved	Zugriffseinstellungen gespeichert	Paramètres d'accès enregistrés	Configuración de acceso guardada
@@ -326,6 +328,7 @@ No users	Keine Benutzer	Aucun utilisateur	Ningún usuario
 Nobody works on a project	Niemand arbeitet an einem Projekt	Personne ne travaille sur un projet	Nadie trabaja en un proyecto
 Non-return valves	Rückschlagventile	Clapets anti-retour	Válvulas de retención
 None (only grants)	Keine (nur Zuweisungen)	Aucun (attributions seulement)	Ninguno (solo asignaciones)
+Not a workspace file: {}	Keine Arbeitsbereichsdatei: {}	Pas un fichier d'espaces de travail : {}	No es un archivo de espacios de trabajo: {}
 Not mounted	Nicht montiert	Non monté	No montado
 Not saved	Nicht gespeichert	Non enregistré	No guardado
 Nothing to save	Nichts zu speichern	Rien à enregistrer	Nada que guardar
@@ -610,7 +613,9 @@ Transporter	Transporter	Transporteur	Medio de transporte
 Undefined	Undefiniert	Non défini	Indefinido
 Under the part (base)	Unter dem Artikel (Sockel)	Sous l'article (embase)	Debajo del artículo (base)
 Unexpected Data Portal response	Unerwartete Data-Portal-Antwort	Réponse inattendue du Data Portal	Respuesta inesperada del Data Portal
+Unknown conflict rule: {} (refuse or rename)	Unbekannte Konfliktregel: {} (refuse oder rename)	Règle de conflit inconnue : {} (refuse ou rename)	Regla de conflicto desconocida: {} (refuse o rename)
 Unknown format	Unbekanntes Format	Format inconnu	Formato desconocido
+Unknown workspace template: {} ({})	Unbekannte Vorlage für Arbeitsbereiche: {} ({})	Modèle d'espace de travail inconnu : {} ({})	Plantilla de espacio de trabajo desconocida: {} ({})
 Uploading {} to Vault ({} %)…	{} wird in Vault hochgeladen ({} %)…	Envoi de {} vers Vault ({} %)…	Subiendo {} a Vault ({} %)…
 Uploading {} to Vault…	{} wird in Vault hochgeladen…	Envoi de {} vers Vault…	Subiendo {} a Vault…
 User account	Benutzerkonto	Compte utilisateur	Cuenta de usuario

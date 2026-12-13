@@ -6,7 +6,7 @@ use openecraft_core::forms::{self, Form, FormItem, FormLibrary, ReportForm};
 use openecraft_core::geom::p;
 use crate::io::Purpose;
 use openecraft_core::model::{Project, ReportId, ReportKind};
-use openecraft_core::params::Text;
+use openecraft_core::table::Table;
 use egui::RichText;
 pub(crate) use openecraft_panes::app::forms_ui::*;
 
@@ -468,6 +468,16 @@ impl App {
                 ui.label("");
                 edit.changed(ui.checkbox(&mut form.shade_rows, tr("Shade every second row")).changed());
                 ui.end_row();
+                if kind == ReportId::from(ReportKind::BillOfMaterials) || table.sum_rows > 0 {
+                    ui.label("");
+                    let mut sums = !form.hide_sums;
+                    let check = ui.checkbox(&mut sums, tr("Sum of the prices")).on_hover_text(tr("Adds up the prices per currency in the total row below the last row of the report"));
+                    if check.changed() {
+                        form.hide_sums = !sums;
+                        edit.changed(true);
+                    }
+                    ui.end_row();
+                }
                 ui.label("");
                 let mut drawn = form.layout.is_some();
                 if ui.checkbox(&mut drawn, tr("Own drawn form")).on_hover_text(tr("Draw the page yourself: graphics for every page and a row drawing repeated for every row; texts take the columns as placeholders")).changed() {
@@ -491,13 +501,21 @@ impl App {
                 edit.and(super::form_layout_ui::layout_editor(ui, fu, prj, page, layout, &table, &kind_title));
                 ui.separator();
             }
+            // The part data a bill of materials shows when the form names it, after the report's columns.
+            let (mut all_headers, mut all_titles, mut widths, mut on_demand) = (headers.clone(), titles.clone(), table.widths.clone(), table.on_demand.clone());
+            for d in forms::offered_columns(kind, &table) {
+                on_demand.push(all_headers.len());
+                all_headers.push(&d.name);
+                all_titles.push(tr(&d.name));
+                widths.push(1.2);
+            }
             ui.columns(2, |cols| {
-                let (columns, column_moved) = columns_editor(&mut cols[0], &mut form, &headers, &titles, &table.widths);
+                let (columns, column_moved) = columns_editor(&mut cols[0], &mut form, &all_headers, &all_titles, &widths, &on_demand);
                 edit.and(columns);
                 moved = column_moved;
-                edit.and(filter_editor(&mut cols[1], &mut form, &headers, &titles));
+                edit.and(filter_editor(&mut cols[1], &mut form, &all_headers, &all_titles));
                 cols[1].add_space(8.0);
-                edit.and(sort_editor(&mut cols[1], &mut form, &headers, &titles));
+                edit.and(sort_editor(&mut cols[1], &mut form, &all_headers, &all_titles));
             });
             ui.horizontal(|ui| {
                 if ui.button(tr("Reset to standard")).clicked() {
@@ -509,7 +527,7 @@ impl App {
         });
         let mut command = None;
         if let Some(m) = moved {
-            command = column_move(kind, &fu.scheme, &mut form, &table.headers, m);
+            command = column_move(kind, &fu.scheme, &mut form, &table, m);
             // A plugin's report moves its column in the form: a step of its own.
             if command.is_none() {
                 edit.clicked(true, "move_report_column");
@@ -529,12 +547,12 @@ impl App {
 /// A column moved in the columns editor: the arguments of `move_report_column` for a built-in
 /// report, so the step is typed. shortcut: the headers of a plugin's report are not known to a
 /// command, so its `form` changes here with the rest of the form, until commands see the registry.
-fn column_move(kind: ReportId, scheme: &str, form: &mut ReportForm, headers: &[Text], (column, before): (String, Option<String>)) -> Option<serde_json::Value> {
+fn column_move(kind: ReportId, scheme: &str, form: &mut ReportForm, table: &Table, (column, before): (String, Option<String>)) -> Option<serde_json::Value> {
     if kind.builtin().is_some() {
         return Some(super::plugins_ui::move_args(serde_json::json!({ "kind": kind.as_str(), "scheme": scheme, "column": column }), before));
     }
     // The columns are the ones of the report: the move is not refused.
-    let _ = forms::move_report_column(form, headers, &column, before.as_deref());
+    let _ = forms::move_report_column(form, table, &column, before.as_deref());
     None
 }
 #[cfg(test)]
