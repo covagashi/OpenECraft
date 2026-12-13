@@ -9,6 +9,7 @@ use crate::model::*;
 use crate::table::Table;
 use crate::analysis::Analysis;
 use crate::sections;
+use crate::model::structure::Aspect;
 use std::collections::VecDeque;
 pub use crate::model::report_blocks::{LineupBox, PageTable, ReportBlock, ReportPart};
 
@@ -710,19 +711,33 @@ pub fn follow(prj: &mut Project, an: &Analysis) -> usize {
     let mut n = 0;
     for i in 0..prj.report_blocks.len() {
         let b = prj.report_blocks[i].clone();
-        if !b.auto || an.report(prj, b.kind).is_none() {
-            continue;
-        }
-        let want = block_pages(prj, an, &b);
-        let mut have: Vec<(Option<String>, usize)> = prj.pages.iter().filter_map(|p| p.report.as_ref()).filter(|r| r.frozen.is_none() && r.block == b.name).map(|r| (r.group.clone(), r.first)).collect();
-        let mut sorted = want.clone();
-        sorted.sort();
-        have.sort();
-        if sorted != have && generate(prj, an, i).is_ok() {
+        if !fits(prj, an, &b) && generate(prj, an, i).is_ok() {
             n += 1;
         }
     }
     n
+}
+
+/// [`follow`] would generate a block again: one that follows the project no longer fits its rows. It only reads the
+/// project, so that a caller copies the project for [`follow`] only when there is something to do.
+pub fn outdated(prj: &Project, an: &Analysis) -> bool {
+    if !prj.report_blocks.iter().any(|b| b.auto) {
+        return false;
+    }
+    tables_first(prj, an, |b| b.auto);
+    prj.report_blocks.iter().any(|b| !fits(prj, an, b))
+}
+
+/// Block `b` needs no new pages: it does not follow the project, its report is not there, or its pages fit its rows.
+fn fits(prj: &Project, an: &Analysis, b: &ReportBlock) -> bool {
+    if !b.auto || an.report(prj, b.kind).is_none() {
+        return true;
+    }
+    let mut want = block_pages(prj, an, b);
+    let mut have: Vec<(Option<String>, usize)> = prj.pages.iter().filter_map(|p| p.report.as_ref()).filter(|r| r.frozen.is_none() && r.block == b.name).map(|r| (r.group.clone(), r.first)).collect();
+    want.sort();
+    have.sort();
+    want == have
 }
 
 /// Makes the tables of the blocks `which` takes before the first block changes the pages: a table is of the
@@ -869,6 +884,194 @@ pub fn output_to_file(src: &Project, an: &Analysis, pages: &[usize], target: &st
     let mut prj = Project::read_json(target)?;
     let n = output_to_project(src, an, pages, &mut prj)?;
     Ok((prj.to_json(), n))
+}
+
+/// A structure level of the report blocks: a function (`=`) and a location (`+`)
+/// identifier, the aspects a block gives its pages; an empty one: any (a node of
+/// [`block_tree`] acts on the blocks it shows instead, [`BlockNode::subtree`]). Both empty:
+/// the whole project.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct BlockLevel {
+    pub function: String,
+    pub location: String,
+}
+
+impl BlockLevel {
+    /// The level of `function` and `location`, with or without their signs (`=A1`, `+CAB1`).
+    pub fn new(function: &str, location: &str) -> BlockLevel {
+        BlockLevel { function: stored(function, '=').to_string(), location: stored(location, '+').to_string() }
+    }
+
+    /// Whether the block `b` lies at this level or below it (`=A1.P2` lies below `=A1`, `=A10` does not).
+    pub fn holds(&self, b: &ReportBlock) -> bool {
+        self.holds_ids(&b.function, &b.location)
+    }
+
+    fn holds_ids(&self, function: &str, location: &str) -> bool {
+        use crate::model::structure_levels::at_or_below;
+        let (function, location) = (stored(function, '='), stored(location, '+'));
+        (self.function.is_empty() || at_or_below(Aspect::Function, function, &self.function)) && (self.location.is_empty() || at_or_below(Aspect::Location, location, &self.location))
+    }
+
+    /// `=A1+CAB1` (empty: the whole project).
+    pub fn designation(&self) -> String {
+        crate::model::structure::Dt { function: self.function.clone(), location: self.location.clone(), ..Default::default() }.structure()
+    }
+}
+
+/// An identifier as a block or page may hold it, without spaces and its sign (` =A1` is `A1`).
+fn stored(id: &str, sign: char) -> &str {
+    id.trim().trim_start_matches(sign).trim()
+}
+
+/// The report blocks at and below `level` (indices).
+pub fn blocks_at(prj: &Project, level: &BlockLevel) -> Vec<usize> {
+    (0..prj.report_blocks.len()).filter(|&i| level.holds(&prj.report_blocks[i])).collect()
+}
+
+/// What [`generate_at`] did.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Generated {
+    /// The blocks generated, with their number of pages.
+    pub blocks: Vec<(String, usize)>,
+    /// The blocks of a report the analysis does not know (a plugin's): their pages stay.
+    pub skipped: Vec<String>,
+}
+
+/// The names of the report blocks at and below `level`; a level without any is refused.
+fn names_at(prj: &Project, level: &BlockLevel) -> Result<Vec<String>, String> {
+    let names: Vec<String> = blocks_at(prj, level).into_iter().map(|i| prj.report_blocks[i].name.clone()).collect();
+    if names.is_empty() {
+        let d = level.designation();
+        return Err(if d.is_empty() { tr("The project has no report blocks").to_string() } else { tr_fmt!("No report block at or below {}", d) });
+    }
+    Ok(names)
+}
+
+/// Generates the pages of the report blocks at and below `level` again ([`generate`]); the
+/// other blocks and the fixed pages output from another project stay as they are. A level
+/// without blocks is refused.
+pub fn generate_at(prj: &mut Project, an: &Analysis, level: &BlockLevel) -> Result<Generated, String> {
+    let names = names_at(prj, level)?;
+    generate_blocks(prj, an, &names)
+}
+
+/// Generates the pages of the report blocks named `names` again (as [`generate_at`]).
+pub fn generate_blocks(prj: &mut Project, an: &Analysis, names: &[String]) -> Result<Generated, String> {
+    tables_first(prj, an, |b| names.contains(&b.name));
+    let mut out = Generated::default();
+    for name in names {
+        let Some(i) = prj.report_blocks.iter().position(|b| &b.name == name) else { continue };
+        if an.report(prj, prj.report_blocks[i].kind).is_none() {
+            out.skipped.push(name.clone());
+            continue;
+        }
+        let n = generate(prj, an, i)?;
+        out.blocks.push((name.clone(), n));
+    }
+    Ok(out)
+}
+
+/// Deletes the report blocks at and below `level` with the pages they generated; fixed
+/// pages output from another project stay. Fails, changing nothing, for a level without
+/// blocks, a locked or protected page and when no page would be left. Returns the names
+/// of the blocks and of the pages deleted.
+pub fn delete_at(prj: &mut Project, level: &BlockLevel) -> Result<(Vec<String>, Vec<String>), String> {
+    let names = names_at(prj, level)?;
+    delete_blocks(prj, &names)
+}
+
+/// Deletes the report blocks named `names` with the pages they generated (as [`delete_at`]).
+pub fn delete_blocks(prj: &mut Project, names: &[String]) -> Result<(Vec<String>, Vec<String>), String> {
+    let names: Vec<String> = names.iter().filter(|n| prj.report_blocks.iter().any(|b| &b.name == *n)).cloned().collect();
+    let mine = |p: &Page| p.report.as_ref().is_some_and(|r| r.frozen.is_none() && !r.block.is_empty() && names.contains(&r.block));
+    if !prj.pages.is_empty() && prj.pages.iter().all(mine) {
+        return Err(tr("The last page cannot be deleted").into());
+    }
+    let (_, pages) = take_pages(prj, mine)?;
+    prj.report_blocks.retain(|b| !names.contains(&b.name));
+    prj.integration.drop_deleted_pages(&prj.pages);
+    Ok((names, pages.into()))
+}
+
+/// A level of the tree of the report blocks ([`block_tree`]).
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct BlockNode {
+    /// Empty at the top: the blocks without structure.
+    pub level: BlockLevel,
+    /// The blocks of the level (indices).
+    pub blocks: Vec<usize>,
+    /// Fixed pages output from another project whose block is none of this project, at the
+    /// level of their own structure (indices).
+    pub fixed: Vec<usize>,
+    pub children: Vec<BlockNode>,
+}
+
+impl BlockNode {
+    /// The blocks the node shows: its own and those of the levels below it (indices).
+    pub fn subtree(&self) -> Vec<usize> {
+        self.blocks.iter().copied().chain(self.children.iter().flat_map(BlockNode::subtree)).collect()
+    }
+}
+
+/// The levels from the top down to `id` (`A1`, `A1.P2`).
+fn level_chain(aspect: Aspect, id: &str) -> Vec<String> {
+    let mut out = vec![id.to_string()];
+    let mut at = id;
+    while let Some((up, _, _)) = crate::model::structure::split_level(aspect, at) {
+        out.push(up.to_string());
+        at = up;
+    }
+    out.reverse();
+    out
+}
+
+/// The node of the level `function` / `location` below `root`, made with the levels above it when missing.
+fn node_mut<'a>(root: &'a mut BlockNode, function: &str, location: &str) -> &'a mut BlockNode {
+    let (function, location) = (stored(function, '='), stored(location, '+'));
+    let mut steps = Vec::new();
+    if !function.is_empty() {
+        steps.extend(level_chain(Aspect::Function, function).into_iter().map(|f| BlockLevel { function: f, location: String::new() }));
+    }
+    if !location.is_empty() {
+        steps.extend(level_chain(Aspect::Location, location).into_iter().map(|l| BlockLevel { function: function.to_string(), location: l }));
+    }
+    let mut node = root;
+    for level in steps {
+        let i = match node.children.iter().position(|c| c.level == level) {
+            Some(i) => i,
+            None => {
+                node.children.push(BlockNode { level, ..Default::default() });
+                node.children.len() - 1
+            }
+        };
+        node = &mut node.children[i];
+    }
+    node
+}
+
+/// The report blocks at and below `level` as a tree by their structure: function levels,
+/// then location levels (below a function its lower functions first, then its locations),
+/// in the order of the structure management. Fixed pages of a block
+/// this project does not have are placed by their own structure.
+pub fn block_tree(prj: &Project, level: &BlockLevel) -> BlockNode {
+    let mut root = BlockNode::default();
+    for i in blocks_at(prj, level) {
+        let b = &prj.report_blocks[i];
+        node_mut(&mut root, &b.function, &b.location).blocks.push(i);
+    }
+    for (i, p) in prj.pages.iter().enumerate() {
+        let Some(r) = p.report.as_ref().filter(|r| r.frozen.is_some()) else { continue };
+        if !prj.report_blocks.iter().any(|b| b.name == r.block) && level.holds_ids(&p.function, &p.location) {
+            node_mut(&mut root, &p.function, &p.location).fixed.push(i);
+        }
+    }
+    fn sort(order: &crate::model::structure::IdentifierOrder, node: &mut BlockNode) {
+        node.children.sort_by_cached_key(|c| (!c.level.location.is_empty(), order.rank(Aspect::Function, &c.level.function), order.rank(Aspect::Location, &c.level.location)));
+        node.children.iter_mut().for_each(|c| sort(order, c));
+    }
+    sort(&prj.structures.identifier_order(), &mut root);
+    root
 }
 
 #[cfg(test)]

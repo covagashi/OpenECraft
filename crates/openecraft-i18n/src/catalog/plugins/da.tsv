@@ -148,11 +148,16 @@ Changes the name and description of the open project as a template (save_project
 Changes the name, place, size, kind or parts of a mounting plane; what is mounted on it moves with it	Ændrer navn, plads, størrelse, type eller varer for et monteringsplan; det, der er monteret på det, følger med
 Changes the properties of a wire	Ændrer egenskaberne for en ledning
 Changes the system, size and components of an enclosure (plinth, bayed sides, gland plate); anchored items follow	Ændrer system, størrelse og komponenter for en kapsling (sokkel, sammenbyggede sider, flangeplade); forankrede elementer følger med
+Check only the messages accepted as checked: those still found stay, the others are listed as resolved	Kontrollér kun de meddelelser, der er accepteret som kontrolleret: de, der stadig findes, bliver, de andre vises som løst
+Check scheme for this run only: a check scheme file, or its JSON	Kontrolskema kun for denne kørsel: en kontrolskemafil eller dens JSON
+Check the entire project whatever the scope says	Kontrollér hele projektet uanset omfanget
 Checks the panel layout: collisions, clearances (mounting, ventilation, EMC), service space, heights above the floor, collision classes, temperatures and manufacturability	Kontrollerer tavlelayoutet: kollisioner, afstande (montering, ventilation, EMC), serviceområde, højder over gulvet, kollisionsklasser, temperaturer og producerbarhed
-Checks the project (errors, warnings, hints)	Kontrollerer projektet (fejl, advarsler, tip)
+Checks the project (errors, warnings, hints), or a part of it: pages, a structure node, a device or objects	Kontrollerer projektet (fejl, advarsler, tip) eller en del af det: sider, en strukturknude, en enhed eller objekter
 Checks the project and explains its errors and warnings	Kontrollerer projektet og forklarer dets fejl og advarsler
 Chooses how wire ends are terminated: bare, with a ferrule or a crimped terminal; at a connection point, at all connection points of a device or for one wire only	Vælger hvordan lederender afsluttes: afisoleret, med terminalrør eller krympet kabelsko; ved et tilslutningspunkt, ved alle tilslutningspunkter på en enhed eller kun for én leder
 Chosen value	Valgt værdi
+Class name	Klassenavn
+Class name, e.g. Control 24 V	Klassenavn, f.eks. Styring 24 V
 Class of the lightning protection system, 1 … 4 (I … IV; default III)	Lynbeskyttelsens klasse, 1 … 4 (I … IV; standard III)
 Clearances, service space, heights, collision classes, thermal simulation and manufacturability of the panel layout	Afstande, serviceområde, højder, kollisionsklasser, termisk simulering og producerbarhed af tavlelayoutet
 Climate of the enclosures (IEC/TR 60890): power loss, inside temperature, fan or cooling unit and heating needed; optionally changes the settings of one	Klimatisering af kapslingerne (IEC/TR 60890): effekttab, indvendig temperatur, nødvendig ventilator eller køleaggregat og opvarmning; ændrer eventuelt indstillingerne for en af dem
@@ -176,6 +181,7 @@ Conductive frame that needs equipotential bonding	Ledende ramme, der kræver pot
 Configuration of an enclosure for the configurator of the enclosure maker: system, size, components, accessories and machining	Konfiguration af en kapsling til kapslingsproducentens konfigurator: system, størrelse, komponenter, tilbehør og bearbejdning
 Configurator condition, e.g. HEATER=yes (empty: switched by hand)	Konfiguratorbetingelse, f.eks. HEATER=yes (tom: skiftes manuelt)
 Configures a hose / tube / pipe: line type, part, end fittings, pressure rating, bend radius, medium, size, colour and length	Konfigurerer en slange / et rør / en rørledning: ledningstype, artikel, endefittings, trykklasse, bøjningsradius, medie, størrelse, farve og længde
+Connection class (empty = none): colour, cross-section and wire type where none is set	Forbindelsesklasse (tom = ingen): farve, tværsnit og ledningstype, hvor intet er sat
 Connection point TAG:PIN, e.g. -K1:A1	Tilslutningspunkt TAG:PIN, f.eks. -K1:A1
 Connection point designation or number (1, 2, …)	Tilslutningsbetegnelse eller nummer (1, 2, …)
 Connection point designations separated by commas or blanks	Tilslutningsbetegnelser adskilt af kommaer eller mellemrum
@@ -205,6 +211,7 @@ Creates or changes a PCT loop of the pre-planning	Opretter eller ændrer en PCT-
 Creates or changes a PLC station (controller, remote I/O, drive, HMI). Changing the address scheme converts the addresses of its points	Opretter eller ændrer en PLC-station (controller, decentral I/O, drev, HMI). Ændring af adresseskemaet konverterer adresserne på dens punkter
 Creates or changes a bus system (PROFINET, EtherCAT, …)	Opretter eller ændrer et bussystem (PROFINET, EtherCAT, …)
 Creates or changes a configurator option	Opretter eller ændrer en konfiguratorindstilling
+Creates or changes a connection class; its wires take the colour, cross-section and wire type unless set on the wire or its connection definition point	Opretter eller ændrer en forbindelsesklasse; dens ledninger overtager farve, tværsnit og ledningstype, medmindre de er sat på ledningen eller dens forbindelsesdefinitionspunkt
 Creates or changes a fluid device group	Opretter eller ændrer en fluidenhedsgruppe
 Creates or changes a formula of the template: a value worked out from the parameters and the formulas before it, filling {NAME}	Opretter eller ændrer en formel i skabelonen: en værdi, der beregnes ud fra parametrene og formlerne før den og udfylder {NAME}
 Creates or changes a motion of the simulation: something the circuit moves (a cylinder, a slide, a part on a conveyor, a level), the devices that move it and the position switches actuated on a part of the way; a motion with the tag of a cylinder replaces the one made for it	Opretter eller ændrer en bevægelse i simuleringen: noget, kredsløbet bevæger (en cylinder, en slæde, et emne på et transportbånd, et niveau), de enheder, der bevæger det, og de positionsafbrydere, der er aktiveret på en del af vejen; en bevægelse med en cylinders mærkning erstatter den, der er dannet for cylinderen
@@ -265,6 +272,7 @@ Deletes a title block of the project; the pages, page templates, plot frames and
 Deletes a wire colour code of the project that no wire or potential uses	Sletter en ledningsfarvekode for projektet, som ingen ledning eller potentiale bruger
 Deletes a work area	Sletter et arbejdsområde
 Deletes symbols, wires, texts and shapes	Sletter symboler, ledninger, tekster og figurer
+Deletes the report blocks at and below a structure level with the pages they generated; fixed pages output from another project stay	Sletter rapportblokkene på og under et strukturniveau med de sider, de har genereret; faste sider fra et andet projekt bliver
 Depth in mm	Dybde i mm
 Device boxes	Enhedsbokse
 Device description id (empty: from the parts)	Id for enhedsbeskrivelse (tom: fra artiklerne)
@@ -348,6 +356,7 @@ End brackets and end plates from the tech data of the terminal parts	Endestop og
 End holes from the bar end as a multiple of the width	Endehuller fra skinneenden som et multiplum af bredden
 End: device tag and connection point, e.g. -S1:14	Slut: enhedsmærkning og tilslutningspunkt, f.eks. -S1:14
 Escape route: its id as calculate_emergency_lighting shows it	Flugtvej: dens id, som calculate_emergency_lighting viser den
+Exchanges source and target of a connection in one step; the terminations and the other data of each end stay with its connection point	Bytter kilde og mål for en forbindelse i ét trin; afslutningerne og de øvrige data for hver ende bliver ved dens tilslutningspunkt
 Explain a page	Forklar en side
 Explains the circuits and devices of a page	Forklarer kredsene og enhederne på en side
 Exports the project in a format of list_exports; binary formats (dwg, jt) need an output file	Eksporterer projektet i et format fra list_exports; binære formater (dwg, jt) kræver en outputfil
@@ -359,6 +368,7 @@ Face: plate, door, left, right, rear, roof or bottom; door_left and door_right f
 Field plan: nodes, segments, outlines, routes, bonds and accessories	Feltplan: knuder, afsnit, omrids, føringer, udligning og tilbehør
 Figure	Nøgletal
 File to write (xlsx)	Fil, der skal skrives (xlsx)
+Files cannot be read here: give the content instead	Filer kan ikke læses her: angiv indholdet
 Files cannot be written here: leave out the path to get the content	Filer kan ikke skrives her: udelad stien for at få indholdet
 Finds and replaces text in a column of all (filtered) rows; without find the column is filled with the replacement	Søger og erstatter tekst i en kolonne i alle (filtrerede) rækker; uden søgetekst udfyldes kolonnen med erstatningen
 Finds text in the whole project: pages, device tags, function texts, free texts, wire numbers, terminals, cables, parts, descriptions and the values of defined properties	Finder tekst i hele projektet: sider, enhedsmærkninger, funktionstekster, frie tekster, ledningsnumre, klemmer, kabler, artikler, beskrivelser og værdierne af definerede egenskaber
@@ -392,6 +402,7 @@ Freezes routes for production (kept by the recalculation while possible) or rele
 Frequency in Hz	Frekvens i Hz
 Frequent tasks for AI assistants: review the project, fix its errors, explain a page, draw a circuit	Hyppige opgaver for AI-assistenter: gennemgå projektet, ret dets fejl, forklar en side, tegn en kreds
 Function (= without the sign; empty: the parent's)	Funktion (= uden tegnet; tom: det overordnede segments)
+Function (=) of the level, e.g. A1; its levels below (A1.P2) belong to it; empty: any	Niveauets funktion (=), f.eks. A1; dets niveauer under (A1.P2) hører til; tom: enhver
 Function (=) the region gives; empty = inherited	Funktion (=), som området giver; tom = arvet
 Function aspect (=) of the page; the devices on the page move along	Funktionsaspekt (=) for siden; enhederne på siden flytter med
 Function definition key	Nøgle for funktionsdefinition
@@ -411,9 +422,11 @@ Generates a report as table	Genererer en rapport som tabel
 Generates a single-line diagram of the schematic's power devices that have none yet on a new overview page after a page	Genererer et enstregsdiagram over diagrammets effektenheder, der endnu ikke har et, på en ny oversigtsside efter en side
 Generates the CNC program of a face for its machine (ISO G-code, Heidenhain, punching code or CSV)	Genererer CNC-programmet for en flade til dens maskine (ISO G-kode, Heidenhain, stansekode eller CSV)
 Generates the multi-line schematic (power symbols, conductors, contactor coils) for the single-line symbols of a page on a new page after it	Genererer det flerstregede diagram (effektsymboler, ledere, kontaktorspoler) for de enstregede symboler på en side på en ny side efter den
+Generates the pages of the report blocks at and below a structure level again; the other blocks and fixed pages stay as they are	Genererer siderne for rapportblokkene på og under et strukturniveau igen; de andre blokke og faste sider forbliver som de er
 Generates the program of the busbar machine: cuts, punched holes and bends	Genererer programmet til skinnebearbejdningsmaskinen: snit, stansede huller og bukninger
 Give a device tag or a part number	Angiv en enhedsbetegnelse eller et artikelnummer
 Give either a page or a building and a level	Angiv enten en side eller en bygning og en etage
+Give only one of {}	Angiv kun én af {}
 Give the latitude and the longitude together	Angiv breddegrad og længdegrad sammen
 Give the latitude and the longitude: the reference point of the plot has none	Angiv breddegrad og længdegrad: grundens referencepunkt har ingen
 Give the month and the day together	Angiv måned og dag sammen
@@ -582,6 +595,7 @@ Lists the PCT loops of the pre-planning and of the P&ID instruments with their d
 Lists the T-junctions, corners, crossings and bridges with their routing and the wires of their connection	Viser T-stykker, hjørner, krydsninger og broer med deres føring og forbindelsens ledere
 Lists the accessories that fit a part or the parts of a device, and the parts an accessory fits (project parts, built-in and bundled catalogs)	Viser tilbehør, der passer til en artikel eller en enheds artikler, og de artikler, et tilbehør passer til (projektartikler, indbyggede og medfølgende kataloger)
 Lists the checks of the project check (built-in and of plugins) and whether they run	Viser projektkontrollens kontroller (indbyggede og fra plugins), og om de køres
+Lists the connection classes with the number of wires that refer to each	Viser forbindelsesklasserne med antallet af ledninger, der henviser til hver
 Lists the copper bars developed flat: length, bends in their order, holes, problems, and the cutting from stock lengths	Viser kobberskinnerne udfoldet: længde, bukninger i rækkefølge, huller, problemer og tilskæringen fra lagerlængder
 Lists the device descriptions of PLC hardware: imported ones, from the project parts and the built-in generic ones	Viser enhedsbeskrivelserne for PLC-hardware: importerede, fra projektets artikler og de indbyggede generiske
 Lists the devices by their type (%, the type aspect of IEC 81346-1): the type set for them (property device.type_designation), else the type number of their part	Viser enhederne efter deres type (%, typeaspektet i IEC 81346-1): den type, der er angivet for dem (egenskaben device.type_designation), ellers typenummeret på deres artikel
@@ -615,6 +629,7 @@ Lists the properties of an object with their values and where they come from	Vis
 Lists the property definitions (built-in and user defined) with object class, group, type and unit	Viser egenskabsdefinitionerne (indbyggede og brugerdefinerede) med objektklasse, gruppe, type og enhed
 Lists the reference drawings (DXF / DWG of other trades) of the pages and the levels with their placement and layers	Viser referencetegningerne (DXF / DWG fra andre fag) for siderne og etagerne med deres placering og lag
 Lists the regions of a page (or of all pages) with their outline, what they give and the devices that take it	Viser områderne på en side (eller på alle sider) med deres omrids, hvad de giver, og de enheder, der får det
+Lists the report blocks as a tree by structure level (function, then location) with their pages; fixed pages output from another project are marked frozen	Viser rapportblokkene som et træ efter strukturniveau (funktion, derefter placering) med deres sider; faste sider fra et andet projekt er markeret som frosne
 Lists the report blocks with their report, scheme, groups and generated pages	Viser rapportblokkene med deres rapport, skema, grupper og genererede sider
 Lists the report schemes (named report forms) with their settings	Viser rapportskemaerne (navngivne rapportformularer) med deres indstillinger
 Lists the reports (built-in and of plugins): name for report and title	Viser rapporterne (indbyggede og fra plugins): navn til report og titel
@@ -640,6 +655,7 @@ Load losses of the transformer in W (0: typical)	Transformerens belastningstab i
 Loads of the mains, load of each protective device, demand with the diversity factor, phase balance and power supply budgets	Forsyningsnettets belastninger, belastningen af hver beskyttelsesenhed, behov med samtidighedsfaktoren, fasebalance og belastningsbudgetter for strømforsyninger
 Loads the potential definitions of a standard (replaces those of the same name)	Indlæser potentialedefinitionerne fra en standard (erstatter dem med samme navn)
 Location (+ without the sign; empty: the parent's)	Placering (+ uden tegnet; tom: det overordnede segments)
+Location (+) of the level, e.g. CAB1; empty: any	Niveauets placering (+), f.eks. CAB1; tom: enhver
 Location (+) the region gives; empty = inherited	Placering (+), som området giver; tom = arvet
 Location aspect (+) of the page; the devices on the page move along	Placeringsaspekt (+) for siden; enhederne på siden flytter med
 Location filter (+)	Filter for placering (+)
@@ -710,6 +726,7 @@ Moves, turns or resizes a task area of a room, or changes its name, its height, 
 Nailboard layout of a harness: the branches from the common node to the connectors with length, direction, bundle diameter and pins, and the drawing scale	Sømbrætlayout af et ledningsnet: grenene fra den fælles knude til stikkene med længde, retning, bundtdiameter og ben samt tegningens målestok
 Name (default E1, E2, …)	Navn (standard E1, E2, …)
 Name (default F1, F2, …)	Navn (standard F1, F2, …)
+Name at least one page	Angiv mindst én side
 Name both the building and the roof, or neither for a freestanding PV array	Angiv både bygningen og taget, eller ingen af dem for et jordmonteret solcellefelt
 Name in the list of templates	Navn på listen over skabeloner
 Name of a scenario of the project to play	Navnet på et scenarie i projektet, der skal afspilles
@@ -746,6 +763,7 @@ Native macro JSON, or a macro library (JSON) with the macro given by name	Nativ 
 New corners of the outline in mm	Omridsets nye hjørner i mm
 New device tag	Ny enhedsmærkning
 New identifier	Ny betegnelse
+New name (the wires of the class keep it)	Nyt navn (klassens ledninger beholder den)
 New name of the title block	Nyt navn på tegningshovedet
 New page name	Nyt sidenavn
 New parent segment (empty: top level)	Nyt overordnet segment (tom: øverste niveau)
@@ -754,6 +772,7 @@ No PCT loop {}	Ingen PCT-sløjfe {}
 No air-termination rod {} on building {}	Ingen fangstang {} på bygning {}
 No built-in check is named {}: it applies to a check of a plugin of that name (list_checks)	Ingen indbygget kontrol hedder {}: indstillingen gælder en kontrol i et plugin med det navn (list_checks)
 No bus system {}	Intet bussystem {}
+No connection class {}	Ingen forbindelsesklasse {}
 No connection point {} on this page	Intet tilslutningspunkt {} på denne side
 No connection symbol with id {}	Intet forbindelsessymbol med id {}
 No control point {}	Intet støttepunkt {}
@@ -769,6 +788,8 @@ No identifier {} in the project	Ingen betegnelse {} i projektet
 No kind of blind is \"{}\": fabric or slats	Ingen type solafskærmning er \"{}\": fabric eller slats
 No luminaire is item {}	Element {} er ikke en armatur
 No motion named {}	Ingen bevægelse med navnet {}
+No page belongs to the structure node {}	Ingen side hører til strukturknuden {}
+No page item with id {}	Intet sideelement med id {}
 No page template named {}	Ingen sideskabelon med navnet {}
 No panel item with id {}	Intet layoutelement med id {}
 No plot frame named {}	Ingen plotramme med navnet {}
@@ -826,6 +847,7 @@ Offset from the symbol position in mm (default: below the symbol)	Forskydning fr
 Offset of the cable tag shown at the wire from its automatic place, one point [dx, dy] in mm (no point = automatic)	Forskydning af kabelmærkningen ved lederen fra dens automatiske plads, ét punkt [dx, dy] i mm (intet punkt = automatisk)
 Offset of the core designation from its automatic place, one point [dx, dy] in mm (no point = automatic)	Forskydning af lederbetegnelsen fra dens automatiske plads, ét punkt [dx, dy] i mm (intet punkt = automatisk)
 On a page of a project template: OPTION=value, OPTION!=value, OPTION=a|b joined by & (parameters and formulas of get_template); a project started from the template leaves the page out when it does not hold. Empty: always	På en side i en projektskabelon: OPTION=værdi, OPTION!=værdi, OPTION=a|b forbundet med & (parametre og formler fra get_template); et projekt, der startes fra skabelonen, udelader siden, når betingelsen ikke er opfyldt. Tom: altid
+One end of the connection, e.g. -K1:13	Den ene ende af forbindelsen, f.eks. -K1:13
 One end, e.g. -K1:A1	Den ene ende, f.eks. -K1:A1
 One row per printed label instead of a count	Én række pr. udskrevet mærkat i stedet for et antal
 Only devices on these pages (names separated by commas)	Kun enheder på disse sider (navne adskilt af kommaer)
@@ -840,11 +862,14 @@ Only shows the package, no job is recorded	Viser kun pakken, der registreres ing
 Only shows what would change	Viser kun, hvad der ville blive ændret
 Only the items of this kind, e.g. part, symbol or title_block	Kun elementerne af denne type, f.eks. part, symbol eller title_block
 Only the items whose number starts with these segments, e.g. 1.10	Kun elementerne, hvis nummer begynder med disse segmenter, f.eks. 1.10
+Only the pages of this structure node, e.g. =A1, +L1 or =A1+L1	Kun siderne i denne strukturknude, f.eks. =A1, +L1 eller =A1+L1
 Only the pages of this work area (list_structure)	Kun siderne i dette arbejdsområde (list_structure)
 Only the settings that come from this level: default, company, workstation, user or project	Kun indstillingerne, der kommer fra dette niveau: default, company, workstation, user eller project
+Only the symbols of this device or the cable definitions of this cable (its tag)	Kun symbolerne for denne enhed eller kabeldefinitionerne for dette kabel (dets betegnelse)
 Only these identifying letters (separated by commas, e.g. K,Q)	Kun disse kendebogstaver (adskilt af kommaer, f.eks. K,Q)
 Only these kinds, separated by commas: page, device, function_text, text, wire_number, terminal, cable, part, description, property	Kun disse typer, adskilt af kommaer: page, device, function_text, text, wire_number, terminal, cable, part, description, property
 Only these kinds, separated by commas: page, function_text, text, description	Kun disse typer, adskilt af kommaer: page, function_text, text, description
+Only these objects (ids of page items)	Kun disse objekter (id'er for sideelementer)
 Only these pages (names separated by commas)	Kun disse sider (navne adskilt af kommaer)
 Only this part number	Kun dette artikelnummer
 Only those of this page	Kun dem på denne side
@@ -923,7 +948,7 @@ Placed by hand: Y offset of its first contact from the insertion point in mm	Pla
 Placeholder values KEY=value; KEY2=value (may use {OPTION})	Pladsholderværdier KEY=værdi; KEY2=værdi (kan bruge {OPTION})
 Places a PLC card (I/O module) in a station: rack, slot, start addresses and device description; readdresses its points	Placerer et PLC-kort (I/O-modul) i en station: rack, slot, startadresser og enhedsbeskrivelse; genadresserer dets punkter
 Places a bridge where four wires meet: the connection comes in at one side and goes to the three others, the opposite side first, then the left / upper, then the right / lower	Placerer en bro, hvor fire ledere mødes: forbindelsen kommer ind på én side og går til de tre andre, den modsatte først, derefter venstre / øverste, derefter højre / nederste
-Places a connection definition point on a wire; the connection takes its number, colour and cross-section	Placerer et forbindelsesdefinitionspunkt på en ledning; forbindelsen overtager dets nummer, farve og tværsnit
+Places a connection definition point on a wire; the connection takes its number, colour, cross-section and connection class	Placerer et forbindelsesdefinitionspunkt på en ledning; forbindelsen overtager dets nummer, farve, tværsnit og forbindelsesklasse
 Places a corner: two wires meet there at a right angle, and connection points facing its arms are wired to it	Placerer et hjørne: der mødes to ledere i ret vinkel, og tilslutningspunkter over for dets arme forbindes med det
 Places a directed T-junction where three wires meet: it names the device the two wires of the connection start from (the source) and the order of their targets, instead of the schematic order	Placerer et rettet T-stykke, hvor tre ledere mødes: det angiver den enhed, forbindelsens to ledere udgår fra (kilden), og rækkefølgen af deres mål i stedet for diagrammets rækkefølge
 Places a directed crossing where two wires cross: it connects them, and each end of its line is wired straight on first and to one arm across second	Placerer en rettet krydsning, hvor to ledere krydser hinanden: den forbinder dem, og hver ende af dens linje forbindes først ligeud og derefter til en arm på tværs
@@ -971,6 +996,7 @@ Potential name, e.g. L1 or +24V	Potentialenavn, f.eks. L1 eller +24V
 Potential {} already exists	Potentialet {} findes allerede
 Pre-planning (CSV)	Forprojektering (CSV)
 Pre-planning (Excel)	Forprojektering (Excel)
+Presets a connection point of a placed function as the source or the target of its connections; it wins over the project option	Angiver et tilslutningspunkt i en placeret funktion som kilde eller mål for dens forbindelser; det går forud for projektets indstilling
 Product (-) the region gives; empty = inherited	Produkt (-), som området giver; tom = arvet
 Product filter (-)	Filter for produkt (-)
 Production status	Produktionsstatus
@@ -1029,6 +1055,7 @@ Remove the parts assigned so far	Fjern de hidtil tildelte artikler
 Remove the profile	Fjern profilen
 Remove the scheme from the project	Fjern skemaet fra projektet
 Remove unused definitions (default: false)	Fjern ubrugte definitioner (standard: false)
+Removes a connection class; its wires and connection definition points lose the class and take their values from the potential or the project default again	Fjerner en forbindelsesklasse; dens ledninger og forbindelsesdefinitionspunkter mister klassen og overtager igen deres værdier fra potentialet eller projektets standard
 Removes a control point of the route of a wire, cable or tube, or all of them	Fjerner et støttepunkt i føringen af en ledning, et kabel eller et rør, eller dem alle
 Removes a copper bar	Fjerner en kobberskinne
 Removes a layer; its items move to the default layer	Fjerner et lag; dets elementer flyttes til standardlaget
@@ -1093,6 +1120,7 @@ Rows of the pattern	Mønstrets rækker
 Rule libraries of standards and customer rule sets with the limits in effect; enables, disables, adds or removes them	Regelbiblioteker for standarder og kunderegelsæt med de gældende grænser; aktiverer, deaktiverer, tilføjer eller fjerner dem
 Rule number, from 1	Regelnummer, fra 1
 Run the check	Kør kontrollen
+Runs commands one after another as one change: one undo step, with the checks, reports and drawing brought up to date once at the end. When a command fails, the whole batch is taken back and the error names the step (counted from 0). Only commands of the plugins can be steps, not tools of the session such as undo, save_project or add_page	Kører kommandoer efter hinanden som én ændring: ét fortryd-trin, og kontroller, rapporter og tegning opdateres én gang til sidst. Hvis en kommando mislykkes, tages hele batchen tilbage, og fejlen angiver trinnet (talt fra 0). Kun kommandoer fra plugins kan være trin, ikke sessionens værktøjer som undo, save_project eller add_page
 SVG, HTML, PDF, DXF and DWG of the pages, production and PLC lists, harness and PLC exchange files, the panel layout in 3D and the translation dictionary	SVG, HTML, PDF, DXF og DWG af siderne, produktions- og PLC-lister, udvekslingsfiler for ledningsnet og PLC, tavlelayoutet i 3D og oversættelsesordbogen
 Safety function to add or replace (by name): {name, description, required: A…E, subsystems: [{name, devices, channel2, category: B|One|Two|Three|Four, dc, operations, mttfd, ccf}]}	Sikkerhedsfunktion, der skal tilføjes eller erstattes (efter navn): {name, description, required: A…E, subsystems: [{name, devices, channel2, category: B|One|Two|Three|Four, dc, operations, mttfd, ccf}]}
 Safety functions (ISO 13849-1) with the performance level reached; adds, replaces or removes one	Sikkerhedsfunktioner (ISO 13849-1) med det opnåede Performance Level; tilføjer, erstatter eller fjerner en
@@ -1131,6 +1159,7 @@ Sets the options of the simulation: whether the contacts bounce when they close.
 Sets the plot frame of all pages that do not choose one	Angiver plotrammen for alle sider, der ikke vælger en
 Sets the program the PLC runs in the simulation: Structured Text (IEC 61131-3) with the inputs and outputs of the project by name or address, timers, counters and edges; an empty program leaves the outputs to what is forced. Returns what is wrong with it	Angiver programmet, som PLC'en kører i simuleringen: struktureret tekst (IEC 61131-3) med projektets indgange og udgange ved navn eller adresse, timere, tællere og flanker; et tomt program overlader udgangene til det, der tvinges. Returnerer, hvad der er galt med det
 Sets the shield and the outer diameter of a cable	Angiver skærmen og den udvendige diameter for et kabel
+Sets the side the automatic placement tries first for the designation of a user symbol connection point	Angiver den side, som den automatiske placering prøver først for betegnelsen af et tilslutningspunkt på et brugersymbol
 Sets the source language of the project texts and the target languages (ISO 639-1 codes)	Angiver projektteksternes kildesprog og målsprogene (ISO 639-1-koder)
 Sets the spare terminals of a strip and whether its accessories are added automatically	Angiver en klemrækkes reserveklemmer, og om dens tilbehør tilføjes automatisk
 Sets the stamp drawn across all pages by the state of the revision workflow (e.g. DRAFT); without parameters it shows the stamp	Angiver stemplet, der tegnes hen over alle sider efter revisionsforløbets status (f.eks. UDKAST); uden parametre vises stemplet
@@ -1156,6 +1185,7 @@ Shortest path between the hits of a tool	Korteste vej mellem et værktøjs slag
 Shortest rail, duct or busbar	Korteste skinne, kanal eller samleskinne
 Shortest straight length next to a bend	Korteste lige længde ved siden af en bukning
 Show as \"Name: value\"	Vis som \"Navn: værdi\"
+Show only the first cross reference to each representation type: the first main function, device box (default false)	Vis kun den første krydsreference for hver repræsentationstype: den første hovedfunktion, enhedsboks (standard false)
 Show the content	Vis indholdet
 Shows a property as a text beside a symbol	Viser en egenskab som tekst ved siden af et symbol
 Shows a setting, the level it resolves from and the value at each level	Viser en indstilling, det niveau, den kommer fra, og værdien på hvert niveau
@@ -1211,6 +1241,7 @@ Smallest room kept, m² (default 1; kept with the floor plan)	Mindste rum der be
 Smallest web at cutouts	Mindste materiale ved udskæringer
 Smallest web between holes	Mindste materiale mellem huller
 Sorts the pages by their designation within the sections: by the levels of the page tree (all aspects without), the codes of a page aspect in the order of their definition, then by page number	Sorterer siderne efter deres betegnelse inden for afsnittene: efter sidetræets niveauer (uden dem efter alle aspekter), efter koderne for et sideaspekt i den rækkefølge, de er defineret, derefter efter sidenummer
+Source of a connection: placement (the end placed first) or tag_order (the end whose device tag comes first)	Kilde for en forbindelse: placement (den ende, der blev placeret først) eller tag_order (den ende, hvis apparatbetegnelse kommer først)
 Spare terminals at the end of the strip	Reserveklemmer i enden af klemrækken
 Springback in percent of the angle	Tilbagefjedring i procent af vinklen
 Standards separated by commas, first match wins, e.g. acme, nfpa; empty: General alone; names are written in lower case and hold letters, digits, _ - . only	Standarder adskilt med kommaer, første match vinder, f.eks. acme, nfpa; tom: kun General; navne skrives med små bogstaver og indeholder kun bogstaver, cifre, _ - .
@@ -1222,6 +1253,10 @@ State of the jobs handed off to production: progress, failures, rework, programs
 Station name (empty: unassigned)	Stationsnavn (tom: utildelt)
 Station name, e.g. PLC1	Stationsnavn, f.eks. PLC1
 Station {} exists already	Stationen {} findes allerede
+Step {} of the batch ({}): {}	Trin {} i batchen ({}): {}
+Step {} of the batch names no command	Trin {} i batchen angiver ingen kommando
+Step {} of the batch: its args must be a JSON object	Trin {} i batchen: dens args skal være et JSON-objekt
+Step {} of the batch: unknown command {}	Trin {} i batchen: ukendt kommando {}
 Steps separated by ; or line breaks: press <tag>, release <tag>, set <tag> on|off, wait <seconds>, expect <tag> on|off|works|idle, expect <tag> voltage|current|power >|< <value>; for a variable of the PLC (name or address) also set <variable> on|off|<number>, free <variable>, expect <variable> on|off, expect <variable> =|>|< <number>; fault <tag> short|open|earth, repair <tag>, expect <tag> forward|reverse; for a motion (its name) set <motion> on|off|<percent>, expect <motion> on|off|forward|reverse, expect <motion> =|>|< <percent>	Trin adskilt af ; eller linjeskift: press <mærkning>, release <mærkning>, set <mærkning> on|off, wait <sekunder>, expect <mærkning> on|off|works|idle, expect <mærkning> voltage|current|power >|< <værdi>; for en variabel i PLC'en (navn eller adresse) også set <variabel> on|off|<tal>, free <variabel>, expect <variabel> on|off, expect <variabel> =|>|< <tal>; fault <mærkning> short|open|earth, repair <mærkning>, expect <mærkning> forward|reverse; for en bevægelse (dens navn) set <bevægelse> on|off|<procent>, expect <bevægelse> on|off|forward|reverse, expect <bevægelse> =|>|< <procent>
 Stock bar	Lagerstang
 Stock length of rails, ducts and busbars	Lagerlængde for skinner, kanaler og samleskinner
@@ -1290,6 +1325,7 @@ The cable has an overall shield	Kablet har en samlet skærm
 The circuits simulated: buttons, relays, lamps and motors with their voltages and currents, scenarios with expectations	Kredsløbene simuleret: trykknapper, relæer, lamper og motorer med deres spændinger og strømme, scenarier med forventninger
 The classes may overlap (no collision)	Klasserne må overlappe (ingen kollision)
 The clocks run in the time zone of the longitude of the plot again	Urene går igen i tidszonen for grundens længdegrad
+The commands in their order: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]	Kommandoerne i deres rækkefølge: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]
 The configuration (JSON)	Konfigurationen (JSON)
 The connection points of symbol {} ({}) are not those of a function of part {} ({})	Tilslutningspunkterne for symbolet {} ({}) er ikke dem for en funktion i artiklen {} ({})
 The copies would leave the page	Kopierne ville komme uden for siden
@@ -1395,6 +1431,7 @@ Unknown bus system: {}	Ukendt bussystem: {}
 Unknown cable: {}	Ukendt kabel: {}
 Unknown check: {}	Ukendt kontrol: {}
 Unknown class: {}	Ukendt klasse: {}
+Unknown connection end: {}	Ukendt forbindelsesende: {}
 Unknown data type: {}	Ukendt datatype: {}
 Unknown direction {}: left, right, up or down	Ukendt retning {}: left, right, up eller down
 Unknown door hinge: {}	Ukendt hængselside: {}
@@ -1442,6 +1479,7 @@ Unknown shield ends: {}	Ukendte skærmender: {}
 Unknown side of a rack: {} (front or rear)	Ukendt side af et rack: {} (front eller rear)
 Unknown side {} (socket or pin)	Ukendt side {} (socket eller pin)
 Unknown side: {}	Ukendt side: {}
+Unknown source rule: {}	Ukendt kilderegel: {}
 Unknown state: {}	Ukendt tilstand: {}
 Unknown station kind: {}	Ukendt stationstype: {}
 Unknown table: {}	Ukendt tabel: {}
@@ -1498,6 +1536,7 @@ Wire colour, e.g. BU (empty = from the potential definition)	Ledningsfarve, f.ek
 Wire ends get ferrules	Ledningsender får terminalrør
 Wire number (kept when renumbering)	Ledningsnummer (bevares ved omnummerering)
 Wire numbering and wiring marks	Ledningsnummerering og ledningsmarkeringer
+Wire type, e.g. H07V-K	Ledningstype, f.eks. H07V-K
 Wires crossing without connection: none, arc, bridge or gap	Ledninger, der krydser uden forbindelse: none, arc, bridge eller gap
 Wires too thin for their protective device and the voltage drop of the cables (IEC 60204-1)	Ledninger, der er for tynde til deres beskyttelsesudstyr, og kablernes spændingsfald (IEC 60204-1)
 With the daylight factor of every point of the grid	Med dagslysfaktoren for hvert punkt i gitteret
@@ -1539,6 +1578,7 @@ keepout (default), power, control, signal or fluid	keepout (standard), power, co
 l, n, pe, dc_plus, dc_minus, signal or other	l, n, pe, dc_plus, dc_minus, signal eller other
 left, center, right, top, middle or bottom	left, center, right, top, middle eller bottom
 left, center_x, right, top, center_y, bottom, distribute_x, distribute_y, rail or pattern	left, center_x, right, top, center_y, bottom, distribute_x, distribute_y, rail eller pattern
+left, right, above or below in the symbol's own orientation, or auto	left, right, above eller below i symbolets egen orientering, eller auto
 left, right, above or below on the page, or auto (default)	left, right, above eller below på siden, eller auto (standard)
 main (default), supplementary or functional	main (standard), supplementary eller functional
 mounted, problem or open	mounted, problem eller open
@@ -1558,6 +1598,7 @@ project, page:<name>, device:<tag>, function:<symbol id>, cable:<tag> or part:<n
 pvc or xlpe	pvc eller xlpe
 sequential, page_column, potential or format	sequential, page_column, potential eller format
 sheet_steel, stainless_steel, aluminium or plastic	sheet_steel, stainless_steel, aluminium eller plastic
+source, target or none	source (kilde), target (mål) eller none (ingen)
 text, multiline, integer, number, bool, choice, date, link or quantity (default text)	text, multiline, integer, number, bool, choice, date, link eller quantity (standard text)
 tn_s, tn_c, tn_c_s, tt or it	tn_s, tn_c, tn_c_s, tt eller it
 too long	for lang

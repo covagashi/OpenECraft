@@ -260,6 +260,15 @@ impl PropDef {
         }
     }
 
+    /// Shown title of a value of its selection list: a built-in property's translated where
+    /// the catalog has it (the stored value stays as it is).
+    pub fn choice_title(&self, value: &str) -> String {
+        match self.builtin.then(|| openecraft_i18n::translation(value, openecraft_i18n::lang())).flatten() {
+            Some(title) => title.to_string(),
+            None => value.to_string(),
+        }
+    }
+
     /// Value keys of the property: the key itself or `key[1]` … `key[n]`.
     pub fn value_keys(&self) -> Vec<String> {
         if self.indices == 0 {

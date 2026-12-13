@@ -282,7 +282,7 @@ fn routing_rules(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
             }
         }
         if let Some(l) = a.str("laying") {
-            r.laying = Laying::from_key(l).ok_or_else(|| tr_fmt!("Unknown laying: {}", l))?;
+            r.laying = Laying::from_key(l).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown laying: {}", l)))?;
         }
         r.grid = r.grid.max(5.0);
         Ok(rules_json(r))
@@ -293,14 +293,14 @@ fn set_laying(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         let key = a.req("item").trim().to_string();
         if key.is_empty() {
-            return Err(tr_fmt!("Unknown item: {}", key));
+            return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown item: {}", key)));
         }
         match a.req("laying").trim() {
             k if k.eq_ignore_ascii_case("default") => {
                 prj.layout.laying.remove(&key);
             }
             k => {
-                let l = Laying::from_key(k).ok_or_else(|| tr_fmt!("Unknown laying: {}", k))?;
+                let l = Laying::from_key(k).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown laying: {}", k)))?;
                 prj.layout.laying.insert(key, l);
             }
         }
@@ -321,7 +321,7 @@ fn installation_zones(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         if let Some(name) = a.str("name").map(str::trim).filter(|n| !n.is_empty()) {
             let k = match zones.iter().position(|z| z.name.eq_ignore_ascii_case(name)) {
                 Some(k) => k,
-                None if a.flag("remove") => return Err(tr_fmt!("No installation zone {}", name)),
+                None if a.flag("remove") => return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No installation zone {}", name))),
                 None => {
                     zones.push(InstallationZone { name: name.into(), on: true, ..Default::default() });
                     zones.len() - 1
@@ -333,7 +333,7 @@ fn installation_zones(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
             }
             let mut z = zones[k].clone();
             if let Some(kind) = a.str("kind") {
-                z.kind = ZoneKind::from_key(kind).ok_or_else(|| tr_fmt!("Unknown zone kind: {}", kind))?;
+                z.kind = ZoneKind::from_key(kind).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown zone kind: {}", kind)))?;
             }
             z.from = num_in(a, "from", 0.0, NO_MAX)?.unwrap_or(z.from);
             z.to = num_in(a, "to", 0.0, NO_MAX)?.unwrap_or(z.to);
@@ -351,14 +351,14 @@ fn installation_zones(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
 
 fn classes_arg(a: &Args) -> Result<Vec<Class>, String> {
     let Some(list) = a.str("classes") else { return Ok(Vec::new()) };
-    crate::builtin::common::words(list).into_iter().map(|c| Class::from_key(c).ok_or_else(|| tr_fmt!("Unknown class: {}", c))).collect()
+    crate::builtin::common::words(list).into_iter().map(|c| Class::from_key(c).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown class: {}", c)))).collect()
 }
 
 fn add_routing_path(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         let ei = enclosure_index(prj, a.req("enclosure"))?;
         let kind = match a.str("kind") {
-            Some(k) => PathKind::from_key(k).ok_or_else(|| tr_fmt!("Unknown path kind: {}", k))?,
+            Some(k) => PathKind::from_key(k).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown path kind: {}", k)))?,
             None => PathKind::Any,
         };
         let classes = classes_arg(a)?;
@@ -383,7 +383,7 @@ fn add_routing_reservation(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         let mode = match a.str("mode").map(|m| m.trim().to_ascii_lowercase()) {
             None => ReserveMode::Keepout,
             Some(m) if m == "keepout" => ReserveMode::Keepout,
-            Some(m) => ReserveMode::For(Class::from_key(&m).ok_or_else(|| tr_fmt!("Unknown class: {}", m))?),
+            Some(m) => ReserveMode::For(Class::from_key(&m).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown class: {}", m)))?),
         };
         let (x, y, w, h) = (a.num("x").unwrap_or(0.0), a.num("y").unwrap_or(0.0), a.num("w").unwrap_or(0.0).abs(), a.num("h").unwrap_or(0.0).abs());
         let depth = prj.layout.enclosures[ei].depth;
@@ -407,7 +407,7 @@ fn remove_routing_object(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         e.paths.retain(|p| p.id != id);
         e.reservations.retain(|r| r.id != id);
         if e.paths.len() + e.reservations.len() == before {
-            return Err(tr_fmt!("No routing path or reservation {}", id));
+            return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No routing path or reservation {}", id)));
         }
         Ok(json!({ "removed": id }))
     })
@@ -471,7 +471,7 @@ fn freeze_routes(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         }
         let an = Analysis::build(prj);
         if let Some(k) = keys.iter().find(|k| an.routing.item(k).is_none_or(|i| !i.routed())) {
-            return Err(tr_fmt!("No routed item {}", k));
+            return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No routed item {}", k)));
         }
         let n = routing3d::freeze(prj, &an.routing, &keys);
         Ok(json!({ "frozen": n, "total": prj.layout.frozen.len() }))
@@ -497,7 +497,7 @@ fn control_index(a: &Args) -> Result<Option<usize>, String> {
     match a.int("index") {
         None => Ok(None),
         Some(i) if i >= 1 => Ok(Some(i as usize - 1)),
-        Some(i) => Err(tr_fmt!("No control point {}", i)),
+        Some(i) => Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No control point {}", i))),
     }
 }
 
@@ -532,12 +532,12 @@ fn remove_control_point(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
 fn set_cable_shield(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         let tag = a.req("cable");
-        let c = prj.cables.iter_mut().find(|c| c.tag == tag).ok_or_else(|| tr_fmt!("No cable {}", tag))?;
+        let c = prj.cables.iter_mut().find(|c| c.tag == tag).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No cable {}", tag)))?;
         if let Some(v) = a.value("shielded").and_then(Value::as_bool) {
             c.shielded = Some(v);
         }
         if let Some(e) = a.str("ends") {
-            c.shield_ends = ShieldEnds::from_key(e).ok_or_else(|| tr_fmt!("Unknown shield ends: {}", e))?;
+            c.shield_ends = ShieldEnds::from_key(e).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown shield ends: {}", e)))?;
         }
         if let Some(d) = num_in(a, "diameter", 0.0, NO_MAX)? {
             c.diameter = d;
@@ -554,7 +554,7 @@ fn set_cable_shield(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
 /// The cable part `number` of the project or the built-in catalog, taken into the project.
 fn cable_part(prj: &mut Project, number: &str) -> Result<Part, String> {
     let catalog=openecraft_core::parts::catalog();
-    let part=prj.parts.iter().chain(catalog.iter()).find(|p|p.number==number).cloned().ok_or_else(||tr_fmt!("No part {}",number))?;
+    let part=prj.parts.iter().chain(catalog.iter()).find(|p|p.number==number).cloned().ok_or_else(||crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No part {}",number)))?;
     if part.group!="Cables" {return Err(tr_fmt!("Part {} is not a cable",number));}
     if !prj.parts.iter().any(|p|p.number==number) {prj.parts.push(part.clone());}
     Ok(part)
@@ -602,7 +602,7 @@ fn add_cable(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
             return Err(problem);
         }
         let auto = openecraft_core::ops::add_cable(prj, a.str("structure").map(str::trim).unwrap_or_default());
-        let index = prj.cables.iter().position(|c| c.tag == auto).ok_or_else(|| tr_fmt!("No cable {}", auto))?;
+        let index = prj.cables.iter().position(|c| c.tag == auto).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No cable {}", auto)))?;
         if !tag.is_empty() {
             prj.cables[index].tag = tag.into();
         }
@@ -618,7 +618,7 @@ fn add_cable(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
 fn set_cable(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         let tag = a.req("cable");
-        let index = prj.cables.iter().position(|c| c.tag == tag).ok_or_else(|| tr_fmt!("No cable {}", tag))?;
+        let index = prj.cables.iter().position(|c| c.tag == tag).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No cable {}", tag)))?;
         edit_cable(prj, index, a)?;
         Ok(cable_json(prj, &prj.cables[index]))
     })
@@ -627,7 +627,7 @@ fn set_cable(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
 fn apply_cable_part(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         let tag=a.req("cable");
-        let index=prj.cables.iter().position(|c|c.tag==tag).ok_or_else(||tr_fmt!("No cable {}",tag))?;
+        let index=prj.cables.iter().position(|c|c.tag==tag).ok_or_else(||crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No cable {}",tag)))?;
         let part=cable_part(prj,a.req("part"))?;
         openecraft_core::ops::apply_project_cable_part(prj,index,&part);
         let cable=&prj.cables[index];
