@@ -85,7 +85,7 @@ fn cross_select_mode_keeps_both_selections_in_step() {
     app.session.page = page;
     app.editor.selection = [sym].into_iter().collect();
     app.cross_select_frame();
-    panel::remove_items(&mut app.session.prj.legacy_mut().layout.enclosures[item.0], &[item.1]);
+    panel::remove_items(&mut app.session.prj.test_edit().layout.enclosures[item.0], &[item.1]);
     commit(&mut app);
     app.cross_select_frame();
     assert!(app.panel_ui.pick().is_empty());
@@ -106,10 +106,10 @@ fn a_device_deleted_in_one_view_leaves_the_selection_of_the_other() {
     // Deleted with all of its functions in the schematic and from the layout (undo of
     // a placement in another window): the 3D view no longer has it selected.
     let tag = app.session.prj.layout.enclosures[item.0].item(item.1).unwrap().tag.clone();
-    for p in &mut app.session.prj.legacy_mut().pages {
+    for p in &mut app.session.prj.test_edit().pages {
         p.symbols.retain(|s| s.tag != tag);
     }
-    panel::remove_items(&mut app.session.prj.legacy_mut().layout.enclosures[item.0], &[item.1]);
+    panel::remove_items(&mut app.session.prj.test_edit().layout.enclosures[item.0], &[item.1]);
     commit(&mut app);
     app.cross_select_frame();
     assert!(app.panel_ui.pick().is_empty());

@@ -183,6 +183,22 @@ fn the_preview_shows_the_front_cutouts() {
 }
 
 #[test]
+fn a_light_distribution_is_assigned_to_the_part() {
+    let ies = "IESNA:LM-63-2002\n[LUMINAIRE] Test downlight\nTILT=NONE\n1 1000 1 3 1 1 2 0.1 0.1 0\n1 1 10\n0 45 90\n0\n300 200 0\n";
+    let mut part = Part { number: "NEW.LAMP".into(), ..Default::default() };
+    let msg = with_lang(Lang::En, || apply_model(&mut part, ModelKind::Photometry, "C:\\light\\lamp.ies", ies.as_bytes())).unwrap();
+    assert!(msg.starts_with("lamp.ies: light distribution with ") && msg.ends_with(" lm assigned to NEW.LAMP"), "{msg}");
+    let light = part.photometry.as_ref().unwrap();
+    assert_eq!((light.name.as_str(), light.max_intensity(), light.power), ("Test downlight", 300.0, 10.0));
+    assert_eq!((part.width, part.model_3d.is_none()), (0.0, true), "the part itself stays as it is");
+    // Another kind of file is refused, the part keeps its light distribution.
+    assert!(apply_model(&mut part, ModelKind::Photometry, "lamp.obj", ies.as_bytes()).is_err());
+    assert!(apply_model(&mut part, ModelKind::Photometry, "lamp.ldt", b"garbage").is_err());
+    assert!(part.photometry.is_some());
+    assert_eq!(ModelKind::Photometry.filter().1, &["ldt", "ies"]);
+}
+
+#[test]
 fn a_summary_wraps_long_values_to_its_width() {
     // Values in the grid were laid out on one line and widened every window showing
     // the summary (data portal, part selection) beyond the screen (#774).

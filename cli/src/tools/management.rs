@@ -593,16 +593,16 @@ fn extract_subproject(s: &mut Session, a: &Args) -> Result<Value, String> {
     let mut edited = prj.clone();
     let sub = subproject::extract(&mut edited, a.req("name"), a.str("description").unwrap_or_default(), &pages, &today())?;
     let path = Path::new(a.req("path"));
+    // The step first: a refused one (a protected page) writes no file. A file that cannot be written fails the tool,
+    // which takes the step back (`tools::call`).
+    s.edit_typed("extract_subproject", |_| Ok((edited, ())))?;
     write(path, sub.to_json().as_bytes())?;
-    *s.legacy_mut()? = edited;
-    s.commit("extract_subproject")?;
     Ok(json!({ "path": path.display().to_string(), "pages": sub.pages.iter().map(|p| p.name.clone()).collect::<Vec<_>>(), "devices": sub.devices.len() }))
 }
 
 fn insert_subproject(s: &mut Session, a: &Args) -> Result<Value, String> {
     let (sub, _, _) = crate::session::read_project(Path::new(a.req("path")))?;
-    let r = subproject::insert(s.legacy_mut()?, &sub, &today())?;
-    s.commit("insert_subproject")?;
+    let r = super::edit_copy(s, "insert_subproject", |prj| subproject::insert(prj, &sub, &today()))?;
     Ok(json!({ "name": r.name, "pages_removed": r.pages_removed, "pages_inserted": r.pages_inserted, "devices": r.devices, "parts": r.parts, "renumbered": r.renumbered }))
 }
 
@@ -633,8 +633,7 @@ fn copy_pages_from_project(s: &mut Session, a: &Args) -> Result<Value, String> {
     };
     let (source, target) = (openecraft_core::ref_drawing::base_folder(path), s.path.as_deref().and_then(openecraft_core::ref_drawing::base_folder));
     let folders = transfer::Folders { from: source.as_deref(), to: target.as_deref() };
-    let r = transfer::copy_pages_between(&from, &pages, s.legacy_mut()?, at, folders)?;
-    s.commit("copy_pages_from_project")?;
+    let r = super::edit_copy(s, "copy_pages_from_project", |prj| transfer::copy_pages_between(&from, &pages, prj, at, folders))?;
     let prj = s.project()?;
     let names: Vec<String> = r.pages.iter().filter_map(|id| prj.pages.iter().find(|p| p.id == *id)).map(|p| p.name.clone()).collect();
     let renamed: Vec<Value> = r.renamed.iter().map(|(from, to)| json!({ "from": from, "to": to })).collect();

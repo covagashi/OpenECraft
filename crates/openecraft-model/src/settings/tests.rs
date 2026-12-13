@@ -116,12 +116,18 @@ fn the_settings_of_this_computer_take_no_project_value() {
 }
 
 /// A history of `prj` keeping `steps` undo steps, after the names `names`.
+/// One undo step of what `prj` changed since the last one.
+fn commit(h: &mut crate::history::History, prj: &Project) -> bool {
+    let ops = crate::engine::diff(h.committed(), prj).into_iter().map(crate::engine::Op::Typed).collect();
+    h.track_ops(prj, ops, "")
+}
+
 fn history_after(prj: &mut Project, steps: usize, names: &[&str]) -> crate::history::History {
     let mut h = crate::history::History::new(prj);
     h.set_limit(steps);
     for name in names {
         prj.info.name = (*name).into();
-        h.track(prj, true);
+        commit(&mut h, prj);
     }
     h
 }
@@ -140,7 +146,7 @@ fn the_undo_steps_limit_the_history() {
     // Fewer steps drop the oldest at once; a project's own value wins over the user's.
     for name in ["F", "G", "H"] {
         prj.info.name = name.into();
-        h.track(&prj, true);
+        commit(&mut h, &prj);
     }
     h.set_limit(2);
     assert_eq!(h.undo_steps(), 2);
@@ -162,14 +168,14 @@ fn undoing_back_past_a_raise_of_the_undo_steps_keeps_every_redo_step() {
     // The step that raises the limit loses no step before it.
     for name in ["A1", "A2", "A3", "A4", "A5"] {
         prj.info.name = name.into();
-        h.track(&prj, true);
+        commit(&mut h, &prj);
     }
     set(&mut prj, UNDO_STEPS, "100").unwrap();
-    h.track(&prj, true);
+    commit(&mut h, &prj);
     assert_eq!((h.limit(), h.undo_steps()), (100, 6));
     for i in 0..20 {
         prj.info.name = format!("E{i}");
-        h.track(&prj, true);
+        commit(&mut h, &prj);
     }
     for _ in 0..21 {
         h.undo(&mut prj);
@@ -197,7 +203,7 @@ fn a_lower_limit_drops_the_oldest_undo_steps_and_leaves_the_redo_steps_to_the_ne
     }
     assert_eq!(prj.info.name, "N19");
     prj.info.name = "Later".into();
-    h.track(&prj, true);
+    commit(&mut h, &prj);
     assert_eq!((h.undo_steps(), h.redo_steps()), (5, 0));
     // The states follow the steps: undoing all of them and redoing them again is no change.
     let saved = h.state();
@@ -215,13 +221,14 @@ fn one_undo_step_keeps_an_amended_change_together() {
     let mut prj = Project::default();
     prj.info.name = "Before".into();
     let mut h = history_after(&mut prj, 1, &["Start"]);
-    // An amend joins the step before it, also at a limit of one.
+    // A joined step joins the step before it, also at a limit of one.
     let before = (prj.info.description.clone(), prj.info.revision.clone());
     prj.info.description = "edit".into();
-    h.track(&prj, true);
+    commit(&mut h, &prj);
     let edited = h.state();
     prj.info.revision = "follows".into();
-    h.amend(&prj);
+    commit(&mut h, &prj);
+    h.join_last();
     assert_eq!(h.undo_steps(), 1);
     h.undo(&mut prj);
     assert_eq!((prj.info.description.clone(), prj.info.revision.clone()), before);

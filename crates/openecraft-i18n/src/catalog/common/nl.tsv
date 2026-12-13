@@ -4,9 +4,11 @@
 (no structure)	(geen structuur)
 (optional)	(optioneel)
 --json needs a JSON object	--json verwacht een JSON-object
+3D	3D
 3D model	3D-model
 3D routing	3D-routering
 3D view	3D-weergave
+A luminaire is calculated from its luminous flux alone: give its part a light distribution	Een armatuur wordt alleen uit zijn lichtstroom berekend: geef zijn artikel een lichtverdeling
 A motion named {} already exists	Er bestaat al een beweging met de naam {}
 A routing path needs {} points at least	Een routeringspad heeft minstens {} punten nodig
 A scenario named {} already exists	Er bestaat al een scenario met de naam {}
@@ -31,6 +33,7 @@ Angle	Hoek
 Apply	Toepassen
 Approve	Goedkeuren
 Approvers	Goedkeurders
+Archive	Archief
 Area	Gebied
 As with every website, the server that delivers this page receives the IP address of your device in order to answer.	Zoals bij elke website ontvangt de server die deze pagina levert het IP-adres van uw apparaat om te kunnen antwoorden.
 Aspect	Aspect
@@ -38,6 +41,7 @@ At rest	In rust
 Automatic	Automatisch
 Automation	Automatisering
 Aux	Hulp
+Average illuminance	Gemiddelde verlichtingssterkte
 Barrier	Afscherming
 Below	Onder
 Bill of materials	Stuklijst
@@ -62,6 +66,8 @@ Cable overview	Kabeloverzicht
 Cable tag	Kabelaanduiding
 Cable tag, e.g. -W20	Kabelcode, bijv. -W20
 Cables	Kabels
+Calculate	Berekenen
+Calculating …	Berekenen …
 Cancel	Annuleren
 Cannot read {}: {}	Kan {} niet lezen: {}
 Cannot start {}: {}	Kan {} niet starten: {}
@@ -150,6 +156,7 @@ Data portal	Dataportaal
 Data type	Gegevenstype
 Datasheet	Gegevensblad
 Date	Datum
+Daylight factor	Daglichtfactor
 Default value	Standaardwaarde
 Degree of protection	Beschermingsgraad
 Delete	Verwijderen
@@ -207,6 +214,7 @@ Enterprise integration	Bedrijfsintegratie
 Equipotential bonding	Potentiaalvereffening
 Error	Fout
 Errors	Fouten
+Escape route	Vluchtroute
 Export as CSV…	Exporteren als CSV…
 Export as JSON…	Exporteren als JSON…
 Export failed: {}	Exporteren mislukt: {}
@@ -251,6 +259,7 @@ General	Algemeen
 Generator junction box (device) the strings run to, from there a DC main cable to each inverter; empty: none	Generatoraansluitkast (apparaat) waar de strings naartoe lopen, van daar een DC-hoofdkabel naar elke omvormer; leeg: geen
 Gives up a subproject: its pages are unlocked again	Verwerpt een deelproject: de pagina's ervan worden weer ontgrendeld
 Gland plate	Wartelplaat
+Glare rating	Verblindingswaarde
 Graphics	Grafiek
 Group	Groep
 Group the pages by structure	De pagina's groeperen op structuur
@@ -270,6 +279,8 @@ How faint it is drawn, per cent towards the paper (0: in its own colours)	Hoe va
 IT system	IT-stelsel
 Identifier	Identificatie
 Identifying letter	Kenletter
+Illuminance of the ceiling	Verlichtingssterkte van het plafond
+Illuminance of the walls	Verlichtingssterkte van de wanden
 Image	Afbeelding
 Import	Importeren
 Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA Portal): stations, modules, addresses, subnets, port connections and tag comments	Importeert een PLC-hardwareconfiguratie uit AutomationML (bijv. geëxporteerd uit TIA Portal): stations, modules, adressen, subnetten, poortverbindingen en variabelecommentaren
@@ -308,6 +319,8 @@ Key of the setting, e.g. project.warn_moved or warn_moved	Sleutel van de instell
 Kind	Soort
 Language	Taal
 Languages	Talen
+Largest glare rating (UGR) allowed, 10 to 40; 0: that of the use	Grootste toegestane verblindingswaarde (UGR), 10 tot 40; 0: die van het gebruik
+Largest illuminance	Grootste verlichtingssterkte
 Last change	Laatste wijziging
 Last changed	Laatst gewijzigd
 Last changed by	Laatst gewijzigd door
@@ -325,7 +338,10 @@ Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of th
 Level	Niveau
 Lifecycle	Levenscyclus
 Light	Licht
+Light distribution	Lichtverdeling
+Lighting	Verlichting
 Limit (%)	Grenswaarde (%)
+Limit of the glare rating	Limiet van de verblindingswaarde
 Limits	Grenswaarden
 Line	Lijn
 Linear motor	Lineaire motor
@@ -343,6 +359,9 @@ Locked	Vergrendeld
 Locked by {}	Vergrendeld door {}
 Logo	Logo
 Loop impedance Zs (Ω)	Lusimpedantie Zs (Ω)
+Luminaires	Armaturen
+Luminaires without a light distribution and without a luminous flux stay dark: {}	Armaturen zonder lichtverdeling en zonder lichtstroom blijven donker: {}
+Luminous flux	Lichtstroom
 MTTFd (years)	MTTFd (jaar)
 Machine	Machine
 Macro name	Macronaam
@@ -351,6 +370,7 @@ Main	Hoofd
 Main earthing busbar (device) it is connected to; empty: none	Hoofdaardrail (apparaat) waarop hij is aangesloten; leeg: geen
 Main earthing terminal	Hoofdaardrail
 Main equipotential bonding (Ω)	Hoofdpotentiaalvereffening (Ω)
+Maintenance factor	Onderhoudsfactor
 Manufacturer	Fabrikant
 Manufacturers	Fabrikanten
 Manufacturing	Productie
@@ -358,6 +378,7 @@ Marking	Markering
 Match case	Hoofdlettergevoelig
 Material	Materiaal
 Measured at the origin	Gemeten bij de oorsprong
+Median {} %	Mediaan {} %
 Medium	Medium
 Metal carriers meeting at a node are connected	Metalen kabeldragers die bij een knooppunt samenkomen, zijn verbonden
 Metre	Meter
@@ -404,12 +425,16 @@ No circuits found	Geen stroomkringen gevonden
 No connection point {}	Geen aansluitpunt {}
 No device {}	Geen apparaat {}
 No enclosure {}	Geen behuizing {}
+No escape route {}	Geen vluchtroute {}
 No fixing {}	Geen bevestiging {}
+No furniture {}	Geen meubilair {}
 No item with id {}	Geen element met id {}
+No item {}	Geen element {}
 No items to save in {}	Geen elementen om op te slaan in {}
 No labeling scheme named {}	Geen markeringsschema met de naam {}
 No machine {}	Geen machine {}
 No macro named {}	Geen macro met de naam {}
+No observer {}	Geen waarnemer {}
 No page named {}	Geen pagina met de naam {}
 No page with id {}	Geen pagina met de ID {}
 No page {}	Geen pagina {}
@@ -423,6 +448,7 @@ No protection {}	Geen beveiliging {}
 No protective measure of its own	Geen eigen beschermingsmaatregel
 No report block named {}	Geen rapportblok met de naam {}
 No report block {}	Geen rapportblok {}
+No room named {}	Geen ruimte met de naam {}
 No routed wire {} – {}	Geen gerouteerde draad {} – {}
 No rule {}	Geen regel {}
 No scenario named {}	Geen scenario met de naam {}
@@ -436,6 +462,7 @@ No such page	Deze pagina bestaat niet
 No such roof	Geen dergelijk dak
 No such section	Sectie bestaat niet
 No symbol with id {}	Geen symbool met id {}
+No task area {}	Geen taakgebied {}
 No terminal strip {}	Geen klemmenstrook {}
 No terminal {} on strip {}	Geen klem {} op strook {}
 No title block named {}	Geen titelblok met de naam {}
@@ -454,6 +481,7 @@ Not a valid rule set file: {}	Geen geldig regelsetbestand: {}
 Not applicable	Niet van toepassing
 Not in the schematic	Niet in het schema
 Not passed	Afgekeurd
+Not rated	Niet beoordeeld
 Not signed	Niet ondertekend
 Not tested	Niet getest
 Note	Opmerking
@@ -508,6 +536,7 @@ Page {} of {}	Pagina {} van {}
 Page {}: {}	Pagina {}: {}
 Pages	Pagina's
 Pages: names and ranges, e.g. 1-3, 5 (default: all pages)	Pagina's: namen en bereiken, bijv. 1-3, 5 (standaard: alle pagina's)
+Pairs of connection points the current passes through, e.g. 1:2 3:4 5:6 N:N' (a direct energy meter); empty: none	Paren aansluitpunten waar de stroom doorheen loopt, bijv. 1:2 3:4 5:6 N:N' (een directe energiemeter); leeg: geen
 Panel layout	Kastlay-out
 Parameter {} has the wrong type	Parameter {} heeft het verkeerde type
 Part	Artikel
@@ -515,6 +544,7 @@ Part data	Artikelgegevens
 Part data is maintained in the parts management	Artikelgegevens worden in het artikelbeheer onderhouden
 Part number	Artikelnummer
 Part number already exists	Artikelnummer bestaat al
+Part number of the luminaire	Artikelnummer van het armatuur
 Part picture	Artikelafbeelding
 Part {}	Artikel {}
 Partition	Scheidingswand
@@ -588,7 +618,6 @@ Protective measure	Beschermingsmaatregel
 Pump	Pomp
 Push button, switch	Drukknop, schakelaar
 Quantity	Hoeveelheid
-Quantity (default 1)	Aantal (standaard 1)
 Quantity unit	Hoeveelheidseenheid
 RCD	Aardlekschakelaar
 RCD trip current (mA)	Aanspreekstroom aardlekschakelaar (mA)
@@ -610,6 +639,9 @@ Rectangular	Rechthoekig
 Redo	Opnieuw
 Reference drawings	Referentietekeningen
 References (J1) or reference prefixes (J) of the components whose pins become connection points, separated by commas (default: the connectors)	Referenties (J1) of referentievoorvoegsels (J) van de componenten waarvan de pennen aansluitpunten worden, gescheiden door komma's (standaard: de connectoren)
+Reflectance of the ceiling	Reflectiefactor van het plafond
+Reflectance of the floor	Reflectiefactor van de vloer
+Reflectance of the walls	Reflectiefactor van de wanden
 Refresh	Vernieuwen
 Register entry	Inschrijving in het register
 Reject	Afwijzen
@@ -635,6 +667,8 @@ Report: {}	Rapport: {}
 Reports	Rapporten
 Represented by	Vertegenwoordigd door
 Required	Vereist
+Required illuminance	Vereiste verlichtingssterkte
+Required uniformity	Vereiste gelijkmatigheid
 Reserve	Reserve
 Resistor	Weerstand
 Resolution	Resolutie
@@ -648,6 +682,8 @@ Right	Rechts
 Right side	Rechterzijde
 Role	Rol
 Roof	Dak
+Room	Ruimte
+Room (location, e.g. +ROOM1); without: every room	Ruimte (locatie, bijv. +ROOM1); zonder: elke ruimte
 Rooms	Ruimtes
 Rotation	Draaiing
 Round	Rond
@@ -710,10 +746,12 @@ Single-line diagram	Eenlijnschema
 Site	Terrein
 Site plan	Situatietekening
 Size	Grootte
+Smallest illuminance	Kleinste verlichtingssterkte
 Socket side	Buszijde
 Solenoid not linked	Magneetspoel niet gekoppeld
 Sort by	Sorteren op
 Source	Bron
+Stairs	Trappen
 Stand-offs	Afstandsbouten
 Standard	Norm
 Standards	Normen
@@ -743,6 +781,7 @@ T-junction	T-stuk
 Table of contents	Inhoudsopgave
 Tables	Tabellen
 Tag	Aanduiding
+Task area	Taakgebied
 Technical data	Technische gegevens
 Temperature-rise verification (IEC 61439-1)	Verificatie van de temperatuurstijging (IEC 61439-1)
 Terminal	Klem
@@ -760,18 +799,27 @@ Text	Tekst
 Text to find	Te zoeken tekst
 Texts	Teksten
 The PLC plugin is switched off	De PLC-plugin is uitgeschakeld
+The change could not be made an undo step and was not made	De wijziging kon geen stap voor ongedaan maken worden en is niet uitgevoerd
 The doors shown closed (otherwise they are left out and the inside shows)	De deuren gesloten getoond (anders worden ze weggelaten en is de binnenkant te zien)
 The freestanding PV array {} stands outside the plot boundary	Het vrijstaande PV-veld {} staat buiten de perceelgrens
+The glare is rated at assumed seats: on a grid, seated, looking along both axes of the room	De verblinding wordt beoordeeld op aangenomen zitplaatsen: op een raster, zittend, kijkend langs beide assen van de ruimte
+The glare rating UGR {} is above its limit of {}	De verblindingswaarde UGR {} ligt boven zijn limiet van {}
 The identifier must not be empty	De aanduiding mag niet leeg zijn
 The long side of the modules along the rows	De lange zijde van de modules langs de rijen
 The macro needs a name	De macro heeft een naam nodig
+The month is 1 to 12 and the day one of that month	De maand is 1 tot 12 en de dag een dag van die maand
 The overall width and height dimensioned (the depth in a top view; not in an isometric view)	De totale breedte en hoogte bemaat (de diepte in een bovenaanzicht; niet in een isometrisch aanzicht)
 The plugin Project management is switched off	De plugin Projectbeheer is uitgeschakeld
 The plugin Sheets is switched off	De plugin Bladen is uitgeschakeld
+The plugin of the lighting calculation is switched off	De plugin van de verlichtingsberekening is uitgeschakeld
 The project changed: the simulation starts at rest again	Het project is gewijzigd: de simulatie begint weer in rust
 The project has no circuits fed from the mains	Het project heeft geen stroomkringen die door het net worden gevoed
 The project name is empty	De projectnaam is leeg
 The reference drawing {} has no linked file	De referentietekening {} heeft geen gekoppeld bestand
+The reference point of the plot has no latitude and longitude: the sun cannot be placed	Het referentiepunt van het perceel heeft geen breedtegraad en lengtegraad: de zon kan niet worden geplaatst
+The required values are not reached	De vereiste waarden worden niet gehaald
+The required values are reached	De vereiste waarden worden gehaald
+The scheme names columns the report does not have: {}	Het schema noemt kolommen die het rapport niet heeft: {}
 The scheme needs a name	Het schema heeft een naam nodig
 The sign-in was cancelled	De aanmelding is geannuleerd
 The template has no parameter {}	De sjabloon heeft geen parameter {}
@@ -789,9 +837,12 @@ Transformer	Transformator
 Tutorial	Tutorial
 Type	Type
 Type number	Typenummer
+UGR	UGR
+UGR {}	UGR {}
 Underline	Onderstrepen
 Undo	Ongedaan maken
 Unexpected argument: {}	Onverwacht argument: {}
+Uniformity	Gelijkmatigheid
 Unit	Eenheid
 Unknown column: {}	Onbekende kolom: {}
 Unknown command: {}	Onbekende opdracht: {}
@@ -803,6 +854,7 @@ Unknown field: {}	Onbekend veld: {}
 Unknown format: {}	Onbekende indeling: {}
 Unknown function definition: {}	Onbekende functiedefinitie: {}
 Unknown language: {}	Onbekende taal: {}
+Unknown macro box	Onbekend macrokader
 Unknown node: {}	Onbekend knooppunt: {}
 Unknown option {}	Onbekende optie {}
 Unknown parameter: {}	Onbekende parameter: {}
@@ -818,6 +870,7 @@ Unknown symbol {}	Onbekend symbool {}
 Unknown symbol: {}	Onbekend symbool: {}
 Update	Bijwerken
 Uploading {}…	{} uploaden…
+Use	Gebruik
 User	Gebruiker
 User name	Gebruikersnaam
 Users	Gebruikers
@@ -833,20 +886,24 @@ Voltage (V)	Spanning (V)
 Voltage drop	Spanningsval
 Voltage drop (%)	Spanningsval (%)
 Wall	Wand
+Wall zone	Wandstrook
 Warning	Waarschuwing
 Warnings	Waarschuwingen
+Weather file (EPW)	Weerbestand (EPW)
 Weight	Gewicht
 Width	Breedte
 Width and height must be greater than 0	Breedte en hoogte moeten groter zijn dan 0
-Width in mm	Breedte in mm
 Window	Raam
 Wire	Draad
+Wire colour code {} is used {} times (wires, potentials, wire default)	Draadkleurcode {} wordt {} keer gebruikt (draden, potentialen, standaard)
 Wire colours	Draadkleuren
 Wire number	Draadnummer
 Wire numbering	Draadnummering
 Wired	Bedraad
 Wires	Draden
 Wiring	Bedrading
+Work that is dangerous in the dark is done there: the area keeps a tenth of its illuminance, at least 15 lx, in emergency operation	Hier wordt werk gedaan dat in het donker gevaarlijk is: het gebied behoudt in noodbedrijf een tiende van zijn verlichtingssterkte, minstens 15 lx
+Working plane	Werkvlak
 X position in mm (window macros)	X-positie in mm (venstermacro's)
 Y position in mm, downwards (window macros)	Y-positie in mm, naar beneden (venstermacro's)
 Yes	Ja
@@ -875,6 +932,7 @@ the disk is full	de schijf is vol
 the file exists already	het bestand bestaat al
 this is a folder	dit is een map
 yes	ja
+{} %	{} %
 {} ({})	{} ({})
 {} already has a mounting plane {}	{} heeft al een montagevlak {}
 {} cannot be operated by hand	{} kan niet handmatig worden bediend
@@ -885,12 +943,16 @@ yes	ja
 {} is missing at this revision	{} ontbreekt in deze revisie
 {} is not a PNG or JPEG image	{} is geen PNG- of JPEG-afbeelding
 {} is not defined	{} is niet gedefinieerd
+{} lx	{} lx
+{} lx, uniformity {}	{} lx, gelijkmatigheid {}
 {} mm	{} mm
 {} must not be negative	{} mag niet negatief zijn
 {} parts	{} artikelen
 {} symbols	{} symbolen
 {} users	{} gebruikers
 {} wires	{} draden
+{} × {} × {} mm	{} × {} × {} mm
 {}, together with the wire to {}	{}, samen met de draad naar {}
+{}: {}	{}: {}
 {}: {} does not stand on the floor, choose a floor-standing part	{}: {} staat niet op de vloer, kies een vloerstaand artikel
 ➕ Add accessory	➕ Toebehoren toevoegen

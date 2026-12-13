@@ -53,6 +53,9 @@ pub enum AttachmentKind {
     Drawing,
     #[serde(alias = "model3d")]
     Model3d,
+    /// Light distribution of a luminaire as its manufacturer publishes it (LDT, IES).
+    #[serde(alias = "photometry")]
+    Photometry,
     /// Macro library (JSON) for the schematic.
     #[serde(alias = "macro")]
     Macro,
@@ -62,13 +65,14 @@ pub enum AttachmentKind {
 }
 
 impl AttachmentKind {
-    pub const ALL: [AttachmentKind; 8] = [
+    pub const ALL: [AttachmentKind; 9] = [
         AttachmentKind::Datasheet,
         AttachmentKind::Image,
         AttachmentKind::Manual,
         AttachmentKind::Certificate,
         AttachmentKind::Drawing,
         AttachmentKind::Model3d,
+        AttachmentKind::Photometry,
         AttachmentKind::Macro,
         AttachmentKind::Other,
     ];
@@ -81,6 +85,7 @@ impl AttachmentKind {
             AttachmentKind::Certificate => "Certificate",
             AttachmentKind::Drawing => "Drawing",
             AttachmentKind::Model3d => "3D model",
+            AttachmentKind::Photometry => "Light distribution",
             AttachmentKind::Macro => "Macro",
             AttachmentKind::Other => "Other file",
         }
@@ -94,6 +99,7 @@ impl AttachmentKind {
             "png" | "jpg" | "jpeg" | "gif" | "webp" | "bmp" => AttachmentKind::Image,
             "svg" | "dxf" | "dwg" => AttachmentKind::Drawing,
             "step" | "stp" | "iges" | "igs" | "x_t" | "x_b" | "xmt_txt" | "xmt_bin" | "stl" | "obj" | "jt" | "ifc" | "sc" => AttachmentKind::Model3d,
+            "ldt" | "ies" => AttachmentKind::Photometry,
             "json" if lower.contains("macro") => AttachmentKind::Macro,
             "pdf" if lower.contains("manual") || lower.contains("handbuch") => AttachmentKind::Manual,
             "pdf" if lower.contains("cert") || lower.contains("zert") => AttachmentKind::Certificate,
@@ -841,7 +847,7 @@ impl Sort {
 
 /// The part without its models (search result lists).
 pub fn brief(part: &Part) -> Part {
-    Part { model_2d: None, model_3d: None, connection_points: Vec::new(), eplan_variants: Vec::new(), source_data: None, ..part.clone() }
+    Part { model_2d: None, model_3d: None, photometry: None, connection_points: Vec::new(), eplan_variants: Vec::new(), source_data: None, ..part.clone() }
 }
 
 /// The part as stored, without the server's bookkeeping (revision, time of change).

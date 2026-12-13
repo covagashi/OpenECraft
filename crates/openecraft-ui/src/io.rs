@@ -12,6 +12,12 @@ pub fn background(work: impl FnOnce() + Send + 'static) {
     work();
 }
 
+/// Whether [`background`] runs its work beside the window: the browser has no worker
+/// threads, long work is done there a step with each frame.
+pub fn threads() -> bool {
+    cfg!(not(target_arch = "wasm32"))
+}
+
 /// Sends a request and waits for the answer (renewing a sign-in in the background).
 /// The browser cannot wait: there it fails.
 pub fn fetch_blocking(request: &openecraft_client::ehttp::Request) -> openecraft_client::ehttp::Result<openecraft_client::ehttp::Response> {

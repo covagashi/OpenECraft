@@ -18,5 +18,8 @@ openecraft-session = { path = "../openecraft-session" }
 
 [features]
 # For the tests of the crates above: the app store of `stored::app_store` in a temporary
-# folder, `Remote::deliver_for_test`.
-test-support = []
+# folder, `Remote::deliver_for_test`, and the setup of the open project (`Prj::test_edit`).
+test-support = ["openecraft-session/test-support"]
+
+[dev-dependencies]
+openecraft-session = { path = "../openecraft-session", features = ["test-support"] }
