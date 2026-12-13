@@ -474,3 +474,101 @@ fn locks_hold_on_a_mirror_with_the_nonce_of_the_page() {
     replay(&mirror.take(), &disk);
     assert!(!disk.exists(Path::new("/l/.lock")), "the removal of the lock reaches the disk");
 }
+
+#[test]
+fn a_snapshot_goes_to_the_page_as_a_batch_of_its_folders_and_files() {
+    let disk = MemoryFs::new();
+    work(&disk, Path::new("/opfs/s"));
+    let entries = snapshot(&disk, Path::new("/opfs/s")).unwrap();
+    let data = encode_snapshot(u64::MAX - 3, &entries).unwrap();
+    let batch = Batch::decode(&data).unwrap();
+    assert_eq!((batch.mirror, batch.first), (u64::MAX - 3, 1), "the batch format, the mirror beyond the numbers of JavaScript");
+    assert!(batch.changes.iter().all(|c| matches!(c, Change::CreateDir { .. } | Change::Write { .. })));
+    assert_eq!(decode_snapshot(&data).unwrap(), (u64::MAX - 3, entries));
+    let other = Batch { mirror: 1, first: 1, changes: vec![Change::CreateDir { path: "/opfs/s".into() }, Change::RemoveFile { path: "/opfs/s/a".into() }] };
+    assert_eq!(decode_snapshot(&other.encode().unwrap()).unwrap_err().kind(), ErrorKind::InvalidData, "a snapshot holds folders and files only");
+    assert_eq!(decode_snapshot(&data[..data.len() - 1]).unwrap_err().kind(), ErrorKind::InvalidData);
+    assert_eq!(encode_snapshot(1, &[(PathBuf::from("relative"), None)]).unwrap_err().kind(), ErrorKind::InvalidInput);
+}
+
+#[test]
+fn the_answers_of_the_worker_confirm_and_load() {
+    let root = Path::new("/opfs/p");
+    let mirror = MirrorFs::new(1);
+    mirror.create_dir_all(root).unwrap();
+    work(&mirror, root);
+    let batch = mirror.take();
+    let disk = MemoryFs::new();
+    replay(&batch, &disk);
+    assert!(mirror.answer(Answer::Done { mirror: batch.mirror, last: batch.last() }).is_none());
+    assert_eq!(mirror.confirmed(), batch.last());
+    // Another tab's change behind the mirror, seen when the folder is read again.
+    disk.write(&root.join("other.json"), b"tab").unwrap();
+    let id = mirror.id();
+    let snapshot_of = |as_of| Answer::Loaded { mirror: id, path: root.into(), as_of, snapshot: encode_snapshot(id, &snapshot(&disk, root).unwrap()).unwrap() };
+    let (path, loaded) = mirror.answer(snapshot_of(batch.last())).unwrap();
+    assert_eq!(path, root);
+    loaded.unwrap();
+    assert_eq!(mirror.read(&root.join("other.json")).unwrap(), b"tab");
+    assert_ne!(mirror.id(), id, "a load gives a new id");
+    assert!(mirror.answer(snapshot_of(batch.last())).is_none(), "a second answer for the old id is not this mirror's");
+    let elsewhere = Answer::Loaded { mirror: mirror.id(), path: "/opfs/q".into(), as_of: batch.last(), snapshot: encode_snapshot(mirror.id(), &snapshot(&disk, root).unwrap()).unwrap() };
+    assert_eq!(mirror.answer(elsewhere).unwrap().1.unwrap_err().kind(), ErrorKind::InvalidData, "a snapshot of another folder than asked for");
+    let damaged = Answer::Loaded { mirror: mirror.id(), path: root.into(), as_of: batch.last(), snapshot: b"OECM".to_vec() };
+    assert_eq!(mirror.answer(damaged).unwrap().1.unwrap_err().kind(), ErrorKind::InvalidData);
+    let (path, missing) = mirror.answer(Answer::NotLoaded { mirror: mirror.id(), path: "/opfs/q".into(), message: "NotFoundError".into() }).unwrap();
+    assert_eq!((path, missing.unwrap_err().to_string()), (PathBuf::from("/opfs/q"), "NotFoundError".to_string()));
+}
+
+/// The answer of a load asked for by the mirror of a project closed meanwhile is not
+/// taken by the mirror of the project opened next: neither its snapshot nor its error.
+#[test]
+fn a_load_answer_for_another_mirror_is_ignored() {
+    let root = Path::new("/opfs/p");
+    let closed = MirrorFs::new(1);
+    let open = MirrorFs::new(2);
+    let disk = MemoryFs::new();
+    disk.create_dir_all(root).unwrap();
+    disk.write(&root.join("a"), b"old").unwrap();
+    let stale = Answer::Loaded { mirror: closed.id(), path: root.into(), as_of: 0, snapshot: encode_snapshot(closed.id(), &snapshot(&disk, root).unwrap()).unwrap() };
+    assert!(open.answer(stale).is_none(), "a snapshot for another mirror");
+    assert!(open.answer(Answer::NotLoaded { mirror: closed.id(), path: root.into(), message: "NotFoundError".into() }).is_none(), "an error for another mirror");
+    assert!(!open.exists(&root.join("a")));
+    let id = open.id();
+    let own = Answer::Loaded { mirror: id, path: root.into(), as_of: 0, snapshot: encode_snapshot(id, &snapshot(&disk, root).unwrap()).unwrap() };
+    assert!(open.answer(own).unwrap().1.is_ok(), "its own answer is still taken");
+}
+
+/// A load gives the mirror a new id; the next load answers with the last change handed
+/// out ([`MirrorFs::handed`]), which the worker made before it read the folder.
+#[test]
+fn a_second_load_of_a_mirror_is_taken_as_of_the_changes_handed_out() {
+    let root = Path::new("/opfs/p");
+    let mirror = MirrorFs::new(1);
+    let disk = MemoryFs::new();
+    mirror.create_dir_all(root).unwrap();
+    assert_eq!(mirror.handed(), 0);
+    replay(&mirror.take(), &disk);
+    assert_eq!(mirror.handed(), 1);
+    for _ in 0..2 {
+        let id = mirror.id();
+        let loaded = Answer::Loaded { mirror: id, path: root.into(), as_of: mirror.handed(), snapshot: encode_snapshot(id, &snapshot(&disk, root).unwrap()).unwrap() };
+        assert!(mirror.answer(loaded).unwrap().1.is_ok());
+        assert_ne!(mirror.id(), id);
+    }
+    mirror.write(&root.join("a"), b"a").unwrap();
+    assert_eq!(mirror.handed(), 1, "a change not taken is not handed out");
+}
+
+#[test]
+fn a_failure_answer_refuses_later_changes() {
+    let mirror = MirrorFs::new(1);
+    mirror.create_dir_all(Path::new("/opfs/f")).unwrap();
+    mirror.write(Path::new("/opfs/f/a"), b"a").unwrap();
+    let batch = mirror.take();
+    assert!(mirror.answer(Answer::Failed { mirror: batch.mirror, number: 2, message: "QuotaExceededError".into() }).is_none());
+    assert_eq!((mirror.confirmed(), mirror.failure()), (1, Some("QuotaExceededError".to_string())));
+    assert!(mirror.write(Path::new("/opfs/f/b"), b"b").is_err());
+    assert!(mirror.answer(Answer::Done { mirror: batch.mirror, last: 2 }).is_none());
+    assert_eq!(mirror.confirmed(), 1, "no answer after the failure");
+}

@@ -332,7 +332,7 @@ Besucher zu komprimieren. Für andere Rechner gehört ein
 TLS-Reverse-Proxy davor, wie bei den Servern. Neben der Seite liegen
 `worker.js`, Worker, die die 3D-Verlegung eines geöffneten Projekts suchen und das Projekt
 prüfen, nachdem es geöffnet, bearbeitet oder in einer anderen Sprache gezeigt wurde, damit
-die Seite währenddessen bedienbar bleibt (*Abbrechen* in der Statusleiste hält eine Prüfung an), `routing/`, die Verlegungen der Beispiele aus dem
+die Seite währenddessen bedienbar bleibt (*Abbrechen* in der Statusleiste hält eine Prüfung an), `opfs.js`, der Worker, der die Dateien des privaten Dateisystems des Browsers und ihre Sperren führt, damit nie zwei Tabs einen Ordner schreiben, `routing/`, die Verlegungen der Beispiele aus dem
 Build, damit ein Beispiel sofort öffnet, und `i18n/`, die Texte der anderen Sprachen
 als Englisch, Deutsch, Französisch und Spanisch (`<code>.tsv`): Die Seite holt die
 Datei einer Sprache, wenn sie verwendet wird, statt alle mitzuführen, und zeigt die

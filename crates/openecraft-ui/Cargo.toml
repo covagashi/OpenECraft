@@ -12,6 +12,7 @@ log = "0.4"
 rfd = "0.17"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+openecraft-base = { path = "../openecraft-base" }
 openecraft-client = { path = "../openecraft-client" }
 openecraft-parts = { path = "../openecraft-parts" }
 openecraft-step = { path = "../openecraft-step" }

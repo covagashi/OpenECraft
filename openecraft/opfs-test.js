@@ -1,0 +1,232 @@
+// The worker of the private file system (opfs.js, roadmap 3.30) on a private file system
+// in memory, without a browser: `node openecraft/opfs-test.js` (CI job `web`). The files
+// keep what a flush made lasting apart from what was written, so that a barrier that
+// does not flush a file written before it fails; a write can be made to fail part way.
+"use strict";
+const fs = require("fs");
+const vm = require("vm");
+
+// ---- the private file system in memory; `durable` is what a flush made lasting
+let quota = Infinity;
+function Dir() { return { kind: "directory", children: new Map() }; }
+function File() { return { kind: "file", data: new Uint8Array(0), durable: new Uint8Array(0), locked: false }; }
+function dirHandle(node) {
+    return {
+        kind: "directory",
+        node,
+        async getDirectoryHandle(name, opts = {}) {
+            let c = node.children.get(name);
+            if (!c) { if (!opts.create) throw Object.assign(new Error(name), { name: "NotFoundError" }); c = Dir(); node.children.set(name, c); }
+            if (c.kind !== "directory") throw Object.assign(new Error(name), { name: "TypeMismatchError" });
+            return dirHandle(c);
+        },
+        async getFileHandle(name, opts = {}) {
+            let c = node.children.get(name);
+            if (!c) { if (!opts.create) throw Object.assign(new Error(name), { name: "NotFoundError" }); c = File(); node.children.set(name, c); }
+            if (c.kind !== "file") throw Object.assign(new Error(name), { name: "TypeMismatchError" });
+            return fileHandle(c, node, name);
+        },
+        async removeEntry(name) {
+            const c = node.children.get(name);
+            if (!c) throw Object.assign(new Error(name), { name: "NotFoundError" });
+            if (c.locked) throw Object.assign(new Error(name), { name: "NoModificationAllowedError" });
+            node.children.delete(name);
+        },
+        async *entries() { for (const [n, c] of node.children) yield [n, c.kind === "file" ? fileHandle(c, node, n) : dirHandle(c)]; },
+    };
+}
+function fileHandle(file, parentNode, name) {
+    return {
+        kind: "file",
+        async createSyncAccessHandle() {
+            if (file.locked) throw Object.assign(new Error(name), { name: "NoModificationAllowedError" });
+            file.locked = true;
+            return {
+                write(bytes, { at }) {
+                    let n = bytes.length;
+                    if (at + n > quota) n = Math.max(0, quota - at);
+                    if (at >= quota) throw Object.assign(new Error("quota"), { name: "QuotaExceededError" });
+                    if (n === 0) throw Object.assign(new Error("quota"), { name: "QuotaExceededError" });
+                    const size = Math.max(file.data.length, at + n);
+                    const next = new Uint8Array(size);
+                    next.set(file.data);
+                    next.set(bytes.subarray(0, n), at);
+                    file.data = next;
+                    return n;
+                },
+                truncate(n) { const next = new Uint8Array(n); next.set(file.data.subarray(0, n)); file.data = next; },
+                flush() { file.durable = file.data.slice(); },
+                close() { file.locked = false; },
+            };
+        },
+        async getFile() { if (file.locked) throw Object.assign(new Error(name), { name: "NoModificationAllowedError" }); return { arrayBuffer: async () => file.data.slice().buffer }; },
+        async move(toDir, toName) {
+            if (file.locked) throw Object.assign(new Error(name), { name: "NoModificationAllowedError" });
+            parentNode.children.delete(name);
+            toDir.node.children.set(toName, file);
+        },
+    };
+}
+const root = Dir();
+
+// ---- the Web Locks of the origin, shared by the workers of its tabs; a worker that
+// ended gives its locks back
+const lockQueues = new Map(); // name → the requests waiting; held while it is here
+function locksOf(worker) {
+    return {
+        request(name, options, callback) {
+            if (typeof options === "function") { callback = options; options = {}; }
+            const release = () => {
+                const waiting = lockQueues.get(name);
+                const next = waiting && waiting.shift();
+                if (next) next(); else lockQueues.delete(name);
+            };
+            const run = () => {
+                if (worker.ended) { release(); return new Promise(() => {}); }
+                let result;
+                try { result = Promise.resolve(callback({ name })); } catch (error) { result = Promise.reject(error); }
+                worker.held.add(release);
+                const done = () => { if (worker.held.delete(release)) release(); };
+                return result.then(v => { done(); return v; }, e => { done(); throw e; });
+            };
+            if (!lockQueues.has(name)) { lockQueues.set(name, []); return run(); }
+            if (options.ifAvailable) return Promise.resolve(callback(null));
+            return new Promise((resolve, reject) => {
+                const grant = () => resolve(run());
+                lockQueues.get(name).push(grant);
+                if (options.signal) options.signal.addEventListener("abort", () => {
+                    const waiting = lockQueues.get(name);
+                    const at = waiting ? waiting.indexOf(grant) : -1;
+                    if (at < 0) return;
+                    waiting.splice(at, 1);
+                    reject(Object.assign(new Error("aborted"), { name: "AbortError" }));
+                });
+            });
+        },
+    };
+}
+
+// ---- a worker in a context of its own, as each tab starts one
+const script = fs.readFileSync(process.argv[2] || require("path").join(__dirname, "opfs.js"), "utf8");
+function startWorker() {
+    const worker = { answers: [], ended: false, held: new Set() };
+    const ctx = { onmessage: null, navigator: { storage: { getDirectory: async () => dirHandle(root) }, locks: locksOf(worker) }, postMessage: m => { if (!worker.ended) worker.answers.push(m); }, TextDecoder, TextEncoder, Uint8Array, DataView, ArrayBuffer, BigInt, Promise, Error, Map, Set, Object, String, Number, AbortSignal, console };
+    // The end of the worker (WorkerGlobalScope.close): its locks are given back.
+    ctx.close = () => { worker.ended = true; for (const release of [...worker.held]) { worker.held.delete(release); release(); } };
+    ctx.self = ctx;
+    vm.createContext(ctx);
+    vm.runInContext(script, ctx);
+    worker.ctx = ctx;
+    worker.send = data => ctx.onmessage({ data });
+    return worker;
+}
+const first = startWorker();
+const answers = first.answers;
+const send = first.send;
+const idle = async (n = 50) => { for (let i = 0; i < n; i++) await new Promise(r => setImmediate(r)); };
+
+// ---- batches as Batch::encode makes them
+function batch(mirror, first, changes) {
+    const enc = new TextEncoder();
+    const parts = [];
+    const u32 = n => { const b = new Uint8Array(4); new DataView(b.buffer).setUint32(0, n, true); parts.push(b); };
+    const u64 = n => { const b = new Uint8Array(8); new DataView(b.buffer).setBigUint64(0, BigInt(n), true); parts.push(b); };
+    const path = p => { const b = enc.encode(p); u32(b.length); parts.push(b); };
+    parts.push(new Uint8Array([0x4f, 0x45, 0x43, 0x4d, 1]));
+    u64(mirror); u64(first); u32(changes.length);
+    for (const c of changes) {
+        const [tag, ...args] = c;
+        parts.push(new Uint8Array([tag]));
+        if (tag === 1) { path(args[0]); const b = typeof args[1] === "string" ? enc.encode(args[1]) : args[1]; u64(b.length); parts.push(b); }
+        else if (tag === 2) { path(args[0]); path(args[1]); }
+        else path(args[0]);
+    }
+    const size = parts.reduce((n, p) => n + p.length, 0);
+    const out = new Uint8Array(size);
+    let at = 0;
+    for (const p of parts) { out.set(p, at); at += p.length; }
+    return out.buffer;
+}
+const node = p => p.slice(1).split("/").reduce((n, name) => n.children.get(name), root);
+const text = b => new TextDecoder().decode(b);
+
+let failures = 0;
+function check(what, ok, detail) { console.log(`${ok ? "ok  " : "FAIL"} ${what}${ok ? "" : ": " + detail}`); if (!ok) failures++; }
+
+(async () => {
+    const M = (1n << 62n) + 5n;
+    // Case 1: one batch, a rename between the write and its barrier.
+    send({ batch: batch(M, 1, [[5, "/p"], [5, "/p/journal"], [1, "/p/journal/x.jsonl", "line 1\n"], [1, "/p/page.json.tmp", "{}"], [2, "/p/page.json.tmp", "/p/page.json"], [6, "/p/journal/x.jsonl"]]) });
+    await idle();
+    check("one batch: done", answers.at(-1).done === 6n, JSON.stringify(answers.at(-1), (k, v) => typeof v === "bigint" ? String(v) : v));
+    check("one batch: the barrier flushed the journal closed by the rename", text(node("/p/journal/x.jsonl").durable) === "line 1\n", JSON.stringify(text(node("/p/journal/x.jsonl").durable)));
+    // Case 2: the append in one batch, its flush in the next.
+    send({ batch: batch(M, 7, [[1, "/p/journal/x.jsonl", "line 1\nline 2\n"]]) });
+    send({ batch: batch(M, 8, [[6, "/p/journal/x.jsonl"]]) });
+    await idle();
+    check("two batches: done", answers.at(-1).done === 8n, String(answers.at(-1).done));
+    check("two batches: the barrier flushed the journal of the batch before", text(node("/p/journal/x.jsonl").durable) === "line 1\nline 2\n", JSON.stringify(text(node("/p/journal/x.jsonl").durable)));
+    // A write that fails part way keeps the lines the file had.
+    const before = "line 1\nline 2\n";
+    quota = 5;
+    send({ batch: batch(M, 9, [[1, "/p/journal/x.jsonl", before + "line 3 is long\n"]]) });
+    await idle();
+    quota = Infinity;
+    check("quota: the change fails", answers.at(-1).failed === 9n, JSON.stringify(answers.at(-1), (k, v) => typeof v === "bigint" ? String(v) : v));
+    check("quota: the file keeps its lines", text(node("/p/journal/x.jsonl").data).startsWith(before), JSON.stringify(text(node("/p/journal/x.jsonl").data)));
+    // Loads of a mirror whose id changed with a load: as of the changes handed out.
+    const N = (1n << 62n) + 6n;
+    send({ batch: batch(N, 1, [[5, "/q"]]) });
+    send({ mirror: N, load: "/q", handed: 1n });
+    await idle();
+    check("first load as of 1", answers.at(-1).as_of === 1n, String(answers.at(-1).as_of));
+    const N2 = N + 10n; // the id the mirror took with the load
+    send({ mirror: N2, load: "/q", handed: 1n });
+    await idle();
+    check("second load under the new id as of 1", answers.at(-1).as_of === 1n, String(answers.at(-1).as_of));
+    send({ mirror: M, load: "/p", handed: 9n });
+    await idle();
+    check("a load of a failed mirror is as of its last change made", answers.at(-1).as_of === 8n, String(answers.at(-1).as_of));
+
+    // Two tabs: a load of the second waits for the batch the first is making, so that it
+    // neither reads a file the batch holds open nor half of the batch.
+    const tabA = startWorker();
+    const tabB = startWorker();
+    const A = (1n << 62n) + 20n;
+    tabA.send({ batch: batch(A, 1, [[5, "/r"], [5, "/r/journal"], [1, "/r/journal/x.jsonl", "old\n"], [1, "/r/page.json", "page 1"]]) });
+    await idle();
+    tabA.send({ batch: batch(A, 5, [[1, "/r/journal/x.jsonl", "old\nnew\n"], [1, "/r/page.json", "page 2"], [6, "/r/journal/x.jsonl"]]) });
+    tabB.send({ mirror: A + 1n, load: "/r", handed: 0n });
+    await idle(200);
+    const loaded = tabB.answers.at(-1) || {};
+    const snapshot = loaded.snapshot ? text(new Uint8Array(loaded.snapshot)) : "";
+    check("two tabs: the load is answered with a snapshot", !!loaded.snapshot, JSON.stringify(loaded.error));
+    check("two tabs: the snapshot holds all of the batch", snapshot.includes("old\nnew\n") && snapshot.includes("page 2") && !snapshot.includes("page 1"), JSON.stringify(snapshot));
+
+    // Locks: the same folder locked twice in one tab is held until both gave it back.
+    tabA.send({ lock: "/r" });
+    tabA.send({ lock: "/r" });
+    tabA.send({ unlock: "/r" });
+    await idle();
+    tabB.send({ lock: "/r" });
+    await idle();
+    check("two locks of one tab: both held", tabA.answers.filter(a => a.lock === "/r").length === 2 && tabA.answers.filter(a => a.lock === "/r").every(a => a.held === true), JSON.stringify(tabA.answers.filter(a => a.lock)));
+    check("two locks of one tab: one unlock keeps it from the other tab", tabB.answers.filter(a => a.lock === "/r").length === 0, JSON.stringify(tabB.answers.filter(a => a.lock)));
+    // A tab that opens a folder while the tab before it (a reload) is still ending waits
+    // for its lock instead of opening the folder read-only.
+    tabA.send({ end: true });
+    await idle(200);
+    const answerB = tabB.answers.filter(a => a.lock === "/r");
+    check("two locks of one tab: the other tab waited, then got it when the first tab ended", answerB.length === 1 && answerB[0].held === true, JSON.stringify(answerB));
+    check("the end of a worker ends it", tabA.ended, "not ended");
+
+    // The end of a worker makes the batches sent before it.
+    const tabC = startWorker();
+    const C = (1n << 62n) + 30n;
+    tabC.send({ batch: batch(C, 1, [[5, "/s"], [1, "/s/a", "a"], [6, "/s/a"]]) });
+    tabC.send({ end: true });
+    await idle(200);
+    check("end: the batch before it is made", node("/s/a") && text(node("/s/a").durable) === "a", "not made");
+    console.log(failures ? `${failures} failed` : "all passed");
+    process.exit(failures ? 1 : 0);
+})();

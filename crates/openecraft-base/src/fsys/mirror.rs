@@ -6,7 +6,7 @@
 //! system as a [`Batch`] (one buffer, [`Batch::encode`]), and the worker applies it
 //! change by change as [`apply`] does and confirms it. The worker reads a folder back as
 //! a [`snapshot`], which [`MirrorFs::load`] takes. Nothing here knows the browser: the
-//! glue of the page will be in `openecraft_ui::io` (slice 2 of the plan).
+//! worker is `openecraft/opfs.js`, the glue of the page `openecraft_ui::io::OpfsWorker`.
 //!
 //! Changes are never merged or reordered: a page killed at any time leaves on the disk
 //! the changes up to some point of the log, as a disk does after a crash, which the
@@ -200,6 +200,53 @@ impl<'a> Reader<'a> {
     }
 }
 
+/// A folder as the worker read it ([`snapshot`]): each path with its content, none for a folder.
+pub type Snapshot = Vec<(PathBuf, Option<Vec<u8>>)>;
+
+/// A [`snapshot`] as the worker sends it to the page: a [`Batch`] of the mirror `mirror`
+/// numbered from 1 that creates each folder and writes each file, in the order of the
+/// snapshot.
+pub fn encode_snapshot(mirror: u64, entries: &[(PathBuf, Option<Vec<u8>>)]) -> io::Result<Vec<u8>> {
+    let changes = entries
+        .iter()
+        .map(|(path, bytes)| match bytes {
+            None => Change::CreateDir { path: path.clone() },
+            Some(bytes) => Change::Write { path: path.clone(), bytes: bytes.clone() },
+        })
+        .collect();
+    Batch { mirror, first: 1, changes }.encode()
+}
+
+/// The mirror and the snapshot of [`encode_snapshot`]; a batch with other changes than
+/// folders and files fails with `InvalidData`.
+pub fn decode_snapshot(data: &[u8]) -> io::Result<(u64, Snapshot)> {
+    let batch = Batch::decode(data)?;
+    let entries = batch
+        .changes
+        .into_iter()
+        .map(|change| match change {
+            Change::CreateDir { path } => Ok((path, None)),
+            Change::Write { path, bytes } => Ok((path, Some(bytes))),
+            _ => Err(invalid("a snapshot holds folders and files only")),
+        })
+        .collect::<io::Result<_>>()?;
+    Ok((batch.mirror, entries))
+}
+
+/// An answer of the worker, with the id of the mirror of the batch or load it answers.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Answer {
+    /// The changes up to `last` are made.
+    Done { mirror: u64, last: u64 },
+    /// Change `number` could not be made, nor anything of the mirror after it.
+    Failed { mirror: u64, number: u64, message: String },
+    /// The folder `path` as the worker read it ([`encode_snapshot`]) after the changes of
+    /// the mirror up to `as_of`.
+    Loaded { mirror: u64, path: PathBuf, as_of: u64, snapshot: Vec<u8> },
+    /// The folder `path` could not be read.
+    NotLoaded { mirror: u64, path: PathBuf, message: String },
+}
+
 /// Makes `change` on `fs`, as the worker makes it on the private file system.
 pub fn apply(fs: &dyn FileSystem, change: &Change) -> io::Result<()> {
     match change {
@@ -379,6 +426,37 @@ impl MirrorFs {
         true
     }
 
+    /// Takes an answer of the worker: a confirmation or failure as [`MirrorFs::confirm`]
+    /// and [`MirrorFs::fail`] do, a snapshot as [`MirrorFs::load`] does. A load answers with
+    /// its folder and whether the mirror took it: a snapshot of another folder than the
+    /// answer names, or a damaged one, fails with `InvalidData` and changes nothing. Like
+    /// every answer, a load's answer for another mirror (the mirror of a project closed
+    /// meanwhile, or this one before its last load) is ignored: none.
+    pub fn answer(&self, answer: Answer) -> Option<(PathBuf, io::Result<()>)> {
+        match answer {
+            Answer::Loaded { mirror, .. } | Answer::NotLoaded { mirror, .. } if mirror != self.id() => None,
+            Answer::Done { mirror, last } => {
+                self.confirm(mirror, last);
+                None
+            }
+            Answer::Failed { mirror, number, message } => {
+                self.fail(mirror, number, &message);
+                None
+            }
+            Answer::Loaded { mirror, path, as_of, snapshot } => {
+                let loaded = decode_snapshot(&snapshot).and_then(|(of, entries)| {
+                    let root = entries.first().map(|(root, _)| wire(root)).transpose()?;
+                    if of != mirror || root.is_none() || root != Some(wire(&path)?) {
+                        return Err(invalid("a snapshot of another folder or mirror than the answer names"));
+                    }
+                    self.load(mirror, as_of, entries)
+                });
+                Some((path, loaded))
+            }
+            Answer::NotLoaded { path, message, .. } => Some((path, Err(io::Error::other(message)))),
+        }
+    }
+
     /// Why changes are refused, after [`MirrorFs::fail`].
     pub fn failure(&self) -> Option<String> {
         self.log().failed.clone()
@@ -387,6 +465,13 @@ impl MirrorFs {
     /// The number of the last change logged.
     pub fn logged(&self) -> u64 {
         self.log().next - 1
+    }
+
+    /// The number of the last change handed out ([`MirrorFs::take`]): a load asked for
+    /// after it reads the folder as of this change, since the worker makes the changes and
+    /// the loads in the order they were sent (a failure arrives before the load's answer).
+    pub fn handed(&self) -> u64 {
+        self.log().handed
     }
 
     /// The number of the last change the worker confirmed: every change up to it is made

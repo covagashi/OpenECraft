@@ -338,7 +338,7 @@ pour chaque visiteur. Placez un proxy inverse TLS devant lui pour les autres mac
 comme pour les serveurs. À côté de la page se trouvent
 `worker.js`, des workers qui cherchent le routage 3D d'un projet ouvert et vérifient le
 projet après son ouverture, une modification ou un changement de langue, pour que la page
-reste réactive pendant ce temps (*Annuler* dans la barre d'état arrête une vérification), `routing/`, les routages des exemples issus de la
+reste réactive pendant ce temps (*Annuler* dans la barre d'état arrête une vérification), `opfs.js`, le worker qui tient les fichiers du système de fichiers privé du navigateur et leurs verrous, pour que deux onglets n'écrivent jamais un même dossier, `routing/`, les routages des exemples issus de la
 construction, afin qu'un exemple s'ouvre immédiatement, et `i18n/`, les textes des
 langues autres que l'anglais, l'allemand, le français et l'espagnol (`<code>.tsv`) : la
 page récupère le fichier d'une langue quand elle est utilisée au lieu de les embarquer

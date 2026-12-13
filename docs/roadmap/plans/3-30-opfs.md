@@ -70,11 +70,11 @@ A change confirmed without a later confirmed barrier is made, not necessarily du
 durability (the journal when hosting, 3.26) waits for the barrier's confirmation.
 
 **The worker** (`openecraft/opfs.js`, beside `worker.js`; slice 2): takes `{batch: ArrayBuffer}` messages, decodes
-them as `Batch::decode` does and makes each change in order: a write by `createSyncAccessHandle`, `truncate(0)`,
-`write`, `flush` at a barrier and `close`; a rename by `FileSystemHandle.move`, replacing a file at the target, as
+them as `Batch::decode` does and makes each change in order: a write by `createSyncAccessHandle`, the new content from offset 0,
+`truncate` to its length, `flush` and `close`; a rename by `FileSystemHandle.move`, replacing a file at the target, as
 every atomic save ends in a rename onto the file it replaces (**Assumption**: `move` of OPFS entries exists and
 replaces an existing target file in Chromium, Safari and Firefox at the versions the editor supports; a page test of
-slice 2 checks both). A rename by a copy and a removal, or by a removal of the target first, is not atomic: a page
+slice 3 checks both, see "As built (slice 2)"). A rename by a copy and a removal, or by a removal of the target first, is not atomic: a page
 killed in between leaves the target torn or missing, which is what `write_atomic` exists to prevent. So the worker
 needs a `move` that replaces: in a browser without one, projects are not opened writable on OPFS (the web editor
 keeps its IndexedDB autosave there). It answers `{mirror, done: last}` or `{mirror, failed: number, message}`;
@@ -112,8 +112,8 @@ version 2). The module doc of `fsys.rs` names `mirror::MirrorFs` beside `Native`
    tests (the shared file system contract and locks, order, every prefix a state the mirror went through, numbering,
    answers of another mirror, failures, loads, damaged batches), and the store conformance suite and the foreign
    change check on the mirror with every reopen reading the store's folder from what the replayed log left on a disk.
-2. **Worker and glue**: `opfs.js`, the glue in `openecraft_ui::io`, the Web Lock, a page test in a browser
-   (`wasm-bindgen-test` in a headless browser in CI); the journal tests (3.26 PR 1, #642) on the mirror.
+2. **Worker and glue**: `opfs.js`, the glue in `openecraft_ui::io`, the Web Lock, the worker tested in Node.js on a
+   private file system in memory (the page test in a browser moved to slice 3); the journal tests (3.26 PR 1, #642) on the mirror.
 3. **The web editor on OPFS** (3.14): a project folder kept on OPFS instead of the IndexedDB autosave, with a
    migration of the autosaved project; the times of the snapshot for the stamps and the open cache; `Append`. The
    project folder store (`store::layout`) still reads the clock and the process id of std (`new_id`, the daily
@@ -121,3 +121,69 @@ version 2). The module doc of `fsys.rs` names `mirror::MirrorFs` beside `Native`
    a check on wasm keeps them out. The store conformance test on the mirror runs natively only until then.
 
 Project files: unchanged.
+
+## As built (slice 2)
+
+- **The worker** is `openecraft/opfs.js`, a classic dedicated worker of plain JavaScript (no second instance of the
+  module), copied beside the page by trunk (`openecraft/index.html`; `installer/docker/check-editor-web.sh` fetches
+  it at `/` and `/editor/`, `openecraft_ui::io` tests that the page copies it). It handles one message after the
+  other (a promise chain), so a load reads exactly what the batches sent before it made, and runs each batch and
+  each load under the Web Lock `openecraft-opfs-io` of the origin, so that a load of another tab neither reads a
+  folder in the middle of a batch nor a file a batch holds open (which the browser refuses). A write opens a
+  `FileSystemSyncAccessHandle`, writes the new content from offset 0 and then cuts the file to its length, so a
+  write that fails part way (the quota) leaves a file that only grows (a journal segment) with its old content. The
+  handles stay open within a batch and are flushed every time they are closed: before a rename or removal (a file
+  open for writing is locked), before a load, at a barrier and at the end of each batch; `close` itself does not
+  flush, so a barrier finds every file written before it flushed, also one closed before the barrier came (one
+  flush per written file and batch: the price of that; a file closed unflushed and flushed by a new handle at the
+  barrier would be cheaper, but the specification promises a flush only for the writes of its own handle, and the
+  whole-file writes of journal segments, the larger cost, end with `Append` in slice 3). A rename is `FileSystemHandle.move` onto the target's
+  folder and name; a browser without `move` fails the change (the mirror turns read-only) instead of copying.
+  Mirror ids and change numbers travel as BigInts: the ids of mirrors start at 2^62, past the integers of a
+  JavaScript number.
+- **The snapshot** goes to the page in the batch format (`mirror::encode_snapshot`: a batch numbered from 1 that
+  creates each folder and writes each file in the order of the snapshot; `decode_snapshot` refuses any other
+  change), so there is one wire format and its version. The worker's answers are `mirror::Answer` (`Done`,
+  `Failed`, `Loaded`, `NotLoaded`); `MirrorFs::answer` passes them to `confirm`, `fail` and `load`, ignores a load's
+  answer for another mirror (one closed meanwhile, or this one before its last load) as it ignores the others, and
+  refuses a snapshot of another folder or mirror than the answer names. A load carries `MirrorFs::handed`, the last
+  change the page handed out, and the worker answers it as of that change (as of the last one it made if a batch
+  of the mirror failed, whose failure reaches the page first): a load gives the mirror a new id, under which the
+  worker has made nothing yet, so the worker's own count per id would refuse every load after the first.
+- **The glue** is `openecraft_ui::io::OpfsWorker` (`start`, `send`, `poll`, `load`, `lock`, `unlock`, `held`,
+  `stopped`); the parts without the browser (`Opfs::batch`, `Opfs::load`, `Opfs::deliver`) are tested natively. A
+  worker that stopped (it could not start, a message failed) fails the mirror at the first change not confirmed,
+  also when a batch finds it stopped (not at the batch's own first change, which would pass a barrier handed out
+  before), and refuses a load, failing the mirror: changes handed out may not have reached the worker, and a
+  snapshot without them would drop them unnoticed. So the editor turns read-only and no change is lost silently.
+  Dropping the glue sends `{end: true}`: the worker makes the batches sent before and then ends with its locks
+  (`terminate` would cut a batch off between a write and its flush). The messages of a stopped worker (its own
+  failure, or a browser error) are details like the system's text of an `io::Error`: the journal's sentence around
+  them is translated. One load at a time per mirror: a load gives the
+  mirror a new id, so the answer of a second load asked for before it is ignored. Nothing calls the glue yet: the
+  editor opens projects on the mirror in slice 3.
+- **The Web Lock** is `openecraft-opfs:<path>` (the path as `wire` spells it), waited for at most two seconds, so a
+  tab reloaded or opened again gets the lock the worker of the page before it gives back as it ends, and a second
+  tab learns soon that it does not hold it (`held` false: the folder opens read-only; `ifAvailable` where
+  `AbortSignal.timeout` is missing). A folder locked twice in one tab is held until it was unlocked twice; a browser
+  without `navigator.locks` never holds one. The lock only advises: the worker makes the changes of any batch, and
+  a load makes its folder when it is missing (the mirror does not log a folder it loaded, so the disk needs it
+  before the first change below it), also for a tab without the lock. Slice 3 sends no changes of a folder the
+  page does not hold.
+- **Tests**: the journal tests (3.26 PR 1) run once more on mirrors (`store::journal::tests::
+  the_journal_tests_pass_on_the_mirror_of_the_browser`: the log of each mirror replayed through its encoding ends as
+  the mirror, and a mirror loaded from that disk reads the same journal; every journal test is in its list or
+  named with the reason it does not run on a mirror), every prefix of a journal's log is a journal, and a failure
+  of the worker turns the journal read-only with its lines kept. `openecraft/opfs-test.js` runs `opfs.js` in
+  Node.js on a private file system in memory that keeps what a flush made lasting apart from what was written (CI
+  job `web`): a barrier after a rename and a barrier in the batch after the write flush the file, a write that
+  fails part way keeps the old content, a mirror loads again under the id of its last load, a load of a second
+  tab waits for the batch of the first, a folder locked twice is held until both unlocks, a tab waits for the
+  lock of a tab ending, and the end of a worker makes the batches before it.
+- **Not checked yet**: no test runs `opfs.js` in a browser. A page test (`wasm-bindgen-test` in a headless browser)
+  was left out: it needs a test crate compiled for wasm32 only, which the rule of AGENTS.md on
+  `cfg(target_arch = "wasm32")` does not allow outside `openecraft-ui/src/io.rs` and the `main.rs` files, and a new
+  locked dependency. So the **Assumption** above (a `move` that replaces an existing target file) is still
+  unchecked in Chromium, Safari and Firefox, and so is the move of a folder (`FileSystemDirectoryHandle.move`, a
+  Rename of a directory), which the specification has but not every browser may: a browser that refuses it fails
+  the change and the mirror turns read-only. Slice 3 adds the page test before the editor writes projects to OPFS.

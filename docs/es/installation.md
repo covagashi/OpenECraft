@@ -332,7 +332,8 @@ archivo para cada visitante. Ponga delante un proxy inverso TLS para otras máqu
 como para los servidores. Junto a la página están `worker.js`, workers que buscan el
 tendido 3D de un proyecto abierto y comprueban el proyecto después de abrirlo, editarlo o
 mostrarlo en otro idioma, para que la página siga respondiendo mientras tanto (*Cancelar* en la barra de estado detiene una comprobación),
-`routing/`, los tendidos de los ejemplos procedentes de la compilación, para que un
+`opfs.js`, el worker que guarda los archivos del sistema de archivos privado del navegador
+y sus bloqueos, para que dos pestañas nunca escriban una carpeta, `routing/`, los tendidos de los ejemplos procedentes de la compilación, para que un
 ejemplo se abra de inmediato, e `i18n/`, los textos de los idiomas distintos del inglés,
 el alemán, el francés y el español (`<code>.tsv`): la página obtiene el archivo de un
 idioma cuando se usa en lugar de llevarlos todos, y muestra el idioma en inglés si falta
