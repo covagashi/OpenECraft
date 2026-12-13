@@ -2545,8 +2545,12 @@ fn a_folder_is_read_from_its_files_as_a_commit_holds_them() {
 
 /// A folder in memory hosted under the lease of a share by session 1, with the clock of the lease.
 fn leased_folder(name: &str) -> (Fs, PathBuf, ProjectFolderStore, std::sync::Arc<std::sync::atomic::AtomicU64>) {
+    leased_folder_in(fsys::MemoryFs::shared(), name)
+}
+
+/// [`leased_folder`] on the file system `fs`.
+fn leased_folder_in(fs: Fs, name: &str) -> (Fs, PathBuf, ProjectFolderStore, std::sync::Arc<std::sync::atomic::AtomicU64>) {
     use super::super::lease;
-    let fs: Fs = fsys::MemoryFs::shared();
     let manifest = PathBuf::from(format!("/share/{name}/plant/Plant.oecproj"));
     let mut store = ProjectFolderStore::create_in(&fs, &manifest, &demo_project()).unwrap();
     let dir = manifest.parent().unwrap().to_path_buf();
@@ -2600,4 +2604,94 @@ fn a_host_whose_renewal_is_older_than_half_the_lease_starts_no_save() {
     assert!(store.lease().unwrap().renew_if_due(0).unwrap());
     renamed(&mut store, "Renewed").unwrap();
     assert_eq!(first_page_name(&fs, &dir), "Renewed");
+}
+
+/// A memory file system that records the files it writes.
+#[derive(Debug)]
+struct Recording {
+    fs: Fs,
+    written: std::sync::Mutex<Vec<PathBuf>>,
+}
+
+impl FileSystem for Recording {
+    fn read(&self, path: &Path) -> std::io::Result<Vec<u8>> {
+        self.fs.read(path)
+    }
+    fn write(&self, path: &Path, bytes: &[u8]) -> std::io::Result<()> {
+        self.written.lock().unwrap().push(path.to_path_buf());
+        self.fs.write(path, bytes)
+    }
+    fn create_new(&self, path: &Path, bytes: &[u8]) -> std::io::Result<()> {
+        self.written.lock().unwrap().push(path.to_path_buf());
+        self.fs.create_new(path, bytes)
+    }
+    fn rename(&self, from: &Path, to: &Path) -> std::io::Result<()> {
+        self.fs.rename(from, to)
+    }
+    fn remove_file(&self, path: &Path) -> std::io::Result<()> {
+        self.fs.remove_file(path)
+    }
+    fn remove_dir(&self, path: &Path) -> std::io::Result<()> {
+        self.fs.remove_dir(path)
+    }
+    fn create_dir_all(&self, path: &Path) -> std::io::Result<()> {
+        self.fs.create_dir_all(path)
+    }
+    fn list(&self, dir: &Path) -> std::io::Result<Vec<fsys::Entry>> {
+        self.fs.list(dir)
+    }
+    fn stat(&self, path: &Path) -> std::io::Result<Stat> {
+        self.fs.stat(path)
+    }
+    fn flush(&self, path: &Path) -> std::io::Result<()> {
+        self.fs.flush(path)
+    }
+    fn canonicalize(&self, path: &Path) -> std::io::Result<PathBuf> {
+        self.fs.canonicalize(path)
+    }
+    fn id(&self) -> u64 {
+        self.fs.id()
+    }
+    fn link_target(&self, path: &Path) -> Option<PathBuf> {
+        self.fs.link_target(path)
+    }
+}
+
+#[test]
+fn a_commit_under_a_lease_writes_its_backup_and_manifest_in_the_fence_only() {
+    let recording = std::sync::Arc::new(Recording { fs: fsys::MemoryFs::shared(), written: std::sync::Mutex::new(Vec::new()) });
+    let (fs, dir, mut store, _clock) = leased_folder_in(recording.clone(), "fenced-manifest");
+    let _ = fs.remove_file(&dir.join(BACKUP));
+    let loaded = store.load().unwrap().project;
+    recording.written.lock().unwrap().clear();
+    // The first commit of the day takes the backup, and a change of the standards changes the manifest's format.
+    let mut standards = loaded.clone();
+    standards.standards.libraries.entry("iec".into()).or_default().plot_frame.push(crate::frame::PlotFrame { name: "Client".into(), ..Default::default() });
+    standards.standards.order = vec!["iec".into()];
+    store.commit_folded(&crate::store::Changeset::between(Some(&loaded), &standards).unwrap(), Some(3), &fold::Retry::default()).unwrap();
+    let manifest = walk(&*fs, &dir).into_iter().find(|p| is_manifest(p)).unwrap();
+    assert_eq!(ProjectFolder::open_in(&fs, &manifest).unwrap().manifest.format, crate::model::STANDARDS_FORMAT);
+    assert!(fs.is_file(&dir.join(BACKUP)), "the backup of the day");
+    let written = std::mem::take(&mut *recording.written.lock().unwrap());
+    assert!(!written.is_empty());
+    let outside: Vec<&PathBuf> = written.iter().filter(|p| !p.starts_with(dir.join(fold::DIR))).collect();
+    assert!(outside.is_empty(), "written outside the fence: {outside:?}");
+}
+
+#[test]
+fn a_new_host_removes_the_fences_and_sessions_of_the_hosts_before_after_its_first_commit() {
+    use super::super::lease;
+    let (fs, dir, _store, _clock) = leased_folder("clean");
+    // Session 1 left a staged file in its fence.
+    fs.write(&lease::fence(&dir, 1).join("w0"), b"left").unwrap();
+    let manifest = walk(&*fs, &dir).into_iter().find(|p| is_manifest(p)).unwrap();
+    let mut store = ProjectFolderStore::open_in(&fs, &manifest).unwrap();
+    let lease::Claim::Host(taken) = lease::claim(fs.clone(), &dir, lease::SessionFile::default(), 10 * 60_000, lease::Times::default()).unwrap() else { panic!("takes over") };
+    store.stage_under(lease::Held::with_clock(taken, || 10 * 60_000 + 1_000));
+    assert!(fs.is_dir(&dir.join(".save/stale/1")));
+    renamed(&mut store, "Cleaned").unwrap();
+    assert_eq!(first_page_name(&fs, &dir), "Cleaned");
+    assert!(!fs.exists(&dir.join(".save/stale")), "the fence of session 1 goes");
+    assert_eq!(lease::numbers(&*fs, &dir).unwrap(), [2], "and its session file");
+    assert!(fs.is_dir(&lease::fence(&dir, 2)));
 }

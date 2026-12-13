@@ -697,12 +697,20 @@ done before it is, a bad text merge, or a project copied while it is open. Again
   more and fails with the reason (`LeaseError::Lost`). A commit starts only while the last renewal is younger than
   half the lease (`Held::may_save`); the session's folds renew it first when the heartbeat is due. A step stopped
   by a crash is finished by its own host at its next commit, or by the new host from `.save/stale/<n>/` with the
-  files that still hold the journal's hashes (`fold::recover_as`); a program without the lease leaves a step whose
-  fence is still there to its host. On a local disk, under the lock of the operating system, the steps stay
-  beside their places: staging needs the session number of a lease and adds a rename per removed file.
+  files that still hold the journal's hashes (`fold::recover_as`); a file whose staged bytes lost their hash stays
+  as it was and is counted with the files another program changed (`Saved::foreign`). A program that only reads
+  (`fold::recover`: every load, peek or page read, a guest, a tool, an old host that lost the lease) never
+  finishes a staged step, whether its fence is there or moved aside. The daily backup, the manifest (a raised
+  layout, a change of format) and the `.gitattributes` and `.gitignore` a commit writes are files of the staged
+  step too, so nothing of a commit is written outside the fence. After its first commit a host removes the session
+  files and the fences moved aside of the hosts before it (`Held::clean_once`; never while a save journal waits to
+  be finished, never fences of its own number or above). A takeover moves a fence that a stalled host still holds a
+  file open in (Windows, SMB) again after a growing wait (`fold::Retry`). On a local disk, under the lock of the
+  operating system, the steps stay beside their places: staging needs the session number of a lease and adds a
+  rename per removed file.
   Limits: nothing claims a lease yet (that comes with the guests on a share, 5.11), the heartbeat runs only with
-  the folds, a whole save (`ProjectFolder::save`) checks the lease but is not staged, and the manifest written
-  after a change of format is checked, not staged.
+  the folds, a whole save (`ProjectFolder::save`) checks the lease but is not staged, and a folder a staged step
+  needs is made before the step (a host that lost the lease meanwhile may leave an empty folder behind).
   Limits: only the editor hosts (a long-lived MCP server or command line run joins, never hosts); the guests on
   a network share, the hook installed for the user (3.29) and the browser's tabs come later.
 

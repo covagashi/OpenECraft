@@ -181,7 +181,8 @@ fn take(fs: Fs, project_dir: &Path, n: u64, me: SessionFile, now: u64, times: Ti
         for old in entries.iter().filter(|e| e.stat.is_dir && e.name.parse::<u64>().is_ok_and(|m| m < n)) {
             fs.create_dir_all(&stale)?;
             _ = fs.remove_dir(&stale.join(&old.name));
-            fs.rename(&old.path, &stale.join(&old.name))?;
+            // A file the old host still holds open in it (Windows, SMB) refuses the move for a moment.
+            super::fold::Retry::default().run(|| fs.rename(&old.path, &stale.join(&old.name)))?;
         }
     }
     fs.create_dir_all(&fence(project_dir, n))?;
@@ -251,16 +252,25 @@ impl Lease {
         self.write(&file)
     }
 
-    /// Removes the session files and fences of the hosts before (after the next fold).
+    /// Removes the session files and fences of the hosts before (after the next fold); nothing
+    /// when this program no longer hosts the folder. The fences stay while a save journal
+    /// waits to be finished from one of them ([`super::fold::recover_as`]), and a fence of this
+    /// number or above (moved aside by a later host) is never this host's to remove.
     pub fn clean(&self) {
+        if self.check().is_err() {
+            return;
+        }
         if let Ok(numbers) = numbers(&*self.fs, &self.dir) {
             for n in numbers.into_iter().filter(|&n| n < self.file.n) {
                 _ = self.fs.remove_file(&session_path(&self.dir, n));
             }
         }
+        if self.fs.exists(&self.dir.join(super::fold::JOURNAL)) {
+            return;
+        }
         let stale = self.dir.join(SAVE_DIR).join(STALE_DIR);
         if let Ok(entries) = self.fs.list(&stale) {
-            for e in entries.iter().filter(|e| e.stat.is_dir) {
+            for e in entries.iter().filter(|e| e.stat.is_dir && e.name.parse::<u64>().is_ok_and(|m| m < self.file.n)) {
                 remove_tree(&*self.fs, &e.path);
             }
             _ = self.fs.remove_dir(&stale);
@@ -278,6 +288,8 @@ impl Lease {
 #[derive(Clone)]
 pub struct Held {
     lease: Arc<Mutex<Lease>>,
+    /// The hosts before were cleaned up after ([`Held::clean_once`]).
+    cleaned: Arc<std::sync::atomic::AtomicBool>,
     clock: Arc<dyn Fn() -> u64 + Send + Sync>,
 }
 
@@ -295,7 +307,7 @@ impl Held {
 
     /// The lease on the clock `clock` (milliseconds; tests).
     pub fn with_clock(lease: Lease, clock: impl Fn() -> u64 + Send + Sync + 'static) -> Held {
-        Held { lease: Arc::new(Mutex::new(lease)), clock: Arc::new(clock) }
+        Held { lease: Arc::new(Mutex::new(lease)), cleaned: Arc::default(), clock: Arc::new(clock) }
     }
 
     fn lease(&self) -> MutexGuard<'_, Lease> {
@@ -317,6 +329,14 @@ impl Held {
     /// Whether this program still hosts the folder ([`Lease::check`]).
     pub fn check(&self) -> Result<(), LeaseError> {
         self.lease().check()
+    }
+
+    /// [`Lease::clean`] once for this lease: after its first save, which finished a step a host
+    /// before left.
+    pub fn clean_once(&self) {
+        if !self.cleaned.swap(true, std::sync::atomic::Ordering::Relaxed) {
+            self.lease().clean();
+        }
     }
 
     /// Renews the heartbeat when it is due, with the number of the last folded transaction;

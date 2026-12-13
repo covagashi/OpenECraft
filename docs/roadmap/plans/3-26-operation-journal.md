@@ -327,8 +327,21 @@ afterwards, a crash between two renames repaired by the host and by a new host, 
 out, a host whose renewal is older than half the lease starts no save, a commit after a takeover refused, the
 session's folds staged, renewed and refused after a takeover. Still left for later: claiming the lease when a
 folder lies on a share and the heartbeat of a host that does not edit (with the guests on a share, 5.11); a whole
-save (`ProjectFolder::save`) is checked against the lease but not staged, and the manifest written after a change
-of format is checked again, not staged.
+save (`ProjectFolder::save`) is checked against the lease but not staged.
+Amended after the review of PR 5c: a program that only reads (`fold::recover`, run by every load, peek and page
+read: a guest, a tool, a host that lost the lease) never finishes a staged step, also when its fence was moved
+aside; only a writer does (`fold::recover_as`), which names the files whose staged bytes lost their hash, and a
+commit counts them with the files another program changed (`Saved::foreign`) instead of leaving a half repaired step
+unreported. The daily backup, the `.gitignore` and `.gitattributes` and the manifest (a raised layout, a change of
+format) of a commit under a lease are files of its staged step, no longer written beside it after a check. A host
+removes the session files and the fences of the hosts before it after its first commit (`Held::clean_once`), never
+while a save journal waits and never a fence of its number or above, and nothing once it lost the lease. A takeover
+moves a fence that a stalled host still holds a file open in again after a growing wait. **Decided: the folders a
+staged step needs are still made before it**, outside the fence: making them through the fence needs a folder
+creation that never makes the fence again, which the file system interface lacks, and a host that lost the lease
+meanwhile leaves at most an empty folder (its renames find no source). Tests: a reader leaves a step of a fence
+moved aside, damaged staged files named, a commit under a lease writes only in the fence, the hosts before cleaned
+after the first commit, a lost host cleans nothing, a fence held open moved after the wait.
 
 **PR 6 (S). Benchmark.** Save cost at 500, 2,000 and 5,000 pages before and after; results into
 [storage.md](../../architecture/storage.md#speed-of-the-storage-layer). Done-when 3.

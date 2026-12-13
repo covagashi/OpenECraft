@@ -333,9 +333,14 @@ fn a_host_stalled_in_a_save_whose_fence_was_moved_aside_changes_no_file_afterwar
     assert_eq!(read(&*fs, &dir, "pages/2.json").as_deref(), Some("old 2"));
     assert_eq!(read(&*fs, &dir, "pages/1.json").as_deref(), Some("new 1"));
     assert!(!fs.exists(&lease::fence(&dir, 1)));
-    // A program that only reads leaves the step to the host; the new host finishes it from
-    // the fence moved aside, by the save journal and the hashes of the files.
-    assert!(recover_as(&*fs, &dir, Some(2), &quick()).unwrap());
+    // A program that only reads (a guest, a tool, the old host loading a page) leaves the
+    // step to the host, also with its fence moved aside.
+    assert!(!recover(&*fs, &dir, &quick()).unwrap());
+    assert!(fs.exists(&dir.join(JOURNAL)));
+    assert_eq!(read(&*fs, &dir, "pages/3.json").as_deref(), Some("old 3"));
+    assert_eq!(entries(&fs, &dir.join(".save/stale/1")), ["w1", "w2"]);
+    // The new host finishes it from the fence moved aside, by the save journal and the hashes of the files.
+    assert_eq!(recover_as(&*fs, &dir, Some(2), &quick()).unwrap(), Some(Vec::new()));
     for (rel, content) in &writes {
         assert_eq!(read(&*fs, &dir, rel).as_deref().map(str::as_bytes), Some(content.as_slice()), "{rel}");
     }
@@ -362,14 +367,14 @@ fn a_crash_between_two_renames_of_a_staged_step_is_repaired() {
         assert!(fs.exists(&dir.join(JOURNAL)));
         // The host itself at its next save, or the program that took over after the lease.
         let own = if by_new_host { take_over(&fs, &dir) } else { 1 };
-        assert!(recover_as(&*fs, &dir, Some(own), &quick()).unwrap(), "{by_new_host}");
+        assert_eq!(recover_as(&*fs, &dir, Some(own), &quick()).unwrap(), Some(Vec::new()), "{by_new_host}");
         for (rel, content) in &writes {
             assert_eq!(read(&*fs, &dir, rel).as_deref().map(str::as_bytes), Some(content.as_slice()), "{rel} {by_new_host}");
         }
         assert_eq!(read(&*fs, &dir, "pages/3.json"), None);
         assert!(!fs.exists(&dir.join(JOURNAL)) && leftovers(&fs).is_empty());
         assert!(entries(&fs, &lease::fence(&dir, own)).is_empty());
-        assert!(!recover_as(&*fs, &dir, Some(own), &quick()).unwrap(), "finished once");
+        assert_eq!(recover_as(&*fs, &dir, Some(own), &quick()).unwrap(), None, "finished once");
     }
 }
 
@@ -383,7 +388,7 @@ fn a_staged_file_that_lost_its_bytes_is_not_put_in_place() {
     // A staged file that does not hold what the journal's hash says (cut short on the share).
     fs.write(&lease::fence(&dir, 1).join("w0"), b"ne").unwrap();
     let own = take_over(&fs, &dir);
-    assert!(recover_as(&*fs, &dir, Some(own), &quick()).unwrap());
+    assert_eq!(recover_as(&*fs, &dir, Some(own), &quick()).unwrap(), Some(vec!["pages/1.json".to_string()]), "named as not put in place");
     assert_eq!(read(&*fs, &dir, "pages/1.json").as_deref(), Some("old 1"), "the file stays as it was");
     assert_eq!(read(&*fs, &dir, "project.json").as_deref(), Some("new index"));
 }

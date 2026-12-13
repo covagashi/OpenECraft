@@ -68,7 +68,8 @@ session, as the team server would; the others join it.
      long garbage collection of the file server) can still finish a write after the takeover, and an atomic rename
      does not stop it. Saves are therefore staged in `.save/<n>/`, and a new host first moves the old host's staging
      folder aside, so a host that wakes in the middle of a save has nothing left to rename; the new host finishes
-     the save from the folder moved aside, by the save journal and the hashes of the files (built with 3.26 PR 5c,
+     the save from the folder moved aside, by the save journal and the hashes of the files, and a guest or a tool
+     that only reads leaves it to the new host (built with 3.26 PR 5c,
      `store::fold::apply_staged`, [storage.md](storage.md#storage)). Item
      [5.11](../roadmap/phase-5-co-authoring.md#5-11) proves it by failure tests on Windows Server, Samba and a NAS: a host
      stalled in the middle of a save, or a laptop that sleeps and wakes, cannot change a file after a guest took over.

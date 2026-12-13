@@ -51,7 +51,7 @@ impl Default for Retry {
 impl Retry {
     /// Runs `f` until it succeeds, fails with another error than a file held by another
     /// program, or the tries are used up.
-    fn run(&self, mut f: impl FnMut() -> io::Result<()>) -> io::Result<()> {
+    pub(crate) fn run(&self, mut f: impl FnMut() -> io::Result<()>) -> io::Result<()> {
         let mut wait = self.first;
         for _ in 1..self.tries.max(1) {
             match f() {
@@ -182,35 +182,47 @@ pub fn apply_staged(fs: &dyn FileSystem, dir: &Path, n: u64, writes: &[(String, 
 
 /// Finishes a step a crash stopped after its journal was written; returns whether there was
 /// one. A journal that cannot be read was not finished: its step never began, the journal
-/// goes. Only paths inside the folder are touched, whatever it names ([`confined`]).
+/// goes. Only paths inside the folder are touched, whatever it names ([`confined`]). A step
+/// staged under the lease of a share is left to the host ([`recover_as`]): a program that only
+/// reads (a guest, a tool, a host that lost the lease) changes no file of it, also when its
+/// fence was moved aside.
 pub fn recover(fs: &dyn FileSystem, dir: &Path, retry: &Retry) -> Result<bool, String> {
-    recover_as(fs, dir, None, retry)
+    finish(fs, dir, None, retry).map(|done| done.is_some())
 }
 
-/// [`recover`] by the host of session `own` under the lease of a share (none: a program
-/// without one). A step staged by a host whose fence is still there is that host's to
-/// finish: left to it unless it is `own`. A step of a host whose fence a new host moved
-/// aside is finished from there (`.save/stale/<n>/`), each file only when it holds the hash
-/// the journal names.
-pub fn recover_as(fs: &dyn FileSystem, dir: &Path, own: Option<u64>, retry: &Retry) -> Result<bool, String> {
+/// [`recover`] by a program that writes the folder: the host of session `own` under the lease
+/// of a share (none: a program under the lock of the operating system). A step staged by a
+/// host whose fence is still there is that host's to finish: left to it unless it is `own`.
+/// A step of a host whose fence a new host moved aside is finished from there
+/// (`.save/stale/<n>/`), each file only when it holds the hash the journal names. None when
+/// no step was finished; otherwise the files left as they were because their staged bytes
+/// lost their hash.
+pub fn recover_as(fs: &dyn FileSystem, dir: &Path, own: Option<u64>, retry: &Retry) -> Result<Option<Vec<String>>, String> {
+    finish(fs, dir, Some(own), retry)
+}
+
+/// [`recover`] (`writer` none) and [`recover_as`] (`writer`: the session it writes as).
+fn finish(fs: &dyn FileSystem, dir: &Path, writer: Option<Option<u64>>, retry: &Retry) -> Result<Option<Vec<String>>, String> {
     let path = dir.join(JOURNAL);
     let bytes = match fs.read(&path) {
         Ok(bytes) => bytes,
-        Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(false),
+        Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(None),
         Err(e) => return Err(tr_fmt!("Cannot read {}: {}", path.display(), io_error(&e))),
     };
+    let mut damaged = Vec::new();
     if let Ok(entry) = serde_json::from_slice::<Entry>(&bytes) {
         if entry.write.iter().chain(&entry.remove).all(|rel| confined(rel)) {
             match entry.stage {
                 None => place(fs, dir, entry.write.iter().map(String::as_str), &entry.remove, retry)?,
                 Some(n) => {
+                    let Some(own) = writer else { return Ok(None) };
                     let fence = lease::fence(dir, n);
                     let from = match fs.is_dir(&fence) {
-                        true if own != Some(n) => return Ok(false),
+                        true if own != Some(n) => return Ok(None),
                         true => fence,
                         false => dir.join(DIR).join(lease::STALE_DIR).join(n.to_string()),
                     };
-                    place_staged(fs, dir, &from, &entry, retry, false)?;
+                    damaged = place_staged(fs, dir, &from, &entry, retry, false)?;
                     // What was not put in place leaves the fence of this host.
                     if own == Some(n) {
                         for i in 0..entry.write.len() {
@@ -223,7 +235,7 @@ pub fn recover_as(fs: &dyn FileSystem, dir: &Path, own: Option<u64>, retry: &Ret
     }
     fs.remove_file(&path).map_err(|e| cannot_write(&path, &e))?;
     flush_folder(fs, &dir.join(DIR));
-    Ok(true)
+    Ok(Some(damaged))
 }
 
 /// Renames the written files into place and removes the others, then flushes their folders
@@ -258,16 +270,18 @@ fn place<'a>(fs: &dyn FileSystem, dir: &Path, writes: impl Iterator<Item = &'a s
 /// a new host moved it) into place and removes the others, then flushes their folders.
 /// `saving`: the step of this host, whose renames need its fence (a file to remove is moved
 /// into it first); otherwise the repair of a stopped one, which puts a file in place only
-/// when it holds the hash the journal names (a file missing there was put in place before).
-fn place_staged(fs: &dyn FileSystem, dir: &Path, from: &Path, entry: &Entry, retry: &Retry, saving: bool) -> Result<(), String> {
-    let mut folders = BTreeSet::new();
+/// when it holds the hash the journal names (a file missing there was put in place before);
+/// returns the files left out because their staged bytes lost their hash.
+fn place_staged(fs: &dyn FileSystem, dir: &Path, from: &Path, entry: &Entry, retry: &Retry, saving: bool) -> Result<Vec<String>, String> {
+    let (mut folders, mut damaged) = (BTreeSet::new(), Vec::new());
     for (i, rel) in entry.write.iter().enumerate() {
         let path = fsys::written_path(fs, &dir.join(rel));
         let source = from.join(format!("w{i}"));
         folders.extend(path.parent().map(Path::to_path_buf));
         if !saving {
-            let held = fs.read(&source).ok().map(|bytes| blake3::hash(&bytes).to_hex().to_string());
-            if held.is_none_or(|hash| entry.blake3.get(i).is_some_and(|want| *want != hash)) {
+            let Ok(bytes) = fs.read(&source) else { continue };
+            if entry.blake3.get(i).is_some_and(|want| *want != blake3::hash(&bytes).to_hex().to_string()) {
+                damaged.push(rel.clone());
                 continue;
             }
         }
@@ -296,7 +310,7 @@ fn place_staged(fs: &dyn FileSystem, dir: &Path, from: &Path, entry: &Entry, ret
     for folder in folders {
         flush_folder(fs, &folder);
     }
-    Ok(())
+    Ok(damaged)
 }
 
 /// Writes `path` beside its place, flushes it, renames it into place and flushes its folder.

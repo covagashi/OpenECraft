@@ -101,3 +101,90 @@ fn a_held_lease_renews_when_due_and_gives_its_number_to_a_save_while_fresh() {
     assert_eq!(held.may_save(), Err(LeaseError::Lost { by: 2 }));
     assert_eq!(held.renew_if_due(4), Err(LeaseError::Lost { by: 2 }));
 }
+
+/// A memory file system on which the first renames of a folder fail as held by another
+/// program (a file of a host still open in its fence on Windows or SMB).
+#[derive(Debug)]
+struct Busy {
+    fs: Arc<MemoryFs>,
+    refusals: Mutex<u32>,
+}
+
+impl FileSystem for Busy {
+    fn read(&self, path: &Path) -> io::Result<Vec<u8>> {
+        self.fs.read(path)
+    }
+    fn write(&self, path: &Path, bytes: &[u8]) -> io::Result<()> {
+        self.fs.write(path, bytes)
+    }
+    fn create_new(&self, path: &Path, bytes: &[u8]) -> io::Result<()> {
+        self.fs.create_new(path, bytes)
+    }
+    fn rename(&self, from: &Path, to: &Path) -> io::Result<()> {
+        let mut refusals = self.refusals.lock().unwrap();
+        if self.fs.is_dir(from) && *refusals > 0 {
+            *refusals -= 1;
+            return Err(io::Error::from(io::ErrorKind::PermissionDenied));
+        }
+        self.fs.rename(from, to)
+    }
+    fn remove_file(&self, path: &Path) -> io::Result<()> {
+        self.fs.remove_file(path)
+    }
+    fn remove_dir(&self, path: &Path) -> io::Result<()> {
+        self.fs.remove_dir(path)
+    }
+    fn create_dir_all(&self, path: &Path) -> io::Result<()> {
+        self.fs.create_dir_all(path)
+    }
+    fn list(&self, dir: &Path) -> io::Result<Vec<crate::fsys::Entry>> {
+        self.fs.list(dir)
+    }
+    fn stat(&self, path: &Path) -> io::Result<crate::fsys::Stat> {
+        self.fs.stat(path)
+    }
+    fn flush(&self, path: &Path) -> io::Result<()> {
+        self.fs.flush(path)
+    }
+    fn canonicalize(&self, path: &Path) -> io::Result<PathBuf> {
+        self.fs.canonicalize(path)
+    }
+}
+
+#[test]
+fn a_fence_held_open_for_a_moment_is_moved_aside_when_it_is_free_again() {
+    let memory = MemoryFs::shared();
+    let busy = Arc::new(Busy { fs: memory.clone(), refusals: Mutex::new(0) });
+    let fs: Fs = busy.clone();
+    let dir = plant(&fs);
+    let Claim::Host(first) = claim(fs.clone(), &dir, me("pc-1"), 0, Times::default()).unwrap() else { panic!("hosts") };
+    // The old host writes a staged file in its fence while the new one moves it.
+    *busy.refusals.lock().unwrap() = 2;
+    let Claim::Host(second) = claim(fs.clone(), &dir, me("pc-2"), 10 * MINUTE, Times::default()).unwrap() else { panic!("takes over") };
+    assert_eq!(second.check(), Ok(()));
+    assert_eq!(first.check(), Err(LeaseError::Lost { by: 2 }));
+    assert!(!memory.is_dir(&fence(&dir, 1)) && memory.is_dir(&dir.join(SAVE_DIR).join(STALE_DIR).join("1")));
+}
+
+#[test]
+fn a_host_cleans_only_the_fences_of_the_hosts_before_it_and_none_of_a_step_to_finish() {
+    let fs: Fs = MemoryFs::shared();
+    let dir = plant(&fs);
+    let Claim::Host(_first) = claim(fs.clone(), &dir, me("pc-1"), 0, Times::default()).unwrap() else { panic!("hosts") };
+    let Claim::Host(second) = claim(fs.clone(), &dir, me("pc-2"), 10 * MINUTE, Times::default()).unwrap() else { panic!("takes over") };
+    let Claim::Host(third) = claim(fs.clone(), &dir, me("pc-3"), 20 * MINUTE, Times::default()).unwrap() else { panic!("takes over") };
+    let stale = dir.join(SAVE_DIR).join(STALE_DIR);
+    fs.write(&stale.join("2").join("w0"), b"staged").unwrap();
+    // The second host, which lost the lease, removes nothing: the fence of its step is the third host's to finish.
+    second.clean();
+    assert!(fs.is_file(&stale.join("2").join("w0")) && fs.is_dir(&stale.join("1")));
+    assert_eq!(numbers(&*fs, &dir).unwrap(), [1, 2, 3]);
+    // While a save journal waits to be finished, the fences stay.
+    fs.write(&dir.join(super::super::fold::JOURNAL), b"{}").unwrap();
+    third.clean();
+    assert!(fs.is_file(&stale.join("2").join("w0")));
+    fs.remove_file(&dir.join(super::super::fold::JOURNAL)).unwrap();
+    third.clean();
+    assert!(!fs.exists(&stale));
+    assert_eq!(numbers(&*fs, &dir).unwrap(), [3]);
+}
