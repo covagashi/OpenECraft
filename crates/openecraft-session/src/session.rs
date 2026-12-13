@@ -168,12 +168,15 @@ pub struct Session {
     /// The window had the focus in the last frame ([`Session::window_focused`]).
     focused: bool,
     /// Milliseconds since 1970 (`openecraft_core::uuid::now_ms`; tests set their own).
-    clock: Box<dyn Fn() -> u64 + Send + Sync>,
+    clock: Arc<dyn Fn() -> u64 + Send + Sync>,
     save_error: Option<String>,
     /// The lease of a share this session hosts its folder under ([`Session::host_under_lease`]).
     lease: Option<openecraft_core::store::lease::Held>,
     /// The last folded sequence number, for the heartbeat of the lease.
     lease_folded: u64,
+    /// How the folder is hosted when it lies on a network share ([`Session::set_share`]):
+    /// none to tell it by its path, with the times of a share.
+    share: Option<openecraft_core::store::share::Options>,
     /// Files of the folder another program changed that a write would have replaced.
     store_foreign: usize,
     /// The project is new to the session (at its start or replaced) and has no analysis
@@ -451,11 +454,12 @@ impl Session {
             guest: None,
             wake: Arc::default(),
             focused: false,
-            clock: Box::new(openecraft_core::uuid::now_ms),
+            clock: Arc::new(openecraft_core::uuid::now_ms),
             stored_checked: false,
             save_error: None,
             lease: None,
             lease_folded: 0,
+            share: None,
             store_foreign: 0,
             replaced: true,
             opening: None,
@@ -735,10 +739,18 @@ impl Session {
     /// Hosts the folder under the lease `lease` of a share (ADR 0008; none: under the lock
     /// of the operating system): the folds renew it when its heartbeat is due and are staged
     /// in its fence; once another program took over, they write nothing more and fail with
-    /// the reason ([`Session::take_save_error`]).
-    /// shortcut: renewed only by the folds; a heartbeat of its own comes with the guests on a share (roadmap 5.11)
+    /// the reason ([`Session::take_save_error`]). A folder opened on a share is hosted so by
+    /// itself ([`Session::set_share`]), with a heartbeat of its own.
     pub fn host_under_lease(&mut self, lease: Option<openecraft_core::store::lease::Held>) {
         self.lease = lease;
+    }
+
+    /// Hosts or joins the folders this session opens from now on as on a network share, with
+    /// `options` (none: only a folder whose path says it lies on a share, with the times of a
+    /// share): under the lease instead of the lock, the guests over the network
+    /// (`openecraft_core::store::share`).
+    pub fn set_share(&mut self, options: Option<openecraft_core::store::share::Options>) {
+        self.share = options;
     }
 
     /// Whether another program took over the folder this session hosted under a lease.
@@ -862,7 +874,7 @@ impl Session {
 
     /// Takes the time of the folds from `clock` (milliseconds) instead of the system's.
     pub fn set_clock(&mut self, clock: impl Fn() -> u64 + Send + Sync + 'static) {
-        self.clock = Box::new(clock);
+        self.clock = Arc::new(clock);
     }
 
     /// Why the journal cannot write its lines, in the language of the moment: the folds keep
@@ -936,6 +948,9 @@ impl Session {
                 self.fold_retry = None;
                 self.unfolded_since = None;
                 self.lease_folded = seq.unwrap_or(self.lease_folded);
+                if let Some(host) = &self.host {
+                    host.set_folded(self.lease_folded);
+                }
                 self.store_foreign += saved.foreign;
                 self.mark_saved();
                 if let (Some(journal), Some(seq), Some(dir)) = (&self.journal, seq, manifest.parent()) {

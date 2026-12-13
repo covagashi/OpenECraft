@@ -16,9 +16,10 @@
 //! ([`super::fold::recover_as`]). [`Held`] shares the lease
 //! between the saves of the folder and the heartbeat of its host.
 //!
-//! What is to come with the shared sessions (roadmap 5.11): the guests over the network,
-//! the heartbeat of a host that does not edit, and the tests on Windows Server, Samba and a
-//! NAS that a reader on another computer sees the current listing. The takeover itself works
+//! The guests reach the host over the network ([`super::share`]), which also renews the
+//! heartbeat of a host that does not edit. What is to come with the shared sessions (roadmap
+//! 5.11): the tests on Windows Server, Samba and a NAS that a reader on another computer sees
+//! the current listing. The takeover itself works
 //! as on one computer ([`super::local`]): the new host replays the old host's journal and
 //! numbers its lines after every number a guest saw ([`super::journal::Journal::go_on_after`]).
 
@@ -74,6 +75,15 @@ pub struct SessionFile {
     /// The host closed and handed the folder over: the next program takes over at once.
     #[serde(default)]
     pub released: bool,
+    /// The key guests prove they know, and the host that it knows, when they connect
+    /// (hexadecimal; [`super::share::wire`]): only who can read the share joins.
+    #[serde(default)]
+    pub key: String,
+    /// The program (`editor`, `mcp`) and its process, for a guest of the same program on this computer.
+    #[serde(default)]
+    pub app: String,
+    #[serde(default)]
+    pub pid: u32,
 }
 
 /// What [`claim`] found.
@@ -252,6 +262,10 @@ impl Lease {
     /// Hands the folder over (the host closes): the next program takes over at once. The
     /// number stays taken, so that no later host gets the fence of this one.
     pub fn release(mut self, folded: u64) -> Result<(), LeaseError> {
+        self.hand_over(folded)
+    }
+
+    fn hand_over(&mut self, folded: u64) -> Result<(), LeaseError> {
         self.check()?;
         self.file.released = true;
         self.file.folded = folded;
@@ -362,6 +376,16 @@ impl Held {
             return Ok(false);
         }
         lease.renew(now, folded).map(|()| true)
+    }
+
+    /// Hands the folder over ([`Lease::release`]): the host closes, the next program takes over at once.
+    pub fn release(&self, folded: u64) -> Result<(), LeaseError> {
+        self.lease().hand_over(folded)
+    }
+
+    /// The time of the clock of the lease.
+    pub fn now(&self) -> u64 {
+        (self.clock)()
     }
 }
 

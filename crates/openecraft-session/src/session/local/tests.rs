@@ -636,3 +636,61 @@ fn a_change_of_others_that_meets_another_place_puts_it_before_the_next_op_of_its
     s.replay_lines(&[Line::at(1, 0, "", &txn, 0)]);
     assert_eq!(ids(&s), [c, b, a]);
 }
+
+/// The project of a folder opened as on a network share, with the guests on 127.0.0.1.
+fn open_on_share(manifest: &Path) -> Session {
+    let mut s = Session::new(Project::default(), None);
+    s.set_share(Some(share::Options::loopback()));
+    let loaded = ProjectFolder::open(manifest).unwrap().load().unwrap();
+    s.replace(loaded.project, Some(manifest.display().to_string()), None);
+    s.set_fold_times(FoldTimes { idle: std::time::Duration::from_secs(3600), longest: std::time::Duration::from_secs(3600) });
+    s
+}
+
+#[test]
+fn a_second_editor_on_a_share_follows_the_host_over_the_network_and_takes_over_when_it_closes() {
+    use openecraft_core::store::lease;
+    let (_dir, manifest) = project_folder("share");
+    let dir = manifest.parent().unwrap().to_path_buf();
+    let mut first = open_on_share(&manifest);
+    let mut second = open_on_share(&manifest);
+    assert!(first.is_host() && first.host.as_ref().is_some_and(local::Host::on_share) && first.lease.is_some());
+    assert!(second.follows_host() && second.journal.is_none(), "one journal per folder");
+    assert!(!local::is_hosted(&openecraft_core::fsys::Native, &dir), "the lease, not the lock of the operating system");
+    assert_eq!(lease::numbers(&openecraft_core::fsys::Native, &dir).unwrap(), [1]);
+    // The guest's edit goes to the host over the network; the host's comes back.
+    second.edit(Origin::Editor, "rename", |p| p.pages[0].name = "From the second".into());
+    serve_until(&mut [&mut first, &mut second], |s| s[0].prj.pages[0].name == "From the second" && !s[1].dirty());
+    first.edit(Origin::Editor, "rename", |p| p.pages[0].name = "From the first".into());
+    serve_until(&mut [&mut first, &mut second], |s| s[1].prj.pages[0].name == "From the first");
+    let host_session = first.journal.as_ref().unwrap().session().to_string();
+    // The host flushes its own lines before it publishes them while it saw a guest ask lately.
+    first.journal.as_mut().unwrap().flush().unwrap();
+    let sessions = journal_sessions(&manifest);
+    assert!(sessions.len() == 2 && sessions.iter().all(|s| *s == host_session), "only the host journals: {sessions:?}");
+    // The host closes: it folds and hands the lease over, and the guest takes over at once.
+    drop(first);
+    assert_eq!(stored_page_name(&manifest), "From the first");
+    serve_until(&mut [&mut second], |s| s[0].is_host());
+    assert_eq!(lease::numbers(&openecraft_core::fsys::Native, &dir).unwrap().last(), Some(&2));
+    second.edit(Origin::Editor, "rename", |p| p.pages[0].name = "After the close".into());
+    second.fold_now();
+    assert_eq!(stored_page_name(&manifest), "After the close", "the new host writes the folder, staged in its fence");
+    assert!(dir.join(lease::SAVE_DIR).join("2").is_dir());
+}
+
+#[test]
+fn a_host_on_a_share_that_another_program_took_over_confirms_nothing() {
+    use openecraft_core::store::lease::{self, Claim, SessionFile, Times};
+    let (_dir, manifest) = project_folder("share-lost");
+    let dir = manifest.parent().unwrap().to_path_buf();
+    let mut first = open_on_share(&manifest);
+    let name = first.prj.pages[0].name.clone();
+    // Another computer took over after the lease (its clock says the heartbeat is old).
+    let later = openecraft_core::uuid::now_ms() + 10 * 60_000;
+    let Claim::Host(_taken) = lease::claim(openecraft_core::fsys::native(), &dir, SessionFile::default(), later, Times::default()).unwrap() else { panic!("takes over") };
+    let Answer::Refused(why) = first.apply_for_client(rename_page(&first.prj, &name, "Too late")) else { panic!("refused") };
+    assert!(!why.is_empty());
+    assert_eq!(first.prj.pages[0].name, name, "nothing applied");
+    assert!(first.lease_lost() && first.host.as_ref().is_some_and(local::Host::lost));
+}

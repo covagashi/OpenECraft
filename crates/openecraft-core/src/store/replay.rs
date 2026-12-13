@@ -51,11 +51,23 @@ pub struct Replayed {
 
 /// The lines of the journal of the project folder `project_dir` after the folded number; none without a journal.
 pub fn pending(fs: &dyn FileSystem, project_dir: &Path) -> io::Result<Pending> {
+    pending_taken_over(fs, project_dir, None)
+}
+
+/// [`pending`] for the new host of a share that took over from the host of `from` (client
+/// and session of its journal): that host's lines are replayed though its program still holds
+/// them as live (a host stalled or asleep on another computer; the lease, not the lock, says
+/// who writes), up to its last complete line.
+pub fn pending_taken_over(fs: &dyn FileSystem, project_dir: &Path, from: Option<(u16, &str)>) -> io::Result<Pending> {
     let folded = journal::folded_seq(fs, project_dir)?;
     let read = segments(fs, project_dir)?;
     let mut pending = Pending { errors: read.unreadable.iter().map(|(name, e)| format!("{name}: {}", io_error(e))).collect(), ..Pending::default() };
+    let taken_over = |name: &str| {
+        let (other, client, _, session, _, _) = journal::segment_key(name);
+        !other && from.is_some_and(|(c, s)| c == client && s == session)
+    };
     for segment in read.segments {
-        if journal::is_live(fs, project_dir, &segment.name) {
+        if journal::is_live(fs, project_dir, &segment.name) && !taken_over(&segment.name) {
             // Another program has the folder open: its lines are not in the files yet, and its fold puts them there.
             let first = segment.lines.iter().map(|l| l.seq).filter(|&seq| seq > folded).min();
             pending.live = pending.live.into_iter().chain(first).min();

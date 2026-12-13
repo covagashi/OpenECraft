@@ -354,6 +354,41 @@ step is `.save/staged.json`: a program before staged saves finishes `.save/fold.
 and would remove the files of a staged step and its journal. Tests: a host stalled in a repair removes nothing of
 the next host, a staged journal never at `.save/fold.json`, a takeover finishes the step before the open, a commit
 that finishes its own step records its files.
+Amended with PR 5d: **the guests on a network share** (left for later by PR 5b, 5c and the staged saves). A program
+that opens a folder on a share claims the lease instead of `.lock` (`store::share::open`); a share is told by its
+path (`\\server\share`, which the canonical path of a mapped drive is too, a network mount of `/proc/self/mounts`;
+`Session::set_share` for any folder, as the tests and a front end with a setting do). The first hosts: it listens
+on every address of its computer and writes the address, a new key, its program and process into its session file,
+renews the heartbeat on a thread of its own while it runs (`share::Hosting`, also when nobody edits) and hands the
+lease over when it closes. The next joins it with the requests and answers of one computer (`local::Request`,
+`Answer`, the same listener and guest), sealed (`share::wire`). **Decided: a key instead of a certificate.** The ADR
+names an encrypted connection whose certificate guests check against a fingerprint in the session file; no crate
+of the workspace makes a certificate (`rustls` and `ring` are in the lock file through the HTTP clients, `rcgen`
+is not, and `ring` does not build for the browser that core builds for), so host and guest prove the key of the
+session file to each other with a keyed BLAKE3 hash of two random numbers, never sending it, and every message is
+then encrypted with a BLAKE3 key stream and carries a keyed hash of its number (the simplest secure option of the
+ADR: only who reads the share joins, and no other machine poses as the host). Unlike a certificate it gives no
+forward secrecy; the random numbers come from the hash seeds of std (`uuid::random`), as the keys of one computer
+do. Per transaction the host checks the lease before it applies a guest's transaction, flushes the line to the
+share, and checks again before it confirms or publishes it (`Host::confirm`, `share::record`), and so before it publishes a line to a guest; a host
+that finds a higher number refuses and writes nothing more (`Host::lost`). The takeover is `lease::claim` once the
+heartbeat is older than the lease (at once after a hand-over): the next number, the old fence to `.save/stale/`,
+and the old host's lines replayed up to its last complete one though its program may still hold them as live
+(`replay::pending_taken_over`, `share::taken_over_lines`). Tests (the file system in memory, loopback, an injected
+clock per program): a guest follows the host over the network (one journal, on the share before the answer), a
+refused authentication (a guest with another key, and a request of the protocol of one computer, reach nothing),
+a takeover after the heartbeat stopped whose old host wakes, writes nothing and rejoins the new host as a guest,
+the heartbeat of a host that does not edit and a lost host noticing it, two guests taking over at once with one
+winner, the sealed messages (no key and no text on the wire, a changed message refused); in the session (a folder
+on the disk told to be a share): a second editor follows the host over the network and takes over when it closes,
+a host that lost the lease confirms nothing. Still left for later: a session whose host lost the lease rejoins the
+new host by itself (today it refuses and its folds fail with the reason; the steps it journaled after the takeover
+have to be sent again without applying twice those the new host replayed); a guest whose host went without a
+hand-over asks again at every frame until the lease runs out; the fold of a new host still stops below the lines of
+an old host whose program holds them as live (`journal::live_floor`); guests that cannot reach the host opening
+read-only, the permanent owner and the check-out; an MCP server or command line run on a share (they keep the
+lock); the lease times as project settings; macOS mounts not told as shares; 5.11's tests on the servers and NAS of
+ADR 0008.
 
 **PR 6 (S). Benchmark.** Save cost at 500, 2,000 and 5,000 pages before and after; results into
 [storage.md](../../architecture/storage.md#speed-of-the-storage-layer). Done-when 3.

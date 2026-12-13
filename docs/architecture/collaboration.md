@@ -78,7 +78,21 @@ session, as the team server would; the others join it.
 
 **Safety.** Only people who can read the share can read the session key and join. The connection is encrypted, and
 guests check the host's certificate against the fingerprint in the session file, so no other machine can pose as
-the host.
+the host. Built so far (3.26 PR 5d, `store::share`) with the key alone: host and guest each prove that they know
+the key of the session file before a request passes, without sending it, and every message is then encrypted and
+carries a keyed hash, so no other machine poses as the host or a guest; a certificate (and with it forward
+secrecy) needs a crate the workspace does not have yet.
+
+**Built (3.26 PR 5d).** An editor that opens a folder on a share (a `\\server\share` path, a mapped drive, a network
+mount on Linux) claims the `.session/<n>.json` lease instead of `.lock`: the first hosts and writes its address and
+key there, with a heartbeat renewed by a thread of its own; the next ones join it over the network with the requests
+of one computer ([below](#several-programs-on-one-computer)), sealed. The host puts every transaction on the share
+before it publishes or confirms it and checks the lease before and after; a host that lost the lease refuses and
+writes nothing. A host that closes hands over at once; a guest takes over once the heartbeat is older than the lease
+and replays the old host's journal up to its last complete line. Left for later: the old host rejoining the new one
+by itself (the steps it journaled after the takeover are sent again), the guests that cannot reach the host opening
+read-only, the permanent owner, the check-out, an MCP server or command line run on a share, and the tests of 5.11
+on Windows Server, Samba and a NAS.
 
 **When guests cannot reach the host,** for example behind a firewall, they open the project read-only and are told
 why. A user who works alone can also check the project out: the project is locked for others, edited in a local

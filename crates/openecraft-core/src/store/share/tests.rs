@@ -1,0 +1,298 @@
+use super::*;
+use crate::engine::{ClientId, Origin, Txn};
+use crate::fsys::MemoryFs;
+use crate::store::journal::{self, Journal};
+use crate::store::lease::{self, numbers, SAVE_DIR, STALE_DIR};
+use crate::store::local::{Answer, Failed, Request, LOCK_FILE};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::thread::JoinHandle;
+use std::time::Instant;
+
+const MINUTE: u64 = 60_000;
+
+fn plant(fs: &Fs) -> PathBuf {
+    let dir = PathBuf::from("/share/plant");
+    fs.create_dir_all(&dir).unwrap();
+    dir
+}
+
+/// The clock of one program (each computer has its own; a sleeping one stops).
+fn clock(at: u64) -> (Arc<AtomicU64>, Clock) {
+    let time = Arc::new(AtomicU64::new(at));
+    let read = Arc::clone(&time);
+    (time, Arc::new(move || read.load(Ordering::SeqCst)))
+}
+
+fn me(client: u16, session: &str) -> Me<'_> {
+    Me { client, session, seq: 0, app: "editor" }
+}
+
+fn open_at(fs: &Fs, dir: &Path, client: u16, session: &str, clock: &Clock) -> Opened {
+    open(fs.clone(), dir, &me(client, session), &Options::loopback(), Arc::clone(clock), Arc::new(|| {})).unwrap()
+}
+
+fn txn(command: &str) -> Txn {
+    Txn::new(ClientId(3), Origin::Editor, command, 7, Vec::new())
+}
+
+/// A program that hosts on the share: answers the requests of its guests on a thread of its
+/// own with its journal, as the session does, until it is stopped.
+struct Program {
+    stop: Arc<AtomicBool>,
+    thread: JoinHandle<(Host, Journal)>,
+}
+
+impl Program {
+    fn serve(host: Host, mut journal: Journal) -> Program {
+        let stop = Arc::new(AtomicBool::new(false));
+        let stopped = Arc::clone(&stop);
+        let thread = std::thread::spawn(move || {
+            while !stopped.load(Ordering::SeqCst) {
+                for incoming in host.poll() {
+                    if !incoming.reply.take() {
+                        continue;
+                    }
+                    let answer = match &incoming.request {
+                        Request::Apply(txn) => match record(&host, &mut journal, txn) {
+                            Ok(seq) => {
+                                host.publish(seq, txn);
+                                Answer::Applied { seq }
+                            }
+                            Err(why) => Answer::Refused(why),
+                        },
+                        Request::Fold => Answer::Folded { seq: journal.seq() },
+                        Request::Since { .. } => Answer::Refused(String::new()),
+                    };
+                    incoming.answer(answer);
+                }
+                std::thread::sleep(Duration::from_millis(2));
+            }
+            (host, journal)
+        });
+        Program { stop, thread }
+    }
+
+    fn end(self) -> (Host, Journal) {
+        self.stop.store(true, Ordering::SeqCst);
+        self.thread.join().unwrap()
+    }
+}
+
+fn host_of(opened: Opened) -> Host {
+    match opened {
+        Opened::Host(host) => *host,
+        Opened::Guest(_) => panic!("hosts"),
+    }
+}
+
+fn guest_of(opened: Opened) -> Client {
+    match opened {
+        Opened::Guest(client) => client,
+        Opened::Host(_) => panic!("joins"),
+    }
+}
+
+/// The lines of the journal of `dir`: number and command.
+fn lines(fs: &Fs, dir: &Path) -> Vec<(u64, String)> {
+    let mut lines: Vec<_> = journal::segments(&**fs, dir).unwrap().segments.iter().flat_map(|s| &s.lines).map(|l| (l.seq, l.command.clone())).collect();
+    lines.sort();
+    lines
+}
+
+/// What the guest `client` gets of the host's journal after `after`, waiting up to 10 s for it.
+fn since(client: &Client, after: u64) -> Vec<(u64, Txn)> {
+    let start = Instant::now();
+    loop {
+        match client.since(after, 1).unwrap() {
+            Answer::Since { txns, .. } if !txns.is_empty() => return txns,
+            _ => assert!(start.elapsed() < Duration::from_secs(10), "nothing published"),
+        }
+    }
+}
+
+#[test]
+fn a_guest_on_a_share_follows_the_host_over_the_network() {
+    let fs: Fs = MemoryFs::shared();
+    let dir = plant(&fs);
+    let (_, time) = clock(0);
+    let host = host_of(open_at(&fs, &dir, 3, "a1b2", &time));
+    assert!(host.on_share() && host.lease().is_some());
+    // The session file says where the host is reached, with the key guests prove.
+    let (n, file) = lease::current(&*fs, &dir).unwrap().unwrap();
+    let file = file.unwrap();
+    assert_eq!((n, file.client, file.session.as_str(), file.app.as_str()), (1, 3, "a1b2", "editor"));
+    assert_eq!(file.address, format!("127.0.0.1:{}", host.port()));
+    assert!(wire::Secret::from_hex(&file.key).is_some(), "a key of 32 bytes: {}", file.key);
+    assert!(!fs.exists(&dir.join(LOCK_FILE)), "no lock of the operating system on a share");
+    let program = Program::serve(host, Journal::open(fs.clone(), &dir, 3).unwrap());
+    // The next program finds the host in its session file and joins it over the network.
+    let (_, later) = clock(MINUTE);
+    let guest = guest_of(open_at(&fs, &dir, 4, "c3d4", &later));
+    assert!(guest.is_on_share());
+    assert_eq!(guest.apply(&txn("rename_page")), Ok(1));
+    assert_eq!(lines(&fs, &dir), [(1, "rename_page".to_string())], "on the share before the answer");
+    let published = since(&guest, 0);
+    assert_eq!(published, [(1, txn("rename_page"))], "the guest follows the host's journal");
+    assert_eq!(guest.fold(), Ok(1));
+    // The host closes: it hands the folder over, and the next program hosts at once.
+    let (host, _journal) = program.end();
+    drop(host);
+    assert!(lease::current(&*fs, &dir).unwrap().unwrap().1.unwrap().released);
+    let next = host_of(open_at(&fs, &dir, 4, "c3d4", &later));
+    assert_eq!(next.lease().map(Held::n), Some(2));
+}
+
+#[test]
+fn a_guest_that_does_not_hold_the_key_is_refused_and_nothing_reaches_the_host() {
+    let fs: Fs = MemoryFs::shared();
+    let dir = plant(&fs);
+    let (_, time) = clock(0);
+    let host = host_of(open_at(&fs, &dir, 3, "a1b2", &time));
+    let mut file = lease::current(&*fs, &dir).unwrap().unwrap().1.unwrap();
+    // An old copy of the session file, or a guess.
+    file.key = wire::Secret::random().to_hex();
+    let stranger = Client::on_share(&file).unwrap();
+    let Err(Failed::Refused(why)) = stranger.apply(&txn("rename_page")) else { panic!("refused") };
+    assert!(!why.is_empty());
+    std::thread::sleep(Duration::from_millis(50));
+    assert!(host.poll().is_empty(), "the host passes nothing on");
+    // A program that speaks the protocol of one computer to it gets nothing either.
+    let mut plain = std::net::TcpStream::connect(("127.0.0.1", host.port())).unwrap();
+    std::io::Write::write_all(&mut plain, format!("{{\"v\":1,\"key\":\"{}\",\"request\":\"fold\"}}\n", file.key).as_bytes()).unwrap();
+    drop(plain);
+    std::thread::sleep(Duration::from_millis(50));
+    assert!(host.poll().is_empty());
+}
+
+#[test]
+fn a_guest_takes_over_after_the_heartbeat_stopped_and_the_old_host_rejoins_it() {
+    let fs: Fs = MemoryFs::shared();
+    let dir = plant(&fs);
+    // The first host's computer goes to sleep at 0: its clock and heartbeat stop.
+    let (a_time, a_clock) = clock(0);
+    let a = host_of(open_at(&fs, &dir, 3, "a1b2", &a_clock));
+    let mut a_journal = Journal::open(fs.clone(), &dir, 3).unwrap();
+    assert_eq!(record(&a, &mut a_journal, &txn("first")), Ok(1));
+    assert_eq!(record(&a, &mut a_journal, &txn("second")), Ok(2));
+    // Within the lease another program joins.
+    let (b_time, b_clock) = clock(MINUTE);
+    assert!(matches!(open_at(&fs, &dir, 4, "c3d4", &b_clock), Opened::Guest(_)));
+    // After it, the next program takes over with the next number and moves the old fence aside.
+    b_time.store(3 * MINUTE, Ordering::SeqCst);
+    let b = host_of(open_at(&fs, &dir, 4, "c3d4", &b_clock));
+    assert_eq!(b.lease().map(Held::n), Some(2));
+    assert_eq!(b.taken_over().map(|f| (f.n, f.client, f.session.clone())), Some((1, 3, "a1b2".to_string())));
+    assert!(fs.is_dir(&dir.join(SAVE_DIR).join(STALE_DIR).join("1")));
+    // It replays the old host's journal up to its last complete line and numbers after it.
+    let pending = taken_over_lines(&*fs, &dir, &b).unwrap();
+    assert_eq!(pending.max_seq(), 2);
+    let mut b_journal = Journal::open(fs.clone(), &dir, 4).unwrap();
+    b_journal.go_on_after(pending.max_seq());
+    let program = Program::serve(b, b_journal);
+    // A third program joins the new host.
+    let (_, c_clock) = clock(3 * MINUTE);
+    let c = guest_of(open_at(&fs, &dir, 5, "e5f6", &c_clock));
+    assert_eq!(c.apply(&txn("third")), Ok(3));
+    // The old host wakes: it has lost the lease, writes nothing more and confirms nothing.
+    a_time.store(3 * MINUTE + 1_000, Ordering::SeqCst);
+    assert!(matches!(a.confirm(), Err(LeaseError::Lost { by: 2 })));
+    assert!(a.lost());
+    assert!(record(&a, &mut a_journal, &txn("late")).is_err());
+    assert!(lines(&fs, &dir).iter().all(|(_, command)| command != "late"), "nothing written after the takeover");
+    // It rejoins as a guest and sends its unconfirmed transaction again.
+    drop(a);
+    drop(a_journal);
+    let a = guest_of(open_at(&fs, &dir, 3, "a1b2", &a_clock));
+    assert_eq!(a.apply(&txn("late")), Ok(4));
+    let (b, _) = program.end();
+    assert_eq!(numbers(&*fs, &dir).unwrap(), [1, 2], "the old number stays taken until the new host cleans up");
+    drop(b);
+}
+
+#[test]
+fn the_heartbeat_renews_while_the_host_runs_and_a_lost_host_notices_it() {
+    let fs: Fs = MemoryFs::shared();
+    let dir = plant(&fs);
+    let (a_time, a_clock) = clock(0);
+    let a = host_of(open_at(&fs, &dir, 3, "a1b2", &a_clock));
+    a.set_folded(9);
+    // A host that does not edit: its heartbeat renews the lease all the same.
+    a_time.store(MINUTE, Ordering::SeqCst);
+    wait_for(|| lease::current(&*fs, &dir).unwrap().unwrap().1.is_some_and(|f| f.heartbeat == MINUTE && f.folded == 9));
+    let (_, b_clock) = clock(2 * MINUTE + 1);
+    assert!(matches!(open_at(&fs, &dir, 4, "c3d4", &b_clock), Opened::Guest(_)), "renewed: not taken over");
+    // A takeover after the lease; the heartbeat of the old host finds the higher number.
+    let (_, late) = clock(4 * MINUTE);
+    let b = host_of(open_at(&fs, &dir, 4, "c3d4", &late));
+    a_time.store(4 * MINUTE, Ordering::SeqCst);
+    wait_for(|| a.lost());
+    drop(a);
+    assert!(!lease::current(&*fs, &dir).unwrap().unwrap().1.unwrap().released, "a lost host hands nothing over");
+    drop(b);
+}
+
+#[test]
+fn of_two_guests_that_take_over_at_once_one_hosts_and_the_other_joins_it() {
+    for _ in 0..10 {
+        let fs: Fs = MemoryFs::shared();
+        let dir = plant(&fs);
+        let (_, a_clock) = clock(0);
+        let a = host_of(open_at(&fs, &dir, 3, "a1b2", &a_clock));
+        let start = Arc::new(std::sync::Barrier::new(2));
+        let racing: Vec<_> = [4u16, 5]
+            .into_iter()
+            .map(|client| {
+                let (fs, dir, start) = (fs.clone(), dir.clone(), Arc::clone(&start));
+                std::thread::spawn(move || {
+                    let (_, late) = clock(3 * MINUTE);
+                    start.wait();
+                    open(fs, &dir, &me(client, "race"), &Options::loopback(), late, Arc::new(|| {})).unwrap()
+                })
+            })
+            .collect();
+        let opened: Vec<Opened> = racing.into_iter().map(|t| t.join().unwrap()).collect();
+        let hosts: Vec<&Host> = opened.iter().filter_map(|o| if let Opened::Host(h) = o { Some(&**h) } else { None }).collect();
+        assert_eq!(hosts.len(), 1, "one winner");
+        assert_eq!(hosts[0].lease().map(Held::n), Some(2));
+        let Some(Opened::Guest(loser)) = opened.iter().find(|o| matches!(o, Opened::Guest(_))) else { panic!("the other joins") };
+        assert_eq!(loser.host.port, hosts[0].port(), "it joins the winner");
+        drop(a);
+    }
+}
+
+#[test]
+fn a_folder_on_a_share_is_told_by_its_path_or_its_mount() {
+    assert!(is_unc(Path::new(r"\\server\projects\plant")));
+    assert!(is_unc(Path::new(r"\\?\UNC\server\projects\plant")));
+    assert!(!is_unc(Path::new(r"\\?\C:\projects\plant")) && !is_unc(Path::new(r"C:\projects\plant")) && !is_unc(Path::new("/home/ann/plant")));
+    let table = "/dev/sda1 / ext4 rw 0 0\n//nas/projects /mnt/projects cifs rw 0 0\nserver:/export /mnt/my\\040nfs nfs4 rw 0 0\n";
+    assert!(remote_mount(table, Path::new("/mnt/projects/plant")));
+    assert!(remote_mount(table, Path::new("/mnt/my nfs/plant")));
+    assert!(!remote_mount(table, Path::new("/home/ann/plant")) && !remote_mount(table, Path::new("/mnt/projects2")));
+    assert!(!on_share(&MemoryFs::new(), Path::new("/share/plant")), "nothing says so in memory");
+}
+
+#[test]
+fn the_new_host_replays_the_lines_of_a_host_whose_program_still_holds_them() {
+    let dir = std::env::temp_dir().join(format!("openecraft-share-live-{}", std::process::id()));
+    let fs = crate::fsys::native();
+    _ = fs.create_dir_all(&dir);
+    // The old host still runs (asleep on another computer): its journal holds the lock of a live session.
+    let mut old = Journal::open(fs.clone(), &dir, 3).unwrap();
+    old.record(&txn("before the takeover")).unwrap();
+    old.flush().unwrap();
+    let session = old.session().to_string();
+    assert!(replay::pending(&*fs, &dir).unwrap().is_empty(), "left to its program on one computer");
+    let pending = replay::pending_taken_over(&*fs, &dir, Some((3, &session))).unwrap();
+    assert_eq!(pending.max_seq(), 1, "the lease says who writes, not the lock");
+    drop(old);
+    _ = std::fs::remove_dir_all(&dir);
+}
+
+fn wait_for(done: impl Fn() -> bool) {
+    let start = Instant::now();
+    while !done() {
+        assert!(start.elapsed() < Duration::from_secs(10), "waited in vain");
+        std::thread::sleep(Duration::from_millis(5));
+    }
+}

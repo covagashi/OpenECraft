@@ -26,6 +26,7 @@ pub mod lease;
 pub mod local;
 pub mod parts_index;
 pub mod replay;
+pub mod share;
 
 pub use crate::storage::folder::Saved;
 pub use layout::{ProjectFolder, ProjectFolderStore};

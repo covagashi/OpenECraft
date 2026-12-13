@@ -19,7 +19,13 @@
 //! sees it, and the listener answers [`Request::Since`] itself, waiting a moment for the
 //! next one. When the host goes, a guest takes over: it hosts the folder, replays what the
 //! old host's journal holds and journals the transactions the old host never confirmed.
+//!
+//! A folder on a network share is hosted the same way under the lease of [`super::share`]
+//! instead of the lock: the host listens on the network, and the requests and answers go
+//! sealed with the key of its session file ([`super::share::wire`]).
 
+use super::lease::{Held, LeaseError, SessionFile};
+use super::share::{self, wire};
 use super::{journal, replay};
 use crate::engine::{Op, Txn};
 use crate::fsys::{FileSystem, Fs};
@@ -27,7 +33,7 @@ use crate::uuid;
 use openecraft_i18n::{io_error, tr, tr_fmt};
 use serde::{Deserialize, Serialize};
 use std::io::{self, BufRead, BufReader, Read, Write};
-use std::net::{Ipv4Addr, SocketAddr, TcpListener, TcpStream};
+use std::net::{Ipv4Addr, SocketAddr, TcpListener, TcpStream, ToSocketAddrs};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
@@ -51,7 +57,7 @@ pub const VERSION: u32 = 1;
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(2);
 /// How long a request waits for the host to take it ([`Reply::take`]): the host answers on
 /// its own thread and may be busy. Not taken by then, it is withdrawn and never done.
-const ANSWER_TIMEOUT: Duration = Duration::from_secs(60);
+pub(crate) const ANSWER_TIMEOUT: Duration = Duration::from_secs(60);
 /// How long a client waits for an answer: a request the host took is answered after its
 /// work (a fold of its journal), however long the wait for it was.
 const CLIENT_TIMEOUT: Duration = Duration::from_secs(600);
@@ -230,17 +236,76 @@ impl Drop for Awaited {
 }
 
 /// The host of a project folder on this computer: holds [`LOCK_FILE`], listens on
-/// 127.0.0.1 and has its session file; all go with it.
+/// 127.0.0.1 and has its session file; all go with it. On a share it holds the lease instead
+/// ([`share::open`]).
 pub struct Host {
     incoming: Receiver<Incoming>,
     port: u16,
+    /// Where the listener is woken when the host goes: its address, 127.0.0.1 for every address.
+    wake_at: SocketAddr,
     stop: Arc<AtomicBool>,
     thread: Option<JoinHandle<()>>,
-    fs: Fs,
-    file: PathBuf,
-    lock: Option<Box<dyn Send>>,
+    guard: Guard,
     published: Shared,
     key: String,
+}
+
+/// What makes a program the host of its folder.
+pub(crate) enum Guard {
+    /// The lock of the operating system on [`LOCK_FILE`] and the session file of this computer.
+    Lock { fs: Fs, file: PathBuf, lock: Option<Box<dyn Send>> },
+    /// The lease of a share and its heartbeat.
+    Lease(Box<share::Hosting>),
+}
+
+/// How the listener takes a connection.
+#[derive(Clone)]
+pub(crate) enum Listening {
+    /// Lines of JSON on 127.0.0.1, each request with the key of the session file.
+    Plain(String),
+    /// Sealed messages after the handshake of the key of the share's session file.
+    Sealed(wire::Secret),
+}
+
+/// One message after another on a connection to a host.
+pub(crate) trait Wire {
+    /// The next message; none when the other side closed.
+    fn receive(&mut self) -> io::Result<Option<Vec<u8>>>;
+    fn send(&mut self, message: &[u8]) -> io::Result<()>;
+}
+
+/// Lines of JSON on a connection of this computer.
+struct Lines {
+    read: BufReader<io::Take<TcpStream>>,
+    write: TcpStream,
+}
+
+impl Lines {
+    fn new(stream: TcpStream) -> io::Result<Lines> {
+        Ok(Lines { write: stream.try_clone()?, read: BufReader::new(stream.take(MAX_REQUEST)) })
+    }
+}
+
+impl Wire for Lines {
+    fn receive(&mut self) -> io::Result<Option<Vec<u8>>> {
+        let mut line = Vec::new();
+        Ok((self.read.read_until(b'\n', &mut line)? > 0).then_some(line))
+    }
+
+    fn send(&mut self, message: &[u8]) -> io::Result<()> {
+        self.write.write_all(&[message, b"\n"].concat())?;
+        self.write.flush()
+    }
+}
+
+impl Wire for wire::Sealed {
+    fn receive(&mut self) -> io::Result<Option<Vec<u8>>> {
+        wire::Sealed::receive(self)
+    }
+
+    fn send(&mut self, message: &[u8]) -> io::Result<()> {
+        wire::Sealed::send(self, message)
+    }
 }
 
 impl Host {
@@ -266,14 +331,25 @@ impl Host {
         fs.create_dir_all(&dir)?;
         let file = dir.join(LOCAL_FILE);
         fs.write_atomic(&file, &serde_json::to_vec_pretty(&announced).map_err(io::Error::other)?)?;
+        let guard = Guard::Lock { fs, file, lock: Some(lock) };
+        Host::listening(listener, Listening::Plain(key.clone()), guard, key, seq, wake, wait).map(Some)
+    }
+
+    /// The host that answers the connections of `listener` taken as `mode`, made the host by
+    /// `guard`; `key` names it for the guests of this program ([`Awaited`]).
+    pub(crate) fn listening(listener: TcpListener, mode: Listening, guard: Guard, key: String, seq: u64, wake: Wake, wait: Duration) -> io::Result<Host> {
+        let mut wake_at = listener.local_addr()?;
+        if wake_at.ip().is_unspecified() {
+            wake_at.set_ip(Ipv4Addr::LOCALHOST.into());
+        }
+        let port = wake_at.port();
         let (tx, incoming) = mpsc::channel();
         let stop = Arc::new(AtomicBool::new(false));
         let stopped = Arc::clone(&stop);
         let published: Shared = Arc::new((Mutex::new(Published { epoch: 1, floor: seq, txns: VecDeque::new(), seen: None }), Condvar::new()));
         let shared = Arc::clone(&published);
-        let listening = key.clone();
-        let thread = std::thread::Builder::new().name("local-host".into()).spawn(move || listen(&listener, &listening, &tx, &wake, &stopped, &shared, wait))?;
-        Ok(Some(Host { incoming, port, stop, thread: Some(thread), fs, file, lock: Some(lock), published, key }))
+        let thread = std::thread::Builder::new().name("local-host".into()).spawn(move || listen(&listener, &mode, &tx, &wake, &stopped, &shared, wait))?;
+        Ok(Host { incoming, port, wake_at, stop, thread: Some(thread), guard, published, key })
     }
 
     /// The requests that arrived, oldest first.
@@ -330,45 +406,106 @@ impl Host {
     pub fn awaited(&self) -> usize {
         AWAITED.lock().map_or(0, |awaited| awaited.get(&self.key).copied().unwrap_or(0))
     }
+
+    /// Whether the host holds a folder on a share under its lease ([`share::open`]): it
+    /// checks it before it confirms or publishes a transaction ([`Host::confirm`]).
+    pub fn on_share(&self) -> bool {
+        matches!(self.guard, Guard::Lease(_))
+    }
+
+    /// The lease of a host on a share, shared with the saves of its folder.
+    pub fn lease(&self) -> Option<&Held> {
+        match &self.guard {
+            Guard::Lease(hosting) => Some(hosting.held()),
+            Guard::Lock { .. } => None,
+        }
+    }
+
+    /// The session file of the host this one took over from, when it took over ([`share::open`]).
+    pub fn taken_over(&self) -> Option<&SessionFile> {
+        match &self.guard {
+            Guard::Lease(hosting) => hosting.previous(),
+            Guard::Lock { .. } => None,
+        }
+    }
+
+    /// Whether the host may confirm a transaction now, on the disk already: always on this
+    /// computer; on a share while it holds the lease ([`share::Hosting::confirm`]), so that a
+    /// host that woke after a takeover confirms nothing the new host does not replay.
+    pub fn confirm(&self) -> Result<(), LeaseError> {
+        match &self.guard {
+            Guard::Lease(hosting) => hosting.confirm(),
+            Guard::Lock { .. } => Ok(()),
+        }
+    }
+
+    /// Whether another program took over the folder of this host on a share: it writes and
+    /// confirms nothing more and rejoins as a guest.
+    pub fn lost(&self) -> bool {
+        match &self.guard {
+            Guard::Lease(hosting) => hosting.lost(),
+            Guard::Lock { .. } => false,
+        }
+    }
+
+    /// The number of the last transaction the files hold, for the heartbeat of a share.
+    pub fn set_folded(&self, seq: u64) {
+        if let Guard::Lease(hosting) = &self.guard {
+            hosting.set_folded(seq);
+        }
+    }
 }
 
 impl Drop for Host {
     fn drop(&mut self) {
         self.stop.store(true, Ordering::SeqCst);
         // Wakes the listener from its wait for a connection.
-        _ = TcpStream::connect_timeout(&SocketAddr::from((Ipv4Addr::LOCALHOST, self.port)), CONNECT_TIMEOUT);
+        _ = TcpStream::connect_timeout(&self.wake_at, CONNECT_TIMEOUT);
         if let Some(thread) = self.thread.take() {
             _ = thread.join();
         }
-        _ = self.fs.remove_file(&self.file);
-        drop(self.lock.take());
+        // The lease of a share is handed over when the guard goes, after the listener.
+        if let Guard::Lock { fs, file, lock } = &mut self.guard {
+            _ = fs.remove_file(&*file);
+            drop(lock.take());
+        }
     }
 }
 
 /// The listener: one thread per connection, each passing its requests on.
-fn listen(listener: &TcpListener, key: &str, tx: &Sender<Incoming>, wake: &Wake, stop: &AtomicBool, published: &Shared, wait: Duration) {
+fn listen(listener: &TcpListener, mode: &Listening, tx: &Sender<Incoming>, wake: &Wake, stop: &AtomicBool, published: &Shared, wait: Duration) {
     for stream in listener.incoming() {
         if stop.load(Ordering::SeqCst) {
             return;
         }
         let Ok(stream) = stream else { continue };
-        let (key, tx, wake, published) = (key.to_string(), tx.clone(), Arc::clone(wake), Arc::clone(published));
-        _ = std::thread::Builder::new().name("local-client".into()).spawn(move || serve(stream, &key, &tx, &wake, &published, wait));
+        let (mode, tx, wake, published) = (mode.clone(), tx.clone(), Arc::clone(wake), Arc::clone(published));
+        _ = std::thread::Builder::new().name("local-client".into()).spawn(move || match mode {
+            Listening::Plain(key) => {
+                if let Ok(mut lines) = Lines::new(stream) {
+                    serve(&mut lines, Some(&key), &tx, &wake, &published, wait);
+                }
+            }
+            // A guest that does not prove the key gets nothing passed on.
+            Listening::Sealed(secret) => {
+                if let Ok(mut sealed) = wire::accept(stream, &secret) {
+                    serve(&mut sealed, None, &tx, &wake, &published, wait);
+                }
+            }
+        });
     }
 }
 
-/// Answers the requests of one connection, a line each, until it closes.
-fn serve(stream: TcpStream, key: &str, tx: &Sender<Incoming>, wake: &Wake, published: &Shared, wait: Duration) {
-    let Ok(mut out) = stream.try_clone() else { return };
-    let mut lines = BufReader::new(stream.take(MAX_REQUEST));
+/// Answers the requests of one connection, a message each, until it closes; each carries
+/// `key` unless the connection proved it ([`Listening::Sealed`]).
+fn serve(wire: &mut dyn Wire, key: Option<&str>, tx: &Sender<Incoming>, wake: &Wake, published: &Shared, wait: Duration) {
     loop {
-        let mut line = String::new();
-        match lines.read_line(&mut line) {
-            Ok(0) | Err(_) => return,
-            Ok(_) => {}
-        }
-        let answer = match serde_json::from_str::<Envelope>(&line) {
-            Ok(e) if e.key != key => Answer::Refused(tr("The request does not carry the key of the session file").to_string()),
+        let line = match wire.receive() {
+            Ok(Some(line)) => line,
+            Ok(None) | Err(_) => return,
+        };
+        let answer = match serde_json::from_slice::<Envelope>(&line) {
+            Ok(e) if key.is_some_and(|key| e.key != key) => Answer::Refused(tr("The request does not carry the key of the session file").to_string()),
             Ok(e) if e.v > VERSION => Answer::Refused(tr_fmt!("The request is of version {}, newer than this program reads ({})", e.v, VERSION)),
             Ok(Envelope { request: Request::Since { after, epoch }, .. }) => since(published, after, epoch, SINCE_WAIT),
             Ok(e) => {
@@ -393,9 +530,8 @@ fn serve(stream: TcpStream, key: &str, tx: &Sender<Incoming>, wake: &Wake, publi
             }
             Err(e) => Answer::Refused(e.to_string()),
         };
-        let Ok(mut bytes) = serde_json::to_vec(&answer) else { return };
-        bytes.push(b'\n');
-        if out.write_all(&bytes).and_then(|()| out.flush()).is_err() {
+        let Ok(bytes) = serde_json::to_vec(&answer) else { return };
+        if wire.send(&bytes).is_err() {
             return;
         }
     }
@@ -418,6 +554,16 @@ pub enum Join {
 #[derive(Clone)]
 pub struct Client {
     pub host: Announcement,
+    via: Via,
+}
+
+/// How a client reaches its host.
+#[derive(Clone, Debug)]
+enum Via {
+    /// On 127.0.0.1, at the port of the session file.
+    Local,
+    /// Over the network at `address` (`host:port`), sealed with the key of the share's session file.
+    Share { address: String, secret: wire::Secret },
 }
 
 impl Client {
@@ -430,7 +576,7 @@ impl Client {
         let file = project_dir.join(SESSION_DIR).join(LOCAL_FILE);
         let host = fs.read(&file).map_err(|e| io_error(&e)).and_then(|bytes| serde_json::from_slice::<Announcement>(&bytes).map_err(|e| e.to_string()));
         match host {
-            Ok(host) => Ok(Join::Joined(Client { host })),
+            Ok(host) => Ok(Join::Joined(Client { host, via: Via::Local })),
             Err(e) => Err(tr_fmt!("Another program has the project open, but its session file cannot be read: {}", e)),
         }
     }
@@ -460,20 +606,60 @@ impl Client {
         }
     }
 
+    /// The host of the session file `file` of a share, reached at its address over the
+    /// network with its key; none when the file names no address or key (not written yet).
+    pub(crate) fn on_share(file: &SessionFile) -> Option<Client> {
+        let secret = wire::Secret::from_hex(&file.key)?;
+        let port = file.address.rsplit_once(':').and_then(|(_, port)| port.parse().ok())?;
+        // Of this program only on this computer (two windows): the host answers on its thread then.
+        let pid = if file.computer == share::computer() { file.pid } else { 0 };
+        let host = Announcement { v: VERSION, port, key: secret.to_hex(), client: file.client, session: file.session.clone(), app: file.app.clone(), pid };
+        Some(Client { host, via: Via::Share { address: file.address.clone(), secret } })
+    }
+
+    /// Whether the host is reached over the network ([`Client::on_share`]).
+    pub fn is_on_share(&self) -> bool {
+        matches!(self.via, Via::Share { .. })
+    }
+
     fn ask(&self, request: Request) -> Result<Answer, Failed> {
         let no_answer = |e: io::Error| Failed::Unanswered(tr_fmt!("The program that has the project open does not answer ({}): {}", self.host.app, io_error(&e)));
-        let mut stream = TcpStream::connect_timeout(&SocketAddr::from((Ipv4Addr::LOCALHOST, self.host.port)), CONNECT_TIMEOUT).map_err(no_answer)?;
-        stream.set_read_timeout(Some(CLIENT_TIMEOUT)).map_err(no_answer)?;
-        let mut bytes = serde_json::to_vec(&Envelope { v: VERSION, key: self.host.key.clone(), request }).map_err(|e| Failed::Refused(e.to_string()))?;
-        bytes.push(b'\n');
-        stream.write_all(&bytes).and_then(|()| stream.flush()).map_err(no_answer)?;
-        let mut line = String::new();
-        BufReader::new(stream).read_line(&mut line).map_err(no_answer)?;
-        if line.is_empty() {
+        let (mut wire, key): (Box<dyn Wire>, String) = match &self.via {
+            Via::Local => {
+                let stream = TcpStream::connect_timeout(&SocketAddr::from((Ipv4Addr::LOCALHOST, self.host.port)), CONNECT_TIMEOUT).map_err(no_answer)?;
+                stream.set_read_timeout(Some(CLIENT_TIMEOUT)).map_err(no_answer)?;
+                (Box::new(Lines::new(stream).map_err(no_answer)?), self.host.key.clone())
+            }
+            Via::Share { address, secret } => {
+                let stream = connect_any(address).map_err(no_answer)?;
+                stream.set_read_timeout(Some(CLIENT_TIMEOUT)).map_err(no_answer)?;
+                let sealed = wire::connect(stream, secret).map_err(|e| match e.kind() {
+                    io::ErrorKind::PermissionDenied => Failed::Refused(tr("The program that has the project open on the share does not hold the key of its session file that this one read: the connection is refused").to_string()),
+                    _ => no_answer(e),
+                })?;
+                // The connection proved the key: it is not sent.
+                (Box::new(sealed), String::new())
+            }
+        };
+        let bytes = serde_json::to_vec(&Envelope { v: VERSION, key, request }).map_err(|e| Failed::Refused(e.to_string()))?;
+        wire.send(&bytes).map_err(no_answer)?;
+        let Some(line) = wire.receive().map_err(no_answer)? else {
             return Err(no_answer(io::Error::from(io::ErrorKind::UnexpectedEof)));
-        }
-        serde_json::from_str(&line).map_err(|e| no_answer(io::Error::new(io::ErrorKind::InvalidData, e)))
+        };
+        serde_json::from_slice(&line).map_err(|e| no_answer(io::Error::new(io::ErrorKind::InvalidData, e)))
     }
+}
+
+/// A connection to `address` (`host:port`), trying each of its addresses.
+fn connect_any(address: &str) -> io::Result<TcpStream> {
+    let mut last = io::Error::new(io::ErrorKind::NotFound, address.to_string());
+    for at in address.to_socket_addrs()? {
+        match TcpStream::connect_timeout(&at, CONNECT_TIMEOUT) {
+            Ok(stream) => return Ok(stream),
+            Err(e) => last = e,
+        }
+    }
+    Err(last)
 }
 
 /// Why a request of a [`Client`] failed, in the language of the moment.

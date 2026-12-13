@@ -713,11 +713,27 @@ done before it is, a bad text merge, or a project copied while it is open. Again
   file open in (Windows, SMB) again after a growing wait (`fold::Retry`). On a local disk, under the lock of the
   operating system, the steps stay beside their places: staging needs the session number of a lease and adds a
   rename per removed file.
-  Limits: nothing claims a lease yet (that comes with the guests on a share, 5.11), the heartbeat runs only with
-  the folds, a whole save (`ProjectFolder::save`) checks the lease but is not staged, and a folder a staged step
+  Limits: a whole save (`ProjectFolder::save`) checks the lease but is not staged, and a folder a staged step
   needs is made before the step (a host that lost the lease meanwhile may leave an empty folder behind).
-  Limits: only the editor hosts (a long-lived MCP server or command line run joins, never hosts); the guests on
-  a network share, the hook installed for the user (3.29) and the browser's tabs come later.
+  Built (3.26 PR 5d, guests on a share): an editor that opens a folder on a network share (`share::on_share`: a
+  `\\server\share` path, which the canonical path of a mapped drive is too, or a network mount of
+  `/proc/self/mounts`; `Session::set_share` says so for any folder) claims the lease instead of `.lock`
+  (`share::open`). The first hosts: it listens on every address of its computer and writes the one guests reach
+  it at, a new key of 32 bytes, its program and process into `.session/<n>.json` (`SessionFile::address`, `key`,
+  `app`, `pid`), and a thread renews the heartbeat while it runs (`share::Hosting`), also when nobody edits. The
+  next finds the address there and joins it with the requests of one computer (`Request`, `Answer`), sealed
+  (`share::wire`: both sides prove the key with a keyed BLAKE3 hash of two random numbers, then every message is
+  encrypted with a key stream of BLAKE3 and carries a keyed hash; the key never crosses the network). The host
+  flushes every transaction to the share before it publishes it to a guest or confirms it, and checks the lease
+  before it applies a guest's transaction and after the flush (`Host::confirm`, `share::record`). A guest whose
+  host closed takes over at once (the lease is handed over); one whose host stopped answering takes over once the
+  heartbeat is older than the lease, replaying the old host's lines though its program may still hold them as live
+  (`replay::pending_taken_over`). Limits: a key in the session file instead of the certificate of ADR 0008 (no
+  crate of the workspace makes one; the connection has no forward secrecy); a host that lost the lease refuses its
+  guests and stops writing but does not yet rejoin the new host by itself; the fold of a new host still stops
+  below the lines of an old host whose program holds them as live (`journal::live_floor`).
+  Limits: only the editor hosts a share (a long-lived MCP server hosts on a local disk only); the hook installed for
+  the user (3.29) and the browser's tabs come later.
 
 ## Speed of the storage layer
 

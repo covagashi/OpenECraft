@@ -16,7 +16,7 @@ use openecraft_core::engine::journal::Line;
 use openecraft_core::engine::{self, log, replay as engine_replay, Txn};
 use openecraft_core::model::Project;
 use openecraft_core::store::local::guest::{Event, Guest};
-use openecraft_core::store::{journal, layout, local, replay, ProjectFolderStore, ProjectStore};
+use openecraft_core::store::{journal, layout, local, replay, share, ProjectFolderStore, ProjectStore};
 use openecraft_i18n::{tr, tr_fmt};
 use std::collections::{BTreeMap, VecDeque};
 use std::path::Path;
@@ -112,6 +112,10 @@ impl Session {
     pub(super) fn host_or_join(&mut self, manifest: &Path, resend: Vec<(u64, Txn)>) -> Option<Joined> {
         self.leave_host();
         let dir = manifest.parent()?;
+        let options = self.share.clone().or_else(|| share::on_share(&openecraft_core::fsys::Native, dir).then(share::Options::default));
+        if let Some(options) = options {
+            return self.host_or_join_share(manifest, dir, resend, &options);
+        }
         for _ in 0..ANNOUNCE_TRIES {
             let journal = self.journal.as_ref()?;
             match local::Host::start(openecraft_core::fsys::native(), dir, journal.client(), journal.session(), journal.seq(), "editor", self.wake_fn()) {
@@ -130,6 +134,32 @@ impl Session {
                 // The host closed meanwhile: this session may host now.
                 Ok(local::Join::Alone) => {}
                 // Its session file is not written yet.
+                Err(_) => std::thread::sleep(ANNOUNCE_WAIT),
+            }
+        }
+        None
+    }
+
+    /// [`Session::host_or_join`] of a folder on a network share: hosts it under the lease, whose
+    /// folds are staged in its fence ([`Session::host_under_lease`]), or follows its host over the network.
+    /// shortcut: a guest whose host went without handing over asks again at every frame until
+    /// the lease runs out (2 minutes), then takes over
+    fn host_or_join_share(&mut self, manifest: &Path, dir: &Path, resend: Vec<(u64, Txn)>, options: &share::Options) -> Option<Joined> {
+        for _ in 0..ANNOUNCE_TRIES {
+            let journal = self.journal.as_ref()?;
+            let me = share::Me { client: journal.client(), session: journal.session(), seq: journal.seq(), app: "editor" };
+            let clock = Arc::clone(&self.clock);
+            match share::open(openecraft_core::fsys::native(), dir, &me, options, Arc::new(move || clock()), self.wake_fn()) {
+                Ok(share::Opened::Host(host)) => {
+                    self.lease = host.lease().cloned();
+                    self.host = Some(*host);
+                    return None;
+                }
+                Ok(share::Opened::Guest(client)) => {
+                    let guest = Guest::start(client, manifest, resend.clone(), self.wake_fn()).ok()?;
+                    return Some(Joined { guest, unconfirmed: resend, received: 0, seen: 0, own: 0, mine: BTreeMap::new(), held: VecDeque::new(), recent: VecDeque::new(), waiting: Vec::new() });
+                }
+                // The host has not written where it is reached yet.
                 Err(_) => std::thread::sleep(ANNOUNCE_WAIT),
             }
         }
@@ -170,11 +200,16 @@ impl Session {
 
     /// Hands the lines the journal took to the guests of this host, on the disk first when
     /// a guest follows; a line the journal refused, or a flush that failed, makes the guests
-    /// read the files again.
+    /// read the files again. On a share the host also checks its lease after the flush: one
+    /// that lost it publishes nothing (the new host does not replay what it wrote then).
     pub(super) fn publish(&mut self, recorded: Vec<(u64, Txn)>, refused: bool) {
         let (Some(host), Some(journal)) = (&self.host, &mut self.journal) else { return };
-        if refused || (host.has_guests() && journal.flush().is_err()) {
+        let guests = host.has_guests();
+        if refused || (guests && journal.flush().is_err()) {
             return host.reset(journal.seq());
+        }
+        if guests && host.confirm().is_err() {
+            return;
         }
         for (seq, txn) in &recorded {
             host.publish(*seq, txn);
@@ -330,8 +365,12 @@ impl Session {
             self.guest = Some(joined);
             return;
         }
-        // The lines the old host left (a crash), and what it never confirmed.
-        let pending = replay::pending(&fs, &dir).ok();
+        // The lines the old host left (a crash; on a share also a host asleep that still holds
+        // them), and what it never confirmed.
+        let pending = match &self.host {
+            Some(host) if host.on_share() => share::taken_over_lines(&fs, &dir, host).ok(),
+            _ => replay::pending(&fs, &dir).ok(),
+        };
         let own: Vec<Line> = unconfirmed.iter().map(|(_, txn)| Line::at(0, 0, "", txn, txn.time_ms)).collect();
         let mut report = engine_replay::Report::default();
         if let Some(pending) = &pending {
@@ -453,7 +492,10 @@ impl Session {
             self.fold_now();
         }
         self.requests.clear();
-        self.host = None;
+        // The lease of a share went with the host (handed over, unless lost).
+        if self.host.take().is_some_and(|host| host.on_share()) {
+            self.lease = None;
+        }
     }
 
     /// Before a host closes: answers what guests of this program sent it that it has not
@@ -486,6 +528,11 @@ impl Session {
     /// Applies a transaction of another program as one step, journaled and flushed before
     /// it is confirmed (others act on it). An op whose value changed here meanwhile refuses it whole.
     fn apply_for_client(&mut self, txn: openecraft_core::engine::Txn) -> local::Answer {
+        // On a share: only while this session holds the lease, before and after the line is written.
+        let lease = |s: &Self| s.host.as_ref().map_or(Ok(()), local::Host::confirm);
+        if let Err(e) = lease(self) {
+            return local::Answer::Refused(e.to_string());
+        }
         let command = if txn.command.is_empty() { "client" } else { txn.command.as_str() };
         if let Err(e) = self.edit_ops(txn.origin, command, txn.ops) {
             return local::Answer::Refused(e.to_string());
@@ -495,6 +542,9 @@ impl Session {
             _ = j.flush();
             j.seq()
         });
+        if let Err(e) = lease(self) {
+            return local::Answer::Refused(e.to_string());
+        }
         local::Answer::Applied { seq }
     }
 
