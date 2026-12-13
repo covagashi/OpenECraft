@@ -11,6 +11,9 @@ use crate::store::{is_split_index, FolderStore, Loaded, ProjectFolderStore, Proj
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
+
+/// How a batch draws the PDF of an archive it writes: the writer and the reports of the project.
+pub type PdfWith<'a> = (archive::PdfWriter, &'a dyn Fn(&Project) -> archive::Reports);
 /// File extensions of project files, archives and the index files of split projects.
 pub const EXTENSIONS: [&str; 4] = ["oec", archive::ARCHIVE_EXT, crate::storage::INDEX_EXT, crate::store::layout::EXT];
 
@@ -444,7 +447,7 @@ impl Batch {
     /// Applies the batch to a file on disk (a project file, an archive or the index
     /// of a split project) and writes it back if something changed (`write`).
     /// Returns the changes and the new index entry of a file that was written.
-    pub fn apply_on_disk(&self, path: &str, date: &str, write: bool, pdf: Option<(archive::PdfWriter, &dyn Fn(&Project) -> archive::Reports)>) -> Result<(Vec<Change>, Option<Entry>), String> {
+    pub fn apply_on_disk(&self, path: &str, date: &str, write: bool, pdf: Option<PdfWith>) -> Result<(Vec<Change>, Option<Entry>), String> {
         let file = std::path::Path::new(path);
         if is_split_index(file) {
             let Loaded { project: mut prj, conversion, .. } = FolderStore::open(file)?.load()?;
@@ -474,7 +477,7 @@ impl Batch {
     /// Applies the changes to a project file. Returns the changes and the new file
     /// content (none if nothing changed). Archives are written as archives again, with the PDF
     /// `pdf` writes if they had one.
-    pub fn apply_to_file(&self, bytes: &[u8], date: &str, pdf: Option<(archive::PdfWriter, &dyn Fn(&Project) -> archive::Reports)>) -> Result<(Vec<Change>, Option<Vec<u8>>), String> {
+    pub fn apply_to_file(&self, bytes: &[u8], date: &str, pdf: Option<PdfWith>) -> Result<(Vec<Change>, Option<Vec<u8>>), String> {
         let (mut prj, conversion) = archive::read_project(bytes)?;
         let changes = self.apply(&mut prj)?;
         if changes.is_empty() {

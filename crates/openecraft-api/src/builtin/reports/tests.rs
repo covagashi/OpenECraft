@@ -256,10 +256,10 @@ fn parts_by_number() -> Value {
         "name": "parts_by_number",
         "title": "Parts by number",
         "root": "device",
-        "filter": "device.part != \"\"",
-        "groups": ["device.part"],
-        "sorts": [{ "format": "device.part" }],
-        "columns": [{ "header": "Part", "format": "device.part" }, { "header": "Qty", "format": "device.part", "aggregate": "count" }],
+        "filter": "device.parts != \"\"",
+        "groups": ["device.parts"],
+        "sorts": [{ "format": "device.parts" }],
+        "columns": [{ "header": "Part", "format": "device.parts" }, { "header": "Qty", "format": "device.parts", "aggregate": "count" }],
         "total": true,
     })
 }
@@ -305,7 +305,7 @@ fn a_definition_is_replaced_by_its_name_deleted_and_refused_when_it_cannot_run()
     assert_eq!(twice.forms.report_defs[0].title, "Parts");
     let refused = |d: Value| crate::builtin::step_testing::attempt(&p, &once, "define_report", json!({ "definition": d.to_string() })).0.unwrap_err();
     let mut bad = def.clone();
-    bad["filter"] = json!("device.part &");
+    bad["filter"] = json!("device.parts &");
     refused(bad);
     let mut builtin = def.clone();
     builtin["name"] = json!("device_list");
