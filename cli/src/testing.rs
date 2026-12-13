@@ -50,7 +50,7 @@ fn json(value: &impl serde::Serialize) -> ehttp::Response {
 }
 
 fn error(status: u16, text: &str) -> ehttp::Response {
-    response(status, serde_json::to_vec(&ApiError { error: text.into() }).unwrap())
+    response(status, serde_json::to_vec(&ApiError { error: text.into(), ..Default::default() }).unwrap())
 }
 
 fn decode(s: &str) -> String {

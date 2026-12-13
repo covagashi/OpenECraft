@@ -225,10 +225,23 @@ pub struct ImportResult {
     pub revision: u64,
 }
 
+/// The answer of a failed request: the message, and the kind of the error where the server names it (one of
+/// [`error_codes`], the codes of `openecraft_core::error_kind`).
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct ApiError {
     pub error: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub code: Option<String>,
+}
+
+/// The kinds of errors the servers name in [`ApiError::code`]; without one the client takes the kind from the status.
+pub mod error_codes {
+    pub const LOCKED: &str = "locked";
+    pub const NAME_CONFLICT: &str = "name_conflict";
+    pub const NOT_FOUND: &str = "not_found";
+    pub const REFUSED: &str = "refused";
+    pub const ALL: [&str; 4] = [LOCKED, NAME_CONFLICT, NOT_FOUND, REFUSED];
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]

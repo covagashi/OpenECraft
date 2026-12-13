@@ -151,12 +151,29 @@ impl Engine {
     }
 
     /// Joins the newest undo step of `client` into the one before it, so that undo takes
-    /// both back at once (a change that follows from the last one, `History::amend`).
+    /// both back at once (a change that follows from the last one, `History::join_last`).
     pub fn join_last(&mut self, client: ClientId) {
         if let Some(stack) = self.undo.get_mut(&client).filter(|s| s.len() > 1) {
             let last = stack.pop().expect("two steps");
             stack.last_mut().expect("one step").ops.extend(last.ops);
         }
+    }
+
+    /// Names the newest undo step of `client` `command` (a batch of steps joined into one).
+    pub fn name_last(&mut self, client: ClientId, command: &str) {
+        if let Some(t) = self.undo.get_mut(&client).and_then(|s| s.last_mut()) {
+            t.command = command.into();
+        }
+    }
+
+    /// The redo steps of `client`, oldest first.
+    pub fn redo_stack(&self, client: ClientId) -> &[Txn] {
+        self.redo.get(&client).map_or(&[], Vec::as_slice)
+    }
+
+    /// Sets the redo steps of `client` (those [`Engine::redo_stack`] gave before a change that was taken back).
+    pub fn set_redo(&mut self, client: ClientId, steps: Vec<Txn>) {
+        self.redo.insert(client, steps);
     }
 
     pub fn undo_steps(&self, client: ClientId) -> usize {
@@ -173,6 +190,16 @@ impl Engine {
 
     pub fn can_redo(&self, client: ClientId) -> bool {
         self.redo.get(&client).is_some_and(|s| !s.is_empty())
+    }
+
+    /// The step [`Engine::undo`] of `client` takes back next.
+    pub fn next_undo(&self, client: ClientId) -> Option<&Txn> {
+        self.undo.get(&client).and_then(|s| s.last())
+    }
+
+    /// The step [`Engine::redo`] of `client` applies next.
+    pub fn next_redo(&self, client: ClientId) -> Option<&Txn> {
+        self.redo.get(&client).and_then(|s| s.last())
     }
 
     /// Takes back the last transaction of `client`; `Ok(None)` when there is none.

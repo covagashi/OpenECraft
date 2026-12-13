@@ -29,7 +29,9 @@ and a metainfo date that differs from the changelog's. A tag with a suffix
 (`v0.2.0-rc.1`) becomes a pre-release, and its Docker images do not get the tag
 `latest`.
 
-The notes of the release are the changelog section, followed by how to check the
+The notes of the release are the changelog section (one longer than GitHub's 125,000
+characters is listed by the titles of its entries, with a link to the section in
+`CHANGELOG.md`), followed by how to check the
 downloads, the Docker images of the servers and, without the signing secrets (see
 below), that the Windows setup is not signed and the macOS apps are not notarized.
 For a public repository the workflow also

@@ -149,6 +149,9 @@ impl ChangeSet {
             TypedOp::ForeignKey { .. } => {
                 self.0.insert(Input::Area("foreign_keys"));
             }
+            TypedOp::Allocate { .. } => {
+                self.0.insert(Input::Area("numbering"));
+            }
             TypedOp::Reorder { object, parent, .. } => match parent {
                 &PROJECT => self.0.extend([Input::Pages, Input::Page(*object)]),
                 parent => page(self, *parent),

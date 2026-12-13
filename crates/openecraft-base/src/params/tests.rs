@@ -30,6 +30,8 @@ fn values_are_parsed_by_kind() {
     assert_eq!(Kind::Bool.parse("yes"), Some(json!(true)));
     assert_eq!(Kind::Int.parse("1.5"), None);
     assert_eq!(Kind::Object.parse("[1]"), None);
+    assert_eq!(Kind::List.parse(r#"[{"a": 1}, 2]"#), Some(json!([{ "a": 1 }, 2])));
+    assert_eq!(Kind::List.parse("{}"), None);
     let pair = |n: &str, v: Option<&str>| (n.to_string(), v.map(String::from));
     let m = from_cli(PARAMS, Some(r#"{"page": "1"}"#), &[pair("page", Some("2")), pair("mirror", None)]).unwrap();
     assert_eq!(Value::Object(m), json!({ "page": "2", "mirror": true }));

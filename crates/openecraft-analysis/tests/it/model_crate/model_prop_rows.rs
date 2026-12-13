@@ -163,9 +163,9 @@ fn undo_and_redo_restore_rows() {
     let mut history = History::new(&prj);
     let device = Object::Device("-M1".into());
     properties::set(&mut prj, &device, "user.note", "one").unwrap();
-    history.track(&prj, true);
+    super::commit(&mut history, &prj);
     properties::set(&mut prj, &device, "user.note", "two").unwrap();
-    history.track(&prj, true);
+    super::commit(&mut history, &prj);
     assert_eq!(history.undo_steps(), 2);
     history.undo(&mut prj);
     assert_eq!(properties::get(&prj, &device, "user.note"), "one");

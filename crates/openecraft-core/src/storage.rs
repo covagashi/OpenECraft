@@ -908,7 +908,7 @@ pub fn join(files: &Files) -> Result<(Project, Conversion), String> {
 fn check_layout(layout: u32) -> Result<(), String> {
     match layout {
         0 => Err(tr_fmt!("The index of the project names no file layout: it was not written by OpenECraft")),
-        layout if layout > LAYOUT => Err(tr_fmt!("The project was written by a newer version (file layout {})", layout)),
+        layout if layout > LAYOUT => Err(crate::error_kind::coded(crate::error_kind::ErrorKind::NeedsUpgrade, tr_fmt!("The project was written by a newer version (file layout {})", layout))),
         _ => Ok(()),
     }
 }

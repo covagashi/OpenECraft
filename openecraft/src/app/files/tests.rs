@@ -262,7 +262,7 @@ fn a_project_file_or_folder_dropped_onto_the_window_opens() {
 
     // With unsaved changes the question comes first.
     let (mut app, ctx) = self::app();
-    app.session.prj.legacy_mut().info.company = "Changed".into();
+    app.session.prj.test_edit().info.company = "Changed".into();
     app.session.commit(true);
     assert!(app.session.dirty());
     app.open_dropped(&ctx, vec![dropped(file.clone())], None);
@@ -348,7 +348,7 @@ fn a_question_about_a_drop_onto_a_window_is_about_the_project_of_that_window() {
     let n = *app.projects.ids().last().unwrap();
     let window = app.shell.windows.of_project(n).unwrap();
     app.bring_to_front(n);
-    app.session.prj.legacy_mut().info.company = "Unsaved".into();
+    app.session.prj.test_edit().info.company = "Unsaved".into();
     app.session.commit(true);
     app.open_dropped(&ctx, vec![dropped(file.clone())], Some(window));
     assert!(matches!(app.discard.pending(), Some(Replace::Dropped(p, ..)) if *p == n));
@@ -375,7 +375,7 @@ fn a_drop_never_replaces_an_action_waiting_for_its_answer() {
     let (mut app, ctx) = app();
     let file = std::env::temp_dir().join(format!("openecraft-drop-close-{}.oec", std::process::id()));
     std::fs::write(&file, Project::new_default().to_json()).unwrap();
-    app.session.prj.legacy_mut().info.company = "Unsaved".into();
+    app.session.prj.test_edit().info.company = "Unsaved".into();
     app.session.commit(true);
     app.request_replace(&ctx, Replace::Close { restart: false });
     let (current, front) = (app.current, app.projects.front);
@@ -485,12 +485,12 @@ fn the_copy_dialog_copies_the_project_it_was_opened_for_and_closes_with_it() {
 fn files_named_after_a_project_with_dots_keep_them() {
     use crate::app::vault_ui::What;
     let (mut app, _) = app();
-    app.session.prj.legacy_mut().info.name = "Plant 1.2".into();
+    app.session.prj.test_edit().info.name = "Plant 1.2".into();
     let erp = openecraft_integration::integration::CONNECTORS.iter().position(|c| c.id == "erp").unwrap();
     assert_eq!(app.vault_name_for(&What::Connector(erp)), "Plant 1.2_erp.csv");
     assert_eq!(app.vault_name_for(&What::Project), "Plant 1.2.oec");
     // An export keeps a name ending in what looks like an extension.
-    app.session.prj.legacy_mut().info.name = "Cabinet.x.x".into();
+    app.session.prj.test_edit().info.name = "Cabinet.x.x".into();
     let e = app.plugins.exporter("dxf").cloned().unwrap();
     let (name, _) = app.export_args(&e, None, Map::new(), false);
     assert_eq!(name, "Cabinet.x.x.dxf");
