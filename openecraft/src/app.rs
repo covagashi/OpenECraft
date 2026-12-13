@@ -541,7 +541,9 @@ impl App {
         openecraft_i18n::init(language.as_deref());
         openecraft_ui::fonts::follow_language(&cc.egui_ctx);
         let parts_db = parts_db.unwrap_or_default();
-        let mut autosave = crate::autosave::Autosave::start(stored::app_store(), &cc.egui_ctx, &parts_db);
+        // In the browser the project goes to a folder on its private file system (none on the desktop).
+        let folder = crate::autosave::folder::Folder::start(&cc.egui_ctx);
+        let mut autosave = crate::autosave::Autosave::start(stored::app_store(), &cc.egui_ctx, &parts_db).with_folder(folder);
         autosave.foreign_copy = foreign_copy;
         autosave.refused = refused.filter(|_| foreign_copy);
         let mut parts_ui = PartsUi::default();
@@ -1793,6 +1795,9 @@ impl eframe::App for App {
         self.poll_update(&ctx);
         self.autosave.poll(&mut self.session, &mut self.parts_db);
         self.tell_refused_copy(&ctx);
+        if self.autosave.take_moved() {
+            self.notify_ok(&ctx, tr("The project of the last session is now kept in the browser's file system."));
+        }
         let actions = self.parts_ui.poll_server(&ctx, &mut self.parts_db);
         self.parts_actions(&ctx, actions);
         self.assistant_frame(&ctx);

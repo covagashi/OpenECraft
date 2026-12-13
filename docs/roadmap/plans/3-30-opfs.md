@@ -187,3 +187,67 @@ Project files: unchanged.
   unchecked in Chromium, Safari and Firefox, and so is the move of a folder (`FileSystemDirectoryHandle.move`, a
   Rename of a directory), which the specification has but not every browser may: a browser that refuses it fails
   the change and the mirror turns read-only. Slice 3 adds the page test before the editor writes projects to OPFS.
+
+## As built (slice 3, first part)
+
+Slice 3 was too large for one pull request. This part makes the store wasm-safe, keeps the web editor's
+autosaved project in a project folder on OPFS and moves the project autosaved in IndexedDB there, and adds
+`Append`; the rest is listed below.
+
+- **The store without the clock of std**: `FileSystem::now` is the time a store dates by (the system's by
+  default; `MirrorFs::with_clock` takes the page's, `Date.now()` through `openecraft_ui::io::unix_millis`).
+  `store::layout` takes the day of the daily backup (`backup_at`, `reorganize`) from it and the ID of a new
+  folder (`new_id`) from its time, `FileSystem::nonce` and a counter of the process instead of
+  `SystemTime::now` and `std::process::id`, both of which panic on `wasm32-unknown-unknown`. The check is a
+  convention test (`store_modules_read_no_clock_or_process_of_std`): the store modules of
+  `STORE_MODULES` name neither `SystemTime::now`, `Instant::now` nor `process::id`; the journal is pinned
+  (its writer thread runs only where there are threads). A compile-time guard was not used: it would need a
+  `cfg(target_arch = "wasm32")` outside `openecraft-ui/src/io.rs` and the `main.rs` files. The ID counter
+  and `uuid::set_source` (installed by `io::install_ids` in the web editor's `main.rs`) give the rest.
+- **`Append`** (tag 7, wire version 2): `MirrorFs::append` logs the bytes added, not the whole file; `apply`
+  appends. A batch with an append is encoded as version 2, one without as version 1, so a worker of slice 2
+  still takes every batch that has none; `Batch::decode` and `opfs.js` read both and refuse an append in a
+  version 1 batch. The worker appends after `getSize()` of the open handle and cuts the file back to that
+  size when the append fails part way (the quota), so a journal segment keeps whole lines. The snapshot of a
+  load stays version 1.
+- **The autosaved project on OPFS** (`openecraft_panes::autosave::folder`): the folder
+  `/openecraft/autosave` with the manifest `autosave.oecproj`, on a `MirrorFs` (nonce and clock of the page)
+  and the worker `OpfsWorker` behind the trait `folder::Worker` (natively tested with a disk in memory,
+  `autosave/folder/disk.rs`). At the start it asks for the Web Lock of the folder, then loads the folder into
+  the mirror; once the lock and the load are answered (or after 15 seconds without an answer, by the page's
+  clock) the folder is open or not. While it is open, `Autosave::save` writes the project into it through
+  `ProjectFolderStore` (`create_in` the first time, then `load_to_save` and `save`: only the files that
+  differ), instead of packing it into IndexedDB; the parts database stays in IndexedDB. A recovery copy
+  (`Autosave::backup`) is claimed once the worker confirmed the changes of the save. Every frame
+  (`Autosave::poll`) hands the changes to the worker and takes its answers.
+- **The migration**: the project read from IndexedDB waits until the folder is decided. A folder that holds
+  a project has the last word; otherwise the project of IndexedDB is restored as before and the next save
+  writes it into the folder. Once the worker confirmed that save, the IndexedDB value is emptied and the
+  editor tells it once ("The project of the last session is now kept in the browser's file system.", in all
+  languages but Chinese, Japanese and Korean, which need the fonts subset again). A folder that cannot be
+  read, a tab without the lock (another tab has the folder) and a folder whose save fails (a browser without
+  `move`, the quota) leave the project to IndexedDB, as before this slice; the value there is only emptied
+  after the folder holds the project.
+- **Tests**: natively, the folder (an empty folder, saves that write what changed and are read back by the
+  next page, another tab, a folder that cannot be read, the wait limit), the autosave with the folder (the
+  move from IndexedDB, saves that go to the folder and not to IndexedDB, a tab without the lock), the daily
+  backup and the IDs on a mirror with the page's clock, `Append` on the mirror and its versions; in Node.js
+  (`opfs-test.js`, Electron of VS Code as Node), appends of the worker (after the file, a missing file, after
+  a write of the batch, cut back on a failure), the versions 1, 2 and 3.
+- **Not run in a browser**: nothing of this slice ran in a browser (none with a driver on the machine it was
+  built on). Unchecked there: that OPFS and `FileSystemHandle.move` exist and replace a file (the
+  **Assumption** above), `getSize` and `write` at an offset of a `FileSystemSyncAccessHandle`, the Web Lock,
+  the start of `opfs.js` from the page, the first save of the folder and the move from IndexedDB, and the
+  message of the move.
+
+### Left for the next part of slice 3
+
+- **Times of the snapshot**: the worker sends `File.lastModified` with each file, a `MemoryFs` method sets
+  it, the mirror reports it (`stat`, `list`), so that the stamps of a folder hold without hashing and the
+  open cache (3.27) is used; `stamps::now` then reads a time again.
+- **The editor's own project folders on OPFS**: a `.oecproj` folder opened, saved per operation and its
+  journal written on the mirror (the session with a file system of its own instead of `fsys::native()`,
+  File › Open of a folder into OPFS), the durability barrier awaited where the journal needs it.
+- **A second tab opens the folder read-only** instead of keeping its project in IndexedDB.
+- **A page test in a browser** (`wasm-bindgen-test` or a test page run by hand) of `move` over a file, of a
+  folder's move, of appends at an offset and of the Web Lock, before the editor's own folders go to OPFS.

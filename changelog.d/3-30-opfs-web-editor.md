@@ -1,0 +1,6 @@
+- **The web editor saves to the browser's file system:** the project of the session is
+  kept as a project folder in the browser's private file system (OPFS) instead of one
+  packed copy in IndexedDB, so a save writes only the files that changed. A project an
+  earlier version kept in IndexedDB moves there once, which the editor tells. A second
+  tab of the editor, and a browser without that file system, keep the project in
+  IndexedDB as before.

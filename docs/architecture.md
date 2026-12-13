@@ -339,7 +339,10 @@ refer to each other (the registry kinds take an `&Analysis`).
 - `crates/openecraft-panes/src/autosave.rs` keeps the autosaved project and parts database in the
   app's `openecraft_ui::io::Store` (a file per key on the desktop, IndexedDB in the
   browser) and decides when a value read back at start-up may replace the start-up
-  one; once the store works, it packs and writes on another thread.
+  one; once the store works, it packs and writes on another thread. In the browser the
+  project goes to a project folder on the private file system instead
+  (`autosave::folder`: a `MirrorFs` the worker `opfs.js` writes, read in under the Web
+  Lock of the folder before the store opens it; a project of IndexedDB moves there).
 - `crates/openecraft-canvas/src/simulation.rs` is what the page editor shows of a running
   simulation (the live page, the reading under the pointer); the simulation itself is
   `openecraft_session::simulator`, so the editor and the website run the same one.

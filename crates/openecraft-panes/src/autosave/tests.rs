@@ -295,3 +295,85 @@ fn a_cable_length_that_is_not_a_number_does_not_count_as_a_change_of_the_link() 
     assert!(session.has_open_ops(), "the typing is not cut into two steps");
     assert_eq!(session.history.rev, rev);
 }
+
+/// The autosave of `store` with the folder of the private file system on `disk`.
+fn with_folder(store: &Store, disk: &std::sync::Arc<openecraft_core::fsys::MemoryFs>, held: bool) -> Autosave {
+    let worker = folder::disk::Disk { held, ..folder::disk::Disk::new(disk) };
+    let folder = folder::Folder::with_worker(std::sync::Arc::new(openecraft_core::fsys::mirror::MirrorFs::new(3)), Box::new(worker));
+    Autosave::start(store.clone(), &egui::Context::default(), &PartsDb::default()).with_folder(Some(folder))
+}
+
+/// Polls until the stored values and the folder arrived.
+fn arrive(autosave: &mut Autosave, session: &mut Session) -> bool {
+    let mut replaced = false;
+    for _ in 0..4 {
+        replaced |= autosave.poll(session, &mut PartsDb::default());
+    }
+    replaced
+}
+
+#[test]
+fn the_project_autosaved_in_the_store_moves_into_the_folder() {
+    let store = store("to-folder");
+    store.store(PROJECT, openecraft_core::archive::pack(&named("stored")).into_bytes());
+    let disk = std::sync::Arc::new(openecraft_core::fsys::MemoryFs::new());
+    let mut autosave = with_folder(&store, &disk, true);
+    let mut session = Session::new(named("start"), None);
+    assert!(arrive(&mut autosave, &mut session));
+    assert_eq!(session.prj.info.name, "stored", "the copy of IndexedDB, the folder holds none yet");
+    assert!(!autosave.take_moved(), "told once it is in the folder");
+    autosave.save(&session, &PartsDb::default());
+    autosave.poll(&mut session, &mut PartsDb::default());
+    assert!(openecraft_core::fsys::FileSystem::is_file(&*disk, std::path::Path::new(folder::MANIFEST)), "{:?}", disk.files());
+    assert!(autosave.take_moved() && !autosave.take_moved(), "told once");
+    // The store lets its copy go once the folder holds the project.
+    autosave.finish();
+    let reread = Autosave::start(store.clone(), &egui::Context::default(), &PartsDb::default());
+    let mut probe = Session::new(named("probe"), None);
+    let mut reread = reread;
+    assert!(!reread.poll(&mut probe, &mut PartsDb::default()), "the store holds no project any more");
+    // The next run reads the folder.
+    let mut next = with_folder(&store, &disk, true);
+    let mut restored = Session::new(named("start"), None);
+    assert!(arrive(&mut next, &mut restored));
+    assert_eq!(restored.prj.info.name, "stored");
+    assert!(!next.take_moved(), "nothing moved this time");
+}
+
+#[test]
+fn later_saves_go_to_the_folder_and_not_to_the_store() {
+    let store = store("folder-saves");
+    let disk = std::sync::Arc::new(openecraft_core::fsys::MemoryFs::new());
+    let mut autosave = with_folder(&store, &disk, true);
+    let mut session = Session::new(named("first"), None);
+    arrive(&mut autosave, &mut session);
+    autosave.save(&session, &PartsDb::default());
+    session.prj.test_edit().info.name = "second".into();
+    session.commit(true);
+    autosave.save(&session, &PartsDb::default());
+    autosave.poll(&mut session, &mut PartsDb::default());
+    assert_eq!(autosave.backup().map(|(s, _)| *s), Some(session.history.state()), "claimed once the worker made it");
+    autosave.finish();
+    assert!(!store.stored(PROJECT), "no project written to IndexedDB");
+    let mut next = with_folder(&store, &disk, true);
+    let mut restored = Session::new(named("start"), None);
+    assert!(arrive(&mut next, &mut restored));
+    assert_eq!(restored.prj.info.name, "second");
+}
+
+#[test]
+fn a_tab_without_the_lock_of_the_folder_keeps_the_store() {
+    let store = store("other-tab");
+    store.store(PROJECT, openecraft_core::archive::pack(&named("stored")).into_bytes());
+    let disk = std::sync::Arc::new(openecraft_core::fsys::MemoryFs::new());
+    let mut autosave = with_folder(&store, &disk, false);
+    let mut session = Session::new(named("start"), None);
+    assert!(arrive(&mut autosave, &mut session));
+    assert_eq!(session.prj.info.name, "stored");
+    session.prj.test_edit().info.name = "edited".into();
+    session.commit(true);
+    autosave.save(&session, &PartsDb::default());
+    autosave.finish();
+    assert!(disk.files().is_empty(), "the folder of the other tab is left alone");
+    assert!(store.stored(PROJECT), "the project goes to IndexedDB as before");
+}

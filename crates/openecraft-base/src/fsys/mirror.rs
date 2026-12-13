@@ -17,7 +17,8 @@
 //!
 //! The change times of the mirror count from its load and would repeat on the next load
 //! of the page, so [`MirrorFs`] reports none (every stamp of a file is checked by its
-//! hash) until the snapshot carries the times of the files (slice 3).
+//! hash) until the snapshot carries the times of the files (a later slice). An append goes to
+//! the worker as the bytes it adds ([`Change::Append`], wire version 2).
 
 use super::{Entry, FileSystem, MemoryFs, Stat};
 use std::io::{self, ErrorKind};

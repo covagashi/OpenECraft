@@ -25,7 +25,9 @@ panel layout. Most steps below can be tried on it.
 - *Project data › Project properties…* holds the project data shown in the title
   blocks (name, customer, creator) and the default plot frame and title block.
 - The project is saved as one `.oec` file (*File › Save*, Ctrl+S). In the browser the
-  project is kept in the browser storage and downloaded with *File › Download project*.
+  project is kept as a project folder in the browser's private file system, written file by
+  file (a project an earlier version kept in the browser storage moves there), and
+  downloaded with *File › Download project*.
   For version control (git) the desktop version also saves it as a split project
   (*File › Save as split project…*): a folder with the index `<name>.oecp` and one
   small file per page, device and part, so a change touches only the files it concerns.

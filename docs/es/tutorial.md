@@ -29,7 +29,9 @@ pasos siguientes se pueden probar en él.
   muestran en los cajetines (nombre, cliente, autor) y el marco y el cajetín
   predeterminados.
 - El proyecto se guarda como un único archivo `.oec` (*Archivo › Guardar*, Ctrl+S). En el
-  navegador, el proyecto se conserva en el almacenamiento del navegador y se descarga con
+  navegador, el proyecto se conserva como carpeta de proyecto en el sistema de archivos
+  privado del navegador, escrita archivo por archivo (un proyecto que una versión anterior
+  guardaba en el almacenamiento del navegador se traslada allí), y se descarga con
   *Archivo › Descargar proyecto*. Para el control de versiones (git), la versión de
   escritorio lo guarda también como proyecto dividido (*Archivo › Guardar como proyecto
   dividido…*): una carpeta con el índice `<name>.oecp` y un archivo pequeño por página,
