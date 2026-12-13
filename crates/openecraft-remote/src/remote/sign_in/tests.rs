@@ -486,7 +486,7 @@ fn live_auth_http_remembered_project_sign_in_is_isolated_revocable_and_safe_duri
     reauth.create(&name, &project);
     wait_shared(&mut reauth, &mut session, &ctx, |remote| remote.shared.is_some());
     let old_session = reauth.shared.as_ref().unwrap().session.session.clone();
-    session.prj.legacy_mut().pages[0].description = "Synthetic unsaved reauthentication draft".into();
+    session.prj.test_edit().pages[0].description = "Synthetic unsaved reauthentication draft".into();
     assert!(session.commit(true));
     let before = session.prj.clone();
     let history = (session.history.state(), session.history.rev);

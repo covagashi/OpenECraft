@@ -2,6 +2,7 @@
 //! them, the cabinets and the parts standing in the room dragged to their places, the
 //! pipe runs seen from above.
 
+use openecraft_core::engine::CopyOnWrite;
 use openecraft_core::panel::EnclosureExt;
 use openecraft_core::panel::OpeningExt;
 use super::routing_ui::PIPE_COLOR;
@@ -237,7 +238,7 @@ impl PanelUi {
     }
 
     #[allow(clippy::too_many_lines)]
-    pub(super) fn plan_view(&mut self, ui: &mut egui::Ui, prj: &mut Project, ei: usize) {
+    pub(super) fn plan_view(&mut self, ui: &mut egui::Ui, prj: &mut CopyOnWrite<'_>, ei: usize) {
         let pal = Palette::new(ui.visuals().dark_mode);
         let (resp, painter) = ui.allocate_painter(ui.available_size(), Sense::click_and_drag());
         crate::editor::take_keys(ui, &resp);
@@ -292,10 +293,10 @@ impl PanelUi {
             let del = delete && !back;
             if del && self.plan_inner.is_none() {
                 let selected = std::mem::take(&mut self.selection);
-                prj.layout.enclosures[ei].items.retain(|i| !(on_floor(i) && selected.contains(&i.id)));
+                prj.write().layout.enclosures[ei].items.retain(|i| !(on_floor(i) && selected.contains(&i.id)));
             }
             if let (true, Some(id)) = (del, self.plan_inner.take()) {
-                panel::remove_inner_wall(&mut prj.layout.enclosures[ei], id);
+                panel::remove_inner_wall(&mut prj.write().layout.enclosures[ei], id);
                 if matches!(self.face, Face::Inner(w, _) if w == id) {
                     self.face = Face::Wall(0);
                 }
@@ -304,7 +305,7 @@ impl PanelUi {
                 self.wall_points.pop();
             }
             if enter && self.wall_points.len() >= 3 && self.tool == Tool::Walls {
-                self.finish_walls(prj, ei);
+                self.finish_walls(prj.write(), ei);
             }
             if enter && self.tool == Tool::InnerWalls {
                 self.wall_points.clear();
@@ -312,7 +313,7 @@ impl PanelUi {
             if let (true, Some(first)) = (r, self.plan_cabinet) {
                 // About the centre of its footprint: it stays where it stood.
                 if let Some(place) = panel::turned_place(prj, first, 90.0) {
-                    prj.layout.enclosures[first].site = Some(place);
+                    prj.write().layout.enclosures[first].site = Some(place);
                 }
             }
         }
@@ -362,7 +363,8 @@ impl PanelUi {
         let hit_room = plan.filter(|q| hit_wall.is_none() && !panel::inside_outline(&outline, [q.x, q.y])).and_then(|q| others.iter().find(|n| panel::inside_outline(&n.outline, [q.x, q.y]))).map(|n| n.room);
         // A drag starts where the button went down and follows the pointer outside the view too.
         let pressed = ui.input(|i| i.pointer.press_origin()).map(|s| self.s2w(rect, s));
-        let dragged_to = ui.input(|i| i.pointer.interact_pos()).map(|s| self.s2w(rect, s));
+        // What is dragged goes where the pointer is: a frame it did not move in writes nothing.
+        let dragged_to = ui.input(|i| i.pointer.interact_pos().filter(|_| i.pointer.delta() != egui::Vec2::ZERO)).map(|s| self.s2w(rect, s));
 
         // Mouse (not while fingers navigate)
         match self.tool.clone() {
@@ -372,7 +374,7 @@ impl PanelUi {
                     let corner = ortho_corner(self.wall_points.last().copied(), q);
                     let closes = self.wall_points.len() >= 3 && self.wall_points.first().is_some_and(|f| (f.x - corner.x).abs() + (f.y - corner.y).abs() <= pick.max(WALL_SNAP));
                     if closes || gestures.double_clicked(MouseAction::FinishByDoubleClick, &resp, mods) {
-                        self.finish_walls(prj, ei);
+                        self.finish_walls(prj.write(), ei);
                     } else if self.wall_points.last().is_none_or(|l| !l.same(corner)) {
                         self.wall_points.push(corner);
                     }
@@ -384,7 +386,7 @@ impl PanelUi {
                     let corner = inner_corner(&walls, self.wall_points.last().copied(), q);
                     match self.wall_points.last().copied() {
                         _ if gestures.double_clicked(MouseAction::FinishByDoubleClick, &resp, mods) => self.wall_points.clear(),
-                        Some(last) if !last.same(corner) => match panel::add_inner_wall(prj, ei, [last.x, last.y], [corner.x, corner.y], panel::INNER_WALL) {
+                        Some(last) if !last.same(corner) => match panel::add_inner_wall(prj.write(), ei, [last.x, last.y], [corner.x, corner.y], panel::INNER_WALL) {
                             Ok(id) => {
                                 // The properties show the wall just drawn.
                                 self.wall_points = vec![corner];
@@ -407,7 +409,7 @@ impl PanelUi {
                             let (s, r) = (w.start(), w.right());
                             let along = (q.x - s[0]) * r[0] + (q.y - s[1]) * r[1];
                             let (width, _) = opening.size();
-                            match panel::add_opening(prj, ei, opening, face, Some(along - width / 2.0), None, None) {
+                            match panel::add_opening(prj.write(), ei, opening, face, Some(along - width / 2.0), None, None) {
                                 Ok(id) => {
                                     self.face = face;
                                     self.select_item(id);
@@ -452,6 +454,7 @@ impl PanelUi {
                     }
                 }
                 if let (Some(drag), Some(q)) = (&self.plan_drag, dragged_to) {
+                    let prj = prj.write();
                     match drag {
                         PlanDrag::Wall { wall, outline, start } => {
                             let w = &panel::walls(&prj.layout.enclosures[ei])[*wall];

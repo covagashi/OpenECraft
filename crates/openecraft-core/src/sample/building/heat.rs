@@ -98,17 +98,18 @@ pub(super) fn pid(prj: &mut Project, section: u64) {
     // Heating circuit: heat pump, buffer tank, circulating pump.
     g.sym("pid_heat_pump", 60.0, 120.0, 0, "-EQ1", "", "Heat pump 12 kW");
     g.sym("pid_instrument", 40.0, 92.0, 0, "-BT4", "TI 5", "");
-    g.sym("pid_buffer", 160.0, 120.0, 0, "-CM1", "", "Buffer tank 500 l");
+    // Tags of the tank and the instrument right of them, of valves above, clear of pipes.
+    g.sym("pid_buffer", 160.0, 120.0, 0, "-CM1", "", "Buffer tank 500 l").tag_at(10.0, -4.0);
     g.w(68.0, 116.0, 152.0, 116.0);
     g.path(&[(152.0, 124.0), (136.0, 124.0), (136.0, 128.0), (120.0, 128.0)]);
     g.sym("pid_pump", 112.0, 128.0, 0, "-GP1", "", "").mirror();
     g.w(104.0, 124.0, 68.0, 124.0);
     let heating = g.prj.pages[page].wires.len();
     g.sym("pid_instrument", 184.0, 100.0, 0, "-BT1", "TIC 1", "");
-    g.sym("pid_instrument", 184.0, 140.0, 0, "-BT2", "TI 2", "");
+    g.sym("pid_instrument", 184.0, 140.0, 0, "-BT2", "TI 2", "").tag_at(6.0, -2.0);
     // Hot water to the house.
     g.path(&[(160.0, 104.0), (160.0, 88.0), (220.0, 88.0)]);
-    g.sym("pid_valve", 228.0, 88.0, 0, "-QM1", "", "");
+    g.sym("pid_valve", 228.0, 88.0, 0, "-QM1", "", "").tag_at(-4.0, -10.0);
     g.w(236.0, 88.0, 268.0, 88.0);
     g.sym("pid_connection", 276.0, 88.0, 0, "-UM1", "", "Hot water to the floors").mirror();
     g.sym("pid_instrument", 252.0, 72.0, 0, "-BT3", "TI 3", "");
@@ -123,7 +124,7 @@ pub(super) fn pid(prj: &mut Project, section: u64) {
     // Circulation return into the cold water inlet of the buffer tank.
     g.sym("pid_connection", 236.0, 184.0, 0, "-UM2", "", "Circulation return").mirror();
     g.sym("pid_pump", 212.0, 184.0, 0, "-GP2", "", "Circulation").mirror();
-    g.sym("pid_check_valve", 188.0, 180.0, 0, "-RM2", "", "");
+    g.sym("pid_check_valve", 188.0, 180.0, 0, "-RM2", "", "").tag_at(-4.0, -10.0);
     g.w(228.0, 184.0, 220.0, 184.0).w(204.0, 180.0, 196.0, 180.0);
     g.path(&[(180.0, 180.0), (140.0, 180.0), (140.0, 160.0)]);
     for (i, w) in g.prj.pages[page].wires.iter_mut().enumerate() {

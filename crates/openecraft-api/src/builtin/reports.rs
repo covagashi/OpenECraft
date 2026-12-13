@@ -6,7 +6,8 @@ use crate::params::{optional, param, Args, Kind};
 use crate::{Ctx, Info, Plugin, Registry};
 use super::{add_ctx_commands, info, CtxSpec};
 use openecraft_core::model::Project;
-use openecraft_core::report_blocks::{self, ReportBlock};
+use openecraft_core::report_blocks::{self, BlockLevel, ReportBlock};
+use openecraft_core::structure::Aspect;
 use openecraft_i18n::{tr_const, tr_fmt};
 use serde_json::{json, Value};
 
@@ -71,6 +72,30 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         run: remove_report_block,
     },
     CtxSpec {
+        name: "list_report_tree",
+        help: tr_const!("Lists the report blocks as a tree by structure level (function, then location) with their pages; fixed pages output from another project are marked frozen"),
+        params: &[LEVEL_FUNCTION, LEVEL_LOCATION],
+        run: |c, a| list_report_tree(c.project(), a),
+    },
+    CtxSpec {
+        name: "update_report_level",
+        help: tr_const!("Generates the pages of the report blocks at and below a structure level again; the other blocks and fixed pages stay as they are"),
+        params: &[LEVEL_FUNCTION, LEVEL_LOCATION],
+        run: |c, a| {
+            let level = block_level(a);
+            c.edit(|prj| update_report_level(prj, &level))
+        },
+    },
+    CtxSpec {
+        name: "delete_report_level",
+        help: tr_const!("Deletes the report blocks at and below a structure level with the pages they generated; fixed pages output from another project stay"),
+        params: &[LEVEL_FUNCTION, LEVEL_LOCATION],
+        run: |c, a| {
+            let level = block_level(a);
+            c.edit(|prj| delete_report_level(prj, &level))
+        },
+    },
+    CtxSpec {
         name: "move_report_column",
         help: tr_const!("Moves a shown column of a report form before another shown column; hidden columns stay hidden"),
         params: &[
@@ -93,6 +118,7 @@ pub fn block_json(prj: &openecraft_core::model::Project, b: &ReportBlock) -> Val
         "groups": b.groups,
         "function": b.function,
         "location": b.location,
+        "section": openecraft_core::sections::get(prj, b.section).map(|s| openecraft_core::sections::full_number(prj, s.id)).unwrap_or_default(),
         "auto": b.auto,
         "pages": pages,
     })
@@ -105,10 +131,61 @@ fn list_report_blocks(prj: &Project, _: &Args) -> Result<Value, String> {
 fn remove_report_block(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         let name = a.req("name");
-        let i = prj.report_blocks.iter().position(|b| b.name == name).ok_or_else(|| tr_fmt!("No report block named {}", name))?;
+        let i = prj.report_blocks.iter().position(|b| b.name == name).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No report block named {}", name)))?;
         prj.report_blocks.remove(i);
         Ok(json!({ "removed": name }))
     })
+}
+
+const LEVEL_FUNCTION: crate::params::Param = optional("function", Kind::Str, tr_const!("Function (=) of the level, e.g. A1; its levels below (A1.P2) belong to it; empty: any"));
+const LEVEL_LOCATION: crate::params::Param = optional("location", Kind::Str, tr_const!("Location (+) of the level, e.g. CAB1; empty: any"));
+
+/// The level the arguments name (an omitted aspect: any).
+fn block_level(a: &Args) -> BlockLevel {
+    BlockLevel::new(a.str("function").unwrap_or_default(), a.str("location").unwrap_or_default())
+}
+
+fn node_json(prj: &Project, node: &report_blocks::BlockNode) -> Value {
+    let l = &node.level;
+    let description = [(Aspect::Location, &l.location), (Aspect::Function, &l.function)].into_iter().find(|(_, id)| !id.is_empty()).and_then(|(a, id)| prj.structures.entry(a, id)).map(|e| e.description.clone()).unwrap_or_default();
+    let page = |i: usize| {
+        let p = &prj.pages[i];
+        json!({ "name": p.name, "frozen": p.report.as_ref().is_some_and(|r| r.frozen.is_some()), "locked": p.locked })
+    };
+    let blocks: Vec<Value> = node
+        .blocks
+        .iter()
+        .map(|&i| {
+            let b = &prj.report_blocks[i];
+            let pages: Vec<Value> = report_blocks::report_pages(prj, Some(&b.name)).into_iter().map(page).collect();
+            json!({ "name": b.name, "kind": b.kind.as_str(), "scheme": b.scheme, "auto": b.auto, "pages": pages })
+        })
+        .collect();
+    json!({
+        "designation": l.designation(),
+        "function": l.function,
+        "location": l.location,
+        "description": description,
+        "blocks": blocks,
+        "frozen_pages": node.fixed.iter().map(|&i| page(i)).collect::<Vec<_>>(),
+        "children": node.children.iter().map(|c| node_json(prj, c)).collect::<Vec<_>>(),
+    })
+}
+
+fn list_report_tree(prj: &Project, a: &Args) -> Result<Value, String> {
+    Ok(node_json(prj, &report_blocks::block_tree(prj, &block_level(a))))
+}
+
+fn update_report_level(prj: &mut Project, level: &BlockLevel) -> Result<Value, String> {
+    let an = openecraft_analysis::builtin_analysis(prj);
+    let done = report_blocks::generate_at(prj, &an, level)?;
+    let blocks: Vec<Value> = done.blocks.iter().map(|(name, pages)| json!({ "name": name, "pages": pages })).collect();
+    Ok(json!({ "level": level.designation(), "blocks": blocks, "skipped": done.skipped }))
+}
+
+fn delete_report_level(prj: &mut Project, level: &BlockLevel) -> Result<Value, String> {
+    let (blocks, pages) = report_blocks::delete_at(prj, level)?;
+    Ok(json!({ "level": level.designation(), "blocks": blocks, "pages": pages }))
 }
 
 fn move_report_column(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
@@ -116,18 +193,18 @@ fn move_report_column(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     use openecraft_core::model::{ReportId, ReportKind};
     let name = a.req("kind").trim().to_ascii_lowercase().replace('-', "_");
     // The headers of a report of a plugin are not known here: built-in reports only.
-    let kind = ReportKind::from_name(&name).ok_or_else(|| tr_fmt!("Unknown report: {}", name))?;
+    let kind = ReportKind::from_name(&name).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown report: {}", name)))?;
     let id = ReportId::from(kind);
-    let table = openecraft_analysis::builtin_analysis(ctx.project()).report(ctx.project(), id).ok_or_else(|| tr_fmt!("Unknown report: {}", name))?;
+    let table = openecraft_analysis::builtin_analysis(ctx.project()).report(ctx.project(), id).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown report: {}", name)))?;
     let scheme = a.str("scheme").map(str::trim).unwrap_or_default().to_string();
     let before = a.str("before").map(str::trim).filter(|b| !b.is_empty());
     ctx.edit(|prj| {
         let form = if scheme.is_empty() {
             prj.forms.reports.entry(id).or_default()
         } else {
-            &mut prj.forms.schemes.iter_mut().find(|s| s.kind == id && s.name == scheme).ok_or_else(|| tr_fmt!("Unknown report scheme: {}", scheme))?.form
+            &mut prj.forms.schemes.iter_mut().find(|s| s.kind == id && s.name == scheme).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown report scheme: {}", scheme)))?.form
         };
-        forms::move_report_column(form, &table.headers, a.req("column").trim(), before)?;
+        forms::move_report_column(form, &table, a.req("column").trim(), before)?;
         let columns = form.columns.clone();
         if scheme.is_empty() && prj.forms.reports.get(&id) == Some(&forms::ReportForm::default()) {
             prj.forms.reports.remove(&id);
@@ -202,7 +279,7 @@ fn set_report_page(prj: &mut Project, a: &Args) -> Result<Value, String> {
         } else {
             let mut parts = TagParts::NONE;
             for k in t.split(',').map(str::trim).filter(|k| !k.is_empty()) {
-                *parts.get_mut(Aspect::from_key(k).ok_or_else(|| tr_fmt!("Unknown aspect: {}", k))?) = true;
+                *parts.get_mut(Aspect::from_key(k).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown aspect: {}", k)))?) = true;
             }
             Some(parts)
         };
@@ -229,7 +306,7 @@ fn set_report_page(prj: &mut Project, a: &Args) -> Result<Value, String> {
             }
             "table" | "false" => Some(false),
             "auto" | "" => None,
-            other => return Err(tr_fmt!("Unknown form: {} (graphic, table or auto)", other)),
+            other => return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown form: {} (graphic, table or auto)", other))),
         };
     }
     // A page of a report block: every group on pages of its own, following the project.
@@ -261,7 +338,7 @@ fn continue_report_page(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let per_group = a.value("per_group").and_then(Value::as_bool).unwrap_or(false);
     let an = openecraft_analysis::builtin_analysis(prj);
     let name = report_blocks::continue_page(prj, &an, i, per_group)?;
-    let b = prj.report_blocks.iter().find(|b| b.name == name).cloned().ok_or_else(|| tr_fmt!("No report block {}", name))?;
+    let b = prj.report_blocks.iter().find(|b| b.name == name).cloned().ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No report block {}", name)))?;
     Ok(block_json(prj, &b))
 }
 #[cfg(test)]

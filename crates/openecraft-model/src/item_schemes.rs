@@ -286,7 +286,7 @@ fn level<T>(scheme: &NumberingScheme, depth: usize, mut items: Vec<(ItemNumber, 
 }
 
 /// The symbol sets in the order they are listed (the Insert center's nodes, `library_items`).
-pub const SYMBOL_SETS: [&str; 7] = ["iec", "single_line", "nfpa", "gb", "gost", "jis", "user"];
+pub const SYMBOL_SETS: [&str; 8] = ["iec", "single_line", "nfpa", "gb", "gost", "jis", "ch", "user"];
 
 /// The symbol set a built-in symbol belongs to: its numbers are unique within the set, and
 /// the national and NFPA sets reuse the numbers of the IEC symbols they stand for. The
@@ -299,6 +299,7 @@ pub fn symbol_set(c: Category) -> &'static str {
         Category::Gb => "gb",
         Category::Gost => "gost",
         Category::Jis => "jis",
+        Category::Ch => "ch",
         Category::User => "user",
         _ => "iec",
     }

@@ -58,7 +58,7 @@ fn meaning(name: &str) -> Meaning {
 }
 
 fn number(v: &str) -> Option<f32> {
-    v.trim().replace(',', ".").parse().ok()
+    v.trim().replace(',', ".").parse::<f32>().ok().filter(|v| v.is_finite())
 }
 
 /// A length in mm from a value and a unit symbol.

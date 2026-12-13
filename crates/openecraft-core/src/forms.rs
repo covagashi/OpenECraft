@@ -9,7 +9,7 @@ use crate::geom::{p, P};
 use crate::model::{PageKind, Project, ReportId};
 use crate::params::Text;
 use crate::render::{Draw, Ink, VAnchor};
-use crate::table::header_matches;
+use crate::table::{header_matches, Table};
 use crate::symbols::Anchor;
 use serde::{Deserialize, Serialize};
 use std::borrow::Cow;
@@ -389,6 +389,13 @@ pub fn placeholder(prj: &Project, page_i: usize, name: &str) -> Option<String> {
             PageKind::Model(_) => tr("Model view"),
         }
         .into(),
+        "frame" => crate::frame::display_name(crate::frame::page_frame_name(prj, page_i)),
+        "frame.paper" => crate::frame::of_page(prj, page_i).paper.name().into(),
+        "frame.size" => crate::frame::of_page(prj, page_i).summary(),
+        "frame.columns" => crate::frame::of_page(prj, page_i).columns.to_string(),
+        "frame.rows" => crate::frame::of_page(prj, page_i).rows.to_string(),
+        "frame.column.first" => crate::frame::column_range(prj, page_i).0,
+        "frame.column.last" => crate::frame::column_range(prj, page_i).1,
         "sheet" => (page_i + 1).to_string(),
         "sheets" => prj.pages.len().to_string(),
         "page.previous" => page_i.checked_sub(1).map(|i| crate::structure::page_full_name(&prj.pages[i])).unwrap_or_default(),
@@ -505,7 +512,7 @@ fn prop_placeholder(prj: &Project, page: &crate::model::Page, key: &str) -> Stri
 }
 
 /// Placeholders offered in the title block editor: (placeholder, meaning).
-pub const PLACEHOLDERS: [(&str, &str); 41] = [
+pub const PLACEHOLDERS: [(&str, &str); 48] = [
     ("{project}", tr_const!("Project name")),
     ("{project.description}", tr_const!("Project description")),
     ("{project.description.line}", tr_const!("Project description on one line")),
@@ -528,6 +535,13 @@ pub const PLACEHOLDERS: [(&str, &str); 41] = [
     ("{page.document.description}", tr_const!("Description of the page's document kind (structure management)")),
     ("{page.designation}", tr_const!("Page designation (=A1+CAB1&EFS)")),
     ("{page.type}", tr_const!("Page type")),
+    ("{frame}", tr_const!("Plot frame of the page")),
+    ("{frame.paper}", tr_const!("Paper format of the plot frame")),
+    ("{frame.size}", tr_const!("Paper format, orientation and size of the plot frame")),
+    ("{frame.columns}", tr_const!("Number of columns of the plot frame")),
+    ("{frame.rows}", tr_const!("Number of rows of the plot frame")),
+    ("{frame.column.first}", tr_const!("First column of the page (continues over the project or the structure)")),
+    ("{frame.column.last}", tr_const!("Last column of the page")),
     ("{sheet}", tr_const!("Sheet number")),
     ("{sheets}", tr_const!("Number of sheets")),
     ("{page.previous}", tr_const!("Previous page")),
@@ -551,6 +565,11 @@ pub const PLACEHOLDERS: [(&str, &str); 41] = [
 
 /// Replaces the placeholders of a text; unknown ones stay as they are.
 pub fn fill(text: &str, prj: &Project, page_i: usize) -> String {
+    fill_with(text, prj, page_i, &|_| None)
+}
+
+/// [`fill`] with further placeholders: `extra` is asked first.
+fn fill_with(text: &str, prj: &Project, page_i: usize, extra: &dyn Fn(&str) -> Option<String>) -> String {
     let mut out = String::new();
     let mut i = 0;
     while i < text.len() {
@@ -561,7 +580,8 @@ pub fn fill(text: &str, prj: &Project, page_i: usize) -> String {
             continue;
         }
         if let (true, Some(end)) = (rest.starts_with('{'), rest.find('}')) {
-            match placeholder(prj, page_i, rest[1..end].trim()) {
+            let name = rest[1..end].trim();
+            match extra(name).or_else(|| placeholder(prj, page_i, name)) {
                 Some(v) => out.push_str(&v),
                 None => out.push_str(&rest[..=end]),
             }
@@ -573,6 +593,18 @@ pub fn fill(text: &str, prj: &Project, page_i: usize) -> String {
         i += c.len_utf8();
     }
     out
+}
+
+/// A text of the drawing of a frame `f` at `pos`: `{frame.column}` and `{frame.row}` give the
+/// column and row there (the columns of the page start after `offset` others; empty on
+/// pages without strips), the other placeholders are filled as in title blocks.
+pub fn fill_frame_text(text: &str, prj: &Project, page_i: usize, f: &crate::frame::PlotFrame, offset: usize, pos: P) -> String {
+    let strips = crate::frame::has_strips(prj.pages[page_i].kind);
+    fill_with(text, prj, page_i, &|name| match name {
+        "frame.column" => Some(if strips { f.column_label(f.column_index(pos), offset) } else { String::new() }),
+        "frame.row" => Some(if strips { f.row_of(pos) } else { String::new() }),
+        _ => None,
+    })
 }
 
 /// Width of a text as the exports draw it ([`crate::text::drawn_width`]).
@@ -847,35 +879,106 @@ pub fn starting_layout(keys: &[&str], titles: &[&str], widths: &[f32], width: f3
     FormLayout { header, row, first_row: p(0.0, top + row_h), step: p(0.0, row_h) }
 }
 
-/// Indices of the report columns shown by a form (all if it chooses none or none
-/// of its columns exist).
-pub fn report_columns(form: Option<&ReportForm>, headers: &[Text]) -> Vec<usize> {
-    let chosen: Vec<usize> = form
-        .map(|f| f.columns.iter().filter_map(|c| headers.iter().position(|h| header_matches(h, c))).collect())
-        .unwrap_or_default();
+/// The part data the bill of materials can show besides its own columns, when a form names
+/// it: the built-in part properties (identifier, order number, supplier, weight …) but those
+/// its own columns show already (part and type number, manufacturer, description, unit, price).
+pub fn part_columns() -> impl Iterator<Item = &'static crate::properties::PropDef> {
+    const OWN: [&str; 8] = ["part.number", "part.type_number", "part.manufacturer", "part.description", "part.quantity_unit", "part.price", "part.price_unit", "part.currency"];
+    crate::properties::builtin().iter().filter(|d| d.class == crate::properties::ObjectClass::Part && !OWN.contains(&d.key.as_str()))
+}
+
+/// The part data of [`part_columns`] a column name of a form means: the key of the property
+/// (`part.identifier`), the key without `part.` (`identifier`, `order_number`) or its name in
+/// any language (`Identifying letter`).
+pub fn part_column(name: &str) -> Option<&'static crate::properties::PropDef> {
+    let name = name.trim();
+    if name.is_empty() {
+        return None;
+    }
+    let short = name.strip_prefix("part.").unwrap_or(name);
+    part_columns().find(|d| d.key.strip_prefix("part.").is_some_and(|k| k.eq_ignore_ascii_case(short))).or_else(|| part_columns().find(|d| header_matches(&Text::Borrowed(d.name.as_str()), name)))
+}
+
+/// The columns a form can add to the report `kind` besides those of its `table`: the part
+/// data of the bill of materials ([`part_columns`]) it does not show yet.
+pub fn offered_columns(kind: ReportId, table: &Table) -> Vec<&'static crate::properties::PropDef> {
+    if kind != ReportId::from(crate::model::ReportKind::BillOfMaterials) {
+        return Vec::new();
+    }
+    part_columns().filter(|d| !table.headers.iter().any(|h| header_matches(h, &d.name))).collect()
+}
+
+/// Index of the column a form names: by its header (key or any translation), else the part
+/// data the name means by the name of its property ([`part_column`]).
+pub fn find_column(headers: &[Text], name: &str) -> Option<usize> {
+    headers.iter().position(|h| header_matches(h, name)).or_else(|| {
+        let d = part_column(name)?;
+        headers.iter().position(|h| header_matches(h, &d.name))
+    })
+}
+
+/// The names a form gives columns by: shown, filtered, sorted, grouped, summed, sized and aligned.
+pub fn named_columns(form: &ReportForm) -> Vec<&str> {
+    let mut out: Vec<&str> = form.columns.iter().map(String::as_str).collect();
+    out.extend(form.filters.iter().map(|f| f.column.as_str()));
+    out.extend(form.sort.iter().map(|k| k.column.as_str()));
+    out.extend(std::iter::once(form.group.as_str()).filter(|g| !g.is_empty()));
+    out.extend(form.totals.iter().map(String::as_str));
+    out.extend(form.widths.keys().map(String::as_str));
+    out.extend(form.align.keys().map(String::as_str));
+    let mut seen = std::collections::BTreeSet::new();
+    out.retain(|n| seen.insert(*n));
+    out
+}
+
+/// The names of a form that are no column of the report `table` (a misspelt column, or part
+/// data that does not exist), in the order of [`named_columns`].
+pub fn unknown_columns<'a>(form: &'a ReportForm, table: &Table) -> Vec<&'a str> {
+    named_columns(form).into_iter().filter(|n| find_column(&table.headers, n).is_none()).collect()
+}
+
+/// Indices of the report columns shown by a form (if it chooses none or none of its columns
+/// exist: all but those the report has only on demand, [`Table::on_demand`]).
+pub fn report_columns(form: Option<&ReportForm>, table: &Table) -> Vec<usize> {
+    let chosen: Vec<usize> = form.map(|f| f.columns.iter().filter_map(|c| find_column(&table.headers, c)).collect()).unwrap_or_default();
     if chosen.is_empty() {
-        (0..headers.len()).collect()
+        (0..table.headers.len()).filter(|c| !table.on_demand.contains(c)).collect()
     } else {
         chosen
+    }
+}
+
+/// The column list a form stores for the columns `shown` in this order: none when they are the
+/// ones it shows without a list, in the order of the report.
+pub fn column_list(table: &Table, shown: &[usize]) -> Vec<String> {
+    let standard: Vec<usize> = (0..table.headers.len()).filter(|c| !table.on_demand.contains(c)).collect();
+    if shown == standard.as_slice() {
+        Vec::new()
+    } else {
+        shown.iter().map(|&c| table.headers[c].to_string()).collect()
     }
 }
 
 /// Moves the shown report column `column` before the shown column `before` (`None`: to the
 /// end of the shown ones); hidden columns stay hidden, as their order is not stored. The
 /// form keeps no list when all columns are shown in the order of the headers.
-pub fn move_report_column(form: &mut ReportForm, headers: &[Text], column: &str, before: Option<&str>) -> Result<(), String> {
-    let mut shown = report_columns(Some(form), headers);
-    let at = |v: &[usize], name: &str| v.iter().position(|&c| header_matches(&headers[c], name)).ok_or_else(|| tr_fmt!("{} is not a column of the report", name));
+pub fn move_report_column(form: &mut ReportForm, table: &Table, column: &str, before: Option<&str>) -> Result<(), String> {
+    let mut shown = report_columns(Some(form), table);
+    let at = |v: &[usize], name: &str| {
+        let c = find_column(&table.headers, name).ok_or_else(|| tr_fmt!("{} is not a column of the report", name))?;
+        v.iter().position(|&x| x == c).ok_or_else(|| tr_fmt!("{} is not a column of the report", name))
+    };
     if crate::model::move_before_by(&mut shown, column, before, at)? {
-        let all_in_order = shown.len() == headers.len() && shown.iter().enumerate().all(|(i, c)| i == *c);
-        form.columns = if all_in_order { Vec::new() } else { shown.iter().map(|&c| headers[c].to_string()).collect() };
+        form.columns = column_list(table, &shown);
     }
     Ok(())
 }
 
-/// The value a form stores for a header (by key or any of its translations).
+/// The value a form stores for a header (by key or any of its translations, or by the
+/// name of the part data of the column).
 pub fn header_value<'a, T>(map: &'a BTreeMap<String, T>, header: &Text) -> Option<&'a T> {
-    map.iter().find(|(k, _)| header_matches(header, k)).map(|(_, v)| v)
+    let part_data = || part_columns().any(|d| **header == *d.name);
+    map.iter().find(|(k, _)| header_matches(header, k)).or_else(|| map.iter().find(|(k, _)| part_data() && part_column(k).is_some_and(|d| header_matches(header, &d.name)))).map(|(_, v)| v)
 }
 
 /// Behaviour of [`FormItem`] that needs more than the model.

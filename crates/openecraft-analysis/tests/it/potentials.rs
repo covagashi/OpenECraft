@@ -62,6 +62,39 @@ fn check_reports_differences_and_missing_definitions() {
 }
 
 #[test]
+fn check_reports_a_differing_value_on_every_branch_of_a_potential() {
+    // Issue #825: the second feed of L1 has a colour of its own; the first one's matches.
+    let mut prj = Project::new_default();
+    sym(&mut prj, "pot_l1", 100.0, 96.0, "", "L1");
+    let w1 = wire(&mut prj, 100.0, 100.0, 100.0, 140.0);
+    sym(&mut prj, "pot_l1", 200.0, 96.0, "", "L1");
+    let w2 = wire(&mut prj, 200.0, 100.0, 200.0, 140.0);
+    wire_mut(&mut prj, w1).color = "BK".into();
+    wire_mut(&mut prj, w2).color = "RD".into();
+    let m = messages(&prj);
+    assert!(m.iter().any(|(s, m)| *s == Severity::Warning && m.contains("wire colour RD differs")), "{m:?}");
+    assert!(!m.iter().any(|(_, m)| m.contains("wire colour BK differs")));
+}
+
+#[test]
+fn check_takes_values_behind_a_breaker_as_the_branch_s_own() {
+    // Issue #822: a branch after its circuit breaker may have a smaller cross-section and
+    // another colour than L1 before it.
+    let mut prj = Project::new_default();
+    sym(&mut prj, "pot_l1", 100.0, 96.0, "", "L1");
+    wire(&mut prj, 100.0, 100.0, 100.0, 116.0);
+    sym(&mut prj, "cb1", 100.0, 120.0, "-F3", "");
+    let behind = wire(&mut prj, 100.0, 124.0, 100.0, 140.0);
+    wire_mut(&mut prj, behind).cross_section = "1.5 mm²".into();
+    wire_mut(&mut prj, behind).color = "BN".into();
+    let m = messages(&prj);
+    assert!(!m.iter().any(|(_, m)| m.contains("differs from the potential definition")), "{m:?}");
+    // Green-yellow is still reserved for protective conductors there.
+    wire_mut(&mut prj, behind).color = "GNYE".into();
+    assert!(messages(&prj).iter().any(|(_, m)| m.contains("reserved for protective conductors (L1)")));
+}
+
+#[test]
 fn check_reserves_green_yellow_for_protective_conductors() {
     let mut prj = Project::new_default();
     let (w1, _) = feed(&mut prj, "pot_pe", "PE");
@@ -76,4 +109,31 @@ fn check_reserves_green_yellow_for_protective_conductors() {
     let (w1, _) = feed(&mut prj, "pot_pe", "PE");
     wire_mut(&mut prj, w1).color = "BK".into();
     assert!(messages(&prj).iter().any(|(_, m)| m.contains("Protective conductor PE")));
+}
+
+#[test]
+fn check_takes_each_run_with_its_own_connection_class() {
+    // Two branches of N, the second one of a class coloured green-yellow: the check sees
+    // that branch apart, though the first branch's class comes first in the net.
+    let mut prj = Project::new_default();
+    for (name, color) in [("Neutral", "BU"), ("Earthy", "GNYE")] {
+        prj.connection_classes.push(ConnectionClass { name: name.into(), color: color.into(), ..Default::default() });
+    }
+    sym(&mut prj, "pot_n", 100.0, 96.0, "", "N");
+    let w1 = wire(&mut prj, 100.0, 100.0, 100.0, 140.0);
+    sym(&mut prj, "pot_n", 200.0, 96.0, "", "N");
+    let w2 = wire(&mut prj, 200.0, 100.0, 200.0, 140.0);
+    wire_mut(&mut prj, w1).class = "Neutral".into();
+    wire_mut(&mut prj, w2).class = "Earthy".into();
+    let m = messages(&prj);
+    assert!(m.iter().any(|(s, m)| *s == Severity::Error && m.contains("reserved for protective conductors (N)")), "{m:?}");
+}
+
+#[test]
+fn check_names_wires_of_an_unknown_connection_class() {
+    let mut prj = Project::new_default();
+    let (w1, _) = feed(&mut prj, "pot_n", "N");
+    assert!(!messages(&prj).iter().any(|(_, m)| m.contains("unknown connection class")));
+    wire_mut(&mut prj, w1).class = "Gone".into();
+    assert!(messages(&prj).iter().any(|(s, m)| *s == Severity::Warning && m == "Wire refers to unknown connection class Gone"));
 }

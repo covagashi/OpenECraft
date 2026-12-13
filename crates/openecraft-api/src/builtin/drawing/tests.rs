@@ -35,6 +35,8 @@ fn drawing_commands_make_only_typed_ops() {
     let text = prj.pages[0].texts.last().unwrap().id;
     go(&mut prj, "update_text", json!({"page": pg, "id": text, "text": "Bye", "bold": true}));
     go(&mut prj, "align_items", json!({"page": pg, "ids": [sym, text], "align": "left"}));
+    go(&mut prj, "bring_to_front", json!({"page": pg, "ids": [sym]}));
+    go(&mut prj, "send_to_back", json!({"page": pg, "ids": [sym]}));
     go(&mut prj, "add_cable_definition", json!({"page": pg, "points": [[50, 0], [50, 20]]}));
     go(&mut prj, "add_connection_definition", json!({"page": pg, "x": 70, "y": 10}));
     go(&mut prj, "add_t_junction", json!({"page": pg, "x": 40, "y": 10, "direction": "down"}));
@@ -469,6 +471,30 @@ fn symbols_take_the_device_of_a_given_tag() {
     assert!(listed.as_array().unwrap().iter().any(|d| d["key"] == "coil"));
 }
 
+/// Issue 823: a short tag given on a page with a location takes the page's structure, like
+/// an automatic tag and like the tag of a device box.
+#[test]
+fn a_given_short_tag_takes_the_structure_of_the_page() {
+    let mut s = new_session();
+    run(&mut s, "set_page", json!({ "page": "1", "location": "MP" })).unwrap();
+    let given = run(&mut s, "place_symbol", json!({ "page": "1", "symbol": "cb1", "x": 80, "y": 80, "tag": "-F2" })).unwrap();
+    assert_eq!(given["tag"], "+MP-F2");
+    let automatic = run(&mut s, "place_symbol", json!({ "page": "1", "symbol": "cb1", "x": 240, "y": 80 })).unwrap();
+    assert_eq!(automatic["tag"], "+MP-F3", "counted on from +MP-F2");
+    let other = run(&mut s, "place_symbol", json!({ "page": "1", "symbol": "coil", "x": 80, "y": 160, "tag": "+P1-K1" })).unwrap();
+    assert_eq!(other["tag"], "+P1-K1", "a given location stays");
+    let aux = run(&mut s, "place_symbol", json!({ "page": "1", "symbol": "no", "x": 120, "y": 160, "tag": "-K1" })).unwrap();
+    assert_eq!(aux["tag"], "+MP-K1", "not the device of +P1-K1");
+    let lamp = run(&mut s, "place_part", json!({ "page": "1", "part": "GEN.LMP-GN-24", "x": 160, "y": 160, "tag": "-P5" })).unwrap();
+    assert_eq!(lamp["tag"], "+MP-P5");
+    let id = other["id"].as_u64().unwrap();
+    let moved = run(&mut s, "update_symbol", json!({ "page": "1", "id": id, "tag": "-K3" })).unwrap();
+    assert_eq!(moved["tag"], "+MP-K3");
+    let prj = s.project().unwrap();
+    let tags: BTreeSet<&str> = prj.pages[0].symbols.iter().map(|s| s.tag.as_str()).filter(|t| !t.is_empty()).collect();
+    assert!(tags.iter().all(|t| t.starts_with("+MP-")), "{tags:?}");
+}
+
 #[test]
 fn connect_wires_connection_points() {
     let mut s = new_session();
@@ -689,6 +715,39 @@ fn parts_are_placed_as_new_devices() {
     assert!(prj.parts.iter().any(|p| p.number == "GEN.LMP-GN-24"), "copied into the project parts");
     assert_eq!(prj.devices[&tag].parts[0].number, "GEN.LMP-GN-24");
     assert!(run(&mut s, "place_part", json!({ "page": "1", "part": "NO.SUCH-PART", "x": 0, "y": 0 })).is_err());
+}
+
+/// Issue 834: a symbol of the project (here an imported KiCad one) with the connection
+/// points of the part's function is placed with the part; other ones name the cause.
+#[test]
+fn parts_are_placed_with_a_project_symbol_of_their_connection_points() {
+    const LIBRARY: &str = r#"(kicad_symbol_lib (version 20211014) (generator issue_test)
+  (symbol "TEST_CB1" (in_bom yes) (on_board yes)
+    (property "Reference" "Q" (id 0) (at 2.54 0 0) (effects (font (size 1.27 1.27))))
+    (symbol "TEST_CB1_0_1" (rectangle (start -0.635 0.635) (end 0.635 -0.635) (stroke (width 0.1) (type default)) (fill (type none))))
+    (symbol "TEST_CB1_1_1"
+      (pin passive line (at 0 1.27 270) (length 0.635) (name "~" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27)))))
+      (pin passive line (at 0 -1.27 90) (length 0.635) (name "~" (effects (font (size 1.27 1.27)))) (number "2" (effects (font (size 1.27 1.27)))))))
+  (symbol "TEST_3" (in_bom yes) (on_board yes)
+    (symbol "TEST_3_1_1"
+      (pin passive line (at 0 2.54 270) (length 0.635) (name "~" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27)))))
+      (pin passive line (at 0 0 270) (length 0.635) (name "~" (effects (font (size 1.27 1.27)))) (number "2" (effects (font (size 1.27 1.27)))))
+      (pin passive line (at 0 -2.54 90) (length 0.635) (name "~" (effects (font (size 1.27 1.27)))) (number "3" (effects (font (size 1.27 1.27))))))))"#;
+    let mut s = new_session();
+    let keys = run(&mut s, "import_kicad_symbols", json!({ "symbols": LIBRARY, "library": "Test" })).unwrap()["keys"].clone();
+    let key = |name: &str| keys.as_array().unwrap().iter().filter_map(Value::as_str).find(|k| k.ends_with(name)).unwrap().to_string();
+    let (cb, three) = (key("test_cb1"), key("test_3"));
+    let placed = run(&mut s, "place_part", json!({ "page": "1", "part": "GEN.MCB-1P-C6", "variant": cb, "x": 160, "y": 80 })).unwrap();
+    assert_eq!(placed["symbol"], cb.as_str());
+    assert_eq!(placed["part"], "GEN.MCB-1P-C6");
+    let pins: Vec<&str> = placed["pins"].as_array().unwrap().iter().map(|p| p["pin"].as_str().unwrap()).collect();
+    assert_eq!(pins, ["1", "2"]);
+    let tag = placed["tag"].as_str().unwrap();
+    assert_eq!(s.project().unwrap().devices[tag].parts[0].number, "GEN.MCB-1P-C6");
+    let wrong = run(&mut s, "place_part", json!({ "page": "1", "part": "GEN.MCB-1P-C6", "variant": three, "x": 200, "y": 80 })).unwrap_err();
+    assert!(wrong.contains("(1 2 3)") && wrong.contains("(1 2)"), "{wrong}");
+    let unknown = run(&mut s, "place_part", json!({ "page": "1", "part": "GEN.MCB-1P-C6", "variant": "user:nothing", "x": 240, "y": 80 })).unwrap_err();
+    assert!(unknown.contains("user:nothing") && !unknown.contains("no function with a symbol"), "{unknown}");
 }
 #[test]
 fn insert_macro_installs_portable_custom_symbols() {
@@ -937,9 +996,9 @@ fn cable_core_texts_are_placed_and_reset() {
 fn wire_settings_are_shown_and_changed() {
     let mut s = new_session();
     let shown = run(&mut s, "wire_settings", json!({})).unwrap();
-    assert_eq!(shown, json!({ "jump": "none", "jump_wire": "vertical", "tee": "dot", "reroute": false, "warn_moved": false }));
+    assert_eq!(shown, json!({ "jump": "none", "jump_wire": "vertical", "tee": "dot", "reroute": false, "warn_moved": false, "source_by": "placement" }));
     let changed = run(&mut s, "wire_settings", json!({ "jump": "Arc", "jump_wire": "horizontal", "tee": "large_dot", "reroute": true, "warn_moved": true })).unwrap();
-    assert_eq!(changed, json!({ "jump": "arc", "jump_wire": "horizontal", "tee": "large_dot", "reroute": true, "warn_moved": true }));
+    assert_eq!(changed, json!({ "jump": "arc", "jump_wire": "horizontal", "tee": "large_dot", "reroute": true, "warn_moved": true, "source_by": "placement" }));
     let w = &s.project().unwrap().wire_settings;
     assert_eq!((w.jump, w.jump_wire, w.tee, w.reroute), (JumpStyle::Arc, JumpWire::Horizontal, TeeStyle::LargeDot, true));
     assert!(run(&mut s, "wire_settings", json!({ "jump": "loop" })).is_err());
@@ -1294,10 +1353,11 @@ fn the_symbol_table_and_cable_commands_make_only_typed_ops() {
     let pg = prj.pages[0].name.clone();
     prj.symbols.push(UserSymbol { key: "user:paths".into(), func: Func::Junction, pins: vec![UserPin::default(); 3], ..Default::default() });
     prj.symbols.push(UserSymbol { key: "user:port".into(), pins: vec![UserPin::default()], ..Default::default() });
-    for (name, area) in [("merge_symbol_definitions", "symbols"), ("set_pin_connection_directions", "symbols"), ("set_symbol_junction_paths", "symbols"), ("wire_settings", "wire_settings")] {
+    for (name, area) in [("merge_symbol_definitions", "symbols"), ("set_pin_connection_directions", "symbols"), ("set_pin_designation_side", "symbols"), ("set_symbol_junction_paths", "symbols"), ("wire_settings", "wire_settings")] {
         let args = match name {
             "merge_symbol_definitions" => json!({"definitions": {"items": [{"key": "user:new", "name": "New", "pins": [{"label": "1"}]}]}}),
             "set_pin_connection_directions" => json!({"symbol": "user:port", "pin": 0, "directions": "up,right"}),
+            "set_pin_designation_side" => json!({"symbol": "user:port", "pin": 0, "side": "above"}),
             "set_symbol_junction_paths" => json!({"symbol": "user:paths", "paths": {"links": [[0, 1], [0, 2]]}}),
             _ => json!({"jump": "bridge", "tee": "large_dot"}),
         };
@@ -1306,6 +1366,7 @@ fn the_symbol_table_and_cable_commands_make_only_typed_ops() {
     let def = json!({"key": "user:new", "name": "New", "pins": [{"label": "1"}]});
     let prj = step(&p, &prj, "merge_symbol_definitions", json!({"definitions": {"items": [def]}}), true, &[]);
     let prj = step(&p, &prj, "set_pin_connection_directions", json!({"symbol": "user:port", "pin": 0, "directions": "up,right"}), true, &[]);
+    let prj = step(&p, &prj, "set_pin_designation_side", json!({"symbol": "user:port", "pin": 0, "side": "above"}), true, &[]);
     let prj = step(&p, &prj, "set_symbol_junction_paths", json!({"symbol": "user:paths", "paths": {"links": [[0, 1], [0, 2]]}}), true, &[]);
     let prj = step(&p, &prj, "wire_settings", json!({"jump": "bridge", "tee": "large_dot"}), true, &[]);
     let contact = r#"<O17 A1="17/1" A1261="0" A1262="13" A1263="0" A185="1"><P150 P20013="Q"/><P11 P20406="X1"/><S40x1201 A762="0/0"/><S61x183 A1061="0" A1063="0"><S16x1062 A161="1" A163=""/></S61x183></O17>"#;
@@ -1559,4 +1620,549 @@ fn the_layer_commands_answer_with_the_layers_only_items_use() {
     assert_eq!(out["layers"], json!(["A", "C", "Notes"]));
     let out = crate::builtin::testing::run(&mut s, "move_layer", json!({ "layer": "Notes", "before": "A" })).unwrap();
     assert_eq!(out["layers"], json!(["Notes", "A", "C"]));
+}
+
+fn wires_of(prj: &Project) -> Vec<(i64, i64, i64, i64)> {
+    let mut w: Vec<_> = prj.pages[0].wires.iter().map(|w| {
+        let (a, b) = if (w.a.x, w.a.y) <= (w.b.x, w.b.y) { (w.a, w.b) } else { (w.b, w.a) };
+        (a.x.round() as i64, a.y.round() as i64, b.x.round() as i64, b.y.round() as i64)
+    }).collect();
+    w.sort();
+    w
+}
+
+/// The potential arrow of #826 above `-F3`, connected with one straight wire; returns its id.
+fn arrow_on_breaker(s: &mut Session) -> Value {
+    let arrow = run(s, "place_symbol", json!({"page":"1","symbol":"pot_l1","x":40,"y":40})).unwrap();
+    run(s, "place_symbol", json!({"page":"1","symbol":"cb1","x":40,"y":80,"tag":"-F3"})).unwrap();
+    run(s, "connect", json!({"page":"1","from":format!("#{}:1", arrow["id"]),"to":"-F3:1"})).unwrap();
+    assert_eq!(wires_of(s.project().unwrap()), [(40, 44, 40, 76)]);
+    arrow["id"].clone()
+}
+
+/// #826: a symbol turned to 90 and back to 0 gets its straight wire back, with its id.
+#[test]
+fn a_symbol_turned_and_turned_back_keeps_its_straight_wire() {
+    let mut s = new_session();
+    let arrow = arrow_on_breaker(&mut s);
+    let wire = s.project().unwrap().pages[0].wires[0].id;
+    run(&mut s, "update_symbol", json!({"page":"1","id":arrow,"rotation":90})).unwrap();
+    assert_eq!(wires_of(s.project().unwrap()), [(36, 40, 36, 60), (36, 60, 40, 60), (40, 60, 40, 76)]);
+    run(&mut s, "update_symbol", json!({"page":"1","id":arrow,"rotation":0})).unwrap();
+    assert_eq!(wires_of(s.project().unwrap()), [(40, 44, 40, 76)]);
+    assert_eq!(s.project().unwrap().pages[0].wires[0].id, wire);
+}
+
+/// Four quarter turns, by rotation and by the editor's rotate, with and without rerouting.
+#[test]
+fn four_quarter_turns_give_the_wire_back() {
+    for reroute in [false, true] {
+        let mut s = new_session();
+        let arrow = arrow_on_breaker(&mut s);
+        s.project_mut().unwrap().wire_settings.reroute = reroute;
+        for rotation in [90, 180, 270, 0] {
+            run(&mut s, "update_symbol", json!({"page":"1","id":arrow,"rotation":rotation})).unwrap();
+        }
+        assert_eq!(wires_of(s.project().unwrap()), [(40, 44, 40, 76)], "rotation, reroute {reroute}");
+        let id = arrow.as_u64().unwrap();
+        let prj = s.project_mut().unwrap();
+        let sel = BTreeSet::from([id]);
+        for _ in 0..4 {
+            routing::rotate(prj, 0, &sel);
+        }
+        assert_eq!(wires_of(prj), [(40, 44, 40, 76)], "rotate, reroute {reroute}");
+    }
+}
+
+/// Turning back is one step that undo takes back whole.
+#[test]
+fn turning_back_is_one_undo_step() {
+    let mut s = new_session();
+    let arrow = arrow_on_breaker(&mut s);
+    run(&mut s, "update_symbol", json!({"page":"1","id":arrow,"rotation":90})).unwrap();
+    let (p, _) = setup();
+    let bent = s.project().unwrap().clone();
+    let page = bent.pages[0].id;
+    let back = step(&p, &bent, "update_symbol", json!({"page":"1","id":arrow,"rotation":0}), true, &[page]);
+    assert_eq!(wires_of(&back), [(40, 44, 40, 76)]);
+}
+
+/// The nets of the arrow, `-F3` and `-F4`: the arrow with `-F3:1`, `-F3:2` with `-F4:1`,
+/// and `-F3:1` apart from `-F3:2`.
+fn breaker_nets(prj: &Project) -> [bool; 3] {
+    let net = openecraft_core::netlist::Netlist::build(prj, false);
+    let syms = &prj.pages[0].symbols;
+    let (arrow, f3, f4) = (syms[0].id, syms[1].id, syms[2].id);
+    let same = |a: (u64, usize), b: (u64, usize)| net.pin_net.get(&a).is_some_and(|n| net.pin_net.get(&b) == Some(n));
+    [same((arrow, 0), (f3, 0)), same((f3, 1), (f4, 0)), !same((f3, 0), (f3, 1))]
+}
+
+/// A symbol with wires on two connection points gets both back; a bent wire elsewhere
+/// keeps its corner.
+#[test]
+fn a_symbol_with_several_wires_turned_back_keeps_them_and_others_keep_their_routes() {
+    let mut s = new_session();
+    let arrow = run(&mut s, "place_symbol", json!({"page":"1","symbol":"pot_l1","x":40,"y":40})).unwrap();
+    let breaker = run(&mut s, "place_symbol", json!({"page":"1","symbol":"cb1","x":40,"y":80,"tag":"-F3"})).unwrap();
+    run(&mut s, "place_symbol", json!({"page":"1","symbol":"cb1","x":40,"y":120,"tag":"-F4"})).unwrap();
+    run(&mut s, "connect", json!({"page":"1","from":format!("#{}:1", arrow["id"]),"to":"-F3:1"})).unwrap();
+    run(&mut s, "connect", json!({"page":"1","from":"-F3:2","to":"-F4:1"})).unwrap();
+    run(&mut s, "add_wire", json!({"page":"1","points":[[100, 20], [100, 60], [140, 60]]})).unwrap();
+    let before = wires_of(s.project().unwrap());
+    assert_eq!(before.len(), 4, "{before:?}");
+    assert_eq!(breaker_nets(s.project().unwrap()), [true; 3]);
+    for rotation in [90, 0, 270, 0] {
+        run(&mut s, "update_symbol", json!({"page":"1","id":breaker["id"],"rotation":rotation})).unwrap();
+        assert_eq!(breaker_nets(s.project().unwrap()), [true; 3], "{rotation}");
+        if rotation == 0 {
+            assert_eq!(wires_of(s.project().unwrap()), before, "back from the turn before");
+        }
+    }
+}
+
+/// The arrow of #826 turned to 90: returns its id and the id of the corner wire across.
+fn arrow_turned(s: &mut Session) -> (Value, u64) {
+    let arrow = arrow_on_breaker(s);
+    run(s, "update_symbol", json!({"page":"1","id":arrow,"rotation":90})).unwrap();
+    let across = s.project().unwrap().pages[0].wires.iter().find(|w| w.a.y == w.b.y).unwrap().id;
+    (arrow, across)
+}
+
+/// A label on the corner leg moves to the straight wire, where it was.
+#[test]
+fn turning_back_keeps_the_labels_of_the_corner() {
+    let mut s = new_session();
+    let (arrow, across) = arrow_turned(&mut s);
+    let labels = json!({"items":[{"kind":"Core","along":0.5,"offset":{"x":0,"y":-1}}]});
+    run(&mut s, "update_wire", json!({"page":"1","id":across,"labels":labels})).unwrap();
+    let page = &s.project().unwrap().pages[0];
+    let leg = page.wires.iter().find(|w| w.id == across).unwrap();
+    let place = leg.labels[0].position(leg);
+    run(&mut s, "update_symbol", json!({"page":"1","id":arrow,"rotation":0})).unwrap();
+    let page = &s.project().unwrap().pages[0];
+    assert_eq!(wires_of(s.project().unwrap()), [(40, 44, 40, 76)]);
+    let w = &page.wires[0];
+    assert_eq!(w.labels.len(), 1);
+    assert!(w.labels[0].position(w).dist(place) < 0.01, "{:?} {place:?}", w.labels[0].position(w));
+}
+
+/// A corner leg with other properties than the wire keeps them: it does not fold.
+#[test]
+fn turning_back_keeps_a_corner_with_its_own_properties() {
+    for change in [json!({"color":"BU"}), json!({"number":"7"})] {
+        let mut s = new_session();
+        let (arrow, across) = arrow_turned(&mut s);
+        let mut args = json!({"page":"1","id":across});
+        args.as_object_mut().unwrap().extend(change.as_object().unwrap().clone());
+        run(&mut s, "update_wire", args).unwrap();
+        let leg = s.project().unwrap().pages[0].wires.iter().find(|w| w.id == across).unwrap().clone();
+        run(&mut s, "update_symbol", json!({"page":"1","id":arrow,"rotation":0})).unwrap();
+        let page = &s.project().unwrap().pages[0];
+        let kept = page.wires.iter().find(|w| w.id == across).unwrap_or_else(|| panic!("{change}: the corner is gone"));
+        assert!(kept.same_properties(&leg), "{change}");
+        assert!(breaker_turned_nets(s.project().unwrap()), "{change}");
+    }
+}
+
+/// A cable definition line across the corner leg keeps the corner: a straight wire
+/// would leave it nothing to cross.
+#[test]
+fn turning_back_keeps_a_corner_with_a_cable_definition_line() {
+    let mut s = new_session();
+    let (arrow, across) = arrow_turned(&mut s);
+    let prj = s.project_mut().unwrap();
+    let id = prj.new_id();
+    prj.pages[0].cable_defs.push(CableDef { id, a: p(38., 56.), b: p(38., 64.), ..Default::default() });
+    assert_eq!(openecraft_core::cabledef::crossed_wires(&prj.pages[0], p(38., 56.), p(38., 64.)), [across]);
+    run(&mut s, "update_symbol", json!({"page":"1","id":arrow,"rotation":0})).unwrap();
+    let prj = s.project().unwrap();
+    let c = &prj.pages[0].cable_defs[0];
+    assert_eq!(openecraft_core::cabledef::crossed_wires(&prj.pages[0], c.a, c.b), [across], "{c:?}");
+    assert!(breaker_turned_nets(prj));
+}
+
+/// A connection definition point on the corner leg stays on the wire it folds into.
+#[test]
+fn turning_back_keeps_a_point_on_the_corner() {
+    let mut s = new_session();
+    let (arrow, _) = arrow_turned(&mut s);
+    let prj = s.project_mut().unwrap();
+    let id = prj.new_id();
+    prj.pages[0].conn_defs.push(ConnDef { id, pos: p(38., 60.), ..Default::default() });
+    run(&mut s, "update_symbol", json!({"page":"1","id":arrow,"rotation":0})).unwrap();
+    let page = &s.project().unwrap().pages[0];
+    assert_eq!(wires_of(s.project().unwrap()), [(40, 44, 40, 76)]);
+    assert!(openecraft_core::conndef::wire_at(page, page.conn_defs[0].pos).is_some(), "{:?}", page.conn_defs[0].pos);
+}
+
+/// The arrow and `-F3:1` are still connected.
+fn breaker_turned_nets(prj: &Project) -> bool {
+    let net = openecraft_core::netlist::Netlist::build(prj, false);
+    let syms = &prj.pages[0].symbols;
+    net.pin_net.get(&(syms[0].id, 0)).is_some_and(|n| net.pin_net.get(&(syms[1].id, 0)) == Some(n))
+}
+
+/// Turning back while dragging squares the wires once, as `update_symbol` does.
+#[test]
+fn rotate_back_gives_the_straight_wire_back() {
+    let mut s = new_session();
+    let arrow = arrow_on_breaker(&mut s);
+    let sel = BTreeSet::from([arrow.as_u64().unwrap()]);
+    let prj = s.project_mut().unwrap();
+    routing::rotate(prj, 0, &sel);
+    routing::rotate_back(prj, 0, &sel);
+    assert_eq!(wires_of(prj), [(40, 44, 40, 76)]);
+    routing::rotate_back(prj, 0, &sel);
+    routing::rotate(prj, 0, &sel);
+    assert_eq!(wires_of(prj), [(40, 44, 40, 76)]);
+}
+
+/// The shape of id `id` on the first page.
+fn shape_of(prj: &Project, id: &Value) -> Shape {
+    prj.pages[0].graphics().shapes().iter().find(|s| Some(s.id) == id.as_u64()).cloned().unwrap()
+}
+
+/// #860: every kind of shape is drawn by one typed step (exact undo and redo) with its
+/// points snapped to the grid, answers with its id and is listed by `get_page`.
+#[test]
+fn shapes_of_every_kind_are_drawn_by_typed_steps() {
+    let pl = crate::Plugins::new(Vec::<String>::new());
+    let mut prj = Project::new_default();
+    let (page, pg) = (prj.pages[0].id, prj.pages[0].name.clone());
+    let kinds = [
+        ("line", json!([[20, 20], [61, 20]])),
+        ("rectangle", json!([[20, 40], [60, 80]])),
+        ("circle", json!([[100, 100]])),
+        ("ellipse", json!([[120, 40], [160, 60]])),
+        ("arc", json!([[200, 100], [220, 100]])),
+        ("sector", json!([[200, 160], [220, 160]])),
+        ("polyline", json!([[20, 200], [40, 200], [40, 200], [40, 220]])),
+        ("polygon", json!([[100, 200], [140, 200], [120, 240]])),
+    ];
+    let mut ids = Vec::new();
+    for (kind, points) in kinds {
+        let mut args = json!({ "page": pg, "kind": kind, "points": points });
+        match kind {
+            "circle" => args["radius"] = json!(10),
+            "arc" | "sector" => args["sweep"] = json!(90),
+            _ => {}
+        }
+        prj = step(&pl, &prj, "add_shape", args.clone(), true, &[page]);
+        let out = pl.run(pl.command("get_page").unwrap(), &mut prj.clone(), json!({ "page": pg }).as_object().unwrap()).unwrap();
+        let s = prj.pages[0].graphics().shapes().last().unwrap().clone();
+        assert!(out["shapes"].as_array().unwrap().iter().any(|x| x["id"] == s.id), "{kind}: get_page lists it");
+        let mut again = prj.clone();
+        let answer = pl.run(pl.command("add_shape").unwrap(), &mut again, args.as_object().unwrap()).unwrap();
+        assert_eq!(answer["id"], again.pages[0].graphics().shapes().last().unwrap().id, "{kind}: the answer has the id");
+        ids.push((kind, s));
+    }
+    let [line, rect, circle, ellipse, arc, sector, polyline, polygon] = ids.try_into().map(|v: [(&str, Shape); 8]| v.map(|x| x.1)).unwrap();
+    assert_eq!((line.kind, line.a, line.b), (ShapeKind::Line, p(20.0, 20.0), p(60.0, 20.0)), "snapped to the grid");
+    assert_eq!((rect.kind, rect.b), (ShapeKind::Rect, p(60.0, 80.0)));
+    assert_eq!((circle.kind, circle.a, circle.b), (ShapeKind::Circle, p(100.0, 100.0), p(110.0, 100.0)), "the radius is kept as given");
+    assert_eq!(ellipse.kind, ShapeKind::Ellipse);
+    assert_eq!((arc.kind, arc.sweep, arc.pie), (ShapeKind::Arc, 90.0, false));
+    assert_eq!((sector.kind, sector.pie), (ShapeKind::Arc, true));
+    assert_eq!((polyline.kind, polyline.pts.len()), (ShapeKind::Polyline, 3), "repeated points dropped");
+    assert_eq!((polygon.kind, polygon.pts.len()), (ShapeKind::Polygon, 3));
+    assert!([&line, &rect, &circle, &polygon].iter().all(|s| !s.dashed && s.width == 0.0 && s.color.is_none() && s.layer.is_empty()), "the pen of the editor's tools");
+}
+
+/// #860: the pen of a new shape: line type, width, colour, fill and layer; without them the
+/// default layer of shapes, as the editor's tools.
+#[test]
+fn shapes_take_a_pen_and_land_on_the_default_layer() {
+    let mut prj = Project::new_default();
+    prj.layers.push(graphics::Layer::new("Frames"));
+    prj.layers.push(graphics::Layer::new("Links"));
+    prj.default_layers.shape = "Frames".into();
+    let mut s = crate::builtin::testing::with_project(prj);
+    let pg = s.project().unwrap().pages[0].name.clone();
+    let run = crate::builtin::testing::run;
+    let plain = run(&mut s, "add_shape", json!({ "page": pg, "kind": "line", "points": [[20, 20], [40, 20]] })).unwrap();
+    let link = run(&mut s, "add_shape", json!({ "page": pg, "kind": "rectangle", "points": [[20, 40], [60, 80]], "line_type": "dashed", "width": 0.5, "color": "#FF8000", "fill": true, "layer": "Links", "angle": 30 })).unwrap();
+    let prj = s.project().unwrap();
+    assert_eq!(shape_of(prj, &plain["id"]).layer, "Frames");
+    let r = shape_of(prj, &link["id"]);
+    assert_eq!((r.dashed, r.width, r.color, r.fill, r.layer.as_str(), r.angle), (true, 0.5, Some([255, 128, 0]), true, "Links", 30.0));
+    assert_eq!(link["dashed"], true, "the answer is the shape as get_page lists it");
+}
+
+/// #860: `update_shape` changes points and pen by a typed step and keeps what is not given.
+#[test]
+fn shapes_are_updated_by_typed_steps() {
+    let pl = crate::Plugins::new(Vec::<String>::new());
+    let mut prj = Project::new_default();
+    prj.layers.push(graphics::Layer::new("Links"));
+    let (page, pg) = (prj.pages[0].id, prj.pages[0].name.clone());
+    prj = step(&pl, &prj, "add_shape", json!({ "page": pg, "kind": "line", "points": [[20, 20], [40, 20]], "color": "#00FF00" }), true, &[page]);
+    let line = prj.pages[0].graphics().shapes()[0].id;
+    prj = step(&pl, &prj, "update_shape", json!({ "page": pg, "id": line, "points": [[20, 40], [80, 40]], "line_type": "dashed", "width": 1, "layer": "Links" }), true, &[page]);
+    let s = &prj.pages[0].graphics().shapes()[0];
+    assert_eq!((s.a, s.b, s.dashed, s.width, s.color, s.layer.as_str()), (p(20.0, 40.0), p(80.0, 40.0), true, 1.0, Some([0, 255, 0]), "Links"));
+    prj = step(&pl, &prj, "update_shape", json!({ "page": pg, "id": line, "line_type": "solid", "color": "", "layer": "" }), true, &[page]);
+    let s = &prj.pages[0].graphics().shapes()[0];
+    assert_eq!((s.dashed, s.color, s.layer.as_str(), s.a), (false, None, "", p(20.0, 40.0)));
+    prj = step(&pl, &prj, "add_shape", json!({ "page": pg, "kind": "arc", "points": [[100, 100], [120, 100]], "sweep": 90 }), true, &[page]);
+    let arc = prj.pages[0].graphics().shapes()[1].id;
+    prj = step(&pl, &prj, "update_shape", json!({ "page": pg, "id": arc, "points": [[200, 100]], "radius": 8, "sweep": -45 }), true, &[page]);
+    let s = &prj.pages[0].graphics().shapes()[1];
+    assert_eq!((s.a, s.b, s.sweep), (p(200.0, 100.0), p(208.0, 100.0), -45.0), "the centre moves, the start keeps its direction");
+    prj = step(&pl, &prj, "add_shape", json!({ "page": pg, "kind": "polygon", "points": [[20, 200], [60, 200], [40, 240]] }), true, &[page]);
+    let poly = prj.pages[0].graphics().shapes()[2].id;
+    prj = step(&pl, &prj, "update_shape", json!({ "page": pg, "id": poly, "points": [[20, 200], [60, 200], [60, 240], [20, 240]], "fill": true }), true, &[page]);
+    let s = &prj.pages[0].graphics().shapes()[2];
+    assert_eq!((s.pts.len(), s.fill), (4, true));
+    // A shape of no size (read from an old or imported file) still takes a new pen.
+    let id = prj.new_id();
+    prj.pages[0].graphics_mut().shapes_mut().push(Shape { id, kind: ShapeKind::Arc, ..Default::default() });
+    prj = step(&pl, &prj, "update_shape", json!({ "page": pg, "id": id, "width": 0.7 }), true, &[page]);
+    assert_eq!(prj.pages[0].graphics().shapes()[3].width, 0.7);
+}
+
+/// #860: what a shape cannot take is refused with no change and no step.
+#[test]
+fn shape_commands_refuse_invalid_input_without_a_change() {
+    use crate::builtin::step_testing::refused;
+    let pl = crate::Plugins::new(Vec::<String>::new());
+    let mut prj = Project::new_default();
+    let pg = prj.pages[0].name.clone();
+    prj = step(&pl, &prj, "add_shape", json!({ "page": pg, "kind": "line", "points": [[20, 20], [40, 20]] }), true, &[]);
+    let line = prj.pages[0].graphics().shapes()[0].id;
+    let add = |extra: Value| {
+        let mut a = json!({ "page": pg, "kind": "rectangle", "points": [[20, 40], [60, 80]] });
+        a.as_object_mut().unwrap().extend(extra.as_object().unwrap().clone());
+        a
+    };
+    let cases = [
+        ("add_shape", add(json!({ "kind": "spline" })), "Unknown shape kind: spline"),
+        ("add_shape", add(json!({ "page": "99" })), "No page named 99"),
+        ("add_shape", add(json!({ "points": [] })), "Two points needed"),
+        ("add_shape", add(json!({ "points": [[20, 40]] })), "Two points needed"),
+        ("add_shape", add(json!({ "points": [[20, 40], [21, 41]] })), "no size"),
+        ("add_shape", add(json!({ "points": [[20, 40], [1e39, 80]] })), "outside the page"),
+        ("add_shape", add(json!({ "points": [[20, 40], [500, 80]] })), "outside the page"),
+        ("add_shape", add(json!({ "kind": "polyline", "points": [[20, 40], [20, 40]] })), "at least two points"),
+        ("add_shape", add(json!({ "kind": "polygon", "points": [[20, 40], [40, 40]] })), "at least three points"),
+        ("add_shape", add(json!({ "kind": "circle", "points": [[100, 100]] })), "centre and a radius"),
+        ("add_shape", add(json!({ "kind": "circle", "points": [[100, 100]], "radius": 0 })), "no size"),
+        ("add_shape", add(json!({ "kind": "circle", "points": [[100, 100]], "radius": 1e39 })), "too large"),
+        ("add_shape", add(json!({ "kind": "circle", "points": [[400, 100]], "radius": 40 })), "would leave the page"),
+        ("add_shape", add(json!({ "kind": "circle", "points": [[12, 100], [12, 120]] })), "would leave the page"),
+        ("add_shape", add(json!({ "points": [[4, 4], [100, 40]], "angle": 45 })), "would leave the page"),
+        ("add_shape", add(json!({ "points": [[20, 40], [60, 41]] })), "no size"),
+        ("add_shape", add(json!({ "kind": "ellipse", "points": [[20, 40], [20, 80]] })), "no size"),
+        ("add_shape", add(json!({ "kind": "polygon", "points": [[20, 40], [60, 40], [20, 40]] })), "at least three points"),
+        ("add_shape", add(json!({ "layer": " Links" })), "No layer  Links"),
+        ("add_shape", add(json!({ "kind": "arc", "points": [[100, 100], [120, 100]] })), "sweep other than 0"),
+        ("add_shape", add(json!({ "kind": "arc", "points": [[100, 100], [120, 100]], "sweep": 400 })), "sweep"),
+        ("add_shape", add(json!({ "radius": 5 })), "radius does not apply"),
+        ("add_shape", add(json!({ "sweep": 5 })), "sweep does not apply"),
+        ("add_shape", add(json!({ "kind": "line", "angle": 5 })), "angle does not apply"),
+        ("add_shape", add(json!({ "line_type": "dash_dot" })), "layer with the line type dash-dot"),
+        ("add_shape", add(json!({ "line_type": "wavy" })), "Unknown line style: wavy"),
+        ("add_shape", add(json!({ "width": 6 })), "width"),
+        ("add_shape", add(json!({ "width": -1 })), "width"),
+        ("add_shape", add(json!({ "color": "orange" })), "Not a colour"),
+        ("add_shape", add(json!({ "layer": "Nowhere" })), "No layer Nowhere"),
+        ("add_shape", add(json!({ "kind": "line", "fill": true })), "Only closed shapes can be filled"),
+        ("update_shape", json!({ "page": pg, "id": 4242, "width": 1 }), "No shape with id 4242"),
+        ("update_shape", json!({ "page": "99", "id": line, "width": 1 }), "No page named 99"),
+        ("update_shape", json!({ "page": pg, "id": line, "points": [[20, 20], [40, 20], [60, 20]] }), "Two points needed"),
+        ("update_shape", json!({ "page": pg, "id": line, "radius": 3 }), "radius does not apply"),
+        ("update_shape", json!({ "page": pg, "id": line, "points": [[20, 20], [500, 20]] }), "outside the page"),
+        ("update_shape", json!({ "page": pg, "id": line, "width": 1, "color": "#12" }), "Not a colour"),
+    ];
+    for (name, args, error) in cases {
+        let err = refused(&pl, &prj, name, args.clone());
+        assert!(err.contains(error), "{name} {args}: {err}");
+    }
+}
+
+/// #860: an old project whose pages repeat an id gets no refusal of `add_shape` and
+/// `update_shape` that `add_text` and `update_text` do not have.
+#[test]
+fn shape_commands_treat_repeated_page_ids_as_the_text_commands_do() {
+    use crate::builtin::step_testing::attempt;
+    let pl = crate::Plugins::new(Vec::<String>::new());
+    let mut prj = Project::new_default();
+    let pg = prj.pages[0].name.clone();
+    prj = step(&pl, &prj, "add_shape", json!({ "page": pg, "kind": "line", "points": [[20, 20], [40, 20]] }), true, &[]);
+    prj = step(&pl, &prj, "add_text", json!({ "page": pg, "x": 20, "y": 60, "text": "x" }), true, &[]);
+    let (shape, text) = (prj.pages[0].graphics().shapes()[0].id, prj.pages[0].texts[0].id);
+    let mut second = prj.pages[0].clone();
+    second.name = "2".into();
+    prj.pages.push(second);
+    let ok = |name: &str, args: Value| attempt(&pl, &prj, name, args).0.is_ok();
+    assert_eq!(
+        ok("add_shape", json!({ "page": pg, "kind": "line", "points": [[20, 100], [40, 100]] })),
+        ok("add_text", json!({ "page": pg, "x": 20, "y": 100, "text": "y" }))
+    );
+    assert_eq!(ok("update_shape", json!({ "page": pg, "id": shape, "width": 1 })), ok("update_text", json!({ "page": pg, "id": text, "bold": true })));
+}
+
+/// #875 review: the kind names of `get_page` and of the answer are taken back, a closing
+/// point of a polygon is dropped, and an empty layer is the default layer while a named one
+/// is looked up as given.
+#[test]
+fn shapes_take_back_their_listed_kinds_closing_points_and_layers() {
+    let mut prj = Project::new_default();
+    prj.layers.push(graphics::Layer::new("Links"));
+    prj.default_layers.shape = "Links".into();
+    let mut s = crate::builtin::testing::with_project(prj);
+    let pg = s.project().unwrap().pages[0].name.clone();
+    let run = crate::builtin::testing::run;
+    let rect = run(&mut s, "add_shape", json!({ "page": pg, "kind": "rectangle", "points": [[20, 40], [60, 80]] })).unwrap();
+    let again = run(&mut s, "add_shape", json!({ "page": pg, "kind": rect["kind"], "points": [[20, 40], [60, 80]], "layer": "" })).unwrap();
+    assert_eq!((again["kind"].as_str(), again.get("layer")), (Some("Rect"), None), "Rect is taken back; empty: the default layer");
+    for kind in ["Line", "Circle", "Ellipse", "Arc", "Polyline", "Polygon"] {
+        let points = match kind {
+            "Polygon" => json!([[100, 100], [140, 100], [120, 140]]),
+            _ => json!([[100, 100], [120, 120]]),
+        };
+        let sweep = if kind == "Arc" { json!(90) } else { Value::Null };
+        let out = run(&mut s, "add_shape", json!({ "page": pg, "kind": kind, "points": points, "sweep": sweep })).unwrap();
+        assert_eq!(out["kind"], kind);
+    }
+    let closed = run(&mut s, "add_shape", json!({ "page": pg, "kind": "polygon", "points": [[20, 200], [60, 200], [40, 240], [20, 200]] })).unwrap();
+    assert_eq!(shape_of(s.project().unwrap(), &closed["id"]).pts.len(), 3, "the closing point is dropped");
+    assert_eq!(shape_of(s.project().unwrap(), &rect["id"]).layer, "Links");
+    let blank = run(&mut s, "update_shape", json!({ "page": pg, "id": rect["id"], "layer": " " })).unwrap();
+    assert_eq!(blank.get("layer"), None, "blank: the default layer");
+}
+
+fn label_texts(svg: &str, text: &str) -> usize {
+    svg.matches(&format!(">{text}</text>")).count()
+}
+
+/// The page of issue #888: an L1 wire without a colour of its own, and a wire between
+/// two coils set to RD and 1.5 mm²; returns the ids of both.
+fn issue_888_page(s: &mut Session) -> (u64, u64) {
+    run(s, "place_symbol", json!({"page":"1","symbol":"pot_l1","x":200,"y":80})).unwrap();
+    for (tag, x, y) in [("-K3", 200, 140), ("-K1", 100, 100), ("-K2", 100, 160)] {
+        run(s, "place_symbol", json!({"page":"1","symbol":"coil","x":x,"y":y,"tag":tag})).unwrap();
+    }
+    let l1 = run(s, "connect", json!({"page":"1","from":"L1:1","to":"-K3:A1"})).unwrap()["ids"][0].as_u64().unwrap();
+    let k = run(s, "connect", json!({"page":"1","from":"-K1:A2","to":"-K2:A1"})).unwrap()["ids"][0].as_u64().unwrap();
+    run(s, "update_wire", json!({"page":"1","id":k,"color":"RD","cross_section":"1.5 mm²"})).unwrap();
+    (l1, k)
+}
+
+fn label(kind: &str) -> Value {
+    json!({"items":[{"kind":kind,"along":0.5,"offset":[1,0],"size":3.5,"anchor":"Left","angle":0}]})
+}
+
+#[test]
+fn colour_labels_show_the_resulting_colour_of_the_wire() {
+    let mut s = crate::builtin::testing::new_session();
+    let (l1, k) = issue_888_page(&mut s);
+    let before = page_svg(s.project().unwrap(), 0);
+    for id in [l1, k] {
+        run(&mut s, "update_wire", json!({"page":"1","id":id,"labels":label("Color")})).unwrap();
+    }
+    let page = run(&mut s, "get_page", json!({"page":"1"})).unwrap();
+    let resulting = |id: u64| page["wires"].as_array().unwrap().iter().find(|w| w["id"] == id).unwrap()["resulting_color"].clone();
+    assert_eq!((resulting(l1), resulting(k)), (json!("BK"), json!("RD")));
+    let svg = page_svg(s.project().unwrap(), 0);
+    assert_eq!(label_texts(&svg, "BK") - label_texts(&before, "BK"), 1, "the L1 wire takes BK from its potential");
+    assert_eq!(label_texts(&svg, "RD") - label_texts(&before, "RD"), 1, "the -K1/-K2 wire keeps its own RD");
+}
+
+#[test]
+fn labels_of_a_wire_with_only_the_defaults_show_the_defaults() {
+    let mut s = crate::builtin::testing::new_session();
+    run(&mut s, "set_wire_defaults", json!({"color":"VT","cross_section":"0.75 mm²"})).unwrap();
+    let id = run(&mut s, "add_wire", json!({"page":"1","points":[[40,40],[80,40]]})).unwrap()["ids"][0].as_u64().unwrap();
+    let both = json!({"items":[{"kind":"Color","along":0.5,"offset":[0,-1]},{"kind":"CrossSection","along":0.5,"offset":[0,2]}]});
+    run(&mut s, "update_wire", json!({"page":"1","id":id,"labels":both})).unwrap();
+    let svg = page_svg(s.project().unwrap(), 0);
+    assert_eq!((label_texts(&svg, "VT"), label_texts(&svg, "0.75 mm²")), (1, 1));
+}
+
+#[test]
+fn cross_section_labels_show_the_own_or_the_resulting_cross_section() {
+    let mut s = crate::builtin::testing::new_session();
+    let (l1, k) = issue_888_page(&mut s);
+    for id in [l1, k] {
+        run(&mut s, "update_wire", json!({"page":"1","id":id,"labels":label("CrossSection")})).unwrap();
+    }
+    let page = run(&mut s, "get_page", json!({"page":"1"})).unwrap();
+    let cross = |id: u64| page["wires"].as_array().unwrap().iter().find(|w| w["id"] == id).unwrap()["resulting_cross_section"].as_str().unwrap().to_string();
+    let (own, resulting) = (cross(k), cross(l1));
+    assert_ne!(own, resulting);
+    let svg = page_svg(s.project().unwrap(), 0);
+    assert_eq!((label_texts(&svg, &own), label_texts(&svg, &resulting)), (1, 1), "{own} and {resulting}");
+    run(&mut s, "update_wire", json!({"page":"1","id":k,"cross_section":"4 mm²"})).unwrap();
+    assert_eq!(label_texts(&page_svg(s.project().unwrap(), 0), "4 mm²"), 1, "the label follows the wire");
+}
+
+#[test]
+fn cross_section_labels_round_trip_through_update_wire_and_the_project_file() {
+    let mut s = crate::builtin::testing::new_session();
+    let id = run(&mut s, "add_wire", json!({"page":"1","points":[[40,40],[80,40]]})).unwrap()["ids"][0].as_u64().unwrap();
+    let layout = label("CrossSection");
+    let changed = run(&mut s, "update_wire", json!({"page":"1","id":id,"cross_section":"1.5 mm²","labels":layout})).unwrap();
+    assert_eq!(changed["labels"][0]["kind"], "CrossSection");
+    let saved = s.project().unwrap().to_json();
+    let reopened = Project::from_json(&saved).unwrap();
+    assert_eq!(reopened.pages[0].wires[0].labels, s.project().unwrap().pages[0].wires[0].labels);
+    assert_eq!(reopened.to_json(), saved);
+    let read = run(&mut s, "update_wire", json!({"page":"1","id":id})).unwrap();
+    assert_eq!(read["labels"], changed["labels"]);
+}
+
+#[test]
+fn update_wire_refuses_label_kinds_it_does_not_know() {
+    let mut s = crate::builtin::testing::new_session();
+    let id = run(&mut s, "add_wire", json!({"page":"1","points":[[40,40],[80,40]]})).unwrap()["ids"][0].as_u64().unwrap();
+    let before = s.project().unwrap().pages[0].wires[0].labels.clone();
+    for kind in ["Colour", "cross_section", "Unknown"] {
+        let err = run(&mut s, "update_wire", json!({"page":"1","id":id,"labels":label(kind)})).unwrap_err();
+        assert!(err.contains("Invalid wire label layout"), "{kind}: {err}");
+    }
+    assert_eq!(s.project().unwrap().pages[0].wires[0].labels, before, "nothing stored");
+    run(&mut s, "update_wire", json!({"page":"1","id":id,"labels":label("CrossSection")})).unwrap();
+}
+
+#[test]
+fn user_pin_designation_sides_are_editable_and_invalid_changes_are_atomic() {
+    use openecraft_core::symlib::{UserPin, UserSymbol};
+    let mut s = new_session();
+    s.project_mut().unwrap().symbols.push(UserSymbol { key: "user:port".into(), pins: vec![UserPin::default(); 2], ..Default::default() });
+    let set = run(&mut s, "set_pin_designation_side", json!({ "symbol": "user:port", "pin": 1, "side": "right" })).unwrap();
+    assert_eq!(set["side"], "right");
+    assert_eq!(s.project().unwrap().symbols[0].pin_label_sides, [(1, LabelSide::Right)].into());
+    let definitions = run(&mut s, "list_symbols", json!({ "query": "user:port" })).unwrap();
+    assert_eq!(definitions[0]["pin_label_sides"]["1"], "right");
+    let before = s.project().unwrap().symbols[0].clone();
+    for (symbol, pin, side) in [("user:port", 2, "right"), ("user:port", 0, "up"), ("user:port", -1, "left"), ("user:none", 0, "left")] {
+        assert!(run(&mut s, "set_pin_designation_side", json!({ "symbol": symbol, "pin": pin, "side": side })).is_err());
+        assert_eq!(s.project().unwrap().symbols[0], before);
+    }
+    run(&mut s, "set_pin_designation_side", json!({ "symbol": "user:port", "pin": 1, "side": "auto" })).unwrap();
+    assert!(s.project().unwrap().symbols[0].pin_label_sides.is_empty());
+}
+
+#[test]
+fn macros_carry_the_preferred_designation_sides_of_their_symbols() {
+    let mut s = new_session();
+    let x = [0.0, 5.0, 10.0, 15.0];
+    let m = json!({"name": "Breaker", "clip": {
+        "symbol_defs": [{
+            "key": "user:four_pole", "name": "Four-pole breaker",
+            "prims": x.iter().map(|x| json!({"Line": {"a": {"x": x, "y": 0.0}, "b": {"x": x, "y": 5.0}, "dashed": false}})).collect::<Vec<_>>(),
+            "pins": x.iter().enumerate().map(|(k, x)| json!({"pos": {"x": x, "y": 0.0}, "label": (2 * k + 1).to_string()})).collect::<Vec<_>>(),
+            "pin_label_sides": {"0": "right", "1": "right", "2": "right", "3": "right"}
+        }],
+        "symbols": [{"id": 1, "sym": "user:four_pole", "pos": {"x": 0, "y": 0}, "rot": 1, "pins": ["1", "3", "5", "7"]}]
+    }});
+    run(&mut s, "insert_macro", json!({ "page": "1", "macro": m.to_string(), "x": 40, "y": 40 })).unwrap();
+    let prj = s.project().unwrap();
+    assert_eq!(prj.symbols[0].pin_label_sides.len(), 4);
+    let id = prj.pages[0].symbols.iter().find(|x| x.sym == "user:four_pole").unwrap().id;
+    for pin in ["1", "3", "5", "7"] {
+        let place = run(&mut s, "place_pin_label", json!({ "page": "1", "id": id, "pin": pin })).unwrap();
+        // Right of the symbol turned a quarter clockwise is below on the page.
+        assert_eq!(place["side"], "below", "{place}");
+    }
 }

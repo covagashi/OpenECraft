@@ -263,12 +263,13 @@ pub fn title_of<'a>(column: &'a str, headers: &[&str], titles: &[&'a str]) -> &'
 }
 
 /// Shown columns in their order, then the hidden ones; with their widths. `headers`
-/// are the keys stored in the form, `titles` what the user sees; returns the edit and a shown
-/// column to move (its header) with the one to put it before, for `move_report_column`.
-pub fn columns_editor(ui: &mut egui::Ui, form: &mut ReportForm, headers: &[&str], titles: &[&str], widths: &[f32]) -> (Edit, Option<(String, Option<String>)>) {
+/// are the keys stored in the form, `titles` what the user sees, `on_demand` the columns shown
+/// only when the form names them (the part data of the bill of materials); returns the edit and
+/// a shown column to move (its header) with the one to put it before, for `move_report_column`.
+pub fn columns_editor(ui: &mut egui::Ui, form: &mut ReportForm, headers: &[&str], titles: &[&str], widths: &[f32], on_demand: &[usize]) -> (Edit, Option<(String, Option<String>)>) {
     ui.label(RichText::new(tr("Columns")).strong());
-    let texts: Vec<Text> = headers.iter().map(|h| Text::Owned(h.to_string())).collect();
-    let shown: Vec<usize> = forms::report_columns(Some(form), &texts);
+    let table = openecraft_core::table::Table { headers: headers.iter().map(|h| Text::Owned(h.to_string())).collect(), on_demand: on_demand.to_vec(), ..Default::default() };
+    let shown: Vec<usize> = forms::report_columns(Some(form), &table);
     let mut order: Vec<(usize, bool)> = shown.iter().map(|&c| (c, true)).collect();
     order.extend((0..headers.len()).filter(|c| !shown.contains(c)).map(|c| (c, false)));
     let (mut edit, mut changed) = (Edit::None, false);
@@ -330,8 +331,7 @@ pub fn columns_editor(ui: &mut egui::Ui, form: &mut ReportForm, headers: &[&str]
     }
     if changed {
         let cols: Vec<usize> = order.iter().filter(|(_, on)| *on).map(|(c, _)| *c).collect();
-        let all_in_order = cols.len() == headers.len() && cols.iter().enumerate().all(|(i, c)| i == *c);
-        form.columns = if all_in_order || cols.is_empty() { Vec::new() } else { cols.iter().map(|&c| headers[c].to_string()).collect() };
+        form.columns = if cols.is_empty() { Vec::new() } else { forms::column_list(&table, &cols) };
     }
     (edit, None)
 }

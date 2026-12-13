@@ -1,16 +1,16 @@
 #![allow(unused_imports)]
 use openecraft_core::ops::*;
 // uses of the module
-use openecraft_i18n::{tr, tr_const, tr_fmt};
-use openecraft_core::geom::{on_segment_interior, P, R, GRID};
-use openecraft_core::model::*;
-use openecraft_core::model::released::Refusal;
-use openecraft_core::model::structure::Aspect;
-use openecraft_core::sections;
-use openecraft_core::symlib::Symbols;
-use openecraft_core::symbols::{ContactKind, Func, PinKind, SymbolDef};
-use std::collections::{BTreeMap, BTreeSet, HashMap};
-use openecraft_core::model::ops::Clip;
+use openecraft_i18n::{tr, tr_const, tr_fmt};
+use openecraft_core::geom::{on_segment_interior, P, R, GRID};
+use openecraft_core::model::*;
+use openecraft_core::model::released::Refusal;
+use openecraft_core::model::structure::Aspect;
+use openecraft_core::sections;
+use openecraft_core::symlib::Symbols;
+use openecraft_core::symbols::{ContactKind, Func, PinKind, SymbolDef};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
+use openecraft_core::model::ops::Clip;
 use openecraft_core::ops::emit::{delete_ops, emit, move_ops, paste_ops, place_symbol_ops, rotate_ops};
 
 #[test]
@@ -1052,14 +1052,18 @@ fn a_replaced_symbol_keeps_its_data_and_its_wires_follow_the_new_connection_poin
     assert_eq!(prj.pages[0].wires[0].b, p(60., 176.));
     assert_eq!(prj.pages[0].symbols[0].pins, ["DI0"]);
 
-    // A symbol with fewer connection points: the wire of the one it lacks stays open.
+    // A symbol with fewer connection points: the wire of the one it lacks stays open,
+    // and so does no source or target preset on it.
+    prj.pages[0].symbols[1].pin_ends = BTreeMap::from([(0, ConnectionEnd::Source), (1, ConnectionEnd::Target)]);
     replace_symbol(&mut prj, 0, 2, "plc_in").unwrap();
     assert_eq!((prj.pages[0].wires[1].b, prj.pages[0].wires[2].a), (a1, a2));
     assert_eq!(prj.pages[0].symbols[1].pins, ["A1"]);
-    // And one with more gets the designations of its new points.
+    assert_eq!(prj.pages[0].symbols[1].pin_ends, BTreeMap::from([(0, ConnectionEnd::Source)]));
+    // And one with more gets the designations of its new points, without the preset dropped before.
     prj.pages[0].symbols[1].pins[0] = "X1".into();
     replace_symbol(&mut prj, 0, 2, "coil").unwrap();
     assert_eq!(prj.pages[0].symbols[1].pins, ["X1", "A2"]);
+    assert_eq!(prj.pages[0].symbols[1].pin_ends.get(&1), None);
 
     assert!(replace_symbol(&mut prj, 0, 1, "nothing").is_err());
     assert!(replace_symbol(&mut prj, 0, 1, openecraft_core::symbols::DEVICE_BOX).is_err());
@@ -1226,4 +1230,53 @@ fn a_pasted_copy_carries_no_foreign_key() {
     assert!(!paste(&mut prj, pi, &m.clip, p(340.0, 200.0)).is_empty());
     // The copies are new objects for the other system: the keys stay those of the original.
     assert_eq!(prj.foreign_keys, keys);
+}
+
+/// The middle of column `column` and row `row` (1-based) of page `page`'s frame.
+fn cell(prj: &Project, page: usize, column: usize, row: usize) -> P {
+    let f = openecraft_core::frame::of_page(prj, page);
+    p(f.area().min.x + f.column_width() * (column as f32 - 0.5), f.area().min.y + f.row_height() * (row as f32 - 0.5))
+}
+
+#[test]
+fn devices_placed_by_format_are_tagged_by_page_column_and_row() {
+    let mut prj = Project::default();
+    prj.pages[0].name = "9".into();
+    prj.device_tags.by_format = true;
+    prj.device_tags.format = "{letter}{page:2}.{column}{row}".into();
+    let mut ctx = PlaceCtx::default();
+    let coil = prj.symbol("coil").unwrap();
+    let at = cell(&prj, 0, 2, 2);
+    let k = new_symbol(&mut prj, 0, &ctx, &coil, at, 0, false);
+    assert_eq!(k.tag, "-K09.2B");
+    ctx.remember(&prj, &k);
+    prj.pages[0].symbols.push(k);
+    // A contact of the coil keeps the tag of its device wherever it is placed.
+    let no = prj.symbol("no").unwrap();
+    let far = cell(&prj, 0, 5, 4);
+    let contact = new_symbol(&mut prj, 0, &ctx, &no, far, 0, false);
+    assert_eq!(contact.tag, "-K09.2B");
+    prj.pages[0].symbols.push(contact);
+    // A second coil in the same place gets a tag of its own.
+    let second = new_symbol(&mut prj, 0, &PlaceCtx::default(), &coil, at, 0, false);
+    assert_eq!(second.tag, "-K09.2B.2");
+    // Without the format: letters and counter, as before.
+    prj.device_tags.by_format = false;
+    assert_eq!(new_symbol(&mut prj, 0, &PlaceCtx::default(), &coil, at, 0, false).tag, "-K1");
+}
+
+#[test]
+fn placing_by_ops_marks_the_tag_as_given_automatically_and_undo_gives_it_again() {
+    let mut prj = Project::default();
+    let coil = prj.symbol("coil").unwrap();
+    let (_, ops) = place_symbol_ops(&prj, 0, &PlaceCtx::default(), &coil, p(40.0, 40.0), 0, false).unwrap();
+    assert!(ops.iter().any(|op| matches!(op, openecraft_core::engine::Op::Typed(openecraft_core::engine::TypedOp::Allocate { value, .. }) if value == "-K1")));
+    let before = prj.clone();
+    prj.apply_step(&ops).unwrap();
+    assert_eq!(prj.all_tags(), ["-K1"]);
+    let back: Vec<_> = ops.iter().rev().map(openecraft_core::engine::Op::inverse).collect();
+    prj.apply_step(&back).unwrap();
+    assert_eq!(prj, before);
+    let (_, again) = place_symbol_ops(&prj, 0, &PlaceCtx::default(), &coil, p(40.0, 40.0), 0, false).unwrap();
+    assert_eq!(again, ops);
 }
