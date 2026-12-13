@@ -32,3 +32,5 @@ openecraft-dwg = { path = "../crates/openecraft-dwg" }
 
 [dev-dependencies]
 sevenz-rust2 = { version = "0.24", default-features = false, features = ["compress"] }
+# The edits of the editor in the tests of its local host (`Session::edit`).
+openecraft-session = { path = "../crates/openecraft-session", features = ["test-support"] }
