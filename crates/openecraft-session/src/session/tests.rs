@@ -3074,7 +3074,7 @@ fn save_as_into_a_new_folder_then_deleting_the_old_one_shows_every_page() {
     show(&mut s, [0]);
     // An edit: the undo step holds the drawing before it.
     let id = s.prj.pages[1].graphics().shapes()[0].id;
-    s.prj.legacy_mut().pages[1].graphics_mut().shapes_mut()[0].a.x += 10.0;
+    s.prj.test_edit().pages[1].graphics_mut().shapes_mut()[0].a.x += 10.0;
     s.commit(true);
     ProjectFolder::create(&dir.join("b"), &s.prj).unwrap();
     s.file_name = Some(manifest_in(&dir.join("b")).display().to_string());
@@ -3143,7 +3143,7 @@ fn a_page_shown_beside_the_one_worked_in_keeps_its_drawing() {
 fn save_as_takes_over_the_drawings_only_the_history_holds() {
     let (dir, _manifest, mut s) = drawn_folder("drawn-history");
     let whole = Project::from_json(&s.prj.to_json()).unwrap();
-    s.prj.legacy_mut().pages = whole.pages;
+    s.prj.test_edit().pages = whole.pages;
     s.commit(true);
     assert!(s.prj.pages.iter().all(|pg| pg.graphics_on_disk().is_none()));
     assert!(s.history.committed().pages.iter().all(|pg| pg.graphics_on_disk().is_some_and(|cell| !cell.is_loaded())), "the history keeps the pages on disk");
@@ -3171,7 +3171,7 @@ fn pages_leaving_the_list_compare_the_drawings_in_memory_only_after_a_write() {
     let (_dir, _manifest, mut s) = drawn_folder("drawn-compare");
     let drawings = s.drawings.clone().unwrap();
     // Edits not written (a folder that cannot be written): every drawing in memory.
-    for pg in &mut s.prj.legacy_mut().pages {
+    for pg in &mut s.prj.test_edit().pages {
         let id = pg.id;
         pg.graphics_mut().shapes_mut().push(openecraft_core::model::Shape { id: id + 1_000_000, ..Default::default() });
     }
@@ -3195,7 +3195,7 @@ fn save_as_notes_drawings_of_undo_steps_the_old_folder_cannot_give() {
     let page = s.prj.pages[1].id;
     // An edit the folder did not take (it cannot be written): the history keeps the drawing before
     // it on disk once the page left the pages shown last.
-    s.prj.legacy_mut().pages[1].graphics_mut().shapes_mut().push(openecraft_core::model::Shape { id: 9_999_999, ..Default::default() });
+    s.prj.test_edit().pages[1].graphics_mut().shapes_mut().push(openecraft_core::model::Shape { id: 9_999_999, ..Default::default() });
     show(&mut s, 0..40);
     assert!(s.history.committed().pages[1].graphics_on_disk().is_some_and(|cell| !cell.is_loaded()));
     std::fs::write(manifest.parent().unwrap().join(openecraft_core::storage::graphics::path(page)), b"{\"shapes\": [{\"id\": ").unwrap();
