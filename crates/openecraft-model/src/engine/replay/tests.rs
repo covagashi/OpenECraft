@@ -334,3 +334,23 @@ fn a_conflict_taken_after_another_of_its_object_is_built_over_the_project_then()
     assert_eq!(taken.pages[0].texts[0], text(17, "A", 4.0));
     assert!(matches!(report.conflicts[0].take(&mut taken), Retaken::Already));
 }
+
+#[test]
+fn a_counter_is_raised_once_and_never_taken_back() {
+    let allocate = |before, after| TypedOp::Allocate { group: "device".into(), scope: "K".into(), value: "-K3".into(), before, after };
+    let counter = |p: &Project| p.numbering.counter("device", "K");
+    let mut p = project();
+    p.numbering.set_counter("device", "K", Some(2));
+    let first = replay_all(&mut p, &[line(1, vec![allocate(Some(2), Some(3))])]);
+    assert_eq!((counter(&p), first.applied), (Some(3), 1));
+    let again = replay_all(&mut p, &[line(1, vec![allocate(Some(2), Some(3))])]);
+    assert_eq!((counter(&p), again.already), (Some(3), 1), "replayed twice: raised once");
+    // The files gave further numbers meanwhile: the counter stays where they left it.
+    p.numbering.set_counter("device", "K", Some(5));
+    let past = replay_all(&mut p, &[line(2, vec![allocate(Some(3), Some(4))])]);
+    assert_eq!((counter(&p), past.already, past.conflicts.len()), (Some(5), 1, 0));
+    // Behind the line's value: raised to it, from where the files have it.
+    p.numbering.set_counter("device", "K", Some(1));
+    let behind = replay_all(&mut p, &[line(3, vec![allocate(Some(3), Some(4))])]);
+    assert_eq!((counter(&p), behind.merged), (Some(4), 1));
+}
