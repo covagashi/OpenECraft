@@ -1346,6 +1346,7 @@ Overvoltage relay	過電圧継電器
 Own item {}	独自項目 {}
 P&ID / process (ISO 10628)	P&ID / プロセス (ISO 10628)
 P&ID number	P&ID 番号
+PCT loop {}	計装ループ {}
 PCT loop {} has no instrument in the P&ID	計装ループ {} には P&ID 内に計器がありません
 PCT loop {} is in the P&ID but not in the pre-planning	計装ループ {} は P&ID にありますが、事前計画にありません
 PCT loop {}: devices not in the schematic yet: {}	計装ループ {}: まだ回路図にないデバイス: {}

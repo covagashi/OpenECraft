@@ -502,12 +502,14 @@ pub enum ReportRoot {
     Hose,
     /// The rows of the tubing list: the hoses of one line type, size, part and medium.
     Tubing,
+    /// The PCT loops of the analysis, as the PCT loop list lists them.
+    PctLoop,
 }
 
 impl ReportRoot {
     /// The rows come from an analysis of the project, not from the project alone.
     pub fn analysed(self) -> bool {
-        matches!(self, ReportRoot::Net | ReportRoot::PlcChannel | ReportRoot::Hose | ReportRoot::Tubing)
+        matches!(self, ReportRoot::Net | ReportRoot::PlcChannel | ReportRoot::Hose | ReportRoot::Tubing | ReportRoot::PctLoop)
     }
 }
 

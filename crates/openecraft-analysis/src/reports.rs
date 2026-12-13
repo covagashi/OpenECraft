@@ -546,13 +546,24 @@ fn pct_loops(prj: &Project, idx: &Index) -> Table {
         (tr_const!("Status"), 0.9),
     ]);
     for l in openecraft_core::process::loops(prj, idx) {
-        let first = l.functions.first().map(String::as_str).unwrap_or("");
-        t.push(
-            vec![l.name, l.description, l.functions.join(", "), openecraft_core::process::variable(first).into(), l.range, l.devices.join(", "), l.status.title().into()],
-            l.target,
-        );
+        t.push(pct_loop_cells(&l).map(|(_, v)| v.text()).into(), l.target);
     }
     t
+}
+
+/// The cells of a PCT loop in the PCT loop list, each with its property name in a report
+/// definition.
+pub(crate) fn pct_loop_cells(l: &openecraft_core::process::LoopInfo) -> [(&'static str, Value); 7] {
+    let first = l.functions.first().map(String::as_str).unwrap_or("");
+    [
+        ("name", text_value(&l.name)),
+        ("description", text_value(&l.description)),
+        ("functions", text_value(&l.functions.join(", "))),
+        ("variable", text_value(openecraft_core::process::variable(first))),
+        ("range", text_value(&l.range)),
+        ("devices", text_value(&l.devices.join(", "))),
+        ("status", text_value(l.status.title())),
+    ]
 }
 
 pub(crate) fn loc_str(prj: &Project, page: usize, pos: openecraft_core::geom::P) -> String {

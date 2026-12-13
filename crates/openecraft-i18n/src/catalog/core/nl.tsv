@@ -1385,6 +1385,7 @@ Overvoltage relay	Overspanningsrelais
 Own item {}	Eigen punt {}
 P&ID / process (ISO 10628)	P&ID / proces (ISO 10628)
 P&ID number	P&ID-nummer
+PCT loop {}	PCT-lus {}
 PCT loop {} has no instrument in the P&ID	PCT-lus {} heeft geen instrument in het P&ID
 PCT loop {} is in the P&ID but not in the pre-planning	PCT-lus {} staat in het P&ID maar niet in de voorplanning
 PCT loop {}: devices not in the schematic yet: {}	PCT-lus {}: apparaten nog niet in het schema: {}

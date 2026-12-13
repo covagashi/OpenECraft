@@ -1384,6 +1384,7 @@ Overvoltage relay	Ylijänniterele
 Own item {}	Oma kohta {}
 P&ID / process (ISO 10628)	PI / prosessi (ISO 10628)
 P&ID number	PI-kaavion numero
+PCT loop {}	Instrumentointipiiri {}
 PCT loop {} has no instrument in the P&ID	Instrumentointipiirillä {} ei ole instrumenttia PI-kaaviossa
 PCT loop {} is in the P&ID but not in the pre-planning	Instrumentointipiiri {} on PI-kaaviossa, mutta ei esisuunnittelussa
 PCT loop {}: devices not in the schematic yet: {}	Instrumentointipiiri {}: laitteita ei vielä piirikaaviossa: {}

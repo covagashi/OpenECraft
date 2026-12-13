@@ -1384,6 +1384,7 @@ Overvoltage relay	Relé de sobretensão
 Own item {}	Item próprio {}
 P&ID / process (ISO 10628)	P&ID / processo (ISO 10628)
 P&ID number	Número do P&ID
+PCT loop {}	Malha de instrumentação {}
 PCT loop {} has no instrument in the P&ID	A malha de instrumentação {} não tem instrumento no P&ID
 PCT loop {} is in the P&ID but not in the pre-planning	A malha de instrumentação {} está no P&ID, mas não no pré-planejamento
 PCT loop {}: devices not in the schematic yet: {}	Malha de instrumentação {}: dispositivos ainda não estão no esquema elétrico: {}

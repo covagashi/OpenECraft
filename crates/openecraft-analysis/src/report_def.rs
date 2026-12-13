@@ -81,6 +81,7 @@ pub fn run(prj: &Project, an: &Analysis, def: &ReportDef) -> Result<Table, Strin
         ReportRoot::PlcChannel => Some(DerivedRows::plc(prj, &an.netlist)),
         ReportRoot::Hose => Some(DerivedRows::hoses(prj, &an.open)),
         ReportRoot::Tubing => Some(DerivedRows::tubing(prj, &an.open)),
+        ReportRoot::PctLoop => Some(DerivedRows::loops(prj, &an.index)),
         _ => None,
     };
     let eval = |obj: &Object, text: &str| -> Value {
@@ -225,7 +226,7 @@ fn objects(prj: &Project, root: ReportRoot, derived: Option<&DerivedRows>) -> Ve
             })
             .collect(),
         ReportRoot::Part => prj.parts.iter().map(|p| (Object::Part(p.number.clone()), None)).collect(),
-        ReportRoot::Net | ReportRoot::PlcChannel | ReportRoot::Hose | ReportRoot::Tubing => derived.map(|d| (0..d.rows.len()).map(|i| (Object::Derived(d.kind, i as u32), d.rows[i].1)).collect()).unwrap_or_default(),
+        ReportRoot::Net | ReportRoot::PlcChannel | ReportRoot::Hose | ReportRoot::Tubing | ReportRoot::PctLoop => derived.map(|d| (0..d.rows.len()).map(|i| (Object::Derived(d.kind, i as u32), d.rows[i].1)).collect()).unwrap_or_default(),
     }
 }
 
@@ -310,6 +311,13 @@ impl DerivedRows {
         let hoses = openecraft_core::fluid::hoses(prj, open);
         let rows = openecraft_core::fluid::tubing(prj, &hoses).iter().map(|m| (crate::reports::tubing_cells(m).to_vec(), None)).collect();
         DerivedRows { kind: DerivedKind::Tubing, rows }
+    }
+
+    /// The PCT loops in the order of the PCT loop list, each leading to its first instrument:
+    /// `name`, `description`, `functions`, `variable`, `range`, `devices` and `status`.
+    pub fn loops(prj: &Project, idx: &openecraft_core::index::Index) -> Self {
+        let rows = openecraft_core::process::loops(prj, idx).iter().map(|l| (crate::reports::pct_loop_cells(l).to_vec(), l.target)).collect();
+        DerivedRows { kind: DerivedKind::Loop, rows }
     }
 }
 

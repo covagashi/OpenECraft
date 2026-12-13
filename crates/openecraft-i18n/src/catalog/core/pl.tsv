@@ -1395,6 +1395,7 @@ Overvoltage relay	Przekaźnik nadnapięciowy
 Own item {}	Własny punkt {}
 P&ID / process (ISO 10628)	P&ID / procesy (ISO 10628)
 P&ID number	Numer P&ID
+PCT loop {}	Pętla AKPiA {}
 PCT loop {} has no instrument in the P&ID	Pętla AKPiA {} nie ma przyrządu na schemacie P&ID
 PCT loop {} is in the P&ID but not in the pre-planning	Pętla AKPiA {} jest na schemacie P&ID, ale nie w planowaniu wstępnym
 PCT loop {}: devices not in the schematic yet: {}	Pętla AKPiA {}: urządzenia jeszcze nie na schemacie: {}

@@ -1331,6 +1331,7 @@ Overvoltage relay	과전압 릴레이
 Own item {}	자체 항목 {}
 P&ID / process (ISO 10628)	P&ID / 공정(ISO 10628)
 P&ID number	P&ID 번호
+PCT loop {}	PCT 루프 {}
 PCT loop {} has no instrument in the P&ID	PCT 루프 {}에 P&ID의 계기가 없습니다
 PCT loop {} is in the P&ID but not in the pre-planning	PCT 루프 {}이(가) P&ID에는 있지만 사전 계획에는 없습니다
 PCT loop {}: devices not in the schematic yet: {}	PCT 루프 {}: 아직 회로도에 없는 장치: {}

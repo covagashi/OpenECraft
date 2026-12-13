@@ -1384,6 +1384,7 @@ Overvoltage relay	Aşırı gerilim rölesi
 Own item {}	Kendi madde {}
 P&ID / process (ISO 10628)	P&ID / proses (ISO 10628)
 P&ID number	P&ID numarası
+PCT loop {}	PCT döngüsü {}
 PCT loop {} has no instrument in the P&ID	PCT döngüsü {} için P&ID'de enstrüman yok
 PCT loop {} is in the P&ID but not in the pre-planning	PCT döngüsü {} P&ID'de var ancak ön planlamada yok
 PCT loop {}: devices not in the schematic yet: {}	PCT döngüsü {}: henüz şemada olmayan cihazlar: {}

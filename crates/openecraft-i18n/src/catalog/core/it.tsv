@@ -1384,6 +1384,7 @@ Overvoltage relay	Relè di massima tensione
 Own item {}	Voce propria {}
 P&ID / process (ISO 10628)	P&ID / processo (ISO 10628)
 P&ID number	Numero P&ID
+PCT loop {}	Loop PCT {}
 PCT loop {} has no instrument in the P&ID	Il loop PCT {} non ha strumenti nel P&ID
 PCT loop {} is in the P&ID but not in the pre-planning	Il loop PCT {} è nel P&ID ma non nella preprogettazione
 PCT loop {}: devices not in the schematic yet: {}	Loop PCT {}: dispositivi non ancora nello schema: {}

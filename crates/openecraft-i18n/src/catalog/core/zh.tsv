@@ -1323,6 +1323,7 @@ Overvoltage relay	过电压继电器
 Own item {}	自定义项目 {}
 P&ID / process (ISO 10628)	P&ID / 过程 (ISO 10628)
 P&ID number	P&ID 编号
+PCT loop {}	PCT 回路 {}
 PCT loop {} has no instrument in the P&ID	PCT 回路 {} 在 P&ID 中没有仪表
 PCT loop {} is in the P&ID but not in the pre-planning	PCT 回路 {} 在 P&ID 中，但不在预规划中
 PCT loop {}: devices not in the schematic yet: {}	PCT 回路 {}：设备尚未在原理图中：{}

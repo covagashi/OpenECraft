@@ -162,6 +162,18 @@ fn run_report_definition_lists_the_hoses_and_the_tubing_of_the_analysis() {
     assert_eq!(pieces, rows.len() - 1, "every hose is a piece of tubing");
 }
 
+#[test]
+fn run_report_definition_lists_the_pct_loops_of_the_analysis() {
+    let (p, _) = setup();
+    let prj = openecraft_core::sample::example("building_services").unwrap();
+    let def = json!({ "root": "pct_loop", "columns": [{ "header": "Loop", "format": "loop.name" }, { "header": "Functions", "format": "functions" }] }).to_string();
+    let out = read_answer(&p, &prj, "run_report_definition", json!({ "definition": def }));
+    let rows = out["rows"].as_array().unwrap();
+    assert!(!rows.is_empty(), "{rows:?}");
+    assert!(rows.iter().all(|r| !r[0].as_str().unwrap().is_empty()), "{rows:?}");
+    assert!(rows.iter().any(|r| r[1].as_str().unwrap().contains("TIC")), "{rows:?}");
+}
+
 /// The demo project with terminal diagram blocks at =A1, =A1.P2, =A10 and =B1+CAB1, their pages
 /// generated (one step, undone exactly).
 fn blocks_at_levels() -> (crate::Plugins, Project) {

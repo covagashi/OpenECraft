@@ -1384,6 +1384,7 @@ Overvoltage relay	Реле максимального напряжения
 Own item {}	Собственный пункт {}
 P&ID / process (ISO 10628)	P&ID / технологические процессы (ISO 10628)
 P&ID number	Номер P&ID
+PCT loop {}	Контур КИПиА {}
 PCT loop {} has no instrument in the P&ID	У контура КИПиА {} нет прибора на P&ID
 PCT loop {} is in the P&ID but not in the pre-planning	Контур КИПиА {} есть на P&ID, но не в предварительном проектировании
 PCT loop {}: devices not in the schematic yet: {}	Контур КИПиА {}: устройств ещё нет на схеме: {}

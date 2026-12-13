@@ -1656,6 +1656,7 @@ Own item {}	Eigener Punkt {}	Point propre {}	Punto propio {}
 Own meter	Eigener Zähler	Compteur propre	Contador propio
 P&ID / process (ISO 10628)	R&I / Verfahrenstechnik (ISO 10628)	P&ID / procédé (ISO 10628)	P&ID / proceso (ISO 10628)
 P&ID number	R&I-Nummer	Numéro P&ID	Número P&ID
+PCT loop {}	PLT-Stelle {}	Boucle CCP {}	Lazo PCT {}
 PCT loop {} has no instrument in the P&ID	PLT-Stelle {} hat kein Instrument im R&I-Fließschema	La boucle CCP {} n'a pas d'instrument dans le P&ID	El lazo PCT {} no tiene instrumento en el P&ID
 PCT loop {} is in the P&ID but not in the pre-planning	PLT-Stelle {} ist im R&I-Fließschema, aber nicht in der Vorplanung	La boucle CCP {} est dans le P&ID mais pas dans la pré-étude	El lazo PCT {} está en el P&ID pero no en la preplanificación
 PCT loop {}: devices not in the schematic yet: {}	PLT-Stelle {}: Betriebsmittel noch nicht im Schaltplan: {}	Boucle CCP {} : appareils pas encore dans le schéma : {}	Lazo PCT {}: equipos aún no en el esquema: {}

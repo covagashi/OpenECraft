@@ -1384,6 +1384,7 @@ Overvoltage relay	Överspänningsrelä
 Own item {}	Egen punkt {}
 P&ID / process (ISO 10628)	P&ID / process (ISO 10628)
 P&ID number	P&ID-nummer
+PCT loop {}	Instrumentslinga {}
 PCT loop {} has no instrument in the P&ID	Instrumentslinga {} har inget instrument i P&ID
 PCT loop {} is in the P&ID but not in the pre-planning	Instrumentslinga {} finns i P&ID men inte i förprojekteringen
 PCT loop {}: devices not in the schematic yet: {}	Instrumentslinga {}: apparater som inte finns i schemat ännu: {}

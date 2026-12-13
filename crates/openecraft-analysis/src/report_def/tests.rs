@@ -438,3 +438,49 @@ fn a_hose_root_runs_alone_as_with_its_analysis_and_refuses_unknown_names() {
     let on_device = run_alone(&prj, &ReportDef { root: ReportRoot::Device, columns: vec![col("Hose", "hose.number", 1.0)], ..def }).unwrap();
     assert!(!on_device.rows.is_empty() && on_device.rows.iter().all(|r| !r[0].is_empty()), "every row an error message");
 }
+
+/// The PCT loop list as a definition over the PCT loops of the analysis.
+fn pct_loop_list() -> ReportDef {
+    ReportDef {
+        name: "pct_loop_list".into(),
+        root: ReportRoot::PctLoop,
+        columns: vec![
+            col("PCT loop", "name", 0.6),
+            col("Description", "description", 1.6),
+            col("Functions", "functions", 0.9),
+            col("Measured variable", "variable", 0.9),
+            col("Range", "range", 0.9),
+            col("Devices", "devices", 1.3),
+            col("Status", "status", 0.9),
+        ],
+        ..ReportDef::default()
+    }
+}
+
+#[test]
+fn the_pct_loop_list_runs_from_a_definition_equal_to_its_function() {
+    assert!(assert_same(&pct_loop_list(), ReportKind::PctLoops) > 0, "some project has a PCT loop");
+}
+
+#[test]
+fn a_loop_root_runs_alone_as_with_its_analysis_and_refuses_unknown_names() {
+    let prj = openecraft_core::sample::example("building_services").unwrap();
+    let an = Analysis::build(&prj);
+    let def = ReportDef { columns: vec![col("Loop", "loop.name", 1.0), col("Status", "status", 1.0)], ..pct_loop_list() };
+    let alone = run_alone(&prj, &def).unwrap();
+    assert!(!alone.rows.is_empty());
+    assert_eq!(alone.rows, run(&prj, &an, &def).unwrap().rows);
+    assert_eq!(alone.targets, table(&prj, &an, ReportKind::PctLoops).targets, "a row leads to the first instrument of its loop");
+    assert!(alone.targets.iter().any(Option::is_some));
+    let rows = DerivedRows::loops(&prj, &an.index);
+    let lp = Object::Derived(DerivedKind::Loop, 0);
+    let read = |obj: &Object, text: &str| evaluate_text_in(&prj, Some(&rows), obj, text).unwrap().value;
+    assert_eq!(read(&lp, "loop.name"), read(&lp, "name"));
+    assert!(!read(&lp, "status").text().is_empty());
+    assert!(matches!(read(&lp, "nonsense"), Value::Error(_)), "an unknown name is refused");
+    assert!(matches!(read(&lp, "plc.number"), Value::Error(_)), "a loop is no channel");
+    assert!(matches!(read(&lp, "hose.number"), Value::Error(_)), "a loop is no hose");
+    assert!(matches!(read(&Object::Derived(DerivedKind::Hose, 0), "name"), Value::Error(_)), "a hose is no loop");
+    let on_device = run_alone(&prj, &ReportDef { root: ReportRoot::Device, columns: vec![col("Loop", "loop.name", 1.0)], ..def }).unwrap();
+    assert!(!on_device.rows.is_empty() && on_device.rows.iter().all(|r| !r[0].is_empty()), "every row an error message");
+}

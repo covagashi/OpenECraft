@@ -1384,6 +1384,7 @@ Overvoltage relay	Releu de supratensiune
 Own item {}	Punct propriu {}
 P&ID / process (ISO 10628)	P&ID / procese (ISO 10628)
 P&ID number	Număr P&ID
+PCT loop {}	Bucla AMC {}
 PCT loop {} has no instrument in the P&ID	Bucla AMC {} nu are niciun instrument în P&ID
 PCT loop {} is in the P&ID but not in the pre-planning	Bucla AMC {} se află în P&ID, dar nu în preplanificare
 PCT loop {}: devices not in the schematic yet: {}	Bucla AMC {}: dispozitive care nu sunt încă în schemă: {}
