@@ -70,6 +70,7 @@ Deletes a part from the parts server	Удаляет изделие с серве
 Deletes a template of the user from the templates folder (a bundled one of the same name comes back)	Удаляет пользовательский шаблон из папки шаблонов (поставляемый шаблон с тем же именем возвращается)
 Deletes a user of the parts server (administrators only)	Удаляет пользователя сервера изделий (только администраторы)
 Descending order	По убыванию
+Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dictionary.csv in the data folder)	Файл словаря вместо файла системного словаря (OPENECRAFT_DICTIONARY или dictionary.csv в папке данных)
 Description (default: the one the workspace has)	Описание (по умолчанию: описание рабочего пространства)
 Description of the copy (default: the one of the workspace)	Описание копии (по умолчанию: описание рабочего пространства)
 Discard unsaved changes of the open project	Отменить несохранённые изменения открытого проекта
@@ -246,6 +247,7 @@ Reader, Manufacturer, Editor or Admin	Reader, Manufacturer, Editor или Admin
 Reads a file of another system (CSV, JSON, a KiCad netlist or a FreeCAD document) with a connector and lists the changes; with apply they are taken over (conflicts only with overwrite)	Считывает файл другой системы (CSV, JSON, список цепей KiCad или документ FreeCAD) с помощью коннектора и выводит изменения; с apply они принимаются (конфликты только с overwrite)
 Reads the linked files of reference drawings again: their drawing is replaced, the placement and the layers switched stay	Заново читает связанные файлы опорных чертежей: их чертёж заменяется, размещение и переключённые слои сохраняются
 Reads the project files and archives of a folder (and its subfolders) into the project database	Считывает файлы проектов и архивы папки (и её вложенных папок) в базу данных проектов
+Reads translations from CSV into the system dictionary that all projects share: first column the source line, one column per language code, separated by semicolons or tabs	Считывает переводы из CSV в системный словарь, общий для всех проектов: первый столбец — исходная строка, по одному столбцу на код языка, через точку с запятой или табуляцию
 Reads translations from CSV: first column the source line, one column per language code	Считывает переводы из CSV: первый столбец – исходная строка, по одному столбцу на код языка
 Reference drawing: its id, or its name if no other has it (default: all)	Опорный чертёж: его id или его имя, если его нет у другого (по умолчанию: все)
 Remove history entries older than this many days; the newest entry of a part stays (default: the setting of the server)	Удалить записи истории старше этого числа дней; последняя запись изделия остаётся (по умолчанию: настройка сервера)
@@ -286,6 +288,7 @@ Shows the changes of a part on the parts server, or the part as of one change	П
 Shows the favorites of the signed in user, optionally adding or removing a part	Показывает избранное вошедшего пользователя и при необходимости добавляет или удаляет изделие
 Shows the manifest of a project archive	Показывает манифест архива проекта
 Shows the roles, grants and directories of the parts server, optionally setting the role of anonymous requests (administrators only)	Показывает роли, назначения и службы каталогов сервера изделий и при необходимости задаёт роль анонимных запросов (только администраторы)
+Shows the system dictionary that all projects share: its file, number of entries and languages	Показывает системный словарь, общий для всех проектов: его файл, число записей и языки
 Shows whether users may register themselves on the parts server (as readers), optionally opening or closing the registration (administrators only)	Показывает, могут ли пользователи сами регистрироваться на сервере изделий (как читатели), и при необходимости открывает или закрывает регистрацию (только администраторы)
 Sign in in the web browser: {}	Войдите в веб-браузере: {}
 Signs in to the parts server behind Cloudflare Access in the web browser (managed OAuth) and saves the sign-in for this Windows user; OpenECraft, the command line and MCP use it	Выполняет вход на сервер деталей за Cloudflare Access в веб-браузере (управляемый OAuth) и сохраняет вход для этого пользователя Windows; его используют OpenECraft, командная строка и MCP

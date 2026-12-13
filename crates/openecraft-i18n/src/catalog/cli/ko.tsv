@@ -64,6 +64,7 @@ Deletes a part from the parts server	부품 서버에서 부품을 삭제합니�
 Deletes a template of the user from the templates folder (a bundled one of the same name comes back)	템플릿 폴더에서 사용자 템플릿을 삭제합니다(같은 이름의 기본 제공 템플릿이 다시 나타남)
 Deletes a user of the parts server (administrators only)	부품 서버의 사용자를 삭제합니다(관리자 전용)
 Descending order	내림차순
+Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dictionary.csv in the data folder)	시스템 사전의 파일 대신 사용할 사전 파일(OPENECRAFT_DICTIONARY 또는 데이터 폴더의 dictionary.csv)
 Description (default: the one the workspace has)	설명 (기본값: 작업 공간의 설명)
 Description of the copy (default: the one of the workspace)	사본 설명 (기본값: 작업 공간의 설명)
 Discard unsaved changes of the open project	열린 프로젝트의 저장되지 않은 변경 내용 취소
@@ -231,6 +232,7 @@ Puts the project, an export, a connector export or a local file into the vault; 
 Reader, Manufacturer, Editor or Admin	Reader, Manufacturer, Editor 또는 Admin
 Reads the linked files of reference drawings again: their drawing is replaced, the placement and the layers switched stay	참조 도면의 연결된 파일을 다시 읽습니다: 도면은 교체되고, 배치와 전환한 레이어는 유지됩니다
 Reads the project files and archives of a folder (and its subfolders) into the project database	폴더(및 하위 폴더)의 프로젝트 파일과 아카이브를 프로젝트 데이터베이스로 읽어 들입니다
+Reads translations from CSV into the system dictionary that all projects share: first column the source line, one column per language code, separated by semicolons or tabs	CSV에서 모든 프로젝트가 공유하는 시스템 사전으로 번역을 읽습니다: 첫 열은 원본 줄, 언어 코드마다 한 열, 세미콜론 또는 탭으로 구분
 Reads translations from CSV: first column the source line, one column per language code	CSV에서 번역을 읽습니다: 첫 번째 열은 원본 줄, 언어 코드별 열 하나
 Reference drawing: its id, or its name if no other has it (default: all)	참조 도면: 해당 ID, 같은 이름이 다른 곳에 없으면 이름(기본값: 모두)
 Remove history entries older than this many days; the newest entry of a part stays (default: the setting of the server)	이 일수보다 오래된 기록 항목을 제거합니다. 부품의 최신 항목은 유지됩니다(기본값: 서버 설정)
@@ -271,6 +273,7 @@ Shows the changes of a part on the parts server, or the part as of one change	�
 Shows the favorites of the signed in user, optionally adding or removing a part	로그인한 사용자의 즐겨찾기를 표시하고, 선택적으로 부품을 추가하거나 제거합니다
 Shows the manifest of a project archive	프로젝트 아카이브의 매니페스트를 표시합니다
 Shows the roles, grants and directories of the parts server, optionally setting the role of anonymous requests (administrators only)	부품 서버의 역할, 권한 부여 및 디렉터리 서비스를 표시하고, 선택적으로 익명 요청의 역할을 설정합니다(관리자 전용)
+Shows the system dictionary that all projects share: its file, number of entries and languages	모든 프로젝트가 공유하는 시스템 사전을 표시합니다: 파일, 항목 수, 언어
 Shows whether users may register themselves on the parts server (as readers), optionally opening or closing the registration (administrators only)	사용자가 부품 서버에 직접 가입할 수 있는지(읽기 사용자로) 표시하고 필요하면 가입을 열거나 닫습니다(관리자만)
 Sign in in the web browser: {}	웹 브라우저에서 로그인하세요: {}
 Signs in to the parts server behind Cloudflare Access in the web browser (managed OAuth) and saves the sign-in for this Windows user; OpenECraft, the command line and MCP use it	웹 브라우저에서 Cloudflare Access 뒤의 부품 서버에 로그인하고(관리형 OAuth) 이 Windows 사용자의 로그인을 저장합니다. OpenECraft, 명령줄, MCP가 이를 사용합니다
