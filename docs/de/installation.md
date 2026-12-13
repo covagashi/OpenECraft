@@ -258,8 +258,9 @@ Im Browser lädt „Speichern“ die Projektdatei herunter und „Öffnen“ ver
 Dateiauswahl. Das Projekt der Sitzung liegt als Projektordner im privaten Dateisystem des
 Browsers (OPFS), das der Worker `opfs.js` Datei für Datei schreibt; ein Projekt, das eine
 frühere Version in IndexedDB hielt, zieht einmal dorthin um. Ein zweiter Tab des Editors
-und ein Browser ohne dieses Dateisystem oder ohne Verschieben seiner Dateien halten das
-Projekt wie bisher in IndexedDB.
+beginnt mit dem Projekt des Ordners und hält seine Sicherungen, wie ein Browser ohne
+dieses Dateisystem oder ohne Verschieben seiner Dateien, in IndexedDB; der nächste Start
+stellt die zuletzt gesicherte Kopie wieder her.
 
 ### Impressum eines Web-Editors
 

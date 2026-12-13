@@ -342,7 +342,8 @@ refer to each other (the registry kinds take an `&Analysis`).
   one; once the store works, it packs and writes on another thread. In the browser the
   project goes to a project folder on the private file system instead
   (`autosave::folder`: a `MirrorFs` the worker `opfs.js` writes, read in under the Web
-  Lock of the folder before the store opens it; a project of IndexedDB moves there).
+  Lock of the folder before the store opens it; a project of IndexedDB moves there, and of
+  the folder and IndexedDB the copy written last is restored: `project_where`).
 - `crates/openecraft-canvas/src/simulation.rs` is what the page editor shows of a running
   simulation (the live page, the reading under the pointer); the simulation itself is
   `openecraft_session::simulator`, so the editor and the website run the same one.

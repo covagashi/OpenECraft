@@ -3,7 +3,19 @@
 use super::*;
 use openecraft_core::fsys::mirror::{self, Answer};
 use openecraft_core::fsys::MemoryFs;
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
+use std::rc::Rc;
+
+/// What a test changes of a [`Disk`] after the folder took it.
+#[derive(Default)]
+pub(crate) struct Control {
+    /// The worker stopped with this message (its error event, the private file system revoked).
+    pub stopped: RefCell<Option<String>>,
+    /// Batches fail with this message (the quota, a browser without `move`).
+    pub failing: RefCell<Option<String>>,
+    /// The unlocks of the folder asked for.
+    pub unlocks: Cell<usize>,
+}
 
 /// The worker of a page without a browser: it makes the batches on `disk` at once, as
 /// `opfs.js` does, and answers a load at the next poll with a snapshot of `disk`.
@@ -15,23 +27,30 @@ pub(crate) struct Disk {
     pub unreadable: Option<String>,
     /// The loads asked for, answered at the next poll.
     pub loads: RefCell<Vec<(u64, PathBuf, u64)>>,
+    pub control: Rc<Control>,
 }
 
 impl Disk {
     pub fn new(disk: &Arc<MemoryFs>) -> Disk {
-        Disk { disk: disk.clone(), held: true, unreadable: None, loads: RefCell::default() }
+        Disk { disk: disk.clone(), held: true, unreadable: None, loads: RefCell::default(), control: Rc::default() }
     }
 }
 
 impl Worker for Disk {
     fn send(&self, mirror: &MirrorFs) {
         let batch = mirror::Batch::decode(&mirror.take().encode().unwrap()).unwrap();
+        if batch.changes.is_empty() {
+            return;
+        }
+        // A stopped worker fails the mirror at the first change not confirmed, as `OpfsWorker::send` does.
+        if let Some(why) = self.control.stopped.borrow().clone().or_else(|| self.control.failing.borrow().clone()) {
+            mirror.fail(batch.mirror, batch.first, &why);
+            return;
+        }
         for change in &batch.changes {
             mirror::apply(&*self.disk, change).unwrap();
         }
-        if !batch.changes.is_empty() {
-            mirror.confirm(batch.mirror, batch.last());
-        }
+        mirror.confirm(batch.mirror, batch.last());
     }
 
     fn poll(&self, mirror: &MirrorFs) -> Vec<(PathBuf, std::io::Result<()>)> {
@@ -61,12 +80,16 @@ impl Worker for Disk {
         Ok(())
     }
 
+    fn unlock(&self, _folder: &Path) {
+        self.control.unlocks.set(self.control.unlocks.get() + 1);
+    }
+
     fn held(&self, _folder: &Path) -> Option<bool> {
         Some(self.held)
     }
 
     fn stopped(&self) -> Option<String> {
-        None
+        self.control.stopped.borrow().clone()
     }
 }
 

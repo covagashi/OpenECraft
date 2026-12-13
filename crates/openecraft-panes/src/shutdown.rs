@@ -27,7 +27,9 @@ impl Shutdown {
         let progress = step.clone();
         // A stored copy this version could not read stays (`Autosave::keeps_stored`).
         let project = (!autosave.keeps_stored(session)).then(|| session.prj.clone());
-        let (previous, store, ready) = autosave.closing();
+        // Beside a folder of the private file system the close writes to IndexedDB, which the worker need not
+        // have finished: that copy is the newer one at the next start.
+        let (previous, store, ready, beside_folder) = autosave.closing();
         let (parts, macros) = (parts.clone(), macros.clone());
         let job = Job::start(String::new(), ctx, move || {
             if let Some(previous) = previous {
@@ -38,7 +40,7 @@ impl Shutdown {
             if let Some(project) = project {
                 let packed = openecraft_core::archive::pack(&project);
                 if ready {
-                    store.store("project", packed.as_bytes().to_vec());
+                    crate::autosave::store_project(&store, packed.as_bytes().to_vec(), beside_folder);
                 }
                 let project_ok = ready && store.works();
                 prepared.set_string("project_packed", if project_ok { String::new() } else { packed });

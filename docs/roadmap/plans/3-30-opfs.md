@@ -214,8 +214,9 @@ autosaved project in a project folder on OPFS and moves the project autosaved in
   `/openecraft/autosave` with the manifest `autosave.oecproj`, on a `MirrorFs` (nonce and clock of the page)
   and the worker `OpfsWorker` behind the trait `folder::Worker` (natively tested with a disk in memory,
   `autosave/folder/disk.rs`). At the start it asks for the Web Lock of the folder, then loads the folder into
-  the mirror; once the lock and the load are answered (or after 15 seconds without an answer, by the page's
-  clock) the folder is open or not. While it is open, `Autosave::save` writes the project into it through
+  the mirror; once the lock and the load are answered the folder is open or not (the review below: a lock not
+  answered in 15 seconds, a load not answered in 5 minutes, by the page's clock, or a worker that stopped,
+  give the folder up). While it is open, `Autosave::save` writes the project into it through
   `ProjectFolderStore` (`create_in` the first time, then `load_to_save` and `save`: only the files that
   differ), instead of packing it into IndexedDB; the parts database stays in IndexedDB. A recovery copy
   (`Autosave::backup`) is claimed once the worker confirmed the changes of the save. Every frame
@@ -240,6 +241,26 @@ autosaved project in a project folder on OPFS and moves the project autosaved in
   the start of `opfs.js` from the page, the first save of the folder and the move from IndexedDB, and the
   message of the move.
 
+- **Review of this part**: the folder no longer has the last word at the start. Beside the folder the store
+  keeps `project_where`: `store` when a project was last written to IndexedDB (a tab without the lock, a
+  folder that failed, the close of the editor, `autosave::store_project`), `folder` once the worker confirmed
+  a save of the folder. The copy written last is restored; a copy of IndexedDB taken moves into the folder,
+  one older than the folder's is emptied once the folder holds the project, one not taken (the session was
+  changed before it arrived, or it cannot be read) stays and is not told as moved; the message of the move is
+  only shown for a folder that held no project (an earlier version's copy). Without a value (an earlier
+  version's IndexedDB) the folder's project wins when it holds one. `Folder::save` fails when the worker
+  refused the batch at once (it stopped, or a failure was waiting), so that save goes to IndexedDB too; a
+  worker that stops while the folder is open closes it at the next frame; a folder given up lets its Web Lock
+  go (`Worker::unlock`). The wait is split: 15 seconds for the lock, 5 minutes for the load (a large project
+  read after another tab's batches). A tab without the lock loads the folder without it and starts with its
+  project (read only: its saves go to IndexedDB, marked `store`), so that a reload while the page before still
+  holds the lock no longer starts with the start-up project. The store's convention test now also refuses
+  `elapsed`, `Instant` and an alias of std's clock, pins only the journal's writer thread (`fn run`) and
+  covers `openecraft-model`'s `working_copy.rs`, whose temporary file is named by `FileSystem::nonce` instead
+  of the process id. Tests: a store copy newer than the folder (a failed batch, the close, a second tab), a
+  folder newer than the store copy, a copy not taken, a stopped worker on a save and between saves, the
+  unlock, the load's longer wait, a tab without the lock reading the folder.
+
 ### Left for the next part of slice 3
 
 - **Times of the snapshot**: the worker sends `File.lastModified` with each file, a `MemoryFs` method sets
@@ -248,6 +269,5 @@ autosaved project in a project folder on OPFS and moves the project autosaved in
 - **The editor's own project folders on OPFS**: a `.oecproj` folder opened, saved per operation and its
   journal written on the mirror (the session with a file system of its own instead of `fsys::native()`,
   File › Open of a folder into OPFS), the durability barrier awaited where the journal needs it.
-- **A second tab opens the folder read-only** instead of keeping its project in IndexedDB.
 - **A page test in a browser** (`wasm-bindgen-test` or a test page run by hand) of `move` over a file, of a
   folder's move, of appends at an offset and of the Web Lock, before the editor's own folders go to OPFS.

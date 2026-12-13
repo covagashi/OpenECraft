@@ -306,8 +306,9 @@ impl Computer {
             Err(e) => return Err(openecraft_i18n::tr_fmt!("Cannot read {}: {}", path.display(), openecraft_i18n::io_error(&e))),
         };
         let content = self.merged(stored.as_deref());
-        // A temporary file of this process: another one writing at the same time has its own.
-        let tmp = path.with_extension(format!("json.{}.tmp", std::process::id()));
+        // A temporary file of its own: another process writing at the same time has another (no
+        // process id, which the browser lacks).
+        let tmp = path.with_extension(format!("json.{:016x}.tmp", Native.nonce()));
         write_private(&tmp, &content).and_then(|()| Native.rename(&tmp, path)).map_err(|e| cannot_write(path, &e))
     }
 }

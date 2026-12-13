@@ -259,8 +259,9 @@ En el navegador, «Guardar» descarga el archivo de proyecto y «Abrir» usa el 
 archivos. El proyecto de la sesión se conserva como carpeta de proyecto en el sistema de
 archivos privado del navegador (OPFS), que el worker `opfs.js` escribe archivo por
 archivo; un proyecto que una versión anterior guardaba en IndexedDB se traslada allí una
-vez. Una segunda pestaña del editor, y un navegador sin ese sistema de archivos o que no
-puede mover sus archivos, conservan el proyecto en IndexedDB como antes.
+vez. Una segunda pestaña del editor empieza con el proyecto de la carpeta y, como un
+navegador sin ese sistema de archivos o que no puede mover sus archivos, conserva sus
+copias en IndexedDB; el siguiente inicio restaura la copia guardada en último lugar.
 
 ### Aviso legal de un editor web
 

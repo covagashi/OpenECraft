@@ -17,9 +17,13 @@ use std::sync::Arc;
 pub const DIR: &str = "/openecraft/autosave";
 pub const MANIFEST: &str = "/openecraft/autosave/autosave.oecproj";
 
-/// How long the lock and the load are waited for before the autosave stays in IndexedDB:
-/// a worker that never answers must not keep the project from being saved.
-const WAIT: std::time::Duration = std::time::Duration::from_secs(15);
+/// How long the lock is waited for before the autosave stays in IndexedDB (`opfs.js` itself
+/// answers within two seconds): a worker that never answers must not keep the project from
+/// being saved.
+const LOCK_WAIT: std::time::Duration = std::time::Duration::from_secs(15);
+/// How long the load of the folder is waited for: a large project, read after the batches
+/// of other tabs (the lock `openecraft-opfs-io`), takes longer than the lock.
+const LOAD_WAIT: std::time::Duration = std::time::Duration::from_secs(5 * 60);
 
 /// What [`Folder`] needs of the worker of the private file system
 /// (`openecraft_ui::io::OpfsWorker`).
@@ -32,6 +36,8 @@ pub trait Worker {
     fn load(&self, mirror: &MirrorFs, folder: &Path) -> std::io::Result<()>;
     /// Asks for the Web Lock of `folder`.
     fn lock(&self, folder: &Path) -> std::io::Result<()>;
+    /// Lets the Web Lock of `folder` go.
+    fn unlock(&self, folder: &Path);
     /// Whether the page got the lock (false: another tab holds it); none until answered.
     fn held(&self, folder: &Path) -> Option<bool>;
     /// Why the worker stopped.
@@ -55,6 +61,10 @@ impl Worker for openecraft_ui::io::OpfsWorker {
         openecraft_ui::io::OpfsWorker::lock(self, folder)
     }
 
+    fn unlock(&self, folder: &Path) {
+        openecraft_ui::io::OpfsWorker::unlock(self, folder);
+    }
+
     fn held(&self, folder: &Path) -> Option<bool> {
         openecraft_ui::io::OpfsWorker::held(self, folder)
     }
@@ -68,12 +78,13 @@ impl Worker for openecraft_ui::io::OpfsWorker {
 enum State {
     /// The lock of the folder is asked for.
     Locking,
-    /// The folder is read into the mirror.
-    Loading,
+    /// The folder is read into the mirror; `held`: with its lock (false: only to read it).
+    Loading { held: bool },
     /// The folder is in the mirror: saves go there.
     Open,
-    /// Another tab holds the folder: this one keeps the autosave of IndexedDB.
-    Elsewhere,
+    /// Another tab holds the folder: this one reads its project (`loaded`) and keeps the
+    /// autosave of IndexedDB.
+    Elsewhere { loaded: bool },
     /// The folder could not be read or written: the autosave of IndexedDB again.
     Failed(String),
 }
@@ -86,7 +97,7 @@ pub struct Folder {
     /// The last change of the mirror the last save logged: written once the worker
     /// confirmed it.
     saved: Option<u64>,
-    /// When the lock was asked for, by the clock of the page.
+    /// When the lock, then the load was asked for, by the clock of the page.
     asked: std::time::SystemTime,
     /// The id of the mirror whose files the store read or wrote last: a save after a load
     /// (which gives the mirror a new id) reads them first, so that it writes over them.
@@ -113,33 +124,52 @@ impl Folder {
         Folder { mirror, worker, state, saved: None, asked, seen: std::cell::Cell::new(None) }
     }
 
+    /// The folder is given up: the autosave goes back to IndexedDB, and the lock, if this
+    /// page holds it, goes to another tab.
+    fn fail(&mut self, why: String) {
+        if matches!(self.state, State::Open | State::Loading { held: true }) {
+            self.worker.unlock(Path::new(DIR));
+        }
+        self.state = State::Failed(why);
+    }
+
+    /// Asks for the folder as the disk holds it (`held`: with its lock).
+    fn load(&mut self, held: bool) {
+        self.asked = self.mirror.now();
+        match self.worker.load(&self.mirror, Path::new(DIR)) {
+            Ok(()) => self.state = State::Loading { held },
+            Err(e) if held => self.fail(e.to_string()),
+            Err(_) => self.state = State::Elsewhere { loaded: false },
+        }
+    }
+
     /// Hands the changes to the worker and takes its answers: the lock, the folder read,
     /// the changes made. Called every frame.
     pub fn pump(&mut self) {
-        if let Some(why) = self.worker.stopped().filter(|_| matches!(self.state, State::Locking | State::Loading)) {
-            self.state = State::Failed(why);
+        if let Some(why) = self.worker.stopped().filter(|_| matches!(self.state, State::Locking | State::Loading { .. } | State::Open)) {
+            self.fail(why);
         }
-        if !self.decided() && self.mirror.now().duration_since(self.asked).is_ok_and(|waited| waited > WAIT) {
-            self.state = State::Failed("the worker of the private file system does not answer".into());
+        // A worker that never answers must not keep the project from being saved; a load
+        // (a large project, a batch of another tab before it) is given longer than the lock.
+        let wait = if matches!(self.state, State::Locking) { LOCK_WAIT } else { LOAD_WAIT };
+        if !self.decided() && self.mirror.now().duration_since(self.asked).is_ok_and(|waited| waited > wait) {
+            self.fail("the worker of the private file system does not answer".into());
         }
         match self.state {
-            State::Locking => match self.worker.held(Path::new(DIR)) {
-                Some(true) => {
-                    self.state = match self.worker.load(&self.mirror, Path::new(DIR)) {
-                        Ok(()) => State::Loading,
-                        Err(e) => State::Failed(e.to_string()),
-                    }
+            State::Locking => {
+                if let Some(held) = self.worker.held(Path::new(DIR)) {
+                    self.load(held);
                 }
-                Some(false) => self.state = State::Elsewhere,
-                None => {}
-            },
-            State::Loading => {
+            }
+            State::Loading { held } => {
                 for (path, loaded) in self.worker.poll(&self.mirror) {
                     if path == Path::new(DIR) {
-                        self.state = match loaded {
-                            Ok(()) => State::Open,
-                            Err(e) => State::Failed(e.to_string()),
-                        };
+                        match (loaded, held) {
+                            (Ok(()), true) => self.state = State::Open,
+                            (Ok(()), false) => self.state = State::Elsewhere { loaded: true },
+                            (Err(e), true) => self.fail(e.to_string()),
+                            (Err(_), false) => self.state = State::Elsewhere { loaded: false },
+                        }
                     }
                 }
             }
@@ -147,16 +177,16 @@ impl Folder {
                 self.worker.send(&self.mirror);
                 self.worker.poll(&self.mirror);
                 if let Some(why) = self.mirror.failure() {
-                    self.state = State::Failed(why);
+                    self.fail(why);
                 }
             }
-            State::Elsewhere | State::Failed(_) => {}
+            State::Elsewhere { .. } | State::Failed(_) => {}
         }
     }
 
     /// The lock and the load were answered: the folder is open or will not be.
     pub fn decided(&self) -> bool {
-        !matches!(self.state, State::Locking | State::Loading)
+        !matches!(self.state, State::Locking | State::Loading { .. })
     }
 
     /// The folder is in the mirror and takes the saves.
@@ -176,10 +206,12 @@ impl Folder {
         self.mirror.clone()
     }
 
-    /// The project the folder holds; none while it is not open or holds none yet.
+    /// The project the folder holds, also read by a tab without its lock; none while it is
+    /// not read or holds none yet.
     pub fn project(&self) -> Option<Result<Project, String>> {
         let fs = self.fs();
-        let read = (self.is_open() && fs.is_file(Path::new(MANIFEST))).then(|| ProjectFolderStore::open_in(&fs, Path::new(MANIFEST)).and_then(|store| store.load()).map(|loaded| loaded.project))?;
+        let readable = self.is_open() || self.state == State::Elsewhere { loaded: true };
+        let read = (readable && fs.is_file(Path::new(MANIFEST))).then(|| ProjectFolderStore::open_in(&fs, Path::new(MANIFEST)).and_then(|store| store.load()).map(|loaded| loaded.project))?;
         if read.is_ok() {
             self.seen.set(Some(self.mirror.id()));
         }
@@ -187,10 +219,11 @@ impl Folder {
     }
 
     /// Writes `prj` into the folder (the files that differ) and hands the changes to the
-    /// worker. A folder that fails is not written again: the autosave goes back to IndexedDB.
+    /// worker. A folder that fails is not written again: the autosave goes back to
+    /// IndexedDB, also for this save when the worker refused it at once (it stopped).
     pub fn save(&mut self, prj: &Project) -> Result<(), String> {
         if !self.is_open() {
-            return Err(self.failure().unwrap_or_default());
+            return Err(self.failure().unwrap_or_else(|| "another tab holds the folder".into()));
         }
         let (fs, manifest) = (self.fs(), Path::new(MANIFEST));
         let written = if fs.is_file(manifest) {
@@ -204,13 +237,16 @@ impl Folder {
             ProjectFolderStore::create_in(&fs, manifest, prj).and_then(|mut store| store.save(prj).map(|_| ()))
         };
         if let Err(e) = written {
-            self.state = State::Failed(e.clone());
+            self.fail(e.clone());
             return Err(e);
         }
         self.saved = Some(self.mirror.logged());
         self.seen.set(Some(self.mirror.id()));
         self.pump();
-        Ok(())
+        match self.failure() {
+            Some(why) => Err(why),
+            None => Ok(()),
+        }
     }
 
     /// The worker made the changes of the last save.

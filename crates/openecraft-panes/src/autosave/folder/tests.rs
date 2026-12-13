@@ -83,6 +83,7 @@ fn a_worker_that_never_answers_leaves_the_autosave_to_the_store() {
         fn lock(&self, _: &Path) -> std::io::Result<()> {
             Ok(())
         }
+        fn unlock(&self, _: &Path) {}
         fn held(&self, _: &Path) -> Option<bool> {
             None
         }
@@ -97,4 +98,91 @@ fn a_worker_that_never_answers_leaves_the_autosave_to_the_store() {
     CLOCK.fetch_add(60_000, std::sync::atomic::Ordering::Relaxed);
     folder.pump();
     assert!(folder.decided() && !folder.is_open() && folder.failure().is_some());
+}
+
+#[test]
+fn a_save_after_the_worker_stopped_is_refused_so_that_it_goes_to_the_store() {
+    let disk = Arc::new(MemoryFs::new());
+    let worker = Disk::new(&disk);
+    let control = worker.control.clone();
+    let mut folder = opened(worker);
+    folder.save(&named("plant")).unwrap();
+    *control.stopped.borrow_mut() = Some("the worker ended".into());
+    assert!(folder.save(&named("later")).is_err(), "the save did not reach the disk");
+    assert!(!folder.is_open() && folder.failure().is_some());
+}
+
+#[test]
+fn a_worker_that_stops_while_the_folder_is_open_closes_it_at_the_next_pump() {
+    let disk = Arc::new(MemoryFs::new());
+    let worker = Disk::new(&disk);
+    let control = worker.control.clone();
+    let mut folder = opened(worker);
+    *control.stopped.borrow_mut() = Some("the private file system was revoked".into());
+    folder.pump();
+    assert!(!folder.is_open());
+    assert_eq!(folder.failure().as_deref(), Some("the private file system was revoked"));
+}
+
+#[test]
+fn a_folder_that_fails_lets_its_lock_go() {
+    let disk = Arc::new(MemoryFs::new());
+    let worker = Disk::new(&disk);
+    let control = worker.control.clone();
+    let mut folder = opened(worker);
+    *control.failing.borrow_mut() = Some("the quota is used up".into());
+    assert!(folder.save(&named("plant")).is_err());
+    assert_eq!(control.unlocks.get(), 1, "another tab may take the folder");
+    folder.pump();
+    assert_eq!(control.unlocks.get(), 1, "once");
+}
+
+#[test]
+fn a_tab_without_the_lock_reads_the_folder_and_writes_nothing() {
+    let disk = Arc::new(MemoryFs::new());
+    opened(Disk::new(&disk)).save(&named("kept")).unwrap();
+    let files = disk.files();
+    let mut other = opened(Disk { held: false, ..Disk::new(&disk) });
+    assert!(other.decided() && !other.is_open());
+    assert_eq!(other.project().unwrap().unwrap().info.name, "kept", "read, not taken");
+    assert!(other.save(&named("other")).is_err());
+    assert_eq!(disk.files(), files, "nothing written");
+}
+
+static SLOW_CLOCK: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1_000_000);
+
+#[test]
+fn a_slow_load_is_waited_for_longer_than_the_lock() {
+    struct Slow;
+    impl Worker for Slow {
+        fn send(&self, _: &MirrorFs) {}
+        fn poll(&self, _: &MirrorFs) -> Vec<(PathBuf, std::io::Result<()>)> {
+            Vec::new()
+        }
+        fn load(&self, _: &MirrorFs, _: &Path) -> std::io::Result<()> {
+            Ok(())
+        }
+        fn lock(&self, _: &Path) -> std::io::Result<()> {
+            Ok(())
+        }
+        fn unlock(&self, _: &Path) {}
+        fn held(&self, _: &Path) -> Option<bool> {
+            Some(true)
+        }
+        fn stopped(&self) -> Option<String> {
+            None
+        }
+    }
+    let tick = |ms| SLOW_CLOCK.fetch_add(ms, std::sync::atomic::Ordering::Relaxed);
+    let mirror = MirrorFs::new(9).with_clock(|| SLOW_CLOCK.load(std::sync::atomic::Ordering::Relaxed));
+    let mut folder = Folder::with_worker(Arc::new(mirror), Box::new(Slow));
+    tick(10_000);
+    folder.pump();
+    // A large project read while another tab writes a batch takes longer than the lock may.
+    tick(50_000);
+    folder.pump();
+    assert!(!folder.decided(), "the load is still waited for");
+    tick(10 * 60_000);
+    folder.pump();
+    assert!(folder.decided() && folder.failure().is_some());
 }

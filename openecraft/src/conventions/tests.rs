@@ -159,23 +159,54 @@ fn store_modules_call_files_only_through_the_file_system_layer() {
     assert!(found.is_empty(), "call files through `fs: &dyn FileSystem` (openecraft_core::fsys) instead:\n{}", found.join("\n"));
 }
 
-/// Store modules that may read the clock of std: the writer thread of the operation journal
-/// (its batching and flush timers), which runs only where there are threads (not in the
-/// browser, where the journal writes inline).
-const STD_CLOCK_CALLERS: &[&str] = &["crates/openecraft-core/src/store/journal.rs"];
+/// Functions of store modules that may read the clock of std: the writer thread of the
+/// operation journal (its batching and flush timers), which runs only where there are
+/// threads (not in the browser, where the journal writes inline). The rest of the file is
+/// checked, its imports too.
+const STD_CLOCK_CALLERS: &[(&str, &str)] = &[("crates/openecraft-core/src/store/journal.rs", "fn run(")];
+
+/// Modules outside the store that it calls and that must not read the clock of std either:
+/// the record of the computer the working copy keeps (its temporary file).
+const CLOCK_MODULES: &[&str] = &["crates/openecraft-model/src/working_copy.rs"];
 
 /// The calls of std that panic in the browser (`wasm32-unknown-unknown`: no clock, no
 /// process) and that a store module must not make: the time comes from the file system
 /// (`FileSystem::now`, the page's clock on the browser's mirror), a number of its own
-/// from `FileSystem::nonce` (roadmap 3.30 slice 3).
+/// from `FileSystem::nonce` (roadmap 3.30 slice 3). Besides the calls: the time since
+/// (`elapsed`), std's monotonic clock (`Instant`, whose only source is the clock) and a
+/// clock imported under another name.
 fn std_clock_calls(text: &str) -> Vec<String> {
-    const CALLS: &[&str] = &["SystemTime::now", "Instant::now", "process::id"];
+    const CALLS: &[&str] = &["SystemTime::now", "process::id", ".elapsed("];
+    let words = |code: &str| code.split(|c: char| !c.is_alphanumeric() && c != '_').any(|w| w == "Instant");
+    let alias = |code: &str| code.trim_start().starts_with("use ") && code.contains(" as ") && (code.contains("SystemTime") || code.contains("time::"));
     text.lines()
         .filter_map(|line| {
             let code = line.split("//").next().unwrap_or_default();
-            CALLS.iter().find(|c| code.contains(*c)).map(|c| format!("{c} in `{}`", line.trim()))
+            let call = CALLS.iter().find(|c| code.contains(*c)).copied().or_else(|| words(code).then_some("Instant")).or_else(|| alias(code).then_some("an alias of std's clock"));
+            call.map(|c| format!("{c} in `{}`", line.trim()))
         })
         .collect()
+}
+
+/// `text` without the function that starts with `function` (to the next `}` at the start of
+/// a line) and without the imports, which only that function may need.
+fn outside_function(text: &str, function: &str) -> String {
+    let mut inside = false;
+    let mut kept = String::new();
+    for line in text.lines() {
+        if line.starts_with(function) {
+            inside = true;
+        }
+        let import = line.starts_with("use ") && !line.contains(" as ");
+        if !inside && !import {
+            kept.push_str(line);
+            kept.push('\n');
+        }
+        if inside && line.starts_with('}') {
+            inside = false;
+        }
+    }
+    kept
 }
 
 #[test]
@@ -183,13 +214,24 @@ fn store_modules_read_no_clock_or_process_of_std() {
     let mut found = Vec::new();
     for file in all_rust_files() {
         let name = display(&file);
-        if is_test_file(&file) || STD_CLOCK_CALLERS.contains(&name.as_str()) || !STORE_MODULES.iter().any(|m| if m.ends_with('/') { name.starts_with(m) } else { name == *m }) {
+        let in_store = STORE_MODULES.iter().any(|m| if m.ends_with('/') { name.starts_with(m) } else { name == *m });
+        if is_test_file(&file) || !(in_store || CLOCK_MODULES.contains(&name.as_str())) {
             continue;
         }
-        let text = std::fs::read_to_string(&file).unwrap();
+        let mut text = std::fs::read_to_string(&file).unwrap();
+        if let Some((_, function)) = STD_CLOCK_CALLERS.iter().find(|(pinned, _)| *pinned == name) {
+            text = outside_function(&text, function);
+        }
         found.extend(std_clock_calls(&text).into_iter().map(|c| format!("{name}: {c}")));
     }
-    assert_pins_in_use(STD_CLOCK_CALLERS, |text| !std_clock_calls(text).is_empty());
+    for (pinned, function) in STD_CLOCK_CALLERS {
+        let text = std::fs::read_to_string(root().join(pinned)).unwrap();
+        let body: String = text.lines().skip_while(|l| !l.starts_with(function)).take_while(|l| !l.starts_with('}')).collect::<Vec<_>>().join("\n");
+        assert!(!std_clock_calls(&body).is_empty(), "remove {pinned} `{function}` from STD_CLOCK_CALLERS, it no longer reads the clock");
+    }
+    for module in CLOCK_MODULES {
+        assert!(root().join(module).is_file(), "{module} moved: update CLOCK_MODULES");
+    }
     assert!(found.is_empty(), "they panic in the browser: take the time from `fs.now()` and a number from `fs.nonce()` instead:\n{}", found.join("\n"));
 }
 
@@ -198,6 +240,15 @@ fn the_clock_guard_finds_the_calls_of_std() {
     assert_eq!(std_clock_calls("let t = std::time::SystemTime::now();").len(), 1);
     assert_eq!(std_clock_calls("let t = Instant::now();\nlet p = std::process::id();").len(), 2);
     assert!(std_clock_calls("let t = fs.now(); // not SystemTime::now").is_empty());
+    // The other ways to the clock: the time since, the type of std's monotonic clock, an alias.
+    assert_eq!(std_clock_calls("let age = UNIX_EPOCH.elapsed();\nlet d = t.elapsed();").len(), 2);
+    assert_eq!(std_clock_calls("fn wait(until: Option<Instant>) {}").len(), 1);
+    assert_eq!(std_clock_calls("use std::time::SystemTime as Clock;").len(), 1);
+    assert!(std_clock_calls("let t: SystemTime = fs.now(); // an Instantly kept time").is_empty());
+    // A pinned function is let through, not the rest of its file.
+    let journal = "use std::time::{Duration, Instant};\nfn inline() {\n    let t = Instant::now();\n}\nfn run(w: Writer) {\n    let t = Instant::now();\n}\n";
+    assert_eq!(std_clock_calls(&outside_function(journal, "fn run(")).len(), 1, "the inline path");
+    assert!(std_clock_calls(&outside_function("use std::time::Instant;\nfn run() {\n    Instant::now();\n}\n", "fn run(")).is_empty());
 }
 
 #[test]

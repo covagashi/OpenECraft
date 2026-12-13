@@ -239,8 +239,9 @@ the page.
 In the browser "Save" downloads the project file and "Open" uses the file picker. The
 project of the session is kept as a project folder in the browser's private file system
 (OPFS), which the worker `opfs.js` writes file by file; a project an earlier version kept
-in IndexedDB moves there once. A second tab of the editor, and a browser without that
-file system or without moving its files, keep the project in IndexedDB as before.
+in IndexedDB moves there once. A second tab of the editor starts with the project of the folder
+and, like a browser without that file system or without moving its files, keeps its saves
+in IndexedDB; the next start restores the copy saved last.
 
 ### Legal notice of a web editor
 
