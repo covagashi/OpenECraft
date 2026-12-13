@@ -12,7 +12,8 @@ use crate::panel_ui::PanelUi;
 use crate::session::Session;
 use openecraft_api::Plugins;
 use openecraft_core::engine::TypedOp;
-use egui::{vec2, Color32, RichText};
+use crate::wiring_ui::{self, StepBadge};
+use egui::{vec2, Color32, RichText, Stroke};
 
 /// A click of the assistant that changes the project: one undo step each, run by the app
 /// after drawing ([`MountingUi::apply`]).
@@ -72,19 +73,12 @@ pub struct MountingUi {
     pub export: bool,
 }
 
-fn touch_spacing(ui: &mut egui::Ui) {
-    let s = ui.spacing_mut();
-    s.interact_size.y = 40.0;
-    s.button_padding = vec2(12.0, 8.0);
-    s.item_spacing = vec2(8.0, 8.0);
-}
-
-fn icon(s: Status) -> (&'static str, Color32) {
+fn badge_of(s: Status) -> StepBadge {
     match s {
-        Status::Open => ("☐", Color32::GRAY),
-        Status::Done => ("✔", Color32::from_rgb(50, 170, 80)),
-        Status::Changed => ("⟳", crate::style::warning()),
-        Status::Problem => ("⚠", crate::style::error()),
+        Status::Open => StepBadge::Open,
+        Status::Done => StepBadge::Done,
+        Status::Changed => StepBadge::Changed,
+        Status::Problem => StepBadge::Problem,
     }
 }
 
@@ -93,14 +87,43 @@ fn item_of<'a>(prj: &'a Project, s: &Step) -> &'a PanelItem {
 }
 
 impl MountingUi {
-    /// Switch between wiring and mounting at the top of the checklist.
+    /// Switch between wiring and mounting at the top of the checklist (44 px touch targets).
     pub fn mode_switch(&mut self, ui: &mut egui::Ui) {
+        wiring_ui::touch_spacing(ui);
         ui.add_space(4.0);
-        ui.horizontal(|ui| {
-            ui.selectable_value(&mut self.active, false, RichText::new(tr("Wires")).strong());
-            ui.selectable_value(&mut self.active, true, RichText::new(tr("Mounting")).strong())
-                .on_hover_text(tr("Mounting assistant: the panel items in mounting order with their place and part"));
-        });
+        let s = crate::style::surface(ui.visuals());
+        let weak = ui.visuals().weak_text_color();
+        egui::Frame::new()
+            .fill(s.pill_bg)
+            .corner_radius(egui::CornerRadius::same(8))
+            .inner_margin(egui::Margin::same(3))
+            .show(ui, |ui| {
+                let half = ((ui.available_width() - 4.0) / 2.0).max(80.0);
+                ui.horizontal(|ui| {
+                    ui.spacing_mut().item_spacing.x = 4.0;
+                    for (val, title, tip) in [
+                        (false, tr("Wires"), ""),
+                        (true, tr("Mounting"), tr("Mounting assistant: the panel items in mounting order with their place and part")),
+                    ] {
+                        let selected = self.active == val;
+                        let text = if selected {
+                            RichText::new(title).strong().color(s.tab_active_fg)
+                        } else {
+                            RichText::new(title).strong().color(weak)
+                        };
+                        let btn = egui::Button::new(text)
+                            .fill(if selected { s.tab_active_bg } else { Color32::TRANSPARENT })
+                            .stroke(Stroke::NONE)
+                            .corner_radius(egui::CornerRadius::same(6))
+                            .min_size(vec2(half, 38.0));
+                        let r = ui.add(btn);
+                        let r = if tip.is_empty() { r } else { r.on_hover_text(tip) };
+                        if r.clicked() {
+                            self.active = val;
+                        }
+                    }
+                });
+            });
     }
 
     fn steps(&self, prj: &Project) -> Vec<Step> {
@@ -180,36 +203,51 @@ impl MountingUi {
     /// that change the project.
     pub fn checklist(&mut self, ui: &mut egui::Ui, prj: &Project, panel: &mut PanelUi) -> Vec<Action> {
         let mut actions = Vec::new();
-        touch_spacing(ui);
+        wiring_ui::touch_spacing(ui);
         let prog = mounting::progress(prj, self.enclosure);
-        ui.heading(tr("Mounting"));
-        ui.add(
-            egui::ProgressBar::new(prog.fraction())
-                .desired_height(28.0)
-                .text(RichText::new(tr_fmt!("{} of {} items", prog.done - prog.changed, prog.total)).strong()),
-        );
-        if prog.changed > 0 || prog.problems > 0 {
-            ui.colored_label(crate::style::warning(), tr_fmt!("{} changed since mounted · {} problems", prog.changed, prog.problems));
-        }
-        ui.separator();
-        let all = tr("All enclosures");
-        let name = |e: Option<usize>| e.and_then(|e| prj.layout.enclosures.get(e)).map(|e| e.name.clone()).unwrap_or_else(|| all.to_string());
-        egui::ComboBox::from_id_salt("mounting_enc").width(ui.available_width()).selected_text(name(self.enclosure)).show_ui(ui, |ui| {
-            ui.selectable_value(&mut self.enclosure, None, all);
-            for (i, e) in prj.layout.enclosures.iter().enumerate() {
-                ui.selectable_value(&mut self.enclosure, Some(i), &e.name);
+        ui.add_space(4.0);
+        crate::ui_kit::card(ui, |ui| {
+            ui.heading(tr("Mounting"));
+            ui.add(
+                egui::ProgressBar::new(prog.fraction())
+                    .desired_height(28.0)
+                    .text(RichText::new(tr_fmt!("{} of {} items", prog.done - prog.changed, prog.total)).strong()),
+            );
+            if prog.changed > 0 || prog.problems > 0 {
+                ui.colored_label(crate::style::warning(), tr_fmt!("{} changed since mounted · {} problems", prog.changed, prog.problems));
             }
+            crate::ui_kit::hairline(ui);
+            let all = tr("All enclosures");
+            let name = |e: Option<usize>| e.and_then(|e| prj.layout.enclosures.get(e)).map(|e| e.name.clone()).unwrap_or_else(|| all.to_string());
+            egui::ComboBox::from_id_salt("mounting_enc").width(ui.available_width()).selected_text(name(self.enclosure)).show_ui(ui, |ui| {
+                ui.selectable_value(&mut self.enclosure, None, all);
+                for (i, e) in prj.layout.enclosures.iter().enumerate() {
+                    ui.selectable_value(&mut self.enclosure, Some(i), &e.name);
+                }
+            });
+            let filters: Vec<(Filter, &str)> = Filter::ALL.into_iter().map(|f| (f, f.title())).collect();
+            crate::ui_kit::segmented_tabs(ui, "mounting_filter_tabs", &filters, &mut self.filter);
         });
-        ui.horizontal(|ui| {
-            for f in Filter::ALL {
-                ui.selectable_value(&mut self.filter, f, f.title());
-            }
+        ui.add_space(6.0);
+        // Pin the footer BEFORE the scroll area so Export CSV / Remove old marks are never clipped.
+        let stale = mounting::stale(prj).len();
+        let footer_frame = egui::Frame::new().inner_margin(egui::Margin { left: 0, right: 0, top: 6, bottom: 2 });
+        egui::Panel::bottom("mounting_checklist_footer").frame(footer_frame).show_separator_line(true).show(ui, |ui| {
+            wiring_ui::touch_spacing(ui);
+            ui.horizontal_wrapped(|ui| {
+                if ui.button(tr("Export CSV")).on_hover_text(tr("Checklist with the mounting state")).clicked() {
+                    self.export = true;
+                }
+                if stale > 0 && ui.button(tr_fmt!("Remove {} old marks", stale)).on_hover_text(tr("Marks of items that no longer exist")).clicked() {
+                    actions.push(Action::RemoveStale);
+                }
+            });
         });
-        ui.separator();
         let steps = self.steps(prj);
         let current = self.current_step(&steps);
         let mut clicked: Option<usize> = None;
         let mut toggled: Option<usize> = None;
+        let surf = crate::style::surface(ui.visuals());
         egui::ScrollArea::vertical().id_salt("mounting_steps").auto_shrink([false, false]).show(ui, |ui| {
             let mut phase: Option<(usize, Phase)> = None;
             let mut any = false;
@@ -222,21 +260,29 @@ impl MountingUi {
                     ui.label(RichText::new(head).strong());
                 }
                 let it = item_of(prj, s);
-                let (sym, color) = icon(s.status);
-                ui.horizontal(|ui| {
-                    let tip = if s.status == Status::Open { tr("Mark as mounted") } else { tr("Mark as open") };
-                    if ui.add_sized([44.0, 44.0], egui::Button::new(RichText::new(sym).size(22.0).color(color))).on_hover_text(tip).clicked() {
-                        toggled = Some(i);
-                    }
-                    let mut text = egui::text::LayoutJob::default();
-                    let strong = egui::TextFormat { font_id: egui::FontId::proportional(16.0), color: ui.visuals().strong_text_color(), ..Default::default() };
-                    let weak = egui::TextFormat { font_id: egui::FontId::proportional(13.0), color: ui.visuals().weak_text_color(), ..Default::default() };
-                    text.append(&format!("{}\n", mounting::item_title(it)), 0.0, strong);
-                    let part = if it.part.is_empty() { String::new() } else { format!("{} · ", it.part) };
-                    text.append(&format!("{part}X {:.0} · Y {:.0} · {:.0} × {:.0} mm", it.x, it.y, it.w, it.h), 0.0, weak);
-                    if ui.selectable_label(Some(i) == current, text).clicked() {
-                        clicked = Some(i);
-                    }
+                let selected = Some(i) == current;
+                let frame = egui::Frame::new()
+                    .fill(if selected { surf.accent_soft } else { surf.card })
+                    .stroke(Stroke::new(if selected { 1.5 } else { 1.0 }, if selected { surf.accent_fg } else { surf.card_border }))
+                    .corner_radius(egui::CornerRadius::same(8))
+                    .inner_margin(egui::Margin::symmetric(8, 6));
+                frame.show(ui, |ui| {
+                    ui.set_min_width(ui.available_width());
+                    ui.horizontal(|ui| {
+                        let tip = if s.status == Status::Open { tr("Mark as mounted") } else { tr("Mark as open") };
+                        if wiring_ui::status_button(ui, badge_of(s.status), tip).clicked() {
+                            toggled = Some(i);
+                        }
+                        let mut text = egui::text::LayoutJob::default();
+                        let strong = egui::TextFormat { font_id: egui::FontId::proportional(16.0), color: ui.visuals().strong_text_color(), ..Default::default() };
+                        let weak = egui::TextFormat { font_id: egui::FontId::proportional(13.0), color: ui.visuals().weak_text_color(), ..Default::default() };
+                        text.append(&format!("{}\n", mounting::item_title(it)), 0.0, strong);
+                        let part = if it.part.is_empty() { String::new() } else { format!("{} · ", it.part) };
+                        text.append(&format!("{part}X {:.0} · Y {:.0} · {:.0} × {:.0} mm", it.x, it.y, it.w, it.h), 0.0, weak);
+                        if ui.add(egui::Button::selectable(selected, text).fill(Color32::TRANSPARENT).min_size(vec2(ui.available_width(), 44.0))).clicked() {
+                            clicked = Some(i);
+                        }
+                    });
                 });
             }
             if !any {
@@ -251,23 +297,13 @@ impl MountingUi {
         if let Some(i) = clicked {
             self.select(prj, panel, &steps[i]);
         }
-        ui.separator();
-        ui.horizontal_wrapped(|ui| {
-            if ui.button(tr("Export CSV")).on_hover_text(tr("Checklist with the mounting state")).clicked() {
-                self.export = true;
-            }
-            let stale = mounting::stale(prj).len();
-            if stale > 0 && ui.button(tr_fmt!("Remove {} old marks", stale)).on_hover_text(tr("Marks of items that no longer exist")).clicked() {
-                actions.push(Action::RemoveStale);
-            }
-        });
         actions
     }
 
     /// The current item under a heading with its actions, above the 3D view; gives the clicks
     /// that change the project.
     pub fn workbench(&mut self, ui: &mut egui::Ui, prj: &Project, an: &Analysis, panel: &mut PanelUi) -> Vec<Action> {
-        touch_spacing(ui);
+        wiring_ui::touch_spacing(ui);
         let mut actions = Vec::new();
         let steps = self.steps(prj);
         let Some(at) = self.current_step(&steps) else {
@@ -281,27 +317,22 @@ impl MountingUi {
         let s = steps[at].clone();
         let it = item_of(prj, &s).clone();
         let enclosure = prj.layout.enclosures[s.enclosure].name.clone();
-        egui::Frame::group(ui.style()).inner_margin(12.0).show(ui, |ui| {
-            ui.set_width(ui.available_width());
+        wiring_ui::hero_card(ui, |ui| {
             ui.horizontal(|ui| {
                 ui.label(RichText::new(mounting::item_title(&it)).heading().strong());
-                let (sym, color) = icon(s.status);
-                ui.label(RichText::new(format!("{sym} {}", s.status.title())).color(color));
+                wiring_ui::status_pill(ui, badge_of(s.status), s.status.title());
                 crate::wiring_ui::details_toggle(ui, &mut self.details_hidden);
             });
             if self.details_hidden {
                 return;
             }
             ui.horizontal_wrapped(|ui| {
-                ui.label(format!("{enclosure} · {}", s.phase.title()));
-                ui.separator();
+                wiring_ui::metric_chip(ui, &format!("{enclosure} · {}", s.phase.title()), false);
                 if !it.part.is_empty() {
-                    ui.label(tr_fmt!("Part {}", it.part));
-                    ui.separator();
+                    wiring_ui::metric_chip(ui, &tr_fmt!("Part {}", it.part), true);
                 }
-                ui.label(tr_fmt!("Position X {} mm, Y {} mm", format!("{:.0}", it.x), format!("{:.0}", it.y)));
-                ui.separator();
-                ui.label(tr_fmt!("Size {} × {} mm", format!("{:.0}", it.w), format!("{:.0}", it.h)));
+                wiring_ui::metric_chip(ui, &tr_fmt!("Position X {} mm, Y {} mm", format!("{:.0}", it.x), format!("{:.0}", it.y)), false);
+                wiring_ui::metric_chip(ui, &tr_fmt!("Size {} × {} mm", format!("{:.0}", it.w), format!("{:.0}", it.h)), false);
             });
             if s.status == Status::Changed {
                 if let Some(m) = mounting::mark_of(prj, it.id) {
@@ -314,24 +345,25 @@ impl MountingUi {
             }
             ui.horizontal_wrapped(|ui| {
                 let mark = |mark: Option<Mark>, note: &str, advance: bool| Action::Mark { id: s.id, mark, note: note.to_string(), advance };
-                if ui.add(egui::Button::new(tr("✔ Mounted")).fill(crate::style::ok())).clicked() {
+                if wiring_ui::primary_ok_button(ui, tr("Mounted")).clicked() {
                     actions.push(mark(Some(Mark::Done), &self.note, true));
                 }
-                if ui.add(egui::Button::new(tr("⚠ Problem"))).on_hover_text(tr("Mark as not mountable; describe the problem in the note")).clicked() {
+                let warn_color = crate::style::colors(ui.visuals().dark_mode).error;
+                if wiring_ui::touch_icon_button(ui, Icon::Warning, tr("Problem"), Some(warn_color)).on_hover_text(tr("Mark as not mountable; describe the problem in the note")).clicked() {
                     actions.push(mark(Some(Mark::Problem), &self.note, true));
                 }
-                if s.status != Status::Open && ui.add(egui::Button::new(tr("Reset"))).on_hover_text(tr("Mark as open")).clicked() {
+                if s.status != Status::Open && ui.add(egui::Button::new(tr("Reset")).corner_radius(egui::CornerRadius::same(8)).min_size(vec2(0.0, 44.0))).on_hover_text(tr("Mark as open")).clicked() {
                     actions.push(mark(None, "", false));
                 }
                 let n = steps.len();
                 if n > 1 {
-                    if ui.add(egui::Button::new("◀")).on_hover_text(tr("Previous item")).clicked() {
+                    if wiring_ui::touch_nav_button(ui, Icon::ChevronLeft, tr("Previous item")).clicked() {
                         self.select(prj, panel, &steps[(at + n - 1) % n]);
                     }
-                    if ui.add(egui::Button::new("▶")).on_hover_text(tr("Next item")).clicked() {
+                    if wiring_ui::touch_nav_button(ui, Icon::ChevronRight, tr("Next item")).clicked() {
                         self.select(prj, panel, &steps[(at + 1) % n]);
                     }
-                    ui.label(format!("{} / {n}", at + 1));
+                    ui.label(RichText::new(format!("{} / {n}", at + 1)).strong());
                 }
             });
             ui.horizontal(|ui| {
