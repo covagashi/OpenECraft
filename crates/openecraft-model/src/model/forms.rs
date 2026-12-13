@@ -466,6 +466,10 @@ pub struct ReportDef {
     pub root: ReportRoot,
     /// A format that gives true for the objects listed; empty: all of them.
     pub filter: String,
+    /// A set of each object (`device_functions`, `connection_points[kind = "PE"]`) that gives a
+    /// row per element, read at the element first and then at the object; empty: a row per object.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub each: String,
     /// Formats sorted by, first one first; objects equal in all keep their order.
     pub sorts: Vec<ReportSort>,
     /// Formats whose values together make one row of all objects that give them, in the

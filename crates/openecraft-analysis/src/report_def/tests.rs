@@ -188,3 +188,39 @@ fn device_and_cable_rows_lead_to_their_main_function_and_definition_line_and_col
     }
     assert!(cables.targets.contains(&Some((last, id))));
 }
+
+#[test]
+fn each_gives_a_row_per_element_of_a_set_read_at_the_element_then_at_the_object() {
+    let prj = demo_project();
+    let def = ReportDef {
+        root: ReportRoot::Device,
+        each: "connection_points".into(),
+        columns: vec![col("Device", "tag", 1.0), col("Point", "name", 1.0), col("Number", "number", 1.0)],
+        ..ReportDef::default()
+    };
+    let t = run(&prj, &def).unwrap();
+    let mut expected = Vec::new();
+    for tag in prj.all_tags() {
+        let obj = Object::Device(tag.clone());
+        let names = match evaluate_text(&prj, &obj, "map(connection_points, name)").unwrap().value {
+            Value::List(v) => v.into_iter().map(|v| v.text()).collect::<Vec<_>>(),
+            v => vec![v.text()],
+        };
+        let numbers = match evaluate_text(&prj, &obj, "map(connection_points, number)").unwrap().value {
+            Value::List(v) => v.into_iter().map(|v| v.text()).collect::<Vec<_>>(),
+            v => vec![v.text()],
+        };
+        expected.extend(names.into_iter().zip(numbers).map(|(n, k)| vec![tag.clone(), n, k]));
+    }
+    assert!(expected.len() > prj.all_tags().len(), "devices have several connection points");
+    assert_eq!(t.rows, expected);
+    // A filter on the set, and a group over the elements with a count.
+    let pe = ReportDef { each: "connection_points[kind = \"PE\"]".into(), groups: vec!["tag".into()], columns: vec![col("Device", "tag", 1.0), ReportColumn { aggregate: Some(Aggregate::Count), ..col("PE", "name", 1.0) }], ..def.clone() };
+    let t = run(&prj, &pe).unwrap();
+    assert!(!t.rows.is_empty());
+    for row in &t.rows {
+        let n = evaluate_text(&prj, &Object::Device(row[0].clone()), "count(connection_points[kind = \"PE\"])").unwrap().value.text();
+        assert_eq!(row[1], n, "{}", row[0]);
+    }
+    assert!(run(&prj, &ReportDef { each: "connection_points[".into(), ..def }).is_err(), "a set that does not parse is refused");
+}

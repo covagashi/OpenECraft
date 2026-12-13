@@ -47,6 +47,9 @@ pub fn reports(prj: &Project, steps: &ReportSteps) -> Vec<Report> {
 /// The page index and item a row jumps to.
 type Target = Option<(usize, u64)>;
 
+/// What a row is evaluated at: an object, or the element of its set `ReportDef::each` of that index.
+type At = (Object, Option<usize>);
+
 /// The table of a report definition after its code step (`ReportDef::code`), one of `steps`.
 pub fn run_with(prj: &Project, an: &Analysis, def: &ReportDef, steps: &ReportSteps) -> Result<Table, String> {
     let table = run(prj, def)?;
@@ -61,7 +64,7 @@ pub fn run_with(prj: &Project, an: &Analysis, def: &ReportDef, steps: &ReportSte
 
 /// The table of a report definition without its code step; a format that does not parse is refused.
 pub fn run(prj: &Project, def: &ReportDef) -> Result<Table, String> {
-    let formats = std::iter::once(&def.filter).chain(def.sorts.iter().map(|s| &s.format)).chain(&def.groups).chain(def.columns.iter().map(|c| &c.format));
+    let formats = [&def.filter, &def.each].into_iter().chain(def.sorts.iter().map(|s| &s.format)).chain(&def.groups).chain(def.columns.iter().map(|c| &c.format));
     for f in formats.filter(|f| !f.trim().is_empty()) {
         block_format::parse(f).map_err(|e| describe(f, &e))?;
     }
@@ -71,40 +74,58 @@ pub fn run(prj: &Project, def: &ReportDef) -> Result<Table, String> {
             Err(e) => Value::Error(describe(text, &e)),
         }
     };
+    let each = def.each.trim();
+    // A format at an element of `each` is the element of the list the format gives mapped over the set.
+    // shortcut: maps the whole set for every element (quadratic per object), fine for the sets of one object.
+    let eval_at = |at: &At, text: &str| -> Value {
+        match at.1 {
+            None => eval(&at.0, text),
+            Some(k) => match eval(&at.0, &format!("map({each}, ({text}))")) {
+                Value::List(v) => v.into_iter().nth(k).unwrap_or(Value::Empty),
+                e @ Value::Error(_) => e,
+                v if k == 0 => v,
+                _ => Value::Empty,
+            },
+        }
+    };
     let mut rows = objects(prj, def.root)
         .into_iter()
         .filter(|(obj, _)| def.filter.trim().is_empty() || eval(obj, &def.filter).truth())
-        .map(|(obj, target)| {
-            let keys = def.sorts.iter().map(|s| eval(&obj, &s.format)).collect();
-            (obj, target, keys)
+        .flat_map(|(obj, target)| {
+            let ks: Vec<Option<usize>> = if each.is_empty() { vec![None] } else { (0..eval(&obj, &format!("count({each})")).num().unwrap_or(0.0) as usize).map(Some).collect() };
+            ks.into_iter().map(move |k| ((obj.clone(), k), target))
         })
-        .collect::<Vec<(Object, Option<(usize, u64)>, Vec<Value>)>>();
+        .map(|(at, target)| {
+            let keys = def.sorts.iter().map(|s| eval_at(&at, &s.format)).collect();
+            (at, target, keys)
+        })
+        .collect::<Vec<(At, Target, Vec<Value>)>>();
     rows.sort_by(|a, b| {
         def.sorts.iter().zip(a.2.iter().zip(&b.2)).map(|(s, (x, y))| if s.descending { compare(y, x) } else { compare(x, y) }).find(|o| o.is_ne()).unwrap_or(Ordering::Equal)
     });
     // Each row of the table: its target and the objects it stands for.
-    let mut groups: Vec<(Target, Vec<&Object>)> = Vec::new();
+    let mut groups: Vec<(Target, Vec<&At>)> = Vec::new();
     let mut by_key: HashMap<Vec<String>, usize> = HashMap::new();
     for (obj, target, _) in &rows {
         if def.groups.is_empty() {
             groups.push((*target, vec![obj]));
             continue;
         }
-        let key = def.groups.iter().map(|g| if g.trim().is_empty() { String::new() } else { eval(obj, g).text() }).collect();
+        let key = def.groups.iter().map(|g| if g.trim().is_empty() { String::new() } else { eval_at(obj, g).text() }).collect();
         let i = *by_key.entry(key).or_insert_with(|| {
             groups.push((*target, Vec::new()));
             groups.len() - 1
         });
         groups[i].1.push(obj);
     }
-    let cell = |c: &ReportColumn, objs: &[&Object], total: bool| -> String {
+    let cell = |c: &ReportColumn, objs: &[&At], total: bool| -> String {
         if c.format.trim().is_empty() {
             return String::new();
         }
-        let values = || objs.iter().map(|o| eval(o, &c.format));
+        let values = || objs.iter().map(|o| eval_at(o, &c.format));
         match c.aggregate {
             None if total => String::new(),
-            None => objs.first().map(|o| eval(o, &c.format).text()).unwrap_or_default(),
+            None => objs.first().map(|o| eval_at(o, &c.format).text()).unwrap_or_default(),
             Some(Aggregate::Count) => objs.len().to_string(),
             Some(Aggregate::List) => {
                 let mut seen: Vec<String> = Vec::new();
@@ -121,7 +142,7 @@ pub fn run(prj: &Project, def: &ReportDef) -> Result<Table, String> {
     let mut cells: Vec<Vec<String>> = groups.iter().map(|(_, objs)| def.columns.iter().map(|c| cell(c, objs, false)).collect()).collect();
     let mut targets: Vec<Option<(usize, u64)>> = groups.iter().map(|g| g.0).collect();
     if def.total {
-        let all: Vec<&Object> = rows.iter().map(|r| &r.0).collect();
+        let all: Vec<&At> = rows.iter().map(|r| &r.0).collect();
         cells.push(def.columns.iter().map(|c| cell(c, &all, true)).collect());
         targets.push(None);
     }
