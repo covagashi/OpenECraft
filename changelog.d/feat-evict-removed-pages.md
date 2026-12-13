@@ -1,1 +1,0 @@
-- **Less memory in long sessions:** the netlist, index and 3D routing caches let go of pages and routing components that were removed, instead of holding them until the project is closed.

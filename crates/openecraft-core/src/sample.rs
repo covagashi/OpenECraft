@@ -259,6 +259,47 @@ impl Pg<'_> {
         self
     }
 
+    /// The side of the texts of the interruption point placed last.
+    pub(crate) fn side(&mut self, side: TextSide) -> &mut Self {
+        if let Some(s) = self.prj.pages[self.page].symbols.last_mut() {
+            s.text_side = side;
+        }
+        self
+    }
+
+    /// The tag block of the symbol placed last at `(dx, dy)` from it, placed by hand.
+    pub(crate) fn tag_at(&mut self, dx: f32, dy: f32) -> &mut Self {
+        if let Some(s) = self.prj.pages[self.page].symbols.last_mut() {
+            s.tag_offset = Some(p(dx, dy));
+        }
+        self
+    }
+
+    /// The cross reference of the interruption point placed last at `(dx, dy)` from it,
+    /// placed by hand.
+    pub(crate) fn xref_at(&mut self, dx: f32, dy: f32) -> &mut Self {
+        if let Some(s) = self.prj.pages[self.page].symbols.last_mut() {
+            s.xref_place = Some(TextPlace { offset: p(dx, dy), anchor: crate::symbols::Anchor::Left, angle: 0.0 });
+        }
+        self
+    }
+
+    /// The texts of the interruption point placed last along its (vertical) conductor.
+    pub(crate) fn along(&mut self) -> &mut Self {
+        if let Some(s) = self.prj.pages[self.page].symbols.last_mut() {
+            s.text_along = true;
+        }
+        self
+    }
+
+    /// The texts of the interruption point placed last beside it, not along its conductor.
+    pub(crate) fn flat(&mut self) -> &mut Self {
+        if let Some(s) = self.prj.pages[self.page].symbols.last_mut() {
+            (s.text_along, s.label_place, s.xref_place) = (false, None, None);
+        }
+        self
+    }
+
     pub(crate) fn mirror(&mut self) -> &mut Self {
         if let Some(s) = self.prj.pages[self.page].symbols.last_mut() {
             s.mirror = true;

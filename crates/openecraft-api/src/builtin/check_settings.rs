@@ -74,7 +74,7 @@ fn set_check(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         let name = a.req("name").trim().to_string();
         if !crate::is_snake_case(&name) {
-            return Err(tr_fmt!("Unknown check: {}", name));
+            return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown check: {}", name)));
         }
         let builtin = super::check_names().contains(&name);
         let d = &mut prj.check_settings.disabled;
@@ -111,7 +111,7 @@ fn set_level(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
             "info" => Some(Level::Info),
             "off" => Some(Level::Off),
             "default" | "" => None,
-            other => return Err(tr_fmt!("Unknown level: {}", other)),
+            other => return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown level: {}", other))),
         };
         match level {
             Some(l) => prj.check_settings.levels.insert(code, l),

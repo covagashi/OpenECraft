@@ -1,11 +1,16 @@
 #![allow(unused_imports)]
 use openecraft_core::index::*;
 // uses of the module
-use openecraft_core::geom::P;
-use openecraft_core::model::{natural_cmp, DeviceBoxRole, InterruptionMode, PageKind, Project, XrefPage, XrefStructure};
-use openecraft_core::structure;
-use openecraft_core::symbols::Func;
-use std::collections::{BTreeMap, HashMap};
+use openecraft_core::geom::P;
+
+use openecraft_core::model::{natural_cmp, DeviceBoxRole, InterruptionMode, PageKind, Project, XrefPage, XrefStructure};
+
+use openecraft_core::structure;
+
+use openecraft_core::symbols::Func;
+
+use std::collections::{BTreeMap, HashMap};
+
 use openecraft_core::index::query::IndexDb;
 use openecraft_core::geom::p;
 use openecraft_core::model::{Page, SymbolInst};
@@ -56,7 +61,7 @@ fn reference_format_and_structure() {
     prj.xref = openecraft_core::model::CrossRefs { prefix: String::new(), separator: "-".into(), row: true, ..Default::default() };
     let r = openecraft_core::frame::reference(&prj, 1, loc.pos);
     let frame = openecraft_core::frame::of_page(&prj, 1);
-    assert_eq!(r, format!("2-{}-{}", frame.column_of(loc.pos), frame.row_of(loc.pos)));
+    assert_eq!(r, format!("2-{}-{}", openecraft_core::frame::column_of(&prj, 1, loc.pos), frame.row_of(loc.pos)));
     assert!(!prj.xref.is_default());
 }
 
@@ -75,7 +80,7 @@ fn references_within_a_section_name_the_page_by_its_number_in_the_section() {
     }
     let idx = Index::build(&prj);
     let at = |page: usize| idx.interruptions["A"].iter().find(|l| l.page == page).copied().unwrap();
-    let columns: Vec<String> = (0..prj.pages.len()).map(|page| openecraft_core::frame::of_page(&prj, page).column_of(p(60.0, 100.0)).to_string()).collect();
+    let columns: Vec<String> = (0..prj.pages.len()).map(|page| openecraft_core::frame::column_of(&prj, page, p(60.0, 100.0))).collect();
     let column = |page: usize| columns[page].clone();
     let (same, other) = (at(2), at(3));
     assert_eq!(prj.xref.page, XrefPage::Full);

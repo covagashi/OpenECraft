@@ -769,3 +769,31 @@ fn duplicated_pages_drop_the_fixed_wire_numbers_the_project_uses() {
     let pg = to.pages.iter().find(|p| p.id == r.pages[0]).unwrap();
     assert_eq!((pg.wires[0].number.as_str(), pg.wires[0].number_fixed, pg.conn_defs[0].number.as_str()), ("W7", true, "W7"));
 }
+
+#[test]
+fn connection_classes_the_target_lacks_come_with_their_wires() {
+    use crate::potentials::ConnectionClass;
+    let (mut src, page) = source();
+    let i = src.pages.iter().position(|pg| pg.id == page).unwrap();
+    src.connection_classes.push(ConnectionClass { name: "Safety".into(), color: "RD".into(), ..Default::default() });
+    src.connection_classes.push(ConnectionClass { name: "Shared".into(), color: "WH".into(), ..Default::default() });
+    let (a, b) = (src.pages[i].wires[0].id, src.pages[i].wires[1].id);
+    src.pages[i].wires[0].class = "Safety".into();
+    src.pages[i].wires[1].class = "Shared".into();
+    // The target has its own class of one name: it keeps it.
+    let mut to = target();
+    to.connection_classes.push(ConnectionClass { name: "Shared".into(), color: "BU".into(), ..Default::default() });
+    let r = copy_pages(&src, &[page], &mut to, 1).unwrap();
+    assert_eq!(r.connection_classes, ["Safety"]);
+    assert_eq!(to.connection_class("Safety").unwrap().color, "RD");
+    assert_eq!(to.connection_class("Shared").unwrap().color, "BU");
+    assert_eq!(to.connection_classes.len(), 2);
+    // Objects copied onto a page bring theirs too.
+    let mut to = target();
+    let target_page = to.new_id();
+    to.pages.push(Page::new(target_page, "1", "", PageKind::Schematic));
+    let r = copy_objects(&src, page, &[a, b].into(), &mut to, target_page, Some(p(200.0, 200.0))).unwrap();
+    let mut names = r.connection_classes.clone();
+    names.sort();
+    assert_eq!(names, ["Safety", "Shared"]);
+}

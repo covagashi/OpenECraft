@@ -6,6 +6,7 @@
 #![cfg_attr(not(test), warn(clippy::too_many_lines))]
 
 pub mod charset;
+pub mod error_kind;
 pub mod format_lang;
 pub mod formula;
 pub mod fsys;

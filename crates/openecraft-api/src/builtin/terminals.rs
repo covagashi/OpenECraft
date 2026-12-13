@@ -134,7 +134,7 @@ fn existing(prj: &Project, strip: &str) -> Result<(), String> {
     if strips::strip_tags(prj).iter().any(|t| t == strip) {
         Ok(())
     } else {
-        Err(tr_fmt!("No terminal strip {}", strip))
+        Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No terminal strip {}", strip)))
     }
 }
 
@@ -202,7 +202,7 @@ fn set_terminal(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
             None => t.key == terminal,
         });
         let Some(found) = found.cloned() else {
-            return Err(tr_fmt!("No terminal {} on strip {}", terminal, strip));
+            return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No terminal {} on strip {}", terminal, strip)));
         };
         let (level, jumper) = (int_in(a, "level", 1, 9)?, int_in(a, "jumper", 0, u32::MAX.into())?);
         // The level of the symbol given by its id, or of all symbols of a key
@@ -243,7 +243,7 @@ fn set_jumper_kind(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
             "saddle" => JumperKind::Saddle,
             "wire" => JumperKind::Wire,
             "busbar" => JumperKind::Busbar,
-            other => return Err(tr_fmt!("Unknown jumper kind: {}", other)),
+            other => return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown jumper kind: {}", other))),
         };
         let data = prj.strips.entry(strip).or_default();
         if kind == JumperKind::PlugIn {
@@ -263,7 +263,7 @@ fn set_strip(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         let spares = int_in(a, "spares", 0, i64::from(strips::MAX_SPARES))?;
         let order: Option<Vec<String>> = a.str("order").map(|o| o.split(',').map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).collect());
         if let Some(unknown) = order.iter().flatten().find(|o| !labels.contains(o)) {
-            return Err(tr_fmt!("No terminal {} on strip {}", unknown, a.req("strip")));
+            return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No terminal {} on strip {}", unknown, a.req("strip"))));
         }
         // Spare terminals and a new order change the blocks of the strip, which a placed strip
         // follows; accessories leave it as long as it is.

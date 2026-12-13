@@ -122,7 +122,7 @@ fn a_part_without_a_symbol_or_a_stale_page_changes_nothing() {
 #[test]
 fn dropping_an_enclosure_is_one_named_undo_step() {
     let (mut app, _) = app();
-    app.panel_ui.new_room(app.session.prj.legacy_mut());
+    app.panel_ui.new_room(&mut app.session.prj.test_edit());
     app.session.commit(true);
     let ei = one_step(&mut app, |app| drop_enclosure_step(&mut app.session, &mut app.panel_ui, &PartsDb::default(), CABINET, Some(0)).unwrap());
     assert_eq!(app.session.prj.layout.enclosures[ei].part, CABINET);
@@ -141,7 +141,7 @@ fn dropping_what_is_no_enclosure_changes_nothing() {
 #[test]
 fn an_enclosure_dropped_into_the_navigator_is_made_as_one_step() {
     let (mut app, _) = app();
-    app.panel_ui.new_room(app.session.prj.legacy_mut());
+    app.panel_ui.new_room(&mut app.session.prj.test_edit());
     app.session.commit(true);
     let drop = crate::panel_ui::PartDrop { number: CABINET.into(), room: Some(0) };
     let ctx = egui::Context::default();

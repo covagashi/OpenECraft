@@ -935,11 +935,12 @@ pub fn property_row(ui: &mut egui::Ui, prj: &Project, obj: &Object, st: &mut Gri
                 } else if classes {
                     letter_codes::classes(prj)
                 } else {
-                    d.choices.iter().map(|c| (c.clone(), c.clone())).collect()
+                    d.choices.iter().map(|c| (c.clone(), d.choice_title(c))).collect()
                 };
                 // The class of a device without its own: the one of its symbol or part.
                 let inherited = match obj {
                     Object::Device(tag) if classes => letter_codes::class_of_device(prj, tag).map(|c| letter_codes::class_title_in(prj, &c.class)).unwrap_or_default(),
+                    _ if d.ty == DataType::Choice => d.choice_title(&inherited),
                     _ => inherited.clone(),
                 };
                 let shown = if v.is_empty() { inherited } else { options.iter().find(|o| o.0 == v).map_or_else(|| d.format(&v), |o| o.1.clone()) };

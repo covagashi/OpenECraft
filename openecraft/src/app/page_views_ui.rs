@@ -271,7 +271,7 @@ impl App {
 
     /// The page pane View back and View forward act on when it is not the one worked
     /// in: the one that took the last jump of the frozen page pane worked in.
-    fn stepped_view(&self) -> Option<u32> {
+    pub(super) fn stepped_view(&self) -> Option<u32> {
         let open = |n: &u32| self.open_views().contains(n) && self.views.slots.iter().any(|s| s.view == *n);
         self.views.jumped.filter(|n| self.current == MAIN && *n != self.views.state.focus && open(n))
     }

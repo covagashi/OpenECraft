@@ -85,12 +85,14 @@ fn undo_analyses_the_project_before_the_panes_read_it() {
     }
     // A socket outlet put into a room and into the schematic of a circuit.
     let breaker = inst::breakers(&app.session.prj, &app.session.analysis.netlist).into_iter().next().expect("breaker").tag;
-    let prj = app.session.prj.legacy_mut();
-    let ri = prj.layout.enclosures.iter().position(|e| e.is_room()).expect("room");
-    let (lo, _) = openecraft_core::panel::bounds(&openecraft_core::panel::outline(&prj.layout.enclosures[ri]));
-    let q = openecraft_core::panel::site_poses(prj)[ri].apply([lo[0] + 10.0, 0.0, lo[1] + 1000.0]);
-    let id = inst::place_at(prj, ri, "GEN.SOCKET-F-UP", [q[0], q[2]], None).expect("placed");
-    inst::into_schematic(prj, &breaker, id, &inst::Options::default()).expect("in the schematic");
+    {
+        let mut prj = app.session.prj.test_edit();
+        let ri = prj.layout.enclosures.iter().position(|e| e.is_room()).expect("room");
+        let (lo, _) = openecraft_core::panel::bounds(&openecraft_core::panel::outline(&prj.layout.enclosures[ri]));
+        let q = openecraft_core::panel::site_poses(&prj)[ri].apply([lo[0] + 10.0, 0.0, lo[1] + 1000.0]);
+        let id = inst::place_at(&mut prj, ri, "GEN.SOCKET-F-UP", [q[0], q[2]], None).expect("placed");
+        inst::into_schematic(&mut prj, &breaker, id, &inst::Options::default()).expect("in the schematic");
+    }
     app.session.commit(true);
     app.session.refresh(&app.plugins, false);
     app.run(&ctx, Cmd::Undo);
@@ -115,12 +117,14 @@ fn undo_from_the_ribbon_leaves_the_device_index_to_the_next_frame() {
     let devices = |app: &App| app.session.index.devices.keys().cloned().collect::<Vec<String>>();
     let before = devices(&app);
     let breaker = inst::breakers(&app.session.prj, &app.session.analysis.netlist).into_iter().next().expect("breaker").tag;
-    let prj = app.session.prj.legacy_mut();
-    let ri = prj.layout.enclosures.iter().position(|e| e.is_room()).expect("room");
-    let (lo, _) = openecraft_core::panel::bounds(&openecraft_core::panel::outline(&prj.layout.enclosures[ri]));
-    let q = openecraft_core::panel::site_poses(prj)[ri].apply([lo[0] + 10.0, 0.0, lo[1] + 1000.0]);
-    let id = inst::place_at(prj, ri, "GEN.SOCKET-F-UP", [q[0], q[2]], None).expect("placed");
-    inst::into_schematic(prj, &breaker, id, &inst::Options::default()).expect("in the schematic");
+    {
+        let mut prj = app.session.prj.test_edit();
+        let ri = prj.layout.enclosures.iter().position(|e| e.is_room()).expect("room");
+        let (lo, _) = openecraft_core::panel::bounds(&openecraft_core::panel::outline(&prj.layout.enclosures[ri]));
+        let q = openecraft_core::panel::site_poses(&prj)[ri].apply([lo[0] + 10.0, 0.0, lo[1] + 1000.0]);
+        let id = inst::place_at(&mut prj, ri, "GEN.SOCKET-F-UP", [q[0], q[2]], None).expect("placed");
+        inst::into_schematic(&mut prj, &breaker, id, &inst::Options::default()).expect("in the schematic");
+    }
     app.session.commit(true);
     app.session.refresh(&app.plugins, false);
     let placed = devices(&app);
@@ -410,7 +414,7 @@ fn the_page_commands_are_one_named_step_each() {
 fn a_refused_page_command_changes_nothing() {
     let (mut app, ctx) = app_with(openecraft_core::sample::demo_project());
     // A released page.
-    app.session.prj.legacy_mut().pages[1].locked = true;
+    app.session.prj.test_edit().pages[1].locked = true;
     app.session = crate::session::Session::new(snapshot(&app), None);
     changes_nothing(&mut app, "deleting a released page", |app| app.delete_page(&ctx, 1));
     // The last page.
@@ -484,7 +488,7 @@ fn the_drawing_commands_are_one_named_step_each() {
     // The symbols of a page of the demo with its wires taken away: connected again.
     let (mut app, ctx) = app_with(openecraft_core::sample::demo_project());
     let page = app.session.prj.pages.iter().position(|pg| !pg.symbols.is_empty() && !pg.wires.is_empty()).unwrap();
-    app.session.prj.legacy_mut().pages[page].wires.clear();
+    app.session.prj.test_edit().pages[page].wires.clear();
     app.session = crate::session::Session::new(snapshot(&app), None);
     app.session.page = page;
     app.editor.selection = app.session.prj.pages[page].symbols.iter().map(|s| s.id).collect();
@@ -707,4 +711,48 @@ fn pages_pasted_into_a_project_of_another_folder_rebase_their_reference_drawings
     let path = &app.session.prj.pages[page + 1].graphics().ref_drawings()[0].path;
     assert_ne!(path, "plans/floor.dxf");
     assert!(path.replace('\\', "/").ends_with("a/plans/floor.dxf"), "{path}");
+}
+
+#[test]
+fn ctrl_tab_switches_the_tabs_of_the_dialog_in_front_before_the_page_tabs() {
+    let ctx = egui::Context::default();
+    let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
+    app.closed = false;
+    app.settings.open();
+    let ctrl_tab = |shift: bool| egui::Event::Key {
+        key: Key::Tab,
+        physical_key: None,
+        pressed: true,
+        repeat: false,
+        modifiers: if shift { egui::Modifiers::CTRL | egui::Modifiers::COMMAND | egui::Modifiers::SHIFT } else { egui::Modifiers::CTRL | egui::Modifiers::COMMAND },
+    };
+    let frame = |app: &mut App, events: Vec<egui::Event>| -> bool {
+        let raw = egui::RawInput { events, ..Default::default() };
+        let mut left = false;
+        ctx.run_ui(raw, |ui| {
+            app.command_keys(ui.ctx());
+            left = ui.input(|i| i.events.iter().any(|e| openecraft_ui::tabs::ctrl_tab(e).is_some()));
+            app.settings_window(ui.ctx());
+        })
+        .textures_delta
+        .clear();
+        left
+    };
+    frame(&mut app, vec![]);
+    let first = app.settings.node;
+    assert!(!frame(&mut app, vec![ctrl_tab(false)]), "taken from Next page tab");
+    assert_ne!(app.settings.node, first);
+    frame(&mut app, vec![ctrl_tab(true)]);
+    assert_eq!(app.settings.node, first, "Ctrl+Shift+Tab goes back");
+    // The docked Properties pane worked in, with no dialog open, takes it too.
+    app.settings.open = false;
+    frame(&mut app, vec![]);
+    frame(&mut app, vec![]);
+    app.active_pane = Some(Pane::Properties);
+    assert_eq!(app.tabbed_front(), Some(Tabbed::Properties));
+    app.dialogs.top = Some(dialog::dialog_id("format"));
+    assert_eq!(app.tabbed_front(), Some(Tabbed::Format), "the dialog on top before the pane");
+    app.active_pane = Some(Pane::Navigator(LeftTab::Pages));
+    app.dialogs.top = None;
+    assert_eq!(app.tabbed_front(), None, "Ctrl+Tab stays with the page tabs");
 }
