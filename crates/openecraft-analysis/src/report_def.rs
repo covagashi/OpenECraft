@@ -10,6 +10,9 @@ use openecraft_core::table::Table;
 use std::cmp::Ordering;
 use std::collections::HashMap;
 
+/// The page index and item a row jumps to.
+type Target = Option<(usize, u64)>;
+
 /// The table of a report definition; a format that does not parse is refused.
 pub fn run(prj: &Project, def: &ReportDef) -> Result<Table, String> {
     let formats = std::iter::once(&def.filter).chain(def.sorts.iter().map(|s| &s.format)).chain(&def.groups).chain(def.columns.iter().map(|c| &c.format));
@@ -34,7 +37,7 @@ pub fn run(prj: &Project, def: &ReportDef) -> Result<Table, String> {
         def.sorts.iter().zip(a.2.iter().zip(&b.2)).map(|(s, (x, y))| if s.descending { compare(y, x) } else { compare(x, y) }).find(|o| o.is_ne()).unwrap_or(Ordering::Equal)
     });
     // Each row of the table: its target and the objects it stands for.
-    let mut groups: Vec<(Option<(usize, u64)>, Vec<&Object>)> = Vec::new();
+    let mut groups: Vec<(Target, Vec<&Object>)> = Vec::new();
     let mut by_key: HashMap<Vec<String>, usize> = HashMap::new();
     for (obj, target, _) in &rows {
         if def.groups.is_empty() {
@@ -105,7 +108,7 @@ fn combine(a: Aggregate, values: Vec<Value>) -> Value {
             _ => None,
         }).collect();
         if let Some(si) = si {
-            return Value::Quantity { si: fold(si), group: *group, unit: *unit };
+            return Value::Quantity { si: fold(si), group: *group, unit };
         }
     }
     match values.iter().map(Value::num).collect::<Result<Vec<f64>, String>>() {
