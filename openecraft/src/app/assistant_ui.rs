@@ -69,6 +69,10 @@ impl Workspace for Tools<'_> {
         self.moved("redone", can, refused)
     }
 
+    fn editing(&self) -> bool {
+        self.1
+    }
+
     fn about(&self) -> Map<String, Value> {
         let s = &self.0;
         [("file", json!(s.file_name)), ("unsaved", json!(s.dirty())), ("can_undo", json!(s.can_undo())), ("can_redo", json!(s.history.can_redo()))].into_iter().map(|(k, v)| (k.to_string(), v)).collect()
@@ -260,6 +264,7 @@ impl App {
     /// Answers the call of an agent on the page and selection of `view`, which follows what the call showed.
     fn answer_external(&mut self, ctx: &egui::Context, inc: openecraft_assistant::endpoint::Incoming, view: &mut (usize, Vec<u64>)) {
         let busy = self.input_busy(ctx);
+        let page_id = self.session.prj.pages.get(view.0).map(|p| p.id);
         let (reply, changed, show) = {
             let mut work = Tools(&mut self.session, busy);
             let mut host = EditorHost::new(&self.plugins, &mut work, view.0, view.1.clone());
@@ -269,10 +274,26 @@ impl App {
         inc.answer(reply);
         let shown = show.clone();
         self.assistant_changed(ctx, changed, show);
+        self.follow_view(view, page_id, changed, shown);
+    }
+
+    /// The page and the selection of agents after a call on `view`, whose page had the id
+    /// `page_id`: what the call showed or, after a change or a step taken back, that page where
+    /// it is now (also one a call of this frame opened, not shown yet) with the items still on
+    /// it; the page of the panes once it is gone.
+    fn follow_view(&self, view: &mut (usize, Vec<u64>), page_id: Option<u64>, changed: Changed, shown: Option<(usize, Vec<u64>)>) {
         match shown {
             Some(shown) => *view = shown,
-            // A step taken back or a page deleted: the page and the items as they are now.
-            None if changed.project || changed.undone => *view = self.agent_view(),
+            None if changed.project || changed.undone => {
+                let prj = &self.session.prj;
+                *view = match page_id.and_then(|id| prj.pages.iter().position(|p| p.id == id)) {
+                    Some(page) => {
+                        let on = openecraft_core::ops::all_ids(&prj.pages[page]);
+                        (page, view.1.iter().copied().filter(|id| on.contains(id)).collect())
+                    }
+                    None => self.agent_view(),
+                };
+            }
             None => {}
         }
     }

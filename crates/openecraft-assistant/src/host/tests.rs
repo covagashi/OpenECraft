@@ -142,6 +142,50 @@ fn the_editor_host_opens_pages_selects_and_previews() {
     assert!(host.instructions().contains("open_page"));
 }
 
+/// A project the user is in the middle of editing in the editor.
+struct Editing(Project);
+
+impl Workspace for Editing {
+    fn project(&self) -> &Project {
+        &self.0
+    }
+
+    fn read(&mut self, f: &mut dyn FnMut(&mut Project) -> Result<Value, String>) -> Result<Value, String> {
+        Workspace::read(&mut self.0, f)
+    }
+
+    fn run_command(&mut self, plugins: &Plugins, command: &Command, args: &Map<String, Value>) -> Result<Value, String> {
+        Workspace::run_command(&mut self.0, plugins, command, args)
+    }
+
+    fn run_batch(&mut self, plugins: &Plugins, batch: &Batch) -> Result<Vec<Value>, String> {
+        Workspace::run_batch(&mut self.0, plugins, batch)
+    }
+
+    fn change(&mut self, name: &str, f: &mut dyn FnMut(&mut Project) -> Result<Value, String>) -> Result<Value, String> {
+        Workspace::change(&mut self.0, name, f)
+    }
+
+    fn editing(&self) -> bool {
+        true
+    }
+}
+
+/// While the user drags or types in the editor, no agent opens a page or selects items (the
+/// editor would cancel the edit for it); reading goes on.
+#[test]
+fn the_editor_host_shows_nothing_while_the_user_is_editing() {
+    let plugins = Plugins::new(Vec::<String>::new());
+    let mut work = Editing(demo_project());
+    let name = openecraft_core::structure::page_full_name(&work.0.pages[1]);
+    let mut host = EditorHost::new(&plugins, &mut work, 0, Vec::new());
+    for (tool, a) in [("open_page", json!({ "page": name })), ("show_items", json!({ "page": name })), ("set_selection", json!({}))] {
+        assert!(host.call(tool, &args(a)).unwrap_err().contains("editing"), "{tool}");
+    }
+    assert_eq!((host.page, host.show.clone()), (0, None));
+    assert!(host.call("preview", &Map::new()).unwrap().as_str().unwrap().starts_with("<svg"), "reading goes on");
+}
+
 /// The preview of the page open in the editor goes by its place, not its name: a page
 /// named like another (or like it but for a trailing space) is still the one drawn.
 #[test]

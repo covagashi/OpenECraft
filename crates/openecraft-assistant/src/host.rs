@@ -329,9 +329,16 @@ pub trait Workspace {
     fn about(&self) -> Map<String, Value> {
         Map::new()
     }
+
+    /// The user is in the middle of an edit (a drag, a field typed in), which showing another
+    /// page or selection would throw away.
+    fn editing(&self) -> bool {
+        false
+    }
 }
 
 const NO_HISTORY: &str = "This project has no undo history";
+const EDITING: &str = "The user is editing in the editor right now: try again once the edit is done";
 
 impl Workspace for Project {
     fn project(&self) -> &Project {
@@ -597,12 +604,16 @@ impl<'a> EditorHost<'a> {
         EditorHost { project: ProjectHost::new(plugins, work), page, selection, show: None }
     }
 
-    /// Shows `page` with `ids` selected; the next calls see them.
-    fn show(&mut self, page: usize, ids: Vec<u64>) -> Value {
+    /// Shows `page` with `ids` selected; the next calls see them. Refused while the user is in
+    /// the middle of an edit, which the editor would cancel for it.
+    fn show(&mut self, page: usize, ids: Vec<u64>) -> Result<Value, String> {
+        if self.project.work.editing() {
+            return Err(EDITING.into());
+        }
         let result = selection_json(self.project.work.project(), page, &ids);
         (self.page, self.selection) = (page, ids.clone());
         self.show = Some((page, ids));
-        result
+        Ok(result)
     }
 }
 
@@ -697,19 +708,18 @@ impl Host for EditorHost<'_> {
                 params::check(editor_params(name), args)?;
                 let a = Args(args);
                 let page = openecraft_api::builtin::common::page_index(self.project.work.project(), a.req("page"))?;
-                Ok(self.show(page, a.ids("ids")))
+                self.show(page, a.ids("ids"))
             }
             "open_page" => {
                 params::check(editor_params(name), args)?;
                 let page = page_to_open(self.project.work.project(), &Args(args))?;
-                Ok(self.show(page, Vec::new()))
+                self.show(page, Vec::new())
             }
             "set_selection" => {
                 params::check(editor_params(name), args)?;
                 let ids = items_to_select(self.project.work.project(), self.page, &Args(args))?;
-                Ok(self.show(self.page, ids))
+                self.show(self.page, ids)
             }
-            // The page shown and its selection unless others are named.
             // The page shown (by its index, not its name) and its selection unless others are named.
             "preview" => {
                 let tool = output::find(name).ok_or_else(|| missing(self, name))?;

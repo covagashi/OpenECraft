@@ -344,6 +344,29 @@ fn an_agent_opens_a_page_selects_a_device_and_gets_the_preview_with_each_option(
     assert_eq!(marks(&session), marked, "steering and previews change nothing");
 }
 
+/// A change after a call that opened a page in the same frame keeps that page, where it is
+/// now, and the items still on it; a page gone falls back to the page of the panes.
+#[test]
+fn a_change_keeps_the_page_an_agent_opened_in_the_same_frame() {
+    let ctx = egui::Context::default();
+    let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
+    let mut prj = demo_project();
+    let (opened, id) = (prj.pages[2].id, *openecraft_core::ops::all_ids(&prj.pages[2]).first().unwrap());
+    // The change deleted the page before the one opened.
+    prj.pages.remove(1);
+    app.session = Session::new(prj, None);
+    app.closed = false;
+    app.goto_page(0, 0);
+    let changed = Changed { project: true, undone: false };
+    let mut view = (2, vec![id, 999_999]);
+    app.follow_view(&mut view, Some(opened), changed, None);
+    assert_eq!(view, (1, vec![id]), "the page opened, one place up");
+    app.follow_view(&mut view, Some(opened), Changed { project: false, undone: false }, None);
+    assert_eq!(view, (1, vec![id]), "nothing changed");
+    app.follow_view(&mut view, Some(u64::MAX), changed, None);
+    assert_eq!(view, app.agent_view(), "the page is gone");
+}
+
 /// A frozen page pane keeps its page: the page an agent opened goes to another page pane,
 /// and the agent's next calls work on that one, not on the frozen page.
 #[test]
