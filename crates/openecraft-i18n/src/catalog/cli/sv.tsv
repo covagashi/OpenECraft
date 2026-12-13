@@ -316,7 +316,6 @@ Unknown example {}: see list_examples	Okänt exempel {}: se list_examples
 Unknown format {}: give oec, oecp or oecz	Okänt format {}: ange oec, oecp eller oecz
 Unknown letter code scheme: {}	Okänt schema för bokstavskoder: {}
 Unknown pane: {}	Okänd panel: {}
-Unknown part {} (parts server: {})	Okänd artikel {} (artikelserver: {})
 Unknown plugin: {}	Okänt plugin: {}
 Unknown structure template: {}	Okänd strukturmall: {}
 Unknown template {}: give a built-in one ({}) or a project file	Okänd mall {}: ange en inbyggd ({}) eller en projektfil

@@ -12,6 +12,7 @@ path = "src/main.rs"
 [dependencies]
 serde = "1"
 serde_json = "1"
+log = { version = "0.4", features = ["std"] }
 openecraft-client = { path = "../crates/openecraft-client" }
 openecraft-api = { path = "../crates/openecraft-api" }
 openecraft-session = { path = "../crates/openecraft-session" }

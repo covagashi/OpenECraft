@@ -148,3 +148,18 @@ fn an_export_that_changed_names_prints_the_file_as_it_is() {
     assert_eq!(file_content(written.clone()), written);
     assert_eq!(file_content(json!("Motor 1\n")), json!("Motor 1\n"));
 }
+
+#[test]
+fn a_failing_command_gives_the_kind_of_its_error_and_its_exit_status() {
+    let dir = temp_dir("cli-error-kinds");
+    let file = dir.join("p.oec").display().to_string();
+    cli(&["new_project", "--path", &file]).unwrap();
+    let kind = |e: String| openecraft_api::kind_of(&e);
+    assert_eq!(kind(cli(&["-p", &file, "rename_device", "--tag", "-NOPE", "--new_tag", "-K99"]).unwrap_err()), openecraft_api::ErrorKind::NotFound);
+    assert_eq!(kind(cli(&["no_such_command"]).unwrap_err()), openecraft_api::ErrorKind::NotFound);
+    let e = cli(&["-p", &file, "set_page", "--page", "1", "--scale", "0"]).unwrap_err();
+    assert_eq!((kind(e.clone()), kind(e).exit_code()), (openecraft_api::ErrorKind::OutOfRange, 14));
+    // Any other error keeps the exit status 1.
+    let e = cli(&["-p", &file, "undo"]).unwrap_err();
+    assert_eq!(kind(e).exit_code(), 1);
+}

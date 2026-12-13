@@ -38,9 +38,10 @@ fn tool_and_parameter_names_are_unique_snake_case() {
     // `import_into` reads a file on disk with the mergers of the plugins; 119:
     // `import_photometry` reads the LDT or IES file of a luminaire (its text goes to the
     // plugin command `set_part_photometry` otherwise); 120: `import_weather` reads the
-    // weather file of a place (its text goes to the plugin command `set_weather` otherwise); 121: `plugin_pane`
-    // reads the panes of the plugins, which are no commands.
-    assert!(all().count() <= 121, "the project commands are plugin commands: {}", all().count());
+    // weather file of a place (its text goes to the plugin command `set_weather` otherwise); 121:
+    // `batch` runs plugin commands as one step of the session's undo history.
+    // 122: `plugin_pane` reads the panes of the plugins, which are no commands.
+    assert!(all().count() <= 122, "the project commands are plugin commands: {}", all().count());
 }
 
 #[test]
@@ -210,6 +211,24 @@ fn pages_a_report_block_follows_a_command_with_are_in_its_undo_step() {
         }
     }
     assert!(followed, "the block got a page");
+}
+
+#[test]
+fn report_blocks_that_still_fit_their_rows_cost_a_command_no_copy_of_the_project() {
+    use crate::testing::run;
+    use openecraft_core::engine::stats;
+    let mut s = session();
+    run(&mut s, "new_project", json!({ "demo": true })).unwrap();
+    run(&mut s, "set_report_block", json!({ "name": "Devices", "kind": "device_list", "per_group": false })).unwrap();
+    run(&mut s, "generate_report_blocks", json!({})).unwrap();
+    let first = run(&mut s, "list_report_blocks", json!({})).unwrap()[0]["pages"][0].clone();
+    run(&mut s, "set_report_page", json!({ "page": first, "follow": true })).unwrap();
+    let pg = s.project().unwrap().pages.iter().find(|pg| !pg.symbols.is_empty()).unwrap();
+    let (page, sym, pages) = (pg.name.clone(), pg.symbols[0].id, s.project().unwrap().pages.len());
+    stats::reset();
+    run(&mut s, "move_items", json!({ "page": page, "ids": [sym], "dx": 5.0, "dy": 0.0 })).unwrap();
+    assert_eq!(stats::counts().projects_cloned, 0, "the block fits: nothing to copy");
+    assert_eq!(s.project().unwrap().pages.len(), pages);
 }
 
 #[test]

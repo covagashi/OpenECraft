@@ -116,3 +116,64 @@ fn options_keep_the_commas_of_page_lists() {
     let pdf = pdf.as_str().unwrap();
     assert_eq!(pdf.matches("/Type /Page").count() - pdf.matches("/Type /Pages").count(), 4, "four pages");
 }
+
+/// Roadmap F15.3: the tool `check` runs on pages, a structure node, a device or objects, on the
+/// entire project, on the accepted messages only and with a check scheme for this run only.
+#[test]
+fn the_check_runs_on_a_scope_with_a_scheme() {
+    let mut s = session();
+    run(&mut s, "new_project", json!({ "demo": true })).unwrap();
+    let schematic: Vec<String> = s.project().unwrap().pages.iter().filter(|pg| pg.kind == openecraft_core::model::PageKind::Schematic).take(2).map(|pg| pg.name.clone()).collect();
+    for page in &schematic {
+        for (x, text) in [(150.0, "First note"), (154.0, "Second note")] {
+            run(&mut s, "add_text", json!({ "page": page, "x": x, "y": 240.0, "text": text })).unwrap();
+        }
+    }
+    let readability = |v: &Value| -> Vec<Value> { v["issues"].as_array().unwrap().iter().filter(|i| i["check"] == "readability").cloned().collect() };
+    let whole = run(&mut s, "check", json!({})).unwrap();
+    assert_eq!(readability(&whole).len(), 2);
+    let on = |v: &Value, page: &str| v["issues"].as_array().unwrap().iter().filter(|i| i["page"] == page).count();
+
+    let one = run(&mut s, "check", json!({ "pages": schematic[0] })).unwrap();
+    assert!(one["issues"].as_array().unwrap().iter().all(|i| i["page"] == schematic[0].as_str()), "{one}");
+    assert_eq!(readability(&one).len(), 1);
+    assert_eq!(on(&one, &schematic[0]), on(&whole, &schematic[0]));
+    let entire = run(&mut s, "check", json!({ "pages": schematic[0], "entire_project": true })).unwrap();
+    assert_eq!(entire["issues"], whole["issues"]);
+
+    let id = readability(&one)[0]["id"].as_u64().unwrap();
+    let by_id = run(&mut s, "check", json!({ "ids": [id] })).unwrap();
+    assert!(by_id["issues"].as_array().unwrap().iter().all(|i| i["id"] == id) && readability(&by_id).len() == 1, "{by_id}");
+    let tag = s.project().unwrap().pages.iter().flat_map(|pg| &pg.symbols).find(|sy| !sy.tag.is_empty()).unwrap().tag.clone();
+    let ids: Vec<u64> = s.project().unwrap().pages.iter().flat_map(|pg| &pg.symbols).filter(|sy| sy.tag == tag).map(|sy| sy.id).collect();
+    let device = run(&mut s, "check", json!({ "device": tag })).unwrap();
+    assert!(device["issues"].as_array().unwrap().iter().all(|i| ids.contains(&i["id"].as_u64().unwrap())), "{device}");
+    assert!(run(&mut s, "check", json!({ "structure": "=NOWHERE" })).unwrap_err().contains("=NOWHERE"));
+    assert!(run(&mut s, "check", json!({ "pages": schematic[0], "device": tag })).is_err(), "one scope at a time");
+    assert!(run(&mut s, "check", json!({ "pages": " , ," })).is_err(), "no page named is no project without messages");
+
+    // Completed only: the accepted message still found, the other one left out; the resolved ones listed.
+    let accepted = readability(&one)[0].clone();
+    run(&mut s, "accept_message", json!({ "fingerprint": accepted["fingerprint"], "accept": true, "message": accepted["message"] })).unwrap();
+    let completed = run(&mut s, "check", json!({ "completed_only": true })).unwrap();
+    let found: Vec<&Value> = completed["issues"].as_array().unwrap().iter().collect();
+    assert_eq!(found.len(), 1, "{completed}");
+    assert_eq!((found[0]["fingerprint"].clone(), found[0]["accepted"].clone()), (accepted["fingerprint"].clone(), json!(true)));
+    assert_eq!(completed["resolved"], json!([]));
+    // Fixed: the accepted message is resolved, in a run of its page but not of another page.
+    let note = s.project().unwrap().pages.iter().find(|pg| pg.name == schematic[0]).unwrap().texts.last().unwrap().id;
+    run(&mut s, "move_items", json!({ "page": schematic[0], "ids": [note], "dx": 0.0, "dy": -60.0 })).unwrap();
+    let fixed = run(&mut s, "check", json!({ "completed_only": true, "pages": schematic[0] })).unwrap();
+    assert_eq!(fixed["resolved"].as_array().unwrap().len(), 1, "{fixed}");
+    let other = run(&mut s, "check", json!({ "completed_only": true, "pages": schematic[1] })).unwrap();
+    assert_eq!(other["resolved"], json!([]), "{other}");
+
+    // A scheme for this run only, as JSON or as a file; the project keeps its own.
+    let off = json!({ "disabled": ["readability"] }).to_string();
+    assert!(readability(&run(&mut s, "check", json!({ "scheme": off })).unwrap()).is_empty());
+    let file = temp_dir("check-scheme").join("scheme.json");
+    std::fs::write(&file, &off).unwrap();
+    assert!(readability(&run(&mut s, "check", json!({ "scheme": file.to_str().unwrap(), "pages": schematic[1] })).unwrap()).is_empty());
+    assert!(openecraft_core::checks::is_enabled(s.project().unwrap(), "readability"));
+    assert!(run(&mut s, "check", json!({ "scheme": "{\"pages\": 1}" })).unwrap_err().contains("check scheme"));
+}

@@ -316,7 +316,6 @@ Unknown example {}: see list_examples	Exemplo desconhecido {}: veja list_example
 Unknown format {}: give oec, oecp or oecz	Formato {} desconhecido: informe oec, oecp ou oecz
 Unknown letter code scheme: {}	Esquema de códigos de letras desconhecido: {}
 Unknown pane: {}	Painel desconhecido: {}
-Unknown part {} (parts server: {})	Peça desconhecida {} (servidor de peças: {})
 Unknown plugin: {}	Plug-in desconhecido: {}
 Unknown structure template: {}	Modelo de estrutura desconhecido: {}
 Unknown template {}: give a built-in one ({}) or a project file	Modelo desconhecido {}: informe um integrado ({}) ou um arquivo de projeto

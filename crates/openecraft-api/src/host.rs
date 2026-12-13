@@ -1,9 +1,10 @@
 //! The loaded plugins of a front end and the access to their extensions.
 
 use crate::params::{self, Args};
-use crate::{Check, Command, DeviceModel, Exporter, Importer, LetterScheme, Merger, Prompt, Registry, Report};
+use crate::{Check, CheckRun, Command, DeviceModel, Exporter, Importer, LetterScheme, Merger, Prompt, Registry, Report};
 use crate::{external, is_snake_case, Info, Plugin};
 use openecraft_core::engine::{Ctx, Origin as EngineOrigin};
+use openecraft_core::error_kind::{self, ErrorKind};
 use openecraft_core::history::History;
 use openecraft_core::model::Project;
 use openecraft_core::analysis::Analysis;
@@ -33,6 +34,9 @@ pub struct Loaded {
     pub enabled: bool,
     pub registry: Registry,
 }
+
+/// Commands with their arguments, run as one ([`Plugins::run_batch`]).
+pub type Batch = Vec<(Command, Map<String, Value>)>;
 
 #[derive(Default)]
 pub struct Plugins {
@@ -269,6 +273,7 @@ impl Plugins {
     /// is not recorded anywhere: front ends with a history use [`Plugins::run_txn`].
     pub fn run(&self, command: &Command, prj: &mut Project, args: &Map<String, Value>) -> Result<Value, String> {
         let args = crate::builtin::current_names(&command.name, args);
+        error_kind::clear();
         params::check(&command.params, &args)?;
         let before = prj.clone();
         openecraft_core::model::released::clear();
@@ -276,16 +281,17 @@ impl Plugins {
         if result.is_err() {
             *prj = before;
         }
-        result.map_err(|e| openecraft_core::model::released::take(&e).map_or(e, |r| r.command_message()))
+        result.map_err(command_error)
     }
 
     /// Like [`Plugins::run`] for a command that only reads: it runs on one copy of `prj`,
     /// which stays as it is whatever the command does.
     pub fn run_read(&self, command: &Command, prj: &Project, args: &Map<String, Value>) -> Result<Value, String> {
         let args = crate::builtin::current_names(&command.name, args);
+        error_kind::clear();
         params::check(&command.params, &args)?;
         openecraft_core::model::released::clear();
-        (command.run)(&mut prj.clone(), &Args(&args)).map_err(|e| openecraft_core::model::released::take(&e).map_or(e, |r| r.command_message()))
+        (command.run)(&mut prj.clone(), &Args(&args)).map_err(command_error)
     }
 
     /// Like [`Plugins::run`], as one transaction of `history` named after the command and
@@ -297,6 +303,7 @@ impl Plugins {
     /// runs on it and a failure puts it back as it was.
     pub fn run_txn(&self, command: &Command, history: &mut History, prj: &mut Project, origin: EngineOrigin, sync_ids: bool, args: &Map<String, Value>) -> Result<(Value, Vec<String>), String> {
         let args = crate::builtin::current_names(&command.name, args);
+        error_kind::clear();
         params::check(&command.params, &args)?;
         // A command with a context takes its ops back when it fails: its project is copied only for the run that may start the next revision.
         let again = args.get(START_REVISION).and_then(Value::as_bool).unwrap_or(false);
@@ -335,7 +342,7 @@ impl Plugins {
                     *prj = before;
                 }
                 // An edit of released pages that was not started: the error names the parameter.
-                return Err(openecraft_core::model::released::take(&e).map_or(e, |r| r.command_message()));
+                return Err(command_error(e));
             }
         };
         if sync_ids {
@@ -387,6 +394,68 @@ impl Plugins {
             return Err(openecraft_i18n::tr("The change could not be made an undo step and was not made").to_string());
         }
         Ok((value, kept))
+    }
+
+    /// The commands of a batch as the `steps` of the tool `batch` name them (`[{"command": name, "args": {…}}]`), their
+    /// arguments checked before any runs; an error names the step, counted from 0.
+    pub fn batch(&self, steps: &[Value]) -> Result<Batch, String> {
+        steps
+            .iter()
+            .enumerate()
+            .map(|(i, step)| {
+                let name = step.get("command").and_then(Value::as_str).ok_or_else(|| tr_fmt!("Step {} of the batch names no command", i))?;
+                let command = self.command(name).ok_or_else(|| error_kind::coded(ErrorKind::NotFound, tr_fmt!("Step {} of the batch: unknown command {}", i, name)))?;
+                let args = match step.get("args") {
+                    None | Some(Value::Null) => Map::new(),
+                    Some(Value::Object(args)) => crate::builtin::current_names(name, args),
+                    Some(_) => return Err(tr_fmt!("Step {} of the batch: its args must be a JSON object", i)),
+                };
+                params::check(&command.params, &args).map_err(|e| error_kind::coded(error_kind::kind_of(&e), tr_fmt!("Step {} of the batch ({}): {}", i, name, e)))?;
+                Ok((command.clone(), args))
+            })
+            .collect()
+    }
+
+    /// Runs the commands of `batch` one after another as one transaction of `history` (see [`Plugins::run_txn`]): one
+    /// undo step named `batch`, so that whatever follows a change (the analysis, a redraw, a save) follows once. When a
+    /// command fails the steps before it are taken back as well and the error names it; the project is as it was.
+    /// `known`: nothing was written to `prj` beyond the last step (`History::set_known`); between the commands
+    /// nothing else writes it. Gives the answer of every command and the devices that could not follow their
+    /// structure box.
+    pub fn run_batch(&self, batch: &Batch, history: &mut History, prj: &mut Project, origin: EngineOrigin, sync_ids: bool, known: bool) -> Result<(Vec<Value>, Vec<String>), String> {
+        let (mut values, mut kept) = (Vec::with_capacity(batch.len()), Vec::new());
+        let (mut made, mark) = (false, history.batch_mark());
+        for (i, (command, args)) in batch.iter().enumerate() {
+            let state = history.state();
+            history.set_known(known || i > 0);
+            let ran = self.run_txn(command, history, prj, origin, sync_ids, args);
+            history.set_known(false);
+            match ran {
+                Ok((value, k)) => {
+                    values.push(value);
+                    kept.extend(k);
+                }
+                Err(e) => {
+                    // The batch fails with the kind of the step that failed.
+                    let kind = error_kind::kind_of(&e);
+                    if made {
+                        history.take_back_batch(prj, mark);
+                    }
+                    return Err(error_kind::coded(kind, tr_fmt!("Step {} of the batch ({}) failed, the batch was taken back: {}", i, command.name, e)));
+                }
+            }
+            // Joined at once, so that a batch longer than the undo history keeps every step.
+            if history.state() != state {
+                if made {
+                    history.join_batch();
+                }
+                made = true;
+            }
+        }
+        if made {
+            history.name_last(crate::output::BATCH.name);
+        }
+        Ok((values, kept))
     }
 
     /// One run of `command` on `prj`, with the next revision started for the released pages `start` first. Gives its
@@ -469,9 +538,23 @@ impl Plugins {
         run_checks(self.checks(), prj, an)
     }
 
+    /// A check run of a scope ([`run_check`]): the issues after it, from those of the run before (`previous`).
+    pub fn check_run(&self, prj: &Project, an: &Analysis, run: &CheckRun, previous: &[Issue]) -> Vec<Issue> {
+        run_check(self.checks(), prj, an, run, previous)
+    }
+
     /// Like [`Plugins::check`], keeping the results of the checks that declare what they read in `queries`.
     pub fn check_in(&self, queries: &mut CheckQueries, prj: &Project, an: &Analysis) -> Vec<Issue> {
         run_checks_in(queries, self.checks(), prj, an)
+    }
+}
+
+/// The error of a command as the command line and MCP show it: an edit of released pages names the parameter that
+/// starts the next revision. Its kind (`locked`) stays with the new text.
+fn command_error(e: String) -> String {
+    match openecraft_core::model::released::take(&e) {
+        Some(refusal) => error_kind::coded(ErrorKind::Locked, refusal.command_message()),
+        None => e,
     }
 }
 
@@ -526,6 +609,57 @@ fn checks_until<'a>(queries: Option<&mut CheckQueries>, checks: impl IntoIterato
         })
     });
     Some(openecraft_core::checks::apply_settings(prj, labelled.collect()))
+}
+
+/// The message of a check that failed.
+const FAILED: &str = "Check {} failed: {}";
+
+/// The issue says that its check failed: it found nothing else then.
+pub(crate) fn is_failure(i: &Issue) -> bool {
+    i.key() == Some(FAILED)
+}
+
+/// The name of the check that found an accepted issue, from its stored id (`code:hash:item`, the
+/// code `check.template` or `check`).
+pub fn accepted_check(id: &str) -> &str {
+    id.split(':').next().unwrap_or_default().split('.').next().unwrap_or_default()
+}
+
+/// A check run of a scope (roadmap F15.3) with the project's settings applied: the issues
+/// after it, from those of the run before (`previous`; empty on the command line).
+///
+/// - A local check with an entry per page ([`Check::pages`]) is asked about the pages of the
+///   scope only; every other check runs whole and keeps the issues in the scope
+///   ([`CheckRun::covers`]: an issue without a target lies in no scope but the project).
+/// - The issues of `previous` outside the scope stay as they are; those inside are replaced.
+/// - Completed only: only the checks with an accepted issue run, and only the accepted
+///   issues of the scope are replaced: those still found stay, the others are gone, and
+///   every other issue of `previous` stays as it was. New issues are not added.
+///
+/// No query is kept: a scoped result is no result of the whole project.
+pub fn run_check<'a>(checks: impl IntoIterator<Item = &'a Check>, prj: &Project, an: &Analysis, run: &CheckRun, previous: &[Issue]) -> Vec<Issue> {
+    let completed: std::collections::BTreeSet<&str> = prj.check_settings.accepted.iter().map(|a| accepted_check(&a.id)).collect();
+    let checks: Vec<&Check> = checks.into_iter().filter(|c| openecraft_core::checks::is_enabled(prj, &c.name)).filter(|c| !run.completed_only || completed.contains(c.name.as_str())).collect();
+    let pages = run.pages().map(|p| p.into_iter().filter(|p| *p < prj.pages.len()).collect::<Vec<usize>>());
+    let failed = |c: &Check, e: String| vec![openecraft_core::issue!(Severity::Error, None, "Check {} failed: {}", c.name, e)];
+    let found = openecraft_core::analysis::par_map(&checks, |c| match (&c.pages, &pages) {
+        (Some(some), Some(pages)) => some(prj, an, pages).unwrap_or_else(|e| failed(c, e)),
+        _ => (c.run)(prj, an).unwrap_or_else(|e| failed(c, e)),
+    });
+    let labelled = checks.iter().zip(found).flat_map(|(c, issues)| {
+        issues.into_iter().map(|mut i| {
+            i.check = c.name.clone();
+            i
+        })
+    });
+    // A check that failed is reported whatever the scope, in place of its failure before.
+    let ran: std::collections::BTreeSet<&str> = checks.iter().map(|c| c.name.as_str()).collect();
+    let failure = is_failure;
+    let replaced = |i: &Issue| (failure(i) && ran.contains(i.check.as_str())) || (run.covers(i) && (!run.completed_only || i.accepted));
+    let fresh = openecraft_core::checks::apply_settings(prj, labelled.collect()).into_iter().filter(|i| failure(i) || replaced(i));
+    let mut issues: Vec<Issue> = previous.iter().filter(|i| !replaced(i)).cloned().chain(fresh).collect();
+    issues.sort_by_key(|i| i.severity);
+    issues
 }
 
 /// Changes the project of `ctx` by `f` on a copy and records what it did as typed ops (`engine::diff`), where old files

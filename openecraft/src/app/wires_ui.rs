@@ -1,6 +1,6 @@
 use openecraft_i18n::tr;
 use super::App;
-use openecraft_core::model::{JumpStyle, JumpWire, TeeStyle};
+use openecraft_core::model::{JumpStyle, JumpWire, SourceBy, TeeStyle};
 use egui::RichText;
 pub(crate) use openecraft_panes::app::wires_ui::*;
 
@@ -31,6 +31,12 @@ impl App {
         ui.separator();
         ui.label(RichText::new(tr("Preview")).strong());
         preview(ui, s);
+        ui.separator();
+        ui.label(RichText::new(tr("Source and target of connections")).strong());
+        for v in SourceBy::ALL {
+            ui.radio_value(&mut s.source_by, *v, source_by_title(*v));
+        }
+        ui.weak(tr("A connection point set as source or target wins; Exchange source and target on a wire turns one connection round."));
         ui.separator();
         ui.label(RichText::new(tr("Moving")).strong());
         ui.checkbox(&mut s.reroute, tr("Route the connections of moved items anew"));

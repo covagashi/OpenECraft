@@ -253,7 +253,7 @@ fn remove_model_option(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
 fn targets(prj: &Project, a: &Args) -> Result<Vec<u64>, String> {
     let mut ids = a.ids("ids");
     for n in page_list(a) {
-        ids.push(openecraft_core::structure::find_page(prj, &n)?.map(|i| prj.pages[i].id).ok_or_else(|| tr_fmt!("No page {}", n))?);
+        ids.push(openecraft_core::structure::find_page(prj, &n)?.map(|i| prj.pages[i].id).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No page {}", n)))?);
     }
     if ids.is_empty() {
         return Err(tr("Pass ids or pages").into());
@@ -284,7 +284,7 @@ fn unassign_model_option(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
                 options::Item::Page(pg) if pg.name == n || openecraft_core::structure::page_full_name(pg) == n => Some(pg.id),
                 _ => None,
             });
-            ids.push(openecraft_core::structure::find_page(prj, &n)?.map(|i| prj.pages[i].id).or(parked).ok_or_else(|| tr_fmt!("No page {}", n))?);
+            ids.push(openecraft_core::structure::find_page(prj, &n)?.map(|i| prj.pages[i].id).or(parked).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No page {}", n)))?);
         }
         if ids.is_empty() {
             return Err(tr("Pass ids or pages").into());
@@ -304,7 +304,7 @@ fn set_model_option(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
 fn set_accept_properties_from_macros(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     ctx.edit(|prj| {
         if let Some(v) = a.str("value").filter(|v| !v.trim().is_empty()) {
-            prj.accept_properties_from_macros = openecraft_core::properties::AcceptProperties::from_key(v).ok_or_else(|| tr_fmt!("Unknown setting {}: use ask, always or never", v))?;
+            prj.accept_properties_from_macros = openecraft_core::properties::AcceptProperties::from_key(v).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown setting {}: use ask, always or never", v)))?;
         }
         Ok(json!({ "accept_properties_from_macros": prj.accept_properties_from_macros.key() }))
     })

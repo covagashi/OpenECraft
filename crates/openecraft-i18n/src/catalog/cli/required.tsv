@@ -367,8 +367,6 @@ Unknown format {}: give oec, oecproj, oecp or oecz	Unbekanntes Format {}: oec, o
 Unknown letter code scheme: {}	Unbekanntes Schema von Kennbuchstaben: {}	Schéma de codes lettres inconnu : {}	Esquema de códigos de letras desconocido: {}
 Unknown library: {}	Unbekannte Bibliothek: {}	Bibliothèque inconnue : {}	Biblioteca desconocida: {}
 Unknown pane: {}	Unbekanntes Fenster: {}	Panneau inconnu : {}	Panel desconocido: {}
-Unknown part {} (parts server: {})	Unbekannter Artikel {} (Artikelserver: {})	Article inconnu {} (serveur d'articles : {})	Artículo desconocido {} (servidor de artículos: {})
-Unknown part: {}; similar parts of the project and the built-in catalog: {}	Unbekannter Artikel: {}; ähnliche Artikel des Projekts und des eingebauten Katalogs: {}	Article inconnu : {} ; articles semblables du projet et du catalogue intégré : {}	Artículo desconocido: {}; artículos similares del proyecto y del catálogo integrado: {}
 Unknown plugin: {}	Unbekanntes Plugin: {}	Plugin inconnu : {}	Plugin desconocido: {}
 Unknown structure template: {}	Unbekannte Strukturvorlage: {}	Modèle de structure inconnu : {}	Plantilla de estructura desconocida: {}
 Unknown template {}: give a built-in one ({}) or a project file	Unbekannte Vorlage {}: geben Sie eine eingebaute ({}) oder eine Projektdatei an	Modèle inconnu {} : indiquez un modèle intégré ({}) ou un fichier de projet	Plantilla desconocida {}: indique una integrada ({}) o un archivo de proyecto

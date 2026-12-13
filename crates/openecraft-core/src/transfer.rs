@@ -40,6 +40,8 @@ pub struct Copied {
     pub schemes: Vec<String>,
     /// Names of the layers that came along.
     pub layers: Vec<String>,
+    /// Names of the connection classes that came along with wires of the class.
+    pub connection_classes: Vec<String>,
     /// Names of the project options that came along with content of the pages.
     pub options: Vec<String>,
     /// Names of the options that came along without their configurator condition: it
@@ -60,7 +62,7 @@ pub struct Copied {
 impl Copied {
     /// How many definitions were copied because the target lacked them.
     pub fn definitions(&self) -> usize {
-        self.symbols.len() + self.parts.len() + self.frames.len() + self.title_blocks.len() + self.schemes.len() + self.layers.len() + self.options.len() + self.networks.len() + self.properties.len()
+        self.symbols.len() + self.parts.len() + self.frames.len() + self.title_blocks.len() + self.schemes.len() + self.layers.len() + self.connection_classes.len() + self.options.len() + self.networks.len() + self.properties.len()
     }
 }
 
@@ -88,6 +90,20 @@ fn copy_layers<'a>(from: &Project, to: &mut Project, used: impl Iterator<Item = 
         if let Some(layer) = from.layers.iter().find(|l| &l.name == name) {
             to.layers.push(layer.clone());
             copied.layers.push(name.clone());
+        }
+    }
+}
+
+/// Copies the connection classes of `from` named in `used` (by wires and connection
+/// definition points) that `to` lacks.
+fn copy_classes<'a>(from: &Project, to: &mut Project, used: impl Iterator<Item = &'a String>, copied: &mut Copied) {
+    for name in used {
+        if to.connection_class(name).is_some() {
+            continue;
+        }
+        if let Some(class) = from.connection_class(name) {
+            to.connection_classes.push(class.clone());
+            copied.connection_classes.push(name.clone());
         }
     }
 }
@@ -473,6 +489,7 @@ pub fn copy_pages_at(from: &Project, chosen: &[usize], to: &mut Project, at: usi
     for (pg, &i) in stage.pages.iter().zip(chosen) {
         copy_page_forms(&stage, to, pg, &mut copied);
         copy_layers(&stage, to, page_layers(pg), &mut copied);
+        copy_classes(&stage, to, pg.wires.iter().map(|w| &w.class).chain(pg.conn_defs.iter().map(|c| &c.class)), &mut copied);
         let mut page = pg.clone();
         new.clear();
         let mut renew = |id: &mut u64| {
@@ -544,6 +561,7 @@ pub fn copy_objects(from: &Project, page: u64, sel: &BTreeSet<u64>, to: &mut Pro
     check_options(from, sel, to)?;
     let mut copied = Copied::default();
     copy_layers(from, to, clip_layers(&clip), &mut copied);
+    copy_classes(from, to, clip.wires.iter().map(|w| &w.class).chain(clip.conn_defs.iter().map(|c| &c.class)), &mut copied);
     let values = clip.symbols.iter().flat_map(|s| s.values.keys()).chain(clip.devices.values().flat_map(|d| d.values.keys())).chain(clip.cables.iter().flat_map(|c| c.values.keys()));
     copy_properties(from, to, values, &mut copied);
     let parts: BTreeSet<String> = to.parts.iter().map(|p| p.number.clone()).collect();

@@ -266,6 +266,13 @@ impl App {
                     self.show_reports = true;
                 }
             }
+            T::ConnectionClasses => {
+                use openecraft_panes::app::connection_classes_ui as classes;
+                if let Some(asked) = classes::connection_classes_pane(&mut self.session, ui) {
+                    let step = asked.step;
+                    self.ask_next_revision("edit_connection_classes", asked.refusal, move |prj| classes::apply_step(prj, &step));
+                }
+            }
             T::TerminalStrips => self.strips_pane(ui),
             T::Plugs => {
                 let out = super::plugs_ui::plugs_pane(&mut self.session, &self.plugins, &mut self.plugs_ui, ui);
@@ -449,7 +456,7 @@ impl App {
                 let reports = self.report_list("");
                 let out = super::report_blocks_ui::report_blocks_pane(&mut self.session, &mut self.report_blocks_ui, &reports, ui);
                 let ctx = ui.ctx().clone();
-                let notice = out.notice.or_else(|| out.generate.map(|i| self.generate_report_block(i)));
+                let notice = out.notice.or_else(|| out.generate.map(|i| self.generate_report_block(i))).or_else(|| out.generate_level.as_ref().map(|l| self.generate_report_level(l)));
                 match notice {
                     Some(Ok(msg)) => self.notify(&ctx, msg),
                     Some(Err(e)) => self.notify_error(&ctx, e),
@@ -738,6 +745,10 @@ impl App {
                 for c in placed {
                     self.cmd_button(ui, c);
                 }
+                ui.separator();
+            }
+            if self.cmd_enabled(Cmd::ExchangeConnectionEnds) {
+                self.cmd_button(ui, Cmd::ExchangeConnectionEnds);
                 ui.separator();
             }
             for c in [Cmd::Cut, Cmd::Copy, Cmd::Delete, Cmd::Rotate, Cmd::Mirror].into_iter().filter(|c| shown(*c)) {

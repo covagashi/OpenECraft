@@ -316,7 +316,6 @@ Unknown example {}: see list_examples	Неизвестный пример {}: с
 Unknown format {}: give oec, oecp or oecz	Неизвестный формат {}: укажите oec, oecp или oecz
 Unknown letter code scheme: {}	Неизвестная система буквенных кодов: {}
 Unknown pane: {}	Неизвестная панель: {}
-Unknown part {} (parts server: {})	Неизвестное изделие {} (сервер изделий: {})
 Unknown plugin: {}	Неизвестный плагин: {}
 Unknown structure template: {}	Неизвестный шаблон структуры: {}
 Unknown template {}: give a built-in one ({}) or a project file	Неизвестный шаблон {}: укажите встроенный ({}) или файл проекта

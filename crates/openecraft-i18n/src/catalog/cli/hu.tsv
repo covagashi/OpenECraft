@@ -316,7 +316,6 @@ Unknown example {}: see list_examples	Ismeretlen példa: {}; lásd list_examples
 Unknown format {}: give oec, oecp or oecz	Ismeretlen formátum: {}; adjon meg oec, oecp vagy oecz értéket
 Unknown letter code scheme: {}	Ismeretlen betűkódséma: {}
 Unknown pane: {}	Ismeretlen panel: {}
-Unknown part {} (parts server: {})	Ismeretlen alkatrész: {} (alkatrészszerver: {})
 Unknown plugin: {}	Ismeretlen bővítmény: {}
 Unknown structure template: {}	Ismeretlen struktúrasablon: {}
 Unknown template {}: give a built-in one ({}) or a project file	Ismeretlen sablon: {}; adjon meg egy beépítettet ({}) vagy egy projektfájlt

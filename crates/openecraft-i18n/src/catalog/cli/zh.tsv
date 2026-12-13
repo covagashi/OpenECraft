@@ -299,7 +299,6 @@ Unknown example {}: see list_examples	未知示例 {}：请参阅 list_examples
 Unknown format {}: give oec, oecp or oecz	未知格式 {}：请指定 oec、oecp 或 oecz
 Unknown letter code scheme: {}	未知字母代码方案：{}
 Unknown pane: {}	未知窗格：{}
-Unknown part {} (parts server: {})	未知部件 {}（部件服务器：{}）
 Unknown plugin: {}	未知插件：{}
 Unknown structure template: {}	未知结构模板：{}
 Unknown template {}: give a built-in one ({}) or a project file	未知模板 {}：请指定内置模板（{}）或项目文件

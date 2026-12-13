@@ -128,7 +128,7 @@ fn get_plug(prj: &Project, a: &Args) -> Result<Value, String> {
 }
 
 fn require_plug(prj: &Project, plug: &str) -> Result<(), String> {
-    if plugs::plug_tags(prj).iter().any(|t| t == plug) { Ok(()) } else { Err(tr_fmt!("No plug {}", plug)) }
+    if plugs::plug_tags(prj).iter().any(|t| t == plug) { Ok(()) } else { Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No plug {}", plug))) }
 }
 
 fn get_pinout(prj: &Project, a: &Args) -> Result<Value, String> {
@@ -156,7 +156,7 @@ fn connect_flat_cable(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         let side = match a.str("side").unwrap_or("socket") {
             "socket" => Side::Socket,
             "pin" => Side::Pin,
-            other => return Err(tr_fmt!("Unknown side {} (socket or pin)", other)),
+            other => return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown side {} (socket or pin)", other))),
         };
         let wires = pinout::connect_flat_cable(prj, a.req("cable"), plug, side)?;
         Ok(json!({ "cable": a.req("cable"), "plug": plug, "wires": wires }))

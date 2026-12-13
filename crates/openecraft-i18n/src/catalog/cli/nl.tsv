@@ -316,7 +316,6 @@ Unknown example {}: see list_examples	Onbekend voorbeeld {}: zie list_examples
 Unknown format {}: give oec, oecp or oecz	Onbekende indeling {}: geef oec, oecp of oecz op
 Unknown letter code scheme: {}	Onbekend lettercodeschema: {}
 Unknown pane: {}	Onbekend paneel: {}
-Unknown part {} (parts server: {})	Onbekend artikel {} (artikelserver: {})
 Unknown plugin: {}	Onbekende plugin: {}
 Unknown structure template: {}	Onbekende structuursjabloon: {}
 Unknown template {}: give a built-in one ({}) or a project file	Onbekende sjabloon {}: geef een ingebouwde ({}) of een projectbestand op

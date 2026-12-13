@@ -299,7 +299,6 @@ Unknown example {}: see list_examples	不明なサンプル {}：list_examples �
 Unknown format {}: give oec, oecp or oecz	不明な形式 {}: oec、oecp、oecz のいずれかを指定してください
 Unknown letter code scheme: {}	不明な英字コードスキーム: {}
 Unknown pane: {}	不明なペイン: {}
-Unknown part {} (parts server: {})	不明な部品 {} (部品サーバー: {})
 Unknown plugin: {}	不明なプラグイン: {}
 Unknown structure template: {}	不明な構造テンプレート: {}
 Unknown template {}: give a built-in one ({}) or a project file	不明なテンプレート {}: 組み込みのもの ({}) かプロジェクトファイルを指定してください

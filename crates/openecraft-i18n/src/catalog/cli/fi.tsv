@@ -317,7 +317,6 @@ Unknown example {}: see list_examples	Tuntematon esimerkki {}: katso list_exampl
 Unknown format {}: give oec, oecp or oecz	Tuntematon muoto {}: anna oec, oecp tai oecz
 Unknown letter code scheme: {}	Tuntematon kirjaintunnusskeema: {}
 Unknown pane: {}	Tuntematon ruutu: {}
-Unknown part {} (parts server: {})	Tuntematon osa {} (osapalvelin: {})
 Unknown plugin: {}	Tuntematon laajennus: {}
 Unknown structure template: {}	Tuntematon rakennemalli: {}
 Unknown template {}: give a built-in one ({}) or a project file	Tuntematon malli {}: anna sisäänrakennettu malli ({}) tai projektitiedosto
