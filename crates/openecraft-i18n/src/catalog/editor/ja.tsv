@@ -612,6 +612,7 @@ Core labels placed by hand	手動で配置した心線ラベル
 Cores 1, 2, 3 … for the wires crossed, plus GNYE	横切った電線に心線 1、2、3 …、さらに GNYE
 Corner: two wires at a right angle; with Auto-connect on, connection points facing its arms are wired to it	コーナー：直角に交わる2本の接続線。自動接続が有効なとき、その側に向き合う接続点がここへ配線されます
 Correct the element in its field, or switch to the Text tab to drop it.	フィールドで要素を修正するか、「テキスト」タブに切り替えて破棄してください。
+Counted as 0 kg, no weight: {}	0 kg として計算、重量なし: {}
 Counter-clockwise, e.g. 90 for texts running upwards	反時計回り。例: 上向きの文字は 90
 Cover sheet, overview, graphics, report, mounting layout or a page template	表紙、概要、グラフィック、レポート、取付レイアウト、またはページテンプレート
 Covers	範囲
@@ -919,6 +920,7 @@ Emergency unit	非常用ユニット
 Enclosure system	エンクロージャーシステム
 Enclosure {} added	エンクロージャー {} を追加しました
 Enclosure {} added in room {}	部屋 {1} にエンクロージャー {0} を追加しました
+Enclosure {} kg, mounted parts {} kg	エンクロージャー {} kg、取り付けた部品 {} kg
 Enclosures (+CAB1), devices (-M1) and machine locations (+M1) at the nodes	ノードのエンクロージャー (+CAB1)、デバイス (-M1)、機械の取付場所 (+M1)
 Enclosures and rooms	筐体と部屋
 Enclosures, devices to place and placed devices	筐体、配置するデバイスと配置済みのデバイス

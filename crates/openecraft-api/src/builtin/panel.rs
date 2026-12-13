@@ -44,6 +44,15 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         run: |c, a| list_enclosures(c.project(), a),
     },
     CtxSpec {
+        name: "enclosure_weight",
+        help: tr_const!("Total weight of the enclosures in kg: their own parts (body, walls, plinth) and the devices, rails, ducts, busbars and accessories mounted in them; parts without a weight count as 0 kg and are listed. With write, the total is stored in the enclosure for the reports"),
+        params: &[
+            optional("enclosure", Kind::Str, ENCLOSURE),
+            optional("write", Kind::Bool, tr_const!("Store the total weight in the enclosure for the reports")),
+        ],
+        run: enclosure_weight,
+    },
+    CtxSpec {
         name: "list_compartments",
         help: tr_const!("Lists the compartments the partitions and barriers divide a cabinet into, with the busbar systems, the devices of the functional units and the terminals in each, and what its form of internal separation (IEC 61439-2) finds"),
         params: &[optional("enclosure", Kind::Str, ENCLOSURE)],
@@ -966,6 +975,49 @@ fn place_panel_device(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
             mounting_explicit:true,single_part:a.flag("single_part"),..Default::default()};
         prj.layout.enclosures[ei].items.push(item);
         Ok(item_json(prj,prj.layout.enclosures[ei].items.last().unwrap()))
+    })
+}
+
+/// The enclosures a command names: the one of `enclosure`, else every one that is no room.
+fn named_or_all(prj: &Project, a: &Args) -> Result<Vec<usize>, String> {
+    match a.str("enclosure") {
+        Some(name) => Ok(vec![enclosure_index(prj, name)?]),
+        None => Ok((0..prj.layout.enclosures.len()).filter(|&ei| !prj.layout.enclosures[ei].is_room()).collect()),
+    }
+}
+
+fn enclosure_weight(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    let kg = |v: f32| (v as f64 * 1000.0).round() / 1000.0;
+    let report = |prj: &Project, list: &[usize]| -> Value {
+        let out: Vec<Value> = list
+            .iter()
+            .map(|&ei| {
+                let e = &prj.layout.enclosures[ei];
+                let w = panel::enclosure_weight(prj, e);
+                json!({
+                    "enclosure": e.name,
+                    "unit": "kg",
+                    "total": kg(w.total()),
+                    "own": kg(w.own),
+                    "mounted": kg(w.mounted),
+                    "parts_without_weight": w.without_weight,
+                    "stored": e.total_weight.map(kg),
+                })
+            })
+            .collect();
+        Value::Array(out)
+    };
+    if !a.value("write").and_then(Value::as_bool).unwrap_or(false) {
+        let prj = ctx.project();
+        return Ok(report(prj, &named_or_all(prj, a)?));
+    }
+    ctx.edit(|prj| {
+        let list = named_or_all(prj, a)?;
+        for &ei in &list {
+            let total = panel::enclosure_weight(prj, &prj.layout.enclosures[ei]).total();
+            prj.layout.enclosures[ei].total_weight = Some(total);
+        }
+        Ok(report(prj, &list))
     })
 }
 

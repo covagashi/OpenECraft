@@ -610,6 +610,7 @@ Core labels placed by hand	수동으로 배치된 심선 레이블
 Cores 1, 2, 3 … for the wires crossed, plus GNYE	교차된 전선에 심선 1, 2, 3 …, 그리고 GNYE
 Corner: two wires at a right angle; with Auto-connect on, connection points facing its arms are wired to it	모서리: 직각으로 만나는 두 연결선. 자동 연결이 켜져 있으면 그 쪽을 마주하는 접속점이 여기에 배선됩니다
 Correct the element in its field, or switch to the Text tab to drop it.	필드에서 요소를 수정하거나 '텍스트' 탭으로 전환하여 버리십시오.
+Counted as 0 kg, no weight: {}	0 kg로 계산, 무게 없음: {}
 Counter-clockwise, e.g. 90 for texts running upwards	시계 반대 방향, 예: 위쪽으로 쓰는 텍스트는 90
 Cover sheet, overview, graphics, report, mounting layout or a page template	표지, 개요, 그래픽, 보고서, 장착 레이아웃 또는 페이지 템플릿
 Covers	범위
@@ -917,6 +918,7 @@ Emergency unit	비상 유닛
 Enclosure system	외함 시스템
 Enclosure {} added	외함 {} 추가됨
 Enclosure {} added in room {}	방 {1}에 외함 {0} 추가됨
+Enclosure {} kg, mounted parts {} kg	외함 {} kg, 장착된 부품 {} kg
 Enclosures (+CAB1), devices (-M1) and machine locations (+M1) at the nodes	노드의 외함(+CAB1), 장치(-M1) 및 기계 위치(+M1)
 Enclosures and rooms	외함 및 실
 Enclosures, devices to place and placed devices	외함, 배치할 장치와 배치된 장치

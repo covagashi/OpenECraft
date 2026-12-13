@@ -391,6 +391,20 @@ los equipos de refrigeración los debilitan.
 
 ![Mapa térmico de una placa de montaje junto al cálculo de climatización de la envolvente](../../images/heat-map.png)
 
+## Peso
+
+En las propiedades de la envolvente, *Peso total*: el peso de las piezas propias de la
+envolvente (cuerpo, paredes laterales, pared trasera y zócalo de su sistema) y de lo que
+está montado en ella, en kg tal como los artículos guardan su peso. Un dispositivo cuenta
+una vez con todos sus artículos y sus cantidades, por muchos elementos que lo muestren;
+los accesorios y las placas de montaje cuentan su artículo; los carriles, canaletas y
+barras colectoras su longitud de corte (por metros para un artículo que se vende por
+metros, si no en piezas de la longitud del artículo). Los artículos sin peso cuentan
+como 0 kg y se enumeran bajo el valor. El peso se vuelve a calcular cuando cambia un
+artículo de un dispositivo de la envolvente. El comando `enclosure_weight` da el mismo
+valor y, con `write`, lo guarda en la envolvente para los informes. La tornillería, los
+separadores de los carriles y los soportes de las barras colectoras no se cuentan.
+
 ## Alineaciones
 
 Envolventes acopladas una junto a otra con pasos de cables entre ellas (recortes en las

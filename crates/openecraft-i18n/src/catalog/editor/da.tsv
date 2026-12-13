@@ -619,6 +619,7 @@ Core labels placed by hand	Lederbetegnelser placeret manuelt
 Cores 1, 2, 3 … for the wires crossed, plus GNYE	Ledere 1, 2, 3 … for de krydsede ledninger plus GNYE
 Corner: two wires at a right angle; with Auto-connect on, connection points facing its arms are wired to it	Hjørne: to ledere i ret vinkel; med automatisk forbindelse slået til forbindes tilslutningspunkter over for dets arme med det
 Correct the element in its field, or switch to the Text tab to drop it.	Ret elementet i dets felt, eller skift til fanen Tekst for at kassere det.
+Counted as 0 kg, no weight: {}	Talt som 0 kg, uden vægt: {}
 Counter-clockwise, e.g. 90 for texts running upwards	Mod uret, f.eks. 90 for tekster, der løber opad
 Cover sheet, overview, graphics, report, mounting layout or a page template	Forside, oversigt, grafik, rapport, monteringslayout eller en sideskabelon
 Covers	Dækker
@@ -931,6 +932,7 @@ Emergency unit	Nødlysmodul
 Enclosure system	Kapslingssystem
 Enclosure {} added	Kapsling {} tilføjet
 Enclosure {} added in room {}	Kapsling {} tilføjet i rum {}
+Enclosure {} kg, mounted parts {} kg	Kapsling {} kg, monterede dele {} kg
 Enclosures (+CAB1), devices (-M1) and machine locations (+M1) at the nodes	Kapslinger (+CAB1), enheder (-M1) og maskinplaceringer (+M1) ved knuderne
 Enclosures and rooms	Kabinetter og rum
 Enclosures, devices to place and placed devices	Skabe, enheder der skal placeres og placerede enheder

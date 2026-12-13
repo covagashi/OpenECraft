@@ -1,0 +1,1 @@
+- **Total weight of an enclosure:** the enclosure properties show the weight of the enclosure and everything mounted in it, in kg from the part data, and list the parts without a weight (counted as 0 kg). It is worked out again when a part changes. The command `enclosure_weight` gives the same figure and, with `write`, stores it in the enclosure for the reports (#953).

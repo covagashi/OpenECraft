@@ -921,6 +921,11 @@ pub struct Enclosure {
     /// not declared, not checked.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub separation: Option<Separation>,
+    /// Total weight of the enclosure with what is mounted in it, kg, as the command
+    /// `enclosure_weight` stored it for the reports; none: not stored. The weight
+    /// itself is computed and never read from here.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub total_weight: Option<f32>,
 }
 
 /// The ratings of a power switchgear and controlgear assembly (IEC 61439-1, 5;
@@ -1697,6 +1702,7 @@ impl Default for Enclosure {
             planes: Vec::new(),
             ratings: Default::default(),
             separation: None,
+            total_weight: None,
         }
     }
 }
