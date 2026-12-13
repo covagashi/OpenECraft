@@ -1,1 +1,0 @@
-- **Languages pane:** typing in the dictionary is one undo step when the typing ends instead of one step per keystroke. **Compare pane:** the ticks of the differences follow the difference, not its row, when the project changes.
