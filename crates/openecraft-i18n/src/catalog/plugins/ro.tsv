@@ -45,8 +45,8 @@ Adds an air-termination rod on the roofs of a building, joined to its air-termin
 Adds an earth electrode to a building: a foundation earth electrode in the foundation slab of its lowest level along the outer walls in meshes, a ring earth electrode in the soil round its walls, or an earth rod; its material goes into the bill of materials	Adaugă o priză de pământ unei clădiri: o priză de pământ de fundație în placa celui mai de jos nivel de-a lungul pereților exteriori în ochiuri, o priză de pământ inelară în sol în jurul pereților sau un electrod vertical; materialul ei intră în lista de materiale
 Adds an enclosure: of a system in one of its sizes (or a custom size), or from an enclosure part	Adaugă o carcasă: dintr-un sistem, într-una dintre dimensiunile sale (sau o dimensiune personalizată), sau dintr-un articol de carcasă
 Adds an equipotential bonding conductor between two bonding points (main earthing terminal, enclosures, conductive outlines, metal carriers)	Adaugă un conductor de legătură echipotențială între două puncte de legătură echipotențială (bornă principală de împământare, carcase, contururi conductoare, suporturi metalice)
-Adds an image (e.g. the company logo) to a title block of the project; without a file it shows the project logo	Adaugă o imagine (de ex. sigla firmei) într-un cartuș al proiectului; fără fișier arată sigla proiectului
 Adds an escape route to the level of a room for the emergency lighting: its centre line from its start to the exit, through rooms and doors; calculate_emergency_lighting gives its light in emergency operation	Adaugă o cale de evacuare nivelului unei încăperi pentru iluminatul de siguranță: axa ei de la început până la ieșire, prin încăperi și uși; calculate_emergency_lighting îi dă lumina în funcționare de siguranță
+Adds an image (e.g. the company logo) to a title block of the project; without a file it shows the project logo	Adaugă o imagine (de ex. sigla firmei) într-un cartuș al proiectului; fără fișier arată sigla proiectului
 Adds an installation plan page for every level with rooms that has none yet; the pages are drawn from the rooms, and what is dragged on them moves in the layout	Adaugă o pagină de plan de instalare pentru fiecare nivel cu încăperi care nu are încă una; paginile sunt desenate din încăperi, iar ce se trage pe ele se mută în spațiul de montaj
 Adds or changes a labeling scheme of the project, removes it, or selects the scheme used for the marking export	Adaugă sau modifică o schemă de marcare a proiectului, o elimină sau selectează schema folosită pentru exportul de marcare
 Adds or changes a machine of the project (a built-in machine of the same id is replaced) or removes it	Adaugă sau modifică o mașină a proiectului (o mașină integrată cu același ID este înlocuită) sau o elimină
@@ -69,6 +69,7 @@ Also properties without a value	Inclusiv proprietățile fără valoare
 Also remove entries the project no longer uses	Elimină și intrările pe care proiectul nu le mai folosește
 Also renumber terminal strips, plugs and PLC cards	Renumerotează și șirurile de borne, conectorii și cardurile PLC
 Also renumber wires with a fixed number	Renumerotează și conductoarele cu număr fix
+Also the items of layers that are not printed	Și elementele straturilor care nu se tipăresc
 Altitude of the site in m	Altitudinea amplasamentului în m
 Ambient temperature of the conductors in °C	Temperatura ambiantă a conductoarelor în °C
 An object without a value of its own takes the value of the innermost region that contains it and has one	Un obiect fără o valoare proprie preia valoarea celei mai interioare regiuni care îl conține și are una
@@ -101,9 +102,11 @@ Bend radius of tubes as a multiple of the diameter	Raza de curbură a tuburilor 
 Bend radius of wires as a multiple of the diameter	Raza de curbură a conductoarelor ca multiplu al diametrului
 Bends between the segments: angle, e for edgewise, r<radius>, e.g. 90; -90 e; 45 r10	Îndoiri între segmente: unghi, e pentru pe muchie, r<rază>, de ex. 90; -90 e; 45 r10
 Between page and column (default .)	Între pagină și coloană (implicit .)
+Black on white, as printed in black and white	Negru pe alb, ca la tipărirea alb-negru
 Bonding point	Punct de legătură echipotențială
 Border around the text	Bordură în jurul textului
 Both classes are needed	Sunt necesare ambele clase
+Brings symbols, texts, pictures and shapes to the front of the others of their kind	Aduce simbolurile, textele, imaginile și formele în fața celorlalte de același fel
 Building (location, e.g. +B1); without building and roof: a freestanding array on the plot	Clădire (loc, de ex. +B1); fără clădire și acoperiș: un câmp la sol pe teren
 Building (location, e.g. +B1); without it: all buildings	Clădire (loc, de ex. +B1); fără: toate clădirile
 Buildings of the plant with levels, shafts, stairs and roofs with PV arrays, earth electrodes and lightning protection, rooms on the levels and links between buildings	Clădirile instalației cu niveluri, puțuri, scări și acoperișuri cu câmpuri PV, prize de pământ și protecție contra trăsnetului, încăperi pe niveluri și legături între clădiri
@@ -148,11 +151,16 @@ Changes the name and description of the open project as a template (save_project
 Changes the name, place, size, kind or parts of a mounting plane; what is mounted on it moves with it	Schimbă numele, poziția, dimensiunea, tipul sau articolele unui plan de montaj; ce este montat pe el se mută odată cu el
 Changes the properties of a wire	Modifică proprietățile unui conductor
 Changes the system, size and components of an enclosure (plinth, bayed sides, gland plate); anchored items follow	Modifică sistemul, dimensiunea și componentele unei carcase (soclu, părți alăturate, placă pentru presetupe); elementele ancorate urmează
+Check only the messages accepted as checked: those still found stay, the others are listed as resolved	Verificare doar a mesajelor acceptate ca verificate: cele găsite în continuare rămân, celelalte sunt listate ca rezolvate
+Check scheme for this run only: a check scheme file, or its JSON	Schemă de verificare doar pentru această rulare: un fișier de schemă de verificare sau JSON-ul lui
+Check the entire project whatever the scope says	Verificare a întregului proiect indiferent de domeniu
 Checks the panel layout: collisions, clearances (mounting, ventilation, EMC), service space, heights above the floor, collision classes, temperatures and manufacturability	Verifică amplasarea în tablou: coliziuni, distanțe (montaj, ventilație, CEM), spațiu de service, înălțimi deasupra podelei, clase de coliziune, temperaturi și fabricabilitate
-Checks the project (errors, warnings, hints)	Verifică proiectul (erori, avertismente, indicații)
+Checks the project (errors, warnings, hints), or a part of it: pages, a structure node, a device or objects	Verifică proiectul (erori, avertismente, indicații) sau o parte a lui: pagini, un nod de structură, un dispozitiv sau obiecte
 Checks the project and explains its errors and warnings	Verifică proiectul și explică erorile și avertismentele sale
 Chooses how wire ends are terminated: bare, with a ferrule or a crimped terminal; at a connection point, at all connection points of a device or for one wire only	Alege cum se termină capetele conductoarelor: dezizolate, cu manșon sau papuc sertizat; la un punct de conectare, la toate punctele de conectare ale unui echipament sau doar pentru un conductor
 Chosen value	Valoare aleasă
+Class name	Numele clasei
+Class name, e.g. Control 24 V	Numele clasei, de ex. Comandă 24 V
 Class of the lightning protection system, 1 … 4 (I … IV; default III)	Clasa protecției contra trăsnetului, 1 … 4 (I … IV; implicit III)
 Clearances, service space, heights, collision classes, thermal simulation and manufacturability of the panel layout	Distanțe, spațiu de service, înălțimi, clase de coliziune, simulare termică și fabricabilitatea amplasării în tablou
 Climate of the enclosures (IEC/TR 60890): power loss, inside temperature, fan or cooling unit and heating needed; optionally changes the settings of one	Climatizarea carcaselor (IEC/TR 60890): putere disipată, temperatură interioară, ventilator sau unitate de răcire și încălzire necesare; opțional modifică setările uneia dintre ele
@@ -171,11 +179,13 @@ Column to move: Material, Category, Text, Count, Enclosure, Group, No	Coloana de
 Column to put it before; without it: at the end	Coloana înaintea căreia să fie plasată; fără: la sfârșit
 Column {} is listed twice	Coloana {} este listată de două ori
 Columns of the pattern	Coloanele modelului
+Columns per page (page), continued over the project (project) or over the pages of the same structure (the key of an aspect: function, location …)	Coloane pe pagină (page), continuate pe proiect (project) sau pe paginile aceleiași structuri (cheia unui aspect: function, location …)
 Columns, comma separated: Material, Category, Text, Count, Enclosure, Group, No	Coloane, separate prin virgulă: Material, Category, Text, Count, Enclosure, Group, No
 Conductive frame that needs equipotential bonding	Cadru conductor care necesită legătură echipotențială
 Configuration of an enclosure for the configurator of the enclosure maker: system, size, components, accessories and machining	Configurația unei carcase pentru configuratorul producătorului de carcase: sistem, mărime, componente, accesorii și prelucrare
 Configurator condition, e.g. HEATER=yes (empty: switched by hand)	Condiție de configurator, de ex. ÎNCĂLZIRE=da (gol: comutată manual)
 Configures a hose / tube / pipe: line type, part, end fittings, pressure rating, bend radius, medium, size, colour and length	Configurează un furtun / tub / conductă: tip de conductă, articol, racorduri de capăt, presiune nominală, rază de curbură, mediu, dimensiune, culoare și lungime
+Connection class (empty = none): colour, cross-section and wire type where none is set	Clasă de conexiune (gol = niciuna): culoare, secțiune și tip de conductor acolo unde nu este setat nimic
 Connection point TAG:PIN, e.g. -K1:A1	Punct de conexiune IDENTIFICATOR:PIN, de ex. -K1:A1
 Connection point designation or number (1, 2, …)	Denumirea punctului de conexiune sau număr (1, 2, …)
 Connection point designations separated by commas or blanks	Denumiri ale punctelor de conexiune separate prin virgule sau spații
@@ -204,6 +214,7 @@ Creates or changes a PCT loop of the pre-planning	Creează sau modifică o bucl�
 Creates or changes a PLC station (controller, remote I/O, drive, HMI). Changing the address scheme converts the addresses of its points	Creează sau modifică o stație PLC (controler, I/O descentralizate, acționare, HMI). Schimbarea schemei de adresare convertește adresele punctelor sale
 Creates or changes a bus system (PROFINET, EtherCAT, …)	Creează sau modifică un sistem de magistrală (PROFINET, EtherCAT, …)
 Creates or changes a configurator option	Creează sau modifică o opțiune de configurator
+Creates or changes a connection class; its wires take the colour, cross-section and wire type unless set on the wire or its connection definition point	Creează sau modifică o clasă de conexiune; conductoarele ei preiau culoarea, secțiunea și tipul de conductor, dacă acestea nu sunt setate pe conductor sau pe punctul său de definire a conexiunii
 Creates or changes a fluid device group	Creează sau modifică un grup de dispozitive de fluid
 Creates or changes a formula of the template: a value worked out from the parameters and the formulas before it, filling {NAME}	Creează sau modifică o formulă a șablonului: o valoare calculată din parametri și din formulele dinaintea ei, care completează {NAME}
 Creates or changes a motion of the simulation: something the circuit moves (a cylinder, a slide, a part on a conveyor, a level), the devices that move it and the position switches actuated on a part of the way; a motion with the tag of a cylinder replaces the one made for it	Creează sau modifică o mișcare a simulării: ceva ce circuitul mișcă (un cilindru, o sanie, o piesă pe un transportor, un nivel), dispozitivele care îl mișcă și limitatoarele de cursă acționate pe o parte a cursei; o mișcare cu identificatorul unui cilindru o înlocuiește pe cea creată pentru el
@@ -264,6 +275,7 @@ Deletes a title block of the project; the pages, page templates, plot frames and
 Deletes a wire colour code of the project that no wire or potential uses	Șterge un cod de culoare a conductorului al proiectului pe care nu îl folosește niciun conductor sau potențial
 Deletes a work area	Șterge o zonă de lucru
 Deletes symbols, wires, texts and shapes	Șterge simboluri, conductoare, texte și forme
+Deletes the report blocks at and below a structure level with the pages they generated; fixed pages output from another project stay	Șterge blocurile de raport de pe un nivel de structură și de sub el, împreună cu paginile generate de ele; paginile fixe dintr-un alt proiect rămân
 Depth in mm	Adâncime în mm
 Device boxes	Casete de dispozitiv
 Device description id (empty: from the parts)	ID descriere de dispozitiv (gol: din articole)
@@ -313,6 +325,7 @@ Draw wires in their colour	Desenare conductoare în culoarea lor
 Draw wires to the connection points facing its free arms	Desenează fire către punctele de conexiune aflate în fața brațelor sale libere
 Drawing scale: real length per millimetre on the page, e.g. 50 for 1 : 50 (sizes of shapes, new dimensions)	Scara desenului: lungimea reală pe milimetru pe pagină, de ex. 50 pentru 1 : 50 (dimensiunile formelor, cote noi)
 Draws a circuit from a description on a new page	Desenează un circuit după o descriere pe o pagină nouă
+Draws a page as SVG as its preview shows it; options: in black and white, centred on items, with the items of layers that are not printed, without cross references (each off by default)	Desenează o pagină ca SVG așa cum o arată previzualizarea; opțiuni: alb-negru, centrată pe elemente, cu elementele straturilor care nu se tipăresc, fără referințe încrucișate (fiecare dezactivată implicit)
 Draws a region with an outline of any shape: the devices whose main function lies in it take its structure identifiers instead of the page's	Desenează o regiune cu un contur de orice formă: dispozitivele a căror funcție principală se află în ea preiau identificatorii ei de structură în locul celor ai paginii
 Draws a wire between two connection points, e.g. -K1:A1 to -S1:14 (#id:pin for ambiguous ones, the name for potentials, 1, 2… for points without designation)	Desenează un conductor între două puncte de conexiune, de ex. -K1:A1 la -S1:14 (#id:pin pentru cele ambigue, numele pentru potențiale, 1, 2… pentru punctele fără denumire)
 Draws a wire through two or more points	Desenează un conductor prin două sau mai multe puncte
@@ -347,6 +360,7 @@ End brackets and end plates from the tech data of the terminal parts	Opritoare d
 End holes from the bar end as a multiple of the width	Găurile de capăt de la capătul barei ca multiplu al lățimii
 End: device tag and connection point, e.g. -S1:14	Sfârșit: identificator de dispozitiv și punct de conexiune, de ex. -S1:14
 Escape route: its id as calculate_emergency_lighting shows it	Cale de evacuare: id-ul ei așa cum îl arată calculate_emergency_lighting
+Exchanges source and target of a connection in one step; the terminations and the other data of each end stay with its connection point	Inversează sursa și destinația unei conexiuni într-un singur pas; terminațiile și celelalte date ale fiecărui capăt rămân la punctul său de conexiune
 Explain a page	Explică o pagină
 Explains the circuits and devices of a page	Explică circuitele și dispozitivele unei pagini
 Exports the project in a format of list_exports; binary formats (dwg, jt) need an output file	Exportă proiectul într-un format din list_exports; formatele binare (dwg, jt) necesită un fișier de ieșire
@@ -358,6 +372,7 @@ Face: plate, door, left, right, rear, roof or bottom; door_left and door_right f
 Field plan: nodes, segments, outlines, routes, bonds and accessories	Plan de câmp: noduri, segmente, contururi, trasee, legături echipotențiale și accesorii
 Figure	Indicator
 File to write (xlsx)	Fișierul de scris (xlsx)
+Files cannot be read here: give the content instead	Aici nu se pot citi fișiere: indicați conținutul
 Files cannot be written here: leave out the path to get the content	Aici nu se pot scrie fișiere: omiteți calea pentru a obține conținutul
 Finds and replaces text in a column of all (filtered) rows; without find the column is filled with the replacement	Caută și înlocuiește text într-o coloană a tuturor rândurilor (filtrate); fără text de căutat, coloana se completează cu textul de înlocuire
 Finds text in the whole project: pages, device tags, function texts, free texts, wire numbers, terminals, cables, parts, descriptions and the values of defined properties	Caută text în întregul proiect: pagini, identificatori de dispozitiv, texte de funcție, texte libere, numere de conductor, borne, cabluri, articole, descrieri și valorile proprietăților definite
@@ -391,6 +406,7 @@ Freezes routes for production (kept by the recalculation while possible) or rele
 Frequency in Hz	Frecvența în Hz
 Frequent tasks for AI assistants: review the project, fix its errors, explain a page, draw a circuit	Sarcini frecvente pentru asistenții IA: revizuirea proiectului, remedierea erorilor sale, explicarea unei pagini, desenarea unui circuit
 Function (= without the sign; empty: the parent's)	Funcție (= fără semn; gol: cea a părintelui)
+Function (=) of the level, e.g. A1; its levels below (A1.P2) belong to it; empty: any	Funcția (=) nivelului, de ex. A1; nivelurile de sub el (A1.P2) îi aparțin; gol: oricare
 Function (=) the region gives; empty = inherited	Funcția (=) dată de regiune; gol = moștenită
 Function aspect (=) of the page; the devices on the page move along	Aspectul de funcție (=) al paginii; dispozitivele de pe pagină se mută odată cu ea
 Function definition key	Cheia definiției de funcție
@@ -410,9 +426,11 @@ Generates a report as table	Generează un raport sub formă de tabel
 Generates a single-line diagram of the schematic's power devices that have none yet on a new overview page after a page	Generează o schemă monofilară a dispozitivelor de putere din schemă care nu au încă una, pe o pagină de ansamblu nouă după o pagină
 Generates the CNC program of a face for its machine (ISO G-code, Heidenhain, punching code or CSV)	Generează programul CNC al unei fețe pentru mașina sa (cod G ISO, Heidenhain, cod de poansonare sau CSV)
 Generates the multi-line schematic (power symbols, conductors, contactor coils) for the single-line symbols of a page on a new page after it	Generează schema multifilară (simboluri de putere, conductoare, bobine de contactor) pentru simbolurile monofilare ale unei pagini, pe o pagină nouă după aceasta
+Generates the pages of the report blocks at and below a structure level again; the other blocks and fixed pages stay as they are	Generează din nou paginile blocurilor de raport de pe un nivel de structură și de sub el; celelalte blocuri și paginile fixe rămân neschimbate
 Generates the program of the busbar machine: cuts, punched holes and bends	Generează programul mașinii de prelucrare a barelor: tăieri, găuri poansonate și îndoiri
 Give a device tag or a part number	Indicați o identificare de aparat sau un număr de articol
 Give either a page or a building and a level	Indicați o pagină sau o clădire și un nivel
+Give only one of {}	Indicați doar unul dintre {}
 Give the latitude and the longitude together	Indicați latitudinea și longitudinea împreună
 Give the latitude and the longitude: the reference point of the plot has none	Indicați latitudinea și longitudinea: punctul de referință al terenului nu are
 Give the month and the day together	Indicați luna și ziua împreună
@@ -508,6 +526,7 @@ Item id	ID element
 Item id of the frame	Id-ul elementului cadrului
 Item ids	ID-uri elemente
 Item numbers	Numere de element
+Items drawn selected, which centre_view shows (in the editor: default the selection)	Elemente desenate selectate, pe care le arată centre_view (în editor: implicit selecția)
 Its name	Numele său
 Jumper number	Număr de punte
 Jumper number (terminals with the same number are bridged); 0 removes it	Numărul de punte (bornele cu același număr sunt puntate); 0 îl elimină
@@ -581,6 +600,7 @@ Lists the PCT loops of the pre-planning and of the P&ID instruments with their d
 Lists the T-junctions, corners, crossings and bridges with their routing and the wires of their connection	Listează piesele T, colțurile, încrucișările și punțile cu traseul lor și firele conexiunii lor
 Lists the accessories that fit a part or the parts of a device, and the parts an accessory fits (project parts, built-in and bundled catalogs)	Listează accesoriile care se potrivesc cu un articol sau cu articolele unui aparat și articolele cu care se potrivește un accesoriu (articole ale proiectului, cataloage integrate și incluse)
 Lists the checks of the project check (built-in and of plugins) and whether they run	Listează verificările din verificarea proiectului (integrate și ale pluginurilor) și dacă rulează
+Lists the connection classes with the number of wires that refer to each	Listează clasele de conexiune cu numărul de conductoare care se referă la fiecare
 Lists the copper bars developed flat: length, bends in their order, holes, problems, and the cutting from stock lengths	Listează barele de cupru desfășurate: lungime, îndoiri în ordinea lor, găuri, probleme și debitarea din lungimile de stoc
 Lists the device descriptions of PLC hardware: imported ones, from the project parts and the built-in generic ones	Listează descrierile de dispozitiv ale hardware-ului PLC: cele importate, cele din articolele proiectului și cele generice integrate
 Lists the devices by their type (%, the type aspect of IEC 81346-1): the type set for them (property device.type_designation), else the type number of their part	Listează dispozitivele după tip (%, aspectul de tip din IEC 81346-1): tipul setat pentru ele (proprietatea device.type_designation), altfel numărul de tip al articolului lor
@@ -613,6 +633,7 @@ Lists the properties of an object with their values and where they come from	Lis
 Lists the property definitions (built-in and user defined) with object class, group, type and unit	Listează definițiile de proprietăți (integrate și definite de utilizator) cu clasa de obiect, grupul, tipul și unitatea
 Lists the reference drawings (DXF / DWG of other trades) of the pages and the levels with their placement and layers	Listează desenele de referință (DXF / DWG ale altor specialități) ale paginilor și ale nivelurilor cu plasarea și straturile lor
 Lists the regions of a page (or of all pages) with their outline, what they give and the devices that take it	Listează regiunile unei pagini (sau ale tuturor paginilor) cu conturul lor, ce dau și dispozitivele care preiau aceasta
+Lists the report blocks as a tree by structure level (function, then location) with their pages; fixed pages output from another project are marked frozen	Listează blocurile de raport ca arbore pe nivel de structură (funcție, apoi amplasament) cu paginile lor; paginile fixe dintr-un alt proiect sunt marcate ca înghețate
 Lists the report blocks with their report, scheme, groups and generated pages	Listează blocurile de raport cu raportul, schema, grupele și paginile generate
 Lists the report schemes (named report forms) with their settings	Listează schemele de raport (formulare de raport denumite) cu setările lor
 Lists the reports (built-in and of plugins): name for report and title	Listează rapoartele (integrate și ale pluginurilor): numele pentru report și titlul
@@ -638,6 +659,7 @@ Load losses of the transformer in W (0: typical)	Pierderile în sarcină ale tra
 Loads of the mains, load of each protective device, demand with the diversity factor, phase balance and power supply budgets	Consumatorii rețelei, sarcina fiecărui dispozitiv de protecție, necesarul cu factorul de simultaneitate, echilibrul fazelor și bilanțurile surselor de alimentare
 Loads the potential definitions of a standard (replaces those of the same name)	Încarcă definițiile de potențial ale unui standard (le înlocuiește pe cele cu același nume)
 Location (+ without the sign; empty: the parent's)	Loc de montare (+ fără semn; gol: cel al părintelui)
+Location (+) of the level, e.g. CAB1; empty: any	Amplasamentul (+) nivelului, de ex. CAB1; gol: oricare
 Location (+) the region gives; empty = inherited	Amplasarea (+) dată de regiune; gol = moștenită
 Location aspect (+) of the page; the devices on the page move along	Aspectul de loc de montare (+) al paginii; dispozitivele de pe pagină se mută odată cu ea
 Location filter (+)	Filtru de loc de montare (+)
@@ -708,6 +730,7 @@ Moves, turns or resizes a task area of a room, or changes its name, its height, 
 Nailboard layout of a harness: the branches from the common node to the connectors with length, direction, bundle diameter and pins, and the drawing scale	Amplasarea pe planșetă a unui cablaj: ramificațiile de la nodul comun la conectori, cu lungime, direcție, diametrul fasciculului și pini, precum și scara desenului
 Name (default E1, E2, …)	Nume (implicit E1, E2, …)
 Name (default F1, F2, …)	Nume (implicit F1, F2, …)
+Name at least one page	Indicați cel puțin o pagină
 Name both the building and the roof, or neither for a freestanding PV array	Indicați atât clădirea, cât și acoperișul, sau niciuna dintre ele pentru un câmp PV la sol
 Name in the list of templates	Numele din lista de șabloane
 Name of a scenario of the project to play	Numele unui scenariu al proiectului de redat
@@ -744,6 +767,7 @@ Native macro JSON, or a macro library (JSON) with the macro given by name	Macro 
 New corners of the outline in mm	Colțurile noi ale conturului în mm
 New device tag	Identificator de dispozitiv nou
 New identifier	Identificator nou
+New name (the wires of the class keep it)	Nume nou (conductoarele clasei o păstrează)
 New name of the title block	Numele nou al cartușului
 New page name	Nume de pagină nou
 New parent segment (empty: top level)	Segment părinte nou (gol: nivelul superior)
@@ -752,6 +776,7 @@ No PCT loop {}	Nicio buclă AMC {}
 No air-termination rod {} on building {}	Nicio tijă de captare {} pe clădirea {}
 No built-in check is named {}: it applies to a check of a plugin of that name (list_checks)	Nicio verificare integrată nu se numește {}: setarea se aplică unei verificări a unui plugin cu acest nume (list_checks)
 No bus system {}	Niciun sistem de magistrală {}
+No connection class {}	Nu există clasa de conexiune {}
 No connection point {} on this page	Niciun punct de conexiune {} pe această pagină
 No connection symbol with id {}	Niciun simbol de conexiune cu id {}
 No control point {}	Niciun punct de trecere {}
@@ -767,6 +792,8 @@ No identifier {} in the project	Niciun identificator {} în proiect
 No kind of blind is \"{}\": fabric or slats	Niciun tip de jaluzea nu este \"{}\": fabric sau slats
 No luminaire is item {}	Elementul {} nu este un corp de iluminat
 No motion named {}	Nicio mișcare cu numele {}
+No page belongs to the structure node {}	Nicio pagină nu aparține nodului de structură {}
+No page item with id {}	Niciun element de pagină cu ID-ul {}
 No page template named {}	Niciun șablon de pagină cu numele {}
 No panel item with id {}	Niciun element de tablou cu ID-ul {}
 No plot frame named {}	Niciun chenar cu numele {}
@@ -824,6 +851,7 @@ Offset from the symbol position in mm (default: below the symbol)	Decalaj față
 Offset of the cable tag shown at the wire from its automatic place, one point [dx, dy] in mm (no point = automatic)	Decalajul identificatorului cablului afișat la fir față de poziția automată, un punct [dx, dy] în mm (fără punct = automat)
 Offset of the core designation from its automatic place, one point [dx, dy] in mm (no point = automatic)	Decalajul denumirii firului față de poziția automată, un punct [dx, dy] în mm (fără punct = automat)
 On a page of a project template: OPTION=value, OPTION!=value, OPTION=a|b joined by & (parameters and formulas of get_template); a project started from the template leaves the page out when it does not hold. Empty: always	Pe o pagină a unui șablon de proiect: OPTION=valoare, OPTION!=valoare, OPTION=a|b, legate prin & (parametrii și formulele din get_template); un proiect pornit din șablon omite pagina când condiția nu este îndeplinită. Gol: întotdeauna
+One end of the connection, e.g. -K1:13	Un capăt al conexiunii, de ex. -K1:13
 One end, e.g. -K1:A1	Un capăt, de ex. -K1:A1
 One row per printed label instead of a count	Un rând per etichetă tipărită în locul unui număr
 Only devices on these pages (names separated by commas)	Numai dispozitivele de pe aceste pagini (nume separate prin virgule)
@@ -836,13 +864,17 @@ Only meters and generic functions declare pairs of connection points the current
 Only schematic, overview and graphics pages keep a grid size	Doar paginile de schemă, de ansamblu și grafice păstrează o dimensiune a grilei
 Only shows the package, no job is recorded	Afișează numai pachetul, nu se înregistrează nicio comandă de lucru
 Only shows what would change	Afișează numai ce s-ar modifica
+Only the area around the items, in the middle	Doar zona din jurul elementelor, la mijloc
 Only the items of this kind, e.g. part, symbol or title_block	Doar elementele de acest tip, de ex. part, symbol sau title_block
 Only the items whose number starts with these segments, e.g. 1.10	Doar elementele al căror număr începe cu aceste segmente, de ex. 1.10
+Only the pages of this structure node, e.g. =A1, +L1 or =A1+L1	Doar paginile acestui nod de structură, de ex. =A1, +L1 sau =A1+L1
 Only the pages of this work area (list_structure)	Doar paginile acestei zone de lucru (list_structure)
 Only the settings that come from this level: default, company, workstation, user or project	Doar setările care provin de la acest nivel: default, company, workstation, user sau project
+Only the symbols of this device or the cable definitions of this cable (its tag)	Doar simbolurile acestui dispozitiv sau definițiile de cablu ale acestui cablu (marcajul lui)
 Only these identifying letters (separated by commas, e.g. K,Q)	Numai aceste litere de identificare (separate prin virgule, de ex. K,Q)
 Only these kinds, separated by commas: page, device, function_text, text, wire_number, terminal, cable, part, description, property	Numai aceste tipuri, separate prin virgule: page, device, function_text, text, wire_number, terminal, cable, part, description, property
 Only these kinds, separated by commas: page, function_text, text, description	Numai aceste tipuri, separate prin virgule: page, function_text, text, description
+Only these objects (ids of page items)	Doar aceste obiecte (ID-uri ale elementelor de pagină)
 Only these pages (names separated by commas)	Numai aceste pagini (nume separate prin virgule)
 Only this part number	Numai acest număr de articol
 Only those of this page	Doar cele ale acestei pagini
@@ -874,6 +906,7 @@ PLC program of the simulation	Programul PLC al simulării
 PNG or JPEG file kept in the title block (default: the project logo)	Fișier PNG sau JPEG păstrat în cartuș (implicit: sigla proiectului)
 PNG or JPEG file of the project logo (cover page, title blocks); empty removes it	Fișier PNG sau JPEG al siglei proiectului (copertă, cartușe); gol o elimină
 PV arrays on roofs are mounted parallel, tilted or east_west	Câmpurile PV pe acoperișuri se montează parallel, tilted sau east_west
+Page (in the editor: default the page shown)	Pagină (în editor: implicit pagina afișată)
 Page (svg: required, dxf, dwg: default all pages)	Pagină (svg: obligatoriu, dxf, dwg: implicit toate paginile)
 Page macro name	Nume macro de pagină
 Page macro that generates its schematic	Macro de pagină care generează schema sa
@@ -921,7 +954,7 @@ Placed by hand: Y offset of its first contact from the insertion point in mm	Pla
 Placeholder values KEY=value; KEY2=value (may use {OPTION})	Valori de substituenți KEY=valoare; KEY2=valoare (poate folosi {OPTION})
 Places a PLC card (I/O module) in a station: rack, slot, start addresses and device description; readdresses its points	Plasează un card PLC (modul I/O) într-o stație: rack, slot, adrese de start și descriere de dispozitiv; readresează punctele sale
 Places a bridge where four wires meet: the connection comes in at one side and goes to the three others, the opposite side first, then the left / upper, then the right / lower	Plasează o punte unde se întâlnesc patru fire: conexiunea intră pe o latură și merge spre celelalte trei, întâi spre cea opusă, apoi spre cea stângă / superioară, apoi spre cea dreaptă / inferioară
-Places a connection definition point on a wire; the connection takes its number, colour and cross-section	Plasează un punct de definire a conexiunii pe un conductor; conexiunea preia numărul, culoarea și secțiunea acestuia
+Places a connection definition point on a wire; the connection takes its number, colour, cross-section and connection class	Plasează un punct de definire a conexiunii pe un conductor; conexiunea preia numărul, culoarea, secțiunea și clasa de conexiune ale acestuia
 Places a corner: two wires meet there at a right angle, and connection points facing its arms are wired to it	Plasează un colț: acolo două fire se întâlnesc în unghi drept, iar punctele de conexiune aflate în fața brațelor sale sunt cablate la el
 Places a directed T-junction where three wires meet: it names the device the two wires of the connection start from (the source) and the order of their targets, instead of the schematic order	Plasează o piesă T direcționată unde se întâlnesc trei fire: indică aparatul de la care pornesc cele două fire ale conexiunii (sursa) și ordinea țintelor lor, în locul ordinii din schemă
 Places a directed crossing where two wires cross: it connects them, and each end of its line is wired straight on first and to one arm across second	Plasează o încrucișare direcționată unde două fire se încrucișează: le leagă, iar fiecare capăt al liniei sale este cablat întâi drept înainte, apoi spre un braț transversal
@@ -969,6 +1002,7 @@ Potential name, e.g. L1 or +24V	Nume potențial, de ex. L1 sau +24V
 Potential {} already exists	Potențialul {} există deja
 Pre-planning (CSV)	Preplanificare (CSV)
 Pre-planning (Excel)	Preplanificare (Excel)
+Presets a connection point of a placed function as the source or the target of its connections; it wins over the project option	Setează un punct de conexiune al unei funcții plasate ca sursă sau destinație a conexiunilor sale; are prioritate față de opțiunea proiectului
 Product (-) the region gives; empty = inherited	Produsul (-) dat de regiune; gol = moștenit
 Product filter (-)	Filtru de produs (-)
 Production status	Stadiul producției
@@ -996,9 +1030,9 @@ Puts a device of the schematic into an enclosure (on the mounting plate, on a ra
 Puts a drawing of another trade, given as DXF text, under a page or a level as a reference drawing (the tool add_reference_drawing reads it from a DXF or DWG file)	Plasează un desen al altei specialități, dat ca text DXF, sub o pagină sau un nivel ca desen de referință (instrumentul add_reference_drawing îl citește dintr-un fișier DXF sau DWG)
 Puts a piece of furniture into a room for the lighting calculation: a box that shades the light and reflects it (desk, shelf, partition, machine), with the size of its kind unless another is given; list_lighting shows the furniture of a room	Plasează o piesă de mobilier într-o încăpere pentru calculul iluminatului: un paralelipiped care umbrește lumina și o reflectă (desk, shelf, partition, machine), cu dimensiunea tipului său dacă nu se indică alta; list_lighting afișează mobilierul unei încăperi
 Puts a socket outlet, switch, light, heating element, junction box or device connection box for a protective device into a room at a point of the plant (a ceiling light on the ceiling there, anything else on the nearest wall at its mounting height; outside the room on the outside of its nearest wall) and into the schematic: a new device on the installation page of the circuit with a cable from the device before it or from the device given; without a protective device only into the room (data and antenna outlets, smoke alarms)	Pune o priză, un întrerupător, un corp de iluminat, un element de încălzire, o doză de derivație sau o doză de conectare a aparatului pentru un dispozitiv de protecție într-o încăpere într-un punct al instalației (un corp de iluminat de tavan pe tavan acolo, orice altceva pe cel mai apropiat perete la înălțimea sa de montaj; în afara încăperii pe exteriorul celui mai apropiat perete) și în schemă: un aparat nou pe pagina de instalație a circuitului cu un cablu de la aparatul dinainte sau de la aparatul indicat; fără dispozitiv de protecție doar în încăpere (prize de date și de antenă, detectoare de fum)
-Quantity (default 1)	Cantitate (implicit 1)
 Puts an observer into a room: someone whose glare from the luminaires is rated (UGR), at a place, with the height of the eyes and a direction of view; a room without observers is rated at assumed seats on a grid that look along both axes of the room	Plasează un observator într-o încăpere: o persoană a cărei orbire provocată de corpurile de iluminat este evaluată (UGR), la un loc, cu înălțimea ochilor și o direcție a privirii; o încăpere fără observatori este evaluată la locuri presupuse pe o grilă, care privesc de-a lungul ambelor axe ale încăperii
 Puts the smallest regular field of luminaires of a part that reaches the illuminance asked for (see estimate_luminaires) on the ceiling of a room, in place of the luminaires that hang there; gives the field and the items placed	Plasează pe tavanul unei încăperi cel mai mic câmp regulat de corpuri de iluminat ale unui articol care atinge iluminarea cerută (vezi estimate_luminaires), în locul corpurilor de iluminat care atârnă acolo; furnizează câmpul și elementele plasate
+Quantity (default 1)	Cantitate (implicit 1)
 Quantity per end (default 1)	Cantitate pe capăt (implicit 1)
 R/X ratio of the supply impedance	Raportul R/X al impedanței rețelei de alimentare
 Rack number	Număr rack
@@ -1027,6 +1061,7 @@ Remove the parts assigned so far	Eliminare articole atribuite până acum
 Remove the profile	Eliminarea profilului
 Remove the scheme from the project	Eliminarea schemei din proiect
 Remove unused definitions (default: false)	Eliminare definiții neutilizate (implicit: false)
+Removes a connection class; its wires and connection definition points lose the class and take their values from the potential or the project default again	Elimină o clasă de conexiune; conductoarele și punctele de definire a conexiunii ei pierd clasa și preiau din nou valorile de la potențial sau de la valoarea implicită a proiectului
 Removes a control point of the route of a wire, cable or tube, or all of them	Elimină un punct de trecere al traseului unui conductor, cablu sau tub, sau pe toate
 Removes a copper bar	Elimină o bară de cupru
 Removes a layer; its items move to the default layer	Elimină un strat; elementele sale se mută pe stratul implicit
@@ -1091,6 +1126,7 @@ Rows of the pattern	Rândurile modelului
 Rule libraries of standards and customer rule sets with the limits in effect; enables, disables, adds or removes them	Biblioteci de reguli ale standardelor și seturi de reguli ale clienților cu limitele în vigoare; le activează, dezactivează, adaugă sau elimină
 Rule number, from 1	Număr regulă, de la 1
 Run the check	Rulează verificarea
+Runs commands one after another as one change: one undo step, with the checks, reports and drawing brought up to date once at the end. When a command fails, the whole batch is taken back and the error names the step (counted from 0). Only commands of the plugins can be steps, not tools of the session such as undo, save_project or add_page	Rulează comenzile una după alta ca o singură modificare: un singur pas de anulare, iar verificările, rapoartele și desenul se actualizează o dată la final. Dacă o comandă eșuează, întregul lot este anulat, iar eroarea indică pasul (numărat de la 0). Pași pot fi doar comenzile pluginurilor, nu instrumentele sesiunii precum undo, save_project sau add_page
 SVG, HTML, PDF, DXF and DWG of the pages, production and PLC lists, harness and PLC exchange files, the panel layout in 3D and the translation dictionary	SVG, HTML, PDF, DXF și DWG ale paginilor, liste de producție și PLC, fișiere de schimb pentru cablaje și PLC, amplasarea în tablou în 3D și dicționarul de traduceri
 Safety function to add or replace (by name): {name, description, required: A…E, subsystems: [{name, devices, channel2, category: B|One|Two|Three|Four, dc, operations, mttfd, ccf}]}	Funcția de securitate de adăugat sau înlocuit (după nume): {name, description, required: A…E, subsystems: [{name, devices, channel2, category: B|One|Two|Three|Four, dc, operations, mttfd, ccf}]}
 Safety functions (ISO 13849-1) with the performance level reached; adds, replaces or removes one	Funcții de securitate (ISO 13849-1) cu nivelul de performanță atins; adaugă, înlocuiește sau elimină una
@@ -1107,6 +1143,7 @@ Segment {} already exists	Segmentul {} există deja
 Segments not to use, comma separated	Segmente care nu trebuie folosite, separate prin virgule
 Selective up to this short-circuit current in kA (0: not given)	Selectiv până la acest curent de scurtcircuit în kA (0: neindicat)
 Selectivity and back-up protection of device pairs from the manufacturers' tables, by part number; adds, replaces or removes an entry	Selectivitatea și protecția de rezervă a perechilor de dispozitive din tabelele producătorilor, după numărul de articol; adaugă, înlocuiește sau elimină o intrare
+Sends symbols, texts, pictures and shapes to the back of the others of their kind	Trimite simbolurile, textele, imaginile și formele în spatele celorlalte de același fel
 Separator: semicolon, comma or tab	Separator: semicolon, comma sau tab
 Sets a setting for the project; the project level wins over user, workstation and company (settings of this computer such as project.reopen_last_project excepted)	Stabilește o setare pentru proiect; nivelul proiectului are prioritate față de utilizator, stație de lucru și companie (cu excepția setărilor acestui computer, precum project.reopen_last_project)
 Sets how cross references are shown (only the given settings) and shows the settings	Setează modul de afișare a referințelor încrucișate (numai setările indicate) și afișează setările
@@ -1129,6 +1166,7 @@ Sets the options of the simulation: whether the contacts bounce when they close.
 Sets the plot frame of all pages that do not choose one	Setează chenarul tuturor paginilor care nu își aleg unul propriu
 Sets the program the PLC runs in the simulation: Structured Text (IEC 61131-3) with the inputs and outputs of the project by name or address, timers, counters and edges; an empty program leaves the outputs to what is forced. Returns what is wrong with it	Setează programul pe care PLC-ul îl rulează în simulare: Text structurat (IEC 61131-3) cu intrările și ieșirile proiectului după nume sau adresă, temporizatoare, numărătoare și fronturi; un program gol lasă ieșirile la ceea ce este forțat. Returnează ce este greșit în el
 Sets the shield and the outer diameter of a cable	Setează ecranul și diametrul exterior al unui cablu
+Sets the side the automatic placement tries first for the designation of a user symbol connection point	Setează latura pe care plasarea automată o încearcă mai întâi pentru denumirea unui punct de conexiune al unui simbol utilizator
 Sets the source language of the project texts and the target languages (ISO 639-1 codes)	Setează limba sursă a textelor proiectului și limbile țintă (coduri ISO 639-1)
 Sets the spare terminals of a strip and whether its accessories are added automatically	Setează bornele de rezervă ale unui șir și dacă accesoriile sale sunt adăugate automat
 Sets the stamp drawn across all pages by the state of the revision workflow (e.g. DRAFT); without parameters it shows the stamp	Stabilește ștampila desenată pe toate paginile după starea fluxului de revizii (de ex. CIORNĂ); fără parametri o afișează
@@ -1154,6 +1192,7 @@ Shortest path between the hits of a tool	Cel mai scurt traseu între loviturile 
 Shortest rail, duct or busbar	Cea mai scurtă șină, cel mai scurt canal sau cea mai scurtă bară colectoare
 Shortest straight length next to a bend	Cea mai scurtă lungime dreaptă lângă o îndoire
 Show as \"Name: value\"	Afișare ca \"Nume: valoare\"
+Show only the first cross reference to each representation type: the first main function, device box (default false)	Afișează doar prima referință încrucișată pentru fiecare tip de reprezentare: prima funcție principală, casetă de dispozitiv (implicit false)
 Show the content	Afișare conținut
 Shows a property as a text beside a symbol	Afișează o proprietate ca text lângă un simbol
 Shows a setting, the level it resolves from and the value at each level	Arată o setare, nivelul din care rezultă și valoarea la fiecare nivel
@@ -1209,6 +1248,7 @@ Smallest room kept, m² (default 1; kept with the floor plan)	Cea mai mică înc
 Smallest web at cutouts	Cea mai mică punte de material la decupaje
 Smallest web between holes	Cea mai mică punte de material între găuri
 Sorts the pages by their designation within the sections: by the levels of the page tree (all aspects without), the codes of a page aspect in the order of their definition, then by page number	Sortează paginile după denumirea lor în cadrul secțiunilor: după nivelurile arborelui paginilor (fără ele, după toate aspectele), după codurile unui aspect de pagină în ordinea definirii lor, apoi după numărul paginii
+Source of a connection: placement (the end placed first) or tag_order (the end whose device tag comes first)	Sursa unei conexiuni: placement (capătul plasat primul) sau tag_order (capătul al cărui marcaj de echipament vine primul)
 Spare terminals at the end of the strip	Borne de rezervă la capătul șirului
 Springback in percent of the angle	Revenirea elastică în procente din unghi
 Standards separated by commas, first match wins, e.g. acme, nfpa; empty: General alone; names are written in lower case and hold letters, digits, _ - . only	Standarde separate prin virgule, prima potrivire câștigă, de ex. acme, nfpa; gol: doar General; numele se scriu cu litere mici și conțin doar litere, cifre, _ - .
@@ -1220,6 +1260,10 @@ State of the jobs handed off to production: progress, failures, rework, programs
 Station name (empty: unassigned)	Nume stație (gol: neatribuit)
 Station name, e.g. PLC1	Nume stație, de ex. PLC1
 Station {} exists already	Stația {} există deja
+Step {} of the batch ({}): {}	Pasul {} al lotului ({}): {}
+Step {} of the batch names no command	Pasul {} al lotului nu indică nicio comandă
+Step {} of the batch: its args must be a JSON object	Pasul {} al lotului: args trebuie să fie un obiect JSON
+Step {} of the batch: unknown command {}	Pasul {} al lotului: comandă necunoscută {}
 Steps separated by ; or line breaks: press <tag>, release <tag>, set <tag> on|off, wait <seconds>, expect <tag> on|off|works|idle, expect <tag> voltage|current|power >|< <value>; for a variable of the PLC (name or address) also set <variable> on|off|<number>, free <variable>, expect <variable> on|off, expect <variable> =|>|< <number>; fault <tag> short|open|earth, repair <tag>, expect <tag> forward|reverse; for a motion (its name) set <motion> on|off|<percent>, expect <motion> on|off|forward|reverse, expect <motion> =|>|< <percent>	Pași separați prin ; sau salturi de rând: press <identificator>, release <identificator>, set <identificator> on|off, wait <secunde>, expect <identificator> on|off|works|idle, expect <identificator> voltage|current|power >|< <valoare>; pentru o variabilă a PLC-ului (nume sau adresă) și set <variabilă> on|off|<număr>, free <variabilă>, expect <variabilă> on|off, expect <variabilă> =|>|< <număr>; fault <identificator> short|open|earth, repair <identificator>, expect <identificator> forward|reverse; pentru o mișcare (numele ei) set <mișcare> on|off|<procent>, expect <mișcare> on|off|forward|reverse, expect <mișcare> =|>|< <procent>
 Stock bar	Bară de stoc
 Stock length of rails, ducts and busbars	Lungimea de stoc a șinelor, canalelor și barelor colectoare
@@ -1288,11 +1332,13 @@ The cable has an overall shield	Cablul are un ecran general
 The circuits simulated: buttons, relays, lamps and motors with their voltages and currents, scenarios with expectations	Circuitele simulate: butoane, relee, lămpi și motoare cu tensiunile și curenții lor, scenarii cu așteptări
 The classes may overlap (no collision)	Clasele se pot suprapune (fără coliziune)
 The clocks run in the time zone of the longitude of the plot again	Ceasurile merg din nou în fusul orar al longitudinii terenului
+The commands in their order: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]	Comenzile în ordinea lor: [{\"command\": \"set_page\", \"args\": {\"page\": \"1\", \"description\": \"Power\"}}, …]
 The configuration (JSON)	Configurația (JSON)
 The connection points of symbol {} ({}) are not those of a function of part {} ({})	Punctele de conexiune ale simbolului {} ({}) nu sunt cele ale unei funcții a articolului {} ({})
 The copies would leave the page	Copiile ar ieși din pagină
 The counters this computer kept for the project, by client number	Contoarele păstrate de acest calculator pentru proiect, după numărul de client
 The counting step must be at least 1	Pasul de numărare trebuie să fie cel puțin 1
+The cross references (default: shown)	Referințele încrucișate (implicit: afișate)
 The cycle time has to be between 1 and 10000 ms	Timpul de ciclu trebuie să fie între 1 și 10000 ms
 The devices do not fit onto rail {}	Dispozitivele nu încap pe șina {}
 The drawing as DXF text	Desenul ca text DXF
@@ -1369,6 +1415,7 @@ Top edge in mm from the top of the title block area	Marginea de sus în mm de la
 Top edge in the coordinates of the face it is parallel to, mm	Marginea de sus în coordonatele feței cu care este paralel, mm
 Top edge on the face in mm	Marginea de sus pe față în mm
 Top edge on the mounting plate in mm	Marginea de sus pe placa de montaj în mm
+Total weight of the enclosures in kg: their own parts (body, walls, plinth) and the devices, rails, ducts, busbars and accessories mounted in them; parts without a weight and items without a part count as 0 kg and are listed	Greutatea totală a carcaselor în kg: piesele proprii (corp, pereți, soclu) și aparatele, șinele, canalele de cablu, barele colectoare și accesoriile montate în ele; piesele fără greutate și elementele fără piesă contează cu 0 kg și sunt listate
 Translated line	Rând tradus
 Turn about the origin in degrees, counter-clockwise	Rotire în jurul originii în grade, în sens antiorar
 Turn about the vertical in degrees, clockwise on the plan	Rotire în jurul verticalei în grade, în sens orar pe plan
@@ -1392,6 +1439,8 @@ Unknown bus system: {}	Sistem de magistrală necunoscut: {}
 Unknown cable: {}	Cablu necunoscut: {}
 Unknown check: {}	Verificare necunoscută: {}
 Unknown class: {}	Clasă necunoscută: {}
+Unknown column numbering: {}	Numerotare a coloanelor necunoscută: {}
+Unknown connection end: {}	Capăt de conexiune necunoscut: {}
 Unknown data type: {}	Tip de date necunoscut: {}
 Unknown direction {}: left, right, up or down	Direcție necunoscută {}: left, right, up sau down
 Unknown door hinge: {}	Parte necunoscută a balamalelor: {}
@@ -1439,6 +1488,7 @@ Unknown shield ends: {}	Capete de ecran necunoscute: {}
 Unknown side of a rack: {} (front or rear)	Parte necunoscută a unui rack: {} (front sau rear)
 Unknown side {} (socket or pin)	Parte necunoscută {} (socket sau pin)
 Unknown side: {}	Latură necunoscută: {}
+Unknown source rule: {}	Regulă de sursă necunoscută: {}
 Unknown state: {}	Stare necunoscută: {}
 Unknown station kind: {}	Tip de stație necunoscut: {}
 Unknown table: {}	Tabel necunoscut: {}
@@ -1495,6 +1545,7 @@ Wire colour, e.g. BU (empty = from the potential definition)	Culoare conductor, 
 Wire ends get ferrules	Capetele de conductor primesc manșoane de capăt
 Wire number (kept when renumbering)	Număr de conductor (se păstrează la renumerotare)
 Wire numbering and wiring marks	Numerotarea conductoarelor și marcaje de cablare
+Wire type, e.g. H07V-K	Tip de conductor, de ex. H07V-K
 Wires crossing without connection: none, arc, bridge or gap	Fire care se încrucișează fără conexiune: none, arc, bridge sau gap
 Wires too thin for their protective device and the voltage drop of the cables (IEC 60204-1)	Conductoare prea subțiri pentru dispozitivul lor de protecție și căderea de tensiune a cablurilor (IEC 60204-1)
 With the daylight factor of every point of the grid	Cu factorul de lumină naturală al fiecărui punct al grilei
@@ -1536,6 +1587,7 @@ keepout (default), power, control, signal or fluid	keepout (implicit), power, co
 l, n, pe, dc_plus, dc_minus, signal or other	l, n, pe, dc_plus, dc_minus, signal sau other
 left, center, right, top, middle or bottom	left, center, right, top, middle sau bottom
 left, center_x, right, top, center_y, bottom, distribute_x, distribute_y, rail or pattern	left, center_x, right, top, center_y, bottom, distribute_x, distribute_y, rail sau pattern
+left, right, above or below in the symbol's own orientation, or auto	left, right, above sau below în orientarea proprie a simbolului, sau auto
 left, right, above or below on the page, or auto (default)	left, right, above sau below pe pagină, sau auto (implicit)
 main (default), supplementary or functional	main (implicit), supplementary sau functional
 mounted, problem or open	mounted, problem sau open
@@ -1555,6 +1607,7 @@ project, page:<name>, device:<tag>, function:<symbol id>, cable:<tag> or part:<n
 pvc or xlpe	pvc sau xlpe
 sequential, page_column, potential or format	sequential, page_column, potential sau format
 sheet_steel, stainless_steel, aluminium or plastic	sheet_steel, stainless_steel, aluminium sau plastic
+source, target or none	source (sursă), target (destinație) sau none (niciunul)
 text, multiline, integer, number, bool, choice, date, link or quantity (default text)	text, multiline, integer, number, bool, choice, date, link sau quantity (implicit text)
 tn_s, tn_c, tn_c_s, tt or it	tn_s, tn_c, tn_c_s, tt sau it
 too long	prea lung

@@ -940,6 +940,7 @@ impl App {
             Purpose::Subproject => self.insert_subproject(ctx, &loaded),
             Purpose::Integration => self.integration_file_loaded(ctx, &loaded.name, &loaded.bytes),
             Purpose::Ribbon => self.import_ribbon(ctx, &loaded.text()),
+            Purpose::Workspaces => self.import_layouts(ctx, &loaded.text()),
             Purpose::Favorites => match self.insert_center.import_favorites(&loaded.text()) {
                 Ok(n) => self.notify(ctx, tr_fmt!("{} favorites added", n)),
                 Err(e) => self.notify_error(ctx, tr_fmt!("Import failed: {}", e)),

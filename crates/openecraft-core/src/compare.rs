@@ -220,6 +220,7 @@ pub enum Item {
     Device(String),
     Part(String),
     Potential(String),
+    ConnectionClass(String),
     Cable(u64),
     Harness(u64),
     Enclosure(u64),
@@ -237,6 +238,7 @@ impl Item {
             Item::Device(_) => tr("Device"),
             Item::Part(_) => tr("Part"),
             Item::Potential(_) => tr("Potential"),
+            Item::ConnectionClass(_) => tr("Connection class"),
             Item::Cable(_) => tr("Cable"),
             Item::Harness(_) => tr("Harness"),
             Item::Enclosure(_) => tr("Enclosure"),
@@ -323,6 +325,7 @@ pub fn diff(current: &Project, other: &Project) -> Vec<Difference> {
     mapped(&crate::properties::devices_with_rows(current), &crate::properties::devices_with_rows(other), Item::Device, &mut out);
     keyed(&current.parts, &other.parts, |p| p.number.clone(), Item::Part, &mut out);
     keyed(&current.potentials, &other.potentials, |p| p.name.clone(), Item::Potential, &mut out);
+    keyed(&current.connection_classes, &other.connection_classes, |c| c.name.clone(), Item::ConnectionClass, &mut out);
     let cable = |prj: &Project, id: u64| prj.cables.iter().find(|c| c.id == id).map(|c| c.tag.clone()).unwrap_or_default();
     let mut ids = Vec::new();
     keyed(&crate::properties::cables_with_rows(current), &crate::properties::cables_with_rows(other), |c| c.id.to_string(), |k| Item::Cable(k.parse().unwrap_or(0)), &mut ids);
@@ -356,7 +359,7 @@ fn item_rank(item: &Item) -> u8 {
         Item::Page(_) | Item::PageOrder => 0,
         Item::Device(_) => 1,
         Item::Part(_) => 2,
-        Item::Potential(_) => 3,
+        Item::Potential(_) | Item::ConnectionClass(_) => 3,
         Item::Cable(_) => 4,
         Item::Harness(_) => 5,
         Item::Enclosure(_) => 6,
@@ -479,6 +482,13 @@ pub fn take(to: &mut Project, from: &Project, item: &Item) {
         }
         Item::Part(k) => take_keyed(&mut to.parts, &from.parts, |p| p.number == *k),
         Item::Potential(k) => take_keyed(&mut to.potentials, &from.potentials, |p| p.name == *k),
+        Item::ConnectionClass(k) => {
+            take_keyed(&mut to.connection_classes, &from.connection_classes, |c| c.name == *k);
+            // A class taken away leaves no wire referring to it.
+            if to.connection_class(k).is_none() {
+                to.rename_class_references(k, "");
+            }
+        }
         Item::Cable(id) => {
             to.property_rows.remove_where(|o| o == *id);
             take_keyed(&mut to.cables, &crate::properties::cables_with_rows(from), |c| c.id == *id);

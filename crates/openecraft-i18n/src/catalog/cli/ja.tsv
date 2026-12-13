@@ -1,5 +1,6 @@
 # English<TAB>日本語 – the command line and MCP server (texts without a line are shown in English). Sorted by the English text: cargo run -p openecraft-i18n --example tidy
 (MCP server only)	(MCP サーバーのみ)
+A name in use: refuse (default, nothing is imported) or rename (the next free name, Name (2))	使用中の名前: refuse (既定、何もインポートしない) または rename (次の空いている名前、名前 (2))
 A name is given to the copy of one project only	名前を付けられるのは 1 つのプロジェクトのコピーだけです
 A save of the project was stopped: the next open finishes it, check the files after that	プロジェクトの保存が中断されました: 次に開くと完了します。その後でファイルをチェックしてください
 A template needs a name	テンプレートには名前が必要です
@@ -7,6 +8,7 @@ Access token for changes	変更用のアクセストークン
 Access token of a Vault session or an Autodesk account instead of user and password	ユーザーとパスワードの代わりに使用する、Vault セッションまたは Autodesk アカウントのアクセストークン
 Address of the Vault server, e.g. https://vault.example.com	Vault サーバーのアドレス (例: https://vault.example.com)
 Adds the definitions and schemes of a property library file to the project	プロパティライブラリファイルの定義とスキームをプロジェクトに追加します
+Adds the workspaces of another workspace file to a workspace file (created if missing)	別のワークスペースのファイルのワークスペースをワークスペースのファイルに追加します (ない場合は作成)
 Agree that a project of an older file format is written over in the current one; the original is kept beside it	古いファイル形式のプロジェクトを現在の形式で上書きすることに同意。元のファイルは横に保持
 Agree to write over a project of an older file format at path; the original is kept beside it	path にある古いファイル形式のプロジェクトの上書きに同意。元のファイルは横に保持
 All project files of a folder	フォルダー内のすべてのプロジェクトファイル
@@ -21,6 +23,7 @@ Approves a user who registered on the parts server, so that they can sign in (ad
 Archive file (.oecz)	アーカイブファイル (.oecz)
 Author of comments without one (default: the user name)	作成者のないコメントの作成者 (既定: ユーザー名)
 AutomationML file	AutomationML ファイル
+Built-in workspace: schematic, panel, wiring, mounting, review, preplanning, simulation or lighting	組み込みのワークスペース: schematic、panel、wiring、mounting、review、preplanning、simulation または lighting
 CSV content instead of a file	ファイルの代わりの CSV の内容
 CSV file	CSV ファイル
 CSV or Excel file	CSV または Excel ファイル
@@ -40,6 +43,7 @@ Connector export instead: erp, pdm, plm, ecad, mcad, procurement, wiring_machine
 Connects to Autodesk Vault (Vault Data API, Vault Professional 2025.2 or newer): signs in with a Vault account or uses an access token, and shows the connection	Autodesk Vault (Vault Data API、Vault Professional 2025.2 以降) に接続します: Vault アカウントでサインインするかアクセストークンを使用し、接続を表示します
 Convert the archive with convert_project first	先に convert_project でアーカイブを変換してください
 Converts a project to the current file format, or to another way of storing it: project file, split project (a folder for version control) or archive	プロジェクトを現在のファイル形式、または別の保存形式に変換します: プロジェクトファイル、分割プロジェクト（バージョン管理用のフォルダー）、アーカイブ
+Copies a workspace of a workspace file under a new name	ワークスペースのファイルのワークスペースを新しい名前でコピーします
 Copies pages of another project file into this project with new ids, drawn in this project's standard: symbols, parts, plot frames, title blocks, report schemes and layers of the same name stay this project's; only those it lacks are copied. Pages of the panel layout and of buildings chosen by structure are skipped	別のプロジェクト ファイルのページを新しい ID でこのプロジェクトへコピーし、このプロジェクトの規格で描画します。同じ名前のシンボル、部品、図枠、表題欄、レポート スキーム、レイヤーはこのプロジェクトのものが使われ、不足しているものだけがコピーされます。構造で選んだ盤レイアウトと建物のページはスキップされます
 Copies projects into a folder, the whole project or a part of it (scope); without files the open project is copied	プロジェクトをフォルダーにコピーします。プロジェクト全体またはその一部 (scope)。files を指定しない場合は開いているプロジェクトをコピーします
 Creates a new project (optionally the demo project) and saves it if a path is given	新しいプロジェクト (またはデモプロジェクト) を作成し、パスが指定されている場合は保存します
@@ -60,6 +64,8 @@ Deletes a part from the parts server	部品サーバーから部品を削除し�
 Deletes a template of the user from the templates folder (a bundled one of the same name comes back)	ユーザーのテンプレートをテンプレートフォルダーから削除します (同じ名前の組み込みテンプレートが戻ります)
 Deletes a user of the parts server (administrators only)	部品サーバーのユーザーを削除します (管理者のみ)
 Descending order	降順
+Description (default: the one the workspace has)	説明 (既定: ワークスペースの説明)
+Description of the copy (default: the one of the workspace)	コピーの説明 (既定: ワークスペースの説明)
 Discard unsaved changes of the open project	開いているプロジェクトの未保存の変更を破棄
 Downloads a file of a part from the parts server	部品のファイルを部品サーバーからダウンロードします
 Downloads a file version from the vault	ファイルバージョンを Vault からダウンロードします
@@ -102,6 +108,7 @@ Gives a part of the project the light distribution of its manufacturer from an E
 Gives a user or group a role on a manufacturer (scope) of the parts server, with deny takes its rights away, with revoke removes grants (administrators only)	ユーザーまたはグループに部品サーバーのメーカー (スコープ) に対するロールを付与します。deny で権限を取り消し、revoke で付与を削除します (管理者のみ)
 Gives the plot the year of weather of a weather file (EPW) for the daylight of the rooms over a year (calculate_daylight_year); gives the daylight of the plot as set_weather does	部屋の年間の昼光(calculate_daylight_year)のため、気象ファイル(EPW)の年間気象を敷地に与えます。敷地の昼光は set_weather と同様に与えられます
 Groups to generate, wildcards allowed (-X*, -W1); empty: all	生成するグループ。ワイルドカード使用可 (-X*、-W1)。空: すべて
+Hands a workspace of a workspace file to the editor of this computer, which opens it at its next start and keeps it as a saved workspace	ワークスペースのファイルのワークスペースをこのコンピューターのエディターに渡します。エディターは次回の起動時にそれを開き、保存したワークスペースとして保持します
 History entries kept per part (default: the setting of the server)	部品ごとに保持する履歴の件数 (既定: サーバーの設定)
 Id of a file (file_id of vault_browse) that gets a new version	新しいバージョンにするファイルの ID (vault_browse の file_id)
 Id of the file version (version_id of vault_browse)	ファイルバージョンの ID (vault_browse の version_id)
@@ -134,6 +141,7 @@ Lists the macros of a macro library file with their item number, kind, variants 
 Lists the project templates (the bundled ones and those of the templates folder: --templates / OPENECRAFT_TEMPLATES) with their parameters, formulas and the pages a condition leaves out	プロジェクトテンプレート (組み込みのものとテンプレートフォルダーのもの: --templates / OPENECRAFT_TEMPLATES) を、パラメーター、数式、条件によって除外されるページとともに一覧表示します
 Lists the schemes of letter codes for device tags (IEC 81346-2 and those of plugins) and the one of the project; with scheme, chooses the one new devices get and the check compares the tags with	デバイスタグの英字コード方式（IEC 81346-2 とプラグインのもの）とプロジェクトの方式を一覧表示します。scheme を指定すると、新しいデバイスが使い、チェックがタグと比較する方式を選択します
 Lists the users of the parts server (administrators only)	部品サーバーのユーザーを一覧表示します (管理者のみ)
+Lists the workspaces of a workspace file with their built-in workspace and description	ワークスペースのファイルにあるワークスペースを、組み込みのワークスペースと説明とともに一覧表示します
 Loaded plugins (built-in and from the plugin folders of --plugins / OPENECRAFT_PLUGINS) with their commands, checks, reports and exports; enables or disables one for this session	読み込まれたプラグイン (組み込み、および --plugins / OPENECRAFT_PLUGINS のプラグインフォルダーから) とそのコマンド、チェック、レポート、エクスポート。このセッションでプラグインを有効化または無効化します
 Local file to put into the vault	Vault に格納するローカルファイル
 Local groups of the user, separated by commas	ユーザーのローカルグループ (カンマ区切り)
@@ -152,6 +160,8 @@ Name of the importer (default: chosen by the extension)	インポーターの名
 Name of the knowledge vault (default Vault)	ナレッジ Vault の名前 (既定 Vault)
 Name of the scheme to choose; none = the letters of the symbols, unchecked	選択する方式の名前。none = シンボルの英字（チェックなし）
 Name of the template (default: its template name, otherwise the project name)	テンプレートの名前 (既定: テンプレート名、なければプロジェクト名)
+Name of the workspace	ワークスペースの名前
+Names of the workspaces, separated by commas (default: all)	ワークスペースの名前、カンマ区切り (既定: すべて)
 New accounts wait for the approval of an administrator (true) or sign in at once (false)	新しいアカウントは管理者の承認を待つ (true) か、そのままサインインする (false)
 New file name (save as)	新しいファイル名 (名前を付けて保存)
 New pages for every value of the group column (default true)	グループ列の値ごとに新しいページ (既定値 true)
@@ -227,6 +237,7 @@ Remove history entries older than this many days; the newest entry of a part sta
 Remove the grants of the user or group (only of this role and scope, if given)	ユーザーまたはグループの付与を削除 (指定した場合はこのロールとスコープのみ)
 Removes a file from a part on the parts server	部品サーバー上の部品からファイルを削除します
 Removes a macro, or one of its further variants, from a macro library file	マクロ、またはその追加バリアントの 1 つをマクロライブラリファイルから削除します
+Removes a workspace from a workspace file	ワークスペースのファイルからワークスペースを削除します
 Removes the sign-in with Cloudflare Access saved for the parts server	部品サーバー用に保存された Cloudflare Access サインインを削除します
 Replace a template of the same name	同じ名前のテンプレートを置き換える
 Replace the file at path if it exists	path のファイルが存在する場合は置き換える
@@ -243,6 +254,7 @@ Rights separated by commas: read, edit_parts, delete_parts, edit_catalogs, admin
 Role name	ロール名
 Role of requests without sign-in; none: sign-in needed for reading	サインインなしのリクエストのロール。none: 読み取りにはサインインが必要
 Role: reader, manufacturer, editor, admin or a defined role	ロール: reader、manufacturer、editor、admin または定義済みのロール
+Saves a workspace in a workspace file (created if missing): a new one, or one of the file overwritten, in the arrangement of a built-in workspace as its template	ワークスペースをワークスペースのファイルに保存します (ない場合は作成)。新しいもの、またはファイル内のものを上書きし、組み込みワークスペースの配置をテンプレートとして使います
 Saves items of a page (window macro) or the whole page (page macro) with the project data they use as a macro or a variant of one in a macro library file	ページのアイテム (ウィンドウマクロ) またはページ全体 (ページマクロ) を、使用するプロジェクトデータとともに、マクロまたはマクロのバリアントとしてマクロライブラリファイルに保存します
 Saves the project as a template in the templates folder, with its parameters, formulas and page conditions; a template of the user with the name of a bundled one takes its place	プロジェクトを、パラメーター、数式、ページ条件とともにテンプレートとしてテンプレートフォルダーに保存します。組み込みテンプレートと同じ名前のユーザーテンプレートはその代わりになります
 Saves the project to its file or to a new path	プロジェクトを既存のファイルまたは新しいパスに保存します
@@ -314,6 +326,8 @@ What to write: oec (project file), oecp (split project in a folder of its own) o
 What to write: oec (project file), oecproj (project folder in a folder of its own), oecp (split project in a folder of its own) or oecz (archive); default: by the extension of the output	書き込む形式: oec（プロジェクトファイル）、oecproj（専用フォルダー内のプロジェクトフォルダー）、oecp（専用フォルダー内の分割プロジェクト）、oecz（アーカイブ）。既定: 出力の拡張子による
 Who creates the project (Created by)	プロジェクトの作成者 (作成者)
 Works out the values of a project template for the given parameters (rated current, setting ranges, parts) without starting a project	プロジェクトを開始せずに、指定したパラメーターでのプロジェクトテンプレートの値 (定格電流、設定範囲、部品) を計算します
+Workspace file (JSON, exported by the editor)	ワークスペースのファイル (JSON、エディターでエクスポート)
+Workspace file to take the workspaces of	ワークスペースを取り込むワークスペースのファイル
 Writes nothing: lists the files that are not in the canonical form and fails if there are any	何も書き込みません: 正規の形式でないファイルを一覧表示し、ある場合は失敗します
 Writes the check scheme of the project (checks switched off, message levels) to a file	プロジェクトのチェックスキーム (オフにしたチェック、メッセージレベル) をファイルに書き込みます
 Writes the embedded file of a document page	ドキュメントページの埋め込みファイルを書き出します
@@ -322,6 +336,7 @@ Writes the project into an archive (.oecz: project, manifest, embedded files, op
 Writes the project's property definitions, function definitions and schemes as a library file	プロジェクトのプロパティ定義、機能定義、スキームをライブラリファイルとして書き出します
 Writes the settings of the project (wire numbering, potentials, wire defaults and colours, marking, hose defaults, cross references, check scheme) to a file	プロジェクトの設定 (電線番号付け、電位、電線の既定値と色、マーキング、ホースの既定値、相互参照、チェックスキーム) をファイルに書き込みます
 Writes the structure management (aspects, identifiers, codes of the page aspects, page tree, work areas) as a template file	構造管理 (アスペクト、識別子、ページアスペクトのコード、ページツリー、作業領域) をテンプレートファイルとして書き出します
+Writes workspaces of a workspace file to another workspace file	ワークスペースのファイルのワークスペースを別のワークスペースのファイルに書き出します
 csv (default) or eplan_xml	csv (既定) または eplan_xml
 erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad or freecad	erp、pdm、plm、ecad、mcad、procurement, wiring_machine, kicad または freecad
 erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad, freecad or exchange	erp、pdm、plm、ecad、mcad、procurement、wiring_machine, kicad, freecad または exchange

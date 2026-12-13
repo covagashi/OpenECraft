@@ -20,6 +20,19 @@ impl App {
         result.map(|n| tr_fmt!("Report block {}: {} pages generated", name, n))
     }
 
+    /// Generates the pages of the report blocks at and below `level` from the analysis of the project as it is now.
+    pub(super) fn generate_report_level(&mut self, level: &LevelBlocks) -> Result<String, String> {
+        if self.session.has_open_ops() {
+            self.session.commit(true);
+        }
+        self.session.analysis_now(&self.plugins);
+        let analysis = std::mem::take(&mut self.session.analysis);
+        let result = generate_level(&mut self.session, &analysis, level);
+        self.session.analysis = analysis;
+        self.session.page = self.session.page.min(self.session.prj.pages.len() - 1);
+        result.map(|done| level_notice(&level.designation, &done))
+    }
+
     pub(super) fn generate_report_blocks(&mut self, ctx: &egui::Context) {
         if self.session.has_open_ops() {
             self.session.commit(true);

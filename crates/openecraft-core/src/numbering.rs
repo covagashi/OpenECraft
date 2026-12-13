@@ -7,7 +7,11 @@
 //! numbered with a start value and step, optionally restarting per structure and
 //! keeping sub-pages (`3.a`); in every section counting starts again after the
 //! section's number (`2.3.1`), the sections themselves can be numbered 1, 2, 3 …
+//! The device formats are those of the tags given on placement ([`crate::allocation::TagFormat`]):
+//! a field may have a least width (`{page:2}`), and every tag a run gives is marked as given
+//! automatically.
 
+use crate::allocation::{TagFormat, DEVICE};
 use crate::index::{Index, Loc};
 use crate::model::Project;
 use crate::ops;
@@ -17,14 +21,21 @@ use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashSet};
 
 /// Formats offered for device tags: (format, example).
-pub const DEVICE_FORMATS: [(&str, &str); 4] = [("{letter}{n}", "-K1"), ("{letter}{page}.{n}", "-K3.1"), ("{letter}{page}{column}", "-K34"), ("{page}{column}{letter}", "-34K")];
+pub const DEVICE_FORMATS: [(&str, &str); 5] = [
+    ("{letter}{n}", "-K1"),
+    ("{letter}{page}.{n}", "-K3.1"),
+    ("{letter}{page}{column}", "-K34"),
+    ("{page}{column}{letter}", "-34K"),
+    ("{letter}{page:2}.{column}{row}", "-K03.4B"),
+];
 
 /// Settings of the device numbering.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct DeviceNumbering {
     /// `{letter}`: identifying letter(s), `{n}`: counter, `{page}`: page name,
-    /// `{column}` / `{row}`: where the device's main function stands.
+    /// `{column}` / `{row}`: where the device's main function stands; `{page:2}`: at least
+    /// two digits ([`TagFormat`]).
     pub format: String,
     pub start: u32,
     pub step: u32,
@@ -46,13 +57,6 @@ impl Default for DeviceNumbering {
 
 pub use crate::structure::letters_of;
 
-fn fill(format: &str, letter: &str, n: Option<u64>, page: &str, column: &str, row: &str) -> String {
-    let mut s = format.replace("{letter}", letter).replace("{page}", page).replace("{column}", column).replace("{row}", row);
-    if let Some(n) = n {
-        s = s.replace("{n}", &n.to_string());
-    }
-    s
-}
 
 /// Where a device is numbered from: its first main function, otherwise its first
 /// other function (terminal, PLC point …), otherwise its first auxiliary function.
@@ -71,8 +75,10 @@ fn key(prj: &Project, l: &Loc) -> Order {
 }
 
 /// The new tags of the devices the settings cover: (old, new), only changed ones, in
-/// schematic order. Devices with a function on a released page are left out.
+/// schematic order. Devices with a function on a released page are left out; a format
+/// that cannot be read ([`TagFormat::parse`]) renames none.
 pub fn plan_devices(prj: &Project, opts: &DeviceNumbering) -> Vec<(String, String)> {
+    let Ok(format) = TagFormat::parse(&opts.format) else { return Vec::new() };
     let idx = Index::build(prj);
     let locked: HashSet<&str> = prj.pages.iter().filter(|pg| pg.locked).flat_map(|pg| pg.symbols.iter().map(|s| s.tag.as_str())).collect();
     let terminal = |tag: &str| {
@@ -105,7 +111,6 @@ pub fn plan_devices(prj: &Project, opts: &DeviceNumbering) -> Vec<(String, Strin
     let moving: HashSet<&str> = todo.iter().map(|t| t.1.as_str()).collect();
     keep.extend(prj.unplaced_tags().filter(|t| !moving.contains(t)).map(String::from));
     todo.sort_by(|a, b| a.0.cmp(&b.0).then_with(|| a.1.cmp(&b.1)));
-    let has_n = opts.format.contains("{n}");
     // Counted in u64: a start near the largest u32 cannot overflow.
     let step = u64::from(opts.step.max(1));
     let mut counters: BTreeMap<String, u64> = BTreeMap::new();
@@ -115,14 +120,15 @@ pub fn plan_devices(prj: &Project, opts: &DeviceNumbering) -> Vec<(String, Strin
         let dt = Dt::parse(&tag);
         let letter = letters_of(&dt.name).unwrap_or_default();
         let frame = crate::frame::of_page(prj, loc.page);
-        let (page, column, row) = (prj.pages[loc.page].name.as_str(), frame.column_of(loc.pos), frame.row_of(loc.pos));
-        let base = fill(&opts.format, &letter, None, page, &column, &row);
-        let group = format!("{}{base}", dt.structure());
+        let (page, column, row) = (prj.pages[loc.page].name.as_str(), crate::frame::column_of(prj, loc.page, loc.pos), frame.row_of(loc.pos));
+        let filled = format.fill(&letter, page, &column, &row);
+        let base = filled.head;
         let make = |dt: &Dt, name: String| Dt { name: format!("-{name}"), ..dt.clone() }.tag();
-        let new = if has_n {
+        let new = if let Some((digits, after)) = filled.counter {
+            let group = format!("{}{base}{{n}}{after}", dt.structure());
             let c = counters.entry(group).or_insert(opts.start.into());
             loop {
-                let t = make(&dt, fill(&base, &letter, Some(*c), page, &column, &row));
+                let t = make(&dt, format!("{base}{:0digits$}{after}", *c));
                 *c += step;
                 if !used.contains(&t) {
                     break t;
@@ -144,7 +150,8 @@ pub fn plan_devices(prj: &Project, opts: &DeviceNumbering) -> Vec<(String, Strin
     out
 }
 
-/// Renumbers the devices (see [`plan_devices`]); returns the renamed ones.
+/// Renumbers the devices (see [`plan_devices`]); returns the renamed ones. Every new tag is
+/// marked as given automatically.
 pub fn renumber_devices(prj: &mut Project, opts: &DeviceNumbering) -> Vec<(String, String)> {
     let plan = plan_devices(prj, opts);
     // Through temporary tags, so that swapped tags do not merge two devices.
@@ -153,6 +160,7 @@ pub fn renumber_devices(prj: &mut Project, opts: &DeviceNumbering) -> Vec<(Strin
     }
     for (i, (_, new)) in plan.iter().enumerate() {
         ops::rename_device(prj, &format!("\u{1}{i}"), new);
+        prj.numbering.record(DEVICE, new, new, None);
     }
     plan
 }

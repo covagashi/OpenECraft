@@ -1,1 +1,0 @@
-- **Function definitions for user symbols:** a user symbol, or a copy of a built-in one, now offers every device function definition (fuse, circuit breaker, main switch, contactor coil, motor, …) in its properties instead of only the generic function, a user contact symbol every contact; the one picked says what the symbol does, so a user fuse switches in the simulation (#639).

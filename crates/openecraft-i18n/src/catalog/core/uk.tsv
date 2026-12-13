@@ -207,6 +207,7 @@ By cross-section (thickest first)	За перерізом (спочатку на
 By device	За пристроєм
 By position (top left first)	За положенням (спочатку зліва вгорі)
 By wire number	За номером проводу
+CH (Switzerland)	CH (Швейцарія)
 CPU	CPU
 Cable bridge	Кабельна естакада
 Cable connection diagram	Схема підключення кабелів
@@ -293,6 +294,7 @@ Circuit breaker 3-pole QF (GB)	Автоматичний вимикач, 3-пол
 Circuit breaker 3-pole QF (GOST)	Автоматичний вимикач, 3-полюсний QF (ГОСТ)
 Circuit breaker 3-pole, thermal-magnetic	Автоматичний вимикач, 3-полюсний, тепловий та електромагнітний
 Circuit breaker 4-pole	Автоматичний вимикач, 4-полюсний
+Circuit breaker 4-pole, thermal-magnetic	Автоматичний вимикач, 4-полюсний, тепловий та електромагнітний
 Circuit breakers, fuses, disconnectors and overload relays	Автоматичні вимикачі, запобіжники, роз’єднувачі та реле перевантаження
 Circuit diagrams	Принципові схеми
 Circuits, protective devices, switches and terminals labelled	Кола, захисні пристрої, вимикачі та клеми марковані
@@ -410,6 +412,7 @@ Cover sheet, single-line overview, schematic pages, bill of materials, enclosure
 Cover sheet, table of contents, schematic pages with function and location, device list, bill of materials, terminal and cable diagrams	Титульний аркуш, зміст, сторінки схем із функцією та місцем, перелік пристроїв, специфікація, схеми клем і кабелів
 Create projects	Створювати проєкти
 Creation date	Дата створення
+Cross reference display	Відображення перехресних посилань
 Cross-section of the motor circuit	Переріз кола двигуна
 Cross-section {} carries {} A, less than the {} A of {}	Переріз {} витримує {} A, менше ніж {} A для {}
 Crossing on page {} does not fit its wires: it needs a wire in all four directions and no connection point there	Перехрестя на сторінці {} не відповідає своїм проводам: потрібен провід у всіх чотирьох напрямках і жодної точки підключення там
@@ -507,6 +510,7 @@ Digital output module	Модуль дискретних виходів
 Dimmer (installation)	Світлорегулятор (електроустановка)
 Diodes and LEDs	Діоди та світлодіоди
 Directional valve	Розподільник
+Directions of interruption points	Напрямки точок розриву
 Disconnect switch 3-pole (NFPA)	Роз’єднувач, 3-полюсний (NFPA)
 Disconnect terminal	Роз’єднувальна клема
 Disconnection (s)	Вимкнення (s)
@@ -519,6 +523,8 @@ Disconnector 3-pole DS (JIS)	Роз’єднувач, 3-полюсний DS (JIS
 Disconnector 3-pole QS (GB)	Роз’єднувач, 3-полюсний QS (GB)
 Disconnector 3-pole QS (GOST)	Роз’єднувач, 3-полюсний QS (ГОСТ)
 Disconnector 3-pole, lockable	Роз’єднувач, 3-полюсний, із замком
+Disconnector 4-pole	Роз’єднувач, 4-полюсний
+Disconnector 4-pole, lockable	Роз’єднувач, 4-полюсний, із замком
 Displacement	Робочий об’єм
 Distribution board	Розподільчий щит
 Distribution board (IEC 61439)	Розподільчий щит (IEC 61439)
@@ -683,6 +689,7 @@ Filter fan with outlet filter	Вентилятор із фільтром і ви
 Filter rating	Тонкість фільтрації
 Fire barriers and protection against thermal effects	Протипожежні перегородки та захист від теплових впливів
 Firmware version	Версія мікропрограми
+First column of the page (continues over the project or the structure)	Перший стовпець сторінки (продовжується по проєкту або структурі)
 First end only	Лише перший кінець
 First floor	Другий поверх
 Fitting	Фітинг
@@ -940,7 +947,11 @@ Internal	Внутрішній
 Internal target	Внутрішня ціль
 International foot	Міжнародний фут
 Interruption direction	Напрямок розриву
+Interruption point '{}' comes from page {}, where no point of its name goes out	Точка розриву '{}' приходить зі сторінки {}, звідки не виходить жодна точка з її назвою
+Interruption point '{}' goes on at page {}, where no point of its name comes in	Точка розриву '{}' продовжується на сторінці {}, де не входить жодна точка з її назвою
 Interruption point '{}' has no counterpart	Точка розриву '{}' не має відповідника
+Interruption point '{}' is set to incoming, but no earlier page has a point of its name	Точку розриву '{}' задано як вхідну, але жодна попередня сторінка не має точки з її назвою
+Interruption point '{}' is set to outgoing, but no later page has a point of its name	Точку розриву '{}' задано як вихідну, але жодна наступна сторінка не має точки з її назвою
 Invalid bend {}	Недійсний згин {}
 Invalid configuration: {}	Недійсна конфігурація: {}
 Invalid feedback: {}	Недійсний зворотний зв’язок: {}
@@ -986,6 +997,7 @@ LED	Світлодіод
 Labeling scheme (default: the scheme selected in the project)	Схема маркування (за замовчуванням: схема, вибрана в проєкті)
 Lamp voltage	Напруга лампи
 Languages and dictionary	Мови та словник
+Last column of the page	Останній стовпець сторінки
 Last edited by	Останнє редагування
 Last inspection	Остання перевірка
 Last revision	Остання ревізія
@@ -1066,6 +1078,7 @@ Main switch	Головний вимикач
 Main switch 1-pole	Головний вимикач, 1-полюсний
 Main switch 2-pole	Головний вимикач, 2-полюсний
 Main switch 3-pole	Головний вимикач, 3-полюсний
+Main switch 4-pole	Головний вимикач, 4-полюсний
 Main switchboard	Головний розподільний пристрій
 Mains	Мережа
 Mains and delta contactor	Мережевий контактор і контактор трикутника
@@ -1185,6 +1198,7 @@ Mounting site	Місце встановлення
 Mounting type	Спосіб кріплення
 Multi-line text	Багаторядковий текст
 N terminal	Клема N
+N terminal, square (CH)	Клема N, квадратна (CH)
 NC contact (NFPA)	Розмикальний контакт (NFPA)
 NC contact K (GOST)	Розмикальний контакт K (ГОСТ)
 NC contact KA (GB)	Розмикальний контакт KA (GB)
@@ -1227,6 +1241,7 @@ New own item of the visual inspection	Новий власний пункт ог�
 Nibbling	Висічка
 No blind is \"{}\": {}	Немає сонцезахисту \"{}\": {}
 No client number is left for this working copy	Для цієї робочої копії не залишилося вільного номера клієнта
+No connection between {} and {}	Немає з'єднання між {} і {}
 No connection {}	Немає з’єднання {}
 No core {} on cable {}	Немає жили {} у кабелі {}
 No devices to add to the single-line diagram	Немає пристроїв для додавання до однолінійної схеми
@@ -1246,6 +1261,7 @@ No page or page item with id {}	Немає сторінки чи елемент�
 No pin {} on plug {}	Немає контакту {} на штекері {}
 No plugs	Немає роз'ємів
 No reference drawing {} on the page	Немає опорного креслення {} на сторінці
+No report block at or below {}	Немає блоку звітів на рівні {} або нижче
 No room has luminaires or asks for light	Жодне приміщення не має світильників і не вимагає світла
 No routed wire, cable or tube {}	Немає прокладеного проводу, кабелю чи трубки {}
 No segment template named {}	Немає шаблону сегмента з назвою {}
@@ -1270,7 +1286,6 @@ Not a PDF file	Не є файлом PDF
 Not a SolidCraft design (.sc)	Не проєкт SolidCraft (.sc)
 Not a change request file: the column \"Number\" is missing	Не файл запитів на зміни: відсутній стовпець «Number»
 Not a change request file: {}	Не файл запитів на зміни: {}
-Not a check scheme: {}	Не є схемою перевірки: {}
 Not a number: {}	Не число: {}
 Not a packed project	Не є запакованим проєктом
 Not a project database: {}	Не є базою даних проєктів: {}
@@ -1293,6 +1308,7 @@ Nothing required	Нічого не потрібно
 Number of NC contacts	Кількість розмикальних контактів
 Number of NO contacts	Кількість замикальних контактів
 Number of changeover contacts	Кількість перемикальних контактів
+Number of columns of the plot frame	Кількість стовпців рамки
 Number of cores	Кількість жил
 Number of devices	Кількість пристроїв
 Number of functions	Кількість функцій
@@ -1301,6 +1317,7 @@ Number of pages	Кількість сторінок
 Number of parts	Кількість виробів
 Number of phases	Кількість фаз
 Number of poles	Кількість полюсів
+Number of rows of the plot frame	Кількість рядків рамки
 Number of sheets	Кількість аркушів
 Number of switch positions	Кількість положень перемикача
 Number of symbols	Кількість символів
@@ -1355,6 +1372,8 @@ Outputs to	Виходи до
 Outside	Поза межами
 Outside of wall {}	Зовнішній бік стіни {}
 Outside wall	Зовнішня стіна
+Over the project	По всьому проєкту
+Over the structure: {}	За структурою: {}
 Overcast sky	Похмуре небо
 Overload aux contact NC	Допоміжний контакт перевантаження, розмикальний
 Overload auxiliary contact	Допоміжний контакт реле перевантаження
@@ -1383,6 +1402,7 @@ PDM	PDM
 PDM documents and metadata (JSON)	Документи й метадані PDM (JSON)
 PE	PE
 PE terminal	Клема PE
+PE terminal, square (CH)	Клема PE, квадратна (CH)
 PFHd	PFHd
 PFHd (1/h)	PFHd (1/h)
 PLC analog input	Аналоговий вхід ПЛК
@@ -1417,6 +1437,7 @@ Page designation	Позначення сторінки
 Page designation (=A1+CAB1&EFS)	Позначення сторінки (=A1+CAB1&EFS)
 Page name	Назва сторінки
 Page number	Номер сторінки
+Page numbers used more than once	Номери сторінок, використані кілька разів
 Page order	Порядок сторінок
 Page property of the property database (by key)	Властивість сторінки з бази даних властивостей (за ключем)
 Page structure (=A1+CAB1)	Структура сторінки (=A1+CAB1)
@@ -1444,6 +1465,8 @@ Panel layout in 3D (glTF)	Компонування шафи в 3D (glTF)
 Panel layout in 3D for FreeCAD (macro)	Компонування шафи в 3D для FreeCAD (макрос)
 Panel layout settings	Параметри компонування шафи
 Panel legend	Легенда шафи
+Paper format of the plot frame	Формат паперу рамки
+Paper format, orientation and size of the plot frame	Формат паперу, орієнтація та розмір рамки аркуша
 Paper size	Формат паперу
 Parallel to the roof on roof hooks	Паралельно даху на покрівельних гаках
 Parking garage	Паркінг, підземний гараж
@@ -1494,6 +1517,7 @@ Plant structure after IEC 81346 (functions and locations), page sections, single
 Plastic	Пластик
 Plastic enclosure	Пластиковий корпус
 Plate {}	Панель {}
+Plot frame of the page	Рамка сторінки
 Plot frame {} comes from standard {}, further down the list than {}	Рамка аркуша {} походить зі стандарту {}, нижче у списку, ніж {}
 Plug connectors with their parts: a sensor on M12 and a valve on M8, a fan and its thermostat on GX16 and GX12 aviation connectors, a buzzer on a D-sub 9 and an operator panel on a ribbon cable between two IDC sockets; the plugs window shows the pin-out of each plug on its mating faces with the wire and core colours.	Роз'єми з їхніми виробами: датчик на M12 і клапан на M8, вентилятор і його термостат на авіаційних роз'ємах GX16 і GX12, зумер на D-sub 9 і пульт оператора на плоскому шлейфі між двома роз'ємами IDC; вікно роз'ємів показує розпіновку кожного роз'єму на його боках з'єднання з кольорами проводів і жил.
 Plug data of {} without pins	Дані штекера {} без штирів
@@ -1710,6 +1734,10 @@ Report form	Форма звіту
 Report kind	Вид звіту
 Report pages	Сторінки звітів
 Report {} is not available: the plugin that provides it is not loaded	Звіт {} недоступний: плагін, який його надає, не завантажено
+Residual current circuit breaker 1-pole + N (RCBO)	Автоматичний вимикач диференційного струму, 1-полюсний + N (RCBO)
+Residual current circuit breaker 2-pole (RCBO)	Автоматичний вимикач диференційного струму, 2-полюсний (RCBO)
+Residual current circuit breaker 3-pole + N (RCBO)	Автоматичний вимикач диференційного струму, 3-полюсний + N (RCBO)
+Residual current circuit breaker 4-pole (RCBO)	Автоматичний вимикач диференційного струму, 4-полюсний (RCBO)
 Residual current device	Пристрій захисного вимкнення
 Residual current device 1-pole	Пристрій захисного вимкнення, 1-полюсний
 Residual current device 2-pole	Пристрій захисного вимкнення, 2-полюсний
@@ -1945,6 +1973,7 @@ Star	Зірка
 Star contactor	Контактор зірки
 Star time	Час роботи в зірці
 Start / stop circuit with a relay: coil and contacts form one device with cross references and contact image, terminal strip, wire numbers, terminal diagram and connection list.	Схема пуску / зупинки з реле: котушка та контакти утворюють один пристрій із перехресними посиланнями та дзеркалом контактів, клемник, номери проводів, схема клемника та перелік з'єднань.
+Start again on every page	Починати заново на кожній сторінці
 Start date	Дата початку
 Starting current ratio	Кратність пускового струму
 Starting torque	Пусковий момент
@@ -2016,10 +2045,16 @@ Switch, 1-pole (installation)	Вимикач, однополюсний (елек
 Switch-disconnector (single-line)	Вимикач-роз’єднувач (однолінійне зображення)
 Switch-disconnector 1-pole	Вимикач-роз’єднувач, 1-полюсний
 Switch-disconnector 1-pole, automatic tripping	Вимикач-роз’єднувач, 1-полюсний, з автоматичним розчепленням
+Switch-disconnector 1-pole, rotary operated	Вимикач-роз’єднувач, 1-полюсний, з поворотним приводом
 Switch-disconnector 2-pole	Вимикач-роз’єднувач, 2-полюсний
 Switch-disconnector 2-pole, automatic tripping	Вимикач-роз’єднувач, 2-полюсний, з автоматичним розчепленням
+Switch-disconnector 2-pole, rotary operated	Вимикач-роз’єднувач, 2-полюсний, з поворотним приводом
 Switch-disconnector 3-pole	Вимикач-роз’єднувач, 3-полюсний
 Switch-disconnector 3-pole, automatic tripping	Вимикач-роз’єднувач, 3-полюсний, з автоматичним розчепленням
+Switch-disconnector 3-pole, rotary operated	Вимикач-роз’єднувач, 3-полюсний, з поворотним приводом
+Switch-disconnector 4-pole	Вимикач-роз’єднувач, 4-полюсний
+Switch-disconnector 4-pole, automatic tripping	Вимикач-роз’єднувач, 4-полюсний, з автоматичним розчепленням
+Switch-disconnector 4-pole, rotary operated	Вимикач-роз’єднувач, 4-полюсний, з поворотним приводом
 Switches / Sensors	Вимикачі / датчики
 Switches, pushbuttons	Перемикачі, кнопки
 Switching frequency	Частота комутацій
@@ -2034,7 +2069,6 @@ Tanks	Ємності
 Tap	Мітчик
 Tapped hole	Різьбовий отвір
 Tapping	Нарізання різьби
-Target	Ціль
 Task area {}	Зона зорової задачі {}
 Task areas	Зони зорової задачі
 Task areas that do not reach their values: {}	Зони зорової задачі, які не досягають своїх значень: {}
@@ -2061,6 +2095,7 @@ Terminal parts	Артикули наконечників
 Terminal strip data of {} without terminals	Дані клемної колодки {} без клем
 Terminal strip overview	Огляд клемних колодок
 Terminal strips and PLC addresses	Клемні колодки та адреси ПЛК
+Terminal, square (CH)	Клема, квадратна (CH)
 Termination (from)	Оконцювання (від)
 Termination (to)	Оконцювання (до)
 Text file	Текстовий файл
@@ -2164,6 +2199,7 @@ The project file {} is missing	Файл проєкту {} відсутній
 The project folder holds a backup of {}: {}	У теці проєкту є резервна копія від {}: {}
 The project folder is too large for the daily backup (more than {} MB)	Тека проєкту завелика для щоденної резервної копії (понад {} МБ)
 The project has no panel layout	Проєкт не має компонування шафи
+The project has no report blocks	У проєкті немає блоків звітів
 The project is in file format {}, written by a newer version of OpenECraft; this version ({}) opens file formats up to {}. Update OpenECraft to open it.	Проєкт збережено у форматі файлу {} новішою версією OpenECraft; ця версія ({}) відкриває формати файлів до {}. Оновіть OpenECraft, щоб відкрити його.
 The project is in the older file format {}: upgrade it first	Проєкт має застарілий формат файлу {}: спочатку перетворіть його
 The project name must not contain these characters: {}	Назва проєкту не повинна містити ці символи: {}
@@ -2249,7 +2285,6 @@ Tonne	Тонна
 Total length (m)	Загальна довжина (м)
 Total length (mm)	Загальна довжина (мм)
 Total price	Загальна ціна
-Total weight	Загальна маса
 Touch sensor, 2-wire	Сенсорний датчик, 2-провідний
 Touch sensor, 3-wire	Сенсорний датчик, 3-провідний
 Trade	Розділ
@@ -2409,6 +2444,7 @@ Wire list (panel routing)	Перелік проводів (прокладанн�
 Wire marker	Маркер проводу
 Wire no.	№ проводу
 Wire number {} is used for {} different potentials	Номер проводу {} використовується для {} різних потенціалів
+Wire refers to unknown connection class {}	З’єднання посилається на невідомий клас з’єднання {}
 Wire {} – {} changed after it was wired	Провід {} – {} змінено після монтажу
 Wires at connection points	Проводи в точках підключення
 Wires, cable symbols, connection definitions and cable definitions bound to the cable of their tag	Проводи, символи кабелів, визначення з’єднань і визначення кабелів прив’язано до кабелю свого позначення
@@ -2439,6 +2475,7 @@ added	додано
 and {} more parts	і ще {} виробів
 and {} more task areas	і ще {} зон зорової задачі
 auto: {} (cable {})	авто: {} (кабель {})
+auto: {} (connection class {})	авто: {} (клас з’єднання {})
 auto: {} (potential {})	авто: {} (потенціал {})
 auto: {} (project default)	авто: {} (стандарт проєкту)
 back-up {}	резервний захист {}
@@ -2549,6 +2586,7 @@ yellow	жовтий
 {} (set on another wire of this connection)	{} (задано на іншому проводі цього з’єднання)
 {} ({}) is not connected to the equipotential bonding	{} ({}) не підключено до системи вирівнювання потенціалів
 {} and {} are not selective	{} і {} не селективні
+{} and {} join more than one connection	{} і {} з'єднують більше ніж одне з'єднання
 {} busbar systems have no short-circuit withstand data	{} систем збірних шин не мають даних про стійкість до короткого замикання
 {} cannot be changed	{} не можна змінити
 {} cannot be removed	{} не можна вилучити
@@ -2600,6 +2638,7 @@ yellow	жовтий
 {} is not a busbar machine	{} не є верстатом для обробки шин
 {} is not a column of the report	{} не є стовпцем звіту
 {} is not a column of the scheme	{} не є стовпцем схеми
+{} is not a connection point, e.g. -K1:13	{} не є точкою підключення, наприклад -K1:13
 {} is not a name	{} не є іменем
 {} is not a number	{} не є числом
 {} is not a property of {}	{} не є властивістю {}

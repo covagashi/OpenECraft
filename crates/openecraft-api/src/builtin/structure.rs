@@ -214,13 +214,13 @@ const ASPECT: super::Param = param("aspect", Kind::Str, tr_const!("assignment (=
 
 fn aspect(a: &Args) -> Result<Aspect, String> {
     let s = a.req("aspect");
-    Aspect::from_key(s).ok_or_else(|| tr_fmt!("Unknown aspect: {}", s))
+    Aspect::from_key(s).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown aspect: {}", s)))
 }
 
 /// An aspect or a page aspect.
 fn level(a: &Args) -> Result<Level, String> {
     let s = a.req("aspect");
-    Level::from_key(s).ok_or_else(|| tr_fmt!("Unknown aspect: {}", s))
+    Level::from_key(s).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown aspect: {}", s)))
 }
 
 fn page_tree_json(prj: &Project) -> Value {
@@ -394,10 +394,10 @@ fn rename_structure(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
             let known = structure::code_overview(prj);
             let exists = |id: &str| known.iter().any(|u| u.kind == kind && u.id == id);
             if !old.is_empty() && !exists(&old) {
-                return Err(tr_fmt!("No identifier {} in the project", kind.format(&old)));
+                return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No identifier {} in the project", kind.format(&old))));
             }
             if new != old && exists(&new) && !a.flag("merge") {
-                return Err(tr_fmt!("{} exists already: pass merge to make both one identifier", kind.format(&new)));
+                return Err(crate::coded(crate::ErrorKind::NameConflict, tr_fmt!("{} exists already: pass merge to make both one identifier", kind.format(&new))));
             }
             let n = structure::rename_code(prj, kind, &old, &new)?;
             Ok(json!({ "renamed": n, "identifier": kind.format(&new) }))
@@ -407,10 +407,10 @@ fn rename_structure(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
             let known = structure::overview(ctx.project());
             let exists = |id: &str| known.iter().any(|u| u.aspect == aspect && u.id == id);
             if !old.is_empty() && !exists(&old) {
-                return Err(tr_fmt!("No identifier {} in the project", aspect.format(&old)));
+                return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No identifier {} in the project", aspect.format(&old))));
             }
             if new != old && exists(&new) && !a.flag("merge") {
-                return Err(tr_fmt!("{} exists already: pass merge to make both one identifier", aspect.format(&new)));
+                return Err(crate::coded(crate::ErrorKind::NameConflict, tr_fmt!("{} exists already: pass merge to make both one identifier", aspect.format(&new))));
             }
             let n = rename_levels(ctx, aspect, &old, &new)?;
             Ok(json!({ "renamed": n, "identifier": aspect.format(&new) }))
@@ -461,7 +461,7 @@ fn set_aspects(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         let mut aspects = Vec::new();
         let mut kinds = Vec::new();
         for key in crate::builtin::common::words(a.req("aspects")) {
-            match Level::from_key(key).ok_or_else(|| tr_fmt!("Unknown aspect: {}", key))? {
+            match Level::from_key(key).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown aspect: {}", key)))? {
                 Level::Aspect(aspect) if !aspects.contains(&aspect) => aspects.push(aspect),
                 Level::Page(kind) if !kinds.contains(&kind) => kinds.push(kind),
                 _ => {}
@@ -481,7 +481,7 @@ fn set_page_tree(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         if let Some(levels) = a.str("levels") {
             let mut keys: Vec<String> = Vec::new();
             for key in crate::builtin::common::words(levels) {
-                let level = Level::from_key(key).ok_or_else(|| tr_fmt!("Unknown aspect: {}", key))?;
+                let level = Level::from_key(key).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown aspect: {}", key)))?;
                 if !keys.iter().any(|k| k == level.key()) {
                     keys.push(level.key().to_string());
                 }
@@ -492,7 +492,7 @@ fn set_page_tree(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
             prj.structures.page_numbers = match n.trim().to_ascii_lowercase().as_str() {
                 "per_section" | "section" => PageNumbers::PerSection,
                 "per_designation" | "designation" => PageNumbers::PerDesignation,
-                other => return Err(tr_fmt!("Unknown setting: {}", other)),
+                other => return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown setting: {}", other))),
             };
         }
         Ok(page_tree_json(prj))
@@ -588,10 +588,10 @@ fn apply_box(b: &mut StructureBox, a: &Args) -> Result<(), String> {
         b.label = [BoxCorner::TopLeft, BoxCorner::TopRight, BoxCorner::BottomLeft, BoxCorner::BottomRight]
             .into_iter()
             .find(|c| corner_key(*c) == l.trim())
-            .ok_or_else(|| tr_fmt!("Unknown corner: {}", l))?;
+            .ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown corner: {}", l)))?;
     }
     if let Some(l) = a.str("line") {
-        b.line = [BoxLine::DashDot, BoxLine::Dashed, BoxLine::Solid].into_iter().find(|x| line_key(*x) == l.trim()).ok_or_else(|| tr_fmt!("Unknown line style: {}", l))?;
+        b.line = [BoxLine::DashDot, BoxLine::Dashed, BoxLine::Solid].into_iter().find(|x| line_key(*x) == l.trim()).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown line style: {}", l)))?;
     }
     let r = b.rect();
     if r.width() <= 0.0 || r.height() <= 0.0 {
@@ -630,7 +630,7 @@ fn update_structure_box(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         let i = editable(prj, a.req("page"))?;
         let id = a.int("id").unwrap_or_default() as u64;
         let before = prj.clone();
-        let b = prj.pages[i].structure_boxes.iter_mut().find(|b| b.id == id).ok_or_else(|| tr_fmt!("No structure box with id {}", id))?;
+        let b = prj.pages[i].structure_boxes.iter_mut().find(|b| b.id == id).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No structure box with id {}", id)))?;
         let (a1, b1) = (b.a, b.b);
         b.a = corner(a, 1, a1);
         b.b = corner(a, 2, b1);
@@ -646,7 +646,7 @@ fn delete_work_area(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         let n = areas.len();
         areas.retain(|w| w.name != name);
         if areas.len() == n {
-            return Err(tr_fmt!("No work area named {}", name));
+            return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No work area named {}", name)));
         }
         Ok(json!({ "deleted": name }))
     })

@@ -9,7 +9,8 @@ use crate::session::Session;
 use openecraft_core::engine::{FieldValue, Op, TypedOp};
 use openecraft_core::forms;
 use openecraft_core::model::ReportId;
-use openecraft_core::report_blocks::{self, ReportBlock};
+use openecraft_core::model::Project;
+use openecraft_core::report_blocks::{self, BlockLevel, BlockNode, ReportBlock};
 use openecraft_core::sections;
 use egui::RichText;
 
@@ -31,6 +32,8 @@ pub enum Action {
     Generate(usize),
     GenerateAll,
     Delete(usize),
+    GenerateLevel(LevelBlocks),
+    DeleteLevel(LevelBlocks),
     Output,
 }
 
@@ -42,6 +45,16 @@ pub enum Step {
     Rename(usize, String, String),
     /// Removes the block of the row and the name (the pages it generated stay).
     Delete(usize, String),
+    /// Deletes the blocks at and below the level with the pages they generated.
+    DeleteLevel(LevelBlocks),
+}
+
+/// A level of the tree of the pane with the blocks it shows, the ones its buttons act on.
+#[derive(Clone, Debug, PartialEq)]
+pub struct LevelBlocks {
+    /// `=A1+CAB1`.
+    pub designation: String,
+    pub names: Vec<String>,
 }
 
 /// What the pane asks of the app after drawing.
@@ -53,6 +66,8 @@ pub struct ReportBlocksOut {
     pub generate_all: bool,
     /// Generate the pages of this block.
     pub generate: Option<usize>,
+    /// Generate the pages of the blocks at and below this level.
+    pub generate_level: Option<LevelBlocks>,
     /// Ask for the project file to output the report pages to.
     pub output_target: bool,
 }
@@ -85,13 +100,8 @@ pub fn report_blocks_pane(session: &mut Session, st: &mut ReportBlocksUi, report
                 ru.selected = None;
             }
             ui.columns(2, |cols| {
-                for (i, b) in blocks.iter().enumerate() {
-                    let pages = report_blocks::report_pages(prj, Some(&b.name)).len();
-                    if cols[0].selectable_label(ru.selected == Some(i), tr_fmt!("{} – {} ({} pages)", b.name, b.kind.title(), pages)).clicked() {
-                        ru.selected = Some(i);
-                        ru.name.clear();
-                    }
-                }
+                let tree = report_blocks::block_tree(prj, &BlockLevel::default());
+                level_rows(&mut cols[0], prj, &tree, ru, &mut action);
                 if blocks.is_empty() {
                     cols[0].weak(tr("A report block generates the pages of a report, e.g. one terminal diagram per strip, and updates them."));
                 }
@@ -215,6 +225,8 @@ pub fn report_blocks_pane(session: &mut Session, st: &mut ReportBlocksUi, report
             Some(Action::Generate(i)) => out.generate = Some(i),
             Some(Action::GenerateAll) => out.generate_all = true,
             Some(Action::Delete(i)) => steps.push(Step::Delete(i, blocks[i].name.clone())),
+            Some(Action::GenerateLevel(level)) => out.generate_level = Some(level),
+            Some(Action::DeleteLevel(level)) => steps.push(Step::DeleteLevel(level)),
             Some(Action::Output) => {
                 let block = st.selected.filter(|_| st.output_block).map(|i| session.prj.report_blocks[i].name.clone());
                 let pages = report_blocks::report_pages(&session.prj, block.as_deref());
@@ -228,7 +240,7 @@ pub fn report_blocks_pane(session: &mut Session, st: &mut ReportBlocksUi, report
             None => {}
         }
         for step in steps {
-            let (added, deleted) = (matches!(step, Step::Add(..)), matches!(step, Step::Delete(..)));
+            let (added, deleted) = (matches!(step, Step::Add(..)), matches!(step, Step::Delete(..) | Step::DeleteLevel(..)));
             let renamed = if let Step::Rename(row, ..) = &step { Some(*row) } else { None };
             match report_blocks_step(session, step) {
                 Ok(()) if deleted => st.selected = None,
@@ -264,6 +276,70 @@ pub fn generate_block(session: &mut Session, analysis: &openecraft_core::analysi
         Ok(())
     })?;
     Ok(n)
+}
+
+/// The blocks and fixed pages of `node`, then its levels below, each with its actions: the
+/// tree of the report blocks by structure level.
+fn level_rows(ui: &mut egui::Ui, prj: &Project, node: &BlockNode, ru: &mut ReportBlocksUi, action: &mut Option<Action>) {
+    for &i in &node.blocks {
+        let b = &prj.report_blocks[i];
+        let pages = report_blocks::report_pages(prj, Some(&b.name));
+        let frozen = pages.iter().filter(|&&p| prj.pages[p].report.as_ref().is_some_and(|r| r.frozen.is_some())).count();
+        let text = if frozen == 0 {
+            tr_fmt!("{} – {} ({} pages)", b.name, b.kind.title(), pages.len())
+        } else {
+            tr_fmt!("{} – {} ({} pages, {} frozen)", b.name, b.kind.title(), pages.len(), frozen)
+        };
+        if ui.selectable_label(ru.selected == Some(i), text).clicked() {
+            ru.selected = Some(i);
+            ru.name.clear();
+        }
+    }
+    for &p in &node.fixed {
+        ui.weak(tr_fmt!("{} (fixed page from another project)", prj.pages[p].name));
+    }
+    for child in &node.children {
+        let designation = child.level.designation();
+        let id = ui.make_persistent_id(("rblevel", &designation));
+        // The buttons act on the blocks shown below the level; a level of fixed pages only has none.
+        let names: Vec<String> = child.subtree().into_iter().map(|i| prj.report_blocks[i].name.clone()).collect();
+        egui::collapsing_header::CollapsingState::load_with_default_open(ui.ctx(), id, true)
+            .show_header(ui, |ui| {
+                ui.label(&designation);
+                if names.is_empty() {
+                    return;
+                }
+                let level = || LevelBlocks { designation: designation.clone(), names: names.clone() };
+                if icons::button(ui, Icon::Rotate, tr("Generates the pages of the report blocks at and below this level again")).clicked() {
+                    *action = Some(Action::GenerateLevel(level()));
+                }
+                if icons::button(ui, Icon::Delete, tr("Deletes the report blocks at and below this level with the pages they generated")).clicked() {
+                    *action = Some(Action::DeleteLevel(level()));
+                }
+            })
+            .body(|ui| level_rows(ui, prj, child, ru, action));
+    }
+}
+
+/// Generates the pages of the blocks of `level` from `analysis` as one undo step; gives what it did. Pages that
+/// cannot be generated (locked) change nothing and make no step.
+pub fn generate_level(session: &mut Session, analysis: &openecraft_core::analysis::Analysis, level: &LevelBlocks) -> Result<report_blocks::Generated, String> {
+    let mut done = report_blocks::Generated::default();
+    edit_copy(session, "update_report_level", |prj| {
+        done = report_blocks::generate_blocks(prj, analysis, &level.names)?;
+        Ok(())
+    })?;
+    Ok(done)
+}
+
+/// What the generation of the blocks of a level tells: the pages, and the blocks whose report is not there.
+pub fn level_notice(designation: &str, done: &report_blocks::Generated) -> String {
+    let pages: usize = done.blocks.iter().map(|(_, n)| n).sum();
+    if done.skipped.is_empty() {
+        tr_fmt!("Report blocks at {}: {} pages generated", designation, pages)
+    } else {
+        tr_fmt!("Report blocks at {}: {} pages generated; {} kept their pages, their report is not available", designation, pages, done.skipped.join(", "))
+    }
 }
 
 /// Generates the pages of every report block again as one undo step; gives how many. When one block cannot be
@@ -325,5 +401,6 @@ pub fn report_blocks_step(session: &mut Session, step: Step) -> Result<(), Strin
             prj.report_blocks.remove(row);
             Ok(())
         }),
+        Step::DeleteLevel(level) => edit_copy(session, "delete_report_level", |prj| report_blocks::delete_blocks(prj, &level.names).map(drop)),
     }
 }
