@@ -124,7 +124,7 @@ fn proposed(r: &Row) -> bool {
 }
 
 fn writes(session: &Session) -> (u64, u64) {
-    (session.prj.writes(), session.prj.legacy_writes())
+    (session.prj.writes(), session.prj.generation())
 }
 
 /// The project folder of the session's project; none when it is not in one.
