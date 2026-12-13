@@ -197,7 +197,8 @@ fn the_editor_preview_draws_the_open_page_even_when_others_share_its_name() {
     for name in ["1 ", "1", "2", "2"] {
         let id = prj.new_id();
         let text = prj.new_id();
-        let mut page = Page { id, name: name.into(), ..prj.pages[0].clone() };
+        let mut page = prj.pages[0].clone();
+        (page.id, page.name) = (id, name.into());
         page.symbols.clear();
         page.wires.clear();
         page.texts = vec![TextItem { id: text, text: format!("marker {}", prj.pages.len()), ..Default::default() }];
