@@ -20,28 +20,33 @@ impl App {
     #[allow(clippy::too_many_lines)]
     pub(super) fn insert_center_pane(&mut self, ui: &mut egui::Ui) {
         let mut pick: Option<Pick> = None;
-        ui.horizontal(|ui| {
-            icons::show(ui, Icon::Find, 16.0);
-            let r = ui.add(egui::TextEdit::singleline(&mut self.insert_center.query).hint_text(tr("Search (* and ? as placeholders)…")).desired_width(ui.available_width() - 60.0));
-            if r.changed() && !self.insert_center.query.is_empty() {
-                self.lib_filter.clear();
-            }
-            let (icon, tip) = if self.insert_center.tiles { (Icon::List, tr("Show as list")) } else { (Icon::Grid, tr("Show as tiles")) };
-            if icons::button(ui, icon, tip).clicked() {
-                self.insert_center.tiles = !self.insert_center.tiles;
-            }
-            let r = icons::button(ui, Icon::Dots, tr("Favorites"));
-            egui::Popup::menu(&r).show(|ui| {
-                let ctx = ui.ctx().clone();
-                if ui.button(tr("Export favorites…")).clicked() {
-                    let json = self.insert_center.favorites_json();
-                    self.export(&ctx, "favorites.json".into(), (tr("Favorites (JSON)"), "json"), json);
-                    ui.close();
+        openecraft_panes::ui_kit::toolbar(ui, |ui| {
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                let r = icons::button(ui, Icon::Dots, tr("Favorites"));
+                egui::Popup::menu(&r).show(|ui| {
+                    let ctx = ui.ctx().clone();
+                    if ui.button(tr("Export favorites…")).clicked() {
+                        let json = self.insert_center.favorites_json();
+                        self.export(&ctx, "favorites.json".into(), (tr("Favorites (JSON)"), "json"), json);
+                        ui.close();
+                    }
+                    if ui.button(tr("Import favorites…")).clicked() {
+                        self.io.open(&ctx, Purpose::Favorites);
+                        ui.close();
+                    }
+                });
+                let (icon, tip) = if self.insert_center.tiles { (Icon::List, tr("Show as list")) } else { (Icon::Grid, tr("Show as tiles")) };
+                if icons::button(ui, icon, tip).clicked() {
+                    self.insert_center.tiles = !self.insert_center.tiles;
                 }
-                if ui.button(tr("Import favorites…")).clicked() {
-                    self.io.open(&ctx, Purpose::Favorites);
-                    ui.close();
-                }
+                ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                    icons::show(ui, Icon::Find, 16.0);
+                    let w = ui.available_width().max(60.0);
+                    let r = ui.add(egui::TextEdit::singleline(&mut self.insert_center.query).hint_text(tr("Search (* and ? as placeholders)…")).desired_width(w));
+                    if r.changed() && !self.insert_center.query.is_empty() {
+                        self.lib_filter.clear();
+                    }
+                });
             });
         });
         let searching = !self.insert_center.query.trim().is_empty();
@@ -51,9 +56,11 @@ impl App {
                     if list.is_empty() {
                         continue;
                     }
-                    ui.label(RichText::new(title).strong());
-                    self.entry_tiles(ui, list.len(), |i| &list[i], favorites, &mut pick);
-                    ui.separator();
+                    openecraft_panes::ui_kit::card(ui, |ui| {
+                        openecraft_panes::ui_kit::card_header(ui, title);
+                        self.entry_tiles(ui, list.len(), |i| &list[i], favorites, &mut pick);
+                    });
+                    ui.add_space(6.0);
                 }
             }
             // Symbols: the user's libraries, then the built-in symbols by their item numbers.

@@ -641,66 +641,74 @@ impl App {
         let mut second = None;
         let mut freeze = false;
         let (frozen, own_windows) = (self.page_frozen(), self.own_windows);
-        ui.horizontal(|ui| {
+        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             ui.spacing_mut().item_spacing.x = 2.0;
-            for id in self.ordered_page_tabs() {
-                let Some((i, pg)) = self.session.prj.pages.iter().enumerate().find(|(_, p)| p.id == id) else { continue };
-                let name = structure::page_full_name(pg);
-                let full = if pg.description.is_empty() { name } else { format!("{name}  {}", pg.description) };
-                let label = dock::truncate_label(&full, 28);
-                let mut r = ui.selectable_label(Some(id) == current, RichText::new(&label).small());
-                if label != full {
-                    r = r.on_hover_text(&full);
-                }
-                if r.clicked() {
-                    goto = Some(i);
-                }
-                if r.middle_clicked() {
-                    close = Some(id);
-                }
-                r.context_menu(|ui| {
-                    if ui.button(tr("Page properties…")).clicked() {
-                        self.page_props = Some(i);
-                        ui.close();
-                    }
-                    ui.separator();
-                    if icons::text_button(ui, Icon::SplitRight, tr("Second page on the right")).clicked() {
-                        second = Some((Place::Right, id));
-                        ui.close();
-                    }
-                    if icons::text_button(ui, Icon::SplitDown, tr("Second page below")).clicked() {
-                        second = Some((Place::Below, id));
-                        ui.close();
-                    }
-                    if own_windows && icons::text_button(ui, Icon::Float, tr("Open in new window")).on_hover_text(tr("Shows the page as a second page in a window of its own, to move to another monitor")).clicked() {
-                        second = Some((Place::Window, id));
-                        ui.close();
-                    }
-                    let mut on = frozen;
-                    if ui.checkbox(&mut on, tr("Freeze page")).clicked() {
-                        freeze = true;
-                        ui.close();
-                    }
-                    ui.separator();
-                    if self.page_tabs.len() > 1 && ui.button(tr("Close page tab")).clicked() {
-                        close = Some(id);
-                        ui.close();
-                    }
-                });
-                if self.page_tabs.len() > 1 && Some(id) == current && icons::button(ui, Icon::Close, tr("Close page tab")).clicked() {
-                    close = Some(id);
+            if icons::button(ui, Icon::Plus, tr("New schematic page")).clicked() {
+                self.add_page(PageKind::Schematic);
+            }
+            if self.current == crate::projects::MAIN {
+                let tip = tr("Freeze page: cross references and jumps from the navigators open their target in a second page");
+                if icons::toggle_button(ui, Icon::Pin, tip, frozen).clicked() {
+                    freeze = true;
                 }
             }
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if icons::button(ui, Icon::Plus, tr("New schematic page")).clicked() {
-                    self.add_page(PageKind::Schematic);
-                }
-                if self.current == crate::projects::MAIN {
-                    let tip = tr("Freeze page: cross references and jumps from the navigators open their target in a second page");
-                    if icons::toggle_button(ui, Icon::Pin, tip, frozen).clicked() {
-                        freeze = true;
-                    }
-                }
+            ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                egui::ScrollArea::horizontal()
+                    .id_salt(("page_tabs_bar", self.current))
+                    .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden)
+                    .show(ui, |ui| {
+                        ui.horizontal(|ui| {
+                            ui.spacing_mut().item_spacing.x = 2.0;
+                            for id in self.ordered_page_tabs() {
+                                let Some((i, pg)) = self.session.prj.pages.iter().enumerate().find(|(_, p)| p.id == id) else { continue };
+                                let name = structure::page_full_name(pg);
+                                let full = if pg.description.is_empty() { name } else { format!("{name}  {}", pg.description) };
+                                let label = dock::truncate_label(&full, 28);
+                                let mut r = ui.selectable_label(Some(id) == current, RichText::new(&label).small());
+                                if label != full {
+                                    r = r.on_hover_text(&full);
+                                }
+                                if r.clicked() {
+                                    goto = Some(i);
+                                }
+                                if r.middle_clicked() {
+                                    close = Some(id);
+                                }
+                                r.context_menu(|ui| {
+                                    if ui.button(tr("Page properties…")).clicked() {
+                                        self.page_props = Some(i);
+                                        ui.close();
+                                    }
+                                    ui.separator();
+                                    if icons::text_button(ui, Icon::SplitRight, tr("Second page on the right")).clicked() {
+                                        second = Some((Place::Right, id));
+                                        ui.close();
+                                    }
+                                    if icons::text_button(ui, Icon::SplitDown, tr("Second page below")).clicked() {
+                                        second = Some((Place::Below, id));
+                                        ui.close();
+                                    }
+                                    if own_windows && icons::text_button(ui, Icon::Float, tr("Open in new window")).on_hover_text(tr("Shows the page as a second page in a window of its own, to move to another monitor")).clicked() {
+                                        second = Some((Place::Window, id));
+                                        ui.close();
+                                    }
+                                    let mut on = frozen;
+                                    if ui.checkbox(&mut on, tr("Freeze page")).clicked() {
+                                        freeze = true;
+                                        ui.close();
+                                    }
+                                    ui.separator();
+                                    if self.page_tabs.len() > 1 && ui.button(tr("Close page tab")).clicked() {
+                                        close = Some(id);
+                                        ui.close();
+                                    }
+                                });
+                                if self.page_tabs.len() > 1 && Some(id) == current && icons::button(ui, Icon::Close, tr("Close page tab")).clicked() {
+                                    close = Some(id);
+                                }
+                            }
+                        });
+                    });
             });
         });
         if freeze {

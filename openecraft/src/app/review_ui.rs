@@ -88,30 +88,37 @@ impl App {
 
     /// The "Review" tab of the navigator.
     pub(super) fn review_tab(&mut self, ui: &mut egui::Ui) {
-        ui.horizontal_wrapped(|ui| {
-            ui.checkbox(&mut self.editor.review_layer, tr("Show on the pages"));
-            ui.checkbox(&mut self.review_ui.all_pages, tr("All pages"));
-            ui.checkbox(&mut self.review_ui.show_done, tr("Done ones too"));
-            if ui.button(tr("Import PDF comments…")).on_hover_text(tr("Comments a reviewer made in a PDF export of the project (Acrobat or another PDF viewer)")).clicked() {
-                self.io.open(ui.ctx(), crate::io::Purpose::PdfComments);
-            }
+        openecraft_panes::ui_kit::toolbar(ui, |ui| {
+            ui.horizontal_wrapped(|ui| {
+                ui.checkbox(&mut self.editor.review_layer, tr("Show on the pages"));
+                ui.checkbox(&mut self.review_ui.all_pages, tr("All pages"));
+                ui.checkbox(&mut self.review_ui.show_done, tr("Done ones too"));
+                if ui.button(tr("Import PDF comments…")).on_hover_text(tr("Comments a reviewer made in a PDF export of the project (Acrobat or another PDF viewer)")).clicked() {
+                    self.io.open(ui.ctx(), crate::io::Purpose::PdfComments);
+                }
+            });
         });
         if let Tool::Markup(MarkupKind::Text, _) = self.editor.tool {
-            ui.add(egui::TextEdit::multiline(&mut self.review_ui.markup_text).hint_text(tr("Markup text")).desired_rows(2));
+            openecraft_panes::ui_kit::card(ui, |ui| {
+                ui.add(egui::TextEdit::multiline(&mut self.review_ui.markup_text).hint_text(tr("Markup text")).desired_rows(2).desired_width(f32::INFINITY));
+            });
+            ui.add_space(6.0);
         }
         let page_id = self.session.prj.pages[self.session.page].id;
         let open = self.session.prj.review.live_comments().filter(|c| !c.status.is_done()).count();
-        ui.label(RichText::new(tr_fmt!("Comments ({} open)", open)).strong());
         let mut goto = None;
         let selected = self.review_ui.selected_comment(&self.session.prj.review);
-        egui::ScrollArea::vertical().id_salt("review_list").max_height(220.0).auto_shrink([false, true]).show(ui, |ui| {
+        openecraft_panes::ui_kit::card(ui, |ui| {
+            openecraft_panes::ui_kit::card_header(ui, &tr_fmt!("Comments ({} open)", open));
             let mut n = 0;
+            let mut shown = 0;
             for (row, c) in self.session.prj.review.comments.iter().enumerate().filter(|(_, c)| !c.deleted) {
                 n += 1;
                 let this = selected == Some(Target::Comment { id: c.id, row });
                 if !self.review_ui.all_pages && c.page != page_id || !self.review_ui.show_done && c.status.is_done() && !this {
                     continue;
                 }
+                shown += 1;
                 let page = self.session.prj.pages.iter().position(|p| p.id == c.page);
                 let page_name = page.map(|i| structure::page_full_name(&self.session.prj.pages[i])).unwrap_or_default();
                 let first = c.text.lines().next().unwrap_or("");
@@ -124,6 +131,9 @@ impl App {
                     goto = Some((page, c.id, row));
                 }
             }
+            if shown == 0 {
+                ui.weak(tr("(no entries)"));
+            }
         });
         if let Some((page, id, row)) = goto {
             if let Some(pi) = page {
@@ -135,7 +145,7 @@ impl App {
         }
         match self.review_ui.selected_comment(&self.session.prj.review) {
             Some(target) => {
-                ui.separator();
+                ui.add_space(6.0);
                 self.comment_details(ui, target);
             }
             // The comment is gone (deleted by another user of a shared project).
@@ -143,38 +153,40 @@ impl App {
             None => {}
         }
 
-        ui.separator();
-        ui.label(RichText::new(tr("Markup on this page")).strong());
+        ui.add_space(6.0);
         let ctx = ui.ctx().clone();
         let mut steps = Vec::new();
         let mut typed = None;
         let markups: Vec<(usize, review::Markup)> = self.session.prj.review.markups.iter().enumerate().filter(|(_, m)| !m.deleted && m.page == page_id).map(|(row, m)| (row, m.clone())).collect();
-        if markups.is_empty() {
-            ui.weak(tr("None – draw it with the redline / greenline tools of the toolbar."));
-        }
-        for (row, m) in markups {
-            let target = Target::Markup { id: m.id, row };
-            ui.horizontal(|ui| {
-                let label = RichText::new(format!("{} {}", m.pen.title(), m.kind.title())).color(pen_color(m.pen));
-                if ui.selectable_label(self.review_ui.selected == Some(Hit::Markup(m.id)), label).on_hover_text(format!("{} {}", m.author, m.date)).clicked() {
-                    self.review_ui.select(Some(Hit::Markup(m.id)));
-                }
-                let mut done = m.done;
-                if ui.checkbox(&mut done, tr("taken over")).on_hover_text(tr("Taken into the drawing: drawn faded")).changed() {
-                    steps.push(Step::MarkupDone(target, done));
-                }
-                if icons::button(ui, Icon::Delete, tr("Delete")).clicked() {
-                    steps.push(Step::DeleteMarkup(target));
-                }
-            });
-            if m.kind == MarkupKind::Text && self.review_ui.selected == Some(Hit::Markup(m.id)) {
-                let mut text = m.text.clone();
-                ui.add(egui::TextEdit::multiline(&mut text).desired_rows(2));
-                if text != m.text {
-                    typed = Some((target, text));
+        openecraft_panes::ui_kit::card(ui, |ui| {
+            openecraft_panes::ui_kit::card_header(ui, tr("Markup on this page"));
+            if markups.is_empty() {
+                ui.weak(tr("None – draw it with the redline / greenline tools of the toolbar."));
+            }
+            for (row, m) in markups {
+                let target = Target::Markup { id: m.id, row };
+                ui.horizontal_wrapped(|ui| {
+                    let label = RichText::new(format!("{} {}", m.pen.title(), m.kind.title())).color(pen_color(m.pen));
+                    if ui.selectable_label(self.review_ui.selected == Some(Hit::Markup(m.id)), label).on_hover_text(format!("{} {}", m.author, m.date)).clicked() {
+                        self.review_ui.select(Some(Hit::Markup(m.id)));
+                    }
+                    let mut done = m.done;
+                    if ui.checkbox(&mut done, tr("taken over")).on_hover_text(tr("Taken into the drawing: drawn faded")).changed() {
+                        steps.push(Step::MarkupDone(target, done));
+                    }
+                    if icons::button(ui, Icon::Delete, tr("Delete")).clicked() {
+                        steps.push(Step::DeleteMarkup(target));
+                    }
+                });
+                if m.kind == MarkupKind::Text && self.review_ui.selected == Some(Hit::Markup(m.id)) {
+                    let mut text = m.text.clone();
+                    ui.add(egui::TextEdit::multiline(&mut text).desired_rows(2).desired_width(f32::INFINITY));
+                    if text != m.text {
+                        typed = Some((target, text));
+                    }
                 }
             }
-        }
+        });
         self.review_typed(&ctx, typed);
         for step in steps {
             self.review_edit(&ctx, step);
@@ -202,39 +214,49 @@ impl App {
         let mut steps = Vec::new();
         let mut text = c.text.clone();
         let (mut status, mut request) = (c.status, c.request);
-        ui.label(RichText::new(tr_fmt!("Comment #{} – {} {}", self.session.prj.review.comments[..=row].iter().filter(|c| !c.deleted).count(), c.author, c.date)).strong());
-        ui.add(egui::TextEdit::multiline(&mut text).hint_text(tr("What should be checked or changed?")).desired_rows(3).desired_width(f32::INFINITY));
-        ui.horizontal(|ui| {
-            ui.label(tr("Status"));
-            egui::ComboBox::from_id_salt(("comment_status", id)).selected_text(RichText::new(status.title()).color(status_color(status))).show_ui(ui, |ui| {
-                for s in Status::ALL {
-                    ui.selectable_value(&mut status, s, RichText::new(s.title()).color(status_color(s)));
+        let comment_num = self.session.prj.review.comments[..=row].iter().filter(|c| !c.deleted).count();
+        let req_shown = self.session.prj.review.request(request).map(|r| format!("{} {}", r.number, r.title)).unwrap_or_else(|| tr("(none)").to_string());
+        let requests = review::sorted_requests(&self.session.prj);
+        let user_name = self.user_name();
+        let today = self.today();
+        openecraft_panes::ui_kit::card(ui, |ui| {
+            openecraft_panes::ui_kit::card_header(ui, &tr_fmt!("Comment #{} – {} {}", comment_num, c.author, c.date));
+            ui.add(egui::TextEdit::multiline(&mut text).hint_text(tr("What should be checked or changed?")).desired_rows(3).desired_width(f32::INFINITY));
+            egui::Grid::new(("comment_meta", id)).num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
+                ui.label(tr("Status"));
+                egui::ComboBox::from_id_salt(("comment_status", id)).selected_text(RichText::new(status.title()).color(status_color(status))).show_ui(ui, |ui| {
+                    for s in Status::ALL {
+                        ui.selectable_value(&mut status, s, RichText::new(s.title()).color(status_color(s)));
+                    }
+                });
+                ui.end_row();
+                ui.label(tr("Change request"));
+                egui::ComboBox::from_id_salt(("comment_request", id)).selected_text(req_shown).width(160.0).show_ui(ui, |ui| {
+                    ui.selectable_value(&mut request, 0, tr("(none)"));
+                    for r in &requests {
+                        ui.selectable_value(&mut request, r.id, format!("{} {}", r.number, r.title));
+                    }
+                });
+                ui.end_row();
+            });
+            if !c.replies.is_empty() {
+                openecraft_panes::ui_kit::hairline(ui);
+                for r in &c.replies {
+                    ui.label(RichText::new(format!("{} {}", r.author, r.date)).small().weak());
+                    ui.label(&r.text);
+                }
+            }
+            ui.horizontal(|ui| {
+                let w = (ui.available_width() - 72.0).max(100.0);
+                ui.add(egui::TextEdit::singleline(&mut self.review_ui.reply).hint_text(tr("Reply…")).desired_width(w));
+                if ui.add_enabled(!self.review_ui.reply.trim().is_empty(), egui::Button::new(tr("Reply"))).clicked() {
+                    steps.push(Step::Reply { target, user: user_name.clone(), date: today.clone(), text: self.review_ui.reply.clone() });
                 }
             });
-        });
-        ui.horizontal(|ui| {
-            ui.label(tr("Change request"));
-            let shown = self.session.prj.review.request(request).map(|r| format!("{} {}", r.number, r.title)).unwrap_or_else(|| tr("(none)").to_string());
-            egui::ComboBox::from_id_salt(("comment_request", id)).selected_text(shown).width(160.0).show_ui(ui, |ui| {
-                ui.selectable_value(&mut request, 0, tr("(none)"));
-                for r in review::sorted_requests(&self.session.prj) {
-                    ui.selectable_value(&mut request, r.id, format!("{} {}", r.number, r.title));
-                }
-            });
-        });
-        for r in &c.replies {
-            ui.label(RichText::new(format!("{} {}", r.author, r.date)).weak());
-            ui.label(&r.text);
-        }
-        ui.horizontal(|ui| {
-            ui.add(egui::TextEdit::singleline(&mut self.review_ui.reply).hint_text(tr("Reply…")).desired_width(150.0));
-            if ui.add_enabled(!self.review_ui.reply.trim().is_empty(), egui::Button::new(tr("Reply"))).clicked() {
-                steps.push(Step::Reply { target, user: self.user_name(), date: self.today(), text: self.review_ui.reply.clone() });
+            if icons::text_button(ui, Icon::Delete, tr("Delete comment")).clicked() {
+                steps.push(Step::DeleteComment(target));
             }
         });
-        if icons::text_button(ui, Icon::Delete, tr("Delete comment")).clicked() {
-            steps.push(Step::DeleteComment(target));
-        }
         if status != c.status {
             steps.push(Step::Status(target, status));
         }

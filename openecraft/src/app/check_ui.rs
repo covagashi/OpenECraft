@@ -22,55 +22,65 @@ impl App {
         let mut export = false;
         let mut settings = false;
         if self.session.issues_outdated() {
-            ui.horizontal_wrapped(|ui| {
-                ui.label(RichText::new(tr("Results of an earlier state: the project changed since it was last checked")).weak());
-                if ui.button(tr("Check again")).on_hover_text(tr("Check the project as it is now")).clicked() {
-                    self.session.plugins_changed();
-                }
+            openecraft_panes::ui_kit::card(ui, |ui| {
+                ui.horizontal_wrapped(|ui| {
+                    ui.label(RichText::new(tr("Results of an earlier state: the project changed since it was last checked")).weak());
+                    if ui.button(tr("Check again")).on_hover_text(tr("Check the project as it is now")).clicked() {
+                        self.session.plugins_changed();
+                    }
+                });
             });
-        }
-        {
-            let st = &mut self.check_ui;
-            ui.horizontal_wrapped(|ui| {
-                let (ne, nw, ni) = (open(Severity::Error), open(Severity::Warning), open(Severity::Info));
-                let e = RichText::new(super::counted(ne, tr("1 error"), tr_fmt!("{} errors", ne))).color(colors.error);
-                ui.toggle_value(&mut st.errors, e).on_hover_text(tr("Errors"));
-                let w = RichText::new(super::counted(nw, tr("1 warning"), tr_fmt!("{} warnings", nw))).color(colors.warning);
-                ui.toggle_value(&mut st.warnings, w).on_hover_text(tr("Warnings"));
-                ui.toggle_value(&mut st.notes, super::counted(ni, tr("1 note"), tr_fmt!("{} notes", ni))).on_hover_text(tr("Notes"));
-                ui.toggle_value(&mut st.accepted, tr_fmt!("Accepted ({})", accepted)).on_hover_text(tr("Show the messages accepted as checked"));
-                ui.toggle_value(&mut st.current_page, tr("This page")).on_hover_text(tr("Only messages of the current page"));
-                ui.add(egui::TextEdit::singleline(&mut st.filter).hint_text(tr("Filter")).desired_width(140.0));
-                settings = icons::button(ui, Icon::Settings, tr("Check settings: checks, message levels, accepted messages")).clicked();
-                export = ui.add_enabled_ui(!self.session.issues_outdated(), |ui| icons::button(ui, Icon::Download, tr("Export the messages as CSV"))).inner.on_disabled_hover_text(tr("The messages are those of an earlier state: check the project again before exporting them")).clicked();
-            });
+            ui.add_space(4.0);
         }
         // A run of a part of the project (roadmap F15.3): after the checks were cancelled or while they run, the
         // messages of the part are found in the project as it is now, the others stay as they were.
         let mut scoped = None;
-        {
-            let (page, selection) = (self.session.page, &self.editor.selection);
-            let can = self.session.can_check_scoped();
-            let why = tr("Only while the messages are of an earlier state and the project as it is now is analysed");
-            ui.menu_button(tr("Check part of the project"), |ui| {
-                let run = |scope| openecraft_api::CheckRun { scope, ..Default::default() };
-                if ui.add_enabled(can, egui::Button::new(tr("Check this page"))).on_disabled_hover_text(why).clicked() {
-                    scoped = Some(run(openecraft_api::RunScope::Pages(vec![page])));
+        let (ne, nw, ni) = (open(Severity::Error), open(Severity::Warning), open(Severity::Info));
+        let (page_idx, selection_ids) = (self.session.page, self.editor.selection.clone());
+        let can_scoped = self.session.can_check_scoped();
+        let outdated = self.session.issues_outdated();
+        openecraft_panes::ui_kit::toolbar(ui, |ui| {
+            let st = &mut self.check_ui;
+            ui.horizontal_wrapped(|ui| {
+                use openecraft_shell::style::Level as StyleLevel;
+                let e_text = super::counted(ne, tr("1 error"), tr_fmt!("{} errors", ne));
+                if openecraft_panes::ui_kit::severity_chip(ui, StyleLevel::Error, &e_text, st.errors).on_hover_text(tr("Errors")).clicked() {
+                    st.errors = !st.errors;
                 }
-                let picked = ui.add_enabled(can && !selection.is_empty(), egui::Button::new(tr("Check the selection")));
-                let picked = if can { picked.on_disabled_hover_text(tr("Select objects on the page first")) } else { picked.on_disabled_hover_text(why) };
-                if picked.clicked() {
-                    scoped = Some(run(openecraft_api::RunScope::Items(selection.iter().map(|id| (page, *id)).collect())));
+                let w_text = super::counted(nw, tr("1 warning"), tr_fmt!("{} warnings", nw));
+                if openecraft_panes::ui_kit::severity_chip(ui, StyleLevel::Warning, &w_text, st.warnings).on_hover_text(tr("Warnings")).clicked() {
+                    st.warnings = !st.warnings;
                 }
-                let accepted = ui.add_enabled(can, egui::Button::new(tr("Check only the accepted messages")));
-                if accepted.on_hover_text(tr("Accepted messages that are no longer found disappear; the other messages stay as they are")).on_disabled_hover_text(why).clicked() {
-                    scoped = Some(openecraft_api::CheckRun { completed_only: true, ..Default::default() });
+                let n_text = super::counted(ni, tr("1 note"), tr_fmt!("{} notes", ni));
+                if openecraft_panes::ui_kit::severity_chip(ui, StyleLevel::Info, &n_text, st.notes).on_hover_text(tr("Notes")).clicked() {
+                    st.notes = !st.notes;
                 }
-                if ui.button(tr("Check the entire project")).clicked() {
-                    scoped = Some(run(openecraft_api::RunScope::Project));
-                }
+                ui.toggle_value(&mut st.accepted, tr_fmt!("Accepted ({})", accepted)).on_hover_text(tr("Show the messages accepted as checked"));
+                ui.toggle_value(&mut st.current_page, tr("This page")).on_hover_text(tr("Only messages of the current page"));
+                ui.add(egui::TextEdit::singleline(&mut st.filter).hint_text(tr("Filter")).desired_width(140.0));
+                let why = tr("Only while the messages are of an earlier state and the project as it is now is analysed");
+                ui.menu_button(tr("Check part of the project"), |ui| {
+                    let run = |scope| openecraft_api::CheckRun { scope, ..Default::default() };
+                    if ui.add_enabled(can_scoped, egui::Button::new(tr("Check this page"))).on_disabled_hover_text(why).clicked() {
+                        scoped = Some(run(openecraft_api::RunScope::Pages(vec![page_idx])));
+                    }
+                    let picked = ui.add_enabled(can_scoped && !selection_ids.is_empty(), egui::Button::new(tr("Check the selection")));
+                    let picked = if can_scoped { picked.on_disabled_hover_text(tr("Select objects on the page first")) } else { picked.on_disabled_hover_text(why) };
+                    if picked.clicked() {
+                        scoped = Some(run(openecraft_api::RunScope::Items(selection_ids.iter().map(|id| (page_idx, *id)).collect())));
+                    }
+                    let accepted_btn = ui.add_enabled(can_scoped, egui::Button::new(tr("Check only the accepted messages")));
+                    if accepted_btn.on_hover_text(tr("Accepted messages that are no longer found disappear; the other messages stay as they are")).on_disabled_hover_text(why).clicked() {
+                        scoped = Some(openecraft_api::CheckRun { completed_only: true, ..Default::default() });
+                    }
+                    if ui.button(tr("Check the entire project")).clicked() {
+                        scoped = Some(run(openecraft_api::RunScope::Project));
+                    }
+                });
+                settings = icons::button(ui, Icon::Settings, tr("Check settings: checks, message levels, accepted messages")).clicked();
+                export = ui.add_enabled_ui(!outdated, |ui| icons::button(ui, Icon::Download, tr("Export the messages as CSV"))).inner.on_disabled_hover_text(tr("The messages are those of an earlier state: check the project again before exporting them")).clicked();
             });
-        }
+        });
         match scoped {
             // The whole project is checked beside the window, like "Check again".
             Some(run) if run.scope == openecraft_api::RunScope::Project && !run.completed_only => self.session.plugins_changed(),

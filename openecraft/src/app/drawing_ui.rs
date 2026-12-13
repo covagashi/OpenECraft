@@ -824,19 +824,21 @@ impl App {
 
     pub(super) fn layers_tab(&mut self, ui: &mut egui::Ui) {
         let mut clicks = Vec::new();
-        ui.horizontal(|ui| {
-            if icons::text_button(ui, Icon::Plus, tr("Layer")).clicked() {
-                clicks.push(Step::AddLayer);
-            }
-            if icons::text_button(ui, Icon::FolderOpen, tr("Import…")).on_hover_text(tr("Takes over the layers of a settings scheme, e.g. exported from another project")).clicked() {
-                self.io.open(ui.ctx(), crate::io::Purpose::SettingsScheme);
-            }
-            if ui.add_enabled_ui(!graphics::layer_rows(&self.session.prj).is_empty(), |ui| icons::text_button(ui, Icon::Save, tr("Export…"))).inner.on_hover_text(tr("Saves the layers with their settings as a settings scheme for other projects")).clicked() {
-                let mut shown = (*self.session.prj).clone();
-                shown.layers = graphics::layer_rows(&shown);
-                let json = openecraft_core::settings_scheme::export_layers(&shown);
-                self.export(&ui.ctx().clone(), "layers.json".into(), (tr("Settings scheme (JSON)"), "json"), json);
-            }
+        openecraft_panes::ui_kit::toolbar(ui, |ui| {
+            ui.horizontal_wrapped(|ui| {
+                if icons::text_button(ui, Icon::Plus, tr("Layer")).clicked() {
+                    clicks.push(Step::AddLayer);
+                }
+                if icons::text_button(ui, Icon::FolderOpen, tr("Import…")).on_hover_text(tr("Takes over the layers of a settings scheme, e.g. exported from another project")).clicked() {
+                    self.io.open(ui.ctx(), crate::io::Purpose::SettingsScheme);
+                }
+                if ui.add_enabled_ui(!graphics::layer_rows(&self.session.prj).is_empty(), |ui| icons::text_button(ui, Icon::Save, tr("Export…"))).inner.on_hover_text(tr("Saves the layers with their settings as a settings scheme for other projects")).clicked() {
+                    let mut shown = (*self.session.prj).clone();
+                    shown.layers = graphics::layer_rows(&shown);
+                    let json = openecraft_core::settings_scheme::export_layers(&shown);
+                    self.export(&ui.ctx().clone(), "layers.json".into(), (tr("Settings scheme (JSON)"), "json"), json);
+                }
+            });
         });
         ui.add(egui::Label::new(RichText::new(tr("Layers of graphics, texts, dimensions and images")).weak()).wrap());
         // Layers only used by items are shown with a definition so they can be switched; it is kept when one is edited.
@@ -850,23 +852,23 @@ impl App {
         let mut refused: Option<&'static str> = None;
         let mut remove: Option<String> = None;
         let mut moved: Option<(usize, bool)> = None;
-        egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
-            egui::Grid::new("layers").num_columns(6).striped(true).show(ui, |ui| {
-                ui.label("");
-                ui.label(RichText::new(tr("Name")).strong());
-                ui.label(RichText::new(tr("Visible")).strong());
-                ui.label(RichText::new(tr("Locked")).strong());
-                ui.label(RichText::new(tr("Print")).strong());
-                ui.label("");
-                ui.end_row();
-                ui.radio_value(&mut self.editor.active_layer, String::new(), "").on_hover_text(tr("New items go onto this layer"));
-                ui.label(tr("(default)"));
-                ui.weak(default_count.to_string());
-                ui.end_row();
-                for (i, l) in rows.iter_mut().enumerate() {
-                    // Hidden or locked layers cannot take new items.
-                    let usable = l.visible && !l.locked;
-                    ui.horizontal(|ui| {
+        let mut defaults = None;
+        egui::ScrollArea::vertical().id_salt("layers_list").auto_shrink([false, false]).show(ui, |ui| {
+            ui.spacing_mut().item_spacing.y = 6.0;
+            openecraft_panes::ui_kit::card(ui, |ui| {
+                ui.horizontal(|ui| {
+                    ui.radio_value(&mut self.editor.active_layer, String::new(), "").on_hover_text(tr("New items go onto this layer"));
+                    ui.label(RichText::new(tr("(default)")).strong());
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        ui.weak(default_count.to_string()).on_hover_text(tr("Items on the layer"));
+                    });
+                });
+            });
+            for (i, l) in rows.iter_mut().enumerate() {
+                // Hidden or locked layers cannot take new items.
+                let usable = l.visible && !l.locked;
+                openecraft_panes::ui_kit::card(ui, |ui| {
+                    ui.horizontal_wrapped(|ui| {
                         ui.add_enabled_ui(usable, |ui| ui.radio_value(&mut self.editor.active_layer, l.name.clone(), ""))
                             .inner
                             .on_hover_text(tr("New items go onto this layer"))
@@ -877,35 +879,33 @@ impl App {
                         if ui.add_enabled_ui(i + 1 < names.len(), |ui| icons::button(ui, Icon::ChevronDown, tr("Move down"))).inner.clicked() {
                             moved = Some((i, false));
                         }
-                    });
-                    // The name is edited in a scratch copy and renamed once on Enter or
-                    // when the field is left.
-                    let buffer = ui.make_persistent_id(("layer_name", &l.name));
-                    let mut name = ui.data(|d| d.get_temp::<String>(buffer)).unwrap_or_else(|| l.name.clone());
-                    let problem = graphics::layer_rename_problem(&names, &l.name, &name);
-                    let mut edit = egui::TextEdit::singleline(&mut name).desired_width(90.0);
-                    if problem.is_some() {
-                        edit = edit.text_color(error);
-                    }
-                    let r = ui.add(edit);
-                    let r = match problem {
-                        Some(p) => r.on_hover_text(tr(p)),
-                        None => r,
-                    };
-                    if r.lost_focus() {
-                        ui.data_mut(|d| d.remove::<String>(buffer));
-                        match problem {
-                            None if name != l.name => rename = Some((l.name.clone(), name)),
-                            None => {}
-                            Some(p) => refused = Some(p),
+                        // The name is edited in a scratch copy and renamed once on Enter or
+                        // when the field is left.
+                        let buffer = ui.make_persistent_id(("layer_name", &l.name));
+                        let mut name = ui.data(|d| d.get_temp::<String>(buffer)).unwrap_or_else(|| l.name.clone());
+                        let problem = graphics::layer_rename_problem(&names, &l.name, &name);
+                        let mut edit = egui::TextEdit::singleline(&mut name).desired_width(110.0);
+                        if problem.is_some() {
+                            edit = edit.text_color(error);
                         }
-                    } else if r.has_focus() {
-                        ui.data_mut(|d| d.insert_temp(buffer, name));
-                    }
-                    ui.checkbox(&mut l.visible, "");
-                    ui.checkbox(&mut l.locked, "");
-                    ui.checkbox(&mut l.print, "");
-                    ui.horizontal(|ui| {
+                        let r = ui.add(edit);
+                        let r = match problem {
+                            Some(p) => r.on_hover_text(tr(p)),
+                            None => r,
+                        };
+                        if r.lost_focus() {
+                            ui.data_mut(|d| d.remove::<String>(buffer));
+                            match problem {
+                                None if name != l.name => rename = Some((l.name.clone(), name)),
+                                None => {}
+                                Some(p) => refused = Some(p),
+                            }
+                        } else if r.has_focus() {
+                            ui.data_mut(|d| d.insert_temp(buffer, name));
+                        }
+                        ui.checkbox(&mut l.visible, tr("Visible"));
+                        ui.checkbox(&mut l.locked, tr("Locked"));
+                        ui.checkbox(&mut l.print, tr("Print"));
                         let mut c = l.color.is_some();
                         if ui.checkbox(&mut c, "").on_hover_text(tr("Colour of the items without their own")).changed() {
                             l.color = c.then_some([0, 120, 200]);
@@ -918,8 +918,7 @@ impl App {
                             remove = Some(l.name.clone());
                         }
                     });
-                    ui.end_row();
-                    ui.label("");
+                    openecraft_panes::ui_kit::hairline(ui);
                     ui.horizontal_wrapped(|ui| {
                         let type_name = |t: LineType| match t {
                             LineType::Solid => tr_const!("Solid"),
@@ -938,12 +937,12 @@ impl App {
                         ui.add(egui::DragValue::new(&mut l.transparency).range(0..=graphics::MAX_TRANSPARENCY).clamp_existing_to_range(false).suffix(" %")).on_hover_text(tr("Transparency: how much of the paper shows through"));
                         ui.add(egui::TextEdit::singleline(&mut l.plot_style).desired_width(70.0).hint_text(tr("Plot style"))).on_hover_text(tr("Name of the plot style of the layer"));
                     });
-                    ui.end_row();
-                }
+                });
+            }
+            openecraft_panes::ui_kit::card(ui, |ui| {
+                defaults = default_layers(ui, &self.session.prj.default_layers, &names);
             });
         });
-        ui.separator();
-        let defaults = default_layers(ui, &self.session.prj.default_layers, &names);
         let ctx = ui.ctx().clone();
         // The edits of the frame first, then the clicks.
         let mut steps = Vec::new();
@@ -974,7 +973,10 @@ impl App {
     }
 
     pub(super) fn connections_tab(&mut self, ui: &mut egui::Ui) {
-        ui.add(egui::TextEdit::singleline(&mut self.connection_filter).hint_text(tr("Filter connections…")));
+        openecraft_panes::ui_kit::toolbar(ui, |ui| {
+            let w = ui.available_width().max(80.0);
+            ui.add(egui::TextEdit::singleline(&mut self.connection_filter).hint_text(tr("Filter connections…")).desired_width(w));
+        });
         let f = self.connection_filter.to_lowercase();
         // Number, connected points, first wire and all wires (page, id).
         type Row = (String, String, (usize, u64), Vec<(usize, u64)>);
@@ -995,10 +997,11 @@ impl App {
         let mut jump = None;
         let mut select: Option<Vec<(usize, u64)>> = None;
         let mut define: Option<(usize, u64)> = None;
-        egui::ScrollArea::vertical().auto_shrink([false, false]).show_rows(ui, 18.0, rows.len(), |ui, range| {
+        let row_h = ui.spacing().interact_size.y.max(20.0);
+        egui::ScrollArea::vertical().auto_shrink([false, false]).show_rows(ui, row_h, rows.len(), |ui, range| {
             for (number, text, first, wires) in &rows[range] {
                 let title = if number.is_empty() { format!("–  {text}") } else { format!("{number}  {text}") };
-                let r = ui.add(egui::Label::new(RichText::new(title).monospace()).sense(egui::Sense::click()).truncate());
+                let r = ui.add(egui::Button::selectable(false, RichText::new(title).monospace()).truncate());
                 if r.clicked() {
                     jump = Some(*first);
                 }
@@ -1034,13 +1037,15 @@ impl App {
         let structure = structure::page_structure(&self.session.prj.pages[self.session.page]);
         let mut new_cable = false;
         let can_add = self.plugins.command("add_cable").is_some();
-        ui.horizontal_wrapped(|ui| {
-            if ui.add_enabled_ui(can_add, |ui| icons::text_button(ui, Icon::Plus, tr("New cable"))).inner.on_hover_text(tr("In the structure of the current page")).on_disabled_hover_text(tr("The plugin of this command is switched off")).clicked() {
-                new_cable = true;
-            }
-            if ui.button(tr("Cables…")).clicked() {
-                self.show_cables = true;
-            }
+        openecraft_panes::ui_kit::toolbar(ui, |ui| {
+            ui.horizontal_wrapped(|ui| {
+                if ui.add_enabled_ui(can_add, |ui| icons::text_button(ui, Icon::Plus, tr("New cable"))).inner.on_hover_text(tr("In the structure of the current page")).on_disabled_hover_text(tr("The plugin of this command is switched off")).clicked() {
+                    new_cable = true;
+                }
+                if ui.button(tr("Cables…")).clicked() {
+                    self.show_cables = true;
+                }
+            });
         });
         // Cores in use: cable -> (core, page, wire id)
         let mut cores: std::collections::HashMap<&str, Vec<(String, usize, u64)>> = Default::default();
