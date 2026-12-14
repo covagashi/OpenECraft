@@ -84,6 +84,30 @@ fn manual_numbers_are_kept_unless_overwritten() {
     assert!(points(&prj).is_empty(), "they go with their numbers");
 }
 
+/// Regression (plan 2.20 PR 4): a number set by hand that an older file kept on every wire of a
+/// connection is kept on one point after numbering; on a released page nothing changes.
+#[test]
+fn a_fixed_number_of_an_older_file_collapses_onto_one_point() {
+    let mut prj = demo_project();
+    let (open, bridged) = nets(&prj);
+    let net = units(&prj, &open).into_iter().find(|n| n.wires.len() > 1 && !n.pins.is_empty() && n.wires.iter().all(|w| w.0 == n.wires[0].0)).expect("a connection of several wires").into_owned();
+    let pi = net.wires[0].0;
+    // As an older file: no points of its own, a number on every wire.
+    prj.pages[pi].conn_defs.retain(|c| !net.wires.iter().any(|w| w.1 == c.line));
+    for &(_, line) in &net.wires {
+        let (id, w) = (prj.new_id(), prj.pages[pi].wires.iter().find(|w| w.id == line).unwrap().clone());
+        prj.pages[pi].conn_defs.push(ConnDef { id, pos: w.point_at(0.5), line, t: 0.5, hidden: true, fixed: true, number: "X9".into(), ..Default::default() });
+    }
+    let on_net = |prj: &Project| prj.pages[pi].conn_defs.iter().filter(|c| net.wires.iter().any(|w| w.1 == c.line)).map(|c| (c.number.clone(), c.fixed)).collect::<Vec<_>>();
+    prj.pages[pi].locked = true;
+    renumber(&mut prj, &open, &bridged, false);
+    assert_eq!(on_net(&prj).len(), net.wires.len(), "a released page keeps them");
+    prj.pages[pi].locked = false;
+    renumber(&mut prj, &open, &bridged, false);
+    assert_eq!(on_net(&prj), [("X9".to_string(), true)]);
+    assert_eq!(number_of(&prj, &net), "X9");
+}
+
 #[test]
 fn numbers_are_labelled_on_the_longest_wire() {
     let prj = demo_project();

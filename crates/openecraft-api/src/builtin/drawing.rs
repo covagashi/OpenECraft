@@ -1373,6 +1373,17 @@ fn connect(prj: &mut Project, a: &Args) -> Result<Value, String> {
     Ok(json!({ "ids": ids, "points": path.into_iter().map(xy).collect::<Vec<_>>() }))
 }
 
+/// The number of the connection of the wire `id` on the page `page`: that of the points on the
+/// wire itself, else of the connection (the netlist is built only then).
+fn wire_number(prj: &Project, page: usize, id: u64) -> String {
+    let own = conndef::values_of(&conndef::definition_points_of(&conndef::Index::new(prj, [page]), &[(page, id)])).number.text;
+    if !own.is_empty() || !prj.pages.iter().flat_map(|pg| &pg.conn_defs).any(|c| !c.number.is_empty()) {
+        return own;
+    }
+    let open = openecraft_core::netlist::Netlist::build(prj, false);
+    openecraft_core::wirenum::unit_of_wire(prj, &open, id).map(|unit| openecraft_core::wirenum::number_of(prj, &unit)).unwrap_or_default()
+}
+
 fn update_wire(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let i = editable(prj, a.req("page"))?;
     let policy=a.str("junction_policy").map(wire_policy).transpose()?;
@@ -1389,21 +1400,22 @@ fn update_wire(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let color = a.str("color").map(|v| wire_color(prj, v)).transpose()?;
     let cross = a.str("cross_section").map(cross_section).transpose()?;
     // The number of the connection is on its definition points (a point is placed for it
-    // where there is none); those on a released page stay as they are.
-    let numbered = prj.pages.iter().flat_map(|pg| &pg.conn_defs).any(|c| !c.number.is_empty());
-    let open = (numbered || a.str("number").is_some()).then(|| openecraft_core::netlist::Netlist::build(prj, false));
-    let unit = open.as_ref().and_then(|open| openecraft_core::wirenum::unit_of_wire(prj, open, id));
-    if let (Some(n), Some(unit)) = (a.str("number"), &unit) {
-        let locked: Vec<u64> = unit.wires.iter().map(|&(pi, line)| (&prj.pages[pi], line)).filter(|(pg, line)| pg.locked && pg.conn_defs.iter().any(|c| c.line == *line && !c.number.is_empty())).map(|(pg, _)| pg.id).collect();
-        if !locked.is_empty() {
-            return Err(openecraft_core::model::released::Refusal::of(prj, locked).refuse());
+    // where there is none); those on a released page stay as they are, and none is placed there.
+    let number = match a.str("number") {
+        Some(n) => {
+            let open = openecraft_core::netlist::Netlist::build(prj, false);
+            if let Some(unit) = openecraft_core::wirenum::unit_of_wire(prj, &open, id) {
+                let placed = conndef::placing_page(prj, &unit.wires, n).map(|pi| prj.pages[pi].id);
+                let mut locked: Vec<u64> = unit.wires.iter().map(|&(pi, line)| (&prj.pages[pi], line)).filter(|(pg, line)| pg.locked && pg.conn_defs.iter().any(|c| c.line == *line && !c.number.is_empty())).map(|(pg, _)| pg.id).collect();
+                locked.extend(placed.filter(|&pid| prj.pages.iter().any(|pg| pg.id == pid && pg.locked)));
+                if !locked.is_empty() {
+                    return Err(openecraft_core::model::released::Refusal::of(prj, locked).refuse());
+                }
+                conndef::set_number(prj, &unit.wires, n, !n.is_empty());
+            }
+            n.to_string()
         }
-        conndef::set_number(prj, &unit.wires, n, !n.is_empty());
-    }
-    let number = match (a.str("number"), &unit) {
-        (Some(n), _) => n.to_string(),
-        (None, Some(unit)) => openecraft_core::wirenum::number_of(prj, unit),
-        (None, None) => String::new(),
+        None => wire_number(prj, i, id),
     };
     let w = prj.pages[i].wires.iter_mut().find(|w| w.id == id).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No wire with id {}", id)))?;
     if let Some(bend) = bend { w.bend = bend; }

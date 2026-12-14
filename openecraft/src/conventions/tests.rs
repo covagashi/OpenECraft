@@ -86,18 +86,17 @@ const LEGACY_WIRE_NUMBER: &[&str] = &[
 
 #[test]
 fn wire_numbers_are_written_only_by_the_load_migration() {
-    let needle = format!("allow({})", "deprecated");
     let mut found = Vec::new();
     for file in all_rust_files().into_iter().filter(|f| !is_test_file(f)) {
         let name = display(&file);
         if LEGACY_WIRE_NUMBER.contains(&name.as_str()) {
             continue;
         }
-        if std::fs::read_to_string(&file).unwrap().contains(&needle) {
+        if allows_deprecated(&std::fs::read_to_string(&file).unwrap()) {
             found.push(name);
         }
     }
-    assert_pins_in_use(LEGACY_WIRE_NUMBER, |text| text.contains(&needle));
+    assert_pins_in_use(LEGACY_WIRE_NUMBER, allows_deprecated);
     let model = std::fs::read_to_string(root().join(LEGACY_WIRE_NUMBER[0])).unwrap().replace("\r\n", "\n");
     for field in ["pub number: String,", "pub number_fixed: bool,"] {
         let held = model.split("pub struct Wire {").nth(1).and_then(|w| w.split(field).next()).is_some_and(|before| before.trim_end().lines().last().is_some_and(|l| l.trim_start().starts_with("#[deprecated")));
@@ -216,6 +215,26 @@ fn the_file_call_guard_finds_std_and_path_calls() {
 }
 
 /// A pinned file that no longer uses the pinned API has to leave its list: the lists only shrink.
+/// Whether `text` allows or expects the lint `deprecated` (`allow(deprecated)`,
+/// `expect(unused, deprecated)`, …).
+fn allows_deprecated(text: &str) -> bool {
+    ["allow(", "expect("].iter().any(|open| {
+        text.match_indices(open).any(|(i, _)| {
+            let inner = &text[i + open.len()..];
+            inner[..inner.find(')').unwrap_or(inner.len())].split(',').any(|lint| lint.trim() == "deprecated")
+        })
+    })
+}
+
+#[test]
+fn every_way_to_allow_deprecated_is_found() {
+    let lint = "deprecated";
+    for text in [format!("#[allow({lint})]"), format!("#[expect({lint})]"), format!("#![allow({lint}, unused)]"), format!("#[allow(unused,\n {lint})]")] {
+        assert!(allows_deprecated(&text), "{text}");
+    }
+    assert!(!allows_deprecated(&format!("#[{lint}] #[allow(unused)] allow(not_{lint})")));
+}
+
 fn assert_pins_in_use(pins: &[&str], uses: impl Fn(&str) -> bool) {
     let stale: Vec<_> = pins.iter().filter(|name| !uses(&std::fs::read_to_string(root().join(name)).unwrap())).collect();
     assert!(stale.is_empty(), "remove from the pinned list, they no longer use the API: {stale:?}");

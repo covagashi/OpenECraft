@@ -109,7 +109,24 @@ fn the_number_of_a_point_beats_the_wires_and_follows_a_number_typed() {
     assert_eq!(prj.pages[0].conn_defs[1].number, "W9", "not on the connection");
     assert_eq!(crate::wirenum::clear(&mut prj, false), 0, "W8 is set by hand");
     crate::wirenum::clear(&mut prj, true);
-    assert_eq!(crate::wirenum::number_of(&prj, &net), "5", "the wire's own, of a project not normalized");
+    assert_eq!(crate::wirenum::number_of(&prj, &net), "", "the wire's own, of a project not normalized, went with W8");
+}
+
+/// Regression: clearing takes away a number a wire of a project not normalized carries.
+#[test]
+#[allow(deprecated)]
+fn clearing_takes_a_number_left_on_a_wire() {
+    let mut prj = project();
+    let open = Netlist::build(&prj, false);
+    let net = open.nets[open.wire_net[&10]].clone();
+    prj.pages[0].conn_defs.clear();
+    for w in &mut prj.pages[0].wires {
+        (w.number, w.number_fixed) = ("7".into(), true);
+    }
+    assert_eq!(crate::wirenum::clear(&mut prj, false), 0, "set by hand");
+    assert_eq!(crate::wirenum::number_of(&prj, &net), "7");
+    assert!(crate::wirenum::clear(&mut prj, true) > 0);
+    assert_eq!(crate::wirenum::number_of(&prj, &net), "");
 }
 
 /// Regression: a point placed for its colour does not fix the automatic number of its

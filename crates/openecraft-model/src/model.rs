@@ -2205,6 +2205,12 @@ impl Wire {
         match self.explicit_junctions {None=>"inherit",Some(true)=>"explicit",Some(false)=>"implicit"}
     }
 
+    /// Whether it carries a number of an older file or clip ([`Wire::clear_legacy_number`]).
+    #[allow(deprecated)]
+    pub fn has_legacy_number(&self) -> bool {
+        !self.number.is_empty() || self.number_fixed
+    }
+
     /// Forgets a number a wire of an older file or clip carries, read nowhere once its
     /// connection is numbered on definition points ([`Project::normalize`]).
     #[allow(deprecated)]
@@ -3728,18 +3734,45 @@ impl Project {
 
     /// Moves the numbers older files keep on their wires onto points placed for them
     /// ([`ConnDef::hidden`]), one in the middle of each numbered wire; the next
-    /// renumbering leaves one per connection (plan 2.20, PR 4).
-    #[allow(deprecated)]
+    /// renumbering leaves one per connection (plan 2.20, PR 4). The pages of revisions,
+    /// parked options and baselines too: the point of a wire has the same ID in all of
+    /// them, so that a revision still equals the pages it was made of.
     fn migrate_wire_numbers(&mut self) {
-        for pi in 0..self.pages.len() {
-            let numbered: Vec<usize> = (0..self.pages[pi].wires.len()).filter(|&i| !self.pages[pi].wires[i].number.is_empty()).collect();
-            for wi in numbered {
-                let id = self.new_id();
-                let w = &mut self.pages[pi].wires[wi];
-                let point = ConnDef { id, pos: w.point_at(0.5), line: w.id, t: 0.5, hidden: true, fixed: w.number_fixed, number: std::mem::take(&mut w.number), ..Default::default() };
-                self.pages[pi].conn_defs.push(point);
+        let mut ids = std::collections::HashMap::new();
+        let mut pages = std::mem::take(&mut self.pages);
+        let mut options = std::mem::take(&mut self.model_options);
+        let mut revisions = std::mem::take(&mut self.revisions);
+        let mut baselines = std::mem::take(&mut self.baselines);
+        let legacy = |pg: &Page| pg.wires.iter().any(Wire::has_legacy_number);
+        for pg in &mut pages {
+            self.migrate_page_numbers(pg, &mut ids);
+        }
+        for o in &mut options.options {
+            for p in &mut o.parked {
+                if let options::Item::Page(pg) = &mut p.item {
+                    self.migrate_page_numbers(pg, &mut ids);
+                }
             }
-            self.pages[pi].wires.iter_mut().for_each(|w| w.number_fixed = false);
+        }
+        for r in revisions.iter_mut().filter(|r| r.pages.0.iter().any(legacy)) {
+            std::sync::Arc::make_mut(&mut r.pages.0).iter_mut().for_each(|pg| self.migrate_page_numbers(pg, &mut ids));
+        }
+        for b in baselines.iter_mut().filter(|b| b.project.0.pages.iter().any(legacy)) {
+            std::sync::Arc::make_mut(&mut b.project.0).pages.iter_mut().for_each(|pg| self.migrate_page_numbers(pg, &mut ids));
+        }
+        (self.pages, self.model_options, self.revisions, self.baselines) = (pages, options, revisions, baselines);
+    }
+
+    /// [`Project::migrate_wire_numbers`] of one page; `ids` holds the ID of the point of
+    /// each wire (page ID, wire ID) placed before.
+    #[allow(deprecated)]
+    fn migrate_page_numbers(&mut self, pg: &mut Page, ids: &mut std::collections::HashMap<(u64, u64), u64>) {
+        for w in pg.wires.iter_mut().filter(|w| w.has_legacy_number()) {
+            if !w.number.is_empty() {
+                let id = *ids.entry((pg.id, w.id)).or_insert_with(|| self.new_id());
+                pg.conn_defs.push(ConnDef { id, pos: w.point_at(0.5), line: w.id, t: 0.5, hidden: true, fixed: w.number_fixed, number: std::mem::take(&mut w.number), ..Default::default() });
+            }
+            w.number_fixed = false;
         }
     }
 

@@ -127,6 +127,9 @@ fn hose_properties_change_the_wires_in_one_step() {
     assert!(wire(&session).iter().all(|w| w.color == "light blue"));
     assert_eq!(openecraft_core::wirenum::number_in(&session.prj, &points, &net), "H 9", "on a definition point");
     assert!(openecraft_core::wirenum::fixed_in(&session.prj, &points, &net));
+    // The point placed for the number came through the ops of a copy: a new ID is past it.
+    let highest = session.prj.pages.iter().flat_map(|pg| &pg.conn_defs).map(|c| c.id).max().unwrap();
+    assert!(openecraft_core::model::Project::clone(&session.prj).new_id() > highest);
     session.undo();
     assert_eq!(session.prj.pages, start.pages);
 }

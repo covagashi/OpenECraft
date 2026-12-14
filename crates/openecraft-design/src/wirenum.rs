@@ -253,11 +253,20 @@ pub fn renumber(prj: &mut Project, open: &Netlist, bridged: &Netlist, overwrite_
     let mut used: HashSet<String> = HashSet::new();
     let mut todo = Vec::new();
     let mut skipped = Vec::new();
+    let mut kept = Vec::new();
     for st in order {
         let net = &units[st.net];
         let kind = potential_of(prj, net, bridged).filter(|p| p.named).and_then(|p| def_of(&p.name)).map(|d| d.kind);
         if !overwrite_fixed && fixed_in(prj, &points, net) {
-            used.insert(number_in(prj, &points, net));
+            let number = number_in(prj, &points, net);
+            // A number set by hand on points placed for it, one on each wire of an older file,
+            // goes onto one of them, unless a page of the connection is released.
+            let on = crate::model::connection::definition_points_of(&points, &net.wires);
+            let unlocked = net.wires.iter().all(|w| !prj.pages[w.0].locked);
+            if unlocked && on.len() > 1 && on.iter().all(|c| c.hidden) && numbers_in(prj, &points, net).len() == 1 {
+                kept.push((st.net, number.clone()));
+            }
+            used.insert(number);
         } else if !net.fluid && kind.is_some_and(|k| settings.skip_kinds.contains(&k)) {
             skipped.push(st.net);
         } else {
@@ -338,6 +347,8 @@ pub fn renumber(prj: &mut Project, open: &Netlist, bridged: &Netlist, overwrite_
     let mut all: Vec<(&[(usize, u64)], &str)> = numbers.iter().map(|(ni, n)| (units[*ni].wires.as_slice(), n.as_str())).collect();
     all.extend(skipped.iter().map(|ni| (units[*ni].wires.as_slice(), "")));
     crate::model::connection::set_numbers(prj, &all, false);
+    let kept: Vec<(&[(usize, u64)], &str)> = kept.iter().map(|(ni, n)| (units[*ni].wires.as_slice(), n.as_str())).collect();
+    crate::model::connection::set_numbers(prj, &kept, true);
     count
 }
 
@@ -348,7 +359,9 @@ pub fn set(prj: &mut Project, net: &Net, number: &str, fixed: bool) {
 }
 
 /// Removes wire numbers (manually set ones, those of definition points placed by hand
-/// too, only with `include_fixed`). Returns the number of points changed.
+/// too, only with `include_fixed`), also those left on wires. Returns the number of points
+/// and wires changed.
+#[allow(deprecated)]
 pub fn clear(prj: &mut Project, include_fixed: bool) -> usize {
     let mut n = 0;
     for pg in &mut prj.pages {
@@ -357,6 +370,11 @@ pub fn clear(prj: &mut Project, include_fixed: bool) -> usize {
         n += before - pg.conn_defs.len();
         for c in pg.conn_defs.iter_mut().filter(|c| include_fixed && !c.number.is_empty()) {
             c.number.clear();
+            n += 1;
+        }
+        // A number an older clip or a project built in code left on a wire (see [`wire_number`]).
+        for w in pg.wires.iter_mut().filter(|w| !w.number.is_empty() && (include_fixed || !w.number_fixed)) {
+            w.clear_legacy_number();
             n += 1;
         }
     }

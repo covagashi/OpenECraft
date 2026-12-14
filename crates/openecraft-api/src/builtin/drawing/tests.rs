@@ -589,6 +589,38 @@ fn a_number_typed_is_refused_for_a_point_on_a_released_page() {
     run(&mut s, "update_wire", json!({ "page": "1", "id": wires[0], "color": "BU" })).unwrap();
 }
 
+/// Regression: a connection without a point gets one on its label wire; on a released page
+/// that wire refuses the number typed on another page.
+#[test]
+fn a_number_typed_is_refused_where_its_point_would_go_on_a_released_page() {
+    let mut prj = Project::new_default();
+    let mut second = prj.pages[0].clone();
+    (second.id, second.name) = (prj.new_id(), "2".into());
+    prj.pages.push(second);
+    let def = prj.symbol("intr").unwrap();
+    let pin = def.pin_world(0, p(100.0, 100.0), 0, false);
+    let mut wires = Vec::new();
+    for pi in 0..2 {
+        let (sid, wid) = (prj.new_id(), prj.new_id());
+        prj.pages[pi].symbols.push(SymbolInst { id: sid, sym: "intr".into(), label: "X1".into(), pos: p(100.0, 100.0), ..Default::default() });
+        prj.pages[pi].wires.push(Wire { id: wid, a: pin, b: p(pin.x, pin.y - 40.0), ..Default::default() });
+        wires.push(wid);
+    }
+    prj.pages[0].locked = true;
+    let name = prj.pages[0].name.clone();
+    let mut s = crate::builtin::testing::with_project(prj);
+    let err = run(&mut s, "update_wire", json!({ "page": "2", "id": wires[1], "number": "W8" })).unwrap_err();
+    assert!(err.contains(&format!("released pages {name}")), "{err}");
+    assert!(s.project().unwrap().pages.iter().all(|pg| pg.conn_defs.is_empty()), "no point placed");
+    // Unlocked, the point goes there.
+    s.project_mut().unwrap().pages[0].locked = false;
+    let done = run(&mut s, "update_wire", json!({ "page": "2", "id": wires[1], "number": "W8" })).unwrap();
+    assert_eq!(done["number"], "W8");
+    assert_eq!(s.project().unwrap().pages[0].conn_defs[0].number, "W8");
+    let colored = run(&mut s, "update_wire", json!({ "page": "2", "id": wires[1], "color": "BU" })).unwrap();
+    assert_eq!(colored["number"], "W8", "read from the connection, the point is on another page");
+}
+
 #[test]
 fn routing_autoconnect_and_definitions() {
     let mut s = new_session();

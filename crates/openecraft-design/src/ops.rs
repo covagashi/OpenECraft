@@ -8,7 +8,7 @@ use crate::model::structure::Aspect;
 use crate::sections;
 use crate::symlib::Symbols;
 use crate::symbols::{ContactKind, Func, PinKind, SymbolDef};
-use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 pub use crate::model::ops::Clip;
 
 /// Context remembered between placements (e.g. the coil contacts belong to).
@@ -366,7 +366,8 @@ pub fn all_ids(page: &Page) -> Vec<u64> {
         .chain(g.shapes().iter().map(|s| s.id))
         .chain(g.dimensions().iter().map(|s| s.id))
         .chain(g.images().iter().map(|s| s.id))
-        .chain(page.conn_defs.iter().map(|s| s.id))
+        // A point placed for a number is its wire's number, never an item of its own.
+        .chain(page.conn_defs.iter().filter(|s| !s.hidden).map(|s| s.id))
         .chain(page.cable_defs.iter().map(|s| s.id))
         .chain(page.junctions.iter().map(|s| s.id))
         .chain(page.structure_boxes.iter().map(|s| s.id))
@@ -702,6 +703,7 @@ pub fn mirror(symbols: &Symbols, page: &mut Page, sel: &BTreeSet<u64>) {
 pub fn delete(page: &mut Page, sel: &BTreeSet<u64>) {
     let drawn = selects_drawn(page, sel);
     page.symbols.retain(|s| !sel.contains(&s.id));
+    keep_fixed_numbers(page, sel);
     page.wires.retain(|w| !sel.contains(&w.id));
     page.texts.retain(|t| !sel.contains(&t.id));
     if drawn {
@@ -737,9 +739,27 @@ pub fn restack(page: &mut Page, sel: &BTreeSet<u64>, front: bool) -> usize {
     n
 }
 
+/// Moves the points that fix a number ([`ConnDef::fixes_number`]) placed for it on the wires
+/// `gone`, about to be removed, onto a wire that stays and touches an end of theirs and holds
+/// no such point yet: before numbers were kept on points, the other wires kept it.
+fn keep_fixed_numbers(page: &mut Page, gone: &BTreeSet<u64>) {
+    let ends: HashMap<u64, [P; 2]> = page.wires.iter().filter(|w| gone.contains(&w.id)).map(|w| (w.id, [w.a, w.b])).collect();
+    let mut held: HashSet<u64> = page.conn_defs.iter().filter(|c| c.hidden && !gone.contains(&c.line)).map(|c| c.line).collect();
+    for c in page.conn_defs.iter_mut().filter(|c| c.hidden && c.fixes_number()) {
+        let Some(ends) = ends.get(&c.line) else { continue };
+        let stays = |w: &&Wire| !gone.contains(&w.id) && !held.contains(&w.id) && !w.a.same(w.b) && ends.iter().any(|&e| w.distance_to(e) < crate::model::ON_WIRE);
+        if let Some(w) = page.wires.iter().find(stays) {
+            (c.line, c.t, c.pos) = (w.id, 0.5, w.point_at(0.5));
+            held.insert(w.id);
+        }
+    }
+}
+
 /// Removes zero length wires and merges exact duplicates; the definition points of a
 /// duplicate go to the wire kept.
 pub fn cleanup_wires(page: &mut Page) {
+    let empty: BTreeSet<u64> = page.wires.iter().filter(|w| w.a.same(w.b)).map(|w| w.id).collect();
+    keep_fixed_numbers(page, &empty);
     page.wires.retain(|w| !w.a.same(w.b));
     let mut seen:HashMap<_,Vec<usize>> = HashMap::new();
     let mut kept: Vec<Wire> = Vec::new();

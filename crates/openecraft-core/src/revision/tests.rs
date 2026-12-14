@@ -382,3 +382,42 @@ fn regions_added_moved_and_removed_are_listed_one_by_one() {
     assert!(changes.iter().any(|c| c.0 == 101 && c.1 == ChangeKind::Removed));
     assert!(changes.contains(&(102, ChangeKind::Added, "Yard".into())));
 }
+
+/// Regression (plan 2.20 PR 4): the wire numbers of an older file move onto points in the
+/// pages of its revisions and baselines too, with the same IDs: nothing shows as changed,
+/// and a revision in review still releases.
+#[test]
+fn wire_numbers_of_an_older_file_move_in_its_revisions_too() {
+    let mut prj = Project::default();
+    prj.pages[0].wires.push(Wire { id: 10, a: p(0.0, 0.0), b: p(40.0, 0.0), ..Default::default() });
+    prj.pages[0].wires.push(Wire { id: 11, a: p(40.0, 0.0), b: p(40.0, 20.0), ..Default::default() });
+    prj.fix_next_id();
+    create(&mut prj, "A", "", "", "", false);
+    prj.workflow = Workflow { approvers: vec!["anna".into()], required: 0 };
+    create(&mut prj, "B", "", "", "", false);
+    submit(&mut prj, 1).unwrap();
+    decide(&mut prj, 1, "anna", "", true, "").unwrap();
+    let mut old: serde_json::Value = serde_json::from_str(&prj.to_json()).unwrap();
+    let mut numbered = 0;
+    let mut number = |pgs: &mut serde_json::Value| {
+        let wires = pgs[0]["wires"].as_array_mut().unwrap();
+        wires[0]["number"] = "5".into();
+        (wires[1]["number"], wires[1]["number_fixed"]) = ("W7".into(), true.into());
+        numbered += 1;
+    };
+    number(&mut old["pages"]);
+    old["revisions"].as_array_mut().unwrap().iter_mut().for_each(|r| number(&mut r["pages"]));
+    old["baselines"].as_array_mut().unwrap().iter_mut().for_each(|b| number(&mut b["project"]["pages"]));
+    assert_eq!(numbered, 4);
+    let mut prj = Project::from_json(&old.to_string()).unwrap();
+    assert_eq!(prj.pages[0].conn_defs.len(), 2);
+    assert_eq!(prj.revisions[0].pages.0[0].conn_defs, prj.pages[0].conn_defs);
+    assert_eq!(prj.baselines[0].project.0.pages[0].conn_defs, prj.pages[0].conn_defs);
+    assert!(pending(&prj).is_empty(), "{:?}", pending(&prj));
+    release(&mut prj, 1, false).unwrap();
+    // A number changed since is a change of its wire, which is the jump target.
+    crate::conndef::set_number(&mut prj, &[(0, 10)], "6", true);
+    let rows: Vec<(String, Option<(usize, u64)>)> = overview(&prj).into_iter().map(|r| (r.3, r.4)).collect();
+    assert_eq!(rows.len(), 1, "{rows:?}");
+    assert_eq!(rows[0].1, Some((0, 10)));
+}

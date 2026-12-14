@@ -214,7 +214,25 @@ pub fn set_numbers(prj: &mut Project, numbers: &[(&[(usize, u64)], &str)], fixed
         prj.pages[pi].conn_defs.push(ConnDef { id, pos, line, t: 0.5, hidden: true, fixed, number: number.to_string(), ..Default::default() });
         n += 1;
     }
+    // A number an older clip or a project built in code left on a wire is read no more.
+    for &(pi, line) in numbers.iter().flat_map(|(wires, _)| wires.iter()) {
+        if let Some(w) = prj.pages[pi].wires.iter_mut().find(|w| w.id == line && w.has_legacy_number()) {
+            w.clear_legacy_number();
+        }
+    }
     n
+}
+
+/// The page [`set_number`] places a point on for the number `number` of the connection of
+/// the wires `wires`, when it places one: none of its points gives a number by hand or is
+/// placed for one.
+pub fn placing_page(prj: &Project, wires: &[(usize, u64)], number: &str) -> Option<usize> {
+    let points = definition_points_of(&Index::new(prj, wires.iter().map(|w| w.0)), wires);
+    if number.is_empty() || points.iter().any(|c| c.hidden || !c.number.is_empty()) {
+        return None;
+    }
+    let lines: HashMap<(usize, u64), &Wire> = wires.iter().filter_map(|&(pi, id)| prj.pages.get(pi)?.wires.iter().find(|w| w.id == id).map(|w| ((pi, id), w))).collect();
+    label_line(&lines, wires).map(|((pi, _), _)| pi)
 }
 
 /// The wire of `wires` a point placed for the number sits on: the longest one of the

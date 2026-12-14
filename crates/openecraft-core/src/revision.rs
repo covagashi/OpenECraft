@@ -246,10 +246,12 @@ pub fn compare(old: &[Page], new: &[Page]) -> Vec<PageChanges> {
                 let image = Kind { what: "Image", id: &|i: &ImageItem| i.id, describe: &|i: &ImageItem| (i.file.name.clone(), mid(i.a, i.b)), details: &no_details };
                 diff(og.images(), ng.images(), &image, &mut changes);
                 let conn = Kind { what: "Connection definition point", id: &|c: &ConnDef| c.id, describe: &|c: &ConnDef| (String::new(), c.pos), details: &no_details };
-                let (o_numbers, o_points): (Vec<ConnDef>, Vec<ConnDef>) = o.conn_defs.iter().cloned().partition(|c| c.hidden);
-                let (n_numbers, n_points): (Vec<ConnDef>, Vec<ConnDef>) = n.conn_defs.iter().cloned().partition(|c| c.hidden);
+                // A point placed for a number is the number of its wire: by the wire, whatever the
+                // ID of the point, and the wire is the jump target.
+                let by_wire = |c: &ConnDef| ConnDef { id: if c.hidden { c.line } else { c.id }, ..c.clone() };
+                let (o_numbers, o_points): (Vec<ConnDef>, Vec<ConnDef>) = o.conn_defs.iter().map(by_wire).partition(|c| c.hidden);
+                let (n_numbers, n_points): (Vec<ConnDef>, Vec<ConnDef>) = n.conn_defs.iter().map(by_wire).partition(|c| c.hidden);
                 diff(&o_points, &n_points, &conn, &mut changes);
-                // A point placed for a number is the number of its wire.
                 let number = Kind { what: "Wire number", id: &|c: &ConnDef| c.id, describe: &|c: &ConnDef| (c.number.clone(), c.pos), details: &number_details };
                 diff(&o_numbers, &n_numbers, &number, &mut changes);
                 let cable = Kind { what: "Cable definition", id: &|c: &CableDef| c.id, describe: &|c: &CableDef| (c.cable.clone(), mid(c.a, c.b)), details: &no_details };

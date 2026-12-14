@@ -9,7 +9,7 @@ use crate::geom::P;
 use crate::model::*;
 use crate::netlist::{Net, Netlist};
 use crate::issue::{Issue, Severity};
-pub use crate::model::connection::{definition_points_of, effective, set_number, set_numbers, values_of, Index, Source, Value, Values};
+pub use crate::model::connection::{definition_points_of, effective, placing_page, set_number, set_numbers, values_of, Index, Source, Value, Values};
 
 /// Wire of the page the point `q` lies on.
 pub fn wire_at(page: &Page, q: P) -> Option<&Wire> {
