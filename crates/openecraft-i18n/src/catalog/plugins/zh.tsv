@@ -573,7 +573,6 @@ Length of a shield pigtail in mm	屏蔽辫线的长度 (mm)
 Letter-code class (list_letter_codes), e.g. relay	字母代码类别（list_letter_codes），例如 relay
 Library id or customer rule set name to no longer verify against	不再据以验证的库 ID 或客户规则集名称
 Library id or customer rule set name to verify against	要据以验证的库 ID 或客户规则集名称
-Library items	库条目
 Light transmittance of the glass, above 0 up to 1	玻璃的透光率，大于 0 至 1
 Lighting of rooms: their use and the light it asks for, working plane and reflectances, the luminaires with their light distributions	房间照明：其用途及所要求的光线、工作面和反射率，灯具及其配光
 Lighting: rooms and luminaires	照明：房间和灯具
@@ -857,7 +856,6 @@ Only schematic, overview and graphics pages keep a grid size	只有原理图页�
 Only shows the package, no job is recorded	仅显示包，不记录作业
 Only shows what would change	仅显示将要更改的内容
 Only the area around the items, in the middle	仅显示对象周围的区域，居中
-Only the items of this kind, e.g. part, symbol or title_block	仅此类型的条目，例如 part、symbol 或 title_block
 Only the items whose number starts with these segments, e.g. 1.10	仅限编号以这些分段开头的条目，例如 1.10
 Only the pages of this structure node, e.g. =A1, +L1 or =A1+L1	仅此结构节点的页，例如 =A1、+L1 或 =A1+L1
 Only the pages of this work area (list_structure)	仅限此工作区的页 (list_structure)
