@@ -70,9 +70,9 @@ Deletes a part from the parts server	Odstraní artikl ze serveru artiklů
 Deletes a template of the user from the templates folder (a bundled one of the same name comes back)	Odstraní šablonu uživatele ze složky šablon (dodávaná šablona stejného názvu se vrátí)
 Deletes a user of the parts server (administrators only)	Odstraní uživatele serveru artiklů (pouze správci)
 Descending order	Sestupné pořadí
-Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dictionary.csv in the data folder)	Soubor slovníku místo souboru systémového slovníku (OPENECRAFT_DICTIONARY nebo dictionary.csv ve složce dat)
 Description (default: the one the workspace has)	Popis (výchozí: popis pracovního prostoru)
 Description of the copy (default: the one of the workspace)	Popis kopie (výchozí: popis pracovního prostoru)
+Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dictionary.csv in the data folder)	Soubor slovníku místo souboru systémového slovníku (OPENECRAFT_DICTIONARY nebo dictionary.csv ve složce dat)
 Discard unsaved changes of the open project	Zahodit neuložené změny otevřeného projektu
 Downloads a file of a part from the parts server	Stáhne soubor artiklu ze serveru artiklů
 Downloads a file version from the vault	Stáhne verzi souboru z trezoru
