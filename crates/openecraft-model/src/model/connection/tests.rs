@@ -115,6 +115,12 @@ fn a_pre_planned_point_names_its_ends_and_keeps_them_through_a_save() {
 fn the_check_of_contradicting_points_stays_switched_off_under_its_new_name() {
     let mut prj = Project::default();
     prj.check_settings.disabled = vec!["connection_definitions".into()];
+    prj.check_settings.levels.insert("connection_definitions.0a1b2c".into(), crate::model::checks::Level::Error);
+    prj.check_settings.levels.insert("orphan_definition_point.0a1b2c".into(), crate::model::checks::Level::Error);
+    prj.check_settings.accepted.push(crate::model::checks::Accepted { id: "connection_definitions.0a1b2c:00000001:7".into(), ..Default::default() });
     prj.normalize();
-    assert_eq!(prj.check_settings.disabled, ["conflicting_definition_points"]);
+    let cs = &prj.check_settings;
+    assert_eq!(cs.disabled, ["conflicting_definition_points"]);
+    assert_eq!(cs.levels.keys().map(String::as_str).collect::<Vec<_>>(), ["conflicting_definition_points.0a1b2c", "orphan_definition_point.0a1b2c"], "levels and accepted messages go with it");
+    assert_eq!(cs.accepted[0].id, "conflicting_definition_points.0a1b2c:00000001:7");
 }

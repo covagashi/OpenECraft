@@ -344,6 +344,7 @@ Connection symbols	Symboly spojení
 Connection type	Typ připojení
 Connection {}	Spojení {}
 Connection {} has contradicting connection definition points	Spojení {} má protichůdné body definice spojení
+Connection {} is drawn: its planned definition point on page {} is not read	Spojení {} je nakresleno: jeho plánovaný bod definice na stránce {} se nečte
 Connections of the conductors	Spoje vodičů
 Connector pin-outs and flat cables	Zapojení konektorů a ploché kabely
 Connector pin-outs: mating faces and pin tables (SVG)	Zapojení konektorů: čelní strany a tabulky pinů (SVG)

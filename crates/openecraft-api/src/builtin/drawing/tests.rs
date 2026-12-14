@@ -655,7 +655,7 @@ fn routing_autoconnect_and_definitions() {
     let c = prj.pages[0].conn_defs.iter().find(|c| Some(c.id) == placed["id"].as_u64()).unwrap();
     let w = prj.pages[0].wires.iter().find(|w| w.id == wire).unwrap();
     assert_eq!((c.line, c.t, c.pos), (wire, 0.5, w.a + (w.b - w.a) * 0.5));
-    assert_eq!(w.color, "RD");
+    assert_eq!(w.color, "BU", "the point placed there first wins: as near the source, lower ID");
     for t in [-0.1, 1.5] {
         assert!(run(&mut s, "place_definition_point", json!({ "page": "1", "line": wire, "t": t })).unwrap_err().contains("0 to 1"));
     }
@@ -670,6 +670,11 @@ fn routing_autoconnect_and_definitions() {
     let c = listed.as_array().unwrap().iter().find(|c| c["key"] == key.as_str()).unwrap();
     assert_eq!((c["number"].as_str(), c["wires"].as_array().map(Vec::len)), (Some("W42"), Some(0)));
     assert_eq!(c["from"]["symbol"], coil["id"]);
+    // Planned again, ends swapped: the same point takes the new number.
+    let again = run(&mut s, "place_definition_point", json!({ "page": "1", "line": 0, "from": to, "to": from, "number": "W43" })).unwrap();
+    assert_eq!(again["id"], planned["id"]);
+    let points: Vec<&ConnDef> = s.project().unwrap().pages.iter().flat_map(|pg| &pg.conn_defs).filter(|c| c.planned().is_some()).collect();
+    assert_eq!(points.iter().map(|c| c.number.as_str()).collect::<Vec<_>>(), ["W43"]);
     assert!(run(&mut s, "place_definition_point", json!({ "page": "1", "line": 0, "from": from, "to": from })).unwrap_err().contains("two different"));
     assert_eq!(run(&mut s, "place_definition_point", json!({ "page": "1", "line": 0, "from": from, "to": "999999:0" })).unwrap_err(), "No connection point 999999:0");
 

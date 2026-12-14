@@ -344,6 +344,7 @@ Connection symbols	Bağlantı sembolleri
 Connection type	Bağlantı tipi
 Connection {}	Bağlantı {}
 Connection {} has contradicting connection definition points	{} bağlantısında çelişen bağlantı tanım noktaları var
+Connection {} is drawn: its planned definition point on page {} is not read	{} bağlantısı çizildi: {} sayfasındaki planlanan tanım noktası okunmuyor
 Connections of the conductors	İletken bağlantıları
 Connector pin-outs and flat cables	Konnektör pin dizilimleri ve yassı kablolar
 Connector pin-outs: mating faces and pin tables (SVG)	Konnektör pin dizilimleri: eşleşme yüzleri ve pin tabloları (SVG)

@@ -135,6 +135,8 @@ fn point_number(prj: &Project, index: &crate::model::connection::Index, net: &Ne
 /// The definition points of a connection ([`crate::model::connection::definition_points_of`]):
 /// of those placed by hand, on a connection between two connection points the one nearer
 /// its source along the wires comes first, else the lowest ID (decision 7 of plan 2.20).
+/// Only the wires on the page of the source count: a point on another page comes after
+/// those on it, by ID.
 pub fn points_in<'a>(prj: &Project, index: &crate::model::connection::Index<'a>, net: &Net) -> Vec<&'a ConnDef> {
     let mut v = crate::model::connection::definition_points_of(index, &net.wires);
     if v.iter().filter(|c| !c.hidden).count() > 1 {
@@ -147,14 +149,14 @@ pub fn points_in<'a>(prj: &Project, index: &crate::model::connection::Index<'a>,
 }
 
 /// For a connection between two connection points: each wire of the page of its source
-/// ([`crate::netlist::ends::orient`]) by ID, with the length along the wires from the source to
-/// its ends `a` and `b` (infinite where not reached) and its own length.
+/// ([`crate::netlist::source_of`]) by ID, with the length along the wires from the source
+/// to its ends `a` and `b` (infinite where not reached) and its own length.
 fn source_distances(prj: &Project, net: &Net) -> Option<HashMap<u64, (f32, f32, f32)>> {
     let mut pins = net.pins.clone();
     pins.sort_by_key(|p| (p.page, p.sym, p.pin));
     pins.dedup();
     let [a, b] = pins[..] else { return None };
-    let [src, _] = crate::netlist::ends::orient(prj, [a, b], false);
+    let src = crate::netlist::source_of(prj, net, [a, b]);
     let s = &prj.pages[src.page].symbols[src.sym];
     let q = prj.symbol(&s.sym).filter(|d| src.pin < d.pins.len())?.pin_world(src.pin, s.pos, s.rot, s.mirror);
     let wires: Vec<&Wire> = net.wires.iter().filter(|w| w.0 == src.page).filter_map(|&(pi, id)| prj.pages[pi].wires.iter().find(|w| w.id == id)).collect();

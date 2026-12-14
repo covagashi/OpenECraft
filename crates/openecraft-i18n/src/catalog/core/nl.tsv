@@ -344,6 +344,7 @@ Connection symbols	Verbindingssymbolen
 Connection type	Aansluittype
 Connection {}	Verbinding {}
 Connection {} has contradicting connection definition points	Verbinding {} heeft tegenstrijdige verbindingsdefinitiepunten
+Connection {} is drawn: its planned definition point on page {} is not read	Verbinding {} is getekend: het geplande definitiepunt op pagina {} wordt niet gelezen
 Connections of the conductors	Verbindingen van de geleiders
 Connector pin-outs and flat cables	Pinbezettingen van connectoren en platte kabels
 Connector pin-outs: mating faces and pin tables (SVG)	Pinbezettingen: steekzijden en pintabellen (SVG)

@@ -330,6 +330,56 @@ fn two_points_on_a_joined_line_give_the_value_nearer_the_source_and_one_issue() 
     // The same values say nothing.
     prj.pages[0].conn_defs.iter_mut().for_each(|c| c.number = "W1".into());
     assert!(conndef::conflicts(&prj, &open).is_empty());
+
+    // The colour nearer the source goes onto the wire, applied in any order.
+    for (id, color) in [(far, "RD"), (near, "BU")] {
+        prj.pages[0].conn_defs.iter_mut().find(|c| c.id == id).unwrap().color = color.into();
+    }
+    conndef::apply_all(&mut prj);
+    assert_eq!(prj.pages[0].wires[0].color, "BU");
+    assert_eq!(connections(&prj, &nl, &open)[0].color, "BU");
+    assert_eq!(conndef::conflicts(&prj, &open).iter().map(|i| i.target).collect::<Vec<_>>(), [Some((0, far))]);
+}
+
+/// Numbered per wire, points on two wires of one connection still give it one colour.
+#[test]
+fn numbered_per_wire_the_colours_of_a_connection_still_conflict() {
+    let mut prj = Project::default();
+    prj.wire_numbering.per = NumberPer::Wire;
+    let top = sym(&mut prj, "no", p(40.0, 20.0));
+    let lamp = sym(&mut prj, "lamp", p(40.0, 100.0));
+    let other = sym(&mut prj, "lamp", p(100.0, 100.0));
+    let (a, b, c) = (pins(&prj, top)[1], pins(&prj, lamp)[0], pins(&prj, other)[0]);
+    wire(&mut prj, a, b);
+    wire(&mut prj, b, c);
+    let blue = point(&mut prj, p(a.x, (a.y + b.y) / 2.0), "");
+    let red = point(&mut prj, p((b.x + c.x) / 2.0, b.y + (c.y - b.y) / 2.0), "");
+    for (id, color) in [(blue, "BU"), (red, "RD")] {
+        prj.pages[0].conn_defs.iter_mut().find(|c| c.id == id).unwrap().color = color.into();
+    }
+    let open = Netlist::build(&prj, false);
+    assert_eq!(wirenum::units_of(&prj, &open.nets[open.wire_net[&the_point(&prj, blue).line]]).len(), 2, "a number per wire");
+    assert_eq!(conndef::conflicts(&prj, &open).iter().map(|i| i.target).collect::<Vec<_>>(), [Some((0, red))]);
+    // Their numbers may differ.
+    prj.pages[0].conn_defs.iter_mut().for_each(|c| (c.color, c.number) = (String::new(), c.id.to_string()));
+    assert!(conndef::conflicts(&prj, &open).is_empty());
+}
+
+/// A point planned for a connection that is drawn since is reported: it is not read.
+#[test]
+fn a_planned_point_of_a_drawn_connection_is_reported() {
+    let mut prj = Project::default();
+    let top = sym(&mut prj, "no", p(40.0, 20.0));
+    let lamp = sym(&mut prj, "lamp", p(40.0, 100.0));
+    let id = prj.new_id();
+    prj.pages[0].conn_defs.push(ConnDef { id, from: Some(conndef::PinKey(top, 1)), to: Some(conndef::PinKey(lamp, 0)), color: "VT".into(), ..Default::default() });
+    let open = Netlist::build(&prj, false);
+    assert!(conndef::conflicts(&prj, &open).is_empty(), "not drawn yet");
+    let (a, b) = (pins(&prj, top)[1], pins(&prj, lamp)[0]);
+    wire(&mut prj, a, b);
+    let (nl, open) = (Netlist::build(&prj, true), Netlist::build(&prj, false));
+    assert_eq!(connections(&prj, &nl, &open).len(), 1, "listed once, as drawn");
+    assert_eq!(conndef::conflicts(&prj, &open).iter().map(|i| i.target).collect::<Vec<_>>(), [Some((0, id))]);
 }
 
 /// F06.8: a point on no line names a connection not drawn yet by its two connection
@@ -360,9 +410,53 @@ fn an_unplaced_connection_is_listed_with_the_values_of_its_point() {
     for r in an.reports() {
         let _ = an.report(&prj, ReportId::new(&r.name));
     }
+    // The exports that write connections take one with no wires.
+    let plugins = openecraft_api::Plugins::new(Vec::<String>::new());
+    let none = serde_json::Map::new();
+    for e in plugins.exporters().filter(|e| e.name.starts_with("wire_") || e.name.starts_with("harness_") || ["kbl", "kbl_zip", "nailboard", "pinouts", "kicad_netlist", "marking"].contains(&e.name.as_str())) {
+        let _ = (e.run)(&prj, &an, &openecraft_core::params::Args(&none));
+    }
     // Its symbol deleted, the point names no connection and is reported.
     prj.pages.iter_mut().for_each(|pg| pg.symbols.retain(|s| s.id != s2));
     let (nl, open) = (Netlist::build(&prj, true), Netlist::build(&prj, false));
     assert!(!connections(&prj, &nl, &open).iter().any(|c| c.wires.is_empty()));
     assert_eq!(conndef::orphans(&prj).iter().map(|i| i.target).collect::<Vec<_>>(), [Some((0, id))]);
+}
+
+/// Decision 7 of plan 2.20: the point nearer the source the connection names wins, traced
+/// or not, whichever end was placed first and however the source is chosen.
+#[test]
+fn the_point_nearer_the_source_the_connection_names_wins() {
+    for case in 0..8 {
+        let (lamp_first, by_tag, traced) = (case & 1 != 0, case & 2 != 0, case & 4 != 0);
+        let mut prj = Project::default();
+        if by_tag {
+            prj.wire_settings.source_by = SourceBy::TagOrder;
+        }
+        let (top, lamp) = if lamp_first {
+            let lamp = sym(&mut prj, "lamp", p(40.0, 100.0));
+            (sym(&mut prj, "no", p(40.0, 20.0)), lamp)
+        } else {
+            let top = sym(&mut prj, "no", p(40.0, 20.0));
+            (top, sym(&mut prj, "lamp", p(40.0, 100.0)))
+        };
+        for (id, tag) in [(top, "-S2"), (lamp, "-S1")] {
+            prj.pages[0].symbols.iter_mut().find(|s| s.id == id).unwrap().tag = tag.into();
+        }
+        let (a, b) = (pins(&prj, top)[1], pins(&prj, lamp)[0]);
+        let line = wire(&mut prj, a, b);
+        if traced {
+            prj.pages[0].wires.iter_mut().for_each(|w| w.explicit_junctions = Some(true));
+        }
+        point(&mut prj, p(a.x, a.y + 5.0), "WA");
+        point(&mut prj, p(a.x, b.y - 5.0), "WB");
+        let (nl, open) = (Netlist::build(&prj, true), Netlist::build(&prj, false));
+        let conns = connections(&prj, &nl, &open);
+        assert_eq!((conns.len(), conns[0].route_traced), (1, traced));
+        let near_source = if prj.pages[0].symbols[conns[0].a.sym].id == top { "WA" } else { "WB" };
+        let case = format!("lamp first: {lamp_first}, by tag: {by_tag}, traced: {traced}");
+        assert_eq!(conns[0].number, near_source, "{case}");
+        let unit = &open.nets[open.wire_net[&line]];
+        assert_eq!(wirenum::number_of(&prj, unit), near_source, "the label agrees, {case}");
+    }
 }

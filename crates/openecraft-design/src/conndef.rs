@@ -9,6 +9,7 @@ use crate::geom::P;
 use crate::model::*;
 use crate::netlist::{Net, Netlist};
 use crate::issue::{Issue, Severity};
+use std::collections::HashMap;
 pub use crate::model::connection::{definition_points_of, effective, locate, placing_page, set_number, set_numbers, values_of, Index, PinKey, Source, Value, Values};
 
 /// Wire of the page the point `q` lies on.
@@ -43,28 +44,39 @@ pub fn adopt(prj: &Project, open: &Netlist, page: usize, pos: P) -> ConnDef {
 }
 
 /// Gives the connection under point `id` its values but the number, which is read from
-/// the point. Returns the number of wires changed.
+/// the point: those of the point nearer the source where several give one
+/// ([`crate::wirenum::points_in`]), the cable core of the first on the wire under it.
+/// A point placed for a number or pre-planned gives the wires nothing. Returns the number
+/// of wires changed.
 pub fn apply(prj: &mut Project, open: &Netlist, page: usize, id: u64) -> usize {
-    let Some(cd) = prj.pages[page].conn_defs.iter().find(|c| c.id == id).cloned() else { return 0 };
+    let Some(cd) = prj.pages[page].conn_defs.iter().find(|c| c.id == id && !c.hidden && c.planned().is_none()).cloned() else { return 0 };
     let Some(net) = net_of(&prj.pages[page], open, &cd).cloned() else { return 0 };
+    let at = wire_at(&prj.pages[page], cd.pos).map(|w| w.id);
+    let (win, own) = {
+        let index = Index::new(prj, net.wires.iter().map(|w| w.0));
+        let points: Vec<&ConnDef> = crate::wirenum::points_in(prj, &index, &net).into_iter().filter(|c| !c.hidden).collect();
+        // A point not bound to its line yet gives its own values.
+        let points = if points.iter().any(|c| c.id == cd.id) { points } else { vec![&cd] };
+        let own = points.iter().find(|c| Some(c.line) == at).map_or_else(|| cd.clone(), |c| (*c).clone());
+        (values_of(&points), own)
+    };
     let before = prj.clone();
     for (pi, wid) in &net.wires {
         if let Some(w) = prj.pages[*pi].wires.iter_mut().find(|w| w.id == *wid) {
-            if !cd.color.is_empty() {
-                w.color = cd.color.clone();
+            if !win.color.text.is_empty() {
+                w.color = win.color.text.clone();
             }
-            if !cd.cross_section.is_empty() {
-                w.cross_section = cd.cross_section.clone();
+            if !win.cross_section.text.is_empty() {
+                w.cross_section = win.cross_section.text.clone();
             }
-            if !cd.class.is_empty() {
-                w.class = cd.class.clone();
+            if !win.class.text.is_empty() {
+                w.class = win.class.text.clone();
             }
         }
     }
-    let at = wire_at(&prj.pages[page], cd.pos).map(|w| w.id);
     if let Some(w) = prj.pages[page].wires.iter_mut().find(|w| Some(w.id) == at) {
-        w.set_cable(cd.cable.clone());
-        w.core = if cd.cable.is_empty() { String::new() } else { cd.core.clone() };
+        w.set_cable(own.cable.clone());
+        w.core = if own.cable.is_empty() { String::new() } else { own.core.clone() };
     }
     count_changed(&before, prj)
 }
@@ -101,19 +113,60 @@ pub fn label(cd: &ConnDef) -> String {
 }
 
 /// Connections whose points placed by hand give different numbers, colours,
-/// cross-sections or connection classes (check `conflicting_definition_points`): the point
-/// nearer the source wins ([`crate::wirenum::points_in`]); one issue per connection, on the
-/// first point that loses.
+/// cross-sections, connection classes or, on one wire, cable cores (check
+/// `conflicting_definition_points`): the point nearer the source wins
+/// ([`crate::wirenum::points_in`]), the number per part that carries one
+/// ([`crate::wirenum::units_of`]); one issue per connection, on the first point that loses.
+/// A pre-planned point for a connection that is drawn is one too: the drawn connection
+/// does not read it.
 pub fn conflicts(prj: &Project, open: &Netlist) -> Vec<Issue> {
     let index = Index::all(prj);
+    let visible = |net: &Net| -> Vec<&ConnDef> { crate::wirenum::points_in(prj, &index, net).into_iter().filter(|c| !c.hidden).collect() };
     let mut v = Vec::new();
-    for unit in crate::wirenum::units(prj, open) {
-        let points: Vec<&ConnDef> = crate::wirenum::points_in(prj, &index, &unit).into_iter().filter(|c| !c.hidden).collect();
-        let Some((first, rest)) = points.split_first() else { continue };
-        let fields: [fn(&ConnDef) -> &String; 4] = [|c| &c.number, |c| &c.color, |c| &c.cross_section, |c| &c.class];
-        let Some(loser) = rest.iter().find(|c| fields.iter().any(|f| !f(c).is_empty() && !f(first).is_empty() && f(c) != f(first))) else { continue };
-        let page = unit.wires.iter().map(|w| w.0).find(|&pi| prj.pages[pi].conn_defs.iter().any(|c| c.id == loser.id));
-        v.push(crate::issue!(Severity::Warning, page.map(|pi| (pi, loser.id)), "Connection {} has contradicting connection definition points", crate::wirenum::number_in(prj, &index, &unit)));
+    for net in &open.nets {
+        let points = visible(net);
+        if points.len() < 2 {
+            continue;
+        }
+        let win = values_of(&points);
+        // The number that wins on each line, and the part that carries it.
+        let units = crate::wirenum::units_of(prj, net);
+        let mut number: HashMap<u64, (String, usize)> = HashMap::new();
+        for (u, unit) in units.iter().enumerate() {
+            let won = values_of(&visible(unit)).number.text;
+            number.extend(unit.wires.iter().map(|w| (w.1, (won.clone(), u))));
+        }
+        let differs = |mine: &String, won: &str| !mine.is_empty() && mine != won;
+        let loses = |c: &ConnDef| {
+            let line = values_of(&points.iter().copied().filter(|o| o.line == c.line).collect::<Vec<_>>());
+            number.get(&c.line).is_some_and(|(won, _)| differs(&c.number, won))
+                || differs(&c.color, &win.color.text)
+                || differs(&c.cross_section, &win.cross_section.text)
+                || differs(&c.class, &win.class.text)
+                || differs(&c.cable, &line.cable.text)
+                || differs(&c.core, &line.core.text)
+        };
+        let Some(loser) = points.iter().find(|c| loses(c)) else { continue };
+        let unit = number.get(&loser.line).map_or(net, |&(_, u)| &*units[u]);
+        let page = net.wires.iter().map(|w| w.0).find(|&pi| prj.pages[pi].conn_defs.iter().any(|c| c.id == loser.id));
+        v.push(crate::issue!(Severity::Warning, page.map(|pi| (pi, loser.id)), "Connection {} has contradicting connection definition points", crate::wirenum::number_in(prj, &index, unit)));
+    }
+    v.extend(planned_but_drawn(prj, open));
+    v
+}
+
+/// Pre-planned points whose connection is drawn: its two ends on one connection of `open`.
+// shortcut: on a connection of three or more connection points the two ends may not be joined by a wire of their own; compare with `netlist::connections` if that reports too much.
+fn planned_but_drawn(prj: &Project, open: &Netlist) -> Vec<Issue> {
+    let mut v = Vec::new();
+    for (pi, pg) in prj.pages.iter().enumerate() {
+        for cd in pg.conn_defs.iter().filter(|c| !c.hidden) {
+            let Some((from, to)) = cd.planned() else { continue };
+            let net = |e: PinKey| open.connection_point_net.get(&(e.0, e.1));
+            if net(from).is_some_and(|n| Some(n) == net(to)) {
+                v.push(crate::issue!(Severity::Warning, Some((pi, cd.id)), "Connection {} is drawn: its planned definition point on page {} is not read", crate::model::connection::ConnectionKey::new(from.into(), to.into()), pg.name));
+            }
+        }
     }
     v
 }

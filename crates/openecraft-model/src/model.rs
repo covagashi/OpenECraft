@@ -3703,8 +3703,16 @@ impl Project {
         self.fix_next_id();
         self.migrate_wire_numbers();
         // The check `connection_definitions` became `conflicting_definition_points` (plan 2.20, PR 5).
-        for name in self.check_settings.disabled.iter_mut().filter(|n| *n == "connection_definitions") {
+        let cs = &mut self.check_settings;
+        for name in cs.disabled.iter_mut().filter(|n| *n == "connection_definitions") {
             *name = "conflicting_definition_points".into();
+        }
+        let renamed = |code: &str| code.strip_prefix("connection_definitions.").map(|rest| format!("conflicting_definition_points.{rest}"));
+        cs.levels = std::mem::take(&mut cs.levels).into_iter().map(|(code, level)| (renamed(&code).unwrap_or(code), level)).collect();
+        for a in &mut cs.accepted {
+            if let Some(id) = renamed(&a.id) {
+                a.id = id;
+            }
         }
         if self.clients.get(0).is_none() {
             self.clients.add(crate::objectid::Client { number: 0, name: "local".into(), computer: String::new() });

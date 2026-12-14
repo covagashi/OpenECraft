@@ -536,7 +536,9 @@ it places a point on no line that pre-plans the connection between `from` and `t
 connection points written `<symbol id>:<pin>` (refused for an unknown one or the same one
 twice): `list_connections` lists that connection with the values of the point and no
 `wires` while no drawn connection has its key, and a point whose connection point is gone
-is reported by `orphan_definition_point`.
+is reported by `orphan_definition_point`. Planning the same connection again
+changes its point; a planned point whose connection is drawn is reported by
+`conflicting_definition_points`.
 The number of a connection is on its definition points (placed points first: on a
 connection between two connection points the one nearer its source along the wires, else
 the lowest ID), never on its wires; the check `conflicting_definition_points` reports a

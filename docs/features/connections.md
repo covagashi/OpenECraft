@@ -149,9 +149,11 @@ the wire numbers of an older project move onto such points when it is opened. Wh
 points of one connection give different values, as after joining two wires, the point
 nearer the source of the connection counts; the check *Definition points that contradict
 each other* (`conflicting_definition_points`) reports the connection once. The wire
-properties show where the number comes from. A point placed on no line by the command
+properties show where the number and the values of
+the points come from. A point placed on no line by the command
 `place_definition_point` plans a connection between two connection points before it is
-drawn; the command `list_connections` lists it with the values of the point. The check reports
+drawn; the command `list_connections` lists it with the values of the point. Once the connection is drawn, the check reports
+the planned point, which it no longer reads. The check reports
 lines of unknown cables; the check *Definition points on no line*
 (`orphan_definition_point`) reports points beside wires.
 

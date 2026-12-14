@@ -347,6 +347,7 @@ Connection symbols	Symbole połączeń
 Connection type	Rodzaj przyłącza
 Connection {}	Połączenie {}
 Connection {} has contradicting connection definition points	Połączenie {} ma sprzeczne punkty definicji połączenia
+Connection {} is drawn: its planned definition point on page {} is not read	Połączenie {} jest narysowane: jego planowany punkt definicji na stronie {} nie jest odczytywany
 Connections of the conductors	Połączenia przewodów
 Connector pin-outs and flat cables	Rozkłady pinów złączy i kable płaskie
 Connector pin-outs: mating faces and pin tables (SVG)	Rozkłady pinów złączy: strony styku i tabele pinów (SVG)

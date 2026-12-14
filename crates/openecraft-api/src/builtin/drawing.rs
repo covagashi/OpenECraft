@@ -2032,7 +2032,8 @@ fn place_definition_point(prj: &mut Project, a: &Args) -> Result<Value, String> 
 }
 
 /// A point on no line for the connection from `from` to `to` (pre-planned, F06.8): it
-/// gives that connection its values, drawn or not.
+/// gives that connection its values while it is not drawn. A connection planned already
+/// keeps its point, which takes the values given.
 fn plan_connection(prj: &mut Project, i: usize, a: &Args) -> Result<Value, String> {
     let end = |name: &str| -> Result<conndef::PinKey, String> {
         let text = a.str(name).unwrap_or_default();
@@ -2046,8 +2047,26 @@ fn plan_connection(prj: &mut Project, i: usize, a: &Args) -> Result<Value, Strin
     a.str("cross_section").map(cross_section).transpose()?;
     let class = class_arg(prj, a)?.unwrap_or_default();
     let text = |name: &str| a.str(name).unwrap_or_default().to_string();
-    let id = prj.new_id();
     let fixed = a.str("number").is_some_and(|n| !n.is_empty());
+    let key = connection::ConnectionKey::new(from.into(), to.into());
+    let same = |c: &ConnDef| c.planned().is_some_and(|(f, t)| connection::ConnectionKey::new(f.into(), t.into()) == key);
+    if let Some(pi) = prj.pages.iter().position(|pg| pg.conn_defs.iter().any(same)) {
+        editable(prj, &prj.pages[pi].name.clone())?;
+        let cd = prj.pages[pi].conn_defs.iter_mut().find(|c| same(c)).expect("found above");
+        for (name, field) in [("number", &mut cd.number), ("color", &mut cd.color), ("cross_section", &mut cd.cross_section)] {
+            if a.str(name).is_some() {
+                *field = text(name);
+            }
+        }
+        if a.str("number").is_some() {
+            cd.fixed = fixed;
+        }
+        if a.str("class").is_some() {
+            cd.class = class;
+        }
+        return Ok(json!({ "id": cd.id, "wires_changed": 0 }));
+    }
+    let id = prj.new_id();
     prj.pages[i].conn_defs.push(ConnDef { id, from: Some(from), to: Some(to), fixed, number: text("number"), color: text("color"), cross_section: text("cross_section"), class, ..Default::default() });
     Ok(json!({ "id": id, "wires_changed": 0 }))
 }

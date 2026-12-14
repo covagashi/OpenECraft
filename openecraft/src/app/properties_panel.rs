@@ -296,6 +296,7 @@ impl App {
             let number_now = numbered.as_ref().map(|n| wirenum::number_of(&self.session.prj, n)).unwrap_or_default();
             let manual = numbered.as_ref().is_some_and(|n| wirenum::fixed_in(&self.session.prj, &openecraft_core::conndef::Index::new(&self.session.prj, n.wires.iter().map(|w| w.0)), n));
             let number_from = numbered.as_ref().and_then(|n| number_source(&self.session.prj, n));
+            let given = open_net.as_ref().map(|n| point_values(&self.session.prj, n, id)).unwrap_or_default();
             let mut number = number_now.clone();
             let here = Dt::of_page(&self.session.prj.pages[pi]);
             let cables: Vec<(String, Vec<String>)> = self.session.prj.cables.iter().map(|c| (c.tag.clone(), c.core_list())).collect();
@@ -386,6 +387,13 @@ impl App {
                 ui.text_edit_singleline(&mut w.wire_type);
                 ui.end_row();
                 potentials_ui::class_field(ui, &mut w.class, &self.session.prj.connection_classes);
+                for (name, value) in [(openecraft_i18n::tr_const!("Colour"), &given.color), (openecraft_i18n::tr_const!("Cross-section"), &given.cross_section), (openecraft_i18n::tr_const!("Connection class"), &given.class), (openecraft_i18n::tr_const!("Cable"), &given.cable), (openecraft_i18n::tr_const!("Core"), &given.core)] {
+                    if let Some(from) = open_net.as_ref().and_then(|n| point_source(&self.session.prj, n, value.source)) {
+                        ui.label(tr(name));
+                        ui.weak(from);
+                        ui.end_row();
+                    }
+                }
                 ui.label(tr("From"));
                 ui.label(format!("{:.0} / {:.0}", w.a.x, w.a.y));
                 ui.end_row();
@@ -1065,18 +1073,34 @@ impl App {
     }
 }
 
-/// The open edits for what the user did in a property grid.
 /// Where the number of the connection `unit` comes from, when not from the points placed
 /// for it: a definition point placed by hand (with its page) or a wire of an older file.
 fn number_source(prj: &Project, unit: &openecraft_core::netlist::Net) -> Option<String> {
     let index = openecraft_core::conndef::Index::new(prj, unit.wires.iter().map(|w| w.0));
     match wirenum::number_value_in(prj, &index, unit).source {
-        openecraft_core::conndef::Source::Point(id) => unit.wires.iter().map(|w| &prj.pages[w.0]).find(|pg| pg.conn_defs.iter().any(|c| c.id == id && !c.hidden)).map(|pg| tr_fmt!("from the definition point on page {}", pg.name)),
         openecraft_core::conndef::Source::Wire => Some(tr("from the wire").to_string()),
-        openecraft_core::conndef::Source::None => None,
+        source => point_source(prj, unit, source),
     }
 }
 
+/// The values the definition points placed by hand give the connection `net`: the one
+/// nearer the source where several give one; the cable and core of those on the wire `id`.
+fn point_values(prj: &Project, net: &openecraft_core::netlist::Net, id: u64) -> openecraft_core::conndef::Values {
+    let index = openecraft_core::conndef::Index::new(prj, net.wires.iter().map(|w| w.0));
+    let points: Vec<&ConnDef> = wirenum::points_in(prj, &index, net).into_iter().filter(|c| !c.hidden).collect();
+    let on_wire: Vec<&ConnDef> = points.iter().copied().filter(|c| c.line == id).collect();
+    let wire = openecraft_core::conndef::values_of(&on_wire);
+    openecraft_core::conndef::Values { cable: wire.cable, core: wire.core, ..openecraft_core::conndef::values_of(&points) }
+}
+
+/// "from the definition point on page …" for a value of the connection `net` given by a
+/// point placed by hand.
+fn point_source(prj: &Project, net: &openecraft_core::netlist::Net, source: openecraft_core::conndef::Source) -> Option<String> {
+    let openecraft_core::conndef::Source::Point(id) = source else { return None };
+    net.wires.iter().map(|w| &prj.pages[w.0]).find(|pg| pg.conn_defs.iter().any(|c| c.id == id && !c.hidden)).map(|pg| tr_fmt!("from the definition point on page {}", pg.name))
+}
+
+/// The open edits for what the user did in a property grid.
 fn grid_edits(object: &properties::Object, edits: Vec<properties_ui::GridEdit>) -> Vec<Open> {
     edits
         .into_iter()

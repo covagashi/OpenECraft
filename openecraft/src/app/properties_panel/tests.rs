@@ -178,3 +178,22 @@ fn the_number_says_where_it_comes_from() {
     prj.pages[0].conn_defs[0].hidden = true;
     assert_eq!(number_source(&prj, &unit), None);
 }
+
+#[test]
+fn the_values_of_points_placed_by_hand_say_where_they_come_from() {
+    use openecraft_core::geom::p;
+    let mut prj = Project::default();
+    prj.pages[0].wires.push(Wire { id: 5, a: p(40.0, 60.0), b: p(200.0, 60.0), ..Default::default() });
+    prj.pages[0].wires.push(Wire { id: 6, a: p(200.0, 60.0), b: p(200.0, 120.0), ..Default::default() });
+    let net = openecraft_core::netlist::Net { wires: vec![(0, 5), (0, 6)], ..Default::default() };
+    for (id, pos, color, cable) in [(8, p(100.0, 60.0), "BU", "-W1"), (9, p(200.0, 100.0), "", "-W2")] {
+        let mut cd = ConnDef { id, pos, color: color.into(), cable: cable.into(), ..Default::default() };
+        cd.bind(&prj.pages[0].wires);
+        prj.pages[0].conn_defs.push(cd);
+    }
+    let on_6 = point_values(&prj, &net, 6);
+    assert_eq!((on_6.color.text.as_str(), on_6.cable.text.as_str()), ("BU", "-W2"), "the colour of the connection, the cable of the wire");
+    let page = prj.pages[0].name.clone();
+    assert_eq!(point_source(&prj, &net, on_6.color.source), Some(tr_fmt!("from the definition point on page {}", page)));
+    assert_eq!(point_source(&prj, &net, on_6.cross_section.source), None);
+}

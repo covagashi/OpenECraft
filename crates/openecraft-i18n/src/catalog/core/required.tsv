@@ -446,6 +446,7 @@ Connection symbols	Verbindungssymbole	Symboles de liaison	Símbolos de conexión
 Connection type	Anschlussart	Type de raccordement	Tipo de conexión
 Connection {}	Verbindung {}	Liaison {}	Conexión {}
 Connection {} has contradicting connection definition points	Verbindung {} hat widersprüchliche Verbindungsdefinitionspunkte	La liaison {} a des points de définition contradictoires	La conexión {} tiene puntos de definición contradictorios
+Connection {} is drawn: its planned definition point on page {} is not read	Verbindung {} ist gezeichnet: ihr geplanter Definitionspunkt auf Seite {} wird nicht gelesen	La liaison {} est dessinée : son point de définition planifié sur la page {} n'est pas lu	La conexión {} está dibujada: su punto de definición planificado en la página {} no se lee
 Connections of the conductors	Verbindungen der Leiter	Connexions des conducteurs	Conexiones de los conductores
 Connector pin-outs and flat cables	Steckerbelegungen und Flachbandkabel	Brochages des connecteurs et câbles plats	Asignación de pines de conectores y cables planos
 Connector pin-outs: mating faces and pin tables (SVG)	Steckerbelegungen: Steckseiten und Pintabellen (SVG)	Brochages des connecteurs : faces d'accouplement et tableaux des broches (SVG)	Asignación de pines: caras de acoplamiento y tablas de pines (SVG)

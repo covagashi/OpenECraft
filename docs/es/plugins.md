@@ -559,7 +559,9 @@ Con `line` 0 coloca un punto sin línea que planifica de antemano la conexión e
 `to`, dos puntos de conexión escritos `<id del símbolo>:<pin>` (se rechaza uno desconocido o
 dos veces el mismo): `list_connections` lista esa conexión con los valores del punto y sin
 `wires` mientras ninguna conexión dibujada tenga su clave, y un punto cuyo punto de conexión
-ya no existe lo informa `orphan_definition_point`.
+ya no existe lo informa `orphan_definition_point`. Planificar de nuevo la misma conexión cambia
+su punto; un punto planificado cuya conexión está dibujada lo informa
+`conflicting_definition_points`.
 El número de una conexión está en sus puntos de definición (los puntos colocados primero:
 en una conexión entre dos puntos de conexión el más cercano a su origen a lo largo de los
 hilos, si no el ID más bajo); la comprobación `conflicting_definition_points` informa de

@@ -330,6 +330,7 @@ Connection symbols	接続シンボル
 Connection type	接続タイプ
 Connection {}	接続 {}
 Connection {} has contradicting connection definition points	接続 {} に矛盾する接続定義ポイントがあります
+Connection {} is drawn: its planned definition point on page {} is not read	接続 {} は描画済みです: ページ {} の計画済み定義ポイントは読み取られません
 Connections of the conductors	導体の接続
 Connector pin-outs and flat cables	コネクタのピン配置とフラットケーブル
 Connector pin-outs: mating faces and pin tables (SVG)	コネクタのピン配置: 嵌合面とピン表 (SVG)

@@ -168,10 +168,12 @@ solo como número de hilo y movido con su hilo, y los números de hilo de un pro
 antiguo pasan a esos puntos al abrirlo. Cuando dos puntos de una conexión dan valores
 distintos, como tras unir dos hilos, cuenta el punto más cercano al origen de la conexión;
 la comprobación *Puntos de definición contradictorios* (`conflicting_definition_points`)
-notifica la conexión una vez. Las propiedades del hilo muestran de dónde viene el número. Un
+notifica la conexión una vez. Las propiedades del hilo muestran de dónde vienen el número y los valores
+de los puntos. Un
 punto colocado sin línea con el comando `place_definition_point` planifica una conexión
 entre dos puntos de conexión antes de dibujarla; el comando `list_connections` la lista con
-los valores del punto. La
+los valores del punto. Una vez dibujada la conexión, la comprobación
+notifica el punto planificado, que ya no lee. La
 comprobación notifica las líneas de cables desconocidos; la
 comprobación *Puntos de definición sin línea* (`orphan_definition_point`) notifica los
 puntos situados junto a los hilos.

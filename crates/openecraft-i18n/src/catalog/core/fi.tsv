@@ -344,6 +344,7 @@ Connection symbols	Liitossymbolit
 Connection type	Liitäntätyyppi
 Connection {}	Yhteys {}
 Connection {} has contradicting connection definition points	Yhteydellä {} on ristiriitaisia yhteyden määrityspisteitä
+Connection {} is drawn: its planned definition point on page {} is not read	Yhteys {} on piirretty: sen suunniteltua määrityspistettä sivulla {} ei lueta
 Connections of the conductors	Johtimien liitokset
 Connector pin-outs and flat cables	Liittimien nastajärjestykset ja lattakaapelit
 Connector pin-outs: mating faces and pin tables (SVG)	Liittimien nastajärjestykset: liitinpinnat ja nastataulukot (SVG)

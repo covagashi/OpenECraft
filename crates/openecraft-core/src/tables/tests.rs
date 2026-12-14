@@ -144,6 +144,27 @@ fn a_table_edit_writes_to_the_points_of_the_connection() {
     assert!(set_cell(&mut prj, &open, TableKind::Connections, &r.key, 4, "OG", &ViewUnits::new()).unwrap());
     assert!(on(&prj).iter().any(|c| !c.hidden && c.color == "OG"));
     assert!(crate::wirenum::wires_of(&prj, &net).iter().all(|w| w.color == "OG"));
+    // So does one that gives the cable and core, and applying the points keeps the edit.
+    let id = prj.new_id();
+    prj.cables.push(Cable { id, tag: "-W99".into(), cores: "1 2 3".into(), ..Default::default() });
+    let tags: Vec<String> = [&prj.cables[0], &prj.cables[prj.cables.len() - 1]].map(|c| c.tag.clone()).to_vec();
+    let point = on(&prj).into_iter().find(|c| !c.hidden).unwrap().id;
+    let cd = prj.pages[pi].conn_defs.iter_mut().find(|c| c.id == point).unwrap();
+    (cd.cable, cd.core) = (tags[0].clone(), "1".into());
+    // One that gives only a colour takes the cable too: applying it keeps the edit.
+    let mut colour_only = ConnDef { id: prj.new_id(), pos: w.point_at(0.25), color: "OG".into(), ..Default::default() };
+    colour_only.bind(&prj.pages[pi].wires);
+    prj.pages[pi].conn_defs.push(colour_only);
+    // A point whose line is gone does not belong to the connection any more.
+    let stale = ConnDef { id: prj.new_id(), pos: w.point_at(0.5) + crate::geom::p(0.0, 997.0), line, color: "BU".into(), ..Default::default() };
+    prj.pages[pi].conn_defs.push(stale.clone());
+    assert!(set_cell(&mut prj, &open, TableKind::Connections, &r.key, 6, &tags[1], &ViewUnits::new()).unwrap());
+    assert!(set_cell(&mut prj, &open, TableKind::Connections, &r.key, 7, "2", &ViewUnits::new()).unwrap());
+    assert!(set_cell(&mut prj, &open, TableKind::Connections, &r.key, 4, "GN", &ViewUnits::new()).unwrap());
+    crate::conndef::apply_all(&mut prj);
+    let w = prj.pages[pi].wires.iter().find(|w| w.id == line).unwrap();
+    assert_eq!((w.cable.as_str(), w.core.as_str(), w.color.as_str()), (tags[1].as_str(), "2", "GN"));
+    assert_eq!(prj.pages[pi].conn_defs.iter().find(|c| c.id == stale.id), Some(&stale), "the stale point is left alone");
 }
 
 #[test]

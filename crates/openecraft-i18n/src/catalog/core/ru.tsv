@@ -344,6 +344,7 @@ Connection symbols	Символы соединений
 Connection type	Тип подключения
 Connection {}	Соединение {}
 Connection {} has contradicting connection definition points	У соединения {} противоречивые точки определения соединения
+Connection {} is drawn: its planned definition point on page {} is not read	Соединение {} нарисовано: его запланированная точка определения на странице {} не читается
 Connections of the conductors	Соединения проводников
 Connector pin-outs and flat cables	Распиновки разъёмов и плоские кабели
 Connector pin-outs: mating faces and pin tables (SVG)	Распиновки разъёмов: стороны сочленения и таблицы контактов (SVG)

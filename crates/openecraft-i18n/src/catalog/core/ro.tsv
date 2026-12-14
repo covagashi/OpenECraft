@@ -344,6 +344,7 @@ Connection symbols	Simboluri de conexiune
 Connection type	Tip de conexiune
 Connection {}	Conexiunea {}
 Connection {} has contradicting connection definition points	Conexiunea {} are puncte de definire a conexiunii contradictorii
+Connection {} is drawn: its planned definition point on page {} is not read	Conexiunea {} este desenată: punctul de definire planificat de pe pagina {} nu este citit
 Connections of the conductors	Conexiunile conductoarelor
 Connector pin-outs and flat cables	Configurația pinilor conectorilor și cabluri plate
 Connector pin-outs: mating faces and pin tables (SVG)	Configurația pinilor conectorilor: fețe de cuplare și tabele de pini (SVG)

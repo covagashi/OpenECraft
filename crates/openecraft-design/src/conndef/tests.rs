@@ -38,6 +38,50 @@ fn applies_to_the_whole_connection() {
 }
 
 #[test]
+fn a_conflict_is_found_whichever_point_sets_the_value_first() {
+    let mut prj = project();
+    // The first point gives the number only; the colours of the others contradict.
+    prj.pages[0].conn_defs.push(ConnDef { id: 1, pos: p(30.0, 20.0), number: "7".into(), ..Default::default() });
+    prj.pages[0].conn_defs.push(ConnDef { id: 2, pos: p(40.0, 20.0), color: "BU".into(), ..Default::default() });
+    prj.pages[0].conn_defs.push(ConnDef { id: 3, pos: p(60.0, 40.0), color: "RD".into(), ..Default::default() });
+    prj.pages[0].bind_points();
+    let open = Netlist::build(&prj, false);
+    assert_eq!(conflicts(&prj, &open).iter().map(|i| i.target).collect::<Vec<_>>(), [Some((0, 3))]);
+    // Cable cores contradict only on one wire: each wire has its own.
+    prj.pages[0].conn_defs[2].color = "BU".into();
+    for (c, core) in prj.pages[0].conn_defs.iter_mut().zip(["2", "2", "3"]) {
+        (c.cable, c.core) = ("-W1".into(), core.into());
+    }
+    assert!(conflicts(&prj, &open).is_empty(), "core 2 on wire 10, core 3 on wire 11");
+    prj.pages[0].conn_defs[0].core = "1".into();
+    assert_eq!(conflicts(&prj, &open).iter().map(|i| i.target).collect::<Vec<_>>(), [Some((0, 2))], "two cores on wire 10");
+}
+
+#[test]
+fn applying_gives_the_wires_the_value_that_wins_in_any_order() {
+    let mut prj = project();
+    // Without connection points the lowest ID wins, whichever point was applied last.
+    prj.pages[0].conn_defs.push(ConnDef { id: 1, pos: p(40.0, 20.0), color: "BU".into(), ..Default::default() });
+    prj.pages[0].conn_defs.push(ConnDef { id: 2, pos: p(60.0, 40.0), color: "RD".into(), cross_section: "2.5 mm²".into(), ..Default::default() });
+    prj.pages[0].bind_points();
+    let open = Netlist::build(&prj, false);
+    apply(&mut prj, &open, 0, 2);
+    let w = &prj.pages[0].wires;
+    assert_eq!((w[0].color.as_str(), w[1].color.as_str(), w[1].cross_section.as_str()), ("BU", "BU", "2.5 mm²"));
+    apply_all(&mut prj);
+    assert_eq!(prj.pages[0].wires[1].color, "BU");
+    // A point placed for a number and a pre-planned one give the wires nothing.
+    prj.pages[0].wires[0].set_cable("-W1");
+    prj.pages[0].wires[0].core = "2".into();
+    prj.pages[0].conn_defs.push(ConnDef { id: 3, pos: p(30.0, 20.0), line: 10, t: 0.25, hidden: true, number: "7".into(), ..Default::default() });
+    prj.pages[0].conn_defs.push(ConnDef { id: 4, from: Some(PinKey(1, 0)), to: Some(PinKey(2, 0)), ..Default::default() });
+    prj.pages[0].conn_defs.retain(|c| c.id > 2);
+    let before = prj.clone();
+    assert_eq!((apply(&mut prj, &open, 0, 3), apply(&mut prj, &open, 0, 4), apply_all(&mut prj)), (0, 0, 0));
+    assert_eq!(prj, before);
+}
+
+#[test]
 fn adopt_takes_the_current_values() {
     let mut prj = project();
     prj.pages[0].wires[1].color = "RD".into();

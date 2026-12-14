@@ -344,6 +344,7 @@ Connection symbols	Kapcsolati szimbólumok
 Connection type	Csatlakozás típusa
 Connection {}	{} összeköttetés
 Connection {} has contradicting connection definition points	A(z) {} összeköttetésnek ellentmondó összeköttetés-definíciós pontjai vannak
+Connection {} is drawn: its planned definition point on page {} is not read	A(z) {} összeköttetés meg van rajzolva: a(z) {} oldalon lévő tervezett definíciós pontját nem olvassa be
 Connections of the conductors	A vezetők csatlakozásai
 Connector pin-outs and flat cables	Csatlakozók lábkiosztása és szalagkábelek
 Connector pin-outs: mating faces and pin tables (SVG)	Csatlakozók lábkiosztása: csatlakozó felületek és lábtáblázatok (SVG)

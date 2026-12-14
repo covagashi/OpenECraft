@@ -326,6 +326,7 @@ Connection symbols	连接符号
 Connection type	连接类型
 Connection {}	连接 {}
 Connection {} has contradicting connection definition points	连接 {} 有相互矛盾的连接定义点
+Connection {} is drawn: its planned definition point on page {} is not read	连接 {} 已绘制：其在第 {} 页上的计划定义点不被读取
 Connections of the conductors	导体的连接
 Connector pin-outs and flat cables	连接器引脚分配和扁平电缆
 Connector pin-outs: mating faces and pin tables (SVG)	连接器引脚分配：插合面和引脚表 (SVG)

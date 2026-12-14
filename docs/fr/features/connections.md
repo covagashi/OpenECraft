@@ -171,9 +171,11 @@ projet plus ancien passent sur de tels points à l'ouverture. Quand deux points 
 liaison donnent des valeurs différentes, comme après la jonction de deux fils, le point le
 plus près de la source de la liaison compte ; la vérification *Points de définition
 contradictoires* (`conflicting_definition_points`) signale la liaison une fois. Les
-propriétés du fil montrent d'où vient le numéro. Un point placé sur aucune ligne par la
+propriétés du fil montrent d'où viennent le numéro et les
+valeurs des points. Un point placé sur aucune ligne par la
 commande `place_definition_point` planifie une liaison entre deux points de raccordement
-avant qu'elle soit dessinée ; la commande `list_connections` la liste avec les valeurs du point. La
+avant qu'elle soit dessinée ; la commande `list_connections` la liste avec les valeurs du point. Une fois la liaison dessinée, la
+vérification signale le point planifié, qu'elle ne lit plus. La
 vérification signale les lignes de câbles inconnus ; la
 vérification *Points de définition sur aucun fil* (`orphan_definition_point`) signale
 les points à côté des fils.

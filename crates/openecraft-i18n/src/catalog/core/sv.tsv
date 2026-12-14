@@ -344,6 +344,7 @@ Connection symbols	Förbindelsesymboler
 Connection type	Anslutningstyp
 Connection {}	Förbindelse {}
 Connection {} has contradicting connection definition points	Förbindelse {} har motstridiga förbindelsedefinitionspunkter
+Connection {} is drawn: its planned definition point on page {} is not read	Förbindelse {} är ritad: dess planerade definitionspunkt på sida {} läses inte
 Connections of the conductors	Ledarnas anslutningar
 Connector pin-outs and flat cables	Kontakters stiftbeläggning och flatkablar
 Connector pin-outs: mating faces and pin tables (SVG)	Kontakters stiftbeläggning: anslutningssidor och stifttabeller (SVG)

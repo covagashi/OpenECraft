@@ -330,6 +330,7 @@ Connection symbols	연결 기호
 Connection type	연결 유형
 Connection {}	연결 {}
 Connection {} has contradicting connection definition points	연결 {}에 서로 모순되는 연결 정의점이 있습니다
+Connection {} is drawn: its planned definition point on page {} is not read	연결 {}이(가) 그려져 있습니다: 페이지 {}의 계획된 정의점은 읽지 않습니다
 Connections of the conductors	도체의 접속
 Connector pin-outs and flat cables	커넥터 핀 배치와 리본 케이블
 Connector pin-outs: mating faces and pin tables (SVG)	커넥터 핀 배치: 결합면과 핀 표 (SVG)

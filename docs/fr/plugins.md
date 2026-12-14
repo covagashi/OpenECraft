@@ -558,7 +558,9 @@ fil qui n'est pas sur la page) ; il prend les valeurs de `add_connection_definit
 `to`, deux points de raccordement écrits `<id du symbole>:<broche>` (refusé pour un point
 inconnu ou deux fois le même) : `list_connections` liste cette liaison avec les valeurs du
 point et sans `wires` tant qu'aucune liaison dessinée n'a sa clé, et un point dont le point
-de raccordement a disparu est signalé par `orphan_definition_point`.
+de raccordement a disparu est signalé par `orphan_definition_point`. Planifier de nouveau la même liaison
+modifie son point ; un point planifié dont la liaison est dessinée est signalé par
+`conflicting_definition_points`.
 Le numéro d'une liaison est sur ses points de définition (les points placés d'abord : sur
 une liaison entre deux points de raccordement celui qui est le plus près de sa source le
 long des fils, sinon le plus petit ID) ; la vérification `conflicting_definition_points`

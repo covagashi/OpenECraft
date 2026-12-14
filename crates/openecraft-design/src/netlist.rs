@@ -754,6 +754,26 @@ fn per_connection(prj: &Project, net: &Net) -> bool {
     net.wires.iter().any(|(pg, _)| prj.pages[*pg].values.get("page.cable_per_connection").is_some_and(|v| v == "true"))
 }
 
+/// The source end of the connection `net` between its two connection points `pair`
+/// (sorted by page, symbol and pin), as [`connections`] orients it: the source its cable
+/// names, the first end of a traced route, else the first end in schematic order.
+// shortcut: T-junctions on a net of two connection points are not looked at (it has none unless a bridge or crossing sits on it); trace them here if that turns up.
+pub fn source_of(prj: &Project, net: &Net, pair: [PinRef; 2]) -> PinRef {
+    if let Some(first) = sourced_pairs(prj, net).and_then(|(pairs, _)| pairs.first().copied()) {
+        return ends::orient(prj, first, true)[0];
+    }
+    let traced = net.wires.iter().any(|&(pi, id)| {
+        let pg = &prj.pages[pi];
+        pg.values.get("page.use_drawn_wire_targets").is_some_and(|v| v == "true") || pg.wires.iter().any(|w| w.id == id && w.explicit_junctions == Some(true))
+    });
+    if traced {
+        return ends::orient(prj, pair, true)[0];
+    }
+    let chained = chained_pins(prj, net);
+    let ordered = if chained.len() == 2 && chained.contains(&pair[1]) && chained.contains(&pair[0]) { [chained[0], chained[1]] } else { pair };
+    ends::orient(prj, ordered, false)[0]
+}
+
 /// Connections of a net with the cable wire of each (see [`sourced_pairs`]).
 type Sourced<'a> = (Vec<[PinRef; 2]>, Vec<Option<&'a crate::model::Wire>>);
 
