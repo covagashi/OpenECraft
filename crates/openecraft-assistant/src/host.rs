@@ -688,10 +688,11 @@ fn items_to_select(prj: &Project, page: usize, a: &Args) -> Result<Vec<u64>, Str
     }
 }
 
-/// The tools of the editor's assistant ([`EditorHost`]) with the commands of `plugins`.
+/// The tools of the editor's assistant ([`EditorHost`]) with the commands of `plugins`; the tools
+/// of a project folder ([`FOLDER_TOOLS`]) are among them, offered while the project is in one.
 pub fn editor_tools(plugins: &Plugins) -> Vec<ToolInfo> {
     let editor = EDITOR_TOOLS.iter().map(|(name, help, params)| ToolInfo { name: name.to_string(), help: help.to_string(), params: params.to_vec(), effect: Effect::Read, open_world: false });
-    project_tools(plugins).into_iter().chain(editor).collect()
+    project_tools(plugins).into_iter().chain(editor).chain(FOLDER_TOOLS.iter().map(|t| folder_info(t))).collect()
 }
 
 /// What a call of a tool of [`editor_tools`] does; it needs no project.
@@ -723,11 +724,8 @@ pub fn selection_json(prj: &Project, page: usize, ids: &[u64]) -> Value {
 
 impl Host for EditorHost<'_> {
     fn tools(&self) -> Vec<ToolInfo> {
-        let mut tools = editor_tools(self.project.plugins);
-        if self.project.work.folder().is_some() {
-            tools.extend(FOLDER_TOOLS.iter().map(|t| folder_info(t)));
-        }
-        tools
+        let in_folder = self.project.work.folder().is_some();
+        editor_tools(self.project.plugins).into_iter().filter(|t| in_folder || !FOLDER_TOOLS.iter().any(|f| f.name == t.name)).collect()
     }
 
     fn effect(&self, name: &str, args: &Map<String, Value>) -> Option<Effect> {
