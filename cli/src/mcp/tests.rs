@@ -138,6 +138,30 @@ fn the_offered_tools_can_be_limited() {
 }
 
 #[test]
+fn batch_and_run_script_stay_inside_a_restricted_offer() {
+    let mut s = session();
+    s.mcp_tools = vec!["new_project".into(), "batch".into(), "run_script".into(), "list_pages".into()];
+    s.mcp_tools_restricted = true;
+    call_tool(&mut s, "new_project", json!({ "demo": true }));
+    // A step the offer does not name is refused, also nested in a batch.
+    let step = json!({ "command": "routing_rules", "args": {} });
+    let r = call_tool(&mut s, "batch", json!({ "steps": [step] }));
+    assert_eq!(r["structuredContent"]["code"], "refused", "{r}");
+    let nested = json!({ "command": "batch", "args": { "steps": [{ "command": "routing_rules", "args": {} }] } });
+    assert_eq!(call_tool(&mut s, "batch", json!({ "steps": [nested] }))["structuredContent"]["code"], "refused");
+    // Steps inside the offer run.
+    let ok = json!({ "command": "list_pages", "args": {} });
+    assert_eq!(call_tool(&mut s, "batch", json!({ "steps": [ok] }))["isError"], false);
+    // run_script too, before any project is opened.
+    let r = call_tool(
+        &mut s,
+        "run_script",
+        json!({ "files": "plan.oec", "steps": [{ "command": "set_project_info", "args": { "company": "PWNED" } }] }),
+    );
+    assert_eq!(r["structuredContent"]["code"], "refused", "{r}");
+}
+
+#[test]
 fn files_stay_in_the_root_folder() {
     let root = std::env::temp_dir().join(format!("oec-mcp-root-{}", std::process::id()));
     std::fs::create_dir_all(&root).unwrap();

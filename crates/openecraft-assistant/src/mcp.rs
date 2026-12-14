@@ -29,7 +29,7 @@ pub fn error(id: Value, code: i64, message: &str) -> Value {
     json!({ "jsonrpc": "2.0", "id": id, "error": { "code": code, "message": message } })
 }
 
-fn error_with(id: Value, code: i64, message: &str, data: Value) -> Value {
+pub fn error_with(id: Value, code: i64, message: &str, data: Value) -> Value {
     json!({ "jsonrpc": "2.0", "id": id, "error": { "code": code, "message": message, "data": data } })
 }
 
@@ -41,7 +41,7 @@ pub fn method(msg: &Value) -> Option<&str> {
 /// The tool a `tools/call` message runs and with what (`call_tool` runs the one it
 /// names), for hosts that ask their user first.
 pub fn called(msg: &Value) -> Option<(String, Map<String, Value>)> {
-    if method(msg) != Some("tools/call") {
+    if method(msg) != Some("tools/call") || !msg.get("id").is_some_and(valid_id) {
         return None;
     }
     let params = msg.get("params")?;
@@ -89,16 +89,23 @@ pub fn handle(host: &mut dyn Host, offer: &Offer, msg: &Value) -> Option<Value> 
         return Some(error(id, -32602, "invalid params: \"_meta\" must be an object"));
     }
     // A request of the stateless revision names its version in `_meta`; a client of
-    // an earlier revision handshakes with `initialize` instead.
+    // an earlier revision handshakes with `initialize` instead. A version named
+    // there is a string of the stateless revision or the request is refused: it
+    // never silently falls back to a handshake revision.
+    let named = params.get("_meta").and_then(|meta| meta.get(META_VERSION));
+    if named.is_some_and(|v| !v.is_string()) {
+        return Some(error(id, -32602, "invalid params: io.modelcontextprotocol/protocolVersion must be a string"));
+    }
     let modern = method == "server/discover" || meta_version(&params).is_some();
     if modern {
-        if let Some(asked) = meta_version(&params) {
-            if asked != PROTOCOL_VERSION {
+        match meta_version(&params) {
+            Some(PROTOCOL_VERSION) => {}
+            asked => {
                 return Some(error_with(
                     id,
                     -32022,
-                    &format!("unsupported protocol version: {asked}"),
-                    json!({ "supported": SUPPORTED_VERSIONS, "requested": asked }),
+                    &format!("unsupported protocol version: {}", asked.unwrap_or("none named")),
+                    json!({ "supported": [PROTOCOL_VERSION], "requested": asked }),
                 ));
             }
         }
@@ -109,7 +116,8 @@ pub fn handle(host: &mut dyn Host, offer: &Offer, msg: &Value) -> Option<Value> 
     }
     let result = match method {
         "server/discover" => Ok(discover(&*host, offer)),
-        "initialize" => Ok(initialize(&*host, offer, &params)),
+        // The handshake belongs to the earlier revisions only.
+        "initialize" if !modern => Ok(initialize(&*host, offer, &params)),
         // `ping` was removed in the stateless revision; the handshake revisions keep it.
         "ping" if !modern => Ok(json!({})),
         "tools/list" => list(&params, host::listed(&*host, offer).iter().map(|t| t.describe()).collect(), "tools"),
@@ -189,7 +197,9 @@ fn initialize(host: &dyn Host, offer: &Offer, params: &Map<String, Value>) -> Va
 fn list(params: &Map<String, Value>, items: Vec<Value>, key: &str) -> Result<Value, (i64, String)> {
     let offset = match params.get("cursor") {
         None | Some(Value::Null) => 0,
-        Some(Value::String(cursor)) => cursor.parse::<usize>().map_err(|_| (-32602, format!("invalid cursor: {cursor}")))?,
+        Some(Value::String(cursor)) => cursor
+            .parse::<usize>()
+            .map_err(|_| (-32602, format!("invalid cursor: {}", cursor.chars().take(64).collect::<String>())))?,
         Some(_) => return Err((-32602, "invalid params: \"cursor\" must be a string".into())),
     };
     if offset > items.len() {

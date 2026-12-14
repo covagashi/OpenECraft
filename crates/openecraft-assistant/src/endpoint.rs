@@ -164,6 +164,12 @@ fn read_request(reader: &mut BufReader<TcpStream>) -> Head {
         }
         headers.push((k.trim().to_string(), v.trim().to_string()));
     }
+    // A second value of a header the checks read would be ambiguous: refuse it.
+    for name in ["authorization", "host", "origin", "content-type", "accept", "mcp-protocol-version", "mcp-method", "mcp-name"] {
+        if headers.iter().filter(|(k, _)| k.eq_ignore_ascii_case(name)).count() > 1 {
+            return Head::Refuse("400 Bad Request", "duplicate header");
+        }
+    }
     if headers.iter().any(|(k, _)| k.eq_ignore_ascii_case("transfer-encoding")) {
         return Head::Refuse("400 Bad Request", "chunked requests are not accepted; send Content-Length");
     }
@@ -224,7 +230,9 @@ fn same(a: &str, b: &str) -> bool {
 
 /// Only pages of the endpoint itself may send requests from a browser (DNS rebinding).
 fn origin_allowed(origin: Option<&str>, port: u16) -> bool {
-    origin.is_none_or(|o| o == format!("http://127.0.0.1:{port}") || o == format!("http://localhost:{port}"))
+    origin.is_none_or(|o| {
+        o.eq_ignore_ascii_case(&format!("http://127.0.0.1:{port}")) || o.eq_ignore_ascii_case(&format!("http://localhost:{port}"))
+    })
 }
 
 /// The `Host` of a request must name this computer (DNS rebinding), with the port
@@ -235,7 +243,7 @@ fn host_allowed(host: Option<&str>, port: u16) -> bool {
         Some((name, p)) if p.bytes().all(|b| b.is_ascii_digit()) && !p.is_empty() => (name, p.parse::<u16>().ok()),
         _ => (host, None),
     };
-    matches!(name, "127.0.0.1" | "localhost" | "[::1]") && named_port.is_none_or(|p| p == port)
+    (name == "127.0.0.1" || name.eq_ignore_ascii_case("localhost") || name == "[::1]") && named_port.is_none_or(|p| p == port)
 }
 
 /// A header value that may be Base64-wrapped (`=?base64?…?=`), as MCP names are.
@@ -243,6 +251,14 @@ fn header_name(value: &str) -> Option<String> {
     let Some(inner) = value.strip_prefix("=?base64?").and_then(|v| v.strip_suffix("?=")) else {
         return Some(value.to_string());
     };
+    // Canonical Base64 only: whole groups of four, padding at the end alone.
+    if inner.len() % 4 != 0 {
+        return None;
+    }
+    let padding = inner.bytes().rev().take_while(|b| *b == b'=').count();
+    if padding > 2 || inner[..inner.len() - padding].contains('=') {
+        return None;
+    }
     let mut out = Vec::new();
     let mut acc = 0u32;
     let mut bits = 0;
@@ -290,7 +306,11 @@ fn headers_match(req: &Request, message: &Value) -> Result<(), (i64, String)> {
         _ => {}
     }
     if matches!(method, "tools/call" | "prompts/get" | "resources/read") {
-        let named = message.pointer("/params/name").and_then(Value::as_str).unwrap_or_default();
+        let named = if method == "resources/read" {
+            message.pointer("/params/uri").and_then(Value::as_str).unwrap_or_default()
+        } else {
+            message.pointer("/params/name").and_then(Value::as_str).unwrap_or_default()
+        };
         match req.header("mcp-name").and_then(header_name) {
             Some(header) if header != named => {
                 return Err((-32020, format!("Mcp-Name {header} does not match the name of the message {named}")));
@@ -349,14 +369,21 @@ fn serve(stream: TcpStream, port: u16, token: &str, tx: &Sender<Incoming>, wake:
             .is_some_and(|c| !c.split(';').next().is_some_and(|t| t.trim().eq_ignore_ascii_case("application/json")))
         {
             refuse(&mut out, "415 Unsupported Media Type", -32600, "Content-Type must be application/json", id)
-        } else if req.header("accept").is_some_and(|a| !a.contains("application/json") && !a.contains("*/*")) {
+        } else if req.header("accept").is_some_and(|a| { let a = a.to_ascii_lowercase(); !a.contains("application/json") && !a.contains("*/*") }) {
             refuse(&mut out, "406 Not Acceptable", -32600, "Accept must allow application/json", id)
         } else {
             match message {
                 Some(message) => match headers_match(&req, &message) {
+                    Err((-32022, why)) => {
+                        let asked = req.header("mcp-protocol-version").unwrap_or_default();
+                        let body = mcp::error_with(id, -32022, &why, serde_json::json!({ "supported": [mcp::PROTOCOL_VERSION], "requested": asked }));
+                        respond(&mut out, "400 Bad Request", body.to_string().as_bytes())
+                    }
                     Err((code, why)) => refuse(&mut out, "400 Bad Request", code, &why, id),
                     // The stateless revision answers an unknown method with 404.
-                    Ok(()) if req.header("mcp-protocol-version") == Some(mcp::PROTOCOL_VERSION)
+                    Ok(()) if message.get("id").is_some()
+                        && (req.header("mcp-protocol-version") == Some(mcp::PROTOCOL_VERSION)
+                        || message.pointer("/params/_meta/io.modelcontextprotocol~1protocolVersion").and_then(Value::as_str) == Some(mcp::PROTOCOL_VERSION))
                         && !matches!(mcp::method(&message), Some("server/discover" | "tools/list" | "tools/call" | "prompts/list" | "prompts/get")) =>
                     {
                         refuse(&mut out, "404 Not Found", -32601, &format!("method not found: {}", mcp::method(&message).unwrap_or_default()), id)

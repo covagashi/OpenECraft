@@ -265,7 +265,11 @@ CLI gibt einem älteren Editor diese Merkmale nicht.
 
 Parameterarten: `str`, `int`, `num`, `bool`, `ids` (Liste von Element-IDs), `points`
 (Liste von `[x, y]` in mm), `object` (JSON-Objekt), `list` (JSON-Array; ein Host davor kennt es
-nicht). `required` ist standardmäßig `true`.
+nicht). `required` ist standardmäßig `true`. Ein Parameter kann außerdem
+`values` (die feste Menge, die ein Text annehmen darf), `minimum` und `maximum`
+(einer Zahl) und einen `default` angeben; der Host prüft sie und zeigt sie im
+JSON-Schema des Werkzeugs (`enum`, `minimum`, `maximum`, `default`; ein
+optionaler Parameter nimmt auch `null` an).
 
 Ein Gerätemodell aus `device_models` besteht aus Daten: den `symbols` (Schlüssel), für
 die es steht, der `kind` der Funktion wie in den Artikeln (`Coil`, `Signal`, `No`, …),

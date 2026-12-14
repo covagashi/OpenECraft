@@ -150,6 +150,8 @@ impl Session {
         let vault = std::mem::replace(&mut self.vault, Vault::new(Box::new(Http)));
         let mut run = Session::with(server, vault, std::mem::take(&mut self.plugins));
         run.templates = self.templates.clone();
+        run.mcp_tools = self.mcp_tools.clone();
+        run.mcp_tools_restricted = self.mcp_tools_restricted;
         run.mcp_root = self.mcp_root.clone();
         run.origin = self.origin;
         run

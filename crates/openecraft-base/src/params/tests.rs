@@ -96,7 +96,7 @@ fn values_ranges_and_defaults_are_declared_and_checked() {
         optional("limit", Kind::Int, "Limit").range(1, 500),
     ];
     let s = schema(&params);
-    assert_eq!(s["properties"]["format"]["enum"], json!(["json", "csv"]));
+    assert_eq!(s["properties"]["format"]["enum"], json!(["json", "csv", null]), "an optional parameter also takes null");
     assert_eq!(s["properties"]["format"]["default"], "json");
     assert_eq!(s["properties"]["limit"]["minimum"], 1);
     assert_eq!(s["properties"]["limit"]["maximum"], 500);

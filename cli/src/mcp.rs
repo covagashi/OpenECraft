@@ -26,17 +26,20 @@ pub use openecraft_assistant::host::{CORE, META};
 /// Without it the core tools are listed (the list of all of them is too long for the
 /// context of an agent) and the meta tools reach the rest.
 pub fn tools_from_env() -> (Vec<String>, bool) {
-    let names: Vec<String> = std::env::var("OPENECRAFT_MCP_TOOLS")
-        .unwrap_or_default()
-        .split(',')
-        .map(|s| s.trim().to_string())
-        .filter(|s| !s.is_empty())
-        .collect();
-    if names.is_empty() {
-        (vec!["core".into()], false)
-    } else {
-        (names, true)
+    // Unset or empty (the bundle default): core listed, the rest through the meta
+    // tools. Set to anything else it restricts, even when it names no tool at all
+    // (only commas, or not UTF-8): a boundary the user asked for fails closed.
+    let Some(value) = std::env::var_os("OPENECRAFT_MCP_TOOLS") else {
+        return (vec!["core".into()], false);
+    };
+    let Some(value) = value.to_str() else {
+        return (Vec::new(), true);
+    };
+    if value.trim().is_empty() {
+        return (vec!["core".into()], false);
     }
+    let names: Vec<String> = value.split(',').map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).collect();
+    (names, true)
 }
 
 /// Longest message of one line, as on the HTTP endpoint of the editor.
@@ -56,7 +59,8 @@ fn next_line(input: &mut impl BufRead) -> Result<Option<Result<String, String>>,
             break;
         }
         let end = chunk.iter().position(|b| *b == b'\n').map_or(chunk.len(), |i| i + 1);
-        if bytes.len() + end > MAX_LINE {
+        // The bound is the message; its newline is not part of it.
+        if bytes.len() + end > MAX_LINE + 1 {
             too_long = true;
         } else if !too_long {
             bytes.extend_from_slice(&chunk[..end]);
@@ -67,7 +71,7 @@ fn next_line(input: &mut impl BufRead) -> Result<Option<Result<String, String>>,
             break;
         }
     }
-    if too_long {
+    if too_long || bytes.strip_suffix(b"\n").unwrap_or(&bytes).len() > MAX_LINE {
         return Ok(Some(Err(format!("message too long: one line may have at most {MAX_LINE} bytes"))));
     }
     Ok(Some(String::from_utf8(bytes).map_err(|_| "message is not UTF-8".to_string())))
@@ -224,6 +228,39 @@ pub(crate) fn confine_call(root: &Path, tool: &str, args: &mut Map<String, Value
     confine(root, tool, args)
 }
 
+
+/// The offer of the session: restricted when `OPENECRAFT_MCP_TOOLS` named tools.
+pub(crate) fn offer_of(session: &Session) -> Offer {
+    if session.mcp_tools_restricted {
+        Offer::new(session.mcp_tools.clone())
+    } else {
+        Offer::listing(session.mcp_tools.clone())
+    }
+}
+
+/// One step of `batch` or `run_script` under a restricted offer: the command it
+/// names must be offered, and so must the steps of a nested `batch`, so the
+/// composite tools are no way around the boundary.
+pub(crate) fn check_step(session: &Session, name: &str, args: &Map<String, Value>) -> Result<(), String> {
+    if !session.mcp_tools_restricted {
+        return Ok(());
+    }
+    if !offer_of(session).offers(name) {
+        return Err(openecraft_api::coded(
+            openecraft_api::ErrorKind::Refused,
+            format!("{name} is not among the tools this MCP server offers (OPENECRAFT_MCP_TOOLS)"),
+        ));
+    }
+    if matches!(name, "batch" | "run_script") {
+        for step in args.get("steps").and_then(Value::as_array).into_iter().flatten() {
+            let command = step.get("command").and_then(Value::as_str).unwrap_or_default();
+            let step_args = step.get("args").and_then(Value::as_object).cloned().unwrap_or_default();
+            check_step(session, command, &step_args)?;
+        }
+    }
+    Ok(())
+}
+
 /// The tools of the session for the protocol: relative files are in the root folder,
 /// files outside it are refused.
 struct Cli<'a>(&'a mut Session);
@@ -244,6 +281,10 @@ impl Cli<'_> {
                     }
                 }
             }
+        }
+        // The steps of the composite tools stay inside a restricted offer.
+        if matches!(name, "batch" | "run_script") {
+            check_step(self.0, name, &args)?;
         }
         tools::call(self.0, tool, &args)
     }
@@ -318,11 +359,7 @@ pub fn serve(session: &mut Session, mut input: impl BufRead, mut output: impl Wr
 
 /// Answer to one message; `None` for notifications and responses.
 pub fn handle(session: &mut Session, msg: &Value) -> Option<Value> {
-    let offer = if session.mcp_tools_restricted {
-        Offer::new(session.mcp_tools.clone())
-    } else {
-        Offer::listing(session.mcp_tools.clone())
-    };
+    let offer = offer_of(session);
     log::trace!("{}", mcp::method(msg).unwrap_or("response"));
     mcp::handle(&mut Cli(session), &offer, msg)
 }
@@ -340,6 +377,24 @@ pub fn editor_from(url: Option<&str>, token: Option<&str>) -> Result<(String, St
         )
         .to_string()),
     }
+}
+
+/// A name for the `Mcp-Name` header: as it is when plain ASCII, Base64-wrapped
+/// (`=?base64?…?=`) when it is not, as the endpoint reads it.
+fn header_name(name: &str) -> String {
+    if name.is_ascii() && !name.starts_with("=?base64?") {
+        return name.to_string();
+    }
+    const DIGITS: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut out = String::from("=?base64?");
+    for chunk in name.as_bytes().chunks(3) {
+        let n = chunk.iter().fold(0u32, |acc, b| (acc << 8) | u32::from(*b)) << (8 * (3 - chunk.len()));
+        for i in 0..4 {
+            out.push(if i <= chunk.len() { DIGITS[(n >> (18 - 6 * i)) as usize & 63] as char } else { '=' });
+        }
+    }
+    out.push_str("?=");
+    out
 }
 
 /// Passes the messages of stdin to the MCP server of the running editor and its
@@ -370,14 +425,13 @@ pub fn attach(
         }
         let message = serde_json::from_str::<Value>(&line).ok();
         let id = message.as_ref().and_then(|v| v.get("id")).cloned();
+        // Only a stateless request or the negotiated revision names the header:
+        // the version an `initialize` asks for is negotiated, not asserted, so a
+        // client asking for a revision the editor does not speak still gets the
+        // handshake answer instead of a refusal.
         let version = message
             .as_ref()
-            .and_then(|v| {
-                v.pointer("/params/_meta/io.modelcontextprotocol~1protocolVersion")
-                    .or_else(|| v.pointer("/params/protocolVersion"))
-                    .and_then(Value::as_str)
-                    .map(str::to_string)
-            })
+            .and_then(|v| v.pointer("/params/_meta/io.modelcontextprotocol~1protocolVersion").and_then(Value::as_str).map(str::to_string))
             .or_else(|| negotiated.clone());
         let mut request = openecraft_client::ehttp::Request::post(url, line.into_bytes());
         request.headers.insert("Content-Type", "application/json");
@@ -389,8 +443,9 @@ pub fn attach(
         if let Some(method) = message.as_ref().and_then(mcp::method) {
             request.headers.insert("Mcp-Method", method.to_string());
             if matches!(method, "tools/call" | "prompts/get" | "resources/read") {
-                if let Some(name) = message.as_ref().and_then(|v| v.pointer("/params/name")).and_then(Value::as_str) {
-                    request.headers.insert("Mcp-Name", name.to_string());
+                let key = if method == "resources/read" { "/params/uri" } else { "/params/name" };
+                if let Some(name) = message.as_ref().and_then(|v| v.pointer(key)).and_then(Value::as_str) {
+                    request.headers.insert("Mcp-Name", header_name(name));
                 }
             }
         }

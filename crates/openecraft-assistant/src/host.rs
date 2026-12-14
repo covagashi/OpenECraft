@@ -185,11 +185,11 @@ impl Offer {
 
     /// Every tool is listed, so that no meta tools are needed.
     pub fn all(&self) -> bool {
-        self.patterns.is_empty() || self.patterns.iter().any(|p| p == "*")
+        !self.restricted && self.patterns.is_empty() || self.patterns.iter().any(|p| p == "*")
     }
 
     pub fn offers(&self, name: &str) -> bool {
-        self.patterns.is_empty()
+        (!self.restricted && self.patterns.is_empty())
             || self.patterns.iter().any(|p| match p.strip_suffix('*') {
                 Some(prefix) => name.starts_with(prefix),
                 None if p == "core" => CORE.contains(&name),

@@ -267,7 +267,11 @@ fonctionnalités à un éditeur plus ancien.
 
 Types de paramètres : `str`, `int`, `num`, `bool`, `ids` (liste d'identifiants d'éléments),
 `points` (liste de `[x, y]` en mm), `object` (objet JSON), `list` (tableau JSON ; un hôte
-antérieur ne le connaît pas). `required` vaut `true` par défaut.
+antérieur ne le connaît pas). `required` vaut `true` par défaut. Un paramètre
+peut aussi déclarer `values` (l'ensemble fixe qu'un texte peut prendre),
+`minimum` et `maximum` (d'un nombre) et un `default` ; l'hôte les vérifie et
+les montre dans le JSON Schema de l'outil (`enum`, `minimum`, `maximum`,
+`default` ; un paramètre optionnel accepte aussi `null`).
 
 Un modèle d'appareil de `device_models` est fait de données : les `symbols` (clés) qu'il
 représente, le `kind` de la fonction comme dans les articles (`Coil`, `Signal`, `No`, …),

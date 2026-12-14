@@ -329,7 +329,11 @@ pub fn schema(params: &[Param]) -> Value {
             Kind::List => json!({ "type": "array", "items": {} }),
         };
         if let Some(values) = &p.values {
-            s["enum"] = json!(values.list());
+            let mut allowed: Vec<Value> = values.list().into_iter().map(Value::from).collect();
+            if !p.required {
+                allowed.push(Value::Null);
+            }
+            s["enum"] = json!(allowed);
         }
         if let Some(minimum) = p.minimum {
             s["minimum"] = json!(minimum);

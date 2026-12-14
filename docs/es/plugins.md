@@ -266,7 +266,11 @@ editor más antiguo.
 Clases de parámetros: `str`, `int`, `num`, `bool`, `ids` (lista de identificadores de
 elemento), `points` (lista de `[x, y]` en mm), `object` (objeto JSON), `list` (arreglo JSON;
 un anfitrión anterior no lo conoce). `required` es `true`
-por defecto.
+por defecto. Un parámetro también puede declarar `values` (el conjunto fijo
+que puede tomar un texto), `minimum` y `maximum` (de un número) y un
+`default`; el anfitrión los comprueba y los muestra en el JSON Schema de la
+herramienta (`enum`, `minimum`, `maximum`, `default`; un parámetro opcional
+también acepta `null`).
 
 Un modelo de dispositivo de `device_models` son datos: los `symbols` (claves) que
 representa, el `kind` de la función como en las piezas (`Coil`, `Signal`, `No`, …), el

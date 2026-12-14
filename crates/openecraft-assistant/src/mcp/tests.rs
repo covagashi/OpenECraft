@@ -136,6 +136,22 @@ fn the_stateless_revision_is_discovered_and_served() {
         let init = handle(&mut host, &offer, &request(6, "initialize", json!({ "protocolVersion": asked }))).unwrap();
         assert_eq!(init["result"]["protocolVersion"], asked);
     }
+    // No hybrid eras: discover without a named version, a version that is no
+    // string, a handshake version in the envelope and `initialize` in the
+    // stateless envelope are all refused, never served as the other era.
+    let mut bare = modern(7, "server/discover", json!({}));
+    bare["params"]["_meta"].as_object_mut().unwrap().remove("io.modelcontextprotocol/protocolVersion");
+    let refused = handle(&mut host, &offer, &bare).unwrap();
+    assert_eq!(refused["error"]["code"], -32022, "{refused}");
+    assert_eq!(refused["error"]["data"]["supported"], json!([PROTOCOL_VERSION]));
+    let mut numeric = modern(8, "tools/list", json!({}));
+    numeric["params"]["_meta"]["io.modelcontextprotocol/protocolVersion"] = json!(20260728);
+    assert_eq!(handle(&mut host, &offer, &numeric).unwrap()["error"]["code"], -32602);
+    let mut legacy = modern(9, "tools/list", json!({}));
+    legacy["params"]["_meta"]["io.modelcontextprotocol/protocolVersion"] = json!("2025-11-25");
+    let refused = handle(&mut host, &offer, &legacy).unwrap();
+    assert_eq!(refused["error"]["data"]["supported"], json!([PROTOCOL_VERSION]), "{refused}");
+    assert_eq!(handle(&mut host, &offer, &modern(10, "initialize", json!({}))).unwrap()["error"]["code"], -32601);
 }
 
 #[test]
