@@ -2159,9 +2159,9 @@ The last page cannot be deleted	Останню сторінку не можна 
 The letter code scheme needs a name	Системі літерних кодів потрібна назва
 The levels of multi-level terminals: terminals with the same number were put on levels in their order	Рівні багаторівневих клем: клеми з однаковим номером розміщено на рівнях у їхньому порядку
 The library holds {} macros; name one	Макросів у бібліотеці: {}; вкажіть один із них
-The lock {} was left by a program that stopped and was taken over	Блокування {}, залишене зупиненою програмою, перехоплено
 The light transmittance of a glass is above 0 and at most 1	Коефіцієнт світлопропускання скла більший за 0 і не більший за 1
 The lighting of an office floor: an open-plan office, a corridor and a meeting room with their uses, LED panels with a light distribution of their own and downlights as the fields the Lighting area arranges for the illuminance each use asks for; the lux map of the level, the report of the rooms with what they ask for and reach, the luminaires on the installation plan.	Освітлення офісного поверху: відкритий офіс, коридор і переговорна з їхніми призначеннями, світлодіодні панелі з власним світлорозподілом і даунлайти як поля, які область Освітлення розташовує для освітленості, яку вимагає кожне призначення; карта люксів рівня, звіт про приміщення з тим, що вони вимагають і досягають, світильники на плані встановлення.
+The lock {} was left by a program that stopped and was taken over	Блокування {}, залишене зупиненою програмою, перехоплено
 The loop does not end within a cycle	Оператор циклу не завершується за один цикл ПЛК
 The luminaire can hang 0 to {} mm below the ceiling	Світильник може висіти на 0–{} mm під стелею
 The macro box has no items left	У рамці макросу не залишилося елементів
