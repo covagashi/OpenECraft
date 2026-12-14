@@ -337,7 +337,6 @@ Conductors selected for current-carrying capacity and voltage drop	Przewody dobr
 Conduit	Rura instalacyjna
 Connected	Zajęte
 Connection definition point on page {} is not on a wire	Punkt definicji połączenia na stronie {} nie leży na przewodzie
-Connection definitions	Definicje połączeń
 Connection list	Lista połączeń
 Connection point descriptions	Opisy punktów połączeń
 Connection point {} is in more than one pair the current passes through	Punkt połączenia {} występuje w więcej niż jednej parze, przez którą przepływa prąd
@@ -471,6 +470,7 @@ Daylight: the room has no window to the sky, asked for {}	Światło dzienne: pom
 Default {} ({})	Domyślnie {} ({})
 Definition	Definicja
 Definition points on no line	Punkty definicji poza linią
+Definition points that contradict each other	Sprzeczne punkty definicji
 Degree	Stopień
 Degree Celsius	Stopień Celsjusza
 Degree Fahrenheit	Stopień Fahrenheita

@@ -529,11 +529,19 @@ them for builds that do not know the binding, and a point without a line is boun
 place when the project is opened. Moving, stretching or rerouting the wire, splitting it
 by an inserted symbol and joining it with a wire in line keep the point on its piece of
 the line; a point on no line is reported by the check `orphan_definition_point`.
-`targets`, `from`, `to` and `fixed` are written but do not act yet.
+`targets` and `fixed` are written but do not act yet.
 `place_definition_point` places a point by `line` and `t` (refused outside 0 to 1 or for a
-wire not on the page); it takes the values of `add_connection_definition`.
-The number of a connection is on its definition points (placed points first, then the
-lowest ID), never on its wires: placing or changing a point puts its other values onto the
+wire not on the page); it takes the values of `add_connection_definition`. With `line` 0
+it places a point on no line that pre-plans the connection between `from` and `to`, two
+connection points written `<symbol id>:<pin>` (refused for an unknown one or the same one
+twice): `list_connections` lists that connection with the values of the point and no
+`wires` while no drawn connection has its key, and a point whose connection point is gone
+is reported by `orphan_definition_point`.
+The number of a connection is on its definition points (placed points first: on a
+connection between two connection points the one nearer its source along the wires, else
+the lowest ID), never on its wires; the check `conflicting_definition_points` reports a
+connection whose placed points give different values (it replaces the check
+`connection_definitions`). On its wires there is no number: placing or changing a point puts its other values onto the
 wires (`wires_changed` counts them) but not its number. `update_wire number=` and wire
 numbering write the number onto the points of the connection; a connection without one gets
 a point placed for its number (`hidden: true`, drawn only as the wire number). The wire

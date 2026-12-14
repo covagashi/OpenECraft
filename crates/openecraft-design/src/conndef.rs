@@ -9,7 +9,7 @@ use crate::geom::P;
 use crate::model::*;
 use crate::netlist::{Net, Netlist};
 use crate::issue::{Issue, Severity};
-pub use crate::model::connection::{definition_points_of, effective, placing_page, set_number, set_numbers, values_of, Index, Source, Value, Values};
+pub use crate::model::connection::{definition_points_of, effective, locate, placing_page, set_number, set_numbers, values_of, Index, PinKey, Source, Value, Values};
 
 /// Wire of the page the point `q` lies on.
 pub fn wire_at(page: &Page, q: P) -> Option<&Wire> {
@@ -100,43 +100,35 @@ pub fn label(cd: &ConnDef) -> String {
     parts.join("  ")
 }
 
-/// Several points on one connection that contradict each other.
-pub fn problems(prj: &Project, open: &Netlist) -> Vec<Issue> {
-    let mut v = Vec::new();
-    // (connection, page, point, wires with its number)
-    type Seen = (usize, usize, u64, Vec<(usize, u64)>);
-    let mut seen: Vec<Seen> = Vec::new();
+/// Connections whose points placed by hand give different numbers, colours,
+/// cross-sections or connection classes (check `conflicting_definition_points`): the point
+/// nearer the source wins ([`crate::wirenum::points_in`]); one issue per connection, on the
+/// first point that loses.
+pub fn conflicts(prj: &Project, open: &Netlist) -> Vec<Issue> {
     let index = Index::all(prj);
-    for (pi, pg) in prj.pages.iter().enumerate() {
-        for cd in pg.conn_defs.iter().filter(|c| !c.hidden) {
-            let target = Some((pi, cd.id));
-            // A point on no wire is an orphan ([`orphans`]).
-            let Some(w) = wire_at(pg, cd.pos) else { continue };
-            let Some(&n) = open.wire_net.get(&w.id) else { continue };
-            let numbered = crate::wirenum::unit_of_wire(prj, open, w.id).map(|u| u.wires).unwrap_or_default();
-            if let Some((_, opi, oid, other_wires)) = seen.iter().find(|s| s.0 == n) {
-                // Numbered per wire, points on different wires may give different numbers.
-                let one_number = other_wires == &numbered;
-                let other = prj.pages[*opi].conn_defs.iter().find(|c| c.id == *oid);
-                let same = other.is_some_and(|o| (o.number == cd.number || !one_number) && o.color == cd.color && o.cross_section == cd.cross_section && o.class == cd.class);
-                if !same {
-                    v.push(crate::issue!(Severity::Warning, target, "Connection {} has contradicting connection definition points", crate::wirenum::number_in(prj, &index, &open.nets[n])));
-                }
-            } else {
-                seen.push((n, pi, cd.id, numbered));
-            }
-        }
+    let mut v = Vec::new();
+    for unit in crate::wirenum::units(prj, open) {
+        let points: Vec<&ConnDef> = crate::wirenum::points_in(prj, &index, &unit).into_iter().filter(|c| !c.hidden).collect();
+        let Some((first, rest)) = points.split_first() else { continue };
+        let fields: [fn(&ConnDef) -> &String; 4] = [|c| &c.number, |c| &c.color, |c| &c.cross_section, |c| &c.class];
+        let Some(loser) = rest.iter().find(|c| fields.iter().any(|f| !f(c).is_empty() && !f(first).is_empty() && f(c) != f(first))) else { continue };
+        let page = unit.wires.iter().map(|w| w.0).find(|&pi| prj.pages[pi].conn_defs.iter().any(|c| c.id == loser.id));
+        v.push(crate::issue!(Severity::Warning, page.map(|pi| (pi, loser.id)), "Connection {} has contradicting connection definition points", crate::wirenum::number_in(prj, &index, &unit)));
     }
     v
 }
 
 /// Points on no line: off their line with no wire under them to bind to, as when their
 /// wire was deleted (check `orphan_definition_point`). A pre-planned point (on no line,
-/// `from` / `to`) is none.
+/// `from` / `to`) is one only when an end of its connection is gone.
 pub fn orphans(prj: &Project) -> Vec<Issue> {
     let mut v = Vec::new();
     for (pi, pg) in prj.pages.iter().enumerate() {
-        for cd in pg.conn_defs.iter().filter(|c| !c.hidden && c.from.is_none() && !c.on_line(&pg.wires) && wire_at(pg, c.pos).is_none()) {
+        let lost = |c: &ConnDef| match c.planned() {
+            Some((a, b)) => [a, b].into_iter().any(|e| crate::model::connection::locate(prj, e).is_none()),
+            None => !c.on_line(&pg.wires) && wire_at(pg, c.pos).is_none(),
+        };
+        for cd in pg.conn_defs.iter().filter(|c| !c.hidden && lost(c)) {
             v.push(crate::issue!(Severity::Warning, Some((pi, cd.id)), "Connection definition point on page {} is not on a wire", pg.name));
         }
     }

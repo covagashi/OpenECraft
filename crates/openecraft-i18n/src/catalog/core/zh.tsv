@@ -316,7 +316,6 @@ Conductors selected for current-carrying capacity and voltage drop	导体按载�
 Conduit	导管
 Connected	已连接
 Connection definition point on page {} is not on a wire	页 {} 上的连接定义点不在导线上
-Connection definitions	连接定义
 Connection list	连接列表
 Connection point descriptions	连接点描述
 Connection point {} is in more than one pair the current passes through	连接点 {} 出现在多个电流通过的连接点对中
@@ -446,6 +445,7 @@ Daylight: the room has no window to the sky, asked for {}	日光：房间没有�
 Default {} ({})	默认 {} ({})
 Definition	定义
 Definition points on no line	不在线上的定义点
+Definition points that contradict each other	相互矛盾的定义点
 Degree	度
 Delete projects	删除项目
 Delivery date	交货日期

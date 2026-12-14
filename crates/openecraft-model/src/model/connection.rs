@@ -40,12 +40,47 @@ impl FromStr for ConnectionKey {
 
     /// Reads `<symbol id>:<pin>-<symbol id>:<pin>`, the ends in any order.
     fn from_str(text: &str) -> Result<ConnectionKey, ()> {
-        let end = |t: &str| -> Result<(u64, usize), ()> {
-            let (s, p) = t.trim().split_once(':').ok_or(())?;
-            Ok((s.trim().parse().map_err(|_| ())?, p.trim().parse().map_err(|_| ())?))
-        };
         let (a, b) = text.split_once('-').ok_or(())?;
-        Ok(ConnectionKey::new(end(a)?, end(b)?))
+        Ok(ConnectionKey::new(a.parse::<PinKey>()?.into(), b.parse::<PinKey>()?.into()))
+    }
+}
+
+/// One connection point, `(symbol id, pin index)`, written `12:0`: an end of a
+/// pre-planned connection ([`ConnDef::from`], [`ConnDef::to`]).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub struct PinKey(pub u64, pub usize);
+
+impl From<PinKey> for (u64, usize) {
+    fn from(p: PinKey) -> (u64, usize) {
+        (p.0, p.1)
+    }
+}
+
+impl fmt::Display for PinKey {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{}:{}", self.0, self.1)
+    }
+}
+
+impl FromStr for PinKey {
+    type Err = ();
+
+    fn from_str(text: &str) -> Result<PinKey, ()> {
+        let (s, p) = text.trim().split_once(':').ok_or(())?;
+        Ok(PinKey(s.trim().parse().map_err(|_| ())?, p.trim().parse().map_err(|_| ())?))
+    }
+}
+
+impl Serialize for PinKey {
+    fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        s.collect_str(self)
+    }
+}
+
+impl<'de> Deserialize<'de> for PinKey {
+    fn deserialize<D: Deserializer<'de>>(d: D) -> Result<PinKey, D::Error> {
+        let text = String::deserialize(d)?;
+        text.parse().map_err(|()| serde::de::Error::custom(format!("not a connection point: {text}")))
     }
 }
 
@@ -60,6 +95,13 @@ impl<'de> Deserialize<'de> for ConnectionKey {
         let text = String::deserialize(d)?;
         text.parse().map_err(|()| serde::de::Error::custom(format!("not a connection key: {text}")))
     }
+}
+
+/// Where the connection point `end` is (page index, symbol index), when its symbol is
+/// placed and has the pin.
+pub fn locate(prj: &Project, end: PinKey) -> Option<(usize, usize)> {
+    let (pi, si) = prj.pages.iter().enumerate().find_map(|(pi, pg)| pg.symbols.iter().position(|s| s.id == end.0).map(|si| (pi, si)))?;
+    prj.symbol(&prj.pages[pi].symbols[si].sym).is_some_and(|d| end.1 < d.pins.len()).then_some((pi, si))
 }
 
 /// The points bound to their line, by (page, line), built once per query run. A point

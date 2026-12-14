@@ -334,7 +334,6 @@ Conductors selected for current-carrying capacity and voltage drop	Ledere valgt 
 Conduit	Installationsrør
 Connected	Tilsluttet
 Connection definition point on page {} is not on a wire	Forbindelsesdefinitionspunktet på side {} ligger ikke på en ledning
-Connection definitions	Forbindelsesdefinitioner
 Connection list	Forbindelsesliste
 Connection point descriptions	Beskrivelser af tilslutningspunkter
 Connection point {} is in more than one pair the current passes through	Tilslutningspunktet {} indgår i mere end ét par, som strømmen løber igennem
@@ -464,6 +463,7 @@ Daylight: the room has no window to the sky, asked for {}	Dagslys: rummet har in
 Default {} ({})	Standard {} ({})
 Definition	Definition
 Definition points on no line	Definitionspunkter uden ledning
+Definition points that contradict each other	Definitionspunkter, der modsiger hinanden
 Degree	Grad
 Degree Celsius	Grad Celsius
 Degree Fahrenheit	Grad Fahrenheit

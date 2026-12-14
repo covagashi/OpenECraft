@@ -4,6 +4,7 @@
 1: the upper / left end of the line goes across to the right / lower arm · 2: to the left / upper arm (default 2)	1: capătul superior / stâng al liniei merge transversal spre brațul drept / inferior · 2: spre brațul stâng / superior (implicit 2)
 A cable definition needs a start and an end point	O definire de cablu necesită un punct de start și unul final
 A common blind: screen, roller_blind, blackout, venetian_25 or louvres_80	O jaluzea uzuală: screen, roller_blind, blackout, venetian_25 sau louvres_80
+A connection needs two different connection points	O conexiune are nevoie de două puncte de conexiune diferite
 A copper bar needs at least one segment	O bară de cupru necesită cel puțin un segment
 A mounting plane cannot be parallel to {}	Un plan de montaj nu poate fi paralel cu {}
 A new formula {} needs its formula	O formulă nouă {} are nevoie de formula sa
@@ -1555,6 +1556,8 @@ Wire numbering and wiring marks	Numerotarea conductoarelor și marcaje de cablar
 Wire type, e.g. H07V-K	Tip de conductor, de ex. H07V-K
 Wires crossing without connection: none, arc, bridge or gap	Fire care se încrucișează fără conexiune: none, arc, bridge sau gap
 Wires too thin for their protective device and the voltage drop of the cables (IEC 60204-1)	Conductoare prea subțiri pentru dispozitivul lor de protecție și căderea de tensiune a cablurilor (IEC 60204-1)
+With line 0: the connection point the connection leads to, <symbol id>:<pin index>	Cu line 0: punctul de conexiune spre care duce conexiunea, <id simbol>:<index pin>
+With line 0: the connection point the connection starts from, <symbol id>:<pin index>	Cu line 0: punctul de conexiune din care pornește conexiunea, <id simbol>:<index pin>
 With the daylight factor of every point of the grid	Cu factorul de lumină naturală al fiecărui punct al grilei
 Words to find in the titles, names and search terms (standards such as VDE 0100-600) of the reports	Cuvinte de căutat în titlurile, numele și termenii de căutare (standarde precum VDE 0100-600) ale rapoartelor
 Working area in x, mm	Zonă de lucru pe x, mm

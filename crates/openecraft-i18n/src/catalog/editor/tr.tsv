@@ -3395,7 +3395,9 @@ e.g. round(POWER_KW * 2, 1)	ör. round(POWER_KW * 2, 1)
 e.g. wire too short, terminal missing	ör. tel çok kısa, klemens eksik
 empty	boş
 female	dişi
+from the definition point on page {}	{} sayfasındaki tanım noktasından
 from the parts	parçalardan
+from the wire	telden
 given	verilmiş
 horizontal	yatay
 if	eğer

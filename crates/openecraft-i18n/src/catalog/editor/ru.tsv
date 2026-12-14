@@ -3394,7 +3394,9 @@ e.g. round(POWER_KW * 2, 1)	например round(POWER_KW * 2, 1)
 e.g. wire too short, terminal missing	например, провод слишком короткий, нет клеммы
 empty	пусто
 female	гнездо
+from the definition point on page {}	из точки определения на странице {}
 from the parts	из изделий
+from the wire	из провода
 given	задана
 horizontal	горизонтально
 if	если

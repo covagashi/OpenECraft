@@ -1289,8 +1289,9 @@ fn paste_drawing_items(prj: &mut Project, page_i: usize, clip: &Clip, d: P, cabl
         prj.pages[page_i].graphics_mut().images_mut().push(x);
     }
     // Only cable references backed by a portable definition may be retained. The numbers
-    // stay behind, and the points placed for them.
-    for x in clip.conn_defs.iter().filter(|x| !x.hidden) {
+    // stay behind, and the points placed for them; so do pre-planned points, which name
+    // the connection points they were planned for.
+    for x in clip.conn_defs.iter().filter(|x| !x.hidden && x.planned().is_none()) {
         let mut x = x.clone();
         let old = x.id;
         x.id = prj.new_id();

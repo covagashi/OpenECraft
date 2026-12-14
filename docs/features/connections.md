@@ -145,9 +145,15 @@ is moved, stretched, rerouted, split by an inserted symbol or joined with a wire
 The number is read from the point, so it holds through these edits; a number typed for
 the connection is the point's too. Wires carry no number: numbering a connection without a
 point places one for its number, drawn only as the wire number and moved with its wire, and
-the wire numbers of an older project move onto such points when it is opened. The check reports contradicting points and lines of
-unknown cables; the check *Definition points on no line* (`orphan_definition_point`)
-reports points beside wires.
+the wire numbers of an older project move onto such points when it is opened. When two
+points of one connection give different values, as after joining two wires, the point
+nearer the source of the connection counts; the check *Definition points that contradict
+each other* (`conflicting_definition_points`) reports the connection once. The wire
+properties show where the number comes from. A point placed on no line by the command
+`place_definition_point` plans a connection between two connection points before it is
+drawn; the command `list_connections` lists it with the values of the point. The check reports
+lines of unknown cables; the check *Definition points on no line*
+(`orphan_definition_point`) reports points beside wires.
 
 ## Connection symbols: T-junctions, corners, crossings and bridges
 

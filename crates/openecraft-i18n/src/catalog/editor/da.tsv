@@ -3395,7 +3395,9 @@ e.g. round(POWER_KW * 2, 1)	f.eks. round(POWER_KW * 2, 1)
 e.g. wire too short, terminal missing	f.eks. ledning for kort, klemme mangler
 empty	tom
 female	hun
+from the definition point on page {}	fra definitionspunktet på side {}
 from the parts	fra artiklerne
+from the wire	fra ledningen
 given	angivet
 horizontal	vandret
 if	hvis

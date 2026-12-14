@@ -4,6 +4,7 @@
 1: the upper / left end of the line goes across to the right / lower arm · 2: to the left / upper arm (default 2)	1: a vonal felső / bal vége keresztben a jobb / alsó ágba megy · 2: a bal / felső ágba (alapértelmezés 2)
 A cable definition needs a start and an end point	A kábeldefinícióhoz kezdő- és végpont szükséges
 A common blind: screen, roller_blind, blackout, venetian_25 or louvres_80	Gyakori árnyékoló: screen, roller_blind, blackout, venetian_25 vagy louvres_80
+A connection needs two different connection points	Egy összeköttetéshez két különböző csatlakozási pont kell
 A copper bar needs at least one segment	A rézsínhez legalább egy szakasz szükséges
 A mounting plane cannot be parallel to {}	Szerelősík nem lehet párhuzamos ezzel: {}
 A new formula {} needs its formula	Az új {} képlethez meg kell adni a képletet
@@ -1555,6 +1556,8 @@ Wire numbering and wiring marks	Vezetékszámozás és huzalozási jelölések
 Wire type, e.g. H07V-K	Vezetéktípus, pl. H07V-K
 Wires crossing without connection: none, arc, bridge or gap	Csatlakozás nélkül keresztező vezetékek: none, arc, bridge vagy gap
 Wires too thin for their protective device and the voltage drop of the cables (IEC 60204-1)	A védőkészülékükhöz túl vékony vezetékek és a kábelek feszültségesése (IEC 60204-1)
+With line 0: the connection point the connection leads to, <symbol id>:<pin index>	line 0 esetén: a csatlakozási pont, ahová az összeköttetés vezet, <szimbólumazonosító>:<érintkezőindex>
+With line 0: the connection point the connection starts from, <symbol id>:<pin index>	line 0 esetén: a csatlakozási pont, ahonnan az összeköttetés indul, <szimbólumazonosító>:<érintkezőindex>
 With the daylight factor of every point of the grid	A rács minden pontjának nappali fénytényezőjével
 Words to find in the titles, names and search terms (standards such as VDE 0100-600) of the reports	A kimutatások címében, nevében és keresőszavaiban (például VDE 0100-600 szabvány) keresendő szavak
 Working area in x, mm	Munkaterület x irányban, mm

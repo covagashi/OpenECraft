@@ -334,7 +334,6 @@ Conductors selected for current-carrying capacity and voltage drop	Geleiders gek
 Conduit	Installatiebuis
 Connected	Aangesloten
 Connection definition point on page {} is not on a wire	Verbindingsdefinitiepunt op pagina {} ligt niet op een draad
-Connection definitions	Verbindingsdefinities
 Connection list	Verbindingslijst
 Connection point descriptions	Beschrijvingen van aansluitpunten
 Connection point {} is in more than one pair the current passes through	Aansluitpunt {} staat in meer dan één paar waar de stroom doorheen gaat
@@ -464,6 +463,7 @@ Daylight: the room has no window to the sky, asked for {}	Daglicht: de ruimte he
 Default {} ({})	Standaard {} ({})
 Definition	Definitie
 Definition points on no line	Definitiepunten op geen lijn
+Definition points that contradict each other	Tegenstrijdige definitiepunten
 Degree	Graad
 Degree Celsius	Graad Celsius
 Degree Fahrenheit	Graad Fahrenheit

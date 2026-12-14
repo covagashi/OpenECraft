@@ -4,6 +4,7 @@
 1: the upper / left end of the line goes across to the right / lower arm · 2: to the left / upper arm (default 2)	1：直线的上 / 左端横向通往右 / 下分支 · 2：通往左 / 上分支（默认 2）
 A cable definition needs a start and an end point	电缆定义需要起点和终点
 A common blind: screen, roller_blind, blackout, venetian_25 or louvres_80	常见的遮阳帘：screen、roller_blind、blackout、venetian_25 或 louvres_80
+A connection needs two different connection points	连接需要两个不同的连接点
 A copper bar needs at least one segment	铜排至少需要一个段
 A mounting plane cannot be parallel to {}	安装平面不能与 {} 平行
 A new formula {} needs its formula	新公式 {} 需要公式内容
@@ -1540,6 +1541,8 @@ Wire numbering and wiring marks	导线编号和接线标记
 Wire type, e.g. H07V-K	导线类型，例如 H07V-K
 Wires crossing without connection: none, arc, bridge or gap	无连接交叉的导线：none、arc、bridge 或 gap
 Wires too thin for their protective device and the voltage drop of the cables (IEC 60204-1)	对其保护设备而言过细的导线以及电缆的电压降 (IEC 60204-1)
+With line 0: the connection point the connection leads to, <symbol id>:<pin index>	line 为 0 时：连接通往的连接点，<符号 ID>:<引脚索引>
+With line 0: the connection point the connection starts from, <symbol id>:<pin index>	line 为 0 时：连接起始的连接点，<符号 ID>:<引脚索引>
 With the daylight factor of every point of the grid	含网格每个点的采光系数
 Words to find in the titles, names and search terms (standards such as VDE 0100-600) of the reports	在报表的标题、名称和搜索词（如 VDE 0100-600 等标准）中查找的词
 Working area in x, mm	x 方向加工区域，mm

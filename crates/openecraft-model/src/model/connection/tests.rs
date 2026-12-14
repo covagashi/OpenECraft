@@ -94,3 +94,27 @@ fn points_placed_for_a_number_collapse_into_one() {
     set_number(&mut prj, A, "6", false);
     assert_eq!(prj.pages[0].conn_defs.iter().map(|c| (c.id, c.number.as_str())).collect::<Vec<_>>(), [(1, "6")]);
 }
+
+#[test]
+fn a_pre_planned_point_names_its_ends_and_keeps_them_through_a_save() {
+    assert_eq!("12:3".parse::<PinKey>(), Ok(PinKey(12, 3)));
+    assert!("12".parse::<PinKey>().is_err());
+    let cd = ConnDef { id: 1, from: Some(PinKey(12, 0)), to: Some(PinKey(7, 1)), number: "W1".into(), ..Default::default() };
+    let json = serde_json::to_value(&cd).unwrap();
+    assert_eq!((json["from"].as_str(), json["to"].as_str()), (Some("12:0"), Some("7:1")));
+    let back: ConnDef = serde_json::from_value(json).unwrap();
+    assert_eq!(back.planned(), Some((PinKey(12, 0), PinKey(7, 1))));
+    // On a line it is an ordinary point, and binding leaves a planned one alone.
+    assert_eq!(ConnDef { line: 5, ..back.clone() }.planned(), None);
+    let mut planned = back;
+    planned.bind(&[Wire { id: 9, a: P::default(), b: crate::geom::p(10.0, 0.0), ..Default::default() }]);
+    assert_eq!(planned.line, 0);
+}
+
+#[test]
+fn the_check_of_contradicting_points_stays_switched_off_under_its_new_name() {
+    let mut prj = Project::default();
+    prj.check_settings.disabled = vec!["connection_definitions".into()];
+    prj.normalize();
+    assert_eq!(prj.check_settings.disabled, ["conflicting_definition_points"]);
+}

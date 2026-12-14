@@ -4,6 +4,7 @@
 1: the upper / left end of the line goes across to the right / lower arm · 2: to the left / upper arm (default 2)	1: horní / levý konec čáry jde napříč k pravému / dolnímu rameni · 2: k levému / hornímu rameni (výchozí 2)
 A cable definition needs a start and an end point	Definice kabelu vyžaduje počáteční a koncový bod
 A common blind: screen, roller_blind, blackout, venetian_25 or louvres_80	Běžné stínění: screen, roller_blind, blackout, venetian_25 nebo louvres_80
+A connection needs two different connection points	Spojení potřebuje dva různé přípojné body
 A copper bar needs at least one segment	Měděná přípojnice potřebuje alespoň jeden úsek
 A mounting plane cannot be parallel to {}	Montážní rovina nemůže být rovnoběžná s {}
 A new formula {} needs its formula	Nový vzorec {} potřebuje svůj výraz
@@ -1555,6 +1556,8 @@ Wire numbering and wiring marks	Číslování vodičů a značky zapojení
 Wire type, e.g. H07V-K	Typ vodiče, např. H07V-K
 Wires crossing without connection: none, arc, bridge or gap	Vodiče křížící se bez spojení: none, arc, bridge nebo gap
 Wires too thin for their protective device and the voltage drop of the cables (IEC 60204-1)	Vodiče příliš tenké pro svůj ochranný přístroj a úbytek napětí kabelů (IEC 60204-1)
+With line 0: the connection point the connection leads to, <symbol id>:<pin index>	S line 0: přípojný bod, ke kterému spojení vede, <id symbolu>:<index pinu>
+With line 0: the connection point the connection starts from, <symbol id>:<pin index>	S line 0: přípojný bod, ze kterého spojení vychází, <id symbolu>:<index pinu>
 With the daylight factor of every point of the grid	S činitelem denní osvětlenosti každého bodu mřížky
 Words to find in the titles, names and search terms (standards such as VDE 0100-600) of the reports	Slova hledaná v názvech, jménech a hledaných výrazech (normách jako VDE 0100-600) výkazů
 Working area in x, mm	Pracovní prostor v ose x, mm

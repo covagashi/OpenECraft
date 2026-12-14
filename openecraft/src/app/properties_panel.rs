@@ -295,6 +295,7 @@ impl App {
             let numbered = wirenum::unit_of_wire(&self.session.prj, &self.session.analysis.open, id);
             let number_now = numbered.as_ref().map(|n| wirenum::number_of(&self.session.prj, n)).unwrap_or_default();
             let manual = numbered.as_ref().is_some_and(|n| wirenum::fixed_in(&self.session.prj, &openecraft_core::conndef::Index::new(&self.session.prj, n.wires.iter().map(|w| w.0)), n));
+            let number_from = numbered.as_ref().and_then(|n| number_source(&self.session.prj, n));
             let mut number = number_now.clone();
             let here = Dt::of_page(&self.session.prj.pages[pi]);
             let cables: Vec<(String, Vec<String>)> = self.session.prj.cables.iter().map(|c| (c.tag.clone(), c.core_list())).collect();
@@ -335,6 +336,9 @@ impl App {
                         .on_hover_text(tr("Applies to all wires of this connection; automatic numbering keeps manual numbers"));
                     if manual {
                         ui.weak(tr("manual"));
+                    }
+                    if let Some(from) = &number_from {
+                        ui.weak(from.as_str());
                     }
                 });
                 ui.end_row();
@@ -1062,6 +1066,17 @@ impl App {
 }
 
 /// The open edits for what the user did in a property grid.
+/// Where the number of the connection `unit` comes from, when not from the points placed
+/// for it: a definition point placed by hand (with its page) or a wire of an older file.
+fn number_source(prj: &Project, unit: &openecraft_core::netlist::Net) -> Option<String> {
+    let index = openecraft_core::conndef::Index::new(prj, unit.wires.iter().map(|w| w.0));
+    match wirenum::number_value_in(prj, &index, unit).source {
+        openecraft_core::conndef::Source::Point(id) => unit.wires.iter().map(|w| &prj.pages[w.0]).find(|pg| pg.conn_defs.iter().any(|c| c.id == id && !c.hidden)).map(|pg| tr_fmt!("from the definition point on page {}", pg.name)),
+        openecraft_core::conndef::Source::Wire => Some(tr("from the wire").to_string()),
+        openecraft_core::conndef::Source::None => None,
+    }
+}
+
 fn grid_edits(object: &properties::Object, edits: Vec<properties_ui::GridEdit>) -> Vec<Open> {
     edits
         .into_iter()

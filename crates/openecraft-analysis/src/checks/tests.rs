@@ -421,6 +421,7 @@ fn on_the_whole_project(name: &str, prj: &Project, an: &Analysis) -> Vec<Issue> 
         "twin_ferrules" => check_twin_ferrules(prj, &an.ends),
         "open_wire_ends" => check_open_wire_ends(prj),
         "orphan_definition_point" => openecraft_core::conndef::orphans(prj),
+        "conflicting_definition_points" => openecraft_core::conndef::conflicts(prj, &an.open),
         "fluid_and_process" => check_fluid_and_process(prj, &an.index, &an.open),
         "structure" => {
             let mut v: Vec<Issue> = openecraft_core::structure::problems(prj).into_iter().map(|message| Issue::plain(Severity::Warning, message, None)).collect();
@@ -465,6 +466,11 @@ fn odd_demo() -> Project {
     // A definition point on no wire.
     let point = odd.new_id();
     odd.pages[page].conn_defs.push(openecraft_core::model::ConnDef { id: point, pos: openecraft_core::geom::P { x: 2.0, y: 2.0 }, ..Default::default() });
+    // Two points on one wire that contradict each other.
+    for (x, color) in [(202.0, "BU"), (206.0, "RD")] {
+        let point = odd.new_id();
+        odd.pages[page].conn_defs.push(openecraft_core::model::ConnDef { id: point, pos: openecraft_core::geom::P { x, y: 271.0 }, line: id, t: (x - 200.0) / 8.0, color: color.into(), ..Default::default() });
+    }
     let mut frame = openecraft_core::frame::of_page(&odd, page);
     (frame.name, frame.columns) = ("Odd".into(), 4);
     openecraft_core::frame::set(&mut odd, frame).expect("the frame of the project");
@@ -502,7 +508,7 @@ fn projects() -> Vec<(String, Project)> {
 fn the_checks_that_declare_their_areas_find_what_they_found_on_the_whole_project() {
     let declared: Vec<Check> = builtin().into_iter().filter(|c| matches!(&c.reads, openecraft_core::ext::Reads::Declared(d) if !d.areas.is_empty())).collect();
     let names: Vec<&str> = declared.iter().map(|c| c.name.as_str()).collect();
-    for name in ["twin_ferrules", "structure", "devices", "single_line", "fluid_and_process", "open_wire_ends", "wires", "terminal_strips_and_plc", "letter_codes", "plc_hardware", "accessories", "busbars", "potentials", "plugs", "connectors", "temperature_rise", "separation", "loads", "page_numbers", "interruption_directions", "readability", "orphan_definition_point"] {
+    for name in ["twin_ferrules", "structure", "devices", "single_line", "fluid_and_process", "open_wire_ends", "wires", "terminal_strips_and_plc", "letter_codes", "plc_hardware", "accessories", "busbars", "potentials", "plugs", "connectors", "temperature_rise", "separation", "loads", "page_numbers", "interruption_directions", "readability", "orphan_definition_point", "conflicting_definition_points"] {
         assert!(names.contains(&name), "{name} declares its areas");
     }
     let mut found: BTreeMap<String, usize> = BTreeMap::new();

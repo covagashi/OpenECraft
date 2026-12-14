@@ -272,7 +272,7 @@ pub fn draw_sheet(d: &mut dyn Draw, prj: &Project, idx: &Index, (nets, open): (&
         draw_cable_def(d, prj, page, cd, ink);
     }
     // A point placed for a number shows as the number of its wire.
-    for cd in page.conn_defs.iter().filter(|c| !c.hidden) {
+    for cd in page.conn_defs.iter().filter(|c| !c.hidden && c.planned().is_none()) {
         d.item(Some(cd.id));
         let ink = if opts.selected.contains(&cd.id) { Ink::Selected } else { Ink::Line };
         draw_conn_def(d, page, cd, ink);

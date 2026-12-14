@@ -4,6 +4,7 @@
 1: the upper / left end of the line goes across to the right / lower arm · 2: to the left / upper arm (default 2)	1: верхний / левый конец линии идёт поперёк к правому / нижнему плечу · 2: к левому / верхнему плечу (по умолчанию 2)
 A cable definition needs a start and an end point	Определению кабеля нужны начальная и конечная точки
 A common blind: screen, roller_blind, blackout, venetian_25 or louvres_80	Типовые жалюзи: screen, roller_blind, blackout, venetian_25 или louvres_80
+A connection needs two different connection points	Соединению нужны две разные точки подключения
 A copper bar needs at least one segment	Для медной шины требуется хотя бы один участок
 A mounting plane cannot be parallel to {}	Монтажная плоскость не может быть параллельна {}
 A new formula {} needs its formula	Новой формуле {} нужно выражение
@@ -1555,6 +1556,8 @@ Wire numbering and wiring marks	Нумерация проводов и отме�
 Wire type, e.g. H07V-K	Тип провода, напр. H07V-K
 Wires crossing without connection: none, arc, bridge or gap	Провода, пересекающиеся без соединения: none, arc, bridge или gap
 Wires too thin for their protective device and the voltage drop of the cables (IEC 60204-1)	Слишком тонкие провода для их защитного устройства и падение напряжения в кабелях (IEC 60204-1)
+With line 0: the connection point the connection leads to, <symbol id>:<pin index>	При line 0: точка подключения, к которой ведёт соединение, <id символа>:<индекс вывода>
+With line 0: the connection point the connection starts from, <symbol id>:<pin index>	При line 0: точка подключения, от которой идёт соединение, <id символа>:<индекс вывода>
 With the daylight factor of every point of the grid	С коэффициентом естественной освещённости каждой точки сетки
 Words to find in the titles, names and search terms (standards such as VDE 0100-600) of the reports	Слова для поиска в названиях, именах и ключевых словах (стандартах, например VDE 0100-600) отчётов
 Working area in x, mm	Рабочая зона по x, мм

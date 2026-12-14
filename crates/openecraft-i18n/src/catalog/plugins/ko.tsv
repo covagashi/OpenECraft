@@ -4,6 +4,7 @@
 1: the upper / left end of the line goes across to the right / lower arm · 2: to the left / upper arm (default 2)	1: 선의 위 / 왼쪽 끝이 가로로 오른쪽 / 아래쪽 가지로 · 2: 왼쪽 / 위쪽 가지로 (기본 2)
 A cable definition needs a start and an end point	케이블 정의에는 시작점과 끝점이 필요합니다
 A common blind: screen, roller_blind, blackout, venetian_25 or louvres_80	일반 블라인드: screen, roller_blind, blackout, venetian_25 또는 louvres_80
+A connection needs two different connection points	연결에는 서로 다른 두 연결점이 필요합니다
 A copper bar needs at least one segment	동바에는 구간이 하나 이상 필요합니다
 A mounting plane cannot be parallel to {}	장착면은 {}와(과) 평행할 수 없음
 A new formula {} needs its formula	새 수식 {}에는 수식이 필요합니다
@@ -1540,6 +1541,8 @@ Wire numbering and wiring marks	전선 번호 지정 및 배선 표시
 Wire type, e.g. H07V-K	전선 유형 (예: H07V-K)
 Wires crossing without connection: none, arc, bridge or gap	연결 없이 교차하는 전선: none, arc, bridge 또는 gap
 Wires too thin for their protective device and the voltage drop of the cables (IEC 60204-1)	보호 장치에 비해 너무 가는 전선과 케이블의 전압 강하(IEC 60204-1)
+With line 0: the connection point the connection leads to, <symbol id>:<pin index>	line이 0일 때: 연결이 이어지는 연결점, <심볼 ID>:<핀 인덱스>
+With line 0: the connection point the connection starts from, <symbol id>:<pin index>	line이 0일 때: 연결이 시작되는 연결점, <심볼 ID>:<핀 인덱스>
 With the daylight factor of every point of the grid	그리드의 모든 점의 주광률 포함
 Words to find in the titles, names and search terms (standards such as VDE 0100-600) of the reports	보고서의 제목, 이름, 검색어 (VDE 0100-600 등 표준) 에서 찾을 단어
 Working area in x, mm	x 방향 작업 영역(mm)

@@ -3395,7 +3395,9 @@ e.g. round(POWER_KW * 2, 1)	ad es. round(POWER_KW * 2, 1)
 e.g. wire too short, terminal missing	ad es. conduttore troppo corto, morsetto mancante
 empty	vuota
 female	femmina
+from the definition point on page {}	dal punto di definizione a pagina {}
 from the parts	dagli articoli
+from the wire	dal conduttore
 given	fissata
 horizontal	orizzontale
 if	se

@@ -549,12 +549,20 @@ wird beim Öffnen des Projekts über seine Lage gebunden. Verschieben, Strecken 
 Neuverlegen des Leiters, sein Auftrennen durch ein eingefügtes Symbol und das
 Zusammenfassen mit einem Leiter in einer Flucht halten den Punkt auf seinem Stück der
 Linie; einen Punkt auf keiner Linie meldet die Prüfung `orphan_definition_point`.
-`targets`, `from`, `to` und `fixed` werden geschrieben, wirken aber noch nicht.
+`targets` und `fixed` werden geschrieben, wirken aber noch nicht.
 `place_definition_point` setzt einen Punkt über `line` und `t` (abgelehnt außerhalb von 0
 bis 1 oder für einen Leiter, der nicht auf der Seite liegt); es nimmt die Werte von
-`add_connection_definition`.
-Die Nummer einer Verbindung steht auf ihren Definitionspunkten (gesetzte Punkte zuerst,
-dann die kleinste ID), nie auf ihren Leitern: Setzen oder Ändern eines Punkts schreibt seine
+`add_connection_definition`. Mit `line` 0 setzt es einen Punkt auf keiner Linie, der die
+Verbindung zwischen `from` und `to` vorplant, zwei Anschlüssen in der Form
+`<Symbol-ID>:<Anschluss>` (abgelehnt für einen unbekannten oder zweimal denselben):
+`list_connections` führt diese Verbindung mit den Werten des Punkts und ohne `wires`, solange
+keine gezeichnete Verbindung ihren Schlüssel hat, und einen Punkt, dessen Anschluss fehlt,
+meldet `orphan_definition_point`.
+Die Nummer einer Verbindung steht auf ihren Definitionspunkten (gesetzte Punkte zuerst: auf
+einer Verbindung zwischen zwei Anschlüssen der entlang der Leiter näher an ihrer Quelle,
+sonst die kleinste ID); die Prüfung `conflicting_definition_points` meldet eine Verbindung,
+deren gesetzte Punkte verschiedene Werte geben (sie ersetzt die Prüfung
+`connection_definitions`). Auf ihren Leitern steht keine Nummer: Setzen oder Ändern eines Punkts schreibt seine
 übrigen Werte auf die Leiter (`wires_changed` zählt sie), nicht aber seine Nummer.
 `update_wire number=` und die Leiternummerierung schreiben die Nummer auf die Punkte der
 Verbindung; eine Verbindung ohne Punkt erhält einen Punkt für ihre Nummer (`hidden: true`,

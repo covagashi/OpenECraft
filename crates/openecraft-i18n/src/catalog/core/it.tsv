@@ -334,7 +334,6 @@ Conductors selected for current-carrying capacity and voltage drop	Conduttori sc
 Conduit	Tubo protettivo
 Connected	Collegato
 Connection definition point on page {} is not on a wire	Il punto di definizione collegamento a pagina {} non si trova su un conduttore
-Connection definitions	Definizioni di collegamento
 Connection list	Lista collegamenti
 Connection point descriptions	Descrizioni dei punti di connessione
 Connection point {} is in more than one pair the current passes through	Il punto di connessione {} compare in più di una coppia attraversata dalla corrente
@@ -464,6 +463,7 @@ Daylight: the room has no window to the sky, asked for {}	Luce diurna: il locale
 Default {} ({})	Predefinito {} ({})
 Definition	Definizione
 Definition points on no line	Punti di definizione su nessuna linea
+Definition points that contradict each other	Punti di definizione in contraddizione
 Degree	Grado
 Degree Celsius	Grado Celsius
 Degree Fahrenheit	Grado Fahrenheit

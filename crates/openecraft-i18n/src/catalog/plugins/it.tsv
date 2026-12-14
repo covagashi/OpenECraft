@@ -4,6 +4,7 @@
 1: the upper / left end of the line goes across to the right / lower arm · 2: to the left / upper arm (default 2)	1: l'estremità superiore / sinistra della linea va trasversalmente al braccio destro / inferiore · 2: al braccio sinistro / superiore (predefinito 2)
 A cable definition needs a start and an end point	Una definizione cavo richiede un punto iniziale e un punto finale
 A common blind: screen, roller_blind, blackout, venetian_25 or louvres_80	Una schermatura solare comune: screen, roller_blind, blackout, venetian_25 o louvres_80
+A connection needs two different connection points	Un collegamento richiede due punti di connessione diversi
 A copper bar needs at least one segment	Una barra di rame richiede almeno un tratto
 A mounting plane cannot be parallel to {}	Un piano di montaggio non può essere parallelo a {}
 A new formula {} needs its formula	Una nuova formula {} richiede la sua formula
@@ -1555,6 +1556,8 @@ Wire numbering and wiring marks	Numerazione conduttori e contrassegni di cablatu
 Wire type, e.g. H07V-K	Tipo di conduttore, ad es. H07V-K
 Wires crossing without connection: none, arc, bridge or gap	Fili che si incrociano senza collegamento: none, arc, bridge o gap
 Wires too thin for their protective device and the voltage drop of the cables (IEC 60204-1)	Conduttori troppo sottili per il loro dispositivo di protezione e caduta di tensione dei cavi (IEC 60204-1)
+With line 0: the connection point the connection leads to, <symbol id>:<pin index>	Con line 0: il punto di connessione a cui porta il collegamento, <id del simbolo>:<indice del pin>
+With line 0: the connection point the connection starts from, <symbol id>:<pin index>	Con line 0: il punto di connessione da cui parte il collegamento, <id del simbolo>:<indice del pin>
 With the daylight factor of every point of the grid	Con il fattore di luce diurna di ogni punto della griglia
 Words to find in the titles, names and search terms (standards such as VDE 0100-600) of the reports	Parole da cercare nei titoli, nomi e termini di ricerca (norme come VDE 0100-600) dei report
 Working area in x, mm	Area di lavoro in x, mm

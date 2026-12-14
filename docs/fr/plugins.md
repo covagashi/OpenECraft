@@ -551,12 +551,19 @@ l'identifiant de son fil et `t` la part de la longueur du fil depuis son extrém
 sans ligne est lié par sa position à l'ouverture du projet. Déplacer, étirer ou recâbler
 le fil, le couper par un symbole inséré et le joindre à un fil aligné gardent le point sur
 son morceau de ligne ; un point sur aucune ligne est signalé par la vérification
-`orphan_definition_point`. `targets`, `from`, `to` et `fixed` sont écrits mais n'agissent
-pas encore. `place_definition_point` place un point par `line` et `t` (refusé hors de 0 à
-1 ou pour un fil qui n'est pas sur la page) ; il prend les valeurs de
-`add_connection_definition`.
-Le numéro d'une liaison est sur ses points de définition (les points placés d'abord, puis
-le plus petit ID), jamais sur ses fils : placer ou modifier un point met ses autres valeurs
+`orphan_definition_point`. `targets` et `fixed` sont écrits mais n'agissent pas encore.
+`place_definition_point` place un point par `line` et `t` (refusé hors de 0 à 1 ou pour un
+fil qui n'est pas sur la page) ; il prend les valeurs de `add_connection_definition`. Avec
+`line` 0, il place un point sur aucune ligne qui préplanifie la liaison entre `from` et
+`to`, deux points de raccordement écrits `<id du symbole>:<broche>` (refusé pour un point
+inconnu ou deux fois le même) : `list_connections` liste cette liaison avec les valeurs du
+point et sans `wires` tant qu'aucune liaison dessinée n'a sa clé, et un point dont le point
+de raccordement a disparu est signalé par `orphan_definition_point`.
+Le numéro d'une liaison est sur ses points de définition (les points placés d'abord : sur
+une liaison entre deux points de raccordement celui qui est le plus près de sa source le
+long des fils, sinon le plus petit ID) ; la vérification `conflicting_definition_points`
+signale une liaison dont les points placés donnent des valeurs différentes (elle remplace
+la vérification `connection_definitions`). Sur ses fils, il n'y a pas de numéro : placer ou modifier un point met ses autres valeurs
 sur les fils (`wires_changed` les compte) mais pas son numéro. `update_wire number=` et la
 numérotation des fils écrivent le numéro sur les points de la liaison ; une liaison sans
 point reçoit un point placé pour son numéro (`hidden: true`, dessiné seulement comme numéro

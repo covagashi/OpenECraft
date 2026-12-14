@@ -658,7 +658,7 @@ pub fn connections(prj: &Project, nl: &Netlist, open: &Netlist) -> Vec<Connectio
             let unit = part.unwrap_or(physical);
             let number = crate::wirenum::wire_number(prj, unit);
             let held = numbered.as_ref().zip(scoped.as_ref()).and_then(|(units, s)| units.iter().find(|u| u.wires.contains(&s.wires[0])));
-            let given = crate::model::connection::values_of(&crate::model::connection::definition_points_of(&points, &held.map_or(unit, |u| &**u).wires));
+            let given = crate::model::connection::values_of(&crate::wirenum::points_in(prj, &points, held.map_or(unit, |u| &**u)));
             let number = crate::model::connection::effective(&given.number, number).text;
             let harness = crate::harness::of(prj, &pin_designation(prj, pair[0]), &pin_designation(prj, pair[1]));
             let [a, b] = ends::orient(prj, *pair, stated);
@@ -678,6 +678,40 @@ pub fn connections(prj: &Project, nl: &Netlist, open: &Netlist) -> Vec<Connectio
                 route_traced: traced.is_some(),
             });
         }
+    }
+    out.extend(planned(prj, nl, &out));
+    out
+}
+
+/// The connections not drawn yet that pre-planned definition points name (F06.8): no
+/// wires, the values of the point. The first point of a connection names it.
+// shortcut: a drawn connection does not take the values of a point planned for it; read them through the point once 2.20 is followed up.
+fn planned(prj: &Project, nl: &Netlist, drawn: &[Connection]) -> Vec<Connection> {
+    let mut seen: HashSet<ConnectionKey> = drawn.iter().map(|c| c.key).collect();
+    let mut out = Vec::new();
+    for cd in prj.pages.iter().flat_map(|pg| &pg.conn_defs) {
+        let Some((from, to)) = cd.planned() else { continue };
+        let at = |e: crate::model::connection::PinKey| crate::model::connection::locate(prj, e).map(|(page, sym)| PinRef { page, sym, pin: e.1 });
+        let (Some(a), Some(b)) = (at(from), at(to)) else { continue };
+        let key = connection_key(prj, a, b);
+        if a == b || !seen.insert(key) {
+            continue;
+        }
+        out.push(Connection {
+            key,
+            net: nl.pin_net.get(&(from.0, from.1)).map(|&n| nl.nets[n].name.clone()).unwrap_or_default(),
+            a,
+            b,
+            color: cd.color.clone(),
+            cross_section: cd.cross_section.clone(),
+            wire_type: String::new(),
+            number: cd.number.clone(),
+            cable: cd.cable.clone(),
+            core: cd.core.clone(),
+            harness: crate::harness::of(prj, &pin_designation(prj, a), &pin_designation(prj, b)),
+            wires: Vec::new(),
+            route_traced: false,
+        });
     }
     out
 }

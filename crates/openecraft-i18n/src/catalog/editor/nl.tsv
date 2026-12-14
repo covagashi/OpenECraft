@@ -3395,7 +3395,9 @@ e.g. round(POWER_KW * 2, 1)	bijv. round(POWER_KW * 2, 1)
 e.g. wire too short, terminal missing	bijv. draad te kort, klem ontbreekt
 empty	leeg
 female	bus
+from the definition point on page {}	van het definitiepunt op pagina {}
 from the parts	uit de artikelen
+from the wire	van de draad
 given	vast
 horizontal	horizontaal
 if	als

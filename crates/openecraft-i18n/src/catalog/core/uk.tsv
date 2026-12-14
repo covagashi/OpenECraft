@@ -334,7 +334,6 @@ Conductors selected for current-carrying capacity and voltage drop	Провід�
 Conduit	Монтажна труба
 Connected	Зайнято
 Connection definition point on page {} is not on a wire	Точка визначення з’єднання на сторінці {} не лежить на проводі
-Connection definitions	Визначення з’єднань
 Connection list	Перелік з’єднань
 Connection point descriptions	Описи точок підключення
 Connection point {} is in more than one pair the current passes through	Точка підключення {} входить більш ніж в одну пару, через яку проходить струм
@@ -464,6 +463,7 @@ Daylight: the room has no window to the sky, asked for {}	Денне світл�
 Default {} ({})	Типово {} ({})
 Definition	Визначення
 Definition points on no line	Точки визначення поза лінією
+Definition points that contradict each other	Суперечливі точки визначення
 Degree	Градус
 Degree Celsius	Градус Цельсія
 Degree Fahrenheit	Градус Фаренгейта

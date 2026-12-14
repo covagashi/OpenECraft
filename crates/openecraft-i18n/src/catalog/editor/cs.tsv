@@ -3395,7 +3395,9 @@ e.g. round(POWER_KW * 2, 1)	např. round(POWER_KW * 2, 1)
 e.g. wire too short, terminal missing	např. vodič je příliš krátký, chybí svorka
 empty	prázdná
 female	zdířka
+from the definition point on page {}	z bodu definice na stránce {}
 from the parts	z artiklů
+from the wire	z vodiče
 given	zadaná
 horizontal	vodorovně
 if	pokud

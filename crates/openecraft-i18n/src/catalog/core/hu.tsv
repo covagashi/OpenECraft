@@ -334,7 +334,6 @@ Conductors selected for current-carrying capacity and voltage drop	Vezetők a te
 Conduit	Védőcső
 Connected	Foglalt
 Connection definition point on page {} is not on a wire	A(z) {}. oldalon lévő összeköttetés-definíciós pont nincs vezetéken
-Connection definitions	Összeköttetés-definíciók
 Connection list	Összeköttetéslista
 Connection point descriptions	Csatlakozási pontok leírásai
 Connection point {} is in more than one pair the current passes through	A(z) {} csatlakozási pont egynél több olyan párban szerepel, amelyen át az áram folyik
@@ -464,6 +463,7 @@ Daylight: the room has no window to the sky, asked for {}	Nappali fény: a helyi
 Default {} ({})	Alapértelmezés {} ({})
 Definition	Definíció
 Definition points on no line	Vezetéken kívüli definíciós pontok
+Definition points that contradict each other	Egymásnak ellentmondó definíciós pontok
 Degree	Fok
 Degree Celsius	Celsius-fok
 Degree Fahrenheit	Fahrenheit-fok

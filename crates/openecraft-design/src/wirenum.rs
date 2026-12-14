@@ -119,12 +119,64 @@ pub fn number_of(prj: &Project, net: &Net) -> String {
 
 /// Number of a connection with the definition points of `index` (built once for many).
 pub fn number_in(prj: &Project, index: &crate::model::connection::Index, net: &Net) -> String {
-    crate::model::connection::effective(&point_number(index, net), wire_number(prj, net)).text
+    number_value_in(prj, index, net).text
+}
+
+/// The number the definition points of a connection give, with where it comes from.
+pub fn number_value_in(prj: &Project, index: &crate::model::connection::Index, net: &Net) -> crate::model::connection::Value {
+    crate::model::connection::effective(&point_number(prj, index, net), wire_number(prj, net))
 }
 
 /// The number the definition points of a connection give.
-fn point_number(index: &crate::model::connection::Index, net: &Net) -> crate::model::connection::Value {
-    crate::model::connection::values_of(&crate::model::connection::definition_points_of(index, &net.wires)).number
+fn point_number(prj: &Project, index: &crate::model::connection::Index, net: &Net) -> crate::model::connection::Value {
+    crate::model::connection::values_of(&points_in(prj, index, net)).number
+}
+
+/// The definition points of a connection ([`crate::model::connection::definition_points_of`]):
+/// of those placed by hand, on a connection between two connection points the one nearer
+/// its source along the wires comes first, else the lowest ID (decision 7 of plan 2.20).
+pub fn points_in<'a>(prj: &Project, index: &crate::model::connection::Index<'a>, net: &Net) -> Vec<&'a ConnDef> {
+    let mut v = crate::model::connection::definition_points_of(index, &net.wires);
+    if v.iter().filter(|c| !c.hidden).count() > 1 {
+        if let Some(far) = source_distances(prj, net) {
+            let d = |c: &ConnDef| far.get(&c.line).map_or(f32::INFINITY, |&(da, db, len)| (da + c.t * len).min(db + (1.0 - c.t) * len));
+            v.sort_by(|x, y| x.hidden.cmp(&y.hidden).then(d(x).total_cmp(&d(y))).then(x.id.cmp(&y.id)));
+        }
+    }
+    v
+}
+
+/// For a connection between two connection points: each wire of the page of its source
+/// ([`crate::netlist::ends::orient`]) by ID, with the length along the wires from the source to
+/// its ends `a` and `b` (infinite where not reached) and its own length.
+fn source_distances(prj: &Project, net: &Net) -> Option<HashMap<u64, (f32, f32, f32)>> {
+    let mut pins = net.pins.clone();
+    pins.sort_by_key(|p| (p.page, p.sym, p.pin));
+    pins.dedup();
+    let [a, b] = pins[..] else { return None };
+    let [src, _] = crate::netlist::ends::orient(prj, [a, b], false);
+    let s = &prj.pages[src.page].symbols[src.sym];
+    let q = prj.symbol(&s.sym).filter(|d| src.pin < d.pins.len())?.pin_world(src.pin, s.pos, s.rot, s.mirror);
+    let wires: Vec<&Wire> = net.wires.iter().filter(|w| w.0 == src.page).filter_map(|&(pi, id)| prj.pages[pi].wires.iter().find(|w| w.id == id)).collect();
+    // shortcut: wires meet at their ends only (a T onto the middle of a wire is not followed); enough for two connection points.
+    let mut dist: HashMap<(i64, i64), f32> = wires.iter().flat_map(|w| [w.a, w.b]).filter(|e| e.same(q)).map(|e| (e.key(), 0.0)).collect();
+    let mut changed = true;
+    while changed {
+        changed = false;
+        for w in &wires {
+            let len = w.a.dist(w.b);
+            for (x, y) in [(w.a, w.b), (w.b, w.a)] {
+                let Some(&d) = dist.get(&x.key()) else { continue };
+                let e = dist.entry(y.key()).or_insert(f32::INFINITY);
+                if d + len < *e {
+                    *e = d + len;
+                    changed = true;
+                }
+            }
+        }
+    }
+    let at = |k: (i64, i64)| dist.get(&k).copied().unwrap_or(f32::INFINITY);
+    Some(wires.iter().map(|w| (w.id, (at(w.a.key()), at(w.b.key()), w.a.dist(w.b)))).collect())
 }
 
 /// Whether the number of a connection is set by hand ([`ConnDef::fixes_number`]), by a

@@ -580,7 +580,9 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         params: &[
             PAGE,
             param("line", Kind::Int, tr_const!("Id of the wire")),
-            param("t", Kind::Num, tr_const!("Share of the wire's length from its start, 0 to 1")),
+            optional("t", Kind::Num, tr_const!("Share of the wire's length from its start, 0 to 1")),
+            optional("from", Kind::Str, tr_const!("With line 0: the connection point the connection starts from, <symbol id>:<pin index>")),
+            optional("to", Kind::Str, tr_const!("With line 0: the connection point the connection leads to, <symbol id>:<pin index>")),
             optional("number", Kind::Str, tr_const!("Wire number")),
             optional("color", Kind::Str, tr_const!("Wire colour, e.g. BU")),
             optional("cross_section", Kind::Str, tr_const!("Cross-section, e.g. 1.5 mm²")),
@@ -1374,10 +1376,12 @@ fn connect(prj: &mut Project, a: &Args) -> Result<Value, String> {
 }
 
 /// The number of the connection of the wire `id` on the page `page`: that of the points on the
-/// wire itself, else of the connection (the netlist is built only then).
+/// wire itself when they agree, else of the connection (the netlist is built only then).
 fn wire_number(prj: &Project, page: usize, id: u64) -> String {
-    let own = conndef::values_of(&conndef::definition_points_of(&conndef::Index::new(prj, [page]), &[(page, id)])).number.text;
-    if !own.is_empty() || !prj.pages.iter().flat_map(|pg| &pg.conn_defs).any(|c| !c.number.is_empty()) {
+    let points = conndef::definition_points_of(&conndef::Index::new(prj, [page]), &[(page, id)]);
+    let own = conndef::values_of(&points).number.text;
+    let agree = points.iter().all(|c| c.number.is_empty() || c.number == own);
+    if (!own.is_empty() && agree) || !prj.pages.iter().flat_map(|pg| &pg.conn_defs).any(|c| !c.number.is_empty()) {
         return own;
     }
     let open = openecraft_core::netlist::Netlist::build(prj, false);
@@ -2008,6 +2012,9 @@ fn add_connection_definition(prj: &mut Project, a: &Args) -> Result<Value, Strin
 fn place_definition_point(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let i = editable(prj, a.req("page"))?;
     let line = a.int("line").unwrap_or_default() as u64;
+    if line == 0 {
+        return plan_connection(prj, i, a);
+    }
     let t = num(a, "t").unwrap_or(-1.0);
     if !(0.0..=1.0).contains(&t) {
         return Err(crate::coded(crate::ErrorKind::OutOfRange, tr("The share of the wire's length must be from 0 to 1").to_string()));
@@ -2022,6 +2029,27 @@ fn place_definition_point(prj: &mut Project, a: &Args) -> Result<Value, String> 
         c.bind(&pg.wires);
     }
     Ok(id)
+}
+
+/// A point on no line for the connection from `from` to `to` (pre-planned, F06.8): it
+/// gives that connection its values, drawn or not.
+fn plan_connection(prj: &mut Project, i: usize, a: &Args) -> Result<Value, String> {
+    let end = |name: &str| -> Result<conndef::PinKey, String> {
+        let text = a.str(name).unwrap_or_default();
+        text.parse().ok().filter(|&e| conndef::locate(prj, e).is_some()).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No connection point {}", text)))
+    };
+    let (from, to) = (end("from")?, end("to")?);
+    if from == to {
+        return Err(tr("A connection needs two different connection points").to_string());
+    }
+    a.str("color").map(|v| wire_color(prj, v)).transpose()?;
+    a.str("cross_section").map(cross_section).transpose()?;
+    let class = class_arg(prj, a)?.unwrap_or_default();
+    let text = |name: &str| a.str(name).unwrap_or_default().to_string();
+    let id = prj.new_id();
+    let fixed = a.str("number").is_some_and(|n| !n.is_empty());
+    prj.pages[i].conn_defs.push(ConnDef { id, from: Some(from), to: Some(to), fixed, number: text("number"), color: text("color"), cross_section: text("cross_section"), class, ..Default::default() });
+    Ok(json!({ "id": id, "wires_changed": 0 }))
 }
 
 /// A new definition point at `pos` with the values of `a`, applied to its connection

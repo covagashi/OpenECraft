@@ -4,6 +4,7 @@
 1: the upper / left end of the line goes across to the right / lower arm · 2: to the left / upper arm (default 2)	1: linjan ylempi / vasen pää jatkuu poikittain oikeaan / alempaan haaraan · 2: vasempaan / ylempään haaraan (oletus 2)
 A cable definition needs a start and an end point	Kaapelimääritys tarvitsee alku- ja loppupisteen
 A common blind: screen, roller_blind, blackout, venetian_25 or louvres_80	Tavallinen kaihdin: screen, roller_blind, blackout, venetian_25 tai louvres_80
+A connection needs two different connection points	Yhteys tarvitsee kaksi eri liitäntäpistettä
 A copper bar needs at least one segment	Kuparikisko tarvitsee vähintään yhden osuuden
 A mounting plane cannot be parallel to {}	Asennustaso ei voi olla yhdensuuntainen tämän kanssa: {}
 A new formula {} needs its formula	Uusi kaava {} tarvitsee kaavalausekkeen
@@ -1555,6 +1556,8 @@ Wire numbering and wiring marks	Johtojen numerointi ja johdotusmerkinnät
 Wire type, e.g. H07V-K	Johdintyyppi, esim. H07V-K
 Wires crossing without connection: none, arc, bridge or gap	Ilman liitosta risteävät johtimet: none, arc, bridge tai gap
 Wires too thin for their protective device and the voltage drop of the cables (IEC 60204-1)	Suojalaitteelleen liian ohuet johdot ja kaapelien jännitteenalenema (IEC 60204-1)
+With line 0: the connection point the connection leads to, <symbol id>:<pin index>	Kun line on 0: liitäntäpiste, johon yhteys johtaa, <symbolin tunnus>:<nastan indeksi>
+With line 0: the connection point the connection starts from, <symbol id>:<pin index>	Kun line on 0: liitäntäpiste, josta yhteys lähtee, <symbolin tunnus>:<nastan indeksi>
 With the daylight factor of every point of the grid	Ruudukon jokaisen pisteen päivänvalokertoimen kanssa
 Words to find in the titles, names and search terms (standards such as VDE 0100-600) of the reports	Raporttien otsikoista, nimistä ja hakusanoista (standardeista kuten VDE 0100-600) haettavat sanat
 Working area in x, mm	Työalue x-suunnassa, mm

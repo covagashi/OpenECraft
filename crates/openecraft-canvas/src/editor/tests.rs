@@ -1035,6 +1035,7 @@ fn typed_points_place_connection_definitions() {
     frame(&mut ed, &ctx, &mut prj, 0, vec![]);
     assert_eq!(prj.pages[0].conn_defs.len(), 1);
     assert_eq!(prj.pages[0].conn_defs[0].pos, p(100.0, 60.0));
+    assert_eq!((prj.pages[0].conn_defs[0].line, prj.pages[0].conn_defs[0].t), (5, 0.375), "bound to the wire clicked");
     assert_eq!(ed.tool, Tool::ConnDef, "the tool stays for the next point");
 }
 

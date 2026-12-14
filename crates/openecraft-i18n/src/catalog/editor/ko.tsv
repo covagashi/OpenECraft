@@ -3345,7 +3345,9 @@ e.g. round(POWER_KW * 2, 1)	예: round(POWER_KW * 2, 1)
 e.g. wire too short, terminal missing	예: 전선이 너무 짧음, 단자 누락
 empty	비어 있음
 female	암
+from the definition point on page {}	{} 페이지의 정의점에서
 from the parts	부품에서
+from the wire	전선에서
 horizontal	수평
 if	만약
 inherited	상속됨

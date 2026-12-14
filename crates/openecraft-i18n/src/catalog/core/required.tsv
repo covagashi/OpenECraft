@@ -435,7 +435,6 @@ Conductors selected for current-carrying capacity and voltage drop	Leiter nach S
 Conduit	Installationsrohr	Conduit	Tubo protector
 Connected	Belegt	Raccordées	Conectadas
 Connection definition point on page {} is not on a wire	Verbindungsdefinitionspunkt auf Seite {} liegt nicht auf einer Verbindung	Le point de définition de liaison en page {} n'est pas sur un fil	El punto de definición de conexión en la página {} no está sobre un cable
-Connection definitions	Verbindungsdefinitionen	Définitions de connexion	Definiciones de conexión
 Connection list	Verbindungsliste	Liste des liaisons	Lista de conexiones
 Connection point descriptions	Anschlussbeschreibungen	Descriptions des points de connexion	Descripciones de los puntos de conexión
 Connection point {} is in more than one pair the current passes through	Der Anschlusspunkt {} steht in mehr als einem Paar, durch das der Strom fließt	Le point de connexion {} figure dans plus d'une paire que le courant traverse	El punto de conexión {} está en más de un par que atraviesa la corriente
@@ -575,6 +574,7 @@ Daylight: the room has no window to the sky, asked for {}	Tageslicht: der Raum h
 Default {} ({})	Vorgabe {} ({})	Par défaut {} ({})	Por defecto {} ({})
 Definition	Definition	Définition	Definición
 Definition points on no line	Definitionspunkte auf keiner Verbindung	Points de définition sur aucun fil	Puntos de definición sin línea
+Definition points that contradict each other	Widersprüchliche Definitionspunkte	Points de définition contradictoires	Puntos de definición contradictorios
 Degree	Grad	Degré	Grado
 Degree Celsius	Grad Celsius	Degré Celsius	Grado Celsius
 Degree Fahrenheit	Grad Fahrenheit	Degré Fahrenheit	Grado Fahrenheit

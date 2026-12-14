@@ -552,12 +552,19 @@ identificador de su hilo y `t` la fracción de la longitud del hilo desde su ext
 punto sin línea se liga por su posición al abrir el proyecto. Mover, estirar o volver a
 trazar el hilo, cortarlo con un símbolo insertado y unirlo con un hilo alineado mantienen
 el punto en su tramo de la línea; un punto sin línea lo informa la comprobación
-`orphan_definition_point`. `targets`, `from`, `to` y `fixed` se escriben pero aún no
-actúan. `place_definition_point` coloca un punto por `line` y `t` (se rechaza fuera de 0 a
-1 o para un hilo que no está en la página); toma los valores de
-`add_connection_definition`.
-El número de una conexión está en sus puntos de definición (los puntos colocados primero,
-luego el ID más bajo), nunca en sus hilos: colocar o cambiar un punto pone sus otros
+`orphan_definition_point`. `targets` y `fixed` se escriben pero aún no actúan.
+`place_definition_point` coloca un punto por `line` y `t` (se rechaza fuera de 0 a 1 o
+para un hilo que no está en la página); toma los valores de `add_connection_definition`.
+Con `line` 0 coloca un punto sin línea que planifica de antemano la conexión entre `from` y
+`to`, dos puntos de conexión escritos `<id del símbolo>:<pin>` (se rechaza uno desconocido o
+dos veces el mismo): `list_connections` lista esa conexión con los valores del punto y sin
+`wires` mientras ninguna conexión dibujada tenga su clave, y un punto cuyo punto de conexión
+ya no existe lo informa `orphan_definition_point`.
+El número de una conexión está en sus puntos de definición (los puntos colocados primero:
+en una conexión entre dos puntos de conexión el más cercano a su origen a lo largo de los
+hilos, si no el ID más bajo); la comprobación `conflicting_definition_points` informa de
+una conexión cuyos puntos colocados dan valores distintos (sustituye a la comprobación
+`connection_definitions`). En sus hilos no hay número: colocar o cambiar un punto pone sus otros
 valores en los hilos (`wires_changed` los cuenta) pero no su número. `update_wire number=`
 y la numeración de hilos escriben el número en los puntos de la conexión; una conexión sin
 punto recibe un punto colocado para su número (`hidden: true`, dibujado solo como número de

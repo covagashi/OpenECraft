@@ -3438,7 +3438,9 @@ e.g. round(POWER_KW * 2, 1)	esim. round(POWER_KW * 2, 1)
 e.g. wire too short, terminal missing	esim. johto liian lyhyt, riviliitin puuttuu
 empty	tyhjä
 female	naaras
+from the definition point on page {}	sivun {} määrityspisteestä
 from the parts	osista
+from the wire	johdosta
 given	annettu
 horizontal	vaakasuora
 if	jos

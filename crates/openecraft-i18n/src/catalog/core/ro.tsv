@@ -334,7 +334,6 @@ Conductors selected for current-carrying capacity and voltage drop	Conductoare a
 Conduit	Tub de protecție
 Connected	Ocupat
 Connection definition point on page {} is not on a wire	Punctul de definire a conexiunii de pe pagina {} nu se află pe un conductor
-Connection definitions	Definiții de conexiune
 Connection list	Listă de conexiuni
 Connection point descriptions	Descrieri ale punctelor de conexiune
 Connection point {} is in more than one pair the current passes through	Punctul de conexiune {} apare în mai multe perechi prin care trece curentul
@@ -464,6 +463,7 @@ Daylight: the room has no window to the sky, asked for {}	Lumină naturală: în
 Default {} ({})	Implicit {} ({})
 Definition	Definiție
 Definition points on no line	Puncte de definire în afara unei linii
+Definition points that contradict each other	Puncte de definire care se contrazic
 Degree	Grad
 Degree Celsius	Grad Celsius
 Degree Fahrenheit	Grad Fahrenheit

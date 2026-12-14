@@ -34,7 +34,7 @@ fn applies_to_the_whole_connection() {
     // The other connection is untouched.
     assert!(w[2].color.is_empty());
     let open = Netlist::build(&prj, false);
-    assert!(problems(&prj, &open).is_empty());
+    assert!(conflicts(&prj, &open).is_empty());
 }
 
 #[test]
@@ -53,11 +53,14 @@ fn problems_beside_wire_and_contradicting() {
     prj.pages[0].conn_defs.push(ConnDef { id: 1, pos: p(40.0, 30.0), ..Default::default() });
     prj.pages[0].conn_defs.push(ConnDef { id: 2, pos: p(40.0, 20.0), color: "BU".into(), ..Default::default() });
     prj.pages[0].conn_defs.push(ConnDef { id: 3, pos: p(60.0, 40.0), color: "BK".into(), ..Default::default() });
+    prj.pages[0].conn_defs.push(ConnDef { id: 4, pos: p(50.0, 20.0), color: "GY".into(), ..Default::default() });
+    prj.pages[0].bind_points();
     assert_eq!(apply_all(&mut prj), 2);
     let open = Netlist::build(&prj, false);
-    let issues = problems(&prj, &open);
+    let issues = conflicts(&prj, &open);
     assert!(!issues.iter().any(|i| i.target == Some((0, 1))), "a point beside the wires is an orphan only");
-    assert!(issues.iter().any(|i| i.target == Some((0, 3)) && i.severity == Severity::Warning));
+    // With no connection points to name a source, the lowest ID wins: one issue for the connection.
+    assert_eq!(issues.iter().map(|i| (i.target, i.severity)).collect::<Vec<_>>(), [(Some((0, 3)), Severity::Warning)]);
     let orphans = orphans(&prj);
     assert_eq!(orphans.iter().map(|i| (i.target, i.severity)).collect::<Vec<_>>(), [(Some((0, 1)), Severity::Warning)]);
 }
@@ -81,9 +84,10 @@ fn a_point_whose_line_is_deleted_is_an_orphan_and_keeps_its_line() {
     prj.normalize();
     assert_eq!(prj.pages[0].conn_defs[0].line, 12, "nothing there to bind to");
     assert_eq!(orphans(&prj).len(), 1);
-    // A point of a pre-planned connection is on no line on purpose.
-    prj.pages[0].conn_defs[0].from = Some(crate::model::connection::ConnectionKey::new((1, 0), (2, 0)));
-    assert!(orphans(&prj).is_empty());
+    // A point of a pre-planned connection is on no line on purpose, but its ends must be there.
+    let cd = &mut prj.pages[0].conn_defs[0];
+    (cd.line, cd.from, cd.to) = (0, Some(PinKey(1, 0)), Some(PinKey(2, 0)));
+    assert_eq!(orphans(&prj).len(), 1, "no symbols 1 and 2");
 }
 
 #[test]

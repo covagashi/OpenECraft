@@ -660,6 +660,18 @@ fn routing_autoconnect_and_definitions() {
         assert!(run(&mut s, "place_definition_point", json!({ "page": "1", "line": wire, "t": t })).unwrap_err().contains("0 to 1"));
     }
     assert_eq!(run(&mut s, "place_definition_point", json!({ "page": "1", "line": 999_999, "t": 0.5 })).unwrap_err(), "No wire with id 999999");
+    // On no line: a connection not drawn yet, from one coil to the other (F06.8).
+    let k9 = s.project().unwrap().pages[0].symbols.iter().find(|x| x.tag == "-K9").unwrap().id;
+    let (from, to) = (format!("{}:0", coil["id"]), format!("{k9}:0"));
+    let planned = run(&mut s, "place_definition_point", json!({ "page": "1", "line": 0, "from": from, "to": to, "number": "W42" })).unwrap();
+    assert_eq!(planned["wires_changed"], 0);
+    let listed = run(&mut s, "list_connections", json!({})).unwrap();
+    let key = openecraft_core::model::connection::ConnectionKey::new((coil["id"].as_u64().unwrap(), 0), (k9, 0)).to_string();
+    let c = listed.as_array().unwrap().iter().find(|c| c["key"] == key.as_str()).unwrap();
+    assert_eq!((c["number"].as_str(), c["wires"].as_array().map(Vec::len)), (Some("W42"), Some(0)));
+    assert_eq!(c["from"]["symbol"], coil["id"]);
+    assert!(run(&mut s, "place_definition_point", json!({ "page": "1", "line": 0, "from": from, "to": from })).unwrap_err().contains("two different"));
+    assert_eq!(run(&mut s, "place_definition_point", json!({ "page": "1", "line": 0, "from": from, "to": "999999:0" })).unwrap_err(), "No connection point 999999:0");
 
     let cable = run(&mut s, "add_cable_definition", json!({ "page": "1", "points": [[30, 60], [50, 60]] })).unwrap();
     assert_eq!(cable["cores"].as_array().unwrap().len(), 1);

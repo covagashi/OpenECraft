@@ -120,6 +120,33 @@ fn connections_change_all_their_wires() {
 }
 
 #[test]
+fn a_table_edit_writes_to_the_points_of_the_connection() {
+    let mut prj = demo_project();
+    let rows = table(&prj, TableKind::Connections);
+    let r = rows.iter().find(|r| r.cells[0].starts_with("-K1:14") || r.cells[1].contains("-K1:14")).unwrap().clone();
+    let (_, open) = nets(&prj);
+    let net = open.nets[open.wire_net[&r.key.parse::<u64>().unwrap()]].clone();
+    let on = |prj: &Project| -> Vec<ConnDef> { net.wires.iter().flat_map(|&(pi, line)| prj.pages[pi].conn_defs.iter().filter(move |c| c.line == line).cloned()).collect() };
+    for &(pi, line) in &net.wires {
+        prj.pages[pi].conn_defs.retain(|c| c.line != line);
+    }
+    assert!(set_cell(&mut prj, &open, TableKind::Connections, &r.key, 3, "W78", &ViewUnits::new()).unwrap());
+    let placed = on(&prj);
+    assert_eq!(placed.len(), 1, "a point placed for the number");
+    let point = placed.iter().find(|c| c.number == "W78").unwrap();
+    assert!(point.hidden && point.fixed && point.on_line(&prj.pages.iter().find(|pg| pg.wires.iter().any(|w| w.id == point.line)).unwrap().wires));
+    // A point placed by hand that gives the colour gives the new one, beside the wires.
+    let (pi, line) = net.wires[0];
+    let w = prj.pages[pi].wires.iter().find(|w| w.id == line).unwrap().clone();
+    let mut cd = ConnDef { id: prj.new_id(), pos: w.point_at(0.5), color: "BU".into(), ..Default::default() };
+    cd.bind(&prj.pages[pi].wires);
+    prj.pages[pi].conn_defs.push(cd);
+    assert!(set_cell(&mut prj, &open, TableKind::Connections, &r.key, 4, "OG", &ViewUnits::new()).unwrap());
+    assert!(on(&prj).iter().any(|c| !c.hidden && c.color == "OG"));
+    assert!(crate::wirenum::wires_of(&prj, &net).iter().all(|w| w.color == "OG"));
+}
+
+#[test]
 fn released_pages_are_not_changed() {
     let mut prj = demo_project();
     let page = prj.pages.iter().position(|p| p.symbols.iter().any(|s| s.tag == "-K1")).unwrap();

@@ -289,3 +289,80 @@ fn a_point_holds_through_rotating_mirroring_and_dragging_the_line() {
     read(&prj, &mut q, id, "W7", "dragged across");
     assert!(prj.pages[0].wires.iter().any(|w| w.id == line));
 }
+
+/// Decision 7 of plan 2.20 (PR 5): two points on a line joined from two give different
+/// numbers; the one nearer the source of the connection wins in every reader, though its
+/// ID is the higher one, and the check reports the connection once.
+#[test]
+fn two_points_on_a_joined_line_give_the_value_nearer_the_source_and_one_issue() {
+    let mut prj = Project::default();
+    let top = sym(&mut prj, "no", p(40.0, 20.0));
+    let lamp = sym(&mut prj, "lamp", p(40.0, 100.0));
+    prj.pages[0].symbols[0].tag = "-S1".into();
+    prj.pages[0].symbols[1].tag = "-S2".into();
+    let (a, b) = (pins(&prj, top)[1], pins(&prj, lamp)[0]);
+    let mid = p(a.x, (a.y + b.y) / 2.0);
+    wire(&mut prj, a, mid);
+    wire(&mut prj, mid, b);
+    let far = point(&mut prj, p(a.x, b.y - 5.0), "W2");
+    let near = point(&mut prj, p(a.x, a.y + 5.0), "W1");
+    assert!(near > far);
+    assert_eq!(routing::merge_collinear(&prj.symbol_table(), &mut prj.pages[0]), 1);
+    assert_eq!(prj.pages[0].wires.len(), 1);
+    assert_eq!(the_point(&prj, near).line, the_point(&prj, far).line, "both on the joined line");
+
+    let mut q = NetQueries::default();
+    let conns = read(&prj, &mut q, near, "W1", "joined");
+    assert_eq!(conns.len(), 1);
+    assert_eq!(prj.pages[0].symbols[conns[0].a.sym].id, top, "the source");
+    let open = Netlist::build(&prj, false);
+    let unit = &open.nets[open.wire_net[&the_point(&prj, near).line]];
+    assert_eq!(wirenum::number_of(&prj, unit), "W1");
+    let nl = Netlist::build(&prj, true);
+    let rows = openecraft_core::tables::rows(&prj, &nl, &open, openecraft_core::tables::TableKind::Connections);
+    assert_eq!(rows.iter().map(|r| r.cells[3].as_str()).collect::<Vec<_>>(), ["W1"]);
+
+    let issues = conndef::conflicts(&prj, &open);
+    assert_eq!(issues.iter().map(|i| i.target).collect::<Vec<_>>(), [Some((0, far))], "one issue, on the point that loses");
+    let check = openecraft_analysis::checks::builtin().into_iter().find(|c| c.name == "conflicting_definition_points").unwrap();
+    assert_eq!((check.run)(&prj, &openecraft_core::analysis::Analysis::build(&prj)).unwrap().len(), 1);
+
+    // The same values say nothing.
+    prj.pages[0].conn_defs.iter_mut().for_each(|c| c.number = "W1".into());
+    assert!(conndef::conflicts(&prj, &open).is_empty());
+}
+
+/// F06.8: a point on no line names a connection not drawn yet by its two connection
+/// points; it is listed with the values of the point and no wires, and every check and
+/// report takes it.
+#[test]
+fn an_unplaced_connection_is_listed_with_the_values_of_its_point() {
+    let mut prj = demo_project();
+    let with_pins: Vec<u64> = prj.pages.iter().flat_map(|pg| &pg.symbols).filter(|s| !s.tag.is_empty() && prj.symbol(&s.sym).is_some_and(|d| !d.pins.is_empty())).map(|s| s.id).collect();
+    let (s1, s2) = (with_pins[0], *with_pins.last().unwrap());
+    let id = prj.new_id();
+    let (from, to) = (conndef::PinKey(s1, 0), conndef::PinKey(s2, 0));
+    prj.pages[0].conn_defs.push(ConnDef { id, from: Some(from), to: Some(to), number: "W99".into(), color: "VT".into(), ..Default::default() });
+    let (nl, open) = (Netlist::build(&prj, true), Netlist::build(&prj, false));
+    let all = connections(&prj, &nl, &open);
+    let key = openecraft_core::model::connection::ConnectionKey::new(from.into(), to.into());
+    let planned: Vec<&Connection> = all.iter().filter(|c| c.wires.is_empty() && c.key == key).collect();
+    assert_eq!(planned.len(), 1, "{all:?}");
+    assert_eq!((planned[0].number.as_str(), planned[0].color.as_str(), planned[0].route_traced), ("W99", "VT", false));
+    assert_eq!(prj.pages[planned[0].a.page].symbols[planned[0].a.sym].id, s1, "from is the source");
+    let mut q = NetQueries::default();
+    q.sync(&prj);
+    let (qnl, qopen) = q.netlists(&prj);
+    assert_eq!(*q.connections(&prj, &qnl, &qopen), all, "incremental and full build");
+    assert!(conndef::orphans(&prj).is_empty());
+
+    let an = openecraft_analysis::checked_analysis(&prj);
+    for r in an.reports() {
+        let _ = an.report(&prj, ReportId::new(&r.name));
+    }
+    // Its symbol deleted, the point names no connection and is reported.
+    prj.pages.iter_mut().for_each(|pg| pg.symbols.retain(|s| s.id != s2));
+    let (nl, open) = (Netlist::build(&prj, true), Netlist::build(&prj, false));
+    assert!(!connections(&prj, &nl, &open).iter().any(|c| c.wires.is_empty()));
+    assert_eq!(conndef::orphans(&prj).iter().map(|i| i.target).collect::<Vec<_>>(), [Some((0, id))]);
+}

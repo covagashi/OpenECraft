@@ -3394,7 +3394,9 @@ e.g. round(POWER_KW * 2, 1)	de ex. round(POWER_KW * 2, 1)
 e.g. wire too short, terminal missing	de ex. conductor prea scurt, bornă lipsă
 empty	goală
 female	mamă
+from the definition point on page {}	de la punctul de definire de pe pagina {}
 from the parts	din articole
+from the wire	de la conductor
 given	dată
 horizontal	orizontal
 if	dacă

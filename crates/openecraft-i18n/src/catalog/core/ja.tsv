@@ -320,7 +320,6 @@ Conductors selected for current-carrying capacity and voltage drop	許容電流�
 Conduit	電線管
 Connected	接続済み
 Connection definition point on page {} is not on a wire	ページ {} の接続定義ポイントが電線上にありません
-Connection definitions	接続定義
 Connection list	接続リスト
 Connection point descriptions	接続ポイントの説明
 Connection point {} is in more than one pair the current passes through	接続ポイント {} は電流が通過する複数のペアにあります
@@ -450,6 +449,7 @@ Daylight: the room has no window to the sky, asked for {}	昼光: 部屋に空�
 Default {} ({})	既定値 {} ({})
 Definition	定義
 Definition points on no line	線上にない定義ポイント
+Definition points that contradict each other	互いに矛盾する定義ポイント
 Degree	度
 Degree Celsius	セルシウス度
 Degree Fahrenheit	ファーレンハイト度

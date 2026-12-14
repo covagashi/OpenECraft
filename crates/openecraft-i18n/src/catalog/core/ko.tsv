@@ -320,7 +320,6 @@ Conductors selected for current-carrying capacity and voltage drop	허용 전류
 Conduit	전선관
 Connected	연결됨
 Connection definition point on page {} is not on a wire	페이지 {}의 연결 정의점이 전선 위에 있지 않습니다
-Connection definitions	연결 정의
 Connection list	연결 목록
 Connection point descriptions	연결 지점 설명
 Connection point {} is in more than one pair the current passes through	연결 지점 {}이(가) 전류가 통과하는 둘 이상의 쌍에 있습니다
@@ -448,6 +447,7 @@ Daylight: the room has no window to the sky, asked for {}	주광: 방에 하늘�
 Default {} ({})	기본값 {} ({})
 Definition	정의
 Definition points on no line	선 위에 없는 정의점
+Definition points that contradict each other	서로 모순되는 정의점
 Degree	도
 Delete projects	프로젝트 삭제
 Delivery date	납품일

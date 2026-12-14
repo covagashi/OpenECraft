@@ -51,7 +51,6 @@ check connection_symbols 0.0
 report tubing_list 0.0
 check rule_sets 0.0
 report verification 0.0
-check connection_definitions 0.0
 check cable_definitions 0.0
 check buildings 0.0
 check simulation_scenarios 0.0

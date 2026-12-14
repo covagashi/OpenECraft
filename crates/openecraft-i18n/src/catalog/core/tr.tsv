@@ -334,7 +334,6 @@ Conductors selected for current-carrying capacity and voltage drop	İletkenler a
 Conduit	Tesisat borusu
 Connected	Bağlı
 Connection definition point on page {} is not on a wire	{} sayfasındaki bağlantı tanım noktası bir tel üzerinde değil
-Connection definitions	Bağlantı tanımları
 Connection list	Bağlantı listesi
 Connection point descriptions	Bağlantı noktası açıklamaları
 Connection point {} is in more than one pair the current passes through	{} bağlantı noktası, akımın geçtiği birden fazla çiftte yer alıyor
@@ -464,6 +463,7 @@ Daylight: the room has no window to the sky, asked for {}	Gün ışığı: odan�
 Default {} ({})	Varsayılan {} ({})
 Definition	Tanım
 Definition points on no line	Hiçbir hat üzerinde olmayan tanım noktaları
+Definition points that contradict each other	Birbiriyle çelişen tanım noktaları
 Degree	Derece
 Degree Celsius	Santigrat derece
 Degree Fahrenheit	Fahrenheit derece

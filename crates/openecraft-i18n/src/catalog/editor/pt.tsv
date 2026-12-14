@@ -3395,7 +3395,9 @@ e.g. round(POWER_KW * 2, 1)	p. ex. round(POWER_KW * 2, 1)
 e.g. wire too short, terminal missing	ex.: fio curto demais, borne ausente
 empty	vazia
 female	fêmea
+from the definition point on page {}	do ponto de definição na página {}
 from the parts	das peças
+from the wire	do fio
 given	fixado
 horizontal	horizontal
 if	se

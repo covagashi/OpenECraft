@@ -3397,7 +3397,9 @@ e.g. round(POWER_KW * 2, 1)	np. round(POWER_KW * 2, 1)
 e.g. wire too short, terminal missing	np. przewód za krótki, brak zacisku
 empty	pusta
 female	żeński
+from the definition point on page {}	z punktu definicji na stronie {}
 from the parts	z artykułów
+from the wire	z przewodu
 given	zadana
 horizontal	poziomo
 if	jeśli

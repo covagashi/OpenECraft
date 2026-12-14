@@ -3348,7 +3348,9 @@ e.g. round(POWER_KW * 2, 1)	例如 round(POWER_KW * 2, 1)
 e.g. wire too short, terminal missing	例如导线太短、缺少端子
 empty	空
 female	插孔
+from the definition point on page {}	来自第 {} 页的定义点
 from the parts	取自部件
+from the wire	来自导线
 horizontal	水平
 if	如果
 inherited	继承

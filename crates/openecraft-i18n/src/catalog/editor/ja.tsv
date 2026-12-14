@@ -3349,7 +3349,9 @@ e.g. round(POWER_KW * 2, 1)	例: round(POWER_KW * 2, 1)
 e.g. wire too short, terminal missing	例: 電線が短すぎる、端子がない
 empty	空
 female	メス
+from the definition point on page {}	ページ {} の定義ポイントから
 from the parts	部品から
+from the wire	電線から
 horizontal	水平
 if	条件
 inherited	継承

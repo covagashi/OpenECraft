@@ -165,8 +165,14 @@ símbolo insertado o se une con un hilo alineado. El número se lee del punto, a
 mantiene con estos cambios; un número escrito para la conexión pasa también al punto. Los
 hilos no llevan número: numerar una conexión sin punto coloca uno para su número, dibujado
 solo como número de hilo y movido con su hilo, y los números de hilo de un proyecto más
-antiguo pasan a esos puntos al abrirlo. La
-comprobación notifica los puntos contradictorios y las líneas de cables desconocidos; la
+antiguo pasan a esos puntos al abrirlo. Cuando dos puntos de una conexión dan valores
+distintos, como tras unir dos hilos, cuenta el punto más cercano al origen de la conexión;
+la comprobación *Puntos de definición contradictorios* (`conflicting_definition_points`)
+notifica la conexión una vez. Las propiedades del hilo muestran de dónde viene el número. Un
+punto colocado sin línea con el comando `place_definition_point` planifica una conexión
+entre dos puntos de conexión antes de dibujarla; el comando `list_connections` la lista con
+los valores del punto. La
+comprobación notifica las líneas de cables desconocidos; la
 comprobación *Puntos de definición sin línea* (`orphan_definition_point`) notifica los
 puntos situados junto a los hilos.
 

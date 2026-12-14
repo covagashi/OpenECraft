@@ -167,8 +167,14 @@ joint à un fil aligné. Le numéro est lu sur le point et tient donc à travers
 modifications ; un numéro saisi pour la liaison devient aussi celui du point. Les fils ne
 portent pas de numéro : numéroter une liaison sans point en place un pour son numéro,
 dessiné seulement comme numéro de fil et déplacé avec son fil, et les numéros de fil d'un
-projet plus ancien passent sur de tels points à l'ouverture. La
-vérification signale les points contradictoires et les lignes de câbles inconnus ; la
+projet plus ancien passent sur de tels points à l'ouverture. Quand deux points d'une
+liaison donnent des valeurs différentes, comme après la jonction de deux fils, le point le
+plus près de la source de la liaison compte ; la vérification *Points de définition
+contradictoires* (`conflicting_definition_points`) signale la liaison une fois. Les
+propriétés du fil montrent d'où vient le numéro. Un point placé sur aucune ligne par la
+commande `place_definition_point` planifie une liaison entre deux points de raccordement
+avant qu'elle soit dessinée ; la commande `list_connections` la liste avec les valeurs du point. La
+vérification signale les lignes de câbles inconnus ; la
 vérification *Points de définition sur aucun fil* (`orphan_definition_point`) signale
 les points à côté des fils.
 

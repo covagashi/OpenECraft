@@ -334,7 +334,6 @@ Conductors selected for current-carrying capacity and voltage drop	Vodiče zvole
 Conduit	Elektroinstalační trubka
 Connected	Obsazeno
 Connection definition point on page {} is not on a wire	Bod definice spojení na stránce {} neleží na vodiči
-Connection definitions	Definice spojení
 Connection list	Seznam spojení
 Connection point descriptions	Popisy přípojných bodů
 Connection point {} is in more than one pair the current passes through	Přípojný bod {} je ve více než jednom páru, kterým prochází proud
@@ -464,6 +463,7 @@ Daylight: the room has no window to the sky, asked for {}	Denní světlo: místn
 Default {} ({})	Výchozí {} ({})
 Definition	Definice
 Definition points on no line	Body definice mimo vedení
+Definition points that contradict each other	Protichůdné body definice
 Degree	Stupeň
 Degree Celsius	Stupeň Celsia
 Degree Fahrenheit	Stupeň Fahrenheita

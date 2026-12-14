@@ -549,6 +549,16 @@ fn set(prj: &mut Project, open: &Netlist, kind: TableKind, key: &str, column: us
                 return Err(tr_fmt!("Unknown cable {}", value));
             }
             let mut changed = false;
+            // The points placed by hand that give the colour or cross-section give the new one.
+            for &(pi, line) in net.wires.iter().filter(|_| matches!(column, 4 | 5)) {
+                for c in prj.pages[pi].conn_defs.iter_mut().filter(|c| c.line == line && !c.hidden) {
+                    let field = if column == 4 { &mut c.color } else { &mut c.cross_section };
+                    if !field.is_empty() && field != value {
+                        *field = value.to_string();
+                        changed = true;
+                    }
+                }
+            }
             for (pi, wid) in &net.wires {
                 let Some(w) = prj.pages[*pi].wires.iter_mut().find(|w| w.id == *wid) else { continue };
                 if column == 6 {

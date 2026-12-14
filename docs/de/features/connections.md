@@ -175,7 +175,13 @@ Punkt gelesen und bleibt so bei diesen Änderungen erhalten; eine für die Verbi
 eingegebene Nummer erhält auch der Punkt. Leitungen tragen keine Nummer: Das Nummerieren
 einer Verbindung ohne Punkt setzt einen Punkt für ihre Nummer, der nur als Leitungsnummer
 gezeichnet wird und mit seiner Leitung wandert, und die Leitungsnummern eines älteren
-Projekts gehen beim Öffnen auf solche Punkte über. Die Prüfung meldet widersprüchliche Punkte und
+Projekts gehen beim Öffnen auf solche Punkte über. Geben zwei Punkte einer Verbindung
+verschiedene Werte, wie nach dem Zusammenfassen zweier Leitungen, gilt der Punkt näher an
+der Quelle der Verbindung; die Prüfung *Widersprüchliche Definitionspunkte*
+(`conflicting_definition_points`) meldet die Verbindung einmal. Die Eigenschaften der
+Leitung zeigen, woher die Nummer kommt. Ein Punkt, den der Befehl `place_definition_point`
+auf keine Linie setzt, plant eine Verbindung zwischen zwei Anschlüssen, bevor sie gezeichnet
+ist; der Befehl `list_connections` führt sie mit den Werten des Punkts. Die Prüfung meldet
 Linien unbekannter Kabel; die Prüfung *Definitionspunkte auf keiner Verbindung*
 (`orphan_definition_point`) meldet Punkte neben
 Leitungen.

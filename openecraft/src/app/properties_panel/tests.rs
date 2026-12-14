@@ -161,3 +161,20 @@ fn the_pane_with_the_devices_and_properties_plugins_off_writes_nothing_and_draws
     assert!(!app.session.has_open_ops() && !app.session.can_undo());
     assert_eq!(Project::clone(&app.session.prj), before);
 }
+
+#[test]
+#[allow(deprecated)]
+fn the_number_says_where_it_comes_from() {
+    use openecraft_core::geom::p;
+    let mut prj = Project::default();
+    prj.pages[0].wires.push(Wire { id: 5, a: p(40.0, 60.0), b: p(200.0, 60.0), number: "7".into(), ..Default::default() });
+    let unit = openecraft_core::netlist::Net { wires: vec![(0, 5)], ..Default::default() };
+    assert_eq!(number_source(&prj, &unit).as_deref(), Some(tr("from the wire")));
+    let mut cd = ConnDef { id: 9, pos: p(100.0, 60.0), number: "W7".into(), ..Default::default() };
+    cd.bind(&prj.pages[0].wires);
+    prj.pages[0].conn_defs.push(cd);
+    assert_eq!(number_source(&prj, &unit), Some(tr_fmt!("from the definition point on page {}", prj.pages[0].name)));
+    // A point placed for the number is the number itself.
+    prj.pages[0].conn_defs[0].hidden = true;
+    assert_eq!(number_source(&prj, &unit), None);
+}

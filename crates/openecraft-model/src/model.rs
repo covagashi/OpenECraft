@@ -1449,7 +1449,7 @@ impl Page {
     pub fn bind_points(&mut self) {
         let wires: BTreeMap<u64, &Wire> = self.wires.iter().map(|w| (w.id, w)).collect();
         let on_line = |c: &ConnDef| wires.get(&c.line).is_some_and(|w| w.distance_to(c.pos) < ON_WIRE);
-        let loose: Vec<usize> = (0..self.conn_defs.len()).filter(|&i| self.conn_defs[i].from.is_none() && !on_line(&self.conn_defs[i])).collect();
+        let loose: Vec<usize> = (0..self.conn_defs.len()).filter(|&i| self.conn_defs[i].planned().is_none() && !on_line(&self.conn_defs[i])).collect();
         if loose.is_empty() {
             return;
         }
@@ -3178,11 +3178,13 @@ pub struct ConnDef {
     pub t: f32,
     #[serde(skip_serializing_if = "is_zero")]
     pub targets: PointTargets,
-    /// The connection of a point on no line (pre-planned).
+    /// The source end of the connection of a point on no line (pre-planned, `line` 0,
+    /// [`ConnDef::planned`]).
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub from: Option<connection::ConnectionKey>,
+    pub from: Option<connection::PinKey>,
+    /// The target end of that connection.
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub to: Option<connection::ConnectionKey>,
+    pub to: Option<connection::PinKey>,
     /// The number is set by hand: automatic numbering keeps it.
     #[serde(skip_serializing_if = "is_zero")]
     pub fixed: bool,
@@ -3509,11 +3511,19 @@ impl ConnDef {
     /// on it, else the first wire there. A point on no wire keeps its line (an orphan); a
     /// wire of no length holds none.
     pub fn bind(&mut self, wires: &[Wire]) {
+        if self.planned().is_some() {
+            return;
+        }
         let on = |w: &&Wire| !w.a.same(w.b) && w.distance_to(self.pos) < ON_WIRE;
         if let Some(w) = wires.iter().filter(on).find(|w| w.id == self.line).or_else(|| wires.iter().find(on)) {
             self.line = w.id;
             self.t = (w.a.dist(self.pos) / w.a.dist(w.b).max(1e-4)).clamp(0.0, 1.0);
         }
+    }
+
+    /// The connection of a pre-planned point (on no line): its source and target ends.
+    pub fn planned(&self) -> Option<(connection::PinKey, connection::PinKey)> {
+        self.from.zip(self.to).filter(|_| self.line == 0)
     }
 
     /// Whether it lies on its line.
@@ -3692,6 +3702,10 @@ impl Project {
         self.format = self.file_format();
         self.fix_next_id();
         self.migrate_wire_numbers();
+        // The check `connection_definitions` became `conflicting_definition_points` (plan 2.20, PR 5).
+        for name in self.check_settings.disabled.iter_mut().filter(|n| *n == "connection_definitions") {
+            *name = "conflicting_definition_points".into();
+        }
         if self.clients.get(0).is_none() {
             self.clients.add(crate::objectid::Client { number: 0, name: "local".into(), computer: String::new() });
         }
