@@ -79,7 +79,7 @@ fn run_named(argv: &[String], name: &mut Option<String>) -> Result<String, Strin
                 mcp::attach(&url, &token, std::io::stdin().lock(), std::io::stdout().lock(), |r| openecraft_client::ehttp::fetch_blocking(&r))?;
                 return Ok(String::new());
             }
-            session.mcp_tools = mcp::tools_from_env();
+            (session.mcp_tools, session.mcp_tools_restricted) = mcp::tools_from_env();
             session.mcp_root = mcp::root_from_env();
             mcp::serve(&mut session, std::io::stdin().lock(), std::io::stdout().lock())?;
             Ok(String::new())

@@ -3,7 +3,7 @@
 //! equipotential bonding and cable accessories.
 
 use crate::builtin::common::{int_in, num_in, NO_MAX};
-use crate::params::{optional, param, Args, Kind};
+use crate::params::{optional, optional_values, param, param_values, Args, Kind};
 use crate::{Ctx, Info, Plugin, Registry};
 use super::{add_ctx_commands, info, CtxSpec};
 use openecraft_core::analysis::Analysis;
@@ -43,7 +43,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         params: &[
             param("a", Kind::Str, NODE),
             param("b", Kind::Str, NODE),
-            optional("kind", Kind::Str, tr_const!("tray (default), ladder, trunking, conduit, drag_chain, buried or free")),
+            optional_values("kind", tr_const!("tray (default), ladder, trunking, conduit, drag_chain, buried or free"), &["tray", "ladder", "trunking", "conduit", "drag_chain", "buried", "free"]),
             optional("width", Kind::Num, tr_const!("Inner width in mm (0 = no limit)")),
             optional("height", Kind::Num, tr_const!("Inner height in mm (0 = no limit)")),
             optional("classes", Kind::Str, tr_const!("Allowed classes, comma separated: power, control, signal, fluid (default all)")),
@@ -92,7 +92,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         params: &[
             param("a", Kind::Str, tr_const!("Bonding point")),
             param("b", Kind::Str, tr_const!("Bonding point")),
-            optional("kind", Kind::Str, tr_const!("main (default), supplementary or functional")),
+            optional_values("kind", tr_const!("main (default), supplementary or functional"), &["main", "supplementary", "functional"]),
             optional("cross_section", Kind::Str, tr_const!("Cross-section in mm²")),
             optional("length", Kind::Num, tr_const!("Length in metres")),
             optional("part", Kind::Str, tr_const!("Part number of the conductor (per metre)")),
@@ -104,7 +104,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         help: tr_const!("Adds an accessory to a cable end: gland, EMC gland, connector, strain relief, shield clamp, protective hose, end sleeve, marker"),
         params: &[
             param("cable", Kind::Str, tr_const!("Cable tag")),
-            param("kind", Kind::Str, tr_const!("gland, emc_gland, connector, strain_relief, shield_clamp, protective_hose, end_sleeve, marker or other")),
+            param_values("kind", tr_const!("gland, emc_gland, connector, strain_relief, shield_clamp, protective_hose, end_sleeve, marker or other"), &["gland", "emc_gland", "connector", "strain_relief", "shield_clamp", "protective_hose", "end_sleeve", "marker", "other"]),
             optional("part", Kind::Str, tr_const!("Part number")),
             optional("at", Kind::Str, tr_const!("Device tag of the end (both ends if missing)")),
             optional("count", Kind::Int, tr_const!("Quantity per end (default 1)")),

@@ -60,8 +60,12 @@ pub const META: [(&str, &str, &[Param], Effect); 3] = [
         "find_tools",
         "Finds the tools beyond those offered (panel layout in 3D, PLC, terminals, harnesses, fluid power, buildings, \
 parts server, imports, revisions and more): without a query the names of all tools, with one the tools whose name or \
-description has every word, with their description",
-        &[optional("query", Kind::Str, "Words in the name or description of the tool")],
+description has every word, with their description. limit and offset page through the result (default limit 100)",
+        &[
+            optional("query", Kind::Str, "Words in the name or description of the tool"),
+            optional("limit", Kind::Int, "Most tools to return, 1 to 500 (default 100)").range(1, 500),
+            optional("offset", Kind::Int, "Tools to skip before the returned ones (default 0)").range(0, 1000000),
+        ],
         Effect::Read,
     ),
     ("describe_tool", "Shows the description and the parameters (JSON schema) of any tool", &[param("name", Kind::Str, "Name of the tool")], Effect::Read),
@@ -103,7 +107,8 @@ impl ToolInfo {
             "title": title,
             "description": self.help,
             "inputSchema": self.schema(),
-            "annotations": { "title": title, "readOnlyHint": self.effect == Effect::Read, "destructiveHint": self.effect == Effect::Change, "openWorldHint": self.open_world },
+            "outputSchema": { "type": "object", "additionalProperties": true },
+            "annotations": { "title": title, "readOnlyHint": self.effect == Effect::Read, "destructiveHint": self.effect == Effect::Change, "idempotentHint": self.effect == Effect::Read, "openWorldHint": self.open_world },
         })
     }
 }
@@ -149,19 +154,33 @@ pub trait Host {
 }
 
 /// The tools listed to an agent: names or prefixes ending in `*`, `core` for [`CORE`],
-/// `*` (or nothing) for all of them.
+/// `*` (or nothing) for all of them. A restricted offer is a security boundary: the
+/// meta tools only find, describe and call the tools it offers. An unrestricted one
+/// only shortens the list, and the meta tools reach every tool of the host.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Offer {
     pub patterns: Vec<String>,
+    pub restricted: bool,
 }
 
 impl Offer {
+    /// An offer that restricts the agent to the tools it names.
     pub fn new(patterns: Vec<String>) -> Offer {
-        Offer { patterns }
+        Offer { patterns, restricted: true }
+    }
+
+    /// An offer that only shortens the list; the meta tools reach the rest.
+    pub fn listing(patterns: Vec<String>) -> Offer {
+        Offer { patterns, restricted: false }
     }
 
     pub fn core() -> Offer {
-        Offer { patterns: vec!["core".into()] }
+        Offer::listing(vec!["core".into()])
+    }
+
+    /// Whether a tool may be reached at all, also through `call_tool`.
+    pub fn reaches(&self, name: &str) -> bool {
+        !self.restricted || self.offers(name)
     }
 
     /// Every tool is listed, so that no meta tools are needed.
@@ -207,24 +226,52 @@ pub fn target(name: &str, args: &Map<String, Value>) -> Result<(String, Map<Stri
     Ok((inner.to_string(), inner_args))
 }
 
-/// `find_tools` and `describe_tool`; `None` for other tools.
+/// `find_tools` and `describe_tool`; `None` for other tools. A restricted offer
+/// bounds them to the tools it offers, like every other call.
 pub fn meta(host: &dyn Host, offer: &Offer, name: &str, args: &Map<String, Value>) -> Option<Result<Value, String>> {
+    let (_, _, params, _) = META.iter().find(|(m, ..)| *m == name && *m != "call_tool")?;
+    if let Err(e) = params::check(params, args) {
+        return Some(Err(e));
+    }
     let text = |key: &str| args.get(key).and_then(Value::as_str).unwrap_or_default().trim().to_string();
     match name {
         "find_tools" => {
+            let a = Args(args);
+            let limit = a.int("limit").unwrap_or(100);
+            let offset = a.int("offset").unwrap_or(0);
+            if !(1..=500).contains(&limit) || offset < 0 {
+                return Some(Err(openecraft_api::coded(
+                    openecraft_api::ErrorKind::OutOfRange,
+                    format!("limit must be 1 to 500 and offset at least 0 (got limit {limit}, offset {offset})"),
+                )));
+            }
+            let (limit, offset) = (limit as usize, offset as usize);
             let words: Vec<String> = text("query").split_whitespace().map(|w| w.to_lowercase().replace('_', " ")).collect();
-            let tools = host.tools();
+            let tools: Vec<ToolInfo> = host.tools().into_iter().filter(|t| offer.reaches(&t.name)).collect();
             // Tools of another server are named with why, so that an agent does not look for them.
-            let elsewhere: Vec<Value> = host
-                .elsewhere()
-                .iter()
-                .filter(|(name, _)| words.iter().all(|w| name.replace('_', " ").contains(w.as_str())))
-                .map(|(name, why)| json!({ "name": name, "why": why }))
-                .collect();
+            let elsewhere: Vec<Value> = if offer.restricted {
+                Vec::new()
+            } else {
+                host.elsewhere()
+                    .iter()
+                    .filter(|(name, _)| words.iter().all(|w| name.replace('_', " ").contains(w.as_str())))
+                    .map(|(name, why)| json!({ "name": name, "why": why }))
+                    .collect()
+            };
             let elsewhere = (!elsewhere.is_empty()).then(|| json!(elsewhere));
+            let page = |total: usize, tools: Vec<Value>| {
+                let next = offset + tools.len();
+                let mut out = json!({ "total": total, "offset": offset, "tools": tools });
+                if next < total {
+                    out["next_offset"] = json!(next);
+                }
+                with_elsewhere(out, elsewhere)
+            };
             if words.is_empty() {
                 let names: Vec<&str> = tools.iter().map(|t| t.name.as_str()).collect();
-                return Some(Ok(with_elsewhere(json!({ "total": names.len(), "tools": names }), elsewhere)));
+                let total = names.len();
+                let shown: Vec<Value> = names.into_iter().skip(offset).take(limit).map(Value::from).collect();
+                return Some(Ok(page(total, shown)));
             }
             let hits: Vec<Value> = tools
                 .iter()
@@ -234,11 +281,24 @@ pub fn meta(host: &dyn Host, offer: &Offer, name: &str, args: &Map<String, Value
                 })
                 .map(|t| json!({ "name": t.name, "description": t.help, "offered": offer.offers(&t.name) }))
                 .collect();
-            Some(Ok(with_elsewhere(json!({ "total": hits.len(), "tools": hits }), elsewhere)))
+            let total = hits.len();
+            Some(Ok(page(total, hits.into_iter().skip(offset).take(limit).collect())))
         }
         "describe_tool" => {
             let tool = text("name");
-            Some(host.tools().into_iter().find(|t| t.name == tool).map(|t| t.describe()).ok_or_else(|| missing(host, &tool)))
+            if !offer.reaches(&tool) {
+                return Some(Err(openecraft_api::coded(
+                    openecraft_api::ErrorKind::Refused,
+                    format!("{tool} is not among the tools this MCP server offers (OPENECRAFT_MCP_TOOLS)"),
+                )));
+            }
+            Some(
+                host.tools()
+                    .into_iter()
+                    .find(|t| t.name == tool)
+                    .map(|t| t.describe())
+                    .ok_or_else(|| missing(host, &tool)),
+            )
         }
         _ => None,
     }
@@ -587,7 +647,7 @@ const EDITOR_TOOLS: [(&str, &str, &[Param]); 4] = [
 
 /// The tools offered by the assistant of the editor.
 pub fn editor_offer() -> Offer {
-    Offer::new(["core", "get_selection", "show_items", "open_page", "set_selection", "preview"].map(String::from).to_vec())
+    Offer::listing(["core", "get_selection", "show_items", "open_page", "set_selection", "preview"].map(String::from).to_vec())
 }
 
 /// The tools of the open project in the editor: those of [`ProjectHost`] and what the

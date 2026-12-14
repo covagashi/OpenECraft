@@ -1363,6 +1363,7 @@ Minimum operating temperature	Minimale Betriebstemperatur	Température de servic
 Minute	Minute	Minute	Minuto
 Mirror contacts	Spiegelkontakte	Contacts miroirs	Contactos espejo
 Mirrored	Gespiegelt	En miroir	Reflejado
+Missing parameter: {} ({})	Fehlender Parameter: {} ({})	Paramètre manquant : {} ({})	Falta el parámetro: {} ({})
 Mission time	Gebrauchsdauer	Durée de mission	Tiempo de misión
 Model view	Modellansicht	Vue du modèle	Vista del modelo
 Moisture	Feuchte	Humidité	Humedad
@@ -1753,6 +1754,9 @@ Paper format of the plot frame	Papierformat des Plotrahmens	Format de papier du 
 Paper format, orientation and size of the plot frame	Papierformat, Ausrichtung und Größe des Plotrahmens	Format de papier, orientation et taille du cadre	Formato de papel, orientación y tamaño del marco
 Paper size	Papierformat	Format de papier	Tamaño de papel
 Parallel to the roof on roof hooks	Parallel zum Dach auf Dachhaken	Parallèle au toit sur crochets de toit	Paralelo a la cubierta sobre ganchos de tejado
+Parameter {} must be between {} and {} (got {})	Parameter {} muss zwischen {} und {} liegen (erhalten: {})	Le paramètre {} doit être entre {} et {} (reçu : {})	El parámetro {} debe estar entre {} y {} (recibido: {})
+Parameter {} must be one of {} (got {})	Parameter {} muss einer von {} sein (erhalten: {})	Le paramètre {} doit être l'un de {} (reçu : {})	El parámetro {} debe ser uno de {} (recibido: {})
+Parameter {} must be {} (got {})	Parameter {} muss {} sein (erhalten: {})	Le paramètre {} doit être {} (reçu : {})	El parámetro {} debe ser {} (recibido: {})
 Parking garage	Parkhaus, Tiefgarage	Parking couvert	Aparcamiento cubierto
 Part accessories	Artikelzubehör	Accessoires d'articles	Accesorios de artículos
 Part description	Artikelbeschreibung	Description de l'article	Descripción del artículo
@@ -2815,6 +2819,7 @@ Unknown name {} in the formula	Unbekannter Name {} in der Formel	Nom inconnu {} 
 Unknown object: {}	Unbekanntes Objekt: {}	Objet inconnu : {}	Objeto desconocido: {}
 Unknown output mode {}, use colour, grey or bw	Unbekannter Ausgabemodus {}, verwenden Sie colour, grey oder bw	Mode de sortie {} inconnu, utilisez colour, grey ou bw	Modo de salida {} desconocido, use colour, grey o bw
 Unknown override level: {}	Unbekannte Ebene für Werte: {}	Niveau de valeur inconnu : {}	Nivel de valores desconocido: {}
+Unknown parameter: {} (known: {})	Unbekannter Parameter: {} (bekannt: {})	Paramètre inconnu : {} (connus : {})	Parámetro desconocido: {} (conocidos: {})
 Unknown property {} in the format	Unbekannte Eigenschaft {} im Format	Propriété inconnue {} dans le format	Propiedad desconocida {} en el formato
 Unknown replacement table {} in the format	Unbekannte Ersetzungstabelle {} im Format	Table de remplacement {} inconnue dans le format	Tabla de sustitución {} desconocida en el formato
 Unknown revision	Unbekannte Revision	Révision inconnue	Revisión desconocida

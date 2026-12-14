@@ -26,7 +26,7 @@ pub use openecraft_core::engine::Ctx;
 pub use openecraft_core::error_kind::{coded, kind_of, ErrorKind};
 pub use openecraft_core::simulation::models::{Declared as DeclaredDeviceModel, Model as DeviceModel};
 pub use openecraft_core::table::Table;
-pub use params::{optional, param, Args, Kind, Param, Text};
+pub use params::{optional, optional_values, param, param_values, Args, Kind, Param, Text, Values};
 
 use serde::{Deserialize, Serialize};
 

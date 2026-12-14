@@ -21,11 +21,56 @@ pub use mcp::PROTOCOL_VERSION;
 pub use openecraft_assistant::host::{CORE, META};
 
 /// Names of the tools to offer, from `OPENECRAFT_MCP_TOOLS` (comma separated; `parts_*`
-/// for all tools starting with `parts_`, `core` for [`CORE`], `*` for all). Without it
-/// the core tools: the list of all of them is too long for the context of an agent.
-pub fn tools_from_env() -> Vec<String> {
-    let names: Vec<String> = std::env::var("OPENECRAFT_MCP_TOOLS").unwrap_or_default().split(',').map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).collect();
-    if names.is_empty() { vec!["core".into()] } else { names }
+/// for all tools starting with `parts_`, `core` for [`CORE`], `*` for all), and whether
+/// they restrict the agent: naming tools is a boundary the meta tools cannot cross.
+/// Without it the core tools are listed (the list of all of them is too long for the
+/// context of an agent) and the meta tools reach the rest.
+pub fn tools_from_env() -> (Vec<String>, bool) {
+    let names: Vec<String> = std::env::var("OPENECRAFT_MCP_TOOLS")
+        .unwrap_or_default()
+        .split(',')
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty())
+        .collect();
+    if names.is_empty() {
+        (vec!["core".into()], false)
+    } else {
+        (names, true)
+    }
+}
+
+/// Longest message of one line, as on the HTTP endpoint of the editor.
+const MAX_LINE: usize = 16 << 20;
+
+/// The next line of `input`, bounded: `Ok(None)` at the end, `Err` for a line that
+/// is too long or not UTF-8, which is skipped so the server keeps serving.
+fn next_line(input: &mut impl BufRead) -> Result<Option<Result<String, String>>, String> {
+    let mut bytes = Vec::new();
+    let mut too_long = false;
+    loop {
+        let chunk = input.fill_buf().map_err(|e| e.to_string())?;
+        if chunk.is_empty() {
+            if bytes.is_empty() && !too_long {
+                return Ok(None);
+            }
+            break;
+        }
+        let end = chunk.iter().position(|b| *b == b'\n').map_or(chunk.len(), |i| i + 1);
+        if bytes.len() + end > MAX_LINE {
+            too_long = true;
+        } else if !too_long {
+            bytes.extend_from_slice(&chunk[..end]);
+        }
+        let done = chunk[end - 1] == b'\n';
+        input.consume(end);
+        if done {
+            break;
+        }
+    }
+    if too_long {
+        return Ok(Some(Err(format!("message too long: one line may have at most {MAX_LINE} bytes"))));
+    }
+    Ok(Some(String::from_utf8(bytes).map_err(|_| "message is not UTF-8".to_string())))
 }
 
 /// Folder the files of the MCP tools must be in, from `OPENECRAFT_MCP_ROOT` (`*`:
@@ -40,7 +85,21 @@ pub fn root_from_env() -> Option<PathBuf> {
 }
 
 /// Parameters of the tools that name files or folders.
-const PATH_PARAMS: [&str; 13] = ["path", "output", "folder", "database", "target", "template", "macros", "logo", "base", "ours", "theirs", "board", "workspaces"];
+const PATH_PARAMS: [&str; 13] = [
+    "path",
+    "output",
+    "folder",
+    "database",
+    "target",
+    "template",
+    "macros",
+    "logo",
+    "base",
+    "ours",
+    "theirs",
+    "board",
+    "workspaces",
+];
 
 /// Parameters of one tool that name a file unless they hold its content (JSON, starting with `{`), where the
 /// same name is no file in other tools (the check scheme of `check`, the report scheme of `report`).
@@ -51,7 +110,13 @@ const PATH_LIST_PARAMS: [&str; 1] = ["files"];
 
 /// Parameters that are ids of the vault, a format, the content of a file or a git revision, not files
 /// (tool, parameter).
-const NOT_PATHS: [(&str, &str); 5] = [("vault_browse", "folder"), ("vault_upload", "folder"), ("convert_project", "format"), ("create_symbol_from_image", "data"), ("resolve_client_clash", "theirs")];
+const NOT_PATHS: [(&str, &str); 5] = [
+    ("vault_browse", "folder"),
+    ("vault_upload", "folder"),
+    ("convert_project", "format"),
+    ("create_symbol_from_image", "data"),
+    ("resolve_client_clash", "theirs"),
+];
 
 /// A path as people write it: without the `\\?\` prefix of a canonical Windows path.
 fn shown(path: &Path) -> String {
@@ -67,7 +132,13 @@ fn path_values<'a>(tool: &str, args: &'a Map<String, Value>) -> Vec<(&'a str, &'
         .flat_map(|(name, value)| {
             let list = PATH_LIST_PARAMS.contains(&name);
             let own = TOOL_PATH_PARAMS.contains(&(tool, name)) && !value.trim_start().starts_with('{');
-            let values: Vec<&str> = if list { value.split(';').collect() } else if PATH_PARAMS.contains(&name) || own { vec![value] } else { Vec::new() };
+            let values: Vec<&str> = if list {
+                value.split(';').collect()
+            } else if PATH_PARAMS.contains(&name) || own {
+                vec![value]
+            } else {
+                Vec::new()
+            };
             values.into_iter().map(move |v| (name, v.trim()))
         })
         // Built-in templates are names, not files.
@@ -78,12 +149,22 @@ fn path_values<'a>(tool: &str, args: &'a Map<String, Value>) -> Vec<(&'a str, &'
 /// Relative file and folder parameters of a call are relative to `root`, not to the
 /// folder the client started the server in (Claude Desktop and others choose it).
 fn anchor(root: &Path, tool: &str, args: &mut Map<String, Value>) {
-    let relative: Vec<(String, String)> = path_values(tool, args).into_iter().filter(|(_, p)| Path::new(p).is_relative()).map(|(n, p)| (n.to_string(), p.to_string())).collect();
+    let relative: Vec<(String, String)> = path_values(tool, args)
+        .into_iter()
+        .filter(|(_, p)| Path::new(p).is_relative())
+        .map(|(n, p)| (n.to_string(), p.to_string()))
+        .collect();
     for (name, path) in relative {
-        let Some(Value::String(value)) = args.get_mut(&name) else { continue };
+        let Some(Value::String(value)) = args.get_mut(&name) else {
+            continue;
+        };
         let full = root.join(&path).display().to_string();
         *value = if PATH_LIST_PARAMS.contains(&name.as_str()) {
-            value.split(';').map(|v| if v.trim() == path { full.clone() } else { v.trim().to_string() }).collect::<Vec<_>>().join("; ")
+            value
+                .split(';')
+                .map(|v| if v.trim() == path { full.clone() } else { v.trim().to_string() })
+                .collect::<Vec<_>>()
+                .join("; ")
         } else {
             full
         };
@@ -93,7 +174,11 @@ fn anchor(root: &Path, tool: &str, args: &mut Map<String, Value>) {
 /// The absolute path without `.` and `..`, its existing part with symbolic links
 /// resolved.
 pub(crate) fn resolve(path: &Path) -> PathBuf {
-    let full = if path.is_absolute() { path.to_path_buf() } else { std::env::current_dir().unwrap_or_default().join(path) };
+    let full = if path.is_absolute() {
+        path.to_path_buf()
+    } else {
+        std::env::current_dir().unwrap_or_default().join(path)
+    };
     let mut out = PathBuf::new();
     for c in full.components() {
         match c {
@@ -107,7 +192,9 @@ pub(crate) fn resolve(path: &Path) -> PathBuf {
     let mut missing = Vec::new();
     let mut existing = out.as_path();
     while !existing.exists() {
-        let (Some(name), Some(parent)) = (existing.file_name(), existing.parent()) else { break };
+        let (Some(name), Some(parent)) = (existing.file_name(), existing.parent()) else {
+            break;
+        };
         missing.push(name.to_owned());
         existing = parent;
     }
@@ -121,7 +208,10 @@ fn confine(root: &Path, tool: &str, args: &Map<String, Value>) -> Result<(), Str
     let root = resolve(root);
     for (_, path) in path_values(tool, args) {
         if !resolve(Path::new(path)).starts_with(&root) {
-            return Err(openecraft_api::coded(openecraft_api::ErrorKind::Refused, format!("{} is outside {}, the folder this MCP server may use (OPENECRAFT_MCP_ROOT)", shown(Path::new(path)), shown(&root))));
+            return Err(openecraft_api::coded(
+                openecraft_api::ErrorKind::Refused,
+                format!("{} is outside {}, the folder this MCP server may use (OPENECRAFT_MCP_ROOT)", shown(Path::new(path)), shown(&root)),
+            ));
         }
     }
     Ok(())
@@ -161,7 +251,13 @@ impl Cli<'_> {
 
 impl Host for Cli<'_> {
     fn tools(&self) -> Vec<ToolInfo> {
-        let info = |e: &tools::Entry| ToolInfo { name: e.name().into(), help: e.help().into(), params: e.params().to_vec(), effect: e.effect(), open_world: e.open_world(self.0) };
+        let info = |e: &tools::Entry| ToolInfo {
+            name: e.name().into(),
+            help: e.help().into(),
+            params: e.params().to_vec(),
+            effect: e.effect(),
+            open_world: e.open_world(self.0),
+        };
         tools::entries(self.0).iter().map(info).collect()
     }
 
@@ -194,10 +290,18 @@ impl Host for Cli<'_> {
     }
 }
 
-pub fn serve(session: &mut Session, input: impl BufRead, mut output: impl Write) -> Result<(), String> {
+pub fn serve(session: &mut Session, mut input: impl BufRead, mut output: impl Write) -> Result<(), String> {
     session.origin = openecraft_core::engine::Origin::Mcp;
-    for line in input.lines() {
-        let line = line.map_err(|e| e.to_string())?;
+    while let Some(line) = next_line(&mut input)? {
+        let line = match line {
+            Ok(line) => line,
+            Err(e) => {
+                writeln!(output, "{}", mcp::error(Value::Null, -32700, &format!("parse error: {e}")))
+                    .and_then(|_| output.flush())
+                    .map_err(|e| e.to_string())?;
+                continue;
+            }
+        };
         if line.trim().is_empty() {
             continue;
         }
@@ -214,7 +318,11 @@ pub fn serve(session: &mut Session, input: impl BufRead, mut output: impl Write)
 
 /// Answer to one message; `None` for notifications and responses.
 pub fn handle(session: &mut Session, msg: &Value) -> Option<Value> {
-    let offer = Offer::new(session.mcp_tools.clone());
+    let offer = if session.mcp_tools_restricted {
+        Offer::new(session.mcp_tools.clone())
+    } else {
+        Offer::listing(session.mcp_tools.clone())
+    };
     log::trace!("{}", mcp::method(msg).unwrap_or("response"));
     mcp::handle(&mut Cli(session), &offer, msg)
 }
@@ -227,28 +335,86 @@ pub fn editor_from(url: Option<&str>, token: Option<&str>) -> Result<(String, St
     let token = token.map(str::to_string).or_else(|| env("OPENECRAFT_EDITOR_TOKEN"));
     match (url, token) {
         (Some(url), Some(token)) => Ok((url.trim().to_string(), token.trim().to_string())),
-        _ => Err(openecraft_i18n::tr("mcp --attach needs the address and the token of the editor (AI assistant settings): --attach <url> --token <token> or OPENECRAFT_EDITOR_URL and OPENECRAFT_EDITOR_TOKEN").to_string()),
+        _ => Err(openecraft_i18n::tr(
+            "mcp --attach needs the address and the token of the editor (AI assistant settings): --attach <url> --token <token> or OPENECRAFT_EDITOR_URL and OPENECRAFT_EDITOR_TOKEN",
+        )
+        .to_string()),
     }
 }
 
 /// Passes the messages of stdin to the MCP server of the running editor and its
-/// answers to stdout: for agents that start their servers as programs.
-pub fn attach(url: &str, token: &str, input: impl BufRead, mut output: impl Write, send: impl Fn(openecraft_client::ehttp::Request) -> Result<openecraft_client::ehttp::Response, String>) -> Result<(), String> {
-    for line in input.lines() {
-        let line = line.map_err(|e| e.to_string())?;
+/// answers to stdout: for agents that start their servers as programs. The MCP
+/// headers of the message (protocol version, method, tool or prompt name) go with
+/// it, as the endpoint checks them.
+pub fn attach(
+    url: &str,
+    token: &str,
+    mut input: impl BufRead,
+    mut output: impl Write,
+    send: impl Fn(openecraft_client::ehttp::Request) -> Result<openecraft_client::ehttp::Response, String>,
+) -> Result<(), String> {
+    // The version negotiated with `initialize`, for the messages after it.
+    let mut negotiated: Option<String> = None;
+    while let Some(line) = next_line(&mut input)? {
+        let line = match line {
+            Ok(line) => line,
+            Err(e) => {
+                writeln!(output, "{}", mcp::error(Value::Null, -32700, &format!("parse error: {e}")))
+                    .and_then(|_| output.flush())
+                    .map_err(|e| e.to_string())?;
+                continue;
+            }
+        };
         if line.trim().is_empty() {
             continue;
         }
-        let id = serde_json::from_str::<Value>(&line).ok().and_then(|v| v.get("id").cloned());
+        let message = serde_json::from_str::<Value>(&line).ok();
+        let id = message.as_ref().and_then(|v| v.get("id")).cloned();
+        let version = message
+            .as_ref()
+            .and_then(|v| {
+                v.pointer("/params/_meta/io.modelcontextprotocol~1protocolVersion")
+                    .or_else(|| v.pointer("/params/protocolVersion"))
+                    .and_then(Value::as_str)
+                    .map(str::to_string)
+            })
+            .or_else(|| negotiated.clone());
         let mut request = openecraft_client::ehttp::Request::post(url, line.into_bytes());
         request.headers.insert("Content-Type", "application/json");
         request.headers.insert("Accept", "application/json, text/event-stream");
         request.headers.insert("Authorization", format!("Bearer {token}"));
+        if let Some(version) = &version {
+            request.headers.insert("MCP-Protocol-Version", version.clone());
+        }
+        if let Some(method) = message.as_ref().and_then(mcp::method) {
+            request.headers.insert("Mcp-Method", method.to_string());
+            if matches!(method, "tools/call" | "prompts/get" | "resources/read") {
+                if let Some(name) = message.as_ref().and_then(|v| v.pointer("/params/name")).and_then(Value::as_str) {
+                    request.headers.insert("Mcp-Name", name.to_string());
+                }
+            }
+        }
         request.timeout = None;
         let reply = match send(request) {
-            Ok(r) if r.status == 200 => Some(String::from_utf8_lossy(&r.bytes).trim().to_string()),
+            Ok(r) if r.status == 200 => {
+                let text = String::from_utf8_lossy(&r.bytes).trim().to_string();
+                if let Some(version) = serde_json::from_str::<Value>(&text)
+                    .ok()
+                    .and_then(|v| v.pointer("/result/protocolVersion").and_then(Value::as_str).map(str::to_string))
+                {
+                    negotiated = Some(version);
+                }
+                Some(text)
+            }
             Ok(r) if r.status == 202 => None,
-            Ok(r) => id.map(|id| mcp::error(id, -32000, &format!("the editor answered {} {}", r.status, r.status_text)).to_string()),
+            Ok(r) => id.map(|id| {
+                let body = String::from_utf8_lossy(&r.bytes).trim().to_string();
+                if body.starts_with('{') {
+                    body
+                } else {
+                    mcp::error(id, -32000, &format!("the editor answered {} {}", r.status, r.status_text)).to_string()
+                }
+            }),
             Err(e) => id.map(|id| mcp::error(id, -32000, &format!("the editor cannot be reached: {e}")).to_string()),
         };
         if let Some(reply) = reply.filter(|r| !r.is_empty()) {

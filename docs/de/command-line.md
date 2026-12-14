@@ -445,7 +445,11 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   Wörter einer Anfrage enthält), `describe_tool` (Beschreibung und Parameter) und
   `call_tool` (ruft ein beliebiges Werkzeug über seinen Namen auf). Durch Kommas
   getrennte Namen wählen andere Werkzeuge, `parts_*` alle Werkzeuge, die mit `parts_`
-  beginnen, `*` alle (z. B. `core,panel*,parts_*`).
+  beginnen, `*` alle (z. B. `core,panel*,parts_*`). Wer Werkzeuge nennt, beschränkt
+  den Server auf sie: `find_tools`, `describe_tool` und `call_tool` finden, beschreiben
+  und rufen dann nur die genannten Werkzeuge auf. Der Server spricht die zustandslose
+  MCP-Revision `2026-07-28` (`server/discover`, kein Handshake) und die
+  Handshake-Revisionen `2025-11-25`, `2025-06-18`, `2025-03-26` und `2024-11-05`.
 - Jedes Werkzeug des MCP-Servers hat einen Titel (seinen Namen in Wörtern) und
   Annotationen, nach denen ein Client entscheidet, ob er seinen Benutzer vor einem
   Aufruf fragt: `readOnlyHint` für ein Werkzeug, das nichts am Projekt ändert (`list_…`, `get_…`,

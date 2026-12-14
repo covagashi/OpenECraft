@@ -6,7 +6,7 @@
 //! boundary and the georeferenced point ([`openecraft_core::panel::plot`]).
 
 use crate::builtin::common::{int_in, num_in, NO_LIMIT, NO_MAX};
-use crate::params::{optional, param, Args, Kind};
+use crate::params::{optional, param, param_values, Args, Kind};
 use crate::{Ctx, Info, Plugin, Registry};
 use super::{add_ctx_commands, info, CtxSpec};
 use openecraft_core::model::Project;
@@ -529,7 +529,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         help: tr_const!("Adds an earth electrode to a building: a foundation earth electrode in the foundation slab of its lowest level along the outer walls in meshes, a ring earth electrode in the soil round its walls, or an earth rod; its material goes into the bill of materials"),
         params: &[
             param("building", Kind::Str, BUILDING),
-            param("kind", Kind::Str, tr_const!("foundation, ring or rod")),
+            param_values("kind", tr_const!("foundation, ring or rod"), &["foundation", "ring", "rod"]),
             optional("x", Kind::Num, ELECTRODE_X),
             optional("z", Kind::Num, ELECTRODE_Z),
             optional("length", Kind::Num, ELECTRODE_LENGTH),

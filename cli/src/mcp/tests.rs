@@ -1,6 +1,6 @@
 use super::*;
-use serde_json::json;
 use crate::testing::session;
+use serde_json::json;
 
 fn request(id: u64, method: &str, params: Value) -> Value {
     json!({ "jsonrpc": "2.0", "id": id, "method": method, "params": params })
@@ -19,14 +19,23 @@ fn initialize_negotiates_the_protocol_version() {
     assert!(r["result"]["capabilities"]["tools"].is_object());
     assert_eq!(r["result"]["serverInfo"]["name"], "openecraft");
     let r = handle(&mut s, &request(2, "initialize", json!({ "protocolVersion": "1999-01-01" }))).unwrap();
-    assert_eq!(r["result"]["protocolVersion"], PROTOCOL_VERSION);
+    assert_eq!(r["result"]["protocolVersion"], "2025-11-25", "the newest handshake revision");
 }
 
 #[test]
 fn lists_every_tool_with_its_schema() {
     let mut s = session();
-    let r = handle(&mut s, &request(1, "tools/list", json!({}))).unwrap();
-    let listed = r["result"]["tools"].as_array().unwrap();
+    let mut listed = Vec::new();
+    let mut cursor = None;
+    loop {
+        let params = cursor.take().map_or_else(|| json!({}), |c: String| json!({ "cursor": c }));
+        let r = handle(&mut s, &request(1, "tools/list", params)).unwrap();
+        listed.extend(r["result"]["tools"].as_array().unwrap().iter().cloned());
+        match r["result"]["nextCursor"].as_str() {
+            Some(next) => cursor = Some(next.to_string()),
+            None => break,
+        }
+    }
     assert_eq!(listed.len(), tools::entries(&s).len());
     assert!(listed.len() > tools::all().count(), "commands of the built-in plugins");
     let connect = listed.iter().find(|t| t["name"] == "connect").unwrap();
@@ -36,7 +45,7 @@ fn lists_every_tool_with_its_schema() {
     fn arrays_have_items(v: &Value, at: &str) {
         match v {
             Value::Object(m) => {
-                if m.get("type") == Some(&json!("array")) {
+                if m.get("type") == Some(&json!("array")) || m.get("type") == Some(&json!(["array", "null"])) {
                     assert!(m.contains_key("items"), "{at}");
                 }
                 m.iter().for_each(|(k, v)| arrays_have_items(v, &format!("{at}.{k}")));
@@ -45,13 +54,12 @@ fn lists_every_tool_with_its_schema() {
             _ => {}
         }
     }
-    for t in listed {
+    for t in &listed {
         arrays_have_items(&t["inputSchema"], t["name"].as_str().unwrap());
     }
     let batch = listed.iter().find(|t| t["name"] == "batch").unwrap();
     assert_eq!(batch["inputSchema"]["properties"]["steps"]["items"]["required"], json!(["command"]));
 }
-
 
 #[test]
 fn tool_calls_return_text_and_tool_errors() {
@@ -113,6 +121,7 @@ fn serves_one_message_per_line() {
 fn the_offered_tools_can_be_limited() {
     let mut s = session();
     s.mcp_tools = vec!["new_project".into(), "parts_*".into()];
+    s.mcp_tools_restricted = true;
     let r = handle(&mut s, &request(1, "tools/list", json!({}))).unwrap();
     let names: Vec<&str> = r["result"]["tools"].as_array().unwrap().iter().map(|t| t["name"].as_str().unwrap()).collect();
     assert!(names.contains(&"new_project") && names.contains(&"parts_search"));
@@ -120,6 +129,12 @@ fn the_offered_tools_can_be_limited() {
     assert!(names.iter().all(|n| *n == "new_project" || n.starts_with("parts_") || meta(n)), "{names:?}");
     let r = handle(&mut s, &request(2, "tools/call", json!({ "name": "check", "arguments": {} }))).unwrap();
     assert_eq!(r["error"]["code"], -32602);
+    // The meta tools cannot cross the limit either.
+    let r = call_tool(&mut s, "call_tool", json!({ "name": "check", "arguments": {} }));
+    assert_eq!(r["structuredContent"]["code"], "refused", "{r}");
+    assert_eq!(call_tool(&mut s, "describe_tool", json!({ "name": "check" }))["structuredContent"]["code"], "refused");
+    let found = text(&call_tool(&mut s, "find_tools", json!({ "query": "check" })));
+    assert!(found["tools"].as_array().unwrap().iter().all(|t| t["name"] != "check"), "{found}");
 }
 
 #[test]
@@ -153,9 +168,17 @@ fn files_stay_in_the_root_folder() {
     let r = call_tool(&mut s, "run_script", json!({ "files": inside.display().to_string(), "steps": [step] }));
     assert_eq!(r["isError"], true, "{r}");
     assert!(r["content"][0]["text"].as_str().unwrap().contains("OPENECRAFT_MCP_ROOT"), "{r}");
-    let r = call_tool(&mut s, "run_script", json!({ "files": "plan.oec", "steps": [{ "command": "set_project_info", "args": { "company": "Run" } }] }));
+    let r = call_tool(
+        &mut s,
+        "run_script",
+        json!({ "files": "plan.oec", "steps": [{ "command": "set_project_info", "args": { "company": "Run" } }] }),
+    );
     let report: serde_json::Value = serde_json::from_str(r["content"][0]["text"].as_str().unwrap()).unwrap();
-    assert_eq!((r["isError"].as_bool(), report["failed"].as_u64(), report["results"][0]["ok"].as_bool()), (Some(false), Some(0), Some(true)), "{r}");
+    assert_eq!(
+        (r["isError"].as_bool(), report["failed"].as_u64(), report["results"][0]["ok"].as_bool()),
+        (Some(false), Some(0), Some(true)),
+        "{r}"
+    );
     assert!(s.project().is_ok());
     // A project whose file name is only dots does not lead the files named after it out of the folder.
     let dots = root.join("...oec");
@@ -205,14 +228,43 @@ fn every_file_parameter_is_confined() {
             if !files || NO_FILES.contains(&name) || NOT_PATHS.contains(&(tool.name(), name)) {
                 continue;
             }
-            assert!(PATH_PARAMS.contains(&name) || PATH_LIST_PARAMS.contains(&name) || TOOL_PATH_PARAMS.contains(&(tool.name(), name)), "{} --{name} ({}) names a file the MCP server does not confine", tool.name(), p.help);
+            assert!(
+                PATH_PARAMS.contains(&name) || PATH_LIST_PARAMS.contains(&name) || TOOL_PATH_PARAMS.contains(&(tool.name(), name)),
+                "{} --{name} ({}) names a file the MCP server does not confine",
+                tool.name(),
+                p.help
+            );
+        }
+    }
+}
+
+/// Every listed tool, following the cursor of `tools/list`.
+fn all_tools(s: &mut Session) -> Vec<Value> {
+    let mut tools = Vec::new();
+    let mut cursor = None;
+    loop {
+        let params = cursor.take().map_or_else(|| json!({}), |c: String| json!({ "cursor": c }));
+        let r = handle(s, &request(1, "tools/list", params)).unwrap();
+        tools.extend(r["result"]["tools"].as_array().unwrap().iter().cloned());
+        match r["result"]["nextCursor"].as_str() {
+            Some(next) => cursor = Some(next.to_string()),
+            None => return tools,
         }
     }
 }
 
 fn names(s: &mut Session) -> Vec<String> {
-    let r = handle(s, &request(1, "tools/list", json!({}))).unwrap();
-    r["result"]["tools"].as_array().unwrap().iter().map(|t| t["name"].as_str().unwrap().to_string()).collect()
+    let mut names = Vec::new();
+    let mut cursor = None;
+    loop {
+        let params = cursor.take().map_or_else(|| json!({}), |c: String| json!({ "cursor": c }));
+        let r = handle(s, &request(1, "tools/list", params)).unwrap();
+        names.extend(r["result"]["tools"].as_array().unwrap().iter().map(|t| t["name"].as_str().unwrap().to_string()));
+        match r["result"]["nextCursor"].as_str() {
+            Some(next) => cursor = Some(next.to_string()),
+            None => return names,
+        }
+    }
 }
 
 fn text(result: &Value) -> Value {
@@ -249,7 +301,11 @@ fn the_core_tools_are_offered_and_the_others_reached_through_meta_tools() {
     let r = call_tool(&mut s, "call_tool", json!({ "name": "routing_rules", "arguments": {} }));
     assert_eq!(r["isError"], false, "{r}");
     assert!(text(&r).is_object());
-    assert_eq!(call_tool(&mut s, "call_tool", json!({ "name": "call_tool", "arguments": {} }))["isError"], true, "no meta tool through call_tool");
+    assert_eq!(
+        call_tool(&mut s, "call_tool", json!({ "name": "call_tool", "arguments": {} }))["isError"],
+        true,
+        "no meta tool through call_tool"
+    );
     assert_eq!(call_tool(&mut s, "call_tool", json!({ "name": "nope" }))["isError"], true);
 
     // All tools: no meta tools.
@@ -303,7 +359,7 @@ fn the_bundle_and_the_registry_entry_start_this_server() {
         assert!(manifest["user_config"][key]["title"].is_string(), "{key}");
     }
     assert_eq!(manifest["user_config"]["project_folder"]["required"], true);
-    assert_eq!(manifest["user_config"]["tools"]["default"], "core");
+    assert_eq!(manifest["user_config"]["tools"]["default"], "", "empty: core listed, the rest through the meta tools");
 
     let entry: Value = serde_json::from_str(include_str!("../../../installer/mcp/server.json")).unwrap();
     assert_eq!(entry["name"], "io.github.nilres/openecraft");
@@ -315,18 +371,22 @@ fn the_bundle_and_the_registry_entry_start_this_server() {
 #[test]
 fn tools_have_a_title_and_annotations() {
     let mut s = session();
-    let listed = handle(&mut s, &request(1, "tools/list", json!({}))).unwrap()["result"]["tools"].clone();
-    let listed = listed.as_array().unwrap();
-    for t in listed {
+    let listed = all_tools(&mut s);
+    for t in &listed {
         let (name, a) = (t["name"].as_str().unwrap(), &t["annotations"]);
         assert!(t["title"].as_str().is_some_and(|title| !title.is_empty() && a["title"] == title), "{name}");
-        assert!(["readOnlyHint", "destructiveHint", "openWorldHint"].iter().all(|k| a[*k].is_boolean()), "{name}");
+        assert!(["readOnlyHint", "destructiveHint", "idempotentHint", "openWorldHint"].iter().all(|k| a[*k].is_boolean()), "{name}");
         assert!(!(a["readOnlyHint"] == true && a["destructiveHint"] == true), "{name}");
     }
     let hints = |name: &str| {
         let t = listed.iter().find(|t| t["name"] == name).unwrap_or_else(|| panic!("{name}"));
         let a = &t["annotations"];
-        (t["title"].as_str().unwrap().to_string(), a["readOnlyHint"] == true, a["destructiveHint"] == true, a["openWorldHint"] == true)
+        (
+            t["title"].as_str().unwrap().to_string(),
+            a["readOnlyHint"] == true,
+            a["destructiveHint"] == true,
+            a["openWorldHint"] == true,
+        )
     };
     assert_eq!(hints("list_pages"), ("List pages".to_string(), true, false, false));
     assert_eq!(hints("check"), ("Check".to_string(), true, false, false));
@@ -350,7 +410,14 @@ fn tools_have_a_title_and_annotations() {
 
 fn response(status: u16, body: Value) -> openecraft_client::ehttp::Response {
     let bytes = if body.is_null() { Vec::new() } else { body.to_string().into_bytes() };
-    openecraft_client::ehttp::Response { url: String::new(), ok: status < 300, status, status_text: "Status".into(), headers: Default::default(), bytes }
+    openecraft_client::ehttp::Response {
+        url: String::new(),
+        ok: status < 300,
+        status,
+        status_text: "Status".into(),
+        headers: Default::default(),
+        bytes,
+    }
 }
 
 #[test]
@@ -399,8 +466,7 @@ fn the_git_revision_of_a_clash_is_no_path() {
 fn the_check_tool_runs_on_a_scope_with_a_scheme() {
     let mut s = session();
     assert_eq!(call_tool(&mut s, "new_project", json!({ "demo": true }))["isError"], false);
-    let tools = handle(&mut s, &request(1, "tools/list", json!({}))).unwrap();
-    let check = tools["result"]["tools"].as_array().unwrap().iter().find(|t| t["name"] == "check").unwrap().clone();
+    let check = all_tools(&mut s).into_iter().find(|t| t["name"] == "check").unwrap();
     for p in ["pages", "structure", "device", "ids", "entire_project", "completed_only", "scheme"] {
         assert!(check["inputSchema"]["properties"].get(p).is_some(), "{p}");
     }
@@ -422,4 +488,22 @@ fn the_check_scheme_file_is_confined() {
     assert!(confine(&root, "check", &args(json!({ "scheme": "{\"disabled\": []}" }))).is_ok());
     assert!(confine(&root, "report", &args(json!({ "scheme": outside.display().to_string() }))).is_ok(), "a report scheme is a name");
     let _ = std::fs::remove_dir_all(&root);
+}
+
+#[test]
+fn bad_lines_do_not_kill_the_stdio_server() {
+    let mut s = session();
+    let mut input = Vec::new();
+    input.extend_from_slice(b"\xff\xfe not utf-8\n");
+    input.extend_from_slice(&vec![b'x'; MAX_LINE + 1]);
+    input.push(b'\n');
+    input.extend_from_slice(request(9, "ping", json!({})).to_string().as_bytes());
+    input.push(b'\n');
+    let mut out = Vec::new();
+    serve(&mut s, &input[..], &mut out).unwrap();
+    let replies: Vec<Value> = String::from_utf8(out).unwrap().lines().map(|l| serde_json::from_str(l).unwrap()).collect();
+    assert_eq!(replies.len(), 3, "{replies:?}");
+    assert_eq!(replies[0]["error"]["code"], -32700);
+    assert_eq!(replies[1]["error"]["code"], -32700);
+    assert_eq!(replies[2]["id"], 9);
 }
