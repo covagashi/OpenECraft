@@ -162,7 +162,10 @@ línea de definición de cable trazada sobre hilos los convierte en conductores 
 cable (un cable nuevo con conductores numerados, o uno elegido). Un punto se queda en su
 tramo del hilo cuando el hilo se mueve, se estira, se vuelve a trazar, se divide por un
 símbolo insertado o se une con un hilo alineado. El número se lee del punto, así que se
-mantiene con estos cambios; un número escrito para la conexión pasa también al punto. La
+mantiene con estos cambios; un número escrito para la conexión pasa también al punto. Los
+hilos no llevan número: numerar una conexión sin punto coloca uno para su número, dibujado
+solo como número de hilo y movido con su hilo, y los números de hilo de un proyecto más
+antiguo pasan a esos puntos al abrirlo. La
 comprobación notifica los puntos contradictorios y las líneas de cables desconocidos; la
 comprobación *Puntos de definición sin línea* (`orphan_definition_point`) notifica los
 puntos situados junto a los hilos.

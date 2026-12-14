@@ -143,7 +143,9 @@ cable definition line drawn across wires makes them cores of a cable (new cable 
 numbered cores, or a chosen one). A point stays on its piece of the wire when the wire
 is moved, stretched, rerouted, split by an inserted symbol or joined with a wire in line.
 The number is read from the point, so it holds through these edits; a number typed for
-the connection is the point's too. The check reports contradicting points and lines of
+the connection is the point's too. Wires carry no number: numbering a connection without a
+point places one for its number, drawn only as the wire number and moved with its wire, and
+the wire numbers of an older project move onto such points when it is opened. The check reports contradicting points and lines of
 unknown cables; the check *Definition points on no line* (`orphan_definition_point`)
 reports points beside wires.
 

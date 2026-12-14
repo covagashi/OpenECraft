@@ -164,7 +164,10 @@ ligne de définition de câble tracée à travers des fils en fait des conducteu
 (nouveau câble à conducteurs numérotés, ou un câble choisi). Un point reste sur son
 morceau de fil quand le fil est déplacé, étiré, retracé, coupé par un symbole inséré ou
 joint à un fil aligné. Le numéro est lu sur le point et tient donc à travers ces
-modifications ; un numéro saisi pour la liaison devient aussi celui du point. La
+modifications ; un numéro saisi pour la liaison devient aussi celui du point. Les fils ne
+portent pas de numéro : numéroter une liaison sans point en place un pour son numéro,
+dessiné seulement comme numéro de fil et déplacé avec son fil, et les numéros de fil d'un
+projet plus ancien passent sur de tels points à l'ouverture. La
 vérification signale les points contradictoires et les lignes de câbles inconnus ; la
 vérification *Points de définition sur aucun fil* (`orphan_definition_point`) signale
 les points à côté des fils.
